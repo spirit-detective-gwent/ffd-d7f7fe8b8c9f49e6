@@ -79,6 +79,7 @@ async def main():
         art = await J(pg, "document.querySelector('#wpause .cxart').innerText")
         ok('Kaito article: Print Studio, Razor Rei deck, Beaten 2-1', 'Print Studio' in art and 'Razor Rei' in art and '2\u20131' in art, art[-260:])
         await pg.screenshot(path=f'{SHOTS}/codex_kaito.png')
+        await pg.locator('#wpause .cxart').screenshot(path=f'{SHOTS}/codex_kaito_article.png')
         # locked one: silhouette
         r3 = await pg.evaluate("()=>{var b=[...document.querySelectorAll('#wpause .cxlist button')][3];b.scrollIntoView({block:'center'});var q=b.getBoundingClientRect();return [q.x+q.width/2,q.y+q.height/2]}")
         await pg.touchscreen.tap(*r3); await pg.wait_for_timeout(600)
@@ -92,6 +93,7 @@ async def main():
         art = await J(pg, "document.querySelector('#wpause .cxart').innerText")
         ok('Glitch article: Double Shot cheat + Showers', 'Double Shot' in art and 'Showers' in art and 'Black Comet' in art, art[-300:])
         await pg.screenshot(path=f'{SHOTS}/codex_glitch.png')
+        await pg.locator('#wpause .cxart').screenshot(path=f'{SHOTS}/codex_glitch_article.png')
         # Ch2
         await J(pg, "SAVE.chapter=2;SAVE.arcTok={tok:0,spent:0,paidCab:{},tn:{step:6,beaten:{shin:1,takeru:1,nene:1,gan:1,ren:1,kyoko:0},started:1,done:0}};save();W.cxKeep=1;W.cxCat='chal';W.cxDrill=1;W.cxSel='chal_jun';pause('codex');1"); await pg.wait_for_timeout(700)
         info2 = await J(pg, "JSON.stringify([...document.querySelectorAll('#wpause .cxlist button')].map(function(b){return b.textContent.trim().replace(/\\s+/g,' ')}))")
@@ -99,6 +101,7 @@ async def main():
         art = await J(pg, "document.querySelector('#wpause .cxart').innerText")
         ok('Jun article: Rewind cheat + arcade', 'Rewind' in art and 'arcade' in art.lower() and 'Not beaten yet' in art, art[-300:])
         await pg.screenshot(path=f'{SHOTS}/codex_jun.png')
+        await pg.locator('#wpause .cxart').screenshot(path=f'{SHOTS}/codex_jun_article.png')
         ok('no page errors', not errs, errs[:3])
         await b.close()
     fails = [n for n, c in R if not c]; print(f'\n{len(R) - len(fails)}/{len(R)} passed'); sys.exit(1 if fails else 0)

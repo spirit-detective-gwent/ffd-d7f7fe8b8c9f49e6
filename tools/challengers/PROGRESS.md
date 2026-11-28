@@ -6,5 +6,5 @@ Done (tip at last update: see git log)
 - Codex "Challengers" tab (locked silhouettes until met, deck style, cheat, record), VS splash (bust + room), own fighter looks.
 - Tests: test_challengers.py 30/30, test_portrait_identity.py 212/212, hh_test 118/118, verify_wired PASS.
 - test_hhplace: only Haru-in-Silent-Study checks fail; those need the unmerged v6568-hhplace branch (same failures on the v6567-rc base).
-Pending: perf vs live (running in challengers_work/perf), codex article screenshots, final report.
+Perf vs live done (see final report). hh_test 118/118 on final tip.
 Merge notes: Jun binaries conflict with v6568-tourney (take this branch); s2arc_fight.js + HH_CH overlap hhplace/tourney; re-run tools/hh/inject.py then tools/challengers/inject.py after merging.
