@@ -60,3 +60,6 @@ Hall (no fight LCD) passes. The 2× LCD path is over budget even with a correct 
 `tools/hhsp/out/perf_official.log`, summary `perf_official_summary.txt`. Worst heat Δ is +2.6 (cab rep 1); worst fps 59.2; no errors. Hall −1.7/−1.2, handheld −2.8/−3.7, hh super −4.7/−0.4, cab +2.6/+1.1, cab super −3.6/+0.9.
 Remaining: (a) tests (unit, smoke, hh_test, hhch2, shonen), (b) refresh review media, (c) NOTES.md, (d) final report. Trade-off to state: fighters are 1x, not min(dpr,2) crisp.
 Tests on `3c3b001`: unit 37/37, hhch2 122/122, hh_test 119/119. Still to run: smoke_hhsp, test_shonen (timeout 900). Smoke's canvas-count line is informational (now cv + 1x LCD = 2).
+Smoke on `3c3b001` (dpr 3): all six fighters play, specials fire (gale/shadow/iai/lunge/titan/flurry), unlocked allv=1, no page errors. Stills in `/tmp/smoke_hhsp2/`.
+test_shonen on `3c3b001` is running (own PID 573357, log `tools/hhsp/out/t/shonen.log`); last lines: smart ladder 18/18/18/18/13 clears PASS, idle loses PASS; waiting for the final summary line / `shonen exit`.
+Left after that: (b) refresh `/workspace/v6568/review_hhsp/final/` (clip_specials.py ROOT OUT, plus handheld/arcade stills; shots from this session in `/tmp/hhsp_vis/`), (c) NOTES.md perf/test update, (d) final report with tip SHA.
