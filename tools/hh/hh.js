@@ -2,7 +2,7 @@
  * Arai Sota (Library, Silent Study) tips Ryo off after the Library; the handheld sits in the confiscation box on a desk in the new
  * Staff Room (Nurse's Hallway, where the first lockers stood). Walk up to a gold-ringed Talk bubble (handheld badge) to play one
  * Shonen Showdown match on the handheld's green LCD. A first win vs a new player gives your fighter 1/4 star (4 quarters = a star,
- * all stats up) and unlocks the challenger's fighter (like a deck); rematch wins pay 2-3 yen. Beat the five, the fifth names Glitch
+ * all stats up) and unlocks the challenger's fighter (like a deck); rematch bets (v6567) move yen between Ryo and the challenger's finite purse. Beat the five, the fifth names Glitch
  * Kono (Storehouse Showers, v6.5.67); beating him gives the DOUBLE SHOT cheat and the arcade-tournament lead. Menu > More > Handheld: VS CPU
  * practice anytime, rivals, the cheat pocket (one cheat, loads on start). Banter: BANTER.md as approved (tools/hh/hh_banter.js).
  * The handheld overlay runs its own rAF only while open and freezes the world layers like the Game Center cabinets. */
@@ -13,6 +13,14 @@
   var HH_FIG = { ryo: 'Kaze Tenma', aoi: 'Blue Lotus', masa: 'The Ronin', nails: 'Razor Rei', goda: 'Iron Daimyo', jin: 'Black Comet' };
   var HH_FORDER = ['ryo', 'aoi', 'masa', 'nails', 'goda', 'jin'];
   var HH_ORDER = ['sota', 'rin', 'kaito', 'haru', 'yuto', 'glitch'];
+  /* v6567-hh rematch wagers (Erik t673u): each challenger carries a finite purse ("<Name>'s money"). Winning a bet takes the stake out of it, losing puts it back
+   * (never above the max), no bet pays nothing. No refill inside a chapter; HH_PURSE_CH2 is the Chapter Two reset, TODO and deliberately NOT active. NG+ = a fresh SAVE.hh = full purses. */
+  var HH_PURSE = { sota: 12, rin: 18, kaito: 20, haru: 22, yuto: 22, glitch: 30 };
+  var HH_CAP = { sota: 3, rin: 3, kaito: 3, haru: 3, yuto: 3, glitch: 5 };
+  var HH_PURSE_CH2 = null; /* TODO(Ch2): { sota: .., ... } applied once at the start of Chapter Two; null = not active */
+  var HH_SHORT = { sota: 'Sota', rin: 'Rin', kaito: 'Kaito', haru: 'Haru', yuto: 'Yuto', glitch: 'Glitch' };
+  var HH_BETQ = { sota: 'Okay. Lunch money on it. Small.', rin: 'Whisper a number. Loser pays.', kaito: 'Stakes? Winner takes the tip jar.',
+    haru: 'Vending-machine money, then. How many coins?', yuto: 'Yen on the line? Loser buys lunch.', glitch: 'Cash makes it honest. Name your number.' };
   /* where / who. at, talk: dungeon room px (lw for the library); fa: facing; seat: [sheet, row] for the seated pair */
   var HH_CH = {
     sota: { n: 'Arai Sota', npc: 's_boy', dg: 'lib', mb: 'mb_lib', room: 'ante', id: 'dl_ante', where: 'Library \u00b7 Silent Study', f: 'aoi', st: 1, seat: ['lshp_boy_sit', 2], art: 'dl_boy_sit', lib: 's_boy',
@@ -35,6 +43,14 @@
     if (!h.unl) h.unl = { ryo: 1 }; if (!h.qs) h.qs = {}; if (!h.beat) h.beat = {}; if (!h.bn) h.bn = []; if (!h.cheats) h.cheats = {}; if (!h.bp) h.bp = {}; if (!h.named) h.named = {}; if (!h.gl) h.gl = {};
     if (!h.sel || !h.unl[h.sel]) h.sel = 'ryo'; return h; }
   function hhOwn() { return !!(SAVE.hh && SAVE.hh.own); }
+  function hhMax(id) { return HH_PURSE[id] | 0; }
+  function hhMoney(id) { var h = hhS(); if (!h.pu || typeof h.pu !== 'object') h.pu = {}; var m = h.pu[id]; if (typeof m !== 'number' || m !== m) m = hhMax(id); return (h.pu[id] = Math.max(0, Math.min(hhMax(id), Math.floor(m)))); }
+  function hhBetMax(id, yen) { return Math.max(0, Math.min(HH_CAP[id] | 0, (yen == null ? SAVE.items : yen) | 0, hhMoney(id))); }
+  /* settle a stake: win = the stake moves from their money to yours; loss = from yours to theirs, capped at their max. Returns the signed yen change for Ryo. */
+  function hhSettle(id, won, wg) { var h = hhS(); wg = wg | 0; if (wg < 1) return 0; var d;
+    if (won) { d = Math.min(wg, hhMoney(id)); h.pu[id] = hhMoney(id) - d; SAVE.items = (SAVE.items | 0) + d; }
+    else { d = -Math.min(wg, SAVE.items | 0); h.pu[id] = Math.min(hhMax(id), hhMoney(id) - d); SAVE.items = (SAVE.items | 0) + d; }
+    save(); try { hud(); } catch (e) {} hhEv('bet:' + id + ':' + (won ? 'w' : 'l') + ':' + d); return d; }
   function hhStars(f) { var q = (hhS().qs[f] | 0); return Math.min(5, 1 + Math.floor(q / 4)); }
   function hhQ(f) { var q = (hhS().qs[f] | 0); return hhStars(f) >= 5 ? 4 : q % 4; }
   function hhBoost(st) { var k = Math.max(0, st - 1); return { k: 1 + 0.06 * k, h: 1 + 0.06 * k, s: 1 + 0.04 * k }; }
@@ -131,7 +147,7 @@
     var g = cv.getContext('2d'); g.imageSmoothingEnabled = false; var s = Math.min(W0 / 390, H0 / 844), ox = (W0 - 390 * s) / 2, oy = (H0 - 844 * s) / 2;
     var plate = document.createElement('canvas'); plate.width = cv.width; plate.height = cv.height; var pq = plate.getContext('2d'); pq.setTransform(s, 0, 0, s, ox, oy); hhPaint(pq);
     var scr = document.createElement('canvas'); scr.width = SW; scr.height = SH; var sg = scr.getContext('2d');
-    var lv = document.createElement('button'); lv.type = 'button'; lv.className = 'hhx'; lv.textContent = 'Leave'; el.appendChild(lv);
+    var lv = document.createElement('button'); lv.type = 'button'; lv.className = 'hhx'; lv.textContent = 'Leave'; el.appendChild(lv); var wgr = o.wager | 0;
     lv.addEventListener('click', function (e) { e.stopPropagation(); if (st === 'result') { finish(); return; } kill(true); });
     var bx = document.createElement('div'); bx.className = 'hhmid'; bx.style.cssText = 'left:' + (ox + (SX + 8) * s) + 'px;top:' + (oy + (SY + 64) * s) + 'px;width:' + ((SW - 16) * s) + 'px'; el.appendChild(bx);
     var rb = null;
@@ -167,7 +183,7 @@
       if (KD[k]) { G.in[KD[k]] = dn; return; } if (KU[k]) { if (dn && !held[k]) jump(G.in.l ? -30 : G.in.r ? 30 : 0); held[k] = dn; return; }
       if (KA[k]) { var b = KA[k]; if (dn && !held[k]) { G.in[b] = true; if (G.press) G.press(b); } else if (!dn && held[k]) { G.in[b] = false; if (G.release) G.release(b); } held[k] = dn; } }
     function kd(e) { key(e, true); } function ku(e) { key(e, false); }
-    function go(k) { st = k; stT = 0; hhEv('st:' + k); }
+    function go(k) { st = k; stT = 0; hhEv('st:' + k); if (wgr) lv.textContent = k === 'play' ? 'Forfeit \u00a5' + wgr : 'Leave'; }
     function tick(ts) { if (done) return; var dt = Math.min(0.05, Math.max(0, (ts - last) / 1000)); last = ts; t += dt; stT += dt;
       if (st === 'boot' && stT > 1.1) { G.start(); go('intro'); }
       if (st === 'intro' && stT > 2.6) go('play');
@@ -195,10 +211,10 @@
       if (o.again) { var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'hot'; b2.textContent = 'Again'; b2.addEventListener('click', function (e) { e.stopPropagation(); finish(true); }); rb.appendChild(b2); }
       el.appendChild(rb); hhEv('end:' + (o.ch || 'cpu') + ':' + (won ? 'win' : 'loss')); }
     function finish(again) { var r = res; kill(false); if (o.onEnd) o.onEnd(r ? r.won : false, false, again); }
-    function kill(quit) { if (done) return; done = true; cancelAnimationFrame(raf);
+    function kill(quit) { if (done) return; var played = st === 'play'; done = true; cancelAnimationFrame(raf);
       try { if (G.dispose) G.dispose(); } catch (eD) {} plate.width = plate.height = 0; scr.width = scr.height = 0; cv.width = cv.height = 0; if (el.parentNode) el.parentNode.removeChild(el); hhUnfreeze(hid);
       W.paused = prev.paused; W.dlg = prev.dlg; if (W.ryo) W.ryo.v = 0; W.path = []; HHP = null; try { wMus(); } catch (eM) {} try { yenSync(); } catch (eY) {} hhEv('close:' + (quit ? 'quit' : 'done'));
-      if (quit && o.onEnd) o.onEnd(false, true); }
+      if (quit && o.onEnd) o.onEnd(false, true, false, played); }
     HHP = { key: key, kill: kill, st: function () { return st; }, G: G, cfg: cfg, go: go, end: end, res: function () { return res; } };
     hhEv('open:' + (o.ch || 'cpu') + ':' + me + ':' + o.foe); raf = requestAnimationFrame(tick); return true; }
 
@@ -230,24 +246,39 @@
       W.dlg = true; scene(null, [['s_boy', 'Staff Room, by the nurse. A box on the desks. Go on.', { mood: 'neutral' }]], function () { W.dlg = false; }); return; }
     if (id === 'glitch' && hhFive() < 5) { W.dlg = true; scene(null, [['glitch', 'Five names first. Then we\u2019ll talk.', { mood: 'neutral' }]], function () { W.dlg = false; }); return; }
     hhAsk(id); }
-  function hhAsk(id) { var h = hhS(), C = HH_CH[id], first = !h.beat[id];
-    var info = 'Sh\u014dnen Showdown \u00b7 plays ' + HH_FIG[C.f] + ' (CPU ' + hhStarTxt(C.st) + ')' + (C.cheat ? ' + a hidden rule' : '') + ' \u00b7 ' + (first ? 'first win: +\u00bc\u2605 for ' + HH_FIG[h.sel] + (C.f !== 'ryo' && !h.unl[C.f] ? ', and ' + HH_FIG[C.f] : '') : 'rematch win: \u00a52\u20133');
-    dialog('<b>' + C.n + '</b><p class="q">\u201c' + (first ? C.q : 'Again? Fine. Same stakes, smaller.') + '\u201d</p><p class="dim">' + info + '</p>', [['Not now', function () { hhEv('ask:no:' + id); }], ['Play', function () { hhGo(id); }, 'hot']], C.npc, { versus: 1 });
-    hhEv('ask:' + id); }
-  function hhGo(id) { var ex = hhWalkUp(id); save(); W.dlg = true;
-    function start() { hhChallenge(id); }
-    if (ex && ex.length) scene(null, hhLines(ex), function () { start(); }); else start(); }
-  function hhChallenge(id) { var h = hhS(), C = HH_CH[id], first = !h.beat[id], me = h.sel, dbl = (h.cOn === 'dbl' && h.cheats.dbl ? 'p' : '') + (C.cheat ? 'e' : '');
-    hhPlay({ foe: C.f, foeSt: C.st, me: me, ch: id, dbl: dbl, title: 'VS ' + C.n.toUpperCase(),
-      onResult: function (won) { return hhReward(id, won, first, me); },
-      onEnd: function (won, quit) { W.dlg = true; if (quit) { W.dlg = false; return; } hhAfter(id, won, first); } }); }
-  function hhReward(id, won, first, me) { var h = hhS(), C = HH_CH[id], out = []; if (won) h.w = (h.w | 0) + 1; else h.l = (h.l | 0) + 1;
+  function hhMoneyStrip(id) { var m = hhMoney(id), x = hhMax(id), d = document.createElement('div'); d.className = 'hhm' + (m ? '' : ' broke'); d.setAttribute('data-hhm', m + '/' + x);
+    d.innerHTML = '<span class="n">' + HH_SHORT[id] + '\u2019s money</span><b>\u00a5' + m + '/\u00a5' + x + '</b><u style="width:' + Math.round(100 * m / Math.max(1, x)) + '%"></u>'; return d; }
+  function hhDlgPlace(el, nm) { var d = document.getElementById('wdlg'); if (!d) return; var n = d.querySelector('.d3-nm, .d2-nm'); if (n && n.parentNode) n.parentNode.insertBefore(el, n.nextSibling); else { var l = d.querySelector('.d2-list'); if (l && l.parentNode) l.parentNode.insertBefore(el, l); } }
+  function hhAsk(id) { var h = hhS(), C = HH_CH[id], first = !h.beat[id], broke = !first && hhMoney(id) < 1, yen = SAVE.items | 0, cap = HH_CAP[id];
+    var info = 'Sh\u014dnen Showdown \u00b7 plays ' + HH_FIG[C.f] + ' (CPU ' + hhStarTxt(C.st) + ')' + (C.cheat ? ' + a hidden rule' : '') + ' \u00b7 ' + (first ? 'first win: +\u00bc\u2605 for ' + HH_FIG[h.sel] + (C.f !== 'ryo' && !h.unl[C.f] ? ', and ' + HH_FIG[C.f] : '') : broke ? 'rematch \u00b7 no bet, ' + HH_SHORT[id] + ' is out of money' : yen < 1 ? 'rematch \u00b7 no bet, you have no yen' : 'rematch \u00b7 optional bet \u00a51\u2013\u00a5' + cap + ' \u00b7 winnings come out of ' + HH_SHORT[id] + '\u2019s money');
+    var q = first ? C.q : broke ? 'I\u2019m broke. Play for fun?' : 'Back for another round?';
+    dialog('<b>' + C.n + '</b><p class="q">\u201c' + q + '\u201d</p><p class="dim">' + info + '</p>', [['Not now', function () { hhEv('ask:no:' + id); }], [broke ? 'Play for fun' : 'Play', function () { hhGo(id); }, 'hot']], C.npc, { versus: 1 });
+    if (!first) try { hhDlgPlace(hhMoneyStrip(id)); } catch (eM) {}
+    hhEv('ask:' + id + (broke ? ':broke' : '')); }
+  /* the bet itself is a spoken exchange between Ryo and the student: it uses the overworld dialogue UI (name plate, portrait, line, buttons), not the handheld LCD */
+  function hhBetAsk(id, cb) { var C = HH_CH[id], n = hhBetMax(id); if (n < 1) { cb(0); return; }
+    var btns = [['No bet', function () { hhEv('bet:no:' + id); cb(0); }, 'hot']];
+    for (var i = 1; i <= n; i++) btns.push(['\u00a5' + i, (function (v) { return function () { hhEv('bet:pick:' + id + ':' + v); cb(v); }; })(i)]);
+    dialog('<b>' + C.n + '</b><p class="q">\u201c' + HH_BETQ[id] + '\u201d</p><p class="dim">You have \u00a5' + (SAVE.items | 0) + ' \u00b7 the winner takes the stake</p>', btns, C.npc, { versus: 1 });
+    try { var d = document.getElementById('wdlg'); d.classList.add('hhbet'); d.style.setProperty('--hhn', n); hhDlgPlace(hhMoneyStrip(id)); } catch (eB) {}
+    hhEv('bet:ask:' + id + ':' + n); }
+  function hhGo(id) { var h = hhS(), rem = !!h.beat[id], ex = hhWalkUp(id); save(); W.dlg = true;
+    function start(wg) { hhChallenge(id, wg | 0); }
+    function walk(wg) { if (ex && ex.length) scene(null, hhLines(ex), function () { start(wg); }); else start(wg); }
+    if (rem && hhBetMax(id) > 0) hhBetAsk(id, walk); else walk(0); }
+  function hhChallenge(id, wg) { var h = hhS(), C = HH_CH[id], first = !h.beat[id], me = h.sel, dbl = (h.cOn === 'dbl' && h.cheats.dbl ? 'p' : '') + (C.cheat ? 'e' : ''); wg = first ? 0 : Math.min(wg | 0, hhBetMax(id));
+    hhPlay({ foe: C.f, foeSt: C.st, me: me, ch: id, dbl: dbl, wager: wg, title: 'VS ' + C.n.toUpperCase(),
+      onResult: function (won) { return hhReward(id, won, first, me, wg); },
+      onEnd: function (won, quit, again, played) { W.dlg = true; if (quit) { if (wg && played) { var d = hhSettle(id, false, wg); toast('Forfeit: \u2212\u00a5' + Math.abs(d)); } W.dlg = false; return; } hhAfter(id, won, first); } }); }
+  function hhReward(id, won, first, me, wg) { var h = hhS(), C = HH_CH[id], out = []; if (won) h.w = (h.w | 0) + 1; else h.l = (h.l | 0) + 1;
     if (won && first) { var s0 = hhStars(me); h.beat[id] = 1; if (h.bn.indexOf(id) < 0) h.bn.push(id); h.qs[me] = (h.qs[me] | 0) + 1; out.push('+\u00bc\u2605 ' + HH_FIG[me].toUpperCase());
       if (hhStars(me) > s0) { out.push(HH_FIG[me].toUpperCase() + ' ' + hhStarTxt(hhStars(me)) + ' \u00b7 ALL STATS UP'); h.starUp = me; }
       if (!h.unl[C.f]) { h.unl[C.f] = 1; out.push('NEW FIGHTER: ' + HH_FIG[C.f].toUpperCase()); h.newF = C.f; }
       if (id === 'glitch') { h.cheats.dbl = 1; if (!h.cOn) h.cOn = 'dbl'; h.lead = 1; out.push('CHEAT: DOUBLE SHOT'); } }
-    else if (won) { var y = 2 + (Math.random() < 0.5 ? 1 : 0); SAVE.items = (SAVE.items | 0) + y; out.push('+\u00a5' + y); try { hud(); } catch (eH) {} }
-    else out.push(first ? 'No star this time. Talk to them again.' : 'Rematch anytime.');
+    else if (!first) { wg = wg | 0; /* rematch: no free payout any more, only the stake changes hands */
+      if (wg) { var d = hhSettle(id, won, wg), m = hhMoney(id); out.push(d >= 0 ? 'BET WON +\u00a5' + d : 'BET LOST \u2212\u00a5' + Math.abs(d)); out.push(HH_SHORT[id].toUpperCase() + '\u2019S MONEY \u00a5' + m + '/\u00a5' + hhMax(id)); if (won && !m) out.push('CLEANED OUT'); }
+      else out.push(won ? 'NO BET \u00b7 JUST FOR FUN' : 'Rematch anytime.'); }
+    else out.push('No star this time. Talk to them again.');
     save(); hhEv('reward:' + id + ':' + (won ? 'w' : 'l') + ':' + (first ? 1 : 0)); return out; }
   function hhAfter(id, won, first) { var h = hhS(), C = HH_CH[id], L = [], ex = hhAfterLines(id, won, won && first);
     if (won && first && id === 'glitch') L.push(['glitch', 'Fine. The code\u2019s yours. Real players settle it at the arcade tournament. Later.', { mood: 'neutral' }]);
@@ -316,7 +347,7 @@
       x += '<button type="button" class="hh-cp" data-hh="tab" data-v="cht"><span class="ic">' + (h.cOn ? 'ON' : '?') + '</span><span><b>Cheat pocket</b><small>' + (h.cheats.dbl ? (h.cOn ? 'DOUBLE SHOT loads on your next match.' : 'DOUBLE SHOT is in the pocket, switched off.') : 'Empty. Shady players carry codes.') + '<br>One cheat per match.</small></span><u>Open</u></button>';
     } else if (tab === 'riv') {
       HH_ORDER.forEach(function (k) { var C = HH_CH[k], b = !!h.beat[k], hide = k === 'glitch' && !h.hint && !b, pt = hide ? '' : (typeof dlgPtUrl === 'function' ? dlgPtUrl(C.npc) : '');
-        var cc = b ? 'ok' : hide ? 'lk' : 'new', c = b ? '\u2713 Beaten' : hide ? '\ud83d\udd12' : 'NEW', cs = b ? 'rematch \u00a52\u20133' : hide ? 'beat the<br>other five' : 'win: \u00bc\u2605';
+        var cc = b ? 'ok' : hide ? 'lk' : 'new', c = b ? '\u2713 Beaten' : hide ? '\ud83d\udd12' : 'NEW', cs = b ? (hhMoney(k) ? 'bet \u00a51\u2013\u00a5' + HH_CAP[k] + '<br>money \u00a5' + hhMoney(k) : 'broke<br>play for fun') : hide ? 'beat the<br>other five' : 'win: \u00bc\u2605';
         x += '<div class="hh-r' + (b ? ' beat' : '') + (k === 'glitch' ? ' shady' : '') + '"><i class="pt" style="' + (pt ? 'background-image:url(' + pt + ')' : '') + '">' + (pt ? '' : '?') + '</i><span class="tx"><b>' + (hide ? '???' : C.n) + '</b><small>' + (hide ? 'Nobody talks about him yet' : C.where) + '</small><em>' + (hide ? 'Plays dirty' : HH_FIG[C.f]) + ' \u00b7 CPU ' + hhStarTxt(C.st) + (C.cheat ? ' + cheat' : '') + '</em></span><span class="ch ' + cc + '">' + c + '<small>' + cs + '</small></span></div>'; });
       x += '<p class="hh-note">\u2605 Gold-ringed Talk bubbles are new challengers. ' + (h.hint ? 'K\u014dno waits in the Storehouse Showers.' : 'The fifth student you beat tells you where the sixth one hides.') + '</p>';
     } else {
@@ -348,10 +379,18 @@
     var el = document.createElement('div'); el.className = 'wvitflo yen' + (d < 0 ? ' neg' : ''); el.textContent = (d > 0 ? '+' : '\u2212') + '\u00a5' + Math.abs(d);
     el.style.left = Math.round(r.left - wr.left + 2 + YEN.act.length * 52) + 'px'; el.style.top = Math.round(r.bottom - wr.top + 1) + 'px'; /* tucked under the counter, clear of the HP numerals; extra pops line up to the right */ host.appendChild(el); YEN.act.push(el);
     var gone = function () { var i = YEN.act.indexOf(el); if (i >= 0) YEN.act.splice(i, 1); if (el.parentNode) el.parentNode.removeChild(el); }; el.addEventListener('animationend', gone); setTimeout(gone, 1900); return el; }
-  function yenSync() { if (YEN.sv !== SAVE) { YEN.sv = SAVE; YEN.n = SAVE.items | 0; return; }
+  /* the HUD \u00a5 number ticks to its new value one yen at a time (Erik t673u). One rAF chain that ends itself (plus a timer so a hidden tab can never leave a stale number). */
+  function yenShow() { var tw = YEN.tw; if (!tw) return; var b = document.querySelector('#witems b'); if (b) b.textContent = tw.cur; }
+  function yenTickEnd() { var tw = YEN.tw; if (!tw) return; YEN.tw = null; clearTimeout(tw.tm); var it = document.getElementById('witems'), b = it && it.querySelector('b'); if (b) b.textContent = SAVE.items | 0; if (it) it.classList.remove('hhup', 'hhdn'); }
+  function yenTick(from, to) { var it = document.getElementById('witems'), b = it && it.querySelector('b'); if (!b || from === to) return; if (YEN.tw) clearTimeout(YEN.tw.tm);
+    var n = Math.abs(to - from), sg = to > from ? 1 : -1, dur = Math.min(1100, 360 + n * 150), tw = YEN.tw = { from: from, end: to, cur: from, t0: performance.now(), dur: dur, tm: 0 }; b.textContent = from;
+    it.classList.remove('hhup', 'hhdn'); it.classList.add(sg > 0 ? 'hhup' : 'hhdn'); tw.tm = setTimeout(function () { if (YEN.tw === tw) yenTickEnd(); }, dur + 400);
+    function step(now) { if (YEN.tw !== tw) return; var k = (now - tw.t0) / tw.dur; if (k >= 1) { yenTickEnd(); return; } tw.cur = from + sg * Math.min(n, Math.floor(k * (n + 1))); b.textContent = tw.cur; requestAnimationFrame(step); }
+    requestAnimationFrame(step); }
+  function yenSync() { if (YEN.sv !== SAVE) { YEN.sv = SAVE; YEN.n = SAVE.items | 0; YEN.tw = null; return; }
     var n = SAVE.items | 0, d = n - YEN.n; if (!d) return; if (document.getElementById('j6hh')) return; /* handheld open: the change waits until it closes */
-    var wp = document.getElementById('wpause'); YEN.n = n; if (!W.on || (wp && /\bon\b/.test(wp.className))) return; yenFloat(d); }
-  var hhHud0 = hud; hud = function () { var r = hhHud0.apply(this, arguments); try { yenSync(); } catch (e) {} return r; };
-  root.FFF_HH = { yen: { sync: yenSync, float: yenFloat, st: YEN }, zone: hhZone, HHC: HHC, S: hhS, play: hhPlay, practice: hhPractice, cur: function () { return HHP; }, CH: HH_CH, ORDER: HH_ORDER, spawn: hhSpawn, tags: hhTags, talk: function (id) { var q = (W.hhS || []).filter(function (r) { return r.id === id; })[0]; hhTalk(id, q); }, ask: hhAsk, go: hhGo, pickup: hhPickup, stars: hhStars, banter: function () { return HH_BANTER; }, path: hhPath, walkUp: hhWalkUp, after: hhAfterLines, mid: hhMidLines, five: hhFive, pane: hhPane, fig: hhFigUrl };
+    var wp = document.getElementById('wpause'); YEN.n = n; if (!W.on || (wp && /\bon\b/.test(wp.className))) return; var shown = YEN.tw ? YEN.tw.cur : n - d; yenFloat(d); yenTick(shown, n); }
+  var hhHud0 = hud; hud = function () { var r = hhHud0.apply(this, arguments); try { yenSync(); yenShow(); } catch (e) {} return r; };
+  root.FFF_HH = { yen: { sync: yenSync, float: yenFloat, tick: yenTick, st: YEN }, zone: hhZone, HHC: HHC, S: hhS, purse: { max: hhMax, money: hhMoney, betMax: hhBetMax, settle: hhSettle, PURSE: HH_PURSE, CAP: HH_CAP, CH2: function () { return HH_PURSE_CH2; }, lines: HH_BETQ }, bet: hhBetAsk, play: hhPlay, practice: hhPractice, cur: function () { return HHP; }, CH: HH_CH, ORDER: HH_ORDER, spawn: hhSpawn, tags: hhTags, talk: function (id) { var q = (W.hhS || []).filter(function (r) { return r.id === id; })[0]; hhTalk(id, q); }, ask: hhAsk, go: hhGo, pickup: hhPickup, stars: hhStars, banter: function () { return HH_BANTER; }, path: hhPath, walkUp: hhWalkUp, after: hhAfterLines, mid: hhMidLines, five: hhFive, pane: hhPane, fig: hhFigUrl };
   } catch (eHH) { try { console.warn('HH init', eHH); ev('world:hh:err:init:' + (eHH && eHH.message)); } catch (e2) {} }
 })();

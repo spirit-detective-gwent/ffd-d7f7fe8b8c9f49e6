@@ -111,3 +111,15 @@
 .wvitflo.yen{height:18px;line-height:18px;padding:0 8px;border-radius:9px;background:#1a1222;box-shadow:inset 0 0 0 1.5px rgba(255,207,64,.55),0 2px 4px rgba(0,0,0,.6);color:#ffcf40;font:900 13px/18px system-ui,sans-serif;overflow:hidden;animation:hhyen 1.5s ease-out forwards;z-index:15}
 .wvitflo.yen.neg{color:#ff6a6a;box-shadow:inset 0 0 0 1.5px rgba(255,106,106,.55),0 2px 4px rgba(0,0,0,.6)}
 @keyframes hhyen{0%{opacity:0;transform:translateY(8px)}14%{opacity:1;transform:none}72%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-16px)}}
+/* v6567-hh: overworld bet UI (Erik t673u) - the talk-menu family (#wdlg.d3), NOT the handheld LCD */
+#wdlg .hhm{position:relative;display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 0 7px;padding:5px 10px 7px;border-radius:7px;background:rgba(12,10,28,.72);box-shadow:inset 0 0 0 1.5px rgba(255,207,64,.5);overflow:hidden;font:800 13px/1.2 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;color:#ffe08a;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+#wdlg .hhm .n{color:#eeefff;font-weight:700}
+#wdlg .hhm b{font-weight:900;color:#ffcf40;font-size:14px;letter-spacing:.02em}
+#wdlg .hhm u{position:absolute;left:0;bottom:0;height:3px;background:#ffcf40;text-decoration:none}
+#wdlg .hhm.broke b{color:#ff8a7a}#wdlg .hhm.broke u{background:#ff8a7a}
+#wdlg.hhbet .d2-list{display:grid;grid-template-columns:repeat(var(--hhn,3),1fr);gap:8px}
+#wdlg.hhbet .d2-opt:first-child{grid-column:1/-1}
+#wdlg.hhbet .d2-opt:not(:first-child) .rib{justify-content:center;padding:0 4px}
+#wdlg.hhbet .d2-opt:not(:first-child) i{display:none}
+#wdlg.hhbet .d2-opt:not(:first-child) span{font-weight:900;color:#ffcf40;font-size:19px}
+#witems.hhup b{color:#fff3b0;text-shadow:0 0 6px rgba(255,207,64,.9)}#witems.hhdn b{color:#ff8a8a;text-shadow:0 0 6px rgba(255,90,90,.8)}
