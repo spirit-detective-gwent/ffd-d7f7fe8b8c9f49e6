@@ -8,7 +8,7 @@ def ok(name, cond, info=''):
 G = "FFF_S2ARC.cabG()"
 async def main():
     async with h.Game(out='/workspace/shonen/shots/test') as g:
-        await g.boot(); await g.ev("FFF_S2P6.setStg('done'); SAVE.items=999; save(); 1")
+        await g.boot(); await g.ev("FFF_S2P6.setStg('done'); SAVE.items=999; try{FFF_TN.store().tn.done=1}catch(e){} save(); 1")  # v6568-tourney: the arcade tournament owns the fighter cabinet until it is done; these checks cover the classic ladder
         await g.ev("FFF_S2P6.enterRoom('gc'); 1"); await g.wait(2500); await g.adv(6); await g.hush()
         cab = await g.ev("JSON.stringify({n:FFF_S2ARC.CABS.fighter.n, jp:FFF_S2ARC.CABS.fighter.jp, names:Object.keys(FFF_S2ARC.FIGHT_CAST).map(function(k){return FFF_S2ARC.FIGHT_CAST[k].n})})")
         cab = json.loads(cab)
@@ -136,7 +136,7 @@ async def main():
 async def ladder_live():
     # a real in-page full ladder run with the bot driving G (no lives cheat), continues allowed
     async with h.Game(out='/workspace/shonen/shots/test') as g:
-        await g.boot(); await g.ev("FFF_S2P6.setStg('done'); SAVE.items=999; save(); 1")
+        await g.boot(); await g.ev("FFF_S2P6.setStg('done'); SAVE.items=999; try{FFF_TN.store().tn.done=1}catch(e){} save(); 1")
         await g.ev("FFF_S2P6.enterRoom('gc'); 1"); await g.wait(2500); await g.adv(6); await g.hush()
         await g.ev("FFF_S2P6.cab('fighter')"); await g.wait(1500); await g.ev("FFF_S2ARC.cabStart()"); await g.wait(400)
         await g.ev("%s.dbg({sel:0})" % G)

@@ -9,11 +9,11 @@
   KO prompt (REWIND + Accept loss, ~4s, 500ms guard, >=44px), VHS + SIGNAL LOST rematch at full HP.
   Limit: once per tournament run (SAVE.arcTok.tn.rwUsed); outside once per session (FFF_CHEATS._sessUsed).
 - Tests: tools/tourney/test_rewind.py 42/42; test_unisets 24/24; test_rcfix 31/31; test_hhch2 122/122;
-  test_shonen 35/36 (the 1 fail, "in-page bot plays ladder to ALL CLEAR", is NOT yet explained - see Left).
+  test_shonen 36/36 (live 36/36; ladder test now sets tn.done because the tournament owns the cabinet).
 - HANDOFF.md has the Rewind/Jun section.
 
 ## Left (updated after fa1fd74)
-1. test_shonen "in-page bot ... ALL CLEAR" fail: check against live (2e63b0c) to see if pre-existing or from my G.step wrapper / HH-win patch.
+1. DONE: test_shonen 36/36 (fixed test setup, not code).
 2. DONE (note only): Jun art here is a placeholder recolor; v6568-challengers has final art on identical keys (HANDOFF).
 3. DONE: stable keys match challengers' codex entry (id jun / tn_jun / tn_junY); merge dependency in HANDOFF.
 4. Official perf vs live (perf_check.py 2e63b0c HEAD --repo /workspace/v6568/tourney); last run aborted at spawn (load ~5.7). Report fps + heat only.
