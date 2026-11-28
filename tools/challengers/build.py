@@ -19,6 +19,8 @@ def ensure_ext():
     for k, v in A['img'].items():
         if v.startswith('data:'): (EXT / f'{k}.webp').write_bytes(base64.b64decode(v.split(',', 1)[1]))
     (EXT / '.done').write_text('1')
+# stable keys the tourney branch already reads for Kurosawa 'Rewind' Jun (CAST.jun.pre = tn_junY): same filenames, new art
+OUT = {'jun': 'tn_junY'}
 def src(base, kind):
     for f in (WLD / f'{base}_{kind}.webp', EXT / f'{base}_{kind}.webp'):
         if f.exists(): return Image.open(f).convert('RGBA')
@@ -32,8 +34,8 @@ def bake(cid, base, rules, kinds=('walk', 'idle', 'map', 'fig')):
         done[kind], _ = apply(src(base, kind), kind, [dict(r) for r in rules], dict(meds))
     for kind, im in done.items():
         im = overlays.paint(cid, kind, im)
-        im.save(WLD / f'hc_{cid}_{kind}.webp', 'WEBP', quality=92, method=6)
-    print('hc_' + cid, '<-', base, 'ok')
+        im.save(WLD / f'{OUT.get(cid, "hc_" + cid)}_{kind}.webp', 'WEBP', quality=92, method=6)
+    print(OUT.get(cid, 'hc_' + cid), '<-', base, 'ok')
 if __name__ == '__main__':
     from specs import SPECS
     only = sys.argv[1:]

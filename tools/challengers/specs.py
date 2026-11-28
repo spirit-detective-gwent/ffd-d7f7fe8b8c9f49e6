@@ -31,4 +31,11 @@ SPECS = {
      rule((0.0, 0.1), '#15151c', v=(0.2, 1), s=(0, 0.5)),
      rule((0.16, 0.56), '#17181f', v=(0.1, 0.6), s=(0, 1)),
   ]),
+  # Kurosawa 'Rewind' Jun (Ch2 semifinal cheater): bleached blond, VHS-violet bomber, a double-triangle rewind patch (overlay). Written under the
+  # tourney branch's stable keys (world/tn_junY_*), see build.OUT.
+  'jun': ('c2_suitK2', [
+     rule((0.0, 0.135), '#e0c862', h=(330, 30), s=(0.2, 1), v=(0.1, 0.8)),
+     rule((0.15, 0.56), '#5a3a9c', h=(330, 30), s=(0.35, 1), v=(0.15, 1)),
+     rule((0.15, 0.56), '#5a3a9c', h=(30, 60), s=(0.5, 1), v=(0.3, 1), ns=False, x=(0.2, 0.8)),
+  ]),
 }

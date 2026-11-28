@@ -148,7 +148,24 @@ def glitch(cell, g, r):
         _line(d, [(cx, top + fh * 0.24), (cx, top + fh * 0.5)], 1.4, NEOND); _line(d, [(cx, top + fh * 0.24), (cx, top + fh * 0.5)], 0.8, NEON)
     return _done(lay, cell)
 
-FN = {'sota': sota, 'rin': rin, 'kaito': kaito, 'haru': haru, 'glitch': glitch}
+# ---------------- Jun: a double-triangle REWIND patch on the chest (front) and between the shoulders (back) ----------------
+def jun(cell, g, r):
+    lay = _canvas(cell); d = ImageDraw.Draw(lay); fh, top, cx = g['fh'], g['top'], g['cx']
+    G = (120, 255, 200, 255)
+    def tri(x, y, s, flip=1):
+        _poly(d, [(x + flip * s, y - s), (x + flip * s, y + s), (x - flip * s * 0.2, y)], G, INK, 0.9)
+    if r == 0:
+        px, py = cx + fh * 0.075, top + fh * 0.33
+        _dot(d, px, py, fh * 0.05, (20, 16, 28, 255)); tri(px + 1.2, py, 3.1); tri(px - 4.6, py, 3.1)
+    elif r == 3:
+        px, py = cx, top + fh * 0.33
+        _dot(d, px, py, fh * 0.07, (20, 16, 28, 255)); tri(px + 1.6, py, 4.4); tri(px - 6.4, py, 4.4)
+    else:
+        s = -1 if r == 1 else 1
+        _dot(d, cx + s * 1, top + fh * 0.31, fh * 0.03, (20, 16, 28, 255)); tri(cx + s * 3, top + fh * 0.31, 2.4, -s)
+    return _done(lay, cell)
+
+FN = {'jun': jun, 'sota': sota, 'rin': rin, 'kaito': kaito, 'haru': haru, 'glitch': glitch}
 def paint(cid, kind, im):
     fn = FN.get(cid)
     return _each(im, kind, fn) if fn else im
