@@ -39,5 +39,21 @@ while depth > 0 and p < len(s):
     p = line_end + 1
 s = s[:p] + B + mod.rstrip('\n') + E + s[p:]
 assert s.count(B) == 1 and s.count(E) == 1
+
+# battle-scope bridge: right after makeFig (same scope as artStyle/poseSheet/figAnim/fffCelIm)
+bat = (R / 'tools/cardsets/cbsets_battle.js').read_text(encoding='utf8')
+B2, E2 = '/* FFF_CBSETS_BATTLE_BEGIN v6568-cardsets */\n', '\n/* FFF_CBSETS_BATTLE_END */\n'
+if B2 in s:
+    i = s.index(B2); j = s.index(E2, i) + len(E2); s = s[:i] + s[j:]
+i = s.index('function makeFig(canvas, key, dir, ch, flip) {'); j = s.index('\n}\n', i) + 3
+s = s[:j] + B2 + bat.rstrip('\n') + E2 + s[j:]
+assert s.count(B2) == 1
+cel = (R / 'tools/cardsets/cbsets_cel.js').read_text(encoding='utf8')
+B3, E3 = '/* FFF_CBSETS_CEL_BEGIN v6568-cardsets */\n', '\n/* FFF_CBSETS_CEL_END */\n'
+if B3 in s:
+    i = s.index(B3); j = s.index(E3, i) + len(E3); s = s[:i] + s[j:]
+i = s.index('function fffCelIm(n) {'); j = s.index('\n}\n', i) + 3
+s = s[:j] + B3 + cel.rstrip('\n') + E3 + s[j:]
+assert s.count(B3) == 1
 idx.write_text(s, encoding='utf8')
 print('injected FFF_CBSETS', len(mod), 'bytes at', p)

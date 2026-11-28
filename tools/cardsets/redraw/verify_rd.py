@@ -17,11 +17,11 @@ async def main():
         info = await pg.evaluate("""async (keys)=>{var I=window.ASSETS.img,out={};var ks=keys.concat(Object.keys(I).filter(k=>k.indexOf('cb_')===0));
           for (const k of ks){ if(!I[k]){out[k]='MISSING';continue;} const im=new Image(); im.src=I[k]; try{await im.decode(); out[k]=[im.naturalWidth,im.naturalHeight];}catch(e){out[k]='DECODE_FAIL';} }
           var C=window.CLIPS,cl={};['ryo_jab','ryo_haymaker','ryo_flamekick','ryo_headbutt','ryo_heal','ryo_barrage','ryo_summon','ryo_taunt','ryo_back','aoi_aura','aoi_read','aoi_rising','aoi_kata','aoi_counter','aoi_flurry','aoi_heal','aoi_back','aoi_slash'].forEach(function(k){cl[k]=C[k]?(C[k].sheet||'').slice(0,40):'MISSING'});
-          return {keys:out, clips:cl, hooked:!!window._CBSETS_HOOKED, cbsets:typeof window.FFF_CBSETS, sameIMG:(typeof IMG!=='undefined'?IMG===I:'noIMG')}}""", KEYS)
+          return {keys:out, clips:cl, hooked:window._CBSETS_BATTLE, cbsets:typeof window.FFF_CBSETS, sameIMG:(typeof IMG!=='undefined'?IMG===I:'noIMG')}}""", KEYS)
         bad={k:v for k,v in info["keys"].items() if not isinstance(v,list)}; print("keys checked",len(info["keys"]),"bad",bad); print("clips",info["clips"]); print("hooked",info["hooked"],info["cbsets"]); print("SAVE", await pg.evaluate("typeof SAVE"))
         for tag in ('default', 'yankii'):
             if tag == 'yankii':
-                await pg.evaluate("()=>{var S=window.SAVE;S.gear=S.gear||{};var g=S.gear;g.eq=g.eq||{};g.of=g.of||{};g.of.yankii=1;g.eq.ryo=g.eq.ryo||{};g.eq.aoi=g.eq.aoi||{};g.eq.ryo.tm='yankii';g.eq.aoi.tm='yankii';}")
+                await pg.evaluate("()=>{var S=WORLD_API.SAVE();S.gear=S.gear||{};var g=S.gear;g.eq=g.eq||{};g.of=g.of||{};g.of.yankii=1;g.eq.ryo=g.eq.ryo||{};g.eq.aoi=g.eq.aoi||{};g.eq.ryo.tm='yankii';g.eq.aoi.tm='yankii';}")
             for who in ('ryo', 'aoi'):
                 await pg.evaluate(START, who); await pg.wait_for_timeout(6000)
                 await pg.screenshot(path=f'/tmp/vr_{tag}_{who}.png')

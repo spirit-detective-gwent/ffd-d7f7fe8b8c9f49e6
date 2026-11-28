@@ -11,6 +11,12 @@
 - Media: /workspace/v6568/review_cardsets/full/ (contact sheets per char, full_ingame_side_by_side.mp4).
 - Yankii set (uniform 1/8): 16 cb_*_yankii_* stills (board idle/fire, hurt, down, card faces, FFF charge/wind/swing1,
   Aoi lightblade/wind) in cbsets/, IMG URL entries; cbsets.js keeps the idle fist swap before resolving set keys.
+- Battle-scope bridge (fix for "equipped set not shown in battle"): makeFig/artStyle/poseSheet/figAnim/clashAnim/
+  paintLightblade live in the battle UI scope, fffCelIm in its own scope; cbsets.js sits in the world scope so its
+  reassignments never reached them. inject.py now also inserts tools/cardsets/cbsets_battle.js after makeFig and
+  tools/cardsets/cbsets_cel.js after fffCelIm (resolve via root.FFF_CBSETS at call time; default = passthrough).
+  artStyle falls back to whoFromKey(art key) because pcArtApply passes {art} with no ch. Verified: yankii equipped ->
+  board figs + hand card faces use cbsets/cb_*_yankii_* (review_cardsets/full/battle_default_vs_yankii.png).
 
 ## Not done / next
 - Yankii: fff_hay (gen kept drifting to back view), the 17 clip sheets, kneel, ryo_ds/act.
