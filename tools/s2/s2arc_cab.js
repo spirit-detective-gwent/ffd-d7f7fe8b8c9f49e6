@@ -35,37 +35,34 @@
      the screen, and only inside their bounding box (cleared and redrawn each frame inside the frame the cabinet / handheld already runs).
      The 1x screen above stays the release raster. K.fbuf(el, x, y, w, h, designW) -> { g, k, bb, pre(), post(fn(q, pxRect, F)), mask(pxRect), kill() } */
   K.fbuf = function (el, x, y, w, h, des) {
-    /* v6568-hhsp: two fixed-size 2x canvases, one per fighter. A full-LCD 2x overlay missed the +5 heat gate.
-       Never resize or toggle display; only CSS left/top follow the fighter. The game blits a cached sprite into each. */
+    /* v6568-hhsp: no extra composited layer. The host keeps a 1x scene buffer and a single min(dpr, 2) LCD
+       canvas in the DOM. Fighters are queued as cached sprites and flushed onto that LCD after the 1x scene is upscaled. */
     var R = Math.min((typeof devicePixelRatio === 'number' && devicePixelRatio) || 1, 2), cssK = w / des, k = cssK * R;
-    var S = K.FSPR || { w: 200, h: 240, ox: 100, oy: 220 };
-    function layer() {
-      var c = document.createElement('canvas');
-      c.width = Math.max(1, Math.round(S.w * k)); c.height = Math.max(1, Math.round(S.h * k));
-      c.style.cssText = 'position:absolute;left:0;top:0;width:' + (S.w * cssK) + 'px;height:' + (S.h * cssK) + 'px;pointer-events:none;image-rendering:pixelated';
-      el.appendChild(c);
-      return { c: c, g: c.getContext('2d'), origin: [0, 0] };
-    }
-    var L = [layer(), layer()], n = 0, F = { k: k, R: R, bake: null, g: null, c: L[0].c, origin: [0, 0], _pr: null };
-    F.pre = function () { n = 0; L[0].c.style.visibility = L[1].c.style.visibility = 'hidden'; };
+    var F = { k: k, R: R, bake: null, g: null, c: null, origin: [0, 0], _q: [], _fn: null, _scr: null };
+    F.pre = function () { F._q = []; };
     F.begin = function () {};
-    F.blit = function (fighter, spr, ox) {
-      var ly = L[n++ & 1], c = ly.c, q = ly.g, dx = (ox || 0);
-      q.setTransform(1, 0, 0, 1, 0, 0); q.imageSmoothingEnabled = false; q.clearRect(0, 0, c.width, c.height);
-      q.drawImage(spr, 0, 0, c.width, c.height);
-      ly.origin = [fighter.x - S.ox, fighter.y - S.oy];
-      c.style.left = (x + (ly.origin[0] + dx) * cssK) + 'px';
-      c.style.top = (y + ly.origin[1] * cssK) + 'px';
-      c.style.visibility = 'visible';
-    };
-    F.post = function (fn) {
-      for (var i = 0; i < n && i < 2; i++) {
-        var ly = L[i], c = ly.c, q = ly.g, r = [0, 0, c.width, c.height];
-        if (fn && r[2] > 0) { q.save(); q.setTransform(1, 0, 0, 1, 0, 0); fn(q, r, { k: k, origin: ly.origin, c: c }); q.restore(); }
+    F.blit = function (fighter, spr, ox) { F._q.push({ F: fighter, spr: spr, ox: ox || 0 }); };
+    F.post = function (fn) { F._fn = fn; };
+    F.flush = function (dst, lo) {
+      var S = K.FSPR || { w: 200, h: 240, ox: 100, oy: 220 }, i, it, spr, Ft, sw, sh, q, dx, dy, sc;
+      dst.setTransform(1, 0, 0, 1, 0, 0); dst.imageSmoothingEnabled = false;
+      dst.globalCompositeOperation = 'source-over';
+      dst.drawImage(lo, 0, 0, dst.width, dst.height);
+      if (!F._q.length) { F._fn = null; return; }
+      if (!F._scr) F._scr = document.createElement('canvas');
+      sc = F._scr;
+      for (i = 0; i < F._q.length; i++) {
+        it = F._q[i]; spr = it.spr; Ft = it.F; sw = spr.width; sh = spr.height;
+        if (sc.width < sw) sc.width = sw; if (sc.height < sh) sc.height = sh;
+        q = sc.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'copy'; q.drawImage(spr, 0, 0);
+        if (F._fn) F._fn(q, [0, 0, sw, sh], { k: k, origin: [Ft.x - (spr.ox || S.ox) + it.ox, Ft.y - (spr.oy || S.oy)], c: sc });
+        dx = (Ft.x - (spr.ox || S.ox) + it.ox) * R; dy = (Ft.y - (spr.oy || S.oy)) * R;
+        dst.globalCompositeOperation = 'source-over'; dst.drawImage(sc, 0, 0, sw, sh, dx, dy, sw, sh);
       }
+      dst.globalCompositeOperation = 'source-over'; F._fn = null;
     };
-    F.px = function (bb) { return [0, 0, 0, 0]; };
-    F.kill = function () { for (var i = 0; i < 2; i++) { L[i].c.width = L[i].c.height = 0; if (L[i].c.parentNode) L[i].c.parentNode.removeChild(L[i].c); } };
+    F.px = function () { return [0, 0, 0, 0]; };
+    F.kill = function () { F._q = []; if (F._scr) { F._scr.width = F._scr.height = 0; F._scr = null; } };
     return F; };
   K.layer = function (w, h, fn) { var c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); var g = c.getContext('2d'); fn(g); c.lw = w; c.lh = h; return c; };
   K.blit = function (g, c, x, y) { g.drawImage(c, x, y, c.lw, c.lh); };
@@ -174,8 +171,12 @@
     paintCab(p, C, Hd);
     /* Fixed 1x game buffer (design SW x SH). Games always paint here; one nearest-neighbor blit goes to the display each frame. */
     var scr = document.createElement('canvas'); scr.width = SW; scr.height = SH; var sg = scr.getContext('2d');
-    var FB = id === 'fighter' && K.fbuf ? K.fbuf(el, ox + SX * s, SY * s, SW * s, SH * s, SW) : null; /* v6568-hhsp: crisp fighters */
-    if (FB) { scr.style.cssText = 'position:absolute;left:' + (ox + SX * s) + 'px;top:' + (SY * s) + 'px;width:' + (SW * s) + 'px;height:' + (SH * s) + 'px;pointer-events:none;image-rendering:pixelated'; el.insertBefore(scr, cv.c.nextSibling); g.setTransform(cv.d, 0, 0, cv.d, 0, 0); g.drawImage(plate, 0, 0, W0, H0); }
+    var FB = id === 'fighter' && K.fbuf ? K.fbuf(el, ox + SX * s, SY * s, SW * s, SH * s, SW) : null; /* v6568-hhsp: 2x LCD, no extra fighter layer */
+    var lcd = null, lq = null;
+    if (FB) { lcd = document.createElement('canvas'); lcd.width = Math.max(1, Math.round(SW * FB.R)); lcd.height = Math.max(1, Math.round(SH * FB.R));
+      lcd.style.cssText = 'position:absolute;left:' + (ox + SX * s) + 'px;top:' + (SY * s) + 'px;width:' + (SW * s) + 'px;height:' + (SH * s) + 'px;pointer-events:none;image-rendering:pixelated';
+      el.insertBefore(lcd, cv.c.nextSibling); lq = lcd.getContext('2d'); lq.imageSmoothingEnabled = false;
+      g.setTransform(cv.d, 0, 0, cv.d, 0, 0); g.drawImage(plate, 0, 0, W0, H0); }
     G.in = G.in || {}; var PN = G.panel || { btns: [] };
     ev('world:s2arc:cab:open:' + id);
     var stopB = btnEl(el, 'x', 'Leave', function () { kill(true); });
@@ -252,7 +253,7 @@
       document.removeEventListener('keydown', kd); document.removeEventListener('keyup', ku);
       cv.c.removeEventListener('pointerdown', onDown); cv.c.removeEventListener('pointermove', onMove); cv.c.removeEventListener('pointerup', onUp); cv.c.removeEventListener('pointercancel', onUp);
       try { if (G.dispose) G.dispose(); } catch (eD) {}
-      plate.width = plate.height = 0; scr.width = scr.height = 0; cv.c.width = cv.c.height = 0; if (FB) FB.kill();
+      plate.width = plate.height = 0; scr.width = scr.height = 0; if (lcd) { lcd.width = lcd.height = 0; if (lcd.parentNode) lcd.parentNode.removeChild(lcd); } cv.c.width = cv.c.height = 0; if (FB) FB.kill();
       if (quit) { ev('world:s2arc:cab:end:' + id + ':0:0:quit'); closeCab(); if (!res && opts.onClose) opts.onClose({ id: id, score: 0, tier: 0, quit: true }, false); return; }
       closeCab();
     }
@@ -349,8 +350,9 @@
       if (FB) FB.pre();
       if (st === 'play' || st === 'intro' || st === 'clear' || st === 'cont' || st === 'over' || st === 'win') { G.draw(sg, t, st === 'play' ? FB : null); if (G.hud !== false) hud(sg); }
       drawMeta(sg); K.blit(sg, crt(), 0, 0);
-      if (FB) FB.post(function (q, r, F) { var c0 = crt(), k = F.k, o = F.origin || [0, 0]; q.globalCompositeOperation = 'source-atop'; q.drawImage(c0, o[0] + r[0] / k, o[1] + r[1] / k, r[2] / k, r[3] / k, r[0], r[1], r[2], r[3]); }); /* scanlines on the fighters too */
-      if (!FB) { g.setTransform(cv.d * s, 0, 0, cv.d * s, (ox + SX * s) * cv.d, SY * s * cv.d); g.imageSmoothingEnabled = false; g.drawImage(scr, 0, 0, SW, SH); }
+      if (FB) FB.post(function (q, r, F) { var c0 = crt(), k = F.k, o = F.origin || [0, 0]; q.globalCompositeOperation = 'source-atop'; q.drawImage(c0, o[0] + r[0] / k, o[1] + r[1] / k, r[2] / k, r[3] / k, r[0], r[1], r[2], r[3]); }); /* scanlines on the 2x sprites */
+      if (FB && FB.flush) FB.flush(lq, scr);
+      else { g.setTransform(cv.d * s, 0, 0, cv.d * s, (ox + SX * s) * cv.d, SY * s * cv.d); g.imageSmoothingEnabled = false; g.drawImage(scr, 0, 0, SW, SH); }
       g.setTransform(cv.d * s, 0, 0, cv.d * s, ox * cv.d, 0);
       if (st !== 'board') drawPanel(g);
       if (st === 'attract' && ((t * 2) | 0) % 2) { K.ell(g, 50, Hd - 25, 14, 14, '#7aff9a', 3); txt(g, '1P', 50, Hd - 25, 10, INK); }
