@@ -346,8 +346,8 @@ async def main():
         rg = await challenge(pg, 'glitch', True)
         ok('Glitch match: Black Comet, \u26052, his hidden DOUBLE SHOT', rg.get('cfg', {}).get('foe') == 'jin' and 'e' in rg['cfg']['dbl'] and abs(rg['cfg']['lv'] - 1.6) < 1e-6, rg.get('cfg'))
         gs = await J(pg, "JSON.stringify(SAVE.hh)")
-        ok('Glitch win: DOUBLE SHOT in the pocket (on), Black Comet, a lead', gs['cheats'].get('dbl') and gs['cOn'] == 'dbl' and gs['unl'].get('jin') and gs['lead'], gs)
-        lj = await J(pg, "JSON.stringify(sideRows('active').map(function(r){return r.id}))"); ok('Journal: arcade tournament lead', 'hh_lead' in lj, lj)
+        ok('Glitch win: DOUBLE SHOT in the pocket (on), Black Comet, a rumor only (no lead)', gs['cheats'].get('dbl') and gs['cOn'] == 'dbl' and gs['unl'].get('jin') and gs.get('rumor') and not gs.get('lead'), gs)
+        lj = await J(pg, "JSON.stringify(sideRows('active').map(function(r){return r.id}))"); ok('Journal: no arcade lead from Glitch (rumor only)', 'hh_lead' not in lj and 'hh_tour' not in lj, lj)
         await J(pg, "W.hhTab='cht';pause('hh');1"); await pg.wait_for_timeout(800); await pg.screenshot(path=SHOTS + '/12_cheat_pocket.png')
         cc = await J(pg, "JSON.stringify({on:!!document.querySelector('#wpause .hh-c.on'), lk:document.querySelectorAll('#wpause .hh-c.lk').length})"); ok('cheat pocket: DOUBLE SHOT card on + 3 locked', cc['on'] and cc['lk'] == 3, cc)
         await J(pg, "phClose();1"); await pg.wait_for_timeout(300)
@@ -372,7 +372,7 @@ async def main():
         ok('a match is running before the reload', (await J(pg, "FFF_HH.cur()&&FFF_HH.cur().st()")) == 'play')
         await pg.reload(); await pg.wait_for_timeout(2500); await boot(pg, cont=True); await pg.wait_for_timeout(800); await J(pg, HUSH)
         after = await J(pg, "JSON.stringify(SAVE.hh)")
-        keys = ['own', 'beat', 'unl', 'cheats', 'cOn', 'lead', 'hint', 'qs', 'pu']
+        keys = ['own', 'beat', 'unl', 'cheats', 'cOn', 'rumor', 'hint', 'qs', 'pu']
         ok('save survives a reload', all(before.get(k) == after.get(k) for k in keys), {k: [before.get(k), after.get(k)] for k in keys if before.get(k) != after.get(k)})
         await J(pg, "clearRoam();W.spawnT=1e12;1")
         await world_ok(pg, 'after a reload mid-match')
