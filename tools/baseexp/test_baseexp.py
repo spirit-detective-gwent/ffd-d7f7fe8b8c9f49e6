@@ -332,15 +332,21 @@ async def main():
             ld = await ev(pg, "[document.querySelectorAll('.wgcone').length, (W.dgF||[]).length, !!cafS().f.gdock]")
             ok('K7 save and load: cone stays gone, guard still resolved', ld == [0, 0, True], ld)
             keys = await ev(pg, """(function(){ var of=OF_KEYS.slice(), miss=[], hit=[];
-              ['ryo','aoi'].forEach(function(w){ if(!IMG[w+'_carry']) miss.push(w+'_carry'); else hit.push(w+'_carry');
-                if(SHC[w+'_carry']!==8) miss.push('shc:'+w); of.forEach(function(k){ var id='of_'+w+'_'+k+'_carry'; if(!IMG[id]) miss.push(id); else hit.push(id); }); });
-              return {miss:miss, n:hit.length, gait:SHC['ryo_carry'], of:of}; })()""")
-            ok('K8 carry sheets registered for school + every equipped-outfit id (8-col)', keys['miss'] == [] and keys['gait'] == 8 and keys['n'] >= 2 + 2 * len(keys['of']), keys)
+              ['ryo','aoi'].forEach(function(w){ ['carry','hcarry'].forEach(function(s){
+                if(!IMG[w+'_'+s]) miss.push(w+'_'+s); else hit.push(w+'_'+s);
+                if(SHC[w+'_'+s]!==8) miss.push('shc:'+w+s);
+                of.forEach(function(k){ var id='of_'+w+'_'+k+'_'+s; if(!IMG[id]) miss.push(id); else hit.push(id); }); }); });
+              return {miss:miss, n:hit.length, gait:SHC['ryo_carry'], hgait:SHC['ryo_hcarry'], of:of}; })()""")
+            ok('K8 carry+hcarry sheets registered for school + every equipped-outfit id (8-col)', keys['miss'] == [] and keys['gait'] == 8 and keys['hgait'] == 8 and keys['n'] >= 4 + 4 * len(keys['of']), keys)
             await go(pg, 'caf', 'cooler'); await ev(pg, "cafLift('cooler'); 1"); await pump(pg, 400); await free(pg)
             held = await ev(pg, "[W.carry, W.ryo.el.dataset.gait, !!W.ryo.el.querySelector('.wcarry'), (W.ryo.sheet||'').indexOf('carry')>=0]")
             ok('K9 lifting a crate uses the carry walk sheet (no floating .wcarry overlay)', held[0] == 'cooler' and held[1] == 'carry' and held[2] is False and held[3], held)
             await ev(pg, "cafDrop('test'); 1"); await pump(pg, 200)
-            ok('K10 no page errors', not errs, errs); await b.close()
+            await enter(pg, 'fld'); await go(pg, 'fld', 'showers'); await ev(pg, "fldLift('showers'); 1"); await pump(pg, 400); await skipall(pg, 4); await free(pg)
+            hh = await ev(pg, "[W.carry, W.ryo.el.dataset.gait, !!W.ryo.el.querySelector('.wcarry'), (W.ryo.sheet||'').indexOf('hcarry')>=0]")
+            ok('K10 lifting a hurdle uses the hcarry walk sheet (no floating .wcarry overlay)', hh[0] == 'h:showers' and hh[1] == 'hcarry' and hh[2] is False and hh[3], hh)
+            await ev(pg, "fldDrop('test'); 1"); await pump(pg, 200)
+            ok('K11 no page errors', not errs, errs); await b.close()
 
     fails = [n for c, n in RES if not c]
     print('\nRESULT %d/%d PASS' % (len(RES) - len(fails), len(RES)) + ('' if not fails else ' FAILS: ' + '; '.join(fails)))

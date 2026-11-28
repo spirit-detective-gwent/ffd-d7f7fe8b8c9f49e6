@@ -1,35 +1,44 @@
 #!/usr/bin/env python3
-"""v6568-cafe (Erik t722u): hand-draw crate-carry walk/idle sheets for Ryo and Aoi.
+"""v6568-cafe (t722u / t729u): hand-draw carry walk sheets for crate and hurdle.
 
-The live game only ever composited IMG.cf_crate as a CSS .wcarry overlay on the normal
-walk cycle (hands still in pockets), which is why the crate floated. This paints new
-8x4 walk sheets (same grid as ryo_walk) with the crate held at the chest and new arms
-gripping it, for the school uniform and every of_* walk sheet present in world/.
+Same idea as the v6.5.32 first-aid ("bandage-box") reach/lift stills (wkitryo_* in
+afd0b2e): bake the held object into character frames instead of a CSS overlay on
+the normal walk cycle. 8x4 sheets, school + every of_*_walk in world/.
 
 usage: paint_carry.py <worktree>
-output: world/ryo_carry.webp, world/aoi_carry.webp, world/of_{ryo,aoi}_<id>_carry.webp
+output: world/{ryo,aoi}_carry.webp, world/of_{ryo,aoi}_*_carry.webp
+        world/{ryo,aoi}_hcarry.webp, world/of_{ryo,aoi}_*_hcarry.webp
 """
-import sys, math, os
+import math, sys
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFilter, ImageChops
+from PIL import Image, ImageDraw
 
 WT = Path(sys.argv[1] if len(sys.argv) > 1 else '/workspace/v6568/cafe')
 WORLD, CK = WT / 'world', WT / 'ck'
 OUT = (28, 22, 34, 255)
 COLS, ROWS = 8, 4
 
-def load_crate():
-    p = Path('/tmp/cf_crate.png')
-    if p.exists():
-        return Image.open(p).convert('RGBA')
-    # fallback: tiny wood crate
-    im = Image.new('RGBA', (72, 64), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle([8, 16, 64, 60], 3, fill=(170, 110, 50, 255), outline=OUT, width=3)
-    d.rectangle([8, 16, 64, 28], fill=(196, 140, 70, 255), outline=OUT, width=2)
+def load_prop(candidates, fallback_size, paint_fallback):
+    for p in candidates:
+        if p.exists():
+            return Image.open(p).convert('RGBA')
+    im = Image.new('RGBA', fallback_size, (0, 0, 0, 0))
+    paint_fallback(ImageDraw.Draw(im))
     return im
 
-CRATE = load_crate()
+def _fb_crate(d):
+    d.rounded_rectangle([8, 16, 64, 60], 3, fill=(170, 110, 50, 255), outline=OUT, width=3)
+    d.rectangle([8, 16, 64, 28], fill=(196, 140, 70, 255), outline=OUT, width=2)
+
+def _fb_hurdle(d):
+    # posts + top bar + base, hollow middle
+    d.rectangle([8, 28, 16, 40], fill=(232, 196, 70, 255), outline=OUT, width=2)
+    d.rectangle([48, 28, 56, 40], fill=(232, 196, 70, 255), outline=OUT, width=2)
+    d.rectangle([8, 10, 56, 20], fill=(200, 70, 80, 255), outline=OUT, width=2)
+    d.rectangle([6, 38, 58, 46], fill=(196, 150, 80, 255), outline=OUT, width=2)
+
+CRATE = load_prop([Path('/tmp/cf_crate.png'), WORLD / 'cf_crate.webp'], (72, 64), _fb_crate)
+HURDLE = load_prop([WORLD / 'sf_hurdle.webp', Path('/tmp/sf_hurdle.png')], (64, 48), _fb_hurdle)
 
 def school_walk(who):
     if who == 'ryo' and (CK / 'ryo_walk.webp').exists():
@@ -79,14 +88,10 @@ def find_bbox(fr):
     b = fr.split()[-1].getbbox()
     return b or (0, 0, fr.size[0], fr.size[1])
 
-def rr(d, box, fill, rad=4, ow=2, outline=OUT):
-    d.rounded_rectangle(box, radius=rad, fill=fill, outline=outline if ow else None, width=ow if ow else 0)
-
 def ellipse(d, box, fill, ow=2, outline=OUT):
     d.ellipse(box, fill=fill, outline=outline if ow else None, width=ow if ow else 0)
 
 def limb(d, p0, p1, width, fill, outline=OUT, ow=2):
-    import math
     dx, dy = p1[0] - p0[0], p1[1] - p0[1]
     L = math.hypot(dx, dy) or 1
     nx, ny = -dy / L * width / 2, dx / L * width / 2
@@ -102,135 +107,136 @@ def limb(d, p0, p1, width, fill, outline=OUT, ow=2):
 def hand(d, x, y, skin, r=4.5):
     ellipse(d, [x - r, y - r, x + r, y + r], skin, 2)
 
-def paint_crate(dst, cx, cy, scale, flip=False):
-    w, h = int(CRATE.size[0] * scale), int(CRATE.size[1] * scale)
-    im = CRATE.resize((max(8, w), max(8, h)), Image.Resampling.LANCZOS)
+def paint_prop(dst, prop, cx, cy, scale, flip=False, shadow=True):
+    w, h = int(prop.size[0] * scale), int(prop.size[1] * scale)
+    im = prop.resize((max(8, w), max(8, h)), Image.Resampling.LANCZOS)
     if flip:
         im = im.transpose(Image.FLIP_LEFT_RIGHT)
     x, y = int(cx - im.size[0] / 2), int(cy - im.size[1] / 2)
-    sh = Image.new('RGBA', dst.size, (0, 0, 0, 0))
-    sd = ImageDraw.Draw(sh)
-    sd.ellipse([x + 4, y + im.size[1] - 6, x + im.size[0] - 2, y + im.size[1] + 5], fill=(20, 16, 24, 60))
-    dst.alpha_composite(sh)
+    if shadow:
+        sh = Image.new('RGBA', dst.size, (0, 0, 0, 0))
+        sd = ImageDraw.Draw(sh)
+        sd.ellipse([x + 6, y + im.size[1] - 4, x + im.size[0] - 4, y + im.size[1] + 3], fill=(20, 16, 24, 40))
+        dst.alpha_composite(sh)
     dst.alpha_composite(im, (x, y))
     return (x, y, x + im.size[0], y + im.size[1])
 
-def cover_pockets(fr, dir_, jacket):
-    """Small dabs only — hide in-pocket hands without painting over the legs."""
-    w, h = fr.size
+def cover_back_pockets(fr, jacket):
+    """Hide the 'hands in pockets' bumps on the back of the jacket."""
     bx = find_bbox(fr)
     cx = (bx[0] + bx[2]) / 2
+    h = fr.size[1]
     d = ImageDraw.Draw(fr)
-    if dir_ == 0:
-        for side in (-1, 1):
-            hx = cx + side * 26
-            rr(d, [hx - 7, h * 0.56, hx + 7, h * 0.64], jacket, 3, 0)
-    elif dir_ in (1, 2):
-        hx = cx + (8 if dir_ == 2 else -8)
-        rr(d, [hx - 6, h * 0.55, hx + 6, h * 0.63], jacket, 3, 0)
+    for side in (-1, 1):
+        hx = cx + side * 18
+        d.rounded_rectangle([hx - 10, h * 0.54, hx + 10, h * 0.66], 5, fill=jacket)
 
-def paint_front(fr, col, sleeve, skin, pants, bob):
+def paint_front(fr, prop, kind, sleeve, skin, bob):
     bx = find_bbox(fr)
     cx = (bx[0] + bx[2]) / 2
     top, bot = bx[1], bx[3]
-    cover_pockets(fr, 0, sleeve)
     d = ImageDraw.Draw(fr)
     sy = top + (bot - top) * 0.28
     sl, sr = bx[0] + 10, bx[2] - 10
-    crate_cy = top + (bot - top) * 0.41 + bob
-    # upper arms (navy/sleeve) behind the crate
+    scale = 1.28 if kind == 'hurdle' else 0.54
+    crate_cy = top + (bot - top) * (0.44 if kind == 'hurdle' else 0.41) + bob
     limb(d, (sl, sy), (cx - 22, crate_cy - 4), 9.5, sleeve)
     limb(d, (sr, sy), (cx + 22, crate_cy - 4), 9.5, sleeve)
-    box = paint_crate(fr, cx, crate_cy + 1, 0.54)
+    box = paint_prop(fr, prop, cx, crate_cy + 1, scale)
     d = ImageDraw.Draw(fr)
     x0, y0, x1, y1 = box
-    midy = (y0 + y1) / 2 + 3
-    # forearms to the crate sides
-    limb(d, (cx - 24, crate_cy - 6), (x0 + 5, midy), 6.5, skin)
-    limb(d, (cx + 24, crate_cy - 6), (x1 - 5, midy), 6.5, skin)
-    hand(d, x0 + 6, midy, skin, 4.5)
-    hand(d, x1 - 6, midy, skin, 4.5)
+    midy = (y0 + y1) / 2 + (6 if kind == 'hurdle' else 3)
+    # hands on the side posts (hurdle) or crate sides
+    hx0, hx1 = x0 + (10 if kind == 'hurdle' else 5), x1 - (10 if kind == 'hurdle' else 5)
+    limb(d, (cx - 24, crate_cy - 6), (hx0, midy), 6.5, skin)
+    limb(d, (cx + 24, crate_cy - 6), (hx1, midy), 6.5, skin)
+    hand(d, hx0, midy, skin, 4.5)
+    hand(d, hx1, midy, skin, 4.5)
     return fr
 
-def paint_side(fr, dir_, col, sleeve, skin, pants, bob):
+def paint_side(fr, dir_, prop, kind, sleeve, skin, bob):
     bx = find_bbox(fr)
     cx = (bx[0] + bx[2]) / 2
     top, bot = bx[1], bx[3]
     fwd = -1 if dir_ == 1 else 1
-    cover_pockets(fr, dir_, sleeve)
     d = ImageDraw.Draw(fr)
     sx, sy = cx + fwd * 2, top + (bot - top) * 0.29
-    crate_cx = cx + fwd * 14
-    crate_cy = top + (bot - top) * 0.47 + bob
-    # far arm behind the crate
-    limb(d, (sx, sy), (crate_cx + fwd * 8, crate_cy - 8), 7, sleeve)
-    limb(d, (crate_cx + fwd * 8, crate_cy - 8), (crate_cx + fwd * 12, crate_cy + 4), 6, skin)
-    paint_crate(fr, crate_cx, crate_cy, 0.50, flip=(dir_ == 1))
+    scale = 1.05 if kind == 'hurdle' else 0.52
+    crate_cx = cx + fwd * (18 if kind == 'hurdle' else 16)
+    crate_cy = top + (bot - top) * 0.42 + bob
+    limb(d, (sx, sy), (crate_cx + fwd * 8, crate_cy - 8), 7.5, sleeve)
+    limb(d, (crate_cx + fwd * 8, crate_cy - 8), (crate_cx + fwd * 12, crate_cy + 4), 6.5, skin)
+    paint_prop(fr, prop, crate_cx, crate_cy, scale, flip=(dir_ == 1))
     d = ImageDraw.Draw(fr)
-    # near arm hugging the crate
-    limb(d, (sx, sy + 3), (crate_cx - fwd * 2, crate_cy - 2), 7.5, sleeve)
-    limb(d, (crate_cx - fwd * 2, crate_cy - 2), (crate_cx + fwd * 4, crate_cy + 11), 6, skin)
+    limb(d, (sx, sy + 3), (crate_cx - fwd * 2, crate_cy - 2), 8, sleeve)
+    limb(d, (crate_cx - fwd * 2, crate_cy - 2), (crate_cx + fwd * 4, crate_cy + 11), 6.5, skin)
     hand(d, crate_cx + fwd * 12, crate_cy + 4, skin, 4)
     hand(d, crate_cx + fwd * 4, crate_cy + 11, skin, 4.5)
     return fr
 
-def paint_back(fr, col, sleeve, skin, pants, bob):
+def paint_back(fr, prop, kind, sleeve, skin, jacket, bob):
     bx = find_bbox(fr)
     cx = (bx[0] + bx[2]) / 2
     top, bot = bx[1], bx[3]
     w, h = fr.size
     body = fr.copy()
-    crate_cy = top + (bot - top) * 0.40 + bob
-    paint_crate(fr, cx, crate_cy, 0.52)
-    # restore head + a spine band so the crate sits in front of him (only sides/top peek)
+    scale = 1.55 if kind == 'hurdle' else 0.85
+    crate_cy = top + (bot - top) * 0.42 + bob
+    paint_prop(fr, prop, cx, crate_cy, scale, shadow=False)
+    # body on top: full head, a narrow chest so the prop's sides peek,
+    # a medium torso down to the hips (hides hanging pocket-hands), then full legs
     mid = Image.new('RGBA', fr.size, (0, 0, 0, 0))
-    head_cut = int(top + (bot - top) * 0.36)
+    head_cut = int(top + (bot - top) * 0.34)
     mid.paste(body.crop((0, 0, w, head_cut)), (0, 0))
-    x0, x1 = int(cx - 14), int(cx + 14)
-    y1 = int(crate_cy + 10)
-    mid.paste(body.crop((x0, head_cut, x1, y1)), (x0, head_cut))
-    # also restore the lower back / legs entirely (crate is at chest)
-    mid.paste(body.crop((0, int(crate_cy + 14), w, h)), (0, int(crate_cy + 14)))
+    y_prop = int(crate_cy + (16 if kind == 'crate' else 18))
+    y_hip = int(top + (bot - top) * 0.68)
+    x0, x1 = int(cx - 16), int(cx + 16)
+    mid.paste(body.crop((x0, head_cut, x1, y_prop)), (x0, head_cut))
+    x2, x3 = int(cx - 22), int(cx + 22)
+    mid.paste(body.crop((x2, y_prop, x3, y_hip)), (x2, y_prop))
+    mid.paste(body.crop((0, y_hip, w, h)), (0, y_hip))
     fr.alpha_composite(mid)
     d = ImageDraw.Draw(fr)
     sy = top + (bot - top) * 0.29
-    limb(d, (cx - 24, sy), (cx - 28, crate_cy + 6), 7, sleeve)
-    limb(d, (cx + 24, sy), (cx + 28, crate_cy + 6), 7, sleeve)
-    limb(d, (cx - 28, crate_cy + 6), (cx - 20, crate_cy + 16), 6, skin)
-    limb(d, (cx + 28, crate_cy + 6), (cx + 20, crate_cy + 16), 6, skin)
-    hand(d, cx - 20, crate_cy + 16, skin, 4)
-    hand(d, cx + 20, crate_cy + 16, skin, 4)
+    # hands grip just outside the torso, not the far ends of a wide hurdle
+    hx = 30 if kind == 'hurdle' else 28
+    limb(d, (cx - 22, sy), (cx - hx, crate_cy + 4), 8, sleeve)
+    limb(d, (cx + 22, sy), (cx + hx, crate_cy + 4), 8, sleeve)
+    limb(d, (cx - hx, crate_cy + 4), (cx - hx + 2, crate_cy + 14), 6.5, skin)
+    limb(d, (cx + hx, crate_cy + 4), (cx + hx - 2, crate_cy + 14), 6.5, skin)
+    hand(d, cx - hx + 2, crate_cy + 14, skin, 4.2)
+    hand(d, cx + hx - 2, crate_cy + 14, skin, 4.2)
     return fr
 
-def palettes(fr, dir_):
+def palettes(fr):
     bx = find_bbox(fr)
     cx, top, bot = (bx[0] + bx[2]) / 2, bx[1], bx[3]
     skin = sample_color(fr, (cx - 18, top + 8, cx + 18, top + 55), is_skin) or (244, 203, 164, 255)
-    # sleeves: OUTER shoulders, skip the chest (red shirt / logos)
     sl = sample_color(fr, (bx[0] + 2, top + 62, cx - 16, top + 105), reject=is_red_shirt)
     sr = sample_color(fr, (cx + 16, top + 62, bx[2] - 2, top + 105), reject=is_red_shirt)
     if sl and sr:
         sleeve = tuple((a + b) // 2 for a, b in zip(sl, sr))
     else:
         sleeve = sl or sr or (38, 38, 50, 255)
-    pants = sample_color(fr, (cx - 16, bot - 70, cx + 16, bot - 28), reject=is_red_shirt) or (31, 32, 41, 255)
-    return sleeve, skin, pants
+    jacket = sample_color(fr, (cx - 12, top + 90, cx + 12, top + 130), reject=is_red_shirt) or sleeve
+    return sleeve, skin, jacket
 
-def paint_sheet(src, who, oid):
+def paint_sheet(src, prop, kind):
     w, h = src.size
-    cw, ch = w // COLS, h // ROWS
     out = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    cw, ch = w // COLS, h // ROWS
     for row in range(ROWS):
         for col in range(COLS):
             fr, _, _ = frame_of(src, col, row)
-            sleeve, skin, pants = palettes(fr, row)
-            bob = 1.5 if col % 2 else -1.0  # walk bob
+            sleeve, skin, jacket = palettes(fr)
+            # walk bob so the held prop moves with the stride
+            bob = (2.4 if col % 2 else -1.6) + (0.8 if col % 4 == 2 else 0)
             if row == 0:
-                fr = paint_front(fr, col, sleeve, skin, pants, bob)
+                fr = paint_front(fr, prop, kind, sleeve, skin, bob)
             elif row in (1, 2):
-                fr = paint_side(fr, row, col, sleeve, skin, pants, bob)
+                fr = paint_side(fr, row, prop, kind, sleeve, skin, bob)
             else:
-                fr = paint_back(fr, col, sleeve, skin, pants, bob)
+                fr = paint_back(fr, prop, kind, sleeve, skin, jacket, bob)
             out.paste(fr, (col * cw, row * ch))
     return out
 
@@ -239,33 +245,61 @@ def save_webp(im, path):
     im.save(path, 'WEBP', quality=92, method=6, lossless=False)
     print('wrote', path.name, im.size)
 
-def main():
-    jobs = []
-    for who in ('ryo', 'aoi'):
-        jobs.append((school_walk(who), who, None, WORLD / (who + '_carry.webp')))
-        for p in sorted(WORLD.glob('of_%s_*_walk.webp' % who)):
-            oid = p.name[len('of_%s_' % who):-len('_walk.webp')]
-            jobs.append((Image.open(p).convert('RGBA'), who, oid, WORLD / ('of_%s_%s_carry.webp' % (who, oid))))
-    missing, done = [], []
-    for src, who, oid, dest in jobs:
-        if src.size[0] % COLS or src.size[1] % ROWS:
-            missing.append('%s %s unexpected size %s' % (who, oid, src.size))
+def walk_jobs(who):
+    jobs = [(school_walk(who), who, None)]
+    for p in sorted(WORLD.glob('of_%s_*_walk.webp' % who)):
+        oid = p.name[len('of_%s_' % who):-len('_walk.webp')]
+        jobs.append((Image.open(p).convert('RGBA'), who, oid))
+    return jobs
+
+def dest_for(who, oid, suffix):
+    if oid is None:
+        return WORLD / ('%s_%s.webp' % (who, suffix))
+    return WORLD / ('of_%s_%s_%s.webp' % (who, oid, suffix))
+
+def make_gifs(review):
+    review.mkdir(parents=True, exist_ok=True)
+    specs = [
+        ('ryo_carry', 'carry_ryo_school.gif'),
+        ('aoi_carry', 'carry_aoi_school.gif'),
+        ('of_ryo_yankii_carry', 'carry_ryo_yankii.gif'),
+        ('ryo_hcarry', 'hurdle_ryo_school.gif'),
+        ('aoi_hcarry', 'hurdle_aoi_school.gif'),
+    ]
+    for stem, name in specs:
+        p = WORLD / (stem + '.webp')
+        if not p.exists():
+            print('skip gif, missing', p.name)
             continue
-        im = paint_sheet(src, who, oid)
-        save_webp(im, dest)
-        done.append(dest.name)
-    print('painted', len(done), 'sheets; notes:', missing or 'none')
-    # contact strip of school Ryo for review
-    ryo = Image.open(WORLD / 'ryo_carry.webp')
-    cw, ch = ryo.size[0] // COLS, ryo.size[1] // ROWS
-    strip = Image.new('RGBA', (cw * 4, ch * 2), (16, 14, 20, 255))
-    # row0: idle (col 0) of each dir; row1: walk (col 2)
-    for d in range(4):
-        for i, c in enumerate((0, 2)):
-            strip.paste(ryo.crop((c * cw, d * ch, (c + 1) * cw, (d + 1) * ch)), (d * cw, i * ch))
-    (WT / 'tools/cafe').mkdir(exist_ok=True)
-    strip.save('/tmp/ryo_carry_sample.png')
-    print('sample /tmp/ryo_carry_sample.png')
+        sheet = Image.open(p).convert('RGBA')
+        cw, ch = sheet.size[0] // COLS, sheet.size[1] // ROWS
+        # 4 directions in a row, 8-frame walk loop, 2x nearest, dark ground
+        frames = []
+        for col in range(COLS):
+            row_im = Image.new('RGBA', (cw * 4 + 9, ch + 6), (24, 22, 30, 255))
+            for d in range(4):
+                fr = sheet.crop((col * cw, d * ch, (col + 1) * cw, (d + 1) * ch))
+                row_im.paste(fr, (d * (cw + 3) + 3, 3), fr)
+            frames.append(row_im.resize((row_im.size[0] * 2, row_im.size[1] * 2), Image.Resampling.NEAREST).convert('P', palette=Image.ADAPTIVE, colors=128))
+        out = review / name
+        frames[0].save(out, save_all=True, append_images=frames[1:], loop=0, duration=90, optimize=False, disposal=2)
+        print('gif', out, 'frames', len(frames))
+
+def main():
+    kinds = [('crate', 'carry', CRATE), ('hurdle', 'hcarry', HURDLE)]
+    done, notes = [], []
+    for who in ('ryo', 'aoi'):
+        for src, who_, oid in walk_jobs(who):
+            if src.size[0] % COLS or src.size[1] % ROWS:
+                notes.append('%s %s unexpected size %s' % (who_, oid, src.size))
+                continue
+            for kind, suffix, prop in kinds:
+                im = paint_sheet(src, prop, kind)
+                dest = dest_for(who_, oid, suffix)
+                save_webp(im, dest)
+                done.append(dest.name)
+    print('painted', len(done), 'sheets; notes:', notes or 'none')
+    make_gifs(Path('/workspace/v6568/review_cafe'))
 
 if __name__ == '__main__':
     main()

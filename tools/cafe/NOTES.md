@@ -24,19 +24,21 @@ flour mark, but it was unreadable on a phone. Each sack now has a stitched tag w
 a handmade wheat ear (小麦粉). Those are the only two rooms `P_sacks` is used.
 Repainted `world/cf_dock.webp` and `world/cf_bakery.webp`.
 
-## Crate-carry animation
-Erik was shown a review of Ryo "carrying," but it was never a hand-drawn hold
-sheet: see `/workspace/v6568/review_cafe/CARRY_WHY.txt`. This branch adds real
-8×4 carry walk/idle sheets (crate held at the chest, new arms gripping it):
+## Crate- and hurdle-carry animation
+The first-aid wall box already had handmade reach/lift sheets (`wkitryo_*`,
+v6.5.32 `afd0b2e`); crate and hurdle carry did not — they used a static
+`.wcarry` overlay on the normal walk. See `/workspace/v6568/review_cafe/CARRY_WHY.txt`.
 
-- School: `world/ryo_carry.webp`, `world/aoi_carry.webp`
-- Outfits with walk sheets in this tree: hoodie, rider, suit, sukajan, peacoat,
-  oilskin, mariner, yankii, yankiis, yankiil (Ryo and Aoi each).
+This branch adds 8×4 carry walk sheets (prop held at the chest, arms gripping it,
+bobbing with the stride) for school plus every `of_*_walk` in this tree
+(hoodie, rider, suit, sukajan, peacoat, oilskin, mariner, yankii, yankiis, yankiil;
+Ryo and Aoi):
 
-`place()` uses the `_carry` gait while a crate (not a hurdle) is held; `cafCarryEl`
-drops the floating `.wcarry` overlay when the sheet exists. Hurdle carry is
-unchanged (still the CSS overlay). `OF_SH` includes `carry`, so `ofApply` swaps
-the school sheet for the equipped outfit's sheet.
+- Crate: `world/{ryo,aoi}_carry.webp`, `world/of_{ryo,aoi}_*_carry.webp`
+- Hurdle: `world/{ryo,aoi}_hcarry.webp`, `world/of_{ryo,aoi}_*_hcarry.webp`
+
+`place()` selects `_carry` or `_hcarry` from `W.carry`; `cafCarryEl` / `fldCarryEl`
+drop the floating overlay when the sheet exists. `OF_SH` includes both gaits.
 
 Missing (not in v6567-rc / `OF_KEYS`, no walk sheet here): Syndicate Runner
 (`kitsune`), Yu Happi (`yuhappi`), Night Run (`nightrun`). Paint those when the
@@ -44,5 +46,5 @@ tourney uniforms merge, by re-running `tools/cafe/paint_carry.py`.
 
 ## Tests
 `tools/baseexp/test_baseexp.py` section K (look-back timing, 2nd-spot count,
-cone gone after win + re-enter + reload, carry keys + gait). Default SECT now
+cone gone after win + re-enter + reload, carry/hcarry keys + gait). Default SECT now
 includes K. Existing G/R/… cases are kept (first-spot BACKUP! unchanged).

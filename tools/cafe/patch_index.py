@@ -112,14 +112,24 @@ rep(
 
 rep(
     "var sh = (s.el.getAttribute('data-who') || 'ryo') + (s.rdy ? '_rdy' : s.run ? '_jog' : '_walk');",
-    "var whoG = s.el.getAttribute('data-who') || 'ryo', crateHeld = W.carry && String(W.carry).indexOf('h:') !== 0 && s === W.ryo && IMG[whoG + '_carry']; var sh = whoG + (s.rdy ? '_rdy' : s.run ? '_jog' : crateHeld ? '_carry' : '_walk');",
+    "var whoG = s.el.getAttribute('data-who') || 'ryo', holdK = (W.carry && s === W.ryo) ? (String(W.carry).indexOf('h:') === 0 ? 'hcarry' : 'carry') : null; if (holdK && !IMG[whoG + '_' + holdK]) holdK = null; var sh = whoG + (s.rdy ? '_rdy' : s.run ? '_jog' : holdK ? '_' + holdK : '_walk');",
     'place() carry gait')
 
 rep(
     "var OF_KEYS = ['hoodie', 'rider', 'suit', 'sukajan'], OF_SH = ['walk', 'jog', 'rdy', 'kn', 'amb', 'ambv'], OF_BASE = {};",
-    "var OF_KEYS = ['hoodie', 'rider', 'suit', 'sukajan'], OF_SH = ['walk', 'jog', 'rdy', 'kn', 'amb', 'ambv', 'carry'], OF_BASE = {};\n"
-    "['ryo', 'aoi'].forEach(function (w) { IMG[w + '_carry'] = wUrl(w + '_carry'); SHC[w + '_carry'] = 8; });",
-    'OF_SH carry + school sheets')
+    "var OF_KEYS = ['hoodie', 'rider', 'suit', 'sukajan'], OF_SH = ['walk', 'jog', 'rdy', 'kn', 'amb', 'ambv', 'carry', 'hcarry'], OF_BASE = {};\n"
+    "['ryo', 'aoi'].forEach(function (w) { ['carry', 'hcarry'].forEach(function (s) { IMG[w + '_' + s] = wUrl(w + '_' + s); SHC[w + '_' + s] = 8; }); });",
+    'OF_SH carry/hcarry + school sheets')
+
+
+rep(
+    "function fldCarryEl() { var r = W.ryo, e = r.el && r.el.querySelector('.wcarry'); if (W.carry && !e && r.el) { e = document.createElement('b'); e.className = 'wcarry fh'; e.style.backgroundImage = 'url(' + (IMG.sf_hurdle || IMG.cf_crate) + ')'; r.el.appendChild(e); } else if (!W.carry && e) e.remove(); }",
+    "function fldCarryEl() { var r = W.ryo, e = r.el && r.el.querySelector('.wcarry'), who = r && r.el && (r.el.getAttribute('data-who') || 'ryo'), sheet = who + '_hcarry';\n"
+    "  var useSheet = W.carry && String(W.carry).indexOf('h:') === 0 && IMG[sheet];\n"
+    "  if (useSheet) { if (e) e.remove(); if (r) { r.sheet = null; place(r, 0); } return; }\n"
+    "  if (W.carry && !e && r.el) { e = document.createElement('b'); e.className = 'wcarry fh'; e.style.backgroundImage = 'url(' + (IMG.sf_hurdle || IMG.cf_crate) + ')'; r.el.appendChild(e); } else if (!W.carry && e) e.remove();\n"
+    "  if (r && !W.carry) { r.sheet = null; place(r, 0); } }",
+    'fldCarryEl sheet')
 
 if src == orig:
     raise SystemExit('no changes written')
