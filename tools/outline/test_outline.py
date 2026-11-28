@@ -407,7 +407,8 @@ async def main():
               at:!!hit(o.x,o.y),
               px24:!!hit(o.x+24,o.y), mx24:!!hit(o.x-24,o.y),
               up50:!!hit(o.x,o.y-50), down20:!!hit(o.x,o.y+20),
-              far80:!!hit(o.x+80,o.y), farY80:!!hit(o.x,o.y-80),
+              /* 80px into the aisle, not toward a neighboring pot in the 3x3 grid */
+              farWest:!!hit(o.x-80,o.y), farY80:!!hit(o.x,o.y-80),
               spriteHalfW:16, spriteUp:32};
           }
           return {n:pots.length, TAP_R:G.G.TAP_R, TAP_R2:G.G.TAP_R2,
@@ -425,7 +426,7 @@ async def main():
             ok(f'Kampo {kind} pot hits at its feet', fl.get('at'), fl)
             ok(f'Kampo {kind} pot hit is larger than the 32px sprite (24px to the side still hits)', fl.get('px24') and fl.get('mx24'), fl)
             ok(f'Kampo {kind} pot hit is larger than the sprite (50px above still hits)', fl.get('up50'), fl)
-            ok(f'Kampo {kind} pot does not hit 80px away', (not fl.get('far80')) and (not fl.get('farY80')), fl)
+            ok(f'Kampo {kind} pot does not hit 80px west or 80px above', (not fl.get('farWest')) and (not fl.get('farY80')), fl)
 
         ok('no page errors', len(errs)==0, errs)
         await ctx.close(); await b.close()
