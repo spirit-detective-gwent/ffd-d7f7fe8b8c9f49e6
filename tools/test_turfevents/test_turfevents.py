@@ -416,14 +416,25 @@ async def boot_live_or_new(p, index, html_override=None):
     return b, pg, ctx
 
 async def walk_measure(p, index_path, label, port, html=None):
+    index_path = Path(index_path)
+    raw = index_path.read_text(encoding='utf-8')
+    needle = 'root.WORLD_API = {'
+    if needle in raw:
+        raw = raw.replace(needle, 'root.__ev=function(s){return eval(s)};' + needle, 1)
+    else:
+        n2 = 'var W = { guards: [], paused: false'
+        if n2 not in raw:
+            raise RuntimeError('no hook in ' + str(index_path))
+        raw = raw.replace(n2, 'root.__ev=function(s){return eval(s)};' + n2, 1)
     b = await p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage'])
     ctx = await b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
     pg = await ctx.new_page()
-    if html is not None:
-        async def rt(route): await route.fulfill(body=html, content_type='text/html')
-        await pg.route('**/index.html', rt)
-    await pg.goto(f'http://127.0.0.1:{port}/index.html')
-    await pg.wait_for_timeout(2600)
+    async def rt(route):
+        await route.fulfill(body=raw, content_type='text/html')
+    await pg.route('**/index.html', rt)
+    await pg.goto(f'http://127.0.0.1:{port}/index.html', timeout=120000)
+    await pg.wait_for_function('()=>!!(window.WORLD_API)', timeout=90000)
+    await pg.wait_for_timeout(600)
     await pg.touchscreen.tap(195, 420)
     await pg.evaluate("WORLD_API.enter(true)")
     await pg.wait_for_timeout(1400)
@@ -431,20 +442,11 @@ async def walk_measure(p, index_path, label, port, html=None):
     await pg.evaluate("WORLD_API.c2Begin(true)")
     await pg.wait_for_timeout(2200)
     await skipall(pg)
-    # wait until the Ch2 helpers exist (live has no __ev hook)
-    for _ in range(20):
-        ready = await pg.evaluate("()=>typeof c2S==='function' && typeof c2Go==='function'")
-        if ready: break
-        await skipall(pg, 4)
-        await pg.wait_for_timeout(400)
-    try:
-        await ev(pg, HUSH)
-    except Exception:
-        await pg.evaluate("""(function(){try{if(typeof phClose==='function')phClose()}catch(e){}try{W.paused=false;W.dlg=false;W.cut=false;W.busy=false;}catch(e){}return 1})()""")
+    await pg.wait_for_function("()=>typeof c2S==='function'", timeout=30000)
+    await pg.evaluate("""(function(){try{if(typeof phClose==='function')phClose()}catch(e){}try{W.paused=false;W.dlg=false;W.cut=false;W.busy=false;}catch(e){}})()""")
     seed = """(function(){
       try{ SAVE.chapter=2; SAVE.ch1=1; SAVE.ch2=1; SAVE.bond=SAVE.bond||{}; SAVE.bond.path='balanced'; SAVE.bond.lock=1; }catch(e){}
       try{ if(typeof STORY!=='undefined' && STORY.ensure) STORY.ensure(SAVE); }catch(e){}
-      if(typeof c2S!=='function') return 'no-c2S';
       var st=c2S(); st.e=st.e||{}; st.e.arrive=1; st.e.gymIn=1; st.e.genji=1; st.e.roam=1; st.e.called=1;
       try{ c2QSync(); save(); }catch(e){}
       try{ c2Go('town',[900,1800,0]); c2Pop(); }catch(e){}
@@ -454,19 +456,14 @@ async def walk_measure(p, index_path, label, port, html=None):
       try{ W.paused=false; W.dlg=false; W.cut=false; W.busy=false; }catch(e){}
       return (typeof c2Room==='function'?c2Room():'?')+':' + Math.round(W.ryo.x)+','+Math.round(W.ryo.y);
     })()"""
-    try:
-        seeded = await ev(pg, seed)
-    except Exception:
-        seeded = await pg.evaluate(seed)
-    if not seeded or str(seeded).startswith('no-c2S'):
-        raise RuntimeError('ch2 seed failed for %s: %s' % (label, seeded))
+    seeded = await ev(pg, seed)
+    print('seed', label, seeded, flush=True)
     cdp = await ctx.new_cdp_session(pg)
     await cdp.send('Performance.enable')
     try:
         await cdp.send('Emulation.setCPUThrottlingRate', {'rate': THR})
     except Exception:
         pass
-    # walk east along Chuo-dori
     walk = """(function(){
       var x0=400, x1=1500, y=1800, t0=performance.now(), dur=7000;
       (function step(now){
@@ -479,14 +476,13 @@ async def walk_measure(p, index_path, label, port, html=None):
       })(t0);
       return 1;
     })()"""
-    try:
-        await ev(pg, walk)
-    except Exception:
-        await pg.evaluate(walk)
+    await ev(pg, walk)
     r = await window(pg, cdp, 7.2)
     r['label'] = label
+    r['seed'] = seeded
     await pg.close(); await ctx.close(); await b.close()
     return r
+
 
 async def run_perf(p):
     # second server for live
