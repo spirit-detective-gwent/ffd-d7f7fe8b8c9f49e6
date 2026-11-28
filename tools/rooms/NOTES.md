@@ -36,3 +36,14 @@ expansion.
 
 ## Media
 `/workspace/v6568/review_rooms/` (for the later review batch).
+
+## Results (2026-11-28, America/New_York)
+
+- `tools/rooms/test_rooms.py` 22/22 (counts, okAt, last box from the old 3 rooms vs the full set, same in NG+)
+- `tools/baseexp/test_baseexp.py` 67/67 (R4 / H1 / Q updated)
+- `tools/lockeramb/test_lockeramb.py` 29/29 (A9 lockers 3, D1/D3 bay refill 3, arrival still a pair, NG+)
+- `verify_wired` from `/workspace/v6560-review/portraits` PASS (ckCage/cashier note unchanged)
+- Perf vs live `2e63b0c` (`/workspace/v6566/live`), 2 interleaved reps, post-refill side-quest state: `tools/rooms/perf_rooms.py`. Live cannot `cafGo`/`fldGo` into the GGD-89 expansion rooms (throws `reading 'base'`), so those rooms are branch-only; same-room compare is line/kitchen/dining/bay/lockers/track and the two walks.
+  - Native 1x: branch 59.6–60.0 fps. Heat vs live −0.7 to +0.8.
+  - 4x: rooms and walks 59.0–60.0 fps (gates 55+ / 50+). Mean heat vs live −3.8 to +3.4 (lockers_room +3.1, track +3.4). One track pair was +5.1 (live heat 7.3 that rep); the mean stays under +5.
+- Media: `/workspace/v6568/review_rooms/` (strips + raw). Perf log: `/workspace/v6568/review_rooms/perf.json`.
