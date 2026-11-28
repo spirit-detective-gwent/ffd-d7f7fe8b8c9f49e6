@@ -156,12 +156,24 @@ def load_working(path, target_h=TARGET_H, pad_frac=0.12):
     x1, y1 = min(im.width - 1, x1 + pad), min(im.height - 1, y1 + pad)
     im = im.crop((x0, y0, x1 + 1, y1 + 1))
     h = im.height
+    # Soft card-battle frames (haymaker is 85x113) turn to mush at 9x.
+    # Cap the working height and upscale in 2x steps with a light unsharp.
+    if h < 180:
+        target_h = min(int(target_h), max(560, int(h * 5)))
     if h > target_h * 1.15:
         sc = target_h / h
         im = im.resize((max(1, int(im.width * sc)), target_h), Image.LANCZOS)
     elif h < target_h * 0.85:
-        sc = target_h / h
-        im = im.resize((max(1, int(im.width * sc)), target_h), Image.LANCZOS)
+        def stepwise_up(im, th):
+            while im.height * 2 <= th * 1.05:
+                im = im.resize((im.width * 2, im.height * 2), Image.LANCZOS)
+                sharp = im.filter(ImageFilter.UnsharpMask(radius=1.1, percent=90, threshold=3))
+                im = Image.blend(im, sharp, 0.45)
+            if im.height != th:
+                sc = th / im.height
+                im = im.resize((max(1, int(im.width * sc)), th), Image.LANCZOS)
+            return im
+        im = stepwise_up(im, target_h)
     # canvas padding for longer coats / skirts
     pw = int(im.width * pad_frac)
     pb = int(im.height * 0.10)
@@ -189,10 +201,19 @@ def classify(arr, who):
     x0, x1 = int(xs.min()), int(xs.max())
     bh, bw = y1 - y0 + 1, x1 - x0 + 1
 
+    # skin first (do not let face highlights be called fire)
     skin = opaque & (r > 135) & (r > g + 12) & (g > b - 12) & (r - b > 28) & (g > 65) & (L < 230)
 
-    # fire (ryo haymaker) — yellow/orange glow, not crimson shirt
-    fire = opaque & (r > 150) & (g > 55) & (r >= g - 25) & (r - b > 40) & (g > b - 10) & (L > 70)
+    # fire: bright yellow/orange that is NOT skin and NOT the crimson shirt
+    shirtish = (r > 90) & (r > g + 40) & (r > b + 30) & (g < 85)
+    fire_core = opaque & (~skin) & (~shirtish) & (r > 200) & (g > 140) & (r - b > 60) & (g > b + 20)
+    fire = np.zeros_like(opaque)
+    if fire_core.any():
+        fire = opaque & (~skin) & (~shirtish) & (r > 170) & (g > 90) & (r >= g - 20) & (r - b > 50) & (g > b) & (L > 90)
+        fire = fire | fire_core
+        warm = opaque & (~skin) & (~shirtish) & (r > 130) & (r > b + 30) & (g > 60) & (r >= g - 25) & (L > 55)
+        fire = flood(warm | fire, list(zip(*np.where(fire))))
+    skin = skin & (~fire)
 
     # blade + cyan FX
     blade = opaque & (b > r + 15) & (b > 80) & (b >= g - 15) & ((b > g + 4) | (b > 150))
@@ -318,10 +339,13 @@ def classify(arr, who):
     if who == 'aoi':
         # ponytail: continue hair downward OUTSIDE the shoulder zone
         tail_walk = (hairish | (dark & (~green) & (~shirt) & (~shoes))) & (yy > head_bot - 4) & (~torso_core)
+        # ponytail may hang to mid-back, never down onto the skirt / thighs
+        tail_walk = tail_walk & (yy <= y0 + int(bh * 0.58)) & (~green)
         if hair.any():
             hair = hair | flood(tail_walk | hair, list(zip(*np.where(hair))))
-        # close 1px gaps in hair (strands)
+        # close 1px gaps in hair (strands) — still never sailor green, never torso core
         hair = dilate(hair, 1) & opaque & (L < 90) & (~green) & (~shirt) & (~blade) & (~shoes)
+        hair = hair & ~((yy > chin_y + int(bh * 0.02)) & torso_core)
         extra = opaque & (L < 45) & (yy < y0 + int(bh * 0.50)) & (~green) & (~skin) & (~blade) & (~shirt) & (~shoes)
         extra = extra & ~((yy > chin_y + int(bh * 0.02)) & torso_core)
         hair = hair | extra
@@ -371,7 +395,30 @@ def classify(arr, who):
         # not boot shafts or shins
         accessory = accessory & (yy < y0 + int(bh * 0.76)) & (yy > y0 + int(bh * 0.38))
 
+    # Aoi: any remaining sailor green is clothing, never hair
+    if who == 'aoi' and green.any():
+        hair = hair & (~green)
+        accessory = accessory & (~green)
     clothes = opaque & (~skin) & (~hair) & (~shoes) & (~fire) & (~blade) & (~accessory)
+    if who == 'aoi' and green.any():
+        clothes = clothes | (green & (~skin) & (~shoes) & (~blade) & (~fire))
+    # dark sailor collar / olive that didn't match "green"
+    if who == 'aoi':
+        chroma = np.maximum(np.maximum(r, g), b) - np.minimum(np.minimum(r, g), b)
+        olive = (
+            opaque & (~skin) & (~blade) & (~fire) & (~shoes)
+            & (yy > chin_y - int(bh * 0.06)) & (yy < y0 + int(bh * 0.72))
+            & (g >= r - 14) & (g >= b - 18) & (L > 18) & (L < 165)
+            & (chroma > 10) & ((g > r + 3) | ((g > 28) & (r < 120)))
+        )
+        # only on the body, not a flying ponytail off to the side
+        olive = olive & (torso_core | ((xx >= cx0 - int(0.06 * bw)) & (xx <= cx1 + int(0.06 * bw))))
+        hair = hair & (~olive)
+        # hair may not occupy the collar, midriff, or skirt
+        hair = hair & ~((yy > chin_y + int(bh * 0.015)) & torso_core)
+        hair = hair & ~((yy >= hip) & (xx >= cx0) & (xx <= cx1))
+        clothes = clothes | (olive & (~shoes) & (~accessory))
+        clothes = clothes | (green & (~skin) & (~shoes) & (~blade) & (~fire) & (~hair))
     # split torso vs legs (hip already set)
     clothes_top = clothes & (yy < hip)
     clothes_leg = clothes & (yy >= hip) & (~shoes)
@@ -379,12 +426,53 @@ def classify(arr, who):
     # shirt sits in the opening — already computed; make sure it's in clothes_top
     shirt = shirt & (~hair) & (~fire) & (yy > chin_y) & (yy < hip + int(bh * 0.08))
 
+    # Head fortress: official head pixels must never become clothes (haymaker
+    # was painting the coat across a smeared face). Keep EVERY opaque pixel in
+    # the head box that is connected to the crown / known face+hair, including
+    # shirt-colored smears. Exclude fire and the blade only.
+    head_keep = np.zeros_like(opaque)
+    if face.any() and (face_box[2] - face_box[0]) < int(bw * 0.55):
+        fx0, fy0, fx1, fy1 = face_box
+        hw = max(8, fx1 - fx0 + 1)
+        hx0 = fx0 - int(hw * 0.90)
+        hx1 = fx1 + int(hw * 0.90)
+        # crown of the silhouette in this column band (not the fire fist)
+        band = opaque & (~fire) & (~blade) & (xx >= hx0) & (xx <= hx1) & (yy <= fy0 + max(8, int(hw * 0.6)))
+        crown_y = fy0
+        if band.any():
+            crown_y = int(np.where(band)[0].min())
+        hy0 = min(fy0, crown_y) - 2
+        # Ryo: include a little jaw. Aoi: stop at the chin so the sailor
+        # collar cannot be flooded back into hair (then shown as official green).
+        hy1 = chin_y + int(bh * (0.02 if who == 'aoi' else 0.06))
+        cap = opaque & (yy >= hy0) & (yy <= hy1) & (xx >= hx0) & (xx <= hx1) & (~fire) & (~blade)
+        if who == 'aoi' and 'olive' in dir():
+            pass
+        if who == 'aoi':
+            cap = cap & (~green)
+            # olive may have been defined just above
+            try:
+                cap = cap & (~olive)
+            except NameError:
+                pass
+        seeds = list(zip(*np.where((face | hair) & cap)))
+        if not seeds:
+            seeds = list(zip(*np.where(cap & (yy <= fy0 + 6))))
+        head_keep = flood(cap, seeds) if seeds else cap
+        hair = hair | (head_keep & (~skin) & (~fire))
+        face = face | (head_keep & skin)
+        clothes = clothes & (~head_keep)
+        clothes_top = clothes_top & (~head_keep)
+        clothes_leg = clothes_leg & (~head_keep)
+        shirt = shirt & (~head_keep)
+        hands = hands & (~head_keep)
+
     return {
         'opaque': opaque, 'skin': skin, 'face': face, 'hair': hair, 'hands': hands,
         'leg_skin': leg_skin, 'shoes': shoes, 'fire': fire, 'blade': blade,
         'accessory': accessory, 'shirt': shirt, 'green': green,
         'clothes': clothes, 'clothes_top': clothes_top, 'clothes_leg': clothes_leg,
-        'torso_core': torso_core,
+        'torso_core': torso_core, 'head_keep': head_keep,
         'bbox': (x0, y0, x1, y1), 'chin_y': chin_y, 'waist': waist, 'hip': hip,
         'face_box': face_box, 'L': L, 'r': r, 'g': g, 'b': b, 'al': al,
     }
@@ -529,6 +617,271 @@ def top_profile(mask):
 
 
 
+def _profile_edges(mask):
+    """Left/right x for each row; -1 if empty. Small gaps interpolated."""
+    H, W = mask.shape
+    left = np.full(H, -1, np.int32)
+    right = np.full(H, -1, np.int32)
+    for y in range(H):
+        xs = np.where(mask[y])[0]
+        if len(xs):
+            left[y] = int(xs[0])
+            right[y] = int(xs[-1])
+    # interpolate holes up to 10 rows
+    for arr in (left, right):
+        valid = np.where(arr >= 0)[0]
+        if len(valid) < 2:
+            continue
+        y = 0
+        while y < H:
+            if arr[y] >= 0:
+                y += 1
+                continue
+            # find surrounding valids
+            prev = valid[valid < y]
+            nxt = valid[valid > y]
+            if len(prev) and len(nxt) and (nxt[0] - prev[-1]) <= 12:
+                y0, y1 = int(prev[-1]), int(nxt[0])
+                for yy in range(y0 + 1, y1):
+                    t = (yy - y0) / (y1 - y0)
+                    arr[yy] = int(round(arr[y0] * (1 - t) + arr[y1] * t))
+                y = y1
+            else:
+                y += 1
+    return left, right
+
+
+def _smooth_valid(arr, win=9):
+    out = arr.copy().astype(np.float32)
+    valid = arr >= 0
+    if valid.sum() < 3:
+        return out
+    k = win // 2
+    idxs = np.where(valid)[0]
+    for y in idxs:
+        lo, hi = y - k, y + k + 1
+        sl = valid[max(0, lo):min(len(arr), hi)]
+        vs = arr[max(0, lo):min(len(arr), hi)]
+        vs = vs[sl]
+        if len(vs):
+            out[y] = float(np.median(vs))
+    return out
+
+
+def split_legs(cls, use_clothes=True):
+    """Left/right leg masks via flood from each shoe, plus the in-between gap."""
+    lower = (cls['leg_skin'] | cls['shoes'])
+    if use_clothes:
+        lower = lower | cls['clothes_leg']
+    lower = lower & (~cls['fire']) & (~cls['blade'])
+    H, W = lower.shape
+    left = np.zeros_like(lower)
+    right = np.zeros_like(lower)
+    if not cls['shoes'].any() and not lower.any():
+        return left, right
+    x0, y0, x1, y1 = cls['bbox']
+    mid = (x0 + x1) / 2.0
+    # seeds: lowest pixels of each shoe half, or lowest of lower mask
+    seeds_l, seeds_r = [], []
+    if cls['shoes'].any():
+        sy, sx = np.where(cls['shoes'])
+        for x, y in zip(sx, sy):
+            (seeds_l if x < mid else seeds_r).append((int(y), int(x)))
+    if not seeds_l or not seeds_r:
+        ly, lx = np.where(lower)
+        if len(lx):
+            # two lowest clusters
+            left_pts = [(int(y), int(x)) for y, x in zip(ly, lx) if x < mid]
+            right_pts = [(int(y), int(x)) for y, x in zip(ly, lx) if x >= mid]
+            if left_pts and not seeds_l:
+                ymx = max(p[0] for p in left_pts)
+                seeds_l = [p for p in left_pts if p[0] >= ymx - 8]
+            if right_pts and not seeds_r:
+                ymx = max(p[0] for p in right_pts)
+                seeds_r = [p for p in right_pts if p[0] >= ymx - 8]
+    walk = lower | dilate(cls['shoes'], 2)
+    if seeds_l:
+        left = flood(walk, seeds_l)
+    if seeds_r:
+        right = flood(walk, seeds_r)
+    # pixels reached by both: assign by x mid of their bounding boxes
+    both = left & right
+    if both.any():
+        # closer to its foot seed x
+        lx = mid if not seeds_l else float(np.mean([p[1] for p in seeds_l]))
+        rx = mid if not seeds_r else float(np.mean([p[1] for p in seeds_r]))
+        xx = np.arange(W)[None, :]
+        nearer_l = np.abs(xx - lx) <= np.abs(xx - rx)
+        left = (left & ~both) | (both & nearer_l)
+        right = (right & ~both) | (both & ~nearer_l)
+    return left, right
+
+
+def dist_inside(mask, maxd=8):
+    d = np.zeros(mask.shape, np.float32)
+    cur = mask.copy()
+    for i in range(1, maxd + 1):
+        nxt = erode(cur, 1)
+        ring = cur & ~nxt
+        d[ring] = i
+        cur = nxt
+        if not nxt.any():
+            break
+    d[cur] = maxd
+    d[~mask] = 0
+    return d
+
+
+def dist_outside(mask, maxd=4):
+    d = np.full(mask.shape, maxd, np.float32)
+    d[mask] = 0
+    cur = mask.copy()
+    for i in range(1, maxd + 1):
+        nxt = dilate(cur, 1)
+        ring = nxt & ~cur
+        d[ring] = i
+        cur = nxt
+    return d
+
+
+def paint_cel_cloth(mask, pal_mid, pal_sh, pal_hi, pal_ink,
+                    fold_phase=None, rim=(-0.55, -0.85),
+                    join_src=None, join_y=None, join_band=16,
+                    skip_ink_top=None, lining=None, lining_col=None, lining_sh=None):
+    """Cel-shaded cloth: 3-tone folds, upper-left rim light, ink outline, AA edges."""
+    H, W = mask.shape
+    out = np.zeros((H, W, 4), np.uint8)
+    if not mask.any():
+        return out
+    yy = np.arange(H)[:, None].astype(np.float32)
+    xx = np.arange(W)[None, :].astype(np.float32)
+    ys, xs = np.where(mask)
+    ymin, ymax = int(ys.min()), int(ys.max())
+    xmin, xmax = int(xs.min()), int(xs.max())
+    vt = np.clip((yy - ymin) / max(1, ymax - ymin), 0, 1)
+    # implicit lighting from upper-left + drape (darker toward hem)
+    lx, ly = rim
+    # distance-from-edge rim (thicker highlight on left/top)
+    di = dist_inside(mask, 8)
+    # directional rim: lighten if the edge toward the light is near
+    # shift mask against the light to find lit rims
+    sh = int(np.sign(ly) or -1), int(np.sign(lx) or -1)  # toward light is up-left => shifts (-1,-1) wait
+    # light from upper-left: the rim facing up-left is mask & ~shift(mask, +up-left)
+    def shift(m, dy, dx):
+        p = np.pad(m, 4, constant_values=False)
+        return p[4 - dy:4 - dy + H, 4 - dx:4 - dx + W]
+    lit_rim = mask & ~shift(mask, -2, -2)  # pixels whose up-left neighbor is empty
+    lit_band = dilate(lit_rim, 2) & mask
+    # base light
+    light = 0.46 + 0.22 * (1.0 - vt) + 0.16 * np.clip(di / 8.0, 0, 1) * 0.35
+    # left-side preference
+    ht = np.clip((xx - xmin) / max(1, xmax - xmin), 0, 1)
+    light = light + 0.12 * (0.55 - ht)
+    light = light + 0.18 * lit_band.astype(np.float32)
+    if fold_phase is not None:
+        # troughs dark, ridges bright — soft, low-frequency (no moire stripes)
+        ph = fold_phase
+        trough = 0.5 + 0.5 * np.cos(ph * 2 * np.pi)
+        fold = np.clip(trough, 0, 1)
+        amp = 0.16 if float(np.mean(pal_mid)) > 140 else 0.22  # subtler on white cloth
+        if join_y is not None and join_band:
+            fade = np.clip((yy - float(join_y)) / max(1.0, float(join_band) * 1.15), 0, 1)
+            fade = fade * fade * (3 - 2 * fade)
+            amp = amp * fade
+        light = light * (1.0 - amp) + (0.35 + 0.65 * fold) * amp
+        crease = (np.abs(((ph % 1.0) + 1) % 1.0 - 0.5) < 0.07) & mask
+        if join_y is not None:
+            crease = crease & (yy > float(join_y) + max(4, int(join_band or 8) * 0.6))
+        light = np.where(crease, light * (0.88 if float(np.mean(pal_mid)) > 140 else 0.80), light)
+    light = np.clip(light, 0.0, 1.0)
+    mid_t = 0.50
+    col = np.where(
+        light[..., None] > mid_t,
+        pal_mid + (pal_hi - pal_mid) * ((light - mid_t) / (1 - mid_t))[..., None],
+        pal_sh + (pal_mid - pal_sh) * (light / mid_t)[..., None],
+    )
+    # lining on inner opening
+    if lining is not None and lining.any() and lining_col is not None:
+        lin_light = np.clip(0.45 + 0.25 * (1 - vt) + 0.15 * (0.5 - ht), 0, 1)
+        lsh = lining_sh if lining_sh is not None else lining_col * 0.55
+        lhi = np.minimum(lining_col * 1.15, 255)
+        lcol = np.where(
+            lin_light[..., None] > mid_t,
+            lining_col + (lhi - lining_col) * ((lin_light - mid_t) / (1 - mid_t))[..., None],
+            lsh + (lining_col - lsh) * (lin_light / mid_t)[..., None],
+        )
+        col = np.where(lining[..., None], lcol, col)
+    # join blend with official recolored hem
+    if join_src is not None and join_y is not None:
+        band = int(join_band)
+        src_a = join_src[:, :, 3] > 16
+        src_rgb = join_src[:, :, :3].astype(np.float32)
+        # per-column official color at the join
+        for x in np.unique(xs):
+            # search up from join_y for a source pixel
+            sy = None
+            for y in range(int(join_y), max(-1, int(join_y) - band - 6), -1):
+                if 0 <= y < H and src_a[y, x]:
+                    # skip the official hem INK (very dark) — smearing it
+                    # downward is what made the dark waist seam
+                    pix = src_rgb[y, x]
+                    if 0.3 * pix[0] + 0.59 * pix[1] + 0.11 * pix[2] < 30:
+                        continue
+                    sy = y
+                    break
+            if sy is None:
+                continue
+            base = src_rgb[sy, x]
+            for y in range(max(0, int(join_y) - 2), min(H, int(join_y) + band + 1)):
+                if not mask[y, x]:
+                    continue
+                tt = np.clip((y - join_y) / max(1, band), 0, 1)
+                # ease
+                tt = tt * tt * (3 - 2 * tt)
+                col[y, x] = base * (1 - tt) + col[y, x] * tt
+    # ink outline (not on the join)
+    if skip_ink_top is not None and skip_ink_top.shape != mask.shape:
+        skip_ink_top = np.broadcast_to(skip_ink_top, mask.shape)
+    edge = mask & (~erode(mask, 2))
+    if skip_ink_top is not None:
+        edge = edge & (~skip_ink_top)
+    if edge.any():
+        col[edge] = pal_ink * 0.68 + col[edge] * 0.32
+    # slightly darker hem
+    # (caller can also mark hem; we darken the bottom-most 2px of each column)
+    for x in np.unique(xs):
+        ysx = ys[xs == x]
+        if len(ysx) == 0:
+            continue
+        yb = int(ysx.max())
+        for y in range(max(0, yb - 1), yb + 1):
+            if mask[y, x] and (skip_ink_top is None or not skip_ink_top[y, x]):
+                col[y, x] = pal_ink * 0.45 + col[y, x] * 0.55
+    out[mask, :3] = np.clip(col[mask], 0, 255).astype(np.uint8)
+    # antialiased alpha
+    out[mask, 3] = 255
+    fringe = dilate(mask, 2) & ~mask
+    if fringe.any():
+        dout = dist_outside(mask, 3)
+        aa = np.clip(1.0 - (dout / 2.2), 0, 1)
+        # color from nearest inside (dilate color)
+        near = erode(dilate(mask, 2), 1)  # not needed
+        # just sample by taking any neighboring inside pixel via dilate of rgb
+        for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)):
+            ys_f, xs_f = np.where(fringe & (out[:, :, 3] == 0))
+            if len(ys_f) == 0:
+                break
+            ny, nx = ys_f + dy, xs_f + dx
+            ok = (ny >= 0) & (ny < H) & (nx >= 0) & (nx < W)
+            ny, nx, y0s, x0s = ny[ok], nx[ok], ys_f[ok], xs_f[ok]
+            take = mask[ny, nx] & (out[y0s, x0s, 3] == 0)
+            if take.any():
+                out[y0s[take], x0s[take], :3] = out[ny[take], nx[take], :3]
+                a = (aa[y0s[take], x0s[take]] * 255).astype(np.uint8)
+                out[y0s[take], x0s[take], 3] = a
+    return out
+
+
 def jacket_hem_span(clothes_top, torso_hint, bbox):
     """Return (hem_y, left, right) of the jacket BODY hem, ignoring sleeves."""
     x0, y0, x1, y1 = bbox
@@ -536,24 +889,18 @@ def jacket_hem_span(clothes_top, torso_hint, bbox):
     if not clothes_top.any():
         mid = (y0 + y1) // 2
         return mid, x0 + (x1 - x0) // 4, x1 - (x1 - x0) // 4
-    # prefer columns inside the torso hint (mid body, not outstretched arms)
     cols = clothes_top
     if torso_hint is not None and torso_hint.any():
-        # widen the torso hint a little so we keep the jacket sides
         hint = dilate(torso_hint, 8)
         core = clothes_top & hint
         if core.sum() > 80:
             cols = core
     ys, xs = np.where(cols)
-    # hem y: 92nd percentile of y in the core (bottom of the jacket body)
     hem_y = int(np.percentile(ys, 92))
-    # width at the hem: clothes_top in a band around hem_y, only near the torso
     band = clothes_top[max(0, hem_y - 6):hem_y + 2]
     if band.any():
         present = band.any(axis=0)
-        # drop isolated sleeve-end columns far from the main run
         idx = np.where(present)[0]
-        # largest contiguous run
         best = (idx[0], idx[0])
         a = idx[0]
         prev = idx[0]
@@ -572,65 +919,10 @@ def jacket_hem_span(clothes_top, torso_hint, bbox):
     return hem_y, left, right
 
 
-def extend_texture(src_rgba, src_mask, dest_mask, hem_y, darken=0.0):
-    """Copy painted pixels just above hem_y downward into dest_mask, with a
-    slight darkening toward the new hem so the extension reads as hanging cloth.
-    """
-    H, W = dest_mask.shape
-    out = np.zeros((H, W, 4), np.uint8)
-    if not dest_mask.any():
-        return out
-    # source rows: a band above the hem
-    band = 14
-    y0s = max(0, int(hem_y) - band)
-    y1s = max(y0s + 1, int(hem_y) + 1)
-    src = src_rgba
-    ys, xs = np.where(dest_mask)
-    # precompute per-column a source row to sample (last opaque in the band)
-    col_row = np.full(W, -1, np.int32)
-    for x in range(W):
-        col = src_mask[y0s:y1s, x]
-        if col.any():
-            # last True in the band
-            col_row[x] = y0s + int(np.where(col)[0][-1])
-    # also fall back to nearest column with a sample
-    have = np.where(col_row >= 0)[0]
-    rgb = src[:, :, :3].astype(np.float32)
-    dest_ys, dest_xs = ys, xs
-    # vectorized-ish loop over unique x
-    max_y = int(ys.max()) if len(ys) else int(hem_y)
-    min_y = int(ys.min()) if len(ys) else int(hem_y)
-    span = max(1, max_y - int(hem_y))
-    for x in np.unique(dest_xs):
-        sy = col_row[x]
-        if sy < 0 and len(have):
-            # nearest source column
-            sy = col_row[have[np.argmin(np.abs(have - x))]]
-        if sy < 0:
-            continue
-        rows = dest_ys[dest_xs == x]
-        # sample a short vertical neighbourhood so folds vary slightly
-        for y in rows:
-            off = (y - int(hem_y))
-            samp_y = int(sy - (off % max(3, band // 2)))
-            samp_y = min(max(0, samp_y), H - 1)
-            px = rgb[samp_y, x if src_mask[samp_y, x] else (x if 0 <= x < W else 0)]
-            # if this exact pixel is empty, use the hem pixel
-            if src[samp_y, x, 3] < 16:
-                px = rgb[sy, x]
-            fade = darken * min(1.0, max(0.0, off / span))
-            col = px * (1.0 - fade)
-            out[y, x, :3] = np.clip(col, 0, 255).astype(np.uint8)
-            out[y, x, 3] = 255
-    return out
-
-
-
-def paint_extensions(canvas, cls, who, pal, src_rgba=None):
-    """Paint hanging coat flaps / back panel and Aoi's long skirt.
-
-    Returns (canvas, geo) where canvas has ALL extension layers merged for
-    debug, and geo contains separate 'back', 'front', 'skirt' masks plus hem.
+def paint_extensions(canvas, cls, who, pal, src_rgba=None, pose=''):
+    """Open tokkōfuku / sukeban: two front panels at the sides of the legs,
+    a darker back tail only in the gap between the legs, and (Aoi) a long
+    pleated skirt that follows the stance. Continuous with the torso.
     """
     H, W = canvas.shape[:2]
     x0, y0, x1, y1 = cls['bbox']
@@ -638,11 +930,7 @@ def paint_extensions(canvas, cls, who, pal, src_rgba=None):
     clothes_top = cls['clothes_top']
     clothes_leg = cls['clothes_leg']
     shoes = cls['shoes']
-    hair = cls['hair']
-    face = cls['face']
-    blade = cls['blade']
-    fire = cls['fire']
-    hands = cls['hands']
+    blocked = cls['hair'] | cls['face'] | cls['blade'] | cls['fire'] | cls['hands'] | shoes
 
     if shoes.any():
         sys_, sxs = np.where(shoes)
@@ -654,208 +942,462 @@ def paint_extensions(canvas, cls, who, pal, src_rgba=None):
 
     hem_y, c_left, c_right = jacket_hem_span(clothes_top, cls.get('torso_core'), cls['bbox'])
     coat_w = max(8, c_right - c_left)
-    coat_len = pal['coat_len']
+    # knees / shins, not nearly to the ankle (tacked-on apron length)
+    coat_len = 0.58 if who == 'ryo' else pal['coat_len']
     new_hem = int(hem_y + (boot_top - hem_y) * coat_len)
-    new_hem = max(hem_y + 8, min(new_hem, boot_top - 1))
+    new_hem = max(hem_y + 10, min(new_hem, boot_top - 2))
 
     yy = np.arange(H)[:, None].astype(np.float32)
     xx = np.arange(W)[None, :].astype(np.float32)
-    t = np.clip((yy - hem_y) / max(1, (new_hem - hem_y)), 0, 1)
-    # slight flare and a gently curved hem (longer at the sides, or even)
-    flare = coat_w * 0.10
-    left_edge = c_left - flare * t
-    right_edge = c_right + flare * t
-    # curved hem: slightly lower in the middle-back, a hair shorter at the slit
+
+    # Aoi: follow visible thighs/boots, not the official short A-line skirt
+    left_leg, right_leg = split_legs(cls, use_clothes=(who != 'aoi'))
+    ll, lr = _profile_edges(left_leg)
+    rl, rr = _profile_edges(right_leg)
+    ll, lr = _smooth_valid(ll), _smooth_valid(lr)
+    rl, rr = _smooth_valid(rl), _smooth_valid(rr)
+
+    # jacket tail spans (left / right halves of the body hem)
     cx = (c_left + c_right) / 2.0
-    half = max(1.0, coat_w / 2.0)
-    hem_curve = new_hem + (1.0 - ((xx - cx) / (half + flare)) ** 2) * (new_hem - hem_y) * 0.04
-    blocked = shoes | hair | face | blade | fire | hands
-    below = (yy > hem_y + 1) & (yy <= hem_curve)
-    in_span = (xx >= left_edge) & (xx <= right_edge)
-    region = below & in_span & (~blocked)
+    # per-column jacket hem
+    hem_col = hem_profile(clothes_top)
+    # left tail columns: those in [c_left, cx] that actually have a hem
+    def tail_span(x_lo, x_hi):
+        xs = [x for x in range(int(x_lo), int(x_hi) + 1) if 0 <= x < W and hem_col[x] >= hem_y - 18]
+        if not xs:
+            return int(x_lo), int(x_hi), hem_y
+        # use the lower (hanging) part of this tail
+        ys = [hem_col[x] for x in xs]
+        return int(min(xs)), int(max(xs)), int(np.median(ys))
 
-    slit_w = max(8, int(coat_w * 0.42))
-    # slit widens a little toward the hem
-    slit_left = cx - slit_w / 2 - t * slit_w * 0.12
-    slit_right = cx + slit_w / 2 + t * slit_w * 0.12
-    front_l = region & (xx < slit_left)
-    front_r = region & (xx > slit_right)
+    l_t0, l_t1, l_hy = tail_span(c_left, cx - 2)
+    r_t0, r_t1, r_hy = tail_span(cx + 2, c_right)
+    # Aoi's official sailor is closed at the waist, so the two "tails" meet
+    # and the coat became a white apron over the skirt. Force an opening so
+    # the front panels hang at the sides and the navy skirt shows in between.
+    if who == 'aoi':
+        gap = max(16, int(coat_w * 0.30))
+        l_t1 = min(l_t1, int(cx - gap / 2.0))
+        r_t0 = max(r_t0, int(cx + gap / 2.0))
+    print('    coat hem_y', hem_y, 'span', c_left, c_right, 'w', coat_w,
+          'new_hem', new_hem, 'boot_top', boot_top,
+          'Ltail', l_t0, l_t1, 'Rtail', r_t0, r_t1, flush=True)
+
+    def samp_edge(prof, y):
+        y = int(np.clip(y, 0, H - 1))
+        if prof[y] >= 0:
+            return float(prof[y])
+        # nearest valid
+        for d in range(1, 40):
+            if y - d >= 0 and prof[y - d] >= 0:
+                return float(prof[y - d])
+            if y + d < H and prof[y + d] >= 0:
+                return float(prof[y + d])
+        return -1.0
+
+    def make_flap(side, t0, t1, thy):
+        """Front panel hanging from one jacket tail, draping the outer half of that leg."""
+        mask = np.zeros((H, W), dtype=bool)
+        if t1 < t0:
+            return mask
+        tail_cx = (t0 + t1) / 2.0
+        tail_w = max(6, t1 - t0)
+        # modest overlap into the jacket so the flap blends through the old hem
+        # (a large overlap painted a rectangular midriff slab over official folds)
+        overlap = max(18, int(bh * 0.035))
+        y_top = max(0, int(min(thy, hem_y) - overlap))
+        y_bot = int(new_hem)
+        for y in range(y_top, y_bot + 1):
+            t = np.clip((y - hem_y) / max(1, (new_hem - hem_y)), 0, 1)
+            t = t * t * (3 - 2 * t)
+            if side == 'left':
+                lo, ro = samp_edge(ll, y), samp_edge(lr, y)
+            else:
+                lo, ro = samp_edge(rl, y), samp_edge(rr, y)
+            if lo < 0 or ro < 0 or ro <= lo:
+                # no leg at this y: hang vertically from the tail, taper a little
+                half = tail_w * (0.5 - 0.06 * t)
+                a, b = tail_cx - half, tail_cx + half
+            else:
+                lw = ro - lo
+                if side == 'left':
+                    outer_tgt = lo - 4
+                    inner_tgt = lo + lw * 0.42
+                else:
+                    outer_tgt = ro + 4
+                    inner_tgt = ro - lw * 0.42
+                # mostly vertical hang, pulled toward the thigh as we go down
+                pull = 0.12 + 0.38 * t
+                if side == 'left':
+                    outer = (1 - pull) * t0 + pull * outer_tgt
+                    inner = (1 - pull) * t1 + pull * inner_tgt
+                    # keep the panel on this leg, not in the crotch gap
+                    inner = min(inner, ro - 1)
+                    a, b = outer, inner
+                else:
+                    outer = (1 - pull) * t1 + pull * outer_tgt
+                    inner = (1 - pull) * t0 + pull * inner_tgt
+                    inner = max(inner, lo + 1)
+                    a, b = inner, outer
+            # slight taper at the hem (coat corner, not a brick)
+            if t > 0.82:
+                mid = (a + b) / 2.0
+                half = (b - a) / 2.0 * (1.0 - 0.18 * (t - 0.82) / 0.18)
+                a, b = mid - half, mid + half
+            xa, xb = int(np.floor(min(a, b))), int(np.ceil(max(a, b)))
+            xa = max(0, xa)
+            xb = min(W - 1, xb)
+            if xb < xa:
+                continue
+            for x in range(xa, xb + 1):
+                ch = int(hem_col[x]) if hem_col[x] >= 0 else int(hem_y)
+                # sit well under this column's jacket hem so the flap IS the lower coat
+                if y < ch - overlap:
+                    continue
+                mask[y, x] = True
+        mask &= ~blocked
+        return mask
+
+    front_l = make_flap('left', l_t0, l_t1, l_hy)
+    front_r = make_flap('right', r_t0, r_t1, r_hy)
     front = front_l | front_r
-    back_vis = region  # painted first, flaps over it
 
-    # --- Aoi long skirt ---
+    # back tail: darker cloth ONLY in the gap between the legs
+    back = np.zeros((H, W), dtype=bool)
+    # crotch: first row below hip with a clear gap
+    hip_y = int(cls.get('hip', hem_y))
+    back_hem = int(hem_y + (new_hem - hem_y) * 0.92)
+    for y in range(hip_y, back_hem + 1):
+        left_in = samp_edge(lr, y)
+        right_in = samp_edge(rl, y)
+        if left_in < 0 or right_in < 0:
+            continue
+        gap = right_in - left_in
+        if gap < 8:
+            continue
+        tt = np.clip((y - hip_y) / max(1, (back_hem - hip_y)), 0, 1)
+        # fill only the middle of the gap (darker cloth peeking between the legs)
+        mid = 0.5 * (left_in + right_in)
+        half = gap * (0.38 - 0.10 * tt)  # taper toward the hem
+        # rounded hem: shrink faster in the last 18%
+        if tt > 0.82:
+            half *= 1.0 - 0.65 * (tt - 0.82) / 0.18
+        a = int(np.floor(mid - half))
+        b = int(np.ceil(mid + half))
+        a = max(0, a)
+        b = min(W - 1, b)
+        if b >= a:
+            back[y, a:b + 1] = True
+    back &= ~(erode(left_leg, 1) | erode(right_leg, 1))
+    back &= ~blocked
+    back &= ~front
+
+    # --- Aoi long skirt: hangs from the waist, follows both legs, radiating pleats ---
     skirt_mask = np.zeros((H, W), dtype=bool)
-    print('    coat hem_y', hem_y, 'span', c_left, c_right, 'w', coat_w, 'new_hem', new_hem, 'boot_top', boot_top, flush=True)
+    st = hip_l = hip_r = None
     if who == 'aoi':
         if clothes_leg.any():
             lab_c, nc = cc_label(clothes_leg)
+            main = clothes_leg
             if nc:
                 counts = np.bincount(lab_c.ravel())
                 counts[0] = 0
                 main = lab_c == int(counts.argmax())
-            else:
-                main = clothes_leg
             lys, lxs = np.where(main)
             st = int(np.percentile(lys, 6))
-            # width at the top of the skirt (hip), not stray blade pixels
-            top_band = main & (yy >= st) & (yy <= st + max(6, int((lys.max()-st)*0.12)))
+            top_band = main & (yy[:, 0][:, None] >= st) if False else (main & (np.arange(H)[:, None] >= st) & (np.arange(H)[:, None] <= st + max(6, int((lys.max() - st) * 0.12))))
             if top_band.any():
                 txs = np.where(top_band)[1]
                 hip_l, hip_r = int(np.percentile(txs, 2)), int(np.percentile(txs, 98))
             else:
                 hip_l, hip_r = int(np.percentile(lxs, 8)), int(np.percentile(lxs, 92))
         else:
-            st = cls['hip']
+            st = int(cls['hip'])
             hip_l = c_left + int(coat_w * 0.08)
             hip_r = c_right - int(coat_w * 0.08)
-        print('    skirt st', st, 'hip', hip_l, hip_r, 'span', hip_r-hip_l, 'canvas W', W, 'clothes_leg', int(clothes_leg.sum()), flush=True)
-        sk_span = max(8, hip_r - hip_l)
-        # hem width: outer legs just above the boots (wide stance)
-        hem_l, hem_r = hip_l - int(sk_span * 0.08), hip_r + int(sk_span * 0.08)
+        # per-side hem just above each boot, with a slight mid hang
+        def side_boot_top(leg):
+            m = shoes & dilate(leg, 6)
+            if m.any():
+                return int(np.where(m)[0].min())
+            if (leg & shoes).any():
+                return int(np.where(leg & shoes)[0].min())
+            return boot_top
+        l_bt = side_boot_top(left_leg)
+        r_bt = side_boot_top(right_leg)
+        # mid hem: slightly higher when the stance is wide (stretch), else a little lower (hang)
+        gap_w = 0
+        mid_y = (st + boot_top) // 2
+        li, ri = samp_edge(lr, mid_y), samp_edge(rl, mid_y)
+        if li >= 0 and ri >= 0:
+            gap_w = max(0, ri - li)
+        mid_hem = int(round(0.5 * (l_bt + r_bt) - 2))
+        if gap_w > coat_w * 0.35:
+            mid_hem -= int(bh * 0.015)  # stretched up a touch
+        # hem x at sides: outer legs near the boot, plus a little billow
+        def side_hem_x(leg_outer_prof, boot_y, outward):
+            x = samp_edge(leg_outer_prof, boot_y - 4)
+            if x < 0:
+                x = samp_edge(leg_outer_prof, mid_y)
+            return x + outward
+        hem_lx = side_hem_x(ll, l_bt, -6)
+        hem_rx = side_hem_x(rr, r_bt, 6)
+        if hem_lx < 0:
+            hem_lx = hip_l - 8
+        if hem_rx < 0:
+            hem_rx = hip_r + 8
+        # hang from the jacket hem (overlap a little) so there is no waist gap
+        st = int(min(st, hem_y, hip_y) - 8)
+        # waist width is the jacket body, not the official short A-line
+        hip_l = int(c_left + coat_w * 0.02)
+        hip_r = int(c_right - coat_w * 0.02)
+        print('    skirt st', st, 'hip', hip_l, hip_r, 'hemx', int(hem_lx), int(hem_rx),
+              'l_bt', l_bt, 'r_bt', r_bt, 'mid_hem', mid_hem, flush=True)
+
+        def hem_at(x):
+            # quadratic through (hem_lx, l_bt-1), (mid, mid_hem), (hem_rx, r_bt-1)
+            # use lerp + mid bump
+            if hem_rx == hem_lx:
+                return mid_hem
+            u = np.clip((x - hem_lx) / (hem_rx - hem_lx), 0, 1)
+            side = (1 - u) * (l_bt - 1) + u * (r_bt - 1)
+            bump = 4 * u * (1 - u)  # 1 at center
+            return side * (1 - 0.35 * bump) + mid_hem * (0.35 * bump)
+
+        # Motion: slash / rising / flurry flare more, especially on the trailing side
+        motion = 1.0
+        if pose in ('slash', 'rising', 'hpc'):
+            motion = 1.55
+        # Which leg is trailing (further from mid at the boot)?
+        mid_x = 0.5 * (hip_l + hip_r)
+        trail_left = True
+        if hem_lx >= 0 and hem_rx >= 0:
+            trail_left = (mid_x - hem_lx) >= (hem_rx - mid_x)
+
+        # Hang from the waist, HUGGING the thighs (not a hip-to-hem trapezoid).
+        # Ease is tight near the hips and flares only in the lower third.
+        last_lo, last_ro = hip_l, hip_r
+        for y in range(int(st), max(l_bt, r_bt) + 1):
+            t = np.clip((y - st) / max(1, (max(l_bt, r_bt) - st)), 0, 1)
+            def edge_here(prof, y, fallback):
+                y = int(np.clip(y, 0, H - 1))
+                if prof[y] >= 0:
+                    return float(prof[y])
+                # only look a few rows up (already-seen thigh), never down at the boot
+                for d in range(1, 8):
+                    if y - d >= 0 and prof[y - d] >= 0:
+                        return float(prof[y - d])
+                return fallback
+            lo = edge_here(ll, y, last_lo)
+            ro = edge_here(rr, y, last_ro)
+            last_lo, last_ro = lo, ro
+            # tight ease at the waist/thigh, flare (with motion) near the hem
+            ease = 3.0 + (10.0 + 14.0 * (motion - 1.0)) * (t ** 1.7)
+            billow = np.sin(np.clip(t, 0, 1) * np.pi) * (3.0 + 4.0 * (motion - 1.0))
+            ease_l = ease + billow + (6.0 * (motion - 1.0) if trail_left else 0.0) * t
+            ease_r = ease + billow + (6.0 * (motion - 1.0) if not trail_left else 0.0) * t
+            # near the waist, stay close to hip width so the skirt meets the top
+            if t < 0.18:
+                u = t / 0.18
+                a = (1 - u) * (hip_l - 2) + u * (lo - ease_l)
+                b = (1 - u) * (hip_r + 2) + u * (ro + ease_r)
+            else:
+                a = lo - ease_l
+                b = ro + ease_r
+            xa, xb = int(np.floor(a)), int(np.ceil(b))
+            xa = max(0, xa)
+            xb = min(W - 1, xb)
+            for x in range(xa, xb + 1):
+                if y <= hem_at(x):
+                    skirt_mask[y, x] = True
+        skirt_mask &= ~(shoes | cls['hair'] | cls['face'] | cls['blade'] | cls['fire'] | cls['hands'] | cls['accessory'])
+        # only keep the official skirt's WAIST band (not its A-line hem, which
+        # would force a trapezoid onto the long skirt)
+        if clothes_leg.any() and st is not None:
+            official_waist = clothes_leg & (~shoes) & (np.arange(H)[:, None] <= int(st) + max(10, int(bh * 0.06)))
+            skirt_mask |= official_waist
+        # solid waist band so the jacket and skirt actually meet
+        if st is not None and hip_l is not None:
+            band_h = max(14, int(bh * 0.045))
+            ya, yb = max(0, int(st) - 2), min(H, int(st) + band_h)
+            xa, xb = max(0, int(hip_l) - 4), min(W, int(hip_r) + 5)
+            skirt_mask[ya:yb, xa:xb] = True
+            blocked_sk = shoes | cls['blade'] | cls['fire'] | cls['hands'] | cls['face'] | cls['hair']
+            skirt_mask &= ~blocked_sk
         if cls['leg_skin'].any():
-            band = cls['leg_skin'] & (yy >= boot_top - int(bh * 0.18)) & (yy <= boot_top)
-            if not band.any():
-                band = cls['leg_skin']
-            bxs = np.where(band)[1]
-            hem_l = int(bxs.min()) - 6
-            hem_r = int(bxs.max()) + 6
-        sk_t = np.clip((yy - st) / max(1, (boot_top - st)), 0, 1)
-        sk_left = hip_l - 3 + (hem_l - (hip_l - 3)) * sk_t
-        sk_right = hip_r + 3 + (hem_r - (hip_r + 3)) * sk_t
-        sk_hem = boot_top - 1
-        skirt_mask = (yy >= st) & (yy < sk_hem) & (xx >= sk_left) & (xx <= sk_right)
-        skirt_mask &= ~(shoes | hair | face | blade | fire | hands | cls['accessory'])
-        skirt_mask |= clothes_leg & (~shoes)
-        # cover every thigh pixel
-        if cls['leg_skin'].any():
-            skirt_mask |= (cls['leg_skin'] & (yy < boot_top) & (~shoes))
-        print('    skirt hem', hem_l, hem_r, 'hip', hip_l, hip_r, flush=True)
+            # cover thighs only above the hem curve
+            lys, lxs = np.where(cls['leg_skin'] & (~shoes))
+            for y, x in zip(lys, lxs):
+                if y < boot_top and y <= hem_at(x):
+                    skirt_mask[y, x] = True
 
-    def fill_region(dst, mask, mid, shadow, highlight, pleat=False):
-        if not np.any(mask):
-            return
-        ys, xs = np.where(mask)
-        ymin, ymax = int(ys.min()), int(ys.max())
-        xmin, xmax = int(xs.min()), int(xs.max())
-        vt = np.clip((yy - ymin) / max(1, ymax - ymin), 0, 1)
-        ht = np.clip((xx - xmin) / max(1, xmax - xmin), 0, 1)
-        light = np.clip(0.52 + 0.28 * (1 - vt) + 0.20 * (0.5 - ht), 0, 1)
-        if pleat:
-            rel = (xx - xmin) / max(1, xmax - xmin)
-            ple = np.abs(np.sin(rel * 8 * np.pi))
-            light = np.clip(light * 0.72 + 0.28 * (0.22 + 0.78 * ple), 0, 1)
-        mid_t = 0.5
-        col = np.where(
-            light[..., None] > mid_t,
-            mid + (highlight - mid) * ((light - mid_t) / (1 - mid_t))[..., None],
-            shadow + (mid - shadow) * (light / mid_t)[..., None],
-        )
-        dst[mask] = np.clip(col[mask], 0, 255)
+    def smooth_mask(m, radius=1.4):
+        if not m.any():
+            return m
+        im = Image.fromarray((m.astype(np.uint8)) * 255)
+        im = im.filter(ImageFilter.GaussianBlur(radius=radius))
+        return np.array(im) > 120
 
-    def ink_edges(dst, mask, pal, skip_top=None):
-        if not np.any(mask):
-            return
-        edge = mask & (~erode(mask, 2))
-        if skip_top is not None:
-            edge = edge & (~skip_top)
-        if edge.any():
-            dst[edge] = pal['ink'] * 0.7 + dst[edge] * 0.3
-
-    back_rgb = np.zeros((H, W, 3), np.float32)
-    back_a = np.zeros((H, W), np.uint8)
-    front_rgb = np.zeros((H, W, 3), np.float32)
-    front_a = np.zeros((H, W), np.uint8)
-    skirt_rgb = np.zeros((H, W, 3), np.float32)
-    skirt_a = np.zeros((H, W), np.uint8)
-
-    fill_region(back_rgb, back_vis, pal['coat'] * 0.82, pal['coat_sh'], pal['coat'] * 1.02)
-    back_a[back_vis] = 255
-    ink_edges(back_rgb, back_vis, pal, skip_top=(np.abs(yy - hem_y) <= 3))
-
+    front_l = smooth_mask(front_l)
+    front_r = smooth_mask(front_r)
+    front = front_l | front_r
+    back = smooth_mask(back, 1.2) & ~front
     if who == 'aoi' and skirt_mask.any():
-        fill_region(skirt_rgb, skirt_mask, pal['pants'], pal['pants_sh'], pal['pants_hi'], pleat=True)
-        skirt_a[skirt_mask] = 255
-        ink_edges(skirt_rgb, skirt_mask, pal, skip_top=(np.abs(yy - (cls['hip'])) <= 3))
+        skirt_mask = smooth_mask(skirt_mask, 1.6)
+        skirt_mask &= ~(shoes | cls['hair'] | cls['face'] | cls['blade'] | cls['fire'] | cls['hands'])
 
-    fill_region(front_rgb, front, pal['coat'], pal['coat_sh'], pal['coat_hi'])
-    front_a[front] = 255
-    # lining along the slit
-    lining_w = max(2, int(coat_w * 0.022))
-    lin = front & (
-        ((xx >= slit_left - lining_w) & (xx <= slit_left + 1))
-        | ((xx <= slit_right + lining_w) & (xx >= slit_right - 1))
-    )
-    if lin.any():
-        fill_region(front_rgb, lin, pal['lining'], pal['lining_sh'], pal['lining'] * 1.12)
-        front_a[lin] = 255
-    ink_edges(front_rgb, front, pal, skip_top=(np.abs(yy - hem_y) <= 3))
-    hem_edge = front & (np.abs(yy - hem_curve) <= 1.4)
-    if hem_edge.any():
-        front_rgb[hem_edge] = pal['ink'] * 0.75 + front_rgb[hem_edge] * 0.25
-
-
-    # seam: blend the top of each extension into the official (recolored) hem
-    def seam_blend(rgb, a, mask, src, src_mask, hem, band=12):
-        if src is None or not mask.any():
-            return
-        H, W = mask.shape
-        for x in range(W):
-            col = mask[:, x]
-            if not col.any():
+    # fold phase fields
+    def center_phase(mask, spacing):
+        ph = np.zeros((H, W), np.float32)
+        if not mask.any():
+            return ph
+        xs_all = np.arange(W, dtype=np.float32)
+        last_mid = None
+        for y in range(H):
+            xs = np.where(mask[y])[0]
+            if len(xs) < 3:
                 continue
-            # source color at hem in this or nearest column
+            mid = 0.5 * (xs[0] + xs[-1])
+            if last_mid is not None:
+                mid = 0.7 * mid + 0.3 * last_mid  # stable centerline
+            last_mid = mid
+            # write ONLY on this mask's columns (don't leak into the other flap)
+            ph[y, xs[0]:xs[-1] + 1] = (xs_all[xs[0]:xs[-1] + 1] - mid) / spacing
+        return ph
+
+    def flap_phase(mask, side, t0, t1):
+        return center_phase(mask, 28.0)
+
+    def skirt_phase(mask, st, hip_l, hip_r, hem_lx, hem_rx):
+        ph = np.zeros((H, W), np.float32)
+        if not mask.any():
+            return ph
+        xs_all = np.arange(W, dtype=np.float32)
+        waist_mid = 0.5 * (hip_l + hip_r)
+        ys, xs = np.where(mask)
+        ymax = int(ys.max())
+        last_mid = waist_mid
+        for y in range(int(st), ymax + 1):
+            cols = np.where(mask[y])[0]
+            if len(cols) < 3:
+                continue
+            mid = 0.5 * (cols[0] + cols[-1])
+            mid = 0.55 * mid + 0.45 * last_mid
+            last_mid = mid
+            t = (y - st) / max(1, (ymax - st))
+            spacing = 15.0 + 10.0 * t  # pleats fan slightly toward the hem
+            ph[y, cols[0]:cols[-1] + 1] = (xs_all[cols[0]:cols[-1] + 1] - mid) / spacing
+        return ph
+
+    # lining: inner edge of each front flap (the opening)
+    lining = np.zeros((H, W), dtype=bool)
+    lin_w = max(3, int(coat_w * 0.035))
+    if front_l.any():
+        # rightmost pixels of the left flap (inner edge)
+        for y in range(H):
+            xs = np.where(front_l[y])[0]
+            if len(xs):
+                inner = int(xs.max())
+                lining[y, max(0, inner - lin_w + 1):inner + 1] = True
+    if front_r.any():
+        for y in range(H):
+            xs = np.where(front_r[y])[0]
+            if len(xs):
+                inner = int(xs.min())
+                lining[y, inner:min(W, inner + lin_w)] = True
+    lining &= front
+
+    skip_top = (yy <= hem_y + max(28, int(bh * 0.08)))  # no hard ink at the torso join
+
+    back_im = paint_cel_cloth(
+        back, pal['coat'] * 0.78, pal['coat_sh'] * 0.85, pal['coat'] * 0.95, pal['ink'],
+        fold_phase=flap_phase(back, 'back', c_left, c_right) * 0.55 if back.any() else None,
+        join_src=src_rgba, join_y=hem_y, join_band=40,
+        skip_ink_top=skip_top,
+        # longer join
+    )
+    front_im = paint_cel_cloth(
+        front, pal['coat'], pal['coat_sh'], pal['coat_hi'], pal['ink'],
+        fold_phase=(flap_phase(front_l, 'left', l_t0, l_t1) + flap_phase(front_r, 'right', r_t0, r_t1)),
+        join_src=src_rgba, join_y=hem_y, join_band=42,
+        skip_ink_top=skip_top,
+        lining=lining, lining_col=pal['lining'], lining_sh=pal['lining_sh'],
+    )
+
+    skirt_im = np.zeros((H, W, 4), np.uint8)
+    if who == 'aoi' and skirt_mask.any():
+        skirt_im = paint_cel_cloth(
+            skirt_mask, pal['pants'], pal['pants_sh'], pal['pants_hi'], pal['ink'],
+            fold_phase=skirt_phase(skirt_mask, st, hip_l, hip_r, hem_lx, hem_rx),
+            join_src=src_rgba, join_y=st, join_band=18,
+            skip_ink_top=(np.abs(yy - st) <= 10),
+        )
+
+    def smear_join(im, mask, src, hem_col, depth=12):
+        if src is None or not mask.any():
+            return im
+        out = im.copy()
+        src_a = src[:, :, 3] > 16
+        src_rgb = src[:, :, :3].astype(np.float32)
+        xs = np.where(mask.any(axis=0))[0]
+        for x in xs:
+            ys = np.where(mask[:, x])[0]
+            if len(ys) == 0:
+                continue
+            ch = int(hem_col[x]) if hem_col[x] >= 0 else int(ys.min())
             sy = None
-            for y in range(int(hem), max(0, int(hem) - band) - 1, -1):
-                if 0 <= y < H and src_mask[y, x] and src[y, x, 3] > 16:
+            for y in range(ch, max(-1, ch - 28), -1):
+                if 0 <= y < H and src_a[y, x]:
+                    pix = src_rgb[y, x]
+                    if 0.3 * pix[0] + 0.59 * pix[1] + 0.11 * pix[2] < 30:
+                        continue
                     sy = y
                     break
             if sy is None:
                 continue
-            base = src[sy, x, :3].astype(np.float32)
-            ys = np.where(col)[0]
-            top = ys[ys <= int(hem) + band]
-            for y in top:
-                t = (y - hem) / max(1, band)
-                t = np.clip(t, 0, 1)
-                if a[y, x] == 0:
+            base = src_rgb[sy, x]
+            for y in ys:
+                if y < ch - 4:
                     continue
-                rgb[y, x] = base * (1 - t) + rgb[y, x] * t
-    if src_rgba is not None:
-        src_m = src_rgba[:, :, 3] > 16
-        seam_blend(back_rgb, back_a, back_vis, src_rgba, src_m, hem_y)
-        seam_blend(front_rgb, front_a, front, src_rgba, src_m, hem_y)
-        if who == 'aoi' and skirt_mask.any():
-            seam_blend(skirt_rgb, skirt_a, skirt_mask, src_rgba, src_m, int(st) if 'st' in locals() else cls['hip'])
+                if y > ch + depth:
+                    break
+                tt = np.clip((y - (ch - 2)) / max(1, depth + 2), 0, 1)
+                tt = tt * tt * (3 - 2 * tt)
+                if out[y, x, 3] == 0:
+                    continue
+                out[y, x, :3] = np.clip(base * (1 - tt) + out[y, x, :3].astype(np.float32) * tt, 0, 255).astype(np.uint8)
+                out[y, x, 3] = 255
+        return out
 
-    # embroidery on each flap, modest size
-    def stamp_kanji(rgb, a, mask, glyph):
+    front_im = smear_join(front_im, front, src_rgba, hem_col, depth=max(22, int(bh * 0.06)))
+    back_im = smear_join(back_im, back, src_rgba, hem_col, depth=max(16, int(bh * 0.045)))
+
+    # modest embroidery on the lower half of each front flap
+    def stamp_kanji(im, mask, glyph):
         if not mask.any():
-            return rgb, a
-        layer = np.zeros((H, W, 4), np.uint8)
-        layer[:, :, :3] = np.clip(rgb, 0, 255).astype(np.uint8)
-        layer[:, :, 3] = a
-        overlay = Image.fromarray(layer)
-        draw = ImageDraw.Draw(overlay)
+            return im
         ys, xs = np.where(mask)
         ymin, ymax = int(ys.min()), int(ys.max())
         xmin, xmax = int(xs.min()), int(xs.max())
         fh, fw = ymax - ymin + 1, xmax - xmin + 1
-        gh = max(7, int(fh * 0.12))
-        gw = max(6, int(min(fw * 0.50, gh * 0.80)))
+        if fh < 28 or fw < 14:
+            return im
+        gh = max(7, int(fh * 0.14))
+        gw = max(6, int(min(fw * 0.45, gh * 0.85)))
         gx = xmin + (fw - gw) // 2
-        gy = ymin + int(fh * 0.40)
-        width = max(1, int(round(gw * 0.11)))
+        gy = ymin + int(fh * 0.48)
+        overlay = Image.fromarray(im)
+        draw = ImageDraw.Draw(overlay)
         ch = {'ten': '天', 'jo': '上', 'ge': '下'}.get(glyph)
         font = None
         if ch:
-            for fp, idx in (
-                ('/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc', 0),
-                ('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc', 0),
-                ('/usr/share/fonts/truetype/sand-box/google/BIZ UDPMincho/BIZUDPMincho-Bold.ttf', 0),
+            for fp in (
+                '/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc',
+                '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
             ):
                 if Path(fp).exists():
                     try:
-                        font = ImageFont.truetype(fp, max(8, gh), index=idx)
+                        font = ImageFont.truetype(fp, max(8, gh), index=0)
                         break
                     except Exception:
                         try:
@@ -863,27 +1405,22 @@ def paint_extensions(canvas, cls, who, pal, src_rgba=None):
                             break
                         except Exception:
                             font = None
+        color = tuple(int(c) for c in pal['emb']) + (230,)
         if font is not None and ch:
-            # center the glyph in the box
-            color = tuple(int(c) for c in pal['emb']) + (255,)
             draw.text((gx, gy), ch, font=font, fill=color)
         else:
-            draw_glyph(draw, glyph, (gx, gy, gx + gw, gy + gh), pal['emb'], width)
+            draw_glyph(draw, glyph, (gx, gy, gx + gw, gy + gh), pal['emb'], max(1, gw // 10))
         arr = np.array(overlay)
-        return arr[:, :, :3].astype(np.float32), arr[:, :, 3]
+        # only keep glyph pixels that sit on the flap
+        gpix = (arr[:, :, 3] > im[:, :, 3]) | (np.any(arr[:, :, :3] != im[:, :, :3], axis=2))
+        # simpler: write back only inside mask
+        out = im.copy()
+        out[mask] = arr[mask]
+        return out
 
-    front_rgb, front_a = stamp_kanji(front_rgb, front_a, front_l, 'ten')
-    front_rgb, front_a = stamp_kanji(front_rgb, front_a, front_r, 'ge')
+    front_im = stamp_kanji(front_im, front_l, 'ten')
+    front_im = stamp_kanji(front_im, front_r, 'ge')
 
-    # merged canvas (debug / fallback)
-    def layer(rgb, a):
-        im = np.zeros((H, W, 4), np.uint8)
-        im[:, :, :3] = np.clip(rgb, 0, 255).astype(np.uint8)
-        im[:, :, 3] = a
-        return im
-
-    canvas[:] = 0
-    # just stash back+skirt+front for anyone using the merged canvas
     def over_np(base, ov):
         ba = base[:, :, 3:4].astype(np.float32) / 255.0
         oa = ov[:, :, 3:4].astype(np.float32) / 255.0
@@ -894,16 +1431,15 @@ def paint_extensions(canvas, cls, who, pal, src_rgba=None):
         res[m, :3] = np.clip(out_rgb[m] / np.maximum(out_a[m], 1e-6), 0, 255).astype(np.uint8)
         res[:, :, 3] = np.clip(out_a[:, :, 0] * 255, 0, 255).astype(np.uint8)
         return res
-    merged = layer(back_rgb, back_a)
-    merged = over_np(merged, layer(skirt_rgb, skirt_a))
-    merged = over_np(merged, layer(front_rgb, front_a))
+
+    canvas[:] = 0
+    merged = over_np(back_im, skirt_im)
+    merged = over_np(merged, front_im)
     canvas[:] = merged
     geo = dict(
         new_hem=new_hem, hem_y=hem_y, c_left=c_left, c_right=c_right,
-        front=front, back=back_vis, skirt=skirt_mask,
-        back_im=layer(back_rgb, back_a),
-        skirt_im=layer(skirt_rgb, skirt_a),
-        front_im=layer(front_rgb, front_a),
+        front=front, back=back, skirt=skirt_mask,
+        back_im=back_im, skirt_im=skirt_im, front_im=front_im,
     )
     return canvas, geo
 
@@ -942,6 +1478,29 @@ def costume_paint(src_path, who, pose, debug=False):
     # coat / top
     top_mask = cls['clothes_top'] & (~cls['shirt'])
     if who == 'aoi':
+        # close small holes in the jacket torso (sailor midriff / collar gaps)
+        def fill_holes(mask):
+            if not mask.any():
+                return mask
+            inv = ~mask
+            border = np.zeros_like(mask)
+            border[0, :] = True
+            border[-1, :] = True
+            border[:, 0] = True
+            border[:, -1] = True
+            exterior = flood(inv, list(zip(*np.where(inv & border))))
+            return mask | (inv & ~exterior)
+        closed = dilate(top_mask, 3)
+        closed = erode(closed, 2)
+        closed = fill_holes(closed)
+        # stay on the torso, never on the official head / blade / hands / fire
+        keep_off = cls['hair'] | cls['face'] | cls['blade'] | cls['hands'] | cls['fire'] | cls['shoes'] | cls.get('head_keep', np.zeros_like(top_mask))
+        x0, y0, x1, y1 = cls['bbox']
+        bh = y1 - y0 + 1
+        yy = np.arange(arr.shape[0])[:, None]
+        closed &= (yy > cls['chin_y'] - 2) & (yy < cls['hip'] + 6)
+        closed &= ~keep_off
+        top_mask = top_mask | closed
         # green top becomes white coat; lift luminance so it stays a light garment
         rgb = recolor_luma(rgb, top_mask, pal['coat'], pal['coat_sh'], pal['coat_hi'], pal['ink'],
                            lift=0.15, contrast=0.75, ink_cut=28)
@@ -991,6 +1550,7 @@ def costume_paint(src_path, who, pose, debug=False):
     feat_m = (
         cls['face'] | cls['hair'] | cls['hands'] | cls['shoes']
         | cls['fire'] | cls['blade'] | cls['accessory']
+        | cls.get('head_keep', np.zeros(arr.shape[:2], dtype=bool))
     )
     if who == 'ryo':
         feat_m = feat_m | cls['skin']  # neck, etc.
@@ -1002,6 +1562,24 @@ def costume_paint(src_path, who, pose, debug=False):
         return im
 
     body_coat = layer_from(top_mask | shirt_mask, rgb, alpha)
+    # Strip the official short-jacket hem outline so the painted flaps are a
+    # continuous lower coat, not a second garment hung under a visible seam.
+    hem_col = hem_profile(top_mask)
+    hem_y_body, _, _ = jacket_hem_span(top_mask, cls.get('torso_core'), cls['bbox'])
+    x0, y0, x1, y1 = cls['bbox']
+    bh = y1 - y0 + 1
+    trim = max(6, int(bh * 0.016))
+    Htmp, Wtmp = top_mask.shape
+    if who == 'ryo':
+        for x in range(Wtmp):
+            ch = int(hem_col[x]) if hem_col[x] >= 0 else -1
+            if ch < 0:
+                continue
+            if abs(ch - hem_y_body) > int(bh * 0.08):
+                continue  # sleeve cuff, not the body hem
+            y0t = max(0, ch - trim)
+            y1t = min(Htmp, ch + 3)
+            body_coat[y0t:y1t, x, 3] = 0
     body_pants = layer_from(cls['clothes_leg'], rgb, alpha)
 
     # recolored official canvas used as texture source for hanging cloth
@@ -1009,7 +1587,7 @@ def costume_paint(src_path, who, pose, debug=False):
     src_rgba[clothes_kept, :3] = np.clip(rgb[clothes_kept], 0, 255).astype(np.uint8)
     src_rgba[clothes_kept, 3] = alpha[clothes_kept]
     ext = np.zeros_like(arr)
-    ext, geo = paint_extensions(ext, cls, who, pal, src_rgba=src_rgba)
+    ext, geo = paint_extensions(ext, cls, who, pal, src_rgba=src_rgba, pose=pose)
 
     def over(base, over_):
         ba = base[:, :, 3:4].astype(np.float32) / 255.0
@@ -1052,6 +1630,18 @@ def costume_paint(src_path, who, pose, debug=False):
     leftover = cls['opaque'] & (comp[:, :, 3] < 16)
     if who == 'aoi':
         leftover = leftover & (~cls['leg_skin'])  # thighs belong under the skirt
+    # do not put the official short-jacket hem back (that is the waist seam)
+    hem_band = np.zeros(comp.shape[:2], dtype=bool)
+    for x in range(Wtmp):
+        ch = int(hem_col[x]) if hem_col[x] >= 0 else -1
+        if ch < 0:
+            continue
+        if abs(ch - hem_y_body) > int(bh * 0.08):
+            continue
+        hem_band[max(0, ch - trim):min(Htmp, ch + 3), x] = True
+    if who == 'ryo':
+        leftover = leftover & (~hem_band)
+    # Aoi: do NOT exclude the skirt mask — waist holes lived inside it
     print("    leftover", int(leftover.sum()), flush=True)
     if leftover.any():
         # prefer recolored rgb when we have it, else official
@@ -1061,6 +1651,170 @@ def costume_paint(src_path, who, pose, debug=False):
         comp[leftover & use_off, :3] = arr[leftover & use_off, :3]
         comp[leftover & ~use_off, :3] = fill[leftover & ~use_off]
         comp[leftover, 3] = alpha[leftover]
+
+    # Aoi safety net: any leftover official sailor green on the body (not the
+    # head) must become the white coat. Classification sometimes leaves the
+    # collar in the hair mask, which would otherwise show through as green.
+    if who == 'aoi':
+        cr = comp[:, :, 0].astype(np.int16)
+        cg = comp[:, :, 1].astype(np.int16)
+        cb = comp[:, :, 2].astype(np.int16)
+        ca = comp[:, :, 3]
+        cL = luma(cr.astype(np.float32), cg.astype(np.float32), cb.astype(np.float32))
+        H, W = ca.shape
+        yy = np.arange(H)[:, None]
+        x0, y0, x1, y1 = cls['bbox']
+        bh = y1 - y0 + 1
+        sailor = (
+            (ca > 20)
+            & (yy > cls['chin_y'])  # strictly below the chin — the collar lives here
+            & (yy < cls['hip'] + int(bh * 0.08))
+            & (cg > cr + 4) & (cg >= cb - 12) & (cL < 160) & (cL > 16)
+            & (~cls['blade']) & (~cls['face']) & (~cls['fire'])
+        )
+        # flying ponytail: very dark, low chroma, already hair, off the torso
+        chroma = np.maximum(np.maximum(cr, cg), cb) - np.minimum(np.minimum(cr, cg), cb)
+        sailor = sailor & ~((cls['hair'] != 0) & (cL < 42) & (chroma < 20))
+        print('    sailor leftover', int(sailor.sum()), flush=True)
+        if sailor.any():
+            rgb2 = recolor_luma(
+                comp[:, :, :3].astype(np.float32), sailor,
+                pal['coat'], pal['coat_sh'], pal['coat_hi'], pal['ink'],
+                lift=0.18, contrast=0.7, ink_cut=28,
+            )
+            comp[sailor, :3] = np.clip(rgb2[sailor], 0, 255).astype(np.uint8)
+
+        # fill any remaining midriff / waist holes with the white coat so the
+        # jacket and skirt actually meet
+        ca = comp[:, :, 3]
+        H, W = ca.shape
+        yy = np.arange(H)[:, None]
+        xx = np.arange(W)[None, :]
+        x0, y0, x1, y1 = cls['bbox']
+        bh = y1 - y0 + 1
+        # torso x-range from the jacket
+        if top_mask.any():
+            # mid-torso band
+            band = top_mask & (yy > cls['chin_y']) & (yy < cls['hip'] + int(bh * 0.12))
+            if band.any():
+                txs = np.where(band)[1]
+                tx0, tx1 = int(np.percentile(txs, 5)), int(np.percentile(txs, 95))
+            else:
+                tx0, tx1 = x0 + (x1 - x0) // 4, x1 - (x1 - x0) // 4
+            # ONLY official-body pixels in the torso core / waist — never the
+            # armpit or the empty space under a raised arm.
+            skirt_top = cls['hip'] + 12
+            if geo['skirt'].any():
+                skirt_top = int(np.where(geo['skirt'])[0].min()) + 8
+            hole_rgn = (
+                (yy > cls['chin_y'] + int(bh * 0.04))
+                & (yy < skirt_top)
+                & cls['torso_core']
+                & cls['opaque']
+                & (~cls['blade']) & (~cls['face']) & (~cls['hair']) & (~cls['hands']) & (~cls['fire'])
+            )
+            holes = hole_rgn & (ca < 16)
+            print('    midriff holes', int(holes.sum()), flush=True)
+            if holes.any():
+                rgb2 = recolor_luma(
+                    np.where(comp[:, :, 3:4] > 0, comp[:, :, :3], np.clip(np.array(arr[:, :, :3]), 0, 255)).astype(np.float32),
+                    holes | top_mask,
+                    pal['coat'], pal['coat_sh'], pal['coat_hi'], pal['ink'],
+                    lift=0.18, contrast=0.7, ink_cut=28,
+                )
+                comp[holes, :3] = np.clip(rgb2[holes] if False else pal['coat'], 0, 255).astype(np.uint8)
+                # use a nearby coat pixel rather than a flat fill
+                coat_px = (comp[:, :, 3] > 200) & top_mask
+                if coat_px.any():
+                    cys, cxs = np.where(coat_px)
+                    # pick a mid-luma coat color
+                    midc = comp[cys[len(cys)//2], cxs[len(cxs)//2], :3]
+                else:
+                    midc = pal['coat'].astype(np.uint8)
+                comp[holes, :3] = midc
+                comp[holes, 3] = 255
+
+        # Close gaps at the waist between jacket and skirt (these holes are
+        # often NOT official-opaque, so leftover fill never sees them).
+        ca = comp[:, :, 3]
+        H, W = ca.shape
+        yy = np.arange(H)[:, None]
+        xx = np.arange(W)[None, :]
+        waist_y = (yy >= hem_y_body - 40) & (yy <= hem_y_body + 56)
+        _, jl, jr = jacket_hem_span(top_mask, cls.get('torso_core'), cls['bbox'])
+        body = (ca > 16) & waist_y & (xx >= jl - 6) & (xx <= jr + 6)
+        if body.any():
+            closed = erode(dilate(body, 12), 9)
+            fillm = (
+                closed & (ca < 16) & waist_y
+                & (~cls['blade']) & (~cls['hands']) & (~cls['face'])
+                & (~cls['hair']) & (~cls['fire']) & (~cls['shoes'])
+            )
+            print('    waist close', int(fillm.sum()), flush=True)
+            if fillm.any():
+                # prefer a nearby white-coat pixel
+                coat_px = (ca > 200) & top_mask
+                if coat_px.any():
+                    cys, cxs = np.where(coat_px)
+                    midc = comp[cys[len(cys)//2], cxs[len(cxs)//2], :3]
+                else:
+                    midc = pal['coat'].astype(np.uint8)
+                # below the hem, use skirt navy if the skirt layer is around
+                if geo['skirt'].any():
+                    st_y = int(np.where(geo['skirt'])[0].min())
+                    skirt_px = (ca > 200) & geo['skirt']
+                    if skirt_px.any():
+                        sys_, sxs = np.where(skirt_px)
+                        skc = comp[sys_[len(sys_)//2], sxs[len(sxs)//2], :3]
+                    else:
+                        skc = pal['pants'].astype(np.uint8)
+                    below = fillm & (yy >= st_y)
+                    above = fillm & ~below
+                    comp[above, :3] = midc
+                    comp[below, :3] = skc
+                    comp[fillm, 3] = 255
+                else:
+                    comp[fillm, :3] = midc
+                    comp[fillm, 3] = 255
+
+        # Official belt / sailor-shadow pixels in the midriff are opaque black
+        # and read as a hole in the white coat. Repaint them as coat (or skirt
+        # once we're at the waist).
+        cr = comp[:, :, 0].astype(np.int16)
+        cg = comp[:, :, 1].astype(np.int16)
+        cb = comp[:, :, 2].astype(np.int16)
+        ca = comp[:, :, 3]
+        cL = luma(cr.astype(np.float32), cg.astype(np.float32), cb.astype(np.float32))
+        H, W = ca.shape
+        yy = np.arange(H)[:, None]
+        x0, y0, x1, y1 = cls['bbox']
+        bh = y1 - y0 + 1
+        dark_blob = (
+            (ca > 16) & (cL < 50)
+            & (yy > cls['chin_y'] + int(bh * 0.08))
+            & (yy < hem_y_body + 28)
+            & (~cls['blade']) & (~cls['hair']) & (~cls['face'])
+            & (~cls['fire']) & (~cls['shoes']) & (~cls['hands'])
+            & (~cls['accessory'])
+        )
+        print('    dark midriff', int(dark_blob.sum()), flush=True)
+        if dark_blob.any():
+            coat_px = (ca > 200) & top_mask & (cL > 120)
+            if coat_px.any():
+                cys, cxs = np.where(coat_px)
+                midc = comp[cys[len(cys)//2], cxs[len(cxs)//2], :3]
+            else:
+                midc = pal['coat'].astype(np.uint8)
+            if geo['skirt'].any():
+                st_y = int(np.where(geo['skirt'])[0].min())
+                below = dark_blob & (yy >= st_y + 8)
+                above = dark_blob & ~below
+                if geo['skirt'].any() and below.any():
+                    skc = pal['pants'].astype(np.uint8)
+                    comp[below, :3] = skc
+                comp[above, :3] = midc
+            else:
+                comp[dark_blob, :3] = midc
 
     return Image.fromarray(comp), cls
 

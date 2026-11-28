@@ -13,6 +13,17 @@ Full rules, story and process: see the handoff doc Ernest shared (FoxFireFist_Ha
 
 ### 2026-11-28 — executor (Grok Bot) — v6568-cardsets (not merged, not published)
 
+#### Yankii first-set preview revision (open coat / pose-following skirt)
+
+Parent rejected e1de8f2: Ryo's coat read as a flat apron between the legs, Aoi's skirt was a stiff trapezoid, and the long garments did not join the torso (same bug as Erik t718u/t719u on the map sprites). Preview regenerated at the same layout after a painter rewrite. Still yankii only — do not draw the other sets until Erik approves.
+
+- Preview: `/workspace/v6568/review_cardsets/first_set_preview.png` (also `tools/cardsets/first_set_preview.png`). Ready note updated in `tools/cardsets/FIRST_SET_READY.txt`.
+- Ryo: open tokkōfuku, two side front panels to the knees/shins, darker back tail only in the leg gap, lining + 天/下, official torso folds kept, join blends without smearing the old hem ink. Haymaker: 5× cap + stepwise unsharp, official head kept (coat no longer painted over the face). Still the softest frame.
+- Aoi: sailor collar no longer left as official green; white coat continuous through the waist; navy skirt hangs from the jacket hem with fanning pleats; coat tails forced open so the skirt shows in the middle. At 2× preview zoom the white hanging panels and skirt hem are improved but not yet official-cel tight (paper-like flaps, hard hem, some scabbard fragments).
+- Faces, hair, hands, blade, fire and FX unchanged (official pixels). Painter: `tools/cardsets/paint_costume.py`. Tests: `python3 tools/cardsets/test_cardsets.py` ALL PASS. `FFF_BUILD` not bumped. No fps/heat (no battle art in index.html). Not published.
+
+### 2026-11-28 — executor (Grok Bot) — v6568-cardsets (not merged, not published)
+
 #### Yankii first-set card-battle preview (Erik t715u, t716u)
 
 Quality-gate preview is ready. Do not draw the other seven sets until Erik approves.
