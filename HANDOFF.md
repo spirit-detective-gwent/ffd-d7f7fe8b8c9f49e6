@@ -11,6 +11,18 @@ Full rules, story and process: see the handoff doc Ernest shared (FoxFireFist_Ha
 
 ## Log (newest first)
 
+### 2026-11-28 — executor (Grok Bot) — v6568-cardsets (not merged, not published)
+
+#### Card-battle transmog (Erik t715u, t716u)
+
+The player's equipped gang uniform set must also show in the CARD BATTLE, as new hand-drawn bodies for Ryo and Aoi — every board clip, pose, and signature — at the quality of the existing card-battle art. **No overlay.** The existing uniform-over-clothes painter is `SPEC.ryoFig` / `SPEC.aoiFig` and `CL.ryoP` / `CL.aoiP` in `tools/yk/yk.js` (~49–66 and ~607). Do not reuse it. Inventory: `tools/cardsets/ANIM_LIST.txt` (copy at `/workspace/v6568/review_cardsets/ANIM_LIST.txt`).
+
+Runtime swap: `FFF_CBSETS` (`tools/cardsets/cbsets.js`, injected after `ofApply`). Keyed off `ofEq(ch)`. Variant key `cb_<who>_<set>_<base>`. Default keys are never overwritten (school-uniform fights stay pixel-identical). Sets: yankii, yankiil, suit, kitsune, hoodie, yuhappi, rider, nightrun (same ids as the map prize-counter sets).
+
+Quality gate: first set (yankii) idle + a couple of attacks and specials, next to the default card art, goes to `/workspace/v6568/review_cardsets/first_set_preview.png` + `FIRST_SET_READY.txt`, then wait for Erik before drawing the rest. Uniform designs from the tourney worker (`uniform_sets.png` / `UNIFORM_SETS_READY.txt`) were not ready at this commit; art is not drawn yet. Tests: `python3 tools/cardsets/test_cardsets.py`. Do not bump FFF_BUILD.
+
+---
+
 ### 2026-11-28 — executor (Grok Bot) — v6568-tourney (not merged, not published)
 
 #### Design: transmog, tokens and tournaments (Erik t706u-t711u)
