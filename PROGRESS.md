@@ -59,3 +59,4 @@ Hall (no fight LCD) passes. The 2× LCD path is over budget even with a correct 
 ## Official 2-rep 4x perf on `4c10aeb` (done, GATE MET)
 `tools/hhsp/out/perf_official.log`, summary `perf_official_summary.txt`. Worst heat Δ is +2.6 (cab rep 1); worst fps 59.2; no errors. Hall −1.7/−1.2, handheld −2.8/−3.7, hh super −4.7/−0.4, cab +2.6/+1.1, cab super −3.6/+0.9.
 Remaining: (a) tests (unit, smoke, hh_test, hhch2, shonen), (b) refresh review media, (c) NOTES.md, (d) final report. Trade-off to state: fighters are 1x, not min(dpr,2) crisp.
+Tests on `3c3b001`: unit 37/37, hhch2 122/122, hh_test 119/119. Still to run: smoke_hhsp, test_shonen (timeout 900). Smoke's canvas-count line is informational (now cv + 1x LCD = 2).
