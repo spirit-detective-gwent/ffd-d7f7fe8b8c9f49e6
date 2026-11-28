@@ -184,18 +184,32 @@
   function hhSpawnable(id) { var C = HH_CH[id], h = hhS(); if (!beaten(C.mb)) return false;
     if (id === 'sota') return true; /* the tipster sits in the Silent Study once the Library is clear */
     return !!h.own; }
-  function hhMarked(id) { var h = hhS(); if (!h.own || h.beat[id]) return false; if (id === 'glitch') return hhFive() >= 5; return true; }
+  /* v6568-hhicon (Erik t739u / t740u / t742u): one shared rule for every NPC who gives the quest to obtain the handheld.
+   * While that quest is open, the giver shows ONLY the gold ! (no chat icon). After it is finished, the gold-border chat
+   * icon returns if they can be challenged. Challengers always keep the gold-border chat icon, including after a first win
+   * and when broke. Never both icons at once. Hit areas stay the live Talk size (R: 78). HH_GIVE is the only list to extend. */
+  var HH_GIVE = [
+    { id: 'sota', qid: 'hh_q', name: 'Arai Sota', quest: 'A Game in the Staff Room',
+      open: function (h) { try { return !!(typeof beaten === 'function' && beaten('mb_lib') && !(h.beat && h.beat.sota)); } catch (e) { return false; } } }
+  ];
+  function hhGive(id) { for (var i = 0; i < HH_GIVE.length; i++) if (HH_GIVE[i].id === id) return HH_GIVE[i]; return null; }
+  function hhGiveOpen(id) { var G = hhGive(id); if (!G) return false; try { return !!G.open(hhS()); } catch (e) { return false; } }
+  function hhPaintMarks() { (W.hhS || []).forEach(function (q) { if (!q || !q.s || !q.s.el) return; var open = hhGiveOpen(q.id), m = q.s.el.querySelector('.qmark.hhq');
+    if (!open) { if (m) m.remove(); return; }
+    if (!m) { m = document.createElement('i'); m.className = 'qmark hhq'; m.setAttribute('aria-hidden', 'true'); q.s.el.appendChild(m); }
+    m.textContent = '!'; }); }
+  function hhMarked(id) { var h = hhS(); if (!h.own) return false; /* v6568-hhicon (and v6567-hh pt666u): gold ring stays after the first win and when broke */ if (hhGiveOpen(id)) return false; if (id === 'glitch') return hhFive() >= 5; return true; }
   function hhSpawn() { var I = W.inside; W.hhS = (W.hhS || []).filter(function (q) { return q.s.el && q.s.el.parentNode; }); if (!I) return; var D = INT[I.id]; if (!D || !D.dg) return;
     if (W.cut || W.intBul) return;
     HH_ORDER.forEach(function (id) { var C = HH_CH[id]; if (C.id !== I.id || !hhSpawnable(id)) return; if (W.hhS.some(function (q) { return q.id === id; })) return;
       var at, talk, R = null, s;
       if (C.lib) { R = LIBG[C.room]; var q = LSHP[C.lib]; at = lw(R, q.at); talk = lw(R, q.talk); } else { at = C.at.slice(); talk = [C.at[0], C.at[1] + 44]; }
-      if (C.seat) { s = intSprite(C.art, SPH, 'ldaze'); s.el.classList.add('hhstu'); s.x = at[0]; s.y = at[1]; place(s, 0); celLoop(s, C.seat[0], C.seat[1], { ms: 420 }); }
+      if (C.seat) { s = intSprite(C.art, SPH, 'ldaze'); s.el.classList.add('hhstu', 'hhseat'); s.x = at[0]; s.y = at[1]; place(s, 0); celLoop(s, C.seat[0], C.seat[1], { ms: 420 }); }
       else { s = stuSprite0(C.npc, 1); if (!s) return; s.el.classList.add('hhstu'); s.x = at[0]; s.y = at[1]; place(s, 0); waddle(s, 0, C.fa || 0); }
       s.el.dataset.hh = id; if (id === 'glitch') { s.el.classList.add('hhglitch'); talk = [at[0] + 56, at[1] + 20]; }
-      W.hhS.push({ id: id, s: s, talk: talk, th: C.seat ? 84 : 96 }); hhEv('spawn:' + id); }); }
-  function hhTags() { var I = W.inside; if (!I || !W.hhS || !W.hhS.length) return []; return W.hhS.filter(function (q) { return q.s.el && q.s.el.parentNode && HH_CH[q.id].id === I.id; }).map(function (q) { var mk = hhMarked(q.id);
-      return { key: I.id + ':hh:' + q.id, lab: 'Talk', x: q.s.x, y: q.s.y - q.th, below: false, ax: q.talk[0], ay: q.talk[1], R: 78, vm: false, cls: mk ? ' vs' : '', hhIcon: mk, fn: function () { hhTalk(q.id, q); } }; }); }
+      W.hhS.push({ id: id, s: s, talk: talk, th: C.seat ? 84 : 96 }); hhEv('spawn:' + id); }); try { hhPaintMarks(); } catch (eP) {} }
+  function hhTags() { var I = W.inside; if (!I || !W.hhS || !W.hhS.length) return []; return W.hhS.filter(function (q) { return q.s.el && q.s.el.parentNode && HH_CH[q.id].id === I.id; }).map(function (q) { var open = hhGiveOpen(q.id), mk = !open && hhMarked(q.id);
+      return { key: I.id + ':hh:' + q.id, lab: 'Talk', x: q.s.x, y: q.s.y - q.th, below: false, ax: q.talk[0], ay: q.talk[1], R: 78, vm: false, cls: mk ? ' vs' : (open ? ' hhq' : ''), hhIcon: mk, hhQuest: open, fn: function () { hhTalk(q.id, q); } }; }); }
   function hhSig() { var h = SAVE.hh; return h ? ':hh' + (h.own ? 1 : 0) + (h.tip ? 1 : 0) + Object.keys(h.beat || {}).join('') + (W.hhS || []).length : ''; }
   function hhFace(q) { if (!q || !q.s || HH_CH[q.id].seat) return; try { waddle(q.s, 0, Math.atan2(W.ryo.y - q.s.y, W.ryo.x - q.s.x)); } catch (e) {} }
   function hhTalk(id, q) { var h = hhS(), C = HH_CH[id]; hhEv('talk:' + id); hhFace(q);
@@ -269,7 +283,9 @@
     return hhIntAct0.apply(this, arguments); };
   var hhDg0 = dgTags; dgTags = function (id, D) { var o = hhDg0.apply(this, arguments) || []; try { if (!W.cut) o = o.concat(hhTags()); } catch (e) {} return o; };
   var hhSig0 = tagSig; tagSig = function () { return hhSig0.apply(this, arguments) + hhSig(); };
-  var hhBuild0 = tagsBuild; tagsBuild = function () { var r = hhBuild0.apply(this, arguments); try { (W.tagL || []).forEach(function (t) { if (!t.hhIcon || !t.el) return; var tb = t.el.querySelector('.tb'); if (tb && !tb.querySelector('.vsi')) { var i = document.createElement('i'); i.className = 'vsi'; i.innerHTML = HH_SVG; tb.appendChild(i); } }); } catch (e) {} return r; };
+  var hhBuild0 = tagsBuild; tagsBuild = function () { var r = hhBuild0.apply(this, arguments); try { hhPaintMarks(); (W.tagL || []).forEach(function (t) { if (!t.el) return;
+      if (t.hhQuest) { t.el.classList.add('hhq'); t.el.classList.remove('vs'); t.el.setAttribute('aria-label', 'Quest available'); var tb0 = t.el.querySelector('.tb'); if (tb0) tb0.remove(); return; }
+      if (!t.hhIcon) return; t.el.classList.add('talk', 'vs'); var tb = t.el.querySelector('.tb'); if (tb && !tb.querySelector('.vsi')) { var i = document.createElement('i'); i.className = 'vsi'; i.innerHTML = HH_SVG; tb.appendChild(i); } }); } catch (e) {} return r; };
   /* menu: Menu > More > Handheld */
   PH_IC.hh = phSvg('<rect x="15" y="7" width="18" height="34" rx="3"/><rect x="18.5" y="11" width="11" height="10" rx="1"/><path d="M20 29h4M22 27v4"/><circle cx="28.5" cy="28" r="1.4"/><circle cx="26" cy="32" r="1.4"/>');
   var hhHome0 = phHome; phHome = function () { var hs = hhHome0.apply(this, arguments); if (!hhOwn()) return hs; var b = '<button type="button" class="ph-m" data-a="go" data-s="hh">' + PH_IC.hh + 'Handheld</button>', k = hs.indexOf('</div><p class="ph-foot">'); return k < 0 ? hs : hs.slice(0, k) + b + hs.slice(k); };
@@ -314,6 +330,6 @@
   var hhQD0 = questDetail; questDetail = function (id) { if (id === 'hh_q') { var st = hhQSteps(), done = st[2][1]; return { id: id, kind: 'side', n: 'A Game in the Staff Room', giver: 'Arai Sota', reward: 'The Kitsune BOY handheld \u00b7 Blue Lotus', steps: st, prog: done ? 'Completed \u2014 the handheld is yours.' : '', loc: !st[0][1] ? 'Library \u00b7 Silent Study' : !st[1][1] ? 'Nurse\u2019s Hallway \u00b7 Staff Room' : 'Library \u00b7 Silent Study', story: 'Sota got his handheld confiscated. Yours is waiting in the Staff Room box.' }; }
     if (id === 'hh_lead') return { id: id, kind: 'side', n: 'Lead: The Arcade Tournament', giver: 'Glitch K\u014dno', reward: '', steps: [['Beat Glitch K\u014dno', true], ['Find the arcade tournament, later, on real cabinets', false]], prog: '', loc: 'Somewhere in town \u00b7 later', story: 'K\u014dno says real players settle it at an arcade tournament.' };
     return hhQD0.apply(this, arguments); };
-  root.FFF_HH = { S: hhS, play: hhPlay, practice: hhPractice, cur: function () { return HHP; }, CH: HH_CH, ORDER: HH_ORDER, spawn: hhSpawn, tags: hhTags, talk: function (id) { var q = (W.hhS || []).filter(function (r) { return r.id === id; })[0]; hhTalk(id, q); }, ask: hhAsk, go: hhGo, pickup: hhPickup, stars: hhStars, banter: function () { return HH_BANTER; }, path: hhPath, walkUp: hhWalkUp, after: hhAfterLines, mid: hhMidLines, five: hhFive, pane: hhPane, fig: hhFigUrl };
+  root.FFF_HH = { S: hhS, play: hhPlay, practice: hhPractice, cur: function () { return HHP; }, CH: HH_CH, ORDER: HH_ORDER, spawn: hhSpawn, tags: hhTags, talk: function (id) { var q = (W.hhS || []).filter(function (r) { return r.id === id; })[0]; hhTalk(id, q); }, ask: hhAsk, go: hhGo, pickup: hhPickup, stars: hhStars, banter: function () { return HH_BANTER; }, path: hhPath, walkUp: hhWalkUp, after: hhAfterLines, mid: hhMidLines, five: hhFive, pane: hhPane, fig: hhFigUrl, give: { list: HH_GIVE, of: hhGive, open: hhGiveOpen, paint: hhPaintMarks, marked: hhMarked } };
   } catch (eHH) { try { console.warn('HH init', eHH); ev('world:hh:err:init:' + (eHH && eHH.message)); } catch (e2) {} }
 })();
