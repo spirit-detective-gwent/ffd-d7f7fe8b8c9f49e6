@@ -3,7 +3,7 @@
  * (tools/hhsp/out/sim_live.json). Splits the seeds over PAR children. MU = matchup trim table (JSON) to sim with; LO0 = start offsets. */
 const { execFile } = require('child_process'), os = require('os'), path = require('path'), fs = require('fs');
 const IT = +process.argv[2] || 5, N = +process.argv[3] || 400, PAR = +process.env.PAR || 3;
-const SIM = path.join(__dirname, 'sim_specials.js'), FJ = path.resolve(__dirname, '../s2/s2arc_fight.js'), LIVE = JSON.parse(fs.readFileSync(path.join(__dirname, 'out/sim_live.json'), 'utf8'));
+const SIM = path.join(__dirname, 'sim_specials.js'), FJ = path.resolve(__dirname, '../s2/s2arc_fight.js'), LIVE = JSON.parse(fs.readFileSync(path.join(__dirname, 'out/sim_live.json'), 'utf8').trim().split('\n')[0]);
 const CF = { sota: 'aoi', rin: 'masa', kaito: 'nails', haru: 'goda', yuto: 'ryo', glitch: 'jin' };
 let LO = process.env.LO0 ? JSON.parse(process.env.LO0) : { ryo: 0, aoi: 0, goda: 0, nails: 0, masa: 0, jin: 0 };
 const wait = () => new Promise(r => { (function chk() { if (os.loadavg()[0] > 6) setTimeout(chk, 15000); else r(); })(); });
