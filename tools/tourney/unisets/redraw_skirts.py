@@ -103,53 +103,6 @@ def is_bag_pixel(p, who, look):
     return False
 
 
-def motion_amp(sheet, face):
-    key = sheet.replace('_cap', '')
-    if key in ('jog',):
-        return 1.35, 1.4   # swing scale, lift scale
-    if key in ('walk',):
-        return 1.0, 1.0
-    if key in ('rdy',):
-        return 0.25, 0.2
-    if key in ('kn', 'sparkn'):
-        return 0.15, -0.4  # negative lift = pool down
-    if key in ('amb', 'ambv'):
-        return 0.8, 1.1
-    if key == 'gym':
-        return 0.6, 0.5
-    return 0.35, 0.3
-
-
-def cycle_n(sheet, cols):
-    key = sheet.replace('_cap', '')
-    if key in ('walk', 'jog', 'rdy', 'kn', 'sparkn'):
-        return cols
-    return cols
-
-
-def stride_phase(sheet, col, cols):
-    """Return (swing, lift) in [-1,1] and [0,1] before per-sheet scaling.
-
-    Walk 8: contacts at 0 and 4, passing (idle) at 2 and 6.
-    Jog 12: contacts at 0 and 6.
-    The hem LAGS the hips by ~50 deg so it follows through after the plant.
-    """
-    key = sheet.replace('_cap', '')
-    n = max(1, cols)
-    t = (col + 0.0) / n
-    if key in ('walk', 'jog'):
-        # +swing = hem shifts toward the figure's LEFT (smaller x on front)
-        hip = math.sin(2 * math.pi * t)
-        hem = math.sin(2 * math.pi * t - 0.70)  # follow-through
-        lift = 0.35 + 0.65 * abs(math.sin(2 * math.pi * t))
-        return hem, lift
-    if key in ('rdy',):
-        return 0.25 * math.sin(2 * math.pi * t), 0.15
-    if key in ('kn', 'sparkn'):
-        return 0.15 * math.sin(math.pi * t), 0.0
-    # front-only action: mild sway along the row
-    return 0.3 * math.sin(2 * math.pi * t), 0.25 + 0.2 * abs(math.sin(math.pi * t))
-
 
 def find_top_hem(a, spec, who, look):
     """Lowest y of the short top (happi / bomber / coat torso) — skirt starts just below."""
@@ -463,101 +416,172 @@ def ink_silhouette(layer, ink=INK):
     return layer
 
 
-def draw_skirt_layer(h, w, waist_y, wL, wR, foot_y, swing, lift, flare, length, fill, face,
-                     kn_pool=False, opening=None, lining=None):
-    """Return an RGBA layer with the new skirt / coat tail.
+def motion_params(sheet, col, cols, face):
+    """Large, readable secondary motion. Walk is two 4-frame steps (contacts 0/4,
+    passing 2/6). Kick is front-edge forward(+) / trail(-). Width is pleats open(+)
+    at contact and closed(-) at passing. Sway is left-right over the full cycle.
+    Bob is waist down on contact, up on passing. No lag-filter damping."""
+    key = sheet.replace('_cap', '')
+    n = max(1, cols)
+    if key == 'walk':
+        step = col % 4
+        kick = {0: 1.00, 1: 1.25, 2: -0.95, 3: -0.10}[step]
+        width = {0: 1.00, 1: 0.50, 2: -0.90, 3: -0.15}[step]
+        sway = math.sin(2 * math.pi * col / 8.0)
+        bob = {0: 2.5, 1: 1.0, 2: -2.5, 3: -1.0}[step]
+        return dict(kick=kick, width=width, sway=sway, bob=bob,
+                    amp_kick=16.0, amp_width=10.0, amp_sway=9.0, amp_lift=7.0)
+    if key == 'jog':
+        half = n / 2.0
+        t = (col % half) / half
+        # peak kick slightly AFTER contact (follow-through / drag a frame behind)
+        kick = math.cos(2 * math.pi * t - 0.40)
+        width = math.cos(2 * math.pi * t)
+        sway = math.sin(2 * math.pi * col / n)
+        bob = 3.0 * math.cos(2 * math.pi * t)
+        return dict(kick=kick, width=width, sway=sway, bob=bob,
+                    amp_kick=20.0, amp_width=14.0, amp_sway=10.0, amp_lift=10.0)
+    if key == 'rdy':
+        t = col / n
+        kick = 0.25 * math.sin(2 * math.pi * t)
+        width = 0.20 * math.cos(2 * math.pi * t)
+        sway = 0.35 * math.sin(2 * math.pi * t)
+        bob = 1.0 * math.sin(2 * math.pi * t)
+        return dict(kick=kick, width=width, sway=sway, bob=bob,
+                    amp_kick=8.0, amp_width=6.0, amp_sway=5.0, amp_lift=3.0)
+    if key in ('kn', 'sparkn'):
+        t = col / n
+        return dict(kick=0.15 * math.sin(math.pi * t), width=0.2, sway=0.15 * math.sin(math.pi * t),
+                    bob=0.0, amp_kick=4.0, amp_width=8.0, amp_sway=3.0, amp_lift=-8.0,
+                    pool=True)
+    if key in ('amb', 'ambv'):
+        t = col / n
+        kick = 0.7 * math.sin(math.pi * t)
+        return dict(kick=kick, width=0.4 * math.cos(math.pi * t), sway=0.4 * math.sin(math.pi * t),
+                    bob=1.0 * kick, amp_kick=14.0, amp_width=8.0, amp_sway=6.0, amp_lift=8.0)
+    t = col / n
+    kick = 0.4 * math.sin(2 * math.pi * t)
+    return dict(kick=kick, width=0.3 * math.cos(2 * math.pi * t),
+                sway=0.4 * math.sin(2 * math.pi * t), bob=1.0 * math.sin(2 * math.pi * t),
+                amp_kick=8.0, amp_width=6.0, amp_sway=5.0, amp_lift=4.0)
 
-    swing: pixels, + = toward smaller x (left on screen) for the hem center.
-    lift: pixels to raise the hem (and more over the leading side).
-    opening: (gap_half_width) for a front-opening coat, or None.
-    """
+
+def draw_skirt_layer(h, w, waist_y, wL, wR, foot_y, mp, flare, length, fill, face,
+                     opening=None, lining=None):
+    """Cloth with independent front and back hems. Side views kick / trail;
+    front and back sway and open/close the pleats. Pixel-art ink, no AA."""
     T = tri(fill)
     layer = np.zeros((h, w, 4), dtype=np.uint8)
     wx = (wL + wR) / 2.0
     ww = max(12, wR - wL)
-    # length: foot_y is the shoe top-ish; leave shoes visible
-    if kn_pool:
+    pool = bool(mp.get('pool'))
+    kick = mp['kick'] * mp['amp_kick']
+    width_mod = mp['width'] * mp['amp_width']
+    sway = mp['sway'] * mp['amp_sway']
+    lift = abs(mp['amp_lift']) * (0.35 + 0.65 * abs(mp['kick']))
+    if pool:
+        lift = -abs(mp['amp_lift'])
         hem_base = min(h - 2, foot_y + 2)
     else:
-        raw = waist_y + (foot_y - waist_y) * length
-        hem_base = int(round(raw - lift))
-        hem_base = min(foot_y - 3, hem_base)
+        hem_base = int(round(waist_y + (foot_y - waist_y) * length - max(0, lift * 0.25)))
+        hem_base = min(foot_y - 4, hem_base)
         hem_base = max(waist_y + 16, hem_base)
-    hem_w = ww * flare
-    # side views get a trailing bias and a slimmer profile
-    trail = 0.0
+
+    # --- hem targets ---
     if face in ('left', 'right'):
-        # walking left (face left): forward is -x, trail is +x
-        # swing already encodes follow-through along the stride (same axis on side:
-        # we interpret +swing as trailing toward the BACK of the figure)
+        # Side views SHEAR: front edge kicks forward on contact and comes back
+        # (trails) on passing; the back edge lags the other way so the coat
+        # keeps volume instead of collapsing into a thin column.
+        flare_pad = max(5.0, ww * max(0.0, flare - 1.0) * 0.5)
         if face == 'left':
-            trail = 4 + 0.55 * swing   # back is +x when facing left? 
-            # face left: character looks -x, back of body is +x (right side of sprite)
-            # trailing hem should go toward +x (behind)
+            # forward is -x
+            hem_front = wL - flare_pad - kick
+            hem_back = wR + flare_pad - 0.30 * kick
         else:
-            trail = -4 - 0.55 * swing
-        hem_w = ww * (flare * 0.92)
-    hem_cx = wx + (swing if face in ('front', 'back') else trail)
-    # edge functions: smooth ease, slight pear (wider just below the hip, not a triangle)
-    def width_at(y):
-        u = (y - waist_y) / max(1, hem_base - waist_y)
+            hem_front = wR + flare_pad + kick
+            hem_back = wL - flare_pad + 0.30 * kick
+        min_w = max(28.0, ww * 0.95)
+        if face == 'left' and hem_back - hem_front < min_w:
+            mid = (hem_front + hem_back) / 2
+            hem_front, hem_back = mid - min_w / 2, mid + min_w / 2
+        if face == 'right' and hem_front - hem_back < min_w:
+            mid = (hem_front + hem_back) / 2
+            hem_back, hem_front = mid - min_w / 2, mid + min_w / 2
+        hem_cx = (hem_front + hem_back) / 2.0
+        hem_w = abs(hem_back - hem_front)
+    else:
+        # front / back: sway the hem and open/close its width (pleats)
+        base_w = ww * flare
+        hem_w = max(ww + 8, base_w + width_mod)
+        hem_cx = wx + sway
+        hem_front = hem_cx - hem_w / 2
+        hem_back = hem_cx + hem_w / 2
+
+    def ease(u):
         u = max(0.0, min(1.0, u))
-        # smoothstep flare + a pear bulge mid-way (avoids a stiff trapezoid)
+        # smoothstep + a mid-hip pear so it is not a trapezoid
         s = u * u * (3 - 2 * u)
-        pear = math.sin(math.pi * u) * 0.12
-        return ww + (hem_w - ww) * (s + pear)
+        return s + 0.10 * math.sin(math.pi * u)
 
-    def center_at(y):
+    def edges_at(y):
         u = (y - waist_y) / max(1, hem_base - waist_y)
-        u = max(0.0, min(1.0, u))
-        s = u ** 1.15
-        return wx + (hem_cx - wx) * s
-
-    def hem_y_at(x):
-        # slight weighted scallop + extra lift on the leading half
-        t = (x - (hem_cx - hem_w / 2)) / max(1, hem_w)
-        sc = 2.0 * math.sin(t * math.pi)  # heavier in the middle hangs a touch more? actually opposite:
-        # cloth hangs at the sides a little and lifts at the stepping side
-        lead = 0
-        if face in ('front', 'back'):
-            # lift the side the hem is swinging toward (cloth pulled up by the forward thigh)
-            side = -1 if swing > 0 else 1  # +swing means left (smaller x) is the swung side
-            lead = -lift * 0.45 * max(0, (hem_cx - x) * side / max(8, hem_w / 2))
-        elif face == 'left':
-            # front of the figure is smaller x; lift the front
-            lead = -lift * 0.5 * max(0, (hem_cx - x) / max(8, hem_w / 2))
+        e = ease(u)
+        if face == 'left':
+            L = wL + (hem_front - wL) * e
+            R = wR + (hem_back - wR) * e
+        elif face == 'right':
+            L = wL + (hem_back - wL) * e
+            R = wR + (hem_front - wR) * e
         else:
-            lead = -lift * 0.5 * max(0, (x - hem_cx) / max(8, hem_w / 2))
-        return int(round(hem_base + 1.4 * math.cos(t * math.pi * 2) + lead))
+            cx = wx + (hem_cx - wx) * e
+            # width grows with ease, plus pear
+            wid = ww + (hem_w - ww) * e
+            L = cx - wid / 2
+            R = cx + wid / 2
+        return L, R, u
 
-    # fill scanlines, clipping each column at its hem_y
-    for y in range(waist_y, min(h, hem_base + 8)):
-        u = (y - waist_y) / max(1, hem_base - waist_y)
-        wid = width_at(y)
-        cx = center_at(y)
-        l = int(round(cx - wid / 2))
-        r = int(round(cx + wid / 2))
-        l = max(0, l)
-        r = min(w - 1, r)
-        # front opening: a gap down the middle that widens slightly toward the hem
+    def hem_y_at(x, Lh, Rh):
+        # lower at the trailing side, lifted over the leading (front) edge so the foot shows
+        if Rh == Lh:
+            t = 0.5
+        else:
+            t = (x - Lh) / (Rh - Lh)
+        t = max(0.0, min(1.0, t))
+        if face == 'left':
+            # front is left (t=0): lift when kicking forward
+            lead = -lift * max(0.0, 1.0 - t) * max(0.0, mp['kick'])
+            trail = 2.0 * t * max(0.0, -mp['kick'])
+        elif face == 'right':
+            lead = -lift * max(0.0, t) * max(0.0, mp['kick'])
+            trail = 2.0 * (1.0 - t) * max(0.0, -mp['kick'])
+        else:
+            # front/back: slight scallop + lift on the sway side
+            lead = -0.4 * lift * abs(mp['sway']) * math.sin(t * math.pi)
+            trail = 1.6 * math.cos(t * math.pi * 2)
+        return int(round(hem_base + trail + lead))
+
+    for y in range(waist_y, min(h, hem_base + 10)):
+        L, R, u = edges_at(y)
+        l = max(0, int(round(L)))
+        r = min(w - 1, int(round(R)))
+        if r < l:
+            l, r = r, l
         gap_l = gap_r = None
         if opening and face == 'front':
             gw = opening + u * 1.2
+            cx = (L + R) / 2
             gap_l = int(round(cx - gw))
             gap_r = int(round(cx + gw))
         for x in range(l, r + 1):
-            if y > hem_y_at(x):
+            if y > hem_y_at(x, L, R):
                 continue
             if gap_l is not None and gap_l < x < gap_r:
-                # 1px lining on the inner edge only; the gap shows the shirt/sarashi underneath
                 if lining and (x == gap_l + 1 or x == gap_r - 1) and u > 0.05:
-                    LT = tri(lining)
-                    layer[y, x] = LT['b'] + (255,)
+                    layer[y, x] = tri(lining)['b'] + (255,)
                 continue
-            # shade: shadow on the right (or back side on a profile)
             t = 0 if r == l else (x - l) / (r - l)
             if face == 'left':
-                k = t  # shadow toward the back (+x)
+                k = t
             elif face == 'right':
                 k = 1 - t
             else:
@@ -570,42 +594,33 @@ def draw_skirt_layer(h, w, waist_y, wL, wR, foot_y, swing, lift, flare, length, 
                 col = T['b']
             layer[y, x] = col + (255,)
 
-    # pleats: slightly curved shadow lines that follow the cloth, 5 of them
+    # pleats: angle with the kick (side) or open/close with width (front/back)
     npleat = 5 if not opening else 3
     for i in range(1, npleat + 1):
         frac = i / (npleat + 1)
+        # open pleats: spread fracs when width_mod > 0
+        spread = 1.0 + 0.18 * mp['width']
+        frac_i = 0.5 + (frac - 0.5) * spread
         for y in range(waist_y + 2, min(h, hem_base + 4)):
-            u = (y - waist_y) / max(1, hem_base - waist_y)
-            wid = width_at(y)
-            cx = center_at(y)
-            x = int(round(cx - wid / 2 + frac * wid + swing * 0.15 * u))
-            hy = hem_y_at(x)
+            L, R, u = edges_at(y)
+            x = int(round(L + (R - L) * frac_i + (kick * 0.12 * u if face in ('left', 'right') else sway * 0.08 * u)))
+            hy = hem_y_at(x, L, R)
             if y >= hy - 1:
                 continue
             if 0 <= x < w and layer[y, x, 3] > 80:
                 layer[y, x] = T['s'] + (255,)
+
     ink_silhouette(layer)
-    # re-join the waist: do NOT ink the top row — leave it open so it tucks under the top
-    for x in range(w):
-        if layer[waist_y, x, 3] > 80:
-            # match fill, no ink cap
-            if tuple(layer[waist_y, x][:3]) == tuple(INK[:3]):
-                layer[waist_y, x] = T['b'] + (255,)
-        if waist_y + 1 < h and layer[waist_y + 1, x, 3] > 80 and tuple(layer[waist_y + 1, x][:3]) == tuple(INK[:3]):
-            # keep a very short ink only at the left/right corners, not a shelf
-            pass
-    # clear a 1px ink shelf across the waist if present
-    # (ink_silhouette will have inked the top edge; wipe the interior of that row)
+    # wipe the ink shelf at the waist so the skirt tucks under the top
     xs = np.where(layer[waist_y, :, 3] > 80)[0]
     if len(xs) >= 4:
-        for x in range(xs[0] + 1, xs[-1]):
+        for x in range(int(xs[0]) + 1, int(xs[-1])):
             if tuple(layer[waist_y, x][:3]) == tuple(INK[:3]):
                 layer[waist_y, x] = T['b'] + (255,)
-    return layer, hem_base, hem_cx, hem_w
+    return layer
 
 
 def composite(under, layer, keep_top):
-    """Paint layer over under, but keep_top pixels (arms, bags, embroidery) stay from under."""
     out = under.copy()
     op = layer[:, :, 3] > 80
     put = op & (~keep_top)
@@ -625,10 +640,80 @@ def arms_and_bags_mask(orig, waist_y, wL, wR, who, look):
             if is_bag_pixel(p, who, look) or is_emb(p, None):
                 m[y, x] = True
                 continue
-            # hanging hand / forearm: skin outboard of the waist, or clearly to the side
             if is_skin(p) and (x < wL - 2 or x > wR + 2 or abs(x - cx) > (wR - wL) * 0.62):
                 m[y, x] = True
     return m
+
+
+def clean_orphans(out, keep):
+    """Remove stray fragments left from the erase (disconnected ink/fill crumbs)."""
+    h, w = out.shape[:2]
+    op = out[:, :, 3] > 40
+    seen = np.zeros((h, w), dtype=bool)
+    from collections import deque
+    comps = []
+    for y in range(h):
+        xs = np.where(op[y] & (~seen[y]))[0]
+        for x in xs:
+            if seen[y, x]:
+                continue
+            q = deque([(y, x)])
+            seen[y, x] = True
+            pix = [(y, x)]
+            while q:
+                cy, cx = q.popleft()
+                for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)):
+                    yy, xx = cy + dy, cx + dx
+                    if 0 <= yy < h and 0 <= xx < w and op[yy, xx] and not seen[yy, xx]:
+                        seen[yy, xx] = True
+                        q.append((yy, xx))
+                        pix.append((yy, xx))
+            comps.append(pix)
+    if not comps:
+        return out
+    comps.sort(key=len, reverse=True)
+    main = comps[0]
+    keep_set = set(main)
+    # also keep any component that overlaps the keep mask (bag, hair) or is large
+    kxy = set(zip(*np.where(keep))) if keep is not None and keep.any() else set()
+    for pix in comps[1:]:
+        if len(pix) >= 80:
+            keep_set.update(pix)
+            continue
+        if any((y, x) in kxy for y, x in pix):
+            keep_set.update(pix)
+            continue
+        # drop
+        for y, x in pix:
+            out[y, x] = (0, 0, 0, 0)
+    return out
+
+
+def paint_side_stripe(out, layer, lining, face, waist_y):
+    """2px accent stripe inset from the forward edge of a side-view coat."""
+    h, w = out.shape[:2]
+    op = layer[:, :, 3] > 80
+    ink = (22, 18, 28, 255)
+    fill_c = tuple(int(x) for x in lining[:3]) + (255,)
+    # slightly darker edge of the stripe
+    shade = (max(0, fill_c[0] - 30), max(0, fill_c[1] - 30), max(0, fill_c[2] - 20), 255)
+    for y in range(waist_y + 2, h):
+        xs = np.where(op[y])[0]
+        if len(xs) < 8:
+            continue
+        if face == 'left':
+            x0 = int(xs[0]) + 2
+            span = (x0, x0 + 1)
+        else:
+            x0 = int(xs[-1]) - 2
+            span = (x0 - 1, x0)
+        for i, x in enumerate(span):
+            if 0 <= x < w and op[y, x]:
+                # don't overwrite ink outline
+                if tuple(layer[y, x][:3]) == tuple(ink[:3]):
+                    continue
+                out[y, x] = fill_c if i == 0 or face == 'left' else shade
+
 
 
 def redraw_cell(cell, base, who, look, sheet, face, col, cols, params=None):
@@ -637,53 +722,58 @@ def redraw_cell(cell, base, who, look, sheet, face, col, cols, params=None):
     h, w = a.shape[:2]
     wy, wsp = find_top_hem(a, spec, who, look)
     wL, wR = torso_span_at_waist(a, wy, spec)
-    # start the skirt 1px below the top hem so it tucks
     waist_y = min(h - 20, wy + 1)
     lx, rx, fy, _ = feet_from(a, base, who, waist_y)
     keep = keep_mask(a, base, who, look, spec, waist_y)
-    # don't keep old skirt fill
     fill, lining = spec['fill'], spec.get('lining')
     coat = spec.get('coat')
     for y in range(waist_y, h):
         for x in range(w):
             p = a[y, x]
             if is_fill_or_ink_of(p, fill, lining) and not is_emb(p, lining) and not is_bag_pixel(p, who, look):
-                # shoes: aoi dark boots vs dark skirt — keep only near fy
                 if who == 'aoi' and is_shoe_like(p, 'aoi') and y >= fy - 12:
                     continue
                 keep[y, x] = False
-            if coat and near(p, coat, 70) and y > waist_y + 8 and not is_emb(p, lining):
-                # lower white coat tails may be redrawn for yankii aoi; keep upper coat
-                if spec['kind'] == 'skirt+coat' and y < waist_y + 10:
-                    continue
-                if spec['kind'] == 'skirt+coat':
-                    pass  # leave the coat; we only replace the navy skirt
+    # erase the whole lower column (old highlight slabs included)
     erased = erase_old(a, keep, waist_y, fill, lining, coat if spec['kind'] == 'coat' else None, wL, wR)
+    # widen erase: anything below the waist, not kept, not a shoe, goes
+    # (catches debris outside the first margin)
+    for y in range(waist_y, h):
+        for x in range(w):
+            if keep[y, x] or erased[y, x, 3] < 40:
+                continue
+            p = erased[y, x]
+            if who == 'ryo' and is_white_sneaker(p):
+                continue
+            if who == 'aoi' and is_shoe_like(p, 'aoi') and y >= fy - 12:
+                continue
+            if is_emb(p, lining) or is_bag_pixel(p, who, look) or is_skin(p):
+                continue
+            erased[y, x] = (0, 0, 0, 0)
     erased = paste_base_legs(erased, base, who, waist_y, fill, lining)
 
-    if params is None:
-        sw0, lf0 = stride_phase(sheet, col, cols)
-        ms, ml = motion_amp(sheet, face)
-        swing = sw0 * spec['swing'] * ms
-        lift = lf0 * spec['lift'] * ml
-        if sheet.replace('_cap', '') in ('kn', 'sparkn'):
-            lift = -abs(spec['lift']) * 0.6  # pool downward
-    else:
-        swing, lift = params
+    mp = params if params is not None else motion_params(sheet, col, cols, face)
+    # body bob shows in the waist
+    wy_draw = int(round(waist_y + mp['bob']))
+    wy_draw = max(waist_y - 4, min(waist_y + 4, wy_draw))
+    # when the waist drops, start the skirt a little lower but keep a 3px tuck into the top
+    tuck = min(wy_draw, waist_y)
 
-    kn_pool = sheet.replace('_cap', '') in ('kn', 'sparkn')
     opening = None
     if spec['kind'] == 'coat' and face == 'front' and spec.get('open'):
         opening = max(2, int((wR - wL) * 0.09))
-    layer, hem_base, hem_cx, hem_w = draw_skirt_layer(
-        h, w, waist_y, wL, wR, fy, swing, max(0, lift) if not kn_pool else 0,
-        spec['flare'], spec['length'] + (0.08 if kn_pool else 0),
-        fill, face, kn_pool=kn_pool, opening=opening, lining=lining,
+    layer = draw_skirt_layer(
+        h, w, wy_draw, wL, wR, fy, mp, spec['flare'], spec['length'],
+        fill, face, opening=opening, lining=lining,
     )
+    # if bob moved the waist down, copy the top of the layer up so it still tucks
+    if wy_draw > tuck:
+        for y in range(tuck, wy_draw):
+            layer[y] = layer[wy_draw]
+            # but only the columns that are skirt at wy_draw, already copied
+
     topmask = arms_and_bags_mask(a, waist_y, wL, wR, who, look)
-    # also keep embroidery / original torso above waist
-    topmask[:waist_y, :] = True
-    # keep shoes and bags from erased (already has them) on top of the hem
+    topmask[:tuck, :] = True
     shoe = np.zeros((h, w), dtype=bool)
     for y in range(max(0, fy - 14), h):
         for x in range(w):
@@ -695,33 +785,31 @@ def redraw_cell(cell, base, who, look, sheet, face, col, cols, params=None):
             if is_bag_pixel(p, who, look) or is_emb(p, lining):
                 shoe[y, x] = True
     out = composite(erased, layer, topmask)
-    # shoes / bags / kanji over the hem
     out[shoe] = erased[shoe]
-    # restore embroidery from the ORIGINAL cell (kanji may have been on the old coat)
     for y in range(h):
         for x in range(w):
-            if is_emb(a[y, x], lining):
+            if not is_emb(a[y, x], lining):
+                continue
+            # keep hat-band / upper logos; keep lower embroidery only where
+            # the new garment (or a kept bag/shoe) still sits, so stripes
+            # don't float off the redrawn coat edge
+            if y < waist_y or out[y, x, 3] > 80 or keep[y, x] or shoe[y, x]:
                 out[y, x] = a[y, x]
-                # 1px halo of original if it was opaque (keeps lettering crisp)
-                for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-                    yy, xx = y + dy, x + dx
-                    if 0 <= yy < h and 0 <= xx < w and is_emb(a[yy, xx], lining) is False:
-                        if a[yy, xx, 3] > 40 and near(a[yy, xx], fill, 80):
-                            # only restore halo if we still have coat under it
-                            if out[yy, xx, 3] > 80:
-                                out[yy, xx] = a[yy, xx]
-    # restore original ABOVE the waist fully
-    out[:waist_y] = a[:waist_y]
-    # tuck: a 2px blend just below the waist, prefer original top-garment pixels
+    # racing stripe on long coats: paint on the new side-view silhouette so
+    # it follows the kick instead of sitting in the old column
+    if spec['kind'] == 'coat' and face in ('left', 'right') and lining is not None:
+        paint_side_stripe(out, layer, lining, face, waist_y)
+    out[:tuck] = a[:tuck]
     top_col = spec.get('top') or spec.get('coat')
-    for y in range(waist_y, min(h, waist_y + 3)):
+    for y in range(tuck, min(h, tuck + 4)):
         for x in range(max(0, wL - 8), min(w, wR + 9)):
             p = a[y, x]
             if top_col and near(p, top_col, spec.get('top_tol', 80)):
                 out[y, x] = p
             elif spec.get('top_extra') and near(p, spec['top_extra'][0], spec['top_extra'][1]):
                 out[y, x] = p
-    return out, dict(swing=swing, lift=lift, waist_y=waist_y, wL=wL, wR=wR, fy=fy)
+    out = clean_orphans(out, keep)
+    return out, dict(mp=mp, waist_y=wy_draw, wL=wL, wR=wR, fy=fy)
 
 
 def process_sheet(who, look, sheet, dst=None, dry=False):
@@ -731,34 +819,13 @@ def process_sheet(who, look, sheet, dst=None, dry=False):
     im = Image.open(src).convert('RGBA')
     cols, rows, cw, ch, faces = grid_of(who, sheet, im)
     out = im.copy()
-    # First pass: measure stride params per row, then smooth, then draw
     for r in range(rows):
         face = faces[r] if r < len(faces) else 'front'
-        measures = []
-        cells = []
-        bases = []
         for c in range(cols):
             cell = arr(im.crop((c * cw, r * ch, c * cw + cw, r * ch + ch)))
             base = base_cell(who, sheet, c, r, cw, ch)
-            cells.append(cell)
-            bases.append(base)
-            sw0, lf0 = stride_phase(sheet, c, cols)
-            ms, ml = motion_amp(sheet, face)
-            spec = SPEC[(who, look)]
-            swing = sw0 * spec['swing'] * ms
-            lift = lf0 * spec['lift'] * ml
-            if sheet.replace('_cap', '') in ('kn', 'sparkn'):
-                lift = -abs(spec['lift']) * 0.6
-            measures.append((swing, lift))
-        # follow-through smoothing around the loop for walk/jog/rdy
-        if sheet.replace('_cap', '') in ('walk', 'jog', 'rdy', 'walk_cap', 'jog_cap', 'rdy_cap'):
-            sw = smooth_cycle([m[0] for m in measures], passes=3, lag=0.38)
-            sw = clamp_deltas(sw, 3.2)
-            lf = smooth_cycle([m[1] for m in measures], passes=2, lag=0.30)
-            lf = clamp_deltas(lf, 2.5)
-            measures = list(zip(sw, lf))
-        for c in range(cols):
-            new, info = redraw_cell(cells[c], bases[c], who, look, sheet, face, c, cols, params=measures[c])
+            mp = motion_params(sheet, c, cols, face)
+            new, info = redraw_cell(cell, base, who, look, sheet, face, c, cols, params=mp)
             out.paste(to_img(new), (c * cw, r * ch))
     if dry:
         return out, cols, rows, cw, ch, faces
@@ -766,6 +833,7 @@ def process_sheet(who, look, sheet, dst=None, dry=False):
     dest.parent.mkdir(parents=True, exist_ok=True)
     out.save(dest, 'WEBP', lossless=True, exact=True, quality=100, method=6)
     return out, cols, rows, cw, ch, faces
+
 
 
 def main():
