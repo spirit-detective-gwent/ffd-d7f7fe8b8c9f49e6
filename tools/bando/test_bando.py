@@ -128,18 +128,20 @@ async def main():
         ok('S6 with the lever, the same wait still leaves the mark legal (far side still open)',
            w_sl and w_sl[0] and w_sl[1], w_sl)
 
-        # animation: phase per lap is the same at both speeds (moved = pixels this frame)
-        await ev(pg, "fldS().e.slowArm=0; fldS().e.slowUntil=0; fldS().e.leverReady=0; fldSlowTick(); W._ph0=W.fldLap.s.ph||0; W._t0=W.fldLap.t; 1")
+        # animation: same start angle, same real time; phase and lap-t both scale with the rate
+        # (pixel speed varies around the oval, so both samples must start at the same t)
+        await ev(pg, "fldS().e.slowArm=0; fldS().e.slowUntil=0; fldS().e.leverReady=0; fldSlowTick(); W.fldLap.t=0.1; W._ph0=W.fldLap.s.ph||0; W._t0=W.fldLap.t; 1")
         await pump(pg, 800)
         a_fast = await ev(pg, "[W.fldLap.s.ph-W._ph0, W.fldLap.t-W._t0, fldSlowOn()]")
-        await ev(pg, "fldS().e.slowArm=0; fldS().e.slowUntil=Date.now()+10000; fldS().e.leverReady=fldS().e.slowUntil+5000; fldSlowTick(); W._ph0=W.fldLap.s.ph||0; W._t0=W.fldLap.t; 1")
+        await ev(pg, "fldS().e.slowArm=0; fldS().e.slowUntil=Date.now()+10000; fldS().e.leverReady=fldS().e.slowUntil+5000; fldSlowTick(); W.fldLap.t=0.1; W._ph0=W.fldLap.s.ph||0; W._t0=W.fldLap.t; 1")
         await pump(pg, 800)
         a_slow = await ev(pg, "[W.fldLap.s.ph-W._ph0, W.fldLap.t-W._t0, fldSlowOn()]")
-        def ppl(a):
-            return (a[0] / a[1]) if a and a[1] > 0.05 else None
-        rf, rs = ppl(a_fast), ppl(a_slow)
-        ok('S7 walk-cycle phase per lap matches at both speeds (feet track the ground)',
-           a_fast and a_slow and (not a_fast[2]) and a_slow[2] and rf and rs and abs(rf - rs) / rf < 0.12, {'fast': a_fast, 'slow': a_slow, 'rf': rf, 'rs': rs})
+        ratio = (a_fast[0]/a_slow[0]) if a_fast and a_slow and a_slow[0] else None
+        tratio = (a_fast[1]/a_slow[1]) if a_fast and a_slow and a_slow[1] else None
+        expect = 1.0 / fee['slow']
+        ok('S7 walk-cycle phase and lap-t both scale with the lever (same start angle; feet track the ground)',
+           a_fast and a_slow and (not a_fast[2]) and a_slow[2] and ratio and tratio and abs(ratio-expect)/expect < 0.12 and abs(tratio-expect)/expect < 0.12,
+           {'fast': a_fast, 'slow': a_slow, 'ph_ratio': ratio, 't_ratio': tratio, 'expect': expect})
 
         # reusable lever visual + cooldown, in the booth
         await ev(pg, "fldS().e.slowArm=0; fldS().e.slowUntil=0; fldS().e.leverReady=0; fldS().e.leverN=0; 1")
