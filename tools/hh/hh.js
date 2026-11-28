@@ -197,7 +197,7 @@
     function finish(again) { var r = res; kill(false); if (o.onEnd) o.onEnd(r ? r.won : false, false, again); }
     function kill(quit) { if (done) return; done = true; cancelAnimationFrame(raf);
       try { if (G.dispose) G.dispose(); } catch (eD) {} plate.width = plate.height = 0; scr.width = scr.height = 0; cv.width = cv.height = 0; if (el.parentNode) el.parentNode.removeChild(el); hhUnfreeze(hid);
-      W.paused = prev.paused; W.dlg = prev.dlg; if (W.ryo) W.ryo.v = 0; W.path = []; HHP = null; try { wMus(); } catch (eM) {} hhEv('close:' + (quit ? 'quit' : 'done'));
+      W.paused = prev.paused; W.dlg = prev.dlg; if (W.ryo) W.ryo.v = 0; W.path = []; HHP = null; try { wMus(); } catch (eM) {} try { yenSync(); } catch (eY) {} hhEv('close:' + (quit ? 'quit' : 'done'));
       if (quit && o.onEnd) o.onEnd(false, true); }
     HHP = { key: key, kill: kill, st: function () { return st; }, G: G, cfg: cfg, go: go, end: end, res: function () { return res; } };
     hhEv('open:' + (o.ch || 'cpu') + ':' + me + ':' + o.foe); raf = requestAnimationFrame(tick); return true; }
@@ -336,6 +336,22 @@
   var hhQD0 = questDetail; questDetail = function (id) { if (id === 'hh_q') { var st = hhQSteps(), done = st[2][1]; return { id: id, kind: 'side', n: 'A Game in the Staff Room', giver: 'Arai Sota', reward: 'The Kitsune BOY handheld \u00b7 Blue Lotus', steps: st, prog: done ? 'Completed \u2014 the handheld is yours.' : '', loc: !st[0][1] ? 'Library \u00b7 Silent Study' : !st[1][1] ? 'Nurse\u2019s Hallway \u00b7 Staff Room' : 'Library \u00b7 Silent Study', story: 'Sota got his handheld confiscated. Yours is waiting in the Staff Room box.' }; }
     if (id === 'hh_lead') return { id: id, kind: 'side', n: 'Lead: The Arcade Tournament', giver: 'Glitch K\u014dno', reward: '', steps: [['Beat Glitch K\u014dno', true], ['Find the arcade tournament, later, on real cabinets', false]], prog: '', loc: 'Somewhere in town \u00b7 later', story: 'K\u014dno says real players settle it at an arcade tournament.' };
     return hhQD0.apply(this, arguments); };
-  root.FFF_HH = { S: hhS, play: hhPlay, practice: hhPractice, cur: function () { return HHP; }, CH: HH_CH, ORDER: HH_ORDER, spawn: hhSpawn, tags: hhTags, talk: function (id) { var q = (W.hhS || []).filter(function (r) { return r.id === id; })[0]; hhTalk(id, q); }, ask: hhAsk, go: hhGo, pickup: hhPickup, stars: hhStars, banter: function () { return HH_BANTER; }, path: hhPath, walkUp: hhWalkUp, after: hhAfterLines, mid: hhMidLines, five: hhFive, pane: hhPane, fig: hhFigUrl };
+
+  /* ======================= v6567-hh: yen pop-up (Erik pt666u) =======================
+   * A floating gold +\u00a5N (red \u2212\u00a5N when it drops) beside the \u00a5 counter, the same component as the HP +N (.wvitflo). Event-driven: it rides the
+   * existing hud() call (hud runs after every yen change), compares SAVE.items with the last value seen and pops the difference. No loop, no timer
+   * except the one-shot removal. A new SAVE object (load / New Game) re-seeds silently; the handheld (world hidden) and an open shop / menu hold the
+   * change back or skip it, so the number is never shown to nobody. */
+  var YEN = { sv: null, n: 0, act: [] };
+  function yenFloat(d) { var host = document.getElementById('world') || document.body, it = document.getElementById('witems'); if (!it) return null;
+    var cs = getComputedStyle(it), r = it.getBoundingClientRect(); if (!r.width || cs.visibility === 'hidden' || cs.display === 'none') return null; var wr = host.getBoundingClientRect();
+    var el = document.createElement('div'); el.className = 'wvitflo yen' + (d < 0 ? ' neg' : ''); el.textContent = (d > 0 ? '+' : '\u2212') + '\u00a5' + Math.abs(d);
+    el.style.left = Math.round(r.left - wr.left + 2 + YEN.act.length * 52) + 'px'; el.style.top = Math.round(r.bottom - wr.top + 1) + 'px'; /* tucked under the counter, clear of the HP numerals; extra pops line up to the right */ host.appendChild(el); YEN.act.push(el);
+    var gone = function () { var i = YEN.act.indexOf(el); if (i >= 0) YEN.act.splice(i, 1); if (el.parentNode) el.parentNode.removeChild(el); }; el.addEventListener('animationend', gone); setTimeout(gone, 1900); return el; }
+  function yenSync() { if (YEN.sv !== SAVE) { YEN.sv = SAVE; YEN.n = SAVE.items | 0; return; }
+    var n = SAVE.items | 0, d = n - YEN.n; if (!d) return; if (document.getElementById('j6hh')) return; /* handheld open: the change waits until it closes */
+    var wp = document.getElementById('wpause'); YEN.n = n; if (!W.on || (wp && /\bon\b/.test(wp.className))) return; yenFloat(d); }
+  var hhHud0 = hud; hud = function () { var r = hhHud0.apply(this, arguments); try { yenSync(); } catch (e) {} return r; };
+  root.FFF_HH = { yen: { sync: yenSync, float: yenFloat, st: YEN }, zone: hhZone, HHC: HHC, S: hhS, play: hhPlay, practice: hhPractice, cur: function () { return HHP; }, CH: HH_CH, ORDER: HH_ORDER, spawn: hhSpawn, tags: hhTags, talk: function (id) { var q = (W.hhS || []).filter(function (r) { return r.id === id; })[0]; hhTalk(id, q); }, ask: hhAsk, go: hhGo, pickup: hhPickup, stars: hhStars, banter: function () { return HH_BANTER; }, path: hhPath, walkUp: hhWalkUp, after: hhAfterLines, mid: hhMidLines, five: hhFive, pane: hhPane, fig: hhFigUrl };
   } catch (eHH) { try { console.warn('HH init', eHH); ev('world:hh:err:init:' + (eHH && eHH.message)); } catch (e2) {} }
 })();
