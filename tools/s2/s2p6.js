@@ -85,8 +85,8 @@
   }
   try {
     alias('j6_tetsuo', 'npc_ramen', 1.12, 'Old Man Tetsuo', 'tetsuo');
-    alias('j6_suit', 'c2_suit', (C2K && C2K.c2_suit) || 1.15, 'Syndicate Suit', 'c2suit');
-    alias('j6_suit2', 'c2_suit', (C2K && C2K.c2_suit) || 1.15, 'Syndicate Suit', 'c2suit');
+    alias('j6_suit', 'c2_suit', (C2K && C2K.c2_suit) || 1.15, 'Syndicate Enforcer', 'c2suit');
+    alias('j6_suit2', 'c2_suit', (C2K && C2K.c2_suit) || 1.15, 'Syndicate Enforcer', 'c2suit');
   } catch (eA) { ev('world:s2p6:err:alias:' + (eA && eA.message)); }
   P6.alias = alias;
 
@@ -362,7 +362,7 @@
   try {
     alias('j6_kaede', 'kaedef', (C2K && C2K.kaedef) || 1.0, 'Kaede (front desk)', 'kaede');
     alias('j6_kanzaki', 'c2_suitR', (C2K && C2K.c2_suitR) || 1.15, 'Kanzaki', 'c2runner');
-    alias('j6_ksuit', 'c2_suit', (C2K && C2K.c2_suit) || 1.15, 'Syndicate Suit', 'c2suit');
+    alias('j6_ksuit', 'c2_suit', (C2K && C2K.c2_suit) || 1.15, 'Syndicate Enforcer', 'c2suit');
     if (typeof CHAR_INTRO !== 'undefined' && !CHAR_INTRO.j6_kanzaki) CHAR_INTRO.j6_kanzaki = { kind: 'mgs', name: 'Kanzaki', sub: 'Syndicate Lieutenant', tag: 'He keeps Jin\u2019s numbers.', who: 'c2runner', mood: 'calm' };
   } catch (eK) { ev('world:s2p6:err:alias2:' + (eK && eK.message)); }
   var KARA_PRICE = P6.KARA_PRICE = 8;
@@ -524,7 +524,7 @@
   /* ---------------- 3. Hotel Chuo (lobby, 7F) + the ¥40 hotel rest ---------------- */
   try {
     alias('j6_dealer', 'c2_suit', ((C2K && C2K.c2_suit) || 1.15) * 1.1, 'Ogata', 'c2suit');
-    alias('j6_hsuit', 'c2_suit', (C2K && C2K.c2_suit) || 1.15, 'Syndicate Suit', 'c2suit');
+    alias('j6_hsuit', 'c2_suit', (C2K && C2K.c2_suit) || 1.15, 'Syndicate Enforcer', 'c2suit');
     if (typeof CHAR_INTRO !== 'undefined' && !CHAR_INTRO.j6_dealer) CHAR_INTRO.j6_dealer = { kind: 'mgs', name: 'Ogata', sub: 'Syndicate Closer', tag: 'He signs the strip over to Jin.', who: 'c2suit', mood: 'calm' };
   } catch (eH) { ev('world:s2p6:err:alias3:' + (eH && eH.message)); }
   var REST_PRICE = P6.REST_PRICE = 40;
