@@ -53960,10 +53960,6 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     /* player input: A + B together (either one first) while the cheat is armed; anything else falls through to the normal press */
     var press0 = G.press;
     G.press = function (k) { if ((k === 'sp' || k === 'a') && P && phase === 'fight' && G.in && (k === 'sp' ? G.in.a : G.in.sp) && dsCan(P) && !P.air && (P.st === 'idle' || P.st === 'walk' || P.st === 'crouch' || P.st === 'block' || P.st === 'atk') && doMove(P, 'su', true)) { buf = null; bufT = 0; spHold = -1; P.chainN = 0; return; } return press0(k); };
-    var draw0 = G.draw;
-    G.draw = function (g, t) { draw0(g, t); if (!P || !E || phase === 'select') return; dsFx(g, E, t); dsFx(g, P, t);
-      if (P.dbl && (phase === 'fight' || phase === 'pre')) { var bx = 13 + (SW - 26) * DS_MIN / 100; if (!P.dsUsed) { g.fillStyle = '#7aff9a'; g.fillRect(bx - 1, SH - 29, 2, 16); }
-        if (dsCan(P)) txt(g, 'DOUBLE SHOT \u00b7 A + B TOGETHER', SW / 2, SH - 40, 11, '#7aff9a'); } };
     /* the tell: a few offset slices of what is already on screen around the fighter, dark scanlines, a colour fringe, a label. Pure draw, ends by itself. */
     function dsFx(g, F, t) { if (!(F.glT > 0)) return; var k = F.glT / DS_TELL, sd = Math.floor(t * 22), cv = g.canvas, x0 = Math.round(F.x - 46), y0 = Math.round(F.y - 150), w = 92, h = 156;
       if (F.ai) { for (var i = 0; i < 7; i++) { var sy = y0 + ((i * 37 + sd * 13) % (h - 8)), sh = 3 + ((i * 5 + sd) % 8), off = (((sd + i * 7) % 5) - 2) * 9 * (0.4 + k);
@@ -54119,6 +54115,11 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       g.restore();
       hud(g, t);
     };
+    /* v6568-cheats: wraps G.draw (defined just above) so the tell and the Double Shot marker ride the existing frame */
+    var draw0 = G.draw;
+    G.draw = function (g, t) { draw0(g, t); if (!P || !E || phase === 'select') return; dsFx(g, E, t); dsFx(g, P, t);
+      if (P.dbl && (phase === 'fight' || phase === 'pre')) { var bx = 13 + (SW - 26) * DS_MIN / 100; if (!P.dsUsed) { g.fillStyle = '#7aff9a'; g.fillRect(bx - 1, SH - 29, 2, 16); }
+        if (dsCan(P)) txt(g, 'DOUBLE SHOT \u00b7 A + B TOGETHER', SW / 2, SH - 40, 11, '#7aff9a'); } };
     function bar(g, x, y, w, v, max, flip, col) { rr(g, x, y, w, 16, 4, '#1a0a0a', 2.5); var k = clamp(v / max, 0, 1), bw = (w - 4) * k; rr(g, flip ? x + w - 2 - bw : x + 2, y + 2, bw, 12, 3, k > 0.3 ? col : '#ff3a3a', 0); }
     function hud(g, t) {
       bar(g, 10, 30, 146, P.hp, P.max, false, '#ffd860'); bar(g, SW - 156, 30, 146, E.hp, E.max, true, '#ffd860');
