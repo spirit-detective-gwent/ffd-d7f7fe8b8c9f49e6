@@ -59775,8 +59775,8 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
     if (!own) return '<div class="hh-c lk"><span class="cd">? ? ? ?</span><b>Locked</b><small>' + (C.lock || 'Not found yet.') + '</small></div>';
     return '<button type="button" class="hh-c' + (on ? ' on' : '') + '" data-hh="cheat" data-v="' + id + '"><span class="cd">' + (C.cd || 'CODE') + '</span><b>' + C.n + '</b><small>' + (C.body || C.fx) + (C.won ? ' ' + C.won : '') + ' <u>' + (on ? 'LOADED \u00b7 tap to take out' : 'In the case \u00b7 tap: Load into Handheld') + '</u></small></button>'; }
   function hhCaseTiles(h) { var ids = hhCheatIds(), used = {}, i, nPad = 0, x = '';
-    for (i = 0; i < ids.length; i++) { var C = HH_CHEATS[ids[i]]; x += hhCheatTile(h, ids[i]); if (C && C.lock) used[C.lock] = 1; }
-    for (i = 0; i < HH_CASE_PADS.length && ids.length + nPad < 4; i++) { if (used[HH_CASE_PADS[i]]) continue; x += '<div class="hh-c lk"><span class="cd">? ? ? ?</span><b>Locked</b><small>' + HH_CASE_PADS[i] + '</small></div>'; nPad++; }
+    for (i = 0; i < ids.length; i++) { var C = HH_CHEATS[ids[i]]; x += hhCheatTile(h, ids[i]); if (C && C.lock) used[String(C.lock).replace(/[. ]+$/, '')] = 1; }
+    for (i = 0; i < HH_CASE_PADS.length && ids.length + nPad < 4; i++) { if (used[String(HH_CASE_PADS[i]).replace(/[. ]+$/, '')]) continue; x += '<div class="hh-c lk"><span class="cd">? ? ? ?</span><b>Locked</b><small>' + HH_CASE_PADS[i] + '</small></div>'; nPad++; }
     return x; }
   function hhCaseLine(h) { var n = hhCheatName(h.cOn); if (n) return n + ' is loaded in the handheld.';
     var own = hhCheatIds().filter(function (k) { return h.cheats && h.cheats[k]; });
