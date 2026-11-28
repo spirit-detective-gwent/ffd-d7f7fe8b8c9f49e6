@@ -10,7 +10,7 @@
     yuhappi: ['Yu Happi', 'Indigo happi with a white collar band and the white \u6e6f crest on the back. G\u014dda\u2019s bath-house colours.'],
     nightrun: ['Night Run Tokk\u014dfuku', 'Long charcoal tokk\u014dfuku with orange \u591c\u8d70 down the back, orange lining, an orange hachimaki. Masa\u2019s riders.'] };
   var STRIP = ['walk', 'jog', 'rdy', 'kn', 'amb', 'ambv', 'gym'], FULL = ['cact', 'pat', 'sparkn', 'gpick', 'gplant', 'ppick', 'cin', 'walk_cap', 'jog_cap', 'rdy_cap'];
-  var HAS = { yankiis: 1 }; Object.keys(SETS).forEach(function (g) { SETS[g].forEach(function (k) { HAS[k] = 1; }); });
+  var HAS = { yankiis: 1, sukajan: 1, peacoat: 1, oilskin: 1, mariner: 1 }; Object.keys(SETS).forEach(function (g) { SETS[g].forEach(function (k) { HAS[k] = 1; }); });
   function owns(w, s) { return !(s === 'cin' && w === 'aoi'); }
   Object.keys(NEW).forEach(function (k) { if (OF_KEYS.indexOf(k) < 0) OF_KEYS.push(k); OF_N[k] = NEW[k][0]; OF_D[k] = NEW[k][1];
     ['ryo', 'aoi'].forEach(function (w) { STRIP.forEach(function (s) { var key = 'of_' + w + '_' + k + '_' + s; IMG[key] = wUrl(key); if (s === 'gym') { SHC[key] = 8; SHR[key] = 3; } else if (SHC[w + '_' + s]) SHC[key] = SHC[w + '_' + s]; }); }); });
