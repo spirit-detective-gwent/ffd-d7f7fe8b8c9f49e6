@@ -36,8 +36,10 @@ Hall (no fight LCD) passes. The 2× LCD path is over budget even with a correct 
 
 1. ~~Let the official `perf_lru` run finish and record the table.~~ Done, gates not met.
 2. Change the present path so handheld and cab can meet 58+ fps and ≤+5 heat. Do not add a second composited 2× layer. Keep fighters crisp at min(dpr,2) and the same look.
-   - In this commit: opaque LCD context (`getContext('2d', { alpha: false })`) and dirty-rect flush (HUD + footer + `fb.bb` + previous fighter rects; full blit if the dirty area is ≥62% or on the first frame). Visuals checked: `/tmp/hhsp_vis/handheld_fight.png`, `/tmp/hhsp_vis/cab_fight.png` (stage, HUD, dots/scanlines, crisp fighters, no trails).
-   - Next: a short 4× handheld/cab check vs live. If heat is still far over +5, iterate again before a full official 2-rep run.
+   - Tried (commit `5fa424f`): opaque LCD context and dirty-rect flush. Visuals were fine, but a short 4× check (`tools/hhsp/out/perf_dirty.log`) was as bad or worse than a full 724×1000 copy — the compositor still uploads the whole 2× canvas once the timer dirties it, and many small drawImage calls added CPU:
+     - handheld 50.3 fps / 96.8% busy vs live 59.9 / 53.0 (Δheat +43.8); super 53.8 / 94.7 vs 60.0 / 50.2.
+     - cab 48.5 / 90.9 vs live 60.0 / 55.3 (Δheat +35.6); super 45.4 / 91.8 vs 60.0 / 53.5.
+   - Next try: drop the 724×1000 DOM canvas (that fill is the cost). Still plate + 1× LCD in the DOM was a heat win vs live (~−5) in earlier A/B. Measure that path at 4× (sprites still cached, drawn at 1× onto the 1× LCD). If heat passes, look for a crisp increment that does not put a 2× canvas in the DOM.
 3. Re-run official 2-rep 4× perf after any present-path change. Repeat 2–3 until the gate passes or a new approach is exhausted.
 4. Re-run UI tests on the passing present path: `smoke_hhsp.py`, `tools/hh/hh_test.py`, `tools/hhch2/test_hhch2.py`, `tools/s2/test_shonen.py` (in-page ladder needs timeout ≥900s). Unit tests already 37/37; rerun them with the others.
 5. Refresh `/workspace/v6568/review_hhsp/final/` if visuals changed (`tools/hhsp/clip_specials.py` plus roster / handheld shots). Current finals are from earlier present paths (Nov 28 afternoon).
