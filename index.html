@@ -59756,10 +59756,10 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
   function hhGPlace() { var r = HH_CH.glitch.room; return r === 'showers' ? 'the Storehouse Showers' : r === 'coach' ? 'the Coach\u2019s Office' : HH_CH.glitch.where; }
   var HH_HINT = {
     sota: ['One more. K\u014dno, in {P}. I can\u2019t beat him. Not once.', 'Honestly? I think he\u2019s using a cheat or something. But you two are good. Go challenge him.'],
-    rin: ['One more. K\u014dno. {P}. I can\u2019t touch him.', 'Something\u2019s off about how he plays. A cheat, probably. You seem good. Go beat him.'],
+    rin: ['One more. K\u014dno. He\u2019s in {P}. I can\u2019t touch him.', 'Something\u2019s off about how he plays. A cheat, probably. You seem good. Go beat him.'],
     kaito: ['Okay, one more, and I\u2019m not kidding this time. K\u014dno, in {P}. I lose every single time.', 'I think he\u2019s got a cheat or something. You seem good, though. Go challenge him.'],
     haru: ['There\u2019s one more. K\u014dno, in {P}. I can\u2019t beat him.', 'He\u2019s probably running a cheat or something. You two seem good. Go see.'],
-    yuto: ['One more. K\u014dno, {P}. I can\u2019t beat him, and I don\u2019t say that often.', 'He has to be using a cheat or something. You\u2019re good. Go challenge him.']
+    yuto: ['One more. K\u014dno, in {P}. I can\u2019t beat him, and I don\u2019t say that often.', 'He has to be using a cheat or something. You\u2019re good. Go challenge him.']
   };
   function hhHint(C) { var T = HH_HINT[C.npc === 's_boy' ? 'sota' : C.npc === 's_pony' ? 'rin' : C.npc === 'art_stu' ? 'kaito' : C.npc === 'cafe_stu' ? 'haru' : 'yuto'], pl = hhGPlace();
     return T.map(function (x) { return [C.npc, x.replace('{P}', pl), { mood: 'neutral' }]; }); }

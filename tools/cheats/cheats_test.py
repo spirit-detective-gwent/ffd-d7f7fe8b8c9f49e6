@@ -161,7 +161,7 @@ async def t_tellshot(pg):
 
 def names(sc): return [l[0] for l in flat(sc)]
 async def beat_all_but(pg, keep):
-    await J(pg, "(function(){var h=FFF_HH.S();['sota','rin','kaito','haru','yuto'].forEach(function(k){if(k!=='%s'){h.beat[k]=1;if(h.bn.indexOf(k)<0)h.bn.push(k)}});delete h.beat.glitch;h.hint=null;h.cheats={};h.cOn='';h.gl={};return 1})()" % keep)
+    await J(pg, "(function(){var h=FFF_HH.S();h.beat={};h.bn=[];h.w=0;h.l=0;['sota','rin','kaito','haru','yuto'].forEach(function(k){if(k!=='%s'){h.beat[k]=1;if(h.bn.indexOf(k)<0)h.bn.push(k)}});delete h.beat.glitch;h.hint=null;h.cheats={};h.cOn='';h.gl={};return 1})()" % keep)
 
 async def t_story(pg):
     ORDER = ['sota', 'rin', 'kaito', 'haru', 'yuto']
