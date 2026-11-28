@@ -47,7 +47,34 @@ Hard self-rejects (holes, cut edges, flat fills, cropped heads, leftover
 school-uniform pixels) are clear on this draft. Do not treat that as
 finished official quality.
 
-## Not done
+## t736u (2026-11-28 evening) — style lock is the acceptance test
 
-Do not merge, bump FFF_BUILD, or publish. Yankii first set only. Wait for
-Erik before the other 7 sets.
+The new art must look like the SAME official art style: identical face, hair,
+proportions, outline weight, cel shading and saturation. Only the clothes
+change. Starting from the official frame (img2img / clothing-region inpaint)
+is allowed if hard self-rejects still pass.
+
+GenerateImage "clothing swap" from official pose refs still redraws a
+different, cleaner modern-anime artist. Archived as
+review_cardsets/repaint/raw/lock_*_v1.jpg. Do not ship.
+
+paint_costume.py / inpaint_v1 (official-base procedural paint) still fails
+hard self-rejects: leftover red shirt, chest holes, white-bar hachimaki,
+rectangular unconnected coat flaps, flat striped Aoi skirt. Same class of
+failure as e866087. Do not ship inpaint_v1 or first_frames from that run.
+
+inpaint_yankii.py is the current official-pixel clothing inpaint (v2).
+Ryo idle so far: official face, hair, hands, shoes, pants and pose are
+locked (this is the right direction for t736u). Hachimaki sits in the
+bangs and no longer cuts the eyes. Fists are clean official pixels.
+Still failing on the clothes, so not first-set ready:
+- leftover maroon school shirt beside a ragged sarashi worm, plus a hole
+- thick orange lining vest around the V
+- coat flaps still read as separate chaps with a hard horizontal top;
+  they do not continue the official jacket hem
+Work is only on ryo_idle so far; the other 7 first-set frames have not
+been brought through this painter yet.
+
+Quality-gate first_set_preview.png is untouched (md5 a7814a4e8c73).
+Do not merge, bump FFF_BUILD, or publish. Do not write FIRST_SET_READY
+until a 2× check would hold up next to the default row.
