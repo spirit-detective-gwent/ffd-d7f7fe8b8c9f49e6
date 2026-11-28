@@ -43,7 +43,8 @@ PROBE = """(function(){
   var m=W.nalleyMan; o.man=m&&m.el&&m.el.parentNode?[Math.round(m.x),Math.round(m.y)]:null;
   var els=[...document.querySelectorAll('.n13')]; o.flipEl=els.length;
   try{ var k=FFF_NALLEY.keep(); o.keep=k&&k.s?[Math.round(k.s.x),Math.round(k.s.y),k.s.el.style.display||'',k.id]:null; }catch(e){}
-  try{ var fe=document.querySelector('[data-npc=n13flip],.n13'); }catch(e){}
+  try{ var fe=document.querySelector('.n13'); if(fe){var q=fe.getBoundingClientRect(); o.flipScr=[Math.round(q.x+q.width/2),Math.round(q.y+q.height)];} }catch(e){}
+  try{ var mm=document.querySelector('.nalley'); if(mm){var q2=mm.getBoundingClientRect(); o.manScr=[Math.round(q2.x+q2.width/2),Math.round(q2.y+q2.height)];} }catch(e){}
   o.intro=!!document.getElementById('wintro'); o.bars=!!document.querySelector('.cinbar,#cinbars,.cbar');
   o.btns=[...document.querySelectorAll('button')].filter(function(b){return b.offsetParent!==null;}).map(function(b){return (b.textContent||'').trim();}).slice(0,6);
   return o;})()"""
@@ -56,6 +57,16 @@ async def clickbtn(g, rx):
 async def advance(g):
     # tap the dialog area to advance lines
     await g.pg.touchscreen.tap(195, 700)
+
+async def join_other(g):
+    r = await g.ev("""(function(){ var C=W.g38c; if(!C) return 'no-clash';
+      var side = (G38T.FAC[C.A.id]==='arc') ? 'Z' : 'A'; try{ g38tBack(side); }catch(e){ return 'err '+e.message; } return 'asked '+side+' '+C.A.id+','+C.Z.id; })()""")
+    print('JOIN other', r)
+    await g.wait(400)
+    c = await g.ev("""(function(){ var b=[...document.querySelectorAll('button')].filter(function(x){return /^Back the /i.test((x.textContent||'').trim()) && !/Punks/.test(x.textContent)&&x.offsetParent!==null;})[0]; if(!b) return 'nobtn:'+[...document.querySelectorAll('button')].map(function(x){return x.textContent}).join('|'); b.click(); return 'clicked '+b.textContent; })()""")
+    print('CLICK', c)
+    await g.wait(600)
+    return await g.ev("({fight:!!W.dgFight,ctxs:window.__ctxs.length})")
 
 async def main():
     path = os.environ.get('YES', 'yes')
@@ -72,16 +83,19 @@ async def main():
             if (s.get('clash') or {}).get('b') == 'X2': break
             await g.wait(350)
         import t12_handshake as t
-        jp = await t.join_punks(g)
+        jp = await (t.join_punks(g) if os.environ.get('SIDE','arc')=='arc' else join_other(g))
         print('JP', json.dumps(jp, default=str)[:200])
         for _ in range(20):
             if await g.ev('window.__ctxs.length'): break
             await g.wait(300)
         await g.wait(1200)
         print('WIN', await g.win_fight(True))
+        if os.environ.get('LOSE_MAN'):
+            print('LOST', await g.ev("(function(){var n=0;(W.dgF||[]).slice().forEach(function(f){ if(f&&f.nalleyKeep){ var i=W.dgF.indexOf(f); if(i>=0)W.dgF.splice(i,1); if(f.s&&f.s.el)f.s.el.remove(); n++; } }); return n;})()"))
         t0 = time.time()
         shot_n = 0
         decided = False
+        dec_i = 0; dec_i_set = False
         for i in range(260):
             p = await g.ev(PROBE)
             log.append(p)
@@ -98,7 +112,9 @@ async def main():
                 await g.shot('intro_%d' % shot_n, hush=False); shot_n += 1
             if i % 10 == 0: await g.pg.screenshot(path=str(out / ('f%03d.png' % i)))
             await g.wait(150)
-            if decided and not p.get('cut') and not p.get('dlg') and not p.get('cine') and not p.get('cutGo') and p.get('n13') in ('meet', None, 'done') and i > 40 and (path=='no' or p.get('n13')=='meet'):
+            if path == 'no' and decided and not p.get('manScr') and not p.get('cut') and i > dec_i + 3: break
+            if path == 'no' and not dec_i_set and decided: dec_i = i; dec_i_set = True
+            if path != 'no' and decided and not p.get('cut') and not p.get('dlg') and not p.get('cine') and not p.get('cutGo') and p.get('n13') in ('meet', None, 'done') and i > 40 and (path=='no' or p.get('n13')=='meet'):
                 break
         Path(os.environ.get('LOG', str(out / 'log.json'))).write_text(json.dumps(log))
         print('ERRS', g.errs[:5])

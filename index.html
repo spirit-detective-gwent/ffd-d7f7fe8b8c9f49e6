@@ -55589,7 +55589,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   }
   function offSpot(from) {
     var r = W.ryo; if (!r) return null;
-    var v = viewBox(), pad = 90, ok = function (p) { return typeof okAt !== 'function' || okAt(p[0], p[1]); };
+    var v = viewBox(), pad = 170, ok = function (p) { return typeof okAt !== 'function' || okAt(p[0], p[1]); };
     var C = [[r.x, v.y1 + pad], [v.x0 - pad, r.y + 50], [v.x1 + pad, r.y + 50], [v.x0 - pad, v.y1 + pad], [v.x1 + pad, v.y1 + pad], [r.x, v.y0 - pad]].filter(ok);
     if (!C.length) return null;
     if (!from) return C[0];
@@ -55688,6 +55688,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (pend) {
       skipBtn(0); W.nalleyCine = null; /* W.cut stays on; cutStart (cinematic 2) owns the camera, the bars and the release */
       ev('world:nalley:join:cine2');
+      /* closing the question can drop the lock a beat later: keep Ryo held until cutStart takes over */
+      [40, 220, 700, 1300, 1900].forEach(function (ms) { setTimeout(function () { try { if (!W.n13cutGo && E().n13 === 'cut' && !W.cut) { lockIn(1); ev('world:nalley:join:relock'); } } catch (eR) {} }, ms); });
     } else {
       stopCine('yes');
       leaveMan(man);
