@@ -1,5 +1,5 @@
 """v6568-hhsp x v6568-hhch2: resolve the known merge conflicts after `git merge --no-ff v6568-hhsp` on a tree that already has v6568-hhch2.
-usage (in that worktree, while the merge is stopped on conflicts): python3 tools/hhsp/merge_hhch2.py [root]
+usage (in that worktree, while the merge is stopped on conflicts): python3 tools/hhsp/merge_hhch2.py [root]   (either direction: hhsp into hhch2 or hhch2 into hhsp)
  - tools/hh/hh.js: header doc (both), hhS (hhsp unlock-all migration + hhch2 lead->rumor migration), play cfg (pst/est + ai),
    fighter card (hhch2 star bar / HH_STAR_MAX + hhsp perk line), quest reward (hhch2 text, no 'Blue Lotus' since all six start unlocked)
  - tools/hh/hh.css: keep both blocks
@@ -11,7 +11,11 @@ ROOT = sys.argv[1] if len(sys.argv) > 1 else '.'
 H = re.compile(r'<<<<<<< [^\n]*\n(.*?)=======\n(.*?)>>>>>>> [^\n]*\n', re.S)
 bad = []
 def res_js(m):
-    a, b = m.group(1), m.group(2)  # a = hhch2 (ours: the tree with hhch2), b = hhsp
+    r = res_ab(m.group(1), m.group(2))
+    if r is None: r = res_ab(m.group(2), m.group(1))  # either merge direction
+    if r is None: bad.append(m.group(1)[:80]); return m.group(0)
+    return r
+def res_ab(a, b):  # a = the v6568-hhch2 side, b = the v6568-hhsp side
     if 'all six fighters are playable' in b and 'passing rumor' in a:
         return b.replace('and the arcade-tournament lead.', 'and a passing rumor (v6568-hhch2: no journal lead in Chapter One).')
     if 'h.unl.allv' in b and 'h.rumor = 1' in a:
@@ -22,7 +26,7 @@ def res_js(m):
         return a.replace("'<small>' + sub + '</small></button>'", "'<small>' + sub + '</small>' + (u ? hhPerkHtml(f) : '') + '</button>'")
     if "reward: 'The Kitsune BOY handheld'" in b and 'hh_tour' in a:
         return a.replace("reward: 'The Kitsune BOY handheld \\u00b7 Blue Lotus'", "reward: 'The Kitsune BOY handheld'")
-    bad.append(a[:80]); return m.group(0)
+    return None
 def fix(path, fn):
     p = os.path.join(ROOT, path); t = open(p, encoding='utf-8').read(); n = len(H.findall(t))
     if n: t = H.sub(fn, t); open(p, 'w', encoding='utf-8').write(t)

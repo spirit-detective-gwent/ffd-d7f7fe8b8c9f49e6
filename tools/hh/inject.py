@@ -24,5 +24,11 @@ if 'hh: null /* v6566-handheld' not in s:
 if "glitch:'glitch'" not in s:
     s = s.replace("var PT_PAINT = {ryo:'ryo',", "var PT_PAINT = {glitch:'glitch',ryo:'ryo',", 1)
     s = s.replace('PT_HAS = {aoi_angry:1,', 'PT_HAS = {glitch_neutral:1,aoi_angry:1,', 1)
+# v6568-hhch2: the five Chapter Two customers' own painted busts (tools/hhch2/paint_busts.py), each under its own key
+for k in ('hc2_mayu', 'hc2_gen', 'hc2_koji', 'hc2_dash', 'hc2_hayami'):
+    if k + ":'" + k + "'" not in s:
+        s = s.replace("var PT_PAINT = {glitch:'glitch',", "var PT_PAINT = {glitch:'glitch'," + k + ":'" + k + "',", 1)
+        s = s.replace('PT_HAS = {glitch_neutral:1,', 'PT_HAS = {glitch_neutral:1,' + k + '_neutral:1,', 1)
+    assert k + ":'" + k + "'" in s and k + '_neutral:1' in s
 assert s.count(B) == 1 and "glitch:'glitch'" in s and 'hh: null /* v6566' in s
 idx.write_text(s, encoding='utf8'); print('injected', len(mod), 'bytes')

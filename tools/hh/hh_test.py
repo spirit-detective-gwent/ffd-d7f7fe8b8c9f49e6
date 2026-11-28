@@ -348,8 +348,8 @@ async def main():
         rg = await challenge(pg, 'glitch', True)
         ok('Glitch match: Long Fang, \u26052, his hidden DOUBLE SHOT', rg.get('cfg', {}).get('foe') == 'jin' and 'e' in rg['cfg']['dbl'] and abs(rg['cfg']['lv'] - 1.6) < 1e-6, rg.get('cfg'))
         gs = await J(pg, "JSON.stringify(SAVE.hh)")
-        ok('Glitch win: DOUBLE SHOT in the pocket (on), Long Fang, a lead', gs['cheats'].get('dbl') and gs['cOn'] == 'dbl' and gs['unl'].get('jin') and gs['lead'], gs)
-        lj = await J(pg, "JSON.stringify(sideRows('active').map(function(r){return r.id}))"); ok('Journal: arcade tournament lead', 'hh_lead' in lj, lj)
+        ok('Glitch win: DOUBLE SHOT in the pocket (on), Long Fang, a rumor only (no lead)', gs['cheats'].get('dbl') and gs['cOn'] == 'dbl' and gs['unl'].get('jin') and gs.get('rumor') and not gs.get('lead'), gs)
+        lj = await J(pg, "JSON.stringify(sideRows('active').map(function(r){return r.id}))"); ok('Journal: no arcade lead from Glitch (rumor only)', 'hh_lead' not in lj and 'hh_tour' not in lj, lj)
         await J(pg, "W.hhTab='cht';pause('hh');1"); await pg.wait_for_timeout(800); await pg.screenshot(path=SHOTS + '/12_cheat_pocket.png')
         cc = await J(pg, "JSON.stringify({on:!!document.querySelector('#wpause .hh-c.on'), lk:document.querySelectorAll('#wpause .hh-c.lk').length})"); ok('cheat pocket: DOUBLE SHOT card on + 3 locked', cc['on'] and cc['lk'] == 3, cc)
         await J(pg, "phClose();1"); await pg.wait_for_timeout(300)
@@ -358,8 +358,8 @@ async def main():
         dq = await J(pg, "JSON.stringify({dbl:FFF_HH.cur().cfg.dbl, pd:FFF_HH.cur().G._pe()[0].dbl})")
         ok('cheat loads on start (player DOUBLE SHOT)', 'p' in dq['dbl'] and dq['pd'], dq)
         await J(pg, "(function(){var G=FFF_HH.cur().G,pe=G._pe();pe[0].x=60;pe[1].x=320;pe[1].aiT=99;pe[1].want={};pe[0].st='idle';pe[0].mv=null;return 1})()")
-        await J(pg, "FFF_HH.cur().G.press('sp');FFF_HH.cur().G.release('sp');1"); await pg.wait_for_timeout(900)
-        twin = await J(pg, "JSON.stringify({pj:FFF_HH.cur().G._pj(), f:FFF_HH.cur().G._pe()[0].c.mv.sp[2]})"); ok('DOUBLE SHOT: the special fires twice', twin['pj'] >= 2 or twin['f'] != 'proj', twin)
+        await J(pg, "FFF_HH.cur().G.press('sp');1"); await pg.wait_for_timeout(600); await J(pg, "FFF_HH.cur().G.release('sp');1"); await pg.wait_for_timeout(500)  # v6568-hhsp: hold B = Fox Fire (tap B is Gale Rush)
+        twin = await J(pg, "JSON.stringify({pj:FFF_HH.cur().G._pj(), f:FFF_HH.cur().G._pe()[0].c.mv.spf[2]})"); ok('DOUBLE SHOT: the held-B shot fires twice', twin['pj'] >= 2 and twin['f'] == 'proj', twin)
         await J(pg, "FFF_HH.cur().kill(true);1"); await pg.wait_for_timeout(500)
         # stars: four quarters on one fighter = a star, stats up
         await J(pg, "SAVE.hh.qs.ryo=4;SAVE.hh.sel='ryo';save();1"); await J(pg, "FFF_HH.practice();1"); await pg.wait_for_timeout(1500)
@@ -374,7 +374,7 @@ async def main():
         ok('a match is running before the reload', (await J(pg, "FFF_HH.cur()&&FFF_HH.cur().st()")) == 'play')
         await pg.reload(); await pg.wait_for_timeout(2500); await boot(pg, cont=True); await pg.wait_for_timeout(800); await J(pg, HUSH)
         after = await J(pg, "JSON.stringify(SAVE.hh)")
-        keys = ['own', 'beat', 'unl', 'cheats', 'cOn', 'lead', 'hint', 'qs', 'pu']
+        keys = ['own', 'beat', 'unl', 'cheats', 'cOn', 'rumor', 'hint', 'qs', 'pu']
         ok('save survives a reload', all(before.get(k) == after.get(k) for k in keys), {k: [before.get(k), after.get(k)] for k in keys if before.get(k) != after.get(k)})
         await J(pg, "clearRoam();W.spawnT=1e12;1")
         await world_ok(pg, 'after a reload mid-match')

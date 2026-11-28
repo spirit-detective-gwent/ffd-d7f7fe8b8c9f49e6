@@ -5,7 +5,7 @@ Edited sources: tools/s2/s2arc_fight.js, tools/s2/s2arc_cab.js, tools/s2/paint_p
 does NOT reproduce index.html byte-for-byte at c1a3b8c (healstyle/ginger edits live only in index.html), so splice blocks, don't rebuild.
 ## What changed
 - Visible name: CABS.fighter.n 'Shōnen Showdown', jp 少年対決 (marquee, title, boards, Game Center lists, room cabinet label). Internal id stays 'fighter'.
-- Fighter display names (CH[id].n/full): ryo KAZE TENMA, aoi BLUE LOTUS, goda IRON DAIMYO, nails RAZOR REI, masa THE RONIN, jin BLACK COMET. Ids/models unchanged. Board seed initials (JIN, NLS...) unchanged (in-world players).
+- Fighter display names (CH[id].n/full): ryo KAZE TENMA, aoi BLUE LOTUS, goda IRONCLAD, nails MASQUE, masa THE RONIN, jin LONG FANG (renamed in v6568-hhsp). Ids/models unchanged. Board seed initials (JIN, NLS...) unchanged (in-world players).
 - Controls: panel = left/right D-pad (stick.dpad) + ATTACK (a) + SPECIAL (sp). Swipe up on the screen, D-pad or bare deck = jump (G.swipeUp).
   Auto-block whenever the player is idle/walking/blockstun on the ground and not in LOCK (0.14 s after an attack ends); no high/low. Chip stays.
   ATTACK chains P > P > K (pAct, chainN). SPECIAL release <0.4 s = mv.sp, >=0.4 s = mv.spf x1.25 (charge ring on the button). Full bar: SPECIAL glows, reads SUPER, press fires mv.su.

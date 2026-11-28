@@ -173,7 +173,7 @@ def hh_item():
 def glitch_portrait():
     """Glitch Kono: repainted from the painted student portrait (portraits/student_neutral.webp, same framing and brushwork):
     hair dyed black, a charcoal hoodie with the hood up over the spikes and the bare chest, round lenses glowing with his
-    handheld, green under-light, and the purple aura turned Black Comet green. 360x480, like every portrait."""
+    handheld, green under-light, and the purple aura turned Long Fang green. 360x480, like every portrait."""
     import numpy as np
     src = Image.open(ROOT / 'portraits/student_neutral.webp').convert('RGB')
     a = np.asarray(src).astype(np.float32) / 255.0
