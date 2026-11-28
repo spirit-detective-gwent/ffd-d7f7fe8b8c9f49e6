@@ -55,3 +55,7 @@ Hall (no fight LCD) passes. The 2× LCD path is over budget even with a correct 
 - Every CPU vs CPU pair 45–55 at ★1/3/5/10; each Ch1 scripted-player win rate within ±5 of live. **Met.**
 - 58+ fps and at most +5 heat vs live at 4× in the hall, handheld battle, and arcade cab, 2+ interleaved reps. **Not met** (handheld wt1 after the LRU fix: 56.0 fps, +32.4 heat).
 - Fighters stay crisp at min(dpr,2). Same look. Handmade in-engine art. Hit areas stay at live sizes. Don't make the system heavier.
+
+## Official 2-rep 4x perf on `4c10aeb` (done, GATE MET)
+`tools/hhsp/out/perf_official.log`, summary `perf_official_summary.txt`. Worst heat Δ is +2.6 (cab rep 1); worst fps 59.2; no errors. Hall −1.7/−1.2, handheld −2.8/−3.7, hh super −4.7/−0.4, cab +2.6/+1.1, cab super −3.6/+0.9.
+Remaining: (a) tests (unit, smoke, hh_test, hhch2, shonen), (b) refresh review media, (c) NOTES.md, (d) final report. Trade-off to state: fighters are 1x, not min(dpr,2) crisp.
