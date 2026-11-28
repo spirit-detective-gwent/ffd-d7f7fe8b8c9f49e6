@@ -59858,10 +59858,10 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
   var HH_FORDER = ['ryo', 'aoi', 'masa', 'nails', 'goda', 'jin'];
   var HH_ORDER = ['sota', 'rin', 'kaito', 'haru', 'yuto', 'glitch'];
   /* v6567-hh rematch wagers (Erik t673u): each challenger carries a finite purse ("<Name>'s money"). Winning a bet takes the stake out of it, losing puts it back
-   * (never above the max), no bet pays nothing. No refill inside a chapter; HH_PURSE_CH2 is the Chapter Two reset, TODO and deliberately NOT active. NG+ = a fresh SAVE.hh = full purses. */
+   * (never above the max), no bet pays nothing. No refill inside a chapter; HH_PURSE_NEXT is the next-chapter reset, TODO and deliberately NOT active. NG+ = a fresh SAVE.hh = full purses. */
   var HH_PURSE = { sota: 12, rin: 18, kaito: 20, haru: 22, yuto: 22, glitch: 30 };
   var HH_CAP = { sota: 3, rin: 3, kaito: 3, haru: 3, yuto: 3, glitch: 5 };
-  var HH_PURSE_CH2 = null; /* TODO(Ch2): { sota: .., ... } applied once at the start of Chapter Two; null = not active */
+  var HH_PURSE_NEXT = null; /* TODO(next chapter): { sota: .., ... } applied once when the next chapter starts; null = not active */
   var HH_SHORT = { sota: 'Sota', rin: 'Rin', kaito: 'Kaito', haru: 'Haru', yuto: 'Yuto', glitch: 'Glitch' };
   var HH_BETQ = { sota: 'Okay. Lunch money on it. Small.', rin: 'Whisper a number. Loser pays.', kaito: 'Stakes? Winner takes the tip jar.',
     haru: 'Vending-machine money, then. How many coins?', yuto: 'Yen on the line? Loser buys lunch.', glitch: 'Cash makes it honest. Name your number.' };
@@ -60235,7 +60235,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
     var n = SAVE.items | 0, d = n - YEN.n; if (!d) return; if (document.getElementById('j6hh')) return; /* handheld open: the change waits until it closes */
     var wp = document.getElementById('wpause'); YEN.n = n; if (!W.on || (wp && /\bon\b/.test(wp.className))) return; var shown = YEN.tw ? YEN.tw.cur : n - d; yenFloat(d); yenTick(shown, n); }
   var hhHud0 = hud; hud = function () { var r = hhHud0.apply(this, arguments); try { yenSync(); yenShow(); } catch (e) {} return r; };
-  root.FFF_HH = { yen: { sync: yenSync, float: yenFloat, tick: yenTick, st: YEN }, zone: hhZone, HHC: HHC, S: hhS, purse: { max: hhMax, money: hhMoney, betMax: hhBetMax, settle: hhSettle, PURSE: HH_PURSE, CAP: HH_CAP, CH2: function () { return HH_PURSE_CH2; }, lines: HH_BETQ }, bet: hhBetAsk, play: hhPlay, practice: hhPractice, cur: function () { return HHP; }, CH: HH_CH, ORDER: HH_ORDER, spawn: hhSpawn, tags: hhTags, talk: function (id) { var q = (W.hhS || []).filter(function (r) { return r.id === id; })[0]; hhTalk(id, q); }, ask: hhAsk, go: hhGo, pickup: hhPickup, stars: hhStars, banter: function () { return HH_BANTER; }, path: hhPath, walkUp: hhWalkUp, after: hhAfterLines, mid: hhMidLines, five: hhFive, pane: hhPane, fig: hhFigUrl };
+  root.FFF_HH = { yen: { sync: yenSync, float: yenFloat, tick: yenTick, st: YEN }, zone: hhZone, HHC: HHC, S: hhS, purse: { max: hhMax, money: hhMoney, betMax: hhBetMax, settle: hhSettle, PURSE: HH_PURSE, CAP: HH_CAP, NEXT: function () { return HH_PURSE_NEXT; }, lines: HH_BETQ }, bet: hhBetAsk, play: hhPlay, practice: hhPractice, cur: function () { return HHP; }, CH: HH_CH, ORDER: HH_ORDER, spawn: hhSpawn, tags: hhTags, talk: function (id) { var q = (W.hhS || []).filter(function (r) { return r.id === id; })[0]; hhTalk(id, q); }, ask: hhAsk, go: hhGo, pickup: hhPickup, stars: hhStars, banter: function () { return HH_BANTER; }, path: hhPath, walkUp: hhWalkUp, after: hhAfterLines, mid: hhMidLines, five: hhFive, pane: hhPane, fig: hhFigUrl };
   } catch (eHH) { try { console.warn('HH init', eHH); ev('world:hh:err:init:' + (eHH && eHH.message)); } catch (e2) {} }
 })();
 /* HH_END */

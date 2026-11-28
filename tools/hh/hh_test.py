@@ -45,15 +45,26 @@ async def world_ok(pg, tag):
     if a1 != a0: await J(pg, "switchChar();1"); await pg.wait_for_timeout(500); await J(pg, HUSH)
     ok(tag + ': swap works', a1 != a0, [a0, a1])
     st2 = await J(pg, "JSON.stringify({p:!!W.paused,d:!!W.dlg})"); ok(tag + ': still unlocked after checks', not st2['p'] and not st2['d'], st2)
-async def challenge(pg, id, win=True, shot=None, mid=None):
-    """walk up, Play (real taps), banter, play, result, Done, after-banter"""
+async def open_match(pg, id, bet=0, pick=True):
+    """talk -> Play (real taps) -> [overworld bet dialog: tap No bet / yen N] -> walk-up banter -> the handheld opens"""
     await J(pg, "FFF_HH.talk('%s');1" % id); await pg.wait_for_timeout(700)
+    ask = await J(pg, "JSON.stringify({q:(document.querySelector('#wdlg .d3-q')||{}).textContent||'', strip:(document.querySelector('#wdlg .hhm')||{}).textContent||null, info:(document.querySelector('#wdlg .d2-rest')||{}).textContent||'', btns:[...document.querySelectorAll('#wdlg .d2-opt')].map(function(e){return e.textContent.replace(/[\\u25b8\\s]+/g,' ').trim()})})")
     c = await tap_btn(pg, '#wdlg button', '^\\W*Play')
-    if not c: return {'err': 'no play button'}
-    await pg.wait_for_timeout(700); walk = await J(pg, "(document.querySelector('#wdlg .tx')||{}).textContent||''")
+    if not c: return {'err': 'no play button', 'ask': ask}
+    await pg.wait_for_timeout(700); betinfo = None
+    if await J(pg, "!!document.querySelector('#wdlg.hhbet')"):
+        betinfo = await J(pg, "JSON.stringify({labels:[...document.querySelectorAll('#wdlg .d2-opt')].map(function(e){return e.textContent.replace(/[\\u25b8\\s]+/g,' ').trim()}), q:(document.querySelector('#wdlg .d3-q')||{}).textContent, nm:!!document.querySelector('#wdlg .d3-nm'), face:!!document.querySelector('#wdlg .d3-face'), strip:(document.querySelector('#wdlg .hhm')||{}).textContent||null, lcd:!!document.querySelector('#j6hh, .hh-lcd'), cls:document.getElementById('wdlg').className})")
+        await tap_btn(pg, '#wdlg .d2-opt', 'No bet' if not bet else '\u00a5%d' % bet); await pg.wait_for_timeout(700)
+    walk = await J(pg, "(document.querySelector('#wdlg .tx')||{}).textContent||''")
     await adv(pg); await pg.wait_for_timeout(1700)
     cur = await J(pg, "JSON.stringify(FFF_HH.cur()?{st:FFF_HH.cur().st(),cfg:FFF_HH.cur().cfg}:null)")
-    if not cur: return {'err': 'handheld did not open', 'walk': walk}
+    if not cur: return {'err': 'handheld did not open', 'walk': walk, 'ask': ask, 'bet': betinfo}
+    return {'walk': walk, 'cur': cur, 'cfg': cur['cfg'], 'ask': ask, 'bet': betinfo}
+async def challenge(pg, id, win=True, shot=None, mid=None, bet=0):
+    """walk up, Play (real taps), banter, play, result, Done, after-banter"""
+    o = await open_match(pg, id, bet)
+    if o.get('err'): return o
+    walk, cur = o['walk'], o['cur']
     await pg.wait_for_timeout(3200)
     if mid:
         await J(pg, "(function(){var P=FFF_HH.cur().G._pe()[0]; P.hp=Math.round(P.max*0.2); return 1})()"); await pg.wait_for_timeout(500)
@@ -64,10 +75,11 @@ async def challenge(pg, id, win=True, shot=None, mid=None):
     if shot: await pg.screenshot(path=shot)
     await J(pg, "FFF_HH.cur().end(%s);1" % ('true' if win else 'false')); await pg.wait_for_timeout(700)
     res = await J(pg, "JSON.stringify(FFF_HH.cur().res())")
+    if shot and bet: await pg.screenshot(path=shot.replace('.png', '_result.png'))
     await tap_btn(pg, '#j6hh .hhres button', 'Done'); await pg.wait_for_timeout(700)
     after = await J(pg, "(document.querySelector('#wdlg .tx')||{}).textContent||''"); who = await J(pg, "(document.querySelector('#wdlg')||{}).className||''")
     n = await adv(pg); await pg.wait_for_timeout(400)
-    return {'walk': walk, 'cfg': cur['cfg'], 'res': res, 'after': after, 'n': n, 'mid': mid_t}
+    return {'walk': walk, 'cfg': cur['cfg'], 'res': res, 'after': after, 'n': n, 'mid': mid_t, 'ask': o['ask'], 'bet': o['bet']}
 async def main():
     port = serve(ROOT)
     async with async_playwright() as p:
@@ -154,6 +166,34 @@ async def main():
         await J(pg, FREEZE); await J(pg, "(function(){var pe=FFF_HH.cur().G._pe();pe[0].x=80;pe[1].x=300;return 1})()")
         await pg.mouse.move(*P(258, 740)); await pg.mouse.down(); await pg.wait_for_timeout(60); await pg.mouse.up(); await pg.wait_for_timeout(250); sb = await J(pg, "JSON.stringify({st:FFF_HH.cur().G._pe()[0].st, pj:FFF_HH.cur().G._pj()})")
         ok('handheld: B fires a special', sb['st'] == 'atk' or sb['pj'] > 0, sb)
+        # ---------- v6567-hh: overworld-style stick (Erik pt666u option 3) ----------
+        zn = {}
+        for k, (zx, zy) in {'A': (334, 696), 'B': (258, 740), 'A ring': (334 + 50, 696), 'B ring': (258 - 52, 740), 'lcd': (200, 300), 'shell': (200, 790), 'pad': (88, 724), 'bezel': (200, 40)}.items():
+            zn[k] = await J(pg, "FFF_HH.zone(%d,%d)" % (zx, zy))
+        ok('stick zones: A/B own their circles, a dead margin ring around them, LCD + lower shell + pad = stick, top bezel = nothing',
+           zn == {'A': 'a', 'B': 'sp', 'A ring': 'margin', 'B ring': 'margin', 'lcd': 'stk', 'shell': 'stk', 'pad': 'pad', 'bezel': 'none'}, zn)
+        async def drag(pts, pause=70):
+            await pg.mouse.move(*P(*pts[0])); await pg.mouse.down()
+            for q in pts[1:]: await pg.mouse.move(*P(*q), steps=3); await pg.wait_for_timeout(pause)
+        await J(pg, FREEZE); await J(pg, "(function(){var P=FFF_HH.cur().G._pe()[0];P.x=150;return 1})()")
+        await drag([(200, 300), (206, 300)], 120); dz = await J(pg, "JSON.stringify(FFF_HH.cur().G.in)"); await pg.mouse.up()
+        ok('stick: inside the dead zone (6px) nothing moves', not dz.get('l') and not dz.get('r'), dz)
+        await J(pg, FREEZE); await J(pg, "(function(){var P=FFF_HH.cur().G._pe()[0];P.x=150;return 1})()"); x0 = await J(pg, "FFF_HH.cur().G._pe()[0].x")
+        await drag([(150, 300), (190, 300), (230, 300)], 150); sr = await J(pg, "JSON.stringify({i:FFF_HH.cur().G.in,x:FFF_HH.cur().G._pe()[0].x})")
+        await drag([(190, 300), (150, 300)], 150); sl = await J(pg, "JSON.stringify(FFF_HH.cur().G.in)"); await pg.mouse.up(); await pg.wait_for_timeout(120); si = await J(pg, "JSON.stringify(FFF_HH.cur().G.in)")
+        ok('stick: drag right walks right, a reversal turns instantly, release stops', sr['i'].get('r') and sr['x'] > x0 and sl.get('l') and not sl.get('r') and not si.get('l') and not si.get('r'), [sr, sl, si])
+        await J(pg, FREEZE); await pg.mouse.move(*P(200, 420)); await pg.mouse.down(); await pg.mouse.move(*P(200, 340), steps=4); await pg.wait_for_timeout(100)
+        sj = await J(pg, "FFF_HH.cur().G._pe()[0].air"); await pg.mouse.up(); await pg.wait_for_timeout(700)
+        ok('stick: a 32px+ swipe up on the lower shell jumps (the arcade rule)', sj, sj)
+        await J(pg, FREEZE); await pg.mouse.move(*P(200, 420)); await pg.mouse.down(); await pg.mouse.move(*P(200, 405), steps=3); await pg.wait_for_timeout(100)
+        sj2 = await J(pg, "FFF_HH.cur().G._pe()[0].air"); await pg.mouse.up(); await pg.wait_for_timeout(500)
+        ok('stick: a short 15px rise does not jump', not sj2, sj2)
+        await J(pg, FREEZE); await pg.mouse.move(*P(334, 696)); await pg.mouse.down(); await pg.mouse.move(*P(250, 696), steps=4); await pg.wait_for_timeout(120)
+        ka = await J(pg, "JSON.stringify({i:FFF_HH.cur().G.in,st:FFF_HH.cur().G._pe()[0].st})"); await pg.mouse.up(); await pg.wait_for_timeout(500)
+        ok('A/B not stolen: a touch that starts on A never becomes a walk (even when dragged left)', not ka['i'].get('l') and not ka['i'].get('r'), ka)
+        await J(pg, FREEZE); await pg.mouse.move(*P(334 + 50, 696)); await pg.mouse.down(); await pg.mouse.move(*P(334 + 50 + 4, 696), steps=2); await pg.wait_for_timeout(120)
+        mg = await J(pg, "JSON.stringify({i:FFF_HH.cur().G.in,st:FFF_HH.cur().G._pe()[0].st})"); await pg.mouse.up(); await pg.wait_for_timeout(300)
+        ok('margin ring around A: neither attacks nor walks', not mg['i'].get('l') and not mg['i'].get('r') and mg['st'] != 'atk', mg)
         await J(pg, "(function(){var P=FFF_HH.cur().G._pe()[0];P.meter=100;return 1})()"); await pg.wait_for_timeout(200)
         await pg.screenshot(path=SHOTS + '/05_handheld_fight.png')
         await J(pg, "FFF_HH.cur().end(true);1"); await pg.wait_for_timeout(600)
@@ -184,10 +224,105 @@ async def main():
         await world_ok(pg, 'after a challenger match')
         # rematch + loss
         y0 = await J(pg, "SAVE.items|0"); r2 = await challenge(pg, 'sota', True)
-        y1 = await J(pg, "SAVE.items|0"); ok('rematch win pays \u00a52\u20133, no star', 2 <= y1 - y0 <= 3 and (await J(pg, "SAVE.hh.qs.ryo")) == 1, [y0, y1, r2.get('res')])
+        y1 = await J(pg, "SAVE.items|0"); ok('rematch win with no bet: no free payout (v6567), no star, Sota keeps his money', y1 == y0 and (await J(pg, "SAVE.hh.qs.ryo")) == 1 and (await J(pg, "FFF_HH.purse.money('sota')")) == 12 and any('NO BET' in l for l in r2['res']['lines']), [y0, y1, r2.get('res')])
         bp = await J(pg, "JSON.stringify(SAVE.hh.bp)"); ok('rematch win uses the rematch pool', any(k.endswith(':rematch') for k in bp), bp)
         r3 = await challenge(pg, 'rin', False); ok('loss: no reward, loss pool, rin still new', not (await J(pg, "!!SAVE.hh.beat.rin")) and any(k.endswith(':loss') for k in (await J(pg, "JSON.stringify(SAVE.hh.bp)"))), r3.get('res'))
         r4 = await challenge(pg, 'rin', True); ok('Rin: The Ronin unlocked, CPU \u26051\u00bc', (await J(pg, "!!SAVE.hh.unl.masa")) and abs(r4['cfg']['lv'] - 0.4) < 1e-6, r4.get('cfg'))
+        # ---------- v6567-hh: gold marker stays after a win ----------
+        await to_talk(pg, 'sota')
+        mk2 = await J(pg, "JSON.stringify([...document.querySelectorAll('#wtags .wtag.vs')].map(function(e){return [e.dataset.k,!!e.querySelector('.vsi')]}))")
+        ok('gold ring + game icon stay on Sota and Rin after they are beaten (rematch + bet)', ['dl_ante:hh:sota', True] in mk2 and ['dl_ante:hh:rin', True] in mk2, mk2)
+        # ---------- v6567-hh: rematch wagers + purses (Erik t673u) ----------
+        IDS = ['sota', 'rin', 'kaito', 'haru', 'yuto', 'glitch']
+        await J(pg, "SAVE.items=40;hud();1"); await pg.wait_for_timeout(1600)
+        pu = await J(pg, "JSON.stringify({m:%s.map(function(k){return FFF_HH.purse.max(k)}), c:%s.map(function(k){return FFF_HH.purse.CAP[k]}), now:%s.map(function(k){return FFF_HH.purse.money(k)}), ch2:FFF_HH.purse.NEXT()})" % (IDS, IDS, IDS))
+        ok('purses: Sota 12, Rin 18, Kaito 20, Haru 22, Yuto 22, Glitch 30; caps 3 (Glitch 5); everyone starts full; the next-chapter reset is a TODO constant, not active',
+           pu['m'] == [12, 18, 20, 22, 22, 30] and pu['c'] == [3, 3, 3, 3, 3, 5] and pu['now'] == pu['m'] and pu['ch2'] is None, pu)
+        mth = await J(pg, """(function(){var P=FFF_HH.purse,o={};SAVE.items=50;
+          o.cap=[P.betMax('sota',100),P.betMax('glitch',100),P.betMax('sota',2),P.betMax('sota',0)];SAVE.hh.pu.sota=1;o.cap.push(P.betMax('sota',100));SAVE.hh.pu.sota=12;
+          o.w=P.settle('sota',true,3);o.w_i=SAVE.items;o.w_m=P.money('sota');
+          o.l=P.settle('sota',false,3);o.l_i=SAVE.items;o.l_m=P.money('sota');
+          o.l2=P.settle('sota',false,2);o.l2_m=P.money('sota');o.l2_i=SAVE.items;
+          SAVE.hh.pu.sota=2;o.w3=P.settle('sota',true,3);o.w3_i=SAVE.items;o.w3_m=P.money('sota');
+          SAVE.items=1;SAVE.hh.pu.rin=15;o.l3=P.settle('rin',false,3);o.l3_i=SAVE.items;o.l3_m=P.money('rin');
+          o.z=P.settle('rin',true,0);
+          SAVE.hh.pu.sota=12;SAVE.hh.pu.rin=18;SAVE.items=40;hud();return JSON.stringify(o)})()""")
+        ok('bet cap = min(cap, your yen, their money): 3, Glitch 5, yen 2 -> 2, yen 0 -> 0, their money 1 -> 1', mth['cap'] == [3, 5, 2, 0, 1], mth['cap'])
+        ok('wager math: win +3 (money 12->9), loss -3 (back to 12), a loss never lifts them above their max', (mth['w'], mth['w_i'], mth['w_m']) == (3, 53, 9) and (mth['l'], mth['l_i'], mth['l_m']) == (-3, 50, 12) and mth['l2'] == -2 and mth['l2_m'] == 12 and mth['l2_i'] == 48, mth)
+        ok('wager math: you can win no more than they hold, never lose more than you have, no bet moves nothing', (mth['w3'], mth['w3_i'], mth['w3_m']) == (2, 50, 0) and (mth['l3'], mth['l3_i'], mth['l3_m']) == (-1, 0, 16) and mth['z'] == 0, mth)
+        await pg.wait_for_timeout(1500)
+        # per-character lines, in the overworld dialogue UI
+        lines = {}; labels = {}
+        for cid in IDS:
+            await J(pg, "FFF_HH.bet('%s',function(v){window.__bv=v});1" % cid); await pg.wait_for_timeout(700)
+            lines[cid] = await J(pg, "(document.querySelector('#wdlg .d3-q')||{}).textContent||''")
+            labels[cid] = await J(pg, "JSON.stringify([...document.querySelectorAll('#wdlg .d2-opt')].map(function(e){return e.textContent.replace(/[\\u25b8\\s]+/g,' ').trim()}))")
+            if cid == 'sota': await pg.screenshot(path=SHOTS + '/13_bet_conversation_sota.png')
+            if cid == 'glitch': await pg.screenshot(path=SHOTS + '/13b_bet_conversation_glitch.png')
+            await J(pg, HUSH); await pg.wait_for_timeout(250)
+        ok('six distinct snappy bet lines, one per challenger, none using Witcher wording', len(set(lines.values())) == 6 and all(len(v) > 12 and not re.search(r'wager|gwent|geralt|stakes\?\s*$', v, re.I) for v in lines.values()), lines)
+        ok('bet buttons: No bet, \u00a51..\u00a53 (Glitch \u00a51..\u00a55)', all(labels[c] == ['No bet', '\u00a51', '\u00a52', '\u00a53'] for c in IDS[:5]) and labels['glitch'] == ['No bet', '\u00a51', '\u00a52', '\u00a53', '\u00a54', '\u00a55'], labels)
+        await J(pg, "SAVE.items=2;SAVE.hh.pu.rin=1;1"); lim = {}
+        for cid in ['sota', 'rin']:
+            await J(pg, "FFF_HH.bet('%s',function(v){window.__bv=v});1" % cid); await pg.wait_for_timeout(600)
+            lim[cid] = await J(pg, "JSON.stringify([...document.querySelectorAll('#wdlg .d2-opt')].map(function(e){return e.textContent.replace(/[\\u25b8\\s]+/g,' ').trim()}))"); await J(pg, HUSH); await pg.wait_for_timeout(250)
+        ok('bet buttons are limited by your yen (\u00a52 -> No bet, \u00a51, \u00a52) and by their money (\u00a51 -> No bet, \u00a51)', lim['sota'] == ['No bet', '\u00a51', '\u00a52'] and lim['rin'] == ['No bet', '\u00a51'], lim)
+        await J(pg, "SAVE.items=0;window.__bv=null;FFF_HH.bet('kaito',function(v){window.__bv=v});1"); await pg.wait_for_timeout(300)
+        ok('no yen: no bet window at all, straight to a no-bet match', (await J(pg, "window.__bv")) == 0 and not (await J(pg, "!!document.querySelector('#wdlg.on.hhbet')")))
+        await J(pg, "SAVE.items=40;SAVE.hh.pu.rin=15;hud();1"); await pg.wait_for_timeout(1500)
+        # talk menu shows the money before Play; the bet is spoken in the overworld UI (no handheld LCD)
+        await to_talk(pg, 'sota')
+        await J(pg, """window.__yl=[];window.__pl=[];var wi=document.getElementById('witems');new MutationObserver(function(){var b=wi.querySelector('b');window.__yl.push(+b.textContent)}).observe(wi,{childList:true,characterData:true,subtree:true});
+          new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.classList&&n.classList.contains('yen'))window.__pl.push([n.textContent,n.classList.contains('neg')])})})}).observe(document.body,{childList:true,subtree:true});1""")
+        yb = await J(pg, "SAVE.items|0")
+        r5 = await challenge(pg, 'sota', True, SHOTS + '/14_bet_match_sota.png', bet=3)
+        if r5.get('ask'): ok('talk menu shows "Sota\u2019s money \u00a512/\u00a512" before Play, with the bet info', r5['ask']['strip'] == 'Sota\u2019s money\u00a512/\u00a512' and 'optional bet \u00a51\u2013\u00a53' in r5['ask']['info'] and 'Sota\u2019s money' in r5['ask']['info'], r5['ask'])
+        bi = r5.get('bet') or {}
+        ok('the bet is a conversation in the overworld UI: name plate, portrait, line, buttons, money strip; no handheld LCD, no yen pop mid-menu', bi.get('nm') and bi.get('face') and bi.get('strip') == 'Sota\u2019s money\u00a512/\u00a512' and not bi.get('lcd') and 'd3' in bi.get('cls', '') and bi.get('q') == lines['sota'], bi)
+        ok('bet \u00a53 win: result lines BET WON +\u00a53 and the new money', 'BET WON +\u00a53' in r5['res']['lines'] and 'SOTA\u2019S MONEY \u00a59/\u00a512' in r5['res']['lines'], r5.get('res'))
+        await pg.wait_for_timeout(1500)
+        ya = await J(pg, "SAVE.items|0"); yl = await J(pg, "window.__yl"); pl = await J(pg, "window.__pl")
+        ok('bet \u00a53 win: yen +3, Sota\u2019s money 12 -> 9', ya == yb + 3 and (await J(pg, "FFF_HH.purse.money('sota')")) == 9, [yb, ya])
+        def subseq(seq, want):
+            it = iter(seq); return all(any(x == w for x in it) for w in want)
+        ok('HUD \u00a5 counter ticks up number by number (%d, %d, %d, %d) and ends on the true value' % (yb, yb + 1, yb + 2, yb + 3), subseq(yl, [yb, yb + 1, yb + 2, yb + 3]) and (await J(pg, "document.querySelector('#witems b').textContent|0")) == ya and not (await J(pg, "document.getElementById('witems').className.indexOf('hh')>=0")), yl)
+        ok('gold +\u00a53 pop-up beside the counter for the win', ['+\u00a53', False] in pl, pl)
+        # loss
+        await J(pg, "window.__yl=[];window.__pl=[];1"); yb = await J(pg, "SAVE.items|0")
+        r6 = await challenge(pg, 'rin', False, SHOTS + '/15_bet_match_rin.png', bet=2); await pg.wait_for_timeout(1500)
+        ya = await J(pg, "SAVE.items|0"); yl = await J(pg, "window.__yl"); pl = await J(pg, "window.__pl")
+        ok('bet \u00a52 loss: yen -2, Rin\u2019s money 15 -> 17, result BET LOST \u2212\u00a52', ya == yb - 2 and (await J(pg, "FFF_HH.purse.money('rin')")) == 17 and 'BET LOST \u2212\u00a52' in r6['res']['lines'] and 'RIN\u2019S MONEY \u00a517/\u00a518' in r6['res']['lines'], [yb, ya, r6.get('res')])
+        ok('HUD \u00a5 counter ticks down (%d, %d, %d) and ends on the true value; red \u2212\u00a52 pop-up' % (yb, yb - 1, yb - 2), subseq(yl, [yb, yb - 1, yb - 2]) and (await J(pg, "document.querySelector('#witems b').textContent|0")) == ya and ['\u2212\u00a52', True] in pl, [yl, pl])
+        # no bet, forfeit, broke
+        yb = await J(pg, "SAVE.items|0"); r7 = await challenge(pg, 'rin', True)
+        ok('no bet = today\u2019s behavior minus the free payout: yen and money unchanged, "NO BET"', (await J(pg, "SAVE.items|0")) == yb and (await J(pg, "FFF_HH.purse.money('rin')")) == 17 and any('NO BET' in l for l in r7['res']['lines']), r7.get('res'))
+        yb = await J(pg, "SAVE.items|0"); o8 = await open_match(pg, 'rin', 1)
+        lab0 = await J(pg, "document.querySelector('#j6hh .hhx').textContent"); await tap_btn(pg, '#j6hh .hhx', 'Leave'); await pg.wait_for_timeout(700); await J(pg, HUSH)
+        ok('leaving before the fight starts is free (label "Leave", no forfeit)', lab0 == 'Leave' and (await J(pg, "SAVE.items|0")) == yb and (await J(pg, "FFF_HH.purse.money('rin')")) == 17, [lab0, yb])
+        o9 = await open_match(pg, 'rin', 1)
+        for _ in range(40):
+            if (await J(pg, "FFF_HH.cur()&&FFF_HH.cur().st()")) == 'play': break
+            await pg.wait_for_timeout(250)
+        lab1 = await J(pg, "document.querySelector('#j6hh .hhx').textContent"); await tap_btn(pg, '#j6hh .hhx', 'Forfeit'); await pg.wait_for_timeout(900); await J(pg, HUSH)
+        ok('quitting mid-fight forfeits the stake: label "Forfeit \u00a51", yen -1, Rin\u2019s money +1', lab1 == 'Forfeit \u00a51' and (await J(pg, "SAVE.items|0")) == yb - 1 and (await J(pg, "FFF_HH.purse.money('rin')")) == 18, [lab1, yb])
+        await world_ok(pg, 'after a forfeit')
+        await J(pg, "SAVE.hh.pu.sota=0;1"); await to_talk(pg, 'sota'); yb = await J(pg, "SAVE.items|0")
+        r10 = await challenge(pg, 'sota', True, SHOTS + '/16_broke_sota.png')
+        ok('broke: "I\u2019m broke. Play for fun?", a "Play for fun" button, money strip \u00a50/\u00a512, no bet window', r10['ask']['q'].startswith('\u201cI\u2019m broke. Play for fun?') and 'Play for fun' in ' '.join(r10['ask']['btns']) and r10['ask']['strip'] == 'Sota\u2019s money\u00a50/\u00a512' and not r10['bet'], r10['ask'])
+        ok('broke: the match still plays, nothing changes hands', (await J(pg, "SAVE.items|0")) == yb and (await J(pg, "FFF_HH.purse.money('sota')")) == 0 and any('NO BET' in l for l in r10['res']['lines']), r10.get('res'))
+        await J(pg, "SAVE.hh.pu.sota=12;SAVE.hh.pu.kaito=7;save();1")
+        # yen pop-up + counter on any yen change (event-driven)
+        await J(pg, "SAVE.items=40;hud();1"); await pg.wait_for_timeout(2300); await J(pg, "window.__yl=[];window.__pl=[];SAVE.items+=5;hud();1"); await pg.wait_for_timeout(1500)
+        yl = await J(pg, "window.__yl"); pl = await J(pg, "window.__pl")
+        ok('yen pop-up: +\u00a55 gold, counter 40 -> 45 one by one', ['+\u00a55', False] in pl and subseq(yl, [40, 41, 42, 43, 44, 45]) and (await J(pg, "document.querySelector('#witems b').textContent|0")) == 45, [pl, yl])
+        await J(pg, "window.__yl=[];window.__pl=[];SAVE.items-=7;hud();1"); await pg.wait_for_timeout(1700)
+        yl = await J(pg, "window.__yl"); pl = await J(pg, "window.__pl")
+        ok('yen pop-up: \u2212\u00a57 red, counter 45 -> 38 one by one', ['\u2212\u00a57', True] in pl and subseq(yl, [45, 44, 43, 42, 41, 40, 39, 38]) and (await J(pg, "document.querySelector('#witems b').textContent|0")) == 38, [pl, yl])
+        await J(pg, "window.__yl=[];SAVE.items+=2;hud();1"); await pg.wait_for_timeout(150); await J(pg, "SAVE.items-=1;hud();1"); await pg.wait_for_timeout(1700)
+        ok('two quick changes (+2 then -1) end on the true value 39 with the tween classes cleared', (await J(pg, "document.querySelector('#witems b').textContent|0")) == 39 and not (await J(pg, "document.getElementById('witems').className.indexOf('hh')>=0")), await J(pg, "window.__yl"))
+        ok('no tween left running (no always-on loop)', not (await J(pg, "!!FFF_HH.yen.st.tw")))
+        fz = await J(pg, "typeof fresh==='function'?JSON.stringify({pu:fresh().hh||null}):null"); await J(pg, "(function(){var hs=SAVE.hh;SAVE.hh=null;window.__ng=FFF_HH.purse.money('sota')+'/'+FFF_HH.purse.money('glitch');SAVE.hh=hs;return 1})()")
+        ok('NG+ / a new game starts every purse full (fresh save has no purse data)', (await J(pg, "window.__ng")) == '12/30' and (fz is None or fz['pu'] is None), [fz, await J(pg, "window.__ng")])
         # the other rooms
         for gofn, cid, shot in [("artGo('hall')", 'kaito', '08_kaito_music_hall.png'), ("cafGo('staff')", 'haru', '09_haru_cafeteria_staff.png'), ("fldGo('coach')", 'yuto', '10_yuto_coach.png')]:
             await J(pg, gofn + ";1"); await pg.wait_for_timeout(1900); await J(pg, HUSH)
@@ -237,10 +372,11 @@ async def main():
         ok('a match is running before the reload', (await J(pg, "FFF_HH.cur()&&FFF_HH.cur().st()")) == 'play')
         await pg.reload(); await pg.wait_for_timeout(2500); await boot(pg, cont=True); await pg.wait_for_timeout(800); await J(pg, HUSH)
         after = await J(pg, "JSON.stringify(SAVE.hh)")
-        keys = ['own', 'beat', 'unl', 'cheats', 'cOn', 'lead', 'hint', 'qs']
+        keys = ['own', 'beat', 'unl', 'cheats', 'cOn', 'lead', 'hint', 'qs', 'pu']
         ok('save survives a reload', all(before.get(k) == after.get(k) for k in keys), {k: [before.get(k), after.get(k)] for k in keys if before.get(k) != after.get(k)})
         await J(pg, "clearRoam();W.spawnT=1e12;1")
         await world_ok(pg, 'after a reload mid-match')
+        ok('purses survive save/load (Kaito 7/20 after a reload)', after.get('pu', {}).get('kaito') == 7 and after['pu'].get('sota') == 12, after.get('pu'))
         ok('no page errors', not errs, errs[:5])
         await b.close()
     n = sum(1 for _, c in R if c); print('\n%d / %d passed' % (n, len(R)))
