@@ -11,19 +11,19 @@
 
     /* ---------- economy (the only place payouts and UNI_COST are defined) ---------- */
     var TN_ECON = {
-      win: 1,            /* each of the 7 tournament wins (Shin, Takeru, 4 rivals, MAX) */
+      win: 1,            /* each token-paying tournament win (Shin, Takeru, 4 rivals, MAX). Jun's prize is REWIND, not a token. */
       flawless: 1,       /* once, if the run records at least one flawless tournament win (max path always gets this) */
       cheater: 2,        /* extra on beating MAX, on top of the regular win */
       cabBonus: 1,       /* one-time token from each of the 4 non-fighter cabinets */
       otherCabs: ['shooter', 'ember', 'gun', 'street'],
-      bracket: ['shin', 'takeru', 'nene', 'gan', 'ren', 'kyoko', 'max'],
+      bracket: ['shin', 'takeru', 'nene', 'gan', 'ren', 'kyoko', 'jun', 'max'], /* jun = semifinal, prize is REWIND */
       uniCost: 0         /* filled by firstRunMax(); also written onto S2P6.UNI_COST */
     };
     function firstRunMax() {
-      var fights = TN_ECON.bracket.length;
+      var fights = TN_ECON.bracket.filter(function (id) { return id !== 'jun'; }).length;
       return fights * TN_ECON.win + TN_ECON.flawless + TN_ECON.cheater + TN_ECON.otherCabs.length * TN_ECON.cabBonus;
     }
-    TN_ECON.uniCost = firstRunMax(); /* 7*1 + 1 + 2 + 4*1 = 14 */
+    TN_ECON.uniCost = firstRunMax(); /* 7 paying wins *1 + 1 flawless + 2 cheater + 4 cab = 14 (Jun pays the REWIND cheat, not a token) */
 
     var CAST = {
       shin:   { n: '\u014cta Shin',        sub: 'The kid on the cabinet',     pre: 'tn_shinY',   npc: 'tn_shin',   f: 'ryo',  lv: 1.4, ai: 'masher',
@@ -40,6 +40,8 @@
                 line: [['tn_ren', 'No blocking. We go until someone drops.'], ['aoi', 'He never stops coming. Make it count.']] },
       kyoko:  { n: 'Hanamura Ky\u014dko', sub: 'Rival \u00b7 rushdown',      pre: 'tn_kyokoY',  npc: 'tn_kyoko',  f: 'jin',  lv: 2.6, ai: 'rush',
                 line: [['tn_kyoko', 'I don\u2019t start fights. I finish the ones you start.'], ['ryo', 'Then I\u2019ll start this one.']] },
+      jun:    { n: 'Kurosawa \u201cRewind\u201d Jun', sub: 'Semifinal \u00b7 arcade regular', pre: 'tn_junY', npc: 'tn_jun', f: 'nails', lv: 2.7, ai: 'counter', rewind: 1,
+                line: [['tn_jun', 'Semifinal. I\u2019m a regular here. Play me straight \u2014 or as straight as the cabinet allows.'], ['aoi', 'He sounds pleased with himself.'], ['ryo', 'Then we\u2019ll see what the cabinet allows.']] },
       max:    { n: 'Arisaka J\u014d \u201cMAX\u201d', sub: 'The cheater',   pre: 'tn_maxY',    npc: 'tn_max',    f: 'ryo',  lv: 3.0, ai: 'rush', cheat: 1,
                 line: [['tn_max', 'Cute bracket. I\u2019m in, and I don\u2019t play fair.'], ['aoi', 'He\u2019s cheating. Call it when you see it.'], ['ryo', 'I\u2019ll beat him anyway.']],
                 win:  [['tn_max', 'Lucky. The machine is crooked, not me.'], ['aoi', 'The machine was fine. You weren\u2019t.']] }
@@ -120,6 +122,7 @@
 
     function payoutFor(id, flawless, won) {
       if (!won) return 0;
+      if (id === 'jun') return 0; /* prize is the REWIND cheat, not tokens; keeps first-run max at 14 */
       var n = TN_ECON.win;
       if (id === 'max') n += TN_ECON.cheater;
       var s = st();
@@ -150,7 +153,7 @@
       function go() {
         try { if (W.ryo) { W.ryo.v = 0; W.path = []; } } catch (e) {}
         stepAside('fighter');
-        var cfg = { me: 'ryo', foe: C.f, lv: C.lv, title: 'VS ' + C.n.toUpperCase(), ai: C.ai, dbl: C.cheat ? 'e' : '' };
+        var cfg = { me: 'ryo', foe: C.f, lv: C.lv, title: 'VS ' + C.n.toUpperCase(), ai: C.ai, dbl: C.cheat ? 'e' : '', rw: C.rewind ? 'e' : '', tn: id };
         X.cabPlay('fighter', {
           hh: cfg,
           canAgain: function () { return false; },
@@ -161,12 +164,16 @@
             var fl = !!(res.flawless || (res.tally && res.tally.some && res.tally.some(function (b) { return /Rounds dropped 0/.test(String(b[0] || '')) && (b[1] | 0) > 0; })));
             if (res.quit) return { best: 0, tokens: 0, note: 'Walked away', medal: 0 };
             var out = afterFight(id, won, fl) || { tokens: 0 };
-            return { best: res.score | 0, tokens: out.tokens | 0, note: won ? (C.n + (fl ? ' \u00b7 flawless' : ' \u00b7 win')) : 'Lost', medal: won ? 3 : 0, tn: 1 };
+            return { best: res.score | 0, tokens: out.tokens | 0, note: won ? (C.n + (fl ? ' \u00b7 flawless' : ' \u00b7 win')) : 'Lost', medal: won ? 3 : 0, tn: 1, junWin: !!(won && id === 'jun') };
           },
           onClose: function (res, again) {
             try { if (root.AUDIO && root.AUDIO.music) root.AUDIO.music('ck_surf'); } catch (eM) {}
             try { if (P.resetPaint) P.resetPaint('gc'); if (typeof paintRoom === 'function') paintRoom(); } catch (eP) {}
             stepBack();
+            if (res && res.junWin) {
+              junConfront();
+              return;
+            }
             if (res && res.tn && (res.tokens | 0) > 0) {
               var nxt = cur(), lines = (CAST[id] && CAST[id].win) || [];
               if (nxt) lines = lines.concat([['', '<p class="dim">Tokens: ' + have() + ' \u25ce. ' + nxt.n + ' steps up to the cabinet.</p>']]);
@@ -299,6 +306,30 @@
     }
 
     /* ---------- hooks ---------- */
+
+    function junConfront() {
+      var Ch = root.FFF_CHEATS, p = (Ch && Ch.path && Ch.path()) || 'balanced';
+      var aoi = (Ch && Ch.aoiLine && Ch.aoiLine('get')) || 'Just don\u2019t let it change you, Ryo.';
+      var lines = [
+        ['ryo', 'We saw the flicker.'],
+        ['aoi', 'Relax. We won\u2019t tell. But you owe us.'],
+        ['tn_jun', 'Heh. Takes one to know one.'],
+        ['aoi', aoi]
+      ];
+      function card() {
+        try {
+          if (Ch && Ch.hhCheatCard) Ch.hhCheatCard('rw');
+        } catch (eC) {}
+      }
+      try {
+        if (typeof talk === 'function') {
+          if (typeof lockIn === 'function') lockIn(1);
+          talk(lines, function () { if (typeof lockIn === 'function') lockIn(0); card(); });
+        } else card();
+      } catch (eL) { card(); }
+      evT('jun:confront:' + p);
+    }
+
     function hookCabPlay() {
       var X = Xarc(); if (!X || !X.cabPlay || X._tnHh) return;
       var orig = X.cabPlay;
@@ -398,6 +429,7 @@
       hookNg();
       hookTokOf();
       hookCabPlay();
+      try { if (root.FFF_CHEATS && root.FFF_CHEATS.hookFactory) root.FFF_CHEATS.hookFactory(); } catch (eRw) {}
       hookP6();
       hookHhTourney();
       evT('boot:' + TN_ECON.uniCost);
@@ -405,7 +437,7 @@
 
     root.FFF_TN = {
       ECON: TN_ECON, firstRunMax: firstRunMax, store: store, have: have, addTok: addTok, spend: spend,
-      CAST: CAST, cur: cur, curId: curId, playNext: playNext, shouldIntercept: shouldIntercept,
+      CAST: CAST, cur: cur, curId: curId, playNext: playNext, shouldIntercept: shouldIntercept, junConfront: junConfront, store: store, payoutFor: payoutFor, firstRunMax: firstRunMax,
       payoutFor: payoutFor, otherCabEnd: otherCabEnd, seat: seat, stepAside: stepAside, stepBack: stepBack,
       boot: boot, ev: evT
     };

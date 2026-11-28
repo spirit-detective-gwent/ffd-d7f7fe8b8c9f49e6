@@ -37981,19 +37981,19 @@ var GINKO = (function () {
 
     /* ---------- economy (the only place payouts and UNI_COST are defined) ---------- */
     var TN_ECON = {
-      win: 1,            /* each of the 7 tournament wins (Shin, Takeru, 4 rivals, MAX) */
+      win: 1,            /* each token-paying tournament win (Shin, Takeru, 4 rivals, MAX). Jun's prize is REWIND, not a token. */
       flawless: 1,       /* once, if the run records at least one flawless tournament win (max path always gets this) */
       cheater: 2,        /* extra on beating MAX, on top of the regular win */
       cabBonus: 1,       /* one-time token from each of the 4 non-fighter cabinets */
       otherCabs: ['shooter', 'ember', 'gun', 'street'],
-      bracket: ['shin', 'takeru', 'nene', 'gan', 'ren', 'kyoko', 'max'],
+      bracket: ['shin', 'takeru', 'nene', 'gan', 'ren', 'kyoko', 'jun', 'max'], /* jun = semifinal, prize is REWIND */
       uniCost: 0         /* filled by firstRunMax(); also written onto S2P6.UNI_COST */
     };
     function firstRunMax() {
-      var fights = TN_ECON.bracket.length;
+      var fights = TN_ECON.bracket.filter(function (id) { return id !== 'jun'; }).length;
       return fights * TN_ECON.win + TN_ECON.flawless + TN_ECON.cheater + TN_ECON.otherCabs.length * TN_ECON.cabBonus;
     }
-    TN_ECON.uniCost = firstRunMax(); /* 7*1 + 1 + 2 + 4*1 = 14 */
+    TN_ECON.uniCost = firstRunMax(); /* 7 paying wins *1 + 1 flawless + 2 cheater + 4 cab = 14 (Jun pays the REWIND cheat, not a token) */
 
     var CAST = {
       shin:   { n: '\u014cta Shin',        sub: 'The kid on the cabinet',     pre: 'tn_shinY',   npc: 'tn_shin',   f: 'ryo',  lv: 1.4, ai: 'masher',
@@ -38010,6 +38010,8 @@ var GINKO = (function () {
                 line: [['tn_ren', 'No blocking. We go until someone drops.'], ['aoi', 'He never stops coming. Make it count.']] },
       kyoko:  { n: 'Hanamura Ky\u014dko', sub: 'Rival \u00b7 rushdown',      pre: 'tn_kyokoY',  npc: 'tn_kyoko',  f: 'jin',  lv: 2.6, ai: 'rush',
                 line: [['tn_kyoko', 'I don\u2019t start fights. I finish the ones you start.'], ['ryo', 'Then I\u2019ll start this one.']] },
+      jun:    { n: 'Kurosawa \u201cRewind\u201d Jun', sub: 'Semifinal \u00b7 arcade regular', pre: 'tn_junY', npc: 'tn_jun', f: 'nails', lv: 2.7, ai: 'counter', rewind: 1,
+                line: [['tn_jun', 'Semifinal. I\u2019m a regular here. Play me straight \u2014 or as straight as the cabinet allows.'], ['aoi', 'He sounds pleased with himself.'], ['ryo', 'Then we\u2019ll see what the cabinet allows.']] },
       max:    { n: 'Arisaka J\u014d \u201cMAX\u201d', sub: 'The cheater',   pre: 'tn_maxY',    npc: 'tn_max',    f: 'ryo',  lv: 3.0, ai: 'rush', cheat: 1,
                 line: [['tn_max', 'Cute bracket. I\u2019m in, and I don\u2019t play fair.'], ['aoi', 'He\u2019s cheating. Call it when you see it.'], ['ryo', 'I\u2019ll beat him anyway.']],
                 win:  [['tn_max', 'Lucky. The machine is crooked, not me.'], ['aoi', 'The machine was fine. You weren\u2019t.']] }
@@ -38090,6 +38092,7 @@ var GINKO = (function () {
 
     function payoutFor(id, flawless, won) {
       if (!won) return 0;
+      if (id === 'jun') return 0; /* prize is the REWIND cheat, not tokens; keeps first-run max at 14 */
       var n = TN_ECON.win;
       if (id === 'max') n += TN_ECON.cheater;
       var s = st();
@@ -38120,7 +38123,7 @@ var GINKO = (function () {
       function go() {
         try { if (W.ryo) { W.ryo.v = 0; W.path = []; } } catch (e) {}
         stepAside('fighter');
-        var cfg = { me: 'ryo', foe: C.f, lv: C.lv, title: 'VS ' + C.n.toUpperCase(), ai: C.ai, dbl: C.cheat ? 'e' : '' };
+        var cfg = { me: 'ryo', foe: C.f, lv: C.lv, title: 'VS ' + C.n.toUpperCase(), ai: C.ai, dbl: C.cheat ? 'e' : '', rw: C.rewind ? 'e' : '', tn: id };
         X.cabPlay('fighter', {
           hh: cfg,
           canAgain: function () { return false; },
@@ -38131,12 +38134,16 @@ var GINKO = (function () {
             var fl = !!(res.flawless || (res.tally && res.tally.some && res.tally.some(function (b) { return /Rounds dropped 0/.test(String(b[0] || '')) && (b[1] | 0) > 0; })));
             if (res.quit) return { best: 0, tokens: 0, note: 'Walked away', medal: 0 };
             var out = afterFight(id, won, fl) || { tokens: 0 };
-            return { best: res.score | 0, tokens: out.tokens | 0, note: won ? (C.n + (fl ? ' \u00b7 flawless' : ' \u00b7 win')) : 'Lost', medal: won ? 3 : 0, tn: 1 };
+            return { best: res.score | 0, tokens: out.tokens | 0, note: won ? (C.n + (fl ? ' \u00b7 flawless' : ' \u00b7 win')) : 'Lost', medal: won ? 3 : 0, tn: 1, junWin: !!(won && id === 'jun') };
           },
           onClose: function (res, again) {
             try { if (root.AUDIO && root.AUDIO.music) root.AUDIO.music('ck_surf'); } catch (eM) {}
             try { if (P.resetPaint) P.resetPaint('gc'); if (typeof paintRoom === 'function') paintRoom(); } catch (eP) {}
             stepBack();
+            if (res && res.junWin) {
+              junConfront();
+              return;
+            }
             if (res && res.tn && (res.tokens | 0) > 0) {
               var nxt = cur(), lines = (CAST[id] && CAST[id].win) || [];
               if (nxt) lines = lines.concat([['', '<p class="dim">Tokens: ' + have() + ' \u25ce. ' + nxt.n + ' steps up to the cabinet.</p>']]);
@@ -38269,6 +38276,30 @@ var GINKO = (function () {
     }
 
     /* ---------- hooks ---------- */
+
+    function junConfront() {
+      var Ch = root.FFF_CHEATS, p = (Ch && Ch.path && Ch.path()) || 'balanced';
+      var aoi = (Ch && Ch.aoiLine && Ch.aoiLine('get')) || 'Just don\u2019t let it change you, Ryo.';
+      var lines = [
+        ['ryo', 'We saw the flicker.'],
+        ['aoi', 'Relax. We won\u2019t tell. But you owe us.'],
+        ['tn_jun', 'Heh. Takes one to know one.'],
+        ['aoi', aoi]
+      ];
+      function card() {
+        try {
+          if (Ch && Ch.hhCheatCard) Ch.hhCheatCard('rw');
+        } catch (eC) {}
+      }
+      try {
+        if (typeof talk === 'function') {
+          if (typeof lockIn === 'function') lockIn(1);
+          talk(lines, function () { if (typeof lockIn === 'function') lockIn(0); card(); });
+        } else card();
+      } catch (eL) { card(); }
+      evT('jun:confront:' + p);
+    }
+
     function hookCabPlay() {
       var X = Xarc(); if (!X || !X.cabPlay || X._tnHh) return;
       var orig = X.cabPlay;
@@ -38368,6 +38399,7 @@ var GINKO = (function () {
       hookNg();
       hookTokOf();
       hookCabPlay();
+      try { if (root.FFF_CHEATS && root.FFF_CHEATS.hookFactory) root.FFF_CHEATS.hookFactory(); } catch (eRw) {}
       hookP6();
       hookHhTourney();
       evT('boot:' + TN_ECON.uniCost);
@@ -38375,7 +38407,7 @@ var GINKO = (function () {
 
     root.FFF_TN = {
       ECON: TN_ECON, firstRunMax: firstRunMax, store: store, have: have, addTok: addTok, spend: spend,
-      CAST: CAST, cur: cur, curId: curId, playNext: playNext, shouldIntercept: shouldIntercept,
+      CAST: CAST, cur: cur, curId: curId, playNext: playNext, shouldIntercept: shouldIntercept, junConfront: junConfront, store: store, payoutFor: payoutFor, firstRunMax: firstRunMax,
       payoutFor: payoutFor, otherCabEnd: otherCabEnd, seat: seat, stepAside: stepAside, stepBack: stepBack,
       boot: boot, ev: evT
     };
@@ -38391,6 +38423,484 @@ var GINKO = (function () {
   }
 })();
 /* FFF_TN end */
+
+/* FFF_CHEATS begin */
+/* FFF_CHEATS / REWIND (v6568-tourney, Erik t758u–t761u; hooks compatible with v6568-cheats)
+ * REWIND resets a loss, it does not undo an exchange.
+ * When Ryo's HP hits 0 and Rewind is equipped and unused this run, the match freezes on a
+ * glitchy static frame. A large flickering REWIND button is centred, with a smaller Accept
+ * loss under it. A ~4s countdown then auto-accepts the loss. Both buttons ignore taps for
+ * the first 500ms (same idea as armGuard / ST._leaveGuard) so a panic tap at KO cannot fire
+ * them. Hit areas are at least 44px.
+ * Limit: once per tournament run (SAVE.arcTok.tn.rwUsed). Outside the tournament, once per
+ * session (FFF_CHEATS._sessUsed). Noted in HANDOFF.
+ * Jun, the semifinal, uses Rewind on HIS first loss automatically (flicker tell, then the
+ * same rematch), so the player learns what it does.
+ */
+(function (root) {
+  'use strict';
+  var ARMED = 500, WINDOW = 4000, MIN_HIT = 44;
+  var VHS = 1.15, LABEL = 0.85;
+
+  function evC(k) { try { ev('world:tn:rw:' + k); } catch (e) {} }
+
+  function hhSSafe() {
+    try {
+      if (root.FFF_HH && typeof root.FFF_HH.S === 'function') {
+        var hs = root.FFF_HH.S();
+        if (hs) { if (!hs.cheats) hs.cheats = {}; return hs; }
+      }
+    } catch (e0) {}
+    try {
+      var S = root.SAVE || (root.SAVE = {});
+      var h = S.hh;
+      if (!h || typeof h !== 'object') h = S.hh = {};
+      if (!h.cheats) h.cheats = {};
+      return h;
+    } catch (e) { return { cheats: {} }; }
+  }
+  function tnId() {
+    try { var T = root.FFF_TN; return T && T.curId && T.curId(); } catch (e) { return null; }
+  }
+  function tnStore() {
+    try { return root.FFF_TN && root.FFF_TN.store && root.FFF_TN.store(); } catch (e) { return null; }
+  }
+  function path() {
+    try {
+      var p = root.SAVE && root.SAVE.bond && root.SAVE.bond.path;
+      if (p !== 'fierce' && p !== 'strategic' && p !== 'balanced') {
+        var bn = root.STORY && root.STORY.bond;
+        if (typeof bn === 'function') {
+          var B = bn(root.SAVE);
+          p = B && B.path;
+        } else if (typeof hhPath === 'function') {
+          p = hhPath();
+        }
+      }
+      return p === 'fierce' || p === 'strategic' ? p : 'balanced';
+    } catch (e) { return 'balanced'; }
+  }
+  function inTnMatch(G) {
+    try { return !!(G && G._hh && G._hh.tn); } catch (e) { return false; }
+  }
+  function canPlayerRewind(G) {
+    var h = hhSSafe();
+    if (!h || h.cOn !== 'rw' || !h.cheats.rw) return false;
+    /* only the cabinet-tournament match (cfg.tn set by playNext) spends the run limit;
+       a leftover open bracket must not turn a handheld practice into a tournament use */
+    if (inTnMatch(G)) {
+      var T = tnStore();
+      return !(T && T.tn && T.tn.rwUsed);
+    }
+    return !root.FFF_CHEATS._sessUsed;
+  }
+  function markUsed(G) {
+    if (inTnMatch(G)) {
+      var T = tnStore();
+      if (T && T.tn) T.tn.rwUsed = 1;
+      try { if (typeof save === 'function') save(); } catch (e) {}
+    } else {
+      root.FFF_CHEATS._sessUsed = 1;
+    }
+    evC('used');
+  }
+
+  var GET = {
+    fierce: 'I\'d rather lose clean than win like him.',
+    strategic: 'It\'s a tool. Use it smart, not often.',
+    balanced: 'Just don\'t let it change you, Ryo.'
+  };
+  var USE = {
+    fierce: 'Don\'t make a habit of that.',
+    strategic: 'Smart. That\'s what it\'s for.',
+    balanced: 'Just this once, Ryo. Please.'
+  };
+  function aoiLine(kind) {
+    var t = (kind === 'get' ? GET : USE)[path()] || (kind === 'get' ? GET.balanced : USE.balanced);
+    evC('aoi:' + kind + ':' + path());
+    return t;
+  }
+
+  /* ---- CHEAT ACQUIRED card (same #gfind popup as v6568-cheats) ---- */
+  var CHEATS = {
+    dbl: { n: 'DOUBLE SHOT', fx: 'Fire your special once before it\u2019s fully charged.', how: 'Once per match \u00b7 bar 30%+ \u00b7 press A + B together' },
+    rw:  { n: 'REWIND', fx: 'When you would lose, rewind the cabinet and rematch from full health \u2014 once.', how: 'Once per tournament run \u00b7 outside, once per session \u00b7 at KO' }
+  };
+  var CART = '<svg class="hh-cart" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="6" width="40" height="52" rx="5" fill="#4a4658" stroke="#14101c" stroke-width="3"/><path d="M12 14h40" stroke="#14101c" stroke-width="3"/><rect x="18" y="20" width="28" height="22" rx="3" fill="#f2b632" stroke="#14101c" stroke-width="2.5"/><rect x="21" y="23" width="22" height="9" fill="#9bbc0f" stroke="#14101c" stroke-width="1.5"/><text x="32" y="38.5" text-anchor="middle" font-family="system-ui" font-weight="900" font-size="6.5" fill="#2a1c00">RW</text><rect x="20" y="49" width="24" height="9" fill="#d8b24a" stroke="#14101c" stroke-width="2"/><path d="M24 49v9M28 49v9M32 49v9M36 49v9M40 49v9" stroke="#14101c" stroke-width="1.2"/><circle cx="46" cy="10" r="1.6" fill="#7aff9a"/></svg>';
+
+  function ensureTable() {
+    var T = root.HH_CHEATS || CHEATS;
+    if (!T.rw) T.rw = CHEATS.rw;
+    if (!T.dbl) T.dbl = CHEATS.dbl;
+    root.HH_CHEATS = T;
+    return T;
+  }
+
+  function hhCheatCard(id, then) {
+    ensureTable();
+    var C = root.HH_CHEATS[id], h = hhSSafe();
+    if (!C) { if (then) then(); return false; }
+    h.cheats[id] = 1;
+    if (h.gl) h.gl.card = id;
+    try { if (typeof save === 'function') save(); } catch (eS) {}
+    var WW = root.W || (root.W = {});
+    try { WW.dlg = true; WW.path = []; } catch (eW) {}
+    try { if (typeof stickEnd === 'function') stickEnd(); } catch (e0) {}
+    var o = (typeof gfindEl === 'function') ? gfindEl() : document.getElementById('gfind');
+    if (!o) { if (then) then(); return false; }
+    WW.gfind = { cheat: id };
+    WW.gfindThen = then || null;
+    o.setAttribute('aria-label', 'Cheat acquired');
+    var cur = h.cOn && h.cOn !== id && root.HH_CHEATS[h.cOn] ? root.HH_CHEATS[h.cOn].n : '';
+    o.innerHTML = '<div class="gf-dim"></div><div class="gf-pool"></div><div class="gf-icon" id="gfIcon">' + CART + '</div><div class="gf-stack"><div class="gf-copy"><span class="gf-tag">CHEAT ACQUIRED</span><b class="gf-name">' + C.n + '</b><span class="gf-fx">' + C.fx + '</span></div>' +
+      '<div class="gf-acts"><button type="button" class="gf-hot" data-a="load">Load into Handheld</button><button type="button" class="gf-sub" data-a="save">Save to Cartridge Case</button><span class="gf-hint">' + C.how + (cur ? ' \u00b7 replaces ' + cur : '') + '</span></div></div><div class="gf-bagline" id="hhBagline"></div>';
+    o.className = 'on';
+    evC('card:' + id);
+    o.querySelectorAll('button').forEach(function (b) {
+      b.onclick = function (e) {
+        if (e && e.stopPropagation) e.stopPropagation();
+        var WW2 = root.W || (root.W = {});
+        if (WW2.gfind && WW2.gfind.lock) return;
+        if (!WW2.gfind) WW2.gfind = { cheat: id };
+        WW2.gfind.lock = 1;
+        var load = b.getAttribute('data-a') === 'load', hs = hhSSafe();
+        if (load) hs.cOn = id; /* save: leave cOn as-is unless it was this id already empty */
+        if (!load && hs.cOn === id) hs.cOn = '';
+        if (load && hs.cOn !== id) hs.cOn = id;
+        try { if (typeof save === 'function') save(); } catch (e2) {}
+        var bl = document.getElementById('hhBagline');
+        if (bl) bl.textContent = load ? 'Loaded into Handheld' : 'Saved to Cartridge Case';
+        o.classList.add('bag'); o.classList.add('hhdone');
+        evC('card:' + id + ':' + (load ? 'load' : 'save'));
+        var to = root.FFF_NATIVE_TO || setTimeout;
+        to(function () { if (typeof gfindClose === 'function') gfindClose(); }, 750);
+      };
+    });
+    return true;
+  }
+
+  /* ---- glitch flicker tell (same language as v6568-cheats dsFx / Glitch) ---- */
+  function flicker(g, F, t, k) {
+    if (!F) return;
+    var sd = Math.floor(t * 22), cv = g.canvas, x0 = Math.round(F.x - 46), y0 = Math.round(F.y - 150), w = 92, h = 156;
+    for (var i = 0; i < 7; i++) {
+      var sy = y0 + ((i * 37 + sd * 13) % Math.max(8, h - 8)), sh = 3 + ((i * 5 + sd) % 8), off = (((sd + i * 7) % 5) - 2) * 9 * (0.4 + k);
+      try { g.drawImage(cv, x0, sy, w, sh, x0 + off, sy, w, sh); } catch (eG) {}
+      g.fillStyle = i % 2 ? 'rgba(0,255,230,' + 0.3 * k + ')' : 'rgba(255,40,140,' + 0.3 * k + ')';
+      g.fillRect(x0 + off, sy, w, sh);
+    }
+    g.fillStyle = 'rgba(0,0,0,' + (0.3 * k) + ')';
+    for (var y = y0; y < y0 + h; y += 3) g.fillRect(x0, y, w, 1);
+    try { if (typeof otxt === 'function') { /* may be out of scope */ } } catch (eO) {}
+    g.fillStyle = '#ff5ac8';
+    g.font = 'bold 12px sans-serif';
+    g.textAlign = 'center';
+    g.fillText('CHEAT CODE?!', F.x, F.y - 172 - (1 - k) * 6);
+  }
+
+  function hostOf(g) {
+    var cv = g && g.canvas;
+    if (!cv) return document.getElementById('world') || document.body;
+    var hh = document.getElementById('j6hh');
+    if (hh) return hh;
+    return cv.parentNode || cv;
+  }
+  function lastCtx(st) {
+    if (st && st._lastG) return st._lastG;
+    var hh = document.getElementById('j6hh');
+    var cv = (hh && hh.querySelector('canvas')) || document.querySelector('#j6hh canvas');
+    return (cv && cv.getContext('2d')) || null;
+  }
+
+  function attach(G) {
+    if (!G || G._rwHook) return G;
+    G._rwHook = 1;
+    var st = { mode: null, t0: 0, snap: null, who: null, host: null, el: null };
+    G._rw = st;
+
+    function pe() { try { return G._pe ? G._pe() : null; } catch (e) { return null; } }
+    function getE() { var a = pe(); return a && a[1]; }
+    function getP() { var a = pe(); return a && a[0]; }
+
+    var rawStep = G.step, rawDraw = G.draw, rawTap = G.tap, rawCont = G.cont, rawStart = G.start, rawReset = G.resetCtrl;
+
+    function dropPrompt() {
+      if (st.el && st.el.parentNode) st.el.parentNode.removeChild(st.el);
+      st.el = null;
+    }
+
+    function freezeSnap(g) {
+      try {
+        var cv = g.canvas, o = document.createElement('canvas');
+        o.width = cv.width; o.height = cv.height;
+        o.getContext('2d').drawImage(cv, 0, 0);
+        st.snap = o;
+      } catch (e) { st.snap = null; }
+    }
+
+    function staticBlit(g, t) {
+      var cv = g.canvas, W = cv.width, H = cv.height;
+      if (st.snap) {
+        try { g.drawImage(st.snap, 0, 0, W, H); } catch (e0) {}
+      }
+      var sd = Math.floor(t * 18);
+      g.fillStyle = 'rgba(0,0,0,0.18)';
+      for (var y = 0; y < H; y += 3) g.fillRect(0, y, W, 1);
+      for (var i = 0; i < 8; i++) {
+        var sy = ((i * 47 + sd * 11) % Math.max(8, H - 6)), sh = 2 + (i % 5), off = (((sd + i * 5) % 7) - 3) * 6;
+        try { g.drawImage(cv, 0, sy, W, sh, off, sy, W, sh); } catch (e1) {}
+        g.fillStyle = i % 2 ? 'rgba(0,255,230,0.12)' : 'rgba(255,40,140,0.12)';
+        g.fillRect(off, sy, W, sh);
+      }
+    }
+
+    function vhsBlit(g, t, k) {
+      var cv = g.canvas, W = cv.width, H = cv.height;
+      if (st.snap) { try { g.drawImage(st.snap, 0, 0, W, H); } catch (e0) {} }
+      var sh = Math.max(2, Math.round(H * 0.08));
+      var y = ((1 - k) * (H + sh) - sh) | 0;
+      try { g.drawImage(cv, 0, Math.max(0, y), W, sh, ((Math.sin(t * 40) * 14) | 0), Math.max(0, y), W, sh); } catch (e1) {}
+      g.fillStyle = 'rgba(255,255,255,' + (0.12 + 0.2 * k) + ')';
+      g.fillRect(0, Math.max(0, y), W, sh);
+      g.fillStyle = 'rgba(0,0,0,0.25)';
+      for (var yy = 0; yy < H; yy += 2) g.fillRect(0, yy, W, 1);
+      g.fillStyle = '#fff';
+      g.font = 'bold 18px sans-serif';
+      g.textAlign = 'center';
+      if (k < 0.35) g.fillText('SIGNAL LOST \u2014 REMATCH!', W / 2, H * 0.42);
+    }
+
+    function armButtons(el, onGo, onLoss) {
+      var t0 = performance.now();
+      st.t0 = t0;
+      evC('arm');
+      /* full-size catcher, same idea as armGuard: swallow the KO tap and the next 500ms */
+      var catcher = document.createElement('div');
+      catcher.setAttribute('aria-hidden', 'true');
+      catcher.style.cssText = 'position:absolute;inset:0;z-index:3;background:transparent;touch-action:none;-webkit-tap-highlight-color:transparent;';
+      function eat(e) { if (e.stopPropagation) e.stopPropagation(); if (e.cancelable) e.preventDefault(); }
+      ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend'].forEach(function (evn) {
+        catcher.addEventListener(evn, eat, evn.indexOf('touch') === 0 ? { capture: true, passive: false } : true);
+      });
+      el.appendChild(catcher);
+      var go = el.querySelector('[data-rw="go"]'), loss = el.querySelector('[data-rw="loss"]');
+      function ready() {
+        if (catcher.parentNode) catcher.parentNode.removeChild(catcher);
+        evC('armed');
+      }
+      setTimeout(ready, ARMED);
+      function gated(fn) {
+        return function (e) {
+          if (e && e.stopPropagation) e.stopPropagation();
+          if (e && e.cancelable) e.preventDefault();
+          if (performance.now() < t0 + ARMED) { evC('guard'); return; }
+          fn();
+        };
+      }
+      if (go) go.addEventListener('click', gated(onGo));
+      if (loss) loss.addEventListener('click', gated(onLoss));
+    }
+
+    function showPrompt(g) {
+      dropPrompt();
+      var host = hostOf(g);
+      try { var cs = getComputedStyle(host); if (cs.position === 'static') host.style.position = 'relative'; } catch (eP) {}
+      var el = document.createElement('div');
+      el.id = 'rwPrompt';
+      el.setAttribute('role', 'dialog');
+      el.setAttribute('aria-label', 'Rewind');
+      el.style.cssText = 'position:absolute;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:auto;font-family:system-ui,sans-serif;';
+      el.innerHTML = '<style>' +
+        '@keyframes rwFlick{0%,100%{opacity:1;filter:none}40%{opacity:.55;filter:hue-rotate(40deg)}70%{opacity:1;filter:hue-rotate(-20deg)}}' +
+        '#rwPrompt .rw-go{min-width:200px;min-height:56px;padding:10px 22px;font-size:28px;font-weight:900;letter-spacing:.12em;color:#fff;background:#e11d74;border:3px solid #fff;border-radius:12px;animation:rwFlick .28s steps(2) infinite;cursor:pointer;z-index:2}' +
+        '#rwPrompt .rw-loss{min-width:132px;min-height:44px;margin-top:14px;padding:8px 16px;font-size:14px;font-weight:700;color:#f2e8f0;background:rgba(12,8,16,.82);border:1px solid rgba(255,255,255,.45);border-radius:10px;cursor:pointer;z-index:2}' +
+        '#rwPrompt .rw-count{margin-top:16px;font-size:18px;font-weight:800;color:#7aff9a;letter-spacing:.08em;z-index:2}' +
+        '</style>' +
+        '<button type="button" class="rw-go" data-rw="go">REWIND</button>' +
+        '<button type="button" class="rw-loss" data-rw="loss">Accept loss</button>' +
+        '<div class="rw-count" data-rw="count">4</div>';
+      host.appendChild(el);
+      st.el = el; st.host = host;
+      armButtons(el, accept, decline);
+    }
+
+    function tickCount() {
+      if (!st.el) return;
+      var left = Math.max(0, WINDOW - (performance.now() - st.t0));
+      var n = st.el.querySelector('[data-rw="count"]');
+      if (n) n.textContent = String(Math.ceil(left / 1000));
+      if (left <= 0) decline();
+    }
+
+    function accept() {
+      if (st.mode !== 'prompt') return;
+      dropPrompt();
+      st.mode = 'vhs'; st.t0 = performance.now(); st.who = 'p';
+      markUsed(G);
+      evC('accept');
+      try { if (typeof tone === 'function') { tone(140, performance.now() / 1000, 0.2, 'sawtooth', 0.05); tone(90, performance.now() / 1000 + 0.1, 0.3, 'sawtooth', 0.05); } } catch (eT) {}
+    }
+    function decline() {
+      if (st.mode !== 'prompt') return;
+      dropPrompt();
+      st.mode = null; st.done = 1;
+      evC('decline');
+    }
+
+    function beginJun(g) {
+      st.mode = 'junTell'; st.t0 = performance.now(); st.doneJun = 1;
+      evC('jun');
+      freezeSnap(g);
+      try { if (typeof tone === 'function') { tone(140, performance.now() / 1000, 0.2, 'sawtooth', 0.05); tone(1700, performance.now() / 1000 + 0.05, 0.06, 'square', 0.04); } } catch (eT) {}
+    }
+    function beginPrompt(g) {
+      st.mode = 'prompt'; st.t0 = performance.now(); st.done = 0;
+      freezeSnap(g);
+      showPrompt(g);
+      evC('prompt');
+    }
+
+    function afterVhs() {
+      st.mode = 'label'; st.t0 = performance.now();
+      evC('rematch');
+    }
+    function doRematch() {
+      st.mode = null; st.snap = null;
+      dropPrompt();
+      try { if (typeof rawCont === 'function') rawCont(); } catch (e) {}
+      /* Aoi's short line, on the next intro / pre */
+      if (st.who === 'p') {
+        try { evC('say:' + aoiLine('use')); } catch (e2) {}
+      }
+    }
+
+    G.step = function (dt) {
+      if (st.mode === 'prompt') { tickCount(); return; }
+      if (st.mode === 'vhs') {
+        if (performance.now() - st.t0 > VHS * 1000) afterVhs();
+        return;
+      }
+      if (st.mode === 'label' || st.mode === 'junTell') {
+        var hold = st.mode === 'junTell' ? 0.7 : LABEL;
+        if (performance.now() - st.t0 > hold * 1000) {
+          if (st.mode === 'junTell') { st.mode = 'vhs'; st.t0 = performance.now(); evC('jun:vhs'); }
+          else doRematch();
+        }
+        return;
+      }
+      var ph0;
+      try { ph0 = G.phase && G.phase(); } catch (e0) { ph0 = null; }
+      var r = rawStep(dt);
+      var ph;
+      try { ph = G.phase && G.phase(); } catch (e1) { ph = null; }
+      if (ph === 'ko' && ph0 !== 'ko') {
+        var P = getP(), E = getE();
+        if (E && E.hp <= 0 && (E.rw || (G._hh && String(G._hh.rw || '').indexOf('e') >= 0)) && !st.doneJun) {
+          beginJun(lastCtx(st));
+          return;
+        }
+        if (P && P.hp <= 0 && canPlayerRewind(G)) {
+          beginPrompt(lastCtx(st));
+          return;
+        }
+      }
+      return r;
+    };
+
+    G.draw = function (g, t) {
+      st._lastG = g;
+      if (st.mode === 'prompt' || st.mode === 'junTell') {
+        if (!st.snap) { rawDraw(g, t); freezeSnap(g); }
+        staticBlit(g, t);
+        if (st.mode === 'junTell') {
+          var E = getE(); if (E) flicker(g, E, t, 1);
+        }
+        return;
+      }
+      if (st.mode === 'vhs' || st.mode === 'label') {
+        var k = Math.min(1, (performance.now() - st.t0) / (st.mode === 'vhs' ? VHS * 1000 : LABEL * 1000));
+        vhsBlit(g, t, st.mode === 'label' ? 1 : k);
+        if (st.mode === 'label') {
+          var cv = g.canvas;
+          g.fillStyle = '#fff';
+          g.font = 'bold 20px sans-serif';
+          g.textAlign = 'center';
+          g.fillText('SIGNAL LOST \u2014 REMATCH!', cv.width / 2, cv.height * 0.42);
+        }
+        return;
+      }
+      rawDraw(g, t);
+    };
+
+    if (rawTap) G.tap = function (x, y, id) {
+      if (st.mode) return; /* prompt uses DOM buttons; ignore canvas taps */
+      return rawTap(x, y, id);
+    };
+    if (rawCont) G.cont = function () { var r = rawCont.apply(this, arguments); stampHH(G); return r; };
+    if (rawStart) G.start = function () { var r = rawStart.apply(this, arguments); stampHH(G); return r; };
+    if (rawReset) G.resetCtrl = function () {
+      var r = rawReset.apply(this, arguments);
+      if (G._rawStep) { rawStep = G._rawStep; G.step = G.step; } /* keep our wrapper */
+      return r;
+    };
+    /* expose a restart the tests can call */
+    G._rwAccept = accept;
+    G._rwDecline = decline;
+    return G;
+  }
+
+  function stampHH(G) {
+    try {
+      var a = G._pe && G._pe(); if (!a) return;
+      var E = a[1], HH = G._hh;
+      if (E && HH && String(HH.rw || '').indexOf('e') >= 0) E.rw = 1;
+    } catch (e) {}
+  }
+
+  function hookFactory() {
+    var A = root.FFF_S2ARC;
+    if (!A || !A.GAMES || typeof A.GAMES.fighter !== 'function' || A.GAMES.fighter._rw) return;
+    var orig = A.GAMES.fighter;
+    A.GAMES.fighter = function (K, C) {
+      var G = orig.apply(this, arguments);
+      if (G) {
+        try { G._hh = C && C.hh; } catch (e) {}
+        attach(G);
+        stampHH(G);
+      }
+      return G;
+    };
+    A.GAMES.fighter._rw = 1;
+  }
+
+  function boot() {
+    ensureTable();
+    hookFactory();
+  }
+  if (root.FFF_S2ARC) boot();
+  else if (root.document) root.document.addEventListener('DOMContentLoaded', boot);
+
+  root.FFF_CHEATS = {
+    canPlayerRewind: canPlayerRewind,
+    markUsed: markUsed,
+    path: path,
+    aoiLine: aoiLine,
+    hhCheatCard: hhCheatCard,
+    hookFactory: hookFactory,
+    attach: attach,
+    ARMED: ARMED,
+    WINDOW: WINDOW,
+    MIN_HIT: MIN_HIT,
+    GET: GET,
+    USE: USE,
+    CHEATS: CHEATS,
+    _sessUsed: false,
+    ev: evC
+  };
+  try { evC('boot'); } catch (eB) {}
+})(typeof window !== 'undefined' ? window : this);
+
+/* FFF_CHEATS end */
 
 /* FFF_GANGS begin */
 /* v6.5.63 FFF_GANGS (ch2-gangs): the Ch2 gangs redrawn in-engine with tools/yk (specs ksJin2, ksBouncer2, ksSuit2, ksRun2, sabu2,
@@ -60530,7 +61040,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
     if (HHP) HHP.kill(true);
     var prev = { paused: W.paused, dlg: W.dlg }, h = hhS(), me = o.me || h.sel, mb = hhBoost(hhStars(me)), eb = hhBoost(o.foeSt || 1);
     var mid = 0, t = 0, st = 'boot', stT = 0, done = false, res = null, last = performance.now(), raf = 0;
-    var cfg = { me: me, foe: o.foe, lv: Math.max(0, ((o.foeSt || 1) - 1) * 1.6), pk: mb.k, ph: mb.h, ps: mb.s, ek: eb.k, eh: eb.h, es: eb.s, dbl: o.dbl || '', ai: o.ai || '', title: o.title || 'VS CPU',
+    var cfg = { me: me, foe: o.foe, lv: Math.max(0, ((o.foeSt || 1) - 1) * 1.6), pk: mb.k, ph: mb.h, ps: mb.s, ek: eb.k, eh: eb.h, es: eb.s, dbl: o.dbl || '', rw: o.rw || '', ai: o.ai || '', title: o.title || 'VS CPU',
       on: function (k) { if (k === 'super' && o.ch && !mid) midSay('super'); } };
     var C = Object.create(A.CABS.fighter); C.hh = cfg;
     var G = A.GAMES.fighter(A.K, C); G.in = G.in || {};
@@ -60665,8 +61175,8 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
     function start(wg) { hhChallenge(id, wg | 0); }
     function walk(wg) { if (ex && ex.length) scene(null, hhLines(ex), function () { start(wg); }); else start(wg); }
     if (rem && hhBetMax(id) > 0) hhBetAsk(id, walk); else walk(0); }
-  function hhChallenge(id, wg) { var h = hhS(), C = HH_CH[id], first = !h.beat[id], me = h.sel, dbl = (h.cOn === 'dbl' && h.cheats.dbl ? 'p' : '') + (C.cheat ? 'e' : ''); wg = first ? 0 : Math.min(wg | 0, hhBetMax(id));
-    hhPlay({ foe: C.f, foeSt: C.st, me: me, ch: id, dbl: dbl, wager: wg, ai: C.ai || '', title: 'VS ' + C.n.toUpperCase(),
+  function hhChallenge(id, wg) { var h = hhS(), C = HH_CH[id], first = !h.beat[id], me = h.sel, dbl = (h.cOn === 'dbl' && h.cheats.dbl ? 'p' : '') + (C.cheat ? 'e' : ''), rw = (h.cOn === 'rw' && h.cheats.rw ? 'p' : '') + (C.rewind ? 'e' : ''); wg = first ? 0 : Math.min(wg | 0, hhBetMax(id));
+    hhPlay({ foe: C.f, foeSt: C.st, me: me, ch: id, dbl: dbl, rw: rw, wager: wg, ai: C.ai || '', title: 'VS ' + C.n.toUpperCase(),
       onResult: function (won) { return hhReward(id, won, first, me, wg); },
       onEnd: function (won, quit, again, played) { W.dlg = true; if (quit) { if (wg && played) { var d = hhSettle(id, false, wg); toast('Forfeit: \u2212\u00a5' + Math.abs(d)); } W.dlg = false; return; } hhAfter(id, won, first); } }); }
   function hhReward(id, won, first, me, wg) { var h = hhS(), C = HH_CH[id], out = []; if (won) h.w = (h.w | 0) + 1; else h.l = (h.l | 0) + 1;
@@ -60723,7 +61233,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
       ['aoi', 'Write our names down. Neatly.', { mood: 'neutral' }]], function () { h.tq = 1; save(); W.dlg = false; hhEv('tq:start'); toast('Journal: The Arcade Tournament'); tagsRebuild(); }); }
   function tagsRebuild() { try { W.tagSig = ''; tagsBuild(); } catch (e) {} }
   function hhPractice() { var h = hhS(), pool = HH_FORDER.filter(function (f) { return f !== h.sel; }), foe = pool[Math.floor(Math.random() * pool.length)];
-    hhPlay({ foe: foe, foeSt: 1.5, me: h.sel, ch: '', dbl: h.cOn === 'dbl' && h.cheats.dbl ? 'p' : '', title: 'VS CPU \u00b7 PRACTICE', again: 1,
+    hhPlay({ foe: foe, foeSt: 1.5, me: h.sel, ch: '', dbl: h.cOn === 'dbl' && h.cheats.dbl ? 'p' : '', rw: h.cOn === 'rw' && h.cheats.rw ? 'p' : '', title: 'VS CPU \u00b7 PRACTICE', again: 1,
       onResult: function (won) { var hs = hhS(); if (won) hs.w = (hs.w | 0) + 1; else hs.l = (hs.l | 0) + 1; save(); return ['Practice \u00b7 no stars, no yen']; },
       onEnd: function (won, quit, again) { if (again) { hhPractice(); return; } if (W.ptab === 'hh') pause('hh'); } }); }
 
@@ -60767,7 +61277,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
       if (a === 'tab') { W.hhTab = b.dataset.v; pause('hh'); return; }
       if (a === 'cpu') { hhPractice(); return; }
       if (a === 'sel') { var h = hhS(); if (h.unl[b.dataset.v]) { h.sel = b.dataset.v; save(); toast('Bringing ' + HH_FIG[h.sel] + '.'); } else toast('Beat its owner to unlock it.'); pause('hh'); return; }
-      if (a === 'cheat') { var h2 = hhS(); if (!h2.cheats[b.dataset.v]) { toast('Locked.'); return; } h2.cOn = h2.cOn === b.dataset.v ? '' : b.dataset.v; save(); toast(h2.cOn ? 'DOUBLE SHOT loads on your next match.' : 'Cheat off.'); pause('hh'); return; } }; }); };
+      if (a === 'cheat') { var h2 = hhS(); if (!h2.cheats[b.dataset.v]) { toast('Locked.'); return; } h2.cOn = h2.cOn === b.dataset.v ? '' : b.dataset.v; save(); var _cn = (window.HH_CHEATS || (window.FFF_CHEATS && window.FFF_CHEATS.CHEATS) || {})[h2.cOn]; toast(h2.cOn && _cn ? (_cn.n + ' loaded into the handheld.') : (h2.cOn ? 'Cheat loaded into the handheld.' : 'Cheat is back in the Cartridge Case.')); pause('hh'); return; } }; }); };
   /* v6568-hhch2: "\u2605N\u00bd / 10" and a thin bar (was a row of five star icons + quarter pips) */
   function hhStarBar(f) { var v = hhStarV(f); return '<span class="sr sx"><b>' + hhStarTxt(v) + '</b> / ' + HH_STAR_MAX + '</span><span class="sb"><u style="width:' + Math.round(100 * v / HH_STAR_MAX) + '%"></u></span>'; }
   function hhChap() { var n = 1; try { n = SAVE.chapter | 0; } catch (e) {} return n >= 2 ? 2 : 1; }
@@ -60780,7 +61290,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
       x += '<h3 class="hh3">Your fighters <small>pick one to bring</small></h3><div class="hh-fg">' + HH_FORDER.map(function (f) { var u = !!h.unl[f], src = HH_ORDER.filter(function (k) { return HH_CH[k].f === f && k !== 'yuto'; })[0], sub;
         if (u) sub = hhStars(f) >= HH_STAR_MAX ? 'max' : hhQ(f) + ' / 4 to \u2605' + (hhStars(f) + 1); else sub = 'Beat ' + (src === 'glitch' && hhFive() < 5 ? '???' : HH_CH[src] ? HH_CH[src].n.split(' ')[1] : '???');
         return '<button type="button" class="hh-f' + (h.sel === f ? ' sel' : '') + (u ? '' : ' lock') + '" data-hh="sel" data-v="' + f + '"><div class="im" style="background-image:url(' + hhFigUrl(f, 120, 112, 0.5, false) + ')"></div><b>' + (u ? HH_FIG[f] : '???') + '</b>' + (u ? hhStarBar(f) : '') + '<small>' + sub + '</small></button>'; }).join('') + '</div>';
-      x += '<button type="button" class="hh-cp" data-hh="tab" data-v="cht"><span class="ic">' + (h.cOn ? 'ON' : '?') + '</span><span><b>Cheat pocket</b><small>' + (h.cheats.dbl ? (h.cOn ? 'DOUBLE SHOT loads on your next match.' : 'DOUBLE SHOT is in the pocket, switched off.') : 'Empty. Shady players carry codes.') + '<br>One cheat per match.</small></span><u>Open</u></button>';
+      x += '<button type="button" class="hh-cp" data-hh="tab" data-v="cht"><span class="ic">' + (h.cOn ? 'ON' : '?') + '</span><span><b>Cartridge Case</b><small>' + (function () { var T = window.HH_CHEATS || (window.FFF_CHEATS && window.FFF_CHEATS.CHEATS) || {}; var id = h.cOn, n = id && T[id] ? T[id].n : ''; if (n) return n + ' is loaded in the handheld.'; var own = Object.keys(h.cheats || {}).filter(function (k) { return h.cheats[k]; }); return own.length ? 'In the case. One cheat slot in the handheld.' : 'Empty. Shady players carry codes.'; })() + '<br>One cheat slot in the handheld.</small></span><u>Open</u></button>';
     } else if (tab === 'riv') {
       var riv = function (k) { var C = HH_CH[k], b = !!h.beat[k], hide = k === 'glitch' && !h.hint && !b, pt = hide ? '' : (typeof dlgPtUrl === 'function' ? dlgPtUrl(C.npc) : '');
         var cc = b ? 'ok' : hide ? 'lk' : 'new', c = b ? '\u2713 Beaten' : hide ? '\ud83d\udd12' : 'NEW', cs = b ? (hhMoney(k) ? 'bet \u00a51\u2013\u00a5' + HH_CAP[k] + '<br>money \u00a5' + hhMoney(k) : 'broke<br>play for fun') : hide ? 'beat the<br>other five' : 'win: \u00bc\u2605';
@@ -60792,10 +61302,12 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
       x += '<p class="hh-note">\u2605 Gold-ringed Talk bubbles are new challengers. ' + (h.hint ? 'K\u014dno waits in the Storehouse Showers.' : 'The fifth student you beat tells you where the sixth one hides.') + '</p>';
     } else {
       x += '<h3 class="hh3" style="display:block">Cheat pocket<small style="display:block;margin-top:3px">Loads when the handheld starts \u00b7 one cheat per match</small></h3><div class="hh-cg">';
-      x += h.cheats.dbl ? '<button type="button" class="hh-c' + (h.cOn === 'dbl' ? ' on' : '') + '" data-hh="cheat" data-v="dbl"><span class="cd">\u2191\u2191\u2193\u2193 B A</span><b>DOUBLE SHOT</b><small>Your special fires twice with no recharge. Won from Glitch K\u014dno. Tap to switch ' + (h.cOn === 'dbl' ? 'off' : 'on') + '.</small></button>'
+      x += h.cheats.dbl ? '<button type="button" class="hh-c' + (h.cOn === 'dbl' ? ' on' : '') + '" data-hh="cheat" data-v="dbl"><span class="cd">\u2191\u2191\u2193\u2193 B A</span><b>DOUBLE SHOT</b><small>Once per match, fire your SUPER before the bar is full. Won from Glitch K\u014dno. <u>' + (h.cOn === 'dbl' ? 'LOADED \u00b7 tap to take out' : 'In the case \u00b7 tap: Load into Handheld') + '</u></small></button>'
         : '<div class="hh-c lk"><span class="cd">? ? ? ?</span><b>Locked</b><small>A shady player carries this one.</small></div>';
-      x += '<div class="hh-c lk"><span class="cd">? ? ? ?</span><b>Locked</b><small>An arcade tournament prize, later</small></div><div class="hh-c lk"><span class="cd">? ? ? ?</span><b>Locked</b><small>Another shady player, somewhere in town</small></div><div class="hh-c lk"><span class="cd">? ? ? ?</span><b>Locked</b><small>The tournament finals</small></div></div>';
-      x += '<div class="hh-cp"><span class="ic">VS</span><span><b>Next match: ' + HH_FIG[h.sel] + ' ' + hhStarTxt(hhStarV(h.sel)) + '</b><small>Cheat: ' + (h.cOn === 'dbl' && h.cheats.dbl ? 'DOUBLE SHOT' : 'none') + '</small></span></div>';
+      x += h.cheats.rw ? '<button type="button" class="hh-c' + (h.cOn === 'rw' ? ' on' : '') + '" data-hh="cheat" data-v="rw"><span class="cd">KO \u00b7 RW</span><b>REWIND</b><small>When you would lose, rewind the cabinet and rematch from full health. Won from Kurosawa Jun. <u>' + (h.cOn === 'rw' ? 'LOADED \u00b7 tap to take out' : 'In the case \u00b7 tap: Load into Handheld') + '</u></small></button>'
+        : '<div class="hh-c lk"><span class="cd">? ? ? ?</span><b>Locked</b><small>An arcade tournament prize, later</small></div>';
+      x += '<div class="hh-c lk"><span class="cd">? ? ? ?</span><b>Locked</b><small>Another shady player, somewhere in town</small></div><div class="hh-c lk"><span class="cd">? ? ? ?</span><b>Locked</b><small>The tournament finals</small></div></div>';
+      x += '<div class="hh-cp"><span class="ic">VS</span><span><b>Next match: ' + HH_FIG[h.sel] + ' ' + hhStarTxt(hhStarV(h.sel)) + '</b><small>Cheat: ' + (h.cOn && (window.HH_CHEATS || (window.FFF_CHEATS && window.FFF_CHEATS.CHEATS) || {})[h.cOn] ? ((window.HH_CHEATS || window.FFF_CHEATS.CHEATS)[h.cOn].n) : 'none') + '</small></span></div>';
       if (h.rumor) x += '<p class="hh-note">\ud83c\udfc6 K\u014dno: heard there\u2019s a tournament at an arcade across town. Real players only.' + (h.tq ? ' (Journal: The Arcade Tournament)' : '') + '</p>';
     }
     return x; }

@@ -13,6 +13,14 @@ Full rules, story and process: see the handoff doc Ernest shared (FoxFireFist_Ha
 
 ### 2026-11-28 — executor (Grok Bot) — v6568-tourney (not merged, not published)
 
+#### Rewind cheat + Jun semifinal (Erik t758u / t760u / t761u)
+
+- **Kurosawa “Rewind” Jun** sits in the **semifinal** slot (`TN_ECON.bracket` … kyoko, jun, max). His prize is the REWIND cheat, **not** a token, so `firstRunMax()` / `UNI_COST` stay **14**. Own art: `world/tn_junY_{walk,idle,map,fig}.webp`, `portraits/tn_jun_neutral.webp`. Previews held at `/workspace/v6568/review_tourney/jun/` for the batch.
+- **REWIND resets a loss** (it does not undo an exchange). When Ryo’s HP hits 0 and Rewind is equipped and unused, the match freezes on a glitchy static frame. A large flickering **REWIND** button is centred, with a smaller **Accept loss** under it (hit areas ≥ 44px). A visible ~4s countdown then auto-accepts the loss. Both buttons ignore taps for the first **500ms** (same idea as `armGuard` / `ST._leaveGuard`) so a panic tap at KO cannot fire them. Accept: short VHS scrub, “SIGNAL LOST — REMATCH!”, both sides full HP, wins 0–0. Decline or timeout: the loss stands.
+- **Limit:** once per tournament run (`SAVE.arcTok.tn.rwUsed`). Outside the tournament, once per session (`FFF_CHEATS._sessUsed`). The prompt only appears if Rewind is equipped (`h.cOn === 'rw'`) and that limit is still unused.
+- **Jun** uses Rewind on *his* first loss automatically (Glitch-style flicker tell, then the same rematch), so the player learns what it does. After Ryo beats him: cordial confrontation (“We saw the flicker. Relax, we won’t tell, but you owe us.” / “Takes one to know one.”), then the **CHEAT ACQUIRED** card (`Load into Handheld` / `Save to Cartridge Case`). Hooks are compatible with v6568-cheats (factory wrap, `#gfind` card, `HH_CHEATS`, no edits inside `aiThink` / `stepF` / `G.draw`; do not merge that branch).
+- **Aoi** never tells anyone. After the confrontation her stance is only to Ryo: Strategic “It’s a tool. Use it smart, not often.”; Fierce “I’d rather lose clean than win like him.” (stays loyal); Compassionate “Just don’t let it change you, Ryo.” When the *player* uses Rewind: Fierce “Don’t make a habit of that.”; Strategic “Smart. That’s what it’s for.”; Compassionate “Just this once, Ryo. Please.”
+
 #### Team-set, tokens, and merge notes (Erik t709u / t714u / t737u)
 
 - **Team-set rule:** a prize-counter purchase unlocks a matched Ryo+Aoi pair. Ownership is global (`g.of[k]` / `ofOwned`); one buy, both can equip. `FFF_TN.hookP6` / `buyUni` already follows this — do not split ownership per character.

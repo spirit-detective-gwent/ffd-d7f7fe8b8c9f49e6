@@ -33,7 +33,10 @@ def once(old, new, name):
     s = s.replace(old, new, 1)
     print('patched', name)
 
-once("var UNI_COST = 8;", "var UNI_COST = 14; /* v6568-tourney: first-run max = one set */", "UNI_COST")
+if "var UNI_COST = 14" not in s:
+    once("var UNI_COST = 8;", "var UNI_COST = 14;", "UNI_COST")
+else:
+    print("already applied: UNI_COST")
 
 once(
     "function fresh() { return { crewDown: {} /* fix: beaten Ch1 crews stay down */",
