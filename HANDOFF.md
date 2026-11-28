@@ -13,6 +13,18 @@ Full rules, story and process: see the handoff doc Ernest shared (FoxFireFist_Ha
 
 ### 2026-11-28 — executor (Grok Bot) — v6568-cardsets (not merged, not published)
 
+#### Yankii first-set: abandoned cut-and-paste; full-figure GenerateImage pipeline (not yet sendable)
+
+e866087 is still not sendable to Erik. Compositing garment pieces into official pixels is the t716u overlay method. Stopped that approach.
+
+How earlier painted portraits were made (v6564-sukajan / v6564-angry, Gōda, Nurse Shiraishi, Punks, etc.): GenerateImage at 3:4 (raw 864×1152), official art as pose/style ref, sprite as costume design ref, then LANCZOS to target and webp q78–82. Notes: tools/sukajan/NOTES.md, tools/angry/NOTES.md. Original Ryo/Aoi card art lands in c426b3e (v4.32) as finished cels; we are matching that look, not that old pipeline.
+
+New yankii frames follow the sukajan/angry pipeline on the *whole figure*. Scratch: `/workspace/v6568/review_cardsets/repaint/` (ref/, raw/, cut/, cmp/, draft_preview.png). Script: `tools/cardsets/process_repaint.py`. Notes: `tools/cardsets/REPAINT_NOTES.md`.
+
+Draft (same 1488×1596 layout) is at `/workspace/v6568/review_cardsets/repaint/draft_preview.png`. It is **not** ready for Erik: no holes/cut-edges/cropped heads/leftover sailor, coats and skirts read as complete garments, but the style is still cleaner modern anime than the official painted cels, faces are close rather than exact, some poses drift, and Aoi's 天上天下 is garbled on slash/rising. Do not replace `first_set_preview.png` or mark FIRST_SET_READY until a 2× self-check would hold up next to the default row. FFF_BUILD not bumped. Not published.
+
+### 2026-11-28 — executor (Grok Bot) — v6568-cardsets (not merged, not published)
+
 #### Yankii first-set preview revision (open coat / pose-following skirt)
 
 Parent rejected e1de8f2: Ryo's coat read as a flat apron between the legs, Aoi's skirt was a stiff trapezoid, and the long garments did not join the torso (same bug as Erik t718u/t719u on the map sprites). Preview regenerated at the same layout after a painter rewrite. Still yankii only — do not draw the other sets until Erik approves.
