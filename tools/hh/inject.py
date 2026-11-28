@@ -24,5 +24,14 @@ if 'hh: null /* v6566-handheld' not in s:
 if "glitch:'glitch'" not in s:
     s = s.replace("var PT_PAINT = {ryo:'ryo',", "var PT_PAINT = {glitch:'glitch',ryo:'ryo',", 1)
     s = s.replace('PT_HAS = {aoi_angry:1,', 'PT_HAS = {glitch_neutral:1,aoi_angry:1,', 1)
-assert s.count(B) == 1 and "glitch:'glitch'" in s and 'hh: null /* v6566' in s
+# v6568-portraits: Fujii Kaito gets his own bust (not the Art Club Girl / artstu)
+if "art_stu:'artstu'" in s:
+    s = s.replace("art_stu:'artstu'", "art_stu:'kaito'", 1)
+if "kaito:'kaito'" not in s:
+    s = s.replace("var PT_PAINT = {glitch:'glitch',", "var PT_PAINT = {kaito:'kaito',glitch:'glitch',", 1)
+if 'kaito_neutral:1' not in s:
+    s = s.replace('PT_HAS = {glitch_neutral:1,', 'PT_HAS = {kaito_neutral:1,glitch_neutral:1,', 1)
+if "kaito " not in s.split("PT_HAS[k + '_angry']")[0][-800:]:
+    s = s.replace("'artstu attendant ", "'artstu kaito attendant ", 1)
+assert s.count(B) == 1 and "glitch:'glitch'" in s and 'hh: null /* v6566' in s and "art_stu:'kaito'" in s
 idx.write_text(s, encoding='utf8'); print('injected', len(mod), 'bytes')

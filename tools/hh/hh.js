@@ -19,7 +19,7 @@
       q: 'You found one too? Okay, quick match. Loser buys my soda.' },
     rin: { n: 'Ueda Rin', npc: 's_pony', dg: 'lib', mb: 'mb_lib', room: 'ante', id: 'dl_ante', where: 'Library \u00b7 Silent Study', f: 'masa', st: 1.25, seat: ['lshp_pony_sit', 2], art: 'dl_pony_sit', lib: 's_pony',
       q: 'Sound off, volume down. Librarian rules. Now hand me a fighter.' },
-    kaito: { n: 'Fujii Kaito', npc: 'art_stu', dg: 'art', mb: 'mb_art', room: 'hall', id: 'am_hall', where: 'Art & Music \u00b7 Music Hall', f: 'nails', st: 1.5, at: [1010, 404], fa: Math.PI,
+    kaito: { n: 'Fujii Kaito', npc: 'art_stu', dg: 'art', mb: 'mb_art', room: 'print', id: 'am_print', where: 'Art & Music \u00b7 Print Studio', f: 'nails', st: 1.5, at: [200, 580], fa: Math.PI,
       q: 'You got us out. I\u2019ll pay you back with a beating. Kidding.' },
     haru: { n: 'Taniguchi Haru', npc: 'cafe_stu', dg: 'cafe', mb: 'mb_cafe', room: 'staff', id: 'cf_staff', where: 'Cafeteria \u00b7 Staff Room', f: 'goda', st: 1.75, at: [760, 330], fa: Math.PI / 2,
       q: 'Iron Daimyo hits like a vending machine. Want to feel it?' },

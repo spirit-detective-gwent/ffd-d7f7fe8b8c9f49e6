@@ -6,7 +6,7 @@ Art: `tools/hh/paint_staff.py` (Staff Room, hall door patch, hh_boy, Glitch port
 
 ## Flow
 - Sota tips Ryo off -> Staff Room door in the hall (opens after mb_lib) -> desk box pickup -> Menu > More > Handheld.
-- Challengers (gold border + VS badge): Sota, Rin (Library Ante), Kaito (Art Music Hall), Haru (Cafeteria staff room),
+- Challengers (gold border + VS badge): Sota, Rin (Library Ante), Kaito (Print Studio, v6.5.68: was mistakenly in the Practice Hall / Music Hall doorway), Haru (Cafeteria staff room),
   Yuto (Coach's Office) + Glitch/Kono (Storehouse Showers since v6.5.67). Glitch talks only after the other five; the 5th win gives the hint.
 - First win vs a challenger: +1/4 star to the fighter used, unlocks the opponent's fighter. Rematch: Y2-3.
 - Glitch first win: DOUBLE SHOT cheat in the pocket + journal lead "The Arcade Tournament" (no "Chapter 2" in-world).
