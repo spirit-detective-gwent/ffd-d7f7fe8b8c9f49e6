@@ -233,7 +233,8 @@ async def main():
             # still in cooldown: pull rejected
             await go(pg, 'fld', 'booth')
             await ev(pg, "fldAct('lever'); 1"); await pump(pg, 300); await free(pg)
-            ok('L16 during cooldown: not armed again', await ev(pg, "[!fldS().e.slowArm, fldLeverSt()]")[0:2] == [True, 'cool'] or await ev(pg, "fldLeverSt()") == 'cool')
+            st16 = await ev(pg, "[!fldS().e.slowArm, fldLeverSt()]")
+            ok('L16 during cooldown: not armed again', st16 == [True, 'cool'], st16)
             # expire cooldown, pull again, re-enter track: slowed once more
             await ev(pg, "fldS().e.leverReady=Date.now()-1; fldSlowTick(); 1")
             st = await ev(pg, "fldLeverSt()")
