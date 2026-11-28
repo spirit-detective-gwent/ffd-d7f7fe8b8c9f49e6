@@ -130,10 +130,10 @@ async def main():
 
         # animation: same start angle, same real time; phase and lap-t both scale with the rate
         # (pixel speed varies around the oval, so both samples must start at the same t)
-        await ev(pg, "fldS().e.slowArm=0; fldS().e.slowUntil=0; fldS().e.leverReady=0; fldSlowTick(); W.fldLap.t=0.1; W._ph0=W.fldLap.s.ph||0; W._t0=W.fldLap.t; 1")
+        await ev(pg, "fldS().e.slowArm=0; fldS().e.slowUntil=0; fldS().e.leverReady=0; fldSlowTick(); W.fldLap.t=0.1; (function(){var L=W.fldLap,ang=L.t*Math.PI*2;L.s.x=L.cx+Math.cos(ang)*L.rx;L.s.y=L.cy+Math.sin(ang)*L.ry*0.85;place(L.s,0);W._ph0=L.s.ph||0;W._t0=L.t;return 1})()")
         await pump(pg, 800)
         a_fast = await ev(pg, "[W.fldLap.s.ph-W._ph0, W.fldLap.t-W._t0, fldSlowOn()]")
-        await ev(pg, "fldS().e.slowArm=0; fldS().e.slowUntil=Date.now()+10000; fldS().e.leverReady=fldS().e.slowUntil+5000; fldSlowTick(); W.fldLap.t=0.1; W._ph0=W.fldLap.s.ph||0; W._t0=W.fldLap.t; 1")
+        await ev(pg, "fldS().e.slowArm=0; fldS().e.slowUntil=Date.now()+10000; fldS().e.leverReady=fldS().e.slowUntil+5000; fldSlowTick(); W.fldLap.t=0.1; (function(){var L=W.fldLap,ang=L.t*Math.PI*2;L.s.x=L.cx+Math.cos(ang)*L.rx;L.s.y=L.cy+Math.sin(ang)*L.ry*0.85;place(L.s,0);W._ph0=L.s.ph||0;W._t0=L.t;return 1})()")
         await pump(pg, 800)
         a_slow = await ev(pg, "[W.fldLap.s.ph-W._ph0, W.fldLap.t-W._t0, fldSlowOn()]")
         ratio = (a_fast[0]/a_slow[0]) if a_fast and a_slow and a_slow[0] else None
@@ -163,9 +163,10 @@ async def main():
         ok('S10 cooldown is shown on the lever (grey / down), hit area unchanged',
            vis3 and vis3['st']=='cool' and 'fl-cool' in (vis3['cls'] or ''), vis3)
         await pg.screenshot(path=str(SHOTS / 'lever_cool.png'))
-        await ev(pg, "fldS().e.leverReady=Date.now()-1; fldSlowTick(); 1")
-        vis4 = await ev(pg, "fldLeverSt()")
-        ok('S11 after the cooldown the lever resets to ready on itself', vis4=='ready', vis4)
+        await ev(pg, "fldS().e.leverReady=Date.now()-1; fldSlowTick(); fldLeverPaint(); 1")
+        await pump(pg, 300)
+        vis4 = await ev(pg, "(function(){ var e=document.querySelector('.flever'); return {st:fldLeverSt(), cls:e&&e.className}; })()")
+        ok('S11 after the cooldown the lever resets to ready on itself', vis4 and vis4['st']=='ready' and 'fl-ready' in (vis4['cls'] or ''), vis4)
         await pg.screenshot(path=str(SHOTS / 'lever_reset.png'))
 
         ok('S12 no page errors', not errs, errs)
