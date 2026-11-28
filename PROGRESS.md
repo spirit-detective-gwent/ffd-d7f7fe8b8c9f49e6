@@ -65,3 +65,5 @@ test_shonen on `3c3b001` is running (own PID 573357, log `tools/hhsp/out/t/shone
 Left after that: (b) refresh `/workspace/v6568/review_hhsp/final/` (clip_specials.py ROOT OUT, plus handheld/arcade stills; shots from this session in `/tmp/hhsp_vis/`), (c) NOTES.md perf/test update, (d) final report with tip SHA.
 test_shonen on `3c3b001`: 36/36 PASS (shonen exit 0). **All tests green** on the direct-draw path: unit 37, hhch2 122, hh_test 119, shonen 36, smoke ok.
 Left: (b) refresh review media in `/workspace/v6568/review_hhsp/final/`, (c) NOTES.md perf/test update, (d) final report.
+
+Starting media refresh on current tip (`c6801dc`, code from `07d8b5d`): moving old `review_hhsp/final/*` into `final/old/`, then clip_specials.py, roster stills (capture.py), and copies of `/tmp/hhsp_vis` and `/tmp/smoke_hhsp2` into `final/`.
