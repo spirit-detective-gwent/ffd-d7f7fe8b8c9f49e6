@@ -136,7 +136,7 @@
     if (HHP) HHP.kill(true);
     var prev = { paused: W.paused, dlg: W.dlg }, h = hhS(), me = o.me || h.sel, mb = hhBoost(hhStars(me)), eb = hhBoost(o.foeSt || 1);
     var mid = 0, t = 0, st = 'boot', stT = 0, done = false, res = null, last = performance.now(), raf = 0;
-    var cfg = { me: me, foe: o.foe, lv: Math.max(0, ((o.foeSt || 1) - 1) * 1.6), pk: mb.k, ph: mb.h, ps: mb.s, ek: eb.k, eh: eb.h, es: eb.s, dbl: o.dbl || '', title: o.title || 'VS CPU',
+    var CHK = o.ch && HH_CH[o.ch], cfg = { look: o.ch && root.FFF_CHAL ? root.FFF_CHAL.look(o.ch) : null, foeName: CHK ? CHK.n : '', foePt: CHK && typeof dlgPtUrl === 'function' ? dlgPtUrl(CHK.npc) : '', me: me, foe: o.foe, lv: Math.max(0, ((o.foeSt || 1) - 1) * 1.6), pk: mb.k, ph: mb.h, ps: mb.s, ek: eb.k, eh: eb.h, es: eb.s, dbl: o.dbl || '', title: o.title || 'VS CPU',
       on: function (k) { if (k === 'super' && o.ch && !mid) midSay('super'); } };
     var C = Object.create(A.CABS.fighter); C.hh = cfg;
     var G = A.GAMES.fighter(A.K, C); G.in = G.in || {};
@@ -236,7 +236,7 @@
       return { key: I.id + ':hh:' + q.id, lab: 'Talk', x: q.s.x, y: q.s.y - q.th, below: false, ax: q.talk[0], ay: q.talk[1], R: 78, vm: false, cls: mk ? ' vs' : '', hhIcon: mk, fn: function () { hhTalk(q.id, q); } }; }); }
   function hhSig() { var h = SAVE.hh; return h ? ':hh' + (h.own ? 1 : 0) + (h.tip ? 1 : 0) + Object.keys(h.beat || {}).join('') + (W.hhS || []).length : ''; }
   function hhFace(q) { if (!q || !q.s || HH_CH[q.id].seat) return; try { waddle(q.s, 0, Math.atan2(W.ryo.y - q.s.y, W.ryo.x - q.s.x)); } catch (e) {} }
-  function hhTalk(id, q) { var h = hhS(), C = HH_CH[id]; hhEv('talk:' + id); hhFace(q);
+  function hhTalk(id, q) { var h = hhS(), C = HH_CH[id]; hhEv('talk:' + id); hhFace(q); if (!h.met) h.met = {}; if (!h.met[id]) { h.met[id] = 1; save(); } /* v6568-challengers: met = talked to (Codex Challengers tab unlocks the entry) */
     if (id === 'sota' && !h.own) {
       if (!h.tip) { h.tip = 1; save(); W.dlg = true; scene(null, [['s_boy', 'Hey. You\u2019re the two who pulled the headphones off. Thanks. Really.', { mood: 'neutral' }],
           ['s_boy', 'Mine got confiscated last week. The teachers keep them in a box in the Staff Room.', { mood: 'neutral' }],
@@ -271,6 +271,7 @@
       onResult: function (won) { return hhReward(id, won, first, me, wg); },
       onEnd: function (won, quit, again, played) { W.dlg = true; if (quit) { if (wg && played) { var d = hhSettle(id, false, wg); toast('Forfeit: \u2212\u00a5' + Math.abs(d)); } W.dlg = false; return; } hhAfter(id, won, first); } }); }
   function hhReward(id, won, first, me, wg) { var h = hhS(), C = HH_CH[id], out = []; if (won) h.w = (h.w | 0) + 1; else h.l = (h.l | 0) + 1;
+    if (!h.rec) h.rec = {}; var rq = h.rec[id] || (h.rec[id] = { w: 0, l: 0 }); if (won) rq.w++; else rq.l++; /* v6568-challengers: a per-challenger record for the Codex Challengers tab */
     if (won && first) { var s0 = hhStars(me); h.beat[id] = 1; if (h.bn.indexOf(id) < 0) h.bn.push(id); h.qs[me] = (h.qs[me] | 0) + 1; out.push('+\u00bc\u2605 ' + HH_FIG[me].toUpperCase());
       if (hhStars(me) > s0) { out.push(HH_FIG[me].toUpperCase() + ' ' + hhStarTxt(hhStars(me)) + ' \u00b7 ALL STATS UP'); h.starUp = me; }
       if (!h.unl[C.f]) { h.unl[C.f] = 1; out.push('NEW FIGHTER: ' + HH_FIG[C.f].toUpperCase()); h.newF = C.f; }

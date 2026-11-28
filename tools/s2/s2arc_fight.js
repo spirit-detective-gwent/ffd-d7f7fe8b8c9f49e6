@@ -204,6 +204,7 @@
     function say(m, d) { msg = m; msgT = d || 1; }
     function boost(F, k, h, sp) { var c = {}, q0; for (q0 in F.c) c[q0] = F.c[q0]; c.hp = Math.round(c.hp * (h || 1)); c.spd = Math.round(c.spd * (sp || 1)); F.c = c; F.hp = F.max = c.hp; F.dk = k || 1; } /* v6566-handheld: a fighter's stars */
     function setupMatch() { var me = ORDER[sel], foe = lad[G.stage]; P = mk(me, 110, 1, false); E = mk(foe, 252, -1, true);
+      if (HH && HH.look) { var lk = {}, ck; for (ck in E.c) lk[ck] = E.c[ck]; for (ck in HH.look) lk[ck] = HH.look[ck]; E.c = lk; } /* v6568-challengers: a handheld challenger's own fighter look (colours + hair + outfit only; name and stats stay the fighter's) */
       if (HH) { boost(P, HH.pk, HH.ph, HH.ps); boost(E, HH.ek, HH.eh, HH.es); P.dbl = String(HH.dbl || '').indexOf('p') >= 0; E.dbl = String(HH.dbl || '').indexOf('e') >= 0; }
       rnd = 1; wins = [0, 0]; startRound(); }
     function startRound() { P.x = 110; E.x = 252; P.y = E.y = GY; P.hp = P.max; E.hp = E.max; [P, E].forEach(function (F) { F.st = 'idle'; F.stT = 0; F.vx = F.vy = 0; F.air = false; F.mv = null; F.flash = 0; F.inv = 0; F.pose = POSE.idle; });
@@ -216,6 +217,7 @@
     G.cont = function () { setupMatch(); };
     G.next = function () { G.stage++; setupMatch(); };
     G.bonus = function () { return [['Match won', 1500 + G.stage * 1000], ['Rounds dropped ' + wins[1], wins[1] ? 0 : 2500]]; };
+    var PTI = {}; function ptImg(u) { if (!u) return null; var im = PTI[u]; if (!im) { im = PTI[u] = new Image(); im.src = u; } return im.complete && im.naturalWidth ? im : null; } /* v6568-challengers: portrait bust for the VS splash */
     /* VS splash on the stage intro */
     G.introDraw = function (q, t) { if (!P || !E) return; var k = Math.min(1, t * 2.5);
       var bg = q.createLinearGradient(0, 0, SW, SH); bg.addColorStop(0, '#2a0a06'); bg.addColorStop(0.5, '#140608'); bg.addColorStop(1, '#06102a'); q.fillStyle = bg; q.fillRect(0, 0, SW, SH);
@@ -223,6 +225,7 @@
       var a = { c: P.c, pose: POSE.win, face: 1, flash: 0, x: 90 - (1 - k) * 160, y: 360, st: 'idle' }, b = { c: E.c, pose: POSE.idle, face: -1, flash: 0, x: 272 + (1 - k) * 160, y: 360, st: 'idle' };
       drawFighter(q, a, t, 1.9); drawFighter(q, b, t, 1.9);
       otxt(q, P.c.n, 90, 400, P.c.n.length > 8 ? 17 : 22, '#ffd860'); otxt(q, E.c.n, 272, 400, E.c.n.length > 8 ? 17 : 22, '#7fe8ff'); txt(q, P.c.full, 90, 422, 9, '#fff', 'center', 700); txt(q, E.c.full, 272, 422, 9, '#fff', 'center', 700);
+      if (HH && HH.foeName) { var fim = ptImg(HH.foePt); if (fim) { q.save(); q.beginPath(); q.arc(272, 128, 34, 0, 6.2832); q.clip(); var fw = fim.naturalWidth * 0.84; q.drawImage(fim, fim.naturalWidth * 0.08, fim.naturalHeight * 0.03, fw, fw, 238, 94, 68, 68); q.restore(); q.strokeStyle = '#7fe8ff'; q.lineWidth = 3; q.beginPath(); q.arc(272, 128, 34, 0, 6.2832); q.stroke(); } txt(q, HH.foeName.toUpperCase(), 272, 176, 11, '#bfefff', 'center', 800); }
       otxt(q, 'VS', SW / 2, 230, 54 + Math.sin(t * 12) * 3, '#ff5a3a'); txt(q, HH ? (HH.title || 'VS CPU') : 'MATCH ' + (G.stage + 1) + ' / 5', SW / 2, 54, 13, '#ffd860'); txt(q, E.c.where, SW / 2, 74, 11, '#e8e0f8', 'center', 700);
       if (!HH && G.stage === 4) otxt(q, 'FINAL BOSS', SW / 2, 470, 18, '#ff4a5a'); if (HH && HH.dbl) { var dp = String(HH.dbl).indexOf('p') >= 0, de = String(HH.dbl).indexOf('e') >= 0; if (dp) otxt(q, 'CHEAT: DOUBLE SHOT', SW / 2, de ? 452 : 470, 16, '#7aff9a'); if (de) otxt(q, '???: A HIDDEN RULE', SW / 2, 470 + (dp ? 8 : 0), 16, '#ff4a5a'); } };
     /* ---------- input ---------- */
