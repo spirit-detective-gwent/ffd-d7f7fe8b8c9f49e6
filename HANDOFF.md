@@ -11,6 +11,36 @@ Full rules, story and process: see the handoff doc Ernest shared (FoxFireFist_Ha
 
 ## Log (newest first)
 
+### 2026-11-28 — executor (Grok Bot) — v6.5.67 unpublished rc (draft, not bumped, not pushed)
+
+Branch `v6567-rc`. Code tip of the merges: `2e5d11c`. This notes commit sits on `ee09265` (transmog design). Version still `window.FFF_BUILD="v6566"`; title `.vtag` / `#ver` still "v6.5.66". Not pushed. Not published. Do not bump until final integration (later: `v6568-hhsp` which includes hhch2, `v6568-tourney`, `v6568-cardsets` — not merged, not waited for). Base is live `2e63b0c` (v6.5.66). Not touched: `index_fffonly.html`, `page.canvas.tsx.txt`.
+
+**First-pass 12 fixes (472f546, plus 047717c propHide and b897f3f tests / Booth 4 whenFree; depot setup fde4cd6):** Lucky 7 own front + closed line; no south Wagashi door; Kampo herbal signs (`propHide` every copy at a spot, including leftover `noren_4` / `vsign_7`); Hase sign + short Minato-so banner; h_east dumpster on the lantern lane with a walkable hide; Glitch in Showers; garage tap-only (walk-in door rect moved off the strip); ramen / izakaya unchanged; no Shonen effects trim; depot pin on Masa; Booth 4 queue (B4Q, whenFree fallback, 20s stale drop); cabinet pills wait for the QUEST COMPLETE banner.
+
+**Cherry-picks and merges (in order):**
+- hf-aoi `35f2b25` / `24ed99e` cherry-picks (`623001f` / `edd399f`); `inject.py` no-op.
+- `v6568-students` @ `7e0763c` (Erik approved; already contains `v6567-enemy` @ `a7a0a00`) — `55a52ec`. No separate enemy merge.
+- `v6567-outline` @ `d2aaabb` (hit rects back to live except Kampo pots) — `a2d2c68`.
+- `v6568-saeki` @ `c2a7315` (Hall Monitor Saeki stays 20 HP; Write-Up card + codex) — `e092724`. Six `index.html` conflicts: kept HEAD enemy names + students tut art in `CARD_DATA`, applied Saeki `hall_mon` deck `{b_shove:2, b_punch:3, b_block:2, b_snack:1, h_write:1}` plus `h_write`, `typeLabel` uses the card name for taunt, combined tauntSrc with HEAD gang-allies log, prepended the hall_mon codex blurb, `cxCards` uses Saeki's general "any char with a deck".
+- `v6568-portraits` @ `11b1e35` `--no-ff` (Kaito own boy portrait; Print Studio `am_print` [200,580]; `PT_PAINT` art_stu→kaito) — `039a506`. Kept HEAD tut1/2/3 sheets; added `art_stu:'kaito'`, `kaito:'kaito'`. Follow-up `79cf04c`: `kaito_neutral:1` on `PT_HAS` (missed in the merge).
+- `07bef69`: `test_enemyid` card-count allows `{b_haymaker, b_dbljab, h_write}` (Saeki added Write-Up; was 176 vs 173).
+- `v6567-hh` @ `0d4d2cb` `--no-ff` (wagers only, from `fde4cd6`) — `2e5d11c`. Clean merge; `python3 tools/hh/inject.py index.html` was a no-op.
+- `ee09265`: HANDOFF design entry "Transmog & token economy (design decisions, 2026-11-28)" (design only; not implemented on this branch). See the entry below.
+
+**Tests (times America/New_York):**
+- Pre-merge lane on `fde4cd6`, done 11:47:25: almost all green (markers, runup 48, goukimap 11/11, floorwalk 21/21, healcircle 28/28, shonen 36/36, prices 54/54, ofuda 75/75, goukicine 56/56, baseexp 67/67, herbcine 25/25, nails t11–t13, hotelpull ALL PASS, udon 44/44, s2 167/167, ngp 104/104, bond 124/124, ch_smoke PASS, no_old_art PASS, amb_check PASS, c2intro_e2e PASS, healstyle PASS, test_cab 25/25 (was 24/25 on v6566), ch2ov 26/26, nurse PASS, mizcam 42, gangcam 40/40, rcfix 31/31, v67 18/18, hfaoi 10/10, verify_wired PASS with ckCage/cashier note). Fails: lockeramb 28/29 (same pre-existing A10 as v6566, "bay re-entry after the win"); ngpgouki 20/23 (NG+ Gouki fight path under load; isolated rerun after merge 23/23).
+- Post-merge on `039a506`, done 12:17:16, then two test fixes: saeki 32/32, outline 131/131, v67 18/18, rcfix 31/31 (Masa shutter PASS), ch_smoke PASS, ngp 104/104, verify_wired PASS, ngpgouki 23/23. Portraits first 214/215, fixed in `79cf04c`, retest 215/215. enemyid first 132/133, fixed in `07bef69`, retest 133/133.
+- Post-hh on `2e5d11c`, done 12:29:09: portraits 215/215, enemyid 133/133, hh_test 118/118, v67 18/18.
+
+**Perf vs live `2e63b0c` (fps and heat only; 2 interleaved reps; tip `2e5d11c`):**
+- Native (1x): all spots 60.0 fps (one kampo rc rep 59.3). Heat deltas −2.2 to +0.3 (rc often slightly cooler). Heap ~57–66 MB both, flat.
+- 4x spots: first rc rep was a stall flake (garage 22.8 fps / heat 95.7, then town 54.1 / 81.8, kara 48.0 / 80.9). Clean second rc rep: fps 58.5–59.9 (hase 58.5 low; rooms 59.1–59.6). Heat vs first live 4x: lucky7 +9.1, kara +6.3, others −8.9 to +2.7. Vs second live 4x, live heat itself jumped (kampo 73.1) or dropped (dyard / izak ~43); not a consistent rc regression. Heap flat. `showers_room` reports `room:null` on both live and rc (harness / fldGo); fps still measured.
+- Shonen 4x dpr3 (cpu_busy_pct): live match 60.0/58.7 fps at 54.9/56.1; rc match 59.9/60.0 at 51.7/54.3 (rc cooler). Superfull live 60.0/59.9 at 55.6/55.4; rc 60.0/59.4 at 54.5/59.0 (rep 2 +3.6, under +5). Heap ~51–54 MB flat. No effects trim.
+
+**Review media for Erik (one batch):** `/workspace/v6567/review/` (pairs 01–13: Lucky 7, Kampo, Hase, dumpster, hide, depot pin, Glitch Showers, garage walk vs tap), `/workspace/v6567/review_enemy/`, `/workspace/v6567/review_outline/after/`, `/workspace/v6568/review_saeki/`, `/workspace/v6568/review_portraits/`, `/workspace/v6568/review_students/`, `/workspace/v6567/review_hh/`.
+
+**Open:** wait to merge `v6568-hhsp` (includes hhch2), `v6568-tourney`, and `v6568-cardsets` when they are handed over. Version bump + publish wait for Erik. lockeramb A10 is pre-existing on live.
+
 ### 2026-11-28 — executor (Grok Bot) — Transmog & token economy (design decisions, 2026-11-28)
 
 Decided by Erik, 2026-11-28. Design only; not implemented on this branch. `v6568-tourney`, `v6568-hhsp` (includes hhch2), and `v6568-cardsets` come later and are not merged. Version on `v6567-rc` is still `window.FFF_BUILD="v6566"`; this notes commit is unpublished and not pushed.
