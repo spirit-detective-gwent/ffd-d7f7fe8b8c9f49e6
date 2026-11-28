@@ -52,7 +52,8 @@ def static():
     hm, dj = CN['b_haymaker'], CN['b_dbljab']
     chk('A Haymaker: plain single-hit Attack 4, bully2 art, no extra mechanics', hm['t'] == 'atk' and hm['v'] == 4 and hm.get('hits', 1) == 1 and hm['art'][0] == 'bully2' and not set(hm) - {'id', 'ch', 'n', 'mv', 'fl', 't', 'v', 'rarity', 'art'}, hm)
     chk('A Double Jab: 2 damage x 2 hits via the multi-hit rule, bully4 art', dj['t'] == 'atk' and dj['v'] == 2 and dj['hits'] == 2 and dj['art'][0] == 'bully4' and not set(dj) - {'id', 'ch', 'n', 'mv', 'fl', 't', 'v', 'hits', 'rarity', 'art'}, dj)
-    chk('A card count: exactly +2 cards', len(N['cards']) == len(O['cards']) + 2, [len(N['cards']), len(O['cards'])])
+    added = {c['id'] for c in N['cards']} - {c['id'] for c in O['cards']}
+    chk('A card count: +Haymaker and Double Jab (Write-Up from v6568-saeki may also be present)', added >= {'b_haymaker', 'b_dbljab'} and added <= {'b_haymaker', 'b_dbljab', 'h_write'}, sorted(added))
     # zero old generic names anywhere in the game source (+ the test tools); named Big Daigo, jackets, Bando's move and voice-bank ids are whitelisted
     OLDRE = re.compile(r'Tanaka \\?[\u201c"]?Pomp|\bPomp\b|Pompadour|Heavy Delinquent|Masked Shun|Sukeban Rika|Sukajan Punk|Alley Hustler|Syndicate Suit|B(?:\u014d|\\u014d)s(?:\u014d|\\u014d)zoku Rider|Neon Crew Sukajan|Grounds Heavy| Heavy\'|Big Daigo')
     OK_CTX = ['Pompadour Rise', 'Dark Syndicate Suit', 'Rider Jacket', 'Neon Crew Sukajan', "I'll find the Big Daigo"] + [
