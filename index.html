@@ -53982,8 +53982,8 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       var a = { c: P.c, pose: POSE.win, face: 1, flash: 0, x: 90 - (1 - k) * 160, y: 360, st: 'idle' }, b = { c: E.c, pose: POSE.idle, face: -1, flash: 0, x: 272 + (1 - k) * 160, y: 360, st: 'idle' };
       drawFighter(q, a, t, 1.9); drawFighter(q, b, t, 1.9);
       otxt(q, P.c.n, 90, 400, P.c.n.length > 8 ? 17 : 22, '#ffd860'); otxt(q, E.c.n, 272, 400, E.c.n.length > 8 ? 17 : 22, '#7fe8ff'); txt(q, P.c.full, 90, 422, 9, '#fff', 'center', 700); txt(q, E.c.full, 272, 422, 9, '#fff', 'center', 700);
-      if (HH && HH.foeName) { var fim = ptImg(HH.foePt); if (fim) { q.save(); q.beginPath(); q.arc(272, 128, 34, 0, 6.2832); q.clip(); var fw = fim.naturalWidth * 0.84; q.drawImage(fim, fim.naturalWidth * 0.08, fim.naturalHeight * 0.03, fw, fw, 238, 94, 68, 68); q.restore(); q.strokeStyle = '#7fe8ff'; q.lineWidth = 3; q.beginPath(); q.arc(272, 128, 34, 0, 6.2832); q.stroke(); } txt(q, HH.foeName.toUpperCase(), 272, 176, 11, '#bfefff', 'center', 800); }
-      otxt(q, 'VS', SW / 2, 230, 54 + Math.sin(t * 12) * 3, '#ff5a3a'); txt(q, HH ? (HH.title || 'VS CPU') : 'MATCH ' + (G.stage + 1) + ' / 5', SW / 2, 54, 13, '#ffd860'); txt(q, E.c.where, SW / 2, 74, 11, '#e8e0f8', 'center', 700);
+      if (HH && HH.foeName) { var fim = ptImg(HH.foePt); if (fim) { q.save(); q.beginPath(); q.arc(272, 118, 34, 0, 6.2832); q.clip(); var fw = fim.naturalWidth * 0.84; q.drawImage(fim, fim.naturalWidth * 0.08, fim.naturalHeight * 0.03, fw, fw, 238, 84, 68, 68); q.restore(); q.strokeStyle = '#7fe8ff'; q.lineWidth = 3; q.beginPath(); q.arc(272, 118, 34, 0, 6.2832); q.stroke(); } }
+      otxt(q, 'VS', SW / 2, 230, 54 + Math.sin(t * 12) * 3, '#ff5a3a'); txt(q, HH ? (HH.title || 'VS CPU') : 'MATCH ' + (G.stage + 1) + ' / 5', SW / 2, 54, 13, '#ffd860'); txt(q, (HH && HH.foeWhere) || E.c.where, SW / 2, 74, 11, '#e8e0f8', 'center', 700);
       if (!HH && G.stage === 4) otxt(q, 'FINAL BOSS', SW / 2, 470, 18, '#ff4a5a'); if (HH && HH.dbl) { var dp = String(HH.dbl).indexOf('p') >= 0, de = String(HH.dbl).indexOf('e') >= 0; if (dp) otxt(q, 'CHEAT: DOUBLE SHOT', SW / 2, de ? 452 : 470, 16, '#7aff9a'); if (de) otxt(q, '???: A HIDDEN RULE', SW / 2, 470 + (dp ? 8 : 0), 16, '#ff4a5a'); } };
     /* ---------- input ---------- */
     /* v6566-shonen: ATTACK (a) / SPECIAL (sp) only. SPECIAL fires on release (tap vs hold); with a full bar it fires the SUPER on press. */
@@ -60010,7 +60010,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
     if (HHP) HHP.kill(true);
     var prev = { paused: W.paused, dlg: W.dlg }, h = hhS(), me = o.me || h.sel, mb = hhBoost(hhStars(me)), eb = hhBoost(o.foeSt || 1);
     var mid = 0, t = 0, st = 'boot', stT = 0, done = false, res = null, last = performance.now(), raf = 0;
-    var CHK = o.ch && HH_CH[o.ch], cfg = { look: o.ch && root.FFF_CHAL ? root.FFF_CHAL.look(o.ch) : null, foeName: CHK ? CHK.n : '', foePt: CHK && typeof dlgPtUrl === 'function' ? dlgPtUrl(CHK.npc) : '', me: me, foe: o.foe, lv: Math.max(0, ((o.foeSt || 1) - 1) * 1.6), pk: mb.k, ph: mb.h, ps: mb.s, ek: eb.k, eh: eb.h, es: eb.s, dbl: o.dbl || '', title: o.title || 'VS CPU',
+    var CHK = o.ch && HH_CH[o.ch], cfg = { look: o.ch && root.FFF_CHAL ? root.FFF_CHAL.look(o.ch) : null, foeName: CHK ? CHK.n : '', foeWhere: CHK && root.FFF_CHAL && root.FFF_CHAL.where ? root.FFF_CHAL.where(o.ch) : '', foePt: CHK && typeof dlgPtUrl === 'function' ? dlgPtUrl(CHK.npc) : '', me: me, foe: o.foe, lv: Math.max(0, ((o.foeSt || 1) - 1) * 1.6), pk: mb.k, ph: mb.h, ps: mb.s, ek: eb.k, eh: eb.h, es: eb.s, dbl: o.dbl || '', title: o.title || 'VS CPU',
       on: function (k) { if (k === 'super' && o.ch && !mid) midSay('super'); } };
     var C = Object.create(A.CABS.fighter); C.hh = cfg;
     var G = A.GAMES.fighter(A.K, C); G.in = G.in || {};
