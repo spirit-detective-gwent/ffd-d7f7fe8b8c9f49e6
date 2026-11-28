@@ -42,7 +42,8 @@ SPECS = {
      cloth((0.16, 0.56), '#d8a62a'),
      cloth((0.56, 0.95), '#1c1c22'),
   ]),
-  'tn_emiY': ('mio', [  # Sakuraba Emi, karaoke idol-in-training: magenta stage jacket, white skirt
+  'tn_emiY': ('mio', [  # Sakuraba Emi, karaoke idol-in-training: black hair, magenta stage top, white skirt
+     dict(h=(10, 45), s=(0.3, 1), v=(0.12, 0.62), y=(0.0, 0.5), x=(0.0, 1.0), to='#221a1e', ns=0),
      cloth((0.17, 0.52), '#d43a8c'),
      cloth((0.52, 0.80), '#ece6ee'),
   ]),
