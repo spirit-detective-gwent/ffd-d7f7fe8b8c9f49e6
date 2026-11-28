@@ -223,7 +223,22 @@
     if (id === 'sota') return true; /* the tipster sits in the Silent Study once the Library is clear */
     return !!h.own; }
   function hhMarked(id) { var h = hhS(); if (!h.own) return false; /* v6567-hh (Erik pt666u): the gold ring + game icon stay after the first win (rematch + wager) */ if (id === 'glitch') return hhFive() >= 5; return true; }
-  function hhSpawn() { var I = W.inside; W.hhS = (W.hhS || []).filter(function (q) { return q.s.el && q.s.el.parentNode; }); if (!I) return; var D = INT[I.id]; if (!D || !D.dg) return;
+  function hhClearOther(I) {
+    /* drop challenger sprites/records that do not belong in this room so a leftover Talk tag or figure cannot follow you */
+    W.hhS = (W.hhS || []).filter(function (q) {
+      var here = I && HH_CH[q.id] && HH_CH[q.id].id === I.id && q.s && q.s.el && q.s.el.parentNode;
+      if (!here && q.s) { q.s.gone = 1; try { if (q.s.el && q.s.el.parentNode) q.s.el.remove(); } catch (e) {} }
+      return !!here;
+    });
+    try {
+      var host = (typeof layer !== 'undefined' && layer) || document.getElementById('wisp');
+      if (host) [].forEach.call(host.querySelectorAll('.hhstu'), function (e) {
+        var id = e.dataset.hh, C = id && HH_CH[id];
+        if (!I || !C || C.id !== I.id) e.remove();
+      });
+    } catch (e) {}
+  }
+  function hhSpawn() { var I = W.inside; hhClearOther(I); if (!I) return; var D = INT[I.id]; if (!D || !D.dg) return;
     if (W.cut || W.intBul) return;
     HH_ORDER.forEach(function (id) { var C = HH_CH[id]; if (C.id !== I.id || !hhSpawnable(id)) return; if (W.hhS.some(function (q) { return q.id === id; })) return;
       var at, talk, R = null, s;
@@ -234,7 +249,7 @@
       W.hhS.push({ id: id, s: s, talk: talk, th: C.seat ? 84 : 96 }); hhEv('spawn:' + id); }); }
   function hhTags() { var I = W.inside; if (!I || !W.hhS || !W.hhS.length) return []; return W.hhS.filter(function (q) { return q.s.el && q.s.el.parentNode && HH_CH[q.id].id === I.id; }).map(function (q) { var mk = hhMarked(q.id);
       return { key: I.id + ':hh:' + q.id, lab: 'Talk', x: q.s.x, y: q.s.y - q.th, below: false, ax: q.talk[0], ay: q.talk[1], R: 78, vm: false, cls: mk ? ' vs' : '', hhIcon: mk, fn: function () { hhTalk(q.id, q); } }; }); }
-  function hhSig() { var h = SAVE.hh; return h ? ':hh' + (h.own ? 1 : 0) + (h.tip ? 1 : 0) + Object.keys(h.beat || {}).join('') + (W.hhS || []).length : ''; }
+  function hhSig() { var h = SAVE.hh, n = (W.hhS || []).length; return ':hh' + (h && h.own ? 1 : 0) + (h && h.tip ? 1 : 0) + Object.keys((h && h.beat) || {}).join('') + n + (W.cut || W.intBul ? 'c' : ''); }
   function hhFace(q) { if (!q || !q.s || HH_CH[q.id].seat) return; try { waddle(q.s, 0, Math.atan2(W.ryo.y - q.s.y, W.ryo.x - q.s.x)); } catch (e) {} }
   function hhTalk(id, q) { var h = hhS(), C = HH_CH[id]; hhEv('talk:' + id); hhFace(q);
     if (id === 'sota' && !h.own) {
@@ -322,7 +337,10 @@
     return hhIntAct0.apply(this, arguments); };
   var hhDg0 = dgTags; dgTags = function (id, D) { var o = hhDg0.apply(this, arguments) || []; try { if (!W.cut) o = o.concat(hhTags()); } catch (e) {} return o; };
   var hhSig0 = tagSig; tagSig = function () { return hhSig0.apply(this, arguments) + hhSig(); };
-  var hhBuild0 = tagsBuild; tagsBuild = function () { var r = hhBuild0.apply(this, arguments); try { (W.tagL || []).forEach(function (t) { if (!t.hhIcon || !t.el) return; var tb = t.el.querySelector('.tb'); if (tb && !tb.querySelector('.vsi')) { var i = document.createElement('i'); i.className = 'vsi'; i.innerHTML = HH_SVG; tb.appendChild(i); } }); } catch (e) {} return r; };
+  var hhBuild0 = tagsBuild; tagsBuild = function () {
+    /* retry spawn after a cut / first-visit scene: hhSpawn no-ops while W.cut or W.intBul, and intGo does not run again when the scene ends */
+    try { if (!W.cut && !W.intBul) hhSpawn(); } catch (e) { hhEv('err:tags:' + (e && e.message)); }
+    var r = hhBuild0.apply(this, arguments); try { (W.tagL || []).forEach(function (t) { if (!t.hhIcon || !t.el) return; var tb = t.el.querySelector('.tb'); if (tb && !tb.querySelector('.vsi')) { var i = document.createElement('i'); i.className = 'vsi'; i.innerHTML = HH_SVG; tb.appendChild(i); } }); } catch (e) {} return r; };
   /* menu: Menu > More > Handheld */
   PH_IC.hh = phSvg('<rect x="15" y="7" width="18" height="34" rx="3"/><rect x="18.5" y="11" width="11" height="10" rx="1"/><path d="M20 29h4M22 27v4"/><circle cx="28.5" cy="28" r="1.4"/><circle cx="26" cy="32" r="1.4"/>');
   var hhHome0 = phHome; phHome = function () { var hs = hhHome0.apply(this, arguments); if (!hhOwn()) return hs; var b = '<button type="button" class="ph-m" data-a="go" data-s="hh">' + PH_IC.hh + 'Handheld</button>', k = hs.indexOf('</div><p class="ph-foot">'); return k < 0 ? hs : hs.slice(0, k) + b + hs.slice(k); };
@@ -391,6 +409,6 @@
     var n = SAVE.items | 0, d = n - YEN.n; if (!d) return; if (document.getElementById('j6hh')) return; /* handheld open: the change waits until it closes */
     var wp = document.getElementById('wpause'); YEN.n = n; if (!W.on || (wp && /\bon\b/.test(wp.className))) return; var shown = YEN.tw ? YEN.tw.cur : n - d; yenFloat(d); yenTick(shown, n); }
   var hhHud0 = hud; hud = function () { var r = hhHud0.apply(this, arguments); try { yenSync(); yenShow(); } catch (e) {} return r; };
-  root.FFF_HH = { yen: { sync: yenSync, float: yenFloat, tick: yenTick, st: YEN }, zone: hhZone, HHC: HHC, S: hhS, purse: { max: hhMax, money: hhMoney, betMax: hhBetMax, settle: hhSettle, PURSE: HH_PURSE, CAP: HH_CAP, NEXT: function () { return HH_PURSE_NEXT; }, lines: HH_BETQ }, bet: hhBetAsk, play: hhPlay, practice: hhPractice, cur: function () { return HHP; }, CH: HH_CH, ORDER: HH_ORDER, spawn: hhSpawn, tags: hhTags, talk: function (id) { var q = (W.hhS || []).filter(function (r) { return r.id === id; })[0]; hhTalk(id, q); }, ask: hhAsk, go: hhGo, pickup: hhPickup, stars: hhStars, banter: function () { return HH_BANTER; }, path: hhPath, walkUp: hhWalkUp, after: hhAfterLines, mid: hhMidLines, five: hhFive, pane: hhPane, fig: hhFigUrl };
+  root.FFF_HH = { yen: { sync: yenSync, float: yenFloat, tick: yenTick, st: YEN }, zone: hhZone, HHC: HHC, S: hhS, purse: { max: hhMax, money: hhMoney, betMax: hhBetMax, settle: hhSettle, PURSE: HH_PURSE, CAP: HH_CAP, NEXT: function () { return HH_PURSE_NEXT; }, lines: HH_BETQ }, bet: hhBetAsk, play: hhPlay, practice: hhPractice, cur: function () { return HHP; }, CH: HH_CH, ORDER: HH_ORDER, spawn: hhSpawn, clear: hhClearOther, tags: hhTags, talk: function (id) { var q = (W.hhS || []).filter(function (r) { return r.id === id; })[0]; hhTalk(id, q); }, ask: hhAsk, go: hhGo, pickup: hhPickup, stars: hhStars, banter: function () { return HH_BANTER; }, path: hhPath, walkUp: hhWalkUp, after: hhAfterLines, mid: hhMidLines, five: hhFive, pane: hhPane, fig: hhFigUrl };
   } catch (eHH) { try { console.warn('HH init', eHH); ev('world:hh:err:init:' + (eHH && eHH.message)); } catch (e2) {} }
 })();
