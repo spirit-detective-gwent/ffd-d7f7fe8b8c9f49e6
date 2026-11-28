@@ -156,6 +156,44 @@ async def main():
         ok('wvZoomClear exists', bool(hooks.get('clear')), hooks)
         ok('intSpotDoor pad helper is gone (hit areas match live)', hooks.get('door') is False or hooks.get('door')==0, hooks)
 
+        # ---- every intSpotAt rect matches live 2e63b0c, except known v6567-rc
+        # town-map diffs that predate this branch, and Kampo pots (potHit, already live).
+        LIVE_SPOTS = json.loads((HERE / 'live_spots.json').read_text())
+        # Pre-existing v6567-rc vs live 2e63b0c (garage door rect, wagashi south door
+        # removed, Lucky 7 front added). Not introduced by the outline work.
+        RC_SPOT_EXCEPTIONS = {
+            ('c2_town', 's2_e_gar'),
+            ('c2_town', 's2_e_waga_s'),
+            ('c2_town', 'v67_lucky'),
+        }
+        now_spots = await J(pg, """JSON.stringify((function(){
+          var out={};
+          Object.keys(INT||{}).sort().forEach(function(k){
+            var D=INT[k]; if(!D||!D.spots) return;
+            out[k]=(D.spots||[]).map(function(s){
+              return {id:s.id, r:s.r?Array.prototype.slice.call(s.r):null,
+                      at:s.at?Array.prototype.slice.call(s.at):null, face:s.face};
+            });
+          });
+          return out;
+        })())""")
+        mismatches, missing, extra = [], [], []
+        for room in sorted(set(LIVE_SPOTS) | set(now_spots or {})):
+            lm = {s['id']: s for s in LIVE_SPOTS.get(room, [])}
+            om = {s['id']: s for s in (now_spots or {}).get(room, [])}
+            for sid, sp in lm.items():
+                if (room, sid) in RC_SPOT_EXCEPTIONS:
+                    continue
+                if sid not in om:
+                    missing.append(f'{room}:{sid}')
+                elif sp.get('r') != om[sid].get('r') or sp.get('at') != om[sid].get('at') or sp.get('face') != om[sid].get('face'):
+                    mismatches.append({'k': f'{room}:{sid}', 'live': sp, 'now': om[sid]})
+            for sid in om:
+                if sid not in lm and (room, sid) not in RC_SPOT_EXCEPTIONS:
+                    extra.append(f'{room}:{sid}')
+        ok('every intSpotAt rect matches live 2e63b0c (except Kampo potHit + known rc town spots)', not mismatches and not missing, {'mismatches': mismatches[:8], 'missing': missing[:8], 'extra': extra[:8], 'n_mis': len(mismatches), 'n_miss': len(missing), 'n_extra': len(extra)})
+        ok('no unexpected extra intSpotAt rects vs live', not extra, extra[:12])
+
         # ---- HALL, Ryo far from the corkboard: no always-on boxes ----
         await warp(pg, 'hall', 700, 420, 2)
         m = await measure(pg)
@@ -166,8 +204,7 @@ async def main():
         ok('hall:notice tag exists', bool(notice), notice)
         if notice:
             ok('hall:notice idle is hidden', notice['el'] and notice['el']['hidden'] and not notice['near'], notice)
-            # tightened rect
-            ok('hall:notice rect tightened (right edge < 1594)', notice['obj'] and notice['obj'][2] <= 1588, notice.get('obj'))
+            ok('hall:notice rect matches live 2e63b0c', notice['obj'] == [1494, 74, 1602, 150], notice.get('obj'))
         await shot(pg, '01_hall_far_no_boxes')
 
         # ---- HALL, Ryo at the board: near glow on, aligned ----
@@ -284,7 +321,7 @@ async def main():
             ok('nurse cabinet idle is hidden (wkit wrap no longer leaves an always-on box)', cab['el'] and cab['el']['hidden'] and not cab['near'], cab)
         board = next((t for t in m.get('tags') or [] if t['key']=='room:board'), None)
         if board:
-            ok('chalkboard rect tightened (left > 12)', board['obj'] and board['obj'][0] >= 18, board.get('obj'))
+            ok('chalkboard rect matches live 2e63b0c', board['obj'] == [12, 454, 119, 573], board.get('obj'))
         await shot(pg, '05_nurse_far_no_boxes')
 
         # walk up to the chalkboard
