@@ -86,14 +86,14 @@ async def main():
         ok('locked entry: silhouette portrait, no name or bio', sil['sil'] and 'Taniguchi' not in sil['txt'] and 'bandana' not in sil['txt'], sil)
         await pg.screenshot(path=f'{SHOTS}/codex_locked.png')
         # Glitch: cheat shown once met; Ch2 rows appear in chapter 2
-        await J(pg, "SAVE.hh.met.glitch=1;SAVE.hh.beat.glitch=1;SAVE.hh.rec.glitch={w:1,l:0};save();pause('codex');1"); await pg.wait_for_timeout(500)
+        await J(pg, "SAVE.hh.met.glitch=1;SAVE.hh.beat.glitch=1;SAVE.hh.rec.glitch={w:1,l:0};save();W.cxKeep=1;W.cxCat='chal';W.cxDrill=1;pause('codex');1"); await pg.wait_for_timeout(500)
         r4 = await pg.evaluate("()=>{var b=[...document.querySelectorAll('#wpause .cxlist button')][5];b.scrollIntoView({block:'center'});var q=b.getBoundingClientRect();return [q.x+q.width/2,q.y+q.height/2]}")
         await pg.touchscreen.tap(*r4); await pg.wait_for_timeout(600)
         art = await J(pg, "document.querySelector('#wpause .cxart').innerText")
         ok('Glitch article: Double Shot cheat + Showers', 'Double Shot' in art and 'Showers' in art and 'Black Comet' in art, art[-300:])
         await pg.screenshot(path=f'{SHOTS}/codex_glitch.png')
         # Ch2
-        await J(pg, "SAVE.chapter=2;SAVE.arcTok={tok:0,spent:0,paidCab:{},tn:{step:6,beaten:{shin:1,takeru:1,nene:1,gan:1,ren:1,kyoko:0},started:1,done:0}};save();W.cxCat='chal';W.cxDrill=1;W.cxSel='chal_jun';pause('codex');1"); await pg.wait_for_timeout(700)
+        await J(pg, "SAVE.chapter=2;SAVE.arcTok={tok:0,spent:0,paidCab:{},tn:{step:6,beaten:{shin:1,takeru:1,nene:1,gan:1,ren:1,kyoko:0},started:1,done:0}};save();W.cxKeep=1;W.cxCat='chal';W.cxDrill=1;W.cxSel='chal_jun';pause('codex');1"); await pg.wait_for_timeout(700)
         info2 = await J(pg, "JSON.stringify([...document.querySelectorAll('#wpause .cxlist button')].map(function(b){return b.textContent.trim().replace(/\\s+/g,' ')}))")
         ok('Chapter 2: the 8 bracket rows appear, Jun met (step 6), MAX still ???', len(info2) == 14 and any('Kurosawa' in t for t in info2) and info2[-1].startswith('???'), info2)
         art = await J(pg, "document.querySelector('#wpause .cxart').innerText")
