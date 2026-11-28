@@ -53756,7 +53756,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       mv: { p: ['Palm', 4], k: ['High Kick', 9], sp: ['Ofuda Toss', 7, 'proj'], spf: ['Shrine Step', 9, 'slide'], spu: ['Crescent Kick', 10, 'rise'], su: ['Kagura Storm', 28, 'storm'] }, stage: 'shrine', where: 'Fox shrine steps' },
     goda: { n: 'IRONCLAD', full: 'Heavy of \u201cSteel Shogun 3\u201d', hp: 118, spd: 68, w: 1.35, skin: '#e0b088', hair: '#14101a', top: '#5a626e', top2: '#8a929e', shirt: '#2a2a30', pants: '#3a3e48', shoe: '#22252c', trim: '#5ad8ff', arm: '#a8b0bc', arm2: '#4a505c', fist: '#c0c8d2', mech: 1, pad: 1.2, padCol: '#8a929e', waist: 0.95, style: 'cyborg', hd: 'visor', aura: '255,160,90',
       mv: { p: ['Slap', 6], k: ['Belly Bump', 12], sp: ['Hundred Slaps', 12, 'multi'], spf: ['Boiler Charge', 13, 'dash'], spu: ['Steam Lift', 12, 'rise'], su: ['Steam Press', 34, 'press'] }, stage: 'boiler', where: 'Boiler room \u00b7 Kitsune-no-Yu' },
-    nails: { n: 'MASQUE', full: 'Masked duelist of \u201cAlley Kings\u201d', hp: 100, spd: 96, w: 0.95, slim: 0.88, skin: '#d8a07a', hair: '#141018', top: '#d8a07a', top2: '#d8a07a', shirt: '#d8a07a', pants: '#4a2a5a', shoe: '#2a1a24', trim: '#c02a48', arm: '#d8a07a', wrap: '#f2ece0', waist: 0.74, wideLeg: 1.1, style: 'masque', hd: 'masque', aura: '255,216,96',
+    nails: { n: 'MASQUE', full: 'Masked duelist of \u201cAlley Kings\u201d', hp: 100, spd: 96, w: 0.95, slim: 0.88, skin: '#d8a07a', hair: '#141018', top: '#d8a07a', top2: '#d8a07a', shirt: '#d8a07a', pants: '#1a1a20', shoe: '#121214', trim: '#8a3cb8', arm: '#d8a07a', waist: 0.74, wideLeg: 1.1, style: 'masque', hd: 'masque', aura: '180,90,255',
       mv: { p: ['Brass Jab', 4], k: ['Chain Lash', 8], sp: ['Shades Flash', 12, 'counter'], spf: ['Chain Snap', 10, 'chain'], spu: ['Pompadour Rise', 10, 'rise'], su: ['Delinquent\u2019s Honor', 30, 'honor'] }, stage: 'alley', where: 'Kitsune alley \u00b7 Punks\u2019 wall' },
     masa: { n: 'THE RONIN', full: 'Drifter of \u201cSteel Ronin\u201d', hp: 110, spd: 78, w: 1.18, skin: '#d8a078', hair: '#1a1410', top: '#55607a', top2: '#46506a', shirt: '#8a7a5a', pants: '#5c544c', shoe: '#c8a070', sandal: 1, trim: '#d4b06a', sleeve: 1.7, wideLeg: 1.35, waist: 0.92, style: 'kimono', hd: 'kasa', aura: '255,200,60',
       mv: { p: ['Glove Jab', 5], k: ['Wrench Swing', 11], sp: ['Bolt Toss', 8, 'proj'], spf: ['Hardhat Ram', 12, 'dash'], spu: ['Crane Hook', 11, 'rise'], su: ['Shutter Drop', 32, 'shutter'] }, stage: 'depot', where: 'Freight depot \u00b7 the shutter' },
@@ -53886,11 +53886,11 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
         g.strokeStyle = c.shirt; g.lineWidth = 2.5; g.beginPath(); g.moveTo(f * 3, -TL - 2); g.lineTo(-f * 3, 4); g.stroke();
         g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-bw + 4, -TL + 12); g.lineTo(-bw + 9, -TL + 20); g.moveTo(bw - 6, -TL + 24); g.lineTo(bw - 2, -TL + 30); g.stroke(); /* worn patches */
         rr(g, -ww - 1, -9, ww * 2 + 2, 7, 2, '#2a2a30', 2); }
-      else if (s === 'masque') { /* Masque: shirtless, slim; a sash with trailing ends */
+      else if (s === 'masque') { /* Masque: shirtless, slim; a purple sash with trailing ends */
         g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(cx - 8, -TL + 10); g.quadraticCurveTo(cx - 2, -TL + 14, cx, -TL + 10); g.quadraticCurveTo(cx + 2, -TL + 14, cx + 8, -TL + 10);
         g.moveTo(cx, -TL + 16); g.lineTo(cx, -12); g.moveTo(cx - 5, -TL + 22); g.lineTo(cx + 5, -TL + 22); g.moveTo(cx - 4, -TL + 29); g.lineTo(cx + 4, -TL + 29); g.stroke();
         rr(g, -ww - 2, -12, ww * 2 + 4, 9, 3, c.trim, 2);
-        poly(g, [-f * ww, -10, -f * (ww + 12), 4, -f * (ww + 6), 8, -f * (ww - 2), -4], c.trim, 2); }
+        poly(g, [-f * ww, -10, -f * (ww + 14), 6, -f * (ww + 7), 11, -f * (ww - 2), -4], c.trim, 2); }
       else if (s === 'cyborg') { /* Ironclad: armor plates, a chest light */
         rr(g, -bw + 3, -TL + 2, bw * 2 - 6, 15, 4, c.top2, 2); rr(g, -ww + 2, -TL + 20, ww * 2 - 4, 12, 3, c.top2, 2);
         g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(cx, -TL + 2); g.lineTo(cx, -TL + 17); g.moveTo(cx, -TL + 20); g.lineTo(cx, -TL + 32); g.stroke();
@@ -53922,18 +53922,18 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
         var straw = '#d4b06a', rib = '#a07838'; poly(g, [0, -r - 13, -r - 22, -2, r + 22, -2], straw, 2.5);
         g.strokeStyle = rib; g.lineWidth = 1.3; g.beginPath(); for (var kI = -3; kI <= 3; kI++) { g.moveTo(0, -r - 12); g.lineTo(kI * 7.5, -2); } g.stroke();
         ell(g, 0, -2, r + 22, 3, '#c4a060', 2); }
-      else if (h === 'masque') { /* Masque: long dark hair, a white mask over the face */
-        g.beginPath(); g.arc(0, -2, r + 1, PI, 0); g.lineTo(-f * 4, 0); g.lineTo(-f * (r + 1), 8); g.closePath(); g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
-        g.beginPath(); g.moveTo(-f * 1, -6); g.quadraticCurveTo(f * (r + 3), -8, f * (r + 3), 3); g.quadraticCurveTo(f * (r - 1), 13, f * 3, 12); g.quadraticCurveTo(-f * 2, 4, -f * 1, -6); g.closePath();
-        g.fillStyle = F.flash > 0 ? '#fff' : '#f2f0ea'; g.fill(); g.lineWidth = 1.8; g.strokeStyle = INK; g.stroke();
-        g.fillStyle = INK; g.fillRect(f * 4 - 1.5, -2, 4, 1.8); g.fillRect(f * 10 - 2, -2, 3, 1.8); }
+      else if (h === 'masque') { /* Masque: cropped dark hair, a black half-mask with a thin purple trim (mouth and jaw stay open) */
+        g.beginPath(); g.arc(0, -2, r + 1, PI, 0); g.lineTo(-f * 4, -1); g.lineTo(-f * (r + 1), 4); g.closePath(); g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
+        g.beginPath(); g.moveTo(-f * 4, -6); g.quadraticCurveTo(f * 1, -9.5, f * (r + 2), -6.5); g.quadraticCurveTo(f * (r + 3.2), -1, f * (r + 2), 3.2); g.quadraticCurveTo(f * 5, 6, f * 0.5, 4.4); g.quadraticCurveTo(-f * 3.2, 1.5, -f * 4, -6); g.closePath();
+        g.fillStyle = F.flash > 0 ? '#fff' : '#161418'; g.fill(); g.lineWidth = 2.4; g.strokeStyle = INK; g.stroke(); g.lineWidth = 1.3; g.strokeStyle = F.flash > 0 ? '#fff' : c.trim; g.stroke();
+        ell(g, f * 7, -1.4, 2.6, 2.2, sk, 0); ell(g, f * 2, -1.4, 2.2, 2.0, sk, 0); }
       else if (h === 'visor') { /* Ironclad: steel helmet, a red visor, an exposed jaw */
         g.beginPath(); g.arc(0, -1, r + 2, PI, 0); g.lineTo(r + 2, 1); g.lineTo(-r - 2, 1); g.closePath(); g.fillStyle = '#7a828e'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = INK; g.stroke();
         rr(g, f > 0 ? -1 : -r - 4, -4, r + 5, 5, 2, F.flash > 0 ? '#fff' : '#ff4a3a', 1.6); g.strokeStyle = '#4a505c'; g.lineWidth = 2; g.beginPath(); g.moveTo(-f * 4, -r); g.lineTo(-f * 4, -1); g.stroke(); }
       else if (h === 'fang') { /* Long Fang: short dark hair, fringe, sideburn */
         poly(g, [-r - 1, 3, -r - 1, -6, -6, -r - 2, 5, -r - 1, r + 1, -5, f * 7, -6, f * 2, -3, -f * 4, -2, -f * 6, 5], c.hair, 2); g.fillStyle = c.hair; g.fillRect(-f * 4 - 1.5, 0, 3, 7); }
       /* eyes: both on the near side (3/4) */
-      if (h !== 'masque' && h !== 'visor') { g.fillStyle = INK; var shut = F.st === 'hit' || F.st === 'down'; g.fillRect(f * 7 - 1, -2, 3, shut ? 1 : 3); g.fillRect(f * 1.5 - 1, -2, 2, shut ? 1 : 3); }
+      if (h !== 'visor') { g.fillStyle = INK; var shut = F.st === 'hit' || F.st === 'down'; g.fillRect(f * 7 - 1, -2, 3, shut ? 1 : 3); g.fillRect(f * 1.5 - 1, -2, 2, shut ? 1 : 3); }
       g.strokeStyle = INK; g.lineWidth = 1.4; g.beginPath(); g.moveTo(f * 4, 9); g.lineTo(f * 8, 9); g.stroke();
       g.restore(); }
     /* ---------- stages (painted once each) ---------- */
