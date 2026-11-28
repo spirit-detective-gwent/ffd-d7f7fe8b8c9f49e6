@@ -78,6 +78,12 @@
   /* keys: one capture listener installed at load, ahead of the controller layer (which stops arrows while the world is paused) */
   root.addEventListener('keydown', function (e) { if (HHP && HHP.key) HHP.key(e, true); }, true); root.addEventListener('keyup', function (e) { if (HHP && HHP.key) HHP.key(e, false); }, true);
   var SX = 14, SY = 78, SW = 362, SH = 500;
+  /* v6567-hh controls (design units, 390 x 844): the stick zone is everything from the top of the LCD down, minus A / B and a margin.
+   * btn = A / B hit radius, ex = the dead margin around them, dead = walk dead zone, jump = swipe-up distance (the arcade's 32 px rule), trail = how far the base lets the thumb stray */
+  var HHC = { top: SY, btn: 44, ex: 58, dead: 12, jump: 32, trail: 40, A: [334, 696], B: [258, 740], DP: [88, 724], padR: 80 };
+  function hhZone(x, y) { var da = Math.hypot(x - HHC.A[0], y - HHC.A[1]), db = Math.hypot(x - HHC.B[0], y - HHC.B[1]);
+    if (da < HHC.btn) return 'a'; if (db < HHC.btn) return 'sp'; if (da < HHC.ex || db < HHC.ex) return 'margin'; if (y < HHC.top) return 'none';
+    if (Math.abs(x - HHC.DP[0]) < HHC.padR && Math.abs(y - HHC.DP[1]) < HHC.padR) return 'pad'; return 'stk'; }
   function hhPaint(p) { var K = HHA().K, rr = K.rr, txt = K.txt;
     p.fillStyle = '#10141c'; p.fillRect(-80, -20, 560, 900);
     var bg = p.createLinearGradient(0, 0, 0, 844); bg.addColorStop(0, '#ece6d6'); bg.addColorStop(1, '#d6cdb6'); rr(p, 3, 4, 384, 836, [18, 18, 70, 18], bg, 3, '#1b2a3c');
@@ -134,21 +140,31 @@
         bx.innerHTML = '<i class="pt" style="background-image:url(' + (typeof dlgPtUrl === 'function' ? dlgPtUrl(who) : '') + ')"></i><span><b>' + (who === 'aoi' ? 'Aoi' : 'Ryo') + '</b>' + hhStrip(l[1]) + '</span>'; bx.classList.add('on');
         setTimeout(next, Math.max(1700, 900 + hhStrip(l[1]).length * 45)); })(); }
     function des(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left - ox) / s, (e.clientY - r.top - oy) / s]; }
-    var ptr = {}, BT = { a: [334, 696], sp: [258, 740] }, DP = [88, 724];
-    function padSet(P, x, y) { var dx = (x - DP[0]) / 56, dy = (y - DP[1]) / 56, I = G.in; I.l = dx < -0.3; I.r = dx > 0.3; if (dy < -0.45 && !P.up && st === 'play') { P.up = 1; if (G.swipeUp) G.swipeUp(I.l ? -30 : I.r ? 30 : 0); } if (dy > -0.2) P.up = 0; }
+    var ptr = {}, BT = { a: [334, 696], sp: [258, 740] }, DP = [88, 724], jumpT = -9;
+    function jump(dx) { if (G.swipeUp) G.swipeUp(dx); jumpT = t; }
+    function padSet(P, x, y) { var dx = (x - DP[0]) / 56, dy = (y - DP[1]) / 56, I = G.in; I.l = dx < -0.3; I.r = dx > 0.3; if (dy < -0.45 && !P.up && st === 'play') { P.up = 1; jump(I.l ? -30 : I.r ? 30 : 0); } if (dy > -0.2) P.up = 0; }
     function padOff() { G.in.l = G.in.r = false; }
+    /* v6567-hh (Erik pt666u): overworld-style virtual stick. A finger that lands on the LCD or the lower shell (not on A / B or their margin)
+     * steers: drag left / right = walk, the base trails the thumb so a reversal is instant; a swipe up (32 px, the arcade rule) = jump. Nothing is drawn. */
+    function stkSet(P, x, y) { var I = G.in, dx = x - P.ax; if (dx > HHC.trail) { P.ax = x - HHC.trail; dx = HHC.trail; } else if (dx < -HHC.trail) { P.ax = x + HHC.trail; dx = -HHC.trail; }
+      if (y > P.ay) P.ay = y; var dy = y - P.ay; I.l = dx < -(I.l ? HHC.dead * 0.6 : HHC.dead); I.r = dx > (I.r ? HHC.dead * 0.6 : HHC.dead);
+      if (P.up && y > P.fy + 6) P.up = 0;
+      if (st === 'play' && !P.up && -dy > HHC.jump && -dy > Math.abs(dx) * 0.8) { P.up = 1; P.fy = y; P.ay = y; jump(I.l ? -30 : I.r ? 30 : 0); } }
+    function dirPtr() { for (var k in ptr) if (ptr[k].k === 'pad' || ptr[k].k === 'stk') return k; return null; }
     function down(e) { if (done) return; e.preventDefault(); var q = des(e), x = q[0], y = q[1];
       if (st === 'intro') { if (stT > 0.8) go('play'); return; } if (st === 'boot') return; if (st === 'result') return;
-      if (Math.abs(x - DP[0]) < 80 && Math.abs(y - DP[1]) < 80) { var P = ptr[e.pointerId] = { k: 'pad' }; padSet(P, x, y); return; }
-      for (var k in BT) { var b = BT[k]; if ((x - b[0]) * (x - b[0]) + (y - b[1]) * (y - b[1]) < 44 * 44) { ptr[e.pointerId] = { k: 'btn', b: k }; G.in[k] = true; if (G.press) G.press(k); return; } } }
-    function move(e) { var P = ptr[e.pointerId]; if (!P || done) return; var q = des(e); if (P.k === 'pad') padSet(P, q[0], q[1]); }
-    function up(e) { var P = ptr[e.pointerId]; if (!P) return; delete ptr[e.pointerId]; if (P.k === 'pad') padOff(); else if (P.k === 'btn') { G.in[P.b] = false; if (G.release) G.release(P.b); } }
+      var z = hhZone(x, y);
+      if (z === 'a' || z === 'sp') { var k = z === 'a' ? 'a' : 'sp'; ptr[e.pointerId] = { k: 'btn', b: k }; G.in[k] = true; if (G.press) G.press(k); return; }
+      if (z === 'pad' || z === 'stk') { var old = dirPtr(); if (old != null && !e.isPrimary) return; if (old != null) { delete ptr[old]; padOff(); }
+        var P = ptr[e.pointerId] = z === 'pad' ? { k: 'pad', x0: x, y0: y } : { k: 'stk', ax: x, ay: y, fy: y }; try { cv.setPointerCapture(e.pointerId); } catch (eC) {} if (z === 'pad') padSet(P, x, y); } }
+    function move(e) { var P = ptr[e.pointerId]; if (!P || done) return; var q = des(e); if (P.k === 'pad') { padSet(P, q[0], q[1]); if (st === 'play' && !P.up && P.y0 - q[1] > HHC.jump && P.y0 - q[1] > Math.abs(q[0] - P.x0) * 0.8) { P.up = 1; jump(G.in.l ? -30 : G.in.r ? 30 : 0); } } else if (P.k === 'stk') stkSet(P, q[0], q[1]); }
+    function up(e) { var P = ptr[e.pointerId]; if (!P) return; delete ptr[e.pointerId]; if (P.k === 'pad' || P.k === 'stk') padOff(); else if (P.k === 'btn') { G.in[P.b] = false; if (G.release) G.release(P.b); } }
     cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     var KD = { ArrowLeft: 'l', ArrowRight: 'r', a: 'l', d: 'r' }, KU = { ArrowUp: 1, w: 1, ' ': 1 }, KA = { z: 'a', j: 'a', x: 'sp', k: 'sp' }, held = {};
     function key(e, dn) { if (done) return; var k = e.key; if (!(k in KD || k in KU || k in KA || k === 'Escape' || k === 'Enter')) return; e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
       if (k === 'Escape') { if (dn) { if (st === 'result') finish(); else kill(true); } return; }
       if (st === 'intro') { if (dn && stT > 0.8) go('play'); return; } if (st === 'result') { if (dn && k === 'Enter') finish(); return; } if (st !== 'play') return;
-      if (KD[k]) { G.in[KD[k]] = dn; return; } if (KU[k]) { if (dn && !held[k] && G.swipeUp) G.swipeUp(G.in.l ? -30 : G.in.r ? 30 : 0); held[k] = dn; return; }
+      if (KD[k]) { G.in[KD[k]] = dn; return; } if (KU[k]) { if (dn && !held[k]) jump(G.in.l ? -30 : G.in.r ? 30 : 0); held[k] = dn; return; }
       if (KA[k]) { var b = KA[k]; if (dn && !held[k]) { G.in[b] = true; if (G.press) G.press(b); } else if (!dn && held[k]) { G.in[b] = false; if (G.release) G.release(b); } held[k] = dn; } }
     function kd(e) { key(e, true); } function ku(e) { key(e, false); }
     function go(k) { st = k; stT = 0; hhEv('st:' + k); }
@@ -161,11 +177,17 @@
     function draw() { var K = A.K; sg.setTransform(1, 0, 0, 1, 0, 0);
       if (st === 'boot') { sg.fillStyle = '#9bbc0f'; sg.fillRect(0, 0, SW, SH); var y = Math.min(200, -40 + stT * 300); K.txt(sg, 'Kitsune', SW / 2 - 20, y, 34, '#0f380f', 'center', 900); K.txt(sg, 'BOY', SW / 2 + 74, y, 30, '#306230', 'center', 900); if (stT > 0.75) K.txt(sg, '\u00ae KITSUNE SOFT', SW / 2, 240, 12, '#306230', 'center', 800); }
       else { if (st === 'intro' && G.introDraw) { G.draw(sg, t); G.introDraw(sg, stT); } else G.draw(sg, t);
+        if (st === 'intro') { K.txt(sg, 'DRAG LEFT / RIGHT TO WALK', SW / 2, SH - 44, 11, '#fff', 'center', 800); K.txt(sg, 'SWIPE UP TO JUMP \u00b7 A ATTACK \u00b7 B SPECIAL', SW / 2, SH - 26, 11, '#fff', 'center', 800); }
         if (st === 'result' && res) { sg.fillStyle = 'rgba(0,0,0,.5)'; sg.fillRect(0, 0, SW, SH); K.otxt(sg, res.won ? 'YOU WIN!' : 'YOU LOSE', SW / 2, 150, 38, res.won ? '#ffd860' : '#ff5a6a');
           (res.lines || []).forEach(function (l, i) { K.txt(sg, l, SW / 2, 214 + i * 30, 15, '#fff', 'center', 800); }); }
         hhGreen(sg, SW, SH); }
       g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(plate, 0, 0); g.drawImage(scr, ox + SX * s, oy + SY * s, SW * s, SH * s);
-      if (st === 'play') { var pr = G.in; hl(BT.a, pr.a); hl(BT.sp, pr.sp); var gl = G.panel && G.panel.btns && G.panel.btns[1] && G.panel.btns[1].glow && G.panel.btns[1].glow(); if (gl) { g.save(); g.globalAlpha = 0.45 + 0.35 * Math.sin(t * 8); g.strokeStyle = '#9bfa6a'; g.lineWidth = 4 * s; g.beginPath(); g.arc(ox + BT.sp[0] * s, oy + BT.sp[1] * s, 37 * s, 0, 7); g.stroke(); g.restore(); } } }
+      if (st === 'play') { var pr = G.in; hl(BT.a, pr.a); hl(BT.sp, pr.sp); litPad(); var gl = G.panel && G.panel.btns && G.panel.btns[1] && G.panel.btns[1].glow && G.panel.btns[1].glow(); if (gl) { g.save(); g.globalAlpha = 0.45 + 0.35 * Math.sin(t * 8); g.strokeStyle = '#9bfa6a'; g.lineWidth = 4 * s; g.beginPath(); g.arc(ox + BT.sp[0] * s, oy + BT.sp[1] * s, 37 * s, 0, 7); g.stroke(); g.restore(); } } }
+    /* v6567-hh: the painted D-pad lights the arm that is active (walk left / right, jump flashes the up arm); drawn only inside the existing frame, no new loop */
+    function litPad() { var I = G.in, ju = t - jumpT < 0.22; if (!I.l && !I.r && !ju) return; var K = A.K, X = DP[0], Y = DP[1]; g.save(); g.translate(ox, oy); g.scale(s, s);
+      function arm(on, x, y, w, h, tx, ty, d) { if (!on) return; K.rr(g, x, y, w, h, 6, '#1f7a72', 0); g.fillStyle = '#e0f8d0'; g.beginPath(); var r = 7;
+        if (d === 0) { g.moveTo(tx, ty - r); g.lineTo(tx - r, ty + r * 0.6); g.lineTo(tx + r, ty + r * 0.6); } else if (d === 2) { g.moveTo(tx - r, ty); g.lineTo(tx + r * 0.6, ty - r); g.lineTo(tx + r * 0.6, ty + r); } else { g.moveTo(tx + r, ty); g.lineTo(tx - r * 0.6, ty - r); g.lineTo(tx - r * 0.6, ty + r); } g.closePath(); g.fill(); }
+      arm(I.l, X - 56, Y - 19, 37, 38, X - 40, Y, 2); arm(I.r, X + 19, Y - 19, 37, 38, X + 40, Y, 3); arm(ju, X - 19, Y - 56, 38, 37, X, Y - 40, 0); g.restore(); }
     function hl(b, on) { if (!on) return; g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.arc(ox + b[0] * s, oy + b[1] * s, 31 * s, 0, 7); g.fill(); }
     function end(won) { if (res) return; res = { won: won, lines: [] }; try { if (o.onResult) res.lines = o.onResult(won) || []; } catch (eR) { hhEv('err:res:' + (eR && eR.message)); } go('result'); bx.classList.remove('on');
       rb = document.createElement('div'); rb.className = 'hhres'; rb.style.cssText = 'left:' + (ox + 40 * s) + 'px;width:' + (310 * s) + 'px;top:' + (oy + (SY + SH - 86) * s) + 'px';
@@ -184,7 +206,7 @@
   function hhSpawnable(id) { var C = HH_CH[id], h = hhS(); if (!beaten(C.mb)) return false;
     if (id === 'sota') return true; /* the tipster sits in the Silent Study once the Library is clear */
     return !!h.own; }
-  function hhMarked(id) { var h = hhS(); if (!h.own || h.beat[id]) return false; if (id === 'glitch') return hhFive() >= 5; return true; }
+  function hhMarked(id) { var h = hhS(); if (!h.own) return false; /* v6567-hh (Erik pt666u): the gold ring + game icon stay after the first win (rematch + wager) */ if (id === 'glitch') return hhFive() >= 5; return true; }
   function hhSpawn() { var I = W.inside; W.hhS = (W.hhS || []).filter(function (q) { return q.s.el && q.s.el.parentNode; }); if (!I) return; var D = INT[I.id]; if (!D || !D.dg) return;
     if (W.cut || W.intBul) return;
     HH_ORDER.forEach(function (id) { var C = HH_CH[id]; if (C.id !== I.id || !hhSpawnable(id)) return; if (W.hhS.some(function (q) { return q.id === id; })) return;
