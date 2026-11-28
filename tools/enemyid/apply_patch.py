@@ -14,6 +14,8 @@ rep('"bully1":{"name":"Tanaka \\"Pomp\\""', '"bully1":{"name":"Hothead"')
 rep('"bully1g":{"name":"Tanaka \\"Pomp\\""', '"bully1g":{"name":"Hothead"')
 rep('"bully2":{"name":"Big Daigo"', '"bully2":{"name":"Bruiser"')
 rep('"bully2g":{"name":"Big Daigo"', '"bully2g":{"name":"Bruiser"')
+rep('"bully3":{"name":"Sukeban Rika"', '"bully3":{"name":"Sukeban"')
+rep('"bully3g":{"name":"Sukeban Rika"', '"bully3g":{"name":"Sukeban"')
 rep('"bully4":{"name":"Masked Shun"', '"bully4":{"name":"Shun"')
 rep('"bully4g":{"name":"Masked Shun"', '"bully4g":{"name":"Shun"')
 DK = '"deck":{"b_shove":3,"b_punch":3,"b_kick":1,"b_block":2,"b_snack":1}'
@@ -71,10 +73,13 @@ rep("['bully2', '{quiet}Shhh.{/quiet} Library rules. {slow}Say it with us: I wil
 
 # ---------------- codex (Ch1 types) ----------------
 rep("""  bully1: { k: 'Possessed bully', img: 'bully1' }, bully2: { k: 'Possessed bully', n: 'Heavy Delinquent', img: 'bully2', a: 'The heavy build. Big Daigo, who keeps the library periodicals, is this build. A heavy on the grounds, in the infirmary, or in another room is not him.' }, bully3: { k: 'Possessed bully', img: 'bully3' }, bully4: { k: 'Possessed bully', img: 'bully4' },""",
-"""  bully1: { k: 'Possessed bully', n: 'Hothead', img: 'bully1', a: 'The hothead build. Taunts first: your next hit does 2 less, so make it count. Not Ishida Kenta, the library student.' }, bully2: { k: 'Possessed bully', n: 'Bruiser', img: 'bully2', a: 'The bruiser build. Slow and heavy: Haymaker is one plain 4-damage swing. Big Daigo, who keeps the library periodicals, wears this same build, but he is a named student. A heavy anywhere else is a Bruiser.' }, bully3: { k: 'Possessed bully', n: 'Sukeban Rika', img: 'bully3', a: 'The sukeban build. Fights for the gang: Gang Up hits for 2, +1 for every friend still standing beside her. A girl with a bat on the grounds is this build. A named student is not.' }, bully4: { k: 'Possessed bully', n: 'Shun', img: 'bully4', a: 'The masked build. Fast hands: Double Jab throws two 2-damage hits in a row. A mask on the grounds is this build. A named student is not.' },""")
+"""  bully1: { k: 'Possessed bully', n: 'Hothead', img: 'bully1', a: 'The hothead build. Taunts first: your next hit does 2 less, so make it count. Not Ishida Kenta, the library student.' }, bully2: { k: 'Possessed bully', n: 'Bruiser', img: 'bully2', a: 'The bruiser build. Slow and heavy: Haymaker is one plain 4-damage swing. Big Daigo, who keeps the library periodicals, wears this same build, but he is a named student. A heavy anywhere else is a Bruiser.' }, bully3: { k: 'Possessed bully', n: 'Sukeban', img: 'bully3', a: 'The sukeban build. Fights for the gang: Gang Up hits for 2, +1 for every friend still standing beside her. A girl with a bat on the grounds is this build. A named student is not.' }, bully4: { k: 'Possessed bully', n: 'Shun', img: 'bully4', a: 'The masked build. Fast hands: Double Jab throws two 2-damage hits in a row. A mask on the grounds is this build. A named student is not.' },""")
 rep("CXD.bully1.n = 'Tanaka \\u201cPomp\\u201d';", "CXD.bully1.n = 'Hothead';")
 rep("CXD.bully1.a = CXD.bully1.a || 'A school delinquent build. Not Ishida Kenta, the library student.';", "CXD.bully1.a = CXD.bully1.a || 'The hothead build. Taunts first: your next hit does 2 less, so make it count. Not Ishida Kenta, the library student.';")
 rep("CXD.bully3.a = CXD.bully3.a || 'The sukeban build. A girl with a bat on the grounds is this build. A named student is not.';", "CXD.bully3.a = CXD.bully3.a || 'The sukeban build. Gang Up hits for 2, +1 for every friend still standing beside her. A girl with a bat on the grounds is this build. A named student is not.';")
+rep("CXD.bully3.n = CXD.bully3.n || 'Sukeban Rika';", "CXD.bully3.n = CXD.bully3.n || 'Sukeban';")
+rep("they borrowed Yuto and Sukeban Rika", "they borrowed Yuto and Sukeban")
+
 rep("CXD.bully4.a = CXD.bully4.a || 'The masked build. A mask on the grounds is this build. A named student is not.';", "CXD.bully4.a = CXD.bully4.a || 'The masked build. Double Jab throws two 2-damage hits in a row. A mask on the grounds is this build. A named student is not.';")
 rep("CXD.bully4.n = CXD.bully4.n || 'Masked Shun';", "CXD.bully4.n = CXD.bully4.n || 'Shun';")
 

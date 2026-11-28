@@ -21,7 +21,7 @@ def attack_total(cd, ch):
     C = {c['id']: c for c in cd['cards']}; d = cd['chars'][ch]['deck']
     return sum(n * C[i].get('v', 0) * C[i].get('hits', 1) for i, n in d.items() if C[i]['t'] == 'atk'), sum(d.values())
 NEW = {'bully1': ('Hothead', 'b_taunt', 'Taunt'), 'bully2': ('Bruiser', 'b_haymaker', 'Haymaker'),
-       'bully3': ('Sukeban Rika', 'b_gang', 'Gang Up'), 'bully4': ('Shun', 'b_dbljab', 'Double Jab')}
+       'bully3': ('Sukeban', 'b_gang', 'Gang Up'), 'bully4': ('Shun', 'b_dbljab', 'Double Jab')}
 C2 = {'c2_punk': 'Punk Brawler', 'c2_hustler': 'Hustler Runner', 'c2_suit': 'Syndicate Enforcer', 'c2_boso': 'B\u014ds\u014dzoku Raider'}
 def static():
     new = INDEX.read_text(encoding='utf8'); old = subprocess.run(['git', '-C', str(REPO), 'show', BASE + ':index.html'], capture_output=True, text=True, encoding='utf8').stdout
@@ -54,7 +54,7 @@ def static():
     chk('A Double Jab: 2 damage x 2 hits via the multi-hit rule, bully4 art', dj['t'] == 'atk' and dj['v'] == 2 and dj['hits'] == 2 and dj['art'][0] == 'bully4' and not set(dj) - {'id', 'ch', 'n', 'mv', 'fl', 't', 'v', 'hits', 'rarity', 'art'}, dj)
     chk('A card count: exactly +2 cards', len(N['cards']) == len(O['cards']) + 2, [len(N['cards']), len(O['cards'])])
     # zero old generic names anywhere in the game source (+ the test tools); named Big Daigo, jackets, Bando's move and voice-bank ids are whitelisted
-    OLDRE = re.compile(r'Tanaka \\?[\u201c"]?Pomp|\bPomp\b|Pompadour|Heavy Delinquent|Masked Shun|Sukajan Punk|Alley Hustler|Syndicate Suit|B(?:\u014d|\\u014d)s(?:\u014d|\\u014d)zoku Rider|Neon Crew Sukajan|Grounds Heavy| Heavy\'|Big Daigo')
+    OLDRE = re.compile(r'Tanaka \\?[\u201c"]?Pomp|\bPomp\b|Pompadour|Heavy Delinquent|Masked Shun|Sukeban Rika|Sukajan Punk|Alley Hustler|Syndicate Suit|B(?:\u014d|\\u014d)s(?:\u014d|\\u014d)zoku Rider|Neon Crew Sukajan|Grounds Heavy| Heavy\'|Big Daigo')
     OK_CTX = ['Pompadour Rise', 'Dark Syndicate Suit', 'Rider Jacket', 'Neon Crew Sukajan', "I'll find the Big Daigo"] + [
         "periodicals are mine again. Big Daigo even said sorry", 'Archive key \\u2192 Big Daigo', 'Someone called Big Daigo', 'So your Big Daigo hid it',
         "return 'Big Daigo'", "nm: 'Big Daigo'", 'Big Daigo is only the library periodicals', "not the library's Big Daigo", 'Big Daigo, who keeps the library periodicals, wears this same build']
@@ -73,6 +73,25 @@ def static():
         for mm in OLDRE.finditer(t):
             if not any(w in t[max(0, mm.start() - 80):mm.end() + 90] for w in OK_CTX): tb.append((f, t[mm.start() - 30:mm.end() + 30]))
     chk('A grep: zero old generic names in tools/**/*.py|js', not tb, tb[:5])
+
+    # Opening tutorial foes (tut1/tut2/tut3) must stay exactly as in live 2e63b0c.
+    # Erik (t670u): their names were not part of the type rename. tut2's record name is
+    # Blank-Eyed Bully; KN_NM still says Shun for the courtyard dialogue.
+    live = subprocess.run(['git', '-C', str(REPO), 'show', '2e63b0c:index.html'], capture_output=True, text=True, encoding='utf8')
+    chk('A 2e63b0c is in this repo (opening-tutorial baseline)', live.returncode == 0 and 'window.CARD_DATA=' in live.stdout, live.returncode)
+    if live.returncode == 0:
+        L = cd_of(live.stdout)
+        want_tut = {k: (L['chars'][k]['name'], L['chars'][k]['title']) for k in ('tut1', 'tut2', 'tut3')}
+        chk('A 2e63b0c tutorial names are Tanaka / Blank-Eyed Bully / Hulking Bully',
+            want_tut == {'tut1': ('Tanaka', 'Possessed Student'), 'tut2': ('Blank-Eyed Bully', 'Possessed Student'), 'tut3': ('Hulking Bully', 'Possessed Student')}, want_tut)
+        got_tut = {k: (NC[k]['name'], NC[k]['title']) for k in ('tut1', 'tut2', 'tut3')}
+        chk('A opening tutorial foes tut1/tut2/tut3 name+title unchanged from live 2e63b0c', got_tut == want_tut, got_tut)
+        kn_live = re.search(r'var KN_ART = \{[^}]+\}, KN_NM = \{[^}]+\}', live.stdout).group(0)
+        kn_now = re.search(r'var KN_ART = \{[^}]+\}, KN_NM = \{[^}]+\}', new).group(0)
+        chk('A KN_ART / KN_NM (tut1 Tanaka, tut2 Shun, tut3 Hulking Bully) unchanged from live 2e63b0c', kn_now == kn_live, kn_now)
+        chk('A KN_NM is tut1 Tanaka, tut2 Shun, tut3 Hulking Bully', "KN_NM = { tut1: 'Tanaka', tut2: 'Shun', tut3: 'Hulking Bully' }" in kn_now, kn_now)
+        chk('A grep: no leftover "Sukeban Rika" in index.html', 'Sukeban Rika' not in new)
+
     chk('A the 3 jackets (shop items) kept their names', all(x in new for x in ('Neon Crew Sukajan', 'Dark Syndicate Suit', 'B\\u014ds\\u014dzoku Rider Jacket')))
 
 ENG = r"""(function(){
@@ -154,7 +173,7 @@ async def ui(g):
         txt = await g.pg.evaluate("()=>document.body.innerText")
         shown = {'bully2': 'Grounds Bruiser'}.get(ch, nm)
         chk('C battle: %s shows "%s"' % (ch, shown), shown in txt and (ST_FOE := await g.ev('ST.foe')) == ch, [ST_FOE, txt[:80]])
-        old = [o for o in ('Pomp', 'Big Daigo', 'Masked', 'Heavy') if o in txt]
+        old = [o for o in ('Pomp', 'Big Daigo', 'Masked', 'Heavy', 'Rika') if o in txt]
         chk('C battle: %s screen has no old generic name' % ch, not old, old)
         await g.shot('battle_%s' % ch, hush=False)
     # the signature card, shown when the foe plays it (shots), with its text
@@ -193,7 +212,7 @@ async def codex(g):
     # codex pages (fresh session, no battle on screen)
     ids = ['bully1', 'bully2', 'bully3', 'bully4', 'c2_punk', 'c2_hustler', 'c2_suit', 'c2_boso']
     await g.ev("(function(){SAVE.cx=SAVE.cx||{};%s;return 1})()" % ';'.join("SAVE.cx['%s']=2" % i for i in ids))
-    BL = {'bully1': ('Hothead', 'Taunt', 'next hit does 2 less'), 'bully2': ('Bruiser', 'Haymaker', '4-damage'), 'bully3': ('Sukeban Rika', 'Gang Up', '+1 for every friend'), 'bully4': ('Shun', 'Double Jab', 'two 2-damage hits')}
+    BL = {'bully1': ('Hothead', 'Taunt', 'next hit does 2 less'), 'bully2': ('Bruiser', 'Haymaker', '4-damage'), 'bully3': ('Sukeban', 'Gang Up', '+1 for every friend'), 'bully4': ('Shun', 'Double Jab', 'two 2-damage hits')}
     for i in ids:
         await g.hush(); await g.ev("W.cxCat='foes';W.cxDrill=1;W.cxKeep=1;W.cxSel='%s';W.cxs='enc';pause('codex');1" % i); await g.wait(1000)
         await g.pg.evaluate("()=>{var b=document.querySelector('.cxlist button.on');if(b)b.scrollIntoView({block:'center'})}"); await g.wait(300)
@@ -201,7 +220,7 @@ async def codex(g):
         if i in BL:
             nm, card, blurb = BL[i]
             chk('C codex %s: entry "%s" (Delinquent), blurb "%s", Cards: line lists %s' % (i, nm, blurb, card), info and info['n'] == nm and info['sub'] == 'Delinquent' and blurb in info['t'] and 'Cards:' in info['t'] and card in info['t'].split('Cards:')[1], info)
-            chk('C codex %s: no old name' % i, info and not re.search(r'Pomp|Heavy Delinquent|Masked|Daigo\b(?!, who keeps)', info['n'] + ' ' + info['t']), info)
+            chk('C codex %s: no old name' % i, info and not re.search(r'Pomp|Heavy Delinquent|Masked|Sukeban Rika|\bRika\b|Daigo\b(?!, who keeps)', info['n'] + ' ' + info['t']), info)
         else:
             nm = C2[i]; flavour = {'c2_punk': 'Flurry Rusher', 'c2_hustler': 'Flurry Rusher', 'c2_suit': 'Heavy-Guard Bruiser', 'c2_boso': 'Heavy-Guard Bruiser'}[i]
             chk('C codex %s: entry "%s" (Street crew), style blurb "%s", Cards: line present' % (i, nm, flavour), info and info['n'] == nm and info['sub'] == 'Street crew' and flavour in info['t'] and 'Cards:' in info['t'], info)
