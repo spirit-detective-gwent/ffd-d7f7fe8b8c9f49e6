@@ -15485,7 +15485,9 @@ function teachZoomOff() { var wv = document.getElementById('wv'); if (W.tcZ) { W
 function wvZoomClear() { /* v6.5.67: drop leftover #wv cinematic scale (teach / ambush sting) so object glows stay on the art */
   try { if (typeof ambStingEnd === 'function') ambStingEnd(); } catch (e) {}
   try { if (typeof teachZoomOff === 'function') teachZoomOff(); } catch (e2) {}
-  var wv = document.getElementById('wv'); if (wv) { wv.style.transformOrigin = ''; wv.style.scale = ''; wv.style.translate = ''; } }
+  var wv = document.getElementById('wv'); if (wv) {
+    try { (wv.getAnimations ? wv.getAnimations() : []).forEach(function (a) { try { a.cancel(); } catch (e3) {} }); } catch (e4) {}
+    wv.style.transformOrigin = ''; wv.style.scale = ''; wv.style.translate = ''; } }
 
 function teachGo(s, x, y, ms, tok, done) { if (!s || !s.el) { if (done) done(); return; }
   var x0 = s.x, y0 = s.y, t0 = performance.now(), px = x0, py = y0;
