@@ -59590,7 +59590,7 @@ function hsCineCss() { if (document.getElementById('hscine')) return; var s = do
     '@keyframes hspuff{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:.95}100%{opacity:0;transform:translate(6px,-34px) scale(1.9)}}' +
     '#hsladle{transform-origin:27px 10px;will-change:transform}#hsladle svg{overflow:visible}' +
     '#hsstream{background:linear-gradient(#a9692f,#7a4520);border-radius:0 0 2px 2px;transform-origin:50% 0;transform:scaleY(0);opacity:.95}' +
-    '.hsbc{position:absolute;width:18px;height:18px;pointer-events:none;z-index:4;display:block}.hsbc svg{display:block;overflow:visible}.hsbc .hslq{transition:none}.hsbc .hsh{display:none;position:absolute;left:-7px;top:8px;overflow:visible}.hsbc.carry .hsh{display:block}' +
+    '.hsbc{position:absolute;width:18px;height:18px;pointer-events:none;z-index:4;display:block}.hsbc svg{display:block;overflow:visible}.hsbc .hslq{transition:none}' +
     '@media (prefers-reduced-motion:reduce){#hssteam b{animation-duration:2.4s;animation-iteration-count:1}}';
   document.head.appendChild(s); }
 function hsSu() { return W.c2n && W.c2n.sumire; }
@@ -59615,11 +59615,10 @@ function hsSkipBind() { if (HS.bound) return; HS.bound = true; var w = document.
   root.addEventListener('keydown', function (e) { if (HS.on && HS.ph && performance.now() - HS.t0 > 350 && (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape')) hsFlush(); }, true); }
 function hsPhase(fn) { return function (next) { HS.ph = true; HS.skip = false; HS.t0 = performance.now(); var done = false;
   fn(function () { if (done) return; done = true; HS.ph = false; HS.skip = false; next(); }); }; }
-/* the bottle belongs to whoever holds it: a child of that sprite, positioned by its centre in the sprite's own box */
-/* two hands under the bottle's shoulders, the cuffs of her sleeves behind them (same dark line and flat fill as the bottle); shown only while she carries it low at her waist */
-function hsHandsSvg() { return '<svg class="hsh" viewBox="0 0 32 14" width="32" height="14" aria-hidden="true"><g stroke="#14110d" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><rect x="-1" y="1" width="5.5" height="9" rx="2.2" fill="#3c4f93"/><rect x="27.5" y="1" width="5.5" height="9" rx="2.2" fill="#3c4f93"/><path d="M3.6 3.2c2.6-.8 4.8.2 5.6 2.6.6 2-.4 4-2.4 4.6-2.2.6-4.2-.4-4.6-2.6z" fill="#f0d1b4"/><path d="M28.4 3.2c-2.6-.8-4.8.2-5.6 2.6-.6 2 .4 4 2.4 4.6 2.2.6 4.2-.4 4.6-2.6z" fill="#f0d1b4"/></g><path d="M6.4 6.2c1 .1 1.9.5 2.4 1.2M25.6 6.2c-1 .1-1.9.5-2.4 1.2" stroke="#b98a6a" stroke-width=".9" fill="none" stroke-linecap="round"/></svg>'; }
+/* the bottle belongs to whoever holds it: a child of that sprite, positioned by its centre in the sprite's own box.
+ * While she walks it to Ryo it sits at her waist (HSC.BC) with no extra drawn hands — the bottle rides on her figure. */
 function hsBottleIn(parent, cx, cy, fill) { var b = document.getElementById('hsbot'); if (b && b.parentNode !== parent) { b.remove(); b = null; }
-  if (!b) { b = document.createElement('i'); b.id = 'hsbot'; b.className = 'hsbc'; b.setAttribute('aria-hidden', 'true'); b.innerHTML = hsBottleSvg(fill || 0) + hsHandsSvg(); parent.appendChild(b); }
+  if (!b) { b = document.createElement('i'); b.id = 'hsbot'; b.className = 'hsbc'; b.setAttribute('aria-hidden', 'true'); b.innerHTML = hsBottleSvg(fill || 0); parent.appendChild(b); }
   b.style.left = (cx - 9) + 'px'; b.style.top = (cy - 9) + 'px'; return b; }
 function hsLiq(b, from, to, ms, done) { var q = b && b.querySelector('.hslq'); if (!q) { if (done) hsWait(ms, done); return; }
   hsAnim(q, [{ transform: 'translateY(' + (30 * (1 - from)).toFixed(1) + 'px)' }, { transform: 'translateY(' + (30 * (1 - to)).toFixed(1) + 'px)' }], ms, done, 'ease-in-out'); }
@@ -59672,10 +59671,10 @@ function hsCineBrew(next) { var su = hsSu(), g = HS.g; if (!su || !su.el) { hsWa
     function (n) { try { AU.play('craft_pot_finish', { gain: 0.8 }); } catch (e) {} hsAnim(bot, [{ transform: 'translate(' + (BP[0] - BC[0]) + 'px,' + (BP[1] - BC[1]) + 'px)' }, { transform: 'translate(0,0)' }], 420, n); },
     function (n) { var st = document.getElementById('hssteam'); if (st) st.remove(); var sx = document.getElementById('hsstream'); if (sx) sx.remove(); ev('world:hs:cine:pour'); hsWait(350, n); }
   ], next); }
-/* hand-off: she walks down with the bottle in her hands, stops facing Ryo, holds it out; he takes it hand to hand */
+/* hand-off: she walks down with the bottle at her waist, stops facing Ryo, holds it out; he takes it hand to hand */
 function hsCineHand(next) { var su = hsSu(), b = document.getElementById('hsbot'), ry = W.ryo, g = HS.g, BC = HSC.BC;
   if (!su || !su.el || !ry) { hsWait(500, next); return; }
-  if (b) b.classList.add('carry'); /* held low at her waist between both hands for the walk */
+  if (b) b.classList.add('carry'); /* held low at her waist for the walk (no extra hands) */
   hsSeq([
     function (n) { hsWalk(su, HSC.VIA[0], HSC.VIA[1], 62, n); },
     function (n) { hsWalk(su, HSC.HAND[0], HSC.HAND[1], 62, n); },
