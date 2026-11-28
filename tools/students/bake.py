@@ -9,9 +9,9 @@ import head as H, body as B
 F4 = ['front', 'left', 'right', 'back']
 # per rig + facing: (chin x, chin y, erase half-width, head scale) in a 208x272 cell, frame 0
 ANCH = {
-  'A': {'front': (102, 66, 32, 1.22), 'left': (100, 65, 34, 1.22), 'right': (108, 65, 34, 1.22), 'back': (102, 68, 32, 1.22)},
-  'Afig': {'front': (46, 37, 22, 0.95)}, 'Bfig': {'front': (49, 37, 24, 1.0)}, 'Amap': {'front': (30.5, 25, 15, 0.62)}, 'Bmap': {'front': (32.5, 25, 16, 0.66)},
-  'B': {'front': (105, 63, 34, 1.3), 'left': (101, 62, 36, 1.3), 'right': (109, 62, 36, 1.3), 'back': (105, 66, 34, 1.3)},
+  'A': {'front': (102, 66, 32, 1.22), 'left': (100, 65, 34, 1.22), 'right': (108, 65, 34, 1.22), 'back': (102, 70, 32, 1.22)},
+  'Afig': {'front': (46, 37, 22, 0.95)}, 'Bfig': {'front': (49, 37, 24, 0.92)}, 'Amap': {'front': (30.5, 25, 15, 0.62)}, 'Bmap': {'front': (32.5, 25, 16, 0.66)},
+  'B': {'front': (105, 63, 34, 1.3), 'left': (101, 62, 36, 1.3), 'right': (109, 62, 36, 1.3), 'back': (105, 68, 34, 1.3)},
 }
 WHO = {'stu_tanaka': ('tanaka', 'A', 'bully4', 0.93), 'stu_mori': ('mori', 'A', 'bully4', 1.0), 'stu_kimura': ('kimura', 'B', 'bully2', 1.0)}
 def offs(cell, ref, band):

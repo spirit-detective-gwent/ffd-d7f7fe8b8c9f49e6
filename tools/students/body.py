@@ -85,7 +85,9 @@ def buttons(img, cx, y0, y1, n=5, s=1.0, collar_y=None):
 
 def erase_head(a, chin, cx, half, top=0, keep_purple=True):
   reg = np.zeros(a.shape[:2], bool); reg[top:max(0, int(chin)), max(0, int(cx - half)):int(cx + half)] = True
-  if keep_purple: reg &= ~purple(a)
+  if keep_purple:  # the wisps beside the head stay; old glowing eyes inside the face go
+    xx = np.arange(a.shape[1])[None, :] + np.zeros((a.shape[0], 1), int)
+    reg &= ~(purple(a) & (np.abs(xx - cx) > half * 0.62))
   a[reg] = 0
   return a
 
