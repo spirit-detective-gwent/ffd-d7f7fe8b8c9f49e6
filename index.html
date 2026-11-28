@@ -21749,7 +21749,7 @@ function ofApply(ch) { (ch ? [ch] : ['ryo', 'aoi']).forEach(function (w) { var k
     }
   };
   try { hookFns(); } catch (e) {}
-})(this);
+})(typeof globalThis !== "undefined" ? globalThis : window);
 /* FFF_CBSETS_END */
 function ofThumb(w, k, cls) { var sh = k ? 'of_' + w + '_' + k + '_walk' : w + '_walk', src = k ? IMG[sh] : (OF_BASE[w + '_walk'] || IMG[w + '_walk']); return '<i class="' + (cls || 'ofth') + '" style="background-image:url(' + src + ')"></i>'; }
 function ofBox(ch) { if (!ofOpen()) return '<button type="button" class="gslbox lock" disabled aria-disabled="true"><span class="gic">\ud83d\udd12</span><em>Outfit</em><b>Locked</b><small>Chapter 2</small></button>';

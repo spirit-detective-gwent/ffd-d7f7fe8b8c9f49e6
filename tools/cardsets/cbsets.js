@@ -161,4 +161,4 @@
     }
   };
   try { hookFns(); } catch (e) {}
-})(this);
+})(typeof globalThis !== "undefined" ? globalThis : window);
