@@ -176,12 +176,11 @@
     var plate = document.createElement('canvas'); plate.width = cv.c.width; plate.height = cv.c.height; var p = plate.getContext('2d'); p.setTransform(cv.d * s, 0, 0, cv.d * s, ox * cv.d, 0);
     paintCab(p, C, Hd);
     /* Fixed 1x game buffer (design SW x SH). Games always paint here; one nearest-neighbor blit goes to the display each frame. */
-    var scr = document.createElement('canvas'); scr.width = SW; scr.height = SH; var sg = scr.getContext('2d');
-    var FB = id === 'fighter' && K.fbuf ? K.fbuf(el, ox + SX * s, SY * s, SW * s, SH * s, SW) : null; /* v6568-hhsp: 2x LCD, no extra fighter layer */
-    var lcd = null, lq = null;
-    if (FB) { lcd = document.createElement('canvas'); lcd.width = Math.max(1, Math.round(SW * FB.R)); lcd.height = Math.max(1, Math.round(SH * FB.R));
-      lcd.style.cssText = 'position:absolute;left:' + (ox + SX * s) + 'px;top:' + (SY * s) + 'px;width:' + (SW * s) + 'px;height:' + (SH * s) + 'px;pointer-events:none;image-rendering:pixelated';
-      el.insertBefore(lcd, cv.c.nextSibling); lq = lcd.getContext('2d', { alpha: false }); lq.imageSmoothingEnabled = false;
+    var isFight = id === 'fighter';
+    var scr = document.createElement('canvas'); scr.width = SW; scr.height = SH; var sg = scr.getContext('2d', isFight ? { alpha: false } : undefined);
+    if (isFight) { /* v6568-hhsp: still plate + 1x CRT in the DOM; scene and fighters draw straight onto it */
+      scr.style.cssText = 'position:absolute;left:' + (ox + SX * s) + 'px;top:' + (SY * s) + 'px;width:' + (SW * s) + 'px;height:' + (SH * s) + 'px;pointer-events:none;image-rendering:pixelated';
+      el.insertBefore(scr, cv.c.nextSibling); sg.imageSmoothingEnabled = false;
       g.setTransform(cv.d, 0, 0, cv.d, 0, 0); g.drawImage(plate, 0, 0, W0, H0); }
     G.in = G.in || {}; var PN = G.panel || { btns: [] };
     ev('world:s2arc:cab:open:' + id);
@@ -259,7 +258,7 @@
       document.removeEventListener('keydown', kd); document.removeEventListener('keyup', ku);
       cv.c.removeEventListener('pointerdown', onDown); cv.c.removeEventListener('pointermove', onMove); cv.c.removeEventListener('pointerup', onUp); cv.c.removeEventListener('pointercancel', onUp);
       try { if (G.dispose) G.dispose(); } catch (eD) {}
-      plate.width = plate.height = 0; scr.width = scr.height = 0; if (lcd) { lcd.width = lcd.height = 0; if (lcd.parentNode) lcd.parentNode.removeChild(lcd); } cv.c.width = cv.c.height = 0; if (FB) FB.kill();
+      plate.width = plate.height = 0; scr.width = scr.height = 0; cv.c.width = cv.c.height = 0;
       if (quit) { ev('world:s2arc:cab:end:' + id + ':0:0:quit'); closeCab(); if (!res && opts.onClose) opts.onClose({ id: id, score: 0, tier: 0, quit: true }, false); return; }
       closeCab();
     }
@@ -350,15 +349,12 @@
       else if (st === 'over') { if (stT > 1.8) { runScore = Math.max(runScore, G.score | 0); finishRun(runScore, false); } }
       else if (st === 'win') { if (stT > 4) finishRun(runScore, true); }
       /* draw: the fighter cab keeps a still plate and a 1x screen in the DOM; other cabs blit as before. */
-      if (!FB) { g.setTransform(cv.d, 0, 0, cv.d, 0, 0); g.drawImage(plate, 0, 0, W0, H0); }
+      if (!isFight) { g.setTransform(cv.d, 0, 0, cv.d, 0, 0); g.drawImage(plate, 0, 0, W0, H0); }
       else { var pY = Math.max(0, Math.floor(PY * s) - 4); g.setTransform(cv.d, 0, 0, cv.d, 0, 0); g.drawImage(plate, 0, pY, W0, H0 - pY, 0, pY, W0, H0 - pY); }
       sg.setTransform(1, 0, 0, 1, 0, 0); sg.fillStyle = '#000'; sg.fillRect(0, 0, SW, SH);
-      if (FB) FB.pre();
-      if (st === 'play' || st === 'intro' || st === 'clear' || st === 'cont' || st === 'over' || st === 'win') { G.draw(sg, t, st === 'play' ? FB : null); if (G.hud !== false) hud(sg); }
+      if (st === 'play' || st === 'intro' || st === 'clear' || st === 'cont' || st === 'over' || st === 'win') { G.draw(sg, t); if (G.hud !== false) hud(sg); }
       drawMeta(sg); K.blit(sg, crt(), 0, 0);
-      if (FB) FB.post(function (q, r, F) { var c0 = crt(), k = F.k, o = F.origin || [0, 0]; q.globalCompositeOperation = 'source-atop'; q.drawImage(c0, o[0] + r[0] / k, o[1] + r[1] / k, r[2] / k, r[3] / k, r[0], r[1], r[2], r[3]); }); /* scanlines on the 2x sprites */
-      if (FB && FB.flush) FB.flush(lq, scr);
-      else { g.setTransform(cv.d * s, 0, 0, cv.d * s, (ox + SX * s) * cv.d, SY * s * cv.d); g.imageSmoothingEnabled = false; g.drawImage(scr, 0, 0, SW, SH); }
+      if (!isFight) { g.setTransform(cv.d * s, 0, 0, cv.d * s, (ox + SX * s) * cv.d, SY * s * cv.d); g.imageSmoothingEnabled = false; g.drawImage(scr, 0, 0, SW, SH); }
       g.setTransform(cv.d * s, 0, 0, cv.d * s, ox * cv.d, 0);
       if (st !== 'board') drawPanel(g);
       if (st === 'attract' && ((t * 2) | 0) % 2) { K.ell(g, 50, Hd - 25, 14, 14, '#7aff9a', 3); txt(g, '1P', 50, Hd - 25, 10, INK); }
