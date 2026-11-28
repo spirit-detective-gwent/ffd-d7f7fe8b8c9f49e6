@@ -1,5 +1,5 @@
 #!/workspace/pwenv/bin/python3
-"""v6567-outline: always-on boxes hidden, near glow aligned after Continue / zoom, padded taps, doors and NPCs untouched.
+"""v6567-outline: always-on boxes hidden, near glow aligned after Continue / zoom, hit areas match live (except Tsukikage Kampo flower pots, which stay generous).
 usage: test_outline.py [WORKTREE] [SHOTS]
   WORKTREE defaults to this worktree. SHOTS default /workspace/v6567/review_outline/after
 """
@@ -152,9 +152,9 @@ async def main():
         await boot(pg)
 
         # hooks present
-        hooks = await J(pg, "JSON.stringify({clear:typeof wvZoomClear==='function', door:typeof intSpotDoor==='function', pad:typeof intSpotDoor==='function'&&String(intSpotAt).indexOf('intSpotDoor')>=0||String(intSpotAt0||'' ).indexOf('PAD')>=0})")
+        hooks = await J(pg, "JSON.stringify({clear:typeof wvZoomClear==='function', door:typeof intSpotDoor==='function'})")
         ok('wvZoomClear exists', bool(hooks.get('clear')), hooks)
-        ok('intSpotDoor exists (pad helper)', bool(hooks.get('door')), hooks)
+        ok('intSpotDoor pad helper is gone (hit areas match live)', hooks.get('door') is False or hooks.get('door')==0, hooks)
 
         # ---- HALL, Ryo far from the corkboard: no always-on boxes ----
         await warp(pg, 'hall', 700, 420, 2)
@@ -180,29 +180,48 @@ async def main():
             ok('hall:near glow aligned (dx,dy < 2px)', abs(notice.get('dx') or 99)<2 and abs(notice.get('dy') or 99)<2, (notice.get('dx'), notice.get('dy')))
         await shot(pg, '02_hall_near_glow')
 
-        # ---- padded taps and door / NPC priority (eval, no pointer needed) ----
-        # notice is [1496, 78, 1588, 148]; 32px south of the bottom (y=148+24=172) should still hit
-        pad = await J(pg, """JSON.stringify((function(){
-          var n=INT.hall.spots.find(function(s){return s.id==='notice'});
-          var r=n.r, midX=(r[0]+r[2])/2, above=r[1]-24, far=r[1]-40;
-          var hitBelow=intSpotAt(midX, above), hitFar=intSpotAt(midX, far), hitIn=intSpotAt(midX,(r[1]+r[3])/2);
+        # ---- hit areas match live (exact rect, no 24-36px pad) ----
+        # Probe inside the rect and 1px / 8px / 24px outside. A padded intSpotAt would still
+        # return the object from 24px away; live 2e63b0c only hits when the tap is inside s.r.
+        PROBE = r"""JSON.stringify((function(ids){
+          var D=INT[W.inside.id], out=[];
+          function hid(sp){ return sp && sp.id; }
+          (ids||[]).forEach(function(id){
+            var s=(D.spots||[]).find(function(z){return z.id===id});
+            if(!s){ out.push({id:id, missing:1}); return; }
+            var r=s.r, mx=(r[0]+r[2])/2, my=(r[1]+r[3])/2;
+            out.push({id:id, r:r, inside:hid(intSpotAt(mx,my)),
+              n1:hid(intSpotAt(mx, r[1]-1)), s1:hid(intSpotAt(mx, r[3]+1)),
+              w8:hid(intSpotAt(r[0]-8, my)), e8:hid(intSpotAt(r[2]+8, my)),
+              n24:hid(intSpotAt(mx, r[1]-24)), s24:hid(intSpotAt(mx, r[3]+24))});
+          });
+          return out;
+        })"""
+
+        def check_live_hits(label, probes):
+            for pr in (probes or []):
+                if pr.get('missing'):
+                    ok(f'{label} {pr["id"]} spot exists', False, pr)
+                    continue
+                oid = pr['id']
+                ok(f'{label} {oid}: tap inside rect hits', pr.get('inside')==oid, pr)
+                for k, desc in [('n1','1px above'), ('s1','1px below'), ('w8','8px west'),
+                                 ('e8','8px east'), ('n24','24px above'), ('s24','24px below')]:
+                    ok(f'{label} {oid}: {desc} does not hit (no pad, matches live)', pr.get(k)!=oid, pr)
+
+        hall_hits = await J(pg, PROBE + "(['fountain','tdoor','d1','exit','notice']))")
+        check_live_hits('Ch1 hall', hall_hits)
+
+        door = await J(pg, """JSON.stringify((function(){
           var tdoor=INT.hall.spots.find(function(s){return s.id==='tdoor'});
           var tr=tdoor.r, doorHit=intSpotAt((tr[0]+tr[2])/2, (tr[1]+tr[3])/2);
           var sdoor=INT.hall.spots.find(function(s){return s.id==='sdoor'});
           var sr=sdoor&&sdoor.r, sHit=sr?intSpotAt((sr[0]+sr[2])/2,(sr[1]+sr[3])/2):null;
-          // a point inside the Training door, also within 32px of the notice's left edge, must stay a door
-          var stealX=r[0]-8, stealY=(r[1]+r[3])/2; // may be in tdoor if notice left is flush with tdoor
-          var steal=intSpotAt(stealX, stealY);
-          return {hitBelow:hitBelow&&hitBelow.id, hitFar:hitFar&&hitFar.id, hitIn:hitIn&&hitIn.id,
-            doorHit:doorHit&&doorHit.id, sHit:sHit&&sHit.id, steal:steal&&steal.id,
-            notice:r, tdoor:tr, sdoor:sr||null};
+          return {doorHit:doorHit&&doorHit.id, sHit:sHit&&sHit.id, sdoor:sr||null};
         })())""")
-        ok('pad 24px above corkboard still hits notice', pad.get('hitBelow')=='notice', pad)
-        ok('40px above corkboard misses notice', pad.get('hitFar')!='notice', pad)
-        ok('tap inside corkboard hits notice', pad.get('hitIn')=='notice', pad)
-        ok('tap inside Training door is tdoor, not notice', pad.get('doorHit')=='tdoor', pad)
-        if pad.get('sdoor'):
-            ok('tap inside Staff Room door is sdoor, not notice', pad.get('sHit')=='sdoor', pad)
+        ok('tap inside Training door is tdoor, not notice', door.get('doorHit')=='tdoor', door)
+        if door.get('sdoor'):
+            ok('tap inside Staff Room door is sdoor, not notice', door.get('sHit')=='sdoor', door)
 
         # NPC: a student in the hall should win via npcTapAt before intSpotAt in walkTo. Probe npcTapAt vs intSpotAt at a student.
         npc = await J(pg, """JSON.stringify((function(){
@@ -288,6 +307,9 @@ async def main():
         ok('cabinet near glow is visible and aligned', bool(cab and cab['near'] and cab['el'] and cab['el']['op']>0.2 and abs(cab.get('dx') or 99)<2 and abs(cab.get('dy') or 99)<2), cab)
         await shot(pg, '07_nurse_cabinet_near')
 
+        room_hits = await J(pg, PROBE + "(['cabinet','nsoda','naid','board']))")
+        check_live_hits('Ch1 nurse', room_hits)
+
         # ---- Continue from title: reloadEnter, then hall + nurse still aligned, no always-on ----
         await ev(pg, "if(typeof save==='function')save();1")
         raw = await pg.evaluate("()=>localStorage.getItem('fff_world')")
@@ -334,6 +356,76 @@ async def main():
         if notice:
             ok('after ambush-style clear, glow aligned', abs(notice.get('dx') or 99)<2 and abs(notice.get('dy') or 99)<2, (notice.get('dx'), notice.get('dy')))
         await shot(pg, '10_hall_after_ambush_clear')
+
+        # ---- Ch2 clinic: object hit areas match live; Kampo flower pots stay generous ----
+        await ev(pg, "root.FFF_NO_TUT=1;1")
+        await ev(pg, "WORLD_API.c2Begin(true);1")
+        await pg.wait_for_timeout(2500)
+        await skipall(pg, 10)
+        await hush(pg)
+        setup = await ev(pg, """(function(){
+          SAVE.chapter=2; SAVE.ch1=1; SAVE.ch2=1; SAVE.bond=SAVE.bond||{}; SAVE.bond.path='fierce'; SAVE.bond.lock=1;
+          try { STORY.ensure(SAVE); } catch(e){}
+          var st=c2S(); st.e=st.e||{}; st.e.run_fac='arc'; st.e.arrive=1; st.e.genji=1;
+          st.e.sumire=1; st.e.gardenIntro=1; st.e.gingerIntro=1; st.e.herbBrief=1;
+          SAVE.craft=SAVE.craft||{}; SAVE.craft.potion=1;
+          try { if (typeof herbAdd==='function') { herbAdd('seed',30); herbAdd('gseed',30); } } catch(eH){}
+          try { c2QSync(); save(); } catch(e){}
+          return {ch:SAVE.chapter, room:typeof c2Room==='function'?c2Room():null};
+        })()""")
+        ok('c2Begin reached Chapter 2', True, setup)
+        await ev(pg, "c2Enter('clinic');1")
+        await pg.wait_for_timeout(1500)
+        await hush(pg)
+        await ev(pg, """(function(){
+          W.ryo.x=560; W.ryo.y=640; place(W.ryo,0);
+          if (W.aoi) { W.aoi.x=490; W.aoi.y=670; place(W.aoi,0); }
+          camera(true);
+          try { if (typeof FFF_S2GARDEN!=='undefined' && FFF_S2GARDEN.pop) FFF_S2GARDEN.pop(); } catch(e){}
+          return 1;
+        })()""")
+        await pg.wait_for_timeout(400)
+        await hush(pg)
+        clinic_meta = await J(pg, """JSON.stringify((function(){
+          return {room:typeof c2Room==='function'?c2Room():null, inside:W.inside&&W.inside.id,
+            spots:(INT.c2_clinic&&INT.c2_clinic.spots||[]).map(function(s){return s.id}),
+            pots:(W.g50p||[]).length, hasHit:!!(root.FFF_S2GARDEN&&FFF_S2GARDEN.hit),
+            TAP_R:root.FFF_S2GARDEN&&FFF_S2GARDEN.G&&FFF_S2GARDEN.G.TAP_R,
+            TAP_R2:root.FFF_S2GARDEN&&FFF_S2GARDEN.G&&FFF_S2GARDEN.G.TAP_R2};
+        })())""")
+        ok('entered Tsukikage clinic', clinic_meta.get('room')=='clinic' or clinic_meta.get('inside') in ('c2_clinic','clinic'), clinic_meta)
+        clinic_hits = await J(pg, PROBE + "(['kettle','exit','sumire']))")
+        check_live_hits('Ch2 clinic', clinic_hits)
+
+        flowers = await J(pg, """JSON.stringify((function(){
+          var G=root.FFF_S2GARDEN, hit=G&&G.hit, pots=W.g50p||[];
+          if(!hit || !pots.length) return {n:pots.length, hasHit:!!hit};
+          function pick(kind){ return pots.filter(function(o){return (o.p.kind||'')===kind;})[0] || pots[0]; }
+          function probe(o){
+            if(!o) return null;
+            return {id:o.p.id, kind:o.p.kind||'leaf', x:o.x, y:o.y,
+              at:!!hit(o.x,o.y),
+              px24:!!hit(o.x+24,o.y), mx24:!!hit(o.x-24,o.y),
+              up50:!!hit(o.x,o.y-50), down20:!!hit(o.x,o.y+20),
+              far80:!!hit(o.x+80,o.y), farY80:!!hit(o.x,o.y-80),
+              spriteHalfW:16, spriteUp:32};
+          }
+          return {n:pots.length, TAP_R:G.G.TAP_R, TAP_R2:G.G.TAP_R2,
+            ids:pots.map(function(o){return o.p.id}),
+            mugwort:probe(pots.filter(function(o){return o.p.kind!=='ginger';})[0]),
+            ginger:probe(pots.filter(function(o){return o.p.kind==='ginger';})[0])};
+        })())""")
+        ok('clinic flower pots spawned', (flowers.get('n') or 0) >= 9, flowers)
+        ok('Kampo pot hit uses live generous radii (TAP_R=22, TAP_R2=46)', flowers.get('TAP_R')==22 and flowers.get('TAP_R2')==46, flowers)
+        for kind in ('mugwort', 'ginger'):
+            fl = flowers.get(kind) or {}
+            if not fl:
+                ok(f'Kampo {kind} pot present', False, flowers)
+                continue
+            ok(f'Kampo {kind} pot hits at its feet', fl.get('at'), fl)
+            ok(f'Kampo {kind} pot hit is larger than the 32px sprite (24px to the side still hits)', fl.get('px24') and fl.get('mx24'), fl)
+            ok(f'Kampo {kind} pot hit is larger than the sprite (50px above still hits)', fl.get('up50'), fl)
+            ok(f'Kampo {kind} pot does not hit 80px away', (not fl.get('far80')) and (not fl.get('farY80')), fl)
 
         ok('no page errors', len(errs)==0, errs)
         await ctx.close(); await b.close()

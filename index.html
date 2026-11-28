@@ -17179,13 +17179,9 @@ function intExit(quiet) { if (!W.inside) return; if (typeof hallbEarlyExit === '
   W.safe = Math.max(W.safe, 3); W.cool = Math.max(W.cool, 3); layout(); camera(true); hud(); place(W.ryo); place(W.aoi); save(); ev('world:room:off'); if (!quiet) AU.play('tap'); wMus(); }
 function npcTapAt(x, y) { var best = null, bd = 1e9; try { tagDefs().forEach(function (t) { if (!/(:n:|:stu:|^room:nurse$)/.test(t.key) || t.ax == null) return; var cx = t.x; if (Math.abs(x - cx) < 40 && y > t.y - 50 && y < t.y + 130) { var d = Math.abs(x - cx); if (d < bd) { bd = d; best = t; } } }); } catch (e) {} return best; }
 function npcAt(s) { var n = W.intNurse; if (s && s.id === 'nurse' && n) { var l = W.ryo.x < n.x - 10; return { at: [n.x + (l ? -54 : 54), n.y + 6], face: l ? 2 : 1 }; } return s; } /* v4.37c (Ernest): walk to where the nurse stands now, not her old spot */
-function intSpotDoor(s) { return !!(s && (TRANS[s.id] || (typeof CLS_DOOR !== 'undefined' && CLS_DOOR[s.id]) || /^(d\d+|door|ndoor|tdoor|odoor|sdoor|exit\d*|deep)$/.test(s.id))); }
-function intSpotAt(x, y) { if (!W.inside) return null; var D = INT[W.inside.id], best = null, ba = 1e9, bd = 1e9, doorHit = null, da = 1e9, PAD = 32; /* v6.5.67: 32 px pad on objects; doors stay exact so a pad never steals a doorway; nearest wins when pads overlap */
+function intSpotAt(x, y) { if (!W.inside) return null; var D = INT[W.inside.id], best = null, ba = 1e9;
   if (W.intNurse) { var n = W.intNurse; if (Math.abs(x - n.x) < 30 && y > n.y - 100 && y < n.y + 12) return D.spots.find(function (s) { return s.id === 'nurse'; }); }
-  (D.spots || []).forEach(function (s) { if (s.id === 'nurse' && W.intNurse) return; var r = s.r, d = rectDist(r, x, y), a = (r[2] - r[0]) * (r[3] - r[1]), isDoor = intSpotDoor(s);
-    if (isDoor) { if (d === 0 && a < da) { da = a; doorHit = s; } return; }
-    if (d <= PAD && (d < bd || (d === bd && a < ba))) { bd = d; ba = a; best = s; } });
-  return doorHit || best; }
+  D.spots.forEach(function (s) { if (s.id === 'nurse' && W.intNurse) return; var r = s.r, a = (r[2] - r[0]) * (r[3] - r[1]); if (x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3] && a < ba) { ba = a; best = s; } }); return best; } // the smallest box under the tap wins
 /* v4.39 (Ernest): tiny Ryo/Aoi bond moments on objects in places you already know (once each, 1-3 bond XP, like the Wing's sketch wall) */
 var BX = { 'hall:fountain': [2, [
     ['ryo', 'Want some? Even I can manage a drink without orders.', { mood: 'neutral' }],
@@ -51698,6 +51694,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   root.FFF_S2GARDEN = {
     G: G,
     doPot: doPot, /* v6564-healstyle: tests */
+    hit: potHit, /* v6567-outline: tests; same generous pot hit as live v6.5.66 (t608) */
     potsS: potsS,
     potSt: potSt,
     pop: gardenPop,
