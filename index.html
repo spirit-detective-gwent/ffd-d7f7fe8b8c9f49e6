@@ -54044,7 +54044,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       thr: { pose: 'p', s: 0.07, a: 0.06, r: 0.42, reach: 26, lvl: 'throw', hs: 0.4, bs: 0, kb: 220, kd: 1 }, /* v6566-shonen: AI grab, beats auto-block */
       /* v6568-hhsp (Erik t696u): one unique SPECIAL per fighter (tap SPECIAL / B), hard to interrupt. ah = hits it shrugs off (half damage, no flinch)
          during startup + active; inv = strike / shot invulnerable from the start; pinv = walks through shots. Throws beat all of them. Recovery stays punishable. */
-      gale: { pose: 'gale', s: 0.12, a: 0.4, r: 0.32, reach: 40, lvl: 'mid', hs: 0.4, bs: 0.22, kb: 160, vx: 470, chip: 2, kd: 1, ah: 1, sk: 'gale' },
+      gale: { pose: 'gale', s: 0.12, a: 0.4, r: 0.46, reach: 40, lvl: 'mid', hs: 0.4, bs: 0.22, kb: 160, vx: 470, chip: 2, kd: 1, ah: 1, sk: 'gale' },
       shadow: { pose: 'step', s: 0.05, a: 0.3, r: 0.3, reach: 44, lvl: 'mid', hs: 0.45, bs: 0.2, kb: 140, chip: 1, inv: 0.26, sk: 'shadow' },
       iai: { pose: 'iai', s: 0.03, a: 0.42, r: 0.32, reach: 104, lvl: 'mid', hs: 0.5, bs: 0.24, kb: 200, chip: 2, kd: 1, sk: 'iai' },
       lunge: { pose: 'lunge', s: 0.14, a: 0.14, r: 0.34, reach: 62, lvl: 'mid', hs: 0.45, bs: 0.22, kb: 180, vx: 520, chip: 2, ah: 1, pinv: 1, sk: 'lunge' },
@@ -54222,7 +54222,9 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
         if (canBlock && ((m.lvl === 'low' && !crouchB) || (m.lvl === 'over' && crouchB))) canBlock = false; }
       if (canBlock) { O.st = 'block'; O.stT = 0; O.bsT = m.bs; O.crouch = crouchB; O.vx = -O.face * 80; O.hp = Math.max(1, O.hp - (m.chip || 0)); mtr(O, O.ai ? 3 : 2); mtr(F, 2); if (!O.ai) G._blocks = (G._blocks | 0) + 1; fx.push({ k: 'blk', x: (F.x + O.x) / 2, y: O.y - 60, t: 0 }); tone(900, now(), 0.04, 'square', 0.04); hitStop(m, true, F.rushN > 1); return 'block'; }
       applyHit(F, O, m, mult || 1); return 'hit'; }
-    function applyHit(F, O, m, mult) { var d = Math.round(m.dmg * mult); O.hp = Math.max(0, O.hp - d); O.flash = 0.08; mtr(O, 5); mtr(F, 8);
+    /* v6568-hhsp: whole-number damage, rounded up or down by chance so fractional damage (star boost, matchup trim) is exact on average; whole numbers are unchanged */
+    function rdm(x) { var f = Math.floor(x); return f + (Math.random() < x - f ? 1 : 0); }
+    function applyHit(F, O, m, mult) { var d = rdm(m.dmg * mult); O.hp = Math.max(0, O.hp - d); O.flash = 0.08; mtr(O, 5); mtr(F, 8);
       var kb = m.kb || 60;
       if (!F.ai && F.chainN >= chainSeq(F).length && F.chainN > 1 && !m.kd) kb = Math.round(kb * 1.2); /* v6566-shonen: a little more push on the chain finisher */
       var po = ((O.c.sty && O.c.sty.po) || 1) * (1 - ((O.pk && O.pk.po) || 0)); /* v6568-hhsp: Ironclad is hard to stagger: full poise off the push, AIG.poh of it off the hitstun (so combos on him still work) */
@@ -54239,11 +54241,11 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       if (q.kind === 'honor' && !(O.sx && O.sx.f) && T >= q.s && T < q.s + q.a) { O.sx = O.sx || { t: 0, n: 0 }; O.sx.f = F; O.sx.t = 0; O.inv = 1.1; q.a = T - q.s + 0.62; q.pose = 'p';
         F.st = 'hit'; F.stT = 0; F.hsT = 1.4; F.vx = 0; if (F.mv && F.mv.k === 'su') F.mv = null; O.x = clamp(F.x - O.face * 40, X0, X1); O.face = F.x >= O.x ? 1 : -1;
         flashFx(O.x, O.y - 70, '255,216,96'); say('HONOR!', 0.8); tone(1200, now(), 0.08, 'square', 0.05); suCount(O, 1); return 'counter'; }
-      if (q.arm && T < q.arm) { var d = Math.max(1, Math.round(m.dmg * 0.5)); if (O.hp - d <= 0) return null; O.hp -= d; O.flash = 0.06; mtr(F, 4);
+      if (q.arm && T < q.arm) { var d = Math.max(1, rdm(m.dmg * 0.5)); if (O.hp - d <= 0) return null; O.hp -= d; O.flash = 0.06; mtr(F, 4);
         fx.push({ k: 'arm', x: O.x, y: O.y - 64, t: 0 }); tone(140, now(), 0.06, 'square', 0.04); hitStop(m, true, false); return 'armor'; }
       return null; }
     /* one hit of a super's follow-up string: damage, spark, juggle; last = launch / knockdown */
-    function sHit(F, O, d, last, kb) { d = Math.max(1, Math.round(d)); O.hp = Math.max(0, O.hp - d); O.flash = 0.06; O.st = 'hit'; O.stT = 0; O.hsT = Math.max(O.hsT || 0, 0.5);
+    function sHit(F, O, d, last, kb) { d = Math.max(1, rdm(d)); O.hp = Math.max(0, O.hp - d); O.flash = 0.06; O.st = 'hit'; O.stT = 0; O.hsT = Math.max(O.hsT || 0, 0.5);
       if (F === P) { combo = comboT > 0 ? combo + 1 : 1; comboT = 0.9; G.score += d * 10 + 60; }
       fx.push({ k: 'hit', x: O.x - O.face * 6, y: O.y - 50 - Math.random() * 30, t: 0, big: last }); drum(last ? 'k' : 's', now(), last ? 0.6 : 0.3); tone(200 + d * 12, now(), 0.05, 'square', 0.04);
       if (last || O.hp <= 0) { O.st = 'down'; O.stT = 0; O.air = true; O.vy = -300; O.vx = -O.face * (kb || 160); shake = 0.22; freeze = Math.max(freeze, 0.08);
@@ -54290,7 +54292,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
         if (!shot) { F.st = 'hit'; F.stT = 0; F.hsT = 0.55; F.vx = 0; if (F.mv && F.mv.k !== 'su') F.mv = null; }
         flashFx(O.x + O.face * 20, O.y - 60, '255,255,255'); say('IAI!', 0.6); tone(1400, now(), 0.06, 'square', 0.05); return 'counter'; }
       if (q.pinv && shot && T < q.s + q.a) return 'whiff';
-      if (q.ah > 0 && T < q.s + q.a) { var d = Math.max(1, Math.round(m.dmg * 0.5)); if (O.hp - d <= 0) return null; q.ah--; O.hp -= d; O.flash = 0.06; mtr(F, 4);
+      if (q.ah > 0 && T < q.s + q.a) { var d = Math.max(1, rdm(m.dmg * 0.5)); if (O.hp - d <= 0) return null; q.ah--; O.hp -= d; O.flash = 0.06; mtr(F, 4);
         fx.push({ k: 'arm', x: O.x, y: O.y - 64, t: 0 }); tone(140, now(), 0.06, 'square', 0.04); hitStop(m, true, false); return 'armor'; }
       return null; }
     function inReach(F, O, r) { var dx = (O.x - F.x) * F.face; return dx > -12 && dx < r + 18 * O.c.w; }
