@@ -92,6 +92,8 @@ async def main():
         print('WIN', await g.win_fight(True))
         if os.environ.get('LOSE_MAN'):
             print('LOST', await g.ev("(function(){var n=0;(W.dgF||[]).slice().forEach(function(f){ if(f&&f.nalleyKeep){ var i=W.dgF.indexOf(f); if(i>=0)W.dgF.splice(i,1); if(f.s&&f.s.el)f.s.el.remove(); n++; } }); return n;})()"))
+        if os.environ.get('TRACECUT'):
+            await g.ev("(function(){var v=W.cut; window.__cutlog=[]; Object.defineProperty(W,'cut',{configurable:true,get:function(){return v},set:function(x){ if(v&&!x){ window.__cutlog.push(Math.round(performance.now())+' '+(new Error().stack.split('\\n').slice(2,7).join(' | '))); } v=x; }}); return 1;})()")
         t0 = time.time()
         shot_n = 0
         decided = False
@@ -117,6 +119,7 @@ async def main():
             if path != 'no' and decided and not p.get('cut') and not p.get('dlg') and not p.get('cine') and not p.get('cutGo') and p.get('n13') in ('meet', None, 'done') and i > 40 and (path=='no' or p.get('n13')=='meet'):
                 break
         Path(os.environ.get('LOG', str(out / 'log.json'))).write_text(json.dumps(log))
+        if os.environ.get('TRACECUT'): print('CUTLOG', json.dumps(await g.ev('window.__cutlog'))[:3000])
         print('ERRS', g.errs[:5])
         print('EVS', (await g.ev("window.__evs||[]"))[-25:])
     if vid:

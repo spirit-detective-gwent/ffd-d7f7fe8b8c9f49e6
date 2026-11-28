@@ -36624,8 +36624,11 @@ root.N13U_ART = {"bt_gekko":"data:image/webp;base64,UklGRlpsAABXRUJQVlA4IE5sAACw
     try { var sb = document.getElementById('nalleyskip'); if (sb && sb.parentNode) sb.parentNode.removeChild(sb); } catch (e1) {}
     try { if (typeof cinBars === 'function') cinBars(0); } catch (e2) {}
   }
+  /* the stuck-lock guard (HP.guard) frees W.cut after 8 s with no owner; a cut runner is a soft owner (30 s), so the long walk keeps the lock */
+  var CUT_HOLD = function () {};
   function cutEnd(why) {
     var f = T.flip; if (f) f.n13hold = null;
+    if (W.cutRun === CUT_HOLD) W.cutRun = null;
     try { cam(null); } catch (eC) { W.camFocus = null; }
     lockIn(0); W.n13cutGo = 0; W.nalleySkipFlip = 0; cutUiOff();
     ev('world:nalley:join:cine:end:' + (why || 'done'));
@@ -36639,6 +36642,7 @@ root.N13U_ART = {"bt_gekko":"data:image/webp;base64,UklGRlpsAABXRUJQVlA4IE5sAACw
     var at = flipStartAt(); W.n13flipAt = at;
     if (!T.flip || !T.flip.el || !T.flip.el.parentNode) T.flip = flipNpc(at[0], at[1]);
     var r = W.ryo; lockIn(1); ev('world:13u:cut'); ev('world:nalley:flip:walk');
+    if (!W.cutRun) W.cutRun = CUT_HOLD;
     try { if (typeof cinBars === 'function') cinBars(1); } catch (eB) {}
     var area = E().n13b === 'X3' ? 'X3' : 'X2';
     function arrive() {
@@ -55684,6 +55688,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (r && man) { var mp = sprOf(man) || man; face(r, mp.x, mp.y); face(mp, r.x, r.y); }
     if (s.e) { delete s.e.lockAsk; sv(); }
     try { c2sLock(f); } catch (eL) { ev('world:nalley:err:lock:' + (eL && eL.message)); }
+    lockIn(1); /* c2sLock's safe mode clears talk locks; Ryo stays held */
     var pend = false; try { pend = E().n13 === 'cut'; } catch (eP) {}
     if (pend) {
       skipBtn(0); W.nalleyCine = null; /* W.cut stays on; cutStart (cinematic 2) owns the camera, the bars and the release */
