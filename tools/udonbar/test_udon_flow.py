@@ -54,10 +54,10 @@ async def main():
             # tea: no game
             await g.ev("SAVE.items=50;SAVE.hp=20;SAVE.sp=0;save()"); await g.ev("c2ActC('udon','nq_udon_order')"); await g.wait(600)
             c = await g.pg.evaluate(ROW, 'Barley tea'); await g.pg.touchscreen.tap(c[0], c[1]); await g.wait(1200)
-            chk('barley tea: no minigame, +8 SP', not await g.pg.evaluate("window.EATG.busy()") and await g.ev("SAVE.sp") == 8, await g.ev("SAVE.sp")); await g.ev(HUSH)
+            chk('barley tea: no minigame, +8 SP', not await g.pg.evaluate("window.EATG.busy()") and await g.ev("SAVE.sp") == 8, await g.ev("[SAVE.sp,SAVE.items,document.getElementById('wdlg').innerText.slice(0,200)]")); await g.ev(HUSH)
             # fallback: overlay off -> the old cut-in + normal heal
             await g.ev("root.FFF_EATG_OFF=true"); await order(g, 'kake'); await g.wait(4200)
             chk('overlay off: the old cut-in still heals the normal amount', await g.ev("SAVE.hp") == 35 and not await g.pg.evaluate("window.EATG.busy()"), await g.ev("SAVE.hp")); await g.ev("root.FFF_EATG_OFF=false")
         chk('no page errors', not g.errs, g.errs[:3]); await g.ctx.close(); await b.close()
     print(f'{sum(R)}/{len(R)} passed'); sys.exit(0 if all(R) else 1)
-asyncio.run(main())
+if __name__ == '__main__': asyncio.run(main())
