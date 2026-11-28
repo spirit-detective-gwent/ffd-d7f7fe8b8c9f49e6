@@ -18,24 +18,29 @@ Rules: never push, never publish, never bump the version, never share/print the 
 - `0b64ad8` — sprite LRU no longer sets `canvas.width=0` on a sprite already queued for this frame (that threw "width or height of 0" in the first official 4× run and contaminated fps/heat). Cache hits refresh LRU; `width=0` is deferred to the next `G.draw`; flush skips a 0-size source.
 - Visuals after both fixes: handheld and cab look correct (stage, HUD, LCD dots / CRT scanlines, crisp fighters, no trails). Local stills: `/tmp/hhsp_vis/handheld_fight.png`, `/tmp/hhsp_vis/cab_fight.png`. A 16s special-heavy handheld stress after the LRU fix had no page errors.
 
-## In progress
+## Official perf after 0b64ad8 (item 1, done)
 
-- Official 2-rep 4× interleaved perf after `0b64ad8` (`tools/hhsp/out/perf_lru.log`). Started 21:06 UTC (4:06 PM America/New_York). Do not interrupt; do not inject or change `index.html` until it finishes.
-- Rep 1 handheld is already in: no 0-size errors, but the gates fail.
-  - Handheld live1: 60.0 fps / 51.9% busy (superfull 60.0 / 47.3).
-  - Handheld wt1: 56.0 fps / 84.3% busy (Δheat +32.4, fps short of 58). Superfull 57.7 / 78.3 (Δheat +31.0).
-  - Hall and cab wt, and all of rep 2, still running (hall wt1 was the current job when this note was written).
-- A pre-LRU official run is in `tools/hhsp/out/perf_flushfix.log` (0-size errors; numbers not usable). Hall on that run already passed (no fight overlay).
+`tools/hhsp/out/perf_lru.log`, 4× / dpr 3 / swiftshader, interleaved vs live `2e63b0c`, 2 reps, no page errors. Finished 21:32 UTC (4:32 PM America/New_York). Heap ~50–52 MB, same ballpark as live.
+
+| scene | wt1 fps / busy | live1 | Δheat | wt2 fps / busy | live2 | Δheat | gate |
+|---|---|---|---|---|---|---|---|
+| hall | 60.0 / 13.8 | 59.9 / 14.7 | −0.9 | 59.9 / 14.4 | 60.0 / 12.7 | +1.7 | pass |
+| handheld match | 56.0 / 84.3 | 60.0 / 51.9 | +32.4 | 49.0 / 91.8 | 60.0 / 54.7 | +37.1 | FAIL fps + heat |
+| handheld super | 57.7 / 78.3 | 60.0 / 47.3 | +31.0 | 55.6 / 87.0 | 60.0 / 52.5 | +34.5 | FAIL |
+| arcade cab match | 51.3 / 91.1 | 60.0 / 53.2 | +37.9 | 52.9 / 90.7 | 59.8 / 51.6 | +39.1 | FAIL fps + heat |
+| cab super | 50.5 / 90.8 | 60.0 / 52.7 | +38.1 | 52.9 / 90.8 | 59.9 / 49.9 | +40.9 | FAIL |
+
+Hall (no fight LCD) passes. The 2× LCD path is over budget even with a correct blit and no 0-size errors: filling a 724×1000 DOM canvas every frame (1×→2× upscale + sprite scratch/dots) is ~+32 to +39 heat and drops fps into the 49–57 range. A still plate + 1× LCD in the DOM (same layer count, no scene blit onto `cv`) was a heat win vs live (~−5) in earlier timer A/B. Pre-LRU official numbers in `perf_flushfix.log` are not usable.
 
 ## Left (one at a time)
 
-1. Let the official `perf_lru` run finish. Record the full hall / handheld / cab table (2 reps). Hall is expected to pass; handheld and cab must be 58+ fps and ≤+5 heat vs live.
-2. If handheld/cab still miss the heat or fps gate (wt1 handheld already does), profile or reuse the earlier timer A/B, then change the present path. Do not add a second composited 2× layer (full LCD overlay, per-fighter canvases, and bbox overlay all missed +5). Keep fighters crisp at min(dpr,2) and the same look. Suspect: filling the whole 724×1000 LCD every frame (1×→2× upscale + sprite scratch/dots). A still plate + 1× LCD in the DOM with no scene blit onto `cv` was a heat win vs live (~−5) at the same layer count.
+1. ~~Let the official `perf_lru` run finish and record the table.~~ Done, gates not met.
+2. Change the present path so handheld and cab can meet 58+ fps and ≤+5 heat. Do not add a second composited 2× layer (full LCD overlay, per-fighter canvases, and bbox overlay all missed +5). Keep fighters crisp at min(dpr,2) and the same look. First try: opaque LCD context (`alpha: false`) and dirty-rect flush (HUD + footer + fighter/FX bbox) instead of a full 724×1000 copy every frame. Confirm the look, then a short 4× handheld/cab check before another official 2-rep run.
 3. Re-run official 2-rep 4× perf after any present-path change. Repeat 2–3 until the gate passes or a new approach is exhausted.
 4. Re-run UI tests on the passing present path: `smoke_hhsp.py`, `tools/hh/hh_test.py`, `tools/hhch2/test_hhch2.py`, `tools/s2/test_shonen.py` (in-page ladder needs timeout ≥900s). Unit tests already 37/37; rerun them with the others.
 5. Refresh `/workspace/v6568/review_hhsp/final/` if visuals changed (`tools/hhsp/clip_specials.py` plus roster / handheld shots). Current finals are from earlier present paths (Nov 28 afternoon).
 6. Update `tools/hhsp/NOTES.md` with the perf table, test/sim numbers, and present-path notes. Commit NOTES.
-7. Final report: tip SHA, perf table, tests, review media paths. No push, no publish, no bump.
+7. Final report: tip SHA, tests, perf, review media paths. No push, no publish, no bump.
 
 ## Gates
 
