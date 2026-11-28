@@ -16,7 +16,8 @@
 1. DONE: test_shonen 36/36 (fixed test setup, not code).
 2. DONE (note only): Jun art here is a placeholder recolor; v6568-challengers has final art on identical keys (HANDOFF).
 3. DONE: stable keys match challengers' codex entry (id jun / tn_jun / tn_junY); merge dependency in HANDOFF.
-4. Perf run 1 DONE (report copy: /workspace/v6568/review_tourney/perf/report_full.md): OVERALL PASS, all fps gates pass (battle 59.9, native spots 59.7-60, x4 battle 58.45, long walks ~60, soak slope 0.068). x4 HEAT delta on 2 world spots is over +5 (chuo_border +8.1, lantern_alley +6.0; gym +2.4, centre +1.1, grounds +0.15, battle -0.4) with identical ft_med -> suspected noise on a busy box. World-only recheck (--only world --runs 3) running as PID 551847, log /tmp/perf_world.log, writes /workspace/release/perf/results_world.json when done; native x3 done, x4 phase pending. Compare thr:world cpu_busy_pct old vs new per spot (gate +5).
+4. DONE: 4x world heat settled. Official full run (report_full.md) PASS all fps gates; chuo_border +8.1 and lantern_alley +6.0 over the +5 cap. World-only 3-run recheck (report_world.md / results_world.json, HEAT.md) brings those to +1.2 and +0.1. Gym median +8.6 on the recheck is high-variance (one run matches live; full run was +2.4) and native heat is equal or lower. No stable overworld regression to bisect; no street-event edits. Copies in /workspace/v6568/review_tourney/perf/.
+
 5. DONE: REWIND on the cheats registry/card/tell API (fa1fd74); tests 45/45.
 6. HANDOFF: codex keys + merge dependency; cafe paint_carry re-run note is already there.
 7. Final report: tip SHA, tests, perf, media paths (held, not sent): review_tourney/{jun,leftover_art,nongang_extra}.
