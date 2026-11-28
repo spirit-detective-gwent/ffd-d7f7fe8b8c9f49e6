@@ -195,7 +195,10 @@
     function getE() { var a = pe(); return a && a[1]; }
     function getP() { var a = pe(); return a && a[0]; }
 
-    var rawStep = G.step, rawDraw = G.draw, rawTap = G.tap, rawCont = G.cont, rawStart = G.start, rawReset = G.resetCtrl;
+    var rawStep = G._rawStep || G.step, rawDraw = G.draw, rawTap = G.tap, rawCont = G.cont, rawStart = G.start, rawReset = G.resetCtrl;
+    /* fighter resetCtrl and the shonen hitstop tests restore G.step from G._rawStep;
+       keep _rawStep pointing at the real step, never at our wrapper */
+    G._rawStep = rawStep;
 
     function dropPrompt() {
       if (st.el && st.el.parentNode) st.el.parentNode.removeChild(st.el);
@@ -347,7 +350,7 @@
       }
     }
 
-    G.step = function (dt) {
+    function wrappedStep(dt) {
       if (st.mode === 'prompt') { tickCount(); return; }
       if (st.mode === 'vhs') {
         if (performance.now() - st.t0 > VHS * 1000) afterVhs();
@@ -378,7 +381,8 @@
         }
       }
       return r;
-    };
+    }
+    G.step = wrappedStep;
 
     G.draw = function (g, t) {
       st._lastG = g;
@@ -413,7 +417,9 @@
     if (rawStart) G.start = function () { var r = rawStart.apply(this, arguments); stampHH(G); return r; };
     if (rawReset) G.resetCtrl = function () {
       var r = rawReset.apply(this, arguments);
-      if (G._rawStep) { rawStep = G._rawStep; G.step = G.step; } /* keep our wrapper */
+      if (G._rawStep && G._rawStep !== wrappedStep) rawStep = G._rawStep;
+      G._rawStep = rawStep;
+      G.step = wrappedStep;
       return r;
     };
     /* expose a restart the tests can call */
