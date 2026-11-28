@@ -35,21 +35,18 @@
      the screen, and only inside their bounding box (cleared and redrawn each frame inside the frame the cabinet / handheld already runs).
      The 1x screen above stays the release raster. K.fbuf(el, x, y, w, h, designW) -> { g, k, bb, pre(), post(fn(q, pxRect, F)), mask(pxRect), kill() } */
   K.fbuf = function (el, x, y, w, h, des) {
-    /* The overlay is only as big as the fighters' snapped box (not a full 724x1000 layer: that missed the 55 fps / +5 heat gates at 4x). begin(bb) sizes and places it, with design-space drawing still at (0,0). */
-    var R = Math.min((typeof devicePixelRatio === 'number' && devicePixelRatio) || 1, 2), cssK = w / des, k = cssK * R, c = document.createElement('canvas'), m = document.createElement('canvas'), mq = m.getContext('2d');
-    c.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;display:none'; el.appendChild(c);
-    var q = c.getContext('2d'), F = { g: q, k: k, R: R, bb: null, c: c, origin: [0, 0] };
-    F.pre = function () { F.bb = null; c.style.display = 'none'; };
-    F.begin = function (bb) { var S = 32, bx = Math.floor(bb[0] / S) * S, by = Math.floor(bb[1] / S) * S, bw = Math.max(S, Math.ceil((bb[0] + bb[2]) / S) * S - bx), bh = Math.max(S, Math.ceil((bb[1] + bb[3]) / S) * S - by), pw = Math.max(1, Math.round(bw * k)), ph = Math.max(1, Math.round(bh * k));
-      if (c.width !== pw) c.width = pw; if (c.height !== ph) c.height = ph;
-      c.style.left = (x + bx * cssK) + 'px'; c.style.top = (y + by * cssK) + 'px'; c.style.width = (pw / R) + 'px'; c.style.height = (ph / R) + 'px'; c.style.display = 'block';
-      F.origin = [bx, by]; q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, pw, ph); q.setTransform(k, 0, 0, k, -bx * k, -by * k);
-      q.beginPath(); q.rect(bb[0], bb[1], bb[2], bb[3]); q.clip(); };
-    F.px = function (bb) { var ox = F.origin[0], oy = F.origin[1], X = Math.max(0, Math.floor((bb[0] - ox) * k)), Y = Math.max(0, Math.floor((bb[1] - oy) * k));
-      return [X, Y, Math.max(0, Math.min(c.width, Math.ceil((bb[0] + bb[2] - ox) * k)) - X), Math.max(0, Math.min(c.height, Math.ceil((bb[1] + bb[3] - oy) * k)) - Y)]; };
-    F.post = function (fn) { if (!F.bb) return; var r = F.px(F.bb); if (fn && r[2] > 0 && r[3] > 0) { q.save(); q.setTransform(1, 0, 0, 1, 0, 0); q.beginPath(); q.rect(r[0], r[1], r[2], r[3]); q.clip(); fn(q, r, F); q.restore(); } F.bb = null; };
+    /* Off-screen fighter buffer at min(dpr, 2). Not in the DOM: a second composited layer (even a tight one) plus the 2x paths
+       missed the heat gate at 4x. The host blits the box onto the display (itself at min(dpr, 2) for this game). */
+    var R = Math.min((typeof devicePixelRatio === 'number' && devicePixelRatio) || 1, 2), k = (w / des) * R, c = document.createElement('canvas'), m = document.createElement('canvas'), mq = m.getContext('2d');
+    c.width = Math.max(1, Math.round(des * k)); c.height = Math.max(1, Math.round((h / (w / des)) * k));
+    var q = c.getContext('2d'), primed = false, F = { g: q, k: k, R: R, bb: null, c: c, origin: [0, 0], _r: null, _pr: null };
+    F.pre = function () { if (primed) { q.restore(); primed = false; } if (F._pr) { q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(F._pr[0] - 2, F._pr[1] - 2, F._pr[2] + 4, F._pr[3] + 4); F._pr = null; } F.bb = F._r = null; };
+    F.begin = function (bb) { if (primed) { q.restore(); } q.save(); primed = true; F.bb = bb; F.origin = [0, 0]; q.setTransform(k, 0, 0, k, 0, 0); q.beginPath(); q.rect(bb[0], bb[1], bb[2], bb[3]); q.clip(); };
+    F.px = function (bb) { var X = Math.max(0, Math.floor(bb[0] * k)), Y = Math.max(0, Math.floor(bb[1] * k)); return [X, Y, Math.max(0, Math.min(c.width, Math.ceil((bb[0] + bb[2]) * k)) - X), Math.max(0, Math.min(c.height, Math.ceil((bb[1] + bb[3]) * k)) - Y)]; };
+    F.post = function (fn) { if (primed) { q.restore(); primed = false; } if (!F.bb) return; var r = F.px(F.bb); F._pr = F._r = r; if (fn && r[2] > 0 && r[3] > 0) { q.save(); q.setTransform(1, 0, 0, 1, 0, 0); q.beginPath(); q.rect(r[0], r[1], r[2], r[3]); q.clip(); fn(q, r, F); q.restore(); } F.bb = null; };
+    F.blit = function (g, lx, ly, u) { var r = F._r; if (!r || r[2] <= 0) return; g.drawImage(c, r[0], r[1], r[2], r[3], lx + r[0] / k * u, ly + r[1] / k * u, r[2] / k * u, r[3] / k * u); };
     F.mask = function (r) { if (m.width < r[2] || m.height < r[3]) { m.width = Math.max(m.width, r[2]); m.height = Math.max(m.height, r[3]); } mq.globalCompositeOperation = 'copy'; mq.drawImage(c, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); return m; };
-    F.kill = function () { c.width = c.height = 0; m.width = m.height = 0; if (c.parentNode) c.parentNode.removeChild(c); };
+    F.kill = function () { if (primed) { try { q.restore(); } catch (e) {} primed = false; } c.width = c.height = 0; m.width = m.height = 0; };
     return F; };
   K.layer = function (w, h, fn) { var c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); var g = c.getContext('2d'); fn(g); c.lw = w; c.lh = h; return c; };
   K.blit = function (g, c, x, y) { g.drawImage(c, x, y, c.lw, c.lh); };
@@ -149,6 +146,7 @@
     opts = opts || {}; var C = CABS[id], mk = GAMES[id]; if (!C || !mk) return false;
     try { if (A.stopKara) A.stopKara(); } catch (e0) {} if (CUR) CUR.kill();
     var el = openOv(), cv = canvasIn(el), g = cv.g, W0 = cv.w, H0 = cv.h, s = Math.min(W0 / 390, H0 / 844), ox = (W0 - 390 * s) / 2, Hd = H0 / s;
+    if (id === 'fighter') { var dF = Math.min((typeof devicePixelRatio === 'number' && devicePixelRatio) || 1, 2); cv.d = dF; cv.c.width = Math.round(W0 * dF); cv.c.height = Math.round(H0 * dF); g.imageSmoothingEnabled = false; g.setTransform(dF, 0, 0, dF, 0, 0); } /* v6568-hhsp: the fighter cabinet's display is min(dpr, 2) so the offscreen fighter blit stays sharp; the game itself is still the 1x buffer */
     try { if (root.AUDIO && root.AUDIO.music) root.AUDIO.music(null); } catch (e1) {}
     try { var ac = A.actx && A.actx(); if (ac && ac.state !== 'running' && ac.resume) ac.resume(); } catch (e2) {}
     var G = mk(K, C), st = 'coin', stT = 0, t = 0, last = performance.now(), done = false, myId = Math.random();
@@ -334,7 +332,7 @@
       if (FB) FB.post(function (q, r, F) { var c0 = crt(), k = F.k; q.globalCompositeOperation = 'source-atop'; q.drawImage(c0, r[0] / k, r[1] / k, r[2] / k, r[3] / k, r[0], r[1], r[2], r[3]); }); /* scanlines on the fighters too */
       g.setTransform(cv.d * s, 0, 0, cv.d * s, (ox + SX * s) * cv.d, SY * s * cv.d);
       g.imageSmoothingEnabled = false;
-      g.drawImage(scr, 0, 0, SW, SH);
+      g.drawImage(scr, 0, 0, SW, SH); if (FB) FB.blit(g, 0, 0, 1);
       g.setTransform(cv.d * s, 0, 0, cv.d * s, ox * cv.d, 0);
       if (st !== 'board') drawPanel(g);
       if (st === 'attract' && ((t * 2) | 0) % 2) { K.ell(g, 50, Hd - 25, 14, 14, '#7aff9a', 3); txt(g, '1P', 50, Hd - 25, 10, INK); }

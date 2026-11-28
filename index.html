@@ -53179,21 +53179,18 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
      the screen, and only inside their bounding box (cleared and redrawn each frame inside the frame the cabinet / handheld already runs).
      The 1x screen above stays the release raster. K.fbuf(el, x, y, w, h, designW) -> { g, k, bb, pre(), post(fn(q, pxRect, F)), mask(pxRect), kill() } */
   K.fbuf = function (el, x, y, w, h, des) {
-    /* The overlay is only as big as the fighters' snapped box (not a full 724x1000 layer: that missed the 55 fps / +5 heat gates at 4x). begin(bb) sizes and places it, with design-space drawing still at (0,0). */
-    var R = Math.min((typeof devicePixelRatio === 'number' && devicePixelRatio) || 1, 2), cssK = w / des, k = cssK * R, c = document.createElement('canvas'), m = document.createElement('canvas'), mq = m.getContext('2d');
-    c.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;display:none'; el.appendChild(c);
-    var q = c.getContext('2d'), F = { g: q, k: k, R: R, bb: null, c: c, origin: [0, 0] };
-    F.pre = function () { F.bb = null; c.style.display = 'none'; };
-    F.begin = function (bb) { var S = 32, bx = Math.floor(bb[0] / S) * S, by = Math.floor(bb[1] / S) * S, bw = Math.max(S, Math.ceil((bb[0] + bb[2]) / S) * S - bx), bh = Math.max(S, Math.ceil((bb[1] + bb[3]) / S) * S - by), pw = Math.max(1, Math.round(bw * k)), ph = Math.max(1, Math.round(bh * k));
-      if (c.width !== pw) c.width = pw; if (c.height !== ph) c.height = ph;
-      c.style.left = (x + bx * cssK) + 'px'; c.style.top = (y + by * cssK) + 'px'; c.style.width = (pw / R) + 'px'; c.style.height = (ph / R) + 'px'; c.style.display = 'block';
-      F.origin = [bx, by]; q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, pw, ph); q.setTransform(k, 0, 0, k, -bx * k, -by * k);
-      q.beginPath(); q.rect(bb[0], bb[1], bb[2], bb[3]); q.clip(); };
-    F.px = function (bb) { var ox = F.origin[0], oy = F.origin[1], X = Math.max(0, Math.floor((bb[0] - ox) * k)), Y = Math.max(0, Math.floor((bb[1] - oy) * k));
-      return [X, Y, Math.max(0, Math.min(c.width, Math.ceil((bb[0] + bb[2] - ox) * k)) - X), Math.max(0, Math.min(c.height, Math.ceil((bb[1] + bb[3] - oy) * k)) - Y)]; };
-    F.post = function (fn) { if (!F.bb) return; var r = F.px(F.bb); if (fn && r[2] > 0 && r[3] > 0) { q.save(); q.setTransform(1, 0, 0, 1, 0, 0); q.beginPath(); q.rect(r[0], r[1], r[2], r[3]); q.clip(); fn(q, r, F); q.restore(); } F.bb = null; };
+    /* Off-screen fighter buffer at min(dpr, 2). Not in the DOM: a second composited layer (even a tight one) plus the 2x paths
+       missed the heat gate at 4x. The host blits the box onto the display (itself at min(dpr, 2) for this game). */
+    var R = Math.min((typeof devicePixelRatio === 'number' && devicePixelRatio) || 1, 2), k = (w / des) * R, c = document.createElement('canvas'), m = document.createElement('canvas'), mq = m.getContext('2d');
+    c.width = Math.max(1, Math.round(des * k)); c.height = Math.max(1, Math.round((h / (w / des)) * k));
+    var q = c.getContext('2d'), primed = false, F = { g: q, k: k, R: R, bb: null, c: c, origin: [0, 0], _r: null, _pr: null };
+    F.pre = function () { if (primed) { q.restore(); primed = false; } if (F._pr) { q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(F._pr[0] - 2, F._pr[1] - 2, F._pr[2] + 4, F._pr[3] + 4); F._pr = null; } F.bb = F._r = null; };
+    F.begin = function (bb) { if (primed) { q.restore(); } q.save(); primed = true; F.bb = bb; F.origin = [0, 0]; q.setTransform(k, 0, 0, k, 0, 0); q.beginPath(); q.rect(bb[0], bb[1], bb[2], bb[3]); q.clip(); };
+    F.px = function (bb) { var X = Math.max(0, Math.floor(bb[0] * k)), Y = Math.max(0, Math.floor(bb[1] * k)); return [X, Y, Math.max(0, Math.min(c.width, Math.ceil((bb[0] + bb[2]) * k)) - X), Math.max(0, Math.min(c.height, Math.ceil((bb[1] + bb[3]) * k)) - Y)]; };
+    F.post = function (fn) { if (primed) { q.restore(); primed = false; } if (!F.bb) return; var r = F.px(F.bb); F._pr = F._r = r; if (fn && r[2] > 0 && r[3] > 0) { q.save(); q.setTransform(1, 0, 0, 1, 0, 0); q.beginPath(); q.rect(r[0], r[1], r[2], r[3]); q.clip(); fn(q, r, F); q.restore(); } F.bb = null; };
+    F.blit = function (g, lx, ly, u) { var r = F._r; if (!r || r[2] <= 0) return; g.drawImage(c, r[0], r[1], r[2], r[3], lx + r[0] / k * u, ly + r[1] / k * u, r[2] / k * u, r[3] / k * u); };
     F.mask = function (r) { if (m.width < r[2] || m.height < r[3]) { m.width = Math.max(m.width, r[2]); m.height = Math.max(m.height, r[3]); } mq.globalCompositeOperation = 'copy'; mq.drawImage(c, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); return m; };
-    F.kill = function () { c.width = c.height = 0; m.width = m.height = 0; if (c.parentNode) c.parentNode.removeChild(c); };
+    F.kill = function () { if (primed) { try { q.restore(); } catch (e) {} primed = false; } c.width = c.height = 0; m.width = m.height = 0; };
     return F; };
   K.layer = function (w, h, fn) { var c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); var g = c.getContext('2d'); fn(g); c.lw = w; c.lh = h; return c; };
   K.blit = function (g, c, x, y) { g.drawImage(c, x, y, c.lw, c.lh); };
@@ -53293,6 +53290,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     opts = opts || {}; var C = CABS[id], mk = GAMES[id]; if (!C || !mk) return false;
     try { if (A.stopKara) A.stopKara(); } catch (e0) {} if (CUR) CUR.kill();
     var el = openOv(), cv = canvasIn(el), g = cv.g, W0 = cv.w, H0 = cv.h, s = Math.min(W0 / 390, H0 / 844), ox = (W0 - 390 * s) / 2, Hd = H0 / s;
+    if (id === 'fighter') { var dF = Math.min((typeof devicePixelRatio === 'number' && devicePixelRatio) || 1, 2); cv.d = dF; cv.c.width = Math.round(W0 * dF); cv.c.height = Math.round(H0 * dF); g.imageSmoothingEnabled = false; g.setTransform(dF, 0, 0, dF, 0, 0); } /* v6568-hhsp: the fighter cabinet's display is min(dpr, 2) so the offscreen fighter blit stays sharp; the game itself is still the 1x buffer */
     try { if (root.AUDIO && root.AUDIO.music) root.AUDIO.music(null); } catch (e1) {}
     try { var ac = A.actx && A.actx(); if (ac && ac.state !== 'running' && ac.resume) ac.resume(); } catch (e2) {}
     var G = mk(K, C), st = 'coin', stT = 0, t = 0, last = performance.now(), done = false, myId = Math.random();
@@ -53478,7 +53476,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       if (FB) FB.post(function (q, r, F) { var c0 = crt(), k = F.k; q.globalCompositeOperation = 'source-atop'; q.drawImage(c0, r[0] / k, r[1] / k, r[2] / k, r[3] / k, r[0], r[1], r[2], r[3]); }); /* scanlines on the fighters too */
       g.setTransform(cv.d * s, 0, 0, cv.d * s, (ox + SX * s) * cv.d, SY * s * cv.d);
       g.imageSmoothingEnabled = false;
-      g.drawImage(scr, 0, 0, SW, SH);
+      g.drawImage(scr, 0, 0, SW, SH); if (FB) FB.blit(g, 0, 0, 1);
       g.setTransform(cv.d * s, 0, 0, cv.d * s, ox * cv.d, 0);
       if (st !== 'board') drawPanel(g);
       if (st === 'attract' && ((t * 2) | 0) % 2) { K.ell(g, 50, Hd - 25, 14, 14, '#7aff9a', 3); txt(g, '1P', 50, Hd - 25, 10, INK); }
@@ -60342,13 +60340,11 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
   var HH_DOTS = null;
   function hhDots(w, h) { if (HH_DOTS && HH_DOTS.width === w && HH_DOTS.height === h) return HH_DOTS; var c = document.createElement('canvas'); c.width = w; c.height = h; var q = c.getContext('2d'); q.fillStyle = 'rgba(15,56,15,.10)';
     for (var y = 0; y < h; y += 3) q.fillRect(0, y, w, 1); for (var x = 0; x < w; x += 3) q.fillRect(x, 0, 1, h); HH_DOTS = c; return c; }
-  /* v6568-hhsp: LCD grade on the fighter overlay is a CSS/SVG filter (same color / multiply / screen as hhGreen, alpha kept).
-     Doing those blends in 2d every frame on the 2x box missed the heat gate. Dots are still a single source-atop blit (no mask). */
-  function hhLcdFilter() { if (document.getElementById('hhsp-lcd')) return 'url(#hhsp-lcd)';
-    var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('width', '0'); s.setAttribute('height', '0'); s.style.cssText = 'position:absolute;width:0;height:0';
-    s.innerHTML = '<filter id="hhsp-lcd" color-interpolation-filters="sRGB" x="-1%" y="-1%" width="102%" height="102%"><feFlood flood-color="#8bac0f" result="c"/><feBlend in="c" in2="SourceGraphic" mode="color" result="a"/><feFlood flood-color="#c8d89a" result="m"/><feBlend in="m" in2="a" mode="multiply" result="b"/><feFlood flood-color="#0f2a0f" result="s"/><feBlend in="s" in2="b" mode="screen" result="d"/><feComposite in="d" in2="SourceGraphic" operator="in"/></filter>';
-    (document.body || document.documentElement).appendChild(s); return 'url(#hhsp-lcd)'; }
-  function hhGreenFB(q, r, F) { var k = F.k; q.globalCompositeOperation = 'source-atop'; q.imageSmoothingEnabled = false; q.drawImage(hhDots(SW, SH), r[0] / k + F.origin[0], r[1] / k + F.origin[1], r[2] / k, r[3] / k, r[0], r[1], r[2], r[3]); }
+  /* v6568-hhsp: the same LCD green on the off-screen fighter box (q is clipped to px rect r): keep a copy of the alpha, tint, restore the alpha, then the dot grid */
+  function hhGreenFB(q, r, F) { var mk = F.mask(r), k = F.k; q.globalCompositeOperation = 'color'; q.fillStyle = '#8bac0f'; q.fillRect(r[0], r[1], r[2], r[3]);
+    q.globalCompositeOperation = 'multiply'; q.fillStyle = '#c8d89a'; q.fillRect(r[0], r[1], r[2], r[3]); q.globalCompositeOperation = 'screen'; q.fillStyle = '#0f2a0f'; q.fillRect(r[0], r[1], r[2], r[3]);
+    q.globalCompositeOperation = 'destination-in'; q.drawImage(mk, 0, 0, r[2], r[3], r[0], r[1], r[2], r[3]);
+    q.globalCompositeOperation = 'source-atop'; q.imageSmoothingEnabled = false; q.drawImage(hhDots(SW, SH), r[0] / k, r[1] / k, r[2] / k, r[3] / k, r[0], r[1], r[2], r[3]); }
   function hhGreen(q, w, h, noDots) { q.save(); q.globalCompositeOperation = 'color'; q.fillStyle = '#8bac0f'; q.fillRect(0, 0, w, h);
     q.globalCompositeOperation = 'multiply'; q.fillStyle = '#c8d89a'; q.fillRect(0, 0, w, h);
     q.globalCompositeOperation = 'screen'; q.fillStyle = '#0f2a0f'; q.fillRect(0, 0, w, h); q.restore(); if (!noDots) q.drawImage(hhDots(w, h), 0, 0); }
@@ -60407,12 +60403,12 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
     var el = document.createElement('div'); el.id = 'j6hh'; (document.body || document.documentElement).appendChild(el);
     var hid = hhFreeze(true); W.paused = true; W.dlg = true; W.path = []; if (W.ryo) W.ryo.v = 0;
     try { if (root.AUDIO && root.AUDIO.music) root.AUDIO.music(null); } catch (e1) {} try { var ac = A.actx && A.actx(); if (ac && ac.state !== 'running' && ac.resume) ac.resume(); } catch (e2) {}
-    var cv = document.createElement('canvas'), W0 = el.clientWidth || innerWidth, H0 = el.clientHeight || innerHeight; cv.width = Math.round(W0); cv.height = Math.round(H0); el.appendChild(cv);
+    var cv = document.createElement('canvas'), W0 = el.clientWidth || innerWidth, H0 = el.clientHeight || innerHeight, DR = Math.min((typeof devicePixelRatio === 'number' && devicePixelRatio) || 1, 2);
+    cv.width = Math.round(W0 * DR); cv.height = Math.round(H0 * DR); el.appendChild(cv);
     var g = cv.getContext('2d'); g.imageSmoothingEnabled = false; var s = Math.min(W0 / 390, H0 / 844), ox = (W0 - 390 * s) / 2, oy = (H0 - 844 * s) / 2;
-    var plate = document.createElement('canvas'); plate.width = cv.width; plate.height = cv.height; var pq = plate.getContext('2d'); pq.setTransform(s, 0, 0, s, ox, oy); hhPaint(pq);
+    var plate = document.createElement('canvas'); plate.width = cv.width; plate.height = cv.height; var pq = plate.getContext('2d'); pq.setTransform(DR * s, 0, 0, DR * s, ox * DR, oy * DR); hhPaint(pq);
     var scr = document.createElement('canvas'); scr.width = SW; scr.height = SH; var sg = scr.getContext('2d');
-    var FB = A.K.fbuf ? A.K.fbuf(el, ox + SX * s, oy + SY * s, SW * s, SH * s, SW) : null; /* v6568-hhsp: crisp fighters at min(dpr, 2), greened in their box */
-    if (FB && FB.c) FB.c.style.filter = hhLcdFilter();
+    var FB = A.K.fbuf ? A.K.fbuf(el, ox + SX * s, oy + SY * s, SW * s, SH * s, SW) : null; /* v6568-hhsp: off-screen fighters at min(dpr, 2), blitted onto the min(dpr, 2) display */
     var lv = document.createElement('button'); lv.type = 'button'; lv.className = 'hhx'; lv.textContent = 'Leave'; el.appendChild(lv); var wgr = o.wager | 0;
     lv.addEventListener('click', function (e) { e.stopPropagation(); if (st === 'result') { finish(); return; } kill(true); });
     var bx = document.createElement('div'); bx.className = 'hhmid'; bx.style.cssText = 'left:' + (ox + (SX + 8) * s) + 'px;top:' + (oy + (SY + 64) * s) + 'px;width:' + ((SW - 16) * s) + 'px'; el.appendChild(bx);
@@ -60463,7 +60459,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
         if (st === 'result' && res) { sg.fillStyle = 'rgba(0,0,0,.5)'; sg.fillRect(0, 0, SW, SH); K.otxt(sg, res.won ? 'YOU WIN!' : 'YOU LOSE', SW / 2, 150, 38, res.won ? '#ffd860' : '#ff5a6a');
           (res.lines || []).forEach(function (l, i) { K.txt(sg, l, SW / 2, 214 + i * 30, 15, '#fff', 'center', 800); }); }
         hhGreen(sg, SW, SH); if (FB) FB.post(hhGreenFB); }
-      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(plate, 0, 0); g.drawImage(scr, ox + SX * s, oy + SY * s, SW * s, SH * s);
+      g.setTransform(DR, 0, 0, DR, 0, 0); g.drawImage(plate, 0, 0, W0, H0); g.imageSmoothingEnabled = false; g.drawImage(scr, ox + SX * s, oy + SY * s, SW * s, SH * s); if (FB) FB.blit(g, ox + SX * s, oy + SY * s, s);
       if (st === 'play') { var pr = G.in; hl(BT.a, pr.a); hl(BT.sp, pr.sp); litPad(); var gl = G.panel && G.panel.btns && G.panel.btns[1] && G.panel.btns[1].glow && G.panel.btns[1].glow(); if (gl) { g.save(); g.globalAlpha = 0.45 + 0.35 * Math.sin(t * 8); g.strokeStyle = '#9bfa6a'; g.lineWidth = 4 * s; g.beginPath(); g.arc(ox + BT.sp[0] * s, oy + BT.sp[1] * s, 37 * s, 0, 7); g.stroke(); g.restore(); } } }
     /* v6567-hh: the painted D-pad lights the arm that is active (walk left / right, jump flashes the up arm); drawn only inside the existing frame, no new loop */
     function litPad() { var I = G.in, ju = t - jumpT < 0.22; if (!I.l && !I.r && !ju) return; var K = A.K, X = DP[0], Y = DP[1]; g.save(); g.translate(ox, oy); g.scale(s, s);
