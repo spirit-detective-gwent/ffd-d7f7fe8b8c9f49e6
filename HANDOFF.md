@@ -11,6 +11,19 @@ Full rules, story and process: see the handoff doc Ernest shared (FoxFireFist_Ha
 
 ## Log (newest first)
 
+### 2026-11-28 — executor (Grok Bot) — Transmog & token economy (design decisions, 2026-11-28)
+
+Decided by Erik, 2026-11-28. Design only; not implemented on this branch. `v6568-tourney`, `v6568-hhsp` (includes hhch2), and `v6568-cardsets` come later and are not merged. Version on `v6567-rc` is still `window.FFF_BUILD="v6566"`; this notes commit is unpublished and not pushed.
+
+- **Looks:** 5 chapters with about 3 transmog looks each (~15 total). 1 NG+-exclusive look per chapter.
+- **Affordability:** a first run affords about 3–4 pieces. Tokens carry into NG+.
+- **Path pieces:** of the current two path pieces, a first run affords one.
+- **Tournaments:** 1 tournament per chapter, plus a harder NG+ Champion's Cup.
+- **Chapter 2 uniforms:** each gang has 2 uniform SETS. Each set is a matched pair (one piece tailored to Ryo, one to Aoi), with 1 purchase per set. A first run affords one set.
+- **Prize counter:** no accessories.
+- **Arcade tokens:** tokens come only from the fighting-cabinet tournament (top player, then 4 rivals plus a cheater approaching one at a time), plus a small replay bonus on the other cabinets. Never yen.
+- **Card battle:** uniforms also show in card battle, as fresh hand-drawn Ryo/Aoi art per set for every card animation and special, never drawn over the base clothes.
+
 ### 2026-11-28 — executor (Grok Bot) — v6.5.66 — LIVE after Erik's OK (t640u)
 Versions: `window.FFF_BUILD="v6566"`, title `.vtag` "v6.5.66", `#ver` text "v6.5.66" (bumped in b5fdfcb). Approved by Erik (t640u: "release the build and publish it, then update the handoff notes"). Fast-forward e4139c5..(this docs commit on top of 5841d5b); the pushed commit is the tip of main (`git log -1 origin/main`). Code tip before this docs commit: `5841d5b`. 150 commits since v6.5.65.
 
