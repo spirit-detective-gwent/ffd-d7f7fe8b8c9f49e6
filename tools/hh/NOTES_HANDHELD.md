@@ -19,3 +19,8 @@ Art: `tools/hh/paint_staff.py` (Staff Room, hall door patch, hh_boy, Glitch port
 ## Open
 - BANTER.md Glitch Approach A/B mention "showers"/"stall wall"; Glitch sat in the Coach's Office until v6.5.67; he now sits in the Showers behind the stall wall so the lines fit. Wired verbatim.
 - Walk-in doors (incl. pre-existing d2) enter by tap, not keyboard Up.
+
+## v6567-hh (Erik pt666u / t673u)
+- Controls: drag anywhere on the LCD + lower shell (outside the A/B circles r44 + a dead ring to r58) = walk; swipe up >32px = jump; the painted D-pad still works and lights its arm. `FFF_HH.zone(x,y)` gives 'a'|'sp'|'margin'|'none'|'pad'|'stk' in 390x844 design space.
+- Rematch wagers: after the first win, talking to a challenger shows "<Name>'s money ¥n/¥max" in the talk menu; Play opens a spoken bet (overworld dialogue UI, not the LCD): No bet, ¥1..min(cap, your yen, their money). Caps 3 (Glitch 5). Purses: Sota 12, Rin 18, Kaito 20, Haru 22, Yuto 22, Glitch 30 (`SAVE.hh.pu`, lazily full). Win = stake moves from their money to you; loss = back to them (never above max); no bet pays nothing (the old ¥2-3 rematch payout is gone). Broke = "I'm broke. Play for fun?" + "Play for fun", no bet. Quitting after the fight started forfeits the stake (Leave becomes "Forfeit ¥N"). No refill in a chapter; `HH_PURSE_NEXT` is the (inactive) next-chapter reset TODO. A new game / NG+ has a fresh SAVE.hh = full purses.
+- Yen feedback: gold +¥N / red −¥N pop-up under the ¥ counter AND the counter ticks number by number (`yenTick`, one rAF chain that ends itself). Both ride the existing `hud()` call; the handheld defers them until it closes; shops/menus absorb silently.

@@ -2,7 +2,7 @@
  * Arai Sota (Library, Silent Study) tips Ryo off after the Library; the handheld sits in the confiscation box on a desk in the new
  * Staff Room (Nurse's Hallway, where the first lockers stood). Walk up to a gold-ringed Talk bubble (handheld badge) to play one
  * Shonen Showdown match on the handheld's green LCD. A first win vs a new player gives your fighter 1/4 star (4 quarters = a star,
- * all stats up) and unlocks the challenger's fighter (like a deck); rematch wins pay 2-3 yen. Beat the five, the fifth names Glitch
+ * all stats up) and unlocks the challenger's fighter (like a deck); rematch bets (v6567) move yen between Ryo and the challenger's finite purse. Beat the five, the fifth names Glitch
  * Kono (Storehouse Showers, v6.5.67); beating him gives the DOUBLE SHOT cheat and the arcade-tournament lead. Menu > More > Handheld: VS CPU
  * practice anytime, rivals, the cheat pocket (one cheat, loads on start). Banter: BANTER.md as approved (tools/hh/hh_banter.js).
  * The handheld overlay runs its own rAF only while open and freezes the world layers like the Game Center cabinets. */
@@ -13,6 +13,14 @@
   var HH_FIG = { ryo: 'Kaze Tenma', aoi: 'Blue Lotus', masa: 'The Ronin', nails: 'Razor Rei', goda: 'Iron Daimyo', jin: 'Black Comet' };
   var HH_FORDER = ['ryo', 'aoi', 'masa', 'nails', 'goda', 'jin'];
   var HH_ORDER = ['sota', 'rin', 'kaito', 'haru', 'yuto', 'glitch'];
+  /* v6567-hh rematch wagers (Erik t673u): each challenger carries a finite purse ("<Name>'s money"). Winning a bet takes the stake out of it, losing puts it back
+   * (never above the max), no bet pays nothing. No refill inside a chapter; HH_PURSE_NEXT is the next-chapter reset, TODO and deliberately NOT active. NG+ = a fresh SAVE.hh = full purses. */
+  var HH_PURSE = { sota: 12, rin: 18, kaito: 20, haru: 22, yuto: 22, glitch: 30 };
+  var HH_CAP = { sota: 3, rin: 3, kaito: 3, haru: 3, yuto: 3, glitch: 5 };
+  var HH_PURSE_NEXT = null; /* TODO(next chapter): { sota: .., ... } applied once when the next chapter starts; null = not active */
+  var HH_SHORT = { sota: 'Sota', rin: 'Rin', kaito: 'Kaito', haru: 'Haru', yuto: 'Yuto', glitch: 'Glitch' };
+  var HH_BETQ = { sota: 'Okay. Lunch money on it. Small.', rin: 'Whisper a number. Loser pays.', kaito: 'Stakes? Winner takes the tip jar.',
+    haru: 'Vending-machine money, then. How many coins?', yuto: 'Yen on the line? Loser buys lunch.', glitch: 'Cash makes it honest. Name your number.' };
   /* where / who. at, talk: dungeon room px (lw for the library); fa: facing; seat: [sheet, row] for the seated pair */
   var HH_CH = {
     sota: { n: 'Arai Sota', npc: 's_boy', dg: 'lib', mb: 'mb_lib', room: 'ante', id: 'dl_ante', where: 'Library \u00b7 Silent Study', f: 'aoi', st: 1, seat: ['lshp_boy_sit', 2], art: 'dl_boy_sit', lib: 's_boy',
@@ -35,6 +43,14 @@
     if (!h.unl) h.unl = { ryo: 1 }; if (!h.qs) h.qs = {}; if (!h.beat) h.beat = {}; if (!h.bn) h.bn = []; if (!h.cheats) h.cheats = {}; if (!h.bp) h.bp = {}; if (!h.named) h.named = {}; if (!h.gl) h.gl = {};
     if (!h.sel || !h.unl[h.sel]) h.sel = 'ryo'; return h; }
   function hhOwn() { return !!(SAVE.hh && SAVE.hh.own); }
+  function hhMax(id) { return HH_PURSE[id] | 0; }
+  function hhMoney(id) { var h = hhS(); if (!h.pu || typeof h.pu !== 'object') h.pu = {}; var m = h.pu[id]; if (typeof m !== 'number' || m !== m) m = hhMax(id); return (h.pu[id] = Math.max(0, Math.min(hhMax(id), Math.floor(m)))); }
+  function hhBetMax(id, yen) { return Math.max(0, Math.min(HH_CAP[id] | 0, (yen == null ? SAVE.items : yen) | 0, hhMoney(id))); }
+  /* settle a stake: win = the stake moves from their money to yours; loss = from yours to theirs, capped at their max. Returns the signed yen change for Ryo. */
+  function hhSettle(id, won, wg) { var h = hhS(); wg = wg | 0; if (wg < 1) return 0; var d;
+    if (won) { d = Math.min(wg, hhMoney(id)); h.pu[id] = hhMoney(id) - d; SAVE.items = (SAVE.items | 0) + d; }
+    else { d = -Math.min(wg, SAVE.items | 0); h.pu[id] = Math.min(hhMax(id), hhMoney(id) - d); SAVE.items = (SAVE.items | 0) + d; }
+    save(); try { hud(); } catch (e) {} hhEv('bet:' + id + ':' + (won ? 'w' : 'l') + ':' + d); return d; }
   function hhStars(f) { var q = (hhS().qs[f] | 0); return Math.min(5, 1 + Math.floor(q / 4)); }
   function hhQ(f) { var q = (hhS().qs[f] | 0); return hhStars(f) >= 5 ? 4 : q % 4; }
   function hhBoost(st) { var k = Math.max(0, st - 1); return { k: 1 + 0.06 * k, h: 1 + 0.06 * k, s: 1 + 0.04 * k }; }
@@ -78,6 +94,12 @@
   /* keys: one capture listener installed at load, ahead of the controller layer (which stops arrows while the world is paused) */
   root.addEventListener('keydown', function (e) { if (HHP && HHP.key) HHP.key(e, true); }, true); root.addEventListener('keyup', function (e) { if (HHP && HHP.key) HHP.key(e, false); }, true);
   var SX = 14, SY = 78, SW = 362, SH = 500;
+  /* v6567-hh controls (design units, 390 x 844): the stick zone is everything from the top of the LCD down, minus A / B and a margin.
+   * btn = A / B hit radius, ex = the dead margin around them, dead = walk dead zone, jump = swipe-up distance (the arcade's 32 px rule), trail = how far the base lets the thumb stray */
+  var HHC = { top: SY, btn: 44, ex: 58, dead: 12, jump: 32, trail: 40, A: [334, 696], B: [258, 740], DP: [88, 724], padR: 80 };
+  function hhZone(x, y) { var da = Math.hypot(x - HHC.A[0], y - HHC.A[1]), db = Math.hypot(x - HHC.B[0], y - HHC.B[1]);
+    if (da < HHC.btn) return 'a'; if (db < HHC.btn) return 'sp'; if (da < HHC.ex || db < HHC.ex) return 'margin'; if (y < HHC.top) return 'none';
+    if (Math.abs(x - HHC.DP[0]) < HHC.padR && Math.abs(y - HHC.DP[1]) < HHC.padR) return 'pad'; return 'stk'; }
   function hhPaint(p) { var K = HHA().K, rr = K.rr, txt = K.txt;
     p.fillStyle = '#10141c'; p.fillRect(-80, -20, 560, 900);
     var bg = p.createLinearGradient(0, 0, 0, 844); bg.addColorStop(0, '#ece6d6'); bg.addColorStop(1, '#d6cdb6'); rr(p, 3, 4, 384, 836, [18, 18, 70, 18], bg, 3, '#1b2a3c');
@@ -125,7 +147,7 @@
     var g = cv.getContext('2d'); g.imageSmoothingEnabled = false; var s = Math.min(W0 / 390, H0 / 844), ox = (W0 - 390 * s) / 2, oy = (H0 - 844 * s) / 2;
     var plate = document.createElement('canvas'); plate.width = cv.width; plate.height = cv.height; var pq = plate.getContext('2d'); pq.setTransform(s, 0, 0, s, ox, oy); hhPaint(pq);
     var scr = document.createElement('canvas'); scr.width = SW; scr.height = SH; var sg = scr.getContext('2d');
-    var lv = document.createElement('button'); lv.type = 'button'; lv.className = 'hhx'; lv.textContent = 'Leave'; el.appendChild(lv);
+    var lv = document.createElement('button'); lv.type = 'button'; lv.className = 'hhx'; lv.textContent = 'Leave'; el.appendChild(lv); var wgr = o.wager | 0;
     lv.addEventListener('click', function (e) { e.stopPropagation(); if (st === 'result') { finish(); return; } kill(true); });
     var bx = document.createElement('div'); bx.className = 'hhmid'; bx.style.cssText = 'left:' + (ox + (SX + 8) * s) + 'px;top:' + (oy + (SY + 64) * s) + 'px;width:' + ((SW - 16) * s) + 'px'; el.appendChild(bx);
     var rb = null;
@@ -134,24 +156,34 @@
         bx.innerHTML = '<i class="pt" style="background-image:url(' + (typeof dlgPtUrl === 'function' ? dlgPtUrl(who) : '') + ')"></i><span><b>' + (who === 'aoi' ? 'Aoi' : 'Ryo') + '</b>' + hhStrip(l[1]) + '</span>'; bx.classList.add('on');
         setTimeout(next, Math.max(1700, 900 + hhStrip(l[1]).length * 45)); })(); }
     function des(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left - ox) / s, (e.clientY - r.top - oy) / s]; }
-    var ptr = {}, BT = { a: [334, 696], sp: [258, 740] }, DP = [88, 724];
-    function padSet(P, x, y) { var dx = (x - DP[0]) / 56, dy = (y - DP[1]) / 56, I = G.in; I.l = dx < -0.3; I.r = dx > 0.3; if (dy < -0.45 && !P.up && st === 'play') { P.up = 1; if (G.swipeUp) G.swipeUp(I.l ? -30 : I.r ? 30 : 0); } if (dy > -0.2) P.up = 0; }
+    var ptr = {}, BT = { a: [334, 696], sp: [258, 740] }, DP = [88, 724], jumpT = -9;
+    function jump(dx) { if (G.swipeUp) G.swipeUp(dx); jumpT = t; }
+    function padSet(P, x, y) { var dx = (x - DP[0]) / 56, dy = (y - DP[1]) / 56, I = G.in; I.l = dx < -0.3; I.r = dx > 0.3; if (dy < -0.45 && !P.up && st === 'play') { P.up = 1; jump(I.l ? -30 : I.r ? 30 : 0); } if (dy > -0.2) P.up = 0; }
     function padOff() { G.in.l = G.in.r = false; }
+    /* v6567-hh (Erik pt666u): overworld-style virtual stick. A finger that lands on the LCD or the lower shell (not on A / B or their margin)
+     * steers: drag left / right = walk, the base trails the thumb so a reversal is instant; a swipe up (32 px, the arcade rule) = jump. Nothing is drawn. */
+    function stkSet(P, x, y) { var I = G.in, dx = x - P.ax; if (dx > HHC.trail) { P.ax = x - HHC.trail; dx = HHC.trail; } else if (dx < -HHC.trail) { P.ax = x + HHC.trail; dx = -HHC.trail; }
+      if (y > P.ay) P.ay = y; var dy = y - P.ay; I.l = dx < -(I.l ? HHC.dead * 0.6 : HHC.dead); I.r = dx > (I.r ? HHC.dead * 0.6 : HHC.dead);
+      if (P.up && y > P.fy + 6) P.up = 0;
+      if (st === 'play' && !P.up && -dy > HHC.jump && -dy > Math.abs(dx) * 0.8) { P.up = 1; P.fy = y; P.ay = y; jump(I.l ? -30 : I.r ? 30 : 0); } }
+    function dirPtr() { for (var k in ptr) if (ptr[k].k === 'pad' || ptr[k].k === 'stk') return k; return null; }
     function down(e) { if (done) return; e.preventDefault(); var q = des(e), x = q[0], y = q[1];
       if (st === 'intro') { if (stT > 0.8) go('play'); return; } if (st === 'boot') return; if (st === 'result') return;
-      if (Math.abs(x - DP[0]) < 80 && Math.abs(y - DP[1]) < 80) { var P = ptr[e.pointerId] = { k: 'pad' }; padSet(P, x, y); return; }
-      for (var k in BT) { var b = BT[k]; if ((x - b[0]) * (x - b[0]) + (y - b[1]) * (y - b[1]) < 44 * 44) { ptr[e.pointerId] = { k: 'btn', b: k }; G.in[k] = true; if (G.press) G.press(k); return; } } }
-    function move(e) { var P = ptr[e.pointerId]; if (!P || done) return; var q = des(e); if (P.k === 'pad') padSet(P, q[0], q[1]); }
-    function up(e) { var P = ptr[e.pointerId]; if (!P) return; delete ptr[e.pointerId]; if (P.k === 'pad') padOff(); else if (P.k === 'btn') { G.in[P.b] = false; if (G.release) G.release(P.b); } }
+      var z = hhZone(x, y);
+      if (z === 'a' || z === 'sp') { var k = z === 'a' ? 'a' : 'sp'; ptr[e.pointerId] = { k: 'btn', b: k }; G.in[k] = true; if (G.press) G.press(k); return; }
+      if (z === 'pad' || z === 'stk') { var old = dirPtr(); if (old != null && !e.isPrimary) return; if (old != null) { delete ptr[old]; padOff(); }
+        var P = ptr[e.pointerId] = z === 'pad' ? { k: 'pad', x0: x, y0: y } : { k: 'stk', ax: x, ay: y, fy: y }; try { cv.setPointerCapture(e.pointerId); } catch (eC) {} if (z === 'pad') padSet(P, x, y); } }
+    function move(e) { var P = ptr[e.pointerId]; if (!P || done) return; var q = des(e); if (P.k === 'pad') { padSet(P, q[0], q[1]); if (st === 'play' && !P.up && P.y0 - q[1] > HHC.jump && P.y0 - q[1] > Math.abs(q[0] - P.x0) * 0.8) { P.up = 1; jump(G.in.l ? -30 : G.in.r ? 30 : 0); } } else if (P.k === 'stk') stkSet(P, q[0], q[1]); }
+    function up(e) { var P = ptr[e.pointerId]; if (!P) return; delete ptr[e.pointerId]; if (P.k === 'pad' || P.k === 'stk') padOff(); else if (P.k === 'btn') { G.in[P.b] = false; if (G.release) G.release(P.b); } }
     cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     var KD = { ArrowLeft: 'l', ArrowRight: 'r', a: 'l', d: 'r' }, KU = { ArrowUp: 1, w: 1, ' ': 1 }, KA = { z: 'a', j: 'a', x: 'sp', k: 'sp' }, held = {};
     function key(e, dn) { if (done) return; var k = e.key; if (!(k in KD || k in KU || k in KA || k === 'Escape' || k === 'Enter')) return; e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
       if (k === 'Escape') { if (dn) { if (st === 'result') finish(); else kill(true); } return; }
       if (st === 'intro') { if (dn && stT > 0.8) go('play'); return; } if (st === 'result') { if (dn && k === 'Enter') finish(); return; } if (st !== 'play') return;
-      if (KD[k]) { G.in[KD[k]] = dn; return; } if (KU[k]) { if (dn && !held[k] && G.swipeUp) G.swipeUp(G.in.l ? -30 : G.in.r ? 30 : 0); held[k] = dn; return; }
+      if (KD[k]) { G.in[KD[k]] = dn; return; } if (KU[k]) { if (dn && !held[k]) jump(G.in.l ? -30 : G.in.r ? 30 : 0); held[k] = dn; return; }
       if (KA[k]) { var b = KA[k]; if (dn && !held[k]) { G.in[b] = true; if (G.press) G.press(b); } else if (!dn && held[k]) { G.in[b] = false; if (G.release) G.release(b); } held[k] = dn; } }
     function kd(e) { key(e, true); } function ku(e) { key(e, false); }
-    function go(k) { st = k; stT = 0; hhEv('st:' + k); }
+    function go(k) { st = k; stT = 0; hhEv('st:' + k); if (wgr) lv.textContent = k === 'play' ? 'Forfeit \u00a5' + wgr : 'Leave'; }
     function tick(ts) { if (done) return; var dt = Math.min(0.05, Math.max(0, (ts - last) / 1000)); last = ts; t += dt; stT += dt;
       if (st === 'boot' && stT > 1.1) { G.start(); go('intro'); }
       if (st === 'intro' && stT > 2.6) go('play');
@@ -161,11 +193,17 @@
     function draw() { var K = A.K; sg.setTransform(1, 0, 0, 1, 0, 0);
       if (st === 'boot') { sg.fillStyle = '#9bbc0f'; sg.fillRect(0, 0, SW, SH); var y = Math.min(200, -40 + stT * 300); K.txt(sg, 'Kitsune', SW / 2 - 20, y, 34, '#0f380f', 'center', 900); K.txt(sg, 'BOY', SW / 2 + 74, y, 30, '#306230', 'center', 900); if (stT > 0.75) K.txt(sg, '\u00ae KITSUNE SOFT', SW / 2, 240, 12, '#306230', 'center', 800); }
       else { if (st === 'intro' && G.introDraw) { G.draw(sg, t); G.introDraw(sg, stT); } else G.draw(sg, t);
+        if (st === 'intro') { K.txt(sg, 'DRAG LEFT / RIGHT TO WALK', SW / 2, SH - 44, 11, '#fff', 'center', 800); K.txt(sg, 'SWIPE UP TO JUMP \u00b7 A ATTACK \u00b7 B SPECIAL', SW / 2, SH - 26, 11, '#fff', 'center', 800); }
         if (st === 'result' && res) { sg.fillStyle = 'rgba(0,0,0,.5)'; sg.fillRect(0, 0, SW, SH); K.otxt(sg, res.won ? 'YOU WIN!' : 'YOU LOSE', SW / 2, 150, 38, res.won ? '#ffd860' : '#ff5a6a');
           (res.lines || []).forEach(function (l, i) { K.txt(sg, l, SW / 2, 214 + i * 30, 15, '#fff', 'center', 800); }); }
         hhGreen(sg, SW, SH); }
       g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(plate, 0, 0); g.drawImage(scr, ox + SX * s, oy + SY * s, SW * s, SH * s);
-      if (st === 'play') { var pr = G.in; hl(BT.a, pr.a); hl(BT.sp, pr.sp); var gl = G.panel && G.panel.btns && G.panel.btns[1] && G.panel.btns[1].glow && G.panel.btns[1].glow(); if (gl) { g.save(); g.globalAlpha = 0.45 + 0.35 * Math.sin(t * 8); g.strokeStyle = '#9bfa6a'; g.lineWidth = 4 * s; g.beginPath(); g.arc(ox + BT.sp[0] * s, oy + BT.sp[1] * s, 37 * s, 0, 7); g.stroke(); g.restore(); } } }
+      if (st === 'play') { var pr = G.in; hl(BT.a, pr.a); hl(BT.sp, pr.sp); litPad(); var gl = G.panel && G.panel.btns && G.panel.btns[1] && G.panel.btns[1].glow && G.panel.btns[1].glow(); if (gl) { g.save(); g.globalAlpha = 0.45 + 0.35 * Math.sin(t * 8); g.strokeStyle = '#9bfa6a'; g.lineWidth = 4 * s; g.beginPath(); g.arc(ox + BT.sp[0] * s, oy + BT.sp[1] * s, 37 * s, 0, 7); g.stroke(); g.restore(); } } }
+    /* v6567-hh: the painted D-pad lights the arm that is active (walk left / right, jump flashes the up arm); drawn only inside the existing frame, no new loop */
+    function litPad() { var I = G.in, ju = t - jumpT < 0.22; if (!I.l && !I.r && !ju) return; var K = A.K, X = DP[0], Y = DP[1]; g.save(); g.translate(ox, oy); g.scale(s, s);
+      function arm(on, x, y, w, h, tx, ty, d) { if (!on) return; K.rr(g, x, y, w, h, 6, '#1f7a72', 0); g.fillStyle = '#e0f8d0'; g.beginPath(); var r = 7;
+        if (d === 0) { g.moveTo(tx, ty - r); g.lineTo(tx - r, ty + r * 0.6); g.lineTo(tx + r, ty + r * 0.6); } else if (d === 2) { g.moveTo(tx - r, ty); g.lineTo(tx + r * 0.6, ty - r); g.lineTo(tx + r * 0.6, ty + r); } else { g.moveTo(tx + r, ty); g.lineTo(tx - r * 0.6, ty - r); g.lineTo(tx - r * 0.6, ty + r); } g.closePath(); g.fill(); }
+      arm(I.l, X - 56, Y - 19, 37, 38, X - 40, Y, 2); arm(I.r, X + 19, Y - 19, 37, 38, X + 40, Y, 3); arm(ju, X - 19, Y - 56, 38, 37, X, Y - 40, 0); g.restore(); }
     function hl(b, on) { if (!on) return; g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.arc(ox + b[0] * s, oy + b[1] * s, 31 * s, 0, 7); g.fill(); }
     function end(won) { if (res) return; res = { won: won, lines: [] }; try { if (o.onResult) res.lines = o.onResult(won) || []; } catch (eR) { hhEv('err:res:' + (eR && eR.message)); } go('result'); bx.classList.remove('on');
       rb = document.createElement('div'); rb.className = 'hhres'; rb.style.cssText = 'left:' + (ox + 40 * s) + 'px;width:' + (310 * s) + 'px;top:' + (oy + (SY + SH - 86) * s) + 'px';
@@ -173,10 +211,10 @@
       if (o.again) { var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'hot'; b2.textContent = 'Again'; b2.addEventListener('click', function (e) { e.stopPropagation(); finish(true); }); rb.appendChild(b2); }
       el.appendChild(rb); hhEv('end:' + (o.ch || 'cpu') + ':' + (won ? 'win' : 'loss')); }
     function finish(again) { var r = res; kill(false); if (o.onEnd) o.onEnd(r ? r.won : false, false, again); }
-    function kill(quit) { if (done) return; done = true; cancelAnimationFrame(raf);
+    function kill(quit) { if (done) return; var played = st === 'play'; done = true; cancelAnimationFrame(raf);
       try { if (G.dispose) G.dispose(); } catch (eD) {} plate.width = plate.height = 0; scr.width = scr.height = 0; cv.width = cv.height = 0; if (el.parentNode) el.parentNode.removeChild(el); hhUnfreeze(hid);
-      W.paused = prev.paused; W.dlg = prev.dlg; if (W.ryo) W.ryo.v = 0; W.path = []; HHP = null; try { wMus(); } catch (eM) {} hhEv('close:' + (quit ? 'quit' : 'done'));
-      if (quit && o.onEnd) o.onEnd(false, true); }
+      W.paused = prev.paused; W.dlg = prev.dlg; if (W.ryo) W.ryo.v = 0; W.path = []; HHP = null; try { wMus(); } catch (eM) {} try { yenSync(); } catch (eY) {} hhEv('close:' + (quit ? 'quit' : 'done'));
+      if (quit && o.onEnd) o.onEnd(false, true, false, played); }
     HHP = { key: key, kill: kill, st: function () { return st; }, G: G, cfg: cfg, go: go, end: end, res: function () { return res; } };
     hhEv('open:' + (o.ch || 'cpu') + ':' + me + ':' + o.foe); raf = requestAnimationFrame(tick); return true; }
 
@@ -184,7 +222,7 @@
   function hhSpawnable(id) { var C = HH_CH[id], h = hhS(); if (!beaten(C.mb)) return false;
     if (id === 'sota') return true; /* the tipster sits in the Silent Study once the Library is clear */
     return !!h.own; }
-  function hhMarked(id) { var h = hhS(); if (!h.own || h.beat[id]) return false; if (id === 'glitch') return hhFive() >= 5; return true; }
+  function hhMarked(id) { var h = hhS(); if (!h.own) return false; /* v6567-hh (Erik pt666u): the gold ring + game icon stay after the first win (rematch + wager) */ if (id === 'glitch') return hhFive() >= 5; return true; }
   function hhSpawn() { var I = W.inside; W.hhS = (W.hhS || []).filter(function (q) { return q.s.el && q.s.el.parentNode; }); if (!I) return; var D = INT[I.id]; if (!D || !D.dg) return;
     if (W.cut || W.intBul) return;
     HH_ORDER.forEach(function (id) { var C = HH_CH[id]; if (C.id !== I.id || !hhSpawnable(id)) return; if (W.hhS.some(function (q) { return q.id === id; })) return;
@@ -208,24 +246,39 @@
       W.dlg = true; scene(null, [['s_boy', 'Staff Room, by the nurse. A box on the desks. Go on.', { mood: 'neutral' }]], function () { W.dlg = false; }); return; }
     if (id === 'glitch' && hhFive() < 5) { W.dlg = true; scene(null, [['glitch', 'Five names first. Then we\u2019ll talk.', { mood: 'neutral' }]], function () { W.dlg = false; }); return; }
     hhAsk(id); }
-  function hhAsk(id) { var h = hhS(), C = HH_CH[id], first = !h.beat[id];
-    var info = 'Sh\u014dnen Showdown \u00b7 plays ' + HH_FIG[C.f] + ' (CPU ' + hhStarTxt(C.st) + ')' + (C.cheat ? ' + a hidden rule' : '') + ' \u00b7 ' + (first ? 'first win: +\u00bc\u2605 for ' + HH_FIG[h.sel] + (C.f !== 'ryo' && !h.unl[C.f] ? ', and ' + HH_FIG[C.f] : '') : 'rematch win: \u00a52\u20133');
-    dialog('<b>' + C.n + '</b><p class="q">\u201c' + (first ? C.q : 'Again? Fine. Same stakes, smaller.') + '\u201d</p><p class="dim">' + info + '</p>', [['Not now', function () { hhEv('ask:no:' + id); }], ['Play', function () { hhGo(id); }, 'hot']], C.npc, { versus: 1 });
-    hhEv('ask:' + id); }
-  function hhGo(id) { var ex = hhWalkUp(id); save(); W.dlg = true;
-    function start() { hhChallenge(id); }
-    if (ex && ex.length) scene(null, hhLines(ex), function () { start(); }); else start(); }
-  function hhChallenge(id) { var h = hhS(), C = HH_CH[id], first = !h.beat[id], me = h.sel, dbl = (h.cOn === 'dbl' && h.cheats.dbl ? 'p' : '') + (C.cheat ? 'e' : '');
-    hhPlay({ foe: C.f, foeSt: C.st, me: me, ch: id, dbl: dbl, title: 'VS ' + C.n.toUpperCase(),
-      onResult: function (won) { return hhReward(id, won, first, me); },
-      onEnd: function (won, quit) { W.dlg = true; if (quit) { W.dlg = false; return; } hhAfter(id, won, first); } }); }
-  function hhReward(id, won, first, me) { var h = hhS(), C = HH_CH[id], out = []; if (won) h.w = (h.w | 0) + 1; else h.l = (h.l | 0) + 1;
+  function hhMoneyStrip(id) { var m = hhMoney(id), x = hhMax(id), d = document.createElement('div'); d.className = 'hhm' + (m ? '' : ' broke'); d.setAttribute('data-hhm', m + '/' + x);
+    d.innerHTML = '<span class="n">' + HH_SHORT[id] + '\u2019s money</span><b>\u00a5' + m + '/\u00a5' + x + '</b><u style="width:' + Math.round(100 * m / Math.max(1, x)) + '%"></u>'; return d; }
+  function hhDlgPlace(el, nm) { var d = document.getElementById('wdlg'); if (!d) return; var n = d.querySelector('.d3-nm, .d2-nm'); if (n && n.parentNode) n.parentNode.insertBefore(el, n.nextSibling); else { var l = d.querySelector('.d2-list'); if (l && l.parentNode) l.parentNode.insertBefore(el, l); } }
+  function hhAsk(id) { var h = hhS(), C = HH_CH[id], first = !h.beat[id], broke = !first && hhMoney(id) < 1, yen = SAVE.items | 0, cap = HH_CAP[id];
+    var info = 'Sh\u014dnen Showdown \u00b7 plays ' + HH_FIG[C.f] + ' (CPU ' + hhStarTxt(C.st) + ')' + (C.cheat ? ' + a hidden rule' : '') + ' \u00b7 ' + (first ? 'first win: +\u00bc\u2605 for ' + HH_FIG[h.sel] + (C.f !== 'ryo' && !h.unl[C.f] ? ', and ' + HH_FIG[C.f] : '') : broke ? 'rematch \u00b7 no bet, ' + HH_SHORT[id] + ' is out of money' : yen < 1 ? 'rematch \u00b7 no bet, you have no yen' : 'rematch \u00b7 optional bet \u00a51\u2013\u00a5' + cap + ' \u00b7 winnings come out of ' + HH_SHORT[id] + '\u2019s money');
+    var q = first ? C.q : broke ? 'I\u2019m broke. Play for fun?' : 'Back for another round?';
+    dialog('<b>' + C.n + '</b><p class="q">\u201c' + q + '\u201d</p><p class="dim">' + info + '</p>', [['Not now', function () { hhEv('ask:no:' + id); }], [broke ? 'Play for fun' : 'Play', function () { hhGo(id); }, 'hot']], C.npc, { versus: 1 });
+    if (!first) try { hhDlgPlace(hhMoneyStrip(id)); } catch (eM) {}
+    hhEv('ask:' + id + (broke ? ':broke' : '')); }
+  /* the bet itself is a spoken exchange between Ryo and the student: it uses the overworld dialogue UI (name plate, portrait, line, buttons), not the handheld LCD */
+  function hhBetAsk(id, cb) { var C = HH_CH[id], n = hhBetMax(id); if (n < 1) { cb(0); return; }
+    var btns = [['No bet', function () { hhEv('bet:no:' + id); cb(0); }, 'hot']];
+    for (var i = 1; i <= n; i++) btns.push(['\u00a5' + i, (function (v) { return function () { hhEv('bet:pick:' + id + ':' + v); cb(v); }; })(i)]);
+    dialog('<b>' + C.n + '</b><p class="q">\u201c' + HH_BETQ[id] + '\u201d</p><p class="dim">You have \u00a5' + (SAVE.items | 0) + ' \u00b7 the winner takes the stake</p>', btns, C.npc, { versus: 1 });
+    try { var d = document.getElementById('wdlg'); d.classList.add('hhbet'); d.style.setProperty('--hhn', n); hhDlgPlace(hhMoneyStrip(id)); } catch (eB) {}
+    hhEv('bet:ask:' + id + ':' + n); }
+  function hhGo(id) { var h = hhS(), rem = !!h.beat[id], ex = hhWalkUp(id); save(); W.dlg = true;
+    function start(wg) { hhChallenge(id, wg | 0); }
+    function walk(wg) { if (ex && ex.length) scene(null, hhLines(ex), function () { start(wg); }); else start(wg); }
+    if (rem && hhBetMax(id) > 0) hhBetAsk(id, walk); else walk(0); }
+  function hhChallenge(id, wg) { var h = hhS(), C = HH_CH[id], first = !h.beat[id], me = h.sel, dbl = (h.cOn === 'dbl' && h.cheats.dbl ? 'p' : '') + (C.cheat ? 'e' : ''); wg = first ? 0 : Math.min(wg | 0, hhBetMax(id));
+    hhPlay({ foe: C.f, foeSt: C.st, me: me, ch: id, dbl: dbl, wager: wg, title: 'VS ' + C.n.toUpperCase(),
+      onResult: function (won) { return hhReward(id, won, first, me, wg); },
+      onEnd: function (won, quit, again, played) { W.dlg = true; if (quit) { if (wg && played) { var d = hhSettle(id, false, wg); toast('Forfeit: \u2212\u00a5' + Math.abs(d)); } W.dlg = false; return; } hhAfter(id, won, first); } }); }
+  function hhReward(id, won, first, me, wg) { var h = hhS(), C = HH_CH[id], out = []; if (won) h.w = (h.w | 0) + 1; else h.l = (h.l | 0) + 1;
     if (won && first) { var s0 = hhStars(me); h.beat[id] = 1; if (h.bn.indexOf(id) < 0) h.bn.push(id); h.qs[me] = (h.qs[me] | 0) + 1; out.push('+\u00bc\u2605 ' + HH_FIG[me].toUpperCase());
       if (hhStars(me) > s0) { out.push(HH_FIG[me].toUpperCase() + ' ' + hhStarTxt(hhStars(me)) + ' \u00b7 ALL STATS UP'); h.starUp = me; }
       if (!h.unl[C.f]) { h.unl[C.f] = 1; out.push('NEW FIGHTER: ' + HH_FIG[C.f].toUpperCase()); h.newF = C.f; }
       if (id === 'glitch') { h.cheats.dbl = 1; if (!h.cOn) h.cOn = 'dbl'; h.lead = 1; out.push('CHEAT: DOUBLE SHOT'); } }
-    else if (won) { var y = 2 + (Math.random() < 0.5 ? 1 : 0); SAVE.items = (SAVE.items | 0) + y; out.push('+\u00a5' + y); try { hud(); } catch (eH) {} }
-    else out.push(first ? 'No star this time. Talk to them again.' : 'Rematch anytime.');
+    else if (!first) { wg = wg | 0; /* rematch: no free payout any more, only the stake changes hands */
+      if (wg) { var d = hhSettle(id, won, wg), m = hhMoney(id); out.push(d >= 0 ? 'BET WON +\u00a5' + d : 'BET LOST \u2212\u00a5' + Math.abs(d)); out.push(HH_SHORT[id].toUpperCase() + '\u2019S MONEY \u00a5' + m + '/\u00a5' + hhMax(id)); if (won && !m) out.push('CLEANED OUT'); }
+      else out.push(won ? 'NO BET \u00b7 JUST FOR FUN' : 'Rematch anytime.'); }
+    else out.push('No star this time. Talk to them again.');
     save(); hhEv('reward:' + id + ':' + (won ? 'w' : 'l') + ':' + (first ? 1 : 0)); return out; }
   function hhAfter(id, won, first) { var h = hhS(), C = HH_CH[id], L = [], ex = hhAfterLines(id, won, won && first);
     if (won && first && id === 'glitch') L.push(['glitch', 'Fine. The code\u2019s yours. Real players settle it at the arcade tournament. Later.', { mood: 'neutral' }]);
@@ -294,7 +347,7 @@
       x += '<button type="button" class="hh-cp" data-hh="tab" data-v="cht"><span class="ic">' + (h.cOn ? 'ON' : '?') + '</span><span><b>Cheat pocket</b><small>' + (h.cheats.dbl ? (h.cOn ? 'DOUBLE SHOT loads on your next match.' : 'DOUBLE SHOT is in the pocket, switched off.') : 'Empty. Shady players carry codes.') + '<br>One cheat per match.</small></span><u>Open</u></button>';
     } else if (tab === 'riv') {
       HH_ORDER.forEach(function (k) { var C = HH_CH[k], b = !!h.beat[k], hide = k === 'glitch' && !h.hint && !b, pt = hide ? '' : (typeof dlgPtUrl === 'function' ? dlgPtUrl(C.npc) : '');
-        var cc = b ? 'ok' : hide ? 'lk' : 'new', c = b ? '\u2713 Beaten' : hide ? '\ud83d\udd12' : 'NEW', cs = b ? 'rematch \u00a52\u20133' : hide ? 'beat the<br>other five' : 'win: \u00bc\u2605';
+        var cc = b ? 'ok' : hide ? 'lk' : 'new', c = b ? '\u2713 Beaten' : hide ? '\ud83d\udd12' : 'NEW', cs = b ? (hhMoney(k) ? 'bet \u00a51\u2013\u00a5' + HH_CAP[k] + '<br>money \u00a5' + hhMoney(k) : 'broke<br>play for fun') : hide ? 'beat the<br>other five' : 'win: \u00bc\u2605';
         x += '<div class="hh-r' + (b ? ' beat' : '') + (k === 'glitch' ? ' shady' : '') + '"><i class="pt" style="' + (pt ? 'background-image:url(' + pt + ')' : '') + '">' + (pt ? '' : '?') + '</i><span class="tx"><b>' + (hide ? '???' : C.n) + '</b><small>' + (hide ? 'Nobody talks about him yet' : C.where) + '</small><em>' + (hide ? 'Plays dirty' : HH_FIG[C.f]) + ' \u00b7 CPU ' + hhStarTxt(C.st) + (C.cheat ? ' + cheat' : '') + '</em></span><span class="ch ' + cc + '">' + c + '<small>' + cs + '</small></span></div>'; });
       x += '<p class="hh-note">\u2605 Gold-ringed Talk bubbles are new challengers. ' + (h.hint ? 'K\u014dno waits in the Storehouse Showers.' : 'The fifth student you beat tells you where the sixth one hides.') + '</p>';
     } else {
@@ -314,6 +367,30 @@
   var hhQD0 = questDetail; questDetail = function (id) { if (id === 'hh_q') { var st = hhQSteps(), done = st[2][1]; return { id: id, kind: 'side', n: 'A Game in the Staff Room', giver: 'Arai Sota', reward: 'The Kitsune BOY handheld \u00b7 Blue Lotus', steps: st, prog: done ? 'Completed \u2014 the handheld is yours.' : '', loc: !st[0][1] ? 'Library \u00b7 Silent Study' : !st[1][1] ? 'Nurse\u2019s Hallway \u00b7 Staff Room' : 'Library \u00b7 Silent Study', story: 'Sota got his handheld confiscated. Yours is waiting in the Staff Room box.' }; }
     if (id === 'hh_lead') return { id: id, kind: 'side', n: 'Lead: The Arcade Tournament', giver: 'Glitch K\u014dno', reward: '', steps: [['Beat Glitch K\u014dno', true], ['Find the arcade tournament, later, on real cabinets', false]], prog: '', loc: 'Somewhere in town \u00b7 later', story: 'K\u014dno says real players settle it at an arcade tournament.' };
     return hhQD0.apply(this, arguments); };
-  root.FFF_HH = { S: hhS, play: hhPlay, practice: hhPractice, cur: function () { return HHP; }, CH: HH_CH, ORDER: HH_ORDER, spawn: hhSpawn, tags: hhTags, talk: function (id) { var q = (W.hhS || []).filter(function (r) { return r.id === id; })[0]; hhTalk(id, q); }, ask: hhAsk, go: hhGo, pickup: hhPickup, stars: hhStars, banter: function () { return HH_BANTER; }, path: hhPath, walkUp: hhWalkUp, after: hhAfterLines, mid: hhMidLines, five: hhFive, pane: hhPane, fig: hhFigUrl };
+
+  /* ======================= v6567-hh: yen pop-up (Erik pt666u) =======================
+   * A floating gold +\u00a5N (red \u2212\u00a5N when it drops) beside the \u00a5 counter, the same component as the HP +N (.wvitflo). Event-driven: it rides the
+   * existing hud() call (hud runs after every yen change), compares SAVE.items with the last value seen and pops the difference. No loop, no timer
+   * except the one-shot removal. A new SAVE object (load / New Game) re-seeds silently; the handheld (world hidden) and an open shop / menu hold the
+   * change back or skip it, so the number is never shown to nobody. */
+  var YEN = { sv: null, n: 0, act: [] };
+  function yenFloat(d) { var host = document.getElementById('world') || document.body, it = document.getElementById('witems'); if (!it) return null;
+    var cs = getComputedStyle(it), r = it.getBoundingClientRect(); if (!r.width || cs.visibility === 'hidden' || cs.display === 'none') return null; var wr = host.getBoundingClientRect();
+    var el = document.createElement('div'); el.className = 'wvitflo yen' + (d < 0 ? ' neg' : ''); el.textContent = (d > 0 ? '+' : '\u2212') + '\u00a5' + Math.abs(d);
+    el.style.left = Math.round(r.left - wr.left + 2 + YEN.act.length * 52) + 'px'; el.style.top = Math.round(r.bottom - wr.top + 1) + 'px'; /* tucked under the counter, clear of the HP numerals; extra pops line up to the right */ host.appendChild(el); YEN.act.push(el);
+    var gone = function () { var i = YEN.act.indexOf(el); if (i >= 0) YEN.act.splice(i, 1); if (el.parentNode) el.parentNode.removeChild(el); }; el.addEventListener('animationend', gone); setTimeout(gone, 1900); return el; }
+  /* the HUD \u00a5 number ticks to its new value one yen at a time (Erik t673u). One rAF chain that ends itself (plus a timer so a hidden tab can never leave a stale number). */
+  function yenShow() { var tw = YEN.tw; if (!tw) return; var b = document.querySelector('#witems b'); if (b) b.textContent = tw.cur; }
+  function yenTickEnd() { var tw = YEN.tw; if (!tw) return; YEN.tw = null; clearTimeout(tw.tm); var it = document.getElementById('witems'), b = it && it.querySelector('b'); if (b) b.textContent = SAVE.items | 0; if (it) it.classList.remove('hhup', 'hhdn'); }
+  function yenTick(from, to) { var it = document.getElementById('witems'), b = it && it.querySelector('b'); if (!b || from === to) return; if (YEN.tw) clearTimeout(YEN.tw.tm);
+    var n = Math.abs(to - from), sg = to > from ? 1 : -1, dur = Math.min(1100, 360 + n * 150), tw = YEN.tw = { from: from, end: to, cur: from, t0: performance.now(), dur: dur, tm: 0 }; b.textContent = from;
+    it.classList.remove('hhup', 'hhdn'); it.classList.add(sg > 0 ? 'hhup' : 'hhdn'); tw.tm = setTimeout(function () { if (YEN.tw === tw) yenTickEnd(); }, dur + 400);
+    function step(now) { if (YEN.tw !== tw) return; var k = (now - tw.t0) / tw.dur; if (k >= 1) { yenTickEnd(); return; } tw.cur = from + sg * Math.min(n, Math.floor(k * (n + 1))); b.textContent = tw.cur; requestAnimationFrame(step); }
+    requestAnimationFrame(step); }
+  function yenSync() { if (YEN.sv !== SAVE) { YEN.sv = SAVE; YEN.n = SAVE.items | 0; YEN.tw = null; return; }
+    var n = SAVE.items | 0, d = n - YEN.n; if (!d) return; if (document.getElementById('j6hh')) return; /* handheld open: the change waits until it closes */
+    var wp = document.getElementById('wpause'); YEN.n = n; if (!W.on || (wp && /\bon\b/.test(wp.className))) return; var shown = YEN.tw ? YEN.tw.cur : n - d; yenFloat(d); yenTick(shown, n); }
+  var hhHud0 = hud; hud = function () { var r = hhHud0.apply(this, arguments); try { yenSync(); yenShow(); } catch (e) {} return r; };
+  root.FFF_HH = { yen: { sync: yenSync, float: yenFloat, tick: yenTick, st: YEN }, zone: hhZone, HHC: HHC, S: hhS, purse: { max: hhMax, money: hhMoney, betMax: hhBetMax, settle: hhSettle, PURSE: HH_PURSE, CAP: HH_CAP, NEXT: function () { return HH_PURSE_NEXT; }, lines: HH_BETQ }, bet: hhBetAsk, play: hhPlay, practice: hhPractice, cur: function () { return HHP; }, CH: HH_CH, ORDER: HH_ORDER, spawn: hhSpawn, tags: hhTags, talk: function (id) { var q = (W.hhS || []).filter(function (r) { return r.id === id; })[0]; hhTalk(id, q); }, ask: hhAsk, go: hhGo, pickup: hhPickup, stars: hhStars, banter: function () { return HH_BANTER; }, path: hhPath, walkUp: hhWalkUp, after: hhAfterLines, mid: hhMidLines, five: hhFive, pane: hhPane, fig: hhFigUrl };
   } catch (eHH) { try { console.warn('HH init', eHH); ev('world:hh:err:init:' + (eHH && eHH.message)); } catch (e2) {} }
 })();
