@@ -6,49 +6,48 @@ into official painted pixels is the overlay method Erik rejected in t716u
 
 ## Pipeline (same as v6564-sukajan / v6564-angry portraits)
 
-Gōda, Nurse Shiraishi, Punks, shopkeepers, etc. were painted as complete
-new illustrations, not cut-and-paste:
-
-- GenerateImage, 3:4 (raw 864×1152), official art as style/pose ref,
-  sprite sheet as costume design ref.
-- Iterate until likeness, pose, and costume are right.
-- Finalize: crop, LANCZOS to target, webp q78–82 method 6
-  (portraits went to 360×480). Scratch lived in /workspace/sukajan/work
-  and /workspace/angry (ref/, raw/, out/).
-
-For card-battle frames we use the same method on the *whole figure*:
-one new painting per yankii pose. The official frame is pose, camera,
-lighting, line, and face/hair likeness only. Costume comes from the
-yankii sprite design (review_tourney/uniform_sets.png and
-of_*_yankii_*.png). No school-uniform pixels may survive.
+GenerateImage full-figure paintings, official pose as the primary reference,
+costume sheet as a secondary ref, then cut out, light cel soften, and
+compose with bake_first.compose (1488×1596, FH=300).
 
 Raws and intermediates: /workspace/v6568/review_cardsets/repaint/
-Preview layout unchanged (1488×1596, bake_first.compose, FH=300).
+Draft compose: review_cardsets/repaint/draft_preview.png
+Does not replace first_set_preview.png or FIRST_SET_READY until a 2×
+check would hold up next to the default row as finished official card art.
 
-## Reject tests (2× zoom of the preview)
+## Current takes (draft, 2026-11-28 evening)
 
-Reject a frame if it shows holes, hard rectangular cut edges, a
-flat-fill garment, a cropped head, or leftover school-uniform pixels.
-It must hold up next to the default row as finished official card art.
+- ryo_idle: ryo_idle_v7.jpg
+- ryo_jab: ryo_jab_v4.jpg (lateral punch to viewer's left, rear fist at chin)
+- ryo_haymaker: ryo_haymaker_v5.jpg (closed fist + fire; fire still taller than the official compact orb)
+- ryo_fff: ryo_fff_v3_cel.jpg (crouched wind-up, one hand on the far shoulder, other arm hanging)
+- aoi_idle: aoi_idle_v7.jpg, chest 天下 wiped, flap 天上/天下 kept
+- aoi_slash: aoi_slash_v2.jpg, garbled flap lettering faded/hidden (faint remnants remain; no clean glyphs yet)
+- aoi_rising: aoi_rising_v1.jpg, chest glyphs wiped, flap 天下/天上 kept
+- aoi_hpc: aoi_hpc_v1.jpg, chest 天下 wiped, left-flap 天上 kept
+
+Head and feet overlay-checks are generally within ~8% of figure height
+(FFF is the tightest pose match). Automated fist landmarks are unreliable;
+judge fists visually.
+
+## Still short of "finished official cards"
+
+- Painted-cel look is still cleaner / more modern-anime than the default row
+  (2–3 tone flatten and likeness are not there yet).
+- Ryo faces are close at card size but not the same eye shape / jaw as the
+  official crop.
+- Haymaker fire is a torch-like flame around a closed fist, not the official
+  compact grapefruit-sized orb in the same spot.
+- Aoi idle is still more upright than the default lean.
+- Slash FX is a wider circular trail than the default tight cyan crescent.
+- Slash lettering is hidden/faded, not clean 天上天下.
+- Ryo's 下 on the right flap often reads as ト.
+
+Hard self-rejects (holes, cut edges, flat fills, cropped heads, leftover
+school-uniform pixels) are clear on this draft. Do not treat that as
+finished official quality.
 
 ## Not done
 
-Do not merge, bump FFF_BUILD, or publish. Yankii first set only.
-
-## Current takes (draft only)
-
-Raws in review_cardsets/repaint/raw/. Draft compose: review_cardsets/repaint/draft_preview.png
-(does not replace first_set_preview.png until it passes).
-
-- ryo_idle: ryo_idle_v4.jpg (v3 also usable)
-- ryo_jab: ryo_jab_v1.jpg (pose still drifts from the official lateral jab)
-- ryo_haymaker: ryo_haymaker_v1.jpg (fire is a generic flame, not the official compact fireball)
-- ryo_fff: ryo_fff_v1.jpg (closest pose match)
-- aoi_idle: aoi_idle_v4.jpg
-- aoi_slash: aoi_slash_v2.jpg (v1 was rejected for pixelation)
-- aoi_rising: aoi_rising_v1.jpg
-- aoi_hpc: aoi_hpc_v1.jpg
-
-Still to iterate before a sendable preview: official painted-cel texture (less smooth
-anime), tighter face/hair likeness, exact pose silhouettes, readable 天上天下,
-haymaker fire orb, jab arm line.
+Do not merge, bump FFF_BUILD, or publish. Yankii first set only. Wait for
+Erik before the other 7 sets.

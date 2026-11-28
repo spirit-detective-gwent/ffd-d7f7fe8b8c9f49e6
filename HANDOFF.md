@@ -390,3 +390,17 @@ At a fair true idle (skip flags + `c2AbortTalk` on both), mai is **lighter** tha
 Merged `55ddcad` (clinic garden, chance picks, yard map, meal edge) into `25d54f3` (GGD-37 S2 frame gates). Auto-merge was clean. `tools/s2/build.py` re-injected both; FFF_BUILD stays v6562.
 
 Garden adds no `c2Frame` / rAF / interval hook. Clinic pots pop on clinic enter; yard-map pins update on town pop and quest refresh only. GGD-37 gates (no per-frame hookBattle, quest-gated flowTick, rain hide on room change, p5 turf once, C2AMB size cache, EATG world pause) are intact.
+
+## 2026-11-28 evening — yankii draft iteration (pose lock)
+
+Kept the GenerateImage full-figure pipeline. New draft:
+
+  /workspace/v6568/review_cardsets/repaint/draft_preview.png
+
+Ryo poses are now distinct (idle guard, left-side jab, haymaker with fire,
+FFF crouched wind-up). FFF is the closest silhouette match. Did not write
+first_set_preview.png or update FIRST_SET_READY — still short of finished
+official-cel quality (style, fire orb, Aoi lean, slash lettering/FX, faces).
+Quality-gate preview left in place. No merge, no publish, no build bump.
+
+Takes and notes: tools/cardsets/REPAINT_NOTES.md, tools/cardsets/post_yankii.py

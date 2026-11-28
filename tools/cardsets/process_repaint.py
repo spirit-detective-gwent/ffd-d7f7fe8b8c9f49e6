@@ -19,12 +19,12 @@ REF = Path('/workspace/v6568/review_cardsets/ref')
 
 # Chosen takes for a draft compose
 TAKES = {
-    'ryo_idle': 'ryo_idle_v4.jpg',
-    'ryo_jab': 'ryo_jab_v1.jpg',
-    'ryo_haymaker': 'ryo_haymaker_v1.jpg',
-    'ryo_fff': 'ryo_fff_v1.jpg',
-    'aoi_idle': 'aoi_idle_v4.jpg',
-    'aoi_slash': 'aoi_slash_v2.jpg',  # may fall back
+    'ryo_idle': 'ryo_idle_v7.jpg',
+    'ryo_jab': 'ryo_jab_v4.jpg',
+    'ryo_haymaker': 'ryo_haymaker_v5.jpg',
+    'ryo_fff': 'ryo_fff_v3_cel.jpg',
+    'aoi_idle': 'aoi_idle_v7.jpg',
+    'aoi_slash': 'aoi_slash_v2.jpg',
     'aoi_rising': 'aoi_rising_v1.jpg',
     'aoi_hpc': 'aoi_hpc_v1.jpg',
 }
