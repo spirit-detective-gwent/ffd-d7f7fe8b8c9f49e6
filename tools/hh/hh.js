@@ -2,7 +2,7 @@
  * Arai Sota (Library, Silent Study) tips Ryo off after the Library; the handheld sits in the confiscation box on a desk in the new
  * Staff Room (Nurse's Hallway, where the first lockers stood). Walk up to a gold-ringed Talk bubble (handheld badge) to play one
  * Shonen Showdown match on the handheld's green LCD. A first win vs a new player gives your fighter 1/4 star (4 quarters = a star,
- * all stats up) and unlocks the challenger's fighter (like a deck); rematch bets (v6567) move yen between Ryo and the challenger's finite purse. Beat the five, the fifth names Glitch
+ * all stats up); all six fighters are playable from the start (v6568-hhsp; idea for later: a Ch3 unlock); rematch bets (v6567) move yen between Ryo and the challenger's finite purse. Beat the five, the fifth names Glitch
  * Kono (Storehouse Showers, v6.5.67); beating him gives the DOUBLE SHOT cheat and the arcade-tournament lead. Menu > More > Handheld: VS CPU
  * practice anytime, rivals, the cheat pocket (one cheat, loads on start). Banter: BANTER.md as approved (tools/hh/hh_banter.js).
  * The handheld overlay runs its own rAF only while open and freezes the world layers like the Game Center cabinets. */
@@ -10,7 +10,7 @@
   try {
   /*@@BANTER@@*/
   var HHA = function () { return root.FFF_S2ARC || null; };
-  var HH_FIG = { ryo: 'Kaze Tenma', aoi: 'Blue Lotus', masa: 'The Ronin', nails: 'Razor Rei', goda: 'Iron Daimyo', jin: 'Black Comet' };
+  var HH_FIG = { ryo: 'Kaze Tenma', aoi: 'Blue Lotus', masa: 'The Ronin', nails: 'Masque', goda: 'Ironclad', jin: 'Long Fang' }; /* v6568-hhsp renames (were Razor Rei / Iron Daimyo / Black Comet); ids unchanged so saves keep working */
   var HH_FORDER = ['ryo', 'aoi', 'masa', 'nails', 'goda', 'jin'];
   var HH_ORDER = ['sota', 'rin', 'kaito', 'haru', 'yuto', 'glitch'];
   /* v6567-hh rematch wagers (Erik t673u): each challenger carries a finite purse ("<Name>'s money"). Winning a bet takes the stake out of it, losing puts it back
@@ -30,17 +30,17 @@
     kaito: { n: 'Fujii Kaito', npc: 'art_stu', dg: 'art', mb: 'mb_art', room: 'hall', id: 'am_hall', where: 'Art & Music \u00b7 Music Hall', f: 'nails', st: 1.5, at: [1010, 404], fa: Math.PI,
       q: 'You got us out. I\u2019ll pay you back with a beating. Kidding.' },
     haru: { n: 'Taniguchi Haru', npc: 'cafe_stu', dg: 'cafe', mb: 'mb_cafe', room: 'staff', id: 'cf_staff', where: 'Cafeteria \u00b7 Staff Room', f: 'goda', st: 1.75, at: [760, 330], fa: Math.PI / 2,
-      q: 'Iron Daimyo hits like a vending machine. Want to feel it?' },
+      q: 'Ironclad hits like a vending machine. Want to feel it?' },
     yuto: { n: 'Sakai Yuto', npc: 'yuto', dg: 'field', mb: 'mb_field', room: 'coach', id: 'sf_coach', where: 'Storehouse \u00b7 Coach\u2019s Office', f: 'ryo', st: 2, at: [760, 330], fa: Math.PI / 2,
       q: 'Kaze Tenma versus Kaze Tenma. Let\u2019s see who plays him better.' },
     glitch: { n: 'Glitch K\u014dno', npc: 'glitch', dg: 'field', mb: 'mb_field', room: 'showers', id: 'sf_showers', where: 'Storehouse \u00b7 Showers', f: 'jin', st: 2, at: [880, 250], /* v6.5.67 (Erik t641u): behind the stall wall in the Showers, so his banter fits */ seat: ['lshp_boy_sit', 2], art: 'dl_boy_sit', cheat: 1,
-      q: 'So you finished the list. Black Comet. And I don\u2019t play fair.' }
+      q: 'So you finished the list. Long Fang. And I don\u2019t play fair.' }
   };
   var HH_SVG = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="3" y="0.8" width="6" height="10.4" rx="1.2" fill="#2a1c00"/><rect x="4" y="2" width="4" height="3.4" fill="#9bbc0f"/><rect x="4.1" y="7.6" width="1.8" height=".7" fill="#f2b632"/><rect x="4.65" y="7.05" width=".7" height="1.8" fill="#f2b632"/><circle cx="7.4" cy="8" r=".6" fill="#f2b632"/></svg>';
   function hhEv(k) { try { ev('world:hh:' + k); } catch (e) {} }
   /* ---------- save (SAVE.hh, a key in fresh() so load keeps it) ---------- */
   function hhS() { var h = SAVE.hh; if (!h || typeof h !== 'object') h = SAVE.hh = {};
-    if (!h.unl) h.unl = { ryo: 1 }; if (!h.qs) h.qs = {}; if (!h.beat) h.beat = {}; if (!h.bn) h.bn = []; if (!h.cheats) h.cheats = {}; if (!h.bp) h.bp = {}; if (!h.named) h.named = {}; if (!h.gl) h.gl = {};
+    if (!h.unl || !h.unl.allv) h.unl = { ryo: 1, aoi: 1, masa: 1, nails: 1, goda: 1, jin: 1, allv: 1 }; /* v6568-hhsp: every fighter from the start; older saves (ryo + beaten owners) migrate here */ if (!h.qs) h.qs = {}; if (!h.beat) h.beat = {}; if (!h.bn) h.bn = []; if (!h.cheats) h.cheats = {}; if (!h.bp) h.bp = {}; if (!h.named) h.named = {}; if (!h.gl) h.gl = {};
     if (!h.sel || !h.unl[h.sel]) h.sel = 'ryo'; return h; }
   function hhOwn() { return !!(SAVE.hh && SAVE.hh.own); }
   function hhMax(id) { return HH_PURSE[id] | 0; }
@@ -250,7 +250,7 @@
     d.innerHTML = '<span class="n">' + HH_SHORT[id] + '\u2019s money</span><b>\u00a5' + m + '/\u00a5' + x + '</b><u style="width:' + Math.round(100 * m / Math.max(1, x)) + '%"></u>'; return d; }
   function hhDlgPlace(el, nm) { var d = document.getElementById('wdlg'); if (!d) return; var n = d.querySelector('.d3-nm, .d2-nm'); if (n && n.parentNode) n.parentNode.insertBefore(el, n.nextSibling); else { var l = d.querySelector('.d2-list'); if (l && l.parentNode) l.parentNode.insertBefore(el, l); } }
   function hhAsk(id) { var h = hhS(), C = HH_CH[id], first = !h.beat[id], broke = !first && hhMoney(id) < 1, yen = SAVE.items | 0, cap = HH_CAP[id];
-    var info = 'Sh\u014dnen Showdown \u00b7 plays ' + HH_FIG[C.f] + ' (CPU ' + hhStarTxt(C.st) + ')' + (C.cheat ? ' + a hidden rule' : '') + ' \u00b7 ' + (first ? 'first win: +\u00bc\u2605 for ' + HH_FIG[h.sel] + (C.f !== 'ryo' && !h.unl[C.f] ? ', and ' + HH_FIG[C.f] : '') : broke ? 'rematch \u00b7 no bet, ' + HH_SHORT[id] + ' is out of money' : yen < 1 ? 'rematch \u00b7 no bet, you have no yen' : 'rematch \u00b7 optional bet \u00a51\u2013\u00a5' + cap + ' \u00b7 winnings come out of ' + HH_SHORT[id] + '\u2019s money');
+    var info = 'Sh\u014dnen Showdown \u00b7 plays ' + HH_FIG[C.f] + ' (CPU ' + hhStarTxt(C.st) + ')' + (C.cheat ? ' + a hidden rule' : '') + ' \u00b7 ' + (first ? 'first win: +\u00bc\u2605 for ' + HH_FIG[h.sel] + '' : broke ? 'rematch \u00b7 no bet, ' + HH_SHORT[id] + ' is out of money' : yen < 1 ? 'rematch \u00b7 no bet, you have no yen' : 'rematch \u00b7 optional bet \u00a51\u2013\u00a5' + cap + ' \u00b7 winnings come out of ' + HH_SHORT[id] + '\u2019s money');
     var q = first ? C.q : broke ? 'I\u2019m broke. Play for fun?' : 'Back for another round?';
     dialog('<b>' + C.n + '</b><p class="q">\u201c' + q + '\u201d</p><p class="dim">' + info + '</p>', [['Not now', function () { hhEv('ask:no:' + id); }], [broke ? 'Play for fun' : 'Play', function () { hhGo(id); }, 'hot']], C.npc, { versus: 1 });
     if (!first) try { hhDlgPlace(hhMoneyStrip(id)); } catch (eM) {}
@@ -364,7 +364,7 @@
   var hhRows0 = sideRows; sideRows = function (mode) { var rows = hhRows0.apply(this, arguments) || []; try { var h = SAVE.hh || {}, on = beaten('mb_lib');
       if (mode === 'active') { if (on && !(h.beat && h.beat.sota)) rows.push({ id: 'hh_q', kind: 'side', n: 'A Game in the Staff Room', st: 'on' }); if (h.lead) rows.push({ id: 'hh_lead', kind: 'side', n: 'Lead: The Arcade Tournament', st: 'on' }); }
       else if (mode === 'done') { if (h.beat && h.beat.sota) rows.push({ id: 'hh_q', kind: 'side', n: 'A Game in the Staff Room', st: 'done' }); } } catch (e) {} return rows; };
-  var hhQD0 = questDetail; questDetail = function (id) { if (id === 'hh_q') { var st = hhQSteps(), done = st[2][1]; return { id: id, kind: 'side', n: 'A Game in the Staff Room', giver: 'Arai Sota', reward: 'The Kitsune BOY handheld \u00b7 Blue Lotus', steps: st, prog: done ? 'Completed \u2014 the handheld is yours.' : '', loc: !st[0][1] ? 'Library \u00b7 Silent Study' : !st[1][1] ? 'Nurse\u2019s Hallway \u00b7 Staff Room' : 'Library \u00b7 Silent Study', story: 'Sota got his handheld confiscated. Yours is waiting in the Staff Room box.' }; }
+  var hhQD0 = questDetail; questDetail = function (id) { if (id === 'hh_q') { var st = hhQSteps(), done = st[2][1]; return { id: id, kind: 'side', n: 'A Game in the Staff Room', giver: 'Arai Sota', reward: 'The Kitsune BOY handheld', steps: st, prog: done ? 'Completed \u2014 the handheld is yours.' : '', loc: !st[0][1] ? 'Library \u00b7 Silent Study' : !st[1][1] ? 'Nurse\u2019s Hallway \u00b7 Staff Room' : 'Library \u00b7 Silent Study', story: 'Sota got his handheld confiscated. Yours is waiting in the Staff Room box.' }; }
     if (id === 'hh_lead') return { id: id, kind: 'side', n: 'Lead: The Arcade Tournament', giver: 'Glitch K\u014dno', reward: '', steps: [['Beat Glitch K\u014dno', true], ['Find the arcade tournament, later, on real cabinets', false]], prog: '', loc: 'Somewhere in town \u00b7 later', story: 'K\u014dno says real players settle it at an arcade tournament.' };
     return hhQD0.apply(this, arguments); };
 
