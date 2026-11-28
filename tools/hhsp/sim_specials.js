@@ -1,0 +1,55 @@
+/* v6568-hhsp: headless Shonen Showdown handheld sim. Compares one s2arc_fight.js build per run.
+ * node tools/hhsp/sim_specials.js <fight.js> [n] [seed]  -> JSON per challenger:
+ *   pl  = scripted player (Kaze Tenma 1 star, "smart" bot from tools/s2/test_shonen_sim.js) match win rate vs the challenger CPU
+ *   mash = button-masher player (walks in, taps ATTACK, fires SUPER when full) match win rate
+ *   cc  = CPU-vs-CPU: challenger fighter at its level vs each other fighter at the same level, challenger win rate
+ *   ttk = mean seconds per round (scripted player matches), sup = supers fired per match (both sides), hitP = super hit rate */
+global.window = global; global.performance = { now: () => 0 };
+global.document = { createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => ({ addColorStop() {} }) }) }) };
+const fs = require('fs'), path = require('path');
+const FJ = path.resolve(process.argv[2]), N = +process.argv[3] || 300; let seed = +process.argv[4] || 12345;
+function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; } Math.random = rnd;
+const R = path.resolve(__dirname, '../..');
+eval(fs.readFileSync(R + '/tools/s2/s2arc_cab.js', 'utf8')); eval(fs.readFileSync(FJ, 'utf8'));
+const A = window.FFF_S2ARC, K = A.K; K.tone = () => {}; K.drum = () => {};
+const CHL = { sota: ['aoi', 1], rin: ['masa', 1.25], kaito: ['nails', 1.5], haru: ['goda', 1.75], yuto: ['ryo', 2], glitch: ['jin', 2, 'e'] };
+const FIG = ['ryo', 'aoi', 'goda', 'nails', 'masa', 'jin'];
+function boost(st) { const k = Math.max(0, st - 1); return { k: 1 + 0.06 * k, h: 1 + 0.06 * k, s: 1 + 0.04 * k }; }
+function match(me, foe, st, dbl, mode, meSt) {
+  const mb = boost(meSt || 1), eb = boost(st); let sup = 0, supHit = 0, rounds = 0, tsum = 0, t = 0;
+  const C = Object.create(A.CABS.fighter); C.hh = { me, foe, lv: Math.max(0, (st - 1) * 1.6), pk: mb.k, ph: mb.h, ps: mb.s, ek: eb.k, eh: eb.h, es: eb.s, dbl: dbl || '', title: 'SIM', on() {} };
+  const G = A.GAMES.fighter(K, C); G.in = {}; G.start(); let sp = 0, lastSt = {};
+  for (let f = 0; f < 60 * 60 * 8; f++) {
+    const [P, E] = G._pe(); const W = G.in; W.l = W.r = false;
+    if (mode === 'cc' && !P.ai) { P.ai = true; P.want = {}; P.aiT = 0; }
+    [P, E].forEach((F, i) => { const k = F.st === 'atk' && F.mv && F.mv.k === 'su' && F.stT < 0.02; if (k && !lastSt[i]) { sup++; F._simSu = 1; } lastSt[i] = k; });
+    if (G.phase() === 'fight' && mode === 'mash') { const dist = Math.abs(E.x - P.x), fw = P.face > 0 ? 'r' : 'l'; if (dist > 60) W[fw] = true; if (rnd() < 0.2) G.press('a'); if (P.meter >= 100 && rnd() < 0.05) G.press('sp'); }
+    if (G.phase() === 'fight' && mode === 'pl') {
+      const dist = Math.abs(E.x - P.x), fw = P.face > 0 ? 'r' : 'l', bk = P.face > 0 ? 'l' : 'r';
+      if (sp > 0) { sp--; if (sp === 0) G.release('sp'); }
+      else {
+        const eRec = E.st === 'atk' && E.stT > E.mv.s + E.mv.a;
+        if (P.meter >= 100 && dist < 120) { G.press('sp'); }
+        else if (dist > 150) { if (rnd() < 0.03) { G.press('sp'); sp = rnd() < 0.4 ? 30 : 2; } else W[fw] = true; }
+        else if (dist > 58) { if (rnd() < 0.01) G.swipeUp(fw === 'r' ? 30 : -30); else W[fw] = true; }
+        else if (E.st === 'block' && rnd() < 0.5) W[bk] = true;
+        else if (eRec || rnd() < 0.14) G.press('a');
+      }
+    }
+    if (G.phase() === 'fight') t += 1 / 60;
+    const res = G.step(1 / 60);
+    if (G.phase() === 'ko' && t > 0) { rounds++; tsum += t; t = 0; }
+    if (res === 'clear' || res === 'win') return { w: 1, sup, rounds, tsum };
+    if (res === 'dead') return { w: 0, sup, rounds, tsum };
+  }
+  return { w: 0, sup, rounds, tsum, timeout: 1 };
+}
+const out = {};
+for (const id in CHL) { const [f, st, dbl] = CHL[id]; let w = 0, mw = 0, sup = 0, rs = 0, ts = 0, cw = 0, cn = 0;
+  for (let i = 0; i < N; i++) { const r = match('ryo', f, st, dbl, 'pl'); w += r.w; sup += r.sup; rs += r.rounds; ts += r.tsum; }
+  for (let i = 0; i < N; i++) mw += match('ryo', f, st, dbl, 'mash').w;
+  const per = Math.max(1, Math.round(N / 5));
+  FIG.filter(x => x !== f).forEach(o => { for (let i = 0; i < per; i++) { const r = match(o, f, st, dbl, 'cc', st); cw += 1 - r.w; cn++; } });
+  out[id] = { foe: f, st, pl: +(100 * w / N).toFixed(1), mash: +(100 * mw / N).toFixed(1), cc: +(100 * cw / cn).toFixed(1), ttk: +(ts / Math.max(1, rs)).toFixed(1), sup: +(sup / N).toFixed(2) };
+}
+console.log(JSON.stringify(out));
