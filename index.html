@@ -59887,8 +59887,8 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
     glitch: { n: 'Glitch K\u014dno', npc: 'glitch', dg: 'field', mb: 'mb_field', room: 'showers', id: 'sf_showers', where: 'Storehouse \u00b7 Showers', f: 'jin', st: 2, at: [880, 250], /* v6.5.67 (Erik t641u): behind the stall wall in the Showers, so his banter fits */ seat: ['lshp_boy_sit', 2], art: 'dl_boy_sit', cheat: 1,
       q: 'So you finished the list. Black Comet. And I don\u2019t play fair.' }
   };
-  /* ======================= v6568-hhch2: Chapter Two customers (Erik pt688u) =======================
-   * Five regulars in the Chapter Two shops, real talkable NPCs exactly like the Chapter One challengers: walk-up, name plate, their own portrait, the money
+  /* ======================= v6568-hhch2: town customers, second chapter (Erik pt688u) =======================
+   * Five regulars in the town shops of the second chapter, real talkable NPCs exactly like the Chapter One challengers: walk-up, name plate, their own portrait, the money
    * strip, Play / Not now (+ Talk for banter), rematch bets, first win = +1/4 star. Each has an own sprite (tools/hhch2/specs.py), an own bust
    * (tools/hhch2/paint_busts.py) and an own way of playing one of the six fighters (C.ai -> s2arc_fight aiStyle; the CPU level is the usual formula).
    * Each first win drops one piece of the arcade-tournament rumor; after three, the Regular at the Neon Game Center starts "The Arcade Tournament". */
@@ -59961,7 +59961,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
     if (!h.unl) h.unl = { ryo: 1 }; if (!h.qs) h.qs = {}; if (!h.beat) h.beat = {}; if (!h.bn) h.bn = []; if (!h.cheats) h.cheats = {}; if (!h.bp) h.bp = {}; if (!h.named) h.named = {}; if (!h.gl) h.gl = {};
     if (!h.sel || !h.unl[h.sel]) h.sel = 'ryo';
     /* v6568-hhch2 save migration: Glitch used to open the journal lead "The Arcade Tournament" (h.lead) in Chapter One. Now he only drops a rumor (h.rumor);
-     * the quest (h.tq) starts with the Regular at the Neon Game Center in Chapter Two. qs (star quarters) are kept as they are. */
+     * the quest (h.tq) starts with the Regular at the Neon Game Center in the second chapter. qs (star quarters) are kept as they are. */
     if (h.lead) { h.rumor = 1; delete h.lead; } if (!h.rum || typeof h.rum !== 'object') h.rum = {}; if (!h.c2) h.c2 = {};
     return h; }
   function hhOwn() { return !!(SAVE.hh && SAVE.hh.own); }
@@ -60162,7 +60162,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
       s.el.dataset.hh = id; if (id === 'glitch') { s.el.classList.add('hhglitch'); talk = [at[0] + 56, at[1] + 20]; }
       W.hhS.push({ id: id, s: s, talk: talk, th: C.seat ? 84 : 96 }); hhEv('spawn:' + id); }); }
   function hhTags() { var I = W.inside; if (!I || !W.hhS || !W.hhS.length) return []; return W.hhS.filter(function (q) { return q.s.el && q.s.el.parentNode && HH_CH[q.id].id === I.id; }).map(function (q) { var mk = hhMarked(q.id);
-      return { key: I.id + ':hh:' + q.id, lab: 'Talk', x: q.s.x, y: q.s.y - q.th, below: false, ax: q.talk[0], ay: q.talk[1], R: HH_CH[q.id].ch === 2 ? 84 : 78 /* v6568-hhch2: Ch2 live-NPC size */, vm: false, cls: mk ? ' vs' : '', hhIcon: mk, fn: function () { hhTalk(q.id, q); } }; }); }
+      return { key: I.id + ':hh:' + q.id, lab: 'Talk', x: q.s.x, y: q.s.y - q.th, below: false, ax: q.talk[0], ay: q.talk[1], R: HH_CH[q.id].ch === 2 ? 84 : 78 /* v6568-hhch2: live town-NPC size */, vm: false, cls: mk ? ' vs' : '', hhIcon: mk, fn: function () { hhTalk(q.id, q); } }; }); }
   function hhSig() { var h = SAVE.hh; return h ? ':hh' + (h.own ? 1 : 0) + (h.tip ? 1 : 0) + Object.keys(h.beat || {}).join('') + (W.hhS || []).length : ''; }
   function hhFace(q) { if (!q || !q.s || HH_CH[q.id].seat || HH_CH[q.id].sit) return; try { waddle(q.s, 0, Math.atan2(W.ryo.y - q.s.y, W.ryo.x - q.s.x)); } catch (e) {} }
   function hhTalk(id, q) { var h = hhS(), C = HH_CH[id]; hhEv('talk:' + id); hhFace(q);
@@ -60221,7 +60221,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
       h.rumT = null;
       h.newF = null; h.starUp = null; save(); hhEv('after:' + id); };
     if (L.length) scene(null, L, fin); else fin(); }
-  /* ---------- v6568-hhch2: Chapter Two customers ---------- */
+  /* ---------- v6568-hhch2: town customers ---------- */
   function hhC2Look(id) { var C = HH_CH[id], k = C.npc; if (C.lk) return; C.lk = 1; /* own sheets (world/<pre>_*.webp), own name, own scale, own painted bust */
     try { nqOwnLook(k, C.pre, C.base); } catch (e) { ['walk', 'idle', 'map', 'fig'].forEach(function (sh) { IMG[k + '_' + sh] = 'world/' + C.pre + '_' + sh + '.webp'; }); }
     try { NM[k] = C.n; C2K[k] = C.k; } catch (e2) {} }
@@ -60287,7 +60287,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
     if (I && I.id === 'hall' && a === 'sdoor' && !beaten('mb_lib')) { hhEv('sdoor:locked'); W.dlg = true; scene(null, [['', '<p class="dim">' + HALL_TXT.d5 + '</p>']], function () { W.dlg = false; }); return; }
     if (I && I.id === 'hstaff' && a === 'cbox' && !hhOwn()) { hhPickup(); return; }
     return hhIntAct0.apply(this, arguments); };
-  var hhDg0 = dgTags; dgTags = function (id, D) { var o = hhDg0.apply(this, arguments) || []; try { if (!W.cut) { if (D && D.c2) hhSpawn(); /* v6568-hhch2: a Ch2 room may finish its entry scene after intGo */ o = o.concat(hhTags()); } } catch (e) {} return o; };
+  var hhDg0 = dgTags; dgTags = function (id, D) { var o = hhDg0.apply(this, arguments) || []; try { if (!W.cut) { if (D && D.c2) hhSpawn(); /* v6568-hhch2: a town room may finish its entry scene after intGo */ o = o.concat(hhTags()); } } catch (e) {} return o; };
   var hhSig0 = tagSig; tagSig = function () { return hhSig0.apply(this, arguments) + hhSig(); };
   var hhBuild0 = tagsBuild; tagsBuild = function () { var r = hhBuild0.apply(this, arguments); try { (W.tagL || []).forEach(function (t) { if (!t.hhIcon || !t.el) return; var tb = t.el.querySelector('.tb'); if (tb && !tb.querySelector('.vsi')) { var i = document.createElement('i'); i.className = 'vsi'; i.innerHTML = HH_SVG; tb.appendChild(i); } }); } catch (e) {} return r; };
   /* menu: Menu > More > Handheld */
@@ -60318,9 +60318,9 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
       var riv = function (k) { var C = HH_CH[k], b = !!h.beat[k], hide = k === 'glitch' && !h.hint && !b, pt = hide ? '' : (typeof dlgPtUrl === 'function' ? dlgPtUrl(C.npc) : '');
         var cc = b ? 'ok' : hide ? 'lk' : 'new', c = b ? '\u2713 Beaten' : hide ? '\ud83d\udd12' : 'NEW', cs = b ? (hhMoney(k) ? 'bet \u00a51\u2013\u00a5' + HH_CAP[k] + '<br>money \u00a5' + hhMoney(k) : 'broke<br>play for fun') : hide ? 'beat the<br>other five' : 'win: \u00bc\u2605';
         x += '<div class="hh-r' + (b ? ' beat' : '') + (k === 'glitch' ? ' shady' : '') + '"><i class="pt" style="' + (pt ? 'background-image:url(' + pt + ')' : '') + '">' + (pt ? '' : '?') + '</i><span class="tx"><b>' + (hide ? '???' : C.n) + '</b><small>' + (hide ? 'Nobody talks about him yet' : C.where) + '</small><em>' + (hide ? 'Plays dirty' : HH_FIG[C.f]) + ' \u00b7 CPU ' + hhStarTxt(C.st) + (C.cheat ? ' + cheat' : '') + (C.style ? ' \u00b7 ' + C.style.split(':')[0] : '') + '</em></span><span class="ch ' + cc + '">' + c + '<small>' + cs + '</small></span></div>'; };
-      if (hhChap() >= 2) { var nr = hhC2Rum(); x += '<h3 class="hh3 hhch">Chapter Two <small>' + hhRivN(2) + '</small></h3>'; HH_ORDER2.forEach(riv);
+      if (hhChap() >= 2) { var nr = hhC2Rum(); x += '<h3 class="hh3 hhch">Around Kitsune-Ch\u016b\u014d <small>' + hhRivN(2) + '</small></h3>'; HH_ORDER2.forEach(riv);
         x += '<p class="hh-note">\u2605 Regulars around town play the same six fighters, each their own way. ' + (h.tq ? '\ud83c\udfc6 The Arcade Tournament: coming soon (Journal).' : 'Tournament rumor ' + nr + '/5' + (nr >= 3 ? ' \u00b7 ask the Regular at the Neon Game Center.' : ' \u00b7 beat them to hear more.')) + '</p>';
-        x += '<h3 class="hh3 hhch">Chapter One <small>' + hhRivN(1) + '</small></h3>'; }
+        x += '<h3 class="hh3 hhch">Back at school <small>' + hhRivN(1) + '</small></h3>'; }
       HH_ORDER.forEach(riv);
       x += '<p class="hh-note">\u2605 Gold-ringed Talk bubbles are new challengers. ' + (h.hint ? 'K\u014dno waits in the Storehouse Showers.' : 'The fifth student you beat tells you where the sixth one hides.') + '</p>';
     } else {
@@ -60365,7 +60365,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
     var n = SAVE.items | 0, d = n - YEN.n; if (!d) return; if (document.getElementById('j6hh')) return; /* handheld open: the change waits until it closes */
     var wp = document.getElementById('wpause'); YEN.n = n; if (!W.on || (wp && /\bon\b/.test(wp.className))) return; var shown = YEN.tw ? YEN.tw.cur : n - d; yenFloat(d); yenTick(shown, n); }
   var hhHud0 = hud; hud = function () { var r = hhHud0.apply(this, arguments); try { yenSync(); yenShow(); } catch (e) {} return r; };
-  root.FFF_HH = { yen: { sync: yenSync, float: yenFloat, tick: yenTick, st: YEN }, zone: hhZone, HHC: HHC, S: hhS, purse: { max: hhMax, money: hhMoney, betMax: hhBetMax, settle: hhSettle, PURSE: HH_PURSE, CAP: HH_CAP, NEXT: function () { return HH_PURSE_NEXT; }, lines: HH_BETQ }, bet: hhBetAsk, play: hhPlay, practice: hhPractice, cur: function () { return HHP; }, CH: HH_CH, ORDER: HH_ORDER, ORDER2: HH_ORDER2, RUMOR: HH_RUMOR, rum: hhC2Rum, boost: hhBoost, starV: hhStarV, STAR_MAX: HH_STAR_MAX, regHook: hhRegHook, tourney: hhTourney, chat: hhChat, spawn: hhSpawn, tags: hhTags, talk: function (id) { var q = (W.hhS || []).filter(function (r) { return r.id === id; })[0]; hhTalk(id, q); }, ask: hhAsk, go: hhGo, pickup: hhPickup, stars: hhStars, banter: function () { return HH_BANTER; }, path: hhPath, walkUp: hhWalkUp, after: hhAfterLines, mid: hhMidLines, five: hhFive, pane: hhPane, fig: hhFigUrl };
+  root.FFF_HH = { yen: { sync: yenSync, float: yenFloat, tick: yenTick, st: YEN }, zone: hhZone, HHC: HHC, S: hhS, purse: { max: hhMax, money: hhMoney, betMax: hhBetMax, settle: hhSettle, PURSE: HH_PURSE, CAP: HH_CAP, NEXT: function () { return HH_PURSE_NEXT; }, lines: HH_BETQ }, bet: hhBetAsk, play: hhPlay, practice: hhPractice, cur: function () { return HHP; }, CH: HH_CH, ORDER: HH_ORDER, ORDER2: HH_ORDER2, RUMOR: HH_RUMOR, rum: hhC2Rum, boost: hhBoost, starV: hhStarV, STAR_MAX: HH_STAR_MAX, regHook: hhRegHook, tourney: hhTourney, chat: hhChat, reward: hhReward, afterScene: hhAfter, spawnable: hhSpawnable, rivN: hhRivN, spawn: hhSpawn, tags: hhTags, talk: function (id) { var q = (W.hhS || []).filter(function (r) { return r.id === id; })[0]; hhTalk(id, q); }, ask: hhAsk, go: hhGo, pickup: hhPickup, stars: hhStars, banter: function () { return HH_BANTER; }, path: hhPath, walkUp: hhWalkUp, after: hhAfterLines, mid: hhMidLines, five: hhFive, pane: hhPane, fig: hhFigUrl };
   } catch (eHH) { try { console.warn('HH init', eHH); ev('world:hh:err:init:' + (eHH && eHH.message)); } catch (e2) {} }
 })();
 /* HH_END */
