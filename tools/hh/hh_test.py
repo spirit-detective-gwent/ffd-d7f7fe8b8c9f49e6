@@ -189,7 +189,7 @@ async def main():
         r3 = await challenge(pg, 'rin', False); ok('loss: no reward, loss pool, rin still new', not (await J(pg, "!!SAVE.hh.beat.rin")) and any(k.endswith(':loss') for k in (await J(pg, "JSON.stringify(SAVE.hh.bp)"))), r3.get('res'))
         r4 = await challenge(pg, 'rin', True); ok('Rin: The Ronin unlocked, CPU \u26051\u00bc', (await J(pg, "!!SAVE.hh.unl.masa")) and abs(r4['cfg']['lv'] - 0.4) < 1e-6, r4.get('cfg'))
         # the other rooms
-        for gofn, cid, shot in [("artGo('hall')", 'kaito', '08_kaito_music_hall.png'), ("cafGo('staff')", 'haru', '09_haru_cafeteria_staff.png'), ("fldGo('coach')", 'yuto', '10_yuto_coach.png')]:
+        for gofn, cid, shot in [("artGo('print')", 'kaito', '08_kaito_print_studio.png'), ("cafGo('staff')", 'haru', '09_haru_cafeteria_staff.png'), ("fldGo('coach')", 'yuto', '10_yuto_coach.png')]:
             await J(pg, gofn + ";1"); await pg.wait_for_timeout(1900); await J(pg, HUSH)
             q = await J(pg, "JSON.stringify((W.hhS||[]).map(function(q){return {id:q.id,x:q.s.x,y:q.s.y,talk:q.talk,w:walkableAt(q.talk[0],q.talk[1]),ws:walkableAt(q.s.x,q.s.y)}}))")
             me = [x for x in q if x['id'] == cid]
