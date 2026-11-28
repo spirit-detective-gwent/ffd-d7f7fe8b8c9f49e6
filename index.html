@@ -55718,7 +55718,6 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     W.nalleySkipWalk = 0;
     skipBtn(1);
     lockIn(1);
-    try { if (typeof cinBars === 'function') cinBars(1); } catch (eBr) {}
     try { if (W.g38c && typeof g38tEnd === 'function' && W.g38c.b !== ((E().lockAsk && E().lockAsk.b) || '')) g38tEnd(W.g38c, 'nalley'); } catch (eE) {}
     ev('world:nalley:cine:start:' + f + ':' + (from || 'ask'));
     var r = W.ryo, man = ensureMan(f);
