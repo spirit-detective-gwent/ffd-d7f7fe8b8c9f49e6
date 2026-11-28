@@ -735,7 +735,7 @@
         else if (F.k === 'flash') { g.globalAlpha = a; g.drawImage(glow(F.c, 50), F.x - 50, F.y - 50); g.globalAlpha = 1; } });
 
       var g1 = g;
-      if (fb && fb.blit) { g.restore(); blitFighter(null, back, fb.k || 1, fb.bake, fb, ox); blitFighter(null, front, fb.k || 1, fb.bake, fb, ox); }
+      if (fb && fb.blit) { g.restore(); fb.bb = fbBox(); blitFighter(null, back, fb.k || 1, fb.bake, fb, ox); blitFighter(null, front, fb.k || 1, fb.bake, fb, ox); }
       else if (fb && fb.g) { g.restore(); fb.bb = fbBox(); if (fb.begin) fb.begin(fb.bb); g = fb.g; g.save(); g.translate(ox, 0);
         blitFighter(g, back, fb.k || 1, fb.bake); blitFighter(g, front, fb.k || 1, fb.bake); g.restore(); g = g1; }
       else { drawFighter(g, back, t); drawFighter(g, front, t); g.restore(); }

@@ -1,6 +1,6 @@
 # v6568-hhsp progress
 
-Branch `v6568-hhsp` in `/workspace/v6568/hhsp`. Tip at this note: `0b64ad8`.
+Branch `v6568-hhsp` in `/workspace/v6568/hhsp`. Tip at this note: dirty-rect / opaque LCD work in progress after `70f4f25`.
 Live reference: `/workspace/v6568/hhsp_live` at `2e63b0c` (v6.5.66).
 Rules: never push, never publish, never bump the version, never share/print the game URL. `git add` specific files only. Wait while 1-min load > 6. Official perf: `RUNS="1 2" bash tools/hhsp/perf_run.sh` with `set -o pipefail`, 4× CPU / dpr 3 / swiftshader, interleaved vs live.
 
@@ -35,7 +35,9 @@ Hall (no fight LCD) passes. The 2× LCD path is over budget even with a correct 
 ## Left (one at a time)
 
 1. ~~Let the official `perf_lru` run finish and record the table.~~ Done, gates not met.
-2. Change the present path so handheld and cab can meet 58+ fps and ≤+5 heat. Do not add a second composited 2× layer (full LCD overlay, per-fighter canvases, and bbox overlay all missed +5). Keep fighters crisp at min(dpr,2) and the same look. First try: opaque LCD context (`alpha: false`) and dirty-rect flush (HUD + footer + fighter/FX bbox) instead of a full 724×1000 copy every frame. Confirm the look, then a short 4× handheld/cab check before another official 2-rep run.
+2. Change the present path so handheld and cab can meet 58+ fps and ≤+5 heat. Do not add a second composited 2× layer. Keep fighters crisp at min(dpr,2) and the same look.
+   - In this commit: opaque LCD context (`getContext('2d', { alpha: false })`) and dirty-rect flush (HUD + footer + `fb.bb` + previous fighter rects; full blit if the dirty area is ≥62% or on the first frame). Visuals checked: `/tmp/hhsp_vis/handheld_fight.png`, `/tmp/hhsp_vis/cab_fight.png` (stage, HUD, dots/scanlines, crisp fighters, no trails).
+   - Next: a short 4× handheld/cab check vs live. If heat is still far over +5, iterate again before a full official 2-rep run.
 3. Re-run official 2-rep 4× perf after any present-path change. Repeat 2–3 until the gate passes or a new approach is exhausted.
 4. Re-run UI tests on the passing present path: `smoke_hhsp.py`, `tools/hh/hh_test.py`, `tools/hhch2/test_hhch2.py`, `tools/s2/test_shonen.py` (in-page ladder needs timeout ≥900s). Unit tests already 37/37; rerun them with the others.
 5. Refresh `/workspace/v6568/review_hhsp/final/` if visuals changed (`tools/hhsp/clip_specials.py` plus roster / handheld shots). Current finals are from earlier present paths (Nov 28 afternoon).

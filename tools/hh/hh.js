@@ -233,7 +233,7 @@
     if (FB) FB.bake = 'lcd';
     var DR = (FB && FB.R) || Math.min((typeof devicePixelRatio === 'number' && devicePixelRatio) || 1, 2);
     var scr = document.createElement('canvas'); scr.width = Math.max(1, Math.round(SW * DR)); scr.height = Math.max(1, Math.round(SH * DR));
-    var sg = scr.getContext('2d'); sg.imageSmoothingEnabled = false;
+    var sg = scr.getContext('2d', { alpha: false }); sg.imageSmoothingEnabled = false;
     scr.style.cssText = 'position:absolute;left:' + (ox + SX * s) + 'px;top:' + (oy + SY * s) + 'px;width:' + (SW * s) + 'px;height:' + (SH * s) + 'px;pointer-events:none;image-rendering:pixelated';
     el.appendChild(scr);
     g.drawImage(plate, 0, 0);
