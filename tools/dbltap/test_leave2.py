@@ -122,12 +122,13 @@ async def st(pg):
       midOk:typeof FFF_UI.midFightLeaveOk==='function'?FFF_UI.midFightLeaveOk():null,
       btn:(function(){var r=document.getElementById('btnRun');if(!r)return null;var b=r.getBoundingClientRect();
         return {hidden:!!r.hidden,disabled:!!r.disabled,x:b.left+b.width/2,y:b.top+b.height/2,w:b.width,h:b.height};})()
-    })()""")
+    })""")
 
 def left(s):
-    if not isinstance(s, dict): return True
+    if not isinstance(s, dict) or s.get('__err'):
+        return 'err'
     evs = s.get('evs') or []
-    return (not s.get('inGame')) or s.get('escaped') or any((e.get('escaped') if isinstance(e, dict) else False) for e in (s.get('ends') or [])) or any(('escape:ok' in str(x) or 'story:back' == str(x)) for x in evs)
+    return (not s.get('inGame')) or s.get('escaped') or any((e.get('escaped') if isinstance(e, dict) else False) for e in (s.get('ends') or [])) or any(('escape:ok' in str(x) or str(x)=='story:back') for x in evs)
 
 async def esc_xy(pg):
     s = await st(pg)
@@ -210,7 +211,7 @@ async def case_result(pg, name):
     # Either still on the result (wave-1 win waiting for ROUND 2) or cleanly in wave 2 (auto or button), but not escaped
     evs = s1.get('evs') or []
     fled = s1.get('escaped') or 'escape:ok' in evs
-    ok(f'{name}: result-screen dbltaps do not flee', not fled, {'after': {k: s1.get(k) for k in ('inGame','escaped','resultOn','evs','ends')}})
+    ok(f'{name}: result-screen dbltaps do not flee', not s1.get('__err') and not fled, {'after': {k: s1.get(k) for k in ('inGame','escaped','resultOn','evs','ends','__err')}})
 
 async def case_intentional(pg, name, kind_js):
     await start(pg, kind_js, banner=False)
@@ -224,7 +225,7 @@ async def case_intentional(pg, name, kind_js):
         if left(snap):
             break
         await pg.wait_for_timeout(100)
-    ok(f'{name}: intentional Escape after guard flees', left(snap),
+    ok(f'{name}: intentional Escape after guard flees', left(snap) is True,
        {'before': {k: (before or {}).get(k) for k in ('inGame','btn')}, 'after': {k: (snap or {}).get(k) for k in ('inGame','escaped','evs','ends')}})
 
 async def case_gate(pg):
