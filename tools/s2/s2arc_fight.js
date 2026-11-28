@@ -678,7 +678,7 @@
        the fighters + hit FX go there at k px per design unit, everything else stays on the 1x screen. Sets fb.bb = [x, y, w, h] (design units)
        for the host to post-process / clear next frame. Without fb (intro, results, select) everything draws on g as before. */
     /* v6568-hhsp: cache each fighter pose at the overlay scale (min(dpr, 2)) and blit with drawImage. Path-raster at 2x every frame missed the heat gate. */
-    var FSPR = { w: 140, h: 220, ox: 70, oy: 204 }, FC = {}, FQ = [], FMAX = 72, FMSK = null;
+    var FSPR = (K.FSPR || { w: 200, h: 240, ox: 100, oy: 220 }), FC = {}, FQ = [], FMAX = 72, FMSK = null;
     function qk(v, s) { return Math.round(v / s); }
     function poseKey(F) {
       var p = F.pose, a = 0.07, h = 0.25;
@@ -709,7 +709,7 @@
       if (FQ.length > FMAX) { var o = FQ.shift(); if (FC[o]) { FC[o].width = 0; delete FC[o]; } }
       return c;
     }
-    function blitFighter(g, F, k, bake) { var c = fighterSpr(F, k, bake); g.drawImage(c, F.x - c.ox, F.y - c.oy, c.dw, c.dh); }
+    function blitFighter(g, F, k, bake, fb, ox) { var c = fighterSpr(F, k, bake); if (fb && fb.blit) { fb.blit(F, c, ox || 0); return; } g.drawImage(c, F.x - c.ox, F.y - c.oy, c.dw, c.dh); }
     function sprClear() { for (var i = 0; i < FQ.length; i++) { if (FC[FQ[i]]) FC[FQ[i]].width = 0; } FC = {}; FQ = []; if (FMSK) { FMSK.width = FMSK.height = 0; } }
     function fbBox() { var x0 = Math.min(P.x, E.x) - 120, x1 = Math.max(P.x, E.x) + 120, y0 = Math.min(P.y, E.y) - 205, y1 = GY + 16;
       x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); return [x0, y0, Math.min(SW, Math.ceil(x1)) - x0, Math.min(SH, Math.ceil(y1)) - y0]; }
@@ -731,10 +731,11 @@
         else if (F.k === 'pts') { g.globalAlpha = a; otxt(g, F.s, F.x, F.y - F.t * 60, 14, '#7aff9a'); g.globalAlpha = 1; }
         else if (F.k === 'flash') { g.globalAlpha = a; g.drawImage(glow(F.c, 50), F.x - 50, F.y - 50); g.globalAlpha = 1; } });
 
-      var g1 = g; if (fb && fb.g) { g.restore(); fb.bb = fbBox(); if (fb.begin) fb.begin(fb.bb); g = fb.g; g.save(); g.translate(ox, 0);
-        blitFighter(g, back, fb.k || 1, fb.bake); blitFighter(g, front, fb.k || 1, fb.bake);
-      } else { drawFighter(g, back, t); drawFighter(g, front, t); }
-      g.restore(); if (g !== g1) { g = g1; } else if (fb) fb.bb = null;
+      var g1 = g;
+      if (fb && fb.blit) { g.restore(); blitFighter(null, back, fb.k || 1, fb.bake, fb, ox); blitFighter(null, front, fb.k || 1, fb.bake, fb, ox); }
+      else if (fb && fb.g) { g.restore(); fb.bb = fbBox(); if (fb.begin) fb.begin(fb.bb); g = fb.g; g.save(); g.translate(ox, 0);
+        blitFighter(g, back, fb.k || 1, fb.bake); blitFighter(g, front, fb.k || 1, fb.bake); g.restore(); g = g1; }
+      else { drawFighter(g, back, t); drawFighter(g, front, t); g.restore(); }
       hud(g, t);
     };
     function bar(g, x, y, w, v, max, flip, col) { rr(g, x, y, w, 16, 4, '#1a0a0a', 2.5); var k = clamp(v / max, 0, 1), bw = (w - 4) * k; rr(g, flip ? x + w - 2 - bw : x + 2, y + 2, bw, 12, 3, k > 0.3 ? col : '#ff3a3a', 0); }

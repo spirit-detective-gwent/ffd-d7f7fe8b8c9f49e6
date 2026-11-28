@@ -53167,7 +53167,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   function hexRgb(h) { var n = parseInt(h.slice(1), 16); return (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255); }
   function pad(n, w) { var s = String(Math.max(0, n | 0)); while (s.length < w) s = '0' + s; return s; }
   /* shared kit for games */
-  var K = A.K = { INK: INK, clamp: clamp, rnd: rnd, tone: tone, drum: drum, now: now, rr: rr, txt: txt, otxt: otxt, mono: mono, glow: glow, hexRgb: hexRgb, pad: pad, SW: 362, SH: 500 };
+  var K = A.K = { INK: INK, clamp: clamp, rnd: rnd, tone: tone, drum: drum, now: now, rr: rr, txt: txt, otxt: otxt, mono: mono, glow: glow, hexRgb: hexRgb, pad: pad, SW: 362, SH: 500, FSPR: { w: 200, h: 240, ox: 100, oy: 220 } };
   K.ell = function (g, x, y, rx, ry, f, lw) { g.beginPath(); g.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), 0, 0, 7); if (f) { g.fillStyle = f; g.fill(); } if (lw) { g.lineWidth = lw; g.strokeStyle = INK; g.stroke(); } };
   K.poly = function (g, pts, f, lw) { g.beginPath(); g.moveTo(pts[0], pts[1]); for (var i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); g.closePath(); if (f) { g.fillStyle = f; g.fill(); } if (lw) { g.lineWidth = lw; g.strokeStyle = INK; g.stroke(); } };
   /* Never size cabinet / layer canvases off devicePixelRatio. At dpr 3 the old
@@ -53179,32 +53179,37 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
      the screen, and only inside their bounding box (cleared and redrawn each frame inside the frame the cabinet / handheld already runs).
      The 1x screen above stays the release raster. K.fbuf(el, x, y, w, h, designW) -> { g, k, bb, pre(), post(fn(q, pxRect, F)), mask(pxRect), kill() } */
   K.fbuf = function (el, x, y, w, h, des) {
-    /* v6568-hhsp: 2x fighter overlay, allocated once over the LCD. Never set width/height or toggle display
-       (those forced a compositor re-raster every frame). Hosts put the 1x screen in the DOM so the plate stays still.
-       Only the dirty fighter box is cleared and redrawn; sprites are cached by the game. */
+    /* v6568-hhsp: two fixed-size 2x canvases, one per fighter. A full-LCD 2x overlay missed the +5 heat gate.
+       Never resize or toggle display; only CSS left/top follow the fighter. The game blits a cached sprite into each. */
     var R = Math.min((typeof devicePixelRatio === 'number' && devicePixelRatio) || 1, 2), cssK = w / des, k = cssK * R;
-    var c = document.createElement('canvas'), m = document.createElement('canvas'), mq = m.getContext('2d');
-    c.width = Math.max(1, Math.round(des * k)); c.height = Math.max(1, Math.round((h / (w / des)) * k));
-    c.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;pointer-events:none;image-rendering:pixelated';
-    el.appendChild(c);
-    var q = c.getContext('2d'), primed = false, F = { g: q, k: k, R: R, bb: null, c: c, origin: [0, 0], bake: null, _pr: null };
-    F.pre = function () { if (primed) { try { q.restore(); } catch (e) {} primed = false; } F.bb = null; };
-    F.begin = function (bb) {
-      if (primed) { q.restore(); }
-      F.bb = bb; F.origin = [0, 0];
-      q.setTransform(1, 0, 0, 1, 0, 0);
-      var r = F.px(bb);
-      if (F._pr) q.clearRect(F._pr[0] - 2, F._pr[1] - 2, F._pr[2] + 4, F._pr[3] + 4);
-      q.clearRect(r[0] - 2, r[1] - 2, r[2] + 4, r[3] + 4); F._pr = r;
-      q.save(); primed = true;
-      q.setTransform(k, 0, 0, k, 0, 0);
-      q.beginPath(); q.rect(bb[0], bb[1], bb[2], bb[3]); q.clip();
+    var S = K.FSPR || { w: 200, h: 240, ox: 100, oy: 220 };
+    function layer() {
+      var c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(S.w * k)); c.height = Math.max(1, Math.round(S.h * k));
+      c.style.cssText = 'position:absolute;left:0;top:0;width:' + (S.w * cssK) + 'px;height:' + (S.h * cssK) + 'px;pointer-events:none;image-rendering:pixelated';
+      el.appendChild(c);
+      return { c: c, g: c.getContext('2d'), origin: [0, 0] };
+    }
+    var L = [layer(), layer()], n = 0, F = { k: k, R: R, bake: null, g: null, c: L[0].c, origin: [0, 0], _pr: null };
+    F.pre = function () { n = 0; L[0].c.style.visibility = L[1].c.style.visibility = 'hidden'; };
+    F.begin = function () {};
+    F.blit = function (fighter, spr, ox) {
+      var ly = L[n++ & 1], c = ly.c, q = ly.g, dx = (ox || 0);
+      q.setTransform(1, 0, 0, 1, 0, 0); q.imageSmoothingEnabled = false; q.clearRect(0, 0, c.width, c.height);
+      q.drawImage(spr, 0, 0, c.width, c.height);
+      ly.origin = [fighter.x - S.ox, fighter.y - S.oy];
+      c.style.left = (x + (ly.origin[0] + dx) * cssK) + 'px';
+      c.style.top = (y + ly.origin[1] * cssK) + 'px';
+      c.style.visibility = 'visible';
     };
-    F.px = function (bb) { var X = Math.max(0, Math.floor(bb[0] * k)), Y = Math.max(0, Math.floor(bb[1] * k));
-      return [X, Y, Math.max(0, Math.min(c.width, Math.ceil((bb[0] + bb[2]) * k)) - X), Math.max(0, Math.min(c.height, Math.ceil((bb[1] + bb[3]) * k)) - Y)]; };
-    F.post = function (fn) { if (primed) { q.restore(); primed = false; } if (!F.bb) return; var r = F.px(F.bb); F._pr = r; if (fn && r[2] > 0 && r[3] > 0) { q.save(); q.setTransform(1, 0, 0, 1, 0, 0); q.beginPath(); q.rect(r[0], r[1], r[2], r[3]); q.clip(); fn(q, r, F); q.restore(); } F.bb = null; };
-    F.mask = function (r) { if (m.width < r[2] || m.height < r[3]) { m.width = Math.max(m.width, r[2]); m.height = Math.max(m.height, r[3]); } mq.globalCompositeOperation = 'copy'; mq.drawImage(c, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); return m; };
-    F.kill = function () { if (primed) { try { q.restore(); } catch (e) {} primed = false; } c.width = c.height = 0; m.width = m.height = 0; if (c.parentNode) c.parentNode.removeChild(c); };
+    F.post = function (fn) {
+      for (var i = 0; i < n && i < 2; i++) {
+        var ly = L[i], c = ly.c, q = ly.g, r = [0, 0, c.width, c.height];
+        if (fn && r[2] > 0) { q.save(); q.setTransform(1, 0, 0, 1, 0, 0); fn(q, r, { k: k, origin: ly.origin, c: c }); q.restore(); }
+      }
+    };
+    F.px = function (bb) { return [0, 0, 0, 0]; };
+    F.kill = function () { for (var i = 0; i < 2; i++) { L[i].c.width = L[i].c.height = 0; if (L[i].c.parentNode) L[i].c.parentNode.removeChild(L[i].c); } };
     return F; };
   K.layer = function (w, h, fn) { var c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); var g = c.getContext('2d'); fn(g); c.lw = w; c.lh = h; return c; };
   K.blit = function (g, c, x, y) { g.drawImage(c, x, y, c.lw, c.lh); };
@@ -53488,7 +53493,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       if (FB) FB.pre();
       if (st === 'play' || st === 'intro' || st === 'clear' || st === 'cont' || st === 'over' || st === 'win') { G.draw(sg, t, st === 'play' ? FB : null); if (G.hud !== false) hud(sg); }
       drawMeta(sg); K.blit(sg, crt(), 0, 0);
-      if (FB) FB.post(function (q, r, F) { var c0 = crt(), k = F.k; q.globalCompositeOperation = 'source-atop'; q.drawImage(c0, r[0] / k, r[1] / k, r[2] / k, r[3] / k, r[0], r[1], r[2], r[3]); }); /* scanlines on the fighters too */
+      if (FB) FB.post(function (q, r, F) { var c0 = crt(), k = F.k, o = F.origin || [0, 0]; q.globalCompositeOperation = 'source-atop'; q.drawImage(c0, o[0] + r[0] / k, o[1] + r[1] / k, r[2] / k, r[3] / k, r[0], r[1], r[2], r[3]); }); /* scanlines on the fighters too */
       if (!FB) { g.setTransform(cv.d * s, 0, 0, cv.d * s, (ox + SX * s) * cv.d, SY * s * cv.d); g.imageSmoothingEnabled = false; g.drawImage(scr, 0, 0, SW, SH); }
       g.setTransform(cv.d * s, 0, 0, cv.d * s, ox * cv.d, 0);
       if (st !== 'board') drawPanel(g);
@@ -54442,7 +54447,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
        the fighters + hit FX go there at k px per design unit, everything else stays on the 1x screen. Sets fb.bb = [x, y, w, h] (design units)
        for the host to post-process / clear next frame. Without fb (intro, results, select) everything draws on g as before. */
     /* v6568-hhsp: cache each fighter pose at the overlay scale (min(dpr, 2)) and blit with drawImage. Path-raster at 2x every frame missed the heat gate. */
-    var FSPR = { w: 140, h: 220, ox: 70, oy: 204 }, FC = {}, FQ = [], FMAX = 72, FMSK = null;
+    var FSPR = (K.FSPR || { w: 200, h: 240, ox: 100, oy: 220 }), FC = {}, FQ = [], FMAX = 72, FMSK = null;
     function qk(v, s) { return Math.round(v / s); }
     function poseKey(F) {
       var p = F.pose, a = 0.07, h = 0.25;
@@ -54473,7 +54478,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       if (FQ.length > FMAX) { var o = FQ.shift(); if (FC[o]) { FC[o].width = 0; delete FC[o]; } }
       return c;
     }
-    function blitFighter(g, F, k, bake) { var c = fighterSpr(F, k, bake); g.drawImage(c, F.x - c.ox, F.y - c.oy, c.dw, c.dh); }
+    function blitFighter(g, F, k, bake, fb, ox) { var c = fighterSpr(F, k, bake); if (fb && fb.blit) { fb.blit(F, c, ox || 0); return; } g.drawImage(c, F.x - c.ox, F.y - c.oy, c.dw, c.dh); }
     function sprClear() { for (var i = 0; i < FQ.length; i++) { if (FC[FQ[i]]) FC[FQ[i]].width = 0; } FC = {}; FQ = []; if (FMSK) { FMSK.width = FMSK.height = 0; } }
     function fbBox() { var x0 = Math.min(P.x, E.x) - 120, x1 = Math.max(P.x, E.x) + 120, y0 = Math.min(P.y, E.y) - 205, y1 = GY + 16;
       x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); return [x0, y0, Math.min(SW, Math.ceil(x1)) - x0, Math.min(SH, Math.ceil(y1)) - y0]; }
@@ -54495,10 +54500,11 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
         else if (F.k === 'pts') { g.globalAlpha = a; otxt(g, F.s, F.x, F.y - F.t * 60, 14, '#7aff9a'); g.globalAlpha = 1; }
         else if (F.k === 'flash') { g.globalAlpha = a; g.drawImage(glow(F.c, 50), F.x - 50, F.y - 50); g.globalAlpha = 1; } });
 
-      var g1 = g; if (fb && fb.g) { g.restore(); fb.bb = fbBox(); if (fb.begin) fb.begin(fb.bb); g = fb.g; g.save(); g.translate(ox, 0);
-        blitFighter(g, back, fb.k || 1, fb.bake); blitFighter(g, front, fb.k || 1, fb.bake);
-      } else { drawFighter(g, back, t); drawFighter(g, front, t); }
-      g.restore(); if (g !== g1) { g = g1; } else if (fb) fb.bb = null;
+      var g1 = g;
+      if (fb && fb.blit) { g.restore(); blitFighter(null, back, fb.k || 1, fb.bake, fb, ox); blitFighter(null, front, fb.k || 1, fb.bake, fb, ox); }
+      else if (fb && fb.g) { g.restore(); fb.bb = fbBox(); if (fb.begin) fb.begin(fb.bb); g = fb.g; g.save(); g.translate(ox, 0);
+        blitFighter(g, back, fb.k || 1, fb.bake); blitFighter(g, front, fb.k || 1, fb.bake); g.restore(); g = g1; }
+      else { drawFighter(g, back, t); drawFighter(g, front, t); g.restore(); }
       hud(g, t);
     };
     function bar(g, x, y, w, v, max, flip, col) { rr(g, x, y, w, 16, 4, '#1a0a0a', 2.5); var k = clamp(v / max, 0, 1), bw = (w - 4) * k; rr(g, flip ? x + w - 2 - bw : x + 2, y + 2, bw, 12, 3, k > 0.3 ? col : '#ff3a3a', 0); }
