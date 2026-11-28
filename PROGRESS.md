@@ -17,6 +17,10 @@
   tools/cardsets/cbsets_cel.js after fffCelIm (resolve via root.FFF_CBSETS at call time; default = passthrough).
   artStyle falls back to whoFromKey(art key) because pcArtApply passes {art} with no ch. Verified: yankii equipped ->
   board figs + hand card faces use cbsets/cb_*_yankii_* (review_cardsets/full/battle_default_vs_yankii.png).
+- FIX (default redraw): Aoi's 7 big board clips have a separate inline phone sheet (CLIPS[id].mob, used whenever
+  the page is not pc-desk, i.e. on phones) that fecbce3 had left on the live art. mobfit.py measures the live
+  full->mob transform per clip and applies it to the redrawn frames; wire_mob.py swaps the 7 inline sheets
+  (same sizes, index.html +196 KB).
 
 ## Not done / next
 - Yankii kneel (Ryo + Aoi) added (18 cb_ keys now); Aoi yankii stills re-fitted without holes() (white blouse was being
