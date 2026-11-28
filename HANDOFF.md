@@ -11,6 +11,14 @@ Full rules, story and process: see the handoff doc Ernest shared (FoxFireFist_Ha
 
 ## Log (newest first)
 
+### 2026-11-28 — executor (Grok Bot) — v6568-rooms (not bumped, not pushed)
+
+Branch `v6568-rooms` off `v6567-rc` (`b7a09ec`). Worktree `/workspace/v6568/rooms`. Version still `v6.5.66`. Not pushed. Not published. CAF_GRD patrol logic not touched.
+
+**Ch1 cafeteria + storehouse side-quest last box (Erik t728u / t731u):** `sq_riku` / `sq_yuto` `need` 3 and 4 → 10; offer lines "Clear ten." New roamers so the last n9Slam box cannot be filled from the original 3 rooms (cafe: line+kitchen+dining = 8; field: bay+lockers+track = 8) but can from the full post-refill set (cafe 16, field 19). `dgFoeSpots` + `R.foesRf` for post-clear-only roamers in dining / cooler / dock / dish / bakery / track / booth / bay(+1). Regular `foes` +1 in line, kitchen, lockers, trainer. Crate rooms stay guard-only during Lunch Duty; bay arrival stays a pair. Tests: `tools/rooms/test_rooms.py`. Media: `/workspace/v6568/review_rooms/`. Notes: `tools/rooms/NOTES.md`.
+
+---
+
 ### 2026-11-28 — executor (Grok Bot) — v6.5.67 unpublished rc (draft, not bumped, not pushed)
 
 Branch `v6567-rc`. Code tip of the merges: `2e5d11c`. This notes commit sits on `ee09265` (transmog design). Version still `window.FFF_BUILD="v6566"`; title `.vtag` / `#ver` still "v6.5.66". Not pushed. Not published. Do not bump until final integration (later: `v6568-hhsp` which includes hhch2, `v6568-tourney`, `v6568-cardsets` — not merged, not waited for). Base is live `2e63b0c` (v6.5.66). Not touched: `index_fffonly.html`, `page.canvas.tsx.txt`.
