@@ -54000,7 +54000,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
         if (st === 'zoner') { if (d < 150 && !atk && r < 0.55) { W.act = null; W.block = false; W.mv = -1; W.jump = r < 0.04; } else if (d >= 150 && F.c.mv.sp[2] === 'proj' && r < 0.6) { W.act = 'sp'; W.mv = 0; } else if (d >= 150 && W.mv === 1 && r < 0.7) W.mv = 0; }
         else if (st === 'grapple') { if (d < 62 && !O.air && r < 0.42) { W.act = 'thr'; W.block = false; } else if (d >= 62 && d < 220 && !W.act && !W.block && r < 0.7) W.mv = 1; }
         else if (st === 'turtle') { if (atk && d < 130 && r < 0.6) { W.block = true; W.act = null; W.mv = 0; W.jump = false; } else if (rec && d < 100 && r < 0.6) { W.act = d < 56 ? 'p' : 'k'; W.block = false; } else if (!atk && d < 150 && W.mv === 1 && r < 0.5) { W.mv = 0; W.block = true; } F.aiT *= 1.15; }
-        else if (st === 'rush') { if (W.block && !atk && r < 0.7) { W.block = false; W.mv = 1; } if (W.mv === -1 && r < 0.8) W.mv = 1; if (d < 80 && !W.act && r < 0.5) W.act = r < 0.25 ? 'p' : 'k'; F.aiT *= 0.8; }
+        else if (st === 'rush') { if (W.block && !atk && r < 0.7) { W.block = false; W.mv = 1; } if (W.mv === -1 && r < 0.8) W.mv = 1; if (d < 90 && !W.act && r < 0.75) { W.act = r < 0.35 ? 'p' : 'k'; W.block = false; } F.aiT *= 0.75; }
         else if (st === 'counter') { if (atk && d < 130 && r < 0.5) { W.block = true; W.act = null; W.mv = 0; } else if (rec && d < 110 && r < 0.7) { W.act = d < 56 ? 'p' : (F.c.mv.spf ? 'spf' : 'k'); W.block = false; } else if (!atk && !rec && d < 90 && W.act && r < 0.35) { W.act = null; W.mv = -1; } } }
       F.crouch = false; F.blockW = W.block || (!F.ai && W.mv < 0);
       if (F.st === 'idle' || F.st === 'walk' || F.st === 'crouch') {

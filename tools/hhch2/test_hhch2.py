@@ -53,8 +53,11 @@ async def main():
           var rows=sideRows('active').map(function(r){return r.id}); return JSON.stringify({lead:h.lead||0, rumor:h.rumor||0, tq:h.tq||0, out:out, rows:rows, dbl:h.cheats.dbl})})()"""))
         ok('Glitch first win: DOUBLE SHOT kept', r['dbl'] == 1 and 'CHEAT: DOUBLE SHOT' in r['out'], r)
         ok('Glitch first win: no journal lead, only a rumor flag', not r['lead'] and r['rumor'] == 1 and not r['tq'] and 'hh_lead' not in r['rows'] and 'hh_tour' not in r['rows'], r)
-        await J("FFF_HH.afterScene('glitch', true, true); 1"); await g.wait(3200)  # let the typewriter finish
-        t = await J("(document.querySelector('#wdlg .tx')||document.querySelector('#wdlg')||{}).textContent||''")
+        await J("FFF_HH.afterScene('glitch', true, true); 1")
+        for _ in range(30):  # poll until the typewriter finishes (load-dependent)
+            await g.wait(400)
+            t = await J("(document.querySelector('#wdlg .tx')||document.querySelector('#wdlg')||{}).textContent||''")
+            if 'Real players only' in t: break
         ok('Glitch post-win line is the passing rumor', 'tournament at an arcade across town' in t and 'Real players only' in t, t[:160])
         await g.adv(10); await g.hush()
         r = json.loads(await J("""(function(){SAVE.hh={own:1,tip:1,lead:1,qs:{ryo:5,aoi:2},beat:{glitch:1},cheats:{dbl:1}}; var h=FFF_HH.S(); var rows=sideRows('active').map(function(r){return r.id});
