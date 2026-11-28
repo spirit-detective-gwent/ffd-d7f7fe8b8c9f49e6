@@ -165,11 +165,13 @@
   var HH_DOTS = null;
   function hhDots(w, h) { if (HH_DOTS && HH_DOTS.width === w && HH_DOTS.height === h) return HH_DOTS; var c = document.createElement('canvas'); c.width = w; c.height = h; var q = c.getContext('2d'); q.fillStyle = 'rgba(15,56,15,.10)';
     for (var y = 0; y < h; y += 3) q.fillRect(0, y, w, 1); for (var x = 0; x < w; x += 3) q.fillRect(x, 0, 1, h); HH_DOTS = c; return c; }
-  /* v6568-hhsp: the same LCD green on the crisp fighter box (q is clipped to px rect r): keep a copy of the alpha, tint, restore the alpha, then the dot grid */
-  function hhGreenFB(q, r, F) { var mk = F.mask(r), k = F.k; q.globalCompositeOperation = 'color'; q.fillStyle = '#8bac0f'; q.fillRect(r[0], r[1], r[2], r[3]);
-    q.globalCompositeOperation = 'multiply'; q.fillStyle = '#c8d89a'; q.fillRect(r[0], r[1], r[2], r[3]); q.globalCompositeOperation = 'screen'; q.fillStyle = '#0f2a0f'; q.fillRect(r[0], r[1], r[2], r[3]);
-    q.globalCompositeOperation = 'destination-in'; q.drawImage(mk, 0, 0, r[2], r[3], r[0], r[1], r[2], r[3]);
-    q.globalCompositeOperation = 'source-atop'; q.imageSmoothingEnabled = false; q.drawImage(hhDots(SW, SH), r[0] / k, r[1] / k, r[2] / k, r[3] / k, r[0], r[1], r[2], r[3]); }
+  /* v6568-hhsp: LCD grade on the fighter overlay is a CSS/SVG filter (same color / multiply / screen as hhGreen, alpha kept).
+     Doing those blends in 2d every frame on the 2x box missed the heat gate. Dots are still a single source-atop blit (no mask). */
+  function hhLcdFilter() { if (document.getElementById('hhsp-lcd')) return 'url(#hhsp-lcd)';
+    var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('width', '0'); s.setAttribute('height', '0'); s.style.cssText = 'position:absolute;width:0;height:0';
+    s.innerHTML = '<filter id="hhsp-lcd" color-interpolation-filters="sRGB" x="-1%" y="-1%" width="102%" height="102%"><feFlood flood-color="#8bac0f" result="c"/><feBlend in="c" in2="SourceGraphic" mode="color" result="a"/><feFlood flood-color="#c8d89a" result="m"/><feBlend in="m" in2="a" mode="multiply" result="b"/><feFlood flood-color="#0f2a0f" result="s"/><feBlend in="s" in2="b" mode="screen" result="d"/><feComposite in="d" in2="SourceGraphic" operator="in"/></filter>';
+    (document.body || document.documentElement).appendChild(s); return 'url(#hhsp-lcd)'; }
+  function hhGreenFB(q, r, F) { var k = F.k; q.globalCompositeOperation = 'source-atop'; q.imageSmoothingEnabled = false; q.drawImage(hhDots(SW, SH), r[0] / k + F.origin[0], r[1] / k + F.origin[1], r[2] / k, r[3] / k, r[0], r[1], r[2], r[3]); }
   function hhGreen(q, w, h, noDots) { q.save(); q.globalCompositeOperation = 'color'; q.fillStyle = '#8bac0f'; q.fillRect(0, 0, w, h);
     q.globalCompositeOperation = 'multiply'; q.fillStyle = '#c8d89a'; q.fillRect(0, 0, w, h);
     q.globalCompositeOperation = 'screen'; q.fillStyle = '#0f2a0f'; q.fillRect(0, 0, w, h); q.restore(); if (!noDots) q.drawImage(hhDots(w, h), 0, 0); }
@@ -233,6 +235,7 @@
     var plate = document.createElement('canvas'); plate.width = cv.width; plate.height = cv.height; var pq = plate.getContext('2d'); pq.setTransform(s, 0, 0, s, ox, oy); hhPaint(pq);
     var scr = document.createElement('canvas'); scr.width = SW; scr.height = SH; var sg = scr.getContext('2d');
     var FB = A.K.fbuf ? A.K.fbuf(el, ox + SX * s, oy + SY * s, SW * s, SH * s, SW) : null; /* v6568-hhsp: crisp fighters at min(dpr, 2), greened in their box */
+    if (FB && FB.c) FB.c.style.filter = hhLcdFilter();
     var lv = document.createElement('button'); lv.type = 'button'; lv.className = 'hhx'; lv.textContent = 'Leave'; el.appendChild(lv); var wgr = o.wager | 0;
     lv.addEventListener('click', function (e) { e.stopPropagation(); if (st === 'result') { finish(); return; } kill(true); });
     var bx = document.createElement('div'); bx.className = 'hhmid'; bx.style.cssText = 'left:' + (ox + (SX + 8) * s) + 'px;top:' + (oy + (SY + 64) * s) + 'px;width:' + ((SW - 16) * s) + 'px'; el.appendChild(bx);

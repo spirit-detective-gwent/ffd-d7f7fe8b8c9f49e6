@@ -34,12 +34,20 @@
   /* v6568-hhsp (Erik t693u) exception: the FIGHTER BUFFER. Only the two fighters + hit FX are drawn at min(dpr, 2), on a transparent canvas laid over
      the screen, and only inside their bounding box (cleared and redrawn each frame inside the frame the cabinet / handheld already runs).
      The 1x screen above stays the release raster. K.fbuf(el, x, y, w, h, designW) -> { g, k, bb, pre(), post(fn(q, pxRect, F)), mask(pxRect), kill() } */
-  K.fbuf = function (el, x, y, w, h, des) { var R = Math.min((typeof devicePixelRatio === 'number' && devicePixelRatio) || 1, 2), c = document.createElement('canvas'), m = document.createElement('canvas'), mq = m.getContext('2d');
-    c.width = Math.round(w * R); c.height = Math.round(h * R); c.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;pointer-events:none'; el.appendChild(c);
-    var q = c.getContext('2d'), prev = null, F = { g: q, k: (w / des) * R, R: R, bb: null, c: c };
-    F.pre = function () { if (prev) { q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(prev[0] - 2, prev[1] - 2, prev[2] + 4, prev[3] + 4); prev = null; } F.bb = null; };
-    F.px = function (bb) { var X = Math.max(0, Math.floor(bb[0] * F.k)), Y = Math.max(0, Math.floor(bb[1] * F.k)); return [X, Y, Math.max(0, Math.min(c.width, Math.ceil((bb[0] + bb[2]) * F.k)) - X), Math.max(0, Math.min(c.height, Math.ceil((bb[1] + bb[3]) * F.k)) - Y)]; };
-    F.post = function (fn) { if (!F.bb) return; var r = F.px(F.bb); prev = r; if (fn && r[2] > 0 && r[3] > 0) { q.save(); q.setTransform(1, 0, 0, 1, 0, 0); q.beginPath(); q.rect(r[0], r[1], r[2], r[3]); q.clip(); fn(q, r, F); q.restore(); } F.bb = null; };
+  K.fbuf = function (el, x, y, w, h, des) {
+    /* The overlay is only as big as the fighters' snapped box (not a full 724x1000 layer: that missed the 55 fps / +5 heat gates at 4x). begin(bb) sizes and places it, with design-space drawing still at (0,0). */
+    var R = Math.min((typeof devicePixelRatio === 'number' && devicePixelRatio) || 1, 2), cssK = w / des, k = cssK * R, c = document.createElement('canvas'), m = document.createElement('canvas'), mq = m.getContext('2d');
+    c.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;display:none'; el.appendChild(c);
+    var q = c.getContext('2d'), F = { g: q, k: k, R: R, bb: null, c: c, origin: [0, 0] };
+    F.pre = function () { F.bb = null; c.style.display = 'none'; };
+    F.begin = function (bb) { var S = 32, bx = Math.floor(bb[0] / S) * S, by = Math.floor(bb[1] / S) * S, bw = Math.max(S, Math.ceil((bb[0] + bb[2]) / S) * S - bx), bh = Math.max(S, Math.ceil((bb[1] + bb[3]) / S) * S - by), pw = Math.max(1, Math.round(bw * k)), ph = Math.max(1, Math.round(bh * k));
+      if (c.width !== pw) c.width = pw; if (c.height !== ph) c.height = ph;
+      c.style.left = (x + bx * cssK) + 'px'; c.style.top = (y + by * cssK) + 'px'; c.style.width = (pw / R) + 'px'; c.style.height = (ph / R) + 'px'; c.style.display = 'block';
+      F.origin = [bx, by]; q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, pw, ph); q.setTransform(k, 0, 0, k, -bx * k, -by * k);
+      q.beginPath(); q.rect(bb[0], bb[1], bb[2], bb[3]); q.clip(); };
+    F.px = function (bb) { var ox = F.origin[0], oy = F.origin[1], X = Math.max(0, Math.floor((bb[0] - ox) * k)), Y = Math.max(0, Math.floor((bb[1] - oy) * k));
+      return [X, Y, Math.max(0, Math.min(c.width, Math.ceil((bb[0] + bb[2] - ox) * k)) - X), Math.max(0, Math.min(c.height, Math.ceil((bb[1] + bb[3] - oy) * k)) - Y)]; };
+    F.post = function (fn) { if (!F.bb) return; var r = F.px(F.bb); if (fn && r[2] > 0 && r[3] > 0) { q.save(); q.setTransform(1, 0, 0, 1, 0, 0); q.beginPath(); q.rect(r[0], r[1], r[2], r[3]); q.clip(); fn(q, r, F); q.restore(); } F.bb = null; };
     F.mask = function (r) { if (m.width < r[2] || m.height < r[3]) { m.width = Math.max(m.width, r[2]); m.height = Math.max(m.height, r[3]); } mq.globalCompositeOperation = 'copy'; mq.drawImage(c, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); return m; };
     F.kill = function () { c.width = c.height = 0; m.width = m.height = 0; if (c.parentNode) c.parentNode.removeChild(c); };
     return F; };
