@@ -261,10 +261,17 @@
     /* ---------- simulation ---------- */
     function ctrl(F, O, dt) {
       var W, away;
-      if (F.ai) { aiThink(F, O, dt); W = F.want; }
+      if (F.ai) { var aiT0 = F.aiT; aiThink(F, O, dt); if (HH && HH.ai && F.aiT > aiT0) aiStyle(F, O, HH.ai); W = F.want; }
       else { var I = G.in, fwd = F.face > 0 ? I.r : I.l, bk = F.face > 0 ? I.l : I.r; W = { mv: fwd ? 1 : bk ? -1 : 0, crouch: false, jump: jumpQ > 0 || !!I.u, block: false, act: null };
         if (W.jump && !W.mv && jumpDir) W.mv = jumpDir * F.face;
         if (pAct(F)) return; }
+      /* v6568-hhch2: a Chapter Two customer's own way of playing, layered on the stock decision right after it is made (same CPU level). Chapter One has no HH.ai. */
+      function aiStyle(F, O, st) { var W = F.want, d = Math.abs(O.x - F.x), r = Math.random(), atk = O.st === 'atk' && O.mv && O.stT < O.mv.s + O.mv.a, rec = O.st === 'atk' && O.mv && O.stT >= O.mv.s + O.mv.a;
+        if (st === 'zoner') { if (d < 120 && !atk && r < 0.45) { W.act = null; W.block = false; W.mv = -1; W.jump = r < 0.1; } else if (d > 150 && F.c.mv.sp[2] === 'proj' && r < 0.55) { W.act = 'sp'; W.mv = 0; } }
+        else if (st === 'grapple') { if (d < 62 && !O.air && r < 0.42) { W.act = 'thr'; W.block = false; } else if (d >= 62 && d < 220 && !W.act && !W.block && r < 0.7) W.mv = 1; }
+        else if (st === 'turtle') { if (atk && d < 130 && r < 0.6) { W.block = true; W.act = null; W.mv = 0; W.jump = false; } else if (rec && d < 100 && r < 0.6) { W.act = d < 56 ? 'p' : 'k'; W.block = false; } else if (!atk && d < 150 && W.mv === 1 && r < 0.5) { W.mv = 0; W.block = true; } F.aiT *= 1.15; }
+        else if (st === 'rush') { if (W.block && !atk && r < 0.7) { W.block = false; W.mv = 1; } if (W.mv === -1 && r < 0.8) W.mv = 1; if (d < 80 && !W.act && r < 0.5) W.act = r < 0.25 ? 'p' : 'k'; F.aiT *= 0.8; }
+        else if (st === 'counter') { if (atk && d < 130 && r < 0.5) { W.block = true; W.act = null; W.mv = 0; } else if (rec && d < 110 && r < 0.7) { W.act = d < 56 ? 'p' : (F.c.mv.spf ? 'spf' : 'k'); W.block = false; } else if (!atk && !rec && d < 90 && W.act && r < 0.35) { W.act = null; W.mv = -1; } } }
       F.crouch = false; F.blockW = W.block || (!F.ai && W.mv < 0);
       if (F.st === 'idle' || F.st === 'walk' || F.st === 'crouch') {
         if (W.act && doMove(F, W.act)) { if (!F.ai) { buf = null; bufT = 0; } else W.act = null; return; }

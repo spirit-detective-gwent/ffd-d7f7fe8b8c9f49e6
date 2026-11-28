@@ -123,3 +123,7 @@
 #wdlg.hhbet .d2-opt:not(:first-child) i{display:none}
 #wdlg.hhbet .d2-opt:not(:first-child) span{font-weight:900;color:#ffcf40;font-size:19px}
 #witems.hhup b{color:#fff3b0;text-shadow:0 0 6px rgba(255,207,64,.9)}#witems.hhdn b{color:#ff8a8a;text-shadow:0 0 6px rgba(255,90,90,.8)}
+/* v6568-hhch2: star text + thin bar (cap 10), chapter headers in Rivals */
+.hh-f .sx{color:#8a7f66;font-size:11px;letter-spacing:0}.hh-f .sx b{color:#c8961e;font-size:12px}
+.hh-f .sb{display:block;height:4px;margin:5px 12px 0;border-radius:2px;background:#d8d0bc;box-shadow:inset 0 0 0 1px #b8ae96;overflow:hidden}.hh-f .sb u{display:block;height:100%;background:#f0b429;text-decoration:none}
+.hh3.hhch{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px}
