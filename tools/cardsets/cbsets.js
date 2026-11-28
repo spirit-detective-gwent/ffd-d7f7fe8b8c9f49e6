@@ -41,6 +41,8 @@
     if (typeof makeFig === 'function') {
       var make0 = makeFig;
       makeFig = function (canvas, key, dir, ch, flip) {
+        // keep the v4.33 idle swap (fire-fist concept -> normal fists) before resolving the set key
+        if (ch === 'ryo' && key === 'ryo_concept_fig' && typeof RYO_FIST_FX !== 'undefined' && RYO_FIST_FX && IMG.ryo_plain_fig) key = 'ryo_plain_fig';
         if (ch && key) key = imgKey(ch, key);
         return make0(canvas, key, dir, ch, flip);
       };
