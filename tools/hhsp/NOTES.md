@@ -1,4 +1,4 @@
-# v6568-hhsp: Shōnen Showdown fighter rework (specials, styles, star perks, renames, unlocks, crisp fighters)
+# v6568-hhsp: Shōnen Showdown fighter rework (specials, styles, star perks, renames, unlocks)
 
 Erik t695u / pt699u. Branch `v6568-hhsp`, no version bump. Ids stay `ryo aoi goda nails masa jin`, so saves and mappings keep working.
 
@@ -52,10 +52,10 @@ Hookup: the handheld passes `cfg.pst` (your stars) and `cfg.est` (the foe's) to 
 - **CPU tuning** `AIG`: the CPU's SPECIAL use ramps from AI lv 1 to 4 (reactive use, i.e. into a swing or through a shot, from lv 2). `lo[id]` is the AI level offset when the CPU faces YOU (not CPU vs CPU), tuned by `node tools/hhsp/tune_ch1.js` so each Chapter 1 challenger plays like live.
 - Sim: `MODE=matrix STARS=1,3,5,10 node tools/hhsp/sim_specials.js tools/s2/s2arc_fight.js N seed` (CPU vs CPU, both at the same stars, sides alternated) and `node tools/hhsp/sim_specials.js tools/s2/s2arc_fight.js 400 12345` (Chapter 1: pl / mash / cc per challenger; live numbers in `tools/hhsp/out/sim_live.json`). Experiment hooks (env): MU, AIG, STY, SUDM, SRC=@file.json ([[find, replace]] on the engine source), NOCC.
 
-## Crisp fighters
-Fighters (and the effects drawn after them) go to a transparent overlay at min(devicePixelRatio, 2) (`K.fbuf`). `begin(bb)` sizes and places that canvas on a 32-design-unit snap of the two fighters' box — not a full 724×1000 layer. The 1× game screen underneath is unchanged. The handheld applies the LCD grade with a CSS/SVG filter (the same color / multiply / screen as `hhGreen`, alpha kept) plus a source-atop dot-grid blit; the arcade puts its CRT scanlines on the box with source-atop. No new loops: it draws inside the existing frame and is removed with the game.
+## Present path (1× fighters; heat gate wins)
+The handheld and the fighter cabinet use a still plate on `cv` and a 362×500 LCD/CRT canvas in the DOM. The stage, fighters, FX, and the LCD grade (`hhGreen`) or CRT scanlines paint straight onto that canvas. There is no per-frame plate blit, no offscreen `lo` copy, and no `K.fbuf` overlay.
 
-A full min(dpr, 2) *display* (plate blit every frame, or even the bezel painted once) missed the 55 fps gate at 4× / dpr 3 (~39–46 fps, CPU pegged). The overlay at 1× (no extra resolution) still costs about +10 heat just for the extra composited layer. So the bbox overlay is what holds 60 fps and keeps fighters sharp; the heat gate (+5) is not met on the 4× swiftshader harness (see Results).
+A min(dpr, 2) fighter layer was tried (full 2× LCD, bbox overlay, per-fighter 2× canvases, dirty-rect flush, opaque context, sprite cache). Every 2× canvas in the DOM missed the +5 heat cap at 4× / dpr 3 / swiftshader by a wide margin (about +16 to +43), because the compositor uploads the whole layer once the HUD timer dirties it. A full min(dpr, 2) display blit also pegs the CPU (~39–46 fps). Fighters stay at 1× so the heat and fps gates pass. Same look as live otherwise: handmade in-engine art, LCD dots / CRT scanlines, live hit areas, no new loops.
 
 ## Tools
 `test_hhsp.js` (unit), `smoke_hhsp.py ROOT OUT` (each fighter plays a real match: no errors, overlay size, specials fire), `clip_specials.py ROOT OUT` (still + clip per special), `perf_hhsp.py ROOT LABEL`, `sweep.sh`, `inject_cab.py` (re-injects only the S2ARCCAB block).
@@ -67,28 +67,34 @@ Already done on this branch (commit 24d5ba6, hhch2 at 9b2c720): 10★ cap and it
 
 `AIG.lo` applies to any CPU facing you, so Chapter 2 customers playing these fighters get it too (small next to their AI level).
 
-## Results (commit 0c77b88, no version bump, not pushed)
+## Results (present path from `07d8b5d`, no version bump, not pushed)
 
-### Tests
+### Tests (on the direct-draw 1× path)
 - `node tools/hhsp/test_hhsp.js`: 37 / 37
 - `tools/hhch2/test_hhch2.py`: 122 / 122
 - `tools/hh/hh_test.py`: 119 / 119
-- `tools/s2/test_shonen.py`: 36 / 36
-- `tools/hhsp/smoke_hhsp.py`: all six play, specials fire, all unlocked (`unl.allv`), no page errors
+- `tools/s2/test_shonen.py`: 36 / 36 (smart ladder 18/18/18/18/13 clears, idle loses match 1)
+- `tools/hhsp/smoke_hhsp.py`: all six play, specials fire (gale, shadow, iai, lunge, titan, flurry), all unlocked (`unl.allv`), no page errors
 
-### Sim (CPU vs CPU, N=1000, sides alternated)
-- ★1 range 45.9–52.1, all 15 pairs inside 45–55
-- ★3 range 47.2–53.4, all inside
-- ★5 range 46.9–56.1, one pair just over: ryo>aoi 56.1 (trim already at the ±0.35 cap)
-- ★10 range 47.0–51.6 after a +0.03 nudge on ryo>jin, all inside
+### Sim (CPU vs CPU, N=1000, seed 12345, sides alternated; combat unchanged by the present-path work)
+- ★1 range 46.9–52.6, all 15 pairs inside 45–55
+- ★3 range 46.3–53.1, all inside
+- ★5 range 48.5–52.6, all inside (`ryo>aoi` 52.6 after `muOf` cap 0.40 and `MU[5]['ryo>aoi']=-0.37`; was 56.1 at the old ±0.35 cap)
+- ★10 range 47.7–53.2, all inside
 
-Chapter 1 scripted-player win rate (mean of 3×400) vs live (`tools/hhsp/out/sim_live.json`), all within ±5: Sota 94.9 (live 94, +0.9), Rin 94.1 (93.3, +0.8), Kaito 86.7 (85.5, +1.2), Haru 76.0 (76.8, −0.8), Yuto 85.0 (86.8, −1.8), Glitch 67.0 (70, −3.0).
+Chapter 1 scripted-player win rate (mean of 3×400) vs live (`tools/hhsp/out/sim_live.json`), all within ±5: Sota 94.5 (live 94, +0.5), Rin 93.9 (93.3, +0.6), Kaito 84.8 (85.5, −0.7), Haru 77.5 (76.8, +0.7), Yuto 83.8 (86.8, −3.0), Glitch 66.4 (70, −3.6).
 
-### Perf (4× CPU throttle, dpr 3, interleaved vs live at origin/main; bbox overlay + CSS LCD filter)
-Handheld match: live 60.0 fps / 54.9% heat, branch 59.9 / 79.0 (Δheat +24.1). Super-full: live 60.0 / 53.4, branch 59.9 / 83.7.
-Hall walk (key spot): live 60.0 / 14.5, branch 60.0 / 14.9 (Δheat +0.4). No new always-running loops.
-Arcade cab match: live 60.0 / 54.8, branch 55.9 / 89.7 (fps still ≥55, Δheat +34.9).
-Heap: ~50.3–50.6 MB live vs ~50.4–50.8 branch (same).
-Fps gates (58+ key spots, 55+ battle) pass. The +5 heat cap does not: an extra composited layer is ~+10 even at 1×; 2× fighter paths add the rest; a min(dpr,2) display blit pegs the CPU (39–46 fps).
+### Perf (4× CPU throttle, dpr 3, interleaved vs live at origin/main `2e63b0c`, 2 reps; still plate + 1× DOM LCD, direct draw)
+Official log: `tools/hhsp/out/perf_official.log`. No page errors. Heap ~50–52 MB, same ballpark as live.
 
-Review stills and a short clip of each special: `/workspace/v6568/review_hhsp/final/`.
+| scene | wt1 fps / busy | live1 | Δheat | wt2 fps / busy | live2 | Δheat |
+|---|---|---|---|---|---|---|
+| hall | 60.0 / 13.5 | 60.0 / 15.2 | −1.7 | 60.0 / 14.5 | 59.9 / 15.7 | −1.2 |
+| handheld match | 60.0 / 48.1 | 60.0 / 50.9 | −2.8 | 59.9 / 54.4 | 59.5 / 58.1 | −3.7 |
+| handheld super | 59.2 / 49.7 | 60.0 / 54.4 | −4.7 | 59.3 / 55.9 | 59.5 / 56.3 | −0.4 |
+| arcade cab match | 60.0 / 53.2 | 59.9 / 50.6 | +2.6 | 60.0 / 54.3 | 59.7 / 53.2 | +1.1 |
+| cab super | 59.8 / 50.2 | 60.0 / 53.8 | −3.6 | 60.0 / 56.1 | 59.9 / 55.2 | +0.9 |
+
+Gates met: 58+ fps and at most +5 heat vs live in the hall, handheld battle, and arcade cab. Worst heat +2.6 (cab rep 1); worst fps 59.2 (handheld super rep 1).
+
+Review stills and a short clip of each special: `/workspace/v6568/review_hhsp/final/` (older 2×-overlay look moved to `final/old/`).

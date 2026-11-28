@@ -67,3 +67,10 @@ test_shonen on `3c3b001`: 36/36 PASS (shonen exit 0). **All tests green** on the
 Left: (b) refresh review media in `/workspace/v6568/review_hhsp/final/`, (c) NOTES.md perf/test update, (d) final report.
 
 Starting media refresh on current tip (`c6801dc`, code from `07d8b5d`): moving old `review_hhsp/final/*` into `final/old/`, then clip_specials.py, roster stills (capture.py), and copies of `/tmp/hhsp_vis` and `/tmp/smoke_hhsp2` into `final/`.
+
+Media refresh done. Old 2×-overlay look is in `/workspace/v6568/review_hhsp/final/old/`. Current tip stills and clips in `final/`:
+- handheld_fight.png, arcade_cab_fight.png (from /tmp/hhsp_vis, current 1× path)
+- roster_v2_{handheld,arcade}_{roster,fight}.png (capture.py on current tools)
+- smoke_{ryo,aoi,masa,nails,goda,jin}.png (from /tmp/smoke_hhsp2)
+- special_{ryo,aoi,masa,nails,goda,jin}.{png,mp4} (clip_specials.py; all six specials, no errors)
+NOTES.md updated with official perf table, tests, sims, and the 1× present-path note. Nothing left except this commit and the final report. No push, no publish, no bump.
