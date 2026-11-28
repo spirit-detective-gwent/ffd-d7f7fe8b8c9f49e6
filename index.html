@@ -28015,7 +28015,7 @@ wTrack = function () { if (W.ckBoss || (W.inside && INT[W.inside.id] && INT[W.in
 var wTrackSafe = wTrack;
 wTrack = function () { var D = W.inside && INT[W.inside.id]; if (D && D.dg && !D.c2 && (SAVE.chapter | 0) <= 1) { try { if (inSafe()) return 'safe_room'; } catch (e) {} } return wTrackSafe(); };
 
-function titleReset() { var n = fresh(); Object.keys(SAVE).forEach(function (k) { delete SAVE[k]; }); Object.keys(n).forEach(function (k) { SAVE[k] = n[k]; }); W.inside = null; W.restored = false; W.placed = false; W.on = false; built = false; var bq = $('#wquest'); if (bq) { bq._qgen = (bq._qgen | 0) + 1; bq.className = ''; bq.style.visibility = 'hidden'; bq.dataset.k = ''; bq.dataset.done = ''; } }
+function titleReset() { W.scGen = (W.scGen | 0) + 1; W.paused = false; W.cut = false; W.dlg = false; W.busy = false; W.scr = 0; W.forced = null; W.runUp = null; W.fading = false; W.pan = null; W.cutRun = null; W.path = []; try { var wp = $('#wpause'); if (wp) wp.className = ''; } catch (eP) {} /* hf-aoi: a New Game / load from the title starts with no lock left over from the world it replaces (a paused menu, a cutscene lock, a Ch2 scene) */ var n = fresh(); Object.keys(SAVE).forEach(function (k) { delete SAVE[k]; }); Object.keys(n).forEach(function (k) { SAVE[k] = n[k]; }); W.inside = null; W.restored = false; W.placed = false; W.on = false; built = false; var bq = $('#wquest'); if (bq) { bq._qgen = (bq._qgen | 0) + 1; bq.className = ''; bq.style.visibility = 'hidden'; bq.dataset.k = ''; bq.dataset.done = ''; } }
 /* v6.5.14 (Ernest): Chapter 1 school grounds come alive, Brave Exvius style. The painted map stays a still picture; light layers
  * go over it: a light rain (40-60 thin faint streaks, screen-space, replacing the old streak tiles here), slow fog banks and
  * puddle ripples on the walkable ground (world-anchored, under the sprites, so they scroll with the camera), and a few muted
@@ -55916,6 +55916,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
  *  - Never stuck: a guard on the existing per-frame dlgGuard hook releases every world lock (busy / cut / dlg / scr / forced / runUp / ambOn /
  *    opnOn / dgFight) and removes a dead block-win overlay when nothing is on screen to own them (no dialog, battle, result, menu, fade,
  *    banner, rest, sting or scripted walk) for 8 s. A fight start also clears leftover world overlays that would sit over the cards.
+ * (hf-aoi) Not during a New Game's opening: SAVE.intro is 0 until the how-to closes and the opening owns those locks.
  * Wraps only; no new rAF / interval (frame work rides c2Frame and dlgGuard). Not on the Fierce / Strategic copies (shared engine only). */
 (function (root) {
   try {
@@ -56003,7 +56004,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     HP.unlocks++; HP.last = why + ':' + was.join('+'); ev('world:hp:unlock:' + HP.last); return was; }
   HP.release = release; HP.held = held; HP.owned = owned;
   var gT = 0, sT = 0, gAcc = 0; HP.GUARD_S = 8; HP.SOFT_S = 30;
-  function guard(dt) { gAcc += dt; if (gAcc < 0.5) return; var step = gAcc; gAcc = 0; if (!W.on) { gT = sT = 0; return; }
+  function guard(dt) { gAcc += dt; if (gAcc < 0.5) return; var step = gAcc; gAcc = 0; if (!W.on || !(SAVE && SAVE.intro)) { gT = sT = 0; return; } /* hf-aoi: a New Game opening (crawl, character cards, Aoi's run-in, tutorial) owns its own locks until SAVE.intro is set; the 8 s guard released cut/dlg under the crawl, so Aoi followed Ryo instead of running in */
     var h = held(), st = document.getElementById('nqsting'); if (!h.length && !st) { gT = sT = 0; return; }
     var o = owned(); if (o === 'soft') { gT = 0; sT += step; if (sT >= HP.SOFT_S) { sT = 0; release('soft'); } return; } sT = 0;
     if (o) { gT = 0; return; } gT += step; if (gT < HP.GUARD_S) return; gT = 0; release('idle'); }

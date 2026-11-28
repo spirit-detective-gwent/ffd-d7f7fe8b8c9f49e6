@@ -10,6 +10,7 @@
  *  - Never stuck: a guard on the existing per-frame dlgGuard hook releases every world lock (busy / cut / dlg / scr / forced / runUp / ambOn /
  *    opnOn / dgFight) and removes a dead block-win overlay when nothing is on screen to own them (no dialog, battle, result, menu, fade,
  *    banner, rest, sting or scripted walk) for 8 s. A fight start also clears leftover world overlays that would sit over the cards.
+ * (hf-aoi) Not during a New Game's opening: SAVE.intro is 0 until the how-to closes and the opening owns those locks.
  * Wraps only; no new rAF / interval (frame work rides c2Frame and dlgGuard). Not on the Fierce / Strategic copies (shared engine only). */
 (function (root) {
   try {
@@ -97,7 +98,7 @@
     HP.unlocks++; HP.last = why + ':' + was.join('+'); ev('world:hp:unlock:' + HP.last); return was; }
   HP.release = release; HP.held = held; HP.owned = owned;
   var gT = 0, sT = 0, gAcc = 0; HP.GUARD_S = 8; HP.SOFT_S = 30;
-  function guard(dt) { gAcc += dt; if (gAcc < 0.5) return; var step = gAcc; gAcc = 0; if (!W.on) { gT = sT = 0; return; }
+  function guard(dt) { gAcc += dt; if (gAcc < 0.5) return; var step = gAcc; gAcc = 0; if (!W.on || !(SAVE && SAVE.intro)) { gT = sT = 0; return; } /* hf-aoi: a New Game opening (crawl, character cards, Aoi's run-in, tutorial) owns its own locks until SAVE.intro is set; the 8 s guard released cut/dlg under the crawl, so Aoi followed Ryo instead of running in */
     var h = held(), st = document.getElementById('nqsting'); if (!h.length && !st) { gT = sT = 0; return; }
     var o = owned(); if (o === 'soft') { gT = 0; sT += step; if (sT >= HP.SOFT_S) { sT = 0; release('soft'); } return; } sT = 0;
     if (o) { gT = 0; return; } gT += step; if (gT < HP.GUARD_S) return; gT = 0; release('idle'); }
