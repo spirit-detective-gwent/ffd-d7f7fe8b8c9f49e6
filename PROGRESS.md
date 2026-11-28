@@ -12,12 +12,12 @@
   test_shonen 35/36 (the 1 fail, "in-page bot plays ladder to ALL CLEAR", is NOT yet explained - see Left).
 - HANDOFF.md has the Rewind/Jun section.
 
-## Left
+## Left (updated after fa1fd74)
 1. test_shonen "in-page bot ... ALL CLEAR" fail: check against live (2e63b0c) to see if pre-existing or from my G.step wrapper / HH-win patch.
-2. Jun art: current sprites/portrait are a teal RECOLOR of Takeru, not hand-drawn. Needs own drawing (or flag to Erik). Portrait face fixed; walk/fig still recolor.
-3. Challengers codex entry for Jun with stable keys (branch v6568-challengers builds the tab/art; do not merge it). Note merge dependency.
+2. DONE (note only): Jun art here is a placeholder recolor; v6568-challengers has final art on identical keys (HANDOFF).
+3. DONE: stable keys match challengers' codex entry (id jun / tn_jun / tn_junY); merge dependency in HANDOFF.
 4. Official perf vs live (perf_check.py 2e63b0c HEAD --repo /workspace/v6568/tourney); last run aborted at spawn (load ~5.7). Report fps + heat only.
-5. cheats-branch compat check (tools/cheats/cheats_test.py lives in /workspace/v6568/cheats; do not merge).
+5. DONE: REWIND on the cheats registry/card/tell API (fa1fd74); tests 45/45.
 6. HANDOFF: codex keys + merge dependency; cafe paint_carry re-run note is already there.
 7. Final report: tip SHA, tests, perf, media paths (held, not sent): review_tourney/{jun,leftover_art,nongang_extra}.
 
