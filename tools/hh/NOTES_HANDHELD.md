@@ -40,6 +40,6 @@ Ch1 challenger rooms (unchanged, now enforced after cuts and room changes):
 
 Sota does not move to the nurse Staff Room; that room only holds the confiscation box. After the Library, the other library students rest in the Nurse’s hallway; Sota, Rin and Haru stay in Silent Study as challengers. NG+ uses the same rooms and the same beaten/own flags (a new `SAVE.hh`).
 
-Fix: `hhSpawn` used to return while `W.cut` or `W.intBul` and only ran from `intGo`, so a cinematic on entry could leave the Silent Study (or any challenger room) empty until you left and came back. `tagsBuild` now retries `hhSpawn` once the cut is over (no new loop). Leaving a room drops any leftover `.hhstu` sprite and Talk tag so a marker cannot follow you into the Trainer’s Room, lockers, or hallway.
+Fix: `hhSpawn` used to return while `W.cut` or `W.intBul` and only ran from `intGo`, so a cinematic on entry could leave the Silent Study (or any challenger room) empty until you left and came back. `tagsBuild` now retries `hhSpawn` once the cut is over (no new loop). Leaving a room drops any leftover `.hhstu` sprite and Talk tag so a marker cannot follow you into the Trainer’s Room, lockers, or hallway. `intGo` also runs `tagsBuild` right after spawn (no extra loop), and leftover `:hh:` keys are stripped from `W.tagL`, so a Talk tag cannot stick when the frame loop is slow.
 
 The fifth of the five you beat (whoever it is) still names Glitch in the Showers; that line is unchanged.

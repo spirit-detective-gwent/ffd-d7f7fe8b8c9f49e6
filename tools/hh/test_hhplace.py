@@ -69,8 +69,8 @@ async def go(pg, fn, arg):
     await ev(pg, cmd)
     await pg.wait_for_timeout(1400)
     await ev(pg, HUSH)
-    await ev(pg, "W.tagSig='force';1")
-    await pg.wait_for_timeout(500)
+    await ev(pg, "(function(){ try{ if(window.FFF_HH&&typeof FFF_HH.rebuild==='function') FFF_HH.rebuild(); else W.tagSig='force'; }catch(e){} return 1; })()")
+    await pg.wait_for_timeout(200)
     return await J(pg, SNAP)
 
 async def apply(pg, body):
@@ -234,17 +234,21 @@ async def check_hint_whoever(pg):
         ok('before 5th win (%s): four beaten, no hint yet' % fifth, n == 4 and not (await J(pg, "SAVE.hh.hint")), n)
         # game order: beat flag is set, then after-lines run with hhFive() === 5
         await ev(pg, "(function(){ FFF_HH.S().beat['%s']=1; save(); FFF_HH.afterWin('%s', true, true); return 1; })()" % (fifth, fifth))
-        await pg.wait_for_timeout(500)
+        await pg.wait_for_timeout(400)
         hint = await J(pg, "SAVE.hh.hint")
+        ok('5th win by %s sets hint to that student' % fifth, hint == fifth, hint)
         txt = ''
-        for _ in range(8):
-            txt = await J(pg, "(document.querySelector('#wdlg')||{}).textContent||''")
+        WJ = '\u2060\u200b\u200c\u200d\ufeff'
+        def clean(t):
+            return ''.join(ch for ch in (t or '') if ch not in WJ)
+        for _ in range(16):
+            txt = clean(await J(pg, "(document.querySelector('#wdlg')||{}).textContent||''"))
             if 'Kōno' in txt and 'Showers' in txt:
                 break
-            await adv(pg)
-            await pg.wait_for_timeout(350)
-        ok('5th win by %s names Kōno hiding in the Storehouse Showers' % fifth,
-           hint == fifth and 'Kōno' in txt and 'Showers' in txt and 'plays dirty' in txt,
+            await ev(pg, "(function(){ var d=document.getElementById('wdlg'); var b=d&&([...d.querySelectorAll('button')].find(function(e){return /Next/i.test(e.textContent);})||d.querySelector('.bt button, button.hot, .d2-list button')); if(b) b.click(); return 1; })()")
+            await pg.wait_for_timeout(220)
+        ok('5th win by %s says Kōno is hiding in the Storehouse Showers' % fifth,
+           'Kōno' in txt and 'Showers' in txt and 'plays dirty' in txt,
            {'hint': hint, 'txt': txt})
         await ev(pg, HUSH)
     # a 4th first-win must not give the hint
