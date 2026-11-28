@@ -54,8 +54,10 @@ async def challenge(pg, id, win=True, shot=None):
     n = await adv(pg, 40); await pg.wait_for_timeout(400)
     return {'res': res, 'sc': await scenes(pg), 'n': n}
 CARD = "JSON.stringify((function(){var o=document.getElementById('gfind');if(!o||o.className.indexOf('on')<0)return null;var q=function(c){var e=o.querySelector(c);return e?e.textContent:null};return {tag:q('.gf-tag'),name:q('.gf-name'),fx:q('.gf-fx'),btns:[].map.call(o.querySelectorAll('.gf-acts button'),function(b){return b.textContent}),hint:q('.gf-hint'),svg:!!o.querySelector('.gf-icon svg'),dlg:!!W.dlg}})())"
+async def card(pg):
+    r = await J(pg, CARD); return None if r in ('null', None) else r
 async def card_choose(pg, which, shot=None):
-    c = await J(pg, CARD)
+    c = await card(pg)
     if shot and c: await pg.wait_for_timeout(700); await pg.screenshot(path=shot)
     await tap_btn(pg, '#gfind button', which); await pg.wait_for_timeout(1200)
     return c
@@ -208,7 +210,7 @@ async def t_confront(pg):
         ok('[%s] code is in the Cartridge Case, NOT auto-loaded, confrontation flagged, Glitch beaten' % path, h['c'].get('dbl') == 1 and h['on'] == '' and h['conf'] == 1 and h['beat'], h)
         pick = 'Save to Cartridge Case' if path == 'fierce' else 'Load into Handheld'
         c = await card_choose(pg, pick, SHOTS + '/cheat_acquired_card.png' if path == 'balanced' else None)
-        ok('[%s] CHEAT ACQUIRED card (accessory-pickup popup): tag, name, one-line effect, two buttons, cartridge icon' % path, c and c['tag'] == 'CHEAT ACQUIRED' and c['name'] == 'DOUBLE SHOT' and 'once before it' in c['fx'] and c['btns'] == ['Load into Handheld', 'Save to Cartridge Case'] and c['svg'] and c['dlg'], c)
+        ok('[%s] CHEAT ACQUIRED card (accessory-pickup popup): tag, name, one-line effect, two buttons, cartridge icon' % path, c and c['tag'] == 'CHEAT ACQUIRED' and c['name'] == 'DOUBLE SHOT' and 'once before it' in c['fx'] and 'A + B' in c['hint'] and c['btns'] == ['Load into Handheld', 'Save to Cartridge Case'] and c['svg'] and c['dlg'], c)
         h = await J(pg, "JSON.stringify({c:FFF_HH.S().cheats,on:FFF_HH.S().cOn,card:FFF_HH.S().gl.card,open:!!document.querySelector('#gfind.on'),dlg:!!W.dlg})")
         ok('[%s] "%s": %s, card closed, world unlocked, pending flag cleared' % (path, pick, 'loaded into the slot' if pick[0] == 'L' else 'stored, slot stays empty'), h['c'].get('dbl') == 1 and h['on'] == ('dbl' if pick[0] == 'L' else '') and not h['card'] and not h['open'] and not h['dlg'], h)
         ok('[%s] result screen no longer announces the cheat before the confrontation' % path, 'CHEAT' not in json.dumps(r['res']), r['res'])
@@ -217,13 +219,13 @@ async def t_confront(pg):
             await pg.screenshot(path=SHOTS + '/confront_end_state.png')
         # rematch: no second confrontation, cheat still there
         r2 = await challenge(pg, 'glitch', True); sc2 = r2.get('sc', []); L2 = flat(sc2)
-        ok('[%s] rematch win: the confrontation does not play again, cheat stays' % path, not any(re.search(r'pocket code|Maybe|noticed|Hand it over|Give it to us', l[1]) for l in L2) and (await J(pg, "FFF_HH.S().cheats.dbl")) == 1 and (await J(pg, CARD)) is None, [l[1][:40] for l in L2])
+        ok('[%s] rematch win: the confrontation does not play again, cheat stays' % path, not any(re.search(r'pocket code|Maybe|noticed|Hand it over|Give it to us', l[1]) for l in L2) and (await J(pg, "FFF_HH.S().cheats.dbl")) == 1 and (await card(pg)) is None, [l[1][:40] for l in L2])
     # loss first, then win
     await setup(pg, 'balanced'); await beat_all_but(pg, 'none'); await J(pg, "FFF_HH.S().hint='yuto';1")
     r = await challenge(pg, 'glitch', False); L = flat(r['sc'])
     ok('loss to Glitch: no confrontation, no cheat, loss banter mentions the flicker / early super', (await J(pg, "!FFF_HH.S().cheats.dbl&&!FFF_HH.S().gl.conf")) and not any(l[0] == 'glitch' for l in L) and any(re.search(r'flicker|before his bar|super', l[1], re.I) for l in L), [l[1][:50] for l in L])
     r = await challenge(pg, 'glitch', True); L = flat(r['sc'])
-    ok('then win: confrontation plays once, code goes in the case, card shows', (await J(pg, "FFF_HH.S().cheats.dbl===1&&FFF_HH.S().gl.conf===1&&FFF_HH.S().cOn===''")) and any(l[0] == 'glitch' for l in L) and (await J(pg, CARD)) is not None)
+    ok('then win: confrontation plays once, code goes in the case, card shows', (await J(pg, "FFF_HH.S().cheats.dbl===1&&FFF_HH.S().gl.conf===1&&FFF_HH.S().cOn===''")) and any(l[0] == 'glitch' for l in L) and (await card(pg)) is not None)
     await card_choose(pg, 'Save to Cartridge Case')
     return
 
@@ -265,7 +267,7 @@ async def t_persist(pg):
     await J(pg, "SAVE.hh=null;1"); await J(pg, "(function(){var h=FFF_HH.S();h.own=1;h.tip=1;return 1})()")
     await beat_all_but(pg, 'none'); await J(pg, "FFF_HH.S().hint='yuto';1")
     r = await challenge(pg, 'glitch', True); L = flat(r['sc'])
-    ok('NG+ run: confrontation plays again once, card shows again', any(l[0] == 'glitch' and re.search(r'pocket code|Maybe|noticed', l[1]) for l in L) and (await J(pg, "FFF_HH.S().cheats.dbl===1&&FFF_HH.S().gl.conf===1")) and (await J(pg, CARD)) is not None)
+    ok('NG+ run: confrontation plays again once, card shows again', any(l[0] == 'glitch' and re.search(r'pocket code|Maybe|noticed', l[1]) for l in L) and (await J(pg, "FFF_HH.S().cheats.dbl===1&&FFF_HH.S().gl.conf===1")) and (await card(pg)) is not None)
     await card_choose(pg, 'Load into Handheld')
     ok('NG+ run: loaded from the card', (await J(pg, "FFF_HH.S().cOn")) == 'dbl')
 
