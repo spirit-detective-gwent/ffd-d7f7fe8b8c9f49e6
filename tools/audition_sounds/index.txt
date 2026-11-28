@@ -1,0 +1,26 @@
+hh_start_1.mp3  (1.1s, peak -1.4 dB)  Handheld startup 1 — Classic fifth ding. Power-on click, then E5 and a later B5. Short, clean, Game-Boy-ish (not the Nintendo boot).
+hh_start_2.mp3  (1.4s, peak -1.4 dB)  Handheld startup 2 — Rising chime arpeggio: C–E–G–C, last note rings like a logo chime.
+hh_start_3.mp3  (1.4s, peak -1.4 dB)  Handheld startup 3 — Logo sweep. Soft power rustle, a rising square, then a held G-major triad.
+hh_start_4.mp3  (1.5s, peak -1.4 dB)  Handheld startup 4 — Soft boot melody. Gentle E–G–A–B–E triangle line, pocket-console feel.
+hh_start_5.mp3  (1.1s, peak -1.4 dB)  Handheld startup 5 — Bright four-note fanfare, staccato pulse: C–G–E–C.
+hh_start_6.mp3  (1.2s, peak -1.4 dB)  Handheld startup 6 — Crystal ping. High A spark, drop to D, then an F#–A confirmation.
+hh_win_1.mp3  (1.4s, peak -1.4 dB)  Handheld win 1 — Rising sparkle: a quick C-major arp and a tiny C–E shimmer.
+hh_win_2.mp3  (1.4s, peak -1.4 dB)  Handheld win 2 — Three staccato stabs, then a held tonic and fifth.
+hh_win_3.mp3  (1.6s, peak -1.4 dB)  Handheld win 3 — Short happy trill, then a run that resolves up to C.
+hh_lose_1.mp3  (1.4s, peak -1.4 dB)  Handheld lose 1 — Sad descent: E–C–A, then a low dull thud.
+hh_lose_2.mp3  (1.5s, peak -1.4 dB)  Handheld lose 2 — Wilt. A falling pitch, then a dull E-minor dyad.
+hh_lose_3.mp3  (1.7s, peak -1.4 dB)  Handheld lose 3 — Three-note minor game-over: G, Eb, C, last note longer and quieter.
+arc_start_1.mp3  (1.4s, peak -1.4 dB)  Arcade startup 1 — Coin-in. Metallic clink, then a rising credit blip over a small kick.
+arc_start_2.mp3  (1.9s, peak -1.4 dB)  Arcade startup 2 — Cabinet power-on. A low hum swells into a 3-note attract jingle (A–E–A) with a kick and crash.
+arc_start_3.mp3  (1.7s, peak -1.4 dB)  Arcade startup 3 — Game-start fanfare. Slam plus climbing fifths (D–A, G–D, D–A).
+arc_win_1.mp3  (2.9s, peak -1.4 dB)  Arcade win 1 — Crash into a rising brass fanfare, landing on a bright C stack. Beefy, no announcer.
+arc_win_2.mp3  (2.7s, peak -1.4 dB)  Arcade win 2 — Stadium stabs on C, F, and G with toms, then a final C and crash.
+arc_win_3.mp3  (3.0s, peak -1.4 dB)  Arcade win 3 — Explosive fifths. Impact, a held D–A stack, and a sparkle run on top.
+arc_lose_1.mp3  (2.9s, peak -1.4 dB)  Arcade lose 1 — Heavy slam, then descending dark brass (E–C–B–A) with a low rumble.
+arc_lose_2.mp3  (2.5s, peak -1.4 dB)  Arcade lose 2 — Power-down. Hard hit, a falling cabinet-pitch dive, dull minor at the bottom.
+arc_lose_3.mp3  (3.0s, peak -1.4 dB)  Arcade lose 3 — Dissonant game-over. A tight dark cluster, a minor descent, and rumble.
+arc_music_1.mp3  (55.3s, peak -2.8 dB)  Arcade music 1 — Neon Turf. E minor, 140 BPM, ~55 s. Late-80s street-brawler cabinet: punchy drums, root-fifth bass, square hook.
+arc_music_2.mp3  (48.4s, peak -2.2 dB)  Arcade music 2 — Foxfire Clash. A dorian, 160 BPM, ~48 s. Faster shonen-fighter energy, saw lead, syncopated kick.
+arc_music_3.mp3  (60.5s, peak -3.2 dB)  Arcade music 3 — Chuo Midnight. F# minor, 128 BPM, ~60 s. Darker night-city groove, long bass, sparkling arps, sparse lead.
+arc_music_4.mp3  (50.9s, peak -2.9 dB)  Arcade music 4 — Honor Roll. C minor, 152 BPM, ~51 s. Punk-delinquent fifth stabs and a yelled hook. Instrumental, no voice.
+arc_music_5.mp3  (46.1s, peak -3.0 dB)  Arcade music 5 — Cabinet Thunder. G minor, 168 BPM, ~46 s. Final-round / tournament rush, four-on-the-floor, brass offbeats.
