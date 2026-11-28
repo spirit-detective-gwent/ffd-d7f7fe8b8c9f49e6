@@ -678,7 +678,7 @@
        the fighters + hit FX go there at k px per design unit, everything else stays on the 1x screen. Sets fb.bb = [x, y, w, h] (design units)
        for the host to post-process / clear next frame. Without fb (intro, results, select) everything draws on g as before. */
     /* v6568-hhsp: cache each fighter pose at the overlay scale (min(dpr, 2)) and blit with drawImage. Path-raster at 2x every frame missed the heat gate. */
-    var FSPR = (K.FSPR || { w: 200, h: 240, ox: 100, oy: 220 }), FC = {}, FQ = [], FMAX = 72, FMSK = null;
+    var FSPR = (K.FSPR || { w: 200, h: 240, ox: 100, oy: 220 }), FC = {}, FQ = [], FDEAD = [], FMAX = 72, FMSK = null;
     function qk(v, s) { return Math.round(v / s); }
     function poseKey(F) {
       var p = F.pose, a = 0.07, h = 0.25;
@@ -696,9 +696,10 @@
       q.globalCompositeOperation = 'destination-in'; q.drawImage(FMSK, 0, 0, W, H, 0, 0, W, H);
       q.globalCompositeOperation = 'source-over';
     }
+    function sprReap() { var i; for (i = 0; i < FDEAD.length; i++) FDEAD[i].width = 0; FDEAD = []; }
     function fighterSpr(F, k, bake) {
-      var key = poseKey(F) + '|' + k + (bake || '');
-      var c = FC[key]; if (c) return c;
+      var key = poseKey(F) + '|' + k + (bake || ''), c = FC[key], i, o;
+      if (c) { i = FQ.indexOf(key); if (i >= 0) { FQ.splice(i, 1); FQ.push(key); } return c; }
       c = document.createElement('canvas'); var W = Math.ceil(FSPR.w * k), H = Math.ceil(FSPR.h * k);
       c.width = W; c.height = H;
       var q = c.getContext('2d'); q.setTransform(k, 0, 0, k, FSPR.ox * k, FSPR.oy * k);
@@ -706,14 +707,16 @@
       if (bake === 'lcd') bakeLcdSpr(c, W, H);
       c.ox = FSPR.ox; c.oy = FSPR.oy; c.dw = FSPR.w; c.dh = FSPR.h;
       FC[key] = c; FQ.push(key);
-      if (FQ.length > FMAX) { var o = FQ.shift(); if (FC[o]) { FC[o].width = 0; delete FC[o]; } }
+      /* defer width=0 so a sprite already queued for this frame is not nuked mid-flush */
+      if (FQ.length > FMAX) { o = FQ.shift(); if (FC[o]) { FDEAD.push(FC[o]); delete FC[o]; } }
       return c;
     }
-    function blitFighter(g, F, k, bake, fb, ox) { var c = fighterSpr(F, k, bake); if (fb && fb.blit) { fb.blit(F, c, ox || 0); return; } g.drawImage(c, F.x - c.ox, F.y - c.oy, c.dw, c.dh); }
-    function sprClear() { for (var i = 0; i < FQ.length; i++) { if (FC[FQ[i]]) FC[FQ[i]].width = 0; } FC = {}; FQ = []; if (FMSK) { FMSK.width = FMSK.height = 0; } }
+    function blitFighter(g, F, k, bake, fb, ox) { var c = fighterSpr(F, k, bake); if (fb && fb.blit) { fb.blit(F, c, ox || 0); return; } if (c && c.width) g.drawImage(c, F.x - c.ox, F.y - c.oy, c.dw, c.dh); }
+    function sprClear() { sprReap(); for (var i = 0; i < FQ.length; i++) { if (FC[FQ[i]]) FC[FQ[i]].width = 0; } FC = {}; FQ = []; if (FMSK) { FMSK.width = FMSK.height = 0; } }
     function fbBox() { var x0 = Math.min(P.x, E.x) - 120, x1 = Math.max(P.x, E.x) + 120, y0 = Math.min(P.y, E.y) - 205, y1 = GY + 16;
       x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); return [x0, y0, Math.min(SW, Math.ceil(x1)) - x0, Math.min(SH, Math.ceil(y1)) - y0]; }
     G.draw = function (g, t, fb) {
+      sprReap();
       if (phase === 'select') return drawSelect(g, t);
       if (!P) return;
       var ox = shake > 0 ? (Math.random() - 0.5) * shake * 40 : 0; g.save(); g.translate(ox, 0);

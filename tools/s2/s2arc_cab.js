@@ -48,13 +48,15 @@
       dst.save();
       dst.setTransform(1, 0, 0, 1, 0, 0); dst.imageSmoothingEnabled = false; dst.globalAlpha = 1;
       dst.globalCompositeOperation = 'copy';
-      dst.drawImage(src, 0, 0, src.width, src.height, 0, 0, dst.canvas.width, dst.canvas.height);
+      if (src && src.width && src.height) dst.drawImage(src, 0, 0, src.width, src.height, 0, 0, dst.canvas.width, dst.canvas.height);
+      else dst.clearRect(0, 0, dst.canvas.width, dst.canvas.height);
       dst.globalCompositeOperation = 'source-over';
       if (F._q.length) {
         if (!F._scr) F._scr = document.createElement('canvas');
         sc = F._scr;
         for (i = 0; i < F._q.length; i++) {
-          it = F._q[i]; spr = it.spr; Ft = it.F; sw = spr.width; sh = spr.height;
+          it = F._q[i]; spr = it.spr; Ft = it.F; if (!spr || !spr.width || !spr.height) continue;
+          sw = spr.width; sh = spr.height;
           if (sc.width < sw) sc.width = sw; if (sc.height < sh) sc.height = sh;
           q = sc.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'copy'; q.drawImage(spr, 0, 0);
           if (F._fn) F._fn(q, [0, 0, sw, sh], { k: k, origin: [Ft.x - (spr.ox || S.ox) + it.ox, Ft.y - (spr.oy || S.oy)], c: sc });
