@@ -11,6 +11,22 @@ Full rules, story and process: see the handoff doc Ernest shared (FoxFireFist_Ha
 
 ## Log (newest first)
 
+### 2026-11-28 — executor (Grok Bot) — v6568-turfevents (not bumped, not pushed)
+
+Branch `v6568-turfevents` off `v6567-rc`. No version bump. Do not push.
+
+**Erik t770u / t771u (GGD-74 related, no takeover regress):** In Ch2, before/around Four Corners, a random street event showed two rival gangs together (orange + purple) harassing a pink-haired lady. The faint line was the civ cower, `I don't have it…` — it *is* a `c2ev` harass, not a scripted border clash. A second shot at the Chuo Shotengai arch had a purple player-crew Punk (`Nails says this curb is ours.`, `!` marker) standing with an orange rival as if they were the same side.
+
+**Fix (`FFF_TURFEV` IIFE, after `FFF_QS`, before `FFF_NALLEY`):**
+- Yankii / `*g` ids (`c2_punkY1..3`, `c2_punkg`, …) are aliased into `G38T.FAC` / `LET` / `CALL` / `C2CALL` / `NM` / `PT` so they are never a missing-faction fallback (and never default to Punk for another gang).
+- `g38tFacOf` uses the same alias.
+- Wrapped `FFF_C2EV_IN.spawnEvent` (and `FFF_C2EV.force` / `.talk`, which closed over the pre-wrap function): one gang per event; scrub leftover rival (and the player's own crew in a rival scene) within 200 px; refuse the spawn if a protected Four Corners post / clash / quest crew is in that shot (those men are never dropped).
+- After a Four Corners street is taken (`zone.won()`), events in that rect are excluded (`turfev_*` on `EX_RECT`) and live ones are dropped. The existing QS `exSync` / `purge` (all quest streets once the Punk run is given) is left alone.
+- Tick rides `c2Frame` at 1 Hz. No new loop.
+- Speaker / portrait for the choice card uses the event gang's name and fig, never a Punk portrait on a Hustler/Suit/Rider line.
+
+**Tests:** `tools/test_turfevents/test_turfevents.py`. Review shots: `/workspace/v6568/review_turfevents/`.
+
 ### 2026-11-28 — executor (Grok Bot) — v6.5.67 unpublished rc (draft, not bumped, not pushed)
 
 Branch `v6567-rc`. Code tip of the merges: `2e5d11c`. This notes commit sits on `ee09265` (transmog design). Version still `window.FFF_BUILD="v6566"`; title `.vtag` / `#ver` still "v6.5.66". Not pushed. Not published. Do not bump until final integration (later: `v6568-hhsp` which includes hhch2, `v6568-tourney`, `v6568-cardsets` — not merged, not waited for). Base is live `2e63b0c` (v6.5.66). Not touched: `index_fffonly.html`, `page.canvas.tsx.txt`.

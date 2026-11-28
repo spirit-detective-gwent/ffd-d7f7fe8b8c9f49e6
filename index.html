@@ -55358,6 +55358,328 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   ev('world:qs:ready');
   } catch (eQ) { try { ev('world:qs:err:init:' + (eQ && eQ.message)); } catch (e2) {} }
 })(window);
+/* v6.5.67 FFF_TURFEV: random street events stay one gang, in that gang's turf only,
+   and clear off a taken Four Corners street (Erik t770u / t771u).
+   The first shot was a c2ev harass (civ line "I don't have it…"), not a border clash.
+   Root: a harass/wall crew is spawned as one id, but leftover roamers, gaunt leftovers,
+   or an unknown-id fallback could stand in the same shot — including the player's
+   purple Punks next to an orange rival. Yukii variants (c2_punkY1..) were missing
+   from FAC/LET, so some code treated them as no-faction. GGD-74 posts, clash
+   standoffs and quest crews are left alone: a new event will not spawn on top of
+   them, and those men are never dropped. Wraps only; no new loop (rides c2Frame). */
+(function (root) {
+  try {
+  if (!root.FFF_C2EV_IN || typeof ev !== 'function') { try { ev('world:turfev:skip'); } catch (e0) {} return; }
+  var IN = root.FFF_C2EV_IN;
+  var LET0 = { c2_hustler: 'H', c2_punk: 'P', c2_boso: 'R', c2_suit: 'S' };
+  var FAC0 = { c2_hustler: 'bat', c2_punk: 'arc', c2_boso: 'dep', c2_suit: 'neo' };
+  var NM0 = { c2_hustler: 'Hustler Runner', c2_punk: 'Punk Brawler', c2_boso: 'B\u014ds\u014dzoku Raider', c2_suit: 'Syndicate Enforcer',
+    c2_punkY1: 'Murasaki Yankii', c2_punkY2: 'Leopard Yankii', c2_punkY3: 'Hachimaki Yankii' };
+  var SCENE_R = 200;
+  function baseId(id) {
+    if (!id) return id;
+    id = String(id);
+    var y = /^c2_punkY\d$/.exec(id); if (y) return 'c2_punk';
+    if (id === 'c2_punkg') return 'c2_punk';
+    if (id === 'c2_hustlerg') return 'c2_hustler';
+    if (id === 'c2_suitg') return 'c2_suit';
+    if (id === 'c2_bosog') return 'c2_boso';
+    return id;
+  }
+  function letOf(id) { return LET0[baseId(id)] || null; }
+  function facOf(id) { return FAC0[baseId(id)] || null; }
+  function aliasAll() {
+    var extra = ['c2_punkY1', 'c2_punkY2', 'c2_punkY3', 'c2_punkg', 'c2_hustlerg', 'c2_suitg', 'c2_bosog'];
+    extra.forEach(function (id) {
+      var bid = baseId(id), fac = FAC0[bid], letter = LET0[bid];
+      if (typeof G38T !== 'undefined' && G38T.FAC && !G38T.FAC[id]) G38T.FAC[id] = fac;
+      if (typeof G38T !== 'undefined' && G38T.CALL && G38T.CALL[bid] && !G38T.CALL[id]) G38T.CALL[id] = G38T.CALL[bid];
+      if (typeof C2CALL !== 'undefined' && C2CALL[bid] && !C2CALL[id]) C2CALL[id] = C2CALL[bid];
+      if (root.FFF_C2TURF && root.FFF_C2TURF.LET && !root.FFF_C2TURF.LET[id]) root.FFF_C2TURF.LET[id] = letter;
+      if (typeof NM !== 'undefined' && NM && NM[id] == null) NM[id] = NM0[id] || NM[bid] || NM0[bid];
+      if (typeof PT !== 'undefined' && PT && !PT[id] && PT[bid]) PT[id] = PT[bid];
+    });
+  }
+  aliasAll();
+  if (typeof g38tFacOf === 'function' && !g38tFacOf._turfev) {
+    var fo0 = g38tFacOf;
+    g38tFacOf = function (f) {
+      var id = typeof f === 'string' ? f : (f && f.id);
+      var fac = facOf(id);
+      if (fac) return fac;
+      return fo0.apply(this, arguments);
+    };
+    g38tFacOf._turfev = 1;
+  }
+  function ownFac() {
+    try {
+      var s = typeof c2S === 'function' ? c2S() : null;
+      return (s && ((s.e && s.e.run_fac) || (s.f && s.f.run_fac))) || '';
+    } catch (e) { return ''; }
+  }
+  function qsAct() {
+    try {
+      var e = (typeof c2S === 'function' && c2S() && c2S().e) || {};
+      return !!(e.run_fac === 'arc' && (e.c2lMap || (e.roam && e.called)));
+    } catch (e) { return false; }
+  }
+  function zoneInfo(x, y) {
+    var QS = root.FFF_QS; if (!QS || !QS.zoneAt) return null;
+    var z = QS.zoneAt(x, y); if (!z) return null;
+    var won = false; try { won = !!(z.won && z.won()); } catch (e) {}
+    return { z: z, won: won, act: qsAct(), blocked: !!(won || qsAct()) };
+  }
+  function eventBlockedAt(x, y) {
+    var z = zoneInfo(x, y);
+    return !!(z && z.blocked);
+  }
+  function syncWonEx() {
+    var C = root.FFF_C2EV; if (!C || !C.EX_RECT) return;
+    var QS = root.FFF_QS; if (!QS || !QS.ZONES) return;
+    var a = C.EX_RECT;
+    QS.ZONES.forEach(function (z) {
+      var nm = 'turfev_' + z.id, i = -1, j, won = false;
+      for (j = 0; j < a.length; j++) if (a[j][0] === nm) i = j;
+      try { won = !!(z.won && z.won()); } catch (e) {}
+      if (won && i < 0) a.push([nm].concat(z.r));
+      else if (!won && i >= 0) a.splice(i, 1);
+    });
+  }
+  function protectedMan(f) {
+    if (!f) return true;
+    if (f.qsHold || f.nq || f.s2 || f.n13 || f.g39ally || f.nalleyKeep) return true;
+    if (f.s && f.s.qsfr) return true;
+    var c = String(f.crew || ''), id = String(f.id || '');
+    if (/^(lm_|n13_|nq_|s2_|p_x|p_g38x)/.test(c)) return true;
+    if (/^(mb2_|c2_boss|c2_doorman|chinpira|bouncer|nails|n13flip)/.test(id)) return true;
+    return false;
+  }
+  function atOf(f) {
+    var s = f && (f.s || f);
+    return s && s.x != null ? [s.x, s.y] : null;
+  }
+  function nearPt(f, x, y, r) {
+    var p = atOf(f); if (!p) return false;
+    return Math.hypot(p[0] - x, p[1] - y) <= r;
+  }
+  function expectedG(def) {
+    if (!def) return null;
+    if (def.kind === 'scrap') return null;
+    return def.g || null;
+  }
+  function manLetter(f) { return letOf(f && f.id); }
+  function dropFoe(f, why) {
+    if (!f || protectedMan(f)) return false;
+    try {
+      if (typeof g38tDrop === 'function') g38tDrop(f);
+      else if (f.s && f.s.el) { try { f.s.el.remove(); } catch (eR) {} f.gone = 1; }
+    } catch (eD) {}
+    ev('world:turfev:scrub:' + (f.id || '') + ':' + (f.crew || '') + ':' + (why || ''));
+    return true;
+  }
+  function sceneForeign(x, y, keepG, keepId, r) {
+    r = r == null ? SCENE_R : r;
+    var out = { prot: [], loose: [], own: [] }, rf = ownFac();
+    (W.dgF || []).forEach(function (f) {
+      if (!f || !f.s || !f.s.el || f.gone || f.c2evCiv) return;
+      if (keepId && (f.c2evId === keepId || (f.c2ev && f.c2evId === keepId))) return;
+      if (!nearPt(f, x, y, r)) return;
+      if (!isBadInScene(keepG, f)) return;
+      if (protectedMan(f)) out.prot.push(f);
+      else out.loose.push(f);
+      if (ownInRival(keepG, f)) out.own.push(f);
+    });
+    return out;
+  }
+  function letterForFac(fac) {
+    var k; for (k in FAC0) if (FAC0[k] === fac) return LET0[k];
+    return null;
+  }
+  function ownInRival(keepG, f) {
+    var rf = ownFac(); if (!rf || !keepG) return false;
+    var my = letterForFac(rf); if (!my) return false;
+    if (my === keepG) return false;
+    return facOf(f && f.id) === rf;
+  }
+  function isBadInScene(keepG, f) {
+    if (!f || f.c2evCiv) return false;
+    var g = manLetter(f);
+    if (!g) return false;
+    if (keepG && g !== keepG) return true;
+    if (ownInRival(keepG, f)) return true;
+    return false;
+  }
+  function scrubScene(x, y, keepG, keepId, why) {
+    var hit = sceneForeign(x, y, keepG, keepId, SCENE_R);
+    if (hit.prot.length) return { ok: 0, why: 'protected', prot: hit.prot.length, own: hit.own.length };
+    hit.loose.forEach(function (f) { dropFoe(f, why || 'scene'); });
+    return { ok: 1, scrubbed: hit.loose.length, own: hit.own.length };
+  }
+  function menConsistent(def, men) {
+    if (!def || def.kind === 'scrap') {
+      if (!def || def.kind !== 'scrap') return { ok: 1 };
+      var bad = [];
+      (men || []).forEach(function (f, i) {
+        var g = manLetter(f), want = (f && f.c2evSide === 'b') ? def.b : def.a;
+        if (g !== want) bad.push({ i: i, id: f && f.id, g: g, want: want });
+      });
+      return { ok: !bad.length, bad: bad };
+    }
+    var g = def.g, bad = [];
+    (men || []).forEach(function (f, i) {
+      if (manLetter(f) !== g) bad.push({ i: i, id: f && f.id, g: manLetter(f), want: g });
+    });
+    return { ok: !bad.length, bad: bad };
+  }
+  function abortSpawn(L, E, why) {
+    if (L) {
+      (L.men || []).forEach(function (f) { try { if (f && typeof g38tDrop === 'function') g38tDrop(f); } catch (e) {} });
+      if (L.civ && L.civ.el) { try { L.civ.el.remove(); } catch (eC) {} }
+    }
+    ev('world:turfev:reject:' + ((E && E.id) || '') + ':' + why);
+    return { ok: 0, why: why };
+  }
+  /* ---- wrap spawnEvent (c2x director + FFF_C2EV.force both go through IN) ---- */
+  if (IN.spawnEvent && !IN.spawnEvent._turfev) {
+    var sp0 = IN.spawnEvent;
+    IN.spawnEvent = function (E, opt) {
+      opt = opt || {};
+      aliasAll();
+      syncWonEx();
+      if (!E) return sp0.apply(this, arguments);
+      var x = (opt.at && opt.at[0] != null) ? opt.at[0] : E.x;
+      var y = (opt.at && opt.at[1] != null) ? opt.at[1] : E.y;
+      if (!opt.ignoreClear && eventBlockedAt(x, y)) return { ok: 0, why: 'taken' };
+      var keepG = expectedG(E);
+      if (keepG && !opt.ignoreClear) {
+        var pre = scrubScene(x, y, keepG, E.id, 'prespawn');
+        if (!pre.ok) return { ok: 0, why: 'protected' };
+      }
+      var res = sp0.apply(this, arguments);
+      if (!res || !res.ok) return res;
+      var L = res.live;
+      var chk = menConsistent(L && L.def || E, L && L.men);
+      if (!chk.ok) return abortSpawn(L, E, 'mixed:' + JSON.stringify(chk.bad));
+      if (keepG) {
+        var post = scrubScene((L.def && L.def.x) || x, (L.def && L.def.y) || y, keepG, E.id, 'postspawn');
+        if (!post.ok) return abortSpawn(L, E, 'protected');
+      }
+      ev('world:turfev:spawnok:' + E.id + ':' + ((L.men && L.men.length) || 0));
+      return res;
+    };
+    IN.spawnEvent._turfev = 1;
+    if (root.FFF_C2EV_IN) root.FFF_C2EV_IN.spawnEvent = IN.spawnEvent;
+  }
+  function dropBlockedLive(why) {
+    if (!IN.liveList) return 0;
+    syncWonEx();
+    var n = 0;
+    IN.liveList().forEach(function (L) {
+      if (!L || !L.def) return;
+      var x = L.def.x, y = L.def.y, g = expectedG(L.def);
+      if (eventBlockedAt(x, y)) {
+        try { IN.dropLive(L, 'taken'); n++; } catch (e) {}
+        return;
+      }
+      if (g) {
+        var hit = sceneForeign(x, y, g, L.id, SCENE_R);
+        if (hit.prot.length) { try { IN.dropLive(L, 'protected'); n++; } catch (e2) {} return; }
+        hit.loose.forEach(function (f) { dropFoe(f, why || 'tick'); });
+        var chk = menConsistent(L.def, L.men);
+        if (!chk.ok) { try { IN.dropLive(L, 'mixed'); n++; } catch (e3) {} }
+      }
+    });
+    return n;
+  }
+  if (typeof c2Frame === 'function' && !c2Frame._turfev) {
+    var fr0 = c2Frame, acc = 0;
+    c2Frame = function (dt) {
+      var r = fr0.apply(this, arguments);
+      try {
+        var t = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+        if (t - acc > 1000) { acc = t; dropBlockedLive('tick'); }
+      } catch (eT) { ev('world:turfev:err:tick:' + (eT && eT.message)); }
+      return r;
+    };
+    c2Frame._turfev = 1;
+  }
+  /* speaker / portrait: never fall back to a Punk name or fig for another gang */
+  function figOf(who) {
+    var id = who, bid = baseId(who), k;
+    if (typeof PT !== 'undefined' && PT) {
+      if (PT[id]) k = PT[id];
+      else if (PT[bid]) k = PT[bid];
+    }
+    if (!k) k = (id && IMG && (IMG[id + '_fig'] ? id + '_fig' : (IMG[bid + '_fig'] ? bid + '_fig' : null)));
+    if (!k) k = bid + '_fig';
+    /* refuse a punk portrait for a non-punk speaker */
+    if (bid && bid !== 'c2_punk' && k && /c2_punk|punkY/.test(String(k))) k = bid + '_fig';
+    return k;
+  }
+  function nameOf(who) {
+    var id = who, bid = baseId(who);
+    if (typeof NM !== 'undefined' && NM && NM[id]) return NM[id];
+    if (NM0[id]) return NM0[id];
+    if (typeof NM !== 'undefined' && NM && NM[bid]) return NM[bid];
+    if (NM0[bid]) return NM0[bid];
+    try {
+      var CH = root.ENGINE && root.ENGINE.chars && root.ENGINE.chars();
+      if (CH && CH[bid] && CH[bid].name) return CH[bid].name;
+    } catch (e) {}
+    return bid || id || '';
+  }
+  /* FFF_C2EV.force / .talk close over the pre-wrap spawnEvent; route them through IN. */
+  if (root.FFF_C2EV && !root.FFF_C2EV._turfevForce) {
+    root.FFF_C2EV.force = function (id, opt) {
+      var E = (root.FFF_C2EV.EV_BY || IN.EV_BY)[id];
+      return IN.spawnEvent(E, Object.assign({ force: 1, ignoreMax: 1, ignoreRegion: 1, ignoreCd: 1, ignoreDown: 1 }, opt || {}));
+    };
+    var talk0 = root.FFF_C2EV.talk;
+    root.FFF_C2EV.talk = function (id, variant) {
+      var L = IN.st().live[id];
+      if (!L) {
+        var r = IN.spawnEvent((root.FFF_C2EV.EV_BY || IN.EV_BY)[id], { force: 1, ignoreMax: 1, ignoreRegion: 1, ignoreCd: 1, ignoreDown: 1 });
+        L = r && r.live;
+      }
+      if (!L) return { ok: 0 };
+      return talk0.call(root.FFF_C2EV, id, variant);
+    };
+    root.FFF_C2EV._turfevForce = 1;
+  }
+  if (root.FFF_C2X_CHOICE && !root.FFF_C2X_CHOICE._turfev) {
+    var ch0 = root.FFF_C2X_CHOICE;
+    root.FFF_C2X_CHOICE = function (who, text, btns) {
+      var id = baseId(who) || who;
+      /* if a live harass/wall is talking, prefer that event's gang id when `who` is missing/wrong */
+      try {
+        var list = IN.liveList && IN.liveList(), i, L, st = IN.st && IN.st();
+        if (st && st.talking && list) {
+          for (i = 0; i < list.length; i++) if (list[i].id === st.talking) { L = list[i]; break; }
+          if (L && L.def && L.def.g && letOf(id) && letOf(id) !== L.def.g) id = ({ H: 'c2_hustler', P: 'c2_punk', R: 'c2_boso', S: 'c2_suit' })[L.def.g] || id;
+        }
+      } catch (eC) {}
+      var nm = nameOf(who && letOf(who) ? who : id);
+      var fig = figOf(who && letOf(who) ? who : id);
+      ev('world:turfev:choice:' + id + ':' + nm + ':' + fig);
+      var q = /^<(p|div)\b/.test(text) ? text : '\u201c' + text + '\u201d';
+      if (typeof dialog === 'function') {
+        dialog('<div class="sh"><b class="snm">' + nm + '</b></div><div class="tw"><p class="q">' + q + '</p></div>', btns, fig, { choice: 1, speaker: 1, name: nm });
+        return;
+      }
+      return ch0.call(this, id, text, btns);
+    };
+    root.FFF_C2X_CHOICE._turfev = 1;
+  }
+  root.FFF_TURFEV = {
+    v: 1, SCENE_R: SCENE_R, baseId: baseId, letOf: letOf, facOf: facOf, ownFac: ownFac,
+    eventBlockedAt: eventBlockedAt, zoneInfo: zoneInfo, syncWonEx: syncWonEx,
+    scrubScene: scrubScene, menConsistent: menConsistent, dropBlockedLive: dropBlockedLive,
+    nameOf: nameOf, figOf: figOf, letterForFac: letterForFac
+  };
+  ev('world:turfev:ready');
+  } catch (eAll) { try { ev('world:turfev:err:init:' + (eAll && (eAll.stack || eAll.message))); } catch (e2) {} }
+})(window);
+
 /* v6.5.66 FFF_NALLEY: Nails alley gym-exit spawn + handshake cine (Erik t610u / t611u).
  * After Four Corners, every border (including X2, the west-side Nails alley) can start as soon
  * as you walk up. After a won clash the backed spokesman stays, walks to Ryo, offers a hand,
