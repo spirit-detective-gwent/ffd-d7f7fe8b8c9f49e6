@@ -82,6 +82,10 @@ async def t_static():
     ok('no stale "fires twice / no recharge" text outside the generated HH_BANTER line', 'fires twice' not in html and 'no recharge' not in bl.lower() and 'Special twice' not in bl)
     ok('description updated in the cheat pocket', 'Once per match, fire your SUPER before the bar is full' in blk)
     ok('big HH_BANTER line untouched (override block instead)', 'HH_BANTER_PATCH' in blk)
+    ok('cheat registry is a mergeable table on root.HH_CHEATS (later cheats add an entry)', 'root.HH_CHEATS = root.HH_CHEATS || {}' in blk and 'if (!HH_CHEATS.dbl)' in blk)
+    ok('CHEAT ACQUIRED card and Cartridge Case tiles are generic over the registry', 'function hhCheatCard' in blk and 'function hhCaseTiles' in blk and 'function hhCart' in blk)
+    ok('glitch-flicker tell is a shared cheatTell (fighter IIFE) exported on FFF_CHEATS.tell', 'function cheatTell' in html and 'FFF_CHEATS.tell = cheatTell' in html)
+    ok('FFF_HH exports CHEATS, cheatCard, cart, tell', 'cheatCard: hhCheatCard' in blk and 'CHEATS: HH_CHEATS' in blk)
 
 async def t_banter(pg):
     b = await J(pg, "JSON.stringify(FFF_HH.banter())"); g = json.dumps({k: v['glitch'] for k, v in b.items()})
@@ -271,6 +275,30 @@ async def t_persist(pg):
     await card_choose(pg, 'Load into Handheld')
     ok('NG+ run: loaded from the card', (await J(pg, "FFF_HH.S().cOn")) == 'dbl')
 
+RW_ENTRY = "{n:'REWIND',fx:'When you would lose, rewind the cabinet and rematch from full health — once.',how:'Once per tournament run · outside, once per session · at KO',cd:'KO · RW',body:'When you would lose, rewind the cabinet and rematch from full health.',won:'Won from Kurosawa Jun.',lock:'An arcade tournament prize, later.',mark:'RW'}"
+async def t_generic(pg):
+    """The registry, card, case, and tell must work for a later cheat (tourney REWIND) without editing this branch's menus."""
+    api = await J(pg, "JSON.stringify((function(){var C=window.FFF_CHEATS||{},H=window.FFF_HH||{},T=window.HH_CHEATS||{};return {hasT:!!(T.dbl&&T.dbl.n==='DOUBLE SHOT'&&T.dbl.fx&&T.dbl.how),same:T===H.CHEATS&&T===C.CHEATS,card:typeof H.cheatCard==='function'&&typeof C.hhCheatCard==='function',tell:typeof C.tell==='function'&&typeof H.tell==='function',cart:typeof H.cart==='function'&&/<svg/.test(H.cart('B A')||'')} })())")
+    ok('runtime API: one shared HH_CHEATS table, card + tell + cart exported on FFF_HH and FFF_CHEATS', api and api.get('hasT') and api.get('same') and api.get('card') and api.get('tell') and api.get('cart'), api)
+    await J(pg, "(function(){try{phClose()}catch(e){}try{gfindClose()}catch(e2){}window.HH_CHEATS.rw="+RW_ENTRY+";var h=FFF_HH.S();h.cheats=h.cheats||{};h.cheats.rw=0;return 1})()")
+    await J(pg, "pause('hh');1"); await pg.wait_for_timeout(600)
+    await tap_btn(pg, '#wpause .ph-tabs button', 'Cheats'); await pg.wait_for_timeout(500)
+    locked = await J(pg, "JSON.stringify((function(){var p=document.getElementById('wpause'), rw=p&&p.querySelector('[data-v=rw]');return {body:p?p.innerText:'',rwBtn:!!rw,prize:/arcade tournament prize/.test(p?p.innerText:'')}})())")
+    ok('unown REWIND (registry only) shows the locked prize tile, not a load button', locked and locked['prize'] and not locked['rwBtn'] and 'DOUBLE SHOT' in (locked['body'] or ''), locked)
+    await J(pg, "(function(){FFF_HH.S().cheats.rw=1;try{phClose()}catch(e){}pause('hh');return 1})()"); await pg.wait_for_timeout(600)
+    await tap_btn(pg, '#wpause .ph-tabs button', 'Cheats'); await pg.wait_for_timeout(500)
+    owned = await J(pg, "JSON.stringify((function(){var p=document.getElementById('wpause'), rw=p&&p.querySelector('button[data-v=rw]'), dbl=p&&p.querySelector('button[data-v=dbl]');return {body:p?p.innerText:'',rw:!!rw,dbl:!!dbl,rwN:rw?rw.querySelector('b')&&rw.querySelector('b').textContent:'',load:/Load into Handheld/.test(rw&&rw.textContent||'')}})())")
+    ok('owned REWIND appears in the Cartridge Case beside Double Shot, with Load into Handheld', owned and owned['rw'] and owned['dbl'] and owned['rwN']=='REWIND' and owned['load'] and 'DOUBLE SHOT' in (owned['body'] or ''), owned)
+    await J(pg, "(function(){try{phClose()}catch(e){}FFF_HH.cheatCard('rw');return 1})()"); await pg.wait_for_timeout(500)
+    c = await card(pg)
+    ok('CHEAT ACQUIRED card is generic: REWIND name, one-line effect, Load/Save buttons, cartridge stamp', c and c['tag']=='CHEAT ACQUIRED' and c['name']=='REWIND' and 'rewind the cabinet' in (c['fx'] or '').lower() and c['btns']==['Load into Handheld','Save to Cartridge Case'] and c['svg'] and 'tournament' in (c['hint'] or '').lower() and 'DOUBLE SHOT' in (c['hint'] or ''), c)
+    await pg.screenshot(path=SHOTS + '/cheat_registry_rewind_card.png')
+    await card_choose(pg, 'Load into Handheld')
+    ok('Load into Handheld equips the one slot with the new cheat (replaces Double Shot)', (await J(pg, "FFF_HH.S().cOn"))=='rw' and (await J(pg, "FFF_HH.S().cheats.rw===1&&FFF_HH.S().cheats.dbl===1")))
+    paint = await J(pg, "JSON.stringify((function(){var c=document.createElement('canvas');c.width=200;c.height=200;var g=c.getContext('2d');g.fillStyle='#112233';g.fillRect(0,0,200,200);FFF_CHEATS.tell(g,{x:100,y:160,ai:1,glT:0},0.3,{k:1,label:'REWIND',flicker:true,col:'#ff5ac8'});var d=g.getImageData(0,0,200,200).data,n=0;for(var i=0;i<d.length;i+=4) if(d[i]!==0x11||d[i+1]!==0x22||d[i+2]!==0x33) n++; return {n:n,ok:n>20}})())")
+    ok('generic tell accepts an explicit k + label (the hook REWIND will use) and paints', paint and paint.get('ok'), paint)
+    await J(pg, "(function(){delete window.HH_CHEATS.rw;var h=FFF_HH.S();delete h.cheats.rw;if(h.cOn==='rw')h.cOn='dbl';try{gfindClose()}catch(e){}try{phClose()}catch(e2){}return 1})()")
+
 async def main():
     port = serve(ROOT)
     await t_static()
@@ -284,6 +312,7 @@ async def main():
         await t_story(pg)
         await t_confront(pg)
         await t_persist(pg)
+        await t_generic(pg)
         ok('no page errors', not errs, errs[:3])
         await b.close()
     bad = [n for n, c in R if not c]; print('\n%d checks, %d FAIL' % (len(R), len(bad))); [print('  FAIL', n) for n in bad]
