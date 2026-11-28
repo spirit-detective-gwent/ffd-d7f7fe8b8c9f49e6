@@ -40,6 +40,7 @@
   ryo_act (12-pose sheet) and ryo_ds (night scene) done as edits. 8.7 MB in cbsets/yankii (lazy, only when equipped).
   Known: Ryo's back kanji differ between the 3 ryo_back sheets (tiny on the board).
 
+- suit: 22 stills + 18 clips (ryo_down needed an image-1-only edit; with the anchor as image 2 it kept returning a standing pose).
 - yankiil: 22 stills + 18 clips. Sets 2-8 use setpairs.py: two 16:9 source sheets stacked into one square edit
   (20 pair edits + 9 singles = 29 generations per set instead of 48), then cut back to the source geometry so the
   same fitters run unchanged. ryo_ds: Aoi in the background stays in her default uniform (it is the source scene).
@@ -47,5 +48,5 @@
 ## Not done / next
 - Yankii kneel (Ryo + Aoi) added (18 cb_ keys now); Aoi yankii stills re-fitted without holes() (white blouse was being
   punched as 'background pockets').
-- Sets 2-8: yankiil done; suit IN PROGRESS (stills committed; clips next); kitsune, hoodie, yuhappi, rider, nightrun next.
+- Sets 2-8: yankiil, suit done; kitsune IN PROGRESS; kitsune, hoodie, yuhappi, rider, nightrun next.
 - Tools: tools/cardsets/redraw/ (fitsheets.py, stills.py, wire.py, yk.py, wire_yk.py, perf_rd.py, verify_rd.py).
