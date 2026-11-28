@@ -19142,7 +19142,7 @@ var GRD_T = { sp: 58, pause: 1.3, look: 0.5, turn: 0.55, t: 0.55, carryR: 1.25, 
     + '.fslotring{position:absolute;width:76px;height:34px;margin:-17px 0 0 -38px;border-radius:50%;border:3px dashed rgba(255,255,255,.0);pointer-events:none;z-index:99;opacity:0;transition:opacity .2s}'
     + '.fslotring.on{opacity:1}.fslotring.ok{border-color:#7be07b;box-shadow:0 0 10px rgba(123,224,123,.6)}.fslotring.no{border-color:#e85a5a;box-shadow:0 0 10px rgba(232,90,90,.5)}'
     + '.fkick{animation:fkick .75s cubic-bezier(.2,.6,.4,1) forwards;pointer-events:none}@keyframes fkick{0%{translate:0 0;rotate:0deg;opacity:1}60%{translate:var(--kx,-120px) -70px;rotate:-260deg;opacity:1}100%{translate:calc(var(--kx,-120px)*1.6) -20px;rotate:-400deg;opacity:0}}'
-    + '.fldlap.fslow{filter:saturate(.55) brightness(.92)}.fldlap.fslow::after{content:"";position:absolute;left:50%;top:-14px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#fff;border:2px solid #1c1622;box-shadow:inset 0 0 0 3px #6fb6e8}';
+    + '.fldlap.fslow{filter:saturate(.55) brightness(.92)}.fldlap.fslow::after{content:"";position:absolute;left:50%;top:-14px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#fff;border:2px solid #1c1622;box-shadow:inset 0 0 0 3px #6fb6e8}.flever{position:absolute;pointer-events:none;z-index:120}.flever .fl-back{position:absolute;inset:0;background:linear-gradient(#efe4d0,#e6d4b8);border-radius:4px}.flever .fl-house{position:absolute;left:18%;right:18%;bottom:8%;height:42%;background:linear-gradient(#9aa3ad,#6d7680);border:2px solid #2a3036;border-radius:3px;box-shadow:inset 0 1px 0 #c5ccd3}.flever .fl-stem{position:absolute;left:50%;bottom:38%;width:5px;height:44%;margin-left:-2px;background:#2a3036;border-radius:2px;transform-origin:50% 100%;transform:rotate(10deg);transition:transform .18s linear}.flever .fl-knob{position:absolute;left:50%;top:8%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#e23b3b;border:2px solid #2a3036;box-shadow:0 0 6px #e23b3b;transition:background .18s linear,box-shadow .18s linear,top .18s linear,left .18s linear}.flever.fl-pulled .fl-stem{transform:rotate(-62deg)}.flever.fl-pulled .fl-knob{top:28%;left:22%;background:#ffd44a;box-shadow:0 0 10px #ffd44a}.flever.fl-cool .fl-stem{transform:rotate(-62deg)}.flever.fl-cool .fl-knob{top:28%;left:22%;background:#7a7a7a;box-shadow:none;filter:grayscale(1)}.flever.fl-done{opacity:.45;filter:grayscale(.8)}';
   document.head.appendChild(st); })();
 /* the cone is a bitmap drawn once (half resolution, cached per reach + colour): moving / turning it is a compositor-only transform */
 var GRD_IMG = {};
@@ -19411,12 +19411,12 @@ var FLDG = {
     spots: [{ id: 'notes', r: [160, 40, 360, 140], at: [260, 200], face: 3 }],
     vend: [['f1', 'soda', 420, 300], ['f2', 'food', 505, 300]], kit: { id: 'kitF', r: [746, 150, 852, 300], at: [800, 335], give: ['gauze'] }, foes: [] },
   track: { n: 'Storehouse \u00b7 Outdoor Track', pic: [1280, 720], s: 1.2, plan: [1, -1.1, 2, -0.1],
-    open: [[80, 140, 1200, 670]], block: [[1045, 515, 1155, 645]],
+    open: [[80, 140, 1200, 670]], block: [], /* v6568-bando: old accessory crate at SE grass removed (t732u); cap still drops from beating Bando */
     doors: { gS: { r: [581, 625, 694, 715], at: [637, 650], land: [637, 585, 3], to: 'lockers:gN' }, gE: { r: [1205, 380, 1265, 510], at: [1180, 445], to: 'booth:gW' } },
     spots: [{ id: 'warm', r: [200, 500, 280, 560], at: [240, 580], face: 3 },
       { id: 'slot0', r: [250, 350, 310, 410], at: [280, 430], face: 3 }, { id: 'slot1', r: [610, 170, 670, 230], at: [640, 250], face: 3 }, { id: 'slot2', r: [970, 350, 1030, 410], at: [1000, 430], face: 3 }], foes: [] },
   /* GGD-89 (v6.5.66): four more rooms. The hurdles now live in the Cage / Showers / Trainer, each guarded by 2-3 roamers
-   * (t587u/t588u: library rule, beaten = gone for the main quest via S.f; a kicked hurdle back in the Cage never respawns them). The Timing Booth lever slows Bando for one lap. */
+   * (t587u/t588u: library rule, beaten = gone for the main quest via S.f; a kicked hurdle back in the Cage never respawns them). The Timing Booth lever slows Bando for a few seconds (reusable, with a cooldown). */
   cage: { n: 'Storehouse \u00b7 Equipment Cage', pic: [1152, 864], s: 1.0, plan: [0, 1, 1, 2],
     open: [[100, 155, 1050, 785]], block: [[150, 196, 420, 262], [480, 200, 640, 252], [740, 206, 880, 270], [150, 690, 360, 750]],
     doors: { gE: { r: [1055, 330, 1125, 562], at: [1032, 450], to: 'bay:gW' } },
@@ -19495,7 +19495,7 @@ function fldEntryScene(o) { o = o || {}; if (W.fldEntOn) return; if (!fldEntryPe
     setTimeout(function () { var n = F.length; F.forEach(function (f, i) { var side = n > 1 ? (i ? 1 : -1) : 0, tx = r.x + side * 34, ty = Math.max(40, r.y - 70 + Math.abs(side) * 6);
       if (f.s.x > r.x + 40 && n === 1) tx = r.x + 30; ev('world:field:entry:walk:' + f.key); actTo(f.s, tx, ty, 150 + i * 12, go); }); }, 520); };
   if (o.short) confront(); else scene(null, FLD_ARR, function () { ev('world:field:arrive:end');
-    try { helpTip('fielddg', { t: 'Sports Storehouse', h: '<p><b>Bando</b> is lapping a crack on the Outdoor Track. Do not chase him.</p><p>Find three <b>hurdles</b>: the <b>Equipment Cage</b>, the <b>Showers</b> and the <b>Trainer\u2019s Room</b>. Lift one, carry it to a <b>lane mark</b> on the track. No running; a fight knocks it back.</p><p>Set a hurdle only while Bando is on the <b>far side</b> of the oval, or he kicks it back to the Cage. The <b>Timing Booth</b> lever slows him for one lap.</p><p>The Coach\u2019s Office is a <b>safe room</b>.</p>' }); } catch (eT) {}
+    try { helpTip('fielddg', { t: 'Sports Storehouse', h: '<p><b>Bando</b> is lapping a crack on the Outdoor Track. Do not chase him.</p><p>Find three <b>hurdles</b>: the <b>Equipment Cage</b>, the <b>Showers</b> and the <b>Trainer\u2019s Room</b>. Lift one, carry it to a <b>lane mark</b> on the track. No running; a fight knocks it back.</p><p>Set a hurdle only while Bando is on the <b>far side</b> of the oval, or he kicks it back to the Cage. The <b>Timing Booth</b> lever slows him for a few seconds and comes back after a short wait.</p><p>The Coach\u2019s Office is a <b>safe room</b>.</p>' }); } catch (eT) {}
     confront(); }); }
 function fldEntBack(win, st) { var c = st && st.ctx; if (!c) return;
   if (win && !st.escaped) { if (c.fldEnt || (fldEntryPend() && !fldEntFoes().length)) fldEntDone(); return; }
@@ -19514,7 +19514,7 @@ function fldPop() { var I = W.inside, D = INT[I.id], k = D.field, R = FLDG[k], S
   if (k === 'track') {
     if (!b && !S.e.crash && !S.e.bond) { var s = fldMkBando('fldlap'); s.runK = 1; /* the same oval, before and after the third hurdle */
       var a0 = lw(R, [920, 380]); s.x = a0[0]; s.y = a0[1]; place(s, 0); W.fldLap = { s: s, t: 0, cx: lw(R, [640, 380])[0], cy: lw(R, [640, 380])[1], rx: 360 * R.s, ry: 160 * R.s, keep: fldOpen() ? 1 : 0 }; W.libN.bando = s;
-      if (S.e.slowArm && !fldOpen()) { S.e.slowArm = 0; save(); W.fldLap.slowTo = 1; s.el.classList.add('fslow'); ev('world:field:slow:start'); } fldRings(); }
+      fldSlowTick(); fldRings(); }
     else if (!b && S.e.crash && !S.e.bond) fldKneelMid();
     else if (!b && fldOpen()) { var a = lw(R, FLDP.track[0].at), s2 = fldMkBando('dgrelay'); s2.x = a[0]; s2.y = a[1]; place(s2, 0); waddle(s2, 0, Math.PI); W.dgRelay = s2; W.libN.bando = s2; }
     else if (dgRefilled('field')) { /* v5.3 #11: Bando has left the refilled field */ }
@@ -19525,7 +19525,7 @@ function fldPop() { var I = W.inside, D = INT[I.id], k = D.field, R = FLDG[k], S
   (R.vend || []).forEach(function (v) { var X = v[2] * R.s, Y = v[3] * R.s, e = document.createElement('i'), left = fldVmLeft(v[0]);
     e.className = 'wvend in' + (v[1] === 'food' ? ' food' : '') + (left ? '' : ' empty'); e.dataset.lv = v[0]; e.style.backgroundImage = 'url(' + IMG.vend + ')'; e.style.left = X + 'px'; e.style.top = (Y - 6) + 'px'; e.style.zIndex = 100 + Math.round(Y); layer.appendChild(e); W.ints.push({ el: e }); });
   if (R.kit && !fldKitDone(R.kit.id)) { var kr = lr(R, R.kit.r); W.libKit = libProp('dl_kit', (kr[0] + kr[2]) / 2, kr[1] + (kr[3] - kr[1]) * 0.62, 46, 40, 'lkit'); }
-  fldPlaques(k); fldCarryEl(); fldHud(); ev('world:dg:pop:' + I.id + ':' + W.dgF.length); }
+  fldPlaques(k); fldCarryEl(); fldHud(); if (k === 'booth') { fldLeverEl(); fldLeverPaint(); } ev('world:dg:pop:' + I.id + ':' + W.dgF.length); }
 function fldPlaques(k) { var R = FLDG[k]; Object.keys(R.doors).forEach(function (d) { var to = R.doors[d].to; if (!to || !FLDG[to.split(':')[0]].safe) return; var r = lr(R, R.doors[d].r), e = document.createElement('i'); e.className = 'lplaq'; e.textContent = 'SAFE ROOM';
   var cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2 - 60; e.style.left = cx + 'px'; e.style.top = cy + 'px'; e.style.zIndex = 99; layer.appendChild(e); W.ints.push({ el: e }); }); }
 function hurdleSvg() { return '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="14" width="16" height="3" rx="1" fill="#c98a4a" stroke="#1c1622" stroke-width="1.2"/><rect x="3" y="4" width="3" height="11" fill="#e8c35a" stroke="#1c1622" stroke-width="1"/><rect x="14" y="4" width="3" height="11" fill="#e8c35a" stroke="#1c1622" stroke-width="1"/><rect x="3" y="3" width="14" height="3" rx="1" fill="#d8323a" stroke="#1c1622" stroke-width="1"/></svg>'; }
@@ -19548,9 +19548,10 @@ function fldPlace(slot) { var k = W.carry, S = fldS(); if (!k || k.indexOf('h:')
   else if (n === 1) scene(null, FLD_SC.leap); /* surprise: he leaps the first hurdle */
   else scene(null, [['', '<p class="dim">Hurdle set. He weaves past. (' + n + '/3)</p>'], ['aoi', 'One more mark. Then he has nowhere to run.', { mood: 'neutral' }]]); }
 /* ---- GGD-89 Lane fee (v6.5.66). A hurdle may only be set while Bando is on the far side of the oval. Set it while he is near and he
- * kicks it back to the Equipment Cage (one-shot CSS flight, no loop). The Timing Booth lever (one use) slows his next lap: the lap rate
- * in fldFrame is scaled, nothing else runs. Slot rings show ok / not now only while a hurdle is carried, updated inside the lap block. */
-var FLD_FEE = { near: 100, slow: 0.45 };
+ * kicks it back to the Equipment Cage (one-shot CSS flight, no loop). The Timing Booth lever (reusable, with a cooldown) slows him for a few seconds: the lap rate
+ * in fldFrame is scaled by FLD_FEE (lap rate, slow mul, duration, cooldown). Slot rings show ok / not now only while a hurdle is carried, updated inside the lap block.
+ * v6568-bando (t730u/t733u): faster lap so the lever is needed; reusable lever, timestamps in fldFrame, no new loop. */
+var FLD_FEE = { near: 100, lap: 0.85, slow: 0.45, slowDur: 3.5, cool: 5 };
 function fldSlotAng(id) { var R = FLDG.track, sp = (R.spots || []).find(function (q) { return q.id === id; }), lap = W.fldLap; if (!sp || !lap) return 0;
   var c = lw(R, [(sp.r[0] + sp.r[2]) / 2, (sp.r[1] + sp.r[3]) / 2]); return Math.atan2((c[1] - lap.cy) / (lap.ry * 0.85), (c[0] - lap.cx) / lap.rx); }
 function fldFeeOk(id) { var lap = W.fldLap; if (!lap || !lap.s || lap.postBond || W.fldCine || fldOpen() || beaten('mb_field')) return true;
@@ -19567,8 +19568,34 @@ function fldKick(slot, id) { var S = fldS(), lap = W.fldLap, first = !S.e.kick; 
   if (lap && lap.s && typeof bubbleOn === 'function') bubbleOn(lap.s, '!');
   if (typeof tagsBuild === 'function') tagsBuild();
   if (first) scene(null, FLD_SC.kick); else comment(FLD_SC.kick2); }
-function fldLever() { var S = fldS(); if (beaten('mb_field') || fldOpen()) { scene(null, FLD_SC.lever_done); return; } if (S.e.lever) { comment(FLD_SC.lever_used); return; }
-  S.e.lever = 1; S.e.slowArm = 1; save(); AU.play('place', { gain: 0.8 }); ev('world:field:lever'); if (typeof tagsBuild === 'function') tagsBuild(); scene(null, FLD_SC.lever); }
+function fldNow() { return Date.now(); }
+function fldLeverReady() { var S = fldS(); if (beaten('mb_field') || fldOpen()) return 0;
+  if (S.e.slowArm) return 0; if (S.e.slowUntil && fldNow() < S.e.slowUntil) return 0; if (S.e.leverReady && fldNow() < S.e.leverReady) return 0; return 1; }
+function fldSlowOn() { var S = fldS(); return !!(S.e.slowUntil && fldNow() < S.e.slowUntil); }
+function fldLeverSt() { var S = fldS(); if (beaten('mb_field') || fldOpen()) return 'done';
+  if (S.e.slowArm || fldSlowOn()) return 'pulled'; if (S.e.leverReady && fldNow() < S.e.leverReady) return 'cool'; return 'ready'; }
+function fldLeverEl() { if (fldRoom() !== 'booth') return null; var e = W.fldLevEl;
+  if (!e || !e.parentNode) { var R = FLDG.booth, r = lr(R, [920, 40, 1000, 155]); e = document.createElement('i'); e.className = 'flever fl-ready';
+    e.innerHTML = '<i class="fl-back"></i><i class="fl-house"></i><i class="fl-stem"></i><i class="fl-knob"></i>';
+    e.style.left = r[0] + 'px'; e.style.top = r[1] + 'px'; e.style.width = (r[2] - r[0]) + 'px'; e.style.height = (r[3] - r[1]) + 'px';
+    (typeof layer !== 'undefined' && layer ? layer : (document.getElementById('world') || document.body)).appendChild(e); W.ints.push({ el: e }); W.fldLevEl = e; }
+  return e; }
+function fldLeverPaint() { var e = (fldRoom() === 'booth') ? fldLeverEl() : (W.fldLevEl && W.fldLevEl.parentNode ? W.fldLevEl : null); if (!e) return;
+  var st = fldLeverSt(); if (e.dataset.st !== st) { e.dataset.st = st; e.className = 'flever fl-' + st; } }
+function fldSlowTick() { var S = fldS(), now = fldNow(), lap = W.fldLap, ch = 0;
+  if (S.e.slowArm && lap && lap.s && !fldOpen() && !beaten('mb_field')) { S.e.slowArm = 0; S.e.slowUntil = now + FLD_FEE.slowDur * 1000; S.e.leverReady = S.e.slowUntil + FLD_FEE.cool * 1000; save(); ev('world:field:slow:start'); ch = 1; }
+  var on = fldSlowOn();
+  if (lap && lap.s && lap.s.el) { var has = lap.s.el.classList.contains('fslow');
+    if (on && !has) { lap.s.el.classList.add('fslow'); ch = 1; }
+    if (!on && has) { lap.s.el.classList.remove('fslow'); ev('world:field:slow:end'); ch = 1; } }
+  var st = fldLeverSt(); if (W.fldLevSt !== st) { W.fldLevSt = st; ch = 1; ev('world:field:lever:st:' + st); }
+  if (ch) { fldLeverPaint(); if (typeof tagsBuild === 'function') tagsBuild(); }
+  return on; }
+function fldLever() { var S = fldS(); if (beaten('mb_field') || fldOpen()) { scene(null, FLD_SC.lever_done); return; }
+  if (!fldLeverReady()) { if (S.e.slowArm || fldSlowOn()) comment(FLD_SC.lever_used); else comment(FLD_SC.lever_cool); return; }
+  var n = S.e.leverN | 0; S.e.leverN = n + 1; S.e.lever = 1; S.e.slowArm = 1; save(); AU.play('place', { gain: 0.8 }); ev('world:field:lever');
+  fldLeverPaint(); if (typeof tagsBuild === 'function') tagsBuild(); fldSlowTick();
+  if (!n) scene(null, FLD_SC.lever); else comment(FLD_SC.lever2); }
 /* v4.70 Hold #10: a set hurdle stands on its lane mark at once (one prop per slot, never duplicated) */
 function fldSlotProp(id) { var R = FLDG.track, sp = (R.spots || []).find(function (q) { return q.id === id; }); if (!sp || fldRoom() !== 'track') return null;
   var L = typeof layer !== 'undefined' && layer ? layer : document; if (L.querySelector('.fhurdle[data-sl="' + id + '"]')) return null;
@@ -19679,7 +19706,7 @@ function fldArrive(k) { var S = fldS(), b = beaten('mb_field');
   if (S.e[k]) return; S.e[k] = 1; save();
   if (k === 'bay' && !S.e.entry && !b) return;
   var L = FLD_SC['in_' + k], after = null; if (!L) return;
-  if (k === 'bay') after = function () { helpTip('fielddg', { t: 'Sports Storehouse', h: '<p><b>Bando</b> is lapping a crack on the Outdoor Track. Do not chase him.</p><p>Find three <b>hurdles</b>: the <b>Equipment Cage</b>, the <b>Showers</b> and the <b>Trainer\u2019s Room</b>. Lift one, carry it to a <b>lane mark</b> on the track. No running; a fight knocks it back.</p><p>Set a hurdle only while Bando is on the <b>far side</b> of the oval, or he kicks it back to the Cage. The <b>Timing Booth</b> lever slows him for one lap.</p><p>The Coach\u2019s Office is a <b>safe room</b>.</p>' }); };
+  if (k === 'bay') after = function () { helpTip('fielddg', { t: 'Sports Storehouse', h: '<p><b>Bando</b> is lapping a crack on the Outdoor Track. Do not chase him.</p><p>Find three <b>hurdles</b>: the <b>Equipment Cage</b>, the <b>Showers</b> and the <b>Trainer\u2019s Room</b>. Lift one, carry it to a <b>lane mark</b> on the track. No running; a fight knocks it back.</p><p>Set a hurdle only while Bando is on the <b>far side</b> of the oval, or he kicks it back to the Cage. The <b>Timing Booth</b> lever slows him for a few seconds and comes back after a short wait.</p><p>The Coach\u2019s Office is a <b>safe room</b>.</p>' }); };
   libPend(function () { scene(null, L, after); }); }
 /* surprise: first track visit — Bando blurs past; camera pans with him; Aoi: don't chase */
 function fldSurprise() { var R = FLDG.track, S = fldS(); W.dlg = true; W.path = []; ev('world:field:surprise');
@@ -19705,8 +19732,8 @@ function fldExitPort() { var goOut = function () { W.dlg = true; ev('world:field
   fldPortAsk(goOut); }
 function fldFrame(dt) { if (!fldRoom()) return; if (W.fldEntArm === 2 && !W.fldEntOn && !W.dlg && !W.busy && !W.dgFight && W.ryo && fldRoom() === 'bay') { var nr = fldEntFoes().some(function (f) { return Math.hypot(f.s.x - W.ryo.x, f.s.y - W.ryo.y) < FLD_ENT.near; }); if (nr) fldEntryScene({ short: 1 }); } var lap = W.fldLap; var lapOk = lap && lap.s && lap.s.el && lap.s.el.parentNode && !beaten('mb_field') && (!fldOpen() || lap.keep || lap.postBond);
   if (lapOk && !W.fldCine) {
-    lap.t += (dt || 0.016) * 0.38 * (lap.slowTo != null ? FLD_FEE.slow : 1); if (lap.slowTo != null && lap.t >= lap.slowTo) { lap.slowTo = null; lap.s.el.classList.remove('fslow'); ev('world:field:slow:end'); } var ang = lap.t * Math.PI * 2; fldRingTick(); lap.s.runK = 1; lap.s.x = lap.cx + Math.cos(ang) * lap.rx; lap.s.y = lap.cy + Math.sin(ang) * lap.ry * 0.85;
-    place(lap.s, 0); waddle(lap.s, 28, ang + Math.PI / 2);
+    var slow = fldSlowTick(); var ox = lap.s.x, oy = lap.s.y; lap.t += (dt || 0.016) * FLD_FEE.lap * (slow ? FLD_FEE.slow : 1); var ang = lap.t * Math.PI * 2; fldRingTick(); lap.s.runK = 1; lap.s.x = lap.cx + Math.cos(ang) * lap.rx; lap.s.y = lap.cy + Math.sin(ang) * lap.ry * 0.85;
+    var moved = Math.hypot(lap.s.x - ox, lap.s.y - oy); place(lap.s, 0); waddle(lap.s, moved, ang + Math.PI / 2);
     if (lap.postBond && lap.stopAt && lap.t >= (lap.minT || 0.5)) {
       var dd = Math.hypot(lap.s.x - lap.stopAt[0], lap.s.y - lap.stopAt[1]);
       if (dd < 36 || lap.t > 1.35) { lap.s.x = lap.stopAt[0]; lap.s.y = lap.stopAt[1]; place(lap.s, 0); var cb = lap.onStop; lap.onStop = null; W.fldLap = null; if (cb) cb(); return; }
@@ -19720,13 +19747,13 @@ function fldTags(id, D) { var k = D.field, S = fldS(), out = [], b = beaten('mb_
     if (s.id === 'warm' && !b) return; if (/^kit/.test(s.id) && fldKitDone(s.id)) return;
     if (s.id === 'hurdle' && (S.hr[k] || S.kick[k] || b || W.carry)) return;
     if (/^hk_/.test(s.id)) { var hid = s.id.slice(3); if (!S.kick[hid] || S.hr[hid] || b || W.carry) return; out.push({ key: id + ':' + s.id, lab: 'Lift', x: (s.r[0] + s.r[2]) / 2, y: s.r[1] - 4, below: false, ax: s.at[0], ay: s.at[1], R: LIB_OBJ_R, obj: s.r, act: { int: s.id, face: s.face, id: 'int:' + s.id } }); return; }
-    if (s.id === 'lever' && (b || S.e.lever)) return;
+    if (s.id === 'lever' && (b || fldOpen())) return;
     if (/^slot/.test(s.id)) { if (b || S.sl[s.id] || !W.carry) return; out.push({ key: id + ':' + s.id, lab: 'Set', x: (s.r[0] + s.r[2]) / 2, y: s.r[1] - 4, below: false, ax: s.at[0], ay: s.at[1], R: 70, cls: ' srch', obj: s.r, act: { int: s.id, face: s.face, id: 'int:' + s.id } }); return; }
     out.push({ key: id + ':' + s.id, lab: s.vm ? (s.vm === 'soda' ? 'Get drink' : 'Get food') : s.id === 'hurdle' ? 'Lift' : s.id === 'warm' ? 'Warm-up' : s.id === 'lever' ? 'Pull' : 'Look', x: (s.r[0] + s.r[2]) / 2, y: s.r[1] - 4, below: false, ax: s.at[0], ay: s.at[1], R: s.vm ? TAG_R.vm : LIB_OBJ_R, vm: !!s.vm, obj: s.r, floor: s.fl ? 1 : 0, flr: s.fl ? 1 : 0, cls: s.fl ? ' flr' : '', act: { int: s.id, face: s.face, id: 'int:' + s.id } }); });
   if (k === 'track' && b && !(typeof dgRefilled === 'function' && dgRefilled('field'))) { var a = lw(FLDG.track, FLDP.track[0].at); out.push({ key: id + ':n:bando', lab: 'Talk', x: a[0], y: a[1] - SPH * 1.05 - 4, below: false, ax: a[0], ay: a[1] + 80, R: 110, cls: '', fn: function () { scene(null, FLD_SC.bando2); } }); }
   if (typeof sqFieldSpikesTag === 'function') sqFieldSpikesTag(out, k); return out; }
 function fldSig() { var k = fldRoom(); if (!k) return ''; var S = fldS();
-  return ':field' + fldDone() + (W.carry || '-') + JSON.stringify(S.sl) + JSON.stringify(S.kick) + (S.e.lever ? 'L' : '') + (beaten('mb_field') ? 1 : 0) + Object.keys(S.kit).join(''); }
+  return ':field' + fldDone() + (W.carry || '-') + JSON.stringify(S.sl) + JSON.stringify(S.kick) + (fldLeverSt()) + (beaten('mb_field') ? 1 : 0) + Object.keys(S.kit).join(''); }
 function fldAct(a) { var k = fldRoom(); if (!k) return; if (FLDG[k].doors[a]) { fldDoor(a); return; }
   if (/^v_/.test(a)) { fldVend(a.slice(2)); return; } if (/^kit/.test(a)) { fldKit(a); return; }
   if (a === 'hurdle') { fldLift(k); return; } if (/^hk_/.test(a)) { fldLift(a.slice(3), 'cage'); return; } if (a === 'lever') { fldLever(); return; } if (a === 'look' && FLD_SC['l_' + k]) { scene(null, FLD_SC['l_' + k]); return; } if (/^slot/.test(a)) { fldPlace(a); return; }
@@ -19759,13 +19786,15 @@ var FLD_SC = {
   in_cage: [['', '<p class="dim">The Equipment Cage. Balls everywhere. One hurdle stands apart, humming.</p>']],
   in_showers: [['', '<p class="dim">The Showers. Every tap running cold. Wet footprints go round and round the drain.</p>']],
   in_trainer: [['', '<p class="dim">The Trainer\u2019s Room. Ice baths, long melted. Tape torn off in a hurry.</p>']],
-  in_booth: [['', '<p class="dim">The Timing Booth. The lap clock is a blur. Below the window, a lever: TRACK SPEED.</p>'], ['aoi', 'If he slows down, even for a lap, we can work with that.', { mood: 'neutral' }]],
+  in_booth: [['', '<p class="dim">The Timing Booth. The lap clock is a blur. Below the window, a lever: TRACK SPEED.</p>'], ['aoi', 'If he slows down, even for a few seconds, we can work with that. It comes back if you need it again.', { mood: 'neutral' }]],
   l_cage: [['', '<p class="dim">SIGN OUT GEAR. Every line says BANDO.</p>']],
   l_showers: [['', '<p class="dim">Four stalls. Every tap open. The drain gurgles in time with his steps.</p>']],
   l_trainer: [['', '<p class="dim">ICE 10 MIN. Somebody wrote under it: NO TIME.</p>']],
   l_booth: [['', '<p class="dim">Through the glass, the oval. A red blur, round and round. The lap clock can\u2019t keep up.</p>']],
-  lever: [['', '<p class="dim">The lever clunks down. Out on the track, a buzzer. The next lap will be slow.</p>'], ['aoi', 'One lap, Kazan. Make it count.', { mood: 'neutral' }]],
-  lever_used: [['ryo', 'It\u2019s stuck. One pull was all it had.', { mood: 'neutral' }]],
+  lever: [['', '<p class="dim">The lever clunks down. Out on the track, a buzzer. A few seconds. That is all.</p>'], ['aoi', 'Make them count, Kazan.', { mood: 'neutral' }]],
+  lever2: [['', '<p class="dim">The lever clunks down. A few seconds.</p>']],
+  lever_used: [['ryo', 'It\u2019s already down. Use the seconds you have.', { mood: 'neutral' }]],
+  lever_cool: [['ryo', 'It\u2019s still coming back. Wait for it.', { mood: 'neutral' }]],
   lever_done: [['', '<p class="dim">The lever is down. The track is quiet anyway.</p>']],
   kick: [['', '<p class="dim">He is on you in a breath. One kick, and the hurdle cartwheels off the lane.</p>'], ['bando', '{fast}Not in my lane, rookie.{/fast}', { mood: 'angry' }], ['', '<p class="dim">It clatters away toward the Equipment Cage.</p>'], ['aoi', 'Wait till he\u2019s on the far side. {slow}Then set it.{/slow}', { mood: 'neutral' }]],
   kick2: [['aoi', 'Too close. It\u2019s back in the Cage.', { mood: 'neutral' }]],
