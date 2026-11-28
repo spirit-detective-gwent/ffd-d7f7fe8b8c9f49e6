@@ -11,6 +11,11 @@ from pathlib import Path
 R = Path(__file__).resolve().parents[2]
 idx = R / 'index.html'
 mod = (R / 'tools/cardsets/cbsets.js').read_text(encoding='utf8')
+# baked set clips (tools/cardsets/cbclips.json, written by redraw/wire_set.py) into the CBCLIPS literal
+import json as _json, re as _re
+_cj = R / 'tools/cardsets/cbclips.json'
+_cb = _json.loads(_cj.read_text()) if _cj.exists() else {}
+mod = _re.sub(r'/\*CBCLIPS\*/.*?/\*CBCLIPS_END\*/', lambda m: '/*CBCLIPS*/' + _json.dumps(_cb, separators=(',', ':'), sort_keys=True) + '/*CBCLIPS_END*/', mod, flags=_re.S)
 s = idx.read_text(encoding='utf8')
 B, E = '/* FFF_CBSETS_BEGIN v6568-cardsets */\n', '\n/* FFF_CBSETS_END */\n'
 if B in s:

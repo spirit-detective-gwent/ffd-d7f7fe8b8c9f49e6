@@ -1,0 +1,81 @@
+{
+"cb_aoi_yankii_aoi_aura": {
+"b": "aoi_aura",
+"s": "cbsets/yankii/cb_aoi_yankii_aoi_aura.webp?v=rd6568"
+},
+"cb_aoi_yankii_aoi_back": {
+"b": "aoi_back",
+"m": "cbsets/yankii/cb_aoi_yankii_aoi_back_mob.webp?v=rd6568",
+"s": "cbsets/yankii/cb_aoi_yankii_aoi_back.webp?v=rd6568"
+},
+"cb_aoi_yankii_aoi_counter": {
+"b": "aoi_counter",
+"m": "cbsets/yankii/cb_aoi_yankii_aoi_counter_mob.webp?v=rd6568",
+"s": "cbsets/yankii/cb_aoi_yankii_aoi_counter.webp?v=rd6568"
+},
+"cb_aoi_yankii_aoi_flurry": {
+"b": "aoi_flurry",
+"m": "cbsets/yankii/cb_aoi_yankii_aoi_flurry_mob.webp?v=rd6568",
+"s": "cbsets/yankii/cb_aoi_yankii_aoi_flurry.webp?v=rd6568"
+},
+"cb_aoi_yankii_aoi_heal": {
+"b": "aoi_heal",
+"m": "cbsets/yankii/cb_aoi_yankii_aoi_heal_mob.webp?v=rd6568",
+"s": "cbsets/yankii/cb_aoi_yankii_aoi_heal.webp?v=rd6568"
+},
+"cb_aoi_yankii_aoi_kata": {
+"b": "aoi_kata",
+"m": "cbsets/yankii/cb_aoi_yankii_aoi_kata_mob.webp?v=rd6568",
+"s": "cbsets/yankii/cb_aoi_yankii_aoi_kata.webp?v=rd6568"
+},
+"cb_aoi_yankii_aoi_read": {
+"b": "aoi_read",
+"s": "cbsets/yankii/cb_aoi_yankii_aoi_read.webp?v=rd6568"
+},
+"cb_aoi_yankii_aoi_rising": {
+"b": "aoi_rising",
+"m": "cbsets/yankii/cb_aoi_yankii_aoi_rising_mob.webp?v=rd6568",
+"s": "cbsets/yankii/cb_aoi_yankii_aoi_rising.webp?v=rd6568"
+},
+"cb_aoi_yankii_aoi_slash": {
+"b": "aoi_slash",
+"m": "cbsets/yankii/cb_aoi_yankii_aoi_slash_mob.webp?v=rd6568",
+"s": "cbsets/yankii/cb_aoi_yankii_aoi_slash.webp?v=rd6568"
+},
+"cb_ryo_yankii_ryo_back": {
+"b": "ryo_back",
+"s": "cbsets/yankii/cb_ryo_yankii_ryo_back.webp?v=rd6568"
+},
+"cb_ryo_yankii_ryo_barrage": {
+"b": "ryo_barrage",
+"s": "cbsets/yankii/cb_ryo_yankii_ryo_barrage.webp?v=rd6568"
+},
+"cb_ryo_yankii_ryo_flamekick": {
+"b": "ryo_flamekick",
+"s": "cbsets/yankii/cb_ryo_yankii_ryo_flamekick.webp?v=rd6568"
+},
+"cb_ryo_yankii_ryo_haymaker": {
+"b": "ryo_haymaker",
+"s": "cbsets/yankii/cb_ryo_yankii_ryo_haymaker.webp?v=rd6568"
+},
+"cb_ryo_yankii_ryo_headbutt": {
+"b": "ryo_headbutt",
+"s": "cbsets/yankii/cb_ryo_yankii_ryo_headbutt.webp?v=rd6568"
+},
+"cb_ryo_yankii_ryo_heal": {
+"b": "ryo_heal",
+"s": "cbsets/yankii/cb_ryo_yankii_ryo_heal.webp?v=rd6568"
+},
+"cb_ryo_yankii_ryo_jab": {
+"b": "ryo_jab",
+"s": "cbsets/yankii/cb_ryo_yankii_ryo_jab.webp?v=rd6568"
+},
+"cb_ryo_yankii_ryo_summon": {
+"b": "ryo_summon",
+"s": "cbsets/yankii/cb_ryo_yankii_ryo_summon.webp?v=rd6568"
+},
+"cb_ryo_yankii_ryo_taunt": {
+"b": "ryo_taunt",
+"s": "cbsets/yankii/cb_ryo_yankii_ryo_taunt.webp?v=rd6568"
+}
+}

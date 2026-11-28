@@ -13,7 +13,7 @@ from post_yankii import cutout
 R = Path('/workspace/v6568/redraw'); OUT = R/'out'
 meta = json.load(open(R/'frames/meta.json')); plan = json.load(open(R/'strips/plan.json'))
 
-def holes(cut, src, tol=16, min_area=120):
+def holes(cut, src, tol=16, min_area=120, ring=None):
     """Clear enclosed background pockets (gray seen through FX loops / between limbs) that the
     corner flood can't reach: near-bg, low-saturation components of decent size."""
     from scipy import ndimage
@@ -24,7 +24,15 @@ def holes(cut, src, tol=16, min_area=120):
     lab, n = ndimage.label(near)
     if n:
         sizes = ndimage.sum(near, lab, range(1, n + 1))
-        keep = np.isin(lab, np.where(sizes >= min_area)[0] + 1)
+        ids = np.where(sizes >= min_area)[0] + 1
+        if ring is not None:  # uniform sets: white/light clothes make near-bg pockets inside the figure; a real
+            # background pocket is ringed by outline/FX (far from bg), a clothing pocket by more light cloth
+            d = np.linalg.norm(a - bg, axis=2); fg = o[:, :, 3] > 0; ok = []
+            for k in ids:
+                m = lab == k; r_ = ndimage.binary_dilation(m, iterations=4) & ~ndimage.binary_dilation(m, iterations=1) & fg
+                if r_.any() and np.median(d[r_]) >= ring: ok.append(k)
+            ids = np.array(ok, dtype=int)
+        keep = np.isin(lab, ids)
         keep = ndimage.binary_dilation(keep, iterations=1) & (np.linalg.norm(a - bg, axis=2) <= tol + 14)
         o[keep, 3] = 0
     return Image.fromarray(o)

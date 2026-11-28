@@ -22,9 +22,34 @@
     var a = altKey(ch, base);
     return a && hasImg(a) ? a : base;
   }
+  /* baked set clips: cbid -> {b: base clip id, s: sheet url, m: phone (mob) sheet url}. The CLIPS entry is
+   * cloned from the base clip on first use (same frames, timing, cues, hand points), only the sheets differ. */
+  var CBCLIPS = /*CBCLIPS*/{}/*CBCLIPS_END*/;
+  function copyOwn(o) { var c = {}; for (var p in o) if (Object.prototype.hasOwnProperty.call(o, p) && p.charAt(0) !== '_' && p !== 'dur') c[p] = o[p]; return c; }
+  function cloneClip(a) {
+    var spec = CBCLIPS[a], base = spec && root.CLIPS && root.CLIPS[spec.b]; if (!base) return null;
+    var c = copyOwn(base); c.sheet = spec.s;
+    if (base.mob) { if (spec.m) { c.mob = copyOwn(base.mob); c.mob.sheet = spec.m; } else delete c.mob; }
+    root.CLIPS[a] = c; return c;
+  }
   function clipId(ch, id) {
     var a = altKey(ch, id);
-    return a && root.CLIPS && root.CLIPS[a] ? a : id;
+    return a && root.CLIPS && (root.CLIPS[a] || (CBCLIPS[a] && cloneClip(a))) ? a : id;
+  }
+  /* every board-clip lookup goes through root.CUTIN (battle keeps CI = root.CUTIN), so resolve there by the
+   * clip's own prefix (ryo_* / aoi_*): covers card clips, warm-up preloads and the signature back clips. */
+  function mapClip(id) { var w = typeof id === 'string' && id.indexOf('fff_') !== 0 ? whoFromKey(id) : null; return w ? clipId(w, id) : id; }
+  function hookCutin() {
+    var CU = root.CUTIN; if (!CU || CU._cbsets) return; CU._cbsets = 1;
+    ['sheet', 'boardClip', 'hasBoard'].forEach(function (fn) {
+      var f0 = CU[fn]; if (typeof f0 !== 'function') return;
+      CU[fn] = function (id) { var a = Array.prototype.slice.call(arguments); a[0] = mapClip(id); return f0.apply(this, a); };
+    });
+    var p0 = CU.preload;
+    if (typeof p0 === 'function') CU.preload = function (card) {
+      if (card && card.clip && !(CU.isSig && CU.isSig(card.clip))) { var m = mapClip(card.clip); if (m !== card.clip) return CU.sheet(m); }
+      return p0.apply(this, arguments);
+    };
   }
   function whoFromKey(key) {
     var s = String(key || '');
@@ -156,11 +181,12 @@
           : ['aoi_blade_fig', 'aoi_slash', 'aoi_rising'];
         bases.forEach(function (b) {
           var a = 'cb_' + w + '_' + setId + '_' + b;
-          if (!(hasImg(a) || (root.CLIPS && root.CLIPS[a]))) ok = false;
+          if (!(hasImg(a) || (root.CLIPS && root.CLIPS[a]) || CBCLIPS[a])) ok = false;
         });
       });
       return ok;
     }
   };
   try { hookFns(); } catch (e) {}
+  try { hookCutin(); } catch (e) {}
 })(typeof globalThis !== "undefined" ? globalThis : window);

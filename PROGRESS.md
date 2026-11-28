@@ -22,9 +22,26 @@
   full->mob transform per clip and applies it to the redrawn frames; wire_mob.py swaps the 7 inline sheets
   (same sizes, index.html +196 KB).
 
+## Uniform-set pipeline (sets 1-8)
+- Per set: redraw/sets/<set>/{gens,gen,strips}: GenerateImage edits of the current-clothes redraw (clip sheets
+  gens/<clip>_g<k> 1:1, card faces + roster kneel/down + act sheet + ds scene one by one, small cels/slash tiles in
+  strips from setstrips.py) with the set's outfit anchor (its idle take) as image 2.
+- setbuild.py <set>: same fitter as the default (fitsheets per-clip median scale; holes() now has a ring test so
+  white/light clothes are not punched), ryo_back f4 = set back-finish, aoi_slash tiles, phone mob sheets (mobfit).
+- wire_set.py <set>: cbsets/<set>/*.webp; stills as IMG URL entries, clips in tools/cardsets/cbclips.json ->
+  inject.py writes them into cbsets.js; clips are cloned from the base CLIPS entry on first use. cbsets.js now
+  also resolves at root.CUTIN (sheet/boardClip/hasBoard/preload) by clip prefix, so card clips, warm-up preloads
+  and the signature back clips (ryo_back / aoi_back) all switch.
+- setcheck.py <set> <png>: equips the set, resolves + decodes every clip and still, draws default vs set frames.
+
+## Sets done
+- yankii: 22 stills + 18 clips (all 17 card/sig clips + aoi_slash), phone sheets for Aoi's 7 big clips.
+  fff_hay = the back-view take (the official cel IS a back view; the earlier "drift" note was wrong).
+  ryo_act (12-pose sheet) and ryo_ds (night scene) done as edits. 8.7 MB in cbsets/yankii (lazy, only when equipped).
+  Known: Ryo's back kanji differ between the 3 ryo_back sheets (tiny on the board).
+
 ## Not done / next
 - Yankii kneel (Ryo + Aoi) added (18 cb_ keys now); Aoi yankii stills re-fitted without holes() (white blouse was being
   punched as 'background pockets').
-- Yankii still to do: fff_hay (gen kept drifting to back view), the 17 clip sheets, ryo_ds (night cinematic) / ryo_act (sprite sheet).
 - Sets 2-8 (yankiil, suit, kitsune, hoodie, yuhappi, rider, nightrun): nothing yet.
 - Tools: tools/cardsets/redraw/ (fitsheets.py, stills.py, wire.py, yk.py, wire_yk.py, perf_rd.py, verify_rd.py).
