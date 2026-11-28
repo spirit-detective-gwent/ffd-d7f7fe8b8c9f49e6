@@ -51,7 +51,7 @@ def static():
         ok(f'Jun {sh} sheet exists', f.exists(), f)
     pt = ROOT / 'portraits/tn_jun_neutral.webp'
     ok('Jun portrait is 360x480', pt.exists() and Image.open(pt).size == (360, 480), Image.open(pt).size if pt.exists() else 'missing')
-    ok('Cartridge Case tab lists REWIND when owned', "data-v=\"rw\"" in html and 'REWIND' in html)
+    ok('Cartridge Case tiles come from the registry', "Object.keys(HC)" in html and 'hid.forEach' in html)
     ok('limit is once per tournament run, once per session outside', 'rwUsed' in rw and '_sessUsed' in rw)
 
 STEP = """(function(){var G=FFF_HH.cur()&&FFF_HH.cur().G; if(!G||!G.step)return 0; G.step(0.05); try{var cv=document.querySelector('#j6hh canvas'); if(cv&&G.draw){var c=cv.getContext('2d'); G.draw(c, performance.now()/1000);} }catch(e){} return G._rw&&G._rw.mode||G.phase&&G.phase();})()"""
@@ -129,6 +129,16 @@ async def runtime(g):
     saved = json.loads(saved) if isinstance(saved, str) else saved
     ok('Save to Cartridge Case owns REWIND and does not auto-load', saved.get('owned') and not saved.get('cOn') and not saved.get('open'), saved)
 
+
+    # registry shape + Cartridge Case iterates it (no hardcoded tiles)
+    reg = await J(g, """JSON.stringify((function(){var r=HH_CHEATS.rw||{};return {keys:Object.keys(HH_CHEATS),rw:['n','fx','how','cd','body','won','lock','mark'].filter(function(k){return !r[k]}),mark:r.mark}})())""")
+    reg = json.loads(reg) if isinstance(reg, str) else reg
+    ok('HH_CHEATS.rw has the full registry shape (n,fx,how,cd,body,won,lock,mark:RW)', not reg.get('rw') and reg.get('mark')=='RW', reg)
+    tiles = await J(g, """JSON.stringify((function(){var h=FFF_HH.S();h.cheats.dbl=1;h.cheats.rw=1;h.cOn='rw';W.hhTab='cht';var x=FFF_HH.pane?FFF_HH.pane():'';var d=document.createElement('div');d.innerHTML=x;var b=[].map.call(d.querySelectorAll('.hh-c b'),function(e){return e.textContent});return {b:b,on:d.querySelectorAll('.hh-c.on').length,n:d.querySelectorAll('.hh-c').length}})())""")
+    tiles = json.loads(tiles) if isinstance(tiles, str) else tiles
+    ok('Cartridge Case lists DOUBLE SHOT and REWIND once each, REWIND loaded', tiles.get('b',[]).count('REWIND')==1 and tiles.get('b',[]).count('DOUBLE SHOT')==1 and tiles.get('on')==1, tiles)
+    nohard = "data-v=\"rw\"" not in (ROOT/'index.html').read_text(encoding='utf8')
+    ok('no hardcoded REWIND / Double Shot tile markup in hhPane', nohard)
     # fight prompt
     await J(g, """(function(){
       var h=SAVE.hh=SAVE.hh||{}; h.cheats=h.cheats||{}; h.cheats.rw=1; h.cOn='rw'; FFF_CHEATS._sessUsed=false;

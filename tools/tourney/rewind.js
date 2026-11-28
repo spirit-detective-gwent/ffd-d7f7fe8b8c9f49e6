@@ -96,21 +96,29 @@
 
   /* ---- CHEAT ACQUIRED card (same #gfind popup as v6568-cheats) ---- */
   var CHEATS = {
-    dbl: { n: 'DOUBLE SHOT', fx: 'Fire your special once before it\u2019s fully charged.', how: 'Once per match \u00b7 bar 30%+ \u00b7 press A + B together' },
-    rw:  { n: 'REWIND', fx: 'When you would lose, rewind the cabinet and rematch from full health \u2014 once.', how: 'Once per tournament run \u00b7 outside, once per session \u00b7 at KO' }
+    dbl: { n: 'DOUBLE SHOT', fx: 'Fire your special once before it\u2019s fully charged.', how: 'Once per match \u00b7 bar 30%+ \u00b7 press A + B together',
+           cd: '\u2191\u2191\u2193\u2193 B A', body: 'Once per match, fire your SUPER before the bar is full.', won: 'Won from Glitch K\u014dno.', lock: 'A shady player carries this one.', mark: 'DS' },
+    rw:  { n: 'REWIND', fx: 'When you would lose, rewind the cabinet and rematch from full health \u2014 once.', how: 'Once per tournament run \u00b7 outside, once per session \u00b7 at KO',
+           cd: 'KO \u00b7 RW', body: 'When you would lose, rewind the cabinet and rematch from full health.', won: 'Won from Kurosawa Jun.', lock: 'An arcade tournament prize, later', mark: 'RW' }
   };
   var CART = '<svg class="hh-cart" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="6" width="40" height="52" rx="5" fill="#4a4658" stroke="#14101c" stroke-width="3"/><path d="M12 14h40" stroke="#14101c" stroke-width="3"/><rect x="18" y="20" width="28" height="22" rx="3" fill="#f2b632" stroke="#14101c" stroke-width="2.5"/><rect x="21" y="23" width="22" height="9" fill="#9bbc0f" stroke="#14101c" stroke-width="1.5"/><text x="32" y="38.5" text-anchor="middle" font-family="system-ui" font-weight="900" font-size="6.5" fill="#2a1c00">RW</text><rect x="20" y="49" width="24" height="9" fill="#d8b24a" stroke="#14101c" stroke-width="2"/><path d="M24 49v9M28 49v9M32 49v9M36 49v9M40 49v9" stroke="#14101c" stroke-width="1.2"/><circle cx="46" cy="10" r="1.6" fill="#7aff9a"/></svg>';
 
   function ensureTable() {
-    var T = root.HH_CHEATS || CHEATS;
-    if (!T.rw) T.rw = CHEATS.rw;
-    if (!T.dbl) T.dbl = CHEATS.dbl;
-    root.HH_CHEATS = T;
+    var T = root.HH_CHEATS || (root.HH_CHEATS = {});
+    Object.keys(CHEATS).forEach(function (k) {
+      if (!T[k]) T[k] = CHEATS[k];
+      else Object.keys(CHEATS[k]).forEach(function (f) { if (T[k][f] == null) T[k][f] = CHEATS[k][f]; });
+    });
     return T;
   }
 
   function hhCheatCard(id, then) {
     ensureTable();
+    /* v6568-cheats generic card (holds the dlg lock): use it whenever the HH block provides it */
+    try {
+      var gen = root.FFF_HH && root.FFF_HH.cheatCard;
+      if (typeof gen === 'function' && gen !== hhCheatCard) return gen.call(root.FFF_HH, id, then);
+    } catch (eG) {}
     var C = root.HH_CHEATS[id], h = hhSSafe();
     if (!C) { if (then) then(); return false; }
     h.cheats[id] = 1;
@@ -390,7 +398,7 @@
         if (!st.snap) { rawDraw(g, t); freezeSnap(g); }
         staticBlit(g, t);
         if (st.mode === 'junTell') {
-          var E = getE(); if (E) flicker(g, E, t, 1);
+          var E = getE(); if (E) { var TL = (root.FFF_CHEATS && root.FFF_CHEATS.tell) || tellLocal; TL(g, E, t, { k: 1, label: 'CHEAT CODE?!', flicker: true }); }
         }
         return;
       }
@@ -459,22 +467,19 @@
   if (root.FFF_S2ARC) boot();
   else if (root.document) root.document.addEventListener('DOMContentLoaded', boot);
 
-  root.FFF_CHEATS = {
-    canPlayerRewind: canPlayerRewind,
-    markUsed: markUsed,
-    path: path,
-    aoiLine: aoiLine,
-    hhCheatCard: hhCheatCard,
-    hookFactory: hookFactory,
-    attach: attach,
-    ARMED: ARMED,
-    WINDOW: WINDOW,
-    MIN_HIT: MIN_HIT,
-    GET: GET,
-    USE: USE,
-    CHEATS: CHEATS,
-    _sessUsed: false,
-    ev: evC
+  /* tell adapter with the v6568-cheats signature: tell(g, F, t, { k, label, flicker, col }); the cheats branch overwrites it */
+  function tellLocal(g, F, t, o) { flicker(g, F, t, (o && o.k) || 1); }
+  /* never wipe the cheats branch's FFF_CHEATS: add our fields, and only fill hhCheatCard / tell / CHEATS when absent */
+  var X = root.FFF_CHEATS = root.FFF_CHEATS || {};
+  var mine = {
+    canPlayerRewind: canPlayerRewind, markUsed: markUsed, path: path, aoiLine: aoiLine,
+    hookFactory: hookFactory, attach: attach, ARMED: ARMED, WINDOW: WINDOW, MIN_HIT: MIN_HIT, GET: GET, USE: USE, ev: evC
   };
+  Object.keys(mine).forEach(function (k) { X[k] = mine[k]; });
+  if (typeof X.hhCheatCard !== 'function') X.hhCheatCard = hhCheatCard;
+  if (typeof X.tell !== 'function') X.tell = tellLocal;
+  if (!X.CHEATS) X.CHEATS = CHEATS;
+  if (X._sessUsed == null) X._sessUsed = false;
+  try { ensureTable(); } catch (eT) {}
   try { evC('boot'); } catch (eB) {}
 })(typeof window !== 'undefined' ? window : this);
