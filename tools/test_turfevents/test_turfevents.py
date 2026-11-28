@@ -440,9 +440,14 @@ async def walk_measure(p, index_path, label, port, html=None):
     await pg.wait_for_timeout(1400)
     await skipall(pg)
     await pg.evaluate("WORLD_API.c2Begin(true)")
-    await pg.wait_for_timeout(2200)
-    await skipall(pg)
-    await pg.wait_for_function("()=>typeof c2S==='function'", timeout=30000)
+    await pg.wait_for_timeout(1200)
+    for _ in range(30):
+        await skipall(pg, 6)
+        ready = await pg.evaluate("()=>typeof c2S==='function' && typeof c2Go==='function' && !!(window.W&&W.ryo)")
+        if ready: break
+        await pg.wait_for_timeout(300)
+    else:
+        raise RuntimeError('ch2 did not finish booting for %s' % label)
     await pg.evaluate("""(function(){try{if(typeof phClose==='function')phClose()}catch(e){}try{W.paused=false;W.dlg=false;W.cut=false;W.busy=false;}catch(e){}})()""")
     seed = """(function(){
       try{ SAVE.chapter=2; SAVE.ch1=1; SAVE.ch2=1; SAVE.bond=SAVE.bond||{}; SAVE.bond.path='balanced'; SAVE.bond.lock=1; }catch(e){}
