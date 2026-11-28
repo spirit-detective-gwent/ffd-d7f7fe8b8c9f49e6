@@ -854,7 +854,7 @@
   Object.keys(CAB_X).forEach(function (k) { ACT['j6_cab_' + k] = function () { return cab(k); }; });
   /* the prize counter: tokens for cosmetics only. The run's gang uniform lives here now (the Punks' yankii set on a Nails run). */
   /* v6568-tourney: each gang's 2 uniform SETS (a Ryo + Aoi pair each; FFF_UNISETS). Bought yankiis stays yours and wearable, it just isn't stocked here. */
-  var UNI_COST = 8; var UNI = { arc: [['of_yankii', 'yankii', UNI_COST], ['of_yankiil', 'yankiil', UNI_COST]], neo: [['of_suit', 'suit', UNI_COST], ['of_kitsune', 'kitsune', UNI_COST]], bat: [['of_hoodie', 'hoodie', UNI_COST], ['of_yuhappi', 'yuhappi', UNI_COST]], dep: [['of_rider', 'rider', UNI_COST], ['of_nightrun', 'nightrun', UNI_COST]] };
+  var UNI_COST = 14; var UNI = { arc: [['of_yankii', 'yankii', UNI_COST], ['of_yankiil', 'yankiil', UNI_COST]], neo: [['of_suit', 'suit', UNI_COST], ['of_kitsune', 'kitsune', UNI_COST]], bat: [['of_hoodie', 'hoodie', UNI_COST], ['of_yuhappi', 'yuhappi', UNI_COST]], dep: [['of_rider', 'rider', UNI_COST], ['of_nightrun', 'nightrun', UNI_COST]] };
   P6.UNI = UNI;
   function ofName(k) { try { return (typeof OF_N !== 'undefined' && OF_N[k]) || k; } catch (e) { return k; } }
   function ownedOf(k) { try { return typeof ofOwned === 'function' && ofOwned(k); } catch (e) { return false; } }

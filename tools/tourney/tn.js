@@ -29,18 +29,18 @@
       shin:   { n: '\u014cta Shin',        sub: 'The kid on the cabinet',     pre: 'tn_shinY',   npc: 'tn_shin',   f: 'ryo',  lv: 1.4, ai: 'masher',
                 line: [['tn_shin', 'Hey! This is MY cabinet. Best two of three. I never lose.'], ['ryo', 'You\u2019re on, kid.']],
                 win:  [['tn_shin', 'No way! I pressed everything!'], ['aoi', 'Everything at once is how you lose.']] },
-      takeru: { n: 'Kurosawa Takeru',      sub: 'Top of the board',           pre: 'tn_takeruY', npc: 'tn_takeru', f: 'ryo',  lv: 2.4, ai: 'balanced',
+      takeru: { n: 'Mizushima Takeru',     sub: 'Top of the board',           pre: 'tn_takeruY', npc: 'tn_takeru', f: 'masa', lv: 2.4, ai: 'balanced',
                 line: [['tn_takeru', 'I\u2019ve held first place since spring. If you beat the kid, you play me.'], ['aoi', 'He\u2019s the one the board is named after.']],
                 win:  [['tn_takeru', 'Hah. First place was getting dusty anyway.'], ['ryo', 'Good game.']] },
-      nene:   { n: 'Hoshino Nene',         sub: 'Rival \u00b7 the zoner',     pre: 'tn_neneY',   npc: 'tn_nene',   f: 'aoi',  lv: 2.2, ai: 'zoner',
+      nene:   { n: '\u014cshiro Nene',    sub: 'Rival \u00b7 the zoner',     pre: 'tn_neneY',   npc: 'tn_nene',   f: 'aoi',  lv: 2.2, ai: 'zoner',
                 line: [['tn_nene', 'Move. I had next. Since you beat Takeru, I\u2019ll take the slot.'], ['aoi', 'Keep your distance. She will.']] },
-      gan:    { n: 'Gan',                  sub: 'Rival \u00b7 the turtle',    pre: 'tn_ganY',    npc: 'tn_gan',    f: 'masa', lv: 2.3, ai: 'turtle',
+      gan:    { n: 'Tsukada Gan',          sub: 'Rival \u00b7 the turtle',    pre: 'tn_ganY',    npc: 'tn_gan',    f: 'goda', lv: 2.3, ai: 'turtle',
                 line: [['tn_gan', 'I wait. You come to me. That\u2019s the whole game.'], ['ryo', 'Fine. I\u2019ll come to you.']] },
-      ren:    { n: 'Ren',                  sub: 'Rival \u00b7 rushdown',      pre: 'tn_renY',    npc: 'tn_ren',    f: 'jin',  lv: 2.5, ai: 'rush',
+      ren:    { n: 'Kirishima Ren',        sub: 'Rival \u00b7 poke / spacing',pre: 'tn_renY',    npc: 'tn_ren',    f: 'nails',lv: 2.5, ai: 'counter',
                 line: [['tn_ren', 'No blocking. We go until someone drops.'], ['aoi', 'He never stops coming. Make it count.']] },
-      kyoko:  { n: 'Kyoko',                sub: 'Rival \u00b7 counter',       pre: 'tn_kyokoY',  npc: 'tn_kyoko',  f: 'nails',lv: 2.6, ai: 'counter',
+      kyoko:  { n: 'Hanamura Ky\u014dko', sub: 'Rival \u00b7 rushdown',      pre: 'tn_kyokoY',  npc: 'tn_kyoko',  f: 'jin',  lv: 2.6, ai: 'rush',
                 line: [['tn_kyoko', 'I don\u2019t start fights. I finish the ones you start.'], ['ryo', 'Then I\u2019ll start this one.']] },
-      max:    { n: 'MAX',                  sub: 'The cheater',                pre: 'tn_maxY',    npc: 'tn_max',    f: 'kagero', lv: 3.0, ai: 'rush', cheat: 1,
+      max:    { n: 'Arisaka J\u014d \u201cMAX\u201d', sub: 'The cheater',   pre: 'tn_maxY',    npc: 'tn_max',    f: 'ryo',  lv: 3.0, ai: 'rush', cheat: 1,
                 line: [['tn_max', 'Cute bracket. I\u2019m in, and I don\u2019t play fair.'], ['aoi', 'He\u2019s cheating. Call it when you see it.'], ['ryo', 'I\u2019ll beat him anyway.']],
                 win:  [['tn_max', 'Lucky. The machine is crooked, not me.'], ['aoi', 'The machine was fine. You weren\u2019t.']] }
     };
@@ -355,6 +355,19 @@
       try { if (typeof ngKeep === 'function') ngKeep(['arcTok']); } catch (e) {}
     }
 
+    function hookTokOf() {
+      /* token-only tournament payouts: kill the old medal table (1/3/6/10) and repeat-run drip */
+      try {
+        var X = Xarc();
+        if (X && !X._tnTok) {
+          X.tokOf = function () { return 0; };
+          X.TOK_REPEAT_MAX = 0;
+          X._tnTok = 1;
+        }
+        evT('tokof:off');
+      } catch (e) {}
+    }
+
     function hookHhTourney() {
       var H = root.FFF_HH; if (!H || !H.tourney || H._tnTourney) return;
       var old = H.tourney;
@@ -383,6 +396,7 @@
     function boot() {
       registerArt();
       hookNg();
+      hookTokOf();
       hookCabPlay();
       hookP6();
       hookHhTourney();

@@ -378,7 +378,7 @@
           if (pw) { wins[0]++; P.st = 'win'; E.st = E.hp > 0 ? 'lose' : 'down'; var tb = Math.max(0, Math.ceil(roundT)) * 40, vb = P.hp * 20, pb = P.hp >= P.max ? 3000 : 0; G.score += tb + vb + pb; say(pb ? 'PERFECT!' : 'YOU WIN', 1.6); fx.push({ k: 'tally', t: 0, s: 'TIME +' + tb + '  VITALITY +' + vb + (pb ? '  PERFECT +3000' : '') }); }
           else { wins[1]++; E.st = 'win'; P.st = P.hp > 0 ? 'lose' : 'down'; say('YOU LOSE', 1.6); }
           phase = 'post'; rT = 0; } return; }
-      if (phase === 'post') { stepF(P, E, sdt); stepF(E, P, sdt); if (rT > 2.2) { if (wins[0] >= 2) { phase = 'done'; return G.stage >= 4 ? 'win' : 'clear'; } if (wins[1] >= 2) { phase = 'done'; return 'dead'; } rnd++; startRound(); } return; }
+      if (phase === 'post') { stepF(P, E, sdt); stepF(E, P, sdt); if (rT > 2.2) { if (wins[0] >= 2) { phase = 'done'; return (HH || G.stage >= 4) ? 'win' : 'clear'; } if (wins[1] >= 2) { phase = 'done'; return 'dead'; } rnd++; startRound(); } return; }
     };
     /* ---------- drawing ---------- */
     G.draw = function (g, t) {

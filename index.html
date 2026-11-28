@@ -10349,7 +10349,7 @@ var HITEM = { candy: { n: 'Candy bar', pct: 0.1, ic: '\ud83c\udf6b', rank: 1 }, 
 var W = { guards: [], paused: false, run: false, lastTap: null, dust: 0, on: false, S: 0.7, cam: { x: 0, y: 0 }, vw: 0, vh: 0, tiles: {}, path: [], trail: [], walked: 0, rollAcc: 0, cool: 0, busy: false, foes: [], roam: [], roamT: SP.roamFirst, dlg: null, t: 0, safe: 0 };
 function freshBinds() { try { return ST.set.binds ? JSON.parse(JSON.stringify(ST.set.binds)) : null; } catch (e) { return null; } }
 function freshPad() { try { return ST.set.padBinds ? JSON.parse(JSON.stringify(ST.set.padBinds)) : null; } catch (e) { return null; } }
-function fresh() { return { crewDown: {} /* fix: beaten Ch1 crews stay down */, binds: freshBinds() /* v5.3.1 mouse + keyboard layout, per save */, padBinds: freshPad() /* v5.3.1 controller layout, per save */, padRev: (ST.set && ST.set.padRev) || 611, rumble: (ST.set && ST.set.rumble) || 'normal', autoRun: !!(ST.set && ST.set.autoRun) /* v5.3.1 */, audioMode: (ST.set && ST.set.audioMode) || 'auto' /* v5.3.1 Hi-Fi on PC / iPad */, pcScale: (ST.set && ST.set.pcScale) || '150' /* v5.3.1 PC scale, per save */, txtSize: (ST.set && ST.set.txtSize) || 'md' /* v6.0.1 Text size, per save */, musVol: (ST.set && ST.set.musVol) || 100, sfxVol: (ST.set && ST.set.sfxVol) || 100, shake: (ST.set && ST.set.shake) || 'normal', flash: (ST.set && ST.set.flash) || 'normal', deadz: (ST.set && ST.set.deadz) || 'normal' /* v6.1 comfort */, c2pre: 0, ngp: 0, journalLog: null, crewRep: null, qTrack: '', qTrackPick: 0 /* v6.5.13: listed so load() keeps them. New Game Plus, its journal and crew rep, and the tracked quest were dropped on every reload */, mealEdge: null /* v6563 GGD-50: Clean plate / sip after a counter meal; listed so load() keeps it; fresh in NG+ */, bond: null /* v4.13 Bond (global, both fighters) */, x: WD.start[0], y: WD.start[1], items: 0, wins: 0, losses: 0, intro: 0, gouki: 0, dbl: 0, gkPh: 0, gkRevives: 0, gkPhp: null, gkPsp: null, hp: MAXHP, sp: 0,
+function fresh() { return { arcTok: null /* v6568-tourney: arcade tokens, listed so load() keeps them; NG+ via ngKeep */, crewDown: {} /* fix: beaten Ch1 crews stay down */, binds: freshBinds() /* v5.3.1 mouse + keyboard layout, per save */, padBinds: freshPad() /* v5.3.1 controller layout, per save */, padRev: (ST.set && ST.set.padRev) || 611, rumble: (ST.set && ST.set.rumble) || 'normal', autoRun: !!(ST.set && ST.set.autoRun) /* v5.3.1 */, audioMode: (ST.set && ST.set.audioMode) || 'auto' /* v5.3.1 Hi-Fi on PC / iPad */, pcScale: (ST.set && ST.set.pcScale) || '150' /* v5.3.1 PC scale, per save */, txtSize: (ST.set && ST.set.txtSize) || 'md' /* v6.0.1 Text size, per save */, musVol: (ST.set && ST.set.musVol) || 100, sfxVol: (ST.set && ST.set.sfxVol) || 100, shake: (ST.set && ST.set.shake) || 'normal', flash: (ST.set && ST.set.flash) || 'normal', deadz: (ST.set && ST.set.deadz) || 'normal' /* v6.1 comfort */, c2pre: 0, ngp: 0, journalLog: null, crewRep: null, qTrack: '', qTrackPick: 0 /* v6.5.13: listed so load() keeps them. New Game Plus, its journal and crew rep, and the tracked quest were dropped on every reload */, mealEdge: null /* v6563 GGD-50: Clean plate / sip after a counter meal; listed so load() keeps it; fresh in NG+ */, bond: null /* v4.13 Bond (global, both fighters) */, x: WD.start[0], y: WD.start[1], items: 0, wins: 0, losses: 0, intro: 0, gouki: 0, dbl: 0, gkPh: 0, gkRevives: 0, gkPhp: null, gkPsp: null, hp: MAXHP, sp: 0,
   deck: null, own: null, cards: null, nk: 0, lv: {}, lp: {}, sigLv: 0, chapter: 1, ch1: 0, ds: 0, sort: 'rarity', freeT: 0, patchT: 0, patchMig: 0, autoAdv: 0, hint: 0, soda: {}, sodaOn: 0, sodaK: '', heal: [], fights: 0, vm: vmFull(),
   act: 'ryo', chars: {}, mb: {}, sc: {}, cx: {}, int: null, dg: {}, gear: null, gseen: null, shops: {}, ch2: 0 /* v5.2 vendors' stock, Chapter Two cleared */, qs: null, qa: undefined, saved: null, sq: null, dgRf: null, qOff: null, stuT: null /* v5.3 (t1179u / t1180u / t1185u): listed here so load() / slotLoad() keep them (null / undefined = same meaning as missing) */, books: { common: 0, uncommon: 0 }, herbs: { leaf: 0, ginger: 0, gauze: 0 } /* v5.3 Skill Books, the herb pouch */, svV: 413, ess: 0, cur: 431, carry: '', seal: 0, evoLesson: 0, genjiTeach: 0 /* v6563: Genji's shadow lesson has been shown once; listed here so load() / slotLoad() keep it */, enhIntro: 0, c2hp: 0, c2acc: '', c2own: null, c2les: null, c2kos: 0, n9craft: 0, phBag: 0, foeStr: (ST.set && (ST.set.foeStr === 'weak' || ST.set.foeStr === 'strong' || ST.set.foeStr === 'max')) ? ST.set.foeStr : 'normal', ambRate: (ST.set && (ST.set.ambRate === 'few' || ST.set.ambRate === 'more')) ? ST.set.ambRate : 'normal', xpMode: (ST.set && ST.set.xpMode === 'grinder') ? 'grinder' : 'normal' /* v6.5.15 */, craft: {}, find: {}, cxNew: {}, cxItem: {}, cxFood: {}, bx: {}, sit: {}, wkit: {}, supLay: null /* v6565-supplyrooms: Ch1 cabinet layout, rolled once per save */, gsk: null /* v6.5.40 gang opener moves (batch 9) */, hh: null /* v6566-handheld: the Kitsune BOY (tools/hh/hh.js) */ }; } /* v6.5.32: wkit looted flags kept on load */ // v4.31 ess = Spirit Essence (save key stays ess); items = yen; seal = Guardian Seals held; evoLesson = Genji's Common→Uncommon technique, unlocked once
 /* v4.3: per-character save fields. The top-level ones always belong to the ACTIVE fighter; switching parks them in SAVE.chars. */
@@ -25696,7 +25696,7 @@ function ngOpt(d) { d.keys = d.keys || []; NG_OPTS.push(d); ngKeep(d.keys); retu
 function ngChars(S) { return [S].concat(Object.keys(S.chars || {}).map(function (k) { return S.chars[k]; }).filter(Boolean)); }
 function ngFoeNow() { var cur = (root.FFF_UI && root.FFF_UI.ST && root.FFF_UI.ST.set && root.FFF_UI.ST.set.foeStr) || 'normal'; return (cur === 'weak' || cur === 'strong' || cur === 'max') ? cur : 'normal'; }
 function ngBondNow() { var p = SAVE && SAVE.bond && SAVE.bond.path; return (p === 'fierce' || p === 'strategic' || p === 'balanced') ? p : 'reset'; } /* Classic NG+ preselects the current path; no path (or a bad one) is Reset */
-ngKeep(['cx', 'cxNew', 'cxItem', 'cxFood', 'cxSeen', 'sodaSeen', 'gseen', 'tips', 'tipsV', 'icard', 'journalLog', 'craft', 'n9craft', 'phBag', 'phMig', 'bagUp', 'wins', 'losses', 'essV', 'enhIntro']); /* Codex, tutorial tips, taught recipes, bag size, counters: always stay */
+ngKeep(['cx', 'cxNew', 'cxItem', 'cxFood', 'cxSeen', 'sodaSeen', 'gseen', 'tips', 'tipsV', 'icard', 'journalLog', 'craft', 'n9craft', 'phBag', 'phMig', 'bagUp', 'wins', 'losses', 'essV', 'enhIntro', 'arcTok']); /* Codex, tutorial tips, taught recipes, bag size, counters, arcade tokens: always stay */
 ngOpt({ k: 'diff', sec: 'STORY &amp; CHALLENGE', title: 'Difficulty', base: ngFoeNow, fresh: 'normal', keepV: 'normal', ch: [['weak', 'Weaker'], ['normal', 'Normal'], ['strong', 'Stronger'], ['max', 'Strongest']],
   rv: { weak: 'Weaker', normal: 'Normal', strong: 'Stronger', max: 'Strongest' }, apply: function (S, v) { S.foeStr = v || 'normal'; } });
 ngOpt({ k: 'bond', sec: 'STORY &amp; CHALLENGE', title: 'Bond path', base: ngBondNow, fresh: 'reset', keepV: ngBondNow, ch: [['reset', 'Reset'], ['fierce', 'Fierce'], ['strategic', 'Strategic'], ['balanced', 'Compassionate']],
@@ -37966,6 +37966,431 @@ var GINKO = (function () {
   window.FFF_UNISETS = { SETS: SETS, NEW: NEW, FULL: FULL, STRIP: STRIP, HAS: HAS, base: UB, sheets: function (w) { return STRIP.concat(FULL).filter(function (s) { return owns(w, s); }); } };
 } catch (eU) { try { ev('world:unisets:err:init:' + (eU && eU.message)); } catch (e2) {} } })();
 /* FFF_UNISETS end */
+
+/* FFF_TN begin */
+/* FFF_TN (v6568-tourney): Chapter 2 arcade tokens, the Neon Game Center tournament, seating, and NG+ carry.
+ * Prices live in ONE table (TN_ECON) so they can be retuned in one place. Erik t706u-t711u, t719u+.
+ * Tokens come from the fighter-cabinet tournament (never yen, never betting, never the old tokOf 1/3/6/10 medal table).
+ * A first run's maximum token total equals UNI_COST: exactly one uniform set. Tokens carry into NG+ (SAVE.arcTok, ngKeep'd).
+ * A prize-counter purchase unlocks a matched Ryo+Aoi pair (the team-set rule).
+ * Stay compatible with v6568-sounds: cabPlay only gains an optional opts.hh; we never touch fgMus/cue/sting paths.
+ */
+(function () {
+  try {
+    var root = typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this);
+
+    /* ---------- economy (the only place payouts and UNI_COST are defined) ---------- */
+    var TN_ECON = {
+      win: 1,            /* each of the 7 tournament wins (Shin, Takeru, 4 rivals, MAX) */
+      flawless: 1,       /* once, if the run records at least one flawless tournament win (max path always gets this) */
+      cheater: 2,        /* extra on beating MAX, on top of the regular win */
+      cabBonus: 1,       /* one-time token from each of the 4 non-fighter cabinets */
+      otherCabs: ['shooter', 'ember', 'gun', 'street'],
+      bracket: ['shin', 'takeru', 'nene', 'gan', 'ren', 'kyoko', 'max'],
+      uniCost: 0         /* filled by firstRunMax(); also written onto S2P6.UNI_COST */
+    };
+    function firstRunMax() {
+      var fights = TN_ECON.bracket.length;
+      return fights * TN_ECON.win + TN_ECON.flawless + TN_ECON.cheater + TN_ECON.otherCabs.length * TN_ECON.cabBonus;
+    }
+    TN_ECON.uniCost = firstRunMax(); /* 7*1 + 1 + 2 + 4*1 = 14 */
+
+    var CAST = {
+      shin:   { n: '\u014cta Shin',        sub: 'The kid on the cabinet',     pre: 'tn_shinY',   npc: 'tn_shin',   f: 'ryo',  lv: 1.4, ai: 'masher',
+                line: [['tn_shin', 'Hey! This is MY cabinet. Best two of three. I never lose.'], ['ryo', 'You\u2019re on, kid.']],
+                win:  [['tn_shin', 'No way! I pressed everything!'], ['aoi', 'Everything at once is how you lose.']] },
+      takeru: { n: 'Mizushima Takeru',     sub: 'Top of the board',           pre: 'tn_takeruY', npc: 'tn_takeru', f: 'masa', lv: 2.4, ai: 'balanced',
+                line: [['tn_takeru', 'I\u2019ve held first place since spring. If you beat the kid, you play me.'], ['aoi', 'He\u2019s the one the board is named after.']],
+                win:  [['tn_takeru', 'Hah. First place was getting dusty anyway.'], ['ryo', 'Good game.']] },
+      nene:   { n: '\u014cshiro Nene',    sub: 'Rival \u00b7 the zoner',     pre: 'tn_neneY',   npc: 'tn_nene',   f: 'aoi',  lv: 2.2, ai: 'zoner',
+                line: [['tn_nene', 'Move. I had next. Since you beat Takeru, I\u2019ll take the slot.'], ['aoi', 'Keep your distance. She will.']] },
+      gan:    { n: 'Tsukada Gan',          sub: 'Rival \u00b7 the turtle',    pre: 'tn_ganY',    npc: 'tn_gan',    f: 'goda', lv: 2.3, ai: 'turtle',
+                line: [['tn_gan', 'I wait. You come to me. That\u2019s the whole game.'], ['ryo', 'Fine. I\u2019ll come to you.']] },
+      ren:    { n: 'Kirishima Ren',        sub: 'Rival \u00b7 poke / spacing',pre: 'tn_renY',    npc: 'tn_ren',    f: 'nails',lv: 2.5, ai: 'counter',
+                line: [['tn_ren', 'No blocking. We go until someone drops.'], ['aoi', 'He never stops coming. Make it count.']] },
+      kyoko:  { n: 'Hanamura Ky\u014dko', sub: 'Rival \u00b7 rushdown',      pre: 'tn_kyokoY',  npc: 'tn_kyoko',  f: 'jin',  lv: 2.6, ai: 'rush',
+                line: [['tn_kyoko', 'I don\u2019t start fights. I finish the ones you start.'], ['ryo', 'Then I\u2019ll start this one.']] },
+      max:    { n: 'Arisaka J\u014d \u201cMAX\u201d', sub: 'The cheater',   pre: 'tn_maxY',    npc: 'tn_max',    f: 'ryo',  lv: 3.0, ai: 'rush', cheat: 1,
+                line: [['tn_max', 'Cute bracket. I\u2019m in, and I don\u2019t play fair.'], ['aoi', 'He\u2019s cheating. Call it when you see it.'], ['ryo', 'I\u2019ll beat him anyway.']],
+                win:  [['tn_max', 'Lucky. The machine is crooked, not me.'], ['aoi', 'The machine was fine. You weren\u2019t.']] }
+    };
+
+    function evT(k) { try { ev('world:tn:' + k); } catch (e) {} }
+    function P6() { return root.FFF_S2P6; }
+    function Xarc() { return root.FFF_S2ARC; }
+
+    /* ---------- SAVE.arcTok: survives NG+ ---------- */
+    function store() {
+      var S = root.SAVE || (root.SAVE = {});
+      var T = S.arcTok;
+      if (!T || typeof T !== 'object') T = S.arcTok = {};
+      T.tok = T.tok | 0; T.spent = T.spent | 0;
+      T.paidCab = T.paidCab || {};
+      T.tn = T.tn || { step: 0, beaten: {}, flawlessGot: 0, started: 0, done: 0, crowd: 0 };
+      T.tn.beaten = T.tn.beaten || {};
+      if (!T.mig) {
+        try {
+          var P = P6(), a = P && P.A6 && P.A6();
+          if (a) { T.tok += (a.tok | 0); T.spent += (a.spent | 0); a.tok = 0; a.spent = 0; }
+        } catch (eM) {}
+        T.mig = 1;
+      }
+      return T;
+    }
+    function have() { var T = store(); return (T.tok | 0) - (T.spent | 0); }
+    function addTok(n, why) { n = n | 0; if (!n) return 0; var T = store(); T.tok = (T.tok | 0) + n; try { var P = P6(), a = P && P.A6 && P.A6(); if (a) a.tok = T.tok; } catch (e) {} evT('tok:+' + n + ':' + (why || '')); return n; }
+    function spend(n) { n = n | 0; var T = store(); if (have() < n) return false; T.spent = (T.spent | 0) + n; try { var P = P6(), a = P && P.A6 && P.A6(); if (a) a.spent = T.spent; } catch (e) {} evT('tok:spend:' + n); return true; }
+
+    function syncPrize() {
+      /* keep A6().tok/spent in lockstep so existing prize() math stays correct, then stamp UNI_COST */
+      try {
+        var P = P6(), a = P && P.A6 && P.A6(), T = store();
+        if (a) { a.tok = T.tok; a.spent = T.spent; }
+        if (P) { P.UNI_COST = TN_ECON.uniCost; if (P.UNI) Object.keys(P.UNI).forEach(function (g) { (P.UNI[g] || []).forEach(function (u) { u[2] = TN_ECON.uniCost; }); }); }
+      } catch (e) {}
+    }
+
+    /* ---------- portraits + walkers ---------- */
+    function registerArt() {
+      var ids = Object.keys(CAST).map(function (k) { return CAST[k]; }).concat([{ pre: 'tn_emiY', npc: 'tn_emi' }]);
+      ids.forEach(function (C) {
+        try { if (typeof nqOwnLook === 'function') nqOwnLook(C.npc, C.pre, 'npc_clerk'); } catch (e) {}
+        try { ['walk', 'idle', 'map', 'fig'].forEach(function (sh) { if (typeof IMG !== 'undefined') IMG[C.npc + '_' + sh] = (typeof wUrl === 'function' ? wUrl(C.pre + '_' + sh) : 'world/' + C.pre + '_' + sh + '.webp'); }); } catch (e2) {}
+        try { if (typeof PT_PAINT === 'object') PT_PAINT[C.npc] = C.npc; } catch (e3) {}
+        try { if (typeof PT_HAS === 'object') PT_HAS[C.npc + '_neutral'] = 1; } catch (e4) {}
+        try { if (typeof NM === 'object' && C.n) NM[C.npc] = C.n; } catch (e5) {}
+        try { if (typeof C2K === 'object') C2K[C.npc] = 1.05; } catch (e6) {}
+      });
+      /* ambient sitters (map + fig only) */
+      ['tn_a_iz1Y', 'tn_a_iz2Y', 'tn_a_kr2Y', 'tn_a_rm1Y', 'tn_a_gk3Y'].forEach(function (pre) {
+        var id = pre.replace(/Y$/, '');
+        try { ['map', 'fig', 'walk', 'idle'].forEach(function (sh) { if (typeof IMG !== 'undefined') IMG[id + '_' + sh] = (typeof wUrl === 'function' ? wUrl(pre + '_' + sh) : 'world/' + pre + '_' + sh + '.webp'); }); } catch (e) {}
+      });
+    }
+
+    /* ---------- tournament state machine ---------- */
+    function st() { return store().tn; }
+    function curId() { var s = st(); if (s.done) return null; return TN_ECON.bracket[s.step | 0] || null; }
+    function cur() { var id = curId(); return id ? CAST[id] : null; }
+
+    function shouldIntercept(id) {
+      if (id !== 'fighter') return false;
+      var s = st();
+      if (s.done) return false;
+      return true; /* first use of the fighter cabinet starts or continues the bracket */
+    }
+
+    function challengeLines(id) {
+      var C = CAST[id], L = (C.line || []).slice();
+      if (id === 'takeru') {
+        L = L.concat([['', '<p class="dim">A small crowd gathers at the cabinet. The Regular leans in. Someone starts a running commentary.</p>']]);
+      }
+      return L;
+    }
+
+    function payoutFor(id, flawless, won) {
+      if (!won) return 0;
+      var n = TN_ECON.win;
+      if (id === 'max') n += TN_ECON.cheater;
+      var s = st();
+      if (flawless && !s.flawlessGot) { n += TN_ECON.flawless; s.flawlessGot = 1; }
+      return n;
+    }
+
+    function afterFight(id, won, flawless) {
+      var s = st(), C = CAST[id], P = P6();
+      if (!won) { evT('lose:' + id); return; }
+      s.beaten[id] = 1;
+      var tok = payoutFor(id, flawless, true);
+      addTok(tok, 'tn:' + id + (flawless ? ':fl' : ''));
+      try { if (P && P.sv) P.sv(); else if (typeof sv === 'function') sv(); else if (typeof save === 'function') save(); } catch (e) {}
+      s.step = (s.step | 0) + 1;
+      if (id === 'takeru') s.crowd = 1;
+      if (!curId()) { s.done = 1; evT('done'); }
+      evT('win:' + id + ':+' + tok);
+      return { tokens: tok, next: curId(), lines: (C && C.win) || [] };
+    }
+
+    function playNext() {
+      var P = P6(), X = Xarc(), id = curId(), C = cur();
+      if (!P || !X || !X.cabPlay) { evT('err:nacab'); return true; }
+      if (!C) { evT('idle:done'); return P.cab && P.cab('fighter'); } /* tournament over: free play, no tokOf */
+      var s = st();
+      if (!s.started) { s.started = 1; evT('start'); try { if (typeof toastS === 'function') toastS('Journal: The cabinet tournament'); } catch (eJ) {} }
+      function go() {
+        try { if (W.ryo) { W.ryo.v = 0; W.path = []; } } catch (e) {}
+        stepAside('fighter');
+        var cfg = { me: 'ryo', foe: C.f, lv: C.lv, title: 'VS ' + C.n.toUpperCase(), ai: C.ai, dbl: C.cheat ? 'e' : '' };
+        X.cabPlay('fighter', {
+          hh: cfg,
+          canAgain: function () { return false; },
+          onEnd: function (res) {
+            res = res || {};
+            var won = !res.quit && ((res.cleared) || (res.tier >= 2) || (res.won === true) || ((res.score | 0) > 0 && !res.dead));
+            /* flawless: the bonus table uses "Rounds dropped 0" \u2192 2500, or res.flawless if the game set it */
+            var fl = !!(res.flawless || (res.tally && res.tally.some && res.tally.some(function (b) { return /Rounds dropped 0/.test(String(b[0] || '')) && (b[1] | 0) > 0; })));
+            if (res.quit) return { best: 0, tokens: 0, note: 'Walked away', medal: 0 };
+            var out = afterFight(id, won, fl) || { tokens: 0 };
+            return { best: res.score | 0, tokens: out.tokens | 0, note: won ? (C.n + (fl ? ' \u00b7 flawless' : ' \u00b7 win')) : 'Lost', medal: won ? 3 : 0, tn: 1 };
+          },
+          onClose: function (res, again) {
+            try { if (root.AUDIO && root.AUDIO.music) root.AUDIO.music('ck_surf'); } catch (eM) {}
+            try { if (P.resetPaint) P.resetPaint('gc'); if (typeof paintRoom === 'function') paintRoom(); } catch (eP) {}
+            stepBack();
+            if (res && res.tn && (res.tokens | 0) > 0) {
+              var nxt = cur(), lines = (CAST[id] && CAST[id].win) || [];
+              if (nxt) lines = lines.concat([['', '<p class="dim">Tokens: ' + have() + ' \u25ce. ' + nxt.n + ' steps up to the cabinet.</p>']]);
+              else lines = lines.concat([['', '<p class="dim">The bracket is over. Tokens: ' + have() + ' \u25ce \u2014 enough, at best, for one set at the prize counter.</p>']]);
+              try { if (typeof talk === 'function' && lines.length) { if (typeof lockIn === 'function') lockIn(1); talk(lines, function () { if (typeof lockIn === 'function') lockIn(0); }); } } catch (eL) {}
+            }
+          }
+        });
+      }
+      var lines = challengeLines(id);
+      try {
+        if (typeof talk === 'function') {
+          if (typeof lockIn === 'function') lockIn(1);
+          talk(lines, function () { if (typeof lockIn === 'function') lockIn(0); go(); });
+        } else go();
+      } catch (eT) { go(); }
+      return true;
+    }
+
+    /* ---------- other cabinets: one-time small bonus, no tokOf ---------- */
+    function otherCabEnd(res, oldEnd) {
+      res = res || {};
+      var id = res.id;
+      /* still record bests/boards via the original, but drop its token grant */
+      var prevTok = 0, a;
+      try { a = P6() && P6().A6 && P6().A6(); prevTok = a ? (a.tok | 0) : 0; } catch (e) {}
+      var info = oldEnd ? oldEnd(res) : {};
+      try {
+        a = P6() && P6().A6 && P6().A6();
+        if (a) {
+          var granted = (a.tok | 0) - prevTok;
+          if (granted > 0) a.tok = prevTok; /* strip the old tokOf / repeat-run payout */
+        }
+      } catch (e2) {}
+      var note = (info && info.note) || '';
+      var tok = 0;
+      if (!res.quit && id && TN_ECON.otherCabs.indexOf(id) >= 0) {
+        var T = store();
+        if (!T.paidCab[id]) { T.paidCab[id] = 1; tok = addTok(TN_ECON.cabBonus, 'cab:' + id); note = 'One-time cabinet bonus'; }
+        else note = note || 'Already collected this cabinet\u2019s bonus';
+      }
+      try { if (P6() && P6().sv) P6().sv(); else if (typeof sv === 'function') sv(); } catch (e3) {}
+      if (info) { info.tokens = tok; info.note = note; }
+      evT('cab:' + id + ':+' + tok);
+      return info || { tokens: tok, note: note };
+    }
+
+    /* ---------- seating + companions step aside ---------- */
+    var SEATS = [
+      { cab: 'shooter', x: 150, y: 268, fa: -Math.PI / 2, who: 'tn_a_iz1' },
+      { cab: 'ember',   x: 470, y: 268, fa: -Math.PI / 2, who: 'tn_a_kr2' },
+      { cab: 'gun',     x: 630, y: 268, fa: -Math.PI / 2, who: 'tn_a_rm1' },
+      { cab: 'street',  x: 790, y: 268, fa: -Math.PI / 2, who: 'tn_a_gk3' }
+    ];
+    var WAIT = { fighter: [330, 420], shooter: [170, 420], ember: [490, 420], gun: [650, 420], street: [810, 420] };
+    var CAST_S = {};
+    var ASIDE = [];
+
+    function inGc() { try { return (P6() && P6().room && P6().room()) === 'gc'; } catch (e) { return false; } }
+
+    function seat() {
+      if (!inGc()) {
+        Object.keys(CAST_S).forEach(function (k) { try { if (CAST_S[k] && CAST_S[k].el) CAST_S[k].el.remove(); } catch (e) {} });
+        CAST_S = {};
+        return;
+      }
+      registerArt();
+      SEATS.forEach(function (q) {
+        if (CAST_S[q.who] && CAST_S[q.who].el && CAST_S[q.who].el.parentNode) return;
+        try {
+          var s;
+          if (typeof c2Npc === 'function') s = c2Npc(q.who, q.x, q.y, q.fa);
+          else if (P6() && P6().npc) s = P6().npc(q.who, q.x, q.y, q.fa);
+          if (s) { s._tnSeat = q; CAST_S[q.who] = s; evT('seat:' + q.who); }
+        } catch (eS) { evT('err:seat:' + q.who); }
+      });
+      /* rivals in the crowd after Takeru, or the current challenger at the fighter cabinet */
+      placeBracket();
+    }
+
+    function placeBracket() {
+      var s = st(), id = curId();
+      if (!inGc()) return;
+      /* current challenger stands at the fighter cabinet */
+      if (id && CAST[id]) {
+        var key = 'foe';
+        try { if (CAST_S[key] && CAST_S[key].el) CAST_S[key].el.remove(); } catch (e) {}
+        try {
+          var C = CAST[id], x = 330, y = 268;
+          var sp = (typeof c2Npc === 'function') ? c2Npc(C.npc, x, y, -Math.PI / 2) : null;
+          if (sp) CAST_S[key] = sp;
+        } catch (e2) {}
+      } else {
+        try { if (CAST_S.foe && CAST_S.foe.el) CAST_S.foe.el.remove(); CAST_S.foe = null; } catch (e3) {}
+      }
+    }
+
+    function walkTo(sp, x, y) {
+      if (!sp) return;
+      try {
+        if (typeof walkTo === 'function' && walkTo !== arguments.callee) { /* avoid name clash */ }
+        sp.x = x; sp.y = y; if (typeof place === 'function') place(sp, 0);
+      } catch (e) { try { sp.x = x; sp.y = y; } catch (e2) {} }
+    }
+
+    function stepAside(cab) {
+      ASIDE = [];
+      var w = WAIT[cab] || [400, 420];
+      /* Aoi */
+      try {
+        if (W.aoi && W.aoi.el) {
+          ASIDE.push({ who: 'aoi', s: W.aoi, x: W.aoi.x, y: W.aoi.y });
+          walkTo(W.aoi, w[0] + 40, w[1]);
+        }
+      } catch (eA) {}
+      /* seated customer at this cabinet + current rival */
+      Object.keys(CAST_S).forEach(function (k) {
+        var s = CAST_S[k]; if (!s) return;
+        var at = (s._tnSeat && s._tnSeat.cab === cab) || k === 'foe';
+        if (!at) return;
+        ASIDE.push({ who: k, s: s, x: s.x, y: s.y });
+        walkTo(s, w[0] - 30, w[1]);
+      });
+      evT('aside:' + cab);
+    }
+    function stepBack() {
+      ASIDE.forEach(function (q) { try { walkTo(q.s, q.x, q.y); } catch (e) {} });
+      ASIDE = [];
+      evT('back');
+    }
+
+    /* ---------- hooks ---------- */
+    function hookCabPlay() {
+      var X = Xarc(); if (!X || !X.cabPlay || X._tnHh) return;
+      var orig = X.cabPlay;
+      X.cabPlay = function (id, opts) {
+        opts = opts || {};
+        /* v6568-sounds-compatible: only add opts.hh onto a copied cabinet object; sting / fgMus paths stay with cabPlay itself. */
+        if (opts.hh && X.CABS && X.CABS[id]) {
+          var _mk = orig;
+          /* patch happens inside orig if we temporarily swap CABS[id] */
+          var prev = X.CABS[id];
+          try {
+            var C0 = Object.create(prev); C0.hh = opts.hh; X.CABS[id] = C0;
+            return _mk.call(X, id, opts);
+          } finally { X.CABS[id] = prev; }
+        }
+        return orig.call(X, id, opts);
+      };
+      X._tnHh = 1;
+    }
+
+    function hookP6() {
+      var P = P6(); if (!P || P._tnHook) return;
+      var oldCab = P.cab, oldEnd = P.cabEnd, oldPop = P.popGc, oldBuy = P.buyUni, oldPrize = P.prize;
+      if (oldCab) P.cab = function (id) {
+        syncPrize();
+        if (shouldIntercept(id)) return playNext();
+        stepAside(id);
+        var r = oldCab.apply(this, arguments);
+        return r;
+      };
+      if (oldEnd) P.cabEnd = function (res) {
+        /* tournament fights go through playNext's own onEnd; this catches free-play + other cabinets */
+        if (res && res.tn) return res;
+        return otherCabEnd(res, oldEnd);
+      };
+      if (oldPop) P.popGc = function () { var r = oldPop.apply(this, arguments); try { seat(); } catch (e) {} return r; };
+      if (oldBuy) P.buyUni = function (u) {
+        /* team-set rule: one purchase unlocks the look for Ryo and Aoi (a single of-key both can wear). */
+        var ok = oldBuy.apply(this, arguments);
+        try {
+          var g = typeof gearS === 'function' ? gearS() : (root.SAVE && root.SAVE.gear);
+          if (g) { g.of = g.of || {}; g.of[u[1]] = 1; g.ofNew = g.ofNew || {}; g.ofNew[u[1]] = 1; }
+          evT('buy:' + u[1] + ':team');
+        } catch (e) {}
+        return ok;
+      };
+      if (oldPrize) P.prize = function () { syncPrize(); return oldPrize.apply(this, arguments); };
+      /* wrap onClose of free-play to stepBack: cab() already sets onClose; we piggyback via popGc after paint */
+      P._tnHook = 1;
+      syncPrize();
+    }
+
+    function hookNg() {
+      try { if (typeof ngKeep === 'function') ngKeep(['arcTok']); } catch (e) {}
+    }
+
+    function hookTokOf() {
+      /* token-only tournament payouts: kill the old medal table (1/3/6/10) and repeat-run drip */
+      try {
+        var X = Xarc();
+        if (X && !X._tnTok) {
+          X.tokOf = function () { return 0; };
+          X.TOK_REPEAT_MAX = 0;
+          X._tnTok = 1;
+        }
+        evT('tokof:off');
+      } catch (e) {}
+    }
+
+    function hookHhTourney() {
+      var H = root.FFF_HH; if (!H || !H.tourney || H._tnTourney) return;
+      var old = H.tourney;
+      H.tourney = function () {
+        try {
+          var h = H.S && H.S(); if (h) h.tq = 1;
+          if (typeof save === 'function') save();
+        } catch (e) {}
+        var s = st(), msg;
+        if (s.done) msg = [['j6_gamer', 'Bracket\u2019s over. You ran the cabinet. Tokens are at the prize counter.']];
+        else if (s.started) msg = [['j6_gamer', 'Fighter cabinet. ' + (cur() ? cur().n + ' is waiting.' : 'Keep going.')]];
+        else msg = [['ryo', 'We heard you\u2019re running a tournament.'],
+          ['j6_gamer', 'Sh\u014dnen Showdown. The real cabinet, not the toys. The kid\u2019s been camping first machine all week.'],
+          ['j6_gamer', 'Beat him, and Takeru will take the stick. After that the regulars will come to you, one at a time.'],
+          ['aoi', 'Tokens only, I assume.'],
+          ['j6_gamer', 'Tokens only. Prize counter, end of the row.']];
+        try {
+          if (typeof scene === 'function') { W.dlg = true; scene(null, msg.map(function (l) { return [l[0], l[1], { mood: 'neutral' }]; }), function () { W.dlg = false; }); }
+          else if (typeof talk === 'function') talk(msg);
+        } catch (e2) { try { old(); } catch (e3) {} }
+        evT('gamer:talk');
+      };
+      H._tnTourney = 1;
+    }
+
+    function boot() {
+      registerArt();
+      hookNg();
+      hookTokOf();
+      hookCabPlay();
+      hookP6();
+      hookHhTourney();
+      evT('boot:' + TN_ECON.uniCost);
+    }
+
+    root.FFF_TN = {
+      ECON: TN_ECON, firstRunMax: firstRunMax, store: store, have: have, addTok: addTok, spend: spend,
+      CAST: CAST, cur: cur, curId: curId, playNext: playNext, shouldIntercept: shouldIntercept,
+      payoutFor: payoutFor, otherCabEnd: otherCabEnd, seat: seat, stepAside: stepAside, stepBack: stepBack,
+      boot: boot, ev: evT
+    };
+
+    /* boot now if the world is already up, and again on DOM ready so we wrap S2P6 / HH / S2ARC after they exist */
+    if (root.FFF_S2P6 || root.FFF_S2ARC) boot();
+    if (root.document) {
+      if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', boot);
+      else setTimeout(boot, 0);
+    }
+  } catch (eTN) {
+    try { ev('world:tn:err:init:' + (eTN && eTN.message)); } catch (e2) {}
+  }
+})();
+/* FFF_TN end */
 
 /* FFF_GANGS begin */
 /* v6.5.63 FFF_GANGS (ch2-gangs): the Ch2 gangs redrawn in-engine with tools/yk (specs ksJin2, ksBouncer2, ksSuit2, ksRun2, sabu2,
@@ -52609,7 +53034,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   Object.keys(CAB_X).forEach(function (k) { ACT['j6_cab_' + k] = function () { return cab(k); }; });
   /* the prize counter: tokens for cosmetics only. The run's gang uniform lives here now (the Punks' yankii set on a Nails run). */
   /* v6568-tourney: each gang's 2 uniform SETS (a Ryo + Aoi pair each; FFF_UNISETS). Bought yankiis stays yours and wearable, it just isn't stocked here. */
-  var UNI_COST = 8; var UNI = { arc: [['of_yankii', 'yankii', UNI_COST], ['of_yankiil', 'yankiil', UNI_COST]], neo: [['of_suit', 'suit', UNI_COST], ['of_kitsune', 'kitsune', UNI_COST]], bat: [['of_hoodie', 'hoodie', UNI_COST], ['of_yuhappi', 'yuhappi', UNI_COST]], dep: [['of_rider', 'rider', UNI_COST], ['of_nightrun', 'nightrun', UNI_COST]] };
+  var UNI_COST = 14; var UNI = { arc: [['of_yankii', 'yankii', UNI_COST], ['of_yankiil', 'yankiil', UNI_COST]], neo: [['of_suit', 'suit', UNI_COST], ['of_kitsune', 'kitsune', UNI_COST]], bat: [['of_hoodie', 'hoodie', UNI_COST], ['of_yuhappi', 'yuhappi', UNI_COST]], dep: [['of_rider', 'rider', UNI_COST], ['of_nightrun', 'nightrun', UNI_COST]] };
   P6.UNI = UNI;
   function ofName(k) { try { return (typeof OF_N !== 'undefined' && OF_N[k]) || k; } catch (e) { return k; } }
   function ownedOf(k) { try { return typeof ofOwned === 'function' && ofOwned(k); } catch (e) { return false; } }
@@ -54140,7 +54565,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
           if (pw) { wins[0]++; P.st = 'win'; E.st = E.hp > 0 ? 'lose' : 'down'; var tb = Math.max(0, Math.ceil(roundT)) * 40, vb = P.hp * 20, pb = P.hp >= P.max ? 3000 : 0; G.score += tb + vb + pb; say(pb ? 'PERFECT!' : 'YOU WIN', 1.6); fx.push({ k: 'tally', t: 0, s: 'TIME +' + tb + '  VITALITY +' + vb + (pb ? '  PERFECT +3000' : '') }); }
           else { wins[1]++; E.st = 'win'; P.st = P.hp > 0 ? 'lose' : 'down'; say('YOU LOSE', 1.6); }
           phase = 'post'; rT = 0; } return; }
-      if (phase === 'post') { stepF(P, E, sdt); stepF(E, P, sdt); if (rT > 2.2) { if (wins[0] >= 2) { phase = 'done'; return G.stage >= 4 ? 'win' : 'clear'; } if (wins[1] >= 2) { phase = 'done'; return 'dead'; } rnd++; startRound(); } return; }
+      if (phase === 'post') { stepF(P, E, sdt); stepF(E, P, sdt); if (rT > 2.2) { if (wins[0] >= 2) { phase = 'done'; return (HH || G.stage >= 4) ? 'win' : 'clear'; } if (wins[1] >= 2) { phase = 'done'; return 'dead'; } rnd++; startRound(); } return; }
     };
     /* ---------- drawing ---------- */
     G.draw = function (g, t) {
@@ -59924,14 +60349,14 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
    * strip, Play / Not now (+ Talk for banter), rematch bets, first win = +1/4 star. Each has an own sprite (tools/hhch2/specs.py), an own bust
    * (tools/hhch2/paint_busts.py) and an own way of playing one of the six fighters (C.ai -> s2arc_fight aiStyle; the CPU level is the usual formula).
    * Each first win drops one piece of the arcade-tournament rumor; after three, the Regular at the Neon Game Center starts "The Arcade Tournament". */
-  var HH_ORDER2 = ['mayu', 'gen', 'koji', 'dash', 'hayami'];
+  var HH_ORDER2 = ['mayu', 'gen', 'koji', 'dash', 'hayami', 'emi'];
   function hhC2st() { try { return c2S(); } catch (e) { return { e: {}, q: {} }; } }
   function hhP6() { return root.FFF_S2P6 || null; }
-  Object.assign(HH_PURSE, { mayu: 25, gen: 30, koji: 32, dash: 26, hayami: 35 });
-  Object.assign(HH_CAP, { mayu: 3, gen: 3, koji: 3, dash: 3, hayami: 3 });
-  Object.assign(HH_SHORT, { mayu: 'Mayu', gen: 'Gen', koji: 'K\u014dji', dash: 'Dash', hayami: 'Hayami' });
+  Object.assign(HH_PURSE, { mayu: 25, gen: 30, koji: 32, dash: 26, hayami: 35, emi: 30 });
+  Object.assign(HH_CAP, { mayu: 3, gen: 3, koji: 3, dash: 3, hayami: 3, emi: 3 });
+  Object.assign(HH_SHORT, { mayu: 'Mayu', gen: 'Gen', koji: 'K\u014dji', dash: 'Dash', hayami: 'Hayami', emi: 'Emi' });
   Object.assign(HH_BETQ, { mayu: 'Coffee money. Small stakes, clean lines.', gen: 'Dango money on it. Loser buys the box.', koji: 'Expense it. I mean\u2026 a small bet. Very small.',
-    dash: 'Tip money, fast. Name it.', hayami: 'A drink\u2019s worth. Ponta keeps the tab honest.' });
+    dash: 'Tip money, fast. Name it.', hayami: 'A drink\u2019s worth. Ponta keeps the tab honest.', emi: 'Booth money. Loser buys the next song.' });
   /* at = feet (room px), talk = where Ryo stands, th = tag height, sit = seated (legs clipped like the Kissa customers), k = sprite scale */
   HH_CH.mayu = { ch: 2, n: 'Hoshino Mayu', npc: 'hc2_mayu', pre: 'hc2_mayuY', base: 'npc_clerk', k: 1.04, id: 'c2_gekko', where: 'Kissa Gekko \u00b7 corner table', f: 'aoi', st: 2.25, ai: 'zoner', style: 'Zoner: keeps away, fires from range',
     at: [350, 676], fa: Math.PI / 2, sit: 1, talk: [350, 752], th: 92,
@@ -59979,6 +60404,16 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
       [['hc2_hayami', 'The Game Center used to be loud. Real crowds. Now it\u2019s the Regular and the kid in the jacket.']],
       [['hc2_hayami', 'Don\u2019t press buttons. Answer them.']]],
     first: [['hc2_hayami', 'Heh. You answered. Been a long time since anyone answered.']], rem: [['hc2_hayami', 'You again. Good. Keeps me awake.']], loss: [['hc2_hayami', 'Patience, kid. The old men always wait.']] };
+
+  HH_CH.emi = { ch: 2, n: 'Sakuraba Emi', npc: 'tn_emi', pre: 'tn_emiY', base: 'npc_clerk', k: 1.04, id: 'c2_j6_kara', where: 'Karaoke Kitsune \u00b7 between sets', f: 'aoi', st: 2.75, ai: 'rush', style: 'Showboat: struts, taunts, then lunges in',
+    at: [960, 680], fa: Math.PI / 2, sit: 1, talk: [960, 762], th: 92,
+    cond: function () { return true; },
+    q: 'Booth 2 is mine after this drink. Blue Lotus, showboat rules. You singing or playing?',
+    walk: [['tn_emi', 'Idol practice is a long break between songs. One match. I lunge, you panic.'], ['aoi', 'She telegraphs. Don\u2019t buy the taunt, punish the lunge.']],
+    chat: [[['tn_emi', 'Kaede-san lets me sit out here if I don\u2019t belt in the lobby.'], ['ryo', 'Deal. We\u2019ll keep it to the handheld.']],
+      [['tn_emi', 'I want my initials on the Sh\u014dnen board. You two have been collecting rumors.'], ['aoi', 'So have you, I take it.']],
+      [['tn_emi', 'Next set is a duet I haven\u2019t learned. Hence the handheld.']]],
+    first: [['tn_emi', 'Ah! I lunged too early. Again.']], rem: [['tn_emi', 'Encore. I owe the booth a better showing.']], loss: [['tn_emi', 'See? You bought the taunt. I\u2019ll be in Booth 2.']] };
   /* the tournament rumor, one piece per customer beaten (in the order you beat them): who runs it, where, the place, the rule, the prize */
   var HH_RUMOR = [
     'Since you beat me, here\u2019s a rumor: somebody\u2019s putting together a real Sh\u014dnen Showdown tournament. The Regular, they say. The guy who never leaves the cabinets.',

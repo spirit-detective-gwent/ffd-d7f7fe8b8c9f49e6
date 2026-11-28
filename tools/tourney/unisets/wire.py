@@ -14,7 +14,7 @@ else:
     k = '/* FFF_GANGS begin */'; i = s.index(k); s = s[:i] + B + blk + E + '\n' + s[i:]
 OLD_UNI = "var UNI = { arc: [['of_yankii', 'yankii', 8], ['of_yankiis', 'yankiis', 6], ['of_yankiil', 'yankiil', 8]], neo: [['of_suit', 'suit', 8]], bat: [['of_hoodie', 'hoodie', 8]], dep: [['of_rider', 'rider', 8]] };"
 NEW_UNI = ("/* v6568-tourney: each gang's 2 uniform SETS (a Ryo + Aoi pair each; FFF_UNISETS). Bought yankiis stays yours and wearable, it just isn't stocked here. */\n"
-           "  var UNI_COST = 8; var UNI = { arc: [['of_yankii', 'yankii', UNI_COST], ['of_yankiil', 'yankiil', UNI_COST]], neo: [['of_suit', 'suit', UNI_COST], ['of_kitsune', 'kitsune', UNI_COST]], bat: [['of_hoodie', 'hoodie', UNI_COST], ['of_yuhappi', 'yuhappi', UNI_COST]], dep: [['of_rider', 'rider', UNI_COST], ['of_nightrun', 'nightrun', UNI_COST]] };")
+           "  var UNI_COST = 14; var UNI = { arc: [['of_yankii', 'yankii', UNI_COST], ['of_yankiil', 'yankiil', UNI_COST]], neo: [['of_suit', 'suit', UNI_COST], ['of_kitsune', 'kitsune', UNI_COST]], bat: [['of_hoodie', 'hoodie', UNI_COST], ['of_yuhappi', 'yuhappi', UNI_COST]], dep: [['of_rider', 'rider', UNI_COST], ['of_nightrun', 'nightrun', UNI_COST]] };")
 OLD_NEED = "need = u[1] !== 'yankii' && !ownedOf('yankii') && fac === 'arc';"
 NEW_NEED = "need = false; /* v6568-tourney: sets stand alone */"
 def patch(t, name):

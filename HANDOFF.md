@@ -13,6 +13,14 @@ Full rules, story and process: see the handoff doc Ernest shared (FoxFireFist_Ha
 
 ### 2026-11-28 — executor (Grok Bot) — v6568-tourney (not merged, not published)
 
+#### Team-set, tokens, and merge notes (Erik t709u / t714u / t737u)
+
+- **Team-set rule:** a prize-counter purchase unlocks a matched Ryo+Aoi pair. Ownership is global (`g.of[k]` / `ofOwned`); one buy, both can equip. `FFF_TN.hookP6` / `buyUni` already follows this — do not split ownership per character.
+- **UNI_COST = 14** in `index.html` (and the `var UNI_COST` line in `tools/s2/s2p6.js` so the unisets test stays aligned). First-run max Chapter 2 tokens = 7 wins × 1 + 1 flawless + 2 cheater + 4 cabinet bonuses = 14, i.e. exactly one uniform set. Tokens are `SAVE.arcTok`, listed in `fresh()` so `load()` keeps them, and in the main `ngKeep` list so they carry into NG+.
+- **For whoever merges:** once these uniforms are in, re-run `v6568-cafe` `tools/cafe/paint_carry.py` for the kitsune, yuhappi and nightrun carry sheets. Do not merge this branch, do not publish, do not bump.
+- **Wired in index.html (WIP):** `FFF_TN` is inlined after `FFF_UNISETS` (quest flow Shin → Takeru + crowd → Nene, Gan, Ren, Kyōko → cheater MAX at the fighter cabinet; `hookTokOf` zeroes the old yen `tokOf` / `TOK_REPEAT_MAX`; seating and companion step-aside; `cabPlay` only gains `opts.hh` via `Object.create` — sting / kill / fgMus / cue paths are untouched for v6568-sounds). Handheld one-match returns `(HH || G.stage >= 4) ? 'win' : 'clear'` in `index.html` and `tools/s2/s2arc_fight.js`. Sakuraba Emi is the sixth Ch2 handheld player at Karaoke Kitsune (`HH_CH.emi`, `HH_ORDER2`, purse ¥30, cap 3, sit [960, 680], talk [960, 762], room id `c2_j6_kara`, Blue Lotus / rush / showboat).
+- `review_tourney/CHARACTERS_READY.txt` and `characters.png` are the authoritative CAST (do not revert to the earlier research roster).
+
 #### Design: transmog, tokens and tournaments (Erik t706u-t711u)
 
 Decided by Erik, 2026-11-28. This is the plan the prize counter, tokens and tournaments build toward; prices live in ONE table (`TN_ECON` in tools/tourney/tn.js) so they can be retuned in one place.
