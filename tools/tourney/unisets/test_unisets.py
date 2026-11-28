@@ -2,7 +2,7 @@
 """v6568-tourney test_unisets: every Ch2 gang uniform set (Ryo + Aoi) covers every walker animation (review_tourney/ANIM_LIST.txt).
 Static: every sheet file exists at the base sheet's size. Runtime (Ch2 save): wearing each set swaps EVERY sheet (OF_SH strips + cact, pat, sparkn,
 gpick, gplant, ppick, cin, walk/jog/rdy _cap), every url loads, the clips actually draw from the set's sheet, taking it off / changing to a
-non-set outfit restores the school uniform everywhere, the prize counter stocks exactly 2 sets per gang. Usage: test_unisets.py [SHOTS]"""
+taking a set off restores the school uniform everywhere, a HAS extra (sukajan) swaps the full sheets, the prize counter stocks exactly 2 sets per gang. Usage: test_unisets.py [SHOTS]"""
 import asyncio, sys, os, json, re
 from pathlib import Path
 from PIL import Image
@@ -60,10 +60,14 @@ async def main():
         r = json.loads(await J("JSON.stringify({sp:IMG.aoi_sparkn, gp:IMG.aoi_gpick, gl:IMG.aoi_gplant, pp:IMG.aoi_ppick, cin:IMG.ryo_cin})"))
         ok('spar kneel / ginger / plant / pick sheets on Aoi are the Yu Happi ones, fox-fire is Ryo\'s set', all('of_aoi_yuhappi_' in r[x] for x in ('sp', 'gp', 'gl', 'pp')) and 'of_ryo_kitsune_cin' in r['cin'], r)
         await g.shot('unisets_town_kitsune_yuhappi')
-        # off / non-set outfit -> school uniform everywhere
-        for how, code in (('taken off', "ofWear('ryo',null); ofWear('aoi',null);"), ('changed to the sukajan (not a set)', "var g=gearS(); g.of.sukajan=1; ofWear('ryo','kitsune'); ofWear('ryo','sukajan'); ofWear('aoi','yuhappi'); ofWear('aoi','sukajan');")):
-            r = json.loads(await J("(function(B){%s var bad=[]; Object.keys(B).forEach(function(k){ var s=k.replace(/^(ryo|aoi)_/,''); if (FFF_UNISETS.FULL.indexOf(s)<0) return; if (B[k] && IMG[k]!==B[k]) bad.push(k); }); return JSON.stringify(bad)})(%s)" % (code, json.dumps(base))))
-            ok(f'{how}: every extra clip back on the school uniform', not r, r)
+        # off -> school uniform everywhere. sukajan is a HAS extra with full sheets (leftover/nongang bake), not a school fallback.
+        r = json.loads(await J("(function(B){ofWear('ryo',null); ofWear('aoi',null); var bad=[]; Object.keys(B).forEach(function(k){ var s=k.replace(/^(ryo|aoi)_/,''); if (FFF_UNISETS.FULL.indexOf(s)<0) return; if (B[k] && IMG[k]!==B[k]) bad.push(k); }); return JSON.stringify(bad)})(%s)" % json.dumps(base)))
+        ok('taken off: every extra clip back on the school uniform', not r, r)
+        r = json.loads(await J("""(function(){ var g=gearS(); g.of.sukajan=1; ofWear('ryo','kitsune'); ofWear('ryo','sukajan'); ofWear('aoi','yuhappi'); ofWear('aoi','sukajan');
+          var bad=[]; ['ryo','aoi'].forEach(function(w){ FFF_UNISETS.FULL.forEach(function(s){ var k=w+'_'+s; if (!IMG[k]) return;
+            var want='of_'+w+'_sukajan_'+s; if (String(IMG[k]).indexOf(want)<0) bad.push(k+':'+IMG[k]); }); });
+          return JSON.stringify(bad); })()"""))
+        ok('changed to the sukajan (HAS extra): every full clip uses the sukajan sheet', not r, r[:8])
         await J("ofWear('ryo',null); ofWear('aoi',null); 1")
         ok('no page errors', not [e for e in g.errs if 'favicon' not in e], g.errs[:5])
     print(f"{sum(1 for _, c in R if c)}/{len(R)} passed"); sys.exit(0 if all(c for _, c in R) else 1)
