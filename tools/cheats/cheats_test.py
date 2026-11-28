@@ -21,7 +21,7 @@ async def tap_btn(pg, sel, rx):
     c = await pg.evaluate("([s,r])=>{var b=[...document.querySelectorAll(s)].find(e=>new RegExp(r).test(e.textContent)&&e.offsetParent!==null);if(!b)return null;var q=b.getBoundingClientRect();return [q.x+q.width/2,q.y+q.height/2]}", [sel, rx])
     if c: await pg.touchscreen.tap(*c)
     return c
-HOOK = """(function(){window.__SC=[];if(!window.__scw){window.__scw=1;var __o=scene;scene=function(a,L,f){window.__SC.push((L||[]).map(function(l){return [l[0],l[1]]}));return __o.apply(this,arguments)}}return 1})()"""
+HOOK = """(function(){window.__SC=[];if(!window.__scw){window.__scw=1;var __o=scene;scene=function(a,L,f){if(!arguments[3])window.__SC.push((L||[]).map(function(l){return [l[0],l[1]]}));return __o.apply(this,arguments)}}return 1})()"""
 async def setup(pg, path='balanced'):
     await pg.reload(); await pg.wait_for_timeout(2500); await boot(pg, cont=True)
     await J(pg, "clearRoam();W.spawnT=1e12;1"); await pg.wait_for_timeout(400); await J(pg, HUSH)
@@ -46,7 +46,10 @@ async def challenge(pg, id, win=True, shot=None):
     if shot: await pg.screenshot(path=shot)
     await J(pg, "FFF_HH.cur().end(%s);1" % ('true' if win else 'false')); await pg.wait_for_timeout(700)
     res = await J(pg, "JSON.stringify(FFF_HH.cur().res())")
-    await tap_btn(pg, '#j6hh .hhres button', 'Done'); await pg.wait_for_timeout(700)
+    for i in range(20):
+        if await tap_btn(pg, '#j6hh .hhres button', 'Done'): break
+        await pg.wait_for_timeout(400)
+    await pg.wait_for_timeout(900)
     await J(pg, "window.__SC.length=1" if False else "1")
     n = await adv(pg, 40); await pg.wait_for_timeout(400)
     return {'res': res, 'sc': await scenes(pg), 'n': n}
