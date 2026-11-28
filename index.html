@@ -10526,7 +10526,7 @@ function place(s, bob, extra) {
   if (s.walker && !s.amb) {
     if (s.moving && s.el.getAttribute('data-kn') === 'still') { var kn = s.el.querySelector('.v640kn'); if (kn) kn.remove(); delete s.el.dataset.kn; }
     if (s.el.getAttribute('data-kn') === 'still') { /* the loss kneel still holds until they walk */ }
-    else if (s.act) actPaint(s); else { var sh = (s.el.getAttribute('data-who') || 'ryo') + (s.rdy ? '_rdy' : s.run ? '_jog' : '_walk'); var shk = s.el._cap && IMG[sh + '_cap'] ? sh + '_cap' : sh; if ((s.sheet !== sh || s._shk !== shk) && IMG[sh]) { s.sheet = sh; s._shk = shk; s.el.style.backgroundImage = 'url(' + IMG[shk] + ')'; s.el.dataset.gait = sh.split('_')[1]; } /* v6.5.24 Black Cap sheet */ // v4.10: jog sheet while running; v4.26: ready pose
+    else if (s.act) actPaint(s); else { var whoG = s.el.getAttribute('data-who') || 'ryo', crateHeld = W.carry && String(W.carry).indexOf('h:') !== 0 && s === W.ryo && IMG[whoG + '_carry']; var sh = whoG + (s.rdy ? '_rdy' : s.run ? '_jog' : crateHeld ? '_carry' : '_walk'); var shk = s.el._cap && IMG[sh + '_cap'] ? sh + '_cap' : sh; if ((s.sheet !== sh || s._shk !== shk) && IMG[sh]) { s.sheet = sh; s._shk = shk; s.el.style.backgroundImage = 'url(' + IMG[shk] + ')'; s.el.dataset.gait = sh.split('_')[1]; } /* v6.5.24 Black Cap sheet */ // v4.10: jog sheet while running; v4.26: ready pose
     var fr = s.rdy ? Math.floor((Date.now() - s.rdy.t0) / 170) % 4 : s.fr % shCols(s.sheet); frameBg(s.el, s.sheet, fr, s.dir, SPW * k, SPH * k); if (s.el.getAttribute('data-dir') !== '' + s.dir) s.el.setAttribute('data-dir', s.dir); /* v4.18: gear by facing */ } }
 }
 /* v4.12 item-use animations (tools/make_actions.py): 4 front-facing frames from <who>_act.webp, rows eat / drink / bandage,
@@ -17637,7 +17637,7 @@ function dgFrame(dt) { var I = W.inside; if (!I || !INT[I.id].dg || !W.dgF) retu
       var ids0 = grp.map(function (o) { return o.id; }), join0 = crw && crw.join ? crw.join : null, pack = cap2 && typeof c2StreetPack === 'function' ? c2StreetPack(ids0, join0) : { ids: ids0, join: join0 };
       fight(pack.ids, false, { dg: D.dg, dgk: f.key, dgks: grp.map(function (o) { return o.key; }), dgm: I.id, toughHp: D.c2 && pack.ids.length === 3 ? C2HP3 : undefined, c2pos: D.c2 ? grp.map(function (o) { return [o.id, o.s.x, o.s.y]; }) : undefined, joinIn: pack.join || undefined, laneAmb: pack.join ? 1 : undefined }); } }); }
 function dgAfter(win, st) { var c = st && st.ctx; if (!c || !c.dg) return; var ks = c.dgks || [c.dgk], fs = (W.dgF || []).filter(function (q) { return ks.indexOf(q.key) >= 0; }); W.dgFight = null;
-  if (win && !st.escaped) { ks.forEach(function (k) { if (typeof dgRefilled === 'function' && dgRefilled(c.dg) && typeof dgRfDown === 'function') dgRfDown(c.dg, k); else dgS(c.dg).f[k] = 1; }); save(); fs.forEach(function (f) { f.s.el.classList.add('out'); setTimeout(function () { f.s.el.remove(); }, 600); W.dgF.splice(W.dgF.indexOf(f), 1); }); ks.forEach(function (k) { ev('world:dg:down:' + c.dg + ':' + k); }); if (typeof sqAfterFight === 'function') sqAfterFight(win, st); }
+  if (win && !st.escaped) { ks.forEach(function (k) { if (typeof dgRefilled === 'function' && dgRefilled(c.dg) && typeof dgRfDown === 'function') dgRfDown(c.dg, k); else dgS(c.dg).f[k] = 1; }); save(); fs.forEach(function (f) { if (typeof grdConeOff === 'function') grdConeOff(f); f.s.el.classList.add('out'); setTimeout(function () { f.s.el.remove(); }, 600); W.dgF.splice(W.dgF.indexOf(f), 1); }); ks.forEach(function (k) { ev('world:dg:down:' + c.dg + ':' + k); }); if (typeof sqAfterFight === 'function') sqAfterFight(win, st); }
   else fs.forEach(function (f) { f.stun = 3; f.st = 'scan'; f.wait = AW.lookT; f.lk0 = f.fa || 0; f.sus = 0; }); } // v4.22 / v4.66 refill visit flags + side-quest kills
 /* the indoor soda + food machines (two per building: soda + food). Food: \u00a57, heals 30% at once, 3 per machine, 4 foods */
 var FOODS = { melon: { n: 'Melon bread', ic: '\ud83c\udf48' }, onigiri: { n: 'Onigiri', ic: '\ud83c\udf59' }, yakisoba: { n: 'Yakisoba bread', ic: '\ud83e\udd56' }, pudding: { n: 'Custard pudding', ic: '\ud83c\udf6e' } }, FOOD = { cost: 7, pct: 0.3, uses: 3 }, DSODA = 2;
@@ -19121,18 +19121,18 @@ Object.keys(CAFG).forEach(function (k) { var R = CAFG[k], spots = [];
   INT['cf_' + k] = { id: 'cf_' + k, n: R.n, w: Math.round(R.pic[0] * R.s), h: Math.round(R.pic[1] * R.s), src: 'world/cf_' + k + '.webp', cell: 15, dg: 'cafe', cafe: k, deep: 1, safe: R.safe ? 1 : 0,
     open: R.open.map(function (r) { return lr(R, r); }), base: R.block.map(function (r) { return lr(R, r); }), block: [], 'in': libLand(R, first), back: libLand(R, first), spots: spots };
   TAGS_IN['cf_' + k] = {}; });
-/* ---- GGD-89 room guards (v6.5.66; t583u patrol). One per crate room, part of the main quest only. He walks a loop round the room
- * (CAF_GRD[k].pts, picture px) and stops at each corner: a look-around (GRD_T.pause, +-GRD_T.look rad), then a turn to the next leg.
- * Sight is the normal seeK/susStep (vision cone, "?" then "!"), with his own NOTICE (q.N); the cone element follows his spot and
- * facing. Props block his line of sight (losClear), so the furniture is cover. Doorway landings are safe to peek from (grdPeek).
- * SPOTTED ("!"): he barks for backup and 4 more (CAF_FOES) burst in through the doors; touching any of them is ONE fight of 5
- * (guard + 4, the normal group fight). Reached from behind unseen: a solo fight with him. A win resolves him (S.f['g'+room]); a flee or
- * a lost chase sends the backups away and him back to his loop. No roamers ever in his room (t583u). Everything here runs inside
- * dgFrame, which only runs while you are in a Cafeteria room: no new always-on loop. */
+/* ---- GGD-89 room guards (v6.5.66; t583u patrol; t722u look-back). One per crate room, part of the main quest only. He walks a
+ * loop (CAF_GRD[k].pts) at GRD_T.sp (1.4x the old 58). At each corner he telegraphs (~0.3 s "?" / head-turn), then turns around
+ * and looks back (the cone sweeps behind) for GRD_T.look, then turns to the next leg. Sight is the normal seeK/susStep; the cone
+ * follows his spot and facing. Props are cover (losClear). Doorway landings are safe to peek from (grdPeek). FIRST SPOT ("!"):
+ * he barks for backup and 4 more (CAF_FOES) burst in (unchanged). SECOND SPOT (S.sp[key] after a flee / re-entry): the same
+ * call, persisted in the save. Reached from behind unseen: a solo fight. A win resolves him (S.f['g'+room]) and grdConeOff
+ * removes the cone (and it stays gone on leave / re-enter / reload). A flee or a lost chase sends the backups away and him
+ * back to his loop. No roamers ever in his room. Everything here runs inside dgFrame: no new always-on loop. */
 var CAF_GRD = { cooler: { pts: [[170, 440], [170, 270], [900, 270], [900, 440]], r: 330, a: 46, id: 'bully3' },
   dock: { pts: [[260, 380], [800, 380], [800, 520], [260, 520]], r: 380, a: 46, id: 'bully4' },
   bakery: { pts: [[260, 340], [840, 340], [840, 560], [260, 560]], r: 360, a: 46, id: 'bully3' } };
-var GRD_T = { sp: 58, pause: 1.3, look: 0.5, turn: 0.55, t: 0.55, carryR: 1.25, carryT: 0.5, peek: 80, team: 4, bark: 1.6 };
+var GRD_T = { sp: 81, tell: 0.3, look: 1.0, turn: 0.55, t: 0.55, carryR: 1.25, carryT: 0.5, peek: 80, team: 4, bark: 1.6 }; /* t722u: 1.4x walk, look-back 1.0 s telegraphed 0.3 s */
 (function () { var st = document.createElement('style'); st.id = 'ggd89css';
   st.textContent = '.wgcone{position:absolute;left:0;top:0;pointer-events:none;background:center/100% 100% no-repeat;transition:opacity .25s;will-change:transform;z-index:60}.wgcone.off{opacity:0}'
     + '.wgbark{position:absolute;transform:translate(-50%,-100%);padding:3px 9px 4px;background:#fff3c4;color:#1c1622;border:2px solid #1c1622;border-radius:9px;font:900 15px/1.1 system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap;pointer-events:none;z-index:120;box-shadow:0 3px 0 #1c1622;animation:wgbark 1.6s ease-out forwards}'
@@ -19151,6 +19151,7 @@ function grdConeImg(R, a, sus) { var k = R + ':' + a + ':' + (sus ? 1 : 0); if (
   g.addColorStop(0, 'rgba(' + col + ',' + al + ')'); g.addColorStop(0.62, 'rgba(' + col + ',' + al + ')'); g.addColorStop(1, 'rgba(' + col + ',0)');
   x.fillStyle = g; x.beginPath(); x.moveTo(h, h); x.arc(h, h, h, -Math.PI / 2 - a * Math.PI / 180, -Math.PI / 2 + a * Math.PI / 180); x.closePath(); x.fill();
   return (GRD_IMG[k] = 'url(' + c.toDataURL() + ')'); }
+function grdConeOff(f) { if (!f) return; var e = f.cone; f.cone = null; f.N = null; f._ck = ''; if (e) { try { e.remove(); } catch (eC) {} } ev('world:cafe:guard:coneoff:' + (f.key || '')); }
 function grdCone(f) { var e = document.createElement('i'), R = f.N0.r; e.className = 'wgcone'; e.style.width = e.style.height = (2 * R) + 'px'; e.style.margin = (-R - 18) + 'px 0 0 ' + (-R) + 'px';
   e.style.backgroundImage = grdConeImg(R, f.grd.a, 0); f.cone = e; f._ck = ''; grdConeSet(f); layer.appendChild(e); W.ints.push({ el: e }); }
 /* the cone sits on him and points where he faces; one transform write, only when it changed */
@@ -19163,7 +19164,8 @@ function grdVis(f) { var on = f.st === 'grd', sus = !!f.qm, c = f.cone; if (!f.t
 /* doorway landings: you can always peek in */
 function grdPeek(f) { var r = W.ryo; return (f.peek || []).some(function (a) { return Math.hypot(r.x - a[0], r.y - a[1]) < GRD_T.peek; }); }
 /* spotted: the bark, then 4 backups through the doors, all on you. One team = one fight. */
-function grdCall(f) { var R = CAFG[cafRoom()], doors = (f.peek || []).slice(); f.team = f.key; f.spot = 1; ev('world:cafe:guard:spot:' + f.key);
+function grdCall(f) { var R = CAFG[cafRoom()], doors = (f.peek || []).slice(); f.team = f.key; f.spot = 1;
+  var S = cafS(); S.sp = S.sp || {}; S.sp[f.key] = (S.sp[f.key] | 0) + 1; save(); ev('world:cafe:guard:spot:' + f.key + ':' + S.sp[f.key]);
   var b = document.createElement('i'); b.className = 'wgbark'; b.textContent = 'BACKUP!'; b.style.left = Math.round(f.s.x) + 'px'; b.style.top = Math.round(f.s.y - 104) + 'px'; layer.appendChild(b); W.ints.push({ el: b });
   setTimeout(function () { b.remove(); }, GRD_T.bark * 1000); AU.play('door', { gain: 0.6 }); toast('Spotted! He shouted for backup.');
   if (!doors.length) doors = [[f.s.x, f.s.y]];
@@ -19174,14 +19176,20 @@ function grdCall(f) { var R = CAFG[cafRoom()], doors = (f.peek || []).slice(); f
 /* backups leave (a flee, a lost chase); the guard forgets you */
 function grdDismiss(g) { (W.dgF || []).slice().forEach(function (o) { if (!o.bk) return; o.s.el.classList.add('out'); (function (el) { setTimeout(function () { el.remove(); }, 600); })(o.s.el); W.dgF.splice(W.dgF.indexOf(o), 1); });
   (W.dgF || []).forEach(function (o) { if (o.grd) { o.team = null; o.spot = 0; } }); if (g) ev('world:cafe:guard:dismiss:' + g.key); }
-function grdHome(f) { f.st = 'grd'; f.ph = 'look'; f.gT = GRD_T.pause; f.lk0 = f.fa; f.turn = null; f.rp = null; f.sus = 0; f.qm = 0; f.s.runK = 0; if (f.team) grdDismiss(f); f._ck = ''; grdConeSet(f); ev('world:cafe:guard:home:' + f.key); }
-/* the loop: walk to the next corner, look around, turn to the next leg */
+function grdTell(f) { if (f._told) return; f._told = 1; if (typeof bubbleOn === 'function') bubbleOn(f.s, '?'); ev('world:cafe:guard:tell:' + f.key); }
+function grdHome(f) { f.st = 'grd'; f.ph = 'tell'; f.gT = GRD_T.tell; f.lk0 = f.fa; f._told = 0; f.turn = null; f.rp = null; f.sus = 0; f.qm = 0; f.s.runK = 0; if (f.team) grdDismiss(f); f._ck = ''; grdConeSet(f); grdTell(f); ev('world:cafe:guard:home:' + f.key); }
+/* the loop: walk to the next corner, telegraph, look back (cone sweeps behind), turn to the next leg */
 function grdStep(f, dt) { if (f.hold) return 0; var P = f.pts, s = f.s;
   if (f.ph === 'walk') { var t = P[f.pi], dx = t[0] - s.x, dy = t[1] - s.y, dd = Math.hypot(dx, dy), st = GRD_T.sp * dt;
-    if (dd <= st) { s.x = t[0]; s.y = t[1]; f.ph = 'look'; f.gT = GRD_T.pause; f.lk0 = f.fa; ev('world:cafe:guard:corner:' + f.key + ':' + f.pi); return dd; }
+    if (dd <= st) { s.x = t[0]; s.y = t[1]; f.ph = 'tell'; f.gT = GRD_T.tell; f.lk0 = f.fa; f._told = 0; grdTell(f); ev('world:cafe:guard:corner:' + f.key + ':' + f.pi); return dd; }
     s.x += dx / dd * st; s.y += dy / dd * st; f.fa = Math.atan2(dy, dx); if (Math.abs(dx) > 2) s.flip = dx < 0; return st; }
-  if (f.ph === 'look') { f.gT -= dt; f.fa = f.lk0 + Math.sin((1 - Math.max(0, f.gT) / GRD_T.pause) * Math.PI * 2) * GRD_T.look; if (f.gT > 0) return 0;
-    var n = (f.pi + 1) % P.length; f.turn = { a0: f.lk0, d: angD(Math.atan2(P[n][1] - s.y, P[n][0] - s.x), f.lk0), t: 0 }; f.pi = n; f.ph = 'turn'; return 0; }
+  if (f.ph === 'tell') { f.gT -= dt; f.fa = f.lk0 + angD(f.lk0 + Math.PI, f.lk0) * (0.2 * (1 - Math.max(0, f.gT) / GRD_T.tell)); if (f.gT > 0) return 0;
+    f.ph = 'look'; f.gT = GRD_T.look; f.lkBack = f.lk0 + angD(f.lk0 + Math.PI, f.lk0); return 0; }
+  if (f.ph === 'look') { f.gT -= dt; var tot = GRD_T.look, u = 1 - Math.max(0, f.gT) / tot, sw = 0.35 / tot;
+    if (u < sw) f.fa = f.lk0 + (f.lkBack - f.lk0) * (u / sw);
+    else f.fa = f.lkBack + Math.sin((u - sw) / Math.max(1e-3, 1 - sw) * Math.PI) * 0.18;
+    if (f.gT > 0) return 0;
+    var n = (f.pi + 1) % P.length; f.turn = { a0: f.fa, d: angD(Math.atan2(P[n][1] - s.y, P[n][0] - s.x), f.fa), t: 0 }; f.pi = n; f.ph = 'turn'; return 0; }
   if (f.turn) { f.turn.t += dt; var u = Math.min(1, f.turn.t / GRD_T.turn); f.fa = f.turn.a0 + f.turn.d * u; if (u >= 1) { f.turn = null; f.ph = 'walk'; } } else f.ph = 'walk'; return 0; }
 /* back to the nearest corner of his loop, then on with the loop */
 function grdRetTo(f) { var s = f.s; if (!f.rp) { var bi = 0, bd = 1e9; f.pts.forEach(function (q, i) { var d = Math.hypot(q[0] - s.x, q[1] - s.y); if (d < bd) { bd = d; bi = i; } }); f.pi = bi;
@@ -19194,7 +19202,7 @@ function cafGuard(k, R, S, b) { var G = CAF_GRD[k]; if (!G || b || S.cr[k] === 2
     fa: Math.atan2(pts[1][1] - pts[0][1], pts[1][0] - pts[0][0]),
     N0: { r: G.r * R.s, a: G.a, t: GRD_T.t }, Nc: { r: G.r * R.s * GRD_T.carryR, a: G.a, t: GRD_T.t * GRD_T.carryT } }; f.N = W.carry ? f.Nc : f.N0; f._cr = !!W.carry;
   waddle(gs, 0, f.fa); W.dgF.push(f); grdCone(f); ev('world:cafe:guard:spawn:' + k); return f; }
-function cafS() { var o = dgS('cafe'); ['e', 'v', 'vm', 'kit', 'cr', 'f'].forEach(function (q) { o[q] = o[q] && typeof o[q] === 'object' ? o[q] : {}; }); return o; }
+function cafS() { var o = dgS('cafe'); ['e', 'v', 'vm', 'kit', 'cr', 'f', 'sp'].forEach(function (q) { o[q] = o[q] && typeof o[q] === 'object' ? o[q] : {}; }); return o; }
 function cafRoom() { var I = W.inside; return I && INT[I.id] && INT[I.id].cafe || null; }
 function cafDone() { var S = cafS(); return CAF_CRATES.filter(function (k) { return S.cr[k] === 2; }).length; }
 function cafOpen() { return cafDone() >= 3 || beaten('mb_cafe'); }
@@ -19210,6 +19218,7 @@ function cafGo(k, at) { cafRegrid(k); var out = !W.inside; intGo('cf_' + k, { at
 function cafEnter() { if (W.fading) return; W.path = []; W.dlg = true; ev('world:dg:enter:cafe'); if (beaten('mb_cafe')) dgMarkRefill('cafe'); /* the defeat step stays open until Kurata is actually beaten */ var er = W.entRet;
   intFade(function () { W.dlg = false; cafGo('line'); if (er) W.inRet = er; AU.play('door', { gain: 0.6 }); }); }
 function cafPop() { var I = W.inside, D = INT[I.id], k = D.cafe, R = CAFG[k], S = cafS(), b = beaten('mb_cafe'); W.dgF = []; W.dgRelay = null; W.libN = {}; W.artW = []; W.cafCr = null;
+  try { if (layer) layer.querySelectorAll('.wgcone').forEach(function (e) { e.remove(); }); } catch (eCone) {}
   (R.foes || []).forEach(function (p, i) { var key = 'c' + k + i; if (!dgShouldSpawn('cafe', 'mb_cafe')) return; var down = dgRefilled('cafe') ? !!(S.rf && S.rf[key]) : !!S.f[key]; if (down) return; var id = CAF_FOES[(i + k.length) % 2], s = intSprite(id + '_map', SPH, 'dgfoe'); s.el.classList.add('foe');
     var a = lw(R, p); s.x = a[0]; s.y = a[1]; place(s, 0); waddle(s, 0, Math.PI / 2); W.dgF.push({ key: key, id: id, s: s, hx: a[0], hy: a[1], tx: null, ty: null, wait: 0.6 + Math.random() * 1.5, st: 'walk', stun: 0 }); });
   cafGuard(k, R, S, b);
@@ -19232,7 +19241,11 @@ function cafHud() { var h = document.getElementById('lkeys'), S = cafS(); if (!h
   if (!cafRoom()) return; h.innerHTML = !beaten('mb_cafe') ? CAF_CRATES.filter(function (k) { return S.cr[k] === 2; }).map(function (k) { return '<span class="lks got acrate" data-k="' + k + '" style="--kc:#c98a4a" title="Crate dumped (' + CAFG[k].n.replace(/^Cafeteria \u00b7 /, '') + ')">' + crateSvg() + '</span>'; }).join('') : '';
   h.classList.add('on'); }
 /* carrying: the crate over Ryo's head (no running); a patrol fight knocks it back to where it was found */
-function cafCarryEl() { var r = W.ryo, e = r.el && r.el.querySelector('.wcarry'); if (W.carry && !e && r.el) { e = document.createElement('b'); e.className = 'wcarry'; e.style.backgroundImage = 'url(' + IMG.cf_crate + ')'; r.el.appendChild(e); } else if (!W.carry && e) e.remove(); }
+function cafCarryEl() { var r = W.ryo, e = r.el && r.el.querySelector('.wcarry'), who = r && r.el && (r.el.getAttribute('data-who') || 'ryo'), sheet = who + '_carry';
+  var useSheet = W.carry && String(W.carry).indexOf('h:') !== 0 && IMG[sheet];
+  if (useSheet) { if (e) e.remove(); if (r) { r.sheet = null; place(r, 0); } return; }
+  if (W.carry && !e && r.el) { e = document.createElement('b'); e.className = 'wcarry'; e.style.backgroundImage = 'url(' + IMG.cf_crate + ')'; r.el.appendChild(e); } else if (!W.carry && e) e.remove();
+  if (r && !W.carry) { r.sheet = null; place(r, 0); } }
 function cafLift(k) { var S = cafS(); if (W.carry) { if (typeof sayKey === 'function') sayKey('hint', 'crate_arms'); else toast('Your arms are full. One crate at a time.'); return; } if (S.cr[k]) return; S.cr[k] = 1; W.carry = k; W.run = false; save(); cafRegrid(k);
   if (W.cafCr) { W.cafCr.el.remove(); W.cafCr = null; } cafCarryEl(); AU.play('place'); ev('world:cafe:lift:' + k);
   if (!S.e.lift) { S.e.lift = 1; save(); scene(null, CAF_SC.lift); } else if (typeof sayKey === 'function') sayKey('hint', 'crate_up'); else toast('Crate up. To the Kitchen\u2019s disposal chute. No running.'); }
@@ -21598,7 +21611,8 @@ function c2Locker() { var g = gearS(), S = c2S(); if (S.e.locker) { scene(null, 
 ['ryo', 'aoi'].forEach(function (w) { IMG[w + '_ambv'] = wUrl(w + '_ambv'); }); /* v6.0.2 the vertical ambush strikes (tools/v426/ambv.js), loaded from world/ */
 function ambvPre(w) { [w || 'ryo'].concat(w ? [] : ['aoi']).forEach(function (k) { var u = IMG[k + '_ambv']; if (u && !ambvPre[u]) { ambvPre[u] = 1; var im = new Image(); im.src = u; } }); } /* warm the cache so the first strike never flickers */
 setTimeout(function () { try { ambvPre(); } catch (e) {} }, 2500);
-var OF_KEYS = ['hoodie', 'rider', 'suit', 'sukajan'], OF_SH = ['walk', 'jog', 'rdy', 'kn', 'amb', 'ambv'], OF_BASE = {};
+var OF_KEYS = ['hoodie', 'rider', 'suit', 'sukajan'], OF_SH = ['walk', 'jog', 'rdy', 'kn', 'amb', 'ambv', 'carry'], OF_BASE = {};
+['ryo', 'aoi'].forEach(function (w) { IMG[w + '_carry'] = wUrl(w + '_carry'); SHC[w + '_carry'] = 8; });
 OF_KEYS.forEach(function (k) { ['ryo', 'aoi'].forEach(function (w) { OF_SH.forEach(function (s) { var key = 'of_' + w + '_' + k + '_' + s; IMG[key] = wUrl(key); if (SHC[w + '_' + s]) SHC[key] = SHC[w + '_' + s]; }); }); });
 function ofOpen() { return c2On() || !!(SAVE.dg && SAVE.dg.c2) || OF_KEYS.some(ofOwned); }
 function ofEq(ch) { var g = gearS(), e = g.eq[ch || SAVE.act] || {}; return e.tm && ofOwned(e.tm) ? e.tm : null; }
