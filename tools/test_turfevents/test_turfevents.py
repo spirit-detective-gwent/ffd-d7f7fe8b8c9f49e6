@@ -431,11 +431,20 @@ async def walk_measure(p, index_path, label, port, html=None):
     await pg.evaluate("WORLD_API.c2Begin(true)")
     await pg.wait_for_timeout(2200)
     await skipall(pg)
-    await ev(pg, HUSH) if html is not None else None
-    # live may not have __ev; use evaluate for both
+    # wait until the Ch2 helpers exist (live has no __ev hook)
+    for _ in range(20):
+        ready = await pg.evaluate("()=>typeof c2S==='function' && typeof c2Go==='function'")
+        if ready: break
+        await skipall(pg, 4)
+        await pg.wait_for_timeout(400)
+    try:
+        await ev(pg, HUSH)
+    except Exception:
+        await pg.evaluate("""(function(){try{if(typeof phClose==='function')phClose()}catch(e){}try{W.paused=false;W.dlg=false;W.cut=false;W.busy=false;}catch(e){}return 1})()""")
     seed = """(function(){
       try{ SAVE.chapter=2; SAVE.ch1=1; SAVE.ch2=1; SAVE.bond=SAVE.bond||{}; SAVE.bond.path='balanced'; SAVE.bond.lock=1; }catch(e){}
-      try{ STORY.ensure(SAVE); }catch(e){}
+      try{ if(typeof STORY!=='undefined' && STORY.ensure) STORY.ensure(SAVE); }catch(e){}
+      if(typeof c2S!=='function') return 'no-c2S';
       var st=c2S(); st.e=st.e||{}; st.e.arrive=1; st.e.gymIn=1; st.e.genji=1; st.e.roam=1; st.e.called=1;
       try{ c2QSync(); save(); }catch(e){}
       try{ c2Go('town',[900,1800,0]); c2Pop(); }catch(e){}
@@ -443,12 +452,14 @@ async def walk_measure(p, index_path, label, port, html=None):
       if(W.aoi){ W.aoi.x=350; W.aoi.y=1824; try{place(W.aoi,0);}catch(e){} }
       try{ camera(true); }catch(e){}
       try{ W.paused=false; W.dlg=false; W.cut=false; W.busy=false; }catch(e){}
-      return 1;
+      return (typeof c2Room==='function'?c2Room():'?')+':' + Math.round(W.ryo.x)+','+Math.round(W.ryo.y);
     })()"""
     try:
-        await ev(pg, seed)
+        seeded = await ev(pg, seed)
     except Exception:
-        await pg.evaluate(seed)
+        seeded = await pg.evaluate(seed)
+    if not seeded or str(seeded).startswith('no-c2S'):
+        raise RuntimeError('ch2 seed failed for %s: %s' % (label, seeded))
     cdp = await ctx.new_cdp_session(pg)
     await cdp.send('Performance.enable')
     try:
