@@ -11,7 +11,7 @@ const FJ = path.resolve(process.argv[2]), N = +process.argv[3] || 300; let seed 
 function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; } Math.random = rnd;
 const R = path.resolve(__dirname, '../..');
 eval(fs.readFileSync(R + '/tools/s2/s2arc_cab.js', 'utf8')); eval(fs.readFileSync(FJ, 'utf8'));
-const A = window.FFF_S2ARC, K = A.K; if (process.env.SUDM && A.SUDM) { const o = JSON.parse(process.env.SUDM); if (o.gain != null) { A.SU_GAIN.k = o.gain; delete o.gain; } Object.assign(A.SUDM, o); } K.tone = () => {}; K.drum = () => {};
+const A = window.FFF_S2ARC, K = A.K; if (process.env.SUDM && A.SUDM) { const o = JSON.parse(process.env.SUDM); ['gain', 'blk', 'blv', 'pl'].forEach(q => { if (o[q] != null) { A.SU_GAIN[q === 'gain' ? 'k' : q] = o[q]; delete o[q]; } }); Object.assign(A.SUDM, o); } K.tone = () => {}; K.drum = () => {};
 const CHL = { sota: ['aoi', 1], rin: ['masa', 1.25], kaito: ['nails', 1.5], haru: ['goda', 1.75], yuto: ['ryo', 2], glitch: ['jin', 2, 'e'] };
 const FIG = ['ryo', 'aoi', 'goda', 'nails', 'masa', 'jin'];
 function boost(st) { const k = Math.max(0, st - 1); return { k: 1 + 0.06 * k, h: 1 + 0.06 * k, s: 1 + 0.04 * k }; }
@@ -45,7 +45,7 @@ function match(me, foe, st, dbl, mode, meSt) {
 }
 const out = {}, SU = {};
 function addSu(G, tag) { const st = G.suStats; if (!st) return; for (const k in st) { const key = tag + ':' + k; SU[key] = SU[key] || [0, 0, 0]; st[k].forEach((v, i) => SU[key][i] += v); } }
-for (const id in CHL) { const [f, st, dbl] = CHL[id]; let w = 0, mw = 0, sup = 0, rs = 0, ts = 0, cw = 0, cn = 0;
+for (const id in CHL) { if (process.env.ONLY && process.env.ONLY.split(',').indexOf(id) < 0) continue; const [f, st, dbl] = CHL[id]; let w = 0, mw = 0, sup = 0, rs = 0, ts = 0, cw = 0, cn = 0;
   for (let i = 0; i < N; i++) { const r = match('ryo', f, st, dbl, 'pl'); w += r.w; sup += r.sup; rs += r.rounds; ts += r.tsum; }
   for (let i = 0; i < N; i++) mw += match('ryo', f, st, dbl, 'mash').w;
   const per = Math.max(1, Math.round(N / 5));
