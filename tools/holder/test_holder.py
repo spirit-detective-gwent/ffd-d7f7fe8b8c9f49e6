@@ -62,6 +62,7 @@ def serve(rt, port):
     return h
 
 SK = """()=>{var b=[...document.querySelectorAll('button')].filter(e=>/^Skip/.test((e.textContent||'').trim())&&e.offsetParent!==null);if(!b.length)return null;var r=b[0].getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}"""
+NEXT = """()=>{var b=[...document.querySelectorAll('button')].filter(e=>/^(Next|Skip|Close|OK|Got it)/.test((e.textContent||'').trim())&&e.offsetParent!==null);if(!b.length)return 0;b[0].click();return 1}"""
 HUSH = """(function(){try{if(typeof phClose==='function')phClose()}catch(e){}
 try{if(typeof autoSet==='function')autoSet(false)}catch(eA){}
 try{clearTimeout(W.autoT)}catch(eT){}
@@ -106,6 +107,17 @@ async def skipall(pg, n=12):
             if not c: break
         await pg.touchscreen.tap(*c); await pg.wait_for_timeout(200)
     await pg.evaluate("(()=>{var b=[...document.querySelectorAll('button')].find(e=>e.textContent.trim()==='Close'&&e.offsetParent);if(b)b.click()})()")
+
+async def click_next(pg, n=10):
+    for i in range(n):
+        nhit = await pg.evaluate(NEXT)
+        if not nhit:
+            c = await pg.evaluate(SK)
+            if c:
+                await pg.touchscreen.tap(*c)
+            else:
+                break
+        await pg.wait_for_timeout(180)
 
 async def hush(pg):
     await ev(pg, HUSH)
@@ -196,34 +208,44 @@ async def go_room(pg, q):
     await ev(pg, f"W.fading=false; {q['go']}('{q['room']}'); 1")
     await pump(pg, 800)
     await skipall(pg, 6)
+    await click_next(pg, 8)
     await hush(pg)
     await ev(pg, HOOK)
     await ev(pg, f"{ARM}('{q['id']}', {q['need']})")
     await ev(pg, "if (typeof tagsBuild==='function') tagsBuild(); if (typeof sqPropsSync==='function') sqPropsSync(); 1")
-    await pump(pg, 300)
+    await pump(pg, 200)
+    await click_next(pg, 6)
+    await hush(pg)
+    await ev(pg, "W.dlg=false; W.busy=false; W.cut=false; W.paused=false; 1")
+    await ev(pg, "if (typeof tagsBuild==='function') tagsBuild(); if (typeof sqPropsSync==='function') sqPropsSync(); 1")
+    await ev(pg, HOOK)
+    await pump(pg, 200)
 
 async def put(pg, x, y):
     return await ev(pg, f"{PUT}({x:.1f},{y:.1f})")
 
 async def walkable_at(pg, hx, hy, tx, ty, dist, lo=8, hi=14):
     """Snap a point at about `dist` from (hx,hy) toward (tx,ty) onto okAt."""
-    return await ev(pg, """(function(hx,hy,tx,ty,dist,lo,hi){
-      var dx=tx-hx, dy=ty-hy, d=Math.hypot(dx,dy)||1, ux=dx/d, uy=dy/d;
-      for (var i=0;i<24;i++){
-        var ang=(i%2?1:-1)*Math.floor((i+1)/2)*0.12;
-        var c=Math.cos(ang), s=Math.sin(ang);
-        var vx=ux*c-uy*s, vy=ux*s+uy*c;
-        for (var k=0;k<=8;k++){
-          var rad=dist+(k%2?1:-1)*Math.floor((k+1)/2)*6;
-          var x=hx+vx*rad, y=hy+vy*rad;
-          if (typeof okAt==='function' && okAt(x,y)) {
-            var got=Math.hypot(x-hx,y-hy);
-            if (got>=lo && got<=hi+40) return [Math.round(x),Math.round(y),Math.round(got)];
-          }
-        }
-      }
-      return null;
-    })(%s,%s,%s,%s,%s,%s,%s)""" % (hx, hy, tx, ty, dist, lo, hi))
+    code = (
+      "(function(hx,hy,tx,ty,dist,lo,hi){"
+      "var dx=tx-hx, dy=ty-hy, d=Math.hypot(dx,dy)||1, ux=dx/d, uy=dy/d;"
+      "for (var i=0;i<24;i++){"
+      "  var ang=(i%%2?1:-1)*Math.floor((i+1)/2)*0.12;"
+      "  var c=Math.cos(ang), s=Math.sin(ang);"
+      "  var vx=ux*c-uy*s, vy=ux*s+uy*c;"
+      "  for (var k=0;k<=8;k++){"
+      "    var rad=dist+(k%%2?1:-1)*Math.floor((k+1)/2)*6;"
+      "    var x=hx+vx*rad, y=hy+vy*rad;"
+      "    if (typeof okAt==='function' && okAt(x,y)) {"
+      "      var got=Math.hypot(x-hx,y-hy);"
+      "      if (got>=lo && got<=hi+40) return [Math.round(x),Math.round(y),Math.round(got)];"
+      "    }"
+      "  }"
+      "}"
+      "return null;"
+      "})(%s,%s,%s,%s,%s,%s,%s)"
+    ) % (hx, hy, tx, ty, dist, lo, hi)
+    return await ev(pg, code)
 
 async def run_quest(pg, q, shots_dir=None, label='after'):
     prefix = q['id']
@@ -306,8 +328,10 @@ async def run_quest(pg, q, shots_dir=None, label='after'):
         started = pIn and (pIn.get('dlg') or pIn.get('fights')>0 or pIn.get('hit')
                            or any('world:sq:rush' in s for s in (pIn.get('log') or [])))
         ok(f"{prefix} encounter starts when Ryo walks up (prox ~{inside[2]} px)", started, {'inside': inside, 'snap': pIn})
-        # reward path still wired: fight ctx carries sqItem (after skipping dlg if needed)
-        await skipall(pg, 8)
+        # reward path still wired: advance the pre-fight lines so fight() (stubbed) receives sqItem
+        await ev(pg, HOOK)
+        await click_next(pg, 12)
+        await pump(pg, 400)
         fights = await ev(pg, "W.__fights")
         ok(f"{prefix} fight is the same item-holder encounter ({q['id']})",
            isinstance(fights, list) and any(f.get('item')==q['id'] or (f.get('dgk') and q['sqp'] in str(f.get('dgk'))) for f in fights),
@@ -323,16 +347,25 @@ async def run_quest(pg, q, shots_dir=None, label='after'):
     await put(pg, fx, fy)
     await pump(pg, 400)
     # interact() from tag range, before leaving it to the tick if possible
+    await hush(pg)
+    await ev(pg, "W.dlg=false; W.busy=false; W.cut=false; W.paused=false; 1")
+    await ev(pg, HOOK)
     inter = await ev(pg, f"""(function(){{
       var f=(W.sqProps||[]).find(function(o){{return o&&o.sqt;}});
       var t=(W.tagL||[]).find(function(q){{return q.key==='{q['key']}';}});
       if(!f||!t) return {{err:'missing'}};
-      var ang=Math.atan2({fy}-f.y,{fx}-f.x), x=f.x+Math.cos(ang)*70, y=f.y+Math.sin(ang)*70;
-      if(!okAt(x,y)){{ for(var a=0;a<16;a++){{ var x2=f.x+Math.cos(a*Math.PI/8)*70, y2=f.y+Math.sin(a*Math.PI/8)*70; if(okAt(x2,y2)){{x=x2;y=y2;break;}} }} }}
+      var ax=t.ax, ay=t.ay, R=t.R||95, x=null, y=null;
+      for (var rad=Math.min(70, R-8); rad>=30 && x==null; rad-=8) {{
+        for (var a=0;a<16;a++){{
+          var x2=ax+Math.cos(a*Math.PI/8)*rad, y2=ay+Math.sin(a*Math.PI/8)*rad;
+          if (okAt(x2,y2) && Math.hypot(x2-ax,y2-ay)<R) {{ x=x2; y=y2; break; }}
+        }}
+      }}
+      if(x==null) return {{err:'no tile', R:R, ax:ax, ay:ay}};
       W.path=[]; W.ryo.v=0; W.ryo.x=x; W.ryo.y=y; place(W.ryo,0);
       W.__fights=[]; W.__sqLog=[];
       var used=interact();
-      return {{used:used, d:Math.round(Math.hypot(f.x-W.ryo.x,f.y-W.ryo.y)), dlg:!!W.dlg, fights:W.__fights.length, log:W.__sqLog.slice()}};
+      return {{used:used, d:Math.round(Math.hypot(ax-W.ryo.x,ay-W.ryo.y)), tagIn:Math.hypot(W.ryo.x-ax,W.ryo.y-ay)<R, dlg:!!W.dlg, fights:W.__fights.length, log:W.__sqLog.slice(), live:typeof tagsLive==='function'?tagsLive():null}};
     }})()""")
     ok(f"{prefix} interact() in tag range starts the encounter",
        inter and not inter.get('err') and (inter.get('used') or inter.get('dlg') or inter.get('fights')>0
