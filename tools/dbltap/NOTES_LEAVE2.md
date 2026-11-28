@@ -40,4 +40,26 @@ One shared rule:
 No new loops. No confirm dialog. Card play and pinch unchanged.
 
 ## Tests
-tools/dbltap/test_leave2.py (new) plus tools/dbltap/test_leave.py (v6.5.64).
+- tools/dbltap/test_leave2.py: 34/34 PASS
+  Immediate Escape+center double-tap stays in the fight for story, gang w1/w2,
+  room spawn, entrance, side quest, mini-boss, boss, Ch2, and NG+. Mid-fight
+  and banner tap grids stay. Result-screen taps do not flee. Intentional Escape
+  after the 600 ms guard still flees. midFightLeaveOk is false on a live fight.
+  Escape 60% over 400 trials (p=0.620). Mini 40% and boss 25% honored.
+- tools/dbltap/test_leave.py (v6.5.64 ROUND 2): 10/10 PASS
+- verify_wired.py (from /workspace/v6560-review/portraits): PASS
+- ch_smoke / no_old_art: not re-run (no art or story-flow change)
+
+## Perf (battle board vs live 2e63b0c)
+Report only fps and heat, as requested.
+- 1x fps: 59.7 new, 59.8 live (gate ≥55)
+- 4x heat, two interleaved runs (live first): +5.6 (58.5 vs 52.9) and −2.6 (55.2 vs 57.8); mean +1.5. A first single-run with new measured first was noisy at +7.4. Same pattern as v6.5.64. Within +5.
+- Memory flat (~57–60 MB).
+
+## Review media
+/workspace/v6568/review_dbltap2/ (held for the batch). Cleanest pair:
+before_entrance_dbltap_escape.png (left the fight) vs
+after_entrance_clean_dbltap.png (still in the fight; escape:guard).
+
+## No publish
+Branch only. Do not bump FFF_BUILD. Needs Erik's OK with the other v6568 branches.
