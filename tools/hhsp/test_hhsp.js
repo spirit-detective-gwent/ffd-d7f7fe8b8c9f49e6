@@ -15,7 +15,7 @@ FIG.forEach(f => { const L = A.PERKS[f]; ok(f + ': 9 perks (stars 2-10), named, 
   L.forEach((q, i) => { const k = Object.keys(q[2])[0], b = q[2][k] / U[k], want = i < 4 ? 1 : 0.5; if (Math.abs(b - want) > 1e-9) ok(f + ' star ' + (i + 2) + ' budget ' + want, false, [k, q[2][k]]); }); });
 for (let st = 2; st <= 10; st++) { const b = FIG.map(f => { const p = A.perkOf(f, st); let t = 0; for (const k in U) t += (p[k] || 0) / U[k]; return +t.toFixed(6); }); ok('equal cumulative budget at star ' + st, new Set(b).size === 1, b); }
 ok('perkOf(1) = no perk', FIG.every(f => Object.keys(U).every(k => !A.perkOf(f, 1)[k])));
-{ const s = JSON.stringify(A.MU); A.MU[1] = { 'ryo>goda': 0.2 }; A.MU[3] = { 'ryo>goda': 0.1 }; A.MU[10] = { 'ryo>goda': 0.9 };
+{ const s = JSON.stringify(A.MU); A.MU[1] = { 'ryo>goda': 0.2 }; A.MU[3] = { 'ryo>goda': 0.1 }; A.MU[10] = { 'ryo>goda': 0.9 }; A.MU[5] = {};
   ok('muOf: pair trim, mirrored, interpolated, capped', Math.abs(A.muOf('ryo', 'goda', 1) - Math.exp(0.2)) < 1e-9 && Math.abs(A.muOf('goda', 'ryo', 1) - Math.exp(-0.2)) < 1e-9 && Math.abs(A.muOf('ryo', 'goda', 2) - Math.exp(0.15)) < 1e-9 && Math.abs(A.muOf('ryo', 'goda', 10) - Math.exp(0.35)) < 1e-9 && A.muOf('aoi', 'jin', 5) === 1 && A.muOf('ryo', 'ryo', 1) === 1);
   const o = JSON.parse(s); for (const k in o) A.MU[k] = o[k]; }
 /* specials in a live engine */
