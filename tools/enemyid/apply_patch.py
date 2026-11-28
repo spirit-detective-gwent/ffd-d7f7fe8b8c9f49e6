@@ -24,13 +24,13 @@ rep(DK + ',"vox":"shun","dbl":3,"dblSp":10},"bully4g"', '"deck":{"b_shove":3,"b_
 
 # ---------------- CARD_DATA: cards (art per owner for the shared Taunt / Gang Up; two new cards) ----------------
 rep('"fl":"Come on, then.","t":"taunt","v":2,"rarity":"common","art":["bully3",50,22,1.6]}',
-    '"fl":"Come on, then.","t":"taunt","v":2,"rarity":"common","art":["bully3",50,22,1.6],"artBy":{"bully1":["bully1",50,30,1.3]}}')
+    '"fl":"Come on, then.","t":"taunt","v":2,"rarity":"common","art":["bully3",50,22,1.6],"artBy":{"bully1":["bully1",50,8,1.15]}}')
 i = s.index('{"id":"b_gang"'); j = s.index('}', i)  # first '}' closes the card (no nested object)
 card = s[i:j + 1]
 assert card.endswith('"art":["bully2",50,22,1.6]}'), card
-s = s[:i] + card[:-1] + ',"artBy":{"bully3":["bully3",56,30,1.3]}},' + \
-    '{"id":"b_haymaker","ch":"bully","n":"Haymaker","mv":"punch","fl":"Here comes the big one.","t":"atk","v":4,"rarity":"uncommon","art":["bully2",50,40,1.3]},' + \
-    '{"id":"b_dbljab","ch":"bully","n":"Double Jab","mv":"punch","fl":"Left, right. Left, right.","t":"atk","v":2,"hits":2,"rarity":"uncommon","art":["bully4",50,36,1.3]}' + s[j + 1:]
+s = s[:i] + card[:-1] + ',"artBy":{"bully3":["bully3",56,8,1.15]}},' + \
+    '{"id":"b_haymaker","ch":"bully","n":"Haymaker","mv":"punch","fl":"Here comes the big one.","t":"atk","v":4,"rarity":"uncommon","art":["bully2",50,12,1.15]},' + \
+    '{"id":"b_dbljab","ch":"bully","n":"Double Jab","mv":"punch","fl":"Left, right. Left, right.","t":"atk","v":2,"hits":2,"rarity":"uncommon","art":["bully4",50,8,1.15]}' + s[j + 1:]
 
 # ---------------- CARD_DATA: Ch2 type names (record names; titles stay) ----------------
 for old, new in (('Sukajan Punk', 'Punk Brawler'), ('Syndicate Suit', 'Syndicate Enforcer'), ('Alley Hustler', 'Hustler Runner')):
@@ -94,5 +94,9 @@ for old, new in (('Sukajan Punk', 'Punk Brawler'), ('Syndicate Suit', 'Syndicate
     print('global', old, s.count(old)); s = s.replace(old, new)
 for k, v in (('Dark Syndicate Suit', '\x00DSS\x00'), ('B\\u014ds\\u014dzoku Rider Jacket', '\x00BRJ\x00'), ('Neon Crew Sukajan', '\x00NCS\x00')):
     s = s.replace(v, k)
+
+# ---------------- visible codex (v6.3.0 article): the 8 type pages list their Cards (it had no Cards line) ----------------
+rep("  var E = CXD[sel.id];\n  if (E) return '<div class=\"cxart\"><p>' + (E.a || '') + '</p>' + (E.b ? '<p>' + E.b + '</p>' : '') + '</div>';",
+    "  var E = CXD[sel.id];\n  if (E) return '<div class=\"cxart\"><p>' + (E.a || '') + '</p>' + (/^(bully[1-4]|c2_(punk|suit|boso|hustler))$/.test(sel.id) ? '<p class=\"cxc\"><b>Cards:</b> ' + cxCards(sel.id) + '</p>' : '') + (E.b ? '<p>' + E.b + '</p>' : '') + '</div>';")
 
 open(p, 'w', encoding='utf8').write(s); print('ok', len(s))

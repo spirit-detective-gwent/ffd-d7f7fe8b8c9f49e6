@@ -48,7 +48,7 @@ def static():
     chk('A outdoor packs (OUT_DECK 1-5) unchanged', m(new) == m(old))
     CN = {c['id']: c for c in N['cards']}; CO = {c['id']: c for c in O['cards']}
     chk('A b_taunt / b_gang: effects, numbers and DEFAULT art unchanged (outdoor lv5 packs keep them)', all({k: v for k, v in CN[i].items() if k != 'artBy'} == CO[i] for i in ('b_taunt', 'b_gang')))
-    chk('A Taunt wears Hothead art, Gang Up wears Sukeban art (artBy)', CN['b_taunt']['artBy'] == {'bully1': ['bully1', 50, 30, 1.3]} and CN['b_gang']['artBy']['bully3'][0] == 'bully3', [CN['b_taunt'].get('artBy'), CN['b_gang'].get('artBy')])
+    chk('A Taunt wears Hothead art, Gang Up wears Sukeban art (artBy)', CN['b_taunt']['artBy']['bully1'][0] == 'bully1' and list(CN['b_taunt']['artBy']) == ['bully1'] and CN['b_gang']['artBy']['bully3'][0] == 'bully3' and list(CN['b_gang']['artBy']) == ['bully3'], [CN['b_taunt'].get('artBy'), CN['b_gang'].get('artBy')])
     hm, dj = CN['b_haymaker'], CN['b_dbljab']
     chk('A Haymaker: plain single-hit Attack 4, bully2 art, no extra mechanics', hm['t'] == 'atk' and hm['v'] == 4 and hm.get('hits', 1) == 1 and hm['art'][0] == 'bully2' and not set(hm) - {'id', 'ch', 'n', 'mv', 'fl', 't', 'v', 'rarity', 'art'}, hm)
     chk('A Double Jab: 2 damage x 2 hits via the multi-hit rule, bully4 art', dj['t'] == 'atk' and dj['v'] == 2 and dj['hits'] == 2 and dj['art'][0] == 'bully4' and not set(dj) - {'id', 'ch', 'n', 'mv', 'fl', 't', 'v', 'hits', 'rarity', 'art'}, dj)
@@ -180,27 +180,42 @@ async def ui(g):
             await g.wait(2500)
             await g.ev("(function(){var p=ST.b.s[0],j=p.deck.concat(p.hand).filter(function(x){return x.t==='atk'})[0];p.hand=[j];return 1})()")
             await g.ev("(function(){ST.b.s[1].tauntN=0;return 1})()")
-    # codex pages
+    # a clean sheet of the four cards (no fighter sprite in the way)
+    await g.ev("(function(){fight(['bully1'],false,{flv:1});return 1})()"); await g.wait(3200)
+    await g.ev("""(function(){var d=document.createElement('div');d.id='enemyid_sheet';d.style.cssText='position:fixed;inset:0;z-index:99999;background:#0d0b16;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:70px 10px 10px;align-content:start;justify-items:center';
+      var E=ENGINE;['bully1','bully2','bully3','bully4'].forEach(function(ch){var s=E.newSide(ch);var id={bully1:'b_taunt',bully2:'b_haymaker',bully3:'b_gang',bully4:'b_dbljab'}[ch];var c=s.deck.concat(s.hand).filter(function(x){return x.id===id})[0];var w=document.createElement('div');w.style.cssText='width:170px;height:240px;position:relative';var e=FFF_UI.cardEl(c,'big');e.classList.add('shown');e.style.cssText='position:relative;left:0;top:0;width:170px;height:240px;transform:none;margin:0';w.appendChild(e);d.appendChild(w)});
+      document.body.appendChild(d);return 1})()"""); await g.wait(900)
+    await g.shot('cards_sheet', hush=False)
+    n_cards = await g.pg.evaluate("()=>document.querySelectorAll('#enemyid_sheet .card').length")
+    chk('C card sheet rendered 4 cards', n_cards == 4, n_cards)
+    await g.ev("(function(){var d=document.getElementById('enemyid_sheet');d&&d.remove();return 1})()")
+async def codex(g):
+    # codex pages (fresh session, no battle on screen)
     ids = ['bully1', 'bully2', 'bully3', 'bully4', 'c2_punk', 'c2_hustler', 'c2_suit', 'c2_boso']
     await g.ev("(function(){SAVE.cx=SAVE.cx||{};%s;return 1})()" % ';'.join("SAVE.cx['%s']=2" % i for i in ids))
     BL = {'bully1': ('Hothead', 'Taunt', 'next hit does 2 less'), 'bully2': ('Bruiser', 'Haymaker', '4-damage'), 'bully3': ('Sukeban Rika', 'Gang Up', '+1 for every friend'), 'bully4': ('Shun', 'Double Jab', 'two 2-damage hits')}
     for i in ids:
-        await g.hush(); await g.ev("W.cxCat='foes';W.cxSel='%s';W.cxs='enc';pause('codex');1" % i); await g.wait(900)
-        info = await g.pg.evaluate("()=>{var e=document.querySelector('.cxinfo');return e?e.innerText.replace(/\\n+/g,' | '):null}")
+        await g.hush(); await g.ev("W.cxCat='foes';W.cxDrill=1;W.cxKeep=1;W.cxSel='%s';W.cxs='enc';pause('codex');1" % i); await g.wait(1000)
+        await g.pg.evaluate("()=>{var b=document.querySelector('.cxlist button.on');if(b)b.scrollIntoView({block:'center'})}"); await g.wait(300)
+        info = await g.pg.evaluate("()=>{var a=document.querySelector('.cxart'),b=document.querySelector('.cxlist button.on');return b&&a?{n:b.querySelector('b').innerText,sub:b.querySelector('small').innerText,t:a.innerText.replace(/\\n+/g,' | ')}:null}")
         if i in BL:
             nm, card, blurb = BL[i]
-            chk('C codex %s: name "%s", blurb mentions %s, Cards: line lists %s' % (i, nm, blurb, card), info and info.startswith(nm) and blurb in info and 'Cards:' in info and card in info.split('Cards:')[1], info)
-            chk('C codex %s: "Possessed Delinquent"/Delinquent tier kept, no old name' % i, info and 'Delinquent' in info and not re.search(r'Pomp|Heavy Delinquent|Masked|Daigo\b(?!,)', info.replace('Big Daigo, who keeps', '')), info)
+            chk('C codex %s: entry "%s" (Delinquent), blurb "%s", Cards: line lists %s' % (i, nm, blurb, card), info and info['n'] == nm and info['sub'] == 'Delinquent' and blurb in info['t'] and 'Cards:' in info['t'] and card in info['t'].split('Cards:')[1], info)
+            chk('C codex %s: no old name' % i, info and not re.search(r'Pomp|Heavy Delinquent|Masked|Daigo\b(?!, who keeps)', info['n'] + ' ' + info['t']), info)
         else:
             nm = C2[i]; flavour = {'c2_punk': 'Flurry Rusher', 'c2_hustler': 'Flurry Rusher', 'c2_suit': 'Heavy-Guard Bruiser', 'c2_boso': 'Heavy-Guard Bruiser'}[i]
-            chk('C codex %s: name "%s", style blurb "%s", Cards: line present, tier Street Crew' % (i, nm, flavour), info and info.startswith(nm) and flavour in info and 'Cards:' in info and 'Street Crew' in info, info)
-            chk('C codex %s: no old name' % i, info and not re.search(r'Sukajan Punk|Alley Hustler|Syndicate Suit|zoku Rider', info), info)
+            chk('C codex %s: entry "%s" (Street crew), style blurb "%s", Cards: line present' % (i, nm, flavour), info and info['n'] == nm and info['sub'] == 'Street crew' and flavour in info['t'] and 'Cards:' in info['t'], info)
+            chk('C codex %s: no old name' % i, info and not re.search(r'Sukajan Punk|Alley Hustler|Syndicate Suit|zoku Rider', info['n'] + ' ' + info['t']), info)
+        if info: print('   codex', i, '->', info['n'], '/', info['t'][:200])
         await g.shot('codex_%s' % i, hush=False)
     await g.hush(); await g.ev("(function(){try{phClose()}catch(e){}return 1})()")
-    chk('C no page errors', not [e for e in g.errs if '404' not in e], g.errs[:3])
+    chk('C no page errors (codex)', not [e for e in g.errs if '404' not in e], g.errs[:3])
 async def main():
     static()
     async with h.Game(path='balanced', out=str(OUT)) as g:
         await g.boot(); await engine(g); await ui(g)
+        chk('C no page errors (battle)', not [e for e in g.errs if '404' not in e], g.errs[:3])
+    async with h.Game(path='balanced', out=str(OUT)) as g:
+        g.out = OUT; await g.boot(); await codex(g)
     n = sum(R); print('\n%d/%d PASS' % (n, len(R))); sys.exit(0 if n == len(R) else 1)
 asyncio.run(main())
