@@ -19,7 +19,7 @@ async def main():
     async with h.Game(path='balanced') as g:
         await g.boot()
         await g.go('town', 3370, 2700); await g.wait(1200)
-        r = await g.ev("JSON.stringify({lk:!!(document.getElementById('v67_lucky')&&document.getElementById('v67_lucky').isConnected), old:(%s)('hsign_5',3080,2456), kn:!!document.getElementById('v67_kNoren'), kv:!!document.getElementById('v67_kNeon'), yu:[(%s)('noren_4',380,2526),(%s)('noren_5',380,2526),(%s)('vsign_7',564,2468),(%s)('vsign_8',564,2468)]})" % ((VIS,) * 6))
+        r = await g.ev("JSON.stringify({lk:!!(document.getElementById('v67_lucky')&&document.getElementById('v67_lucky').isConnected), old:(%s)('hsign_5',3080,2456), kn:!!document.getElementById('v67_kNoren'), kv:!!document.getElementById('v67_kNeon'), yu:[(%s)('noren_4',380,2526),(%s)('noren_5',380,2526),(%s)('vsign_7',564,2468),(%s)('vsign_8',564,2468)]})" % ((VIS,) * 5))
         import json; r = json.loads(r)
         chk('Lucky 7: own front drawn, old board over Chiyo down (all copies)', r['lk'] and r['old'] == 0, r)
         chk('Kampo: herbal noren + neon up, YU props down (all copies)', r['kn'] and r['kv'] and r['yu'] == [0, 0, 0, 0], r)
@@ -66,9 +66,9 @@ async def main():
     # 10. depot pin
     async with h.Game(path='balanced') as g:
         await g.boot()
-        r = await g.ev("(function(){var st=c2S(); delete st.q.cq2_s2_depot; st.qa='cq2_s2_depot'; FFF_S2P5.setStg('open'); if(FFF_S2P5.qOpen) FFF_S2P5.qOpen(); c2QSync(); save(); var t=FFF_S2P5.s2Tgt(); return JSON.stringify([FFF_S2P5.qOn(), FFF_S2P5.met(), t&&t.lab, t&&t.room])})()")
-        chk('depot: in town the pin is the Yard gate', '"Yard gate","town"' in r, r)
         await g.go('town', 4300, 3735); await g.wait(500)
+        r = await g.ev("(function(){var st=c2S(); delete st.q.cq2_s2_depot; delete st.e.seal_depot; delete st.e.masaFate; st.qa='cq2_s2_depot'; FFF_S2P5.setStg('open'); if(FFF_S2P5.qOpen) FFF_S2P5.qOpen(); c2QSync(); save(); var t=FFF_S2P5.s2Tgt(); return JSON.stringify([FFF_S2P5.qOn(), FFF_S2P5.met(), t&&t.lab, t&&t.room])})()")
+        chk('depot: in town the pin is the Yard gate', '"Yard gate","town"' in r, r)
         await g.ev("c2Go('dyard')")
         for i in range(10): await h.adv(g, 1)
         r = await g.ev("(function(){var t=FFF_S2P5.s2Tgt(), q=c2QT(); return JSON.stringify([c2Room(), t&&t.lab, t&&t.x, t&&t.y, q&&q.lab, W.c2n&&W.c2n.s2masa&&[W.c2n.s2masa.x|0,W.c2n.s2masa.y|0]])})()")
