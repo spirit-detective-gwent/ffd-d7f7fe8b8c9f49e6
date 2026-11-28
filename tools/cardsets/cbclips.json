@@ -1,4 +1,47 @@
 {
+"cb_aoi_hoodie_aoi_aura": {
+"b": "aoi_aura",
+"s": "cbsets/hoodie/cb_aoi_hoodie_aoi_aura.webp?v=rd6568"
+},
+"cb_aoi_hoodie_aoi_back": {
+"b": "aoi_back",
+"m": "cbsets/hoodie/cb_aoi_hoodie_aoi_back_mob.webp?v=rd6568",
+"s": "cbsets/hoodie/cb_aoi_hoodie_aoi_back.webp?v=rd6568"
+},
+"cb_aoi_hoodie_aoi_counter": {
+"b": "aoi_counter",
+"m": "cbsets/hoodie/cb_aoi_hoodie_aoi_counter_mob.webp?v=rd6568",
+"s": "cbsets/hoodie/cb_aoi_hoodie_aoi_counter.webp?v=rd6568"
+},
+"cb_aoi_hoodie_aoi_flurry": {
+"b": "aoi_flurry",
+"m": "cbsets/hoodie/cb_aoi_hoodie_aoi_flurry_mob.webp?v=rd6568",
+"s": "cbsets/hoodie/cb_aoi_hoodie_aoi_flurry.webp?v=rd6568"
+},
+"cb_aoi_hoodie_aoi_heal": {
+"b": "aoi_heal",
+"m": "cbsets/hoodie/cb_aoi_hoodie_aoi_heal_mob.webp?v=rd6568",
+"s": "cbsets/hoodie/cb_aoi_hoodie_aoi_heal.webp?v=rd6568"
+},
+"cb_aoi_hoodie_aoi_kata": {
+"b": "aoi_kata",
+"m": "cbsets/hoodie/cb_aoi_hoodie_aoi_kata_mob.webp?v=rd6568",
+"s": "cbsets/hoodie/cb_aoi_hoodie_aoi_kata.webp?v=rd6568"
+},
+"cb_aoi_hoodie_aoi_read": {
+"b": "aoi_read",
+"s": "cbsets/hoodie/cb_aoi_hoodie_aoi_read.webp?v=rd6568"
+},
+"cb_aoi_hoodie_aoi_rising": {
+"b": "aoi_rising",
+"m": "cbsets/hoodie/cb_aoi_hoodie_aoi_rising_mob.webp?v=rd6568",
+"s": "cbsets/hoodie/cb_aoi_hoodie_aoi_rising.webp?v=rd6568"
+},
+"cb_aoi_hoodie_aoi_slash": {
+"b": "aoi_slash",
+"m": "cbsets/hoodie/cb_aoi_hoodie_aoi_slash_mob.webp?v=rd6568",
+"s": "cbsets/hoodie/cb_aoi_hoodie_aoi_slash.webp?v=rd6568"
+},
 "cb_aoi_kitsune_aoi_aura": {
 "b": "aoi_aura",
 "s": "cbsets/kitsune/cb_aoi_kitsune_aoi_aura.webp?v=rd6568"
@@ -170,6 +213,42 @@
 "b": "aoi_slash",
 "m": "cbsets/yankiil/cb_aoi_yankiil_aoi_slash_mob.webp?v=rd6568",
 "s": "cbsets/yankiil/cb_aoi_yankiil_aoi_slash.webp?v=rd6568"
+},
+"cb_ryo_hoodie_ryo_back": {
+"b": "ryo_back",
+"s": "cbsets/hoodie/cb_ryo_hoodie_ryo_back.webp?v=rd6568"
+},
+"cb_ryo_hoodie_ryo_barrage": {
+"b": "ryo_barrage",
+"s": "cbsets/hoodie/cb_ryo_hoodie_ryo_barrage.webp?v=rd6568"
+},
+"cb_ryo_hoodie_ryo_flamekick": {
+"b": "ryo_flamekick",
+"s": "cbsets/hoodie/cb_ryo_hoodie_ryo_flamekick.webp?v=rd6568"
+},
+"cb_ryo_hoodie_ryo_haymaker": {
+"b": "ryo_haymaker",
+"s": "cbsets/hoodie/cb_ryo_hoodie_ryo_haymaker.webp?v=rd6568"
+},
+"cb_ryo_hoodie_ryo_headbutt": {
+"b": "ryo_headbutt",
+"s": "cbsets/hoodie/cb_ryo_hoodie_ryo_headbutt.webp?v=rd6568"
+},
+"cb_ryo_hoodie_ryo_heal": {
+"b": "ryo_heal",
+"s": "cbsets/hoodie/cb_ryo_hoodie_ryo_heal.webp?v=rd6568"
+},
+"cb_ryo_hoodie_ryo_jab": {
+"b": "ryo_jab",
+"s": "cbsets/hoodie/cb_ryo_hoodie_ryo_jab.webp?v=rd6568"
+},
+"cb_ryo_hoodie_ryo_summon": {
+"b": "ryo_summon",
+"s": "cbsets/hoodie/cb_ryo_hoodie_ryo_summon.webp?v=rd6568"
+},
+"cb_ryo_hoodie_ryo_taunt": {
+"b": "ryo_taunt",
+"s": "cbsets/hoodie/cb_ryo_hoodie_ryo_taunt.webp?v=rd6568"
 },
 "cb_ryo_kitsune_ryo_back": {
 "b": "ryo_back",
