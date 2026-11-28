@@ -443,7 +443,7 @@ async def walk_measure(p, index_path, label, port, html=None):
     await pg.wait_for_timeout(1200)
     for _ in range(30):
         await skipall(pg, 6)
-        ready = await pg.evaluate("()=>typeof c2S==='function' && typeof c2Go==='function' && !!(window.W&&W.ryo)")
+        ready = await pg.evaluate("()=>!!(window.WORLD_API&&WORLD_API.W&&WORLD_API.W.ryo)&&(typeof window.__ev==='function'?window.__ev('typeof c2S')==='function':typeof c2S==='function')")
         if ready: break
         await pg.wait_for_timeout(300)
     else:
