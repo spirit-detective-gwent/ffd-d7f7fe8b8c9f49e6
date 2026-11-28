@@ -89,7 +89,7 @@ async def run():
         clicked = 'no-shake'
         txt = ''
         CLICK = """(function(){
-          var labs=['Shake on it','OK','Next'];
+          var labs=['Join them','OK','Next'];
           var btns=[...document.querySelectorAll('#wdlg button, #wdlg.on button, button')];
           var names=btns.map(function(b){return (b.textContent||'').trim();});
           for (var i=0;i<labs.length;i++){
@@ -100,35 +100,33 @@ async def run():
         })()"""
         for i in range(16):
             st = await g.ev("""({st:W.nalleyCine&&W.nalleyCine.st,dlg:!!W.dlg,cut:!!W.cut,on:!!(document.getElementById('wdlg')&&document.getElementById('wdlg').classList.contains('on')),
-              txt:(document.getElementById('wdlg')&&document.getElementById('wdlg').innerText||'').replace(/\s+/g,' ').trim().slice(0,180),
-              shake:[...document.querySelectorAll('button')].some(function(x){return /Shake on it/i.test(x.textContent||'');}),
+              txt:(document.getElementById('wdlg')&&document.getElementById('wdlg').innerText||'').replace(/\\s+/g,' ').trim().slice(0,180),
+              join:[...document.querySelectorAll('button')].some(function(x){return /Join them/i.test(x.textContent||'');}),
               btns:[...document.querySelectorAll('#wdlg button, button')].filter(function(b){return b.offsetParent!==null;}).map(function(b){return (b.textContent||'').trim();}).slice(0,8)})""")
             print('WAIT', i, st)
             txt = (st or {}).get('txt') or ''
-            if st and st.get('shake'):
+            if st and st.get('join'):
                 break
-            if st and (st.get('dlg') or st.get('on')) and not st.get('shake'):
+            if st and (st.get('dlg') or st.get('on')) and not st.get('join'):
                 print('  ADV', await g.ev(CLICK))
             await g.wait(700)
         print('DLG', (txt or '')[:200])
         clicked = await g.ev("""(function(){
-          var b=[...document.querySelectorAll('button')].filter(function(x){return /Shake on it/i.test(x.textContent||'');})[0];
-          if(!b) return 'no-shake'; b.click(); return 'shook';
+          var b=[...document.querySelectorAll('button')].filter(function(x){return /Join them/i.test(x.textContent||'');})[0];
+          if(!b) return 'no-shake'; b.click(); return 'joined';
         })()""")
         print('SHAKE', clicked)
-        await ok('Shake on it is on screen', clicked == 'shook', clicked)
-        if clicked == 'shook':
+        await ok('Join them is on screen', clicked == 'joined', clicked)
+        if clicked == 'joined':
             await g.wait(200)
             hs = await g.ev("!!document.getElementById('nalleyhs')")
-            print('HS canvas', hs)
-            await g.shot('t12_handshake_pose', hush=False)
-            # canvas may last 900ms; either we caught it or ev recorded the draw
+            await ok('no handshake canvas (v6.5.67: the join is the answer, no hand-clasp)', not hs, hs)
             evs = await g.ev("window.__evs||[]") or []
-            await ok('handshake pose drawn or shake ev fired', bool(hs) or any('nalley:hs' in str(e) or 'nalley:shake' in str(e) for e in evs), evs[-10:])
+            await ok('join ev fired', any('nalley:join:' in str(e) for e in evs), evs[-10:])
         await g.wait(1600)
         locked = await g.ev("({run:c2S().e.run_fac,n13:c2S().e.n13,lockAsk:c2S().e.lockAsk||null})")
         print('LOCKED', locked)
-        await ok('run_fac is arc after shake', locked and locked.get('run') == 'arc', locked)
+        await ok('run_fac is arc after join', locked and locked.get('run') == 'arc', locked)
 
         # Flip should walk in from off-screen
         await g.wait(800)
@@ -165,12 +163,17 @@ async def run():
             await g.wait(250)
         await g.ev("if(W.nalleyCine&&W.nalleyCine.st==='walk'){W.nalleySkipWalk=1;}1")
         await g.wait(700)
-        await dismiss(g, 8)
         # Walk away
-        away = await g.ev("""(function(){
-          var b=[...document.querySelectorAll('button')].filter(function(x){return /Walk away/i.test(x.textContent||'');})[0];
-          if(!b) return 'no-away'; b.click(); return 'away';
-        })()""")
+        away = 'no-away'
+        for _k in range(20):
+            away = await g.ev("""(function(){
+              var b=[...document.querySelectorAll('button')].filter(function(x){return /Walk away/i.test(x.textContent||'')&&x.offsetParent!==null;})[0];
+              if(!b) return 'no-away'; b.click(); return 'away';
+            })()""")
+            if away == 'away': break
+            await g.ev("""(function(){var b=[...document.querySelectorAll('button')].filter(function(x){return /^(OK|Next)/.test((x.textContent||'').trim())&&x.offsetParent!==null;})[0]; if(b) b.click(); return 1;})()""")
+            await g.wait(500)
+        await ok('Walk away button was on screen', away == 'away', away)
         print('AWAY', away)
         await g.wait(1500)
         st = await g.ev("({run:c2S().e.run_fac||null,cut:!!W.cut,dlg:!!W.dlg,lockAsk:c2S().e.lockAsk||null,cine:W.nalleyCine})")
