@@ -29,7 +29,7 @@
       q: 'Sound off, volume down. Librarian rules. Now hand me a fighter.' },
     kaito: { n: 'Fujii Kaito', npc: 'art_stu', dg: 'art', mb: 'mb_art', room: 'print', id: 'am_print', where: 'Art & Music \u00b7 Print Studio', f: 'nails', st: 1.5, at: [200, 580], fa: Math.PI,
       q: 'You got us out. I\u2019ll pay you back with a beating. Kidding.' },
-    haru: { n: 'Taniguchi Haru', npc: 'cafe_stu', dg: 'cafe', mb: 'mb_cafe', room: 'staff', id: 'cf_staff', where: 'Cafeteria \u00b7 Staff Room', f: 'goda', st: 1.75, at: [760, 330], fa: Math.PI / 2,
+    haru: { n: 'Taniguchi Haru', npc: 'cafe_stu', dg: 'lib', mb: 'mb_lib', room: 'ante', id: 'dl_ante', where: 'Library \u00b7 Silent Study', f: 'goda', st: 1.75, at: [440, 690], fa: Math.PI / 2, /* v6568-hhplace (Erik t742u): with Sota and Rin in Silent Study, not the cafeteria Staff / break room */
       q: 'Iron Daimyo hits like a vending machine. Want to feel it?' },
     yuto: { n: 'Sakai Yuto', npc: 'yuto', dg: 'field', mb: 'mb_field', room: 'coach', id: 'sf_coach', where: 'Storehouse \u00b7 Coach\u2019s Office', f: 'ryo', st: 2, at: [760, 330], fa: Math.PI / 2,
       q: 'Kaze Tenma versus Kaze Tenma. Let\u2019s see who plays him better.' },
@@ -220,7 +220,7 @@
 
   /* ======================= challengers in the world ======================= */
   function hhSpawnable(id) { var C = HH_CH[id], h = hhS(); if (!beaten(C.mb)) return false;
-    if (id === 'sota') return true; /* the tipster sits in the Silent Study once the Library is clear */
+    if (id === 'sota' || id === 'haru') return true; /* Sota (tipster) and Haru stand in Silent Study once the Library is clear */
     return !!h.own; }
   function hhMarked(id) { var h = hhS(); if (!h.own) return false; /* v6567-hh (Erik pt666u): the gold ring + game icon stay after the first win (rematch + wager) */ if (id === 'glitch') return hhFive() >= 5; return true; }
   function hhClearOther(I) {
@@ -409,6 +409,6 @@
     var n = SAVE.items | 0, d = n - YEN.n; if (!d) return; if (document.getElementById('j6hh')) return; /* handheld open: the change waits until it closes */
     var wp = document.getElementById('wpause'); YEN.n = n; if (!W.on || (wp && /\bon\b/.test(wp.className))) return; var shown = YEN.tw ? YEN.tw.cur : n - d; yenFloat(d); yenTick(shown, n); }
   var hhHud0 = hud; hud = function () { var r = hhHud0.apply(this, arguments); try { yenSync(); yenShow(); } catch (e) {} return r; };
-  root.FFF_HH = { yen: { sync: yenSync, float: yenFloat, tick: yenTick, st: YEN }, zone: hhZone, HHC: HHC, S: hhS, purse: { max: hhMax, money: hhMoney, betMax: hhBetMax, settle: hhSettle, PURSE: HH_PURSE, CAP: HH_CAP, NEXT: function () { return HH_PURSE_NEXT; }, lines: HH_BETQ }, bet: hhBetAsk, play: hhPlay, practice: hhPractice, cur: function () { return HHP; }, CH: HH_CH, ORDER: HH_ORDER, spawn: hhSpawn, clear: hhClearOther, tags: hhTags, talk: function (id) { var q = (W.hhS || []).filter(function (r) { return r.id === id; })[0]; hhTalk(id, q); }, ask: hhAsk, go: hhGo, pickup: hhPickup, stars: hhStars, banter: function () { return HH_BANTER; }, path: hhPath, walkUp: hhWalkUp, after: hhAfterLines, mid: hhMidLines, five: hhFive, pane: hhPane, fig: hhFigUrl };
+  root.FFF_HH = { yen: { sync: yenSync, float: yenFloat, tick: yenTick, st: YEN }, zone: hhZone, HHC: HHC, S: hhS, purse: { max: hhMax, money: hhMoney, betMax: hhBetMax, settle: hhSettle, PURSE: HH_PURSE, CAP: HH_CAP, NEXT: function () { return HH_PURSE_NEXT; }, lines: HH_BETQ }, bet: hhBetAsk, play: hhPlay, practice: hhPractice, cur: function () { return HHP; }, CH: HH_CH, ORDER: HH_ORDER, spawn: hhSpawn, clear: hhClearOther, tags: hhTags, talk: function (id) { var q = (W.hhS || []).filter(function (r) { return r.id === id; })[0]; hhTalk(id, q); }, ask: hhAsk, go: hhGo, pickup: hhPickup, stars: hhStars, banter: function () { return HH_BANTER; }, path: hhPath, walkUp: hhWalkUp, after: hhAfterLines, afterWin: hhAfter, mid: hhMidLines, five: hhFive, pane: hhPane, fig: hhFigUrl };
   } catch (eHH) { try { console.warn('HH init', eHH); ev('world:hh:err:init:' + (eHH && eHH.message)); } catch (e2) {} }
 })();

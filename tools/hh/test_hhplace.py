@@ -9,6 +9,7 @@ from pathlib import Path
 sys.path.insert(0, '/workspace/handheld/hhtools')
 from h import *
 from srv import serve
+from adv import adv
 from playwright.async_api import async_playwright
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parents[2])
@@ -21,7 +22,7 @@ HOME = {
     'sota':   ('dl_ante',   'libGo', 'ante'),
     'rin':    ('dl_ante',   'libGo', 'ante'),
     'kaito':  ('am_print',  'artGo', 'print'),
-    'haru':   ('cf_staff',  'cafGo', 'staff'),
+    'haru':   ('dl_ante',   'libGo', 'ante'),
     'yuto':   ('sf_coach',  'fldGo', 'coach'),
     'glitch': ('sf_showers','fldGo', 'showers'),
 }
@@ -68,8 +69,8 @@ async def go(pg, fn, arg):
     await ev(pg, cmd)
     await pg.wait_for_timeout(1400)
     await ev(pg, HUSH)
-    await ev(pg, "if(typeof tagsRebuild==='function')tagsRebuild();1")
-    await pg.wait_for_timeout(250)
+    await ev(pg, "W.tagSig='force';1")
+    await pg.wait_for_timeout(500)
     return await J(pg, SNAP)
 
 async def apply(pg, body):
@@ -109,9 +110,9 @@ def expected(kind):
     if kind == 'fresh':
         return {k: [] for k in ORDER}
     if kind == 'after_lib':
-        return {k: (['dl_ante'] if k == 'sota' else []) for k in ORDER}
+        return {k: (['dl_ante'] if k in ('sota', 'haru') else []) for k in ORDER}
     if kind == 'after_lib_own':
-        return {k: (['dl_ante'] if k in ('sota', 'rin') else []) for k in ORDER}
+        return {k: (['dl_ante'] if k in ('sota', 'rin', 'haru') else []) for k in ORDER}
     # all_own / all_five / ngp_own
     return {k: [HOME[k][0]] for k in ORDER}
 
@@ -134,7 +135,7 @@ async def check_state(pg, kind, shots=False):
             # frame the first challenger in this room if any
             if ids:
                 await ev(pg, """(function(){ var q=(W.hhS||[]).filter(function(r){return r.s&&r.s.el;})[0];
-                  if(!q)return 1; W.ryo.x=q.talk[0]; W.ryo.y=q.talk[1]; place(W.ryo,0); camera(true); W.tagSig=''; tagsRebuild(); return 1; })()""")
+                  if(!q)return 1; W.ryo.x=q.talk[0]; W.ryo.y=q.talk[1]; place(W.ryo,0); camera(true); W.tagSig='force'; return 1; })()""")
                 await pg.wait_for_timeout(400)
             await ev(pg, HUSH)
             await pg.screenshot(path=str(SHOTS / ('place_%s_%s.png' % (kind, room))))
@@ -194,13 +195,73 @@ async def check_cut_retry(pg):
     await pg.wait_for_timeout(1200)
     mid = await J(pg, SNAP)
     # during cut, spawn may be skipped
-    await ev(pg, "W.cut=false; W.dlg=false; W.busy=false; if(typeof tagsRebuild==='function')tagsRebuild();1")
-    await pg.wait_for_timeout(400)
+    await ev(pg, "W.cut=false; W.dlg=false; W.busy=false; W.tagSig='force';1")
+    await pg.wait_for_timeout(800)
     after = await J(pg, SNAP)
     ids = [q['id'] for q in (after.get('hhS') or []) if q.get('parent')]
     ok('cut-on-entry: Sota still appears in Silent Study after the cut ends',
        after.get('inside')=='dl_ante' and 'sota' in ids,
        {'mid': mid.get('hhS'), 'after': after.get('hhS'), 'inside': after.get('inside')})
+
+
+async def check_haru_library(pg, kind):
+    """Erik t742u: Haru belongs in Silent Study, not the cafeteria Staff / break room."""
+    await set_state(pg, kind)
+    staff = await go(pg, 'cafGo', 'staff')
+    ids = [q['id'] for q in (staff.get('hhS') or [])]
+    ok('%s: Haru is not in the cafeteria Staff / break room' % kind, 'haru' not in ids, {'cf_staff': ids, 'room': staff.get('inside')})
+    ante = await go(pg, 'libGo', 'ante')
+    ids = [q['id'] for q in (ante.get('hhS') or []) if q.get('parent')]
+    if kind == 'fresh':
+        ok('fresh: Haru has not spawned in the library yet', 'haru' not in ids and ante.get('inside') == 'dl_ante', ids)
+        return
+    ok('%s: Haru is in Silent Study with the other library students' % kind,
+       'haru' in ids and ante.get('inside') == 'dl_ante', {'ids': ids, 'room': ante.get('inside')})
+    w = await J(pg, "JSON.stringify((function(){var q=(W.hhS||[]).filter(function(r){return r.id==='haru'})[0]; if(!q)return null; return {w:walkableAt(q.talk[0],q.talk[1]),ws:walkableAt(q.s.x,q.s.y),x:q.s.x,y:q.s.y};})())")
+    ok('%s: Haru\'s talk spot in the library is walkable' % kind, bool(w) and w.get('w'), w)
+    await ev(pg, "var q=(W.hhS||[]).filter(function(r){return r.id==='haru'})[0]; if(q){W.ryo.x=q.talk[0];W.ryo.y=q.talk[1];place(W.ryo,0);camera(true);} W.tagSig='force';1")
+    await pg.wait_for_timeout(400)
+    await ev(pg, HUSH)
+    await pg.screenshot(path=str(SHOTS / ('place_haru_%s.png' % kind)))
+
+async def check_hint_whoever(pg):
+    """Erik t743u: the 5th of the five you beat, whoever it is, names Glitch in the Showers."""
+    five = ['sota', 'rin', 'kaito', 'haru', 'yuto']
+    for fifth in ('haru', 'sota'):
+        beaten = [k for k in five if k != fifth]
+        await set_state(pg, 'all_own')
+        n = await J(pg, "(function(){ var h=FFF_HH.S(); h.beat={}; %s.forEach(function(k){h.beat[k]=1}); h.hint=''; save(); return FFF_HH.five(); })()" % json.dumps(beaten))
+        ok('before 5th win (%s): four beaten, no hint yet' % fifth, n == 4 and not (await J(pg, "SAVE.hh.hint")), n)
+        # game order: beat flag is set, then after-lines run with hhFive() === 5
+        await ev(pg, "(function(){ FFF_HH.S().beat['%s']=1; save(); FFF_HH.afterWin('%s', true, true); return 1; })()" % (fifth, fifth))
+        await pg.wait_for_timeout(500)
+        hint = await J(pg, "SAVE.hh.hint")
+        txt = ''
+        for _ in range(8):
+            txt = await J(pg, "(document.querySelector('#wdlg')||{}).textContent||''")
+            if 'Kōno' in txt and 'Showers' in txt:
+                break
+            await adv(pg)
+            await pg.wait_for_timeout(350)
+        ok('5th win by %s names Kōno hiding in the Storehouse Showers' % fifth,
+           hint == fifth and 'Kōno' in txt and 'Showers' in txt and 'plays dirty' in txt,
+           {'hint': hint, 'txt': txt})
+        await ev(pg, HUSH)
+    # a 4th first-win must not give the hint
+    await set_state(pg, 'all_own')
+    await ev(pg, "(function(){ var h=FFF_HH.S(); h.beat={sota:1,rin:1,kaito:1,haru:1}; h.hint=''; save(); FFF_HH.afterWin('haru', true, true); return 1; })()")
+    await pg.wait_for_timeout(700)
+    hint = await J(pg, "SAVE.hh.hint||''")
+    txt = await J(pg, "(document.querySelector('#wdlg')||{}).textContent||''")
+    ok('4th win does not name Glitch', hint == '' and 'Kōno' not in txt,
+       {'hint': hint, 'txt': txt[:240]})
+    await ev(pg, HUSH)
+    # already-hinted 5th does not get overwritten
+    await ev(pg, "(function(){ var h=FFF_HH.S(); h.beat={sota:1,rin:1,kaito:1,haru:1,yuto:1}; h.hint='haru'; save(); FFF_HH.afterWin('yuto', true, true); return 1; })()")
+    await pg.wait_for_timeout(500)
+    ok('a later first-win does not overwrite who told you about Glitch',
+       (await J(pg, "SAVE.hh.hint")) == 'haru')
+    await ev(pg, HUSH)
 
 async def main():
     port = serve(ROOT)
@@ -223,8 +284,12 @@ async def main():
         await check_state(pg, 'all_own', shots=True)
         await check_state(pg, 'all_five', shots=True)
         await check_state(pg, 'ngp_own', shots=True)
+        await check_haru_library(pg, 'fresh')
+        await check_haru_library(pg, 'after_lib')
+        await check_haru_library(pg, 'ngp_own')
         await check_identity(pg)
         await check_cut_retry(pg)
+        await check_hint_whoever(pg)
         await b.close()
     failed = [n for n, c in R if not c]
     print('RESULT %d/%d' % (len(R) - len(failed), len(R)), flush=True)

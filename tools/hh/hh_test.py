@@ -324,7 +324,7 @@ async def main():
         fz = await J(pg, "typeof fresh==='function'?JSON.stringify({pu:fresh().hh||null}):null"); await J(pg, "(function(){var hs=SAVE.hh;SAVE.hh=null;window.__ng=FFF_HH.purse.money('sota')+'/'+FFF_HH.purse.money('glitch');SAVE.hh=hs;return 1})()")
         ok('NG+ / a new game starts every purse full (fresh save has no purse data)', (await J(pg, "window.__ng")) == '12/30' and (fz is None or fz['pu'] is None), [fz, await J(pg, "window.__ng")])
         # the other rooms
-        for gofn, cid, shot in [("artGo('print')", 'kaito', '08_kaito_print_studio.png'), ("cafGo('staff')", 'haru', '09_haru_cafeteria_staff.png'), ("fldGo('coach')", 'yuto', '10_yuto_coach.png')]:
+        for gofn, cid, shot in [("artGo('print')", 'kaito', '08_kaito_print_studio.png'), ("libGo('ante')", 'haru', '09_haru_silent_study.png'), ("fldGo('coach')", 'yuto', '10_yuto_coach.png')]:
             await J(pg, gofn + ";1"); await pg.wait_for_timeout(1900); await J(pg, HUSH)
             q = await J(pg, "JSON.stringify((W.hhS||[]).map(function(q){return {id:q.id,x:q.s.x,y:q.s.y,talk:q.talk,w:walkableAt(q.talk[0],q.talk[1]),ws:walkableAt(q.s.x,q.s.y)}}))")
             me = [x for x in q if x['id'] == cid]

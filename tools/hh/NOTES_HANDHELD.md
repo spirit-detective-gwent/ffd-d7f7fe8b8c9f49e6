@@ -6,8 +6,9 @@ Art: `tools/hh/paint_staff.py` (Staff Room, hall door patch, hh_boy, Glitch port
 
 ## Flow
 - Sota tips Ryo off -> Staff Room door in the hall (opens after mb_lib) -> desk box pickup -> Menu > More > Handheld.
-- Challengers (gold border + VS badge): Sota, Rin (Library Ante), Kaito (Print Studio, v6.5.68: was mistakenly in the Practice Hall / Music Hall doorway), Haru (Cafeteria staff room),
-  Yuto (Coach's Office) + Glitch/Kono (Storehouse Showers since v6.5.67). Glitch talks only after the other five; the 5th win gives the hint.
+- Challengers (gold border + VS badge): Sota, Rin and Haru (Library · Silent Study; Haru was the cafeteria Staff / break room, Erik t742u),
+  Kaito (Print Studio, v6.5.68: was mistakenly in the Practice Hall / Music Hall doorway),
+  Yuto (Coach's Office) + Glitch/Kono (Storehouse Showers since v6.5.67). Glitch talks only after the other five; the 5th win (whoever it is) still gives the hint (Erik t743u).
 - First win vs a challenger: +1/4 star to the fighter used, unlocks the opponent's fighter. Rematch: Y2-3.
 - Glitch first win: DOUBLE SHOT cheat in the pocket + journal lead "The Arcade Tournament" (no "Chapter 2" in-world).
 - Stars = 1 + floor(quarters/4), max 5; +6% dmg, +6% hp, +4% speed per star over 1.
@@ -33,10 +34,12 @@ Ch1 challenger rooms (unchanged, now enforced after cuts and room changes):
 | Arai Sota | Library · Silent Study (`dl_ante`), seated at the boy desk | After the Library is cleared (tipster even before the handheld) |
 | Ueda Rin | Library · Silent Study (`dl_ante`), seated at the pony desk across the room | After the Library is cleared and you own the handheld |
 | Fujii Kaito | Art & Music · Print Studio (`am_print`) [200, 580] | After Art & Music is cleared and you own the handheld |
-| Taniguchi Haru | Cafeteria · Staff Room (`cf_staff`) [760, 330] | After the Cafeteria is cleared and you own the handheld |
+| Taniguchi Haru | Library · Silent Study (`dl_ante`) standing [440, 690], with Sota and Rin | After the Library is cleared (same flag as Sota; not the cafeteria Staff / break room) |
 | Sakai Yuto | Storehouse · Coach’s Office (`sf_coach`) [760, 330] | After the Storehouse is cleared and you own the handheld |
 | Glitch Kōno | Storehouse · Showers (`sf_showers`) [880, 250], behind the stall wall | After the Storehouse is cleared and you own the handheld; gold marker once the other five are beaten |
 
-Sota does not move to the nurse Staff Room; that room only holds the confiscation box. After the Library, the other library students rest in the Nurse’s hallway; Sota and Rin stay in Silent Study as challengers. NG+ uses the same rooms and the same beaten/own flags (a new `SAVE.hh`).
+Sota does not move to the nurse Staff Room; that room only holds the confiscation box. After the Library, the other library students rest in the Nurse’s hallway; Sota, Rin and Haru stay in Silent Study as challengers. NG+ uses the same rooms and the same beaten/own flags (a new `SAVE.hh`).
 
 Fix: `hhSpawn` used to return while `W.cut` or `W.intBul` and only ran from `intGo`, so a cinematic on entry could leave the Silent Study (or any challenger room) empty until you left and came back. `tagsBuild` now retries `hhSpawn` once the cut is over (no new loop). Leaving a room drops any leftover `.hhstu` sprite and Talk tag so a marker cannot follow you into the Trainer’s Room, lockers, or hallway.
+
+The fifth of the five you beat (whoever it is) still names Glitch in the Showers; that line is unchanged.
