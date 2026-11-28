@@ -157,15 +157,13 @@ async def main():
         chk('wagashi: the lane tree no longer stands in front of the shop (and its trunk block moved too)', r['tree'] and all(x < 2880 or x > 3280 for x in r['tree']) and all(x < 2880 or x > 3280 for x in r['pb']), r)
         chk('wagashi: door rect bottom is on the Lucky 7 wall (2600)', r['door']['r'][3] == 2600, r['door'])
         await g.ev("walkTo(3080,2560,true,false)"); i = await g.adv_until("c2Room()==='waga'", 30); chk('wagashi: tapping the door enters Chiyo Wagashi', i >= 0, await g.ev("c2Room()"))
+        # v6.5.67 (Erik t641u): the second, south SWEETS door/counter is gone; Chiyo has the one north door
         await g.go(3080, 3352)
-        r = await g.ev("""(function(){var o={};var bl=C2W.bld.filter(function(b){return b.id==='shopsE2'})[0].r;var d=FFF_S2.WAGA_S;o.bld=bl;o.d=d;
-          var f=document.getElementById('s2WagaSouth');o.fac=f?[parseFloat(f.style.left),parseFloat(f.style.top),f.width,f.height]:null;
-          o.tag=tagDefs().filter(function(t){return /s2_e_waga_s/.test(t.key)}).map(function(t){return t.lab});o.walk=WORLD_API.walkableAt(d.at[0],d.at[1]);return o})()""")
-        chk('wagashi south: the SWEETS building (shopsE2) has a door on its wall, painted front + sign, and an open-sidewalk stand point', r['fac'] and r['bld'][0] <= r['d']['r'][0] and r['d']['r'][2] <= r['bld'][2] and r['d']['r'][3] == 3300 and r['fac'][0] <= 3080 <= r['fac'][0] + r['fac'][2] and r['walk'], r)
-        chk('wagashi south: no floating tag', r['tag'] == [], r['tag'])
-        await g.ev("walkTo(3040,3240,true,false)"); i = await g.adv_until("c2Room()==='waga'", 30); chk('wagashi south: tapping the sweets front walks into Chiyo Wagashi', i >= 0, await g.ev("c2Room()"))
-        await g.ev("c2Go('town',[3080,3352,0]);try{c2Pop()}catch(e){}"); await g.wait(1500)
-        y = await g.ev("W.ryo.y"); chk('wagashi south: leaving puts you back on the south street (not teleported to the north lane)', y > 3300, y)
+        r = await g.ev("""(function(){var o={};o.fac=!!document.getElementById('s2WagaSouth');o.spot=(INT.c2_town.spots||[]).some(function(s){return s.id==='s2_e_waga_s'});
+          o.tag=tagDefs().filter(function(t){return /s2_e_waga_s/.test(t.key)}).length;return o})()""")
+        chk('wagashi south (v6.5.67): no second door, counter or tap spot on the SWEETS building', not r['fac'] and not r['spot'] and r['tag'] == 0, r)
+        await g.ev("walkTo(3040,3240,true,false)"); await g.wait(4000)
+        chk('wagashi south (v6.5.67): tapping the SWEETS front does not walk into Chiyo Wagashi', await g.ev("c2Room()") == 'town', await g.ev("c2Room()"))
         chk('no page errors in the town/east/wagashi checks', not g.errs, g.errs[:2])
         await g.pg.close()
         await b.close()

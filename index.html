@@ -52230,11 +52230,12 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   ACT.j6_kara_b3 = function () { if (busy()) return true; lockIn(1); talk(VO.b3, function () { lockIn(0); }); return true; };
   /* v6.5.67 (Erik t642u): a Booth 4 tap while Kaede is still talking (or any line is up) is kept and goes through once she is done */
   var B4Q = 0;
-  function b4Fire() { if (!B4Q) return; B4Q = 0; whenFree(function () { if (room() !== 'kara') return; ev('world:s2p6:b4:fire');
+  function b4Fire() { if (!B4Q) return; var stale = Date.now() - B4Q > 20000; B4Q = 0; if (stale) return; whenFree(function () { if (room() !== 'kara') return; ev('world:s2p6:b4:fire');
     var sp = (INT[C2R.kara] && INT[C2R.kara].spots || []).filter(function (s) { return s.id === 'j6_kara_b4'; })[0];
     if (sp && W.ryo && typeof walkTo === 'function' && Math.hypot(W.ryo.x - sp.at[0], W.ryo.y - sp.at[1]) > 40) { walkTo((sp.r[0] + sp.r[2]) / 2, (sp.r[1] + sp.r[3]) / 2, true); return; }
     ACT.j6_kara_b4(); }); }
-  P6.b4Queue = function () { if (room() !== 'kara') return false; if (!B4Q) ev('world:s2p6:b4:queue'); B4Q = 1; later(400, function () { if (B4Q && !busy() && !dlgUp()) b4Fire(); }); return true; };
+  /* B4Q holds the queue time; Kaede's welcome callback fires it, any other line falls back to whenFree; a tap older than 20 s is dropped */
+  P6.b4Queue = function () { if (room() !== 'kara') return false; if (!B4Q) ev('world:s2p6:b4:queue'); B4Q = Date.now(); later(400, function () { if (B4Q) whenFree(function () { if (B4Q) b4Fire(); }); }); return true; };
   P6.b4Q = function () { return B4Q; };
   ACT.j6_kara_b4 = function () { if (busy()) { P6.b4Queue(); return true; } if (vipLive()) { enterRoom('karaV'); return true; } if (at('kara')) { enterRoom('karaV'); return true; } lockIn(1); talk(VO.b4Shut, function () { lockIn(0); }); return true; };
   ACT.j6_kara_sing = function () { return sing(); };
@@ -59844,7 +59845,7 @@ root.FFF_WKIT = { table: function () { return WKIT_TABLE; }, stocked: wkitStocke
  * Staff Room (Nurse's Hallway, where the first lockers stood). Walk up to a gold-ringed Talk bubble (handheld badge) to play one
  * Shonen Showdown match on the handheld's green LCD. A first win vs a new player gives your fighter 1/4 star (4 quarters = a star,
  * all stats up) and unlocks the challenger's fighter (like a deck); rematch wins pay 2-3 yen. Beat the five, the fifth names Glitch
- * Kono (Coach's Office); beating him gives the DOUBLE SHOT cheat and the arcade-tournament lead. Menu > More > Handheld: VS CPU
+ * Kono (Storehouse Showers, v6.5.67); beating him gives the DOUBLE SHOT cheat and the arcade-tournament lead. Menu > More > Handheld: VS CPU
  * practice anytime, rivals, the cheat pocket (one cheat, loads on start). Banter: BANTER.md as approved (tools/hh/hh_banter.js).
  * The handheld overlay runs its own rAF only while open and freezes the world layers like the Game Center cabinets. */
 (function () {

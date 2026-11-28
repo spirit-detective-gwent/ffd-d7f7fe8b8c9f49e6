@@ -198,9 +198,12 @@ async def main():
             rr = await challenge(pg, cid, True)
             ok('%s beaten: %s' % (cid, rr.get('res', {}).get('lines')), (await J(pg, "!!SAVE.hh.beat.%s" % cid)), rr.get('after'))
             if cid == 'yuto':
-                ok('the fifth win names K\u014dno (Coach\u2019s Office)', (await J(pg, "SAVE.hh.hint")) == 'yuto', rr.get('after'))
+                ok('the fifth win names K\u014dno (Storehouse Showers)', (await J(pg, "SAVE.hh.hint")) == 'yuto', rr.get('after'))
         # ---------- Glitch ----------
-        await J(pg, "fldGo('coach');1"); await pg.wait_for_timeout(1900); await J(pg, HUSH)
+        await J(pg, "fldGo('showers');1"); await pg.wait_for_timeout(1900); await J(pg, HUSH)
+        gq = await J(pg, "JSON.stringify((W.hhS||[]).map(function(q){return {id:q.id,x:q.s.x,y:q.s.y,talk:q.talk,w:walkableAt(q.talk[0],q.talk[1]),r:W.inside&&W.inside.id}}))")
+        gme = [x for x in gq if x['id'] == 'glitch']
+        ok('Glitch spawns in the Storehouse Showers (v6.5.67), talk spot walkable', gme and gme[0]['w'] and gme[0]['r'] == 'sf_showers', gq)
         await to_talk(pg, 'glitch')
         gm = await J(pg, "JSON.stringify([...document.querySelectorAll('#wtags .wtag')].filter(function(e){return /hh:glitch/.test(e.dataset.k)}).map(function(e){return e.className}))")
         ok('Glitch K\u014dno: gold marker once the other five are beaten', gm and 'vs' in gm[0], gm)

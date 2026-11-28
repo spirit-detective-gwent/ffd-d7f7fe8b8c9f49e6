@@ -3,7 +3,7 @@
  * Staff Room (Nurse's Hallway, where the first lockers stood). Walk up to a gold-ringed Talk bubble (handheld badge) to play one
  * Shonen Showdown match on the handheld's green LCD. A first win vs a new player gives your fighter 1/4 star (4 quarters = a star,
  * all stats up) and unlocks the challenger's fighter (like a deck); rematch wins pay 2-3 yen. Beat the five, the fifth names Glitch
- * Kono (Coach's Office); beating him gives the DOUBLE SHOT cheat and the arcade-tournament lead. Menu > More > Handheld: VS CPU
+ * Kono (Storehouse Showers, v6.5.67); beating him gives the DOUBLE SHOT cheat and the arcade-tournament lead. Menu > More > Handheld: VS CPU
  * practice anytime, rivals, the cheat pocket (one cheat, loads on start). Banter: BANTER.md as approved (tools/hh/hh_banter.js).
  * The handheld overlay runs its own rAF only while open and freezes the world layers like the Game Center cabinets. */
 (function () {
@@ -25,7 +25,7 @@
       q: 'Iron Daimyo hits like a vending machine. Want to feel it?' },
     yuto: { n: 'Sakai Yuto', npc: 'yuto', dg: 'field', mb: 'mb_field', room: 'coach', id: 'sf_coach', where: 'Storehouse \u00b7 Coach\u2019s Office', f: 'ryo', st: 2, at: [760, 330], fa: Math.PI / 2,
       q: 'Kaze Tenma versus Kaze Tenma. Let\u2019s see who plays him better.' },
-    glitch: { n: 'Glitch K\u014dno', npc: 'glitch', dg: 'field', mb: 'mb_field', room: 'coach', id: 'sf_coach', where: 'Storehouse \u00b7 Coach\u2019s Office', f: 'jin', st: 2, at: [300, 640], seat: ['lshp_boy_sit', 2], art: 'dl_boy_sit', cheat: 1,
+    glitch: { n: 'Glitch K\u014dno', npc: 'glitch', dg: 'field', mb: 'mb_field', room: 'showers', id: 'sf_showers', where: 'Storehouse \u00b7 Showers', f: 'jin', st: 2, at: [880, 250], /* v6.5.67 (Erik t641u): behind the stall wall in the Showers, so his banter fits */ seat: ['lshp_boy_sit', 2], art: 'dl_boy_sit', cheat: 1,
       q: 'So you finished the list. Black Comet. And I don\u2019t play fair.' }
   };
   var HH_SVG = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="3" y="0.8" width="6" height="10.4" rx="1.2" fill="#2a1c00"/><rect x="4" y="2" width="4" height="3.4" fill="#9bbc0f"/><rect x="4.1" y="7.6" width="1.8" height=".7" fill="#f2b632"/><rect x="4.65" y="7.05" width=".7" height="1.8" fill="#f2b632"/><circle cx="7.4" cy="8" r=".6" fill="#f2b632"/></svg>';
@@ -230,7 +230,7 @@
   function hhAfter(id, won, first) { var h = hhS(), C = HH_CH[id], L = [], ex = hhAfterLines(id, won, won && first);
     if (won && first && id === 'glitch') L.push(['glitch', 'Fine. The code\u2019s yours. Real players settle it at the arcade tournament. Later.', { mood: 'neutral' }]);
     if (ex) L = L.concat(hhLines(ex));
-    if (won && first && id !== 'glitch' && hhFive() === 5 && !h.hint) { h.hint = id; L.push([C.npc, 'There\u2019s one more. K\u014dno. Back of the Coach\u2019s Office. He plays dirty.', { mood: 'neutral' }]); }
+    if (won && first && id !== 'glitch' && hhFive() === 5 && !h.hint) { h.hint = id; L.push([C.npc, 'There\u2019s one more. K\u014dno. Hiding in the Storehouse Showers. He plays dirty.', { mood: 'neutral' }]); }
     save(); var fin = function () { W.dlg = false; tagsRebuild(); if (won && first) { if (id === 'glitch') toast('Cheat pocket: DOUBLE SHOT \u00b7 Journal: a new lead'); else if (h.newF) toast('New fighter: ' + HH_FIG[h.newF]); }
       h.newF = null; h.starUp = null; save(); hhEv('after:' + id); };
     if (L.length) scene(null, L, fin); else fin(); }
@@ -296,7 +296,7 @@
       HH_ORDER.forEach(function (k) { var C = HH_CH[k], b = !!h.beat[k], hide = k === 'glitch' && !h.hint && !b, pt = hide ? '' : (typeof dlgPtUrl === 'function' ? dlgPtUrl(C.npc) : '');
         var cc = b ? 'ok' : hide ? 'lk' : 'new', c = b ? '\u2713 Beaten' : hide ? '\ud83d\udd12' : 'NEW', cs = b ? 'rematch \u00a52\u20133' : hide ? 'beat the<br>other five' : 'win: \u00bc\u2605';
         x += '<div class="hh-r' + (b ? ' beat' : '') + (k === 'glitch' ? ' shady' : '') + '"><i class="pt" style="' + (pt ? 'background-image:url(' + pt + ')' : '') + '">' + (pt ? '' : '?') + '</i><span class="tx"><b>' + (hide ? '???' : C.n) + '</b><small>' + (hide ? 'Nobody talks about him yet' : C.where) + '</small><em>' + (hide ? 'Plays dirty' : HH_FIG[C.f]) + ' \u00b7 CPU ' + hhStarTxt(C.st) + (C.cheat ? ' + cheat' : '') + '</em></span><span class="ch ' + cc + '">' + c + '<small>' + cs + '</small></span></div>'; });
-      x += '<p class="hh-note">\u2605 Gold-ringed Talk bubbles are new challengers. ' + (h.hint ? 'K\u014dno waits in the Coach\u2019s Office.' : 'The fifth student you beat tells you where the sixth one hides.') + '</p>';
+      x += '<p class="hh-note">\u2605 Gold-ringed Talk bubbles are new challengers. ' + (h.hint ? 'K\u014dno waits in the Storehouse Showers.' : 'The fifth student you beat tells you where the sixth one hides.') + '</p>';
     } else {
       x += '<h3 class="hh3" style="display:block">Cheat pocket<small style="display:block;margin-top:3px">Loads when the handheld starts \u00b7 one cheat per match</small></h3><div class="hh-cg">';
       x += h.cheats.dbl ? '<button type="button" class="hh-c' + (h.cOn === 'dbl' ? ' on' : '') + '" data-hh="cheat" data-v="dbl"><span class="cd">\u2191\u2191\u2193\u2193 B A</span><b>DOUBLE SHOT</b><small>Your special fires twice with no recharge. Won from Glitch K\u014dno. Tap to switch ' + (h.cOn === 'dbl' ? 'off' : 'on') + '.</small></button>'
