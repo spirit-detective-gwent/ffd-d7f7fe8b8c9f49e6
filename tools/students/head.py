@@ -92,7 +92,13 @@ def hair_mask(c, facing, s):
     if st == 'buzz': fm = _mask(); _poly(fm, face_pts(c, 1), s); m = _and(m, _dil(fm, 1.4, s))
   return m
 
-def head(who, facing='front', s=1.0, possessed=True):
+def head(who, facing='front', s=1.0, possessed=True, mood='neutral', canvas=None):
+  global W0, H0, ANC
+  keep = (W0, H0, ANC)
+  if canvas: W0, H0, ANC = canvas[0], canvas[1], canvas[2]
+  try: return _head(who, facing, s, possessed, mood)
+  finally: W0, H0, ANC = keep
+def _head(who, facing, s, possessed, mood):
   c = CH[who]; s = s * c['u']; fw, fh = c['fw'], c['fh']
   img = Image.new('RGBA', (W0 * SS, H0 * SS), (0, 0, 0, 0))
   side = facing in ('left', 'right')
@@ -161,12 +167,27 @@ def head(who, facing='front', s=1.0, possessed=True):
     # brow
     bt = c['brow']; by = y - fh * 0.11; sx = -1 if x < 0 else 1
     if side: _line(img, [(x - w * 1.1, by + 0.4), (x + w * 0.9, by - 0.2)], s, bt, INK)
-    else: _line(img, [(x - sx * w * 0.95, by + 0.5 * sx * 0 + 0.3), (x + sx * w * 1.0, by - 0.5)][::sx], s, bt, INK)
+    else:
+      di, do = {'angry': (eh * 1.5, -eh * 0.6), 'beaten': (-eh * 1.3, eh * 0.4)}.get(mood, (0.3, -0.5))
+      _line(img, [(x - sx * w * 0.95, by + di), (x + sx * w * 1.0, by + do)][::sx], s, bt, INK)
+    if mood == 'beaten':  # heavy lids: the upper half of the eye goes under the lid
+      lid = _mask(); _poly(lid, [(x - w * 1.2, y - eh * 1.6), (x + w * 1.2, y - eh * 1.6), (x + w * 1.2, y - eh * 0.05), (x - w * 1.2, y - eh * 0.05)], s); _fill(img, _and(lid, m), SKIN[1])
+      _line(img, [(x - w * 1.05, y - eh * 0.05), (x + w * 1.05, y - eh * 0.05)], s, 1.0, INK)
   # nose + mouth
   if not side:
     _line(img, [(fw * 0.06, -fh * 0.31), (-fw * 0.06, -fh * 0.23)], s, 0.75, SKIN[1] + (255,))
     mw = fw * (0.26 if who != 'kimura' else 0.3)
-    _line(img, _bez((-mw, -fh * 0.13), (0, -fh * 0.15), (mw, -fh * 0.125)), s, 0.9, INK)
+    if mood == 'angry':  # teeth bared
+      tm = _mask(); _poly(tm, [(-mw * 1.15, -fh * 0.16), (mw * 1.15, -fh * 0.16), (mw * 0.9, -fh * 0.095), (-mw * 0.9, -fh * 0.095)], s)
+      _fill(img, _dil(tm, 0.7, s), INK); _fill(img, tm, (246, 244, 240))
+      _line(img, [(-mw * 1.05, -fh * 0.128), (mw * 1.05, -fh * 0.128)], s, 0.35, (150, 140, 140, 255))
+      for q in (-0.5, 0, 0.5): _line(img, [(mw * q, -fh * 0.158), (mw * q, -fh * 0.1)], s, 0.25, (150, 140, 140, 255))
+    elif mood == 'beaten':
+      _line(img, _bez((-mw * 0.8, -fh * 0.115), (0, -fh * 0.15), (mw * 0.8, -fh * 0.115)), s, 0.8, INK)
+      br = _mask(); _ell(br, fw * 0.5, -fh * 0.27, fw * 0.2, fh * 0.07, s); _fill(img, _and(br, face), (214, 140, 140))  # the bruise from Ryo's jab
+      _line(img, [(fw * 0.82, -fh * 0.62), (fw * 0.9, -fh * 0.52)], s, 0.6, (170, 210, 240, 255))  # a bead of sweat
+    else:
+      _line(img, _bez((-mw, -fh * 0.13), (0, -fh * 0.15), (mw, -fh * 0.125)), s, 0.9, INK)
   else:
     _line(img, [(-fw * 0.7, -fh * 0.13), (-fw * 0.52, -fh * 0.13)], s, 0.8, INK)
     _line(img, _bez((fw * 0.2, -fh * 0.47), (fw * 0.5, -fh * 0.44), (fw * 0.38, -fh * 0.3)), s, 0.6, INK)  # ear curl

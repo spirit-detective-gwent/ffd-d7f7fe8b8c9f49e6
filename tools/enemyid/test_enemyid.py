@@ -74,22 +74,23 @@ def static():
             if not any(w in t[max(0, mm.start() - 80):mm.end() + 90] for w in OK_CTX): tb.append((f, t[mm.start() - 30:mm.end() + 30]))
     chk('A grep: zero old generic names in tools/**/*.py|js', not tb, tb[:5])
 
-    # Opening tutorial foes (tut1/tut2/tut3) must stay exactly as in live 2e63b0c.
-    # Erik (t670u): their names were not part of the type rename. tut2's record name is
-    # Blank-Eyed Bully; KN_NM still says Shun for the courtyard dialogue.
+    # Opening tutorial foes (tut1/tut2/tut3): v6.5.68 students (Erik t682u) gave them names and their own models.
+    # Titles, HP and decks stay exactly as in live 2e63b0c; Ryo still calls tut1 'Tanaka' in the dialogue.
     live = subprocess.run(['git', '-C', str(REPO), 'show', '2e63b0c:index.html'], capture_output=True, text=True, encoding='utf8')
     chk('A 2e63b0c is in this repo (opening-tutorial baseline)', live.returncode == 0 and 'window.CARD_DATA=' in live.stdout, live.returncode)
     if live.returncode == 0:
         L = cd_of(live.stdout)
-        want_tut = {k: (L['chars'][k]['name'], L['chars'][k]['title']) for k in ('tut1', 'tut2', 'tut3')}
-        chk('A 2e63b0c tutorial names are Tanaka / Blank-Eyed Bully / Hulking Bully',
-            want_tut == {'tut1': ('Tanaka', 'Possessed Student'), 'tut2': ('Blank-Eyed Bully', 'Possessed Student'), 'tut3': ('Hulking Bully', 'Possessed Student')}, want_tut)
+        want_tut = {'tut1': ('Tanaka Kenji', 'Possessed Student'), 'tut2': ('Mori Kenta', 'Possessed Student'), 'tut3': ('Kimura Goro', 'Possessed Student')}
         got_tut = {k: (NC[k]['name'], NC[k]['title']) for k in ('tut1', 'tut2', 'tut3')}
-        chk('A opening tutorial foes tut1/tut2/tut3 name+title unchanged from live 2e63b0c', got_tut == want_tut, got_tut)
-        kn_live = re.search(r'var KN_ART = \{[^}]+\}, KN_NM = \{[^}]+\}', live.stdout).group(0)
+        chk('A opening tutorial foes are Tanaka Kenji / Mori Kenta / Kimura Goro (Possessed Student)', got_tut == want_tut, got_tut)
+        chk('A 2e63b0c tutorial titles kept', all(L['chars'][k]['title'] == want_tut[k][1] for k in want_tut))
+        hd_live = {k: (L['chars'][k]['hp'], L['chars'][k]['deck']) for k in ('tut1', 'tut2', 'tut3')}
+        hd_now = {k: (NC[k]['hp'], NC[k]['deck']) for k in ('tut1', 'tut2', 'tut3')}
+        chk('A tutorial HP + decks unchanged from live 2e63b0c', hd_now == hd_live, hd_now)
+        chk('A tutorial foes use their student models', all(NC[k]['fig'] == v + '_fig' for k, v in (('tut1', 'stu_tanaka'), ('tut2', 'stu_mori'), ('tut3', 'stu_kimura'))), {k: NC[k]['fig'] for k in ('tut1', 'tut2', 'tut3')})
         kn_now = re.search(r'var KN_ART = \{[^}]+\}, KN_NM = \{[^}]+\}', new).group(0)
-        chk('A KN_ART / KN_NM (tut1 Tanaka, tut2 Shun, tut3 Hulking Bully) unchanged from live 2e63b0c', kn_now == kn_live, kn_now)
-        chk('A KN_NM is tut1 Tanaka, tut2 Shun, tut3 Hulking Bully', "KN_NM = { tut1: 'Tanaka', tut2: 'Shun', tut3: 'Hulking Bully' }" in kn_now, kn_now)
+        chk('A KN_ART / KN_NM are the three students', kn_now == "var KN_ART = { tut1: 'stu_tanaka', tut2: 'stu_mori', tut3: 'stu_kimura' }, KN_NM = { tut1: 'Tanaka Kenji', tut2: 'Mori Kenta', tut3: 'Kimura Goro' }", kn_now)
+        chk('A Ryo still says Tanaka in the opening', 'That\u2019s Tanaka. We have math together.' in new or 'That’s Tanaka. We have math together.' in new)
         chk('A grep: no leftover "Sukeban Rika" in index.html', 'Sukeban Rika' not in new)
 
     chk('A the 3 jackets (shop items) kept their names', all(x in new for x in ('Neon Crew Sukajan', 'Dark Syndicate Suit', 'B\\u014ds\\u014dzoku Rider Jacket')))
