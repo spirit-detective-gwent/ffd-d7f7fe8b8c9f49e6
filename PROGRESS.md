@@ -48,9 +48,10 @@
 - hoodie: 22 stills + 18 clips (setcheck bad [] errs []; 8.8M).
 - yuhappi: 22 stills + 18 clips (setcheck bad [] errs []; 8.9M).
 - rider: 22 stills + 18 clips (setcheck bad [] errs []; 8.9M).
+- nightrun: 22 stills + 18 clips (setcheck bad [] errs []; 8.7M).
 
 ## Not done / next
 - Yankii kneel (Ryo + Aoi) added (18 cb_ keys now); Aoi yankii stills re-fitted without holes() (white blouse was being
   punched as 'background pockets').
-- Sets 2-8: yankiil, suit, kitsune, hoodie, yuhappi, rider done; nightrun IN PROGRESS (generating).
+- Sets 2-8: yankiil, suit, kitsune, hoodie, yuhappi, rider done; nightrun stills committed, clips next.
 - Tools: tools/cardsets/redraw/ (fitsheets.py, stills.py, wire.py, yk.py, wire_yk.py, perf_rd.py, verify_rd.py).
