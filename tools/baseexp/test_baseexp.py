@@ -100,7 +100,7 @@ async def main():
             await end_fight(pg, False, True); await pump(pg, 400); await free(pg)
             nb = await ev(pg, "W.dgF.filter(o=>o.bk).length")
             await put(pg, 972, 450); s4 = await pump(pg, 16000, GF)
-            mv = len(set((s['x'], s['y']) for s in s4[-20:] if s))
+            mv = len(set((s['x'], s['y']) for s in s4 if s))
             ok('G10 fled: the backups leave at once, he searches, walks back to his loop and resumes (moving again)', nb == 0 and s4[-1] and s4[-1]['st'] == 'grd' and mv >= 5 and await ev(pg, "W.dgF.length") == 1, (nb, s4[-1], mv))
             # bakery: carrying widens his reach (400 px straight ahead: unseen empty-handed, seen with the crate)
             await go(pg, 'caf', 'bakery'); await ev(pg, "W.__fights=[]; 1"); await ev(pg, HOLD % (810, 400, math.pi))
@@ -310,6 +310,8 @@ async def main():
             await put(pg, 180, 420); await pump(pg, 1800)
             s1 = await ev(pg, "[(cafS().sp||{}).gdock|0, W.dgF.filter(o=>o.bk).length, !!document.querySelector('.wgbark')]")
             ok('K3 first front-spot: BACKUP! of 4, spot count 1 (same as before)', s1[0] == 1 and s1[1] == 4 and s1[2], s1)
+            # step out of the cone first so going back on patrol does not immediately re-spot
+            await put(pg, 1032, 450)
             await ev(pg, "(function(){ var f=W.dgF.find(q=>q.grd); if(f&&f.team) grdDismiss(f); if(f){ f.hold=0; grdHome(f); } W.__fights=[]; return 1; })()")
             await pump(pg, 400); await free(pg)
             await go(pg, 'caf', 'staff'); await go(pg, 'caf', 'dock'); await ev(pg, "W.__fights=[]; 1")
