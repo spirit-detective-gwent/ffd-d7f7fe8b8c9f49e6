@@ -165,11 +165,13 @@
   var HH_DOTS = null;
   function hhDots(w, h) { if (HH_DOTS && HH_DOTS.width === w && HH_DOTS.height === h) return HH_DOTS; var c = document.createElement('canvas'); c.width = w; c.height = h; var q = c.getContext('2d'); q.fillStyle = 'rgba(15,56,15,.10)';
     for (var y = 0; y < h; y += 3) q.fillRect(0, y, w, 1); for (var x = 0; x < w; x += 3) q.fillRect(x, 0, 1, h); HH_DOTS = c; return c; }
-  /* v6568-hhsp: the same LCD green on the off-screen fighter box (q is clipped to px rect r): keep a copy of the alpha, tint, restore the alpha, then the dot grid */
-  function hhGreenFB(q, r, F) { var mk = F.mask(r), k = F.k; q.globalCompositeOperation = 'color'; q.fillStyle = '#8bac0f'; q.fillRect(r[0], r[1], r[2], r[3]);
-    q.globalCompositeOperation = 'multiply'; q.fillStyle = '#c8d89a'; q.fillRect(r[0], r[1], r[2], r[3]); q.globalCompositeOperation = 'screen'; q.fillStyle = '#0f2a0f'; q.fillRect(r[0], r[1], r[2], r[3]);
-    q.globalCompositeOperation = 'destination-in'; q.drawImage(mk, 0, 0, r[2], r[3], r[0], r[1], r[2], r[3]);
-    q.globalCompositeOperation = 'source-atop'; q.imageSmoothingEnabled = false; q.drawImage(hhDots(SW, SH), r[0] / k, r[1] / k, r[2] / k, r[3] / k, r[0], r[1], r[2], r[3]); }
+  /* v6568-hhsp: LCD grade on the fighter overlay is a CSS/SVG filter (same color / multiply / screen as hhGreen, alpha kept).
+     Doing those blends in 2d every frame on the 2x box missed the heat gate. Dots are still a single source-atop blit (no mask). */
+  function hhLcdFilter() { if (document.getElementById('hhsp-lcd')) return 'url(#hhsp-lcd)';
+    var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('width', '0'); s.setAttribute('height', '0'); s.style.cssText = 'position:absolute;width:0;height:0';
+    s.innerHTML = '<filter id="hhsp-lcd" color-interpolation-filters="sRGB" x="-1%" y="-1%" width="102%" height="102%"><feFlood flood-color="#8bac0f" result="c"/><feBlend in="c" in2="SourceGraphic" mode="color" result="a"/><feFlood flood-color="#c8d89a" result="m"/><feBlend in="m" in2="a" mode="multiply" result="b"/><feFlood flood-color="#0f2a0f" result="s"/><feBlend in="s" in2="b" mode="screen" result="d"/><feComposite in="d" in2="SourceGraphic" operator="in"/></filter>';
+    (document.body || document.documentElement).appendChild(s); return 'url(#hhsp-lcd)'; }
+  function hhGreenFB(q, r, F) { var k = F.k; q.globalCompositeOperation = 'source-atop'; q.imageSmoothingEnabled = false; q.drawImage(hhDots(SW, SH), r[0] / k + F.origin[0], r[1] / k + F.origin[1], r[2] / k, r[3] / k, r[0], r[1], r[2], r[3]); }
   function hhGreen(q, w, h, noDots) { q.save(); q.globalCompositeOperation = 'color'; q.fillStyle = '#8bac0f'; q.fillRect(0, 0, w, h);
     q.globalCompositeOperation = 'multiply'; q.fillStyle = '#c8d89a'; q.fillRect(0, 0, w, h);
     q.globalCompositeOperation = 'screen'; q.fillStyle = '#0f2a0f'; q.fillRect(0, 0, w, h); q.restore(); if (!noDots) q.drawImage(hhDots(w, h), 0, 0); }
@@ -228,12 +230,12 @@
     var el = document.createElement('div'); el.id = 'j6hh'; (document.body || document.documentElement).appendChild(el);
     var hid = hhFreeze(true); W.paused = true; W.dlg = true; W.path = []; if (W.ryo) W.ryo.v = 0;
     try { if (root.AUDIO && root.AUDIO.music) root.AUDIO.music(null); } catch (e1) {} try { var ac = A.actx && A.actx(); if (ac && ac.state !== 'running' && ac.resume) ac.resume(); } catch (e2) {}
-    var cv = document.createElement('canvas'), W0 = el.clientWidth || innerWidth, H0 = el.clientHeight || innerHeight, DR = Math.min((typeof devicePixelRatio === 'number' && devicePixelRatio) || 1, 2);
-    cv.width = Math.round(W0 * DR); cv.height = Math.round(H0 * DR); el.appendChild(cv);
+    var cv = document.createElement('canvas'), W0 = el.clientWidth || innerWidth, H0 = el.clientHeight || innerHeight; cv.width = Math.round(W0); cv.height = Math.round(H0); el.appendChild(cv);
     var g = cv.getContext('2d'); g.imageSmoothingEnabled = false; var s = Math.min(W0 / 390, H0 / 844), ox = (W0 - 390 * s) / 2, oy = (H0 - 844 * s) / 2;
-    var plate = document.createElement('canvas'); plate.width = cv.width; plate.height = cv.height; var pq = plate.getContext('2d'); pq.setTransform(DR * s, 0, 0, DR * s, ox * DR, oy * DR); hhPaint(pq);
+    var plate = document.createElement('canvas'); plate.width = cv.width; plate.height = cv.height; var pq = plate.getContext('2d'); pq.setTransform(s, 0, 0, s, ox, oy); hhPaint(pq);
     var scr = document.createElement('canvas'); scr.width = SW; scr.height = SH; var sg = scr.getContext('2d');
-    var FB = A.K.fbuf ? A.K.fbuf(el, ox + SX * s, oy + SY * s, SW * s, SH * s, SW) : null; /* v6568-hhsp: off-screen fighters at min(dpr, 2), blitted onto the min(dpr, 2) display */
+    var FB = A.K.fbuf ? A.K.fbuf(el, ox + SX * s, oy + SY * s, SW * s, SH * s, SW) : null; /* v6568-hhsp: crisp fighters at min(dpr, 2), greened in their box */
+    if (FB && FB.c) FB.c.style.filter = hhLcdFilter();
     var lv = document.createElement('button'); lv.type = 'button'; lv.className = 'hhx'; lv.textContent = 'Leave'; el.appendChild(lv); var wgr = o.wager | 0;
     lv.addEventListener('click', function (e) { e.stopPropagation(); if (st === 'result') { finish(); return; } kill(true); });
     var bx = document.createElement('div'); bx.className = 'hhmid'; bx.style.cssText = 'left:' + (ox + (SX + 8) * s) + 'px;top:' + (oy + (SY + 64) * s) + 'px;width:' + ((SW - 16) * s) + 'px'; el.appendChild(bx);
@@ -284,7 +286,7 @@
         if (st === 'result' && res) { sg.fillStyle = 'rgba(0,0,0,.5)'; sg.fillRect(0, 0, SW, SH); K.otxt(sg, res.won ? 'YOU WIN!' : 'YOU LOSE', SW / 2, 150, 38, res.won ? '#ffd860' : '#ff5a6a');
           (res.lines || []).forEach(function (l, i) { K.txt(sg, l, SW / 2, 214 + i * 30, 15, '#fff', 'center', 800); }); }
         hhGreen(sg, SW, SH); if (FB) FB.post(hhGreenFB); }
-      g.setTransform(DR, 0, 0, DR, 0, 0); g.drawImage(plate, 0, 0, W0, H0); g.imageSmoothingEnabled = false; g.drawImage(scr, ox + SX * s, oy + SY * s, SW * s, SH * s); if (FB) FB.blit(g, ox + SX * s, oy + SY * s, s);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(plate, 0, 0); g.drawImage(scr, ox + SX * s, oy + SY * s, SW * s, SH * s);
       if (st === 'play') { var pr = G.in; hl(BT.a, pr.a); hl(BT.sp, pr.sp); litPad(); var gl = G.panel && G.panel.btns && G.panel.btns[1] && G.panel.btns[1].glow && G.panel.btns[1].glow(); if (gl) { g.save(); g.globalAlpha = 0.45 + 0.35 * Math.sin(t * 8); g.strokeStyle = '#9bfa6a'; g.lineWidth = 4 * s; g.beginPath(); g.arc(ox + BT.sp[0] * s, oy + BT.sp[1] * s, 37 * s, 0, 7); g.stroke(); g.restore(); } } }
     /* v6567-hh: the painted D-pad lights the arm that is active (walk left / right, jump flashes the up arm); drawn only inside the existing frame, no new loop */
     function litPad() { var I = G.in, ju = t - jumpT < 0.22; if (!I.l && !I.r && !ju) return; var K = A.K, X = DP[0], Y = DP[1]; g.save(); g.translate(ox, oy); g.scale(s, s);
