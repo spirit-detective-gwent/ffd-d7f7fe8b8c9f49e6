@@ -85,6 +85,49 @@
 "m": "cbsets/kitsune/cb_aoi_kitsune_aoi_slash_mob.webp?v=rd6568",
 "s": "cbsets/kitsune/cb_aoi_kitsune_aoi_slash.webp?v=rd6568"
 },
+"cb_aoi_nightrun_aoi_aura": {
+"b": "aoi_aura",
+"s": "cbsets/nightrun/cb_aoi_nightrun_aoi_aura.webp?v=rd6568"
+},
+"cb_aoi_nightrun_aoi_back": {
+"b": "aoi_back",
+"m": "cbsets/nightrun/cb_aoi_nightrun_aoi_back_mob.webp?v=rd6568",
+"s": "cbsets/nightrun/cb_aoi_nightrun_aoi_back.webp?v=rd6568"
+},
+"cb_aoi_nightrun_aoi_counter": {
+"b": "aoi_counter",
+"m": "cbsets/nightrun/cb_aoi_nightrun_aoi_counter_mob.webp?v=rd6568",
+"s": "cbsets/nightrun/cb_aoi_nightrun_aoi_counter.webp?v=rd6568"
+},
+"cb_aoi_nightrun_aoi_flurry": {
+"b": "aoi_flurry",
+"m": "cbsets/nightrun/cb_aoi_nightrun_aoi_flurry_mob.webp?v=rd6568",
+"s": "cbsets/nightrun/cb_aoi_nightrun_aoi_flurry.webp?v=rd6568"
+},
+"cb_aoi_nightrun_aoi_heal": {
+"b": "aoi_heal",
+"m": "cbsets/nightrun/cb_aoi_nightrun_aoi_heal_mob.webp?v=rd6568",
+"s": "cbsets/nightrun/cb_aoi_nightrun_aoi_heal.webp?v=rd6568"
+},
+"cb_aoi_nightrun_aoi_kata": {
+"b": "aoi_kata",
+"m": "cbsets/nightrun/cb_aoi_nightrun_aoi_kata_mob.webp?v=rd6568",
+"s": "cbsets/nightrun/cb_aoi_nightrun_aoi_kata.webp?v=rd6568"
+},
+"cb_aoi_nightrun_aoi_read": {
+"b": "aoi_read",
+"s": "cbsets/nightrun/cb_aoi_nightrun_aoi_read.webp?v=rd6568"
+},
+"cb_aoi_nightrun_aoi_rising": {
+"b": "aoi_rising",
+"m": "cbsets/nightrun/cb_aoi_nightrun_aoi_rising_mob.webp?v=rd6568",
+"s": "cbsets/nightrun/cb_aoi_nightrun_aoi_rising.webp?v=rd6568"
+},
+"cb_aoi_nightrun_aoi_slash": {
+"b": "aoi_slash",
+"m": "cbsets/nightrun/cb_aoi_nightrun_aoi_slash_mob.webp?v=rd6568",
+"s": "cbsets/nightrun/cb_aoi_nightrun_aoi_slash.webp?v=rd6568"
+},
 "cb_aoi_rider_aoi_aura": {
 "b": "aoi_aura",
 "s": "cbsets/rider/cb_aoi_rider_aoi_aura.webp?v=rd6568"
@@ -371,6 +414,42 @@
 "cb_ryo_kitsune_ryo_taunt": {
 "b": "ryo_taunt",
 "s": "cbsets/kitsune/cb_ryo_kitsune_ryo_taunt.webp?v=rd6568"
+},
+"cb_ryo_nightrun_ryo_back": {
+"b": "ryo_back",
+"s": "cbsets/nightrun/cb_ryo_nightrun_ryo_back.webp?v=rd6568"
+},
+"cb_ryo_nightrun_ryo_barrage": {
+"b": "ryo_barrage",
+"s": "cbsets/nightrun/cb_ryo_nightrun_ryo_barrage.webp?v=rd6568"
+},
+"cb_ryo_nightrun_ryo_flamekick": {
+"b": "ryo_flamekick",
+"s": "cbsets/nightrun/cb_ryo_nightrun_ryo_flamekick.webp?v=rd6568"
+},
+"cb_ryo_nightrun_ryo_haymaker": {
+"b": "ryo_haymaker",
+"s": "cbsets/nightrun/cb_ryo_nightrun_ryo_haymaker.webp?v=rd6568"
+},
+"cb_ryo_nightrun_ryo_headbutt": {
+"b": "ryo_headbutt",
+"s": "cbsets/nightrun/cb_ryo_nightrun_ryo_headbutt.webp?v=rd6568"
+},
+"cb_ryo_nightrun_ryo_heal": {
+"b": "ryo_heal",
+"s": "cbsets/nightrun/cb_ryo_nightrun_ryo_heal.webp?v=rd6568"
+},
+"cb_ryo_nightrun_ryo_jab": {
+"b": "ryo_jab",
+"s": "cbsets/nightrun/cb_ryo_nightrun_ryo_jab.webp?v=rd6568"
+},
+"cb_ryo_nightrun_ryo_summon": {
+"b": "ryo_summon",
+"s": "cbsets/nightrun/cb_ryo_nightrun_ryo_summon.webp?v=rd6568"
+},
+"cb_ryo_nightrun_ryo_taunt": {
+"b": "ryo_taunt",
+"s": "cbsets/nightrun/cb_ryo_nightrun_ryo_taunt.webp?v=rd6568"
 },
 "cb_ryo_rider_ryo_back": {
 "b": "ryo_back",
