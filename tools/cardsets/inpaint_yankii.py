@@ -67,6 +67,18 @@ def repair_masks(arr, who, cls):
     hip = cls['hip']
     waist = cls['waist']
 
+    # Hands: keep only real hand components (specks in the chest dilate into
+    # square holes in the sarashi and leave school-shirt windows)
+    hands = cls['hands']
+    if hands.any():
+        lab, n = pc.cc_label(hands)
+        sizes = np.bincount(lab.ravel())
+        sizes[0] = 0
+        big = sizes >= max(60, int(0.08 * sizes.max()))
+        hands = big[lab]
+    cls = dict(cls)
+    cls['hands'] = hands
+
     # Recompute hair: dark pixels connected to the crown, plus off-torso tails.
     # Do not use head_keep (it floods a rectangle into the jacket / shirt).
     skin = cls['skin']
@@ -150,15 +162,15 @@ def repair_masks(arr, who, cls):
         seed = (torso & chest_x & hands_off & (r > 90) & (r > g + 35) & (r > b + 25)
                 & (g < 105) & (yy < waist + 8))
         jacketish = torso & (L < 100) & (np.abs(r - g) < 24) & (np.abs(g - b) < 24) & (r < g + 20)
-        grow = (torso & chest_x & hands_off & (r > 58) & (r > g + 16) & (r > b + 12)
-                & (r >= g) & (~jacketish) & (yy < waist + 12))
+        grow = (torso & chest_x & hands_off & (r > 34) & (r > g + 12) & (r > b + 8)
+                & (r >= g) & (yy < waist + 12))
         strong = (r > 90) & (r > g + 38) & (r > b + 28) & (g < 90)
         grow = grow & (~(skin & ~strong))
         if seed.any():
             shirt = flood(grow | seed, list(zip(*np.where(seed))))
             # residual crimson in the chest opening (the sides of the V)
-            residual = (torso & chest_x & hands_off & (~jacketish)
-                        & (r > 70) & (r > g + 18) & (r > b + 12) & (g < 120)
+            residual = (torso & chest_x & hands_off
+                        & (r > 34) & (r > g + 12) & (r > b + 8) & (g < 120)
                         & (yy < waist + 8))
             shirt = shirt | residual
             shirt = dilate(shirt, 3)
@@ -192,7 +204,7 @@ def repair_masks(arr, who, cls):
             green = green & (~hair) & (~face) & (~blade) & (~shoes)
 
     # clothes: opaque body minus keep
-    accessory = cls['accessory']
+    accessory = cls['accessory'] if who == 'aoi' else np.zeros_like(cls['accessory'])
     hands = cls['hands']
     keep = face | hair | hands | shoes | fire | blade | accessory
     clothes = opaque & (~keep)
@@ -213,7 +225,7 @@ def repair_masks(arr, who, cls):
         'face': face, 'hair': hair, 'shirt': shirt, 'green': green,
         'clothes': clothes, 'clothes_top': clothes_top, 'clothes_leg': clothes_leg,
         'keep': keep, 'L': L, 'r': r, 'g': g, 'b': b, 'al': al, 'opaque': opaque,
-        'head_keep': np.zeros_like(opaque),
+        'head_keep': np.zeros_like(opaque), 'accessory': accessory,
     })
     return cls
 
@@ -255,7 +267,8 @@ def add_inner_lining(rgb, cls, who, pal, width=None):
     chin, hip = cls['chin_y'], cls['hip']
     torso_open = (yy > chin - 2) & (yy < hip + 4) & (np.abs(xx - mid) < (x1 - x0) * 0.28)
     if who == 'ryo' and cls['shirt'].any():
-        contact = dilate(cls['shirt'], w + 1) & jacket & torso_open & (~dilate(cls['hands'], 12))
+        w = max(2, int(bh * 0.004))
+        contact = dilate(cls['shirt'], w) & jacket & torso_open & (~dilate(cls['hands'], 12))
     else:
         # opening: jacket pixels near a vertical gap or near torso skin / inner edge
         # use jacket pixels whose inward (toward midline) neighbor is not jacket
@@ -291,8 +304,12 @@ def add_inner_lining(rgb, cls, who, pal, width=None):
     # blend only the inner contact, stronger at the actual edge
     edge = contact & ~erode(jacket, 1)
     blend = np.zeros((H, W), np.float32)
-    blend[contact] = 0.55
-    blend[edge] = 0.85
+    blend[contact] = 0.45
+    blend[edge] = 0.70
+    # soften so the rim reads like official painted linework, not a vector stroke
+    bl = Image.fromarray((blend * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))
+    blend = np.array(bl).astype(np.float32) / 255.0
+    contact = blend > 0.03
     rgb = rgb.copy()
     m = contact
     rgb[m] = rgb[m] * (1 - blend[m, None]) + col[m] * blend[m, None]
@@ -572,6 +589,183 @@ def clone_flaps(canvas, official, cls, who, pal):
     return out, flap_mask
 
 
+def continue_flaps(canvas, official, cls, who, pal):
+    """Open coat front panels that CONTINUE the official jacket.
+
+    Each row grows from the row above (max +-2px), starting at the official
+    jacket hem, so there is no horizontal top edge. Pixels are mirrored from
+    the official jacket above the hem (per column), so folds, grain, outline
+    softness and cel tones are the official painter's.
+    """
+    H, W = canvas.shape[:2]
+    x0, y0, x1, y1 = cls['bbox']
+    bh = y1 - y0 + 1
+    jacket = (cls['clothes_top'] & (~cls['shirt'])) if who == 'ryo' else cls['clothes_top']
+    hard = cls['face'] | cls['hair'] | cls['hands'] | cls['fire'] | cls['blade'] | cls['shoes']
+    src = canvas[:, :, :3].astype(np.float32)   # recolored canvas (Aoi white coat)
+    alpha = canvas[:, :, 3]
+    hem = hem_profile(jacket)
+    if not jacket.any():
+        return canvas, np.zeros((H, W), bool), np.zeros((H, W), bool)
+    hem_y, c_left, c_right = pc.jacket_hem_span(jacket, cls.get('torso_core'), cls['bbox'])
+    coat_w = max(8, c_right - c_left)
+    shoes = cls['shoes']
+    boot_top = int(np.where(shoes)[0].min()) if shoes.any() else y1 - int(bh * 0.12)
+    coat_len = 0.62 if who == 'ryo' else 0.58
+    new_hem = int(hem_y + (boot_top - hem_y) * coat_len)
+    new_hem = max(hem_y + 8, min(new_hem, boot_top - 1))
+    cx = (c_left + c_right) / 2.0
+    gap = max(10, int(coat_w * (0.30 if who == 'aoi' else 0.18)))
+
+    left_leg, right_leg = split_legs(cls, use_clothes=(who != 'aoi'))
+    lle, lri = [_smooth_valid(v) for v in _profile_edges(left_leg)]
+    rle, rri = [_smooth_valid(v) for v in _profile_edges(right_leg)]
+
+    def near(prof, y):
+        y = int(np.clip(y, 0, H - 1))
+        for d in range(0, 60):
+            for yy_ in (y - d, y + d):
+                if 0 <= yy_ < H and prof[yy_] >= 0:
+                    return float(prof[yy_])
+        return -1.0
+
+    # target span per side per row
+    def target(side, y):
+        t = np.clip((y - hem_y) / max(1, new_hem - hem_y), 0, 1)
+        te = t * t * (3 - 2 * t)
+        if side == 'L':
+            t0, t1 = c_left, cx - gap / 2.0
+            lo, ro = near(lle, y), near(lri, y)
+            if lo >= 0 and ro > lo:
+                outer = (1 - 0.45 * te) * t0 + 0.45 * te * (lo - 4)
+                inner = min((1 - 0.45 * te) * t1 + 0.45 * te * (lo + (ro - lo) * 0.5), ro - 2)
+            else:
+                outer, inner = t0, t1
+            a, b = outer, inner
+        else:
+            t0, t1 = cx + gap / 2.0, c_right
+            lo, ro = near(rle, y), near(rri, y)
+            if lo >= 0 and ro > lo:
+                outer = (1 - 0.45 * te) * t1 + 0.45 * te * (ro + 4)
+                inner = max((1 - 0.45 * te) * t0 + 0.45 * te * (ro - (ro - lo) * 0.5), lo + 2)
+            else:
+                outer, inner = t1, t0
+            a, b = inner, outer
+        # rounded hem corners
+        if t > 0.86:
+            m = (a + b) / 2.0
+            h = (b - a) / 2.0 * (1.0 - 0.35 * ((t - 0.86) / 0.14) ** 2)
+            a, b = m - h, m + h
+        return int(round(a)), int(round(b))
+
+    masks = {}
+    for side in ('L', 'R'):
+        m = np.zeros((H, W), bool)
+        # seed row: official jacket pixels in this side's half at the hem
+        half = (np.arange(W) < cx) if side == 'L' else (np.arange(W) >= cx)
+        prev = np.zeros(W, bool)
+        for y in range(hem_y - 6, hem_y + 1):
+            prev |= jacket[y] & half
+        if not prev.any():
+            masks[side] = m
+            continue
+        for y in range(hem_y + 1, new_hem + 1):
+            a, b = target(side, y)
+            row_t = np.zeros(W, bool)
+            row_t[max(0, a):min(W, b + 1)] = True
+            # grow at most 2px per row from the previous row
+            xs = np.where(prev)[0]
+            lo_, hi_ = xs.min() - 2, xs.max() + 2
+            grow = np.zeros(W, bool)
+            grow[max(0, lo_):min(W, hi_ + 1)] = True
+            row = row_t & grow
+            # never shrink faster than 3px per row either (no stair cut)
+            if not row.any():
+                break
+            m[y] = row
+            prev = row
+        # close the gap up to each column's own jacket bottom
+        for x in np.where(m.any(axis=0))[0]:
+            ytop = int(np.where(m[:, x])[0].min())
+            yj = np.where(jacket[:ytop, x])[0]
+            if len(yj) and ytop - yj.max() < int(bh * 0.12):
+                m[yj.max() + 1:ytop, x] = True
+        m &= ~jacket
+        m &= ~hard
+        masks[side] = m
+    flap = masks['L'] | masks['R']
+    flap = fill_small_holes(flap) & ~hard
+
+    out = canvas.copy()
+    col = np.zeros((H, W, 3), np.float32)
+    ys, xs = np.where(flap)
+    # per-column mirror source
+    sr, sg, sb = src[:, :, 0], src[:, :, 1], src[:, :, 2]
+    reddish = (sr > sg + 12) & (sr > sb + 8)
+    good = jacket & (alpha > 16) & (luma(sr, sg, sb) >= (20 if who == 'ryo' else 120)) & ~reddish & ~dilate(cls['shirt'], 4)
+    col_hem = np.full(W, -1)
+    for x in range(W):
+        cy = np.where(good[:, x] & (np.arange(H) <= hem_y + 4) & (np.arange(H) > hem_y - int(bh * 0.25)))[0]
+        if len(cy) >= 4:
+            col_hem[x] = cy.max()
+    valid = np.where(col_hem >= 0)[0]
+    if len(valid) == 0:
+        return canvas, np.zeros((H, W), bool), np.zeros((H, W), bool)
+    band = max(12, int(bh * 0.10))
+    for y, x in zip(ys, xs):
+        sx = x if col_hem[x] >= 0 else valid[np.argmin(np.abs(valid - x))]
+        ch = col_hem[sx]
+        d = y - ch
+        k = d % (2 * band)
+        k = k if k < band else 2 * band - k   # reflect back and forth
+        sy = ch - 1 - k
+        while sy >= 0 and not good[sy, sx]:
+            sy -= 1
+        if sy < 0:
+            sy = ch
+        col[y, x] = src[sy, sx]
+    # gentle smoothing to hide mirror seams, then darken toward the hem
+    blur = np.array(Image.fromarray(np.clip(col, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.0))).astype(np.float32)
+    col = np.where(flap[..., None], col * 0.55 + blur * 0.45, col)
+    yy = np.arange(H)[:, None].astype(np.float32)
+    t = np.clip((yy - hem_y) / max(1, new_hem - hem_y), 0, 1)
+    col = col * (1.0 - 0.10 * t)[..., None]
+
+    # inner lining (thin, soft) on each panel's inner edge
+    lin_w = max(2, int(bh * 0.005))
+    lin = pal['lining_sh'] + (pal['lining'] - pal['lining_sh']) * 0.7
+    k = np.zeros((H, W), np.float32)
+    for side in ('L', 'R'):
+        m = masks[side] & flap
+        for y in np.unique(np.where(m)[0]):
+            xr = np.where(m[y])[0]
+            if side == 'L':
+                k[y, max(xr[0], xr[-1] - lin_w + 1):xr[-1] + 1] = 0.75
+            else:
+                k[y, xr[0]:min(xr[-1], xr[0] + lin_w - 1) + 1] = 0.75
+    k = np.array(Image.fromarray((k * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.9))).astype(np.float32) / 255.0
+    k *= flap
+    col = col * (1 - k[..., None]) + lin * k[..., None]
+
+    # outline on the new outer edge + hem only (not where it meets the jacket)
+    edge = flap & ~erode(flap, 1) & ~dilate(jacket, 2)
+    ink = pal['ink']
+    e = np.array(Image.fromarray((edge * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))).astype(np.float32) / 255.0
+    e = np.clip(e * 1.4, 0, 0.75) * flap
+    col = col * (1 - e[..., None]) + ink * e[..., None]
+
+    out[flap, :3] = np.clip(col[flap], 0, 255).astype(np.uint8)
+    out[flap, 3] = 255
+    # AA fringe outside
+    fr = dilate(flap, 1) & ~flap & ~hard & (out[:, :, 3] < 200)
+    if fr.any():
+        sm = np.array(Image.fromarray(out[:, :, :3]).filter(ImageFilter.BoxBlur(1)))
+        out[fr, :3] = sm[fr]
+        out[fr, 3] = np.maximum(out[fr, 3], 120)
+    print(f'    flaps(continue) hem_y={hem_y} span={c_left}-{c_right} new_hem={new_hem} px={int(flap.sum())}', flush=True)
+    return out, masks['L'], masks['R']
+
+
 def clone_skirt(canvas, official, cls, pal):
     """Extend the (already recolored) official skirt straight down, fabric-cloned."""
     H, W = canvas.shape[:2]
@@ -796,7 +990,7 @@ def draw_glyphs_on_flaps(canvas, flap_mask, who, pal, cls):
                     px = x0 + seg[k] / 10.0 * bw
                     py = cy0 + seg[k + 1] / 10.0 * cell_h
                     pts.append((px, py))
-                width = max(2, int(min(bw, cell_h) * 0.11))
+                width = max(3, int(min(bw, cell_h) * 0.15))
                 if len(pts) >= 2:
                     dr.line(pts, fill=255, width=width, joint='curve')
                     for p in pts:
@@ -832,12 +1026,13 @@ def draw_glyphs_on_flaps(canvas, flap_mask, who, pal, cls):
             continue
         glyph |= strokes_for(names, box)
         print(f'    glyph {names} box={box}', flush=True)
-    glyph = glyph & flap_mask
+    glyph = glyph & erode(flap_mask, 2)
     if glyph.any():
-        # slight shadow then embroidered color
-        sh = dilate(glyph, 1) & ~glyph & flap_mask
-        out[sh, :3] = (out[sh, :3].astype(np.float32) * 0.55 + ink * 0.45)
-        out[glyph, :3] = np.clip(emb * 0.85 + out[glyph, :3].astype(np.float32) * 0.15, 0, 255)
+        # soft embroidered thread, same edge softness as the official painting
+        g = np.array(Image.fromarray((glyph * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.9))).astype(np.float32) / 255.0
+        g = np.clip(g * 1.25, 0, 0.92) * flap_mask
+        base = out[:, :, :3].astype(np.float32)
+        out[:, :, :3] = np.clip(base * (1 - g[..., None]) + emb * 0.92 * g[..., None], 0, 255).astype(np.uint8)
     return out
 
 
@@ -909,7 +1104,8 @@ def inpaint_one(src, who, pose, debug=False):
     keep = cls['face'] | cls['hair'] | cls['hands'] | cls['shoes'] | cls['fire'] | cls['blade'] | cls['accessory']
     out[keep] = official[keep]
 
-    out, flap_mask = clone_flaps(out, official if who == 'ryo' else out, cls, who, pal)
+    out, flap_l, flap_r = continue_flaps(out, official, cls, who, pal)
+    flap_mask = flap_l | flap_r
     # Ryo flaps clone official jacket; Aoi flaps should clone the recolored white coat
     if who == 'aoi':
         # re-clone from already-recolored canvas: already done by passing `out` above
@@ -920,6 +1116,17 @@ def inpaint_one(src, who, pose, debug=False):
     # flaps / skirt may have covered keep pixels — restore
     out[keep] = official[keep]
 
+    # save masks + glyph-free plate for the masked img2img pass (sd_inpaint.py)
+    (OUT / 'masks').mkdir(parents=True, exist_ok=True)
+    Image.fromarray(out).save(OUT / 'masks' / f'{who}_{pose}_plate.png')
+    np.savez_compressed(
+        OUT / 'masks' / f'{who}_{pose}.npz',
+        flap_l=flap_l, flap_r=flap_r, skirt=skirt_mask, shirt=cls['shirt'],
+        jacket=cls['clothes_top'], legs=cls['clothes_leg'], keep=keep,
+        face=cls['face'], hair=cls['hair'], hands=cls['hands'], shoes=cls['shoes'],
+        fire=cls['fire'], blade=cls['blade'], official=official,
+        bbox=np.array(cls['bbox']), chin=cls['chin_y'], hip=cls['hip'],
+    )
     out = draw_glyphs_on_flaps(out, flap_mask, who, pal, cls)
     if who == 'ryo':
         out, _ = paint_hachimaki(out, official, cls, pal)
