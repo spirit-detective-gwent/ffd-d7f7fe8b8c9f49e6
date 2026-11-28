@@ -37936,6 +37936,37 @@ var GINKO = (function () {
   } catch (eYK) { try { ev('world:yk:err:init:' + (eYK && eYK.message)); } catch (e2) {} }
 })();
 
+/* FFF_UNISETS begin */
+/* FFF_UNISETS (v6568-tourney, Erik t709u / t714u): the Ch2 gang uniform SETS. A set is a matched Ryo + Aoi pair; each gang has 2 at the prize counter
+ * (arc: yankii / yankiil, neo: suit / kitsune, bat: hoodie / yuhappi, dep: rider / nightrun). Every set covers EVERY walker animation Ryo and Aoi have
+ * (review_tourney/ANIM_LIST.txt: Ryo 28 states on 17 sheets, Aoi 27 on 16): the 7 OF_SH strips (walk/idle, run, stance, kneel, both ambush strike
+ * sheets, gym) plus the item-use clips (cact), clinic patient (pat), spar kneel (sparkn), ginger / garden / plant picks (gpick, gplant, ppick), Ryo's
+ * fox-fire charge (cin) and the cap-gear variants (walk_cap, jog_cap, rdy_cap). Before this, those fell back to the school uniform mid-animation.
+ * Art: tools/tourney/unisets (the FFF_YK painter on each character's own sheets, baked once to world/*.webp; nothing is painted at run time). */
+(function () { try {
+  var SETS = { arc: ['yankii', 'yankiil'], neo: ['suit', 'kitsune'], bat: ['hoodie', 'yuhappi'], dep: ['rider', 'nightrun'] };
+  var NEW = { kitsune: ['Syndicate Runner', 'Crimson satin bomber, black collar band and ribbed hem, a gold fox mask on the back. Jin\u2019s floor runners wear it.'],
+    yuhappi: ['Yu Happi', 'Indigo happi with a white collar band and the white \u6e6f crest on the back. G\u014dda\u2019s bath-house colours.'],
+    nightrun: ['Night Run Tokk\u014dfuku', 'Long charcoal tokk\u014dfuku with orange \u591c\u8d70 down the back, orange lining, an orange hachimaki. Masa\u2019s riders.'] };
+  var STRIP = ['walk', 'jog', 'rdy', 'kn', 'amb', 'ambv', 'gym'], FULL = ['cact', 'pat', 'sparkn', 'gpick', 'gplant', 'ppick', 'cin', 'walk_cap', 'jog_cap', 'rdy_cap'];
+  var HAS = { yankiis: 1 }; Object.keys(SETS).forEach(function (g) { SETS[g].forEach(function (k) { HAS[k] = 1; }); });
+  function owns(w, s) { return !(s === 'cin' && w === 'aoi'); }
+  Object.keys(NEW).forEach(function (k) { if (OF_KEYS.indexOf(k) < 0) OF_KEYS.push(k); OF_N[k] = NEW[k][0]; OF_D[k] = NEW[k][1];
+    ['ryo', 'aoi'].forEach(function (w) { STRIP.forEach(function (s) { var key = 'of_' + w + '_' + k + '_' + s; IMG[key] = wUrl(key); if (s === 'gym') { SHC[key] = 8; SHR[key] = 3; } else if (SHC[w + '_' + s]) SHC[key] = SHC[w + '_' + s]; }); }); });
+  Object.keys(HAS).forEach(function (k) { ['ryo', 'aoi'].forEach(function (w) { FULL.forEach(function (s) { if (owns(w, s)) IMG['of_' + w + '_' + k + '_' + s] = wUrl('of_' + w + '_' + k + '_' + s); }); }); });
+  /* the school-uniform sheets, taken now (before any outfit is applied); the garden sheets load lazily, so their file url stands in */
+  var UB = {}; ['ryo', 'aoi'].forEach(function (w) { FULL.forEach(function (s) { if (!owns(w, s)) return; var key = w + '_' + s; UB[key] = IMG[key] || (s === 'gplant' || s === 'ppick' ? wUrl(key) : null); }); });
+  var ofa2 = ofApply; ofApply = function (ch) { var r = ofa2.apply(this, arguments);
+    try { ['ryo', 'aoi'].forEach(function (w) { /* both, always: FFF_YK's cact hook resets both on every call */ var k = ofEq(w), on = !!(k && HAS[k]);
+      FULL.forEach(function (s) { if (!owns(w, s)) return; var key = w + '_' + s, src = on ? IMG['of_' + w + '_' + k + '_' + s] : UB[key];
+        if (src && IMG[key] !== src) { IMG[key] = src; if (on && s !== 'gplant' && s !== 'ppick' && s !== 'pat') { var im = new Image(); im.decoding = 'async'; im.src = src; } } });
+      var sp = w === 'ryo' ? W.ryo : W.aoi; if (sp && sp.el && !sp.act && !sp.amb) { sp.sheet = null; sp._shk = null; place(sp, 0); } });
+      ev('world:unisets:apply:' + (ch || 'both')); } catch (e) { try { ev('world:unisets:err:' + (e && e.message)); } catch (e2) {} }
+    return r; };
+  window.FFF_UNISETS = { SETS: SETS, NEW: NEW, FULL: FULL, STRIP: STRIP, HAS: HAS, base: UB, sheets: function (w) { return STRIP.concat(FULL).filter(function (s) { return owns(w, s); }); } };
+} catch (eU) { try { ev('world:unisets:err:init:' + (eU && eU.message)); } catch (e2) {} } })();
+/* FFF_UNISETS end */
+
 /* FFF_GANGS begin */
 /* v6.5.63 FFF_GANGS (ch2-gangs): the Ch2 gangs redrawn in-engine with tools/yk (specs ksJin2, ksBouncer2, ksSuit2, ksRun2, sabu2,
  * dpMasa2, dpRider2, dpDock2; matched to the dialogue portraits where there is one), baked once to world/*.webp (no run-time painting,
@@ -52577,14 +52608,15 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   P6.cab = cab; P6.cabEnd = cabEnd;
   Object.keys(CAB_X).forEach(function (k) { ACT['j6_cab_' + k] = function () { return cab(k); }; });
   /* the prize counter: tokens for cosmetics only. The run's gang uniform lives here now (the Punks' yankii set on a Nails run). */
-  var UNI = { arc: [['of_yankii', 'yankii', 8], ['of_yankiis', 'yankiis', 6], ['of_yankiil', 'yankiil', 8]], neo: [['of_suit', 'suit', 8]], bat: [['of_hoodie', 'hoodie', 8]], dep: [['of_rider', 'rider', 8]] };
+  /* v6568-tourney: each gang's 2 uniform SETS (a Ryo + Aoi pair each; FFF_UNISETS). Bought yankiis stays yours and wearable, it just isn't stocked here. */
+  var UNI_COST = 8; var UNI = { arc: [['of_yankii', 'yankii', UNI_COST], ['of_yankiil', 'yankiil', UNI_COST]], neo: [['of_suit', 'suit', UNI_COST], ['of_kitsune', 'kitsune', UNI_COST]], bat: [['of_hoodie', 'hoodie', UNI_COST], ['of_yuhappi', 'yuhappi', UNI_COST]], dep: [['of_rider', 'rider', UNI_COST], ['of_nightrun', 'nightrun', UNI_COST]] };
   P6.UNI = UNI;
   function ofName(k) { try { return (typeof OF_N !== 'undefined' && OF_N[k]) || k; } catch (e) { return k; } }
   function ownedOf(k) { try { return typeof ofOwned === 'function' && ofOwned(k); } catch (e) { return false; } }
   function prize() {
     if (busy()) return true;
     var a = A6(), fac = E().run_fac, L = UNI[fac] || [], have = a.tok - a.spent;
-    var rows = L.map(function (u) { var own = ownedOf(u[1]), need = u[1] !== 'yankii' && !ownedOf('yankii') && fac === 'arc';
+    var rows = L.map(function (u) { var own = ownedOf(u[1]), need = false; /* v6568-tourney: sets stand alone */
       var why = own ? ' (yours)' : need ? ' (needs the tokk\u014dfuku)' : have < u[2] ? ' (' + u[2] + ' tokens)' : '';
       return [ofName(u[1]) + ' \u00b7 ' + u[2] + ' \u25ce' + why, function () { buyUni(u); }, 'hot', own || need || have < u[2]]; });
     rows.push(['Later', null]);
