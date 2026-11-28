@@ -11,6 +11,20 @@ Full rules, story and process: see the handoff doc Ernest shared (FoxFireFist_Ha
 
 ## Log (newest first)
 
+### 2026-11-28 — executor (Grok Bot) — v6568-cafe (t722u / t729u, not bumped, not pushed)
+
+Branch `v6568-cafe` at `/workspace/v6568/cafe`, off `v6567-rc` (`b7a09ec`). Tip after this notes commit. FFF_BUILD not bumped. Not pushed. Not published. Live compare: `/workspace/v6567/live` @ `2e63b0c`. Not touched: `index_fffonly.html`, `page.canvas.tsx.txt`, the v6567-rc integration tree.
+
+**Playtest (Erik t722u / t729u):** crate-room patrol walks at 81 px/s with a 0.3 s "?" telegraph and a 1.0 s look-back at every corner; first front-spot still barks BACKUP! (4 Ch1 foes); a second spot (saved in `cafS().sp`) does too. `grdConeOff` on defeat, so the cone stays gone after leave/re-enter/save-load. Unreadable flour "F" on dock and bakery sacks replaced with a handmade wheat-ear tag (小麦粉).
+
+**Carry sheets:** the first-aid wall box already had handmade reach/lift frames (`wkitryo_*`, v6.5.32 `afd0b2e`). Cafeteria `cf_crate` and storehouse `sf_hurdle` still used a static `.wcarry` overlay on the normal walk. This branch adds 8×4 `carry` / `hcarry` sheets (school plus hoodie, rider, suit, sukajan, peacoat, oilskin, mariner, yankii, yankiis, yankiil for Ryo and Aoi); `place()` uses those gaits and `cafCarryEl` / `fldCarryEl` skip the overlay.
+
+**Open — after the tourney uniform merge:** do not paint Syndicate Runner (`kitsune`), Yu Happi (`yuhappi`), or Night Run (`nightrun`) carry/hcarry sheets on this branch (those walk sheets / `OF_KEYS` are not in v6567-rc). Re-run `tools/cafe/paint_carry.py` once those uniforms merge.
+
+**Tests (America/New_York):** `verify_wired.py` PASS. After the hurdle-sheet commit: `SECT=DRHQLSCO` 50/50 PASS, `SECT=GK` 28/28 PASS (K8 44 carry+hcarry keys, K9 crate lift uses `carry` with no `.wcarry`, K10 hurdle lift uses `hcarry` with no `.wcarry`).
+
+**Perf SET=2** vs live `2e63b0c`, interleaved, 2 reps at 1x and 4x (logs `/workspace/v6568/review_cafe/perf_set2.json`). Scenes: patrol rooms (cooler/dock/bakery), track, long walk, plus crate-carry walk on the Dock and hurdle-carry walk in the Showers (live still uses the CSS overlay; branch uses the baked sheets). Gates all pass: rooms 55+ fps (min branch 59.4), walks 50+ fps (min branch 59.3 on crate-carry at 4x), 4x heat no more than +5 vs live (worst mean delta +1.0 bakery_guard; worst single-rep +3.6, still under). Crate-carry 4x heat −0.4 vs live; hurdle-carry 4x heat −3.2. Heap ~56–61 MB both sides.
+
 ### 2026-11-28 — executor (Grok Bot) — v6.5.67 unpublished rc (draft, not bumped, not pushed)
 
 Branch `v6567-rc`. Code tip of the merges: `2e5d11c`. This notes commit sits on `ee09265` (transmog design). Version still `window.FFF_BUILD="v6566"`; title `.vtag` / `#ver` still "v6.5.66". Not pushed. Not published. Do not bump until final integration (later: `v6568-hhsp` which includes hhch2, `v6568-tourney`, `v6568-cardsets` — not merged, not waited for). Base is live `2e63b0c` (v6.5.66). Not touched: `index_fffonly.html`, `page.canvas.tsx.txt`.

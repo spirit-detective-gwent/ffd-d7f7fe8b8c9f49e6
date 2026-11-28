@@ -48,3 +48,12 @@ tourney uniforms merge, by re-running `tools/cafe/paint_carry.py`.
 `tools/baseexp/test_baseexp.py` section K (look-back timing, 2nd-spot count,
 cone gone after win + re-enter + reload, carry/hcarry keys + gait). Default SECT now
 includes K. Existing G/R/… cases are kept (first-spot BACKUP! unchanged).
+
+## Perf (SET=2 vs live 2e63b0c, 2026-11-28 America/New_York)
+Interleaved, 2 reps, 1x and 4x. Patrol rooms + crate-carry walk (Dock) + hurdle-carry walk (Showers).
+Gates: rooms 55+ fps, walks 50+ fps, 4x heat ≤ +5 vs live. All passed.
+Min branch fps: 59.4 rooms, 59.3 walks (crate_carry_walk at 4x). Worst mean 4x heat delta: +1.0 (bakery_guard). Crate-carry 4x heat −0.4; hurdle-carry 4x heat −3.2.
+Raw: `/workspace/v6568/review_cafe/perf_set2.json`.
+
+## Open
+Carry/hcarry sheets for kitsune, yuhappi, and nightrun wait until the tourney uniforms merge, then re-run `tools/cafe/paint_carry.py`.
