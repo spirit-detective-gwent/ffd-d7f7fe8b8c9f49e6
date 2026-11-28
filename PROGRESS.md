@@ -47,9 +47,10 @@
   same fitters run unchanged. ryo_ds: Aoi in the background stays in her default uniform (it is the source scene).
 - hoodie: 22 stills + 18 clips (setcheck bad [] errs []; 8.8M).
 - yuhappi: 22 stills + 18 clips (setcheck bad [] errs []; 8.9M).
+- rider: 22 stills + 18 clips (setcheck bad [] errs []; 8.9M).
 
 ## Not done / next
 - Yankii kneel (Ryo + Aoi) added (18 cb_ keys now); Aoi yankii stills re-fitted without holes() (white blouse was being
   punched as 'background pockets').
-- Sets 2-8: yankiil, suit done; kitsune done; hoodie done; yuhappi done; rider IN PROGRESS (generating); nightrun next.
+- Sets 2-8: yankiil, suit done; kitsune done; hoodie done; yuhappi done; rider stills committed, clips committing next; nightrun next.
 - Tools: tools/cardsets/redraw/ (fitsheets.py, stills.py, wire.py, yk.py, wire_yk.py, perf_rd.py, verify_rd.py).
