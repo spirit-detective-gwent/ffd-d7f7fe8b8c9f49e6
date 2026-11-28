@@ -89,7 +89,7 @@ async def main():
         html = Path(ROOT, 'index.html').read_text(encoding='utf8'); i = html.index('/* HH_BEGIN'); blk = html[i:html.index('/* HH_END */')]
         ok('no "Chapter 2" / "Chapter Two" in the handheld block', not re.search(r'Chapter (2|Two)|Ch\.? ?2\b', blk))
         BM = Path('/workspace/handheld/BANTER.md').read_text(encoding='utf8')
-        md_lines = re.findall(r'^(?:Ryo|Aoi): (.+)$', BM, re.M); hb = await J(pg, "JSON.stringify(FFF_HH.banter())")
+        md_lines = [l.replace('Razor Rei', 'Masque').replace('Iron Daimyo', 'Ironclad').replace('Black Comet', 'Long Fang') for l in re.findall(r'^(?:Ryo|Aoi): (.+)$', BM, re.M)];  # v6568-hhsp renames over the source doc hb = await J(pg, "JSON.stringify(FFF_HH.banter())")
         flat = []
         def walk(o):
             if isinstance(o, list) and len(o) == 2 and o[0] in ('ryo', 'aoi') and isinstance(o[1], str): flat.append(o[1]); return

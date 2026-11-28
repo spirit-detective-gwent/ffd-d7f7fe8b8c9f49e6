@@ -40,8 +40,8 @@
   var SUDM = { fox: 1, storm: 1, press: 0.8, honor: 1, shutter: 1, comet: 1 };
   /* v6568-hhsp: the supers land far more often than the old shared rush did, so the bar fills slower (meter gain x k): about one SUPER per fighter per round */
   /* v6568-hhsp: CPU tuning. aiSp: SPECIAL use grows from lv0 to lv (reactive use from rl0), w = per fighter weight; poh = share of Ironclad's poise taken off
-     hitstun; lo = per fighter AI level offset when the CPU faces YOU (not CPU vs CPU), tuned by tools/hhsp/tune_ch1.js so each Chapter 1 challenger plays like live */
-  var AIG = { lv0: 1, rl0: 2, lv: 4, k: 1, mid: 0, poh: 0.15, w: { ryo: 1, aoi: 1, goda: 1, nails: 1, masa: 1, jin: 1 }, lo: { ryo: -0.45, aoi: 1.2, goda: 0.43, nails: 1.3, masa: 1.4, jin: -0.2 } }; A.AIG = AIG;
+     hitstun; arc = special-use scale in the arcade cabinet ladder (AI level = stage there); lo = per fighter AI level offset when the CPU faces YOU (not CPU vs CPU), tuned by tools/hhsp/tune_ch1.js so each Chapter 1 challenger plays like live */
+  var AIG = { lv0: 1, rl0: 2, lv: 4, k: 1, arc: 0.5, mid: 0, poh: 0.15, w: { ryo: 1, aoi: 1, goda: 1, nails: 1, masa: 1, jin: 1 }, lo: { ryo: -0.45, aoi: 1.2, goda: 0.43, nails: 1.3, masa: 1.4, jin: -0.2 } }; A.AIG = AIG;
   var SU_GAIN = { k: 0.5, blk: 0.3, blv: 0.05, pl: 1 }; /* blk: CPU guards on the super flash (+0.12 per AI level); pl: your supers' damage scale */
   /* v6568-hhsp (Erik t695u): STAR PERKS. One visible perk per star, per style. Stars 2-5 each carry one full step of power, stars 6-10 half a step
    * (matches the v6568-hhch2 10-star cap: +6/6/4% stats per star to 5, half that to 10). Every fighter's tier N is worth the same: the style
@@ -411,7 +411,7 @@
       if (r < 0.36) { W.act = 'p'; F.aiCI = 1; F.chainPlan = lv >= 2 && Math.random() < 0.3 + lv * 0.1; } else if (r < 0.56) W.act = 'k'; else if (r < 0.7) { W.crouch = true; W.act = 'k'; } else if (r < 0.78) W.act = aiSp(F, O, dist, lv, 'close') ? 'sp' : 'spf'; else if (r < 0.88) W.mv = -1; else W.block = true; }
     /* v6568-hhsp: when the CPU picks its SPECIAL (each one has a job) */
     /* the CPU's SPECIAL use grows with the AI level: none up to lv0, full by lv (the Chapter 1 challengers, lv 0-1.6, barely use them, so they play like live); reactive use (gr) only from rl0 */
-    function aiSp(F, O, dist, lv, ctx) { var k = F.c.mv.sp[2], q = Math.random(), w = AIG.w[F.id] == null ? 1 : AIG.w[F.id], g = w * Math.max(0, Math.min(1, (lv - AIG.lv0) / (AIG.lv - AIG.lv0))) * AIG.k, gr = w * Math.max(0, Math.min(1, (lv - AIG.rl0) / (AIG.lv - AIG.rl0))) * AIG.k;
+    function aiSp(F, O, dist, lv, ctx) { var k = F.c.mv.sp[2], q = Math.random(), w = (AIG.w[F.id] == null ? 1 : AIG.w[F.id]) * (HH ? 1 : AIG.arc), g = w * Math.max(0, Math.min(1, (lv - AIG.lv0) / (AIG.lv - AIG.lv0))) * AIG.k, gr = w * Math.max(0, Math.min(1, (lv - AIG.rl0) / (AIG.lv - AIG.rl0))) * AIG.k;
       if (ctx === 'shot') return (k === 'shadow' || k === 'lunge' || (k === 'iai' && dist < 120)) && q < (0.3 + lv * 0.06) * gr;
       if (ctx === 'atk') return (k === 'iai' && dist < 130 && q < (0.3 + lv * 0.08) * gr) || ((k === 'titan' || k === 'gale' || k === 'lunge') && dist < 110 && q < (0.15 + lv * 0.05) * gr);
       if (ctx === 'mid') return q < AIG.mid + (1 - AIG.mid) * g && (k === 'gale' ? dist < 130 : k === 'shadow' ? dist < 150 : k === 'lunge' ? dist < 140 : false);
