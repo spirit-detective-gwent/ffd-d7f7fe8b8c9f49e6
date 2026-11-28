@@ -11,7 +11,7 @@ const FJ = path.resolve(process.argv[2]), N = +process.argv[3] || 300; let seed 
 function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; } Math.random = rnd;
 const R = path.resolve(__dirname, '../..');
 eval(fs.readFileSync(R + '/tools/s2/s2arc_cab.js', 'utf8')); eval(fs.readFileSync(FJ, 'utf8'));
-const A = window.FFF_S2ARC, K = A.K; if (process.env.SUDM && A.SUDM) Object.assign(A.SUDM, JSON.parse(process.env.SUDM)); K.tone = () => {}; K.drum = () => {};
+const A = window.FFF_S2ARC, K = A.K; if (process.env.SUDM && A.SUDM) { const o = JSON.parse(process.env.SUDM); if (o.gain != null) { A.SU_GAIN.k = o.gain; delete o.gain; } Object.assign(A.SUDM, o); } K.tone = () => {}; K.drum = () => {};
 const CHL = { sota: ['aoi', 1], rin: ['masa', 1.25], kaito: ['nails', 1.5], haru: ['goda', 1.75], yuto: ['ryo', 2], glitch: ['jin', 2, 'e'] };
 const FIG = ['ryo', 'aoi', 'goda', 'nails', 'masa', 'jin'];
 function boost(st) { const k = Math.max(0, st - 1); return { k: 1 + 0.06 * k, h: 1 + 0.06 * k, s: 1 + 0.04 * k }; }
