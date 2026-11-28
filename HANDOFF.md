@@ -11,6 +11,18 @@ Full rules, story and process: see the handoff doc Ernest shared (FoxFireFist_Ha
 
 ## Log (newest first)
 
+### 2026-11-28 — executor (Grok Bot) — v6568-tourney (not merged, not published)
+
+#### Design: transmog, tokens and tournaments (Erik t706u-t711u)
+
+Decided by Erik, 2026-11-28. This is the plan the prize counter, tokens and tournaments build toward; prices live in ONE table (`TN_ECON` in tools/tourney/tn.js) so they can be retuned in one place.
+
+- **Transmog looks:** 5 chapters with about 3 transmog looks each (~15 total), plus the gang uniforms and a few secret looks. Each chapter has 1 look that is exclusive to New Game+.
+- **Tokens carry into NG+.** A first run affords about 3-4 transmog pieces across all 5 chapters. The first transmog piece becomes affordable around Chapter 3. Chapter 2 cannot afford any transmog piece (every transmog price is above Chapter 2's maximum token total).
+- **Tournaments:** each chapter gets 1 tournament at a different venue, ending with a cheater or a champion. NG+ adds a harder Champion's Cup in each chapter, with that chapter's NG+-exclusive look as its prize.
+- **Chapter 2 prize counter:** each gang has exactly 2 unique uniforms. A first run's Chapter 2 tokens buy only ONE of the two; the other waits for NG+ (tokens carry over). Gang uniforms stay locked to the gang chosen for the run. **No accessories** at the prize counter.
+- **Arcade tokens (Chapter 2):** tokens come from the fighting-cabinet tournament at the Neon Game Center: the top-player challenge, then 4 rivals plus the cheater, approaching Ryo at the cabinet one at a time (Gwent style: each walks up, a short challenge line, the fight, then the next steps up). Payouts are tokens only: a payout per win, a flawless-win bonus and the big payout for beating the cheater. Never yen, never betting. The other cabinets give only a small one-time replay bonus.
+
 ### 2026-11-28 — executor (Grok Bot) — v6.5.66 — LIVE after Erik's OK (t640u)
 Versions: `window.FFF_BUILD="v6566"`, title `.vtag` "v6.5.66", `#ver` text "v6.5.66" (bumped in b5fdfcb). Approved by Erik (t640u: "release the build and publish it, then update the handoff notes"). Fast-forward e4139c5..(this docs commit on top of 5841d5b); the pushed commit is the tip of main (`git log -1 origin/main`). Code tip before this docs commit: `5841d5b`. 150 commits since v6.5.65.
 
@@ -329,13 +341,3 @@ At a fair true idle (skip flags + `c2AbortTalk` on both), mai is **lighter** tha
 Merged `55ddcad` (clinic garden, chance picks, yard map, meal edge) into `25d54f3` (GGD-37 S2 frame gates). Auto-merge was clean. `tools/s2/build.py` re-injected both; FFF_BUILD stays v6562.
 
 Garden adds no `c2Frame` / rAF / interval hook. Clinic pots pop on clinic enter; yard-map pins update on town pop and quest refresh only. GGD-37 gates (no per-frame hookBattle, quest-gated flowTick, rain hide on room change, p5 turf once, C2AMB size cache, EATG world pause) are intact.
-
-## Design: transmog, tokens and tournaments (Erik t706u-t711u, v6568-tourney)
-
-Decided by Erik, 2026-11-28. This is the plan the prize counter, tokens and tournaments build toward; prices live in ONE table (`TN_ECON` in tools/tourney/tn.js) so they can be retuned in one place.
-
-- **Transmog looks:** 5 chapters with about 3 transmog looks each (~15 total), plus the gang uniforms and a few secret looks. Each chapter has 1 look that is exclusive to New Game+.
-- **Tokens carry into NG+.** A first run affords about 3-4 transmog pieces across all 5 chapters. The first transmog piece becomes affordable around Chapter 3. Chapter 2 cannot afford any transmog piece (every transmog price is above Chapter 2's maximum token total).
-- **Tournaments:** each chapter gets 1 tournament at a different venue, ending with a cheater or a champion. NG+ adds a harder Champion's Cup in each chapter, with that chapter's NG+-exclusive look as its prize.
-- **Chapter 2 prize counter:** each gang has exactly 2 unique uniforms. A first run's Chapter 2 tokens buy only ONE of the two; the other waits for NG+ (tokens carry over). Gang uniforms stay locked to the gang chosen for the run. **No accessories** at the prize counter.
-- **Arcade tokens (Chapter 2):** tokens come from the fighting-cabinet tournament at the Neon Game Center: the top-player challenge, then 4 rivals plus the cheater, approaching Ryo at the cabinet one at a time (Gwent style: each walks up, a short challenge line, the fight, then the next steps up). Payouts are tokens only: a payout per win, a flawless-win bonus and the big payout for beating the cheater. Never yen, never betting. The other cabinets give only a small one-time replay bonus.
