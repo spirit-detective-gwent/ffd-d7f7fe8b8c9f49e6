@@ -13,13 +13,27 @@ Full rules, story and process: see the handoff doc Ernest shared (FoxFireFist_Ha
 
 ### 2026-11-28 — executor (Grok Bot) — v6568-cardsets (not merged, not published)
 
+#### Yankii first-set card-battle preview (Erik t715u, t716u)
+
+Quality-gate preview is ready. Do not draw the other seven sets until Erik approves.
+
+- Preview: `/workspace/v6568/review_cardsets/first_set_preview.png` (also `tools/cardsets/first_set_preview.png`). Ready note: `FIRST_SET_READY.txt` beside it.
+- Yankii only: Ryo tokkōfuku + Aoi sukeban. Each: idle, 2 board attacks, 1 special, next to the default card art.
+  Ryo: `ryo_plain_fig`, Street Jab (`ryo_jab` f4), Haymaker (`ryo_haymaker` f4), Fox Fire Fist (`fff_charge`).
+  Aoi: `aoi_blade_fig`, slash f4, rising f5, Hundred Petal Cut stand-in (`aoi_flurry` f5).
+- Painted with `tools/cardsets/paint_costume.py`: school clothes removed from the official poses; new yankii garments painted in as the clothing (long coat / long skirt, sarashi, lining, 天上天下, hachimaki). Faces, hair, hands, shoes, blade, fire and FX stay the official painted pixels. Palettes from tourney `SPEC.ryo` / `SPEC.aoi`. Designs from `/workspace/v6568/review_tourney/uniform_sets.png`. Does not call `SPEC.ryoFig` / `CL.ryoP`.
+- Quality: likeness matches the default card figures. Long coat-tail / skirt-hem extensions are a first-pass silhouette (geometric flaps) and are not yet at official cel fold quality. Ryo haymaker is the roughest frame. Note this to Erik with the preview.
+- `FFF_BUILD` not bumped. No battle art baked into `index.html` yet (no fps/heat run). Not published.
+
+### 2026-11-28 — executor (Grok Bot) — v6568-cardsets (not merged, not published)
+
 #### Card-battle transmog (Erik t715u, t716u)
 
 The player's equipped gang uniform set must also show in the CARD BATTLE, as new hand-drawn bodies for Ryo and Aoi — every board clip, pose, and signature — at the quality of the existing card-battle art. **No overlay.** The existing uniform-over-clothes painter is `SPEC.ryoFig` / `SPEC.aoiFig` and `CL.ryoP` / `CL.aoiP` in `tools/yk/yk.js` (~49–66 and ~607). Do not reuse it. Inventory: `tools/cardsets/ANIM_LIST.txt` (copy at `/workspace/v6568/review_cardsets/ANIM_LIST.txt`).
 
 Runtime swap: `FFF_CBSETS` (`tools/cardsets/cbsets.js`, injected after `ofApply`). Keyed off `ofEq(ch)`. Variant key `cb_<who>_<set>_<base>`. Default keys are never overwritten (school-uniform fights stay pixel-identical). Sets: yankii, yankiil, suit, kitsune, hoodie, yuhappi, rider, nightrun (same ids as the map prize-counter sets).
 
-Quality gate: first set (yankii) idle + a couple of attacks and specials, next to the default card art, goes to `/workspace/v6568/review_cardsets/first_set_preview.png` + `FIRST_SET_READY.txt`, then wait for Erik before drawing the rest. Uniform designs from the tourney worker (`uniform_sets.png` / `UNIFORM_SETS_READY.txt`) were not ready at this commit; art is not drawn yet. Tests: `python3 tools/cardsets/test_cardsets.py`. Do not bump FFF_BUILD.
+Quality gate: first set (yankii) idle + a couple of attacks and specials, next to the default card art, goes to `/workspace/v6568/review_cardsets/first_set_preview.png` + `FIRST_SET_READY.txt`, then wait for Erik before drawing the rest. Inventory + FFF_CBSETS swap landed in 9f37caa, before the yankii preview (see the newer log entry). Tests: `python3 tools/cardsets/test_cardsets.py`. Do not bump FFF_BUILD.
 
 ---
 

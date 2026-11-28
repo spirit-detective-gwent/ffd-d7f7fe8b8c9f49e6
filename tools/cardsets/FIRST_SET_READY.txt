@@ -1,0 +1,33 @@
+FIRST SET READY (v6568-cardsets, 2026-11-28)
+
+Preview: /workspace/v6568/review_cardsets/first_set_preview.png
+  Yankii only (Ryo tokkōfuku + Aoi sukeban). Idle, 2 board attacks, 1 special each,
+  shown next to the default card art. No other sets drawn — waiting on Erik.
+
+How the figures were painted
+  School-uniform pixels were removed from the official card-battle poses
+  (ryo_plain_fig, ryo_jab f4, ryo_haymaker f4, fff_charge, aoi_blade_fig,
+  aoi_slash f4, aoi_rising f5, aoi_flurry f5 as HPC stand-in). New yankii
+  garments were painted in as the actual clothing (not an overlay on the
+  gakuran/sailor). Faces, hair, hands, shoes, blade, fire and FX stay the
+  official painted pixels so likeness matches the default card art.
+  Palettes from the tourney SPEC.ryo / SPEC.aoi (black tokkōfuku, fire-orange
+  天上天下 and lining, sarashi, white hachimaki with red sun, charcoal bontan;
+  white sukeban coat, cyan 天上天下 and lining, ankle-length navy pleated skirt).
+  Designs referenced from /workspace/v6568/review_tourney/uniform_sets.png.
+  Painter: tools/cardsets/paint_costume.py (in-engine, no imported images,
+  does not call SPEC.ryoFig / CL.ryoP).
+
+Quality notes for Erik
+  Upper bodies, faces and hands read as the official card figures in yankii
+  clothes (open black coat + sarashi + hachimaki; white coat + long navy skirt).
+  The long coat tails / sukeban hem extensions are a first-pass silhouette
+  (geometric flaps with 天/下 and lining) and are not yet at the same fold-
+  and-shading quality as the official cels. Ryo's haymaker is the roughest
+  frame (soft source plus fire). If the likeness and silhouette are right,
+  the tails can be painted more tightly before the other seven sets.
+
+Not done (on purpose)
+  Remaining 7 sets, full clip/special bake into the game, battle fps/heat.
+  FFF_BUILD not bumped. Not published.
+

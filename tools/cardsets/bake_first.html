@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>yankii first set bake</title>
+<body style="margin:0;background:#0a0a10">
+<script src="paint_first.js"></script>
+<script>
+window.BAKED = {};
+function toPng(who, pose, size) {
+  var cv = FFF_PAINT_FIRST.render(who, pose, size || 1160);
+  return cv.toDataURL('image/png');
+}
+window.bake = function () {
+  var out = {};
+  ['idle','jab','haymaker','fff'].forEach(function (p) { out['ryo_'+p] = toPng('ryo', p, 1160); });
+  ['idle','slash','rising','hpc'].forEach(function (p) { out['aoi_'+p] = toPng('aoi', p, 1160); });
+  return out;
+};
+</script>
+</body>
