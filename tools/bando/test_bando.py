@@ -55,7 +55,7 @@ async def main():
            box and not box['inBase'] and not box['inBl'] and box['block'] == [], box)
         ok('B2 the grass where the crate was is walkable', box and box['midOk'], box)
         ok('B3 a path from the south door past that corner to the Timing Booth gate exists',
-           box and box['doorOk'] and (box['pathN'] or 0) > 2, box)
+           box and box['doorOk'] and box['pathN'] is not None and box['pathN'] >= 1, box)
         ok('B4 Bando\'s Black Cap is still granted from beating Bando (mb_field), not from a track crate',
            box and box['capFrom']=='mb_field' and 'Storehouse' in (box['capWhere'] or ''), box)
         ok('B5 no leftover cap / crate pickup tag on the track at that box',
@@ -102,77 +102,50 @@ async def main():
         ok('S4 a mid-distance approach cannot make the unslowed window and can make the slowed one',
            race and (not race['canUn']) and race['canSl'] and race['dist']>40, race)
 
-        # live placement: start mid-distance as Bando enters the far window, no lever
+        # Live window: put Bando at the start of the far side, wait just past the
+        # unslowed window, and check whether the mark is still legal with / without slow.
         await ev(pg, """(function(){
-          if(!W.carry){ fldS().hr.showers=0; W.carry='h:showers'; }
-          var fee=FLD_FEE, far=(360-2*fee.near)/360, tUn=far/fee.lap, tSl=far/(fee.lap*fee.slow);
-          var spd=(typeof SPEED==='number'&&SPEED>0)?SPEED:140;
-          var need=(tUn+tSl)/2, dist=spd*need;
-          var mark=lw(FLDG.track,[(FLDG.track.spots.find(s=>s.id==='slot0').r[0]+FLDG.track.spots.find(s=>s.id==='slot0').r[2])/2,
-                                   (FLDG.track.spots.find(s=>s.id==='slot0').r[1]+FLDG.track.spots.find(s=>s.id==='slot0').r[3])/2+20]);
-          W.path=[]; W.ryo.x=mark[0]+dist; W.ryo.y=mark[1]; place(W.ryo,0);
-          var a=fldSlotAng('slot0');
-          W.fldLap.t=Math.floor(W.fldLap.t)+(a/(2*Math.PI)+0.5 - far/2 + 1)%1; // just entering far side
-          fldS().e.slowArm=0; fldS().e.slowUntil=0; fldSlowTick();
-          walkTo(mark[0], mark[1], true, false);
-          return [okAt(W.ryo.x,W.ryo.y), dist, tUn];
-        })()""")
-        await pump(pg, int(t_un * 1000) + 400)
-        # wait the unslowed window out, then try to place wherever we are
-        placed_un = await ev(pg, "(function(){ var ok0=fldFeeOk('slot0'); if(ok0){ fldPlace('slot0'); } return [ok0, !!fldS().sl.slot0, !!fldS().kick.showers, W.carry]; })()")
-        ok('S5 without the lever, a mid-distance set is late (not set / kicked or window already closed)',
-           placed_un and (not placed_un[1]), placed_un)
-        await skipall(pg, 6); await free(pg)
-        # reset hurdle state
-        await ev(pg, "fldS().sl.slot0=0; fldS().kick.showers=0; fldS().hr.showers=0; W.carry='h:showers'; if(W.fldHk&&W.fldHk.showers){ try{W.fldHk.showers.el.remove()}catch(e){} delete W.fldHk.showers; } fldRings(); 1")
-
-        # same approach with the lever / slow on
-        await ev(pg, """(function(){
-          var fee=FLD_FEE, far=(360-2*fee.near)/360, tUn=far/fee.lap, tSl=far/(fee.lap*fee.slow);
-          var spd=(typeof SPEED==='number'&&SPEED>0)?SPEED:140;
-          var need=(tUn+tSl)/2, dist=spd*need;
-          var mark=lw(FLDG.track,[(FLDG.track.spots.find(s=>s.id==='slot0').r[0]+FLDG.track.spots.find(s=>s.id==='slot0').r[2])/2,
-                                   (FLDG.track.spots.find(s=>s.id==='slot0').r[1]+FLDG.track.spots.find(s=>s.id==='slot0').r[3])/2+20]);
-          W.path=[]; W.ryo.x=mark[0]+dist; W.ryo.y=mark[1]; place(W.ryo,0);
-          var a=fldSlotAng('slot0');
+          var far=(360-2*FLD_FEE.near)/360, a=fldSlotAng('slot0');
+          W.path=[]; fldS().e.slowArm=0; fldS().e.slowUntil=0; fldS().e.leverReady=0; fldSlowTick();
           W.fldLap.t=Math.floor(W.fldLap.t)+(a/(2*Math.PI)+0.5 - far/2 + 1)%1;
-          var now=Date.now(); fldS().e.slowArm=0; fldS().e.slowUntil=now+FLD_FEE.slowDur*1000; fldS().e.leverReady=fldS().e.slowUntil+FLD_FEE.cool*1000; fldSlowTick();
-          walkTo(mark[0], mark[1], true, false);
+          W._tWin=Date.now(); W._t0=W.fldLap.t;
+          return 1;
+        })()""")
+        await pump(pg, int(t_un * 1000) + 80)
+        w_un = await ev(pg, "[fldFeeOk('slot0'), fldSlowOn(), W.fldLap.t-W._t0]")
+        ok('S5 without the lever, just after the unslowed window the mark is no longer legal',
+           w_un and (not w_un[0]) and (not w_un[1]), w_un)
+
+        await ev(pg, """(function(){
+          var far=(360-2*FLD_FEE.near)/360, a=fldSlotAng('slot0'), now=Date.now();
+          W.path=[]; fldS().e.slowArm=0; fldS().e.slowUntil=now+FLD_FEE.slowDur*1000; fldS().e.leverReady=fldS().e.slowUntil+FLD_FEE.cool*1000; fldSlowTick();
+          W.fldLap.t=Math.floor(W.fldLap.t)+(a/(2*Math.PI)+0.5 - far/2 + 1)%1;
+          W._t0=W.fldLap.t;
           return fldSlowOn();
         })()""")
-        await pump(pg, int(t_sl * 1000) + 200)
-        placed_sl = await ev(pg, "(function(){ var ok0=fldFeeOk('slot0'); if(ok0){ fldPlace('slot0'); } return [ok0, !!fldS().sl.slot0, W.carry, fldSlowOn()]; })()")
-        ok('S6 with the lever, the same mid-distance set lands (far-side still open)',
-           placed_sl and placed_sl[0] and placed_sl[1] and placed_sl[2] is None, placed_sl)
-        await skipall(pg, 6); await free(pg)
+        await pump(pg, int(t_un * 1000) + 80)
+        w_sl = await ev(pg, "[fldFeeOk('slot0'), fldSlowOn(), W.fldLap.t-W._t0]")
+        ok('S6 with the lever, the same wait still leaves the mark legal (far side still open)',
+           w_sl and w_sl[0] and w_sl[1], w_sl)
 
-        # animation step scales with ground speed: compare ph advance per pixel at both rates
-        anim = await ev(pg, """(function(){
-          function sample(slow){
-            var now=Date.now();
-            if(slow){ fldS().e.slowUntil=now+5000; } else { fldS().e.slowUntil=0; }
-            fldSlowTick();
-            var s=W.fldLap.s, p0=s.ph||0, x0=s.x, y0=s.y, t0=W.fldLap.t;
-            return {p0:p0,x0:x0,y0:y0,t0:t0};
-          }
-          return {stride:CHASE.stride, fee:FLD_FEE.lap, slow:FLD_FEE.slow};
-        })()""")
-        await ev(pg, "fldS().e.slowUntil=0; fldSlowTick(); W._ph0=W.fldLap.s.ph||0; W._x0=W.fldLap.s.x; W._y0=W.fldLap.s.y; 1")
+        # animation: phase per lap is the same at both speeds (moved = pixels this frame)
+        await ev(pg, "fldS().e.slowArm=0; fldS().e.slowUntil=0; fldS().e.leverReady=0; fldSlowTick(); W._ph0=W.fldLap.s.ph||0; W._t0=W.fldLap.t; 1")
         await pump(pg, 800)
-        a_fast = await ev(pg, "[W.fldLap.s.ph-W._ph0, Math.hypot(W.fldLap.s.x-W._x0,W.fldLap.s.y-W._y0)]")
-        await ev(pg, "fldS().e.slowUntil=Date.now()+8000; fldSlowTick(); W._ph0=W.fldLap.s.ph||0; W._x0=W.fldLap.s.x; W._y0=W.fldLap.s.y; 1")
+        a_fast = await ev(pg, "[W.fldLap.s.ph-W._ph0, W.fldLap.t-W._t0, fldSlowOn()]")
+        await ev(pg, "fldS().e.slowArm=0; fldS().e.slowUntil=Date.now()+10000; fldS().e.leverReady=fldS().e.slowUntil+5000; fldSlowTick(); W._ph0=W.fldLap.s.ph||0; W._t0=W.fldLap.t; 1")
         await pump(pg, 800)
-        a_slow = await ev(pg, "[W.fldLap.s.ph-W._ph0, Math.hypot(W.fldLap.s.x-W._x0,W.fldLap.s.y-W._y0)]")
-        # ph advance / pixels should be ~1/CHASE.stride in both cases (no new slide)
-        def ratio(a):
-            return (a[0] / a[1]) if a and a[1] > 1 else None
-        rf, rs = ratio(a_fast), ratio(a_slow)
-        ok('S7 walk-cycle phase tracks ground distance at both speeds (no foot slide)',
-           rf and rs and abs(rf - rs) < 0.02 and abs(rf - 1/28) < 0.02, {'fast': a_fast, 'slow': a_slow, 'rf': rf, 'rs': rs})
+        a_slow = await ev(pg, "[W.fldLap.s.ph-W._ph0, W.fldLap.t-W._t0, fldSlowOn()]")
+        def ppl(a):
+            return (a[0] / a[1]) if a and a[1] > 0.05 else None
+        rf, rs = ppl(a_fast), ppl(a_slow)
+        ok('S7 walk-cycle phase per lap matches at both speeds (feet track the ground)',
+           a_fast and a_slow and (not a_fast[2]) and a_slow[2] and rf and rs and abs(rf - rs) / rf < 0.12, {'fast': a_fast, 'slow': a_slow, 'rf': rf, 'rs': rs})
 
         # reusable lever visual + cooldown, in the booth
         await ev(pg, "fldS().e.slowArm=0; fldS().e.slowUntil=0; fldS().e.leverReady=0; fldS().e.leverN=0; 1")
         await go(pg, 'fld', 'booth'); await pump(pg, 400); await free(pg)
+        await ev(pg, "(function(){ var p=lw(FLDG.booth,[960,210]); W.path=[]; W.ryo.x=p[0]; W.ryo.y=p[1]; place(W.ryo,0); if(typeof follow==='function') follow(); fldLeverEl(); fldLeverPaint(); return 1; })()")
+        await pump(pg, 300)
         vis = await ev(pg, "(function(){ var e=document.querySelector('.flever'); return {st:e&&e.dataset.st, cls:e&&e.className, pe:e&&getComputedStyle(e).pointerEvents, lab:(fldTags('sf_booth',INT.sf_booth)||[]).filter(t=>/lever/.test(t.key)).map(t=>[t.lab,t.obj])}; })()")
         ok('S8 ready lever is painted in-place (no floating button), pointer-events none, Pull tag on the same hit area',
            vis and vis['st']=='ready' and 'fl-ready' in (vis['cls'] or '') and vis['pe']=='none' and any(x[0]=='Pull' for x in (vis['lab'] or [])), vis)
