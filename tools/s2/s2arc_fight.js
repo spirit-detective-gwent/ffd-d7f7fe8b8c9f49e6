@@ -69,17 +69,17 @@
     for (var i = 2; i <= n; i++) { var e = L[i - 2]; if (e) for (q in e[2]) o[q] += e[2][q]; } o.st = n; o.last = n > 1 && L[n - 2] ? L[n - 2][0] : ''; return o; }
   /* v6568-hhsp: balance scale per fighter (HP, all damage, walk speed), tuned with tools/hhsp/tune.js so every pair is 45-55 at stars 1 / 3 / 5 / 10 */
   /* v6568-hhsp: MATCHUP TRIM. The perks are an equal budget per tier, but six different styles still have rock-paper-scissors matchups (armor vs
-     pokes, speed vs armor...). MU[star]['a>b'] = x trims damage in that pairing only: a deals x e^x to b, b deals x e^-x to a (|x| <= 0.35).
+     pokes, speed vs armor...). MU[star]['a>b'] = x trims damage in that pairing only: a deals x e^x to b, b deals x e^-x to a (|x| <= 0.40; most pairs stay inside 0.35).
      Tuned by tools/hhsp/tune.js (sim: every pair 45-55 % at stars 1 / 3 / 5 / 10), linear between anchors; the handheld uses the two fighters' mean star. */
   var MU = {
     1: { 'ryo>aoi': -0.018, 'ryo>goda': 0.221, 'ryo>nails': 0.143, 'ryo>masa': 0.115, 'ryo>jin': -0.045, 'aoi>goda': 0.258, 'aoi>nails': 0.166, 'aoi>masa': 0.154, 'aoi>jin': -0.027, 'goda>nails': -0.136, 'goda>masa': -0.15, 'goda>jin': -0.3, 'nails>masa': -0.018, 'nails>jin': -0.202, 'masa>jin': -0.185 },
     3: { 'ryo>aoi': -0.211, 'ryo>goda': -0.086, 'ryo>nails': -0.008, 'ryo>masa': -0.002, 'ryo>jin': -0.176, 'aoi>goda': 0.064, 'aoi>nails': 0.206, 'aoi>masa': 0.191, 'aoi>jin': 0.071, 'goda>nails': 0.023, 'goda>masa': 0.077, 'goda>jin': -0.035, 'nails>masa': 0.111, 'nails>jin': -0.169, 'masa>jin': -0.204 },
-    5: { 'ryo>aoi': -0.35, 'ryo>goda': -0.321, 'ryo>nails': -0.097, 'ryo>masa': -0.055, 'ryo>jin': -0.253, 'aoi>goda': -0.02, 'aoi>nails': 0.214, 'aoi>masa': 0.08, 'aoi>jin': 0.258, 'goda>nails': 0.104, 'goda>masa': 0.122, 'goda>jin': 0.227, 'nails>masa': 0.253, 'nails>jin': -0.094, 'masa>jin': -0.078 },
+    5: { 'ryo>aoi': -0.37, 'ryo>goda': -0.321, 'ryo>nails': -0.097, 'ryo>masa': -0.055, 'ryo>jin': -0.253, 'aoi>goda': -0.02, 'aoi>nails': 0.214, 'aoi>masa': 0.08, 'aoi>jin': 0.258, 'goda>nails': 0.104, 'goda>masa': 0.122, 'goda>jin': 0.227, 'nails>masa': 0.253, 'nails>jin': -0.094, 'masa>jin': -0.078 },
     10: { 'ryo>aoi': -0.337, 'ryo>goda': -0.216, 'ryo>nails': -0.163, 'ryo>masa': -0.025, 'ryo>jin': -0.273, 'aoi>goda': -0.293, 'aoi>nails': 0.071, 'aoi>masa': -0.028, 'aoi>jin': 0.251, 'goda>nails': 0.048, 'goda>masa': -0.007, 'goda>jin': 0.281, 'nails>masa': 0.308, 'nails>jin': -0.1, 'masa>jin': -0.054 }
   };
   function muOf(a, b, st) { if (a === b) return 1; st = Math.max(1, Math.min(10, st || 1)); var ks = [1, 3, 5, 10], i = 0; while (i < 2 && st > ks[i + 1]) i++;
     var f = (st - ks[i]) / (ks[i + 1] - ks[i]); function x(s) { var M = MU[s] || {}; return M[a + '>' + b] != null ? M[a + '>' + b] : M[b + '>' + a] != null ? -M[b + '>' + a] : 0; }
-    return Math.exp(Math.max(-0.35, Math.min(0.35, x(ks[i]) + (x(ks[i + 1]) - x(ks[i])) * f))); }
+    return Math.exp(Math.max(-0.40, Math.min(0.40, x(ks[i]) + (x(ks[i + 1]) - x(ks[i])) * f))); }
   A.MU = MU; A.muOf = muOf;
   A.FIGHT_CAST = CH; A.SUDESC = SUDESC; A.SUDM = SUDM; A.SU_GAIN = SU_GAIN; A.PERKS = PERKS; A.perkOf = perkOf;
 
@@ -677,6 +677,40 @@
     /* v6568-hhsp (Erik t693u): crisp fighters. fb = { g, k } is the host's fighter buffer (a transparent canvas over the screen at min(dpr, 2));
        the fighters + hit FX go there at k px per design unit, everything else stays on the 1x screen. Sets fb.bb = [x, y, w, h] (design units)
        for the host to post-process / clear next frame. Without fb (intro, results, select) everything draws on g as before. */
+    /* v6568-hhsp: cache each fighter pose at the overlay scale (min(dpr, 2)) and blit with drawImage. Path-raster at 2x every frame missed the heat gate. */
+    var FSPR = { w: 140, h: 220, ox: 70, oy: 204 }, FC = {}, FQ = [], FMAX = 72, FMSK = null;
+    function qk(v, s) { return Math.round(v / s); }
+    function poseKey(F) {
+      var p = F.pose, a = 0.07, h = 0.25;
+      function p2(v) { return qk(v[0], a) + '_' + qk(v[1], a); }
+      return F.c.id + (F.face > 0 ? 'R' : 'L') + (F.flash > 0 ? 'F' : '') + qk(p.hip, h) + ',' + qk(p.lean, a) + ',' + qk(p.hd || 0, a) + ':' + p2(p.fa) + p2(p.ba) + p2(p.fl) + p2(p.bl);
+    }
+    function bakeLcdSpr(c, W, H) {
+      if (!FMSK) FMSK = document.createElement('canvas');
+      if (FMSK.width < W) FMSK.width = W; if (FMSK.height < H) FMSK.height = H;
+      var m = FMSK.getContext('2d'); m.globalCompositeOperation = 'copy'; m.drawImage(c, 0, 0, W, H, 0, 0, W, H);
+      var q = c.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0);
+      q.globalCompositeOperation = 'color'; q.fillStyle = '#8bac0f'; q.fillRect(0, 0, W, H);
+      q.globalCompositeOperation = 'multiply'; q.fillStyle = '#c8d89a'; q.fillRect(0, 0, W, H);
+      q.globalCompositeOperation = 'screen'; q.fillStyle = '#0f2a0f'; q.fillRect(0, 0, W, H);
+      q.globalCompositeOperation = 'destination-in'; q.drawImage(FMSK, 0, 0, W, H, 0, 0, W, H);
+      q.globalCompositeOperation = 'source-over';
+    }
+    function fighterSpr(F, k, bake) {
+      var key = poseKey(F) + '|' + k + (bake || '');
+      var c = FC[key]; if (c) return c;
+      c = document.createElement('canvas'); var W = Math.ceil(FSPR.w * k), H = Math.ceil(FSPR.h * k);
+      c.width = W; c.height = H;
+      var q = c.getContext('2d'); q.setTransform(k, 0, 0, k, FSPR.ox * k, FSPR.oy * k);
+      drawFighter(q, { c: F.c, pose: F.pose, face: F.face, flash: F.flash, x: 0, y: 0, st: F.st || 'idle' }, 0, 1);
+      if (bake === 'lcd') bakeLcdSpr(c, W, H);
+      c.ox = FSPR.ox; c.oy = FSPR.oy; c.dw = FSPR.w; c.dh = FSPR.h;
+      FC[key] = c; FQ.push(key);
+      if (FQ.length > FMAX) { var o = FQ.shift(); if (FC[o]) { FC[o].width = 0; delete FC[o]; } }
+      return c;
+    }
+    function blitFighter(g, F, k, bake) { var c = fighterSpr(F, k, bake); g.drawImage(c, F.x - c.ox, F.y - c.oy, c.dw, c.dh); }
+    function sprClear() { for (var i = 0; i < FQ.length; i++) { if (FC[FQ[i]]) FC[FQ[i]].width = 0; } FC = {}; FQ = []; if (FMSK) { FMSK.width = FMSK.height = 0; } }
     function fbBox() { var x0 = Math.min(P.x, E.x) - 120, x1 = Math.max(P.x, E.x) + 120, y0 = Math.min(P.y, E.y) - 205, y1 = GY + 16;
       x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); return [x0, y0, Math.min(SW, Math.ceil(x1)) - x0, Math.min(SH, Math.ceil(y1)) - y0]; }
     G.draw = function (g, t, fb) {
@@ -688,8 +722,7 @@
       proj.forEach(function (q) { if (q.su) { for (var w = 0; w < 4; w++) { var wy = q.y + 34 - w * 26, ww = 14 + w * 6, ph = q.t * 14 + w; ell(g, q.x, wy, ww, 6, 'rgba(' + q.col + ',' + (0.5 + w * 0.1) + ')', 2); rr(g, q.x + Math.cos(ph) * ww - 4, wy - 7, 8, 13, 1.5, '#f8f0d8', 1.5); } g.drawImage(glow(q.col, 40), q.x - 40, q.y - 50); return; } var r = 14 + Math.sin(q.t * 30) * 2; g.drawImage(glow(q.col, 30), q.x - 30, q.y - 30); ell(g, q.x, q.y, r * 0.7, r * 0.55, 'rgba(' + q.col + ',.9)', 2);
         if (q.o.id === 'aoi') { rr(g, q.x - 6, q.y - 10, 12, 20, 2, '#f8f0d8', 2); g.fillStyle = '#c8302a'; g.fillRect(q.x - 3, q.y - 6, 6, 10); } if (q.o.id === 'masa') { poly(g, [q.x, q.y - 9, q.x - 14, q.y + 2, q.x + 14, q.y + 2], '#d4b06a', 2); } /* v6568-hhsp: Kasa Toss */ });
       var back = P.st === 'atk' ? E : P, front = back === P ? E : P; suDraw(g, back, t); suDraw(g, front, t); spDraw(g, back, t); spDraw(g, front, t);
-      var g1 = g; if (fb && fb.g) { g.restore(); fb.bb = fbBox(); if (fb.begin) fb.begin(fb.bb); g = fb.g; g.save(); g.translate(ox, 0); }
-      drawFighter(g, back, t); drawFighter(g, front, t);
+      /* v6568-hhsp: special FX stay on the 1x layer (hi-res particles were a heat cost). Fighters go on the 2x overlay via a cached sprite blit. */
       if (superFlash > 0) { var F0 = P.meter === 0 && P.st === 'atk' && P.mv && P.mv.sup ? P : E; g.drawImage(glow(F0.c.aura, 80), F0.x - 80, F0.y - 150); }
       fx.forEach(function (F) { var a = 1 - F.t / 0.35;
         if (F.k === 'hit') { g.globalAlpha = a; g.drawImage(glow('255,240,160', F.big ? 34 : 24), F.x - (F.big ? 34 : 24), F.y - (F.big ? 34 : 24)); g.strokeStyle = '#fff'; g.lineWidth = 3; for (var i = 0; i < 6; i++) { var an = i * 1.05, r1 = 6 + F.t * 80; g.beginPath(); g.moveTo(F.x + Math.cos(an) * r1, F.y + Math.sin(an) * r1); g.lineTo(F.x + Math.cos(an) * (r1 + 10), F.y + Math.sin(an) * (r1 + 10)); g.stroke(); } g.globalAlpha = 1; }
@@ -697,6 +730,10 @@
         else if (F.k === 'arm') { g.globalAlpha = a; g.strokeStyle = '#ff9a3a'; g.lineWidth = 4; g.beginPath(); g.arc(F.x, F.y, 20 + F.t * 50, 0, 7); g.stroke(); g.globalAlpha = 1; }
         else if (F.k === 'pts') { g.globalAlpha = a; otxt(g, F.s, F.x, F.y - F.t * 60, 14, '#7aff9a'); g.globalAlpha = 1; }
         else if (F.k === 'flash') { g.globalAlpha = a; g.drawImage(glow(F.c, 50), F.x - 50, F.y - 50); g.globalAlpha = 1; } });
+
+      var g1 = g; if (fb && fb.g) { g.restore(); fb.bb = fbBox(); if (fb.begin) fb.begin(fb.bb); g = fb.g; g.save(); g.translate(ox, 0);
+        blitFighter(g, back, fb.k || 1, fb.bake); blitFighter(g, front, fb.k || 1, fb.bake);
+      } else { drawFighter(g, back, t); drawFighter(g, front, t); }
       g.restore(); if (g !== g1) { g = g1; } else if (fb) fb.bb = null;
       hud(g, t);
     };
@@ -742,7 +779,7 @@
       drawFighter(g, { c: a, pose: POSE.p, face: 1, flash: 0, x: 100, y: 410, st: 'atk' }, t, 1.6); drawFighter(g, { c: b, pose: POSE.block, face: -1, flash: 0, x: 262, y: 410, st: 'idle' }, t, 1.6);
       txt(g, '6 FIGHTERS \u00b7 5-MATCH ARCADE LADDER', SW / 2, 196, 12, '#fff'); txt(g, 'Two buttons \u00b7 auto-block \u00b7 supers', SW / 2, 216, 11, '#ffe0c0', 'center', 700);
     };
-    G.dispose = function () { bgL = {}; TT = null; };
+    G.dispose = function () { sprClear(); bgL = {}; TT = null; };
     G.dbg = function (o) { o = o || {}; if (phase === 'select') { if (o.sel != null) sel = o.sel; confirmSel(); phase = 'pre'; } if (o.lives) { P.max = P.hp = 9999; } if (o.foeHp != null) E.hp = o.foeHp; if (o.meter) P.meter = 100; return { phase: phase, p: P && P.hp, e: E && E.hp, foe: E && E.id, me: P && P.id, wins: wins, rnd: rnd }; };
     G.phase = function () { return phase; }; G._pe = function () { return [P, E]; }; G._pj = function () { return proj.length; };
     /* v6566-handheld: one still figure for the menu cards / LCD (no loop) */

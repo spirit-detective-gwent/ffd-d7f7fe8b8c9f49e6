@@ -35,21 +35,32 @@
      the screen, and only inside their bounding box (cleared and redrawn each frame inside the frame the cabinet / handheld already runs).
      The 1x screen above stays the release raster. K.fbuf(el, x, y, w, h, designW) -> { g, k, bb, pre(), post(fn(q, pxRect, F)), mask(pxRect), kill() } */
   K.fbuf = function (el, x, y, w, h, des) {
-    /* The overlay is only as big as the fighters' snapped box (not a full 724x1000 layer: that missed the 55 fps / +5 heat gates at 4x). begin(bb) sizes and places it, with design-space drawing still at (0,0). */
-    var R = Math.min((typeof devicePixelRatio === 'number' && devicePixelRatio) || 1, 2), cssK = w / des, k = cssK * R, c = document.createElement('canvas'), m = document.createElement('canvas'), mq = m.getContext('2d');
-    c.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;display:none'; el.appendChild(c);
-    var q = c.getContext('2d'), F = { g: q, k: k, R: R, bb: null, c: c, origin: [0, 0] };
-    F.pre = function () { F.bb = null; c.style.display = 'none'; };
-    F.begin = function (bb) { var S = 32, bx = Math.floor(bb[0] / S) * S, by = Math.floor(bb[1] / S) * S, bw = Math.max(S, Math.ceil((bb[0] + bb[2]) / S) * S - bx), bh = Math.max(S, Math.ceil((bb[1] + bb[3]) / S) * S - by), pw = Math.max(1, Math.round(bw * k)), ph = Math.max(1, Math.round(bh * k));
-      if (c.width !== pw) c.width = pw; if (c.height !== ph) c.height = ph;
-      c.style.left = (x + bx * cssK) + 'px'; c.style.top = (y + by * cssK) + 'px'; c.style.width = (pw / R) + 'px'; c.style.height = (ph / R) + 'px'; c.style.display = 'block';
-      F.origin = [bx, by]; q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, pw, ph); q.setTransform(k, 0, 0, k, -bx * k, -by * k);
-      q.beginPath(); q.rect(bb[0], bb[1], bb[2], bb[3]); q.clip(); };
-    F.px = function (bb) { var ox = F.origin[0], oy = F.origin[1], X = Math.max(0, Math.floor((bb[0] - ox) * k)), Y = Math.max(0, Math.floor((bb[1] - oy) * k));
-      return [X, Y, Math.max(0, Math.min(c.width, Math.ceil((bb[0] + bb[2] - ox) * k)) - X), Math.max(0, Math.min(c.height, Math.ceil((bb[1] + bb[3] - oy) * k)) - Y)]; };
-    F.post = function (fn) { if (!F.bb) return; var r = F.px(F.bb); if (fn && r[2] > 0 && r[3] > 0) { q.save(); q.setTransform(1, 0, 0, 1, 0, 0); q.beginPath(); q.rect(r[0], r[1], r[2], r[3]); q.clip(); fn(q, r, F); q.restore(); } F.bb = null; };
+    /* v6568-hhsp: 2x fighter overlay, allocated once over the LCD. Never set width/height or toggle display
+       (those forced a compositor re-raster every frame). Hosts put the 1x screen in the DOM so the plate stays still.
+       Only the dirty fighter box is cleared and redrawn; sprites are cached by the game. */
+    var R = Math.min((typeof devicePixelRatio === 'number' && devicePixelRatio) || 1, 2), cssK = w / des, k = cssK * R;
+    var c = document.createElement('canvas'), m = document.createElement('canvas'), mq = m.getContext('2d');
+    c.width = Math.max(1, Math.round(des * k)); c.height = Math.max(1, Math.round((h / (w / des)) * k));
+    c.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;pointer-events:none;image-rendering:pixelated';
+    el.appendChild(c);
+    var q = c.getContext('2d'), primed = false, F = { g: q, k: k, R: R, bb: null, c: c, origin: [0, 0], bake: null, _pr: null };
+    F.pre = function () { if (primed) { try { q.restore(); } catch (e) {} primed = false; } F.bb = null; };
+    F.begin = function (bb) {
+      if (primed) { q.restore(); }
+      F.bb = bb; F.origin = [0, 0];
+      q.setTransform(1, 0, 0, 1, 0, 0);
+      var r = F.px(bb);
+      if (F._pr) q.clearRect(F._pr[0] - 2, F._pr[1] - 2, F._pr[2] + 4, F._pr[3] + 4);
+      q.clearRect(r[0] - 2, r[1] - 2, r[2] + 4, r[3] + 4); F._pr = r;
+      q.save(); primed = true;
+      q.setTransform(k, 0, 0, k, 0, 0);
+      q.beginPath(); q.rect(bb[0], bb[1], bb[2], bb[3]); q.clip();
+    };
+    F.px = function (bb) { var X = Math.max(0, Math.floor(bb[0] * k)), Y = Math.max(0, Math.floor(bb[1] * k));
+      return [X, Y, Math.max(0, Math.min(c.width, Math.ceil((bb[0] + bb[2]) * k)) - X), Math.max(0, Math.min(c.height, Math.ceil((bb[1] + bb[3]) * k)) - Y)]; };
+    F.post = function (fn) { if (primed) { q.restore(); primed = false; } if (!F.bb) return; var r = F.px(F.bb); F._pr = r; if (fn && r[2] > 0 && r[3] > 0) { q.save(); q.setTransform(1, 0, 0, 1, 0, 0); q.beginPath(); q.rect(r[0], r[1], r[2], r[3]); q.clip(); fn(q, r, F); q.restore(); } F.bb = null; };
     F.mask = function (r) { if (m.width < r[2] || m.height < r[3]) { m.width = Math.max(m.width, r[2]); m.height = Math.max(m.height, r[3]); } mq.globalCompositeOperation = 'copy'; mq.drawImage(c, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); return m; };
-    F.kill = function () { c.width = c.height = 0; m.width = m.height = 0; if (c.parentNode) c.parentNode.removeChild(c); };
+    F.kill = function () { if (primed) { try { q.restore(); } catch (e) {} primed = false; } c.width = c.height = 0; m.width = m.height = 0; if (c.parentNode) c.parentNode.removeChild(c); };
     return F; };
   K.layer = function (w, h, fn) { var c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); var g = c.getContext('2d'); fn(g); c.lw = w; c.lh = h; return c; };
   K.blit = function (g, c, x, y) { g.drawImage(c, x, y, c.lw, c.lh); };
@@ -159,6 +170,7 @@
     /* Fixed 1x game buffer (design SW x SH). Games always paint here; one nearest-neighbor blit goes to the display each frame. */
     var scr = document.createElement('canvas'); scr.width = SW; scr.height = SH; var sg = scr.getContext('2d');
     var FB = id === 'fighter' && K.fbuf ? K.fbuf(el, ox + SX * s, SY * s, SW * s, SH * s, SW) : null; /* v6568-hhsp: crisp fighters */
+    if (FB) { scr.style.cssText = 'position:absolute;left:' + (ox + SX * s) + 'px;top:' + (SY * s) + 'px;width:' + (SW * s) + 'px;height:' + (SH * s) + 'px;pointer-events:none;image-rendering:pixelated'; el.insertBefore(scr, cv.c.nextSibling); g.setTransform(cv.d, 0, 0, cv.d, 0, 0); g.drawImage(plate, 0, 0, W0, H0); }
     G.in = G.in || {}; var PN = G.panel || { btns: [] };
     ev('world:s2arc:cab:open:' + id);
     var stopB = btnEl(el, 'x', 'Leave', function () { kill(true); });
@@ -325,16 +337,15 @@
       else if (st === 'cont') { contT += dt; if (contT >= 1) { contT = 0; contN--; tone(440, now(), 0.06, 'square', 0.04); if (contN < 0) contNo(); } }
       else if (st === 'over') { if (stT > 1.8) { runScore = Math.max(runScore, G.score | 0); finishRun(runScore, false); } }
       else if (st === 'win') { if (stT > 4) finishRun(runScore, true); }
-      /* draw: cached plate + one scaled blit of the 1x game buffer, then the live control deck */
-      g.setTransform(cv.d, 0, 0, cv.d, 0, 0); g.drawImage(plate, 0, 0, W0, H0);
+      /* draw: the fighter cab keeps a still plate and a 1x screen in the DOM; other cabs blit as before. */
+      if (!FB) { g.setTransform(cv.d, 0, 0, cv.d, 0, 0); g.drawImage(plate, 0, 0, W0, H0); }
+      else { var pY = Math.max(0, Math.floor(PY * s) - 4); g.setTransform(cv.d, 0, 0, cv.d, 0, 0); g.drawImage(plate, 0, pY, W0, H0 - pY, 0, pY, W0, H0 - pY); }
       sg.setTransform(1, 0, 0, 1, 0, 0); sg.fillStyle = '#000'; sg.fillRect(0, 0, SW, SH);
       if (FB) FB.pre();
       if (st === 'play' || st === 'intro' || st === 'clear' || st === 'cont' || st === 'over' || st === 'win') { G.draw(sg, t, st === 'play' ? FB : null); if (G.hud !== false) hud(sg); }
       drawMeta(sg); K.blit(sg, crt(), 0, 0);
       if (FB) FB.post(function (q, r, F) { var c0 = crt(), k = F.k; q.globalCompositeOperation = 'source-atop'; q.drawImage(c0, r[0] / k, r[1] / k, r[2] / k, r[3] / k, r[0], r[1], r[2], r[3]); }); /* scanlines on the fighters too */
-      g.setTransform(cv.d * s, 0, 0, cv.d * s, (ox + SX * s) * cv.d, SY * s * cv.d);
-      g.imageSmoothingEnabled = false;
-      g.drawImage(scr, 0, 0, SW, SH);
+      if (!FB) { g.setTransform(cv.d * s, 0, 0, cv.d * s, (ox + SX * s) * cv.d, SY * s * cv.d); g.imageSmoothingEnabled = false; g.drawImage(scr, 0, 0, SW, SH); }
       g.setTransform(cv.d * s, 0, 0, cv.d * s, ox * cv.d, 0);
       if (st !== 'board') drawPanel(g);
       if (st === 'attract' && ((t * 2) | 0) % 2) { K.ell(g, 50, Hd - 25, 14, 14, '#7aff9a', 3); txt(g, '1P', 50, Hd - 25, 10, INK); }
