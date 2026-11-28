@@ -21,10 +21,10 @@ Walk away: he walks off-camera naturally. Flags unchanged (run_fac, n13=cut/meet
 
 ## Next (this resume)
 
-1. Write this PROGRESS.md and commit it.
-2. Wait for / retry rcfix + na_t13.
-3. Run perf_cine (fps + heat at 4x vs live 2e63b0c).
-4. Cut review mp4s + name-card stills into /workspace/v6568/review_alleyjoin/.
+1. Write this PROGRESS.md and commit it. DONE (ac9de48).
+2. Wait for / retry rcfix + na_t13. rcfix still running (started 22:59).
+3. Run perf_cine (fps + heat at 4x vs live 2e63b0c). Waiting on rcfix so we don't stack Chromium.
+4. Cut review mp4s + name-card stills into /workspace/v6568/review_alleyjoin/. DONE. See INDEX.md there.
 5. Add a HANDOFF.md note (no version bump). Final commit and report.
 
-Tip so far: 450411f.
+Tip: ac9de48 plus perf_cine.py incoming.
