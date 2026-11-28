@@ -39,7 +39,10 @@ Hall (no fight LCD) passes. The 2× LCD path is over budget even with a correct 
    - Tried (commit `5fa424f`): opaque LCD context and dirty-rect flush. Visuals were fine, but a short 4× check (`tools/hhsp/out/perf_dirty.log`) was as bad or worse than a full 724×1000 copy — the compositor still uploads the whole 2× canvas once the timer dirties it, and many small drawImage calls added CPU:
      - handheld 50.3 fps / 96.8% busy vs live 59.9 / 53.0 (Δheat +43.8); super 53.8 / 94.7 vs 60.0 / 50.2.
      - cab 48.5 / 90.9 vs live 60.0 / 55.3 (Δheat +35.6); super 45.4 / 91.8 vs 60.0 / 53.5.
-   - In this commit: `K.fbuf` uses R=1, so the LCD in the DOM is 362×500, sprites cache and flush at 1×, and flush is a simple full copy again (cheap at 1×). Opaque context kept. Look checked (`/tmp/hhsp_vis/handheld_fight.png`, `cab_fight.png`) — same layout, LCD is 362×500. Fighters are not min(dpr,2) crisp on this path; that is the trade to measure. Next: short 4× handheld/cab vs live. If heat/fps pass, run official 2-rep and only then look for a crisp increment that does not put a 724×1000 canvas in the DOM.
+   - Measured (commit `504921a`, `tools/hhsp/out/perf_1x.log`), fps passes, heat still a bit high:
+     - handheld 59.9 fps / 60.9% busy vs live 60.0 / 50.4 (Δheat **+10.5**); super 60.0 / 53.0 vs 59.9 / 48.0 (**+5.0**).
+     - cab 60.0 / 61.2 vs live 60.0 / 55.8 (Δheat **+5.4**); super 60.0 / 63.7 vs 58.4 / 55.4 (**+8.3**).
+     The leftover vs the earlier ~−5 A/B is likely the extra `lo`→LCD copy plus sprite scratch/dots. Next: draw the 1× scene and fighters straight onto the DOM LCD (no offscreen `lo`, no flush copy), still plate, no scene blit onto `cv` — the path that was a heat win in A/B.
 3. Re-run official 2-rep 4× perf after any present-path change. Repeat 2–3 until the gate passes or a new approach is exhausted.
 4. Re-run UI tests on the passing present path: `smoke_hhsp.py`, `tools/hh/hh_test.py`, `tools/hhch2/test_hhch2.py`, `tools/s2/test_shonen.py` (in-page ladder needs timeout ≥900s). Unit tests already 37/37; rerun them with the others.
 5. Refresh `/workspace/v6568/review_hhsp/final/` if visuals changed (`tools/hhsp/clip_specials.py` plus roster / handheld shots). Current finals are from earlier present paths (Nov 28 afternoon).
