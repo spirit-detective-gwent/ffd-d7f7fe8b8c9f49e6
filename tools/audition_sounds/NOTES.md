@@ -95,3 +95,49 @@ Short version: the Neon Game Center **room** already has music, and Karaoke
 Kitsune already has a synth backing during a song. **None of the five playable
 cabinets, and not the handheld, have music during play.** They mute the room
 track and only play short WebAudio SFX. Details are in `EXISTING_MUSIC.md`.
+
+## Wiring (t720u handheld picks + t721u arcade picks)
+
+Erik's handheld picks: `hh_start_3` (logo sweep) when the Kitsune BOY boots,
+`hh_win_2` (three stabs then a held chord) on a win, `hh_lose_2` (wilt) on a
+loss. Arcade cabinet picks: `arc_start_1` (coin-in) when a Shōnen Showdown
+fight starts after character select, `arc_win_2` (stadium stabs) on a match /
+all-clear win, `arc_lose_2` (power-down) on a loss. Other cabinets keep their
+existing shell tones.
+
+One looping theme per fighter, keyed by **fighter id** (unchanged on
+`v6568-hhsp`, which only renames the display names):
+
+| id | live display / hhsp name | track | theme file |
+|----|--------------------------|-------|------------|
+| ryo | Kaze Tenma / Tenma | arc_music_2 Foxfire Clash | music/fg_ryo.mp3 |
+| aoi | Blue Lotus / Lotus | arc_music_6 Lotus Veil (new) | music/fg_aoi.mp3 |
+| masa | The Ronin / Ronin | arc_music_4 Honor Roll | music/fg_masa.mp3 |
+| nails | Razor Rei / Masque | arc_music_3 Chuo Midnight | music/fg_nails.mp3 |
+| goda | Iron Daimyo / Ironclad | arc_music_5 Cabinet Thunder | music/fg_goda.mp3 |
+| jin | Black Comet / Long Fang | arc_music_1 Neon Turf | music/fg_jin.mp3 |
+
+Lotus Veil (arc_music_6) is a new original mid-tempo blade theme in D dorian
+at 136 BPM, ~57 s: flowing eighth-note arps, a lyrical triangle lead, and
+lighter drums, written to sit apart from the five more aggressive cabinet
+beds. Chat-faded audition: `/workspace/v6568/review_sounds/arc_music_6.mp3`.
+In-game copies are loop-ready (tiny edge fades only) in `music/fg_*.mp3`,
+registered in `TRACKS` and `LOOP`. Card-battle tracks (`battle_ryo`,
+`battle_aoi`, `victory`, `defeat`) are not overwritten.
+
+The player's chosen fighter theme plays during a match on both the cabinet
+and the handheld. `AUDIO.music` already respects `musicOn` / `sfxOn` /
+`musVol`. Cabinet open mutes the room (`ck_surf`); close (and handheld
+`wMus()`) restores it. Stings go through `FFF_S2ARC.cue`, which honors
+`sfxOn` and `sfxVol` and uses one-shot oscillators — no new always-running
+loops beyond the theme itself.
+
+Hook points: `tools/s2/s2arc.js` (`FG_THEME`, `cue`, `fgMus` / `fgMusOff`),
+`tools/hh/hh.js` (boot start, intro theme, end stings, close restore),
+`tools/s2/s2arc_fight.js` (cabinet confirm / next / continue),
+`tools/s2/s2arc_cab.js` (fighter-only win / lose stings and theme off on
+close). Re-inject with `python3 tools/s2/build.py` then
+`python3 tools/hh/inject.py`. Tests: `tools/audition_sounds/test_fg_audio.py`
+and added checks in `tools/hh/hh_test.py`. Pack loop-ready themes with
+`python3 tools/audition_sounds/make_audition.py --pack`.
+

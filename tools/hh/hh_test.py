@@ -225,6 +225,19 @@ async def main():
         await J(pg, "SAVE.hh.qs.ryo=4;SAVE.hh.sel='ryo';save();1"); await J(pg, "FFF_HH.practice();1"); await pg.wait_for_timeout(1500)
         sc = await J(pg, "JSON.stringify(FFF_HH.cur().cfg)"); await J(pg, "FFF_HH.cur().kill(true);1"); await pg.wait_for_timeout(400)
         ok('4 quarters = \u26052: damage, HP and speed up', sc['pk'] > 1 and sc['ph'] > 1 and sc['ps'] > 1, sc)
+        # v6568-sounds: start sting, selected-fighter theme, win sting; room music comes back
+        await J(pg, "SAVE.hh.sel='ryo';save();FFF_S2ARC.cueClear&&FFF_S2ARC.cueClear();1")
+        await J(pg, "FFF_HH.practice();1"); await pg.wait_for_timeout(2000)
+        aud = await J(pg, "JSON.stringify({st:FFF_HH.cur()&&FFF_HH.cur().st(), want:AUDIO.st.want, log:FFF_S2ARC.cueLog?FFF_S2ARC.cueLog():[], me:FFF_HH.cur()&&FFF_HH.cur().cfg&&FFF_HH.cur().cfg.me})")
+        ok('practice plays the selected fighter theme (fg_ryo)', aud.get('want')=='fg_ryo' and aud.get('me')=='ryo' and aud.get('st') in ('intro','play'), aud)
+        ok('practice fired the handheld start sting', any(x=='cue:hh:start' for x in aud.get('log') or []), aud)
+        await J(pg, "FFF_HH.cur().end(true);1"); await pg.wait_for_timeout(400)
+        win = await J(pg, "JSON.stringify({log:FFF_S2ARC.cueLog?FFF_S2ARC.cueLog():[], want:AUDIO.st.want})")
+        ok('practice fired the handheld win sting and stopped the theme', any(x=='cue:hh:win' for x in win.get('log') or []) and win.get('want') in (None, ''), win)
+        await J(pg, "FFF_HH.cur().kill(false);1"); await pg.wait_for_timeout(600)
+        back = await J(pg, "JSON.stringify({want:AUDIO.st.want, cur:!!FFF_HH.cur()})")
+        ok('closing practice restores world music', back.get('want') and not str(back.get('want')).startswith('fg_') and not back.get('cur'), back)
+
         # pools: no repeat until the pool cycles
         pp = await J(pg, "(function(){var B=FFF_HH.banter()[FFF_HH.path()].walk, seen=[];SAVE.hh.bp={};for(var i=0;i<B.length;i++){var ex=FFF_HH.walkUp('kaito');seen.push(B.indexOf(ex));}return JSON.stringify(seen)})()")
         ok('walk-up pool: no repeats until it cycles', len(set(pp)) == len(pp) and -1 not in pp, pp)

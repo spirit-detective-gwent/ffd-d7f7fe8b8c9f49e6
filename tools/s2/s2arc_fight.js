@@ -212,9 +212,9 @@
       if (HH) { sel = Math.max(0, ORDER.indexOf(HH.me)); lad = [HH.foe]; G.stages = [{ n: 'VS ' + CH[HH.foe].n, sub: CH[HH.foe].where, k: HH.foe }]; setupMatch(); phase = 'vs'; return 'intro'; } /* v6566-handheld: one match, no select */
       phase = 'select'; return 'select'; };
     function confirmSel() { var me = ORDER[sel]; lad = LADDER.filter(function (k) { return k !== me; }).slice(0, 5);
-      G.stages = lad.map(function (k) { return { n: 'VS ' + CH[k].n, sub: CH[k].where, k: k }; }); tone(1046, now(), 0.15, 'square', 0.07); tone(1568, now() + 0.12, 0.25, 'square', 0.07); setupMatch(); phase = 'vs'; }
-    G.cont = function () { setupMatch(); };
-    G.next = function () { G.stage++; setupMatch(); };
+      G.stages = lad.map(function (k) { return { n: 'VS ' + CH[k].n, sub: CH[k].where, k: k }; }); try { if (!HH && A.cue) A.cue('arc', 'start'); if (!HH && A.fgMus) A.fgMus(me); } catch (eM) {} setupMatch(); phase = 'vs'; }
+    G.cont = function () { setupMatch(); try { if (!HH && A.fgMus) A.fgMus(ORDER[sel]); } catch (eM) {} };
+    G.next = function () { G.stage++; setupMatch(); try { if (!HH && A.fgMus) A.fgMus(ORDER[sel]); } catch (eM) {} };
     G.bonus = function () { return [['Match won', 1500 + G.stage * 1000], ['Rounds dropped ' + wins[1], wins[1] ? 0 : 2500]]; };
     /* VS splash on the stage intro */
     G.introDraw = function (q, t) { if (!P || !E) return; var k = Math.min(1, t * 2.5);

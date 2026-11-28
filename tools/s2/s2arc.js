@@ -34,6 +34,107 @@
   function musicOff() { try { if (root.AUDIO && root.AUDIO.music) root.AUDIO.music(null); } catch (e) {} }
   function wake() { try { var c = actx(); if (c && c.state !== 'running' && c.resume) c.resume(); } catch (e) {} }
 
+  /* v6568-sounds: Shonen Showdown stings + per-fighter themes, keyed by fighter id
+   * (ryo, aoi, masa, nails, goda, jin). v6568-hhsp keeps these ids and only renames
+   * the display names (Tenma, Lotus, Ronin, Masque, Ironclad, Long Fang). */
+  A.FG_THEME = { ryo: 'fg_ryo', aoi: 'fg_aoi', masa: 'fg_masa', nails: 'fg_nails', goda: 'fg_goda', jin: 'fg_jin' };
+  A.fgTheme = function (id) { return A.FG_THEME[id] || A.FG_THEME.ryo; };
+  function sfxVol() { try { var st = root.AUDIO && root.AUDIO.st; return st && st.sfxVol != null ? +st.sfxVol : 1; } catch (e) { return 1; } }
+  function cueBus(c) {
+    var st = root.AUDIO && root.AUDIO.st, g = c.createGain();
+    g.gain.value = sfxVol();
+    g.connect((st && (st.fx || st.master)) || c.destination);
+    return g;
+  }
+  function cueTone(f, t, d, type, g, ramp) {
+    var c = actx(); if (!c || !sfxOn()) return;
+    try {
+      var o = c.createOscillator(), a = c.createGain(), bus = cueBus(c);
+      o.type = type || 'square';
+      if (ramp) { o.frequency.setValueAtTime(Math.max(20, ramp[0]), t); o.frequency.exponentialRampToValueAtTime(Math.max(20, ramp[1]), t + d); }
+      else o.frequency.setValueAtTime(f, t);
+      a.gain.setValueAtTime(0.0001, t);
+      a.gain.exponentialRampToValueAtTime(Math.max(0.0002, g || 0.12), t + 0.008);
+      a.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(a); a.connect(bus);
+      o.start(t); o.stop(t + d + 0.05);
+    } catch (e) {}
+  }
+  function cueNoise(t, d, g, hp) {
+    var c = actx(); if (!c || !sfxOn()) return;
+    try {
+      var s = c.createBufferSource(), f = c.createBiquadFilter(), b = c.createGain();
+      s.buffer = noise(c); f.type = 'highpass'; f.frequency.value = hp || 2000;
+      b.gain.setValueAtTime(Math.max(0.0002, g || 0.16), t);
+      b.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      s.connect(f); f.connect(b); b.connect(cueBus(c));
+      s.start(t); s.stop(t + d + 0.02);
+    } catch (e) {}
+  }
+  function cueKick(t, g) { cueTone(140, t, 0.22, 'sine', g || 0.35, [140, 42]); }
+  function midi(n) { return 440 * Math.pow(2, (n - 69) / 12); }
+  function logCue(k) { ev('world:s2arc:' + k); A._cueLog = A._cueLog || []; A._cueLog.push(k); if (A._cueLog.length > 40) A._cueLog.shift(); }
+  A.cueLog = function () { return (A._cueLog || []).slice(); };
+  A.cueClear = function () { A._cueLog = []; };
+
+  /* pack 'hh' = handheld picks (start 3, win 2, lose 2); pack 'arc' = cabinet (start 1, win 2, lose 2). */
+  A.cue = function (pack, kind, when) {
+    var c = actx(); if (!c) { logCue('cue:' + pack + ':' + kind + ':nactx'); return false; }
+    if (!sfxOn()) { logCue('cue:' + pack + ':' + kind + ':mute'); return false; }
+    var t = when != null ? when : (c.state === 'running' ? c.currentTime : 0);
+    t += 0.02;
+    try { if (c.state !== 'running' && c.resume) c.resume(); } catch (eR) {}
+    if (pack === 'hh' && kind === 'start') {
+      cueNoise(t, 0.09, 0.16, 1800);
+      cueTone(0, t + 0.06, 0.38, 'square', 0.1, [midi(55), midi(78)]);
+      [55, 59, 62, 67].forEach(function (p) { cueTone(midi(p), t + 0.42, 0.9, 'square', 0.08); });
+    } else if (pack === 'hh' && kind === 'win') {
+      [67, 72, 76].forEach(function (p, i) { cueTone(midi(p), t + 0.02 + i * 0.16, 0.12, 'square', 0.14); });
+      cueTone(midi(72), t + 0.55, 0.75, 'square', 0.13);
+      cueTone(midi(79), t + 0.55, 0.75, 'square', 0.11);
+      cueTone(midi(48), t + 0.55, 0.75, 'triangle', 0.06);
+    } else if (pack === 'hh' && kind === 'lose') {
+      cueTone(0, t + 0.02, 0.55, 'square', 0.11, [midi(71), midi(52)]);
+      cueTone(midi(64), t + 0.62, 0.78, 'triangle', 0.1);
+      cueTone(midi(67), t + 0.62, 0.78, 'triangle', 0.08);
+      cueTone(midi(40), t + 0.62, 0.78, 'square', 0.07);
+    } else if (pack === 'arc' && kind === 'start') {
+      cueNoise(t, 0.18, 0.2, 3000);
+      cueKick(t + 0.05, 0.32);
+      [84, 88, 93].forEach(function (p, i) { cueTone(midi(p), t + 0.28 + i * 0.10, i < 2 ? 0.12 : 0.32, 'square', 0.1); });
+    } else if (pack === 'arc' && kind === 'win') {
+      [[48, 55, 60, 64, 0], [53, 60, 65, 69, 0.36], [55, 62, 67, 71, 0.72]].forEach(function (q) {
+        cueKick(t + q[4], 0.4);
+        [q[0], q[1], q[2], q[3]].forEach(function (p) { cueTone(midi(p), t + q[4], 0.26, 'sawtooth', 0.09); });
+      });
+      cueKick(t + 1.14, 0.5);
+      cueNoise(t + 1.14, 0.4, 0.16, 1800);
+      [48, 55, 60, 64, 72].forEach(function (p) { cueTone(midi(p), t + 1.14, 1.4, 'sawtooth', 0.1); });
+    } else if (pack === 'arc' && kind === 'lose') {
+      cueKick(t, 0.5);
+      cueTone(0, t + 0.12, 1.05, 'sawtooth', 0.12, [midi(70), midi(36)]);
+      cueTone(midi(52), t + 1.15, 1.2, 'sawtooth', 0.12);
+      cueTone(midi(55), t + 1.15, 1.2, 'sawtooth', 0.08);
+    } else return false;
+    logCue('cue:' + pack + ':' + kind);
+    return true;
+  };
+
+  A.fgMus = function (id) {
+    var name = A.fgTheme(id);
+    A._fgMus = name;
+    try { if (root.AUDIO && root.AUDIO.music) root.AUDIO.music(name); } catch (e) {}
+    logCue('fgmus:' + id + ':' + name);
+    return name;
+  };
+  A.fgMusOff = function () {
+    if (!A._fgMus) return false;
+    A._fgMus = null;
+    try { if (root.AUDIO && root.AUDIO.music) root.AUDIO.music(null); } catch (e) {}
+    logCue('fgmus:off');
+    return true;
+  };
+
   /* ---------------- overlay ---------------- */
   var CSS = '#j6arc{position:fixed;inset:0;z-index:9200;background:#0a0612;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,sans-serif}'
     + '#j6arc canvas{position:absolute;left:0;top:0;width:100%;height:100%}'

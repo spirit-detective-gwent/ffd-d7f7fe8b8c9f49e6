@@ -27,6 +27,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 WAV = os.path.join(ROOT, "tools", "audition_sounds", "wav")
 MP3_WT = os.path.join(ROOT, "tools", "audition_sounds", "mp3")
 REVIEW = "/workspace/v6568/review_sounds"
+PACK_LOOP = False
 
 
 
@@ -57,11 +58,18 @@ def _final(x, handheld=False, music=False, tail=0.0):
     elif music:
         x = soft_clip(x, 1.12)
         x = match_loudness(x, target_peak_db=-1.2, target_win_rms_db=-16.0, win_ms=400)
-        # tiny listen fade so the file doesn't click when it ends in chat
         x = x.copy()
-        fade_n = int(0.35 * SR)
-        x[-fade_n:] *= np.linspace(1, 0, fade_n)[:, None]
-        x[: int(0.015 * SR)] *= np.linspace(0, 1, int(0.015 * SR))[:, None]
+        if PACK_LOOP:
+            # loop-ready: tiny edge fades only, no chat tail
+            n = int(0.008 * SR)
+            if n > 1:
+                x[:n] *= np.linspace(0, 1, n)[:, None]
+                x[-n:] *= np.linspace(1, 0, n)[:, None]
+        else:
+            # tiny listen fade so the file doesn't click when it ends in chat
+            fade_n = int(0.35 * SR)
+            x[-fade_n:] *= np.linspace(1, 0, fade_n)[:, None]
+            x[: int(0.015 * SR)] *= np.linspace(0, 1, int(0.015 * SR))[:, None]
         return _cap_peak(highpass_dc(x, 28), -1.2)
     else:
         x = soft_clip(x, 1.1)
@@ -733,6 +741,71 @@ def arc_music_5():
     return _final(x, music=True)
 
 
+
+def arc_music_6():
+    """Lotus Veil — D dorian, 136 BPM, graceful mid-tempo blade theme for Blue Lotus.
+
+    Flowing arps and a lyrical lead, lighter drums than the brawler / thunder beds.
+    Distinct from Chuo Midnight (darker, slower, denser 16ths) and Foxfire Clash (faster, more aggressive).
+    """
+    bpm, bars = 136, 32
+    nsteps = bars * 16
+    m = Mix(_st(nsteps, bpm) + 0.4)
+    kpat = [1, 0, 0, 0,  0, 0, 0.45, 0,  1, 0, 0, 0,  0, 0, 0, 0]
+    spat = [0, 0, 0, 0,  1, 0, 0, 0,    0, 0, 0, 0,  1, 0, 0, 0]
+    _put_kick_snare(m, bpm, nsteps, kpat, spat, k_g=0.58, s_g=0.42)
+    _put_hats(m, bpm, nsteps, every=2, g=0.13, open_on={10, 14})
+    for bar in (0, 8, 16, 24):
+        m.add(_st(bar * 16, bpm), crash(1.5, g=0.22))
+    for bar in (15, 31):
+        _fill(m, bpm, bar * 16 + 8, n=8)
+    # D dorian roots: Dm | G | C | Am  (2 bars each in an 8-bar cycle: D D G G C C A A)
+    roots = [38, 38, 43, 43, 36, 36, 33, 33]  # D2 D2 G2 G2 C2 C2 A1 A1
+    bass = []
+    for bar in range(bars):
+        r = roots[bar % 8]
+        fill = bar in (15, 31)
+        for s in (0, 6, 8, 12):
+            if fill and s >= 8:
+                break
+            bass.append((bar * 16 + s, r if s in (0, 8) else r + 7, 4 if s in (0, 8) else 3))
+    _bass_line(m, bpm, bass, kind="triangle", g=0.22, lp=360, r=0.08)
+    # flowing 8th arps: D F A C  /  G B D F  /  C E G B  /  A C E G
+    arps = {
+        0: (62, 65, 69, 72),  # D4 F4 A4 C5
+        2: (67, 71, 74, 77),
+        4: (60, 64, 67, 71),
+        6: (69, 72, 76, 79),
+    }
+    for bar in range(bars):
+        if bar in (15, 31):
+            continue
+        triad = arps[(bar % 8) - ((bar % 8) % 2)]
+        for j, s in enumerate(range(0, 16, 2)):
+            p = triad[j % 4]
+            m.note("triangle", p, _st(bar * 16 + s, bpm), _st(2, bpm) * 0.85,
+                   gain=0.07, a=0.008, d=0.04, s=0.45, r=0.06, pan=(j % 2) * 0.35 - 0.17, lp=5000)
+    # soft pads
+    pad = {0: (50, 53, 57), 2: (55, 59, 62), 4: (48, 52, 55), 6: (45, 48, 52)}
+    for bar in range(0, bars, 2):
+        if bar in (14, 30):
+            continue
+        for p in pad[bar % 8]:
+            m.note("sine", p, _st(bar * 16, bpm), _st(32, bpm) * 0.95,
+                   gain=0.07, a=0.1, d=0.2, s=0.7, r=0.35, vib=True)
+    # lyrical lead: original rising-then-settle line in D dorian
+    hook = [
+        (0, 74, 4), (4, 72, 2), (6, 69, 2), (8, 72, 4), (12, 74, 4),
+        (16, 77, 4), (20, 74, 2), (22, 72, 2), (24, 69, 6), (30, 67, 2),
+        (32, 69, 4), (36, 72, 4), (40, 74, 4), (44, 72, 4),
+        (48, 69, 8), (56, 67, 4), (60, 69, 4),
+    ]
+    for base in (8, 24):
+        _lead(m, bpm, [(s + base * 16, p, ln) for s, p, ln in hook if s < 64], kind="triangle", g=0.15, vib=True, pan=0.08)
+    x = _delay(m.stereo(), 60.0 / bpm * 0.75, amt=0.16)
+    return _final(x, music=True)
+
+
 # ---------------------------------------------------------------------------
 # Catalog / render
 # ---------------------------------------------------------------------------
@@ -764,7 +837,75 @@ ITEMS = [
     ("arc_music_3", arc_music_3, "Arcade music 3 — Chuo Midnight. F# minor, 128 BPM, ~60 s. Darker night-city groove, long bass, sparkling arps, sparse lead."),
     ("arc_music_4", arc_music_4, "Arcade music 4 — Honor Roll. C minor, 152 BPM, ~51 s. Punk-delinquent fifth stabs and a yelled hook. Instrumental, no voice."),
     ("arc_music_5", arc_music_5, "Arcade music 5 — Cabinet Thunder. G minor, 168 BPM, ~46 s. Final-round / tournament rush, four-on-the-floor, brass offbeats."),
+    ("arc_music_6", arc_music_6, "Arcade music 6 — Lotus Veil. D dorian, 136 BPM, ~56 s. NEW. Graceful mid-tempo blade theme: flowing arps, a lyrical lead, lighter drums. Written for Blue Lotus."),
 ]
+
+
+
+
+# Fighter theme map, keyed by fighter id (unchanged on v6568-hhsp; display names change).
+# ryo  Kaze Tenma / Tenma      arc_music_2 Foxfire Clash
+# aoi  Blue Lotus / Lotus      arc_music_6 Lotus Veil (new)
+# masa The Ronin / Ronin       arc_music_4 Honor Roll
+# nails Razor Rei / Masque     arc_music_3 Chuo Midnight
+# goda Iron Daimyo / Ironclad  arc_music_5 Cabinet Thunder
+# jin  Black Comet / Long Fang arc_music_1 Neon Turf
+FG_PACK = [
+    ("ryo", "arc_music_2", "fg_ryo", "Kaze Tenma / Tenma — Foxfire Clash (arc_music_2)"),
+    ("aoi", "arc_music_6", "fg_aoi", "Blue Lotus / Lotus — Lotus Veil (arc_music_6, new)"),
+    ("masa", "arc_music_4", "fg_masa", "The Ronin / Ronin — Honor Roll (arc_music_4)"),
+    ("nails", "arc_music_3", "fg_nails", "Razor Rei / Masque — Chuo Midnight (arc_music_3)"),
+    ("goda", "arc_music_5", "fg_goda", "Iron Daimyo / Ironclad — Cabinet Thunder (arc_music_5)"),
+    ("jin", "arc_music_1", "fg_jin", "Black Comet / Long Fang — Neon Turf (arc_music_1)"),
+]
+
+
+def pack_themes():
+    """Render loop-ready copies into music/fg_<id>.mp3 for AUDIO.music()."""
+    global PACK_LOOP
+    PACK_LOOP = True
+    musdir = os.path.join(ROOT, "music")
+    os.makedirs(musdir, exist_ok=True)
+    by_name = {name: fn for name, fn, desc in ITEMS}
+    infos = {}
+    for fid, src, dest, label in FG_PACK:
+        print("packing", dest, "from", src, flush=True)
+        x = by_name[src]()
+        wav = os.path.join(WAV, dest + "_loop.wav")
+        mp3 = os.path.join(musdir, dest + ".mp3")
+        write_wav(wav, x)
+        encode_mp3(wav, mp3, q=2)
+        infos[fid] = (dest, measure(wav), label)
+        print("  %s  %.2fs  %s" % (mp3, infos[fid][1]["dur"], label), flush=True)
+    PACK_LOOP = False
+    return infos
+
+
+def write_mapping(theme_infos=None):
+    """Append the fighter-id mapping to review and tools index.txt files."""
+    lines = [
+        "",
+        "# Shonen Showdown fighter themes (keyed by fighter id; v6568-hhsp keeps these ids",
+        "# and only renames the display names: Tenma, Lotus, Ronin, Masque, Ironclad, Long Fang).",
+        "# Play the player's chosen fighter theme during a match on the cabinet and the handheld.",
+    ]
+    for fid, src, dest, label in FG_PACK:
+        extra = ""
+        if theme_infos and fid in theme_infos:
+            extra = "  (loop-ready %s.mp3, %.1fs)" % (dest, theme_infos[fid][1]["dur"])
+        lines.append("# %s  %s.mp3  <- %s.mp3  %s%s" % (fid.ljust(5), dest, src, label, extra))
+    block = "\n".join(lines) + "\n"
+    for folder in (REVIEW, MP3_WT, os.path.dirname(WAV)):
+        path = os.path.join(folder, "index.txt")
+        prev = ""
+        if os.path.exists(path):
+            prev = open(path).read()
+            if "Shonen Showdown fighter themes" in prev:
+                prev = prev.split("# Shonen Showdown fighter themes")[0].rstrip() + "\n"
+        os.makedirs(folder, exist_ok=True)
+        with open(path, "w") as f:
+            f.write(prev + block)
+    return block
 
 
 def render_one(name, fn, desc):
@@ -797,20 +938,29 @@ def write_index(infos):
 
 
 def main():
+    global PACK_LOOP
     os.makedirs(WAV, exist_ok=True)
     os.makedirs(MP3_WT, exist_ok=True)
     os.makedirs(REVIEW, exist_ok=True)
-    only = set(sys.argv[1:]) if len(sys.argv) > 1 else None
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    do_pack = '--pack' in sys.argv[1:]
+    only = set(args) if args else None
     infos = {}
     for name, fn, desc in ITEMS:
         if only and name not in only and not any(name.startswith(x) for x in only):
             continue
         infos[name] = render_one(name, fn, desc)
-    if not only or len(infos) == len(ITEMS):
-        write_index(infos)
-        print("wrote index, %d files" % len(infos))
-    else:
-        print("partial run", list(infos))
+    if not only or (infos and (not only or all(any(n.startswith(x) or n == x for x in (only or [])) for n,_fn,_d in ITEMS if n in infos) and (not only or 'arc_music_6' in infos or len(infos) == len(ITEMS)))):
+        if not only or len(infos) == len(ITEMS):
+            write_index(infos)
+            print("wrote index, %d files" % len(infos))
+        else:
+            # keep prior index lines; still refresh mapping later
+            print("partial run", list(infos))
+    theme_infos = pack_themes() if do_pack else None
+    if do_pack or (infos and (not only or 'arc_music_6' in infos or len(infos) == len(ITEMS))):
+        write_mapping(theme_infos)
+        print("wrote fighter theme mapping")
 
 
 if __name__ == "__main__":

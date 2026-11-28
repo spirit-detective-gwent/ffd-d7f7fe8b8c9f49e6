@@ -24,3 +24,14 @@ arc_music_2.mp3  (48.4s, peak -2.2 dB)  Arcade music 2 — Foxfire Clash. A dori
 arc_music_3.mp3  (60.5s, peak -3.2 dB)  Arcade music 3 — Chuo Midnight. F# minor, 128 BPM, ~60 s. Darker night-city groove, long bass, sparkling arps, sparse lead.
 arc_music_4.mp3  (50.9s, peak -2.9 dB)  Arcade music 4 — Honor Roll. C minor, 152 BPM, ~51 s. Punk-delinquent fifth stabs and a yelled hook. Instrumental, no voice.
 arc_music_5.mp3  (46.1s, peak -3.0 dB)  Arcade music 5 — Cabinet Thunder. G minor, 168 BPM, ~46 s. Final-round / tournament rush, four-on-the-floor, brass offbeats.
+
+arc_music_6.mp3  (56.9s, peak -2.9 dB)  Arcade music 6 — Lotus Veil. D dorian, 136 BPM, ~57 s. NEW. Graceful mid-tempo blade theme: flowing eighth-note arps, a lyrical triangle lead, lighter drums. Written for Blue Lotus / Lotus.
+# Shonen Showdown fighter themes (keyed by fighter id; v6568-hhsp keeps these ids
+# and only renames the display names: Tenma, Lotus, Ronin, Masque, Ironclad, Long Fang).
+# Play the player's chosen fighter theme during a match on the cabinet and the handheld.
+# ryo    fg_ryo.mp3  <- arc_music_2.mp3  Kaze Tenma / Tenma — Foxfire Clash (arc_music_2)  (loop-ready fg_ryo.mp3, 48.4s)
+# aoi    fg_aoi.mp3  <- arc_music_6.mp3  Blue Lotus / Lotus — Lotus Veil (arc_music_6, new)  (loop-ready fg_aoi.mp3, 56.9s)
+# masa   fg_masa.mp3  <- arc_music_4.mp3  The Ronin / Ronin — Honor Roll (arc_music_4)  (loop-ready fg_masa.mp3, 50.9s)
+# nails  fg_nails.mp3  <- arc_music_3.mp3  Razor Rei / Masque — Chuo Midnight (arc_music_3)  (loop-ready fg_nails.mp3, 60.5s)
+# goda   fg_goda.mp3  <- arc_music_5.mp3  Iron Daimyo / Ironclad — Cabinet Thunder (arc_music_5)  (loop-ready fg_goda.mp3, 46.1s)
+# jin    fg_jin.mp3  <- arc_music_1.mp3  Black Comet / Long Fang — Neon Turf (arc_music_1)  (loop-ready fg_jin.mp3, 55.3s)
