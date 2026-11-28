@@ -229,7 +229,7 @@
     var g = cv.getContext('2d'); g.imageSmoothingEnabled = false; var s = Math.min(W0 / 390, H0 / 844), ox = (W0 - 390 * s) / 2, oy = (H0 - 844 * s) / 2;
     var plate = document.createElement('canvas'); plate.width = cv.width; plate.height = cv.height; var pq = plate.getContext('2d'); pq.setTransform(s, 0, 0, s, ox, oy); hhPaint(pq);
     var lo = document.createElement('canvas'); lo.width = SW; lo.height = SH; var lg = lo.getContext('2d');
-    var FB = A.K.fbuf ? A.K.fbuf(el, ox + SX * s, oy + SY * s, SW * s, SH * s, SW) : null; /* v6568-hhsp: one 2x LCD, cached fighters flushed onto it, no extra layer */
+    var FB = A.K.fbuf ? A.K.fbuf(el, ox + SX * s, oy + SY * s, SW * s, SH * s, SW) : null; /* v6568-hhsp: one 1x LCD (FB.R), cached fighters flushed onto it, no extra layer */
     if (FB) FB.bake = 'lcd';
     var DR = (FB && FB.R) || Math.min((typeof devicePixelRatio === 'number' && devicePixelRatio) || 1, 2);
     var scr = document.createElement('canvas'); scr.width = Math.max(1, Math.round(SW * DR)); scr.height = Math.max(1, Math.round(SH * DR));

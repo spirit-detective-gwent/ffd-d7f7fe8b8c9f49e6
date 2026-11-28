@@ -37,7 +37,8 @@
   K.fbuf = function (el, x, y, w, h, des) {
     /* v6568-hhsp: no extra composited layer. The host keeps a 1x scene buffer and a single min(dpr, 2) LCD
        canvas in the DOM. Fighters are queued as cached sprites and flushed onto that LCD after the 1x scene is upscaled. */
-    var R = Math.min((typeof devicePixelRatio === 'number' && devicePixelRatio) || 1, 2), cssK = w / des, k = cssK * R;
+    /* 1x LCD in the DOM: a min(dpr,2) 724x1000 LCD missed the +5 heat cap at 4x (~+32 to +39), dirty updates included. */
+    var R = 1, cssK = w / des, k = cssK * R;
     var F = { k: k, R: R, bake: null, g: null, c: null, origin: [0, 0], _q: [], _fn: null, _scr: null };
     F.pre = function () { F._q = []; };
     F.begin = function () {};
@@ -45,34 +46,11 @@
     F.post = function (fn) { F._fn = fn; };
     F.flush = function (dst, src) {
       var S = K.FSPR || { w: 200, h: 240, ox: 100, oy: 220 }, i, it, spr, Ft, sw, sh, q, dx, dy, sc;
-      var SW0 = K.SW || 362, SH0 = K.SH || 500, cw = dst.canvas.width, ch = dst.canvas.height, dirty = [], area = 0, full, x, y, w, h, ox, oy;
-      function add(x0, y0, w0, h0) {
-        x0 = Math.floor(x0); y0 = Math.floor(y0); w0 = Math.ceil(w0); h0 = Math.ceil(h0);
-        if (x0 < 0) { w0 += x0; x0 = 0; } if (y0 < 0) { h0 += y0; y0 = 0; }
-        if (x0 + w0 > SW0) w0 = SW0 - x0; if (y0 + h0 > SH0) h0 = SH0 - y0;
-        if (w0 > 0 && h0 > 0) { dirty.push([x0, y0, w0, h0]); area += w0 * h0; }
-      }
+      var cw = dst.canvas.width, ch = dst.canvas.height;
       dst.setTransform(1, 0, 0, 1, 0, 0); dst.imageSmoothingEnabled = false; dst.globalAlpha = 1;
-      add(0, 0, SW0, 72); add(0, SH0 - 48, SW0, 48);
-      if (F.bb) add(F.bb[0] - 8, F.bb[1] - 8, F.bb[2] + 16, F.bb[3] + 16);
-      for (i = 0; i < F._q.length; i++) {
-        it = F._q[i]; spr = it.spr; Ft = it.F; if (!spr) continue;
-        ox = Ft.x - (spr.ox || S.ox) + it.ox; oy = Ft.y - (spr.oy || S.oy);
-        add(ox - 8, oy - 8, (spr.dw || S.w) + 16, (spr.dh || S.h) + 16);
-      }
-      if (F._dr) { for (i = 0; i < F._dr.length; i++) add(F._dr[i][0], F._dr[i][1], F._dr[i][2], F._dr[i][3]); }
-      full = !F._on || !src || !src.width || area >= SW0 * SH0 * 0.62;
       dst.globalCompositeOperation = 'copy';
-      if (full) {
-        if (src && src.width) dst.drawImage(src, 0, 0, src.width, src.height, 0, 0, cw, ch);
-        else { dst.fillStyle = '#000'; dst.fillRect(0, 0, cw, ch); }
-        F._on = 1;
-      } else if (src && src.width) {
-        for (i = 0; i < dirty.length; i++) {
-          x = dirty[i][0]; y = dirty[i][1]; w = dirty[i][2]; h = dirty[i][3];
-          dst.drawImage(src, x, y, w, h, Math.round(x * R), Math.round(y * R), Math.round(w * R), Math.round(h * R));
-        }
-      }
+      if (src && src.width && src.height) dst.drawImage(src, 0, 0, src.width, src.height, 0, 0, cw, ch);
+      else { dst.fillStyle = '#000'; dst.fillRect(0, 0, cw, ch); }
       dst.globalCompositeOperation = 'source-over';
       if (F._q.length) {
         if (!F._scr) F._scr = document.createElement('canvas');
@@ -87,7 +65,7 @@
           dst.globalCompositeOperation = 'source-over'; dst.drawImage(sc, 0, 0, sw, sh, dx, dy, sw, sh);
         }
       }
-      F._dr = dirty; F._fn = null;
+      F._fn = null;
     };
     F.px = function () { return [0, 0, 0, 0]; };
     F.kill = function () { F._q = []; if (F._scr) { F._scr.width = F._scr.height = 0; F._scr = null; } };
