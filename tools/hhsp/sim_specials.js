@@ -12,8 +12,8 @@ const fs = require('fs'), path = require('path');
 const FJ = path.resolve(process.argv[2]), N = +process.argv[3] || 300; let seed = +process.argv[4] || 12345;
 function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; } Math.random = rnd;
 const R = path.resolve(__dirname, '../..');
-eval(fs.readFileSync(R + '/tools/s2/s2arc_cab.js', 'utf8')); eval(fs.readFileSync(FJ, 'utf8'));
-const A = window.FFF_S2ARC, K = A.K; if (process.env.SUDM && A.SUDM) { const o = JSON.parse(process.env.SUDM); ['gain', 'blk', 'blv', 'pl'].forEach(q => { if (o[q] != null) { A.SU_GAIN[q === 'gain' ? 'k' : q] = o[q]; delete o[q]; } }); Object.assign(A.SUDM, o); } K.tone = () => {}; K.drum = () => {};
+eval(fs.readFileSync(R + '/tools/s2/s2arc_cab.js', 'utf8')); let SRC = fs.readFileSync(FJ, 'utf8'); if (process.env.SRC) for (const [x, y] of JSON.parse(process.env.SRC[0] === '@' ? fs.readFileSync(process.env.SRC.slice(1), 'utf8') : process.env.SRC)) { if (SRC.indexOf(x) < 0) throw new Error('SRC miss: ' + x); SRC = SRC.split(x).join(y); } eval(SRC); /* SRC = [[find, replace], ...] experiments */
+const A = window.FFF_S2ARC, K = A.K; if (process.env.SUDM && A.SUDM) { const o = JSON.parse(process.env.SUDM); ['gain', 'blk', 'blv', 'pl'].forEach(q => { if (o[q] != null) { A.SU_GAIN[q === 'gain' ? 'k' : q] = o[q]; delete o[q]; } }); Object.assign(A.SUDM, o); } K.tone = () => {}; if (process.env.STY) { const o = JSON.parse(process.env.STY); for (const k in o) Object.assign(A.FIGHT_CAST[k].sty, o[k]); } if (process.env.AIG && A.AIG) Object.assign(A.AIG, JSON.parse(process.env.AIG)); K.drum = () => {}; if (process.env.MU && A.MU) { const o = JSON.parse(process.env.MU); for (const st in o) A.MU[st] = o[st]; }
 const CHL = { sota: ['aoi', 1], rin: ['masa', 1.25], kaito: ['nails', 1.5], haru: ['goda', 1.75], yuto: ['ryo', 2], glitch: ['jin', 2, 'e'] };
 const FIG = ['ryo', 'aoi', 'goda', 'nails', 'masa', 'jin'];
 function boost(st) { const k = Math.max(0, st - 1), a = Math.min(k, 4), b = Math.max(0, k - 4); return { k: 1 + 0.06 * a + 0.03 * b, h: 1 + 0.06 * a + 0.03 * b, s: 1 + 0.04 * a + 0.02 * b }; } /* = v6568-hhch2 hhBoost (identical to live up to 5) */
@@ -57,7 +57,7 @@ for (const id in CHL) { if (process.env.ONLY && process.env.ONLY.split(',').inde
   for (let i = 0; i < N; i++) { const r = match('ryo', f, st, dbl, 'pl'); w += r.w; sup += r.sup; rs += r.rounds; ts += r.tsum; }
   for (let i = 0; i < N; i++) mw += match('ryo', f, st, dbl, 'mash').w;
   const per = Math.max(1, Math.round(N / 5));
-  FIG.filter(x => x !== f).forEach(o => { for (let i = 0; i < per; i++) { const r = match(o, f, st, dbl, 'cc', st); cw += 1 - r.w; cn++; } });
+  if (!process.env.NOCC) FIG.filter(x => x !== f).forEach(o => { for (let i = 0; i < per; i++) { const r = match(o, f, st, dbl, 'cc', st); cw += 1 - r.w; cn++; } });
   out[id] = { foe: f, st, pl: +(100 * w / N).toFixed(1), mash: +(100 * mw / N).toFixed(1), cc: +(100 * cw / cn).toFixed(1), ttk: +(ts / Math.max(1, rs)).toFixed(1), sup: +(sup / N).toFixed(2) };
 }
 console.log(JSON.stringify(out)); if (process.env.SU) console.log(JSON.stringify(SU));

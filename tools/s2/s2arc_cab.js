@@ -31,6 +31,18 @@
      the 55 fps gate at 4x throttle (23-35 fps, CPU pegged). Design 1x is the
      same path that already cleared 55 fps at dpr 1; phones are dpr 3, so this
      is the release raster size. */
+  /* v6568-hhsp (Erik t693u) exception: the FIGHTER BUFFER. Only the two fighters + hit FX are drawn at min(dpr, 2), on a transparent canvas laid over
+     the screen, and only inside their bounding box (cleared and redrawn each frame inside the frame the cabinet / handheld already runs).
+     The 1x screen above stays the release raster. K.fbuf(el, x, y, w, h, designW) -> { g, k, bb, pre(), post(fn(q, pxRect, F)), mask(pxRect), kill() } */
+  K.fbuf = function (el, x, y, w, h, des) { var R = Math.min((typeof devicePixelRatio === 'number' && devicePixelRatio) || 1, 2), c = document.createElement('canvas'), m = document.createElement('canvas'), mq = m.getContext('2d');
+    c.width = Math.round(w * R); c.height = Math.round(h * R); c.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;pointer-events:none'; el.appendChild(c);
+    var q = c.getContext('2d'), prev = null, F = { g: q, k: (w / des) * R, R: R, bb: null, c: c };
+    F.pre = function () { if (prev) { q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(prev[0] - 2, prev[1] - 2, prev[2] + 4, prev[3] + 4); prev = null; } F.bb = null; };
+    F.px = function (bb) { var X = Math.max(0, Math.floor(bb[0] * F.k)), Y = Math.max(0, Math.floor(bb[1] * F.k)); return [X, Y, Math.max(0, Math.min(c.width, Math.ceil((bb[0] + bb[2]) * F.k)) - X), Math.max(0, Math.min(c.height, Math.ceil((bb[1] + bb[3]) * F.k)) - Y)]; };
+    F.post = function (fn) { if (!F.bb) return; var r = F.px(F.bb); prev = r; if (fn && r[2] > 0 && r[3] > 0) { q.save(); q.setTransform(1, 0, 0, 1, 0, 0); q.beginPath(); q.rect(r[0], r[1], r[2], r[3]); q.clip(); fn(q, r, F); q.restore(); } F.bb = null; };
+    F.mask = function (r) { if (m.width < r[2] || m.height < r[3]) { m.width = Math.max(m.width, r[2]); m.height = Math.max(m.height, r[3]); } mq.globalCompositeOperation = 'copy'; mq.drawImage(c, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); return m; };
+    F.kill = function () { c.width = c.height = 0; m.width = m.height = 0; if (c.parentNode) c.parentNode.removeChild(c); };
+    return F; };
   K.layer = function (w, h, fn) { var c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); var g = c.getContext('2d'); fn(g); c.lw = w; c.lh = h; return c; };
   K.blit = function (g, c, x, y) { g.drawImage(c, x, y, c.lw, c.lh); };
 
@@ -138,6 +150,7 @@
     paintCab(p, C, Hd);
     /* Fixed 1x game buffer (design SW x SH). Games always paint here; one nearest-neighbor blit goes to the display each frame. */
     var scr = document.createElement('canvas'); scr.width = SW; scr.height = SH; var sg = scr.getContext('2d');
+    var FB = id === 'fighter' && K.fbuf ? K.fbuf(el, ox + SX * s, SY * s, SW * s, SH * s, SW) : null; /* v6568-hhsp: crisp fighters */
     G.in = G.in || {}; var PN = G.panel || { btns: [] };
     ev('world:s2arc:cab:open:' + id);
     var stopB = btnEl(el, 'x', 'Leave', function () { kill(true); });
@@ -214,7 +227,7 @@
       document.removeEventListener('keydown', kd); document.removeEventListener('keyup', ku);
       cv.c.removeEventListener('pointerdown', onDown); cv.c.removeEventListener('pointermove', onMove); cv.c.removeEventListener('pointerup', onUp); cv.c.removeEventListener('pointercancel', onUp);
       try { if (G.dispose) G.dispose(); } catch (eD) {}
-      plate.width = plate.height = 0; scr.width = scr.height = 0; cv.c.width = cv.c.height = 0;
+      plate.width = plate.height = 0; scr.width = scr.height = 0; cv.c.width = cv.c.height = 0; if (FB) FB.kill();
       if (quit) { ev('world:s2arc:cab:end:' + id + ':0:0:quit'); closeCab(); if (!res && opts.onClose) opts.onClose({ id: id, score: 0, tier: 0, quit: true }, false); return; }
       closeCab();
     }
@@ -307,8 +320,10 @@
       /* draw: cached plate + one scaled blit of the 1x game buffer, then the live control deck */
       g.setTransform(cv.d, 0, 0, cv.d, 0, 0); g.drawImage(plate, 0, 0, W0, H0);
       sg.setTransform(1, 0, 0, 1, 0, 0); sg.fillStyle = '#000'; sg.fillRect(0, 0, SW, SH);
-      if (st === 'play' || st === 'intro' || st === 'clear' || st === 'cont' || st === 'over' || st === 'win') { G.draw(sg, t); if (G.hud !== false) hud(sg); }
+      if (FB) FB.pre();
+      if (st === 'play' || st === 'intro' || st === 'clear' || st === 'cont' || st === 'over' || st === 'win') { G.draw(sg, t, st === 'play' ? FB : null); if (G.hud !== false) hud(sg); }
       drawMeta(sg); K.blit(sg, crt(), 0, 0);
+      if (FB) FB.post(function (q, r, F) { var c0 = crt(), k = F.k; q.globalCompositeOperation = 'source-atop'; q.drawImage(c0, r[0] / k, r[1] / k, r[2] / k, r[3] / k, r[0], r[1], r[2], r[3]); }); /* scanlines on the fighters too */
       g.setTransform(cv.d * s, 0, 0, cv.d * s, (ox + SX * s) * cv.d, SY * s * cv.d);
       g.imageSmoothingEnabled = false;
       g.drawImage(scr, 0, 0, SW, SH);

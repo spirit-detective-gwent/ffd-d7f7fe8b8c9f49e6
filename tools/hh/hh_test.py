@@ -141,6 +141,8 @@ async def main():
         mt = await J(pg, "JSON.stringify({t:W.ptab, cls:document.getElementById('wpause').className, tabs:[...document.querySelectorAll('#wpause .ph-tabs button')].map(function(b){return b.textContent}), f:document.querySelectorAll('#wpause .hh-f').length, cpu:!!document.querySelector('[data-hh=cpu]')})")
         ok('menu: Handheld tab with Play / Rivals / Cheats, 6 fighter cards, VS CPU', mt['t'] == 'hh' and 'hh' in mt['cls'] and len(mt['tabs']) == 3 and mt['f'] == 6 and mt['cpu'], mt)
         await pg.screenshot(path=SHOTS + '/04_menu_handheld_tab.png')
+        fu = await J(pg, "JSON.stringify({unl:SAVE.hh.unl, lk:document.querySelectorAll('#wpause .hh-f.lock').length, pk:[...document.querySelectorAll('#wpause .hh-f em.pk')].map(function(e){return e.textContent})})")
+        ok('v6568-hhsp: all 6 fighters unlocked from the start (save migrated), no locked cards, a star perk line on each card', all(fu['unl'].get(k) for k in ['ryo', 'aoi', 'masa', 'nails', 'goda', 'jin']) and fu['unl'].get('allv') and fu['lk'] == 0 and len(fu['pk']) == 6 and all('\u2605' in x for x in fu['pk']), fu)
         await tap_btn(pg, '#wpause .ph-tabs button', 'Rivals'); await pg.wait_for_timeout(600); await pg.screenshot(path=SHOTS + '/04b_menu_rivals.png')
         rv = await J(pg, "document.querySelectorAll('#wpause .hh-r').length"); ok('rivals list: 6 rows', rv == 6, rv)
         # VS CPU from the menu, then back to the menu
@@ -217,9 +219,9 @@ async def main():
         ok('handheld cfg: Blue Lotus \u26051, AI level 0, Kaze \u26051', r1.get('cfg', {}).get('foe') == 'aoi' and r1['cfg']['lv'] == 0 and r1['cfg']['me'] == 'ryo', r1.get('cfg'))
         lows = [hhStrip(x[0][1]) for x in []] if False else None
         ok('mid-match: one short overlay line on low HP', bool(r1.get('mid')), r1.get('mid'))
-        ok('first win: +\u00bc\u2605 and Blue Lotus unlocked', '+\u00bc\u2605 KAZE TENMA' in r1['res']['lines'] and 'NEW FIGHTER: BLUE LOTUS' in r1['res']['lines'], r1['res'])
+        ok('first win: +\u00bc\u2605 (v6568-hhsp: no fighter unlock line, all six start unlocked)', '+\u00bc\u2605 KAZE TENMA' in r1['res']['lines'] and not any('NEW FIGHTER' in l for l in r1['res']['lines']), r1['res'])
         hs = await J(pg, "JSON.stringify(SAVE.hh)")
-        ok('save: beat sota, ryo 1 quarter, aoi unlocked, first-win pool used', hs['beat'].get('sota') and hs['qs'].get('ryo') == 1 and hs['unl'].get('aoi') and any(k.endswith(':first') for k in hs['bp']), hs)
+        ok('save: beat sota, ryo 1 quarter, aoi still unlocked, first-win pool used', hs['beat'].get('sota') and hs['qs'].get('ryo') == 1 and hs['unl'].get('aoi') and any(k.endswith(':first') for k in hs['bp']), hs)
         jd = await J(pg, "JSON.stringify(sideRows('done').map(function(r){return r.id}))"); ok('Journal: quest complete after beating Sota', 'hh_q' in jd, jd)
         await world_ok(pg, 'after a challenger match')
         # rematch + loss
@@ -227,7 +229,7 @@ async def main():
         y1 = await J(pg, "SAVE.items|0"); ok('rematch win with no bet: no free payout (v6567), no star, Sota keeps his money', y1 == y0 and (await J(pg, "SAVE.hh.qs.ryo")) == 1 and (await J(pg, "FFF_HH.purse.money('sota')")) == 12 and any('NO BET' in l for l in r2['res']['lines']), [y0, y1, r2.get('res')])
         bp = await J(pg, "JSON.stringify(SAVE.hh.bp)"); ok('rematch win uses the rematch pool', any(k.endswith(':rematch') for k in bp), bp)
         r3 = await challenge(pg, 'rin', False); ok('loss: no reward, loss pool, rin still new', not (await J(pg, "!!SAVE.hh.beat.rin")) and any(k.endswith(':loss') for k in (await J(pg, "JSON.stringify(SAVE.hh.bp)"))), r3.get('res'))
-        r4 = await challenge(pg, 'rin', True); ok('Rin: The Ronin unlocked, CPU \u26051\u00bc', (await J(pg, "!!SAVE.hh.unl.masa")) and abs(r4['cfg']['lv'] - 0.4) < 1e-6, r4.get('cfg'))
+        r4 = await challenge(pg, 'rin', True); ok('Rin: The Ronin (unlocked from the start), CPU \u26051\u00bc', (await J(pg, "!!SAVE.hh.unl.masa")) and abs(r4['cfg']['lv'] - 0.4) < 1e-6, r4.get('cfg'))
         # ---------- v6567-hh: gold marker stays after a win ----------
         await to_talk(pg, 'sota')
         mk2 = await J(pg, "JSON.stringify([...document.querySelectorAll('#wtags .wtag.vs')].map(function(e){return [e.dataset.k,!!e.querySelector('.vsi')]}))")
@@ -344,9 +346,9 @@ async def main():
         ok('Glitch K\u014dno: gold marker once the other five are beaten', gm and 'vs' in gm[0], gm)
         await pg.screenshot(path=SHOTS + '/11_glitch_kono.png')
         rg = await challenge(pg, 'glitch', True)
-        ok('Glitch match: Black Comet, \u26052, his hidden DOUBLE SHOT', rg.get('cfg', {}).get('foe') == 'jin' and 'e' in rg['cfg']['dbl'] and abs(rg['cfg']['lv'] - 1.6) < 1e-6, rg.get('cfg'))
+        ok('Glitch match: Long Fang, \u26052, his hidden DOUBLE SHOT', rg.get('cfg', {}).get('foe') == 'jin' and 'e' in rg['cfg']['dbl'] and abs(rg['cfg']['lv'] - 1.6) < 1e-6, rg.get('cfg'))
         gs = await J(pg, "JSON.stringify(SAVE.hh)")
-        ok('Glitch win: DOUBLE SHOT in the pocket (on), Black Comet, a lead', gs['cheats'].get('dbl') and gs['cOn'] == 'dbl' and gs['unl'].get('jin') and gs['lead'], gs)
+        ok('Glitch win: DOUBLE SHOT in the pocket (on), Long Fang, a lead', gs['cheats'].get('dbl') and gs['cOn'] == 'dbl' and gs['unl'].get('jin') and gs['lead'], gs)
         lj = await J(pg, "JSON.stringify(sideRows('active').map(function(r){return r.id}))"); ok('Journal: arcade tournament lead', 'hh_lead' in lj, lj)
         await J(pg, "W.hhTab='cht';pause('hh');1"); await pg.wait_for_timeout(800); await pg.screenshot(path=SHOTS + '/12_cheat_pocket.png')
         cc = await J(pg, "JSON.stringify({on:!!document.querySelector('#wpause .hh-c.on'), lk:document.querySelectorAll('#wpause .hh-c.lk').length})"); ok('cheat pocket: DOUBLE SHOT card on + 3 locked', cc['on'] and cc['lk'] == 3, cc)

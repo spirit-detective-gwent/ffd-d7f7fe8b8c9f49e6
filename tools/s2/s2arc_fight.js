@@ -25,11 +25,11 @@
     aoi: { n: 'BLUE LOTUS', full: 'Star of \u201cShrine Maiden Blitz\u201d', hp: 95, spd: 100, w: 0.9, slim: 0.95, skin: '#f0c8a8', hair: '#121018', top: '#1e1e28', top2: '#2a2a36', shirt: '#1e1e28', pants: '#1a1c2a', shoe: '#2a2a34', trim: '#3a8ae8', wrap: '#c8d4e8', shin: '#c8d4e8', waist: 0.8, style: 'ninja', hd: 'ninja', aura: '120,220,255',
       mv: { p: ['Palm', 4], k: ['High Kick', 8], sp: ['Lotus Shadow Step', 9, 'shadow'], spf: ['Ofuda Toss', 7, 'proj'], spu: ['Crescent Kick', 10, 'rise'], su: ['Kagura Storm', 28, 'storm'] }, role: 'FAST COMBOS', sty: { seq: 'pppk', pP: 'p_palm', kP: 'k_high', pS: 0.85, kS: 0.9, nr: 0.85 }, stage: 'shrine', where: 'Fox shrine steps' },
     goda: { n: 'IRONCLAD', full: 'Heavy of \u201cSteel Shogun 3\u201d', hp: 118, spd: 68, w: 1.35, skin: '#e0b088', hair: '#14101a', top: '#5a626e', top2: '#8a929e', shirt: '#2a2a30', pants: '#3a3e48', shoe: '#22252c', trim: '#5ad8ff', arm: '#a8b0bc', arm2: '#4a505c', fist: '#c0c8d2', mech: 1, pad: 1.2, padCol: '#8a929e', waist: 0.95, style: 'cyborg', hd: 'visor', aura: '255,160,90',
-      mv: { p: ['Iron Jab', 6], k: ['Piston Kick', 12], sp: ['Titan Slam', 15, 'titan'], spf: ['Rocket Charge', 13, 'dash'], spu: ['Hydraulic Lift', 12, 'rise'], su: ['Steam Press', 34, 'press'] }, role: 'HEAVY \u00b7 HARD TO STAGGER', sty: { seq: 'pk', pP: 'p_hammer', kP: 'k_stomp', tm: [1.25, 1.15, 1.12], po: 0.6 }, stage: 'boiler', where: 'Boiler room \u00b7 Kitsune-no-Yu' },
+      mv: { p: ['Iron Jab', 6], k: ['Piston Kick', 12], sp: ['Titan Slam', 15, 'titan'], spf: ['Rocket Charge', 13, 'dash'], spu: ['Hydraulic Lift', 12, 'rise'], su: ['Steam Press', 34, 'press'] }, role: 'HEAVY \u00b7 HARD TO STAGGER', sty: { seq: 'pk', pP: 'p_hammer', kP: 'k_stomp', tm: [1.25, 1.15, 1.12], po: 0.75 }, stage: 'boiler', where: 'Boiler room \u00b7 Kitsune-no-Yu' },
     nails: { n: 'MASQUE', full: 'Masked duelist of \u201cAlley Kings\u201d', hp: 88, spd: 96, w: 0.95, slim: 0.88, skin: '#d8a07a', hair: '#141018', top: '#d8a07a', top2: '#d8a07a', shirt: '#d8a07a', pants: '#1a1a20', shoe: '#121214', trim: '#8a3cb8', arm: '#d8a07a', waist: 0.74, wideLeg: 1.1, style: 'masque', hd: 'masque', aura: '180,90,255',
-      mv: { p: ['Needle Jab', 4], k: ['Long Kick', 8], sp: ['Crimson Lunge', 11, 'lunge'], spf: ['Sash Whip', 10, 'chain'], spu: ['Moon Rise', 10, 'rise'], su: ['Delinquent\u2019s Honor', 30, 'honor'] }, role: 'LONG POKES \u00b7 LOW HP', sty: { seq: 'ppk', pP: 'p_fence', kP: 'k_side', pR: 52, kR: 84 }, stage: 'alley', where: 'Kitsune alley \u00b7 Punks\u2019 wall' },
+      mv: { p: ['Needle Jab', 5], k: ['Long Kick', 9], sp: ['Crimson Lunge', 11, 'lunge'], spf: ['Sash Whip', 10, 'chain'], spu: ['Moon Rise', 10, 'rise'], su: ['Delinquent\u2019s Honor', 30, 'honor'] }, role: 'LONG POKES \u00b7 LOW HP', sty: { seq: 'ppk', pP: 'p_fence', kP: 'k_side', pR: 52, kR: 84 }, stage: 'alley', where: 'Kitsune alley \u00b7 Punks\u2019 wall' },
     masa: { n: 'THE RONIN', full: 'Drifter of \u201cSteel Ronin\u201d', hp: 110, spd: 78, w: 1.18, skin: '#d8a078', hair: '#1a1410', top: '#55607a', top2: '#46506a', shirt: '#8a7a5a', pants: '#5c544c', shoe: '#c8a070', sandal: 1, trim: '#d4b06a', sleeve: 1.7, wideLeg: 1.35, waist: 0.92, style: 'kimono', hd: 'kasa', aura: '255,200,60',
-      mv: { p: ['Long Jab', 5], k: ['Push Kick', 11], sp: ['Iai Counter', 13, 'iai'], spf: ['Kasa Toss', 8, 'proj'], spu: ['Rising Knee', 11, 'rise'], su: ['Shutter Drop', 32, 'shutter'] }, role: 'COUNTER \u00b7 REACH', sty: { seq: 'pk', pP: 'p_long', kP: 'k_push', pR: 50, kR: 66, kS: 1.2 }, stage: 'depot', where: 'Freight depot \u00b7 the shutter' },
+      mv: { p: ['Long Jab', 5], k: ['Push Kick', 10], sp: ['Iai Counter', 13, 'iai'], spf: ['Kasa Toss', 8, 'proj'], spu: ['Rising Knee', 11, 'rise'], su: ['Shutter Drop', 32, 'shutter'] }, role: 'COUNTER \u00b7 REACH', sty: { seq: 'pk', pP: 'p_long', kP: 'k_push', pR: 50, kR: 66, kS: 1.2 }, stage: 'depot', where: 'Freight depot \u00b7 the shutter' },
     jin: { n: 'LONG FANG', full: 'Kung fu star of \u201cNeon Fang\u201d', hp: 96, spd: 114, w: 0.95, slim: 0.9, skin: '#e8c0a0', hair: '#121418', top: '#f0ece0', top2: '#f0ece0', shirt: '#f0ece0', pants: '#18181c', shoe: '#ecebe4', trim: '#2a2a30', arm: '#e8c0a0', pad: 1.1, padCol: '#f0ece0', waist: 0.8, style: 'mandarin', hd: 'fang', aura: '120,255,80',
       mv: { p: ['Quick Jab', 3], k: ['Spin Kick', 7], sp: ['Dragon Flurry', 10, 'flurry'], spf: ['Neon Palm', 7, 'proj'], spu: ['Rising Dragon', 10, 'rise'], su: ['High Score', 32, 'comet'] }, role: 'FASTEST \u00b7 CHAIN TAPS', sty: { seq: 'ppppk', pP: 'p', alt: 'p_alt', kP: 'k_spin', tm: [0.85, 0.9] }, stage: 'prize', where: 'Neon Game Center \u00b7 prize room' }
   };
@@ -37,8 +37,11 @@
   /* v6568-hhsp: what each fighter's SUPER does (move list, VS screen) */
   var SUDESC = { fox: 'RUSH', storm: 'WHIRLWIND', press: 'GRAB', honor: 'COUNTER', shutter: 'DROP', comet: 'UPPERCUT', rush: 'RUSH', drop: 'DROP' };
   /* v6568-hhsp: super damage scale per kind (tuned with tools/hhsp/sim_specials.js so each challenger's win rates stay where they were) */
-  var SUDM = { fox: 1, storm: 1, press: 1, honor: 1, shutter: 1, comet: 1 };
+  var SUDM = { fox: 1, storm: 1, press: 0.8, honor: 1, shutter: 1, comet: 1 };
   /* v6568-hhsp: the supers land far more often than the old shared rush did, so the bar fills slower (meter gain x k): about one SUPER per fighter per round */
+  /* v6568-hhsp: CPU tuning. aiSp: SPECIAL use grows from lv0 to lv (reactive use from rl0), w = per fighter weight; poh = share of Ironclad's poise taken off
+     hitstun; lo = per fighter AI level offset when the CPU faces YOU (not CPU vs CPU), tuned by tools/hhsp/tune_ch1.js so each Chapter 1 challenger plays like live */
+  var AIG = { lv0: 1, rl0: 2, lv: 4, k: 1, mid: 0, poh: 0.15, w: { ryo: 1, aoi: 1, goda: 1, nails: 1, masa: 1, jin: 1 }, lo: { ryo: 0, aoi: 0, goda: 0, nails: 0, masa: 0, jin: 0 } }; A.AIG = AIG;
   var SU_GAIN = { k: 0.5, blk: 0.3, blv: 0.05, pl: 1 }; /* blk: CPU guards on the super flash (+0.12 per AI level); pl: your supers' damage scale */
   /* v6568-hhsp (Erik t695u): STAR PERKS. One visible perk per star, per style. Stars 2-5 each carry one full step of power, stars 6-10 half a step
    * (matches the v6568-hhch2 10-star cap: +6/6/4% stats per star to 5, half that to 10). Every fighter's tier N is worth the same: the style
@@ -48,8 +51,8 @@
   var P0 = { dm: 0, sd: 0, ud: 0, mg: 0, ah: 0, iv: 0, iw: 0, rc: 0, sp: 0, hp: 0, ch: 0, po: 0 };
   function T6(id) { var N = { ryo: ['Tailwind', 'Fox Fire+', 'Steady', 'Spirit Flow', 'Hero\u2019s Edge'], aoi: ['Quick Feet', 'Ofuda+', 'Focus', 'Steady', 'Blossom'], masa: ['Wanderer', 'Calm', 'Long Reach', 'Edge+', 'Ronin\u2019s Path'],
       nails: ['Footwork', 'Lunge+', 'Grit', 'Flow', 'Final Point'], goda: ['Servo', 'Quake', 'Hull', 'Reactor', 'Overdrive'], jin: ['Light Step', 'Flurry+', 'Breath', 'Steady', 'Dragon\u2019s Edge'] }[id];
-    var M = { ryo: [{ sp: 0.03 }, { sd: 0.06 }, { hp: 0.03 }, { mg: 0.05 }, { dm: 0.04 }], aoi: [{ sp: 0.03 }, { sd: 0.06 }, { mg: 0.05 }, { hp: 0.03 }, { dm: 0.04 }], masa: [{ hp: 0.03 }, { mg: 0.05 }, { rc: 3 }, { sd: 0.06 }, { dm: 0.04 }],
-      nails: [{ sp: 0.03 }, { sd: 0.06 }, { hp: 0.03 }, { mg: 0.05 }, { dm: 0.04 }], goda: [{ sp: 0.03 }, { sd: 0.06 }, { hp: 0.03 }, { mg: 0.05 }, { dm: 0.04 }], jin: [{ sp: 0.03 }, { sd: 0.06 }, { mg: 0.05 }, { hp: 0.03 }, { dm: 0.04 }] }[id];
+    var M = { ryo: [{ sp: 0.03 }, { sd: 0.06 }, { hp: 0.03 }, { mg: 0.06 }, { dm: 0.04 }], aoi: [{ sp: 0.03 }, { sd: 0.06 }, { mg: 0.06 }, { hp: 0.03 }, { dm: 0.04 }], masa: [{ hp: 0.03 }, { mg: 0.06 }, { rc: 3 }, { sd: 0.06 }, { dm: 0.04 }],
+      nails: [{ sp: 0.03 }, { sd: 0.06 }, { hp: 0.03 }, { mg: 0.06 }, { dm: 0.04 }], goda: [{ sp: 0.03 }, { sd: 0.06 }, { hp: 0.03 }, { mg: 0.06 }, { dm: 0.04 }], jin: [{ sp: 0.03 }, { sd: 0.06 }, { mg: 0.06 }, { hp: 0.03 }, { dm: 0.04 }] }[id];
     return M.map(function (m, i) { return [N[i], pkTxt(m), m]; }); }
   function pkTxt(m) { var k = Object.keys(m)[0], v = m[k], pc = Math.round(v * 100) + '%';
     return { dm: 'Punches & kicks +' + pc + ' damage', sd: 'Specials +' + pc + ' damage', ud: 'Super +' + pc + ' damage', mg: 'Super bar fills ' + pc + ' faster', ah: 'Special shrugs off ' + v + ' more hit' + (v > 1 ? 's' : ''),
@@ -64,6 +67,15 @@
   var PERKS = {}; Object.keys(PK2).forEach(function (id) { PERKS[id] = PK2[id].map(function (q) { return [q[0], pkTxt(q[1]), q[1]]; }).concat(T6(id)); }); /* PERKS[id][i] = perk at star i + 2 */
   function perkOf(id, st) { var o = {}, q, L = PERKS[id] || [], n = Math.max(1, Math.min(10, Math.floor(st || 1))); for (q in P0) o[q] = 0;
     for (var i = 2; i <= n; i++) { var e = L[i - 2]; if (e) for (q in e[2]) o[q] += e[2][q]; } o.st = n; o.last = n > 1 && L[n - 2] ? L[n - 2][0] : ''; return o; }
+  /* v6568-hhsp: balance scale per fighter (HP, all damage, walk speed), tuned with tools/hhsp/tune.js so every pair is 45-55 at stars 1 / 3 / 5 / 10 */
+  /* v6568-hhsp: MATCHUP TRIM. The perks are an equal budget per tier, but six different styles still have rock-paper-scissors matchups (armor vs
+     pokes, speed vs armor...). MU[star]['a>b'] = x trims damage in that pairing only: a deals x e^x to b, b deals x e^-x to a (|x| <= 0.35).
+     Tuned by tools/hhsp/tune.js (sim: every pair 45-55 % at stars 1 / 3 / 5 / 10), linear between anchors; the handheld uses the two fighters' mean star. */
+  var MU = { 1: {}, 3: {}, 5: {}, 10: {} };
+  function muOf(a, b, st) { if (a === b) return 1; st = Math.max(1, Math.min(10, st || 1)); var ks = [1, 3, 5, 10], i = 0; while (i < 2 && st > ks[i + 1]) i++;
+    var f = (st - ks[i]) / (ks[i + 1] - ks[i]); function x(s) { var M = MU[s] || {}; return M[a + '>' + b] != null ? M[a + '>' + b] : M[b + '>' + a] != null ? -M[b + '>' + a] : 0; }
+    return Math.exp(Math.max(-0.35, Math.min(0.35, x(ks[i]) + (x(ks[i + 1]) - x(ks[i])) * f))); }
+  A.MU = MU; A.muOf = muOf;
   A.FIGHT_CAST = CH; A.SUDESC = SUDESC; A.SUDM = SUDM; A.SU_GAIN = SU_GAIN; A.PERKS = PERKS; A.perkOf = perkOf;
 
   A.GAMES.fighter = function (K, C) {
@@ -261,7 +273,7 @@
       g.fillStyle = 'rgba(0,0,0,.45)'; for (var cr = 0; cr < 10; cr++) { var cx = 10 + cr * 38 + (cr % 2) * 8; ell(g, cx, GY - 46, 9, 10, 'rgba(0,0,0,.45)', 0); rr(g, cx - 13, GY - 36, 26, 40, 8, 'rgba(0,0,0,.45)', 0); }
       g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, GY, SW, 4); }); return bgL[k]; }
     /* ---------- fighters ---------- */
-    function mk(id, x, face, ai) { var c = CH[id]; return { id: id, c: c, x: x, y: GY, vx: 0, vy: 0, face: face, hp: c.hp, max: c.hp, meter: 0, st: 'idle', stT: 0, mv: null, pose: POSE.idle, flash: 0, crouch: false, ai: ai, aiT: 0, want: {}, inv: 0, air: false, hitDone: false, rushN: 0, cancel: 0 }; }
+    function mk(id, x, face, ai) { var c = CH[id]; return { id: id, mu: 1, c: c, x: x, y: GY, vx: 0, vy: 0, face: face, hp: c.hp, max: c.hp, meter: 0, st: 'idle', stT: 0, mv: null, pose: POSE.idle, flash: 0, crouch: false, ai: ai, aiT: 0, want: {}, inv: 0, air: false, hitDone: false, rushN: 0, cancel: 0 }; }
     var MV = { /* timing: s = startup, a = active, r = recovery, reach, lvl, hs = hitstun, bs = blockstun, kb */
       p: { pose: 'p', s: 0.05, a: 0.08, r: 0.12, reach: 40, lvl: 'mid', hs: 0.24, bs: 0.14, kb: 60 },
       k: { pose: 'k', s: 0.11, a: 0.1, r: 0.24, reach: 56, lvl: 'mid', hs: 0.34, bs: 0.2, kb: 140 },
@@ -287,7 +299,7 @@
       thr: { pose: 'p', s: 0.07, a: 0.06, r: 0.42, reach: 26, lvl: 'throw', hs: 0.4, bs: 0, kb: 220, kd: 1 }, /* v6566-shonen: AI grab, beats auto-block */
       /* v6568-hhsp (Erik t696u): one unique SPECIAL per fighter (tap SPECIAL / B), hard to interrupt. ah = hits it shrugs off (half damage, no flinch)
          during startup + active; inv = strike / shot invulnerable from the start; pinv = walks through shots. Throws beat all of them. Recovery stays punishable. */
-      gale: { pose: 'gale', s: 0.12, a: 0.22, r: 0.32, reach: 40, lvl: 'mid', hs: 0.4, bs: 0.22, kb: 160, vx: 380, chip: 2, kd: 1, ah: 1, sk: 'gale' },
+      gale: { pose: 'gale', s: 0.12, a: 0.4, r: 0.32, reach: 40, lvl: 'mid', hs: 0.4, bs: 0.22, kb: 160, vx: 470, chip: 2, kd: 1, ah: 1, sk: 'gale' },
       shadow: { pose: 'step', s: 0.05, a: 0.3, r: 0.3, reach: 44, lvl: 'mid', hs: 0.45, bs: 0.2, kb: 140, chip: 1, inv: 0.26, sk: 'shadow' },
       iai: { pose: 'iai', s: 0.03, a: 0.42, r: 0.32, reach: 104, lvl: 'mid', hs: 0.5, bs: 0.24, kb: 200, chip: 2, kd: 1, sk: 'iai' },
       lunge: { pose: 'lunge', s: 0.14, a: 0.14, r: 0.34, reach: 62, lvl: 'mid', hs: 0.45, bs: 0.22, kb: 180, vx: 520, chip: 2, ah: 1, pinv: 1, sk: 'lunge' },
@@ -302,7 +314,7 @@
       else { var m = c.mv[k]; base = MV[m[2]]; dmg = m[1]; nm = m[0]; }
       if (k === 'spf' && !F.ai) dmg = Math.round(dmg * 1.25); /* v6566-shonen: the player's spf is the charged SPECIAL */
       var o = {}; for (var q in base) o[q] = base[q]; o.k = k; o.dmg = dmg; o.n = nm; if (o.kind) o.dm = (SUDM[o.kind] || 1) * (F.ai ? 1 : SU_GAIN.pl);
-      var Y = c.sty || {}, pk = F.pk || P0;
+      var Y = c.sty || {}, pk = F.pk || P0; o.dmg *= F.mu || 1; /* matchup trim */
       if (Y.tm) { o.s *= Y.tm[0]; o.r *= Y.tm[1]; if (Y.tm[2]) o.reach *= Y.tm[2]; } /* tempo: Ironclad slow, Long Fang quick (every move, as before) */
       if ((k === 'p' || k === 'k') && !F.air && !(F.crouch && k === 'k')) { /* standing normals: the style's own pose, reach, speed */
         o.pose = k === 'p' ? (Y.alt && F.altP ? Y.alt : Y.pP || 'p') : Y.kP || 'k'; if (k === 'p' && Y.alt) F.altP = !F.altP;
@@ -328,6 +340,7 @@
     function setupMatch() { var me = ORDER[sel], foe = lad[G.stage]; P = mk(me, 110, 1, false); E = mk(foe, 252, -1, true);
       if (HH) { boost(P, HH.pk, HH.ph, HH.ps); boost(E, HH.ek, HH.eh, HH.es); P.dbl = String(HH.dbl || '').indexOf('p') >= 0; E.dbl = String(HH.dbl || '').indexOf('e') >= 0;
         perks(P, HH.pst || 1); perks(E, HH.est || 1); } /* v6568-hhsp: star perks (arcade cabinet: none) */
+      var mst = HH ? ((HH.pst || 1) + (HH.est || 1)) / 2 : 1; P.mu = muOf(P.id, E.id, mst); E.mu = muOf(E.id, P.id, mst);
       rnd = 1; wins = [0, 0]; startRound(); }
     function startRound() { P.x = 110; E.x = 252; P.y = E.y = GY; P.hp = P.max; E.hp = E.max; [P, E].forEach(function (F) { F.st = 'idle'; F.stT = 0; F.vx = F.vy = 0; F.air = false; F.mv = null; F.flash = 0; F.inv = 0; F.pose = POSE.idle; });
       roundT = 60; phase = 'pre'; rT = 0; spHold = -1; jumpQ = 0; buf = null; bufT = 0; fx = []; proj = []; combo = 0; comboT = 0; slow = 0; shake = 0; freeze = 0; }
@@ -367,7 +380,7 @@
     function selHit(x, y) { for (var i = 0; i < 6; i++) { var cx = 34 + (i % 3) * 102, cy = 280 + ((i / 3) | 0) * 92; if (x > cx && x < cx + 92 && y > cy && y < cy + 84) return i; } return -1; }
     G.lit = function () { return false; }; /* v6566-shonen: SPECIAL glows instead (panel.btns[1].glow) */
     /* ---------- AI ---------- */
-    function aiThink(F, O, dt) { var lv = HH ? HH.lv : G.stage, W = F.want; F.aiT -= dt; var dist = Math.abs(O.x - F.x);
+    function aiThink(F, O, dt) { var lv = HH ? (O.ai ? HH.lv : Math.max(0, HH.lv + (AIG.lo[F.id] || 0))) : G.stage, W = F.want; F.aiT -= dt; var dist = Math.abs(O.x - F.x);
       if (F.aiT > 0) return; F.aiT = Math.max(0.1, 0.34 - lv * 0.05) * (0.7 + Math.random() * 0.6);
       W.mv = 0; W.crouch = false; W.block = false; W.act = null; W.jump = false;
       var oAtk = O.st === 'atk' && O.stT < O.mv.s + O.mv.a, r = Math.random();
@@ -390,13 +403,14 @@
       var shooter = F.c.mv.spf[2] === 'proj';
       if (dist > 170) { if (r < 0.28 && shooter) W.act = 'spf'; else if (r < 0.4 && !shooter) W.act = 'spf'; else W.mv = 1; return; }
       if (dist > 70) { if (r < 0.15) { W.jump = true; W.mv = 1; F.jumpAtk = true; } else if (r < 0.35) W.act = 'k'; else if (r < 0.45 && F.c.mv.spf[2] === 'chain') W.act = 'spf'; else if (r < 0.53 && aiSp(F, O, dist, lv, 'mid')) W.act = 'sp'; else W.mv = 1; return; }
-      if (r < 0.36) { W.act = 'p'; F.aiCI = 1; F.chainPlan = lv >= 2 && Math.random() < 0.3 + lv * 0.1; } else if (r < 0.56) W.act = 'k'; else if (r < 0.7) { W.crouch = true; W.act = 'k'; } else if (r < 0.78) W.act = aiSp(F, O, dist, lv, 'close') ? 'sp' : 'p'; else if (r < 0.88) W.mv = -1; else W.block = true; }
+      if (r < 0.36) { W.act = 'p'; F.aiCI = 1; F.chainPlan = lv >= 2 && Math.random() < 0.3 + lv * 0.1; } else if (r < 0.56) W.act = 'k'; else if (r < 0.7) { W.crouch = true; W.act = 'k'; } else if (r < 0.78) W.act = aiSp(F, O, dist, lv, 'close') ? 'sp' : 'spf'; else if (r < 0.88) W.mv = -1; else W.block = true; }
     /* v6568-hhsp: when the CPU picks its SPECIAL (each one has a job) */
-    function aiSp(F, O, dist, lv, ctx) { var k = F.c.mv.sp[2], q = Math.random();
-      if (ctx === 'shot') return (k === 'shadow' || k === 'lunge' || (k === 'iai' && dist < 120)) && q < 0.3 + lv * 0.06;
-      if (ctx === 'atk') return (k === 'iai' && dist < 130 && q < 0.3 + lv * 0.08) || ((k === 'titan' || k === 'gale' || k === 'lunge') && dist < 110 && q < 0.15 + lv * 0.05);
-      if (ctx === 'mid') return k === 'gale' ? dist < 130 : k === 'shadow' ? dist < 150 : k === 'lunge' ? dist < 140 : false;
-      return k === 'lunge' ? dist > 36 : true; }
+    /* the CPU's SPECIAL use grows with the AI level: none up to lv0, full by lv (the Chapter 1 challengers, lv 0-1.6, barely use them, so they play like live); reactive use (gr) only from rl0 */
+    function aiSp(F, O, dist, lv, ctx) { var k = F.c.mv.sp[2], q = Math.random(), w = AIG.w[F.id] == null ? 1 : AIG.w[F.id], g = w * Math.max(0, Math.min(1, (lv - AIG.lv0) / (AIG.lv - AIG.lv0))) * AIG.k, gr = w * Math.max(0, Math.min(1, (lv - AIG.rl0) / (AIG.lv - AIG.rl0))) * AIG.k;
+      if (ctx === 'shot') return (k === 'shadow' || k === 'lunge' || (k === 'iai' && dist < 120)) && q < (0.3 + lv * 0.06) * gr;
+      if (ctx === 'atk') return (k === 'iai' && dist < 130 && q < (0.3 + lv * 0.08) * gr) || ((k === 'titan' || k === 'gale' || k === 'lunge') && dist < 110 && q < (0.15 + lv * 0.05) * gr);
+      if (ctx === 'mid') return q < AIG.mid + (1 - AIG.mid) * g && (k === 'gale' ? dist < 130 : k === 'shadow' ? dist < 150 : k === 'lunge' ? dist < 140 : false);
+      return q < g && (k === 'lunge' ? dist > 36 : true); } /* close: the old 'sp' slot (live threw its special here); declined = the fighter's spf */
     /* v6568-hhsp: when the CPU spends a full bar, per super (not every think tick: the 0.1-0.34 s think timer and these odds keep it to a sensible pick) */
     function aiSuper(F, O, dist, r, lv, oAtk, incoming) { var k = F.c.mv.su[2], rec = O.st === 'atk' && O.mv && O.stT >= O.mv.s + O.mv.a, hurt = O.st === 'hit' || O.st === 'down';
       if (hurt) return false;
@@ -466,8 +480,8 @@
     function applyHit(F, O, m, mult) { var d = Math.round(m.dmg * mult); O.hp = Math.max(0, O.hp - d); O.flash = 0.08; mtr(O, 5); mtr(F, 8);
       var kb = m.kb || 60;
       if (!F.ai && F.chainN >= chainSeq(F).length && F.chainN > 1 && !m.kd) kb = Math.round(kb * 1.2); /* v6566-shonen: a little more push on the chain finisher */
-      var po = ((O.c.sty && O.c.sty.po) || 1) * (1 - ((O.pk && O.pk.po) || 0)); /* v6568-hhsp: Ironclad flinches less (hitstun + push) */
-      if (m.kd || O.air || O.hp <= 0) { O.st = 'down'; O.stT = 0; O.vy = O.air ? O.vy : -260; O.air = true; O.vx = -O.face * 120; } else { O.st = 'hit'; O.stT = 0; O.hsT = Math.max(0.1, m.hs * po); O.vx = -O.face * kb * po; }
+      var po = ((O.c.sty && O.c.sty.po) || 1) * (1 - ((O.pk && O.pk.po) || 0)); /* v6568-hhsp: Ironclad is hard to stagger: full poise off the push, AIG.poh of it off the hitstun (so combos on him still work) */
+      if (m.kd || O.air || O.hp <= 0) { O.st = 'down'; O.stT = 0; O.vy = O.air ? O.vy : -260; O.air = true; O.vx = -O.face * 120; } else { O.st = 'hit'; O.stT = 0; O.hsT = Math.max(0.1, m.hs * (1 - (1 - po) * AIG.poh)); O.vx = -O.face * kb * po; }
       if (m) m.hit = true; F.cancel = 0.2; hitStop(m, false, F.rushN > 1);
       if (F === P) { combo = comboT > 0 ? combo + 1 : 1; comboT = 0.9; G.score += d * 10 + (combo >= 3 ? combo * 60 : 0); } else { combo = 0; }
       shake = Math.min(0.25, 0.05 + d * 0.008); fx.push({ k: 'hit', x: (F.x + O.x) / 2 + O.face * -10, y: O.y - 64 - Math.random() * 20, t: 0, big: d >= 9 }); drum(d >= 9 ? 'k' : 's', now(), d >= 9 ? 0.5 : 0.3); tone(180 + d * 10, now(), 0.06, 'square', 0.04);
@@ -500,13 +514,13 @@
       if (k === 'storm') { /* Blue Lotus: a tall ofuda whirlwind that grinds up to 4 hits, eats normal shots, hits jumpers */
         if (T >= m.s && !F.hitDone) { F.hitDone = true; proj.push({ su: 1, x: F.x + F.face * 34, y: F.y - 60, vx: F.face * 230, o: F, m: m, t: 0, n: 0, cd: 0, col: F.c.aura }); tone(520, now(), 0.25, 'sawtooth', 0.05); }
         return; }
-      if (k === 'press') { /* Iron Daimyo: armored command grab, lift, then the steam slam. Whiffs on jumpers and is very punishable */
+      if (k === 'press') { /* Ironclad: armored command grab, lift, then the steam slam. Whiffs on jumpers and is very punishable */
         if (S.hold) { O.x = clamp(F.x + F.face * 4, X0, X1); O.y = F.y - 70 - Math.min(1, S.t - S.h0) * 14; O.air = true; O.vy = 0; O.vx = 0; O.st = 'hit'; O.hsT = 2; m.pose = 'lift';
           if (!S.slam && S.t - S.h0 > 0.42) { S.slam = 1; S.s0 = S.t; m.pose = 'slam'; O.x = clamp(F.x + F.face * 34, X0, X1); O.y = GY; O.air = false; sHit(F, O, D, true, 200); shake = 0.3; }
           return; }
         if (T >= m.s && T < m.s + m.a && !F.hitDone && canGrab(F, O, m.reach)) { F.hitDone = true; S.hold = 1; S.h0 = S.t; F.inv = 1; m.a = T - m.s + 0.6; m.r = 0.3; say('GRAB!', 0.5); tone(160, now(), 0.2, 'sawtooth', 0.06); suCount(F, 1); }
         return; }
-      if (k === 'honor') { /* Razor Rei: counter stance. Catch anything but a throw: six-hit beatdown. Nothing came: the chain lash (blockable) */
+      if (k === 'honor') { /* Masque: counter stance. Catch anything but a throw: six-hit beatdown. Nothing came: the chain lash (blockable) */
         if (S.f) { O.vx = 0; if (O.st !== 'down') { O.st = 'hit'; O.hsT = 2; } if (S.n < 6 && S.t > 0.06 + S.n * 0.075) { S.n++; m.pose = S.n % 2 ? 'k' : 'p'; sHit(F, O, D / 6, S.n >= 6, 240); if (O.hp <= 0) S.n = 6; } return; }
         if (T >= m.s + m.a && !F.hitDone) { F.hitDone = true; m.pose = 'p'; S.lash = 1; var dx = (O.x - F.x) * F.face;
           if (dx > -10 && dx < m.reach + 18 * O.c.w && !(O.air && O.y < GY - 70)) { var mm = {}; for (var q in m) mm[q] = m[q]; mm.dmg = D * 0.4; mm.kd = 1; mm.sup = 0; var r2 = land(F, O, mm, 1); if (r2 === 'block') suCount(F, 2); }
@@ -516,7 +530,7 @@
         if (T >= m.s + m.a && !F.hitDone) { F.hitDone = true; S.land = S.t; shake = 0.2; drum('k', now(), 0.6);
           if (Math.abs(O.x - S.tx) < 40 + 14 * O.c.w && O.st !== 'down') { var r3 = land(F, O, m, m.dm || 1); if (r3 === 'hit') suCount(F, 1); else if (r3 === 'block') suCount(F, 2); } }
         return; }
-      if (k === 'comet') { /* Black Comet: invulnerable rising uppercut, 5 hits up the screen; long landing lag if it misses */
+      if (k === 'comet') { /* Long Fang: invulnerable rising uppercut, 5 hits up the screen; long landing lag if it misses */
         if (S.hit) { O.x = clamp(F.x + F.face * 26, X0, X1); O.y = Math.min(GY, F.y - 4); O.air = true; O.vy = F.vy; O.vx = 0;
           if (S.n < 5 && S.t - S.h0 > S.n * 0.07) { S.n++; sHit(F, O, D * 0.7 / 4, S.n >= 5, 180); fx.push({ k: 'pts', x: O.x, y: O.y - 90, t: 0, s: '+' + S.n * 100 }); if (O.hp <= 0) S.n = 5; } }
         else if (T >= m.s && T < m.s + m.a && !F.hitDone) { var dx2 = (O.x - F.x) * F.face; if (dx2 > -10 && dx2 < m.reach + 18 * O.c.w && O.y > F.y - 140 && O.y < F.y + 60) { F.hitDone = true; var r4 = land(F, O, m, 0.3 * (m.dm || 1));
@@ -646,7 +660,12 @@
       if (phase === 'post') { stepF(P, E, sdt); stepF(E, P, sdt); if (rT > 2.2) { if (wins[0] >= 2) { phase = 'done'; return G.stage >= 4 ? 'win' : 'clear'; } if (wins[1] >= 2) { phase = 'done'; return 'dead'; } rnd++; startRound(); } return; }
     };
     /* ---------- drawing ---------- */
-    G.draw = function (g, t) {
+    /* v6568-hhsp (Erik t693u): crisp fighters. fb = { g, k } is the host's fighter buffer (a transparent canvas over the screen at min(dpr, 2));
+       the fighters + hit FX go there at k px per design unit, everything else stays on the 1x screen. Sets fb.bb = [x, y, w, h] (design units)
+       for the host to post-process / clear next frame. Without fb (intro, results, select) everything draws on g as before. */
+    function fbBox() { var x0 = Math.min(P.x, E.x) - 120, x1 = Math.max(P.x, E.x) + 120, y0 = Math.min(P.y, E.y) - 205, y1 = GY + 16;
+      x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); return [x0, y0, Math.min(SW, Math.ceil(x1)) - x0, Math.min(SH, Math.ceil(y1)) - y0]; }
+    G.draw = function (g, t, fb) {
       if (phase === 'select') return drawSelect(g, t);
       if (!P) return;
       var ox = shake > 0 ? (Math.random() - 0.5) * shake * 40 : 0; g.save(); g.translate(ox, 0);
@@ -654,7 +673,9 @@
       if (superFlash > 0) { g.fillStyle = 'rgba(0,0,0,' + Math.min(0.6, superFlash * 1.5) + ')'; g.fillRect(0, 0, SW, SH); }
       proj.forEach(function (q) { if (q.su) { for (var w = 0; w < 4; w++) { var wy = q.y + 34 - w * 26, ww = 14 + w * 6, ph = q.t * 14 + w; ell(g, q.x, wy, ww, 6, 'rgba(' + q.col + ',' + (0.5 + w * 0.1) + ')', 2); rr(g, q.x + Math.cos(ph) * ww - 4, wy - 7, 8, 13, 1.5, '#f8f0d8', 1.5); } g.drawImage(glow(q.col, 40), q.x - 40, q.y - 50); return; } var r = 14 + Math.sin(q.t * 30) * 2; g.drawImage(glow(q.col, 30), q.x - 30, q.y - 30); ell(g, q.x, q.y, r * 0.7, r * 0.55, 'rgba(' + q.col + ',.9)', 2);
         if (q.o.id === 'aoi') { rr(g, q.x - 6, q.y - 10, 12, 20, 2, '#f8f0d8', 2); g.fillStyle = '#c8302a'; g.fillRect(q.x - 3, q.y - 6, 6, 10); } if (q.o.id === 'masa') { poly(g, [q.x, q.y - 9, q.x - 14, q.y + 2, q.x + 14, q.y + 2], '#d4b06a', 2); } /* v6568-hhsp: Kasa Toss */ });
-      var back = P.st === 'atk' ? E : P, front = back === P ? E : P; suDraw(g, back, t); suDraw(g, front, t); spDraw(g, back, t); spDraw(g, front, t); drawFighter(g, back, t); drawFighter(g, front, t);
+      var back = P.st === 'atk' ? E : P, front = back === P ? E : P; suDraw(g, back, t); suDraw(g, front, t); spDraw(g, back, t); spDraw(g, front, t);
+      var g1 = g; if (fb && fb.g) { g.restore(); g = fb.g; fb.bb = fbBox(); g.save(); g.setTransform(fb.k, 0, 0, fb.k, 0, 0); g.translate(ox, 0); g.beginPath(); g.rect(fb.bb[0] - ox, fb.bb[1], fb.bb[2], fb.bb[3]); g.clip(); }
+      drawFighter(g, back, t); drawFighter(g, front, t);
       if (superFlash > 0) { var F0 = P.meter === 0 && P.st === 'atk' && P.mv && P.mv.sup ? P : E; g.drawImage(glow(F0.c.aura, 80), F0.x - 80, F0.y - 150); }
       fx.forEach(function (F) { var a = 1 - F.t / 0.35;
         if (F.k === 'hit') { g.globalAlpha = a; g.drawImage(glow('255,240,160', F.big ? 34 : 24), F.x - (F.big ? 34 : 24), F.y - (F.big ? 34 : 24)); g.strokeStyle = '#fff'; g.lineWidth = 3; for (var i = 0; i < 6; i++) { var an = i * 1.05, r1 = 6 + F.t * 80; g.beginPath(); g.moveTo(F.x + Math.cos(an) * r1, F.y + Math.sin(an) * r1); g.lineTo(F.x + Math.cos(an) * (r1 + 10), F.y + Math.sin(an) * (r1 + 10)); g.stroke(); } g.globalAlpha = 1; }
@@ -662,7 +683,7 @@
         else if (F.k === 'arm') { g.globalAlpha = a; g.strokeStyle = '#ff9a3a'; g.lineWidth = 4; g.beginPath(); g.arc(F.x, F.y, 20 + F.t * 50, 0, 7); g.stroke(); g.globalAlpha = 1; }
         else if (F.k === 'pts') { g.globalAlpha = a; otxt(g, F.s, F.x, F.y - F.t * 60, 14, '#7aff9a'); g.globalAlpha = 1; }
         else if (F.k === 'flash') { g.globalAlpha = a; g.drawImage(glow(F.c, 50), F.x - 50, F.y - 50); g.globalAlpha = 1; } });
-      g.restore();
+      g.restore(); if (g !== g1) { g = g1; } else if (fb) fb.bb = null;
       hud(g, t);
     };
     function bar(g, x, y, w, v, max, flip, col) { rr(g, x, y, w, 16, 4, '#1a0a0a', 2.5); var k = clamp(v / max, 0, 1), bw = (w - 4) * k; rr(g, flip ? x + w - 2 - bw : x + 2, y + 2, bw, 12, 3, k > 0.3 ? col : '#ff3a3a', 0); }
