@@ -383,7 +383,83 @@ async def run_quest(pg, q, shots_dir=None, label='after'):
 
     return st, geo
 
+GIVERS = [
+    # npc id in HSTU, interior id, home x/y, loc label, whether they pace around that home
+    dict(npc='kenta', room='hall', x=808, y=362, loc="Nurse's Hallway", walks=False, giver='Ishida Kenta'),
+    dict(npc='yuto', room='hall', x=1320, y=440, loc="Nurse's Hallway", walks=True, giver='Sakai Yuto'),
+    dict(npc='rikuf', room='c1a', x=410, y=420, loc='Class 1-A', walks=False, giver='Ono Riku'),
+    dict(npc='ayaf', room='cmus', x=380, y=470, loc='Music Room', walks=True, giver='Kimura Aya'),
+]
+
+async def test_givers(pg):
+    """t753u: the stay-put change must not move the side-quest GIVERS from their live spots."""
+    src = await ev(pg, """(function(){
+      return HSTU.map(function(h){ return {mb:h[0], npc:h[1], room:h[2], x:h[3], y:h[4], walks:!!h[7]}; });
+    })()""")
+    # exact live table (HSTU was not edited)
+    expect = {g['npc']: g for g in GIVERS}
+    # include the non-giver HSTU rows we must also leave alone
+    want_all = [
+      {'mb':'mb_lib','npc':'hina','room':'hall','x':770,'y':318,'walks':False},
+      {'mb':'mb_lib','npc':'mio','room':'hall','x':842,'y':306,'walks':False},
+      {'mb':'mb_lib','npc':'kenta','room':'hall','x':808,'y':362,'walks':False},
+      {'mb':'mb_lib','npc':'yuto','room':'hall','x':1320,'y':440,'walks':True},
+      {'mb':'mb_art','npc':'rikuf','room':'c1a','x':410,'y':420,'walks':False},
+      {'mb':'mb_art','npc':'kaedef','room':'c1b','x':690,'y':330,'walks':False},
+      {'mb':'mb_art','npc':'ayaf','room':'cmus','x':380,'y':470,'walks':True},
+    ]
+    ok('HSTU giver table is unchanged vs live (hallway / Class 1-A / Music Room)',
+       src == want_all, src)
+
+    await ev(pg, SETUP)
+    await ev(pg, "if (typeof sqEnsureAll==='function') sqEnsureAll(); 1")
+
+    # one visit per unique room
+    rooms = []
+    for g in GIVERS:
+        if g['room'] not in [r[0] for r in rooms]:
+            rooms.append((g['room'], [x for x in GIVERS if x['room']==g['room']]))
+    for room, group in rooms:
+        await ev(pg, "try{ if(W.inside) intExit(true) }catch(e){} W.fading=false; 1")
+        await pump(pg, 400)
+        rid = await ev(pg, f"(function(){{ try{{ intGo('{room}'); }}catch(e){{ return 'err '+e.message; }} return W.inside && W.inside.id; }})()")
+        await pump(pg, 900)
+        await click_next(pg, 6)
+        await hush(pg)
+        await ev(pg, "W.dlg=false; W.busy=false; W.cut=false; 1")
+        ok(f"entered giver room {room}", rid==room, rid)
+        info = await ev(pg, """(function(){
+          var out={id:W.inside&&W.inside.id, stu:[], sqfoe:!!document.querySelector('.sqfoe'), props:(W.sqProps||[]).length};
+          (W.intStu||[]).forEach(function(s){
+            var npc=s.el&&s.el.dataset.npc;
+            out.stu.push({npc:npc, x:Math.round(s.x), y:Math.round(s.y),
+              home:s.hsw?{x:Math.round(s.hsw.hx), y:Math.round(s.hsw.hy)}:null,
+              sqt:!!s.sqt, cls:s.el&&s.el.className});
+          });
+          return out;
+        })()""")
+        ok(f"{room}: no item-carrier (.sqfoe / sqProps) in the giver room",
+           info and not info.get('sqfoe') and info.get('props')==0, info)
+        for g in group:
+            row = next((s for s in (info.get('stu') or []) if s['npc']==g['npc'] or s['npc']==g['npc'].replace('f','')), None)
+            ok(f"{g['giver']} is in {g['loc']} ({room})", bool(row), info)
+            if not row:
+                continue
+            # standing givers: exact home tile. Walkers: roam origin is the live home, and they stay in this room.
+            if g['walks']:
+                home = row.get('home') or {}
+                ok(f"{g['giver']} roam origin stays at live home ({g['x']},{g['y']}) in {g['loc']}",
+                   home.get('x')==g['x'] and home.get('y')==g['y'], row)
+                dist = ((row['x']-g['x'])**2 + (row['y']-g['y'])**2) ** 0.5
+                ok(f"{g['giver']} is pacing in {g['loc']} (not running at Ryo; within roam radius)",
+                   dist <= 180 and not row.get('sqt'), {'dist': round(dist,1), 'row': row})
+            else:
+                d = ((row['x']-g['x'])**2 + (row['y']-g['y'])**2) ** 0.5
+                ok(f"{g['giver']} stands at the live tile ({g['x']},{g['y']}) in {g['loc']}",
+                   d <= 2 and not row.get('sqt'), row)
+
 async def test_reload_and_ngp(pg, p, ctx):
+
     q = QUESTS[2]  # cafeteria — the one Erik named first
     await arm_quest(pg, q)
     await ev(pg, "save(); 1")
@@ -510,6 +586,7 @@ async def main():
         ok("sqCh1Hold is defined (shared Ch1 stay-put path)", has is True or has == 1, has)
         for q in QUESTS:
             await run_quest(pg, q, shots_dir=SHOTS, label=LABEL)
+        await test_givers(pg)
         await test_reload_and_ngp(pg, p, ctx)
         ok("no page errors during holder tests", not errs, errs)
         await b.close()
