@@ -19,6 +19,8 @@
   board figs + hand card faces use cbsets/cb_*_yankii_* (review_cardsets/full/battle_default_vs_yankii.png).
 
 ## Not done / next
-- Yankii: fff_hay (gen kept drifting to back view), the 17 clip sheets, kneel, ryo_ds/act.
+- Yankii kneel (Ryo + Aoi) added (18 cb_ keys now); Aoi yankii stills re-fitted without holes() (white blouse was being
+  punched as 'background pockets').
+- Yankii still to do: fff_hay (gen kept drifting to back view), the 17 clip sheets, ryo_ds (night cinematic) / ryo_act (sprite sheet).
 - Sets 2-8 (yankiil, suit, kitsune, hoodie, yuhappi, rider, nightrun): nothing yet.
 - Tools: tools/cardsets/redraw/ (fitsheets.py, stills.py, wire.py, yk.py, wire_yk.py, perf_rd.py, verify_rd.py).

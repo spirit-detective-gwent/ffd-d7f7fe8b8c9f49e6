@@ -23,9 +23,17 @@ J = [('ryo_plain_fig', 'yk_ryo_plain_v1', FO/'ryo_plain_fig.png', 'fig'),
      ('aoi_lightblade', 'yk_aoi_idle_v1', OLD/'board/aoi_lightblade.webp', 'fig'),
      ('aoi_wind', 'yk_aoi_wind_v1', R/'off/aoi_wind.png', 'full'),
      ('aoi_blade_fig_hurt', 'yk_aoi_hurt_v1', OLD/'roster/aoi_blade_fig_hurt.webp', 'fig'),
-     ('aoi_blade_fig_down', 'yk_aoi_down_v1', OLD/'roster/aoi_blade_fig_down.webp', 'wide')]
+     ('aoi_blade_fig_down', 'yk_aoi_down_v1', OLD/'roster/aoi_blade_fig_down.webp', 'wide'),
+     ('ryo_concept_fig_kneel', 'yk_ryo_kneel_v1', OLD/'roster/ryo_concept_fig_kneel.webp', 'fig'),
+     ('aoi_blade_fig_kneel', 'yk_aoi_kneel_v1', OLD/'roster/aoi_blade_fig_kneel.webp', 'fig')]
+# white/light-gray clothes read as 'background pockets' to holes(); these takes have no FX loops, so skip it
+NOHOLES = {'yk_aoi_kneel_v1', 'yk_aoi_idle_v1', 'yk_aoi_hurt_v1', 'yk_aoi_down_v1', 'yk_aoi_wind_v1'}
 if __name__ == '__main__':
+    only = set(sys.argv[1:])
     for base, tk, offp, mode in J:
+        if only and base not in only: continue
         who = 'ryo' if base.startswith(('ryo', 'fff')) else 'aoi'
-        off = Image.open(offp).convert('RGBA'); t = fit(take(tk), off, mode)
+        off = Image.open(offp).convert('RGBA')
+        src = (lambda n: cel_soften(cutout(Image.open(G/f'{n}.jpg')), 560)) if tk in NOHOLES else take
+        t = fit(src(tk), off, mode)
         k = f'cb_{who}_yankii_{base}'; t.save(YK/f'{k}.png'); print(k, off.size, off.getbbox(), t.getbbox())
