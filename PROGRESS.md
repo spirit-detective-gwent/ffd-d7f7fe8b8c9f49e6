@@ -16,7 +16,7 @@
 1. DONE: test_shonen 36/36 (fixed test setup, not code).
 2. DONE (note only): Jun art here is a placeholder recolor; v6568-challengers has final art on identical keys (HANDOFF).
 3. DONE: stable keys match challengers' codex entry (id jun / tn_jun / tn_junY); merge dependency in HANDOFF.
-4. Official perf vs live (perf_check.py 2e63b0c HEAD --repo /workspace/v6568/tourney); last run aborted at spawn (load ~5.7). Report fps + heat only.
+4. IN PROGRESS: perf_check.py 2e63b0c HEAD --repo /workspace/v6568/tourney running as PID 457114, log /tmp/perf_tn.log (results.json + report.md land in /workspace/release/perf). Report fps + heat only. If dead, rerun when load <= 6.
 5. DONE: REWIND on the cheats registry/card/tell API (fa1fd74); tests 45/45.
 6. HANDOFF: codex keys + merge dependency; cafe paint_carry re-run note is already there.
 7. Final report: tip SHA, tests, perf, media paths (held, not sent): review_tourney/{jun,leftover_art,nongang_extra}.
