@@ -1,6 +1,6 @@
 # v6568-hhsp progress
 
-Branch `v6568-hhsp` in `/workspace/v6568/hhsp`. Tip at this note: direct-draw 1x LCD after `97be2d5`.
+Branch `v6568-hhsp` in `/workspace/v6568/hhsp`. Tip at this note: `07d8b5d` (direct-draw 1x LCD).
 Live reference: `/workspace/v6568/hhsp_live` at `2e63b0c` (v6.5.66).
 Rules: never push, never publish, never bump the version, never share/print the game URL. `git add` specific files only. Wait while 1-min load > 6. Official perf: `RUNS="1 2" bash tools/hhsp/perf_run.sh` with `set -o pipefail`, 4× CPU / dpr 3 / swiftshader, interleaved vs live.
 
@@ -43,7 +43,7 @@ Hall (no fight LCD) passes. The 2× LCD path is over budget even with a correct 
      - handheld 59.9 fps / 60.9% busy vs live 60.0 / 50.4 (Δheat **+10.5**); super 60.0 / 53.0 vs 59.9 / 48.0 (**+5.0**).
      - cab 60.0 / 61.2 vs live 60.0 / 55.8 (Δheat **+5.4**); super 60.0 / 63.7 vs 58.4 / 55.4 (**+8.3**).
      The leftover vs the earlier ~−5 A/B was the extra `lo`→LCD copy plus sprite scratch/dots.
-   - In this commit: scene and fighters draw straight onto the 1× DOM LCD (no `lo`, no `K.fbuf` flush). Still plate, no scene blit onto `cv`. CRT scanlines / LCD grade apply to the whole 1× screen like live. Look checked. Next: short 4× handheld/cab vs live; if heat is ≤+5, official 2-rep + UI tests.
+   - In this commit: scene and fighters draw straight onto the 1× DOM LCD (no `lo`, no `K.fbuf` flush). Still plate, no scene blit onto `cv`. CRT scanlines / LCD grade apply to the whole 1× screen like live. Look checked. Next: short 4× handheld/cab vs live (RUNNING: `tools/hhsp/out/perf_direct.log`, started 22:03 UTC; own PIDs from shell 483294; do not start another perf or edit index.html until it prints DIRECTDONE). If heat is ≤+5, official 2-rep + UI tests.
 3. Re-run official 2-rep 4× perf after any present-path change. Repeat 2–3 until the gate passes or a new approach is exhausted.
 4. Re-run UI tests on the passing present path: `smoke_hhsp.py`, `tools/hh/hh_test.py`, `tools/hhch2/test_hhch2.py`, `tools/s2/test_shonen.py` (in-page ladder needs timeout ≥900s). Unit tests already 37/37; rerun them with the others.
 5. Refresh `/workspace/v6568/review_hhsp/final/` if visuals changed (`tools/hhsp/clip_specials.py` plus roster / handheld shots). Current finals are from earlier present paths (Nov 28 afternoon).
