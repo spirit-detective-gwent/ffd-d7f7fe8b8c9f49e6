@@ -13,5 +13,6 @@ if B in s:
 anchor = '\n/* HH_END */\n'; i = s.index(anchor) + len(anchor)
 s = s[:i] + B + mod.rstrip('\n') + E + s[i:]
 if "cafe_stu:'cafestu'" in s: s = s.replace("cafe_stu:'cafestu'", "cafe_stu:'taniguchi'", 1)
+if 'taniguchi_neutral:1' not in s: s = s.replace('PT_HAS = {', 'PT_HAS = {taniguchi_neutral:1,taniguchi_angry:1,tn_jun_neutral:1,tn_jun_angry:1,', 1)
 assert s.count(B) == 1
 idx.write_text(s, encoding='utf8'); print('injected', len(mod), 'bytes')
