@@ -63,3 +63,5 @@ Tests on `3c3b001`: unit 37/37, hhch2 122/122, hh_test 119/119. Still to run: sm
 Smoke on `3c3b001` (dpr 3): all six fighters play, specials fire (gale/shadow/iai/lunge/titan/flurry), unlocked allv=1, no page errors. Stills in `/tmp/smoke_hhsp2/`.
 test_shonen on `3c3b001` is running (own PID 573357, log `tools/hhsp/out/t/shonen.log`); last lines: smart ladder 18/18/18/18/13 clears PASS, idle loses PASS; waiting for the final summary line / `shonen exit`.
 Left after that: (b) refresh `/workspace/v6568/review_hhsp/final/` (clip_specials.py ROOT OUT, plus handheld/arcade stills; shots from this session in `/tmp/hhsp_vis/`), (c) NOTES.md perf/test update, (d) final report with tip SHA.
+test_shonen on `3c3b001`: 36/36 PASS (shonen exit 0). **All tests green** on the direct-draw path: unit 37, hhch2 122, hh_test 119, shonen 36, smoke ok.
+Left: (b) refresh review media in `/workspace/v6568/review_hhsp/final/`, (c) NOTES.md perf/test update, (d) final report.
