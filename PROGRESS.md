@@ -17,13 +17,13 @@ Walk away: he walks off-camera naturally. Flags unchanged (run_fac, n13=cut/meet
 - t12_handshake.py updated for "Join them" / no hand-clasp; walk-away exercised.
 - Harness: tools/alleyjoin/run_flow.py, analyze.py, t_resume.py, perf_cine.py (untracked).
 - Happy-path logs: yes, no, other-crew (Hustlers), mid-cut resume all release cleanly.
-- Lane (America/New_York 22:50-23:07): markers PASS, t_resume PASS, na_t11 PASS, verify_wired PASS, ch_smoke PASS, s2 167/167, no_old_art PASS, c2intro_e2e PASS, escint 20/20, gangcam 40/40, rcfix 31/31. na_t13 first run timed out under load; retrying.
+- Lane (America/New_York 22:50-23:07): markers PASS, t_resume PASS, na_t11 PASS, verify_wired PASS, ch_smoke PASS, s2 167/167, no_old_art PASS, c2intro_e2e PASS, escint 20/20, gangcam 40/40, rcfix 31/31. na_t13 first run timed out under load; retry standalone 83/83 ALL PASS.
 
 ## Next (this resume)
 
 1. Write this PROGRESS.md and commit it. DONE (ac9de48).
 2. Wait for / retry rcfix + na_t13. rcfix 31/31. Retrying na_t13 (first run timed out under load).
-3. Run perf_cine (fps + heat at 4x vs live 2e63b0c). Waiting on rcfix so we don't stack Chromium.
+3. Run perf_cine (fps + heat at 4x vs live 2e63b0c). Starting now.
 4. Cut review mp4s + name-card stills into /workspace/v6568/review_alleyjoin/. DONE. See INDEX.md there.
 5. Add a HANDOFF.md note (no version bump). Final commit and report.
 
