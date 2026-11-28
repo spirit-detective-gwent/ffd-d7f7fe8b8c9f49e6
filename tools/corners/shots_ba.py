@@ -74,7 +74,7 @@ async def handshake_video():
             if any('nalley:cine:start' in str(e) for e in evs):
                 await g.ev("if(W.nalleyCine&&W.nalleyCine.st==='walk'){W.nalleySkipWalk=1;}1")
             if any('nalley:ask' in str(e) for e in evs):
-                await g.ev("""(function(){ var b=[...document.querySelectorAll('button')].filter(function(x){return /Shake on it/i.test(x.textContent||'');})[0]; if(b) b.click(); return 1; })()""")
+                await g.ev("""(function(){ var b=[...document.querySelectorAll('button')].filter(function(x){return /Join them/i.test(x.textContent||'');})[0]; if(b) b.click(); return 1; })()""")
             fp = OUT / f'hs_frame_{i:02d}.png'
             await g.pg.screenshot(path=str(fp), type='png')
             frames.append(fp)

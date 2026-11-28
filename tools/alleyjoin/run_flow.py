@@ -45,7 +45,7 @@ PROBE = """(function(){
   try{ var k=FFF_NALLEY.keep(); o.keep=k&&k.s?[Math.round(k.s.x),Math.round(k.s.y),k.s.el.style.display||'',k.id]:null; }catch(e){}
   try{ var fe=document.querySelector('.n13'); if(fe){var q=fe.getBoundingClientRect(); o.flipScr=[Math.round(q.x+q.width/2),Math.round(q.y+q.height)];} }catch(e){}
   try{ var mm=document.querySelector('.nalley'); if(mm){var q2=mm.getBoundingClientRect(); o.manScr=[Math.round(q2.x+q2.width/2),Math.round(q2.y+q2.height)];} }catch(e){}
-  o.intro=!!document.getElementById('wintro'); o.bars=!!document.querySelector('.cinbar,#cinbars,.cbar');
+  o.fade=!!document.getElementById('wfade'); o.intro=!!document.getElementById('wintro'); o.bars=!!document.querySelector('.cinbar,#cinbars,.cbar');
   o.btns=[...document.querySelectorAll('button')].filter(function(b){return b.offsetParent!==null;}).map(function(b){return (b.textContent||'').trim();}).slice(0,6);
   return o;})()"""
 
@@ -63,7 +63,7 @@ async def join_other(g):
       var side = (G38T.FAC[C.A.id]==='arc') ? 'Z' : 'A'; try{ g38tBack(side); }catch(e){ return 'err '+e.message; } return 'asked '+side+' '+C.A.id+','+C.Z.id; })()""")
     print('JOIN other', r)
     await g.wait(400)
-    c = await g.ev("""(function(){ var b=[...document.querySelectorAll('button')].filter(function(x){return /^Back the /i.test((x.textContent||'').trim()) && !/Punks/.test(x.textContent)&&x.offsetParent!==null;})[0]; if(!b) return 'nobtn:'+[...document.querySelectorAll('button')].map(function(x){return x.textContent}).join('|'); b.click(); return 'clicked '+b.textContent; })()""")
+    c = await g.ev("""(function(){ var b=[...document.querySelectorAll('button')].filter(function(x){return /^.?Back the /i.test((x.textContent||'').trim()) && !/^.?Back the Punks/.test((x.textContent||'').trim())&&x.offsetParent!==null;})[0]; if(!b) return 'nobtn:'+[...document.querySelectorAll('button')].map(function(x){return x.textContent}).join('|'); b.click(); return 'clicked '+b.textContent; })()""")
     print('CLICK', c)
     await g.wait(600)
     return await g.ev("({fight:!!W.dgFight,ctxs:window.__ctxs.length})")
@@ -120,6 +120,8 @@ async def main():
                 break
         Path(os.environ.get('LOG', str(out / 'log.json'))).write_text(json.dumps(log))
         if os.environ.get('TRACECUT'): print('CUTLOG', json.dumps(await g.ev('window.__cutlog'))[:3000])
+        await g.wait(1500)
+        print('FINAL', json.dumps(await g.ev("({cut:!!W.cut,dlg:!!W.dlg,busy:!!W.busy,cutRun:!!W.cutRun,camFocus:W.camFocus&&W.camFocus.length,pan:!!W.pan,fading:!!W.fading,paused:!!W.paused,scr:!!W.scr,bars:(document.getElementById('wcinb')||{classList:{contains:function(){return null}}}).classList.contains('on'),skip:!!document.getElementById('nalleyskip'),intro:!!document.getElementById('wintro'),wfade:!!document.getElementById('wfade'),cutGo:!!W.n13cutGo,cine:!!W.nalleyCine,manEl:document.querySelectorAll('.nalley').length,run:c2S().e.run_fac||null,n13:c2S().e.n13||null,lockAsk:c2S().e.lockAsk||null,icard:SAVE.icard&&SAVE.icard.n13flip||0,hs:!!document.getElementById('nalleyhs')})")))
         print('ERRS', g.errs[:5])
         print('EVS', (await g.ev("window.__evs||[]"))[-25:])
     if vid:
