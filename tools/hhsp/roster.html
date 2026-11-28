@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Shonen Showdown roster</title>
+<style>
+  html, body { margin: 0; background: #0a0810; color: #eee; font: 14px system-ui, sans-serif; }
+  #stage { position: relative; }
+  canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+</style>
+</head>
+<body>
+<script src="/hhsp/tools/s2/s2arc_cab.js"></script>
+<script src="/hhsp/tools/s2/s2arc_fight.js"></script>
+<script>
+(function () {
+  var A = window.FFF_S2ARC;
+  var K = A.K;
+  var SW = K.SW, SH = K.SH, SX = 14, SY_HH = 78, SY_ARC = 92;
+  var FIG = [
+    ['ryo', 'Kaze Tenma'],
+    ['aoi', 'Blue Lotus'],
+    ['masa', 'The Ronin'],
+    ['nails', 'Masque'],
+    ['goda', 'Ironclad'],
+    ['jin', 'Long Fang']
+  ];
+  var STAGES = { ryo: 'roof', aoi: 'shrine', masa: 'depot', nails: 'alley', goda: 'boiler', jin: 'prize' };
+
+  function hhDots(w, h) {
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var q = c.getContext('2d'); q.fillStyle = 'rgba(15,56,15,.10)';
+    for (var y = 0; y < h; y += 3) q.fillRect(0, y, w, 1);
+    for (var x = 0; x < w; x += 3) q.fillRect(x, 0, 1, h);
+    return c;
+  }
+  function hhGreen(q, w, h, noDots) {
+    q.save();
+    q.globalCompositeOperation = 'color'; q.fillStyle = '#8bac0f'; q.fillRect(0, 0, w, h);
+    q.globalCompositeOperation = 'multiply'; q.fillStyle = '#c8d89a'; q.fillRect(0, 0, w, h);
+    q.globalCompositeOperation = 'screen'; q.fillStyle = '#0f2a0f'; q.fillRect(0, 0, w, h);
+    q.restore();
+    if (!noDots) q.drawImage(hhDots(w, h), 0, 0);
+  }
+  /* Kitsune BOY shell, copied from tools/hh/hh.js hhPaint (read-only source). */
+  function hhPaint(p) {
+    var rr = K.rr, txt = K.txt;
+    p.fillStyle = '#10141c'; p.fillRect(-80, -20, 560, 900);
+    var bg = p.createLinearGradient(0, 0, 0, 844); bg.addColorStop(0, '#ece6d6'); bg.addColorStop(1, '#d6cdb6');
+    rr(p, 3, 4, 384, 836, [18, 18, 70, 18], bg, 3, '#1b2a3c');
+    p.fillStyle = 'rgba(0,0,0,.07)'; p.fillRect(8, 30, 374, 2); p.fillRect(8, 36, 374, 1);
+    rr(p, 6, 44, 378, 548, [10, 10, 40, 10], '#4a5262', 2, '#1b2a3c');
+    p.fillStyle = '#7a3a5a'; p.fillRect(22, 54, 120, 2); p.fillStyle = '#2a3a6a'; p.fillRect(22, 58, 120, 2);
+    p.fillStyle = '#7a3a5a'; p.fillRect(248, 54, 120, 2); p.fillStyle = '#2a3a6a'; p.fillRect(248, 58, 120, 2);
+    txt(p, 'DOT MATRIX WITH STEREO SOUND', 195, 58, 8, '#b8c0d0', 'center', 800);
+    rr(p, SX - 3, SY_HH - 3, SW + 6, SH + 6, 4, '#306230', 0);
+    p.beginPath(); p.arc(22, 586, 4, 0, 7); p.fillStyle = '#ff3a4a'; p.fill();
+    txt(p, 'BATTERY', 32, 586, 7, '#b8c0d0', 'left', 800);
+    p.font = 'italic 900 22px Georgia,serif'; p.textAlign = 'left'; p.textBaseline = 'middle'; p.fillStyle = '#1b2a3c'; p.fillText('Kitsune', 22, 622);
+    p.font = '900 22px system-ui,sans-serif'; p.fillStyle = '#1f7a72'; p.fillText('BOY', 110, 622);
+    txt(p, '\u2122', 158, 614, 9, '#1b2a3c');
+    var dx = 88, dy = 724;
+    p.fillStyle = 'rgba(0,0,0,.12)'; p.beginPath(); p.arc(dx, dy, 62, 0, 7); p.fill();
+    rr(p, dx - 19, dy - 56, 38, 112, 6, '#1b2a3c', 0); rr(p, dx - 56, dy - 19, 112, 38, 6, '#1b2a3c', 0);
+    p.fillStyle = '#2a3a50'; p.beginPath(); p.arc(dx, dy, 11, 0, 7); p.fill();
+    [[0, -40, 0], [0, 40, 1], [-40, 0, 2], [40, 0, 3]].forEach(function (a) {
+      p.fillStyle = '#5a6a80'; p.beginPath(); var x = dx + a[0], y = dy + a[1], r = 7;
+      if (a[2] === 0) { p.moveTo(x, y - r); p.lineTo(x - r, y + r * 0.6); p.lineTo(x + r, y + r * 0.6); }
+      else if (a[2] === 1) { p.moveTo(x, y + r); p.lineTo(x - r, y - r * 0.6); p.lineTo(x + r, y - r * 0.6); }
+      else if (a[2] === 2) { p.moveTo(x - r, y); p.lineTo(x + r * 0.6, y - r); p.lineTo(x + r * 0.6, y + r); }
+      else { p.moveTo(x + r, y); p.lineTo(x - r * 0.6, y - r); p.lineTo(x - r * 0.6, y + r); }
+      p.closePath(); p.fill();
+    });
+    txt(p, 'JUMP', dx, dy - 72, 8, '#5c6b7c', 'center', 800);
+    p.save(); p.translate(296, 716); p.rotate(-0.42); rr(p, -78, -36, 156, 72, 36, 'rgba(0,0,0,.1)', 0); p.restore();
+    [[258, 740, 'B', 'SPECIAL'], [334, 696, 'A', 'ATTACK']].forEach(function (b) {
+      p.fillStyle = 'rgba(0,0,0,.25)'; p.beginPath(); p.arc(b[0], b[1] + 3, 31, 0, 7); p.fill();
+      p.fillStyle = '#a3324a'; p.beginPath(); p.arc(b[0], b[1], 31, 0, 7); p.fill();
+      p.lineWidth = 2; p.strokeStyle = '#1b2a3c'; p.stroke();
+      txt(p, b[2], b[0], b[1] + 1, 18, '#f6e9ec');
+      txt(p, b[3], b[0], b[1] + 46, 9, '#1b2a3c', 'center', 800);
+    });
+    [[160, 'SELECT'], [230, 'START']].forEach(function (b) {
+      p.save(); p.translate(b[0], 806); p.rotate(-0.42); rr(p, -20, -6, 40, 12, 6, '#8a8f9a', 1.5, '#1b2a3c'); p.restore();
+      txt(p, b[1], b[0] + 4, 826, 8, '#1b2a3c', 'center', 800);
+    });
+    p.save(); p.translate(330, 790); p.rotate(-0.42);
+    for (var i = 0; i < 6; i++) rr(p, -30 + i * 11, -22, 5, 44, 2.5, 'rgba(27,42,60,.55)', 0);
+    p.restore();
+  }
+  /* Arcade cabinet body, copied from tools/s2/s2arc_cab.js paintCab (read-only source). */
+  function paintCab(p, C, Hd) {
+    var rr = K.rr, txt = K.txt, otxt = K.otxt, glow = K.glow, hexRgb = K.hexRgb, INK = K.INK;
+    var col = C.col, rgb = hexRgb(col);
+    p.fillStyle = '#07050c'; p.fillRect(-60, 0, 510, Hd);
+    var sg = p.createLinearGradient(0, 0, 390, 0);
+    sg.addColorStop(0, '#0e0a18'); sg.addColorStop(0.03, C.body || '#1c1430'); sg.addColorStop(0.97, C.body || '#1c1430'); sg.addColorStop(1, '#0e0a18');
+    rr(p, 0, 0, 390, Hd, 0, sg, 0);
+    p.fillStyle = col; p.globalAlpha = 0.85; p.fillRect(0, 0, 5, Hd); p.fillRect(385, 0, 5, Hd); p.globalAlpha = 1;
+    rr(p, 8, 6, 374, 78, 10, '#0a0612', 4);
+    var mg = p.createLinearGradient(0, 10, 0, 80);
+    mg.addColorStop(0, C.mq ? C.mq[0] : '#2a0e3a'); mg.addColorStop(1, C.mq ? C.mq[1] : '#0e0620');
+    rr(p, 13, 11, 364, 68, 7, mg, 0);
+    p.drawImage(glow(rgb, 140), 195 - 140, 44 - 140);
+    if (C.mqArt) { p.save(); rr(p, 13, 11, 364, 68, 7, null, 0); p.clip(); C.mqArt(p, 13, 11, 364, 68); p.restore(); }
+    otxt(p, C.n.toUpperCase(), C.mqPx ? 186 : 195, 38, C.mqPx || (C.n.length > 14 ? 24 : 28), '#fff', 'center', col);
+    txt(p, C.jp, 195, 66, 12, col);
+    p.fillStyle = 'rgba(255,255,255,.12)'; p.fillRect(16, 14, 358, 8);
+    rr(p, 6, 86, 378, 514, 16, '#0c0912', 4);
+    var bz = p.createLinearGradient(0, 86, 0, 600); bz.addColorStop(0, '#2a2236'); bz.addColorStop(1, '#141020');
+    rr(p, 9, 88, 372, 510, 14, bz, 0);
+    rr(p, SX - 3, SY_ARC - 3, SW + 6, SH + 6, 10, '#000', 3, '#000');
+    txt(p, '1 PLAYER', 30, 597, 7, 'rgba(255,255,255,.35)', 'left');
+    txt(p, C.jp + ' \u00b7 NEON GAME CENTER', 360, 597, 7, 'rgba(255,255,255,.35)', 'right');
+    var cp = p.createLinearGradient(0, 604, 0, Hd);
+    cp.addColorStop(0, C.deck ? C.deck[0] : '#3a2a4e'); cp.addColorStop(1, C.deck ? C.deck[1] : '#1a1228');
+    p.beginPath(); p.moveTo(2, 616); p.lineTo(388, 616); p.lineTo(390, Hd); p.lineTo(0, Hd); p.closePath();
+    p.fillStyle = cp; p.fill(); p.lineWidth = 4; p.strokeStyle = INK; p.stroke();
+    p.fillStyle = 'rgba(255,255,255,.14)'; p.fillRect(4, 618, 382, 4);
+    p.fillStyle = col; p.globalAlpha = 0.55; p.fillRect(4, 622, 382, 3); p.globalAlpha = 1;
+    rr(p, 156, Hd - 44, 78, 38, 6, '#141018', 3); rr(p, 164, Hd - 38, 28, 26, 4, '#2a2030', 2);
+    p.fillStyle = '#ff3040'; p.fillRect(176, Hd - 34, 4, 18);
+    txt(p, '\u00a51', 213, Hd - 31, 11, '#ffd860'); txt(p, 'COIN', 213, Hd - 18, 8, '#ffd860');
+  }
+  function crtOverlay() {
+    return K.layer(SW, SH, function (g) {
+      g.fillStyle = 'rgba(0,0,0,.16)';
+      for (var y = 0; y < SH; y += 3) g.fillRect(0, y, SW, 1);
+      var vg = g.createRadialGradient(SW / 2, SH / 2, 80, SW / 2, SH / 2, 280);
+      vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.28)');
+      g.fillStyle = vg; g.fillRect(0, 0, SW, SH);
+    });
+  }
+  function panelBtns(p) {
+    var rr = K.rr, txt = K.txt;
+    rr(p, 60, 680, 90, 90, 45, '#1a1220', 3, '#ffd860');
+    txt(p, 'DIR', 105, 725, 12, '#ffd860');
+    [[258, 740, 'B', 'SPECIAL'], [334, 696, 'A', 'ATTACK']].forEach(function (b) {
+      p.fillStyle = '#a3324a'; p.beginPath(); p.arc(b[0], b[1], 31, 0, 7); p.fill();
+      p.lineWidth = 3; p.strokeStyle = '#1a1220'; p.stroke();
+      txt(p, b[2], b[0], b[1], 18, '#fff');
+      txt(p, b[3], b[0], b[1] + 46, 9, '#ffd860', 'center', 800);
+    });
+  }
+
+  function nnScale(src, n) {
+    var c = document.createElement('canvas');
+    c.width = src.width * n; c.height = src.height * n;
+    var q = c.getContext('2d');
+    q.imageSmoothingEnabled = false;
+    if (q.imageSmoothingQuality) q.imageSmoothingQuality = 'low';
+    q.drawImage(src, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  function cellSrc(id, lcd) {
+    /* Native fight scale (1.0), crop around the idle figure. */
+    var w = 140, h = 160;
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var q = c.getContext('2d');
+    var G = A.GAMES.fighter(A.K, A.CABS.fighter);
+    if (lcd) {
+      q.fillStyle = '#9bbc0f'; q.fillRect(0, 0, w, h);
+    } else {
+      var gr = q.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, '#2a0a06'); gr.addColorStop(1, '#0a0614');
+      q.fillStyle = gr; q.fillRect(0, 0, w, h);
+      q.fillStyle = 'rgba(0,0,0,.35)'; q.fillRect(0, h - 16, w, 16);
+    }
+    G.figure(q, id, w / 2, h - 14, 1, 'idle');
+    if (lcd) hhGreen(q, w, h, false);
+    if (G.dispose) G.dispose();
+    return c;
+  }
+
+  function buildRoster(lcd) {
+    var pad = 28, gapX = 24, gapY = 18, labelH = 56, titleH = 120;
+    var srcW = 140, srcH = 160, n = 3;
+    var cellW = srcW * n, cellH = srcH * n;
+    var cols = 3, rows = 2;
+    var W = pad * 2 + cols * cellW + (cols - 1) * gapX;
+    var H = titleH + pad + rows * (cellH + labelH) + (rows - 1) * gapY + pad;
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var q = c.getContext('2d');
+    if (lcd) {
+      q.fillStyle = '#10141c'; q.fillRect(0, 0, W, H);
+    } else {
+      var bg = q.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#1a0604'); bg.addColorStop(1, '#0a0614');
+      q.fillStyle = bg; q.fillRect(0, 0, W, H);
+    }
+    q.textAlign = 'center'; q.textBaseline = 'middle';
+    q.fillStyle = lcd ? '#9bbc0f' : '#ffd860';
+    q.font = '900 36px system-ui,"Noto Sans CJK JP",sans-serif';
+    q.fillText(lcd ? 'SH\u014cNEN SHOWDOWN  \u00b7  HANDHELD' : 'SH\u014cNEN SHOWDOWN  \u00b7  ARCADE', W / 2, 42);
+    q.font = '700 18px system-ui,sans-serif';
+    q.fillStyle = lcd ? '#8bac0f' : '#ff9a3a';
+    q.fillText(lcd ? 'Kitsune BOY LCD  \u00b7  idle pose  \u00b7  real in-game figures, 3\u00d7 nearest-neighbor' :
+      'Neon Game Center cabinet  \u00b7  idle pose  \u00b7  real in-game figures, 3\u00d7 nearest-neighbor', W / 2, 78);
+    q.font = '600 14px ui-monospace,monospace';
+    q.fillStyle = lcd ? '#5a7a20' : 'rgba(255,255,255,.45)';
+    q.fillText('drawn at fight scale (1.0) on a 140\u00d7160 buffer, then upscaled 3\u00d7 with imageSmoothingEnabled = false', W / 2, 102);
+
+    for (var i = 0; i < FIG.length; i++) {
+      var col = i % cols, row = (i / cols) | 0;
+      var x = pad + col * (cellW + gapX);
+      var y = titleH + row * (cellH + labelH + gapY);
+      var src = cellSrc(FIG[i][0], lcd);
+      var big = nnScale(src, 3);
+      if (lcd) {
+        K.rr(q, x - 6, y - 6, cellW + 12, cellH + 12, 8, '#306230', 0);
+        K.rr(q, x - 2, y - 2, cellW + 4, cellH + 4, 4, '#9bbc0f', 0);
+      } else {
+        K.rr(q, x - 6, y - 6, cellW + 12, cellH + 12, 10, 'rgba(255,154,58,.25)', 3, FIG.aura || '#ff9a3a');
+      }
+      q.imageSmoothingEnabled = false;
+      q.drawImage(big, x, y);
+      q.textAlign = 'center'; q.textBaseline = 'middle';
+      q.font = '900 26px system-ui,sans-serif';
+      q.fillStyle = lcd ? '#c8d89a' : '#fff';
+      q.fillText(FIG[i][1], x + cellW / 2, y + cellH + 24);
+    }
+    return c;
+  }
+
+  function startMatch(me, foe, hh) {
+    var C = Object.create(A.CABS.fighter);
+    if (hh) C.hh = { me: me, foe: foe, lv: 0, pk: 1, ph: 1, ps: 1, ek: 1, eh: 1, es: 1, dbl: '', title: 'VS CPU' };
+    var G = A.GAMES.fighter(A.K, C);
+    G.in = G.in || {};
+    G.start();
+    if (!hh) G.dbg({ sel: ['ryo', 'aoi', 'goda', 'nails', 'masa', 'jin'].indexOf(me) });
+    var steps = 0;
+    while (G.phase() !== 'fight' && steps < 300) { G.step(1 / 60); steps++; }
+    /* Walk in and throw a jab so the shot is clearly mid-fight. */
+    G.in.r = true;
+    for (var i = 0; i < 18; i++) G.step(1 / 60);
+    G.in.r = false;
+    if (G.press) G.press('a');
+    for (var j = 0; j < 8; j++) G.step(1 / 60);
+    return G;
+  }
+
+  function paintFight(lcd) {
+    var W = 390, H = 844;
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var q = c.getContext('2d');
+    q.imageSmoothingEnabled = false;
+    var G = startMatch('ryo', 'aoi', lcd);
+    var scr = document.createElement('canvas'); scr.width = SW; scr.height = SH;
+    var sg = scr.getContext('2d');
+    G.draw(sg, 1.8);
+    if (lcd) {
+      hhGreen(sg, SW, SH, false);
+      hhPaint(q);
+      q.imageSmoothingEnabled = false;
+      q.drawImage(scr, SX, SY_HH, SW, SH);
+    } else {
+      paintCab(q, A.CABS.fighter, H);
+      panelBtns(q);
+      K.blit(sg, crtOverlay(), 0, 0);
+      q.imageSmoothingEnabled = false;
+      q.drawImage(scr, SX, SY_ARC, SW, SH);
+    }
+    if (G.dispose) G.dispose();
+    return c;
+  }
+
+  function attach(id, canvas) {
+    canvas.id = id;
+    document.body.appendChild(canvas);
+  }
+
+  window.__ROSTER__ = function () {
+    var hh = buildRoster(true);
+    var arc = buildRoster(false);
+    var hhF = paintFight(true);
+    var arcF = paintFight(false);
+    attach('handheld_roster', hh);
+    attach('arcade_roster', arc);
+    attach('handheld_fight', hhF);
+    attach('arcade_fight', arcF);
+    function pxCheck(c) {
+      var g = c.getContext('2d');
+      var d = g.getImageData(0, 0, c.width, c.height).data;
+      var n = 0, i;
+      for (i = 0; i < d.length; i += 16) { if (d[i] + d[i + 1] + d[i + 2] > 30) n++; }
+      return { w: c.width, h: c.height, lit: n, empty: n < 80 };
+    }
+    return {
+      handheld_roster: pxCheck(hh),
+      arcade_roster: pxCheck(arc),
+      handheld_fight: pxCheck(hhF),
+      arcade_fight: pxCheck(arcF)
+    };
+  };
+
+  window.__EXPORT__ = function (id) {
+    var c = document.getElementById(id);
+    return c.toDataURL('image/png');
+  };
+})();
+</script>
+</body>
+</html>

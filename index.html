@@ -53750,21 +53750,27 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   var PI = Math.PI;
   /* ---------- the cast ---------- */
   var CH = {
-    ryo: { n: 'KAZE TENMA', full: 'Hero of \u201cFox Spirit Kaze\u201d', hp: 100, spd: 92, w: 1, skin: '#e8b890', hair: '#14101a', top: '#e8dcc8', top2: '#a01e24', shirt: '#1a1a22', pants: '#2a1820', shoe: '#2a1a12', trim: '#c82028', style: 'openjack', hd: 'tallspike', aura: '255,120,40',
-      mv: { p: ['Jab', 4], k: ['Roundhouse', 9], sp: ['Fox Fire', 8, 'proj'], spf: ['Kitsune Rush', 10, 'dash'], spu: ['Rising Fox', 11, 'rise'], su: ['Nine-Tail Barrage', 30, 'rush'] }, stage: 'roof', where: 'School roof \u00b7 after class' },
-    aoi: { n: 'BLUE LOTUS', full: 'Star of \u201cShrine Maiden Blitz\u201d', hp: 95, spd: 100, w: 0.9, skin: '#f0c8a8', hair: '#121018', top: '#7ec8e8', top2: '#5ab0d8', shirt: '#f2f2f2', pants: '#1a3a5a', shoe: '#2a1a12', trim: '#f2f2f2', style: 'sailor', hd: 'pony', aura: '120,220,255',
-      mv: { p: ['Palm', 4], k: ['High Kick', 9], sp: ['Ofuda Toss', 7, 'proj'], spf: ['Shrine Step', 9, 'slide'], spu: ['Crescent Kick', 10, 'rise'], su: ['Kagura Storm', 28, 'rush'] }, stage: 'shrine', where: 'Fox shrine steps' },
-    goda: { n: 'IRON DAIMYO', full: 'Champ of \u201cSumo Shogun 3\u201d', hp: 118, spd: 68, w: 1.35, skin: '#e0b088', hair: '#14101a', top: '#6a3a1e', top2: '#7a4a2a', shirt: '#2a2a30', pants: '#3a2a20', shoe: '#1a1210', trim: '#e8e0d0', style: 'stripe', hd: 'topknot', aura: '255,160,90',
-      mv: { p: ['Slap', 6], k: ['Belly Bump', 12], sp: ['Hundred Slaps', 12, 'multi'], spf: ['Boiler Charge', 13, 'dash'], spu: ['Steam Lift', 12, 'rise'], su: ['Steam Press', 34, 'rush'] }, stage: 'boiler', where: 'Boiler room \u00b7 Kitsune-no-Yu' },
-    nails: { n: 'RAZOR REI', full: 'Punk of \u201cAlley Kings\u201d', hp: 100, spd: 96, w: 1, skin: '#c89068', hair: '#0e0c10', top: '#d8c8a0', top2: '#e8dab8', shirt: '#d0a030', pants: '#c8b890', shoe: '#5a3a1a', trim: '#e8c040', style: 'suit', hd: 'curly', aura: '255,216,96',
-      mv: { p: ['Brass Jab', 4], k: ['Chain Lash', 8], sp: ['Shades Flash', 12, 'counter'], spf: ['Chain Snap', 10, 'chain'], spu: ['Pompadour Rise', 10, 'rise'], su: ['Delinquent\u2019s Honor', 30, 'rush'] }, stage: 'alley', where: 'Kitsune alley \u00b7 Punks\u2019 wall' },
-    masa: { n: 'THE RONIN', full: 'Drifter of \u201cSteel Ronin\u201d', hp: 110, spd: 78, w: 1.18, skin: '#d8a078', hair: '#1a1410', top: '#3a4a62', top2: '#2a3448', shirt: '#8a2a24', pants: '#1e2430', shoe: '#1a1410', trim: '#d4b06a', style: 'kimono', hd: 'kasa', aura: '255,200,60',
-      mv: { p: ['Glove Jab', 5], k: ['Wrench Swing', 11], sp: ['Bolt Toss', 8, 'proj'], spf: ['Hardhat Ram', 12, 'dash'], spu: ['Crane Hook', 11, 'rise'], su: ['Shutter Drop', 32, 'drop'] }, stage: 'depot', where: 'Freight depot \u00b7 the shutter' },
-    jin: { n: 'BLACK COMET', full: 'Final boss of \u201cNeon Comet\u201d', hp: 96, spd: 108, w: 0.95, skin: '#e8c0a0', hair: '#121418', top: '#7ad82a', top2: '#9aee4a', shirt: '#141414', pants: '#18181c', shoe: '#e8e8e8', trim: '#1a1a1a', style: 'hoodie', hd: 'shaggy', aura: '120,255,80',
-      mv: { p: ['Quick Jab', 3], k: ['Spin Kick', 8], sp: ['Bass Drop', 7, 'proj'], spf: ['Combo Breaker', 9, 'dash'], spu: ['1-UP Rise', 10, 'rise'], su: ['High Score', 32, 'rush'] }, stage: 'prize', where: 'Neon Game Center \u00b7 prize room' }
+    ryo: { n: 'KAZE TENMA', full: 'Hero of \u201cFox Spirit Kaze\u201d', hp: 100, spd: 92, w: 1, skin: '#e8b890', hair: '#14101a', top: '#e8dcc8', top2: '#a01e24', shirt: '#1a1a22', pants: '#2a1820', shoe: '#2a1a12', trim: '#c82028', arm: '#e8b890', style: 'openjack', hd: 'tallspike', aura: '255,120,40',
+      mv: { p: ['Jab', 4], k: ['Roundhouse', 9], sp: ['Fox Fire', 8, 'proj'], spf: ['Kitsune Rush', 10, 'dash'], spu: ['Rising Fox', 11, 'rise'], su: ['Nine-Tail Barrage', 30, 'fox'] }, stage: 'roof', where: 'School roof \u00b7 after class' },
+    aoi: { n: 'BLUE LOTUS', full: 'Star of \u201cShrine Maiden Blitz\u201d', hp: 95, spd: 100, w: 0.9, slim: 0.95, skin: '#f0c8a8', hair: '#121018', top: '#1e1e28', top2: '#2a2a36', shirt: '#1e1e28', pants: '#1a1c2a', shoe: '#2a2a34', trim: '#3a8ae8', wrap: '#c8d4e8', shin: '#c8d4e8', waist: 0.8, style: 'ninja', hd: 'ninja', aura: '120,220,255',
+      mv: { p: ['Palm', 4], k: ['High Kick', 9], sp: ['Ofuda Toss', 7, 'proj'], spf: ['Shrine Step', 9, 'slide'], spu: ['Crescent Kick', 10, 'rise'], su: ['Kagura Storm', 28, 'storm'] }, stage: 'shrine', where: 'Fox shrine steps' },
+    goda: { n: 'IRONCLAD', full: 'Heavy of \u201cSteel Shogun 3\u201d', hp: 118, spd: 68, w: 1.35, skin: '#e0b088', hair: '#14101a', top: '#5a626e', top2: '#8a929e', shirt: '#2a2a30', pants: '#3a3e48', shoe: '#22252c', trim: '#5ad8ff', arm: '#a8b0bc', arm2: '#4a505c', fist: '#c0c8d2', mech: 1, pad: 1.2, padCol: '#8a929e', waist: 0.95, style: 'cyborg', hd: 'visor', aura: '255,160,90',
+      mv: { p: ['Slap', 6], k: ['Belly Bump', 12], sp: ['Hundred Slaps', 12, 'multi'], spf: ['Boiler Charge', 13, 'dash'], spu: ['Steam Lift', 12, 'rise'], su: ['Steam Press', 34, 'press'] }, stage: 'boiler', where: 'Boiler room \u00b7 Kitsune-no-Yu' },
+    nails: { n: 'MASQUE', full: 'Masked duelist of \u201cAlley Kings\u201d', hp: 100, spd: 96, w: 0.95, slim: 0.88, skin: '#d8a07a', hair: '#141018', top: '#d8a07a', top2: '#d8a07a', shirt: '#d8a07a', pants: '#4a2a5a', shoe: '#2a1a24', trim: '#c02a48', arm: '#d8a07a', wrap: '#f2ece0', waist: 0.74, wideLeg: 1.1, style: 'masque', hd: 'masque', aura: '255,216,96',
+      mv: { p: ['Brass Jab', 4], k: ['Chain Lash', 8], sp: ['Shades Flash', 12, 'counter'], spf: ['Chain Snap', 10, 'chain'], spu: ['Pompadour Rise', 10, 'rise'], su: ['Delinquent\u2019s Honor', 30, 'honor'] }, stage: 'alley', where: 'Kitsune alley \u00b7 Punks\u2019 wall' },
+    masa: { n: 'THE RONIN', full: 'Drifter of \u201cSteel Ronin\u201d', hp: 110, spd: 78, w: 1.18, skin: '#d8a078', hair: '#1a1410', top: '#55607a', top2: '#46506a', shirt: '#8a7a5a', pants: '#5c544c', shoe: '#c8a070', sandal: 1, trim: '#d4b06a', sleeve: 1.7, wideLeg: 1.35, waist: 0.92, style: 'kimono', hd: 'kasa', aura: '255,200,60',
+      mv: { p: ['Glove Jab', 5], k: ['Wrench Swing', 11], sp: ['Bolt Toss', 8, 'proj'], spf: ['Hardhat Ram', 12, 'dash'], spu: ['Crane Hook', 11, 'rise'], su: ['Shutter Drop', 32, 'shutter'] }, stage: 'depot', where: 'Freight depot \u00b7 the shutter' },
+    jin: { n: 'LONG FANG', full: 'Kung fu star of \u201cNeon Fang\u201d', hp: 96, spd: 108, w: 0.95, slim: 0.9, skin: '#e8c0a0', hair: '#121418', top: '#f0ece0', top2: '#f0ece0', shirt: '#f0ece0', pants: '#18181c', shoe: '#ecebe4', trim: '#2a2a30', arm: '#e8c0a0', pad: 1.1, padCol: '#f0ece0', waist: 0.8, style: 'mandarin', hd: 'fang', aura: '120,255,80',
+      mv: { p: ['Quick Jab', 3], k: ['Spin Kick', 8], sp: ['Bass Drop', 7, 'proj'], spf: ['Combo Breaker', 9, 'dash'], spu: ['1-UP Rise', 10, 'rise'], su: ['High Score', 32, 'comet'] }, stage: 'prize', where: 'Neon Game Center \u00b7 prize room' }
   };
   var ORDER = ['ryo', 'aoi', 'goda', 'nails', 'masa', 'jin'], LADDER = ['masa', 'aoi', 'goda', 'nails', 'ryo', 'jin'];
-  A.FIGHT_CAST = CH;
+  /* v6568-hhsp: what each fighter's SUPER does (move list, VS screen) */
+  var SUDESC = { fox: 'RUSH', storm: 'WHIRLWIND', press: 'GRAB', honor: 'COUNTER', shutter: 'DROP', comet: 'UPPERCUT', rush: 'RUSH', drop: 'DROP' };
+  /* v6568-hhsp: super damage scale per kind (tuned with tools/hhsp/sim_specials.js so each challenger's win rates stay where they were) */
+  var SUDM = { fox: 1, storm: 1, press: 1, honor: 1, shutter: 1, comet: 1 };
+  /* v6568-hhsp: the supers land far more often than the old shared rush did, so the bar fills slower (meter gain x k): about one SUPER per fighter per round */
+  var SU_GAIN = { k: 0.5, blk: 0.3, blv: 0.05, pl: 1 }; /* blk: CPU guards on the super flash (+0.12 per AI level); pl: your supers' damage scale */
+  A.FIGHT_CAST = CH; A.SUDESC = SUDESC; A.SUDM = SUDM; A.SU_GAIN = SU_GAIN;
 
   A.GAMES.fighter = function (K, C) {
     var rr = K.rr, txt = K.txt, otxt = K.otxt, ell = K.ell, poly = K.poly, glow = K.glow, tone = K.tone, drum = K.drum, now = K.now, SW = K.SW, SH = K.SH, INK = K.INK, clamp = K.clamp, mono = K.mono;
@@ -53777,6 +53783,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     var HH = C && C.hh || null;
     var phase, sel = 0, selT = 0, P = null, E = null, rnd = 1, wins, rT, roundT, fx, proj, shake, slow, combo, comboT, msg, msgT, bgL = {}, buf = null, bufT = 0, lad = [], sw = {}, freeze = 0, superFlash = 0;
     /* v6566-shonen: SPECIAL hold timer (-1 = up), queued swipe jump, lockout after an attack before auto-block is back */
+    G.suStats = {}; /* v6568-hhsp: per fighter [supers fired, landed, blocked] (sim / tests) */
     var spHold = -1, jumpQ = 0, jumpDir = 0, CHG = 0.4, LOCK = 0.14;
     /* ---------- poses: angles (0 = down, + = toward the front), hip height ---------- */
     var POSE = {
@@ -53798,88 +53805,136 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       slide: { hip: 18, lean: -0.9, fa: [-0.6, -0.4], ba: [-1.2, -0.8], fl: [1.62, 1.6], bl: [1.2, 0.4] },
       win: { hip: 54, lean: -0.05, fa: [3.0, 3.1], ba: [0.3, 1.9], fl: [0.2, -0.04], bl: [-0.2, 0.04] },
       lose: { hip: 34, lean: 0.6, fa: [0.2, 0.1], ba: [0.1, 0.0], fl: [1.2, -0.3], bl: [0.9, -1.4], hd: 0.4 },
+      lift: { hip: 50, lean: -0.12, fa: [3.05, 3.1], ba: [2.9, 3.0], fl: [0.4, -0.1], bl: [-0.4, 0.06] }, /* v6568-hhsp: Steam Press hold */
+      slam: { hip: 40, lean: 0.7, fa: [1.9, 1.2], ba: [1.7, 1.1], fl: [0.7, -0.4], bl: [-0.6, 0.1] },
       counter: { hip: 48, lean: -0.15, fa: [2.2, 2.6], ba: [0.3, 2.4], fl: [0.36, -0.06], bl: [-0.4, 0.04] }
     };
     function lerpPose(a, b, k) { var o = { hip: a.hip + (b.hip - a.hip) * k, lean: a.lean + (b.lean - a.lean) * k, hd: (a.hd || 0) + ((b.hd || 0) - (a.hd || 0)) * k };
       ['fa', 'ba', 'fl', 'bl'].forEach(function (q) { o[q] = [a[q][0] + (b[q][0] - a[q][0]) * k, a[q][1] + (b[q][1] - a[q][1]) * k]; }); return o; }
-    function limb(g, x, y, a1, a2, l1, l2, w, col, f) { var x1 = x + Math.sin(a1) * l1 * f, y1 = y + Math.cos(a1) * l1, x2 = x1 + Math.sin(a2) * l2 * f, y2 = y1 + Math.cos(a2) * l2;
+    function limb(g, x, y, a1, a2, l1, l2, w, col, f, sleeve) { var x1 = x + Math.sin(a1) * l1 * f, y1 = y + Math.cos(a1) * l1, x2 = x1 + Math.sin(a2) * l2 * f, y2 = y1 + Math.cos(a2) * l2;
       g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = w + 5; g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.lineTo(x2, y2); g.stroke();
-      g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.lineTo(x2, y2); g.stroke(); return [x2, y2, x1, y1]; }
+      if (sleeve) { g.lineWidth = w * sleeve + 5; g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.stroke(); }
+      g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+      if (sleeve) { g.lineWidth = w * sleeve; g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.stroke(); } return [x2, y2, x1, y1]; }
     function fist(g, x, y, r, c) { ell(g, x, y, r, r, c, 2.5); }
     /* ---------- one fighter, drawn from its pose ---------- */
+    /* v6568-hhsp (Erik t695u/t697u): same skeleton + poses, better joined: legs tuck under a pants seat at the hip, the back arm starts
+       under the torso, the front arm has a shoulder cap, a neck links the head, heads are turned 3/4 toward the foe. No images, no allocations
+       beyond what the old figure made (paths are drawn straight onto the context). */
+    function quad(g, a, b, c2, d, e, h, i, j, fill, lw) { g.beginPath(); g.moveTo(a, b); g.lineTo(c2, d); g.lineTo(e, h); g.lineTo(i, j); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (lw) { g.lineWidth = lw; g.strokeStyle = INK; g.stroke(); } }
+    function seg(g, x1, y1, x2, y2, w, col) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
+    /* forearm wraps / sleeve bands: short cross ticks along a segment */
+    function wraps(g, x1, y1, x2, y2, n, w, col) { var dx = x2 - x1, dy = y2 - y1, L = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / L * w, ny = dx / L * w; g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath();
+      for (var i = 1; i <= n; i++) { var k = i / (n + 1), px = x1 + dx * k, py = y1 + dy * k; g.moveTo(px - nx, py - ny); g.lineTo(px + nx + dx / L * 2, py + ny + dy / L * 2); } g.stroke(); }
     function drawFighter(g, F, t, scale) {
       var c = F.c, ps = F.pose, f = F.face, w = c.w, sc = scale || 1, hurt = F.flash > 0;
       g.save(); g.translate(F.x, F.y); g.scale(sc, sc);
       ell(g, 0, 0, 30 * w, 6, 'rgba(0,0,0,.35)', 0);
-      var hip = -ps.hip, lean = ps.lean, TL = 40, sx = Math.sin(lean) * TL * f, sy = hip - Math.cos(lean) * TL;
-      var tw = 13 * w, lw = 11 * Math.sqrt(w), aw = 9 * Math.sqrt(w), LL = 25;
-      var top = hurt ? '#fff' : c.top, pants = hurt ? '#fff' : c.pants, arm = (c.style === 'openjack' && !hurt) ? c.skin : top;
-      /* back arm + back leg */
-      var bh = limb(g, sx - 4 * f, sy + 6, ps.ba[0], ps.ba[1], 19, 19, aw, shade(arm), f); fist(g, bh[0], bh[1], 5.5 * Math.sqrt(w), c.skin);
-      var bl = limb(g, -4 * f, hip, ps.bl[0], ps.bl[1], LL, LL, lw, shade(pants), f); shoe(g, bl[0], bl[1], f, c.shoe);
-      /* torso */
+      var hip = -ps.hip, lean = ps.lean, TL = 40, ux = Math.sin(lean) * f, uy = -Math.cos(lean), px = -uy * f, py = ux * f;
+      var sx = ux * TL, sy = hip + uy * TL;
+      var tw = 13 * w * (c.slim || 1), lw = 11 * Math.sqrt(w) * (c.slim || 1), aw = 9 * Math.sqrt(w) * (c.slim || 1), LL = 25, sk = hurt ? '#fff' : c.skin;
+      var top = hurt ? '#fff' : c.top, pants = hurt ? '#fff' : c.pants, arm = hurt ? '#fff' : (c.arm || top), arm2 = hurt ? '#fff' : (c.arm2 || arm);
+      var lwP = lw * (c.wideLeg || 1);
+      /* joints: 3/4 view, the front side is a little wider */
+      var fsx = sx + px * tw * 0.62, fsy = sy + py * tw * 0.62 + 5, bsx = sx - px * tw * 0.5, bsy = sy - py * tw * 0.5 + 5;
+      var fhx = px * tw * 0.36, fhy = hip + py * tw * 0.36, bhx = -px * tw * 0.3, bhy = hip - py * tw * 0.3;
+      /* back arm (under the torso) + back leg */
+      var bh = limb(g, bsx, bsy, ps.ba[0], ps.ba[1], 19, 19, aw, shade(c.arm2 && !hurt ? arm2 : arm), f); fist(g, bh[0], bh[1], 5.5 * Math.sqrt(w), hurt ? '#fff' : (c.fist2 || c.skin));
+      if (c.wrap && !hurt) wraps(g, bh[2], bh[3], bh[0], bh[1], 3, aw * 0.5, c.wrap);
+      var bl = limb(g, bhx, bhy, ps.bl[0], ps.bl[1], LL, LL, lwP, shade(pants), f); shoe(g, bl[0], bl[1], f, c.shoe, c.sandal);
+      if (c.shin && !hurt) wraps(g, bl[2], bl[3], bl[0], bl[1], 3, lwP * 0.5, c.shin);
+      /* front leg, before the torso so the hip seat covers its top */
+      var fl = limb(g, fhx, fhy, ps.fl[0], ps.fl[1], LL, LL, lwP, pants, f); shoe(g, fl[0], fl[1], f, c.shoe, c.sandal);
+      if (c.shin && !hurt) wraps(g, fl[2], fl[3], fl[0], fl[1], 3, lwP * 0.5, c.shin);
+      /* torso: a solid tapered body from the hip seat to the shoulders */
       g.save(); g.translate(0, hip); g.rotate(lean * f);
-      var bw = tw + 4; rr(g, -bw, -TL - 4, bw * 2, TL + 10, 9 * w, top, 3);
-      outfit(g, c, bw, TL, f, hurt);
+      var bw = tw + 4, ww = bw * (c.waist || 0.86);
+      g.lineJoin = 'round';
+      quad(g, -ww - 1, 8, ww + 1, 8, bw + 1, -TL - 2, -bw - 1, -TL - 2, top, 3);
+      rr(g, -ww - 2, -6, ww * 2 + 4, 16, 6, pants, 2.5); /* hip seat over the leg tops */
+      outfit(g, c, bw, TL, f, hurt, ww);
       g.restore();
-      /* front leg */
-      var fl = limb(g, 4 * f, hip, ps.fl[0], ps.fl[1], LL, LL, lw, pants, f); shoe(g, fl[0], fl[1], f, c.shoe);
-      /* head */
-      var hx = sx + Math.sin(lean) * 12 * f, hy = sy - Math.cos(lean) * 12;
+      /* neck + head */
+      var hx = sx + ux * 15, hy = sy + uy * 15;
+      g.lineCap = 'round'; seg(g, sx + ux * 2, sy + uy * 2, hx, hy, 11, INK); seg(g, sx + ux * 2, sy + uy * 2, hx, hy, 7, sk);
       head(g, c, hx, hy, f, (ps.hd || 0) + lean * 0.4, F, t);
-      /* front arm */
-      var fh = limb(g, sx + 4 * f, sy + 6, ps.fa[0], ps.fa[1], 19, 19, aw, arm, f); fist(g, fh[0], fh[1], 6 * Math.sqrt(w), c.skin);
-      if (c.style === 'suit' && F.st === 'atk' && F.mv && (F.mv.k === 'k' || F.mv.k === 'spf')) { g.strokeStyle = '#d8c060'; g.lineWidth = 3; g.beginPath(); g.moveTo(fh[0], fh[1]); for (var i = 1; i <= 6; i++) g.lineTo(fh[0] + f * i * 10, fh[1] + Math.sin(t * 30 + i) * 3); g.stroke(); }
-      if (F.id === 'masa' && F.st === 'atk' && F.mv && F.mv.k === 'k') { g.save(); g.translate(fh[0], fh[1]); g.rotate(f * 0.6); rr(g, -3, -26, 6, 30, 2, '#8a96a8', 2.5); rr(g, -8, -32, 16, 10, 3, '#8a96a8', 2.5); g.restore(); }
+      /* front arm with a shoulder cap */
+      var fh = limb(g, fsx, fsy, ps.fa[0], ps.fa[1], 19, 19, aw, arm, f, c.sleeve);
+      ell(g, fsx, fsy, aw * 0.62 * (c.pad || 1), aw * 0.62 * (c.pad || 1), hurt ? '#fff' : (c.padCol || arm), c.pad ? 2 : 0);
+      if (c.wrap && !hurt) wraps(g, fh[2], fh[3], fh[0], fh[1], 3, aw * 0.5, c.wrap);
+      if (c.mech && !hurt) { ell(g, fh[2], fh[3], 3.2, 3.2, '#3a3e48', 1.5); seg(g, fh[2], fh[3], fh[0], fh[1], 1.5, '#5a606c'); }
+      fist(g, fh[0], fh[1], 6 * Math.sqrt(w), hurt ? '#fff' : (c.fist || c.skin));
       g.restore();
       F.hand = [F.x + fh[0] * sc, F.y + fh[1] * sc]; F.headP = [F.x + hx * sc, F.y + hy * sc];
     }
     function shade(h) { var n = parseInt(h.slice(1), 16), r = (n >> 16) * 0.72 | 0, gg = ((n >> 8) & 255) * 0.72 | 0, b = (n & 255) * 0.72 | 0; return 'rgb(' + r + ',' + gg + ',' + b + ')'; }
-    function shoe(g, x, y, f, c) { rr(g, x - 6 + (f > 0 ? 0 : -6), y - 3, 13, 7, 3, c, 2); }
-    function outfit(g, c, bw, TL, f, hurt) { if (hurt) return; var s = c.style;
-      if (s === 'gakuran') { g.fillStyle = c.shirt; poly(g, [-6, -TL - 3, 6, -TL - 3, 3, -TL + 14, -3, -TL + 14], c.shirt, 0); g.fillStyle = c.trim; for (var i = 0; i < 4; i++) { g.beginPath(); g.arc(f * 2, -TL + 10 + i * 9, 1.8, 0, 7); g.fill(); } rr(g, -bw, -TL - 6, bw * 2, 6, 3, c.top2, 2); }
-      else if (s === 'sailor') { poly(g, [-bw, -TL - 2, bw, -TL - 2, 0, -TL + 16], '#f2f2f2', 2); g.strokeStyle = c.top2; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-bw + 3, -TL); g.lineTo(0, -TL + 14); g.lineTo(bw - 3, -TL); g.stroke(); poly(g, [-5, -TL + 12, 5, -TL + 12, 0, -TL + 22], '#f2f2f2', 1.5); g.fillStyle = c.pants; g.fillRect(-bw, -6, bw * 2, 10); }
-      else if (s === 'stripe') { g.save(); g.beginPath(); g.rect(-8, -TL - 2, 16, TL + 6); g.clip(); for (var j = 0; j < 9; j++) { g.fillStyle = j % 2 ? '#2a2a30' : '#8a8a90'; g.fillRect(-8, -TL - 2 + j * 5, 16, 5); } g.restore(); g.fillStyle = c.trim; g.fillRect(-bw + 3, -TL, 4, TL + 2); }
-      else if (s === 'suit') { poly(g, [-7, -TL - 2, 7, -TL - 2, 0, -TL + 18], c.shirt, 1.5); g.strokeStyle = '#e8c040'; g.lineWidth = 2; g.beginPath(); g.arc(0, -TL + 2, 7, 0.2, PI - 0.2); g.stroke(); }
-      else if (s === 'hivis') { g.fillStyle = c.trim; g.fillRect(-bw, -TL + 12, bw * 2, 4); g.fillRect(-bw, -TL + 22, bw * 2, 4); g.fillRect(-6, -TL - 2, 4, TL); g.fillRect(2, -TL - 2, 4, TL); }
-      else if (s === 'hoodie') { poly(g, [-6, -TL - 2, 6, -TL - 2, 0, -TL + 10], c.shirt, 1.5); g.strokeStyle = '#1a1a1a'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -TL + 10); g.lineTo(0, 2); g.stroke(); rr(g, -bw + 2, -10, bw * 2 - 4, 8, 3, c.top2, 1.5); }
-      else if (s === 'openjack') { /* v6566-shonen t600u: sleeveless open jacket, undershirt shows down the middle */
-        g.fillStyle = c.shirt; g.fillRect(-5, -TL - 2, 10, TL + 8);
-        poly(g, [-bw, -TL - 4, -5, -TL - 2, -4, 6, -bw, 6], c.top, 2.5);
-        poly(g, [bw, -TL - 4, 5, -TL - 2, 4, 6, bw, 6], c.top, 2.5);
-        poly(g, [-bw + 2, -TL - 2, -6, -TL, -5, 4, -bw + 2, 4], c.top2, 0);
-        poly(g, [bw - 2, -TL - 2, 6, -TL, 5, 4, bw - 2, 4], c.top2, 0);
-        g.strokeStyle = c.trim; g.lineWidth = 2; g.beginPath(); g.moveTo(-5, -TL - 2); g.lineTo(-4, 6); g.moveTo(5, -TL - 2); g.lineTo(4, 6); g.stroke(); }
-      else if (s === 'kimono') { /* v6566-shonen t597u: wrapped kimono, obi, hakama pleats at the hip */
-        poly(g, [f * -bw, -TL - 3, f * 3, -TL - 3, f * 7, 6, f * -bw, 6], c.top2, 2);
-        g.strokeStyle = c.shirt; g.lineWidth = 2.5; g.beginPath(); g.moveTo(f * 2, -TL - 2); g.lineTo(-f * 4, 6); g.stroke();
-        rr(g, -bw - 1, -9, bw * 2 + 2, 11, 2, c.shirt, 2.5);
-        rr(g, -5, -10, 10, 5, 2, '#5a1814', 0);
-        g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1.4;
-        for (var h = -3; h <= 3; h++) { g.beginPath(); g.moveTo(h * (bw / 3), 2); g.lineTo(h * (bw / 3), 8); g.stroke(); } } }
-    function head(g, c, x, y, f, tilt, F, t) { g.save(); g.translate(x, y); g.rotate(tilt * f); var r = 12.5 * (c.w > 1.2 ? 1.1 : 1);
-      if (c.hd === 'pony') { g.strokeStyle = INK; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(-f * 6, -8); g.quadraticCurveTo(-f * 20, -4 + Math.sin(t * 6) * 2, -f * 18, 18); g.stroke(); g.strokeStyle = c.hair; g.lineWidth = 6; g.stroke(); }
-      ell(g, 0, 0, r, r * 1.08, F.flash > 0 ? '#fff' : c.skin, 2.5);
+    function shoe(g, x, y, f, c, sandal) { if (sandal) { rr(g, x - 6 + (f > 0 ? 0 : -6), y + 1, 14, 4, 2, c, 1.8); seg(g, x - 1, y - 3, x + f * 4, y + 1, 2, '#2a1a10'); return; } rr(g, x - 6 + (f > 0 ? 0 : -6), y - 3, 13, 7, 3, c, 2); }
+    function outfit(g, c, bw, TL, f, hurt, ww) { if (hurt) return; var s = c.style, cx = f * 3;
+      if (s === 'openjack') { /* Kaze Tenma (t600u, unchanged): sleeveless open jacket over a dark shirt */
+        quad(g, cx - 5, -TL - 2, cx + 5, -TL - 2, cx + 4, 6, cx - 4, 6, c.shirt, 0);
+        quad(g, -bw, -TL - 2, cx - 5, -TL - 2, cx - 4, 6, -ww, 6, c.top, 2.5); quad(g, bw, -TL - 2, cx + 5, -TL - 2, cx + 4, 6, ww, 6, c.top, 2.5);
+        quad(g, -bw + 3, -TL, cx - 6, -TL, cx - 5, 4, -ww + 2, 4, c.top2, 0); quad(g, bw - 3, -TL, cx + 6, -TL, cx + 5, 4, ww - 2, 4, c.top2, 0);
+        g.strokeStyle = c.trim; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - 5, -TL - 2); g.lineTo(cx - 4, 6); g.moveTo(cx + 5, -TL - 2); g.lineTo(cx + 4, 6); g.stroke(); }
+      else if (s === 'ninja') { /* Blue Lotus: black ninja wear, blue trims, short scarf, sash */
+        quad(g, cx - 8, -TL - 2, cx + 8, -TL - 2, cx + 2, -TL + 16, cx - 2, -TL + 16, c.top2, 0);
+        g.strokeStyle = c.trim; g.lineWidth = 2.5; g.beginPath(); g.moveTo(cx - 8, -TL); g.lineTo(cx, -TL + 14); g.lineTo(cx + 8, -TL); g.stroke();
+        rr(g, -bw - 1, -TL - 6, bw * 2 + 2, 8, 4, c.trim, 2); /* scarf */
+        poly(g, [-f * bw + f * 2, -TL - 4, -f * (bw + 14), -TL - 10, -f * (bw + 10), -TL + 2], c.trim, 2);
+        rr(g, -ww - 1, -10, ww * 2 + 2, 6, 2, c.trim, 2); }
+      else if (s === 'kimono') { /* The Ronin: worn travel kimono, thin obi, wide hakama */
+        quad(g, f * -bw, -TL - 3, f * 3, -TL - 3, f * 8, 6, f * -ww, 6, c.top2, 2);
+        g.strokeStyle = c.shirt; g.lineWidth = 2.5; g.beginPath(); g.moveTo(f * 3, -TL - 2); g.lineTo(-f * 3, 4); g.stroke();
+        g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-bw + 4, -TL + 12); g.lineTo(-bw + 9, -TL + 20); g.moveTo(bw - 6, -TL + 24); g.lineTo(bw - 2, -TL + 30); g.stroke(); /* worn patches */
+        rr(g, -ww - 1, -9, ww * 2 + 2, 7, 2, '#2a2a30', 2); }
+      else if (s === 'masque') { /* Masque: shirtless, slim; a sash with trailing ends */
+        g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(cx - 8, -TL + 10); g.quadraticCurveTo(cx - 2, -TL + 14, cx, -TL + 10); g.quadraticCurveTo(cx + 2, -TL + 14, cx + 8, -TL + 10);
+        g.moveTo(cx, -TL + 16); g.lineTo(cx, -12); g.moveTo(cx - 5, -TL + 22); g.lineTo(cx + 5, -TL + 22); g.moveTo(cx - 4, -TL + 29); g.lineTo(cx + 4, -TL + 29); g.stroke();
+        rr(g, -ww - 2, -12, ww * 2 + 4, 9, 3, c.trim, 2);
+        poly(g, [-f * ww, -10, -f * (ww + 12), 4, -f * (ww + 6), 8, -f * (ww - 2), -4], c.trim, 2); }
+      else if (s === 'cyborg') { /* Ironclad: armor plates, a chest light */
+        rr(g, -bw + 3, -TL + 2, bw * 2 - 6, 15, 4, c.top2, 2); rr(g, -ww + 2, -TL + 20, ww * 2 - 4, 12, 3, c.top2, 2);
+        g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(cx, -TL + 2); g.lineTo(cx, -TL + 17); g.moveTo(cx, -TL + 20); g.lineTo(cx, -TL + 32); g.stroke();
+        ell(g, cx + f * 6, -TL + 9, 3, 3, c.trim, 1.5); rr(g, -ww - 1, -10, ww * 2 + 2, 6, 2, '#2a2e36', 2); }
+      else if (s === 'mandarin') { /* Long Fang: a crisp button-up with a stand collar */
+        rr(g, cx - 7, -TL - 4, 14, 5, 2, c.top, 2);
+        g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(cx, -TL + 1); g.lineTo(cx + f, 4); g.stroke();
+        g.fillStyle = c.trim; for (var i = 0; i < 4; i++) { g.beginPath(); g.arc(cx + f * 2.5, -TL + 6 + i * 9, 1.6, 0, 7); g.fill(); }
+        rr(g, -ww - 1, -8, ww * 2 + 2, 5, 2, '#141418', 0); } }
+    function head(g, c, x, y, f, tilt, F, t) { g.save(); g.translate(x, y); g.rotate(tilt * f); var r = 12.5 * (c.w > 1.2 ? 1.1 : 1), sk = F.flash > 0 ? '#fff' : c.skin, h = c.hd;
+      /* behind the head: ponytail / braid / scarf knot */
+      if (h === 'ninja' || h === 'braid') { var pw = h === 'braid' ? 5 : 8; g.strokeStyle = INK; g.lineWidth = pw + 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(-f * 6, -8); g.quadraticCurveTo(-f * 20, -4 + Math.sin(t * 6) * 2, -f * 17, h === 'braid' ? 24 : 16); g.stroke(); g.strokeStyle = c.hair; g.lineWidth = pw; g.stroke(); }
+      /* 3/4 face: skull + a jaw pushed toward the foe */
+      ell(g, 0, 0, r, r * 1.06, 0, 0); g.lineWidth = 5; g.strokeStyle = INK; g.stroke(); ell(g, f * 3.5, 4.5, r * 0.76, r * 0.74, 0, 0); g.stroke();
+      ell(g, 0, 0, r, r * 1.06, sk, 0); ell(g, f * 3.5, 4.5, r * 0.76, r * 0.74, sk, 0);
+      poly(g, [f * (r + 1), -1, f * (r + 4), 3, f * (r + 1), 5], sk, 0); /* nose */
+      g.strokeStyle = INK; g.lineWidth = 1.6; g.beginPath(); g.moveTo(f * (r + 1), -1); g.lineTo(f * (r + 4), 3); g.lineTo(f * (r + 1), 5); g.stroke();
+      ell(g, -f * 5.5, 2, 2.4, 3.2, sk, 1.4); /* ear */
       g.fillStyle = c.hair;
-      if (c.hd === 'spiky') { poly(g, [-12, -2, -14, -10, -8, -9, -10, -17, -3, -12, 0, -19, 4, -12, 10, -16, 9, -8, 14, -6, 11, 0, f * 6, -6, -f * 4, -5], c.hair, 2); }
-      else if (c.hd === 'pony') { g.beginPath(); g.arc(0, -2, r + 1, PI, 0); g.lineTo(f * 4, -4); g.lineTo(-f * 10, 4); g.closePath(); g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke(); }
-      else if (c.hd === 'topknot') { g.beginPath(); g.arc(0, -2, r + 1, PI, 0); g.closePath(); g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke(); ell(g, -f * 2, -r - 4, 5, 4, c.hair, 2); }
-      else if (c.hd === 'curly') { for (var i = 0; i < 7; i++) ell(g, -9 + i * 3, -8 - (i % 2) * 3, 5, 5, c.hair, 0); rr(g, f > 0 ? -2 : -12, -4, 14, 5, 2, '#0a0a0a', 1.5); }
-      else if (c.hd === 'hardhat') { g.beginPath(); g.arc(0, -3, r + 2, PI, 0); g.closePath(); g.fillStyle = '#f2c020'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = INK; g.stroke(); rr(g, -r - 5, -5, (r + 5) * 2, 4, 2, '#f2c020', 2); }
-      else if (c.hd === 'tallspike') { /* v6566-shonen t600u: taller spikes + red headband */
+      if (h === 'tallspike') { /* Kaze Tenma: unchanged */
         poly(g, [-13, 0, -16, -16, -9, -12, -12, -28, -4, -16, 0, -32, 5, -18, 11, -30, 10, -12, 16, -18, 13, 0, f * 6, -6, -f * 4, -4], c.hair, 2);
-        rr(g, -r - 2, -3, (r + 2) * 2, 5, 2, '#c82028', 2);
-        g.fillStyle = '#c82028'; g.fillRect(f * (r - 1), -2, 5, 2); g.fillRect(f * (r + 2), 0, 7, 2); }
-      else if (c.hd === 'kasa') { /* v6566-shonen t597u: short hair under a straw kasa */
-        g.beginPath(); g.arc(0, -1, r + 1, PI, 0); g.closePath(); g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
-        var straw = '#d4b06a', rib = '#a07838';
-        poly(g, [0, -r - 15, -r - 16, -1, r + 16, -1], straw, 2.5);
-        g.strokeStyle = rib; g.lineWidth = 1.3;
-        for (var kasaI = -2; kasaI <= 2; kasaI++) { g.beginPath(); g.moveTo(0, -r - 14); g.lineTo(kasaI * 7, -1); g.stroke(); }
-        ell(g, 0, -1, r + 16, 3.2, '#c4a060', 2); }
-      else if (c.hd === 'shaggy') { poly(g, [-13, 2, -13, -8, -6, -15, 4, -15, 12, -9, 13, 2, f * 8, -5, f * 2, -2, -f * 6, -4], c.hair, 2); g.fillStyle = '#7ad82a'; poly(g, [f * 8, -5, f * 13, 2, f * 10, -9], '#7ad82a', 0); g.strokeStyle = '#2a2a2a'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, r + 2, PI * 0.95, PI * 0.05, false); g.stroke(); ell(g, -f * 10, 4, 4, 5, '#2a2a2a', 1.5); }
-      /* eyes */
-      if (c.hd !== 'curly') { g.fillStyle = INK; var ex = f * 5; g.fillRect(ex - 1, -2, 3, F.st === 'hit' || F.st === 'down' ? 1 : 3); g.fillRect(ex - 6 * f - 1, -2, 2, F.st === 'hit' ? 1 : 3); }
+        rr(g, -r - 2, -3, (r + 2) * 2, 5, 2, '#c82028', 2); g.fillStyle = '#c82028'; g.fillRect(-f * (r + 1) - (f > 0 ? 5 : 0), -2, 5, 2); g.fillRect(-f * (r + 2) - (f > 0 ? 7 : 0), 0, 7, 2); }
+      else if (h === 'ninja') { /* Blue Lotus: hair over the back half, forehead wrap with a plate */
+        g.beginPath(); g.arc(0, -2, r + 1, PI, 0); g.lineTo(-f * 2, 2); g.lineTo(-f * (r + 1), 6); g.closePath(); g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
+        rr(g, -r - 1, -7, (r + 1) * 2, 5, 2, c.trim, 1.8); rr(g, f * 2 - 5, -8, 10, 7, 1.5, '#c8d0dc', 1.5);
+        g.fillStyle = c.trim; g.fillRect(-f * (r + 1) - (f > 0 ? 8 : 0), -6, 8, 2); }
+      else if (h === 'kasa') { /* The Ronin: short hair under a wide straw kasa */
+        g.beginPath(); g.arc(0, -1, r + 1, PI, 0); g.closePath(); g.fill();
+        var straw = '#d4b06a', rib = '#a07838'; poly(g, [0, -r - 13, -r - 22, -2, r + 22, -2], straw, 2.5);
+        g.strokeStyle = rib; g.lineWidth = 1.3; g.beginPath(); for (var kI = -3; kI <= 3; kI++) { g.moveTo(0, -r - 12); g.lineTo(kI * 7.5, -2); } g.stroke();
+        ell(g, 0, -2, r + 22, 3, '#c4a060', 2); }
+      else if (h === 'masque') { /* Masque: long dark hair, a white mask over the face */
+        g.beginPath(); g.arc(0, -2, r + 1, PI, 0); g.lineTo(-f * 4, 0); g.lineTo(-f * (r + 1), 8); g.closePath(); g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
+        g.beginPath(); g.moveTo(-f * 1, -6); g.quadraticCurveTo(f * (r + 3), -8, f * (r + 3), 3); g.quadraticCurveTo(f * (r - 1), 13, f * 3, 12); g.quadraticCurveTo(-f * 2, 4, -f * 1, -6); g.closePath();
+        g.fillStyle = F.flash > 0 ? '#fff' : '#f2f0ea'; g.fill(); g.lineWidth = 1.8; g.strokeStyle = INK; g.stroke();
+        g.fillStyle = INK; g.fillRect(f * 4 - 1.5, -2, 4, 1.8); g.fillRect(f * 10 - 2, -2, 3, 1.8); }
+      else if (h === 'visor') { /* Ironclad: steel helmet, a red visor, an exposed jaw */
+        g.beginPath(); g.arc(0, -1, r + 2, PI, 0); g.lineTo(r + 2, 1); g.lineTo(-r - 2, 1); g.closePath(); g.fillStyle = '#7a828e'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = INK; g.stroke();
+        rr(g, f > 0 ? -1 : -r - 4, -4, r + 5, 5, 2, F.flash > 0 ? '#fff' : '#ff4a3a', 1.6); g.strokeStyle = '#4a505c'; g.lineWidth = 2; g.beginPath(); g.moveTo(-f * 4, -r); g.lineTo(-f * 4, -1); g.stroke(); }
+      else if (h === 'fang') { /* Long Fang: short dark hair, fringe, sideburn */
+        poly(g, [-r - 1, 3, -r - 1, -6, -6, -r - 2, 5, -r - 1, r + 1, -5, f * 7, -6, f * 2, -3, -f * 4, -2, -f * 6, 5], c.hair, 2); g.fillStyle = c.hair; g.fillRect(-f * 4 - 1.5, 0, 3, 7); }
+      /* eyes: both on the near side (3/4) */
+      if (h !== 'masque' && h !== 'visor') { g.fillStyle = INK; var shut = F.st === 'hit' || F.st === 'down'; g.fillRect(f * 7 - 1, -2, 3, shut ? 1 : 3); g.fillRect(f * 1.5 - 1, -2, 2, shut ? 1 : 3); }
+      g.strokeStyle = INK; g.lineWidth = 1.4; g.beginPath(); g.moveTo(f * 4, 9); g.lineTo(f * 8, 9); g.stroke();
       g.restore(); }
     /* ---------- stages (painted once each) ---------- */
     function stageBg(k) { if (bgL[k]) return bgL[k]; bgL[k] = K.layer(SW, SH, function (g) {
@@ -53911,6 +53966,14 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       counter: { pose: 'counter', s: 0.03, a: 0.55, r: 0.3, reach: 60, lvl: 'mid', hs: 0.6, bs: 0.2, kb: 220, kd: 1 },
       rush: { pose: 'dash', s: 0.6, a: 0.35, r: 0.4, reach: 46, lvl: 'mid', hs: 1.2, bs: 0.3, kb: 0, vx: 360, chip: 3, sup: 1 },
       drop: { pose: 'rise', s: 0.6, a: 0.25, r: 0.5, reach: 999, lvl: 'mid', hs: 1, bs: 0.3, kb: 120, chip: 4, sup: 1, kd: 1 },
+      /* v6568-hhsp (Erik pt687u): one SUPER per fighter (full bar, SPECIAL / B). Times start after the 0.5 s super freeze.
+         inv = strike + projectile invulnerable for that long from the start; arm = armor (hits do half damage, no flinch) until stT reaches it. Throws beat both. */
+      fox: { pose: 'dash', s: 0.16, a: 0.3, r: 0.45, reach: 46, lvl: 'mid', hs: 2, bs: 0.34, kb: 0, vx: 420, chip: 4, sup: 1, inv: 0.24, kind: 'fox' },
+      storm: { pose: 'proj', s: 0.12, a: 0.06, r: 0.5, reach: 0, lvl: 'mid', hs: 0.42, bs: 0.2, kb: 30, chip: 2, sup: 1, inv: 0.22, kind: 'storm' },
+      press: { pose: 'p', s: 0.08, a: 0.12, r: 0.62, reach: 46, lvl: 'throw', hs: 2, bs: 0, kb: 0, sup: 1, arm: 0.26, kind: 'press' },
+      honor: { pose: 'counter', s: 0.02, a: 0.55, r: 0.4, reach: 110, lvl: 'mid', hs: 0.4, bs: 0.3, kb: 160, chip: 3, sup: 1, kind: 'honor' },
+      shutter: { pose: 'rise', s: 0.32, a: 0.16, r: 0.5, reach: 999, lvl: 'over', hs: 1, bs: 0.3, kb: 140, chip: 4, sup: 1, kd: 1, arm: 0.48, kind: 'shutter' },
+      comet: { pose: 'rise', s: 0.03, a: 0.36, r: 0.42, reach: 50, lvl: 'mid', hs: 2, bs: 0.3, kb: 0, vy: -620, chip: 3, sup: 1, inv: 0.38, kind: 'comet' },
       thr: { pose: 'p', s: 0.07, a: 0.06, r: 0.42, reach: 26, lvl: 'throw', hs: 0.4, bs: 0, kb: 220, kd: 1 } /* v6566-shonen: AI grab, beats auto-block */
     };
     function moveOf(F, k) { var c = F.c, base, dmg, nm;
@@ -53918,7 +53981,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       else if (k === 'thr') { base = MV.thr; dmg = c.w > 1.2 ? 12 : 10; nm = 'Grab'; }
       else { var m = c.mv[k]; base = MV[m[2]]; dmg = m[1]; nm = m[0]; }
       if (k === 'spf' && !F.ai) dmg = Math.round(dmg * 1.25); /* v6566-shonen: the player's spf is the charged SPECIAL */
-      var o = {}; for (var q in base) o[q] = base[q]; o.k = k; o.dmg = dmg; o.n = nm;
+      var o = {}; for (var q in base) o[q] = base[q]; o.k = k; o.dmg = dmg; o.n = nm; if (o.kind) o.dm = (SUDM[o.kind] || 1) * (F.ai ? 1 : SU_GAIN.pl);
       if (F.c.w > 1.2) { o.s *= 1.25; o.r *= 1.15; o.reach *= 1.12; } if (F.id === 'jin') { o.s *= 0.85; o.r *= 0.9; }
       if (F.dk) o.dmg = Math.round(o.dmg * F.dk * 10) / 10; /* v6566-handheld: star boost */
       if (k === 'k' && F.id === 'nails' && !F.air && !F.crouch) o.reach = 84; if (k === 'k' && F.id === 'masa' && !F.air && !F.crouch) { o.reach = 66; o.s *= 1.2; }
@@ -53928,7 +53991,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       else if (F.st === 'atk' && F.cancel > 0 && F.mv && F.mv.hit && (F.mv.k === 'p' || (F.mv.k === 'k' && k !== 'p'))) { /* chain cancel */ }
       else if (!(F.st === 'idle' || F.st === 'walk' || F.st === 'crouch' || (F.st === 'jump' && (k === 'p' || k === 'k')))) return false;
       if (k === 'su') { if (F.meter < 100) return false; F.meter = 0; superFlash = 0.6; freeze = 0.5; if (HH && HH.on && !F.ai) { try { HH.on('super'); } catch (eHH) {} } say(F.c.mv.su[0].toUpperCase() + '!', 1.2); drum('k', now(), 0.6); tone(220, now(), 0.5, 'sawtooth', 0.08); tone(440, now() + 0.2, 0.5, 'square', 0.07); }
-      F.mv = moveOf(F, k); F.st = 'atk'; F.stT = 0; if (k === 'thr') say('GRAB!', 0.6); if (k === 'spf' && !F.ai) flashFx(F.x, F.y - 70, F.c.aura); F.hitDone = false; F.cancel = 0; F.rushN = 0; F.mv.hit = false;
+      F.mv = moveOf(F, k); F.st = 'atk'; F.stT = 0; if (k === 'thr') say('GRAB!', 0.6); if (k === 'spf' && !F.ai) flashFx(F.x, F.y - 70, F.c.aura); F.hitDone = false; F.cancel = 0; F.rushN = 0; F.mv.hit = false; F.sx = null; if (k === 'su') { var s0 = G.suStats[F.id] = G.suStats[F.id] || [0, 0, 0]; s0[0]++; var O1 = F === P ? E : P; if (O1 && O1.ai) O1.aiT = Math.min(O1.aiT, 0.04); else if (O1) O1.lockT = 0; } /* v6568-hhsp: the flash is a warning: a CPU reacts, your auto-block is back at once */
       if (F.mv.inv) F.inv = F.mv.inv; if (F.mv.vy) { F.vy = F.mv.vy; F.air = true; F.vx = F.face * 60; }
       tone(k === 'p' ? 520 : k === 'k' ? 330 : 260, now(), 0.06, 'square', 0.035); return true; }
     function say(m, d) { msg = m; msgT = d || 1; }
@@ -53978,16 +54041,33 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       W.mv = 0; W.crouch = false; W.block = false; W.act = null; W.jump = false;
       var oAtk = O.st === 'atk' && O.stT < O.mv.s + O.mv.a, r = Math.random();
       var incoming = proj.some(function (q) { return q.o === O && Math.abs(q.x - F.x) < 150 && (q.vx > 0) === (F.x > q.x); });
+      if (O.st === 'atk' && O.mv && O.mv.k === 'su' && (O.mv.kind === 'fox' || O.mv.kind === 'comet') && O.stT < O.mv.s + 0.08 && dist < 170 && r < SU_GAIN.blk + lv * SU_GAIN.blv) { W.block = true; F.aiT = 0.5; return; }
+      if (O.st === 'atk' && O.mv && O.mv.kind === 'press' && O.stT < O.mv.s + 0.05 && dist < 110 && r < SU_GAIN.blk + lv * SU_GAIN.blv) { W.jump = true; W.mv = -1; return; } /* a grab super: hop out */ /* v6568-hhsp: saw the super flash, guard */
+      if (O.st === 'atk' && O.mv && O.mv.kind === 'shutter' && O.sx && Math.abs(F.x - O.sx.tx) < 70 && O.stT < O.mv.s + O.mv.a && r < 0.35 + lv * 0.12) { W.mv = -1; if (r < 0.15) W.block = true; return; } /* v6568-hhsp: step out from under the shutter */
+      if (incoming && F.meter >= 100 && aiSuper(F, O, dist, r, lv, oAtk, true)) { W.act = 'su'; return; }
       if (incoming) { if (r < 0.25 + lv * 0.1) { W.jump = true; W.mv = 1; } else if (r < 0.55 + lv * 0.1) W.block = true; return; }
+      if (oAtk && F.meter >= 100 && F.c.mv.su[2] === 'honor' && dist < 120 && O.stT < O.mv.s && r < 0.25 + lv * 0.08) { W.act = 'su'; return; }
       if (oAtk && dist < 120 && r < 0.2 + lv * 0.14) { W.block = true; W.crouch = O.mv.lvl === 'low' && Math.random() < 0.5 + lv * 0.1; F.aiT = 0.35; return; }
+      if (O.air && F.meter >= 100 && F.c.mv.su[2] === 'comet' && dist < 120 && r < 0.45 + lv * 0.1) { W.act = 'su'; return; } /* v6568-hhsp: High Score is an anti-air */
       if (O.air && dist < 130 && O.vy > -200 && r < 0.15 + lv * 0.12) { W.act = 'spu'; return; }
-      if (F.meter >= 100 && dist < 130 && r < 0.6) { W.act = 'su'; return; }
+      if (F.meter >= 100 && aiSuper(F, O, dist, r, lv, oAtk, false)) { W.act = 'su'; return; }
       /* v6566-shonen: the player auto-blocks, so the AI punishes recovery and grabs a turtle */
       if (!O.ai && O.st === 'atk' && O.mv && O.stT >= O.mv.s + O.mv.a && dist < 90 && r < 0.3 + lv * 0.12) { W.act = dist < 56 ? 'p' : 'k'; return; }
       if (!O.ai && !O.air && (O.st === 'idle' || O.st === 'walk' || O.st === 'block')) { if (dist < 58 && r < 0.22 + lv * 0.07) { W.act = 'thr'; return; } if (dist < 100 && r < 0.12 + lv * 0.04) { W.mv = 1; F.aiT *= 0.6; return; } }
       if (dist > 170) { if (r < 0.28 && F.c.mv.sp[2] === 'proj') W.act = 'sp'; else if (r < 0.4) W.act = 'spf'; else W.mv = 1; return; }
       if (dist > 70) { if (r < 0.15) { W.jump = true; W.mv = 1; F.jumpAtk = true; } else if (r < 0.35) W.act = 'k'; else if (r < 0.45 && F.c.mv.spf[2] === 'chain') W.act = 'spf'; else W.mv = 1; return; }
       if (r < 0.36) { W.act = 'p'; F.chainPlan = lv >= 2 && Math.random() < 0.3 + lv * 0.1; } else if (r < 0.56) W.act = 'k'; else if (r < 0.7) { W.crouch = true; W.act = 'k'; } else if (r < 0.78) W.act = 'sp'; else if (r < 0.88) W.mv = -1; else W.block = true; }
+    /* v6568-hhsp: when the CPU spends a full bar, per super (not every think tick: the 0.1-0.34 s think timer and these odds keep it to a sensible pick) */
+    function aiSuper(F, O, dist, r, lv, oAtk, incoming) { var k = F.c.mv.su[2], rec = O.st === 'atk' && O.mv && O.stT >= O.mv.s + O.mv.a, hurt = O.st === 'hit' || O.st === 'down';
+      if (hurt) return false;
+      if (incoming) return (k === 'storm' || k === 'honor') && r < 0.5;
+      if (k === 'fox') return dist < 150 && !O.air && O.st !== 'block' && r < (rec ? 0.85 : 0.45);
+      if (k === 'storm') return !O.air && (dist > 80 ? r < 0.35 : rec && r < 0.6);
+      if (k === 'press') return dist < 68 && !O.air && r < (oAtk ? 0.55 : O.st === 'block' ? 0.35 : 0.2); /* armor walks through a swing */
+      if (k === 'honor') return dist < 100 && r < 0.05;
+      if (k === 'shutter') return !O.air && r < (rec ? 0.6 : 0.3);
+      if (k === 'comet') return rec && dist < 64 && r < 0.6;
+      return dist < 130 && r < 0.6; }
     /* ---------- simulation ---------- */
     function ctrl(F, O, dt) {
       var W, away;
@@ -54033,15 +54113,16 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     }
     function land(F, O, m, mult) {
       if (O.inv > 0) return 'whiff';
+      var r0 = suGuard(F, O, m); if (r0) return r0;
       if (O.st === 'atk' && O.mv && O.mv.pose === 'counter' && O.stT >= O.mv.s && O.stT < O.mv.s + O.mv.a && !m.sup) { /* Shades Flash */ O.stT = O.mv.s + O.mv.a; O.inv = 0.3; flashFx(O.x, O.y - 70, '255,216,96'); say('COUNTER!', 0.8); var mm = moveOf(O, 'sp'); mm.dmg = 12; applyHit(O, F, mm, 1); return 'counter'; }
       if (m.lvl === 'throw') { if (O.air || O.st === 'hit' || O.st === 'down') return 'whiff'; applyHit(F, O, m, 1); return 'hit'; }
       var canBlock, crouchB = false;
       if (!O.ai) canBlock = !O.air && !(O.lockT > 0) && (O.st === 'idle' || O.st === 'walk' || O.st === 'block'); /* v6566-shonen: auto-block, no high / low */
       else { canBlock = O.blockW && !O.air && (O.st === 'idle' || O.st === 'walk' || O.st === 'crouch' || O.st === 'block'); crouchB = O.want.crouch;
         if (canBlock && ((m.lvl === 'low' && !crouchB) || (m.lvl === 'over' && crouchB))) canBlock = false; }
-      if (canBlock) { O.st = 'block'; O.stT = 0; O.bsT = m.bs; O.crouch = crouchB; O.vx = -O.face * 80; O.hp = Math.max(1, O.hp - (m.chip || 0)); O.meter = Math.min(100, O.meter + (O.ai ? 3 : 2)); F.meter = Math.min(100, F.meter + 2); if (!O.ai) G._blocks = (G._blocks | 0) + 1; fx.push({ k: 'blk', x: (F.x + O.x) / 2, y: O.y - 60, t: 0 }); tone(900, now(), 0.04, 'square', 0.04); hitStop(m, true, F.rushN > 1); return 'block'; }
+      if (canBlock) { O.st = 'block'; O.stT = 0; O.bsT = m.bs; O.crouch = crouchB; O.vx = -O.face * 80; O.hp = Math.max(1, O.hp - (m.chip || 0)); O.meter = Math.min(100, O.meter + (O.ai ? 3 : 2) * SU_GAIN.k); F.meter = Math.min(100, F.meter + 2 * SU_GAIN.k); if (!O.ai) G._blocks = (G._blocks | 0) + 1; fx.push({ k: 'blk', x: (F.x + O.x) / 2, y: O.y - 60, t: 0 }); tone(900, now(), 0.04, 'square', 0.04); hitStop(m, true, F.rushN > 1); return 'block'; }
       applyHit(F, O, m, mult || 1); return 'hit'; }
-    function applyHit(F, O, m, mult) { var d = Math.round(m.dmg * mult); O.hp = Math.max(0, O.hp - d); O.flash = 0.08; O.meter = Math.min(100, O.meter + 5); F.meter = Math.min(100, F.meter + 8);
+    function applyHit(F, O, m, mult) { var d = Math.round(m.dmg * mult); O.hp = Math.max(0, O.hp - d); O.flash = 0.08; O.meter = Math.min(100, O.meter + 5 * SU_GAIN.k); F.meter = Math.min(100, F.meter + 8 * SU_GAIN.k);
       var kb = m.kb || 60;
       if (F.chainN === 3 && !m.kd) kb = Math.round(kb * 1.2); /* v6566-shonen: a little more push on the P>P>K finisher */
       if (m.kd || O.air || O.hp <= 0) { O.st = 'down'; O.stT = 0; O.vy = O.air ? O.vy : -260; O.air = true; O.vx = -O.face * 120; } else { O.st = 'hit'; O.stT = 0; O.hsT = m.hs; O.vx = -O.face * kb; }
@@ -54049,12 +54130,79 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       if (F === P) { combo = comboT > 0 ? combo + 1 : 1; comboT = 0.9; G.score += d * 10 + (combo >= 3 ? combo * 60 : 0); } else { combo = 0; }
       shake = Math.min(0.25, 0.05 + d * 0.008); fx.push({ k: 'hit', x: (F.x + O.x) / 2 + O.face * -10, y: O.y - 64 - Math.random() * 20, t: 0, big: d >= 9 }); drum(d >= 9 ? 'k' : 's', now(), d >= 9 ? 0.5 : 0.3); tone(180 + d * 10, now(), 0.06, 'square', 0.04);
       if (O.hp <= 0) { slow = 1; say('K.O.', 2); drum('k', now(), 0.7); drum('k', now() + 0.2, 0.6); } }
+    /* ---------- v6568-hhsp: per-fighter supers ---------- */
+    function suKind(F) { return F.st === 'atk' && F.mv && F.mv.k === 'su' ? F.mv.kind : null; }
+    function suCount(F, i) { var s0 = G.suStats[F.id]; if (s0 && F.sx && !F.sx.ct) { F.sx.ct = 1; s0[i]++; } }
+    /* armor / invulnerability / the Honor catch, checked first in land() */
+    function suGuard(F, O, m) { var q = O.st === 'atk' && O.mv && O.mv.k === 'su' ? O.mv : null; if (!q || m.lvl === 'throw') return null; var T = O.stT;
+      if (q.kind === 'honor' && !(O.sx && O.sx.f) && T >= q.s && T < q.s + q.a) { O.sx = O.sx || { t: 0, n: 0 }; O.sx.f = F; O.sx.t = 0; O.inv = 1.1; q.a = T - q.s + 0.62; q.pose = 'p';
+        F.st = 'hit'; F.stT = 0; F.hsT = 1.4; F.vx = 0; if (F.mv && F.mv.k === 'su') F.mv = null; O.x = clamp(F.x - O.face * 40, X0, X1); O.face = F.x >= O.x ? 1 : -1;
+        flashFx(O.x, O.y - 70, '255,216,96'); say('HONOR!', 0.8); tone(1200, now(), 0.08, 'square', 0.05); suCount(O, 1); return 'counter'; }
+      if (q.arm && T < q.arm) { var d = Math.max(1, Math.round(m.dmg * 0.5)); if (O.hp - d <= 0) return null; O.hp -= d; O.flash = 0.06; F.meter = Math.min(100, F.meter + 4 * SU_GAIN.k);
+        fx.push({ k: 'arm', x: O.x, y: O.y - 64, t: 0 }); tone(140, now(), 0.06, 'square', 0.04); hitStop(m, true, false); return 'armor'; }
+      return null; }
+    /* one hit of a super's follow-up string: damage, spark, juggle; last = launch / knockdown */
+    function sHit(F, O, d, last, kb) { d = Math.max(1, Math.round(d)); O.hp = Math.max(0, O.hp - d); O.flash = 0.06; O.st = 'hit'; O.stT = 0; O.hsT = Math.max(O.hsT || 0, 0.5);
+      if (F === P) { combo = comboT > 0 ? combo + 1 : 1; comboT = 0.9; G.score += d * 10 + 60; }
+      fx.push({ k: 'hit', x: O.x - O.face * 6, y: O.y - 50 - Math.random() * 30, t: 0, big: last }); drum(last ? 'k' : 's', now(), last ? 0.6 : 0.3); tone(200 + d * 12, now(), 0.05, 'square', 0.04);
+      if (last || O.hp <= 0) { O.st = 'down'; O.stT = 0; O.air = true; O.vy = -300; O.vx = -O.face * (kb || 160); shake = 0.22; freeze = Math.max(freeze, 0.08);
+        if (O.hp <= 0) { slow = 1; say('K.O.', 2); drum('k', now() + 0.2, 0.6); if (F === P) G.score += 2000; } }
+      else hitStop(null, false, true); }
+    function canGrab(F, O, reach) { var dx = (O.x - F.x) * F.face; return dx > -10 && dx < reach + 18 * O.c.w && !O.air && O.st !== 'hit' && O.st !== 'down' && !(O.inv > 0); }
+    function suStep(F, O, m, T, dt) { var S = F.sx || (F.sx = { t: 0, n: 0, tx: O.x }), D = m.dmg * (m.dm || 1), k = m.kind; S.t += dt;
+      if (k === 'fox') { /* Kaze Tenma: invulnerable fox-fire dash; on contact a 9-hit barrage, on block it stops dead (punishable) */
+        if (S.hit) { m.vx = 0; F.vx = 0; O.x = clamp(F.x + F.face * 36, X0, X1); O.vx = 0; if (S.n < 9 && S.t - S.h0 > S.n * 0.055) { S.n++; sHit(F, O, D * 0.75 / 8, S.n >= 9, 220); if (O.hp <= 0) S.n = 9; } return; }
+        if (T >= m.s && T < m.s + m.a && !F.hitDone && hitTest(F, O)) { F.hitDone = true; var r = land(F, O, m, 0.25 * (m.dm || 1));
+          if (r === 'hit') { S.hit = 1; S.h0 = S.t; S.n = 1; m.a = T - m.s + 0.52; O.hsT = 2; suCount(F, 1); } else if (r === 'block') { m.vx = 0; F.vx = -F.face * 60; m.a = T - m.s; suCount(F, 2); } }
+        return; }
+      if (k === 'storm') { /* Blue Lotus: a tall ofuda whirlwind that grinds up to 4 hits, eats normal shots, hits jumpers */
+        if (T >= m.s && !F.hitDone) { F.hitDone = true; proj.push({ su: 1, x: F.x + F.face * 34, y: F.y - 60, vx: F.face * 230, o: F, m: m, t: 0, n: 0, cd: 0, col: F.c.aura }); tone(520, now(), 0.25, 'sawtooth', 0.05); }
+        return; }
+      if (k === 'press') { /* Iron Daimyo: armored command grab, lift, then the steam slam. Whiffs on jumpers and is very punishable */
+        if (S.hold) { O.x = clamp(F.x + F.face * 4, X0, X1); O.y = F.y - 70 - Math.min(1, S.t - S.h0) * 14; O.air = true; O.vy = 0; O.vx = 0; O.st = 'hit'; O.hsT = 2; m.pose = 'lift';
+          if (!S.slam && S.t - S.h0 > 0.42) { S.slam = 1; S.s0 = S.t; m.pose = 'slam'; O.x = clamp(F.x + F.face * 34, X0, X1); O.y = GY; O.air = false; sHit(F, O, D, true, 200); shake = 0.3; }
+          return; }
+        if (T >= m.s && T < m.s + m.a && !F.hitDone && canGrab(F, O, m.reach)) { F.hitDone = true; S.hold = 1; S.h0 = S.t; F.inv = 1; m.a = T - m.s + 0.6; m.r = 0.3; say('GRAB!', 0.5); tone(160, now(), 0.2, 'sawtooth', 0.06); suCount(F, 1); }
+        return; }
+      if (k === 'honor') { /* Razor Rei: counter stance. Catch anything but a throw: six-hit beatdown. Nothing came: the chain lash (blockable) */
+        if (S.f) { O.vx = 0; if (O.st !== 'down') { O.st = 'hit'; O.hsT = 2; } if (S.n < 6 && S.t > 0.06 + S.n * 0.075) { S.n++; m.pose = S.n % 2 ? 'k' : 'p'; sHit(F, O, D / 6, S.n >= 6, 240); if (O.hp <= 0) S.n = 6; } return; }
+        if (T >= m.s + m.a && !F.hitDone) { F.hitDone = true; m.pose = 'p'; S.lash = 1; var dx = (O.x - F.x) * F.face;
+          if (dx > -10 && dx < m.reach + 18 * O.c.w && !(O.air && O.y < GY - 70)) { var mm = {}; for (var q in m) mm[q] = m[q]; mm.dmg = D * 0.4; mm.kd = 1; mm.sup = 0; var r2 = land(F, O, mm, 1); if (r2 === 'block') suCount(F, 2); }
+          tone(700, now(), 0.06, 'square', 0.04); }
+        return; }
+      if (k === 'shutter') { /* The Ronin: armored windup, a steel shutter drops where the foe stood. Blockable, dodgeable */
+        if (T >= m.s + m.a && !F.hitDone) { F.hitDone = true; S.land = S.t; shake = 0.2; drum('k', now(), 0.6);
+          if (Math.abs(O.x - S.tx) < 40 + 14 * O.c.w && O.st !== 'down') { var r3 = land(F, O, m, m.dm || 1); if (r3 === 'hit') suCount(F, 1); else if (r3 === 'block') suCount(F, 2); } }
+        return; }
+      if (k === 'comet') { /* Black Comet: invulnerable rising uppercut, 5 hits up the screen; long landing lag if it misses */
+        if (S.hit) { O.x = clamp(F.x + F.face * 26, X0, X1); O.y = Math.min(GY, F.y - 4); O.air = true; O.vy = F.vy; O.vx = 0;
+          if (S.n < 5 && S.t - S.h0 > S.n * 0.07) { S.n++; sHit(F, O, D * 0.7 / 4, S.n >= 5, 180); fx.push({ k: 'pts', x: O.x, y: O.y - 90, t: 0, s: '+' + S.n * 100 }); if (O.hp <= 0) S.n = 5; } }
+        else if (T >= m.s && T < m.s + m.a && !F.hitDone) { var dx2 = (O.x - F.x) * F.face; if (dx2 > -10 && dx2 < m.reach + 18 * O.c.w && O.y > F.y - 140 && O.y < F.y + 60) { F.hitDone = true; var r4 = land(F, O, m, 0.3 * (m.dm || 1));
+          if (r4 === 'hit') { S.hit = 1; S.h0 = S.t; S.n = 1; O.hsT = 2; suCount(F, 1); } else if (r4 === 'block') suCount(F, 2); } }
+        if (!F.air && T > 0.1 && !S.lag) { S.lag = 1; m.r = Math.max(0, T - m.s - m.a) + (S.hit ? 0.12 : m.r); m.a = Math.min(m.a, T - m.s); m.pose = 'crouch'; }
+        return; } }
+    function stormStep(q, O, dt) { q.cd = Math.max(0, q.cd - dt); var F = q.o;
+      if (q.n < 4 && q.cd <= 0 && Math.abs(O.x - q.x) < 26 * O.c.w && O.y - 150 < q.y + 40 && O.y > q.y - 50 && O.st !== 'down') { var mm = {}; for (var k0 in q.m) mm[k0] = q.m[k0]; mm.dmg = q.m.dmg * (q.m.dm || 1) / 4; mm.sup = 1; mm.kd = q.n >= 3 ? 1 : 0;
+        var r = land(F, O, mm, 1); if (r === 'whiff') return; q.n++; q.cd = 0.1; q.vx *= 0.35; if (q.n === 1 && G.suStats[F.id]) G.suStats[F.id][r === 'hit' ? 1 : 2]++; if (q.n >= 4) q.dead = 1; } }
+    /* v6568-hhsp: super FX, drawn only while a super is out (no loop of its own) */
+    function suDraw(g, F, t) { var k = suKind(F), S = F.sx; if (!k) return; var f = F.face, m = F.mv, a;
+      if (k === 'fox') { for (var i = 0; i < 3 + (S && S.hit ? S.n : 0) && i < 9; i++) { var an = -f * (0.6 + i * 0.28), L = 34 + (i % 3) * 8; g.strokeStyle = 'rgba(255,' + (120 + i * 12) + ',40,.8)'; g.lineWidth = 5; g.beginPath(); g.moveTo(F.x - f * 10, F.y - 50); g.quadraticCurveTo(F.x - f * 30, F.y - 50 - Math.cos(an) * L, F.x - f * (18 + Math.sin(i + t * 9) * 6) + Math.sin(an) * L, F.y - 60 - Math.cos(an) * L); g.stroke(); }
+        g.drawImage(glow(F.c.aura, 40), F.x - f * 20 - 40, F.y - 100); }
+      else if (k === 'press' && S) { if (S.slam && S.t - S.s0 < 0.4) { a = 1 - (S.t - S.s0) / 0.4; g.globalAlpha = a; for (var j = 0; j < 4; j++) ell(g, F.x + f * 34 + (j - 1.5) * (20 + (1 - a) * 40), GY - 6 - j % 2 * 8, 14 + (1 - a) * 12, 9 + (1 - a) * 6, '#e8e4dc', 1.5); g.globalAlpha = 1; } else if (!S.hold) g.drawImage(glow('255,160,90', 34), F.x - 34, F.y - 98); }
+      else if (k === 'honor') { if (!S || !S.f) { g.strokeStyle = '#ffd860'; g.lineWidth = 3; g.beginPath(); g.arc(F.x, F.y - 50, 40 + Math.sin(t * 20) * 3, 0, 7); g.stroke(); var hx = F.headP ? F.headP[0] : F.x, hy = F.headP ? F.headP[1] : F.y - 90; poly(g, [hx + f * 8, hy - 12, hx + f * 11, hy - 2, hx + f * 20, hy, hx + f * 11, hy + 2, hx + f * 8, hy + 12, hx + f * 5, hy + 2, hx - f * 4, hy, hx + f * 5, hy - 2], '#fff', 0); }
+        else { g.strokeStyle = '#d8c060'; g.lineWidth = 3; g.beginPath(); for (var c2 = 0; c2 < 7; c2++) g.lineTo(F.x + f * c2 * 8, F.y - 60 + Math.sin(t * 40 + c2) * 12); g.stroke(); } }
+      else if (k === 'shutter' && S) { var x0 = S.tx, fall = clamp((F.stT - m.s) / m.a, 0, 1), y1 = S.land ? GY : 70 + (GY - 70) * fall; a = S.land ? Math.max(0, 1 - (S.t - S.land) / 0.5) : 1;
+        if (!S.land) ell(g, x0, GY + 2, 30 + 14 * Math.min(1, F.stT / m.s), 6, 'rgba(0,0,0,.5)', 0);
+        if (F.stT >= m.s * 0.5) { g.globalAlpha = a; rr(g, x0 - 42, y1 - 150, 84, 150, 2, '#8a96a8', 2.5); for (var sl = 0; sl < 9; sl++) { g.fillStyle = sl % 2 ? '#6e7a8c' : '#9aa6b8'; g.fillRect(x0 - 40, y1 - 148 + sl * 16, 80, 8); } rr(g, x0 - 46, y1 - 8, 92, 8, 2, '#d4b06a', 2); g.globalAlpha = 1; }
+        if (S.land && S.t - S.land < 0.3) { g.globalAlpha = 1 - (S.t - S.land) / 0.3; ell(g, x0 - 50, GY - 4, 16, 7, '#c8c0b0', 0); ell(g, x0 + 50, GY - 4, 16, 7, '#c8c0b0', 0); g.globalAlpha = 1; } }
+      else if (k === 'comet' && F.air) { for (var c3 = 1; c3 <= 3; c3++) { g.globalAlpha = 0.5 / c3; ell(g, F.x, F.y + c3 * 18, 14 - c3 * 3, 10, '#7ad82a', 0); } g.globalAlpha = 1; g.drawImage(glow('120,255,80', 34), F.x - 34, F.y - 110); } }
     function flashFx(x, y, c) { fx.push({ k: 'flash', x: x, y: y, t: 0, c: c }); }
     function stepF(F, O, dt) {
       F.stT += dt; F.lockT = Math.max(0, (F.lockT || 0) - dt); F.flash = Math.max(0, F.flash - dt); F.inv = Math.max(0, F.inv - dt); F.cancel = Math.max(0, F.cancel - dt);
       if (F.st === 'atk') { var m = F.mv, T = F.stT;
         if (m.vx && T > m.s && T < m.s + m.a) F.vx = F.face * m.vx; else if (!F.air) F.vx *= 0.8;
-        if (T >= m.s && T < m.s + m.a) {
+        if (m.k === 'su' && m.kind) suStep(F, O, m, T, dt);
+        else if (T >= m.s && T < m.s + m.a) {
           if (m.pose === 'proj' && !F.hitDone) { F.hitDone = true; var sp = F.id === 'aoi' ? 200 : F.id === 'jin' ? 330 : 260; proj.push({ x: F.x + F.face * 30, y: F.y - 66, vx: F.face * sp, o: F, m: m, t: 0, col: F.c.aura }); tone(400, now(), 0.15, 'sawtooth', 0.05); }
           else if (m.multi && hitTest(F, O)) { var n = Math.floor((T - m.s) / (m.a / m.multi)); if (n > (F.rushN | 0) - 1 && F.rushN < m.multi) { F.rushN++; var mm = {}; for (var q in m) mm[q] = m[q]; mm.dmg = m.dmg / m.multi; land(F, O, mm, 1); } }
           else if (m.sup && hitTest(F, O)) { if (!F.hitDone) { F.hitDone = true; F.rushN = 1; if (land(F, O, m, 0.3) === 'hit') { F.rushHit = true; } } else if (F.rushHit && F.rushN < 7 && T > m.s + F.rushN * 0.05) { F.rushN++; O.hp = Math.max(0, O.hp - Math.round(m.dmg * 0.1)); O.flash = 0.06; if (F === P) G.score += 60; fx.push({ k: 'hit', x: O.x, y: O.y - 50 - Math.random() * 40, t: 0, big: true }); drum('s', now(), 0.3); if (O.hp <= 0 && O.st !== 'down') { O.st = 'down'; O.air = true; O.vy = -300; slow = 1; say('K.O.', 2); if (F === P) G.score += 2000; } } }
@@ -54092,8 +54240,8 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
         if (P.st !== 'atk' && P.st !== 'down' && !P.air) P.face = E.x >= P.x ? 1 : -1; if (E.st !== 'atk' && E.st !== 'down' && !E.air) E.face = P.x >= E.x ? 1 : -1;
         stepF(P, E, sdt); stepF(E, P, sdt);
         var gap = Math.abs(P.x - E.x), mn = 30 * (P.c.w + E.c.w) / 2; if (gap < mn && !P.air && !E.air) { var push = (mn - gap) / 2, d = P.x < E.x ? -1 : 1; P.x = clamp(P.x + d * push, X0, X1); E.x = clamp(E.x - d * push, X0, X1); }
-        proj.forEach(function (q) { q.t += sdt; q.x += q.vx * sdt; var O = q.o === P ? E : P; if (!q.dead && Math.abs(O.x - q.x) < 22 * O.c.w && (O.y - 120 < q.y && O.y > q.y - 10) && !(O.st === 'down')) { q.dead = 1; var mm = q.m; land(q.o, O, mm, 1); } });
-        for (var i = 0; i < proj.length; i++) for (var j = i + 1; j < proj.length; j++) { var a = proj[i], b = proj[j]; if (a.o !== b.o && Math.abs(a.x - b.x) < 20) { a.dead = b.dead = 1; flashFx((a.x + b.x) / 2, a.y, '255,255,255'); } }
+        proj.forEach(function (q) { q.t += sdt; q.x += q.vx * sdt; var O = q.o === P ? E : P; if (q.su) { stormStep(q, O, sdt); return; } if (!q.dead && Math.abs(O.x - q.x) < 22 * O.c.w && (O.y - 120 < q.y && O.y > q.y - 10) && !(O.st === 'down')) { q.dead = 1; var mm = q.m; land(q.o, O, mm, 1); } });
+        for (var i = 0; i < proj.length; i++) for (var j = i + 1; j < proj.length; j++) { var a = proj[i], b = proj[j]; if (a.o !== b.o && Math.abs(a.x - b.x) < (a.su || b.su ? 34 : 20)) { if (a.su && !b.su) { b.dead = 1; continue; } if (b.su && !a.su) { a.dead = 1; continue; } a.dead = b.dead = 1; flashFx((a.x + b.x) / 2, a.y, '255,255,255'); } }
         proj = proj.filter(function (q) { return !q.dead && q.x > -20 && q.x < SW + 20; });
         if (P.hp <= 0 || E.hp <= 0 || roundT <= 0) { phase = 'ko'; rT = 0; if (roundT <= 0 && P.hp > 0 && E.hp > 0) say('TIME', 1.2); }
         return; }
@@ -54110,13 +54258,15 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       var ox = shake > 0 ? (Math.random() - 0.5) * shake * 40 : 0; g.save(); g.translate(ox, 0);
       K.blit(g, stageBg(E.c.stage), 0, 0);
       if (superFlash > 0) { g.fillStyle = 'rgba(0,0,0,' + Math.min(0.6, superFlash * 1.5) + ')'; g.fillRect(0, 0, SW, SH); }
-      proj.forEach(function (q) { var r = 14 + Math.sin(q.t * 30) * 2; g.drawImage(glow(q.col, 30), q.x - 30, q.y - 30); ell(g, q.x, q.y, r * 0.7, r * 0.55, 'rgba(' + q.col + ',.9)', 2);
+      proj.forEach(function (q) { if (q.su) { for (var w = 0; w < 4; w++) { var wy = q.y + 34 - w * 26, ww = 14 + w * 6, ph = q.t * 14 + w; ell(g, q.x, wy, ww, 6, 'rgba(' + q.col + ',' + (0.5 + w * 0.1) + ')', 2); rr(g, q.x + Math.cos(ph) * ww - 4, wy - 7, 8, 13, 1.5, '#f8f0d8', 1.5); } g.drawImage(glow(q.col, 40), q.x - 40, q.y - 50); return; } var r = 14 + Math.sin(q.t * 30) * 2; g.drawImage(glow(q.col, 30), q.x - 30, q.y - 30); ell(g, q.x, q.y, r * 0.7, r * 0.55, 'rgba(' + q.col + ',.9)', 2);
         if (q.o.id === 'aoi') { rr(g, q.x - 6, q.y - 10, 12, 20, 2, '#f8f0d8', 2); g.fillStyle = '#c8302a'; g.fillRect(q.x - 3, q.y - 6, 6, 10); } if (q.o.id === 'masa') { ell(g, q.x, q.y, 6, 6, '#8a96a8', 2); } });
-      var back = P.st === 'atk' ? E : P, front = back === P ? E : P; drawFighter(g, back, t); drawFighter(g, front, t);
+      var back = P.st === 'atk' ? E : P, front = back === P ? E : P; suDraw(g, back, t); suDraw(g, front, t); drawFighter(g, back, t); drawFighter(g, front, t);
       if (superFlash > 0) { var F0 = P.meter === 0 && P.st === 'atk' && P.mv && P.mv.sup ? P : E; g.drawImage(glow(F0.c.aura, 80), F0.x - 80, F0.y - 150); }
       fx.forEach(function (F) { var a = 1 - F.t / 0.35;
         if (F.k === 'hit') { g.globalAlpha = a; g.drawImage(glow('255,240,160', F.big ? 34 : 24), F.x - (F.big ? 34 : 24), F.y - (F.big ? 34 : 24)); g.strokeStyle = '#fff'; g.lineWidth = 3; for (var i = 0; i < 6; i++) { var an = i * 1.05, r1 = 6 + F.t * 80; g.beginPath(); g.moveTo(F.x + Math.cos(an) * r1, F.y + Math.sin(an) * r1); g.lineTo(F.x + Math.cos(an) * (r1 + 10), F.y + Math.sin(an) * (r1 + 10)); g.stroke(); } g.globalAlpha = 1; }
         else if (F.k === 'blk') { g.globalAlpha = a; g.strokeStyle = '#7fe8ff'; g.lineWidth = 4; g.beginPath(); g.arc(F.x, F.y, 10 + F.t * 60, -1, 1); g.stroke(); g.globalAlpha = 1; }
+        else if (F.k === 'arm') { g.globalAlpha = a; g.strokeStyle = '#ff9a3a'; g.lineWidth = 4; g.beginPath(); g.arc(F.x, F.y, 20 + F.t * 50, 0, 7); g.stroke(); g.globalAlpha = 1; }
+        else if (F.k === 'pts') { g.globalAlpha = a; otxt(g, F.s, F.x, F.y - F.t * 60, 14, '#7aff9a'); g.globalAlpha = 1; }
         else if (F.k === 'flash') { g.globalAlpha = a; g.drawImage(glow(F.c, 50), F.x - 50, F.y - 50); g.globalAlpha = 1; } });
       g.restore();
       hud(g, t);
@@ -54143,7 +54293,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       /* v6566-shonen t604u: keep the tall hair at full size; paint the title last so it sits above the spikes */
       otxt(g, 'SELECT YOUR FIGHTER', SW / 2, 44, 20, '#ffd860');
       otxt(g, c.n, 262, 84, c.n.length > 9 ? 20 : 24, '#fff'); txt(g, c.full, 262, 108, 10, '#ffd860');
-      var M = c.mv; [['TAP SPECIAL', M.sp[0]], ['HOLD SPECIAL', M.spf[0]], ['FULL BAR \u00b7 SUPER', M.su[0]]].forEach(function (q, i) { txt(g, q[0], 190, 130 + i * 30, 9, '#7fe8ff', 'left'); txt(g, q[1], 190, 143 + i * 30, 12, '#fff', 'left', 800); });
+      var M = c.mv; [['TAP SPECIAL', M.sp[0]], ['HOLD SPECIAL', M.spf[0]], ['FULL BAR \u00b7 SUPER \u00b7 ' + SUDESC[M.su[2]], M.su[0]]].forEach(function (q, i) { txt(g, q[0], 190, 130 + i * 30, 9, '#7fe8ff', 'left'); txt(g, q[1], 190, 143 + i * 30, 12, '#fff', 'left', 800); });
       txt(g, 'HP ' + c.hp + '  \u00b7  SPEED ' + c.spd, 262, 232, 10, 'rgba(255,255,255,.7)');
       for (var i = 0; i < 6; i++) { var C0 = CH[ORDER[i]], x = 34 + (i % 3) * 102, y = 280 + ((i / 3) | 0) * 92, on = i === sel;
         rr(g, x, y, 92, 84, 10, on ? 'rgba(' + C0.aura + ',.35)' : 'rgba(255,255,255,.06)', on ? 4 : 2, on ? '#ffd860' : 'rgba(255,255,255,.25)');
