@@ -55834,6 +55834,15 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     (W.c2pall || []).forEach(function (p) { if (p.e === e) { p.x = x - A[4]; p.y = y - A[5]; p.off = undefined; } });
     return true;
   }
+  function propHide(key, x, y) {
+    var A = C2W.props && C2W.props.atlas && C2W.props.atlas[key]; if (!A) return 0;
+    var nodes = document.querySelectorAll('i.c2prop[data-p="' + key + '"]'), n = 0;
+    for (var i = 0; i < nodes.length; i++) { var e = nodes[i], l = parseFloat(e.style.left), t = parseFloat(e.style.top);
+      if (Math.abs(l - (x - A[4])) < 6 && Math.abs(t - (y - A[5])) < 6) { e.style.left = '-4000px'; e.style.top = '-4000px'; e.style.display = 'none'; n++;
+        (W.c2pall || []).forEach(function (p) { if (p.e === e) { p.x = -4000; p.y = -4000; p.off = undefined; } }); } }
+    return n;
+  }
+  V.propHide = propHide;
   /* ---------- dumpster h_east: data moves once at load (before the town is built), the DOM node is re-checked on pop ---------- */
   var CAN0 = [3740, 2300], CAN1 = [3840, 2752];
   (function moveCanData() {
@@ -55854,8 +55863,9 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ---------- town pop: canvases + prop swaps ---------- */
   function dress() {
     if (!town()) return;
-    propMove('hsign_5', -4000, -4000); /* the wide LUCKY 7 board over Chiyo Wagashi */
-    propMove('noren_5', -4000, -4000); propMove('vsign_8', -4000, -4000); /* the herbalist's YU noren + YU neon */
+    /* the town's props can be built twice (two DOM copies of each); take down every copy at the spot, leave copies elsewhere alone */
+    propHide('hsign_5', 3080, 2456); /* the wide LUCKY 7 board over Chiyo Wagashi */
+    propHide('noren_5', 380, 2526); propHide('vsign_8', 564, 2468); propHide('noren_4', 380, 2526); propHide('vsign_7', 564, 2468); /* the herbalist's YU noren + YU neon, whichever copy */
     put('lucky', paintLucky, LK.x, LK.y, LK.w, LK.h, 2600);
     put('kNoren', paintNoren, 315, 2440, 130, 90, 2526);
     put('kNeon', paintVNeon, 529, 2212, 70, 260, 2468);
