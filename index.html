@@ -41333,7 +41333,31 @@ function camPan(to, o, done) {
     payYen(c); ev('world:nq:udon:buy:' + it.id + ':' + c);
     if (it.bag) { SAVE.heal.push(it.bag); sv(); sfx('place'); toast(HITEM[it.bag].ic + ' ' + HITEM[it.bag].n + ' in your bag.'); later(200, udonMenu); return; }
     if (it.tea) { applyVit(it); try { actPlay('drink', W.ryo); } catch (e) {} sfx('pl_heal', { gain: 0.45 }); later(700, udonMenu); return; }
+    if (udonGame(it)) return;
     udonFx(it, function () { applyVit(it); later(300, udonMenu); });
+  }
+  /* v6.5.68-udon (Erik t774u): every bowl opens the BOIL / POUR / TOP prep and then the slurp game (EATG, the overlay at the end of the file), like the other shops' food.
+   * The counter has already charged; the normal heal is applied and saved first (a reload mid-game keeps it) and the game settles it:
+   * WIN = the bonus (nabeyaki is already full HP, so its win adds SP; the rest are 1.5x the heal), CLOSE MISS = the normal heal, BAD RUN = half the heal.
+   * The old 2.6 s cut-in (udonFx) stays as the fallback if the overlay will not open. */
+  function udonGame(it) {
+    try {
+      var id = it.id; if (!(typeof eatgOn === 'function' && typeof eatgHold === 'function' && typeof eatgCloseBag === 'function' && eatgOn(id))) return false;
+      var h0 = SAVE.hp | 0, s0 = SAVE.sp | 0, mx = spM(), hp1 = it.full ? MAXHP : Math.min(MAXHP, h0 + (it.hp | 0)), sp1 = it.sp ? Math.min(mx, s0 + it.sp) : s0, add = Math.max(0, hp1 - h0), half = Math.ceil(add / 2);
+      var winHp = it.full ? MAXHP : Math.min(MAXHP, h0 + Math.round(add * 1.5)), winSp = it.sp ? sp1 : (id === 'nabe' ? Math.min(mx, s0 + 6) : s0);
+      var tg = { win: [winHp, winSp], close: [hp1, sp1], bad: [Math.min(MAXHP, h0 + half), s0] };
+      function fmt(t) { var o = []; if (t[0] - h0 > 0) o.push(t[0] >= MAXHP ? 'FULL HP' : '+' + (t[0] - h0) + ' HP'); if (t[1] - s0 > 0) o.push('+' + (t[1] - s0) + ' SP'); return o.join('  ') || '+0 HP'; }
+      var rows = { win: ['WIN', fmt(tg.win), it.full ? 'a full bowl' : '1.5x the normal heal'], close: ['CLOSE MISS', fmt(tg.close), 'the normal heal'], bad: ['BAD RUN', fmt(tg.bad), 'half of normal'] };
+      SAVE.hp = hp1; SAVE.sp = sp1; sv(); try { hud(); } catch (eH) {}
+      var b0 = W.busy; eatgCloseBag(); W.busy = true; W.path = []; eatgHold(true); ev('world:eatg:open:' + id);
+      var ok = root.EATG.open({ item: id, who: typeof eatgWho === 'function' ? eatgWho() : 'ryo', hp0: h0, sp0: s0, maxhp: MAXHP, spmax: mx, rows: rows, bot: root.FFF_EATG_BOT, prep: root.FFF_UDON_PREP !== false,
+        target: function (r) { var T = tg[r] || tg.close; return { hp: T[0], sp: T[1] }; },
+        onEnd: function (res) { var T = tg[res] || tg.close; eatgHold(false); SAVE.hp = Math.min(MAXHP, T[0]); SAVE.sp = Math.min(mx, T[1]); sv(); try { hud(); } catch (eH2) {}
+          try { if (SAVE.hp > h0) vitFlo('hp', SAVE.hp - h0); if (SAVE.sp > s0) setTimeout(function () { try { vitFlo('sp', SAVE.sp - s0); } catch (eF) {} }, 260); } catch (eV) {}
+          W.busy = b0; W.path = []; W.cool = Math.max(W.cool || 0, 0.5); sfx('pl_heal', { gain: 0.6 }); ev('world:nq:eat:' + id); ev('world:eatg:' + id + ':' + res); later(300, udonMenu); } });
+      if (!ok) { eatgHold(false); W.busy = b0; udonFx(it, function () { later(300, udonMenu); }); }
+      return true;
+    } catch (eG) { ev('world:nq:err:udongame:' + (eG && eG.message)); return false; }
   }
   function udonMenu() { counterMenu({ who: 'nq_udon', name: 'Oda-san', line: ['Sit. It\u2019s hot.', 'Kitsune\u2019s the house bowl.', 'Nabeyaki takes a minute. Worth it.'][(Math.random() * 3) | 0], items: UDON_MENU, nails: true, buy: udonBuy }); }
   NQ.udonMenu = udonMenu;
@@ -62411,7 +62435,7 @@ function udPourStop(over, force) {
   prepRate(1, sc, 195, 215);
 }
 function udDrop(auto) {
-  var pr = S.pr, off = pr.tw; pr.fall = { x: UD_CX + off, t: 0, off: off, k: pr.tops[pr.ti] };
+  var pr = S.pr, off = pr.tw; pr.fall = { x: UD_CX + off, t: 0, off: off, k: pr.tops[pr.ti], auto: !!auto };
   sfx('whoosh2');
 }
 function udTopX(ti, tst) { return Math.sin(tst * (3.7 + ti * 0.5) + ti * 1.3) * 104; }
@@ -62438,7 +62462,7 @@ function prepUpdate(dt) {
     else {
       pr.fall.t += dt; var f = pr.fall;
       if (f.t >= 0.3) {
-        var ad = Math.abs(f.off), sc = ad < 28 ? 2 : ad < 56 ? 1 : 0, lx = clamp(f.off * 0.55, -62, 62);
+        var ad = Math.abs(f.off), sc = f.auto ? 0 : ad < 28 ? 2 : ad < 56 ? 1 : 0, /* a timed-out drop is a miss */ lx = clamp(f.off * 0.55, -62, 62);
         pr.drops.push({ k: f.k, x: lx, sc: sc, t0: S.t }); sfx(sc ? 'plop' : 'plop2');
         for (var z = 0; z < 8; z++) udPart({ k: 'broth', x: UD_CX + lx, y: 452, vx: (rnd() - 0.5) * 160, vy: -110 - rnd() * 90, life: 0.5, s: 2.5 + rnd() * 2.5 });
         prepRate(2, sc, 195, 292);
