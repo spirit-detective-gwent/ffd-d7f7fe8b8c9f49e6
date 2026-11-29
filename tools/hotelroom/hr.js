@@ -165,9 +165,50 @@
     return true; };
   function later2(fn) { setTimeout(function () { try { fn(); } catch (e) { ev('world:hr:err:later:' + (e && e.message)); } }, 60); }
 
-  /* ---------------- the clerk's bubble: the Talk tag sits over her head ---------------- */
-  if (typeof c2Tags === 'function') { var tg0 = c2Tags; c2Tags = function (id, D) { var out = tg0.apply(this, arguments);
-    try { if (out) out.forEach(function (t) { if (t && t.key && /:nq_hotel_desk$/.test(t.key)) { var c = W.c2n && W.c2n.nq; if (c && c.el && c.el.parentNode) { t.x = c.x; t.y = c.y - SPH * ((typeof C2K !== 'undefined' && C2K.nq_clerk) || 1.02) - 8; } } }); } catch (e) {} return out; }; }
+  /* ---------------- the clerk's bubble: the Talk tag sits over her head ----------------
+   * c2Tags alone is not enough: the clerk sprite may not be parented when tags are first
+   * built, so the desk rect (waist/counter) sticks. Lift the tag every tagsFrame, same
+   * pattern as Sumire / oldwoman, looking up W.c2n.nq (also nq_clerk). */
+  function clerkSpr() {
+    var c = W.c2n && (W.c2n.nq_clerk || W.c2n.nq || W.c2n.nq_hotel_desk);
+    if (c && c.el && c.el.parentNode) return c;
+    var list = W.ints || [], i, s, who;
+    for (i = 0; i < list.length; i++) {
+      s = list[i];
+      if (!s || s.gone || !s.el || !s.el.parentNode) continue;
+      who = (s.el.dataset && (s.el.dataset.npc || s.el.dataset.who)) || s.nqid || s.id || '';
+      if (who === 'nq' || who === 'nq_clerk' || who === 'clerk') return s;
+    }
+    return null;
+  }
+  function liftDesk(t) {
+    if (!t || !t.key || !/:nq_hotel_desk$/.test(t.key)) return;
+    var c = clerkSpr(); if (!c) return;
+    var k = (c.k != null ? c.k : ((typeof C2K !== 'undefined' && C2K.nq_clerk) || 1.02));
+    var sph = (typeof SPH === 'number' ? SPH : 86);
+    var ny = c.y - sph * k - 8;
+    if (t.x !== c.x || t.y !== ny) { t.x = c.x; t.y = ny; t.ax = c.x; t.ay = c.y; }
+    t.below = false;
+    t.obj = null;
+  }
+  if (typeof c2Tags === 'function') {
+    var tg0 = c2Tags;
+    c2Tags = function (id, D) {
+      var out = tg0.apply(this, arguments);
+      try { if (out) out.forEach(liftDesk); } catch (e) {}
+      return out;
+    };
+  }
+  if (typeof tagsFrame === 'function') {
+    var tf0 = tagsFrame;
+    tagsFrame = function () {
+      try {
+        var L = W.tagL, i;
+        if (L) for (i = 0; i < L.length; i++) liftDesk(L[i]);
+      } catch (e) {}
+      return tf0.apply(this, arguments);
+    };
+  }
   /* hallway elevator: walk into the doors -> down to the lobby */
   if (typeof c2ActC === 'function') { var act1 = c2ActC; c2ActC = function (k, a) {
     try { if (a === 'hr_down' && k === 'hup') { if (RUN || W.fading) return true; W.dlg = true; intFade(function () { W.dlg = false; try { c2Go('hotel', [LIFT_X + 52, 316, 0]); W.aoi.x = LIFT_X + 104; W.aoi.y = 322; face(W.ryo, 0); face(W.aoi, 0); camera(true); } catch (e) {} HR.dingDep(); }); ev('world:hr:down'); return true; } } catch (e0) { ev('world:hr:err:down:' + (e0 && e0.message)); }

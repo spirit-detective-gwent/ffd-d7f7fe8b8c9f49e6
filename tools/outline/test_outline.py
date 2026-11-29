@@ -165,6 +165,23 @@ async def main():
             ('c2_town', 's2_e_gar'),
             ('c2_town', 's2_e_waga_s'),
             ('c2_town', 'v67_lucky'),
+            # hotelroom: the separate Rest object is gone; upper-floor elevator added
+            ('c2_nq_hotel', 'j6_rest_kh'),
+            ('c2_nq_hup', 'hr_down'),
+            # laundry module: shop door, Rei, and the town entrance
+            ('c2_nq_laundry', 'exit'),
+            ('c2_nq_laundry', 'ln_rei'),
+            ('c2_town', 'ln_e_door'),
+            # izakaya interior Talk / Look props (udonbar)
+            ('c2_j6_izak', 'izp_old'),
+            ('c2_j6_izak', 'izp_dock'),
+            ('c2_j6_izak', 'izp_sal'),
+            ('c2_j6_izak', 'izp_gray'),
+            ('c2_j6_izak', 'izp_fish'),
+            ('c2_j6_izak', 'izp_net'),
+            ('c2_j6_izak', 'izp_hat'),
+            # oldwoman: Tome-baa moved on the sento staff side (rect + at)
+            ('c2_nq_sentoU', 'nq_tome'),
         }
         now_spots = await J(pg, """JSON.stringify((function(){
           var out={};

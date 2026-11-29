@@ -33,7 +33,7 @@ async def full(mode):
         ok(f'{mode}: the gym doors walk you inside (foyer), then the Main Court', foyer['in'] == 'gy_foyer' and arena['in'] == 'gy_arena', (foyer['in'], arena['in']))
         dbl = lib.js(await g.ev("JSON.stringify({p1:(benchOf(true,{gkPhase:1})||{}).path||null,loop:(benchOf(true,{gkPhase:2,gkLoop:1})||{}).path||null,fin:(benchOf(true,{gkPhase:2,gkFin:1})||{}).path||null})"))
         ok(f'{mode}: Double locked in phase 1 and the item-revival loop, open for the Bond finale', dbl['p1'] is None and dbl['loop'] is None and dbl['fin'], dbl)
-        ctxs, st, card = await lib.finale(g, log=lambda *a: None)
+        ctxs, st, card = await lib.finale(g)  # log=print so a NG+ fail shows evs / battle ctxs
         seq = [c.get('ctx', {}) for c in ctxs]; kinds = []
         for c in seq:
             k = 'p1' if c.get('gkPhase') == 1 else 'loop' if c.get('gkLoop') else 'fin' if c.get('gkFin') else 'plain'
