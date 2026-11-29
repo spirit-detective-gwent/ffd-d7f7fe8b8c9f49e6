@@ -387,8 +387,8 @@ def main():
     if ok:
         applied.append('facKampo.herb')
 
-    old = "    if (!FAC.sento) { FAC.sento = facSento(); FAC.kampo = facKampo(); FAC.mart = facMart(); }\n    /* canvases are reused (moved back into the layer on each town pop): no repaint */\n    propEl(FAC.sento, 146, 696, 700); propEl(FAC.kampo, 319, 2495, 2530); propEl(FAC.mart, 4406, 2492, 2530);"
-    new = "    if (!FAC.sento) { FAC.sento = facSento(); FAC.kampo = facKampo(); FAC.kampoNoren = facKampoNoren(); FAC.kampoV = facKampoV(); FAC.mart = facMart(); }\n    /* canvases are reused (moved back into the layer on each town pop): no repaint */\n    propEl(FAC.sento, 146, 696, 700); propEl(FAC.kampo, 308, 2466, 2530, 'fac_kampo'); propEl(FAC.kampoNoren, 326, 2524, 2534, 'fac_kampo_noren'); propEl(FAC.kampoV, 544, 2248, 2480, 'fac_kampo_v'); propEl(FAC.mart, 4406, 2492, 2530);"
+    old = "    if (!FAC.sento) { FAC.sento = facSento(); FAC.kampo = facKampo(); FAC.mart = facMart(); }\n    /* canvases are reused (moved back into the layer on each town pop): no repaint */\n    propEl(FAC.sento, 146, 696, 700, 'fac_sento'); propEl(FAC.kampo, 319, 2495, 2530); propEl(FAC.mart, 4406, 2492, 2530);"
+    new = "    if (!FAC.sento) { FAC.sento = facSento(); FAC.kampo = facKampo(); FAC.kampoNoren = facKampoNoren(); FAC.kampoV = facKampoV(); FAC.mart = facMart(); }\n    /* canvases are reused (moved back into the layer on each town pop): no repaint */\n    propEl(FAC.sento, 146, 696, 700, 'fac_sento'); propEl(FAC.kampo, 308, 2466, 2530, 'fac_kampo'); propEl(FAC.kampoNoren, 326, 2524, 2534, 'fac_kampo_noren'); propEl(FAC.kampoV, 544, 2248, 2480, 'fac_kampo_v'); propEl(FAC.mart, 4406, 2492, 2530);"
     src, ok = must_swap(src, old, new, 'facades.kampoPlace')
     if ok:
         applied.append('facades.kampoPlace')

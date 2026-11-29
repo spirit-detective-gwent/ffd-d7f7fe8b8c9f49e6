@@ -88,7 +88,7 @@ def static():
     chk('Kampo bath steam hidden', '["steam",210,2374,"f"]' not in s and "propHideNear('steam', 210, 2374, 80)" in s)
     chk('atlas KAMPO noren/neon not on herbalist', '["noren_5",-4000,-4000,"f"]' in s and '["vsign_8",-4000,-4000,"f"]' in s)
     chk('facSento still Kitsune-no-Yu', "tx(g, 'KITSUNE-NO-YU'" in s and "jp(g, '\\u3086'" in s and "jp(g, '\\u72d0\\u306e\\u6e6f'" in s)
-    chk('facSento still at the station', 'propEl(FAC.sento, 146, 696, 700)' in s)
+    chk('facSento still at the station', "propEl(FAC.sento, 146, 696, 700, 'fac_sento')" in s)
     live_tile = Path('/tmp/fff_live_2e63b0c/world/c2_r3c0.webp')
     tile = ROOT.parent / 'world/c2_r3c0.webp'
     chk('c2_r3c0 tile unchanged', live_tile.exists() and tile.exists() and live_tile.read_bytes() == tile.read_bytes())
@@ -255,7 +255,7 @@ async def live():
             cover={x0:L,y0:T,x1:L+k.width,y1:T+k.height,
               coversYu: L<=320 && T<=2469 && (L+k.width)>=439 && (T+k.height)>=2527};
           }
-          var sento=FAC&&FAC.sento;
+          var sento=document.getElementById('fac_sento');
           return {
             all: all,
             kampoYu: near('vsign_7', 140,2200,640,2760),
@@ -293,7 +293,7 @@ async def live():
             return out;
           }
           var yu=placeOf('vsign_7');
-          var sento=FAC&&FAC.sento;
+          var sento=document.getElementById('fac_sento');
           var nearYu=yu.filter(function(p){ return p.x>=100&&p.x<700&&p.y>=600&&p.y<1000; });
           return {
             yu: yu, nearYu: nearYu,

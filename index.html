@@ -40592,7 +40592,7 @@ function camPan(to, o, done) {
     if (!on() || !inTown()) return;
     if (!FAC.sento) { FAC.sento = facSento(); FAC.kampo = facKampo(); FAC.kampoNoren = facKampoNoren(); FAC.kampoV = facKampoV(); FAC.mart = facMart(); }
     /* canvases are reused (moved back into the layer on each town pop): no repaint */
-    propEl(FAC.sento, 146, 696, 700); propEl(FAC.kampo, 308, 2466, 2530, 'fac_kampo'); propEl(FAC.kampoNoren, 326, 2524, 2534, 'fac_kampo_noren'); propEl(FAC.kampoV, 544, 2248, 2480, 'fac_kampo_v'); propEl(FAC.mart, 4406, 2492, 2530);
+    propEl(FAC.sento, 146, 696, 700, 'fac_sento'); propEl(FAC.kampo, 308, 2466, 2530, 'fac_kampo'); propEl(FAC.kampoNoren, 326, 2524, 2534, 'fac_kampo_noren'); propEl(FAC.kampoV, 544, 2248, 2480, 'fac_kampo_v'); propEl(FAC.mart, 4406, 2492, 2530);
   }
   /* v6568-kampogoons: Yu leftovers leave the herbalist (YU neon goes to the station bathhouse); Kampo hangs its own 薬 noren + kanban. Fox Mart keeps its painted sign + awning */
   function facMartV() { var c = cv(56, 236), g = c.getContext('2d');
