@@ -53905,7 +53905,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       k_spin: { hip: 56, lean: -0.44, fa: [1.4, 1.8], ba: [-0.6, 0.4], fl: [2.05, 1.85], bl: [0.1, -0.1], hd: -0.15 }, /* Long Fang: spinning kick */
       gale: { hip: 44, lean: 0.8, fa: [1.95, 0.8], ba: [0.3, 1.0], fl: [1.0, -0.2], bl: [-0.85, -0.1] }, /* Gale Rush: elbow-first shoulder charge */
       step: { hip: 38, lean: 0.55, fa: [0.4, 0.9], ba: [-0.5, -0.2], fl: [1.15, -0.4], bl: [-1.0, -0.6] }, /* Lotus Shadow Step: low dash */
-      iai: { hip: 39, lean: 0.04, fa: [1.25, 3.02], ba: [0.42, 1.45], fl: [0.95, -0.22], bl: [-0.92, -0.05], hd: 0.12 }, /* v6568-hhsp2 (Erik t844u): Iai Counter guard stance: front forearm raised as a shield, back hand on the hilt at the hip, legs braced wide and low */
+      iai: { hip: 39, lean: 0.04, fa: [1.02, 2.78], ba: [0.42, 1.45], fl: [0.95, -0.22], bl: [-0.92, -0.05], hd: 0.12 }, /* v6568-hhsp2 (Erik t844u): Iai Counter guard stance: front forearm raised as a shield, back hand on the hilt at the hip, legs braced wide and low */
       iaiS: { hip: 42, lean: 0.48, fa: [1.72, 1.62], ba: [-0.55, -1.05], fl: [1.12, -0.32], bl: [-1.02, 0.02] }, /* the counter strike, straight out of the stance: a lunging draw-cut */
       asc0: { hip: 34, lean: 0.38, fa: [0.35, 0.55], ba: [1.1, 2.3], fl: [1.3, -0.25], bl: [-0.55, -0.95] }, /* v6568-hhsp2 Kitsune Ascent: coiled low, fist by the knee */
       asc: { hip: 62, lean: -0.06, fa: [2.82, 3.08], ba: [1.55, 2.65], fl: [0.32, -0.42], bl: [0.05, -0.62] }, /* rising: one fist straight up, the other arm across the chest, legs tucked together for the spin */
@@ -54369,14 +54369,14 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       if (k === 'ascent') { /* v6568-hhsp2 Kaze Tenma: Kitsune Ascent. Invulnerable from the first frame (inv), a spinning rise wrapped in fox fire that hits
            grounded foes and jumpers alike, one hit with a knockdown. Comes down slow: a long landing if it missed or was blocked */
         if (!S.up && T >= m.s) { S.up = 1; F.vy = -600; F.air = true; F.vx = F.face * 70; m.pose = 'asc'; tone(330, now(), 0.12, 'sawtooth', 0.05); }
-        if (S.up && !S.land) { var ph = S.t * 26, cs0 = Math.cos(ph); F.spx = F.vy < 0 ? (cs0 < 0 ? -1 : 1) * Math.max(0.25, Math.round(Math.abs(cs0) * 4) / 4) : 0; if (F.vy > 80) m.pose = 'jump';
+        if (S.up && !S.land) { var ph = S.t * 26, cs0 = Math.cos(ph); F.spx = F.vy < 0 ? (cs0 < 0 ? -1 : 1) * Math.max(0.5, Math.round(Math.abs(cs0) * 4) / 4) : 0; if (F.vy > 80) m.pose = 'jump';
           if (!F.hitDone && T < m.s + m.a) { var dx = (O.x - F.x) * F.face; if (dx > -12 && dx < m.reach + 18 * O.c.w && O.y > F.y - 150 && O.y < F.y + 70) { F.hitDone = true; mm = cp(m); mm.dmg = D; S.r = land(F, O, mm, 1); } } }
         if (S.up && !F.air && T > m.s + 0.05 && !S.land) { S.land = 1; m.pose = 'crouch'; m.a = Math.min(m.a, T - m.s); m.r = Math.max(0, T - m.s - m.a) + (S.r === 'hit' ? 0.12 : S.r === 'block' ? 0.36 : m.r); }
         return; }
       if (k === 'flip') { /* v6568-hhsp2 Kaze Tenma's up move: Fox Flip Kick. A low, quick forward somersault that lands with a straight kick (travels about 120 px) */
         if (!S.up && T >= m.s) { S.up = 1; F.vy = -380; F.air = true; F.vx = F.face * 250; }
-        if (S.up && !S.land) { var fp = Math.min(1, (S.t - m.s) / 0.36); if (fp < 1) { F.rx = Math.round(fp * 16) * PI / 8; if (F.rx >= 2 * PI - 0.01) F.rx = 0; } m.pose = fp < 0.55 ? 'flipT' : 'flipK';
-          if (fp >= 0.55 && !F.hitDone && hitTest(F, O) && O.y > GY - 70) { F.hitDone = true; mm = cp(m); mm.dmg = D; S.r = land(F, O, mm, 1); if (S.r !== 'whiff') F.vx = S.r === 'block' ? -F.face * 40 : F.face * 40; } }
+        if (S.up && !S.land) { var fp = Math.min(1, (S.t - m.s) / 0.3); if (fp < 1) { F.rx = Math.round(fp * 16) * PI / 8; if (F.rx >= 2 * PI - 0.01) F.rx = 0; } m.pose = fp < 0.94 ? 'flipT' : 'flipK'; /* the whole somersault tucked, then the leg shoots out forward low */
+          if (fp >= 0.94 && !F.hitDone && hitTest(F, O) && O.y > GY - 70) { F.hitDone = true; mm = cp(m); mm.dmg = D; S.r = land(F, O, mm, 1); if (S.r !== 'whiff') F.vx = S.r === 'block' ? -F.face * 40 : F.face * 40; } }
         if (S.up && !F.air && T > m.s + 0.05 && !S.land) { S.land = 1; m.pose = 'flipK'; m.a = Math.min(m.a, T - m.s); m.r = Math.max(0, T - m.s - m.a) + (S.r === 'hit' ? 0.1 : S.r === 'block' ? 0.24 : m.r); F.vx = 0; }
         if (S.land && F.stT > m.s + m.a + 0.08) m.pose = 'crouch';
         return; }
@@ -54415,8 +54415,8 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       if (!k) return;
       if (k === 'ascent' && S && S.up && !S.land && F.vy < 160) { /* fox fire wrapped around the rising spin */
         for (var i = 0; i < 6; i++) { var an = S.t * 26 + i * 1.05, yy = F.y - 14 - i * 17, rr0 = 20 - i * 1.5, cx2 = F.x + Math.cos(an) * rr0, fr = Math.sin(an) > 0;
-          g.globalAlpha = fr ? 0.9 : 0.45; ell(g, cx2, yy, 7 - i * 0.5, 10 - i * 0.6, i % 2 ? '#ffb040' : '#ff6a20', 0); ell(g, cx2, yy - 2, 3, 5, '#fff0b0', 0); }
-        g.globalAlpha = 1; if (F.hand) g.drawImage(glow('255,140,40', 26), F.hand[0] - 26, F.hand[1] - 26); }
+          g.globalAlpha = fr ? 0.9 : 0.5; ell(g, cx2, yy, 10 - i * 0.6, 14 - i * 0.8, i % 2 ? '#ffb040' : '#ff6a20', 1.5); ell(g, cx2, yy - 3, 4, 7, '#fff0b0', 0); }
+        g.globalAlpha = 1; g.drawImage(glow('255,120,40', 44), F.x - 44, F.y - 110); if (F.hand) g.drawImage(glow('255,160,60', 30), F.hand[0] - 30, F.hand[1] - 30); }
       else if (k === 'ascent' && T < m.s) g.drawImage(glow('255,120,40', 22), F.x - 22 + f * 8, F.y - 40);
       else if (k === 'flip' && S && S.up && !S.land) { g.globalAlpha = 0.5; g.strokeStyle = '#ffb070'; g.lineWidth = 3; g.beginPath(); g.arc(F.x, F.y - 50, 40, -PI / 2 + (f > 0 ? 0 : PI), (f > 0 ? 1 : -1) * (F.rx || PI) - PI / 2, f < 0); g.stroke(); g.globalAlpha = 1; }
       else if (k === 'heel' && S && S.up && !S.land && F.footP) { /* the purple streak trailing his leg */
