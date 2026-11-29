@@ -163,12 +163,12 @@ async def main():
         chk('no posed gang men that cannot be fought (the old sentoU laundry / storeroom pair)', not amb, amb)
         # ---------- D. behaviour (staff side) ----------
         await g.go('sentoU', 440, 1290, 3)
-        o = await g.ev("(function(){var f=W.dgF.filter(function(q){return q.key==='hcp_u_3'})[0]; W.cool=0; W.ryo.x=f.s.x+Math.cos(f.hcPost.fa)*90; W.ryo.y=f.s.y+Math.sin(f.hcPost.fa)*90; place(W.ryo,0); FFF_HPC.last=null; return {inCone:FFF_HPC.inCone(f)}})()")
+        o = await g.ev("(function(){var f=W.dgF.filter(function(q){return q.key==='hcp_u_3'})[0]; W.cool=0; if(f.skRot) f.skRot.left=30; W.ryo.x=f.s.x+Math.cos(f.skLook)*90; W.ryo.y=f.s.y+Math.sin(f.skLook)*90; place(W.ryo,0); FFF_HPC.last=null; return {inCone:FFF_HPC.inCone(f)}})()")
         r = await in_match(g)
         chk('seen from the front: that one man fights head-on (solo 24 at L5)', o['inCone'] and r and len(r['grp']) == 1 and r['grp'][0][2] == 24, (o, r))
         await leave(g)
         await g.go('sentoU', 440, 1290, 3)
-        o = await g.ev("(function(){var f=W.dgF.filter(function(q){return q.key==='nq_u_0'})[0]; W.cool=0; W.ryo.x=f.s.x-Math.cos(f.hcPost.fa)*30; W.ryo.y=f.s.y-Math.sin(f.hcPost.fa)*30+1; place(W.ryo,0); return {inCone:FFF_HPC.inCone(f), side:ambSide(f)}})()")
+        o = await g.ev("(function(){var f=W.dgF.filter(function(q){return q.key==='nq_u_0'})[0]; W.cool=0; if(f.skRot) f.skRot.left=30; W.ryo.x=f.s.x-Math.cos(f.skLook)*30; W.ryo.y=f.s.y-Math.sin(f.skLook)*30+1; place(W.ryo,0); return {inCone:FFF_HPC.inCone(f), side:ambSide(f)}})()")
         amb = False
         for i in range(30):
             await g.wait(200)
@@ -179,10 +179,76 @@ async def main():
         else: chk('ambush ended in a knockout or a solo fight', await g.ev("!!(c2S().f.nq_u_0 || FFF_HPC.backs)"))
         await g.ev("W.ambOn=null; W.busy=false;"); await g.hush()
         await g.ev("(function(){W.ambOn=null;W.ambT=null;W.opnOn=0;W.dgFight=null;W.c2v2Go=0;W.fading=0;return 1})()"); await g.hush()
-        await g.go('sento', 300, 620, 3); await leave(g); await g.ev("(function(){W.ryo.x=300;W.ryo.y=620;place(W.ryo,0);return 1})()"); await g.adv(10); await g.hush(); await g.ev("(function(){ try { FFF_SCAM.clear(); } catch (e) {} return 1 })()")  # hush cuts Goda's entrance card short, which would leave the boss-arrival world hold on
+        await g.go('depot', 640, 520, 3); await leave(g); await g.ev("(function(){W.ryo.x=640;W.ryo.y=520;place(W.ryo,0);W.cool=60;return 1})()"); await g.adv(10); await g.hush(); await g.ev("(function(){ try { FFF_SCAM.clear(); } catch (e) {} return 1 })()")  # hush cuts Goda's entrance card short, which would leave the boss-arrival world hold on
         g0 = await g.ev("FFF_HPC.glances|0"); await g.wait(4500); await g.hush(); await g.ev("(function(){ try { FFF_SCAM.clear(); } catch (e) {} return 1 })()"); await g.wait(4500); o = (await g.ev("FFF_HPC.glances|0")) - g0
         dbg = await g.ev("({on:W.on, inGame:FFF_UI.ST.inGame, room:c2Room(), posts:FFF_HPC.posts.length, fl:[W.dgFight,W.dlg,W.busy,W.cut,W.fading,W.paused,W.ambOn,W.ambT,W.opnOn,W.c2v2Go,W.lying].map(function(x){return !!x}), scr:document.querySelector('.screen.on')&&document.querySelector('.screen.on').id, dgF:(W.dgF||[]).length})")
-        chk(f'posts glance round now and then ({o} glances)', o > 0, dbg)
+        chk(f'one-room base posts (not the bathhouse) still glance round ({o} glances)', o > 0, dbg)
+
+        # ---------- F. t854u Kaneda's base: planted men turn on a staggered cycle ----------
+        await g.ev("(function(){W.ambOn=null;W.ambT=null;W.opnOn=0;W.dgFight=null;W.c2v2Go=0;W.fading=0;return 1})()"); await g.hush()
+        await g.ev(SEALS % 0)
+        ROT = """(function(){ var P=FFF_HPC.posts; return P.map(function(f){ var R=f.skRot, c=f.skCone; FFF_HPC.coneDraw(f); var d=c&&c._d, want=Math.round(f.skLook*180/Math.PI+90);
+            return { k:f.key, rot:!!R, row:+f.s.el.dataset.skd, lrow:f.s.loop?f.s.loop.row:null, look:Math.round(f.skLook*180/Math.PI), cone:d==null?null:(((Math.round(d)-want)%360)+360)%360,
+              holds:R?R.holds:null, dirs:R?R.dirs.map(function(a){return Math.round(a*180/Math.PI)}):null, cyc:R?((R.dirs.length? (function(){ var s=0; for(var j=0;j<R.i;j++) s+=R.holds[j]; return (s + R.holds[R.i] - R.left)/R.T; })() : 0)):null } }) })()"""
+        FRONT = """(function(key, mode){ var f=W.dgF.filter(function(q){return q.key===key})[0], R=f.skRot, D=90, pick=-1;
+            for (var j=0;j<4;j++){ var a=R.dirs[j], x=f.s.x+Math.cos(a)*D, y=f.s.y+Math.sin(a)*D; if (okAt(x,y) && (typeof losClear!=='function' || losClear(f.s.x,f.s.y,x,y,okAt))) { pick=j; break; } }
+            if (pick<0) return {err:'no open side'}; var a=R.dirs[pick];
+            R.i=mode==='turn'?(pick+2)%4:(pick+3)%4; R.left=0; FFF_HPC.rotTick(f, 0.01, performance.now()-1000); f.skTurnT=0;   /* turn: face the side before; hold: face him */
+            W.cool=0; W.safe=0; W.dgFight=null; W.busy=false; W.dlg=false; FFF_HPC.last=null; W.ryo.x=f.s.x+Math.cos(a)*D; W.ryo.y=f.s.y+Math.sin(a)*D; place(W.ryo,0); var before=FFF_HPC.inCone(f);
+            if (mode==='hold') R.left=30; else R.left=0.05;
+            return {before:before, turnTo:Math.round(a*180/Math.PI), dir:pick} })('@K', '@M')"""
+        HOLD = "(function(){ W.cool=60; W.safe=60; W.dlg=false; W.busy=false; W.cut=false; try{FFF_SCAM.clear()}catch(e){} return 1 })()"
+        allok = True; rooms_seen = {}
+        for room in ['sento', 'sentoU', 'sentoK']:
+            await g.go(room, 640, 700, 3); await g.adv(6); await g.hush(); await g.ev(HOLD)
+            seen = {}; conebad = []; rowbad = []; same = 0; samples = 0; cyc0 = None
+            for i in range(30):   # 15 s of play: a full cycle is 10-14 s
+                o = await g.ev(ROT); samples += 1
+                if cyc0 is None: cyc0 = o
+                for f in o:
+                    seen.setdefault(f['k'], set()).add(f['row'])
+                    if f['cone'] not in (0, 360): conebad.append((f['k'], f['look'], f['cone']))
+                    if f['lrow'] is not None and f['lrow'] != f['row']: rowbad.append((f['k'], f['row'], f['lrow']))
+                if len({f['row'] for f in o}) < 2: same += 1
+                await g.ev(HOLD); await g.wait(500)
+            rooms_seen[room] = (cyc0, seen)
+            chk(f'{room}: every man is on the turning cycle ({len(cyc0)} men)', len(cyc0) >= 4 and all(f['rot'] for f in cyc0), cyc0)
+            chk(f'{room}: every man reaches all 4 facings (up / side / down / side)', all(len(v) == 4 for v in seen.values()), {k: sorted(v) for k, v in seen.items()})
+            chk(f'{room}: cycle is up, a side, down, the other side; holds 2.5-3.5 s', all(f['dirs'][0] == -90 and f['dirs'][2] == 90 and {abs(f['dirs'][1]), abs(f['dirs'][3])} == {0, 180} and f['dirs'][1] != f['dirs'][3] and all(2.5 <= h <= 3.5 for h in f['holds']) for f in cyc0), [(f['k'], f['dirs'], f['holds']) for f in cyc0])
+            chk(f'{room}: the cone follows the facing every sample, in all 4 directions', not conebad, conebad[:6])
+            chk(f'{room}: the drawn sprite row matches the facing (up / down art)', not rowbad, rowbad[:6])
+            cy = sorted(f['cyc'] for f in cyc0); gaps = [round((cy[(j + 1) % len(cy)] - cy[j]) % 1, 2) for j in range(len(cy))]
+            chk(f'{room}: staggered (cycle positions spread round the clock, never all facing one way)', min(gaps) >= 0.05 and same == 0, {'pos': [round(c, 2) for c in cy], 'allSame': same})
+        o = rooms_seen['sento'][0]
+        chk('the men vary: both turning orders (clockwise and anticlockwise) and different holds', len({tuple(f['dirs']) for f in o + rooms_seen['sentoU'][0] + rooms_seen['sentoK'][0]}) == 2 and len({tuple(f['holds']) for f in o}) == len(o), [f['dirs'] for f in o])
+        # behind = ambush / front = spotted, for each of the 4 facings (one man, turned by the cycle itself)
+        await g.go('sentoU', 440, 1290, 3); await g.ev(HOLD)
+        o = await g.ev("""(function(){ var f=W.dgF.filter(function(q){return q.key==='hcp_u_3'})[0], R=f.skRot, out=[];
+            for (var j=0;j<4;j++){ R.i=(j+3)%4; R.left=0; FFF_HPC.rotTick(f, 0.01, performance.now()-1000); f.skTurnT=0; var a=f.skLook;
+              W.ryo.x=f.s.x-Math.cos(a)*60; W.ryo.y=f.s.y-Math.sin(a)*60; var back=ambSide(f), bc=FFF_HPC.inCone(f);
+              W.ryo.x=f.s.x+Math.cos(a)*60; W.ryo.y=f.s.y+Math.sin(a)*60; var front=ambSide(f), fc=FFF_HPC.inCone(f);
+              out.push([Math.round(a*180/Math.PI), back, bc, front, fc]); }
+            W.ryo.x=440; W.ryo.y=1290; place(W.ryo,0); return out })()""")
+        chk('each facing: behind him = ambush side, in front = in his cone', len(o) == 4 and len({x[0] for x in o}) == 4 and all(x[1] == 'back' and not x[2] and x[3] == 'front' and x[4] for x in o), o)
+        # front spot after a turn: walk into the cone the moment he turns to face you
+        o = await g.ev(FRONT.replace('@K', 'hcp_u_5').replace('@M', 'turn'))
+        r = await in_match(g)
+        chk('turning to face you spots you (front = head-on solo fight)', (not o['before']) and r and len(r['grp']) == 1, (o, r))
+        if r: await leave(g)
+        # only the bathhouse turns
+        await g.go('depot', 640, 520, 3); await g.ev(HOLD); t0 = await g.ev("FFF_HPC.turns|0"); await g.wait(4000)
+        o = await g.ev("({rot:FFF_HPC.posts.filter(function(f){return f.skRot}).length, n:FFF_HPC.posts.length, turns:FFF_HPC.turns|0})")
+        chk('only the bathhouse rooms turn (depot posts keep their post + glance)', o['n'] >= 4 and o['rot'] == 0 and o['turns'] == t0, o)
+        for room in ['game', 'arcade']:
+            await g.go(room, 640, 520, 3); o = await g.ev("({rot:FFF_HPC.posts.filter(function(f){return f.skRot}).length, n:FFF_HPC.posts.length})")
+            chk(f'{room}: no turning cycle', o['rot'] == 0, o)
+        # Erik's Weaker setting still applies to a bathhouse post fight
+        await g.go('sentoU', 440, 1290, 3)
+        await g.ev("(function(){ FFF_UI.ST.set.foeStr='weak'; return 1 })()"); await g.ev(HOLD); await g.wait(3000); wk = await g.ev(FRONT.replace('@K', 'hcp_u_2').replace('@M', 'hold'))
+        r = await in_match(g)
+        chk('Weaker still works: a bathhouse post fight is solo 16 at L5 (Normal 24)', r and len(r['grp']) == 1 and r['grp'][0][2] == 16, (wk, r))
+        if r: await leave(g)
+        await g.ev("(function(){ FFF_UI.ST.set.foeStr='normal'; return 1 })()")
         chk('no page errors', not g.errs, g.errs[:5])
     n = sum(1 for _, ok in RES if ok); print(f'\n{n}/{len(RES)} passed'); return n == len(RES)
 if __name__ == '__main__':

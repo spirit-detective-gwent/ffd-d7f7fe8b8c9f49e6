@@ -101,8 +101,32 @@ PASS no posed gang men that cannot be fought (the old sentoU laundry / storeroom
 PASS seen from the front: that one man fights head-on (solo 24 at L5)
 PASS from behind: the ambush (ambSide back, ambStrike)
 PASS ambush fight is solo with the ambush HP cut ([['c2_hustler', 15, 24]])
-PASS posts glance round now and then (8 glances)
+PASS one-room base posts (not the bathhouse) still glance round (4 glances)
+PASS sento: every man is on the turning cycle (7 men)
+PASS sento: every man reaches all 4 facings (up / side / down / side)
+PASS sento: cycle is up, a side, down, the other side; holds 2.5-3.5 s
+PASS sento: the cone follows the facing every sample, in all 4 directions
+PASS sento: the drawn sprite row matches the facing (up / down art)
+PASS sento: staggered (cycle positions spread round the clock, never all facing one way)
+PASS sentoU: every man is on the turning cycle (6 men)
+PASS sentoU: every man reaches all 4 facings (up / side / down / side)
+PASS sentoU: cycle is up, a side, down, the other side; holds 2.5-3.5 s
+PASS sentoU: the cone follows the facing every sample, in all 4 directions
+PASS sentoU: the drawn sprite row matches the facing (up / down art)
+PASS sentoU: staggered (cycle positions spread round the clock, never all facing one way)
+PASS sentoK: every man is on the turning cycle (4 men)
+PASS sentoK: every man reaches all 4 facings (up / side / down / side)
+PASS sentoK: cycle is up, a side, down, the other side; holds 2.5-3.5 s
+PASS sentoK: the cone follows the facing every sample, in all 4 directions
+PASS sentoK: the drawn sprite row matches the facing (up / down art)
+PASS sentoK: staggered (cycle positions spread round the clock, never all facing one way)
+PASS the men vary: both turning orders (clockwise and anticlockwise) and different holds
+PASS each facing: behind him = ambush side, in front = in his cone
+PASS turning to face you spots you (front = head-on solo fight)
+PASS only the bathhouse rooms turn (depot posts keep their post + glance)
+PASS game: no turning cycle
+PASS arcade: no turning cycle
+PASS Weaker still works: a bathhouse post fight is solo 16 at L5 (Normal 24)
 PASS no page errors
 
-100/100 passed
-EXIT 0
+125/125 passed
