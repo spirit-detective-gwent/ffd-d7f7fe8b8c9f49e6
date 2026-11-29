@@ -40933,10 +40933,18 @@ function camPan(to, o, done) {
     function go() { if (went || !UDB) return; went = true;
       try { if (own) { c2Face(r, own.x, own.y); if (a && a.el) c2Face(a, own.x, own.y); } } catch (eF) {}
       try { shutterUp(); } catch (eS) { ev('world:nq:err:udon:shut:' + (eS && eS.message)); }
-      later(900, function () { udonTalk(own); }); }
-    try { c2WalkAll([[r, 930, 3372, 140], [a, 990, 3378, 140]].filter(function (q) { return q[0] && q[0].el; }), go); } catch (e1) { go(); }
-    later(6000, go); /* the walk never holds the beat */
+      later(450, udonFree); }
+    try { c2WalkAll([[r, 930, 3372, 230], [a, 990, 3378, 230]].filter(function (q) { return q[0] && q[0].el; }), go); } catch (e1) { go(); }
+    later(2500, go); /* the walk never holds the beat */
   }
+  /* v6.5.68 (Erik t777u): after the corner banner the beat held the player for about 12 s (walk, shutter, Oda-san's talk, the 4.3 s block sting, Flip's text) before the
+   * shop could be entered (roomOpen is true from the start of the beat). Now only the walk and the shutter hold him (about 1.5 s); then the door is his. Oda-san stays on
+   * the step and the hand-off (talk, sting, Flip) starts after a 6 s grace while he is free in town; if he walks into the shop first it waits until he is back out. */
+  function udonFree() { if (!UDB || UDB.step !== 'walk') return; UDB.step = 'stand'; UDB.tf = performance.now(); lockIn(false); ev('world:nq:udon:free'); }
+  /* the grace check rides flowTick (no timer of its own) */
+  function udonStandTick() { if (!UDB || UDB.step !== 'stand' || performance.now() - UDB.tf < 6000) return false;
+    if (!UDB.own || !UDB.own.el || !UDB.own.el.parentNode) { try { UDB.own = npc('nq_udon', 960, 3306, Math.PI / 2); } catch (eN2) {} }
+    udonTalk(UDB.own); return true; }
   function udonTalk(own) { if (UDB) UDB.step = 'talk'; lockIn(false);
     talk(VO.udon, function () { if (UDB) UDB.step = 'sting'; sting('udon', function () { kill(own); flipText(); }); }); }
   function flipText() { if (UDB) UDB.step = 'flip';
@@ -40967,7 +40975,7 @@ function camPan(to, o, done) {
     if (t - UST.since < (UDB ? 3500 : 12000)) return;
     UST.since = 0; ev('world:nq:unstick:' + (UDB ? UDB.step : 'idle') + ':' + (W.cut ? 'c' : '') + (W.dlg ? 'd' : '') + ((W.scr | 0) ? 's' : ''));
     W.cut = false; W.dlg = false; W.scr = 0; W.path = [];
-    if (UDB) { var st = UDB.step; if (st === 'walk') udonTalk(UDB.own); else if (st === 'talk' || st === 'sting') { kill(UDB.own); flipText(); } else { if (!qOn('west') && !qDone('west')) { setStg('west', 'w1'); qOpen('west'); crewSync(); } udonFin(); } } }
+    if (UDB) { var st = UDB.step; if (st === 'walk' || st === 'stand') udonTalk(UDB.own); else if (st === 'talk' || st === 'sting') { kill(UDB.own); flipText(); } else { if (!qOn('west') && !qDone('west')) { setStg('west', 'w1'); qOpen('west'); crewSync(); } udonFin(); } } }
   NQ.unstick = unstick;
   NQ.udonBeat = udonBeat;
   /* the fight hooks */
@@ -41138,6 +41146,7 @@ function camPan(to, o, done) {
   /* the frame: proximity beats (cheap distance checks) */
   function flowTick() {
     if (!inTown() || busy() || document.getElementById('nqsting')) return; var r = W.ryo; if (!r) return;
+    if (UDB && udonStandTick()) return;
     if (st13() === 'done' && !NS().udon && nailsRun() && dist(r, 950, 3360) < 520) { udonBeat(); return; }
     if (qOn('west') && stg('west') === 'clash' && NPC.clash.length && dist(r, 1790, 2550) < 190) { clashBeat(); return; }
     if (qOn('door') && dist(r, 330, 905) < 190) { doorBeat(); return; }

@@ -1,0 +1,4 @@
+live RUN 0 taps {"lookfin": 2, "world:nq:sting:done": 10129, "world:nq:sting:udon": 5383, "world:nq:udon:fin": 12466, "world:nq:udon:open": 13}
+live RUN 1 taps {"lookfin": 2, "world:nq:sting:done": 10158, "world:nq:sting:udon": 5413, "world:nq:udon:fin": 12547, "world:nq:udon:open": 9}
+after RUN 0 taps {"lookfin": 2, "world:nq:sting:done": 15497, "world:nq:sting:udon": 10751, "world:nq:udon:fin": 17851, "world:nq:udon:free": 1133, "world:nq:udon:open": 15}
+after RUN 1 taps {"lookfin": 2, "world:nq:sting:done": 15764, "world:nq:sting:udon": 11017, "world:nq:udon:fin": 18401, "world:nq:udon:free": 1133, "world:nq:udon:open": 16}
