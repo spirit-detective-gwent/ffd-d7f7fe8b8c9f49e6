@@ -78,6 +78,21 @@ def static():
     # Riders rects shouldn't cover 205,2628
     chk('Riders Q present', 'R: [[' in whole_q)
 
+    # Signage: herbalist covers the baked YU plaque; station bathhouse stays
+    chk('facKampo board covers baked YU', 'var c = cv(152, 66)' in s and "propEl(FAC.kampo, 308, 2466, 2530, 'fac_kampo')" in s)
+    chk('handmade 薬 noren', 'function facKampoNoren(' in s and "jp(g, '\\u85ac'" in s and "propEl(FAC.kampoNoren, 326, 2524, 2534, 'fac_kampo_noren')" in s)
+    chk('handmade 薬 kanban', 'function facKampoV(' in s and "propEl(FAC.kampoV, 544, 2248, 2480, 'fac_kampo_v')" in s)
+    chk('YU neon default is the station', '["vsign_7",524,700,"f"]' in s)
+    chk('YU neon not at Kampo default', '["vsign_7",564,2468,"f"]' not in s)
+    chk('YU noren off the herbalist', '["noren_4",-4000,-4000,"f"]' in s)
+    chk('Kampo bath steam hidden', '["steam",210,2374,"f"]' not in s and "propHideNear('steam', 210, 2374, 80)" in s)
+    chk('atlas KAMPO noren/neon not on herbalist', '["noren_5",-4000,-4000,"f"]' in s and '["vsign_8",-4000,-4000,"f"]' in s)
+    chk('facSento still Kitsune-no-Yu', "tx(g, 'KITSUNE-NO-YU'" in s and "jp(g, '\\u3086'" in s and "jp(g, '\\u72d0\\u306e\\u6e6f'" in s)
+    chk('facSento still at the station', 'propEl(FAC.sento, 146, 696, 700)' in s)
+    live_tile = Path('/tmp/fff_live_2e63b0c/world/c2_r3c0.webp')
+    tile = ROOT.parent / 'world/c2_r3c0.webp'
+    chk('c2_r3c0 tile unchanged', live_tile.exists() and tile.exists() and live_tile.read_bytes() == tile.read_bytes())
+
     m = re.search(r"FFF_BUILD\s*=\s*['\"]([^'\"]+)", s)
     chk('FFF_BUILD unbumped', m and 'v6567' not in (m.group(1) or '') and 'v6568' not in (m.group(1) or ''), m.group(1) if m else None)
 
@@ -219,6 +234,81 @@ async def live():
         chk('at Kampo: frontage excluded', still.get('ex') in ('herb_front', 'herb_door', 'herbalist'), still)
         leftover = [n for n in (still.get('near') or []) if not n.get('qsfr')]
         chk('at Kampo: no ambient gang sprites on the shop front', leftover == [], still)
+
+        signs = await g.ev("""(function(){
+          function placeOf(key){
+            var out=[];
+            document.querySelectorAll('i.c2prop[data-p="'+key+'"]').forEach(function(e){
+              var A=C2W.props&&C2W.props.atlas[key];
+              out.push({p:key,x:Math.round(parseFloat(e.style.left)+(A?A[4]:0)),y:Math.round(parseFloat(e.style.top)+(A?A[5]:0))});
+            });
+            return out;
+          }
+          function inBox(p,x0,y0,x1,y1){ return p.x>=x0&&p.x<x1&&p.y>=y0&&p.y<y1; }
+          var keys=['vsign_7','vsign_8','noren_4','noren_5','steam'];
+          var all={}; keys.forEach(function(k){ all[k]=placeOf(k); });
+          function near(key, x0,y0,x1,y1){ return (all[key]||[]).filter(function(p){ return inBox(p,x0,y0,x1,y1); }); }
+          var k=document.getElementById('fac_kampo');
+          var cover=null;
+          if(k){
+            var L=parseFloat(k.style.left), T=parseFloat(k.style.top);
+            cover={x0:L,y0:T,x1:L+k.width,y1:T+k.height,
+              coversYu: L<=320 && T<=2469 && (L+k.width)>=439 && (T+k.height)>=2527};
+          }
+          var sento=FAC&&FAC.sento;
+          return {
+            all: all,
+            kampoYu: near('vsign_7', 140,2200,640,2760),
+            kampoNoren4: near('noren_4', 140,2200,640,2760),
+            kampoSteam: near('steam', 140,2200,640,2760),
+            kampoV8: near('vsign_8', 140,2200,640,2760),
+            kampoNoren5: near('noren_5', 140,2200,640,2760),
+            facKampo: !!document.getElementById('fac_kampo'),
+            facNoren: !!document.getElementById('fac_kampo_noren'),
+            facV: !!document.getElementById('fac_kampo_v'),
+            cover: cover,
+            sentoEl: !!(sento && sento.parentNode),
+            sentoAt: sento ? {x:parseFloat(sento.style.left), y:parseFloat(sento.style.top), w:sento.width, h:sento.height} : null
+          };
+        })()""")
+        chk('at Kampo: 漢方 KAMPO board is up', signs.get('facKampo') is True, signs)
+        chk('at Kampo: 薬 noren is up', signs.get('facNoren') is True, signs)
+        chk('at Kampo: 薬 kanban is up', signs.get('facV') is True, signs)
+        chk('at Kampo: board covers baked YU plaque', (signs.get('cover') or {}).get('coversYu') is True, signs.get('cover'))
+        chk('at Kampo: no YU neon', signs.get('kampoYu') == [], signs.get('kampoYu'))
+        chk('at Kampo: no YU noren', signs.get('kampoNoren4') == [], signs.get('kampoNoren4'))
+        chk('at Kampo: no bath steam', signs.get('kampoSteam') == [], signs.get('kampoSteam'))
+        chk('at Kampo: no leftover atlas KAMPO neon/noren', (signs.get('kampoV8') or []) + (signs.get('kampoNoren5') or []) == [], signs)
+        await g.shot('signage_kampo')
+
+        await g.go('town', 360, 920, face=-0.4)
+        await g.wait(500)
+        sta = await g.ev("""(function(){
+          function placeOf(key){
+            var out=[];
+            document.querySelectorAll('i.c2prop[data-p="'+key+'"]').forEach(function(e){
+              var A=C2W.props&&C2W.props.atlas[key];
+              out.push({p:key,x:Math.round(parseFloat(e.style.left)+(A?A[4]:0)),y:Math.round(parseFloat(e.style.top)+(A?A[5]:0))});
+            });
+            return out;
+          }
+          var yu=placeOf('vsign_7');
+          var sento=FAC&&FAC.sento;
+          var nearYu=yu.filter(function(p){ return p.x>=100&&p.x<700&&p.y>=600&&p.y<1000; });
+          return {
+            yu: yu, nearYu: nearYu,
+            sentoEl: !!(sento && sento.parentNode),
+            sentoAt: sento ? {x:parseFloat(sento.style.left), y:parseFloat(sento.style.top), w:sento.width, h:sento.height} : null
+          };
+        })()""")
+        chk('at station: facSento is up', sta.get('sentoEl') is True, sta)
+        sat = sta.get('sentoAt') or {}
+        chk('at station: facSento still at 146,696', sat.get('x') == 146 and sat.get('y') == 696, sat)
+        chk('at station: YU neon present', len(sta.get('nearYu') or []) == 1, sta)
+        if sta.get('nearYu'):
+            p0 = sta['nearYu'][0]
+            chk('at station: YU neon at 524,700', abs(p0['x']-524)<8 and abs(p0['y']-700)<8, p0)
+        await g.shot('signage_sento')
 
 
 async def main():

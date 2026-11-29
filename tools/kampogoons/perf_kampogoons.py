@@ -112,6 +112,11 @@ async def stills(g, tag):
         await g.wait(300)
     await g.shot('plaza')
 
+    # Station bathhouse: confirm Kitsune-no-Yu signs stay put
+    await g.go('town', 360, 920, face=-0.4)
+    await g.wait(500)
+    await g.shot('sento')
+
 
 async def run_tree(root, tag, throttle, shots=False):
     h.INDEX = (root / 'index.html').resolve()
@@ -141,6 +146,10 @@ async def main():
             shutil.copy(b, OUT / f'before_{street}.png')
         if a.exists():
             shutil.copy(a, OUT / f'after_{street}.png')
+    for tag, dest in (('before_live', 'before_sento.png'), ('after_fix', 'after_sento.png')):
+        src = OUT / tag / 'sento.png'
+        if src.exists():
+            shutil.copy(src, OUT / dest)
     out = {'live': live, 'fix': fix, 'delta': {}}
     for name in live['spots']:
         lf, lh = live['spots'][name]['fps'], live['spots'][name]['heat']

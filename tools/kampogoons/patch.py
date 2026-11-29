@@ -345,6 +345,106 @@ def main():
     if ok:
         applied.append('QS.css.phone')
 
+
+    # 20. v6568-kampogoons signage: cover the baked YU plaque, hang 薬 noren + kanban,
+    # hide Yu leftovers on the herbalist, send YU neon to the station bathhouse.
+    old = "function facKampo() { var c = cv(124, 34), g = c.getContext('2d'); box(g, 2, 2, 120, 30, '#2f5a3a', 3); jp(g, '\\u6f22\\u65b9', 30, 17, 15, '#f2ead6'); tx(g, 'KAMPO', 82, 18, 13, '#f2ead6', 900); return c; }"
+    new = """function facKampo() {
+    var c = cv(152, 66), g = c.getContext('2d');
+    /* opaque board over the baked YU plaque (world ~320-439, 2469-2527) */
+    box(g, 2, 2, 148, 62, '#2a211c', 4);
+    box(g, 8, 8, 136, 50, '#2f5a3a', 3, 2, '#1a3022');
+    jp(g, '\\u6f22\\u65b9', 48, 33, 22, '#f2ead6');
+    tx(g, 'KAMPO', 112, 34, 16, '#f2ead6', 900);
+    return c;
+  }
+  function facKampoNoren() {
+    var c = cv(108, 96), g = c.getContext('2d');
+    /* Shōwa noren: forest-green panels, 薬 in the middle, wooden rod */
+    g.fillStyle = '#3b2a22'; g.fillRect(2, 2, 104, 8);
+    g.strokeStyle = INK; g.lineWidth = 2; g.strokeRect(2, 2, 104, 8);
+    for (var k = 0; k < 3; k++) {
+      var nx = 4 + k * 34;
+      g.fillStyle = '#254637';
+      g.beginPath();
+      g.moveTo(nx, 10); g.lineTo(nx + 32, 10); g.lineTo(nx + 32, 84);
+      g.quadraticCurveTo(nx + 16, 90, nx, 84); g.closePath(); g.fill();
+      g.strokeStyle = INK; g.lineWidth = 2; g.stroke();
+    }
+    jp(g, '\\u85ac', 54, 48, 28, '#f4efe2');
+    return c;
+  }
+  function facKampoV() {
+    var c = cv(50, 220), g = c.getContext('2d');
+    /* hanging 薬 kanban, same green/cream as the 漢方 KAMPO board */
+    box(g, 3, 3, 44, 214, '#2a211c', 4);
+    box(g, 9, 12, 32, 196, '#2f5a3a', 3, 2, '#1a3022');
+    g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(12, 16, 5, 188);
+    jp(g, '\\u85ac', 25, 110, 30, '#f2ead6');
+    return c;
+  }"""
+    src, ok = must_swap(src, old, new, 'facKampo.herb')
+    if ok:
+        applied.append('facKampo.herb')
+
+    old = "    if (!FAC.sento) { FAC.sento = facSento(); FAC.kampo = facKampo(); FAC.mart = facMart(); }\n    /* canvases are reused (moved back into the layer on each town pop): no repaint */\n    propEl(FAC.sento, 146, 696, 700); propEl(FAC.kampo, 319, 2495, 2530); propEl(FAC.mart, 4406, 2492, 2530);"
+    new = "    if (!FAC.sento) { FAC.sento = facSento(); FAC.kampo = facKampo(); FAC.kampoNoren = facKampoNoren(); FAC.kampoV = facKampoV(); FAC.mart = facMart(); }\n    /* canvases are reused (moved back into the layer on each town pop): no repaint */\n    propEl(FAC.sento, 146, 696, 700); propEl(FAC.kampo, 308, 2466, 2530, 'fac_kampo'); propEl(FAC.kampoNoren, 326, 2524, 2534, 'fac_kampo_noren'); propEl(FAC.kampoV, 544, 2248, 2480, 'fac_kampo_v'); propEl(FAC.mart, 4406, 2492, 2530);"
+    src, ok = must_swap(src, old, new, 'facades.kampoPlace')
+    if ok:
+        applied.append('facades.kampoPlace')
+
+    old = "  /* the baked atlas props follow the move: KAMPO noren + neon to the herbalist, YU neon to the station bathhouse, Fox Mart gets its own painted sign + awning */"
+    new = "  /* v6568-kampogoons: Yu leftovers leave the herbalist (YU neon goes to the station bathhouse); Kampo hangs its own 薬 noren + kanban. Fox Mart keeps its painted sign + awning */"
+    src, ok = must_swap(src, old, new, 'facades.swapComment')
+    if ok:
+        applied.append('facades.swapComment')
+
+    old = """  function propAt(key) { return layer.querySelector('i.c2prop[data-p="' + key + '"]'); }
+  function propMove(key, x, y) { var e = propAt(key), A = C2W.props && C2W.props.atlas[key]; if (!e || !A) return; e.style.left = (x - A[4]) + 'px'; e.style.top = (y - A[5]) + 'px'; e.style.zIndex = 100 + Math.round(y);
+    (W.c2pall || []).forEach(function (p) { if (p.e === e) { p.x = x - A[4]; p.y = y - A[5]; p.off = undefined; } }); }
+  function propSwap() {
+    propMove('noren_4', -4000, -4000);
+    propMove('noren_5', 380, 2526); propMove('vsign_8', 564, 2468); propMove('vsign_7', 524, 700);"""
+    new = """  function propAt(key) { return layer.querySelector('i.c2prop[data-p="' + key + '"]'); }
+  function propMove(key, x, y) { var e = propAt(key), A = C2W.props && C2W.props.atlas[key]; if (!e || !A) return; e.style.left = (x - A[4]) + 'px'; e.style.top = (y - A[5]) + 'px'; e.style.zIndex = 100 + Math.round(y);
+    (W.c2pall || []).forEach(function (p) { if (p.e === e) { p.x = x - A[4]; p.y = y - A[5]; p.off = undefined; } }); }
+  function propHideNear(key, x, y, r) {
+    var A = C2W.props && C2W.props.atlas[key], list = layer.querySelectorAll('i.c2prop[data-p="' + key + '"]');
+    if (!A) return;
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i], ex = parseFloat(e.style.left) + A[4], ey = parseFloat(e.style.top) + A[5];
+      if (Math.abs(ex - x) < r && Math.abs(ey - y) < r) {
+        e.style.left = (-4000 - A[4]) + 'px'; e.style.top = (-4000 - A[5]) + 'px';
+        (W.c2pall || []).forEach(function (p) { if (p.e === e) { p.x = -4000 - A[4]; p.y = -4000 - A[5]; p.off = undefined; } });
+      }
+    }
+  }
+  function propSwap() {
+    propMove('noren_4', -4000, -4000);
+    propMove('noren_5', -4000, -4000); propMove('vsign_8', -4000, -4000); propMove('vsign_7', 524, 700);
+    propHideNear('steam', 210, 2374, 80);"""
+    src, ok = must_swap(src, old, new, 'propSwap.hideYu')
+    if ok:
+        applied.append('propSwap.hideYu')
+
+    # Default atlas places so Yu leftovers never spawn on the herbalist even if swap misses.
+    src, ok = must_swap(src, '["vsign_7",564,2468,"f"]', '["vsign_7",524,700,"f"]', 'place.vsign_7')
+    if ok:
+        applied.append('place.vsign_7')
+    src, ok = must_swap(src, '["noren_4",380,2526,"f"]', '["noren_4",-4000,-4000,"f"]', 'place.noren_4')
+    if ok:
+        applied.append('place.noren_4')
+    src, ok = must_swap(src, '["steam",210,2374,"f"]', '["steam",-4000,-4000,"f"]', 'place.kampoSteam')
+    if ok:
+        applied.append('place.kampoSteam')
+    src, ok = must_swap(src, '["vsign_8",4656,2468,"f"]', '["vsign_8",-4000,-4000,"f"]', 'place.vsign_8')
+    if ok:
+        applied.append('place.vsign_8')
+    src, ok = must_swap(src, '["noren_5",4470,2526,"f"]', '["noren_5",-4000,-4000,"f"]', 'place.noren_5')
+    if ok:
+        applied.append('place.noren_5')
+
+
     IDX.write_text(src, encoding='utf-8')
     print('patched', IDX)
     print('applied:', ', '.join(applied) if applied else '(all already present)')
