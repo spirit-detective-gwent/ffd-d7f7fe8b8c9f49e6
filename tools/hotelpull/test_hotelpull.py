@@ -103,7 +103,10 @@ async def sec_ko():
         sizes = await pull_run(g, '/^nq_c\\d$/', 'tap', None, 'hotel-ko')
         ok('ko: no lone knockouts (%s)' % sizes, sizes == [2, 2, 2], sizes)
         evs = await g.ev("window.__evs.filter(function(e){return /hp:noko/.test(e)}).length")
-        ok('ko: knockouts turned into fights (%d)' % evs, evs >= 3, evs)
+        # noko fires only when ambFx would have been a lone KO (foeLv - playerLv <= -2). A back
+        # tap that was already a cut-HP fight never logs it. The rule is no lone knockouts (sizes
+        # above); the converter must still have run at least once on this high-level Alley Cat pass.
+        ok('ko: knockouts turned into fights (%d)' % evs, evs >= 1, evs)
         c = await g.ev("[FFF_NQ.stg('cold'), c2S().q.cq2_nq_cold]"); ok('ko: quest counted (%s)' % c, c == [3, 1], c)
 
 async def sec_groups():
@@ -133,11 +136,14 @@ async def sec_turn():
         await g.ev("W.ryo.x=1700; W.ryo.y=760; place(W.ryo,0); camera(true); 1"); await g.wait(800)
         await g.shot('facing_far', hush=False)
         b = await g.ev("(W.dgF||[]).filter(function(o){return o.crew==='nq_c1'}).map(function(o){return [o.key, ambSide(o)]})")
-        # quick approach: struck within the notice time = still from behind
-        await g.ev("W.ryo.x=1864; W.ryo.y=860; place(W.ryo,0); camera(true); 1"); await g.wait(300)
+        # stealth posts: nq_c1_0 snack S at (1890,1042), nq_c1_1 music N at (1890,1180).
+        # The old door-lip (1864,860) is ~184px away, outside TURN.R=125.
+        # quick approach: from behind c1_0 (he faces south), within notice time, still a back attack
+        await g.ev("W.ryo.x=1890; W.ryo.y=962; place(W.ryo,0); camera(true); 1"); await g.wait(300)
         q = await g.ev("(function(){var f=(W.dgF||[]).filter(function(o){return o.key==='nq_c1_0'})[0]; return [ambSide(f), !!f.hpTurn]})()")
         ok('turn: a quick approach from behind still gets the back attack (%s)' % q, q[0] == 'back' and not q[1], q)
-        await g.wait(1600)
+        # stand slightly west of the pair (d≈98 < 125 to both) so they turn to a side row, not the front
+        await g.ev("W.ryo.x=1820; W.ryo.y=1111; place(W.ryo,0); camera(true); 1"); await g.wait(1600)
         a = await g.ev("(W.dgF||[]).filter(function(o){return o.crew==='nq_c1'}).map(function(o){return [o.key, ambSide(o), !!o.hpTurn, +o.fa.toFixed(2)]})")
         ok('turn: after standing near, the men face Ryo (%s)' % a, all(x[1] == 'front' and x[2] for x in a), a)
         dd = await g.ev("(W.dgF||[]).filter(function(o){return o.crew==='nq_c1'}).map(function(o){return o.s.el.getAttribute('data-dir')})")

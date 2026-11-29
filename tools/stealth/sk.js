@@ -57,7 +57,7 @@
   function hunch(s, dir, on1) { s.sq = !on1 ? '' : dir === 2 ? 'skewX(-5deg) scaleY(.975)' : dir === 1 ? 'skewX(5deg) scaleY(.975)' : 'scaleY(.965)'; try { place(s, 0); } catch (e) {} }
   function poseOn(f, look) {
     var s = f.s, p = f.skPost, pose = p.pose, dir = rowOf(look); if (!s || !s.el || !pose) return;
-    s.el.style.transformOrigin = '50% 100%'; s.el.dataset.skp = pose; s.el.dataset.skd = dir; s.hpFa = null;
+    s.el.style.transformOrigin = '50% 100%'; s.el.dataset.skp = pose; s.el.dataset.skd = dir; if (!f.hpTurn) s.hpFa = null;
     if (pose === 'smoke' && dir === 0) { var k = actSheet(f.id, s); if (k) { celLoop(s, k, 0, { ms: SMMS, frames: SMF, restart: 1 }); s.loop.t0 = now() - seed(f.key) * SMF.length * SMMS; f.skPi = -1; }
       if (!s.el.querySelector('.skemb')) el('skov skemb', s.el); hunch(s, dir, 0); return; }
     var id = idleSheet(s); if (id) { celLoop(s, id, dir, { ms: 330, restart: !s.loop || s.loop.sh !== id || s.loop.row !== dir }); }
@@ -103,7 +103,7 @@
     if (SK.posts.indexOf(f) < 0) SK.posts.push(f); coneDraw(f); ev('world:sk:post:' + f.key + ':' + (p.pose || 'walk')); try { skGhosts(); } catch (eG) {}
   }
   SK.apply = apply;
-  var sp0 = g38tSpawn; g38tSpawn = function (c, id, i) { try { syncPostN(); } catch (eN) {} var f = sp0.apply(this, arguments); try { var p = postOf(c, i); if (f && p && act()) apply(f, p); } catch (e) { ev('world:sk:err:spawn:' + (e && e.message)); } return f; };
+  var sp0 = g38tSpawn; g38tSpawn = function (c, id, i) { var f = sp0.apply(this, arguments); try { var p = postOf(c, i); if (f && p && act()) apply(f, p); } catch (e) { ev('world:sk:err:spawn:' + (e && e.message)); } return f; };
   /* c2v2Street re-runs on crew syncs: put him back on his post without restarting his pose / glance */
   /* c2v2Street first plants a walker on its route offset (west2: 1677,2277, under the Coin Laundry lamp, on top of the snack post). Snap him onto his own path. Also drop leftover .dgfoe sprites that are not a live foe or crew post, when they sit on one. */
   function skOnWalk(s, walk) { for (var i = 0; i < walk.length; i++) { var a = walk[i], b = walk[i + 1] || walk[i], vx = b[0] - a[0], vy = b[1] - a[1], L = vx * vx + vy * vy || 1, t = Math.max(0, Math.min(1, ((s.x - a[0]) * vx + (s.y - a[1]) * vy) / L)); if (Math.hypot(s.x - (a[0] + t * vx), s.y - (a[1] + t * vy)) < 8) return true; } return false; }
@@ -127,9 +127,10 @@
   var gp0 = gangPeace; gangPeace = function (f) { try { if (f && typeof f === 'object' && f.skPost && !f.skGo) return true; } catch (e) {} return gp0.apply(this, arguments); };
   /* ---- no chain aggro: only that man ---- */
   function haN() { try { return (root.FFF_HA && root.FFF_HA.n) ? root.FFF_HA.n() : 1; } catch (e) { return 1; } }
-  /* v6567-rc: stealth posts follow HA.n() (Normal 1 / Stronger 2 / Strongest 3); extras are marked down so quest flags stay in step */
-  function syncPostN() { try { var n = haN(), st = c2S(); if (!st || !st.f) return;
-      Object.keys(P).forEach(function (k) { var L = P[k] || []; for (var i = n; i < L.length; i++) { var key = k + '_' + i; if (!st.f[key]) st.f[key] = 1; } }); } catch (e) {} }
+  /* HA.n() is pull size per engagement (Normal 1 / Stronger 2 / Strongest 3), not crew size.
+   * Posts keep their full counts (same keys, same quest flags). "One left = one" on a 3-man
+   * crew under Stronger. Do not pre-mark extras down — that hid nq_w2_2 / n13_look_2 and
+   * let allFlags(_, 3) trip after the first 2-man fight. */
   var mn0 = c2v2Men; c2v2Men = function (k) { var L = mn0.apply(this, arguments); try { var c = SK.cap; if (c && c.crew === k && c.skPost) { var n = haN(); if (L.indexOf(c) < 0) L = [c].concat(L); if (L.length > n) L = L.slice(0, n); ev('world:sk:han:' + c.key + ':' + L.length); return L; } } catch (e) {} return L; };
   var go0 = c2v2Go; c2v2Go = function (f, why) { var p = SK.cap; SK.cap = f && f.skPost ? f : null; try { return go0.apply(this, arguments); } finally { SK.cap = p; } };
   if (typeof noticedPack === 'function') { var np0 = noticedPack; noticedPack = function (q) { var g = np0.apply(this, arguments); try { if (q && q.skPost && g) { var n = haN(); if (g.indexOf(q) < 0) g = [q].concat(g); if (g.length > n) { g.slice(n).forEach(function (o) { if (o && o.s && o.s.el) o.s.el.style.visibility = ''; }); g = g.slice(0, n); } ev('world:sk:han:amb:' + q.key + ':' + g.length); } } catch (e) {} return g; }; }
@@ -145,7 +146,7 @@
   var ask0 = ambStrike; ambStrike = function (q, via, sd) { try { if (q && q.skPost && !q.skGo && (q.skSpot || (sd || ambSide(q)) === 'front')) { W.path = []; W.ambT = null; if (!q.skSpot) { ev('world:sk:front:' + via + ':' + q.key); spot(q, via); } return; } } catch (e) {} return ask0.apply(this, arguments); };
   SK.spot = spot;
   /* ---- the glance: every few seconds he looks round (pose pauses, cone widens and swings) ---- */
-  function glance(f, t) { var G = f.skG, p = f.skPost; if (p.walk || f.skSpot) return;
+  function glance(f, t) { var G = f.skG, p = f.skPost; if (p.walk || f.skSpot || f.hpTurn) return;
     if (G.st === 0) { if (t < G.t) return; G.st = 1; G.sg = seed(f.key + G.n) > 0.5 ? 1 : -1; G.n = (G.n | 0) + 1; G.t = t + 1000; f.skLook = p.fa + G.sg * 0.95; poseOff(f, f.skLook); ev('world:sk:glance:' + f.key); return; }
     if (G.st === 1 && t >= G.t) { G.st = 2; G.t = t + 1000; f.skLook = p.fa - G.sg * 0.95; poseOff(f, f.skLook); return; }
     if (G.st === 2 && t >= G.t) { G.st = 0; G.t = t + 5200 + seed(f.key + 'g' + G.n) * 4200; f.skLook = p.fa; f.s.el.classList.remove('skglance'); poseOn(f, p.fa); } }
@@ -171,9 +172,14 @@
     if (wasF && !W.dgFight) calmT = t + 2500; wasF = !!W.dgFight;
     SK.posts = SK.posts.filter(function (f) { if (live(f)) return true; if (f.skCone && f.skCone.parentNode) f.skCone.remove(); return false; });
     SK.posts.forEach(function (f) {
-      /* hotel door / paint-wall guards (nq_c*, nq_p*): FFF_HP turnTick owns facing from the front; do not wipe hpTurn */
-      if (!/^nq_[cp]\d$/.test(f.crew || '')) {
-        f.hpNear = 0; if (f.hpTurn) { f.hpTurn = 0; f.clashFa = null; if (!f.skSpot) { f.s.hpFa = null; if (f.skPost.walk) f.face = null; } }
+      /* FFF_HP turnTick owns facing on held crews. Do not wipe hpTurn, and drop the
+       * wall-flush / distracted pose while they face Ryo so the sprite row follows
+       * the new facing (data-dir). Restore the pose when he leaves. */
+      if (f.hpTurn) {
+        if (!f.skTurned) { f.skTurned = 1; try { poseOff(f, (f.s.hpFa != null) ? f.s.hpFa : f.fa); } catch (eT) {} }
+      } else if (f.skTurned) {
+        f.skTurned = 0;
+        if (!f.skSpot && f.skPost && !f.skPost.walk) try { poseOn(f, f.skPost.fa); } catch (eP) {}
       }
       var vis = typeof visible !== 'function' || visible(f.s.x, f.s.y, 160);
       if (!fz) glance(f, t);

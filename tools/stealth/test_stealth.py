@@ -226,10 +226,11 @@ async def reboot(g, key, at=None):
 
 async def facing():
     async with sk.G(out='/workspace/v6568/stealth_shots') as g:
-        # Normal (HA.n=1): extras are marked down; live ambush tests below use default Strongest
+        # Normal (HA.n=1): pull size is 1, but the crew still stands on every post (same counts).
+        # Live ambush tests below use default Strongest.
         await sk.boot(g, 'west', foe='normal'); await g.ev(sk.LIVE)
         keys = sorted(q['k'] for q in await chain.posts(g))
-        chk('HA.n Normal: only the first west-wall post is live', keys == ['nq_w1_0'], keys)
+        chk('HA.n Normal: both west-w1 posts stay live (pull size is not crew size)', keys == ['nq_w1_0', 'nq_w1_1'], keys)
         # behind: the smoker on Coin Laundry (faces S); come from the north
         await reboot(g, 'west'); await g.ev(sk.LIVE); await g.ev("window.__ctxs.length=0;window.__evs.length=0;1"); await chain.freeze(g)
         ok = await chain.sneak(g, 'nq_w1_1')
