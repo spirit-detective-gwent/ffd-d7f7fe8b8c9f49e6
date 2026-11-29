@@ -56082,7 +56082,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
  *  - Ambush (hotel door / west wall guards): a hit from behind (outside the guard's notice cone, the existing ambSide test) also gives the free first
  *    turn ("Drop on them"); the guards turn from the front (FFF_HP turnTick) and never pull each other; Aoi says it once (replaces the "walk up to take it" line there).
  *  - Kaneda's door trio (Erik t803u): an engagement of the doorman + 2 guards is never trimmed (a named lieutenant is in the group, so the count rule does not touch it: both
- *    guards are always there). It had 6 HP each because a 3-man group with no ctx.toughHp / mini gets Ch1's GROUP3_HP = 6: ctx.hpFoes now sets Kaneda to his own 44 (mini-boss, like
+ *    guards are always there). It had 6 HP each because a 3-man group with no ctx.toughHp / mini gets Ch1's GROUP3_HP = 6: ctx.hpFoes now sets Kaneda to 40 (lieutenant L5 on the GGD-140 table, like
  *    Ch2's Kaji / Sada lieutenants) and the guards by Difficulty (HA.doorHp). The lone base door guard of Kitsune-no-Yu stays hidden while the wall / door quests run (he is part of the trio).
  * Wraps only; the hint rides c2Frame at 1 Hz (no new rAF / interval). */
 (function (root) {
@@ -56134,7 +56134,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     return cm0.apply(this, [lines].concat([].slice.call(arguments, 1))); };
 
   /* ---- Kaneda's door trio: per-man HP by Difficulty ---- */
-  HA.doorHp = function () { var k = foeKey(); return k === 'weak' ? [35, 8, 8] : k === 'max' ? [53, 16, 16] : k === 'strong' ? [44, 14, 14] : [44, 10, 10]; };
+  /* anchors = the GGD-140 table at L5 on Normal (lieutenant 40, trio man 12; FFF_HPC reads its own levels when that module is merged); difficulty steps x0.8 / 1 / 1.1 / 1.2 so Stronger sits between Normal and Strongest */
+  HA.doorHp = function () { var k = foeKey(), m = k === 'weak' ? 0.8 : k === 'max' ? 1.2 : k === 'strong' ? 1.1 : 1, lt = 40, tr = 12, H = root.FFF_HPC;
+    try { if (H && H.hpOf) { var lv = H.lv({}); lt = H.hpOf('lt', lv); tr = H.hpOf('trio', lv); } } catch (e) {}
+    return [Math.round(lt * m), Math.round(tr * m), Math.round(tr * m)]; };
   var f1 = fight;
   fight = function (grp, boss, ctx) { try { if (!boss && ctx && ctx.dg === 'c2' && grp && grp[0] === 'c2_doorman' && /^nq_d_/.test(String(ctx.dgk || ''))) { ctx.hpFoes = HA.doorHp().slice(0, grp.length); ev('world:ha:door:' + ctx.hpFoes.join('-')); } } catch (e) {}
     return f1.apply(this, arguments); };
