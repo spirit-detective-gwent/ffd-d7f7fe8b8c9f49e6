@@ -5086,33 +5086,14 @@ function guardTick(b) {
     cardScore._t37 = 1;
   }
 })();
-/* v6.5.67 (Erik t840u) Ch1 enemy roles. Shield = Hothead (Taunt) and Bruiser (Haymaker): they come in with Guard up,
- * Cover Up gives them +1 Guard, and they rebuild it before swinging, so Ryo's Pierce has a wall to break (NG+ Sync Break).
- * Attacker = Sukeban (Gang Up) and Shun (Double Jab): no opening Guard, they swing first and Cover Up only when hurt.
- * HP and decks are untouched (19 attack per cycle for all four). Applies in a first run and in NG+. */
+/* v6.5.67 (Erik t840u, t902u) Ch1 enemy roles. Shield = Hothead (Taunt) and Bruiser (Haymaker): like the Ch2 shields they
+ * start with NO Guard; a Shield simply plays its guard cards (Cover Up) more often and rebuilds Guard before swinging,
+ * so Ryo's Pierce gets walls to break (NG+ Sync Break). Attacker = Sukeban (Gang Up) and Shun (Double Jab): they swing first
+ * and Cover Up only when hurt. HP and decks are untouched (19 attack per cycle for all four). Applies in a first run and in NG+. */
 var ROLE1 = { bully1: 'S', bully1g: 'S', bully2: 'S', bully2g: 'S', bully3: 'A', bully3g: 'A', bully4: 'A', bully4g: 'A' };
-var ROLE = { start: 2, startG: 1, plusG: 1, keepG: 3, guardW: 1.4, atkSlow: 0.3, aGuardX: 0.45, aAtk: 0.6, aHurt: 0.5 };
+var ROLE = { keepG: 3, guardW: 1.4, atkSlow: 0.3, aGuardX: 0.45, aAtk: 0.6, aHurt: 0.5 };
 function roleOf(ch) { return ROLE1[ch] || ''; }
 (function () {
-  if (typeof newGroup === 'function' && !newGroup._r1) {
-    var ng0 = newGroup;
-    newGroup = function (pch, foes, hp, pst) { var b = ng0(pch, foes, hp, pst); (b.grp || [b.s[1]]).forEach(function (s) { if (s && roleOf(s.ch) === 'S') { var n = /g$/.test(s.ch) ? ROLE.startG : ROLE.start; s.guard = Math.max(s.guard | 0, Math.min(s.gcap || R.guardCap, n)); } }); return b; };
-    newGroup._r1 = 1;
-  }
-  if (typeof dueJoin === 'function' && !dueJoin._r1) {
-    var dj0 = dueJoin;
-    dueJoin = function (b) { var n = dj0(b); if (n != null && b && b.grp && b.grp[n]) { var s = b.grp[n]; if (s && roleOf(s.ch) === 'S') { var g = /g$/.test(s.ch) ? ROLE.startG : ROLE.start; s.guard = Math.max(s.guard | 0, Math.min(s.gcap || R.guardCap, g)); } } return n; };
-    dueJoin._r1 = 1;
-  }
-  if (typeof resolve00 === 'function' && !resolve00._r1) {
-    var r1 = resolve00;
-    resolve00 = function (b, si, me, op, c, fx, add) {
-      var g0 = me ? me.guard | 0 : 0, out = r1(b, si, me, op, c, fx, add);
-      if (me && c && c.t === 'guard' && c.v > 0 && me.hp > 0 && roleOf(me.ch) === 'S' && (me.guard | 0) > g0) { var x = addGuard(me, ROLE.plusG); if (x && fx) { fx.ev = fx.ev || []; fx.log = fx.log || []; fx.ev.push({ t: 'guard', side: si, n: x }); fx.log.push('Shield: +' + x + ' Guard (' + me.guard + ')'); } }
-      return out;
-    };
-    resolve00._r1 = 1;
-  }
   if (typeof cardScore === 'function' && !cardScore._r1) {
     var cs1 = cardScore;
     cardScore = function (b, si, c) {
@@ -16277,7 +16258,7 @@ var CXD = {
   mb_lib: { k: 'Relay mini-boss', img: 'mizuno', a: 'Library committee, holding the Library (west) from the Archive at the back of its rooms. Hard: 31 HP (you reach him after a whole dungeon, with no card upgrades inside), heavy books and quiet tricks, plays doubles and triples.',
     b: 'He wrote rule seventeen, no fighting in the archive, and the spirit made him break it. Beaten, his hold on the energy loosens, and the path to the next corner clears. Every win: \u00a53 and one card (90% Common, 10% Uncommon).' },
   hall_mon: { k: 'Mini-boss', img: 'hall_mon_fig', a: 'Hall monitor of the Art & Music Wing. A mini-boss before the wing\'s sub-boss: 20 HP. Write-Up marks your next attack for \u22122.', b: 'A senior with a red armband and a purple glint behind his glasses. He still writes up anyone who runs.' },
-  bully1: { k: 'Possessed bully', n: 'Hothead', img: 'bully1', a: 'Shield. Comes in with Guard up and Cover Up gives him Guard 3: crack it with Pierce. The hothead build. Taunts first: your next hit does 2 less, so make it count. Not Ishida Kenta, the library student.' }, bully2: { k: 'Possessed bully', n: 'Bruiser', img: 'bully2', a: 'Shield. Comes in with Guard up and Cover Up gives him Guard 3: crack it with Pierce. The bruiser build. Slow and heavy: Haymaker is one plain 4-damage swing. Big Daigo, who keeps the library periodicals, wears this same build, but he is a named student. A heavy anywhere else is a Bruiser.' }, bully3: { k: 'Possessed bully', n: 'Sukeban', img: 'bully3', a: 'Attacker. No opening Guard: she swings first and only covers up when hurt. The sukeban build. Fights for the gang: Gang Up hits for 2, +1 for every friend still standing beside her. A girl with a bat on the grounds is this build. A named student is not.' }, bully4: { k: 'Possessed bully', n: 'Shun', img: 'bully4', a: 'Attacker. No opening Guard: he swings first and only covers up when hurt. The masked build. Fast hands: Double Jab throws two 2-damage hits in a row. A mask on the grounds is this build. A named student is not.' },  shrine: { k: 'Place', n: 'The Cracked Shrine', img: null, a: 'The fox protector\u2019s shrine in the old wing. A thin crack of light runs through the stone: the Veil is weak here. The stone fox statue kept the Veil closed until it left to bond with Ryo.' },
+  bully1: { k: 'Possessed bully', n: 'Hothead', img: 'bully1', a: 'Shield. No opening Guard, but he plays Cover Up more often: crack it with Pierce. The hothead build. Taunts first: your next hit does 2 less, so make it count. Not Ishida Kenta, the library student.' }, bully2: { k: 'Possessed bully', n: 'Bruiser', img: 'bully2', a: 'Shield. No opening Guard, but he plays Cover Up more often: crack it with Pierce. The bruiser build. Slow and heavy: Haymaker is one plain 4-damage swing. Big Daigo, who keeps the library periodicals, wears this same build, but he is a named student. A heavy anywhere else is a Bruiser.' }, bully3: { k: 'Possessed bully', n: 'Sukeban', img: 'bully3', a: 'Attacker. No opening Guard: she swings first and only covers up when hurt. The sukeban build. Fights for the gang: Gang Up hits for 2, +1 for every friend still standing beside her. A girl with a bat on the grounds is this build. A named student is not.' }, bully4: { k: 'Possessed bully', n: 'Shun', img: 'bully4', a: 'Attacker. No opening Guard: he swings first and only covers up when hurt. The masked build. Fast hands: Double Jab throws two 2-damage hits in a row. A mask on the grounds is this build. A named student is not.' },  shrine: { k: 'Place', n: 'The Cracked Shrine', img: null, a: 'The fox protector\u2019s shrine in the old wing. A thin crack of light runs through the stone: the Veil is weak here. The stone fox statue kept the Veil closed until it left to bond with Ryo.' },
   infirmary: { k: 'Place', n: 'Nurse\u2019s Office', a: 'South, by the pool, under the glowing red cross. Talk to her when you are hurt and she bandages for about +12 HP. There is no paid full heal in that talk. Knocked out, you wake here and she patches you up to full. No fights right at the door.' },
   hall: { k: 'Place', n: 'Training Room', a: 'Behind the Training door in the nurse\u2019s hallway. The exit to the grounds stays on the back wall. Tap the <b>mat</b>: Train with Aoi, then Enhance cards, or change the deck. Defeated enemies leave ' + essName() + ' and yen. Cards are not broken down.' },
   gym: { k: 'Place', n: 'The Gym', a: 'North. Energy pours off the gym. It pulls students in. It overwhelms Ryo and Aoi if they walk it too early.' },

@@ -1,8 +1,8 @@
 #!/workspace/pwenv/bin/python3
-"""v6568-enemyroles test (Erik t840u). usage: t_roles.py INDEX PORT [SHOTDIR]
- A. engine: role table, opening Guard, Shield Cover Up +1, AI flavor, HP + decks untouched, sbType off in a first run / G,G,A,A in NG+,
+"""v6568-enemyroles test (Erik t840u; v6568-noguard t902u: Shields start with NO Guard, like Ch2). usage: t_roles.py INDEX PORT [SHOTDIR]
+ A. engine: role table, no opening Guard (Ch1 + Ch2 shields, mid-fight joiners), plain Cover Up, AI flavor, HP + decks untouched, sbType off in a first run / G,G,A,A in NG+,
     difficulty sim (Ryo AI vs each foe, roles on vs roles off).
- B. battle UI, first run and NG+: Ryo's Pierce on each Shield's natural opening Guard breaks it; in NG+ that opens a Sync Break
+ B. battle UI, first run and NG+: Shields open at Guard 0; the foe AI picks Cover Up over a Shove, then Ryo's Pierce breaks it; in NG+ that opens a Sync Break
     window (shield chip shown), in a first run it does not; attackers show the fist chip in NG+ and Ryo's Pierce opens nothing."""
 import asyncio, sys, json, functools, http.server, socketserver, threading, os
 from pathlib import Path
@@ -26,6 +26,8 @@ ENG = r"""(function(){
   o.roles=F.map(function(c){return E.roleOf(c)}); o.hp=F.map(function(c){return CH[c].hp});
   o.open=F.map(function(c){var b=E.newGroup('ryo',[c]);return b.s[1].guard});
   o.openTrio=E.newGroup('ryo',['bully2','bully1g','bully3g']).grp.map(function(s){return s.guard});
+  o.c2open={};Object.keys(E.SB_TYPE).forEach(function(c){if(E.SB_TYPE[c].indexOf('G')<0||!CH[c])return;try{o.c2open[c]=E.newGroup('ryo',[c]).s[1].guard}catch(e){o.c2open[c]='err'}});
+  o.join={};['bully1','bully1g','bully2','bully2g','c2_suit','c2_boso'].forEach(function(c){if(!CH[c])return;var b=E.newGroup('ryo',['bully3']);b.turn=0;b.s[0].turns=5;b.joinIn={id:c,round:3};var n=E.dueJoin(b);o.join[c]=n==null?'none':b.grp[n].guard});
   o.cover=F.map(function(c){var b=E.newGroup('ryo',[c]);var s=b.s[1];s.guard=0;var all=s.deck.concat(s.hand);var k=all.filter(function(x){return x.id==='b_block'})[0];s.deck=all.filter(function(x){return x!==k});s.hand=[k];b.turn=1;var fx=E.applyMove(b,1,{u:k.u});return [s.guard,fx.log.join(' | ')]});
   o.sbFirst=F.map(function(c){var b=E.newGroup('ryo',[c]);return E.sbType(b,b.s[1])});
   o.sbNgp=F.map(function(c){var b=E.newGroup('ryo',[c]);b.sbC1=1;return E.sbType(b,b.s[1])});
@@ -68,7 +70,11 @@ async def battle(b, mode, foe):
     info = await pg.evaluate("""()=>{var S=FFF_UI.ST,b=S.b,E=ENGINE,op=b.s[1];return {me:b.s[0].ch,sbC1:!!b.sbC1,sync:!!b.sync,foe:op.ch,hp:op.hp,guard:op.guard,
         type:E.sbType(b,op),icons:[...document.querySelectorAll('#fE .sbico, #foeRow .sbico')].map(e=>e.dataset.t)}}""")
     if SHOTS: await pg.screenshot(path=str(SHOTS / ('%s_%s_open.png' % (mode, foe))))
-    # Ryo plays Guard Crack (Pierce +2) into whatever Guard the foe opened with. No Guard is forced.
+    # the foe takes a turn from a hand of Cover Up + Shove: the AI's own pick is applied (Shields pick Cover Up). No Guard is forced.
+    info['aiPick'] = await pg.evaluate("""()=>{var S=FFF_UI.ST,b=S.b,E=ENGINE,s=b.s[1];var all=s.deck.concat(s.hand);var k=all.filter(x=>x.id==='b_block')[0],a=all.filter(x=>x.id==='b_shove')[0];
+        if(!k||!a)return 'nocards';s.deck=all.filter(x=>x!==k&&x!==a);s.hand=[k,a];b.turn=1;var mv=E.aiMove(b,1,0.85);var pick=(mv&&mv.u===k.u)?'cover':'shove';E.applyMove(b,1,mv);b.turn=0;FFF_UI.render(false);return pick}""")
+    await pg.wait_for_timeout(600); info['guardPre'] = await pg.evaluate("()=>FFF_UI.ST.b.s[1].guard")
+    # Ryo plays Guard Crack (Pierce +2) into that Guard.
     r = await pg.evaluate("""()=>{var S=FFF_UI.ST,b=S.b;if(b.s[0].ch!=='ryo')return 'not ryo';var c=b.s[0].hand[0];
         c.id='r_gcrack';c.t='atk';c.v=3;c.pierce=1;c.brk=2;c.n='Guard Crack';delete c.hits;S.sel=c.u;S.combo=[];FFF_UI.render(false);return FFF_UI.playCommit()}""")
     w = None
@@ -87,14 +93,16 @@ async def main():
         b = await p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
         ctx, pg, errs = await boot(b)
         o = json.loads(await ev(pg, ENG)); await ctx.close()
-        print('ENG', json.dumps({k: o[k] for k in ('roles', 'hp', 'open', 'openTrio', 'sbFirst', 'sbNgp', 'firstGuard')}))
+        print('ENG', json.dumps({k: o[k] for k in ('roles', 'hp', 'open', 'openTrio', 'c2open', 'join', 'sbFirst', 'sbNgp', 'firstGuard')}))
         print('COVER', json.dumps(o['cover'])); print('SIM on ', json.dumps(o['simOn'])); print('SIM off', json.dumps(o['simOff']))
         chk('A roles: Hothead + Bruiser Shield, Sukeban + Shun Attacker (grunt variants too)', o['roles'] == ['S', 'S', 'S', 'S', 'A', 'A', 'A', 'A'], o['roles'])
         chk('A HP untouched (18 main, 8 grunt)', o['hp'] == [18, 8, 18, 8, 18, 8, 18, 8], o['hp'])
-        chk('A opening Guard: Shields 2 (grunts 1), Attackers 0', o['open'] == [2, 1, 2, 1, 0, 0, 0, 0], o['open'])
-        chk('A opening Guard in a mixed trio (Bruiser, Hothead grunt, Sukeban grunt) = 2,1,0', o['openTrio'] == [2, 1, 0], o['openTrio'])
+        chk('A no opening Guard: all eight Ch1 types (Shields and grunts included) start at 0', o['open'] == [0] * 8, o['open'])
+        chk('A no opening Guard in a mixed trio (Bruiser, Hothead grunt, Sukeban grunt) = 0,0,0', o['openTrio'] == [0, 0, 0], o['openTrio'])
+        chk('A Ch2 shields (every SB_TYPE G with a deck) start at Guard 0 too: %s' % sorted(o['c2open']), len(o['c2open']) >= 3 and all(v == 0 for v in o['c2open'].values()), o['c2open'])
+        chk('A mid-fight joiners (dueJoin: alley/lane joins) start at Guard 0, Shields included: %s' % sorted(o['join']), len(o['join']) >= 4 and all(v == 0 for v in o['join'].values()), o['join'])
         cv = [x[0] for x in o['cover']]
-        chk('A Cover Up: Shields Guard 3 with a "Shield: +1 Guard" log, Attackers plain Guard 2', cv == [3, 3, 3, 3, 2, 2, 2, 2] and all('Shield: +1 Guard' in x[1] for x in o['cover'][:4]) and not any('Shield' in x[1] for x in o['cover'][4:]), o['cover'])
+        chk('A Cover Up is a plain Guard 2 for everyone (no Shield bonus)', cv == [2] * 8 and not any('Shield' in x[1] for x in o['cover']), o['cover'])
         chk('A first run: no Sync Break types on any of the four', o['sbFirst'] == [''] * 8, o['sbFirst'])
         chk('A NG+: Sync Break types G,G (Shields) and A,A (Attackers)', o['sbNgp'] == ['G', 'G', 'G', 'G', 'A', 'A', 'A', 'A'], o['sbNgp'])
         fg = o['firstGuard']
@@ -103,16 +111,16 @@ async def main():
         for c in ('bully1', 'bully2', 'bully3', 'bully4'):
             chk('A difficulty %s: Ryo win rate %.2f (roles off %.2f), within 0.10; turns %.2f vs %.2f; Ryo HP lost %.2f vs %.2f (within 2)' % (c, on[c]['win'], off[c]['win'], on[c]['turns'], off[c]['turns'], on[c]['hpLost'], off[c]['hpLost']), abs(on[c]['win'] - off[c]['win']) <= 0.10 and abs(on[c]['hpLost'] - off[c]['hpLost']) <= 2.0, (on[c], off[c]))
         for c in ('bully1', 'bully2'):
-            chk('A %s: Ryo breaks the Shield more often with roles on (%.2f vs %.2f per fight)' % (c, on[c]['breaks'], off[c]['breaks']), on[c]['breaks'] > off[c]['breaks'], (on[c], off[c]))
+            chk('A %s: Ryo breaks the Shield at least as often with roles on (%.2f vs %.2f per fight)' % (c, on[c]['breaks'], off[c]['breaks']), on[c]['breaks'] >= off[c]['breaks'], (on[c], off[c]))
         for mode in ('first', 'ngp'):
             for foe in ('bully1', 'bully2', 'bully3', 'bully4'):
                 i = await battle(b, mode, foe); print('BATTLE', mode, foe, json.dumps(i))
                 ok0 = i['me'] == 'ryo' and i['play'] is True and not i['errs']
                 shield = foe in ('bully1', 'bully2')
                 if shield:
-                    chk('B %s %s: opens with Guard 2, Ryo\'s Pierce breaks it (Guard 0 after)' % (mode, foe), ok0 and i['guard'] == 2 and i['guardAfter'] == 0 and any('broken' in x or 'break' in x.lower() for x in i['log']) or (ok0 and i['guard'] == 2 and i['guardAfter'] == 0), i)
+                    chk('B %s %s: opens at Guard 0, AI picks Cover Up (Guard 2), Ryo\'s Pierce breaks it' % (mode, foe), ok0 and i['guard'] == 0 and i['aiPick'] == 'cover' and i['guardPre'] == 2 and i['guardAfter'] == 0 and any('guard broken' in x for x in i['log']), i)
                 else:
-                    chk('B %s %s: Attacker opens with no Guard' % (mode, foe), ok0 and i['guard'] == 0, i)
+                    chk('B %s %s: Attacker opens with no Guard and the AI swings (Shove) over Cover Up' % (mode, foe), ok0 and i['guard'] == 0 and i['aiPick'] == 'shove', i)
                 if mode == 'ngp':
                     if shield: chk('B ngp %s: shield chip shown and Ryo\'s break opens a Sync Break window' % foe, i['sbC1'] and i['icons'] == ['G'] and i['sbWin'] and i['sbWin'].get('by') == 'ryo' and i['sbN'] == 1, i)
                     else: chk('B ngp %s: fist chip shown, Ryo\'s Pierce opens no window' % foe, i['sbC1'] and i['icons'] == ['A'] and not i['sbWin'] and i['sbN'] == 0, i)

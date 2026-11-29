@@ -1,0 +1,42 @@
+PASS GGD-82 runup: boss hold no longer freezes scripted run-up 
+PASS GGD-83 goukimap: no orange Gouki pin on desk map 
+PASS GGD-84 ofuda: Spirit Ofuda held for first Ch2 free walk 
+PASS GGD-85 goukicine: Main Court entry cinematic 
+PASS GGD-86 ngpgouki: NG+ Gouki fresh finale, no outdoor Fight tag, card resume 
+PASS MERGE ofuda x ngpgouki: ofudaHoldMark resume before chapterEnd/chapterCard (gkStuckResume + gymDialog) 
+PASS GGD-87 lockeramb: bay arrival pair, no locker burst 
+PASS GGD-88 floorwalk: LANE 1 + gym mats walkable floor 
+PASS GGD-89 baseexp: Cafeteria + Storehouse 8 rooms, guards, lane fee 
+PASS GGD-90 eatgame: quick-bite leak tiers, ramen retune, gauge 
+PASS GGD-92 healcircle: ring and hit test share one value 
+PASS GGD-94 shonen: Shonen Showdown, costumes, SELECT over spikes, hitstop 
+PASS GGD-95 prices: Ch1 soda 3 / food 7 / hot lunch 12 once (50%) 
+PASS GGD-95b prices 4efb2c7: grey out short-on-yen buttons 
+PASS GGD-95c prices 832b1a5: Ch2 shop sodas 3 (harbor cold box, Dagashi Fumi) 
+PASS GGD-98a nailsalley t610u: all four corners spawn/clash from gym exit (X2/X4 hear-phase hold lifted) 
+PASS GGD-98b nailsalley t611u: spokesman kept, handshake cine, Flip spawns off-camera and walks in, reload resume 
+PASS GGD-98c nailsalley final 078c26d: south-end clash fight([H]) (allies take two) + Flip clash as in-world cinematics, no #nqxside overlay 
+PASS GGD-97 herbcine: ladle (dipper) pour, bottle carried in hand, Talk bubble follows her, dialog docks bottom with item card, pot reach (v2: no pot tag buttons, bigger tap radius; bottle low between both hands) 
+PASS GGD-93 handheld: Kitsune BOY (Staff Room pickup, challengers, Glitch reward, banter), SAVE.hh 
+PASS GGD-100 hotelpull: FFF_HP 2-enemy pulls, crews turn, quest wins stick (no respawn after Kissa Gekko), save repair of stuck lock, held shut-door fix 
+PASS GGD-99 udonborder: udon shopfront opens onto the real Kitsune Udon (tap shopfront), freeze fix (guarded beat + resume + unstick watchdog), Minato-so on the eastS row, Chiyo Wagashi built (north + south) 
+PASS V67-1 Lucky 7 own pachinko front, old board down, closed line 
+PASS V67-2 no south Wagashi door (placeSouth gated, spot gone) 
+PASS V67-3 Kampo herbal signs, YU props down 
+PASS V67-4 Hase Repair sign + short Minato-so banner 
+PASS V67-5 h_east dumpster on the lantern lane 
+PASS V67-6 Glitch in the Storehouse Showers 
+PASS V67-7 quay garage tap-only (rect off the walkable strip) 
+PASS V67-10 depot pin on Masa inside the yard 
+PASS V67-11 Booth 4 tap queue 
+PASS VERSION FFF_BUILD + 2 visible strings = v6.5.67 
+PASS GGD-95d prices 357467c: Lunch Line board repaint (IMG.wkitbg_cf_line sha 95bbf334e5, branch 95bbf334e5, live e27d250d86)
+PASS GGD-102 punkpurple Y3 Hachimaki purple: world/c2_punkY3_idle.webp == 94308b7 blob (17c922d3)
+PASS GGD-102 punkpurple Y3 Hachimaki purple: world/c2_punkY3_walk.webp == 94308b7 blob (318e4e47)
+PASS GGD-102 punkpurple Y3 Hachimaki purple: world/c2x_act_punkY3.webp == 94308b7 blob (b7638748)
+PASS GGD-102 punkpurple Y3 Hachimaki purple: portraits/c2punkhachi_neutral.webp == 94308b7 blob (76152293)
+PASS GGD-102 punkpurple Y3 Hachimaki purple: portraits/c2punkhachi_angry.webp == 94308b7 blob (5e1f9450)
+PASS GGD-102 punkpurple Y3 Hachimaki purple: tools/yk/yk.js == 94308b7 blob (fe03c2e8)
+PASS GGD-102 punkpurple Y3 Hachimaki purple: tools/s2/yk.js == 94308b7 blob (383ff674)
+PASS GGD-102 punkC palette #5b2a86 (Murasaki purple) in tools/yk/yk.js
+TOTAL PASS 0
