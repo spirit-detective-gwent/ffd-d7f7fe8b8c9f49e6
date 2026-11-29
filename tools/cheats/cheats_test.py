@@ -1,5 +1,5 @@
 """cheats_test: v6568-cheats (GGD-124, Erik t745u). Usage: cheats_test.py [ROOT] [SHOTS]
-DOUBLE SHOT = once per match, fire your SUPER early (bar 30%+, A + B together), bar resets to 0. CPU cheat holders (Glitch) use it with AI timing + a one-shot tell.
+DOUBLE SHOT = once per match, fire your SUPER early (bar 30%+, press B / SPECIAL), bar resets to 0. CPU cheat holders (Glitch) use it with AI timing + a one-shot tell.
 Story: the 5th challenger beaten (any order) hints at Glitch's cheat, the confrontation after beating Glitch plays once and the code is granted; save/reload + NG+.
 Uses the box harness in /workspace/handheld/hhtools (playwright)."""
 import asyncio, sys, json, re, time
@@ -71,16 +71,19 @@ async def match(pg, dbl, foe='jin', st=2, me='ryo'):
     return await J(pg, "FFF_HH.cur().G.phase()")
 FREEZE = "(function(){var pe=FFF_HH.cur().G._pe();pe[1].aiT=99;pe[1].want={};pe[1].hp=pe[1].max;pe[0].hp=pe[0].max;pe[0].st='idle';pe[0].mv=null;pe[0].stT=0;pe[1].x=pe[0].x+190;pe[1].st='idle';pe[1].mv=null;return 1})()"
 PE = "JSON.stringify((function(){var pe=FFF_HH.cur().G._pe(),P=pe[0],E=pe[1];return {pm:P.meter,pu:!!P.dsUsed,pn:P.dsN|0,pst:P.st,pk:P.mv&&P.mv.k,em:E.meter,eu:!!E.dsUsed,en:E.dsN|0,pg:P.glT||0,eg:E.glT||0,pdbl:!!P.dbl,edbl:!!E.dbl}})())"
-async def chord(pg, hold=0.12, first='z'):
-    second = 'x' if first == 'z' else 'z'
-    await pg.keyboard.down(first); await pg.wait_for_timeout(30); await pg.keyboard.down(second); await pg.wait_for_timeout(int(hold * 1000)); await pg.keyboard.up(first); await pg.keyboard.up(second)
+async def press_b(pg, hold=0.12):
+    """Keyboard SPECIAL (x). Double Shot fires on press; release ends a normal special hold if it didn't."""
+    await pg.keyboard.down('x'); await pg.wait_for_timeout(int(hold * 1000)); await pg.keyboard.up('x')
+async def press_a(pg, hold=0.12):
+    """Keyboard Attack (z). A alone is always a normal attack, never Double Shot."""
+    await pg.keyboard.down('z'); await pg.wait_for_timeout(int(hold * 1000)); await pg.keyboard.up('z')
 
 async def t_static():
     html = Path(ROOT, 'index.html').read_text(encoding='utf8'); i = html.index('/* HH_BEGIN'); blk = html[i:html.index('/* HH_END */')]
     ok('old twin-fire Double Shot is gone', 'm.twin' not in html and 'F.mv.twin' not in html)
     bl = re.sub(r'var HH_BANTER = .*', '', blk)
     ok('no stale "fires twice / no recharge" text outside the generated HH_BANTER line', 'fires twice' not in html and 'no recharge' not in bl.lower() and 'Special twice' not in bl)
-    ok('description updated in the cheat pocket', 'Once per match, fire your SUPER before the bar is full' in blk)
+    ok('description updated in the cheat pocket', 'Once per match, fire your SUPER before the bar is full' in blk and 'press B / SPECIAL' in blk and 'A + B together' not in blk)
     ok('big HH_BANTER line untouched (override block instead)', 'HH_BANTER_PATCH' in blk)
     ok('cheat registry is a mergeable table on root.HH_CHEATS (later cheats add an entry)', 'root.HH_CHEATS = root.HH_CHEATS || {}' in blk and 'if (!HH_CHEATS.dbl)' in blk)
     ok('CHEAT ACQUIRED card and Cartridge Case tiles are generic over the registry', 'function hhCheatCard' in blk and 'function hhCaseTiles' in blk and 'function hhCart' in blk)
@@ -96,32 +99,32 @@ async def t_banter(pg):
 async def t_engine(pg):
     ph = await match(pg, 'p'); ok('match reaches the fight phase (player has Double Shot)', ph == 'fight', ph)
     st = await J(pg, PE); ok('P.dbl armed for the player, not the CPU', st['pdbl'] and not st['edbl'], st)
-    await J(pg, FREEZE); await J(pg, "FFF_HH.cur().G._pe()[0].meter=20;1"); await chord(pg); await pg.wait_for_timeout(150)
-    st = await J(pg, PE); ok('bar 20 (< 30): A+B does NOT fire early', st['pk'] != 'su' and not st['pu'] and st['pm'] >= 20, st)
+    await J(pg, FREEZE); await J(pg, "FFF_HH.cur().G._pe()[0].meter=20;1"); await press_b(pg); await pg.wait_for_timeout(150)
+    st = await J(pg, PE); ok('bar 20 (< 30): SPECIAL does NOT fire early', st['pk'] != 'su' and not st['pu'] and st['pm'] >= 20, st)
     await J(pg, FREEZE); await J(pg, "FFF_HH.cur().G._pe()[0].meter=55;1"); await pg.wait_for_timeout(100)
     await pg.screenshot(path=SHOTS + '/ds_armed_hud.png')
-    await chord(pg); await pg.wait_for_timeout(120)
-    st = await J(pg, PE); ok('bar 55: A+B fires the SUPER early, bar -> 0, used', st['pk'] == 'su' and st['pm'] == 0 and st['pu'] and st['pn'] == 1, st)
+    await press_a(pg); await pg.wait_for_timeout(120)
+    st = await J(pg, PE); ok('bar 55: A alone is a normal attack, cheat unspent', st['pk'] != 'su' and not st['pu'] and st['pm'] >= 55, st)
+    await J(pg, FREEZE); await J(pg, "FFF_HH.cur().G._pe()[0].meter=55;1"); await pg.wait_for_timeout(80)
+    await press_b(pg); await pg.wait_for_timeout(120)
+    st = await J(pg, PE); ok('bar 55: SPECIAL fires the SUPER early, bar -> 0, used', st['pk'] == 'su' and st['pm'] == 0 and st['pu'] and st['pn'] == 1, st)
     await pg.screenshot(path=SHOTS + '/ds_player_fires.png')
-    await pg.wait_for_timeout(2500); await J(pg, FREEZE); await J(pg, "(function(){var P=FFF_HH.cur().G._pe()[0];P.meter=70;return 1})()"); await chord(pg, first='x'); await pg.wait_for_timeout(150)
-    st = await J(pg, PE); ok('cannot be used twice in one match (bar 70, B then A)', st['pk'] != 'su' and st['pn'] == 1 and st['pm'] >= 70, st)
+    await pg.wait_for_timeout(2500); await J(pg, FREEZE); await J(pg, "(function(){var P=FFF_HH.cur().G._pe()[0];P.meter=70;return 1})()"); await press_b(pg); await pg.wait_for_timeout(150)
+    st = await J(pg, PE); ok('cannot be used twice in one match (bar 70, SPECIAL again)', st['pk'] != 'su' and st['pn'] == 1 and st['pm'] >= 70, st)
     # a rematch round keeps it used (once per BATTLE, not per round)
     await J(pg, "(function(){var G=FFF_HH.cur().G,P=G._pe()[0];P.hp=P.max;return 1})()")
     # full bar: ordinary SUPER still works and does not spend the cheat in a fresh match
-    ph = await match(pg, 'p'); await J(pg, FREEZE); await J(pg, "FFF_HH.cur().G._pe()[0].meter=100;1"); await chord(pg); await pg.wait_for_timeout(150)
-    st = await J(pg, PE); ok('full bar: A+B is the normal super; the cheat stays unspent', st['pk'] == 'su' and st['pm'] == 0 and not st['pu'], st)
-    # no cheat: chord is just attack + special
-    ph = await match(pg, ''); await J(pg, FREEZE); await J(pg, "FFF_HH.cur().G._pe()[0].meter=55;1"); await chord(pg); await pg.wait_for_timeout(150)
-    st = await J(pg, PE); ok('no cheat equipped: A+B at 55 does not fire a super', st['pk'] != 'su' and st['pm'] >= 55 and not st['pdbl'], st)
-    # real two-finger touch chord (CDP multi-touch on the on-screen A / B)
+    ph = await match(pg, 'p'); await J(pg, FREEZE); await J(pg, "FFF_HH.cur().G._pe()[0].meter=100;1"); await press_b(pg); await pg.wait_for_timeout(150)
+    st = await J(pg, PE); ok('full bar: SPECIAL is the normal super; the cheat stays unspent', st['pk'] == 'su' and st['pm'] == 0 and not st['pu'], st)
+    # no cheat: SPECIAL is a normal special, not an early super
+    ph = await match(pg, ''); await J(pg, FREEZE); await J(pg, "FFF_HH.cur().G._pe()[0].meter=55;1"); await press_b(pg); await pg.wait_for_timeout(150)
+    st = await J(pg, PE); ok('no cheat equipped: SPECIAL at 55 does not fire a super', st['pk'] != 'su' and st['pm'] >= 55 and not st['pdbl'], st)
+    # real trusted tap on the on-screen SPECIAL (B) button
     ph = await match(pg, 'p'); await J(pg, FREEZE); await J(pg, "FFF_HH.cur().G._pe()[0].meter=60;1")
     vw = await pg.evaluate("[innerWidth, innerHeight]"); s = min(vw[0] / 390, vw[1] / 844); ox = (vw[0] - 390 * s) / 2; oy = (vw[1] - 844 * s) / 2
-    cdp = await pg.context.new_cdp_session(pg)
-    A = {'x': ox + 334 * s, 'y': oy + 696 * s, 'id': 1}; B = {'x': ox + 258 * s, 'y': oy + 740 * s, 'id': 2}
-    await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [A]}); await pg.wait_for_timeout(40)
-    await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [A, B]}); await pg.wait_for_timeout(120)
-    await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(150)
-    st = await J(pg, PE); ok('two-finger touch on the on-screen A + B fires it', st['pk'] == 'su' and st['pm'] == 0 and st['pu'], st)
+    B = (ox + 258 * s, oy + 740 * s)
+    await pg.touchscreen.tap(*B); await pg.wait_for_timeout(150)
+    st = await J(pg, PE); ok('on-screen SPECIAL tap fires it', st['pk'] == 'su' and st['pm'] == 0 and st['pu'], st)
     if await J(pg, "!!FFF_HH.cur()"): await J(pg, "FFF_HH.cur().kill(true);1")
 
 async def t_ai(pg):
@@ -214,7 +217,7 @@ async def t_confront(pg):
         ok('[%s] code is in the Cartridge Case, NOT auto-loaded, confrontation flagged, Glitch beaten' % path, h['c'].get('dbl') == 1 and h['on'] == '' and h['conf'] == 1 and h['beat'], h)
         pick = 'Save to Cartridge Case' if path == 'fierce' else 'Load into Handheld'
         c = await card_choose(pg, pick, SHOTS + '/cheat_acquired_card.png' if path == 'balanced' else None)
-        ok('[%s] CHEAT ACQUIRED card (accessory-pickup popup): tag, name, one-line effect, two buttons, cartridge icon' % path, c and c['tag'] == 'CHEAT ACQUIRED' and c['name'] == 'DOUBLE SHOT' and 'once before it' in c['fx'] and 'A + B' in c['hint'] and c['btns'] == ['Load into Handheld', 'Save to Cartridge Case'] and c['svg'] and c['dlg'], c)
+        ok('[%s] CHEAT ACQUIRED card (accessory-pickup popup): tag, name, one-line effect, two buttons, cartridge icon' % path, c and c['tag'] == 'CHEAT ACQUIRED' and c['name'] == 'DOUBLE SHOT' and 'once before it' in c['fx'] and 'press B' in c['hint'] and 'A + B' not in c['hint'] and c['btns'] == ['Load into Handheld', 'Save to Cartridge Case'] and c['svg'] and c['dlg'], c)
         h = await J(pg, "JSON.stringify({c:FFF_HH.S().cheats,on:FFF_HH.S().cOn,card:FFF_HH.S().gl.card,open:!!document.querySelector('#gfind.on'),dlg:!!W.dlg})")
         ok('[%s] "%s": %s, card closed, world unlocked, pending flag cleared' % (path, pick, 'loaded into the slot' if pick[0] == 'L' else 'stored, slot stays empty'), h['c'].get('dbl') == 1 and h['on'] == ('dbl' if pick[0] == 'L' else '') and not h['card'] and not h['open'] and not h['dlg'], h)
         ok('[%s] result screen no longer announces the cheat before the confrontation' % path, 'CHEAT' not in json.dumps(r['res']), r['res'])
@@ -255,7 +258,7 @@ async def t_persist(pg):
     ok('menu: tapping the case entry loads it (one slot), heading shows loaded', st1['on'] == 'dbl' and 'loaded' in st1['head'], st1)
     await pg.screenshot(path=SHOTS + '/cheat_menu_loaded.png')
     await J(pg, HUSH); await J(pg, "(function(){try{phClose()}catch(e){}return 1})()")
-    ph = await match(pg, 'p'); await J(pg, FREEZE); await J(pg, "FFF_HH.cur().G._pe()[0].meter=55;1"); await chord(pg); await pg.wait_for_timeout(150)
+    ph = await match(pg, 'p'); await J(pg, FREEZE); await J(pg, "FFF_HH.cur().G._pe()[0].meter=55;1"); await press_b(pg); await pg.wait_for_timeout(150)
     st = await J(pg, PE); ok('loaded from the menu: works in a match', st['pk'] == 'su' and st['pm'] == 0 and st['pu'], st)
     if await J(pg, "!!FFF_HH.cur()"): await J(pg, "FFF_HH.cur().kill(true);1")
     await J(pg, "pause('hh');1"); await pg.wait_for_timeout(600); await tap_btn(pg, '#wpause .ph-tabs button', 'Cheats'); await pg.wait_for_timeout(500)
