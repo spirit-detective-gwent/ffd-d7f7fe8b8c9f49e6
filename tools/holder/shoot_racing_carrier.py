@@ -1,6 +1,6 @@
 #!/workspace/pwenv/bin/python3
 """t753u: clear before/after GIF of the Ch1 racing side-quest item CARRIER
-(Tanaka "Pomp" / bully1, holding Yuto's track spikes in the Timing Booth).
+(Tanaka Kenji / bully1, holding Yuto's track spikes in the Timing Booth).
 
 Frames Ryo and the carrier together. Live: he runs at Ryo. Branch: he stays put.
 usage: shoot_racing_carrier.py BRANCH [port] [--live TREE] [--out GIF]
@@ -206,7 +206,7 @@ def compose(live_paths, br_paths, out):
     frames = []
     times = FRAME_MS
     for i, (lp, bp) in enumerate(zip(live_paths, br_paths)):
-        L = banner(Image.open(lp), [f'LIVE  t={times[i]/1000:.2f}s', 'Tanaka "Pomp" runs at Ryo with the spikes'])
+        L = banner(Image.open(lp), [f'LIVE  t={times[i]/1000:.2f}s', 'Tanaka Kenji runs at Ryo with the spikes'])
         B = banner(Image.open(bp), [f'BRANCH  t={times[i]/1000:.2f}s', 'Same carrier stays put until you walk up'], color=(180, 255, 200))
         gap = 8
         canvas = Image.new('RGB', (L.width + B.width + gap, L.height + 36), (16, 14, 14))
