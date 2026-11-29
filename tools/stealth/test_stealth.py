@@ -129,6 +129,12 @@ def static():
         miss = [o for o in old if "['%s', '%s']" % o not in blk]
         chk('lieutenant: every live Nails lead line is kept (%d lines)' % len(old), old and not miss, miss)
     chk('crew smoke: dressPost hook for lean posts present', "pose === 'lean' && root.FFF_SK && root.FFF_SK.crewSmoke" in src)
+    lx = src[src.find('function leanXf'):src.find('function leanXf') + 500]
+    chk('crew lean: body stays upright (translate against the wall, no diagonal rotate)',
+        'translateX' in lx and 'translateY' in lx and 'rotate(' not in lx and 'deg)' not in lx, lx)
+    chk('crew lean: north-wall posts face south, back against the wall (hotel + sento door)',
+        "{ x: 1696, y: 866, fa: Math.PI / 2, pose: 'lean', wall: 'N' }" in src
+        and "{ x: 436, y: 866, fa: Math.PI / 2, pose: 'lean', wall: 'N' }" in src)
     chk('no chain aggro: c2v2Men / noticedPack / ambSide / gangPeace wrapped for posts', all(t in js for t in ('c2v2Men = function', 'noticedPack = function', 'ambSide = function', 'gangPeace = function')))
     dup = [v for v in set(re.findall(r"^  (?:if \(.*?\) \{ )?var (\w+) =", js, re.M)) if len(re.findall(r"^  (?:if \(.*?\) \{ )?var %s =" % v, js, re.M)) > 1]
     chk('module: no duplicate top-level wrapper names (a clash re-routes a wrapper)', not dup, dup)
