@@ -361,13 +361,15 @@ async def main():
         await J(pg, "W.hhTab='cht';pause('hh');1"); await pg.wait_for_timeout(800); await pg.screenshot(path=SHOTS + '/12_cheat_pocket.png')
         cc = await J(pg, "JSON.stringify({on:!!document.querySelector('#wpause .hh-c.on'), lk:document.querySelectorAll('#wpause .hh-c.lk').length})"); ok('cheat pocket: DOUBLE SHOT card on + 3 locked', cc['on'] and cc['lk'] == 3, cc)
         await J(pg, "phClose();1"); await pg.wait_for_timeout(300)
-        # DOUBLE SHOT loads on start and fires twice
+        # DOUBLE SHOT loads on start and fires an early SUPER once (bar 30%+, A+B), not the old twin-fire held-B
         await J(pg, "FFF_HH.practice();1"); await pg.wait_for_timeout(5200)
         dq = await J(pg, "JSON.stringify({dbl:FFF_HH.cur().cfg.dbl, pd:FFF_HH.cur().G._pe()[0].dbl})")
         ok('cheat loads on start (player DOUBLE SHOT)', 'p' in dq['dbl'] and dq['pd'], dq)
-        await J(pg, "(function(){var G=FFF_HH.cur().G,pe=G._pe();pe[0].x=60;pe[1].x=320;pe[1].aiT=99;pe[1].want={};pe[0].st='idle';pe[0].mv=null;return 1})()")
-        await J(pg, "FFF_HH.cur().G.press('sp');1"); await pg.wait_for_timeout(600); await J(pg, "FFF_HH.cur().G.release('sp');1"); await pg.wait_for_timeout(500)  # v6568-hhsp: hold B = Fox Fire (tap B is Gale Rush)
-        twin = await J(pg, "JSON.stringify({pj:FFF_HH.cur().G._pj(), f:FFF_HH.cur().G._pe()[0].c.mv.spf[2]})"); ok('DOUBLE SHOT: the held-B shot fires twice', twin['pj'] >= 2 and twin['f'] == 'proj', twin)
+        await J(pg, "(function(){var G=FFF_HH.cur().G,pe=G._pe();pe[0].x=60;pe[1].x=320;pe[1].aiT=99;pe[1].want={};pe[0].st='idle';pe[0].mv=null;pe[0].meter=55;pe[0].dsUsed=0;return 1})()")
+        await J(pg, "(function(){var G=FFF_HH.cur().G;G.press('a');G.press('sp');return 1})()")
+        await pg.wait_for_timeout(150)
+        ds = await J(pg, "JSON.stringify((function(){var P=FFF_HH.cur().G._pe()[0];return {k:P.mv&&P.mv.k,m:P.meter,u:!!P.dsUsed,n:P.dsN|0}})())")
+        ok('DOUBLE SHOT: A+B at bar 55 fires the SUPER early, bar -> 0, once', ds['k'] == 'su' and ds['m'] == 0 and ds['u'] and ds['n'] == 1, ds)
         await J(pg, "FFF_HH.cur().kill(true);1"); await pg.wait_for_timeout(500)
         # stars: four quarters on one fighter = a star, stats up
         await J(pg, "SAVE.hh.qs.ryo=4;SAVE.hh.sel='ryo';save();1"); await J(pg, "FFF_HH.practice();1"); await pg.wait_for_timeout(1500)
