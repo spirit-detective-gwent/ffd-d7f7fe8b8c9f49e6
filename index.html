@@ -59051,14 +59051,19 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     }
     return null;
   }
+  function deskAt() { try { var R0 = INT.c2_nq_hotel, sp = R0 && (R0.spots || []).filter(function (q) { return q.id === 'nq_hotel_desk'; })[0]; return sp && sp.at ? sp.at : null; } catch (e) { return null; } }
   function liftDesk(t) {
     if (!t || !t.key || !/:nq_hotel_desk$/.test(t.key)) return;
     var c = clerkSpr(); if (!c) return;
     var k = (c.k != null ? c.k : ((typeof C2K !== 'undefined' && C2K.nq_clerk) || 1.02));
     var sph = (typeof SPH === 'number' ? SPH : 86);
     var ny = c.y - sph * k - 8;
-    if (t.x !== c.x || t.y !== ny) { t.x = c.x; t.y = ny; t.ax = c.x; t.ay = c.y; }
-    t.below = false;
+    /* only the bubble moves up to her head; the use point stays where Ryo stands at the counter (the spot's 'at', in front of the desk).
+     * Anchoring it on her sprite (behind the counter) made a bubble tap say "Move closer" from the Talk spot. walkUp: a far tap walks there. */
+    var at = deskAt();
+    if (t.x !== c.x || t.y !== ny) { t.x = c.x; t.y = ny; }
+    if (at && (t.ax !== at[0] || t.ay !== at[1])) { t.ax = at[0]; t.ay = at[1]; }
+    t.below = false; t.walkUp = 1;
     t.obj = null;
   }
   if (typeof c2Tags === 'function') {
