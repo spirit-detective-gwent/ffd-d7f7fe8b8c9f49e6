@@ -48,3 +48,9 @@ Branch v6568-slowmo off v6567-rc 5a2a5ab. Worktree /workspace/v6568/slowmo. Mock
 
 ## 18:12 EST
 - all5 (c81cde8): test_slowmo 107/107 passed, stills refreshed in review_slowmo/final/. perf pairs running (perf5.sh).
+
+## 18:30 EST
+- perf5 (c81cde8), on/off pairs at 4x/DSF3: on 30.0/29.5/27.4 fps (HEAT 69–72), with the idle overlay at ~27 fps in every run. Off 56.6/54.2/59.5 (HEAT 47/48/25), and live A's idle result stays at 60. Not acceptable, so fixed it.
+- 53e9732: the weather stills are now <img> elements (blob of the copied canvas). They get painted into the board's layer instead of being two extra full-screen GPU layers.
+- probe6, idle overlay at 4x/DSF3: new B 48.7/53.1/58.5/56.2 fps at heat ~15%, vs live 5a2a5ab A result 59.0/58.2/59.9/59.9 at heat 8–19%. Comparable.
+- Next: perf6.sh (full test_slowmo + perf pairs). It appends a line here as each step finishes.
