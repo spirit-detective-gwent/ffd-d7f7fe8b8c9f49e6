@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+"""inject tools/stealth/sk.js into index.html as its own <script id="sk-src"> after the FFF_SIGFX script (re-runnable).
+Also applies the two small source edits: Flip's tip after Nails' lead (NAILS_NEXT) and the crewpose lean-smoke hook."""
+import sys
+p = sys.argv[1] if len(sys.argv) > 1 else 'index.html'
+src = open('tools/stealth/sk.js', encoding='utf-8').read().rstrip('\n')
+h = open(p, encoding='utf-8').read()
+A, B = '<script id="sk-src">/* @@FFF_SK_BEGIN */\n', '\n/* @@FFF_SK_END */</script>\n'
+if A in h:
+    i = h.index(A); j = h.index(B, i) + len(B); h = h[:i] + A + src + B + h[j:]
+else:
+    anchor = "root.FFF_SIGFX = { show: show, hide: hide, pick: pick, VN: VN, cur: function () { return cur; } };\n})(window);\n</script>\n"
+    k = h.index(anchor) + len(anchor); h = h[:k] + A + src + B + h[k:]
+# Flip's tip (Erik t797u): as Ryo and Aoi leave Nails with the lookout lead
+TIP = ", ['n13flip', 'Rookies. Before you go.'], ['n13flip', 'Nails doesn\\u2019t do loud. That\\u2019s how we work.'], ['n13flip', 'Catch them from behind. Drop them one at a time. Be gone before the next one turns around.'], ['aoi', 'Like he did with Sabu.']"
+OLD_B = "bat: [['mb2_arcade', 'G\\u014dda wants our streets. Start at the udon corner. His lookouts. Go.']],"
+NEW_B = "bat: [['mb2_arcade', 'G\\u014dda wants our streets. Start at the udon corner. His lookouts. Go.']" + TIP + "] /* v6.5.68 stealth: Flip's tip (Erik t797u) */,"
+OLD_D = "dep: [['mb2_arcade', 'G\\u014dda can wait. Masa\\u2019s lookouts took the udon corner. Go.'], ['aoi', 'And the Hustlers?'], ['mb2_arcade', 'Next. The bikers first. They\\u2019re closer.']]"
+NEW_D = OLD_D[:-1] + TIP + "]"
+if NEW_B not in h:
+    assert h.count(OLD_B) == 1, 'NAILS_NEXT bat'; h = h.replace(OLD_B, NEW_B)
+if NEW_D not in h:
+    assert h.count(OLD_D) == 1, 'NAILS_NEXT dep'; h = h.replace(OLD_D, NEW_D)
+# crewpose: some lean posts smoke (FFF_SK.crewSmoke picks about one in three)
+OLD_C = "    var sh = null;\n    if (pose === 'squat' || pose === 'sit' || pose === 'kn') sh = 'c2_punk_kn';"
+NEW_C = "    if (pose === 'lean' && root.FFF_SK && root.FFF_SK.crewSmoke && root.FFF_SK.crewSmoke(s, z, i)) return; /* v6.5.68 stealth: about one in three lean posts smokes */\n" + OLD_C
+if NEW_C not in h:
+    assert h.count(OLD_C) == 1, 'crewpose dressPost'; h = h.replace(OLD_C, NEW_C)
+open(p, 'w', encoding='utf-8').write(h); print('ok', len(src))
