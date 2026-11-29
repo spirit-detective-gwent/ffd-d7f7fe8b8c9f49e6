@@ -20621,7 +20621,7 @@ var QT_DG = { mb_lib: 'lib', mb_art: 'art', mb_cafe: 'cafe', mb_field: 'field' }
 var QT_BOSS = { lib: 'archive', art: 'stage', cafe: 'dining', field: 'track', gym: 'arena' };
 var QT_BLD = { lib: 'Library', art: 'Art & Music Wing', cafe: 'Cafeteria', field: 'Sports Storehouse', gym: 'Gym' };
 var QT_PLACE = { lib: 'library', art: 'artwing', cafe: 'cafeteria', field: 'storehouse' };
-var SQ_ITEMROOM = { sq_kenta: 'stacks', sq_aya: 'stage', sq_riku: 'kitchen', sq_yuto: 'bay' };
+var SQ_ITEMROOM = { sq_kenta: 'stacks', sq_aya: 'stage', sq_riku: 'dish', sq_yuto: 'booth' }; /* t738u: point the tracker at the holder rooms (Dish Room / Timing Booth), not the old kitchen / bay spots */
 var SQ_GIVER_ROOM = { kenta: "Nurse's Hallway", yuto: "Nurse's Hallway", ayaf: 'Music Room', rikuf: 'Class 1-A' };
 function qtG(dg) { return dg === 'lib' ? LIBG : dg === 'art' ? ARTG : dg === 'cafe' ? CAFG : dg === 'field' ? FLDG : dg === 'gym' ? GYMG : null; }
 function qtRoomN(dg, k) { var G = qtG(dg), R = G && G[k]; if (!R) return QT_BLD[dg] || ''; return (QT_BLD[dg] || '') + ' \u00b7 ' + R.n.replace(/^[^\u00b7]*\u00b7 /, '').replace(/ \(safe room\)/, ''); }
@@ -20898,7 +20898,7 @@ function sqCafeRationsTag(out, k) { if (k !== 'dish') return; /* t583u: Dish Roo
 function sqFieldSpikesTag(out, k) { if (k !== 'booth') return; /* t583u: Timing Booth */ var id = 'sq_yuto', D = SQDEF[id], s = sqState(id); if (s.st !== 2 || s.item || s.kills < D.need) return;
   var R = FLDG.booth, at = lw(R, SQ_SPOT.spikes);
   out.push({ key: 'field:spikes', lab: '', silent: 1, x: at[0], y: at[1] - 62, below: false, ax: at[0], ay: at[1] + 30, R: 95, cls: ' sqi', sqp: 'spikes', sqf: 'bully1', px: at[0], py: at[1], fn: function () { sqGuardFight('sq_yuto', 'bully1', 'field', 'sq_spikes', [['', '<p class="dim">A bully kicks Yuto\'s spikes around the dugout like a football.</p>'], ['aoi', 'Those are his. Put them down.', { mood: 'neutral' }]]); } }); }
-/* v5.3 #11: every Ch1 step-2 prop has a guard now; the guard rushes you and the win hands over the item */
+/* v5.3 #11: every Ch1 step-2 prop has a guard now; the guard stays put until you walk up (t738u), then the win hands over the item */
 function sqGuardFight(id, foe, dg, key, lines) { var s = sqState(id); if (s.st !== 2 || s.item || W.busy) return; W.dlg = true;
   scene(null, lines, function () { W.dlg = false; fight([foe], false, sqRushCtx({ dg: dg, dgk: key, dgks: [key], dgm: W.inside && W.inside.id, sqItem: id })); }); }
 /* hook after a dungeon fight win */
@@ -20921,7 +20921,7 @@ function sqPropsSync() { var want = W.inside ? (W.tagL || []).filter(function (t
   W.sqPropKey = key; (W.sqProps || []).forEach(function (o) { if (o.el && o.el.parentNode) o.el.remove(); }); W.sqProps = [];
   want.forEach(function (t) { if (!t.sqp || !SQ_PROP_SVG[t.sqp]) return;
     var e = document.createElement('i'); e.className = 'wprop sqprop sq-' + t.sqp; e.innerHTML = '<b class="sqglow"></b>' + SQ_PROP_SVG[t.sqp]; e.style.left = (t.px - 30) + 'px'; e.style.top = (t.py - 40) + 'px'; e.style.zIndex = 100 + Math.round(t.py); layer.appendChild(e); var o = { el: e, x: t.px, y: t.py }; W.ints.push(o); W.sqProps.push(o);
-    if (t.sqf) { var f = intSprite(IMG[t.sqf + '_map'] ? t.sqf + '_map' : t.sqf, SPH, 'dgfoe'); f.el.classList.add('sqfoe'); f.x = t.px + 46; f.y = t.py + 6; f.sqt = t; /* v5.3: the guard rushes you on sight (sqProxTick) */ place(f, 0); try { waddle(f, 0, Math.PI); } catch (e2) {} W.sqProps.push(f); }
+    if (t.sqf) { var f = intSprite(IMG[t.sqf + '_map'] ? t.sqf + '_map' : t.sqf, SPH, 'dgfoe'); f.el.classList.add('sqfoe'); f.x = t.px + 46; f.y = t.py + 6; f.sqt = t; /* v5.3/t738u: Ch1 guards stay put (sqProxTick); C2/C3 still rush on sight */ place(f, 0); try { waddle(f, 0, Math.PI); } catch (e2) {} W.sqProps.push(f); }
     ev('world:sq:prop:' + t.sqp); }); }
 /* white ! / ? over HSTU quest givers */
 function sqPaintMarks() { (W.intStu || []).forEach(function (s) { if (!s || !s.el) return; var npc = s.el.dataset.npc, k = sqMarkKind(npc); var m = s.el.querySelector('.qmark');
@@ -22216,8 +22216,10 @@ function c2TransDraw(c, w, h, u, t, sh) { var e = function (x) { return x < 0 ? 
   var hb = c.createLinearGradient(0, hz, 0, hz + h * 0.03); hb.addColorStop(0, 'rgba(58,30,58,.7)'); hb.addColorStop(1, 'rgba(58,30,58,0)'); c.fillStyle = hb; c.fillRect(0, hz, w, h * 0.03);
   c.restore(); c.fillStyle = 'rgba(0,0,0,' + (0.6 * (1 - e(u / 0.08))) + ')'; c.fillRect(0, 0, w, h); }
 
-/* ---------- 8. guarded side-quest props (Ch1 rooms + Kitsune-Chuo): the guard spots you at ~115 px and you rush each other ---------- */
+/* ---------- 8. guarded side-quest props (Ch1 rooms + Kitsune-Chuo): Ch1 holders stay put; the encounter starts when you walk up (~115 px or interact). C2/C3 still rush. ---------- */
 var SQ_RUSH_R = 115;
+function sqCh1Hold(t) { return !!(t && (t.sqp === 'bout' || t.sqp === 'drum' || t.sqp === 'rations' || t.sqp === 'spikes')); }
+if (root.SIDEQ_API) root.SIDEQ_API.sqCh1Hold = sqCh1Hold;
 function sqGuardSpr() { return (W.sqProps || []).find(function (o) { return o && o.sqt && o.el && o.el.isConnected; }) || null; }
 function sqRushCtx(c) { var f = sqGuardSpr(); if (f) { c.ruT = f; c.charge = [f]; c.fastWalk = 1; W.fwRafNext = 1; ev('world:basewalk:charge:sq'); requestAnimationFrame(function () { if (!W.runUp) W.fwRafNext = 0; }); } return c; } /* v6.5.42 (Ernest pt2912u): the guard fast-walks in on his walk cycle (chargeWalk, rAF), not the run charge */
 function sqProxTick(dt) { if (typeof W === 'undefined' || !W.on || !W.inside || W.dlg || W.busy || W.cut || W.runUp || W.fading || W.g5busy || !W.ryo) return; var r = W.ryo;
@@ -22227,6 +22229,15 @@ function sqProxTick(dt) { if (typeof W === 'undefined' || !W.on || !W.inside || 
       f.sqHit = 1; f.sqPath = null; f.runK = 0;
       var e = document.createElement('i'); e.className = 'wemo wjoin'; e.textContent = '!'; f.el.appendChild(e); setTimeout(function () { e.remove(); }, 900); AU.play('tap'); waddle(f, 0, Math.atan2(r.y - f.y, r.x - f.x)); r.dir = dirTo(r, f.x, f.y); place(r, 0);
       ev('world:sq:rush:' + (f.sqt.sqp || '')); W.path = []; r.v = 0; stickEnd(); setTimeout(function () { if (f.sqt && f.sqt.fn) f.sqt.fn(); }, 260); return;
+    }
+    /* t738u: Ch1 item-holders stay idle (may face Ryo) until the player walks up. C2/C3 keep the rush. */
+    if (sqCh1Hold(f.sqt)) {
+      if (d <= 280) {
+        var fa0 = Math.atan2(r.y - f.y, r.x - f.x);
+        if (Math.abs(r.x - f.x) > 1) f.flip = r.x < f.x;
+        if (Math.abs((f.sqFace || 99) - fa0) > 0.2) { f.sqFace = fa0; try { waddle(f, 0, fa0); } catch (eF) {} place(f, 0); }
+      }
+      return;
     }
     /* v6.5.42 b13i: fast-walk around furniture toward the player (walk frames only) so a table or shelf cannot pin the rush out of range */
     if (st <= 0) return;
