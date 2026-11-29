@@ -63,3 +63,33 @@ Raw: `/workspace/v6568/review_stallfix/perf_4x.json`, `perf_4x_recheck.json`.
 ## Tip
 
 Unpublished. Do not push. Do not bump.
+
+## Follow-up (Erik t782u): yankii looks leave Rei's stall
+
+The three looks (tokkōfuku, tinted shades, leopard hachimaki) are no longer sold on West Street. They are sold only at the Neon Game Center prize counter, for tokens (still 8 / 6 / 8). Before that floor opens they cannot be bought anywhere. A save that already owns any of them keeps them (`g.of` / `ofOwned` untouched).
+
+Rei stays at `[1680, 2540]` after Hold the West Street. Her interaction is Talk (hit R=96, ay = y+44), not Shop: the existing line “Long coats, Nails' colours. Stitched by hand, back in the day.” No new stock. Toast: “West Street: Rei is at her stall.”
+
+**Where the prize counter is, and when it opens.** It is not a casino and not Club Kitsune. It is the **Prize Clerk** on the main floor of the **Neon Game Center** (ゲームセンター) — the GAME CENTER building on the north strip, door `gamectr` / `lm_game`, between Club Kitsune and Izakaya Tanuki (door around `[3680, 1630]`). Room `gc`. The clerk stands at the “PRIZES · 景品 / TOKEN ONLY” counter. Tokens come from the cabinets on that floor. (The staff-door **prize room** `gcback` is Jin's back room / the seal, not the shop.)
+
+The floor opens on a Nails (Punk) run once `stripOpen()` is true: Chapter 2, `run_fac === 'arc'`, bathhouse seal (`seal_sento`, Gōda), and Masa's depot seal done (`p5Done` / `seal_depot`). That is the start of **High Score** (`cq2_s2_jin`), which begins after Masa's Seal: Ramen Kitsuneya → Karaoke Kitsune → Hotel Chuo → Club Kitsune back office → Izakaya Tanuki → Neon Game Center.
+
+### Tests
+- `test_stallfix.py`: **32/32 PASS** (no stall stock, Talk + coat line, prize UNI 8/6/8, buyUni grants / will not clear an already-owned look).
+- `verify_wired.py`: **PASS**
+- `ch_smoke.py`: **PASS**
+
+### Perf (West Street 4× vs live 2e63b0c)
+| rep | live fps / heat | fix fps / heat | heat Δ |
+|---|---|---|---|
+| r1 | 60.0 / 53.1 | 59.8 / 51.9 | −1.2 |
+| r2 | 59.8 / 55.7 | 60.0 / 50.3 | −5.4 |
+
+fps holds; heat is a little lower than live. `/workspace/v6568/review_stallfix/perf_4x_west.json`.
+
+### Media
+`/workspace/v6568/review_stallfix/`
+- `after_west_street.png` — Rei at the Coin Laundry sidewalk cart, speech/Talk cue, no Shop tag.
+- `after_rei_talk.png` — Rei's portrait and her coat line; no shop UI.
+- `prize_counter_floor.png` — Neon Game Center floor, PRIZES counter, clerk.
+- `prize_counter.png` — Prize Counter, all three looks at 8/6/8 tokens.
