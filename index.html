@@ -9650,7 +9650,13 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
     c.setAttribute('role', 'status'); c.setAttribute('aria-label', who + ': ' + line); c.innerHTML = '<b style="color:' + col + '">' + who + '</b><p><span></span></p>'; document.body.appendChild(c); requestAnimationFrame(function () { c.classList.add('on'); });
     var sp = c.querySelector('span'), W8 = root.WORLD_API || {}, tw = null; return { el: c, type: function (done) { sp.textContent = line; if (W8.typewrite) tw = W8.typewrite(sp, done); else { done && done(); } return tw; }, set: function () { sp.textContent = line; } }; }
   function capsOff() { ['smCapE', 'smCapP'].forEach(function (id) { var c = document.getElementById(id); if (c) { c.classList.remove('on'); setTimeout(function () { c.remove(); }, 400); } }); }
-  SM.clear = function () { SM.tok++; SM.fz = null; SM.lock = 0; try { camOut(0); } catch (e) {} var g = $('#game'); if (g) g.classList.remove('smdesat', 'smdim', 'smfrz', 'smcam'); var sh = $('#smShade'); if (sh) sh.remove(); lb(false); capsOff();
+  /* while the result overlay is up the frozen shot sits under it: hold the looping UI glows there (sig pulse, map glow…) so nothing repaints
+     a dimmed board every frame; finite animations are left alone so nothing waiting on onfinish can stall. Resumed in SM.clear. */
+  SM.held = [];
+  SM.hold = function () { try { document.getAnimations().forEach(function (a) { var t = a.effect && a.effect.target; if (a.playState !== 'running' || (t && t.closest && t.closest('#smRes'))) return;
+      var it = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming().iterations : 1; if (it === Infinity) { a.pause(); SM.held.push(a); } }); } catch (e) {} };
+  SM.unhold = function () { var h = SM.held; SM.held = []; h.forEach(function (a) { try { if (a.playState === 'paused') a.play(); } catch (e) {} }); };
+  SM.clear = function () { SM.tok++; SM.fz = null; SM.lock = 0; SM.unhold(); try { camOut(0); } catch (e) {} var g = $('#game'); if (g) g.classList.remove('smdesat', 'smdim', 'smfrz', 'smcam'); var sh = $('#smShade'); if (sh) sh.remove(); lb(false); capsOff();
     if (RATE !== 1) { try { hrfRamp(1, 1); } catch (e) {} cssRate(1); } try { cuMusic(false); } catch (e) {} untap(); var w = $('#smWipe'); if (w) w.remove(); var o = $('#smRes'); if (o) { o.id = ''; if (o.classList.contains('out')) { o.classList.add('gone'); setTimeout(function () { o.remove(); }, 420); } else o.remove(); } document.body.classList.remove('smon'); };
   /* ---------- tap to cut short ---------- */
   var TAP = null;
@@ -9855,7 +9861,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
         [].slice.call(ov.querySelectorAll('.smr-bond')).forEach(function (d) { var src = R0.rows[+d.dataset.i].el, cl = src.cloneNode(true); cl.classList.add('in'); d.appendChild(cl); d._row = cl; });
         document.body.appendChild(ov); var gg = $('#game'); shade(); gg.classList.remove('smdim'); gg.classList.add('smfrz');
         spot.forEach(function (id) { (root.FFF_SPOTTED = root.FFF_SPOTTED || {})[id] = 1; }); /* the map won't show the won card again (as the spotlight did) */
-        requestAnimationFrame(function () { ov.classList.add('on'); }); AU.play('gong', { gain: 0.5, rate: 1.3 });
+        requestAnimationFrame(function () { ov.classList.add('on'); }); setTimeout(function () { if (ov.isConnected && !ov.classList.contains('out')) SM.hold(); }, 450); AU.play('gong', { gain: 0.5, rate: 1.3 });
         var rows = [].slice.call(ov.querySelectorAll('.smr-r')), ts = [], fills = [], over = false, ended = false;
         function end() { if (ended) return; ended = true; done(); }
         rows.forEach(function (r0, j) { ts.push(setTimeout(function () { if (over) return; r0.classList.add('in'); AU.play('place', { gain: 0.5, rate: 1 + j * 0.06 });
