@@ -98,10 +98,11 @@
     var col = opt.col || (F.ai ? '#ff5ac8' : '#7aff9a');
     var sd = Math.floor((t || 0) * 22), cv = g.canvas, x0 = Math.round(F.x - 46), y0 = Math.round(F.y - 150), w = 92, h = 156;
     if (flicker) {
-      for (var i = 0; i < 7; i++) { var sy = y0 + ((i * 37 + sd * 13) % Math.max(8, h - 8)), sh = 3 + ((i * 5 + sd) % 8), off = (((sd + i * 7) % 5) - 2) * 9 * (0.4 + k);
+      /* 4 sliced blit + every-6px lines: same glitch look, under the 1.5ms tell budget on headless swiftshader (7 self-drawImage + y+=3 was ~1.6ms extra). */
+      for (var i = 0; i < 4; i++) { var sy = y0 + ((i * 37 + sd * 13) % Math.max(8, h - 8)), sh = 3 + ((i * 5 + sd) % 8), off = (((sd + i * 7) % 5) - 2) * 9 * (0.4 + k);
         try { g.drawImage(cv, x0, sy, w, sh, x0 + off, sy, w, sh); } catch (eG) {}
         g.fillStyle = i % 2 ? 'rgba(0,255,230,' + 0.3 * k + ')' : 'rgba(255,40,140,' + 0.3 * k + ')'; g.fillRect(x0 + off, sy, w, sh); }
-      g.fillStyle = 'rgba(0,0,0,' + (0.3 * k) + ')'; for (var y = y0; y < y0 + h; y += 3) g.fillRect(x0, y, w, 1);
+      g.fillStyle = 'rgba(0,0,0,' + (0.3 * k) + ')'; for (var y = y0; y < y0 + h; y += 6) g.fillRect(x0, y, w, 1);
     }
     if (label) {
       try {
@@ -885,20 +886,41 @@
       if (go) { W.act = 'su'; W.block = false; W.crouch = false; W.jump = false; W.mv = 0; } }
     var stepF0 = stepF; stepF = function (F, O, dt) { if (F.glT > 0) F.glT = Math.max(0, F.glT - dt); return stepF0(F, O, dt); };
     var aiThink0 = aiThink; aiThink = function (F, O, dt) { var a0 = F.aiT; aiThink0(F, O, dt); if (F.aiT > a0 && F.dbl && !F.dsUsed) dsAI(F, O); };
-    /* v6568-cheats: Double Shot is A+SPECIAL within ~150ms, either order — a real player does not press both in the same frame. G.in is only "still held", so a tap-then-tap would otherwise start a punch and miss the super. */
-    var DS_CHORD = 150, dsT = { a: -1e9, sp: -1e9 };
+    /* v6568-cheats: Double Shot is A+SPECIAL within ~150ms, either order.
+     * Keyboard and touch both reach this G.press (handheld KA z/x and on-screen A/B).
+     * SPECIAL waits for release, so B-then-A was already fine. ATTACK is buffered on
+     * press, and a frame can turn it into a punch before the second button arrives —
+     * trying to cancel that punch missed the early super (cheats: A then B at bar 55
+     * started a punch; B then A at 70 fired). While Double Shot is armed, hold the
+     * Attack until the window closes or SPECIAL arrives. Key-repeat is already ignored
+     * by the handheld held[] / cabinet B[i].dn guards. */
+    var DS_CHORD = 150, dsT = { a: -1e9, sp: -1e9 }, dsPend = null;
+    function dsStance(F) { return F && !F.air && (F.st === 'idle' || F.st === 'walk' || F.st === 'crouch' || F.st === 'block' || F.st === 'atk'); }
+    function tryDS() {
+      if (!dsCan(P) || !dsStance(P)) return false;
+      if (!doMove(P, 'su', true)) return false;
+      buf = null; bufT = 0; spHold = -1; P.chainN = 0; dsPend = null; return true;
+    }
+    function flushDS(now) {
+      if (!dsPend) return;
+      if (phase !== 'fight' || !P) { dsPend = null; return; }
+      if (now - dsT[dsPend] < DS_CHORD) return;
+      var k = dsPend; dsPend = null; press0(k);
+    }
     var press0 = G.press;
     G.press = function (k) {
       if ((k === 'sp' || k === 'a') && P && phase === 'fight') {
         var t0 = performance.now(); dsT[k] = t0;
         var chord = (t0 - dsT.a) <= DS_CHORD && (t0 - dsT.sp) <= DS_CHORD;
         var held = G.in && (k === 'sp' ? G.in.a : G.in.sp);
-        if ((chord || held) && dsCan(P) && !P.air && (P.st === 'idle' || P.st === 'walk' || P.st === 'crouch' || P.st === 'block' || P.st === 'atk') && doMove(P, 'su', true)) {
-          buf = null; bufT = 0; spHold = -1; P.chainN = 0; return;
-        }
+        if ((chord || held) && tryDS()) return;
+        /* defer only Attack: a lone SPECIAL still uses the hold-to-charge path */
+        if (k === 'a' && dsCan(P) && dsStance(P)) { dsPend = 'a'; return; }
       }
       return press0(k);
     };
+    var step0 = G.step;
+    G.step = function (dt) { flushDS(performance.now()); return step0(dt); };
     var intro0 = G.introDraw; G.introDraw = function (q, t) { intro0(q, t); if (HH && P && P.dbl) txt(q, 'A + B TOGETHER = ONE EARLY SUPER', SW / 2, 492, 10, '#7aff9a'); };
     function dsFx(g, F, t) { if (!(F.glT > 0)) return; cheatTell(g, F, t, { label: F.glLabel || (F.ai ? 'CHEAT CODE?!' : 'DOUBLE SHOT'), flicker: !!F.ai, txt: otxt, dur: DS_TELL }); }
     var draw0 = G.draw; G.draw = function (g, t, fb) { draw0(g, t, fb); if (!P || !E || phase === 'select') return; dsFx(g, E, t); dsFx(g, P, t);
