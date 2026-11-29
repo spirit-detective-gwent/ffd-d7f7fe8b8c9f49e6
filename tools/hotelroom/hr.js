@@ -187,7 +187,12 @@
     var k = (c.k != null ? c.k : ((typeof C2K !== 'undefined' && C2K.nq_clerk) || 1.02));
     var sph = (typeof SPH === 'number' ? SPH : 86);
     var ny = c.y - sph * k - 8;
-    if (t.x !== c.x || t.y !== ny) { t.x = c.x; t.y = ny; t.ax = c.x; t.ay = c.y; }
+    /* Visual only: sit the bubble over her head. Leave ax/ay at the desk Talk
+     * stand point ([640, 400]) so a tap from the counter is in range. Pointing
+     * range at the clerk (behind the desk) made tagIn fail and toast "Move closer". */
+    if (t.deskAt) { t.ax = t.deskAt[0]; t.ay = t.deskAt[1]; }
+    else t.deskAt = [t.ax, t.ay];
+    if (t.x !== c.x || t.y !== ny) { t.x = c.x; t.y = ny; }
     t.below = false;
     t.obj = null;
   }
