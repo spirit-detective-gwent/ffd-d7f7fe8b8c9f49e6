@@ -62,3 +62,8 @@
   punched as 'background pockets').
 - Sets 2-8: yankiil, suit, kitsune, hoodie, yuhappi, rider, nightrun done; final checks done (below).
 - Tools: tools/cardsets/redraw/ (fitsheets.py, stills.py, wire.py, yk.py, wire_yk.py, perf_rd.py, verify_rd.py).
+
+## Smoothing pass (v6568-smooth)
+- Scan (tools/cardsets/smooth/scan.py, rel.py) of every set clip/still for stray pixels, pin-holes, hard rims, feet-line and height jumps.
+- fix.py removes 1-4 px non-FX specks per frame cell on the sheet's own grid (no frame moves/resizes), 48 files over 8 sets (~60 px per set). FX art (fff_*, aura, wind, summon, barrage, flamekick, heal, blade, slash, kata, rising) and big painted stills are left alone: their embers/droplets are intentional. No real pin-holes found (all candidates were soft-alpha hair-strand gaps; filling them made halos, so hole-fill only runs on solid-ringed gaps = 0 hits).
+- Re-saved changed files q95 method 6 (~1 level/channel drift). Frame-height outliers are pose differences, not slips, so left as designed.
