@@ -18,3 +18,11 @@ Engine: `tools/s2/s2arc_fight.js` (re-inject with `python3 tools/hh/inject.py`).
 - smoke on 4d58eb8-era build: all six play, specials fire (ascent, shadow, iai, heel, cline, flurry), no page errors.
 - MU refit done (b902512): N=1000 matrix all fighters 48-53 avg; pairs 45-55 except ryo>goda ★5 43.6/★10 40.7 before raising that pair to the 0.40 cap (recheck: 52.7 / 47.3). Ch1 drifted (Haru +11.8, Glitch +11.4): re-fitting AIG.lo with tune_ch1.js.
 - Ch1 3x400 vs live after refit: Sota +2.1, Rin +1.4, Kaito +1.3, Haru +2.7, Yuto -1.0, Glitch +2.1. Trade-off: ryo>goda ★1 CPU-vs-CPU sits ~38-44 (the ★1 trim also sets Haru's Ch1 difficulty).
+
+## Status per fighter (checkpoint after second interrupt)
+- **Masque (nails): DONE.** The purple cloth blindfold with knot tails replaces the face mask; the hair cap is kept. The Moonfall Heel (somersault into an overhead heel-drop, purple streak, about 11 damage, punishable on a whiff) is in, with unit tests and media (look_nails.png, special_nails(.mp4/_arcade), sheet_nails.png). Left: nothing.
+- **Kaze Tenma (ryo): DONE.** Kitsune Ascent (invulnerable start, fox-fire spinning uppercut, anti-air, knockdown, slow whiff landing, 11 damage) and the Fox Flip Kick up move (low, travels forward) are in. The CPU now uses both sensibly, and his MU was refit. Tests and media done (special_ryo, sheet_ryo, flipkick_ryo, plus _arcade). Left: nothing.
+- **The Ronin (masa): DONE.** The Iai Counter guard stance (forearm raised, legs braced low, strikes out of it on a catch) is in, with tests and media (special_masa(.mp4/_arcade), sheet_masa with the fixed caption). Left: nothing.
+- **Ironclad (goda): DONE.** The cyborg suit look is in (helmet, mask and visor kept), and Boiler Line (running clothesline, 3-hit armor, knockdown, 0.56 s recovery on block) is in. Tests and media done (look_goda, special_goda(.mp4/_arcade), sheet_goda). Left: nothing.
+- **Shared: DONE.** Unit 41/41, smoke OK, hh 119/119, hhch2 122/122, shonen 36/36, verify_wired PASS. The matrix and Ch1 sims are refit (see NOTES). All media is in specials_r2.
+- **Left:** finish the perf run (perf_run.sh RUNS="1 2"; rep 1 done: hh match 60 fps, heat +4.6), then record perf in NOTES and write the final report.
