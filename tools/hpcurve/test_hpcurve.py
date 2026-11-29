@@ -78,7 +78,15 @@ async def main():
             chk(f'real street engagement {o[0]} ({n} men) resolves from the table', r and r['last'] and all(x[2] == exp(role, 5, 'normal') for x in r['grp']), r)
         else: chk('real street engagement found', False, await g.ev("({room:c2Room(), dgF:(W.dgF||[]).length, scr:document.querySelector('.screen.on')&&document.querySelector('.screen.on').id, on:W.on})"))
         await g.ev("(function(){ if(window.__gp0) gangPeace=window.__gp0; return 1})()")
-        await g.go('town', 1500, 2000, 3)
+        # v6.5.67: FFF_HA.n() cuts a generic Ch2 gang fight in the town to 1 man on Normal (2 on
+        # Stronger, 3 on Strongest). Named lieutenants / bosses, interiors, spars and lessons are
+        # not covered. The table cases below are pair/trio HP checks, so run them from an interior
+        # (c2Room() !== 'town') where the count rule does not apply, same as hotel hall / cafe / Wagashi.
+        await g.ev(SEALS % 0)
+        r = await run(g, ['c2_hustler'] * 3, {'dg': 'c2', 'dgk': 'hpct_town3'})
+        got = r and [x[2] for x in r['grp']]
+        chk('L5 town generic trio is cut to 1 on Normal (HA.n), solo table HP: %s' % got, got == [exp('solo', 5, 'normal')] and r and r['last'] and r['last']['roles'] == ['solo'], r)
+        await g.go('sento', 700, 1150, 3)
         for seals, lv in [(0, 5), (2, 7)]:
             await g.ev(SEALS % seals)
             for name, ids, ctx, roles in CASES:

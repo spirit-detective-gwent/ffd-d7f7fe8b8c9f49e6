@@ -31,12 +31,12 @@ ST = {
 }
 AT = {'look': (600, 3350), 'west': (1790, 1990), 'west2': (1790, 2060), 'cold': (1890, 1060), 'paint': (420, 1200), 'door': (335, 1040), 'waga': (2400, 3250), 'waga2': (2400, 3250), 'taken': (1790, 2260)}
 FOES = """(W.dgF||[]).filter(function(o){return o.s&&o.s.el&&o.s.el.parentNode&&!o.gone}).map(function(o){return {k:o.key,crew:o.crew,id:o.id,x:Math.round(o.s.x),y:Math.round(o.s.y),fa:o.fa!=null?+o.fa.toFixed(2):null,face:o.face,post:o.skPost?o.skPost.pose:null,hold:!!o.qsHold}})"""
-async def boot(g, key, foe=None, at=None, calm=True):
+async def boot(g, key, foe='max', at=None, calm=True):
     pg = g.pg
     await pg.touchscreen.tap(195, 420); await pg.evaluate("WORLD_API.enter(true)"); await g.wait(1500); await g.skipall()
     await g.ev("root.FFF_NO_TUT=1"); await pg.evaluate("WORLD_API.c2Begin(true)"); await g.wait(2500); await g.skipall(); await g.hush()
     await g.ev(HOOK)
-    if foe: await g.ev("SAVE.foeStr=%r; FFF_UI.ST.set.foeStr=%r; localStorage.setItem('fff_set', JSON.stringify(FFF_UI.ST.set)); 1" % (foe, foe))
+    await g.ev("SAVE.foeStr=%r; FFF_UI.ST.set.foeStr=%r; localStorage.setItem('fff_set', JSON.stringify(FFF_UI.ST.set)); 1" % (foe, foe))
     if calm: await g.ev("if(window.FFF_SK){FFF_SK.V.spot=99;FFF_SK.V.touch=0} 1")
     await g.ev(SETUP % ST[key]); x, y = at or AT[key]; await g.go('town', x, y, 0); await g.wait(1500)
     await g.ev("try{FFF_NQ.chainRepair(); FFF_NQ.crewSync()}catch(e){} try{FFF_S2&&FFF_S2.crewSync&&FFF_S2.crewSync()}catch(e){} try{FFF_QS.sweep()}catch(e){} 1"); await g.wait(1500); await g.hush()

@@ -41,11 +41,11 @@
     }
     function beaten(id) { var c = BY[id]; if (!c) return false; if (c.ch === 1) { var h = HHs(); return !!(h && h.beat && h.beat[id]); } var t = TNs(); return !!(t && t.beaten && t.beaten[id]); }
     function recTxt(id) {
-      var c = BY[id], b = beaten(id), h = HHs(), q = c.ch === 1 && h && h.rec && h.rec[id];
+      var c = BY[id], b = beaten(id), h = HHs(), q = c && c.ch === 1 && h && h.rec && h.rec[id];
       if (!b) return 'Not beaten yet' + (q && q.l ? ' \u00b7 ' + q.l + ' loss' + (q.l > 1 ? 'es' : '') : '');
       return 'Beaten \u2713' + (q ? ' \u00b7 record ' + (q.w | 0) + '\u2013' + (q.l | 0) : '');
     }
-    function where(id) { var c = BY[id], k = root.FFF_HH && root.FFF_HH.CH && root.FFF_HH.CH[id]; if (c.ch === 1) return (k && k.where) || ''; return 'Neon Game Center \u00b7 arcade tournament'; }
+    function where(id) { var c = BY[id], k = root.FFF_HH && root.FFF_HH.CH && root.FFF_HH.CH[id]; if (!c || c.ch === 1) return (k && k.where) || ''; return 'Neon Game Center \u00b7 arcade tournament'; }
     function anyMet() { return CHAL.some(function (c) { return met(c.id); }); }
     function ptUrl(id) { var c = BY[id], k = root.FFF_HH && root.FFF_HH.CH && root.FFF_HH.CH[id]; try { return dlgPtUrl(k ? k.npc : c.npc) || ''; } catch (e) { return ''; } }
     function visible() { var ch2 = typeof v630Ch === 'function' ? v630Ch() >= 2 : false; return CHAL.filter(function (c) { return c.ch === 1 || ch2 || met(c.id); }); }
@@ -81,6 +81,6 @@
       document.head.appendChild(st); } catch (e3) {}
     root.FFF_CHAL = { LIST: CHAL, BY: BY, BRACKET: BRACKET, met: met, beaten: beaten, rows: rows, article: article, record: recTxt, where: where, ptUrl: ptUrl,
       look: function (id) { return BY[id] && BY[id].look ? BY[id].look : null; },
-      resolve: function (id) { var c = BY[id], k = root.FFF_HH && root.FFF_HH.CH && root.FFF_HH.CH[id], npc = k ? k.npc : c.npc; return { id: id, npc: npc, sprite: c.sp, stand: c.sp ? c.sp + '_map' : '', seat: (k && k.seat && k.seat[0]) || '', paint: PT_PAINT[npc] || '', bust: (typeof ptPaintUrl === 'function' ? ptPaintUrl(npc, 'neutral') : '') }; } };
+      resolve: function (id) { var c = BY[id] || {}, k = root.FFF_HH && root.FFF_HH.CH && root.FFF_HH.CH[id], npc = k ? k.npc : c.npc; return { id: id, npc: npc, sprite: c.sp || '', stand: c.sp ? c.sp + '_map' : '', seat: (k && k.seat && k.seat[0]) || '', paint: (typeof PT_PAINT === 'object' && npc && PT_PAINT[npc]) || '', bust: (typeof ptPaintUrl === 'function' ? ptPaintUrl(npc, 'neutral') : '') }; } };
   } catch (eCH) { try { console.warn('CHAL init', eCH); ev('world:chal:err:' + (eCH && eCH.message)); } catch (e4) {} }
 })();

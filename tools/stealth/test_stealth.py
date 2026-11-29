@@ -226,8 +226,12 @@ async def reboot(g, key, at=None):
 
 async def facing():
     async with sk.G(out='/workspace/v6568/stealth_shots') as g:
+        # Normal (HA.n=1): extras are marked down; live ambush tests below use default Strongest
+        await sk.boot(g, 'west', foe='normal'); await g.ev(sk.LIVE)
+        keys = sorted(q['k'] for q in await chain.posts(g))
+        chk('HA.n Normal: only the first west-wall post is live', keys == ['nq_w1_0'], keys)
         # behind: the smoker on Coin Laundry (faces S); come from the north
-        await sk.boot(g, 'west'); await g.ev(sk.LIVE); await g.ev("window.__ctxs.length=0;window.__evs.length=0;1"); await chain.freeze(g)
+        await reboot(g, 'west'); await g.ev(sk.LIVE); await g.ev("window.__ctxs.length=0;window.__evs.length=0;1"); await chain.freeze(g)
         ok = await chain.sneak(g, 'nq_w1_1')
         c = await g.ev("window.__ctxs.map(function(c){return {ks:c.ctx.dgks, amb:c.ctx.amb, grp:c.grp.length}})"); P2 = await chain.posts(g)
         chk('ambush: approach from behind starts the back ambush on that man (%s)' % c, ok and c and c[0].get('amb') and c[0].get('amb').get('side') == 'back', c)
