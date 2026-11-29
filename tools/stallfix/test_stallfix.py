@@ -101,22 +101,33 @@ async def live():
         chk('Talk tag (not Shop), hit R >= 44, ay at least 44px below origin',
             tag.get('lab')=='Talk' and (tag.get('R') or 0) >= 44 and (tag.get('ay') or 0) - 2540 >= 44, tag)
 
-        talk = await g.ev("""(function(){
+        opened = await g.ev("""(function(){
           if (W.ryo) { W.ryo.x=1710; W.ryo.y=2540; try{place(W.ryo,0);camera(true);}catch(e){} }
           try { shopClose(); } catch(e0){}
           try { c2Shop('yk_west'); } catch(e){ return {err: String(e&&e.message||e)}; }
           var m=document.getElementById('wshop');
           var shopOn=!!(m && m.className && m.className.indexOf('on')>=0 && (m.querySelectorAll('.shit')||[]).length);
-          var d=document.getElementById('wdlg');
-          var txt=((d&&d.innerText)||'') + ' ' + ((d&&d.textContent)||'');
-          var pts=(d?d.innerHTML:'').slice(0,400);
-          return { shopOn: shopOn, dlg: !!(d && d.className && /\\bon\\b/.test(d.className)),
-                   txt: txt.slice(0,300), html: pts, Wdlg: !!W.dlg,
-                   buy: (typeof shopBuy==='function') ? shopBuy('yk_west','of_yankii') : 'nobuy' };
+          return { shopOn: shopOn, buy: (typeof shopBuy==='function') ? shopBuy('yk_west','of_yankii') : 'nobuy', Wdlg: !!W.dlg };
         })()""")
-        chk('talking to Rei does not open a shop UI', talk and not talk.get('shopOn') and talk.get('buy') is False, talk)
+        chk('talking to Rei does not open a shop UI', opened and not opened.get('shopOn') and opened.get('buy') is False, opened)
+        talk = None
+        for _ in range(20):
+            await g.wait(200)
+            # skip a typing beat if the line is still filling
+            await g.pg.evaluate("""()=>{var d=document.getElementById('wdlg'); if(!d) return; d.click(); var b=d.querySelector('.tw'); if(b) b.click();}""")
+            talk = await g.ev("""(function(){
+              var d=document.getElementById('wdlg');
+              var txt=((d&&d.innerText)||'');
+              var nm=(d&&d.querySelector('.snm')&&d.querySelector('.snm').textContent)||'';
+              var line=(d&&d.querySelector('.tw p')&&d.querySelector('.tw p').textContent)||'';
+              return { dlg: !!(d && d.className && /\bon\b/.test(d.className)), txt: (txt+' '+line).slice(0,400), name: nm, line: line };
+            })()""")
+            if talk and 'Long coats' in ((talk.get('txt') or '') + (talk.get('line') or '')):
+                break
+        body = (((talk or {}).get('txt') or '') + ' ' + ((talk or {}).get('line') or '')).replace('\u2060','').replace('⁠','')
         chk('Rei says her coat line, no yen stock',
-            talk and talk.get('dlg') and 'Long coats' in (talk.get('txt') or '') and 'Need ¥' not in (talk.get('txt') or '') and 'Tokk' not in (talk.get('txt') or ''),
+            talk and talk.get('name')=='Rei' and 'Long coats' in body
+            and 'Need ¥' not in body and 'Tokk' not in body,
             talk)
         # close dialog
         await g.hush()
