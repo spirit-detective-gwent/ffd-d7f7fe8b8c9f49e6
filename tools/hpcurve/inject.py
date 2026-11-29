@@ -32,3 +32,10 @@ for a, b in PATCH:
     h = h.replace(a, b, 1)
 assert h.count(A) == 1
 p.write_text(h, encoding='utf-8'); print('injected', len(src), 'bytes')
+
+from pathlib import Path as _NqP
+import sys as _NqSys
+_NqSys.path.insert(0, str(_NqP(__file__).resolve().parents[1] / 'nq'))
+import check_premark as _nqpm
+_nqpm.check(p)
+print('ok: NQ second-guard pre-mark is absent')

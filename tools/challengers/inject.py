@@ -16,3 +16,10 @@ if "cafe_stu:'cafestu'" in s: s = s.replace("cafe_stu:'cafestu'", "cafe_stu:'tan
 if 'taniguchi_neutral:1' not in s: s = s.replace('PT_HAS = {', 'PT_HAS = {taniguchi_neutral:1,taniguchi_angry:1,tn_jun_neutral:1,tn_jun_angry:1,', 1)
 assert s.count(B) == 1
 idx.write_text(s, encoding='utf8'); print('injected', len(mod), 'bytes')
+
+from pathlib import Path as _NqP
+import sys as _NqSys
+_NqSys.path.insert(0, str(_NqP(__file__).resolve().parents[1] / 'nq'))
+import check_premark as _nqpm
+_nqpm.check(idx)
+print('ok: NQ second-guard pre-mark is absent')

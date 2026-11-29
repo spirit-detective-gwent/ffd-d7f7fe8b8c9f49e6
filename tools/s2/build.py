@@ -172,3 +172,10 @@ for _fn, _B, _E in (('s2p6.js', '/* S2P6_BEGIN v6564-jin */\n', '\n/* S2P6_END *
 
 INDEX.write_text(s, encoding='utf8')
 print('injected S2P+S2 into', INDEX, 'paint', len(paint), 's2', len(mod))
+
+from pathlib import Path as _NqP
+import sys as _NqSys
+_NqSys.path.insert(0, str(_NqP(__file__).resolve().parents[1] / 'nq'))
+import check_premark as _nqpm
+_nqpm.check(INDEX)
+print('ok: NQ second-guard pre-mark is absent')

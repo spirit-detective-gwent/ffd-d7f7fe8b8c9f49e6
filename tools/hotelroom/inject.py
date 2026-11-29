@@ -10,3 +10,10 @@ if A in h:
 else:
     k = h.index('/* @@FFF_HP_END */\n') + len('/* @@FFF_HP_END */\n'); h = h[:k] + A + src + B + h[k:]
 open(p, 'w', encoding='utf-8').write(h); print('ok', len(src))
+
+from pathlib import Path as _NqP
+import sys as _NqSys
+_NqSys.path.insert(0, str(_NqP(__file__).resolve().parents[1] / 'nq'))
+import check_premark as _nqpm
+_nqpm.check(p)
+print('ok: NQ second-guard pre-mark is absent')

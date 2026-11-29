@@ -45,3 +45,10 @@ for k in ('hc2_mayu', 'hc2_gen', 'hc2_koji', 'hc2_dash', 'hc2_hayami'):
     assert k + ":'" + k + "'" in s and k + '_neutral:1' in s
 assert s.count(B) == 1 and "glitch:'glitch'" in s and 'hh: null /* v6566' in s and "art_stu:'kaito'" in s
 idx.write_text(s, encoding='utf8'); print('injected', len(mod), 'bytes')
+
+from pathlib import Path as _NqP
+import sys as _NqSys
+_NqSys.path.insert(0, str(_NqP(__file__).resolve().parents[1] / 'nq'))
+import check_premark as _nqpm
+_nqpm.check(idx)
+print('ok: NQ second-guard pre-mark is absent')

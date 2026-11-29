@@ -62,3 +62,10 @@ s = s[:j] + B3 + cel.rstrip('\n') + E3 + s[j:]
 assert s.count(B3) == 1
 idx.write_text(s, encoding='utf8')
 print('injected FFF_CBSETS', len(mod), 'bytes at', p)
+
+from pathlib import Path as _NqP
+import sys as _NqSys
+_NqSys.path.insert(0, str(_NqP(__file__).resolve().parents[1] / 'nq'))
+import check_premark as _nqpm
+_nqpm.check(idx)
+print('ok: NQ second-guard pre-mark is absent')

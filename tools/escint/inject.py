@@ -31,3 +31,10 @@ if NEW not in h:
     h = h.replace(OLD, NEW)
 
 open(p, 'w', encoding='utf-8').write(h); print('ok', len(src))
+
+from pathlib import Path as _NqP
+import sys as _NqSys
+_NqSys.path.insert(0, str(_NqP(__file__).resolve().parents[1] / 'nq'))
+import check_premark as _nqpm
+_nqpm.check(p)
+print('ok: NQ second-guard pre-mark is absent')
