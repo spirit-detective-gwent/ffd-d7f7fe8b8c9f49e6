@@ -221,18 +221,19 @@ async def live_posts(P):
         chk('poses live: glance-around fires (%d glances, cone widened on %s)' % (len(ev), allseen), len(ev) >= 2 and allseen, ev)
         chk('poses live: glances are staggered (at most %d of 6 at once)' % peak, len(set(e.split(':')[-1] for e in ev)) >= 2 and peak <= 3, seen)
 
-async def reboot(g, key, at=None):
-    await g.pg.reload(); await g.wait(2200); await sk.boot(g, key, at=at)
+async def reboot(g, key, at=None, foe='max'):
+    await g.pg.reload(); await g.wait(2200); await sk.boot(g, key, foe=foe, at=at)
 
 async def facing():
     async with sk.G(out='/workspace/v6568/stealth_shots') as g:
         # Normal (HA.n=1): pull size is 1, but the crew still stands on every post (same counts).
-        # Live ambush tests below use default Strongest.
+        # One-at-a-time sneak / mate-stays / one-by-one chains also use Normal; Strongest
+        # pulls min(3, crew) and may pad a 2-man crew to 3 (FFF_HA.fit).
         await sk.boot(g, 'west', foe='normal'); await g.ev(sk.LIVE)
         keys = sorted(q['k'] for q in await chain.posts(g))
         chk('HA.n Normal: both west-w1 posts stay live (pull size is not crew size)', keys == ['nq_w1_0', 'nq_w1_1'], keys)
         # behind: the smoker on Coin Laundry (faces S); come from the north
-        await reboot(g, 'west'); await g.ev(sk.LIVE); await g.ev("window.__ctxs.length=0;window.__evs.length=0;1"); await chain.freeze(g)
+        await reboot(g, 'west', foe='normal'); await g.ev(sk.LIVE); await g.ev("window.__ctxs.length=0;window.__evs.length=0;1"); await chain.freeze(g)
         ok = await chain.sneak(g, 'nq_w1_1')
         c = await g.ev("window.__ctxs.map(function(c){return {ks:c.ctx.dgks, amb:c.ctx.amb, grp:c.grp.length}})"); P2 = await chain.posts(g)
         chk('ambush: approach from behind starts the back ambush on that man (%s)' % c, ok and c and c[0].get('amb') and c[0].get('amb').get('side') == 'back', c)
@@ -242,7 +243,7 @@ async def facing():
         P3 = await chain.posts(g)
         chk('no chain aggro: after the win the mate is still unaware on his post', [(p['k'], p['spot']) for p in P3] == [('nq_w1_0', 0)], P3)
         # front: walk into the phone guy's face (faces N) from the north
-        await reboot(g, 'west', at=(1730, 1990)); await g.ev(sk.LIVE); await g.ev("window.__ctxs.length=0;window.__evs.length=0;1")
+        await reboot(g, 'west', at=(1730, 1990), foe='normal'); await g.ev(sk.LIVE); await g.ev("window.__ctxs.length=0;window.__evs.length=0;1")
         d = await g.drag(0, 60, ms=1600)
         for i in range(16):
             await g.wait(250)
@@ -252,7 +253,7 @@ async def facing():
         chk('facing: spotted = head-on fight with that man, no opener', c and c[0].get('amb') is None and c[0]['ks'] == ['nq_w1_0'] and c[0]['grp'] == 1, c)
         await chain.win(g)
         # standing in the cone at range: the meter fills, '?' then '!'
-        await reboot(g, 'west', at=(1712, 2070)); await g.ev(sk.LIVE); await g.ev("window.__ctxs.length=0;window.__evs.length=0;1")
+        await reboot(g, 'west', at=(1712, 2070), foe='normal'); await g.ev(sk.LIVE); await g.ev("window.__ctxs.length=0;window.__evs.length=0;1")
         for i in range(16):
             await g.wait(250)
             if await g.ev("document.getElementById('game').classList.contains('on')"): break
@@ -261,9 +262,9 @@ async def facing():
         print('  errs', g.errs[:3]); chk('no page errors in the facing runs', not g.errs, g.errs)
 
 async def street_chain(key, expect_end, n_max=8):
-    """sneak every post down one by one; the finale must only come after the last post"""
+    """sneak every post down one by one on Normal (HA.n=1); the finale must only come after the last post"""
     async with sk.G(out='/workspace/v6568/stealth_shots') as g:
-        await sk.boot(g, key); await g.ev(sk.LIVE); stages = []; solo = True; amb = 0; tot = 0; fails = []
+        await sk.boot(g, key, foe='normal'); await g.ev(sk.LIVE); stages = []; solo = True; amb = 0; tot = 0; fails = []
         for rnd in range(n_max):
             P = await chain.posts(g)
             stages.append((len(P), await g.ev("JSON.stringify(c2S().e.nq)")))
