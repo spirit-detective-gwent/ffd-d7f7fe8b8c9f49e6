@@ -885,8 +885,20 @@
       if (go) { W.act = 'su'; W.block = false; W.crouch = false; W.jump = false; W.mv = 0; } }
     var stepF0 = stepF; stepF = function (F, O, dt) { if (F.glT > 0) F.glT = Math.max(0, F.glT - dt); return stepF0(F, O, dt); };
     var aiThink0 = aiThink; aiThink = function (F, O, dt) { var a0 = F.aiT; aiThink0(F, O, dt); if (F.aiT > a0 && F.dbl && !F.dsUsed) dsAI(F, O); };
+    /* v6568-cheats: Double Shot is A+SPECIAL within ~150ms, either order — a real player does not press both in the same frame. G.in is only "still held", so a tap-then-tap would otherwise start a punch and miss the super. */
+    var DS_CHORD = 150, dsT = { a: -1e9, sp: -1e9 };
     var press0 = G.press;
-    G.press = function (k) { if ((k === 'sp' || k === 'a') && P && phase === 'fight' && G.in && (k === 'sp' ? G.in.a : G.in.sp) && dsCan(P) && !P.air && (P.st === 'idle' || P.st === 'walk' || P.st === 'crouch' || P.st === 'block' || P.st === 'atk') && doMove(P, 'su', true)) { buf = null; bufT = 0; spHold = -1; P.chainN = 0; return; } return press0(k); };
+    G.press = function (k) {
+      if ((k === 'sp' || k === 'a') && P && phase === 'fight') {
+        var t0 = performance.now(); dsT[k] = t0;
+        var chord = (t0 - dsT.a) <= DS_CHORD && (t0 - dsT.sp) <= DS_CHORD;
+        var held = G.in && (k === 'sp' ? G.in.a : G.in.sp);
+        if ((chord || held) && dsCan(P) && !P.air && (P.st === 'idle' || P.st === 'walk' || P.st === 'crouch' || P.st === 'block' || P.st === 'atk') && doMove(P, 'su', true)) {
+          buf = null; bufT = 0; spHold = -1; P.chainN = 0; return;
+        }
+      }
+      return press0(k);
+    };
     var intro0 = G.introDraw; G.introDraw = function (q, t) { intro0(q, t); if (HH && P && P.dbl) txt(q, 'A + B TOGETHER = ONE EARLY SUPER', SW / 2, 492, 10, '#7aff9a'); };
     function dsFx(g, F, t) { if (!(F.glT > 0)) return; cheatTell(g, F, t, { label: F.glLabel || (F.ai ? 'CHEAT CODE?!' : 'DOUBLE SHOT'), flicker: !!F.ai, txt: otxt, dur: DS_TELL }); }
     var draw0 = G.draw; G.draw = function (g, t, fb) { draw0(g, t, fb); if (!P || !E || phase === 'select') return; dsFx(g, E, t); dsFx(g, P, t);
