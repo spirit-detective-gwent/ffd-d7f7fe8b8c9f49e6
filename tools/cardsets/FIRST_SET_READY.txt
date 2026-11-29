@@ -1,0 +1,43 @@
+FIRST SET READY — revision (v6568-cardsets, 2026-11-28)
+
+Preview: /workspace/v6568/review_cardsets/first_set_preview.png
+  (copy: tools/cardsets/first_set_preview.png)
+  Yankii only (Ryo tokkōfuku + Aoi sukeban). Same layout as the previous
+  preview: idle, 2 board attacks, 1 special each, next to default card art.
+  No other sets drawn — still waiting on Erik.
+
+Why this revision
+  The first preview (e1de8f2) was not ready. Ryo's coat tail read as a flat
+  rectangular apron between the legs, Aoi's skirt was a stiff trapezoid, and
+  the long garments did not connect to the torso (same class of bug Erik
+  already rejected on the map sprites, t718u/t719u).
+
+What changed
+  Ryo: open tokkōfuku — two front panels hang at the sides of each leg from
+  the waist to the knees/shins; darker back tail only in the gap between the
+  legs; flaps follow a wide stance; lining on the inner edges; 天/下 on the
+  flaps. Official jacket folds kept on the torso; flap paint blends through
+  the old hem (no ink-smear seam). Haymaker is still a soft source (85×113);
+  it is now upscaled in 2× steps with a light unsharp (capped at 5×) and the
+  official head is kept so the coat is no longer painted over the face.
+  Aoi: sailor green is gone from the collar (it had been classified as hair);
+  white coat is continuous through the waist; long navy skirt hangs from the
+  jacket hem with pleats that fan slightly and a hem that tries to follow
+  each boot; coat tails are forced open in front so the navy skirt shows in
+  the middle. Faces, hair, hands, blade, fire and FX are still the official
+  painted pixels.
+
+Remaining quality notes (self-check at 2× zoom of the preview)
+  Ryo's silhouette now reads as an open long coat on idle, jab, haymaker and
+  FFF. A faint waist transition can still be seen where official folds meet
+  painted flaps. Haymaker is cleaner than before but still the softest frame
+  (source mush, busy sarashi).
+  Aoi's skirt is no longer a blank billboard trapezoid and the top is a white
+  coat, but the hanging white panels still look more cut-out than cloth at
+  full working-res, the skirt hem is still a fairly hard cut, and a few
+  scabbard fragments sit on the skirt. Worth a closer look before this is
+  called final official-cel quality.
+
+Not done (on purpose)
+  Remaining 7 sets, full clip/special bake into the game, battle fps/heat.
+  FFF_BUILD not bumped. Not published.

@@ -1,0 +1,192 @@
+ANIM_LIST — card-battle Ryo and Aoi (v6568-cardsets)
+Counted 2026-11-28 from index.html on branch v6568-cardsets (based on v6568-tourney f98d7cb).
+The game is handmade in-engine: board clips live in window.CLIPS (sprite strips), stand / hurt / down / kneel
+are painted figures in ASSETS.img + roster/*.webp, signatures are drawn on the field by src/fin.js (root.FIN)
+using those figures, ryo_back / aoi_back, and the Fox Fire Fist cels (fff_*). No imported photos.
+
+This is the CARD BATTLE inventory (the fighters on the board). It is not the map-walker list in
+/workspace/v6568/review_tourney/ANIM_LIST.txt.
+
+
+0. THE EXISTING UNIFORM CARD-BATTLE RYO — SCRAP IT (Erik t716u)
+----------------------------------------------------------------
+The uniform-over-clothes drawing lives in the yankii wardrobe painter, not as a wired battle asset:
+
+  tools/yk/yk.js  (copied at tools/s2/yk.js)
+
+  - CL.ryoP / CL.aoiP  (yk.js ~49–66)
+        Pixel classifiers for the *painted battle stands* ("softer gradients, same idea").
+        They label skin / hair / top / shirt / pants / shoes on ryo_concept_fig and aoi_blade_fig
+        so a tokkōfuku can be filled over those pixels.
+  - SPEC.ryoFig / SPEC.aoiFig  (yk.js ~607)
+        Object.assign({}, SPEC.ryo/aoi, { base: 'ryoP'/'aoiP', painted: 1, ... })
+        This is the job spec that paints the yankii coat ON TOP of the existing school-uniform
+        battle body. That is the bad drawing Erik rejected: the uniform sits over the gakuran /
+        sailor clothes instead of being a new body with the uniform as the actual clothing.
+
+  jobs.py does not currently bake ryoFig/aoiFig into the live game (no of_*_fig in ASSETS.img
+  or window.CLIPS). The painter and specs are still in the tree and must not be reused for
+  card-battle transmog.
+
+  RULE (t716u): no overlay or layering of uniforms on the base clothes. Each set gets NEW
+  hand-drawn card-battle bodies for every clip and every special, built from scratch in-engine
+  with the uniform as the actual clothing (correct silhouettes, folds and shading), at the
+  quality of the existing default card Ryo (ryo_plain_fig / ryo_concept_fig) and card Aoi
+  (aoi_blade_fig). Shared code helpers are fine; the art must be its own outfit.
+
+
+1. COUNTS (what must be redrawn per character, per uniform set)
+----------------------------------------------------------------
+Ryo
+  Stand / pose stills:     5   (plain idle, concept fig, hurt, down, kneel)
+  Board move clips:        8   (jab, haymaker, flamekick, headbutt, heal, barrage, summon, taunt)
+  Special facing strip:    1   (ryo_back, 19 frames — used by the three signatures)
+  Signature moves:         3   (Fox Fire Fist, Hundred Fist Barrage, Detention Slip)
+  Fox Fire Fist cels:     16   (fff_charge, fff_wind, fff_swing1, fff_hay, fff_tuck, fff_punch,
+                               fff_ready, fff_stand, fff_run, fff_hop, fff_hit, fff_skid,
+                               fff_turn, fff_turn1, fff_turn2, fff_turn3)
+  Card-face stills:        5   (ryo_concept, ryo_stand, ryo_plain, ryo_ds, ryo_act)
+  Cards that play a clip: 47   (3 signatures + 44 others; they reuse the 8 clips above)
+
+  Unique performances to draw: 5 poses + 8 clips + ryo_back + 3 specials (the 16 FFF cels
+  belong to Fox Fire Fist; Barrage and Detention Slip reuse ryo_back + haymaker + field staging).
+
+Aoi
+  Stand / pose stills:     5   (blade fig, hurt, down, kneel, plus aoi_lightblade idle overlay)
+  Board move clips:        8   (slash, rising, kata, counter, flurry, aura, read, heal)
+  Special facing strip:    1   (aoi_back, 14 frames — used by the three signatures)
+  Signature moves:         3   (Hundred Petal Cut, Five-Step Cut, Wildfire Rush)
+  Card-face stills:        2   (aoi_blade, aoi_wind)
+  Cards that play a clip: 37   (3 signatures + 34 others; they reuse the 8 clips above)
+
+  Unique performances to draw: 5 poses + 8 clips + aoi_back + 3 specials.
+
+Per set (Ryo + Aoi):  10 pose stills + 16 board clips + 2 back strips + 6 specials
+                      + 16 FFF cels + 7 card-face stills.
+Ch2 gang sets planned (keyed off ofEq / the prize-counter outfit id, same as the map):
+  arc:  yankii, yankiil
+  neo:  suit, kitsune
+  bat:  hoodie, yuhappi
+  dep:  rider, nightrun
+  = 8 sets × 2 characters. (yankiis is an accessory look, not a prize-counter set.)
+
+
+2. BOARD CLIPS  window.CLIPS  (the fighter on the board performs the move in place)
+----------------------------------------------------------------
+Sheets are one horizontal strip. Decoded lazily, LRU of 24. Drawn at min(DPR, 2).
+
+RYO (9 clips)
+  id            size     frames  impact   used by (card.clip)
+  ryo_jab       60x112   9       1.08 s   r_jab, r_onetwo, r_meas, s_check, r_liver, r_clinch, r_rope
+  ryo_haymaker  85x113  11       1.08 s   r_crack, r_gcrack, r_guard, r_bridge, r_wall, r_pbh,
+                                          r_fault, r_slam, s_gate, r_corner, r_tide
+                                          also FLD_CLIP for field signatures (4 named hand frames)
+  ryo_flamekick 85x112  11       1.017 s  r_hook, r_burn, r_kick, r_harbor
+  ryo_headbutt  67x113  10       1.049 s  r_head, r_skull
+  ryo_heal      48x112   9       1.08 s   r_tape, r_hold, r_bento, s_tape
+  ryo_barrage   85x110  11       1.017 s  r_chain, r_rib, r_krush, r_hbar, r_rush, r_bell
+  ryo_summon    85x113  11       1.08 s   r_roll, r_call
+  ryo_taunt     79x110   3       1.081 s  r_ouen, r_shout, r_firm, r_bluff, r_glare
+  ryo_back      180x250 19       (n/a)    field signatures (FIN.fff / hfb / ds), FLD_BACK
+
+  MISSING from CLIPS (legacy): ryo_feint is referenced by r_crew, r_slip, r_weave.
+  figAnim falls back to a 700 ms whoosh + impact with no figure animation. Not a live clip
+  to redraw unless we add one; default behaviour stays as-is.
+
+AOI (9 clips)
+  id            size         frames  impact   used by
+  aoi_slash     1536x2048    8       1.08 s   a_step, a_clean, a_lantern, a_ebbt, a_slash, a_spray
+                                              also STRIKE_AOI hit 1 (cells 1–4)
+  aoi_rising    2048x2304    9       1.08 s   a_punish, a_moon, a_iai, a_rising
+                                              also STRIKE_AOI hit 2 (cells 3–6)
+  aoi_kata      2048x2304    9       1.08 s   a_kata, a_after
+                                              also STRIKE_AOI hit 3 (cells 4–7)
+  aoi_counter   2048x2304    9       1.08 s   a_kote, a_riposte, a_counter, a_tsuba, a_alley, a_moor, a_ebb
+  aoi_flurry    2048x2304    9       1.08 s   a_mirpun, a_empty, a_flurry
+  aoi_aura      92x118       8       1.08 s   a_readln, a_capt, a_kamae, a_still
+  aoi_read      171x224      8       1.08 s   a_wind, a_mirage, a_grid, a_windr, a_read, a_grand, a_feint
+  aoi_heal      864x1152     6       1.08 s   a_breath
+  aoi_back      2048x2304   14       (n/a)    all three signatures (clip id on the card is aoi_back;
+                                              the field show is FIN.hpc / fsc / rfg)
+
+  Aoi's bigger clips have a .mob downscale for phones (viewOf). Variants need both sheet and mob
+  if the default has one. pcfig/aoi_aura.webp, aoi_read.webp, aoi_summon.webp are CLIP_HI
+  desktop masters; aoi_summon is warmed but no player card uses it as clip.
+
+
+3. STAND / HURT / DOWN / KNEEL  (BATTLE_FIG + pose sheets)
+----------------------------------------------------------------
+  CHARS.ryo.fig = ryo_concept_fig
+  makeFig swaps that to ryo_plain_fig while idle when RYO_FIST_FX is on (normal fists, no fire).
+  CHARS.aoi.fig = aoi_blade_fig
+  paintLightblade draws board/aoi_lightblade.webp over Aoi's idle stand (2048×2304, still).
+
+  Ryo:  ryo_plain_fig, ryo_concept_fig,
+        ryo_concept_fig_hurt, ryo_concept_fig_down, ryo_concept_fig_kneel
+  Aoi:  aoi_blade_fig,
+        aoi_blade_fig_hurt, aoi_blade_fig_down, aoi_blade_fig_kneel,
+        aoi_lightblade
+
+  poseSheet(key, pose) loads IMG[key + '_' + pose]. Drawn at min(DPR, 2).
+
+
+4. SIGNATURES  (root.FIN, on-field, skippable; no video for these)
+----------------------------------------------------------------
+Ryo, picked by Bond path (BOND.SIG):
+  r_fff  Fox Fire Fist         Fierce        FIN.fff
+         Stages: quiet 0.30, swell 0.50, fade 0.30, sink 0.50, rise 0.40, boom 1.60,
+                 tuck 0.50, meet, skid 0.55, finish 0.45, hold 0.20
+         Cels (ASSETS.img fff_*): charge (0.30–3.60), flash, wind (3.78), swing1 (4.16),
+         hay (4.34, impact 4.475). Other cels used in the hop / skid / turn: tuck, punch,
+         ready, stand, run, hop, hit, skid, turn, turn1, turn2, turn3.
+         card.clip = ryo_foxfirefist (legacy cut-in id; the live show is FIN.fff).
+  r_hfb  Hundred Fist Barrage  Compassionate FIN.hfb
+         Stages: dodge 0.6, knee 0.55, kick 0.6, jump 0.5, rush 7.0 (HFB_N=100 punches),
+                 final 0.9, hold 0.7. Uses the board model / ryo_back / ryo_haymaker.
+         card.clip = ryo_foxfirefist (legacy); live show is FIN.hfb.
+  r_ds   Detention Slip        Strategic     FIN.ds
+         Stages: stance 0.35, draw 0.55, throw 0.3, stick 0.4, glide 0.6, bind 1.3,
+                 burst 0.55, finish 0.8, hold 0.15. Board model from behind (ryo_back).
+         card.clip = ryo_detentionslip (no CLIPS entry; live show is FIN.ds).
+
+Aoi, picked by Bond path (BOND.ASIG); card.clip is aoi_back for all three:
+  a_hpc  Hundred Petal Cut     Compassionate FIN.hpc
+         Stages: stance 0.35, run 0.45, petal 4.2 (HPC_N=100), final 0.6, back 0.6, hold 0.25
+  a_fsc  Five-Step Cut         Strategic     FIN.fsc
+         Stages: stance 0.3, blink 0.45, turn 0.5, cuts 2.0 (FSC_N=5), backup 0.55,
+                 home 0.5, hold 0.2
+  a_rfg  Wildfire Rush         Fierce        FIN.rfg
+         Stages: stance 0.3, run 0.6, fang 1.7 (RFG_N=10), bounce 0.65, hold 0.25
+
+
+5. CARD-FACE STILLS  (the picture on the card itself)
+----------------------------------------------------------------
+Ryo: ryo_concept, ryo_stand, ryo_plain, ryo_ds, ryo_act  (+ ryo_plain_fig as art on a few cards)
+Aoi: aoi_blade, aoi_wind                               (+ aoi_blade_fig as art on a few cards)
+These are cropped from the same painted bodies. A set should get matching stills so the hand
+matches the board fighter.
+
+
+6. HOW ART IS DRAWN / SWAPPED
+----------------------------------------------------------------
+Default art is already-painted cels in ASSETS.img and window.CLIPS, not runtime drawing.
+New set art is also painted in-engine (tools/cardsets), baked once, and swapped in by
+FFF_CBSETS when ofEq(ch) is a known set. Default keys are never overwritten, so a school
+uniform fight stays pixel-identical.
+
+Variant key:  cb_<who>_<set>_<base>
+  e.g. cb_ryo_yankii_ryo_plain_fig, cb_aoi_kitsune_aoi_slash, cb_ryo_suit_fff_charge
+
+Quality bar: the existing card-battle stands (ref/ryo_plain_fig.webp, ref/aoi_blade_fig.webp) —
+painted ink outlines, folded cloth, multi-tone shading, not the flat 3-tone map-walker look.
+
+
+7. QUALITY GATE (parent, this turn)
+----------------------------------------------------------------
+First set (idle + a couple of attack and special frames, next to the default card art) goes to
+  /workspace/v6568/review_cardsets/first_set_preview.png
+  /workspace/v6568/review_cardsets/FIRST_SET_READY.txt
+then stop and wait for Erik before drawing the rest. First set is arc "yankii" (the matched
+Ryo tokkōfuku / Aoi sukeban pair) unless the tourney preview names another. Uniform designs
+land at /workspace/v6568/review_tourney/uniform_sets.png + UNIFORM_SETS_READY.txt — not ready
+at the time of this inventory.

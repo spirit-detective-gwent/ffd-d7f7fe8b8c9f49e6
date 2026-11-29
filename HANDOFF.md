@@ -11,6 +11,55 @@ Full rules, story and process: see the handoff doc Ernest shared (FoxFireFist_Ha
 
 ## Log (newest first)
 
+### 2026-11-28 — executor (Grok Bot) — v6568-cardsets (not merged, not published)
+
+#### Yankii first-set: abandoned cut-and-paste; full-figure GenerateImage pipeline (not yet sendable)
+
+e866087 is still not sendable to Erik. Compositing garment pieces into official pixels is the t716u overlay method. Stopped that approach.
+
+How earlier painted portraits were made (v6564-sukajan / v6564-angry, Gōda, Nurse Shiraishi, Punks, etc.): GenerateImage at 3:4 (raw 864×1152), official art as pose/style ref, sprite as costume design ref, then LANCZOS to target and webp q78–82. Notes: tools/sukajan/NOTES.md, tools/angry/NOTES.md. Original Ryo/Aoi card art lands in c426b3e (v4.32) as finished cels; we are matching that look, not that old pipeline.
+
+New yankii frames follow the sukajan/angry pipeline on the *whole figure*. Scratch: `/workspace/v6568/review_cardsets/repaint/` (ref/, raw/, cut/, cmp/, draft_preview.png). Script: `tools/cardsets/process_repaint.py`. Notes: `tools/cardsets/REPAINT_NOTES.md`.
+
+Draft (same 1488×1596 layout) is at `/workspace/v6568/review_cardsets/repaint/draft_preview.png`. It is **not** ready for Erik: no holes/cut-edges/cropped heads/leftover sailor, coats and skirts read as complete garments, but the style is still cleaner modern anime than the official painted cels, faces are close rather than exact, some poses drift, and Aoi's 天上天下 is garbled on slash/rising. Do not replace `first_set_preview.png` or mark FIRST_SET_READY until a 2× self-check would hold up next to the default row. FFF_BUILD not bumped. Not published.
+
+### 2026-11-28 — executor (Grok Bot) — v6568-cardsets (not merged, not published)
+
+#### Yankii first-set preview revision (open coat / pose-following skirt)
+
+Parent rejected e1de8f2: Ryo's coat read as a flat apron between the legs, Aoi's skirt was a stiff trapezoid, and the long garments did not join the torso (same bug as Erik t718u/t719u on the map sprites). Preview regenerated at the same layout after a painter rewrite. Still yankii only — do not draw the other sets until Erik approves.
+
+- Preview: `/workspace/v6568/review_cardsets/first_set_preview.png` (also `tools/cardsets/first_set_preview.png`). Ready note updated in `tools/cardsets/FIRST_SET_READY.txt`.
+- Ryo: open tokkōfuku, two side front panels to the knees/shins, darker back tail only in the leg gap, lining + 天/下, official torso folds kept, join blends without smearing the old hem ink. Haymaker: 5× cap + stepwise unsharp, official head kept (coat no longer painted over the face). Still the softest frame.
+- Aoi: sailor collar no longer left as official green; white coat continuous through the waist; navy skirt hangs from the jacket hem with fanning pleats; coat tails forced open so the skirt shows in the middle. At 2× preview zoom the white hanging panels and skirt hem are improved but not yet official-cel tight (paper-like flaps, hard hem, some scabbard fragments).
+- Faces, hair, hands, blade, fire and FX unchanged (official pixels). Painter: `tools/cardsets/paint_costume.py`. Tests: `python3 tools/cardsets/test_cardsets.py` ALL PASS. `FFF_BUILD` not bumped. No fps/heat (no battle art in index.html). Not published.
+
+### 2026-11-28 — executor (Grok Bot) — v6568-cardsets (not merged, not published)
+
+#### Yankii first-set card-battle preview (Erik t715u, t716u)
+
+Quality-gate preview is ready. Do not draw the other seven sets until Erik approves.
+
+- Preview: `/workspace/v6568/review_cardsets/first_set_preview.png` (also `tools/cardsets/first_set_preview.png`). Ready note: `FIRST_SET_READY.txt` beside it.
+- Yankii only: Ryo tokkōfuku + Aoi sukeban. Each: idle, 2 board attacks, 1 special, next to the default card art.
+  Ryo: `ryo_plain_fig`, Street Jab (`ryo_jab` f4), Haymaker (`ryo_haymaker` f4), Fox Fire Fist (`fff_charge`).
+  Aoi: `aoi_blade_fig`, slash f4, rising f5, Hundred Petal Cut stand-in (`aoi_flurry` f5).
+- Painted with `tools/cardsets/paint_costume.py`: school clothes removed from the official poses; new yankii garments painted in as the clothing (long coat / long skirt, sarashi, lining, 天上天下, hachimaki). Faces, hair, hands, shoes, blade, fire and FX stay the official painted pixels. Palettes from tourney `SPEC.ryo` / `SPEC.aoi`. Designs from `/workspace/v6568/review_tourney/uniform_sets.png`. Does not call `SPEC.ryoFig` / `CL.ryoP`.
+- Quality: likeness matches the default card figures. Long coat-tail / skirt-hem extensions are a first-pass silhouette (geometric flaps) and are not yet at official cel fold quality. Ryo haymaker is the roughest frame. Note this to Erik with the preview.
+- `FFF_BUILD` not bumped. No battle art baked into `index.html` yet (no fps/heat run). Not published.
+
+### 2026-11-28 — executor (Grok Bot) — v6568-cardsets (not merged, not published)
+
+#### Card-battle transmog (Erik t715u, t716u)
+
+The player's equipped gang uniform set must also show in the CARD BATTLE, as new hand-drawn bodies for Ryo and Aoi — every board clip, pose, and signature — at the quality of the existing card-battle art. **No overlay.** The existing uniform-over-clothes painter is `SPEC.ryoFig` / `SPEC.aoiFig` and `CL.ryoP` / `CL.aoiP` in `tools/yk/yk.js` (~49–66 and ~607). Do not reuse it. Inventory: `tools/cardsets/ANIM_LIST.txt` (copy at `/workspace/v6568/review_cardsets/ANIM_LIST.txt`).
+
+Runtime swap: `FFF_CBSETS` (`tools/cardsets/cbsets.js`, injected after `ofApply`). Keyed off `ofEq(ch)`. Variant key `cb_<who>_<set>_<base>`. Default keys are never overwritten (school-uniform fights stay pixel-identical). Sets: yankii, yankiil, suit, kitsune, hoodie, yuhappi, rider, nightrun (same ids as the map prize-counter sets).
+
+Quality gate: first set (yankii) idle + a couple of attacks and specials, next to the default card art, goes to `/workspace/v6568/review_cardsets/first_set_preview.png` + `FIRST_SET_READY.txt`, then wait for Erik before drawing the rest. Inventory + FFF_CBSETS swap landed in 9f37caa, before the yankii preview (see the newer log entry). Tests: `python3 tools/cardsets/test_cardsets.py`. Do not bump FFF_BUILD.
+
+---
+
 ### 2026-11-28 — executor (Grok Bot) — v6568-tourney (not merged, not published)
 
 #### Rewind cheat + Jun semifinal (Erik t758u / t760u / t761u)
@@ -464,3 +513,17 @@ At a fair true idle (skip flags + `c2AbortTalk` on both), mai is **lighter** tha
 Merged `55ddcad` (clinic garden, chance picks, yard map, meal edge) into `25d54f3` (GGD-37 S2 frame gates). Auto-merge was clean. `tools/s2/build.py` re-injected both; FFF_BUILD stays v6562.
 
 Garden adds no `c2Frame` / rAF / interval hook. Clinic pots pop on clinic enter; yard-map pins update on town pop and quest refresh only. GGD-37 gates (no per-frame hookBattle, quest-gated flowTick, rain hide on room change, p5 turf once, C2AMB size cache, EATG world pause) are intact.
+
+## 2026-11-28 evening — yankii draft iteration (pose lock)
+
+Kept the GenerateImage full-figure pipeline. New draft:
+
+  /workspace/v6568/review_cardsets/repaint/draft_preview.png
+
+Ryo poses are now distinct (idle guard, left-side jab, haymaker with fire,
+FFF crouched wind-up). FFF is the closest silhouette match. Did not write
+first_set_preview.png or update FIRST_SET_READY — still short of finished
+official-cel quality (style, fire orb, Aoi lean, slash lettering/FX, faces).
+Quality-gate preview left in place. No merge, no publish, no build bump.
+
+Takes and notes: tools/cardsets/REPAINT_NOTES.md, tools/cardsets/post_yankii.py

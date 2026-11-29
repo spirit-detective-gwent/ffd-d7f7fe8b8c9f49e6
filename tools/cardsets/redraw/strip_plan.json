@@ -1,0 +1,371 @@
+{
+ "aoi_rising_g0": {
+  "clip": "aoi_rising",
+  "frames": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cw": 320
+ },
+ "aoi_rising_g1": {
+  "clip": "aoi_rising",
+  "frames": [
+   5,
+   6,
+   7,
+   8
+  ],
+  "cw": 400
+ },
+ "aoi_kata_g0": {
+  "clip": "aoi_kata",
+  "frames": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cw": 320
+ },
+ "aoi_kata_g1": {
+  "clip": "aoi_kata",
+  "frames": [
+   5,
+   6,
+   7,
+   8
+  ],
+  "cw": 400
+ },
+ "aoi_counter_g0": {
+  "clip": "aoi_counter",
+  "frames": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cw": 320
+ },
+ "aoi_counter_g1": {
+  "clip": "aoi_counter",
+  "frames": [
+   5,
+   6,
+   7,
+   8
+  ],
+  "cw": 400
+ },
+ "aoi_flurry_g0": {
+  "clip": "aoi_flurry",
+  "frames": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cw": 320
+ },
+ "aoi_flurry_g1": {
+  "clip": "aoi_flurry",
+  "frames": [
+   5,
+   6,
+   7,
+   8
+  ],
+  "cw": 400
+ },
+ "aoi_heal_g0": {
+  "clip": "aoi_heal",
+  "frames": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "cw": 266
+ },
+ "aoi_back_g0": {
+  "clip": "aoi_back",
+  "frames": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cw": 320
+ },
+ "aoi_back_g1": {
+  "clip": "aoi_back",
+  "frames": [
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "cw": 320
+ },
+ "aoi_back_g2": {
+  "clip": "aoi_back",
+  "frames": [
+   10,
+   11,
+   12,
+   13
+  ],
+  "cw": 400
+ },
+ "aoi_aura_g0": {
+  "clip": "aoi_aura",
+  "frames": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "cw": 400
+ },
+ "aoi_aura_g1": {
+  "clip": "aoi_aura",
+  "frames": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "cw": 400
+ },
+ "aoi_read_g0": {
+  "clip": "aoi_read",
+  "frames": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "cw": 400
+ },
+ "aoi_read_g1": {
+  "clip": "aoi_read",
+  "frames": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "cw": 400
+ },
+ "ryo_jab_g0": {
+  "clip": "ryo_jab",
+  "frames": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cw": 320
+ },
+ "ryo_jab_g1": {
+  "clip": "ryo_jab",
+  "frames": [
+   5,
+   6,
+   7,
+   8
+  ],
+  "cw": 400
+ },
+ "ryo_haymaker_g0": {
+  "clip": "ryo_haymaker",
+  "frames": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "cw": 266
+ },
+ "ryo_haymaker_g1": {
+  "clip": "ryo_haymaker",
+  "frames": [
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "cw": 320
+ },
+ "ryo_flamekick_g0": {
+  "clip": "ryo_flamekick",
+  "frames": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "cw": 266
+ },
+ "ryo_flamekick_g1": {
+  "clip": "ryo_flamekick",
+  "frames": [
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "cw": 320
+ },
+ "ryo_headbutt_g0": {
+  "clip": "ryo_headbutt",
+  "frames": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cw": 320
+ },
+ "ryo_headbutt_g1": {
+  "clip": "ryo_headbutt",
+  "frames": [
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "cw": 320
+ },
+ "ryo_heal_g0": {
+  "clip": "ryo_heal",
+  "frames": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "cw": 320
+ },
+ "ryo_heal_g1": {
+  "clip": "ryo_heal",
+  "frames": [
+   5,
+   6,
+   7,
+   8
+  ],
+  "cw": 400
+ },
+ "ryo_barrage_g0": {
+  "clip": "ryo_barrage",
+  "frames": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "cw": 266
+ },
+ "ryo_barrage_g1": {
+  "clip": "ryo_barrage",
+  "frames": [
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "cw": 320
+ },
+ "ryo_summon_g0": {
+  "clip": "ryo_summon",
+  "frames": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "cw": 266
+ },
+ "ryo_summon_g1": {
+  "clip": "ryo_summon",
+  "frames": [
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "cw": 320
+ },
+ "ryo_taunt_g0": {
+  "clip": "ryo_taunt",
+  "frames": [
+   0,
+   1,
+   2
+  ],
+  "cw": 533
+ },
+ "ryo_back_g0": {
+  "clip": "ryo_back",
+  "frames": [
+   0,
+   1,
+   2,
+   3,
+   5,
+   6
+  ],
+  "cw": 266
+ },
+ "ryo_back_g1": {
+  "clip": "ryo_back",
+  "frames": [
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "cw": 266
+ },
+ "ryo_back_g2": {
+  "clip": "ryo_back",
+  "frames": [
+   13,
+   14,
+   15,
+   16,
+   17,
+   18
+  ],
+  "cw": 266
+ }
+}
