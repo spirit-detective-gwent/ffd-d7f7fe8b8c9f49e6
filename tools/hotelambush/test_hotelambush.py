@@ -211,6 +211,7 @@ def sec_doorlines():
         ok('doorlines/%s: path block is non-empty and every Aoi/Ryo reply reads after Kaneda (%s)' % (path, seg[:90]), "['ryo'" in seg or "['aoi'" in seg, seg)
 
 DOORHP = {}
+HUDHP = "JSON.stringify([].map.call(document.querySelectorAll('#game *'),function(e){return e.children.length===0&&e.offsetParent&&/^\\d+\\s*\\/\\s*\\d+$/.test(e.textContent.trim())&&e.textContent.trim()}).filter(Boolean))"
 async def sec_door():
     """Kaneda's door trio (Erik t803u): no lone guard outside during the stealth part, all three come out together, Kaneda has mini-boss HP, guards scale by Difficulty"""
     async with h.Game(out=OUT) as g:
@@ -243,6 +244,8 @@ async def sec_door():
             hp = [x[1] for x in bt] if bt else None
             DOORHP[k] = hp
             ok('door/%s: HP Kaneda/guards = %s (got %s; was 6/6/6)' % (k, hk, hp), hp == hk, hp)
+            hh = json.loads(await g.ev(HUDHP))
+            ok('door/%s: the HP bar on screen shows Kaneda %d / %d (not the old 6) (%s)' % (k, hk[0], hk[0], hh[:1]), hh and hh[0].replace(' ', '') == '%d/%d' % (hk[0], hk[0]), hh)
             ok('door/%s: Kaneda is a real mini-boss (>= 30), five times the old 6' % k, hp and hp[0] >= 30, hp)
             tot = sum(hp) if hp else 0
             ok('door/%s: winnable: total foe HP %d <= the Ch2 lieutenant precedent (Kaji 44 + boso 38 = 82; max here is 76)' % (k, tot), 0 < tot <= 82, tot)

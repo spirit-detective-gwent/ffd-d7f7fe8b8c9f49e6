@@ -56144,7 +56144,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var U = root.FFF_UI;
   if (U && typeof U.startMatch === 'function') { var sm0 = U.startMatch; U.startMatch = function (me, story) { var r = sm0.apply(this, arguments);
       try { var hf = story && story.ctx && story.ctx.hpFoes, b = U.ST && U.ST.b; if (hf && b && b.grp) { var AM = story.ctx.amb;
-        b.grp.forEach(function (s, i) { if (!hf[i]) return; s.max = hf[i]; s.hp = AM && AM.k ? Math.max(1, Math.round(hf[i] * AM.k)) : hf[i]; }); ev('match:ha:hp:' + b.grp.map(function (s) { return s.hp + '/' + s.max; }).join(',')); } } catch (e) { try { ev('world:ha:err:hp:' + (e && e.message)); } catch (e1) {} }
+        b.grp.forEach(function (s, i) { if (!hf[i]) return; s.max = hf[i]; s.hp = AM && AM.k ? Math.max(1, Math.round(hf[i] * AM.k)) : hf[i]; }); try { if (U.render) U.render(false); } catch (eR) {} /* the bars were drawn with the old numbers */ ev('match:ha:hp:' + b.grp.map(function (s) { return s.hp + '/' + s.max; }).join(',')); } } catch (e) { try { ev('world:ha:err:hp:' + (e && e.message)); } catch (e1) {} }
       return r; }; }
   /* ---- the lone Kitsune-no-Yu door guard stays out of sight during the wall / door quests: he is inside with Kaneda until the door scene brings all three out ---- */
   var gAcc = 0, fr0 = typeof c2Frame === 'function' ? c2Frame : null;
