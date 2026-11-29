@@ -41,7 +41,7 @@ async def one_fight(g, crew_re, how='tap', shot=None):
 
 async def sec_rule():
     async with h.Game(out=OUT) as g:
-        await boot(g, ST['cold'], 1890, 1060)
+        await boot(g, ST['cold'], 1890, 870)
         for k, n in DIFF:
             await g.ev(SETDIFF % (k, k)); v = await g.ev("FFF_HA.n()"); ok('rule: %s = %d enemy (%s)' % (k, n, v), v == n, v)
         await g.ev(SETDIFF % ('max', 'max')); f = await g.ev("[FFF_HA.fit(['a']), FFF_HA.fit(['a','b']), FFF_HA.fit(['a','b','c','d'])]")
@@ -52,7 +52,7 @@ async def sec_hotel():
     """hotel door: 2 guards stay at each of 3 stations; pull size is Normal 1 / Stronger 2 / Strongest 3. Fight until the row is clear."""
     for k, n in DIFF[1:]:
         async with h.Game(out=OUT) as g:
-            await boot(g, ST['cold'], 1890, 1060, foe=k)
+            await boot(g, ST['cold'], 1890, 870, foe=k)
             sizes = []
             want = 6 if n == 1 else 3
             for i in range(want):
@@ -69,7 +69,7 @@ async def sec_hotel():
 async def sec_wall():
     for k, n in DIFF[1:]:
         async with h.Game(out=OUT) as g:
-            await boot(g, ST['paint'], 330, 1200, foe=k)
+            await boot(g, ST['paint'], 420, 1200, foe=k)
             sizes = []
             want = 6 if n == 1 else 3
             for i in range(want):
@@ -80,7 +80,7 @@ async def sec_wall():
 
 async def sec_space():
     async with h.Game(out=OUT) as g:
-        await boot(g, ST['cold'], 1890, 1060, foe='strong')
+        await boot(g, ST['cold'], 1890, 870, foe='strong')
         P = await g.ev("(W.dgF||[]).filter(function(o){return /^nq_c/.test(o.crew)}).map(function(o){return [o.crew,o.s.x,o.s.y]})")
         by = {}
         for c, x, y in P: by.setdefault(c, []).append(x)
@@ -98,7 +98,8 @@ async def sec_space():
 
 
 async def stand_by(g, key, side='front', dist=100):
-    """Stand in front of or behind a live post using its facing (posts may move; do not hardcode y)."""
+    """Stand in front of or behind a live post using its facing (posts may move; do not hardcode y).
+    Do not use this on the nq_c1 pair: a front offset from c1_0 lands on c1_1."""
     p = await g.ev("""(function(){ var f=(W.dgF||[]).filter(function(o){return o.key===%r})[0];
       if(!f||!f.s) return null; var a=(f.face!=null)?f.face:f.fa; return [f.s.x,f.s.y,a]; })()""" % key)
     if not p: return None
@@ -111,15 +112,19 @@ async def stand_by(g, key, side='front', dist=100):
 async def sec_amb():
     """ambush design: from behind = back attack + the free first turn; from the front the guard turns; guards never pull each other"""
     async with h.Game(out=OUT) as g:
-        await boot(g, ST['cold'], 1890, 1060, foe='normal')
-        # approach nq_c1_0 from the front of its facing and stand: the guard turns, only his crew
-        await stand_by(g, 'nq_c1_0', 'front', 100); await g.wait(2200)
+        await boot(g, ST['cold'], 1890, 870, foe='normal')
+        # nq_c1 stealth posts sit N-S at (1890,1042) snack S and (1890,1180) music N.
+        # The old 100px-along-facing stand (and boot 1890,1060) lands between them.
+        # Same 115px west stand as hotelpull: inside TURN.R=125, outside the cones.
+        await g.ev("W.ryo.x=1798; W.ryo.y=1111; place(W.ryo,0); camera(true); 1"); await g.wait(2200)
         t = await g.ev("(W.dgF||[]).filter(function(o){return /^nq_c/.test(o.crew)}).map(function(o){return [o.key, !!o.hpTurn, ambSide(o)]})")
         ok('amb: standing in front, the near guard turns and the side test says front (%s)' % t, [x for x in t if x[0] == 'nq_c1_0'][0][1:] == [True, 'front'], t)
         ok('amb: far stations stay at their post (no chain turn) (%s)' % t, not any(x[1] for x in t if not x[0].startswith('nq_c1')), t)
         await g.shot('amb_front_turn', hush=False)
-        # leave: back to the post; then a real tap from behind
-        await stand_by(g, 'nq_c1_0', 'back', 200); await g.wait(1500)
+        # leave north so the pair looks back to the door, then stand where TAP's
+        # nearest is nq_c1_0. TAP itself warps behind and ambTaps.
+        await g.ev("W.ryo.x=1890; W.ryo.y=700; place(W.ryo,0); camera(true); 1"); await g.wait(1500)
+        await g.ev("W.ryo.x=1890; W.ryo.y=870; place(W.ryo,0); camera(true); 1"); await g.wait(300)
         r = await one_fight(g, '/^nq_c\\d$/', 'tap', shot='amb_back_battle')
         ok('amb: a hit from behind starts a 1-man fight with the free first turn (%s)' % (r and [r['n'], r['ctx'].get('freeOpen'), r['ctx'].get('dgks')]), r and r['n'] == 1 and r['ctx'].get('freeOpen') == 1, r)
         ok('amb: the battle log shows "Drop on them" (free turn)', r and ('Drop on them' in r['log'] or 'Drop on them' in r.get('stlog','')), r and (r['log'][-200:], r.get('stlog','')[-200:]))
@@ -133,13 +138,13 @@ async def sec_amb():
            'nq_c1_1' in keys and any(k.startswith('nq_c0') for k in keys) and any(k.startswith('nq_c2') for k in keys) and not any(x[1] for x in far), others)
     # from the front by touch: no free turn
     async with h.Game(out=OUT) as g:
-        await boot(g, ST['cold'], 1890, 1060, foe='normal')
+        await boot(g, ST['cold'], 1890, 870, foe='normal')
         r = await one_fight(g, '/^nq_c\\d$/', 'touch')
         ok('amb: a front touch fight has NO free first turn (%s)' % (r and r['ctx'].get('freeOpen')), r and not r['ctx'].get('freeOpen'), r)
 
 async def sec_hint():
     async with h.Game(out=OUT) as g:
-        await boot(g, ST['cold'], 1890, 1060, foe='normal')
+        await boot(g, ST['cold'], 1890, 870, foe='normal')
         await g.ev("window.__say=[]; var d=document.getElementById('wdlg'); new MutationObserver(function(){ var t=(d.textContent||'').trim(); if(t && window.__say[window.__say.length-1]!==t) window.__say.push(t) }).observe(d,{childList:true,subtree:true,characterData:true}); 1")
         CM = []
         await g.ev("window.__cm=[]; new MutationObserver(function(){ var b=document.getElementById('wcomment'); var t=b&&b.innerText; if(t&&window.__cm[window.__cm.length-1]!==t) window.__cm.push(t) }).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true}); 1")
@@ -187,7 +192,7 @@ async def sec_groups():
     """the shared rule on every kind of scripted Ch2 fight (stand-ins for each encounter type), at all difficulties"""
     for k, n in DIFF:
         async with h.Game(out=OUT) as g:
-            await boot(g, ST['cold'], 1890, 1060, foe=k)
+            await boot(g, ST['cold'], 1890, 870, foe=k)
             H, P, R, U = 'c2_hustler', 'c2_suit', 'c2_boso', 'c2_suit'
             await fight_count(g, [H, H, H], {'dg': 'c2', 'dgk': 'n13cafe', 'n13': 1, 'n13cafe': 1}, 'groups/%s lookout cafe stand-ins [H,H,H]' % k, n)
             await fight_count(g, [R, R, R], {'dg': 'c2', 'dgk': 's2_x_0', 'dgks': ['s2_x_0', 's2_x_1', 's2_x_2'], 's2k': 's2_x'}, 'groups/%s Wagashi clash [R,R,R]' % k, n)
