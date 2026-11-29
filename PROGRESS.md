@@ -36,3 +36,12 @@ Branch v6568-slowmo off v6567-rc 5a2a5ab. Worktree /workspace/v6568/slowmo. Mock
 - tools/slowmo/test_slowmo.py: 104/104 (all2.log) plus ok-only 17/17 (ok3.log). The stills are in review_slowmo/final/.
 - suites.sh (slowmo_prod/) is running: markers 41/41, comp_test ALL PASS, bond_test 124/124 so far.
 - Still to do: enemyid, ngp, syncbreak, battle_perf, then sh.py perf on/off with HEAT, then the report.
+
+## 17:45 EST
+- suites.sh finished (ALLDONE): markers 41/41, comp_test ALL PASS, bond_test 124/124, enemyid 133/133, ngp 104/104, syncbreak first/gouki with ERRS [].
+- battle_perf failed once on fps (52.6 at 1x) and passed on two reruns: 60.0/59.8 fps at 1x; 4x heat 65.2 vs 61.6 and 66.0 vs 69.6 (new vs old), so within noise.
+- sh.py perf showed the idle result overlay pinning the main thread at 4x/DSF3: HEAT ~99, ~30 fps in 2 of 5 runs.
+  - Cause: under B the frozen board stays live (#game.on). The full-screen battle-weather canvases (#bfxA/B, 983×2127) repaint every frame, the fighter loop runs, and looping glows animate.
+  - Fix (5b5fc2e, c81cde8): SM.hold, 450 ms after the overlay appears, pauses infinite animations, sets ST.frz so drawFigs idles, and swaps the bfx canvases for still copies. SM.clear/unhold restores everything.
+  - Probe on the idle overlay at 4x/DSF3: heat 99 → 37. fps is still ~33 there, because swiftshader has to composite the zoomed full-screen layers. With every canvas hidden it reaches 58.
+- Running now (perf5.sh): the full test_slowmo, then perf pairs.
