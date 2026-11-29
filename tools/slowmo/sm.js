@@ -37,6 +37,10 @@
   function camOut(ms) { var g = $('#game'); if (!CAM.an || !g) return; var a = CAM.an, from = getComputedStyle(g).transform; try { a.cancel(); } catch (e) {} CAM.an = null; CAM.z = 1;
     if (!ms || !from || from === 'none') { g.style.transformOrigin = ''; return; }
     var b = g.animate([{ transform: from }, { transform: 'matrix(1,0,0,1,0,0)' }], { duration: ms, easing: 'cubic-bezier(.4,0,.2,1)' }); b.__smKeep = 1; b.onfinish = function () { g.style.transformOrigin = ''; }; }
+  /* a screen rect -> #game's own (un-zoomed) coordinates: the KO pose / wisp are placed inside the zoomed #game */
+  function unz(r) { var g = $('#game'), m = g ? getComputedStyle(g).transform : 'none'; if (!m || m === 'none') return r; var v = m.match(/-?[\d.e]+/g).map(Number), a = v[0] || 1, e = v[4] || 0, f = v[5] || 0;
+    return { left: (r.left - e) / a, top: (r.top - f) / a, width: r.width / a, height: r.height / a, bottom: (r.bottom - f) / a, right: (r.right - e) / a }; }
+  SM.unz = unz;
   function ctr(el) { if (!el) return { x: innerWidth / 2, y: innerHeight / 2 }; var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.45, r: r }; }
   /* ---------- overlays ---------- */
   function mk(tag, cls, html) { var e = document.createElement(tag); e.className = cls; if (html) e.innerHTML = html; return e; }
@@ -99,7 +103,7 @@
   var _fs = finishSlow;
   finishSlow = async function (lose) {
     if (off() || lose !== 1) return _fs.apply(this, arguments);
-    var g = $('#game'), f = sideEl(lose), body = f.querySelector('.fbody') || f, st = ST.story || {}, big = !!(st.boss || st.mini), r = body.getBoundingClientRect(), K = KK();
+    var g = $('#game'), f = sideEl(lose), body = f.querySelector('.fbody') || f, st = ST.story || {}, big = !!(st.boss || st.mini), rs = body.getBoundingClientRect(), r = unz(rs), K = KK();
     if (st.ctx && st.ctx.gkFin) { try { if (root.DBL && root.DBL.release) root.DBL.release(); } catch (eRel) {} try { body.style.opacity = '0'; } catch (eB) {} }
     var dur = (big ? KO_MS.full : KO_MS.short) * K, dir = -1, kid = ST.foe, key = koKey(kid);
     var figK = (CH[kid] && CH[kid].fig) || '', seq = (IMG[figK + '_down'] && !poseHeld(figK, 'down')) ? ['down'] : (st.boss ? ['kneel'] : big ? ['kneel', 'down'] : ['down']);
@@ -111,7 +115,7 @@
     /* the music hit: the K.O. sting as time comes back */
     if (!(ST.story && ST.story.tut)) AU.music(null); setTimeout(function () { try { cuMusic(false); } catch (e) {} }, 350);
     AU.play('roundwin', { gain: 1 }); ev('fin:ko'); ev('sm:fin:hit'); timeTo(1, 350 * K);
-    var cx = r.left + r.width / 2, cy = r.top + r.height * 0.42; _sp(cx, cy, '255,200,90', 22); ev('fin:sparks');
+    var cx = rs.left + rs.width / 2, cy = rs.top + rs.height * 0.42; _sp(cx, cy, '255,200,90', 22); ev('fin:sparks');
     AU.play(hurtOf(lose), { gain: 1, rate: 0.62 }); ev('fin:slow');
     var up = big ? 22 : 14, kb = Math.round(dur * (big ? 0.28 : 0.5));
     var an = body.animate ? body.animate([{ transform: 'none' }, { transform: 'translate(' + (-dir * 3) + 'px,' + (dir * up * 0.6) + 'px)', offset: 0.45 },

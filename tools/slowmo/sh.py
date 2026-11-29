@@ -11,9 +11,9 @@ class TS(socketserver.ThreadingTCPServer):
     allow_reuse_address = True; daemon_threads = True
 def freeport():
     k = socket.socket(); k.bind(('127.0.0.1', 0)); p = k.getsockname()[1]; k.close(); return p
-START = """(o)=>{ window.FFF_SM_RES=o.res; window.FFF_NO_TUT=1;
+START = """(o)=>{ window.FFF_SM_RES=o.res; window.FFF_NO_TUT=1; if(o.off) window.FFF_SM_OFF=1;
  FFF_UI.startMatch('ryo',{foes:o.foes,hp:0,boss:false,mini:o.mini||null,drop:o.drop||3,partner:'Aoi',esc:null,ctx:{},
-   settle:function(w,st){ return w ? {cards:o.cards||[]} : null; },
+   settle:function(w,st){ return w ? {lines:(o.cards&&o.cards.length?['BOND +14 XP','NEW CARD! Bridge Smash']:[]),cards:o.cards||[],bond:{path:'balanced',up:false,before:{frac:.3,at:30,need:100,lv:2},after:{frac:.44,at:44,need:100,lv:2}}} : {lines:[]}; },
    pst:{combo:true,hp:46,spirit:10,sig2:null,disc:0,cmax:3}}); return 1 }"""
 FORCE = """(o)=>{ var S=FFF_UI.ST,b=S.b; if(!b||b.turn!==0||S.busy||S.phase!=='play') return 'wait:'+(b&&b.turn)+':'+S.busy+':'+S.phase;
  var op=b.s[1]; op.hp=o.hp; op.guard=0; op.dodge=0; var me=b.s[0]; me.buff=0;
@@ -40,7 +40,7 @@ async def main(sc, out):
             cdp = await ctx.new_cdp_session(pg); await cdp.send('Emulation.setCPUThrottlingRate', {'rate': thr})
         await pg.touchscreen.tap(195, 420); await pg.wait_for_timeout(800)
         await pg.evaluate("()=>{window.__evs=[];window.__hk=function(){var A=FFF_UI.ST.events;if(A.__hk)return;A.__hk=1;var p=A.push;A.push=function(s){if(/^(sm:|fin:|vc:|ko$|down$|match:end|hit:)/.test(s))window.__evs.push([Math.round(performance.now()),s]);return p.apply(this,arguments)}};window.__hk();setInterval(window.__hk,50)}")
-        o = {'res': 'B' if sc == 'endB' else 'A', 'foes': ['bully1', 'bully2'] if sc in ('small', 'huge', 'perf') else ['bully1'], 'cards': ['r_bridge'] if sc in ('endA', 'endB') else [], 'drop': 3}
+        o = {'off': bool(os.environ.get('SMOFF')), 'res': 'B' if sc == 'endB' else 'A', 'foes': ['bully1', 'bully2'] if sc in ('small', 'huge', 'perf') else ['bully1'], 'cards': ['r_bridge'] if sc in ('endA', 'endB') else [], 'drop': 3}
         await pg.evaluate(START, o); await pg.wait_for_timeout(2500)
         for i in range(10):   # past the opening swap
             ph = await pg.evaluate("()=>FFF_UI.ST.phase")
@@ -81,8 +81,10 @@ async def main(sc, out):
             while time.time() - t0 < 26:
                 e = [x[1] for x in await pg.evaluate("()=>window.__evs")]
                 for key, nm, dl in (('sm:fin:in', 'freeze', 250), ('sm:fin:hit', 'music_hit', 400), ('sm:cap:enemy', 'enemy_line', 1300), ('vc:step:pose', 'pose', 2000), ('vc:step:grade', 'grade', 700), ('sm:resA', 'resultA', 1800), ('sm:resB', 'resultB', 2600)):
-                    if key in e and key not in seen:
+                    if any(x.startswith(key) for x in e) and key not in seen:
                         seen.add(key); await pg.wait_for_timeout(dl); await still(sc + '_' + nm)
+                if os.environ.get('PROBE_END') and 'match:end:throw' in e:
+                    print('PROBE', await pg.evaluate("()=>{var b=FFF_UI.ST.b; b._ended=0; try{FFF_UI.endMatch(); return 'ok'}catch(x){return String(x.stack).slice(0,600)}}")); break
                 if sc == 'endB' and 'sm:resB' in seen and time.time() - t0 > 20: break
                 if sc == 'endA' and 'vc:end' in e and time.time() - t0 > 18: break
                 await pg.wait_for_timeout(100)
