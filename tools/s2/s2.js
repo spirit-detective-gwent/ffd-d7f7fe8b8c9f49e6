@@ -309,7 +309,40 @@
   if (typeof c2DoorOf === 'function') { var door0 = c2DoorOf; c2DoorOf = function (k) { if (k === 'waga') return WAGA_DOOR; return door0.apply(this, arguments); }; }
   if (typeof c2Surf === 'function') { var surf0 = c2Surf; c2Surf = function (x, y) { if (c2Room() === 'waga') return 'wood'; return surf0.apply(this, arguments); }; }
   INT.c2_town.spots.push({ id: 's2_e_waga', r: WAGA_DOOR.r, at: WAGA_DOOR.at, face: 3, lab: 'Enter' });
+  /* v6.5.66 (t612u): the lane tree stood dead centre in front of Chiyo Wagashi and hid the shop (sign, door, windows). It moves to the
+   * west end of the Lucky 7 frontage (art + its trunk block), so the storefront reads from the street. */
+  try { (C2W.props.place || []).forEach(function (q) { if (q[0] === 'tree' && q[1] === 3060 && q[2] === 2700) q[1] = 2790; });
+    (C2W.pblocks || []).forEach(function (b) { if (b[0] === 3046 && b[1] === 2684 && b[2] === 3074) { b[0] = 2776; b[2] = 2804; } }); } catch (eT) {}
   if (typeof TRANS !== 'undefined') TRANS.s2_e_waga = 1;
+  /* v6.5.66 (t612u): the SOUTH side of Wagashi row has the "SWEETS" noren building (bld shopsE2, named WAGASHI) with no door, no sign and no shop
+   * behind it, which read as "Wagashi was never built". Chiyo Wagashi is one shop with two fronts: the south front is a second door into the same
+   * room (opens when the shop does), with a painted open window and sign on the facade, and you step back out onto that side. */
+  var WAGA_S = { r: [3030, 3210, 3130, 3300], at: [3080, 3334], out: [3080, 3352] }, WAGA_N_OUT = WAGA_DOOR.out.slice();
+  /* v6.5.67 (Erik t641u/t643u): the south SWEETS counter is no longer a second door into the same shop; Chiyo's north door is the only way in. */
+  var WAGA_SC = null;
+  function wagaSouthCanvas() { var P = root.FFF_NQ && root.FFF_NQ.paint; if (!P) return null; var c = P.cv(200, 92), g = c.getContext('2d');
+    var bg = g.createLinearGradient(0, 0, 0, 92); bg.addColorStop(0, '#fbe3b8'); bg.addColorStop(1, '#e7b27c'); g.fillStyle = bg; g.fillRect(0, 0, 200, 92);
+    g.fillStyle = '#6a3e2a'; g.fillRect(0, 0, 200, 22); P.box(g, 14, 3, 172, 17, '#f4ead2', 2, 2);
+    g.font = '900 11px ' + P.JPF; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = '#8e3b52'; g.fillText('\u548c\u83d3\u5b50', 52, 12); g.fillStyle = '#2a211c'; g.fillText('CHIYO WAGASHI', 134, 12);
+    g.fillStyle = '#7a4a30'; g.fillRect(0, 56, 200, 36); g.strokeStyle = P.INK; g.lineWidth = 2; g.strokeRect(0, 56, 200, 4);
+    var cols = ['#f2c4cf', '#9ec27a', '#f4ead2', '#e8a0b8', '#c9b3e0'];
+    [[26, 0], [76, 1], [126, 2], [172, 3]].forEach(function (q, i) { P.box(g, q[0] - 20, 40, 40, 16, '#3b2a22', 3, 2);
+      for (var k = 0; k < 3; k++) { g.beginPath(); g.arc(q[0] - 11 + k * 11, 38, 6.5, 0, 7); g.fillStyle = cols[(i + k) % cols.length]; g.fill(); g.lineWidth = 2; g.strokeStyle = P.INK; g.stroke(); } });
+    g.fillStyle = 'rgba(255,240,200,.35)'; g.fillRect(0, 22, 200, 14);
+    P.box(g, 160, 64, 34, 18, '#f4ead2', 2, 2); P.jp(g, '\u55b6\u696d\u4e2d', 177, 73, 9, '#b8332a'); g.strokeStyle = P.INK; g.lineWidth = 3; g.strokeRect(1.5, 1.5, 197, 89); return c; }
+  function placeSouth() {
+    WAGA_DOOR.out = WAGA_N_OUT.slice(); /* back to the north exit once you are in the street */
+    if (!S2.SOUTH_DOOR) return; /* v6.5.67: the south front stays the plain SWEETS building (no second door) */
+    /* facade is a street fixture once S2 is on (same gate as the north front); entering still uses roomOpen() */
+    if (!on() || !inTown() || document.getElementById('s2WagaSouth')) return;
+    WAGA_SC = WAGA_SC || wagaSouthCanvas(); if (!WAGA_SC) return;
+    WAGA_SC.className = 'nqprop'; WAGA_SC.id = 's2WagaSouth'; WAGA_SC.style.cssText = 'position:absolute;left:2980px;top:3200px;width:200px;height:92px;z-index:' + (100 + 3200) + ';pointer-events:none';
+    var host = null, sample = document.querySelector('#world .nqprop, #wimap .nqprop, .nqprop');
+    if (sample && sample.parentNode) host = sample.parentNode;
+    else host = document.getElementById('wisp') || document.getElementById('world') || document.getElementById('wimap');
+    if (host) host.appendChild(WAGA_SC); try { if (W && W.ints) W.ints.push({ el: WAGA_SC }); } catch (eI) {}
+  }
+  S2.placeSouth = placeSouth; S2.WAGA_S = WAGA_S;
   delete INT.c2_town.G;
   /* painted storefront, 400×160, center 3080, bottom flush on y=2600 (Lucky 7 south wall).
      NQ's FAC / propEl / facades live inside the NQ IIFE, so we append the canvas ourselves and hook c2Pop. */
@@ -333,7 +366,7 @@
   S2.placeDoor = placeDoor;
   if (typeof facades === 'function') {
     var fac0 = facades;
-    facades = function () { fac0.apply(this, arguments); try { placeDoor(); } catch (eD) {} };
+    facades = function () { fac0.apply(this, arguments); try { placeDoor(); } catch (eD) {} try { placeSouth(); } catch (eS) {} };
   }
   function hookBattle() {
     if (S2._bt) return true;
@@ -672,6 +705,7 @@
         if (out && on()) out = out.filter(function (t) {
           if (!t || !t.key) return true;
           if (t.key.indexOf(':s2_flip') >= 0) return qOn() && stg() === 'open';
+          if (t.key.indexOf(':s2_e_waga_s') >= 0) return false;
           if (t.key.indexOf(':s2_e_waga') >= 0) return punkAfterSeal();
           if (t.key.indexOf(':s2_waga_order') >= 0) return room() === 'waga';
           return true;

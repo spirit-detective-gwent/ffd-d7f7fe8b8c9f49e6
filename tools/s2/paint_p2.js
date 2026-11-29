@@ -197,10 +197,22 @@
     plank(g, 0, 0, W0, H0, '#5a4034', '#4e372c', 46);
     R(g, 0, 0, W0, 16, '#2a2018', INK, 0);
     g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(0, 16, W0, 6);
-    /* building name, left of centre so it does not sit on the workshop door */
-    R(g, 360, 14, 300, 32, '#f0e4c8', INK, 3);
-    txt(g, '\u6e2f\u8358', 470, 30, 20, '#5a2a28', '900 ');
-    txt(g, 'MINATO-S\u014c', 590, 30, 12, '#3a2a22', '800 ');
+    /* v6.5.67 (Erik t641u): the Minato-so banner is short and sits over the lobby door (bay 7) only; Hase Repair gets its own board */
+    R(g, 616, 14, 210, 32, '#f0e4c8', INK, 3);
+    txt(g, '\u6e2f\u8358', 668, 30, 19, '#5a2a28', '900 ');
+    txt(g, 'MINATO-S\u014c', 768, 30, 11, '#3a2a22', '800 ');
+    /* HASE REPAIR 長谷修理: navy shop board over the workshop bays (2-4), a wrench + bike wheel badge on the left */
+    R(g, 218, 12, 292, 36, '#2a3a70', INK, 3);
+    g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(221, 15, 286, 4);
+    ellipse(g, 244, 30, 13, 13, '#f0e4c8', INK, 2);
+    g.save(); g.translate(244, 30); g.rotate(-0.785);
+    g.fillStyle = '#5a6478'; g.fillRect(-2.5, -9, 5, 16);
+    g.beginPath(); g.arc(0, -9, 5.5, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#f0e4c8'; g.fillRect(-2, -16, 4, 6);
+    g.beginPath(); g.arc(0, 8, 3.5, 0, Math.PI * 2); g.fillStyle = '#5a6478'; g.fill();
+    g.restore();
+    txt(g, 'HASE REPAIR', 330, 31, 15, '#f0e4c8', '900 ');
+    txt(g, '\u9577\u8c37\u4fee\u7406', 450, 31, 16, '#ffd27a', '900 ');
     /* upper windows */
     var litS = [1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1];
     var i, wx, ww = 68, wh = 52, gap = 20, x0 = 24;

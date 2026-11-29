@@ -513,7 +513,16 @@
   ACT.j6_kara_desk = function () { if (busy()) return true; lockIn(1); talk(VO.karaIn2, function () { lockIn(0); }); return true; };
   ACT.j6_kara_b2 = function () { if (busy()) return true; enterRoom('karaB'); return true; };
   ACT.j6_kara_b3 = function () { if (busy()) return true; lockIn(1); talk(VO.b3, function () { lockIn(0); }); return true; };
-  ACT.j6_kara_b4 = function () { if (busy()) return true; if (vipLive()) { enterRoom('karaV'); return true; } if (at('kara')) { enterRoom('karaV'); return true; } lockIn(1); talk(VO.b4Shut, function () { lockIn(0); }); return true; };
+  /* v6.5.67 (Erik t642u): a Booth 4 tap while Kaede is still talking (or any line is up) is kept and goes through once she is done */
+  var B4Q = 0;
+  function b4Fire() { if (!B4Q) return; var stale = Date.now() - B4Q > 20000; B4Q = 0; if (stale) return; whenFree(function () { if (room() !== 'kara') return; ev('world:s2p6:b4:fire');
+    var sp = (INT[C2R.kara] && INT[C2R.kara].spots || []).filter(function (s) { return s.id === 'j6_kara_b4'; })[0];
+    if (sp && W.ryo && typeof walkTo === 'function' && Math.hypot(W.ryo.x - sp.at[0], W.ryo.y - sp.at[1]) > 40) { walkTo((sp.r[0] + sp.r[2]) / 2, (sp.r[1] + sp.r[3]) / 2, true); return; }
+    ACT.j6_kara_b4(); }); }
+  /* B4Q holds the queue time; Kaede's welcome callback fires it, any other line falls back to whenFree; a tap older than 20 s is dropped */
+  P6.b4Queue = function () { if (room() !== 'kara') return false; if (!B4Q) ev('world:s2p6:b4:queue'); B4Q = Date.now(); later(400, function () { if (B4Q) whenFree(function () { if (B4Q) b4Fire(); }); }); return true; };
+  P6.b4Q = function () { return B4Q; };
+  ACT.j6_kara_b4 = function () { if (busy()) { P6.b4Queue(); return true; } if (vipLive()) { enterRoom('karaV'); return true; } if (at('kara')) { enterRoom('karaV'); return true; } lockIn(1); talk(VO.b4Shut, function () { lockIn(0); }); return true; };
   ACT.j6_kara_sing = function () { return sing(); };
   ACT.j6_kara_vip = function () { if (busy()) return true; if (vipLive()) return true; lockIn(1); talk(VO.b4Empty, function () { lockIn(0); }); return true; };
   TALK.j6_kaede = function () { return ACT.j6_kara_desk(); };

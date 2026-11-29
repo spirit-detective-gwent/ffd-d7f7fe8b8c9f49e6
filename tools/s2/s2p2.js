@@ -224,9 +224,11 @@
   wireWho('nq_haru', 'nq_haru', 0.88, 'haru');
 
   /* ---------------- doors + rooms ---------------- */
-  var SHOP_AT = [4105, 3490], LOB_AT = [4481, 3490];
-  var SHOP_DOOR = { r: [4055, 3380, 4155, 3476], at: SHOP_AT, to: 'mshop', out: [SHOP_AT[0], SHOP_AT[1] + 24] };
-  var LOB_DOOR = { r: [4431, 3380, 4531, 3476], at: LOB_AT, to: 'mina', out: [LOB_AT[0], LOB_AT[1] + 24] };
+  /* v6.5.66 (t612u): Minato-sō is the ground floor of the east block (eastS, bottom wall y=3300), not a second building drawn over
+   * the sidewalk and the canal edge. Doors sit in that frontage like the other street doors (r up to 3300, stand on the sidewalk). */
+  var SHOP_AT = [4105, 3334], LOB_AT = [4481, 3334];
+  var SHOP_DOOR = { r: [4055, 3210, 4155, 3300], at: SHOP_AT, to: 'mshop', out: [SHOP_AT[0], SHOP_AT[1] + 14] };
+  var LOB_DOOR = { r: [4431, 3210, 4531, 3300], at: LOB_AT, to: 'mina', out: [LOB_AT[0], LOB_AT[1] + 14] };
   var RW = 1280, RH = 900;
   function roomDef(k, n, extra) {
     var id = 'c2_nq_' + k; C2R[k] = id;
@@ -256,8 +258,8 @@
     var surf0 = c2Surf;
     c2Surf = function (x, y) { var k = c2Room(); if (k === 'mina') return 'stone'; if (k === 'mshop') return 'concrete'; return surf0.apply(this, arguments); };
   }
-  INT.c2_town.spots.push({ id: 's2_e_mshop', r: SHOP_DOOR.r, at: SHOP_DOOR.at, face: 0, lab: 'Enter' });
-  INT.c2_town.spots.push({ id: 's2_e_mina', r: LOB_DOOR.r, at: LOB_DOOR.at, face: 0, lab: 'Enter' });
+  INT.c2_town.spots.push({ id: 's2_e_mshop', r: [4020, 3150, 4190, 3322], at: SHOP_DOOR.at, face: 3, lab: 'Enter' }); /* v6.5.66: the doors are on the building wall now; tap the shopfront (generous rect, no floating tag) */
+  INT.c2_town.spots.push({ id: 's2_e_mina', r: [4396, 3150, 4566, 3322], at: LOB_DOOR.at, face: 3, lab: 'Enter' });
   INT.c2_town.spots.push({ id: 's2_p2_flip', r: [2320, 3110, 2400, 3210], at: [2360, 3190], face: 1, lab: 'Talk' });
   if (typeof TRANS !== 'undefined') { TRANS.s2_e_mshop = 1; TRANS.s2_e_mina = 1; TRANS.s2_to_lobby = 1; TRANS.s2_to_shop = 1; }
   delete INT.c2_town.G;
@@ -274,7 +276,7 @@
       try { if (root.FFF_S2P && root.FFF_S2P.minaSouth) root.FFF_S2P.minaSouth(FAC.getContext('2d')); } catch (eF) { ev('world:s2p2:err:facade:' + (eF && eF.message)); }
     }
     FAC.className = 'nqprop'; FAC.id = 's2MinaSouth';
-    FAC.style.cssText = 'position:absolute;left:3760px;top:3280px;width:1140px;height:220px;z-index:' + (100 + 3300) + ';pointer-events:none';
+    FAC.style.cssText = 'position:absolute;left:3760px;top:3080px;width:1140px;height:220px;z-index:' + (100 + 3200) + ';pointer-events:none'; /* v6.5.66: on the eastS frontage (3080-3300), was 3280-3500 over the sidewalk */
     var host = null, sample = document.querySelector('#world .nqprop, #wimap .nqprop, .nqprop');
     if (sample && sample.parentNode) host = sample.parentNode;
     else host = document.getElementById('wisp') || document.getElementById('world') || document.getElementById('wimap');

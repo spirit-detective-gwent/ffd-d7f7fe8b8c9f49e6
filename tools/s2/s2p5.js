@@ -420,7 +420,10 @@
   function s2Tgt() {
     if (!p5Enter()) return null;
     if (qDone() || stg() === 'done') return null;
-    if (qOn() && !met()) return { x: DEPOT_AT[0], y: DEPOT_AT[1], lab: 'Yard gate', loc: 'Masa\u2019s Seal \u00b7 the yard', room: 'town' };
+    if (qOn() && !met()) {
+      if (inDepot()) return { x: 540, y: 590, lab: 'Masa', loc: 'Masa\u2019s Seal \u00b7 the yard', room: 'dyard' }; /* v6.5.67: inside the yard the pin is on Masa, not the town gate */
+      return { x: DEPOT_AT[0], y: DEPOT_AT[1], lab: 'Yard gate', loc: 'Masa\u2019s Seal \u00b7 the yard', room: 'town' };
+    }
     if (qOn() && met() && !won()) {
       if (inDepot()) return { x: 640, y: 620, lab: 'Lift shutter', loc: 'Masa\u2019s Seal \u00b7 the shutter', room: 'dshut' };
       return { x: DEPOT_AT[0], y: DEPOT_AT[1], lab: 'Lift shutter', loc: 'Masa\u2019s Seal \u00b7 the shutter', room: 'town' };

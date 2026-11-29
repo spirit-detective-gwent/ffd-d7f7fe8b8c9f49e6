@@ -125,7 +125,9 @@
   var GAR_AT = [4040, 3900];
   var AP_AT = [4220, 3880];
   var DEPOT_AT = [4300, 3720];
-  var GAR_DOOR = { r: [3920, 3840, 4160, 3960], at: GAR_AT, to: 'gar', out: [GAR_AT[0], GAR_AT[1] - 16] };
+  /* v6.5.67 (Erik t641u): tap-only. The rect is the garage front itself (all of it behind the rail, unwalkable), so walking along the flower strip
+   * never enters; a tap anywhere on the door walks Ryo to the lip ('at', on the strip) and in. */
+  var GAR_DOOR = { r: [3920, 3760, 4160, 3960], at: [4040, 3735], to: 'gar', out: [4040, 3700] };
   var AP_SPOT = { r: [4140, 3800, 4360, 3960], at: AP_AT };
   var RW = 1280, RH = 900;
   function roomDef(k, n, extra) {

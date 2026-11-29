@@ -179,3 +179,6 @@ _NqSys.path.insert(0, str(_NqP(__file__).resolve().parents[1] / 'nq'))
 import check_premark as _nqpm
 _nqpm.check(INDEX)
 print('ok: NQ second-guard pre-mark is absent')
+import check_v67 as _v67
+_v67.check(INDEX)
+print('ok: v6.5.67 street/door/pin/queue fixes are in the index')
