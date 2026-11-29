@@ -385,7 +385,7 @@
     c2ActC = function (k, a) {
       try {
         if (on()) {
-          if (a === 's2_e_gar') return act0.apply(this, arguments);
+          if (a === 's2_e_gar') { if (roomOpen()) c2Enter('gar'); return true; } /* v6566-rc: act0 had no s2_e_gar case, so the garage never opened */
           if (a === 's2_ap') { approachTalk(); return true; }
           if (a === 's2_talk_sada') { insideTalk(); return true; }
         }

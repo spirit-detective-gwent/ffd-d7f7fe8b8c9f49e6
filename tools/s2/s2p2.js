@@ -554,7 +554,7 @@
       try {
         if (out && on()) out = out.filter(function (t) {
           if (!t || !t.key) return true;
-          if (t.key.indexOf(':s2_e_mshop') >= 0 || t.key.indexOf(':s2_e_mina') >= 0) return punkAfterSeal();
+          if (t.key.indexOf(':s2_e_mshop') >= 0 || t.key.indexOf(':s2_e_mina') >= 0) return false; /* v6.5.66: no floating tag; the shopfront is the tap target */
           if (t.key.indexOf(':s2_p2_flip') >= 0) return wagaDone() && qOn() && (stg() === '' || stg() === 'open');
           if (t.key.indexOf(':s2_hase_shop') >= 0) return room() === 'mshop';
           if (t.key.indexOf(':s2_stair') >= 0 || t.key.indexOf(':s2_talk_') >= 0 || t.key.indexOf(':s2_to_') >= 0) return room() === 'mina' || room() === 'mshop';
@@ -569,7 +569,7 @@
     c2ActC = function (k, a) {
       try {
         if (on()) {
-          if (a === 's2_e_mshop' || a === 's2_e_mina') return act0.apply(this, arguments);
+          if (a === 's2_e_mshop' || a === 's2_e_mina') { if (roomOpen()) c2Enter(a === 's2_e_mshop' ? 'mshop' : 'mina'); return true; }
           if (a === 's2_p2_flip') { flipTalk(); return true; }
           if (a === 's2_to_lobby') { if (typeof c2Go === 'function') c2Go('mina', [200, 400, 1]); return true; }
           if (a === 's2_to_shop') { if (typeof c2Go === 'function') c2Go('mshop', [200, 400, 1]); return true; }
