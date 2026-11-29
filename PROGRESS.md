@@ -6,3 +6,11 @@ Wiring (PT_HAS / PT_PAINT tut1-3 -> stu_*) already exists from 7124070; no code 
 Scratch: /workspace/v6568/review_studentpics/work (ref/, raw/).
 ## Log
 - 15:40 worktree created; pipeline identified.
+- 15:45 9 painted busts generated (GenerateImage 3:4; refs saeki_calm, bully2_neutral/angry, saeki_beaten, masa_beaten + stu_*_fig sprites),
+  baked by tools/studentpics/bake.py (raws in /workspace/v6568/review_studentpics/work/raw, kept out of repo). Mori beaten wisps faded in bake.
+- 15:50 index.html: PT_FREED + ptSceneMood(): every tut1/2/3 scene line is after the spirit is knocked out ("The purple is gone from
+  their eyes"), so scene() shows the _beaten (freed) bust; versus/KO/codex keep the possessed neutral/angry busts. ptPreloadScene warms it.
+- 15:52 shoot.py: all 7 student lines (after x3, bond fierce/strategic/balanced) -> stu_*_beaten, names right, 0 page errors. Before = old chibi neutral.
+- 15:55 tests: check_premark ok, check_v67 ok, check_turn ok, test_portrait_identity 217/217, verify_wired PASS.
+- fps Front Gate (6 s windows): branch idle 59.8/60.1, dialog 60.2/60.1 (rerun 60.1/60.1, 60.1/59.9); live idle 60.1/59.9, dialog 60.1/60.1.
+- Previews: /workspace/v6568/review_studentpics/sheet_studentpics.png, dialogue/*.png
