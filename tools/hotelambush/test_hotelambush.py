@@ -1,0 +1,188 @@
+#!/workspace/pwenv/bin/python3
+"""v6.5.67 FFF_HA tests (Erik t781u / t783u): enemy count by Difficulty for every scripted Ch2 fight, hotel-door ambush (facing, back attack opener, no chain
+aggro), guard spacing along the Kitsune Hotel frontage, the freed woman's hint + the quest marker.
+usage: test_hotelambush.py [section ...]   (FFD_INDEX=... another index.html; PORT free)   sections: rule hotel wall space amb hint groups"""
+import asyncio, sys, json, os
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent)); import hz
+from hz import h, real_win, ST, SETUP, HOOK
+_src = open(str(hz.HP / 'test_hotelpull.py')).read()
+_ns = {'__name__': 'hp_defs', '__file__': str(hz.HP / 'test_hotelpull.py')}
+exec(_src[:_src.index('async def sec_hotel')].replace("sys.path.insert(0, str(Path(__file__).resolve().parent)); import h", "import h"), _ns)
+TAP, TOUCH, BATTLE, LOCK, HUD, wait_battle, settle, foes_js = [_ns[k] for k in ('TAP', 'TOUCH', 'BATTLE', 'LOCK', 'HUD', 'wait_battle', 'settle', 'foes_js')]
+OUT = os.environ.get('HZ_SHOTS', '/workspace/v6568/hotelambush_shots')
+FAIL = []
+def ok(name, cond, info=''):
+    print(('PASS ' if cond else 'FAIL ') + name + ('' if cond else '  ' + str(info)[:600]), flush=True)
+    if not cond: FAIL.append(name)
+DIFF = [('weak', 1), ('normal', 1), ('strong', 2), ('max', 3)]
+SETDIFF = "FFF_UI.ST.set.foeStr=%r; 1"
+async def boot(g, extra, x, y, foe='normal'):
+    await hz.boot(g, extra, x, y, foe=foe)
+async def in_battle(g): return await g.ev("document.getElementById('game').classList.contains('on')")
+async def engage(g, crew_re, how='tap'):
+    n0 = await g.ev("window.__ctxs.length")
+    r = await g.ev((TAP if how == 'tap' else TOUCH) % crew_re)
+    return r, await wait_battle(g, n0)
+async def one_fight(g, crew_re, how='tap', shot=None):
+    """engage the crew, report (battle foes, ctx) then win it through the real end path"""
+    r, st = await engage(g, crew_re, how)
+    if not st: return None
+    await g.wait(1500); bt = await g.ev(BATTLE); ctx = await g.ev("window.__ctxs.slice(-1)[0].ctx")
+    log = await g.ev("(document.getElementById('log')||{}).textContent||''")
+    if shot: await g.shot(shot, hush=False)
+    res = await real_win(g); await settle(g, 8)
+    for t in range(14):
+        lk = json.loads(await g.ev(LOCK))
+        if not (lk['busy'] or lk['cut'] or lk['dlg'] or lk['amb'] or lk['dgF']): break
+        await g.adv(4); await g.skipall(2); await g.wait(600)
+    return {'n': bt and bt['n'], 'ctx': ctx, 'log': log, 'res': res}
+
+async def sec_rule():
+    async with h.Game(out=OUT) as g:
+        await boot(g, ST['cold'], 1890, 1060)
+        for k, n in DIFF:
+            await g.ev(SETDIFF % k); v = await g.ev("FFF_HA.n()"); ok('rule: %s = %d enemy (%s)' % (k, n, v), v == n, v)
+        await g.ev(SETDIFF % 'max'); f = await g.ev("[FFF_HA.fit(['a']), FFF_HA.fit(['a','b']), FFF_HA.fit(['a','b','c','d'])]")
+        ok('rule: fit(): 1 -> 3, 2 -> 3, 4 -> 3 (%s)' % f, f == [['a','a','a'], ['a','b','b'], ['a','b','c']], f)
+        await g.ev(SETDIFF % 'normal'); f = await g.ev("[FFF_HA.fit(['a','b','c']), FFF_HA.fit(['a'])]"); ok('rule: normal fit (%s)' % f, f == [['a'], ['a']], f)
+
+async def sec_hotel():
+    """hotel door: Normal 1 / Stronger 2 / Strongest 3 per guard station; three stations finish the quest at every setting"""
+    for k, n in DIFF[1:]:
+        async with h.Game(out=OUT) as g:
+            await boot(g, ST['cold'], 1890, 1060, foe=k)
+            sizes = []
+            for i in range(3):
+                r = await one_fight(g, '/^nq_c\\d$/', 'tap', shot='hotel_%s_battle%d' % (k, i) if i == 0 else None)
+                ok('hotel/%s fight %d ran (%s)' % (k, i, r and r['res']), r is not None, r); 
+                if not r: break
+                sizes.append(r['n'])
+            ok('hotel/%s: every fight is %d enemy (%s)' % (k, n, sizes), sizes == [n, n, n], sizes)
+            c = await g.ev("[FFF_NQ.stg('cold'), c2S().q.cq2_nq_cold]")
+            ok('hotel/%s: three stations down = stage 3, quest on the desk step (%s)' % (k, c), c[0] == 3 and c[1] == 1, c)
+            left = await g.ev("(W.dgF||[]).filter(function(o){return /^nq_c/.test(o.crew)&&o.s&&o.s.el&&o.s.el.parentNode}).length")
+            ok('hotel/%s: no guard left standing (%d)' % (k, left), left == 0, left)
+
+async def sec_wall():
+    for k, n in DIFF[1:]:
+        async with h.Game(out=OUT) as g:
+            await boot(g, ST['paint'], 330, 1200, foe=k)
+            sizes = []
+            for i in range(3):
+                r = await one_fight(g, '/^nq_p\\d$/', 'touch')
+                if not r: ok('wall/%s fight %d ran' % (k, i), False); break
+                sizes.append(r['n'])
+            ok('wall/%s: three tag crews, %d enemy each (%s)' % (k, n, sizes), sizes == [n, n, n], sizes)
+
+async def sec_space():
+    async with h.Game(out=OUT) as g:
+        await boot(g, ST['cold'], 1890, 1060, foe='strong')
+        P = await g.ev("(W.dgF||[]).filter(function(o){return /^nq_c/.test(o.crew)}).map(function(o){return [o.crew,o.s.x,o.s.y]})")
+        by = {}
+        for c, x, y in P: by.setdefault(c, []).append(x)
+        ks = sorted(by); R = await g.ev("FFF_HP.TURN.R")
+        ok('space: three guard stations (%s)' % ks, ks == ['nq_c0', 'nq_c1', 'nq_c2'], ks)
+        gaps = [min(by[ks[i + 1]]) - max(by[ks[i]]) for i in range(2)]
+        ok('space: clear gap between neighbouring guards %s > turn radius %d (live was 88 at 2 per station)' % (gaps, R), all(x > R for x in gaps), gaps)
+        cent = [sum(by[k]) / len(by[k]) for k in ks]
+        ok('space: stations 200 px apart (%s, live 140)' % cent, all(abs((cent[i + 1] - cent[i]) - 200) < 4 for i in range(2)), cent)
+        ok('space: stations inside the hotel frontage x 1640..2140 (%s)' % P, all(1640 <= x <= 2140 for _, x, _ in P), P)
+        # strongest: 3 in the fight, pad men are stand-ins; a guard station's neighbours are never within earshot after the pull
+        await g.ev(SETDIFF % 'normal')
+        G = await g.ev("(function(){var m=FFF_NQ.P.HOTEL; return m})()")
+        ok('space: marker spots follow the stations (%s)' % G, [p[0] for p in G] == [1690, 1890, 2090], G)
+
+async def sec_amb():
+    """ambush design: from behind = back attack + the free first turn; from the front the guard turns; guards never pull each other"""
+    async with h.Game(out=OUT) as g:
+        await boot(g, ST['cold'], 1890, 1060, foe='normal')
+        # approach to crew nq_c1 from the front (south) and stand: the guard turns, only his crew
+        await g.ev("W.ryo.x=1890; W.ryo.y=1000; place(W.ryo,0); camera(true); 1"); await g.wait(2200)
+        t = await g.ev("(W.dgF||[]).filter(function(o){return /^nq_c/.test(o.crew)}).map(function(o){return [o.key, !!o.hpTurn, ambSide(o)]})")
+        ok('amb: standing in front, the near guard turns and the side test says front (%s)' % t, [x for x in t if x[0] == 'nq_c1_0'][0][1:] == [True, 'front'], t)
+        ok('amb: far stations stay at their post (no chain turn) (%s)' % t, not any(x[1] for x in t if not x[0].startswith('nq_c1')), t)
+        await g.shot('amb_front_turn', hush=False)
+        # leave: back to the post; then a real tap from behind
+        await g.ev("W.ryo.x=1890; W.ryo.y=700; place(W.ryo,0); camera(true); 1"); await g.wait(1500)
+        r = await one_fight(g, '/^nq_c\\d$/', 'tap', shot='amb_back_battle')
+        ok('amb: a hit from behind starts a 1-man fight with the free first turn (%s)' % (r and [r['n'], r['ctx'].get('freeOpen'), r['ctx'].get('dgks')]), r and r['n'] == 1 and r['ctx'].get('freeOpen') == 1, r)
+        ok('amb: the battle log shows "Drop on them" (free turn)', r and 'Drop on them' in r['log'], r and r['log'][-200:])
+        evs = await g.ev("window.__evs.filter(function(e){return /ha:back/.test(e)}).length")
+        ok('amb: back event logged (%d)' % evs, evs >= 1, evs)
+        others = await g.ev("(W.dgF||[]).filter(function(o){return /^nq_c/.test(o.crew)&&o.s&&o.s.el&&o.s.el.parentNode&&!o.gone}).map(function(o){return [o.key,!!o.hpTurn]})")
+        ok('amb: no chain aggro: the other stations are still standing, untouched (%s)' % others, len(others) == 2 and not any(x[1] for x in others), others)
+    # from the front by touch: no free turn
+    async with h.Game(out=OUT) as g:
+        await boot(g, ST['cold'], 1890, 1060, foe='normal')
+        r = await one_fight(g, '/^nq_c\\d$/', 'touch')
+        ok('amb: a front touch fight has NO free first turn (%s)' % (r and r['ctx'].get('freeOpen')), r and not r['ctx'].get('freeOpen'), r)
+
+async def sec_hint():
+    async with h.Game(out=OUT) as g:
+        await boot(g, ST['cold'], 1890, 1060, foe='normal')
+        await g.ev("window.__say=[]; var t0=talk; talk=function(l,cb){ try{ window.__say.push(JSON.stringify(l)) }catch(e){}; return t0.apply(this,arguments) }; var s0=say; say=function(l,cb){ try{ window.__say.push(JSON.stringify(l)) }catch(e){}; return s0.apply(this,arguments) }; 1")
+        for i in range(3):
+            r = await one_fight(g, '/^nq_c\\d$/', 'tap'); await g.adv(30); await g.wait(1500); await g.adv(30); await g.wait(2000); await g.adv(20)
+        say = await g.ev("window.__say")
+        txt = ' '.join(say)
+        ok('hint: the last freed woman sends Ryo into the hotel (clerk / front desk) (%d lines)' % len(say), 'clerk is still in there' in txt and 'go in and check' in txt, txt[-500:])
+        ok('hint: earlier guests point at the next crew and tell the player the guards watch the street', 'watching the street' in txt, txt[:300])
+        ok('hint: Aoi names the clerk inside', 'clerk is still inside' in txt, txt[-300:])
+        mk = await g.ev("(function(){ var t=FFF_NQ.tgt?FFF_NQ.tgt():null; return t&&[t.lab,t.x,t.y] })()")
+        ok('hint: the quest marker points at the Kitsune Hotel door (%s)' % mk, mk and mk[0] == 'Kitsune Hotel' and abs(mk[1] - 1890) < 5, mk)
+        await g.shot('hint_after', hush=False)
+
+COVER = "(function(grp,ctx){ var r=fight(grp,false,ctx); return 1 })"
+async def fight_count(g, grp, ctx, label, expect):
+    n0 = await g.ev("window.__ctxs.length")
+    await g.ev("(function(){ FFF_HA.last=null; fight(%s,false,%s); return 1 })()" % (json.dumps(grp), json.dumps(ctx)))
+    st = await wait_battle(g, n0)
+    if not st: ok(label + ' battle starts', False); return
+    await g.wait(1200); bt = await g.ev(BATTLE); last = await g.ev("FFF_HA.last"); jn = await g.ev("window.__ctxs.slice(-1)[0].ctx.joinIn")
+    ok('%s: %s enemy in the battle (got %s, last %s)' % (label, expect, bt and bt['n'], last), bt and bt['n'] == expect, [bt, last])
+    await real_win(g); await settle(g, 6)
+    await g.ev("W.dgFight=null; W.busy=false; W.cut=false; W.dlg=false; 1"); await g.hush()
+    return bt, jn
+
+async def sec_groups():
+    """the shared rule on every kind of scripted Ch2 fight (stand-ins for each encounter type), at all difficulties"""
+    for k, n in DIFF:
+        async with h.Game(out=OUT) as g:
+            await boot(g, ST['cold'], 1890, 1060, foe=k)
+            H, P, R, U = 'c2_hustler', 'c2_punk', 'c2_boso', 'c2_suit'
+            await fight_count(g, [H, H, H], {'dg': 'c2', 'dgk': 'n13cafe', 'n13': 1, 'n13cafe': 1}, 'groups/%s lookout cafe stand-ins [H,H,H]' % k, n)
+            await fight_count(g, [R, R, R], {'dg': 'c2', 'dgk': 's2_x_0', 'dgks': ['s2_x_0', 's2_x_1', 's2_x_2'], 's2k': 's2_x'}, 'groups/%s Wagashi clash [R,R,R]' % k, n)
+            r = await fight_count(g, [H, H], {'dg': 'c2', 'dgk': 'alley0', 'joinIn': {'id': P, 'round': 3, 'line': 'Punk Brawler'}}, 'groups/%s Lantern Alley pair + round-3 join' % k, n if n < 3 else 3)
+            ok('groups/%s: the round-3 extra is gone (count is exactly %d)' % (k, n), r and not r[1], r)
+            await fight_count(g, [P, H], {'dg': 'c2', 'dgk': 'pair'}, 'groups/%s mixed pair' % k, n if n < 3 else 3)
+            await fight_count(g, [U], {'dg': 'c2', 'dgk': 'solo'}, 'groups/%s a lone man stays 1 (duel by design)' % k, 1)
+            await fight_count(g, [R, R, R, R, R], {'dg': 'c2', 'dgk': 'p_g_x_0', 'dgks': ['p_g_x_%d' % i for i in range(5)]}, 'groups/%s 5-man base door group' % k, n)
+            await fight_count(g, ['nq_sada', R, R], {'dg': 'c2', 'dgk': 's2_ap_0', 's2ap': 1}, 'groups/%s named lieutenant + 2 stays 3' % k, 3)
+            await fight_count(g, ['c2_doorman', H, H], {'dg': 'c2', 'dgk': 'nq_d_0', 'nqk': 'nq_d'}, 'groups/%s Kaneda door crew stays 3' % k, 3)
+
+async def sec_pull():
+    """crew pulls (FFF_HP): a 4-man street crew is taken N men at a time, a 2-man crew on Strongest gets its third man"""
+    for k, n in DIFF[1:]:
+        async with h.Game(out=OUT) as g:
+            await boot(g, ST['west'] if 'west' in ST else "st.q.cq2_n_look=9; st.e.n13corner='dep'; st.e.nq={udon:1,won:{udon:1}};", 1760, 2120, foe=k)
+            sizes = []
+            for i in range(6):
+                if not await g.ev(foes_js('/^nq_w1$/')): break
+                r = await one_fight(g, '/^nq_w1$/', 'touch')
+                if not r: ok('pull/%s west w1 fight %d' % (k, i), False); break
+                sizes.append(r['n'])
+            exp = {'normal': [1, 1], 'strong': [2], 'max': [3]}[k]
+            ok('pull/%s: west street push of 2 men is fought as %s (%s)' % (k, exp, sizes), sizes == exp, sizes)
+
+SECS = {'rule': sec_rule, 'space': sec_space, 'hotel': sec_hotel, 'wall': sec_wall, 'amb': sec_amb, 'hint': sec_hint, 'groups': sec_groups, 'pull': sec_pull}
+async def main():
+    names = sys.argv[1:] or list(SECS)
+    for n in names:
+        print('== ' + n, flush=True)
+        try: await SECS[n]()
+        except Exception as e:
+            import traceback; traceback.print_exc(); ok(n + ' ran', False, repr(e))
+    print('RESULT', 'FAIL %d: %s' % (len(FAIL), FAIL) if FAIL else 'ALL PASS', flush=True)
+    sys.exit(1 if FAIL else 0)
+asyncio.run(main())
