@@ -181,19 +181,20 @@
     }
     return null;
   }
+  function deskAt() { try { var R0 = INT.c2_nq_hotel, sp = R0 && (R0.spots || []).filter(function (q) { return q.id === 'nq_hotel_desk'; })[0]; return sp && sp.at ? sp.at : null; } catch (e) { return null; } }
   function liftDesk(t) {
     if (!t || !t.key || !/:nq_hotel_desk$/.test(t.key)) return;
     var c = clerkSpr(); if (!c) return;
     var k = (c.k != null ? c.k : ((typeof C2K !== 'undefined' && C2K.nq_clerk) || 1.02));
     var sph = (typeof SPH === 'number' ? SPH : 86);
     var ny = c.y - sph * k - 8;
-    /* Visual only: sit the bubble over her head. Leave ax/ay at the desk Talk
-     * stand point ([640, 400]) so a tap from the counter is in range. Pointing
-     * range at the clerk (behind the desk) made tagIn fail and toast "Move closer". */
-    if (t.deskAt) { t.ax = t.deskAt[0]; t.ay = t.deskAt[1]; }
-    else t.deskAt = [t.ax, t.ay];
+    /* only the bubble moves up to her head; the use point stays where Ryo stands at the counter (the spot's 'at', in front of the desk).
+     * Anchoring it on her sprite (behind the counter) made a bubble tap say "Move closer" from the Talk spot. walkUp: a far tap walks there.
+     * Cherry-picked from v6567-elev bf9314b; no elevator sequence. */
+    var at = deskAt();
     if (t.x !== c.x || t.y !== ny) { t.x = c.x; t.y = ny; }
-    t.below = false;
+    if (at && (t.ax !== at[0] || t.ay !== at[1])) { t.ax = at[0]; t.ay = at[1]; }
+    t.below = false; t.walkUp = 1;
     t.obj = null;
   }
   if (typeof c2Tags === 'function') {
