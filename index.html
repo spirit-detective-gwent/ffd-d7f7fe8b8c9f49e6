@@ -53962,6 +53962,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   P6.restLeft = restLeft;
   function restFull() { var o = (typeof other === 'function' && SAVE.act) ? other(SAVE.act) : null, pc = o && SAVE.chars ? SAVE.chars[o] : null;
     return (SAVE.hp | 0) >= MAXHP && (SAVE.sp | 0) >= SPMAX && (!pc || ((pc.sp == null || (pc.sp | 0) >= SPMAX) && (pc.hp == null || (pc.hp | 0) >= MAXHP))); }
+  P6.restFull = restFull; /* FFF_HR.desk greys out Rent a room when both are already full (the export had gone missing) */
   function hotelRest(where) {
     if (busy()) return true;
     var left = restLeft(), poor = (SAVE.items | 0) < REST_PRICE, full = restFull();
