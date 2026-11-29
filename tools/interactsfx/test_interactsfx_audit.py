@@ -70,8 +70,10 @@ ok('audit: AUDIO exports interactSfx', 'interactSfx: interactSfx' in src)
 ok('audit: FFF_scheduleInteractCue defined', 'FFF_scheduleInteractCue' in src)
 ok('audit: FFF_INTERACT_SFX default hook present', 'FFF_INTERACT_SFX' in src)
 ok('audit: six named cue options', src.count("name: '") >= 6 or 'Door Creak' in src and 'Well Pebble' in src)
-for name in ('Door Creak', 'Well Pebble', 'Pipe Groan', 'Cave Drip', 'Floorboard', 'Rusty Latch'):
+for name in ('Door Creak', 'Well Pebble', 'Floorboard', 'Cave Drip', 'Rusty Latch', 'Wood Drawer'):
     ok('audit: cue named ' + name, name in src)
+ok('audit: cues are recorded mp3 samples', src.count('SUQz') >= 6 and 'FFF_preloadInteractCues' in src)
+ok('audit: no synth creak helper in cue module', 'Stick-slip wood scrape' not in src)
 
 # menu gate
 ok('audit: sentoClosedTalk exists', 'function sentoClosedTalk' in src)
