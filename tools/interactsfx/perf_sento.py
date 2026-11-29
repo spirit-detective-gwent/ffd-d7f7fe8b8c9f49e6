@@ -1,6 +1,7 @@
 #!/workspace/pwenv/bin/python3
-"""fps and heat at 1x and 4x CPU in the Kitsune-no-Yu base room (c2_sento), branch vs live.
-usage: perf_sento.py LIVE_TREE BRANCH_TREE [OUT.json] [reps]
+"""fps and heat at 1x and 4x CPU in Kitsune-no-Yu, branch vs live.
+usage: perf_sento.py LIVE_TREE BRANCH_TREE [OUT.json] [reps] [room]
+room is sento (default, main hall) or sentoU (staff side).
 Waits while load average is above 6. Reports fps and heat only."""
 import asyncio, sys, os, json, time, socket, functools, http.server, socketserver, threading
 from pathlib import Path
@@ -9,6 +10,11 @@ from playwright.async_api import async_playwright
 LIVE, BR = Path(sys.argv[1]), Path(sys.argv[2])
 OUT = Path(sys.argv[3] if len(sys.argv) > 3 else '/tmp/interactsfx_perf.json')
 REPS = int(sys.argv[4]) if len(sys.argv) > 4 else 2
+ROOM = sys.argv[5] if len(sys.argv) > 5 else 'sento'
+if ROOM not in ('sento', 'sentoU'):
+    raise SystemExit('room must be sento or sentoU, got %r' % ROOM)
+# stand still in the room being measured
+PLACE = 'W.ryo.x=1200;W.ryo.y=700;' if ROOM == 'sento' else 'W.ryo.x=1000;W.ryo.y=1000;'
 SAMPLER = "()=>{window.__ft=[];var l=performance.now();window.__run=true;(function f(t){if(!window.__run)return;window.__ft.push(t-l);l=t;requestAnimationFrame(f)})(l);}"
 SETUP = """(function(){
   SAVE.chapter=2; SAVE.ch1=1; SAVE.act='ryo';
@@ -18,11 +24,11 @@ SETUP = """(function(){
   S.e.baseOpen_bat=1; S.e.guardGone_sento=1; S.e.seal_sento=0;
   try{save()}catch(e){}
   try{W.fading=false;W.dlg=false;W.cut=false;W.busy=false;}catch(e2){}
-  try{ if(typeof c2Enter==='function') c2Enter('sento'); else intGo('c2_sento'); }catch(e3){ try{intGo('c2_sento')}catch(e4){} }
-  try{W.ryo.x=1200;W.ryo.y=700;W.path=[];W.ryo.v=0;if(typeof place==='function')place(W.ryo,0);}catch(e5){}
+  try{ if(typeof c2Enter==='function') c2Enter('%s'); else intGo('c2_%s'); }catch(e3){ try{intGo('c2_%s')}catch(e4){} }
+  try{%sW.path=[];W.ryo.v=0;if(typeof place==='function')place(W.ryo,0);}catch(e5){}
   try{AU&&AU.mute&&AU.mute()}catch(e6){}
   return (W.inside&&W.inside.id)|| (typeof c2Room==='function'&&c2Room()) || null;
-})()"""
+})()""" % (ROOM, ROOM, ROOM, PLACE)
 SK = """()=>{var b=[...document.querySelectorAll('button')].filter(e=>/^Skip/.test((e.textContent||'').trim())&&e.offsetParent!==null);if(!b.length)return null;var r=b[0].getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}"""
 
 class TS(socketserver.ThreadingTCPServer):

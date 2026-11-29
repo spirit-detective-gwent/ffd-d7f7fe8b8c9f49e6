@@ -69,10 +69,10 @@ ok('audit: encounter/ambush still play cutin', any(p['fn'] in ('encounter', 'amb
 ok('audit: AUDIO exports interactSfx', 'interactSfx: interactSfx' in src)
 ok('audit: FFF_scheduleInteractCue defined', 'FFF_scheduleInteractCue' in src)
 ok('audit: FFF_INTERACT_SFX default hook present', 'FFF_INTERACT_SFX' in src)
-ok('audit: six named cue options', src.count("name: '") >= 6 or 'Door Creak' in src and 'Well Pebble' in src)
-for name in ('Door Creak', 'Well Pebble', 'Floorboard', 'Cave Drip', 'Rusty Latch', 'Wood Drawer'):
-    ok('audit: cue named ' + name, name in src)
-ok('audit: cues are recorded mp3 samples', src.count('SUQz') >= 6 and 'FFF_preloadInteractCues' in src)
+ok('audit: default cue is Echo Footstep', 'Echo Footstep' in src)
+ok('audit: only one named inspect cue', src.count("name: 'Echo Footstep'") == 1)
+ok('audit: cues are recorded mp3 samples', src.count('SUQz') >= 1 and 'FFF_preloadInteractCues' in src)
+ok('audit: unused round-3 candidate names not embedded', 'Wood Drawer' not in src and 'A recorded wooden door easing open' not in src)
 ok('audit: no synth creak helper in cue module', 'Stick-slip wood scrape' not in src)
 
 # menu gate

@@ -149,7 +149,7 @@ async def main():
         api = await ev(pg, "[typeof AUDIO.interactSfx, window.FFF_INTERACT_SFX||1, (window.FFF_INTERACT_SFX_INFO||[]).map(function(x){return x.id+':'+x.name}), typeof FFF_scheduleInteractCue]")
         ok('api: interactSfx is a function', isinstance(api, list) and api[0]=='function', api)
         ok('api: default cue id is 1', isinstance(api, list) and api[1]==1, api)
-        ok('api: six named options', isinstance(api, list) and len(api[2] or [])==6, api)
+        ok('api: default cue is Echo Footstep', isinstance(api, list) and api[2]==['1:Echo Footstep'], api)
 
         # menu closed before seal
         await ev(pg, HUSH)
@@ -173,14 +173,15 @@ async def main():
         ok('lore: overlay appears', ov is True, ov)
         ok('lore: interactSfx fired', 'interactSfx' in names, plays)
         ok('lore: cutin was not played', 'cutin' not in [p.get('n') for p in (plays or []) if isinstance(p, dict)], plays)
-        # switch id 3
+        # default (and only) cue is Echo Footstep, id 1
         await ev(pg, HUSH)
-        await ev(pg, "window.__plays=[]; window.FFF_INTERACT_SFX=3;1")
+        await ev(pg, "window.__plays=[];1")
         await ev(pg, "c2Act('nq_lore_photo');1")
         await pg.wait_for_timeout(400)
-        plays3 = await ev(pg, "window.__plays")
-        ids = [p.get('id') for p in (plays3 or []) if isinstance(p, dict) and p.get('fn')=='interactSfx']
-        ok('lore: FFF_INTERACT_SFX=3 selects cue 3', 3 in ids or (await ev(pg, "window._fffInteractLast"))==3, plays3)
+        plays2 = await ev(pg, "window.__plays")
+        ids = [p.get('id') for p in (plays2 or []) if isinstance(p, dict) and p.get('fn')=='interactSfx']
+        last = await ev(pg, "window._fffInteractLast")
+        ok('lore: inspect uses Echo Footstep (id 1)', 1 in ids or last==1, {'ids':ids,'last':last,'plays':plays2})
 
         # after seal, menu opens (loreLook queues talk at 1100ms — wait it out, then hush)
         await pg.wait_for_timeout(1400)
