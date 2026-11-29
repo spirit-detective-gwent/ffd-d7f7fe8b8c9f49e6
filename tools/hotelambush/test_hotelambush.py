@@ -130,7 +130,7 @@ async def sec_hint():
             print('HINTSTATE', i, await g.ev("JSON.stringify([FFF_NQ.stg('cold'), (W.dgF||[]).filter(function(o){return /^nq_c/.test(o.crew)}).map(function(o){return o.key})])"))
             for k in range(8 if i < 2 else 30):
                 await g.adv(10); await g.wait(500)
-                if i == 2 and 'clerk is still' in ' '.join(await g.ev("window.__say")): break
+                if i == 2 and 'clerk is still inside' in ' '.join(await g.ev("window.__say")): break
         print('HINTEVS', await g.ev("JSON.stringify(window.__evs.filter(function(e){return /nq:thx|nq:st|err/.test(e)}).slice(-14))"))
         _t = ' '.join(await g.ev("window.__say")).replace('\u2060','')
         print('HINTTHANKS', [k for k in ['just wanted my key','door fee','tell the desk','more of them down','One more crew left','clerk is still'] if k in _t])
@@ -205,6 +205,7 @@ def sec_doorlines():
         j = blk.index(path + ':'); seg = blk[j:blk.index('],', blk.index('[[', j)) + 2] if False else blk[j:j + 400].split('\n')[0]
         ok('doorlines/%s: path block is non-empty and every Aoi/Ryo reply reads after Kaneda (%s)' % (path, seg[:90]), "['ryo'" in seg or "['aoi'" in seg, seg)
 
+DOORHP = {}
 async def sec_door():
     """Kaneda's door trio (Erik t803u): no lone guard outside during the stealth part, all three come out together, Kaneda has mini-boss HP, guards scale by Difficulty"""
     async with h.Game(out=OUT) as g:
@@ -235,10 +236,11 @@ async def sec_door():
             bt = await g.ev("(function(){var b=FFF_UI.ST.b; return b&&b.grp&&b.grp.map(function(s){return [s.ch, s.hp, s.max]})})()")
             ok('door/%s: trio fight has both guards present (3 foes, count rule leaves a named lieutenant group alone) (%s)' % (k, bt), bt and len(bt) == 3 and bt[0][0].startswith('c2_doorman'), bt)
             hp = [x[1] for x in bt] if bt else None
+            DOORHP[k] = hp
             ok('door/%s: HP Kaneda/guards = %s (got %s; was 6/6/6)' % (k, hk, hp), hp == hk, hp)
             ok('door/%s: Kaneda is a real mini-boss (>= 35), more than 3x the old 6' % k, hp and hp[0] >= 35, hp)
             tot = sum(hp) if hp else 0
-            ok('door/%s: winnable: total foe HP %d <= the Ch2 lieutenant precedent (Kaji 44 + boso 38 = 82)' % (k, tot), 0 < tot <= 82, tot)
+            ok('door/%s: winnable: total foe HP %d <= the Ch2 lieutenant precedent (Kaji 44 + boso 38 = 82; max here is 76)' % (k, tot), 0 < tot <= 82, tot)
             await g.shot('door_trio_battle_%s' % k, hush=False)
             await real_win(g); await settle(g, 6)
             for i in range(20):
@@ -250,6 +252,11 @@ async def sec_door():
             ok('door/%s: no "boiler room" / "where the seal is" in any line played' % k, 'boiler room' not in say.lower() and 'where the seal is' not in say.lower(), say[-400:])
             c = await g.ev("[c2S().q.cq2_nq_door, c2S().qa, !!c2S().e.guardGone_sento]")
             ok('door/%s: win opens the door as before (%s)' % (k, c), c[2] is True, c)
+    d = DOORHP
+    if all(d.get(k) for k in ('weak', 'normal', 'strong', 'max')):
+        ok('door: Kaneda HP scales weak < normal < strong < strongest (%s)' % [d[k][0] for k in ('weak', 'normal', 'strong', 'max')], d['weak'][0] < d['normal'][0] < d['strong'][0] < d['max'][0], d)
+        ok('door: sidekick HP scales weak < normal < strong < strongest (%s)' % [d[k][1] for k in ('weak', 'normal', 'strong', 'max')], d['weak'][1] < d['normal'][1] < d['strong'][1] < d['max'][1], d)
+        ok('door: Normal matches the GGD-140 table (lieutenant L5 40, trio man 12) (%s)' % d['normal'], d['normal'] == [40, 12, 12], d['normal'])
 
 SECS = {'doorlines': lambda: asyncio.sleep(0) if sec_doorlines() is None else None, 'door': sec_door, 'rule': sec_rule, 'space': sec_space, 'hotel': sec_hotel, 'wall': sec_wall, 'amb': sec_amb, 'hint': sec_hint, 'groups': sec_groups, 'pull': sec_pull}
 async def main():
