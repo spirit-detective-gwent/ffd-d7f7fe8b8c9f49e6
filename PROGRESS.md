@@ -21,4 +21,7 @@ Rendered with the same synth via OfflineAudioContext to `/workspace/v6568/review
 - `verify_wired` PASS (from /workspace/v6560-review/portraits).
 - `tools/yk/ch_smoke.py` PASS.
 - Review cues rendered to `/workspace/v6568/review_interactsfx/` (wav + mp3, same OfflineAudioContext synth).
-- Perf vs live in c2_sento: pending.
+- Perf vs live in c2_sento (2 reps, reported as fps/heat only):
+  - 1x: branch 59.8 fps, heat 20.6 (live 59.9 / 21.0; dF -0.1, dH -0.4)
+  - 4x: branch 57.5 fps, heat 65.0 (live 55.7 / 71.3; dF +1.8, dH -6.3)
+  - 4x fps 55+ and heat vs live <= +5: pass.
