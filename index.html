@@ -10638,7 +10638,7 @@ function build() {
   var gd = WD.doors.find(function (d) { return d.boss; }); W.gouki = (function () { /* v4.54/v4.64: cel Gouki — hidden outdoors until beaten (fight only inside gym base); kneeling rematch after */ var s = sprite('gouki_cw', false, 1); frameBg(s.el, 'gouki_cw', 2, 0, SPW, SPH); s.el.dataset.cel = 1; s.bw = undefined; s.el.classList.add('boss', 'mbmodel'); s.el.dataset.who = 'gouki'; s.x = gd.x; s.y = gd.y - 42; place(s, 0); s.el.style.display = 'none'; return s; })();
   W.minis = MINIS.map(function (m) { var s = mbSprite(m.id); s.el.classList.add('boss', 'mini'); s.el.dataset.mb = m.id; s.x = m.x; s.y = m.y; place(s, 0); return s; }); // v4.3
   landmarks(); rain();
-  view.addEventListener('pointerdown', stickDown); view.addEventListener('pointermove', stickMove); view.addEventListener('pointerup', stickUp); view.addEventListener('pointercancel', stickUp); view.addEventListener('lostpointercapture', function (e) { zmUp(e); if (W.stk && W.stk.id === e.pointerId) stickUp({ pointerId: e.pointerId, type: 'pointercancel' }); }); /* v4.13: never leave a thumb stuck */ keysOn(); // v4.12: floating stick (default) or the v4.11 tap controls
+  view.addEventListener('pointerdown', stickDown); view.addEventListener('pointermove', stickMove); view.addEventListener('pointerup', stickUp); view.addEventListener('pointercancel', stickUp); view.addEventListener('lostpointercapture', function (e) { if (W.stk && W.stk.id === e.pointerId) stickUp({ pointerId: e.pointerId, type: 'pointercancel' }); }); /* v4.13: never leave a thumb stuck */ keysOn(); // v4.12: floating stick (default) or the v4.11 tap controls
   $('#wMenu').onclick = function (e) { e.stopPropagation(); AU.play('ui_sel'); pause(); };
   if ($('#wSwap')) { $('#wSwap').onclick = function (e) { e.stopPropagation(); swapTap(); }; $('#wSwap').addEventListener('pointerdown', function (e) { e.stopPropagation(); }); } // v4.31 one-tap switch, next to the menu button
   /* v4.10.2: the map shortcut icon is gone; the menu opens on the Map tab */
@@ -10775,33 +10775,15 @@ function camera(force) {
   else { W.camRest = 0; if (force) { W.cam.x = tx; W.cam.y = ty; } else { W.cam.x += dx * 0.15; W.cam.y += dy * 0.15; } map.style.transform = 'translate3d(' + (-W.cam.x * S).toFixed(1) + 'px,' + (-W.cam.y * S).toFixed(1) + 'px,0) scale(' + S + ')'; }
   tiles(cw, chh);
 }
-/* v6564-gangcam: walking-map two-finger pinch zoom. W.zoom is the player's
- * scale (0.85..1.15). Fight / cut / boss / dialogue / menus lock to 1 and
- * the existing camera() tick eases W.zoomShow back. No new rAF loop. */
-var ZM = { min: 0.85, max: 1.15, slop: 16, pts: {}, d0: 0, z0: 1, pinching: 0, maxMove: 0, pair: 0, didPinch: 0, lastTap: 0 };
-function zoomLocked() {
-  if (!W.on) return true;
-  if (W.cut || W.dlg || W.scr || W.paused || W.fading || W.runUp) return true;
-  if (W.libCamHold || W.bossCamHold) return true;
-  try { if (root.FFF_SCAM && FFF_SCAM.st && (FFF_SCAM.st.on || FFF_SCAM.st.boss)) return true; } catch (eL) {}
-  if (W.ambSg) return true;
-  var wd = document.getElementById('world');
-  if (wd && wd.classList.contains('behind')) return true;
-  try { if (typeof ST !== 'undefined' && ST && ST.inWorld === false) return true; } catch (eS) {}
-  var ids = ['wpause', 'wenh', 'wbag', 'wdlg', 'wintro'], i, el;
-  for (i = 0; i < ids.length; i++) { el = document.getElementById(ids[i]); if (el && el.classList.contains('on')) return true; }
-  return false;
-}
+/* v6568-nopinch: the player's two-finger pinch zoom (v6564-gangcam) is removed.
+ * The walking map always sits at the default scale W.Sbase; W.zoom is pinned
+ * to 1 and never saved, so no leftover zoom can come back. Cutscene, boss,
+ * Archive and encounter zooms are untouched (they drive #wv or W.S directly). */
 function applyCamS() {
   if (W.libCamHold || W.bossCamHold) return;
   if (W.Sbase == null) return;
-  if (W.zoom == null) W.zoom = 1;
-  var target = zoomLocked() ? 1 : W.zoom, cur = (W.zoomShow == null ? 1 : W.zoomShow), S;
-  if (ZM && ZM.pinching) cur = W.zoom;
-  else if (Math.abs(cur - target) < 0.002) cur = target;
-  else cur += (target - cur) * 0.18;
-  W.zoomShow = cur;
-  S = W.Sbase * cur;
+  W.zoom = 1; W.zoomShow = 1;
+  var S = W.Sbase;
   if (W.S !== S) { W.S = S; W.camRest = 0; if (W.inside) W.inside.hb = null; }
 }
 function camAtS(x, y, S) {
@@ -10816,7 +10798,7 @@ function camAtS(x, y, S) {
   return [tx, ty, cw, chh];
 }
 function wideRect(padx, pady) {
-  var Sb = W.Sbase != null ? W.Sbase : (W.S || 1), S = Sb * ZM.min, r = W.ryo || { x: 0, y: 0 }, t = camAtS(r.x, r.y, S);
+  var Sb = W.Sbase != null ? W.Sbase : (W.S || 1), S = Sb, r = W.ryo || { x: 0, y: 0 }, t = camAtS(r.x, r.y, S);
   padx = padx || 0; pady = pady || 0;
   return [t[0] - padx, t[1] - pady, t[0] + t[2] + padx, t[1] + t[3] + pady];
 }
@@ -10827,68 +10809,8 @@ function visSpawn(x, y, m) {
 }
 function wideCam(m) { return wideRect(m || 0, m || 0); }
 function widePad() {
-  var Sb = W.Sbase != null ? W.Sbase : (W.S || 1), cw0 = W.vw / Sb, ch0 = W.vh / Sb, cw = W.vw / (Sb * ZM.min), ch = W.vh / (Sb * ZM.min);
+  var Sb = W.Sbase != null ? W.Sbase : (W.S || 1), cw0 = W.vw / Sb, ch0 = W.vh / Sb, cw = cw0, ch = ch0;
   return { x: (cw - cw0) / 2, y: Math.max((ch - ch0) * 0.55, (ch - ch0) * 0.45) };
-}
-function zmIds() { var a = [], id; for (id in ZM.pts) if (Object.prototype.hasOwnProperty.call(ZM.pts, id)) a.push(+id); return a; }
-function zmDist() { var ids = zmIds(); if (ids.length < 2) return 0; var a = ZM.pts[ids[0]], b = ZM.pts[ids[1]]; return Math.hypot(a.x - b.x, a.y - b.y); }
-function zmHud(e) {
-  var t = e && e.target;
-  if (!t || !t.closest) return false;
-  return !!t.closest('#wMenu,#wSwap,#wdrink,#wstat,#whud,#wpause,#wdlg,#wenh,#wbag,#wtags,button,.wtag,#wstick,#wmapbtn');
-}
-function zmDown(e) {
-  if (e.pointerType === 'mouse' && !root.FFF_ZOOM_MOUSE) return false;
-  if (zmHud(e)) return false;
-  ZM.pts[e.pointerId] = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now() };
-  if (zmIds().length >= 2) {
-    if (W.stk) W.stk.lock = true;
-    ZM.d0 = zmDist(); ZM.z0 = (W.zoom == null ? 1 : W.zoom); ZM.pinching = 0; ZM.maxMove = 0; ZM.pair = 1;
-    try { view.setPointerCapture(e.pointerId); } catch (eC) {}
-    ev('world:zoom:pinch:start');
-    return true;
-  }
-  return false;
-}
-function zmMove(e) {
-  var p = ZM.pts[e.pointerId], d, z, moved;
-  if (!p) return false;
-  p.x = e.clientX; p.y = e.clientY;
-  moved = Math.hypot(p.x - p.sx, p.y - p.sy);
-  if (moved > ZM.maxMove) ZM.maxMove = moved;
-  if (zmIds().length < 2) return false;
-  if (zoomLocked()) return true;
-  d = zmDist();
-  if (!ZM.pinching) {
-    if (Math.abs(d - ZM.d0) < ZM.slop) return true;
-    ZM.pinching = 1; ZM.didPinch = 1;
-    ev('world:zoom:pinch');
-    if (W.stk) stickEnd();
-  }
-  if (!ZM.d0) return true;
-  z = Math.max(ZM.min, Math.min(ZM.max, ZM.z0 * (d / ZM.d0)));
-  if (z !== W.zoom) { W.zoom = z; W.zoomShow = z; applyCamS(); camera(true); ev('world:zoom:' + (Math.round(z * 1000) / 1000)); }
-  return true;
-}
-function zmUp(e) {
-  var p = ZM.pts[e.pointerId], n, now, pair, did;
-  if (!p) return false;
-  delete ZM.pts[e.pointerId];
-  n = zmIds().length;
-  if (n < 2) ZM.pinching = 0;
-  if (n === 0) {
-    pair = ZM.pair; did = ZM.didPinch; ZM.pair = 0; ZM.didPinch = 0;
-    if (W.stk && W.stk.lock) stickEnd();
-    if (pair && !did && ZM.maxMove < 16) {
-      now = performance.now();
-      if (now - ZM.lastTap < 450 && !zoomLocked()) {
-        ZM.lastTap = 0; W.zoom = 1; ev('world:zoom:reset');
-      } else ZM.lastTap = now;
-    }
-    ZM.maxMove = 0;
-    return !!(pair || did);
-  }
-  return !!(ZM.pair || ZM.didPinch || ZM.pinching);
 }
 function tiles(cw, chh) { // lazily add the 720 px map tiles around the view
   if (W.inside) { if (INT[W.inside.id] && INT[W.inside.id].tiles) c2Tiles(cw, chh); return; } var T = WD.tile, m = 300;
@@ -11057,7 +10979,6 @@ function sLock(on, why) { var was = W.scr | 0; W.scr = Math.max(0, was + (on ? 1
   if (on) { W.path = []; W.arrive = null; W.run = false; W.ryo.v = 0; W.stv = null; if (W.stk) stickEnd(); }
   if (!was && W.scr) ev('world:input:lock:' + why); else if (was && !W.scr) ev('world:input:free:' + why); }
 function stickDown(e) {
-  if (zmDown(e)) return;
   if (ctlMode() !== 'stick' || (e.pointerType === 'mouse' && !root.FFF_STICK_MOUSE) || !stickFree()) return onTap(e);
   if (W.stk && !(e.isPrimary && W.stk.id !== e.pointerId)) return; // one thumb steers; a second finger is ignored (v4.13: a new first finger replaces a stuck one whose release was lost)
   if (W.stk) stickEnd();
@@ -11065,14 +10986,14 @@ function stickDown(e) {
   try { view.setPointerCapture(e.pointerId); } catch (er) {}
   var s = stickEl(); s.style.left = e.clientX + 'px'; s.style.top = e.clientY + 'px'; s.firstChild.style.transform = ''; s.className = 'pre';
 }
-function stickMove(e) { if (zmMove(e)) return; var k = W.stk; if (!k || e.pointerId !== k.id) return; k.x = e.clientX; k.y = e.clientY;
+function stickMove(e) { var k = W.stk; if (!k || e.pointerId !== k.id) return; k.x = e.clientX; k.y = e.clientY;
   var dx = k.x - k.sx, dy = k.y - k.sy, d = Math.hypot(dx, dy);
   if (!k.on && d > STK.TAP) { if (!stickFree()) return; k.on = true; W.path = []; W.arrive = null; stickEl().className = 'on'; ev('world:stick:on'); }
   if (!k.on) return;
   if (d > STK.R) { k.sx = k.x - dx / d * STK.R; k.sy = k.y - dy / d * STK.R; dx = k.x - k.sx; dy = k.y - k.sy; d = STK.R; } // the base trails the thumb
   var s = stickEl(); s.style.left = k.sx.toFixed(1) + 'px'; s.style.top = k.sy.toFixed(1) + 'px'; s.firstChild.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
 }
-function stickUp(e) { if (zmUp(e)) return; var k = W.stk; if (!k || e.pointerId !== k.id) return; stickEnd();
+function stickUp(e) { var k = W.stk; if (!k || e.pointerId !== k.id) return; stickEnd();
   if (!k.on && e.type === 'pointerup' && performance.now() - k.t < 500) onTap({ clientX: k.sx, clientY: k.sy }); // a plain tap
   else if (k.on) ev('world:stick:off'); }
 function stickEnd() { W.stk = null; var s = $('#wstick'); if (s) s.className = ''; }
@@ -12022,9 +11943,8 @@ function nearSafe(x, y) { // no fights right at the infirmary, nor for a few sec
  * charge, so you can dodge one you spot early; they give up beyond SP.giveUp px. */
 var HOMES = (WD.homes || []).slice(); (WD.patrols || []).forEach(function (b) { (b.pts || []).forEach(function (pt) { if (!HOMES.some(function (h) { return Math.hypot(h[0] - pt[0], h[1] - pt[1]) < 150; })) HOMES.push(pt.slice()); }); }); /* v4.29: the authored beats' corners */
 function visible(x, y, m) { var cw = W.vw / W.S, ch = W.vh / W.S; return x > W.cam.x - m && x < W.cam.x + cw + m && y > W.cam.y - m && y < W.cam.y + ch + m; }
-root.FFF_ZOOM = { min: ZM.min, max: ZM.max, get: function () { return W.zoom == null ? 1 : W.zoom; }, show: function () { return W.zoomShow == null ? 1 : W.zoomShow; },
-  set: function (z) { W.zoom = Math.max(ZM.min, Math.min(ZM.max, z)); W.zoomShow = W.zoom; applyCamS(); if (W.ryo) camera(true); },
-  locked: zoomLocked, visSpawn: visSpawn, wideCam: wideCam, widePad: widePad, apply: applyCamS };
+root.FFF_ZOOM = { min: 1, max: 1, get: function () { return 1; }, show: function () { return 1; }, /* v6568-nopinch: fixed default zoom */
+  set: function () { applyCamS(); if (W.ryo) camera(true); }, locked: function () { return true; }, visSpawn: visSpawn, wideCam: wideCam, widePad: widePad, apply: applyCamS };
 function sprCull(s, m) { /* v6.5.18: hide offscreen sprites so they do not composite or paint */
   if (!s || !s.el) return false;
   var on = visible(s.x, s.y, m == null ? 160 : m);
