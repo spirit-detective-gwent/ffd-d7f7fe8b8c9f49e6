@@ -1,0 +1,5 @@
+grounds {'fps1': 58.6, 'fps4': 50.7, 'heat4': 92.0}
+battle1 {'fps1': 60.0, 'fps4': 60.0, 'heat4': 69.2}
+battle3 {'fps1': 59.8, 'fps4': 56.3, 'heat4': 75.9}
+gouki {'fps1': 60.0, 'fps4': 59.8, 'heat4': 83.3}
+RES {"label": "live", "grounds": {"fps1": 58.6, "fps4": 50.7, "heat4": 92.0}, "heap0": 50.33, "battle1_icons": 1, "battle1": {"fps1": 60.0, "fps4": 60.0, "heat4": 69.2}, "battle1_heap": 49.87, "battle3_icons": 4, "battle3": {"fps1": 59.8, "fps4": 56.3, "heat4": 75.9}, "battle3_heap": 49.86, "gouki_icons": 6, "gouki": {"fps1": 60.0, "fps4": 59.8, "heat4": 83.3}, "gouki_heap": 49.93}
