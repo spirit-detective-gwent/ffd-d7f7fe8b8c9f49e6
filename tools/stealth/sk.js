@@ -17,7 +17,7 @@
   /* ---- the posts: crew key -> one post per man (index = the man's key suffix) ---- */
   var P = SK.P = {
     n13_look: [{ x: 770, y: 3350, fa: S_, pose: 'smoke' }, { x: 880, y: 3386, fa: E_, walk: [[880, 3386], [1010, 3386]] }, { x: 1175, y: 3360, fa: E_, pose: 'music' }],
-    nq_w1: [{ x: 1678, y: 2134, fa: N_, pose: 'phone' }, { x: 1912, y: 2215, fa: S_, pose: 'smoke' }],
+    nq_w1: [{ x: 1712, y: 2150, fa: N_, pose: 'phone' }, { x: 1912, y: 2215, fa: S_, pose: 'smoke' }],
     nq_w2: [{ x: 1674, y: 2330, fa: S_, pose: 'snack' }, { x: 1735, y: 2440, fa: E_, walk: [[1735, 2440], [1850, 2440]] }, { x: 1912, y: 2392, fa: N_, pose: 'music' }],
     nq_c0: [{ x: 1700, y: 905, fa: S_, pose: 'smoke' }, { x: 1690, y: 1025, fa: N_, pose: 'phone' }],
     nq_c1: [{ x: 1805, y: 900, fa: S_, pose: 'snack' }, { x: 1960, y: 1025, fa: N_, pose: 'music' }],
@@ -116,6 +116,8 @@
     if (!SK.said) { SK.said = 1; try { comment([['aoi', 'He saw us. Just him, then. The others haven\u2019t looked up.']]); } catch (e) {} } }
   function goSpot(f) { if (busyW() || !live(f)) return; f.skGoT = 0; f.skGo = 1; var ok = false; try { ok = c2v2Go(f, 'spot'); } catch (e) { ev('world:sk:err:go:' + (e && e.message)); } f.skGo = 0; if (!ok) f.skGoT = now() + 300; else ev('world:sk:fight:front:' + f.key); }
   function backHit(f) { if (busyW()) return; if (typeof ambCtxOk === 'function' && !ambCtxOk(f)) return; SK.backs++; ev('world:sk:back:' + f.key); W.path = []; try { ambStrike(f, 'tap', 'back'); } catch (e) { ev('world:sk:err:back:' + (e && e.message)); } }
+  /* a run-in or tap from the front on a post is not an opener: he saw you coming, so it is the head-on fight */
+  var ask0 = ambStrike; ambStrike = function (q, via, sd) { try { if (q && q.skPost && !q.skGo && (q.skSpot || (sd || ambSide(q)) === 'front')) { W.path = []; W.ambT = null; if (!q.skSpot) { ev('world:sk:front:' + via + ':' + q.key); spot(q, via); } return; } } catch (e) {} return ask0.apply(this, arguments); };
   SK.spot = spot;
   /* ---- the glance: every few seconds he looks round (pose pauses, cone widens and swings) ---- */
   function glance(f, t) { var G = f.skG, p = f.skPost; if (p.walk || f.skSpot) return;
@@ -150,6 +152,9 @@
       if (f.skSpot) { if (f.skGoT && t >= f.skGoT) goSpot(f); return; }
       if (fz || t < calmT || !r || (typeof QSimm === 'function' && QSimm())) { f.skM = Math.max(0, f.skM - step); return; }
       var d = Math.hypot(r.x - f.s.x, r.y - f.s.y), seen = inCone(f), sg = sight(f);
+      if (SK.dbg) SK.dbg.push([f.key, Math.round(t), Math.round(d), seen ? 1 : 0, Math.round(f.skM * 100), Math.round(r.x), Math.round(r.y), Math.round(look(f) * 100) / 100]);
+      if (seen && d < sg.r * 0.5 && !W.hid) f.skFr = t; /* in his face: he has seen you, even if you slip past */
+      if (f.skFr && t - f.skFr < 700 && d < sg.r * 0.6) { spot(f, 'face'); return; }
       if (d < V.touch) { if (seen) spot(f, 'touch'); else backHit(f); return; }
       if (seen && d < sg.r && !W.hid) { f.skM += step * (d < sg.r * 0.55 ? 1.8 : 1); if (f.skM > 0.2 && !f.skQ) { f.skQ = 1; bub(f, '?'); ev('world:sk:notice:' + f.key); } if (f.skM >= V.spot) spot(f); }
       else { f.skM = Math.max(0, f.skM - step * 0.7); if (!f.skM) f.skQ = 0; }

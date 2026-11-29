@@ -6,8 +6,15 @@ No bump, no push.
 - Flip (Nails' lieutenant) gives the tip line.
 ## Status
 - [x] worktree + crewpose merge
-- [ ] scout/before stills
-- [ ] FFF_SK module: posts, facing cone, spot/ambush, no chain aggro, poses
-- [ ] Flip tip line
-- [ ] crew smoke on ~1/3 lean posts
-- [ ] tests, verify_wired, ch_smoke, perf, media
+- [x] scout/before stills (stealth_shots/before_*, after_*)
+- [x] FFF_SK module injected inside the world closure (after C2BG_END): solo posts, facing cone, spot/ambush, no chain aggro, 4 poses, glance
+- [x] live check: back approach -> solo back ambush (amb side back, 1 man); front run-in / in-cone -> spotted head-on solo fight (no opener)
+- [x] Flip tip line (NAILS_NEXT bat/dep)
+- [x] crew smoke hook on lean posts (zones west/door, i==0)
+- [ ] quest chain live check (w1->w2->clash etc.)
+- [ ] tests/test_stealth.py, verify_wired, ch_smoke
+- [ ] 4x perf vs live 2e63b0c
+- [ ] media to /workspace/v6568/review_stealth
+## Notes
+- sk.js gotcha: every top-level wrapper var needs a unique name (st0 clash made c2v2Street call ambStrike).
+- re-run tools/stealth/inject.py after every sk.js edit.
