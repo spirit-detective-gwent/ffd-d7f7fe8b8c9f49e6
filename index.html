@@ -7420,7 +7420,7 @@ function bindMenus() {
   $('#btnCred').onclick = function () { show('credits'); };
   Array.prototype.forEach.call(document.querySelectorAll('.back'), function (b) { b.onclick = function () { AU.play('ui_back'); if (!(ST.b && !ST.b.over && ST.inGame) && ST.backTo === 'world' && root.WORLD_API) { root.WORLD_API.resume(); return; } show(ST.b && !ST.b.over && ST.inGame ? 'game' : 'title'); }; });
   $('#gMenu').onclick = function () { AU.play('ui_sel'); renderSet(); show('settings'); };
-  $('#btnAct').onclick = tapAct; $('#btnDisc').onclick = tapDisc; if ($('#btnFree')) $('#btnFree').onclick = function (e) { if (e && e.stopPropagation) e.stopPropagation(); freeSwap(); }; $('#btnRun').addEventListener('pointerdown', function (e) { ST._runPtr = e.pointerId; }, true); $('#btnRun').addEventListener('pointercancel', function () { ST._runPtr = null; }, true); $('#btnRun').onclick = function (e) { if (e && e.isTrusted && ST._runPtr == null) { ev('escape:ghost'); return; } ST._runPtr = null; tapRun(); }; if ($('#btnSw')) $('#btnSw').onclick = tapSwitch; if ($('#sbPass')) $('#sbPass').onclick = function (e) { if (e && e.stopPropagation) e.stopPropagation(); sbPassGo(); }; if ($('#btnDbl')) $('#btnDbl').onclick = tapDbl;
+  $('#btnAct').onclick = tapAct; $('#btnDisc').onclick = tapDisc; if ($('#btnFree')) $('#btnFree').onclick = function (e) { if (e && e.stopPropagation) e.stopPropagation(); freeSwap(); }; $('#btnRun').addEventListener('pointerdown', function (e) { ST._runPtr = e.pointerId; ST._runAt = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); }, true); $('#btnRun').addEventListener('pointercancel', function () { ST._runPtr = null; }, true); $('#btnRun').onclick = function (e) { if (e && e.isTrusted && ST._runPtr == null) { var _t = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); if (ST._runAt != null && _t - ST._runAt <= 400) ST._runPtr = 1; else { ev('escape:ghost'); return; } } ST._runPtr = null; tapRun(); }; if ($('#btnSw')) $('#btnSw').onclick = tapSwitch; if ($('#sbPass')) $('#sbPass').onclick = function (e) { if (e && e.stopPropagation) e.stopPropagation(); sbPassGo(); }; if ($('#btnDbl')) $('#btnDbl').onclick = tapDbl;
   $('#fP').onclick = function () { tapFighter(0); }; $('#fE').onclick = function () { tapFighter(1); };
   $('#rMap').onclick = function () { AU.play('ui_sel'); if (!$('#result') || !$('#result').classList.contains('on')) { ev('vc:leave:hidden'); return; } vcLeave(backToMap); }; /* v6.5.64: a leftover click on a hidden rMap must not abort the next wave */
   $('#quit').onclick = function () { if (ST.story) { ST._leaveWhy = 'quit'; ST.b.winner = 1; ev('story:quit'); backToMap(); return; } clearCombatOverlays(); ST.inGame = false; ST.b = null; show('title'); };
@@ -43995,13 +43995,9 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
       g.beginPath(); g.arc(i + 8, 16, 8, Math.PI, 0); g.fill();
     }
     g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 17); g.lineTo(W0, 17); g.stroke();
-    /* v6.5.67 (Erik t641u): a small carved wooden kanban, not the wide cream board (the loud LUCKY 7 sign moved to its own front next door) */
-    R(g, 118, 21, 164, 33, '#6b4426', INK, 3);
-    g.fillStyle = '#8a5a34'; g.fillRect(121, 24, 158, 3);
-    g.fillStyle = 'rgba(0,0,0,.2)'; for (var gy = 31; gy < 52; gy += 6) g.fillRect(122, gy, 156, 1.5);
-    ellipse(g, 126, 37, 2.5, 2.5, '#d8b070', INK, 1); ellipse(g, 274, 37, 2.5, 2.5, '#d8b070', INK, 1);
-    txt(g, '\u548c\u83d3\u5b50', 172, 38, 18, '#f4e6c6', '900 ');
-    txt(g, 'CHIYO', 240, 39, 12, '#e8c27a', '900 ');
+    R(g, 60, 22, 280, 34, '#e9dfc8', INK, 3);
+    txt(g, '\u548c\u83d3\u5b50', 130, 39, 20, '#8e3b52', '900 ');
+    txt(g, 'CHIYO WAGASHI', 250, 40, 13, '#2a211c', '900 ');
     /* side windows, warm */
     function wlit(x, y, w, h) {
       R(g, x, y, w, h, '#f3d7a0', INK, 3);
@@ -44025,15 +44021,14 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     var k, nx;
     for (k = 0; k < 3; k++) {
       nx = 150 + k * 33;
-      g.fillStyle = '#5e2442'; /* v6.5.67: one deep plum noren (was pink / white stripes) */
+      g.fillStyle = k % 2 ? '#c45a6a' : '#e8c9c4';
       g.beginPath(); g.moveTo(nx, 60); g.lineTo(nx + 30, 60); g.lineTo(nx + 30, 118); g.quadraticCurveTo(nx + 15, 126, nx, 118); g.closePath();
       g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke();
     }
     R(g, 148, 56, 104, 6, '#3b2a22', INK, 2);
     /* 千 / 代 centered on the left and right flaps (not on the seams) */
     txt(g, '\u5343', 165, 86, 20, '#f8ece8', '900 ');
-    txt(g, '\u4ee3', 231, 86, 20, '#f8ece8', '900 ');
-    g.fillStyle = 'rgba(248,236,232,.85)'; for (k = 0; k < 3; k++) g.fillRect(152 + k * 33, 108, 26, 2.5); /* white hem line */
+    txt(g, '\u4ee3', 231, 86, 20, '#8e3b52', '900 ');
   };
 
   /* standalone storefront kept only as a leftover; the preview uses facadeDoor on the town block */
@@ -44413,22 +44408,10 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     plank(g, 0, 0, W0, H0, '#5a4034', '#4e372c', 46);
     R(g, 0, 0, W0, 16, '#2a2018', INK, 0);
     g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(0, 16, W0, 6);
-    /* v6.5.67 (Erik t641u): the Minato-so banner is short and sits over the lobby door (bay 7) only; Hase Repair gets its own board */
-    R(g, 616, 14, 210, 32, '#f0e4c8', INK, 3);
-    txt(g, '\u6e2f\u8358', 668, 30, 19, '#5a2a28', '900 ');
-    txt(g, 'MINATO-S\u014c', 768, 30, 11, '#3a2a22', '800 ');
-    /* HASE REPAIR 長谷修理: navy shop board over the workshop bays (2-4), a wrench + bike wheel badge on the left */
-    R(g, 218, 12, 292, 36, '#2a3a70', INK, 3);
-    g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(221, 15, 286, 4);
-    ellipse(g, 244, 30, 13, 13, '#f0e4c8', INK, 2);
-    g.save(); g.translate(244, 30); g.rotate(-0.785);
-    g.fillStyle = '#5a6478'; g.fillRect(-2.5, -9, 5, 16);
-    g.beginPath(); g.arc(0, -9, 5.5, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#f0e4c8'; g.fillRect(-2, -16, 4, 6);
-    g.beginPath(); g.arc(0, 8, 3.5, 0, Math.PI * 2); g.fillStyle = '#5a6478'; g.fill();
-    g.restore();
-    txt(g, 'HASE REPAIR', 330, 31, 15, '#f0e4c8', '900 ');
-    txt(g, '\u9577\u8c37\u4fee\u7406', 450, 31, 16, '#ffd27a', '900 ');
+    /* building name, left of centre so it does not sit on the workshop door */
+    R(g, 360, 14, 300, 32, '#f0e4c8', INK, 3);
+    txt(g, '\u6e2f\u8358', 470, 30, 20, '#5a2a28', '900 ');
+    txt(g, 'MINATO-S\u014c', 590, 30, 12, '#3a2a22', '800 ');
     /* upper windows */
     var litS = [1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1];
     var i, wx, ww = 68, wh = 52, gap = 20, x0 = 24;
@@ -49179,7 +49162,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   function s2Tgt() {
     if (!on() || !qOn()) return null;
     var t = stg(), p = FLIP_AT, lab = 'Flip';
-    if (t === 'sawshop') { p = SHOP_AT; lab = 'Sweet shop'; } /* v6566-rc: Compassionate too hears Flip first (journal step 1); the pin used to send it to Chiyo's door at 'open', where the door talk never advances the quest */
+    if (t === 'sawshop' || (path() === 'balanced' && t === 'open')) { p = SHOP_AT; lab = 'Sweet shop'; }
     if (t === 'w1') { p = [2460, 3190]; lab = 'Wagashi row'; }
     if (t === 'w2') { p = [2520, 3190]; lab = 'Wagashi row'; }
     if (t === 'clash') { p = X3C; lab = 'Wagashi row'; }
@@ -49228,40 +49211,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   if (typeof c2DoorOf === 'function') { var door0 = c2DoorOf; c2DoorOf = function (k) { if (k === 'waga') return WAGA_DOOR; return door0.apply(this, arguments); }; }
   if (typeof c2Surf === 'function') { var surf0 = c2Surf; c2Surf = function (x, y) { if (c2Room() === 'waga') return 'wood'; return surf0.apply(this, arguments); }; }
   INT.c2_town.spots.push({ id: 's2_e_waga', r: WAGA_DOOR.r, at: WAGA_DOOR.at, face: 3, lab: 'Enter' });
-  /* v6.5.66 (t612u): the lane tree stood dead centre in front of Chiyo Wagashi and hid the shop (sign, door, windows). It moves to the
-   * west end of the Lucky 7 frontage (art + its trunk block), so the storefront reads from the street. */
-  try { (C2W.props.place || []).forEach(function (q) { if (q[0] === 'tree' && q[1] === 3060 && q[2] === 2700) q[1] = 2790; });
-    (C2W.pblocks || []).forEach(function (b) { if (b[0] === 3046 && b[1] === 2684 && b[2] === 3074) { b[0] = 2776; b[2] = 2804; } }); } catch (eT) {}
   if (typeof TRANS !== 'undefined') TRANS.s2_e_waga = 1;
-  /* v6.5.66 (t612u): the SOUTH side of Wagashi row has the "SWEETS" noren building (bld shopsE2, named WAGASHI) with no door, no sign and no shop
-   * behind it, which read as "Wagashi was never built". Chiyo Wagashi is one shop with two fronts: the south front is a second door into the same
-   * room (opens when the shop does), with a painted open window and sign on the facade, and you step back out onto that side. */
-  var WAGA_S = { r: [3030, 3210, 3130, 3300], at: [3080, 3334], out: [3080, 3352] }, WAGA_N_OUT = WAGA_DOOR.out.slice();
-  /* v6.5.67 (Erik t641u/t643u): the south SWEETS counter is no longer a second door into the same shop; Chiyo's north door is the only way in. */
-  var WAGA_SC = null;
-  function wagaSouthCanvas() { var P = root.FFF_NQ && root.FFF_NQ.paint; if (!P) return null; var c = P.cv(200, 92), g = c.getContext('2d');
-    var bg = g.createLinearGradient(0, 0, 0, 92); bg.addColorStop(0, '#fbe3b8'); bg.addColorStop(1, '#e7b27c'); g.fillStyle = bg; g.fillRect(0, 0, 200, 92);
-    g.fillStyle = '#6a3e2a'; g.fillRect(0, 0, 200, 22); P.box(g, 14, 3, 172, 17, '#f4ead2', 2, 2);
-    g.font = '900 11px ' + P.JPF; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = '#8e3b52'; g.fillText('\u548c\u83d3\u5b50', 52, 12); g.fillStyle = '#2a211c'; g.fillText('CHIYO WAGASHI', 134, 12);
-    g.fillStyle = '#7a4a30'; g.fillRect(0, 56, 200, 36); g.strokeStyle = P.INK; g.lineWidth = 2; g.strokeRect(0, 56, 200, 4);
-    var cols = ['#f2c4cf', '#9ec27a', '#f4ead2', '#e8a0b8', '#c9b3e0'];
-    [[26, 0], [76, 1], [126, 2], [172, 3]].forEach(function (q, i) { P.box(g, q[0] - 20, 40, 40, 16, '#3b2a22', 3, 2);
-      for (var k = 0; k < 3; k++) { g.beginPath(); g.arc(q[0] - 11 + k * 11, 38, 6.5, 0, 7); g.fillStyle = cols[(i + k) % cols.length]; g.fill(); g.lineWidth = 2; g.strokeStyle = P.INK; g.stroke(); } });
-    g.fillStyle = 'rgba(255,240,200,.35)'; g.fillRect(0, 22, 200, 14);
-    P.box(g, 160, 64, 34, 18, '#f4ead2', 2, 2); P.jp(g, '\u55b6\u696d\u4e2d', 177, 73, 9, '#b8332a'); g.strokeStyle = P.INK; g.lineWidth = 3; g.strokeRect(1.5, 1.5, 197, 89); return c; }
-  function placeSouth() {
-    WAGA_DOOR.out = WAGA_N_OUT.slice(); /* back to the north exit once you are in the street */
-    if (!S2.SOUTH_DOOR) return; /* v6.5.67: the south front stays the plain SWEETS building (no second door) */
-    /* facade is a street fixture once S2 is on (same gate as the north front); entering still uses roomOpen() */
-    if (!on() || !inTown() || document.getElementById('s2WagaSouth')) return;
-    WAGA_SC = WAGA_SC || wagaSouthCanvas(); if (!WAGA_SC) return;
-    WAGA_SC.className = 'nqprop'; WAGA_SC.id = 's2WagaSouth'; WAGA_SC.style.cssText = 'position:absolute;left:2980px;top:3200px;width:200px;height:92px;z-index:' + (100 + 3200) + ';pointer-events:none';
-    var host = null, sample = document.querySelector('#world .nqprop, #wimap .nqprop, .nqprop');
-    if (sample && sample.parentNode) host = sample.parentNode;
-    else host = document.getElementById('wisp') || document.getElementById('world') || document.getElementById('wimap');
-    if (host) host.appendChild(WAGA_SC); try { if (W && W.ints) W.ints.push({ el: WAGA_SC }); } catch (eI) {}
-  }
-  S2.placeSouth = placeSouth; S2.WAGA_S = WAGA_S;
   delete INT.c2_town.G;
   /* painted storefront, 400×160, center 3080, bottom flush on y=2600 (Lucky 7 south wall).
      NQ's FAC / propEl / facades live inside the NQ IIFE, so we append the canvas ourselves and hook c2Pop. */
@@ -49285,7 +49235,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   S2.placeDoor = placeDoor;
   if (typeof facades === 'function') {
     var fac0 = facades;
-    facades = function () { fac0.apply(this, arguments); try { placeDoor(); } catch (eD) {} try { placeSouth(); } catch (eS) {} };
+    facades = function () { fac0.apply(this, arguments); try { placeDoor(); } catch (eD) {} };
   }
   function hookBattle() {
     if (S2._bt) return true;
@@ -49591,7 +49541,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     c2ActC = function (k, a) {
       try {
         if (on()) {
-          if (a === 's2_e_waga') { WAGA_DOOR.out = WAGA_N_OUT.slice(); doorTalk(); return true; }
+          if (a === 's2_e_waga') { doorTalk(); return true; }
           if (a === 's2_waga_order') { if (CHI) chiyoFaceCustomer(); counterMenu(); return true; }
           if (a === 's2_flip' || (FL && a && /n13flip/.test(a) && qOn() && stg() === 'open')) { flipTalk(); return true; }
         }
@@ -49624,7 +49574,6 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
         if (out && on()) out = out.filter(function (t) {
           if (!t || !t.key) return true;
           if (t.key.indexOf(':s2_flip') >= 0) return qOn() && stg() === 'open';
-          if (t.key.indexOf(':s2_e_waga_s') >= 0) return false;
           if (t.key.indexOf(':s2_e_waga') >= 0) return punkAfterSeal();
           if (t.key.indexOf(':s2_waga_order') >= 0) return room() === 'waga';
           return true;
@@ -49637,11 +49586,11 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   /* ride c2Frame, no new loop */
   if (typeof c2Frame === 'function') {
     var fr0 = c2Frame;
-    c2Frame = function (dt) { fr0.apply(this, arguments); try { if (on()) { placeDoor(); placeSouth(); flowTick(); } } catch (e) { if (!S2.ferr) { S2.ferr = 1; ev('world:s2:err:frame:' + (e && e.message)); } } };
+    c2Frame = function (dt) { fr0.apply(this, arguments); try { if (on()) { placeDoor(); flowTick(); } } catch (e) { if (!S2.ferr) { S2.ferr = 1; ev('world:s2:err:frame:' + (e && e.message)); } } };
   }
   if (typeof c2Pop === 'function') {
     var pop0 = c2Pop;
-    c2Pop = function () { pop0.apply(this, arguments); try { if (on()) { chainRepair(); crewSync(); flipPop(); suppressX3Loop(); placeDoor(); placeSouth(); chiyoPop(); if (room() === 'waga') paintRoom(); } } catch (eP) {} };
+    c2Pop = function () { pop0.apply(this, arguments); try { if (on()) { chainRepair(); crewSync(); flipPop(); suppressX3Loop(); placeDoor(); chiyoPop(); if (room() === 'waga') paintRoom(); } } catch (eP) {} };
   }
   try { chainRepair(); } catch (eC) {}
   ev('world:s2:ready');
@@ -49875,11 +49824,9 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   wireWho('nq_haru', 'nq_haru', 0.88, 'haru');
 
   /* ---------------- doors + rooms ---------------- */
-  /* v6.5.66 (t612u): Minato-sō is the ground floor of the east block (eastS, bottom wall y=3300), not a second building drawn over
-   * the sidewalk and the canal edge. Doors sit in that frontage like the other street doors (r up to 3300, stand on the sidewalk). */
-  var SHOP_AT = [4105, 3334], LOB_AT = [4481, 3334];
-  var SHOP_DOOR = { r: [4055, 3210, 4155, 3300], at: SHOP_AT, to: 'mshop', out: [SHOP_AT[0], SHOP_AT[1] + 14] };
-  var LOB_DOOR = { r: [4431, 3210, 4531, 3300], at: LOB_AT, to: 'mina', out: [LOB_AT[0], LOB_AT[1] + 14] };
+  var SHOP_AT = [4105, 3490], LOB_AT = [4481, 3490];
+  var SHOP_DOOR = { r: [4055, 3380, 4155, 3476], at: SHOP_AT, to: 'mshop', out: [SHOP_AT[0], SHOP_AT[1] + 24] };
+  var LOB_DOOR = { r: [4431, 3380, 4531, 3476], at: LOB_AT, to: 'mina', out: [LOB_AT[0], LOB_AT[1] + 24] };
   var RW = 1280, RH = 900;
   function roomDef(k, n, extra) {
     var id = 'c2_nq_' + k; C2R[k] = id;
@@ -49909,10 +49856,10 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     var surf0 = c2Surf;
     c2Surf = function (x, y) { var k = c2Room(); if (k === 'mina') return 'stone'; if (k === 'mshop') return 'concrete'; return surf0.apply(this, arguments); };
   }
-  INT.c2_town.spots.push({ id: 's2_e_mshop', r: [4020, 3150, 4190, 3322], at: SHOP_DOOR.at, face: 3, lab: 'Enter' }); /* v6.5.66: the doors are on the building wall now; tap the shopfront (generous rect, no floating tag), Ryo walks to the step and in */
-  INT.c2_town.spots.push({ id: 's2_e_mina', r: [4396, 3150, 4566, 3322], at: LOB_DOOR.at, face: 3, lab: 'Enter' });
+  INT.c2_town.spots.push({ id: 's2_e_mshop', r: SHOP_DOOR.r, at: SHOP_DOOR.at, face: 0, lab: 'Enter' });
+  INT.c2_town.spots.push({ id: 's2_e_mina', r: LOB_DOOR.r, at: LOB_DOOR.at, face: 0, lab: 'Enter' });
   INT.c2_town.spots.push({ id: 's2_p2_flip', r: [2320, 3110, 2400, 3210], at: [2360, 3190], face: 1, lab: 'Talk' });
-  if (typeof TRANS !== 'undefined') { TRANS.s2_to_lobby = 1; TRANS.s2_to_shop = 1; }
+  if (typeof TRANS !== 'undefined') { TRANS.s2_e_mshop = 1; TRANS.s2_e_mina = 1; TRANS.s2_to_lobby = 1; TRANS.s2_to_shop = 1; }
   delete INT.c2_town.G;
   function roomOpen() { return on() && punkAfterSeal(); }
   P2.roomOpen = roomOpen; P2.SHOP_DOOR = SHOP_DOOR; P2.LOB_DOOR = LOB_DOOR;
@@ -49927,7 +49874,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
       try { if (root.FFF_S2P && root.FFF_S2P.minaSouth) root.FFF_S2P.minaSouth(FAC.getContext('2d')); } catch (eF) { ev('world:s2p2:err:facade:' + (eF && eF.message)); }
     }
     FAC.className = 'nqprop'; FAC.id = 's2MinaSouth';
-    FAC.style.cssText = 'position:absolute;left:3760px;top:3080px;width:1140px;height:220px;z-index:' + (100 + 3200) + ';pointer-events:none'; /* v6.5.66: on the eastS frontage (3080-3300), was 3280-3500 over the sidewalk */
+    FAC.style.cssText = 'position:absolute;left:3760px;top:3280px;width:1140px;height:220px;z-index:' + (100 + 3300) + ';pointer-events:none';
     var host = null, sample = document.querySelector('#world .nqprop, #wimap .nqprop, .nqprop');
     if (sample && sample.parentNode) host = sample.parentNode;
     else host = document.getElementById('wisp') || document.getElementById('world') || document.getElementById('wimap');
@@ -50059,7 +50006,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   var RUNS = [
     { at: [3610, 3050], k: 's2_r0', lab: 'East canal bridge' },
     { at: [3610, 3480], k: 's2_r1', lab: 'East canal bridge' },
-    { at: [4100, 3376], k: 's2_r2', lab: 'SE street' } /* v6.5.66: on the sidewalk in front of Hase Repair (3490 was the canal) */
+    { at: [4100, 3490], k: 's2_r2', lab: 'SE street' }
   ];
   function s2Tgt() {
     if (!punkAfterSeal() || !wagaDone()) return null;
@@ -50205,7 +50152,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
       try {
         if (out && on()) out = out.filter(function (t) {
           if (!t || !t.key) return true;
-          if (t.key.indexOf(':s2_e_mshop') >= 0 || t.key.indexOf(':s2_e_mina') >= 0) return false;
+          if (t.key.indexOf(':s2_e_mshop') >= 0 || t.key.indexOf(':s2_e_mina') >= 0) return punkAfterSeal();
           if (t.key.indexOf(':s2_p2_flip') >= 0) return wagaDone() && qOn() && (stg() === '' || stg() === 'open');
           if (t.key.indexOf(':s2_hase_shop') >= 0) return room() === 'mshop';
           if (t.key.indexOf(':s2_stair') >= 0 || t.key.indexOf(':s2_talk_') >= 0 || t.key.indexOf(':s2_to_') >= 0) return room() === 'mina' || room() === 'mshop';
@@ -50220,7 +50167,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     c2ActC = function (k, a) {
       try {
         if (on()) {
-          if (a === 's2_e_mshop' || a === 's2_e_mina') { if (roomOpen()) c2Enter(a === 's2_e_mshop' ? 'mshop' : 'mina'); return true; }
+          if (a === 's2_e_mshop' || a === 's2_e_mina') return act0.apply(this, arguments);
           if (a === 's2_p2_flip') { flipTalk(); return true; }
           if (a === 's2_to_lobby') { if (typeof c2Go === 'function') c2Go('mina', [200, 400, 1]); return true; }
           if (a === 's2_to_shop') { if (typeof c2Go === 'function') c2Go('mshop', [200, 400, 1]); return true; }
@@ -50272,7 +50219,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   }
   if (typeof c2Pop === 'function') {
     var pop0 = c2Pop;
-    c2Pop = function () { pop0.apply(this, arguments); try { hookAmb(); if (on()) { chainRepair(); placeDoor(); hookBattle(); popShop(); popLobby(); paintRoom(); /* v6566-rc: always (it drops its canvas outside mina/mshop; a leftover sat over every later room) */ } syncIndoorRain(); } catch (eP) {} };
+    c2Pop = function () { pop0.apply(this, arguments); try { hookAmb(); if (on()) { chainRepair(); placeDoor(); hookBattle(); popShop(); popLobby(); if (room() === 'mina' || room() === 'mshop') paintRoom(); } syncIndoorRain(); } catch (eP) {} };
   }
   try { chainRepair(); } catch (eC) {}
   ev('world:s2p2:ready');
@@ -50286,10 +50233,6 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
  * ran this). After a win the pin moves to the quay garage; no Phase 4 quest.
  * Path voice is new tables only. Wraps only; no new always-running loops.
  * Does not edit existing Fierce/Strategic Nails copy or S2 / S2P2 VO. */
-/* v6566-rc: Kaji (Funayado lookout) and Sada (quay garage) had no battle character, so newSide crashed on CH.nq_kaji inside the swirl and the world froze (W.on false). Register them on first fight as a Rider-built lieutenant with their own fig. */
-function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.chars ? root.ENGINE.chars() : null; if (!CH || CH[id]) return id; var base = CH.c2_boso || CH.c2_hustler || {};
-  CH[id] = Object.assign({}, base, { name: name, title: title, story: 1, hp: (base.hp || 40) + 6, art: (typeof IMG !== 'undefined' && IMG[id + '_fig']) ? id + '_fig' : base.art, fig: (typeof IMG !== 'undefined' && IMG[id + '_fig']) ? id + '_fig' : base.fig });
-  if (typeof NM !== 'undefined') NM[id] = name; ev('world:s2:ltfoe:' + id); } catch (e) { ev('world:s2:ltfoe:err:' + (e && e.message)); } return id; }
 (function () {
   try {
   if (typeof c2S !== 'function' || typeof C2W === 'undefined' || !C2W || typeof INT === 'undefined' || !INT.c2_town) {
@@ -50430,8 +50373,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   /* south-quay walkway, not the canal (the old 4100,3720 pin sat in the water) */
   var QUAY_AT = [4780, 3880];
   var GARAGE_AT = [4040, 3900];
-  /* v6566-rc: the boardwalk under the façade is not walkable below y 3600, so the rect now reaches the walkable lip (y 3664+) and 'at'/'out' sit on it; before, no player could ever step into the door */
-  var BOAT_DOOR = { r: [4780, 3480, 4880, 3690], at: [4830, 3680], to: 'boat', out: [4830, 3712] };
+  var BOAT_DOOR = { r: [4780, 3480, 4880, 3600], at: BOAT_AT, to: 'boat', out: [BOAT_AT[0], BOAT_AT[1] + 24] };
   var QUAY_SPOT = { r: [4680, 3800, 4920, 3960], at: QUAY_AT };
   var RW = 1280, RH = 900;
   function roomDef(k, n, extra) {
@@ -50574,14 +50516,14 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     fighting = 1;
     lockIn(0);
     var ctx = { dg: 'c2', dgk: 's2_lk_0', dgks: ['s2_lk_0', 's2_lk_1'], s2k: 's2_lk', s2: 1, s2lk: 1 };
-    try { s2LtFoe('nq_kaji', 'Kaji', 'Funayado lookout'); fight(['nq_kaji', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p3:err:fight:' + (eF && eF.message)); }
+    try { fight(['nq_kaji', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p3:err:fight:' + (eF && eF.message)); }
   }
   function startQuayFight() {
     if (fighting || busy()) return;
     fighting = 1;
     lockIn(0);
     var ctx = { dg: 'c2', dgk: 's2_qy_0', dgks: ['s2_qy_0', 's2_qy_1'], s2k: 's2_qy', s2: 1, s2qy: 1, freeOpen: 1 };
-    try { s2LtFoe('nq_kaji', 'Kaji', 'Funayado lookout'); fight(['nq_kaji', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p3:err:fight:' + (eF && eF.message)); }
+    try { fight(['nq_kaji', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p3:err:fight:' + (eF && eF.message)); }
   }
   function finishQuest() {
     setStg('done');
@@ -50686,14 +50628,11 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       try {
         if (on()) {
           if (a === 's2_e_boat') {
-            /* v6566-rc: nothing ever entered the lookout (act0 has no s2_e_boat case) */
-            if (!roomOpen()) return true;
-            c2Enter('boat');
             if (alreadyClear() && qOn() && stg() !== 'skip') {
               /* let them enter, then the empty room plays the skip */
               later(400, function () { if (room() === 'boat' && qOn()) playSkip(); });
             }
-            return true;
+            return act0.apply(this, arguments);
           }
           if (a === 's2_qy') { quayTalk(); return true; }
           if (a === 's2_talk_kaji') { insideTalk(); return true; }
@@ -50738,7 +50677,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   }
   if (typeof c2Pop === 'function') {
     var pop0 = c2Pop;
-    c2Pop = function () { pop0.apply(this, arguments); try { if (on()) { chainRepair(); placeDoor(); hookBattle(); popLookout(); popTown(); paintRoom(); /* v6566-rc: always, so the lookout canvas leaves with you */ } } catch (eP) {} };
+    c2Pop = function () { pop0.apply(this, arguments); try { if (on()) { chainRepair(); placeDoor(); hookBattle(); popLookout(); popTown(); if (room() === 'boat') paintRoom(); } } catch (eP) {} };
   }
   try { chainRepair(); } catch (eC) {}
   ev('world:s2p3:ready');
@@ -50873,10 +50812,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   var GAR_AT = [4040, 3900];
   var AP_AT = [4220, 3880];
   var DEPOT_AT = [4300, 3720];
-  /* v6566-rc: the quay row behind the rail is not walkable (path ends at y 3735), so the walk-in lip reaches the flower strip and 'at'/'out' sit on it */
-  /* v6.5.67 (Erik t641u): tap-only. The rect is the garage front itself (all of it behind the rail, unwalkable), so walking along the flower strip
-   * never enters; a tap anywhere on the door walks Ryo to the lip ('at', on the strip) and in. */
-  var GAR_DOOR = { r: [3920, 3760, 4160, 3960], at: [4040, 3735], to: 'gar', out: [4040, 3700] };
+  var GAR_DOOR = { r: [3920, 3840, 4160, 3960], at: GAR_AT, to: 'gar', out: [GAR_AT[0], GAR_AT[1] - 16] };
   var AP_SPOT = { r: [4140, 3800, 4360, 3960], at: AP_AT };
   var RW = 1280, RH = 900;
   function roomDef(k, n, extra) {
@@ -51042,14 +50978,14 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     fighting = 1;
     lockIn(0);
     var ctx = { dg: 'c2', dgk: 's2_gg_0', dgks: ['s2_gg_0', 's2_gg_1', 's2_gg_2'], s2k: 's2_gg', s2: 1, s2gg: 1 };
-    try { s2LtFoe('nq_sada', 'Sada', 'Quay garage dispatch'); fight(['nq_sada', 'c2_boso', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p4:err:fight:' + (eF && eF.message)); }
+    try { fight(['nq_sada', 'c2_boso', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p4:err:fight:' + (eF && eF.message)); }
   }
   function startApproachFight() {
     if (fighting || busy()) return;
     fighting = 1;
     lockIn(0);
     var ctx = { dg: 'c2', dgk: 's2_ap_0', dgks: ['s2_ap_0', 's2_ap_1', 's2_ap_2'], s2k: 's2_ap', s2: 1, s2ap: 1, freeOpen: 1 };
-    try { s2LtFoe('nq_sada', 'Sada', 'Quay garage dispatch'); fight(['nq_sada', 'c2_boso', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p4:err:fight:' + (eF && eF.message)); }
+    try { fight(['nq_sada', 'c2_boso', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p4:err:fight:' + (eF && eF.message)); }
   }
   function finishQuest() {
     setStg('done');
@@ -51134,7 +51070,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     c2ActC = function (k, a) {
       try {
         if (on()) {
-          if (a === 's2_e_gar') { if (roomOpen()) c2Enter('gar'); return true; } /* v6566-rc: act0 had no s2_e_gar case, so the garage never opened */
+          if (a === 's2_e_gar') return act0.apply(this, arguments);
           if (a === 's2_ap') { approachTalk(); return true; }
           if (a === 's2_talk_sada') { insideTalk(); return true; }
         }
@@ -51178,7 +51114,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   }
   if (typeof c2Pop === 'function') {
     var pop0 = c2Pop;
-    c2Pop = function () { pop0.apply(this, arguments); try { if (on()) { chainRepair(); placeDoor(); hookBattle(); popGarage(); popTown(); paintRoom(); /* v6566-rc: always; the garage canvas used to cover the Izakaya and every room after it */ } } catch (eP) {} };
+    c2Pop = function () { pop0.apply(this, arguments); try { if (on()) { chainRepair(); placeDoor(); hookBattle(); popGarage(); popTown(); if (room() === 'gar') paintRoom(); } } catch (eP) {} };
   }
   try { chainRepair(); } catch (eC) {}
   ev('world:s2p4:ready');
@@ -51608,10 +51544,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   function s2Tgt() {
     if (!p5Enter()) return null;
     if (qDone() || stg() === 'done') return null;
-    if (qOn() && !met()) {
-      if (inDepot()) return { x: 540, y: 590, lab: 'Masa', loc: 'Masa\u2019s Seal \u00b7 the yard', room: 'dyard' }; /* v6.5.67: inside the yard the pin is on Masa, not the town gate */
-      return { x: DEPOT_AT[0], y: DEPOT_AT[1], lab: 'Yard gate', loc: 'Masa\u2019s Seal \u00b7 the yard', room: 'town' };
-    }
+    if (qOn() && !met()) return { x: DEPOT_AT[0], y: DEPOT_AT[1], lab: 'Yard gate', loc: 'Masa\u2019s Seal \u00b7 the yard', room: 'town' };
     if (qOn() && met() && !won()) {
       if (inDepot()) return { x: 640, y: 620, lab: 'Lift shutter', loc: 'Masa\u2019s Seal \u00b7 the shutter', room: 'dshut' };
       return { x: DEPOT_AT[0], y: DEPOT_AT[1], lab: 'Lift shutter', loc: 'Masa\u2019s Seal \u00b7 the shutter', room: 'town' };
@@ -51713,7 +51646,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   }
   function introThenFight() {
     var lines = pv(VO.shutter);
-    function go() { whenFree(startShutterFight); } /* v6566-rc: bossEnt's done fires while the cine still holds W.dlg/W.cut, so busy() swallowed the fight and Masa looped his intro forever */
+    function go() { startShutterFight(); }
     try {
       if (typeof bossEnt === 'function') {
         if (MASA) W.bentS = { id: 'mb2_depot', s: MASA };
@@ -52114,7 +52047,6 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     return o;
   }
   function haseItems() {
-    if (root.FFF_HS && FFF_HS.learned && FFF_HS.learned()) return []; /* v6564-healstyle: medical stock went to the clinic after the Kampo lesson */
     var base = (root.FFF_S2P2 && FFF_S2P2.MENU && FFF_S2P2.MENU.length) ? FFF_S2P2.MENU.slice() : HASE_FALLBACK.slice();
     return base.map(function (it) { return decorateHase(it); });
   }
@@ -52566,12 +52498,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     TAP_R: 22,
     NEAR: 12,
     REACH: 26,
-    /* v6.5.66 (Erik t608): pots are forgiving. A tap anywhere on the pot (box) or within TAP_R2 of it picks it; Ryo may stand on its east,
-     * west or south side and acts from within REACH2 of that stand (about one tile); a tap anywhere on the pot, its plant or a little around it counts. */
-    TAP_R2: 46,
-    REACH2: 34,
-    NEAR2: 30,
-        SKIP_GUARD: 400,
+    SKIP_GUARD: 400,
     /* 3x3 pot feet in the clinic nook (paint_garden.py pot_feet) */
     POTS: [
       { id: 'gp1', at: [194, 218] },
@@ -52582,19 +52509,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       { id: 'gp6', at: [402, 296] },
       { id: 'gp7', at: [194, 380] },
       { id: 'gp8', at: [298, 380] },
-      { id: 'gp9', at: [402, 380] },
-      /* v6564-healstyle (Erik t419): ginger pots in the cot's old floor, bottom rows. Mugwort stays up top. */
-      { id: 'gg1', at: [194, 590], kind: 'ginger' },
-      { id: 'gg2', at: [298, 590], kind: 'ginger' },
-      { id: 'gg3', at: [402, 590], kind: 'ginger' },
-      { id: 'gg4', at: [194, 676], kind: 'ginger' },
-      { id: 'gg5', at: [298, 676], kind: 'ginger' },
-      { id: 'gg6', at: [402, 676], kind: 'ginger' }
-    ],
-    GINGER_INTRO: [
-      ['tsukikage', 'Top rows are mugwort. Bottom rows are ginger. Don\'t mix them.', { mood: 'neutral' }],
-      ['tsukikage', 'Mugwort wants lean, dry soil and sun. Ginger wants rich, wet soil and shade. One watering can\'t serve both.', { mood: 'neutral' }],
-      ['tsukikage', 'So mugwort seed goes up top, ginger seed down here. Ono sells the ginger seed now. I keep these damp while you\'re out.', { mood: 'neutral' }]
+      { id: 'gp9', at: [402, 380] }
     ],
     /* aisle stand: east of the pot, feet on the boards */
     stand: function (p) { return [p.at[0] + 24, p.at[1] + 1]; },
@@ -52634,7 +52549,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       return SAVE.herbs;
     }
     var h = herbS();
-    h.seed = h.seed | 0; h.gseed = h.gseed | 0;
+    h.seed = h.seed | 0;
     return h;
   }
 
@@ -52661,7 +52576,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     var H = typeof C2HUB !== 'undefined' && C2HUB.clinic;
     if (!H) return;
     var blocks = (H.block || []).filter(function (b) {
-      return !(b[0] === 130 && b[1] === 150 && b[2] === 470 && b[3] === 300) && !(b[0] === 140 && b[1] === 520 && b[2] === 430 && b[3] === 712); /* v6564-healstyle: the cot is gone */
+      return !(b[0] === 130 && b[1] === 150 && b[2] === 470 && b[3] === 300);
     });
     /* sill + window wall, mini cabinet foot, per-pot footprints */
     blocks.push([132, 40, 464, 172]);
@@ -52671,7 +52586,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       blocks.push([x - 16, y - 20, x + 16, y + 4]);
     });
     H.block = blocks;
-    H.spots = (H.spots || []).filter(function (s) { return s.id !== 'drawers' && s.id !== 'cot'; });
+    H.spots = (H.spots || []).filter(function (s) { return s.id !== 'drawers'; });
     H.spots.push({ id: 'garden', r: [132, 172, 464, 428], at: [336, 400], face: 3, lab: 'Garden' });
     var I = typeof INT !== 'undefined' && INT.c2_clinic;
     if (I) { I.base = I.block = H.block; I.spots = H.spots; }
@@ -52696,8 +52611,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     } catch (e) {}
   }
 
-  function potSvg(st, kind) {
-    if (kind === 'ginger') return gingerPotSvg(st);
+  function potSvg(st) {
     /* tiny inline cel pot, matches the room painter */
     var plant = '', soil = '<ellipse cx="16" cy="9" rx="10" ry="5" fill="#3a2a1c" stroke="#1a1220" stroke-width="1.5"/>';
     if (st === 'planted') {
@@ -52714,38 +52628,13 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
   }
 
-  /* v6564-healstyle: ginger pot. Deeper, dark-glazed (wet soil keeps), lance leaves and a knob of root at the rim when it blooms. */
-  function gingerPotSvg(st) {
-    var soil = '<ellipse cx="16" cy="9" rx="10" ry="5" fill="#2a1e14" stroke="#1a1220" stroke-width="1.5"/><path d="M9 9.5 q3 1.6 6 .6 M18 10.4 q3 .8 5-.6" stroke="#4a3a2a" stroke-width="1" fill="none"/>', plant = '';
-    if (st === 'planted') soil += '<path d="M15 8 q1-4 2.4-5" stroke="#7aa35a" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M17.4 3 q2 .4 2.2 2" stroke="#7aa35a" stroke-width="1.2" fill="none"/>';
-    else if (st === 'bloomed') plant = '<path d="M16 9 C14 2 11 -2 9 -6 C12 -3 15 2 16 9Z M16 9 C17 1 19 -3 22 -7 C21 -2 18 3 16 9Z M16 9 C15 3 15 -1 16 -8 C17.5 -1 17 3 16 9Z" fill="#6f9a4c" stroke="#1a1220" stroke-width="1.1" stroke-linejoin="round" transform="translate(0 6)"/><path d="M10 10 c1-2.6 4.6-3 6-1.2 c1.6-2 5-1.6 5.6 .8 c1.6 .2 2 2 .6 2.6 H10.6 c-1.4-.2-1.6-1.6-.6-2.2z" fill="#d9a65a" stroke="#1a1220" stroke-width="1.1"/>';
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -6 32 42" width="32" height="42">' +
-      '<ellipse cx="16" cy="33" rx="11" ry="2.4" fill="rgba(40,40,50,.4)"/>' +
-      '<path d="M6 14 L26 14 L23.5 32 L8.5 32 Z" fill="#3e5560" stroke="#1a1220" stroke-width="1.6"/>' +
-      '<path d="M8.4 17 L10.4 30" stroke="#6f8c98" stroke-width="1.5"/><path d="M7 21 H25" stroke="#2c3e46" stroke-width="1.2"/>' +
-      '<ellipse cx="16" cy="14" rx="12" ry="5" fill="#2c3e46" stroke="#1a1220" stroke-width="1.6"/>' + soil + plant + '</svg>';
-    return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
-  }
-
-  function standsFor(o) {
-    var out = [], D = [[24, 1], [-24, 1], [0, 26]];
-    D.forEach(function (d) { var x = o.x + d[0], y = o.y + d[1]; if (typeof okAt !== 'function' || okAt(x, y)) out.push([x, y]); });
-    if (!out.length) out.push([o.x + 24, o.y + 1]);
-    return out;
-  }
-  function bestStand(o) {
-    var r = W.ryo, best = null, bd = 1e9;
-    standsFor(o).forEach(function (s) { var d = Math.hypot(r.x - s[0], r.y - s[1]); if (d < bd) { bd = d; best = s; } });
-    return best;
-  }
   function gardenPop() {
-    hookJobCycle();
     css();
     migrateGarden();
     (W.g50p || []).forEach(function (o) { if (o.el) o.el.remove(); });
     W.g50p = [];
     if (typeof c2Room !== 'function' || c2Room() !== 'clinic') return;
-    var box = document.getElementById('wisp') || (typeof layer !== 'undefined' ? layer : null) || document.getElementById('wimap'); /* v6564-healstyle: in the sprite layer so feet-y sorting works */
+    var box = document.getElementById('wimap') || (typeof layer !== 'undefined' ? layer : null);
     if (!box) return;
     var spark = met() && !introDone();
     G.POTS.forEach(function (p, i) {
@@ -52757,9 +52646,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       e.style.top = (p.at[1] - 32) + 'px';
       e.style.width = '32px';
       e.style.height = '36px';
-      if (p.kind === 'ginger') { e.style.top = (p.at[1] - 38) + 'px'; e.style.height = '42px'; }
-      e.style.zIndex = String(100 + p.at[1]); /* v6564-healstyle: same rule as place(): 100 + feet y */
-      e.style.backgroundImage = potSvg(st, p.kind);
+      e.style.backgroundImage = potSvg(st);
       if (spark && i === 0) {
         var sp = document.createElement('i');
         sp.className = 'g50sp';
@@ -52798,7 +52685,6 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     if (r >= G.RARE_P) return null;
     var t = Math.random();
     if (t < 0.5) return { k: 'yen', n: 5, t: '¥5 in the dirt.' };
-    if (SAVE && SAVE.craft && SAVE.craft.potion && (SAVE.chapter | 0) >= 2) return { k: 'ginger', n: 1, t: 'A ginger root in the mud.' }; /* v6564-healstyle: after the Kampo lesson */
     if (t < 0.75) return { k: 'gauze', n: 1, t: 'A length of gauze in the mud.' };
     return { k: 'tape', n: 1, t: 'A length of tape in the mud.' };
   }
@@ -52888,17 +52774,12 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   function doPot(o, kind) {
     var r = W.ryo;
     if (!o || !o.el || o.busy || W.busy || W.dlg) return false;
-    var bs = bestStand(o);
-    if (Math.hypot(r.x - bs[0], r.y - bs[1]) > G.REACH2) return false;
-    o.sx = bs[0]; o.sy = bs[1];
+    if (Math.hypot(r.x - o.sx, r.y - o.sy) > G.REACH) return false;
     var st = potSt(o.p.id);
     if (kind === 'plant' && st.st !== 'empty') return false;
     if (kind === 'pick' && st.st !== 'bloomed') return false;
-    var pk = o.p.kind === 'ginger' ? 'gseed' : 'seed', other = pk === 'seed' ? 'gseed' : 'seed';
-    if (kind === 'plant' && (typeof herbN === 'function' ? herbN(pk) : herbSeed()[pk] | 0) <= 0) {
-      var hasOther = (typeof herbN === 'function' ? herbN(other) : herbSeed()[other] | 0) > 0;
-      try { if (typeof toast === 'function') toast(hasOther ? (pk === 'gseed' ? 'Ginger pots. Mugwort seed goes in the top rows.' : 'Mugwort pots. Ginger seed goes in the bottom rows.') : (pk === 'gseed' ? 'Need ginger seeds. Ono Drugstore sells them.' : 'Need mugwort seeds.')); } catch (e) {}
-      ev('world:garden:wrongseed:' + o.p.id + ':' + (hasOther ? 1 : 0));
+    if (kind === 'plant' && (typeof herbN === 'function' ? herbN('seed') : herbSeed().seed) <= 0) {
+      try { if (typeof toast === 'function') toast('Need mugwort seeds.'); } catch (e) {}
       return false;
     }
     o.busy = 1; W.path = []; W.arrive = null;
@@ -52911,8 +52792,8 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     var fin = 0, lifted = 0;
     function lift() {
       if (lifted) return; lifted = 1;
-      if (kind === 'pick') { st.st = 'empty'; o.el.style.backgroundImage = potSvg('empty', o.p.kind); }
-      if (kind === 'plant') { st.st = 'planted'; o.el.style.backgroundImage = potSvg('planted', o.p.kind); }
+      if (kind === 'pick') { st.st = 'empty'; o.el.style.backgroundImage = potSvg('empty'); }
+      if (kind === 'plant') { st.st = 'planted'; o.el.style.backgroundImage = potSvg('planted'); }
       ev('world:garden:' + kind + ':lift:' + o.p.id);
     }
     function done() {
@@ -52920,12 +52801,12 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       document.removeEventListener('pointerdown', skip, true);
       W.busy = false; o.busy = 0;
       if (kind === 'plant') {
-        if (typeof herbAdd === 'function') herbAdd(pk, -1);
-        else { var h = herbSeed(); h[pk] = Math.max(0, (h[pk] | 0) - 1); }
+        if (typeof herbAdd === 'function') herbAdd('seed', -1);
+        else { var h = herbSeed(); h.seed = Math.max(0, (h.seed | 0) - 1); }
         try { save(); } catch (e) {}
         ev('world:garden:planted:' + o.p.id);
       } else {
-        chanceGrant(o.p.kind === 'ginger' ? 'ginger' : 'leaf', o, o.p.id);
+        chanceGrant('leaf', o, o.p.id);
         try { AU.play('ginger_pick', { gain: 0.9 }); } catch (eA) {}
       }
     }
@@ -52944,20 +52825,10 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     var best = null;
     (W.g50p || []).forEach(function (o) {
       if (!o.el || !o.el.isConnected || o.busy) return;
-      var d = Math.hypot(x - o.x, y - o.y), dc = Math.hypot(x - o.x, y - (o.y - 14));
-      var inBox = Math.abs(x - o.x) <= 36 && y >= o.y - 58 && y <= o.y + 22;
-      if (!(d <= G.TAP_R || inBox || dc <= G.TAP_R2)) return;
-      var sc = Math.min(d, dc);
-      if (!best || sc < best.d) best = { o: o, d: sc };
+      var d = Math.hypot(x - o.x, y - o.y);
+      if (d <= G.TAP_R && (!best || d < best.d)) best = { o: o, d: d };
     });
-    if (!best) return null;
-    /* never steal a tap that lands on a person or another spot (a door, the Exit): only the garden spot is ours */
-    try {
-      var sp = (typeof intSpotAt === 'function') ? intSpotAt(x, y) : null;
-      if (sp && sp.id !== 'garden') return null;
-      for (var k in (W.c2n || {})) { var n = W.c2n[k]; if (n && n.el && n.el.parentNode && Math.hypot(x - n.x, y - (n.y - 40)) < 40) return null; }
-    } catch (eH) {}
-    return best.o;
+    return best && best.o;
   }
 
   function potKind(o) {
@@ -52967,13 +52838,8 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     return ''; /* planted: she is tending it; no interact */
   }
 
-  function gingerIntro(then) { /* v6564-healstyle: once, after the Kampo lesson, the first time a pot is tapped */
-    var S = S0();
-    if (!met() || !(SAVE.craft && SAVE.craft.potion) || (S.e && S.e.gingerIntro) || typeof scene !== 'function') { if (then) then(); return; }
-    scene(null, G.GINGER_INTRO, function () { S.e.gingerIntro = 1; try { save(); } catch (e) {} ev('world:garden:gingerintro'); if (then) then(); });
-  }
   function maybeIntro(then) {
-    if (!met() || introDone()) { gingerIntro(then); return; }
+    if (!met() || introDone()) { if (then) then(); return; }
     var S = S0();
     if (typeof scene !== 'function') { S.e.gardenIntro = 1; if (then) then(); return; }
     scene(null, G.INTRO, function () {
@@ -52989,12 +52855,8 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     var r = W.ryo, kind = potKind(o);
     ev('world:garden:tap:' + o.p.id);
     maybeIntro(function () {
-      if (!kind) {
-        if ((potSt(o.p.id).st || '') === 'planted') plantedHint();
-        return;
-      }
-      var bs = bestStand(o); o.sx = bs[0]; o.sy = bs[1];
-      if (Math.hypot(r.x - o.sx, r.y - o.sy) <= G.NEAR2) { doPot(o, kind); return; }
+      if (!kind) return;
+      if (Math.hypot(r.x - o.sx, r.y - o.sy) <= G.NEAR) { doPot(o, kind); return; }
       /* v6563: the 'Garden' spot box covers every pot stand, so a plain walk
        * resolved to that spot (walk to its edge, or 'Nothing useful.' when
        * close) and never reached the pot. Walk to the stand itself. */
@@ -53042,10 +52904,6 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       };
       c2SumireMenu = function () {
         if (!met()) return menu0.apply(this, arguments);
-        /* v6565-herbalist (Erik t493): until the Kampo recipe is learned, every
-         * visit goes back to her lesson (offer / what's still needed / hand-in),
-         * not straight to the seed menu. The seed shop stays a button there. */
-        if ((typeof chN !== 'function' || chN() === 2) && !(SAVE.craft && SAVE.craft.potion) && typeof v630PotOffer === 'function') { ev('world:pot:route'); return v630PotOffer(); }
         var S = cyc(), full = SAVE.hp >= (typeof MAXHP !== 'undefined' ? MAXHP : 55), tea = typeof C2_TEA !== 'undefined' ? C2_TEA : 26;
         var poor = (SAVE.items | 0) < tea, m = S.mugLeft | 0;
         /* GGD-51: Full Heal Tea is gone on every route. Seeds and herbs stay. */
@@ -53239,20 +53097,19 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   function patchCopy() {
     try {
       if (typeof HERB !== 'undefined') {
-        HERB.gseed = HERB.gseed || { n: 'Ginger Seeds', d: 'Plant one per ginger pot (bottom rows) at the clinic. They sprout after the next quest.', w: 'Ono Drugstore sells them after Dr. Tsukikage teaches Kampo.' }; /* v6564-healstyle */
         HERB.seed = HERB.seed || { n: 'Mugwort Seeds', d: 'Plant one seed per pot at the clinic. The doctor waters them. They bloom after the next quest.', w: 'Dr. Tsukikage sells packets of 3 for ¥1, up to 3 packets per quest cycle.' };
         if (HERB.leaf) {
           HERB.leaf.d = 'Leaf + Ginger = Kampo Potion (+35% HP). Grown in the clinic garden, or found as a first gift.';
           HERB.leaf.w = 'Buy seeds from Dr. Tsukikage, plant them in her pots, and pick a leaf after the next main or side quest.';
         }
         if (HERB.ginger) {
-          HERB.ginger.w = 'Ginger grows wild at the water\'s edge: canal flower beds, the flower boat at the east pier, and other waterfront sprigs. Some ginger comes back every two streets you take. Endō\'s Yard map marks the live spots.';
+          HERB.ginger.w = 'Ginger grows wild at the water\'s edge: canal flower beds, the flower boat at the east pier, and other waterfront sprigs. Endō\'s Yard map marks the live spots for one cycle.';
         }
       }
       if (typeof C2_HERB_NOTE !== 'undefined') {
         /* assigned as a var; reassign on the root if needed */
       }
-      try { C2_HERB_NOTE = 'Buy mugwort seeds at the clinic (¥1 a packet of 3), plant them, and pick leaves after the next quest. Ginger grows at the waterfront, and from Ono Drugstore\u2019s seeds in the bottom rows. Brew Kampo at the big bowl: 1 Mugwort + 1 Ginger.'; } catch (eN) {}
+      try { C2_HERB_NOTE = 'Buy mugwort seeds at the clinic (¥1 a packet of 3), plant them, and pick leaves after the next quest. Ginger grows at the waterfront. Craft from your Bag: Gauze + Tape = 20% Healing Dressing, Mugwort + Ginger = Kampo Potion.'; } catch (eN) {}
       if (typeof herbSvg === 'function' && !G.svg) {
         G.svg = 1;
         var svg0 = herbSvg;
@@ -53270,93 +53127,11 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   }
 
   /* ---------- wrap world hooks ---------- */
-  G.TEND_HINT = 'Dr. Tsukikage is tending them. They\'ll be ready after you finish a job.';
-  G.WILD_HINT = 'Some ginger comes back every two streets you take.';
-  G.WILD_HINT_JOB = G.WILD_HINT;
-  G.WILD_HINT_SEAL = G.WILD_HINT;
-  G.HB_IDS = ['hb_p1', 'hb_p2', 'hb_p3', 'hb_p4', 'hb_p5', 'hb_p6', 'hb_p7', 'hb_p8', 'hb_p9'];
-  function wildHintLine() { return G.WILD_HINT; }
-  function plantedHint() {
-    try { if (typeof toast === 'function') toast(G.TEND_HINT); } catch (e) {}
-    ev('world:garden:tendhint');
-  }
-  function wildHint() {
-    var S = S0();
-    if (S && S.e && S.e.wildHint) return;
-    if (S && S.e) S.e.wildHint = 1;
-    try { if (typeof save === 'function') save(); } catch (eS) {}
-    try { if (typeof toast === 'function') toast(wildHintLine()); } catch (e) {}
-    ev('world:garden:wildhint');
-  }
-  /* v6568-herbgrow (Erik t788/t789): wild ginger, not pot bloom. Count each street
-   * takeover from the existing turf-sting / seal events (one credit per block, and
-   * Gōda's seal + the nw+kissa sting share a credit). After every two, refill one
-   * alternating half of the 9 sprigs (5 then 4). Opening the chapter already has
-   * all 9 up; finishing the Kampo lesson does not grant a new batch. */
-  function halfIds(h) { return (G.HB_IDS || []).slice(h ? 5 : 0, h ? 9 : 5); }
-  function streetId(k) {
-    k = String(k || '');
-    if (k === 'world:nq:sting:done') return '';
-    var m = k.match(/^world:nq:sting:(.+)$/);
-    if (m) {
-      var keys = m[1];
-      if (keys === 'nw+kissa' || keys === 'kissa+nw' || keys === 'nw' || keys === 'kissa') return 'seal_sento';
-      return 'sting:' + keys;
-    }
-    m = k.match(/^world:c2:seal:([a-z]+)/);
-    return m ? 'seal_' + m[1] : '';
-  }
-  function refillHalf(h) {
-    var S = cyc(), n = 0;
-    S.hb = S.hb && typeof S.hb === 'object' ? S.hb : {};
-    halfIds(h).forEach(function (id) {
-      if (S.hb[id]) { delete S.hb[id]; n++; }
-    });
-    return n;
-  }
-  function noteStreet(why) {
-    var id = why && String(why).indexOf('world:') === 0 ? streetId(why) : String(why || '');
-    if (!id) return 0;
-    var S = cyc();
-    S.hbTook = S.hbTook && typeof S.hbTook === 'object' ? S.hbTook : {};
-    if (S.hbTook[id]) return 0;
-    S.hbTook[id] = 1;
-    S.hbTake = (S.hbTake | 0) + 1;
-    var n = 0;
-    if (S.hbTake % 2 === 0) {
-      n = refillHalf(S.hbHalf | 0);
-      S.hbHalf = (S.hbHalf | 0) ^ 1;
-    }
-    try { if (typeof save === 'function') save(); } catch (eS) {}
-    try { if (typeof c2Room === 'function' && c2Room() === 'town' && typeof g5HerbsPop === 'function') g5HerbsPop(); } catch (eP) {}
-    ev('world:garden:street:' + id + ':' + (S.hbTake | 0) + ':' + n);
-    return n;
-  }
-  function hookJobCycle() {
-    if (G.evWrap) return true;
-    var UI = root.FFF_UI;
-    if (!UI || typeof UI.ev !== 'function') return false;
-    var ev0 = UI.ev;
-    UI.ev = function (k) {
-      var r = ev0.apply(this, arguments);
-      try {
-        if (/^world:(c2|13t|13u|nq|s2|s2p[2-6]):quest:done/.test(String(k || '')) && typeof c2RefreshCycle === 'function') {
-          c2RefreshCycle(k);
-        }
-        if (streetId(k)) noteStreet(k);
-        if (String(k || '').indexOf('world:c2:herb:pick:') === 0 && (W.g5h || []).length === 0) wildHint();
-      } catch (eE) {}
-      return r;
-    };
-    G.evWrap = 1;
-    return true;
-  }
-
   function wrapWorld() {
     if (G.world) return; G.world = 1;
     if (typeof c2PopD === 'function') {
       var pop0 = c2PopD;
-      c2PopD = function (k) { var r = pop0.apply(this, arguments); gardenPop(); /* v6564-healstyle: clears the pots out of the sprite layer when leaving */ if (k === 'town') yardMark(); return r; };
+      c2PopD = function (k) { var r = pop0.apply(this, arguments); if (k === 'clinic') gardenPop(); if (k === 'town') yardMark(); return r; };
     }
     if (typeof c2RefreshCycle === 'function') {
       var ref0 = c2RefreshCycle;
@@ -53365,29 +53140,12 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
         try {
           if (!(why && String(why).indexOf('wake') === 0)) {
             bloomPots();
-            try { if (typeof save === 'function') save(); } catch (eS) {}
             var S = cyc();
             if (S.yardMap && S.yardMap.cyc !== (S.cyc | 0)) { /* expired on the new cycle */ }
             gardenPop();
             yardMark();
           }
         } catch (e) {}
-        return r;
-      };
-    }
-    /* v6568-herbgrow (Erik t780): the world's ev() lives in the world IIFE and
-     * forwards to FFF_UI.ev; window.ev is not that function. Hook the bus itself
-     * so c2lDone and the Nails/S2 qClose events actually refresh the cycle. */
-    hookJobCycle();
-    if (typeof g5HerbTick === 'function' && !G.herbTickWrap) {
-      G.herbTickWrap = 1;
-      var tick0 = g5HerbTick;
-      g5HerbTick = function () {
-        var before = (W.g5h || []).length;
-        var r = tick0.apply(this, arguments);
-        try {
-          if (before && (W.g5h || []).length === 0) wildHint();
-        } catch (eH) {}
         return r;
       };
     }
@@ -53477,7 +53235,6 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     patchCopy();
     wrapMugShop();
     wrapWorld();
-    hookJobCycle();
     wrapEatg();
     wrapGrade();
     wrapFightStart();
@@ -53489,8 +53246,6 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
 
   root.FFF_S2GARDEN = {
     G: G,
-    doPot: doPot, /* v6564-healstyle: tests */
-    hit: potHit, /* v6567-outline: tests; same generous pot hit as live v6.5.66 (t608) */
     potsS: potsS,
     potSt: potSt,
     pop: gardenPop,
@@ -53501,13 +53256,6 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     migrate: migrateGarden,
     intro: maybeIntro,
     introDone: introDone,
-    plantedHint: plantedHint,
-    wildHint: wildHint,
-    wildHintLine: wildHintLine,
-    halfIds: halfIds,
-    streetId: streetId,
-    refillHalf: refillHalf,
-    noteStreet: noteStreet,
     yardActive: yardActive,
     yardMark: yardMark,
     buyYardMap: buyYardMap,
@@ -53729,7 +53477,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
         if (k && typeof k === 'string') {
           if (k.indexOf('world:s2m:buy:j6_') === 0) P6._ate = 1;
           if (k.indexOf('world:s2m:buy:j6_ramen:') === 0 && /:0$/.test(k) && (J().freeBowls | 0) > 0) { J().freeBowls = (J().freeBowls | 0) - 1; sv(); }
-          else if (k === 'world:shop:close' && afterMeal) { /* v6566-rc: was '&& P6._ate'; at full HP and SP every bowl/tea reads 'HP full'/'SP full', so a healthy player could never buy and the Ramen (and Izakaya tip) beat never fired. Closing the menu at the counter now counts. */ var f = afterMeal; afterMeal = null; P6._ate = 0; setTimeout(function () { whenFree(f); }, 400); }
+          else if (k === 'world:shop:close' && afterMeal && P6._ate) { var f = afterMeal; afterMeal = null; P6._ate = 0; setTimeout(function () { whenFree(f); }, 400); }
           if (P6.onEv) P6.onEv(k);
         }
       } catch (e) {}
@@ -53858,13 +53606,6 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   }
   P6.s2Tgt = s2Tgt;
   if (typeof c2LocksT === 'function') { var lt0 = c2LocksT; c2LocksT = function () { try { var t = s2Tgt(); if (t) return t; } catch (eL) {} return lt0.apply(this, arguments); }; }
-  /* v6566-rc: the S2 phase quests (Night Runs .. Jin) open as the active quest (qOpen sets S.qa), but only Wagashi Row hooked c2QT; the rest fell
-   * through to c2QT's last-resort 'Clinic' pin (Night Runs pointed at the clinic door). When that fallback fires for one of them, use the
-   * phase's own target (the same one Four Corners shows). */
-  if (typeof c2QT === 'function') { var qtS2 = c2QT; c2QT = function () { var r = qtS2.apply(this, arguments);
-    try { var s = c2S(), M = { cq2_s2_runs: root.FFF_S2P2, cq2_s2_boat: root.FFF_S2P3, cq2_s2_gar: root.FFF_S2P4, cq2_s2_depot: root.FFF_S2P5, cq2_s2_jin: P6 }, PM = s && M[s.qa];
-      if (PM && typeof PM.s2Tgt === 'function' && r && r.lab === 'Clinic') { var t = PM.s2Tgt(); if (t && t.x != null) { var rm = t.room || 'town'; return { qid: s.qa, kind: 'main', lab: t.lab, x: t.x, y: t.y, dg: 'c2', c2: rm, rooms: rm !== 'town' ? [rm] : [], loc: t.loc || r.loc, n: r.n }; } } } catch (eQ) {}
-    return r; }; }
 
   function chainRepair() {
     if (!p6Enter()) return;
@@ -53963,7 +53704,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   function vipLive() { return qOn() && stg() === 'ramen'; }
   function karaArrive() {
     var j = J();
-    whenFree(function () { if (room() !== 'kara') return; lockIn(1); talk(!j.kIn ? VO.karaIn : VO.karaIn2, function () { j.kIn = 1; sv(); lockIn(0); b4Fire(); }); });
+    whenFree(function () { if (room() !== 'kara') return; lockIn(1); talk(!j.kIn ? VO.karaIn : VO.karaIn2, function () { j.kIn = 1; sv(); lockIn(0); }); });
   }
   function vipArrive() {
     if (!vipLive()) return;
@@ -54044,16 +53785,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   ACT.j6_kara_desk = function () { if (busy()) return true; lockIn(1); talk(VO.karaIn2, function () { lockIn(0); }); return true; };
   ACT.j6_kara_b2 = function () { if (busy()) return true; enterRoom('karaB'); return true; };
   ACT.j6_kara_b3 = function () { if (busy()) return true; lockIn(1); talk(VO.b3, function () { lockIn(0); }); return true; };
-  /* v6.5.67 (Erik t642u): a Booth 4 tap while Kaede is still talking (or any line is up) is kept and goes through once she is done */
-  var B4Q = 0;
-  function b4Fire() { if (!B4Q) return; var stale = Date.now() - B4Q > 20000; B4Q = 0; if (stale) return; whenFree(function () { if (room() !== 'kara') return; ev('world:s2p6:b4:fire');
-    var sp = (INT[C2R.kara] && INT[C2R.kara].spots || []).filter(function (s) { return s.id === 'j6_kara_b4'; })[0];
-    if (sp && W.ryo && typeof walkTo === 'function' && Math.hypot(W.ryo.x - sp.at[0], W.ryo.y - sp.at[1]) > 40) { walkTo((sp.r[0] + sp.r[2]) / 2, (sp.r[1] + sp.r[3]) / 2, true); return; }
-    ACT.j6_kara_b4(); }); }
-  /* B4Q holds the queue time; Kaede's welcome callback fires it, any other line falls back to whenFree; a tap older than 20 s is dropped */
-  P6.b4Queue = function () { if (room() !== 'kara') return false; if (!B4Q) ev('world:s2p6:b4:queue'); B4Q = Date.now(); later(400, function () { if (B4Q) whenFree(function () { if (B4Q) b4Fire(); }); }); return true; };
-  P6.b4Q = function () { return B4Q; };
-  ACT.j6_kara_b4 = function () { if (busy()) { P6.b4Queue(); return true; } if (vipLive()) { enterRoom('karaV'); return true; } if (at('kara')) { enterRoom('karaV'); return true; } lockIn(1); talk(VO.b4Shut, function () { lockIn(0); }); return true; };
+  ACT.j6_kara_b4 = function () { if (busy()) return true; if (vipLive()) { enterRoom('karaV'); return true; } if (at('kara')) { enterRoom('karaV'); return true; } lockIn(1); talk(VO.b4Shut, function () { lockIn(0); }); return true; };
   ACT.j6_kara_sing = function () { return sing(); };
   ACT.j6_kara_vip = function () { if (busy()) return true; if (vipLive()) return true; lockIn(1); talk(VO.b4Empty, function () { lockIn(0); }); return true; };
   TALK.j6_kaede = function () { return ACT.j6_kara_desk(); };
@@ -54156,7 +53888,6 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   function restS() { return c2Cyc(); }
   function restLeft() { var S0 = restS(); return S0.rest6 == null || (S0.rest6 | 0) !== (S0.cyc | 0); }
   P6.restLeft = restLeft;
-  P6.restFull = function () { return restFull(); };
   function restFull() { var o = (typeof other === 'function' && SAVE.act) ? other(SAVE.act) : null, pc = o && SAVE.chars ? SAVE.chars[o] : null;
     return (SAVE.hp | 0) >= MAXHP && (SAVE.sp | 0) >= SPMAX && (!pc || ((pc.sp == null || (pc.sp | 0) >= SPMAX) && (pc.hp == null || (pc.hp | 0) >= MAXHP))); }
   function hotelRest(where) {
@@ -54195,7 +53926,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   root.FFF_TEA_OFF = function () { return true; }; P6.restReach = restReach;
 
   /* the Kitsune Hotel desk gets the same rest (all Chapter 2 runs; the herbalist's Full Heal Tea is gone) */
-  /* v6.5.68 hotelroom (Erik t781u): the separate blue Rest object at the Kitsune Hotel desk is gone; renting a room is a choice in Ms. Kanda's conversation (FFF_HR.desk) */
+  try { var KH = INT[C2R.hotel] || INT.c2_nq_hotel; if (KH && KH.spots && !KH.spots.some(function (q) { return q.id === 'j6_rest_kh'; })) KH.spots.push({ id: 'j6_rest_kh', r: [740, 250, 840, 362], at: [790, 400], face: 0, lab: 'Rest \u00a5' + REST_PRICE }); } catch (eKH) { ev('world:s2p6:err:kh:' + (eKH && eKH.message)); }
 
   ACT.j6_rest_kh = function () { return hotelRest('kh'); };
   ACT.j6_h_desk = function () { if (busy()) return true; lockIn(1); talk(VO.hDesk, function () { lockIn(0); later(100, function () { hotelRest('hc'); }); }); return true; };
@@ -54301,7 +54032,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   P6.SURF.izak = 'wood';
   AMB.izak = { top: 'rgba(255,150,90,.28)', bot: 'rgba(60,24,20,.30)', rain: 0, motes: 8, steamN: 2, lamps: [[120, 120, '255,90,60', 60, 0.32, 'lantern'], [280, 120, '255,90,60', 60, 0.32, 'lantern']] };
   P6.OPEN.izak = function () { return true; };
-  VO.izIn = [['j6_ponta', 'Irasshai! Find a stool. The tables are for my regulars. Don\u2019t stare at them.']];
+  VO.izIn = [['j6_ponta', 'Irasshai! Counter only. The tables are for my regulars and my regulars are dead.']];
   VO.izIn2 = [['j6_ponta', 'Irasshai. Grill\u2019s hot.']];
   VO.izTip = V3([['j6_ponta', '\u2026You\u2019re the two from the hotel. The whole strip heard.']], {
     fierce: [['ryo', 'The envelope. You walk it to Jin.'], ['j6_ponta', 'Every Thursday. Since my wife passed and he paid the funeral.']],
@@ -54311,45 +54042,10 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     ['j6_ponta', 'Tell him the old tanuki says the funeral\u2019s paid off.']]);
   VO.izTags = [['', '<p class="dim">Paper tags on the wall: \u713c\u304d\u9ce5 \u00a56, \u5510\u63da\u3052 \u00a58, \u679d\u8c46 \u00a53, \u304a\u306b\u304e\u308a \u00a55. One old tag, crossed out: \u300c\u30c4\u30b1\u300d (on credit).</p>']];
   VO.izTanuki = [['', '<p class="dim">A clay tanuki in a straw hat holds a sake flask and an IOU. Someone rubbed its belly shiny.</p>']];
-  var I_CAST = { p: null, pat: {} };
-  /* v6.5.68 (Erik t774u): the bar was only Ponta. Seven regulars drink and talk in Izakaya Tanuki: three on the counter stools, four standing at the corners.
-   * They reuse the cast's own idle sheets (alias), so the breathing loop is waddle()'s own; they look at you when you pass, tap one to talk, and one of them
-   * barks now and then. All of it runs from the c2Frame wrapper below (no timers of its own). They stand clear of Order (640,430), Menu (1000,420), Look (240,800) and the door. */
-  var IZ_PAT = [
-    { id: 'izp_old', at: [300, 454], sf: 3, src: 'nq_books', nm: 'Old Regular', x: 300, y: 396, fa: -Math.PI / 2, look: 120, bark: ['Same stool since \u201994.', 'Ponta. One more.'],
-      talk: [['izp_old', 'Thirty years on this stool. Ponta\u2019s tare hasn\u2019t changed. Neither have I.'], ['izp_old', 'Order the yakitori, kid. It\u2019s the only honest thing on this strip.']] },
-    { id: 'izp_dock', at: [430, 454], sf: 3, src: 'npc_fence', nm: 'Dock Hand', x: 430, y: 396, fa: -Math.PI / 2, look: 120, bark: ['Long shift. Longer night.'],
-      talk: [['izp_dock', 'Twelve hours on the canal barges. This beer is my whole paycheck\u2019s worth of reasons.']] },
-    { id: 'izp_sal', at: [860, 454], sf: 3, src: 'nq_drug', nm: 'Salaryman', x: 860, y: 396, fa: -Math.PI / 2, look: 120, bark: ['Don\u2019t tell my boss.', 'I\u2019m \u201cin a meeting.\u201d'],
-      talk: [['izp_sal', 'Third round. Officially I\u2019m in a very long meeting.']] },
-    { id: 'izp_gray', at: [272, 560], sf: 1, src: 'c2_gray', nm: 'Quiet Drinker', x: 205, y: 556, fa: 0.5, look: 110, bark: ['\u2026Quiet night. Good.'],
-      talk: [['izp_gray', 'I come here for the quiet. You are not quiet.'], ['izp_gray', '\u2026Sit. Eat. Leave the grill alone.']] },
-    { id: 'izp_fish', at: [1020, 556], sf: 2, src: 'npc3_fish', nm: 'Fishmonger', x: 1075, y: 548, fa: 2.7, look: 120, bark: ['He crossed out my tab. Don\u2019t ask.'],
-      talk: [['izp_fish', 'See the crossed-out tag on the wall? That was mine. Ponta forgave it.'], ['izp_fish', 'Do NOT thank him. He hates that.']] },
-    { id: 'izp_net', at: [150, 528], sf: 3, src: 'npc3_net', nm: 'Net Mender', x: 150, y: 470, fa: 0.35, look: 110, bark: ['Ten kilos of mackerel. Ten.'],
-      talk: [['izp_net', 'Mended nets all day. My hands still think they are knotting. Watch.'], ['izp_net', '…See? Perfect knot. In a napkin.']] },
-    { id: 'izp_hat', at: [1135, 558], sf: 3, src: 'mb2_depot', nm: 'Site Worker', x: 1135, y: 500, fa: 2.4, look: 120, bark: ['Kanpai!', 'Site closed early!'],
-      talk: [['izp_hat', 'Site closed early. First round\u2019s on the foreman. He doesn\u2019t know yet.']] }
-  ];
-  var IZ_B = { t: 5, last: null, ok: false };
-  function izFace(sp, x, y) { waddle(sp, 0, Math.atan2(y - sp.y, x - sp.x)); }
-  function izAlias() { if (IZ_B.ok) return; IZ_PAT.forEach(function (d) { try { alias(d.id, d.src, (typeof C2K !== 'undefined' && C2K[d.src]) || 1.12, d.nm); } catch (eA) { ev('world:s2p6:err:izalias:' + d.id); } });
-IZ_B.ok = true; }
-  /* tapping a patron = tapping his spot: Ryo walks up to the standing point and the regular talks (spots, like every other talk in the rooms) */
-  try { var IZD = INT.c2_j6_izak; IZ_PAT.forEach(function (d) { IZD.spots.push({ id: d.id, r: [d.x - 34, d.y - 112, d.x + 34, d.y + 8], at: d.at, face: d.sf });
-    ACT[d.id] = function () { if (busy()) return true; var sp = I_CAST.pat[d.id]; lockIn(1); try { if (sp) izFace(sp, ryoSprite().x, ryoSprite().y); } catch (eF) {} talk(d.talk, function () { lockIn(0); }); return true; }; }); } catch (eS) { ev('world:s2p6:err:izspots:' + (eS && eS.message)); }
-  function popIzak() { var k = room(); if (k !== 'izak') { if (I_CAST.p) { kill(I_CAST.p); I_CAST.p = null; } for (var q in I_CAST.pat) { kill(I_CAST.pat[q]); } I_CAST.pat = {}; return; }
-    if (!I_CAST.p || !I_CAST.p.el || !I_CAST.p.el.parentNode) { I_CAST.p = npc('j6_ponta', 640, 214, Math.PI / 2); try { waddle(I_CAST.p, 0, Math.PI / 2); } catch (e) {} }
-    try { izAlias(); IZ_PAT.forEach(function (d) { var c = I_CAST.pat[d.id]; if (c && c.el && c.el.parentNode) return; var sp = npc(d.id, d.x, d.y, d.fa); sp.izp = d; sp.izLk = 0; I_CAST.pat[d.id] = sp; try { waddle(sp, 0, d.fa); } catch (eW) {} }); } catch (eP) { ev('world:s2p6:err:izpat:' + (eP && eP.message)); } }
-  /* rides the c2Frame wrapper: patrons glance at you when you pass (and go back to the counter after), and one barks every 7-13 s when you are close */
-  function izTick(dt) { if (room() !== 'izak') return; var ry = ryoSprite(), n = 0, near = null, nd = 230;
-    IZ_PAT.forEach(function (d) { var sp = I_CAST.pat[d.id]; if (!sp || !sp.el || !sp.el.parentNode) return; var dd = Math.hypot(ry.x - sp.x, ry.y - sp.y), nr = dd < d.look && !W.cut;
-      if (nr && !sp.izLk) { sp.izLk = 1; try { izFace(sp, ry.x, ry.y); } catch (e1) {} } else if (!nr && sp.izLk) { sp.izLk = 0; try { waddle(sp, 0, d.fa); } catch (e2) {} }
-      if (dd < nd && d.id !== IZ_B.last) { nd = dd; near = sp; } });
-    IZ_B.t -= dt; if (IZ_B.t > 0) return; if (W.cut || W.dlg || W.busy || W.paused || !near) { IZ_B.t = 1.2; return; }
-    var d2 = near.izp, t = d2.bark[Math.floor(Math.random() * d2.bark.length)], b = document.createElement('div'); b.className = 'wsay'; b.innerHTML = '<span>' + nobr(t) + '</span>';
-    b.style.left = near.x + 'px'; b.style.top = (near.y - SPH * 1.12 - 8) + 'px'; layer.parentNode.appendChild(b); setTimeout(function () { b.remove(); }, 2200); IZ_B.last = d2.id; IZ_B.t = 7 + Math.random() * 6; ev('world:s2p6:izbark:' + d2.id); }
-  P6.popIzak = popIzak; P6.I_CAST = I_CAST; P6.IZ_PAT = IZ_PAT; P6.izTick = izTick;
+  var I_CAST = { p: null };
+  function popIzak() { var k = room(); if (k !== 'izak') { if (I_CAST.p) { kill(I_CAST.p); I_CAST.p = null; } return; }
+    if (!I_CAST.p || !I_CAST.p.el || !I_CAST.p.el.parentNode) { I_CAST.p = npc('j6_ponta', 640, 214, Math.PI / 2); try { waddle(I_CAST.p, 0, Math.PI / 2); } catch (e) {} } }
+  P6.popIzak = popIzak; P6.I_CAST = I_CAST;
   function izTipLive() { return qOn() && stg() === 'club'; }
   function izArrive() { var j = J(); whenFree(function () { if (room() !== 'izak') return; lockIn(1); talk(!j.izIn ? VO.izIn : VO.izIn2, function () { j.izIn = 1; sv(); lockIn(0); }); }); }
   function izTip() { if (room() !== 'izak' || !izTipLive()) return; lockIn(1); talk(pv(VO.izTip), function () { lockIn(0); setStg('izak'); qStep(5); sv(); toastS('Journal: Neon Game Center. Find Jin on the floor.'); }); }
@@ -54450,8 +54146,11 @@ IZ_B.ok = true; }
     try { var g = gearS(); g.of = g.of || {}; g.of[u[1]] = 1; g.ofNew = g.ofNew || {}; g.ofNew[u[1]] = 1; } catch (e) {}
     sv(); ev('world:s2p6:prize:' + u[1] + ':' + u[2]); try { AU.play('place'); } catch (eA) {} later(300, function () { toastS(ofName(u[1]) + ' \u2014 wear it in Menu \u203a Player \u203a Gear \u203a Outfit.'); }); }
   P6.prize = prize; P6.buyUni = buyUni;
-  /* yankii stock is prize-counter only (tokens). Rei on West Street has no shop; keep items empty if anything refilled them. */
-  (function moveYk() { var M = typeof SHOPS !== 'undefined' ? SHOPS : null; var Y = M && M.yk_west; if (Y) { Y.items = []; Y.talkOnly = 1; } })();
+  /* the yankii set leaves the West Street stall on runs where the prize counter exists */
+  (function moveYk() { var M = typeof SHOPS !== 'undefined' ? SHOPS : null; var Y = M && M.yk_west; if (!Y || Y._j6) return; Y._j6 = 1;
+    Y.items.forEach(function (it) { var u0 = it.unlock, w0 = it.why || ''; it.unlock = function () { if (stripOpen()) return false; return u0 ? u0.apply(this, arguments) : true; };
+      Object.defineProperty(it, 'why', { configurable: true, enumerable: true, get: function () { return stripOpen() ? 'At the Game Center prize counter now' : w0; } }); });
+  })();
   VO.gcIn = [['', '<p class="dim">Wall-to-wall neon. Five cabinets humming, a crane full of fox plush, a medal pusher spilling tin.</p>']];
   VO.gcJin = V3([['', '<p class="dim">At the Kitsune Blaster cabinet, a lean man in a gold-trim jacket plays without looking at the screen. The board above reads JIN, JIN, JIN.</p>'],
     ['j6_jin', 'Don\u2019t touch another player\u2019s session.'], ['j6_jin', 'You\u2019re the two who cost me a ramen shop, a karaoke booth, a hotel floor and a club. Nice run.']], {
@@ -54688,7 +54387,7 @@ IZ_B.ok = true; }
   var lastK = null;
   if (typeof c2Frame === 'function') {
     var fr0 = c2Frame;
-    c2Frame = function (dt) { fr0.apply(this, arguments); try { if (on() && p6Enter()) { var k = room(); if (k !== lastK) { lastK = k; chainRepair(); popAll(); paintRoom(); } if (k === 'izak') izTick(dt || 0.016); } } catch (e) { if (!P6.ferr) { P6.ferr = 1; ev('world:s2p6:err:frame:' + (e && e.message)); } } };
+    c2Frame = function (dt) { fr0.apply(this, arguments); try { if (on() && p6Enter()) { var k = room(); if (k !== lastK) { lastK = k; chainRepair(); popAll(); paintRoom(); } } } catch (e) { if (!P6.ferr) { P6.ferr = 1; ev('world:s2p6:err:frame:' + (e && e.message)); } } };
   }
   if (typeof c2Go === 'function') {
     var goX = c2Go;
@@ -55807,6 +55506,35 @@ IZ_B.ok = true; }
   A.MU = MU; A.muOf = muOf;
   A.FIGHT_CAST = CH; A.SUDESC = SUDESC; A.SUDM = SUDM; A.SU_GAIN = SU_GAIN; A.PERKS = PERKS; A.perkOf = perkOf;
 
+  /* v6568-cheats (ported onto the hhsp2 fighter): generic one-shot glitch/scanline tell.
+     Any cheat can fire it: set F.glT (+ optional F.glLabel), or call FFF_CHEATS.tell(g, F, t, { k, label, flicker, col, dur, txt }).
+     REWIND can pass an explicit k + label without owning Double Shot. Specials (Moonfall Heel, Kitsune Ascent,
+     Iai, Boiler Line, Lotus Flip, Lotus Veil, Crescent Kick) are untouched. */
+  var CHEAT_TELL = 0.7;
+  function cheatTell(g, F, t, opt) {
+    if (!g || !F) return;
+    opt = opt || {};
+    var k = opt.k != null ? opt.k : (F.glT > 0 ? F.glT / (opt.dur || CHEAT_TELL) : 0);
+    if (!(k > 0)) return;
+    var flicker = opt.flicker != null ? !!opt.flicker : !!F.ai;
+    var label = opt.label != null ? opt.label : (F.glLabel || (F.ai ? 'CHEAT CODE?!' : ''));
+    var col = opt.col || (F.ai ? '#ff5ac8' : '#7aff9a');
+    var sd = Math.floor((t || 0) * 22), cv = g.canvas, x0 = Math.round(F.x - 46), y0 = Math.round(F.y - 150), w = 92, h = 156;
+    if (flicker) {
+      for (var i = 0; i < 7; i++) { var sy = y0 + ((i * 37 + sd * 13) % Math.max(8, h - 8)), sh = 3 + ((i * 5 + sd) % 8), off = (((sd + i * 7) % 5) - 2) * 9 * (0.4 + k);
+        try { g.drawImage(cv, x0, sy, w, sh, x0 + off, sy, w, sh); } catch (eG) {}
+        g.fillStyle = i % 2 ? 'rgba(0,255,230,' + 0.3 * k + ')' : 'rgba(255,40,140,' + 0.3 * k + ')'; g.fillRect(x0 + off, sy, w, sh); }
+      g.fillStyle = 'rgba(0,0,0,' + (0.3 * k) + ')'; for (var y = y0; y < y0 + h; y += 3) g.fillRect(x0, y, w, 1);
+    }
+    if (label) {
+      try {
+        if (opt.txt) opt.txt(g, label, F.x, F.y - 172 - (1 - k) * 6, 12, col);
+        else { g.save(); g.fillStyle = col; g.font = 'bold 12px sans-serif'; g.textAlign = 'center'; g.fillText(label, F.x, F.y - 172 - (1 - k) * 6); g.restore(); }
+      } catch (eT) {}
+    }
+  }
+  try { root.FFF_CHEATS = root.FFF_CHEATS || {}; root.FFF_CHEATS.tell = cheatTell; root.FFF_CHEATS.TELL = CHEAT_TELL; } catch (eCT) {}
+
   A.GAMES.fighter = function (K, C) {
     var rr = K.rr, txt = K.txt, otxt = K.otxt, ell = K.ell, poly = K.poly, glow = K.glow, tone = K.tone, drum = K.drum, now = K.now, SW = K.SW, SH = K.SH, INK = K.INK, clamp = K.clamp, mono = K.mono;
     var GY = 430, X0 = 26, X1 = SW - 26;
@@ -55820,6 +55548,13 @@ IZ_B.ok = true; }
     /* v6566-shonen: SPECIAL hold timer (-1 = up), queued swipe jump, lockout after an attack before auto-block is back */
     G.suStats = {}; /* v6568-hhsp: per fighter [supers fired, landed, blocked] (sim / tests) */
     var spHold = -1, jumpQ = 0, jumpDir = 0, CHG = 0.4, LOCK = 0.14;
+    /* v6568-cheats: DOUBLE SHOT = once per match, fire SUPER before the bar is full (DS_MIN+). Wrappers below; no edits to specials. */
+    var DS_MIN = 30, DS_TELL = 0.7;
+    function dsCan(F) { return !!(F && F.dbl && !F.dsUsed && phase === 'fight' && F.hp > 0 && F.meter >= DS_MIN && F.meter < 100); }
+    function dsEarly(F) { if (!dsCan(F)) return false; F.dsUsed = 1; F.glT = DS_TELL; F.glLabel = F.ai ? 'CHEAT CODE?!' : 'DOUBLE SHOT'; G._dsN = (G._dsN | 0) + 1; F.dsN = (F.dsN | 0) + 1;
+      if (F.ai) { tone(140, now(), 0.2, 'sawtooth', 0.05); tone(1700, now() + 0.05, 0.06, 'square', 0.04); tone(620, now() + 0.12, 0.06, 'square', 0.04); } else { tone(880, now(), 0.08, 'square', 0.05); tone(1320, now() + 0.07, 0.12, 'square', 0.05); }
+      return true; }
+
     /* ---------- poses: angles (0 = down, + = toward the front), hip height ---------- */
     var POSE = {
       idle: { hip: 52, lean: 0.06, fa: [0.9, 2.3], ba: [0.55, 2.1], fl: [0.28, -0.08], bl: [-0.26, 0.04] },
@@ -56083,7 +55818,7 @@ IZ_B.ok = true; }
       if (force) { /* v6566-shonen: player chain / special cancel, checked by pAct */ }
       else if (F.st === 'atk' && F.cancel > 0 && F.mv && F.mv.hit && (F.mv.k === 'p' || (F.mv.k === 'k' && k !== 'p'))) { /* chain cancel */ }
       else if (!(F.st === 'idle' || F.st === 'walk' || F.st === 'crouch' || (F.st === 'jump' && (k === 'p' || k === 'k')))) return false;
-      if (k === 'su') { if (F.meter < 100) return false; F.meter = 0; superFlash = 0.6; freeze = 0.5; if (HH && HH.on && !F.ai) { try { HH.on('super'); } catch (eHH) {} } say(F.c.mv.su[0].toUpperCase() + '!', 1.2); drum('k', now(), 0.6); tone(220, now(), 0.5, 'sawtooth', 0.08); tone(440, now() + 0.2, 0.5, 'square', 0.07); }
+      if (k === 'su') { if (F.meter < 100 && !dsEarly(F)) return false; F.meter = 0; superFlash = 0.6; freeze = 0.5; if (HH && HH.on && !F.ai) { try { HH.on('super'); } catch (eHH) {} } say(F.c.mv.su[0].toUpperCase() + '!', 1.2); drum('k', now(), 0.6); tone(220, now(), 0.5, 'sawtooth', 0.08); tone(440, now() + 0.2, 0.5, 'square', 0.07); }
       F.mv = moveOf(F, k); F.st = 'atk'; F.stT = 0; if (k === 'thr') say('GRAB!', 0.6); if (k === 'spf' && !F.ai) flashFx(F.x, F.y - 70, F.c.aura); F.hitDone = false; F.cancel = 0; F.rushN = 0; F.mv.hit = false; F.sx = null; if (k === 'su') { var s0 = G.suStats[F.id] = G.suStats[F.id] || [0, 0, 0]; s0[0]++; var O1 = F === P ? E : P; if (O1 && O1.ai) O1.aiT = Math.min(O1.aiT, 0.04); else if (O1) O1.lockT = 0; } /* v6568-hhsp: the flash is a warning: a CPU reacts, your auto-block is back at once */
       if (F.mv.inv) F.inv = F.mv.inv; if (F.mv.vy) { F.vy = F.mv.vy; F.air = true; F.vx = F.face * 60; }
       tone(k === 'p' ? 520 : k === 'k' ? 330 : 260, now(), 0.06, 'square', 0.035); return true; }
@@ -56403,8 +56138,6 @@ IZ_B.ok = true; }
           else if (m.sup && hitTest(F, O)) { if (!F.hitDone) { F.hitDone = true; F.rushN = 1; if (land(F, O, m, 0.3) === 'hit') { F.rushHit = true; } } else if (F.rushHit && F.rushN < 7 && T > m.s + F.rushN * 0.05) { F.rushN++; O.hp = Math.max(0, O.hp - Math.round(m.dmg * 0.1)); O.flash = 0.06; if (F === P) G.score += 60; fx.push({ k: 'hit', x: O.x, y: O.y - 50 - Math.random() * 40, t: 0, big: true }); drum('s', now(), 0.3); if (O.hp <= 0 && O.st !== 'down') { O.st = 'down'; O.air = true; O.vy = -300; slow = 1; say('K.O.', 2); if (F === P) G.score += 2000; } } }
           else if (!m.multi && !m.sup && m.pose !== 'proj' && m.pose !== 'counter' && !F.hitDone && hitTest(F, O)) { F.hitDone = true; land(F, O, m, 1); }
         }
-        /* v6566-handheld DOUBLE SHOT: the special fires again the moment its active frames end, skipping the recovery (no recharge) */
-        if (F.dbl && !m.twin && !F.air && (m.k === 'sp' || m.k === 'spf') && T >= m.s + m.a && F.hp > 0 && phase === 'fight') { var k2 = m.k; if (doMove(F, k2, true)) { F.mv.twin = true; F.mv.s = Math.min(F.mv.s, 0.06); say('DOUBLE SHOT!', 0.6); } return; }
         if (m.air) { if (!F.air) { F.st = 'idle'; F.mv = null; if (!F.ai) F.lockT = LOCK; } }
         else if (T >= m.s + m.a + m.r && !F.air) { F.st = 'idle'; F.mv = null; F.rushHit = false; if (!F.ai) { F.lockT = LOCK; F.chainN = 0; } }
       }
@@ -56565,6 +56298,23 @@ IZ_B.ok = true; }
     G.wins = function () { return wins ? wins.slice() : [0, 0]; };
     G._in = function () { return { buf: buf, bufT: bufT, spHold: spHold, jumpQ: jumpQ, blocks: G._blocks | 0, freeze: freeze }; };
     G.resetCtrl = function () { buf = null; bufT = 0; spHold = -1; jumpQ = 0; freeze = 0; G.noHS = false; if (G._rawStep) G.step = G._rawStep; };
+    /* v6568-cheats hook (wrappers only; hhsp2 specials / AI / draw stay as written) */
+    function dsAI(F, O) { if (!dsCan(F)) return; var dist = Math.abs(O.x - F.x); if (dist > 130 || O.air) return; var W = F.want, r = Math.random(), go = false;
+      if (O.st === 'hit' || O.st === 'down') go = r < 0.7;
+      else if (O.st === 'atk' && O.mv && O.stT >= O.mv.s + O.mv.a) go = r < 0.6;
+      if (!go && F.hp < F.max * 0.45) go = r < 0.5;
+      if (!go && roundT < 25) go = r < (roundT < 12 ? 0.9 : 0.5);
+      if (!go && F.meter >= 60) go = r < 0.28;
+      if (go) { W.act = 'su'; W.block = false; W.crouch = false; W.jump = false; W.mv = 0; } }
+    var stepF0 = stepF; stepF = function (F, O, dt) { if (F.glT > 0) F.glT = Math.max(0, F.glT - dt); return stepF0(F, O, dt); };
+    var aiThink0 = aiThink; aiThink = function (F, O, dt) { var a0 = F.aiT; aiThink0(F, O, dt); if (F.aiT > a0 && F.dbl && !F.dsUsed) dsAI(F, O); };
+    var press0 = G.press;
+    G.press = function (k) { if ((k === 'sp' || k === 'a') && P && phase === 'fight' && G.in && (k === 'sp' ? G.in.a : G.in.sp) && dsCan(P) && !P.air && (P.st === 'idle' || P.st === 'walk' || P.st === 'crouch' || P.st === 'block' || P.st === 'atk') && doMove(P, 'su', true)) { buf = null; bufT = 0; spHold = -1; P.chainN = 0; return; } return press0(k); };
+    var intro0 = G.introDraw; G.introDraw = function (q, t) { intro0(q, t); if (HH && P && P.dbl) txt(q, 'A + B TOGETHER = ONE EARLY SUPER', SW / 2, 492, 10, '#7aff9a'); };
+    function dsFx(g, F, t) { if (!(F.glT > 0)) return; cheatTell(g, F, t, { label: F.glLabel || (F.ai ? 'CHEAT CODE?!' : 'DOUBLE SHOT'), flicker: !!F.ai, txt: otxt, dur: DS_TELL }); }
+    var draw0 = G.draw; G.draw = function (g, t, fb) { draw0(g, t, fb); if (!P || !E || phase === 'select') return; dsFx(g, E, t); dsFx(g, P, t);
+      if (P.dbl && (phase === 'fight' || phase === 'pre')) { var bx = 13 + (SW - 26) * DS_MIN / 100; if (!P.dsUsed) { g.fillStyle = '#7aff9a'; g.fillRect(bx - 1, SH - 29, 2, 16); }
+        if (dsCan(P)) txt(g, 'DOUBLE SHOT \u00b7 A + B TOGETHER', SW / 2, SH - 40, 11, '#7aff9a'); } };
     return G;
   };
   } catch (eTop) { try { console.warn('S2ARC fight init', eTop); } catch (e2) {} }
@@ -59142,9 +58892,50 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     return true; };
   function later2(fn) { setTimeout(function () { try { fn(); } catch (e) { ev('world:hr:err:later:' + (e && e.message)); } }, 60); }
 
-  /* ---------------- the clerk's bubble: the Talk tag sits over her head ---------------- */
-  if (typeof c2Tags === 'function') { var tg0 = c2Tags; c2Tags = function (id, D) { var out = tg0.apply(this, arguments);
-    try { if (out) out.forEach(function (t) { if (t && t.key && /:nq_hotel_desk$/.test(t.key)) { var c = W.c2n && W.c2n.nq; if (c && c.el && c.el.parentNode) { t.x = c.x; t.y = c.y - SPH * ((typeof C2K !== 'undefined' && C2K.nq_clerk) || 1.02) - 8; } } }); } catch (e) {} return out; }; }
+  /* ---------------- the clerk's bubble: the Talk tag sits over her head ----------------
+   * c2Tags alone is not enough: the clerk sprite may not be parented when tags are first
+   * built, so the desk rect (waist/counter) sticks. Lift the tag every tagsFrame, same
+   * pattern as Sumire / oldwoman, looking up W.c2n.nq (also nq_clerk). */
+  function clerkSpr() {
+    var c = W.c2n && (W.c2n.nq_clerk || W.c2n.nq || W.c2n.nq_hotel_desk);
+    if (c && c.el && c.el.parentNode) return c;
+    var list = W.ints || [], i, s, who;
+    for (i = 0; i < list.length; i++) {
+      s = list[i];
+      if (!s || s.gone || !s.el || !s.el.parentNode) continue;
+      who = (s.el.dataset && (s.el.dataset.npc || s.el.dataset.who)) || s.nqid || s.id || '';
+      if (who === 'nq' || who === 'nq_clerk' || who === 'clerk') return s;
+    }
+    return null;
+  }
+  function liftDesk(t) {
+    if (!t || !t.key || !/:nq_hotel_desk$/.test(t.key)) return;
+    var c = clerkSpr(); if (!c) return;
+    var k = (c.k != null ? c.k : ((typeof C2K !== 'undefined' && C2K.nq_clerk) || 1.02));
+    var sph = (typeof SPH === 'number' ? SPH : 86);
+    var ny = c.y - sph * k - 8;
+    if (t.x !== c.x || t.y !== ny) { t.x = c.x; t.y = ny; t.ax = c.x; t.ay = c.y; }
+    t.below = false;
+    t.obj = null;
+  }
+  if (typeof c2Tags === 'function') {
+    var tg0 = c2Tags;
+    c2Tags = function (id, D) {
+      var out = tg0.apply(this, arguments);
+      try { if (out) out.forEach(liftDesk); } catch (e) {}
+      return out;
+    };
+  }
+  if (typeof tagsFrame === 'function') {
+    var tf0 = tagsFrame;
+    tagsFrame = function () {
+      try {
+        var L = W.tagL, i;
+        if (L) for (i = 0; i < L.length; i++) liftDesk(L[i]);
+      } catch (e) {}
+      return tf0.apply(this, arguments);
+    };
+  }
   /* hallway elevator: walk into the doors -> down to the lobby */
   if (typeof c2ActC === 'function') { var act1 = c2ActC; c2ActC = function (k, a) {
     try { if (a === 'hr_down' && k === 'hup') { if (RUN || W.fading) return true; W.dlg = true; intFade(function () { W.dlg = false; try { c2Go('hotel', [LIFT_X + 52, 316, 0]); W.aoi.x = LIFT_X + 104; W.aoi.y = 322; face(W.ryo, 0); face(W.aoi, 0); camera(true); } catch (e) {} HR.dingDep(); }); ev('world:hr:down'); return true; } } catch (e0) { ev('world:hr:err:down:' + (e0 && e0.message)); }
@@ -59763,7 +59554,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function hunch(s, dir, on1) { s.sq = !on1 ? '' : dir === 2 ? 'skewX(-5deg) scaleY(.975)' : dir === 1 ? 'skewX(5deg) scaleY(.975)' : 'scaleY(.965)'; try { place(s, 0); } catch (e) {} }
   function poseOn(f, look) {
     var s = f.s, p = f.skPost, pose = p.pose, dir = rowOf(look); if (!s || !s.el || !pose) return;
-    s.el.style.transformOrigin = '50% 100%'; s.el.dataset.skp = pose; s.el.dataset.skd = dir; s.hpFa = null;
+    s.el.style.transformOrigin = '50% 100%'; s.el.dataset.skp = pose; s.el.dataset.skd = dir; if (!f.hpTurn) s.hpFa = null;
     if (pose === 'smoke' && dir === 0) { var k = actSheet(f.id, s); if (k) { celLoop(s, k, 0, { ms: SMMS, frames: SMF, restart: 1 }); s.loop.t0 = now() - seed(f.key) * SMF.length * SMMS; f.skPi = -1; }
       if (!s.el.querySelector('.skemb')) el('skov skemb', s.el); hunch(s, dir, 0); return; }
     var id = idleSheet(s); if (id) { celLoop(s, id, dir, { ms: 330, restart: !s.loop || s.loop.sh !== id || s.loop.row !== dir }); }
@@ -59784,7 +59575,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     return 'polygon(50% 50%, 0 ' + top + '%, 0 0, 100% 0, 100% ' + top + '%)';
   }
   function coneDraw(f) {
-    var c = coneEl(f); if (!c) return; var p = f.skPost, v = V[p.walk ? 'walk' : p.pose] || V.smoke, g = f.skG && f.skG.st > 0, a = v.a + (g ? V.glance.a - v.a : 0), R = v.r + (g ? V.glance.r : 0);
+    var c = coneEl(f); if (!c) return; if (c.style.display === 'none') c.style.display = ''; var p = f.skPost, v = V[p.walk ? 'walk' : p.pose] || V.smoke, g = f.skG && f.skG.st > 0, a = v.a + (g ? V.glance.a - v.a : 0), R = v.r + (g ? V.glance.r : 0);
     var st = f.skSpot ? 'sp' : f.skM > 0.15 ? 'ms' : g ? 'gl' : 'ok', key = st + a + ':' + R;
     if (c._k !== key) { c._k = key; var col = st === 'sp' ? 'rgba(255,64,40,.34)' : st === 'ms' ? 'rgba(255,170,60,.30)' : st === 'gl' ? 'rgba(255,236,170,.30)' : 'rgba(255,236,170,.22)';
       if (!c._box) { c._box = 1; c.style.width = c.style.height = (2 * RMAX) + 'px'; c.style.margin = (-RMAX) + 'px 0 0 ' + (-RMAX) + 'px'; }
@@ -59809,7 +59600,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (SK.posts.indexOf(f) < 0) SK.posts.push(f); coneDraw(f); ev('world:sk:post:' + f.key + ':' + (p.pose || 'walk')); try { skGhosts(); } catch (eG) {}
   }
   SK.apply = apply;
-  var sp0 = g38tSpawn; g38tSpawn = function (c, id, i) { try { syncPostN(); } catch (eN) {} var f = sp0.apply(this, arguments); try { var p = postOf(c, i); if (f && p && act()) apply(f, p); } catch (e) { ev('world:sk:err:spawn:' + (e && e.message)); } return f; };
+  var sp0 = g38tSpawn; g38tSpawn = function (c, id, i) { var f = sp0.apply(this, arguments); try { var p = postOf(c, i); if (f && p && act()) apply(f, p); } catch (e) { ev('world:sk:err:spawn:' + (e && e.message)); } return f; };
   /* c2v2Street re-runs on crew syncs: put him back on his post without restarting his pose / glance */
   /* c2v2Street first plants a walker on its route offset (west2: 1677,2277, under the Coin Laundry lamp, on top of the snack post). Snap him onto his own path. Also drop leftover .dgfoe sprites that are not a live foe or crew post, when they sit on one. */
   function skOnWalk(s, walk) { for (var i = 0; i < walk.length; i++) { var a = walk[i], b = walk[i + 1] || walk[i], vx = b[0] - a[0], vy = b[1] - a[1], L = vx * vx + vy * vy || 1, t = Math.max(0, Math.min(1, ((s.x - a[0]) * vx + (s.y - a[1]) * vy) / L)); if (Math.hypot(s.x - (a[0] + t * vx), s.y - (a[1] + t * vy)) < 8) return true; } return false; }
@@ -59833,9 +59624,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var gp0 = gangPeace; gangPeace = function (f) { try { if (f && typeof f === 'object' && f.skPost && !f.skGo) return true; } catch (e) {} return gp0.apply(this, arguments); };
   /* ---- no chain aggro: only that man ---- */
   function haN() { try { return (root.FFF_HA && root.FFF_HA.n) ? root.FFF_HA.n() : 1; } catch (e) { return 1; } }
-  /* v6567-rc: stealth posts follow HA.n() (Normal 1 / Stronger 2 / Strongest 3); extras are marked down so quest flags stay in step */
-  function syncPostN() { try { var n = haN(), st = c2S(); if (!st || !st.f) return;
-      Object.keys(P).forEach(function (k) { var L = P[k] || []; for (var i = n; i < L.length; i++) { var key = k + '_' + i; if (!st.f[key]) st.f[key] = 1; } }); } catch (e) {} }
+  /* HA.n() is pull size per engagement (Normal 1 / Stronger 2 / Strongest 3), not crew size.
+   * Posts keep their full counts (same keys, same quest flags). "One left = one" on a 3-man
+   * crew under Stronger. Do not pre-mark extras down — that hid nq_w2_2 / n13_look_2 and
+   * let allFlags(_, 3) trip after the first 2-man fight. */
   var mn0 = c2v2Men; c2v2Men = function (k) { var L = mn0.apply(this, arguments); try { var c = SK.cap; if (c && c.crew === k && c.skPost) { var n = haN(); if (L.indexOf(c) < 0) L = [c].concat(L); if (L.length > n) L = L.slice(0, n); ev('world:sk:han:' + c.key + ':' + L.length); return L; } } catch (e) {} return L; };
   var go0 = c2v2Go; c2v2Go = function (f, why) { var p = SK.cap; SK.cap = f && f.skPost ? f : null; try { return go0.apply(this, arguments); } finally { SK.cap = p; } };
   if (typeof noticedPack === 'function') { var np0 = noticedPack; noticedPack = function (q) { var g = np0.apply(this, arguments); try { if (q && q.skPost && g) { var n = haN(); if (g.indexOf(q) < 0) g = [q].concat(g); if (g.length > n) { g.slice(n).forEach(function (o) { if (o && o.s && o.s.el) o.s.el.style.visibility = ''; }); g = g.slice(0, n); } ev('world:sk:han:amb:' + q.key + ':' + g.length); } } catch (e) {} return g; }; }
@@ -59851,7 +59643,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var ask0 = ambStrike; ambStrike = function (q, via, sd) { try { if (q && q.skPost && !q.skGo && (q.skSpot || (sd || ambSide(q)) === 'front')) { W.path = []; W.ambT = null; if (!q.skSpot) { ev('world:sk:front:' + via + ':' + q.key); spot(q, via); } return; } } catch (e) {} return ask0.apply(this, arguments); };
   SK.spot = spot;
   /* ---- the glance: every few seconds he looks round (pose pauses, cone widens and swings) ---- */
-  function glance(f, t) { var G = f.skG, p = f.skPost; if (p.walk || f.skSpot) return;
+  function glance(f, t) { var G = f.skG, p = f.skPost; if (p.walk || f.skSpot || f.hpTurn) return;
     if (G.st === 0) { if (t < G.t) return; G.st = 1; G.sg = seed(f.key + G.n) > 0.5 ? 1 : -1; G.n = (G.n | 0) + 1; G.t = t + 1000; f.skLook = p.fa + G.sg * 0.95; poseOff(f, f.skLook); ev('world:sk:glance:' + f.key); return; }
     if (G.st === 1 && t >= G.t) { G.st = 2; G.t = t + 1000; f.skLook = p.fa - G.sg * 0.95; poseOff(f, f.skLook); return; }
     if (G.st === 2 && t >= G.t) { G.st = 0; G.t = t + 5200 + seed(f.key + 'g' + G.n) * 4200; f.skLook = p.fa; f.s.el.classList.remove('skglance'); poseOn(f, p.fa); } }
@@ -59877,13 +59669,19 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (wasF && !W.dgFight) calmT = t + 2500; wasF = !!W.dgFight;
     SK.posts = SK.posts.filter(function (f) { if (live(f)) return true; if (f.skCone && f.skCone.parentNode) f.skCone.remove(); return false; });
     SK.posts.forEach(function (f) {
-      /* hotel door / paint-wall guards (nq_c*, nq_p*): FFF_HP turnTick owns facing from the front; do not wipe hpTurn */
-      if (!/^nq_[cp]\d$/.test(f.crew || '')) {
-        f.hpNear = 0; if (f.hpTurn) { f.hpTurn = 0; f.clashFa = null; if (!f.skSpot) { f.s.hpFa = null; if (f.skPost.walk) f.face = null; } }
+      /* FFF_HP turnTick owns facing on held crews. Do not wipe hpTurn, and drop the
+       * wall-flush / distracted pose while they face Ryo so the sprite row follows
+       * the new facing (data-dir). Restore the pose when he leaves. */
+      if (f.hpTurn) {
+        if (!f.skTurned) { f.skTurned = 1; try { poseOff(f, (f.s.hpFa != null) ? f.s.hpFa : f.fa); } catch (eT) {} }
+      } else if (f.skTurned) {
+        f.skTurned = 0;
+        if (!f.skSpot && f.skPost && !f.skPost.walk) try { poseOn(f, f.skPost.fa); } catch (eP) {}
       }
       var vis = typeof visible !== 'function' || visible(f.s.x, f.s.y, 160);
       if (!fz) glance(f, t);
       if (vis) { poseTick(f, t); coneDraw(f); }
+      else if (f.skCone && f.skCone.style.display !== 'none') f.skCone.style.display = 'none'; /* off-camera cones stay out of the compositor (street-walk heat) */
       if (f.skSpot) { if (f.skGoT && t >= f.skGoT) goSpot(f); return; }
       if (fz || t < calmT || !r || (typeof QSimm === 'function' && QSimm())) { f.skM = Math.max(0, f.skM - step); return; }
       var d = Math.hypot(r.x - f.s.x, r.y - f.s.y), seen = inCone(f), sg = sight(f);
@@ -64526,7 +64324,8 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
     haru: ['There\u2019s one more. K\u014dno, in {P}. I can\u2019t beat him.', 'He\u2019s probably running a cheat or something. You two seem good. Go see.'],
     yuto: ['One more. K\u014dno, in {P}. I can\u2019t beat him, and I don\u2019t say that often.', 'He has to be using a cheat or something. You\u2019re good. Go challenge him.']
   };
-  function hhHint(C) { var T = HH_HINT[C.npc === 's_boy' ? 'sota' : C.npc === 's_pony' ? 'rin' : C.npc === 'art_stu' ? 'kaito' : C.npc === 'cafe_stu' ? 'haru' : 'yuto'], pl = hhGPlace();
+  function hhHint(C) { var id = Object.keys(HH_CH).filter(function (k) { return HH_CH[k] === C; })[0];
+    var T = HH_HINT[id] || HH_HINT.yuto, pl = hhGPlace();
     return T.map(function (x) { return [C.npc, x.replace('{P}', pl), { mood: 'neutral' }]; }); }
   var HH_CONF = {
     fierce: [['ryo', 'Half a bar, and you still threw a super. The screen glitched first.'], ['aoi', 'That isn\u2019t a feature, K\u014dno. That\u2019s a cheat code.'], ['glitch', '\u2026It\u2019s a pocket code. Everybody has something.'], ['ryo', 'Hand it over. Then we\u2019re even.']],
@@ -64967,7 +64766,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
     var n = SAVE.items | 0, d = n - YEN.n; if (!d) return; if (document.getElementById('j6hh')) return; /* handheld open: the change waits until it closes */
     var wp = document.getElementById('wpause'); YEN.n = n; if (!W.on || (wp && /\bon\b/.test(wp.className))) return; var shown = YEN.tw ? YEN.tw.cur : n - d; yenFloat(d); yenTick(shown, n); }
   var hhHud0 = hud; hud = function () { var r = hhHud0.apply(this, arguments); try { yenSync(); yenShow(); } catch (e) {} return r; };
-  root.FFF_HH = { yen: { sync: yenSync, float: yenFloat, tick: yenTick, st: YEN }, zone: hhZone, HHC: HHC, S: hhS, purse: { max: hhMax, money: hhMoney, betMax: hhBetMax, settle: hhSettle, PURSE: HH_PURSE, CAP: HH_CAP, NEXT: function () { return HH_PURSE_NEXT; }, lines: HH_BETQ }, bet: hhBetAsk, play: hhPlay, practice: hhPractice, cur: function () { return HHP; }, CH: HH_CH, ORDER: HH_ORDER, ORDER2: HH_ORDER2, RUMOR: HH_RUMOR, rum: hhC2Rum, boost: hhBoost, starV: hhStarV, STAR_MAX: HH_STAR_MAX, regHook: hhRegHook, tourney: hhTourney, chat: hhChat, reward: hhReward, afterScene: hhAfter, spawnable: hhSpawnable, rivN: hhRivN, spawn: hhSpawn, clear: hhClearOther, tags: hhTags, talk: function (id) { var q = (W.hhS || []).filter(function (r) { return r.id === id; })[0]; hhTalk(id, q); }, ask: hhAsk, go: hhGo, pickup: hhPickup, stars: hhStars, banter: function () { return HH_BANTER; }, path: hhPath, walkUp: hhWalkUp, after: hhAfterLines, afterWin: hhAfter, mid: hhMidLines, five: hhFive, pane: hhPane, fig: hhFigUrl, rebuild: function () { tagsBuild(); }, give: { list: HH_GIVE, of: hhGive, open: hhGiveOpen, paint: hhPaintMarks, marked: hhMarked } };
+  root.FFF_HH = { yen: { sync: yenSync, float: yenFloat, tick: yenTick, st: YEN }, zone: hhZone, HHC: HHC, S: hhS, purse: { max: hhMax, money: hhMoney, betMax: hhBetMax, settle: hhSettle, PURSE: HH_PURSE, CAP: HH_CAP, NEXT: function () { return HH_PURSE_NEXT; }, lines: HH_BETQ }, bet: hhBetAsk, play: hhPlay, practice: hhPractice, cur: function () { return HHP; }, CH: HH_CH, ORDER: HH_ORDER, ORDER2: HH_ORDER2, RUMOR: HH_RUMOR, rum: hhC2Rum, boost: hhBoost, starV: hhStarV, STAR_MAX: HH_STAR_MAX, regHook: hhRegHook, tourney: hhTourney, chat: hhChat, reward: hhReward, afterScene: hhAfter, spawnable: hhSpawnable, rivN: hhRivN, spawn: hhSpawn, clear: hhClearOther, tags: hhTags, talk: function (id) { var q = (W.hhS || []).filter(function (r) { return r.id === id; })[0]; hhTalk(id, q); }, ask: hhAsk, go: hhGo, pickup: hhPickup, stars: hhStars, banter: function () { return HH_BANTER; }, path: hhPath, walkUp: hhWalkUp, after: hhAfterLines, afterWin: hhAfter, mid: hhMidLines, five: hhFive, pane: hhPane, fig: hhFigUrl, rebuild: function () { tagsBuild(); }, give: { list: HH_GIVE, of: hhGive, open: hhGiveOpen, paint: hhPaintMarks, marked: hhMarked }, CHEATS: HH_CHEATS, cheatCard: hhCheatCard, cart: hhCart, tell: function (g, F, t, opt) { var T = root.FFF_CHEATS && root.FFF_CHEATS.tell; return T ? T(g, F, t, opt) : null; } };
   root.FFF_CHEATS = root.FFF_CHEATS || {};
   root.FFF_CHEATS.CHEATS = HH_CHEATS;
   root.FFF_CHEATS.hhCheatCard = hhCheatCard;
@@ -68830,4 +68629,50 @@ function synth(ac, dest, n, t, o) {
 })(window);
 
 /* v6.5.63-eat EATG end */</script>
+<script id="escint-src">/* @@FFF_ESCINT_BEGIN */
+/* v6.5.67 FFF_ESCINT: keep a short _runAt window across pointercancel so a real ESCAPE
+ * tap is not thrown away as a ghost click. Playwright touchscreen.tap (and some mobile
+ * browsers) fire pointercancel before click, which clears ST._runPtr; the bindMenus
+ * guard then rejects a trusted click. _runAt is set on pointerdown and left alone on
+ * pointercancel; a trusted click within WIN_MS of that pointerdown is treated as armed.
+ * Capture-phase click runs before the bindMenus onclick, so this survives a later
+ * bindMenus() rewrite of btn.onclick. tapRun stays in the original closure. */
+(function (root) {
+  if (root.FFF_ESCINT && root.FFF_ESCINT.v >= 1) return;
+  var WIN_MS = 400;
+  function now() {
+    return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  }
+  function ST() { return root.FFF_UI && root.FFF_UI.ST; }
+  function arm(btn) {
+    if (!btn || btn._escAt) return;
+    btn._escAt = 1;
+    btn.addEventListener('pointerdown', function (e) {
+      var S = ST(); if (!S) return;
+      S._runPtr = e.pointerId;
+      S._runAt = now();
+    }, true);
+    btn.addEventListener('click', function (e) {
+      var S = ST(); if (!S || !e || !e.isTrusted || S._runPtr != null) return;
+      if (S._runAt != null && now() - S._runAt <= WIN_MS) S._runPtr = 1;
+    }, true);
+  }
+  function hook() {
+    try { arm(document.getElementById('btnRun')); } catch (e) {}
+  }
+  hook();
+  if (typeof bindMenus === 'function' && !bindMenus._escAt) {
+    var bm0 = bindMenus;
+    bindMenus = function () {
+      var r = bm0.apply(this, arguments);
+      hook();
+      return r;
+    };
+    bindMenus._escAt = 1;
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook);
+  setTimeout(hook, 0);
+  root.FFF_ESCINT = { v: 1, hook: hook, WIN_MS: WIN_MS };
+})(window);
+/* @@FFF_ESCINT_END */</script>
 </body></html>
