@@ -65,12 +65,27 @@ async def tap_desk(g):
         await g.wait(200)
     return box
 async def click_dlg(g, pat):
-    """Trusted tap on a #wdlg button; return False if it is not on screen (no crash)."""
-    box = await g.ev("""(function(){ var re=/%s/; var b=[...document.querySelectorAll('#wdlg button')].find(function(b){return re.test(b.textContent)}); if(!b) return null; var t=b.getBoundingClientRect(); return [t.x+t.width/2, t.y+t.height/2] })()""" % pat)
-    if not box:
-        return False
-    await g.tap(*box); await g.wait(400)
-    return True
+    """Trusted tap on a #wdlg button; wait out the dialog arm and retry. Return False if it is not on screen (no crash)."""
+    closes = bool(__import__('re').search(r'Not now|not now', pat))
+    for _ in range(8):
+        box = await g.ev("""(function(){ var re=/%s/; var b=[...document.querySelectorAll('#wdlg button')].find(function(b){return re.test(b.textContent)}); if(!b) return null;
+          var arm = (typeof dlgArm === 'function' && dlgArm()) || (W.dlgArm && performance.now() < W.dlgArm) || (W.choiceGuardUntil && performance.now() < W.choiceGuardUntil);
+          if (arm) return 'arm';
+          var t=b.getBoundingClientRect(); return [t.x+t.width/2, t.y+t.height/2] })()""" % pat)
+        if box == 'arm':
+            await g.wait(80); continue
+        if not box:
+            return False
+        await g.tap(*box); await g.wait(250)
+        if closes:
+            if await g.ev("!document.querySelector('#wdlg.on')"):
+                return True
+            await g.wait(200)
+            if await g.ev("!document.querySelector('#wdlg.on')"):
+                return True
+            continue
+        return True
+    return False
 async def drive(g, secs=60, stop="!FFF_HR.running()", tap=True):
     for i in range(int(secs * 4)):
         if await g.ev(stop): return True
