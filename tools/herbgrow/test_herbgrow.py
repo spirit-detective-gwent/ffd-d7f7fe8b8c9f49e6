@@ -1,5 +1,5 @@
 #!/workspace/pwenv/bin/python3
-"""Ch2 pot bloom + wild ginger respawn (v6568-herbgrow, Erik t780).
+"""Ch2 pot bloom + wild ginger half-refill (v6568-herbgrow, Erik t780/t788/t789).
 usage: test_herbgrow.py <worktree> [port]
 """
 import asyncio, sys, json, functools, http.server, socketserver, threading, os
@@ -137,15 +137,18 @@ async def main():
         meta = await ev(pg, """(function(){
           var G=root.FFF_S2GARDEN;
           return {g:!!G, evWrap:!!(G&&G.G&&G.G.evWrap), tap:G&&G.G.TAP_R2, reach:G&&G.G.REACH2, pots:(G&&G.G.POTS||[]).length,
-            tend:G&&G.G.TEND_HINT, job:G&&G.G.WILD_HINT_JOB, seal:G&&G.G.WILD_HINT_SEAL,
-            where:HERB&&HERB.ginger&&HERB.ginger.w, ch:SAVE.chapter};
+            tend:G&&G.G.TEND_HINT, hint:G&&G.wildHintLine&&G.wildHintLine(), halves:G&&G.halfIds?[G.halfIds(0).length,G.halfIds(1).length]:null,
+            where:HERB&&HERB.ginger&&HERB.ginger.w, ch:SAVE.chapter,
+            sid:G&&G.streetId&&[G.streetId('world:nq:sting:west'),G.streetId('world:nq:sting:done'),G.streetId('world:nq:sting:nw+kissa'),G.streetId('world:c2:seal:sento:1')]};
         })()""")
         ok('S2GARDEN hook is live (ev wrap, hint strings)',
-           isinstance(meta, dict) and meta.get('g') and meta.get('evWrap') and meta.get('tend') and meta.get('job') and meta.get('seal'), meta)
+           isinstance(meta, dict) and meta.get('g') and meta.get('evWrap') and meta.get('tend') and meta.get('hint') and 'every two streets' in str(meta.get('hint')), meta)
         ok('herbalist pot hit area stays generous (TAP_R2 46, REACH2 34) and 15 pots',
            isinstance(meta, dict) and meta.get('tap')==46 and meta.get('reach')==34 and meta.get('pots')==15, meta)
-        ok('ginger where-text names the job cycle and the territory gate',
-           isinstance(meta, dict) and isinstance(meta.get('where'), str) and 'finish a job' in meta['where'] and 'territory' in meta['where'] and 'Kampo' in meta['where'], meta)
+        ok('ginger where-text says some come back every two streets',
+           isinstance(meta, dict) and isinstance(meta.get('where'), str) and 'every two streets you take' in meta['where'] and 'Some ginger' in meta['where'], meta)
+        ok('street-id mapping: one credit per sting, Gōda seal shares the nw+kissa sting, done is ignored',
+           isinstance(meta, dict) and meta.get('sid')==['sting:west','','seal_sento','seal_sento'] and meta.get('halves')==[5,4], meta)
 
         # --- official c2RefreshCycle still blooms, wake does not ---
         r = await ev(pg, """(function(){
@@ -250,79 +253,104 @@ async def main():
         ok('after a Nails job-done ev, those same pots bloom and the cycle ticks once',
            r2 and r2.get('bloomed')>=9 and r2.get('planted')==0 and r2.get('dCyc')==1, r2)
 
-        # --- wild ginger: pre-lesson respawns on a job; post-lesson only on a seal ---
+        # --- wild ginger: half a batch (5 then 4) after every two streets; pots stay on the quest cycle ---
         r = await ev(pg, """(function(){
+          var G=FFF_S2GARDEN, C=c2Cyc();
+          C.hb={}; C.hbTake=0; C.hbHalf=0; C.hbTook={};
           delete SAVE.craft.potion;
-          var C=c2Cyc();
-          var mark=hsHerbMark(C);
-          C.hb=C.hb||{};
-          ['hb_p1','hb_p2','hb_p3','hb_p4','hb_p5','hb_p6','hb_p7','hb_p8','hb_p9'].forEach(function(id){ C.hb[id]=mark; });
           try{ if(typeof c2Enter==='function') c2Enter('town'); else WORLD_API.c2Go('town'); }catch(e){ try{ WORLD_API.c2Go('town'); }catch(e2){} }
-          return {room:c2Room(), mark:mark, pre: typeof g5HerbsPop};
+          return {room:c2Room()};
         })()""")
         await pg.wait_for_timeout(1400)
         await ev(pg, HUSH)
-        pre = await ev(pg, """(function(){
+        start = await ev(pg, """(function(){
+          var C=c2Cyc(); C.hb={}; try{ g5HerbsPop(); }catch(e){}
+          return {n:(W.g5h||[]).length, room:c2Room()};
+        })()""")
+        ok('a fresh chapter has all 9 waterfront sprigs up (no lesson bonus needed)',
+           start and start.get('n')==9, start)
+
+        g = await ev(pg, """(function(){
+          var G=FFF_S2GARDEN, C=c2Cyc(), IDS=G.G.HB_IDS;
+          IDS.forEach(function(id){ C.hb[id]=1; });
+          C.hbTake=0; C.hbHalf=0; C.hbTook={};
           try{ g5HerbsPop(); }catch(e){}
           var n0=(W.g5h||[]).length;
           ev('world:nq:quest:done:cq2_nq_cold');
           try{ g5HerbsPop(); }catch(e){}
-          return {n0:n0, n1:(W.g5h||[]).length, mark:hsHerbMark(c2Cyc()), room:c2Room(), ids:(W.g5h||[]).map(function(o){return o.h.id})};
+          var nJob=(W.g5h||[]).length;
+          var a=G.noteStreet('world:nq:sting:west');
+          try{ g5HerbsPop(); }catch(e){}
+          var n1=(W.g5h||[]).length, take1=C.hbTake|0, half1=C.hbHalf|0;
+          var a2=G.noteStreet('world:nq:sting:west'); /* already credited */
+          var b=G.noteStreet('world:nq:sting:hotel');
+          try{ g5HerbsPop(); }catch(e){}
+          var ids=(W.g5h||[]).map(function(o){return o.h.id}).sort();
+          var expect=G.halfIds(0).slice().sort();
+          return {n0:n0, nJob:nJob, n1:n1, take1:take1, half1:half1, a:a, a2:a2, b:b,
+            n2:(W.g5h||[]).length, ids:ids, expect:expect, take2:C.hbTake|0, half2:C.hbHalf|0, took:C.hbTook};
         })()""")
-        ok('pre-lesson: picked dock ginger comes back after a finished job',
-           pre and pre.get('n0')==0 and pre.get('n1')==9, pre)
+        ok('picked sprigs stay down through a job cycle and through the first street',
+           g and g.get('n0')==0 and g.get('nJob')==0 and g.get('n1')==0 and g.get('take1')==1 and g.get('a')==0, g)
+        ok('a second (new) street refills the first half (5 of 9) and flips the saved half flag',
+           g and g.get('b')==5 and g.get('n2')==5 and g.get('ids')==g.get('expect') and g.get('take2')==2 and g.get('half2')==1 and g.get('a2')==0, g)
 
-        # walk near one sprig for a waterfront still
+        # still: first half back
         await ev(pg, """(function(){
           var o=(W.g5h||[])[0];
-          if(o){ W.ryo.x=o.x; W.ryo.y=o.y+50; if(typeof place==='function') place(W.ryo,0); }
-          W.dlg=false; W.busy=false; return o? [o.x,o.y]:null;
+          if(o){ W.ryo.x=o.x; W.ryo.y=o.y+70; if(typeof place==='function') place(W.ryo,0); }
+          W.dlg=false; W.busy=false; return o? [o.x,o.y,o.h.id]:null;
         })()""")
-        await pg.wait_for_timeout(300)
+        await ev(pg, HUSH)
+        await pg.wait_for_timeout(500)
         await shot(pg, 'after_dock_ginger.png')
 
-        post = await ev(pg, """(function(){
-          SAVE.craft=SAVE.craft||{}; SAVE.craft.potion=1;
-          var C=c2Cyc();
-          var mark=hsHerbMark(C); /* s + seals, should be s0 */
-          C.hb={};
-          ['hb_p1','hb_p2','hb_p3','hb_p4','hb_p5','hb_p6','hb_p7','hb_p8','hb_p9'].forEach(function(id){ C.hb[id]=mark; });
+        g2 = await ev(pg, """(function(){
+          var G=FFF_S2GARDEN, C=c2Cyc();
+          /* re-pick the first half so only the second half should come back next */
+          G.halfIds(0).forEach(function(id){ C.hb[id]=1; });
           try{ g5HerbsPop(); }catch(e){}
-          var n0=(W.g5h||[]).length;
-          ev('world:nq:quest:done:cq2_nq_paint');
+          var nPicked=(W.g5h||[]).length;
+          ev('world:c2:seal:sento:1');
+          ev('world:nq:sting:nw+kissa'); /* same credit as the seal — no extra street */
           try{ g5HerbsPop(); }catch(e){}
-          var nCycle=(W.g5h||[]).length, mark2=hsHerbMark(C);
-          var S=c2S(); S.e=S.e||{}; S.e.seal_sento=1;
-          var mark3=hsHerbMark(C);
+          var n3=(W.g5h||[]).length, take3=C.hbTake|0;
+          ev('world:c2:seal:depot:2');
           try{ g5HerbsPop(); }catch(e){}
-          var nSeal=(W.g5h||[]).length;
-          var line=FFF_S2GARDEN.wildHintLine();
-          return {n0:n0, nCycle:nCycle, nSeal:nSeal, mark:mark, mark2:mark2, mark3:mark3, line:line, seals:c2Seals()};
+          var ids=(W.g5h||[]).map(function(o){return o.h.id}).sort();
+          var expect=G.halfIds(1).slice().sort();
+          return {nPicked:nPicked, n3:n3, take3:take3, n4:(W.g5h||[]).length, ids:ids, expect:expect,
+            take4:C.hbTake|0, half:C.hbHalf|0, line:G.wildHintLine(),
+            lesson: (function(){
+              SAVE.craft=SAVE.craft||{}; SAVE.craft.potion=1;
+              /* finishing the lesson must not clear remaining picked sprigs */
+              var before=Object.keys(C.hb).length;
+              try{ g5HerbsPop(); }catch(e){}
+              return {before:before, after:Object.keys(C.hb).length, n:(W.g5h||[]).length};
+            })()};
         })()""")
-        ok('after the Kampo lesson, a job cycle does not bring wild ginger back',
-           post and post.get('n0')==0 and post.get('nCycle')==0, post)
-        ok('after the lesson, taking a territory (seal) brings the dock sprigs back',
-           post and post.get('nSeal')==9 and post.get('seals')>=1 and post.get('mark3') and post.get('mark3')!=post.get('mark'), post)
-        ok('post-lesson wild-ginger hint names the territory gate',
-           post and post.get('line') and 'territory' in post['line'], post)
+        ok('Gōda\'s seal and the nw+kissa sting count as one street (no refill yet)',
+           g2 and g2.get('nPicked')==0 and g2.get('n3')==0 and g2.get('take3')==3, g2)
+        ok('the next street refills the other half (4 of 9) and persists which half is next',
+           g2 and g2.get('n4')==4 and g2.get('ids')==g2.get('expect') and g2.get('take4')==4 and g2.get('half')==0, g2)
+        ok('hint line says some ginger comes back every two streets',
+           g2 and g2.get('line') and 'every two streets you take' in g2['line'] and g2['line'].startswith('Some ginger'), g2)
+        ok('finishing the Kampo lesson does not grant a fresh dock batch',
+           g2 and g2.get('lesson') and g2['lesson']['before']==g2['lesson']['after'] and g2['lesson']['n']==4, g2)
 
-        preline = await ev(pg, "(function(){ delete SAVE.craft.potion; return FFF_S2GARDEN.wildHintLine(); })()")
-        ok('pre-lesson wild-ginger hint names a finished job',
-           isinstance(preline, str) and 'job' in preline, preline)
-
-        # empty dock still after they are all marked picked post-lesson, then hint helper
+        # empty-dock still before a refill, then the hint
         await ev(pg, """(function(){
-          SAVE.craft.potion=1;
-          var C=c2Cyc(), mark=hsHerbMark(C); C.hb=C.hb||{};
-          ['hb_p1','hb_p2','hb_p3','hb_p4','hb_p5','hb_p6','hb_p7','hb_p8','hb_p9'].forEach(function(id){ C.hb[id]=mark; });
+          var G=FFF_S2GARDEN, C=c2Cyc();
+          G.G.HB_IDS.forEach(function(id){ C.hb[id]=1; });
           try{ g5HerbsPop(); }catch(e){}
-          W.ryo.x=1860; W.ryo.y=3400; if(typeof place==='function') place(W.ryo,0);
+          W.ryo.x=560; W.ryo.y=3620; if(typeof place==='function') place(W.ryo,0);
           var S=c2S(); if(S.e) delete S.e.wildHint;
-          FFF_S2GARDEN.wildHint();
+          G.wildHint();
           return (W.g5h||[]).length;
         })()""")
-        await pg.wait_for_timeout(300)
-        await shot(pg, 'after_dock_waiting.png')
+        await ev(pg, HUSH)
+        await pg.wait_for_timeout(400)
+        await shot(pg, 'before_dock_picked.png')
 
         ok('no page errors', not errs, errs[:4])
         await b.close()

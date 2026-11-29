@@ -688,7 +688,7 @@
           HERB.leaf.w = 'Buy seeds from Dr. Tsukikage, plant them in her pots, and pick a leaf after the next main or side quest.';
         }
         if (HERB.ginger) {
-          HERB.ginger.w = 'Ginger grows wild at the water\'s edge: canal flower beds, the flower boat at the east pier, and other waterfront sprigs. They come back after you finish a job, or after you take a territory once Dr. Tsukikage has taught you Kampo. Endō\'s Yard map marks the live spots for one cycle.';
+          HERB.ginger.w = 'Ginger grows wild at the water\'s edge: canal flower beds, the flower boat at the east pier, and other waterfront sprigs. Some ginger comes back every two streets you take. Endō\'s Yard map marks the live spots.';
         }
       }
       if (typeof C2_HERB_NOTE !== 'undefined') {
@@ -713,11 +713,11 @@
 
   /* ---------- wrap world hooks ---------- */
   G.TEND_HINT = 'Dr. Tsukikage is tending them. They\'ll be ready after you finish a job.';
-  G.WILD_HINT_JOB = 'Wild ginger comes back after you finish a job.';
-  G.WILD_HINT_SEAL = 'Wild ginger comes back when you take a territory.';
-  function wildHintLine() {
-    return (SAVE && SAVE.craft && SAVE.craft.potion) ? G.WILD_HINT_SEAL : G.WILD_HINT_JOB;
-  }
+  G.WILD_HINT = 'Some ginger comes back every two streets you take.';
+  G.WILD_HINT_JOB = G.WILD_HINT;
+  G.WILD_HINT_SEAL = G.WILD_HINT;
+  G.HB_IDS = ['hb_p1', 'hb_p2', 'hb_p3', 'hb_p4', 'hb_p5', 'hb_p6', 'hb_p7', 'hb_p8', 'hb_p9'];
+  function wildHintLine() { return G.WILD_HINT; }
   function plantedHint() {
     try { if (typeof toast === 'function') toast(G.TEND_HINT); } catch (e) {}
     ev('world:garden:tendhint');
@@ -730,6 +730,50 @@
     try { if (typeof toast === 'function') toast(wildHintLine()); } catch (e) {}
     ev('world:garden:wildhint');
   }
+  /* v6568-herbgrow (Erik t788/t789): wild ginger, not pot bloom. Count each street
+   * takeover from the existing turf-sting / seal events (one credit per block, and
+   * Gōda's seal + the nw+kissa sting share a credit). After every two, refill one
+   * alternating half of the 9 sprigs (5 then 4). Opening the chapter already has
+   * all 9 up; finishing the Kampo lesson does not grant a new batch. */
+  function halfIds(h) { return (G.HB_IDS || []).slice(h ? 5 : 0, h ? 9 : 5); }
+  function streetId(k) {
+    k = String(k || '');
+    if (k === 'world:nq:sting:done') return '';
+    var m = k.match(/^world:nq:sting:(.+)$/);
+    if (m) {
+      var keys = m[1];
+      if (keys === 'nw+kissa' || keys === 'kissa+nw' || keys === 'nw' || keys === 'kissa') return 'seal_sento';
+      return 'sting:' + keys;
+    }
+    m = k.match(/^world:c2:seal:([a-z]+)/);
+    return m ? 'seal_' + m[1] : '';
+  }
+  function refillHalf(h) {
+    var S = cyc(), n = 0;
+    S.hb = S.hb && typeof S.hb === 'object' ? S.hb : {};
+    halfIds(h).forEach(function (id) {
+      if (S.hb[id]) { delete S.hb[id]; n++; }
+    });
+    return n;
+  }
+  function noteStreet(why) {
+    var id = why && String(why).indexOf('world:') === 0 ? streetId(why) : String(why || '');
+    if (!id) return 0;
+    var S = cyc();
+    S.hbTook = S.hbTook && typeof S.hbTook === 'object' ? S.hbTook : {};
+    if (S.hbTook[id]) return 0;
+    S.hbTook[id] = 1;
+    S.hbTake = (S.hbTake | 0) + 1;
+    var n = 0;
+    if (S.hbTake % 2 === 0) {
+      n = refillHalf(S.hbHalf | 0);
+      S.hbHalf = (S.hbHalf | 0) ^ 1;
+    }
+    try { if (typeof save === 'function') save(); } catch (eS) {}
+    try { if (typeof c2Room === 'function' && c2Room() === 'town' && typeof g5HerbsPop === 'function') g5HerbsPop(); } catch (eP) {}
+    ev('world:garden:street:' + id + ':' + (S.hbTake | 0) + ':' + n);
+    return n;
+  }
   function hookJobCycle() {
     if (G.evWrap) return true;
     var UI = root.FFF_UI;
@@ -741,6 +785,7 @@
         if (/^world:(c2|13t|13u|nq|s2|s2p[2-6]):quest:done/.test(String(k || '')) && typeof c2RefreshCycle === 'function') {
           c2RefreshCycle(k);
         }
+        if (streetId(k)) noteStreet(k);
         if (String(k || '').indexOf('world:c2:herb:pick:') === 0 && (W.g5h || []).length === 0) wildHint();
       } catch (eE) {}
       return r;
@@ -901,6 +946,10 @@
     plantedHint: plantedHint,
     wildHint: wildHint,
     wildHintLine: wildHintLine,
+    halfIds: halfIds,
+    streetId: streetId,
+    refillHalf: refillHalf,
+    noteStreet: noteStreet,
     yardActive: yardActive,
     yardMark: yardMark,
     buyYardMap: buyYardMap,

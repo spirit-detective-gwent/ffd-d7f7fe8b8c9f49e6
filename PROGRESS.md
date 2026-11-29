@@ -34,16 +34,13 @@ painted sprigs in the south canal beds, flower boat, and pier (around y
 stamped and compared `S.hb[id] === S.cyc`, so they also waited on a cycle
 that never came. The healstyle seal gate (`hsHerbMark` → `'s' + c2Seals()`
 after the Kampo lesson, Erik t418) was only in the original walk-over
-`g5HerbsPop` / `g5HerbTick`, which G38 replaced, so it never ran. After the
-lesson, sprigs are intended to come back only when you take a territory.
-At Cold Water Erik has no seals yet, so even with cycles hooked they would
-wait for Gōda's Seal — and nothing told him that.
+`g5HerbsPop` / `g5HerbTick`, which G38 replaced, so it never ran.
 
 `bloomPots` also ran after `c2RefreshCycle`'s `save()`, so a rare official-path
 quit-before-the-next-save could drop a bloom. The bigger herbalist pot hit
 area (TAP_R2 46 / REACH2 34, Erik t608) is unrelated and stays as it is.
 
-## Phase 2 — fix
+## Phase 2 — pot bloom (still current)
 
 In FFF_S2GARDEN, no new loops:
 
@@ -54,39 +51,87 @@ In FFF_S2GARDEN, no new loops:
 - Save after `bloomPots`.
 - Hint on a planted-pot tap: "Dr. Tsukikage is tending them. They'll be ready
   after you finish a job."
-- One-time toast when the last wild sprig of a cycle is picked (job vs
-  territory, depending on the lesson). Update the ginger where-text.
-- Point G38 pop/pick at `hsHerbMark` so the post-lesson territory gate
-  actually runs. Pre-lesson sprigs still come back after a finished job.
+
+Pots stay on the quest cycle. Wake/knockout (`why` starting with `wake`)
+must not bloom.
+
+## Phase 3 — wild ginger half-refill every two streets (t788 / t789)
+
+Instead of restocking all nine sprigs on a job cycle (pre-lesson) or on every
+seal (the unused t418 gate), sprigs now come back in alternating halves after
+every two streets / territories taken:
+
+- Count unique territory-won events. Nails blocks use `world:nq:sting:KEY`
+  (one increment even if two keys, e.g. `sting(['nw','kissa'])`). Official
+  seals use `world:c2:seal:KEY` (sento/Gōda, arcade, game/Jin, depot/Masa).
+  Gōda's seal fires `world:c2:seal:sento` first, then later
+  `sting(['nw','kissa'])` — both map to one credit (`seal_sento`). Ignore
+  `world:nq:sting:done`.
+- Persist in the Ch2 save (`c2Cyc()` / `c2S()`): `S.hbTake` (count),
+  `S.hbHalf` (0 or 1, which half is next), `S.hbTook` (credited event ids).
+  No retroactive backfill of streets already won; a mid-chapter save starts
+  the counter at 0 and waits for two new streets.
+- Half 0 is `hb_p1`..`hb_p5` (five); half 1 is `hb_p6`..`hb_p9` (four).
+  `noteStreet` credits a unique id, increments `hbTake`, and when the count
+  is even, `refillHalf` deletes picked keys in the current half then flips
+  `hbHalf`. Only picked sprigs in that half come back; unpicked ones stay.
+  Pop shows a sprig unless `S.hb[id]` is truthy.
+- Chapter start has all 9 up (`hb[id]` unset). Completing the Kampo lesson
+  does not grant a new batch — the initial 9 is enough, and pre-lesson ginger
+  cannot be spent except at the lesson. Pre-lesson quest-cycle respawn was
+  removed for wild ginger; pots still bloom on the quest cycle.
+- Hint / ginger where-text: "Some ginger comes back every two streets you take."
+  One-time toast when the last visible sprig is picked. Endō's Yard map still
+  marks the live spots.
+- `hsHerbMark` is left in place (healstyle tests still check it) but pop no
+  longer uses mark equality.
 
 ## Tests
 
-- tools/herbgrow/test_herbgrow.py: 19/19
+- tools/herbgrow/test_herbgrow.py: 22/22
 - verify_wired (from /workspace/v6560-review/portraits): PASS
 - ch_smoke: PASS
 
+The test covers hook/hint, TAP_R2, where-text, streetId mapping (including
+Gōda seal + nw+kissa as one credit), pot bloom still on cycle not wake, job
+evs bloom without double-count, planted-pot hint, Erik-like Cold Water pots,
+9 sprigs at chapter start, picked stay down through a job and the first
+street, the second street refills 5 and flips hbHalf, the next milestone
+refills 4, and the Kampo lesson does not grant a batch.
+
 ## Perf (4x vs live 2e63b0c, 3 interleaved reps, median)
 
-- Clinic (room, gate 55+): fps 60.0 / 60.0 (d 0.0). Heat 19.6 vs 20.8 (d −1.2).
-- Waterfront walk (gate 50+): fps 57.7 / 58.3 (d −0.6). Heat 50.6 vs 53.0 (d −2.4).
-Both fps gates pass; heat is under the +5 cap (slightly cooler than live).
-Raw: /workspace/v6568/review_herbgrow/perf.json
+Rechecked after the half-refill change:
+
+- Clinic (room, gate 55+): fps 60.0 / 60.0 (d 0.0). Heat 21.5 vs 20.1 (d +1.4).
+- Waterfront walk (gate 50+): fps 59.5 / 59.9 (d −0.4). Heat 53.5 vs 49.4 (d +4.1).
+
+Both fps gates pass; heat is under the +5 cap. Raw:
+/workspace/v6568/review_herbgrow/perf.json
 
 ## Media
 
-/workspace/v6568/review_herbgrow/
+/workspace/v6568/review_herbgrow/  (outside the worktree; do not commit)
 
 - before_clinic_planted.png — Erik-like Cold Water save, 9 mugwort pots still shoots
 - after_clinic_bloomed.png — same pots after a Nails job-done ev, leaves out
 - before_dock_picked.png — waterfront after the sprigs were picked
-- after_dock_ginger.png — sprigs back after a finished job (pre-lesson)
+- after_dock_ginger.png — first half (5 sprigs) back after two streets
+  (hb_p1 at 420, 3398; take 2, next half 1)
+
+Dock sprigs are 15×9 and hard to see in a full-screen 390×844 shot; that is
+art size, not a logic bug. Clinic pots are the clear before/after.
 
 ## Merge notes
 
 - Take this branch's S2GARDEN hook (`hookJobCycle` on FFF_UI.ev, save after
-  bloom, tend/wild hints) and the two G38 `hsHerbMark` stamp/compare sites
-  (plus the later g38gPick reimplementation). Do not take a version bump.
+  bloom, tend hint, `noteStreet` / half-refill, wild hint) and the G38 plus
+  original pop sites that hide a sprig while `S.hb[id]` is truthy. Do not
+  take a version bump.
 - Keep the herbalist flower-pot hit area as it is (TAP_R2 46, REACH2 34).
 - Recheck at integration: planted pots bloom when West Street / Word on the
-  Street / a Nails job closes; dock sprigs return on a job before the lesson
-  and on a seal after it; a planted-pot tap and a last-sprig pick show the hint.
+  Street / a Nails job closes; a planted-pot tap shows the tend hint; dock
+  sprigs start at 9, stay down after a pick through the first street, refill
+  five after the second and four after the fourth; Gōda's seal and the
+  nw+kissa sting share one credit; the last-sprig pick shows "Some ginger
+  comes back every two streets you take."

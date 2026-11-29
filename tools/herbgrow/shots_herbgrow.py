@@ -29,7 +29,7 @@ def serve():
     threading.Thread(target=s.serve_forever, daemon=True).start(); return s
 
 SK = """()=>{var b=[...document.querySelectorAll('button')].filter(e=>/^Skip/.test((e.textContent||'').trim())&&e.offsetParent!==null);if(!b.length)return null;var r=b[0].getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}"""
-HUSH = """(function(){try{c2AbortTalk()}catch(e){}try{scKill()}catch(e){}W.paused=false;W.dlg=false;W.cut=false;W.busy=false;W.path=[];var d=document.getElementById('wdlg');if(d){d.className='';d.innerHTML=''};var q=document.getElementById('wquest');if(q){q.className='';q.innerHTML='';q.style.display='none'};return 1})()"""
+HUSH = """(function(){try{c2AbortTalk()}catch(e){}try{scKill()}catch(e){}W.paused=false;W.dlg=false;W.cut=false;W.busy=false;W.path=[];var d=document.getElementById('wdlg');if(d){d.className='';d.innerHTML=''};['wquest','wtoast'].forEach(function(id){var q=document.getElementById(id);if(q){q.className='';q.innerHTML='';q.style.display='none';if(q.parentNode)q.parentNode.removeChild(q)}});return 1})()"""
 
 async def ev(pg, c):
     return await pg.evaluate("(c)=>{try{var r=window.__ev(c);return r===undefined?null:JSON.parse(JSON.stringify(r))}catch(e){return {__err:String(e&&e.message||e)}}}", c)
@@ -70,32 +70,34 @@ async def main():
         await ev(pg, HUSH)
         await ev(pg, ERIK_POTS)
         await go(pg, 'clinic')
-        await ev(pg, "FFF_S2GARDEN.pop(); W.ryo.x=298; W.ryo.y=450; place(W.ryo,0); " + HUSH[1:])  # keep hush
+        await ev(pg, "FFF_S2GARDEN.pop(); W.ryo.x=298; W.ryo.y=430; place(W.ryo,0); 1")
         await ev(pg, HUSH)
-        await pg.wait_for_timeout(500)
+        await pg.wait_for_timeout(600)
         await pg.screenshot(path=str(OUT / 'before_clinic_planted.png'))
-        await ev(pg, "ev('world:nq:quest:done:cq2_nq_west'); FFF_S2GARDEN.pop(); " + HUSH)
+        await ev(pg, "ev('world:nq:quest:done:cq2_nq_west'); FFF_S2GARDEN.pop(); W.ryo.x=298; W.ryo.y=430; place(W.ryo,0); 1")
         await ev(pg, HUSH)
         await pg.wait_for_timeout(500)
         await pg.screenshot(path=str(OUT / 'after_clinic_bloomed.png'))
-        # dock: mark all picked, show empty waterfront, then cycle and show sprigs
+        # dock: all picked, then two street takeovers refill the first half (5)
         await ev(pg, """(function(){
-          delete SAVE.craft.potion;
-          var C=c2Cyc(), mark=hsHerbMark(C); C.hb=C.hb||{};
-          ['hb_p1','hb_p2','hb_p3','hb_p4','hb_p5','hb_p6','hb_p7','hb_p8','hb_p9'].forEach(function(id){ C.hb[id]=mark; });
-          return mark;
+          var G=FFF_S2GARDEN, C=c2Cyc();
+          C.hb={}; C.hbTake=0; C.hbHalf=0; C.hbTook={};
+          G.G.HB_IDS.forEach(function(id){ C.hb[id]=1; });
+          return 1;
         })()""")
         await go(pg, 'town')
-        await ev(pg, "try{g5HerbsPop()}catch(e){} W.ryo.x=1810; W.ryo.y=3280; place(W.ryo,0);")
+        await ev(pg, "try{g5HerbsPop()}catch(e){} W.ryo.x=560; W.ryo.y=3620; place(W.ryo,0);")
         await ev(pg, HUSH)
         await pg.wait_for_timeout(500)
         await pg.screenshot(path=str(OUT / 'before_dock_picked.png'))
         n = await ev(pg, """(function(){
-          ev('world:nq:quest:done:cq2_nq_cold');
+          var G=FFF_S2GARDEN;
+          G.noteStreet('world:nq:sting:west');
+          G.noteStreet('world:nq:sting:hotel');
           try{g5HerbsPop()}catch(e){}
-          var o=(W.g5h||[]).find(function(q){return q.h.id==='hb_p3'}) || (W.g5h||[])[0];
+          var o=(W.g5h||[])[0];
           if(o){ W.ryo.x=o.x; W.ryo.y=o.y+70; place(W.ryo,0); }
-          return {n:(W.g5h||[]).length, at:o?[o.x,o.y,o.h.id]:null};
+          return {n:(W.g5h||[]).length, at:o?[o.x,o.y,o.h.id]:null, take:c2Cyc().hbTake, half:c2Cyc().hbHalf};
         })()""")
         print('dock after', n, flush=True)
         await ev(pg, HUSH)
