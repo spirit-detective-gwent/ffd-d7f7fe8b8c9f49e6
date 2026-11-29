@@ -51,10 +51,22 @@ async def main():
             # skip pill: tap it in the prep, no bonus, the slurp still plays
             await order(g, 'tsukimi', bot=None); await settle(g, tap_skip=True)  # human-less run: the slurp times out as a bad/close run, but never overheals
             hp = await g.ev("SAVE.hp"); chk(f'tsukimi: skipped prep + idle slurp never beats the normal heal (hp {hp} <= 60)', 15 < hp <= 15 + 30, hp); await g.ev(HUSH)
-            # tea: no game
-            await g.ev("SAVE.items=50;SAVE.hp=20;SAVE.sp=0;save()"); await g.ev("c2ActC('udon','nq_udon_order')"); await g.wait(600)
-            c = await g.pg.evaluate(ROW, 'Barley tea'); await g.pg.touchscreen.tap(c[0], c[1]); await g.wait(1200)
-            chk('barley tea: no minigame, +8 SP', not await g.pg.evaluate("window.EATG.busy()") and await g.ev("SAVE.sp") == 8, await g.ev("[SAVE.sp,SAVE.items,document.getElementById('wdlg').innerText.slice(0,200)]")); await g.ev(HUSH)
+            # tea: no game (the row sits at the bottom of the menu; wait for it, then wait for the drink to land)
+            await g.ev(HUSH); await g.ev("W.scr=0;W.cut=false;W.dlg=false;W.busy=false"); await g.wait(400)
+            await g.ev("SAVE.items=50;SAVE.hp=20;SAVE.sp=0;save()"); await g.ev("c2ActC('udon','nq_udon_order')")
+            c = None
+            for _ in range(20):
+                c = await g.pg.evaluate(ROW, 'Barley tea');
+                if c and c[3] >= 36: break
+                await g.wait(150)
+            chk('barley tea: the menu row is on screen', bool(c), c)
+            if c:
+                await g.pg.touchscreen.tap(c[0], c[1])
+                i = await until(g, "window.__ev('SAVE.sp')===8", 4000)
+                if i < 0:
+                    c = await g.pg.evaluate(ROW, 'Barley tea')
+                    if c: await g.pg.touchscreen.tap(c[0], c[1]); await until(g, "window.__ev('SAVE.sp')===8", 4000)
+            chk('barley tea: no minigame, +8 SP', not await g.pg.evaluate("window.EATG.busy()") and await g.ev("SAVE.sp") == 8, await g.ev("[SAVE.sp,SAVE.items]")); await g.ev(HUSH)
             # fallback: overlay off -> the old cut-in + normal heal
             await g.ev("root.FFF_EATG_OFF=true"); await order(g, 'kake'); await g.wait(4200)
             chk('overlay off: the old cut-in still heals the normal amount', await g.ev("SAVE.hp") == 35 and not await g.pg.evaluate("window.EATG.busy()"), await g.ev("SAVE.hp")); await g.ev("root.FFF_EATG_OFF=false")
