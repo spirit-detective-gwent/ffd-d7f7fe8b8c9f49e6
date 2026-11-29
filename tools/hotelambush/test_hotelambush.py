@@ -175,7 +175,7 @@ async def sec_groups():
             await fight_count(g, [P, H], {'dg': 'c2', 'dgk': 'pair'}, 'groups/%s mixed pair' % k, n if n < 3 else 3)
             await fight_count(g, [U], {'dg': 'c2', 'dgk': 'solo'}, 'groups/%s a lone man stays 1 (duel by design)' % k, 1)
             await fight_count(g, [R, R, R, R, R], {'dg': 'c2', 'dgk': 'p_g_x_0', 'dgks': ['p_g_x_%d' % i for i in range(5)]}, 'groups/%s 5-man base door group' % k, n)
-            await fight_count(g, ['nq_sada', R, R], {'dg': 'c2', 'dgk': 's2_ap_0', 's2ap': 1}, 'groups/%s named lieutenant + 2 stays 3' % k, 3)
+            await fight_count(g, ['mb2_depot', R, R], {'dg': 'c2', 'dgk': 'mbd_0'}, 'groups/%s named sub-boss (Depot) + 2 stays 3' % k, 3)
             await fight_count(g, ['c2_doorman', H, H], {'dg': 'c2', 'dgk': 'nq_d_0', 'nqk': 'nq_d'}, 'groups/%s Kaneda door crew stays 3' % k, 3)
 
 async def sec_pull():
