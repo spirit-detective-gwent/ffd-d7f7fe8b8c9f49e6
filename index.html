@@ -14499,6 +14499,10 @@ function ptPaintUrl(who, mood) {
   for (var i = 0; i < tryM.length; i++) if (PT_HAS[id + '_' + tryM[i]]) return 'portraits/' + id + '_' + tryM[i] + '.webp';
   return '';
 }
+/* v6568-studentpics: the opening students (tut1/2/3) only ever talk after the fox's fire has knocked the spirit out ("The purple is gone
+   from their eyes"), so their scene lines show the freed (_beaten) bust. The possessed neutral/angry busts stay for versus boxes, the K.O. screen and the Codex. */
+var PT_FREED = { stu_tanaka: 1, stu_mori: 1, stu_kimura: 1 };
+function ptSceneMood(who, mood) { var id = ptPaintId(who); return (id && PT_FREED[id] && PT_HAS[id + '_beaten']) ? 'beaten' : mood; }
 /* v6.5.64 angry: every NPC but Ryo/Aoi has portraits/<id>_angry.webp. Lazy: nothing loads until a scene or versus box needs it.
    Angry when: the line carries {mood:'angry'} / {shout}; or its text matches PT_ANGRY_LN[id] (battle openers, taunts, threats, scolding);
    or the scene id is listed in PT_ANGRY_SC (1 = every NPC speaker, or a list of paint ids). Versus boxes default to angry (except allies in PT_VS_CALM).
@@ -14539,7 +14543,7 @@ function ptSetBust(el, url, done) {
   else apply();
 }
 /* once per scene start: warm only the angry busts this scene will show (one Image each, cached by URL) */
-function ptPreloadScene(id, L) { if (!L || !L.length) return; for (var i = 0; i < L.length; i++) { var r = L[i]; if (!r || typeof r[0] !== 'string' || r[0].charAt(0) === '@') continue; var m = ptMoodOf(r[0], r[2], r[1], id); if (m === 'angry' || m === 'rage') ptPreload(ptPaintUrl(r[0], m)); } }
+function ptPreloadScene(id, L) { if (!L || !L.length) return; for (var i = 0; i < L.length; i++) { var r = L[i]; if (!r || typeof r[0] !== 'string' || r[0].charAt(0) === '@') continue; var m = ptMoodOf(r[0], r[2], r[1], id), fm = ptSceneMood(r[0], m); if (m === 'angry' || m === 'rage' || fm !== m) ptPreload(ptPaintUrl(r[0], fm)); } }
 /* one-shot idle chain after a map change: decode likely fight-opener angry busts. No always-running loop. */
 function ptWarmUrls(urls) {
   if (!urls || !urls.length) return;
@@ -15256,7 +15260,7 @@ function scene(id, pre, done, i) {
   if (ln[2] && ln[2].punch) { AU.play('fist', { gain: 1 }); setTimeout(function () { AU.play('hit', { gain: 0.8 }); }, 90); wSparks(); ev('world:gouki:ko'); }
   var nm = who ? ((ln[2] && ln[2].nm) || NM[who] || KN_NM[who] || (CD.chars[who] && CD.chars[who].name) || who) : '';
   txt = twMarkup(txt, id || 'talk');
-  var mood = ptMoodOf(who, ln[2], ln[1], id), paint = ptPaintUrl(who, mood), ptUrl = paint || (pt && IMG[pt]);
+  var mood = ptMoodOf(who, ln[2], ln[1], id), paint = ptPaintUrl(who, ptSceneMood(who, mood)), ptUrl = paint || (pt && IMG[pt]);
   var html = (who ? '<div class="sh' + (hype ? ' hype' : '') + (paint ? ' pt-hang' : '') + '">' + (ptUrl ? '<i class="pt2' + (who === 'gouki' && kn ? ' kneel' : '') + '"' + ((paint && typeof ptDecoded === 'function' && ptDecoded(paint)) || !paint ? ' style="background-image:url(' + ptUrl + ')"' : '') + '></i>' : '') + (pt && (who === 'ryo' || who === 'aoi') && GEAR ? gearPt(who) : '') + '<b class="snm">' + nm + '</b></div>' : '') +
     '<div class="tw' + (who ? '' : ' nar') + '">' + (who ? '<p class="q">' + (/^<(p|div|strong)\b/.test(txt) ? txt : '\u201c' + txt + '\u201d') + '</p>' : txt) + '</div>';
   var nxd = 0, nx = function () { if (nxd++) return; if (!last) scene(id, pre, done, i + 1); else { ev('world:scene:end:' + id); if (done) done(); } };
