@@ -1,0 +1,306 @@
+[
+ {
+  "tag": "live",
+  "rep": 0,
+  "bath_side": {
+   "fps": 60.0,
+   "p95": 59.9,
+   "heat": 75.8,
+   "at": [
+    "sento",
+    3,
+    false,
+    0
+   ]
+  },
+  "bath_staff": {
+   "fps": 59.8,
+   "p95": 59.9,
+   "heat": 66.2,
+   "at": [
+    "sentoU",
+    0,
+    false,
+    0
+   ]
+  },
+  "bath_upstairs": {
+   "fps": 60.0,
+   "p95": 59.9,
+   "heat": 59.0,
+   "at": [
+    "sentoK",
+    0,
+    false,
+    0
+   ]
+  },
+  "errs": []
+ },
+ {
+  "tag": "branch",
+  "rep": 0,
+  "bath_side": {
+   "fps": 59.7,
+   "p95": 59.5,
+   "heat": 77.2,
+   "at": [
+    "sento",
+    7,
+    false,
+    7
+   ]
+  },
+  "bath_staff": {
+   "fps": 59.8,
+   "p95": 59.5,
+   "heat": 69.6,
+   "at": [
+    "sentoU",
+    6,
+    false,
+    6
+   ]
+  },
+  "bath_upstairs": {
+   "fps": 60.0,
+   "p95": 59.5,
+   "heat": 64.3,
+   "at": [
+    "sentoK",
+    4,
+    false,
+    4
+   ]
+  },
+  "errs": []
+ },
+ {
+  "tag": "branch",
+  "rep": 1,
+  "bath_side": {
+   "fps": 58.3,
+   "p95": 59.5,
+   "heat": 85.8,
+   "at": [
+    "sento",
+    7,
+    false,
+    7
+   ]
+  },
+  "bath_staff": {
+   "fps": 60.0,
+   "p95": 59.5,
+   "heat": 73.7,
+   "at": [
+    "sentoU",
+    6,
+    false,
+    6
+   ]
+  },
+  "bath_upstairs": {
+   "fps": 59.8,
+   "p95": 59.5,
+   "heat": 69.3,
+   "at": [
+    "sentoK",
+    4,
+    false,
+    4
+   ]
+  },
+  "errs": []
+ },
+ {
+  "tag": "live",
+  "rep": 1,
+  "bath_side": {
+   "fps": 60.0,
+   "p95": 59.5,
+   "heat": 84.2,
+   "at": [
+    "sento",
+    3,
+    false,
+    0
+   ]
+  },
+  "bath_staff": {
+   "fps": 59.7,
+   "p95": 59.5,
+   "heat": 80.0,
+   "at": [
+    "sentoU",
+    0,
+    false,
+    0
+   ]
+  },
+  "bath_upstairs": {
+   "fps": 59.8,
+   "p95": 59.9,
+   "heat": 71.8,
+   "at": [
+    "sentoK",
+    0,
+    false,
+    0
+   ]
+  },
+  "errs": []
+ },
+ {
+  "tag": "live",
+  "rep": 2,
+  "bath_side": {
+   "fps": 59.5,
+   "p95": 59.5,
+   "heat": 79.9,
+   "at": [
+    "sento",
+    3,
+    false,
+    0
+   ]
+  },
+  "bath_staff": {
+   "fps": 59.8,
+   "p95": 59.9,
+   "heat": 73.0,
+   "at": [
+    "sentoU",
+    0,
+    false,
+    0
+   ]
+  },
+  "bath_upstairs": {
+   "fps": 59.8,
+   "p95": 59.9,
+   "heat": 69.2,
+   "at": [
+    "sentoK",
+    0,
+    false,
+    0
+   ]
+  },
+  "errs": []
+ },
+ {
+  "tag": "branch",
+  "rep": 2,
+  "bath_side": {
+   "fps": 55.2,
+   "p95": 30.0,
+   "heat": 85.1,
+   "at": [
+    "sento",
+    7,
+    false,
+    7
+   ]
+  },
+  "bath_staff": {
+   "fps": 59.8,
+   "p95": 59.5,
+   "heat": 70.4,
+   "at": [
+    "sentoU",
+    6,
+    false,
+    6
+   ]
+  },
+  "bath_upstairs": {
+   "fps": 59.2,
+   "p95": 59.9,
+   "heat": 65.7,
+   "at": [
+    "sentoK",
+    4,
+    false,
+    4
+   ]
+  },
+  "errs": []
+ },
+ {
+  "tag": "branch",
+  "rep": 3,
+  "bath_side": {
+   "fps": 59.8,
+   "p95": 59.5,
+   "heat": 76.4,
+   "at": [
+    "sento",
+    7,
+    false,
+    7
+   ]
+  },
+  "bath_staff": {
+   "fps": 56.5,
+   "p95": 59.9,
+   "heat": 82.9,
+   "at": [
+    "sentoU",
+    6,
+    false,
+    6
+   ]
+  },
+  "bath_upstairs": {
+   "fps": 59.8,
+   "p95": 59.5,
+   "heat": 75.1,
+   "at": [
+    "sentoK",
+    4,
+    false,
+    4
+   ]
+  },
+  "errs": []
+ },
+ {
+  "tag": "live",
+  "rep": 3,
+  "bath_side": {
+   "fps": 58.0,
+   "p95": 59.5,
+   "heat": 78.1,
+   "at": [
+    "sento",
+    3,
+    false,
+    0
+   ]
+  },
+  "bath_staff": {
+   "fps": 59.5,
+   "p95": 59.5,
+   "heat": 64.4,
+   "at": [
+    "sentoU",
+    0,
+    false,
+    0
+   ]
+  },
+  "bath_upstairs": {
+   "fps": 60.0,
+   "p95": 59.9,
+   "heat": 62.3,
+   "at": [
+    "sentoK",
+    0,
+    false,
+    0
+   ]
+  },
+  "errs": []
+ }
+]
