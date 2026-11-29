@@ -11,6 +11,13 @@ Full rules, story and process: see the handoff doc Ernest shared (FoxFireFist_Ha
 
 ## Log (newest first)
 
+### 2026-11-28 — executor (Grok Bot) — v6568-rooms (not bumped, not pushed)
+
+Branch `v6568-rooms` off `v6567-rc` (`b7a09ec`). Worktree `/workspace/v6568/rooms`. Version still `v6.5.66`. Not pushed. Not published. CAF_GRD patrol logic not touched.
+
+**Ch1 cafeteria + storehouse side-quest last box (Erik t728u / t731u):** `sq_riku` / `sq_yuto` `need` 3 and 4 → 10; offer lines "Clear ten." New roamers so the last n9Slam box cannot be filled from the original 3 rooms (cafe: line+kitchen+dining = 8; field: bay+lockers+track = 8) but can from the full post-refill set (cafe 16, field 19). `dgFoeSpots` + `R.foesRf` for post-clear-only roamers in dining / cooler / dock / dish / bakery / track / booth / bay(+1). Regular `foes` +1 in line, kitchen, lockers, trainer. Crate rooms stay guard-only during Lunch Duty; bay arrival stays a pair. Tests: `tools/rooms/test_rooms.py` 22/22, `test_baseexp` 67/67, `test_lockeramb` 29/29, `verify_wired` PASS. Perf vs live `2e63b0c` (1x heat −0.7 to +0.8; 4x fps 59–60, mean heat −3.8 to +3.4). Media: `/workspace/v6568/review_rooms/`. Notes: `tools/rooms/NOTES.md`.
+
+---
 ### 2026-11-28 — executor (Grok Bot) — v6568-cafe (t722u / t729u, not bumped, not pushed)
 
 Branch `v6568-cafe` at `/workspace/v6568/cafe`, off `v6567-rc` (`b7a09ec`). Tip after this notes commit. FFF_BUILD not bumped. Not pushed. Not published. Live compare: `/workspace/v6567/live` @ `2e63b0c`. Not touched: `index_fffonly.html`, `page.canvas.tsx.txt`, the v6567-rc integration tree.

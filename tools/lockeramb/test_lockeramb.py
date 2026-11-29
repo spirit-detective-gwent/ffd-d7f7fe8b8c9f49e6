@@ -54,7 +54,7 @@ async def main():
             ok('A8 controls free after the win (no stuck dlg/busy)', await ev(pg, "!W.dlg && !W.busy && !W.dgFight"), await ev(pg, "[W.dlg,W.busy,!!W.dgFight]"))
             await ev(pg, "W.fading=false; fldGo('lockers'); 1"); await pg.wait_for_timeout(600)
             l0 = await ev(pg, FOES); await pump(pg, 2500); l1 = await ev(pg, FOES)
-            ok('A9 other room unaffected: Locker Corridor has its 2 roamers, not frozen, and they move', len(l0) == 2 and all(not f['ent'] and f['stun'] != 'S' for f in l0)
+            ok('A9 other room unaffected: Locker Corridor has its 3 roamers, not frozen, and they move', len(l0) == 3 and all(not f['ent'] and f['stun'] != 'S' for f in l0)
                and any((a['x'], a['y']) != (c['x'], c['y']) for a, c in zip(l0, l1)), (l0, l1))
             await ev(pg, "W.fading=false; fldGo('bay'); 1"); await pump(pg, 1500)
             ok('A10 bay re-entry after the win: still clear, no replay', await ev(pg, "(W.dgF||[]).length") == 0 and len(await ev(pg, "W.__fights")) == 1 and await ev(pg, "!W.busy"), await ev(pg, FOES))
@@ -105,12 +105,12 @@ async def main():
             await ev(pg, "W.fading=false; dgExitMaybeRefill(); intExit(true); 1"); await pg.wait_for_timeout(800)
             await ev(pg, CLR); await ev(pg, "W.fading=false; fldEnter(); 1"); await pump(pg, 1500)
             d0 = await ev(pg, FOES); await ev(pg, "W.ryo.x=1000; W.ryo.y=740; place(W.ryo,0); 1"); await pump(pg, 3000); d1 = await ev(pg, FOES)
-            ok('D1 after Bando + exit: the 2 bay roamers are back, normal (not frozen, not scripted)', len(d0) == 2 and all(not f['ent'] and f['stun'] != 'S' for f in d0), d0)
+            ok('D1 after Bando + exit: the 3 bay roamers are back, normal (not frozen, not scripted)', len(d0) == 3 and all(not f['ent'] and f['stun'] != 'S' for f in d0), d0)
             ok('D2 they roam (positions change; a roamer may touch-fight Ryo as on live), no arrival scene / scripted fight', any((a['x'], a['y']) != (c['x'], c['y']) for a, c in zip(d0, d1)) and not any(q['c'].get('fldEnt') for q in await ev(pg, "W.__fights")) and 'world:field:arrive' not in await ev(pg, "FFF_UI.events.slice(-80)"), (await ev(pg, "W.__fights"), [e for e in await ev(pg, "FFF_UI.events.slice(-80)") if 'field' in e]))
             await ev(pg, "W.dlg=false; W.busy=false; save(); 1"); await pg.reload(); await pg.wait_for_timeout(3500); await ev(pg, "WORLD_API.enter(true)"); await pg.wait_for_timeout(2500); await skipall(pg, 6)
             await ev(pg, CLR); await ev(pg, "if(W.inside) intExit(true); 1"); await pg.wait_for_timeout(500); await ev(pg, CLR); await ev(pg, "W.fading=false; fldEnter(); 1"); await pump(pg, 1500)
             d2 = await ev(pg, FOES)
-            ok('D3 reload: refill roamers persist (2, roaming state)', len(d2) == 2 and all(not f['ent'] and f['stun'] != 'S' for f in d2), d2)
+            ok('D3 reload: refill roamers persist (3, roaming state)', len(d2) == 3 and all(not f['ent'] and f['stun'] != 'S' for f in d2), d2)
             ok('D4 no page errors', not errs, errs); await b.close()
         # ---- E: NG+ -> pending again, both staged, fight with both
         if 'E' in SECT:

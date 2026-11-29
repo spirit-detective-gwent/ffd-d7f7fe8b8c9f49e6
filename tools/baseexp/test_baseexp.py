@@ -29,7 +29,7 @@ async def put(pg, x, y):
 async def end_fight(pg, win, escaped=False):
     return await ev(pg, "(function(){ var F=W.__fights[W.__fights.length-1]; var st={ctx:F.c, escaped:%s, endHp:null}; try{ back(%s, st); }catch(e){ return 'err '+e.message; } return 1; })()" % ('true' if escaped else 'false', 'true' if win else 'false'))
 HOLD = "(function(x,y,fa){ var f=W.dgF.find(q=>q.grd); f.hold=1; f.st='grd'; f.turn=null; f.ph='walk'; f.s.x=x; f.s.y=y; f.fa=fa; place(f.s,0); f.sus=0; f.qm=0; f._ck=''; grdConeSet(f); return 1; })(%d,%d,%f)"
-HURDLE_ROAM = "var S=fldS(); ['fcage0','fcage1','fcage2','fshowers0','fshowers1','fshowers2','ftrainer0','ftrainer1'].forEach(k=>S.f[k]=1); save(); 1"
+HURDLE_ROAM = "var S=fldS(); ['fcage0','fcage1','fcage2','fshowers0','fshowers1','fshowers2','ftrainer0','ftrainer1','ftrainer2'].forEach(k=>S.f[k]=1); save(); 1"
 async def enter(pg, base, roam=False):
     await ev(pg, ("cafEnter(); 1" if base == 'caf' else "fldEnter(); 1")); await pg.wait_for_timeout(1500); await skipall(pg, 8); await free(pg)
     if base == 'fld':  # the bay arrival pair (lockeramb) is not part of this test: mark it done
@@ -138,8 +138,8 @@ async def main():
             await ev(pg, "SAVE.mb=SAVE.mb||{}; SAVE.mb.mb_cafe=1; save(); 1"); await ev(pg, "dgMarkRefill('cafe'); 1"); post = {}
             for k in ['cooler', 'dock', 'bakery', 'dish', 'line', 'kitchen']:
                 await go(pg, 'caf', k); post[k] = await ev(pg, FOES)
-            ok('R4 after the clear + refill: still NO roamers in Cooler / Dock / Bakery / Dish; Lunch Line / Kitchen refill',
-               all(post[k] == [] for k in ['cooler', 'dock', 'bakery', 'dish']) and len(post['line']) >= 1 and len(post['kitchen']) >= 1, post)
+            ok('R4 after the clear + refill: Cooler / Dock / Bakery / Dish get refill roamers (v6568-rooms); Lunch Line / Kitchen refill',
+               all(len(post[k]) >= 2 for k in ['cooler', 'dock', 'bakery', 'dish']) and len(post['line']) >= 3 and len(post['kitchen']) >= 3, post)
             ok('R5 no page errors', not errs, errs); await b.close()
 
         # ---------- H: hurdle-room roamers (t587u/t588u): library rule, 2-3 per room, beaten = gone for the main quest
@@ -147,8 +147,8 @@ async def main():
             b, ctx, pg, errs = await boot(p); await ev(pg, STUB); await enter(pg, 'fld', roam=True); hr = {}
             for k in ['cage', 'showers', 'trainer', 'booth']:
                 await go(pg, 'fld', k); hr[k] = [await ev(pg, "(W.dgF||[]).map(f=>f.key)"), await ev(pg, "!!W.fldHr")]
-            ok('H1 before any fight: Cage 3, Showers 3, Trainer 2 roamers (with their hurdle), Booth none',
-               [len(hr[k][0]) for k in ['cage', 'showers', 'trainer', 'booth']] == [3, 3, 2, 0] and all(hr[k][1] for k in ['cage', 'showers', 'trainer']), hr)
+            ok('H1 before any fight: Cage 3, Showers 3, Trainer 3 roamers (with their hurdle), Booth none',
+               [len(hr[k][0]) for k in ['cage', 'showers', 'trainer', 'booth']] == [3, 3, 3, 0] and all(hr[k][1] for k in ['cage', 'showers', 'trainer']), hr)
             await go(pg, 'fld', 'cage'); n = 0
             for i in range(12):
                 left = await ev(pg, "(W.dgF||[]).map(f=>[f.key,Math.round(f.s.x),Math.round(f.s.y)])")
@@ -170,7 +170,7 @@ async def main():
         # ---------- Q: side-quest props moved into the new rooms (t583u)
         if 'Q' in SECT:
             b, ctx, pg, errs = await boot(p)
-            await ev(pg, "['sq_riku','sq_yuto'].forEach(function(id){ var s=sqState(id); s.st=2; s.kills=9; s.item=0; }); save(); 1")
+            await ev(pg, "['sq_riku','sq_yuto'].forEach(function(id){ var s=sqState(id); s.st=2; s.kills=SQDEF[id].need; s.item=0; }); save(); 1")
             q = await ev(pg, """(function(){ function has(fn,id,key){ var D=INT[id]; return (fn(id,D)||[]).some(t=>t.key===key); }
               return { dish: has(cafTags,'cf_dish','cafe:rations'), kitchen: has(cafTags,'cf_kitchen','cafe:rations'), booth: has(fldTags,'sf_booth','field:spikes'), bay: has(fldTags,'sf_bay','field:spikes'),
                 steps: [SQDEF.sq_riku.steps[1], SQDEF.sq_yuto.steps[1]], spot: [SIDEQ_API.SQ_SPOT.rations, SIDEQ_API.SQ_SPOT.spikes] }; })()""")
