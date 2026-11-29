@@ -4,7 +4,7 @@
 <script src="interact_cue.js"></script>
 <script>
 async function renderOne(id, sec) {
-  const sr = 44100, dur = sec || 1.35;
+  const sr = 44100, dur = sec || 2.05;
   const oc = new OfflineAudioContext(2, Math.ceil(dur * sr), sr);
   window.FFF_scheduleInteractCue(oc, oc.destination, 0.04, id, 0.7);
   const buf = await oc.startRendering();

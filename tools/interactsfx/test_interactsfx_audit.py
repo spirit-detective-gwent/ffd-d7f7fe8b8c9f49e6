@@ -69,8 +69,8 @@ ok('audit: encounter/ambush still play cutin', any(p['fn'] in ('encounter', 'amb
 ok('audit: AUDIO exports interactSfx', 'interactSfx: interactSfx' in src)
 ok('audit: FFF_scheduleInteractCue defined', 'FFF_scheduleInteractCue' in src)
 ok('audit: FFF_INTERACT_SFX default hook present', 'FFF_INTERACT_SFX' in src)
-ok('audit: six named cue options', src.count("name: '") >= 6 or 'Hollow Ping' in src and 'Glass Notice' in src)
-for name in ('Glass Notice', 'Low Swell', 'Music Box', 'Crystal Drop', 'Muted Piano', 'Hollow Ping'):
+ok('audit: six named cue options', src.count("name: '") >= 6 or 'Door Creak' in src and 'Well Pebble' in src)
+for name in ('Door Creak', 'Well Pebble', 'Pipe Groan', 'Cave Drip', 'Floorboard', 'Rusty Latch'):
     ok('audit: cue named ' + name, name in src)
 
 # menu gate

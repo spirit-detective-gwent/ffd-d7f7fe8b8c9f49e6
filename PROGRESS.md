@@ -25,3 +25,20 @@ Rendered with the same synth via OfflineAudioContext to `/workspace/v6568/review
   - 1x: branch 59.8 fps, heat 20.6 (live 59.9 / 21.0; dF -0.1, dH -0.4)
   - 4x: branch 57.5 fps, heat 65.0 (live 55.7 / 71.3; dF +1.8, dH -6.3)
   - 4x fps 55+ and heat vs live <= +5: pass.
+
+## Round 2 (Erik t808u)
+He rejected the six chime/bell cues as not mysterious enough. Replaced `FFF_INTERACT_SFX` 1–6 with eerie physical room sounds (same switch, default 1). Wiring unchanged (`loreLook` → `AUDIO.interactSfx`).
+
+1. Door Creak — a slow wooden door easing open on a dry hinge
+2. Well Pebble — a pebble falls, then a plop echoes down the well
+3. Pipe Groan — a distant metal pipe stresses and rings in the walls
+4. Cave Drip — a single drip, then the cave answers it back
+5. Floorboard — an old board gives, with a faint breath of wind
+6. Rusty Latch — a chain shifts and a rusty latch settles, with echo
+
+Rendered to `/workspace/v6568/review_interactsfx/round2/` (wav + mp3). Spectrogram/RMS check: none silent, none clipped, peaks −4.6 to −12.3 dB, effective durations 1.05–1.43 s (inside 0.6–1.8).
+
+Tests re-run: audit PASS, chrome PASS, verify_wired PASS, ch_smoke PASS.
+Perf vs live in c2_sento (2 reps):
+- 1x: 60.0 fps, heat 19.6 (live 60.0 / 19.8; dF 0.0, dH −0.2)
+- 4x: 55.6 fps, heat 71.7 (live 58.0 / 69.7; dF −2.4, dH +2.0)
