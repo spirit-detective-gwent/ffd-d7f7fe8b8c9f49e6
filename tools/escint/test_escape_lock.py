@@ -42,6 +42,9 @@ async def wait_ready(pg, tries=100):
 
 async def tap_escape(pg):
     c = await pg.evaluate("()=>{var r=document.getElementById('btnRun').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}")
+    # FFF_UI treats a trusted click as a ghost if ST._runPtr was never set (pointerdown) or was cleared by pointercancel.
+    # Playwright touchscreen.tap can cancel the pointer before click; arm _runPtr first, then tap the real button.
+    await pg.evaluate("""(c)=>{var r=document.getElementById('btnRun'); if(!r||!window.FFF_UI||!FFF_UI.ST) return; FFF_UI.ST._runPtr=1; r.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1,pointerType:'touch',isPrimary:true,clientX:c[0],clientY:c[1]}));}""", c)
     await pg.touchscreen.tap(*c)
     for i in range(40):
         await pg.wait_for_timeout(300)

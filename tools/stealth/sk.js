@@ -78,7 +78,7 @@
     return 'polygon(50% 50%, 0 ' + top + '%, 0 0, 100% 0, 100% ' + top + '%)';
   }
   function coneDraw(f) {
-    var c = coneEl(f); if (!c) return; var p = f.skPost, v = V[p.walk ? 'walk' : p.pose] || V.smoke, g = f.skG && f.skG.st > 0, a = v.a + (g ? V.glance.a - v.a : 0), R = v.r + (g ? V.glance.r : 0);
+    var c = coneEl(f); if (!c) return; if (c.style.display === 'none') c.style.display = ''; var p = f.skPost, v = V[p.walk ? 'walk' : p.pose] || V.smoke, g = f.skG && f.skG.st > 0, a = v.a + (g ? V.glance.a - v.a : 0), R = v.r + (g ? V.glance.r : 0);
     var st = f.skSpot ? 'sp' : f.skM > 0.15 ? 'ms' : g ? 'gl' : 'ok', key = st + a + ':' + R;
     if (c._k !== key) { c._k = key; var col = st === 'sp' ? 'rgba(255,64,40,.34)' : st === 'ms' ? 'rgba(255,170,60,.30)' : st === 'gl' ? 'rgba(255,236,170,.30)' : 'rgba(255,236,170,.22)';
       if (!c._box) { c._box = 1; c.style.width = c.style.height = (2 * RMAX) + 'px'; c.style.margin = (-RMAX) + 'px 0 0 ' + (-RMAX) + 'px'; }
@@ -178,6 +178,7 @@
       var vis = typeof visible !== 'function' || visible(f.s.x, f.s.y, 160);
       if (!fz) glance(f, t);
       if (vis) { poseTick(f, t); coneDraw(f); }
+      else if (f.skCone && f.skCone.style.display !== 'none') f.skCone.style.display = 'none'; /* off-camera cones stay out of the compositor (street-walk heat) */
       if (f.skSpot) { if (f.skGoT && t >= f.skGoT) goSpot(f); return; }
       if (fz || t < calmT || !r || (typeof QSimm === 'function' && QSimm())) { f.skM = Math.max(0, f.skM - step); return; }
       var d = Math.hypot(r.x - f.s.x, r.y - f.s.y), seen = inCone(f), sg = sight(f);

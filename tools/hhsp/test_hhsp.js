@@ -41,5 +41,14 @@ ok('Kaze Tenma: no up move (Kitsune Ascent stays his SPECIAL)', !CAST.ryo.mv.spu
   ok('Moonfall Heel: sk heel, overhead, armored, flips and comes down on the foe', m && m.sk === 'heel' && m.lvl === 'over' && m.ah >= 1 && flip && top < 430 - 80 && g.E.hp < h0, [m && m.sk, flip, top, h0, g.E.hp]); }
 { const g = game('jin', 'goda'); g.P.x = 150; g.E.x = 190; tapSp(g.G); const m = g.P.mv; let h0 = g.E.hp; run(g.G, 1.2); ok('Dragon Flurry: sk flurry, multi-hit', m && m.sk === 'flurry' && (m.multi | 0) >= 4 && g.E.hp < h0, [m, h0, g.E.hp]); }
 { const g = game('ryo', 'goda', 3, 1); ok('perks applied in a handheld match (pst 3 = Ascent Guard: Kitsune Ascent untouchable longer)', g.P.pk && g.P.pk.iv === 0.08 && g.P.pk.mg === 0.12, g.P.pk); }
-const ix = process.argv[2] || R + '/index.html'; if (fs.existsSync(ix)) { const t = fs.readFileSync(ix, 'utf8'); ['Razor Rei', 'RAZOR REI', 'Iron Daimyo', 'IRON DAIMYO', 'Black Comet', 'BLACK COMET'].forEach(n => ok('no "' + n + '" in index.html', t.indexOf(n) < 0)); }
+/* Old cabinet names must be gone from the fighter (Masque / Ironclad / Long Fang). Codex bios still use Razor Rei, Iron Daimyo, Black Comet as in-universe game titles, so do not grep all of index.html. */
+const fightSrc = fs.readFileSync(R + '/tools/s2/s2arc_fight.js', 'utf8');
+let t = fightSrc;
+const ix = process.argv[2] || R + '/index.html';
+if (fs.existsSync(ix)) {
+  const html = fs.readFileSync(ix, 'utf8');
+  const a = html.indexOf('/* S2ARCFIGHT_BEGIN'), b = html.indexOf('/* S2ARCFIGHT_END');
+  if (a >= 0 && b > a) t = html.slice(a, b);
+}
+['Razor Rei', 'RAZOR REI', 'Iron Daimyo', 'IRON DAIMYO', 'Black Comet', 'BLACK COMET'].forEach(n => ok('no "' + n + '" in the fighter block', t.indexOf(n) < 0));
 console.log(`hhsp unit: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
