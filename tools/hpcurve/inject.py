@@ -39,3 +39,8 @@ _NqSys.path.insert(0, str(_NqP(__file__).resolve().parents[1] / 'nq'))
 import check_premark as _nqpm
 _nqpm.check(p)
 print('ok: NQ second-guard pre-mark is absent')
+import sys as _NdpSys, os as _NdpOs
+_NdpSys.path.insert(0, _NdpOs.path.join(_NdpOs.path.dirname(_NdpOs.path.dirname(_NdpOs.path.abspath(__file__))), 'nodroppop'))
+import check_nodroppop as _ndp
+_ndp.check(p)
+print('ok: enemy drops show no centre +1 pill (v6568-nodroppop)')

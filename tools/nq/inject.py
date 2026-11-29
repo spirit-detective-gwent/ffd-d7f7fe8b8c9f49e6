@@ -28,4 +28,9 @@ print('ok', 'nq.js', len(src))
 sys.path.insert(0, str(HERE))
 import check_premark
 check_premark.check(p)
+import os as _NdpOs
+sys.path.insert(0, _NdpOs.path.join(_NdpOs.path.dirname(_NdpOs.path.dirname(_NdpOs.path.abspath(__file__))), 'nodroppop'))
+import check_nodroppop as _ndp
+_ndp.check(p)
+print('ok: enemy drops show no centre +1 pill (v6568-nodroppop)')
 print('ok: NQ second-guard pre-mark is absent')

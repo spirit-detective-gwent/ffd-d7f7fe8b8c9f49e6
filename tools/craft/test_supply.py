@@ -190,20 +190,18 @@ async def main():
         ok('thorough Ch1: mean total materials ~26-30 (GGD-89: +2 pairs = +4 pieces over the 7-pair ~22-25)', 25 <= res['mean'] <= 30, res)
         ok('thorough Ch1: mean dressings craftable ~12.5-14.5 (= min(gauze,tape)); never fewer than half the mats rounded down', 12 <= res['dress'] <= 14.8 and res['dress'] * 2 >= res['mean'] - 0.6, res['dress'])
         # ---------- popup ----------
+        # v6568-nodroppop (Erik t905u): enemy drops no longer show the centre '+1' pill; the top-right chips (#wmats) count up instead.
+        # The nurse-cabinet restock pill (not an enemy drop) is still covered by tools/nursecab/test_cab.py.
         await free_world(pg)
-        pop = await ev(pg, """(function(){ SAVE.chapter=1; __T.reset(); var f=document.getElementById('wmatpop'); if(f) f.remove(); W.matPopQ=[]; W.on=false; root.FFF_MAT_ROLL=0; root.FFF_MAT_KIND='gauze'; healDrops({foes:[1]},{}); root.FFF_MAT_ROLL=null; root.FFF_MAT_KIND=null; return {queued:(W.matPopQ||[]).length, shown:!!document.getElementById('wmatpop')&&document.querySelectorAll('#wmatpop .mp').length}; })()""")
-        ok('popup waits (queued) while the result screen covers the world', pop['queued'] == 1 and not pop['shown'], pop)
+        pop = await ev(pg, """(function(){ SAVE.chapter=1; __T.reset(); var f=document.getElementById('wmatpop'); if(f) f.remove(); W.matPopQ=[]; W.on=false; root.FFF_MAT_ROLL=0; root.FFF_MAT_KIND='gauze'; healDrops({foes:[1]},{}); root.FFF_MAT_ROLL=null; root.FFF_MAT_KIND=null; return {queued:(W.matPopQ||[]).length, g:phMatN('gauze')}; })()""")
+        ok('enemy drop under the result screen queues no centre pill, gauze still added', pop['queued'] == 0 and pop['g'] == 1, pop)
         await ev(pg, "W.on=true"); await pg.wait_for_timeout(1300)
-        pp = await pg.evaluate("""()=>{var e=document.querySelector('#wmatpop .mp'); if(!e) return null; var r=e.getBoundingClientRect(), s=getComputedStyle(e.parentNode), c=getComputedStyle(e); var top=document.elementFromPoint(r.x+r.width/2, r.y+r.height/2); return {t:e.textContent, x:Math.round(r.x), y:Math.round(r.y), w:Math.round(r.width), h:Math.round(r.height), pe:s.pointerEvents, op:c.opacity, hit:top&&top.closest('#wmatpop')?'blocks':'passes'}}""")
-        ok("popup reads '+1 Gauze' and never blocks a tap", pp and pp['t'] == '+1 Gauze' and pp['pe'] == 'none', pp)
         if shot:
             await pg.screenshot(path=shot); print('screenshot', shot)
-        await pg.wait_for_timeout(2600)
-        gone = await pg.evaluate("document.querySelectorAll('#wmatpop .mp').length")
-        ok('popup clears itself (no stuck element)', gone == 0, gone)
-        # a Tape one for the label
-        await ev(pg, "(function(){ root.FFF_MAT_KIND='tape'; root.FFF_MAT_ROLL=0; healDrops({foes:[1]},{}); root.FFF_MAT_ROLL=null; root.FFF_MAT_KIND=null; })()"); await pg.wait_for_timeout(700)
-        ok("popup reads '+1 Tape'", await pg.evaluate("[...document.querySelectorAll('#wmatpop .mp')].some(e=>e.textContent==='+1 Tape')"))
+        ok('no centre pill once the world is back', await pg.evaluate("document.querySelectorAll('#wmatpop .mp').length") == 0)
+        await ev(pg, "(function(){ root.FFF_MAT_KIND='tape'; root.FFF_MAT_ROLL=0; healDrops({foes:[1]},{}); root.FFF_MAT_ROLL=null; root.FFF_MAT_KIND=null; })()"); await pg.wait_for_timeout(500)
+        chip = await pg.evaluate("(()=>{var c=document.querySelector('#wmats .mchip[data-k=\"tape\"]'); return c?{n:+c.querySelector('b').textContent, flo:!!c.querySelector('.mflo')}:null})()")
+        ok("tape drop: top-right chip counts 1 with its +1 float, no centre '+1 Tape'", chip and chip['n'] == 1 and chip['flo'] and await pg.evaluate("document.querySelectorAll('#wmatpop .mp').length") == 0, chip)
         ok('no page errors in the run', not errs, errs[:3])
         await b.close()
         # ---------- old save with scarcity set loads clean ----------
