@@ -9,4 +9,7 @@ Branch from v6567-rc (b7a09ec). Not pushed, not bumped. Re-inject order: `python
 - [x] door trio (Kitsune-no-Yu): lone guard hidden during stealth, Kaneda + both guards walk out together; Kaneda HP 6 -> 40 (GGD-140 L5 lieutenant anchor), sidekicks 12 on Normal; weak/normal/strong/max = 32/40/44/48 and 10/12/13/14; GROUP3_HP=6 was the cause
 - [x] Aoi "boiler room / where the seal is" lines removed after Kaneda; replies fixed; test asserts it is gone
 - [x] tests: tools/hotelambush/test_hotelambush.py (doorlines door rule space hotel wall amb hint groups pull); tools/hotelpull/test_hotelpull.py now runs on Stronger (HP_FOE)
-- [ ] verify_wired, ch_smoke, perf 4x vs live 2e63b0c (tools/hotelambush/perf_one.py), after stills, copy media to /workspace/v6568/review_hotelambush/
+- [x] verify_wired PASS, ch_smoke PASS, test_hotelpull (HP_FOE=strong) all pass after the repair-test fix
+- [x] perf 4x vs live 2e63b0c (tools/hotelambush/logs/perf.json): walk 60 / battle 60 fps, heat below live
+- [x] door HP bars redraw (U.render after the HA hpFoes write) + HUD assertion
+- [ ] LEFT: test_hotelambush.py `doorlines door groups pull` final run (log /tmp/t9.log; door passed, groups/pull running), copy fresh door stills to /workspace/v6568/review_hotelambush/, final report
