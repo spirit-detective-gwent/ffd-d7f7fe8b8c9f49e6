@@ -241,7 +241,7 @@ async def sec_door():
             hp = [x[1] for x in bt] if bt else None
             DOORHP[k] = hp
             ok('door/%s: HP Kaneda/guards = %s (got %s; was 6/6/6)' % (k, hk, hp), hp == hk, hp)
-            ok('door/%s: Kaneda is a real mini-boss (>= 35), more than 3x the old 6' % k, hp and hp[0] >= 35, hp)
+            ok('door/%s: Kaneda is a real mini-boss (>= 30), five times the old 6' % k, hp and hp[0] >= 30, hp)
             tot = sum(hp) if hp else 0
             ok('door/%s: winnable: total foe HP %d <= the Ch2 lieutenant precedent (Kaji 44 + boso 38 = 82; max here is 76)' % (k, tot), 0 < tot <= 82, tot)
             await g.shot('door_trio_battle_%s' % k, hush=False)

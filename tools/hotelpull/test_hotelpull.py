@@ -34,7 +34,10 @@ async def boot(g, extra, x, y):
     pg = g.pg
     await pg.touchscreen.tap(195, 420); await pg.evaluate("WORLD_API.enter(true)"); await g.wait(1500); await g.skipall()
     await g.ev("root.FFF_NO_TUT=1"); await pg.evaluate("WORLD_API.c2Begin(true)"); await g.wait(2500); await g.skipall(); await g.hush()
-    await g.ev(HOOK); await g.ev(SETUP % extra); await g.go('town', x, y, 0); await g.wait(1500)
+    await g.ev(HOOK)
+    foe = os.environ.get('HP_FOE', 'strong')  # hotelambush: men per fight = 1 / 2 / 3 by Difficulty; these checks are the two-man pull (Stronger)
+    await g.ev("SAVE.foeStr=%r; FFF_UI.ST.set.foeStr=%r; localStorage.setItem('fff_set', JSON.stringify(FFF_UI.ST.set)); 1" % (foe, foe))
+    await g.ev(SETUP % extra); await g.go('town', x, y, 0); await g.wait(1500)
     await g.ev("try{FFF_NQ.chainRepair(); FFF_NQ.crewSync()}catch(e){}"); await g.wait(1500); await g.hush()
 async def wait_battle(g, n0, tries=30):
     for i in range(tries):
