@@ -28,3 +28,11 @@ Branch v6568-slowmo off v6567-rc 5a2a5ab. Worktree /workspace/v6568/slowmo. Mock
 - Re-rendered all 4 videos and the stills from ac2ed04 (between 16:14 and 16:16 EST), with no page errors. Checked the frames: no seam, the camera stays on the fallen foe, and the result A and B screens are clean. I cut the tail of ending_B.mp4 by hand to 19.1 s: after Continue, the harness's leave() starts a new test board, which isn't real game behaviour.
 - fps (swiftshader, DSF 3): effects on with 4x CPU throttle, 57.3 avg (1% low 13.8); off in the same session, 55.3 (noisy). Effects on with no throttle, 58.9 avg, worst frame 50 ms. That passes the 55+ gate. Heavy beats under throttle: the final contact freeze (~26 fps for about 1 s) and the first 0.6 s of the pose entry (~13 fps).
 - Open: when Continue is tapped on B, the overlay fades for about 0.35 s over the board as it resets.
+
+## 17:05 EST (production phase, Erik t916u)
+- be8f362 onward: the mockup is now production code (tools/slowmo/sm.js, sm.css, inject.py, which is idempotent, with @@FFF_SM_* markers; mockup hooks removed). Ending B now covers every story win. It falls back to A only for the hswap prompt and wave 1. Tutorial and Gouki phase-1/loop wins are out of scope (they skip the result). Real last words per enemy are in LW.
+- Overlay yen = st.drop, the true amount paid. The old scorecard shows `drop||n` and so prints ¥1 at zero, which is a pre-existing bug. Caption name = foeName.
+- Continue fades through black: the overlay goes opaque, the map swaps in behind it, then the overlay fades out.
+- tools/slowmo/test_slowmo.py: 104/104 (all2.log) plus ok-only 17/17 (ok3.log). The stills are in review_slowmo/final/.
+- suites.sh (slowmo_prod/) is running: markers 41/41, comp_test ALL PASS, bond_test 124/124 so far.
+- Still to do: enemyid, ngp, syncbreak, battle_perf, then sh.py perf on/off with HEAT, then the report.
