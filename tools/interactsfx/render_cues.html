@@ -1,0 +1,42 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>interact cue render</title>
+<script src="interact_cue.js"></script>
+<script>
+async function renderOne(id, sec) {
+  const sr = 44100, dur = sec || 2.05;
+  const oc = new OfflineAudioContext(2, Math.ceil(dur * sr), sr);
+  window.FFF_scheduleInteractCue(oc, oc.destination, 0.04, id, 0.7);
+  const buf = await oc.startRendering();
+  const n = buf.length, L = buf.getChannelData(0), R = buf.numberOfChannels > 1 ? buf.getChannelData(1) : L;
+  const pcm = new Int16Array(n * 2);
+  for (let i = 0; i < n; i++) {
+    let a = Math.max(-1, Math.min(1, L[i]));
+    let b = Math.max(-1, Math.min(1, R[i]));
+    pcm[i * 2] = a < 0 ? a * 0x8000 : a * 0x7fff;
+    pcm[i * 2 + 1] = b < 0 ? b * 0x8000 : b * 0x7fff;
+  }
+  const bytes = pcm.byteLength;
+  const hdr = new ArrayBuffer(44);
+  const v = new DataView(hdr);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + bytes, true); w(8, 'WAVE'); w(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true);
+  w(36, 'data'); v.setUint32(40, bytes, true);
+  const out = new Uint8Array(44 + bytes);
+  out.set(new Uint8Array(hdr), 0);
+  out.set(new Uint8Array(pcm.buffer), 44);
+  let bin = '';
+  for (let i = 0; i < out.length; i++) bin += String.fromCharCode(out[i]);
+  return btoa(bin);
+}
+window.renderAll = async function () {
+  const info = window.FFF_INTERACT_SFX_INFO;
+  const out = [];
+  for (const it of info) {
+    out.push({ id: it.id, name: it.name, desc: it.desc, wav_b64: await renderOne(it.id) });
+  }
+  return out;
+};
+</script>
