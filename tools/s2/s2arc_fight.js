@@ -21,9 +21,9 @@
   /* ---------- the cast ---------- */
   var CH = {
     ryo: { n: 'KAZE TENMA', full: 'Hero of \u201cFox Spirit Kaze\u201d', hp: 100, spd: 92, w: 1, skin: '#e8b890', hair: '#14101a', top: '#e8dcc8', top2: '#a01e24', shirt: '#1a1a22', pants: '#2a1820', shoe: '#2a1a12', trim: '#c82028', arm: '#e8b890', style: 'openjack', hd: 'tallspike', aura: '255,120,40',
-      mv: { p: ['Jab', 4], k: ['Roundhouse', 9], sp: ['Kitsune Ascent', 11, 'ascent'], spf: ['Fox Fire', 8, 'proj'], spu: ['Fox Flip Kick', 11, 'flip'], su: ['Nine-Tail Barrage', 30, 'fox'] }, role: 'ALL-ROUNDER', sty: { seq: 'ppk', pP: 'p', kP: 'k' }, stage: 'roof', where: 'School roof \u00b7 after class' },
+      mv: { p: ['Jab', 4], k: ['Roundhouse', 9], sp: ['Kitsune Ascent', 11, 'ascent'], spf: ['Fox Fire', 8, 'proj'], spu: ['Fox Wheel Kick', 10, 'wheel'], su: ['Nine-Tail Barrage', 30, 'fox'] }, role: 'ALL-ROUNDER', sty: { seq: 'ppk', pP: 'p', kP: 'k' }, stage: 'roof', where: 'School roof \u00b7 after class' },
     aoi: { n: 'BLUE LOTUS', full: 'Star of \u201cShrine Maiden Blitz\u201d', hp: 95, spd: 100, w: 0.9, slim: 0.95, skin: '#f0c8a8', hair: '#121018', top: '#1e1e28', top2: '#2a2a36', shirt: '#1e1e28', pants: '#1a1c2a', shoe: '#2a2a34', trim: '#3a8ae8', wrap: '#c8d4e8', shin: '#c8d4e8', waist: 0.8, style: 'ninja', hd: 'ninja', aura: '120,220,255',
-      mv: { p: ['Palm', 4], k: ['High Kick', 8], sp: ['Lotus Shadow Step', 9, 'shadow'], spf: ['Ofuda Toss', 7, 'proj'], spu: ['Crescent Kick', 10, 'rise'], su: ['Kagura Storm', 28, 'storm'] }, role: 'FAST COMBOS', sty: { seq: 'pppk', pP: 'p_palm', kP: 'k_high', pS: 0.85, kS: 0.9, nr: 0.85 }, stage: 'shrine', where: 'Fox shrine steps' },
+      mv: { p: ['Palm', 4], k: ['High Kick', 8], sp: ['Lotus Shadow Step', 9, 'shadow'], spf: ['Ofuda Toss', 7, 'proj'], spu: ['Lotus Flip', 10, 'flip'], su: ['Kagura Storm', 28, 'storm'] }, role: 'FAST COMBOS', sty: { seq: 'pppk', pP: 'p_palm', kP: 'k_high', pS: 0.85, kS: 0.9, nr: 0.85 }, stage: 'shrine', where: 'Fox shrine steps' },
     goda: { n: 'IRONCLAD', full: 'Heavy of \u201cSteel Shogun 3\u201d', hp: 118, spd: 68, w: 1.35, dw: 1.1, skin: '#e0b088', hair: '#14101a', top: '#66707e', top2: '#98a2b0', shirt: '#2a2a30', pants: '#56606c', shoe: '#2a2e36', trim: '#5ad8ff', arm: '#8e98a6', arm2: '#4e5662', fist: '#b8c2ce', mech: 1, pad: 0.9, padCol: '#a8b2be', waist: 0.7, style: 'cyborg', hd: 'visor', aura: '255,160,90',
       mv: { p: ['Iron Jab', 6], k: ['Piston Kick', 12], sp: ['Boiler Line', 15, 'cline'], spf: ['Rocket Charge', 13, 'dash'], spu: ['Hydraulic Lift', 12, 'rise'], su: ['Steam Press', 34, 'press'] }, role: 'HEAVY \u00b7 HARD TO STAGGER', sty: { seq: 'pk', pP: 'p_hammer', kP: 'k_stomp', tm: [1.25, 1.15, 1.12], po: 0.75 }, stage: 'boiler', where: 'Boiler room \u00b7 Kitsune-no-Yu' },
     nails: { n: 'MASQUE', full: 'Blindfolded duelist of \u201cAlley Kings\u201d', hp: 88, spd: 96, w: 0.95, slim: 0.88, skin: '#d8a07a', hair: '#141018', top: '#d8a07a', top2: '#d8a07a', shirt: '#d8a07a', pants: '#1a1a20', shoe: '#121214', trim: '#8a3cb8', arm: '#d8a07a', waist: 0.74, wideLeg: 1.1, style: 'masque', hd: 'masque', aura: '180,90,255',
@@ -135,8 +135,9 @@
       iaiS: { hip: 42, lean: 0.48, fa: [1.72, 1.62], ba: [-0.55, -1.05], fl: [1.12, -0.32], bl: [-1.02, 0.02] }, /* the counter strike, straight out of the stance: a lunging draw-cut */
       asc0: { hip: 34, lean: 0.38, fa: [0.35, 0.55], ba: [1.1, 2.3], fl: [1.3, -0.25], bl: [-0.55, -0.95] }, /* v6568-hhsp2 Kitsune Ascent: coiled low, fist by the knee */
       asc: { hip: 62, lean: -0.06, fa: [2.82, 3.08], ba: [1.55, 2.65], fl: [0.32, -0.42], bl: [0.05, -0.62] }, /* rising: one fist straight up, the other arm across the chest, legs tucked together for the spin */
-      flipT: { hip: 52, lean: 0.35, fa: [1.3, 2.7], ba: [1.1, 2.5], fl: [1.95, 0.35], bl: [1.75, 0.15] }, /* Fox Flip Kick / Moonfall Heel: tucked somersault */
-      flipK: { hip: 46, lean: -0.45, fa: [0.9, 2.2], ba: [-0.4, 0.6], fl: [1.62, 1.6], bl: [0.9, -0.5] }, /* Fox Flip Kick: lands out of the flip with the front leg shot straight forward at hip height */
+      flipT: { hip: 52, lean: 0.35, fa: [1.3, 2.7], ba: [1.1, 2.5], fl: [1.95, 0.35], bl: [1.75, 0.15] }, /* Lotus Flip / Moonfall Heel: tucked somersault */
+      flipK: { hip: 46, lean: -0.45, fa: [0.9, 2.2], ba: [-0.4, 0.6], fl: [1.62, 1.6], bl: [0.9, -0.5] }, /* Lotus Flip: lands out of the flip with the front leg shot straight forward at hip height */
+      wheelK: { hip: 60, lean: -0.42, fa: [1.25, 1.75], ba: [-0.85, -0.45], fl: [1.72, 1.78], bl: [0.85, -0.7], hd: -0.1 }, /* v6568-hhsp2 (Erik t860u) Kaze Tenma's up move, Fox Wheel Kick: a hop with the front leg swung flat at chest height, back leg tucked, arms out for balance */
       heel0: { hip: 36, lean: 0.3, fa: [0.6, 1.8], ba: [-0.3, 0.3], fl: [1.1, -0.35], bl: [-0.6, -1.0] }, /* Moonfall Heel: crouched spring */
       heelU: { hip: 54, lean: -0.38, fa: [1.2, 1.6], ba: [-1.4, -1.0], fl: [2.95, 3.05], bl: [-0.1, -0.35] }, /* leg raised straight overhead at the top of the jump */
       heelD: { hip: 52, lean: 0.22, fa: [1.6, 2.2], ba: [-1.6, -1.2], fl: [1.55, 0.95], bl: [-0.2, -0.6] }, /* the heel chops down onto the foe */
@@ -331,7 +332,8 @@
          during startup + active; inv = strike / shot invulnerable from the start; pinv = walks through shots. Throws beat all of them. Recovery stays punishable. */
       /* v6568-hhsp2 (Erik t844u): Kitsune Ascent = invulnerable start, a spinning fox-fire uppercut that rises and hits jumpers; long landing if it misses */
       ascent: { pose: 'asc0', s: 0.06, a: 0.3, r: 0.42, reach: 44, lvl: 'mid', hs: 0.5, bs: 0.24, kb: 120, chip: 2, kd: 1, inv: 0.16, vy: 0, sk: 'ascent' },
-      flip: { pose: 'flipT', s: 0.05, a: 0.4, r: 0.28, reach: 50, lvl: 'mid', hs: 0.45, bs: 0.2, kb: 150, chip: 1, kd: 1, inv: 0.26, sk: 'flip' }, /* Kaze Tenma up: low forward flip kick */
+      flip: { pose: 'flipT', s: 0.05, a: 0.4, r: 0.28, reach: 50, lvl: 'mid', hs: 0.45, bs: 0.2, kb: 150, chip: 1, kd: 1, inv: 0.26, sk: 'flip' }, /* Blue Lotus up: low forward flip kick */
+      wheel: { pose: 'wheelK', s: 0.08, a: 0.2, r: 0.3, reach: 56, lvl: 'mid', hs: 0.45, bs: 0.2, kb: 140, vy: -300, chip: 1 }, /* v6568-hhsp2 (t860u) Kaze Tenma up: Fox Wheel Kick, a short hop into a jumping roundhouse (hits jumpers, no invulnerability, no knockdown) */
       shadow: { pose: 'step', s: 0.05, a: 0.3, r: 0.3, reach: 44, lvl: 'mid', hs: 0.45, bs: 0.2, kb: 140, chip: 1, inv: 0.26, sk: 'shadow' },
       iai: { pose: 'iai', s: 0.03, a: 0.42, r: 0.32, reach: 104, lvl: 'mid', hs: 0.5, bs: 0.24, kb: 200, chip: 2, kd: 1, sk: 'iai' },
       heel: { pose: 'heel0', s: 0.12, a: 0.72, r: 0.44, reach: 54, lvl: 'over', hs: 0.55, bs: 0.24, kb: 90, chip: 2, ah: 1, sk: 'heel' }, /* v6568-hhsp2 (Erik t845u) Moonfall Heel: somersault, overhead heel drop */
@@ -428,7 +430,7 @@
       if (oAtk && F.c.mv.spu[2] === 'flip' && dist >= 95 && dist < 150 && aiSp(F, O, dist, lv, 'flipatk')) { W.act = 'spu'; return; }
       if (oAtk && dist < 120 && r < 0.2 + lv * 0.14) { W.block = true; W.crouch = O.mv.lvl === 'low' && Math.random() < 0.5 + lv * 0.1; F.aiT = 0.35; return; }
       if (O.air && F.meter >= 100 && F.c.mv.su[2] === 'comet' && dist < 120 && r < 0.45 + lv * 0.1) { W.act = 'su'; return; } /* v6568-hhsp: High Score is an anti-air */
-      if (O.air && dist < 130 && O.vy > -200 && r < 0.15 + lv * 0.12) { if (F.c.mv.sp[2] !== 'ascent') { W.act = 'spu'; return; } if (dist < 80) { W.act = 'sp'; return; } } /* v6568-hhsp2: Kitsune Ascent took over Kaze Tenma's anti-air (only when the jumper is inside its reach) */
+      if (O.air && dist < 130 && O.vy > -200 && r < 0.15 + lv * 0.12) { if (F.c.mv.sp[2] === 'ascent') { W.act = dist < 80 ? 'sp' : 'spu'; return; } if (F.c.mv.spu[2] !== 'flip') { W.act = 'spu'; return; } } /* v6568-hhsp2: Kitsune Ascent is Kaze Tenma's anti-air up close, the Fox Wheel Kick further out; the Lotus Flip only hits grounded foes, so Blue Lotus does not throw it at a jumper */
       if (F.meter >= 100 && aiSuper(F, O, dist, r, lv, oAtk, false)) { W.act = 'su'; return; }
       /* v6566-shonen: the player auto-blocks, so the AI punishes recovery and grabs a turtle */
       if (!O.ai && O.st === 'atk' && O.mv && O.stT >= O.mv.s + O.mv.a && dist < 90 && r < 0.3 + lv * 0.12) { W.act = dist < 56 ? 'p' : 'k'; return; }
@@ -601,7 +603,7 @@
           if (!F.hitDone && T < m.s + m.a) { var dx = (O.x - F.x) * F.face; if (dx > -12 && dx < m.reach + 18 * O.c.w && O.y > F.y - 150 && O.y < F.y + 70) { F.hitDone = true; mm = cp(m); mm.dmg = D; S.r = land(F, O, mm, 1); } } }
         if (S.up && !F.air && T > m.s + 0.05 && !S.land) { S.land = 1; m.pose = 'crouch'; m.a = Math.min(m.a, T - m.s); m.r = Math.max(0, T - m.s - m.a) + (S.r === 'hit' ? 0.12 : S.r === 'block' ? 0.36 : m.r); }
         return; }
-      if (k === 'flip') { /* v6568-hhsp2 Kaze Tenma's up move: Fox Flip Kick. A low, quick forward somersault that lands with a straight kick (travels about 120 px) */
+      if (k === 'flip') { /* v6568-hhsp2 (t860u) Blue Lotus's up move: Lotus Flip. A low, quick forward somersault that lands with a straight kick (travels about 120 px) */
         if (!S.up && T >= m.s) { S.up = 1; F.vy = -380; F.air = true; F.vx = F.face * 250; }
         if (S.up && !S.land) { var fp = Math.min(1, (S.t - m.s) / 0.3); if (fp < 1) { F.rx = Math.round(fp * 16) * PI / 8; if (F.rx >= 2 * PI - 0.01) F.rx = 0; } m.pose = fp < 0.94 ? 'flipT' : 'flipK'; /* the whole somersault tucked, then the leg shoots out forward low */
           if (fp >= 0.94 && !F.hitDone && hitTest(F, O) && O.y > GY - 70) { F.hitDone = true; mm = cp(m); mm.dmg = D; S.r = land(F, O, mm, 1); if (S.r !== 'whiff') F.vx = S.r === 'block' ? -F.face * 40 : F.face * 40; } }
@@ -640,13 +642,14 @@
     /* special FX, drawn only while a special is out (no loop of its own) */
     function spDraw(g, F, t) { var m = F.st === 'atk' && F.mv ? F.mv : null; if (!m) return; var k = m.sk, f = F.face, S = F.sx, T = F.stT, a;
       if (m.k === 'spf' && m.pose === 'p' && m.reach > 100 && T >= m.s && T < m.s + m.a && F.hand) { /* Masque's Sash Whip */ g.strokeStyle = F.c.trim; g.lineWidth = 3; g.beginPath(); g.moveTo(F.hand[0], F.hand[1]); g.quadraticCurveTo(F.hand[0] + f * 40, F.hand[1] - 10, F.x + f * m.reach, F.y - 60); g.stroke(); return; }
+      if (m.pose === 'wheelK' && T >= m.s && T < m.s + m.a && F.footP) { /* Fox Wheel Kick: a short flat swoosh behind the foot */ g.globalAlpha = 0.55; g.strokeStyle = 'rgb(' + F.c.aura + ')'; g.lineWidth = 3; g.beginPath(); g.moveTo(F.footP[0] - f * 30, F.footP[1] + 6); g.quadraticCurveTo(F.footP[0] - f * 12, F.footP[1] - 4, F.footP[0], F.footP[1]); g.stroke(); g.globalAlpha = 1; }
       if (!k) return;
       if (k === 'ascent' && S && S.up && !S.land && F.vy < 160) { /* fox fire wrapped around the rising spin */
         for (var i = 0; i < 6; i++) { var an = S.t * 26 + i * 1.05, yy = F.y - 14 - i * 17, rr0 = 20 - i * 1.5, cx2 = F.x + Math.cos(an) * rr0, fr = Math.sin(an) > 0;
           g.globalAlpha = fr ? 0.9 : 0.5; ell(g, cx2, yy, 10 - i * 0.6, 14 - i * 0.8, i % 2 ? '#ffb040' : '#ff6a20', 1.5); ell(g, cx2, yy - 3, 4, 7, '#fff0b0', 0); }
         g.globalAlpha = 1; g.drawImage(glow('255,120,40', 44), F.x - 44, F.y - 110); if (F.hand) g.drawImage(glow('255,160,60', 30), F.hand[0] - 30, F.hand[1] - 30); }
       else if (k === 'ascent' && T < m.s) g.drawImage(glow('255,120,40', 22), F.x - 22 + f * 8, F.y - 40);
-      else if (k === 'flip' && S && S.up && !S.land) { g.globalAlpha = 0.5; g.strokeStyle = '#ffb070'; g.lineWidth = 3; g.beginPath(); g.arc(F.x, F.y - 50, 40, -PI / 2 + (f > 0 ? 0 : PI), (f > 0 ? 1 : -1) * (F.rx || PI) - PI / 2, f < 0); g.stroke(); g.globalAlpha = 1; }
+      else if (k === 'flip' && S && S.up && !S.land) { g.globalAlpha = 0.6; g.strokeStyle = 'rgb(' + F.c.aura + ')'; g.lineWidth = 3; g.beginPath(); g.arc(F.x, F.y - 50, 40, -PI / 2 + (f > 0 ? 0 : PI), (f > 0 ? 1 : -1) * (F.rx || PI) - PI / 2, f < 0); g.stroke(); g.globalAlpha = 1; }
       else if (k === 'heel' && S && S.up && !S.land && F.footP) { /* the purple streak trailing his leg */
         if (m.pose === 'flipT') { g.globalAlpha = 0.55; g.strokeStyle = '#a050e0'; g.lineWidth = 4; g.beginPath(); g.arc(F.x, F.y - 50, 34, 0, 7); g.stroke(); g.globalAlpha = 1; }
         else { var hx2 = F.footP[0], hy2 = F.footP[1]; g.strokeStyle = 'rgba(150,70,230,.55)'; g.lineWidth = 9; g.beginPath(); g.moveTo(F.x - f * 6, F.y - 150); g.quadraticCurveTo(F.x + f * 30, F.y - 140, hx2, hy2); g.stroke();
