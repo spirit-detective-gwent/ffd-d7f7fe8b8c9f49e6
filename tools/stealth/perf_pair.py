@@ -21,7 +21,7 @@ async def walk_sample(g, key):
     await P.loadwait(); await g.pg.reload(); await g.wait(2200)
     await sk.boot(g, key, at=a); await g.wait(1500)
     extra = await g.ev("""(function(){ return {
-      posts: FFF_SK && FFF_SK.posts ? FFF_SK.posts.length : 0,
+      posts: (typeof FFF_SK!=='undefined' && FFF_SK.posts) ? FFF_SK.posts.length : 0,
       cones: document.querySelectorAll('.skcone').length,
       foes: (W.dgF||[]).length, fight: !!W.dgFight, room: (typeof c2Room==='function'&&c2Room())
     }; })()""")
