@@ -23,7 +23,7 @@
   function hexRgb(h) { var n = parseInt(h.slice(1), 16); return (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255); }
   function pad(n, w) { var s = String(Math.max(0, n | 0)); while (s.length < w) s = '0' + s; return s; }
   /* shared kit for games */
-  var K = A.K = { INK: INK, clamp: clamp, rnd: rnd, tone: tone, drum: drum, now: now, rr: rr, txt: txt, otxt: otxt, mono: mono, glow: glow, hexRgb: hexRgb, pad: pad, SW: 362, SH: 500 };
+  var K = A.K = { INK: INK, clamp: clamp, rnd: rnd, tone: tone, drum: drum, now: now, rr: rr, txt: txt, otxt: otxt, mono: mono, glow: glow, hexRgb: hexRgb, pad: pad, SW: 362, SH: 500, FSPR: { w: 200, h: 240, ox: 100, oy: 220 } };
   K.ell = function (g, x, y, rx, ry, f, lw) { g.beginPath(); g.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), 0, 0, 7); if (f) { g.fillStyle = f; g.fill(); } if (lw) { g.lineWidth = lw; g.strokeStyle = INK; g.stroke(); } };
   K.poly = function (g, pts, f, lw) { g.beginPath(); g.moveTo(pts[0], pts[1]); for (var i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); g.closePath(); if (f) { g.fillStyle = f; g.fill(); } if (lw) { g.lineWidth = lw; g.strokeStyle = INK; g.stroke(); } };
   /* Never size cabinet / layer canvases off devicePixelRatio. At dpr 3 the old
@@ -31,6 +31,45 @@
      the 55 fps gate at 4x throttle (23-35 fps, CPU pegged). Design 1x is the
      same path that already cleared 55 fps at dpr 1; phones are dpr 3, so this
      is the release raster size. */
+  /* v6568-hhsp (Erik t693u) exception: the FIGHTER BUFFER. Only the two fighters + hit FX are drawn at min(dpr, 2), on a transparent canvas laid over
+     the screen, and only inside their bounding box (cleared and redrawn each frame inside the frame the cabinet / handheld already runs).
+     The 1x screen above stays the release raster. K.fbuf(el, x, y, w, h, designW) -> { g, k, bb, pre(), post(fn(q, pxRect, F)), mask(pxRect), kill() } */
+  K.fbuf = function (el, x, y, w, h, des) {
+    /* v6568-hhsp: no extra composited layer. The host keeps a 1x scene buffer and a single min(dpr, 2) LCD
+       canvas in the DOM. Fighters are queued as cached sprites and flushed onto that LCD after the 1x scene is upscaled. */
+    /* 1x LCD in the DOM: a min(dpr,2) 724x1000 LCD missed the +5 heat cap at 4x (~+32 to +39), dirty updates included. */
+    var R = 1, cssK = w / des, k = cssK * R;
+    var F = { k: k, R: R, bake: null, g: null, c: null, origin: [0, 0], _q: [], _fn: null, _scr: null };
+    F.pre = function () { F._q = []; };
+    F.begin = function () {};
+    F.blit = function (fighter, spr, ox) { F._q.push({ F: fighter, spr: spr, ox: ox || 0 }); };
+    F.post = function (fn) { F._fn = fn; };
+    F.flush = function (dst, src) {
+      var S = K.FSPR || { w: 200, h: 240, ox: 100, oy: 220 }, i, it, spr, Ft, sw, sh, q, dx, dy, sc;
+      var cw = dst.canvas.width, ch = dst.canvas.height;
+      dst.setTransform(1, 0, 0, 1, 0, 0); dst.imageSmoothingEnabled = false; dst.globalAlpha = 1;
+      dst.globalCompositeOperation = 'copy';
+      if (src && src.width && src.height) dst.drawImage(src, 0, 0, src.width, src.height, 0, 0, cw, ch);
+      else { dst.fillStyle = '#000'; dst.fillRect(0, 0, cw, ch); }
+      dst.globalCompositeOperation = 'source-over';
+      if (F._q.length) {
+        if (!F._scr) F._scr = document.createElement('canvas');
+        sc = F._scr;
+        for (i = 0; i < F._q.length; i++) {
+          it = F._q[i]; spr = it.spr; Ft = it.F; if (!spr || !spr.width || !spr.height) continue;
+          sw = spr.width; sh = spr.height;
+          if (sc.width < sw) sc.width = sw; if (sc.height < sh) sc.height = sh;
+          q = sc.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'copy'; q.drawImage(spr, 0, 0);
+          if (F._fn) F._fn(q, [0, 0, sw, sh], { k: k, origin: [Ft.x - (spr.ox || S.ox) + it.ox, Ft.y - (spr.oy || S.oy)], c: sc });
+          dx = (Ft.x - (spr.ox || S.ox) + it.ox) * R; dy = (Ft.y - (spr.oy || S.oy)) * R;
+          dst.globalCompositeOperation = 'source-over'; dst.drawImage(sc, 0, 0, sw, sh, dx, dy, sw, sh);
+        }
+      }
+      F._fn = null;
+    };
+    F.px = function () { return [0, 0, 0, 0]; };
+    F.kill = function () { F._q = []; if (F._scr) { F._scr.width = F._scr.height = 0; F._scr = null; } };
+    return F; };
   K.layer = function (w, h, fn) { var c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); var g = c.getContext('2d'); fn(g); c.lw = w; c.lh = h; return c; };
   K.blit = function (g, c, x, y) { g.drawImage(c, x, y, c.lw, c.lh); };
 
@@ -137,7 +176,12 @@
     var plate = document.createElement('canvas'); plate.width = cv.c.width; plate.height = cv.c.height; var p = plate.getContext('2d'); p.setTransform(cv.d * s, 0, 0, cv.d * s, ox * cv.d, 0);
     paintCab(p, C, Hd);
     /* Fixed 1x game buffer (design SW x SH). Games always paint here; one nearest-neighbor blit goes to the display each frame. */
-    var scr = document.createElement('canvas'); scr.width = SW; scr.height = SH; var sg = scr.getContext('2d');
+    var isFight = id === 'fighter';
+    var scr = document.createElement('canvas'); scr.width = SW; scr.height = SH; var sg = scr.getContext('2d', isFight ? { alpha: false } : undefined);
+    if (isFight) { /* v6568-hhsp: still plate + 1x CRT in the DOM; scene and fighters draw straight onto it */
+      scr.style.cssText = 'position:absolute;left:' + (ox + SX * s) + 'px;top:' + (SY * s) + 'px;width:' + (SW * s) + 'px;height:' + (SH * s) + 'px;pointer-events:none;image-rendering:pixelated';
+      el.insertBefore(scr, cv.c.nextSibling); sg.imageSmoothingEnabled = false;
+      g.setTransform(cv.d, 0, 0, cv.d, 0, 0); g.drawImage(plate, 0, 0, W0, H0); }
     G.in = G.in || {}; var PN = G.panel || { btns: [] };
     ev('world:s2arc:cab:open:' + id);
     var stopB = btnEl(el, 'x', 'Leave', function () { kill(true); });
@@ -304,14 +348,13 @@
       else if (st === 'cont') { contT += dt; if (contT >= 1) { contT = 0; contN--; tone(440, now(), 0.06, 'square', 0.04); if (contN < 0) contNo(); } }
       else if (st === 'over') { if (stT > 1.8) { runScore = Math.max(runScore, G.score | 0); finishRun(runScore, false); } }
       else if (st === 'win') { if (stT > 4) finishRun(runScore, true); }
-      /* draw: cached plate + one scaled blit of the 1x game buffer, then the live control deck */
-      g.setTransform(cv.d, 0, 0, cv.d, 0, 0); g.drawImage(plate, 0, 0, W0, H0);
+      /* draw: the fighter cab keeps a still plate and a 1x screen in the DOM; other cabs blit as before. */
+      if (!isFight) { g.setTransform(cv.d, 0, 0, cv.d, 0, 0); g.drawImage(plate, 0, 0, W0, H0); }
+      else { var pY = Math.max(0, Math.floor(PY * s) - 4); g.setTransform(cv.d, 0, 0, cv.d, 0, 0); g.drawImage(plate, 0, pY, W0, H0 - pY, 0, pY, W0, H0 - pY); }
       sg.setTransform(1, 0, 0, 1, 0, 0); sg.fillStyle = '#000'; sg.fillRect(0, 0, SW, SH);
       if (st === 'play' || st === 'intro' || st === 'clear' || st === 'cont' || st === 'over' || st === 'win') { G.draw(sg, t); if (G.hud !== false) hud(sg); }
       drawMeta(sg); K.blit(sg, crt(), 0, 0);
-      g.setTransform(cv.d * s, 0, 0, cv.d * s, (ox + SX * s) * cv.d, SY * s * cv.d);
-      g.imageSmoothingEnabled = false;
-      g.drawImage(scr, 0, 0, SW, SH);
+      if (!isFight) { g.setTransform(cv.d * s, 0, 0, cv.d * s, (ox + SX * s) * cv.d, SY * s * cv.d); g.imageSmoothingEnabled = false; g.drawImage(scr, 0, 0, SW, SH); }
       g.setTransform(cv.d * s, 0, 0, cv.d * s, ox * cv.d, 0);
       if (st !== 'board') drawPanel(g);
       if (st === 'attract' && ((t * 2) | 0) % 2) { K.ell(g, 50, Hd - 25, 14, 14, '#7aff9a', 3); txt(g, '1P', 50, Hd - 25, 10, INK); }

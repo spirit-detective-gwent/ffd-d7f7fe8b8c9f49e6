@@ -1,0 +1,13 @@
+== hh live1 load 1.00 05:34:45
+RESULT {"label": "live1", "hh": true, "match": {"fps": 59.3, "low1": 25.0, "over20": 2, "frames": 593, "busy": 54.5}, "superfull": {"fps": 60.0, "low1": 59.5, "over20": 0, "frames": 600, "busy": 52.8}, "heap_mb": [50.27, 50.58, 50.4], "errs": []}
+== hall live1 load 2.30 05:35:58
+RESULT {"label": "live1", "hh": true, "hall": {"fps": 59.3, "low1": 24.0, "over20": 2, "frames": 473, "busy": 14.8, "heap_mb": 50.31}, "handheld": {"fps": 60.0, "low1": 59.5, "over20": 0, "frames": 600, "busy": 54.3}, "heap_mb": [50.32, 50.62, 50.63, 50.64], "errs": []}
+== cab live1 load 3.93 05:37:23
+RESULT {"label": "live1", "thr": 4.0, "dpr": 3, "new": "true", "match": {"fps": 59.8, "low1": 42.7, "over20": 2, "frames": 598, "ft_med": 16.7, "cpu_busy_pct": 55.2, "script_pct": 37.3, "heap_mb": 52.8}, "match_superfull": {"fps": 60.0, "low1": 59.5, "over20": 0, "frames": 480, "ft_med": 16.7, "cpu_busy_pct": 56.1, "script_pct": 37.4, "heap_mb": 53.4}, "heap_mb": [51.04, 51.78, 51.82, 51.85], "closed": {"ov": false, "cab": false}, "errs": []}
+== hh wt1 load 1.38 05:41:00
+RESULT {"label": "wt1", "hh": true, "match": {"fps": 44.2, "low1": 1.5, "over20": 8, "frames": 448, "busy": 73.2}, "superfull": {"fps": 48.7, "low1": 4.9, "over20": 41, "frames": 489, "busy": 82.7}, "heap_mb": [50.33, 50.79, 50.69], "errs": []}
+== hall wt1 load 2.44 05:47:15
+RESULT {"label": "wt1", "hh": true, "hall": {"fps": 59.0, "low1": 20.0, "over20": 2, "frames": 472, "busy": 17.0, "heap_mb": 50.41}, "handheld": {"fps": 59.3, "low1": 24.9, "over20": 1, "frames": 593, "busy": 51.2}, "heap_mb": [50.43, 50.87, 50.88, 50.9], "errs": []}
+== cab wt1 load 1.87 05:48:45
+RESULT {"label": "wt1", "thr": 4.0, "dpr": 3, "new": "true", "match": {"fps": 58.1, "low1": 15.0, "over20": 9, "frames": 581, "ft_med": 16.7, "cpu_busy_pct": 60.8, "script_pct": 15.1, "heap_mb": 54.4}, "match_superfull": {"fps": 58.0, "low1": 16.0, "over20": 9, "frames": 465, "ft_med": 16.7, "cpu_busy_pct": 67.0, "script_pct": 17.4, "heap_mb": 54.2}, "heap_mb": [50.98, 51.91, 52.0, 51.96], "closed": {"ov": false, "cab": false}, "errs": []}
+PERFDONE

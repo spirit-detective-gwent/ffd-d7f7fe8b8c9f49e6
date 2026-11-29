@@ -13,10 +13,10 @@ async def main():
         cab = await g.ev("JSON.stringify({n:FFF_S2ARC.CABS.fighter.n, jp:FFF_S2ARC.CABS.fighter.jp, names:Object.keys(FFF_S2ARC.FIGHT_CAST).map(function(k){return FFF_S2ARC.FIGHT_CAST[k].n})})")
         cab = json.loads(cab)
         ok('cabinet named Shonen Showdown', cab['n'] == 'Sh\u014dnen Showdown', cab['n'])
-        ok('fighter names', cab['names'] == ['KAZE TENMA','BLUE LOTUS','IRON DAIMYO','RAZOR REI','THE RONIN','BLACK COMET'], cab['names'])
+        ok('fighter names', cab['names'] == ['KAZE TENMA','BLUE LOTUS','IRONCLAD','MASQUE','THE RONIN','LONG FANG'], cab['names'])
         sty = json.loads(await g.ev("JSON.stringify(['ryo','aoi','masa'].reduce(function(o,k){var c=FFF_S2ARC.FIGHT_CAST[k];o[k]={style:c.style,hd:c.hd,top:c.top};return o},{}) )"))
         ok('Kaze Tenma open jacket + tall spikes (not gakuran)', sty['ryo']['style']=='openjack' and sty['ryo']['hd']=='tallspike' and sty['ryo']['top']!='#1c2244', sty['ryo'])
-        ok('Blue Lotus light-blue sailor (not green)', sty['aoi']['style']=='sailor' and sty['aoi']['top']=='#7ec8e8', sty['aoi'])
+        ok('Blue Lotus ninja (v6568-hhsp approved look)', sty['aoi']['style']=='ninja' and sty['aoi']['hd']=='ninja', sty['aoi'])
         ok('The Ronin kimono + kasa (not vest/hardhat)', sty['masa']['style']=='kimono' and sty['masa']['hd']=='kasa', sty['masa'])
         html = h.INDEX.read_text(encoding='utf8')
         i = html.index('/* S2ARCFIGHT_BEGIN'); j = html.index('/* S2ARCFIGHT_END */')
@@ -55,7 +55,7 @@ async def main():
         b, dmg, pst = await foe_attack('k', setup="(G=>{G.in.l=true;return 1})(%s)" % G); ok('auto-block while walking back', b >= 1 and dmg <= 2, (b, dmg, pst))
         await g.ev("(G=>{G.in.l=G.in.r=false;return 1})(%s)" % G)
         # low / sweep: no high-low distinction for the player
-        b, dmg, pst = await foe_attack('sp', d=160)
+        b, dmg, pst = await foe_attack('spf', d=160)  # v6568-hhsp: the shot is the held special now
         ok('special blocked, chip damage stays', b >= 1 and dmg >= 1, (b, dmg, pst))
         # blocked during attack startup: player presses ATTACK, foe hits during the startup
         await g.ev(RESET + "({d:46})")
