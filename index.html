@@ -13890,8 +13890,21 @@ function dlgTopSlot(d) {
   var top = wr.top + Math.max(12, Math.round((hb || (wr.top + 52)) + 8 - wr.top + dlgHangH(d)));
   return { left: slot.left, right: slot.right, width: slot.width, height: slot.height, top: top, bottom: top + slot.height };
 }
-/* v6.5.66: an item / compare card on screen (#hscmp or any .dlgcard) always keeps the box at the bottom, so a portrait never lands on a card */
-function dlgCardUp() { try { var c = document.querySelector('#hscmp,.dlgcard'); return !!(c && c.offsetParent !== null); } catch (e) { return false; } }
+/* v6.5.66: an item / compare card on screen (#hscmp or any .dlgcard) always keeps the box at the bottom, so a portrait never lands on a card.
+ * v6568-dlgpos (Erik t726u): #qmap (the Ch1 nurse-office desk map) is position:fixed, so offsetParent is null and the old check missed it.
+ * A visible #qmap / #hscmp / .dlgcard (not class "out") pins the box to the bottom for every speaker. */
+function dlgCardUp() {
+  try {
+    var nodes = document.querySelectorAll('#hscmp,#qmap,.dlgcard');
+    for (var i = 0; i < nodes.length; i++) {
+      var c = nodes[i];
+      if (!c || (c.classList && c.classList.contains('out'))) continue;
+      if (c.offsetParent !== null) return true;
+      if (c.getClientRects && c.getClientRects().length) return true;
+    }
+    return false;
+  } catch (e) { return false; }
+}
 function dlgPickSide(d, who) {
   if (dlgCardUp()) return 'bottom';
   var s = dlgSpeakerSpr(who), el = s && (s.el || s);

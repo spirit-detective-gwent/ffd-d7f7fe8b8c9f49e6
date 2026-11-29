@@ -11,6 +11,16 @@ Full rules, story and process: see the handoff doc Ernest shared (FoxFireFist_Ha
 
 ## Log (newest first)
 
+### 2026-11-28 — executor (Grok Bot) — v6568-dlgpos (not bumped, not pushed)
+
+Branch `v6568-dlgpos` off `v6567-rc`. Version still `v6.5.66`. Not pushed. Not published.
+
+**Ch1 Nurse's Office desk map (Erik t726u):** during the cafeteria hand-in (`QTALK.q_mb_cafe`) the school map card (`#qmap`, red Xs + gold SE circle) is `position:fixed`. Auto-dock (`dlgPickSide`) was sending some speakers' `#wdlg` to the top, covering the map (and the hanging name/bust). The line Erik snapped — "A hunch with an empty corner to test. Stop trying to skip the test." — is Aoi's; her later lines docked top, Ryo's and the nurse's stayed at the bottom. The name was hidden under the map, which is why it looked like Ryo.
+
+`dlgCardUp()` already pinned the box to the bottom for `#hscmp` / `.dlgcard`, but it used `offsetParent !== null`, which is null for `position:fixed`, so `#qmap` was invisible to the check. It now treats a visible `#qmap`, `#hscmp`, or `.dlgcard` (not class `out`) as a card, including fixed elements via `getClientRects`. `@map` is only used in this Ch1 scene; no other Ch1 `@pic`/`@photo`/`@card` picture cards. Deliberate non-card top-docks are unchanged.
+
+Test: `tools/dlgpos/test_dlgpos.py`. Review shots: `/workspace/v6568/review_dlgpos/` (not sent to Erik).
+
 ### 2026-11-28 — executor (Grok Bot) — v6.5.67 unpublished rc (draft, not bumped, not pushed)
 
 Branch `v6567-rc`. Code tip of the merges: `2e5d11c`. This notes commit sits on `ee09265` (transmog design). Version still `window.FFF_BUILD="v6566"`; title `.vtag` / `#ver` still "v6.5.66". Not pushed. Not published. Do not bump until final integration (later: `v6568-hhsp` which includes hhch2, `v6568-tourney`, `v6568-cardsets` — not merged, not waited for). Base is live `2e63b0c` (v6.5.66). Not touched: `index_fffonly.html`, `page.canvas.tsx.txt`.
