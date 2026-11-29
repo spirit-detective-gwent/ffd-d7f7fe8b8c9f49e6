@@ -11,7 +11,8 @@ WALKS = [('look', (620, 3360), (1200, 3360)), ('west', (1790, 2040), (1790, 2300
          ('cold', (1660, 960), (2120, 960)), ('paint', (330, 1070), (330, 1420)), ('waga', (2570, 3250), (2570, 2960)), ('waga2', (2570, 3250), (2570, 2960))]
 SAMPLER = "()=>{window.__ft=[];var l=performance.now();window.__run=true;(function f(t){if(!window.__run)return;window.__ft.push(t-l);l=t;requestAnimationFrame(f)})(l);}"
 async def loadwait():
-    while os.getloadavg()[0] > 6: print('  load', os.getloadavg()[0], 'waiting', flush=True); await asyncio.sleep(20)
+    # 4x numbers only count when the 1-min load is quietly under 5 (a 6.0 dip mid-spike was poisoning pass 1)
+    while os.getloadavg()[0] > 5: print('  load', os.getloadavg()[0], 'waiting', flush=True); await asyncio.sleep(20)
 async def sample(g, secs=6):
     if not getattr(g, 'pcdp', None): g.pcdp = await g.ctx.new_cdp_session(g.pg); await g.pcdp.send('Performance.enable')
     await g.pg.evaluate(SAMPLER); m0 = {m['name']: m['value'] for m in (await g.pcdp.send('Performance.getMetrics'))['metrics']}; t0 = time.time()

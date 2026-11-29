@@ -13,7 +13,7 @@ No bump, no push.
 - [x] crew smoke hook on lean posts (zones west/door, i==0)
 - [x] quest chain live check: west w1->w2->clash, hotel 6 posts->desk, wall->paintFin, waga w1->w2->clash, lookouts 3->corner won
 - [x] test_stealth.py 101/101 PASS; verify_wired PASS; ch_smoke PASS (re-run after lookout move)
-- [ ] 4x perf vs live 2e63b0c (running; live walks already in /tmp/perf_stealth.txt)
+- [~] 4x perf pass 1 (noisy box, load often 6–9): look/west2/paint/waga2 missed fps or heat; west/cold/waga/fight OK. Retake with load gate <5. Raw: tools/stealth/perf_4x_pass1.json
 - [ ] media to /workspace/v6568/review_stealth
 ## Notes
 - sk.js gotcha: every top-level wrapper var needs a unique name (st0 clash made c2v2Street call ambStrike).

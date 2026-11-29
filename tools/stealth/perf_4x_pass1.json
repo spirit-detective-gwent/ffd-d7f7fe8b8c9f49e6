@@ -1,0 +1,129 @@
+{
+  "throttle": 4,
+  "live": {
+    "look": {
+      "fps": 51.2,
+      "heat": 60.9
+    },
+    "west": {
+      "fps": 59.8,
+      "heat": 45.9
+    },
+    "west2": {
+      "fps": 60.0,
+      "heat": 46.6
+    },
+    "cold": {
+      "fps": 53.0,
+      "heat": 56.6
+    },
+    "paint": {
+      "fps": 60.0,
+      "heat": 46.3
+    },
+    "waga": {
+      "fps": 58.8,
+      "heat": 55.4
+    },
+    "waga2": {
+      "fps": 59.5,
+      "heat": 53.3
+    },
+    "fight": {
+      "fps": 59.2,
+      "heat": 46.1
+    }
+  },
+  "branch": {
+    "look": {
+      "fps": 49.7,
+      "heat": 67.9
+    },
+    "west": {
+      "fps": 60.0,
+      "heat": 44.1
+    },
+    "west2": {
+      "fps": 54.2,
+      "heat": 56.3
+    },
+    "cold": {
+      "fps": 59.5,
+      "heat": 54.0
+    },
+    "paint": {
+      "fps": 60.0,
+      "heat": 52.6
+    },
+    "waga": {
+      "fps": 60.0,
+      "heat": 53.9
+    },
+    "waga2": {
+      "fps": 49.7,
+      "heat": 65.5
+    },
+    "fight": {
+      "fps": 59.8,
+      "heat": 47.1
+    }
+  },
+  "delta": {
+    "look": {
+      "fps_live": 51.2,
+      "fps": 49.7,
+      "heat_live": 60.9,
+      "heat": 67.9,
+      "heat_d": 7.0
+    },
+    "west": {
+      "fps_live": 59.8,
+      "fps": 60.0,
+      "heat_live": 45.9,
+      "heat": 44.1,
+      "heat_d": -1.8
+    },
+    "west2": {
+      "fps_live": 60.0,
+      "fps": 54.2,
+      "heat_live": 46.6,
+      "heat": 56.3,
+      "heat_d": 9.7
+    },
+    "cold": {
+      "fps_live": 53.0,
+      "fps": 59.5,
+      "heat_live": 56.6,
+      "heat": 54.0,
+      "heat_d": -2.6
+    },
+    "paint": {
+      "fps_live": 60.0,
+      "fps": 60.0,
+      "heat_live": 46.3,
+      "heat": 52.6,
+      "heat_d": 6.3
+    },
+    "waga": {
+      "fps_live": 58.8,
+      "fps": 60.0,
+      "heat_live": 55.4,
+      "heat": 53.9,
+      "heat_d": -1.5
+    },
+    "waga2": {
+      "fps_live": 59.5,
+      "fps": 49.7,
+      "heat_live": 53.3,
+      "heat": 65.5,
+      "heat_d": 12.2
+    },
+    "fight": {
+      "fps_live": 59.2,
+      "fps": 59.8,
+      "heat_live": 46.1,
+      "heat": 47.1,
+      "heat_d": 1.0
+    }
+  }
+}
