@@ -41,7 +41,7 @@
   /* v6568-hhsp: the supers land far more often than the old shared rush did, so the bar fills slower (meter gain x k): about one SUPER per fighter per round */
   /* v6568-hhsp: CPU tuning. aiSp: SPECIAL use grows from lv0 to lv (reactive use from rl0), w = per fighter weight; poh = share of Ironclad's poise taken off
      hitstun; arc = special-use scale in the arcade cabinet ladder (AI level = stage there); lo = per fighter AI level offset when the CPU faces YOU (not CPU vs CPU), tuned by tools/hhsp/tune_ch1.js so each Chapter 1 challenger plays like live */
-  var AIG = { lv0: 1, rl0: 2, lv: 4, k: 1, arc: 0.5, mid: 0, poh: 0.15, w: { ryo: 1, aoi: 1, goda: 1, nails: 1, masa: 1, jin: 1 }, lo: { ryo: -0.45, aoi: 1.2, goda: 0.43, nails: 1.4, masa: 1.4, jin: 0.15 } }; A.AIG = AIG;
+  var AIG = { lv0: 1, rl0: 2, lv: 4, k: 1, arc: 0.5, mid: 0, poh: 0.15, w: { ryo: 1, aoi: 1, goda: 1, nails: 1, masa: 1, jin: 1 }, lo: { ryo: -0.45, aoi: 1.2, goda: 0.43, nails: 1.55, masa: 1.4, jin: 0.15 } }; A.AIG = AIG;
   var SU_GAIN = { k: 0.5, blk: 0.3, blv: 0.05, pl: 1 }; /* blk: CPU guards on the super flash (+0.12 per AI level); pl: your supers' damage scale */
   /* v6568-hhsp (Erik t695u): STAR PERKS. One visible perk per star, per style. Stars 2-5 each carry one full step of power, stars 6-10 half a step
    * (matches the v6568-hhch2 10-star cap: +6/6/4% stats per star to 5, half that to 10). Every fighter's tier N is worth the same: the style
@@ -72,10 +72,10 @@
      pokes, speed vs armor...). MU[star]['a>b'] = x trims damage in that pairing only: a deals x e^x to b, b deals x e^-x to a (|x| <= 0.40; most pairs stay inside 0.35).
      Tuned by tools/hhsp/tune.js (sim: every pair 45-55 % at stars 1 / 3 / 5 / 10), linear between anchors; the handheld uses the two fighters' mean star. */
   var MU = {
-    1: { 'ryo>aoi': -0.013, 'ryo>goda': 0.17, 'ryo>nails': 0.137, 'ryo>masa': 0.108, 'ryo>jin': -0.044, 'aoi>goda': 0.254, 'aoi>nails': 0.171, 'aoi>masa': 0.147, 'aoi>jin': -0.035, 'goda>nails': -0.134, 'goda>masa': -0.152, 'goda>jin': -0.314, 'nails>masa': -0.015, 'nails>jin': -0.21, 'masa>jin': -0.185 },
-    3: { 'ryo>aoi': 0.045, 'ryo>goda': 0.3, 'ryo>nails': 0.111, 'ryo>masa': 0.31, 'ryo>jin': 0.128, 'aoi>goda': 0.216, 'aoi>nails': 0.083, 'aoi>masa': 0.201, 'aoi>jin': 0.071, 'goda>nails': -0.248, 'goda>masa': -0.023, 'goda>jin': -0.165, 'nails>masa': 0.235, 'nails>jin': -0.007, 'masa>jin': -0.186 },
-    5: { 'ryo>aoi': 0.011, 'ryo>goda': 0.4, 'ryo>nails': 0.166, 'ryo>masa': 0.331, 'ryo>jin': 0.261, 'aoi>goda': 0.286, 'aoi>nails': 0.192, 'aoi>masa': 0.059, 'aoi>jin': 0.268, 'goda>nails': -0.2, 'goda>masa': -0.086, 'goda>jin': -0.076, 'nails>masa': 0.274, 'nails>jin': 0.059, 'masa>jin': -0.073 },
-    10: { 'ryo>aoi': 0.067, 'ryo>goda': 0.4, 'ryo>nails': 0.174, 'ryo>masa': 0.349, 'ryo>jin': 0.289, 'aoi>goda': 0.121, 'aoi>nails': 0.22, 'aoi>masa': -0.031, 'aoi>jin': 0.261, 'goda>nails': -0.179, 'goda>masa': -0.196, 'goda>jin': -0.032, 'nails>masa': 0.259, 'nails>jin': 0.061, 'masa>jin': -0.061 }
+    1: { 'ryo>aoi': -0.026, 'ryo>goda': 0.17, 'ryo>nails': 0.148, 'ryo>masa': 0.118, 'ryo>jin': -0.045, 'aoi>goda': 0.257, 'aoi>nails': 0.164, 'aoi>masa': 0.163, 'aoi>jin': -0.016, 'goda>nails': -0.152, 'goda>masa': -0.143, 'goda>jin': -0.302, 'nails>masa': -0.011, 'nails>jin': -0.188, 'masa>jin': -0.185 },
+    3: { 'ryo>aoi': 0.025, 'ryo>goda': 0.3, 'ryo>nails': 0.121, 'ryo>masa': 0.306, 'ryo>jin': 0.136, 'aoi>goda': 0.263, 'aoi>nails': 0.151, 'aoi>masa': 0.291, 'aoi>jin': 0.079, 'goda>nails': -0.225, 'goda>masa': -0.041, 'goda>jin': -0.167, 'nails>masa': 0.233, 'nails>jin': 0.004, 'masa>jin': -0.198 },
+    5: { 'ryo>aoi': 0.187, 'ryo>goda': 0.4, 'ryo>nails': 0.185, 'ryo>masa': 0.327, 'ryo>jin': 0.262, 'aoi>goda': 0.174, 'aoi>nails': 0.111, 'aoi>masa': 0.186, 'aoi>jin': 0.144, 'goda>nails': -0.2, 'goda>masa': -0.127, 'goda>jin': -0.068, 'nails>masa': 0.288, 'nails>jin': 0.067, 'masa>jin': -0.089 },
+    10: { 'ryo>aoi': 0.196, 'ryo>goda': 0.4, 'ryo>nails': 0.19, 'ryo>masa': 0.327, 'ryo>jin': 0.29, 'aoi>goda': 0.1, 'aoi>nails': 0.114, 'aoi>masa': 0.099, 'aoi>jin': 0.11, 'goda>nails': -0.175, 'goda>masa': -0.227, 'goda>jin': -0.036, 'nails>masa': 0.276, 'nails>jin': 0.073, 'masa>jin': -0.076 }
   };
   function muOf(a, b, st) { if (a === b) return 1; st = Math.max(1, Math.min(10, st || 1)); var ks = [1, 3, 5, 10], i = 0; while (i < 2 && st > ks[i + 1]) i++;
     var f = (st - ks[i]) / (ks[i + 1] - ks[i]); function x(s) { var M = MU[s] || {}; return M[a + '>' + b] != null ? M[a + '>' + b] : M[b + '>' + a] != null ? -M[b + '>' + a] : 0; }
