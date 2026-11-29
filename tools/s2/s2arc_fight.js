@@ -72,10 +72,10 @@
      pokes, speed vs armor...). MU[star]['a>b'] = x trims damage in that pairing only: a deals x e^x to b, b deals x e^-x to a (|x| <= 0.40; most pairs stay inside 0.35).
      Tuned by tools/hhsp/tune.js (sim: every pair 45-55 % at stars 1 / 3 / 5 / 10), linear between anchors; the handheld uses the two fighters' mean star. */
   var MU = {
-    1: { 'ryo>aoi': -0.018, 'ryo>goda': 0.221, 'ryo>nails': 0.143, 'ryo>masa': 0.115, 'ryo>jin': -0.045, 'aoi>goda': 0.258, 'aoi>nails': 0.166, 'aoi>masa': 0.154, 'aoi>jin': -0.027, 'goda>nails': -0.136, 'goda>masa': -0.15, 'goda>jin': -0.3, 'nails>masa': -0.018, 'nails>jin': -0.202, 'masa>jin': -0.185 },
-    3: { 'ryo>aoi': -0.211, 'ryo>goda': -0.086, 'ryo>nails': -0.008, 'ryo>masa': -0.002, 'ryo>jin': -0.176, 'aoi>goda': 0.064, 'aoi>nails': 0.206, 'aoi>masa': 0.191, 'aoi>jin': 0.071, 'goda>nails': 0.023, 'goda>masa': 0.077, 'goda>jin': -0.035, 'nails>masa': 0.111, 'nails>jin': -0.169, 'masa>jin': -0.204 },
-    5: { 'ryo>aoi': -0.37, 'ryo>goda': -0.321, 'ryo>nails': -0.097, 'ryo>masa': -0.055, 'ryo>jin': -0.253, 'aoi>goda': -0.02, 'aoi>nails': 0.214, 'aoi>masa': 0.08, 'aoi>jin': 0.258, 'goda>nails': 0.104, 'goda>masa': 0.122, 'goda>jin': 0.227, 'nails>masa': 0.253, 'nails>jin': -0.094, 'masa>jin': -0.078 },
-    10: { 'ryo>aoi': -0.337, 'ryo>goda': -0.216, 'ryo>nails': -0.163, 'ryo>masa': -0.025, 'ryo>jin': -0.273, 'aoi>goda': -0.293, 'aoi>nails': 0.071, 'aoi>masa': -0.028, 'aoi>jin': 0.251, 'goda>nails': 0.048, 'goda>masa': -0.007, 'goda>jin': 0.281, 'nails>masa': 0.308, 'nails>jin': -0.1, 'masa>jin': -0.054 }
+    1: { 'ryo>aoi': -0.02, 'ryo>goda': 0.228, 'ryo>nails': 0.149, 'ryo>masa': 0.109, 'ryo>jin': -0.041, 'aoi>goda': 0.263, 'aoi>nails': 0.146, 'aoi>masa': 0.155, 'aoi>jin': -0.032, 'goda>nails': -0.132, 'goda>masa': -0.151, 'goda>jin': -0.302, 'nails>masa': -0.013, 'nails>jin': -0.216, 'masa>jin': -0.175 },
+    3: { 'ryo>aoi': 0.084, 'ryo>goda': 0.323, 'ryo>nails': 0.123, 'ryo>masa': 0.32, 'ryo>jin': 0.162, 'aoi>goda': 0.242, 'aoi>nails': 0.081, 'aoi>masa': 0.201, 'aoi>jin': 0.073, 'goda>nails': -0.221, 'goda>masa': -0.055, 'goda>jin': -0.148, 'nails>masa': 0.23, 'nails>jin': -0.032, 'masa>jin': -0.203 },
+    5: { 'ryo>aoi': 0.022, 'ryo>goda': 0.35, 'ryo>nails': 0.181, 'ryo>masa': 0.35, 'ryo>jin': 0.295, 'aoi>goda': 0.307, 'aoi>nails': 0.211, 'aoi>masa': 0.076, 'aoi>jin': 0.275, 'goda>nails': -0.189, 'goda>masa': -0.121, 'goda>jin': -0.041, 'nails>masa': 0.297, 'nails>jin': 0.045, 'masa>jin': -0.08 },
+    10: { 'ryo>aoi': 0.072, 'ryo>goda': 0.35, 'ryo>nails': 0.202, 'ryo>masa': 0.35, 'ryo>jin': 0.305, 'aoi>goda': 0.087, 'aoi>nails': 0.211, 'aoi>masa': -0.041, 'aoi>jin': 0.25, 'goda>nails': -0.155, 'goda>masa': -0.233, 'goda>jin': -0.072, 'nails>masa': 0.282, 'nails>jin': 0.067, 'masa>jin': -0.063 }
   };
   function muOf(a, b, st) { if (a === b) return 1; st = Math.max(1, Math.min(10, st || 1)); var ks = [1, 3, 5, 10], i = 0; while (i < 2 && st > ks[i + 1]) i++;
     var f = (st - ks[i]) / (ks[i + 1] - ks[i]); function x(s) { var M = MU[s] || {}; return M[a + '>' + b] != null ? M[a + '>' + b] : M[b + '>' + a] != null ? -M[b + '>' + a] : 0; }
@@ -425,6 +425,7 @@
       if (incoming) { if (r < 0.25 + lv * 0.1) { W.jump = true; W.mv = 1; } else if (r < 0.55 + lv * 0.1) W.block = true; return; }
       if (oAtk && F.meter >= 100 && F.c.mv.su[2] === 'honor' && dist < 120 && O.stT < O.mv.s && r < 0.25 + lv * 0.08) { W.act = 'su'; return; }
       if (oAtk && aiSp(F, O, dist, lv, 'atk')) { W.act = 'sp'; return; }
+      if (oAtk && F.c.mv.spu[2] === 'flip' && dist >= 95 && dist < 150 && aiSp(F, O, dist, lv, 'flipatk')) { W.act = 'spu'; return; }
       if (oAtk && dist < 120 && r < 0.2 + lv * 0.14) { W.block = true; W.crouch = O.mv.lvl === 'low' && Math.random() < 0.5 + lv * 0.1; F.aiT = 0.35; return; }
       if (O.air && F.meter >= 100 && F.c.mv.su[2] === 'comet' && dist < 120 && r < 0.45 + lv * 0.1) { W.act = 'su'; return; } /* v6568-hhsp: High Score is an anti-air */
       if (O.air && dist < 130 && O.vy > -200 && r < 0.15 + lv * 0.12) { if (F.c.mv.sp[2] !== 'ascent') { W.act = 'spu'; return; } if (dist < 80) { W.act = 'sp'; return; } } /* v6568-hhsp2: Kitsune Ascent took over Kaze Tenma's anti-air (only when the jumper is inside its reach) */
@@ -433,14 +434,16 @@
       if (!O.ai && O.st === 'atk' && O.mv && O.stT >= O.mv.s + O.mv.a && dist < 90 && r < 0.3 + lv * 0.12) { W.act = dist < 56 ? 'p' : 'k'; return; }
       if (!O.ai && !O.air && (O.st === 'idle' || O.st === 'walk' || O.st === 'block')) { if (dist < 58 && r < 0.22 + lv * 0.07) { W.act = 'thr'; return; } if (dist < 100 && r < 0.12 + lv * 0.04) { W.mv = 1; F.aiT *= 0.6; return; } }
       var shooter = F.c.mv.spf[2] === 'proj';
+      if (shooter && F.c.mv.sp[2] === 'ascent' && O.c.mv.sp[2] === 'cline' && dist > 130 && dist < 280 && r < 0.2 + lv * 0.03) { W.act = 'spf'; return; } /* Kaze Tenma keeps the armored heavy out with fox fire */
       if (dist > 170) { if (r < 0.28 && shooter) W.act = 'spf'; else if (r < 0.4 && !shooter) W.act = 'spf'; else W.mv = 1; return; }
-      if (dist > 70) { if (r < 0.15) { W.jump = true; W.mv = 1; F.jumpAtk = true; } else if (r < 0.35) W.act = 'k'; else if (r < 0.45 && F.c.mv.spf[2] === 'chain') W.act = 'spf'; else if (r < 0.53 && aiSp(F, O, dist, lv, 'mid')) W.act = 'sp'; else if (r < 0.53 && F.c.mv.spu[2] === 'flip' && dist < 160 && aiSp(F, O, dist, lv, 'flipmid')) W.act = 'spu'; else W.mv = 1; return; }
+      if (dist > 70) { if (r < 0.15) { W.jump = true; W.mv = 1; F.jumpAtk = true; } else if (r < 0.35) W.act = 'k'; else if (r < 0.45 && F.c.mv.spf[2] === 'chain') W.act = 'spf'; else if (r < 0.53 && aiSp(F, O, dist, lv, 'mid')) W.act = 'sp'; else if (r < 0.6 && F.c.mv.spu[2] === 'flip' && dist > 100 && dist < 165 && aiSp(F, O, dist, lv, 'flipmid')) W.act = 'spu'; else W.mv = 1; return; }
       if (r < 0.36) { W.act = 'p'; F.aiCI = 1; F.chainPlan = lv >= 2 && Math.random() < 0.3 + lv * 0.1; } else if (r < 0.56) W.act = 'k'; else if (r < 0.7) { W.crouch = true; W.act = 'k'; } else if (r < 0.78) W.act = aiSp(F, O, dist, lv, 'close') ? 'sp' : 'spf'; else if (r < 0.88) W.mv = -1; else W.block = true; }
     /* v6568-hhsp: when the CPU picks its SPECIAL (each one has a job) */
     /* the CPU's SPECIAL use grows with the AI level: none up to lv0, full by lv (the Chapter 1 challengers, lv 0-1.6, barely use them, so they play like live); reactive use (gr) only from rl0 */
     function aiSp(F, O, dist, lv, ctx) { var k = F.c.mv.sp[2], q = Math.random(), w = (AIG.w[F.id] == null ? 1 : AIG.w[F.id]) * (HH ? 1 : AIG.arc), g = w * Math.max(0, Math.min(1, (lv - AIG.lv0) / (AIG.lv - AIG.lv0))) * AIG.k, gr = w * Math.max(0, Math.min(1, (lv - AIG.rl0) / (AIG.lv - AIG.rl0))) * AIG.k;
       if (ctx === 'shot') return (k === 'shadow' || (k === 'heel' && dist < 180) || (k === 'iai' && dist < 120)) && q < (0.3 + lv * 0.06) * gr;
-      if (ctx === 'atk') return (k === 'iai' && dist < 130 && q < (0.3 + lv * 0.08) * gr) || (k === 'ascent' && dist < 66 && O.mv && O.stT < O.mv.s && q < (0.15 + lv * 0.05) * gr) || (k === 'cline' && dist < 110 && q < (0.15 + lv * 0.05) * gr);
+      if (ctx === 'atk') return (k === 'iai' && dist < 130 && q < (0.3 + lv * 0.08) * gr) || (k === 'ascent' && dist < 66 && O.mv && O.stT < O.mv.s && q < (0.3 + lv * 0.08) * gr) || (k === 'cline' && dist < 110 && q < (0.15 + lv * 0.05) * gr);
+      if (ctx === 'flipatk') return q < (0.2 + lv * 0.06) * gr;
       if (ctx === 'flipmid') return q < AIG.mid + (1 - AIG.mid) * g; if (ctx === 'mid') return q < AIG.mid + (1 - AIG.mid) * g && (k === 'shadow' ? dist < 150 : k === 'heel' ? dist > 80 && dist < 170 : false);
       return q < g && (k === 'heel' ? dist > 60 : k === 'ascent' ? O.st === 'atk' || O.air : true); } /* v6568-hhsp2: the Ascent is a reversal / anti-air, not a poke; Boiler Line is not an approach tool */ /* close: the old 'sp' slot (live threw its special here); declined = the fighter's spf */
     /* v6568-hhsp: when the CPU spends a full bar, per super (not every think tick: the 0.1-0.34 s think timer and these odds keep it to a sensible pick) */
