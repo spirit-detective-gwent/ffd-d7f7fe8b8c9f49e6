@@ -51310,7 +51310,10 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     var r = W.ryo, kind = potKind(o);
     ev('world:garden:tap:' + o.p.id);
     maybeIntro(function () {
-      if (!kind) return;
+      if (!kind) {
+        if ((potSt(o.p.id).st || '') === 'planted') plantedHint();
+        return;
+      }
       var bs = bestStand(o); o.sx = bs[0]; o.sy = bs[1];
       if (Math.hypot(r.x - o.sx, r.y - o.sy) <= G.NEAR2) { doPot(o, kind); return; }
       /* v6563: the 'Garden' spot box covers every pot stand, so a plain walk
@@ -51564,7 +51567,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
           HERB.leaf.w = 'Buy seeds from Dr. Tsukikage, plant them in her pots, and pick a leaf after the next main or side quest.';
         }
         if (HERB.ginger) {
-          HERB.ginger.w = 'Ginger grows wild at the water\'s edge: canal flower beds, the flower boat at the east pier, and other waterfront sprigs. Endō\'s Yard map marks the live spots for one cycle.';
+          HERB.ginger.w = 'Ginger grows wild at the water\'s edge: canal flower beds, the flower boat at the east pier, and other waterfront sprigs. They come back after you finish a job, or after you take a territory once Dr. Tsukikage has taught you Kampo. Endō\'s Yard map marks the live spots for one cycle.';
         }
       }
       if (typeof C2_HERB_NOTE !== 'undefined') {
@@ -51588,6 +51591,25 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   }
 
   /* ---------- wrap world hooks ---------- */
+  G.TEND_HINT = 'Dr. Tsukikage is tending them. They\'ll be ready after you finish a job.';
+  G.WILD_HINT_JOB = 'Wild ginger comes back after you finish a job.';
+  G.WILD_HINT_SEAL = 'Wild ginger comes back when you take a territory.';
+  function wildHintLine() {
+    return (SAVE && SAVE.craft && SAVE.craft.potion) ? G.WILD_HINT_SEAL : G.WILD_HINT_JOB;
+  }
+  function plantedHint() {
+    try { if (typeof toast === 'function') toast(G.TEND_HINT); } catch (e) {}
+    ev('world:garden:tendhint');
+  }
+  function wildHint() {
+    var S = S0();
+    if (S && S.e && S.e.wildHint) return;
+    if (S && S.e) S.e.wildHint = 1;
+    try { if (typeof save === 'function') save(); } catch (eS) {}
+    try { if (typeof toast === 'function') toast(wildHintLine()); } catch (e) {}
+    ev('world:garden:wildhint');
+  }
+
   function wrapWorld() {
     if (G.world) return; G.world = 1;
     if (typeof c2PopD === 'function') {
@@ -51601,12 +51623,42 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
         try {
           if (!(why && String(why).indexOf('wake') === 0)) {
             bloomPots();
+            try { if (typeof save === 'function') save(); } catch (eS) {}
             var S = cyc();
             if (S.yardMap && S.yardMap.cyc !== (S.cyc | 0)) { /* expired on the new cycle */ }
             gardenPop();
             yardMark();
           }
         } catch (e) {}
+        return r;
+      };
+    }
+    /* v6568-herbgrow (Erik t780): Ch2 job closes (c2lDone, 13u/nq/s2 qClose) never
+     * called c2RefreshCycle, so planted pots and pre-lesson wild ginger stayed idle
+     * through Cold Water. Hook the existing ev() — no new loop — when those jobs
+     * finish. Official c2QDone already cycles and fires world:quest:done (not matched). */
+    if (typeof root.ev === 'function' && !G.evWrap) {
+      G.evWrap = 1;
+      var ev0 = root.ev;
+      root.ev = function (k) {
+        var r = ev0.apply(this, arguments);
+        try {
+          if (/^world:(c2|13t|13u|nq|s2|s2p[2-6]):quest:done/.test(String(k || '')) && typeof c2RefreshCycle === 'function') {
+            c2RefreshCycle(k);
+          }
+        } catch (eE) {}
+        return r;
+      };
+    }
+    if (typeof g5HerbTick === 'function' && !G.herbTickWrap) {
+      G.herbTickWrap = 1;
+      var tick0 = g5HerbTick;
+      g5HerbTick = function () {
+        var before = (W.g5h || []).length;
+        var r = tick0.apply(this, arguments);
+        try {
+          if (before && (W.g5h || []).length === 0) wildHint();
+        } catch (eH) {}
         return r;
       };
     }
@@ -51719,6 +51771,9 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     migrate: migrateGarden,
     intro: maybeIntro,
     introDone: introDone,
+    plantedHint: plantedHint,
+    wildHint: wildHint,
+    wildHintLine: wildHintLine,
     yardActive: yardActive,
     yardMark: yardMark,
     buyYardMap: buyYardMap,
