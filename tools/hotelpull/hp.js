@@ -47,8 +47,11 @@
   function postFa(f) { return f.face != null ? f.face : (f.fa0 != null ? f.fa0 : f.fa); }
   /* waddle draws a standing street foe (.dgfoe) on its front row whatever its facing (and the street frame re-waddles it), so a turn
      changed nothing on screen. A turned man carries s.hpFa and keeps the walk sheet's still frame for that facing (no new loop). */
-  function rowFor(s) { var bw = !s.loop && !s.hurtA && bwSheet(s); if (!bw) return; var k = s.k || 1, d = bwDir(s, s.hpFa), nc = shCols(bw);
-    frameBg(s.el, bw, nc === 8 ? 2 : 0, d, SPW * k, SPH * k); if (s.el.getAttribute('data-dir') !== '' + d) s.el.setAttribute('data-dir', d); }
+  /* data-dir still follows hpFa when a pose / idle loop is running (stealth poseOff leaves s.loop set). */
+  function rowFor(s) { if (!s || !s.el || s.hpFa == null) return; var d = bwDir(s, s.hpFa);
+    if (s.el.getAttribute('data-dir') !== '' + d) s.el.setAttribute('data-dir', d);
+    var bw = !s.loop && !s.hurtA && bwSheet(s); if (!bw) return; var k = s.k || 1, nc = shCols(bw);
+    frameBg(s.el, bw, nc === 8 ? 2 : 0, d, SPW * k, SPH * k); }
   if (typeof waddle === 'function') { var wd0 = waddle; waddle = function (s, moved) { var r = wd0.apply(this, arguments); if (s && s.hpFa != null && !(moved > 0)) { try { rowFor(s); } catch (e) {} } return r; }; }
   function turnTo(f, fa, keep) { f.clashFa = fa; f.fa = fa; f.s.hpFa = keep ? fa : null; try { f.s.flip = !bwSheet(f.s) && Math.cos(fa) < -0.1; waddle(f.s, 0, fa); } /* a walk sheet has its own left row: no mirror */ catch (e) {} }
   function turner(f) { return f && f.c2 && f.s && f.st === 'g38' && !f.clashTo && !f.g38x && (f.qsHold || (f.nq && f.face != null)) && live(f); }

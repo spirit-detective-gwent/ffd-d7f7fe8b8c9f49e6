@@ -66,7 +66,8 @@
     else if (pose === 'music') { if (!s.el.querySelector('.skeb')) { el('skov skeb l', s.el); el('skov skeb r', s.el); el('skov skwire', s.el); } hunch(s, dir, 0); }
     else hunch(s, dir, 0);
   }
-  function poseOff(f, look) { var s = f.s; if (!s || !s.el) return; s.el.classList.add('skglance'); var id = idleSheet(s); if (id) celLoop(s, id, rowOf(look), { ms: 330, restart: 1 }); s.el.dataset.skd = rowOf(look); s.sq = ''; try { place(s, 0); } catch (e) {} }
+  function poseOff(f, look) { var s = f.s; if (!s || !s.el) return; s.el.classList.add('skglance'); var dir = rowOf(look); var id = idleSheet(s); if (id) celLoop(s, id, dir, { ms: 330, restart: 1 }); s.el.dataset.skd = dir; if (s.el.getAttribute('data-dir') !== '' + dir) s.el.setAttribute('data-dir', dir); s.sq = ''; try { place(s, 0); } catch (e) {} }
+  function faceRow(f, fa) { var s = f.s; if (!s || !s.el || fa == null) return; var dir = rowOf(fa); if (s.el.dataset.skd !== '' + dir) { var id = idleSheet(s); if (id) celLoop(s, id, dir, { ms: 330, restart: !s.loop || s.loop.sh !== id || s.loop.row !== dir }); s.el.dataset.skd = dir; } if (s.el.getAttribute('data-dir') !== '' + dir) s.el.setAttribute('data-dir', dir); }
   /* ---- the cone on the ground ---- */
   function coneEl(f) { var c = f.skCone; if (c && c.isConnected) return c; var par = f.s.el.parentNode; if (!par) return null; c = f.skCone = document.createElement('i'); c.className = 'skcone'; c.setAttribute('aria-hidden', 'true'); par.insertBefore(c, f.s.el); return c; }
   /* a clip-path wedge + radial fade (no live conic-gradient; those were costly under 4x) */
@@ -84,7 +85,7 @@
       if (!c._box) { c._box = 1; c.style.width = c.style.height = (2 * RMAX) + 'px'; c.style.margin = (-RMAX) + 'px 0 0 ' + (-RMAX) + 'px'; }
       c.style.background = 'radial-gradient(closest-side, ' + col + ' 0%, ' + col + ' 42%, transparent 100%)';
       c.style.clipPath = c.style.webkitClipPath = wedge(a); c.dataset.st = st; c._sc = Math.max(0.2, R / RMAX); }
-    var x = Math.round(f.s.x), y = Math.round(f.s.y - 6), deg = Math.round((f.skLook * 180 / PI + 90) * 10) / 10;
+    var x = Math.round(f.s.x), y = Math.round(f.s.y - 6), deg = Math.round((look(f) * 180 / PI + 90) * 10) / 10;
     if (c._x !== x || c._y !== y) { c._x = x; c._y = y; c.style.left = x + 'px'; c.style.top = y + 'px'; }
     if (c._d !== deg) { var d0 = c._d == null ? deg : c._d; while (deg - d0 > 180) deg -= 360; while (deg - d0 < -180) deg += 360; c._d = deg; }
     var tf = 'rotate(' + c._d + 'deg) scale(' + (c._sc || 1) + ')';
@@ -118,7 +119,10 @@
     try { skGhosts(); } catch (eG) {} }
   if (typeof c2v2Street === 'function') { var st0 = c2v2Street; c2v2Street = function (c, f) { var r = st0.apply(this, arguments); try { if (f && f.skPost) hold(f); } catch (e) {} return r; }; }
   /* ---- sight ---- */
-  function look(f) { return f.skPost && f.skPost.walk ? f.fa : f.skLook; }
+  function look(f) {
+    /* v6.5.67: while FFF_HP has turned him, ambush / the cone follow the new facing, not the post's skLook. */
+    if (f.hpTurn) { var fa = (f.s && f.s.hpFa != null) ? f.s.hpFa : f.fa; if (fa != null) return fa; }
+    return f.skPost && f.skPost.walk ? f.fa : f.skLook; }
   function sight(f) { var p = f.skPost, v = V[p.walk ? 'walk' : p.pose] || V.smoke, g = f.skG && f.skG.st > 0; return { a: (g ? V.glance.a : v.a) * PI / 180, r: v.r + (g ? V.glance.r : 0) }; }
   function inCone(f) { var r = W.ryo, s = f.s; if (!r || !s) return false; return Math.abs(angDf(Math.atan2(r.y - s.y, r.x - s.x), look(f))) <= sight(f).a; }
   SK.inCone = inCone; SK.sight = sight;
@@ -176,9 +180,14 @@
        * wall-flush / distracted pose while they face Ryo so the sprite row follows
        * the new facing (data-dir). Restore the pose when he leaves. */
       if (f.hpTurn) {
-        if (!f.skTurned) { f.skTurned = 1; try { poseOff(f, (f.s.hpFa != null) ? f.s.hpFa : f.fa); } catch (eT) {} }
+        var faT = (f.s.hpFa != null) ? f.s.hpFa : f.fa;
+        if (!f.skTurned) {
+          f.skTurned = 1;
+          try { kids(f.s); if (f.s.el) delete f.s.el.dataset.skp; poseOff(f, faT); } catch (eT) {}
+        } else try { faceRow(f, faT); } catch (eR) {}
       } else if (f.skTurned) {
         f.skTurned = 0;
+        try { if (f.s && f.s.el) f.s.el.classList.remove('skglance'); } catch (eC) {}
         if (!f.skSpot && f.skPost && !f.skPost.walk) try { poseOn(f, f.skPost.fa); } catch (eP) {}
       }
       var vis = typeof visible !== 'function' || visible(f.s.x, f.s.y, 160);
