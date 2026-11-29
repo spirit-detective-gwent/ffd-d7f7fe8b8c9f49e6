@@ -56385,7 +56385,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     open: [[90, 250, 1190, 850], [580, 850, 700, 900]], 'in': [640, 820, 3], back: [640, 820, 3],
     block: [[95, 110, 200, 320], [200, 150, 580, 312], [580, 150, 790, 312], [790, 230, 1090, 408], [1090, 230, 1190, 330], [330, 462, 790, 560], [120, 728, 384, 800], [212, 532, 292, 598], [1110, 560, 1190, 690]],
     spots: [{ id: 'exit', r: [575, 850, 705, 900], at: [640, 870], face: 0 },
-      { id: 'ln_rei', r: [850, 300, 1030, 420], at: [940, 452], face: 3, lab: 'Talk' }] };
+      { id: 'ln_rei', r: [960, 300, 1090, 420], at: [1024, 452], face: 3, lab: 'Talk' }] };
   INT[id].base = INT[id].block; if (typeof TAGS_IN !== 'undefined') TAGS_IN[id] = {};
   C2W.doors.nq_laundry = DOOR;
   if (typeof c2DoorOf === 'function') { var door0 = c2DoorOf; c2DoorOf = function (k) { if (k === 'laundry') return DOOR; return door0.apply(this, arguments); }; }
@@ -56577,7 +56577,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function popRoom() {
     if (room() !== 'laundry') { if (REI) { kill(REI); REI = null; } return; }
     if (REI && REI.el && REI.el.parentNode) { try { if (W.c2n) W.c2n.ln_rei = REI; } catch (e0) {} return; }
-    REI = c2Npc('npc_stall', 940, 342, Math.PI / 2); REI.el.dataset.npc = 'npc_stall'; REI.el.classList.add('lnrei'); REI.lnid = 'npc_stall';
+    REI = c2Npc('npc_stall', 1046, 322, Math.PI / 2); REI.el.dataset.npc = 'npc_stall'; REI.el.classList.add('lnrei'); REI.lnid = 'npc_stall';
     try { if (W.c2n) W.c2n.ln_rei = REI; } catch (e) {}
   }
 
@@ -56782,7 +56782,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       if (POCKET) { pay = pocketPay(S.pocketClean, S.pocketN); res = { mode: 'pocket', pay: pay, clean: S.pocketClean, n: S.pocketN, done: S.pocketClean }; }
       else {
         pay = shiftPay(done); var tips = 0; done.forEach(function (o) { tips += orderPay(o).tip; });
-        res = { mode: 'shift', pay: pay, done: done.length, total: S.orders.length, tips: tips, left: S.left, pink: S.orders.filter(function (o) { return o.q.pink; }).length, shrunk: S.orders.filter(function (o) { return o.q.shrunk; }).length, cap: PAY_CAP };
+        res = { mode: 'shift', pay: pay, done: done.length, total: S.orders.length, tips: tips, left: S.left, pink: S.orders.filter(function (o) { return o.q.pink; }).length, shrunk: S.orders.filter(function (o) { return o.q.shrunk; }).length, damp: S.orders.filter(function (o) { return o.q.damp; }).length, cap: PAY_CAP };
       }
       SAVE.items = (SAVE.items | 0) + pay; try { bumpItems(); } catch (e) {} try { hud(); } catch (e2) {} sv();
       if (pay) { try { AU.play('coins', { gain: 0.6 }); } catch (e3) {} }
@@ -56792,6 +56792,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     /* ---- overlay ---- */
     var ov = document.createElement('div'); ov.id = 'lnShift'; ov.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:9500;background:#120c10;touch-action:none;-webkit-user-select:none;user-select:none';
     (document.body || document.documentElement).appendChild(ov); W.paused = true; W.dlg = true;
+    /* the paused world is fully covered: stop painting it (visibility keeps layout) */
+    var WV = document.getElementById('wv'), wvVis = WV ? WV.style.visibility : ''; if (WV) WV.style.visibility = 'hidden';
     var cv = document.createElement('canvas'); ov.appendChild(cv);
     var vw = innerWidth, vh = innerHeight, dpr = Math.min(2, root.devicePixelRatio || 1), sc = Math.min(vw / 390, vh / 844), ox = (vw - 390 * sc) / 2, oy = (vh - 844 * sc) / 2;
     cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); cv.style.cssText = 'position:absolute;left:0;top:0;width:' + vw + 'px;height:' + vh + 'px';
@@ -56803,7 +56805,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     p.fillStyle = '#1a1418'; p.fillRect(0, 0, plate.width, plate.height); p.setTransform(dpr * sc, 0, 0, dpr * sc, ox * dpr, oy * dpr);
     for (var yy = 0; yy < 844; yy += 30) for (var xx = 0, a = 0; xx < 390; xx += 30, a++) { p.fillStyle = ((xx / 30 + yy / 30) | 0) % 2 ? '#d9d3bd' : '#a9bfa4'; p.fillRect(xx, yy, 30, 30); }
     p.fillStyle = 'rgba(20,14,18,.55)'; p.fillRect(0, 0, 390, 844);
-    box(p, 4, 4, 382, 48, '#fdf8ea', 3, 10); jp(p, POCKET ? '\u5c0f\u9285\u3092\u7a3c\u3050 \u00b7 POCKET CHANGE' : '\u30b3\u30a4\u30f3\u30e9\u30f3\u30c9\u30ea\u30fc \u00b7 SHIFT', 12, 18, 13, '#c0392b', 'left');
+    box(p, 4, 4, 382, 48, '#fdf8ea', 3, 10); jp(p, POCKET ? 'POCKET CHANGE' : '\u30b3\u30a4\u30f3\u30e9\u30f3\u30c9\u30ea\u30fc \u00b7 SHIFT', 12, 18, 13, '#c0392b', 'left');
     if (!POCKET) {
       box(p, 4, 58, 382, 116, 'rgba(60,40,30,.75)', 3, 10); jp(p, 'TICKETS', 12, 66, 9, '#f6e6a0', 'left');
       box(p, 4, 180, 382, 144, 'rgba(70,90,100,.65)', 3, 10); jp(p, 'WASHERS \u00b7 tap empty to load', 12, 188, 9, '#dff4ff', 'left');
@@ -56871,7 +56873,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(plate, 0, 0);
       g.setTransform(dpr * sc, 0, 0, dpr * sc, ox * dpr, oy * dpr);
       var left = Math.max(0, T_END - S.t);
-      jp(g, Math.ceil(left) + 's', 200, 30, 18, left < 15 ? '#c0392b' : INK); jp(g, '\u00a5' + (POCKET ? 0 : S.pay), 270, 30, 18, '#2a7a3a');
+      jp(g, Math.ceil(left) + 's', 200, 30, 18, left < 15 ? '#c0392b' : INK); if (!POCKET) jp(g, '\u00a5' + S.pay, 270, 30, 18, '#2a7a3a');
       if (!POCKET) {
         /* tickets */
         var tk = active().slice(0, 3);
@@ -56943,7 +56945,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       g.fillStyle = 'rgba(10,6,12,.72)'; g.fillRect(-ox / sc, -oy / sc, vw / sc, vh / sc);
       box(g, 30, 190, 330, 420, '#fdf8ea', 4, 18); box(g, 30, 190, 330, 64, '#2b5f8a', 4, 18);
       jp(g, r.mode === 'pocket' ? 'POCKET CHANGE' : 'SHIFT DONE', 195, 222, 22, '#fdf8ea');
-      var rows = r.mode === 'pocket' ? [['Folded neat', r.clean + ' / ' + r.n]] : [['Orders finished', r.done + ' / ' + r.total], ['Tips', '\u00a5' + r.tips], ['Walked out', String(r.left)], ['Pink loads', String(r.pink)], ['Shrunk', String(r.shrunk)]];
+      var rows = r.mode === 'pocket' ? [['Folded neat', r.clean + ' / ' + r.n]] : [['Orders finished', r.done + ' / ' + r.total], ['Tips', '\u00a5' + r.tips], ['Walked out', String(r.left)], ['Pink loads', String(r.pink)], ['Shrunk / damp', r.shrunk + ' / ' + r.damp]];
       rows.forEach(function (q, i) { jp(g, q[0], 60, 286 + i * 34, 15, INK, 'left'); jp(g, q[1], 330, 286 + i * 34, 15, INK, 'right'); });
       g.fillStyle = 'rgba(0,0,0,.15)'; g.fillRect(56, 470, 278, 3);
       jp(g, 'PAY', 60, 500, 18, INK, 'left'); jp(g, '\u00a5' + r.pay, 330, 500, 28, '#2a7a3a', 'right');
@@ -56953,13 +56955,13 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     function close() {
       if (RUN && RUN.raf) cancelAnimationFrame(RUN.raf); RUN = null; LN.run = null;
       document.removeEventListener('keydown', key); if (ov.parentNode) ov.parentNode.removeChild(ov);
-      plate.width = plate.height = 0; cv.width = cv.height = 0; W.paused = false; W.dlg = false;
+      plate.width = plate.height = 0; cv.width = cv.height = 0; if (WV) WV.style.visibility = wvVis; W.paused = false; W.dlg = false;
       if (onDone) onDone(S.res);
     }
     function frame() { if (!RUN) return; tick(); if (!S.over) { draw(); RUN.raf = requestAnimationFrame(frame); } }
     RUN = { raf: 0 };
     LN.run = { S: S, flick: flick, washer: washer, choose: choose, dryer: dryer, swipe: swipe, bag: bag, ring: ring, warp: warp, quit: quit, close: close, tick: tick, GW: GW, WASH: WASH, DRY: DRY };
-    draw(); RUN.raf = requestAnimationFrame(frame);
+    tick(); draw(); RUN.raf = requestAnimationFrame(frame);
   }
   LN.shift = shift;
 

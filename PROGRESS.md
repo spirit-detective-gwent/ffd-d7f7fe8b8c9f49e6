@@ -2,18 +2,29 @@
 
 Branch `v6568-laundry` off `v6568-stallfix` (`2207320`), same worktree. Unpublished, no bump, no push.
 
-## Status (WIP)
-- [x] FFF_LN module (`tools/laundry/ln_module.js`, spliced after `C2BG_END` by `tools/laundry/splice.py`, idempotent)
-- [x] Door in the laundry front (town `[1380,2500,1480,2610]`, at `[1430,2640]`), Closed/Enter tag, hand-painted door overlay (noren when open, 準備中 placard before)
-- [x] Room `c2_nq_laundry` painted in-engine (washers, stacked dryers, folding table, baskets, bench, vending machine, counter + coin changer)
-- [x] Rei (npc_stall) inside behind the counter; `SHOPS.yk_west.at = null` (no street spawn), still talk-only / no stock
-- [x] Genji parting line after the Four Corners street talk (c2lReport) + one-time late line for saves past it
-- [x] Baskets 0-3 on the counter (1 at unlock, +1 per 2 FFF_QS streets won after unlock, cap 3), saved in `c2S().e.ln`
-- [x] Laundry shift minigame + pocket-change fold, payout card, Rei rotating lines
-- [x] Hum/thunk loop on AUDIO.st.ctx -> fx bus, only while in the room
-- [ ] test_laundry, test_stallfix update, verify_wired, ch_smoke
-- [ ] perf, media
+## What's in
+- **FFF_LN** module: `tools/laundry/ln_module.js`, spliced after `C2BG_END` by `tools/laundry/splice.py` (idempotent; also applies the 4 small source edits).
+- **Door**: laundry front on Gym Lane, `r [1380,2500,1480,2610]`, `at [1430,2640]`; tag `Closed` before unlock (Ryo/Aoi line, you stay outside), `Enter` after. Hand-painted door overlay (blue ランドリー noren when open, 準備中 CLOSED placard before).
+- **Room** `c2_nq_laundry` (1280x900, `FFF_NQ.PAINT.laundry`, handmade): checker linoleum, mint tile wall, price sign / clock / calendar, 4 front-load washers, 2 stacks of 2 round-door dryers, long folding table with folded stacks + a shirt mid-fold, floor basket, bench + magazine, red drink vending machine, soap shelves, rubber plant, mop bucket. Counter front + coin changer (両替) + 3 taped basket spots are one small y-sorted canvas so Rei stands behind it.
+- **Rei** (npc_stall) at `[1046, 322]` behind the counter; Talk spot `ln_rei`. `SHOPS.yk_west.at = null` → never spawns on West Street (even with vend_x2st). yk_west stays empty + talkOnly. West Street toast now "West Street is quiet again."
+- **Unlock**: `c2lReport` appends Genji's line after Ryo/Aoi's street talk ("Oh, and if you two need a little extra money while you're searching, the coin laundry next door's always looking for help."), then opens the laundry. "Next door" is literal: the laundry `[1220..1640]` shares the gym's east wall `[600..1220]` on Gym Lane. Saves already past the map talk get the line once the next time they talk to Genji in the gym.
+- **Baskets** `c2S().e.ln = {open, b, s0, m, met, shifts, earned, li, pk}`: 1 at unlock; +1 per 2 FFF_QS streets won since unlock (`s0` baseline); cap 3, extra turned away. Synced lazily (room entry, Rei talk) — no loop.
+- **Rei**: first talk explains orders pile up while they're out, the counter shelf holds three and she turns away more; then offers "Take a shift" (1 basket) / "Not now". 5 rotating post-shift lines + a rough-shift line. No street/corner/takeover words (tested).
+- **Laundry shift** (~90 s, 5 customers, max 3 live tickets, patience bars): SORT flick ←whites / colours→ (red sock in whites = PINK LOAD), tap a free WASHER → pick soap then cycle per ticket (9 s wash), tap a done washer → DRYER (7 s, pull in the green 62–82%: early damp, late/auto shrunk), FOLD swipe 2 arrows per piece → BAG → RING. 3 washers / 2 dryers to juggle. Pay 3/order (2 if pink/shrunk/damp) + tip 1 (perfect) or 2 (perfect, >50% patience); hard cap ¥25. Payout card.
+- **Pocket-change fold** (0 baskets): 3 lost-and-found pieces, 22 s, ¥1–3; once per empty shelf (re-armed when a basket arrives).
+- **Audio**: one 6 s looped buffer (50/100 Hz hum + filtered noise + 3 thunks) on `AUDIO.st.ctx` → fx bus at sfx volume, only while in the room (off on exit/intExit). Synth thunk/bell/buzz one-shots on the same bus; payout uses the existing `coins` sfx.
+- **Perf**: the shift overlay hides `#wv` (visibility) while open; world is paused. Own rAF only while the overlay is open.
 
+## Tests
+- `tools/laundry/test_laundry.py` 54/54 (gate, Genji full path + late path, accrual 1→1,2,2,3,3,3 + cap, Rei inside/behind counter, hit areas, shift + sloppy shift pay, pay math, pocket fold once, save blob + reload, ambience on/off, no yk stock, no street words, no page errors). `--shots DIR` writes the review stills.
+- `tools/stallfix/test_stallfix.py` 28/28 (updated: no street stand, Rei in the laundry; prize-counter checks unchanged).
+- verify_wired PASS, ch_smoke PASS.
+
+## Perf (4x CPU, avg of 2 runs each, live 2e63b0c)
+See `/workspace/v6568/review_laundry/perf_4x.json` (`tools/laundry/perf_laundry.py`). Live has no laundry room, so its udon interior is the baseline for the room and shift rows.
+
+## Media
+`/workspace/v6568/review_laundry/`: 00_exterior_open, 01_exterior_closed, 02_genji_parting, 03_interior_baskets, 04_rei_offer, 05_station_sort, 06_station_wash_soap, 07_station_dry, 08_station_fold, 09_pocket_fold, 10_payout.
 
 ---
 

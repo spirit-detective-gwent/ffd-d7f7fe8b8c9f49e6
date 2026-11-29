@@ -31,7 +31,7 @@ def static():
     who = who.group(1) if who else ''
     at = (int(at.group(1)), int(at.group(2))) if at else (None, None)
     chk('keeper is Rei (npc_stall), not the Kampo Courier', who == 'npc_stall', who)
-    chk('no street stand (at: null): Rei works the Coin Laundry counter now', 'at: null' in blk and 'FFF_LN' in src and "c2Npc('npc_stall', 940, 342" in src, blk[:200])
+    chk('no street stand (at: null): Rei works the Coin Laundry counter now', 'at: null' in blk and 'FFF_LN' in src and "c2Npc('npc_stall', 1046, 322" in src, blk[:200])
     chk('old Gym Lane coord is gone from yk_west', '[730, 2690]' not in blk, blk[:200])
     i = src.find('SHOPS.yk_west')
     chunk = src[i:i + 700] if i >= 0 else blk

@@ -142,10 +142,10 @@ async def live():
         chk('cap holds at 3 even with milestones owed (extra turned away)', capt and capt[0] == 3, capt)
 
         # ---------- Rei inside ----------
-        await g.go('laundry', 940, 470)
+        await g.go('laundry', 1024, 470)
         rin = await g.ev("""(function(){var t=c2Tags('laundry',INT.c2_nq_laundry).filter(function(q){return /:ln_rei$/.test(q.key)})[0], r=W.c2n&&W.c2n.ln_rei, c=document.getElementById('lnCounter');
           return {room:c2Room(), rei: r?[r.x,r.y]:null, who: r&&r.el.dataset.who, tag: t?{lab:t.lab,R:t.R,ay:t.ay}:null, counter: c&&c.dataset.n, cz: c&&+c.style.zIndex, rz: r&&+r.el.style.zIndex, amb: FFF_LN.amb()}})()""")
-        chk('Rei (npc_stall) inside, behind the counter', rin and rin.get('room') == 'laundry' and rin.get('who') == 'npc_stall' and rin.get('rei') == [940, 342], rin)
+        chk('Rei (npc_stall) inside, behind the counter', rin and rin.get('room') == 'laundry' and rin.get('who') == 'npc_stall' and rin.get('rei') == [1046, 322], rin)
         chk('counter front draws over Rei (she stands behind it)', rin and rin.get('cz') and rin.get('rz') is not None and rin['cz'] > rin['rz'], rin)
         chk('Talk tag on Rei, R >= 44', rin and (rin.get('tag') or {}).get('lab') == 'Talk' and rin['tag']['R'] >= 44, rin)
         chk('three baskets visible on the counter', rin and rin.get('counter') == '3', rin)
@@ -170,8 +170,8 @@ async def live():
         await g.ev("FFF_LN.seed=11; 1")
         await g.pg.evaluate("""()=>{var d=document.getElementById('wdlg');var b=[...d.querySelectorAll('button')].filter(x=>x.textContent.indexOf('Take a shift')>=0)[0]; b.click();}""")
         await g.wait(500)
-        hs = await g.ev("""(function(){var o=document.getElementById('lnShift'),s=document.getElementById('lnStop'),r=s&&s.getBoundingClientRect();return {ov:!!o, paused:W.paused, b:c2S().e.ln.b, stop: r?[Math.round(r.width),Math.round(r.height)]:null}})()""")
-        chk('shift opens, takes one basket, world paused', hs and hs.get('ov') and hs.get('paused') and hs.get('b') == 2, hs)
+        hs = await g.ev("""(function(){var o=document.getElementById('lnShift'),s=document.getElementById('lnStop'),r=s&&s.getBoundingClientRect();return {ov:!!o, paused:W.paused, b:c2S().e.ln.b, wv: document.getElementById('wv').style.visibility, t1: !!FFF_LN.run.S.orders.length, stop: r?[Math.round(r.width),Math.round(r.height)]:null}})()""")
+        chk('shift opens with ticket #1, takes one basket, world paused + hidden under it', hs and hs.get('ov') and hs.get('paused') and hs.get('b') == 2 and hs.get('wv') == 'hidden' and hs.get('t1'), hs)
         chk('Stop button >= 44px', hs and hs.get('stop') and min(hs['stop']) >= 44, hs)
         y0 = await g.ev("SAVE.items|0")
         res = await g.ev(BOT.replace('__SLOPPY__','false'))
@@ -184,8 +184,8 @@ async def live():
         chk('Done button >= 44px', dsz and min(dsz) >= 44, dsz)
         await g.pg.click('#lnDone'); await g.wait(700)
         after = await say_until(g, r'.', 6)
-        clo = await g.ev("(function(){return {ov:!!document.getElementById('lnShift'), run: FFF_LN.run, paused: W.paused, shifts: c2S().e.ln.shifts, li: c2S().e.ln.li}})()")
-        chk('overlay closed, rAF gone, a rotating Rei line follows', clo and not clo.get('ov') and clo.get('run') is None and clo.get('li') == 1 and after, (clo, after))
+        clo = await g.ev("(function(){return {ov:!!document.getElementById('lnShift'), run: FFF_LN.run, paused: W.paused, shifts: c2S().e.ln.shifts, li: c2S().e.ln.li, wv: document.getElementById('wv').style.visibility}})()")
+        chk('overlay closed, rAF gone, world view visible again, a rotating Rei line follows', clo and not clo.get('ov') and clo.get('run') is None and clo.get('li') == 1 and clo.get('wv') != 'hidden' and after, (clo, after))
         await drain(g)
 
         # sloppy bot: pink / shrunk / wrong soap -> low pay, never negative
