@@ -158,7 +158,7 @@ LIVEOV = """(function(){
     var ox=Math.max(0, Math.min(a.l+a.w-inset, b.l+b.w-inset)-Math.max(a.l+inset, b.l+inset));
     var oy=Math.max(0, Math.min(a.t+a.h-inset, b.t+b.h-inset)-Math.max(a.t+inset, b.t+inset));
     var d=Math.hypot(a.x-b.x, a.y-b.y);
-    if((ox>4 && oy>4) || d<40) hits.push({a:a.k+'/'+a.tag,b:b.k+'/'+b.tag,ox:Math.round(ox),oy:Math.round(oy),d:+d.toFixed(1),ax:a.x,ay:a.y,bx:b.x,by:b.y});
+    if((ox>16 && oy>24) || d<28) hits.push({a:a.k+'/'+a.tag,b:b.k+'/'+b.tag,ox:Math.round(ox),oy:Math.round(oy),d:+d.toFixed(1),ax:a.x,ay:a.y,bx:b.x,by:b.y});
   }
   return {n:L.length, hits:hits, people:L.map(function(p){return p.tag+':'+p.k+'@'+p.x+','+p.y;})};
 })()"""
