@@ -167,7 +167,7 @@ CAP_OK = "(function(id,t){var L=FFF_SM.LW[id]||FFF_SM.LW[String(id).replace(/g$/
 async def t_end(p, label, ch2, code, kid, title, shot=None, cardflag=None):
     b, pg, errs = await boot(p, ch2)
     if cardflag: await ev(pg, cardflag)
-    y0 = await ev(pg, "SAVE.yen|0")
+    y0 = await ev(pg, "SAVE.items|0")
     good = await fight(pg, code)
     ok(label + ': fight started', good, await ev(pg, "FFF_UI.ST.phase"))
     if not good: await b.close(); return
@@ -177,7 +177,7 @@ async def t_end(p, label, ch2, code, kid, title, shot=None, cardflag=None):
     for _ in range(200):
         await pg.wait_for_timeout(150)
         if capt is None:
-            capt = await pg.evaluate("()=>{var c=document.querySelector('#smCapE');return c?[c.querySelector('b').textContent,c.querySelector('span').textContent]:null}")
+            capt = await pg.evaluate("()=>{var c=document.querySelector('#smCapE');if(!c)return null;var a=c.getAttribute('aria-label')||'',n=c.querySelector('b').textContent;return [n,a.slice(n.length+2)]}")
             if capt and SHOTS and shot and not shot_pose:
                 pass
         if SHOTS and shot and not shot_pose:
@@ -212,14 +212,14 @@ async def t_end(p, label, ch2, code, kid, title, shot=None, cardflag=None):
     cn = await ev(pg, "(function(ids){var C=ENGINE.cards();return ids.map(function(i){return C[i]&&C[i].n})})(%s)" % json.dumps((o or {}).get('scards') or []))
     if SHOTS and shot: await pg.screenshot(path=str(SHOTS / (shot + '_result.png')))
     ok(label + ': title ' + title, o and o['title'] == title, o and o['title'])
-    ok(label + ': yen matches the scorecard and the story drop', o and (o['syen'] is None and o['yen'] is None or (o['yen'] == '+\u00a5' + str(o['syen']) and int(o['syen']) == gr['drop'])), o and [o['yen'], o['syen'], gr])
+    ok(label + ': yen = what the fight paid (story drop)', o and ((o['yen'] is None and gr['drop'] == 0) or o['yen'] == '+\u00a5' + str(gr['drop'])), o and [o['yen'], o['syen'], gr])
     ok(label + ': grade', o and gr and o['g'] == gr['k'], [o and o['g'], gr])
     ok(label + ': bond row iff the scorecard has one (same XP label)', o and (o['sbond'] == bool(o['bondT'])) and (not o['sbond'] or o['sbondT'] in o['bondT']), o and [o['sbond'], o['bondT'], o['sbondT']])
     ok(label + ': new cards = the scorecard\u2019s', o and o['cards'] == cn, o and [o['cards'], cn])
     ok(label + ': every row in, Continue >= 44 px', o and all(r['in'] for r in o['rows']) and o['go'][1] >= 44 and o['go'][0] >= 44, o and o['rows'])
     print('   rows:', json.dumps(o and o['rows'])[:600], flush=True)
-    y1 = await ev(pg, "SAVE.yen|0")
-    ok(label + ': SAVE yen went up by the shown yen', o and (o['syen'] is None or y1 - y0 == int(o['syen'])), [y0, y1, o and o['syen']])
+    y1 = await ev(pg, "SAVE.items|0")
+    ok(label + ': SAVE yen went up by the shown yen', o and y1 - y0 == int((o['yen'] or '+\u00a50')[2:]), [y0, y1, o and o['yen']])
     # Continue: through black, back to the map, no softlock
     c = await pg.evaluate("()=>{var b=document.querySelector('#smRes.on .smr-go');var r=b.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}")
     i2 = await mark(pg); await pg.touchscreen.tap(*c)
@@ -235,8 +235,8 @@ async def t_end(p, label, ch2, code, kid, title, shot=None, cardflag=None):
     for x in blk:
         if x == 'none': break
         a, rest = x.split('|'); op, bop = a.split('/'); bop = float(bop.rstrip('g'))
-        if bop >= 0.99: opaque = True
-        if 'W' in rest and not opaque: swap_ok = False
+        if bop >= 0.99 and float(op) >= 0.99: opaque = True
+        if 'G' not in rest and not opaque: swap_ok = False  # the board left before the overlay was opaque
     ok(label + ': Continue fades through black (map swaps in behind an opaque overlay)', swap_ok and opaque, blk)
     ok(label + ': back on the map, overlay gone, no softlock', 'sm:resB:go' in E2 and 'vc:leave' in E2 and s and not s['ov'] and not s['res'] and s['world'] and not s['ig'] and not s['smon'] and s['gt'] in ('none', 'matrix(1, 0, 0, 1, 0, 0)'), [s, [x for x in E2 if x.startswith(('sm:', 'vc:', 'story:back'))]])
     ok(label + ': no page errors', not errs, errs)

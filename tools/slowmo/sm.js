@@ -58,7 +58,7 @@
   function lb(on) { var t = $('#smLbT'), b = $('#smLbB'); if (!t) { t = mk('div', 'smlb top'); t.id = 'smLbT'; b = mk('div', 'smlb bot'); b.id = 'smLbB'; document.body.appendChild(t); document.body.appendChild(b); }
     void t.offsetWidth; t.classList.toggle('on', !!on); b.classList.toggle('on', !!on); }
   function cap(id, who, line, col, top) { var c = document.getElementById(id); if (c) c.remove(); c = mk('div', 'smcap ' + (top ? 'top' : 'bot')); c.id = id;
-    c.innerHTML = '<b style="color:' + col + '">' + who + '</b><p><span></span></p>'; document.body.appendChild(c); requestAnimationFrame(function () { c.classList.add('on'); });
+    c.setAttribute('role', 'status'); c.setAttribute('aria-label', who + ': ' + line); c.innerHTML = '<b style="color:' + col + '">' + who + '</b><p><span></span></p>'; document.body.appendChild(c); requestAnimationFrame(function () { c.classList.add('on'); });
     var sp = c.querySelector('span'), W8 = root.WORLD_API || {}, tw = null; return { el: c, type: function (done) { sp.textContent = line; if (W8.typewrite) tw = W8.typewrite(sp, done); else { done && done(); } return tw; }, set: function () { sp.textContent = line; } }; }
   function capsOff() { ['smCapE', 'smCapP'].forEach(function (id) { var c = document.getElementById(id); if (c) { c.classList.remove('on'); setTimeout(function () { c.remove(); }, 400); } }); }
   SM.clear = function () { SM.tok++; SM.fz = null; SM.lock = 0; try { camOut(0); } catch (e) {} var g = $('#game'); if (g) g.classList.remove('smdesat', 'smdim', 'smfrz', 'smcam'); var sh = $('#smShade'); if (sh) sh.remove(); lb(false); capsOff();
@@ -237,7 +237,7 @@
       var cid = vl.dataset.card;
       [].slice.call(vl.children).forEach(function (b) { var t = txt(b); if (!t) return;
         var u = b.querySelector('u.vn');
-        if (u) { var note = t.replace(/^\+\u00a5\s*\d+\s*yen\s*/, '').replace(/^\u00b7\s*/, ''); rows.push({ k: 'yen', n: +u.textContent || 0, note: note }); return; }
+        if (u) { var note = t.replace(/^\+\u00a5\s*\d+\s*yen\s*/, '').replace(/^\u00b7\s*/, ''), n = st && st.drop != null ? st.drop | 0 : +u.textContent || 0; /* what the fight really paid (the scorecard shows the foe count when it paid nothing) */ if (n > 0 || note) rows.push({ k: 'yen', n: n, note: note }); return; }
         if (b.classList.contains('gline')) { if (/^Grade /.test(t) && gr) rows.push({ k: 'grade' }); else rows.push({ k: 'txt', l: 'Bonus', t: t }); return; }
         if (cid && CARDS[cid]) { rows.push({ k: 'card', c: CARDS[cid] }); return; }
         var m;
