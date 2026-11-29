@@ -59415,8 +59415,20 @@ function hsMini(k, q, opt) {
   }
   draw();
   var nd = o.querySelector('.nd'), ga = o.querySelector('.ga');
-  var gw = 0;
-  function setNd(p) { if (!gw) gw = ga.getBoundingClientRect().width; nd.style.transform = 'translate3d(' + (p * gw).toFixed(2) + 'px,0,0)'; }
+  var gw = 0, drawnP = frozen != null ? +frozen : 0;
+  function setNd(p) { drawnP = p; if (!gw) gw = ga.getBoundingClientRect().width; nd.style.transform = 'translate3d(' + (p * gw).toFixed(2) + 'px,0,0)'; }
+  function hsFineHit() {
+    /* v6568-dressing: score the needle that was drawn, not a later clock.
+       The marker is 6px wide (centered) with a 2px outline; any visible overlap
+       with the yellow band counts, plus 2px forgiveness at the edges. */
+    var fn = o.querySelector('.fn'), pad = 4; /* 2px outline + 2px pad */
+    if (nd && fn) {
+      var nr = nd.getBoundingClientRect(), fr = fn.getBoundingClientRect();
+      if (nr.width || fr.width) return nr.right + pad > fr.left && nr.left - pad < fr.right;
+    }
+    var half = gw ? (3 + pad) / gw : 0;
+    return drawnP + half >= HS_MG.fine[0] && drawnP - half <= HS_MG.fine[1];
+  }
   function frame(now) { if (!nd.isConnected) return; setNd(pos(now)); raf = requestAnimationFrame(frame); }
   if (frozen != null) setNd(frozen); else raf = requestAnimationFrame(frame);
   function grant(f) { got.push(f ? 1 : 0); }
@@ -59429,7 +59441,7 @@ function hsMini(k, q, opt) {
     if (e.target.closest('.sk')) { AU.play('ui_back'); cancelAnimationFrame(raf); while (got.length < q) grant(0); i = q - 1; ev('world:hs:mini:skip'); next(); return; }
     if (!e.target.closest('.tap') && !e.target.closest('.ga') && !e.target.closest('.art')) return;
     busy = 1; cancelAnimationFrame(raf);
-    var p = frozen != null ? frozen : pos(performance.now()), f = p >= HS_MG.fine[0] && p <= HS_MG.fine[1];
+    var f = hsFineHit();
     if (root.FFF_HS_MG_FORCE != null) f = !!root.FFF_HS_MG_FORCE;
     grant(f); var fx = o.querySelector('.fx'); fx.textContent = f ? 'FINE!' : 'Done'; fx.className = 'fx' + (f ? ' fine' : '');
     try { AU.play(k === 'potion' ? 'craft_pot_work' : 'craft_wrap', { gain: 0.7 }); } catch (eA) {}
