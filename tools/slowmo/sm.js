@@ -28,8 +28,9 @@
   SM.timeTo = timeTo; SM.rate = function () { return RATE; };
   /* ---------- camera (#game transform, one-shot WAAPI) ---------- */
   var CAM = { an: null, z: 1, x: 0, y: 0 };
+  function shade() { var g = $('#game'); if (g && !$('#smShade')) { var d = document.createElement('div'); d.id = 'smShade'; g.appendChild(d); void d.offsetWidth; } } /* a plain dark layer instead of a filter over the whole board: filters cost a lot every frame */
   function camTo(F, z, ms, ease, S) { var g = $('#game'); if (!g || !g.animate || !camOk()) return;
-    S = S || { x: innerWidth / 2, y: innerHeight * 0.44 }; if (CAM.an) F = unzPt(F); var tx = S.x - z * F.x, ty = S.y - z * F.y;
+    S = S || { x: innerWidth / 2, y: innerHeight * 0.44 }; if (CAM.an) F = unzPt(F); var tx = S.x - z * F.x, ty = S.y - z * F.y; var gw = g.offsetWidth || innerWidth, gh = g.offsetHeight || innerHeight; tx = Math.min(0, Math.max(gw - z * gw, tx)); ty = Math.min(0, Math.max(gh - z * gh, ty)); /* keep the zoomed board covering the screen (no seam with the world behind) */
     var from = CAM.an ? getComputedStyle(g).transform : 'none'; if (!from || from === 'none') from = 'matrix(1,0,0,1,0,0)';
     if (CAM.an) { try { CAM.an.cancel(); } catch (e) {} }
     g.style.transformOrigin = '0 0';
@@ -57,7 +58,7 @@
     c.innerHTML = '<b style="color:' + col + '">' + who + '</b><p><span></span></p>'; document.body.appendChild(c); requestAnimationFrame(function () { c.classList.add('on'); });
     var sp = c.querySelector('span'), W8 = root.WORLD_API || {}, tw = null; return { el: c, type: function (done) { sp.textContent = line; if (W8.typewrite) tw = W8.typewrite(sp, done); else { done && done(); } return tw; }, set: function () { sp.textContent = line; } }; }
   function capsOff() { ['smCapE', 'smCapP'].forEach(function (id) { var c = document.getElementById(id); if (c) { c.classList.remove('on'); setTimeout(function () { c.remove(); }, 400); } }); }
-  SM.clear = function () { SM.tok++; SM.fz = null; SM.lock = 0; try { camOut(0); } catch (e) {} var g = $('#game'); if (g) g.classList.remove('smdesat', 'smdim', 'smfrz'); lb(false); capsOff();
+  SM.clear = function () { SM.tok++; SM.fz = null; SM.lock = 0; try { camOut(0); } catch (e) {} var g = $('#game'); if (g) g.classList.remove('smdesat', 'smdim', 'smfrz'); var sh = $('#smShade'); if (sh) sh.remove(); lb(false); capsOff();
     if (RATE !== 1) { try { hrfRamp(1, 1); } catch (e) {} cssRate(1); } try { cuMusic(false); } catch (e) {} untap(); var w = $('#smWipe'); if (w) w.remove(); var o = $('#smRes'); if (o) o.remove(); document.body.classList.remove('smon'); };
   /* ---------- tap to cut short ---------- */
   var TAP = null;
@@ -151,7 +152,7 @@
     ev('sm:vc:' + resMode());
     if (pose) { pose.linger = 900; pose.go = function (done) { var tok = SM.tok, g = $('#game'), ce = $('#smCapE');
         /* camera continuity: pan to the winner, dim, slash wipe, the pose slides in */
-        var kp = document.querySelector('#game .kopose.on:not(.out)') || sideEl(1).querySelector('.fbody'); camTo(ctr(kp), CAM.z * 1.18, 900, 'cubic-bezier(.3,.6,.2,1)'); /* the player's own figure is not on the board between moves: keep pushing in on the fallen foe */ g.classList.add('smdim'); if (ce) ce.classList.add('dim');
+        var kp = document.querySelector('#game .kopose.on:not(.out)') || sideEl(1).querySelector('.fbody'); camTo(ctr(kp), CAM.z * 1.18, 900, 'cubic-bezier(.3,.6,.2,1)'); /* the player's own figure is not on the board between moves: keep pushing in on the fallen foe */ shade(); g.classList.add('smdim'); if (ce) ce.classList.add('dim');
         P.className = 'on over smp'; var q = P.querySelector('.q'); if (q) q.style.display = 'none'; var tw = null, typed = false;
         var tw0 = setTimeout(function () { var w = mk('div', 'smwipe smfx'); w.id = 'smWipe'; w.style.setProperty('--c', col); document.body.appendChild(w); setTimeout(function () { w.remove(); }, 900); AU.play('whoosh', { gain: 0.7 }); }, 380 * k);
         var t0 = setTimeout(function () { P.classList.add('dark', 'show'); ev('sm:pose:in'); }, 520 * k);
@@ -184,7 +185,7 @@
           (bond ? '<div class="smr-r" data-i="8"><span>Bond</span><div class="smr-bx"><i style="width:' + Math.round(+bond.dataset.f0 * 100) + '%"></i></div><em class="smr-bl">' + bond.dataset.l0 + '</em></div>' : '') +
           (spot && CARDS[spot] ? '<div class="smr-r smr-card" data-i="9"><span>New card</span><b class="r-' + CARDS[spot].rarity + '">' + CARDS[spot].n + '</b><em>' + (RAR[CARDS[spot].rarity] || '') + '</em></div>' : '') +
           '</div><button type="button" class="smr-go">Continue \u25b8</button>';
-        ov.innerHTML = h; document.body.appendChild(ov); var gg = $('#game'); gg.classList.remove('smdim'); gg.classList.add('smfrz'); if (spot) (root.FFF_SPOTTED = root.FFF_SPOTTED || {})[spot] = 1;
+        ov.innerHTML = h; document.body.appendChild(ov); var gg = $('#game'); shade(); gg.classList.remove('smdim'); gg.classList.add('smfrz'); if (spot) (root.FFF_SPOTTED = root.FFF_SPOTTED || {})[spot] = 1;
         requestAnimationFrame(function () { ov.classList.add('on'); }); AU.play('gong', { gain: 0.5, rate: 1.3 });
         var rows = [].slice.call(ov.querySelectorAll('.smr-r')), ts = [], tk = null, over = false;
         rows.forEach(function (r0, j) { ts.push(setTimeout(function () { r0.classList.add('in'); AU.play('place', { gain: 0.5, rate: 1 + j * 0.06 });
