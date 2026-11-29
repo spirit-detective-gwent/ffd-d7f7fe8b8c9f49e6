@@ -100,6 +100,12 @@ def names(L): return [s for t, s in L]
 async def t_overkill(p):
     b, pg, errs = await boot(p)
     ok('ch1 boot', not errs, errs)
+    u = await ev(pg, """(function(){var S=FFF_UI.ST,R=document.getElementById('result'),sub=document.getElementById('rSub'),o={};var s0=S.story;
+      S.story={ctx:{}};o.plain=FFF_SM.whyA(R);var h=document.createElement('span');h.className='hswap';sub.appendChild(h);o.hswap=FFF_SM.whyA(R);h.remove();
+      S.story={ctx:{wave:{n:1}}};o.w1=FFF_SM.whyA(R);S.story={ctx:{wave:{n:2}}};o.w2=FFF_SM.whyA(R);S.story=s0;
+      o.lw=Object.keys(FFF_SM.LW).length;o.spar=FFF_SM.lastWords('aoi',{ctx:{c2spar:1}});o.mini=FFF_SM.lastWords('mb_field',{mini:'mb_field',koLine:'KO!'});o.pack=FFF_SM.lastWords('drum',{mini:'hall_mon',koLine:'KO!'});return o})()""")
+    ok('fallback to the scorecard only for hswap and wave 1', u and u['plain'] == '' and u['hswap'] == 'hswap' and u['w1'] == 'wave1' and u['w2'] == '', u)
+    ok('last words: spar none, mini keeps its KO line, a pack member speaks its own', u and u['spar'] == '' and u['mini'] == 'KO!' and u['pack'] not in ('', 'KO!'), u)
     assert await fight(pg, "fight(['bully1','bully2','bully3','bully4'],false,{flv:1})"), 'fight 1'
     # 2 past = nothing
     i = await mark(pg); r = await play(pg, 2, 4); print('   play', r, flush=True); await pg.wait_for_timeout(2600); E = names(await since(pg, i))
