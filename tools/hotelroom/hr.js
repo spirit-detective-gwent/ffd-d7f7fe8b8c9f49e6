@@ -1,10 +1,11 @@
 /* v6.5.68 FFF_HR: Kitsune Hotel desk, rent a room, the elevator ride (Erik t781u / t783u).
  *  - the clerk's "..." bubble sits over her head (c2Tags wrap: the Talk tag follows her sprite, not the desk rect)
  *  - renting is a choice in Ms. Kanda's conversation (Rent a room / Not now); the separate Rest object is gone (S2P6 no longer adds it)
- *  - Rent: Ryo and Aoi walk to the elevator, a few excited lines per bond path, Ryo presses the call plate, the doors open, they step in,
- *    the doors close (departure ding), the screen goes black ~2 s, a different arrival chime plays as it fades back and they step out of
- *    the elevator on the upper floor (a small drawn hallway room, c2_nq_hup) facing out; then the existing rest runs (FFF_S2P6.doRest).
- *  - the hallway elevator doors take them back down (fade).  Skip button (44 px) jumps to the arrival.  No new loops: W.cutRun (the world
+ *  - Rent: Ryo and Aoi walk to the elevator, a few excited lines per bond path, Ryo presses the call plate, the doors open, they walk into
+ *    the car and the doors close in front of them (departure ding), the screen goes black and the rest (FFF_S2P6.doRest: moon + green meter)
+ *    runs in the dark, then a different arrival chime plays as it fades back on the upper floor (c2_nq_hup), the doors open and they step
+ *    out facing down (Erik t877u).
+ *  - the hallway elevator doors take them back down (fade).  Skip button (44 px) goes dark, rests, and lands them outside the upper-floor doors.  No new loops: W.cutRun (the world
  *    frame's cut runner, a soft lock owner for the guard), CSS transitions and timeouts under a generation token. */
 (function () {
   try {
@@ -72,6 +73,9 @@
 
   /* ---------------- the elevator door overlay (handmade, DOM, built per ride and removed after; no loop) ---------------- */
   var LIFT = null;
+  /* sprites stack at z 100 + feet y: inside the car the feet are at y 226 (z 326), outside at y >= 270 (z >= 370).
+   * The closed doors sit between, so they hide Ryo and Aoi in the car and never cover anyone standing outside. */
+  var LIFT_Z = 100 + LIFT_Y + LIFT_H + 20;
   function liftBuild(open) {
     liftDrop(); var map = document.getElementById('wimap'), isp = document.getElementById('wisp'); if (!map || !isp) return null;
     var x = LIFT_X + 6, y = LIFT_Y + 4, w = LIFT_W - 12, hh = LIFT_H - 8;
@@ -79,7 +83,7 @@
     inner.style.cssText = 'position:absolute;z-index:1;left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + hh + 'px;box-sizing:border-box;border:3px solid #2a211c;background:linear-gradient(180deg,#f6e3ae 0%,#d9b26c 60%,#a47a3c 100%);pointer-events:none';
     inner.innerHTML = '<i style="position:absolute;left:4px;right:4px;top:62%;height:5px;background:#c9a06a;border:2px solid #2a211c;border-radius:3px"></i><i style="position:absolute;left:30%;right:30%;bottom:0;height:7px;background:rgba(0,0,0,.28)"></i>';
     var cont = document.createElement('div'); cont.id = 'hrlift'; cont.setAttribute('aria-hidden', 'true');
-    cont.style.cssText = 'position:absolute;z-index:232;left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + hh + 'px;overflow:hidden;pointer-events:none';
+    cont.style.cssText = 'position:absolute;z-index:' + LIFT_Z + ';left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + hh + 'px;overflow:hidden;pointer-events:none';
     var pw = Math.ceil(w / 2), ps = 'position:absolute;top:0;height:100%;width:' + pw + 'px;box-sizing:border-box;border:3px solid #2a211c;background:linear-gradient(90deg,#8d949b,#c4cad0 45%,#9aa1a8);transition:transform .7s cubic-bezier(.5,0,.3,1)';
     cont.innerHTML = '<div class="hrp l" style="left:0;' + ps + '"></div><div class="hrp r" style="right:0;' + ps + '"></div>';
     map.insertBefore(inner, map.querySelector('#c2tiles') ? map.querySelector('#c2tiles').nextSibling : null); isp.appendChild(cont);
@@ -132,26 +136,45 @@
               T(350, function () { liftSet(false); ev('world:hr:doors:close');
                 T(800, function () { HR.dingDep(); ev('world:hr:ding:dep');
                   T(350, function () { fadeEl(true, 600); ev('world:hr:black');
-                    T(750, function () { toUpper(); T(1400, function () { arrive(V); }); }); }); }); }); }); }); }); }); }); }
+                    T(750, function () { toUpper(); restDark(function () { T(300, function () { arrive(V); }); }); }); }); }); }); }); }); }); }); }); }
   /* room swap + placement, under black */
   function toUpper() { liftDrop(); clearWalk();
     try { c2Go('hup', [OUT_R[0], OUT_R[1], 0]); } catch (e) { ev('world:hr:err:go:' + (e && e.message)); }
     W.cut = 1; W.cutTmp = 1; W.cutRun = HOLD; /* the room change cleared the cut lock; the arrival walk needs it */
     var r = W.ryo, a = W.aoi; r.x = IN_R[0]; r.y = IN_R[1]; a.x = IN_A[0]; a.y = IN_A[1]; face(r, 0); face(a, 0); W.path = [];
-    try { camera(true); } catch (e2) {} liftBuild(true); ev('world:hr:upper'); }
+    try { camera(true); } catch (e2) {} liftBuild(false); ev('world:hr:upper'); }
   function clearWalk() { if (RUN && RUN.walk) { RUN.walk = null; } W.cutRun = HOLD; }
+  /* the rest, while the screen is still black: FFF_S2P6.doRest('kh') (same charge / heal / once-a-job rule), its moon + green meter
+   * lifted above the black for the length of the rest, then handed back.  Waits on W.busy with short timeouts (no loop). */
+  function restDark(done) { if (!RUN) return; var o = document.getElementById('wrest'), P6 = root.FFF_S2P6, g = RUN.gen, n = 0;
+    if (RUN.rest) { if (RUN.rest === 2) done(); else RUN.restCb = done; return; }
+    RUN.rest = 1; RUN.restCb = done; skipBtn(false);
+    if (o) { o.style.zIndex = '91'; o.classList.add('hrdark'); }
+    try { if (P6 && P6.doRest) P6.doRest('kh'); } catch (e) { ev('world:hr:err:rest:' + (e && e.message)); }
+    ev('world:hr:rest:dark');
+    (function wait() { var t = setTimeout(function () { if (!RUN || RUN.gen === -1) return; if (W.busy && n++ < 60) { wait(); return; }
+      if (o) { o.style.zIndex = ''; o.classList.remove('hrdark'); } RUN.rest = 2; ev('world:hr:rest:done'); var cb = RUN.restCb; RUN.restCb = null; if (cb) { try { cb(); } catch (e2) { ev('world:hr:err:restcb:' + (e2 && e2.message)); finish('err'); } } }, 200); RUN.timers.push(t); })(); }
+  /* the next scene: doors shut, fade up, the arrival chime, the doors open and they step out */
   function arrive(V) { HR.dingArr(); ev('world:hr:ding:arr'); fadeEl(false, 900);
-    mover({ r: OUT_R, a: OUT_A }, function () { face(W.ryo, 0); face(W.aoi, 0); ev('world:hr:out');
-      T(900, function () { liftSet(false); T(800, function () { say(V.post, function () { finish('done'); }); }); }); }); }
-  function skipNow() { if (!RUN || RUN.skipped) return; RUN.skipped = 1; RUN.gen = (HR.gen = (HR.gen | 0) + 1); clearTimers();
-    var inUp = c2Room() === 'hup'; if (!inUp) { toUpper(); } var r = W.ryo, a = W.aoi; r.x = OUT_R[0]; r.y = OUT_R[1]; a.x = OUT_A[0]; a.y = OUT_A[1]; face(r, 0); face(a, 0); liftSet(false, true); HR.dingArr(); finish('skip'); }
+    T(1000, function () { AU.play('door', { gain: 0.45 }); liftSet(true); ev('world:hr:doors:open:up');
+      T(800, function () { skipBtn(true);
+        mover({ r: OUT_R, a: OUT_A }, function () { face(W.ryo, 0); face(W.aoi, 0); ev('world:hr:out');
+          T(700, function () { liftSet(false); ev('world:hr:doors:close:up'); T(800, function () { say(V.post, function () { finish('done'); }); }); }); }); }); }); }
+  /* Skip: straight to black, the rest under it (if it has not run yet), then they stand outside the shut doors on the upper floor */
+  function skipNow() { if (!RUN || RUN.skipped) return; RUN.skipped = 1; RUN.gen = (HR.gen = (HR.gen | 0) + 1); 
+    if (RUN.rest !== 1) clearTimers(); /* a running rest keeps its wait timer; the old steps are dead (generation token) */
+    skipBtn(false);
+    if (RUN.walk) { RUN.walk = null; } W.cutRun = HOLD; fadeEl(true, 200); ev('world:hr:skip:dark');
+    function out() { var r = W.ryo, a = W.aoi; r.x = OUT_R[0]; r.y = OUT_R[1]; a.x = OUT_A[0]; a.y = OUT_A[1]; face(r, 0); face(a, 0); liftSet(false, true);
+      try { camera(true); } catch (e1) {} HR.dingArr(); finish('skip'); }
+    T(260, function () { if (c2Room() !== 'hup') toUpper(); restDark(out); }); }
   function finish(why) {
     var R0 = RUN; if (R0) { R0.timers.forEach(function (t) { clearTimeout(t); }); R0.gen = -1; }
     RUN = null; HR.on = 0; skipBtn(false); W.cutRun = null; W.dlg = false;
     try { var f = R0 && R0.fade; if (f) { f.style.transitionDuration = '500ms'; f.style.opacity = '0'; setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 560); } } catch (e1) {}
     try { cutOff(); } catch (e2) {} try { cinBars(0); } catch (e3) {} try { W.camFocus = null; camera(true); } catch (e4) {}
     setTimeout(function () { liftDrop(); }, 700); ev('world:hr:ride:end:' + (why || 'done'));
-    if (why !== 'err') setTimeout(function () { try { var P6 = root.FFF_S2P6; if (P6 && P6.doRest && c2Room() === 'hup') P6.doRest('kh'); } catch (e5) { ev('world:hr:err:rest:' + (e5 && e5.message)); } }, 350); }
+    try { var o = document.getElementById('wrest'); if (o && o.classList.contains('hrdark')) { o.style.zIndex = ''; o.classList.remove('hrdark'); } } catch (e5) {} }
   HR.start = startRide; HR.skip = skipNow; HR.running = function () { return !!RUN; };
 
   /* ---------------- the desk: greeting, then the choice ---------------- */
