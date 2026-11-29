@@ -10,7 +10,7 @@ from PIL import Image
 import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 RAW = Path('/workspace/v6568/review_studentpics/work/raw')  # raws kept out of the repo (2 MB)
-def fade_wisps(im, k=0.4):
+def fade_wisps(im, k=0.12):
     a = np.asarray(im).astype(np.float32)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     H, W = r.shape
@@ -18,7 +18,7 @@ def fade_wisps(im, k=0.4):
     side = (xx < W * 0.27) | (xx > W * 0.73)
     purple = side & (b > g * 1.25) & (r > g * 1.05) & (b > 45)
     base = np.array([22, 22, 24], np.float32)
-    w = np.clip((b - g) / 80.0, 0, 1) * (1 - k)
+    w = np.clip((b - g) / 50.0, 0, 1) * (1 - k)
     m = (purple * w)[..., None]
     a = a * (1 - m) + base * m
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))

@@ -17,10 +17,11 @@ async def main():
         errs = []
         b, ctx, pg = await newpage(p, port, ROOT, errs)
         await boot(pg, cont=False)
-        await pg.wait_for_timeout(1500); await ev(pg, HUSH)
+        await pg.wait_for_timeout(9000); await ev(pg, HUSH)
         L = await ev(pg, LINES); res = []
         for n, (sc, i, ln) in enumerate(L):
             await ev(pg, HUSH)
+            await ev(pg, "(function(){var o=document.getElementById('wintro');if(o)o.remove();try{cinBars(0)}catch(e){}return 1})()")
             await pg.evaluate("(ln)=>{window.__ev('scene(null,['+JSON.stringify(ln)+'],function(){})')}", ln)
             await pg.wait_for_timeout(2600)
             info = await ev(pg, "(function(){var e=document.querySelector('#wdlg .pt2');var d=document.querySelector('#wdlg');return {bg:e?e.style.backgroundImage:'',nm:(document.querySelector('#wdlg .snm')||{}).textContent||'',cls:d?d.className:''};})()")
@@ -29,7 +30,7 @@ async def main():
             res.append({'file': f.name, 'scene': sc, 'who': ln[0], 'mood': (ln[2] or {}).get('mood'), 'bust': info.get('bg'), 'name': info.get('nm')})
             print(json.dumps(res[-1]), flush=True)
         await ev(pg, HUSH)
-        vs = await ev(pg, "(function(){return ['tut1','tut2','tut3'].map(function(k){return [k,dlgMoodFace(k+'_fig','vs'),ptPaintUrl(k,'neutral'),ptPaintUrl(k,ptSceneMood?ptSceneMood(k,'neutral'):'neutral')]})})()") if TAG == 'after' else None
+        vs = await ev(pg, "(function(){return ['tut1','tut2','tut3'].map(function(k){return [k,dlgMoodFace(k+'_fig','vs'),ptPaintUrl(k,'neutral'),ptPaintUrl(k,typeof ptSceneMood==='function'?ptSceneMood(k,'neutral'):'neutral')]})})()") 
         json.dump({'lines': res, 'vs': vs, 'errors': errs[:20]}, open(OUT / f'{TAG}_probe.json', 'w'), indent=1)
         print('vs', vs, 'errors', errs[:5], flush=True)
         await b.close()
