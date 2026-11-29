@@ -175,6 +175,8 @@ async def street_chain(key, expect_end, n_max=8):
             tot += 1; amb += 1 if c and c[0].get('amb') == 'back' else 0
             if not c or c[0]['n'] != 1 or (c[0]['ks'] or [''])[0] != P[0]['k']: solo = False; fails.append((P[0]['k'], c))
             await chain.win(g)
+            # be gone before the next one turns around: step back to the street entry (out of every cone)
+            ax, ay = sk.AT[key]; await g.ev("W.path=[];W.ryo.x=%d;W.ryo.y=%d;place(W.ryo,0);camera(true);1" % (ax, ay)); await g.wait(300)
         end = await g.ev("JSON.stringify(c2S().e.nq)")
         return stages, end, solo, amb, tot, fails, g.errs[:3]
 
@@ -183,7 +185,7 @@ async def chains():
                              ('cold', lambda e: e.get('cold') == 3, 'Hotel Row: 3 crews of solo posts -> the desk'),
                              ('paint', lambda e: (e.get('won') or {}).get('wall') or e.get('paint') in (3, 'fin', 'done'), 'west wall: solo posts -> wall won (Kaneda door next)'),
                              ('waga', lambda e: e.get('waga') in ('clash', 'done'), 'Wagashi: w1 -> w2 -> the middle clash'),
-                             ('look', lambda e: True, 'Lookout Corner: 3 solo lookouts')]:
+                             ('look', lambda e: e.get('udon') == 1, 'Lookout Corner: 3 solo lookouts -> corner won')]:
         stages, end, solo, amb, tot, fails, errs = await street_chain(key, test)
         e = json.loads(end); print('  ', key, stages, end, fails)
         mid = [json.loads(s) for n, s in stages[:-1]]
