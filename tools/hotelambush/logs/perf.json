@@ -1,0 +1,6 @@
+PERF {"label": "live", "foe": "strong", "walk": {"fps": 59.3, "slow": 3}, "heat": 58.0, "engage": "nq_c0_0", "battle": {"fps": 59.9, "slow": 1}, "foes": 2, "errs": 182}
+PERF {"label": "mine", "foe": "strong", "walk": {"fps": 60.2, "slow": 0}, "heat": 51.4, "engage": "nq_c0_0", "battle": {"fps": 59.7, "slow": 2}, "foes": 2, "errs": 0}
+PERF {"label": "live", "foe": "strong", "walk": {"fps": 59.6, "slow": 3}, "heat": 60.5, "engage": "nq_c0_0", "battle": {"fps": 60.2, "slow": 0}, "foes": 2, "errs": 183}
+PERF {"label": "mine", "foe": "strong", "walk": {"fps": 60, "slow": 1}, "heat": 49.8, "engage": "nq_c0_0", "battle": {"fps": 59.1, "slow": 4}, "foes": 2, "errs": 0}
+PERF {"label": "mine_normal", "foe": "normal", "walk": {"fps": 60, "slow": 1}, "heat": 49.7, "engage": "nq_c0_0", "battle": {"fps": 59.9, "slow": 1}, "foes": 1, "errs": 0}
+PERF {"label": "mine_max", "foe": "max", "walk": {"fps": 60, "slow": 1}, "heat": 55.3, "engage": "nq_c0_0", "battle": {"fps": 60.2, "slow": 0}, "foes": 3, "errs": 0}

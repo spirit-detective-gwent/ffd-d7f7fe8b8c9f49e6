@@ -41951,9 +41951,10 @@ function camPan(to, o, done) {
     balanced: [['ryo', 'There are old people sitting on buckets out here. In the cold.'], ['c2_doorman', 'I know. I walk past them every night.']]
   }, [['aoi', 'Kaneda. The door man.'], ['@bond', 'c2nq_door']]);
   VO.doorWon = V3([['c2_doorman', '…Fine. You knocked.'], ['c2_doorman', 'Gōda’ll see you. Bathhouse. All the way to the back.']], {
-    fierce: [['ryo', 'He’d better.'], ['aoi', 'The boiler room. That’s where the seal is.']],
-    strategic: [['aoi', 'The boiler room. That’s where the seal is.'], ['ryo', 'And nobody uses the front of a bathhouse to hide anything.']],
-    balanced: [['ryo', 'Get some sleep, Kaneda.'], ['c2_doorman', '…'], ['aoi', 'The boiler room. That’s where the seal is.']]
+    /* v6.5.67 (Erik t804u): Aoi no longer says where the seal sits; she has never been inside, Kaneda only said "all the way to the back". */
+    fierce: [['ryo', 'He’d better.']],
+    strategic: [['aoi', 'Then we go in with our eyes open.'], ['ryo', 'And nobody uses the front of a bathhouse to hide anything.']],
+    balanced: [['ryo', 'Get some sleep, Kaneda.'], ['c2_doorman', '…'], ['aoi', 'He asked us in. Let’s go.']]
   });
   /* the wing guards, and Kaneda again upstairs */
   VO.guardU = V3([['c2_hustler', 'Staff only, kids. The old lady stays in the kitchen.']], {
@@ -42234,7 +42235,7 @@ function camPan(to, o, done) {
   function qDone(k) { return S().q[Q[k].id] === 9; }
   NQ.Q = Q; NQ.stg = stg; NQ.setStg = setStg; NQ.qOpen = qOpen; NQ.qClose = qClose;
   /* places (game coords) */
-  var X2C = [1790, 2165], HOTEL = [[1750, 930], [1890, 930], [2030, 930]], WALL = [[205, 1040], [205, 1200], [205, 1360]], UDON = [950, 3340], MOTORS = [420, 3340];
+  var X2C = [1790, 2165], HOTEL = [[1690, 930], [1890, 930], [2090, 930]] /* v6.5.67 (Erik t781u): 200 px apart (was 140) so one fight does not put the next guard in earshot */, WALL = [[205, 1040], [205, 1200], [205, 1360]], UDON = [950, 3340], MOTORS = [420, 3340];
   var HOTEL_DOOR = { r: [1840, 776, 1940, 852], at: [1890, 884] }, UDON_DOOR = { r: [900, 3226, 1000, 3300], at: [950, 3330] } /* v6.5.66 (t612u): under the blue UDON noren; the bench that sat on the door step moved east */, MOTORS_DOOR = { r: [370, 3226, 470, 3300], at: [420, 3336] };
   NQ.P = { X2C: X2C, HOTEL: HOTEL, WALL: WALL, UDON: UDON, MOTORS: MOTORS };
   /* v6.5.66 (t612u): the street bench sat right on Kitsune Udon's door step (art + its block), so the door could only be reached from its
@@ -42429,6 +42430,8 @@ function camPan(to, o, done) {
   var NPC = { guests: [], clash: [], tags: [] };
   function crewSync() {
     if (!on() || !inTown()) return; var s = S(), want = CRW(), keys = want.map(function (c) { return c.k; });
+    /* v6.5.67 (Erik t781u / t783u): the guard crews (hotel door, west wall) field 1 guard on Normal; Stronger 2, Strongest 2 + a third in the fight (FFF_HA). The absent second guard counts as down so every flag count / quest chain stays as is. */
+    try { if (!(root.FFF_HA && root.FFF_HA.n && root.FFF_HA.n() > 1)) want.forEach(function (c) { if (/^nq_[cp]\d$/.test(c.k) && !s.f[c.k + '_0'] && !s.f[c.k + '_1']) s.f[c.k + '_1'] = 1; }); } catch (eHA) {}
     for (var j = C2CREW.length - 1; j >= 0; j--) if (/^nq_/.test(C2CREW[j].k) && keys.indexOf(C2CREW[j].k) < 0) C2CREW.splice(j, 1);
     want.forEach(function (c) { if (!C2CREW.some(function (x) { return x.k === c.k; })) C2CREW.push(c);
       c.ids.forEach(function (id, i) { var key = c.k + '_' + i; if (s.f[key] || (W.dgF || []).some(function (o) { return o.key === key; })) return; var f = g38tSpawn(c, id, i, key); f.c2v2 = 1; f.nq = 1; try { c2v2Street(c, f, i, 0); } catch (eS) {} if (c.face) try { f.s.flip = Math.cos(f.fa) < -0.1; waddle(f.s, 0, f.fa); } catch (eW) {} }); });
@@ -42436,8 +42439,8 @@ function camPan(to, o, done) {
     if (qOn('west') || qDone('west')) for (var b = C2CREW.length - 1; b >= 0; b--) { var ck = C2CREW[b].k; if (ck === 'p_x2_hus' || (ck === 'p_x2_pnk' && qOn('west'))) { C2CREW.splice(b, 1); (W.dgF || []).forEach(function (o) { if (o.crew === ck && o.s && o.s.el) { o.s.el.remove(); o.gone = 1; } }); W.dgF = (W.dgF || []).filter(function (o) { return o.crew !== ck; }); } }
     if (nailsRun()) for (var p = C2CREW.length - 1; p >= 0; p--) if (C2CREW[p].k === 'p_hus_post') C2CREW.splice(p, 1);
     /* guests at the hotel door */
-    NPC.guests.forEach(kill); NPC.guests = [];
-    if (qOn('cold')) HOTEL.forEach(function (p, i) { if (s.f['nq_c' + i + '_0'] && s.f['nq_c' + i + '_1']) return; var g = npc(['npc_courier', 'npc_attendant', 'npc_clerk'][i], p[0], 978, -Math.PI / 2); g.nqGuest = i; NPC.guests.push(g); });
+    NPC.guests = NPC.guests.filter(function (q) { if (q.nqKeep && qOn('cold') && q.el && q.el.parentNode) return true; kill(q); return false; }); /* a woman whose crew just went down stays until she has said her thanks (the re-sync after the fight used to remove her first) */
+    if (qOn('cold')) HOTEL.forEach(function (p, i) { if (NPC.guests.some(function (q) { return q.nqGuest === i; })) return; if (s.f['nq_c' + i + '_0'] && s.f['nq_c' + i + '_1']) return; var g = npc(['npc_courier', 'npc_attendant', 'npc_clerk'][i], p[0], 978, -Math.PI / 2); g.nqGuest = i; NPC.guests.push(g); });
     /* the clash: three Hustlers waiting at the south end */
     NPC.clash.forEach(kill); NPC.clash = [];
     if (qOn('west') && stg('west') === 'clash') { if (xDown()) { if (!XC.won) whenFree(clashWon); } else for (var c = 0; c < 3; c++) NPC.clash.push(npc(H, 1740 + c * 46, 2550 + (c % 2) * 12, -Math.PI / 2)); }
@@ -42578,12 +42581,12 @@ function camPan(to, o, done) {
         qClose('paint'); won().wall = 1; sv(); wallPaint(); sting('wall', function () { ginko('Q4', 'used-book'); qOpen('door'); try { qBanner('NEW JOB', Q.door.n, Q.door.giver); } catch (e) {} }); }); }
   function nqBack(win, c) {
     var s = S(); if (!win) { if (c.nqk === 'nq_d' || c.nqk === 'nq_x') whenFree(function () { beatReset(true); }); return; } (c.dgks || []).forEach(function (k) { if (/^nq_/.test(k)) s.f[k] = 1; }); sv();
-    var k = c.nqk; ev('world:nq:won:' + k);
+    var k = c.nqk; if (/^nq_c\d$/.test(k)) NPC.guests.forEach(function (q) { if (q.nqGuest === +k.slice(4)) q.nqKeep = 1; }); ev('world:nq:won:' + k);
     if (k === 'nq_w1' && crewDown(k)) whenFree(function () { setStg('west', 'w2'); crewSync(); say([['aoi', 'Second push coming up the street. Three this time.']]); });
     if (k === 'nq_w2' && crewDown(k)) whenFree(function () { setStg('west', 'clash'); crewSync(); say([['aoi', 'His heavies are at the south end. Flip said he\u2019d bring two.']]); });
-    if (/^nq_c\d$/.test(k) && crewDown(k)) whenFree(function () { var n = crewsDown('nq_c'), i = +k.slice(4), g = NPC.guests.filter(function (q) { return q.nqGuest === i; })[0]; if (n <= (stg('cold') | 0)) return; setStg('cold', n);
-      if (g) { talk([[g.nqid, ['Th-thank you. I just wanted my key.', 'They wanted a \u201cdoor fee.\u201d For a hotel door!', 'I\u2019ll tell the desk who helped.'][i]]], function () { move(g, [[HOTEL_DOOR.at[0], 900], [HOTEL_DOOR.at[0], 850]], 120, function () { kill(g); }); }); }
-      if (n >= 3) later(400, function () { whenFree(function () { qStep('cold', 1); say([['aoi', 'Door\u2019s clear. Let\u2019s hear the front desk.']]); }); }); });
+    if (/^nq_c\d$/.test(k) && crewDown(k)) whenFree(function () { var n = crewsDown('nq_c'), i = +k.slice(4), g = NPC.guests.filter(function (q) { return q.nqGuest === i; })[0]; var TX = NS().thx || (NS().thx = {}); if (TX[i]) return; TX[i] = 1; if (n > (stg('cold') | 0)) setStg('cold', n); else sv(); /* once per woman: the repair pass can step the stage first, which used to swallow her thanks (and the last one's send-off) */
+      if (g) { talk([[g.nqid, ['Th-thank you. I just wanted my key.', 'They wanted a \u201cdoor fee.\u201d For a hotel door!', 'I\u2019ll tell the desk who helped.'][i]]].concat(n >= 3 ? [[g.nqid, 'They came out of that hotel. The clerk is still in there, alone at the front desk.'], [g.nqid, 'Please, go in and check on her. I\u2019ll run ahead and say you\u2019re coming.']] : n === 2 ? [[g.nqid, 'One more crew left, at the far end. They\u2019re all watching the street.']] : [[g.nqid, 'There are more of them down the row. They\u2019re watching the street, not their backs.']]), function () { move(g, [[HOTEL_DOOR.at[0], 900], [HOTEL_DOOR.at[0], 850]], 120, function () { kill(g); }); }); }
+      if (n >= 3) later(400, function () { whenFree(function () { qStep('cold', 1); say([['aoi', 'Door\u2019s clear, but the clerk is still inside. Let\u2019s go check on her.']]); }); }); });
     if (/^nq_p\d$/.test(k) && crewDown(k)) whenFree(function () { var n = crewsDown('nq_p'); if (n <= (stg('paint') | 0)) return; setStg('paint', n); var tg = WALLC['tag' + k.slice(4)]; if (tg && tg.parentNode) tg.remove();
       if (n < 3) { say([['aoi', n === 1 ? 'Paint\u2019s still wet. Two more crews.' : 'One more crew. South end of the wall.']]); return; }
       paintFin(); });
@@ -42689,7 +42692,9 @@ function camPan(to, o, done) {
   function doorBeat() {
     if (DM) return; var r = W.ryo, a = W.aoi; DM = {}; lockIn(true); ev('world:nq:door');
     var bg = window.c2DoorGuard && window.c2DoorGuard('sento'); if (bg && bg.el) bg.el.style.visibility = 'hidden';
-    DM.k = npc('c2_doorman', 330, 884, Math.PI / 2); DM.g = [npc(H, 284, 906, Math.PI / 2), npc(H, 376, 906, Math.PI / 2)];
+    /* v6.5.67 (Erik t803u): Kaneda and both guards were inside; all three come out of the doorway together (the lone door guard stays hidden outside until now, FFF_HA) */
+    DM.k = npc('c2_doorman', 330, 848, Math.PI / 2); DM.g = [npc(H, 300, 846, Math.PI / 2), npc(H, 360, 846, Math.PI / 2)];
+    move(DM.g[0], [[284, 906]], 96, function () { face(DM.g[0], r.x, r.y); }); move(DM.g[1], [[376, 906]], 96, function () { face(DM.g[1], r.x, r.y); });
     move(DM.k, [[330, 918]], 90, function () { face(DM.k, r.x, r.y); lockIn(false);
       W.dlg = true; W.bentS = DM.k ? { id: 'c2_doorman', s: DM.k } : null;
       bossEnt('c2_doorman', typeof pv === 'function' ? pv(VO.door) : VO.door, function () { W.dlg = false; /* v6.5.63: first meeting = MGS arrival */
@@ -58769,8 +58774,14 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function town() { try { return typeof chN === 'function' && chN() === 2 && typeof c2Room === 'function' && c2Room() === 'town'; } catch (e) { return false; } }
   function live(o) { return !!(o && o.s && o.s.el && o.s.el.parentNode && !o.gone && !o.downed && !(o.stun > 0) && (W.dgF || []).indexOf(o) >= 0); }
   function gangFoe(f) { return !!(f && f.c2 && f.crew && f.s && town() && !f.g39ally && !/^(lm_|gaunt_|g39bk)/.test(String(f.crew)) && !/^(mb|c2_boss)/.test(String(f.id || '')) && !SCRIPTED.test(String(f.crew))); }
+  /* v6.5.67 (Erik t781u / t783u): the pull size follows the Difficulty setting through FFF_HA.n(): Normal 1 man, Stronger 2, Strongest 3 */
+  function pullN() { try { return (root.FFF_HA && root.FFF_HA.n) ? root.FFF_HA.n() : 2; } catch (e) { return 2; } }
+  function mates(f, R) { var k = pullN() - 1, L = []; if (k <= 0 || !f || !f.s) return L;
+    (W.dgF || []).forEach(function (o) { if (o === f || !live(o) || o.crew !== f.crew || o.g39ally) return; var d = Math.hypot(o.s.x - f.s.x, o.s.y - f.s.y); if (d < (R || 260)) L.push([d, o]); });
+    L.sort(function (a, b) { return a[0] - b[0]; }); return L.slice(0, k).map(function (x) { return x[1]; }); }
   function mate(f, R) { var best = null, bd = R || 260; if (!f || !f.s) return null;
     (W.dgF || []).forEach(function (o) { if (o === f || !live(o) || o.crew !== f.crew || o.g39ally) return; var d = Math.hypot(o.s.x - f.s.x, o.s.y - f.s.y); if (d < bd) { bd = d; best = o; } }); return best; }
+  HP.mates = mates;
   HP.mate = mate;
   /* ---------------- 1) two at a time ---------------- */
   var hpQ = null;
@@ -58778,9 +58789,9 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var fx0 = ambFx; ambFx = function (side) { var r = fx0.apply(this, arguments);
     try { var q = hpQ; if (r && r.ko && q && gangFoe(q) && (QK.test(String(q.crew)) || mate(q))) { r = { k: side === 'back' ? SNK.back.even : SNK.front.ko }; ev('world:hp:noko:' + q.key); } } catch (e) {} return r; };
   var np0 = noticedPack; noticedPack = function (p) { var g = np0.apply(this, arguments);
-    try { if (gangFoe(p) && W.ambOn && W.ambOn.q === p) { var m = mate(p); g = [p].concat(m ? [m] : []); if (m && m.s && m.s.el) m.s.el.style.visibility = 'hidden'; ev('world:hp:pull:amb:' + p.crew + ':' + g.length); } } catch (e) {} return g; };
+    try { if (gangFoe(p) && W.ambOn && W.ambOn.q === p) { var ms = mates(p); g = [p].concat(ms); ms.forEach(function (m) { if (m && m.s && m.s.el) m.s.el.style.visibility = 'hidden'; }); ev('world:hp:pull:amb:' + p.crew + ':' + g.length); } } catch (e) {} return g; };
   var capF = null;
-  var mn0 = c2v2Men; c2v2Men = function (k) { var L = mn0.apply(this, arguments); try { if (capF && k === capF.crew) { var m = mate(capF); L = [capF].concat(m ? [m] : []); } } catch (e) {} return L; };
+  var mn0 = c2v2Men; c2v2Men = function (k) { var L = mn0.apply(this, arguments); try { if (capF && k === capF.crew) { L = [capF].concat(mates(capF)); } } catch (e) {} return L; };
   var go0 = c2v2Go; c2v2Go = function (f, why) { var p = capF; capF = gangFoe(f) ? f : null; try { var r = go0.apply(this, arguments); if (capF && r) ev('world:hp:pull:go:' + f.crew + ':' + why); return r; } finally { capF = p; } };
   /* ---------------- 2) they turn ---------------- */
   var TURN = { R: 125, OUT: 200, T: 0.8 }; HP.TURN = TURN;
@@ -58871,6 +58882,82 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   } catch (eH) { try { ev('world:hp:err:init:' + (eH && eH.message)); } catch (e2) {} }
 })(window);
 /* @@FFF_HP_END */
+/* @@FFF_HA_BEGIN */
+/* v6.5.67 FFF_HA: one shared enemy-count rule for every scripted Chapter 2 fight, plus the hotel ambush design (Erik t781u / t783u).
+ *  - Count by Difficulty (ST.set.foeStr): Weaker / Normal = 1 enemy, Stronger = 2, Strongest = 3. HA.n() is the one source; HA.fit() sizes an id list.
+ *  - How it reaches the fights (all through wrappers, no new loops):
+ *      1. the pull (FFF_HP, hp.js): an engagement takes the man you hit + the nearest N-1 men of his crew (street crews, base door groups, patrols,
+ *         turf crews, west street, Wagashi, hotel door, west wall);
+ *      2. fight(): any Ch2 gang fight (not a boss, spar, lesson or Club Kitsune fight, named lieutenants are never touched) whose group is not N men
+ *         is cut to N (extra men who are on the street stay there for the next fight; scripted stand-in men are dropped) or, for a crew / event of 2+,
+ *         filled to N (a 2-man crew on Strongest = 3). The round-3 "join in" extra is dropped: the count is exactly N;
+ *      3. the guard crews (hotel door, west wall) field 1 guard on Normal (crewSync in the NQ module pre-marks the absent second guard as down).
+ *  - Ambush (hotel door / west wall guards): a hit from behind (outside the guard's notice cone, the existing ambSide test) also gives the free first
+ *    turn ("Drop on them"); the guards turn from the front (FFF_HP turnTick) and never pull each other; Aoi says it once (replaces the "walk up to take it" line there).
+ *  - Kaneda's door trio (Erik t803u): an engagement of the doorman + 2 guards is never trimmed (a named lieutenant is in the group, so the count rule does not touch it: both
+ *    guards are always there). It had 6 HP each because a 3-man group with no ctx.toughHp / mini gets Ch1's GROUP3_HP = 6: ctx.hpFoes now sets Kaneda to 40 (lieutenant L5 on the GGD-140 table, like
+ *    Ch2's Kaji / Sada lieutenants) and the guards by the HPC table (HA does not write door HP). The lone base door guard of Kitsune-no-Yu stays hidden while the wall / door quests run (he is part of the trio).
+ * Wraps only; the hint rides c2Frame at 1 Hz (no new rAF / interval). */
+(function (root) {
+  try {
+  if (typeof c2S !== 'function' || typeof fight !== 'function' || typeof G38T === 'undefined' || typeof ambFx !== 'function') { try { ev('world:ha:skip'); } catch (e0) {} return; }
+  var HA = root.FFF_HA = { v: 1, trimmed: 0, padded: 0, last: null, back: null };
+  function town() { try { return typeof chN === 'function' && chN() === 2 && typeof c2Room === 'function' && c2Room() === 'town'; } catch (e) { return false; } }
+  function foeKey() { var u = root.FFF_UI; return (u && u.ST && u.ST.set && u.ST.set.foeStr) || 'normal'; }
+  HA.n = function () { var k = foeKey(); return k === 'max' ? 3 : k === 'strong' ? 2 : 1; };
+  HA.fit = function (ids) { ids = (ids || []).slice(); var n = HA.n(); if (!ids.length) return ids; if (ids.length > n) return ids.slice(0, n); while (ids.length < n) ids.push(ids[ids.length - 1]); return ids; };
+  /* the scripted gang fights this rule covers: Ch2 world fights of plain gang men only (a named lieutenant / boss in the group = untouched) */
+  var NOCTX = ['c2spar', 'matspar', 'c2lesson', 'c2boss', 'c2lm', 'c2sparr'];
+  function isGen(id) { return !!(G38T.FAC && G38T.FAC[id]); }
+  function liveKey(k) { return (W.dgF || []).some(function (o) { return o && o.key === k && o.s && o.s.el && o.s.el.parentNode; }); }
+  function covered(grp, boss, ctx) {
+    if (boss || !ctx || ctx.dg !== 'c2' || !grp || !grp.length || !town()) return false;
+    for (var i = 0; i < NOCTX.length; i++) if (ctx[NOCTX[i]]) return false;
+    if (Object.keys(ctx).some(function (k) { return /^ck/.test(k); })) return false;
+    return grp.every(isGen); }
+  HA.covered = covered;
+  function crewTotal(ctx, g) { var c = null, k = String(ctx.dgk || '').replace(/_\d+$/, ''); try { c = typeof c2Crew === 'function' ? c2Crew(k) : null; } catch (e) {} return c && c.ids ? c.ids.length : g.length; }
+  /* ---- the count: fight() ---- */
+  var f0 = fight;
+  fight = function (grp, boss, ctx) {
+    try { if (covered(grp, boss, ctx)) {
+      var n = HA.n(), g = grp.slice(), was = g.length, ks = (ctx.dgks || (ctx.dgk ? [ctx.dgk] : [])).slice();
+      if (g.length > n) {
+        g = g.slice(0, n); ctx.dgks = ks.filter(function (k, i) { return i < n || !liveKey(k); }); /* men still standing on the street stay for the next fight; stand-in men go */
+        if (ctx.c2pos) ctx.c2pos = ctx.c2pos.slice(0, n); HA.trimmed++; }
+      else if (g.length < n && g.length >= 2 && crewTotal(ctx, g) < n) { while (g.length < n) g.push(g[g.length - 1]); HA.padded++; }
+      if (g.length !== was) ev('world:ha:count:' + (ctx.dgk || '?') + ':' + was + '>' + g.length);
+      if (ctx.joinIn && isGen(ctx.joinIn.id)) { delete ctx.joinIn; ev('world:ha:nojoin:' + (ctx.dgk || '?')); }
+      var gk = String(ctx.dgk || '').replace(/_\d+$/, '');
+      if (/^nq_[cp]\d$/.test(gk) && HA.back && performance.now() - HA.back.t < 9000 && HA.back.crew === gk) { ctx.freeOpen = 1; HA.back = null; ev('world:ha:backopen:' + gk); }
+      HA.last = { n: g.length, from: was, dgk: ctx.dgk || null };
+      grp = g; } } catch (e) { try { ev('world:ha:err:fight:' + (e && e.message)); } catch (e1) {} }
+    return f0.apply(this, [grp, boss, ctx].concat([].slice.call(arguments, 3))); };
+  /* ---- the ambush: a hit from behind a hotel / wall guard gets the free first turn ---- */
+  var hq = null, as0 = ambStrike; ambStrike = function (q) { var p = hq; hq = q; try { return as0.apply(this, arguments); } finally { hq = p; } };
+  var fx0 = ambFx; ambFx = function (side) { var r = fx0.apply(this, arguments);
+    try { var q = hq; if (q && side === 'back' && q.crew && /^nq_[cp]\d$/.test(String(q.crew))) { HA.back = { t: performance.now(), crew: q.crew }; ev('world:ha:back:' + q.key); } } catch (e) {} return r; };
+  /* ---- the one-time hint (replaces the QS "walk up to take it" line for the guard crews) ---- */
+  var HINT = [['aoi', 'They\u2019re all watching the street. Come at them from behind, along the wall, and the first hit is ours.'], ['aoi', 'Walk up from the front and they turn around. Keep your distance between crews.']];
+  var cm0 = typeof comment === 'function' ? comment : null;
+  if (cm0) comment = function (lines) { try {
+      var s = lines && lines[0] && lines[0][1], r = W.ryo;
+      if (typeof s === 'string' && /holding the corner/.test(s) && r && (W.dgF || []).some(function (f) { return f && /^nq_[cp]\d$/.test(String(f.crew)) && f.s && Math.hypot(f.s.x - r.x, f.s.y - r.y) < 320; })) {
+        var e = c2S().e || (c2S().e = {}); if (e.haHint) return; e.haHint = 1; try { save(); } catch (e2) {} lines = HINT; ev('world:ha:hint'); } } catch (e) {}
+    return cm0.apply(this, [lines].concat([].slice.call(arguments, 1))); };
+
+  /* Kaneda's door trio HP is owned by FFF_HPC (hpcurve table wins; no HA door HP write). Keep HA.n / HA.fit / the count. */
+  /* ---- the lone Kitsune-no-Yu door guard stays out of sight during the wall / door quests: he is inside with Kaneda until the door scene brings all three out ---- */
+  var gAcc = 0, fr0 = typeof c2Frame === 'function' ? c2Frame : null;
+  if (fr0) c2Frame = function (dt) { var r = fr0.apply(this, arguments);
+    try { gAcc += dt || 0; if (gAcc >= 1) { gAcc = 0; if (town() && W.c2baseGuards && W.c2baseGuards.sento && W.c2baseGuards.sento.el) { var S = c2S(), q = S.q || {}, e = S.e || {};
+        var qa = function (id) { return q[id] != null && q[id] !== 9; };
+        if ((qa('cq2_nq_paint') || qa('cq2_nq_door')) && !e.guardGone_sento && W.c2baseGuards.sento.el.style.visibility !== 'hidden') { W.c2baseGuards.sento.el.style.visibility = 'hidden'; ev('world:ha:guardhide'); } } } } catch (e) {}
+    return r; };
+  ev('world:ha:ready');
+  } catch (eH) { try { ev('world:ha:err:init:' + (eH && eH.message)); } catch (e2) {} }
+})(window);
+/* @@FFF_HA_END */
 /* @@FFF_HR_BEGIN */
 /* v6.5.68 FFF_HR: Kitsune Hotel desk, rent a room, the elevator ride (Erik t781u / t783u).
  *  - the clerk's "..." bubble sits over her head (c2Tags wrap: the Talk tag follows her sprite, not the desk rect)
@@ -59623,9 +59710,9 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     n13_look: [{ x: 770, y: 3374, fa: S_, pose: 'smoke' }, { x: 880, y: 3386, fa: E_, walk: [[880, 3386], [1010, 3386]] }, { x: 1175, y: 3360, fa: E_, pose: 'music' }],
     nq_w1: [{ x: 1712, y: 2150, fa: N_, pose: 'phone' }, { x: 1912, y: 2215, fa: S_, pose: 'smoke' }],
     nq_w2: [{ x: 1674, y: 2330, fa: S_, pose: 'snack' }, { x: 1735, y: 2440, fa: E_, walk: [[1735, 2440], [1850, 2440]] }, { x: 1912, y: 2392, fa: N_, pose: 'music' }],
-    nq_c0: [{ x: 1700, y: 905, fa: S_, pose: 'smoke' }, { x: 1660, y: 1030, fa: W_, pose: 'phone' }],
-    nq_c1: [{ x: 1805, y: 900, fa: S_, pose: 'snack' }, { x: 1960, y: 1025, fa: N_, pose: 'music' }],
-    nq_c2: [{ x: 2075, y: 905, fa: S_, pose: 'smoke' }, { x: 2110, y: 1025, fa: N_, pose: 'snack' }],
+    nq_c0: [{ x: 1690, y: 905, fa: S_, pose: 'smoke' }, { x: 1650, y: 1030, fa: W_, pose: 'phone' }],
+    nq_c1: [{ x: 1890, y: 900, fa: S_, pose: 'snack' }, { x: 2045, y: 1025, fa: N_, pose: 'music' }],
+    nq_c2: [{ x: 2090, y: 905, fa: S_, pose: 'smoke' }, { x: 2125, y: 1025, fa: N_, pose: 'snack' }],
     nq_p0: [{ x: 224, y: 1035, fa: W_, pose: 'phone' }, { x: 440, y: 990, fa: S_, pose: 'smoke' }],
     nq_p1: [{ x: 224, y: 1200, fa: W_, pose: 'music' }, { x: 330, y: 1290, fa: E_, pose: 'snack' }],
     nq_p2: [{ x: 234, y: 1372, fa: S_, pose: 'smoke' }, { x: 450, y: 1330, fa: N_, pose: 'phone' }],
@@ -59706,7 +59793,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (SK.posts.indexOf(f) < 0) SK.posts.push(f); coneDraw(f); ev('world:sk:post:' + f.key + ':' + (p.pose || 'walk')); try { skGhosts(); } catch (eG) {}
   }
   SK.apply = apply;
-  var sp0 = g38tSpawn; g38tSpawn = function (c, id, i) { var f = sp0.apply(this, arguments); try { var p = postOf(c, i); if (f && p && act()) apply(f, p); } catch (e) { ev('world:sk:err:spawn:' + (e && e.message)); } return f; };
+  var sp0 = g38tSpawn; g38tSpawn = function (c, id, i) { try { syncPostN(); } catch (eN) {} var f = sp0.apply(this, arguments); try { var p = postOf(c, i); if (f && p && act()) apply(f, p); } catch (e) { ev('world:sk:err:spawn:' + (e && e.message)); } return f; };
   /* c2v2Street re-runs on crew syncs: put him back on his post without restarting his pose / glance */
   /* c2v2Street first plants a walker on its route offset (west2: 1677,2277, under the Coin Laundry lamp, on top of the snack post). Snap him onto his own path. Also drop leftover .dgfoe sprites that are not a live foe or crew post, when they sit on one. */
   function skOnWalk(s, walk) { for (var i = 0; i < walk.length; i++) { var a = walk[i], b = walk[i + 1] || walk[i], vx = b[0] - a[0], vy = b[1] - a[1], L = vx * vx + vy * vy || 1, t = Math.max(0, Math.min(1, ((s.x - a[0]) * vx + (s.y - a[1]) * vy) / L)); if (Math.hypot(s.x - (a[0] + t * vx), s.y - (a[1] + t * vy)) < 8) return true; } return false; }
@@ -59729,9 +59816,13 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* the post never wakes by itself at touch range: the tick decides (behind = ambush, in front = spotted) */
   var gp0 = gangPeace; gangPeace = function (f) { try { if (f && typeof f === 'object' && f.skPost && !f.skGo) return true; } catch (e) {} return gp0.apply(this, arguments); };
   /* ---- no chain aggro: only that man ---- */
-  var mn0 = c2v2Men; c2v2Men = function (k) { var L = mn0.apply(this, arguments); try { var c = SK.cap; if (c && c.crew === k && c.skPost) { if (L.length !== 1 || L[0] !== c) { SK.solo++; ev('world:sk:solo:go:' + c.key); } return [c]; } } catch (e) {} return L; };
+  function haN() { try { return (root.FFF_HA && root.FFF_HA.n) ? root.FFF_HA.n() : 1; } catch (e) { return 1; } }
+  /* v6567-rc: stealth posts follow HA.n() (Normal 1 / Stronger 2 / Strongest 3); extras are marked down so quest flags stay in step */
+  function syncPostN() { try { var n = haN(), st = c2S(); if (!st || !st.f) return;
+      Object.keys(P).forEach(function (k) { var L = P[k] || []; for (var i = n; i < L.length; i++) { var key = k + '_' + i; if (!st.f[key]) st.f[key] = 1; } }); } catch (e) {} }
+  var mn0 = c2v2Men; c2v2Men = function (k) { var L = mn0.apply(this, arguments); try { var c = SK.cap; if (c && c.crew === k && c.skPost) { var n = haN(); if (L.indexOf(c) < 0) L = [c].concat(L); if (L.length > n) L = L.slice(0, n); ev('world:sk:han:' + c.key + ':' + L.length); return L; } } catch (e) {} return L; };
   var go0 = c2v2Go; c2v2Go = function (f, why) { var p = SK.cap; SK.cap = f && f.skPost ? f : null; try { return go0.apply(this, arguments); } finally { SK.cap = p; } };
-  if (typeof noticedPack === 'function') { var np0 = noticedPack; noticedPack = function (q) { var g = np0.apply(this, arguments); try { if (q && q.skPost && g && g.length > 1) { g.forEach(function (o) { if (o !== q && o.s && o.s.el) o.s.el.style.visibility = ''; }); g = [q]; SK.solo++; ev('world:sk:solo:amb:' + q.key); } } catch (e) {} return g; }; }
+  if (typeof noticedPack === 'function') { var np0 = noticedPack; noticedPack = function (q) { var g = np0.apply(this, arguments); try { if (q && q.skPost && g) { var n = haN(); if (g.indexOf(q) < 0) g = [q].concat(g); if (g.length > n) { g.slice(n).forEach(function (o) { if (o && o.s && o.s.el) o.s.el.style.visibility = ''; }); g = g.slice(0, n); } ev('world:sk:han:amb:' + q.key + ':' + g.length); } } catch (e) {} return g; }; }
   /* ---- spotted: that one man fights head-on ---- */
   function bub(f, t) { try { bubbleOn(f.s, t); } catch (e) {} }
   function spot(f, why) { if (f.skSpot) return; f.skSpot = 1; f.skGoT = now() + 420; SK.spots++; var r = W.ryo; f.skLook = Math.atan2(r.y - f.s.y, r.x - f.s.x);
@@ -59826,10 +59917,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     } catch (e) { return false; }
   };
 
-  /* ---- Aoi's corner hint fits the stealth streets ---- */
-  if (typeof comment === 'function') { var cm0 = comment; comment = function (lines) { try { var s = lines && lines[0] && lines[0][1];
-      if (typeof s === 'string' && /holding the corner/.test(s) && SK.posts.some(live)) { lines = [['aoi', 'They\u2019re not watching their backs. Get behind one and drop him before the next one looks up.']]; ev('world:sk:hint'); } } catch (e) {}
-    return cm0.apply(this, [lines].concat([].slice.call(arguments, 1))); }; }
+  /* corner hint: FFF_HA owns the one “holding the corner” line; do not wrap comment here. */
   /* ---- art: cone, smoke ember + puff, phone + glow, onigiri + konbini bag, earbuds + note. All drawn here, no files. ---- */
   try { var css = document.createElement('style'); css.id = 'skcss'; css.textContent = [
     '.skcone{position:absolute;left:0;top:0;pointer-events:none;z-index:60;transform-origin:50% 50%;transition:transform .32s ease-out,clip-path .32s ease-out}',

@@ -23,8 +23,14 @@
   function town() { try { return typeof chN === 'function' && chN() === 2 && typeof c2Room === 'function' && c2Room() === 'town'; } catch (e) { return false; } }
   function live(o) { return !!(o && o.s && o.s.el && o.s.el.parentNode && !o.gone && !o.downed && !(o.stun > 0) && (W.dgF || []).indexOf(o) >= 0); }
   function gangFoe(f) { return !!(f && f.c2 && f.crew && f.s && town() && !f.g39ally && !/^(lm_|gaunt_|g39bk)/.test(String(f.crew)) && !/^(mb|c2_boss)/.test(String(f.id || '')) && !SCRIPTED.test(String(f.crew))); }
+  /* v6.5.67 (Erik t781u / t783u): the pull size follows the Difficulty setting through FFF_HA.n(): Normal 1 man, Stronger 2, Strongest 3 */
+  function pullN() { try { return (root.FFF_HA && root.FFF_HA.n) ? root.FFF_HA.n() : 2; } catch (e) { return 2; } }
+  function mates(f, R) { var k = pullN() - 1, L = []; if (k <= 0 || !f || !f.s) return L;
+    (W.dgF || []).forEach(function (o) { if (o === f || !live(o) || o.crew !== f.crew || o.g39ally) return; var d = Math.hypot(o.s.x - f.s.x, o.s.y - f.s.y); if (d < (R || 260)) L.push([d, o]); });
+    L.sort(function (a, b) { return a[0] - b[0]; }); return L.slice(0, k).map(function (x) { return x[1]; }); }
   function mate(f, R) { var best = null, bd = R || 260; if (!f || !f.s) return null;
     (W.dgF || []).forEach(function (o) { if (o === f || !live(o) || o.crew !== f.crew || o.g39ally) return; var d = Math.hypot(o.s.x - f.s.x, o.s.y - f.s.y); if (d < bd) { bd = d; best = o; } }); return best; }
+  HP.mates = mates;
   HP.mate = mate;
   /* ---------------- 1) two at a time ---------------- */
   var hpQ = null;
@@ -32,9 +38,9 @@
   var fx0 = ambFx; ambFx = function (side) { var r = fx0.apply(this, arguments);
     try { var q = hpQ; if (r && r.ko && q && gangFoe(q) && (QK.test(String(q.crew)) || mate(q))) { r = { k: side === 'back' ? SNK.back.even : SNK.front.ko }; ev('world:hp:noko:' + q.key); } } catch (e) {} return r; };
   var np0 = noticedPack; noticedPack = function (p) { var g = np0.apply(this, arguments);
-    try { if (gangFoe(p) && W.ambOn && W.ambOn.q === p) { var m = mate(p); g = [p].concat(m ? [m] : []); if (m && m.s && m.s.el) m.s.el.style.visibility = 'hidden'; ev('world:hp:pull:amb:' + p.crew + ':' + g.length); } } catch (e) {} return g; };
+    try { if (gangFoe(p) && W.ambOn && W.ambOn.q === p) { var ms = mates(p); g = [p].concat(ms); ms.forEach(function (m) { if (m && m.s && m.s.el) m.s.el.style.visibility = 'hidden'; }); ev('world:hp:pull:amb:' + p.crew + ':' + g.length); } } catch (e) {} return g; };
   var capF = null;
-  var mn0 = c2v2Men; c2v2Men = function (k) { var L = mn0.apply(this, arguments); try { if (capF && k === capF.crew) { var m = mate(capF); L = [capF].concat(m ? [m] : []); } } catch (e) {} return L; };
+  var mn0 = c2v2Men; c2v2Men = function (k) { var L = mn0.apply(this, arguments); try { if (capF && k === capF.crew) { L = [capF].concat(mates(capF)); } } catch (e) {} return L; };
   var go0 = c2v2Go; c2v2Go = function (f, why) { var p = capF; capF = gangFoe(f) ? f : null; try { var r = go0.apply(this, arguments); if (capF && r) ev('world:hp:pull:go:' + f.crew + ':' + why); return r; } finally { capF = p; } };
   /* ---------------- 2) they turn ---------------- */
   var TURN = { R: 125, OUT: 200, T: 0.8 }; HP.TURN = TURN;

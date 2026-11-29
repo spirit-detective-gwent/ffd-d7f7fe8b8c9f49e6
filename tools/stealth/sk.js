@@ -20,9 +20,9 @@
     n13_look: [{ x: 770, y: 3374, fa: S_, pose: 'smoke' }, { x: 880, y: 3386, fa: E_, walk: [[880, 3386], [1010, 3386]] }, { x: 1175, y: 3360, fa: E_, pose: 'music' }],
     nq_w1: [{ x: 1712, y: 2150, fa: N_, pose: 'phone' }, { x: 1912, y: 2215, fa: S_, pose: 'smoke' }],
     nq_w2: [{ x: 1674, y: 2330, fa: S_, pose: 'snack' }, { x: 1735, y: 2440, fa: E_, walk: [[1735, 2440], [1850, 2440]] }, { x: 1912, y: 2392, fa: N_, pose: 'music' }],
-    nq_c0: [{ x: 1700, y: 905, fa: S_, pose: 'smoke' }, { x: 1660, y: 1030, fa: W_, pose: 'phone' }],
-    nq_c1: [{ x: 1805, y: 900, fa: S_, pose: 'snack' }, { x: 1960, y: 1025, fa: N_, pose: 'music' }],
-    nq_c2: [{ x: 2075, y: 905, fa: S_, pose: 'smoke' }, { x: 2110, y: 1025, fa: N_, pose: 'snack' }],
+    nq_c0: [{ x: 1690, y: 905, fa: S_, pose: 'smoke' }, { x: 1650, y: 1030, fa: W_, pose: 'phone' }],
+    nq_c1: [{ x: 1890, y: 900, fa: S_, pose: 'snack' }, { x: 2045, y: 1025, fa: N_, pose: 'music' }],
+    nq_c2: [{ x: 2090, y: 905, fa: S_, pose: 'smoke' }, { x: 2125, y: 1025, fa: N_, pose: 'snack' }],
     nq_p0: [{ x: 224, y: 1035, fa: W_, pose: 'phone' }, { x: 440, y: 990, fa: S_, pose: 'smoke' }],
     nq_p1: [{ x: 224, y: 1200, fa: W_, pose: 'music' }, { x: 330, y: 1290, fa: E_, pose: 'snack' }],
     nq_p2: [{ x: 234, y: 1372, fa: S_, pose: 'smoke' }, { x: 450, y: 1330, fa: N_, pose: 'phone' }],
@@ -103,7 +103,7 @@
     if (SK.posts.indexOf(f) < 0) SK.posts.push(f); coneDraw(f); ev('world:sk:post:' + f.key + ':' + (p.pose || 'walk')); try { skGhosts(); } catch (eG) {}
   }
   SK.apply = apply;
-  var sp0 = g38tSpawn; g38tSpawn = function (c, id, i) { var f = sp0.apply(this, arguments); try { var p = postOf(c, i); if (f && p && act()) apply(f, p); } catch (e) { ev('world:sk:err:spawn:' + (e && e.message)); } return f; };
+  var sp0 = g38tSpawn; g38tSpawn = function (c, id, i) { try { syncPostN(); } catch (eN) {} var f = sp0.apply(this, arguments); try { var p = postOf(c, i); if (f && p && act()) apply(f, p); } catch (e) { ev('world:sk:err:spawn:' + (e && e.message)); } return f; };
   /* c2v2Street re-runs on crew syncs: put him back on his post without restarting his pose / glance */
   /* c2v2Street first plants a walker on its route offset (west2: 1677,2277, under the Coin Laundry lamp, on top of the snack post). Snap him onto his own path. Also drop leftover .dgfoe sprites that are not a live foe or crew post, when they sit on one. */
   function skOnWalk(s, walk) { for (var i = 0; i < walk.length; i++) { var a = walk[i], b = walk[i + 1] || walk[i], vx = b[0] - a[0], vy = b[1] - a[1], L = vx * vx + vy * vy || 1, t = Math.max(0, Math.min(1, ((s.x - a[0]) * vx + (s.y - a[1]) * vy) / L)); if (Math.hypot(s.x - (a[0] + t * vx), s.y - (a[1] + t * vy)) < 8) return true; } return false; }
@@ -126,9 +126,13 @@
   /* the post never wakes by itself at touch range: the tick decides (behind = ambush, in front = spotted) */
   var gp0 = gangPeace; gangPeace = function (f) { try { if (f && typeof f === 'object' && f.skPost && !f.skGo) return true; } catch (e) {} return gp0.apply(this, arguments); };
   /* ---- no chain aggro: only that man ---- */
-  var mn0 = c2v2Men; c2v2Men = function (k) { var L = mn0.apply(this, arguments); try { var c = SK.cap; if (c && c.crew === k && c.skPost) { if (L.length !== 1 || L[0] !== c) { SK.solo++; ev('world:sk:solo:go:' + c.key); } return [c]; } } catch (e) {} return L; };
+  function haN() { try { return (root.FFF_HA && root.FFF_HA.n) ? root.FFF_HA.n() : 1; } catch (e) { return 1; } }
+  /* v6567-rc: stealth posts follow HA.n() (Normal 1 / Stronger 2 / Strongest 3); extras are marked down so quest flags stay in step */
+  function syncPostN() { try { var n = haN(), st = c2S(); if (!st || !st.f) return;
+      Object.keys(P).forEach(function (k) { var L = P[k] || []; for (var i = n; i < L.length; i++) { var key = k + '_' + i; if (!st.f[key]) st.f[key] = 1; } }); } catch (e) {} }
+  var mn0 = c2v2Men; c2v2Men = function (k) { var L = mn0.apply(this, arguments); try { var c = SK.cap; if (c && c.crew === k && c.skPost) { var n = haN(); if (L.indexOf(c) < 0) L = [c].concat(L); if (L.length > n) L = L.slice(0, n); ev('world:sk:han:' + c.key + ':' + L.length); return L; } } catch (e) {} return L; };
   var go0 = c2v2Go; c2v2Go = function (f, why) { var p = SK.cap; SK.cap = f && f.skPost ? f : null; try { return go0.apply(this, arguments); } finally { SK.cap = p; } };
-  if (typeof noticedPack === 'function') { var np0 = noticedPack; noticedPack = function (q) { var g = np0.apply(this, arguments); try { if (q && q.skPost && g && g.length > 1) { g.forEach(function (o) { if (o !== q && o.s && o.s.el) o.s.el.style.visibility = ''; }); g = [q]; SK.solo++; ev('world:sk:solo:amb:' + q.key); } } catch (e) {} return g; }; }
+  if (typeof noticedPack === 'function') { var np0 = noticedPack; noticedPack = function (q) { var g = np0.apply(this, arguments); try { if (q && q.skPost && g) { var n = haN(); if (g.indexOf(q) < 0) g = [q].concat(g); if (g.length > n) { g.slice(n).forEach(function (o) { if (o && o.s && o.s.el) o.s.el.style.visibility = ''; }); g = g.slice(0, n); } ev('world:sk:han:amb:' + q.key + ':' + g.length); } } catch (e) {} return g; }; }
   /* ---- spotted: that one man fights head-on ---- */
   function bub(f, t) { try { bubbleOn(f.s, t); } catch (e) {} }
   function spot(f, why) { if (f.skSpot) return; f.skSpot = 1; f.skGoT = now() + 420; SK.spots++; var r = W.ryo; f.skLook = Math.atan2(r.y - f.s.y, r.x - f.s.x);
@@ -223,10 +227,7 @@
     } catch (e) { return false; }
   };
 
-  /* ---- Aoi's corner hint fits the stealth streets ---- */
-  if (typeof comment === 'function') { var cm0 = comment; comment = function (lines) { try { var s = lines && lines[0] && lines[0][1];
-      if (typeof s === 'string' && /holding the corner/.test(s) && SK.posts.some(live)) { lines = [['aoi', 'They\u2019re not watching their backs. Get behind one and drop him before the next one looks up.']]; ev('world:sk:hint'); } } catch (e) {}
-    return cm0.apply(this, [lines].concat([].slice.call(arguments, 1))); }; }
+  /* corner hint: FFF_HA owns the one “holding the corner” line; do not wrap comment here. */
   /* ---- art: cone, smoke ember + puff, phone + glow, onigiri + konbini bag, earbuds + note. All drawn here, no files. ---- */
   try { var css = document.createElement('style'); css.id = 'skcss'; css.textContent = [
     '.skcone{position:absolute;left:0;top:0;pointer-events:none;z-index:60;transform-origin:50% 50%;transition:transform .32s ease-out,clip-path .32s ease-out}',

@@ -34,7 +34,10 @@ async def boot(g, extra, x, y):
     pg = g.pg
     await pg.touchscreen.tap(195, 420); await pg.evaluate("WORLD_API.enter(true)"); await g.wait(1500); await g.skipall()
     await g.ev("root.FFF_NO_TUT=1"); await pg.evaluate("WORLD_API.c2Begin(true)"); await g.wait(2500); await g.skipall(); await g.hush()
-    await g.ev(HOOK); await g.ev(SETUP % extra); await g.go('town', x, y, 0); await g.wait(1500)
+    await g.ev(HOOK)
+    foe = os.environ.get('HP_FOE', 'strong')  # hotelambush: men per fight = 1 / 2 / 3 by Difficulty; these checks are the two-man pull (Stronger)
+    await g.ev("SAVE.foeStr=%r; FFF_UI.ST.set.foeStr=%r; localStorage.setItem('fff_set', JSON.stringify(FFF_UI.ST.set)); 1" % (foe, foe))
+    await g.ev(SETUP % extra); await g.go('town', x, y, 0); await g.wait(1500)
     await g.ev("try{FFF_NQ.chainRepair(); FFF_NQ.crewSync()}catch(e){}"); await g.wait(1500); await g.hush()
 async def wait_battle(g, n0, tries=30):
     for i in range(tries):
@@ -200,7 +203,7 @@ async def sec_repair(fx):
     async with h.Game(out=OUT) as g:
         await g.load_fixture(fx); await g.ev(HOOK)
         s = await g.ev("[Object.keys(c2S().f).filter(function(k){return /^nq_c/.test(k)}).sort().join(','), (W.dgF||[]).filter(function(o){return /^nq_c/.test(o.crew)}).map(function(o){return o.key}).join(','), FFF_NQ.stg('cold'), JSON.stringify(SAVE.crewDown||{}), (FFF_QS.count?JSON.stringify(FFF_QS.count('cq2_nq_cold')):'')]")
-        ok('repair: the two beaten crews are down again (c1, c2) and off the street (%s)' % s, s[0] == 'nq_c1_0,nq_c1_1,nq_c2_0,nq_c2_1' and s[1] == 'nq_c0_0,nq_c0_1' and s[2] == 2 and 'nq_' not in s[3], s)
+        ok('repair: the two beaten crews are down again (c1, c2) and off the street (%s)' % s, s[0] in ('nq_c1_0,nq_c1_1,nq_c2_0,nq_c2_1', 'nq_c0_1,nq_c1_0,nq_c1_1,nq_c2_0,nq_c2_1') and s[1] in ('nq_c0_0,nq_c0_1', 'nq_c0_0') and s[2] == 2  # Normal (the fixture's Difficulty): one guard per station, the absent second guard is pre-flagged by hotelambush and 'nq_' not in s[3], s)
         lk = json.loads(await g.ev(LOCK)); hud = await g.ev(HUD)
         ok('repair: loads unlocked (%s %s)' % (lk, hud), not (lk['busy'] or lk['cut'] or lk['dlg']) and all(hud.values()), [lk, hud])
         await g.shot('repair_loaded', hush=False)
