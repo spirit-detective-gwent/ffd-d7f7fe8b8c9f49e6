@@ -1,0 +1,164 @@
+PASS A names: bully1 and bully1g are "Hothead"
+PASS A titles kept: bully1 "Possessed Delinquent"
+PASS A names: bully2 and bully2g are "Bruiser"
+PASS A titles kept: bully2 "Possessed Delinquent"
+PASS A names: bully3 and bully3g are "Sukeban"
+PASS A titles kept: bully3 "Possessed Delinquent"
+PASS A names: bully4 and bully4g are "Shun"
+PASS A titles kept: bully4 "Possessed Delinquent"
+PASS A Ch2 name: c2_punk and c2_punkg are "Punk Brawler"
+PASS A Ch2 title kept: c2_punk
+PASS A Ch2 name: c2_hustler and c2_hustlerg are "Hustler Runner"
+PASS A Ch2 title kept: c2_hustler
+PASS A Ch2 name: c2_suit and c2_suitg are "Syndicate Enforcer"
+PASS A Ch2 title kept: c2_suit
+PASS A Ch2 name: c2_boso and c2_bosog are "Bōsōzoku Raider"
+PASS A Ch2 title kept: c2_boso
+PASS A deck bully1 holds the signature card
+PASS A deck bully1: attack per cycle 19 (was 19), 10 cards (was 10)
+PASS A bully1 hp unchanged
+PASS A bully1 dbl unchanged
+PASS A bully1 dblSp unchanged
+PASS A bully1 vox unchanged
+PASS A bully1 title unchanged
+PASS A bully1 school unchanged
+PASS A weak deck bully1g unchanged (hp 8, poke/shove/block)
+PASS A deck bully2 holds the signature card
+PASS A deck bully2: attack per cycle 19 (was 19), 10 cards (was 10)
+PASS A bully2 hp unchanged
+PASS A bully2 dbl unchanged
+PASS A bully2 dblSp unchanged
+PASS A bully2 vox unchanged
+PASS A bully2 title unchanged
+PASS A bully2 school unchanged
+PASS A weak deck bully2g unchanged (hp 8, poke/shove/block)
+PASS A deck bully3 holds the signature card
+PASS A deck bully3: attack per cycle 19 (was 19), 10 cards (was 10)
+PASS A bully3 hp unchanged
+PASS A bully3 dbl unchanged
+PASS A bully3 dblSp unchanged
+PASS A bully3 vox unchanged
+PASS A bully3 title unchanged
+PASS A bully3 school unchanged
+PASS A weak deck bully3g unchanged (hp 8, poke/shove/block)
+PASS A deck bully4 holds the signature card
+PASS A deck bully4: attack per cycle 19 (was 19), 10 cards (was 10)
+PASS A bully4 hp unchanged
+PASS A bully4 dbl unchanged
+PASS A bully4 dblSp unchanged
+PASS A bully4 vox unchanged
+PASS A bully4 title unchanged
+PASS A bully4 school unchanged
+PASS A weak deck bully4g unchanged (hp 8, poke/shove/block)
+PASS A Ch2 deck c2_punk unchanged
+PASS A Ch2 deck c2_hustler unchanged
+PASS A Ch2 deck c2_suit unchanged
+PASS A Ch2 deck c2_boso unchanged
+PASS A outdoor packs (OUT_DECK 1-5) unchanged
+PASS A b_taunt / b_gang: effects, numbers and DEFAULT art unchanged (outdoor lv5 packs keep them)
+PASS A Taunt wears Hothead art, Gang Up wears Sukeban art (artBy)
+PASS A Haymaker: plain single-hit Attack 4, bully2 art, no extra mechanics
+PASS A Double Jab: 2 damage x 2 hits via the multi-hit rule, bully4 art
+PASS A card count: +Haymaker and Double Jab (Write-Up from v6568-saeki may also be present)
+PASS A grep: zero old generic names in index.html (whitelist: named Big Daigo, jackets, Pompadour Rise)
+PASS A grep: zero old generic names in tools/**/*.py|js
+PASS A 2e63b0c is in this repo (opening-tutorial baseline)
+PASS A opening tutorial foes are Tanaka Kenji / Mori Kenta / Kimura Goro (Possessed Student)
+PASS A 2e63b0c tutorial titles kept
+PASS A tutorial HP + decks unchanged from live 2e63b0c
+PASS A tutorial foes use their student models
+PASS A KN_ART / KN_NM are the three students
+PASS A Ryo still says Tanaka in the opening
+PASS A grep: no leftover "Sukeban Rika" in index.html
+PASS A the 3 jackets (shop items) kept their names
+PASS B bully1 one cycle of the real deck: 19 attack damage on a naked Ryo, 10 cards
+PASS B bully2 one cycle of the real deck: 19 attack damage on a naked Ryo, 10 cards
+PASS B bully3 one cycle of the real deck: 19 attack damage on a naked Ryo, 10 cards
+PASS B bully4 one cycle of the real deck: 19 attack damage on a naked Ryo, 10 cards
+PASS B Haymaker plays as "Haymaker: 4 damage"
+PASS B Double Jab hits 2 x 2 (4 total) and the log says so
+PASS B Taunt: log says next hit -2, sets the cut
+PASS B Taunt: the next hit (Street Jab 3) lands as 1, log "Taunt: hit -2"; the one after is not cut
+PASS B Gang Up alone is a plain 2; with 2 allies it hits 4 (+1 each) and logs "+2 (allies)"; a dead ally does not count
+PASS B bully1: 40 sample battles run clean, foe played Taunt 32 times, both sides win some
+PASS B bully2: 40 sample battles run clean, foe played Haymaker 41 times, both sides win some
+PASS B bully3: 40 sample battles run clean, foe played Gang Up 26 times, both sides win some
+PASS B bully4: 40 sample battles run clean, foe played Double Jab 43 times, both sides win some
+PASS B sample logs: Haymaker "4 damage"
+PASS B sample logs: Taunt "next hit -2"
+PASS B sample logs: Double Jab names the card
+PASS B sample logs: Gang Up names the card
+PASS C heavy labels: Grounds Bruiser / Hall Bruiser / Library Bruiser; "Big Daigo" only for the periodicals fight; Ch2 keeps the record name "Bruiser"
+PASS C periodicals scene: every bully2 line carries nm "Big Daigo"; nurse-office bully2 lines do not
+PASS C scene speaker for a bully2 line {nm:"Big Daigo"} shows "Big Daigo"
+PASS C scene speaker for a bully2 line {} shows "Bruiser"
+PASS C battle: bully1 shows "Hothead"
+PASS C battle: bully1 screen has no old generic name
+shot /tmp/er_enemyid/battle_bully1.png
+PASS C battle: bully2 shows "Grounds Bruiser"
+PASS C battle: bully2 screen has no old generic name
+shot /tmp/er_enemyid/battle_bully2.png
+PASS C battle: bully3 shows "Sukeban"
+PASS C battle: bully3 screen has no old generic name
+shot /tmp/er_enemyid/battle_bully3.png
+PASS C battle: bully4 shows "Shun"
+PASS C battle: bully4 screen has no old generic name
+shot /tmp/er_enemyid/battle_bully4.png
+PASS C Taunt: the card in the foe's hand wears bully1 art ['bully1', 50, 8, 1.15]
+PASS C Taunt: card shown in battle with its text ['The foe’s next hit does 2 less.', 'TAUNT', '−2']
+shot /tmp/er_enemyid/card_b_taunt.png
+   log bully1 ["Guard Crack: 5 damage, guard broken","Taunt: next hit −2 · new hand, +10 spirit"]
+PASS C Taunt: battle log names the card
+PASS C Haymaker: the card in the foe's hand wears bully2 art ['bully2', 50, 12, 1.15]
+PASS C Haymaker: card shown in battle with its text ['Deal 4.', 'ATTACK 4']
+shot /tmp/er_enemyid/card_b_haymaker.png
+   log bully2 ["Guard Crack: 5 damage, guard broken","Haymaker: 4 damage · new hand, +10 spirit"]
+PASS C Haymaker: battle log names the card
+PASS C Gang Up: the card in the foe's hand wears bully3 art ['bully3', 56, 8, 1.15]
+PASS C Gang Up: card shown in battle with its text ['Deal 2.', '+1 for each ally still standing.', 'ATTACK 2']
+shot /tmp/er_enemyid/card_b_gang.png
+   log bully3 ["Knuckle Crack: 2 damage","Gang Up: 2 damage · new hand, +10 spirit"]
+PASS C Gang Up: battle log names the card
+PASS C Double Jab: the card in the foe's hand wears bully4 art ['bully4', 50, 8, 1.15]
+PASS C Double Jab: card shown in battle with its text ['Deal 2, 2 times.', 'ATTACK 2×2']
+shot /tmp/er_enemyid/card_b_dbljab.png
+   log bully4 ["Guard Crack: 3 damage","Double Jab: 4 damage · new hand, +10 spirit"]
+PASS C Double Jab: battle log names the card
+shot /tmp/er_enemyid/cards_sheet.png
+PASS C card sheet rendered 4 cards
+PASS C no page errors (battle)
+PASS C codex bully1: entry "Hothead" (Delinquent), blurb "next hit does 2 less", Cards: line lists Taunt
+PASS C codex bully1: no old name
+   codex bully1 -> Hothead / Shield. Comes in with Guard up and Cover Up gives him Guard 3: crack it with Pierce. The hothead build. Taunts first: your next hit does 2 less, so make it count. Not Ishida Kenta, the library student
+shot /tmp/er_enemyid/codex_bully1.png
+PASS C codex bully2: entry "Bruiser" (Delinquent), blurb "4-damage", Cards: line lists Haymaker
+PASS C codex bully2: no old name
+   codex bully2 -> Bruiser / Shield. Comes in with Guard up and Cover Up gives him Guard 3: crack it with Pierce. The bruiser build. Slow and heavy: Haymaker is one plain 4-damage swing. Big Daigo, who keeps the library periodica
+shot /tmp/er_enemyid/codex_bully2.png
+PASS C codex bully3: entry "Sukeban" (Delinquent), blurb "+1 for every friend", Cards: line lists Gang Up
+PASS C codex bully3: no old name
+   codex bully3 -> Sukeban / Attacker. No opening Guard: she swings first and only covers up when hurt. The sukeban build. Fights for the gang: Gang Up hits for 2, +1 for every friend still standing beside her. A girl with a bat 
+shot /tmp/er_enemyid/codex_bully3.png
+PASS C codex bully4: entry "Shun" (Delinquent), blurb "two 2-damage hits", Cards: line lists Double Jab
+PASS C codex bully4: no old name
+   codex bully4 -> Shun / Attacker. No opening Guard: he swings first and only covers up when hurt. The masked build. Fast hands: Double Jab throws two 2-damage hits in a row. A mask on the grounds is this build. A named stude
+shot /tmp/er_enemyid/codex_bully4.png
+PASS C codex c2_punk: entry "Punk Brawler" (Street crew), style blurb "Flurry Rusher", Cards: line present
+PASS C codex c2_punk: no old name
+   codex c2_punk -> Punk Brawler / Spirit-touched from a crack in the street. Yankii in a long tokkōfuku (Murasaki purple — black pomp, or bleached pomp with a red hachimaki — or Leopard black) with 天上天下 down the back. Flurry Rusher: a
+shot /tmp/er_enemyid/codex_c2_punk.png
+PASS C codex c2_hustler: entry "Hustler Runner" (Street crew), style blurb "Flurry Rusher", Cards: line present
+PASS C codex c2_hustler: no old name
+   codex c2_hustler -> Hustler Runner / Kitsune-no-Yu crew: blue happi over a white shirt, 湯 on the back, black slacks. Flurry Rusher: 3×3 low-kick chains, 2×4 flurries, Footwork Bounce to charge spirit. | Aoi-favored: counter the first kic
+shot /tmp/er_enemyid/codex_c2_hustler.png
+PASS C codex c2_suit: entry "Syndicate Enforcer" (Street crew), style blurb "Heavy-Guard Bruiser", Cards: line present
+PASS C codex c2_suit: no old name
+   codex c2_suit -> Syndicate Enforcer / Double-breasted pinstripe, tinted shades, taped knuckles. Heavy-Guard Bruiser: Iron Shell and Bodyguard Brace stack Guard to 6. | Ryo-favored: Pierce cards (Liver Hook, Corner-Post Smash, Guard Breake
+shot /tmp/er_enemyid/codex_c2_suit.png
+PASS C codex c2_boso: entry "Bōsōzoku Raider" (Street crew), style blurb "Heavy-Guard Bruiser", Cards: line present
+PASS C codex c2_boso: no old name
+   codex c2_boso -> Bōsōzoku Raider / Tokkōfuku long coat, pompadour, surgical mask. Heavy-Guard Bruiser: Guard 4–5, then Rev Up (Guard 3, next attack +2) into a 7-damage ram. | Ryo-favored: Pierce him before the rev pays off. Drop: 10% p
+shot /tmp/er_enemyid/codex_c2_boso.png
+PASS C no page errors (codex)
+
+133/133 PASS
