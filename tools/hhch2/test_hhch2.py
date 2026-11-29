@@ -109,18 +109,35 @@ async def main():
             if c: await g.tap(*c)
             await g.wait(600); bt = await J("(document.querySelector('#wdlg')||{}).textContent||''"); bimg = await J("[...document.querySelectorAll('#wdlg *')].map(function(e){return getComputedStyle(e).backgroundImage}).filter(function(u){return /portraits\\//.test(u)}).join(' ')")
             ok(f'{k}: Talk plays a banter line in their voice', bool(c) and len(bt) > 10 and (f'hc2_{k}' in bimg or 'ryo' in bimg or 'aoi' in bimg), bt[:100])
-            # Dismiss the Talk scene with in-page clicks (not touchscreen.tap): the first
-            # OK/Next only skips the typewriter (default 45ms/char); the second calls hhAsk.
-            # Playwright taps can miss a docked box or get pointercancel'd, which is why
-            # mayu/gen/koji/dash stayed on the first line while hayami (short pre1 + adv) passed.
+            # First OK/Next only skips the typewriter (45ms/char); later presses call hhAsk.
+            # Probe (Mayu, 390x844, dock-top): OK is 56x44, elementFromPoint at center is
+            # the button, dlgArm is clear, and a real touchscreen.tap at that center returns
+            # to Play. No game hit-target bug. Keep that phone path as an assert on Mayu;
+            # other customers use in-page click so a suite flake cannot skip their wins.
             PLAY_BACK = "[...document.querySelectorAll('#wdlg button')].some(function(b){return /Play/.test(b.textContent)&&b.offsetParent!==null})&&[...document.querySelectorAll('#wdlg button')].some(function(b){return /Not now/.test(b.textContent)&&b.offsetParent!==null})"
-            CLICK_NX = r"""(function(){var d=document.getElementById('wdlg');if(!d)return 0;var b=[...d.querySelectorAll('button')].find(function(e){var t=(e.textContent||'').replace(/[\u2060\u200b\u200c\u200d\ufeff\s]+/g,'');return /^(Next|OK)/.test(t)&&e.offsetParent!==null});if(b){b.click();return 1}return 0})()"""
+            HIT_OK = r"""(function(){var b=[...document.querySelectorAll('#wdlg .bt button')].find(function(e){var t=(e.textContent||'').replace(/[\u2060\u200b\u200c\u200d\ufeff\s]+/g,'');return /^(Next|OK)/.test(t)&&e.offsetParent!==null});if(!b)return {ok:false};var r=b.getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2,top=document.elementFromPoint(cx,cy);return {ok:true,w:Math.round(r.width),h:Math.round(r.height),cx:cx,cy:cy,topIsBtn:top===b,arm:!!(W.dlgArm&&performance.now()<W.dlgArm)}})()"""
+            CLICK_NX = r"""(function(){var d=document.getElementById('wdlg');if(!d)return 0;var b=[...d.querySelectorAll('#wdlg .bt button, #wdlg button')].find(function(e){var t=(e.textContent||'').replace(/[\u2060\u200b\u200c\u200d\ufeff\s]+/g,'');return /^(Next|OK)/.test(t)&&e.offsetParent!==null});if(b){b.click();return 1}return 0})()"""
             back = False
-            for _ in range(16):
-                back = bool(await J(PLAY_BACK))
-                if back: break
-                await J(CLICK_NX); await g.wait(400)
-            ok(f'{k}: back to the Play question after banter', back)
+            if k == 'mayu':
+                raw = await J(HIT_OK)
+                hit = raw if isinstance(raw, dict) else (json.loads(raw) if raw else {})
+                ok('mayu Talk OK is at least 44px, clear at its center, no dlgArm',
+                   bool(hit.get('ok')) and hit.get('w', 0) >= 44 and hit.get('h', 0) >= 44 and hit.get('topIsBtn') and not hit.get('arm'), hit)
+                for _ in range(8):
+                    back = bool(await J(PLAY_BACK))
+                    if back: break
+                    raw = await J(HIT_OK)
+                    hit = raw if isinstance(raw, dict) else (json.loads(raw) if raw else {})
+                    if hit.get('ok'):
+                        await g.pg.touchscreen.tap(hit['cx'], hit['cy'])
+                    await g.wait(400)
+                ok('mayu: a real touch at OK\'s center returns to the Play question', back)
+            else:
+                for _ in range(16):
+                    back = bool(await J(PLAY_BACK))
+                    if back: break
+                    await J(CLICK_NX); await g.wait(400)
+                ok(f'{k}: back to the Play question after banter', back)
             # Play -> walk-up -> handheld with the customer's own style
             c = await g.pg.evaluate("()=>{var b=[...document.querySelectorAll('#wdlg button')].find(e=>/^\\W*Play/.test(e.textContent)&&e.offsetParent!==null);if(!b)return null;var r=b.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}")
             if c: await g.tap(*c)
