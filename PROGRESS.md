@@ -1,3 +1,22 @@
+# v6568-laundry (Coin Laundry room, Rei inside, baskets + laundry shift)
+
+Branch `v6568-laundry` off `v6568-stallfix` (`2207320`), same worktree. Unpublished, no bump, no push.
+
+## Status (WIP)
+- [x] FFF_LN module (`tools/laundry/ln_module.js`, spliced after `C2BG_END` by `tools/laundry/splice.py`, idempotent)
+- [x] Door in the laundry front (town `[1380,2500,1480,2610]`, at `[1430,2640]`), Closed/Enter tag, hand-painted door overlay (noren when open, 準備中 placard before)
+- [x] Room `c2_nq_laundry` painted in-engine (washers, stacked dryers, folding table, baskets, bench, vending machine, counter + coin changer)
+- [x] Rei (npc_stall) inside behind the counter; `SHOPS.yk_west.at = null` (no street spawn), still talk-only / no stock
+- [x] Genji parting line after the Four Corners street talk (c2lReport) + one-time late line for saves past it
+- [x] Baskets 0-3 on the counter (1 at unlock, +1 per 2 FFF_QS streets won after unlock, cap 3), saved in `c2S().e.ln`
+- [x] Laundry shift minigame + pocket-change fold, payout card, Rei rotating lines
+- [x] Hum/thunk loop on AUDIO.st.ctx -> fx bus, only while in the room
+- [ ] test_laundry, test_stallfix update, verify_wired, ch_smoke
+- [ ] perf, media
+
+
+---
+
 # v6568-stallfix (GGD stall vendor on Gym Lane)
 
 Worktree: `/workspace/v6568/stallfix` on `v6568-stallfix`, branched from `v6567-rc` (`b7a09ec`).
