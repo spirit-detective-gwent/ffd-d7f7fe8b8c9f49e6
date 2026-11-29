@@ -16,7 +16,7 @@ def ok(name, cond, info=''):
     print(('PASS ' if cond else 'FAIL ') + name + ('' if cond else '  ' + str(info)[:600]), flush=True)
     if not cond: FAIL.append(name)
 DIFF = [('weak', 1), ('normal', 1), ('strong', 2), ('max', 3)]
-SETDIFF = "FFF_UI.ST.set.foeStr=%r; 1"
+SETDIFF = "SAVE.foeStr=%r; FFF_UI.ST.set.foeStr=%r; localStorage.setItem('fff_set', JSON.stringify(FFF_UI.ST.set)); 1"
 async def boot(g, extra, x, y, foe='normal'):
     await hz.boot(g, extra, x, y, foe=foe)
 async def in_battle(g): return await g.ev("document.getElementById('game').classList.contains('on')")
@@ -42,10 +42,10 @@ async def sec_rule():
     async with h.Game(out=OUT) as g:
         await boot(g, ST['cold'], 1890, 1060)
         for k, n in DIFF:
-            await g.ev(SETDIFF % k); v = await g.ev("FFF_HA.n()"); ok('rule: %s = %d enemy (%s)' % (k, n, v), v == n, v)
-        await g.ev(SETDIFF % 'max'); f = await g.ev("[FFF_HA.fit(['a']), FFF_HA.fit(['a','b']), FFF_HA.fit(['a','b','c','d'])]")
+            await g.ev(SETDIFF % (k, k)); v = await g.ev("FFF_HA.n()"); ok('rule: %s = %d enemy (%s)' % (k, n, v), v == n, v)
+        await g.ev(SETDIFF % ('max', 'max')); f = await g.ev("[FFF_HA.fit(['a']), FFF_HA.fit(['a','b']), FFF_HA.fit(['a','b','c','d'])]")
         ok('rule: fit(): 1 -> 3, 2 -> 3, 4 -> 3 (%s)' % f, f == [['a','a','a'], ['a','b','b'], ['a','b','c']], f)
-        await g.ev(SETDIFF % 'normal'); f = await g.ev("[FFF_HA.fit(['a','b','c']), FFF_HA.fit(['a'])]"); ok('rule: normal fit (%s)' % f, f == [['a'], ['a']], f)
+        await g.ev(SETDIFF % ('normal', 'normal')); f = await g.ev("[FFF_HA.fit(['a','b','c']), FFF_HA.fit(['a'])]"); ok('rule: normal fit (%s)' % f, f == [['a'], ['a']], f)
 
 async def sec_hotel():
     """hotel door: Normal 1 / Stronger 2 / Strongest 3 per guard station; three stations finish the quest at every setting"""
@@ -89,7 +89,7 @@ async def sec_space():
         ok('space: stations 200 px apart (%s, live 140)' % cent, all(abs((cent[i + 1] - cent[i]) - 200) < 4 for i in range(2)), cent)
         ok('space: stations inside the hotel frontage x 1640..2140 (%s)' % P, all(1640 <= x <= 2140 for _, x, _ in P), P)
         # strongest: 3 in the fight, pad men are stand-ins; a guard station's neighbours are never within earshot after the pull
-        await g.ev(SETDIFF % 'normal')
+        await g.ev(SETDIFF % ('normal', 'normal'))
         G = await g.ev("(function(){var m=FFF_NQ.P.HOTEL; return m})()")
         ok('space: marker spots follow the stations (%s)' % G, [p[0] for p in G] == [1690, 1890, 2090], G)
 
