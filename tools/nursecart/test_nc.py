@@ -65,8 +65,8 @@ async def main():
         await ev(pg, "(function(){root.FFF_FAST_KIT=1; n9Cabinet(); root.FFF_FAST_KIT=0; return 1})()")
         await pg.wait_for_timeout(300)
         await ev(pg, "(function(){ W.scGen=(W.scGen|0)+1; intGo('hall'); return 1})()"); await pg.wait_for_timeout(1500)
-        s2 = await ev(pg, "[W.cut, !!W.cutRun, W.ncCut, !!document.querySelector('#wcinb.on'), !!(W.pan&&W.pan.nc), SAVE.sc.dress]")
-        ok('a scene reset / room change mid-walk releases the lock (no softlock)', not s2[0] and not s2[1] and not s2[2] and not s2[3] and not s2[4], s2)
+        s2 = await ev(pg, "[W.cut, !!W.cutRun, W.ncCut, !!document.querySelector('#wcinb.on'), !!(W.pan&&W.pan.nc), SAVE.sc.dress, W.dlg]")
+        ok('a scene reset / room change mid-walk releases the lock (no softlock)', not s2[0] and not s2[1] and not s2[2] and not s2[3] and not s2[4] and not s2[6], s2)
         # 2b. reload-style resume: state 'cine' -> the cart's Craft tag and the station still work
         await ev(pg, CLR); await go_nurse(pg)
         tg = await ev(pg, "tagDefs().some(function(t){return t&&t.act&&t.act.int==='dcart'})")
