@@ -98,4 +98,5 @@ async def main():
             await g.shot('crew_smoke_street', hush=False)
         print('wrote', list(OUT.glob('*.png')))
         print('errs', g.errs[:5])
-asyncio.run(main())
+if __name__ == '__main__':
+    asyncio.run(main())

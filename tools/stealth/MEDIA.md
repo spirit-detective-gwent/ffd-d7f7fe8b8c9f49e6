@@ -28,3 +28,11 @@ All files live in `/workspace/v6568/review_stealth/` (outside the worktree). 4x 
 ## Perf
 - perf_4x.json — final 4x table vs live 2e63b0c
 - perf_4x_pair.json — the waga2 sidewalk retake
+
+## t851u fixes (stack, leans, smoking video)
+- pose_smoke.mp4 — ~5.3 s real-speed overworld smoking idle (hand raise / drag / puff of smoke). 400×500, 30 fps.
+- lean_west.png / lean_west_close.png — taken west street: upright lean against the wall (not diagonal) and the sitting guy, unchanged.
+- lean_door.png / lean_poster.png / lean_poster_close.png — Kitsune-no-Yu door leans face the street, back against the north wall; the Nails-poster lean is upright with his back/shoulder on the sign (not away from it).
+- after_west2.png / pose_snack.png — reshot after the Coin Laundry stack fix: one snack post at the lamp, walker on his path, no merged bodies.
+- after_cold.png / pose_phone.png — hotel phone post moved off the door guest.
+
