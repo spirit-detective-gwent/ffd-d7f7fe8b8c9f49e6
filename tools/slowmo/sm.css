@@ -27,6 +27,15 @@
 .smres{position:fixed;inset:0;z-index:76;display:flex;flex-direction:column;justify-content:flex-end;padding:0 22px 64px;background:linear-gradient(180deg,rgba(0,0,0,0) 0,rgba(0,0,0,.1) 30%,rgba(0,0,0,.62) 52%,rgba(0,0,0,.7));opacity:0;transition:opacity .35s}
 
 .smres.on{opacity:1}
+.smres::before{content:"";position:absolute;inset:0;z-index:-1;background:#07070a;opacity:0;pointer-events:none;transition:opacity .22s ease-in}
+.smres.out::before{opacity:1}.smres.out>*{opacity:0;transition:opacity .16s}.smres.out{pointer-events:none}
+.smres.out.gone{opacity:0;transition:opacity .38s ease-out}
+.smr-s{margin:-6px 0 10px;font:700 13px/1.35 system-ui;color:rgba(255,255,255,.82);text-shadow:0 1px 2px #000}
+.smr-rows{max-height:52vh;overflow-y:auto;overscroll-behavior:contain}
+.smr-r b.smr-sm{font-size:24px}
+.smr-bond .vl.vbond{flex:1;min-width:0;display:block;opacity:1;transform:none;margin:0}
+.smr-bond .vbond .bxp{width:100%;margin:2px 0}
+.smr-bond .vl.vbond>b.drop{display:block;font:700 13px/1.25 system-ui;color:#ddd;margin-bottom:4px}
 .smr-t{margin-bottom:16px;animation:smrt .5s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes smrt{from{opacity:0;transform:translateX(-40px)}}
 .smr-t b{display:inline-block;font:400 clamp(42px,12.5vw,64px)/.95 "Bangers","Arial Black",Impact,system-ui;color:#ffcf40;letter-spacing:2px;-webkit-text-stroke:2px #000;paint-order:stroke fill;text-shadow:4px 5px 0 #000;transform:skewX(-8deg)}

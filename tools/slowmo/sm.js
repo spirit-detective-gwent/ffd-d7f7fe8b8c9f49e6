@@ -1,24 +1,27 @@
-/* v6.5.68 mockup FFF_SM: GTA-style slow-motion KOs and the match-end "last kill" sequence (Erik t890u-t897u). Mockup branch only.
- *  1. Overkill KO (a plain single attack card from the player, not the match's last KO): 3+ past the HP left = a quick dip
- *     (0.5x, 300 ms); 5+ past = huge (0.25x, 550 ms, push-in on the target, white flash, low thump). One slow-mo at a time; never
- *     with a special, a double / combo close-up, House Rules focus, fast-forward. Cooldowns: small 8 s, huge 4 s. A tap cuts it short.
- *  2. Match end: the last card's contact -> near-freeze (0.08x), flash, push-in, letterbox, desaturate, music ducks to silence;
- *     silent hold 700 ms (mini-boss / boss 1100 ms) -> the music hit (K.O. sting) as time ramps back -> knock-back, down pose, wisp;
- *     the enemy's last words as a translucent caption (top band) -> the camera pans to the winner, the scene dims, a slash wipe in
- *     their colour, the pose slides in, the winner's line as a caption (bottom band) -> grade slam + gong + victory music.
- *  3. Results: FFF_SM_RES = 'A' (default: the scorecard, the pose shrinks into the art slot, rows stagger) or 'B' (GTA overlay over the
- *     dimmed frozen final shot: yen / grade tick up, Bond XP, new card, a 48 px Continue).
- *  Time scale = the House Rules focus clock (hrfRamp -> FFF_HRCLK: the figure + backdrop loops) + playbackRate on the running CSS /
- *  WAAPI animations. Transforms, opacity, filter only; no new loops (timeouts + one-shot animations under a token).
- *  Flags: FFF_SM_OFF = 1 turns all of it off; FFF_SM_RES = 'A' | 'B'. */
+/* v6.5.68 FFF_SM: slow-motion overkill KOs and the match-end "last kill" sequence (Erik t894u-t916u).
+ *  1. Overkill KO: a plain single-hit attack card from the player (no combo, no Double / Triple, no special) that knocks an
+ *     enemy out with 3+ damage past the HP it had left = a quick dip (0.5x, 300 ms); 5+ past = huge (0.25x, 550 ms, push-in on
+ *     the target, white flash, low thump). Not on the battle's last KO (that is part 2). One slow-mo at a time: never with a
+ *     special, a double / triple close-up, House Rules focus, fast mode, or in a tutorial fight. Cooldowns: small 8 s,
+ *     huge 4 s (a huge one also restarts the small cooldown). A tap cuts it short. No on-screen text.
+ *  2. Match end (story wins, not tutorial fights or Gouki's endurance / phase-one loops): the last card's contact ->
+ *     near-freeze (0.08x), flash, push-in, letterbox, cool tint, the music ducks to silence; a silent hold -> the K.O. sting
+ *     as time ramps back -> knock-back, down pose, spirit wisp; the enemy's last words as a caption (top band; mini-bosses
+ *     keep their own KO lines) -> push in on the fallen enemy, dim, a slash wipe in the winner's colour, the pose slides in,
+ *     the winner's line as a caption (bottom band) -> grade slam + gong + victory music (the music used to wait for the result).
+ *  3. Results: the GTA-style overlay over the frozen final shot (title, yen / grade / bonuses / Bond XP / new cards / found
+ *     items, Continue). Falls back to the scorecard (the pose shrinks into the art slot, the rows stagger) only where the
+ *     overlay can't stand in for it: the health-item swap prompt, and the first wave of a two-wave fight (its result chains
+ *     straight into ROUND 2).
+ *  Time scale = the House Rules focus clock (hrfRamp -> FFF_HRCLK: the figure + backdrop loops) + playbackRate on the running
+ *  CSS / WAAPI animations. Transforms and opacity only; no new loops (timeouts + one-shot animations under a token).
+ *  FFF_SM_OFF = 1 turns all of it off (the old ending plays). */
 (function () {
   try {
   var SM = root.FFF_SM = { v: 1, lock: 0, cdS: 0, cdH: 0, fz: null, tok: 0, last: null, n: { small: 0, huge: 0, fin: 0 } };
   function off() { return !!root.FFF_SM_OFF; }
   function KK() { return root.FFF_KO_K != null ? Math.max(0.05, root.FFF_KO_K) : 1; }
-  function camOk() { if (root.FFF_SM_NOCAM) return false; try { return cuStackOK() && !wispRM(); } catch (e) { return true; } }
-  function resMode() { var m = root.FFF_SM_RES; if (!m) { try { m = localStorage.getItem('fff_sm_res'); } catch (e) {} } return m === 'B' ? 'B' : 'A'; }
-  SM.resMode = resMode;
+  function camOk() { try { return cuStackOK() && !wispRM(); } catch (e) { return true; } }
   /* ---------- time scale ---------- */
   var RATE = 1;
   function animsNow() { var a = []; try { a = $('#game').getAnimations({ subtree: true }); } catch (e) {} document.querySelectorAll('.sparks,.kopose,.koshadow,.smfx').forEach(function (n) { try { a = a.concat(n.getAnimations({ subtree: true })); } catch (e) {} }); return a; }
@@ -59,7 +62,7 @@
     var sp = c.querySelector('span'), W8 = root.WORLD_API || {}, tw = null; return { el: c, type: function (done) { sp.textContent = line; if (W8.typewrite) tw = W8.typewrite(sp, done); else { done && done(); } return tw; }, set: function () { sp.textContent = line; } }; }
   function capsOff() { ['smCapE', 'smCapP'].forEach(function (id) { var c = document.getElementById(id); if (c) { c.classList.remove('on'); setTimeout(function () { c.remove(); }, 400); } }); }
   SM.clear = function () { SM.tok++; SM.fz = null; SM.lock = 0; try { camOut(0); } catch (e) {} var g = $('#game'); if (g) g.classList.remove('smdesat', 'smdim', 'smfrz', 'smcam'); var sh = $('#smShade'); if (sh) sh.remove(); lb(false); capsOff();
-    if (RATE !== 1) { try { hrfRamp(1, 1); } catch (e) {} cssRate(1); } try { cuMusic(false); } catch (e) {} untap(); var w = $('#smWipe'); if (w) w.remove(); var o = $('#smRes'); if (o) o.remove(); document.body.classList.remove('smon'); };
+    if (RATE !== 1) { try { hrfRamp(1, 1); } catch (e) {} cssRate(1); } try { cuMusic(false); } catch (e) {} untap(); var w = $('#smWipe'); if (w) w.remove(); var o = $('#smRes'); if (o) { o.id = ''; if (o.classList.contains('out')) { o.classList.add('gone'); setTimeout(function () { o.remove(); }, 420); } else o.remove(); } document.body.classList.remove('smon'); };
   /* ---------- tap to cut short ---------- */
   var TAP = null;
   function untap() { if (TAP) { document.removeEventListener('pointerdown', TAP, true); TAP = null; } }
@@ -69,8 +72,11 @@
   /* ---------- overkill ---------- */
   function koHit(fx) { var V = ST.view, hp = V && V[1] ? V[1].hp : null; if (hp == null || hp <= 0) return null;
     for (var i = 0; i < fx.ev.length; i++) { var e = fx.ev[i]; if (e.t === 'hit' && e.side === 1 && e.n > 0) { if (hp - e.n <= 0) return { ok: e.n - hp, n: e.n, hp: hp }; hp -= e.n; } } return null; }
-  function plain(fx) { return fx && fx.si === 0 && fx.card && fx.card.t === 'atk' && !fx.combo && !fx.parts && !fx.sig && !fx.dbl && !fx.sigEnd && !fx.noHurt; }
-  function busy() { return !!(CU.on || CF.st || HRF.on || ST.ff || (ST.set && ST.set.fast) || SM.lock); }
+  function plain(fx) { return fx && fx.si === 0 && fx.card && fx.card.t === 'atk' && (fx.card.hits || 1) === 1 && !fx.combo && !fx.parts && !fx.sig && !fx.dbl && !fx.sigEnd && !fx.noHurt; }
+  function busy() { return !!(CU.on || CF.st || HRF.on || ST.ff || (ST.set && ST.set.fast) || SM.lock || (ST.story && ST.story.tut)); }
+  /* the last-kill sequence: story wins that end on the victory cinematic (not tutorial fights, not Gouki's revival loops) */
+  function finOk() { var st = ST.story, c = (st && st.ctx) || {}; return !!(st && !st.tut && root.FFF_NO_VC == null && !c.gkLoop && c.gkPhase !== 1); }
+  SM.finOk = finOk;
   SM.tier = function (ok) { return ok >= 5 ? 'huge' : ok >= 3 ? 'small' : null; };
   function okRun(t, k) { var tok = ++SM.tok, now = performance.now(), F = ctr(sideEl(1).querySelector('.fbody')); SM.lock = 1; SM.n[t]++; SM.last = { t: t, ok: k.ok, at: Date.now() };
     ev('sm:ok:' + t + ':' + k.ok);
@@ -92,8 +98,8 @@
   var _ip = impactPhase;
   impactPhase = function (fx, after) {
     var k = null, fin = false, t = null;
-    try { if (!off() && fx && fx.ev) { var b = ST.b; fin = !!(b && b.over && b.winner === 0 && ST.story && !ST.story.tut && root.FFF_NO_VC == null && fx.si === 0);
-        if (plain(fx) && !busy()) { k = koHit(fx); if (k && root.FFF_SM_FORCE != null) k.ok = +root.FFF_SM_FORCE; }
+    try { if (!off() && fx && fx.ev) { var b = ST.b; fin = !!(b && b.over && b.winner === 0 && finOk() && fx.si === 0);
+        if (plain(fx) && !busy()) k = koHit(fx);
         if (!fin && k) { t = SM.tier(k.ok); var now = performance.now(); if (t === 'small' && now < SM.cdS) t = null; if (t === 'huge' && now < SM.cdH) t = null; if (t) ev('sm:ok:go:' + t); else if (k.ok >= 3) ev('sm:ok:cd'); }
         if (fin && plain(fx) && !busy()) { SM.finK = k; }
       } } catch (e) { ev('sm:ip:err'); }
@@ -109,7 +115,7 @@
   /* ---------- match end ---------- */
   var _fs = finishSlow;
   finishSlow = async function (lose) {
-    if (off() || lose !== 1) return _fs.apply(this, arguments);
+    if (off() || lose !== 1 || !finOk()) return _fs.apply(this, arguments);
     var g = $('#game'), f = sideEl(lose), body = f.querySelector('.fbody') || f, st = ST.story || {}, big = !!(st.boss || st.mini), rs = body.getBoundingClientRect(), r = unz(rs), K = KK();
     if (st.ctx && st.ctx.gkFin) { try { if (root.DBL && root.DBL.release) root.DBL.release(); } catch (eRel) {} try { body.style.opacity = '0'; } catch (eB) {} }
     var dur = (big ? KO_MS.full : KO_MS.short) * K, dir = -1, kid = ST.foe, key = koKey(kid);
@@ -133,9 +139,9 @@
     setTimeout(function () { if (tok === SM.tok) spiritWisp(rr, big, st.boss ? 'boss' : st.mini ? 'mini' : 'bully'); }, Math.round(kb * 0.72));
     setTimeout(function () { if (tok === SM.tok) showP(0); }, Math.round(kb * 0.72));
     if (seq.length > 1) setTimeout(function () { if (tok === SM.tok) showP(1); }, Math.round(dur * 0.62));
-    /* the enemy's last words, top band (mini-bosses have their own line; others a short groan, placeholder text for review) */
-    var say = (st.mini && st.koLine) ? st.koLine : SM.groan(kid), nm = ((CH[kid] && CH[kid].name) || '').split(' ')[0] || 'Thug';
-    var ce = null; setTimeout(function () { if (tok !== SM.tok) return; ce = cap('smCapE', nm, say, '#ff6b6b', true); ce.type(function () {}); ev('sm:cap:enemy'); }, Math.round(kb * 0.6));
+    /* the enemy's last words, top band (mini-bosses keep their own KO line; a spar with a friend has none) */
+    var say = SM.lastWords(kid, st), nm = (CH[kid] && CH[kid].name) || '';
+    var ce = null; if (say) setTimeout(function () { if (tok !== SM.tok) return; ce = cap('smCapE', nm, say, '#ff6b6b', true); ce.type(function () {}); ev('sm:cap:enemy:' + kid); }, Math.round(kb * 0.6));
     await new Promise(function (res) { var d = false, t = setTimeout(fin, (big ? dur + 600 * K : Math.max(dur, 1900 * K)) + 40); function fin() { if (d) return; d = true; clearTimeout(t); untap();
         try { if (an && an.playState !== 'finished') an.finish(); } catch (eF) {} try { for (var i = poses.length; i < seq.length; i++) showP(i); poses.forEach(function (p, j) { p.classList.add('on'); if (j < poses.length - 1) p.classList.add('out'); }); } catch (eP) {}
         if (ce) ce.set(); res(); }
@@ -143,13 +149,57 @@
     if (!poses.length) body.style.opacity = '0';
     ev('fin:down'); SM.fz = null;
   };
-  var GROAN = ['Ugh\u2026 not\u2026 fair\u2026', 'Who\u2026 are you\u2026', 'My\u2026 teeth\u2026', 'Okay\u2026 okay\u2026 I\u2019m done\u2026', 'Tell\u2026 the boss\u2026'];
-  SM.groan = function (kid) { var i = (SM.gi = ((SM.gi | 0) + 1)) % GROAN.length; return GROAN[i]; };
+  /* last words: per enemy, short and in character (the possessed students come to; the street crews keep their pride; the
+   * dock crews and the Gray Wardens' people lose their faith in the tide / the cure). One of each enemy's lines, never the same
+   * one twice in a row. Mini-bosses with their own KO line (Chapter 1's relay four) use it instead. */
+  var U = '\u2026';
+  var LW = {
+    bully1: ['Hot' + U + ' so hot' + U + ' then nothing' + U, 'Who even' + U + ' are you' + U, 'Keep the' + U + ' lunch money' + U],
+    bully2: ['Hit like' + U + ' a truck' + U, 'My jaw' + U + ' quit on me' + U, 'Big' + U + ' mistake' + U + ' mine' + U],
+    bully3: ['Tch' + U + ' not bad' + U + ' for a boy' + U, 'The voice' + U + ' it' + '\u2019' + 's gone' + U, 'Tell no one' + U + ' a first-year did this' + U],
+    bully4: ['Too fast' + U + ' even for me' + U, 'Where' + U + ' am I' + U, 'I' + '\u2019' + 'll run' + U + ' laps' + U + ' later' + U],
+    tut1: ['Ryo' + U + '? What happened' + U], tut2: ['My head' + U + ' it' + '\u2019' + 's clear' + U], tut3: ['Strings' + U + ' cut' + U],
+    drum: ['One' + U + ' two' + U + ' three' + U + ' f' + U, 'Lost' + U + ' the beat' + U, 'My sticks' + U + ' where' + U],
+    paint: ['Purple' + U + ' everywhere' + U + ' why' + U, 'You smudged' + U + ' everything' + U, 'My hands' + U + ' finally stopped' + U],
+    hall_mon: ['You' + '\u2019' + 're both' + U + ' written up' + U, 'No running' + U + ' no' + U + ' fighting' + U],
+    gouki: ['The doors' + U + ' are yours' + U + ' Kazan' + U, 'Not' + U + ' one step' + U + ' further' + U],
+    mb_field: ['Lane' + U + ' closed' + U], mb_cafe: ['Lunch' + U + ' is over' + U], mb_art: ['Fine' + U + ' off tempo' + U], mb_lib: ['Shh' + U + ' you win' + U],
+    mb_field_j: ['Can' + '\u2019' + 't' + U + ' run' + U + ' anymore' + U], mb_cafe_j: ['Nothing left' + U + ' to eat' + U], mb_art_j: ['The drums' + U + ' stopped' + U], mb_lib_j: ['Archive' + U + ' closed' + U],
+    chinpira1: ['Schoolkids' + U + ' did this' + U + '?', 'My chain' + U + ' my shirt' + U + ' my rep' + U, 'The seal' + U + ' it burns' + U],
+    bouncer: ['You' + '\u2019' + 're on' + U + ' the list now' + U, 'Dress code' + U + ' waived' + U],
+    c2_doorman: ['G' + '\u014d' + 'da' + '\u2019' + 's gonna' + U + ' kill me' + U, 'Members only' + U + ' fine' + U + ' you' + '\u2019' + 're members' + U],
+    c2_punk: ['Wrong side' + U + ' of my face' + U, 'Tracks' + U + ' spinning' + U, 'Tell nobody' + U + ' a kid did this' + U],
+    c2_suit: ['Office' + U + ' closed early' + U, 'The shell' + U + ' cracked' + U, 'Put it' + U + ' on the boss' + '\u2019' + 's tab' + U],
+    c2_boso: ['Don' + '\u2019' + 't touch' + U + ' my bike' + U, 'Bridge is yours' + U + ' tonight' + U, 'Revved' + U + ' out' + U],
+    c2_hustler: ['Toll' + U + ' waived' + U, 'Should' + '\u2019' + 've' + U + ' kept running' + U, 'Keep' + U + ' the change' + U],
+    mb2_arcade: ['Every shutter' + U + ' open' + U + ' happy' + U + '?', 'My nails' + U + ' broke' + U],
+    mb2_game: ['Game' + U + ' over' + U + ' for real' + U, 'New' + U + ' high score' + U],
+    mb2_sento: ['Boiler' + '\u2019' + 's' + U + ' gone cold' + U, 'Bath' + '\u2019' + 's open' + U + ' go' + U],
+    mb2_depot: ['Freight' + '\u2019' + 's late' + U + ' first time' + U, 'Off' + U + ' schedule' + U],
+    c2_boss: ['Wardens' + '\u2019' + ' children' + U + ' after all' + U, 'Long' + U + ' enough' + U],
+    c3_scout: ['Ring the bell' + U + ' for me' + U, 'Net Lane' + '\u2019' + 's' + U + ' free' + U],
+    c3_steve: ['Cargo' + U + ' dropped' + U, 'Heave' + U + ' ho' + U + ' no' + U],
+    c3_smug: ['Nothing' + U + ' to declare' + U, 'Customs' + U + ' got me' + U],
+    c3_mari: ['Tide' + '\u2019' + 's' + U + ' going out' + U, 'Anchor' + U + ' away' + U],
+    c3_acol: ['Preceptor' + U + ' forgive me' + U, 'The litany' + U + ' is empty' + U],
+    mb3_market: ['The hand' + U + ' shakes again' + U + ' good' + U, 'Cold' + U + ' so cold' + U],
+    mb3_pier: ['Manifest' + U + ' closed' + U, 'My number' + U + ' came up' + U],
+    mb3_dock: ['The water' + U + ' decided' + U, 'Sinking' + U + ' finally' + U],
+    c3_boss: ['I taught them' + U + ' to bow' + U + ' and you' + U, 'Centuries' + U + ' gone' + U + ' in a breath' + U]
+  };
+  var LW0 = ['Who' + U + ' are you' + U, 'Not' + U + ' fair' + U, 'I' + '\u2019' + 'm done' + U + ' I' + '\u2019' + 'm done' + U];
+  SM.LW = LW;
+  function lwKey(id) { if (LW[id]) return id; var b = String(id || '').replace(/g$/, ''); return LW[b] ? b : null; }
+  SM.lastWords = function (kid, st) { st = st || {}; var c = st.ctx || {};
+    if (c.c2spar || c.matspar) return ''; /* a friendly spar: no last words */
+    if (st.mini && st.koLine && String(kid).indexOf(st.mini) === 0) return st.koLine;
+    var k = lwKey(kid), L = k ? LW[k] : LW0, last = (SM.lw = SM.lw || {})[k || '_'], i = Math.floor(Math.random() * L.length);
+    if (L.length > 1 && L[i] === last) i = (i + 1) % L.length; SM.lw[k || '_'] = L[i]; return L[i]; };
   /* ---------- victory: hooked once the steps are built ---------- */
   SM.vc = function (o) { if (off()) return; var steps = o.steps, P = o.P, R = o.R, k = o.k, V0 = { };
     var me = o.me, col = me === 'aoi' ? '#7fefff' : '#ffb040', nm = o.duoShow ? 'Ryo + Aoi' : (CH[me].name || '').split(' ')[0];
     var pose = steps.filter(function (s) { return s.k === 'pose'; })[0], grade = steps.filter(function (s) { return s.k === 'grade'; })[0], out = steps.filter(function (s) { return s.k === 'out'; })[0];
-    ev('sm:vc:' + resMode());
+    var why = SM.whyA(o.R); ev('sm:vc:' + (why ? 'A:' + why : 'B'));
     if (pose) { pose.linger = 900; pose.go = function (done) { var tok = SM.tok, g = $('#game'), ce = $('#smCapE');
         /* camera continuity: pan to the winner, dim, slash wipe, the pose slides in */
         var kp = document.querySelector('#game .kopose.on:not(.out)') || sideEl(1).querySelector('.fbody'); camTo(ctr(kp), CAM.z * 1.12, 520, 'cubic-bezier(.3,.6,.2,1)'); /* the player's own figure is not on the board between moves: keep pushing in on the fallen foe */ shade(); g.classList.add('smdim'); if (ce) ce.classList.add('dim');
@@ -160,7 +210,7 @@
         var t1 = setTimeout(function () { c = cap('smCapP', nm, line, col, false); tw = c.type(function () { typed = true; P.classList.add('typed'); done(); }); if (!tw && !typed) { typed = true; done(); } }, 900 * k);
         return function () { clearTimeout(tw0); clearTimeout(t0); clearTimeout(t1); P.classList.add('dark', 'show'); if (!c) { c = cap('smCapP', nm, line, col, false); c.set(); done(); } else if (tw && tw.finish) tw.finish(); else done(); }; }; }
     if (grade) { var g0 = grade.go; grade.go = function (done) { lb(false); var r = g0(done); try { o.vmus(); } catch (e) {} return r; }; }
-    if (resMode() === 'B' && !o.R.querySelector('#rSub .hswap')) return SM.resB(o, steps, out);
+    if (!why) return SM.resB(o, steps, out);
     if (out) { out.go = function (done) { o.reveal(); try { o.vmus(); } catch (e) {} ev('vc:pose:out'); ev('sm:resA');
         var f = P.querySelector('.vpf'), img = P.querySelector('.vpf img'), ra = $('#rArt'); capsOff();
         if (img && ra && f && f.animate && camOk()) { ra.style.backgroundImage = 'url("' + img.src + '")'; ra.classList.add('smart'); var vr = f.getBoundingClientRect(), ar = ra.getBoundingClientRect();
@@ -171,34 +221,70 @@
     $('#result').classList.add('smA');
     steps.forEach(function (s) { if (/^row/.test(s.k)) { s.linger = 140; var g1 = s.go; s.go = function (done) { var r = g1(done); return r; }; } });
   };
-  /* ---------- result option B: GTA-style overlay over the frozen final shot ---------- */
-  SM.resB = function (o, steps, out) { var R = o.R, k = o.k, st = ST.story || {}, sub = $('#rSub');
-    var yen = +((sub.querySelector('.drop u.vn') || {}).textContent || 0), gr = o.gr, bond = sub.querySelector('.vbond'), spot = (o.spot || [])[0], CARDS = E.cards();
-    var extra = [].slice.call(sub.querySelectorAll('.vl .gline')).filter(function (x) { return !/^Grade/.test(x.textContent); }).map(function (x) { return x.textContent; });
+  /* the scorecard stays only where the overlay can't stand in for it */
+  SM.whyA = function (R) { var st = ST.story || {}, c = st.ctx || {};
+    if ((R || document).querySelector('#rSub .hswap')) return 'hswap'; /* the health-item swap prompt needs the scorecard's buttons */
+    if (c.wave && c.wave.n === 1) return 'wave1'; /* round 1 of 2: the scorecard chains straight into ROUND 2 */
+    return ''; };
+  /* ---------- the result overlay: GTA-style, over the frozen final shot ---------- */
+  function txt(n) { return ((n && n.textContent) || '').replace(/\s+/g, ' ').trim(); }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  /* read the scorecard's rows (#rSub, already built by endMatch) into overlay rows, in the same order */
+  SM.rowsOf = function (sub, gr, st) { var CARDS = E.cards(), rows = [], lead = [];
+    [].slice.call(sub.childNodes).forEach(function (n) { if (n.nodeType === 3 || (n.nodeType === 1 && !n.classList.contains('vl'))) lead.push(txt(n)); });
+    [].slice.call(sub.querySelectorAll('.vl')).forEach(function (vl) {
+      if (vl.classList.contains('vbond')) { rows.push({ k: 'bond', el: vl }); return; }
+      var cid = vl.dataset.card;
+      [].slice.call(vl.children).forEach(function (b) { var t = txt(b); if (!t) return;
+        var u = b.querySelector('u.vn');
+        if (u) { var note = t.replace(/^\+\u00a5\s*\d+\s*yen\s*/, '').replace(/^\u00b7\s*/, ''); rows.push({ k: 'yen', n: +u.textContent || 0, note: note }); return; }
+        if (b.classList.contains('gline')) { if (/^Grade /.test(t) && gr) rows.push({ k: 'grade' }); else rows.push({ k: 'txt', l: 'Bonus', t: t }); return; }
+        if (cid && CARDS[cid]) { rows.push({ k: 'card', c: CARDS[cid] }); return; }
+        var m;
+        if ((m = /^NEW SIGNATURE: (.+)$/.exec(t))) rows.push({ k: 'txt', l: 'Signature', t: m[1], big: 1 });
+        else if ((m = /^NEW CARD! (.+)$/.exec(t))) rows.push({ k: 'txt', l: 'New card', t: m[1], big: 1 });
+        else if ((m = /^FOUND: (.+)$/.exec(t))) rows.push({ k: 'txt', l: 'Found', t: m[1] });
+        else if (/Spirit Essence$/.test(t)) rows.push({ k: 'txt', l: 'Essence', t: t.replace(/ Spirit Essence$/, ''), big: 1 });
+        else if (/^\+\d+ HP$/.test(t)) rows.push({ k: 'txt', l: 'Heal', t: t, big: 1 });
+        else if ((m = /^BOND (.+)$/.exec(t))) rows.push({ k: 'txt', l: 'Bond', t: m[1] });
+        else rows.push({ k: 'txt', l: 'Reward', t: t }); }); });
+    return { lead: lead.filter(Boolean).join(' '), rows: rows }; };
+  SM.resB = function (o, steps, out) { var R = o.R, k = o.k, st = ST.story || {}, c = st.ctx || {}, sub = $('#rSub'), gr = o.gr, spot = o.spot || [];
     var keep = steps.filter(function (s) { return s.k === 'pose' || s.k === 'grade'; }); steps.length = 0; keep.forEach(function (s) { steps.push(s); });
     steps.push({ k: 'gta', linger: 60, go: function (done) { ev('sm:resB'); capsOff(); var P = o.P; P.classList.add('out'); setTimeout(function () { P.className = ''; P.innerHTML = ''; }, 420 * k);
-        var ov = mk('div', 'smres'); ov.id = 'smRes'; var title = st.boss || st.mini ? 'BOSS DOWN' : 'STREET CLEARED';
-        var h = '<div class="smr-t"><b>' + title + '</b></div><div class="smr-rows">' +
-          '<div class="smr-r" data-i="0"><span>Yen</span><b class="smr-yen">+\u00a50</b></div>' +
-          (gr ? '<div class="smr-r" data-i="1"><span>Grade</span><b class="smr-g g' + gr.k + '">' + gr.k + '</b><em>' + gr.w + (st.gskip ? '' : ' \u00b7 +' + (st.gbonus | 0) + ' yen') + '</em></div>' : '') +
-          extra.map(function (x, i) { return '<div class="smr-r" data-i="' + (2 + i) + '"><span>Bonus</span><em>' + x + '</em></div>'; }).join('') +
-          (bond ? '<div class="smr-r" data-i="8"><span>Bond</span><div class="smr-bx"><i style="width:' + Math.round(+bond.dataset.f0 * 100) + '%"></i></div><em class="smr-bl">' + bond.dataset.l0 + '</em></div>' : '') +
-          (spot && CARDS[spot] ? '<div class="smr-r smr-card" data-i="9"><span>New card</span><b class="r-' + CARDS[spot].rarity + '">' + CARDS[spot].n + '</b><em>' + (RAR[CARDS[spot].rarity] || '') + '</em></div>' : '') +
-          '</div><button type="button" class="smr-go">Continue \u25b8</button>';
-        ov.innerHTML = h; document.body.appendChild(ov); var gg = $('#game'); shade(); gg.classList.remove('smdim'); gg.classList.add('smfrz'); if (spot) (root.FFF_SPOTTED = root.FFF_SPOTTED || {})[spot] = 1;
+        var R0 = SM.rowsOf(sub, gr, st), title = (c.c2spar || c.matspar) ? 'SPAR WON' : (st.boss || c.c2boss) ? 'BOSS DOWN' : st.mini ? 'SUB-BOSS DOWN' : 'STREET CLEARED';
+        var ov = mk('div', 'smres'); ov.id = 'smRes'; var h = '<div class="smr-t"><b>' + title + '</b></div>' + (R0.lead ? '<p class="smr-s">' + esc(R0.lead) + '</p>' : '') + '<div class="smr-rows">', yen = 0;
+        R0.rows.forEach(function (r, i) {
+          if (r.k === 'yen') { yen = r.n; h += '<div class="smr-r" data-k="yen"><span>Yen</span><b class="smr-yen">+\u00a50</b>' + (r.note ? '<em>' + esc(r.note) + '</em>' : '') + '</div>'; }
+          else if (r.k === 'grade') h += '<div class="smr-r" data-k="grade"><span>Grade</span><b class="smr-g g' + gr.k + '">' + gr.k + '</b><em>' + esc(gr.w) + (st.gskip ? '' : ' \u00b7 +' + (st.gbonus | 0) + ' yen') + '</em></div>';
+          else if (r.k === 'bond') h += '<div class="smr-r smr-bond" data-k="bond" data-i="' + i + '"><span>Bond</span></div>';
+          else if (r.k === 'card') h += '<div class="smr-r smr-card" data-k="card"><span>New card</span><b class="r-' + r.c.rarity + '">' + esc(r.c.n) + '</b><em>' + (RAR[r.c.rarity] || '') + '</em></div>';
+          else h += '<div class="smr-r" data-k="txt"><span>' + r.l + '</span>' + (r.big ? '<b class="smr-sm">' + esc(r.t) + '</b>' : '<em>' + esc(r.t) + '</em>') + '</div>'; });
+        h += '</div><button type="button" class="smr-go">Continue \u25b8</button>';
+        ov.innerHTML = h;
+        /* the Bond row is the scorecard's own XP bar (level-up fill and all), moved over */
+        [].slice.call(ov.querySelectorAll('.smr-bond')).forEach(function (d) { var src = R0.rows[+d.dataset.i].el, cl = src.cloneNode(true); cl.classList.add('in'); d.appendChild(cl); d._row = cl; });
+        document.body.appendChild(ov); var gg = $('#game'); shade(); gg.classList.remove('smdim'); gg.classList.add('smfrz');
+        spot.forEach(function (id) { (root.FFF_SPOTTED = root.FFF_SPOTTED || {})[id] = 1; }); /* the map won't show the won card again (as the spotlight did) */
         requestAnimationFrame(function () { ov.classList.add('on'); }); AU.play('gong', { gain: 0.5, rate: 1.3 });
-        var rows = [].slice.call(ov.querySelectorAll('.smr-r')), ts = [], tk = null, over = false;
-        rows.forEach(function (r0, j) { ts.push(setTimeout(function () { r0.classList.add('in'); AU.play('place', { gain: 0.5, rate: 1 + j * 0.06 });
-          if (r0.querySelector('.smr-yen')) { var y = r0.querySelector('.smr-yen'), t0 = performance.now(), D = Math.min(900, 120 * yen + 200) * k, last = -1;
-            (function tickY() { if (over) return; var p = Math.min(1, (performance.now() - t0) / D), v = Math.round(yen * (1 - Math.pow(1 - p, 2))); if (v !== last) { last = v; y.textContent = '+\u00a5' + v; AU.play('tick', { gain: 0.3, rate: 1 + p * 0.6 }); } if (p < 1) requestAnimationFrame(tickY); else { AU.play('buff', { gain: 0.5 }); } })(); }
-          if (r0.querySelector('.smr-g')) r0.querySelector('.smr-g').classList.add('slam');
-          if (r0.querySelector('.smr-bx')) { var bi = r0.querySelector('.smr-bx i'); setTimeout(function () { bi.style.width = Math.round(+bond.dataset.f1 * 100) + '%'; r0.querySelector('.smr-bl').textContent = bond.dataset.l1; }, 80); }
+        var rows = [].slice.call(ov.querySelectorAll('.smr-r')), ts = [], fills = [], over = false, ended = false;
+        function end() { if (ended) return; ended = true; done(); }
+        rows.forEach(function (r0, j) { ts.push(setTimeout(function () { if (over) return; r0.classList.add('in'); AU.play('place', { gain: 0.5, rate: 1 + j * 0.06 });
+          var y = r0.querySelector('.smr-yen'); if (y) { var t0 = performance.now(), D = Math.min(900, 120 * yen + 200) * k, last = -1;
+            (function tickY() { if (over) return; var p = Math.min(1, (performance.now() - t0) / D), v = Math.round(yen * (1 - Math.pow(1 - p, 2))); if (v !== last) { last = v; y.textContent = '+\u00a5' + v; AU.play('tick', { gain: 0.3, rate: 1 + p * 0.6 }); } if (p < 1) requestAnimationFrame(tickY); else AU.play('buff', { gain: 0.5 }); })(); }
+          var g = r0.querySelector('.smr-g'); if (g) g.classList.add('slam');
+          if (r0._row) fills.push(bondFill(r0._row, k, function () {}));
           if (r0.classList.contains('smr-card')) AU.play('deal', { gain: 0.7 }); }, (350 + j * 260) * k)); });
-        function all() { over = true; ts.forEach(clearTimeout); rows.forEach(function (r0) { r0.classList.add('in'); var y = r0.querySelector('.smr-yen'); if (y) y.textContent = '+\u00a5' + yen; var bi = r0.querySelector('.smr-bx i'); if (bi) { bi.style.width = Math.round(+bond.dataset.f1 * 100) + '%'; r0.querySelector('.smr-bl').textContent = bond.dataset.l1; } }); }
-        ov.querySelector('.smr-go').onclick = function (e) { e.stopPropagation(); all(); ev('sm:resB:go'); leave(); };
+        function all() { if (over) return; over = true; ts.forEach(clearTimeout); fills.forEach(function (f) { try { f(); } catch (e) {} });
+          rows.forEach(function (r0) { r0.classList.add('in'); var y = r0.querySelector('.smr-yen'); if (y) y.textContent = '+\u00a5' + yen; var g = r0.querySelector('.smr-g'); if (g) g.classList.add('slam'); if (r0._row && !fills.length) bondFill(r0._row, 0.01, function () {})(); }); }
+        var go = ov.querySelector('.smr-go');
+        go.onclick = function (e) { e.stopPropagation(); if (ov.classList.contains('out')) return; all(); end(); ev('sm:resB:go');
+          /* through black: the overlay goes opaque first, so the board can't be seen changing under it; it fades off once the map is up */
+          ov.classList.add('out'); AU.play('ui_sel');
+          setTimeout(function () { leave(); setTimeout(function () { if (document.getElementById('smRes') === ov) { ev('sm:resB:stuck'); SM.clear(); } }, 2400); }, 240); };
         ov.onclick = function (e) { if (e.target.closest('button')) return; all(); };
-        var t9 = setTimeout(function () { done(); }, (350 + rows.length * 260 + 600) * k);
-        return function () { clearTimeout(t9); all(); done(); }; } });
+        var t9 = setTimeout(function () { all(); end(); }, (350 + rows.length * 260 + 900) * k);
+        return function () { clearTimeout(t9); all(); end(); }; } });
     o.R.classList.add('smB');
   };
   /* clean-up rides the existing teardown */

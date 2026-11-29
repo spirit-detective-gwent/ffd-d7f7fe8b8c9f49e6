@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""inject the FFF_SM slow-mo mockup into index.html (re-runnable, between markers)."""
+"""inject FFF_SM (v6.5.68 overkill slow-mo + last-kill ending + result overlay) into index.html.
+Re-runnable: the JS / CSS live between @@FFF_SM markers; the three one-line hooks carry their own marker and are skipped once in."""
 import sys
 p = sys.argv[1] if len(sys.argv) > 1 else 'index.html'
 js = open('tools/slowmo/sm.js', encoding='utf-8').read().rstrip('\n')
@@ -21,4 +22,10 @@ OLD = "if (VC === V && !V.music && !V.left && R.classList.contains('on') && !(ST
 NEW = "if (VC === V && !V.music && !V.left && (R.classList.contains('on') || P.classList.contains('on')) /* @@FFF_SM_VMUS: the grade's music call was a no-op (the result screen is not on yet) */ && !(ST.story && ST.story.tut))"
 if '@@FFF_SM_VMUS' not in h:
     assert h.count(OLD) == 1, 'vmus'; h = h.replace(OLD, NEW)
+KOLD = "'.hswap button', "
+KNEW = "'.hswap button', '#smRes.on:not(.out) .smr-go' /* @@FFF_SM_KEY: keyboard / pad Continue on the result overlay */, "
+if '@@FFF_SM_KEY' not in h:
+    assert h.count(KOLD) == 1, 'key'; h = h.replace(KOLD, KNEW)
+for bad in ('FFF_SM_FORCE', 'FFF_SM_NOCAM', 'fff_sm_res', 'FFF_SM_RES'):
+    assert bad not in h, ('mockup hook left in', bad)
 open(p, 'w', encoding='utf-8').write(h); print('ok', len(js), len(css))
