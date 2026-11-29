@@ -1,5 +1,7 @@
 # v6568-hhsp: Shōnen Showdown fighter rework (specials, styles, star perks, renames, unlocks)
 
+**v6568-hhsp2 (Erik t844u / t845u / t846u), on top of this branch:** Masque wears a purple cloth blindfold with knot tails instead of the half-mask (hair cap kept). Ironclad has a sleek fitted cyborg suit (draw-only width `dw` 1.1, stats and `w` 1.35 unchanged; helmet, jaw and red visor untouched). New specials: Kitsune Ascent, Moonfall Heel, Boiler Line; Tenma's up move is the Fox Flip Kick; the Ronin's Iai Counter is a visible forearm-guard stance. Flips and spins: `F.rx` (somersault angle) and `F.spx` (spin squash) are set per tick by the special and are part of the sprite cache key; the sprite path now also carries the hand / foot / head anchors back to the fighter (the Sash Whip and Iai blade FX needed `F.hand`, which the sprite path never set).
+
 Erik t695u / pt699u. Branch `v6568-hhsp`, no version bump. Ids stay `ryo aoi goda nails masa jin`, so saves and mappings keep working.
 
 ## Renames
@@ -9,19 +11,20 @@ Razor Rei → **Masque**, Iron Daimyo → **Ironclad**, Black Comet → **Long F
 All six fighters are playable from the start. `hhS()` migrates any save without `unl.allv` to all six. The "NEW FIGHTER" result line is gone and the quest reward is just the handheld. Idea for later (not built): a **Ch3 unlock**, e.g. alt colours or a seventh fighter.
 
 ## Fighters (styles + unique SPECIAL; tap B = SPECIAL, hold B = the older second special, up = rising move)
-- KAZE TENMA (ALL-ROUNDER): P Jab 4, K Roundhouse 9, SPECIAL Gale Rush 11, hold Fox Fire, up Rising Fox, SUPER Nine-Tail Barrage; chain ppk, HP 100, speed 92
+- KAZE TENMA (ALL-ROUNDER): P Jab 4, K Roundhouse 9, SPECIAL Kitsune Ascent 11, hold Fox Fire, up Fox Flip Kick, SUPER Nine-Tail Barrage; chain ppk, HP 100, speed 92
 - BLUE LOTUS (FAST COMBOS): P Palm 4, K High Kick 8, SPECIAL Lotus Shadow Step 9, hold Ofuda Toss, up Crescent Kick, SUPER Kagura Storm; chain pppk, HP 95, speed 100
 - THE RONIN (COUNTER · REACH): P Long Jab 5, K Push Kick 10, SPECIAL Iai Counter 13, hold Kasa Toss, up Rising Knee, SUPER Shutter Drop; chain pk, HP 110, speed 78
-- MASQUE (LONG POKES · LOW HP): P Needle Jab 5, K Long Kick 9, SPECIAL Crimson Lunge 11, hold Sash Whip, up Moon Rise, SUPER Delinquent’s Honor; chain ppk, HP 88, speed 96
-- IRONCLAD (HEAVY · HARD TO STAGGER): P Iron Jab 6, K Piston Kick 12, SPECIAL Titan Slam 15, hold Rocket Charge, up Hydraulic Lift, SUPER Steam Press; chain pk, HP 118, speed 68
+- MASQUE (LONG POKES · LOW HP): P Needle Jab 5, K Long Kick 9, SPECIAL Moonfall Heel 11, hold Sash Whip, up Moon Rise, SUPER Delinquent’s Honor; chain ppk, HP 88, speed 96
+- IRONCLAD (HEAVY · HARD TO STAGGER): P Iron Jab 6, K Piston Kick 12, SPECIAL Boiler Line 15, hold Rocket Charge, up Hydraulic Lift, SUPER Steam Press; chain pk, HP 118, speed 68
 - LONG FANG (FASTEST · CHAIN TAPS): P Quick Jab 3, K Spin Kick 7, SPECIAL Dragon Flurry 10, hold Neon Palm, up Rising Dragon, SUPER High Score; chain ppppk, HP 96, speed 114
 
 Specials are pose-only animations in the engine (new POSE entries; the blade line shows only during the Iai draw). Each one is hard to interrupt in its own way:
-- **Gale Rush** (Tenma): a fast elbow charge across the screen (a .4 s, 470 px/s). Shrugs off 1 hit; two hits, the second knocks down; stops dead on block (r .46, punishable).
+- **Kitsune Ascent** (Tenma, v6568-hhsp2): untouchable for the first .16 s, a spinning rise wrapped in fox fire (vy 600); one hit (11) that knocks down and also hits jumpers (anti-air). Landing recovery .42 s on a whiff, .36 on a block, .12 on a hit.
+- **Fox Flip Kick** (Tenma's up move, v6568-hhsp2): a low forward somersault (vy 380, 250 px/s, ~120 px) that lands with a straight kick at hip height; knockdown. CPU-only (the player's up is jump).
 - **Lotus Shadow Step** (Lotus): untouchable for .26 s; a low ghost dash through the foe (no push), then a palm.
-- **Iai Counter** (Ronin): a .42 s stance that catches any non-throw, non-super hit, shots included. A catch draws a long blade cut (reach 104, knockdown); no catch still draws a lighter cut.
-- **Crimson Lunge** (Masque): a long lunge (520 px/s, reach 62) that walks through shots and shrugs off 1 hit.
-- **Titan Slam** (Ironclad): an armored wind-up (3 hits), then a slam whose shockwave (reach 92) hits a grounded foe.
+- **Iai Counter** (Ronin): a .42 s guard stance (v6568-hhsp2: front forearm raised as a shield, back hand on the hilt, legs braced low) that catches any non-throw, non-super hit, shots included. A catch: he strikes straight out of the stance, a long draw-cut (reach 104, knockdown); no catch still draws a lighter cut.
+- **Moonfall Heel** (Masque, v6568-hhsp2): a forward spring (vy 560, 175 px/s), one somersault on the way up, leg raised overhead at the top, then the heel drops straight onto the foe with a purple streak. Overhead (`lvl: 'over'`), shrugs off 1 hit, hops over shots. Landing .44 s on a whiff, .32 on a block.
+- **Boiler Line** (Ironclad, v6568-hhsp2): arm cocked back, then a running clothesline (330 px/s for .42 s) with the arm straight out; shrugs off 3 hits until it connects, knocks down. Blocked: stops dead, .56 s recovery (punishable). Whiff: skids to a stop.
 - **Dragon Flurry** (Long Fang): six alternating fists, untouchable for the first .12 s.
 
 Normals: each style has its own punch/kick poses (`sty.pP / kP`), reach (`pR / kR`), speed (`pS / kS / nr`), tempo (`tm`) and chain (`seq`, e.g. Long Fang `ppppk` of weak taps, Ironclad `pk`). It's still one ATTACK button: mash A, jump with up, B for the special.
@@ -35,11 +38,11 @@ Unit steps: dmg +8% normals, +12% specials or super, meter +12%, +1 armor hit, +
 | ★ | KAZE TENMA | BLUE LOTUS | THE RONIN | MASQUE | IRONCLAD | LONG FANG |
 |---|---|---|---|---|---|---|
 | 2 | Fox Spirit: Super bar fills 12% faster | Petal Chain: Combo +1 tap | Long Draw: Punches & kicks reach +6 | Needle Point: Punches & kicks reach +6 | Plating: Flinches 12% less | Dragon Chain: Combo +1 tap |
-| 3 | Gale Guard: Special shrugs off 1 more hit | Shadow Veil: Special untouchable 80 ms longer | Patient Blade: Counter window 120 ms longer | Crimson Veil: Special shrugs off 1 more hit | Titan Core: Special shrugs off 1 more hit | Flurry Guard: Special untouchable 80 ms longer |
+| 3 | Ascent Guard: Special untouchable 80 ms longer | Shadow Veil: Special untouchable 80 ms longer | Patient Blade: Counter window 120 ms longer | Crimson Veil: Special shrugs off 1 more hit | Boiler Core: Special shrugs off 1 more hit | Flurry Guard: Special untouchable 80 ms longer |
 | 4 | Kaze Combo: Punches & kicks +8% damage | Lotus Bloom: Punches & kicks +8% damage | Iai Edge: Specials +12% damage | Duelist: Punches & kicks +8% damage | Piston: Punches & kicks +8% damage | Iron Fist: Punches & kicks +8% damage |
 | 5 | Nine Tails: Super +12% damage | Kagura: Super +12% damage | Shutter: Super +12% damage | Honor: Super +12% damage | Steam Press+: Super +12% damage | High Score+: Super +12% damage |
 | 6 | Tailwind: Walk 3% faster | Quick Feet: Walk 3% faster | Wanderer: Max HP +3% | Footwork: Walk 3% faster | Servo: Walk 3% faster | Light Step: Walk 3% faster |
-| 7 | Fox Fire+: Specials +6% damage | Ofuda+: Specials +6% damage | Calm: Super bar fills 6% faster | Lunge+: Specials +6% damage | Quake: Specials +6% damage | Flurry+: Specials +6% damage |
+| 7 | Fox Fire+: Specials +6% damage | Ofuda+: Specials +6% damage | Calm: Super bar fills 6% faster | Heel+: Specials +6% damage | Quake: Specials +6% damage | Flurry+: Specials +6% damage |
 | 8 | Steady: Max HP +3% | Focus: Super bar fills 6% faster | Long Reach: Punches & kicks reach +3 | Grit: Max HP +3% | Hull: Max HP +3% | Breath: Super bar fills 6% faster |
 | 9 | Spirit Flow: Super bar fills 6% faster | Steady: Max HP +3% | Edge+: Specials +6% damage | Flow: Super bar fills 6% faster | Reactor: Super bar fills 6% faster | Steady: Max HP +3% |
 | 10 | Hero’s Edge: Punches & kicks +4% damage | Blossom: Punches & kicks +4% damage | Ronin’s Path: Punches & kicks +4% damage | Final Point: Punches & kicks +4% damage | Overdrive: Punches & kicks +4% damage | Dragon’s Edge: Punches & kicks +4% damage |
@@ -74,7 +77,7 @@ Already done on this branch (commit 24d5ba6, hhch2 at 9b2c720): 10★ cap and it
 - `tools/hhch2/test_hhch2.py`: 122 / 122
 - `tools/hh/hh_test.py`: 119 / 119
 - `tools/s2/test_shonen.py`: 36 / 36 (smart ladder 18/18/18/18/13 clears, idle loses match 1)
-- `tools/hhsp/smoke_hhsp.py`: all six play, specials fire (gale, shadow, iai, lunge, titan, flurry), all unlocked (`unl.allv`), no page errors
+- `tools/hhsp/smoke_hhsp.py`: all six play, specials fire (ascent, shadow, iai, heel, cline, flurry; v6568-hhsp2 names), all unlocked (`unl.allv`), no page errors
 
 ### Sim (CPU vs CPU, N=1000, seed 12345, sides alternated; combat unchanged by the present-path work)
 - ★1 range 46.9–52.6, all 15 pairs inside 45–55
