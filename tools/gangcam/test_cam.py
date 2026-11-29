@@ -164,8 +164,8 @@ async def main():
     ok("escaped() restores camera", "world:back:escape" in src and src.count("encCamRestore") >= 4)
     ok("run-up cancel restores camera", "W.runUp = false; if (typeof encCamRestore === 'function') encCamRestore(); return false;" in src)
     ok("does not edit libBossCam / bossEnt", "function libBossCam(" in src and "function libBossCamOff(" in src)
-    ok("source exports FFF_ZOOM pinch API", "root.FFF_ZOOM" in src and "function applyCamS" in src and "function visSpawn" in src)
-    ok("pinch is wired on the walking stick pointers", "if (zmDown(e)) return;" in src and "if (zmMove(e)) return;" in src)
+    ok("FFF_ZOOM stub + spawn helpers still exported", "root.FFF_ZOOM" in src and "function applyCamS" in src and "function visSpawn" in src)
+    ok("v6568-nopinch: pinch is no longer wired on the stick pointers", "zmDown(" not in src and "zmMove(" not in src and "zmUp(" not in src and "var ZM =" not in src)
     ok("in-flight restore ease is cancelled on a later skip", "function encCamCancelEase" in src and "W._encCamAn = a;" in src)
 
     h = serve()
@@ -279,88 +279,35 @@ async def main():
         ru2 = await ev(pg, READ)
         ok("run-up cancel eases zoom out", isinstance(ru2, dict) and ru2.get("z", 9) <= 1.05, ru2)
 
-        # two-finger pinch zoom on the walking map
+        # v6568-nopinch: two-finger pinch on the walking map must NOT change the camera
         await ev(pg, BOOT)
         await ev(pg, HUSH)
-        await ev(pg, "(function(){ try{ if(FFF_SCAM&&FFF_SCAM.clear) FFF_SCAM.clear(); }catch(e){} W.dlg=false;W.cut=false;W.busy=false;W.paused=false; if(FFF_ZOOM) FFF_ZOOM.set(1); return 1; })()")
+        await ev(pg, "(function(){ try{ if(FFF_SCAM&&FFF_SCAM.clear) FFF_SCAM.clear(); }catch(e){} W.dlg=false;W.cut=false;W.busy=false;W.paused=false; return 1; })()")
         pinch = await ev(pg, """(function(){
           var v=document.getElementById('wv');
           function fire(type,id,x,y,prim){
             v.dispatchEvent(new PointerEvent(type,{pointerId:id,pointerType:'touch',clientX:x,clientY:y,bubbles:true,cancelable:true,composed:true,isPrimary:!!prim}));
           }
-          var z0=FFF_ZOOM.get();
-          fire('pointerdown',21,200,400,1); fire('pointermove',21,240,460,1); fire('pointerup',21,240,460,1);
-          var afterOne=FFF_ZOOM.get();
-          fire('pointerdown',22,150,400,1); fire('pointerdown',23,250,400,0);
-          fire('pointermove',22,152,406,1); fire('pointermove',23,248,394,0);
-          fire('pointerup',22,152,406,1); fire('pointerup',23,248,394,0);
-          var afterSlop=FFF_ZOOM.get();
+          for (var i=0;i<4;i++) camera(true);
+          var S0=W.S, Sb=W.Sbase;
           fire('pointerdown',24,180,420,1); fire('pointerdown',25,220,420,0);
           fire('pointermove',24,60,420,1); fire('pointermove',25,340,420,0);
-          var mid=FFF_ZOOM.get(), midShow=FFF_ZOOM.show(), S=W.S, Sb=W.Sbase;
+          for (i=0;i<4;i++) camera(true);
+          var Sout=W.S;
           fire('pointerup',24,60,420,1); fire('pointerup',25,340,420,0);
-          return {z0:z0, afterOne:afterOne, afterSlop:afterSlop, mid:mid, midShow:midShow, S:S, Sbase:Sb, locked:FFF_ZOOM.locked(), min:FFF_ZOOM.min, max:FFF_ZOOM.max};
-        })()""")
-        ok("one-finger drag does not zoom", isinstance(pinch, dict) and abs((pinch.get("afterOne") or 0) - (pinch.get("z0") or 1)) < 0.001, pinch)
-        ok("two-finger jitter under the slop does not zoom", isinstance(pinch, dict) and abs((pinch.get("afterSlop") or 0) - (pinch.get("z0") or 1)) < 0.001, pinch)
-        ok("a real two-finger spread zooms out and clamps at ~15%", isinstance(pinch, dict) and 1.14 <= (pinch.get("mid") or 0) <= 1.151, pinch)
-
-        clamp = await ev(pg, """(function(){
-          FFF_ZOOM.set(1);
-          var v=document.getElementById('wv');
-          function fire(type,id,x,y,prim){
-            v.dispatchEvent(new PointerEvent(type,{pointerId:id,pointerType:'touch',clientX:x,clientY:y,bubbles:true,cancelable:true,composed:true,isPrimary:!!prim}));
-          }
           fire('pointerdown',36,80,420,1); fire('pointerdown',37,320,420,0);
           fire('pointermove',36,180,420,1); fire('pointermove',37,220,420,0);
-          var pinchIn=FFF_ZOOM.get();
+          for (i=0;i<4;i++) camera(true);
+          var Sin=W.S;
           fire('pointerup',36,180,420,1); fire('pointerup',37,220,420,0);
-          FFF_ZOOM.set(0.5); var lo=FFF_ZOOM.get();
-          FFF_ZOOM.set(2); var hi=FFF_ZOOM.get();
-          return {pinchIn:pinchIn, lo:lo, hi:hi};
-        })()""")
-        ok("a real two-finger pinch zooms in and clamps at ~15% closer", isinstance(clamp, dict) and 0.849 <= (clamp.get("pinchIn") or 0) <= 0.86, clamp)
-        ok("FFF_ZOOM.set clamps to 0.85..1.15", isinstance(clamp, dict) and abs((clamp.get("lo") or 0)-0.85)<0.001 and abs((clamp.get("hi") or 0)-1.15)<0.001, clamp)
-
-        lock = await ev(pg, """(function(){
+          W.zoom=1.15; W.zoomShow=1.15; for (i=0;i<4;i++) camera(true);
+          var Sleft=W.S;
           FFF_ZOOM.set(1.15);
-          var kept=FFF_ZOOM.get();
-          W.dlg=true;
-          for (var i=0;i<24;i++) camera(true);
-          var show=FFF_ZOOM.show(), S=W.S, Sb=W.Sbase, z=FFF_ZOOM.get(), locked=FFF_ZOOM.locked();
-          var v=document.getElementById('wv');
-          function fire(type,id,x,y,prim){
-            v.dispatchEvent(new PointerEvent(type,{pointerId:id,pointerType:'touch',clientX:x,clientY:y,bubbles:true,cancelable:true,composed:true,isPrimary:!!prim}));
-          }
-          fire('pointerdown',40,180,420,1); fire('pointerdown',41,220,420,0);
-          fire('pointermove',40,60,420,1); fire('pointermove',41,340,420,0);
-          var midDlg=FFF_ZOOM.get();
-          fire('pointerup',40,60,420,1); fire('pointerup',41,340,420,0);
-          W.dlg=false;
-          for (var j=0;j<24;j++) camera(true);
-          var showBack=FFF_ZOOM.show(), zBack=FFF_ZOOM.get();
-          return {kept:kept, show:show, S:S, Sb:Sb, z:z, locked:locked, midDlg:midDlg, showBack:showBack, zBack:zBack};
+          return {S0:S0, Sb:Sb, Sout:Sout, Sin:Sin, Sleft:Sleft, z:FFF_ZOOM.get(), afterSet:W.S, mapT:document.getElementById('wmap')?document.getElementById('wmap').style.transform:''};
         })()""")
-        ok("dialogue/menus lock the camera to default zoom and keep the player's zoom",
-           isinstance(lock, dict) and lock.get("locked") and abs((lock.get("z") or 0)-1.15)<0.001 and abs((lock.get("show") or 0)-1)<0.02 and abs((lock.get("S") or 0)-(lock.get("Sb") or 1))<0.002,
-           lock)
-        ok("pinch is ignored during dialogue", isinstance(lock, dict) and abs((lock.get("midDlg") or 0)-1.15)<0.001, lock)
-        ok("player zoom is restored after dialogue", isinstance(lock, dict) and abs((lock.get("zBack") or 0)-1.15)<0.001 and (lock.get("showBack") or 0) >= 1.10, lock)
-
-        dtap = await ev(pg, """(function(){
-          var v=document.getElementById('wv');
-          function fire(type,id,x,y,prim){
-            v.dispatchEvent(new PointerEvent(type,{pointerId:id,pointerType:'touch',clientX:x,clientY:y,bubbles:true,cancelable:true,composed:true,isPrimary:!!prim}));
-          }
-          FFF_ZOOM.set(1.12);
-          function tap(a,b){
-            fire('pointerdown',a,150,400,1); fire('pointerdown',b,250,400,0);
-            fire('pointerup',a,150,400,1); fire('pointerup',b,250,400,0);
-          }
-          tap(50,51); tap(52,53);
-          return {z:FFF_ZOOM.get()};
-        })()""")
-        ok("two-finger double-tap eases back to default zoom", isinstance(dtap, dict) and abs((dtap.get("z") or 0)-1)<0.001, dtap)
+        ok("two-finger spread does not zoom the walking map", isinstance(pinch, dict) and abs(pinch.get("Sout", 0) - pinch.get("Sb", 1)) < 1e-6 and abs(pinch.get("S0", 0) - pinch.get("Sb", 1)) < 1e-6, pinch)
+        ok("two-finger pinch-in does not zoom the walking map", isinstance(pinch, dict) and abs(pinch.get("Sin", 0) - pinch.get("Sb", 1)) < 1e-6, pinch)
+        ok("a leftover W.zoom / FFF_ZOOM.set cannot change the scale", isinstance(pinch, dict) and abs(pinch.get("Sleft", 0) - pinch.get("Sb", 1)) < 1e-6 and abs(pinch.get("afterSet", 0) - pinch.get("Sb", 1)) < 1e-6 and pinch.get("z") == 1, pinch)
 
         spawn = await ev(pg, """(function(){
           var hits=[], C=(typeof C1E!=='undefined'&&C1E)||(root.FFF_C1E&&FFF_C1E.C), pad=FFF_ZOOM.widePad(), px=W.ryo.x, py=W.ryo.y;
@@ -379,7 +326,7 @@ async def main():
           W.ryo.x=px; W.ryo.y=py; try{camera(true)}catch(e){} FFF_ZOOM.set(1);
           return {n:hits.length, hits:hits.slice(0,6), pad:pad, groups:C&&C.GROUPS&&C.GROUPS.length};
         })()""")
-        ok("Ch1/Ch2 spawn points stay off-screen at max zoom-out",
+        ok("Ch1/Ch2 spawn points stay off-screen at the default camera",
            isinstance(spawn, dict) and spawn.get("n")==0 and (spawn.get("groups") or 0)>=8, spawn)
 
         # reset a clean post-fight map for perf + final after shot already taken
