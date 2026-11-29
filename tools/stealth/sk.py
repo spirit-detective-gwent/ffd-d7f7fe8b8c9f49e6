@@ -44,9 +44,10 @@ async def boot(g, key, foe=None, at=None, calm=True):
 LIVE = "(function(){ if(window.FFF_SK){FFF_SK.V.spot=0.6;FFF_SK.V.touch=40} return 1})()"
 import functools, threading
 class G(h.Game):
-    """h.Game with a device scale factor (SK_DSF, default 1) for crisp review stills"""
+    """h.Game with a device scale factor (SK_DSF, default 1) for crisp review stills; serve_dir serves assets for another html (live)"""
+    serve_dir = None
     async def __aenter__(self):
-        self.srv = h.TS(('127.0.0.1', self.port), functools.partial(h.Q, directory=os.path.dirname(str(h.INDEX))))
+        self.srv = h.TS(('127.0.0.1', self.port), functools.partial(h.Q, directory=self.serve_dir or os.path.dirname(str(h.INDEX))))
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
         self.p = await h.async_playwright().start()
         self.b = await self.p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'])

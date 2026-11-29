@@ -16,17 +16,17 @@
   var PI = Math.PI, E_ = 0, S_ = PI / 2, W_ = PI, N_ = -PI / 2;
   /* ---- the posts: crew key -> one post per man (index = the man's key suffix) ---- */
   var P = SK.P = {
-    n13_look: [{ x: 770, y: 3350, fa: S_, pose: 'smoke' }, { x: 880, y: 3386, fa: E_, walk: [[880, 3386], [1010, 3386]] }, { x: 1175, y: 3360, fa: E_, pose: 'music' }],
+    n13_look: [{ x: 770, y: 3350, fa: W_, pose: 'smoke' }, { x: 880, y: 3386, fa: E_, walk: [[880, 3386], [1010, 3386]] }, { x: 1175, y: 3360, fa: E_, pose: 'music' }],
     nq_w1: [{ x: 1712, y: 2150, fa: N_, pose: 'phone' }, { x: 1912, y: 2215, fa: S_, pose: 'smoke' }],
     nq_w2: [{ x: 1674, y: 2330, fa: S_, pose: 'snack' }, { x: 1735, y: 2440, fa: E_, walk: [[1735, 2440], [1850, 2440]] }, { x: 1912, y: 2392, fa: N_, pose: 'music' }],
-    nq_c0: [{ x: 1700, y: 905, fa: S_, pose: 'smoke' }, { x: 1690, y: 1025, fa: N_, pose: 'phone' }],
+    nq_c0: [{ x: 1700, y: 905, fa: S_, pose: 'smoke' }, { x: 1750, y: 1030, fa: W_, pose: 'phone' }],
     nq_c1: [{ x: 1805, y: 900, fa: S_, pose: 'snack' }, { x: 1960, y: 1025, fa: N_, pose: 'music' }],
     nq_c2: [{ x: 2075, y: 905, fa: S_, pose: 'smoke' }, { x: 2110, y: 1025, fa: N_, pose: 'snack' }],
     nq_p0: [{ x: 224, y: 1035, fa: W_, pose: 'phone' }, { x: 440, y: 990, fa: S_, pose: 'smoke' }],
     nq_p1: [{ x: 224, y: 1200, fa: W_, pose: 'music' }, { x: 330, y: 1290, fa: E_, pose: 'snack' }],
     nq_p2: [{ x: 234, y: 1372, fa: S_, pose: 'smoke' }, { x: 450, y: 1330, fa: N_, pose: 'phone' }],
-    s2_w1: [{ x: 2480, y: 3150, fa: W_, pose: 'phone' }, { x: 2700, y: 3240, fa: S_, pose: 'smoke' }],
-    s2_w2: [{ x: 2520, y: 2990, fa: S_, pose: 'snack' }, { x: 2560, y: 3110, fa: E_, walk: [[2560, 3110], [2700, 3110]] }, { x: 2720, y: 2920, fa: W_, pose: 'music' }]
+    s2_w1: [{ x: 2480, y: 3150, fa: W_, pose: 'phone' }, { x: 2640, y: 3230, fa: S_, pose: 'smoke' }],
+    s2_w2: [{ x: 2520, y: 2990, fa: S_, pose: 'snack' }, { x: 2560, y: 3110, fa: E_, walk: [[2560, 3110], [2700, 3110]] }, { x: 2650, y: 2920, fa: N_, pose: 'music' }]
   };
   /* sight per pose: half-angle (deg) and range (px); a glance widens and lengthens it */
   var V = SK.V = { smoke: { a: 55, r: 120 }, phone: { a: 38, r: 92 }, snack: { a: 45, r: 104 }, music: { a: 50, r: 110 }, walk: { a: 60, r: 135 }, glance: { a: 80, r: 34 }, spot: 0.6, touch: 40 };
