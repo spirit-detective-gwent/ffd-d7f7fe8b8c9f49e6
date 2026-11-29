@@ -9,7 +9,7 @@ let pass = 0, fail = 0; function ok(n, c, i) { if (c) pass++; else fail++; conso
 const FIG = ['ryo', 'aoi', 'goda', 'nails', 'masa', 'jin'], CAST = A.FIGHT_CAST;
 const U = { dm: .08, sd: .12, ud: .12, mg: .12, ah: 1, iv: .08, iw: .12, rc: 6, ch: 1, po: .12, sp: .06, hp: .06 };
 ok('names', FIG.map(f => CAST[f].n).join() === 'KAZE TENMA,BLUE LOTUS,IRONCLAD,MASQUE,THE RONIN,LONG FANG', FIG.map(f => CAST[f].n));
-const SPN = { ryo: 'KITSUNE ASCENT', aoi: 'LOTUS SHADOW STEP', masa: 'IAI COUNTER', nails: 'MOONFALL HEEL', goda: 'BOILER LINE', jin: 'DRAGON FLURRY' };
+const SPN = { ryo: 'KITSUNE ASCENT', aoi: 'LOTUS FLIP', masa: 'IAI COUNTER', nails: 'MOONFALL HEEL', goda: 'BOILER LINE', jin: 'DRAGON FLURRY' };
 FIG.forEach(f => { const s = JSON.stringify(CAST[f]); ok(f + ': unique special ' + SPN[f], s.toUpperCase().indexOf(SPN[f]) >= 0); });
 FIG.forEach(f => { const L = A.PERKS[f]; ok(f + ': 9 perks (stars 2-10), named, text', L && L.length === 9 && L.every(q => q[0] && q[1] && Object.keys(q[2]).length === 1) && new Set(L.map(q => q[0])).size === 9, L && L.map(q => q[0]));
   L.forEach((q, i) => { const k = Object.keys(q[2])[0], b = q[2][k] / U[k], want = i < 4 ? 1 : 0.5; if (Math.abs(b - want) > 1e-9) ok(f + ' star ' + (i + 2) + ' budget ' + want, false, [k, q[2][k]]); }); });
@@ -28,13 +28,10 @@ function run(G, s, fn) { for (let i = 0; i < s * 60; i++) { if (fn) fn(); G.step
   ok('Kitsune Ascent: sk ascent, invulnerable start, rises, hits, knocks down', k0 === 'ascent' && inv0 > 0 && up && g.E.hp < h0 && dn, [k0, inv0, up, h0, g.E.hp, dn]);
   const w = game('ryo', 'goda'); w.P.x = 100; w.E.x = 300; tapSp(w.G); let tw = 0; run(w.G, 1.6, () => { if (w.P.st === 'atk') tw++; }); ok('Kitsune Ascent: a whiff recovers slower than a hit', tw > t + 10, [t, tw]); }
 { const g = game('ryo', 'jin'); g.P.x = 150; g.E.x = 185; g.E.air = true; g.E.y = 330; g.E.vy = 0; g.E.st = 'jump'; tapSp(g.G); let h0 = g.E.hp; run(g.G, 0.5); ok('Kitsune Ascent: hits a jumper (anti-air)', g.E.hp < h0, [h0, g.E.hp]); }
-{ const g = game('aoi', 'goda'); g.P.x = 120; g.E.x = 225; g.P.ai = true; g.P.aiT = 99; g.P.want = { act: 'spu' }; let h0 = g.E.hp, x0 = g.P.x, flip = false, k0 = null; run(g.G, 0.9, () => { g.E.lockT = 9; g.P.aiT = 99; if (g.P.rx) flip = true; if (g.P.mv && !k0) k0 = g.P.mv.sk; });
-  ok('Lotus Flip (Blue Lotus up): flips forward, travels, hits', k0 === 'flip' && flip && g.P.x > x0 + 40 && g.E.hp < h0, [k0, flip, x0, g.P.x, h0, g.E.hp]); }
-/* v6568-hhsp2 (t860u): Kaze Tenma's up move is the Fox Wheel Kick: a hop and a flat kick, no flip, hits a jumper */
-{ const g = game('ryo', 'goda'); g.P.x = 150; g.E.x = 200; g.P.ai = true; g.P.aiT = 99; g.P.want = { act: 'spu' }; let h0 = g.E.hp, flip = false, air = false, pose = null; run(g.G, 0.7, () => { g.E.lockT = 9; g.P.aiT = 99; if (g.P.st === 'atk') g.P.want = {}; if (g.P.rx) flip = true; if (g.P.air) air = true; if (g.P.mv && !pose) pose = g.P.mv.pose; });
-  ok('Fox Wheel Kick: hop + wheel kick, no flip, hits', pose === 'wheelK' && air && !flip && g.E.hp < h0, [pose, air, flip, h0, g.E.hp]); }
-{ const g = game('ryo', 'jin'); g.P.x = 150; g.E.x = 195; g.E.air = true; g.E.y = 340; g.E.vy = 0; g.E.st = 'jump'; g.P.ai = true; g.P.aiT = 99; g.P.want = { act: 'spu' }; let h0 = g.E.hp; run(g.G, 0.45, () => { g.P.aiT = 99; if (g.P.st === 'atk') g.P.want = {}; g.E.vy = Math.min(g.E.vy, 0); }); ok('Fox Wheel Kick: hits a jumper', g.E.hp < h0, [h0, g.E.hp]); }
-{ const g = game('aoi', 'goda'); g.P.x = 150; g.E.x = 200; tapSp(g.G); const k0 = g.P.mv && g.P.mv.sk; let past = false; run(g.G, 0.6, () => { if (g.P.x > g.E.x + 5) past = true; }); ok('Lotus Shadow Step: steps through the foe', k0 === 'shadow' && past, [k0, g.P.x, g.E.x]); }
+/* v6568-hhsp2 (Erik t862u): Blue Lotus's SPECIAL is the Lotus Flip (tap B, the normal special input): flips forward, travels, hits, knocks down. Kaze Tenma has no up move. */
+{ const g = game('aoi', 'goda'); g.P.x = 120; g.E.x = 225; tapSp(g.G); let h0 = g.E.hp, x0 = g.P.x, flip = false, dn = false; const k0 = g.P.mv && g.P.mv.sk; run(g.G, 0.9, () => { g.E.lockT = 9; if (g.P.rx) flip = true; if (g.E.st === 'down') dn = true; });
+  ok('Lotus Flip: Blue Lotus SPECIAL (tap B) flips forward, travels, hits, knocks down', k0 === 'flip' && flip && g.P.x > x0 + 40 && g.E.hp < h0 && dn, [k0, flip, x0, g.P.x, h0, g.E.hp, dn]); }
+ok('Kaze Tenma: no up move (Kitsune Ascent stays his SPECIAL)', !CAST.ryo.mv.spu && CAST.ryo.mv.sp[2] === 'ascent', CAST.ryo.mv);
 { const g = game('goda', 'jin'); g.P.x = 150; g.E.x = 200; tapSp(g.G); const k0 = g.P.mv && g.P.mv.sk; g.E.st = 'idle'; g.E.mv = null; const pre = g.P.st;
   g.E.face = -1; g.E.x = 190; let interrupted = false; run(g.G, 0.05); g.G.dbgHit ? 0 : 0; const st0 = g.P.mv && g.P.mv.sk;
   /* v6568-hhsp2 */ ok('Boiler Line: sk cline, armored run', k0 === 'cline' && g.P.mv.ah >= 3 && g.P.mv.vx > 200, g.P.mv); }
