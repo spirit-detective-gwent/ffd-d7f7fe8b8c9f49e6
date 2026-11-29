@@ -32,3 +32,15 @@ kGuard gate still work, and calls `NQ.wingWon('nq_u'|'nq_k')` once both keys are
 ## Old HP sources neutralised (Ch2 only; Ch1 untouched)
 `GROUP3_HP=6` for Ch2, Hustler 35 twin pairs, the C2V2 table (`c2v2Num` now returns `toughHp: undefined`, `c2v2One3Hp` reads the table),
 `C2STAGE` street/door = [5,5,6,7,8], `c2v2StageLv` returns `HPC.lv()`. The engine patches (newGroup per-man HP array, dueJoin `J.hp`) are additive.
+
+## Trial merges (git merge-tree vs this tip): all four merge with no textual conflict
+- **v6568-stealth (794d501)**: no conflict. Its MERGE.md agrees on the scope split: stealth owns the Four Corners street crews
+  (`n13_look`, `nq_w*`, `nq_c*`, `nq_p*`, `s2_w*`); HPC owns the bathhouse wings and the arcade / game / depot interiors. No shared crew keys.
+  Both wrap `c2Frame` and call through. Dedupe the pose/cone CSS and tick as described above.
+- **v6568-hotelambush (d68e67a)**: no conflict. HA already sets Kaneda's door trio via `ctx.hpFoes` from the GGD-140 table anchors
+  (lt 40 / trio 12 at L5 Normal), using its old x0.8 / 1 / 1.1 / 1.2 steps. HPC deletes `ctx.hpFoes` and writes the explicit per-Difficulty
+  table, so in a merged build the door reads Weaker 26/8/8, Normal 40/12/12, Stronger 48/14/14, Strongest 56/16/16 at L5. HA keeps `HA.n()` (pull size 1/2/3 by Difficulty).
+  Drop `HA.doorHp` once both land.
+- **v6568-kampogoons (0eb597e)**: no conflict. Station facade / Yu signage plus a town-only `W.dgF` purge (`world:qs:purge`). HPC posts live only in interiors; not touched.
+- **v6568-enemyroles (f4f2bcc)**: no conflict. Ch1 only (ROLE1 shield/attacker on bully1-4). It wraps `newGroup(pch, foes, hp, pst)` and passes `hp` through
+  unchanged, so HPC's per-man HP array still works. Its SB_TYPE1 change is Ch1. No Ch2 HP effect.
