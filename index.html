@@ -40645,7 +40645,7 @@ function camPan(to, o, done) {
   function qDone(k) { return S().q[Q[k].id] === 9; }
   NQ.Q = Q; NQ.stg = stg; NQ.setStg = setStg; NQ.qOpen = qOpen; NQ.qClose = qClose;
   /* places (game coords) */
-  var X2C = [1790, 2165], HOTEL = [[1750, 930], [1890, 930], [2030, 930]], WALL = [[205, 1040], [205, 1200], [205, 1360]], UDON = [950, 3340], MOTORS = [420, 3340];
+  var X2C = [1790, 2165], HOTEL = [[1690, 930], [1890, 930], [2090, 930]] /* v6.5.67 (Erik t781u): 200 px apart (was 140) so one fight does not put the next guard in earshot */, WALL = [[205, 1040], [205, 1200], [205, 1360]], UDON = [950, 3340], MOTORS = [420, 3340];
   var HOTEL_DOOR = { r: [1840, 776, 1940, 852], at: [1890, 884] }, UDON_DOOR = { r: [900, 3226, 1000, 3300], at: [950, 3330] } /* v6.5.66 (t612u): under the blue UDON noren; the bench that sat on the door step moved east */, MOTORS_DOOR = { r: [370, 3226, 470, 3300], at: [420, 3336] };
   NQ.P = { X2C: X2C, HOTEL: HOTEL, WALL: WALL, UDON: UDON, MOTORS: MOTORS };
   /* v6.5.66 (t612u): the street bench sat right on Kitsune Udon's door step (art + its block), so the door could only be reached from its
@@ -40840,6 +40840,8 @@ function camPan(to, o, done) {
   var NPC = { guests: [], clash: [], tags: [] };
   function crewSync() {
     if (!on() || !inTown()) return; var s = S(), want = CRW(), keys = want.map(function (c) { return c.k; });
+    /* v6.5.67 (Erik t781u / t783u): the guard crews (hotel door, west wall) field 1 guard on Normal; Stronger 2, Strongest 2 + a third in the fight (FFF_HA). The absent second guard counts as down so every flag count / quest chain stays as is. */
+    try { if (!(root.FFF_HA && root.FFF_HA.n && root.FFF_HA.n() > 1)) want.forEach(function (c) { if (/^nq_[cp]\d$/.test(c.k) && !s.f[c.k + '_0'] && !s.f[c.k + '_1']) s.f[c.k + '_1'] = 1; }); } catch (eHA) {}
     for (var j = C2CREW.length - 1; j >= 0; j--) if (/^nq_/.test(C2CREW[j].k) && keys.indexOf(C2CREW[j].k) < 0) C2CREW.splice(j, 1);
     want.forEach(function (c) { if (!C2CREW.some(function (x) { return x.k === c.k; })) C2CREW.push(c);
       c.ids.forEach(function (id, i) { var key = c.k + '_' + i; if (s.f[key] || (W.dgF || []).some(function (o) { return o.key === key; })) return; var f = g38tSpawn(c, id, i, key); f.c2v2 = 1; f.nq = 1; try { c2v2Street(c, f, i, 0); } catch (eS) {} if (c.face) try { f.s.flip = Math.cos(f.fa) < -0.1; waddle(f.s, 0, f.fa); } catch (eW) {} }); });
@@ -40985,8 +40987,8 @@ function camPan(to, o, done) {
     if (k === 'nq_w1' && crewDown(k)) whenFree(function () { setStg('west', 'w2'); crewSync(); say([['aoi', 'Second push coming up the street. Three this time.']]); });
     if (k === 'nq_w2' && crewDown(k)) whenFree(function () { setStg('west', 'clash'); crewSync(); say([['aoi', 'His heavies are at the south end. Flip said he\u2019d bring two.']]); });
     if (/^nq_c\d$/.test(k) && crewDown(k)) whenFree(function () { var n = crewsDown('nq_c'), i = +k.slice(4), g = NPC.guests.filter(function (q) { return q.nqGuest === i; })[0]; if (n <= (stg('cold') | 0)) return; setStg('cold', n);
-      if (g) { talk([[g.nqid, ['Th-thank you. I just wanted my key.', 'They wanted a \u201cdoor fee.\u201d For a hotel door!', 'I\u2019ll tell the desk who helped.'][i]]], function () { move(g, [[HOTEL_DOOR.at[0], 900], [HOTEL_DOOR.at[0], 850]], 120, function () { kill(g); }); }); }
-      if (n >= 3) later(400, function () { whenFree(function () { qStep('cold', 1); say([['aoi', 'Door\u2019s clear. Let\u2019s hear the front desk.']]); }); }); });
+      if (g) { talk([[g.nqid, ['Th-thank you. I just wanted my key.', 'They wanted a \u201cdoor fee.\u201d For a hotel door!', 'I\u2019ll tell the desk who helped.'][i]]].concat(n >= 3 ? [[g.nqid, 'They came out of that hotel. The clerk is still in there, alone at the front desk.'], [g.nqid, 'Please, go in and check on her. I\u2019ll run ahead and say you\u2019re coming.']] : n === 2 ? [[g.nqid, 'One more crew left, at the far end. They\u2019re all watching the street.']] : [[g.nqid, 'There are more of them down the row. They\u2019re watching the street, not their backs.']]), function () { move(g, [[HOTEL_DOOR.at[0], 900], [HOTEL_DOOR.at[0], 850]], 120, function () { kill(g); }); }); }
+      if (n >= 3) later(400, function () { whenFree(function () { qStep('cold', 1); say([['aoi', 'Door\u2019s clear, but the clerk is still inside. Let\u2019s go check on her.']]); }); }); });
     if (/^nq_p\d$/.test(k) && crewDown(k)) whenFree(function () { var n = crewsDown('nq_p'); if (n <= (stg('paint') | 0)) return; setStg('paint', n); var tg = WALLC['tag' + k.slice(4)]; if (tg && tg.parentNode) tg.remove();
       if (n < 3) { say([['aoi', n === 1 ? 'Paint\u2019s still wet. Two more crews.' : 'One more crew. South end of the wall.']]); return; }
       paintFin(); });
