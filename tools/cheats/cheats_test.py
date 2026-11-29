@@ -196,7 +196,7 @@ async def t_story(pg):
     ok('beating the first four: no student / Ryo / Aoi line mentions a cheat, code, or "plays dirty"', not ment, ment)
     # same with the walk-up banter of the 5th
     return texts
-FFF_NPC = {'sota': 's_boy', 'rin': 's_pony', 'kaito': 'art_stu', 'haru': 'cafe_stu', 'yuto': 'yuto'}
+FFF_NPC = {'sota': 's_boy', 'rin': 's_pony', 'kaito': 'hc_kaito', 'haru': 'hc_haru', 'yuto': 'yuto'}  # v6568-challengers: chal.js overrides HH_CH.*.npc for Kaito/Haru/Glitch
 
 async def t_confront(pg):
     for path in ['fierce', 'balanced', 'strategic']:
