@@ -247,8 +247,9 @@ async def check_hint_whoever(pg):
                 break
             await ev(pg, "(function(){ var d=document.getElementById('wdlg'); var b=d&&([...d.querySelectorAll('button')].find(function(e){return /Next/i.test(e.textContent);})||d.querySelector('.bt button, button.hot, .d2-list button')); if(b) b.click(); return 1; })()")
             await pg.wait_for_timeout(220)
+        # HH_HINT names the Showers and a cheat, and (Erik) must not say "plays dirty"
         ok('5th win by %s says Kōno is hiding in the Storehouse Showers' % fifth,
-           'Kōno' in txt and 'Showers' in txt and 'plays dirty' in txt,
+           'Kōno' in txt and 'Showers' in txt and 'dirty' not in txt.lower(),
            {'hint': hint, 'txt': txt})
         await ev(pg, HUSH)
     # a 4th first-win must not give the hint
