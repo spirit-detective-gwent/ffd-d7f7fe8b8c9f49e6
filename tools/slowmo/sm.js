@@ -57,7 +57,7 @@
     c.innerHTML = '<b style="color:' + col + '">' + who + '</b><p><span></span></p>'; document.body.appendChild(c); requestAnimationFrame(function () { c.classList.add('on'); });
     var sp = c.querySelector('span'), W8 = root.WORLD_API || {}, tw = null; return { el: c, type: function (done) { sp.textContent = line; if (W8.typewrite) tw = W8.typewrite(sp, done); else { done && done(); } return tw; }, set: function () { sp.textContent = line; } }; }
   function capsOff() { ['smCapE', 'smCapP'].forEach(function (id) { var c = document.getElementById(id); if (c) { c.classList.remove('on'); setTimeout(function () { c.remove(); }, 400); } }); }
-  SM.clear = function () { SM.tok++; SM.fz = null; SM.lock = 0; try { camOut(0); } catch (e) {} var g = $('#game'); if (g) g.classList.remove('smdesat', 'smdim'); lb(false); capsOff();
+  SM.clear = function () { SM.tok++; SM.fz = null; SM.lock = 0; try { camOut(0); } catch (e) {} var g = $('#game'); if (g) g.classList.remove('smdesat', 'smdim', 'smfrz'); lb(false); capsOff();
     if (RATE !== 1) { try { hrfRamp(1, 1); } catch (e) {} cssRate(1); } try { cuMusic(false); } catch (e) {} untap(); var w = $('#smWipe'); if (w) w.remove(); var o = $('#smRes'); if (o) o.remove(); document.body.classList.remove('smon'); };
   /* ---------- tap to cut short ---------- */
   var TAP = null;
@@ -135,7 +135,7 @@
     /* the enemy's last words, top band (mini-bosses have their own line; others a short groan, placeholder text for review) */
     var say = (st.mini && st.koLine) ? st.koLine : SM.groan(kid), nm = ((CH[kid] && CH[kid].name) || '').split(' ')[0] || 'Thug';
     var ce = null; setTimeout(function () { if (tok !== SM.tok) return; ce = cap('smCapE', nm, say, '#ff6b6b', true); ce.type(function () {}); ev('sm:cap:enemy'); }, Math.round(kb * 0.6));
-    await new Promise(function (res) { var d = false, t = setTimeout(fin, (big ? dur : Math.max(dur, 1400 * K)) + 40); function fin() { if (d) return; d = true; clearTimeout(t); untap();
+    await new Promise(function (res) { var d = false, t = setTimeout(fin, (big ? dur + 600 * K : Math.max(dur, 1900 * K)) + 40); function fin() { if (d) return; d = true; clearTimeout(t); untap();
         try { if (an && an.playState !== 'finished') an.finish(); } catch (eF) {} try { for (var i = poses.length; i < seq.length; i++) showP(i); poses.forEach(function (p, j) { p.classList.add('on'); if (j < poses.length - 1) p.classList.add('out'); }); } catch (eP) {}
         if (ce) ce.set(); res(); }
       onTap(fin); });
@@ -152,11 +152,12 @@
     if (pose) { pose.linger = 900; pose.go = function (done) { var tok = SM.tok, g = $('#game'), ce = $('#smCapE');
         /* camera continuity: pan to the winner, dim, slash wipe, the pose slides in */
         camTo(ctr(sideEl(0).querySelector('.fbody')), 1.25, 600, 'cubic-bezier(.3,.6,.2,1)'); g.classList.add('smdim'); if (ce) ce.classList.add('dim');
-        var w = mk('div', 'smwipe smfx'); w.id = 'smWipe'; w.style.setProperty('--c', col); document.body.appendChild(w); setTimeout(function () { w.remove(); }, 900); AU.play('whoosh', { gain: 0.7 });
-        P.className = 'on over smp'; var q = P.querySelector('.q'); if (q) q.style.display = 'none'; var t0 = setTimeout(function () { P.classList.add('dark', 'show'); }, 220 * k), tw = null, typed = false;
+        P.className = 'on over smp'; var q = P.querySelector('.q'); if (q) q.style.display = 'none'; var tw = null, typed = false;
+        var tw0 = setTimeout(function () { var w = mk('div', 'smwipe smfx'); w.id = 'smWipe'; w.style.setProperty('--c', col); document.body.appendChild(w); setTimeout(function () { w.remove(); }, 900); AU.play('whoosh', { gain: 0.7 }); }, 380 * k);
+        var t0 = setTimeout(function () { P.classList.add('dark', 'show'); ev('sm:pose:in'); }, 520 * k);
         var line = (q && q.textContent) || '', c = null;
-        var t1 = setTimeout(function () { c = cap('smCapP', nm, line, col, false); tw = c.type(function () { typed = true; P.classList.add('typed'); done(); }); if (!tw && !typed) { typed = true; done(); } }, 520 * k);
-        return function () { clearTimeout(t0); clearTimeout(t1); P.classList.add('dark', 'show'); if (!c) { c = cap('smCapP', nm, line, col, false); c.set(); done(); } else if (tw && tw.finish) tw.finish(); else done(); }; }; }
+        var t1 = setTimeout(function () { c = cap('smCapP', nm, line, col, false); tw = c.type(function () { typed = true; P.classList.add('typed'); done(); }); if (!tw && !typed) { typed = true; done(); } }, 900 * k);
+        return function () { clearTimeout(tw0); clearTimeout(t0); clearTimeout(t1); P.classList.add('dark', 'show'); if (!c) { c = cap('smCapP', nm, line, col, false); c.set(); done(); } else if (tw && tw.finish) tw.finish(); else done(); }; }; }
     if (grade) { var g0 = grade.go; grade.go = function (done) { lb(false); var r = g0(done); try { o.vmus(); } catch (e) {} return r; }; }
     if (resMode() === 'B' && !o.R.querySelector('#rSub .hswap')) return SM.resB(o, steps, out);
     if (out) { out.go = function (done) { o.reveal(); try { o.vmus(); } catch (e) {} ev('vc:pose:out'); ev('sm:resA');
@@ -183,7 +184,7 @@
           (bond ? '<div class="smr-r" data-i="8"><span>Bond</span><div class="smr-bx"><i style="width:' + Math.round(+bond.dataset.f0 * 100) + '%"></i></div><em class="smr-bl">' + bond.dataset.l0 + '</em></div>' : '') +
           (spot && CARDS[spot] ? '<div class="smr-r smr-card" data-i="9"><span>New card</span><b class="r-' + CARDS[spot].rarity + '">' + CARDS[spot].n + '</b><em>' + (RAR[CARDS[spot].rarity] || '') + '</em></div>' : '') +
           '</div><button type="button" class="smr-go">Continue \u25b8</button>';
-        ov.innerHTML = h; document.body.appendChild(ov); if (spot) (root.FFF_SPOTTED = root.FFF_SPOTTED || {})[spot] = 1;
+        ov.innerHTML = h; document.body.appendChild(ov); var gg = $('#game'); gg.classList.remove('smdim'); gg.classList.add('smfrz'); if (spot) (root.FFF_SPOTTED = root.FFF_SPOTTED || {})[spot] = 1;
         requestAnimationFrame(function () { ov.classList.add('on'); }); AU.play('gong', { gain: 0.5, rate: 1.3 });
         var rows = [].slice.call(ov.querySelectorAll('.smr-r')), ts = [], tk = null, over = false;
         rows.forEach(function (r0, j) { ts.push(setTimeout(function () { r0.classList.add('in'); AU.play('place', { gain: 0.5, rate: 1 + j * 0.06 });

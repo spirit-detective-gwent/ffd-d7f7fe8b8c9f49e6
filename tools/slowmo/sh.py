@@ -39,6 +39,12 @@ async def main(sc, out):
         if thr:
             cdp = await ctx.new_cdp_session(pg); await cdp.send('Emulation.setCPUThrottlingRate', {'rate': thr})
         await pg.touchscreen.tap(195, 420); await pg.wait_for_timeout(800)
+        if os.environ.get('WORLD', '1') == '1':
+            await pg.evaluate("()=>{window.FFF_NO_TUT=1; WORLD_API.enter(true)}"); await pg.wait_for_timeout(2500)
+            for i in range(8):
+                c = await pg.evaluate("()=>{var b=[...document.querySelectorAll('button')].filter(e=>/^(Skip|Next|Continue|OK)/.test((e.textContent||'').trim())&&e.offsetParent!==null);if(!b.length)return null;var r=b[0].getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}")
+                if not c: break
+                await pg.touchscreen.tap(*c); await pg.wait_for_timeout(300)
         await pg.evaluate("()=>{window.__evs=[];window.__hk=function(){var A=FFF_UI.ST.events;if(A.__hk)return;A.__hk=1;var p=A.push;A.push=function(s){if(/^(sm:|fin:|vc:|ko$|down$|match:end|hit:)/.test(s))window.__evs.push([Math.round(performance.now()),s]);return p.apply(this,arguments)}};window.__hk();setInterval(window.__hk,50)}")
         o = {'off': bool(os.environ.get('SMOFF')), 'res': 'B' if sc == 'endB' else 'A', 'foes': ['bully1', 'bully2'] if sc in ('small', 'huge', 'perf') else ['bully1'], 'cards': ['r_bridge'] if sc in ('endA', 'endB') else [], 'drop': 3}
         await pg.evaluate(START, o); await pg.wait_for_timeout(2500)
