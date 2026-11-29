@@ -80,10 +80,10 @@ PASS B Double Jab hits 2 x 2 (4 total) and the log says so
 PASS B Taunt: log says next hit -2, sets the cut
 PASS B Taunt: the next hit (Street Jab 3) lands as 1, log "Taunt: hit -2"; the one after is not cut
 PASS B Gang Up alone is a plain 2; with 2 allies it hits 4 (+1 each) and logs "+2 (allies)"; a dead ally does not count
-PASS B bully1: 40 sample battles run clean, foe played Taunt 32 times, both sides win some
-PASS B bully2: 40 sample battles run clean, foe played Haymaker 41 times, both sides win some
-PASS B bully3: 40 sample battles run clean, foe played Gang Up 26 times, both sides win some
-PASS B bully4: 40 sample battles run clean, foe played Double Jab 43 times, both sides win some
+PASS B bully1: 40 sample battles run clean, foe played Taunt 39 times, both sides win some
+PASS B bully2: 40 sample battles run clean, foe played Haymaker 35 times, both sides win some
+PASS B bully3: 40 sample battles run clean, foe played Gang Up 31 times, both sides win some
+PASS B bully4: 40 sample battles run clean, foe played Double Jab 45 times, both sides win some
 PASS B sample logs: Haymaker "4 damage"
 PASS B sample logs: Taunt "next hit -2"
 PASS B sample logs: Double Jab names the card
@@ -94,71 +94,72 @@ PASS C scene speaker for a bully2 line {nm:"Big Daigo"} shows "Big Daigo"
 PASS C scene speaker for a bully2 line {} shows "Bruiser"
 PASS C battle: bully1 shows "Hothead"
 PASS C battle: bully1 screen has no old generic name
-shot /tmp/er_enemyid/battle_bully1.png
+shot /tmp/ng_enemyid/battle_bully1.png
 PASS C battle: bully2 shows "Grounds Bruiser"
 PASS C battle: bully2 screen has no old generic name
-shot /tmp/er_enemyid/battle_bully2.png
+shot /tmp/ng_enemyid/battle_bully2.png
 PASS C battle: bully3 shows "Sukeban"
 PASS C battle: bully3 screen has no old generic name
-shot /tmp/er_enemyid/battle_bully3.png
+shot /tmp/ng_enemyid/battle_bully3.png
 PASS C battle: bully4 shows "Shun"
 PASS C battle: bully4 screen has no old generic name
-shot /tmp/er_enemyid/battle_bully4.png
+shot /tmp/ng_enemyid/battle_bully4.png
 PASS C Taunt: the card in the foe's hand wears bully1 art ['bully1', 50, 8, 1.15]
 PASS C Taunt: card shown in battle with its text ['The foe’s next hit does 2 less.', 'TAUNT', '−2']
-shot /tmp/er_enemyid/card_b_taunt.png
-   log bully1 ["Guard Crack: 5 damage, guard broken","Taunt: next hit −2 · new hand, +10 spirit"]
+shot /tmp/ng_enemyid/card_b_taunt.png
+   log bully1 ["Guard Crack: 3 damage","Taunt: next hit −2 · new hand, +10 spirit"]
 PASS C Taunt: battle log names the card
 PASS C Haymaker: the card in the foe's hand wears bully2 art ['bully2', 50, 12, 1.15]
 PASS C Haymaker: card shown in battle with its text ['Deal 4.', 'ATTACK 4']
-shot /tmp/er_enemyid/card_b_haymaker.png
-   log bully2 ["Guard Crack: 5 damage, guard broken","Haymaker: 4 damage · new hand, +10 spirit"]
+shot /tmp/ng_enemyid/card_b_haymaker.png
+   log bully2 ["Wind-Up Hook: 5 damage","Haymaker: 4 damage · new hand, +10 spirit"]
 PASS C Haymaker: battle log names the card
 PASS C Gang Up: the card in the foe's hand wears bully3 art ['bully3', 56, 8, 1.15]
 PASS C Gang Up: card shown in battle with its text ['Deal 2.', '+1 for each ally still standing.', 'ATTACK 2']
-shot /tmp/er_enemyid/card_b_gang.png
-   log bully3 ["Knuckle Crack: 2 damage","Gang Up: 2 damage · new hand, +10 spirit"]
+shot /tmp/ng_enemyid/card_b_gang.png
+   log bully3 ["Kazan Ouendan: +5 spirit, next attack +1","Gang Up: 2 damage · new hand, +10 spirit"]
 PASS C Gang Up: battle log names the card
 PASS C Double Jab: the card in the foe's hand wears bully4 art ['bully4', 50, 8, 1.15]
 PASS C Double Jab: card shown in battle with its text ['Deal 2, 2 times.', 'ATTACK 2×2']
-shot /tmp/er_enemyid/card_b_dbljab.png
+shot /tmp/ng_enemyid/card_b_dbljab.png
    log bully4 ["Guard Crack: 3 damage","Double Jab: 4 damage · new hand, +10 spirit"]
 PASS C Double Jab: battle log names the card
-shot /tmp/er_enemyid/cards_sheet.png
+shot /tmp/ng_enemyid/cards_sheet.png
 PASS C card sheet rendered 4 cards
 PASS C no page errors (battle)
 PASS C codex bully1: entry "Hothead" (Delinquent), blurb "next hit does 2 less", Cards: line lists Taunt
 PASS C codex bully1: no old name
-   codex bully1 -> Hothead / Shield. Comes in with Guard up and Cover Up gives him Guard 3: crack it with Pierce. The hothead build. Taunts first: your next hit does 2 less, so make it count. Not Ishida Kenta, the library student
-shot /tmp/er_enemyid/codex_bully1.png
+   codex bully1 -> Hothead / Shield. No opening Guard, but he plays Cover Up more often: crack it with Pierce. The hothead build. Taunts first: your next hit does 2 less, so make it count. Not Ishida Kenta, the library student. |
+shot /tmp/ng_enemyid/codex_bully1.png
 PASS C codex bully2: entry "Bruiser" (Delinquent), blurb "4-damage", Cards: line lists Haymaker
 PASS C codex bully2: no old name
-   codex bully2 -> Bruiser / Shield. Comes in with Guard up and Cover Up gives him Guard 3: crack it with Pierce. The bruiser build. Slow and heavy: Haymaker is one plain 4-damage swing. Big Daigo, who keeps the library periodica
-shot /tmp/er_enemyid/codex_bully2.png
+   codex bully2 -> Bruiser / Shield. No opening Guard, but he plays Cover Up more often: crack it with Pierce. The bruiser build. Slow and heavy: Haymaker is one plain 4-damage swing. Big Daigo, who keeps the library periodicals,
+shot /tmp/ng_enemyid/codex_bully2.png
 PASS C codex bully3: entry "Sukeban" (Delinquent), blurb "+1 for every friend", Cards: line lists Gang Up
 PASS C codex bully3: no old name
    codex bully3 -> Sukeban / Attacker. No opening Guard: she swings first and only covers up when hurt. The sukeban build. Fights for the gang: Gang Up hits for 2, +1 for every friend still standing beside her. A girl with a bat 
-shot /tmp/er_enemyid/codex_bully3.png
+shot /tmp/ng_enemyid/codex_bully3.png
 PASS C codex bully4: entry "Shun" (Delinquent), blurb "two 2-damage hits", Cards: line lists Double Jab
 PASS C codex bully4: no old name
    codex bully4 -> Shun / Attacker. No opening Guard: he swings first and only covers up when hurt. The masked build. Fast hands: Double Jab throws two 2-damage hits in a row. A mask on the grounds is this build. A named stude
-shot /tmp/er_enemyid/codex_bully4.png
+shot /tmp/ng_enemyid/codex_bully4.png
 PASS C codex c2_punk: entry "Punk Brawler" (Street crew), style blurb "Flurry Rusher", Cards: line present
 PASS C codex c2_punk: no old name
    codex c2_punk -> Punk Brawler / Spirit-touched from a crack in the street. Yankii in a long tokkōfuku (Murasaki purple — black pomp, or bleached pomp with a red hachimaki — or Leopard black) with 天上天下 down the back. Flurry Rusher: a
-shot /tmp/er_enemyid/codex_c2_punk.png
+shot /tmp/ng_enemyid/codex_c2_punk.png
 PASS C codex c2_hustler: entry "Hustler Runner" (Street crew), style blurb "Flurry Rusher", Cards: line present
 PASS C codex c2_hustler: no old name
    codex c2_hustler -> Hustler Runner / Kitsune-no-Yu crew: blue happi over a white shirt, 湯 on the back, black slacks. Flurry Rusher: 3×3 low-kick chains, 2×4 flurries, Footwork Bounce to charge spirit. | Aoi-favored: counter the first kic
-shot /tmp/er_enemyid/codex_c2_hustler.png
+shot /tmp/ng_enemyid/codex_c2_hustler.png
 PASS C codex c2_suit: entry "Syndicate Enforcer" (Street crew), style blurb "Heavy-Guard Bruiser", Cards: line present
 PASS C codex c2_suit: no old name
    codex c2_suit -> Syndicate Enforcer / Double-breasted pinstripe, tinted shades, taped knuckles. Heavy-Guard Bruiser: Iron Shell and Bodyguard Brace stack Guard to 6. | Ryo-favored: Pierce cards (Liver Hook, Corner-Post Smash, Guard Breake
-shot /tmp/er_enemyid/codex_c2_suit.png
+shot /tmp/ng_enemyid/codex_c2_suit.png
 PASS C codex c2_boso: entry "Bōsōzoku Raider" (Street crew), style blurb "Heavy-Guard Bruiser", Cards: line present
 PASS C codex c2_boso: no old name
    codex c2_boso -> Bōsōzoku Raider / Tokkōfuku long coat, pompadour, surgical mask. Heavy-Guard Bruiser: Guard 4–5, then Rev Up (Guard 3, next attack +2) into a 7-damage ram. | Ryo-favored: Pierce him before the rev pays off. Drop: 10% p
-shot /tmp/er_enemyid/codex_c2_boso.png
+shot /tmp/ng_enemyid/codex_c2_boso.png
 PASS C no page errors (codex)
 
 133/133 PASS
+EID rc=0

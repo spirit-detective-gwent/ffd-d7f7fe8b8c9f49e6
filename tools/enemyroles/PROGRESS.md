@@ -1,4 +1,4 @@
-# v6568-noguard (Erik t902u)
+# v6568-noguard (Erik t902u) — READY
 Off live v6.5.67 5a2a5ab. Shield types (Hothead, Bruiser + grunts) start with NO opening Guard, like Ch2.
 Shield = plays guard cards (Cover Up) more often, that's all.
 ## Done
@@ -9,4 +9,4 @@ Shield = plays guard cards (Cover Up) more often, that's all.
 - [x] apply_roles.py: fresh install writes the new block; on a v6.5.67 index it swaps the old block + codex (idempotent)
 - [x] Ch2 shields checked: every SB_TYPE 'G' foe (c2_suit/g, c2_boso/g, bouncer, mb2_sento, mb2_depot, mb2_game, c2_boss) opens at 0; no code grants them one
 - [x] t_roles 32/32, markers 41/0
-- [ ] enemyid, syncbreak
+- [x] enemyid 133/133; syncbreak t_sb: NG+ Hothead + Bruiser windows open, Gouki GA, trio G/G/A, first run none — READY (not bumped, not pushed)
