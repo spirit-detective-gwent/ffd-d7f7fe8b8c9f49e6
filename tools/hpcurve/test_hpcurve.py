@@ -32,6 +32,16 @@ async def leave(g):
         if not await g.ev("FFF_UI.ST.inGame"): break
         await g.wait(300)
     await g.ev("(function(){W.dgFight=null;W.busy=false;W.on=true;return 1})()")
+# After a long room scan, a leftover entry card / SCAM hold / cool can leave busyW()
+# or W.cool set, and HPC will not spot or ambush. Fresh sentoU with no scan is fine;
+# wait until the world is actually calm before the staff-side front/behind checks.
+CLEAR = "(function(){ try { FFF_SCAM.clear(); } catch (e) {} W.ambOn=null;W.ambT=null;W.opnOn=0;W.dgFight=null;W.c2v2Go=0;W.fading=0;W.busy=false;W.cut=false;W.dlg=false;W.paused=false;W.cool=0;W.runUp=0;W.pan=0;W.forced=null;W.lying=null;return 1 })()"
+CALM = "!(W.dgFight||W.dlg||W.busy||W.cut||W.fading||W.paused||W.ambOn||W.ambT||W.opnOn||W.c2v2Go||W.cool>0)"
+async def staff_ready(g):
+    await g.adv(6); await g.hush(); await g.ev(CLEAR)
+    for i in range(15):
+        if await g.ev(CALM): return
+        await g.hush(); await g.ev(CLEAR); await g.wait(200)
 async def run(g, ids, ctx, fs='normal'):
     await g.ev(START % (json.dumps(fs), json.dumps(ids), json.dumps(ctx), 'null'))
     r = await in_match(g); await leave(g); return r
@@ -170,17 +180,17 @@ async def main():
         chk('no orphaned enemy sprites after a re-pop (drawn but never move / fight)', not orph, orph)
         chk('no posed gang men that cannot be fought (the old sentoU laundry / storeroom pair)', not amb, amb)
         # ---------- D. behaviour (staff side) ----------
-        # the 51-room scan can leave a dialog / fade / busy / cool from a room entry scene;
-        # HPC tick will not spot or ambush while busyW() or W.cool. Same clear as the later turning tests.
-        await g.ev("(function(){W.ambOn=null;W.ambT=null;W.opnOn=0;W.dgFight=null;W.c2v2Go=0;W.fading=0;W.busy=false;W.cut=false;W.dlg=false;W.cool=0;return 1})()")
-        await g.hush()
+        # the 51-room scan can leave a dialog / fade / busy / cool / SCAM hold from a room entry scene;
+        # HPC tick will not spot or ambush while busyW() or W.cool. A fresh sentoU boot (no scan)
+        # starts the head-on fight and the behind ambush; wait until calm, same idea as the depot glance / turning tests.
         await g.go('sentoU', 440, 1290, 3)
-        await g.ev("(function(){W.busy=false;W.cut=false;W.dlg=false;W.fading=0;W.cool=0;return 1})()")
+        await staff_ready(g)
         o = await g.ev("(function(){var f=W.dgF.filter(function(q){return q.key==='hcp_u_3'})[0]; if(!f)return {inCone:false, missing:1}; W.cool=0; if(f.skRot){f.skRot.left=30; f.skTurnT=0;} W.ryo.x=f.s.x+Math.cos(f.skLook)*90; W.ryo.y=f.s.y+Math.sin(f.skLook)*90; place(W.ryo,0); FFF_HPC.last=null; return {inCone:FFF_HPC.inCone(f)}})()")
         r = await in_match(g)
         chk('seen from the front: that one man fights head-on (solo 24 at L5)', o['inCone'] and r and len(r['grp']) == 1 and r['grp'][0][2] == 24, (o, r))
         await leave(g)
         await g.go('sentoU', 440, 1290, 3)
+        await staff_ready(g)
         o = await g.ev("(function(){var f=W.dgF.filter(function(q){return q.key==='nq_u_0'})[0]; if(!f)return {inCone:true, side:null, missing:1}; W.cool=0; W.busy=false; W.dlg=false; if(f.skRot){f.skRot.left=30; f.skTurnT=0;} W.ryo.x=f.s.x-Math.cos(f.skLook)*30; W.ryo.y=f.s.y-Math.sin(f.skLook)*30+1; place(W.ryo,0); return {inCone:FFF_HPC.inCone(f), side:ambSide(f)}})()")
         amb = False
         for i in range(30):
