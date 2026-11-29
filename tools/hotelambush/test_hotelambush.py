@@ -186,6 +186,8 @@ async def sec_pull():
             sizes = []
             for i in range(6):
                 if not await g.ev(foes_js('/^nq_w1$/')): break
+                if await in_battle(g):  # the surviving mate is already on Ryo (crew turn + counter attack): that is the next fight
+                    await g.wait(1500); bt = await g.ev(BATTLE); sizes.append(bt and bt['n']); await real_win(g); await settle(g, 8); continue
                 r = await one_fight(g, '/^nq_w1$/', 'touch')
                 if not r: ok('pull/%s west w1 fight %d' % (k, i), False); break
                 sizes.append(r['n'])
