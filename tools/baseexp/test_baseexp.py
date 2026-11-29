@@ -3,7 +3,7 @@
 Cafeteria: crate rooms Cooler / Dock / Bakery each have ONE room guard (t583u: walks a loop with corner looks, cone follows, props are
 cover, carrying widens his sight; spotted = BACKUP! and a fight of 5, from behind unseen = solo), never any roamers there. Hurdle rooms:
 2-3 library-style roamers (t587u/t588u). Side-quest props in the Dish Room / Timing Booth. Storehouse: hurdles in Cage / Showers / Trainer, lane fee (set only while Bando is on the
-far side, else he kicks it to the Cage), one-use Timing Booth lever slows one lap. Supplies: 9 pairs, caf 2 / fld 2, 8 boxes per base.
+far side, else he kicks it to the Cage), reusable Timing Booth lever (cooldown) slows Bando for a few seconds. Supplies: 9 pairs, caf 2 / fld 2, 8 boxes per base.
 usage: test_baseexp.py <worktree> [port]     SECT=DGRLSCO to pick sections"""
 import asyncio, sys, json, os, math
 SECT = os.environ.get('SECT', 'DGRHQLSCOK')
@@ -209,25 +209,40 @@ async def main():
             far = await ev(pg, "(function(){ var a=fldSlotAng('slot0'); W.fldLap.t=Math.floor(W.fldLap.t)+(a/(2*Math.PI)+0.5+1)%1; var ok0=fldFeeOk('slot0'); fldRingTick(); var r=(W.fldRing||[]).find(q=>q.id==='slot0').st; fldPlace('slot0'); return [ok0, r, !!fldS().sl.slot0, W.carry]; })()")
             ok('L10 far side: ring says ok and the hurdle sets', far == [True, 'ok', True, None], far)
             await pump(pg, 500); await skipall(pg, 6); await free(pg)
-            # lever
+            # lever (v6568-bando: reusable with cooldown, faster lap)
             await go(pg, 'fld', 'booth')
             tg = await ev(pg, "(fldTags('sf_booth',INT.sf_booth)||[]).map(t=>t.key.split(':')[1]+'='+t.lab)")
             ok('L11 Timing Booth: lever has a Pull tag', 'lever=Pull' in tg, tg)
             await ev(pg, "fldAct('lever'); 1"); await pump(pg, 400); await skipall(pg, 6); await free(pg)
-            ok('L12 pulled: used + armed, tag gone', await ev(pg, "[!!fldS().e.lever, !!fldS().e.slowArm, (fldTags('sf_booth',INT.sf_booth)||[]).some(t=>/lever/.test(t.key))]") == [True, True, False])
+            ok('L12 pulled: armed, hit area / Pull tag stay', await ev(pg, "[!!fldS().e.slowArm, (fldTags('sf_booth',INT.sf_booth)||[]).some(t=>t.key.split(':')[1]==='lever'), fldLeverSt()]") == [True, True, 'pulled'])
+            n0 = await ev(pg, "fldS().e.leverN|0")
             await ev(pg, "fldAct('lever'); 1"); await pump(pg, 300); await free(pg)
-            ok('L13 second pull: stuck, nothing re-arms', await ev(pg, "!!fldS().e.lever") and True)
+            ok('L13 second pull while already down is rejected (still armed, count unchanged)', await ev(pg, "[!!fldS().e.slowArm, fldS().e.leverN|0]") == [True, n0], n0)
             await go(pg, 'fld', 'track'); await pump(pg, 300); await free(pg)
-            s0 = await ev(pg, "[W.fldLap.slowTo, W.fldLap.s.el.classList.contains('fslow'), W.fldLap.t, !!fldS().e.slowArm]")
+            s0 = await ev(pg, "[fldSlowOn(), W.fldLap.s.el.classList.contains('fslow'), W.fldLap.t, !!fldS().e.slowArm, FLD_FEE.lap, FLD_FEE.slow]")
             await pump(pg, 2000); t1 = await ev(pg, "W.fldLap.t")
             rate = (t1 - s0[2]) / 2.0
-            ok('L14 next track visit: slowed lap (slowTo=1, fslow class, rate ~0.45x of 0.38)', s0[0] == 1 and s0[1] and not s0[3] and 0.12 < rate < 0.22, (s0, rate))
-            await ev(pg, "W.fldLap.t=0.97; 1"); await pump(pg, 1500)
-            s2 = await ev(pg, "[W.fldLap.slowTo, W.fldLap.s.el.classList.contains('fslow'), W.fldLap.t]"); await pump(pg, 1000); t3 = await ev(pg, "W.fldLap.t")
-            ok('L15 after one lap: back to full speed, class removed', s2[0] is None and not s2[1] and 0.3 < (t3 - s2[2]) / 1.0 < 0.46, (s2, t3))
-            await go(pg, 'fld', 'lockers'); await go(pg, 'fld', 'track'); await pump(pg, 300)
-            ok('L16 lever is one use: the following visit is full speed', await ev(pg, "[W.fldLap.slowTo==null, !W.fldLap.s.el.classList.contains('fslow')]") == [True, True])
-            ok('L17 no page errors', not errs, errs); await b.close()
+            expect = s0[4] * s0[5]
+            ok('L14 next track visit: slowed (fslow, rate ~lap*slow, arm consumed)', s0[0] and s0[1] and not s0[3] and abs(rate - expect) < 0.08, (s0, rate, expect))
+            # expire the slow window via timestamp (no new timer)
+            await ev(pg, "fldS().e.slowUntil=Date.now()-1; fldSlowTick(); 1")
+            s2 = await ev(pg, "[fldSlowOn(), W.fldLap.s.el.classList.contains('fslow'), W.fldLap.t, fldLeverSt()]")
+            await pump(pg, 1000); t3 = await ev(pg, "W.fldLap.t")
+            full = (t3 - s2[2]) / 1.0
+            ok('L15 after slow duration: full speed, class removed, cooldown state', (not s2[0]) and (not s2[1]) and s2[3]=='cool' and abs(full - s0[4]) < 0.12, (s2, t3, full))
+            # still in cooldown: pull rejected
+            await go(pg, 'fld', 'booth')
+            await ev(pg, "fldAct('lever'); 1"); await pump(pg, 300); await free(pg)
+            st16 = await ev(pg, "[!fldS().e.slowArm, fldLeverSt()]")
+            ok('L16 during cooldown: not armed again', st16 == [True, 'cool'], st16)
+            # expire cooldown, pull again, re-enter track: slowed once more
+            await ev(pg, "fldS().e.leverReady=Date.now()-1; fldSlowTick(); 1")
+            st = await ev(pg, "fldLeverSt()")
+            ok('L17 after cooldown: lever shows ready and Pull still works', st == 'ready' and 'lever=Pull' in (await ev(pg, "(fldTags('sf_booth',INT.sf_booth)||[]).map(t=>t.key.split(':')[1]+'='+t.lab)")), st)
+            await ev(pg, "fldAct('lever'); 1"); await pump(pg, 300); await free(pg)
+            await go(pg, 'fld', 'track'); await pump(pg, 300); await free(pg)
+            ok('L18 second use: slowed again on the next track visit', await ev(pg, "[fldSlowOn(), W.fldLap.s.el.classList.contains('fslow')]") == [True, True])
+            ok('L19 no page errors', not errs, errs); await b.close()
 
         # ---------- S: supply boxes
         if 'S' in SECT:
