@@ -14,7 +14,7 @@ No bump, no push.
 - [x] quest chain live check: west w1->w2->clash, hotel 6 posts->desk, wall->paintFin, waga w1->w2->clash, lookouts 3->corner won
 - [x] test_stealth.py 101/101 PASS; verify_wired PASS; ch_smoke PASS (re-run after lookout move)
 - [x] 4x perf vs live 2e63b0c: every takeover walk 50+ fps, street fight 55+ fps, heat ≤ +5. Table in tools/stealth/perf_4x.json and review_stealth/perf_4x.json (waga2 + fight are paired retakes; first waga2 walk had auto-started a fight on live).
-- [ ] media to /workspace/v6568/review_stealth
+- [x] media to /workspace/v6568/review_stealth (list in tools/stealth/MEDIA.md)
 ## Notes
 - sk.js gotcha: every top-level wrapper var needs a unique name (st0 clash made c2v2Street call ambStrike).
 - re-run tools/stealth/inject.py after every sk.js edit.
