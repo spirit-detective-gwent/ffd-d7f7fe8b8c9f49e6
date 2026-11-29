@@ -886,46 +886,28 @@
       if (go) { W.act = 'su'; W.block = false; W.crouch = false; W.jump = false; W.mv = 0; } }
     var stepF0 = stepF; stepF = function (F, O, dt) { if (F.glT > 0) F.glT = Math.max(0, F.glT - dt); return stepF0(F, O, dt); };
     var aiThink0 = aiThink; aiThink = function (F, O, dt) { var a0 = F.aiT; aiThink0(F, O, dt); if (F.aiT > a0 && F.dbl && !F.dsUsed) dsAI(F, O); };
-    /* v6568-cheats: Double Shot is A+SPECIAL within ~150ms, either order.
-     * Keyboard and touch both reach this G.press (handheld KA z/x and on-screen A/B).
-     * SPECIAL waits for release, so B-then-A was already fine. ATTACK is buffered on
-     * press, and a frame can turn it into a punch before the second button arrives —
-     * trying to cancel that punch missed the early super (cheats: A then B at bar 55
-     * started a punch; B then A at 70 fired). While Double Shot is armed, hold the
-     * Attack until the window closes or SPECIAL arrives. Key-repeat is already ignored
-     * by the handheld held[] / cabinet B[i].dn guards. */
-    var DS_CHORD = 150, dsT = { a: -1e9, sp: -1e9 }, dsPend = null;
+    /* v6567: Double Shot is SPECIAL (B) alone.
+     * When the cheat is loaded, unused this match, and the meter is at DS_MIN+
+     * but not full, pressing SPECIAL fires the SUPER early (once). A full bar
+     * is the normal super. A is always a normal attack. No A+SPECIAL chord.
+     * Keyboard (x) and the on-screen B both reach this G.press. Glitch AI still
+     * uses dsAI / dsEarly; the tell is unchanged. */
     function dsStance(F) { return F && !F.air && (F.st === 'idle' || F.st === 'walk' || F.st === 'crouch' || F.st === 'block' || F.st === 'atk'); }
     function tryDS() {
       if (!dsCan(P) || !dsStance(P)) return false;
       if (!doMove(P, 'su', true)) return false;
-      buf = null; bufT = 0; spHold = -1; P.chainN = 0; dsPend = null; return true;
-    }
-    function flushDS(now) {
-      if (!dsPend) return;
-      if (phase !== 'fight' || !P) { dsPend = null; return; }
-      if (now - dsT[dsPend] < DS_CHORD) return;
-      var k = dsPend; dsPend = null; press0(k);
+      buf = null; bufT = 0; spHold = -1; P.chainN = 0; return true;
     }
     var press0 = G.press;
     G.press = function (k) {
-      if ((k === 'sp' || k === 'a') && P && phase === 'fight') {
-        var t0 = performance.now(); dsT[k] = t0;
-        var chord = (t0 - dsT.a) <= DS_CHORD && (t0 - dsT.sp) <= DS_CHORD;
-        var held = G.in && (k === 'sp' ? G.in.a : G.in.sp);
-        if ((chord || held) && tryDS()) return;
-        /* defer only Attack: a lone SPECIAL still uses the hold-to-charge path */
-        if (k === 'a' && dsCan(P) && dsStance(P)) { dsPend = 'a'; return; }
-      }
+      if (k === 'sp' && P && phase === 'fight' && tryDS()) return;
       return press0(k);
     };
-    var step0 = G.step;
-    G.step = function (dt) { flushDS(performance.now()); return step0(dt); };
-    var intro0 = G.introDraw; G.introDraw = function (q, t) { intro0(q, t); if (HH && P && P.dbl) txt(q, 'A + B TOGETHER = ONE EARLY SUPER', SW / 2, 492, 10, '#7aff9a'); };
+    var intro0 = G.introDraw; G.introDraw = function (q, t) { intro0(q, t); if (HH && P && P.dbl) txt(q, 'B / SPECIAL = ONE EARLY SUPER', SW / 2, 492, 10, '#7aff9a'); };
     function dsFx(g, F, t) { if (!(F.glT > 0)) return; cheatTell(g, F, t, { label: F.glLabel || (F.ai ? 'CHEAT CODE?!' : 'DOUBLE SHOT'), flicker: !!F.ai, txt: otxt, dur: DS_TELL }); }
     var draw0 = G.draw; G.draw = function (g, t, fb) { draw0(g, t, fb); if (!P || !E || phase === 'select') return; dsFx(g, E, t); dsFx(g, P, t);
       if (P.dbl && (phase === 'fight' || phase === 'pre')) { var bx = 13 + (SW - 26) * DS_MIN / 100; if (!P.dsUsed) { g.fillStyle = '#7aff9a'; g.fillRect(bx - 1, SH - 29, 2, 16); }
-        if (dsCan(P)) txt(g, 'DOUBLE SHOT \u00b7 A + B TOGETHER', SW / 2, SH - 40, 11, '#7aff9a'); } };
+        if (dsCan(P)) txt(g, 'DOUBLE SHOT \u00b7 PRESS B', SW / 2, SH - 40, 11, '#7aff9a'); } };
     return G;
   };
   } catch (eTop) { try { console.warn('S2ARC fight init', eTop); } catch (e2) {} }

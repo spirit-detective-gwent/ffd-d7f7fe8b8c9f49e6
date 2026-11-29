@@ -96,7 +96,7 @@
 
   /* ---- CHEAT ACQUIRED card (same #gfind popup as v6568-cheats) ---- */
   var CHEATS = {
-    dbl: { n: 'DOUBLE SHOT', fx: 'Fire your special once before it\u2019s fully charged.', how: 'Once per match \u00b7 bar 30%+ \u00b7 press A + B together',
+    dbl: { n: 'DOUBLE SHOT', fx: 'Fire your special once before it\u2019s fully charged.', how: 'Once per match \u00b7 bar 30%+ \u00b7 press B (SPECIAL)',
            cd: '\u2191\u2191\u2193\u2193 B A', body: 'Once per match, fire your SUPER before the bar is full.', won: 'Won from Glitch K\u014dno.', lock: 'A shady player carries this one.', mark: 'DS' },
     rw:  { n: 'REWIND', fx: 'When you would lose, rewind the cabinet and rematch from full health \u2014 once.', how: 'Once per tournament run \u00b7 outside, once per session \u00b7 at KO',
            cd: 'KO \u00b7 RW', body: 'When you would lose, rewind the cabinet and rematch from full health.', won: 'Won from Kurosawa Jun.', lock: 'An arcade tournament prize, later', mark: 'RW' }
