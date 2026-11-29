@@ -105,7 +105,7 @@
     b.style.cssText = 'position:fixed;right:10px;top:44px;z-index:92;min-width:64px;min-height:44px;padding:0 16px;border:2px solid #f6f1e4;background:#1a2740;color:#f6f1e4;font:700 14px/1 system-ui,sans-serif;border-radius:10px';
     b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); ev('world:hr:skip:btn'); skipNow(); }; document.body.appendChild(b); }
   function fadeEl(on, ms) { if (!RUN) return; var f = RUN.fade; if (!f) { f = RUN.fade = document.createElement('div'); f.id = 'hrfade'; f.style.cssText = 'position:fixed;inset:0;z-index:90;background:#000;opacity:0;pointer-events:all;transition:opacity .6s'; document.body.appendChild(f); }
-    f.style.transitionDuration = (ms || 600) + 'ms'; requestAnimationFrame(function () { requestAnimationFrame(function () { f.style.opacity = on ? '1' : '0'; }); }); }
+    f.style.transitionDuration = (ms || 600) + 'ms'; f.style.pointerEvents = 'all'; requestAnimationFrame(function () { requestAnimationFrame(function () { f.style.opacity = on ? '1' : '0'; }); }); if (!on) setTimeout(function () { f.style.pointerEvents = 'none'; }, (ms || 600) + 60); /* clear again: it must never eat the dialogue taps */ }
   /* one runner for both walkers (the world frame calls W.cutRun(dt) while W.cut) */
   function mover(tg, done) { var fired = false, S = { r: tg.r, a: tg.a }, sp = 150;
     function fin() { if (fired) return; fired = true; if (RUN) RUN.walk = null; W.cutRun = HOLD; done && done(); }
@@ -136,6 +136,7 @@
   /* room swap + placement, under black */
   function toUpper() { liftDrop(); clearWalk();
     try { c2Go('hup', [OUT_R[0], OUT_R[1], 0]); } catch (e) { ev('world:hr:err:go:' + (e && e.message)); }
+    W.cut = 1; W.cutTmp = 1; W.cutRun = HOLD; /* the room change cleared the cut lock; the arrival walk needs it */
     var r = W.ryo, a = W.aoi; r.x = IN_R[0]; r.y = IN_R[1]; a.x = IN_A[0]; a.y = IN_A[1]; face(r, 0); face(a, 0); W.path = [];
     try { camera(true); } catch (e2) {} liftBuild(true); ev('world:hr:upper'); }
   function clearWalk() { if (RUN && RUN.walk) { RUN.walk = null; } W.cutRun = HOLD; }
@@ -159,7 +160,7 @@
     var price = P6.REST_PRICE, left = P6.restLeft(), poor = (SAVE.items | 0) < price, full = P6.restFull ? P6.restFull() : false;
     var why = !left ? ' (booked up \u00b7 after your next job)' : full ? ' (you\u2019re rested)' : poor ? ' (need \u00a5' + price + ')' : '';
     try { W.path = []; if (W.ryo) W.ryo.v = 0; } catch (e) {}
-    dialog('<div class="tw"><p class="q"><b>Ms. Kanda</b>: \u201c' + greet + '\u201d She slides a key across the desk. \u201cA real bed, two hours. \u00a5' + price + '. Once a job, for you two.\u201d</p><p class="dim">Full HP and SP for Ryo and Aoi.</p></div>',
+    dialog('<div class="tw"><p class="q"><b>Ms. Kanda</b> \u201c' + greet + '\u201d She slides a key across the desk. \u201cA real bed, two hours. \u00a5' + price + '. Once a job, for you two.\u201d</p><p class="dim">Full HP and SP for Ryo and Aoi.</p></div>',
       [['Rent a room \u00b7 \u00a5' + price + why, function () { ev('world:hr:rent'); later2(function () { startRide(); }); }, 'hot', !left || full || poor], ['Not now', null]]);
     return true; };
   function later2(fn) { setTimeout(function () { try { fn(); } catch (e) { ev('world:hr:err:later:' + (e && e.message)); } }, 60); }
