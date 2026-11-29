@@ -175,7 +175,51 @@ async def sec_pull():
             exp = {'normal': [1, 1], 'strong': [2], 'max': [3]}[k]
             ok('pull/%s: west street push of 2 men is fought as %s (%s)' % (k, exp, sizes), sizes == exp, sizes)
 
-SECS = {'rule': sec_rule, 'space': sec_space, 'hotel': sec_hotel, 'wall': sec_wall, 'amb': sec_amb, 'hint': sec_hint, 'groups': sec_groups, 'pull': sec_pull}
+DOORST = ST['paint'].replace("won:{udon:1,west:1,hotel:1}", "won:{udon:1,west:1,hotel:1,wall:1}") + " st.q.cq2_nq_paint=9; st.q.cq2_nq_door=0; st.qa='cq2_nq_door';"
+async def sec_door():
+    """Kaneda's door trio (Erik t803u): no lone guard outside during the stealth part, all three come out together, Kaneda has mini-boss HP, guards scale by Difficulty"""
+    async with h.Game(out=OUT) as g:
+        await boot(g, ST['paint'], 420, 1250)
+        await g.ev("W.ryo.x=330; W.ryo.y=1010; place(W.ryo,0); camera(true); 1"); await g.wait(2500)
+        vis = await g.ev("(function(){var q=W.c2baseGuards&&W.c2baseGuards.sento; return q&&q.el&&q.el.style.visibility})()")
+        near = await g.ev("(W.dgF||[]).filter(function(o){return o.s&&Math.abs(o.s.x-330)<120&&o.s.y>780&&o.s.y<960&&!/^nq_p/.test(o.crew)}).length")
+        ok('door: during the wall stealth the Kitsune-no-Yu door guard is hidden (%s) and nobody else stands there (%d)' % (vis, near), vis == 'hidden' and near == 0, [vis, near])
+        await g.shot('door_after_stealth', hush=False)
+    for k, n in DIFF[0:1] + DIFF[1:]:
+        async with h.Game(out=OUT) as g:
+            await boot(g, DOORST, 330, 1130, foe=k)
+            hk = await g.ev("FFF_HA.doorHp()")
+            await g.ev("window.__pos=[]; FFF_NQ.doorBeat(); 1")
+            seq = []
+            for i in range(14):
+                await g.wait(180)
+                seq.append(await g.ev("(function(){var d=(window.__nqdm=window.__nqdm)||null; var L=Array.from(document.querySelectorAll('.nq')).filter(function(e){return /c2_doorman|c2_hustler/.test(e.dataset.npc||'')}); return L.map(function(e){var r=e.getBoundingClientRect(); return [e.dataset.npc, Math.round(r.x), Math.round(r.y+r.height)]})})()"))
+                if i == 1 and k == 'normal': await g.shot('door_trio_exit_1', hush=False)
+                if i == 4 and k == 'normal': await g.shot('door_trio_exit_2', hush=False)
+            first = seq[0]
+            ok('door/%s: all three step out of the doorway together (%d men at the first look)' % (k, len(first)), len(first) == 3, first)
+            n0 = await g.ev("window.__ctxs.length")
+            for i in range(60):
+                if await g.ev("window.__ctxs.length") > n0 and await in_battle(g): break
+                await g.adv(3); await g.skipall(2); await g.wait(400)
+            await g.wait(1500)
+            bt = await g.ev("(function(){var b=FFF_UI.ST.b; return b&&b.grp&&b.grp.map(function(s){return [s.ch, s.hp, s.max]})})()")
+            ok('door/%s: trio fight has both guards present (3 foes, count rule leaves a named lieutenant group alone) (%s)' % (k, bt), bt and len(bt) == 3 and bt[0][0] == 'c2_doorman', bt)
+            hp = [x[1] for x in bt] if bt else None
+            ok('door/%s: HP Kaneda/guards = %s (got %s; was 6/6/6)' % (k, hk, hp), hp == hk, hp)
+            ok('door/%s: Kaneda is a real mini-boss (>= 35), more than 3x the old 6' % k, hp and hp[0] >= 35, hp)
+            tot = sum(hp) if hp else 0
+            ok('door/%s: winnable: total foe HP %d <= the Ch2 lieutenant precedent (Kaji 44 + boso 38 = 82)' % (k, tot), 0 < tot <= 82, tot)
+            await g.shot('door_trio_battle_%s' % k, hush=False)
+            await real_win(g); await settle(g, 6)
+            for i in range(20):
+                lk = json.loads(await g.ev(LOCK))
+                if not (lk['busy'] or lk['cut'] or lk['dlg'] or lk['amb'] or lk['dgF']): break
+                await g.adv(6); await g.skipall(2); await g.wait(700)
+            c = await g.ev("[c2S().q.cq2_nq_door, c2S().qa, !!c2S().e.guardGone_sento]")
+            ok('door/%s: win opens the door as before (%s)' % (k, c), c[2] is True, c)
+
+SECS = {'door': sec_door, 'rule': sec_rule, 'space': sec_space, 'hotel': sec_hotel, 'wall': sec_wall, 'amb': sec_amb, 'hint': sec_hint, 'groups': sec_groups, 'pull': sec_pull}
 async def main():
     names = sys.argv[1:] or list(SECS)
     for n in names:

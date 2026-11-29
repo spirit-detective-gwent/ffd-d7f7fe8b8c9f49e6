@@ -9,6 +9,9 @@
  *      3. the guard crews (hotel door, west wall) field 1 guard on Normal (crewSync in the NQ module pre-marks the absent second guard as down).
  *  - Ambush (hotel door / west wall guards): a hit from behind (outside the guard's notice cone, the existing ambSide test) also gives the free first
  *    turn ("Drop on them"); the guards turn from the front (FFF_HP turnTick) and never pull each other; Aoi says it once (replaces the "walk up to take it" line there).
+ *  - Kaneda's door trio (Erik t803u): an engagement of the doorman + 2 guards is never trimmed (a named lieutenant is in the group, so the count rule does not touch it: both
+ *    guards are always there). It had 6 HP each because a 3-man group with no ctx.toughHp / mini gets Ch1's GROUP3_HP = 6: ctx.hpFoes now sets Kaneda to his own 44 (mini-boss, like
+ *    Ch2's Kaji / Sada lieutenants) and the guards by Difficulty (HA.doorHp). The lone base door guard of Kitsune-no-Yu stays hidden while the wall / door quests run (he is part of the trio).
  * Wraps only; the hint rides c2Frame at 1 Hz (no new rAF / interval). */
 (function (root) {
   try {
@@ -57,6 +60,24 @@
       if (typeof s === 'string' && /holding the corner/.test(s) && r && (W.dgF || []).some(function (f) { return f && /^nq_[cp]\d$/.test(String(f.crew)) && f.s && Math.hypot(f.s.x - r.x, f.s.y - r.y) < 320; })) {
         var e = c2S().e || (c2S().e = {}); if (e.haHint) return; e.haHint = 1; try { save(); } catch (e2) {} lines = HINT; ev('world:ha:hint'); } } catch (e) {}
     return cm0.apply(this, [lines].concat([].slice.call(arguments, 1))); };
+
+  /* ---- Kaneda's door trio: per-man HP by Difficulty ---- */
+  HA.doorHp = function () { var k = foeKey(); return k === 'weak' ? [35, 8, 8] : k === 'max' ? [53, 16, 16] : k === 'strong' ? [44, 14, 14] : [44, 10, 10]; };
+  var f1 = fight;
+  fight = function (grp, boss, ctx) { try { if (!boss && ctx && ctx.dg === 'c2' && grp && grp[0] === 'c2_doorman' && /^nq_d_/.test(String(ctx.dgk || ''))) { ctx.hpFoes = HA.doorHp().slice(0, grp.length); ev('world:ha:door:' + ctx.hpFoes.join('-')); } } catch (e) {}
+    return f1.apply(this, arguments); };
+  var U = root.FFF_UI;
+  if (U && typeof U.startMatch === 'function') { var sm0 = U.startMatch; U.startMatch = function (me, story) { var r = sm0.apply(this, arguments);
+      try { var hf = story && story.ctx && story.ctx.hpFoes, b = U.ST && U.ST.b; if (hf && b && b.grp) { var AM = story.ctx.amb;
+        b.grp.forEach(function (s, i) { if (!hf[i]) return; s.max = hf[i]; s.hp = AM && AM.k ? Math.max(1, Math.round(hf[i] * AM.k)) : hf[i]; }); ev('match:ha:hp:' + b.grp.map(function (s) { return s.hp + '/' + s.max; }).join(',')); } } catch (e) { try { ev('world:ha:err:hp:' + (e && e.message)); } catch (e1) {} }
+      return r; }; }
+  /* ---- the lone Kitsune-no-Yu door guard stays out of sight during the wall / door quests: he is inside with Kaneda until the door scene brings all three out ---- */
+  var gAcc = 0, fr0 = typeof c2Frame === 'function' ? c2Frame : null;
+  if (fr0) c2Frame = function (dt) { var r = fr0.apply(this, arguments);
+    try { gAcc += dt || 0; if (gAcc >= 1) { gAcc = 0; if (town() && W.c2baseGuards && W.c2baseGuards.sento && W.c2baseGuards.sento.el) { var S = c2S(), q = S.q || {}, e = S.e || {};
+        var qa = function (id) { return q[id] != null && q[id] !== 9; };
+        if ((qa('cq2_nq_paint') || qa('cq2_nq_door')) && !e.guardGone_sento && W.c2baseGuards.sento.el.style.visibility !== 'hidden') { W.c2baseGuards.sento.el.style.visibility = 'hidden'; ev('world:ha:guardhide'); } } } } catch (e) {}
+    return r; };
   ev('world:ha:ready');
   } catch (eH) { try { ev('world:ha:err:init:' + (eH && eH.message)); } catch (e2) {} }
 })(window);
