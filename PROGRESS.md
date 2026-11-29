@@ -14,7 +14,12 @@ Branch v6568-slowmo off v6567-rc 5a2a5ab. Worktree /workspace/v6568/slowmo. Mock
 - 15:58 module working end to end: small/huge overkill, final freeze -> music hit -> knock-back -> captions -> pose -> grade (+music, vmus fix) -> result A / B. KO pose placed in un-zoomed coords (noCam). Harness tools/slowmo/sh.py (scenarios small huge endA endB perf).
 - next: record the 4 review videos (detached, run_media.sh), check frames, perf.
 
-## 20:52 EST
+## 15:52 EST (20:52 UTC)
 - Pose camera: the player's figure isn't on the board between moves, so panning to "the winner" showed empty floor. It now keeps pushing in on the fallen foe (×1.18 over 900 ms) under the dim, then the wipe and the pose.
 - Video trim now lines up from the end of the clip. Re-recorded all four videos and trimmed off the 1 s lead-in.
 - Perf: the still screenshot taken during sampling caused a fake 633 ms hitch, so perf no longer takes it. Running on/off pairs (THR=4, DSF=3, swiftshader), results in /tmp/perfpairs.txt.
+
+## 16:15 EST
+- Perf work: the freeze tint is now the shade layer (no full-board desaturate filter), #game gets will-change:transform while the camera is moving, and the pose push is shorter (×1.12 over 520 ms, since the pose covers it anyway). The FFF_SM_NOCAM=1 debug flag turns off the camera (sh.py NOCAM=1).
+- Per-phase profile (PROF=1, THR=4, DSF=3, swiftshader): the overkill tiers cost nothing. Pose-in went from 41 to 57 fps. The final contact freeze is still the heaviest beat (about 20 fps throttled, vs 33 with NOCAM): it's the 1.4–1.5× zoom of the whole board.
+- Re-rendering the 4 videos from this commit.

@@ -16,7 +16,7 @@
   var SM = root.FFF_SM = { v: 1, lock: 0, cdS: 0, cdH: 0, fz: null, tok: 0, last: null, n: { small: 0, huge: 0, fin: 0 } };
   function off() { return !!root.FFF_SM_OFF; }
   function KK() { return root.FFF_KO_K != null ? Math.max(0.05, root.FFF_KO_K) : 1; }
-  function camOk() { try { return cuStackOK() && !wispRM(); } catch (e) { return true; } }
+  function camOk() { if (root.FFF_SM_NOCAM) return false; try { return cuStackOK() && !wispRM(); } catch (e) { return true; } }
   function resMode() { var m = root.FFF_SM_RES; if (!m) { try { m = localStorage.getItem('fff_sm_res'); } catch (e) {} } return m === 'B' ? 'B' : 'A'; }
   SM.resMode = resMode;
   /* ---------- time scale ---------- */
@@ -34,7 +34,7 @@
     var from = CAM.an ? getComputedStyle(g).transform : 'none'; if (!from || from === 'none') from = 'matrix(1,0,0,1,0,0)';
     if (CAM.an) { try { CAM.an.cancel(); } catch (e) {} }
     g.style.transformOrigin = '0 0';
-    CAM.an = g.animate([{ transform: from }, { transform: 'matrix(' + z + ',0,0,' + z + ',' + tx + ',' + ty + ')' }], { duration: ms, easing: ease || 'cubic-bezier(.16,.84,.3,1)', fill: 'forwards' }); CAM.an.__smKeep = 1; CAM.z = z; }
+    CAM.an = g.animate([{ transform: from }, { transform: 'matrix(' + z + ',0,0,' + z + ',' + tx + ',' + ty + ')' }], { duration: ms, easing: ease || 'cubic-bezier(.16,.84,.3,1)', fill: 'forwards' }); CAM.an.__smKeep = 1; CAM.z = z; g.classList.add('smcam'); }
   function camOut(ms) { var g = $('#game'); if (!CAM.an || !g) return; var a = CAM.an, from = getComputedStyle(g).transform; try { a.cancel(); } catch (e) {} CAM.an = null; CAM.z = 1;
     if (!ms || !from || from === 'none') { g.style.transformOrigin = ''; return; }
     var b = g.animate([{ transform: from }, { transform: 'matrix(1,0,0,1,0,0)' }], { duration: ms, easing: 'cubic-bezier(.4,0,.2,1)' }); b.__smKeep = 1; b.onfinish = function () { g.style.transformOrigin = ''; }; }
@@ -58,7 +58,7 @@
     c.innerHTML = '<b style="color:' + col + '">' + who + '</b><p><span></span></p>'; document.body.appendChild(c); requestAnimationFrame(function () { c.classList.add('on'); });
     var sp = c.querySelector('span'), W8 = root.WORLD_API || {}, tw = null; return { el: c, type: function (done) { sp.textContent = line; if (W8.typewrite) tw = W8.typewrite(sp, done); else { done && done(); } return tw; }, set: function () { sp.textContent = line; } }; }
   function capsOff() { ['smCapE', 'smCapP'].forEach(function (id) { var c = document.getElementById(id); if (c) { c.classList.remove('on'); setTimeout(function () { c.remove(); }, 400); } }); }
-  SM.clear = function () { SM.tok++; SM.fz = null; SM.lock = 0; try { camOut(0); } catch (e) {} var g = $('#game'); if (g) g.classList.remove('smdesat', 'smdim', 'smfrz'); var sh = $('#smShade'); if (sh) sh.remove(); lb(false); capsOff();
+  SM.clear = function () { SM.tok++; SM.fz = null; SM.lock = 0; try { camOut(0); } catch (e) {} var g = $('#game'); if (g) g.classList.remove('smdesat', 'smdim', 'smfrz', 'smcam'); var sh = $('#smShade'); if (sh) sh.remove(); lb(false); capsOff();
     if (RATE !== 1) { try { hrfRamp(1, 1); } catch (e) {} cssRate(1); } try { cuMusic(false); } catch (e) {} untap(); var w = $('#smWipe'); if (w) w.remove(); var o = $('#smRes'); if (o) o.remove(); document.body.classList.remove('smon'); };
   /* ---------- tap to cut short ---------- */
   var TAP = null;
@@ -85,7 +85,7 @@
     var t = k ? SM.tier(k.ok) : null; SM.fz = { t0: performance.now(), tok: tok, big: big, tier: t, ok: k ? k.ok : 0, F: F, lose: lose };
     ev('sm:fin:in:' + (t || 'plain') + ':' + (k ? k.ok : 0)); document.body.classList.add('smon');
     timeTo(0.08, 50); flash(t === 'huge' ? 0.9 : 0.65, t === 'huge' ? 140 : 90); camTo(F, t === 'huge' ? 1.5 : 1.38, 700);
-    var g = $('#game'); g.classList.add('smdesat'); lb(true);
+    var g = $('#game'); shade(); g.classList.add('smdesat'); lb(true);
     try { if (!(ST.story && ST.story.tut)) cuMusic(true, 0.0, 400); } catch (e) {}
     AU.play('fist', { gain: 1, rate: 0.5 }); if (t === 'huge') AU.play('kick', { gain: 0.9, rate: 0.45, delay: 0.04 });
     sparks(F.x, F.y, '255,220,140', t === 'huge' ? 26 : 16); }
@@ -152,7 +152,7 @@
     ev('sm:vc:' + resMode());
     if (pose) { pose.linger = 900; pose.go = function (done) { var tok = SM.tok, g = $('#game'), ce = $('#smCapE');
         /* camera continuity: pan to the winner, dim, slash wipe, the pose slides in */
-        var kp = document.querySelector('#game .kopose.on:not(.out)') || sideEl(1).querySelector('.fbody'); camTo(ctr(kp), CAM.z * 1.18, 900, 'cubic-bezier(.3,.6,.2,1)'); /* the player's own figure is not on the board between moves: keep pushing in on the fallen foe */ shade(); g.classList.add('smdim'); if (ce) ce.classList.add('dim');
+        var kp = document.querySelector('#game .kopose.on:not(.out)') || sideEl(1).querySelector('.fbody'); camTo(ctr(kp), CAM.z * 1.12, 520, 'cubic-bezier(.3,.6,.2,1)'); /* the player's own figure is not on the board between moves: keep pushing in on the fallen foe */ shade(); g.classList.add('smdim'); if (ce) ce.classList.add('dim');
         P.className = 'on over smp'; var q = P.querySelector('.q'); if (q) q.style.display = 'none'; var tw = null, typed = false;
         var tw0 = setTimeout(function () { var w = mk('div', 'smwipe smfx'); w.id = 'smWipe'; w.style.setProperty('--c', col); document.body.appendChild(w); setTimeout(function () { w.remove(); }, 900); AU.play('whoosh', { gain: 0.7 }); }, 380 * k);
         var t0 = setTimeout(function () { P.classList.add('dark', 'show'); ev('sm:pose:in'); }, 520 * k);

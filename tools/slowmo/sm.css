@@ -1,7 +1,8 @@
 .smflash{position:fixed;inset:0;z-index:79;background:#fff8ea;pointer-events:none}
 .smlb{position:fixed;left:0;right:0;height:40px;background:#000;z-index:75;pointer-events:none;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .smlb.top{top:0;transform:translateY(-101%)}.smlb.bot{bottom:0;transform:translateY(101%)}.smlb.on{transform:none}
-#game.smdesat{filter:saturate(.35) contrast(1.08);transition:filter .25s}
+#game.smdesat>#smShade{opacity:.24;background:#1a2230;transition:opacity .25s}
+#game.smcam{will-change:transform}
 #smShade{position:absolute;left:0;top:0;right:0;bottom:0;background:#08080c;opacity:0;pointer-events:none;z-index:999;transition:opacity .5s}
 #game.smdim,#game.smfrz{filter:none}#game.smdim>#smShade{opacity:.58}#game.smfrz>#smShade{opacity:.3}
 .smcap{position:fixed;left:0;right:0;z-index:77;pointer-events:none;padding:12px 20px 16px;opacity:0;transition:opacity .35s,transform .35s}

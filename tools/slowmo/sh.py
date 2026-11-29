@@ -11,7 +11,7 @@ class TS(socketserver.ThreadingTCPServer):
     allow_reuse_address = True; daemon_threads = True
 def freeport():
     k = socket.socket(); k.bind(('127.0.0.1', 0)); p = k.getsockname()[1]; k.close(); return p
-START = """(o)=>{ window.FFF_SM_RES=o.res; window.FFF_NO_TUT=1; if(o.off) window.FFF_SM_OFF=1;
+START = """(o)=>{ window.FFF_SM_RES=o.res; if(o.nocam) window.FFF_SM_NOCAM=1; window.FFF_NO_TUT=1; if(o.off) window.FFF_SM_OFF=1;
  FFF_UI.startMatch('ryo',{foes:o.foes,hp:0,boss:false,mini:o.mini||null,drop:o.drop||3,partner:'Aoi',esc:null,ctx:{},
    settle:function(w,st){ return w ? {lines:(o.cards&&o.cards.length?['BOND +14 XP','NEW CARD! Bridge Smash']:[]),cards:o.cards||[],bond:{path:'balanced',up:false,before:{frac:.3,at:30,need:100,lv:2},after:{frac:.44,at:44,need:100,lv:2}}} : {lines:[]}; },
    pst:{combo:true,hp:46,spirit:10,sig2:null,disc:0,cmax:3}}); return 1 }"""
@@ -19,7 +19,7 @@ FORCE = """(o)=>{ var S=FFF_UI.ST,b=S.b; if(!b||b.turn!==0||S.busy||S.phase!=='p
  var op=b.s[1]; op.hp=o.hp; op.guard=0; op.dodge=0; var me=b.s[0]; me.buff=0;
  var c=me.hand.find(function(x){return x.t==='atk'&&(x.hits||1)===1})||me.hand[0]; c.t='atk'; c.v=o.v; c.hits=1; delete c.pierce; delete c.crk; if(o.free){c.cost=0;c.c=0;}
  S.sel=c.u; S.combo=[]; FFF_UI.render(false); return FFF_UI.playCommit() ? 'played:'+c.id+':v'+o.v+':hp'+o.hp : 'nocommit' }"""
-SAMP = "()=>{window.__ft=[];var l=performance.now();window.__run=true;(function f(t){if(!window.__run)return;window.__ft.push(t-l);l=t;requestAnimationFrame(f)})(l);}"
+SAMP = "()=>{window.__ft=[];var l=performance.now();window.__run=true;(function f(t){if(!window.__run)return;window.__ft.push(t-l);(window.__fa=window.__fa||[]).push(t);l=t;requestAnimationFrame(f)})(l);}"
 def stats(ft):
     ft = ft[2:]
     if not ft: return {}
@@ -46,7 +46,7 @@ async def main(sc, out):
                 if not c: break
                 await pg.touchscreen.tap(*c); await pg.wait_for_timeout(300)
         await pg.evaluate("()=>{window.__evs=[];window.__hk=function(){var A=FFF_UI.ST.events;if(A.__hk)return;A.__hk=1;var p=A.push;A.push=function(s){if(/^(sm:|fin:|vc:|ko$|down$|match:end|hit:)/.test(s))window.__evs.push([Math.round(performance.now()),s]);return p.apply(this,arguments)}};window.__hk();setInterval(window.__hk,50)}")
-        o = {'off': bool(os.environ.get('SMOFF')), 'res': 'B' if sc == 'endB' else 'A', 'foes': ['bully1', 'bully2'] if sc in ('small', 'huge', 'perf') else ['bully1'], 'cards': ['r_bridge'] if sc in ('endA', 'endB') else [], 'drop': 3}
+        o = {'off': bool(os.environ.get('SMOFF')), 'nocam': bool(os.environ.get('NOCAM')), 'res': 'B' if sc == 'endB' else 'A', 'foes': ['bully1', 'bully2'] if sc in ('small', 'huge', 'perf') else ['bully1'], 'cards': ['r_bridge'] if sc in ('endA', 'endB') else [], 'drop': 3}
         await pg.evaluate(START, o); await pg.wait_for_timeout(2500)
         for i in range(10):   # past the opening swap
             ph = await pg.evaluate("()=>FFF_UI.ST.phase")
@@ -83,7 +83,14 @@ async def main(sc, out):
                     if r3.startswith('played'): break
                     await pg.wait_for_timeout(300)
                 print('force3', r3, flush=True); await pg.wait_for_timeout(9000)
-                await pg.evaluate("window.__run=false"); print('PERF', json.dumps(stats(await pg.evaluate("window.__ft"))), flush=True)
+                await pg.evaluate("window.__run=false")
+                if os.environ.get('PROF'):
+                    fa = await pg.evaluate("window.__fa"); ev = await pg.evaluate("window.__evs"); marks = [(t, n) for t, n in ev if n in ('sm:ok:go:small', 'sm:ok:end:small', 'hit:0:4', 'sm:fin:in:huge:6', 'hit:1:7', 'ko', 'sm:fin:hit', 'match:end:0', 'vc:step:pose', 'sm:pose:in', 'vc:step:grade', 'vc:step:out', 'vc:step:spot')]
+                    edges = [fa[0]] + [t for t, n in marks] + [fa[-1]]; names = ['start'] + [n for t, n in marks]
+                    for k in range(len(edges) - 1):
+                        seg = [b - a for a, b in zip(fa, fa[1:]) if edges[k] <= b < edges[k + 1]]
+                        if seg: print('SEG %-18s %6.0fms fps %5.1f max %5.0f n>34 %d' % (names[k], edges[k + 1] - edges[k], 1000 * len(seg) / max(1, sum(seg)), max(seg), sum(1 for x in seg if x > 34)), flush=True)
+                print('PERF', json.dumps(stats(await pg.evaluate("window.__ft"))), flush=True)
         else:
             t0 = time.time(); seen = set()
             while time.time() - t0 < 26:
