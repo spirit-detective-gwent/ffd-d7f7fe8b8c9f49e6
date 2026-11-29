@@ -54104,7 +54104,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
          during startup + active; inv = strike / shot invulnerable from the start; pinv = walks through shots. Throws beat all of them. Recovery stays punishable. */
       /* v6568-hhsp2 (Erik t844u): Kitsune Ascent = invulnerable start, a spinning fox-fire uppercut that rises and hits jumpers; long landing if it misses */
       ascent: { pose: 'asc0', s: 0.06, a: 0.3, r: 0.42, reach: 44, lvl: 'mid', hs: 0.5, bs: 0.24, kb: 120, chip: 2, kd: 1, inv: 0.16, vy: 0, sk: 'ascent' },
-      flip: { pose: 'flipT', s: 0.05, a: 0.4, r: 0.28, reach: 50, lvl: 'mid', hs: 0.45, bs: 0.2, kb: 150, chip: 1, kd: 1, sk: 'flip' }, /* Kaze Tenma up: low forward flip kick */
+      flip: { pose: 'flipT', s: 0.05, a: 0.4, r: 0.28, reach: 50, lvl: 'mid', hs: 0.45, bs: 0.2, kb: 150, chip: 1, kd: 1, inv: 0.26, sk: 'flip' }, /* Kaze Tenma up: low forward flip kick */
       shadow: { pose: 'step', s: 0.05, a: 0.3, r: 0.3, reach: 44, lvl: 'mid', hs: 0.45, bs: 0.2, kb: 140, chip: 1, inv: 0.26, sk: 'shadow' },
       iai: { pose: 'iai', s: 0.03, a: 0.42, r: 0.32, reach: 104, lvl: 'mid', hs: 0.5, bs: 0.24, kb: 200, chip: 2, kd: 1, sk: 'iai' },
       heel: { pose: 'heel0', s: 0.12, a: 0.72, r: 0.44, reach: 54, lvl: 'over', hs: 0.55, bs: 0.24, kb: 90, chip: 2, ah: 1, sk: 'heel' }, /* v6568-hhsp2 (Erik t845u) Moonfall Heel: somersault, overhead heel drop */
@@ -54200,22 +54200,22 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       if (oAtk && aiSp(F, O, dist, lv, 'atk')) { W.act = 'sp'; return; }
       if (oAtk && dist < 120 && r < 0.2 + lv * 0.14) { W.block = true; W.crouch = O.mv.lvl === 'low' && Math.random() < 0.5 + lv * 0.1; F.aiT = 0.35; return; }
       if (O.air && F.meter >= 100 && F.c.mv.su[2] === 'comet' && dist < 120 && r < 0.45 + lv * 0.1) { W.act = 'su'; return; } /* v6568-hhsp: High Score is an anti-air */
-      if (O.air && dist < 130 && O.vy > -200 && r < 0.15 + lv * 0.12) { W.act = F.c.mv.sp[2] === 'ascent' ? 'sp' : 'spu'; return; } /* v6568-hhsp2: Kitsune Ascent took over Kaze Tenma's anti-air */
+      if (O.air && dist < 130 && O.vy > -200 && r < 0.15 + lv * 0.12) { if (F.c.mv.sp[2] !== 'ascent') { W.act = 'spu'; return; } if (dist < 80) { W.act = 'sp'; return; } } /* v6568-hhsp2: Kitsune Ascent took over Kaze Tenma's anti-air (only when the jumper is inside its reach) */
       if (F.meter >= 100 && aiSuper(F, O, dist, r, lv, oAtk, false)) { W.act = 'su'; return; }
       /* v6566-shonen: the player auto-blocks, so the AI punishes recovery and grabs a turtle */
       if (!O.ai && O.st === 'atk' && O.mv && O.stT >= O.mv.s + O.mv.a && dist < 90 && r < 0.3 + lv * 0.12) { W.act = dist < 56 ? 'p' : 'k'; return; }
       if (!O.ai && !O.air && (O.st === 'idle' || O.st === 'walk' || O.st === 'block')) { if (dist < 58 && r < 0.22 + lv * 0.07) { W.act = 'thr'; return; } if (dist < 100 && r < 0.12 + lv * 0.04) { W.mv = 1; F.aiT *= 0.6; return; } }
       var shooter = F.c.mv.spf[2] === 'proj';
       if (dist > 170) { if (r < 0.28 && shooter) W.act = 'spf'; else if (r < 0.4 && !shooter) W.act = 'spf'; else W.mv = 1; return; }
-      if (dist > 70) { if (r < 0.15) { W.jump = true; W.mv = 1; F.jumpAtk = true; } else if (r < 0.35) W.act = 'k'; else if (r < 0.45 && F.c.mv.spf[2] === 'chain') W.act = 'spf'; else if (r < 0.53 && aiSp(F, O, dist, lv, 'mid')) W.act = 'sp'; else if (r < 0.57 && F.c.mv.spu[2] === 'flip' && dist < 150) W.act = 'spu'; else W.mv = 1; return; }
+      if (dist > 70) { if (r < 0.15) { W.jump = true; W.mv = 1; F.jumpAtk = true; } else if (r < 0.35) W.act = 'k'; else if (r < 0.45 && F.c.mv.spf[2] === 'chain') W.act = 'spf'; else if (r < 0.53 && aiSp(F, O, dist, lv, 'mid')) W.act = 'sp'; else if (r < 0.53 && F.c.mv.spu[2] === 'flip' && dist < 160 && aiSp(F, O, dist, lv, 'flipmid')) W.act = 'spu'; else W.mv = 1; return; }
       if (r < 0.36) { W.act = 'p'; F.aiCI = 1; F.chainPlan = lv >= 2 && Math.random() < 0.3 + lv * 0.1; } else if (r < 0.56) W.act = 'k'; else if (r < 0.7) { W.crouch = true; W.act = 'k'; } else if (r < 0.78) W.act = aiSp(F, O, dist, lv, 'close') ? 'sp' : 'spf'; else if (r < 0.88) W.mv = -1; else W.block = true; }
     /* v6568-hhsp: when the CPU picks its SPECIAL (each one has a job) */
     /* the CPU's SPECIAL use grows with the AI level: none up to lv0, full by lv (the Chapter 1 challengers, lv 0-1.6, barely use them, so they play like live); reactive use (gr) only from rl0 */
     function aiSp(F, O, dist, lv, ctx) { var k = F.c.mv.sp[2], q = Math.random(), w = (AIG.w[F.id] == null ? 1 : AIG.w[F.id]) * (HH ? 1 : AIG.arc), g = w * Math.max(0, Math.min(1, (lv - AIG.lv0) / (AIG.lv - AIG.lv0))) * AIG.k, gr = w * Math.max(0, Math.min(1, (lv - AIG.rl0) / (AIG.lv - AIG.rl0))) * AIG.k;
       if (ctx === 'shot') return (k === 'shadow' || (k === 'heel' && dist < 180) || (k === 'iai' && dist < 120)) && q < (0.3 + lv * 0.06) * gr;
-      if (ctx === 'atk') return (k === 'iai' && dist < 130 && q < (0.3 + lv * 0.08) * gr) || ((k === 'cline' || k === 'ascent') && dist < 110 && q < (0.15 + lv * 0.05) * gr);
-      if (ctx === 'mid') return q < AIG.mid + (1 - AIG.mid) * g && (k === 'cline' ? dist < 150 : k === 'shadow' ? dist < 150 : k === 'heel' ? dist > 80 && dist < 170 : false);
-      return q < g && (k === 'heel' ? dist > 60 : true); } /* close: the old 'sp' slot (live threw its special here); declined = the fighter's spf */
+      if (ctx === 'atk') return (k === 'iai' && dist < 130 && q < (0.3 + lv * 0.08) * gr) || (k === 'ascent' && dist < 66 && O.mv && O.stT < O.mv.s && q < (0.15 + lv * 0.05) * gr) || (k === 'cline' && dist < 110 && q < (0.15 + lv * 0.05) * gr);
+      if (ctx === 'flipmid') return q < AIG.mid + (1 - AIG.mid) * g; if (ctx === 'mid') return q < AIG.mid + (1 - AIG.mid) * g && (k === 'shadow' ? dist < 150 : k === 'heel' ? dist > 80 && dist < 170 : false);
+      return q < g && (k === 'heel' ? dist > 60 : k === 'ascent' ? O.st === 'atk' || O.air : true); } /* v6568-hhsp2: the Ascent is a reversal / anti-air, not a poke; Boiler Line is not an approach tool */ /* close: the old 'sp' slot (live threw its special here); declined = the fighter's spf */
     /* v6568-hhsp: when the CPU spends a full bar, per super (not every think tick: the 0.1-0.34 s think timer and these odds keep it to a sensible pick) */
     function aiSuper(F, O, dist, r, lv, oAtk, incoming) { var k = F.c.mv.su[2], rec = O.st === 'atk' && O.mv && O.stT >= O.mv.s + O.mv.a, hurt = O.st === 'hit' || O.st === 'down';
       if (hurt) return false;
