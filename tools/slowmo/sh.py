@@ -1,7 +1,7 @@
 #!/workspace/pwenv/bin/python3
 """FFF_SM mockup harness: start a Ch1 story fight straight from the title, force a KO hit (foe HP + card value), record.
 usage: sh.py <scenario> [outdir]   scenarios: small huge endA endB perf   (env VID=dir to record, FFD_INDEX=index)"""
-import asyncio, functools, http.server, socketserver, threading, os, sys, json, time, socket
+import asyncio, functools, http.server, socketserver, threading, os, sys, json, time, socket, subprocess, glob
 from pathlib import Path
 from playwright.async_api import async_playwright
 INDEX = Path(os.environ.get('FFD_INDEX', '/workspace/v6568/slowmo/index.html'))
@@ -17,7 +17,7 @@ START = """(o)=>{ window.FFF_SM_RES=o.res; window.FFF_NO_TUT=1; if(o.off) window
    pst:{combo:true,hp:46,spirit:10,sig2:null,disc:0,cmax:3}}); return 1 }"""
 FORCE = """(o)=>{ var S=FFF_UI.ST,b=S.b; if(!b||b.turn!==0||S.busy||S.phase!=='play') return 'wait:'+(b&&b.turn)+':'+S.busy+':'+S.phase;
  var op=b.s[1]; op.hp=o.hp; op.guard=0; op.dodge=0; var me=b.s[0]; me.buff=0;
- var c=me.hand.find(function(x){return x.t==='atk'&&(x.hits||1)===1})||me.hand[0]; c.t='atk'; c.v=o.v; c.hits=1; delete c.pierce; delete c.crk;
+ var c=me.hand.find(function(x){return x.t==='atk'&&(x.hits||1)===1})||me.hand[0]; c.t='atk'; c.v=o.v; c.hits=1; delete c.pierce; delete c.crk; if(o.free){c.cost=0;c.c=0;}
  S.sel=c.u; S.combo=[]; FFF_UI.render(false); return FFF_UI.playCommit() ? 'played:'+c.id+':v'+o.v+':hp'+o.hp : 'nocommit' }"""
 SAMP = "()=>{window.__ft=[];var l=performance.now();window.__run=true;(function f(t){if(!window.__run)return;window.__ft.push(t-l);l=t;requestAnimationFrame(f)})(l);}"
 def stats(ft):
@@ -68,7 +68,7 @@ async def main(sc, out):
         if sc in ('small', 'huge', 'perf'):
             for i in range(30):
                 e = [x[1] for x in await pg.evaluate("()=>window.__evs")]
-                if any(s.startswith('sm:ok:' + ('small' if sc != 'huge' else 'huge')) and s.count(':') == 3 for s in e) and sc + '_mid' not in shots: await pg.wait_for_timeout(120); await still(sc + '_mid')
+                if any(s.startswith('sm:ok:' + ('small' if sc != 'huge' else 'huge')) and s.count(':') == 3 for s in e) and sc + '_mid' not in shots and sc != 'perf': await pg.wait_for_timeout(120); await still(sc + '_mid')
                 await pg.wait_for_timeout(100)
             await pg.wait_for_timeout(2500)
             if sc == 'perf':
@@ -79,7 +79,7 @@ async def main(sc, out):
                     await pg.wait_for_timeout(300)
                 print('force2', r2, flush=True); await pg.wait_for_timeout(5000)
                 for j in range(60):
-                    r3 = await pg.evaluate(FORCE, {'hp': 2, 'v': 8})
+                    r3 = await pg.evaluate(FORCE, {'hp': 2, 'v': 8, 'free': 1})
                     if r3.startswith('played'): break
                     await pg.wait_for_timeout(300)
                 print('force3', r3, flush=True); await pg.wait_for_timeout(9000)
@@ -110,7 +110,7 @@ async def main(sc, out):
         import glob, subprocess
         v = sorted(glob.glob(vid + '/*.webm'), key=os.path.getmtime)[-1]
         dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', v], capture_output=True, text=True).stdout.strip() or 0)
-        ss = max(0, dur - (t_end - t_play) - 1.0)  # align on the end (frames drop under load, so the start drifts)
+        ss = max(0, dur - (t_end - t_play) - 0.1)  # align on the end (frames drop under load, so the start drifts)
         name = {'small': 'overkill_small', 'huge': 'overkill_huge', 'endA': 'ending_A', 'endB': 'ending_B'}.get(sc, sc)
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', '%.2f' % ss, '-i', v, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '22', '-an', str(out / (name + '.mp4'))], check=True); print('video', out / (name + '.mp4'))
 asyncio.run(main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else '/workspace/v6568/slowmo_shots'))
