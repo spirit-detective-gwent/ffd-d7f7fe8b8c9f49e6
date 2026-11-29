@@ -21,6 +21,16 @@ DOORS = [('hotel', (1840, 776, 1940, 852), (1890, 884)), ('sento', (282, 776, 37
          ('gekko', (2108, 2520, 2190, 2600), (2150, 2640)), ('arcade', (2120, 3210, 2240, 3300), (2180, 3352))]
 PBLOCKS = [(1652, 2088, 1668, 2104), (1652, 2388, 1668, 2404), (360, 1128, 520, 1184), (2670, 3282, 2700, 3302), (2420, 3282, 2450, 3302), (1700, 1090, 1900, 1154)]
 REI = (1680, 2540)
+# hotel-door guests (NPC.guests during cq2_nq_cold): same x as the old nq_c0 phone post, 52px north of it
+GUESTS = [(1750, 978), (1890, 978), (2030, 978)]
+# crewpose posts on taken streets (lean / sit / squat / phone). Same-zone pairs may stand together, but not on one spot.
+CREW_POSTS = {
+    'west':  [(1678, 2236, 'lean'), (1688, 2292, 'squat')],
+    'hotel': [(1696, 866, 'lean'), (1756, 878, 'phone')],
+    'wall':  [(186, 1088, 'lean'), (208, 1264, 'squat')],
+    'door':  [(436, 866, 'lean'), (468, 886, 'phone')],
+    'waga':  [(2666, 3168, 'lean'), (2654, 3224, 'sit')],
+}
 # the old stacked spots (crewpose OLD + live columns) a post must not sit on
 OLD = [(1735, 2225), (1840, 2232), (1690, 965), (1985, 965), (255, 1130), (255, 1290), (275, 955), (395, 955), (2640, 3190), (2700, 3192)]
 FA = {'N_': -math.pi / 2, 'S_': math.pi / 2, 'E_': 0.0, 'W_': math.pi}
@@ -60,6 +70,41 @@ def static():
             for o in OLD:
                 if math.hypot(x - o[0], y - o[1]) < 24: bad.append((k, i, 'old-stack', o))
     chk('posts: off doors, door mats, lamp/kiosk blocks, Rei\'s stall and the old stack spots', not bad, bad)
+    gh = []
+    for k, i, p in allp:
+        if not k.startswith('nq_c'): continue
+        for x, y in [(p['x'], p['y'])] + [tuple(w) for w in (p['walk'] or [])]:
+            for gx, gy in GUESTS:
+                d = math.hypot(x - gx, y - gy)
+                if d < 64: gh.append((k, i, (x, y), (gx, gy), round(d, 1)))
+    chk('posts: hotel door posts stay clear of the standing guests (no stack under a guest)', not gh, gh)
+    cv = []
+    for z, L in CREW_POSTS.items():
+        for a in range(len(L)):
+            for b in range(a + 1, len(L)):
+                d = math.hypot(L[a][0] - L[b][0], L[a][1] - L[b][1])
+                if d < 28: cv.append((z, L[a], L[b], round(d, 1)))
+    chk('crew: no two taken-street crew posts stand on the same spot', not cv, cv)
+    ov = []
+    for grp in TOGETHER:
+        pts = []
+        for k, i, p in allp:
+            if k not in grp: continue
+            pts.append(('%s_%d' % (k, i), p['x'], p['y']))
+            for w in (p['walk'] or []):
+                pts.append(('%s_%d:walk' % (k, i), w[0], w[1]))
+        # unique feet positions (a walker's post xy is also walk[0])
+        seen = set(); uniq = []
+        for t in pts:
+            xy = (t[1], t[2])
+            if xy in seen: continue
+            seen.add(xy); uniq.append(t)
+        for a in range(len(uniq)):
+            for b in range(a + 1, len(uniq)):
+                d = math.hypot(uniq[a][1] - uniq[b][1], uniq[a][2] - uniq[b][2])
+                if d < 56: ov.append((uniq[a], uniq[b], round(d, 1)))
+    chk('posts: no two posts or walk-path points on a street overlap (min 56px)', not ov, ov)
+    chk('posts: walkers snap onto their own path (not the c2v2Street offset under a lamp)', 'function skOnWalk' in js and 'function skGhosts' in js)
     poses = [p['pose'] for k, i, p in allp if p['pose'] != 'walk']
     chk('poses: exactly the 4 distracted poses are used (%s)' % sorted(set(poses)), set(poses) == POSES, poses)
     chk('poses: no lean / stretch / yawn / shoe-tie / pair poses in sk.js', not re.search(r"pose: '(lean|stretch|yawn|tie|shoe|dice|cards|pair)", js))
@@ -91,6 +136,25 @@ LIVEPOSTS = """(function(){ return FFF_SK.posts.map(function(f){ var e=f.s.el; r
   cone:!!(f.skCone&&f.skCone.isConnected), loop:f.s.loop&&f.s.loop.sh, ph:!!e.querySelector('.skph'), fg:!!e.querySelector('.skfg'), sn:!!e.querySelector('.sksn'), eb:e.querySelectorAll('.skeb').length, emb:!!e.querySelector('.skemb'), gl:e.classList.contains('skglance'),
   walk:walkableAt(f.s.x,f.s.y), behind:walkableAt(f.s.x-Math.cos(f.skPost.fa)*36, f.s.y-Math.sin(f.skPost.fa)*36)} }) })()"""
 CREWN = """(function(){ var o={}; (W.dgF||[]).forEach(function(f){ var k=f.crew||f.grp; if(/^(n13_look|nq_[wcp][0-2]|s2_w[12])$/.test(k||'')) o[k]=(o[k]||0)+1 }); return o })()"""
+
+LIVEOV = """(function(){
+  function add(L, tag, s, k){ if(!s||!s.el||!s.el.parentNode) return; var r=s.el.getBoundingClientRect(); L.push({tag:tag,k:k,x:Math.round(s.x),y:Math.round(s.y),l:r.left,t:r.top,w:r.width,h:r.height}); }
+  var L=[];
+  (FFF_SK.posts||[]).forEach(function(f){ if(f&&f.s) add(L,'post',f.s,f.key); });
+  try{ var NP=(typeof QS!=='undefined'&&QS.NP)||(root&&root.FFF_QS&&root.FFF_QS.NP)||{}; Object.keys(NP).forEach(function(z){ (NP[z]||[]).forEach(function(s,i){ add(L,'crew',s,z+'_'+i); }); }); }catch(e){}
+  try{ (NPC&&NPC.guests||[]).forEach(function(s,i){ add(L,'guest',s,'guest'+i); }); }catch(e){}
+  try{ (W.ints||[]).forEach(function(s,i){ if(!s||!s.el||!s.el.parentNode) return; if(!/npc_/.test(String(s.src||s.id||''))) return; if(L.some(function(p){return p.tag==='guest'&&p.x===Math.round(s.x)&&p.y===Math.round(s.y);})) return; add(L,'guest',s,'guest'+i); }); }catch(e){}
+  var hits=[], inset=10;
+  for(var i=0;i<L.length;i++) for(var j=i+1;j<L.length;j++){
+    var a=L[i], b=L[j];
+    var ox=Math.max(0, Math.min(a.l+a.w-inset, b.l+b.w-inset)-Math.max(a.l+inset, b.l+inset));
+    var oy=Math.max(0, Math.min(a.t+a.h-inset, b.t+b.h-inset)-Math.max(a.t+inset, b.t+inset));
+    var d=Math.hypot(a.x-b.x, a.y-b.y);
+    if((ox>4 && oy>4) || d<40) hits.push({a:a.k+'/'+a.tag,b:b.k+'/'+b.tag,ox:Math.round(ox),oy:Math.round(oy),d:+d.toFixed(1),ax:a.x,ay:a.y,bx:b.x,by:b.y});
+  }
+  return {n:L.length, hits:hits, people:L.map(function(p){return p.tag+':'+p.k+'@'+p.x+','+p.y;})};
+})()"""
+
 SETS = [('look', ['n13_look']), ('west', ['nq_w1']), ('west2', ['nq_w2']), ('cold', ['nq_c0', 'nq_c1', 'nq_c2']), ('paint', ['nq_p0', 'nq_p1', 'nq_p2']), ('waga', ['s2_w1']), ('waga2', ['s2_w2'])]
 
 async def live_posts(P):
@@ -117,6 +181,9 @@ async def live_posts(P):
                 pz = q['pose']; ok = (pz == 'walk') or (pz == 'smoke' and (str(q['loop']).startswith('c2x_act_') or q['gl']) and q['emb']) or (pz == 'phone' and q['ph'] and q['fg']) or (pz == 'snack' and q['sn']) or (pz == 'music' and q['eb'] == 2)
                 if not ok: chk('poses live: %s %s art present' % (q['k'], pz), False, q)
             chk('poses live: %s pose art present on every post' % key, True)
+            ov = await g.ev(LIVEOV)
+            print('  overlap', key, ov)
+            chk('overlap live: %s no two posts, crew or guests stack or merge' % key, not ov['hits'], ov)
         # glance-around: within ~14s on the hotel street at least one post glances (cone state gl, wider)
         await reboot(g, 'cold'); await g.ev("window.__evs.length=0;1"); seen = []
         for i in range(14):
@@ -200,6 +267,12 @@ async def crew_smoke():
         lean = [x for x in r if x[2] == 'lean']; smk = [x for x in r if x[3]]
         chk('crew smoke: some lean crew smoke (%d of %d leans)' % (len(smk), len(lean)), smk and all(x[2] == 'lean' for x in smk) and str(smk[0][4]).startswith('c2x_act_punk'), r)
         chk('crew smoke: about 1 in 3 leans, never all', lean and 0 < len(smk) <= math.ceil(len(lean) / 2), (len(smk), len(lean)))
+        # visit each taken street and assert no two crew (or leftover posts) overlap
+        for key, at in [('taken', (1790, 2260)), ('taken', (1890, 900)), ('taken', (350, 1100)), ('taken', (2600, 3180))]:
+            await g.go('town', at[0], at[1], 0); await g.wait(800)
+            ov = await g.ev(LIVEOV)
+            print('  overlap taken', at, ov)
+            chk('overlap live: taken street at %s no two posts or crew overlap' % (at,), not ov['hits'], ov)
 
 async def main():
     P = static()
