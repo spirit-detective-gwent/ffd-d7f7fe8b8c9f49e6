@@ -50,7 +50,7 @@
 - rider: 22 stills + 18 clips (setcheck bad [] errs []; 8.9M).
 - nightrun: 22 stills + 18 clips (setcheck bad [] errs []; 8.7M).
 
-## Final checks (2026-11-28 23:59 EST)
+## Final checks (2026-11-28 ~19:00 EST)
 - test_cardsets: ALL PASS (57 checks, 8 sets, 408 required keys). verify_wired (v6560 portraits): PASS. Portrait identity: 200/216 (baseline).
 - perf_rd.py 2 runs (perf2.log), live vs new, 390x844 dpr3: fps 60/60 idle + attack both chars; 4x-throttle attack ~59.
   Heat (busy %) delta new-live: ryo idle -0.2, ryo attack +0.5, ryo 4x +3.1, aoi idle +0.6, aoi attack ~+1.7, aoi 4x -1.1. Load 1.10 s vs 1.12 s. Heap ~55 MB both. No page errors.
