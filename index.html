@@ -59726,9 +59726,9 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     n13_look: [{ x: 770, y: 3374, fa: S_, pose: 'smoke' }, { x: 880, y: 3386, fa: E_, walk: [[880, 3386], [1010, 3386]] }, { x: 1175, y: 3360, fa: E_, pose: 'music' }],
     nq_w1: [{ x: 1712, y: 2150, fa: N_, pose: 'phone' }, { x: 1912, y: 2215, fa: S_, pose: 'smoke' }],
     nq_w2: [{ x: 1674, y: 2330, fa: S_, pose: 'snack' }, { x: 1735, y: 2440, fa: E_, walk: [[1735, 2440], [1850, 2440]] }, { x: 1912, y: 2392, fa: N_, pose: 'music' }],
-    nq_c0: [{ x: 1690, y: 905, fa: S_, pose: 'smoke' }, { x: 1650, y: 1030, fa: W_, pose: 'phone' }],
-    nq_c1: [{ x: 1890, y: 900, fa: S_, pose: 'snack' }, { x: 2045, y: 1025, fa: N_, pose: 'music' }],
-    nq_c2: [{ x: 2090, y: 905, fa: S_, pose: 'smoke' }, { x: 2125, y: 1025, fa: N_, pose: 'snack' }],
+    nq_c0: [{ x: 1690, y: 900, fa: S_, pose: 'smoke' }, { x: 1690, y: 1030, fa: W_, pose: 'phone' }],
+    nq_c1: [{ x: 1890, y: 1042, fa: S_, pose: 'snack' }, { x: 1890, y: 1180, fa: N_, pose: 'music' }],
+    nq_c2: [{ x: 2090, y: 900, fa: S_, pose: 'smoke' }, { x: 2090, y: 1030, fa: N_, pose: 'snack' }],
     nq_p0: [{ x: 224, y: 1035, fa: W_, pose: 'phone' }, { x: 440, y: 990, fa: S_, pose: 'smoke' }],
     nq_p1: [{ x: 224, y: 1200, fa: W_, pose: 'music' }, { x: 330, y: 1290, fa: E_, pose: 'snack' }],
     nq_p2: [{ x: 234, y: 1372, fa: S_, pose: 'smoke' }, { x: 450, y: 1330, fa: N_, pose: 'phone' }],
@@ -59877,7 +59877,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (wasF && !W.dgFight) calmT = t + 2500; wasF = !!W.dgFight;
     SK.posts = SK.posts.filter(function (f) { if (live(f)) return true; if (f.skCone && f.skCone.parentNode) f.skCone.remove(); return false; });
     SK.posts.forEach(function (f) {
-      f.hpNear = 0; if (f.hpTurn) { f.hpTurn = 0; f.clashFa = null; if (!f.skSpot) { f.s.hpFa = null; if (f.skPost.walk) f.face = null; } }
+      /* hotel door / paint-wall guards (nq_c*, nq_p*): FFF_HP turnTick owns facing from the front; do not wipe hpTurn */
+      if (!/^nq_[cp]\d$/.test(f.crew || '')) {
+        f.hpNear = 0; if (f.hpTurn) { f.hpTurn = 0; f.clashFa = null; if (!f.skSpot) { f.s.hpFa = null; if (f.skPost.walk) f.face = null; } }
+      }
       var vis = typeof visible !== 'function' || visible(f.s.x, f.s.y, 160);
       if (!fz) glance(f, t);
       if (vis) { poseTick(f, t); coneDraw(f); }
@@ -65017,11 +65020,11 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
     }
     function beaten(id) { var c = BY[id]; if (!c) return false; if (c.ch === 1) { var h = HHs(); return !!(h && h.beat && h.beat[id]); } var t = TNs(); return !!(t && t.beaten && t.beaten[id]); }
     function recTxt(id) {
-      var c = BY[id], b = beaten(id), h = HHs(), q = c.ch === 1 && h && h.rec && h.rec[id];
+      var c = BY[id], b = beaten(id), h = HHs(), q = c && c.ch === 1 && h && h.rec && h.rec[id];
       if (!b) return 'Not beaten yet' + (q && q.l ? ' \u00b7 ' + q.l + ' loss' + (q.l > 1 ? 'es' : '') : '');
       return 'Beaten \u2713' + (q ? ' \u00b7 record ' + (q.w | 0) + '\u2013' + (q.l | 0) : '');
     }
-    function where(id) { var c = BY[id], k = root.FFF_HH && root.FFF_HH.CH && root.FFF_HH.CH[id]; if (c.ch === 1) return (k && k.where) || ''; return 'Neon Game Center \u00b7 arcade tournament'; }
+    function where(id) { var c = BY[id], k = root.FFF_HH && root.FFF_HH.CH && root.FFF_HH.CH[id]; if (!c || c.ch === 1) return (k && k.where) || ''; return 'Neon Game Center \u00b7 arcade tournament'; }
     function anyMet() { return CHAL.some(function (c) { return met(c.id); }); }
     function ptUrl(id) { var c = BY[id], k = root.FFF_HH && root.FFF_HH.CH && root.FFF_HH.CH[id]; try { return dlgPtUrl(k ? k.npc : c.npc) || ''; } catch (e) { return ''; } }
     function visible() { var ch2 = typeof v630Ch === 'function' ? v630Ch() >= 2 : false; return CHAL.filter(function (c) { return c.ch === 1 || ch2 || met(c.id); }); }
@@ -65057,7 +65060,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
       document.head.appendChild(st); } catch (e3) {}
     root.FFF_CHAL = { LIST: CHAL, BY: BY, BRACKET: BRACKET, met: met, beaten: beaten, rows: rows, article: article, record: recTxt, where: where, ptUrl: ptUrl,
       look: function (id) { return BY[id] && BY[id].look ? BY[id].look : null; },
-      resolve: function (id) { var c = BY[id], k = root.FFF_HH && root.FFF_HH.CH && root.FFF_HH.CH[id], npc = k ? k.npc : c.npc; return { id: id, npc: npc, sprite: c.sp, stand: c.sp ? c.sp + '_map' : '', seat: (k && k.seat && k.seat[0]) || '', paint: PT_PAINT[npc] || '', bust: (typeof ptPaintUrl === 'function' ? ptPaintUrl(npc, 'neutral') : '') }; } };
+      resolve: function (id) { var c = BY[id] || {}, k = root.FFF_HH && root.FFF_HH.CH && root.FFF_HH.CH[id], npc = k ? k.npc : c.npc; return { id: id, npc: npc, sprite: c.sp || '', stand: c.sp ? c.sp + '_map' : '', seat: (k && k.seat && k.seat[0]) || '', paint: (typeof PT_PAINT === 'object' && npc && PT_PAINT[npc]) || '', bust: (typeof ptPaintUrl === 'function' ? ptPaintUrl(npc, 'neutral') : '') }; } };
   } catch (eCH) { try { console.warn('CHAL init', eCH); ev('world:chal:err:' + (eCH && eCH.message)); } catch (e4) {} }
 })();
 /* CHAL_END */
