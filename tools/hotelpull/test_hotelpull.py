@@ -142,8 +142,9 @@ async def sec_turn():
         await g.ev("W.ryo.x=1890; W.ryo.y=962; place(W.ryo,0); camera(true); 1"); await g.wait(300)
         q = await g.ev("(function(){var f=(W.dgF||[]).filter(function(o){return o.key==='nq_c1_0'})[0]; return [ambSide(f), !!f.hpTurn]})()")
         ok('turn: a quick approach from behind still gets the back attack (%s)' % q, q[0] == 'back' and not q[1], q)
-        # stand slightly west of the pair (d≈98 < 125 to both) so they turn to a side row, not the front
-        await g.ev("W.ryo.x=1820; W.ryo.y=1111; place(W.ryo,0); camera(true); 1"); await g.wait(1600)
+        # stand west of the pair at ~115px (inside TURN.R=125, outside snack/music sight 104/110)
+        # so they turn to a side row without starting a head-on fight (98px was inside the cone).
+        await g.ev("W.ryo.x=1798; W.ryo.y=1111; place(W.ryo,0); camera(true); 1"); await g.wait(1600)
         a = await g.ev("(W.dgF||[]).filter(function(o){return o.crew==='nq_c1'}).map(function(o){return [o.key, ambSide(o), !!o.hpTurn, +o.fa.toFixed(2)]})")
         ok('turn: after standing near, the men face Ryo (%s)' % a, all(x[1] == 'front' and x[2] for x in a), a)
         dd = await g.ev("(W.dgF||[]).filter(function(o){return o.crew==='nq_c1'}).map(function(o){return o.s.el.getAttribute('data-dir')})")
