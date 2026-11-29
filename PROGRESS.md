@@ -12,4 +12,6 @@ Branch from v6567-rc (b7a09ec). Not pushed, not bumped. Re-inject order: `python
 - [x] verify_wired PASS, ch_smoke PASS, test_hotelpull (HP_FOE=strong) all pass after the repair-test fix
 - [x] perf 4x vs live 2e63b0c (tools/hotelambush/logs/perf.json): walk 60 / battle 60 fps, heat below live
 - [x] door HP bars redraw (U.render after the HA hpFoes write) + HUD assertion
-- [ ] LEFT: test_hotelambush.py `doorlines door groups pull` final run (log /tmp/t9.log; door passed, groups/pull running), copy fresh door stills to /workspace/v6568/review_hotelambush/, final report
+- [x] final test_hotelambush.py run `doorlines door groups pull`: ALL PASS (84); rule/space/hotel/wall/amb/hint passed in earlier runs on the same code
+- [x] media in /workspace/v6568/review_hotelambush/
+- READY for merge review (not pushed, not bumped)
