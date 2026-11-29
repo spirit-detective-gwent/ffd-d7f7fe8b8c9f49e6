@@ -82,7 +82,7 @@ async def sec_wall():
             sizes = []
             want = 6 if n == 1 else 3
             for i in range(want):
-                r = await one_fight(g, '/^nq_p\d$/', 'tap')  # same ambTap as hotel; TOUCH only teleports and missed remaining partners
+                r = await one_fight(g, '/^nq_p\\d$/', 'tap')  # same ambTap as hotel; TOUCH only teleports and missed remaining partners
                 if not r: ok('wall/%s fight %d ran' % (k, i), False); break
                 sizes.append(r['n'])
             ok('wall/%s: three tag crews, %d enemy each (%s)' % (k, n, sizes), sizes == [n] * want, sizes)
