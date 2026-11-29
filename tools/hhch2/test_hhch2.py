@@ -109,7 +109,10 @@ async def main():
             if c: await g.tap(*c)
             await g.wait(600); bt = await J("(document.querySelector('#wdlg')||{}).textContent||''"); bimg = await J("[...document.querySelectorAll('#wdlg *')].map(function(e){return getComputedStyle(e).backgroundImage}).filter(function(u){return /portraits\\//.test(u)}).join(' ')")
             ok(f'{k}: Talk plays a banter line in their voice', bool(c) and len(bt) > 10 and (f'hc2_{k}' in bimg or 'ryo' in bimg or 'aoi' in bimg), bt[:100])
-            await g.adv(8, stop="!!document.querySelector('#wdlg .d2-opt')"); await g.wait(400)
+            # .d2-opt is every choice button; leftover Talk/Play nodes from the question can sit
+            # hidden in #wdlg during banter, so a bare d2-opt stop returns before Next is tapped.
+            # Wait for a visible Play button (hhChat's scene callback has called hhAsk).
+            await g.adv(8, stop="[...document.querySelectorAll('#wdlg button')].some(function(b){return /Play/.test(b.textContent)&&b.offsetParent!==null})"); await g.wait(400)
             back = await J("[...document.querySelectorAll('#wdlg button')].some(function(b){return /Play/.test(b.textContent)&&b.offsetParent!==null})")
             ok(f'{k}: back to the Play question after banter', back)
             # Play -> walk-up -> handheld with the customer's own style

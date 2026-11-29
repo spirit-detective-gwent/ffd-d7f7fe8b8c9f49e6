@@ -170,13 +170,18 @@ async def main():
         chk('no orphaned enemy sprites after a re-pop (drawn but never move / fight)', not orph, orph)
         chk('no posed gang men that cannot be fought (the old sentoU laundry / storeroom pair)', not amb, amb)
         # ---------- D. behaviour (staff side) ----------
+        # the 51-room scan can leave a dialog / fade / busy / cool from a room entry scene;
+        # HPC tick will not spot or ambush while busyW() or W.cool. Same clear as the later turning tests.
+        await g.ev("(function(){W.ambOn=null;W.ambT=null;W.opnOn=0;W.dgFight=null;W.c2v2Go=0;W.fading=0;W.busy=false;W.cut=false;W.dlg=false;W.cool=0;return 1})()")
+        await g.hush()
         await g.go('sentoU', 440, 1290, 3)
-        o = await g.ev("(function(){var f=W.dgF.filter(function(q){return q.key==='hcp_u_3'})[0]; W.cool=0; if(f.skRot) f.skRot.left=30; W.ryo.x=f.s.x+Math.cos(f.skLook)*90; W.ryo.y=f.s.y+Math.sin(f.skLook)*90; place(W.ryo,0); FFF_HPC.last=null; return {inCone:FFF_HPC.inCone(f)}})()")
+        await g.ev("(function(){W.busy=false;W.cut=false;W.dlg=false;W.fading=0;W.cool=0;return 1})()")
+        o = await g.ev("(function(){var f=W.dgF.filter(function(q){return q.key==='hcp_u_3'})[0]; if(!f)return {inCone:false, missing:1}; W.cool=0; if(f.skRot){f.skRot.left=30; f.skTurnT=0;} W.ryo.x=f.s.x+Math.cos(f.skLook)*90; W.ryo.y=f.s.y+Math.sin(f.skLook)*90; place(W.ryo,0); FFF_HPC.last=null; return {inCone:FFF_HPC.inCone(f)}})()")
         r = await in_match(g)
         chk('seen from the front: that one man fights head-on (solo 24 at L5)', o['inCone'] and r and len(r['grp']) == 1 and r['grp'][0][2] == 24, (o, r))
         await leave(g)
         await g.go('sentoU', 440, 1290, 3)
-        o = await g.ev("(function(){var f=W.dgF.filter(function(q){return q.key==='nq_u_0'})[0]; W.cool=0; if(f.skRot) f.skRot.left=30; W.ryo.x=f.s.x-Math.cos(f.skLook)*30; W.ryo.y=f.s.y-Math.sin(f.skLook)*30+1; place(W.ryo,0); return {inCone:FFF_HPC.inCone(f), side:ambSide(f)}})()")
+        o = await g.ev("(function(){var f=W.dgF.filter(function(q){return q.key==='nq_u_0'})[0]; if(!f)return {inCone:true, side:null, missing:1}; W.cool=0; W.busy=false; W.dlg=false; if(f.skRot){f.skRot.left=30; f.skTurnT=0;} W.ryo.x=f.s.x-Math.cos(f.skLook)*30; W.ryo.y=f.s.y-Math.sin(f.skLook)*30+1; place(W.ryo,0); return {inCone:FFF_HPC.inCone(f), side:ambSide(f)}})()")
         amb = False
         for i in range(30):
             await g.wait(200)
