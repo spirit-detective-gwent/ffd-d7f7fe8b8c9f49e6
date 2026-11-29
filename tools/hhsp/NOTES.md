@@ -51,7 +51,7 @@ UI: each fighter card shows the current perk and "Next ★n" (capped at `HH_STAR
 Hookup: the handheld passes `cfg.pst` (your stars) and `cfg.est` (the foe's) to the engine. `perks(F, st)` runs in setupMatch when HH, and the arcade cabinet has no perks.
 
 ## Balance
-- **Matchup trim** `MU[star]['a>b'] = x`: in that pairing only, a deals ×e^x and b deals ×e^-x (|x| ≤ .35), with anchors ★1/3/5/10, linear in between; the handheld uses the mean of both stars. The perks are an equal budget, but six styles still form rock-paper-scissors pairs (armor vs pokes, speed vs armor); the trim evens those out. It is tuned by `node tools/hhsp/tune.js iters n stars` (env MU0, GAIN, PAR, FINAL).
+- **Matchup trim** `MU[star]['a>b'] = x`: in that pairing only, a deals ×e^x and b deals ×e^-x (|x| ≤ .40; the tuner stops at .35), with anchors ★1/3/5/10, linear in between; the handheld uses the mean of both stars. The perks are an equal budget, but six styles still form rock-paper-scissors pairs (armor vs pokes, speed vs armor); the trim evens those out. It is tuned by `node tools/hhsp/tune.js iters n stars` (env MU0, GAIN, PAR, FINAL).
 - **CPU tuning** `AIG`: the CPU's SPECIAL use ramps from AI lv 1 to 4 (reactive use, i.e. into a swing or through a shot, from lv 2). `lo[id]` is the AI level offset when the CPU faces YOU (not CPU vs CPU), tuned by `node tools/hhsp/tune_ch1.js` so each Chapter 1 challenger plays like live.
 - Sim: `MODE=matrix STARS=1,3,5,10 node tools/hhsp/sim_specials.js tools/s2/s2arc_fight.js N seed` (CPU vs CPU, both at the same stars, sides alternated) and `node tools/hhsp/sim_specials.js tools/s2/s2arc_fight.js 400 12345` (Chapter 1: pl / mash / cc per challenger; live numbers in `tools/hhsp/out/sim_live.json`). Experiment hooks (env): MU, AIG, STY, SUDM, SRC=@file.json ([[find, replace]] on the engine source), NOCC.
 
@@ -69,6 +69,13 @@ Already done on this branch (commit 24d5ba6, hhch2 at 9b2c720): 10★ cap and it
     git -C <main-or-wt> merge --no-ff v6568-hhsp
 
 `AIG.lo` applies to any CPU facing you, so Chapter 2 customers playing these fighters get it too (small next to their AI level).
+
+## v6568-hhsp2 results (no version bump, not pushed)
+- Tests on the final build: `test_hhsp.js` 41/41, `smoke_hhsp.py` all six play + specials fire (ascent, shadow, iai, heel, cline, flurry), no page errors; `hh_test.py` 119/119; `test_hhch2.py` 122/122; `test_shonen.py` 36/36; verify_wired PASS.
+- CPU: Kaze Tenma used Gale Rush as his main damage tool; without it his ★3+ win rate fell to ~1-10 %. Now: Kitsune Ascent as a reversal (a foe swing starting inside 66 px) and anti-air (inside 80 px); Fox Flip Kick from 100-165 px and through a swing at 95-150 px (`flipatk`); fox fire to keep Ironclad (Boiler Line armor) out. Boiler Line is not an approach tool.
+- MU refit (`tune.js` 10 + 8 iters, N=200, AVG pasted). `ryo>goda` sits at the 0.40 `muOf` cap at ★5 / ★10 and is the one edge pair.
+- Matrix N=1000 seed 12345: fighter averages ★1 48.5-51.2, ★3 47.9-51.3, ★5 48.2-52.6, ★10 49.4-50.6. Pairs 45-55 except `ryo>goda` (★5 43.6 / ★10 40.7 at 0.35; pair rerun at the 0.40 cap 52.7 / 47.3) and `ryo>goda` ★1 (~38-44 after it was dropped to 0.17 for Chapter 1).
+- Chapter 1 (3×400 vs live): Sota +2.1, Rin +1.4, Kaito +1.3, Haru +2.7, Yuto −1.0, Glitch +2.1. `AIG.lo` nails 1.4, jin 0.15. Ironclad's `lo` stays below 0.8: at CPU lv 2 the chain-plan switch turns on and Haru jumps from about +10 to −12.
 
 ## Results (present path from `07d8b5d`, no version bump, not pushed)
 
