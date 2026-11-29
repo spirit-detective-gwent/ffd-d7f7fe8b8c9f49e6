@@ -28,7 +28,7 @@ CREW_POSTS = {
     'west':  [(1678, 2236, 'lean'), (1688, 2292, 'squat')],
     'hotel': [(1696, 866, 'lean'), (1756, 878, 'lean')],
     'wall':  [(186, 1088, 'lean'), (208, 1264, 'squat')],
-    'door':  [(436, 866, 'lean'), (468, 886, 'lean'), (274, 968, 'domino'), (326, 968, 'domino')],
+    'door':  [(436, 866, 'lean'), (468, 886, 'lean')],  # v6.5.67 (Erik t878u): domino sitters out until the kneel is redrawn
     'waga':  [(2666, 3168, 'lean'), (2654, 3224, 'sit')],
 }
 # the old stacked spots (crewpose OLD + live columns) a post must not sit on
@@ -140,18 +140,11 @@ def static():
         and src[src.find("id: 'waga', n: 'Wagashi Row'"):src.find("id: 'waga', n: 'Wagashi Row'")+1600].count("pose: 'phone'") == 0
         and "pose: 'sit'" in src[src.find("id: 'waga', n: 'Wagashi Row'"):src.find("id: 'waga', n: 'Wagashi Row'")+1600]
         and "pose: 'squat'" in src[src.find("id: 'waga', n: 'Wagashi Row'"):src.find("id: 'waga', n: 'Wagashi Row'")+1600])
-    # 3-4 man crews only: two sit at a handmade domino crate; smaller groups have none
-    n_by = {z: len(L) for z, L in CREW_POSTS.items()}
-    dom_z = [z for z, L in CREW_POSTS.items() if sum(1 for p in L if p[2] == 'domino') == 2]
-    small = [z for z, n in n_by.items() if n < 3]
-    big = [z for z, n in n_by.items() if n >= 3]
-    chk('crew domino: only 3-4 man groups get a two-player game (%s); smaller groups do not' % dom_z,
-        dom_z and all(z in big for z in dom_z) and all(sum(1 for p in CREW_POSTS[z] if p[2] == 'domino') == 0 for z in small), (n_by, dom_z, small))
-    chk('crew domino: a 3-4 man group has two guards (lean, flush) and two sitters',
-        all(sum(1 for p in CREW_POSTS[z] if p[2] == 'lean') == 2 and sum(1 for p in CREW_POSTS[z] if p[2] == 'domino') == 2 for z in big), big)
-    chk('crew domino: handmade crate + tile-place loop rides the existing tick (no new rAF / interval)',
-        'function skDomTick' in js and 'SK.crewDomino' in js and '.skdom' in js and 'skdpl' in js
-        and 'requestAnimationFrame' not in js and 'setInterval' not in js)
+    # v6.5.67 (Erik t878u): the domino sitters are out for this release (kneel redrawn next); the door guards stay
+    chk('crew domino: no domino sitters in ZONES this release; the door keeps its two standing guards',
+        "pose: 'domino' }" not in src and sum(1 for p in CREW_POSTS['door'] if p[2] == 'lean') == 2 and all(p[2] != 'domino' for L in CREW_POSTS.values() for p in L), CREW_POSTS['door'])
+    chk('crew domino: the dormant crate code adds no new loop (no new rAF / interval)',
+        'requestAnimationFrame' not in js and 'setInterval' not in js)
     chk('crew: sitting / squat guys on the smaller streets are unchanged',
         any(p[2] == 'squat' for p in CREW_POSTS['west']) and any(p[2] == 'squat' for p in CREW_POSTS['wall']) and any(p[2] == 'sit' for p in CREW_POSTS['waga']))
 
@@ -319,16 +312,7 @@ async def crew_smoke():
         chk('crew smoke: only west + sento door (not every taken street)', set(byz) <= {'west', 'door'} and set(byz), byz)
         dom = [x for x in r if x[2] == 'domino']
         tab = await g.ev("!!document.querySelector('.skdom')")
-        tiles = await g.ev("document.querySelectorAll('.skdt').length")
-        chk('crew domino live: two sitters at the door crate, table drawn (%d tiles)' % (tiles or 0),
-            len(dom) == 2 and tab and tiles >= 4, (dom, tab, tiles))
-        # wait briefly for a tile place (idle loop on the existing tick)
-        evs = []
-        for _ in range(8):
-            await g.wait(500)
-            evs = await g.ev("window.__evs.filter(function(e){return /sk:domino:place/.test(e)})")
-            if evs: break
-        chk('crew domino live: a tile is placed on the crate (idle loop)', evs, evs)
+        chk('crew domino live: no sitters and no crate at the door this release', not dom and not tab, (dom, tab))
         # visit each taken street and assert no two crew (or leftover posts) overlap
         for key, at in [('taken', (1790, 2260)), ('taken', (1890, 900)), ('taken', (350, 1100)), ('taken', (2600, 3180))]:
             await g.go('town', at[0], at[1], 0); await g.wait(800)

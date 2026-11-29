@@ -41,6 +41,13 @@ if NEW_C not in h:
         h = h.replace(OLD_C0, OLD_C)
     assert h.count(OLD_C) == 1, 'crewpose dressPost kn'
     h = h.replace(OLD_C, NEW_C)
+# v6.5.67 (Erik t878u): drop the two kneeling domino sitters at the Kitsune-no-Yu door (kneel art is wrong; redrawn next release). Guards stay.
+OLD_DOM = "{ x: 468, y: 886, fa: Math.PI / 2, pose: 'lean', wall: 'N' }, { x: 274, y: 968, fa: 0, pose: 'domino' }, { x: 326, y: 968, fa: Math.PI, pose: 'domino' }] }"
+NEW_DOM = "{ x: 468, y: 886, fa: Math.PI / 2, pose: 'lean', wall: 'N' }] } /* v6.5.67 (Erik t878u): the two domino sitters are out until their kneel is redrawn (next release); the guards stay */"
+if NEW_DOM not in h:
+    assert h.count(OLD_DOM) == 1, 'door domino posts'
+    h = h.replace(OLD_DOM, NEW_DOM)
+assert "pose: 'domino' }" not in h, 'a domino post is still in ZONES'
 open(p, 'w', encoding='utf-8').write(h); print('ok', len(src))
 
 from pathlib import Path as _NqP

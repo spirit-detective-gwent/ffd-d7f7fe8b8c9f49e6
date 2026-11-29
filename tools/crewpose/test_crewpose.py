@@ -112,7 +112,7 @@ def static():
         chk(f'{zid} posts exist', bool(chunk), zid)
         # objects with x,y,fa,pose
         items = re.findall(r"\{\s*x:\s*([\d.]+),\s*y:\s*([\d.]+),\s*fa:\s*([^,]+),\s*pose:\s*'(\w+)'", chunk)
-        want = 4 if zid == 'door' else 2
+        want = 2  # v6.5.67 (Erik t878u): door domino sitters out; every zone has 2
         chk(f'{zid} has {want} posed posts', len(items) == want, items)
         pts = []
         for x, y, fa, pose in items:
@@ -213,7 +213,7 @@ async def live():
         chk('live post dump returned', isinstance(info, dict) and len(info) >= 5, info)
         for zid in ('west', 'hotel', 'waga', 'wall', 'door'):
             rows = (info or {}).get(zid) or []
-            want = 4 if zid == 'door' else 2
+            want = 2  # v6.5.67 (Erik t878u): door domino sitters out; every zone has 2
             chk(f'live {zid}: {want} sprites spawned', len(rows) == want and all(r.get('spawned') for r in rows), rows)
             for r in rows:
                 if not r: continue
