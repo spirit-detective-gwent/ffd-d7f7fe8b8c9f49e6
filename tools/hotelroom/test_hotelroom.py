@@ -72,7 +72,12 @@ async def click_dlg(g, pat):
     box = await g.ev("""(function(){ var re=/%s/; var b=[...document.querySelectorAll('#wdlg button')].find(function(b){return re.test(b.textContent)}); if(!b) return null; var t=b.getBoundingClientRect(); return [t.x+t.width/2, t.y+t.height/2] })()""" % pat)
     if not box:
         return False
-    await g.tap(*box); await g.wait(400)
+    # a fresh dialog ignores taps for a short arm window; retry until that button is gone (or the ride starts)
+    for _ in range(4):
+        await g.tap(*box); await g.wait(400)
+        still = await g.ev("""(function(){ var re=/%s/; return !!document.querySelector('#wdlg.on') && [...document.querySelectorAll('#wdlg button')].some(function(b){return re.test(b.textContent)}) })()""" % pat)
+        if not still: break
+        await g.wait(300)
     return True
 async def drive(g, secs=60, stop="!FFF_HR.running()", tap=True):
     for i in range(int(secs * 4)):
