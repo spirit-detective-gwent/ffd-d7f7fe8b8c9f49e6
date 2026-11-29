@@ -30,3 +30,36 @@ The intended keeper is already in the game: **Rei** (`npc_stall`), with her own 
 ## Media
 
 `/workspace/v6568/review_stallfix/`
+
+## Tests
+
+- `tools/stallfix/test_stallfix.py`: **31/31 PASS** (static who/at/toast/art/portraits + live spawn, walkable sidewalk, no vendor at [730, 2690], Shop tag R=96 / ay = y+44, shop UI, Rei portrait not courier, three yankii looks still in stock).
+- `verify_wired.py /workspace/v6568/stallfix`: **PASS** (every checked Ch2 speaker has a painted portrait; `c2Shop uses ptPaintUrl` still true; Rei is `npc_stall:'rei'`).
+- `tools/yk/ch_smoke.py /workspace/v6568/stallfix`: **PASS** (Ch1/Ch2 smoke, no old sheets).
+
+## Perf (4x CPU vs live 2e63b0c)
+
+Compared to live, not to bare `v6567-rc` (this branch only moves the stall). fps holds. First west-street heat sample was +10.4 (live 54.1 / fix 64.5 at 60 fps); a 2-rep recheck put it inside the +5 cap.
+
+| spot | pass | live fps / heat | fix fps / heat | heat Δ |
+|---|---|---|---|---|
+| Gym Lane (730, 2690) first | 4x | 59.5 / 69.1 | 60.0 / 66.8 | −2.3 |
+| West Street (1740, 2540) first | 4x | 60.0 / 54.1 | 60.0 / 64.5 | +10.4 (noise) |
+| Gym Lane recheck r1, r2 | 4x | 60.0 / 63.0, 58.0 / 63.0 | 60.0 / 62.0, 60.0 / 52.1 | −1.0, −10.9 |
+| West Street recheck r1, r2 | 4x | 60.0 / 57.1, 60.0 / 56.0 | 58.8 / 57.3, 60.0 / 59.7 | +0.2, +3.7 |
+
+Raw: `/workspace/v6568/review_stallfix/perf_4x.json`, `perf_4x_recheck.json`.
+
+## Media
+
+`/workspace/v6568/review_stallfix/`
+
+- `before_gym_lane.png` — Kampo Courier mid-asphalt on GYM LANE by KUROGANE BOXING / the KAMPO sign, orange Shop tag (matches Erik).
+- `after_gym_lane.png` — same stand, vendor gone.
+- `before_west_street.png` / `after_west_street.png` — south mouth of West Street by the Coin Laundry sidewalk stall: empty cart, then Rei (teal hat, fox shirt) with a Shop tag, off the painted lane.
+- `before_shop.png` / `after_shop.png` — same stock and “Need ¥850”; portrait switches from the Kampo Courier to Rei.
+- `before_shop_prize_handoff.png` / `after_shop_prize_handoff.png` — once the Game Center strip is open, items still lock to the prize counter (`moveYk` unchanged).
+
+## Tip
+
+Unpublished. Do not push. Do not bump.
