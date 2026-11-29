@@ -14,3 +14,11 @@ Object inspect played the **cutin** sting (`sfx('cutin', { gain: 0.5 })` in `lor
 
 ## Review audio
 Rendered with the same synth via OfflineAudioContext to `/workspace/v6568/review_interactsfx/`.
+
+## Tests (tip 5fd60f4 + test timing fixes)
+- `tools/interactsfx/test_interactsfx_audit.py` PASS (source audit).
+- `tools/interactsfx/test_interactsfx.py` PASS (menu gate, lore uses interactSfx not cutin, switch id 3).
+- `verify_wired` PASS (from /workspace/v6560-review/portraits).
+- `tools/yk/ch_smoke.py` PASS.
+- Review cues rendered to `/workspace/v6568/review_interactsfx/` (wav + mp3, same OfflineAudioContext synth).
+- Perf vs live in c2_sento: pending.

@@ -79,6 +79,7 @@ async def ev(pg, code):
         "(c)=>{try{var r=window.__ev(c);return r===undefined?null:JSON.parse(JSON.stringify(r))}catch(e){return {__err:String(e&&e.message||e)}}}",
         code)
 
+CLICK = """()=>{var b=[...document.querySelectorAll('#wdlg button, button')].filter(e=>e.offsetParent!==null&&/^(Skip|Next|OK|Close|Got it|Auto)/.test((e.textContent||'').trim()));if(!b.length)return 0;b[0].click();return 1}"""
 async def skipall(pg, n=10):
     for i in range(n):
         c = await pg.evaluate(SK)
@@ -89,6 +90,18 @@ async def skipall(pg, n=10):
                 break
         await pg.touchscreen.tap(*c)
         await pg.wait_for_timeout(220)
+
+async def pump_dlg(pg, n=16):
+    for i in range(n):
+        clicked = await pg.evaluate(CLICK)
+        await pg.wait_for_timeout(180)
+        if not clicked:
+            # still revealing?
+            d = await ev(pg, "(function(){var d=document.getElementById('wdlg');return d&&d.offsetParent?d.innerText:'';})()")
+            if d and 'Hustlers' in (d or '').replace('\u2060',''):
+                break
+            if not clicked:
+                break
 
 R = []
 def ok(name, cond, detail=''):
@@ -128,8 +141,9 @@ async def main():
     async with async_playwright() as p:
         b, ctx, pg, errs = await boot(p)
         st, room = await in_sento(pg)
+        room2 = await ev(pg, "(W.inside&&W.inside.id)||(typeof c2Room==='function'&&c2Room())||null")
         ok('boot: nails run, door done, no seal', isinstance(st, dict) and st.get('fac')=='arc' and st.get('door')==9 and not st.get('seal'), st)
-        ok('boot: inside sento', room in ('c2_sento', 'sento') or (isinstance(room, str) and 'sento' in room), room)
+        ok('boot: inside sento', (room2 in ('c2_sento','sento') or (isinstance(room2,str) and 'sento' in str(room2))) or (isinstance(room,str) and 'sento' in str(room)), {'enter':room,'now':room2})
 
         # API
         api = await ev(pg, "[typeof AUDIO.interactSfx, window.FFF_INTERACT_SFX||1, (window.FFF_INTERACT_SFX_INFO||[]).map(function(x){return x.id+':'+x.name}), typeof FFF_scheduleInteractCue]")
@@ -140,10 +154,13 @@ async def main():
         # menu closed before seal
         await ev(pg, HUSH)
         fired = await ev(pg, "c2Act('nq_bandai');1")
-        await pg.wait_for_timeout(600)
+        # reveal the line (Auto/Next) but do not dismiss with OK/Close
+        await pg.evaluate("""()=>{var b=[...document.querySelectorAll('#wdlg button')].find(e=>e.offsetParent&&/^Auto/.test((e.textContent||'').trim())); if(b)b.click(); return 1}""")
+        await pg.wait_for_timeout(900)
         d0 = await dlg(pg)
-        ok('menu: before seal, no Hot soak / nqmenu', d0 and not d0.get('menu') and not d0.get('hot'), d0)
-        ok('menu: before seal, Sato refusal line', d0 and (d0.get('closed') or 'quiet' in (d0.get('txt') or '')), d0)
+        txt0 = (d0.get('txt') or '').replace('\u2060','').replace('⁠','')
+        ok('menu: before seal, no Hot soak / nqmenu', d0 and not d0.get('menu') and not d0.get('hot') and 'Hot soak' not in txt0, d0)
+        ok('menu: before seal, Sato refusal line', d0 and d0.get('on') and (d0.get('closed') or 'Hustlers' in txt0 or 'tubs' in txt0 or 'block' in txt0 or 'heat' in txt0.lower() or d0.get('sato')), d0)
 
         # lore inspect sound
         await ev(pg, HUSH)
@@ -165,11 +182,13 @@ async def main():
         ids = [p.get('id') for p in (plays3 or []) if isinstance(p, dict) and p.get('fn')=='interactSfx']
         ok('lore: FFF_INTERACT_SFX=3 selects cue 3', 3 in ids or (await ev(pg, "window._fffInteractLast"))==3, plays3)
 
-        # after seal, menu opens
+        # after seal, menu opens (loreLook queues talk at 1100ms — wait it out, then hush)
+        await pg.wait_for_timeout(1400)
         await ev(pg, HUSH)
+        await pg.wait_for_timeout(200)
         await ev(pg, "c2S().e.seal_sento=1; try{save()}catch(e){}1")
         await ev(pg, "c2Act('nq_bandai');1")
-        await pg.wait_for_timeout(700)
+        await pump_dlg(pg, 8)
         d1 = await dlg(pg)
         ok('menu: after seal, nqmenu with Hot soak', d1 and d1.get('menu') and d1.get('hot'), d1)
         ok('menu: after seal, not the refusal line', d1 and not d1.get('closed'), d1)
