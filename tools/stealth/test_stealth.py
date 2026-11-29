@@ -279,7 +279,10 @@ async def crew_smoke():
         print('  crew', r)
         lean = [x for x in r if x[2] == 'lean']; smk = [x for x in r if x[3]]
         chk('crew smoke: some lean crew smoke (%d of %d leans)' % (len(smk), len(lean)), smk and all(x[2] == 'lean' for x in smk) and str(smk[0][4]).startswith('c2x_act_punk'), r)
-        chk('crew smoke: about 1 in 3 leans, never all', lean and 0 < len(smk) <= math.ceil(len(lean) / 2), (len(smk), len(lean)))
+        byz = {}
+        for x in smk: byz[x[0]] = byz.get(x[0], 0) + 1
+        chk('crew smoke: rare (at most 1-2 per group, not most leans)', lean and 0 < len(smk) <= 2 and max(byz.values()) <= 2 and len(smk) < len(lean), (len(smk), len(lean), byz))
+        chk('crew smoke: only west + sento door (not every taken street)', set(byz) <= {'west', 'door'} and set(byz), byz)
         # visit each taken street and assert no two crew (or leftover posts) overlap
         for key, at in [('taken', (1790, 2260)), ('taken', (1890, 900)), ('taken', (350, 1100)), ('taken', (2600, 3180))]:
             await g.go('town', at[0], at[1], 0); await g.wait(800)

@@ -56417,7 +56417,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   };
   /* sight per pose: half-angle (deg) and range (px); a glance widens and lengthens it */
   var V = SK.V = { smoke: { a: 55, r: 120 }, phone: { a: 38, r: 92 }, snack: { a: 45, r: 104 }, music: { a: 50, r: 110 }, walk: { a: 60, r: 135 }, glance: { a: 80, r: 34 }, spot: 0.6, touch: 40 };
-  var CREW_SMOKE = SK.CREW_SMOKE = { west: 1, door: 1, wall: 1 }; /* a few lean posts smoke (about one in three), overworld idle only */
+  var CREW_SMOKE = SK.CREW_SMOKE = { west: 1, door: 1 }; /* rare: at most one smoker on a taken street (west, sento door). Overworld idle only; no promo, no extra leans smoke. */
   function now() { return performance.now(); }
   function E() { try { return c2S().e || {}; } catch (e) { return {}; } }
   function on() { return (typeof c2On !== 'function' || c2On()) && (typeof chN !== 'function' || chN() === 2); }
