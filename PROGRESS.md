@@ -22,14 +22,29 @@ The same pattern would hit any other Talk NPC whose rect top is at their feet (s
 
 No new loops. `tagsFrame` already runs; the wrap only rewrites Talk tag x/y when a sprite is live.
 
-## Tests / perf / media
+## Tests
 
-See the sections below as they land. Scripts:
+- `tools/oldwoman/test_oldwoman.py`: **18/18 PASS** (static: wrap present, Tome rect top 1022, old 1110 box gone; live: sentoU, Tome spawned, Talk tag at `y = 1110 - 94 = 1016`, on-screen bubble above the sprite, not at her feet, walk-up `at` still 1290).
+- `verify_wired.py /workspace/v6568/oldwoman`: **PASS** (ok: true, fail: [], missing_portrait_files: []). `nq_tome` resolves to `portraits/tome_neutral.webp`.
 
-- `tools/oldwoman/test_oldwoman.py`
-- `tools/oldwoman/shots_oldwoman.py`
-- `tools/oldwoman/perf_oldwoman.py`
-- Media: `/workspace/v6568/review_oldwoman/` (do not send)
+## Perf (4x CPU vs live 2e63b0c)
+
+Walk the staff kitchen / office loop in `sentoU`. Rooms 55+, heat no more than +5.
+
+| spot | live fps / heat | fix fps / heat | heat Δ |
+|---|---|---|---|
+| sentoU (staff side) | 55.7 / 81.5 | 58.9 / 73.8 | −7.7 |
+
+Raw: `/workspace/v6568/review_oldwoman/perf_4x.json`. 3 interleaved reps.
+
+## Media
+
+`/workspace/v6568/review_oldwoman/` (do not send)
+
+- `before_tome.png` — live: the white "..." bubble sits on her waist / the red rug.
+- `after_tome.png` — the bubble sits above her bun, same camera and room.
+
+Tip commit: `e8ceadb`. Do not push. Do not bump.
 
 ## Tip
 
