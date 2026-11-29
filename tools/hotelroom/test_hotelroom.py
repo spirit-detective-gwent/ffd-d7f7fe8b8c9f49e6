@@ -10,7 +10,12 @@
   7 lines: every bond path (fierce / strategic / balanced) has >= 3 variants, each plays with the right speakers, and each variant is reachable
 Usage: test_hotelroom.py [index.html]   (FFD_INDEX also works)"""
 import asyncio, sys, os
+from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import h
+# Default to this repo's index (tools/hotelroom/h.py used to point at a stale
+# /workspace/v6568/hotelroom copy). argv[1] or FFD_INDEX still override.
+h.INDEX = Path(sys.argv[1] if len(sys.argv) > 1 else os.environ.get('FFD_INDEX') or (Path(__file__).resolve().parents[2] / 'index.html'))
+print('hotelroom index', h.INDEX, flush=True)
 OUT = os.environ.get('OUT', '/workspace/v6568/hotelroom_shots/test')
 RES = []
 def check(name, ok, info=''):
@@ -24,6 +29,14 @@ async def next_tap(g):
     c = await g.pg.evaluate(h.NX)
     if c: await g.pg.touchscreen.tap(*c); return True
     return False
+async def tap_desk(g):
+    """Stand at the desk Talk point and tap the bubble (a DOM click is not a trusted pointer)."""
+    await g.ev("(function(){ W.ryo.x=640; W.ryo.y=400; place(W.ryo,0); if (W.aoi) { W.aoi.x=570; W.aoi.y=430; place(W.aoi,0); } camera(true); return 1 })()")
+    await g.wait(300)
+    box = await g.ev("""(function(){ var b=document.querySelector('#wtags .wtag[data-k="%s"]'); if(!b) return null; var t=b.getBoundingClientRect(); return [t.x+t.width/2, t.y+t.height/2] })()""" % DESK)
+    if not box: return None
+    await g.tap(*box); await g.wait(800)
+    return box
 async def drive(g, secs=60, stop="!FFF_HR.running()", tap=True):
     for i in range(int(secs * 4)):
         if await g.ev(stop): return True
@@ -46,7 +59,7 @@ async def main():
         r2 = await g.ev("[INT.c2_nq_hotel.spots.map(function(s){return s.id}), [...document.querySelectorAll('#wtags .wtag')].map(function(b){return b.dataset.k}), typeof ACT!=='undefined' && ACT.j6_rest_kh ? 1 : 0]")
         check('object: no separate rest spot or tag at the desk', 'j6_rest_kh' not in r2[0] and not any('rest_kh' in k for k in r2[1]), r2)
         # 3 offer
-        await g.ev("document.querySelector('#wtags .wtag[data-k=\"%s\"]').click()" % DESK); await g.wait(500)
+        await tap_desk(g)
         btn = await g.ev("[...document.querySelectorAll('#wdlg button')].map(function(b){return [b.textContent.trim(), b.disabled]})")
         check('offer: desk conversation has Rent a room + Not now', len(btn) == 2 and 'Rent a room' in btn[0][0] and '\u00a540' in btn[0][0] and btn[1][0] == 'Not now' and not btn[0][1], btn)
         await g.shot('offer', hush=False)
@@ -62,7 +75,7 @@ async def main():
             await g.ev("[...document.querySelectorAll('#wdlg button')].find(function(b){return /Not now/.test(b.textContent)}).click()"); await g.wait(300)
         await g.ev("(function(){ var S=c2S(); S.rest6=null; SAVE.hp=10; SAVE.sp=3; SAVE.items=300; try{var o=other(SAVE.act); SAVE.chars[o].sp=2;}catch(e){} save(); hud(); })()")
         # 4 ride
-        await g.ev("document.querySelector('#wtags .wtag[data-k=\"%s\"]').click()" % DESK); await g.wait(500)
+        await tap_desk(g)
         await g.ev("[...document.querySelectorAll('#wdlg button')].find(function(b){return /Rent a room/.test(b.textContent)}).click()")
         await drive(g, 3, stop="FFF_HR.running()", tap=False)
         log = []; seen = {'btn': False, 'open': False, 'inlift': False, 'black': False, 'up': False}; t0 = asyncio.get_event_loop().time(); skipbox = None
