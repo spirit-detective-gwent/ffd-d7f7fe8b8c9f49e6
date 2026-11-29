@@ -11,6 +11,23 @@ Full rules, story and process: see the handoff doc Ernest shared (FoxFireFist_Ha
 
 ## Log (newest first)
 
+### 2026-11-28 — executor (Grok Bot) — v6568-alleyjoin (unpublished, no bump, not pushed)
+
+Erik t772u / t773u: the Ch2 alley join (backing Nails / the Punks, then joining). The lieutenant is Flip (`n13flip`). The spokesman is a Sukajan Punk (`c2_punk`). Branch tip at this write-up is current HEAD on `v6568-alleyjoin`.
+
+**What changed (no version bump):**
+- Cinematic 1 (`FFF_NALLEY`): after the clash the spokesman is claimed out of crew AI and walks in from off-camera (no pop-in). No handshake / no hand-clasp canvas. Question is "Join them" / "Walk away". Walk away: he strolls off-camera, lock releases, flags unchanged (`run_fac` stays unset).
+- Cinematic 2 (13u `cutStart`, YES / Punks only): fade through black; the spokesman is removed while the screen is black (t773u: no walk-out on yes). Camera starts up the alley on Flip and follows him down. Ryo: "Hold on. Who are you?" Then the existing MGS-style `charIntro('n13flip')` card (FLIP / Nails' Lieutenant / "Nails speaks through him."). Flip: "Flip. Nails' right hand out here." then the existing Arcade lines. `CUT_HOLD` keeps `W.cutRun` so the 8s stuck-lock guard does not drop the lock mid-walk. Camera, input lock, letterbox bars and the Skip button all release when the quest ("Meet Nails") starts. Saved `e.n13 === 'cut'` still resumes cinematic 2.
+- Other crews (YES, no Flip follow-up): same walk-in and question; he walks off after lock-in. Flags (`run_fac`, `lockAsk`, `n13`, `icard`) keep their meaning.
+- `CHAR_INTRO.n13flip` + `INTRO_CUE.n13flip = intro_mini`. Flip already had his own portrait (`flip_neutral`).
+
+**Tests (America/New_York):** t12 ALL PASS (Join them / no clasp / walk-away / resume). t_resume ALL PASS. Flow logs: yes / no / Hustlers-join all release cleanly (cut/dlg/bars/skip/fade/man gone; yes sets `run_fac=arc`, `n13=meet`, `icard.n13flip=1`). Lane: markers, na_t11, verify_wired, ch_smoke, s2 167/167, no_old_art, c2intro_e2e, escint 20/20, gangcam 40/40, rcfix 31/31. na_t13 first run timed out under load; retry 83/83.
+
+**Perf (4x CPU, dpr 3, 3 interleaved vs live 2e63b0c):** cinematic 1 median fps 60.0 live / 59.5 branch, heat 76.0 / 74.3 (delta −1.7). Cinematic 2 median fps 59.7 / 58.8, heat 70.8 / 70.3 (delta −0.5). Both under the +5 heat gate; fps at/above the 58+ key-spot gate.
+
+**Review media:** `/workspace/v6568/review_alleyjoin/` (INDEX.md, alleyjoin_yes.mp4, alleyjoin_no.mp4, flip_card.png, join_question.png, stills). Not published.
+
+---
 ### 2026-11-28 — executor (Grok Bot) — v6568-turfevents (not bumped, not pushed)
 
 Branch `v6568-turfevents` off `v6567-rc`. No version bump. Do not push.
