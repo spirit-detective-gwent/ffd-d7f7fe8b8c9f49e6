@@ -64,6 +64,7 @@ async def main():
         # 4 ride
         await g.ev("document.querySelector('#wtags .wtag[data-k=\"%s\"]').click()" % DESK); await g.wait(500)
         await g.ev("[...document.querySelectorAll('#wdlg button')].find(function(b){return /Rent a room/.test(b.textContent)}).click()")
+        await drive(g, 3, stop="FFF_HR.running()", tap=False)
         log = []; seen = {'btn': False, 'open': False, 'inlift': False, 'black': False, 'up': False}; t0 = asyncio.get_event_loop().time(); skipbox = None
         snap = {}
         while asyncio.get_event_loop().time() - t0 < 70:
@@ -117,7 +118,7 @@ async def main():
         await g.ev("[...document.querySelectorAll('#wdlg button')].find(function(b){return /Not now/.test(b.textContent)}).click()")
         # 6 skip
         await g.ev("(function(){ var S=c2S(); S.rest6=null; SAVE.hp=12; SAVE.items=300; save(); })()"); await g.wait(200)
-        await g.ev("FFF_HR.start()"); await g.wait(1800)
+        await g.ev("FFF_HR.start()"); await g.wait(800)
         sb = await g.pg.evaluate("(function(){var b=document.getElementById('hrskip'); if(!b) return null; var r=b.getBoundingClientRect(); return [r.x+r.width/2,r.y+r.height/2,r.width,r.height]})()")
         check('skip: Skip button visible while walking, >= 44 px', sb and sb[2] >= 44 and sb[3] >= 43.5, sb)
         if sb: await g.pg.touchscreen.tap(sb[0], sb[1])
