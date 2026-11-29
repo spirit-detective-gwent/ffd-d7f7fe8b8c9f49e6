@@ -40850,8 +40850,8 @@ function camPan(to, o, done) {
     if (qOn('west') || qDone('west')) for (var b = C2CREW.length - 1; b >= 0; b--) { var ck = C2CREW[b].k; if (ck === 'p_x2_hus' || (ck === 'p_x2_pnk' && qOn('west'))) { C2CREW.splice(b, 1); (W.dgF || []).forEach(function (o) { if (o.crew === ck && o.s && o.s.el) { o.s.el.remove(); o.gone = 1; } }); W.dgF = (W.dgF || []).filter(function (o) { return o.crew !== ck; }); } }
     if (nailsRun()) for (var p = C2CREW.length - 1; p >= 0; p--) if (C2CREW[p].k === 'p_hus_post') C2CREW.splice(p, 1);
     /* guests at the hotel door */
-    NPC.guests.forEach(kill); NPC.guests = [];
-    if (qOn('cold')) HOTEL.forEach(function (p, i) { if (s.f['nq_c' + i + '_0'] && s.f['nq_c' + i + '_1']) return; var g = npc(['npc_courier', 'npc_attendant', 'npc_clerk'][i], p[0], 978, -Math.PI / 2); g.nqGuest = i; NPC.guests.push(g); });
+    NPC.guests = NPC.guests.filter(function (q) { if (q.nqKeep && qOn('cold') && q.el && q.el.parentNode) return true; kill(q); return false; }); /* a woman whose crew just went down stays until she has said her thanks (the re-sync after the fight used to remove her first) */
+    if (qOn('cold')) HOTEL.forEach(function (p, i) { if (NPC.guests.some(function (q) { return q.nqGuest === i; })) return; if (s.f['nq_c' + i + '_0'] && s.f['nq_c' + i + '_1']) return; var g = npc(['npc_courier', 'npc_attendant', 'npc_clerk'][i], p[0], 978, -Math.PI / 2); g.nqGuest = i; NPC.guests.push(g); });
     /* the clash: three Hustlers waiting at the south end */
     NPC.clash.forEach(kill); NPC.clash = [];
     if (qOn('west') && stg('west') === 'clash') { if (xDown()) { if (!XC.won) whenFree(clashWon); } else for (var c = 0; c < 3; c++) NPC.clash.push(npc(H, 1740 + c * 46, 2550 + (c % 2) * 12, -Math.PI / 2)); }
@@ -40984,10 +40984,10 @@ function camPan(to, o, done) {
         qClose('paint'); won().wall = 1; sv(); wallPaint(); sting('wall', function () { ginko('Q4', 'used-book'); qOpen('door'); try { qBanner('NEW JOB', Q.door.n, Q.door.giver); } catch (e) {} }); }); }
   function nqBack(win, c) {
     var s = S(); if (!win) { if (c.nqk === 'nq_d' || c.nqk === 'nq_x') whenFree(function () { beatReset(true); }); return; } (c.dgks || []).forEach(function (k) { if (/^nq_/.test(k)) s.f[k] = 1; }); sv();
-    var k = c.nqk; ev('world:nq:won:' + k);
+    var k = c.nqk; if (/^nq_c\d$/.test(k)) NPC.guests.forEach(function (q) { if (q.nqGuest === +k.slice(4)) q.nqKeep = 1; }); ev('world:nq:won:' + k);
     if (k === 'nq_w1' && crewDown(k)) whenFree(function () { setStg('west', 'w2'); crewSync(); say([['aoi', 'Second push coming up the street. Three this time.']]); });
     if (k === 'nq_w2' && crewDown(k)) whenFree(function () { setStg('west', 'clash'); crewSync(); say([['aoi', 'His heavies are at the south end. Flip said he\u2019d bring two.']]); });
-    if (/^nq_c\d$/.test(k) && crewDown(k)) whenFree(function () { var n = crewsDown('nq_c'), i = +k.slice(4), g = NPC.guests.filter(function (q) { return q.nqGuest === i; })[0]; if (n <= (stg('cold') | 0)) return; setStg('cold', n);
+    if (/^nq_c\d$/.test(k) && crewDown(k)) whenFree(function () { var n = crewsDown('nq_c'), i = +k.slice(4), g = NPC.guests.filter(function (q) { return q.nqGuest === i; })[0]; if (n <= (stg('cold') | 0)) return; setStg('cold', n); ev('world:nq:thx:' + i + ':' + !!g);
       if (g) { talk([[g.nqid, ['Th-thank you. I just wanted my key.', 'They wanted a \u201cdoor fee.\u201d For a hotel door!', 'I\u2019ll tell the desk who helped.'][i]]].concat(n >= 3 ? [[g.nqid, 'They came out of that hotel. The clerk is still in there, alone at the front desk.'], [g.nqid, 'Please, go in and check on her. I\u2019ll run ahead and say you\u2019re coming.']] : n === 2 ? [[g.nqid, 'One more crew left, at the far end. They\u2019re all watching the street.']] : [[g.nqid, 'There are more of them down the row. They\u2019re watching the street, not their backs.']]), function () { move(g, [[HOTEL_DOOR.at[0], 900], [HOTEL_DOOR.at[0], 850]], 120, function () { kill(g); }); }); }
       if (n >= 3) later(400, function () { whenFree(function () { qStep('cold', 1); say([['aoi', 'Door\u2019s clear, but the clerk is still inside. Let\u2019s go check on her.']]); }); }); });
     if (/^nq_p\d$/.test(k) && crewDown(k)) whenFree(function () { var n = crewsDown('nq_p'); if (n <= (stg('paint') | 0)) return; setStg('paint', n); var tg = WALLC['tag' + k.slice(4)]; if (tg && tg.parentNode) tg.remove();

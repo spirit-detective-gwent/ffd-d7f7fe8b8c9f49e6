@@ -30,13 +30,14 @@ async def one_fight(g, crew_re, how='tap', shot=None):
     if not st: return None
     await g.wait(1500); bt = await g.ev(BATTLE); ctx = await g.ev("window.__ctxs.slice(-1)[0].ctx")
     log = await g.ev("(document.getElementById('log')||{}).textContent||''")
+    stlog = await g.ev("((window.FFF_UI&&FFF_UI.ST&&FFF_UI.ST.log)||[]).join(' ')")
     if shot: await g.shot(shot, hush=False)
     res = await real_win(g); await settle(g, 8)
     for t in range(14):
         lk = json.loads(await g.ev(LOCK))
         if not (lk['busy'] or lk['cut'] or lk['dlg'] or lk['amb'] or lk['dgF']): break
         await g.adv(4); await g.skipall(2); await g.wait(600)
-    return {'n': bt and bt['n'], 'ctx': ctx, 'log': log, 'res': res}
+    return {'n': bt and bt['n'], 'ctx': ctx, 'log': log, 'stlog': stlog, 'res': res}
 
 async def sec_rule():
     async with h.Game(out=OUT) as g:
@@ -107,7 +108,7 @@ async def sec_amb():
         await g.ev("W.ryo.x=1890; W.ryo.y=700; place(W.ryo,0); camera(true); 1"); await g.wait(1500)
         r = await one_fight(g, '/^nq_c\\d$/', 'tap', shot='amb_back_battle')
         ok('amb: a hit from behind starts a 1-man fight with the free first turn (%s)' % (r and [r['n'], r['ctx'].get('freeOpen'), r['ctx'].get('dgks')]), r and r['n'] == 1 and r['ctx'].get('freeOpen') == 1, r)
-        ok('amb: the battle log shows "Drop on them" (free turn)', r and 'Drop on them' in r['log'], r and r['log'][-200:])
+        ok('amb: the battle log shows "Drop on them" (free turn)', r and ('Drop on them' in r['log'] or 'Drop on them' in r.get('stlog','')), r and (r['log'][-200:], r.get('stlog','')[-200:]))
         evs = await g.ev("window.__evs.filter(function(e){return /ha:back/.test(e)}).length")
         ok('amb: back event logged (%d)' % evs, evs >= 1, evs)
         others = await g.ev("(W.dgF||[]).filter(function(o){return /^nq_c/.test(o.crew)&&o.s&&o.s.el&&o.s.el.parentNode&&!o.gone}).map(function(o){return [o.key,!!o.hpTurn]})")
@@ -123,8 +124,21 @@ async def sec_hint():
         await boot(g, ST['cold'], 1890, 1060, foe='normal')
         await g.ev("window.__say=[]; var d=document.getElementById('wdlg'); new MutationObserver(function(){ var t=(d.textContent||'').trim(); if(t && window.__say[window.__say.length-1]!==t) window.__say.push(t) }).observe(d,{childList:true,subtree:true,characterData:true}); 1")
         for i in range(3):
-            r = await one_fight(g, '/^nq_c\\d$/', 'tap'); await g.adv(30); await g.wait(1500); await g.adv(30); await g.wait(2000); await g.adv(20)
+            print('HINTGUESTS pre', i, await g.ev("[].map.call(document.querySelectorAll('[data-npc^=npc_]'),function(e){return e.dataset.npc}).join()"))
+            r = await one_fight(g, '/^nq_c\\d$/', 'tap'); print('HINTGUESTS post', i, await g.ev("[].map.call(document.querySelectorAll('[data-npc^=npc_]'),function(e){return e.dataset.npc}).join()")); await g.adv(30); await g.wait(1500); await g.adv(30); await g.wait(2000); await g.adv(20)
+            print('HINTFIGHT', i, r and r['n'], r and r['ctx'].get('dgk'))
+            print('HINTSTATE', i, await g.ev("JSON.stringify([FFF_NQ.stg('cold'), (W.dgF||[]).filter(function(o){return /^nq_c/.test(o.crew)}).map(function(o){return o.key})])"))
+            for k in range(8 if i < 2 else 30):
+                await g.adv(10); await g.wait(500)
+                if i == 2 and 'clerk is still' in ' '.join(await g.ev("window.__say")): break
+        print('HINTEVS', await g.ev("JSON.stringify(window.__evs.filter(function(e){return /nq:thx|nq:st|err/.test(e)}).slice(-14))"))
+        _t = ' '.join(await g.ev("window.__say")).replace('\u2060','')
+        print('HINTTHANKS', [k for k in ['just wanted my key','door fee','tell the desk','more of them down','One more crew left','clerk is still'] if k in _t])
+        print('HINTLOCK', await g.ev(LOCK))
+        print('HINTDLG', await g.ev("(function(){var d=document.getElementById('wdlg');return JSON.stringify([d.className,d.textContent.slice(0,200),[].map.call(document.querySelectorAll('button'),function(b){return b.offsetParent&&b.textContent.trim()}).filter(Boolean).slice(0,12)])})()"))
         say = await g.ev("window.__say")
+        import collections
+        print('SAYLINES', [x[:90] for i, x in enumerate(say) if i+1 == len(say) or not say[i+1].startswith(x[:12])][-14:])
         txt = ' '.join(say).replace('\u2019', "'")
         ok('hint: the last freed woman sends Ryo into the hotel (clerk / front desk) (%d lines)' % len(say), 'clerk is still in there' in txt and 'go in and check' in txt, txt[-500:])
         ok('hint: earlier guests point at the next crew and tell the player the guards watch the street', 'watching the street' in txt, txt[:300])
