@@ -69,8 +69,10 @@ async def census(pg):
 async def ent(pg, eid):
     await ev(pg, HUSH); await J(pg, "if(W.inside)intExit(true);1"); await pg.wait_for_timeout(500)
     r = await J(pg, "(function(){var e=entOf('%s');W.ryo.x=e.out[0];W.ryo.y=e.out[1];place(W.ryo,0);camera(true);return String(entUse(e))})()" % eid)
-    await pg.wait_for_timeout(1300)
-    return r, await J(pg, "JSON.stringify({in:W.inside&&W.inside.id,x:Math.round(W.ryo.x),y:Math.round(W.ryo.y),txt:((document.getElementById('wdlg')||{}).textContent||'')+' | '+((document.getElementById('wtoast')||{}).textContent||'')+' | '+((document.querySelector('.wsay,.wcomment,#wcomment')||{}).textContent||'')})")
+    for _ in range(8):
+        await pg.wait_for_timeout(400)
+        if await J(pg, "!!(W.inside || /ocked/.test(((document.getElementById('wcomment')||{}).textContent||'')+((document.getElementById('wdlg')||{}).textContent||'')))"): break
+    return r, await J(pg, "JSON.stringify({in:W.inside&&W.inside.id,x:Math.round(W.ryo.x),y:Math.round(W.ryo.y),txt:((document.getElementById('wdlg')||{}).textContent||'')+' | '+((document.getElementById('wtoast')||{}).textContent||'')+' | '+((document.getElementById('wcomment')||{}).textContent||'')})")
 
 async def main():
     port = serve(ROOT)
@@ -100,7 +102,7 @@ async def main():
         ok('quest NOT in the Journal / map before Sota gives it', 'hh_q' not in rows['a'] and not rows['live'] and rows['pins'] == 0, rows)
         r, st = await ent(pg, 'staff_w')
         ok('after Library, no key: Staff Room west door locked (message mentions the janitor\u2019s key ring)', st['in'] is None and 'Locked' in st['txt'] and 'janitor' in st['txt'], st)
-        await shot(pg, '01_annex_locked_before_key.png'); await ev(pg, HUSH)
+        await J(pg, "camera(true);1"); await pg.wait_for_timeout(1800); await shot(pg, '01_annex_locked_before_key.png'); await ev(pg, HUSH)
         r, st = await ent(pg, 'staff_n')
         ok('after Library, no key: north door locked too', not str(st['in'] or '').startswith('sr_'), st)
         hall = await J(pg, "INT.hstaff.n")
@@ -199,10 +201,10 @@ async def main():
         ok('a beaten roamer stays down (dgS(staff).f)', down.get('scopy0') == 1 and await J(pg, "W.dgF.length") == 0, down)
         # kit
         await room(pg, 'sr_lock'); await frame(pg, 920, 676, 3)
-        before = await J(pg, "JSON.stringify(SAVE.ph||SAVE.mats||{})")
+        before = await J(pg, "JSON.stringify(Object.assign({}, (typeof herbS==='function'?herbS():SAVE.herbs)||{}))")
         await J(pg, "root.__toasts=[]; if(!root.__tw){root.__tw=1; var __t0=toast; toast=function(t){root.__toasts.push(String(t)); return __t0.apply(this,arguments)};} dgAct('sr_kitS');1"); await pg.wait_for_timeout(500)
-        k1 = await J(pg, "JSON.stringify({kit:dgS('staff').kit, toast:root.__toasts})")
-        ok('locker room first-aid kit gives supplies, then empties', any('First-aid kit' in t for t in k1['toast']) and k1['kit'].get('sr_kitS') == [], k1)
+        k1 = await J(pg, "JSON.stringify({kit:dgS('staff').kit, mats:Object.assign({}, (typeof herbS==='function'?herbS():SAVE.herbs)||{})})")
+        ok('locker room first-aid kit gives gauze + tape (mat float, no card), then empties', (k1['mats'].get('gauze', 0) - before.get('gauze', 0)) == 1 and (k1['mats'].get('tape', 0) - before.get('tape', 0)) == 1 and k1['kit'].get('sr_kitS') == [], {'before': before, **k1})
         tags = await J(pg, "JSON.stringify(W.tagL.map(function(t){return t.key}))")
         ok('emptied kit tag goes away', not any('kitS' in t for t in tags), tags)
         # the box

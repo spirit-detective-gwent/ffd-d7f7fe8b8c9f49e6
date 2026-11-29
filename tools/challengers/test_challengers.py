@@ -42,7 +42,7 @@ async def main():
         ok('Jun: stable keys tn_jun / tn_junY, own bust file', jun['sprite'] == 'tn_junY' and Path(ROOT, 'portraits/tn_jun_neutral.webp').exists() and Path(ROOT, 'world/tn_junY_map.webp').exists(), jun)
         # ---------- spawn on the map with own sprite ----------
         sp = await J(pg, "JSON.stringify(function(){SAVE.hh=SAVE.hh||{};SAVE.hh.own=1;return 1}())")
-        for cid, gofn in [('kaito', "artGo('print')"), ('haru', "libGo('ante')"), ('glitch', "fldGo('showers')")]:
+        for cid, gofn in [('kaito', "if(W.inside)intExit(true);intGo('cmus')"), ('haru', "if(W.inside)intExit(true);intGo('c1b')"), ('glitch', "if(W.inside)intExit(true);fldGo('showers')")]:  # v6568-staffroom: Kaito Music Room, Haru Class 1-B
             await J(pg, "SAVE.hh.beat=SAVE.hh.beat||{};['sota','rin','kaito','haru','yuto'].forEach(function(k){SAVE.hh.beat[k]=1});SAVE.hh.hint='yuto';" + gofn + ";1")
             await pg.wait_for_timeout(1800); await J(pg, HUSH)
             s = await J(pg, "JSON.stringify((W.hhS||[]).map(function(q){return {id:q.id,npc:q.s.el.dataset.npc,sheet:q.s.sheet||q.s.im||''}}))")
