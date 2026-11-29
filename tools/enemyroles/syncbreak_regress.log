@@ -1,0 +1,6 @@
+INFO {"phase": "play", "turn": 0, "sync": true, "sbC1": true, "bench": "aoi", "me": "ryo", "foes": [["gouki", "GA", true], ["mb_field_j", "A", true], ["mb_cafe_j", "G", true], ["mb_art_j", "A", true], ["mb_lib_j", "G", true]], "icons": ["GA", "GA", "A", "G", "A", "G"]}
+ERRS []
+INFO {"phase": "play", "turn": 0, "sync": true, "sbC1": true, "bench": "aoi", "me": "ryo", "foes": [["bully1g", "G", false], ["bully2g", "G", false], ["bully3g", "A", false]], "icons": ["G", "G", "G", "A"]}
+ERRS []
+INFO {"phase": "play", "turn": 0, "sync": false, "sbC1": false, "bench": "aoi", "me": "ryo", "foes": [["bully2", "", false]], "icons": []}
+ERRS []

@@ -1,0 +1,44 @@
+ENG {"roles": ["S", "S", "S", "S", "A", "A", "A", "A"], "hp": [18, 8, 18, 8, 18, 8, 18, 8], "open": [2, 1, 2, 1, 0, 0, 0, 0], "openTrio": [2, 1, 0], "sbFirst": ["", "", "", "", "", "", "", ""], "sbNgp": ["G", "G", "G", "G", "A", "A", "A", "A"], "firstGuard": {"bully1": 1, "bully2": 1, "bully3": 0, "bully4": 0}}
+COVER [[3, "Cover Up: Guard 2 | Shield: +1 Guard (3) | new hand, +10 spirit"], [3, "Cover Up: Guard 2 | Shield: +1 Guard (3) | new hand, +10 spirit"], [3, "Cover Up: Guard 2 | Shield: +1 Guard (3) | new hand, +10 spirit"], [3, "Cover Up: Guard 2 | Shield: +1 Guard (3) | new hand, +10 spirit"], [2, "Cover Up: Guard 2 | new hand, +10 spirit"], [2, "Cover Up: Guard 2 | new hand, +10 spirit"], [2, "Cover Up: Guard 2 | new hand, +10 spirit"], [2, "Cover Up: Guard 2 | new hand, +10 spirit"]]
+SIM on  {"bully1": {"win": 1, "turns": 9.05, "hpLost": 13.57, "breaks": 1.62}, "bully2": {"win": 1, "turns": 8.7, "hpLost": 19.72, "breaks": 2.2}, "bully3": {"win": 1, "turns": 8.38, "hpLost": 13.27, "breaks": 1.02}, "bully4": {"win": 1, "turns": 8.73, "hpLost": 20.88, "breaks": 1.12}}
+SIM off {"bully1": {"win": 1, "turns": 9.56, "hpLost": 14.62, "breaks": 0.68}, "bully2": {"win": 1, "turns": 8.63, "hpLost": 20.42, "breaks": 1.23}, "bully3": {"win": 1, "turns": 8.44, "hpLost": 13.55, "breaks": 1.05}, "bully4": {"win": 1, "turns": 8.66, "hpLost": 20.72, "breaks": 1.24}}
+PASS A roles: Hothead + Bruiser Shield, Sukeban + Shun Attacker (grunt variants too)
+PASS A HP untouched (18 main, 8 grunt)
+PASS A opening Guard: Shields 2 (grunts 1), Attackers 0
+PASS A opening Guard in a mixed trio (Bruiser, Hothead grunt, Sukeban grunt) = 2,1,0
+PASS A Cover Up: Shields Guard 3 with a "Shield: +1 Guard" log, Attackers plain Guard 2
+PASS A first run: no Sync Break types on any of the four
+PASS A NG+: Sync Break types G,G (Shields) and A,A (Attackers)
+PASS A AI flavor: Shields open with Cover Up over a Shove, Attackers swing first
+PASS A difficulty bully1: Ryo win rate 1.00 (roles off 1.00), within 0.10; turns 9.05 vs 9.56
+PASS A difficulty bully2: Ryo win rate 1.00 (roles off 1.00), within 0.10; turns 8.70 vs 8.63
+PASS A difficulty bully3: Ryo win rate 1.00 (roles off 1.00), within 0.10; turns 8.38 vs 8.44
+PASS A difficulty bully4: Ryo win rate 1.00 (roles off 1.00), within 0.10; turns 8.73 vs 8.66
+PASS A bully1: Ryo breaks the Shield more often with roles on (1.62 vs 0.68 per fight)
+PASS A bully2: Ryo breaks the Shield more often with roles on (2.20 vs 1.23 per fight)
+BATTLE first bully1 {"me": "ryo", "sbC1": false, "sync": false, "foe": "bully1", "hp": 18, "guard": 2, "type": "", "icons": [], "play": true, "sbWin": null, "sbN": 0, "guardAfter": 0, "log": ["Guard Crack: 5 damage, guard broken", "Low Kick: 4 damage"], "errs": []}
+PASS B first bully1: opens with Guard 2, Ryo's Pierce breaks it (Guard 0 after)
+PASS B first bully1: no Sync Break in a first run (no chip, no window)
+BATTLE first bully2 {"me": "ryo", "sbC1": false, "sync": false, "foe": "bully2", "hp": 18, "guard": 2, "type": "", "icons": [], "play": true, "sbWin": null, "sbN": 0, "guardAfter": 0, "log": ["Guard Crack: 5 damage, guard broken", "Cheap Shot: 3 damage"], "errs": []}
+PASS B first bully2: opens with Guard 2, Ryo's Pierce breaks it (Guard 0 after)
+PASS B first bully2: no Sync Break in a first run (no chip, no window)
+BATTLE first bully3 {"me": "ryo", "sbC1": false, "sync": false, "foe": "bully3", "hp": 18, "guard": 0, "type": "", "icons": [], "play": true, "sbWin": null, "sbN": 0, "guardAfter": 0, "log": ["Guard Crack: 3 damage", "Cheap Shot: 3 damage"], "errs": []}
+PASS B first bully3: Attacker opens with no Guard
+PASS B first bully3: no Sync Break in a first run (no chip, no window)
+BATTLE first bully4 {"me": "ryo", "sbC1": false, "sync": false, "foe": "bully4", "hp": 18, "guard": 0, "type": "", "icons": [], "play": true, "sbWin": null, "sbN": 0, "guardAfter": 0, "log": ["Guard Crack: 3 damage", "Double Jab: 3 damage, cover up \u22121"], "errs": []}
+PASS B first bully4: Attacker opens with no Guard
+PASS B first bully4: no Sync Break in a first run (no chip, no window)
+BATTLE ngp bully1 {"me": "ryo", "sbC1": true, "sync": true, "foe": "bully1", "hp": 18, "guard": 2, "type": "G", "icons": ["G"], "play": true, "sbWin": {"by": "ryo", "foe": 0, "ch": "bully1", "mid": true, "r": 0, "partner": "aoi", "shown": 1}, "sbN": 1, "guardAfter": 0, "log": ["Guard Crack: 5 damage, guard broken \u00b7 BREAK! guard broken, free tag for aoi"], "errs": []}
+PASS B ngp bully1: opens with Guard 2, Ryo's Pierce breaks it (Guard 0 after)
+PASS B ngp bully1: shield chip shown and Ryo's break opens a Sync Break window
+BATTLE ngp bully2 {"me": "ryo", "sbC1": true, "sync": true, "foe": "bully2", "hp": 18, "guard": 2, "type": "G", "icons": ["G"], "play": true, "sbWin": {"by": "ryo", "foe": 0, "ch": "bully2", "mid": true, "r": 0, "partner": "aoi", "shown": 1}, "sbN": 1, "guardAfter": 0, "log": ["Guard Crack: 5 damage, guard broken \u00b7 BREAK! guard broken, free tag for aoi"], "errs": []}
+PASS B ngp bully2: opens with Guard 2, Ryo's Pierce breaks it (Guard 0 after)
+PASS B ngp bully2: shield chip shown and Ryo's break opens a Sync Break window
+BATTLE ngp bully3 {"me": "ryo", "sbC1": true, "sync": true, "foe": "bully3", "hp": 18, "guard": 0, "type": "A", "icons": ["A"], "play": true, "sbWin": null, "sbN": 0, "guardAfter": 0, "log": ["Guard Crack: 3 damage", "Low Kick: 4 damage"], "errs": []}
+PASS B ngp bully3: Attacker opens with no Guard
+PASS B ngp bully3: fist chip shown, Ryo's Pierce opens no window
+BATTLE ngp bully4 {"me": "ryo", "sbC1": true, "sync": true, "foe": "bully4", "hp": 18, "guard": 0, "type": "A", "icons": ["A"], "play": true, "sbWin": null, "sbN": 0, "guardAfter": 0, "log": ["Guard Crack: 3 damage", "Cheap Shot: 3 damage"], "errs": []}
+PASS B ngp bully4: Attacker opens with no Guard
+PASS B ngp bully4: fist chip shown, Ryo's Pierce opens no window
+
+30/30 PASS
