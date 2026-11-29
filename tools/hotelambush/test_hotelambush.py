@@ -49,17 +49,18 @@ async def sec_rule():
         await g.ev(SETDIFF % ('normal', 'normal')); f = await g.ev("[FFF_HA.fit(['a','b','c']), FFF_HA.fit(['a'])]"); ok('rule: normal fit (%s)' % f, f == [['a'], ['a']], f)
 
 async def sec_hotel():
-    """hotel door: Normal 1 / Stronger 2 / Strongest 3 per guard station; three stations finish the quest at every setting"""
+    """hotel door: 2 guards stay at each of 3 stations; pull size is Normal 1 / Stronger 2 / Strongest 3. Fight until the row is clear."""
     for k, n in DIFF[1:]:
         async with h.Game(out=OUT) as g:
             await boot(g, ST['cold'], 1890, 1060, foe=k)
             sizes = []
-            for i in range(3):
+            want = 6 if n == 1 else 3
+            for i in range(want):
                 r = await one_fight(g, '/^nq_c\\d$/', 'tap', shot='hotel_%s_battle%d' % (k, i) if i == 0 else None)
                 ok('hotel/%s fight %d ran (%s)' % (k, i, r and r['res']), r is not None, r); 
                 if not r: break
                 sizes.append(r['n'])
-            ok('hotel/%s: every fight is %d enemy (%s)' % (k, n, sizes), sizes == [n, n, n], sizes)
+            ok('hotel/%s: every fight is %d enemy (%s)' % (k, n, sizes), sizes == [n] * want, sizes)
             c = await g.ev("[FFF_NQ.stg('cold'), c2S().q.cq2_nq_cold]")
             ok('hotel/%s: three stations down = stage 3, quest on the desk step (%s)' % (k, c), c[0] == 3 and c[1] == 1, c)
             left = await g.ev("(W.dgF||[]).filter(function(o){return /^nq_c/.test(o.crew)&&o.s&&o.s.el&&o.s.el.parentNode}).length")
@@ -70,11 +71,12 @@ async def sec_wall():
         async with h.Game(out=OUT) as g:
             await boot(g, ST['paint'], 330, 1200, foe=k)
             sizes = []
-            for i in range(3):
+            want = 6 if n == 1 else 3
+            for i in range(want):
                 r = await one_fight(g, '/^nq_p\\d$/', 'touch')
                 if not r: ok('wall/%s fight %d ran' % (k, i), False); break
                 sizes.append(r['n'])
-            ok('wall/%s: three tag crews, %d enemy each (%s)' % (k, n, sizes), sizes == [n, n, n], sizes)
+            ok('wall/%s: three tag crews, %d enemy each (%s)' % (k, n, sizes), sizes == [n] * want, sizes)
 
 async def sec_space():
     async with h.Game(out=OUT) as g:
@@ -124,7 +126,11 @@ async def sec_amb():
         evs = await g.ev("window.__evs.filter(function(e){return /ha:back/.test(e)}).length")
         ok('amb: back event logged (%d)' % evs, evs >= 1, evs)
         others = await g.ev("(W.dgF||[]).filter(function(o){return /^nq_c/.test(o.crew)&&o.s&&o.s.el&&o.s.el.parentNode&&!o.gone}).map(function(o){return [o.key,!!o.hpTurn]})")
-        ok('amb: no chain aggro: the other stations are still standing, untouched (%s)' % others, len(others) == 2 and not any(x[1] for x in others), others)
+        keys = [x[0] for x in others]
+        # Normal pulls 1: the mate at this station stays (one left = one). Other stations must not turn or vanish.
+        far = [x for x in others if not x[0].startswith('nq_c1')]
+        ok('amb: no chain aggro: the other stations are still standing, untouched (%s)' % others,
+           'nq_c1_1' in keys and any(k.startswith('nq_c0') for k in keys) and any(k.startswith('nq_c2') for k in keys) and not any(x[1] for x in far), others)
     # from the front by touch: no free turn
     async with h.Game(out=OUT) as g:
         await boot(g, ST['cold'], 1890, 1060, foe='normal')
@@ -137,15 +143,18 @@ async def sec_hint():
         await g.ev("window.__say=[]; var d=document.getElementById('wdlg'); new MutationObserver(function(){ var t=(d.textContent||'').trim(); if(t && window.__say[window.__say.length-1]!==t) window.__say.push(t) }).observe(d,{childList:true,subtree:true,characterData:true}); 1")
         CM = []
         await g.ev("window.__cm=[]; new MutationObserver(function(){ var b=document.getElementById('wcomment'); var t=b&&b.innerText; if(t&&window.__cm[window.__cm.length-1]!==t) window.__cm.push(t) }).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true}); 1")
-        for i in range(3):
+        for i in range(6):
             print('HINTGUESTS pre', i, await g.ev("[].map.call(document.querySelectorAll('[data-npc^=npc_]'),function(e){return e.dataset.npc}).join()"))
             r = await one_fight(g, '/^nq_c\\d$/', 'tap'); print('HINTGUESTS post', i, await g.ev("[].map.call(document.querySelectorAll('[data-npc^=npc_]'),function(e){return e.dataset.npc}).join()")); await g.adv(30); await g.wait(1500); await g.adv(30); await g.wait(2000); await g.adv(20)
             print('HINTFIGHT', i, r and r['n'], r and r['ctx'].get('dgk'))
-            print('HINTSTATE', i, await g.ev("JSON.stringify([FFF_NQ.stg('cold'), (W.dgF||[]).filter(function(o){return /^nq_c/.test(o.crew)}).map(function(o){return o.key})])"))
-            for k in range(8 if i < 2 else 30):
+            stg = await g.ev("JSON.stringify([FFF_NQ.stg('cold'), (W.dgF||[]).filter(function(o){return /^nq_c/.test(o.crew)}).map(function(o){return o.key})])")
+            print('HINTSTATE', i, stg)
+            last = json.loads(stg)[0] == 3
+            for k in range(8 if not last else 30):
                 await g.adv(10); await g.wait(300)
                 CM[:] = await g.ev("window.__cm")
-                if i == 2 and 'clerk is still inside' in ' '.join(CM).replace('\u2019', "'"): break
+                if last and 'clerk is still inside' in ' '.join(CM).replace('\u2019', "'"): break
+            if last: break
         print('HINTEVS', await g.ev("JSON.stringify(window.__evs.filter(function(e){return /nq:thx|nq:st|err/.test(e)}).slice(-14))"))
         _t = ' '.join(await g.ev("window.__say")).replace('\u2060','')
         print('HINTTHANKS', [k for k in ['just wanted my key','door fee','tell the desk','more of them down','One more crew left','clerk is still'] if k in _t])
