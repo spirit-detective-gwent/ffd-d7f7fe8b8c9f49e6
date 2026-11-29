@@ -136,7 +136,10 @@ async def main():
         await pg.evaluate(CLOSE); await ev(pg, CLR)
         # lesson untouched
         l = await ev(pg, "(function(){ SAVE.herbs={gauze:0,tape:0}; SAVE.sc.dress='fetch'; root.FFF_FAST_KIT=1; n9Cabinet(); root.FFF_FAST_KIT=0; return ["+MATS+", SAVE.cabR]; })()")
-        await skipall(pg, 6); await ev(pg, "(function(){ try{ W.v630Lesson=''; resume&&resume(); }catch(e){} })()"); await ev(pg, CLR)
+        for _ in range(40):  # v6568-nursecart: the lesson now walks Ryo to the cart first; let it land like a player would
+            if not await ev(pg, "W.ncCut ? 1 : 0"): break
+            await pg.wait_for_timeout(200)
+        await pg.wait_for_timeout(400); await skipall(pg, 6); await ev(pg, "(function(){ try{ W.v630Lesson=''; resume&&resume(); }catch(e){} })()"); await ev(pg, CLR)
         ok('lesson fetch still 1+1 and leaves the waiting restock alone', l[0] == [1, 1] and l[1] == 1, l)
         lv = await ev(pg, "(function(){ var c=SAVE.cabR; SAVE.cabR=0; SAVE.sc.dress='fetch'; cabArtSync(); var a=document.getElementById('wcabempty').style.display; SAVE.sc.dress='done'; cabArtSync(); var b=document.getElementById('wcabempty').style.display; SAVE.cabR=c; cabArtSync(); return [a,b]; })()")
         ok('lesson gauze waiting shows the packs; after the lesson they go', lv == ['none', ''], lv)
