@@ -68,15 +68,26 @@
   function poseOff(f, look) { var s = f.s; if (!s || !s.el) return; s.el.classList.add('skglance'); var id = idleSheet(s); if (id) celLoop(s, id, rowOf(look), { ms: 330, restart: 1 }); s.el.dataset.skd = rowOf(look); s.sq = ''; try { place(s, 0); } catch (e) {} }
   /* ---- the cone on the ground ---- */
   function coneEl(f) { var c = f.skCone; if (c && c.isConnected) return c; var par = f.s.el.parentNode; if (!par) return null; c = f.skCone = document.createElement('i'); c.className = 'skcone'; c.setAttribute('aria-hidden', 'true'); par.insertBefore(c, f.s.el); return c; }
+  /* a clip-path wedge + radial fade (no live conic-gradient; those were costly under 4x) */
+  var RMAX = 170;
+  function wedge(aDeg) {
+    var a = Math.max(8, Math.min(89, aDeg)) * PI / 180, t = Math.tan(a);
+    if (t <= 1) { var x = 50 * t; return 'polygon(50% 50%, ' + (50 - x).toFixed(2) + '% 0, ' + (50 + x).toFixed(2) + '% 0)'; }
+    var top = (50 - 50 / t).toFixed(2);
+    return 'polygon(50% 50%, 0 ' + top + '%, 0 0, 100% 0, 100% ' + top + '%)';
+  }
   function coneDraw(f) {
     var c = coneEl(f); if (!c) return; var p = f.skPost, v = V[p.walk ? 'walk' : p.pose] || V.smoke, g = f.skG && f.skG.st > 0, a = v.a + (g ? V.glance.a - v.a : 0), R = v.r + (g ? V.glance.r : 0);
     var st = f.skSpot ? 'sp' : f.skM > 0.15 ? 'ms' : g ? 'gl' : 'ok', key = st + a + ':' + R;
     if (c._k !== key) { c._k = key; var col = st === 'sp' ? 'rgba(255,64,40,.34)' : st === 'ms' ? 'rgba(255,170,60,.30)' : st === 'gl' ? 'rgba(255,236,170,.30)' : 'rgba(255,236,170,.22)';
-      c.style.width = c.style.height = (2 * R) + 'px'; c.style.margin = (-R) + 'px 0 0 ' + (-R) + 'px';
-      c.style.background = 'conic-gradient(from ' + (360 - a) + 'deg, ' + col + ' 0deg ' + (2 * a) + 'deg, transparent ' + (2 * a) + 'deg)'; c.dataset.st = st; }
+      if (!c._box) { c._box = 1; c.style.width = c.style.height = (2 * RMAX) + 'px'; c.style.margin = (-RMAX) + 'px 0 0 ' + (-RMAX) + 'px'; }
+      c.style.background = 'radial-gradient(closest-side, ' + col + ' 0%, ' + col + ' 42%, transparent 100%)';
+      c.style.clipPath = c.style.webkitClipPath = wedge(a); c.dataset.st = st; c._sc = Math.max(0.2, R / RMAX); }
     var x = Math.round(f.s.x), y = Math.round(f.s.y - 6), deg = Math.round((f.skLook * 180 / PI + 90) * 10) / 10;
     if (c._x !== x || c._y !== y) { c._x = x; c._y = y; c.style.left = x + 'px'; c.style.top = y + 'px'; }
-    if (c._d !== deg) { var d0 = c._d == null ? deg : c._d; while (deg - d0 > 180) deg -= 360; while (deg - d0 < -180) deg += 360; c._d = deg; c.style.transform = 'rotate(' + deg + 'deg)'; }
+    if (c._d !== deg) { var d0 = c._d == null ? deg : c._d; while (deg - d0 > 180) deg -= 360; while (deg - d0 < -180) deg += 360; c._d = deg; }
+    var tf = 'rotate(' + c._d + 'deg) scale(' + (c._sc || 1) + ')';
+    if (c._tf !== tf) { c._tf = tf; c.style.transform = tf; }
   }
   SK.coneDraw = coneDraw;
   /* ---- placing a man at his post ---- */
@@ -175,7 +186,7 @@
     return cm0.apply(this, [lines].concat([].slice.call(arguments, 1))); }; }
   /* ---- art: cone, smoke ember + puff, phone + glow, onigiri + konbini bag, earbuds + note. All drawn here, no files. ---- */
   try { var css = document.createElement('style'); css.id = 'skcss'; css.textContent = [
-    '.skcone{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;z-index:60;transition:transform .32s ease-out;-webkit-mask-image:radial-gradient(closest-side,#000 35%,rgba(0,0,0,.55) 70%,transparent 100%);mask-image:radial-gradient(closest-side,#000 35%,rgba(0,0,0,.55) 70%,transparent 100%)}',
+    '.skcone{position:absolute;left:0;top:0;pointer-events:none;z-index:60;transform-origin:50% 50%;transition:transform .32s ease-out,clip-path .32s ease-out}',
     '.skov{position:absolute;pointer-events:none;display:block}',
     '.skemb{left:54%;top:19%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#ff8a3c;opacity:.35;transition:opacity .25s,box-shadow .25s}',
     '.skemb.on{opacity:1;box-shadow:0 0 4px 2px rgba(255,140,60,.75)}',
