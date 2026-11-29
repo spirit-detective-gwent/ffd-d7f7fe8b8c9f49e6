@@ -44,7 +44,7 @@ def apply(img, kind, rules, ref_med=None):
     alpha = a[..., 3] > 20
     out = a.copy()
     meds = ref_med if ref_med is not None else {}
-    masks = []
+    masks = []; RIM = {}
     for ri in range(rows):
         for ci in range(cols):
             y0, x0 = ri * ch, ci * cw
@@ -60,6 +60,22 @@ def apply(img, kind, rules, ref_med=None):
                 m = al & sel(h[y0:y0 + ch, x0:x0 + cw], s[y0:y0 + ch, x0:x0 + cw], v[y0:y0 + ch, x0:x0 + cw], r)
                 y_lo, y_hi = r.get('y', (0, 1)); m &= (yy >= y_lo) & (yy <= y_hi)
                 if 'x' in r: m &= (xx >= r['x'][0]) & (xx <= r['x'][1])
+                if r.get('cc'):  # v6568-smooth: keep only the pieces connected to the top of the figure (the hair), so eyebrows / eyes / ears are never repainted
+                    from scipy import ndimage as ndi
+                    lab, n = ndi.label(ndi.binary_dilation(m, iterations=r['dil']) if r.get('dil') else m, structure=np.ones((3, 3)))
+                    if n:
+                        sz = ndi.sum(m, lab, range(1, n + 1)); big = sz.max()
+                        seeds = [i + 1 for i in range(n) if sz[i] >= big * r.get('frac', 0.3)]
+                        m &= np.isin(lab, seeds)
+                if r.get('grow'):  # also take the anti-aliased rim pixels next to the repainted hair (lighter / less saturated mixes of hair and outline) so no brown halo is left
+                    rr = dict(r); rr['v'] = r['gv']; rr['s'] = r['gs']; rr['h'] = r.get('gh', r.get('h'))
+                    if rr['h'] is None: rr.pop('h')
+                    from scipy import ndimage as ndi
+                    rim = al & sel(h[y0:y0 + ch, x0:x0 + cw], s[y0:y0 + ch, x0:x0 + cw], v[y0:y0 + ch, x0:x0 + cw], rr) & ndi.binary_dilation(m, iterations=r['grow']) & (yy >= y_lo) & (yy <= y_hi)
+                    RIM[(k, y0, x0)] = rim & ~m; m = m | rim
+                    from scipy import ndimage as ndi2
+                    cnt = ndi2.convolve(m.astype(np.int8), np.ones((3, 3), np.int8), mode='constant')
+                    m = m & (cnt >= r.get('maj', 3))  # drop lone mis-picked pixels (speckles on the face / ear)
                 masks.append((k, y0, x0, m))
     # median value per rule (from the reference sheet if given, so every sheet shades alike)
     for k, r in enumerate(rules):
@@ -76,6 +92,9 @@ def apply(img, kind, rules, ref_med=None):
         tgt = hexrgb(r['to'])
         vv = v[y0:y0 + ch, x0:x0 + cw][m]
         ratio = np.clip(vv / max(meds[k], 1e-3), 0.25, 1.9) ** r.get('gamma', 1.0)
+        if (k, y0, x0) in RIM:  # rim pixels are hair/outline mixes: keep them dark, never brighter than the hair's own median
+            rm = RIM[(k, y0, x0)][m] if False else RIM[(k, y0, x0)]
+            ratio = np.where(rm[m], np.minimum(ratio, 0.8), ratio)
         col = np.clip(tgt[None, :] * ratio[:, None], 0, 255)
         blk = out[y0:y0 + ch, x0:x0 + cw]
         blk[..., :3][m] = col

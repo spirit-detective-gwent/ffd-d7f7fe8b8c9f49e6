@@ -10,6 +10,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from recolor import apply
 import overlays
+import smooth
 R = HERE.parents[1]; WLD = R / 'world'; EXT = Path(os.environ.get('HC_EXT', '/tmp/hc_ext'))
 def ensure_ext():
     EXT.mkdir(parents=True, exist_ok=True)
@@ -33,7 +34,7 @@ def bake(cid, base, rules, kinds=('walk', 'idle', 'map', 'fig')):
         if kind == 'fig': continue
         done[kind], _ = apply(src(base, kind), kind, [dict(r) for r in rules], dict(meds))
     for kind, im in done.items():
-        im = overlays.paint(cid, kind, im)
+        im = smooth.clean(overlays.paint(cid, kind, im), kind)
         im.save(WLD / f'{OUT.get(cid, "hc_" + cid)}_{kind}.webp', 'WEBP', quality=92, method=6)
     print(OUT.get(cid, 'hc_' + cid), '<-', base, 'ok')
 if __name__ == '__main__':

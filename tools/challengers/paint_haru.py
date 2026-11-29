@@ -27,6 +27,17 @@ def paint(src_path):
     vest = cream & ~shirt
     vm = Image.fromarray((vest * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5))
     vest = (np.array(vm) > 128) & ~shirt & (yy > 268) & ~bg & ~((xx > 118) & (xx < 252) & (yy < 372))
+    # v6568-smooth: the vest is one solid garment. Never repaint inside the shirt zone, and clean the mask of lone pixels / tiny islands / pin-holes
+    from scipy import ndimage as ndi
+    zone = ndi.binary_opening(ndi.binary_fill_holes(ndi.binary_closing(shirt, structure=np.ones((3, 3)), iterations=14)) & (yy > 268), structure=np.ones((3, 3)), iterations=3)
+    vest = vest & ~zone
+    lab, n = ndi.label(vest, structure=np.ones((3, 3)))
+    if n:
+        sz = ndi.sum(vest, lab, range(1, n + 1)); vest = np.isin(lab, [i + 1 for i in range(n) if sz[i] >= 400])
+    vest = ndi.median_filter(vest.astype(np.uint8), size=5).astype(bool) & ~shirt & ~zone & (yy > 268) & ~bg
+    hl, hn = ndi.label(ndi.binary_fill_holes(vest) & ~vest)
+    for i in range(1, hn + 1):
+        if (hl == i).sum() < 80: vest |= hl == i
     out = a.copy()
     if hair.any():
         k = lum[hair]; kn = (k - k.min()) / (k.max() - k.min() + 1e-4)

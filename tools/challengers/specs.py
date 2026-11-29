@@ -2,8 +2,11 @@
 Ch1: Arai Sota, Ueda Rin, Fujii Kaito, Taniguchi Haru, Glitch Kono each get world/hc_<id>_{walk,idle,map,fig}.webp.
 Sakai Yuto already owns his sheets (yuto_*); he is registered under the same lookup (see chal.js CHAL_LOOK) without a copy.
 Rule keys (recolor.py): h/s/v ranges pick pixels, y/x = fraction of the figure box, to = the new colour (the sheet's shading kept)."""
-def rule(y, to, x=None, v=(0.0, 1), s=(0, 1), h=None, gamma=1.0, ns=True):
+def rule(y, to, x=None, v=(0.0, 1), s=(0, 1), h=None, gamma=1.0, ns=True, cc=False, grow=0, gv=None, gs=None, gh=None):
     r = dict(y=y, to=to, v=v, s=s, gamma=gamma)
+    if cc: r['cc'] = 1
+    if grow: r['grow'] = grow; r['gv'] = gv; r['gs'] = gs
+    if gh: r['gh'] = gh
     if x: r['x'] = x
     if h: r['h'] = h
     if ns: r['ns'] = 1
@@ -34,7 +37,7 @@ SPECS = {
   # Kurosawa 'Rewind' Jun (Ch2 semifinal cheater): bleached blond, VHS-violet bomber, a double-triangle rewind patch (overlay). Written under the
   # tourney branch's stable keys (world/tn_junY_*), see build.OUT.
   'jun': ('c2_suitK2', [
-     rule((0.0, 0.135), '#e0c862', h=(330, 30), s=(0.2, 1), v=(0.1, 0.8)),
+     rule((0.0, 0.16), '#e0c862', h=(330, 30), s=(0.3, 1), v=(0.12, 0.5), cc=True, grow=2, gv=(0.12, 0.8), gs=(0.15, 1), gh=(335, 16)),
      rule((0.15, 0.56), '#5a3a9c', h=(330, 30), s=(0.35, 1), v=(0.15, 1)),
      rule((0.15, 0.56), '#5a3a9c', h=(30, 60), s=(0.5, 1), v=(0.3, 1), ns=False, x=(0.2, 0.8)),
   ]),
