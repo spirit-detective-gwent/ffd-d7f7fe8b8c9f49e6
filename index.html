@@ -37945,10 +37945,15 @@ var GINKO = (function () {
     yankiis: ['Yankii + Tinted Shades', 'The tokk\u014dfuku look with round tinted shades.'], yankiil: ['Yankii + Leopard Hachimaki', 'The tokk\u014dfuku look with a leopard hachimaki and leopard coat lining. Nails\u2019 colours.'] };
   Object.keys(OFY).forEach(function (k) { if (OF_KEYS.indexOf(k) < 0) OF_KEYS.push(k); OF_N[k] = OFY[k][0]; OF_D[k] = OFY[k][1];
     ['ryo', 'aoi'].forEach(function (w) { OF_SH.concat(['gym', 'cact']).forEach(function (s) { var key = 'of_' + w + '_' + k + '_' + s; IMG[key] = wUrl(key); if (SHC[w + '_' + s]) SHC[key] = SHC[w + '_' + s]; if (s === 'gym') { SHC[key] = 8; SHR[key] = 3; } }); }); });
-  /* the West Street stall (Hold the West Street opens it: c2 e.vend_x2st); Rei (npc_stall) on the west sidewalk at the south mouth (x 1680, in 1640-1700, off the asphalt lane 1700-1880; y 2540, north of Gym Lane 2600). Was wrongly npc_courier at [730, 2690] mid Gym Lane asphalt. prices are one constant */
+  /* West Street: Rei (npc_stall) at [1680, 2540] after Hold the West Street (vend_x2st). She keeps her coat line as talk, no shop and no yankii stock. Those looks are sold only at the Neon Game Center prize counter, for tokens, and only once that floor is open. */
   var YK_PRICE = { yankii: 850, yankiis: 800, yankiil: 900 };
   SHOPS.yk_west = { n: 'West Street Stall', who: 'npc_stall', at: [1680, 2540], fac: 'x2st', hi: 'Long coats, Nails\u2019 colours. Stitched by hand, back in the day.',
-    items: [{ id: 'of_yankii', k: 'outfit', of: 'yankii', cost: YK_PRICE.yankii, stock: 1 }, { id: 'of_yankiis', k: 'outfit', of: 'yankiis', cost: YK_PRICE.yankiis, stock: 1, unlock: function () { return ofOwned('yankii'); }, why: 'Needs the tokk\u014dfuku' }, { id: 'of_yankiil', k: 'outfit', of: 'yankiil', cost: YK_PRICE.yankiil, stock: 1, unlock: function () { return ofOwned('yankii'); }, why: 'Needs the tokk\u014dfuku' }] };
+    items: [], talkOnly: 1 };
+  function ykReiTalk() { W.dlg = true; W.path = []; try { stickEnd(); } catch (e) {}
+    scene(null, [['npc_stall', 'Long coats, Nails\u2019 colours. Stitched by hand, back in the day.']], function () { W.dlg = false; }); }
+  if (typeof c2Shop === 'function') { var ykShop0 = c2Shop; c2Shop = function (id) { if (id === 'yk_west') { ykReiTalk(); return; } return ykShop0.apply(this, arguments); }; }
+  if (typeof c2TagsC === 'function') { var ykTags0 = c2TagsC; c2TagsC = function (out) { var r = ykTags0.apply(this, arguments); try { (out || []).forEach(function (t) { if (t && t.key === 'c2_town:shop:yk_west') { t.lab = 'Talk'; t.fn = function () { ykReiTalk(); }; } }); } catch (e) {} return r; }; }
+  if (typeof shopBuy === 'function') { var ykBuy0 = shopBuy; shopBuy = function (id, iid) { if (id === 'yk_west') return false; return ykBuy0.apply(this, arguments); }; }
   /* idle-time warm-up: the sheets are files, fetched once when the town is up and the main thread is free (no loop) */
   var warmed = 0; function warm() { if (warmed) return; warmed = 1; var L = []; YV.concat(['n13flipY']).forEach(function (id) { L.push(id + '_map', id + '_walk'); }); var i = 0;
     (function next() { if (i >= L.length) { ev('world:yk:warm'); return; } var u = wUrl(L[i++]), im = new Image(); im.decoding = 'async'; im.onload = im.onerror = function () { (root.requestIdleCallback || setTimeout)(next, root.requestIdleCallback ? { timeout: 2000 } : 120); }; im.src = u; })(); }
@@ -41082,7 +41087,7 @@ function camPan(to, o, done) {
   }
   function wonTalk() {
     talk(VO.clashWon, function () {
-      setStg('west', 'done'); E().vend_x2st = 1; qClose('west'); sting('west', function () { ginko('Q2', 'dagashi'); later(1400, function () { toast('West Street: Rei\u2019s coat stall is open.'); });
+      setStg('west', 'done'); E().vend_x2st = 1; qClose('west'); sting('west', function () { ginko('Q2', 'dagashi'); later(1400, function () { toast('West Street: Rei is at her stall.'); });
         talk(VO.cold, function () {
           setStg('cold', 0); qOpen('cold'); crewSync(); try { qBanner('NEW JOB', Q.cold.n, Q.cold.giver); } catch (e) {}
           if (CL) [CL.flip].concat(CL.pk).forEach(function (q, i) { move(q, [[1790 + i * 30, 2700]], 120, function () { kill(q); }); }); CL = null; XC.won = 0; }); }); });
@@ -52624,11 +52629,8 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     try { var g = gearS(); g.of = g.of || {}; g.of[u[1]] = 1; g.ofNew = g.ofNew || {}; g.ofNew[u[1]] = 1; } catch (e) {}
     sv(); ev('world:s2p6:prize:' + u[1] + ':' + u[2]); try { AU.play('place'); } catch (eA) {} later(300, function () { toastS(ofName(u[1]) + ' \u2014 wear it in Menu \u203a Player \u203a Gear \u203a Outfit.'); }); }
   P6.prize = prize; P6.buyUni = buyUni;
-  /* the yankii set leaves the West Street stall on runs where the prize counter exists */
-  (function moveYk() { var M = typeof SHOPS !== 'undefined' ? SHOPS : null; var Y = M && M.yk_west; if (!Y || Y._j6) return; Y._j6 = 1;
-    Y.items.forEach(function (it) { var u0 = it.unlock, w0 = it.why || ''; it.unlock = function () { if (stripOpen()) return false; return u0 ? u0.apply(this, arguments) : true; };
-      Object.defineProperty(it, 'why', { configurable: true, enumerable: true, get: function () { return stripOpen() ? 'At the Game Center prize counter now' : w0; } }); });
-  })();
+  /* yankii stock is prize-counter only (tokens). Rei on West Street has no shop; keep items empty if anything refilled them. */
+  (function moveYk() { var M = typeof SHOPS !== 'undefined' ? SHOPS : null; var Y = M && M.yk_west; if (Y) { Y.items = []; Y.talkOnly = 1; } })();
   VO.gcIn = [['', '<p class="dim">Wall-to-wall neon. Five cabinets humming, a crane full of fox plush, a medal pusher spilling tin.</p>']];
   VO.gcJin = V3([['', '<p class="dim">At the Kitsune Blaster cabinet, a lean man in a gold-trim jacket plays without looking at the screen. The board above reads JIN, JIN, JIN.</p>'],
     ['j6_jin', 'Don\u2019t touch another player\u2019s session.'], ['j6_jin', 'You\u2019re the two who cost me a ramen shop, a karaoke booth, a hotel floor and a club. Nice run.']], {
