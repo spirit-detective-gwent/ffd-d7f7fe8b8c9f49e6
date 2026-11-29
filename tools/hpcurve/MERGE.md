@@ -44,3 +44,13 @@ kGuard gate still work, and calls `NQ.wingWon('nq_u'|'nq_k')` once both keys are
 - **v6568-kampogoons (0eb597e)**: no conflict. Station facade / Yu signage plus a town-only `W.dgF` purge (`world:qs:purge`). HPC posts live only in interiors; not touched.
 - **v6568-enemyroles (f4f2bcc)**: no conflict. Ch1 only (ROLE1 shield/attacker on bully1-4). It wraps `newGroup(pch, foes, hp, pst)` and passes `hp` through
   unchanged, so HPC's per-man HP array still works. Its SB_TYPE1 change is Ch1. No Ch2 HP effect.
+
+## t854u: Kaneda's base turns (sento / sentoU / sentoK only)
+- `FFF_HPC.ROT` / `rotSet` / `rotTick`: each bathhouse post is planted and turns up, one side, down, the other side (seeded order and 2.5-3.5 s holds),
+  staggered by its place in the room's post list. It replaces the random `glance` in those three rooms only; arcade / game / depot keep `glance`.
+- Rides the existing 10 Hz post tick on `c2Frame` (a per-post countdown), and only counts down while the world runs (no dialog / fight / cut).
+- Facing art is the guard's own 4-row idle sheet (up and down rows); the pose props follow `data-skd` (phone / snack hidden when facing up).
+  Kaneda (no smoke act sheet) falls back to his idle row when facing down.
+- Sight waits 0.32 s after a turn (the cone's rotate transition) before it can start to notice you; touching him inside the new cone is still a spot.
+- `seed()` is now unsigned (it could return negatives); glance timings and pose phases shift slightly.
+- Stealth merge: if SK's glance becomes the shared one, keep HPC's `rotTick` for the three bathhouse rooms and call SK's glance elsewhere.
