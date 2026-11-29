@@ -87,7 +87,7 @@ async def main():
         found, _ = await census(pg)
         ok('fresh Ch1 (no base cleared): no challenger anywhere', not found, found)
         r, st = await ent(pg, 'staff_w')
-        ok('fresh: Staff Room door locked (old flavor text)', st['in'] is None and 'locked' in st['txt'].lower(), st)
+        ok('fresh: Staff Room door stays locked (no key; a story beat may take over the screen in this synthetic state)', not str(st['in'] or '').startswith('sr_') and r == 'false' and not await J(pg, 'FFF_SR.key()'), [r, st])
 
         # ---------- 2. Library cleared: Sota only gold marker; annex locked; no quest in Journal ----------
         await load_state(pg, ['mb_lib'])

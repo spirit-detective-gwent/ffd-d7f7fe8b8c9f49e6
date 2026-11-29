@@ -65,7 +65,7 @@ async def setup(pg):
 
 async def go(pg, fn, arg):
     if fn == 'intGo':
-        cmd = "intGo('%s');1" % arg
+        cmd = "if(W.inside)intExit(true);intGo('%s');1" % arg
     else:
         cmd = "%s('%s');1" % (fn, arg)
     await ev(pg, cmd)
@@ -191,7 +191,7 @@ async def check_identity(pg):
 async def check_cut_retry(pg):
     """intGo during a cut must still spawn Sota once the cut ends and tags rebuild."""
     await set_state(pg, 'after_lib')
-    await ev(pg, "W.cut=true; libGo('ante');1")
+    await ev(pg, "W.cut=true; if(W.inside)intExit(true); intGo('hstaff');1")  # v6568-staffroom: Sota's room is the On-Call Room
     await pg.wait_for_timeout(1200)
     mid = await J(pg, SNAP)
     # during cut, spawn may be skipped
@@ -199,26 +199,26 @@ async def check_cut_retry(pg):
     await pg.wait_for_timeout(800)
     after = await J(pg, SNAP)
     ids = [q['id'] for q in (after.get('hhS') or []) if q.get('parent')]
-    ok('cut-on-entry: Sota still appears in Silent Study after the cut ends',
-       after.get('inside')=='dl_ante' and 'sota' in ids,
+    ok('cut-on-entry: Sota still appears in the On-Call Room after the cut ends',
+       after.get('inside')=='hstaff' and 'sota' in ids,
        {'mid': mid.get('hhS'), 'after': after.get('hhS'), 'inside': after.get('inside')})
 
 
 async def check_haru_library(pg, kind):
-    """Erik t742u: Haru belongs in Silent Study, not the cafeteria Staff / break room."""
+    """Erik t742u: not the cafeteria Staff / break room. v6568-staffroom (t914u): Haru's room is Class 1-B off the Nurse's Hallway."""
     await set_state(pg, kind)
     staff = await go(pg, 'cafGo', 'staff')
     ids = [q['id'] for q in (staff.get('hhS') or [])]
     ok('%s: Haru is not in the cafeteria Staff / break room' % kind, 'haru' not in ids, {'cf_staff': ids, 'room': staff.get('inside')})
-    ante = await go(pg, 'libGo', 'ante')
+    ante = await go(pg, 'intGo', 'c1b')
     ids = [q['id'] for q in (ante.get('hhS') or []) if q.get('parent')]
     if kind == 'fresh':
-        ok('fresh: Haru has not spawned in the library yet', 'haru' not in ids and ante.get('inside') == 'dl_ante', ids)
+        ok('fresh: Haru has not spawned in Class 1-B yet', 'haru' not in ids and ante.get('inside') == 'c1b', ids)
         return
-    ok('%s: Haru is in Silent Study with the other library students' % kind,
-       'haru' in ids and ante.get('inside') == 'dl_ante', {'ids': ids, 'room': ante.get('inside')})
+    ok('%s: Haru is in Class 1-B' % kind,
+       'haru' in ids and ante.get('inside') == 'c1b', {'ids': ids, 'room': ante.get('inside')})
     w = await J(pg, "JSON.stringify((function(){var q=(W.hhS||[]).filter(function(r){return r.id==='haru'})[0]; if(!q)return null; return {w:walkableAt(q.talk[0],q.talk[1]),ws:walkableAt(q.s.x,q.s.y),x:q.s.x,y:q.s.y};})())")
-    ok('%s: Haru\'s talk spot in the library is walkable' % kind, bool(w) and w.get('w'), w)
+    ok('%s: Haru\'s talk spot in Class 1-B is walkable' % kind, isinstance(w, dict) and w.get('w'), w)
     await ev(pg, "var q=(W.hhS||[]).filter(function(r){return r.id==='haru'})[0]; if(q){W.ryo.x=q.talk[0];W.ryo.y=q.talk[1];place(W.ryo,0);camera(true);} W.tagSig='force';1")
     await pg.wait_for_timeout(400)
     await ev(pg, HUSH)
