@@ -3,7 +3,7 @@
  * Staff Room (Nurse's Hallway, where the first lockers stood). Walk up to a gold-ringed Talk bubble (handheld badge) to play one
  * Shonen Showdown match on the handheld's green LCD. A first win vs a new player gives your fighter 1/4 star (4 quarters = a star,
  * all stats up) and unlocks the challenger's fighter (like a deck); rematch bets (v6567) move yen between Ryo and the challenger's finite purse. Beat the five, the fifth names Glitch
- * Kono (Storehouse Showers, v6.5.67); beating him gives the DOUBLE SHOT cheat and the arcade-tournament lead. Menu > More > Handheld: VS CPU
+ * Kono (Storehouse Showers, v6.5.67); beating him (after the confrontation scene, v6568-cheats) gives the DOUBLE SHOT cheat (one early SUPER a match) and the arcade-tournament lead. Menu > More > Handheld: VS CPU
  * practice anytime, rivals, the cheat pocket (one cheat, loads on start). Banter: BANTER.md as approved (tools/hh/hh_banter.js).
  * The handheld overlay runs its own rAF only while open and freezes the world layers like the Game Center cabinets. */
 (function () {
@@ -70,7 +70,78 @@
     if (!won) return hhPick(p + ':loss', B.loss); return first ? hhPick(p + ':first', B.first) : hhPick(p + ':rematch', B.rematch); }
   function hhMidLines(kind) { var p = hhPath(), B = HH_BANTER[p]; if (!B) return null; return hhPick(p + ':' + kind, B[kind]); }
   function hhStrip(t) { return String(t || '').replace(/\{\/?[a-z]+(=\d+)?\}/g, ''); }
-  /* ---------- CSS ---------- */
+  /* ---------- v6568-cheats (GGD-124, Erik t745u): the cheat story ----------
+   * Ryo and Aoi do not know Glitch cheats, and no student says so, EXCEPT the fifth one beaten (whoever that is): they cannot beat Kono, think he is using a cheat or
+   * something, and send you because you seem good (hhHint, one voice per student). After you beat Kono the two of you call him out on it, he gives in (hhConfront, then the
+   * existing "Fine. The code's yours" line). The Double Shot code is granted by hhReward and the confrontation plays once (h.gl.conf). Banter that described the old Double Shot
+   * or assumed Ryo and Aoi already knew is replaced below (HH_BANTER_PATCH) so this block does not touch the big generated HH_BANTER line. */
+  /* ---------- v6568-cheats (Erik t751u): "CHEAT ACQUIRED" card, the same popup as an accessory find (#gfind, gf-* styles) ----------
+   * Two buttons: Load into Handheld (the one equipped slot, h.cOn) or Save to Cartridge Case (h.cheats = everything owned). The Handheld menu > Cheats tab
+   * is where you load / take out later. A cheat is added to the case when it is won; nothing is auto-loaded.
+   * Registry lives on root.HH_CHEATS so later branches (v6568-tourney REWIND) can add an entry without editing this block.
+   * Shape: { n, fx, how, cd (menu glyph), body (owned tile, optional), won, lock, mark (cartridge stamp) }. */
+  var HH_CHEATS = root.HH_CHEATS = root.HH_CHEATS || {};
+  if (!HH_CHEATS.dbl) HH_CHEATS.dbl = { n: 'DOUBLE SHOT', fx: 'Fire your special once before it\u2019s fully charged.', how: 'Once per match \u00b7 bar 30%+ \u00b7 press A + B together', cd: '\u2191\u2191\u2193\u2193 B A', body: 'Once per match, fire your SUPER before the bar is full (bar 30%+, press A + B together). The bar drops to 0.', won: 'Won from Glitch K\u014dno.', lock: 'A shady player carries this one.', mark: 'B A' };
+  function hhCart(mark) { mark = mark || 'B A'; return '<svg class="hh-cart" viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="6" width="40" height="52" rx="5" fill="#4a4658" stroke="#14101c" stroke-width="3"/><path d="M12 14h40" stroke="#14101c" stroke-width="3"/><rect x="18" y="20" width="28" height="22" rx="3" fill="#f2b632" stroke="#14101c" stroke-width="2.5"/><rect x="21" y="23" width="22" height="9" fill="#9bbc0f" stroke="#14101c" stroke-width="1.5"/><text x="32" y="38.5" text-anchor="middle" font-family="system-ui" font-weight="900" font-size="6.5" fill="#2a1c00">' + mark + '</text><rect x="20" y="49" width="24" height="9" fill="#d8b24a" stroke="#14101c" stroke-width="2"/><path d="M24 49v9M28 49v9M32 49v9M36 49v9M40 49v9" stroke="#14101c" stroke-width="1.2"/><circle cx="46" cy="10" r="1.6" fill="#7aff9a"/></svg>'; }
+  var HH_CART = hhCart('B A');
+  function hhCheatIds() { var ids = [], k; if (HH_CHEATS.dbl) ids.push('dbl'); for (k in HH_CHEATS) if (Object.prototype.hasOwnProperty.call(HH_CHEATS, k) && ids.indexOf(k) < 0) ids.push(k); return ids; }
+  function hhCheatName(id) { return id && HH_CHEATS[id] ? HH_CHEATS[id].n : ''; }
+  var HH_CASE_PADS = ['An arcade tournament prize, later', 'Another shady player, somewhere in town', 'The tournament finals'];
+  function hhCheatTile(h, id) { var C = HH_CHEATS[id]; if (!C) return ''; var on = h.cOn === id, own = !!(h.cheats && h.cheats[id]);
+    if (!own) return '<div class="hh-c lk"><span class="cd">? ? ? ?</span><b>Locked</b><small>' + (C.lock || 'Not found yet.') + '</small></div>';
+    return '<button type="button" class="hh-c' + (on ? ' on' : '') + '" data-hh="cheat" data-v="' + id + '"><span class="cd">' + (C.cd || 'CODE') + '</span><b>' + C.n + '</b><small>' + (C.body || C.fx) + (C.won ? ' ' + C.won : '') + ' <u>' + (on ? 'LOADED \u00b7 tap to take out' : 'In the case \u00b7 tap: Load into Handheld') + '</u></small></button>'; }
+  function hhCaseTiles(h) { var ids = hhCheatIds(), used = {}, i, nPad = 0, x = '';
+    for (i = 0; i < ids.length; i++) { var C = HH_CHEATS[ids[i]]; x += hhCheatTile(h, ids[i]); if (C && C.lock) used[String(C.lock).replace(/[. ]+$/, '')] = 1; }
+    for (i = 0; i < HH_CASE_PADS.length && ids.length + nPad < 4; i++) { if (used[String(HH_CASE_PADS[i]).replace(/[. ]+$/, '')]) continue; x += '<div class="hh-c lk"><span class="cd">? ? ? ?</span><b>Locked</b><small>' + HH_CASE_PADS[i] + '</small></div>'; nPad++; }
+    return x; }
+  function hhCaseLine(h) { var n = hhCheatName(h.cOn); if (n) return n + ' is loaded in the handheld.';
+    var own = hhCheatIds().filter(function (k) { return h.cheats && h.cheats[k]; });
+    if (own.length === 1) return HH_CHEATS[own[0]].n + ' is in the Cartridge Case.';
+    if (own.length) return 'In the case. One cheat slot in the handheld.';
+    return 'Empty. Shady players carry codes.'; }
+  function hhCheatCard(id, then) { var C = HH_CHEATS[id], h = hhS(); if (!C) { if (then) then(); return false; }
+    h.cheats[id] = 1; if (!h.gl) h.gl = {}; h.gl.card = id; save(); W.dlg = true; W.path = []; try { stickEnd(); } catch (e0) {}
+    var o = gfindEl(); W.gfind = { cheat: id }; W.gfindThen = then || null;
+    o.setAttribute('aria-label', 'Cheat acquired'); var cur = h.cOn && h.cOn !== id && HH_CHEATS[h.cOn] ? HH_CHEATS[h.cOn].n : '';
+    o.innerHTML = '<div class="gf-dim"></div><div class="gf-pool"></div><div class="gf-icon" id="gfIcon">' + hhCart(C.mark || 'B A') + '</div><div class="gf-stack"><div class="gf-copy"><span class="gf-tag">CHEAT ACQUIRED</span><b class="gf-name">' + C.n + '</b><span class="gf-fx">' + C.fx + '</span></div>' +
+      '<div class="gf-acts"><button type="button" class="gf-hot" data-a="load">Load into Handheld</button><button type="button" class="gf-sub" data-a="save">Save to Cartridge Case</button><span class="gf-hint">' + C.how + (cur ? ' \u00b7 replaces ' + cur : '') + '</span></div></div><div class="gf-bagline" id="hhBagline"></div>';
+    o.className = 'on'; hhEv('card:' + id);
+    (root.FFF_NATIVE_TO || setTimeout)(function () { if (W.gfind && W.gfind.cheat) W.dlg = true; }, 150); /* the dialogue that called us clears W.dlg as it closes: hold the lock while the card is up */
+    o.querySelectorAll('button').forEach(function (b) { b.onclick = function (e) { if (e && e.stopPropagation) e.stopPropagation(); if (W.gfind && W.gfind.lock) return; W.gfind.lock = 1; var load = b.getAttribute('data-a') === 'load', hs = hhS();
+        if (load) { hs.cOn = id; hhEv('card:load:' + id); try { AU.play('equip_swish', { gain: 0.9 }); } catch (e1) {} } else { hhEv('card:save:' + id); try { AU.play('place', { gain: 0.7 }); } catch (e2) {} }
+        hs.gl.card = 0; save(); var bl = document.getElementById('hhBagline'); if (bl) bl.textContent = load ? 'Loaded into Handheld' : 'Saved to Cartridge Case'; o.classList.add('bag'); o.classList.add('hhdone');
+        (root.FFF_NATIVE_TO || setTimeout)(function () { gfindClose(); }, 750); }; });
+    return true; }
+  function hhGPlace() { var r = HH_CH.glitch.room; return r === 'showers' ? 'the Storehouse Showers' : r === 'coach' ? 'the Coach\u2019s Office' : HH_CH.glitch.where; }
+  var HH_HINT = {
+    sota: ['One more. K\u014dno, in {P}. I can\u2019t beat him. Not once.', 'Honestly? I think he\u2019s using a cheat or something. But you two are good. Go challenge him.'],
+    rin: ['One more. K\u014dno. He\u2019s in {P}. I can\u2019t touch him.', 'Something\u2019s off about how he plays. A cheat, probably. You seem good. Go beat him.'],
+    kaito: ['Okay, one more, and I\u2019m not kidding this time. K\u014dno, in {P}. I lose every single time.', 'I think he\u2019s got a cheat or something. You seem good, though. Go challenge him.'],
+    haru: ['There\u2019s one more. K\u014dno, in {P}. I can\u2019t beat him.', 'He\u2019s probably running a cheat or something. You two seem good. Go see.'],
+    yuto: ['One more. K\u014dno, in {P}. I can\u2019t beat him, and I don\u2019t say that often.', 'He has to be using a cheat or something. You\u2019re good. Go challenge him.']
+  };
+  function hhHint(C) { var T = HH_HINT[C.npc === 's_boy' ? 'sota' : C.npc === 's_pony' ? 'rin' : C.npc === 'art_stu' ? 'kaito' : C.npc === 'cafe_stu' ? 'haru' : 'yuto'], pl = hhGPlace();
+    return T.map(function (x) { return [C.npc, x.replace('{P}', pl), { mood: 'neutral' }]; }); }
+  var HH_CONF = {
+    fierce: [['ryo', 'Half a bar, and you still threw a super. The screen glitched first.'], ['aoi', 'That isn\u2019t a feature, K\u014dno. That\u2019s a cheat code.'], ['glitch', '\u2026It\u2019s a pocket code. Everybody has something.'], ['ryo', 'Hand it over. Then we\u2019re even.']],
+    balanced: [['aoi', 'K\u014dno. Your super fired before your bar was full. The screen glitched right before it.'], ['ryo', 'That\u2019s a cheat code, isn\u2019t it? You used it on us.'], ['glitch', '\u2026Maybe. Doesn\u2019t mean I have to hand it over.'], ['aoi', 'We won fair. Please. Give it to us so nobody else gets caught out.']],
+    strategic: [['aoi', '{brisk}Your super fired off a half bar. The screen glitched just before.{/brisk} That isn\u2019t in the manual.'], ['ryo', 'A cheat code. The rule nobody wrote down.'], ['glitch', '\u2026You noticed. Of course you noticed.'], ['aoi', 'Hand it over, K\u014dno. We won clean.']]
+  };
+  function hhConfront() { var h = hhS(); if (h.gl.conf) return []; h.gl.conf = 1; return hhLines(HH_CONF[hhPath()] || HH_CONF.balanced); }
+  var HH_BANTER_PATCH = { fierce: {
+      ap: [[['ryo', 'So this is the one they can\u2019t beat.'], ['aoi', 'And the one they think is cheating. Don\u2019t rush just to prove them wrong.'], ['ryo', 'I\u2019m not proving anything. I\u2019m playing him.']], [['ryo', 'Nobody can beat him, and they say he cheats or something. I was always going to play him.'], ['aoi', 'Keep your head. Prove it on the screen, not with your mouth.'], ['ryo', 'On a handheld. Fine.']]],
+      win: [[['aoi', '{slow}Double Shot.{/slow} One super off a half bar, once a match. Then the bar\u2019s empty.'], ['ryo', 'And a tournament at the arcade, later. I\u2019ll be there.'], ['aoi', 'Of course you will. Try arriving with a plan.']], [['aoi', '{slow}Double Shot.{/slow} A super before the bar\u2019s full, one a match. That was his secret.'], ['ryo', 'And a tournament later, real cabinets. I\u2019m in.'], ['aoi', 'Of course you are. Try not to charge the registration table.']]],
+      loss: [[['ryo', 'He threw a super off half a bar. That\u2019s not in the how-to.'], ['aoi', 'You saw the screen flicker and kept swinging anyway. Next time, {slow}watch{/slow} first.']], [['ryo', 'The screen glitched and then I was on the floor. That\u2019s cheating.'], ['aoi', 'Maybe. Prove it by winning. And listen when I say wait.']]] },
+    balanced: {
+      ap: [[['ryo', 'So this is the last one. The one they couldn\u2019t beat.'], ['aoi', 'And the one they think cheats. Be careful, not cruel.'], ['ryo', 'I\u2019ll play him straight. Even if he doesn\u2019t.']], [['aoi', 'Last one. They said nobody can beat him, and that he might be cheating.'], ['ryo', 'I\u2019ll play him straight. You stay close.'], ['aoi', 'I\u2019m already close.']]],
+      win: [[['aoi', '{slow}Double Shot.{/slow} One early super a match, and the bar starts over.'], ['ryo', 'Still feels like cheating.'], ['aoi', 'It\u2019s a pocket code, not a stolen wallet. You can leave it unused.'], ['ryo', 'He also mentioned a tournament. Arcade cabinets. Later.'], ['aoi', 'We\u2019ll go. Together. You don\u2019t have to walk in alone.']], [['ryo', 'Double Shot. One early super a match. Feels crooked.'], ['aoi', 'Then we don\u2019t have to use it. The tournament news is enough.'], ['ryo', 'Arcade cabinets, later. We\u2019ll go. Together.']]],
+      loss: [[['ryo', 'His super came out before his bar was full. How?'], ['aoi', 'That\u2019s his trick. You still played him fair.'], ['ryo', 'Next time we watch for the flicker. Stay with me on it.']], [['ryo', 'The screen flickered and I got hit by a super I didn\u2019t see coming.'], ['aoi', 'I know. You still didn\u2019t get ugly about it.'], ['ryo', 'Next time, slow and honest.']]] },
+    strategic: {
+      ap: [[['aoi', 'Last name on the list. Nobody\u2019s beaten him, and they think he cheats.'], ['ryo', 'So he wanted the match after we\u2019d learned the rest.'], ['aoi', '{brisk}Watch for anything that isn\u2019t on the how-to.{/brisk}']], [['ryo', 'Last name, and everyone says he cheats or something.'], ['aoi', 'Then we watch the bar, not the fighter. You call it when it\u2019s wrong.'], ['ryo', 'Same read. I\u2019ll try to look surprised.']]],
+      win: [[['aoi', 'There it is. {slow}Double Shot.{/slow} One early super a match, bar back to zero.'], ['ryo', 'That\u2019s the rule that wasn\u2019t written down.'], ['aoi', 'Pocket it. One code a match. Time it, don\u2019t throw it in blind.'], ['ryo', 'He says the arcade\u2019s running a tournament. Real cabinets.'], ['aoi', 'Then we scout the board before we enter. Same as here.']], [['aoi', '{slow}Double Shot.{/slow} An early super, once, then you start from zero. Write that down.'], ['ryo', 'Already written. And a tournament on real cabinets, later.'], ['aoi', 'Then we scout the board first. I\u2019ll let you say \u201csame as here.\u201d']]],
+      loss: [[['ryo', 'His super fired off a half bar. The screen flickered first.'], ['aoi', 'Then that\u2019s the tell. One early super a match, I\u2019d guess. Spend yours first, or bait it out.'], ['ryo', 'Same read. Spend mine on the first, check the second.']], [['ryo', 'I saw the flicker and still ate the super.'], ['aoi', 'Knowing isn\u2019t the same as waiting. I\u2019m teasing, but I\u2019m also right.'], ['ryo', 'Next time I wait. Same read, just later.']]] } };
+  Object.keys(HH_BANTER_PATCH).forEach(function (p) { if (HH_BANTER[p] && HH_BANTER[p].glitch) for (var k in HH_BANTER_PATCH[p]) HH_BANTER[p].glitch[k] = HH_BANTER_PATCH[p][k]; });
+    /* ---------- CSS ---------- */
   var HH_CSS = '/*@@CSS@@*/';
   function hhCss() { if (document.getElementById('hh-css')) return; var s = document.createElement('style'); s.id = 'hh-css'; s.textContent = HH_CSS; (document.head || document.documentElement).appendChild(s); }
   hhCss();
@@ -309,17 +380,18 @@
     if (won && first) { var s0 = hhStars(me); h.beat[id] = 1; if (h.bn.indexOf(id) < 0) h.bn.push(id); h.qs[me] = (h.qs[me] | 0) + 1; out.push('+\u00bc\u2605 ' + HH_FIG[me].toUpperCase());
       if (hhStars(me) > s0) { out.push(HH_FIG[me].toUpperCase() + ' ' + hhStarTxt(hhStars(me)) + ' \u00b7 ALL STATS UP'); h.starUp = me; }
       if (!h.unl[C.f]) { h.unl[C.f] = 1; out.push('NEW FIGHTER: ' + HH_FIG[C.f].toUpperCase()); h.newF = C.f; }
-      if (id === 'glitch') { h.cheats.dbl = 1; if (!h.cOn) h.cOn = 'dbl'; h.lead = 1; out.push('CHEAT: DOUBLE SHOT'); } }
+      if (id === 'glitch') { h.cheats.dbl = 1; h.lead = 1; } } /* v6568-cheats: the code goes in the Cartridge Case; the confrontation + CHEAT ACQUIRED card (hhCheatCard) decide whether it is loaded */
     else if (!first) { wg = wg | 0; /* rematch: no free payout any more, only the stake changes hands */
       if (wg) { var d = hhSettle(id, won, wg), m = hhMoney(id); out.push(d >= 0 ? 'BET WON +\u00a5' + d : 'BET LOST \u2212\u00a5' + Math.abs(d)); out.push(HH_SHORT[id].toUpperCase() + '\u2019S MONEY \u00a5' + m + '/\u00a5' + hhMax(id)); if (won && !m) out.push('CLEANED OUT'); }
       else out.push(won ? 'NO BET \u00b7 JUST FOR FUN' : 'Rematch anytime.'); }
     else out.push('No star this time. Talk to them again.');
     save(); hhEv('reward:' + id + ':' + (won ? 'w' : 'l') + ':' + (first ? 1 : 0)); return out; }
   function hhAfter(id, won, first) { var h = hhS(), C = HH_CH[id], L = [], ex = hhAfterLines(id, won, won && first);
+    if (won && first && id === 'glitch') L = L.concat(hhConfront()); /* v6568-cheats */
     if (won && first && id === 'glitch') L.push(['glitch', 'Fine. The code\u2019s yours. Real players settle it at the arcade tournament. Later.', { mood: 'neutral' }]);
     if (ex) L = L.concat(hhLines(ex));
-    if (won && first && id !== 'glitch' && hhFive() === 5 && !h.hint) { h.hint = id; L.push([C.npc, 'There\u2019s one more. K\u014dno. Hiding in the Storehouse Showers. He plays dirty.', { mood: 'neutral' }]); }
-    save(); var fin = function () { W.dlg = false; tagsRebuild(); if (won && first) { if (id === 'glitch') toast('Cheat pocket: DOUBLE SHOT \u00b7 Journal: a new lead'); else if (h.newF) toast('New fighter: ' + HH_FIG[h.newF]); }
+    if (won && first && id !== 'glitch' && hhFive() === 5 && !h.hint) { h.hint = id; L = L.concat(hhHint(C)); } /* v6568-cheats: the fifth student, in their own voice */
+    save(); var fin = function () { W.dlg = false; tagsRebuild(); if (won && first) { if (id === 'glitch') { hhCheatCard('dbl', function () { toast('Journal: a new lead'); }); } else if (h.newF) toast('New fighter: ' + HH_FIG[h.newF]); }
       h.newF = null; h.starUp = null; save(); hhEv('after:' + id); };
     if (L.length) scene(null, L, fin); else fin(); }
   function tagsRebuild() { try { W.tagSig = ''; tagsBuild(); } catch (e) {} }
@@ -385,19 +457,17 @@
         if (u) sub = hhStars(f) >= 5 ? 'max' : hhQ(f) + ' / 4 to \u2605' + (hhStars(f) + 1); else sub = 'Beat ' + (src === 'glitch' && hhFive() < 5 ? '???' : HH_CH[src] ? HH_CH[src].n.split(' ')[1] : '???');
         return '<button type="button" class="hh-f' + (h.sel === f ? ' sel' : '') + (u ? '' : ' lock') + '" data-hh="sel" data-v="' + f + '"><div class="im" style="background-image:url(' + hhFigUrl(f, 120, 112, 0.5, false) + ')"></div><b>' + (u ? HH_FIG[f] : '???') + '</b>' + (u ? hhStarsHtml(hhStars(f)) + hhPips(hhQ(f)) : '') + '<small>' + sub + '</small></button>'; }).join('') + '</div>';
       x += '<button type="button" class="hh-cp" data-hh="tab" data-v="cht"><span class="ic">' + (h.cOn ? 'ON' : '?') + '</span><span><b>Cheat pocket</b><small>' + (h.cheats.dbl ? (h.cOn ? 'DOUBLE SHOT loads on your next match.' : 'DOUBLE SHOT is in the pocket, switched off.') : 'Empty. Shady players carry codes.') + '<br>One cheat per match.</small></span><u>Open</u></button>';
+      x += '<button type="button" class="hh-cp" data-hh="tab" data-v="cht"><span class="ic">' + (h.cOn ? 'ON' : '?') + '</span><span><b>Cartridge Case</b><small>' + hhCaseLine(h) + '<br>One cheat slot in the handheld.</small></span><u>Open</u></button>';
     } else if (tab === 'riv') {
       HH_ORDER.forEach(function (k) { var C = HH_CH[k], b = !!h.beat[k], hide = k === 'glitch' && !h.hint && !b, pt = hide ? '' : (typeof dlgPtUrl === 'function' ? dlgPtUrl(C.npc) : '');
         var cc = b ? 'ok' : hide ? 'lk' : 'new', c = b ? '\u2713 Beaten' : hide ? '\ud83d\udd12' : 'NEW', cs = b ? (hhMoney(k) ? 'bet \u00a51\u2013\u00a5' + HH_CAP[k] + '<br>money \u00a5' + hhMoney(k) : 'broke<br>play for fun') : hide ? 'beat the<br>other five' : 'win: \u00bc\u2605';
         x += '<div class="hh-r' + (b ? ' beat' : '') + (k === 'glitch' ? ' shady' : '') + '"><i class="pt" style="' + (pt ? 'background-image:url(' + pt + ')' : '') + '">' + (pt ? '' : '?') + '</i><span class="tx"><b>' + (hide ? '???' : C.n) + '</b><small>' + (hide ? 'Nobody talks about him yet' : C.where) + '</small><em>' + (hide ? 'Plays dirty' : HH_FIG[C.f]) + ' \u00b7 CPU ' + hhStarTxt(C.st) + (C.cheat ? ' + cheat' : '') + '</em></span><span class="ch ' + cc + '">' + c + '<small>' + cs + '</small></span></div>'; });
-      x += '<p class="hh-note">\u2605 Gold-ringed Talk bubbles are new challengers. ' + (h.hint ? 'K\u014dno waits in the Storehouse Showers.' : 'The fifth student you beat tells you where the sixth one hides.') + '</p>';
+      x += '<p class="hh-note">\u2605 Gold-ringed Talk bubbles are new challengers. ' + (h.hint ? 'K\u014dno waits in ' + hhGPlace() + '.' : 'The fifth student you beat tells you where the sixth one hides.') + '</p>';
     } else {
-      x += '<h3 class="hh3" style="display:block">Cheat pocket<small style="display:block;margin-top:3px">Loads when the handheld starts \u00b7 one cheat per match</small></h3><div class="hh-cg">';
-      x += h.cheats.dbl ? '<button type="button" class="hh-c' + (h.cOn === 'dbl' ? ' on' : '') + '" data-hh="cheat" data-v="dbl"><span class="cd">\u2191\u2191\u2193\u2193 B A</span><b>DOUBLE SHOT</b><small>Your special fires twice with no recharge. Won from Glitch K\u014dno. Tap to switch ' + (h.cOn === 'dbl' ? 'off' : 'on') + '.</small></button>'
-        : '<div class="hh-c lk"><span class="cd">? ? ? ?</span><b>Locked</b><small>A shady player carries this one.</small></div>';
-      x += '<div class="hh-c lk"><span class="cd">? ? ? ?</span><b>Locked</b><small>An arcade tournament prize, later</small></div><div class="hh-c lk"><span class="cd">? ? ? ?</span><b>Locked</b><small>Another shady player, somewhere in town</small></div><div class="hh-c lk"><span class="cd">? ? ? ?</span><b>Locked</b><small>The tournament finals</small></div></div>';
-      x += '<div class="hh-cp"><span class="ic">VS</span><span><b>Next match: ' + HH_FIG[h.sel] + ' ' + hhStarTxt(hhStars(h.sel)) + '</b><small>Cheat: ' + (h.cOn === 'dbl' && h.cheats.dbl ? 'DOUBLE SHOT' : 'none') + '</small></span></div>';
+      x += '<h3 class="hh3" style="display:block">Cartridge Case<small style="display:block;margin-top:3px">Handheld slot: ' + (h.cOn && HH_CHEATS[h.cOn] ? HH_CHEATS[h.cOn].n + ' (loaded)' : 'empty') + ' \u00b7 one cheat at a time</small></h3><div class="hh-cg">';
+      x += hhCaseTiles(h) + '</div>';
+      x += '<div class="hh-cp"><span class="ic">VS</span><span><b>Next match: ' + HH_FIG[h.sel] + ' ' + hhStarTxt(hhStars(h.sel)) + '</b><small>Cheat: ' + (h.cOn && h.cheats[h.cOn] && HH_CHEATS[h.cOn] ? HH_CHEATS[h.cOn].n : 'none') + '</small></span></div>';
       if (h.lead) x += '<p class="hh-note">\ud83c\udfc6 K\u014dno: real players settle it at the arcade tournament. Later. (Journal lead)</p>';
-    }
     return x; }
   /* journal: the side quest + the lead */
   function hhQSteps() { var h = hhS(); return [['Talk to Sota in the Library\u2019s Silent Study', !!h.tip], ['Find the handheld on a desk in the Staff Room (Nurse\u2019s Hallway)', !!h.own], ['Challenge Sota', !!h.beat.sota]]; }
@@ -432,5 +502,10 @@
     var wp = document.getElementById('wpause'); YEN.n = n; if (!W.on || (wp && /\bon\b/.test(wp.className))) return; var shown = YEN.tw ? YEN.tw.cur : n - d; yenFloat(d); yenTick(shown, n); }
   var hhHud0 = hud; hud = function () { var r = hhHud0.apply(this, arguments); try { yenSync(); yenShow(); } catch (e) {} return r; };
   root.FFF_HH = { yen: { sync: yenSync, float: yenFloat, tick: yenTick, st: YEN }, zone: hhZone, HHC: HHC, S: hhS, purse: { max: hhMax, money: hhMoney, betMax: hhBetMax, settle: hhSettle, PURSE: HH_PURSE, CAP: HH_CAP, NEXT: function () { return HH_PURSE_NEXT; }, lines: HH_BETQ }, bet: hhBetAsk, play: hhPlay, practice: hhPractice, cur: function () { return HHP; }, CH: HH_CH, ORDER: HH_ORDER, spawn: hhSpawn, clear: hhClearOther, tags: hhTags, talk: function (id) { var q = (W.hhS || []).filter(function (r) { return r.id === id; })[0]; hhTalk(id, q); }, ask: hhAsk, go: hhGo, pickup: hhPickup, stars: hhStars, banter: function () { return HH_BANTER; }, path: hhPath, walkUp: hhWalkUp, after: hhAfterLines, afterWin: hhAfter, mid: hhMidLines, five: hhFive, pane: hhPane, fig: hhFigUrl, rebuild: function () { tagsBuild(); }, give: { list: HH_GIVE, of: hhGive, open: hhGiveOpen, paint: hhPaintMarks, marked: hhMarked } };
+  root.FFF_CHEATS = root.FFF_CHEATS || {};
+  root.FFF_CHEATS.CHEATS = HH_CHEATS;
+  root.FFF_CHEATS.hhCheatCard = hhCheatCard;
+  root.FFF_CHEATS.cart = hhCart;
+
   } catch (eHH) { try { console.warn('HH init', eHH); ev('world:hh:err:init:' + (eHH && eHH.message)); } catch (e2) {} }
 })();
