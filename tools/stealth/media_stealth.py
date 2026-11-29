@@ -30,9 +30,11 @@ async def clip_post(g, key, name, w=140, h=180):
     if y + h > 844: y = 844 - h
     await g.clip(name, x, y, w, h)
     p = g.out / f'{name}.png'
-    if p.exists(): shutil.copy(p, OUT / f'{name}.png')
+    dst = OUT / f'{name}.png'
+    if p.exists() and p.resolve() != dst.resolve(): shutil.copy(p, dst)
     return P
 async def main():
+    skip = '--skip-streets' in sys.argv
     # 1. before stills already taken against live stacked columns
     for k in STREETS:
         src = SRC / f'before_{k}.png'
@@ -40,7 +42,7 @@ async def main():
     os.environ['SK_DSF'] = '2'
     async with sk.G(out=str(OUT)) as g:
         # 2. after each street
-        for i, k in enumerate(STREETS):
+        for i, k in enumerate([] if skip else STREETS):
             if i: await g.pg.reload(); await g.wait(2000)
             await sk.boot(g, k); await place(g, k)
             await g.shot('after_' + k, hush=False); print('after', k)
