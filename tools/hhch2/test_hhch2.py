@@ -114,7 +114,7 @@ async def main():
             # Playwright taps can miss a docked box or get pointercancel'd, which is why
             # mayu/gen/koji/dash stayed on the first line while hayami (short pre1 + adv) passed.
             PLAY_BACK = "[...document.querySelectorAll('#wdlg button')].some(function(b){return /Play/.test(b.textContent)&&b.offsetParent!==null})&&[...document.querySelectorAll('#wdlg button')].some(function(b){return /Not now/.test(b.textContent)&&b.offsetParent!==null})"
-            CLICK_NX = """(function(){var d=document.getElementById('wdlg');if(!d)return 0;var b=[...d.querySelectorAll('button')].find(function(e){var t=(e.textContent||'').replace(/[\u2060\u200b\u200c\u200d\ufeff\s]+/g,'');return /^(Next|OK)/.test(t)&&e.offsetParent!==null});if(b){b.click();return 1}return 0})()"""
+            CLICK_NX = r"""(function(){var d=document.getElementById('wdlg');if(!d)return 0;var b=[...d.querySelectorAll('button')].find(function(e){var t=(e.textContent||'').replace(/[\u2060\u200b\u200c\u200d\ufeff\s]+/g,'');return /^(Next|OK)/.test(t)&&e.offsetParent!==null});if(b){b.click();return 1}return 0})()"""
             back = False
             for _ in range(16):
                 back = bool(await J(PLAY_BACK))
