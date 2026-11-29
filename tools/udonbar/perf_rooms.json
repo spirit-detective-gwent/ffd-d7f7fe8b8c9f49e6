@@ -1,0 +1,162 @@
+[
+ {
+  "tag": "live",
+  "thr": 1,
+  "rep": 0,
+  "udon": {
+   "fps": 60.0,
+   "heat": 17.5,
+   "room": "udon"
+  },
+  "izak": {
+   "fps": 60.0,
+   "heat": 16.1,
+   "room": "izak"
+  },
+  "town_udon": {
+   "fps": 60.0,
+   "heat": 17.3,
+   "room": "town"
+  }
+ },
+ {
+  "tag": "branch",
+  "thr": 1,
+  "rep": 0,
+  "udon": {
+   "fps": 60.0,
+   "heat": 18.2,
+   "room": "udon"
+  },
+  "izak": {
+   "fps": 59.4,
+   "heat": 17.3,
+   "room": "izak"
+  },
+  "town_udon": {
+   "fps": 59.6,
+   "heat": 18.3,
+   "room": "town"
+  }
+ },
+ {
+  "tag": "branch",
+  "thr": 1,
+  "rep": 1,
+  "udon": {
+   "fps": 60.0,
+   "heat": 16.5,
+   "room": "udon"
+  },
+  "izak": {
+   "fps": 59.4,
+   "heat": 20.3,
+   "room": "izak"
+  },
+  "town_udon": {
+   "fps": 59.1,
+   "heat": 21.3,
+   "room": "town"
+  }
+ },
+ {
+  "tag": "live",
+  "thr": 1,
+  "rep": 1,
+  "udon": {
+   "fps": 60.0,
+   "heat": 15.7,
+   "room": "udon"
+  },
+  "izak": {
+   "fps": 60.0,
+   "heat": 18.2,
+   "room": "izak"
+  },
+  "town_udon": {
+   "fps": 59.9,
+   "heat": 17.4,
+   "room": "town"
+  }
+ },
+ {
+  "tag": "live",
+  "thr": 4,
+  "rep": 0,
+  "udon": {
+   "fps": 59.9,
+   "heat": 58.7,
+   "room": "udon"
+  },
+  "izak": {
+   "fps": 59.3,
+   "heat": 59.6,
+   "room": "izak"
+  },
+  "town_udon": {
+   "fps": 59.9,
+   "heat": 65.2,
+   "room": "town"
+  }
+ },
+ {
+  "tag": "branch",
+  "thr": 4,
+  "rep": 0,
+  "udon": {
+   "fps": 59.9,
+   "heat": 61.0,
+   "room": "udon"
+  },
+  "izak": {
+   "fps": 60.0,
+   "heat": 54.0,
+   "room": "izak"
+  },
+  "town_udon": {
+   "fps": 59.9,
+   "heat": 60.0,
+   "room": "town"
+  }
+ },
+ {
+  "tag": "branch",
+  "thr": 4,
+  "rep": 1,
+  "udon": {
+   "fps": 60.0,
+   "heat": 57.2,
+   "room": "udon"
+  },
+  "izak": {
+   "fps": 59.3,
+   "heat": 62.3,
+   "room": "izak"
+  },
+  "town_udon": {
+   "fps": 59.9,
+   "heat": 65.7,
+   "room": "town"
+  }
+ },
+ {
+  "tag": "live",
+  "thr": 4,
+  "rep": 1,
+  "udon": {
+   "fps": 60.0,
+   "heat": 54.7,
+   "room": "udon"
+  },
+  "izak": {
+   "fps": 60.0,
+   "heat": 62.7,
+   "room": "izak"
+  },
+  "town_udon": {
+   "fps": 59.3,
+   "heat": 60.2,
+   "room": "town"
+  }
+ }
+]

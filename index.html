@@ -41040,10 +41040,18 @@ function camPan(to, o, done) {
     function go() { if (went || !UDB) return; went = true;
       try { if (own) { c2Face(r, own.x, own.y); if (a && a.el) c2Face(a, own.x, own.y); } } catch (eF) {}
       try { shutterUp(); } catch (eS) { ev('world:nq:err:udon:shut:' + (eS && eS.message)); }
-      later(900, function () { udonTalk(own); }); }
-    try { c2WalkAll([[r, 930, 3372, 140], [a, 990, 3378, 140]].filter(function (q) { return q[0] && q[0].el; }), go); } catch (e1) { go(); }
-    later(6000, go); /* the walk never holds the beat */
+      later(450, udonFree); }
+    try { c2WalkAll([[r, 930, 3372, 230], [a, 990, 3378, 230]].filter(function (q) { return q[0] && q[0].el; }), go); } catch (e1) { go(); }
+    later(2500, go); /* the walk never holds the beat */
   }
+  /* v6.5.68 (Erik t777u): after the corner banner the beat held the player for about 12 s (walk, shutter, Oda-san's talk, the 4.3 s block sting, Flip's text) before the
+   * shop could be entered (roomOpen is true from the start of the beat). Now only the walk and the shutter hold him (about 1.5 s); then the door is his. Oda-san stays on
+   * the step and the hand-off (talk, sting, Flip) starts after a 6 s grace while he is free in town; if he walks into the shop first it waits until he is back out. */
+  function udonFree() { if (!UDB || UDB.step !== 'walk') return; UDB.step = 'stand'; UDB.tf = performance.now(); lockIn(false); ev('world:nq:udon:free'); }
+  /* the grace check rides flowTick (no timer of its own) */
+  function udonStandTick() { if (!UDB || UDB.step !== 'stand' || performance.now() - UDB.tf < 6000) return false;
+    if (!UDB.own || !UDB.own.el || !UDB.own.el.parentNode) { try { UDB.own = npc('nq_udon', 960, 3306, Math.PI / 2); } catch (eN2) {} }
+    udonTalk(UDB.own); return true; }
   function udonTalk(own) { if (UDB) UDB.step = 'talk'; lockIn(false);
     talk(VO.udon, function () { if (UDB) UDB.step = 'sting'; sting('udon', function () { kill(own); flipText(); }); }); }
   function flipText() { if (UDB) UDB.step = 'flip';
@@ -41074,7 +41082,7 @@ function camPan(to, o, done) {
     if (t - UST.since < (UDB ? 3500 : 12000)) return;
     UST.since = 0; ev('world:nq:unstick:' + (UDB ? UDB.step : 'idle') + ':' + (W.cut ? 'c' : '') + (W.dlg ? 'd' : '') + ((W.scr | 0) ? 's' : ''));
     W.cut = false; W.dlg = false; W.scr = 0; W.path = [];
-    if (UDB) { var st = UDB.step; if (st === 'walk') udonTalk(UDB.own); else if (st === 'talk' || st === 'sting') { kill(UDB.own); flipText(); } else { if (!qOn('west') && !qDone('west')) { setStg('west', 'w1'); qOpen('west'); crewSync(); } udonFin(); } } }
+    if (UDB) { var st = UDB.step; if (st === 'walk' || st === 'stand') udonTalk(UDB.own); else if (st === 'talk' || st === 'sting') { kill(UDB.own); flipText(); } else { if (!qOn('west') && !qDone('west')) { setStg('west', 'w1'); qOpen('west'); crewSync(); } udonFin(); } } }
   NQ.unstick = unstick;
   NQ.udonBeat = udonBeat;
   /* the fight hooks */
@@ -41245,6 +41253,7 @@ function camPan(to, o, done) {
   /* the frame: proximity beats (cheap distance checks) */
   function flowTick() {
     if (!inTown() || busy() || document.getElementById('nqsting')) return; var r = W.ryo; if (!r) return;
+    if (UDB && udonStandTick()) return;
     if (st13() === 'done' && !NS().udon && nailsRun() && dist(r, 950, 3360) < 520) { udonBeat(); return; }
     if (qOn('west') && stg('west') === 'clash' && NPC.clash.length && dist(r, 1790, 2550) < 190) { clashBeat(); return; }
     if (qOn('door') && dist(r, 330, 905) < 190) { doorBeat(); return; }
@@ -41440,7 +41449,31 @@ function camPan(to, o, done) {
     payYen(c); ev('world:nq:udon:buy:' + it.id + ':' + c);
     if (it.bag) { SAVE.heal.push(it.bag); sv(); sfx('place'); toast(HITEM[it.bag].ic + ' ' + HITEM[it.bag].n + ' in your bag.'); later(200, udonMenu); return; }
     if (it.tea) { applyVit(it); try { actPlay('drink', W.ryo); } catch (e) {} sfx('pl_heal', { gain: 0.45 }); later(700, udonMenu); return; }
+    if (udonGame(it)) return;
     udonFx(it, function () { applyVit(it); later(300, udonMenu); });
+  }
+  /* v6.5.68-udon (Erik t774u): every bowl opens the BOIL / POUR / TOP prep and then the slurp game (EATG, the overlay at the end of the file), like the other shops' food.
+   * The counter has already charged; the normal heal is applied and saved first (a reload mid-game keeps it) and the game settles it:
+   * WIN = the bonus (nabeyaki is already full HP, so its win adds SP; the rest are 1.5x the heal), CLOSE MISS = the normal heal, BAD RUN = half the heal.
+   * The old 2.6 s cut-in (udonFx) stays as the fallback if the overlay will not open. */
+  function udonGame(it) {
+    try {
+      var id = it.id; if (!(typeof eatgOn === 'function' && typeof eatgHold === 'function' && typeof eatgCloseBag === 'function' && eatgOn(id))) return false;
+      var h0 = SAVE.hp | 0, s0 = SAVE.sp | 0, mx = spM(), hp1 = it.full ? MAXHP : Math.min(MAXHP, h0 + (it.hp | 0)), sp1 = it.sp ? Math.min(mx, s0 + it.sp) : s0, add = Math.max(0, hp1 - h0), half = Math.ceil(add / 2);
+      var winHp = it.full ? MAXHP : Math.min(MAXHP, h0 + Math.round(add * 1.5)), winSp = it.sp ? sp1 : (id === 'nabe' ? Math.min(mx, s0 + 6) : s0);
+      var tg = { win: [winHp, winSp], close: [hp1, sp1], bad: [Math.min(MAXHP, h0 + half), s0] };
+      function fmt(t) { var o = []; if (t[0] - h0 > 0) o.push(t[0] >= MAXHP ? 'FULL HP' : '+' + (t[0] - h0) + ' HP'); if (t[1] - s0 > 0) o.push('+' + (t[1] - s0) + ' SP'); return o.join('  ') || '+0 HP'; }
+      var rows = { win: ['WIN', fmt(tg.win), it.full ? 'a full bowl' : '1.5x the normal heal'], close: ['CLOSE MISS', fmt(tg.close), 'the normal heal'], bad: ['BAD RUN', fmt(tg.bad), 'half of normal'] };
+      SAVE.hp = hp1; SAVE.sp = sp1; sv(); try { hud(); } catch (eH) {}
+      var b0 = W.busy; eatgCloseBag(); W.busy = true; W.path = []; eatgHold(true); ev('world:eatg:open:' + id);
+      var ok = root.EATG.open({ item: id, who: typeof eatgWho === 'function' ? eatgWho() : 'ryo', hp0: h0, sp0: s0, maxhp: MAXHP, spmax: mx, rows: rows, bot: root.FFF_EATG_BOT, prep: root.FFF_UDON_PREP !== false,
+        target: function (r) { var T = tg[r] || tg.close; return { hp: T[0], sp: T[1] }; },
+        onEnd: function (res) { var T = tg[res] || tg.close; eatgHold(false); SAVE.hp = Math.min(MAXHP, T[0]); SAVE.sp = Math.min(mx, T[1]); sv(); try { hud(); } catch (eH2) {}
+          try { if (SAVE.hp > h0) vitFlo('hp', SAVE.hp - h0); if (SAVE.sp > s0) setTimeout(function () { try { vitFlo('sp', SAVE.sp - s0); } catch (eF) {} }, 260); } catch (eV) {}
+          W.busy = b0; W.path = []; W.cool = Math.max(W.cool || 0, 0.5); sfx('pl_heal', { gain: 0.6 }); ev('world:nq:eat:' + id); ev('world:eatg:' + id + ':' + res); later(300, udonMenu); } });
+      if (!ok) { eatgHold(false); W.busy = b0; udonFx(it, function () { later(300, udonMenu); }); }
+      return true;
+    } catch (eG) { ev('world:nq:err:udongame:' + (eG && eG.message)); return false; }
   }
   function udonMenu() { counterMenu({ who: 'nq_udon', name: 'Oda-san', line: ['Sit. It\u2019s hot.', 'Kitsune\u2019s the house bowl.', 'Nabeyaki takes a minute. Worth it.'][(Math.random() * 3) | 0], items: UDON_MENU, nails: true, buy: udonBuy }); }
   NQ.udonMenu = udonMenu;
@@ -52729,7 +52762,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   P6.SURF.izak = 'wood';
   AMB.izak = { top: 'rgba(255,150,90,.28)', bot: 'rgba(60,24,20,.30)', rain: 0, motes: 8, steamN: 2, lamps: [[120, 120, '255,90,60', 60, 0.32, 'lantern'], [280, 120, '255,90,60', 60, 0.32, 'lantern']] };
   P6.OPEN.izak = function () { return true; };
-  VO.izIn = [['j6_ponta', 'Irasshai! Counter only. The tables are for my regulars and my regulars are dead.']];
+  VO.izIn = [['j6_ponta', 'Irasshai! Find a stool. The tables are for my regulars. Don\u2019t stare at them.']];
   VO.izIn2 = [['j6_ponta', 'Irasshai. Grill\u2019s hot.']];
   VO.izTip = V3([['j6_ponta', '\u2026You\u2019re the two from the hotel. The whole strip heard.']], {
     fierce: [['ryo', 'The envelope. You walk it to Jin.'], ['j6_ponta', 'Every Thursday. Since my wife passed and he paid the funeral.']],
@@ -52739,10 +52772,45 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     ['j6_ponta', 'Tell him the old tanuki says the funeral\u2019s paid off.']]);
   VO.izTags = [['', '<p class="dim">Paper tags on the wall: \u713c\u304d\u9ce5 \u00a56, \u5510\u63da\u3052 \u00a58, \u679d\u8c46 \u00a53, \u304a\u306b\u304e\u308a \u00a55. One old tag, crossed out: \u300c\u30c4\u30b1\u300d (on credit).</p>']];
   VO.izTanuki = [['', '<p class="dim">A clay tanuki in a straw hat holds a sake flask and an IOU. Someone rubbed its belly shiny.</p>']];
-  var I_CAST = { p: null };
-  function popIzak() { var k = room(); if (k !== 'izak') { if (I_CAST.p) { kill(I_CAST.p); I_CAST.p = null; } return; }
-    if (!I_CAST.p || !I_CAST.p.el || !I_CAST.p.el.parentNode) { I_CAST.p = npc('j6_ponta', 640, 214, Math.PI / 2); try { waddle(I_CAST.p, 0, Math.PI / 2); } catch (e) {} } }
-  P6.popIzak = popIzak; P6.I_CAST = I_CAST;
+  var I_CAST = { p: null, pat: {} };
+  /* v6.5.68 (Erik t774u): the bar was only Ponta. Seven regulars drink and talk in Izakaya Tanuki: three on the counter stools, four standing at the corners.
+   * They reuse the cast's own idle sheets (alias), so the breathing loop is waddle()'s own; they look at you when you pass, tap one to talk, and one of them
+   * barks now and then. All of it runs from the c2Frame wrapper below (no timers of its own). They stand clear of Order (640,430), Menu (1000,420), Look (240,800) and the door. */
+  var IZ_PAT = [
+    { id: 'izp_old', at: [300, 454], sf: 3, src: 'nq_books', nm: 'Old Regular', x: 300, y: 396, fa: -Math.PI / 2, look: 120, bark: ['Same stool since \u201994.', 'Ponta. One more.'],
+      talk: [['izp_old', 'Thirty years on this stool. Ponta\u2019s tare hasn\u2019t changed. Neither have I.'], ['izp_old', 'Order the yakitori, kid. It\u2019s the only honest thing on this strip.']] },
+    { id: 'izp_dock', at: [430, 454], sf: 3, src: 'npc_fence', nm: 'Dock Hand', x: 430, y: 396, fa: -Math.PI / 2, look: 120, bark: ['Long shift. Longer night.'],
+      talk: [['izp_dock', 'Twelve hours on the canal barges. This beer is my whole paycheck\u2019s worth of reasons.']] },
+    { id: 'izp_sal', at: [860, 454], sf: 3, src: 'nq_drug', nm: 'Salaryman', x: 860, y: 396, fa: -Math.PI / 2, look: 120, bark: ['Don\u2019t tell my boss.', 'I\u2019m \u201cin a meeting.\u201d'],
+      talk: [['izp_sal', 'Third round. Officially I\u2019m in a very long meeting.']] },
+    { id: 'izp_gray', at: [272, 560], sf: 1, src: 'c2_gray', nm: 'Quiet Drinker', x: 205, y: 556, fa: 0.5, look: 110, bark: ['\u2026Quiet night. Good.'],
+      talk: [['izp_gray', 'I come here for the quiet. You are not quiet.'], ['izp_gray', '\u2026Sit. Eat. Leave the grill alone.']] },
+    { id: 'izp_fish', at: [1020, 556], sf: 2, src: 'npc3_fish', nm: 'Fishmonger', x: 1075, y: 548, fa: 2.7, look: 120, bark: ['He crossed out my tab. Don\u2019t ask.'],
+      talk: [['izp_fish', 'See the crossed-out tag on the wall? That was mine. Ponta forgave it.'], ['izp_fish', 'Do NOT thank him. He hates that.']] },
+    { id: 'izp_net', at: [150, 528], sf: 3, src: 'npc3_net', nm: 'Net Mender', x: 150, y: 470, fa: 0.35, look: 110, bark: ['Ten kilos of mackerel. Ten.'],
+      talk: [['izp_net', 'Mended nets all day. My hands still think they are knotting. Watch.'], ['izp_net', '…See? Perfect knot. In a napkin.']] },
+    { id: 'izp_hat', at: [1135, 558], sf: 3, src: 'mb2_depot', nm: 'Site Worker', x: 1135, y: 500, fa: 2.4, look: 120, bark: ['Kanpai!', 'Site closed early!'],
+      talk: [['izp_hat', 'Site closed early. First round\u2019s on the foreman. He doesn\u2019t know yet.']] }
+  ];
+  var IZ_B = { t: 5, last: null, ok: false };
+  function izFace(sp, x, y) { waddle(sp, 0, Math.atan2(y - sp.y, x - sp.x)); }
+  function izAlias() { if (IZ_B.ok) return; IZ_PAT.forEach(function (d) { try { alias(d.id, d.src, (typeof C2K !== 'undefined' && C2K[d.src]) || 1.12, d.nm); } catch (eA) { ev('world:s2p6:err:izalias:' + d.id); } });
+IZ_B.ok = true; }
+  /* tapping a patron = tapping his spot: Ryo walks up to the standing point and the regular talks (spots, like every other talk in the rooms) */
+  try { var IZD = INT.c2_j6_izak; IZ_PAT.forEach(function (d) { IZD.spots.push({ id: d.id, r: [d.x - 34, d.y - 112, d.x + 34, d.y + 8], at: d.at, face: d.sf });
+    ACT[d.id] = function () { if (busy()) return true; var sp = I_CAST.pat[d.id]; lockIn(1); try { if (sp) izFace(sp, ryoSprite().x, ryoSprite().y); } catch (eF) {} talk(d.talk, function () { lockIn(0); }); return true; }; }); } catch (eS) { ev('world:s2p6:err:izspots:' + (eS && eS.message)); }
+  function popIzak() { var k = room(); if (k !== 'izak') { if (I_CAST.p) { kill(I_CAST.p); I_CAST.p = null; } for (var q in I_CAST.pat) { kill(I_CAST.pat[q]); } I_CAST.pat = {}; return; }
+    if (!I_CAST.p || !I_CAST.p.el || !I_CAST.p.el.parentNode) { I_CAST.p = npc('j6_ponta', 640, 214, Math.PI / 2); try { waddle(I_CAST.p, 0, Math.PI / 2); } catch (e) {} }
+    try { izAlias(); IZ_PAT.forEach(function (d) { var c = I_CAST.pat[d.id]; if (c && c.el && c.el.parentNode) return; var sp = npc(d.id, d.x, d.y, d.fa); sp.izp = d; sp.izLk = 0; I_CAST.pat[d.id] = sp; try { waddle(sp, 0, d.fa); } catch (eW) {} }); } catch (eP) { ev('world:s2p6:err:izpat:' + (eP && eP.message)); } }
+  /* rides the c2Frame wrapper: patrons glance at you when you pass (and go back to the counter after), and one barks every 7-13 s when you are close */
+  function izTick(dt) { if (room() !== 'izak') return; var ry = ryoSprite(), n = 0, near = null, nd = 230;
+    IZ_PAT.forEach(function (d) { var sp = I_CAST.pat[d.id]; if (!sp || !sp.el || !sp.el.parentNode) return; var dd = Math.hypot(ry.x - sp.x, ry.y - sp.y), nr = dd < d.look && !W.cut;
+      if (nr && !sp.izLk) { sp.izLk = 1; try { izFace(sp, ry.x, ry.y); } catch (e1) {} } else if (!nr && sp.izLk) { sp.izLk = 0; try { waddle(sp, 0, d.fa); } catch (e2) {} }
+      if (dd < nd && d.id !== IZ_B.last) { nd = dd; near = sp; } });
+    IZ_B.t -= dt; if (IZ_B.t > 0) return; if (W.cut || W.dlg || W.busy || W.paused || !near) { IZ_B.t = 1.2; return; }
+    var d2 = near.izp, t = d2.bark[Math.floor(Math.random() * d2.bark.length)], b = document.createElement('div'); b.className = 'wsay'; b.innerHTML = '<span>' + nobr(t) + '</span>';
+    b.style.left = near.x + 'px'; b.style.top = (near.y - SPH * 1.12 - 8) + 'px'; layer.parentNode.appendChild(b); setTimeout(function () { b.remove(); }, 2200); IZ_B.last = d2.id; IZ_B.t = 7 + Math.random() * 6; ev('world:s2p6:izbark:' + d2.id); }
+  P6.popIzak = popIzak; P6.I_CAST = I_CAST; P6.IZ_PAT = IZ_PAT; P6.izTick = izTick;
   function izTipLive() { return qOn() && stg() === 'club'; }
   function izArrive() { var j = J(); whenFree(function () { if (room() !== 'izak') return; lockIn(1); talk(!j.izIn ? VO.izIn : VO.izIn2, function () { j.izIn = 1; sv(); lockIn(0); }); }); }
   function izTip() { if (room() !== 'izak' || !izTipLive()) return; lockIn(1); talk(pv(VO.izTip), function () { lockIn(0); setStg('izak'); qStep(5); sv(); toastS('Journal: Neon Game Center. Find Jin on the floor.'); }); }
@@ -53083,7 +53151,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   var lastK = null;
   if (typeof c2Frame === 'function') {
     var fr0 = c2Frame;
-    c2Frame = function (dt) { fr0.apply(this, arguments); try { if (on() && p6Enter()) { var k = room(); if (k !== lastK) { lastK = k; chainRepair(); popAll(); paintRoom(); } } } catch (e) { if (!P6.ferr) { P6.ferr = 1; ev('world:s2p6:err:frame:' + (e && e.message)); } } };
+    c2Frame = function (dt) { fr0.apply(this, arguments); try { if (on() && p6Enter()) { var k = room(); if (k !== lastK) { lastK = k; chainRepair(); popAll(); paintRoom(); } if (k === 'izak') izTick(dt || 0.016); } } catch (e) { if (!P6.ferr) { P6.ferr = 1; ev('world:s2p6:err:frame:' + (e && e.message)); } } };
   }
   if (typeof c2Go === 'function') {
     var goX = c2Go;
@@ -62649,6 +62717,16 @@ var ITEMS = {
     rows: { win: ['WIN', 'FULL HP', 'back to 55 / 55'], close: ['CLOSE MISS', '+6 HP', 'the normal heal'], bad: ['BAD RUN', '+3 HP', 'half of normal'] } }
 };
 ITEMS.melonbread.kind = 'melon';
+/* v6.5.68-udon (Erik t774u): Kitsune Udon's bowls. Each opens the BOIL / POUR / TOP prep first, then the slurp. kitsune + curry already had slurp configs. */
+(function () { var R = function (a, b, c, d) { return { win: ['WIN', a, '1.5x the normal heal'], close: ['CLOSE MISS', b, 'the normal heal'], bad: ['BAD RUN', c, 'half of normal'] }; };
+  ITEMS.kitsune.prep = 'udon'; ITEMS.kitsune.tops = ['aburaage', 'naruto', 'negi']; ITEMS.kitsune.tag = 'COOK IT \u00b7 FRIED TOFU BITE BEAT';
+  ITEMS.curry.prep = 'udon'; ITEMS.curry.tops = ['pork', 'onion', 'negi']; ITEMS.curry.tag = 'COOK IT \u00b7 HEAT CLIMBS FASTER';
+  ITEMS.kake = { game: 'noodles', prep: 'udon', tops: ['naruto', 'negi', 'tenkasu'], jp: '\u304b\u3051\u3046\u3069\u3093', en: 'KAKE UDON', tag: 'COOK IT \u00b7 CLEAN BROTH, QUICK SLURP', bg: '#f6e8c8', ray1: 'rgba(230,190,110,.42)', ray2: 'rgba(200,150,80,.22)', broth: '#d9b77a',
+    tapP: 0.05, tapH: 0.07, cool: 0.40, stat: 'hp', base: 20, win: 'x1.5', startHp: 4, rows: R('+30 HP', '+20 HP', '+10 HP') };
+  ITEMS.tsukimi = { game: 'noodles', prep: 'udon', tops: ['egg', 'naruto', 'negi'], egg: true, jp: '\u6708\u898b\u3046\u3069\u3093', en: 'TSUKIMI UDON', tag: 'COOK IT \u00b7 THE EGG IS THE MOON', bg: '#fdeec0', ray1: 'rgba(255,200,90,.42)', ray2: 'rgba(240,160,60,.22)', broth: '#d9b77a',
+    tapP: 0.04, tapH: 0.075, cool: 0.36, stat: 'hp', base: 30, win: 'x1.5', startHp: 4, rows: R('+45 HP', '+30 HP', '+15 HP') };
+  ITEMS.nabe = { game: 'noodles', prep: 'udon', tops: ['ebi', 'egg', 'shiitake'], nabe: true, jp: '\u934b\u713c\u3046\u3069\u3093', en: 'NABEYAKI UDON', tag: 'COOK IT \u00b7 CLAY POT, STAYS HOT', bg: '#ffd8a0', ray1: 'rgba(214,110,50,.42)', ray2: 'rgba(160,70,30,.22)', broth: '#c9a060',
+    tapP: 0.042, tapH: 0.088, cool: 0.30, stat: 'hp', base: 40, win: 'full', startHp: 4, rows: { win: ['WIN', 'FULL HP  +6 SP', 'full and a warm belly'], close: ['CLOSE MISS', 'FULL HP', 'the normal heal'], bad: ['BAD RUN', 'HALF THE HEAL', 'half of normal'] } }; })();
 /* GGD-90 eatgame: quick bites drain. Each tap adds tapP; the meter always leaks drain x fill per second, so it leaks
  * faster near the top and only a steady pace holds it there (nothing leaks below BITE_FLOOR). Light / standard / heavy foods need a steadier pace. */
 var BITE_TIER = { light: { tapP: 0.09, drain: 0.5 }, std: { tapP: 0.078, drain: 0.5 }, heavy: { tapP: 0.075, drain: 0.5 } }, BITE_FLOOR = 0.3; /* no leak below 30% */
@@ -62714,7 +62792,7 @@ function newRun(cfgName, who, seed, script) {
     L: 1, tol: 0, sipT: 0, sips: 0, cup: 0, hotR: 0, bitR: 0, baseR: 0, temp: 1, warned: false, clinkT: -9, sipN: 0, lastSip: 0,
     hp0: C.startHp != null ? C.startHp : 0, sp0: C.startSp != null ? C.startSp : 6, hpShown: 0, spShown: 0, thumb: null, blowT: 0,
     fizz: 0, canK: 0, pose: '', poseT: -9, downT: 0, foodK: 0, burpOk: 0, biteT: -9, pk: 0, pg: 0 };
-  S.hpShown = S.hp0; S.spShown = S.sp0;
+  S.hpShown = S.hp0; S.spShown = S.sp0; S.pbot = script && script.pb || null; S.pr = null; S.noPrep = false;
   return S;
 }
 function setMood(m) { if (S.mood === m) return; S.moodPrev = S.mood; S.mood = m; S.moodT = 0; }
@@ -62752,6 +62830,7 @@ function showEatPose() { return S && (S.ph === 'play' || S.ph === 'pull') && (is
 function inDown(x, y) {
   if (!S) return; var px = x == null ? 195 : x, py = y == null ? 752 : y;
   S.down = true; S.ripples.push({ x: px, y: py, t0: S.t }); S.thumb = { x: px, y: py };
+  if (S.ph === 'prep') { prepDown(px, py); return; }
   if (S.ph !== 'play' && S.ph !== 'pull') return;
   S.downT = S.t;
   if (S.C.game === 'noodles') noodleTap();
@@ -62763,6 +62842,7 @@ function inUp() {
   if (!S) return;
   var wasDown = S.down, heldFor = S.t - (S.downT || S.t);
   S.down = false; S.thumb = null;
+  if (S.ph === 'prep') { prepUp(); return; }
   if (S.ph !== 'play' && S.ph !== 'pull') return;
   if (S.C.game === 'coffee') coffeeHold(false);
   else if (S.C.game === 'soda') {
@@ -62921,6 +63001,109 @@ function pullUpdate(dt) {
   if (S.pullGo && S.pullT >= 0.7) endRun('win');
 }
 
+/* ----- UDON PREP (v6.5.68-udon, Erik t774u): make the bowl before you slurp it. BOIL (tap to lift the noodles at al dente), POUR (hold the ladle,
+ * let go at the fill line), TOP (tap when the swinging topping is over the bowl). About 8 s, three beats, a SKIP pill. A good bowl gives the slurp a
+ * head start (CHEF BONUS). Runs only while the overlay is open, on the overlay's own frame (no new loops). ----- */
+var UD_IN = 0.55, UD_BOIL = 2.3, UD_POUR_MAX = 2.5, UD_TOP_MAX = 2.0, UD_CX = 195;
+var UD_BAND = { boil: [0.5, 0.74, 0.38, 0.86], pour: [0.78, 0.93, 0.62, 1.0] }; /* [perfectLo, perfectHi, okLo, okHi] */
+function udRate(v, B) { return v >= B[0] && v <= B[1] ? 2 : v >= B[2] && v <= B[3] ? 1 : 0; }
+function udPart(o) { var pr = S.pr; if (!pr) return; o.t0 = S.t; pr.parts.push(o); if (pr.parts.length > 56) pr.parts.shift(); }
+function udSay(s, x, y, px, col, rot) { addLetter(s, x, y, px, col, rot || 0, 0.7); }
+function prepBegin() {
+  S.ph = 'prep'; S.pr = { step: 0, st: 0, res: [-1, -1, -1], pts: 0, parts: [], lift: -1, mk: 0, lvl: 0, pour: 0, pdone: -1, ti: 0, tst: 0, drops: [], r2: [], lvlEnd: null, fall: null, tw: 0, fin: 0, skipped: false, sx: 0, tops: S.C.tops || ['naruto', 'negi', 'tenkasu'], seen: 0 };
+  sfx('tick'); setMood('neutral');
+}
+function prepSkip() { if (!S || S.ph !== 'prep') return; S.pr.skipped = true; S.pr.pts = 0; sfx('tick'); prepEnd(); }
+function prepEnd() { S.p = clamp(S.p + prepBonus(), 0, 0.5); S.ph = 'play'; S.pt = 0; S.idle = 9; sfx('go'); setMood('neutral'); }
+function prepBonus() { var pr = S.pr; return pr && !pr.skipped ? clamp(pr.pts * 0.016, 0, 0.16) : 0; }
+function prepGrade() { var p = S.pr ? S.pr.pts : 0; return p >= 9 ? ['PERFECT BOWL', '\u5b8c\u74a7\uff01', '#ffd23a'] : p >= 6 ? ['GOOD BOWL', '\u3046\u307e\u305d\u3046\uff01', '#9be37a'] : ['PLAIN BOWL', '\u3075\u3064\u3046', '#c8d0e0']; }
+function prepRate(step, sc, x, y) {
+  var pr = S.pr; if (step === 2) pr.r2.push(sc); else pr.res[step] = sc; pr.pts += sc; pr.moodAt = S.t;
+  var lbl = [['MISS', '#ff8a6a'], ['OK', '#ffe27a'], ['PERFECT!', '#7dff7a']][sc];
+  udSay(lbl[0], x, y, sc === 2 ? 46 : 34, lbl[1], sc === 2 ? -0.08 : 0.06);
+  if (sc === 2) { setMood('happy'); sfx('fanfare2'); S.flash = 0.3; S.flashCol = '#fff6c8'; for (var i = 0; i < 10; i++) udPart({ k: 'spark', x: x + (rnd() - 0.5) * 120, y: y + (rnd() - 0.5) * 50, vx: (rnd() - 0.5) * 120, vy: -50 - rnd() * 80, life: 0.6 + rnd() * 0.3, s: 6 + rnd() * 8 }); }
+  else if (sc === 1) { setMood('neutral'); sfx('ding'); }
+  else { setMood('sad'); sfx('close'); }
+}
+function prepDown(px, py) {
+  var pr = S.pr; if (!pr || pr.fin > 0) return;
+  if (px >= 296 && px <= 380 && py >= 722 && py <= 786) { prepSkip(); return; } /* the SKIP pill (84 x 64 hit box) */
+  if (pr.step === 0) {
+    if (pr.lift >= 0 || pr.st < UD_IN) return;
+    udLift(pr.mk);
+  } else if (pr.step === 1) {
+    if (pr.pdone >= 0 || pr.st < 0.35) return;
+    pr.pour = 1; sfx('pour');
+  } else if (pr.step === 2) {
+    if (pr.fall || pr.ti > 2 || pr.tst < 0.2) return;
+    udDrop(false);
+  }
+}
+function prepUp() {
+  var pr = S.pr; if (!pr || pr.fin > 0) return;
+  if (pr.step === 1 && pr.pour === 1 && pr.pdone < 0) udPourStop(false);
+}
+function udLift(m) {
+  var pr = S.pr, sc = udRate(m, UD_BAND.boil); if (m >= 1) sc = 0;
+  pr.lift = 0; pr.liftSc = sc; pr.liftM = m; sfx('whoosh2');
+  for (var i = 0; i < 12; i++) udPart({ k: 'drip', x: 150 + rnd() * 90, y: 300, vx: (rnd() - 0.5) * 60, vy: 40 + rnd() * 80, life: 0.9, s: 3 + rnd() * 2 });
+  prepRate(0, sc, 195, 230); udSay(m < UD_BAND.boil[2] ? '\u751f\u3063\uff01' : m > UD_BAND.boil[3] ? '\u3076\u3088\u3076\u3088' : '\u30b6\u30d0\u30c3\uff01', 300, 300, 30, '#fff6ec', 0.14);
+}
+function udPourStop(over, force) {
+  var pr = S.pr, v = pr.lvl, sc = over ? 0 : udRate(v, UD_BAND.pour);
+  if (!over && !force && v < 0.06) { pr.pour = 0; return; } /* a stray tap: the ladle stays up, try again */
+  if (v < 0.06) sc = 0;
+  pr.pour = 0; pr.pdone = 0; pr.pdoneSc = sc; pr.lvlEnd = v; sfx('tick');
+  if (over) { udSay('\u3042\u3075\u308c\u305f\uff01', 195, 260, 36, '#ff8a6a', -0.1); S.shake = 0.5; for (var i = 0; i < 18; i++) udPart({ k: 'broth', x: 195 + (rnd() - 0.5) * 220, y: 450, vx: (rnd() - 0.5) * 260, vy: -120 - rnd() * 140, life: 0.7, s: 3 + rnd() * 4 }); }
+  prepRate(1, sc, 195, 215);
+}
+function udDrop(auto) {
+  var pr = S.pr, off = pr.tw; pr.fall = { x: UD_CX + off, t: 0, off: off, k: pr.tops[pr.ti], auto: !!auto };
+  sfx('whoosh2');
+}
+function udTopX(ti, tst) { return Math.sin(tst * (3.7 + ti * 0.5) + ti * 1.3) * 104; }
+function prepUpdate(dt) {
+  var pr = S.pr; if (!pr) return; pr.st += dt;
+  if (S.mood !== 'neutral' && pr.moodAt != null && S.t - pr.moodAt > 0.9) { setMood('neutral'); pr.moodAt = null; }
+  /* parts */
+  var ps = pr.parts; for (var i = ps.length - 1; i >= 0; i--) { var p = ps[i], a = S.t - p.t0; if (a > p.life) { ps.splice(i, 1); continue; } p.vy += (p.k === 'spark' ? 0 : p.k === 'bub' ? -30 : 520) * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+  if (pr.fin > 0) { pr.fin += dt; if (pr.fin > 1.9) prepEnd(); return; }
+  if (pr.step === 0) {
+    pr.mk = clamp((pr.st - UD_IN) / UD_BOIL, 0, 1.02);
+    if (pr.lift >= 0) { pr.lift += dt; if (pr.lift > 0.95) { pr.step = 1; pr.st = 0; } }
+    else if (pr.st >= UD_IN && pr.mk >= 1) udLift(1);
+    if (pr.st > 0.6 && rnd() < dt * 9) udPart({ k: 'bub', x: 120 + rnd() * 150, y: 332 + rnd() * 6, vx: 0, vy: -20, life: 0.5, s: 3 + rnd() * 4 });
+    if (pr.st < UD_IN && pr.st + dt >= UD_IN) { sfx('splash'); for (var q = 0; q < 10; q++) udPart({ k: 'drip', x: 195 + (rnd() - 0.5) * 60, y: 330, vx: (rnd() - 0.5) * 200, vy: -140 - rnd() * 120, life: 0.6, s: 3 + rnd() * 3 }); udSay('\u30b6\u30d6\u30f3', 130, 285, 30, '#bfeaff', -0.15); }
+  } else if (pr.step === 1) {
+    if (pr.pour === 1 && pr.pdone < 0) {
+      pr.lvl += 0.56 * dt; if (rnd() < dt * 40) udPart({ k: 'broth', x: 195 + (rnd() - 0.5) * 10, y: 405, vx: (rnd() - 0.5) * 110, vy: -50 - rnd() * 80, life: 0.35, s: 2.5 + rnd() * 2.5 });
+      if (pr.lvl >= 1) { pr.lvl = 1; udPourStop(true); }
+    } else if (pr.pdone < 0 && pr.st > UD_POUR_MAX && pr.pour === 0) { udPourStop(false, true); }
+    else if (pr.pdone >= 0) { pr.pdone += dt; if (pr.pdone > 0.85) { pr.step = 2; pr.st = 0; pr.tst = 0; pr.tw = 0; } }
+  } else if (pr.step === 2) {
+    if (!pr.fall) { pr.tst += dt; pr.tw = udTopX(pr.ti, pr.tst); if (pr.tst > UD_TOP_MAX && pr.ti <= 2) udDrop(true); }
+    else {
+      pr.fall.t += dt; var f = pr.fall;
+      if (f.t >= 0.3) {
+        var ad = Math.abs(f.off), sc = f.auto ? 0 : ad < 28 ? 2 : ad < 56 ? 1 : 0, /* a timed-out drop is a miss */ lx = clamp(f.off * 0.55, -62, 62);
+        pr.drops.push({ k: f.k, x: lx, sc: sc, t0: S.t }); sfx(sc ? 'plop' : 'plop2');
+        for (var z = 0; z < 8; z++) udPart({ k: 'broth', x: UD_CX + lx, y: 452, vx: (rnd() - 0.5) * 160, vy: -110 - rnd() * 90, life: 0.5, s: 2.5 + rnd() * 2.5 });
+        prepRate(2, sc, 195, 292);
+        pr.ti++; pr.fall = null; pr.tst = 0; pr.tw = 0;
+        if (pr.ti > 2) { pr.fin = 0.001; sfx('banner'); }
+      }
+    }
+  }
+}
+function prepBotFn(mode) {
+  return function (S, dt) {
+    var pr = S.pr; if (!pr || pr.fin > 0 || mode === 'fail') return;
+    if (pr.step === 0 && pr.lift < 0 && pr.st > UD_IN && pr.mk >= 0.58 && pr.mk <= 0.7) { inDown(); inUp(); }
+    else if (pr.step === 1 && pr.pdone < 0) { if (!pr.pour && pr.st > 0.5) inDown(); else if (pr.pour && pr.lvl >= 0.84) inUp(); }
+    else if (pr.step === 2 && !pr.fall && pr.ti <= 2 && pr.tst > 0.25 && Math.abs(pr.tw) < 11) { inDown(); inUp(); }
+  };
+}
+
 /* ----- end of run ----- */
 function endRun(res, cause) {
   S.ph = 'result'; S.res = res; S.cause = cause || ''; S.rt = 0; S.down = false; S.thumb = null; S.hold = false;
@@ -62937,7 +63120,8 @@ function stepLogic(dt) {
   if (!S) return;
   S.t += dt;
   if (S.moodT < 1) S.moodT = Math.min(1, S.moodT + dt / 0.12);
-  if (S.ph === 'intro') { if (!S.wait) S.it += dt; if (S.it >= INTRO_T) { S.ph = 'play'; sfx('go'); } }
+  if (S.ph === 'intro') { if (!S.wait) S.it += dt; if (S.it >= INTRO_T) { if (S.C.prep && !S.noPrep) prepBegin(); else { S.ph = 'play'; sfx('go'); } } }
+  else if (S.ph === 'prep') { if (S.pbot) S.pbot(S, dt); if (S.ph === 'prep') prepUpdate(dt); }
   else if (S.ph === 'play') { S.pt += dt; if (S.script) S.script(S, dt); if (S.ph === 'play') { var g0 = S.C.game; if (g0 === 'noodles') noodleUpdate(dt); else if (g0 === 'coffee') coffeeUpdate(dt); else if (g0 === 'soda') sodaUpdate(dt); else if (g0 === 'bite') biteUpdate(dt); } } else if (S.ph === 'pull') { if (S.script) S.script(S, dt); pullUpdate(dt); }
   else if (S.ph === 'result') {
     S.rt += dt; if (S.tofu.st === 2) S.tofu.tt += dt;
@@ -63066,7 +63250,7 @@ function botBite(mode) {
 }
 function makeBot(name, mode) {
   var g = ITEMS[name].game;
-  if (g === 'noodles') return botNoodles(mode);
+  if (g === 'noodles') { var nb = botNoodles(mode); if (ITEMS[name].prep) nb.pb = prepBotFn(mode); return nb; }
   if (g === 'coffee') return botCoffee(mode);
   if (g === 'soda') return botSoda(mode);
   if (g === 'bite') return botBite(mode);
@@ -63075,7 +63259,7 @@ function makeBot(name, mode) {
 
 /* headless sim (for tuning / tests): run a bot with no drawing. GGD-90: mode can be a tap rate (taps/s) for quick bites. */
 function simulate(name, mode, seed) {
-  newRun(name, 'ryo', seed, null); S.script = makeBot(name, mode); var dt = 1 / 60, guard = 0;
+  newRun(name, 'ryo', seed, null); S.script = makeBot(name, mode); S.noPrep = true; /* headless sims tune the slurp only */ var dt = 1 / 60, guard = 0;
   while (S.ph !== 'result' && guard++ < 60 * 20) stepLogic(dt);
   return { res: S.res, cause: S.cause, t: +S.pt.toFixed(2), p: +S.p.toFixed(2), L: +S.L.toFixed(2), heat: +S.heat.toFixed(2), fizz: +(S.fizz || 0).toFixed(2), taps: S.taps, sips: S.sips, pk: +(S.pk || 0).toFixed(2), tier: S.C.tier || '' };
 }
@@ -63245,6 +63429,8 @@ function bowl(cx, cy, R, rot, eaten) {
     ctx.strokeStyle = 'rgba(42,33,28,.35)'; ctx.lineWidth = 1.6; for (var k = -3; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(cx + k * R * 0.1 * (0.5 + lvl * 0.3) * 2.2, cy - R * 0.1 - lvl * R * 0.1 - R * (0.05 + lvl * 0.15)); ctx.quadraticCurveTo(cx + k * 6, cy - R * 0.1 - lvl * R * 0.1, cx + k * R * 0.1 * (0.5 + lvl * 0.3) * 2.2 + 8, cy - R * 0.1 - lvl * R * 0.1 + R * (0.05 + lvl * 0.15)); ctx.stroke(); }
     if (C.curry) { [[-0.3, -0.08], [0.2, -0.12], [0.38, 0.02]].forEach(function (q) { box(cx + R * q[0] - 9, cy + R * q[1] - 7, 18, 14, '#e0892a', 3, 2.5); }); }
     if (S.name === 'kitsune' && S.tofu.st === 0) { ctx.save(); ctx.translate(cx - R * 0.38, cy - R * 0.2 - lvl * R * 0.06); ctx.rotate(-0.25); tofuShape(R * 0.34); ctx.restore(); }
+    if (C.egg) udTop('egg', cx - R * 0.3, cy - R * 0.1 - lvl * R * 0.05, R / 118 * 1.1, -0.1);
+    if (C.nabe) { udTop('ebi', cx - R * 0.34, cy - R * 0.12 - lvl * R * 0.05, R / 118, -0.2); udTop('shiitake', cx + R * 0.1, cy - R * 0.1, R / 118, 0); }
     if (C.ramen) { ramenTop(cx, cy, R, lvl, C.ramen); } else {
     /* naruto + scallions */
     ctx.save(); ctx.translate(cx + R * 0.5, cy - R * 0.06); ctx.beginPath(); ctx.ellipse(0, 0, R * 0.15, R * 0.09, 0, 0, 7); ctx.fillStyle = '#fbf3f0'; ctx.fill(); ctx.lineWidth = 3; ctx.stroke();
@@ -64167,11 +64353,212 @@ function drawBanner() {
   ctx.restore();
 }
 
+/* ---------- UDON PREP drawing (v6.5.68-udon): handmade canvas, same ink + warm paint as the slurp bowl ---------- */
+function udTop(kind, x, y, s, rot) { /* one topping, s = 1 at the slurp bowl's size */
+  ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  if (kind === 'naruto') { ctx.beginPath(); ctx.ellipse(0, 0, 19, 11, 0, 0, 7); ctx.fillStyle = '#fbf3f0'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); ctx.strokeStyle = '#e8508a'; ctx.lineWidth = 3.2; ctx.beginPath(); for (var a = 0; a < 12; a += 0.25) { var r2 = a * 1.5; ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2 * 0.6); } ctx.stroke(); }
+  else if (kind === 'negi') { for (var i = 0; i < 8; i++) { ctx.beginPath(); ctx.ellipse(-15 + (i % 4) * 10 + ((i / 4) | 0) * 5, -4 + ((i / 4) | 0) * 8, 6, 4, 0.35 * (i % 3 - 1), 0, 7); ctx.fillStyle = i % 2 ? '#5ea83a' : '#7cc050'; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = INK; ctx.stroke(); } }
+  else if (kind === 'tenkasu') { [[-14, 2, 8, 5], [-3, -4, 9, 6], [9, 2, 8, 5], [0, 6, 7, 4], [-9, -2, 5, 4], [14, -3, 5, 4]].forEach(function (c, i) { ctx.beginPath(); ctx.ellipse(c[0], c[1], c[2], c[3], i * 0.6, 0, 7); ctx.fillStyle = i % 2 ? '#e8b860' : '#d89c40'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke(); }); }
+  else if (kind === 'aburaage') { ctx.rotate(-0.15); tofuShape(26); }
+  else if (kind === 'egg') { ctx.beginPath(); ctx.ellipse(0, 0, 24, 14, 0, 0, 7); ctx.fillStyle = '#fbf6ea'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); ctx.beginPath(); ctx.arc(1, -1, 10, 0, 7); ctx.fillStyle = '#f2a51a'; ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,245,190,.85)'; ctx.beginPath(); ctx.ellipse(-3, -5, 3.4, 1.8, -0.4, 0, 7); ctx.fill(); }
+  else if (kind === 'pork') { [[-9, 0, -0.2], [10, -3, 0.25]].forEach(function (c) { ctx.save(); ctx.translate(c[0], c[1]); ctx.rotate(c[2]); box(-13, -8, 26, 16, '#b8683a', 5, 3); ctx.fillStyle = '#f0d6b0'; ctx.fillRect(-11, -6, 22, 4); ctx.restore(); }); }
+  else if (kind === 'onion') { for (var o = 0; o < 3; o++) { ctx.beginPath(); ctx.ellipse(-8 + o * 9, o % 2 ? 3 : -3, 9, 5, 0.4 * o, 0, 7); ctx.strokeStyle = INK; ctx.lineWidth = 5.5; ctx.stroke(); ctx.strokeStyle = '#f2dc8a'; ctx.lineWidth = 2.6; ctx.stroke(); } }
+  else if (kind === 'ebi') { ctx.rotate(-0.12); ctx.beginPath(); ctx.moveTo(-26, 4); ctx.bezierCurveTo(-20, -16, 14, -18, 22, -2); ctx.bezierCurveTo(14, 8, -14, 14, -26, 4); ctx.closePath(); ctx.fillStyle = '#e4a448'; ctx.fill(); ctx.lineWidth = 3.2; ctx.strokeStyle = INK; ctx.stroke(); ctx.strokeStyle = 'rgba(150,80,20,.55)'; ctx.lineWidth = 1.8; for (var b = -2; b < 3; b++) { ctx.beginPath(); ctx.moveTo(b * 8 - 2, -13); ctx.lineTo(b * 8 + 1, 6); ctx.stroke(); } ctx.fillStyle = '#e8503a'; ctx.beginPath(); ctx.moveTo(22, -2); ctx.lineTo(34, -10); ctx.lineTo(32, 0); ctx.lineTo(35, 8); ctx.closePath(); ctx.fill(); ctx.lineWidth = 2.6; ctx.stroke(); }
+  else if (kind === 'shiitake') { ctx.beginPath(); ctx.ellipse(0, 0, 17, 11, 0, 0, 7); ctx.fillStyle = '#7a4a2a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); ctx.strokeStyle = '#f0dcc0'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-8, -3); ctx.lineTo(8, 3); ctx.moveTo(-8, 3); ctx.lineTo(8, -3); ctx.stroke(); }
+  ctx.restore();
+}
+function udKitchen() {
+  var Pn = PANEL, x0 = Pn.x, w = Pn.w, g = ctx.createLinearGradient(0, Pn.y, 0, 480); g.addColorStop(0, '#2a1810'); g.addColorStop(1, '#5c3a22'); ctx.fillStyle = g; ctx.fillRect(x0, Pn.y, w, 380);
+  ctx.strokeStyle = 'rgba(20,10,6,.35)'; ctx.lineWidth = 2; for (var i = 0; i < 10; i++) { ctx.beginPath(); ctx.moveTo(x0 + 18 + i * 38, Pn.y); ctx.lineTo(x0 + 18 + i * 38, 480); ctx.stroke(); }
+  /* the shelf of bowls + jars, with the noren doorway between */
+  box(x0 + 8, 262, w - 16, 10, '#3a2214', 3, 3);
+  [[34, '#9a1e22'], [80, '#1d1a1e'], [282, '#1d1a1e'], [328, '#9a1e22']].forEach(function (b) { var bx = x0 + b[0]; ctx.beginPath(); ctx.moveTo(bx - 17, 238); ctx.bezierCurveTo(bx - 17, 262, bx + 17, 262, bx + 17, 238); ctx.closePath(); ctx.fillStyle = b[1]; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); ctx.beginPath(); ctx.ellipse(bx, 238, 17, 5, 0, 0, 7); ctx.fillStyle = '#e8d4a8'; ctx.fill(); ctx.stroke(); });
+  box(x0 + 112, 205, 138 + 20, 58, '#1a100a', 3, 4);
+  [0, 1, 2].forEach(function (i) { var nx = x0 + 116 + i * 52; ctx.beginPath(); ctx.moveTo(nx, 200); ctx.lineTo(nx + 48, 200); ctx.lineTo(nx + 48, 250 + (i % 2) * 5); ctx.lineTo(nx + 24, 256 + (i % 2) * 5); ctx.lineTo(nx, 250 + (i % 2) * 5); ctx.closePath(); ctx.fillStyle = '#2a3a6a'; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.stroke(); jtext(['\u3046', '\u3069', '\u3093'][i], nx + 24, 226, 26, '#f2ecd8', INK, 4, 0); });
+  box(x0 + 108, 198, 166, 8, '#6a4224', 3, 3);
+  /* a red lantern */
+  ctx.beginPath(); ctx.ellipse(x0 + 40, 190, 22, 28, 0, 0, 7); var lg = ctx.createRadialGradient(x0 + 36, 184, 3, x0 + 40, 190, 28); lg.addColorStop(0, '#ff8a6a'); lg.addColorStop(1, '#c8202a'); ctx.fillStyle = lg; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke(); jtext('\u9ebc', x0 + 40, 190, 22, '#fff0d0', null, 0, 0);
+  ctx.globalAlpha = 0.18; var gl = ctx.createRadialGradient(x0 + 40, 190, 4, x0 + 40, 190, 90); gl.addColorStop(0, '#ff9a5a'); gl.addColorStop(1, 'rgba(255,150,90,0)'); ctx.fillStyle = gl; ctx.fillRect(x0, 100, 140, 180); ctx.globalAlpha = 1;
+  /* the counter */
+  box(x0 - 4, 480, w + 8, 22, '#b07a44', 3, 4); ctx.fillStyle = 'rgba(255,230,180,.28)'; ctx.fillRect(x0 + 6, 484, w - 12, 4);
+  ctx.fillStyle = '#6a4224'; ctx.fillRect(x0, 502, w, 90); ctx.strokeStyle = 'rgba(30,16,8,.4)'; ctx.lineWidth = 2; for (var k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(x0, 520 + k * 20); ctx.lineTo(x0 + w, 520 + k * 20 + (k % 2 ? 3 : -3)); ctx.stroke(); }
+}
+function udStrand(x1, y1, x2, y2, ph, amp, wd, col) { ctx.beginPath(); for (var k = 0; k <= 10; k++) { var u = k / 10, x = x1 + (x2 - x1) * u + Math.sin(u * 6 + ph) * amp * u * (1 - u) * 3, y = y1 + (y2 - y1) * u; k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.stroke(); }
+function udBoilScene() {
+  var pr = S.pr, cx = UD_CX, t = S.t, k = pr.mk, lifted = pr.lift >= 0, u = lifted ? clamp(pr.lift / 0.95, 0, 1) : 0;
+  /* burner + flames */
+  box(cx - 100, 462, 200, 18, '#1d1a1e', 5, 4);
+  for (var i = 0; i < 8; i++) { var fx = cx - 70 + i * 20, fh = 12 + Math.sin(t * 15 + i * 2.1) * 5; ctx.beginPath(); ctx.moveTo(fx - 7, 462); ctx.quadraticCurveTo(fx - 5, 462 - fh * 0.6, fx, 462 - fh); ctx.quadraticCurveTo(fx + 5, 462 - fh * 0.6, fx + 7, 462); ctx.closePath(); ctx.fillStyle = i % 2 ? '#ff9a2a' : '#ffd23a'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke(); }
+  /* pot body + ears */
+  box(cx - 112, 358, 14, 22, '#5a5e66', 5, 3.5); box(cx + 98, 358, 14, 22, '#5a5e66', 5, 3.5);
+  rr(cx - 100, 330, 200, 134, 20); var pg = ctx.createLinearGradient(cx - 100, 0, cx + 100, 0); pg.addColorStop(0, '#d4d8de'); pg.addColorStop(0.35, '#9aa0a8'); pg.addColorStop(1, '#5a6068'); ctx.fillStyle = pg; ctx.fill(); ctx.lineWidth = 5.5; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.32)'; ctx.fillRect(cx - 86, 352, 9, 92); ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(cx - 100, 408, 200, 5);
+  /* rim + water */
+  ctx.beginPath(); ctx.ellipse(cx, 332, 104, 25, 0, 0, 7); ctx.fillStyle = '#2a3238'; ctx.fill(); ctx.lineWidth = 5.5; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(cx, 336, 93, 19, 0, 0, 7); var wg = ctx.createLinearGradient(0, 318, 0, 354); wg.addColorStop(0, '#c4e8f0'); wg.addColorStop(1, '#6fb0c8'); ctx.fillStyle = wg; ctx.fill(); ctx.lineWidth = 2.5; ctx.stroke();
+  /* noodles in the water: raw and grey, then ivory (green zone), then swollen and dull */
+  var inWater = pr.st >= UD_IN - 0.05, na = lifted ? 1 - clamp(u / 0.2, 0, 1) : 1;
+  if (inWater && na > 0.02) { ctx.save(); ctx.beginPath(); ctx.ellipse(cx, 336, 91, 17, 0, 0, 7); ctx.clip(); ctx.globalAlpha = na;
+    var nc = k < 0.38 ? '#cfc8b4' : k < 0.5 ? '#ece4cc' : k < 0.74 ? '#fff6dc' : '#e2d09c', nw = k > 0.74 ? 8 : k < 0.38 ? 5 : 6.5;
+    ctx.lineCap = 'round'; for (var s = 0; s < 8; s++) { var sy = 324 + s * 4.5; udStrand(cx - 90, sy + Math.sin(t * 3 + s) * 2, cx + 90, sy + 3 + Math.cos(t * 2.4 + s) * 2, t * 2.5 + s * 1.3, 8, nw + 3, INK); } for (var s2 = 0; s2 < 8; s2++) { var sy2 = 324 + s2 * 4.5; udStrand(cx - 90, sy2 + Math.sin(t * 3 + s2) * 2, cx + 90, sy2 + 3 + Math.cos(t * 2.4 + s2) * 2, t * 2.5 + s2 * 1.3, 8, nw, s2 % 2 ? nc : '#fffbe8'); }
+    ctx.restore(); }
+  /* bubbles */
+  ctx.lineWidth = 2.2; for (var b = 0; b < 7; b++) { var ph = (t * 1.3 + b * 0.31) % 1, bx = cx - 70 + b * 23 + Math.sin(b * 3.1) * 8, by = 338 + Math.sin(b * 2.3) * 6, r = 3 + ph * 7; ctx.globalAlpha = (1 - ph) * 0.9; ctx.beginPath(); ctx.ellipse(bx, by, r, r * 0.55, 0, 0, 7); ctx.strokeStyle = INK; ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill(); } ctx.globalAlpha = 1;
+  /* front lip */
+  ctx.beginPath(); ctx.ellipse(cx, 332, 104, 25, 0, 0.05, Math.PI - 0.05); ctx.lineWidth = 5.5; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 2.4; ctx.strokeStyle = '#d8dce2'; ctx.stroke();
+  steam(cx, 300, 5, 0.9, 38);
+  /* the dry noodles drop in */
+  if (pr.st < UD_IN - 0.02) { var dy = lerp(150, 322, eo(pr.st / (UD_IN - 0.1))); ctx.save(); ctx.translate(cx, dy); ctx.rotate(Math.sin(pr.st * 12) * 0.08); ctx.lineCap = 'round'; for (var d = -4; d <= 4; d++) { ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(d * 6, -44); ctx.lineTo(d * 6 + d * 0.6, 40); ctx.stroke(); } for (var d2 = -4; d2 <= 4; d2++) { ctx.strokeStyle = '#e8d6a8'; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(d2 * 6, -44); ctx.lineTo(d2 * 6 + d2 * 0.6, 40); ctx.stroke(); } box(-30, -8, 60, 14, '#c8302a', 3, 3); ctx.restore(); }
+  /* the teuchi (strainer): waits at the right, dips, then lifts the noodles out */
+  var sx, sy, srot;
+  if (!lifted) { sx = cx + 128 + Math.sin(t * 2) * 3; sy = 292 + Math.cos(t * 2.4) * 3; srot = 0.5; }
+  else if (u < 0.28) { var a = eo(u / 0.28); sx = lerp(cx + 128, cx, a); sy = lerp(292, 346, a); srot = lerp(0.5, 0.1, a); }
+  else { var a2 = eo((u - 0.28) / 0.72); sx = cx; sy = lerp(346, 214, a2); srot = lerp(0.1, 0.05, a2) + Math.sin(u * 30) * 0.02 * (1 - a2); }
+  ctx.save(); ctx.translate(sx, sy); ctx.rotate(srot); ctx.lineCap = 'round';
+  ctx.strokeStyle = INK; ctx.lineWidth = 15; ctx.beginPath(); ctx.moveTo(46, -2); ctx.lineTo(176, -64); ctx.stroke(); ctx.strokeStyle = '#a8703a'; ctx.lineWidth = 9; ctx.stroke(); ctx.strokeStyle = 'rgba(255,230,180,.5)'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(52, -6); ctx.lineTo(170, -62); ctx.stroke();
+  if (lifted && u > 0.28) { var hang = 22 + 36 * eo((u - 0.28) / 0.5); ctx.lineCap = 'round'; for (var h = -5; h <= 5; h++) { udStrand(h * 7, 8, h * 7 + Math.sin(S.t * 6 + h) * 4, 8 + hang, h, 5, 8.5, INK); } for (var h2 = -5; h2 <= 5; h2++) { udStrand(h2 * 7, 8, h2 * 7 + Math.sin(S.t * 6 + h2) * 4, 8 + hang, h2, 5, 5, h2 % 2 ? '#fff6dc' : '#f2e4bc'); } }
+  ctx.beginPath(); ctx.ellipse(0, 6, 46, 14, 0, 0, 7); ctx.fillStyle = '#d8d0c0'; ctx.fill(); ctx.lineWidth = 4.5; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.save(); ctx.clip(); ctx.strokeStyle = 'rgba(60,50,40,.45)'; ctx.lineWidth = 1.4; for (var m = -4; m <= 4; m++) { ctx.beginPath(); ctx.moveTo(m * 11, -10); ctx.lineTo(m * 11 + 10, 22); ctx.stroke(); } ctx.restore();
+  ctx.restore();
+}
+/* the slurp bowl, seen from above-front: noodles, broth level, toppings */
+function udBowl(cx, cy, R, lvl) {
+  var C = S.C, pr = S.pr;
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(cx, cy + R * 0.92, R * 1.05, R * 0.2, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.bezierCurveTo(cx - R, cy + R * 0.95, cx + R, cy + R * 0.95, cx + R, cy); ctx.closePath();
+  var bg = ctx.createLinearGradient(cx - R, cy, cx + R, cy + R); bg.addColorStop(0, '#5a4638'); bg.addColorStop(0.35, '#2a221c'); bg.addColorStop(0.7, '#1a1512'); bg.addColorStop(1, '#0e0b0a'); ctx.fillStyle = bg; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx - R * 0.96, cy + 2); ctx.lineTo(cx + R * 0.96, cy + 2); ctx.lineTo(cx + R * 0.88, cy + 12); ctx.lineTo(cx - R * 0.88, cy + 12); ctx.closePath(); ctx.fillStyle = 'rgba(176,70,48,.8)'; ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx - R * 0.45, cy + R * 0.45, R * 0.18, R * 0.07, -0.6, 0, 7); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fill();
+  /* inside */
+  ctx.beginPath(); ctx.ellipse(cx, cy, R, R * 0.34, 0, 0, 7); ctx.fillStyle = '#1c1410'; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.save(); ctx.beginPath(); ctx.ellipse(cx, cy, R * 0.95, R * 0.31, 0, 0, 7); ctx.clip();
+  var L = clamp(lvl, 0, 1), rx = R * (0.42 + 0.58 * L), ry = R * (0.11 + 0.2 * L), oy = R * 0.09 * (1 - L);
+  /* the coil of noodles at the bottom */
+  ctx.lineCap = 'round'; ctx.strokeStyle = '#f2e2b4'; ctx.lineWidth = 9; for (var i = 0; i < 8; i++) { ctx.beginPath(); ctx.moveTo(cx - R * 0.9 + i * 21, cy - R * 0.1); ctx.bezierCurveTo(cx - R * 0.4 + i * 13, cy + R * 0.12, cx + i * 8, cy - R * 0.2, cx + R * 0.9 - i * 11, cy + R * 0.1); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(42,33,28,.3)'; ctx.lineWidth = 1.5; for (var j = 0; j < 8; j++) { ctx.beginPath(); ctx.moveTo(cx - R * 0.9 + j * 21, cy - R * 0.1 + 4); ctx.bezierCurveTo(cx - R * 0.4 + j * 13, cy + R * 0.12 + 4, cx + j * 8, cy - R * 0.2 + 4, cx + R * 0.9 - j * 11, cy + R * 0.1 + 4); ctx.stroke(); }
+  /* the broth surface rising */
+  if (L > 0.02) { ctx.beginPath(); ctx.ellipse(cx, cy + oy, rx, ry, 0, 0, 7); var bgr = ctx.createRadialGradient(cx - rx * 0.3, cy + oy - ry * 0.3, 6, cx, cy + oy, rx); bgr.addColorStop(0, C.curry ? '#e8a24a' : '#f0d09a'); bgr.addColorStop(0.5, C.broth); bgr.addColorStop(1, C.curry ? '#6a3a0c' : '#8a6230'); ctx.globalAlpha = 0.93; ctx.fillStyle = bgr; ctx.fill(); ctx.globalAlpha = 1; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(42,33,28,.7)'; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx - rx * 0.28, cy + oy - ry * 0.25, rx * 0.35, ry * 0.24, -0.3, 0, 7); ctx.fillStyle = 'rgba(255,240,200,.28)'; ctx.fill();
+    if (pr.pour === 1) { for (var r = 0; r < 3; r++) { var ph = (S.t * 1.6 + r / 3) % 1; ctx.globalAlpha = (1 - ph) * 0.8; ctx.beginPath(); ctx.ellipse(cx, cy + oy, 8 + ph * 46, 3 + ph * 14, 0, 0, 7); ctx.lineWidth = 2.4; ctx.strokeStyle = '#fff6dc'; ctx.stroke(); } ctx.globalAlpha = 1; } }
+  /* the noodles mound floating in it */
+  var mnd = 0.35 + 0.65 * Math.min(1, L * 1.4); ctx.globalAlpha = mnd; ctx.beginPath(); ctx.ellipse(cx, cy - R * 0.1 + oy * 0.4, R * 0.5, R * 0.1, 0, 0, 7); ctx.fillStyle = '#f6efd8'; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.stroke(); ctx.strokeStyle = 'rgba(42,33,28,.32)'; ctx.lineWidth = 1.5; for (var q = -3; q <= 3; q++) { ctx.beginPath(); ctx.moveTo(cx + q * 18, cy - R * 0.17 + oy * 0.4); ctx.quadraticCurveTo(cx + q * 18 + 6, cy - R * 0.1 + oy * 0.4, cx + q * 18 + 2, cy - R * 0.03 + oy * 0.4); ctx.stroke(); } ctx.globalAlpha = 1;
+  ctx.restore();
+  /* toppings that landed */
+  var yy = [0.0, -0.05, 0.05];
+  for (var d = 0; d < pr.drops.length; d++) { var dr = pr.drops[d], a = clamp((S.t - dr.t0) / 0.3, 0, 1), pop = 1 + 0.35 * Math.sin(a * Math.PI) * (1 - a * 0.3); udTop(dr.k, cx + dr.x * (R / 118), cy + R * (-0.02 + yy[d % 3]) + (dr.sc ? 0 : 6), (R / 118) * pop * (dr.sc ? 1 : 0.9), dr.sc ? 0 : (dr.x > 0 ? 0.5 : -0.5)); }
+  ctx.beginPath(); ctx.ellipse(cx, cy, R, R * 0.34, 0, 0, 7); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
+}
+function udBowlScene() {
+  var pr = S.pr, cx = UD_CX, cy = 448, R = 112, lvl = pr.step === 1 ? pr.lvl : (pr.lvlEnd != null ? pr.lvlEnd : pr.lvl), t = S.t, bob = pr.fin > 0 ? Math.sin(Math.min(1, pr.fin / 0.4) * Math.PI) * -8 : 0;
+  var land = pr.step === 1 && pr.pdone < 0 ? 0 : 1;
+  steam(cx, cy - 36, 4, clamp(0.3 + lvl * 0.7, 0, 1), 44);
+  ctx.save(); ctx.translate(0, bob); udBowl(cx, cy, R, lvl); ctx.restore();
+  if (pr.step === 1) {
+    /* the ladle swings in from the top right, then tips over the bowl while you hold */
+    var pouring = pr.pour === 1 && pr.pdone < 0, tip = pouring ? 1 : (pr.pdone >= 0 ? clamp(1 - pr.pdone / 0.4, 0, 1) : 0), enter = eo(pr.st / 0.4), lx = lerp(cx + 200, cx + 70, enter), ly = lerp(250, 322, enter) + Math.sin(t * 3) * 2, rot = -0.18 - tip * 0.62;
+    ctx.save(); ctx.translate(lx, ly); ctx.rotate(rot); ctx.lineCap = 'round';
+    ctx.strokeStyle = INK; ctx.lineWidth = 17; ctx.beginPath(); ctx.moveTo(18, -8); ctx.lineTo(128, -14); ctx.stroke(); ctx.strokeStyle = '#7a4a26'; ctx.lineWidth = 10; ctx.stroke(); ctx.strokeStyle = 'rgba(255,230,180,.5)'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(26, -11); ctx.lineTo(120, -16); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-34, -6); ctx.bezierCurveTo(-34, 38, 30, 38, 30, -6); ctx.closePath(); var cg = ctx.createLinearGradient(-34, 0, 30, 30); cg.addColorStop(0, '#e4e8ee'); cg.addColorStop(1, '#8a9098'); ctx.fillStyle = cg; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(-2, -6, 32, 8, 0, 0, 7); ctx.fillStyle = S.C.curry ? '#b8741a' : S.C.broth; ctx.fill(); ctx.stroke(); ctx.restore();
+    if (pouring) { var cs = Math.cos(rot), sn = Math.sin(rot), sx = lx + (-34) * cs - (-6) * sn, sy = ly + (-34) * sn + (-6) * cs, ex = cx + 4, ey = cy - 8 + (1 - pr.lvl) * 10;
+      ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 13; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(sx - 4, ey - 30, ex, ey); ctx.stroke();
+      ctx.strokeStyle = S.C.curry ? '#e8a838' : '#f2d27a'; ctx.lineWidth = 7.5 + Math.sin(t * 40) * 1.1; ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(sx - 2, sy + 4); ctx.quadraticCurveTo(sx - 6, ey - 30, ex - 2, ey - 2); ctx.stroke(); }
+  } else if (pr.step === 2 && pr.fin <= 0) {
+    var tw = pr.tw, L = 170, py = 222, tipx = cx + tw, tipy = py + Math.sqrt(Math.max(1, L * L - tw * tw));
+    if (pr.fall) { var f = pr.fall, a = clamp(f.t / 0.3, 0, 1); tipx = f.x; tipy = tipy; }
+    /* the sleeve + hand holding the chopsticks, and the target ring over the bowl */
+    var ry = cy - R * 0.02;
+    ctx.save(); ctx.lineWidth = 3; for (var z = 0; z < 2; z++) { var rw = z ? 28 : 56; ctx.beginPath(); ctx.ellipse(cx, ry, rw * 1.0, rw * 0.32, 0, 0, 7); ctx.strokeStyle = z ? 'rgba(125,255,122,.95)' : 'rgba(255,226,122,.8)'; ctx.setLineDash(z ? [] : [6, 5]); ctx.stroke(); } ctx.setLineDash([]);
+    ctx.globalAlpha = 0.5 + 0.3 * Math.sin(t * 8); ctx.beginPath(); ctx.ellipse(cx, ry, 28, 9, 0, 0, 7); ctx.fillStyle = 'rgba(125,255,122,.28)'; ctx.fill(); ctx.restore();
+    var hx = cx + tw * 0.2, hy = 214; ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 56; ctx.beginPath(); ctx.moveTo(hx - tw * 0.12, 120); ctx.lineTo(hx, hy); ctx.stroke(); ctx.strokeStyle = S.ch.sleeve; ctx.lineWidth = 48; ctx.stroke(); ctx.strokeStyle = S.ch.cuff; ctx.lineWidth = 50; ctx.beginPath(); ctx.moveTo(hx, hy - 4); ctx.lineTo(hx, hy + 4); ctx.stroke(); ctx.restore();
+    hand(hx + 10, hy + 22, Math.PI / 2, 0.8);
+    [[-5, 0], [5, 0]].forEach(function (o, i) { var tx2 = tipx + o[0] * 0.4, ty2 = (pr.fall ? tipy : tipy) - 6; ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(hx + o[0] * 1.2, hy + 30); ctx.lineTo(tx2, ty2); ctx.stroke(); ctx.strokeStyle = i ? '#c48a4a' : '#6a3e22'; ctx.lineWidth = 5.4; ctx.stroke(); });
+    if (!pr.fall && pr.ti <= 2) udTop(pr.tops[pr.ti], tipx, tipy + 4 + Math.sin(t * 9) * 1.5, 1.05, tw * 0.004);
+    if (pr.fall) { var fa = clamp(pr.fall.t / 0.3, 0, 1), fy = lerp(tipy + 4, ry - 6, fa * fa); udTop(pr.fall.k, pr.fall.x, fy, 1.05 - 0.1 * fa, fa * 0.5); }
+  }
+}
+function udParts() {
+  var ps = S.pr.parts; for (var i = 0; i < ps.length; i++) { var p = ps[i], a = (S.t - p.t0) / p.life;
+    if (p.k === 'drip') drop(p.x, p.y, 0.5 + p.s * 0.08, '#bfe9ff', 1 - a * a);
+    else if (p.k === 'broth') { ctx.globalAlpha = 1 - a * a; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 7); ctx.fillStyle = S.C.curry ? '#c88a2a' : '#e0b25a'; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = INK; ctx.stroke(); ctx.globalAlpha = 1; }
+    else if (p.k === 'bub') { ctx.globalAlpha = 1 - a; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.s, p.s * 0.6, 0, 0, 7); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1; }
+    else if (p.k === 'spark') star(p.x, p.y, p.s * (1 - a * 0.5), S.t * 3, '#ffe27a'); }
+}
+function udFace() {
+  var Pn = PANEL, fx = Pn.x + 46, fy = Pn.y + Pn.h - 48, r = 32, im = portraitImg(S.mood) || portraitImg('neutral'), ch = S.ch;
+  ctx.save(); ctx.beginPath(); ctx.arc(fx, fy, r, 0, 7); ctx.fillStyle = '#17141d'; ctx.fill(); ctx.clip(); if (im && im.naturalWidth) ctx.drawImage(im, ch.face[0] - 70, ch.face[1] - 70, 140, 140, fx - r, fy - r, r * 2, r * 2); ctx.restore();
+  ctx.beginPath(); ctx.arc(fx, fy, r, 0, 7); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(255,240,210,.6)'; ctx.beginPath(); ctx.arc(fx, fy, r - 4, 0, 7); ctx.stroke();
+}
+var UD_STEPS = [['BOIL', '\u3086\u3067\u308b', 'TAP to lift when the marker is GREEN'], ['POUR', '\u305d\u305d\u3050', 'HOLD to pour  \u00b7  LET GO at the green line'], ['TOP', '\u306e\u305b\u308b', 'TAP when it swings over the bowl']];
+function udMeter(v, B, label, jp) {
+  var gx = 34, gy = 168, gw = 322, gh = 26, pr = S.pr;
+  ltext(label, gx + 2, gy - 12, 12, '#fff6ec', INK, 4, 'left', LAT); ltext(jp, gx + gw, gy - 12, 12, '#fff6ec', INK, 4, 'right', JPF);
+  box(gx, gy, gw, gh, '#2a2438', 13, 4); ctx.save(); rr(gx + 2, gy + 2, gw - 4, gh - 4, 11); ctx.clip();
+  var W2 = gw - 4;
+  ctx.globalAlpha = 0.34; ctx.fillStyle = '#ff6a4a'; ctx.fillRect(gx + 2, gy, W2, gh); ctx.fillStyle = '#ffcf40'; ctx.fillRect(gx + 2 + W2 * B[2], gy, W2 * (B[3] - B[2]), gh); ctx.fillStyle = '#5ed46a'; ctx.fillRect(gx + 2 + W2 * B[0], gy, W2 * (B[1] - B[0]), gh); ctx.globalAlpha = 1;
+  if (S.pr.step === 1) { ctx.fillStyle = 'rgba(255,230,170,.9)'; ctx.fillRect(gx + 2, gy + 3, W2 * clamp(v, 0, 1), gh - 6); }
+  ctx.restore();
+  var mx = gx + 2 + W2 * clamp(v, 0, 1); ctx.beginPath(); ctx.moveTo(mx, gy + gh + 2); ctx.lineTo(mx - 8, gy + gh + 13); ctx.lineTo(mx + 8, gy + gh + 13); ctx.closePath(); ctx.fillStyle = '#fff6ec'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(mx, gy - 3); ctx.lineTo(mx, gy + gh + 3); ctx.lineWidth = 4; ctx.strokeStyle = '#fff6ec'; ctx.stroke();
+}
+function drawPrep() {
+  var Pn = PANEL, pr = S.pr, shx = S.shake > 0 ? Math.sin(S.t * 90) * 5 * S.shake : 0;
+  ctx.save(); ctx.translate(shx, 0);
+  rr(Pn.x + 7, Pn.y + 9, Pn.w, Pn.h, 12); ctx.fillStyle = 'rgba(20,10,5,.4)'; ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.rect(Pn.x + 1, Pn.y + 1, Pn.w - 2, Pn.h - 2); ctx.clip();
+  udKitchen();
+  if (pr.step === 0) udBoilScene(); else udBowlScene();
+  udParts();
+  /* the instruction strip */
+  var st = Math.min(pr.step, 2), I = UD_STEPS[st];
+  if (pr.fin <= 0) {
+    rr(Pn.x + 10, Pn.y + 8, 342, 34, 12); ctx.fillStyle = 'rgba(18,12,10,.86)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.beginPath(); ctx.arc(Pn.x + 32, Pn.y + 25, 14, 0, 7); ctx.fillStyle = '#d9411c'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); ltext(String(st + 1), Pn.x + 32, Pn.y + 26, 17, '#fff6ec', null, 0, 'center', BANG, 400);
+    ltext(I[0], Pn.x + 54, Pn.y + 25, 18, '#ffd23a', INK, 4, 'left', BANG, 400); jtext(I[1], Pn.x + 118, Pn.y + 25, 15, '#fff6ec', INK, 4, 0); 
+    if (st === 0) udMeter(pr.mk, UD_BAND.boil, 'AL DENTE', '\u3086\u3067\u52a0\u6e1b');
+    else if (st === 1) udMeter(pr.lvl, UD_BAND.pour, 'BROTH', '\u3060\u3057');
+    else { for (var i = 0; i < 3; i++) { var cxx = 292 + i * 26, rs = pr.r2[i], col = rs == null ? '#3a3248' : rs === 2 ? '#5ed46a' : rs === 1 ? '#ffcf40' : '#ff6a4a'; ctx.beginPath(); ctx.arc(cxx, Pn.y + 25, 11, 0, 7); ctx.fillStyle = i === pr.ti ? '#fff6ec' : col; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); } }
+  } else {
+    var g = prepGrade(), k = eb((pr.fin - 0.75) / 0.35), bn = prepBonus();
+    ctx.save(); ctx.translate(195, 236); ctx.rotate(-0.06); ctx.scale(clamp(k, 0, 1.1), clamp(k, 0, 1.1)); ctx.fillStyle = INK; ctx.fillRect(-170, -40, 340, 80); ctx.fillStyle = '#d9411c'; ctx.fillRect(-162, -32, 324, 64);
+    ltext(g[0], 0, -8, 34, g[2], INK, 8, 'center', BANG, 400); jtext(g[1], -118, 20, 18, '#fff6ec', INK, 4, 0); ltext('CHEF BONUS  +' + Math.round(bn * 100) + '% BOWL', 28, 20, 14, '#ffe9b8', null, 0, 'center', LAT, 900); ctx.restore();
+  }
+  udFace();
+  if (S.flash > 0.01) { ctx.globalAlpha = clamp(S.flash, 0, 0.8) * 0.5; ctx.fillStyle = S.flashCol; ctx.fillRect(Pn.x, Pn.y, Pn.w, Pn.h); ctx.globalAlpha = 1; }
+  ctx.restore();
+  rr(Pn.x, Pn.y, Pn.w, Pn.h, 12); ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.stroke();
+  if (!loq()) { rr(Pn.x + 5, Pn.y + 5, Pn.w - 10, Pn.h - 10, 8); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,240,210,.55)'; ctx.stroke(); }
+  ctx.restore();
+}
+function drawPrepHud() {
+  var pr = S.pr, y2 = 622, lab = ['BOIL', 'POUR', 'TOP'], jp = ['\u3086\u3067', '\u3060\u3057', '\u306e\u305b'];
+  for (var i = 0; i < 3; i++) {
+    var x = 24 + i * 117, w = 108, act = pr.step === i && pr.fin <= 0, done = pr.step > i || (pr.fin > 0), rs = i < 2 ? pr.res[i] : (pr.r2.length ? Math.round(pr.r2.reduce(function (a, b) { return a + b; }, 0) / pr.r2.length) : -1);
+    var col = !done ? '#2a2438' : rs === 2 ? '#2f8a3c' : rs === 1 ? '#a8821a' : rs === 0 ? '#8a3424' : '#3a3248';
+    box(x, y2, w, 34, col, 17, 3.5, act ? '#ffd23a' : INK); if (act) { ctx.save(); ctx.globalAlpha = 0.4 + 0.3 * Math.sin(S.t * 7); rr(x - 3, y2 - 3, w + 6, 40, 20); ctx.lineWidth = 3; ctx.strokeStyle = '#ffd23a'; ctx.stroke(); ctx.restore(); }
+    ltext(lab[i], x + 12, y2 + 17.5, 13, '#fff6ec', INK, 4, 'left', LAT); jtext(jp[i], x + w - 26, y2 + 17, 12, '#ffe9b8', null, 0, 0);
+    if (done && rs >= 0) ltext(rs === 2 ? '\u2605' : rs === 1 ? '\u25cb' : '\u00d7', x + w - 10, y2 + 17.5, 15, '#fff6ec', INK, 3.5, 'right', LAT);
+  }
+  var bn = prepBonus(), pts = pr.skipped ? 0 : pr.pts, f = clamp(pts / 10, 0, 1), y3 = 668; box(24, y3, 342, 20, '#2a2438', 10, 3); ctx.save(); rr(25.5, y3 + 1.5, Math.max(0, 339 * f), 17, 8); ctx.fillStyle = '#e8c46a'; ctx.fill(); ctx.restore();
+  ltext('CHEF BONUS  +' + Math.round(clamp(pts * 0.016, 0, 0.16) * 100) + '% BOWL', 33, y3 + 10.5, 11.5, '#fff6ec', INK, 3.5, 'left', LAT);
+  /* the thumb button */
+  var cx = 195, cy = 752, r = 60, d = S.down ? 1 : 0, st = Math.min(pr.step, 2), live = pr.fin <= 0, big = ['LIFT', 'HOLD', 'DROP'][st], sm = ['\u3042\u3052\u308b', '\u305d\u305d\u3050', '\u306e\u305b\u308b'][st];
+  ctx.save(); ctx.translate(cx, cy); var sc = d ? 0.92 : 1; ctx.scale(sc, sc);
+  ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(0, r + 4, r * 0.95, 10, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); var g = ctx.createRadialGradient(-16, -20, 6, 0, 0, r); g.addColorStop(0, d ? '#ffb15a' : '#ff9a4a'); g.addColorStop(1, d ? '#f0501e' : '#d9411c'); ctx.fillStyle = live ? g : '#5a4a4a'; ctx.fill(); ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, r - 9, 0, 7); ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,240,210,.6)'; ctx.stroke();
+  ltext(big, 0, -8, 30, '#fff6ec', INK, 7, 'center', BANG, 400); jtext(sm, 0, 24, 19, '#ffe9b8', INK, 5, 0); ctx.restore();
+  /* SKIP pill (76 x 44 drawn, 84 x 64 hit box) */
+  if (live) { box(300, 730, 76, 44, 'rgba(24,18,30,.92)', 22, 3.5, '#ffb96b'); ltext('SKIP \u25b8', 338, 752.5, 15, '#ffe9b8', null, 0, 'center', LAT, 900); }
+  ltext(live ? UD_STEPS[st][2] : 'GOOD EATING', 195, 828, 11.5, '#fff6ec', INK, 4, 'center', LAT, 800);
+}
+
 /* ----- compose a frame ----- */
 function render() {
   if (!S) return;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
   drawBG(); drawHeader();
+  if (S.ph === 'prep') { drawPrep(); drawLetters({ dx: 0, dy: 0 }); drawPrepHud(); drawRipples(); return; }
   var off = drawPanel();
   if (S.C.game === 'noodles') drawNoodleProps(off); else if (S.C.game === 'coffee') drawCoffeeProps(off); else if (S.C.game === 'soda') drawSodaProps(off); else if (S.C.game === 'bite') drawBiteProps(off);
   drawProps(off);
@@ -64231,6 +64618,7 @@ function open(o) {
   /* the run starts at once (background, header, intro card); the intro holds until the portraits are decoded */
   newRun(o.item, who, o.seed || ((Math.random() * 1e6) | 0), o.bot ? makeBot(o.item, o.bot) : null); S.wait = true;
   if (o.jp || o.en) S.CT = { jp: o.jp || C.jp, en: o.en || C.en, tag: C.tag };
+  if (o.prep === false) S.noPrep = true;
   if (o.hp0 != null) { S.hp0 = S.hpShown = o.hp0; } if (o.sp0 != null) { S.sp0 = S.spShown = o.sp0; }
   render(); startLoop();
   loadFor(who, poses, function () { if (S && OPT === o) S.wait = false; });
@@ -64251,7 +64639,7 @@ function close() {
   var q = AFTER; AFTER = []; q.forEach(function (f) { try { f(res); } catch (e3) {} });
 }
 var AFTER = [];
-root.EATG = { dpr: function () { return DPR; }, sim: function (n, m, sd) { return S ? null : (function (r) { S = null; return r; })(simulate(n, m, sd)); }, open: open, close: close, after: function (f) { if (OPT) AFTER.push(f); else f(); }, busy: function () { return !!OPT; }, has: function (n) { return !!ITEMS[n]; }, state: function () { return S ? { ph: S.ph, pt: S.pt, rt: S.rt, res: S.res, p: S.p, fizz: S.fizz } : null; } };
+root.EATG = { dpr: function () { return DPR; }, sim: function (n, m, sd) { return S ? null : (function (r) { S = null; return r; })(simulate(n, m, sd)); }, open: open, close: close, after: function (f) { if (OPT) AFTER.push(f); else f(); }, busy: function () { return !!OPT; }, has: function (n) { return !!ITEMS[n]; }, state: function () { return S ? { ph: S.ph, pt: S.pt, rt: S.rt, res: S.res, p: S.p, fizz: S.fizz, pr: S.pr ? { step: S.pr.step, st: S.pr.st, pts: S.pr.pts, res: S.pr.res, r2: S.pr.r2, ti: S.pr.ti, tst: S.pr.tst, lvl: S.pr.lvl, mk: S.pr.mk, tw: S.pr.tw, fin: S.pr.fin, skipped: S.pr.skipped, grade: prepGrade()[0], bonus: prepBonus() } : null } : null; }, skip: function () { prepSkip(); } };
 
 /* ================= tiny synth (live play uses it; capture renders the same events offline) ================= */
 var NOISE = null;
@@ -64279,6 +64667,13 @@ function synth(ac, dest, n, t, o) {
   else if (n === 'burp_fail') { noiseHit(ac, dest, t, 0.55, 400, 80, 0.9, 0.45, 'lowpass'); tone(ac, dest, t, 180, 90, 0.4, 0.3, 'sawtooth'); noiseHit(ac, dest, t + 0.12, 0.4, 900, 200, 0.5, 0.4); }
   else if (n === 'marble') { tone(ac, dest, t, 1400, 1800, 0.06, 0.2, 'sine'); tone(ac, dest, t + 0.03, 1100, 900, 0.05, 0.16, 'sine'); }
   else if (n === 'jiggle') { tone(ac, dest, t, 420, 360, 0.1, 0.18, 'sine'); tone(ac, dest, t + 0.06, 380, 300, 0.1, 0.16, 'sine'); }
+  else if (n === 'pour') { noiseHit(ac, dest, t, 0.5, 900, 1500, 1.2, 0.18, 'bandpass'); tone(ac, dest, t, 300, 380, 0.4, 0.05, 'sine'); }
+  else if (n === 'splash') { noiseHit(ac, dest, t, 0.28, 1600, 500, 0.8, 0.4); tone(ac, dest, t, 220, 90, 0.18, 0.2, 'sine'); }
+  else if (n === 'plop') { tone(ac, dest, t, 520, 180, 0.12, 0.3, 'sine'); noiseHit(ac, dest, t, 0.1, 1800, 700, 1, 0.2); }
+  else if (n === 'plop2') { tone(ac, dest, t, 300, 120, 0.16, 0.25, 'sine'); }
+  else if (n === 'whoosh2') { noiseHit(ac, dest, t, 0.22, 600, 2400, 1.2, 0.2, 'bandpass'); }
+  else if (n === 'ding') { tone(ac, dest, t, 880, 880, 0.18, 0.14, 'triangle'); tone(ac, dest, t + 0.08, 1175, 1175, 0.2, 0.12, 'triangle'); }
+  else if (n === 'fanfare2') { [659.25, 880, 1318.5].forEach(function (f, i) { tone(ac, dest, t + i * 0.07, f, f, 0.2, 0.12, 'square'); }); }
   else if (n === 'choke') { noiseHit(ac, dest, t, 0.35, 800, 200, 0.7, 0.4, 'lowpass'); tone(ac, dest, t, 220, 140, 0.28, 0.25, 'sawtooth'); }
 }
 })(window);
