@@ -13,3 +13,4 @@ Engine: `tools/s2/s2arc_fight.js` (re-inject with `python3 tools/hh/inject.py`).
 ## Log
 - started
 - 4d58eb8 moves+looks, unit 41/41; media WIP in /workspace/v6568/hhsp2_work/media (looks ok, frames checked)
+- tests running: /workspace/v6568/hhsp2_work/run_tests.sh (pid 992295), logs hhsp2_work/t/. Sims Ch1 3x400 mean all within ±5 of live (Sota +1.5, Rin +0.3, Kaito +2.8, Haru -3.5, Yuto +1.4, Glitch -2.6). Matrix running.
