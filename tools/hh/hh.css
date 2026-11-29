@@ -134,8 +134,9 @@
 .hh-f .sb{display:block;height:4px;margin:5px 12px 0;border-radius:2px;background:#d8d0bc;box-shadow:inset 0 0 0 1px #b8ae96;overflow:hidden}.hh-f .sb u{display:block;height:100%;background:#f0b429;text-decoration:none}
 .hh3.hhch{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px}
 
-/* v6568-hhch2: scene talk (#wdlg) was z-index 40, under the CHEAT ACQUIRED card (#gfind, 72).
-   After Glitch, that card stays up until Load / Save. A later Talk OK sat under the full-screen
-   dim and a phone tap missed it (the d2/d3 talk menu is already z-index 100 and stayed tappable).
-   Keep the spoken-line box on the same layer as those menus. */
-#wdlg{z-index:100}
+/* v6568-hhch2: do not raise all of #wdlg to 100. Scene talk stays at 40 so pause (#wpause 45),
+   the deck (#wcards 46), quest FX / #wquest / #toast / #banner (55-70), NG+ (#ngplus 80),
+   fades (#wfade 90) and the chapter card (#wchap 95) can still sit above it. #gfind (72) is a
+   modal until Load / Save; if a talk opens over a leftover card, drop the card under the box
+   so Talk OK is tappable. */
+body.fff-dlg-on #gfind.on{z-index:35;pointer-events:none}

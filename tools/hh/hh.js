@@ -196,12 +196,49 @@
     o.innerHTML = '<div class="gf-dim"></div><div class="gf-pool"></div><div class="gf-icon" id="gfIcon">' + hhCart(C.mark || 'B A') + '</div><div class="gf-stack"><div class="gf-copy"><span class="gf-tag">CHEAT ACQUIRED</span><b class="gf-name">' + C.n + '</b><span class="gf-fx">' + C.fx + '</span></div>' +
       '<div class="gf-acts"><button type="button" class="gf-hot" data-a="load">Load into Handheld</button><button type="button" class="gf-sub" data-a="save">Save to Cartridge Case</button><span class="gf-hint">' + C.how + (cur ? ' \u00b7 replaces ' + cur : '') + '</span></div></div><div class="gf-bagline" id="hhBagline"></div>';
     o.className = 'on'; hhEv('card:' + id);
-    (root.FFF_NATIVE_TO || setTimeout)(function () { if (W.gfind && W.gfind.cheat) W.dlg = true; }, 150); /* the dialogue that called us clears W.dlg as it closes: hold the lock while the card is up */
+    /* close() of the calling line drops W.dlg 50ms later if #wdlg is off, even while #gfind is on. Re-assert the walk lock. */
+    function hold() { if (W.gfind && W.gfind.cheat) { W.dlg = true; W.path = []; try { stickEnd(); } catch (eH) {} } }
+    [0, 50, 60, 80, 150, 200].forEach(function (ms) { (root.FFF_NATIVE_TO || setTimeout)(hold, ms); });
     o.querySelectorAll('button').forEach(function (b) { b.onclick = function (e) { if (e && e.stopPropagation) e.stopPropagation(); if (W.gfind && W.gfind.lock) return; W.gfind.lock = 1; var load = b.getAttribute('data-a') === 'load', hs = hhS();
         if (load) { hs.cOn = id; hhEv('card:load:' + id); try { AU.play('equip_swish', { gain: 0.9 }); } catch (e1) {} } else { hhEv('card:save:' + id); try { AU.play('place', { gain: 0.7 }); } catch (e2) {} }
         hs.gl.card = 0; save(); var bl = document.getElementById('hhBagline'); if (bl) bl.textContent = load ? 'Loaded into Handheld' : 'Saved to Cartridge Case'; o.classList.add('bag'); o.classList.add('hhdone');
         (root.FFF_NATIVE_TO || setTimeout)(function () { gfindClose(); }, 750); }; });
+    /* A tap on the dim / card (not Load or Save) stashes the cheat and closes — so a player cannot walk off with the overlay up if the lock slips. */
+    o.addEventListener('click', function (e) {
+      if (e && e.target && e.target.closest && e.target.closest('button')) return;
+      if (e && e.stopPropagation) e.stopPropagation();
+      hhGfindStash('dim');
+    });
     return true; }
+  function hhGfindStash(why) {
+    if (!(W.gfind && W.gfind.cheat) || W.gfind.lock) return false;
+    W.gfind.lock = 1;
+    var id = W.gfind.cheat, hs = hhS();
+    hs.gl.card = 0; save();
+    hhEv('card:save:' + id + (why ? ':' + why : ''));
+    try { AU.play('place', { gain: 0.7 }); } catch (e2) {}
+    try { gfindClose(); } catch (e3) {}
+    return true; }
+  /* Keep W.dlg while the card is up: close() would otherwise clear it 50ms after the rumor line ends. */
+  if (typeof close === 'function' && !close._hhGfind) {
+    var hhClose0 = close;
+    close = function () {
+      hhClose0.apply(this, arguments);
+      if (W.gfind && W.gfind.cheat) {
+        W.dlg = true;
+        (root.FFF_NATIVE_TO || setTimeout)(function () { if (W.gfind && W.gfind.cheat) W.dlg = true; }, 60);
+      }
+    };
+    close._hhGfind = 1;
+  }
+  try {
+    var hhDlg = document.getElementById('wdlg');
+    if (hhDlg && typeof MutationObserver !== 'undefined') {
+      new MutationObserver(function () {
+        if (hhDlg && /\bon\b/.test(hhDlg.className)) hhGfindStash('dlg');
+      }).observe(hhDlg, { attributes: true, attributeFilter: ['class'] });
+    }
+  } catch (eMO) {}
   function hhGPlace() { var r = HH_CH.glitch.room; return r === 'showers' ? 'the Storehouse Showers' : r === 'coach' ? 'the Coach\u2019s Office' : HH_CH.glitch.where; }
   var HH_HINT = {
     sota: ['One more. K\u014dno, in {P}. I can\u2019t beat him. Not once.', 'Honestly? I think he\u2019s using a cheat or something. But you two are good. Go challenge him.'],
@@ -447,7 +484,7 @@
       return { key: I.id + ':hh:' + q.id, lab: 'Talk', x: q.s.x, y: q.s.y - q.th, below: false, ax: q.talk[0], ay: q.talk[1], R: HH_CH[q.id].ch === 2 ? 84 : 78 /* v6568-hhch2: live town-NPC size */, vm: false, cls: mk ? ' vs' : (open ? ' hhq' : ''), hhIcon: mk, hhQuest: open, fn: function () { hhTalk(q.id, q); } }; }); }
   function hhSig() { var h = SAVE.hh, n = (W.hhS || []).length; return ':hh' + (h && h.own ? 1 : 0) + (h && h.tip ? 1 : 0) + Object.keys((h && h.beat) || {}).join('') + n + (W.cut || W.intBul ? 'c' : ''); }
   function hhFace(q) { if (!q || !q.s || HH_CH[q.id].seat || HH_CH[q.id].sit) return; try { waddle(q.s, 0, Math.atan2(W.ryo.y - q.s.y, W.ryo.x - q.s.x)); } catch (e) {} }
-  function hhTalk(id, q) { var h = hhS(), C = HH_CH[id]; hhEv('talk:' + id); hhFace(q); if (!h.met) h.met = {}; if (!h.met[id]) { h.met[id] = 1; save(); } /* v6568-challengers: met = talked to (Codex Challengers tab unlocks the entry) */
+  function hhTalk(id, q) { try { hhGfindStash('talk'); } catch (eT) {} var h = hhS(), C = HH_CH[id]; hhEv('talk:' + id); hhFace(q); if (!h.met) h.met = {}; if (!h.met[id]) { h.met[id] = 1; save(); } /* v6568-challengers: met = talked to (Codex Challengers tab unlocks the entry) */
     if (id === 'sota' && !h.own) {
       if (!h.tip) { h.tip = 1; save(); W.dlg = true; scene(null, [['s_boy', 'Hey. You\u2019re the two who pulled the headphones off. Thanks. Really.', { mood: 'neutral' }],
           ['s_boy', 'Mine got confiscated last week. The teachers keep them in a box in the Staff Room.', { mood: 'neutral' }],
