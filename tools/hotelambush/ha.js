@@ -40,7 +40,8 @@
       else if (g.length < n && g.length >= 2 && crewTotal(ctx, g) < n) { while (g.length < n) g.push(g[g.length - 1]); HA.padded++; }
       if (g.length !== was) ev('world:ha:count:' + (ctx.dgk || '?') + ':' + was + '>' + g.length);
       if (ctx.joinIn && isGen(ctx.joinIn.id)) { delete ctx.joinIn; ev('world:ha:nojoin:' + (ctx.dgk || '?')); }
-      if (/^nq_[cp]\d$/.test(String(ctx.nqk || '')) && HA.back && performance.now() - HA.back.t < 9000 && HA.back.crew === ctx.nqk) { ctx.freeOpen = 1; HA.back = null; ev('world:ha:backopen:' + ctx.nqk); }
+      var gk = String(ctx.dgk || '').replace(/_\d+$/, '');
+      if (/^nq_[cp]\d$/.test(gk) && HA.back && performance.now() - HA.back.t < 9000 && HA.back.crew === gk) { ctx.freeOpen = 1; HA.back = null; ev('world:ha:backopen:' + gk); }
       HA.last = { n: g.length, from: was, dgk: ctx.dgk || null };
       grp = g; } } catch (e) { try { ev('world:ha:err:fight:' + (e && e.message)); } catch (e1) {} }
     return f0.apply(this, [grp, boss, ctx].concat([].slice.call(arguments, 3))); };

@@ -121,11 +121,11 @@ async def sec_amb():
 async def sec_hint():
     async with h.Game(out=OUT) as g:
         await boot(g, ST['cold'], 1890, 1060, foe='normal')
-        await g.ev("window.__say=[]; var t0=talk; talk=function(l,cb){ try{ window.__say.push(JSON.stringify(l)) }catch(e){}; return t0.apply(this,arguments) }; var s0=say; say=function(l,cb){ try{ window.__say.push(JSON.stringify(l)) }catch(e){}; return s0.apply(this,arguments) }; 1")
+        await g.ev("window.__say=[]; var d=document.getElementById('wdlg'); new MutationObserver(function(){ var t=(d.textContent||'').trim(); if(t && window.__say[window.__say.length-1]!==t) window.__say.push(t) }).observe(d,{childList:true,subtree:true,characterData:true}); 1")
         for i in range(3):
             r = await one_fight(g, '/^nq_c\\d$/', 'tap'); await g.adv(30); await g.wait(1500); await g.adv(30); await g.wait(2000); await g.adv(20)
         say = await g.ev("window.__say")
-        txt = ' '.join(say)
+        txt = ' '.join(say).replace('\u2019', "'")
         ok('hint: the last freed woman sends Ryo into the hotel (clerk / front desk) (%d lines)' % len(say), 'clerk is still in there' in txt and 'go in and check' in txt, txt[-500:])
         ok('hint: earlier guests point at the next crew and tell the player the guards watch the street', 'watching the street' in txt, txt[:300])
         ok('hint: Aoi names the clerk inside', 'clerk is still inside' in txt, txt[-300:])
