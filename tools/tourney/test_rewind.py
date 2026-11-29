@@ -51,7 +51,7 @@ def static():
         ok(f'Jun {sh} sheet exists', f.exists(), f)
     pt = ROOT / 'portraits/tn_jun_neutral.webp'
     ok('Jun portrait is 360x480', pt.exists() and Image.open(pt).size == (360, 480), Image.open(pt).size if pt.exists() else 'missing')
-    ok('Cartridge Case tiles come from the registry', "Object.keys(HC)" in html and 'hid.forEach' in html)
+    ok('Cartridge Case tiles come from the registry', 'function hhCaseTiles' in html and 'function hhCheatIds' in html)
     ok('limit is once per tournament run, once per session outside', 'rwUsed' in rw and '_sessUsed' in rw)
 
 STEP = """(function(){var G=FFF_HH.cur()&&FFF_HH.cur().G; if(!G||!G.step)return 0; G.step(0.05); try{var cv=document.querySelector('#j6hh canvas'); if(cv&&G.draw){var c=cv.getContext('2d'); G.draw(c, performance.now()/1000);} }catch(e){} return G._rw&&G._rw.mode||G.phase&&G.phase();})()"""

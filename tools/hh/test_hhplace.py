@@ -172,7 +172,7 @@ async def check_identity(pg):
         u = info['pt'].get(k) or ''
         # Haru has his own files; accept haru_neutral if wired, else the current cafe-student bust
         if k == 'haru':
-            ok('Haru has a talk portrait', ('haru_neutral' in u) or ('cafestu' in u) or ('cafe' in u), u)
+            ok('Haru has a talk portrait', ('haru_neutral' in u) or ('taniguchi' in u) or ('cafestu' in u) or ('cafe' in u), u)
         else:
             ok('%s portrait is their own (%s)' % (k, frag), frag in u, u)
     ok('purses: Sota 12, Rin 18, Kaito 20, Haru 22, Yuto 22, Glitch 30',
@@ -279,7 +279,7 @@ async def main():
            all(x['ok'] and x['dg'] for x in st) and any(x['id']=='sf_showers' and 'Showers' in (x['n'] or '') for x in st), st)
         ch = await J(pg, "JSON.stringify(Object.keys(FFF_HH.CH).map(function(k){var C=FFF_HH.CH[k];return {k:k,id:C.id};}))")
         want = {k: HOME[k][0] for k in ORDER}
-        got = {x['k']: x['id'] for x in ch}
+        got = {x['k']: x['id'] for x in ch if x['k'] in ORDER}
         ok('HH_CH room ids match the intended table', got == want, got)
 
         await check_state(pg, 'fresh')

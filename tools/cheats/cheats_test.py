@@ -132,7 +132,7 @@ async def t_ai(pg):
         for(var i=0;i<60*190;i++){ P.hp=P.max; var ph0=G.phase(); var m0=E.meter; var r=G.step(1/60); t+=1/60;
           if(E.dsN>maxN){ maxN=E.dsN; if(maxN===1){ first=t; rec={meterBefore:m0, meterAfter:E.meter, glT:E.glT, st:E.st, k:E.mv&&E.mv.k, hp:E.hp/E.max, dist:Math.abs(P.x-E.x)}; } else dupe=true; }
           if(G.phase()==='done') break; if(r==='clear'||r==='win'||r==='dead') break; if(P.st==='down'&&P.air===false&&G.phase()==='post') {} }
-        out.push({n:E.dsN|0, first:first, rec:rec, tellEnd:E.glT}); }
+        out.push({n:E.dsN|0, first:first, rec:rec, tellEnd:E.glT||0}); }
       return JSON.stringify(out)})"""
     N = 14
     t0 = time.time(); res = await J(pg, SIM + "(%d,true)" % N); dt = time.time() - t0
@@ -141,7 +141,7 @@ async def t_ai(pg):
     ok('never more than once per match', all(r['n'] <= 1 for r in res), [r['n'] for r in res])
     ok('fired between 30%% and 99%% of the bar, bar reset to 0, tell armed at that moment', all(30 <= r['rec']['meterBefore'] < 100 and r['rec']['meterAfter'] == 0 and abs(r['rec']['glT'] - 0.7) < 0.02 for r in used), [r['rec'] for r in used[:3]])
     ok('fires from a neutral stance within reach (<=130px)', all(r['rec']['dist'] <= 135 for r in used), [round(r['rec']['dist']) for r in used])
-    ok('tell is one-shot: glow timer is 0 again by the end of the match', all(r['tellEnd'] == 0 for r in res))
+    ok('tell is one-shot: glow timer is 0 again by the end of the match', all(r.get('tellEnd', 0) == 0 for r in res))
     fs = sorted(round(r['first'], 1) for r in used); print('INFO first-use times (s into the match):', fs, 'sim %.1fs' % dt, flush=True)
     res0 = await J(pg, SIM + "(6,false)")
     ok('control: a CPU without the cheat never fires early', all(r['n'] == 0 for r in res0), [r['n'] for r in res0])

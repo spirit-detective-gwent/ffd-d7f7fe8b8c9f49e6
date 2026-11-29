@@ -210,7 +210,8 @@
     haru: ['There\u2019s one more. K\u014dno, in {P}. I can\u2019t beat him.', 'He\u2019s probably running a cheat or something. You two seem good. Go see.'],
     yuto: ['One more. K\u014dno, in {P}. I can\u2019t beat him, and I don\u2019t say that often.', 'He has to be using a cheat or something. You\u2019re good. Go challenge him.']
   };
-  function hhHint(C) { var T = HH_HINT[C.npc === 's_boy' ? 'sota' : C.npc === 's_pony' ? 'rin' : C.npc === 'art_stu' ? 'kaito' : C.npc === 'cafe_stu' ? 'haru' : 'yuto'], pl = hhGPlace();
+  function hhHint(C) { var id = Object.keys(HH_CH).filter(function (k) { return HH_CH[k] === C; })[0];
+    var T = HH_HINT[id] || HH_HINT.yuto, pl = hhGPlace();
     return T.map(function (x) { return [C.npc, x.replace('{P}', pl), { mood: 'neutral' }]; }); }
   var HH_CONF = {
     fierce: [['ryo', 'Half a bar, and you still threw a super. The screen glitched first.'], ['aoi', 'That isn\u2019t a feature, K\u014dno. That\u2019s a cheat code.'], ['glitch', '\u2026It\u2019s a pocket code. Everybody has something.'], ['ryo', 'Hand it over. Then we\u2019re even.']],
