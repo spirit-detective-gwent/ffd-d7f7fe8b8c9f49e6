@@ -23355,7 +23355,10 @@ function matPopShow(list) {
   ev('world:mat:pop:' + list.join(','));
 }
 function matPopFlush() { var q = W.matPopQ; if (!q || !q.length) { W.matPopT = 0; return; } if (!W.on) { if ((W.matPopT = (W.matPopT | 0) + 1) > 120) { W.matPopQ = []; W.matPopT = 0; return; } setTimeout(matPopFlush, 500); return; } W.matPopQ = []; W.matPopT = 0; matPopShow(q); }
-function koQuietMats(list, why) { list.forEach(function (k) { phMatAdd(k, 1); }); ev('world:mat:drop:' + why + ':' + list.join(',')); W.matPopQ = (W.matPopQ || []).concat(list); setTimeout(matPopFlush, W.on ? 120 : 500); } /* W.on is false while the battle result screen covers the world; matPopFlush re-arms every 500 ms until the world is back */
+/* v6568-nodroppop (Erik t905u): enemy drops (street foes 'foe', first mini win 'mini', Ch1 + Ch2, herbs too) no longer show the centre '+1' pill;
+ * phMatAdd's matFlo already fills and ticks the top-right chips (#wmats). Only non-enemy sources (the nurse cabinet restock) still queue the pill. */
+var KO_DROP_NOPOP = { foe: 1, mini: 1 };
+function koQuietMats(list, why) { list.forEach(function (k) { phMatAdd(k, 1); }); ev('world:mat:drop:' + why + ':' + list.join(',')); if (KO_DROP_NOPOP[why]) { ev('world:mat:nopop:' + why); return; } W.matPopQ = (W.matPopQ || []).concat(list); setTimeout(matPopFlush, W.on ? 120 : 500); } /* W.on is false while the battle result screen covers the world; matPopFlush re-arms every 500 ms until the world is back */
 healDrops = function (st, res) { ev('world:heal:drop:none'); if (!st || !res) return; var ch = SAVE.chapter | 0; if (ch !== 1 && ch !== 2) return; if (st.boss || (st.ctx && st.ctx.c2boss)) return;
   var g = phMatN('gauze'), t = phMatN('tape');
   if (st.mini) { if (!res.firstMini) return; var n = ch >= 2 ? 2 : 1, got = []; for (var i = 0; i < n; i++) { var kk = koDropKind(i, g, t); got.push(kk); if (kk === 'gauze') g++; else t++; } if (n >= 2 && got[0] === got[1]) got[1] = got[0] === 'gauze' ? 'tape' : 'gauze'; koQuietMats(got, 'mini'); return; }

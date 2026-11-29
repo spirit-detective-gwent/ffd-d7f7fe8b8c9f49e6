@@ -35,3 +35,8 @@ Branch v6568-nursecart off 5a2a5ab (live v6.5.67). Worktree /workspace/v6568/nur
   test_rooms 22/22, ngp 104/104. healstyle 38/40 = same 2 Ch2 Hase-stock fails on base 5a2a5ab (pre-existing, unrelated).
   test_cab: 24/25 at first - its synthetic lesson step cleared the scene mid-walk, so an earlier new-quest banner showed late and covered the pill check.
   Fixed the test (waits for the cart walk to land, like a player) -> 25/25. Base 25/25. Guards all ok.
+
+# v6568-nodroppop PROGRESS
+- 15:55 worktree made off 5a2a5ab. Found: center '+1 Gauze/Tape' pill = matPopShow (#wmatpop), fed by koQuietMats(why) from healDrops ('foe','mini') and cabTake ('cabinet'). Top-right HUD = matFlo/#wmats chips via phMatAdd wrapper (keep). Pill code is hand-written in index.html (no tools/* inject source found).
+- 16:10 fix 6a69c91 (koQuietMats skips pill for why foe/mini via KO_DROP_NOPOP), guard 1fb7d28 (tools/nodroppop/check_nodroppop.py hooked after check_premark in all injects + nq). test_nodroppop 14/14 (before tree 6/14). premark/turn/v67/nodroppop guards OK, markers 41 PASS 0 FAIL. Browser suite detached: /workspace/v6568/nodroppop_logs/run.sh (pid in run.pid): test_supply, test_cab, test_healstyle, test_nodroppop.
+- 16:35 Browser suite on 1fb7d28: test_nodroppop 14/14, test_supply 40/40 (popup section rewritten for no-pill), test_cab 24/25, test_healstyle 38/40. The 1 cab + 2 healstyle FAILs are identical on untouched 5a2a5ab (pre-existing, not this change): cab "pills held while QUEST COMPLETE banner is up" (2,2); healstyle Hase still lists medical stock after the lesson. Guards OK, markers 41/0. Stills in /workspace/v6568/review_nodroppop/. No bump/push.
