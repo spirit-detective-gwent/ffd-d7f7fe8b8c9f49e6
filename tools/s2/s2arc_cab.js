@@ -210,7 +210,7 @@
     function contNo() { credits.push(G.score | 0); runScore = Math.max(runScore, G.score | 0); go('over'); }
     function close(again) { kill(false); if (opts.onClose) opts.onClose(res || { id: id, score: 0, tier: 0, quit: true }, again); }
     function kill(quit) {
-      if (done) return; done = true; if (CUR && CUR.id === myId) { cancelAnimationFrame(CUR.raf); if (A._cab === CUR) A._cab = null; CUR = null; }
+      if (done) return; done = true; try { if (A.fgMusOff) A.fgMusOff(); } catch (eM) {} if (CUR && CUR.id === myId) { cancelAnimationFrame(CUR.raf); if (A._cab === CUR) A._cab = null; CUR = null; }
       document.removeEventListener('keydown', kd); document.removeEventListener('keyup', ku);
       cv.c.removeEventListener('pointerdown', onDown); cv.c.removeEventListener('pointermove', onMove); cv.c.removeEventListener('pointerup', onUp); cv.c.removeEventListener('pointercancel', onUp);
       try { if (G.dispose) G.dispose(); } catch (eD) {}
@@ -297,9 +297,9 @@
       if (st === 'coin' && stT > 0.9) { drum('k', now(), 0.3); tone(1568, now(), 0.08, 'square', 0.05); tone(2093, now() + 0.07, 0.12, 'square', 0.05); go('attract'); }
       else if (st === 'attract' && G.attract) G.attract(dt, stT);
       else if (st === 'intro') { if (G.introStep) G.introStep(dt); if (stT > 1.6) { go('play'); guard = 0.15; } }
-      else if (st === 'play') { var r = G.step(dt); if (r === 'go') go('intro'); else if (r === 'clear') { G._tally = G.bonus ? G.bonus() : []; G._tally.forEach(function (b) { G.score += b[1] | 0; }); tone(784, now(), 0.15, 'square', 0.07); tone(1046, now() + 0.15, 0.15, 'square', 0.07); tone(1568, now() + 0.3, 0.3, 'square', 0.07); go('clear'); }
-        else if (r === 'win') { G._tally = G.bonus ? G.bonus() : []; G._tally.forEach(function (b) { G.score += b[1] | 0; }); runScore = Math.max(runScore, G.score | 0); [523, 659, 784, 1046, 1318].forEach(function (f, i) { tone(f, now() + i * 0.12, 0.25, 'square', 0.06); }); go('win'); }
-        else if (r === 'dead') { stickOff(); contN = 9; contT = 0; tone(220, now(), 0.3, 'sawtooth', 0.08); tone(110, now() + 0.25, 0.5, 'sawtooth', 0.08); go('cont'); } }
+      else if (st === 'play') { var r = G.step(dt); if (r === 'go') go('intro'); else if (r === 'clear') { G._tally = G.bonus ? G.bonus() : []; G._tally.forEach(function (b) { G.score += b[1] | 0; }); if (id === 'fighter') { try { if (A.fgMusOff) A.fgMusOff(); if (A.cue) A.cue('arc', 'win'); } catch (eS) {} } else { tone(784, now(), 0.15, 'square', 0.07); tone(1046, now() + 0.15, 0.15, 'square', 0.07); tone(1568, now() + 0.3, 0.3, 'square', 0.07); } go('clear'); }
+        else if (r === 'win') { G._tally = G.bonus ? G.bonus() : []; G._tally.forEach(function (b) { G.score += b[1] | 0; }); runScore = Math.max(runScore, G.score | 0); if (id === 'fighter') { try { if (A.fgMusOff) A.fgMusOff(); if (A.cue) A.cue('arc', 'win'); } catch (eS) {} } else { [523, 659, 784, 1046, 1318].forEach(function (f, i) { tone(f, now() + i * 0.12, 0.25, 'square', 0.06); }); } go('win'); }
+        else if (r === 'dead') { stickOff(); contN = 9; contT = 0; if (id === 'fighter') { try { if (A.fgMusOff) A.fgMusOff(); if (A.cue) A.cue('arc', 'lose'); } catch (eS) {} } else { tone(220, now(), 0.3, 'sawtooth', 0.08); tone(110, now() + 0.25, 0.5, 'sawtooth', 0.08); } go('cont'); } }
       else if (st === 'clear') { if (stT > 1.2 + (G._tally || []).length * 0.4) { G.next(); go('intro'); } }
       else if (st === 'cont') { contT += dt; if (contT >= 1) { contT = 0; contN--; tone(440, now(), 0.06, 'square', 0.04); if (contN < 0) contNo(); } }
       else if (st === 'over') { if (stT > 1.8) { runScore = Math.max(runScore, G.score | 0); finishRun(runScore, false); } }

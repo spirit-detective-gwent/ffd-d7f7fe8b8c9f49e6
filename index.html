@@ -5100,9 +5100,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = E; else ro
 'use strict';
 var A = { ctx: null, master: null, fx: null, mus: null, vox: null, buf: {}, sfxOn: true, musicOn: true, musVol: 1, sfxVol: 1, ready: false, live: [], mono: {},
   track: null, want: null, src: null, sg: null, mbuf: {}, loading: {}, ducked: false };
-var MUSIC_DIR = 'music/', TRACKS = { c3harbor: 1, battle_hakuen: 1, title: 1, battle_ryo: 1, battle_aoi: 1, victory: 1, defeat: 1, map: 1, map_post: 1, intro: 1, lib: 1, battle_mizuno: 1, art: 1, battle_mai: 1, cafe: 1, battle_kurata: 1, field: 1, battle_bando: 1, gym: 1, battle_gouki: 1, ck_surf: 1, ck_covert: 1, ck_backroom: 1, base_arcade: 1, base_game: 1, base_sento: 1, base_depot: 1, base_roof: 1, battle_nails: 1, battle_jin: 1, battle_goda: 1, battle_masa: 1, battle_kagero: 1, battle_kaneda: 1, battle_shigure: 1, amb_ryo: 1, amb_aoi: 1, safe_room: 1 }; // v6.5.64: back-ambush battle music (amb_ryo / amb_aoi) + Ch1 safe rooms (safe_room). Ch2 boss buildings (base_*) + Ch2 boss fights (battle_* below). v6.5.12: ck_backroom = tension and distress (back room + its fights). v4.62: gym=Island of Dr. Sinister (looping), battle_gouki=Time Running Out_Looping→mp3 (Safari). v4.60 Bando; v4.58 Kurata; v4.55 Mai. c2night is not warmed: that URL is the old street loop on the live host.
+var MUSIC_DIR = 'music/', TRACKS = { c3harbor: 1, battle_hakuen: 1, title: 1, battle_ryo: 1, battle_aoi: 1, victory: 1, defeat: 1, map: 1, map_post: 1, intro: 1, lib: 1, battle_mizuno: 1, art: 1, battle_mai: 1, cafe: 1, battle_kurata: 1, field: 1, battle_bando: 1, gym: 1, battle_gouki: 1, ck_surf: 1, ck_covert: 1, ck_backroom: 1, base_arcade: 1, base_game: 1, base_sento: 1, base_depot: 1, base_roof: 1, battle_nails: 1, battle_jin: 1, battle_goda: 1, battle_masa: 1, battle_kagero: 1, battle_kaneda: 1, battle_shigure: 1, amb_ryo: 1, amb_aoi: 1, safe_room: 1, fg_ryo: 1, fg_aoi: 1, fg_masa: 1, fg_nails: 1, fg_goda: 1, fg_jin: 1 }; // v6.5.64: back-ambush battle music (amb_ryo / amb_aoi) + Ch1 safe rooms (safe_room). Ch2 boss buildings (base_*) + Ch2 boss fights (battle_* below). v6.5.12: ck_backroom = tension and distress (back room + its fights). v4.62: gym=Island of Dr. Sinister (looping), battle_gouki=Time Running Out_Looping→mp3 (Safari). v4.60 Bando; v4.58 Kurata; v4.55 Mai. c2night is not warmed: that URL is the old street loop on the live host.
 /* loop: 1 = whole file, [start, end] = seamless loop region in seconds (bar boundaries, see tools/make_loop.py) */
-var LOOP = { c3harbor: [0.5, 42.2391], battle_hakuen: [0.5, 27.1667], c2complex: 1, c2descent: 1, title: 1, map: [80.6968, 181.7094], map_post: 1, intro: [44.4724, 152.4725], battle_ryo: [11.9397, 121.6556], battle_aoi: [43.7136, 217.4279], lib: [5.9853, 22.4237], battle_mizuno: [0.9412, 32.9412], art: 1, battle_mai: 1, battle_kurata: 1, field: 1, battle_bando: 1, gym: 1, battle_gouki: 1, ck_surf: 1, ck_covert: 1, ck_backroom: 1, base_arcade: 1, base_game: 1, base_sento: 1, base_depot: 1, base_roof: 1, battle_nails: 1, battle_jin: 1, battle_goda: 1, battle_masa: 1, battle_kagero: 1, battle_kaneda: 1, battle_shigure: 1, amb_ryo: 1, amb_aoi: 1, safe_room: 1 }; // v6.5.64: amb_ryo / amb_aoi / safe_room are bar-cut, crossfaded whole-file loops. Ch2 boss tracks are bar-cut, crossfaded whole-file loops. v6.5.12: ck_backroom whole-file loop. c2complex: whole-file loop of The Complex. c2descent: whole-file loop of The Descent (Genji's gym after the boxing lesson). Safari must get a real loopEnd (0 is an empty loop). cafe soft-replay. gym/battle_gouki Matyas looping. v4.62 Gouki; v4.60 Bando; v4.55 Mai; v4.30 find_loop.py
+var LOOP = { c3harbor: [0.5, 42.2391], battle_hakuen: [0.5, 27.1667], c2complex: 1, c2descent: 1, title: 1, map: [80.6968, 181.7094], map_post: 1, intro: [44.4724, 152.4725], battle_ryo: [11.9397, 121.6556], battle_aoi: [43.7136, 217.4279], lib: [5.9853, 22.4237], battle_mizuno: [0.9412, 32.9412], art: 1, battle_mai: 1, battle_kurata: 1, field: 1, battle_bando: 1, gym: 1, battle_gouki: 1, ck_surf: 1, ck_covert: 1, ck_backroom: 1, base_arcade: 1, base_game: 1, base_sento: 1, base_depot: 1, base_roof: 1, battle_nails: 1, battle_jin: 1, battle_goda: 1, battle_masa: 1, battle_kagero: 1, battle_kaneda: 1, battle_shigure: 1, amb_ryo: 1, amb_aoi: 1, safe_room: 1, fg_ryo: 1, fg_aoi: 1, fg_masa: 1, fg_nails: 1, fg_goda: 1, fg_jin: 1 }; // v6.5.64: amb_ryo / amb_aoi / safe_room are bar-cut, crossfaded whole-file loops. Ch2 boss tracks are bar-cut, crossfaded whole-file loops. v6.5.12: ck_backroom whole-file loop. c2complex: whole-file loop of The Complex. c2descent: whole-file loop of The Descent (Genji's gym after the boxing lesson). Safari must get a real loopEnd (0 is an empty loop). cafe soft-replay. gym/battle_gouki Matyas looping. v4.62 Gouki; v4.60 Bando; v4.55 Mai; v4.30 find_loop.py
 var REPLAY = { cafe: 1 }; // v4.58: when file ends, soft-restart from top (Monster Stake Out is not labeled looping)
 var MUS_ON = 0.5, MUS_ON_HI = 0.58, MUS_DUCK = 0.14;
 function b64ToBuf(s) { var bin = atob(s.split(',').pop()); var u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
@@ -53317,6 +53317,107 @@ IZ_B.ok = true; }
   function musicOff() { try { if (root.AUDIO && root.AUDIO.music) root.AUDIO.music(null); } catch (e) {} }
   function wake() { try { var c = actx(); if (c && c.state !== 'running' && c.resume) c.resume(); } catch (e) {} }
 
+  /* v6568-sounds: Shonen Showdown stings + per-fighter themes, keyed by fighter id
+   * (ryo, aoi, masa, nails, goda, jin). v6568-hhsp keeps these ids and only renames
+   * the display names (Tenma, Lotus, Ronin, Masque, Ironclad, Long Fang). */
+  A.FG_THEME = { ryo: 'fg_ryo', aoi: 'fg_aoi', masa: 'fg_masa', nails: 'fg_nails', goda: 'fg_goda', jin: 'fg_jin' };
+  A.fgTheme = function (id) { return A.FG_THEME[id] || A.FG_THEME.ryo; };
+  function sfxVol() { try { var st = root.AUDIO && root.AUDIO.st; return st && st.sfxVol != null ? +st.sfxVol : 1; } catch (e) { return 1; } }
+  function cueBus(c) {
+    var st = root.AUDIO && root.AUDIO.st, g = c.createGain();
+    g.gain.value = sfxVol();
+    g.connect((st && (st.fx || st.master)) || c.destination);
+    return g;
+  }
+  function cueTone(f, t, d, type, g, ramp) {
+    var c = actx(); if (!c || !sfxOn()) return;
+    try {
+      var o = c.createOscillator(), a = c.createGain(), bus = cueBus(c);
+      o.type = type || 'square';
+      if (ramp) { o.frequency.setValueAtTime(Math.max(20, ramp[0]), t); o.frequency.exponentialRampToValueAtTime(Math.max(20, ramp[1]), t + d); }
+      else o.frequency.setValueAtTime(f, t);
+      a.gain.setValueAtTime(0.0001, t);
+      a.gain.exponentialRampToValueAtTime(Math.max(0.0002, g || 0.12), t + 0.008);
+      a.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(a); a.connect(bus);
+      o.start(t); o.stop(t + d + 0.05);
+    } catch (e) {}
+  }
+  function cueNoise(t, d, g, hp) {
+    var c = actx(); if (!c || !sfxOn()) return;
+    try {
+      var s = c.createBufferSource(), f = c.createBiquadFilter(), b = c.createGain();
+      s.buffer = noise(c); f.type = 'highpass'; f.frequency.value = hp || 2000;
+      b.gain.setValueAtTime(Math.max(0.0002, g || 0.16), t);
+      b.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      s.connect(f); f.connect(b); b.connect(cueBus(c));
+      s.start(t); s.stop(t + d + 0.02);
+    } catch (e) {}
+  }
+  function cueKick(t, g) { cueTone(140, t, 0.22, 'sine', g || 0.35, [140, 42]); }
+  function midi(n) { return 440 * Math.pow(2, (n - 69) / 12); }
+  function logCue(k) { ev('world:s2arc:' + k); A._cueLog = A._cueLog || []; A._cueLog.push(k); if (A._cueLog.length > 40) A._cueLog.shift(); }
+  A.cueLog = function () { return (A._cueLog || []).slice(); };
+  A.cueClear = function () { A._cueLog = []; };
+
+  /* pack 'hh' = handheld picks (start 3, win 2, lose 2); pack 'arc' = cabinet (start 1, win 2, lose 2). */
+  A.cue = function (pack, kind, when) {
+    var c = actx(); if (!c) { logCue('cue:' + pack + ':' + kind + ':nactx'); return false; }
+    if (!sfxOn()) { logCue('cue:' + pack + ':' + kind + ':mute'); return false; }
+    var t = when != null ? when : (c.state === 'running' ? c.currentTime : 0);
+    t += 0.02;
+    try { if (c.state !== 'running' && c.resume) c.resume(); } catch (eR) {}
+    if (pack === 'hh' && kind === 'start') {
+      cueNoise(t, 0.09, 0.16, 1800);
+      cueTone(0, t + 0.06, 0.38, 'square', 0.1, [midi(55), midi(78)]);
+      [55, 59, 62, 67].forEach(function (p) { cueTone(midi(p), t + 0.42, 0.9, 'square', 0.08); });
+    } else if (pack === 'hh' && kind === 'win') {
+      [67, 72, 76].forEach(function (p, i) { cueTone(midi(p), t + 0.02 + i * 0.16, 0.12, 'square', 0.14); });
+      cueTone(midi(72), t + 0.55, 0.75, 'square', 0.13);
+      cueTone(midi(79), t + 0.55, 0.75, 'square', 0.11);
+      cueTone(midi(48), t + 0.55, 0.75, 'triangle', 0.06);
+    } else if (pack === 'hh' && kind === 'lose') {
+      cueTone(0, t + 0.02, 0.55, 'square', 0.11, [midi(71), midi(52)]);
+      cueTone(midi(64), t + 0.62, 0.78, 'triangle', 0.1);
+      cueTone(midi(67), t + 0.62, 0.78, 'triangle', 0.08);
+      cueTone(midi(40), t + 0.62, 0.78, 'square', 0.07);
+    } else if (pack === 'arc' && kind === 'start') {
+      cueNoise(t, 0.18, 0.2, 3000);
+      cueKick(t + 0.05, 0.32);
+      [84, 88, 93].forEach(function (p, i) { cueTone(midi(p), t + 0.28 + i * 0.10, i < 2 ? 0.12 : 0.32, 'square', 0.1); });
+    } else if (pack === 'arc' && kind === 'win') {
+      [[48, 55, 60, 64, 0], [53, 60, 65, 69, 0.36], [55, 62, 67, 71, 0.72]].forEach(function (q) {
+        cueKick(t + q[4], 0.4);
+        [q[0], q[1], q[2], q[3]].forEach(function (p) { cueTone(midi(p), t + q[4], 0.26, 'sawtooth', 0.09); });
+      });
+      cueKick(t + 1.14, 0.5);
+      cueNoise(t + 1.14, 0.4, 0.16, 1800);
+      [48, 55, 60, 64, 72].forEach(function (p) { cueTone(midi(p), t + 1.14, 1.4, 'sawtooth', 0.1); });
+    } else if (pack === 'arc' && kind === 'lose') {
+      cueKick(t, 0.5);
+      cueTone(0, t + 0.12, 1.05, 'sawtooth', 0.12, [midi(70), midi(36)]);
+      cueTone(midi(52), t + 1.15, 1.2, 'sawtooth', 0.12);
+      cueTone(midi(55), t + 1.15, 1.2, 'sawtooth', 0.08);
+    } else return false;
+    logCue('cue:' + pack + ':' + kind);
+    return true;
+  };
+
+  A.fgMus = function (id) {
+    var name = A.fgTheme(id);
+    A._fgMus = name;
+    try { if (root.AUDIO && root.AUDIO.music) root.AUDIO.music(name); } catch (e) {}
+    logCue('fgmus:' + id + ':' + name);
+    return name;
+  };
+  A.fgMusOff = function () {
+    if (!A._fgMus) return false;
+    A._fgMus = null;
+    try { if (root.AUDIO && root.AUDIO.music) root.AUDIO.music(null); } catch (e) {}
+    logCue('fgmus:off');
+    return true;
+  };
+
   /* ---------------- overlay ---------------- */
   var CSS = '#j6arc{position:fixed;inset:0;z-index:9200;background:#0a0612;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,sans-serif}'
     + '#j6arc canvas{position:absolute;left:0;top:0;width:100%;height:100%}'
@@ -53781,7 +53882,7 @@ IZ_B.ok = true; }
     function contNo() { credits.push(G.score | 0); runScore = Math.max(runScore, G.score | 0); go('over'); }
     function close(again) { kill(false); if (opts.onClose) opts.onClose(res || { id: id, score: 0, tier: 0, quit: true }, again); }
     function kill(quit) {
-      if (done) return; done = true; if (CUR && CUR.id === myId) { cancelAnimationFrame(CUR.raf); if (A._cab === CUR) A._cab = null; CUR = null; }
+      if (done) return; done = true; try { if (A.fgMusOff) A.fgMusOff(); } catch (eM) {} if (CUR && CUR.id === myId) { cancelAnimationFrame(CUR.raf); if (A._cab === CUR) A._cab = null; CUR = null; }
       document.removeEventListener('keydown', kd); document.removeEventListener('keyup', ku);
       cv.c.removeEventListener('pointerdown', onDown); cv.c.removeEventListener('pointermove', onMove); cv.c.removeEventListener('pointerup', onUp); cv.c.removeEventListener('pointercancel', onUp);
       try { if (G.dispose) G.dispose(); } catch (eD) {}
@@ -53868,9 +53969,9 @@ IZ_B.ok = true; }
       if (st === 'coin' && stT > 0.9) { drum('k', now(), 0.3); tone(1568, now(), 0.08, 'square', 0.05); tone(2093, now() + 0.07, 0.12, 'square', 0.05); go('attract'); }
       else if (st === 'attract' && G.attract) G.attract(dt, stT);
       else if (st === 'intro') { if (G.introStep) G.introStep(dt); if (stT > 1.6) { go('play'); guard = 0.15; } }
-      else if (st === 'play') { var r = G.step(dt); if (r === 'go') go('intro'); else if (r === 'clear') { G._tally = G.bonus ? G.bonus() : []; G._tally.forEach(function (b) { G.score += b[1] | 0; }); tone(784, now(), 0.15, 'square', 0.07); tone(1046, now() + 0.15, 0.15, 'square', 0.07); tone(1568, now() + 0.3, 0.3, 'square', 0.07); go('clear'); }
-        else if (r === 'win') { G._tally = G.bonus ? G.bonus() : []; G._tally.forEach(function (b) { G.score += b[1] | 0; }); runScore = Math.max(runScore, G.score | 0); [523, 659, 784, 1046, 1318].forEach(function (f, i) { tone(f, now() + i * 0.12, 0.25, 'square', 0.06); }); go('win'); }
-        else if (r === 'dead') { stickOff(); contN = 9; contT = 0; tone(220, now(), 0.3, 'sawtooth', 0.08); tone(110, now() + 0.25, 0.5, 'sawtooth', 0.08); go('cont'); } }
+      else if (st === 'play') { var r = G.step(dt); if (r === 'go') go('intro'); else if (r === 'clear') { G._tally = G.bonus ? G.bonus() : []; G._tally.forEach(function (b) { G.score += b[1] | 0; }); if (id === 'fighter') { try { if (A.fgMusOff) A.fgMusOff(); if (A.cue) A.cue('arc', 'win'); } catch (eS) {} } else { tone(784, now(), 0.15, 'square', 0.07); tone(1046, now() + 0.15, 0.15, 'square', 0.07); tone(1568, now() + 0.3, 0.3, 'square', 0.07); } go('clear'); }
+        else if (r === 'win') { G._tally = G.bonus ? G.bonus() : []; G._tally.forEach(function (b) { G.score += b[1] | 0; }); runScore = Math.max(runScore, G.score | 0); if (id === 'fighter') { try { if (A.fgMusOff) A.fgMusOff(); if (A.cue) A.cue('arc', 'win'); } catch (eS) {} } else { [523, 659, 784, 1046, 1318].forEach(function (f, i) { tone(f, now() + i * 0.12, 0.25, 'square', 0.06); }); } go('win'); }
+        else if (r === 'dead') { stickOff(); contN = 9; contT = 0; if (id === 'fighter') { try { if (A.fgMusOff) A.fgMusOff(); if (A.cue) A.cue('arc', 'lose'); } catch (eS) {} } else { tone(220, now(), 0.3, 'sawtooth', 0.08); tone(110, now() + 0.25, 0.5, 'sawtooth', 0.08); } go('cont'); } }
       else if (st === 'clear') { if (stT > 1.2 + (G._tally || []).length * 0.4) { G.next(); go('intro'); } }
       else if (st === 'cont') { contT += dt; if (contT >= 1) { contT = 0; contN--; tone(440, now(), 0.06, 'square', 0.04); if (contN < 0) contNo(); } }
       else if (st === 'over') { if (stT > 1.8) { runScore = Math.max(runScore, G.score | 0); finishRun(runScore, false); } }
@@ -54369,9 +54470,9 @@ IZ_B.ok = true; }
       if (HH) { sel = Math.max(0, ORDER.indexOf(HH.me)); lad = [HH.foe]; G.stages = [{ n: 'VS ' + CH[HH.foe].n, sub: CH[HH.foe].where, k: HH.foe }]; setupMatch(); phase = 'vs'; return 'intro'; } /* v6566-handheld: one match, no select */
       phase = 'select'; return 'select'; };
     function confirmSel() { var me = ORDER[sel]; lad = LADDER.filter(function (k) { return k !== me; }).slice(0, 5);
-      G.stages = lad.map(function (k) { return { n: 'VS ' + CH[k].n, sub: CH[k].where, k: k }; }); tone(1046, now(), 0.15, 'square', 0.07); tone(1568, now() + 0.12, 0.25, 'square', 0.07); setupMatch(); phase = 'vs'; }
-    G.cont = function () { setupMatch(); };
-    G.next = function () { G.stage++; setupMatch(); };
+      G.stages = lad.map(function (k) { return { n: 'VS ' + CH[k].n, sub: CH[k].where, k: k }; }); try { if (!HH && A.cue) A.cue('arc', 'start'); if (!HH && A.fgMus) A.fgMus(me); } catch (eM) {} setupMatch(); phase = 'vs'; }
+    G.cont = function () { setupMatch(); try { if (!HH && A.fgMus) A.fgMus(ORDER[sel]); } catch (eM) {} };
+    G.next = function () { G.stage++; setupMatch(); try { if (!HH && A.fgMus) A.fgMus(ORDER[sel]); } catch (eM) {} };
     G.bonus = function () { return [['Match won', 1500 + G.stage * 1000], ['Rounds dropped ' + wins[1], wins[1] ? 0 : 2500]]; };
     /* VS splash on the stage intro */
     G.introDraw = function (q, t) { if (!P || !E) return; var k = Math.min(1, t * 2.5);
@@ -61695,6 +61796,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
     var el = document.createElement('div'); el.id = 'j6hh'; (document.body || document.documentElement).appendChild(el);
     var hid = hhFreeze(true); W.paused = true; W.dlg = true; W.path = []; if (W.ryo) W.ryo.v = 0;
     try { if (root.AUDIO && root.AUDIO.music) root.AUDIO.music(null); } catch (e1) {} try { var ac = A.actx && A.actx(); if (ac && ac.state !== 'running' && ac.resume) ac.resume(); } catch (e2) {}
+    try { if (A.cue) A.cue('hh', 'start'); } catch (eS) {} hhEv('sfx:start');
     var cv = document.createElement('canvas'), W0 = el.clientWidth || innerWidth, H0 = el.clientHeight || innerHeight; cv.width = Math.round(W0); cv.height = Math.round(H0); el.appendChild(cv);
     var g = cv.getContext('2d'); g.imageSmoothingEnabled = false; var s = Math.min(W0 / 390, H0 / 844), ox = (W0 - 390 * s) / 2, oy = (H0 - 844 * s) / 2;
     var plate = document.createElement('canvas'); plate.width = cv.width; plate.height = cv.height; var pq = plate.getContext('2d'); pq.setTransform(s, 0, 0, s, ox, oy); hhPaint(pq);
@@ -61737,7 +61839,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
     function kd(e) { key(e, true); } function ku(e) { key(e, false); }
     function go(k) { st = k; stT = 0; hhEv('st:' + k); if (wgr) lv.textContent = k === 'play' ? 'Forfeit \u00a5' + wgr : 'Leave'; }
     function tick(ts) { if (done) return; var dt = Math.min(0.05, Math.max(0, (ts - last) / 1000)); last = ts; t += dt; stT += dt;
-      if (st === 'boot' && stT > 1.1) { G.start(); go('intro'); }
+      if (st === 'boot' && stT > 1.1) { G.start(); go('intro'); try { if (A.fgMus) A.fgMus(me); } catch (eM) {} }
       if (st === 'intro' && stT > 2.6) go('play');
       if (st === 'play') { var r = G.step(dt); if (o.ch && !mid) { try { var pe = G._pe(), P = pe && pe[0]; if (P && P.hp > 0 && P.hp / P.max < 0.3 && G.phase() === 'fight') midSay('low'); } catch (eP) {} }
         if (r === 'clear' || r === 'win') end(true); else if (r === 'dead') end(false); }
@@ -61757,7 +61859,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
         if (d === 0) { g.moveTo(tx, ty - r); g.lineTo(tx - r, ty + r * 0.6); g.lineTo(tx + r, ty + r * 0.6); } else if (d === 2) { g.moveTo(tx - r, ty); g.lineTo(tx + r * 0.6, ty - r); g.lineTo(tx + r * 0.6, ty + r); } else { g.moveTo(tx + r, ty); g.lineTo(tx - r * 0.6, ty - r); g.lineTo(tx - r * 0.6, ty + r); } g.closePath(); g.fill(); }
       arm(I.l, X - 56, Y - 19, 37, 38, X - 40, Y, 2); arm(I.r, X + 19, Y - 19, 37, 38, X + 40, Y, 3); arm(ju, X - 19, Y - 56, 38, 37, X, Y - 40, 0); g.restore(); }
     function hl(b, on) { if (!on) return; g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.arc(ox + b[0] * s, oy + b[1] * s, 31 * s, 0, 7); g.fill(); }
-    function end(won) { if (res) return; res = { won: won, lines: [] }; try { if (o.onResult) res.lines = o.onResult(won) || []; } catch (eR) { hhEv('err:res:' + (eR && eR.message)); } go('result'); bx.classList.remove('on');
+    function end(won) { if (res) return; res = { won: won, lines: [] }; try { if (A.fgMusOff) A.fgMusOff(); if (A.cue) A.cue('hh', won ? 'win' : 'lose'); } catch (eS) {} hhEv('sfx:' + (won ? 'win' : 'lose')); try { if (o.onResult) res.lines = o.onResult(won) || []; } catch (eR) { hhEv('err:res:' + (eR && eR.message)); } go('result'); bx.classList.remove('on');
       rb = document.createElement('div'); rb.className = 'hhres'; rb.style.cssText = 'left:' + (ox + 40 * s) + 'px;width:' + (310 * s) + 'px;top:' + (oy + (SY + SH - 86) * s) + 'px';
       var b1 = document.createElement('button'); b1.type = 'button'; b1.textContent = 'Done'; b1.addEventListener('click', function (e) { e.stopPropagation(); finish(); }); rb.appendChild(b1);
       if (o.again) { var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'hot'; b2.textContent = 'Again'; b2.addEventListener('click', function (e) { e.stopPropagation(); finish(true); }); rb.appendChild(b2); }
@@ -61765,7 +61867,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
     function finish(again) { var r = res; kill(false); if (o.onEnd) o.onEnd(r ? r.won : false, false, again); }
     function kill(quit) { if (done) return; var played = st === 'play'; done = true; cancelAnimationFrame(raf);
       try { if (G.dispose) G.dispose(); } catch (eD) {} plate.width = plate.height = 0; scr.width = scr.height = 0; cv.width = cv.height = 0; if (el.parentNode) el.parentNode.removeChild(el); hhUnfreeze(hid);
-      W.paused = prev.paused; W.dlg = prev.dlg; if (W.ryo) W.ryo.v = 0; W.path = []; HHP = null; try { wMus(); } catch (eM) {} try { yenSync(); } catch (eY) {} hhEv('close:' + (quit ? 'quit' : 'done'));
+      W.paused = prev.paused; W.dlg = prev.dlg; if (W.ryo) W.ryo.v = 0; W.path = []; HHP = null; try { if (A.fgMusOff) A.fgMusOff(); } catch (eF) {} try { wMus(); } catch (eM) {} try { yenSync(); } catch (eY) {} hhEv('close:' + (quit ? 'quit' : 'done'));
       if (quit && o.onEnd) o.onEnd(false, true, false, played); }
     HHP = { key: key, kill: kill, st: function () { return st; }, G: G, cfg: cfg, go: go, end: end, res: function () { return res; } };
     hhEv('open:' + (o.ch || 'cpu') + ':' + me + ':' + o.foe); raf = requestAnimationFrame(tick); return true; }
