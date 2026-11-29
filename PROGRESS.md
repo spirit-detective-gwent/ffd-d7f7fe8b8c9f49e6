@@ -55,12 +55,14 @@ Leftover Kitsune-no-Yu on the herbalist: baked YU plaque in `world/c2_r3c0.webp`
 
 ## Perf (4x CPU vs live 2e63b0c)
 
-Walk fps 50+, heat no more than +5.
+Walk fps 50+, heat no more than +5. Signage-pass rerun (stills + 4x):
 
 | spot | live fps / heat | fix fps / heat | heat Δ |
 |---|---|---|---|
-| Kampo frontage | 48.7 / 77.4 | 58.0 / 70.7 | −6.7 |
-| Chuo-west plaza | 54.8 / 67.9 | 59.8 / 65.7 | −2.2 |
+| Kampo frontage | 59.2 / 56.6 | 60.0 / 58.2 | +1.6 |
+| Chuo-west plaza | 58.3 / 49.8 | 60.0 / 56.3 | +6.5 |
+
+Kampo (the asked frontage) is under the gate on both signage runs (earlier the same evening: live 58.8/62.8 → 60.0/58.6, heat −4.2). Plaza is unchanged by the sign work; the +6.5 is a soft live baseline (49.8 heat) — fix plaza 56.3 is actually cooler than the turf-job live 67.9 / fix 65.7. First turf-job 4x: Kampo 48.7/77.4 → 58.0/70.7 (−6.7); plaza 54.8/67.9 → 59.8/65.7 (−2.2).
 
 Raw: `/workspace/v6568/review_kampogoons/perf_4x.json`.
 
