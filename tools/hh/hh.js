@@ -23,19 +23,30 @@
     haru: 'Vending-machine money, then. How many coins?', yuto: 'Yen on the line? Loser buys lunch.', glitch: 'Cash makes it honest. Name your number.' };
   /* where / who. at, talk: dungeon room px (lw for the library); fa: facing; seat: [sheet, row] for the seated pair */
   var HH_CH = {
-    sota: { n: 'Arai Sota', npc: 's_boy', dg: 'lib', mb: 'mb_lib', room: 'ante', id: 'dl_ante', where: 'Library \u00b7 Silent Study', f: 'aoi', st: 1, seat: ['lshp_boy_sit', 2], art: 'dl_boy_sit', lib: 's_boy',
+    /* v6568-staffroom (GGD-107): Sota sits on the On-Call Room sofa (nurse-side room); Rin / Haru / Kaito / Yuto each have their own room off the Nurse's Hallway */
+    sota: { n: 'Arai Sota', npc: 's_boy', mb: 'mb_lib', room: 'oncall', id: 'hstaff', where: 'Nurse\u2019s Hallway \u00b7 On-Call Room', f: 'aoi', st: 1, seat: ['lshp_boy_sit', 2], art: 'dl_boy_sit', at: [255, 532],
       q: 'You found one too? Okay, quick match. Loser buys my soda.' },
-    rin: { n: 'Ueda Rin', npc: 's_pony', dg: 'lib', mb: 'mb_lib', room: 'ante', id: 'dl_ante', where: 'Library \u00b7 Silent Study', f: 'masa', st: 1.25, seat: ['lshp_pony_sit', 2], art: 'dl_pony_sit', lib: 's_pony',
+    rin: { n: 'Ueda Rin', npc: 's_pony', mb: 'mb_lib', room: 'c1a', id: 'c1a', where: 'Nurse\u2019s Hallway \u00b7 Class 1-A', f: 'masa', st: 1.25, seat: ['lshp_pony_sit', 2], art: 'dl_pony_sit', at: [626, 356], tk: [530, 372],
       q: 'Sound off, volume down. Librarian rules. Now hand me a fighter.' },
-    kaito: { n: 'Fujii Kaito', npc: 'art_stu', dg: 'art', mb: 'mb_art', room: 'print', id: 'am_print', where: 'Art & Music \u00b7 Print Studio', f: 'nails', st: 1.5, at: [200, 580], fa: Math.PI,
+    kaito: { n: 'Fujii Kaito', npc: 'art_stu', mb: 'mb_art', room: 'cmus', id: 'cmus', where: 'Nurse\u2019s Hallway \u00b7 Music Room', f: 'nails', st: 1.5, at: [236, 410], fa: Math.PI / 2,
       q: 'You got us out. I\u2019ll pay you back with a beating. Kidding.' },
-    haru: { n: 'Taniguchi Haru', npc: 'cafe_stu', dg: 'lib', mb: 'mb_lib', room: 'ante', id: 'dl_ante', where: 'Library \u00b7 Silent Study', f: 'goda', st: 1.75, at: [440, 690], fa: Math.PI / 2, /* v6568-hhplace (Erik t742u): with Sota and Rin in Silent Study, not the cafeteria Staff / break room */
+    haru: { n: 'Taniguchi Haru', npc: 'cafe_stu', mb: 'mb_lib', room: 'c1b', id: 'c1b', where: 'Nurse\u2019s Hallway \u00b7 Class 1-B', f: 'goda', st: 1.75, at: [480, 470], fa: Math.PI / 2,
       q: 'Ironclad hits like a vending machine. Want to feel it?' },
-    yuto: { n: 'Sakai Yuto', npc: 'yuto', dg: 'field', mb: 'mb_field', room: 'coach', id: 'sf_coach', where: 'Storehouse \u00b7 Coach\u2019s Office', f: 'ryo', st: 2, at: [760, 330], fa: Math.PI / 2,
+    yuto: { n: 'Sakai Yuto', npc: 'yuto', mb: 'mb_field', room: 'train', id: 'train', where: 'Nurse\u2019s Hallway \u00b7 Training Room', f: 'ryo', st: 2, at: [130, 560], fa: 0,
       q: 'Kaze Tenma versus Kaze Tenma. Let\u2019s see who plays him better.' },
     glitch: { n: 'Glitch K\u014dno', npc: 'glitch', dg: 'field', mb: 'mb_field', room: 'showers', id: 'sf_showers', where: 'Storehouse \u00b7 Showers', f: 'jin', st: 2, at: [880, 250], /* v6.5.67 (Erik t641u): behind the stall wall in the Showers, so his banter fits */ seat: ['lshp_boy_sit', 2], art: 'dl_boy_sit', cheat: 1,
       q: 'So you finished the list. Long Fang. And I don\u2019t play fair.' }
   };
+  /* v6568-staffroom (Erik t914u / t919u): every Ch1 challenger talks normally first. Until Sota's quest is done (h.taught) that is ALL they do:
+   * no gold ring, no Play. After it: the same chat line, then the Play dialog (C.q is the pre-match game talk). */
+  var HH_CHAT = {
+    rin: [['s_pony', 'Classroom\u2019s quieter than the library now. Nobody reads aloud in here.'], ['s_pony', 'I keep sitting where I sat before. Habit, I guess.']],
+    kaito: [['art_stu', 'Music room has better light than the Print Studio. Don\u2019t tell the art teacher.'], ['art_stu', 'That piano key still hums. I\u2019m trying to draw the sound.']],
+    haru: [['cafe_stu', 'Vending machine by the nurse ate two of my coins. Bad day for coins.'], ['cafe_stu', 'Class 1-B. Nobody\u2019s taking attendance, so I\u2019m always on time.']],
+    yuto: [['yuto', 'Bag work. If I keep my hands busy, I don\u2019t hear the hum.'], ['yuto', 'The mat\u2019s free if you want to train. I\u2019m just warming up.']],
+    glitch: [['glitch', '...'], ['glitch', 'You\u2019re standing in my light.']],
+    sota: [['s_boy', 'Thanks again. Seriously. My thumbs missed this.']] };
+  function hhTaught() { var h = SAVE.hh; return !!(h && h.taught); }
   /* ======================= v6568-hhch2: town customers, second chapter (Erik pt688u) =======================
    * Five regulars in the town shops of the second chapter, real talkable NPCs exactly like the Chapter One challengers: walk-up, name plate, their own portrait, the money
    * strip, Play / Not now (+ Talk for banter), rematch bets, first win = +1/4 star. Each has an own sprite (tools/hhch2/specs.py), an own bust
@@ -121,6 +132,9 @@
     if (!h.sel || !h.unl[h.sel]) h.sel = 'ryo';
     /* v6568-hhch2 save migration: Glitch used to open the journal lead "The Arcade Tournament" (h.lead) in Chapter One. Now he only drops a rumor (h.rumor);
      * the quest (h.tq) starts with the Regular at the Neon Game Center in the second chapter. qs (star quarters) are kept as they are. */
+    /* v6568-staffroom old saves: a Sota win = the quest is done; owning the handheld (old Staff Room pickup) or an old tip = quest started with the key */
+    if (h.beat && h.beat.sota && !h.taught) { h.taught = 1; h.tip = 1; h.key = 1; h.ann = 1; }
+    if ((h.own || h.tip) && !h.key) { h.tip = 1; h.key = 1; if (h.own) h.ann = 1; }
     if (h.lead) { h.rumor = 1; delete h.lead; } if (!h.rum || typeof h.rum !== 'object') h.rum = {}; if (!h.c2) h.c2 = {};
     return h; }
   function hhOwn() { return !!(SAVE.hh && SAVE.hh.own); }
@@ -437,20 +451,19 @@
   /* ======================= challengers in the world ======================= */
   function hhSpawnable(id) { var C = HH_CH[id], h = hhS(); if (C.ch === 2) { if (!h.own) return false; try { return !!C.cond(); } catch (e) { return false; } }
     if (!beaten(C.mb)) return false;
-    if (id === 'sota' || id === 'haru') return true; /* Sota (tipster) and Haru stand in Silent Study once the Library is clear */
-    return !!h.own; }
+    return true; /* v6568-staffroom: they live in their rooms once their base is clear and just talk until Sota's quest is done */ }
   /* v6568-hhicon (Erik t739u / t740u / t742u): one shared rule for every NPC who gives the quest to obtain the handheld. */
   var HH_GIVE = [
     { id: 'sota', qid: 'hh_q', name: 'Arai Sota', quest: 'A Game in the Staff Room',
-      open: function (h) { try { return !!(typeof beaten === 'function' && beaten('mb_lib') && !(h.beat && h.beat.sota)); } catch (e) { return false; } } }
+      open: function (h) { try { return !!(typeof beaten === 'function' && beaten('mb_lib') && !h.taught && (!h.tip || h.own)); } catch (e) { return false; } } /* v6568-staffroom: gold ! before the quest, gold ? once the handheld comes back */ }
   ];
   function hhGive(id) { for (var i = 0; i < HH_GIVE.length; i++) if (HH_GIVE[i].id === id) return HH_GIVE[i]; return null; }
   function hhGiveOpen(id) { var G = hhGive(id); if (!G) return false; try { return !!G.open(hhS()); } catch (e) { return false; } }
   function hhPaintMarks() { (W.hhS || []).forEach(function (q) { if (!q || !q.s || !q.s.el) return; var open = hhGiveOpen(q.id), m = q.s.el.querySelector('.qmark.hhq');
     if (!open) { if (m) m.remove(); return; }
     if (!m) { m = document.createElement('i'); m.className = 'qmark hhq'; m.setAttribute('aria-hidden', 'true'); q.s.el.appendChild(m); }
-    m.textContent = '!'; }); }
-  function hhMarked(id) { var h = hhS(); if (!h.own) return false; /* v6568-hhicon (and v6567-hh pt666u): gold ring stays after the first win and when broke */ if (hhGiveOpen(id)) return false; if (id === 'glitch') return hhFive() >= 5; return true; }
+    m.textContent = hhS().own ? '?' : '!'; }); }
+  function hhMarked(id) { var h = hhS(); if (!h.own || !h.taught) return false; /* v6568-staffroom t919u: no gold rings until Sota teaches the game */ /* v6568-hhicon (and v6567-hh pt666u): gold ring stays after the first win and when broke */ if (hhGiveOpen(id)) return false; if (id === 'glitch') return hhFive() >= 5; return true; }
   function hhClearOther(I) {
     /* drop challenger sprites/records that do not belong in this room so a leftover Talk tag or figure cannot follow you */
     W.hhS = (W.hhS || []).filter(function (q) {
@@ -472,31 +485,57 @@
       });
     } catch (e) {}
   }
-  function hhSpawn() { var I = W.inside; hhClearOther(I); if (!I) return; var D = INT[I.id]; if (!D || !D.dg) return;
+  var HH_ROOMS = { hstaff: 1, c1a: 1, c1b: 1, cmus: 1, train: 1 }; /* v6568-staffroom: non-dungeon rooms that hold challengers */
+  function hhSpawn() { var I = W.inside; hhClearOther(I); if (!I) return; var D = INT[I.id]; if (!D || !(D.dg || HH_ROOMS[I.id])) return;
     if (W.cut || W.intBul) return;
     HH_ORDER.concat(HH_ORDER2).forEach(function (id) { var C = HH_CH[id]; if (C.id !== I.id || !hhSpawnable(id)) return; if (W.hhS.some(function (q) { return q.id === id; })) return;
       var at, talk, R = null, s;
       if (C.ch === 2) { s = hhC2Sprite(id); if (!s) return; W.hhS.push({ id: id, s: s, talk: C.talk.slice(), th: C.th }); hhEv('spawn:' + id); return; }
-      if (C.lib) { R = LIBG[C.room]; var q = LSHP[C.lib]; at = lw(R, q.at); talk = lw(R, q.talk); } else { at = C.at.slice(); talk = [C.at[0], C.at[1] + 44]; }
+      if (C.lib) { R = LIBG[C.room]; var q = LSHP[C.lib]; at = lw(R, q.at); talk = lw(R, q.talk); } else { at = C.at.slice(); talk = C.tk ? C.tk.slice() : [C.at[0], C.at[1] + 44]; }
       if (C.seat) { s = intSprite(C.art, SPH, 'ldaze'); s.el.classList.add('hhstu'); s.x = at[0]; s.y = at[1]; place(s, 0); celLoop(s, C.seat[0], C.seat[1], { ms: 420 }); }
       else { s = stuSprite0(C.npc, 1); if (!s) return; s.el.classList.add('hhstu'); s.x = at[0]; s.y = at[1]; place(s, 0); waddle(s, 0, C.fa || 0); }
       s.el.dataset.hh = id; if (id === 'glitch') { s.el.classList.add('hhglitch'); talk = [at[0] + 56, at[1] + 20]; }
       W.hhS.push({ id: id, s: s, talk: talk, th: C.seat ? 84 : 96 }); hhEv('spawn:' + id); }); try { hhPaintMarks(); } catch (eP) {} }
   function hhTags() { var I = W.inside; if (!I || !W.hhS || !W.hhS.length) return []; return W.hhS.filter(function (q) { return q.s.el && q.s.el.parentNode && HH_CH[q.id].id === I.id; }).map(function (q) { var open = hhGiveOpen(q.id), mk = !open && hhMarked(q.id);
       return { key: I.id + ':hh:' + q.id, lab: 'Talk', x: q.s.x, y: q.s.y - q.th, below: false, ax: q.talk[0], ay: q.talk[1], R: HH_CH[q.id].ch === 2 ? 84 : 78 /* v6568-hhch2: live town-NPC size */, vm: false, cls: mk ? ' vs' : (open ? ' hhq' : ''), hhIcon: mk, hhQuest: open, fn: function () { hhTalk(q.id, q); } }; }); }
-  function hhSig() { var h = SAVE.hh, n = (W.hhS || []).length; return ':hh' + (h && h.own ? 1 : 0) + (h && h.tip ? 1 : 0) + Object.keys((h && h.beat) || {}).join('') + n + (W.cut || W.intBul ? 'c' : ''); }
+  function hhSig() { var h = SAVE.hh, n = (W.hhS || []).length; return ':hh' + (h && h.own ? 1 : 0) + (h && h.tip ? 1 : 0) + (h && h.taught ? 't' : '') + Object.keys((h && h.beat) || {}).join('') + n + (W.cut || W.intBul ? 'c' : ''); }
   function hhFace(q) { if (!q || !q.s || HH_CH[q.id].seat || HH_CH[q.id].sit) return; try { waddle(q.s, 0, Math.atan2(W.ryo.y - q.s.y, W.ryo.x - q.s.x)); } catch (e) {} }
   function hhTalk(id, q) { try { hhGfindStash('talk'); } catch (eT) {} var h = hhS(), C = HH_CH[id]; hhEv('talk:' + id); hhFace(q); if (!h.met) h.met = {}; if (!h.met[id]) { h.met[id] = 1; save(); } /* v6568-challengers: met = talked to (Codex Challengers tab unlocks the entry) */
-    if (id === 'sota' && !h.own) {
-      if (!h.tip) { h.tip = 1; save(); W.dlg = true; scene(null, [['s_boy', 'Hey. You\u2019re the two who pulled the headphones off. Thanks. Really.', { mood: 'neutral' }],
-          ['s_boy', 'Mine got confiscated last week. The teachers keep them in a box in the Staff Room.', { mood: 'neutral' }],
-          ['s_boy', 'Staff Room\u2019s by the nurse. Get yours and play me. I\u2019m good.', { mood: 'neutral' }],
-          ['ryo', 'A fighting game. Fine. Don\u2019t cry when you lose.', { mood: 'neutral' }]], function () { W.dlg = false; hhEv('tip'); toast('Journal: A Game in the Staff Room'); tagsRebuild(); });
-        return; }
-      W.dlg = true; scene(null, [['s_boy', 'Staff Room, by the nurse. A box on the desks. Go on.', { mood: 'neutral' }]], function () { W.dlg = false; }); return; }
+    if (id === 'sota' && !h.taught) { hhSota(q); return; }
+    if (!C.ch && !h.taught) { hhChatOnly(id); return; } /* t919u: talk normally only until the quest is done */
     if (C.ch === 2 && C.pre1 && !h.c2['p1:' + id]) { h.c2['p1:' + id] = 1; save(); W.dlg = true; scene(null, C.pre1.map(function (l) { return [l[0], l[1], { mood: 'neutral' }]; }), function () { W.dlg = false; hhAsk(id); }); return; }
+    if (!C.ch && HH_CHAT[id] && !(id === 'glitch' && hhFive() < 5)) { var cl = hhPick('chat1:' + id, HH_CHAT[id]); W.dlg = true; scene(null, [[cl[0], cl[1], { mood: 'neutral' }]], function () { W.dlg = false; hhAsk(id); }); return; }
     if (id === 'glitch' && hhFive() < 5) { W.dlg = true; scene(null, [['glitch', 'Five names first. Then we\u2019ll talk.', { mood: 'neutral' }]], function () { W.dlg = false; }); return; }
     hhAsk(id); }
+  function hhChatOnly(id) { var L = HH_CHAT[id] || [[HH_CH[id].npc, 'Hey.']], cl = hhPick('chat0:' + id, L); W.dlg = true; scene(null, [[cl[0], cl[1], { mood: 'neutral' }]], function () { W.dlg = false; }); hhEv('chat0:' + id); }
+  /* ---------- v6568-staffroom (GGD-107): Arai Sota, the On-Call Room (FF8-style talk menu) ---------- */
+  var SOTA_L = {
+    open: [['s_boy', 'Psst. You hear the gym floors hum if you stand still? Everybody\u2019s talking about it.', { mood: 'neutral' }],
+      ['s_boy', 'Sorry. I get like that. You play Sh\u014dnen Showdown? I do. Constantly.', { mood: 'happy' }]],
+    again: [['s_boy', 'Back already? Gossip, or the game?', { mood: 'neutral' }]],
+    gossip: [[['s_boy', 'Okay, so\u2014the nurse circled her own name on the duty roster. Twice. Nobody else showed. And the teachers all took off after last bell. Tea\u2019s still warm, though. Weird, right?', { mood: 'neutral' }]],
+      [['s_boy', 'Mio counts the hums. Seven a minute. I timed it too. She\u2019s right, which is worse.', { mood: 'neutral' }]],
+      [['s_boy', 'The janitor leaves his key ring on the cart by the nurse\u2019s door. Every day. Same hook. Just saying.', { mood: 'neutral' }]]],
+    game: [['s_boy', 'I\u2019m hiding in here. Teachers grabbed my console last week. Confiscated. In a box. That one\u2019s locked in the duty desk, and the key went home with the teacher on call.', { mood: 'neutral' }],
+      ['s_boy', 'There\u2019s another one in the Staff Room building, on Staff Walk. The faculty office has a whole confiscation box. Don\u2019t just waltz in. That place is crawling with possessed guys. Be careful, okay?', { mood: 'neutral' }],
+      ['s_boy', 'Here. I swiped this off the janitor\u2019s key ring. Staff Room. Bring it back before he notices.', { mood: 'happy' }],
+      ['ryo', 'You stole a key for a video game.', { mood: 'neutral' }], ['s_boy', 'Borrowed. For a fighting game. Big difference.', { mood: 'happy' }]],
+    remind: [['s_boy', 'Staff Room building, on Staff Walk. You\u2019ve got the key. Faculty office, the box that says \u6ca1\u53ce.', { mood: 'neutral' }]],
+    back: [['s_boy', 'No way. You actually got one. A Kitsune BOY. With the cartridge in!', { mood: 'happy' }],
+      ['s_boy', 'Okay. Lesson one. Shake it awake, B A on the title. Pick a fighter. Left side moves, A hits, B guards.', { mood: 'neutral' }],
+      ['s_boy', 'Guard eats the hit. Then you punish. Fill the meter, and your SUPER goes off. That\u2019s it. That\u2019s the whole game. Everything else is reading people.', { mood: 'neutral' }],
+      ['s_boy', 'Everyone who plays has a gold ring on their chat bubble now. Find them. But first\u2014me. Quick match. Loser buys my soda.', { mood: 'happy' }]] };
+  function hhSota(q) { var h = hhS(); W.dlg = true;
+    if (h.own) { scene(null, SOTA_L.back, function () { h.taught = 1; save(); hhEv('taught'); try { if (typeof qBanner === 'function') qBanner('QUEST COMPLETE', 'A Game in the Staff Room', 'Gold-ringed chat bubbles are challengers now'); } catch (eB) {} tagsRebuild(); hhGo('sota'); }); return; }
+    scene(null, h.tip ? SOTA_L.again : SOTA_L.open, function () { hhSotaMenu(); }); }
+  function hhSotaMenu() { var h = hhS(); W.dlg = true; hhEv('sota:menu');
+    dialog('<b>Arai Sota</b><p class="q">' + (h.tip ? 'Gossip, or how to get in?' : 'Want the latest gossip, or should I tell you about the game?') + '</p>', [
+      ['Latest gossip', function () { var L = hhPick('sota:gossip', SOTA_L.gossip); W.dlg = true; scene(null, L, function () { hhSotaMenu(); }); }],
+      [h.tip ? 'About the Staff Room' : 'Tell me about the game', function () { W.dlg = true; if (h.tip) { scene(null, SOTA_L.remind, function () { hhSotaMenu(); }); return; } scene(null, SOTA_L.game, function () { hhQuestStart(); }); }, 'hot'],
+      ['Later', function () { W.dlg = false; hhEv('sota:bye'); }]], 's_boy', { choice: 1, name: 'Arai Sota' }); }
+  function hhQuestStart() { var h = hhS(); h.tip = 1; h.key = 1; save(); hhEv('tip'); hhEv('key'); AU.play('pickup', { gain: 0.8 });
+    try { if (typeof qBanner === 'function') qBanner('NEW QUEST', 'A Game in the Staff Room', 'Go to the Staff Room building on Staff Walk'); } catch (eB) {}
+    toast('Got: \ud83d\udd11 Staff Room Key'); W.dlg = false; tagsRebuild(); }
   function hhMoneyStrip(id) { var m = hhMoney(id), x = hhMax(id), d = document.createElement('div'); d.className = 'hhm' + (m ? '' : ' broke'); d.setAttribute('data-hhm', m + '/' + x);
     d.innerHTML = '<span class="n">' + HH_SHORT[id] + '\u2019s money</span><b>\u00a5' + m + '/\u00a5' + x + '</b><u style="width:' + Math.round(100 * m / Math.max(1, x)) + '%"></u>'; return d; }
   function hhDlgPlace(el, nm) { var d = document.getElementById('wdlg'); if (!d) return; var n = d.querySelector('.d3-nm, .d2-nm'); if (n && n.parentNode) n.parentNode.insertBefore(el, n.nextSibling); else { var l = d.querySelector('.d2-list'); if (l && l.parentNode) l.parentNode.insertBefore(el, l); } }
@@ -589,29 +628,28 @@
   INT.hall.spots.push({ id: 'sdoor', r: [1600, 70, 1690, 214], at: [1645, 246], face: 3 });
   TRANS.sdoor = 1; CLS_DOOR.sdoor = 'hstaff';
   CLS_OBJ.hstaff = [{ id: 'cbox', r: [640, 336, 712, 380], at: [676, 458], face: 3 }, { id: 'cab', r: [96, 176, 202, 250], at: [150, 268], face: 3 }, { id: 'tea', r: [736, 172, 882, 252], at: [808, 270], face: 3 }];
-  INT.hstaff = clsInt('hstaff', 'Staff Room', 'sdoor', [[96, 170, 204, 254], [736, 160, 884, 254], [204, 262, 420, 442], [514, 262, 730, 442], [96, 466, 300, 542], [128, 542, 264, 570], [750, 450, 854, 552], [846, 494, 902, 570]]);
+  INT.hstaff = clsInt('hstaff', 'On-Call Room', 'sdoor', [[96, 170, 204, 254], [736, 160, 884, 254], [204, 262, 420, 442], [514, 262, 730, 442], [96, 466, 300, 542], [128, 542, 264, 570], [750, 450, 854, 552], [846, 494, 902, 570]]);
   INT.hstaff.src = 'world/int_staff.webp'; INT.hstaff.stu = 1;
   TAGS_IN.hstaff = { chalk: 1, cbox: 1, cab: 1, tea: 1 }; OBJ.cbox = 1; OBJ.tea = 1;
   CLS_TXT.hstaff = 'The duty roster. Every name is crossed out except the nurse\u2019s, circled twice.';
-  CLS_LOOK.hstaff = { cab: 'Report cards, filed by class. One drawer is labelled \u201cHums?\u201d in red.', tea: 'A kettle and five mugs. One is still warm.', cbox: 'A box marked \u6ca1\u53ce. Confiscated. Comics, a yo-yo, somebody\u2019s phone charm.' };
+  CLS_LOOK.hstaff = { cab: 'Report cards, filed by class. One drawer is labelled \u201cHums?\u201d in red.', tea: 'A kettle and five mugs. One is still warm.', cbox: 'A box marked \u6ca1\u53ce, locked. Sota\u2019s handheld is in there. The key went home with the teacher on call.' }; /* v6568-staffroom */
   var HH_PATCH = { src: 'world/int_hall_sdoor.webp', box: [1594, 48, 176, 188] };
   function hhDoorSync() { var m = document.getElementById('wimap'); if (!m) return; var e = m.querySelector('.hhsdoor'), on = W.inside && W.inside.id === 'hall' && /int_hall\.webp/.test(INT.hall.src || '') && !INT.hall.tiles;
     if (!on) { if (e) e.style.display = 'none'; return; }
     if (!e) { e = document.createElement('i'); e.className = 'hhsdoor'; var b = HH_PATCH.box; e.style.cssText = 'position:absolute;left:' + b[0] + 'px;top:' + b[1] + 'px;width:' + b[2] + 'px;height:' + b[3] + 'px;background:url(' + HH_PATCH.src + '?v=' + BUILD + ') 0 0/100% 100% no-repeat;pointer-events:none;z-index:0'; m.insertBefore(e, m.firstChild); }
     e.style.display = 'block'; }
-  function hhBoxProp() { if (!W.inside || W.inside.id !== 'hstaff' || hhOwn()) return; var e = document.createElement('i'); e.className = 'wprop hhboy'; e.style.cssText = 'left:663px;top:330px;width:28px;height:20px;background-image:url(world/hh_boy.webp?v=' + BUILD + ');z-index:' + (100 + 352); (layer || document.getElementById('wisp')).appendChild(e); W.ints.push({ el: e, x: 677, y: 352 }); }
-  function hhPickup() { var h = hhS(); h.own = 1; h.tip = 1; save(); var p = document.querySelector('.hhboy'); if (p) p.remove(); AU.play('pickup', { gain: 0.8 }); hhEv('pickup');
+  function hhBoxProp() { return; /* v6568-staffroom: the prize lies on the annex faculty office box (sr.js srPop) */ if (!W.inside || W.inside.id !== 'hstaff' || hhOwn()) return; var e = document.createElement('i'); e.className = 'wprop hhboy'; e.style.cssText = 'left:663px;top:330px;width:28px;height:20px;background-image:url(world/hh_boy.webp?v=' + BUILD + ');z-index:' + (100 + 352); (layer || document.getElementById('wisp')).appendChild(e); W.ints.push({ el: e, x: 677, y: 352 }); }
+  function hhPickup() { var h = hhS(); h.own = 1; h.tip = 1; h.key = 1; h.ann = 1; save(); var p = document.querySelector('.hhboy'); if (p) p.remove(); AU.play('pickup', { gain: 0.8 }); hhEv('pickup');
     W.dlg = true; scene(null, [['', '<p class="dim">Under a confiscated yo-yo: a cream handheld, KITSUNE BOY on the front. A Sh\u014dnen Showdown cartridge is still in it.</p>'],
-      ['aoi', 'Sota said play him. I think he meant borrow it.', { mood: 'neutral' }], ['ryo', 'Borrow. Sure.', { mood: 'neutral' }],
-      ['', '<p class="dim">New: Menu \u203a More \u203a Handheld. Gold-ringed Talk bubbles are challengers.</p>']], function () { W.dlg = false; tagsRebuild(); toast('Got the Kitsune BOY'); }); }
+      ['ryo', 'Sota\u2019s going to lose his mind.', { mood: 'neutral' }], ['aoi', 'Take it to him in the On-Call Room. Then we get out of here.', { mood: 'neutral' }]], function () { W.dlg = false; tagsRebuild(); toast('Got: Kitsune BOY handheld'); }); } /* v6568-staffroom: the faculty office box (sr.js); the menu + challengers open when Sota teaches you */
 
   /* ======================= hooks ======================= */
   var hhIntGo0 = intGo; intGo = function (id, o) { var r = hhIntGo0.apply(this, arguments); try { hhDoorSync(); hhBoxProp(); hhSpawn(); hhRegHook(); tagsBuild(); } catch (e) { hhEv('err:go:' + (e && e.message)); } return r; };
   var hhIntAct0 = intAct; intAct = function (a) { var I = W.inside;
     if (I && I.id === 'hall' && a === 'sdoor' && !beaten('mb_lib')) { hhEv('sdoor:locked'); W.dlg = true; scene(null, [['', '<p class="dim">' + HALL_TXT.d5 + '</p>']], function () { W.dlg = false; }); return; }
-    if (I && I.id === 'hstaff' && a === 'cbox' && !hhOwn()) { hhPickup(); return; }
     return hhIntAct0.apply(this, arguments); };
   var hhDg0 = dgTags; dgTags = function (id, D) { var o = hhDg0.apply(this, arguments) || []; try { if (!W.cut) { if (D && D.c2) hhSpawn(); /* v6568-hhch2: a town room may finish its entry scene after intGo */ o = o.concat(hhTags()); } } catch (e) {} return o; };
+  var hhTD0 = tagDefs; tagDefs = function () { var o = hhTD0.apply(this, arguments) || []; try { var I = W.inside; if (I && INT[I.id] && !INT[I.id].dg && HH_ROOMS[I.id] && !W.cut && !W.intBul) o = o.concat(hhTags()); } catch (e) {} return o; }; /* v6568-staffroom */
   var hhSig0 = tagSig; tagSig = function () { return hhSig0.apply(this, arguments) + hhSig(); };
   var hhBuild0 = tagsBuild; tagsBuild = function () {
     try { if (!W.cut && !W.intBul) hhSpawn(); } catch (e) { hhEv('err:tags:' + (e && e.message)); }
@@ -620,7 +658,7 @@
       if (!t.hhIcon) return; t.el.classList.add('talk', 'vs'); var tb = t.el.querySelector('.tb'); if (tb && !tb.querySelector('.vsi')) { var i = document.createElement('i'); i.className = 'vsi'; i.innerHTML = HH_SVG; tb.appendChild(i); } }); } catch (e) {} return r; };
   /* menu: Menu > More > Handheld */
   PH_IC.hh = phSvg('<rect x="15" y="7" width="18" height="34" rx="3"/><rect x="18.5" y="11" width="11" height="10" rx="1"/><path d="M20 29h4M22 27v4"/><circle cx="28.5" cy="28" r="1.4"/><circle cx="26" cy="32" r="1.4"/>');
-  var hhHome0 = phHome; phHome = function () { var hs = hhHome0.apply(this, arguments); if (!hhOwn()) return hs; var b = '<button type="button" class="ph-m" data-a="go" data-s="hh">' + PH_IC.hh + 'Handheld</button>', k = hs.indexOf('</div><p class="ph-foot">'); return k < 0 ? hs : hs.slice(0, k) + b + hs.slice(k); };
+  var hhHome0 = phHome; phHome = function () { var hs = hhHome0.apply(this, arguments); if (!hhOwn() || !hhTaught()) return hs; /* v6568-staffroom: after Sota teaches you */ var b = '<button type="button" class="ph-m" data-a="go" data-s="hh">' + PH_IC.hh + 'Handheld</button>', k = hs.indexOf('</div><p class="ph-foot">'); return k < 0 ? hs : hs.slice(0, k) + b + hs.slice(k); };
   var hhTitle0 = phTitle; phTitle = function (tab) { return tab === 'hh' ? 'Handheld' : hhTitle0.apply(this, arguments); };
   var hhBody0 = phBody; phBody = function (tab) { return tab === 'hh' ? hhPane() : hhBody0.apply(this, arguments); };
   var hhClicks0 = phClicks; phClicks = function (o, tab) { hhClicks0.apply(this, arguments); if (tab !== 'hh') return;
@@ -659,14 +697,26 @@
     }
     return x; }
   /* journal: the side quest + the lead */
-  function hhQSteps() { var h = hhS(); return [['Talk to Sota in the Library\u2019s Silent Study', !!h.tip], ['Find the handheld on a desk in the Staff Room (Nurse\u2019s Hallway)', !!h.own], ['Challenge Sota', !!h.beat.sota]]; }
-  var hhRows0 = sideRows; sideRows = function (mode) { var rows = hhRows0.apply(this, arguments) || []; try { var h = SAVE.hh || {}, on = beaten('mb_lib');
-      if (mode === 'active') { if (on && !(h.beat && h.beat.sota)) rows.push({ id: 'hh_q', kind: 'side', n: 'A Game in the Staff Room', st: 'on' }); if (h.tq) rows.push({ id: 'hh_tour', kind: 'side', n: 'The Arcade Tournament', st: 'on' }); /* v6568-hhch2: started by the Regular, never by Glitch */ }
-      else if (mode === 'done') { if (h.beat && h.beat.sota) rows.push({ id: 'hh_q', kind: 'side', n: 'A Game in the Staff Room', st: 'done' }); } } catch (e) {} return rows; };
-  var hhQD0 = questDetail; questDetail = function (id) { if (id === 'hh_q') { var st = hhQSteps(), done = st[2][1]; return { id: id, kind: 'side', n: 'A Game in the Staff Room', giver: 'Arai Sota', reward: 'The Kitsune BOY handheld', steps: st, prog: done ? 'Completed \u2014 the handheld is yours.' : '', loc: !st[0][1] ? 'Library \u00b7 Silent Study' : !st[1][1] ? 'Nurse\u2019s Hallway \u00b7 Staff Room' : 'Library \u00b7 Silent Study', story: 'Sota got his handheld confiscated. Yours is waiting in the Staff Room box.' }; }
+  function hhQSteps() { var h = hhS(); return [['Talk to Arai Sota in the On-Call Room (Nurse\u2019s Hallway)' + (h.key ? ' \u00b7 got the Staff Room Key' : ''), !!h.tip], ['Unlock the Staff Room building on Staff Walk with Sota\u2019s key', !!(h.own || h.ann)], ['Find the confiscation box in the faculty office', !!h.own], ['Bring the handheld back to Sota', !!h.taught]]; }
+  function hhQOn() { var h = SAVE.hh || {}; return !!(h.tip && !h.taught); }
+  var hhRows0 = sideRows; sideRows = function (mode) { var rows = hhRows0.apply(this, arguments) || []; try { var h = SAVE.hh || {};
+      if (mode === 'active') { if (hhQOn()) rows.push({ id: 'hh_q', kind: 'side', n: 'A Game in the Staff Room', st: 'on' }); if (h.tq) rows.push({ id: 'hh_tour', kind: 'side', n: 'The Arcade Tournament', st: 'on' }); /* v6568-hhch2: started by the Regular, never by Glitch */ }
+      else if (mode === 'done') { if (h.taught) rows.push({ id: 'hh_q', kind: 'side', n: 'A Game in the Staff Room', st: 'done' }); } } catch (e) {} return rows; };
+  /* v6568-staffroom (GGD-107): the quest only exists once Sota gives it (h.tip). Steps / map pin follow the approved Journal mockup (review_journal). */
+  var hhQD0 = questDetail; questDetail = function (id) { if (id === 'hh_q') { var st = hhQSteps(), h = hhS(), done = !!h.taught, cur = 0; while (cur < st.length && st[cur][1]) cur++;
+      var loc = !st[0][1] || st[2][1] ? 'Nurse\u2019s Hallway \u00b7 On-Call Room' : 'Staff Walk \u00b7 Staff Room';
+      return { id: id, kind: 'side', n: 'A Game in the Staff Room', giver: 'Arai Sota', reward: 'The Kitsune BOY handheld', steps: st, prog: done ? 'Completed \u2014 the handheld is yours.' : ((h.key && !h.own ? 'Key item: \ud83d\udd11 Staff Room Key \u00b7 ' : '') + 'Step ' + (cur + 1) + ' / ' + st.length + ' \u2014 ' + st[Math.min(cur, st.length - 1)][0] + '.'), loc: loc,
+        story: 'Sota\u2019s handheld got confiscated. He swiped the janitor\u2019s Staff Room key so you can get the other one out of the faculty office confiscation box. The annex is full of possessed guys.', canTrack: !!(h.tip && !h.taught), off: (typeof qIsOff === 'function' && qIsOff('hh_q')), status: done ? 'done' : 'on' }; }
     if (id === 'hh_tour') { var h = hhS(); return { id: id, kind: 'side', n: 'The Arcade Tournament', giver: 'The Regular (Neon Game Center)', reward: 'A cheat code nobody has seen (rumor)', steps: [['Hear the tournament rumor from town regulars (' + hhC2Rum() + '/5)', hhC2Rum() >= 3], ['Ask the Regular at the Neon Game Center', !!h.tq], ['The tournament bracket \u2014 coming soon', false]], prog: 'Coming soon: the Regular is still putting the bracket together.', loc: 'Neon Game Center', story: 'Handhelds only, real players. Three regulars vouched for you.' }; }
     if (id === 'hh_lead') return { id: id, kind: 'side', n: 'Lead: The Arcade Tournament', giver: 'Glitch K\u014dno', reward: '', steps: [['Beat Glitch K\u014dno', true], ['Find the arcade tournament, later, on real cabinets', false]], prog: '', loc: 'Somewhere in town \u00b7 later', story: 'K\u014dno says real players settle it at an arcade tournament.' };
     return hhQD0.apply(this, arguments); };
+  if (typeof v640Live === 'function') { var hhLive0 = v640Live; v640Live = function (id) { if (id === 'hh_q') return hhQOn(); return hhLive0.apply(this, arguments); }; }
+  if (typeof v640Rows === 'function') { var hhV640 = v640Rows; v640Rows = function (done) { var rows = []; try { rows = hhV640.apply(this, arguments) || []; } catch (e) { rows = []; }
+    try { var h = SAVE.hh || {}; if (!rows.some(function (r) { return r && r.id === 'hh_q'; })) { if (done) { if (h.taught) rows.push({ id: 'hh_q', kind: 'side', n: 'A Game in the Staff Room' }); } else if (hhQOn()) rows.push({ id: 'hh_q', kind: 'side', n: 'A Game in the Staff Room' }); } } catch (e2) {} return rows; }; }
+  if (typeof questTargets === 'function') { var hhQT0 = questTargets; questTargets = function (all) { var out = []; try { out = hhQT0.apply(this, arguments) || []; } catch (e) { out = []; }
+    try { var h = SAVE.hh || {}; if (hhQOn() && !(typeof c2On === 'function' && c2On()) && (all || !(typeof qIsOff === 'function' && qIsOff('hh_q'))) && !out.some(function (t) { return t.qid === 'hh_q'; })) {
+      if (!h.own) { var pl = (typeof qtPlace === 'function' && qtPlace('staff')) || { x: 2130, y: 2220 }; out.push({ qid: 'hh_q', kind: 'side', lab: 'Staff Room', x: pl.x + 60, y: (pl.y || 2220) - 40, loc: 'Staff Walk \u00b7 Staff Room', rooms: [] }); }
+      else { var np = (typeof qtPlace === 'function' && qtPlace('infirmary')) || { x: 2730, y: 3540 }; out.push({ qid: 'hh_q', kind: 'side', lab: 'Sota', x: np.x, y: np.y - 70, loc: 'Nurse\u2019s Hallway \u00b7 On-Call Room', rooms: ['hall', 'hstaff'] }); } } } catch (e2) {} return out; }; }
 
   /* ======================= v6567-hh: yen pop-up (Erik pt666u) =======================
    * A floating gold +\u00a5N (red \u2212\u00a5N when it drops) beside the \u00a5 counter, the same component as the HP +N (.wvitflo). Event-driven: it rides the
@@ -691,7 +741,7 @@
     var n = SAVE.items | 0, d = n - YEN.n; if (!d) return; if (document.getElementById('j6hh')) return; /* handheld open: the change waits until it closes */
     var wp = document.getElementById('wpause'); YEN.n = n; if (!W.on || (wp && /\bon\b/.test(wp.className))) return; var shown = YEN.tw ? YEN.tw.cur : n - d; yenFloat(d); yenTick(shown, n); }
   var hhHud0 = hud; hud = function () { var r = hhHud0.apply(this, arguments); try { yenSync(); yenShow(); } catch (e) {} return r; };
-  root.FFF_HH = { yen: { sync: yenSync, float: yenFloat, tick: yenTick, st: YEN }, zone: hhZone, HHC: HHC, S: hhS, purse: { max: hhMax, money: hhMoney, betMax: hhBetMax, settle: hhSettle, PURSE: HH_PURSE, CAP: HH_CAP, NEXT: function () { return HH_PURSE_NEXT; }, lines: HH_BETQ }, bet: hhBetAsk, play: hhPlay, practice: hhPractice, cur: function () { return HHP; }, CH: HH_CH, ORDER: HH_ORDER, ORDER2: HH_ORDER2, RUMOR: HH_RUMOR, rum: hhC2Rum, boost: hhBoost, starV: hhStarV, STAR_MAX: HH_STAR_MAX, regHook: hhRegHook, tourney: hhTourney, chat: hhChat, reward: hhReward, afterScene: hhAfter, spawnable: hhSpawnable, rivN: hhRivN, spawn: hhSpawn, clear: hhClearOther, tags: hhTags, talk: function (id) { var q = (W.hhS || []).filter(function (r) { return r.id === id; })[0]; hhTalk(id, q); }, ask: hhAsk, go: hhGo, pickup: hhPickup, stars: hhStars, banter: function () { return HH_BANTER; }, path: hhPath, walkUp: hhWalkUp, after: hhAfterLines, afterWin: hhAfter, mid: hhMidLines, five: hhFive, pane: hhPane, fig: hhFigUrl, rebuild: function () { tagsBuild(); }, give: { list: HH_GIVE, of: hhGive, open: hhGiveOpen, paint: hhPaintMarks, marked: hhMarked }, CHEATS: HH_CHEATS, cheatCard: hhCheatCard, cart: hhCart, tell: function (g, F, t, opt) { var T = root.FFF_CHEATS && root.FFF_CHEATS.tell; return T ? T(g, F, t, opt) : null; } };
+  root.FFF_HH = { yen: { sync: yenSync, float: yenFloat, tick: yenTick, st: YEN }, zone: hhZone, HHC: HHC, S: hhS, purse: { max: hhMax, money: hhMoney, betMax: hhBetMax, settle: hhSettle, PURSE: HH_PURSE, CAP: HH_CAP, NEXT: function () { return HH_PURSE_NEXT; }, lines: HH_BETQ }, bet: hhBetAsk, play: hhPlay, practice: hhPractice, cur: function () { return HHP; }, CH: HH_CH, ORDER: HH_ORDER, ORDER2: HH_ORDER2, RUMOR: HH_RUMOR, rum: hhC2Rum, boost: hhBoost, starV: hhStarV, STAR_MAX: HH_STAR_MAX, regHook: hhRegHook, tourney: hhTourney, chat: hhChat, reward: hhReward, afterScene: hhAfter, spawnable: hhSpawnable, taught: hhTaught, sota: { L: SOTA_L, talk: function () { hhSota(); }, menu: hhSotaMenu, start: hhQuestStart }, CHAT: HH_CHAT, rivN: hhRivN, spawn: hhSpawn, clear: hhClearOther, tags: hhTags, talk: function (id) { var q = (W.hhS || []).filter(function (r) { return r.id === id; })[0]; hhTalk(id, q); }, ask: hhAsk, go: hhGo, pickup: hhPickup, stars: hhStars, banter: function () { return HH_BANTER; }, path: hhPath, walkUp: hhWalkUp, after: hhAfterLines, afterWin: hhAfter, mid: hhMidLines, five: hhFive, pane: hhPane, fig: hhFigUrl, rebuild: function () { tagsBuild(); }, give: { list: HH_GIVE, of: hhGive, open: hhGiveOpen, paint: hhPaintMarks, marked: hhMarked }, CHEATS: HH_CHEATS, cheatCard: hhCheatCard, cart: hhCart, tell: function (g, F, t, opt) { var T = root.FFF_CHEATS && root.FFF_CHEATS.tell; return T ? T(g, F, t, opt) : null; } };
   root.FFF_CHEATS = root.FFF_CHEATS || {};
   root.FFF_CHEATS.CHEATS = HH_CHEATS;
   root.FFF_CHEATS.hhCheatCard = hhCheatCard;
