@@ -12,8 +12,8 @@ No bump, no push.
 - [x] Flip tip line (NAILS_NEXT bat/dep)
 - [x] crew smoke hook on lean posts (zones west/door, i==0)
 - [x] quest chain live check: west w1->w2->clash, hotel 6 posts->desk, wall->paintFin, waga w1->w2->clash, lookouts 3->corner won
-- [x] test_stealth.py 101/101 PASS; verify_wired PASS (re-run after lookout move); ch_smoke pending re-run after lookout move
-- [ ] 4x perf vs live 2e63b0c
+- [x] test_stealth.py 101/101 PASS; verify_wired PASS; ch_smoke PASS (re-run after lookout move)
+- [ ] 4x perf vs live 2e63b0c (running; live walks already in /tmp/perf_stealth.txt)
 - [ ] media to /workspace/v6568/review_stealth
 ## Notes
 - sk.js gotcha: every top-level wrapper var needs a unique name (st0 clash made c2v2Street call ambStrike).
