@@ -123,14 +123,17 @@ async def sec_hint():
     async with h.Game(out=OUT) as g:
         await boot(g, ST['cold'], 1890, 1060, foe='normal')
         await g.ev("window.__say=[]; var d=document.getElementById('wdlg'); new MutationObserver(function(){ var t=(d.textContent||'').trim(); if(t && window.__say[window.__say.length-1]!==t) window.__say.push(t) }).observe(d,{childList:true,subtree:true,characterData:true}); 1")
+        CM = []
+        await g.ev("window.__cm=[]; new MutationObserver(function(){ var b=document.getElementById('wcomment'); var t=b&&b.innerText; if(t&&window.__cm[window.__cm.length-1]!==t) window.__cm.push(t) }).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true}); 1")
         for i in range(3):
             print('HINTGUESTS pre', i, await g.ev("[].map.call(document.querySelectorAll('[data-npc^=npc_]'),function(e){return e.dataset.npc}).join()"))
             r = await one_fight(g, '/^nq_c\\d$/', 'tap'); print('HINTGUESTS post', i, await g.ev("[].map.call(document.querySelectorAll('[data-npc^=npc_]'),function(e){return e.dataset.npc}).join()")); await g.adv(30); await g.wait(1500); await g.adv(30); await g.wait(2000); await g.adv(20)
             print('HINTFIGHT', i, r and r['n'], r and r['ctx'].get('dgk'))
             print('HINTSTATE', i, await g.ev("JSON.stringify([FFF_NQ.stg('cold'), (W.dgF||[]).filter(function(o){return /^nq_c/.test(o.crew)}).map(function(o){return o.key})])"))
             for k in range(8 if i < 2 else 30):
-                await g.adv(10); await g.wait(500)
-                if i == 2 and 'clerk is still inside' in ' '.join(await g.ev("window.__say")): break
+                await g.adv(10); await g.wait(300)
+                CM[:] = await g.ev("window.__cm")
+                if i == 2 and 'clerk is still inside' in ' '.join(CM).replace('\u2019', "'"): break
         print('HINTEVS', await g.ev("JSON.stringify(window.__evs.filter(function(e){return /nq:thx|nq:st|err/.test(e)}).slice(-14))"))
         _t = ' '.join(await g.ev("window.__say")).replace('\u2060','')
         print('HINTTHANKS', [k for k in ['just wanted my key','door fee','tell the desk','more of them down','One more crew left','clerk is still'] if k in _t])
@@ -142,7 +145,7 @@ async def sec_hint():
         txt = ' '.join(say).replace('\u2019', "'")
         ok('hint: the last freed woman sends Ryo into the hotel (clerk / front desk) (%d lines)' % len(say), 'clerk is still in there' in txt and 'go in and check' in txt, txt[-500:])
         ok('hint: earlier guests point at the next crew and tell the player the guards watch the street', 'watching the street' in txt, txt[:300])
-        ok('hint: Aoi names the clerk inside', 'clerk is still inside' in txt, txt[-300:])
+        ok('hint: Aoi names the clerk inside (comment bubble)', 'clerk is still inside' in ' '.join(CM).replace('\u2019', "'"), CM[-3:])
         mk = await g.ev("(function(){ var t=FFF_NQ.tgt?FFF_NQ.tgt():null; return t&&[t.lab,t.x,t.y] })()")
         ok('hint: the quest marker points at the Kitsune Hotel door (%s)' % mk, mk and mk[0] == 'Kitsune Hotel' and abs(mk[1] - 1890) < 5, mk)
         await g.shot('hint_after', hush=False)
