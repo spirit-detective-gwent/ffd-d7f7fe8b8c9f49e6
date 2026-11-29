@@ -71,6 +71,11 @@
 #wtags .wtag.talk.vs span.tb::after{border-top-color:#f2b632;filter:drop-shadow(0 1.5px 0 #3a2600)}
 #wtags .wtag.talk.vs span.tb .vsi{position:absolute;right:-10px;top:-10px;width:18px;height:18px;border-radius:50%;background:#f2b632;box-shadow:0 0 0 1.5px #3a2600;display:flex;align-items:center;justify-content:center;color:#2a1c00;font:900 9px/1 system-ui}
 #wtags .wtag.talk.vs span.tb .vsi svg{width:12px;height:12px}
+/* v6568-hhicon: gold obtain-handheld quest ! on the giver's sprite (same bob as .qmark / .qmark.sqw).
+ * The Talk tag keeps its live hit size; the chat bubble is removed while the quest is open so the two icons never stack. */
+.qmark.hhq{color:#f2b632!important;text-shadow:0 0 6px #000,0 1px 0 #3a2600;font-size:22px}
+.hhstu.hhseat .qmark.hhq{top:-12px}
+#wtags .wtag.hhq span.tb,#wtags .wtag.hhq span.tb::after,#wtags .wtag.hhq .vsi{display:none!important}
 
 .hh-lcd .hhfig{flex:0 0 auto;width:72px;height:118px;object-fit:cover;object-position:50% 0;image-rendering:pixelated;display:block}
 .hh-lcd .hhside{flex:1 1 auto;min-width:0;padding:7px 6px 5px 10px;display:flex;flex-direction:column;position:static}

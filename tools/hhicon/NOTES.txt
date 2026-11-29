@@ -1,0 +1,64 @@
+# v6568-hhicon — obtain-handheld quest icon rule (GGD, Erik t739u / t740u / t742u)
+
+Branch: `v6568-hhicon` off origin/main (`2e63b0c`, live v6.5.66). Not bumped, not pushed, not published.
+
+## What changed
+
+One shared rule in `tools/hh/hh.js` (`HH_GIVE`), not per-NPC patches:
+
+- While an obtain-the-handheld quest is open, that giver shows ONLY a gold `!` (`.qmark.hhq` on the sprite, same bob as the white side-quest mark, color `#f2b632` to match the challenger gold). The Talk chat bubble is removed. The tag keeps the live Talk hit size (`R: 78`).
+- After that quest is finished, the gold-border chat icon (`.wtag.talk.vs` + handheld badge) returns if they can be challenged.
+- Every handheld challenger always keeps the gold-border chat icon, including after a first win and when their purse is 0. Live `hhMarked` dropped the gold ring once `h.beat[id]` was set (which is also when "broke" rematches start); that check is gone, and money is never consulted.
+- The two icons are never shown together.
+
+Sources: `tools/hh/hh.js`, `tools/hh/hh.css`. Injected into `index.html` with `tools/hh/inject.py`. Two assertions in `tools/hh/hh_test.py` were updated to match the new Sota icon states. New test: `tools/hhicon/test_hhicon.py`.
+
+Haru (Taniguchi Haru, cafeteria staff room) is a challenger, not a quest giver (Erik t742u). This branch does not move him.
+
+## Quest givers this rule covers
+
+The gold quest marker is only for NPCs who give the quest to *obtain* the handheld / Game Boy. `HH_GIVE` is the only list to extend.
+
+Covered on this branch:
+
+1. **Arai Sota** (Library · Silent Study, `sota`) — journal quest `hh_q` "A Game in the Staff Room". Open once the Library is cleared (`beaten('mb_lib')`) until you beat Sota (`h.beat.sota`). That includes: first visit (no tip yet), after the tip, and after you pick up the handheld but have not yet won the challenge.
+
+Not covered (and should not get this gold obtain-quest marker):
+
+- Challengers: **Ueda Rin**, **Fujii Kaito**, **Taniguchi Haru**, **Sakai Yuto**, **Glitch Kōno**. They always get the gold-border chat icon once they can be challenged (Haru included).
+- There is no second obtain-handheld giver on origin/main / v6.5.66, and none in later unpublished handheld work known at the time of this branch. In `v6568-hhch2` / `v6568-hhsp`, the Regular at the Neon Game Center starts "The Arcade Tournament" (`hh_tour`) — that is a different quest, not obtain-the-handheld — and the Ch2 shop customers (Mayu, Gen, Kōji, Dash, Hayami) are challengers. If a later chapter adds another obtain-handheld giver, add one object to `HH_GIVE`.
+
+## Tests
+
+`tools/hhicon/test_hhicon.py` — 21/21 PASS (`--label after`), 0 page errors.
+
+Coverage: fresh run, quest in progress (tipped; owned but not beaten), quest complete, broke Sota + broke Rin (purse 0 and already beaten), save/reload mid-quest, save/reload after complete, NG+ (fresh `SAVE.hh`, library still clear). Also checks `HH_GIVE` lists only Sota, hit area `R === 78`, and never both icons.
+
+`--label before` recorded live behavior on the uninjected tree (plain Talk bubble until you own the handheld; gold chat on Sota and Rin after own; gold drops to a plain bubble after the first win).
+
+`verify_wired.py` against this worktree: PASS (every checked speaker has a painted portrait; no missing files).
+
+## Perf vs live (Silent Study, `dl_ante`)
+
+Same playwright probe, ~4s samples, 1x and 4x CPU throttle.
+
+|        | 1x fps (low1) | 1x busy | 4x fps (low1) | 4x busy |
+|--------|---------------|---------|---------------|---------|
+| live   | 60.0 (59.5)   | 3.8%    | 60.1 (59.5)   | 9.6%    |
+| after  | 60.0 (59.5)   | 3.1%    | 60.1 (59.5)   | 8.7%    |
+
+Rooms gate 55+ met. Heat at 4x: −0.9 vs live (under the +5 cap). No new always-running loops; paint runs inside the existing `tagsBuild` hook.
+
+## Review media (held for the batch)
+
+`/workspace/v6568/review_hhicon/` — `before_*` / `after_*` full frames and zooms for fresh, progress (tip and own), complete, broke Sota+Rin, reload, and NG+.
+
+## Merge-conflict risks
+
+- `tools/hh/hh.js` (`hhMarked`, `hhTags`, `tagsBuild` wrapper, `FFF_HH` export, end of `hhSpawn`, seated `hhseat` class) will overlap `v6567-hh`, `v6568-hhsp`, and `v6568-hhch2`. Those already changed `hhMarked` to keep the gold ring after a first win (same outcome as here) and extended tags/spawn for Ch2. When merging: keep `HH_GIVE` + `hhGiveOpen` exclusion + `hhPaintMarks` + the `hhQuest` branch in the `tagsBuild` wrapper; keep their Ch2 spawn/tag sizes and exports.
+- `tools/hh/hh.css` is append-only after the existing `.vsi svg` rule — low risk.
+- `tools/hh/hh_test.py` has two assertion updates that will conflict if hhsp/hhch2 rewrote the same lines.
+- `v6568-hhplace` moves challenger rooms only; icon logic is localized and should merge cleanly if that branch does not rewrite `hhTags` / `hhMarked`.
+- Re-run `python3 tools/hh/inject.py` after any hh.js/css merge.
+
+Version still `v6566` / visible "v6.5.66". Do not publish without Erik's OK.
