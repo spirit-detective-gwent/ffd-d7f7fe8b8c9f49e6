@@ -6,7 +6,8 @@
  *      2. fight(): any Ch2 gang fight (not a boss, spar, lesson or Club Kitsune fight, named lieutenants are never touched) whose group is not N men
  *         is cut to N (extra men who are on the street stay there for the next fight; scripted stand-in men are dropped) or, for a crew / event of 2+,
  *         filled to N (a 2-man crew on Strongest = 3). The round-3 "join in" extra is dropped: the count is exactly N;
- *      3. the guard crews (hotel door, west wall) field 1 guard on Normal (crewSync in the NQ module pre-marks the absent second guard as down).
+ *      3. post counts stay the same (hotel door / west wall still field both guards on Normal).
+ *         HA.n() is pull size only. Do not pre-mark the second guard down in NQ.crewSync.
  *  - Ambush (hotel door / west wall guards): a hit from behind (outside the guard's notice cone, the existing ambSide test) also gives the free first
  *    turn ("Drop on them"); the guards turn from the front (FFF_HP turnTick) and never pull each other; Aoi says it once (replaces the "walk up to take it" line there).
  *  - Kaneda's door trio (Erik t803u): an engagement of the doorman + 2 guards is never trimmed (a named lieutenant is in the group, so the count rule does not touch it: both
@@ -19,7 +20,15 @@
   var HA = root.FFF_HA = { v: 1, trimmed: 0, padded: 0, last: null, back: null };
   function town() { try { return typeof chN === 'function' && chN() === 2 && typeof c2Room === 'function' && c2Room() === 'town'; } catch (e) { return false; } }
   function foeKey() { var u = root.FFF_UI; return (u && u.ST && u.ST.set && u.ST.set.foeStr) || 'normal'; }
-  HA.n = function () { var k = foeKey(); return k === 'max' ? 3 : k === 'strong' ? 2 : 1; };
+  HA.n = function () { if (HA._keepPosts) return 2; var k = foeKey(); return k === 'max' ? 3 : k === 'strong' ? 2 : 1; };
+  /* NQ.crewSync used HA.n()<=1 to pre-mark nq_c*_1 / nq_p*_1 down, shrinking the crew.
+   * During crewSync only, report at least 2 so both guards stay on the street. Pull size is unchanged. */
+  function hookCrewSync() {
+    var N = root.FFF_NQ; if (!N || typeof N.crewSync !== 'function' || N.crewSync._haKeep) return !!N && !!(N.crewSync && N.crewSync._haKeep);
+    var cs0 = N.crewSync;
+    N.crewSync = function () { HA._keepPosts = 1; try { return cs0.apply(this, arguments); } finally { HA._keepPosts = 0; } };
+    N.crewSync._haKeep = 1; ev('world:ha:keepposts'); return true; }
+  hookCrewSync();
   HA.fit = function (ids) { ids = (ids || []).slice(); var n = HA.n(); if (!ids.length) return ids; if (ids.length > n) return ids.slice(0, n); while (ids.length < n) ids.push(ids[ids.length - 1]); return ids; };
   /* the scripted gang fights this rule covers: Ch2 world fights of plain gang men only (a named lieutenant / boss in the group = untouched) */
   var NOCTX = ['c2spar', 'matspar', 'c2lesson', 'c2boss', 'c2lm', 'c2sparr'];
@@ -65,7 +74,7 @@
   /* ---- the lone Kitsune-no-Yu door guard stays out of sight during the wall / door quests: he is inside with Kaneda until the door scene brings all three out ---- */
   var gAcc = 0, fr0 = typeof c2Frame === 'function' ? c2Frame : null;
   if (fr0) c2Frame = function (dt) { var r = fr0.apply(this, arguments);
-    try { gAcc += dt || 0; if (gAcc >= 1) { gAcc = 0; if (town() && W.c2baseGuards && W.c2baseGuards.sento && W.c2baseGuards.sento.el) { var S = c2S(), q = S.q || {}, e = S.e || {};
+    try { hookCrewSync(); gAcc += dt || 0; if (gAcc >= 1) { gAcc = 0; if (town() && W.c2baseGuards && W.c2baseGuards.sento && W.c2baseGuards.sento.el) { var S = c2S(), q = S.q || {}, e = S.e || {};
         var qa = function (id) { return q[id] != null && q[id] !== 9; };
         if ((qa('cq2_nq_paint') || qa('cq2_nq_door')) && !e.guardGone_sento && W.c2baseGuards.sento.el.style.visibility !== 'hidden') { W.c2baseGuards.sento.el.style.visibility = 'hidden'; ev('world:ha:guardhide'); } } } } catch (e) {}
     return r; };

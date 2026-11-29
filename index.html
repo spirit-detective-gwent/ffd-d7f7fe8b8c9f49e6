@@ -42430,8 +42430,7 @@ function camPan(to, o, done) {
   var NPC = { guests: [], clash: [], tags: [] };
   function crewSync() {
     if (!on() || !inTown()) return; var s = S(), want = CRW(), keys = want.map(function (c) { return c.k; });
-    /* v6.5.67 (Erik t781u / t783u): the guard crews (hotel door, west wall) field 1 guard on Normal; Stronger 2, Strongest 2 + a third in the fight (FFF_HA). The absent second guard counts as down so every flag count / quest chain stays as is. */
-    try { if (!(root.FFF_HA && root.FFF_HA.n && root.FFF_HA.n() > 1)) want.forEach(function (c) { if (/^nq_[cp]\d$/.test(c.k) && !s.f[c.k + '_0'] && !s.f[c.k + '_1']) s.f[c.k + '_1'] = 1; }); } catch (eHA) {}
+    /* v6.5.67: post counts stay the same; HA.n() is pull size only. Do not pre-mark the second hotel / wall guard down. */
     for (var j = C2CREW.length - 1; j >= 0; j--) if (/^nq_/.test(C2CREW[j].k) && keys.indexOf(C2CREW[j].k) < 0) C2CREW.splice(j, 1);
     want.forEach(function (c) { if (!C2CREW.some(function (x) { return x.k === c.k; })) C2CREW.push(c);
       c.ids.forEach(function (id, i) { var key = c.k + '_' + i; if (s.f[key] || (W.dgF || []).some(function (o) { return o.key === key; })) return; var f = g38tSpawn(c, id, i, key); f.c2v2 = 1; f.nq = 1; try { c2v2Street(c, f, i, 0); } catch (eS) {} if (c.face) try { f.s.flip = Math.cos(f.fa) < -0.1; waddle(f.s, 0, f.fa); } catch (eW) {} }); });
