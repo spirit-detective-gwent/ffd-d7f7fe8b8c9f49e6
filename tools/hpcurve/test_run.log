@@ -1,0 +1,108 @@
+PASS explicit tables per Difficulty (Weaker/Normal/Stronger/Strongest) match the report
+PASS Weaker ~0.65-0.7x, Stronger ~1.2x, Strongest ~1.4x of Normal, all even
+PASS table L5-L10 = Erik t807u
+PASS Kagero 74 / Ban rematch 72 (70-74)
+PASS C2V2 table no longer gives HP (c2v2Num toughHp undefined)
+PASS C2STAGE streets start at 5
+PASS real street engagement c2ev_H2W2_m_0 (2 men) resolves from the table
+PASS L5 lesson alley pair + round-3 join: [16, 16]
+PASS L5 lesson suit+hustler pair: [16, 16]
+PASS L5 Hustler twin pair (was 35): [16, 16]
+PASS L5 3-man group, no toughHp (was GROUP3_HP 6): [12, 12, 12]
+PASS L5 dg interior / clash 3-pack C2HP3 18: [12, 12, 12]
+PASS L5 C2V2 crew toughHp (old table): [16, 16]
+PASS L5 Wagashi s2_x 3 Riders: [12, 12, 12]
+PASS L5 Flip nq_x solo Hustler: [24]
+PASS L5 n13 cafe 3 Hustlers: [12, 12, 12]
+PASS L5 Kaneda door trio (HA hpFoes 44/10/10 overridden): [40, 12, 12]
+PASS L5 Black-Suit Bouncer: [40]
+PASS L5 Tetsu ck6 + Club Dealer join: [40]
+PASS L5 Hotel Kanzaki (toughHp 44): [40]
+PASS L5 Hotel hall suit pair: [16, 16]
+PASS L5 Masa + 2 Riders: [50, 12, 12]
+PASS L5 base boss Goda (mini): [50]
+PASS L5 High-Score Jin (gcback mini): [50]
+PASS L7 lesson alley pair + round-3 join: [20, 20]
+PASS L7 lesson suit+hustler pair: [20, 20]
+PASS L7 Hustler twin pair (was 35): [20, 20]
+PASS L7 3-man group, no toughHp (was GROUP3_HP 6): [16, 16, 16]
+PASS L7 dg interior / clash 3-pack C2HP3 18: [16, 16, 16]
+PASS L7 C2V2 crew toughHp (old table): [20, 20]
+PASS L7 Wagashi s2_x 3 Riders: [16, 16, 16]
+PASS L7 Flip nq_x solo Hustler: [28]
+PASS L7 n13 cafe 3 Hustlers: [16, 16, 16]
+PASS L7 Kaneda door trio (HA hpFoes 44/10/10 overridden): [48, 16, 16]
+PASS L7 Black-Suit Bouncer: [48]
+PASS L7 Tetsu ck6 + Club Dealer join: [48]
+PASS L7 Hotel Kanzaki (toughHp 44): [48]
+PASS L7 Hotel hall suit pair: [20, 20]
+PASS L7 Masa + 2 Riders: [58, 16, 16]
+PASS L7 base boss Goda (mini): [58]
+PASS L7 High-Score Jin (gcback mini): [58]
+PASS L9 door trio on weak: [38, 14, 14] == [38, 14, 14]
+PASS L9 solo on weak: 22 == 22
+PASS L9 door trio on normal: [56, 20, 20] == [56, 20, 20]
+PASS L9 solo on normal: 32 == 32
+PASS L9 door trio on strong: [68, 24, 24] == [68, 24, 24]
+PASS L9 solo on strong: 38 == 38
+PASS L9 door trio on max: [78, 28, 28] == [78, 28, 28]
+PASS L9 solo on max: 44 == 44
+PASS Kagero roof = 74: 74
+PASS Ban tower rematch = 72: 72
+PASS Ban lane (L5 Lt) = 40: 40
+PASS Ch1 fights not covered (GROUP3_HP 6 stays Ch1)
+PASS Ch2 spars not covered
+PASS bathhouse posts 7+6+4 = 17 (was 7 men; 8-12 added)
+PASS bases get 4-6 solo posts each (arcade/game/depot)
+PASS sento: posts spread apart (min 363px >= 250)
+PASS sento: neighbours do different things (['phone', 'music', 'phone', 'smoke', 'snack', 'music', 'smoke'])
+PASS sento: quiet zone 90,300 (boiler / altar / deck) empty
+PASS sentoU: posts spread apart (min 446px >= 250)
+PASS sentoU: neighbours do different things (['smoke', 'music', 'snack', 'phone', 'music', 'smoke'])
+PASS sentoK: posts spread apart (min 450px >= 250)
+PASS sentoK: neighbours do different things (['smoke', 'phone', 'snack', 'music'])
+PASS sentoK: quiet zone 2000,300 (boiler / altar / deck) empty
+PASS sentoK: quiet zone 90,300 (boiler / altar / deck) empty
+PASS arcade: posts spread apart (min 401px >= 250)
+PASS arcade: neighbours do different things (['smoke', 'phone', 'snack', 'music'])
+PASS game: posts spread apart (min 530px >= 250)
+PASS game: neighbours do different things (['phone', 'smoke', 'music', 'snack'])
+PASS depot: posts spread apart (min 361px >= 250)
+PASS depot: neighbours do different things (['smoke', 'phone', 'music', 'snack'])
+PASS all four poses used (smoke, phone, snack, music)
+PASS sento: 7/7 posts placed on walkable floor
+PASS sento: every post is its own group (solo, no pairs)
+PASS sento: room to get behind every man (no wall leaning)
+PASS sento: pose + cone drawn, L5, wakes by sight only
+shot /tmp/hpc/test_shots/posts_sento.png
+PASS sentoU: 6/6 posts placed on walkable floor
+PASS sentoU: every post is its own group (solo, no pairs)
+PASS sentoU: room to get behind every man (no wall leaning)
+PASS sentoU: pose + cone drawn, L5, wakes by sight only
+shot /tmp/hpc/test_shots/posts_sentoU.png
+PASS sentoK: 4/4 posts placed on walkable floor
+PASS sentoK: every post is its own group (solo, no pairs)
+PASS sentoK: room to get behind every man (no wall leaning)
+PASS sentoK: pose + cone drawn, L5, wakes by sight only
+shot /tmp/hpc/test_shots/posts_sentoK.png
+PASS game: 4/4 posts placed on walkable floor
+PASS game: every post is its own group (solo, no pairs)
+PASS game: room to get behind every man (no wall leaning)
+PASS game: pose + cone drawn, L5, wakes by sight only
+shot /tmp/hpc/test_shots/posts_game.png
+PASS depot: 4/4 posts placed on walkable floor
+PASS depot: every post is its own group (solo, no pairs)
+PASS depot: room to get behind every man (no wall leaning)
+PASS depot: pose + cone drawn, L5, wakes by sight only
+shot /tmp/hpc/test_shots/posts_depot.png
+PASS every Ch2 interior enemy (29 in 49 rooms) is on walkable ground and can reach the player
+PASS no orphaned enemy sprites after a re-pop (drawn but never move / fight)
+PASS no posed gang men that cannot be fought (the old sentoU laundry / storeroom pair)
+PASS seen from the front: that one man fights head-on (solo 24 at L5)
+PASS from behind: the ambush (ambSide back, ambStrike)
+PASS ambush fight is solo with the ambush HP cut ([['c2_hustler', 15, 24]])
+PASS posts glance round now and then (8 glances)
+PASS no page errors
+
+100/100 passed
+EXIT 0

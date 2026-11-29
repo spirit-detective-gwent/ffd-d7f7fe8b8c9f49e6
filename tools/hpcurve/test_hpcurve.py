@@ -179,7 +179,8 @@ async def main():
         else: chk('ambush ended in a knockout or a solo fight', await g.ev("!!(c2S().f.nq_u_0 || FFF_HPC.backs)"))
         await g.ev("W.ambOn=null; W.busy=false;"); await g.hush()
         await g.ev("(function(){W.ambOn=null;W.ambT=null;W.opnOn=0;W.dgFight=null;W.c2v2Go=0;W.fading=0;return 1})()"); await g.hush()
-        await g.go('sento', 300, 620, 3); await leave(g); await g.ev("(function(){W.ryo.x=300;W.ryo.y=620;place(W.ryo,0);return 1})()"); await g.adv(10); await g.hush(); g0 = await g.ev("FFF_HPC.glances|0"); await g.wait(4500); await g.hush(); await g.wait(4500); o = (await g.ev("FFF_HPC.glances|0")) - g0
+        await g.go('sento', 300, 620, 3); await leave(g); await g.ev("(function(){W.ryo.x=300;W.ryo.y=620;place(W.ryo,0);return 1})()"); await g.adv(10); await g.hush(); await g.ev("(function(){ try { FFF_SCAM.clear(); } catch (e) {} return 1 })()")  # hush cuts Goda's entrance card short, which would leave the boss-arrival world hold on
+        g0 = await g.ev("FFF_HPC.glances|0"); await g.wait(4500); await g.hush(); await g.ev("(function(){ try { FFF_SCAM.clear(); } catch (e) {} return 1 })()"); await g.wait(4500); o = (await g.ev("FFF_HPC.glances|0")) - g0
         dbg = await g.ev("({on:W.on, inGame:FFF_UI.ST.inGame, room:c2Room(), posts:FFF_HPC.posts.length, fl:[W.dgFight,W.dlg,W.busy,W.cut,W.fading,W.paused,W.ambOn,W.ambT,W.opnOn,W.c2v2Go,W.lying].map(function(x){return !!x}), scr:document.querySelector('.screen.on')&&document.querySelector('.screen.on').id, dgF:(W.dgF||[]).length})")
         chk(f'posts glance round now and then ({o} glances)', o > 0, dbg)
         chk('no page errors', not g.errs, g.errs[:5])

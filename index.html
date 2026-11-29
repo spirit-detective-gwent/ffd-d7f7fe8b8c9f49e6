@@ -56534,7 +56534,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       if (dn && ph % 7 === 0 && f.skNp !== ph) { f.skNp = ph; oneShot(s, 'sknote', '\u266a', 1500); } } }
   /* ---- the tick: rides c2Frame, 10 Hz, only while a room with posts is open ---- */
   var acc = 0, wasF = 0, calmT = 0;
-  function tick(dt) { acc += dt || 0; if (acc < 0.1) return; var step = Math.min(acc, 0.5); acc = 0;
+  var lastT = 0; function tick(dt) { var tn = now(); if (!(dt > 0) || dt > 0.25) dt = lastT ? Math.min(0.25, (tn - lastT) / 1000) : 0; lastT = tn; acc += dt; if (acc < 0.1) return; /* own clock: some outer c2Frame wrappers call through without dt */ var step = Math.min(acc, 0.5); acc = 0;
     if (!HPC.posts.length) return; var t = now(), r = W.ryo, fz = busyW();
     if (wasF && !W.dgFight) calmT = t + 2500; wasF = !!W.dgFight;
     HPC.posts = HPC.posts.filter(function (f) { if (live(f)) return true; if (f.skCone && f.skCone.parentNode) f.skCone.remove(); return false; });
