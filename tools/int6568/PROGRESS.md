@@ -17,3 +17,11 @@ Worktree /workspace/v6568/int, branch v6568-int off live 5a2a5ab. Logs /workspac
 - staffroom merged in /workspace/v6568/int_p2 (detached, ff into v6568-int once p1 tests finish): e89a6cb (dc0bba1) clean;
   tools/staffroom/inject.py re-run -> index.html byte-identical; markers 41/0, premark/turn/v67/nodroppop ok; hotelroom + nursecart injectors idempotent.
 - slowmo: waiting on perf5 (v6568-slowmo).
+- p1 DONE on 4a6ac5d (all 6 merges): t_roles 32/32, enemyid 133/133, syncbreak x3 ERRS [], portraits 217/217, verify_wired PASS, nc 19/19, cab 25/25,
+  supply 40/40, healstyle 38/40 (known Hase stock), dressing_mg 16/16, nurse_name 42/42, healcircle 28/28, rooms 22/22, ngp 104/104, nodroppop 14/14,
+  nopinch 16/16, gangcam 34/34, mizcam 42/42, goukicine 56/56, runup 48/48, hotelroom 45/45.
+- slowmo merged: 588fbdb (f6a1ec1) root PROGRESS.md add/add -> both kept; sh.py + run_media.sh dropped from the index (left untracked, per steering).
+  slowmo inject re-run -> byte-identical; then staffroom/hotelroom/nursecart/apply_roles/slowmo injectors all re-run -> byte-identical. 7 @@FFF_SM_ markers.
+- feb58c2 ngp_test.py: NGP_PORT env (8977 held by a foreign process at times).
+## Phase 3
+- runner tools/int6568/run_full.sh (resumable via .ok) -> /workspace/v6568/int_logs/full/summary.log. Heat first, then feature suites, then the v6567 full list.
