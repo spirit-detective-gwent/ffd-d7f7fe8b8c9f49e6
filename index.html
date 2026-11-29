@@ -41629,7 +41629,7 @@ function camPan(to, o, done) {
   var KB = [[100, 330, 360, 420], [860, 940, 1160, 1080], [1240, 930, 1420, 1010], [1500, 930, 1680, 1010], [1760, 930, 1940, 1010], [2020, 930, 2200, 1010], [1600, 330, 1960, 420], [2120, 600, 2300, 760], [100, 960, 420, 1100], [700, 1100, 1000, 1220]];
   wingDef('sentoU', 'Kitsune-no-Yu \u00b7 Staff Side', { block: UB, spots: [
     { id: 'nq_lore_towels', r: [560, 1140, 900, 1180], at: [730, 1290], face: 0, lab: 'Look' },
-    { id: 'nq_tome', r: [1880, 1110, 2160, 1150], at: [2020, 1290], face: 0, lab: 'Talk' },
+    { id: 'nq_tome', r: [1880, 1022, 2160, 1150], at: [2020, 1290], face: 0, lab: 'Talk' }, /* v6568-oldwoman: rect top is above her head, not at her feet (was 1110) */
     { id: 'nq_lore_loan', r: [1880, 520, 2120, 560], at: [2000, 760], face: 0, lab: 'Look' },
     { id: 'nq_lore_banzuke', r: [300, 230, 520, 300], at: [420, 470], face: 0, lab: 'Look' },
     { id: 'nq_w_up', r: [100, 300, 260, 330], at: [180, 460], face: 0, lab: 'Upstairs' }] });
@@ -59304,6 +59304,66 @@ tagsFrame = function () {
   try { var L = W.tagL; if (L && L.length) for (var i = 0; i < L.length; i++) { var t = L[i]; if (t.fol === 'sumire') { var su = hsSu(); if (su && su.el) { var ny = su.y - 94; if (t.x !== su.x || t.y !== ny) { t.x = su.x; t.y = ny; t.ax = su.x; t.ay = su.y + 70; } } } } } catch (e) {}
   return hsTagsFrame0.apply(this, arguments);
 };
+/* v6568-oldwoman: Talk "..." bubbles sit above the NPC's head.
+   c2Tags used y = s.r[1] - 4, which is right for furniture Look rects but lands
+   at the waist or feet when a Talk rect was authored at the sprite's foot Y
+   (Tome-baa in sentoU; any other short or old NPC with a feet-level box).
+   Student NPCs, street crews, and Sumire already use sprite.y - ~94. */
+(function () {
+  var HEAD_PAD = 8; /* SPH + 8 = 94 at scale 1, matching Sumire / informant */
+  function talkId(t) {
+    if (t.fol && t.fol !== 'npc' && t.fol !== 'sumire') return t.fol;
+    if (t.act && t.act.int) return t.act.int;
+    if (t.key) { var p = String(t.key).split(':'); return p[p.length - 1]; }
+    return '';
+  }
+  function talkSpr(t) {
+    if (t.fol === 'sumire' && typeof hsSu === 'function') return hsSu();
+    var sid = talkId(t);
+    if (!sid) return null;
+    var list = W.ints || [], i, s, who;
+    for (i = 0; i < list.length; i++) {
+      s = list[i];
+      if (!s || s.gone || !s.el || !s.el.parentNode) continue;
+      who = (s.el.dataset && (s.el.dataset.npc || s.el.dataset.who)) || s.nqid || s.id || '';
+      if (who === sid) return s;
+    }
+    if (W.c2n && W.c2n[sid] && W.c2n[sid].el && W.c2n[sid].el.parentNode) return W.c2n[sid];
+    return null;
+  }
+  function talkHead(s) {
+    var who = s.el && s.el.dataset && s.el.dataset.who, k = s.k != null ? s.k : ((typeof C2K !== 'undefined' && C2K[who]) || 1);
+    var ph = (typeof SPH === 'number' ? SPH : 86);
+    return s.y - ph * k - HEAD_PAD;
+  }
+  function stickTalk(t) {
+    if (!t || t.lab !== 'Talk' || t.obj) return;
+    var s = talkSpr(t);
+    if (!s || s.x == null || s.y == null) return;
+    var ny = talkHead(s);
+    if (t.x !== s.x || t.y !== ny) {
+      t.x = s.x; t.y = ny;
+      if (t.ax == null) t.ax = s.x;
+      if (t.ay == null) t.ay = s.y + 36;
+    }
+    t.fol = t.fol || 'npc';
+  }
+  var tags0 = c2Tags;
+  c2Tags = function (id, D) {
+    var out = tags0.apply(this, arguments) || [];
+    try { (out || []).forEach(stickTalk); } catch (e) { ev('world:oldwoman:err:tags:' + (e && e.message)); }
+    return out;
+  };
+  var frame0 = tagsFrame;
+  tagsFrame = function () {
+    try {
+      var L = W.tagL, i;
+      if (L && L.length) for (i = 0; i < L.length; i++) if (L[i] && L[i].lab === 'Talk') stickTalk(L[i]);
+    } catch (e) {}
+    return frame0.apply(this, arguments);
+  };
+})();
+
 var hsTagTap0 = tagTap; tagTap = function () { if (HS.on) return false; return hsTagTap0.apply(this, arguments); };
 var hsInteract0 = interact; interact = function () { if (HS.on) return false; return hsInteract0.apply(this, arguments); };
 var hsC2Act0 = c2ActD;
