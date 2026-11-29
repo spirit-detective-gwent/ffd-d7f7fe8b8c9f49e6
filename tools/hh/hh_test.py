@@ -24,6 +24,9 @@ async def setup(pg):
     await pg.reload(); await pg.wait_for_timeout(2500); await boot(pg, cont=True)
     await J(pg, "clearRoam();W.spawnT=1e12;1"); await pg.wait_for_timeout(500); await J(pg, HUSH)
 async def to_talk(pg, id):
+    # v6568-staffroom: each Ch1 challenger has their own room now; hop there first when they are not in this one
+    if not await J(pg, "(W.hhS||[]).some(function(r){return r.id==='%s'})" % id):
+        await J(pg, "(function(){var C=FFF_HH.CH['%s'];if(W.inside)intExit(true);if(/^sf_/.test(C.id))fldGo(C.room);else intGo(C.id);return 1})()" % id); await pg.wait_for_timeout(1600); await J(pg, HUSH)
     await J(pg, "var q=W.hhS.filter(function(r){return r.id==='%s'})[0]; W.ryo.x=q.talk[0]; W.ryo.y=q.talk[1]; place(W.ryo,0); camera(true); W.tagSig=''; 1" % id); await pg.wait_for_timeout(900)
 async def world_ok(pg, tag):
     """menu, map, swap and movement all respond after the handheld closed"""
@@ -48,6 +51,9 @@ async def world_ok(pg, tag):
 async def open_match(pg, id, bet=0, pick=True):
     """talk -> Play (real taps) -> [overworld bet dialog: tap No bet / yen N] -> walk-up banter -> the handheld opens"""
     await J(pg, "FFF_HH.talk('%s');1" % id); await pg.wait_for_timeout(700)
+    for _ in range(6):  # v6568-staffroom: a normal chat line comes first, then the Play dialog
+        if await J(pg, "[...document.querySelectorAll('#wdlg button')].some(function(e){return /^\\W*Play/.test(e.textContent)&&e.offsetParent!==null})"): break
+        await J(pg, "(function(){var b=[...document.querySelectorAll('#wdlg button')].find(function(e){return /Next|OK/.test(e.textContent)&&e.offsetParent!==null});if(b)b.click();return 1})()"); await pg.wait_for_timeout(450)
     ask = await J(pg, "JSON.stringify({q:(document.querySelector('#wdlg .d3-q')||{}).textContent||'', strip:(document.querySelector('#wdlg .hhm')||{}).textContent||null, info:(document.querySelector('#wdlg .d2-rest')||{}).textContent||'', btns:[...document.querySelectorAll('#wdlg .d2-opt')].map(function(e){return e.textContent.replace(/[\\u25b8\\s]+/g,' ').trim()})})")
     c = await tap_btn(pg, '#wdlg button', '^\\W*Play')
     if not c: return {'err': 'no play button', 'ask': ask}
@@ -112,28 +118,32 @@ async def main():
         inn = await J(pg, "W.inside&&W.inside.id"); ok('tapping the new door walks Ryo in (walk-in doorway, like the classrooms)', inn == 'hstaff', inn)
         if inn != 'hstaff': await J(pg, "intAct('sdoor');1"); await pg.wait_for_timeout(1800)
         await J(pg, HUSH)
+        # v6568-staffroom (GGD-107): this room is the On-Call Room now; Sota sits on its sofa and the handheld lives in the annex office box
         sr = await J(pg, "JSON.stringify({n:W.loc, box:!!document.querySelector('.hhboy'), tags:(W.tagL||[]).map(function(t){return t.key}), at:walkableAt(676,458)})")
-        ok('Staff Room: name, box with the handheld, glowing objects', sr['n'] == 'Staff Room' and sr['box'] and 'hstaff:cbox' in sr['tags'] and sr['at'], sr)
+        ok('On-Call Room: name, no handheld on the desk, Sota there with the gold quest bubble', sr['n'] == 'On-Call Room' and not sr['box'] and 'hstaff:hh:sota' in sr['tags'] and sr['at'], sr)
         await J(pg, "W.ryo.x=676;W.ryo.y=470;place(W.ryo,0);waddle(W.ryo,0,-Math.PI/2);camera(true);W.tagSig='';1"); await pg.wait_for_timeout(900)
         await pg.screenshot(path=SHOTS + '/02_staff_room_desk.png')
-        # ---------- Sota's tip ----------
-        await J(pg, "libGo('ante');1"); await pg.wait_for_timeout(1800); await J(pg, HUSH)
+        # ---------- Sota's quest ----------
         a = await J(pg, "JSON.stringify({hhS:(W.hhS||[]).map(function(q){return q.id}), tags:(W.tagL||[]).filter(function(t){return /:hh:/.test(t.key)}).map(function(t){return [t.key,t.cls||'']})})")
-        ok('Silent Study: Sota sits there with the gold quest marker only (no chat icon; quest open)', 'sota' in a['hhS'] and set(a['hhS']) <= {'sota', 'rin', 'haru'} and ['dl_ante:hh:sota', ' hhq'] in a['tags'] and not any((not t[0].endswith(':sota')) and 'hhq' in (t[1] or '') for t in a['tags']), a)
-        jr = await J(pg, "JSON.stringify(sideRows('active').filter(function(r){return r.id==='hh_q'}).map(function(r){return questDetail(r.id)}))")
-        ok('Journal: "A Game in the Staff Room", step 1 open', jr and jr[0]['steps'][0][1] is False, jr)
+        ok('On-Call Room: Sota with the gold quest marker only', a['hhS'] == ['sota'] and ['hstaff:hh:sota', ' hhq'] in a['tags'], a)
+        jr = await J(pg, "JSON.stringify(sideRows('active').filter(function(r){return r.id==='hh_q'}))")
+        ok('Journal: no "A Game in the Staff Room" until Sota gives it', not jr, jr)
         await to_talk(pg, 'sota'); await J(pg, "FFF_HH.talk('sota');1"); await pg.wait_for_timeout(700)
-        t1 = await J(pg, "(document.querySelector('#wdlg .tx')||{}).textContent||''"); await adv(pg); await J(pg, HUSH)
+        t1 = await J(pg, "(document.querySelector('#wdlg .tx')||{}).textContent||''"); await adv(pg, 4); await J(pg, HUSH)
+        ok('Sota\u2019s opening scene ends cleanly into his menu (no scene lock left)', (await J(pg, "W.scr|0")) == 0)
+        await J(pg, "FFF_HH.sota.start();1"); await pg.wait_for_timeout(400); await J(pg, HUSH)
         locs = await J(pg, "JSON.stringify(sideRows('active').map(function(r){return questDetail(r.id).loc}))")
-        ok('Sota tips Ryo off about the Staff Room', any('Staff Room' in x for x in locs) and (await J(pg, "!!SAVE.hh.tip")) and 'Hey' in t1, [t1.replace('\u2060', ''), locs])
-        # ---------- pickup ----------
-        await J(pg, "intGo('hstaff');1"); await pg.wait_for_timeout(1500); await J(pg, HUSH)
-        await J(pg, "W.ryo.x=676;W.ryo.y=458;place(W.ryo,0);waddle(W.ryo,0,-Math.PI/2);camera(true);W.tagSig='';1"); await pg.wait_for_timeout(700)
-        await J(pg, "intAct('cbox');1"); await pg.wait_for_timeout(800)
+        ok('Sota gives the quest + the Staff Room key', any('Staff Room' in x for x in locs) and (await J(pg, "!!(SAVE.hh.tip&&SAVE.hh.key)")) and 'Psst' in t1, [t1.replace('\u2060', ''), locs])
+        # ---------- pickup (annex faculty office) ----------
+        await J(pg, "intExit(true);FFF_SR.go('office');W.dgF.forEach(function(f){f.stun=99});1"); await pg.wait_for_timeout(1500); await J(pg, HUSH)
+        await J(pg, "W.ryo.x=920;W.ryo.y=706;place(W.ryo,0);waddle(W.ryo,0,-Math.PI/2);camera(true);W.tagSig='';1"); await pg.wait_for_timeout(700)
+        await J(pg, "dgAct('sr_cbox');1"); await pg.wait_for_timeout(800)
         await pg.screenshot(path=SHOTS + '/03_staff_room_pickup.png')
         await adv(pg); await pg.wait_for_timeout(300); await J(pg, HUSH)
         pk = await J(pg, "JSON.stringify({own:SAVE.hh.own, box:!!document.querySelector('.hhboy'), tile:/data-s=\"hh\"/.test(phHome())})")
-        ok('desk pickup: own it, box empties, Menu > More > Handheld appears', pk['own'] and not pk['box'] and pk['tile'], pk)
+        ok('box pickup: own it, box empties, no menu tile until Sota teaches', pk['own'] and not pk['box'] and not pk['tile'], pk)
+        await J(pg, "FFF_HH.S().taught=1;save();intExit(true);1"); await pg.wait_for_timeout(600)  # the lesson itself: tools/staffroom/test_staffroom.py
+        ok('after the lesson: Menu > More > Handheld appears', await J(pg, "/data-s=\"hh\"/.test(phHome())"))
         await world_ok(pg, 'after pickup')
         # ---------- menu tab ----------
         await J(pg, "pause('home');1"); await pg.wait_for_timeout(500)
@@ -207,16 +217,16 @@ async def main():
         await J(pg, "phClose();1"); await pg.wait_for_timeout(400)
         await world_ok(pg, 'after VS CPU')
         # ---------- challengers ----------
-        await J(pg, "libGo('ante');1"); await pg.wait_for_timeout(1800); await J(pg, HUSH)
+        await J(pg, "if(W.inside)intExit(true);intGo('hstaff');1"); await pg.wait_for_timeout(1800); await J(pg, HUSH)
         await to_talk(pg, 'sota')
         mk = await J(pg, """JSON.stringify((function(){
           var tags=(W.tagL||[]).filter(function(t){return /:hh:/.test(t.key)}).map(function(t){return {key:t.key,cls:t.cls||'',q:!!t.hhQuest,vs:!!t.hhIcon,tb:!!(t.el&&t.el.querySelector('.tb')),vsi:!!(t.el&&t.el.querySelector('.vsi')),qm:!!(t.el&&t.s?0:1)&&!!document.querySelector('[data-hh="'+t.key.split(':').pop()+'"] .qmark.hhq')};});
           var sota=document.querySelector('[data-hh=sota] .qmark.hhq');
-          var rinVs=document.querySelector('#wtags .wtag.vs[data-k="dl_ante:hh:rin"]');
-          var sotaVs=document.querySelector('#wtags .wtag.vs[data-k="dl_ante:hh:sota"]');
-          return {tags:tags,sotaQm:!!sota,sotaTb:!!document.querySelector('#wtags .wtag[data-k="dl_ante:hh:sota"] .tb'),rinVs:!!(rinVs&&rinVs.querySelector('.vsi')),sotaVs:!!sotaVs};
+          var rinVs=document.querySelector('#wtags .wtag.vs[data-k="c1a:hh:rin"]');
+          var sotaVs=document.querySelector('#wtags .wtag.vs[data-k="hstaff:hh:sota"]');
+          return {tags:tags,sotaQm:!!sota,sotaTb:!!document.querySelector('#wtags .wtag[data-k="hstaff:hh:sota"] .tb'),rinVs:!!(rinVs&&rinVs.querySelector('.vsi')),sotaVs:!!sotaVs};
         })())""")
-        ok('challenger marker B: gold chat on Rin; Sota still has only the gold quest marker until his obtain-quest is done', mk['rinVs'] and mk['sotaQm'] and not mk['sotaTb'] and not mk['sotaVs'], mk)
+        ok('challenger marker B (v6568-staffroom: after Sota\u2019s lesson): Sota wears the gold challenger ring, no quest marker', mk['sotaVs'] and not mk['sotaQm'], mk)
         await pg.screenshot(path=SHOTS + '/06_challenger_marker.png')
         path = await J(pg, "FFF_HH.path()")
         named = await J(pg, "JSON.stringify(FFF_HH.banter()['%s'].named.sota)" % path)
@@ -239,7 +249,9 @@ async def main():
         # ---------- v6567-hh: gold marker stays after a win ----------
         await to_talk(pg, 'sota')
         mk2 = await J(pg, "JSON.stringify([...document.querySelectorAll('#wtags .wtag.vs')].map(function(e){return [e.dataset.k,!!e.querySelector('.vsi')]}))")
-        ok('gold ring + game icon stay on Sota and Rin after they are beaten (rematch + bet)', ['dl_ante:hh:sota', True] in mk2 and ['dl_ante:hh:rin', True] in mk2, mk2)
+        await to_talk(pg, 'rin')
+        mk2 += await J(pg, "JSON.stringify([...document.querySelectorAll('#wtags .wtag.vs')].map(function(e){return [e.dataset.k,!!e.querySelector('.vsi')]}))")
+        ok('gold ring + game icon stay on Sota and Rin after they are beaten (rematch + bet)', ['hstaff:hh:sota', True] in mk2 and ['c1a:hh:rin', True] in mk2, mk2)
         # ---------- v6567-hh: rematch wagers + purses (Erik t673u) ----------
         IDS = ['sota', 'rin', 'kaito', 'haru', 'yuto', 'glitch']
         await J(pg, "SAVE.items=40;hud();1"); await pg.wait_for_timeout(1600)
@@ -332,7 +344,7 @@ async def main():
         fz = await J(pg, "typeof fresh==='function'?JSON.stringify({pu:fresh().hh||null}):null"); await J(pg, "(function(){var hs=SAVE.hh;SAVE.hh=null;window.__ng=FFF_HH.purse.money('sota')+'/'+FFF_HH.purse.money('glitch');SAVE.hh=hs;return 1})()")
         ok('NG+ / a new game starts every purse full (fresh save has no purse data)', (await J(pg, "window.__ng")) == '12/30' and (fz is None or fz['pu'] is None), [fz, await J(pg, "window.__ng")])
         # the other rooms
-        for gofn, cid, shot in [("artGo('print')", 'kaito', '08_kaito_print_studio.png'), ("libGo('ante')", 'haru', '09_haru_silent_study.png'), ("fldGo('coach')", 'yuto', '10_yuto_coach.png')]:
+        for gofn, cid, shot in [("if(W.inside)intExit(true);intGo('cmus')", 'kaito', '08_kaito_music_room.png'), ("if(W.inside)intExit(true);intGo('c1b')", 'haru', '09_haru_class_1b.png'), ("if(W.inside)intExit(true);intGo('train')", 'yuto', '10_yuto_training_room.png')]:
             await J(pg, gofn + ";1"); await pg.wait_for_timeout(1900); await J(pg, HUSH)
             q = await J(pg, "JSON.stringify((W.hhS||[]).map(function(q){return {id:q.id,x:q.s.x,y:q.s.y,talk:q.talk,w:walkableAt(q.talk[0],q.talk[1]),ws:walkableAt(q.s.x,q.s.y)}}))")
             me = [x for x in q if x['id'] == cid]
