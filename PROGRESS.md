@@ -69,3 +69,8 @@ Branch v6568-slowmo off v6567-rc 5a2a5ab. Worktree /workspace/v6568/slowmo. Mock
   - 1x: on 59.0 (HEAT 21.4), off 59.9 (HEAT 15.4).
   - Still heavy at 4x: the contact freeze (~1 s, 21–24 fps; it's a 0.08× near-freeze, so the 1.4–1.5× zoom composite under swiftshader is barely visible) and the pose entry (~0.6 s, 15–19 fps). At 1x these are 41 and 36. Keeping them, as the brief asks.
 - Rerunning suites.sh on 53e9732 (suites2).
+- suites2 18:41 EST: 7/8 rc=0
+- ngp rerun (port 56871; 8977 held by another process) 18:46 EST: 104/104 passed
+- suites2 on 53e9732, all green: markers 41/41, comp_test ALL PASS, bond_test 124/124, enemyid 133/133, ngp 104/104 (rerun on port 56871), sb_first/sb_gouki ERRS [].
+  - battle_perf: 60.0 vs 59.8 fps at 1x; 4x heat 74.3 vs 69.3 (+5.0, within the gate; earlier pairs gave +3.6/−3.6/−1.2, so noise).
+- Done. Not bumped, pushed, published or merged.
