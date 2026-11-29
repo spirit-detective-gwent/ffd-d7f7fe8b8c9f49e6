@@ -36,13 +36,15 @@ Real overlaps:
 - **Hint.** Both replace the "holding the corner" Aoi line. Stealth's `comment` wrapper is outermost in this tree (Aoi: "They're not watching their backs…"). Pick one line at merge; do not stack two wrappers.
 - **Back opener.** HA's `ambFx` / `ambStrike` back path (`ctx.freeOpen`) and stealth's `ambStrike` front-guard (a front run-in on a post becomes `spot()`, not an opener) must both call through. Stealth's wrap uses the unique name `ask0` — do not reintroduce a `st0` clash with `c2v2Street`.
 
-## hpcurve (FFF_HPC)
+## hpcurve (FFF_HPC) — finished at `03a9dd8` (GGD-140)
 
-HPC sits **before** `C2BG_END` and already documents that its bathhouse / one-room-base pose, cone, sight, and glance art is a copy of this branch's `sk.js` (same CSS classes `.skcone`, `.skemb`, `.skph`, …). On merge keep **one** copy of the pose CSS and the pose tick (either SK owns the art and HPC's posts call into `FFF_SK`, or HPC drops its duplicate CSS and keeps only the HP table + its own post table for sento / bases).
+HPC sits **before** `C2BG_END`. It owns the bathhouse (`c2_sento` / sentoU / sentoK) and the three one-room bases (arcade, game, depot) only. This branch stays on the Four Corners street crews (`n13_look`, `nq_w*`, `nq_c*`, `nq_p*`, `s2_w*`). No shared crew keys.
 
-- Scope split: stealth = Four Corners town streets (`n13_look`, `nq_w*`, `nq_c*`, `nq_p*`, `s2_w*`). HPC = bathhouse wings and arcade / game / depot interiors. Do not give both modules the same crew keys.
+HPC's pose, cone, and glance code copies this branch's names and CSS (`.skcone .skglance .skph .sksn .skemb .skpuff .sknote .skov`, style id `skcss`; HPC only adds the stylesheet if it is absent). **`FFF_SK` / `sk.js` is the canonical copy.** On merge: keep one set of those functions, export them on `FFF_SK`, and have HPC call `FFF_SK.*` when present. Do not let HPC's duplicate become the source of truth, and do not extend stealth posts into the bathhouse or the bases.
+
 - Both wrap `c2Frame` at 10 Hz. Call through; do not add a second rAF.
 - HPC's HP table wraps `UI.startMatch` and consumes `ctx.hpFoes`. Stealth does not touch HP. No direct conflict. (HPC's own note vs HA: drop `HA.doorHp`, keep `HA.n`.)
+- Their MERGE.md (as of 03a9dd8) already agrees on this split.
 
 ## Laundry / Genji (GGD-133)
 
