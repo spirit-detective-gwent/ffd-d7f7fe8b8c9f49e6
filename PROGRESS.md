@@ -23,3 +23,8 @@ Branch v6568-slowmo off v6567-rc 5a2a5ab. Worktree /workspace/v6568/slowmo. Mock
 - Perf work: the freeze tint is now the shade layer (no full-board desaturate filter), #game gets will-change:transform while the camera is moving, and the pose push is shorter (×1.12 over 520 ms, since the pose covers it anyway). The FFF_SM_NOCAM=1 debug flag turns off the camera (sh.py NOCAM=1).
 - Per-phase profile (PROF=1, THR=4, DSF=3, swiftshader): the overkill tiers cost nothing. Pose-in went from 41 to 57 fps. The final contact freeze is still the heaviest beat (about 20 fps throttled, vs 33 with NOCAM): it's the 1.4–1.5× zoom of the whole board.
 - Re-rendering the 4 videos from this commit.
+
+## 16:22 EST
+- Re-rendered all 4 videos and the stills from ac2ed04 (between 16:14 and 16:16 EST), with no page errors. Checked the frames: no seam, the camera stays on the fallen foe, and the result A and B screens are clean. I cut the tail of ending_B.mp4 by hand to 19.1 s: after Continue, the harness's leave() starts a new test board, which isn't real game behaviour.
+- fps (swiftshader, DSF 3): effects on with 4x CPU throttle, 57.3 avg (1% low 13.8); off in the same session, 55.3 (noisy). Effects on with no throttle, 58.9 avg, worst frame 50 ms. That passes the 55+ gate. Heavy beats under throttle: the final contact freeze (~26 fps for about 1 s) and the first 0.6 s of the pose entry (~13 fps).
+- Open: when Continue is tapped on B, the overlay fades for about 0.35 s over the board as it resets.
