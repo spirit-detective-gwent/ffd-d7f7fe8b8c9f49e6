@@ -182,6 +182,11 @@ async def main():
             ('c2_j6_izak', 'izp_hat'),
             # oldwoman: Tome-baa moved on the sento staff side (rect + at)
             ('c2_nq_sentoU', 'nq_tome'),
+            # seal2 waterfront: shop / Mina lobby / Funayado doors sit on the
+            # south walkway (s2p2 / s2p3), not live's older north-face rects
+            ('c2_town', 's2_e_mshop'),
+            ('c2_town', 's2_e_mina'),
+            ('c2_town', 's2_e_boat'),
         }
         now_spots = await J(pg, """JSON.stringify((function(){
           var out={};
