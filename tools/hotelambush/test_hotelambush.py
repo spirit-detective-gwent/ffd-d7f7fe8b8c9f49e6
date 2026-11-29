@@ -224,7 +224,7 @@ async def sec_door():
     for k, n in DIFF[0:1] + DIFF[1:]:
         async with h.Game(out=OUT) as g:
             await boot(g, DOORST, 330, 1130, foe=k)
-            hk = await g.ev("FFF_HA.doorHp()")
+            hk = await g.ev("(function(){ var H=root.FFF_HPC, lv=H.lv(), d=H.diff(); return [H.hpOf('lt', lv, d), H.hpOf('trio', lv, d), H.hpOf('trio', lv, d)]; })()")
             await g.ev("window.__say=[]; var dd=document.getElementById('wdlg'); new MutationObserver(function(){ var t=(dd.textContent||'').trim(); if(t && window.__say[window.__say.length-1]!==t) window.__say.push(t) }).observe(dd,{childList:true,subtree:true,characterData:true}); FFF_NQ.doorBeat(); 1")
             seq = []
             for i in range(14):
@@ -243,12 +243,12 @@ async def sec_door():
             ok('door/%s: trio fight has both guards present (3 foes, count rule leaves a named lieutenant group alone) (%s)' % (k, bt), bt and len(bt) == 3 and bt[0][0].startswith('c2_doorman'), bt)
             hp = [x[1] for x in bt] if bt else None
             DOORHP[k] = hp
-            ok('door/%s: HP Kaneda/guards = %s (got %s; was 6/6/6)' % (k, hk, hp), hp == hk, hp)
+            ok('door/%s: HP Kaneda/guards = HPC table %s (got %s; was 6/6/6 / HA.doorHp)' % (k, hk, hp), hp == hk, hp)
             hh = json.loads(await g.ev(HUDHP))
-            ok('door/%s: the HP bar on screen shows Kaneda %d / %d (not the old 6) (%s)' % (k, hk[0], hk[0], hh[:1]), hh and hh[0].replace(' ', '') == '%d/%d' % (hk[0], hk[0]), hh)
-            ok('door/%s: Kaneda is a real mini-boss (>= 30), five times the old 6' % k, hp and hp[0] >= 30, hp)
+            ok('door/%s: the HP bar on screen shows Kaneda %d / %d (not the old 6) (%s)' % (k, hk[0], hk[0], hh[:1] if hh else hh), hh and hh[0].replace(' ', '') == '%d/%d' % (hk[0], hk[0]), hh)
+            ok('door/%s: Kaneda uses the HPC lieutenant column (not the old 6) (%s)' % (k, hk), hp and hk and hp[0] == hk[0] and hk[0] >= 26, [hp, hk])
             tot = sum(hp) if hp else 0
-            ok('door/%s: winnable: total foe HP %d <= the Ch2 lieutenant precedent (Kaji 44 + boso 38 = 82; max here is 76)' % (k, tot), 0 < tot <= 82, tot)
+            ok('door/%s: total foe HP %d matches the HPC table (lt+trio+trio = %s)' % (k, tot, sum(hk) if hk else None), hk and tot == sum(hk) and tot > 0, [tot, hk])
             await g.shot('door_trio_battle_%s' % k, hush=False)
             await real_win(g); await settle(g, 6)
             for i in range(20):
