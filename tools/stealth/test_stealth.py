@@ -284,9 +284,13 @@ async def street_chain(key, expect_end, n_max=8):
             if not ok: fails.append(P[0]['k']); break
             tot += 1; amb += 1 if c and c[0].get('amb') == 'back' else 0
             if not c or c[0]['n'] != 1 or (c[0]['ks'] or [''])[0] != P[0]['k']: solo = False; fails.append((P[0]['k'], c))
+            # Leave the street as soon as the fight starts. chain.win() waits several seconds
+            # on the sneak tile; a neighbour (or a crew that just spawned, like Wagashi w2)
+            # can glance that way and start a leftover head-on fight. Posts and pull size stay put.
+            ax, ay = sk.AT[key]
+            await g.ev("W.path=[];W.ryo.x=%d;W.ryo.y=%d;place(W.ryo,0);camera(true);1" % (ax, ay))
             await chain.win(g)
-            # be gone before the next one turns around: step back to the street entry (out of every cone)
-            ax, ay = sk.AT[key]; await g.ev("W.path=[];W.ryo.x=%d;W.ryo.y=%d;place(W.ryo,0);camera(true);1" % (ax, ay)); await g.wait(300)
+            await g.wait(300)
         end = await g.ev("JSON.stringify(c2S().e.nq)")
         return stages, end, solo, amb, tot, fails, g.errs[:3]
 
