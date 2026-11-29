@@ -167,7 +167,7 @@ async def sec_groups():
     for k, n in DIFF:
         async with h.Game(out=OUT) as g:
             await boot(g, ST['cold'], 1890, 1060, foe=k)
-            H, P, R, U = 'c2_hustler', 'c2_punk', 'c2_boso', 'c2_suit'
+            H, P, R, U = 'c2_hustlerg', 'c2_punkg', 'c2_bosog', 'c2_suitg'
             await fight_count(g, [H, H, H], {'dg': 'c2', 'dgk': 'n13cafe', 'n13': 1, 'n13cafe': 1}, 'groups/%s lookout cafe stand-ins [H,H,H]' % k, n)
             await fight_count(g, [R, R, R], {'dg': 'c2', 'dgk': 's2_x_0', 'dgks': ['s2_x_0', 's2_x_1', 's2_x_2'], 's2k': 's2_x'}, 'groups/%s Wagashi clash [R,R,R]' % k, n)
             r = await fight_count(g, [H, H], {'dg': 'c2', 'dgk': 'alley0', 'joinIn': {'id': P, 'round': 3, 'line': 'Punk Brawler'}}, 'groups/%s Lantern Alley pair + round-3 join' % k, n if n < 3 else 3)
@@ -271,4 +271,4 @@ async def main():
             import traceback; traceback.print_exc(); ok(n + ' ran', False, repr(e))
     print('RESULT', 'FAIL %d: %s' % (len(FAIL), FAIL) if FAIL else 'ALL PASS', flush=True)
     sys.exit(1 if FAIL else 0)
-asyncio.run(main())
+if __name__ == '__main__': asyncio.run(main())
