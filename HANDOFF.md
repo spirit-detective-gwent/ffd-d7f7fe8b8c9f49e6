@@ -11,6 +11,18 @@ Full rules, story and process: see the handoff doc Ernest shared (FoxFireFist_Ha
 
 ## Log (newest first)
 
+### 2026-11-29 — executor (Grok Bot) — v6.5.67 — unpublished (v6567-rc)
+
+Versions: `window.FFF_BUILD="v6567"`, title `.vtag` "v6.5.67", `#ver` text "v6.5.67". Branch `v6567-rc`. Not pushed. Not published. Live remains `origin/main` `2e63b0c` (v6.5.66). No Chapter 2 playthrough — Erik is doing that himself.
+
+- **Double Shot** fires on B / SPECIAL alone when the cheat is loaded, unused this match, and the bar is at 30%+ but not full. A full bar is the normal special; A is always a normal attack. Cheat-card / help text say "press B (SPECIAL)". Glitch AI and the tell are unchanged.
+- **Hotel desk:** tapping Ms. Kanda's bubble opens Rent (the use point stays at the counter; a far tap walks up). "Rent a room" greys out when both are already at full HP/SP (`P6.restFull` is exported again). Those two fixes were cherry-picked from v6567-elev (`bf9314b`, `166600c`) without merging the elevator-rework branch. The lobby elevator ride already on this branch was left as-is.
+- **Six street fixes** that a later module re-inject had dropped were ported back into the s2 sources and guarded by `tools/s2/check_v67.py`: the udon / Wagashi / Minato-sō comments and the lane-tree move, the south Wagashi door gated (`S2.SOUTH_DOOR`, no second door), the Hase Repair sign and short Minato-so banner, the quay garage as a tap-only rect, Masa's pin inside the depot yard (map and journal), and the Booth 4 tap queue. Shopfront taps now enter Hase Repair, the Minato-sō lobby, and the garage.
+- **Kitsune-no-Yu door:** the two domino players are left out until their kneel is redrawn (next release). The two standing door guards stay.
+- **Heat and memory were both waived by Erik for this release only.**
+
+Checks on the bumped index's predecessor (`1623294`): markers 41/0, cheats 94/0, hh_test 123/123, hhch2 123/123, stealth 125/125 (2 door guards), hotelroom 37/0, v67fix 18/18, udonborder 44/44, hotelpull 132/134 with two guard-overlay flakes that passed 8/8 on a section rerun. Key-spot fps (native, two reps) 59–60 on every key / room / walk spot (gates 58 / 55 / 50).
+
 ### 2026-11-28 — executor (Grok Bot) — v6568-cardsets (not merged, not published)
 
 #### Yankii first-set: abandoned cut-and-paste; full-figure GenerateImage pipeline (not yet sendable)
