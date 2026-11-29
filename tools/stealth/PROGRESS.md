@@ -11,8 +11,8 @@ No bump, no push.
 - [x] live check: back approach -> solo back ambush (amb side back, 1 man); front run-in / in-cone -> spotted head-on solo fight (no opener)
 - [x] Flip tip line (NAILS_NEXT bat/dep)
 - [x] crew smoke hook on lean posts (zones west/door, i==0)
-- [x] quest chain live check: west w1->w2->clash, hotel 6 posts->desk, wall->paintFin, waga w1->w2->clash (lookouts pending retest after smoke-facing fix)
-- [~] test_stealth.py 99/102 last full run (lookout smoke art + look leader-last lambda); verify_wired PASS; ch_smoke PASS
+- [x] quest chain live check: west w1->w2->clash, hotel 6 posts->desk, wall->paintFin, waga w1->w2->clash, lookouts 3->corner won
+- [x] test_stealth.py 101/101 PASS; verify_wired PASS (re-run after lookout move); ch_smoke pending re-run after lookout move
 - [ ] 4x perf vs live 2e63b0c
 - [ ] media to /workspace/v6568/review_stealth
 ## Notes
