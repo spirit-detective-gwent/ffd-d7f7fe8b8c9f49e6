@@ -41,3 +41,9 @@ Branch v6568-staffroom off 5a2a5ab. No version bump, no push.
       staffwalk live 59.8 fps / 38.3 heat vs branch 59.8 / 40.0 (+1.7, noise: pass 1's +6.1 did not repeat);
       refilled Cafeteria line (3 roamers, same room both) live 45.1 / 53.2 vs branch 48.7 / 42.3;
       annex office (2 roamers) 60.0 fps / 53.0 heat, annex hall (2 roamers) 60.0 / 52.0 — at or under the existing Ch1 roamer room. No new loop.
+- [x] 8 review shots in /workspace/v6568/review_staffroom/: 01 locked msg, 01b annex west door, 01c key opens (QUEST UPDATED), 02 Rin chat-only,
+      03 Sota "!", 04 Sota choice, 05 game line, 06 Got key + NEW QUEST, 07/08 Journal list/detail, 09 map pin, 10_room_{hall,office,vp,copy,meet,lock},
+      11 fight start, 12 office box handheld, 13 Sota "?", 14 first match vs Sota, 15/16 Rin ring + Play after, 17 challenger rooms,
+      18_rings_{before,after}_{hstaff,c1a,c1b,cmus,train}; perf_4x.json + perf_4x_pass2.json.
+- Merge check: git merge-tree vs nursecart / nopinch / noguard / slowmo / studentpics / nodroppop = all clean (no conflicts). After merging,
+  re-run tools/staffroom/inject.py (it runs tools/hh/inject.py, which nodroppop extends with a check) and confirm index.html unchanged.
