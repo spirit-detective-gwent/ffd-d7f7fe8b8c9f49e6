@@ -12,3 +12,8 @@ Worktree /workspace/v6568/int, branch v6568-int off live 5a2a5ab. Logs /workspac
 - Static after all: check_markers 41 PASS 0 FAIL, premark/turn/v67/nodroppop ok, 3 scripts parse; nursecart + apply_roles injectors idempotent (no diff).
 ## Phase 1 tests
 - runner tools/int6568/run_branch_tests.sh (resumable: skips rc=0 suites) -> /workspace/v6568/int_logs/p1/summary.log
+- p1 so far: t_roles 32/32, enemyid 133/133, syncbreak ngp hot/trio/first ERRS [], portrait_identity 217/217, verify_wired PASS, test_nc 19/19 ...
+## Phase 2
+- staffroom merged in /workspace/v6568/int_p2 (detached, ff into v6568-int once p1 tests finish): e89a6cb (dc0bba1) clean;
+  tools/staffroom/inject.py re-run -> index.html byte-identical; markers 41/0, premark/turn/v67/nodroppop ok; hotelroom + nursecart injectors idempotent.
+- slowmo: waiting on perf5 (v6568-slowmo).
