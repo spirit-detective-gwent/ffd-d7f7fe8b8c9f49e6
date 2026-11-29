@@ -70,11 +70,10 @@ Already done on this branch (commit 24d5ba6, hhch2 at 9b2c720): 10★ cap and it
 `AIG.lo` applies to any CPU facing you, so Chapter 2 customers playing these fighters get it too (small next to their AI level).
 
 ## v6568-hhsp2 results (no version bump, not pushed)
-- Tests on the final build: `test_hhsp.js` 41/41, `smoke_hhsp.py` all six play + specials fire (ascent, shadow, iai, heel, cline, flurry), no page errors; `hh_test.py` 119/119; `test_hhch2.py` 122/122; `test_shonen.py` 36/36; verify_wired PASS.
-- CPU: Kaze Tenma used Gale Rush as his main damage tool; without it his ★3+ win rate fell to ~1-10 %. Now: Kitsune Ascent as a reversal (a foe swing starting inside 66 px) and anti-air (inside 80 px); (t862u: the flip moved to Blue Lotus as her SPECIAL; her CPU throws it from 100-165 px, through a swing at 95-150 px and over shots); fox fire to keep Ironclad (Boiler Line armor) out. Boiler Line is not an approach tool.
-- MU refit (`tune.js` 10 + 8 iters, N=200, AVG pasted). `ryo>goda` sits at the 0.40 `muOf` cap at ★5 / ★10 and is the one edge pair.
-- Matrix N=1000 seed 12345: fighter averages ★1 48.5-51.2, ★3 47.9-51.3, ★5 48.2-52.6, ★10 49.4-50.6. Pairs 45-55 except `ryo>goda` (★5 43.6 / ★10 40.7 at 0.35; pair rerun at the 0.40 cap 52.7 / 47.3) and `ryo>goda` ★1 (~38-44 after it was dropped to 0.17 for Chapter 1).
-- Chapter 1 (3×400 vs live): Sota +2.1, Rin +1.4, Kaito +1.3, Haru +2.7, Yuto −1.0, Glitch +2.1. `AIG.lo` nails 1.4, jin 0.15. Ironclad's `lo` stays below 0.8: at CPU lv 2 the chain-plan switch turns on and Haru jumps from about +10 to −12.
+- Final kit (Erik t862u): Blue Lotus SPECIAL = Lotus Flip (Lotus Shadow Step removed; her up move is still Crescent Kick); Kaze Tenma keeps Kitsune Ascent and has no up move.
+- CPU: Kitsune Ascent is Kaze Tenma's reversal (a foe swing starting inside 66 px) and anti-air (inside 80 px); fox fire keeps Ironclad (Boiler Line armor) out. Blue Lotus throws the Lotus Flip from 100-165 px, through a swing at 95-150 px and over shots, never point-blank. Boiler Line is not an approach tool.
+- MU refit (`tune.js` 8 iters N=200 on the final kit, AVG pasted). Matrix N=1000 seed 12345, fighter averages: ★1 47.8-52.3, ★3 49.1-51.3, ★5 47.8-51.3, ★10 48.7-51.3; every pair 45-55 except `ryo>goda` ★5 56.9 / ★10 55.7 at the 0.40 cap, brought back to 0.35 (pair rerun 48.7 / 45.5), and `ryo>goda` ★1 36.4: that trim (0.17) also sets Haru's Chapter 1 difficulty, and Chapter 1 parity wins.
+- Chapter 1 (3×400 vs live): Sota −0.9, Rin +2.2, Kaito +2.1, Haru +2.6, Yuto +0.1, Glitch +2.7. `AIG.lo` nails 1.55, jin 0.15. Ironclad's `lo` stays below 0.8 (CPU lv 2 turns on chain plans: Haru jumps from about +10 to −12).
 - Perf (`perf_run.sh`, 4× throttle, dpr 3, interleaved vs live `2e63b0c`, 2 reps, log `tools/hhsp/out/perf_hhsp2.log`). Each cell is fps and heat vs live, rep 1 / rep 2:
 
 | scene | rep 1 | rep 2 |
