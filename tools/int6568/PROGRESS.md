@@ -1,0 +1,14 @@
+# v6568-int PROGRESS (integration for v6.5.68; NEVER push; bump only at the very end)
+Worktree /workspace/v6568/int, branch v6568-int off live 5a2a5ab. Logs /workspace/v6568/int_logs.
+## Phase 1 merges (all --no-ff)
+- 5547d06 noguard (3cfaeb8) clean
+- f8cdb53 studentpics (bf99922) clean
+- f7df412 nursecart (7281c5a) root PROGRESS.md add/add -> both kept (concatenated)
+- 4a3be30 nodroppop (7ab688f) root PROGRESS.md add/add -> both kept
+- 6b730ba nopinch (30dd57a) clean
+- 73c7035 elevator v6567-elev (734a667, from old rc 0bbca87): live already had the desk-bubble + restFull cherry-pick (6a1778e).
+  hr.js comment conflict -> elev side; test_hotelroom.py 2 hunks -> live side (dlgArm-aware click_dlg, c2Cyc); index.html HR block -> re-ran tools/hotelroom/inject.py.
+- Kaneda "You again": no branch/commit found. Kneeling domino redraw: no branch found (v6567-nodomino already in live = sitters left out).
+- Static after all: check_markers 41 PASS 0 FAIL, premark/turn/v67/nodroppop ok, 3 scripts parse; nursecart + apply_roles injectors idempotent (no diff).
+## Phase 1 tests
+- runner tools/int6568/run_branch_tests.sh (resumable: skips rc=0 suites) -> /workspace/v6568/int_logs/p1/summary.log
