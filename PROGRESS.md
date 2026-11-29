@@ -14,3 +14,5 @@ Engine: `tools/s2/s2arc_fight.js` (re-inject with `python3 tools/hh/inject.py`).
 - started
 - 4d58eb8 moves+looks, unit 41/41; media WIP in /workspace/v6568/hhsp2_work/media (looks ok, frames checked)
 - tests running: /workspace/v6568/hhsp2_work/run_tests.sh (pid 992295), logs hhsp2_work/t/. Sims Ch1 3x400 mean all within ±5 of live (Sota +1.5, Rin +0.3, Kaito +2.8, Haru -3.5, Yuto +1.4, Glitch -2.6). Matrix running.
+- Matrix sim on the new kit (N=1000): ★1 fine, but ★3+ Kaze Tenma ~1-6% and Ironclad ~80% (the CPU leaned on Gale Rush for damage; Boiler Line's 3-hit armor trades well). AI fixed (Ascent = reversal / anti-air in reach, flip kick in the old Gale slot, Boiler Line not an approach tool, flip kick inv .26). Re-fitting MU with `tools/hhsp/tune.js 10 200` (log hhsp2_work/tune.log, FINAL hhsp2_work/tune_final.json). UI tests were stopped (stale build); rerun after MU.
+- smoke on 4d58eb8-era build: all six play, specials fire (ascent, shadow, iai, heel, cline, flurry), no page errors.
