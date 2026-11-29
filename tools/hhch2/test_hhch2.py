@@ -109,11 +109,17 @@ async def main():
             if c: await g.tap(*c)
             await g.wait(600); bt = await J("(document.querySelector('#wdlg')||{}).textContent||''"); bimg = await J("[...document.querySelectorAll('#wdlg *')].map(function(e){return getComputedStyle(e).backgroundImage}).filter(function(u){return /portraits\\//.test(u)}).join(' ')")
             ok(f'{k}: Talk plays a banter line in their voice', bool(c) and len(bt) > 10 and (f'hc2_{k}' in bimg or 'ryo' in bimg or 'aoi' in bimg), bt[:100])
-            # .d2-opt is every choice button; leftover Talk/Play nodes from the question can sit
-            # hidden in #wdlg during banter, so a bare d2-opt stop returns before Next is tapped.
-            # Wait for a visible Play button (hhChat's scene callback has called hhAsk).
-            await g.adv(8, stop="[...document.querySelectorAll('#wdlg button')].some(function(b){return /Play/.test(b.textContent)&&b.offsetParent!==null})"); await g.wait(400)
-            back = await J("[...document.querySelectorAll('#wdlg button')].some(function(b){return /Play/.test(b.textContent)&&b.offsetParent!==null})")
+            # Dismiss the Talk scene with in-page clicks (not touchscreen.tap): the first
+            # OK/Next only skips the typewriter (default 45ms/char); the second calls hhAsk.
+            # Playwright taps can miss a docked box or get pointercancel'd, which is why
+            # mayu/gen/koji/dash stayed on the first line while hayami (short pre1 + adv) passed.
+            PLAY_BACK = "[...document.querySelectorAll('#wdlg button')].some(function(b){return /Play/.test(b.textContent)&&b.offsetParent!==null})&&[...document.querySelectorAll('#wdlg button')].some(function(b){return /Not now/.test(b.textContent)&&b.offsetParent!==null})"
+            CLICK_NX = """(function(){var d=document.getElementById('wdlg');if(!d)return 0;var b=[...d.querySelectorAll('button')].find(function(e){var t=(e.textContent||'').replace(/[\u2060\u200b\u200c\u200d\ufeff\s]+/g,'');return /^(Next|OK)/.test(t)&&e.offsetParent!==null});if(b){b.click();return 1}return 0})()"""
+            back = False
+            for _ in range(16):
+                back = bool(await J(PLAY_BACK))
+                if back: break
+                await J(CLICK_NX); await g.wait(400)
             ok(f'{k}: back to the Play question after banter', back)
             # Play -> walk-up -> handheld with the customer's own style
             c = await g.pg.evaluate("()=>{var b=[...document.querySelectorAll('#wdlg button')].find(e=>/^\\W*Play/.test(e.textContent)&&e.offsetParent!==null);if(!b)return null;var r=b.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}")
