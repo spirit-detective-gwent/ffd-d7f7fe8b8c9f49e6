@@ -11,5 +11,6 @@ Branch `v6568-hpcurve` from v6567-rc (b7a09ec). Unpublished: no bump, no push.
 - [x] 4 MERGE.md (stealth, hotelambush, kampogoons, enemyroles)
 - [x] 5 test_hpcurve 100/100, verify_wired PASS, ch_smoke PASS
 - [x] 5b winsim.py: bathhouse winnability (see report; Weaker zero-heal clear NOT met by HP tables alone)
-- [ ] 6 Perf at 4x vs live 2e63b0c (perf_hpcurve.py)
-- [ ] 7 Media in /workspace/v6568/review_hpcurve/
+- [x] 6 Perf at 4x vs live 2e63b0c (perf_hpcurve.py)
+- [x] 7 Media in /workspace/v6568/review_hpcurve/
+- [ ] 8 Open: Weaker zero-heal bathhouse clear needs Erik's call (between-fight recovery or lower Weaker); upstairs heat +5.8 at 4x (noisy)
