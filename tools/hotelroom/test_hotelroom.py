@@ -3,10 +3,12 @@
   1 bubble: the clerk's Talk bubble sits above her head (not on the desk), and still above it after a rebuild
   2 object: no separate rest object / tag / spot at the desk any more
   3 offer: tapping her bubble opens her conversation with 'Rent a room' + 'Not now'; Not now changes nothing; unaffordable / rested / booked disable it
-  4 ride: Ryo and Aoi walk to the elevator, the doors open, they step in, doors close, the departure ding, black 1-2 s, the DIFFERENT arrival chime,
-          they stand just outside the doors on the upper floor facing out, then the rest applies (HP/SP full, yen -40, once per cycle)
+  4 ride (Erik t877u): Ryo and Aoi walk to the elevator, the doors open, they walk into the car, the doors close IN FRONT of them (door layer
+          above their sprites, so they are hidden), the departure ding, black, the rest meter (#wrest moon + green bar) runs while the screen is
+          black, then the DIFFERENT arrival chime, fade up on the upper floor with the doors shut and them inside, the doors open, they step out
+          and stand just outside facing down; the rest applies (HP/SP full, yen -40, once per cycle); taps locked and walk locked throughout
   5 release: no lock / bars / skip button / fade layer / cut runner left; camera free; Ryo can walk; hallway elevator takes them back down
-  6 skip: the Skip button (>= 44 px) jumps to the arrival, then the same rest result
+  6 skip: the Skip button (>= 44 px) goes dark, rests in the dark, and lands them outside the upper-floor doors with the same rest result
   7 lines: every bond path (fierce / strategic / balanced) has >= 3 variants, each plays with the right speakers, and each variant is reachable
 Usage: test_hotelroom.py [index.html]   (FFD_INDEX also works)"""
 import asyncio, sys, os
@@ -119,13 +121,26 @@ async def main():
         snap = {}
         while asyncio.get_event_loop().time() - t0 < 70:
             p = await g.ev("""(function(){ var L=document.getElementById('hrlift'), f=document.getElementById('hrfade'), sb=document.getElementById('hrskip'); var lp=L&&L.firstChild&&L.firstChild.style.transform;
-              return {room:c2Room(), r:[Math.round(W.ryo.x),Math.round(W.ryo.y),W.ryo.dir], a:[Math.round(W.aoi.x),Math.round(W.aoi.y),W.aoi.dir], doors:lp, black:f?f.style.opacity:null, snd:(FFF_HR.snd||[]).join(','), run:FFF_HR.running(), skip:sb?sb.getBoundingClientRect().toJSON():null, plate:!!document.getElementById('hrplate'), dlg:!!document.querySelector('#wdlg.on')} })()""")
+              return {room:c2Room(), r:[Math.round(W.ryo.x),Math.round(W.ryo.y),W.ryo.dir], a:[Math.round(W.aoi.x),Math.round(W.aoi.y),W.aoi.dir], doors:lp, black:f?f.style.opacity:null, snd:(FFF_HR.snd||[]).join(','), run:FFF_HR.running(), rest:!!document.querySelector('#wrest.on'), restZ:(function(){var o=document.getElementById('wrest'); return o?+getComputedStyle(o).zIndex:0})(), fadeZ:f?+getComputedStyle(f).zIndex:0,
+              cut:!!W.cut, hidR:(function(){ if(!L||!W.ryo.el) return null; var z=+getComputedStyle(L).zIndex, rz=+W.ryo.el.style.zIndex, az=+W.aoi.el.style.zIndex; return [z, rz, az]; })(), skip:sb?sb.getBoundingClientRect().toJSON():null, plate:!!document.getElementById('hrplate'), dlg:!!document.querySelector('#wdlg.on')} })()""")
             p['t'] = round(asyncio.get_event_loop().time() - t0, 2); log.append(p)
             if p['plate']: seen['btn'] = True
             if p['doors'] and 'translateX(-' in p['doors']: seen['open'] = True
             if p['room'] == 'hotel' and p['r'][1] <= 232 and p['r'][0] > 995: seen['inlift'] = True
             if p['black'] == '1': seen['black'] = True; snap.setdefault('black_t', p['t'])
             if p['room'] == 'hup': seen['up'] = True
+            if p['room'] == 'hotel' and seen['inlift'] and p['doors'] == 'translateX(0px)' and p['hidR'] and p['black'] in (None, '0', '') and 'closed_lobby' not in snap:
+                snap['closed_lobby'] = p['hidR']; snap['closed_pos'] = [p['r'][:2], p['a'][:2]]; await g.wait(800); await g.pg.screenshot(path=str(g.out / 'lobby_doors_closed.png'))
+            if p['rest']:
+                snap.setdefault('rest_t', p['t']); snap['rest_end'] = p['t']; snap.setdefault('rest_black', []).append(p['black']); snap.setdefault('rest_z', [p['restZ'], p['fadeZ']]); snap.setdefault('rest_room', p['room'])
+                if 'rest_shot' not in snap: snap['rest_shot'] = 1; await g.pg.screenshot(path=str(g.out / 'rest_in_dark.png'))
+            if p['room'] == 'hup' and p['black'] == '0' and not p['rest'] and 'up_open_t' not in snap and p['doors'] and 'translateX(-' in p['doors']:
+                snap['up_open_t'] = p['t']; snap['up_open_pos'] = p['r'][1]
+            if p['run'] and not p['cut']: snap['uncut'] = p['t']
+            if p['run'] and not p['dlg'] and ('tap_walk' not in snap and seen['open'] or 'tap_rest' not in snap and p['rest']):
+                k = 'tap_rest' if p['rest'] else 'tap_walk'; q0 = await g.ev("[Math.round(W.ryo.x), Math.round(W.ryo.y)]")
+                await g.tap(80, 640); await g.wait(120)
+                snap[k] = await g.ev("[W.path.length, !!W.arrive, FFF_HR.running()]")
             if p['skip'] and not skipbox: skipbox = p['skip']
             if 'dep' in p['snd'] and 'dep_t' not in snap: snap['dep_t'] = p['t']
             if 'arr' in p['snd'] and 'arr_t' not in snap: snap['arr_t'] = p['t']
@@ -139,14 +154,22 @@ async def main():
         check('ride: they step into the car', seen['inlift'])
         check('ride: departure ding, then black', 'dep_t' in snap and 'black_t' in snap and snap['dep_t'] <= snap['black_t'] + 0.3, snap)
         check('ride: arrival chime is a different sound from the departure ding, played on the way back up', 'arr_t' in snap and snap['arr_t'] > snap.get('dep_t', 99) and (await g.ev("FFF_HR.snd.join(',')")) == 'dep,arr', snap)
+        cz = snap.get('closed_lobby')
+        check('ride: the doors close in front of them (door layer above both sprites in the car)', cz and cz[0] > cz[1] and cz[0] > cz[2] and all(q[1] <= 232 for q in snap['closed_pos']), (cz, snap.get('closed_pos')))
         blk = [p for p in log if p['black'] == '1']; dark = (blk[-1]['t'] - blk[0]['t']) if blk else 0
-        check('ride: screen stays black about 1-2 s (sampled)', 1.0 <= dark <= 3.2, round(dark, 2))
+        check('ride: screen stays black through the rest (about 3-6 s, sampled)', 2.5 <= dark <= 7.0, round(dark, 2))
+        rb = snap.get('rest_black') or []
+        check('ride: the Resting at Kitsune Hotel meter runs while the screen is black, drawn above the black', rb and all(b == '1' for b in rb) and snap['rest_z'][0] > snap['rest_z'][1] and snap.get('rest_room') == 'hup', (rb[:3], len(rb), snap.get('rest_z'), snap.get('rest_room')))
+        check('ride: the rest ends before the arrival chime and fade up', 'rest_end' in snap and 'arr_t' in snap and snap['rest_end'] <= snap['arr_t'] + 0.25, (snap.get('rest_end'), snap.get('arr_t')))
+        check('ride: after the fade up, the upper-floor doors open with them still inside, then they step out', 'up_open_t' in snap and snap['up_open_pos'] <= 232, (snap.get('up_open_t'), snap.get('up_open_pos')))
+        check('ride: walk stays locked the whole sequence (cut never drops while running)', 'uncut' not in snap, snap.get('uncut'))
+        check('ride: a floor tap during the walk-in and during the dark rest starts no walk', snap.get('tap_walk') and snap.get('tap_rest') and snap['tap_walk'][0] == 0 and snap['tap_rest'][0] == 0 and not snap['tap_walk'][1] and not snap['tap_rest'][1], (snap.get('tap_walk'), snap.get('tap_rest')))
         out = [p for p in log if p['room'] == 'hup' and abs(p['r'][1] - 296) < 3 and abs(p['a'][1] - 300) < 3]
         check('ride: they end up on the upper floor just outside the doors, both facing out (down)', seen['up'] and out and out[-1]['r'][2] == 0 and out[-1]['a'][2] == 0 and 960 < out[-1]['r'][0] < 1100 and 960 < out[-1]['a'][0] < 1130, out[-1] if out else None)
         check('ride: skip button is at least 44 px', skipbox and skipbox['height'] >= 43.5 and skipbox['width'] >= 44, skipbox)
         await g.wait(900)
-        await drive(g, 12, stop="!document.querySelector('#wrest.on') && !!c2S().rest6 === true && !W.busy")
-        await g.wait(2200)
+        await drive(g, 12, stop="!document.querySelector('#wrest.on') && !W.busy && !FFF_HR.running()")
+        await g.wait(1200)
         s2 = await g.ev("[SAVE.hp, MAXHP, SAVE.sp, SPMAX, SAVE.items, c2S().rest6, c2S().cyc|0, c2Room()]")
         check('rest: HP/SP full, yen -40, stock cycle used', s2[0] == s2[1] and s2[2] == s2[3] and s2[4] == 260 and s2[5] is not None, s2)
         # 5 release
@@ -172,10 +195,13 @@ async def main():
         sb = await g.pg.evaluate("(function(){var b=document.getElementById('hrskip'); if(!b) return null; var r=b.getBoundingClientRect(); return [r.x+r.width/2,r.y+r.height/2,r.width,r.height]})()")
         check('skip: Skip button visible while walking, >= 44 px', sb and sb[2] >= 44 and sb[3] >= 43.5, sb)
         if sb: await g.pg.touchscreen.tap(sb[0], sb[1])
-        await g.wait(700)
+        await g.wait(900)
+        sk = await g.ev("[c2Room(), !!document.querySelector('#wrest.on'), (document.getElementById('hrfade')||{style:{}}).style.opacity, FFF_HR.running(), !!W.cut]")
+        check('skip: goes dark and rests in the dark (meter on, black, still locked)', sk[0] == 'hup' and sk[1] and sk[2] == '1' and sk[3] and sk[4], sk)
+        await drive(g, 10, stop="!FFF_HR.running()", tap=False)
         st = await g.ev("[c2Room(), FFF_HR.running(), Math.round(W.ryo.x), Math.round(W.ryo.y), W.ryo.dir, (FFF_HR.snd||[]).join(',')]")
-        check('skip: jumps to the upper floor outside the doors facing out', st[0] == 'hup' and st[1] is False and st[3] == 296 and st[4] == 0, st)
-        await g.wait(3600)
+        check('skip: lands on the upper floor outside the doors facing out', st[0] == 'hup' and st[1] is False and st[3] == 296 and st[4] == 0, st)
+        await g.wait(1500)
         s3 = await g.ev("[SAVE.hp, MAXHP, SAVE.items, c2S().rest6 != null]")
         check('skip: rest result applies after skipping', s3[0] == s3[1] and s3[2] == 260 and s3[3], s3)
         st = await g.ev(STATE)

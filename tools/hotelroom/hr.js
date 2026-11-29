@@ -108,7 +108,9 @@
     if (b) return; b = document.createElement('button'); b.id = 'hrskip'; b.type = 'button'; b.textContent = 'Skip';
     b.style.cssText = 'position:fixed;right:10px;top:44px;z-index:92;min-width:64px;min-height:44px;padding:0 16px;border:2px solid #f6f1e4;background:#1a2740;color:#f6f1e4;font:700 14px/1 system-ui,sans-serif;border-radius:10px';
     b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); ev('world:hr:skip:btn'); skipNow(); }; document.body.appendChild(b); }
-  function fadeEl(on, ms) { if (!RUN) return; var f = RUN.fade; if (!f) { f = RUN.fade = document.createElement('div'); f.id = 'hrfade'; f.style.cssText = 'position:fixed;inset:0;z-index:90;background:#000;opacity:0;pointer-events:all;transition:opacity .6s'; document.body.appendChild(f); }
+  function fadeEl(on, ms) { if (!RUN) return; var f = RUN.fade; if (!f) { f = RUN.fade = document.createElement('div'); f.id = 'hrfade'; f.style.cssText = 'position:fixed;inset:0;z-index:90;background:#000;opacity:0;pointer-events:all;transition:opacity .6s';
+      /* inside #world (same stacking context as #wrest, since #app is position:fixed) so the rest meter can sit above the black */
+      var wl = document.getElementById('world'); (wl || document.body).appendChild(f); }
     f.style.transitionDuration = (ms || 600) + 'ms'; f.style.pointerEvents = 'all'; requestAnimationFrame(function () { requestAnimationFrame(function () { f.style.opacity = on ? '1' : '0'; }); }); if (!on) setTimeout(function () { f.style.pointerEvents = 'none'; }, (ms || 600) + 60); /* clear again: it must never eat the dialogue taps */ }
   /* one runner for both walkers (the world frame calls W.cutRun(dt) while W.cut) */
   function mover(tg, done) { var fired = false, S = { r: tg.r, a: tg.a }, sp = 150;
@@ -149,8 +151,9 @@
   function restDark(done) { if (!RUN) return; var o = document.getElementById('wrest'), P6 = root.FFF_S2P6, g = RUN.gen, n = 0;
     if (RUN.rest) { if (RUN.rest === 2) done(); else RUN.restCb = done; return; }
     RUN.rest = 1; RUN.restCb = done; skipBtn(false);
-    if (o) { o.style.zIndex = '91'; o.classList.add('hrdark'); }
+    if (o) o.style.zIndex = '91';
     try { if (P6 && P6.doRest) P6.doRest('kh'); } catch (e) { ev('world:hr:err:rest:' + (e && e.message)); }
+    if (o) o.classList.add('hrdark'); /* after doRest: it sets className */
     ev('world:hr:rest:dark');
     (function wait() { var t = setTimeout(function () { if (!RUN || RUN.gen === -1) return; if (W.busy && n++ < 60) { wait(); return; }
       if (o) { o.style.zIndex = ''; o.classList.remove('hrdark'); } RUN.rest = 2; ev('world:hr:rest:done'); var cb = RUN.restCb; RUN.restCb = null; if (cb) { try { cb(); } catch (e2) { ev('world:hr:err:restcb:' + (e2 && e2.message)); finish('err'); } } }, 200); RUN.timers.push(t); })(); }
@@ -174,7 +177,7 @@
     try { var f = R0 && R0.fade; if (f) { f.style.transitionDuration = '500ms'; f.style.opacity = '0'; setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 560); } } catch (e1) {}
     try { cutOff(); } catch (e2) {} try { cinBars(0); } catch (e3) {} try { W.camFocus = null; camera(true); } catch (e4) {}
     setTimeout(function () { liftDrop(); }, 700); ev('world:hr:ride:end:' + (why || 'done'));
-    try { var o = document.getElementById('wrest'); if (o && o.classList.contains('hrdark')) { o.style.zIndex = ''; o.classList.remove('hrdark'); } } catch (e5) {} }
+    try { var o = document.getElementById('wrest'); if (o && (o.classList.contains('hrdark') || o.style.zIndex === '91')) { o.style.zIndex = ''; o.classList.remove('hrdark'); } } catch (e5) {} }
   HR.start = startRide; HR.skip = skipNow; HR.running = function () { return !!RUN; };
 
   /* ---------------- the desk: greeting, then the choice ---------------- */
