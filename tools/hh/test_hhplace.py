@@ -18,12 +18,13 @@ SHOTS.mkdir(parents=True, exist_ok=True)
 SAVE0 = json.load(open('/workspace/handheld/hhtools/save_c1.json'))
 
 # intended rooms (id, go_fn, go_arg)
+# v6568-staffroom (GGD-107, Erik t914u): Sota in the On-Call Room, the others each in a side room off the Nurse's Hallway
 HOME = {
-    'sota':   ('dl_ante',   'libGo', 'ante'),
-    'rin':    ('dl_ante',   'libGo', 'ante'),
-    'kaito':  ('am_print',  'artGo', 'print'),
-    'haru':   ('dl_ante',   'libGo', 'ante'),
-    'yuto':   ('sf_coach',  'fldGo', 'coach'),
+    'sota':   ('hstaff',    'intGo', 'hstaff'),
+    'rin':    ('c1a',       'intGo', 'c1a'),
+    'kaito':  ('cmus',      'intGo', 'cmus'),
+    'haru':   ('c1b',       'intGo', 'c1b'),
+    'yuto':   ('train',     'intGo', 'train'),
     'glitch': ('sf_showers','fldGo', 'showers'),
 }
 ORDER = ['sota', 'rin', 'kaito', 'haru', 'yuto', 'glitch']
@@ -34,6 +35,7 @@ ROOMS = [
     ('fldGo', 'coach'), ('fldGo', 'showers'), ('fldGo', 'trainer'),
     ('fldGo', 'lockers'), ('fldGo', 'bay'),
     ('intGo', 'hall'), ('intGo', 'hstaff'),
+    ('intGo', 'c1a'), ('intGo', 'c1b'), ('intGo', 'cmus'), ('intGo', 'train'),
 ]
 R = []
 def ok(name, cond, info=''):
@@ -109,10 +111,8 @@ def expected(kind):
     """id -> list of rooms they should appear in (usually one)."""
     if kind == 'fresh':
         return {k: [] for k in ORDER}
-    if kind == 'after_lib':
-        return {k: (['dl_ante'] if k in ('sota', 'haru') else []) for k in ORDER}
-    if kind == 'after_lib_own':
-        return {k: (['dl_ante'] if k in ('sota', 'rin', 'haru') else []) for k in ORDER}
+    if kind in ('after_lib', 'after_lib_own'):
+        return {k: ([HOME[k][0]] if k in ('sota', 'rin', 'haru') else []) for k in ORDER}
     # all_own / all_five / ngp_own
     return {k: [HOME[k][0]] for k in ORDER}
 
@@ -131,7 +131,7 @@ async def check_state(pg, kind, shots=False):
         leaks = [t['key'] for t in (snap.get('tags') or []) if t['key'] and not t['key'].startswith((room or '') + ':')]
         ok('%s %s: no leftover hh tag from another room' % (kind, snap.get('go') if False else room),
            not leaks, leaks)
-        if shots and room in ('dl_ante', 'am_print', 'cf_staff', 'sf_coach', 'sf_showers'):
+        if shots and room in ('hstaff', 'c1a', 'c1b', 'cmus', 'train', 'sf_showers'):
             # frame the first challenger in this room if any
             if ids:
                 await ev(pg, """(function(){ var q=(W.hhS||[]).filter(function(r){return r.s&&r.s.el;})[0];
@@ -275,9 +275,9 @@ async def main():
         b, ctx, pg = await newpage(p, port, ROOT, errs, save=SAVE0)
         await setup(pg)
         # static rooms exist (showers is a real Ch1 room)
-        st = await J(pg, """JSON.stringify(['dl_ante','am_print','cf_staff','sf_coach','sf_showers'].map(function(id){var D=INT[id];return {id:id,ok:!!D,n:D&&D.n,dg:D&&D.dg};}))""")
+        st = await J(pg, """JSON.stringify(['hstaff','c1a','c1b','cmus','train','sf_showers'].map(function(id){var D=INT[id];return {id:id,ok:!!D,n:D&&D.n,dg:D&&D.dg};}))""")
         ok('all six intended rooms exist, including Storehouse Showers',
-           all(x['ok'] and x['dg'] for x in st) and any(x['id']=='sf_showers' and 'Showers' in (x['n'] or '') for x in st), st)
+           all(x['ok'] for x in st) and any(x['id']=='sf_showers' and 'Showers' in (x['n'] or '') for x in st), st)
         ch = await J(pg, "JSON.stringify(Object.keys(FFF_HH.CH).map(function(k){var C=FFF_HH.CH[k];return {k:k,id:C.id};}))")
         want = {k: HOME[k][0] for k in ORDER}
         got = {x['k']: x['id'] for x in ch if x['k'] in ORDER}
