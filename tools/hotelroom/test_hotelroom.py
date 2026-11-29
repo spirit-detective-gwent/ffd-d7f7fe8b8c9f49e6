@@ -65,6 +65,7 @@ async def tap_desk(g):
         if await g.ev("!!document.querySelector('#wdlg.on')||!!document.querySelector('#wdlg button')"):
             break
         await g.wait(200)
+    await g.wait(500)  # tagUse arms the dialog for 380 ms (W.dlgArm): earlier taps on its buttons are ignored
     return box
 async def click_dlg(g, pat):
     """Trusted tap on a #wdlg button; return False if it is not on screen (no crash)."""
