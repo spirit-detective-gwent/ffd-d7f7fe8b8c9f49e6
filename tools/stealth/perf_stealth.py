@@ -8,7 +8,7 @@ sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parents[0] / 'hotelpu
 import sk, chain, h
 ROOT = HERE.parents[1]; LIVE = Path('/workspace/v6568/live_2e63b0c.html'); OUT = Path('/workspace/v6568/review_stealth'); OUT.mkdir(parents=True, exist_ok=True)
 WALKS = [('look', (620, 3360), (1200, 3360)), ('west', (1790, 2040), (1790, 2300)), ('west2', (1790, 2260), (1790, 2520)),
-         ('cold', (1660, 960), (2120, 960)), ('paint', (330, 1070), (330, 1420)), ('waga', (2570, 3250), (2570, 2960)), ('waga2', (2570, 3250), (2570, 2960))]
+         ('cold', (1660, 960), (2120, 960)), ('paint', (330, 1070), (330, 1420)), ('waga', (2570, 3250), (2570, 2960)), ('waga2', (2480, 3180), (2480, 2880))]
 SAMPLER = "()=>{window.__ft=[];var l=performance.now();window.__run=true;(function f(t){if(!window.__run)return;window.__ft.push(t-l);l=t;requestAnimationFrame(f)})(l);}"
 async def loadwait():
     # 4x numbers only count when the 1-min load is quietly under 5 (a 6.0 dip mid-spike was poisoning pass 1)

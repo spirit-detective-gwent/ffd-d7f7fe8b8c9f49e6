@@ -20,10 +20,12 @@ async def walk_sample(g, key):
     a, b = WALKS[key]
     await P.loadwait(); await g.pg.reload(); await g.wait(2200)
     await sk.boot(g, key, at=a); await g.wait(1500)
+    await g.ev("if(window.FFF_SK){FFF_SK.V.spot=99;FFF_SK.V.touch=0} W.cool=9;W.dgFight=null;1")
     extra = await g.ev("""(function(){ return {
       posts: (typeof FFF_SK!=='undefined' && FFF_SK.posts) ? FFF_SK.posts.length : 0,
       cones: document.querySelectorAll('.skcone').length,
-      foes: (W.dgF||[]).length, fight: !!W.dgFight, room: (typeof c2Room==='function'&&c2Room())
+      foes: (W.dgF||[]).length, fight: !!W.dgFight, room: (typeof c2Room==='function'&&c2Room()),
+      y: Math.round(W.ryo.y)
     }; })()""")
     await g.ev("W.path=[[%d,%d]];W.run=false;1" % b); await g.wait(300)
     s = await P.sample(g, 6)
