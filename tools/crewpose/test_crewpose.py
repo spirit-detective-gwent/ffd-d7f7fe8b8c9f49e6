@@ -101,7 +101,7 @@ def static():
     chk('FFF_QS IIFE still present', 'function posts()' in blk and 'ZONES' in blk)
     chk('pose helpers and 1 Hz postIdle are in FFF_QS',
         'function postIdle()' in blk and 'function dressPost(' in blk and 'postIdle();' in blk
-        and 'QS_POSE_READY' in blk and "bakeTilt" in blk)
+        and 'function leanXf' in blk and "c2_punk_kn" in blk)
     chk('no new always-running loop in the pose helper',
         'requestAnimationFrame' not in blk and 'setInterval' not in blk)
     chk('qsfr is still set on posted sprites (turfevents compat)',
@@ -152,9 +152,9 @@ def static():
             ('[%d, %d]' % (ox, oy)) not in blk and ('[%d, %d]' % (ox, int(oy))) not in blk,
             ox)
 
-    chk('in-engine baker paints lean/squat/phone/sit from idle+kn sheets',
-        'function bakeTilt' in blk and 'function bakeSquat' in blk and 'function bakePhone' in blk and 'function bakeSit' in blk
-        and "yk + '_idle'" in blk or 'yk + \'_idle\'' in blk)
+    chk('poses reuse idle/kn sheets, place() s.sq lean, and a CSS phone',
+        'c2_punk_idle' in blk and 'c2_punk_kn' in blk and 's.sq' in blk and 'leanXf' in blk
+        and 'qsph' in blk and 'function phoneOn' in blk)
 
 async def live():
     OUT.mkdir(parents=True, exist_ok=True)
