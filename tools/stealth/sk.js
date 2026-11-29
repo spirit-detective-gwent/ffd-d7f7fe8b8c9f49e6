@@ -31,7 +31,7 @@
   };
   /* sight per pose: half-angle (deg) and range (px); a glance widens and lengthens it */
   var V = SK.V = { smoke: { a: 55, r: 120 }, phone: { a: 38, r: 92 }, snack: { a: 45, r: 104 }, music: { a: 50, r: 110 }, walk: { a: 60, r: 135 }, glance: { a: 80, r: 34 }, spot: 0.6, touch: 40 };
-  var CREW_SMOKE = SK.CREW_SMOKE = { west: 1, door: 1 }; /* 2 of the 5 crewpose lean posts (about one in three) */
+  var CREW_SMOKE = SK.CREW_SMOKE = { west: 1, door: 1, wall: 1 }; /* a few lean posts smoke (about one in three), overworld idle only */
   function now() { return performance.now(); }
   function E() { try { return c2S().e || {}; } catch (e) { return {}; } }
   function on() { return (typeof c2On !== 'function' || c2On()) && (typeof chN !== 'function' || chN() === 2); }

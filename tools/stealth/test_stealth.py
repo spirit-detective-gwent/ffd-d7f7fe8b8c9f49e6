@@ -26,9 +26,9 @@ GUESTS = [(1750, 978), (1890, 978), (2030, 978)]
 # crewpose posts on taken streets (lean / sit / squat / phone). Same-zone pairs may stand together, but not on one spot.
 CREW_POSTS = {
     'west':  [(1678, 2236, 'lean'), (1688, 2292, 'squat')],
-    'hotel': [(1696, 866, 'lean'), (1756, 878, 'phone')],
+    'hotel': [(1696, 866, 'lean'), (1756, 878, 'lean')],
     'wall':  [(186, 1088, 'lean'), (208, 1264, 'squat')],
-    'door':  [(436, 866, 'lean'), (468, 886, 'phone')],
+    'door':  [(436, 866, 'lean'), (468, 886, 'lean')],
     'waga':  [(2666, 3168, 'lean'), (2654, 3224, 'sit')],
 }
 # the old stacked spots (crewpose OLD + live columns) a post must not sit on
@@ -132,9 +132,14 @@ def static():
     lx = src[src.find('function leanXf'):src.find('function leanXf') + 500]
     chk('crew lean: body stays upright (translate against the wall, no diagonal rotate)',
         'translateX' in lx and 'translateY' in lx and 'rotate(' not in lx and 'deg)' not in lx, lx)
-    chk('crew lean: north-wall posts face south, back against the wall (hotel + sento door)',
-        "{ x: 1696, y: 866, fa: Math.PI / 2, pose: 'lean', wall: 'N' }" in src
-        and "{ x: 436, y: 866, fa: Math.PI / 2, pose: 'lean', wall: 'N' }" in src)
+    chk('crew lean: every lean faces south, flush against the wall, no angled body or Game Boy',
+        src[src.find('function leanXf'):src.find('function leanXf')+500].count('rotate(') == 0
+        and "fa: Math.PI / 2, pose: 'lean', wall: 'W' }" in src
+        and "fa: Math.PI / 2, pose: 'lean', wall: 'E' }" in src
+        and "fa: Math.PI / 2, pose: 'lean', wall: 'N' }" in src
+        and src[src.find("id: 'waga', n: 'Wagashi Row'"):src.find("id: 'waga', n: 'Wagashi Row'")+1600].count("pose: 'phone'") == 0
+        and "pose: 'sit'" in src[src.find("id: 'waga', n: 'Wagashi Row'"):src.find("id: 'waga', n: 'Wagashi Row'")+1600]
+        and "pose: 'squat'" in src[src.find("id: 'waga', n: 'Wagashi Row'"):src.find("id: 'waga', n: 'Wagashi Row'")+1600])
     chk('no chain aggro: c2v2Men / noticedPack / ambSide / gangPeace wrapped for posts', all(t in js for t in ('c2v2Men = function', 'noticedPack = function', 'ambSide = function', 'gangPeace = function')))
     dup = [v for v in set(re.findall(r"^  (?:if \(.*?\) \{ )?var (\w+) =", js, re.M)) if len(re.findall(r"^  (?:if \(.*?\) \{ )?var %s =" % v, js, re.M)) > 1]
     chk('module: no duplicate top-level wrapper names (a clash re-routes a wrapper)', not dup, dup)
