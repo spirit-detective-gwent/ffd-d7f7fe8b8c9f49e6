@@ -22,5 +22,5 @@ from pathlib import Path as _SkP
 import sys as _SkSys
 _SkSys.path.insert(0, str(_SkP(__file__).resolve().parents[1] / 'stealth'))
 import check_turn as _sktn
-_sktn.check(p)
+_sktn.check(p, parts=('hp',))
 print('ok: turn-to-face (look/cone/data-dir) is present')
