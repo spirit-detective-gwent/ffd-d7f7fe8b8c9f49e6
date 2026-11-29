@@ -29,5 +29,8 @@ Branch v6568-staffroom off 5a2a5ab. No version bump, no push.
 - [x] 3 sr.js + inject.py (idempotent: byte-identical second run), restore-inside, hall Yuto steps aside after Track Lanes (a319114)
 - [x] 4 test_staffroom.py (playthrough, placement, gating, old saves, locked/open, restore) — 73/76 first full run, 3 test-side fixes
 - [x] 5 test_hhplace.py updated to the new room table
-- [ ] 6 regression lane (staffroom_tests/run_reg.sh): markers 41/41 ...
+- [x] 6 regression lane (/workspace/v6568/staffroom_tests/run_reg.sh, logs in staffroom_tests/logs*):
+      test_staffroom 76/76, hh_test 125/125, test_hhplace 166/166, challengers 30/30, rooms 22/22, ngp 104/104, enemyid 133/133, check_markers 41/41.
+      hh_test / test_hhplace / test_challengers updated to the new rooms (Sota On-Call Room, Rin 1-A, Haru 1-B, Kaito Music, Yuto Training),
+      to chat-first-then-Play, and to the t919u rule (rings after the lesson).
 - [ ] 7 perf_staffroom.py 4x fps/heat vs live 5a2a5ab
