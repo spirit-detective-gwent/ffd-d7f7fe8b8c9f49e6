@@ -334,6 +334,7 @@
   }
   P6.s2Tgt = s2Tgt;
   if (typeof c2LocksT === 'function') { var lt0 = c2LocksT; c2LocksT = function () { try { var t = s2Tgt(); if (t) return t; } catch (eL) {} return lt0.apply(this, arguments); }; }
+  if (typeof c2QT === 'function') { var qt0 = c2QT; c2QT = function () { try { var t = s2Tgt(); if (t) return t; } catch (eQ) {} return qt0.apply(this, arguments); }; }
 
   function chainRepair() {
     if (!p6Enter()) return;

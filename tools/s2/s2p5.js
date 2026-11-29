@@ -442,6 +442,7 @@
       return lt0.apply(this, arguments);
     };
   }
+  if (typeof c2QT === 'function') { var qt0 = c2QT; c2QT = function () { try { var t = s2Tgt(); if (t) return t; } catch (eQ) {} return qt0.apply(this, arguments); }; }
 
   function chainRepair() {
     if (!p5Enter()) return;
