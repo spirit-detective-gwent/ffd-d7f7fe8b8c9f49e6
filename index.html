@@ -56430,7 +56430,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function busyW() { return !!(W.dgFight || W.dlg || W.busy || W.cut || W.fading || W.paused || W.ambOn || W.ambT || W.opnOn || W.c2v2Go); }
   function live(f) { return !!(f && f.s && f.s.el && f.s.el.isConnected && !f.gone && !f.downed && (W.dgF || []).indexOf(f) >= 0); }
   function rowOf(fa) { var c = Math.cos(fa), s = Math.sin(fa); return Math.abs(c) >= Math.abs(s) * 0.9 ? (c < 0 ? 1 : 2) : (s > 0 ? 0 : 3); }
-  function seed(k) { var h = 2166136261; String(k).split('').forEach(function (c) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }); h ^= h >>> 13; h = Math.imul(h, 2246822507) >>> 0; h ^= h >>> 16; return (h % 10007) / 10007; }
+  function seed(k) { var h = 2166136261; String(k).split('').forEach(function (c) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }); h ^= h >>> 13; h = Math.imul(h, 2246822507) >>> 0; h ^= h >>> 16; return ((h >>> 0) % 10007) / 10007; } /* t854u: unsigned, so it is 0..1 (it could go negative) */
   function angDf(a, b) { var d = (a - b) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; return d; }
   /* ---- sheets (as sk.js): the idle under another name so waddle never repaints a posed man; the street-act smoke row ---- */
   function idleSheet(s) { var id = String(s.src || '').replace(/_map$/, '').replace(/_cw$/, ''), a = id + '_skI';
@@ -56445,7 +56445,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function hunch(s, dir, on1) { s.sq = !on1 ? '' : dir === 2 ? 'skewX(-5deg) scaleY(.975)' : dir === 1 ? 'skewX(5deg) scaleY(.975)' : 'scaleY(.965)'; try { place(s, 0); } catch (e) {} }
   function poseOn(f, look) { var s = f.s, p = f.skPost, pose = p.pose, dir = rowOf(look); if (!s || !s.el || !pose) return;
     s.el.style.transformOrigin = '50% 100%'; s.el.dataset.skp = pose; s.el.dataset.skd = dir; s.hpFa = null;
-    if (pose === 'smoke' && dir === 0) { var k = actSheet(f.id, s); if (k) { celLoop(s, k, 0, { ms: SMMS, frames: SMF, restart: 1 }); s.loop.t0 = now() - seed(f.key) * SMF.length * SMMS; s.skPi = -1; }
+    var k0 = pose === 'smoke' && dir === 0 ? actSheet(f.id, s) : null; if (k0) { var k = k0; if (k) { celLoop(s, k, 0, { ms: SMMS, frames: SMF, restart: 1 }); s.loop.t0 = now() - seed(f.key) * SMF.length * SMMS; s.skPi = -1; }
       if (!s.el.querySelector('.skemb')) el('skov skemb', s.el); hunch(s, dir, 0); return; }
     var id = idleSheet(s); if (id) celLoop(s, id, dir, { ms: 330, restart: !s.loop || s.loop.sh !== id || s.loop.row !== dir });
     if (pose === 'smoke') { if (!s.el.querySelector('.skemb')) el('skov skemb on', s.el); hunch(s, dir, 0); }
@@ -56469,7 +56469,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ---- placing a man on his post ---- */
   function apply(f, p) { var s = f.s; f.skPost = p; f.hcPost = p; f.skLook = p.fa; f.skM = 0; f.skSpot = 0; f.skG = { st: 0, t: now() + 2500 + seed(f.key) * 5000 };
     s.x = p.x; s.y = p.y; f.hx = p.x; f.hy = p.y; f.tx0 = p.x; f.ty0 = p.y; f.tr = 0; f.fa = p.fa; f.face = p.fa; f.wp = null; f.route = 1; f.st = 'hcp'; f.grp = 'hcp_' + f.key; f.lv = HPC.lv();
-    try { place(s, 0); } catch (e) {} poseOn(f, p.fa); if (HPC.posts.indexOf(f) < 0) HPC.posts.push(f); coneDraw(f); ev('world:hpc:post:' + f.key + ':' + p.pose); }
+    var rk0 = rk(); f.skRot = null; if (ROT.rooms[rk0] && P[rk0]) rotSet(f, rk0); try { place(s, 0); } catch (e) {} poseOn(f, f.skLook); if (HPC.posts.indexOf(f) < 0) HPC.posts.push(f); coneDraw(f); ev('world:hpc:post:' + f.key + ':' + p.pose); }
   HPC.apply = apply;
   function spawn(p, key) { var id = p.id, s = intSprite(id + '_map', SPH * (C2K[id] || 1.15), 'dgfoe'); s.el.classList.add('foe', 'c2foe'); s.el.dataset.cel = 1; s.x = p.x; s.y = p.y; place(s, 0);
     var f = { key: key, id: id, s: s, hx: p.x, hy: p.y, tx0: p.x, ty0: p.y, tr: 0, c2: 1, grp: 'hcp_' + key, crew: 'hcp_' + rk(), tx: null, ty: null, wait: 1, st: 'hcp', stun: 0, lv: HPC.lv() };
@@ -56532,6 +56532,21 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       if (t >= f.skN) { if (!f.skU) { f.skU = 1; sn.classList.add('up'); f.skN = t + 900; } else { f.skU = 0; sn.classList.remove('up'); f.skB = (f.skB + 1) % 5; sn.dataset.b = f.skB; f.skN = t + (f.skB === 0 ? 5200 : 3400 + seed(f.key + f.skB) * 1800); } } }
     else if (p.pose === 'music') { var beat = 470, ph = Math.floor((t + seed(f.key) * 999) / beat), dn = ((t + seed(f.key) * 999) % beat) < 150; if (f.skDn !== dn) { f.skDn = dn; s.sq = dn ? 'translateY(1.5px) scaleY(.985)' : ''; try { place(s, 0); } catch (e) {} }
       if (dn && ph % 7 === 0 && f.skNp !== ph) { f.skNp = ph; oneShot(s, 'sknote', '\u266a', 1500); } } }
+  /* ---- t854u (Erik): Kaneda's base turns. In the bathhouse rooms each posted man stays planted and turns on a timed cycle:
+   * up, one side, down, the other side (order and holds 2.5-3.5 s per man, seeded), staggered round the room so their backs open at
+   * different moments. Replaces the random glance there. Timer on the 10 Hz post tick (c2Frame); it only counts while the world runs. ---- */
+  var ROT = HPC.ROT = { rooms: { sento: 1, sentoU: 1, sentoK: 1 }, hold: [2.5, 3.5], turn: 0.32 };
+  function rotOn(f) { return !!(f && f.skRot); }
+  function rotSet(f, k) { var L = (P[k] || []).filter(Boolean), i = L.indexOf(f.skPost), n = Math.max(1, L.length); if (i < 0) i = 0;
+    var cw = seed(f.key + 'cw') > 0.5, side = cw ? [R_, L_] : [L_, R_], dirs = [U_, side[0], D_, side[1]];
+    var holds = dirs.map(function (d, j) { return Math.round((ROT.hold[0] + seed(f.key + 'h' + j) * (ROT.hold[1] - ROT.hold[0])) * 10) / 10; }), T = holds.reduce(function (a, b) { return a + b; }, 0);
+    var off = ((i / n) * T + seed(f.key + 'ph') * 0.6) % T, j = 0; while (off >= holds[j]) { off -= holds[j]; j = (j + 1) % 4; }
+    f.skRot = { dirs: dirs, holds: holds, i: j, left: holds[j] - off, n: 0, T: T, cw: cw }; f.skLook = dirs[j]; f.fa = f.face = dirs[j]; f.skTurnT = 0; }
+  HPC.rotSet = rotSet;
+  function rotTick(f, step, t) { var R = f.skRot; if (!R || f.skSpot) return; R.left -= step; if (R.left > 0) return;
+    R.i = (R.i + 1) % 4; R.left += R.holds[R.i]; R.n++; HPC.turns = (HPC.turns | 0) + 1; var a = R.dirs[R.i];
+    f.skLook = a; f.fa = f.face = a; f.skTurnT = t + ROT.turn * 1000; kids(f.s); poseOn(f, a); ev('world:hpc:turn:' + f.key + ':' + rowOf(a)); }
+  HPC.rotTick = rotTick;
   /* ---- the tick: rides c2Frame, 10 Hz, only while a room with posts is open ---- */
   var acc = 0, wasF = 0, calmT = 0;
   var lastT = 0; function tick(dt) { var tn = now(); if (!(dt > 0) || dt > 0.25) dt = lastT ? Math.min(0.25, (tn - lastT) / 1000) : 0; lastT = tn; acc += dt; if (acc < 0.1) return; /* own clock: some outer c2Frame wrappers call through without dt */ var step = Math.min(acc, 0.5); acc = 0;
@@ -56540,12 +56555,12 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     HPC.posts = HPC.posts.filter(function (f) { if (live(f)) return true; if (f.skCone && f.skCone.parentNode) f.skCone.remove(); return false; });
     HPC.posts.forEach(function (f) {
       var vis = typeof visible !== 'function' || visible(f.s.x, f.s.y, 160);
-      if (!fz) glance(f, t);
+      if (!fz) { if (f.skRot) rotTick(f, step, t); else glance(f, t); }
       if (vis) { poseTick(f, t); coneDraw(f); }
       if (f.skSpot) { if (f.skGoT && t >= f.skGoT) goFront(f); return; }
       if (fz || t < calmT || !r || W.cool > 0) { f.skM = Math.max(0, f.skM - step); return; }
-      var d = Math.hypot(r.x - f.s.x, r.y - f.s.y), seen = inCone(f), sg = sight(f), clear = d < sg.r && (typeof losClear !== 'function' || losClear(f.s.x, f.s.y, r.x, r.y, okAt));
-      if (d < V.touch) { if (seen) spot(f, 'touch'); else backHit(f); return; }
+      var d = Math.hypot(r.x - f.s.x, r.y - f.s.y), seen = inCone(f) && !(f.skTurnT > t), sg = sight(f), clear = d < sg.r && (typeof losClear !== 'function' || losClear(f.s.x, f.s.y, r.x, r.y, okAt));
+      if (d < V.touch) { if (inCone(f)) spot(f, 'touch'); else backHit(f); return; }
       if (seen && clear && !W.hid) { f.skM += step * (d < sg.r * 0.55 ? 1.8 : 1); if (f.skM > 0.2 && !f.skQ) { f.skQ = 1; bub(f, '?'); ev('world:hpc:notice:' + f.key); } if (f.skM >= V.spot) spot(f); }
       else { f.skM = Math.max(0, f.skM - step * 0.7); if (!f.skM) f.skQ = 0; } }); }
   HPC.tick = tick;
