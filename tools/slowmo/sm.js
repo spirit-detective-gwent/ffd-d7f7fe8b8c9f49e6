@@ -63,10 +63,17 @@
   function capsOff() { ['smCapE', 'smCapP'].forEach(function (id) { var c = document.getElementById(id); if (c) { c.classList.remove('on'); setTimeout(function () { c.remove(); }, 400); } }); }
   /* while the result overlay is up the frozen shot sits under it: hold the looping UI glows there (sig pulse, map glow…) so nothing repaints
      a dimmed board every frame; finite animations are left alone so nothing waiting on onfinish can stall. Resumed in SM.clear. */
-  SM.held = [];
+  SM.held = []; SM.stills = [];
   SM.hold = function () { try { document.getAnimations().forEach(function (a) { var t = a.effect && a.effect.target; if (a.playState !== 'running' || (t && t.closest && t.closest('#smRes'))) return;
-      var it = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming().iterations : 1; if (it === Infinity) { a.pause(); SM.held.push(a); } }); } catch (e) {} };
-  SM.unhold = function () { var h = SM.held; SM.held = []; h.forEach(function (a) { try { if (a.playState === 'paused') a.play(); } catch (e) {} }); };
+      var it = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming().iterations : 1; if (it === Infinity) { a.pause(); SM.held.push(a); } }); } catch (e) {} /* the fighters' paint loop (drawFigs) idles on the hit-stop flag while the shot is frozen under the overlay */
+      if (!ST.frz) { ST.frz = true; SM.heldFrz = 1; }
+    /* the battle-weather canvases (#bfxA/#bfxB, full-screen) keep repainting every frame and are the expensive part on slow phones: swap in
+       a still copy of their current frame (same place, same look) and hide the live ones; their loop goes on drawing off-screen at no cost */
+    try { [].slice.call(document.querySelectorAll('#game canvas')).forEach(function (c) { if (c.width < 300 || !c.offsetParent || c.style.visibility === 'hidden') return;
+      var cs = getComputedStyle(c), k = document.createElement('canvas'); k.width = c.width; k.height = c.height; k.className = 'smstill'; k.setAttribute('aria-hidden', 'true');
+      k.style.cssText = 'position:absolute;pointer-events:none;left:' + c.offsetLeft + 'px;top:' + c.offsetTop + 'px;width:' + c.offsetWidth + 'px;height:' + c.offsetHeight + 'px;z-index:' + cs.zIndex + ';opacity:' + cs.opacity + ';mix-blend-mode:' + cs.mixBlendMode + ';filter:' + cs.filter + ';transform:' + cs.transform;
+      k.getContext('2d').drawImage(c, 0, 0); c.parentNode.insertBefore(k, c.nextSibling); c.style.visibility = 'hidden'; SM.stills.push([c, k]); }); } catch (e) {} };
+  SM.unhold = function () { var h = SM.held; SM.held = []; SM.stills.forEach(function (p) { p[0].style.visibility = ''; p[1].remove(); }); SM.stills = []; if (SM.heldFrz) { SM.heldFrz = 0; ST.frz = false; } h.forEach(function (a) { try { if (a.playState === 'paused') a.play(); } catch (e) {} }); };
   SM.clear = function () { SM.tok++; SM.fz = null; SM.lock = 0; SM.unhold(); try { camOut(0); } catch (e) {} var g = $('#game'); if (g) g.classList.remove('smdesat', 'smdim', 'smfrz', 'smcam'); var sh = $('#smShade'); if (sh) sh.remove(); lb(false); capsOff();
     if (RATE !== 1) { try { hrfRamp(1, 1); } catch (e) {} cssRate(1); } try { cuMusic(false); } catch (e) {} untap(); var w = $('#smWipe'); if (w) w.remove(); var o = $('#smRes'); if (o) { o.id = ''; if (o.classList.contains('out')) { o.classList.add('gone'); setTimeout(function () { o.remove(); }, 420); } else o.remove(); } document.body.classList.remove('smon'); };
   /* ---------- tap to cut short ---------- */
