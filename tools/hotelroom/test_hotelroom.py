@@ -100,6 +100,17 @@ async def main():
         btn = info.get('btn') if isinstance(info, dict) else info
         check('offer: desk conversation has Rent a room + Not now', isinstance(btn, list) and len(btn) == 2 and 'Rent a room' in btn[0][0] and '\u00a540' in btn[0][0] and btn[1][0] == 'Not now' and not btn[0][1], info)
         await g.shot('offer', hush=False)
+        # a far bubble tap walks Ryo up to the counter and opens her conversation (no "Move closer")
+        await click_dlg(g, 'Not now'); await g.wait(300)
+        await g.ev("(function(){ W.path=[]; W.ryo.x=640; W.ryo.y=600; place(W.ryo,0); camera(true); return 1 })()"); await g.wait(400)
+        fb = await g.ev("""(function(){ var b=document.querySelector('#wtags .wtag[data-k="%s"]'); if(!b) return null; var t=b.getBoundingClientRect(); return [t.x+t.width/2, t.y+t.height/2] })()""" % DESK)
+        if fb: await g.tap(*fb)
+        far = None
+        for _ in range(25):
+            far = await g.ev("[!!document.querySelector('#wdlg.on button'), Math.round(W.ryo.x), Math.round(W.ryo.y)]")
+            if far[0]: break
+            await g.wait(200)
+        check('offer: a bubble tap from across the lobby walks up and opens her conversation', far and far[0], far)
         hp0 = await g.ev("[SAVE.hp, SAVE.items]")
         clicked = await click_dlg(g, 'Not now')
         st = await g.ev(STATE + ".concat([SAVE.hp, SAVE.items])")
