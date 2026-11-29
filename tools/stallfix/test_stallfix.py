@@ -41,9 +41,11 @@ def static():
     chk('toast names West Street / Rei, not Lantern Alley',
         "toast('West Street: Rei\\u2019s coat stall is open.')" in src
         and "Lantern Alley: the West Street stall is open." not in src)
-    # stock still the three yankii looks, yen prices unchanged
+    # stock lives on the next line after the shop header (blk regex stops at the first function's `}`)
+    i = src.find("SHOPS.yk_west")
+    chunk = src[i:i+900] if i >= 0 else blk
     chk('stall still sells the three yankii looks',
-        all(s in blk for s in ("of_yankii", "of_yankiis", "of_yankiil")))
+        all(s in chunk for s in ("of_yankii", "of_yankiis", "of_yankiil")), chunk[200:500])
     # courier remains a lantern-alley character
     chk('Kampo Courier quest stay at Lantern Alley [3300, 3360]',
         src.count("who: 'npc_courier', at: [3300, 3360]") >= 1)
@@ -67,18 +69,19 @@ async def live():
         })()""")
         chk('runtime shop who/at', st and st.get('who')=='npc_stall' and st.get('at')==[1680,2540], st)
 
-        # pop shops on town and inspect
+        await g.go('town', 1710, 2540)
         info = await g.ev("""(function(){
-          try { c2Go('town', [1680, 2620, 0]); } catch(e){}
-          try { if (typeof c2Pop==='function') c2Pop(); if (typeof c2PopC==='function') c2PopC('town'); } catch(e2){}
+          try { if (typeof c2PopC==='function') c2PopC('town'); } catch(e2){}
+          try { if (typeof tagRefresh==='function') tagRefresh(); } catch(eR){}
           var Y = SHOPS.yk_west, s = W.c2shop && W.c2shop.yk_west;
-          var tags = (typeof c2Tags==='function') ? (c2Tags('town')||[]) : [];
-          if (typeof c2TagsC==='function') { try { var o=[]; c2TagsC('town'); } catch(e3){} }
-          var t = (W.tagL||[]).filter(function(q){ return q && (q.key==='c2_town:shop:yk_west' || (q.lab==='Shop' && Y && Math.hypot((q.ax||q.x)-Y.at[0], (q.ay||q.y)-Y.at[1])<80)); });
+          var built = [];
+          try { if (typeof c2TagsC==='function') c2TagsC(built); } catch(e3){}
+          var t = built.filter(function(q){ return q && q.key==='c2_town:shop:yk_west'; });
+          if (!t.length) t = (W.tagL||[]).filter(function(q){ return q && q.key==='c2_town:shop:yk_west'; });
           var oldNear = (W.c2shop && Object.keys(W.c2shop).some(function(id){
             var q=W.c2shop[id]; return q && Math.hypot(q.x-730,q.y-2690)<40;
-          })) || (W.tagL||[]).some(function(q){ return q && q.lab==='Shop' && Math.hypot((q.ax||q.x)-730,(q.ay||q.y)-2690)<60; });
-          var walk = (typeof walkableAt==='function') ? walkableAt(Y.at[0], Y.at[1]) : null;
+          }));
+          var walk = (typeof walkableAt==='function') ? !!(Y && walkableAt(Y.at[0], Y.at[1])) : null;
           var hit = t[0] ? { R: t[0].R, ax: t[0].ax, ay: t[0].ay, lab: t[0].lab, key: t[0].key } : null;
           return {
             room: (typeof c2Room==='function')?c2Room():null,
@@ -89,7 +92,7 @@ async def live():
             oldNear: !!oldNear,
             shops: W.c2shop ? Object.keys(W.c2shop) : [],
             tag: hit,
-            nTags: (W.tagL||[]).length
+            nBuilt: built.length
           };
         })()""")
         chk('stall NPC spawned in town', info and info.get('spawned'), info)
