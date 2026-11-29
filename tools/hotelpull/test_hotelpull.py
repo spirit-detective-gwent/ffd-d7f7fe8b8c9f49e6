@@ -209,8 +209,8 @@ async def sec_repair(fx):
     async with h.Game(out=OUT) as g:
         await g.load_fixture(fx); await g.ev(HOOK)
         s = await g.ev("[Object.keys(c2S().f).filter(function(k){return /^nq_c/.test(k)}).sort().join(','), (W.dgF||[]).filter(function(o){return /^nq_c/.test(o.crew)}).map(function(o){return o.key}).join(','), FFF_NQ.stg('cold'), JSON.stringify(SAVE.crewDown||{}), (FFF_QS.count?JSON.stringify(FFF_QS.count('cq2_nq_cold')):'')]")
-        # Normal (the fixture's Difficulty): one guard per station; the absent second
-        # guard is pre-flagged by hotelambush. The mid-line comment here used to swallow the rest of ok().
+        # Normal (the fixture's Difficulty): 2 guards stay at the last station; pull size is 1
+        # so a rematch leaves the mate standing. The mid-line comment here used to swallow the rest of ok().
         ok('repair: the two beaten crews are down again (c1, c2) and off the street (%s)' % s, s[0] in ('nq_c1_0,nq_c1_1,nq_c2_0,nq_c2_1', 'nq_c0_1,nq_c1_0,nq_c1_1,nq_c2_0,nq_c2_1') and s[1] in ('nq_c0_0,nq_c0_1', 'nq_c0_0') and s[2] == 2 and 'nq_' not in s[3], s)
         lk = json.loads(await g.ev(LOCK)); hud = await g.ev(HUD)
         ok('repair: loads unlocked (%s %s)' % (lk, hud), not (lk['busy'] or lk['cut'] or lk['dlg']) and all(hud.values()), [lk, hud])
@@ -222,7 +222,14 @@ async def sec_repair(fx):
         await g.ev("W.ryo.x=1890; W.ryo.y=900; place(W.ryo,0); camera(true); 1"); await g.wait(500)
         mv = await g.drag(0, 80); mv0 = await g.drag(0, -80); mv2 = await g.drag(90, 0)
         ok('repair: town movement down / up / sideways (%s %s %s)' % (mv, mv0, mv2), abs(mv[1]) > 40 and abs(mv0[1]) > 40 and abs(mv2[0]) > 40, [mv, mv0, mv2])
-        # the rematch: the last crew, a stale world lock and a dead overlay left over; the cards must still take a tap
+        # the rematch: the last crew, a stale world lock and a dead overlay left over; the cards must still take a tap.
+        # Normal pull size is 1 and both guards are still at the station, so the first fight leaves the mate.
+        async def calm(n=15):
+            for i in range(n):
+                lk = json.loads(await g.ev(LOCK))
+                if not (lk['busy'] or lk['cut'] or lk['dlg'] or lk['amb'] or lk['dgF']): return lk
+                await g.adv(4); await g.hush(); await g.wait(400)
+            return json.loads(await g.ev(LOCK))
         await g.ev("(function(){var o=document.createElement('div'); o.id='nqsting'; o.className='v2'; o.hpT=performance.now()-20000; document.body.appendChild(o); return 1})()")
         n0 = await g.ev("window.__ctxs.length"); await g.ev(TOUCH % '/^nq_c0$/')
         started = await wait_battle(g, n0); await g.wait(3000); await g.skipall(3)
@@ -231,7 +238,13 @@ async def sec_repair(fx):
         if hd: await g.tap(hd['x'], hd['y']); await g.wait(700); sel = await g.ev("document.querySelectorAll('#hand .card.sel').length")
         ok('repair: rematch starts and a card takes the tap (%s sel=%s)' % (hd, sel), started and hd and hd['top'] and sel == 1, [started, hd, sel])
         await g.shot('repair_rematch_cards', hush=False)
-        await real_win(g); await settle(g, 10)
+        await real_win(g); await settle(g, 10); await calm()
+        left = await g.ev("(W.dgF||[]).filter(function(o){return /^nq_c0/.test(o.crew)&&o.s&&o.s.el&&o.s.el.parentNode&&!o.gone}).length")
+        if left:
+            n1 = await g.ev("window.__ctxs.length"); await g.ev(TOUCH % '/^nq_c0$/')
+            ok('repair: the mate is still at the last station and starts a second fight (%s left)' % left, await wait_battle(g, n1), left)
+            await real_win(g); await settle(g, 10)
+        await calm()
         c = await g.ev("[FFF_NQ.stg('cold'), c2S().q.cq2_nq_cold, c2S().qa]")
         ok('repair: the last crew finishes the hotel door (stage 3, desk objective) (%s)' % c, c[0] == 3 and c[1] == 1, c)
         await g.ev("W.ryo.x=1890; W.ryo.y=884; place(W.ryo,0); c2Enter('hotel'); 1"); await g.wait(4500); await g.adv(6); await g.hush()
@@ -243,7 +256,8 @@ async def sec_repair(fx):
         q = await g.ev("[c2S().q.cq2_nq_cold, c2S().q.cq2_nq_paint, c2S().qa]")
         print('  desk ->', q)
         ok('repair: front desk closes the hotel job and opens the next (%s)' % q, q[0] == 9 and q[1] is not None, q)
-        lk = json.loads(await g.ev(LOCK)); ok('repair: no lock at the end (%s)' % lk, not (lk['busy'] or lk['cut'] or lk['dlg']), lk)
+        lk = await calm()
+        ok('repair: no lock at the end (%s)' % lk, not (lk['busy'] or lk['cut'] or lk['dlg']), lk)
         print('  errs', g.errs[:4]); ok('repair: no page errors', not g.errs, g.errs[:4])
 
 SECS = {'hotel': lambda: sec_hotel(False), 'alley': lambda: sec_hotel(True), 'ko': sec_ko, 'groups': sec_groups, 'turn': sec_turn, 'guard': sec_guard, 'door': sec_door, 'stick': sec_stick,
