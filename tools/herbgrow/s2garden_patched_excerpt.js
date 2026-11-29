@@ -181,6 +181,7 @@
     return best;
   }
   function gardenPop() {
+    hookJobCycle();
     css();
     migrateGarden();
     (W.g50p || []).forEach(function (o) { if (o.el) o.el.remove(); });
@@ -729,6 +730,24 @@
     try { if (typeof toast === 'function') toast(wildHintLine()); } catch (e) {}
     ev('world:garden:wildhint');
   }
+  function hookJobCycle() {
+    if (G.evWrap) return true;
+    var UI = root.FFF_UI;
+    if (!UI || typeof UI.ev !== 'function') return false;
+    var ev0 = UI.ev;
+    UI.ev = function (k) {
+      var r = ev0.apply(this, arguments);
+      try {
+        if (/^world:(c2|13t|13u|nq|s2|s2p[2-6]):quest:done/.test(String(k || '')) && typeof c2RefreshCycle === 'function') {
+          c2RefreshCycle(k);
+        }
+        if (String(k || '').indexOf('world:c2:herb:pick:') === 0 && (W.g5h || []).length === 0) wildHint();
+      } catch (eE) {}
+      return r;
+    };
+    G.evWrap = 1;
+    return true;
+  }
 
   function wrapWorld() {
     if (G.world) return; G.world = 1;
@@ -753,23 +772,10 @@
         return r;
       };
     }
-    /* v6568-herbgrow (Erik t780): Ch2 job closes (c2lDone, 13u/nq/s2 qClose) never
-     * called c2RefreshCycle, so planted pots and pre-lesson wild ginger stayed idle
-     * through Cold Water. Hook the existing ev() — no new loop — when those jobs
-     * finish. Official c2QDone already cycles and fires world:quest:done (not matched). */
-    if (typeof root.ev === 'function' && !G.evWrap) {
-      G.evWrap = 1;
-      var ev0 = root.ev;
-      root.ev = function (k) {
-        var r = ev0.apply(this, arguments);
-        try {
-          if (/^world:(c2|13t|13u|nq|s2|s2p[2-6]):quest:done/.test(String(k || '')) && typeof c2RefreshCycle === 'function') {
-            c2RefreshCycle(k);
-          }
-        } catch (eE) {}
-        return r;
-      };
-    }
+    /* v6568-herbgrow (Erik t780): the world's ev() lives in the world IIFE and
+     * forwards to FFF_UI.ev; window.ev is not that function. Hook the bus itself
+     * so c2lDone and the Nails/S2 qClose events actually refresh the cycle. */
+    hookJobCycle();
     if (typeof g5HerbTick === 'function' && !G.herbTickWrap) {
       G.herbTickWrap = 1;
       var tick0 = g5HerbTick;
@@ -868,6 +874,7 @@
     patchCopy();
     wrapMugShop();
     wrapWorld();
+    hookJobCycle();
     wrapEatg();
     wrapGrade();
     wrapFightStart();
