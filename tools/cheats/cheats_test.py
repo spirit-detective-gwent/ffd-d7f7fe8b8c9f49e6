@@ -69,7 +69,7 @@ async def match(pg, dbl, foe='jin', st=2, me='ryo'):
         await pg.wait_for_timeout(500)
         if await J(pg, "FFF_HH.cur()&&FFF_HH.cur().G.phase()")  == 'fight': break
     return await J(pg, "FFF_HH.cur().G.phase()")
-FREEZE = "(function(){var pe=FFF_HH.cur().G._pe();pe[1].aiT=99;pe[1].want={};pe[1].hp=pe[1].max;pe[0].hp=pe[0].max;pe[0].st='idle';pe[0].mv=null;pe[0].stT=0;pe[1].x=pe[0].x+190;pe[1].st='idle';pe[1].mv=null;return 1})()"
+FREEZE = "(function(){var G=FFF_HH.cur().G,pe=G._pe();if(G.resetCtrl)G.resetCtrl();pe[1].aiT=99;pe[1].want={};pe[1].hp=pe[1].max;pe[0].hp=pe[0].max;pe[0].st='idle';pe[0].mv=null;pe[0].stT=0;pe[0].air=false;pe[0].vx=0;pe[0].vy=0;pe[1].x=pe[0].x+190;pe[1].st='idle';pe[1].mv=null;return 1})()"
 PE = "JSON.stringify((function(){var pe=FFF_HH.cur().G._pe(),P=pe[0],E=pe[1];return {pm:P.meter,pu:!!P.dsUsed,pn:P.dsN|0,pst:P.st,pk:P.mv&&P.mv.k,em:E.meter,eu:!!E.dsUsed,en:E.dsN|0,pg:P.glT||0,eg:E.glT||0,pdbl:!!P.dbl,edbl:!!E.dbl}})())"
 async def press_b(pg, hold=0.12):
     """Keyboard SPECIAL (x). Double Shot fires on press; release ends a normal special hold if it didn't."""
