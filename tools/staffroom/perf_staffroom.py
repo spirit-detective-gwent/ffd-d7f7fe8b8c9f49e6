@@ -23,6 +23,12 @@ async def sample(pg, cdp, secs=6):
     m1 = {m['name']: m['value'] for m in (await cdp.send('Performance.getMetrics'))['metrics']}; wall = time.time() - t0
     await pg.evaluate("window.__run=false"); ft = (await pg.evaluate("window.__ft"))[2:]
     return dict(fps=round(1000 * len(ft) / max(1, sum(ft)), 1) if ft else 0, heat=round(100 * (m1['TaskDuration'] - m0['TaskDuration']) / wall, 1))
+SCENES2 = [
+  ('staffwalk', SCENES[0][1], SCENES[0][2]),
+  ('cafe_line_refill', "if(W.inside)intExit(true);SAVE.dgRf={cafe:1};if(SAVE.dg&&SAVE.dg.cafe)SAVE.dg.cafe.rf={};cafGo('line');1", [573, 560]),
+  ('annex_office', "if(W.inside)intExit(true);if(root.FFF_SR)FFF_SR.go('office');1", [573, 560]),
+  ('annex_hall', "if(W.inside)intExit(true);if(root.FFF_SR)FFF_SR.go('hall');1", [800, 450]),
+]
 async def tree(p, port, root, tag, hh):
     errs = []; b, ctx, pg = await newpage(p, port, root, errs, save=SAVE0)
     await pg.reload(); await pg.wait_for_timeout(2500); await boot(pg, cont=True)
@@ -30,7 +36,7 @@ async def tree(p, port, root, tag, hh):
     await ev(pg, "clearRoam();var wc=document.getElementById('wchap'); if(wc) wc.remove();1"); await ev(pg, HUSH)
     cdp = await ctx.new_cdp_session(pg); await cdp.send('Performance.enable'); await cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
     res = {}
-    for key, js, to in SCENES:
+    for key, js, to in (SCENES2 if os.environ.get('PASS') == '2' else SCENES):
         while os.getloadavg()[0] > 5: await asyncio.sleep(20)
         await ev(pg, HUSH); await ev(pg, js); await pg.wait_for_timeout(1800); await ev(pg, HUSH)
         await ev(pg, "(function(){var p=findPath(W.ryo.x,W.ryo.y,%d,%d);W.path=p||[];if(p&&p.length)W.goal=p[p.length-1];return 1})()" % tuple(to))
@@ -41,6 +47,15 @@ async def main():
     port = serve(W); print('load', os.getloadavg(), flush=True)
     HH = "{own:1,tip:1,key:1,ann:1,taught:1,beat:{sota:1},unl:{ryo:1},qs:{},bn:[],cheats:{},bp:{},named:{},gl:{}}"
     async with async_playwright() as p:
+        if os.environ.get('PASS') == '2':
+            runs = []
+            for r in range(2):
+                runs.append(('live', await tree(p, port, LIVE, 'live%d' % r, HH))); runs.append(('branch', await tree(p, port, W, 'branch%d' % r, HH)))
+            avg = lambda tag, k: {m: round(sum(x[k][m] for t, x in runs if t == tag) / 2, 1) for m in ('fps', 'heat')}
+            L = {k: avg('live', k) for k in runs[0][1]}; B = {k: avg('branch', k) for k in runs[1][1]}
+            out = {'throttle': 4, 'pass': 2, 'runs': runs, 'live': L, 'branch': B, 'note': 'mean of 2 interleaved runs; annex_* do not exist on live (live numbers there = outdoor fallback, ignore)'}
+            for k in L: print('%-17s live %5.1f fps %5.1f heat | branch %5.1f fps %5.1f heat | d heat %+5.1f' % (k, L[k]['fps'], L[k]['heat'], B[k]['fps'], B[k]['heat'], B[k]['heat'] - L[k]['heat']), flush=True)
+            (OUT / 'perf_4x_pass2.json').write_text(json.dumps(out, indent=2)); print('wrote', OUT / 'perf_4x_pass2.json'); return
         L = await tree(p, port, LIVE, 'live', HH); B = await tree(p, port, W, 'branch', HH)
     out = {'throttle': 4, 'live': L, 'branch': B, 'note': 'dg_room: live = Cafeteria Serving Line (existing Ch1 roamer room), branch = annex Faculty Office'}
     for k in L: print('%-10s live %5.1f fps %5.1f heat | branch %5.1f fps %5.1f heat | d heat %+5.1f' % (k, L[k]['fps'], L[k]['heat'], B[k]['fps'], B[k]['heat'], B[k]['heat'] - L[k]['heat']), flush=True)
