@@ -122,7 +122,7 @@ async def main():
         st = await g.ev(STATE + ".concat([SAVE.hp, SAVE.items])")
         check('offer: Not now leaves HP / yen alone and releases input', clicked and st[3 + 3 - 3] is False and st[-2:] == hp0 and not st[1] and not st[2], st)
         for label, hp, items, cyc in [('poor', 10, 5, 0), ('rested', None, 300, 0), ('booked', 10, 300, 1)]:
-            await g.ev("(function(){ var S=c2S(); S.rest6=%s; SAVE.items=%d; if(%s===null){SAVE.hp=MAXHP;SAVE.sp=SPMAX; try{var o=other(SAVE.act); SAVE.chars[o].sp=SPMAX; SAVE.chars[o].hp=MAXHP;}catch(e){}} else SAVE.hp=%s; })()" % ('S.cyc|0' if cyc else 'null', items, 'null' if hp is None else '1', 'MAXHP' if hp is None else hp))
+            await g.ev("(function(){ var S=c2S(); S.rest6=%s; SAVE.items=%d; if(%s===null){SAVE.hp=MAXHP;SAVE.sp=SPMAX; try{var o=other(SAVE.act); SAVE.chars=SAVE.chars||{}; var pc=SAVE.chars[o]||(SAVE.chars[o]={}); pc.sp=SPMAX; pc.hp=MAXHP;}catch(e){}} else SAVE.hp=%s; })()" % ('S.cyc|0' if cyc else 'null', items, 'null' if hp is None else '1', 'MAXHP' if hp is None else hp))
             await g.ev("FFF_HR.desk('Quiet night.')"); await g.wait(300)
             b = await g.ev("[...document.querySelectorAll('#wdlg button')].map(function(b){return [b.textContent.trim(), b.disabled]})")
             check('offer: Rent is disabled when %s' % label, b and b[0][1] is True, b)
