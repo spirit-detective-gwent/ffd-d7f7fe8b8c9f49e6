@@ -63863,7 +63863,7 @@ intAct = function (a) {
  * drift that follows him), sets the gauze and tape down on it, and THEN the first-wrap scene and the lesson station start there.
  * Input stays locked (W.cut + W.dlg) the whole way; a 6 s watchdog snaps him to the cart so it can never hang. Uses W.cutRun /
  * W.pan inside the existing world frame: no new loop. FFF_NC_OFF=1 restores the old in-place start. */
-var NC = { sp: 150, lift: 200, reach: 420, stand: 240, drift: 0.14, driftMax: 22, wd: 6000 };
+var NC = { dx: -40, dy: 4, sp: 150, lift: 200, reach: 420, stand: 240, drift: 0.14, driftMax: 22, wd: 6000 };
 function ncSupplies(on) {
   var e = document.getElementById('ncsup');
   if (!on) { if (e && e.parentNode) e.remove(); return; }
@@ -63872,12 +63872,12 @@ function ncSupplies(on) {
     '<rect x="2" y="3.5" width="11" height="8" rx="1.6" fill="#fbfaf6" stroke="#14110d" stroke-width="1.3"/><path d="M4.5 5.5h6M4.5 7.5h6M4.5 9.5h6" stroke="#d9d3c4" stroke-width=".9"/>' +
     '<ellipse cx="19.5" cy="8" rx="4.6" ry="4.2" fill="#f2efe6" stroke="#14110d" stroke-width="1.3"/><ellipse cx="19.5" cy="8" rx="1.8" ry="1.6" fill="#b9b2a2" stroke="#14110d" stroke-width=".8"/></svg>';
   e = document.createElement('i'); e.id = 'ncsup'; e.setAttribute('aria-hidden', 'true');
-  e.style.cssText = 'position:absolute;pointer-events:none;width:22px;height:12px;margin-left:-11px;background:url("data:image/svg+xml,' + encodeURIComponent(svg) + '") 0 0/100% 100% no-repeat';
-  e.style.left = (HS_CART.at[0] - 4) + 'px'; e.style.top = (HS_CART.at[1] - 45) + 'px'; e.style.zIndex = String(101 + HS_CART.at[1]);
+  e.style.cssText = 'position:absolute;pointer-events:none;width:26px;height:14px;margin-left:-13px;background:url("data:image/svg+xml,' + encodeURIComponent(svg) + '") 0 0/100% 100% no-repeat';
+  e.style.left = (HS_CART.at[0] + 2) + 'px'; e.style.top = (HS_CART.at[1] - 51) + 'px'; e.style.zIndex = String(101 + HS_CART.at[1]);
   wsp.appendChild(e); if (W.ints) W.ints.push({ el: e });
 }
 function ncCartWalk(done) {
-  var r = W.ryo, gen = W.scGen | 0, fired = false, wd = null, to = HS_CART.spot.at;
+  var r = W.ryo, gen = W.scGen | 0, fired = false, wd = null, to = [HS_CART.at[0] + NC.dx, HS_CART.at[1] + NC.dy]; /* beside the cart's left end, facing it, so the cart and what he sets down stay in view */
   if (root.FFF_NC_OFF || !r || !r.el || !W.inside || W.inside.id !== 'room') { done(); return; }
   W.cut = 1; W.ncCut = 1; W.path = []; W.arrive = null; r.v = 0; r.moving = false; r.run = false; W.run = false; W.dlg = true;
   try { cinBars(1); } catch (eB) {}
@@ -63886,22 +63886,25 @@ function ncCartWalk(done) {
   pts = (pts || []).map(function (q) { return [q[0], q[1]]; });
   if (pts.length) pts[pts.length - 1] = [to[0], to[1]]; else pts = [[to[0], to[1]]];
   var c0 = [W.cam.x, W.cam.y], r0 = [r.x, r.y];
-  W.pan = { nc: 1, run: function () { if (!W.ncCut || !W.ryo) return; var k = NC.drift, m = NC.driftMax;
+  W.pan = { nc: 1, run: function () { if (!W.ncCut || !W.ryo) return; if (!scOk(gen) || !W.inside || W.inside.id !== 'room') { bail(); return; } var k = NC.drift, m = NC.driftMax;
     W.cam.x += (c0[0] + Math.max(-m, Math.min(m, (W.ryo.x - r0[0]) * k)) - W.cam.x) * 0.12;
     W.cam.y += (c0[1] + Math.max(-m, Math.min(m, (W.ryo.y - r0[1]) * k)) - W.cam.y) * 0.12; } };
-  W.cutRun = function (dt) { var t = pts[0]; if (!t) return; var dx = t[0] - r.x, dy = t[1] - r.y, d = Math.hypot(dx, dy), st = NC.sp / Math.max(0.05, cinK()) * dt;
+  W.cutRun = function (dt) { if (!scOk(gen) || !W.inside || W.inside.id !== 'room') { bail(); return; } var t = pts[0]; if (!t) return; var dx = t[0] - r.x, dy = t[1] - r.y, d = Math.hypot(dx, dy), st = NC.sp / Math.max(0.05, cinK()) * dt;
     if (d <= st) { r.x = t[0]; r.y = t[1]; pts.shift(); } else { r.x += dx / d * st; r.y += dy / d * st; }
-    if (d > 0.5) r.dir = faceDir(r.dir, dx, dy); animWalk(r, Math.min(d, st)); place(r, 0); if (!pts.length) arrive(); };
+    var gx = to[0] - r.x, gy = to[1] - r.y; if (Math.hypot(gx, gy) > 4) r.dir = Math.abs(gx) > Math.abs(gy) ? (gx < 0 ? 1 : 2) : (gy < 0 ? 3 : 0); /* steady facing toward the cart, no zigzag flicker */ animWalk(r, Math.min(d, st)); place(r, 0); if (!pts.length) arrive(); }; var run0 = W.cutRun;
   wd = setTimeout(function () { ev('world:nc:watchdog'); arrive(); }, NC.wd);
+  function bail() { if (fired) return; fired = true; clearTimeout(wd); ev('world:nc:bail'); off(1); } /* scene reset / room change mid-walk: let go at once */
   function arrive() { if (fired) return; fired = true; clearTimeout(wd); W.cutRun = null;
-    if (!scOk(gen) || !W.inside || W.inside.id !== 'room') { off(); return; }
-    r.x = to[0]; r.y = to[1]; r.dir = 3; r.moving = false; r.v = 0; animWalk(r, 0); place(r, 0); ev('world:nc:at');
-    var k = Math.max(0.05, cinK()), T = function (f, ms) { setTimeout(function () { if (!scOk(gen)) { off(); return; } f(); }, Math.round(ms * k)); };
-    try { wkitSetReachPose(3, 'lift'); } catch (e1) {}
-    T(function () { try { wkitSetReachPose(3, 'reach'); } catch (e2) {} ncSupplies(true); try { AU.play('place', { gain: 0.55 }); } catch (eA) {} ev('world:nc:set');
-      T(function () { try { wkitSetReachPose(3, 'stand'); } catch (e3) {}
+    if (!scOk(gen) || !W.inside || W.inside.id !== 'room') { ev('world:nc:bail'); off(1); return; }
+    r.x = to[0]; r.y = to[1]; r.dir = 2; r.moving = false; r.v = 0; animWalk(r, 0); place(r, 0); ev('world:nc:at');
+    var k = Math.max(0.05, cinK()), T = function (f, ms) { setTimeout(function () { if (!scOk(gen)) { ev('world:nc:bail'); off(1); return; } f(); }, Math.round(ms * k)); };
+    try { wkitSetReachPose(2, 'open'); } catch (e1) {}
+    T(function () { try { wkitSetReachPose(2, 'reach'); } catch (e2) {} ncSupplies(true); try { AU.play('place', { gain: 0.55 }); } catch (eA) {} ev('world:nc:set');
+      T(function () { try { wkitSetReachPose(2, 'stand'); } catch (e3) {}
         T(function () { try { wkitClearPose(); } catch (e4) {} off(); ev('world:nc:done'); done(); }, NC.stand); }, NC.reach); }, NC.lift); }
-  function off() { W.ncCut = 0; W.cut = 0; W.cutRun = null; if (W.pan && W.pan.nc) W.pan = null; try { cinBars(0); } catch (eB) {}
+  function off(drop) { var mine = W.ncCut; try { wkitClearPose(); } catch (eP) {}
+    if (drop) { var dd = document.getElementById('wdlg'); if (!(dd && dd.offsetParent) && !document.getElementById('hsst')) W.dlg = false; } /* the lesson will not go on from here: never leave the input lock behind (state stays 'cine', the cart's Craft tag resumes it) */
+    W.ncCut = 0; if (mine) { W.cut = 0; if (W.cutRun === run0) W.cutRun = null; } if (W.pan && W.pan.nc) W.pan = null; try { cinBars(0); } catch (eB) {}
     try { var a = W.aoi, n = 20; if (a && W.ryo) { W.trail = []; for (var i = 0; i <= n; i++) W.trail.push([a.x + (W.ryo.x - a.x) * i / n, a.y + (W.ryo.y - a.y) * i / n]); } } catch (eT) {} }
 }
 v630DressFetch = (function (f0) { return function () {

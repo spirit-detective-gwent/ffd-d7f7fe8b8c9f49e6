@@ -10,9 +10,9 @@ async def main():
         import os; os.makedirs(out,exist_ok=True)
         await pg.screenshot(path=out+'/a0.png')
         await ev(pg,"n9Cabinet()")
-        for i in range(30):
-            await pg.wait_for_timeout(300); s=await ev(pg,ST); print(i,s)
-            if i%3==0: await pg.screenshot(path=f'{out}/a{i+1:02d}.png')
+        for i in range(int(sys.argv[4]) if len(sys.argv)>4 else 30):
+            await pg.wait_for_timeout(150); s=await ev(pg,ST); print(i,s)
+            if i>=24 and i%2==0: await pg.screenshot(path=f'{out}/a{i+1:02d}.png')
         print('errs',errs); await b.close()
     h.shutdown()
 asyncio.run(main())

@@ -49,11 +49,11 @@ async def boot(p, init=None):
 CLR = "(function(){ W.scGen=(W.scGen|0)+1; try{sLock(0,'x')}catch(e){} try{close()}catch(e){} W.cut=false; W.dlg=false; W.scr=false; W.busy=false; W.qBusy=0; document.body.classList.remove('fff-dlg-on'); var o=document.getElementById('wquest'); if(o) o.remove(); })()"
 DLG = "(function(){ var d=document.getElementById('wdlg'); return d&&d.offsetParent!==null? d.innerText : ''; })()"
 CLOSE = "(()=>{var b=[...document.querySelectorAll('button')].find(e=>e.textContent.trim()==='Close'&&e.offsetParent);if(b)b.click()})()"
-SETUP = """(function(){ SAVE.chapter=1; SAVE.ch1=0; SAVE.sc=SAVE.sc||{}; SAVE.craft=SAVE.craft||{}; delete SAVE.craft.dress; SAVE.sc.dress='fetch';
+SETUP = """(function(){ SAVE.chapter=1; SAVE.ch1=0; SAVE.sc=SAVE.sc||{}; SAVE.craft=SAVE.craft||{}; delete SAVE.craft.dress; SAVE.sc.dress='fetch'; SAVE.sc.nurse=1;
   SAVE.herbs={gauze:0,tape:0,leaf:0,ginger:0}; SAVE.heal=[]; delete SAVE.cabR; save(); return 1; })()"""
 MATS = "[phMatN('gauze'), phMatN('tape')]"
 ST = "(function(){var r=W.ryo; var d=document.getElementById('wdlg'); var m=document.getElementById('hsmg'); return {x:Math.round(r.x),y:Math.round(r.y),dir:r.dir,cut:!!W.cut,dlg:!!W.dlg,busy:!!W.busy,kit:W.kit&&W.kit.phase,cam:[Math.round(W.cam.x),Math.round(W.cam.y)],d:d&&d.offsetParent?d.innerText.slice(0,80):'',hs:m?m.className:'',sc:SAVE.sc.dress,les:W.v630Lesson}})()"
 async def go_nurse(pg):
-    r = await ev(pg, "(function(){ try { intGo('room'); return 'intGo'; } catch(e){ return String(e); } })()")
+    r = await ev(pg, "(function(){ try { roomIn({}); return 'roomIn'; } catch(e){ return String(e); } })()")
     await pg.wait_for_timeout(1800); await ev(pg, CLR); await pg.wait_for_timeout(600)
     return r
