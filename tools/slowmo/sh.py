@@ -83,6 +83,8 @@ async def main(sc, out):
                 for key, nm, dl in (('sm:fin:in', 'freeze', 250), ('sm:fin:hit', 'music_hit', 400), ('sm:cap:enemy', 'enemy_line', 1300), ('vc:step:pose', 'pose', 2000), ('vc:step:grade', 'grade', 700), ('sm:resA', 'resultA', 1800), ('sm:resB', 'resultB', 2600)):
                     if any(x.startswith(key) for x in e) and key not in seen:
                         seen.add(key); await pg.wait_for_timeout(dl); await still(sc + '_' + nm)
+                if os.environ.get('PROBE_KO') and any(x.startswith('fin:down') for x in e) and 'pk' not in seen:
+                    seen.add('pk'); print('PROBEKO', await pg.evaluate("()=>{var k=document.querySelector('.kopose,.kodown,[class*=kopose]');var g=document.getElementById('game');var all=[...document.querySelectorAll('#game > *')].filter(x=>/ko/.test(x.className)).map(x=>x.className+' '+x.style.cssText.slice(0,160)+' R'+JSON.stringify(x.getBoundingClientRect()));return {gt:getComputedStyle(g).transform,gr:g.getBoundingClientRect(),all:all,fb:document.querySelector('#fE .fbody').getBoundingClientRect()}}"))
                 if os.environ.get('PROBE_END') and 'match:end:throw' in e:
                     print('PROBE', await pg.evaluate("()=>{var b=FFF_UI.ST.b; b._ended=0; try{FFF_UI.endMatch(); return 'ok'}catch(x){return String(x.stack).slice(0,600)}}")); break
                 if sc == 'endB' and 'sm:resB' in seen and time.time() - t0 > 20: break

@@ -9606,7 +9606,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
   /* ---------- camera (#game transform, one-shot WAAPI) ---------- */
   var CAM = { an: null, z: 1, x: 0, y: 0 };
   function camTo(F, z, ms, ease, S) { var g = $('#game'); if (!g || !g.animate || !camOk()) return;
-    S = S || { x: innerWidth / 2, y: innerHeight * 0.44 }; var tx = S.x - z * F.x, ty = S.y - z * F.y;
+    S = S || { x: innerWidth / 2, y: innerHeight * 0.44 }; if (CAM.an) F = unzPt(F); var tx = S.x - z * F.x, ty = S.y - z * F.y;
     var from = CAM.an ? getComputedStyle(g).transform : 'none'; if (!from || from === 'none') from = 'matrix(1,0,0,1,0,0)';
     if (CAM.an) { try { CAM.an.cancel(); } catch (e) {} }
     g.style.transformOrigin = '0 0';
@@ -9616,8 +9616,14 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
     var b = g.animate([{ transform: from }, { transform: 'matrix(1,0,0,1,0,0)' }], { duration: ms, easing: 'cubic-bezier(.4,0,.2,1)' }); b.__smKeep = 1; b.onfinish = function () { g.style.transformOrigin = ''; }; }
   /* a screen rect -> #game's own (un-zoomed) coordinates: the KO pose / wisp are placed inside the zoomed #game */
   function unz(r) { var g = $('#game'), m = g ? getComputedStyle(g).transform : 'none'; if (!m || m === 'none') return r; var v = m.match(/-?[\d.e]+/g).map(Number), a = v[0] || 1, e = v[4] || 0, f = v[5] || 0;
-    return { left: (r.left - e) / a, top: (r.top - f) / a, width: r.width / a, height: r.height / a, bottom: (r.bottom - f) / a, right: (r.right - e) / a }; }
+    var o = { left: (r.left - e) / a, top: (r.top - f) / a, width: r.width / a, height: r.height / a, bottom: (r.bottom - f) / a, right: (r.right - e) / a }; o.x = o.left; o.y = o.top; return o; }
   SM.unz = unz;
+  function unzPt(p) { var q = unz({ left: p.x, top: p.y, right: p.x, bottom: p.y, width: 0, height: 0 }); return { x: q.left, y: q.top }; }
+  /* run fn with rects of #game's children read un-zoomed (koPose / paintedKo measure the live board) */
+  var GBR = Element.prototype.getBoundingClientRect;
+  function noCam(fn) { var g = $('#game'); if (!CAM.an || !g) return fn(); Element.prototype.getBoundingClientRect = function () { var r = GBR.call(this); return g.contains(this) ? unz(r) : r; };
+    try { return fn(); } finally { Element.prototype.getBoundingClientRect = GBR; } }
+  function unzEl(el) { if (el) el.getBoundingClientRect = function () { var r = GBR.call(el); return CAM.an ? unz(r) : r; }; return el; }
   function ctr(el) { if (!el) return { x: innerWidth / 2, y: innerHeight / 2 }; var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.45, r: r }; }
   /* ---------- overlays ---------- */
   function mk(tag, cls, html) { var e = document.createElement(tag); e.className = cls; if (html) e.innerHTML = html; return e; }
@@ -9699,7 +9705,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
       { transform: 'translate(' + (dir * 2) + 'px,' + (dir * up) + 'px) scale(.97)', offset: 0.8 }, { transform: 'none' }], { duration: kb, easing: 'linear', fill: 'forwards' }) : null; ST.koAn = an; if (an) an.__smKeep = 1;
     var flip = !!(figOf(lose) && figOf(lose).flip), poses = [], rr = { left: r.left, width: r.width, height: r.height, bottom: r.bottom };
     ST.koP = poses;
-    function showP(i) { if (i >= seq.length) return; var prev = poses[poses.length - 1], el = koPose(lose, key, seq[i], rr, flip); if (el) { poses.push(el); if (prev) prev.classList.add('out'); } if (seq[i] === 'down') AU.play('kick', { gain: 0.55, rate: 0.7 }); }
+    function showP(i) { if (i >= seq.length) return; var prev = poses[poses.length - 1], el = noCam(function () { return koPose(lose, key, seq[i], rr, flip); }); if (el) { unzEl(el); poses.push(el); if (prev) prev.classList.add('out'); } if (seq[i] === 'down') AU.play('kick', { gain: 0.55, rate: 0.7 }); }
     setTimeout(function () { if (tok === SM.tok) spiritWisp(rr, big, st.boss ? 'boss' : st.mini ? 'mini' : 'bully'); }, Math.round(kb * 0.72));
     setTimeout(function () { if (tok === SM.tok) showP(0); }, Math.round(kb * 0.72));
     if (seq.length > 1) setTimeout(function () { if (tok === SM.tok) showP(1); }, Math.round(dur * 0.62));
