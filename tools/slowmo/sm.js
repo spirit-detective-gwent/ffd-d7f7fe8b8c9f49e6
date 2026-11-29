@@ -151,7 +151,7 @@
     ev('sm:vc:' + resMode());
     if (pose) { pose.linger = 900; pose.go = function (done) { var tok = SM.tok, g = $('#game'), ce = $('#smCapE');
         /* camera continuity: pan to the winner, dim, slash wipe, the pose slides in */
-        camTo(ctr(sideEl(0).querySelector('.fbody')), 1.25, 600, 'cubic-bezier(.3,.6,.2,1)'); g.classList.add('smdim'); if (ce) ce.classList.add('dim');
+        var kp = document.querySelector('#game .kopose.on:not(.out)') || sideEl(1).querySelector('.fbody'); camTo(ctr(kp), CAM.z * 1.18, 900, 'cubic-bezier(.3,.6,.2,1)'); /* the player's own figure is not on the board between moves: keep pushing in on the fallen foe */ g.classList.add('smdim'); if (ce) ce.classList.add('dim');
         P.className = 'on over smp'; var q = P.querySelector('.q'); if (q) q.style.display = 'none'; var tw = null, typed = false;
         var tw0 = setTimeout(function () { var w = mk('div', 'smwipe smfx'); w.id = 'smWipe'; w.style.setProperty('--c', col); document.body.appendChild(w); setTimeout(function () { w.remove(); }, 900); AU.play('whoosh', { gain: 0.7 }); }, 380 * k);
         var t0 = setTimeout(function () { P.classList.add('dark', 'show'); ev('sm:pose:in'); }, 520 * k);

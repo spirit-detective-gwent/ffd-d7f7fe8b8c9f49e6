@@ -52,6 +52,8 @@ async def main(sc, out):
             ph = await pg.evaluate("()=>FFF_UI.ST.phase")
             if ph == 'play': break
             await pg.evaluate("()=>{var a=document.getElementById('btnAct'); if(a) a.click()}"); await pg.wait_for_timeout(700)
+        if os.environ.get('PROBE_FIG'):
+            print('FIGS', await pg.evaluate("()=>[...document.querySelectorAll('.standreg,.spreadfig,canvas')].filter(e=>e.offsetParent).map(e=>{var q=e.id+'.'+e.className;var r=e&&e.getBoundingClientRect();return q+' '+(r?[r.left|0,r.top|0,r.width|0,r.height|0].join(','):'none')+' '+(e?getComputedStyle(e).display+'/'+getComputedStyle(e).visibility:'')})")); return
         plan = {'small': (2, 5), 'huge': (1, 7), 'endA': (2, 8), 'endB': (2, 8), 'perf': (2, 5)}[sc]
         await pg.wait_for_timeout(600)
         if sc == 'perf': await pg.evaluate(SAMP)
@@ -106,7 +108,9 @@ async def main(sc, out):
     print('EVS', json.dumps(evs)); print('ERRS', errs[:8])
     if vid:
         import glob, subprocess
-        v = sorted(glob.glob(vid + '/*.webm'), key=os.path.getmtime)[-1]; ss = max(0, t_play - t_open - 1.2)
+        v = sorted(glob.glob(vid + '/*.webm'), key=os.path.getmtime)[-1]
+        dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', v], capture_output=True, text=True).stdout.strip() or 0)
+        ss = max(0, dur - (t_end - t_play) - 1.0)  # align on the end (frames drop under load, so the start drifts)
         name = {'small': 'overkill_small', 'huge': 'overkill_huge', 'endA': 'ending_A', 'endB': 'ending_B'}.get(sc, sc)
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', '%.2f' % ss, '-i', v, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '22', '-an', str(out / (name + '.mp4'))], check=True); print('video', out / (name + '.mp4'))
 asyncio.run(main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else '/workspace/v6568/slowmo_shots'))
