@@ -1,0 +1,16 @@
+# v6568-interactsfx (GGD / Erik t805u)
+
+Unpublished, no bump, no push. Branch from v6567-rc. Concurrent with v6568-hotelambush: changes kept to lore SFX + Sato menu gate, not the Kaneda door flow.
+
+## Audit
+Kitsune-no-Yu (c2_sento + staff wings sentoU / sentoK) is the base Erik is in: lore objects ("Look") and Old Sato's bathhouse counter. Lights he liked are the room's atmosphere; interactables are `nq_lore_*` via `loreLook()`.
+
+Object inspect played the **cutin** sting (`sfx('cutin', { gain: 0.5 })` in `loreLook`). That is the same sound as encounter / ambush / battle banners (`AU.play('cutin')` in `encounter`, `ambFight`, `c1eStart`, `c2v2Step`, `c2v2Ambush`, plus card cut-ins). The map battle-start whoosh is a different sample, **swirl**, used only by `battleStartCue` / `swirl()` and a few unrelated cinematics (smoke/pull, vs sting, soak/udon fades). Other Ch2 bases (arcade, game, depot, roof) have no `nq_lore_*` objects and do not use cutin for inspect.
+
+## Changes
+- Six synthesized "noticed something" cues behind `FFF_INTERACT_SFX = 1..6` (default 1). WebAudio oscillators, no new assets, no new loops. `AUDIO.interactSfx`.
+- `loreLook` plays `interactSfx` instead of `cutin`. Battle start / encounter cutin and swirl are unchanged.
+- Old Sato's menu (`sentoMenu` / `nq_bandai`) is locked until `E().seal_sento` (the Kitsune-no-Yu seal after taking the base from Gōda). Until then he says he can't heat the tubs while the Hustlers still hold the house. Beating Kaneda (`qDone('door')` / `cq2_nq_door`) only opens the building, which is already how entry works.
+
+## Review audio
+Rendered with the same synth via OfflineAudioContext to `/workspace/v6568/review_interactsfx/`.
