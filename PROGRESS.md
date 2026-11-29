@@ -42,3 +42,28 @@ Tests re-run: audit PASS, chrome PASS, verify_wired PASS, ch_smoke PASS.
 Perf vs live in c2_sento (2 reps):
 - 1x: 60.0 fps, heat 19.6 (live 60.0 / 19.8; dF 0.0, dH −0.2)
 - 4x: 55.6 fps, heat 71.7 (live 58.0 / 69.7; dF −2.4, dH +2.0)
+
+## Round 3 (Erik t813u)
+
+He rejected the synthesized environmental cues as sounding made / electronic. Replaced `FFF_INTERACT_SFX` 1–6 with real Freesound field recordings (no synth, no AI). Same switch, default 1. Wiring unchanged (`loreLook` → `AUDIO.interactSfx`). Embedded as mono 64 kbps mp3 (65,881 bytes raw, ~88 KB base64). Review files at `/workspace/v6568/review_interactsfx/round3/` (160 kbps mp3 + SOURCES.md).
+
+1. Door Creak — recorded wooden door hinge (SamuelGremaud, CC0)
+2. Well Pebble — pebble dropped in a cistern, long echo (dobroide, CC BY 4.0; attribution in SOURCES.md)
+3. Floorboard — squeaky hardwood board, then it settles (maaaks, CC0)
+4. Cave Drip — a single water drip with room reverb (spookymodem, CC0)
+5. Rusty Latch — rusty iron incinerator-door latch (harrisonlace, CC0)
+6. Wood Drawer — solid-wood armoire drawer sliding open (FOSSarts, CC0)
+
+Each trim is 0.70–1.80 s, short fade, peak about −6 dB, mono.
+
+Tests (tip 87ac649, then this PROGRESS note):
+- `tools/interactsfx/test_interactsfx_audit.py` PASS
+- `tools/interactsfx/test_interactsfx.py` PASS
+- `verify_wired` PASS (from /workspace/v6560-review/portraits)
+- `tools/yk/ch_smoke.py` PASS
+- Perf vs live (`/workspace/v6567/live`) in c2_sento (2 reps):
+  - 1x: 59.5 fps, heat 21.4 (live 59.9 / 21.9; dF −0.4, dH −0.5)
+  - 4x: 57.8 fps, heat 69.2 (live 57.5 / 68.1; dF +0.3, dH +1.1)
+  - 4x fps 55+ and heat vs live ≤ +5: pass.
+
+No bump, no push.
