@@ -616,6 +616,7 @@
       x += hhCaseTiles(h) + '</div>';
       x += '<div class="hh-cp"><span class="ic">VS</span><span><b>Next match: ' + HH_FIG[h.sel] + ' ' + hhStarTxt(typeof hhStarV === 'function' ? hhStarV(h.sel) : hhStars(h.sel)) + '</b><small>Cheat: ' + (h.cOn && h.cheats[h.cOn] && HH_CHEATS[h.cOn] ? HH_CHEATS[h.cOn].n : 'none') + '</small></span></div>';
       if (h.rumor) x += '<p class="hh-note">\ud83c\udfc6 K\u014dno: heard there\u2019s a tournament at an arcade across town. Real players only.' + (h.tq ? ' (Journal: The Arcade Tournament)' : '') + '</p>';
+    }
     return x; }
   /* journal: the side quest + the lead */
   function hhQSteps() { var h = hhS(); return [['Talk to Sota in the Library\u2019s Silent Study', !!h.tip], ['Find the handheld on a desk in the Staff Room (Nurse\u2019s Hallway)', !!h.own], ['Challenge Sota', !!h.beat.sota]]; }

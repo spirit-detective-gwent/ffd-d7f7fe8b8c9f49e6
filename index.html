@@ -42470,9 +42470,25 @@ function camPan(to, o, done) {
     g.fillStyle = 'rgba(214,36,58,.85)'; [[20, 432, 10], [42, 432, 16]].forEach(function (d) { g.fillRect(d[0], d[1] - 4, 3, d[2]); });
     return c;
   }
+  function wallTagClear(k) {
+    var c = WALLC[k];
+    if (!c) return;
+    if (c.parentNode) c.parentNode.removeChild(c);
+    try { W.ints = (W.ints || []).filter(function (it) { return it.el !== c; }); } catch (e) {}
+  }
   function wallPaint() {
     if (!inTown()) return; var s = S();
-    if (qOn('paint')) WALL.forEach(function (p, i) { if (s.f['nq_p' + i + '_0'] && s.f['nq_p' + i + '_1']) return; var k = 'tag' + i; WALLC[k] = WALLC[k] || wallCanvas('tag', i); propEl(WALLC[k], 142, p[1] - 70, p[1] - 80); });
+    /* v6.5.67: Hustler throw-ups only while the paint beat is live; leftover tags used to stay in the
+     * layer after cq2_nq_paint=9 and sit on the pavement beside the sento front guards. */
+    if (qOn('paint')) {
+      WALL.forEach(function (p, i) {
+        var k = 'tag' + i;
+        if (s.f['nq_p' + i + '_0'] && s.f['nq_p' + i + '_1']) { wallTagClear(k); return; }
+        WALLC[k] = WALLC[k] || wallCanvas('tag', i); propEl(WALLC[k], 142, p[1] - 70, p[1] - 80);
+      });
+    } else {
+      WALL.forEach(function (p, i) { wallTagClear('tag' + i); });
+    }
     if (won().wall) { WALLC.mural = WALLC.mural || muralCanvas(); propEl(WALLC.mural, 140, 975, 990); }
   }
   /* the shutter on Kitsune Udon until the corner is won */
@@ -64913,6 +64929,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
       x += hhCaseTiles(h) + '</div>';
       x += '<div class="hh-cp"><span class="ic">VS</span><span><b>Next match: ' + HH_FIG[h.sel] + ' ' + hhStarTxt(typeof hhStarV === 'function' ? hhStarV(h.sel) : hhStars(h.sel)) + '</b><small>Cheat: ' + (h.cOn && h.cheats[h.cOn] && HH_CHEATS[h.cOn] ? HH_CHEATS[h.cOn].n : 'none') + '</small></span></div>';
       if (h.rumor) x += '<p class="hh-note">\ud83c\udfc6 K\u014dno: heard there\u2019s a tournament at an arcade across town. Real players only.' + (h.tq ? ' (Journal: The Arcade Tournament)' : '') + '</p>';
+    }
     return x; }
   /* journal: the side quest + the lead */
   function hhQSteps() { var h = hhS(); return [['Talk to Sota in the Library\u2019s Silent Study', !!h.tip], ['Find the handheld on a desk in the Staff Room (Nurse\u2019s Hallway)', !!h.own], ['Challenge Sota', !!h.beat.sota]]; }
