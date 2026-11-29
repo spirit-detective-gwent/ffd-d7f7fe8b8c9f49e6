@@ -32,3 +32,4 @@ Plan: (1) Blue Lotus up move Crescent Kick -> Lotus Flip (the low forward flip k
 - t860u chunk 1 done: Lotus Flip on aoi, Fox Wheel Kick on ryo, AI, unit 43/43.
 - t862u chunk done: Lotus Flip = aoi SPECIAL (shadow removed, perk renamed Lotus Veil), ryo spu removed, wheel kick reverted; unit 41/41. Next: sims, tests, perf, media.
 - media: special_aoi(.mp4/_arcade) + sheet_aoi.png in specials_r2 (checked: tuck, blue arc, knockdown, grounded). Kaze flipkick_ryo clips moved out of specials_r2 to hhsp2_work/media_superseded (move no longer exists). MU retune running (tune3.log).
+- t862u tests: unit 41/41, smoke OK (aoi flip fires on tap B), hh 119/119, hhch2 122/122, shonen 36/36, verify_wired PASS. Perf 1 rep running.
