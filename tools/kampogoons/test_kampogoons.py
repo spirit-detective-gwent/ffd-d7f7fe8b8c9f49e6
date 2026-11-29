@@ -86,6 +86,7 @@ def static():
     chk('YU neon not at Kampo default', '["vsign_7",564,2468,"f"]' not in s)
     chk('YU noren off the herbalist', '["noren_4",-4000,-4000,"f"]' in s)
     chk('Kampo bath steam hidden', '["steam",210,2374,"f"]' not in s and "propHideNear('steam', 210, 2374, 80)" in s)
+    chk('propHideNear takes down every Yu copy at the old Kampo slots', "propHideNear('vsign_7', 564, 2468, 80)" in s and "propHideNear('noren_4', 380, 2526, 80)" in s)
     chk('atlas KAMPO noren/neon not on herbalist', '["noren_5",-4000,-4000,"f"]' in s and '["vsign_8",-4000,-4000,"f"]' in s)
     chk('facSento still Kitsune-no-Yu', "tx(g, 'KITSUNE-NO-YU'" in s and "jp(g, '\\u3086'" in s and "jp(g, '\\u72d0\\u306e\\u6e6f'" in s)
     chk('facSento still at the station', "propEl(FAC.sento, 146, 696, 700, 'fac_sento')" in s)

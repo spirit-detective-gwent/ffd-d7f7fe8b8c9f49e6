@@ -420,8 +420,9 @@ def main():
     }
   }
   function propSwap() {
-    propMove('noren_4', -4000, -4000);
-    propMove('noren_5', -4000, -4000); propMove('vsign_8', -4000, -4000); propMove('vsign_7', 524, 700);
+    /* every copy at the old herbalist Yu slots (c2Pop can leave two DOM nodes); leave the station YU neon at 524,700 alone. Same idea as v6567-rc 047717c FFF_V67.propHide. */
+    propHideNear('noren_4', 380, 2526, 80);
+    propHideNear('noren_5', 380, 2526, 80); propHideNear('vsign_8', 564, 2468, 80); propHideNear('vsign_7', 564, 2468, 80);
     propHideNear('steam', 210, 2374, 80);"""
     src, ok = must_swap(src, old, new, 'propSwap.hideYu')
     if ok:

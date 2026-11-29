@@ -35,13 +35,23 @@ Blue jackets in the second plaza shot (dice + "Snake eyes!", pair + "last week!"
 ## Conflicts to flag at integration
 
 - `v6568-crewpose` (`d03b4da`) edits the same `FFF_QS` posts / poses. This branch already includes that pose work plus the new gates. Prefer this QS section over a second merge of crewpose.
-- `v6568-turfevents`, `v6568-stealth`, `v6568-hotelambush`, `v6568-hpcurve` also touch street posts / events. Keep this patch scoped to `FFF_C2TURF`, `C2EV` H4/exclusions/tick, `C2L_HOLE`, and `FFF_QS`.
+- `v6568-turfevents`, `v6568-stealth`, `v6568-hotelambush`, `v6568-hpcurve` also touch street posts / events. Keep the turf/NPC patch scoped to `FFF_C2TURF`, `C2EV` H4/exclusions/tick, `C2L_HOLE`, and `FFF_QS`.
+- **Kampo signs vs `v6567-rc` `FFF_V67`:** rc already has this in `472f546` (green 薬 noren + vertical 漢方/薬/KAMPO neon via `dress()` / `put('kNoren')` / `put('kNeon')`) and `047717c` (`propHide` every DOM copy of `noren_4`/`noren_5`/`vsign_7`/`vsign_8` at the old herbalist slots). This 2e63b0c branch does not have `FFF_V67`, so the signs are in `facKampo` / `facKampoNoren` / `facKampoV` + atlas place defaults + `propHideNear`. On merge into rc: do **not** keep both hanging-sign sets or the shop will get two 薬 noren and two vertical signs. Prefer one set (either `FFF_V67` kNoren/kNeon or this branch's `FAC.kampoNoren`/`FAC.kampoV`). Keep this branch's larger `facKampo` board (152×66 at 308,2466) — rc's 124×34 plaque at 319,2495 still lets the baked YU letters peek out. Keep the Kampo steam hide (`steam` 210,2374); rc never took that down. `propHideNear` at the old Kampo slots is the same idea as `FFF_V67.propHide` and will not pull the station YU neon (524,700). Do not restore place defaults for `vsign_7`/`noren_4` at the herbalist or the YU sign comes back if dress/swap misses.
+
+## Signage (t816u)
+
+Leftover Kitsune-no-Yu on the herbalist: baked YU plaque in `world/c2_r3c0.webp` (world ~320-439, 2469-2527), cyan `vsign_7` neon at (564,2468), `noren_4` YU noren, and bath steam at (210,2374). Tiles were not edited.
+
+- Opaque in-engine 漢方 KAMPO board (`facKampo` 152×66 at 308,2466) covers the baked plaque.
+- Handmade forest-green 薬 noren in the doorway and a 薬 hanging kanban where the YU neon was.
+- Atlas defaults: `vsign_7` to the station (524,700); `noren_4` / Kampo steam / leftover `noren_5`+`vsign_8` off-map. `propHideNear` also takes down every copy still at the old Kampo slots (same idea as rc `047717c`).
+- `facSento` at 146,696 (狐の湯 / KITSUNE-NO-YU / ゆ noren + painted eave steam) is unchanged; station YU neon stays.
 
 ## Tests
 
-- `tools/kampogoons/test_kampogoons.py`: **69/69 PASS** (static ownership / events / posts; live early-Ch2 Kampo is neutral and H1 still spawnable; after Gōda stands down, H1 `spotOk` is false, live scenes drop, West Street and H1 get crew posts, Kampo frontage stays empty).
-- `verify_wired.py /workspace/v6568/kampogoons`: **PASS**
-- `tools/kampogoons/perf_kampogoons.py`: 4x walk vs live `2e63b0c`.
+- `tools/kampogoons/test_kampogoons.py`: **92/92 PASS** after the signage pass (was 69/69 for the turf/NPC job). Adds static coverage of the board / 薬 signs / place defaults / unchanged `c2_r3c0.webp`, and live checks that Kampo has no YU neon/noren/steam while the station still has `facSento` + YU neon at 524,700.
+- `verify_wired.py /workspace/v6560-review/portraits` on this tree: **PASS**
+- `tools/kampogoons/perf_kampogoons.py`: 4x walk vs live `2e63b0c` (Kampo frontage; plaza + station stills too).
 
 ## Perf (4x CPU vs live 2e63b0c)
 
@@ -59,7 +69,8 @@ Raw: `/workspace/v6568/review_kampogoons/perf_4x.json`.
 `/workspace/v6568/review_kampogoons/` (not sent)
 
 - `before_kampo.png` — live: the two Hustler smokers at the left Kampo lantern (`H4W1`).
-- `after_kampo.png` — the pair is gone; the shop front is empty.
+- `after_kampo.png` — the pair is gone (turf job). `before_kampo_signage.png` keeps that leftover-YU frame; later `after_kampo.png` / `signage_kampo.png` show the 漢方 KAMPO board, 薬 noren, and 薬 kanban, no steam or YU neon.
+- `signage_sento.png` / `after_sento.png` — station Kitsune-no-Yu signs stay (狐の湯, ゆ noren, YU neon).
 - `before_plaza.png` — live: dice trio ("Snake eyes!") on the south curb and a pair on the upper sidewalk (`H1W1` / `H1K1`), after Gōda's seal is already taken.
 - `after_plaza.png` — those ambients are gone; two player-crew posts (lean / squat) fill the former wall spots.
 
