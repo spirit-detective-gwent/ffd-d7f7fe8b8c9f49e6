@@ -12,3 +12,4 @@ Engine: `tools/s2/s2arc_fight.js` (re-inject with `python3 tools/hh/inject.py`).
 
 ## Log
 - started
+- 4d58eb8 moves+looks, unit 41/41; media WIP in /workspace/v6568/hhsp2_work/media (looks ok, frames checked)
