@@ -18,25 +18,59 @@ h.INDEX = Path(sys.argv[1] if len(sys.argv) > 1 else os.environ.get('FFD_INDEX')
 print('hotelroom index', h.INDEX, flush=True)
 OUT = os.environ.get('OUT', '/workspace/v6568/hotelroom_shots/test')
 RES = []
-def check(name, ok, info=''):
-    RES.append((name, bool(ok), info)); print(('PASS ' if ok else 'FAIL ') + name + ((' -- ' + str(info)) if info and not ok else (' (' + str(info) + ')' if info else '')), flush=True)
+def check(name, ok, info=None):
+    RES.append((name, bool(ok), info))
+    extra = ''
+    if info is not None:
+        extra = ((' -- ' if not ok else ' (') + str(info) + ('' if not ok else ')'))
+    print(('PASS ' if ok else 'FAIL ') + name + extra, flush=True)
 DESK = 'c2_nq_hotel:nq_hotel_desk'
 async def setup(g, hp=10, items=300, path=None):
     await g.boot()
     await g.ev("(function(){ var S=c2S(); S.cyc=S.cyc|0; S.rest6=null; SAVE.hp=%d; SAVE.sp=3; SAVE.items=%d; try{var o=other(SAVE.act); SAVE.chars=SAVE.chars||{}; (SAVE.chars[o]=SAVE.chars[o]||{}).sp=2;}catch(e){} %s save(); hud(); })()" % (hp, items, ("SAVE.bond.path='%s';" % path) if path else ''))
-    await g.enter('hotel', 640, 420)
+    # Let c2Enter finish its walk-in first; placing during the arrival
+    # gets snapped back to the door, so the later desk tap only starts a walk.
+    await g.enter('hotel')
+    await stand_at_desk(g)
 async def next_tap(g):
     c = await g.pg.evaluate(h.NX)
     if c: await g.pg.touchscreen.tap(*c); return True
     return False
+async def wait_idle(g, n=25):
+    st = None
+    for _ in range(n):
+        st = await g.ev("(function(){ return [c2Room(), !!(W.busy||W.cut||W.fading||W.scr), Math.round(W.ryo&&W.ryo.x||0), Math.round(W.ryo&&W.ryo.y||0)] })()")
+        if st and st[0] in ('hotel', 'c2_nq_hotel') and not st[1]:
+            return st
+        await g.wait(200)
+    return st
+async def stand_at_desk(g):
+    """Wait out c2Enter's walk-in, then pin Ryo at the desk Talk point (re-pin if the enter snapback wins the first race)."""
+    await wait_idle(g)
+    js = "(function(){ W.path=[]; W.busy=false; W.cut=false; if(W.ryo){W.ryo.x=640;W.ryo.y=400;place(W.ryo,0);} if(W.aoi){W.aoi.x=570;W.aoi.y=430;place(W.aoi,0);} camera(true); return [Math.round(W.ryo.x),Math.round(W.ryo.y),c2Room()] })()"
+    await g.ev(js)
+    await g.wait(250)
+    pos = await g.ev(js)
+    await g.wait(150)
+    return pos
 async def tap_desk(g):
     """Stand at the desk Talk point and tap the bubble (a DOM click is not a trusted pointer)."""
-    await g.ev("(function(){ W.ryo.x=640; W.ryo.y=400; place(W.ryo,0); if (W.aoi) { W.aoi.x=570; W.aoi.y=430; place(W.aoi,0); } camera(true); return 1 })()")
-    await g.wait(300)
+    pos = await stand_at_desk(g)
     box = await g.ev("""(function(){ var b=document.querySelector('#wtags .wtag[data-k="%s"]'); if(!b) return null; var t=b.getBoundingClientRect(); return [t.x+t.width/2, t.y+t.height/2] })()""" % DESK)
     if not box: return None
-    await g.tap(*box); await g.wait(800)
+    await g.tap(*box)
+    for _ in range(15):
+        if await g.ev("!!document.querySelector('#wdlg.on')||!!document.querySelector('#wdlg button')"):
+            break
+        await g.wait(200)
     return box
+async def click_dlg(g, pat):
+    """Trusted tap on a #wdlg button; return False if it is not on screen (no crash)."""
+    box = await g.ev("""(function(){ var re=/%s/; var b=[...document.querySelectorAll('#wdlg button')].find(function(b){return re.test(b.textContent)}); if(!b) return null; var t=b.getBoundingClientRect(); return [t.x+t.width/2, t.y+t.height/2] })()""" % pat)
+    if not box:
+        return False
+    await g.tap(*box); await g.wait(400)
+    return True
 async def drive(g, secs=60, stop="!FFF_HR.running()", tap=True):
     for i in range(int(secs * 4)):
         if await g.ev(stop): return True
@@ -60,23 +94,26 @@ async def main():
         check('object: no separate rest spot or tag at the desk', 'j6_rest_kh' not in r2[0] and not any('rest_kh' in k for k in r2[1]), r2)
         # 3 offer
         await tap_desk(g)
-        btn = await g.ev("[...document.querySelectorAll('#wdlg button')].map(function(b){return [b.textContent.trim(), b.disabled]})")
-        check('offer: desk conversation has Rent a room + Not now', len(btn) == 2 and 'Rent a room' in btn[0][0] and '\u00a540' in btn[0][0] and btn[1][0] == 'Not now' and not btn[0][1], btn)
+        info = await g.ev("""(function(){ return {btn:[...document.querySelectorAll('#wdlg button')].map(function(b){return [b.textContent.trim(), b.disabled]}), on:!!document.querySelector('#wdlg.on'), dlg:!!W.dlg, restLeft:!!(FFF_S2P6&&FFF_S2P6.restLeft), ryo:[Math.round(W.ryo.x),Math.round(W.ryo.y)], room:c2Room()} })()""")
+        btn = info.get('btn') if isinstance(info, dict) else info
+        check('offer: desk conversation has Rent a room + Not now', isinstance(btn, list) and len(btn) == 2 and 'Rent a room' in btn[0][0] and '\u00a540' in btn[0][0] and btn[1][0] == 'Not now' and not btn[0][1], info)
         await g.shot('offer', hush=False)
         hp0 = await g.ev("[SAVE.hp, SAVE.items]")
-        await g.ev("[...document.querySelectorAll('#wdlg button')].find(function(b){return /Not now/.test(b.textContent)}).click()"); await g.wait(500)
+        clicked = await click_dlg(g, 'Not now')
         st = await g.ev(STATE + ".concat([SAVE.hp, SAVE.items])")
-        check('offer: Not now leaves HP / yen alone and releases input', st[3 + 3 - 3] is False and st[-2:] == hp0 and not st[1] and not st[2], st)
+        check('offer: Not now leaves HP / yen alone and releases input', clicked and st[3 + 3 - 3] is False and st[-2:] == hp0 and not st[1] and not st[2], st)
         for label, hp, items, cyc in [('poor', 10, 5, 0), ('rested', None, 300, 0), ('booked', 10, 300, 1)]:
             await g.ev("(function(){ var S=c2S(); S.rest6=%s; SAVE.items=%d; if(%s===null){SAVE.hp=MAXHP;SAVE.sp=SPMAX; try{var o=other(SAVE.act); SAVE.chars[o].sp=SPMAX; SAVE.chars[o].hp=MAXHP;}catch(e){}} else SAVE.hp=%s; })()" % ('S.cyc|0' if cyc else 'null', items, 'null' if hp is None else '1', 'MAXHP' if hp is None else hp))
             await g.ev("FFF_HR.desk('Quiet night.')"); await g.wait(300)
             b = await g.ev("[...document.querySelectorAll('#wdlg button')].map(function(b){return [b.textContent.trim(), b.disabled]})")
             check('offer: Rent is disabled when %s' % label, b and b[0][1] is True, b)
-            await g.ev("[...document.querySelectorAll('#wdlg button')].find(function(b){return /Not now/.test(b.textContent)}).click()"); await g.wait(300)
+            if not await click_dlg(g, 'Not now'):
+                check('offer: Not now visible when %s' % label, False, b)
         await g.ev("(function(){ var S=c2S(); S.rest6=null; SAVE.hp=10; SAVE.sp=3; SAVE.items=300; try{var o=other(SAVE.act); SAVE.chars[o].sp=2;}catch(e){} save(); hud(); })()")
         # 4 ride
         await tap_desk(g)
-        await g.ev("[...document.querySelectorAll('#wdlg button')].find(function(b){return /Rent a room/.test(b.textContent)}).click()")
+        if not await click_dlg(g, 'Rent a room'):
+            check('ride: Rent a room was on the desk conversation', False, await g.ev("[...document.querySelectorAll('#wdlg button')].map(function(b){return b.textContent.trim()})"))
         await drive(g, 3, stop="FFF_HR.running()", tap=False)
         log = []; seen = {'btn': False, 'open': False, 'inlift': False, 'black': False, 'up': False}; t0 = asyncio.get_event_loop().time(); skipbox = None
         snap = {}
