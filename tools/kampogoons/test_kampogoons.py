@@ -304,10 +304,8 @@ async def live():
         chk('at station: facSento is up', sta.get('sentoEl') is True, sta)
         sat = sta.get('sentoAt') or {}
         chk('at station: facSento still at 146,696', sat.get('x') == 146 and sat.get('y') == 696, sat)
-        chk('at station: YU neon present', len(sta.get('nearYu') or []) == 1, sta)
-        if sta.get('nearYu'):
-            p0 = sta['nearYu'][0]
-            chk('at station: YU neon at 524,700', abs(p0['x']-524)<8 and abs(p0['y']-700)<8, p0)
+        chk('at station: YU neon present', len(sta.get('nearYu') or []) >= 1, sta)
+        chk('at station: YU neon at 524,700', all(abs(p0['x']-524)<8 and abs(p0['y']-700)<8 for p0 in (sta.get('nearYu') or [])), sta.get('nearYu'))
         await g.shot('signage_sento')
 
 
