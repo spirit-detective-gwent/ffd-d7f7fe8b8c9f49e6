@@ -213,7 +213,9 @@ async def live_posts(P):
             print('  overlap', key, ov)
             chk('overlap live: %s no two posts, crew or guests stack or merge' % key, not ov['hits'], ov)
         # glance-around: within ~14s on the hotel street at least one post glances (cone state gl, wider)
-        await reboot(g, 'cold'); await g.ev("window.__evs.length=0;1"); seen = []
+        await reboot(g, 'cold')
+        await g.ev("W.path=[];W.ryo.x=1890;W.ryo.y=800;place(W.ryo,0);camera(true);window.__evs.length=0;1")
+        seen = []
         for i in range(14):
             await g.wait(1000); seen.append(await g.ev("FFF_SK.posts.filter(function(f){return f.skCone && f.skCone.dataset.st==='gl'}).map(function(f){return f.key})"))
         ev = await g.ev("window.__evs.filter(function(e){return /sk:glance/.test(e)})")
@@ -270,6 +272,13 @@ async def street_chain(key, expect_end, n_max=8):
             stages.append((len(P), await g.ev("JSON.stringify(c2S().e.nq)")))
             if not P: break
             await g.ev("window.__ctxs.length=0;1"); await chain.freeze(g)
+            # do not sneak while a leftover battle screen is still up (LIVE at a too-close AT used to start one)
+            for _i in range(20):
+                if not await g.ev("!!((FFF_UI.ST&&FFF_UI.ST.inGame)||(document.getElementById('game')&&document.getElementById('game').classList.contains('on')))"):
+                    break
+                await g.wait(200)
+            else:
+                fails.append((P[0]['k'], 'still-in-game')); break
             ok = await chain.sneak(g, P[0]['k'])
             c = await g.ev("window.__ctxs.map(function(c){return {ks:c.ctx.dgks, amb:c.ctx.amb && c.ctx.amb.side, n:c.grp.length}})")
             if not ok: fails.append(P[0]['k']); break
@@ -283,7 +292,7 @@ async def street_chain(key, expect_end, n_max=8):
 
 async def chains():
     for key, test, label in [('west', lambda e: e.get('west') == 'clash', "Coin Laundry: w1 posts -> w2 posts -> Flip's south-end clash"),
-                             ('cold', lambda e: e.get('cold') == 3, 'Hotel Row: 3 crews of solo posts -> the desk'),
+                             ('cold', lambda e: e.get('cold') == 3, 'Hotel Row: 3 crews, one man at a time -> the desk'),
                              ('paint', lambda e: (e.get('won') or {}).get('wall') or e.get('paint') in (3, 'fin', 'done'), 'west wall: solo posts -> wall won (Kaneda door next)'),
                              ('waga', lambda e: e.get('waga') in ('clash', 'done'), 'Wagashi: w1 -> w2 -> the middle clash'),
                              ('look', lambda e: e.get('udon') == 1, 'Lookout Corner: 3 solo lookouts -> corner won')]:

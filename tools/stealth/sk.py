@@ -29,7 +29,7 @@ ST = {
  'waga2': W1 + "st.q.cq2_nq_west=9; st.q.cq2_nq_cold=9; st.q.cq2_nq_paint=9; st.q.cq2_nq_door=9; st.q.cq2_nq_seal=9; st.e.seal_sento=1; st.e.nq.west='done'; st.e.nq.won.west=1; st.e.nq.won.hotel=1; st.e.nq.won.wall=1; st.q.cq2_s2_waga=0; st.e.nq.waga='w2'; st.f.s2_w1_0=1; st.f.s2_w1_1=1; st.qa='cq2_s2_waga';",
  'taken': "st.q.cq2_n_look=9; st.e.n13corner='bat'; st.q.cq2_nq_west=9; st.q.cq2_nq_cold=9; st.q.cq2_nq_paint=9; st.q.cq2_nq_door=9; st.e.nq={udon:1,west:'done',won:{udon:1,west:1,hotel:1,wall:1,x3:1}};",
 }
-AT = {'look': (600, 3350), 'west': (1790, 1990), 'west2': (1790, 2060), 'cold': (1890, 1060), 'paint': (420, 1200), 'door': (335, 1040), 'waga': (2400, 3250), 'waga2': (2400, 3250), 'taken': (1790, 2260)}
+AT = {'look': (600, 3350), 'west': (1790, 1990), 'west2': (1790, 2060), 'cold': (1890, 800), 'paint': (420, 1200), 'door': (335, 1040), 'waga': (2400, 3250), 'waga2': (2400, 3250), 'taken': (1790, 2260)}
 FOES = """(W.dgF||[]).filter(function(o){return o.s&&o.s.el&&o.s.el.parentNode&&!o.gone}).map(function(o){return {k:o.key,crew:o.crew,id:o.id,x:Math.round(o.s.x),y:Math.round(o.s.y),fa:o.fa!=null?+o.fa.toFixed(2):null,face:o.face,post:o.skPost?o.skPost.pose:null,hold:!!o.qsHold}})"""
 async def boot(g, key, foe='max', at=None, calm=True):
     pg = g.pg
