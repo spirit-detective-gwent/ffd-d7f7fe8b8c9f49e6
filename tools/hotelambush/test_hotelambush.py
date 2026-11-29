@@ -2,7 +2,7 @@
 """v6.5.67 FFF_HA tests (Erik t781u / t783u): enemy count by Difficulty for every scripted Ch2 fight, hotel-door ambush (facing, back attack opener, no chain
 aggro), guard spacing along the Kitsune Hotel frontage, the freed woman's hint + the quest marker.
 usage: test_hotelambush.py [section ...]   (FFD_INDEX=... another index.html; PORT free)   sections: rule hotel wall space amb hint groups"""
-import asyncio, sys, json, os
+import asyncio, sys, json, os, math
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent)); import hz
 from hz import h, real_win, ST, SETUP, HOOK
@@ -94,18 +94,30 @@ async def sec_space():
         G = await g.ev("(function(){var m=FFF_NQ.P.HOTEL; return m})()")
         ok('space: marker spots follow the stations (%s)' % G, [p[0] for p in G] == [1690, 1890, 2090], G)
 
+
+async def stand_by(g, key, side='front', dist=100):
+    """Stand in front of or behind a live post using its facing (posts may move; do not hardcode y)."""
+    p = await g.ev("""(function(){ var f=(W.dgF||[]).filter(function(o){return o.key===%r})[0];
+      if(!f||!f.s) return null; var a=(f.face!=null)?f.face:f.fa; return [f.s.x,f.s.y,a]; })()""" % key)
+    if not p: return None
+    x, y, a = p
+    sgn = 1 if side == 'front' else -1
+    nx, ny = x + sgn * math.cos(a) * dist, y + sgn * math.sin(a) * dist
+    await g.ev("W.ryo.x=%s; W.ryo.y=%s; place(W.ryo,0); camera(true); 1" % (nx, ny))
+    return p
+
 async def sec_amb():
     """ambush design: from behind = back attack + the free first turn; from the front the guard turns; guards never pull each other"""
     async with h.Game(out=OUT) as g:
         await boot(g, ST['cold'], 1890, 1060, foe='normal')
-        # approach to crew nq_c1 from the front (south) and stand: the guard turns, only his crew
-        await g.ev("W.ryo.x=1890; W.ryo.y=1000; place(W.ryo,0); camera(true); 1"); await g.wait(2200)
+        # approach nq_c1_0 from the front of its facing and stand: the guard turns, only his crew
+        await stand_by(g, 'nq_c1_0', 'front', 100); await g.wait(2200)
         t = await g.ev("(W.dgF||[]).filter(function(o){return /^nq_c/.test(o.crew)}).map(function(o){return [o.key, !!o.hpTurn, ambSide(o)]})")
         ok('amb: standing in front, the near guard turns and the side test says front (%s)' % t, [x for x in t if x[0] == 'nq_c1_0'][0][1:] == [True, 'front'], t)
         ok('amb: far stations stay at their post (no chain turn) (%s)' % t, not any(x[1] for x in t if not x[0].startswith('nq_c1')), t)
         await g.shot('amb_front_turn', hush=False)
         # leave: back to the post; then a real tap from behind
-        await g.ev("W.ryo.x=1890; W.ryo.y=700; place(W.ryo,0); camera(true); 1"); await g.wait(1500)
+        await stand_by(g, 'nq_c1_0', 'back', 200); await g.wait(1500)
         r = await one_fight(g, '/^nq_c\\d$/', 'tap', shot='amb_back_battle')
         ok('amb: a hit from behind starts a 1-man fight with the free first turn (%s)' % (r and [r['n'], r['ctx'].get('freeOpen'), r['ctx'].get('dgks')]), r and r['n'] == 1 and r['ctx'].get('freeOpen') == 1, r)
         ok('amb: the battle log shows "Drop on them" (free turn)', r and ('Drop on them' in r['log'] or 'Drop on them' in r.get('stlog','')), r and (r['log'][-200:], r.get('stlog','')[-200:]))

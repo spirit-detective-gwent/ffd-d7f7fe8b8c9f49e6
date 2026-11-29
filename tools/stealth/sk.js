@@ -171,7 +171,10 @@
     if (wasF && !W.dgFight) calmT = t + 2500; wasF = !!W.dgFight;
     SK.posts = SK.posts.filter(function (f) { if (live(f)) return true; if (f.skCone && f.skCone.parentNode) f.skCone.remove(); return false; });
     SK.posts.forEach(function (f) {
-      f.hpNear = 0; if (f.hpTurn) { f.hpTurn = 0; f.clashFa = null; if (!f.skSpot) { f.s.hpFa = null; if (f.skPost.walk) f.face = null; } }
+      /* hotel door / paint-wall guards (nq_c*, nq_p*): FFF_HP turnTick owns facing from the front; do not wipe hpTurn */
+      if (!/^nq_[cp]\d$/.test(f.crew || '')) {
+        f.hpNear = 0; if (f.hpTurn) { f.hpTurn = 0; f.clashFa = null; if (!f.skSpot) { f.s.hpFa = null; if (f.skPost.walk) f.face = null; } }
+      }
       var vis = typeof visible !== 'function' || visible(f.s.x, f.s.y, 160);
       if (!fz) glance(f, t);
       if (vis) { poseTick(f, t); coneDraw(f); }
