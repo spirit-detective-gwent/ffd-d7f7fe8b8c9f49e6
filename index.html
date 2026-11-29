@@ -40408,9 +40408,10 @@ function camPan(to, o, done) {
     balanced: [['ryo', 'There are old people sitting on buckets out here. In the cold.'], ['c2_doorman', 'I know. I walk past them every night.']]
   }, [['aoi', 'Kaneda. The door man.'], ['@bond', 'c2nq_door']]);
   VO.doorWon = V3([['c2_doorman', '…Fine. You knocked.'], ['c2_doorman', 'Gōda’ll see you. Bathhouse. All the way to the back.']], {
-    fierce: [['ryo', 'He’d better.'], ['aoi', 'The boiler room. That’s where the seal is.']],
-    strategic: [['aoi', 'The boiler room. That’s where the seal is.'], ['ryo', 'And nobody uses the front of a bathhouse to hide anything.']],
-    balanced: [['ryo', 'Get some sleep, Kaneda.'], ['c2_doorman', '…'], ['aoi', 'The boiler room. That’s where the seal is.']]
+    /* v6.5.67 (Erik t804u): Aoi no longer says where the seal sits; she has never been inside, Kaneda only said "all the way to the back". */
+    fierce: [['ryo', 'He’d better.']],
+    strategic: [['aoi', 'Then we go in with our eyes open.'], ['ryo', 'And nobody uses the front of a bathhouse to hide anything.']],
+    balanced: [['ryo', 'Get some sleep, Kaneda.'], ['c2_doorman', '…'], ['aoi', 'He asked us in. Let’s go.']]
   });
   /* the wing guards, and Kaneda again upstairs */
   VO.guardU = V3([['c2_hustler', 'Staff only, kids. The old lady stays in the kitchen.']], {

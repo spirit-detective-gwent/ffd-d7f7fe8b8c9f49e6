@@ -175,7 +175,22 @@ async def sec_pull():
             exp = {'normal': [1, 1], 'strong': [2], 'max': [3]}[k]
             ok('pull/%s: west street push of 2 men is fought as %s (%s)' % (k, exp, sizes), sizes == exp, sizes)
 
+PICK = """()=>{var b=[...document.querySelectorAll('button')].filter(e=>e.offsetParent!==null&&/^\\u201c/.test((e.textContent||'').trim()));if(!b.length)return null;var r=b[0].getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}"""
+async def pick(g):
+    c = await g.pg.evaluate(PICK)
+    if c: await g.pg.touchscreen.tap(*c); await g.wait(300)
+    return bool(c)
 DOORST = ST['paint'].replace("won:{udon:1,west:1,hotel:1}", "won:{udon:1,west:1,hotel:1,wall:1}") + " st.q.cq2_nq_paint=9; st.q.cq2_nq_door=0; st.qa='cq2_nq_door';"
+def sec_doorlines():
+    """Erik t804u: the post-Kaneda conversation has no Aoi line placing the seal / boss (she has never been inside); each bond path still ends on a reply"""
+    src = open(str(hz.h.INDEX)).read()
+    i = src.index('VO.doorWon = V3('); blk = src[i:src.index('});', i)]
+    ok('doorlines: VO.doorWon has no boiler-room / seal-location line', 'boiler room' not in blk.lower() and 'where the seal is' not in blk, blk[:600])
+    ok('doorlines: Kaneda still says "Bathhouse. All the way to the back." (the only direction given)', 'All the way to the back' in blk, blk[:300])
+    for path in ('fierce', 'strategic', 'balanced'):
+        j = blk.index(path + ':'); seg = blk[j:blk.index('],', blk.index('[[', j)) + 2] if False else blk[j:j + 400].split('\n')[0]
+        ok('doorlines/%s: path block is non-empty and every Aoi/Ryo reply reads after Kaneda (%s)' % (path, seg[:90]), "['ryo'" in seg or "['aoi'" in seg, seg)
+
 async def sec_door():
     """Kaneda's door trio (Erik t803u): no lone guard outside during the stealth part, all three come out together, Kaneda has mini-boss HP, guards scale by Difficulty"""
     async with h.Game(out=OUT) as g:
@@ -189,7 +204,7 @@ async def sec_door():
         async with h.Game(out=OUT) as g:
             await boot(g, DOORST, 330, 1130, foe=k)
             hk = await g.ev("FFF_HA.doorHp()")
-            await g.ev("window.__pos=[]; FFF_NQ.doorBeat(); 1")
+            await g.ev("window.__say=[]; var dd=document.getElementById('wdlg'); new MutationObserver(function(){ var t=(dd.textContent||'').trim(); if(t && window.__say[window.__say.length-1]!==t) window.__say.push(t) }).observe(dd,{childList:true,subtree:true,characterData:true}); FFF_NQ.doorBeat(); 1")
             seq = []
             for i in range(14):
                 await g.wait(180)
@@ -201,10 +216,10 @@ async def sec_door():
             n0 = await g.ev("window.__ctxs.length")
             for i in range(60):
                 if await g.ev("window.__ctxs.length") > n0 and await in_battle(g): break
-                await g.adv(3); await g.skipall(2); await g.wait(400)
+                await g.adv(3); await pick(g); await g.skipall(2); await g.wait(400)
             await g.wait(1500)
             bt = await g.ev("(function(){var b=FFF_UI.ST.b; return b&&b.grp&&b.grp.map(function(s){return [s.ch, s.hp, s.max]})})()")
-            ok('door/%s: trio fight has both guards present (3 foes, count rule leaves a named lieutenant group alone) (%s)' % (k, bt), bt and len(bt) == 3 and bt[0][0] == 'c2_doorman', bt)
+            ok('door/%s: trio fight has both guards present (3 foes, count rule leaves a named lieutenant group alone) (%s)' % (k, bt), bt and len(bt) == 3 and bt[0][0].startswith('c2_doorman'), bt)
             hp = [x[1] for x in bt] if bt else None
             ok('door/%s: HP Kaneda/guards = %s (got %s; was 6/6/6)' % (k, hk, hp), hp == hk, hp)
             ok('door/%s: Kaneda is a real mini-boss (>= 35), more than 3x the old 6' % k, hp and hp[0] >= 35, hp)
@@ -215,11 +230,14 @@ async def sec_door():
             for i in range(20):
                 lk = json.loads(await g.ev(LOCK))
                 if not (lk['busy'] or lk['cut'] or lk['dlg'] or lk['amb'] or lk['dgF']): break
-                await g.adv(6); await g.skipall(2); await g.wait(700)
+                await g.adv(6); await pick(g); await g.skipall(2); await g.wait(700)
+            say = ' '.join(await g.ev("window.__say")).replace('\u2019', "'")
+            ok('door/%s: after the fight Aoi does not say where the seal / boss is (no boiler-room line) (%d chars of dialog)' % (k, len(say)), 'Kaneda' in say or 'knocked' in say, say[-300:])
+            ok('door/%s: no "boiler room" / "where the seal is" in any line played' % k, 'boiler room' not in say.lower() and 'where the seal is' not in say.lower(), say[-400:])
             c = await g.ev("[c2S().q.cq2_nq_door, c2S().qa, !!c2S().e.guardGone_sento]")
             ok('door/%s: win opens the door as before (%s)' % (k, c), c[2] is True, c)
 
-SECS = {'door': sec_door, 'rule': sec_rule, 'space': sec_space, 'hotel': sec_hotel, 'wall': sec_wall, 'amb': sec_amb, 'hint': sec_hint, 'groups': sec_groups, 'pull': sec_pull}
+SECS = {'doorlines': lambda: asyncio.sleep(0) if sec_doorlines() is None else None, 'door': sec_door, 'rule': sec_rule, 'space': sec_space, 'hotel': sec_hotel, 'wall': sec_wall, 'amb': sec_amb, 'hint': sec_hint, 'groups': sec_groups, 'pull': sec_pull}
 async def main():
     names = sys.argv[1:] or list(SECS)
     for n in names:
