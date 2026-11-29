@@ -14,7 +14,7 @@ from playwright.async_api import async_playwright
 HERE = Path(__file__).resolve().parent
 INDEX = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE.parent.parent / 'index.html'
 SHOTS = HERE / 'shots'; SHOTS.mkdir(exist_ok=True)
-PORT = 8977
+PORT = int(os.environ.get('NGP_PORT', '8977'))  # v6568-int: 8977 is often held by another run; pass a free port
 RES = []
 def ok(name, cond, extra=''):
     RES.append((bool(cond), name, extra)); print(('PASS ' if cond else 'FAIL ') + name + ((' :: ' + str(extra)[:300]) if (extra and not cond) else ''), flush=True)
