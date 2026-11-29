@@ -9729,7 +9729,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
     setTimeout(function () { if (tok === SM.tok) showP(0); }, Math.round(kb * 0.72));
     if (seq.length > 1) setTimeout(function () { if (tok === SM.tok) showP(1); }, Math.round(dur * 0.62));
     /* the enemy's last words, top band (mini-bosses keep their own KO line; a spar with a friend has none) */
-    var say = SM.lastWords(kid, st), nm = (CH[kid] && CH[kid].name) || '';
+    var say = SM.lastWords(kid, st), nm = foeName(kid) || (CH[kid] && CH[kid].name) || '';
     var ce = null; if (say) setTimeout(function () { if (tok !== SM.tok) return; ce = cap('smCapE', nm, say, '#ff6b6b', true); ce.type(function () {}); ev('sm:cap:enemy:' + kid); }, Math.round(kb * 0.6));
     await new Promise(function (res) { var d = false, t = setTimeout(fin, (big ? dur + 600 * K : Math.max(dur, 1900 * K)) + 40); function fin() { if (d) return; d = true; clearTimeout(t); untap();
         try { if (an && an.playState !== 'finished') an.finish(); } catch (eF) {} try { for (var i = poses.length; i < seq.length; i++) showP(i); poses.forEach(function (p, j) { p.classList.add('on'); if (j < poses.length - 1) p.classList.add('out'); }); } catch (eP) {}
