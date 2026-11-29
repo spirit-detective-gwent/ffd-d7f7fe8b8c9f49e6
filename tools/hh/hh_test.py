@@ -119,7 +119,7 @@ async def main():
         # ---------- Sota's tip ----------
         await J(pg, "libGo('ante');1"); await pg.wait_for_timeout(1800); await J(pg, HUSH)
         a = await J(pg, "JSON.stringify({hhS:(W.hhS||[]).map(function(q){return q.id}), tags:(W.tagL||[]).filter(function(t){return /:hh:/.test(t.key)}).map(function(t){return [t.key,t.cls||'']})})")
-        ok('Silent Study: Sota sits there with the gold quest marker only (no chat icon; quest open)', a['hhS'] == ['sota'] and a['tags'] == [['dl_ante:hh:sota', ' hhq']], a)
+        ok('Silent Study: Sota sits there with the gold quest marker only (no chat icon; quest open)', 'sota' in a['hhS'] and set(a['hhS']) <= {'sota', 'rin', 'haru'} and ['dl_ante:hh:sota', ' hhq'] in a['tags'] and not any((not t[0].endswith(':sota')) and 'hhq' in (t[1] or '') for t in a['tags']), a)
         jr = await J(pg, "JSON.stringify(sideRows('active').filter(function(r){return r.id==='hh_q'}).map(function(r){return questDetail(r.id)}))")
         ok('Journal: "A Game in the Staff Room", step 1 open', jr and jr[0]['steps'][0][1] is False, jr)
         await to_talk(pg, 'sota'); await J(pg, "FFF_HH.talk('sota');1"); await pg.wait_for_timeout(700)

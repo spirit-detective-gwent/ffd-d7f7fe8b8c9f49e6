@@ -83,6 +83,35 @@
   A.MU = MU; A.muOf = muOf;
   A.FIGHT_CAST = CH; A.SUDESC = SUDESC; A.SUDM = SUDM; A.SU_GAIN = SU_GAIN; A.PERKS = PERKS; A.perkOf = perkOf;
 
+  /* v6568-cheats (ported onto the hhsp2 fighter): generic one-shot glitch/scanline tell.
+     Any cheat can fire it: set F.glT (+ optional F.glLabel), or call FFF_CHEATS.tell(g, F, t, { k, label, flicker, col, dur, txt }).
+     REWIND can pass an explicit k + label without owning Double Shot. Specials (Moonfall Heel, Kitsune Ascent,
+     Iai, Boiler Line, Lotus Flip, Lotus Veil, Crescent Kick) are untouched. */
+  var CHEAT_TELL = 0.7;
+  function cheatTell(g, F, t, opt) {
+    if (!g || !F) return;
+    opt = opt || {};
+    var k = opt.k != null ? opt.k : (F.glT > 0 ? F.glT / (opt.dur || CHEAT_TELL) : 0);
+    if (!(k > 0)) return;
+    var flicker = opt.flicker != null ? !!opt.flicker : !!F.ai;
+    var label = opt.label != null ? opt.label : (F.glLabel || (F.ai ? 'CHEAT CODE?!' : ''));
+    var col = opt.col || (F.ai ? '#ff5ac8' : '#7aff9a');
+    var sd = Math.floor((t || 0) * 22), cv = g.canvas, x0 = Math.round(F.x - 46), y0 = Math.round(F.y - 150), w = 92, h = 156;
+    if (flicker) {
+      for (var i = 0; i < 7; i++) { var sy = y0 + ((i * 37 + sd * 13) % Math.max(8, h - 8)), sh = 3 + ((i * 5 + sd) % 8), off = (((sd + i * 7) % 5) - 2) * 9 * (0.4 + k);
+        try { g.drawImage(cv, x0, sy, w, sh, x0 + off, sy, w, sh); } catch (eG) {}
+        g.fillStyle = i % 2 ? 'rgba(0,255,230,' + 0.3 * k + ')' : 'rgba(255,40,140,' + 0.3 * k + ')'; g.fillRect(x0 + off, sy, w, sh); }
+      g.fillStyle = 'rgba(0,0,0,' + (0.3 * k) + ')'; for (var y = y0; y < y0 + h; y += 3) g.fillRect(x0, y, w, 1);
+    }
+    if (label) {
+      try {
+        if (opt.txt) opt.txt(g, label, F.x, F.y - 172 - (1 - k) * 6, 12, col);
+        else { g.save(); g.fillStyle = col; g.font = 'bold 12px sans-serif'; g.textAlign = 'center'; g.fillText(label, F.x, F.y - 172 - (1 - k) * 6); g.restore(); }
+      } catch (eT) {}
+    }
+  }
+  try { root.FFF_CHEATS = root.FFF_CHEATS || {}; root.FFF_CHEATS.tell = cheatTell; root.FFF_CHEATS.TELL = CHEAT_TELL; } catch (eCT) {}
+
   A.GAMES.fighter = function (K, C) {
     var rr = K.rr, txt = K.txt, otxt = K.otxt, ell = K.ell, poly = K.poly, glow = K.glow, tone = K.tone, drum = K.drum, now = K.now, SW = K.SW, SH = K.SH, INK = K.INK, clamp = K.clamp, mono = K.mono;
     var GY = 430, X0 = 26, X1 = SW - 26;
@@ -96,6 +125,13 @@
     /* v6566-shonen: SPECIAL hold timer (-1 = up), queued swipe jump, lockout after an attack before auto-block is back */
     G.suStats = {}; /* v6568-hhsp: per fighter [supers fired, landed, blocked] (sim / tests) */
     var spHold = -1, jumpQ = 0, jumpDir = 0, CHG = 0.4, LOCK = 0.14;
+    /* v6568-cheats: DOUBLE SHOT = once per match, fire SUPER before the bar is full (DS_MIN+). Wrappers below; no edits to specials. */
+    var DS_MIN = 30, DS_TELL = 0.7;
+    function dsCan(F) { return !!(F && F.dbl && !F.dsUsed && phase === 'fight' && F.hp > 0 && F.meter >= DS_MIN && F.meter < 100); }
+    function dsEarly(F) { if (!dsCan(F)) return false; F.dsUsed = 1; F.glT = DS_TELL; F.glLabel = F.ai ? 'CHEAT CODE?!' : 'DOUBLE SHOT'; G._dsN = (G._dsN | 0) + 1; F.dsN = (F.dsN | 0) + 1;
+      if (F.ai) { tone(140, now(), 0.2, 'sawtooth', 0.05); tone(1700, now() + 0.05, 0.06, 'square', 0.04); tone(620, now() + 0.12, 0.06, 'square', 0.04); } else { tone(880, now(), 0.08, 'square', 0.05); tone(1320, now() + 0.07, 0.12, 'square', 0.05); }
+      return true; }
+
     /* ---------- poses: angles (0 = down, + = toward the front), hip height ---------- */
     var POSE = {
       idle: { hip: 52, lean: 0.06, fa: [0.9, 2.3], ba: [0.55, 2.1], fl: [0.28, -0.08], bl: [-0.26, 0.04] },
@@ -359,7 +395,7 @@
       if (force) { /* v6566-shonen: player chain / special cancel, checked by pAct */ }
       else if (F.st === 'atk' && F.cancel > 0 && F.mv && F.mv.hit && (F.mv.k === 'p' || (F.mv.k === 'k' && k !== 'p'))) { /* chain cancel */ }
       else if (!(F.st === 'idle' || F.st === 'walk' || F.st === 'crouch' || (F.st === 'jump' && (k === 'p' || k === 'k')))) return false;
-      if (k === 'su') { if (F.meter < 100) return false; F.meter = 0; superFlash = 0.6; freeze = 0.5; if (HH && HH.on && !F.ai) { try { HH.on('super'); } catch (eHH) {} } say(F.c.mv.su[0].toUpperCase() + '!', 1.2); drum('k', now(), 0.6); tone(220, now(), 0.5, 'sawtooth', 0.08); tone(440, now() + 0.2, 0.5, 'square', 0.07); }
+      if (k === 'su') { if (F.meter < 100 && !dsEarly(F)) return false; F.meter = 0; superFlash = 0.6; freeze = 0.5; if (HH && HH.on && !F.ai) { try { HH.on('super'); } catch (eHH) {} } say(F.c.mv.su[0].toUpperCase() + '!', 1.2); drum('k', now(), 0.6); tone(220, now(), 0.5, 'sawtooth', 0.08); tone(440, now() + 0.2, 0.5, 'square', 0.07); }
       F.mv = moveOf(F, k); F.st = 'atk'; F.stT = 0; if (k === 'thr') say('GRAB!', 0.6); if (k === 'spf' && !F.ai) flashFx(F.x, F.y - 70, F.c.aura); F.hitDone = false; F.cancel = 0; F.rushN = 0; F.mv.hit = false; F.sx = null; if (k === 'su') { var s0 = G.suStats[F.id] = G.suStats[F.id] || [0, 0, 0]; s0[0]++; var O1 = F === P ? E : P; if (O1 && O1.ai) O1.aiT = Math.min(O1.aiT, 0.04); else if (O1) O1.lockT = 0; } /* v6568-hhsp: the flash is a warning: a CPU reacts, your auto-block is back at once */
       if (F.mv.inv) F.inv = F.mv.inv; if (F.mv.vy) { F.vy = F.mv.vy; F.air = true; F.vx = F.face * 60; }
       tone(k === 'p' ? 520 : k === 'k' ? 330 : 260, now(), 0.06, 'square', 0.035); return true; }
@@ -679,8 +715,6 @@
           else if (m.sup && hitTest(F, O)) { if (!F.hitDone) { F.hitDone = true; F.rushN = 1; if (land(F, O, m, 0.3) === 'hit') { F.rushHit = true; } } else if (F.rushHit && F.rushN < 7 && T > m.s + F.rushN * 0.05) { F.rushN++; O.hp = Math.max(0, O.hp - Math.round(m.dmg * 0.1)); O.flash = 0.06; if (F === P) G.score += 60; fx.push({ k: 'hit', x: O.x, y: O.y - 50 - Math.random() * 40, t: 0, big: true }); drum('s', now(), 0.3); if (O.hp <= 0 && O.st !== 'down') { O.st = 'down'; O.air = true; O.vy = -300; slow = 1; say('K.O.', 2); if (F === P) G.score += 2000; } } }
           else if (!m.multi && !m.sup && m.pose !== 'proj' && m.pose !== 'counter' && !F.hitDone && hitTest(F, O)) { F.hitDone = true; land(F, O, m, 1); }
         }
-        /* v6566-handheld DOUBLE SHOT: the special fires again the moment its active frames end, skipping the recovery (no recharge) */
-        if (F.dbl && !m.twin && !F.air && (m.k === 'sp' || m.k === 'spf') && T >= m.s + m.a && F.hp > 0 && phase === 'fight') { var k2 = m.k; if (doMove(F, k2, true)) { F.mv.twin = true; F.mv.s = Math.min(F.mv.s, 0.06); say('DOUBLE SHOT!', 0.6); } return; }
         if (m.air) { if (!F.air) { F.st = 'idle'; F.mv = null; if (!F.ai) F.lockT = LOCK; } }
         else if (T >= m.s + m.a + m.r && !F.air) { F.st = 'idle'; F.mv = null; F.rushHit = false; if (!F.ai) { F.lockT = LOCK; F.chainN = 0; } }
       }
@@ -841,6 +875,23 @@
     G.wins = function () { return wins ? wins.slice() : [0, 0]; };
     G._in = function () { return { buf: buf, bufT: bufT, spHold: spHold, jumpQ: jumpQ, blocks: G._blocks | 0, freeze: freeze }; };
     G.resetCtrl = function () { buf = null; bufT = 0; spHold = -1; jumpQ = 0; freeze = 0; G.noHS = false; if (G._rawStep) G.step = G._rawStep; };
+    /* v6568-cheats hook (wrappers only; hhsp2 specials / AI / draw stay as written) */
+    function dsAI(F, O) { if (!dsCan(F)) return; var dist = Math.abs(O.x - F.x); if (dist > 130 || O.air) return; var W = F.want, r = Math.random(), go = false;
+      if (O.st === 'hit' || O.st === 'down') go = r < 0.7;
+      else if (O.st === 'atk' && O.mv && O.stT >= O.mv.s + O.mv.a) go = r < 0.6;
+      if (!go && F.hp < F.max * 0.45) go = r < 0.5;
+      if (!go && roundT < 25) go = r < (roundT < 12 ? 0.9 : 0.5);
+      if (!go && F.meter >= 60) go = r < 0.28;
+      if (go) { W.act = 'su'; W.block = false; W.crouch = false; W.jump = false; W.mv = 0; } }
+    var stepF0 = stepF; stepF = function (F, O, dt) { if (F.glT > 0) F.glT = Math.max(0, F.glT - dt); return stepF0(F, O, dt); };
+    var aiThink0 = aiThink; aiThink = function (F, O, dt) { var a0 = F.aiT; aiThink0(F, O, dt); if (F.aiT > a0 && F.dbl && !F.dsUsed) dsAI(F, O); };
+    var press0 = G.press;
+    G.press = function (k) { if ((k === 'sp' || k === 'a') && P && phase === 'fight' && G.in && (k === 'sp' ? G.in.a : G.in.sp) && dsCan(P) && !P.air && (P.st === 'idle' || P.st === 'walk' || P.st === 'crouch' || P.st === 'block' || P.st === 'atk') && doMove(P, 'su', true)) { buf = null; bufT = 0; spHold = -1; P.chainN = 0; return; } return press0(k); };
+    var intro0 = G.introDraw; G.introDraw = function (q, t) { intro0(q, t); if (HH && P && P.dbl) txt(q, 'A + B TOGETHER = ONE EARLY SUPER', SW / 2, 492, 10, '#7aff9a'); };
+    function dsFx(g, F, t) { if (!(F.glT > 0)) return; cheatTell(g, F, t, { label: F.glLabel || (F.ai ? 'CHEAT CODE?!' : 'DOUBLE SHOT'), flicker: !!F.ai, txt: otxt, dur: DS_TELL }); }
+    var draw0 = G.draw; G.draw = function (g, t, fb) { draw0(g, t, fb); if (!P || !E || phase === 'select') return; dsFx(g, E, t); dsFx(g, P, t);
+      if (P.dbl && (phase === 'fight' || phase === 'pre')) { var bx = 13 + (SW - 26) * DS_MIN / 100; if (!P.dsUsed) { g.fillStyle = '#7aff9a'; g.fillRect(bx - 1, SH - 29, 2, 16); }
+        if (dsCan(P)) txt(g, 'DOUBLE SHOT \u00b7 A + B TOGETHER', SW / 2, SH - 40, 11, '#7aff9a'); } };
     return G;
   };
   } catch (eTop) { try { console.warn('S2ARC fight init', eTop); } catch (e2) {} }
