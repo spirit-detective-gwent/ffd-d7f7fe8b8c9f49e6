@@ -36,3 +36,8 @@ All files live in `/workspace/v6568/review_stealth/` (outside the worktree). 4x 
 - after_west2.png / pose_snack.png — reshot after the Coin Laundry stack fix: one snack post at the lamp, walker on his path, no merged bodies.
 - after_cold.png / pose_phone.png — hotel phone post moved off the door guest.
 
+## t856u Nails crew wall line (flush idle, facing the street)
+- lean_wall.png / lean_poster.png / lean_door.png / crew_smoke_street.png — the Kitsune-no-Yu plaza wall line: men stand upright on the normal idle, facing the camera, flush against the wall or the Nails poster. A few smoke. No angled lean, no Game Boy. The sitting guy is unchanged.
+- lean_poster_close.png — close-up of the Nails-poster smoker and the sitting guy.
+- lean_west.png — taken west street: flush smoker + sitting guy, both facing the street.
+
