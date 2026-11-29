@@ -34,3 +34,6 @@ Branch v6568-staffroom off 5a2a5ab. No version bump, no push.
       hh_test / test_hhplace / test_challengers updated to the new rooms (Sota On-Call Room, Rin 1-A, Haru 1-B, Kaito Music, Yuto Training),
       to chat-first-then-Play, and to the t919u rule (rings after the lesson).
 - [ ] 7 perf_staffroom.py 4x fps/heat vs live 5a2a5ab
+- [~] 7 perf pass 1 (4x CPU, 6 s samples, review_staffroom/perf_4x.json): staffwalk live 60.0/40.4 heat vs branch 59.8/46.5 (+6.1, outdoor: no new per-frame code, re-check);
+      On-Call live 60.0/12.0 vs 60.0/13.7 (+1.7, Sota seated celLoop); Class 1-A 60.0/14.3 vs 60.0/17.2 (+2.9, Rin);
+      roamer room: live Cafeteria line had 0 foes (cleared) vs annex office 2 roamers 54.3 fps / 22.6 heat -> not a fair pair; pass 2 = refilled cafe + paired staffwalk.
