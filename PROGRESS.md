@@ -34,3 +34,4 @@ Plan: (1) Blue Lotus up move Crescent Kick -> Lotus Flip (the low forward flip k
 - media: special_aoi(.mp4/_arcade) + sheet_aoi.png in specials_r2 (checked: tuck, blue arc, knockdown, grounded). Kaze flipkick_ryo clips moved out of specials_r2 to hhsp2_work/media_superseded (move no longer exists). MU retune running (tune3.log).
 - t862u tests: unit 41/41, smoke OK (aoi flip fires on tap B), hh 119/119, hhch2 122/122, shonen 36/36, verify_wired PASS. Perf 1 rep running.
 - Checkpoint (t862u final scope): all code, sims, tests and aoi media done and committed (tip before this: 0b3a1c8). Masque/Ironclad looks untouched. Only the 1-rep perf run is left (in progress, hhsp2_work/perf3.log), then the report.
+- t862u perf: rerun when the box was quiet: handheld match 59.4 fps (heat −0.5), super 59.4 fps (+4.6); cab 59.5 / 60.0 fps (−2.5 / −5.8). DONE: report.
