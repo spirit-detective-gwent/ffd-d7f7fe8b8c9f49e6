@@ -341,11 +341,30 @@ def P_stripes(o, r):
         o.poly([(x, r[3]), (x + 14, r[1]), (x + 28, r[1]), (x + 14, r[3])], (232, 195, 90, 255), 0); x += 28
     o.rr(r, None, 0, 2)
 
+def P_wheat(o, cx, cy, s=1.0):
+    """A small handmade wheat ear (flour mark). Grains point up and out so it does not read as a tree."""
+    stem, gold, gold2, outl = (150, 112, 42, 255), (222, 184, 78, 255), (204, 156, 52, 255), (110, 78, 32, 255)
+    o.line([(cx, cy + 8.0 * s), (cx, cy - 7.8 * s)], stem, 1.25)
+    for t in (-6.4, -4.0, -1.6, 0.8, 3.2):
+        yy = cy + t * s
+        w = (4.0 - abs(t) * 0.10) * s
+        # grains angle UP and out (not downward chevrons)
+        o.poly([(cx, yy), (cx - w, yy - 1.5 * s), (cx - w * 0.25, yy - 3.1 * s), (cx, yy - 0.8 * s)], gold, 0.9, outline=outl)
+        o.poly([(cx, yy), (cx + w, yy - 1.5 * s), (cx + w * 0.25, yy - 3.1 * s), (cx, yy - 0.8 * s)], gold2, 0.9, outline=outl)
+        o.line([(cx - w, yy - 1.5 * s), (cx - w - 1.1 * s, yy - 3.2 * s)], outl, 0.7)
+        o.line([(cx + w, yy - 1.5 * s), (cx + w + 1.1 * s, yy - 3.2 * s)], outl, 0.7)
+    o.circ((cx, cy - 8.4 * s), 1.05 * s, gold, 0.8, outline=outl)
+
 def P_sacks(o, r):
+    # Cream flour sacks. The old stamped letter "F" was unreadable on a phone (Erik t722u);
+    # each sack now has a stitched tag with a wheat ear so they read as flour (小麦粉).
     o.shadow(r)
     for i, x in enumerate(range(int(r[0]), int(r[2]) - 30, 34)):
-        o.rr([x, r[1] + (i % 2) * 6, x + 38, r[3] - (1 - i % 2) * 6], (236, 226, 204, 255), 10, 2)
-        o.text((x + 19, (r[1] + r[3]) / 2), 'F', 11, (150, 120, 80, 255))
+        box = [x, r[1] + (i % 2) * 6, x + 38, r[3] - (1 - i % 2) * 6]
+        o.rr(box, (236, 226, 204, 255), 10, 2)
+        lx, ly = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+        o.rr([lx - 10, ly - 10, lx + 10, ly + 9], (248, 240, 220, 255), 2, 1.15, outline=(150, 120, 80, 255))
+        P_wheat(o, lx, ly + 0.4, 0.82)
 
 def P_plant(o, x, y):
     o.rr([x - 12, y - 6, x + 12, y + 14], (190, 100, 70, 255), 3, 2)

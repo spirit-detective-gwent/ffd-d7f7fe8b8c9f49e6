@@ -6,11 +6,11 @@ cover, carrying widens his sight; spotted = BACKUP! and a fight of 5, from behin
 far side, else he kicks it to the Cage), one-use Timing Booth lever slows one lap. Supplies: 9 pairs, caf 2 / fld 2, 8 boxes per base.
 usage: test_baseexp.py <worktree> [port]     SECT=DGRLSCO to pick sections"""
 import asyncio, sys, json, os, math
-SECT = os.environ.get('SECT', 'DGRHQLSCO')
+SECT = os.environ.get('SECT', 'DGRHQLSCOK')
 exec(open(__file__.rsplit('/', 1)[0] + '/../lockeramb/lib.py').read())
 NEXT = """()=>{var b=[...document.querySelectorAll('button')].filter(e=>/^(Next|Skip|Close|OK|Got it)/.test((e.textContent||'').trim())&&e.offsetParent!==null);if(!b.length)return 0;b[0].click();return 1}"""
 STUB = "(function(){ if(!W.__fo){ W.__fo=fight; } W.__fights=[]; fight=function(g,b,c){ W.__fights.push({g:g.slice(),c:c}); ev('test:fight'); }; return 1; })()"
-GF = "(function(){ var f=(W.dgF||[]).find(q=>q.grd); return f?{k:f.key,st:f.st,x:Math.round(f.s.x),y:Math.round(f.s.y),fa:+f.fa.toFixed(3),sus:+(f.sus||0).toFixed(3),gi:f.gi,N:f.N&&f.N.r,cone:f.cone&&f.cone.style.transform,off:f.cone&&f.cone.classList.contains('off'),disp:f.cone&&f.cone.style.display}:null; })()"
+GF = "(function(){ var f=(W.dgF||[]).find(q=>q.grd); return f?{k:f.key,st:f.st,x:Math.round(f.s.x),y:Math.round(f.s.y),fa:+f.fa.toFixed(3),sus:+(f.sus||0).toFixed(3),gi:f.gi,N:f.N&&f.N.r,cone:f.cone&&f.cone.style.transform,off:f.cone&&f.cone.classList.contains('off'),disp:f.cone&&f.cone.style.display,ph:f.ph,gT:+(f.gT||0).toFixed(3),spots:(cafS().sp||{})[f.key]|0}:null; })()"
 FOES = "(W.dgF||[]).map(f=>({k:f.key,st:f.st,g:!!f.grd}))"
 async def pump(pg, ms, sample=None):
     out = []; t = 0
@@ -100,7 +100,7 @@ async def main():
             await end_fight(pg, False, True); await pump(pg, 400); await free(pg)
             nb = await ev(pg, "W.dgF.filter(o=>o.bk).length")
             await put(pg, 972, 450); s4 = await pump(pg, 16000, GF)
-            mv = len(set((s['x'], s['y']) for s in s4[-20:] if s))
+            mv = len(set((s['x'], s['y']) for s in s4 if s))
             ok('G10 fled: the backups leave at once, he searches, walks back to his loop and resumes (moving again)', nb == 0 and s4[-1] and s4[-1]['st'] == 'grd' and mv >= 5 and await ev(pg, "W.dgF.length") == 1, (nb, s4[-1], mv))
             # bakery: carrying widens his reach (400 px straight ahead: unseen empty-handed, seen with the crate)
             await go(pg, 'caf', 'bakery'); await ev(pg, "W.__fights=[]; 1"); await ev(pg, HOLD % (810, 400, math.pi))
@@ -281,6 +281,73 @@ async def main():
             ok('O2 stale hurdle carry dropped', await ev(pg, "W.carry") in (None, ''))
             await enter(pg, 'caf'); await go(pg, 'caf', 'cooler'); await enter(pg, 'fld'); await go(pg, 'fld', 'cage')
             ok('O3 old save walks the new rooms with no page errors', not errs, errs); await b.close()
+
+        # ---------- K: t722u look-back, 2nd-spot reinforcements, cone gone after defeat, carry sheets
+        if 'K' in SECT:
+            b, ctx, pg, errs = await boot(p); await ev(pg, STUB); await enter(pg, 'caf')
+            T = await ev(pg, "[GRD_T.sp, GRD_T.tell, GRD_T.look, GRD_T.turn]")
+            ok('K1 walk is 1.4x (81), telegraph 0.3 s, look-back 1.0 s', T == [81, 0.3, 1.0, 0.55], T)
+            await go(pg, 'caf', 'cooler'); await put(pg, 972, 450)
+            smp = [s for s in await pump(pg, 16000, GF) if s]
+            PTS = [(170, 440), (170, 270), (900, 270), (900, 440)]
+            def heading(i):
+                a, b = PTS[(i - 1) % 4], PTS[i]
+                return math.atan2(b[1] - a[1], b[0] - a[0])
+            def angd(a, b):
+                return (a - b + math.pi) % (2 * math.pi) - math.pi
+            at = [s for s in smp if (s['x'], s['y']) in PTS]
+            phs = set(s.get('ph') for s in at)
+            back = []
+            for s in at:
+                if s.get('ph') != 'look': continue
+                i = PTS.index((s['x'], s['y']))
+                back.append(abs(angd(s['fa'], heading(i) + math.pi)))
+            ok('K2 at each corner he telegraphs then looks back (cone faces behind, ~1 s)',
+               {'tell', 'look'}.issubset(phs) and len(back) >= 5 and sum(1 for d in back if d < 0.45) >= max(3, int(0.6 * len(back))),
+               (phs, len(at), len(back), (sorted(back)[:8] if back else None)))
+            # first front-spot then 2nd spot after flee (backups on both; count persists)
+            await go(pg, 'caf', 'dock'); await ev(pg, "W.__fights=[]; 1"); await ev(pg, HOLD % (430, 420, math.pi))
+            await put(pg, 180, 420); await pump(pg, 1800)
+            s1 = await ev(pg, "[(cafS().sp||{}).gdock|0, W.dgF.filter(o=>o.bk).length, !!document.querySelector('.wgbark')]")
+            ok('K3 first front-spot: BACKUP! of 4, spot count 1 (same as before)', s1[0] == 1 and s1[1] == 4 and s1[2], s1)
+            # step out of the cone first so going back on patrol does not immediately re-spot
+            await put(pg, 1032, 450)
+            await ev(pg, "(function(){ var f=W.dgF.find(q=>q.grd); if(f&&f.team) grdDismiss(f); if(f){ f.hold=0; grdHome(f); } W.__fights=[]; return 1; })()")
+            await pump(pg, 400); await free(pg)
+            await go(pg, 'caf', 'staff'); await go(pg, 'caf', 'dock'); await ev(pg, "W.__fights=[]; 1")
+            persisted = await ev(pg, "(cafS().sp||{}).gdock|0")
+            await ev(pg, HOLD % (430, 420, math.pi)); await put(pg, 180, 420); await pump(pg, 1800)
+            s2 = await ev(pg, "[(cafS().sp||{}).gdock|0, W.dgF.filter(o=>o.bk).length, W.dgF.filter(o=>o.team==='gdock').length]")
+            ok('K4 2nd spot after flee/re-entry: reinforcements of 4 again, spot count 2 (persisted)', persisted == 1 and s2 == [2, 4, 5], (persisted, s2))
+            await ev(pg, "W.dgF.find(q=>q.grd).hold=0; 1"); await pump(pg, 500)
+            await end_fight(pg, True); await pump(pg, 900); await free(pg)
+            cone = await ev(pg, "[document.querySelectorAll('.wgcone').length, (W.dgF||[]).length, !!cafS().f.gdock]")
+            ok('K5 after a win: the light cone is gone (and the guard is resolved)', cone == [0, 0, True], cone)
+            await go(pg, 'caf', 'staff'); await go(pg, 'caf', 'dock')
+            re = await ev(pg, "[document.querySelectorAll('.wgcone').length, (W.dgF||[]).length, !!cafS().f.gdock]")
+            ok('K6 leave and re-enter: cone stays gone, no guard', re == [0, 0, True], re)
+            await ev(pg, "save(); localStorage.setItem('fff_world', JSON.stringify(SAVE)); 1")
+            await pg.reload(); await pg.wait_for_timeout(3500); await ev(pg, "WORLD_API.enter(true)"); await pg.wait_for_timeout(2500); await skipall(pg, 8); await ev(pg, STUB); await free(pg)
+            await enter(pg, 'caf'); await go(pg, 'caf', 'dock')
+            ld = await ev(pg, "[document.querySelectorAll('.wgcone').length, (W.dgF||[]).length, !!cafS().f.gdock]")
+            ok('K7 save and load: cone stays gone, guard still resolved', ld == [0, 0, True], ld)
+            keys = await ev(pg, """(function(){ var of=OF_KEYS.slice(), miss=[], hit=[];
+              ['ryo','aoi'].forEach(function(w){ ['carry','hcarry'].forEach(function(s){
+                if(!IMG[w+'_'+s]) miss.push(w+'_'+s); else hit.push(w+'_'+s);
+                if(SHC[w+'_'+s]!==8) miss.push('shc:'+w+s);
+                of.forEach(function(k){ var id='of_'+w+'_'+k+'_'+s; if(!IMG[id]) miss.push(id); else hit.push(id); }); }); });
+              return {miss:miss, n:hit.length, gait:SHC['ryo_carry'], hgait:SHC['ryo_hcarry'], of:of}; })()""")
+            ok('K8 carry+hcarry sheets registered for school + every equipped-outfit id (8-col)', keys['miss'] == [] and keys['gait'] == 8 and keys['hgait'] == 8 and keys['n'] >= 4 + 4 * len(keys['of']), keys)
+            await go(pg, 'caf', 'cooler'); await ev(pg, "cafLift('cooler'); 1"); await pump(pg, 400); await free(pg)
+            held = await ev(pg, "[W.carry, W.ryo.el.dataset.gait, !!W.ryo.el.querySelector('.wcarry'), (W.ryo.sheet||'').indexOf('carry')>=0]")
+            ok('K9 lifting a crate uses the carry walk sheet (no floating .wcarry overlay)', held[0] == 'cooler' and held[1] == 'carry' and held[2] is False and held[3], held)
+            await ev(pg, "cafDrop('test'); 1"); await pump(pg, 200)
+            await enter(pg, 'fld'); await go(pg, 'fld', 'showers'); await ev(pg, "fldLift('showers'); 1"); await pump(pg, 400); await skipall(pg, 4); await free(pg)
+            hh = await ev(pg, "[W.carry, W.ryo.el.dataset.gait, !!W.ryo.el.querySelector('.wcarry'), (W.ryo.sheet||'').indexOf('hcarry')>=0]")
+            ok('K10 lifting a hurdle uses the hcarry walk sheet (no floating .wcarry overlay)', hh[0] == 'h:showers' and hh[1] == 'hcarry' and hh[2] is False and hh[3], hh)
+            await ev(pg, "fldDrop('test'); 1"); await pump(pg, 200)
+            ok('K11 no page errors', not errs, errs); await b.close()
+
     fails = [n for c, n in RES if not c]
     print('\nRESULT %d/%d PASS' % (len(RES) - len(fails), len(RES)) + ('' if not fails else ' FAILS: ' + '; '.join(fails)))
 asyncio.run(main())

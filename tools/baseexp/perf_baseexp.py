@@ -22,6 +22,10 @@ SCENES = [  # name, live js, branch js
   ('fld_booth_walk', "fldGo('coach'); " + walk(300, 420, 950, 520), "fldGo('booth'); " + walk(300, 420, 950, 520)),
 ]
 if os.environ.get('SET') == '2':  # GGD-89 follow-up: guard rooms, Timing Booth lever slowed vs normal lap, long walk
+    CRATE = ("cafS().e.lift=1; (function(){ var f=(W.dgF||[]).find(q=>q.grd); if(f){f.hold=1;f.gT=99;} "
+             "if(!W.carry)cafLift('dock'); })(); ")
+    HURDLE = ("fldS().e.lift=1; (W.dgF||[]).forEach(function(f){ f.hold=1; if(f.s&&f.s.el) f.s.el.style.display='none'; }); "
+              "if(!W.carry)fldLift('showers'); ")
     SCENES = [
       ('cooler_guard', "cafGo('kitchen')", "cafGo('cooler')"),
       ('dock_guard', "cafGo('line')", "cafGo('dock')"),
@@ -29,6 +33,9 @@ if os.environ.get('SET') == '2':  # GGD-89 follow-up: guard rooms, Timing Booth 
       ('track_slowed', "fldGo('track')", "fldS().e.slowArm=1; fldGo('track')"),
       ('track_normal', "fldGo('lockers'); fldGo('track')", "fldS().e.slowArm=0; fldGo('lockers'); fldGo('track')"),
       ('long_walk', "cafGo('line'); " + walk(980, 470, 160, 470), "cafGo('dock'); " + walk(980, 700, 160, 700)),
+      # t722u/t729u: same walk on live (CSS .wcarry overlay) vs branch (baked carry / hcarry sheets)
+      ('crate_carry_walk', "cafGo('dock'); " + CRATE + walk(980, 700, 160, 700), "cafGo('dock'); " + CRATE + walk(980, 700, 160, 700)),
+      ('hurdle_carry_walk', "fldGo('showers'); " + HURDLE + walk(980, 700, 160, 700), "fldGo('showers'); " + HURDLE + walk(980, 700, 160, 700)),
     ]
 if os.environ.get('SET') == '3':  # slowed lap only, 3 s window so the whole sample is inside the slowed lap
     SCENES = [('track_slowed', "fldGo('track')", "fldS().e.slowArm=1; fldGo('track')")]
