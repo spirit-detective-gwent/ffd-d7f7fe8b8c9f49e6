@@ -61,3 +61,32 @@ Gates held (55+ fps, heat ≤ +5, memory flat). Raw: `/workspace/herbcine/perf_v
 - `/workspace/herbcine/shots/herbcine_v2_before_after.png` — pour (kept), low-waist carry, live framing, compare-card dock, no pot tags
 - `/workspace/herbcine/shots/herbcine_v2_pour.png` — phone-size (390×844) ladle pour
 - `/workspace/herbcine/shots/herbcine_v2.mp4` — 26s, 390×844: plant tap (Ryo walks over), ladle pour, bottle carried low and handed off
+
+
+## v3 (Erik t769u) — no extra hands on the walk
+
+Branch `v6568-herbhands` off `v6567-rc`. Not pushed, version not bumped.
+
+The pour and the hand-off are unchanged. After she finishes brewing, the bottle still sits at her waist (`HSC.BC`) and stays there while she walks to Ryo, then she holds it out and he takes it at the same world point.
+
+Changed:
+- Removed the separate in-engine hands SVG (`hsHandsSvg` / `.hsh`) that appeared on the bottle during the walk and the offer. The potion is just at her waist on her figure; no floating extra hands or sleeve cuffs.
+
+
+### Tests (t769u)
+- `tools/herbcine/test_herbcine.py` 25/25 PASS (`/workspace/v6568/herbhands_work/logs/test_herbcine.log`)
+- carry: 32 samples, bottle at her waist, no extra hands; hand-off max step 12.4 world px
+- `verify_wired` PASS (ckCage/cashier note unchanged)
+
+### Perf vs live 2e63b0c (4×, 2 interleaved reps, load gated at 6)
+Clinic idle and the Kampo lesson cinematic (through the hand-off).
+
+| scene | 4× fps live | 4× fps branch | 4× heat live | 4× heat branch | d heat |
+| --- | --- | --- | --- | --- | --- |
+| clinic idle | 60.0 | 60.0 | 20.0 | 20.7 | +0.7 |
+| lesson | 60.0 | 60.0 | 24.1 | 24.2 | +0.1 |
+
+Gates held (rooms/cinematic 55+ fps, heat ≤ +5). Raw: `/workspace/v6568/herbhands_work/perf.json`.
+
+### Shots
+`/workspace/v6568/review_herbhands/` — `before_walk.mp4` / `after_walk.mp4` / `ba_walk.mp4` (walk-over through the hand-off), `after_walk_still.png`, `ba_walk_still.png`, `ba_walk_zoom.png`.

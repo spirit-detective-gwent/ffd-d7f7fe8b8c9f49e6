@@ -77,13 +77,13 @@ def judge_lesson(log, tag):
     ao_ok = [p for p in log if p['cine'] and p['aow'] and abs(p['aow'][0] - 532) < 60 and abs(p['aow'][1] - 624) < 60]  # Aoi's follow settles her a little off the walk target, same as live
     check(tag + ' framing: Ryo and Aoi stand where live puts them (Ryo 598,612; Aoi beside him)', len(ry_ok) > 20 and len(ao_ok) > 20, (len(ry_ok), len(ao_ok)))
     check(tag + ' framing: camera zoom stays at live level (<= 1.40 through the cinematic)', sc and max(sc) <= 1.40, max(sc) if sc else None)
-    # 2c carry low: waist, between both hands, while she walks to Ryo
+    # 2c carry low: bottle at her waist, no extra drawn hands, while she walks to Ryo
     walk = [p for p in log if p['par'] == 'su' and p['carry'] and p['su'] and p['bot']]
     lowbad = []
     for p in walk:
         rel = (cy(p['bot']) - p['su'][1]) / p['su'][3]
-        if not (0.42 <= rel <= 0.72) or p['hands'] != 'block': lowbad.append((p['t'], round(rel, 2), p['hands']))
-    check(tag + ' carry: bottle held low at her waist between both hands the whole walk (%d samples)' % len(walk), len(walk) > 8 and not lowbad, lowbad[:3])
+        if not (0.42 <= rel <= 0.72) or p['hands'] not in (None, 'none'): lowbad.append((p['t'], round(rel, 2), p['hands']))
+    check(tag + ' carry: bottle held low at her waist with no extra hands the whole walk (%d samples)' % len(walk), len(walk) > 8 and not lowbad, lowbad[:3])
     # 3 bubble
     json.dump(log, open(f'{OUT}/{tag}_log.json', 'w'))
     vis = [p['t'] for p in log if p['cine'] and p['tag']]
