@@ -21,8 +21,17 @@ async def boot(g, extra, x, y, foe='normal'):
     await hz.boot(g, extra, x, y, foe=foe)
 async def in_battle(g): return await g.ev("document.getElementById('game').classList.contains('on')")
 async def engage(g, crew_re, how='tap'):
+    # Same already-on path as hotelpull pull_run: after a win the remaining
+    # partner can walk into Ryo and open the next fight before we tap. If we
+    # then tap and wait for a *new* ctx, wait_battle times out and the test
+    # reports "fight ran (None)" even though #game is on and W.dgFight is set
+    # (hint section ended with dgF+game still true; fights 3-5 never resolved).
     n0 = await g.ev("window.__ctxs.length")
-    r = await g.ev((TAP if how == 'tap' else TOUCH) % crew_re)
+    if await g.ev("document.getElementById('game').classList.contains('on')"):
+        n0 -= 1
+        r = 'already on (a man stood on Ryo)'
+    else:
+        r = await g.ev((TAP if how == 'tap' else TOUCH) % crew_re)
     return r, await wait_battle(g, n0)
 async def one_fight(g, crew_re, how='tap', shot=None):
     """engage the crew, report (battle foes, ctx) then win it through the real end path"""
@@ -69,7 +78,7 @@ async def sec_hotel():
 async def sec_wall():
     for k, n in DIFF[1:]:
         async with h.Game(out=OUT) as g:
-            await boot(g, ST['paint'], 420, 1200, foe=k)
+            await boot(g, ST['paint'], 330, 1200, foe=k)  # hotelpull wall boot; already-on handles a boot clash
             sizes = []
             want = 6 if n == 1 else 3
             for i in range(want):
