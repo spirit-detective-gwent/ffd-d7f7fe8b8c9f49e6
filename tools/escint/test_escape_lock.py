@@ -41,6 +41,13 @@ async def wait_ready(pg, tries=100):
     return None
 
 async def tap_escape(pg):
+    # The match swirl arms ST._leaveGuard for 600ms (armLeaveGuard default 400).
+    # wait_ready returns as soon as ESCAPE is enabled, which can be during that window;
+    # a tap then logs escape:guard and never leaves the fight. Wait it out, then tap.
+    for i in range(20):
+        g = await H.ev(pg, "(function(){var ST=FFF_UI.ST; return !!(ST._leaveGuard && performance.now() < ST._leaveGuard)})()")
+        if not g: break
+        await pg.wait_for_timeout(100)
     c = await pg.evaluate("()=>{var r=document.getElementById('btnRun').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}")
     # FFF_UI treats a trusted click as a ghost if ST._runPtr was never set (pointerdown) or was cleared by pointercancel.
     # Playwright touchscreen.tap can cancel the pointer before click; arm _runPtr first, then tap the real button.
