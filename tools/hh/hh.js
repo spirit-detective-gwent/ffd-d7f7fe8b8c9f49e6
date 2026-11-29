@@ -41,14 +41,14 @@
    * strip, Play / Not now (+ Talk for banter), rematch bets, first win = +1/4 star. Each has an own sprite (tools/hhch2/specs.py), an own bust
    * (tools/hhch2/paint_busts.py) and an own way of playing one of the six fighters (C.ai -> s2arc_fight aiStyle; the CPU level is the usual formula).
    * Each first win drops one piece of the arcade-tournament rumor; after three, the Regular at the Neon Game Center starts "The Arcade Tournament". */
-  var HH_ORDER2 = ['mayu', 'gen', 'koji', 'dash', 'hayami'];
+  var HH_ORDER2 = ['mayu', 'gen', 'koji', 'dash', 'hayami', 'emi'];
   function hhC2st() { try { return c2S(); } catch (e) { return { e: {}, q: {} }; } }
   function hhP6() { return root.FFF_S2P6 || null; }
-  Object.assign(HH_PURSE, { mayu: 25, gen: 30, koji: 32, dash: 26, hayami: 35 });
-  Object.assign(HH_CAP, { mayu: 3, gen: 3, koji: 3, dash: 3, hayami: 3 });
-  Object.assign(HH_SHORT, { mayu: 'Mayu', gen: 'Gen', koji: 'K\u014dji', dash: 'Dash', hayami: 'Hayami' });
+  Object.assign(HH_PURSE, { mayu: 25, gen: 30, koji: 32, dash: 26, hayami: 35, emi: 30 });
+  Object.assign(HH_CAP, { mayu: 3, gen: 3, koji: 3, dash: 3, hayami: 3, emi: 3 });
+  Object.assign(HH_SHORT, { mayu: 'Mayu', gen: 'Gen', koji: 'K\u014dji', dash: 'Dash', hayami: 'Hayami', emi: 'Emi' });
   Object.assign(HH_BETQ, { mayu: 'Coffee money. Small stakes, clean lines.', gen: 'Dango money on it. Loser buys the box.', koji: 'Expense it. I mean\u2026 a small bet. Very small.',
-    dash: 'Tip money, fast. Name it.', hayami: 'A drink\u2019s worth. Ponta keeps the tab honest.' });
+    dash: 'Tip money, fast. Name it.', hayami: 'A drink\u2019s worth. Ponta keeps the tab honest.', emi: 'Booth money. Loser buys the next song.' });
   /* at = feet (room px), talk = where Ryo stands, th = tag height, sit = seated (legs clipped like the Kissa customers), k = sprite scale */
   HH_CH.mayu = { ch: 2, n: 'Hoshino Mayu', npc: 'hc2_mayu', pre: 'hc2_mayuY', base: 'npc_clerk', k: 1.04, id: 'c2_gekko', where: 'Kissa Gekko \u00b7 corner table', f: 'aoi', st: 2.25, ai: 'zoner', style: 'Zoner: keeps away, fires from range',
     at: [350, 676], fa: Math.PI / 2, sit: 1, talk: [350, 752], th: 92,
@@ -96,6 +96,16 @@
       [['hc2_hayami', 'The Game Center used to be loud. Real crowds. Now it\u2019s the Regular and the kid in the jacket.']],
       [['hc2_hayami', 'Don\u2019t press buttons. Answer them.']]],
     first: [['hc2_hayami', 'Heh. You answered. Been a long time since anyone answered.']], rem: [['hc2_hayami', 'You again. Good. Keeps me awake.']], loss: [['hc2_hayami', 'Patience, kid. The old men always wait.']] };
+
+  HH_CH.emi = { ch: 2, n: 'Sakuraba Emi', npc: 'tn_emi', pre: 'tn_emiY', base: 'npc_clerk', k: 1.04, id: 'c2_j6_kara', where: 'Karaoke Kitsune \u00b7 between sets', f: 'aoi', st: 2.75, ai: 'rush', style: 'Showboat: struts, taunts, then lunges in',
+    at: [960, 680], fa: Math.PI / 2, sit: 1, talk: [960, 762], th: 92,
+    cond: function () { return true; },
+    q: 'Booth 2 is mine after this drink. Blue Lotus, showboat rules. You singing or playing?',
+    walk: [['tn_emi', 'Idol practice is a long break between songs. One match. I lunge, you panic.'], ['aoi', 'She telegraphs. Don\u2019t buy the taunt, punish the lunge.']],
+    chat: [[['tn_emi', 'Kaede-san lets me sit out here if I don\u2019t belt in the lobby.'], ['ryo', 'Deal. We\u2019ll keep it to the handheld.']],
+      [['tn_emi', 'I want my initials on the Sh\u014dnen board. You two have been collecting rumors.'], ['aoi', 'So have you, I take it.']],
+      [['tn_emi', 'Next set is a duet I haven\u2019t learned. Hence the handheld.']]],
+    first: [['tn_emi', 'Ah! I lunged too early. Again.']], rem: [['tn_emi', 'Encore. I owe the booth a better showing.']], loss: [['tn_emi', 'See? You bought the taunt. I\u2019ll be in Booth 2.']] };
   /* the tournament rumor, one piece per customer beaten (in the order you beat them): who runs it, where, the place, the rule, the prize */
   var HH_RUMOR = [
     'Since you beat me, here\u2019s a rumor: somebody\u2019s putting together a real Sh\u014dnen Showdown tournament. The Regular, they say. The guy who never leaves the cabinets.',
@@ -289,7 +299,7 @@
     if (HHP) HHP.kill(true);
     var prev = { paused: W.paused, dlg: W.dlg }, h = hhS(), me = o.me || h.sel, mb = hhBoost(hhStars(me)), eb = hhBoost(o.foeSt || 1);
     var mid = 0, t = 0, st = 'boot', stT = 0, done = false, res = null, last = performance.now(), raf = 0;
-    var cfg = { me: me, foe: o.foe, pst: hhStars(me), est: o.foeSt || 1, lv: Math.max(0, ((o.foeSt || 1) - 1) * 1.6), pk: mb.k, ph: mb.h, ps: mb.s, ek: eb.k, eh: eb.h, es: eb.s, dbl: o.dbl || '', ai: o.ai || '', title: o.title || 'VS CPU',
+    var cfg = { me: me, foe: o.foe, pst: hhStars(me), est: o.foeSt || 1, lv: Math.max(0, ((o.foeSt || 1) - 1) * 1.6), pk: mb.k, ph: mb.h, ps: mb.s, ek: eb.k, eh: eb.h, es: eb.s, dbl: o.dbl || '', rw: o.rw || '', ai: o.ai || '', title: o.title || 'VS CPU',
       on: function (k) { if (k === 'super' && o.ch && !mid) midSay('super'); } };
     var C = Object.create(A.CABS.fighter); C.hh = cfg;
     var G = A.GAMES.fighter(A.K, C); G.in = G.in || {};
@@ -469,8 +479,8 @@
     function start(wg) { hhChallenge(id, wg | 0); }
     function walk(wg) { if (ex && ex.length) scene(null, hhLines(ex), function () { start(wg); }); else start(wg); }
     if (rem && hhBetMax(id) > 0) hhBetAsk(id, walk); else walk(0); }
-  function hhChallenge(id, wg) { var h = hhS(), C = HH_CH[id], first = !h.beat[id], me = h.sel, dbl = (h.cOn === 'dbl' && h.cheats.dbl ? 'p' : '') + (C.cheat ? 'e' : ''); wg = first ? 0 : Math.min(wg | 0, hhBetMax(id));
-    hhPlay({ foe: C.f, foeSt: C.st, me: me, ch: id, dbl: dbl, wager: wg, ai: C.ai || '', title: 'VS ' + C.n.toUpperCase(),
+  function hhChallenge(id, wg) { var h = hhS(), C = HH_CH[id], first = !h.beat[id], me = h.sel, dbl = (h.cOn === 'dbl' && h.cheats.dbl ? 'p' : '') + (C.cheat ? 'e' : ''), rw = (h.cOn === 'rw' && h.cheats.rw ? 'p' : '') + (C.rewind ? 'e' : ''); wg = first ? 0 : Math.min(wg | 0, hhBetMax(id));
+    hhPlay({ foe: C.f, foeSt: C.st, me: me, ch: id, dbl: dbl, rw: rw, wager: wg, ai: C.ai || '', title: 'VS ' + C.n.toUpperCase(),
       onResult: function (won) { return hhReward(id, won, first, me, wg); },
       onEnd: function (won, quit, again, played) { W.dlg = true; if (quit) { if (wg && played) { var d = hhSettle(id, false, wg); toast('Forfeit: \u2212\u00a5' + Math.abs(d)); } W.dlg = false; return; } hhAfter(id, won, first); } }); }
   function hhReward(id, won, first, me, wg) { var h = hhS(), C = HH_CH[id], out = []; if (won) h.w = (h.w | 0) + 1; else h.l = (h.l | 0) + 1;
@@ -529,7 +539,7 @@
       ['aoi', 'Write our names down. Neatly.', { mood: 'neutral' }]], function () { h.tq = 1; save(); W.dlg = false; hhEv('tq:start'); toast('Journal: The Arcade Tournament'); tagsRebuild(); }); }
   function tagsRebuild() { try { W.tagSig = ''; tagsBuild(); } catch (e) {} }
   function hhPractice() { var h = hhS(), pool = HH_FORDER.filter(function (f) { return f !== h.sel; }), foe = pool[Math.floor(Math.random() * pool.length)];
-    hhPlay({ foe: foe, foeSt: 1.5, me: h.sel, ch: '', dbl: h.cOn === 'dbl' && h.cheats.dbl ? 'p' : '', title: 'VS CPU \u00b7 PRACTICE', again: 1,
+    hhPlay({ foe: foe, foeSt: 1.5, me: h.sel, ch: '', dbl: h.cOn === 'dbl' && h.cheats.dbl ? 'p' : '', rw: h.cOn === 'rw' && h.cheats.rw ? 'p' : '', title: 'VS CPU \u00b7 PRACTICE', again: 1,
       onResult: function (won) { var hs = hhS(); if (won) hs.w = (hs.w | 0) + 1; else hs.l = (hs.l | 0) + 1; save(); return ['Practice \u00b7 no stars, no yen']; },
       onEnd: function (won, quit, again) { if (again) { hhPractice(); return; } if (W.ptab === 'hh') pause('hh'); } }); }
 
@@ -590,7 +600,7 @@
       x += '<h3 class="hh3">Your fighters <small>pick one to bring</small></h3><div class="hh-fg">' + HH_FORDER.map(function (f) { var u = !!h.unl[f], src = HH_ORDER.filter(function (k) { return HH_CH[k].f === f && k !== 'yuto'; })[0], sub;
         if (u) sub = hhStars(f) >= HH_STAR_MAX ? 'max' : hhQ(f) + ' / 4 to \u2605' + (hhStars(f) + 1); else sub = 'Beat ' + (src === 'glitch' && hhFive() < 5 ? '???' : HH_CH[src] ? HH_CH[src].n.split(' ')[1] : '???');
         return '<button type="button" class="hh-f' + (h.sel === f ? ' sel' : '') + (u ? '' : ' lock') + '" data-hh="sel" data-v="' + f + '"><div class="im" style="background-image:url(' + hhFigUrl(f, 120, 112, 0.5, false) + ')"></div><b>' + (u ? HH_FIG[f] : '???') + '</b>' + (u ? hhStarBar(f) : '') + '<small>' + sub + '</small>' + (u ? hhPerkHtml(f) : '') + '</button>'; }).join('') + '</div>';
-      x += '<button type="button" class="hh-cp" data-hh="tab" data-v="cht"><span class="ic">' + (h.cOn ? 'ON' : '?') + '</span><span><b>Cartridge Case</b><small>' + (h.cheats.dbl ? (h.cOn ? 'DOUBLE SHOT loads on your next match.' : 'DOUBLE SHOT is in the pocket, switched off.') : 'Empty. Shady players carry codes.') + '<br>One cheat per match.</small></span><u>Open</u></button>';
+      x += '<button type="button" class="hh-cp" data-hh="tab" data-v="cht"><span class="ic">' + (h.cOn ? 'ON' : '?') + '</span><span><b>Cartridge Case</b><small>' + (function () { var T = window.HH_CHEATS || (window.FFF_CHEATS && window.FFF_CHEATS.CHEATS) || {}; var id = h.cOn, n = id && T[id] ? T[id].n : ''; if (n) return n + ' is loaded in the handheld.'; var own = Object.keys(h.cheats || {}).filter(function (k) { return h.cheats[k]; }); return own.length ? 'In the case. One cheat slot in the handheld.' : 'Empty. Shady players carry codes.'; })() + '<br>One cheat slot in the handheld.</small></span><u>Open</u></button>';
     } else if (tab === 'riv') {
       var riv = function (k) { var C = HH_CH[k], b = !!h.beat[k], hide = k === 'glitch' && !h.hint && !b, pt = hide ? '' : (typeof dlgPtUrl === 'function' ? dlgPtUrl(C.npc) : '');
         var cc = b ? 'ok' : hide ? 'lk' : 'new', c = b ? '\u2713 Beaten' : hide ? '\ud83d\udd12' : 'NEW', cs = b ? (hhMoney(k) ? 'bet \u00a51\u2013\u00a5' + HH_CAP[k] + '<br>money \u00a5' + hhMoney(k) : 'broke<br>play for fun') : hide ? 'beat the<br>other five' : 'win: \u00bc\u2605';
