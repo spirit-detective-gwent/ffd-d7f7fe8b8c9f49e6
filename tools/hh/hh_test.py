@@ -119,7 +119,7 @@ async def main():
         # ---------- Sota's tip ----------
         await J(pg, "libGo('ante');1"); await pg.wait_for_timeout(1800); await J(pg, HUSH)
         a = await J(pg, "JSON.stringify({hhS:(W.hhS||[]).map(function(q){return q.id}), tags:(W.tagL||[]).filter(function(t){return /:hh:/.test(t.key)}).map(function(t){return [t.key,t.cls||'']})})")
-        ok('Silent Study: Sota sits there with a plain Talk bubble (no handheld yet)', a['hhS'] == ['sota'] and a['tags'] == [['dl_ante:hh:sota', '']], a)
+        ok('Silent Study: Sota and Haru sit there with plain Talk bubbles (no handheld yet)', sorted(a['hhS']) == ['haru', 'sota'] and sorted(a['tags']) == [['dl_ante:hh:haru', ''], ['dl_ante:hh:sota', '']], a)
         jr = await J(pg, "JSON.stringify(sideRows('active').filter(function(r){return r.id==='hh_q'}).map(function(r){return questDetail(r.id)}))")
         ok('Journal: "A Game in the Staff Room", step 1 open', jr and jr[0]['steps'][0][1] is False, jr)
         await to_talk(pg, 'sota'); await J(pg, "FFF_HH.talk('sota');1"); await pg.wait_for_timeout(700)
@@ -208,7 +208,7 @@ async def main():
         await J(pg, "libGo('ante');1"); await pg.wait_for_timeout(1800); await J(pg, HUSH)
         await to_talk(pg, 'sota')
         mk = await J(pg, "JSON.stringify([...document.querySelectorAll('#wtags .wtag.vs')].map(function(e){return [e.dataset.k,!!e.querySelector('.vsi')]}))")
-        ok('challenger marker B: gold border + handheld badge on Sota and Rin', sorted(mk) == [['dl_ante:hh:rin', True], ['dl_ante:hh:sota', True]], mk)
+        ok('challenger marker B: gold border + handheld badge on Sota, Rin and Haru', sorted(mk) == [['dl_ante:hh:haru', True], ['dl_ante:hh:rin', True], ['dl_ante:hh:sota', True]], mk)
         await pg.screenshot(path=SHOTS + '/06_challenger_marker.png')
         path = await J(pg, "FFF_HH.path()")
         named = await J(pg, "JSON.stringify(FFF_HH.banter()['%s'].named.sota)" % path)
@@ -324,7 +324,7 @@ async def main():
         fz = await J(pg, "typeof fresh==='function'?JSON.stringify({pu:fresh().hh||null}):null"); await J(pg, "(function(){var hs=SAVE.hh;SAVE.hh=null;window.__ng=FFF_HH.purse.money('sota')+'/'+FFF_HH.purse.money('glitch');SAVE.hh=hs;return 1})()")
         ok('NG+ / a new game starts every purse full (fresh save has no purse data)', (await J(pg, "window.__ng")) == '12/30' and (fz is None or fz['pu'] is None), [fz, await J(pg, "window.__ng")])
         # the other rooms
-        for gofn, cid, shot in [("artGo('print')", 'kaito', '08_kaito_print_studio.png'), ("cafGo('staff')", 'haru', '09_haru_cafeteria_staff.png'), ("fldGo('coach')", 'yuto', '10_yuto_coach.png')]:
+        for gofn, cid, shot in [("artGo('print')", 'kaito', '08_kaito_print_studio.png'), ("libGo('ante')", 'haru', '09_haru_silent_study.png'), ("fldGo('coach')", 'yuto', '10_yuto_coach.png')]:
             await J(pg, gofn + ";1"); await pg.wait_for_timeout(1900); await J(pg, HUSH)
             q = await J(pg, "JSON.stringify((W.hhS||[]).map(function(q){return {id:q.id,x:q.s.x,y:q.s.y,talk:q.talk,w:walkableAt(q.talk[0],q.talk[1]),ws:walkableAt(q.s.x,q.s.y)}}))")
             me = [x for x in q if x['id'] == cid]
