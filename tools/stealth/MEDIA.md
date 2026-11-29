@@ -41,3 +41,7 @@ All files live in `/workspace/v6568/review_stealth/` (outside the worktree). 4x 
 - lean_poster_close.png — close-up of the Nails-poster smoker and the sitting guy.
 - lean_west.png — taken west street: flush smoker + sitting guy, both facing the street.
 
+## t866u dominoes (4-man sento-door crew only)
+- crew_domino.png / lean_door.png — Kitsune-no-Yu plaza: two purple-crew sit at a small handmade crate and play tiles; the other two stand guard at the facade (backs flush, facing the street; one smokes). The Nails-poster sitting guy is unchanged. Smaller 2-man crews have no dominoes.
+- crew_domino_close.png — the crate, the tiles, and the two sitters.
+

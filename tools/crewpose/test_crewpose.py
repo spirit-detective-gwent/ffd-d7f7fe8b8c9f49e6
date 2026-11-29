@@ -112,7 +112,8 @@ def static():
         chk(f'{zid} posts exist', bool(chunk), zid)
         # objects with x,y,fa,pose
         items = re.findall(r"\{\s*x:\s*([\d.]+),\s*y:\s*([\d.]+),\s*fa:\s*([^,]+),\s*pose:\s*'(\w+)'", chunk)
-        chk(f'{zid} has two posed posts', len(items) == 2, items)
+        want = 4 if zid == 'door' else 2
+        chk(f'{zid} has {want} posed posts', len(items) == want, items)
         pts = []
         for x, y, fa, pose in items:
             x, y = float(x), float(y)
@@ -122,8 +123,9 @@ def static():
                 (x, y))
             chk(f'{zid} {pose} is off the west-street asphalt lane',
                 not in_r(ASPH, x, y), (x, y))
-            chk(f'{zid} {pose} hugs its wall/storefront',
-                near_wall(zid, x, y), (x, y, WALLS[zid]))
+            if pose != 'domino':
+                chk(f'{zid} {pose} hugs its wall/storefront',
+                    near_wall(zid, x, y), (x, y, WALLS[zid]))
             hits = door_hit(x, y)
             chk(f'{zid} {pose} does not overlap a door', not hits, hits)
             pb = [b for b in PBLOCKS if in_box(b, x, y, pad=4)]
@@ -140,7 +142,7 @@ def static():
             military = (abs(x0 - x1) >= 90 and abs(y0 - y1) <= 20) or (abs(y0 - y1) >= 140 and abs(x0 - x1) <= 16)
             chk(f'{zid} pair is not a military facing line', not military, (x0, y0, x1, y1))
             chk(f'{zid} poses are assigned and not both plain stand',
-                p0 != 'stand' and p1 != 'stand' and p0 in ('lean', 'squat', 'phone', 'sit', 'kn') and p1 in ('lean', 'squat', 'phone', 'sit', 'kn'),
+                p0 != 'stand' and p1 != 'stand' and p0 in ('lean', 'squat', 'phone', 'sit', 'kn', 'domino') and p1 in ('lean', 'squat', 'phone', 'sit', 'kn', 'domino'),
                 (p0, p1))
 
     for ox, oy in OLD:
@@ -211,7 +213,8 @@ async def live():
         chk('live post dump returned', isinstance(info, dict) and len(info) >= 5, info)
         for zid in ('west', 'hotel', 'waga', 'wall', 'door'):
             rows = (info or {}).get(zid) or []
-            chk(f'live {zid}: two sprites spawned', len(rows) == 2 and all(r.get('spawned') for r in rows), rows)
+            want = 4 if zid == 'door' else 2
+            chk(f'live {zid}: {want} sprites spawned', len(rows) == want and all(r.get('spawned') for r in rows), rows)
             for r in rows:
                 if not r: continue
                 sp = r.get('spec') or {}

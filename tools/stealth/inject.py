@@ -26,9 +26,19 @@ if NEW_B not in h:
     assert h.count(OLD_B) == 1, 'NAILS_NEXT bat'; h = h.replace(OLD_B, NEW_B)
 if NEW_D not in h:
     assert h.count(OLD_D) == 1, 'NAILS_NEXT dep'; h = h.replace(OLD_D, NEW_D)
-# crewpose: some lean posts smoke (FFF_SK.crewSmoke picks about one in three)
-OLD_C = "    var sh = null;\n    if (pose === 'squat' || pose === 'sit' || pose === 'kn') sh = 'c2_punk_kn';"
-NEW_C = "    if (pose === 'lean' && root.FFF_SK && root.FFF_SK.crewSmoke && root.FFF_SK.crewSmoke(s, z, i)) return; /* v6.5.68 stealth: about one in three lean posts smokes */\n" + OLD_C
+# crewpose: lean smoke + a 4-man door group may play dominoes (FFF_SK)
+OLD_C = "    var sh = null;\n    if (pose === 'squat' || pose === 'sit' || pose === 'kn' || pose === 'domino') sh = 'c2_punk_kn';"
+NEW_C = (
+    "    if (pose === 'domino' && root.FFF_SK && root.FFF_SK.crewDomino && root.FFF_SK.crewDomino(s, z, i, p)) return; /* v6.5.68 stealth: two of a 3-4 man crew play dominoes */\n"
+    "    if (pose === 'lean' && root.FFF_SK && root.FFF_SK.crewSmoke && root.FFF_SK.crewSmoke(s, z, i)) return; /* v6.5.68 stealth: at most one lean on a street smokes */\n"
+    + OLD_C
+)
 if NEW_C not in h:
-    assert h.count(OLD_C) == 1, 'crewpose dressPost'; h = h.replace(OLD_C, NEW_C)
+    # accept either the pre-domino kn line or the already-extended one without hooks
+    if h.count(OLD_C) != 1:
+        OLD_C0 = "    var sh = null;\n    if (pose === 'squat' || pose === 'sit' || pose === 'kn') sh = 'c2_punk_kn';"
+        assert h.count(OLD_C0) == 1, 'crewpose dressPost'
+        h = h.replace(OLD_C0, OLD_C)
+    assert h.count(OLD_C) == 1, 'crewpose dressPost kn'
+    h = h.replace(OLD_C, NEW_C)
 open(p, 'w', encoding='utf-8').write(h); print('ok', len(src))
