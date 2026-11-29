@@ -56567,7 +56567,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var cf0 = c2Frame; c2Frame = function (dt) { var r = cf0.apply(this, arguments); try { tick(dt); } catch (e) { if (!HPC.terr) { HPC.terr = 1; ev('world:hpc:err:tick:' + (e && e.message)); } } return r; };
   /* ---- art (sk.js's, same classes): cone, ember + puff, phone + glow, onigiri + konbini bag, earbuds + note. Drawn here, no files. ---- */
   try { if (!document.getElementById('skcss')) { var css = document.createElement('style'); css.id = 'skcss'; css.textContent = [
-    '.skcone{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;z-index:60;transition:transform .32s ease-out;-webkit-mask-image:radial-gradient(closest-side,#000 35%,rgba(0,0,0,.55) 70%,transparent 100%);mask-image:radial-gradient(closest-side,#000 35%,rgba(0,0,0,.55) 70%,transparent 100%)}',
+    '.skcone{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;z-index:60;transition:transform .32s ease-out;will-change:transform;contain:strict;-webkit-mask-image:radial-gradient(closest-side,#000 35%,rgba(0,0,0,.55) 70%,transparent 100%);mask-image:radial-gradient(closest-side,#000 35%,rgba(0,0,0,.55) 70%,transparent 100%)}',
     '.skov{position:absolute;pointer-events:none;display:block}',
     '.skemb{left:54%;top:19%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#ff8a3c;opacity:.35;transition:opacity .25s,box-shadow .25s}',
     '.skemb.on{opacity:1;box-shadow:0 0 4px 2px rgba(255,140,60,.75)}',
