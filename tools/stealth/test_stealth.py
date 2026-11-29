@@ -108,6 +108,8 @@ def static():
     poses = [p['pose'] for k, i, p in allp if p['pose'] != 'walk']
     chk('poses: exactly the 4 distracted poses are used (%s)' % sorted(set(poses)), set(poses) == POSES, poses)
     chk('poses: no lean / stretch / yawn / shoe-tie / pair poses in sk.js', not re.search(r"pose: '(lean|stretch|yawn|tie|shoe|dice|cards|pair)", js))
+    chk('poses: overworld idle only (no card-battle or combat art for smoke/phone/snack/music)',
+        'Overworld idle only' in js and not re.search(r'BT_|cardSheet|fightSheet|combatAnim|battlePose|skFight', js))
     for k, L in P.items():
         chk('solo: %s has at most one patrol walker and every other man stands alone' % k, sum(1 for p in L if p['walk']) <= 1)
     chk('poses: each pose has art (smoke act-sheet loop + ember/puff, phone glow, onigiri bites, earbuds/bob)',
