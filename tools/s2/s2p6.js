@@ -653,10 +653,9 @@
   function restReach() { try { if (!on()) return false; var NQ = root.FFF_NQ; if (NQ && typeof NQ.roomOpen === 'function' && NQ.roomOpen('hotel')) return true; return stripOpen(); } catch (e) { return false; } }
   root.FFF_TEA_OFF = function () { return true; }; P6.restReach = restReach;
 
-  /* the Kitsune Hotel desk gets the same rest (all Chapter 2 runs; the herbalist's Full Heal Tea is gone) */
-  try { var KH = INT[C2R.hotel] || INT.c2_nq_hotel; if (KH && KH.spots && !KH.spots.some(function (q) { return q.id === 'j6_rest_kh'; })) KH.spots.push({ id: 'j6_rest_kh', r: [740, 250, 840, 362], at: [790, 400], face: 0, lab: 'Rest \u00a5' + REST_PRICE }); } catch (eKH) { ev('world:s2p6:err:kh:' + (eKH && eKH.message)); }
-
-  ACT.j6_rest_kh = function () { return hotelRest('kh'); };
+  /* v6.5.68 hotelroom: Kitsune Hotel renting is a choice in Ms. Kanda's desk talk (FFF_HR.desk). Do not add a separate Rest object. */
+  try { var KH = INT[C2R.hotel] || INT.c2_nq_hotel; if (KH && KH.spots) KH.spots = KH.spots.filter(function (q) { return q.id !== 'j6_rest_kh'; }); } catch (eKH) { ev('world:s2p6:err:kh:' + (eKH && eKH.message)); }
+  try { if (ACT.j6_rest_kh) delete ACT.j6_rest_kh; } catch (eA) {}
   ACT.j6_h_desk = function () { if (busy()) return true; lockIn(1); talk(VO.hDesk, function () { lockIn(0); later(100, function () { hotelRest('hc'); }); }); return true; };
   ACT.j6_h_panel = function () { if (busy()) return true; lockIn(1); talk(VO.hPanel, function () { lockIn(0); }); return true; };
   ACT.j6_h_lift = function () { if (busy()) return true; if (at('kara')) { lift('hhall', [700, 700, 0], '\u25b2 7F'); return true; } lockIn(1); talk(VO.hLift0, function () { lockIn(0); }); return true; };
