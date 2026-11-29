@@ -50,4 +50,5 @@ async def main():
         print('%-6s live %5.1f fps %5.1f heat | branch %5.1f fps %5.1f heat | d %+5.1f  %s' % (k, L[k]['fps'], L[k]['heat'], B[k]['fps'], B[k]['heat'], B[k]['heat'] - L[k]['heat'],
               'OK' if B[k]['fps'] >= need and B[k]['heat'] - L[k]['heat'] <= 5 else 'MISS'), flush=True)
     (OUT / 'perf_4x.json').write_text(json.dumps(out, indent=2)); print('wrote', OUT / 'perf_4x.json')
-asyncio.run(main())
+if __name__ == '__main__':
+    asyncio.run(main())
