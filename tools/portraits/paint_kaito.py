@@ -41,6 +41,10 @@ def paint(src_path):
         & (sat > 0.18) & (lum > 0.06) & (lum < 0.50)
         & ~skin & ~bg & ~eyes
     )
+    # v6568-smooth: near-black pixels inside the hair were skipped by the thresholds and stayed as black squares; the hair is one mass, so fill it
+    from scipy import ndimage as ndi
+    hair = ndi.binary_fill_holes(ndi.binary_closing(hair, structure=np.ones((3, 3)), iterations=2)) & ~skin & ~eyes & (yy < 280) & (yy > 0)
+    hair = hair & ~(bg & ~ndi.binary_fill_holes(hair))
     cream = (
         (yy > 268)
         & (r > 0.35) & (g > 0.28)
@@ -53,6 +57,13 @@ def paint(src_path):
     vm = Image.fromarray((vest * 255).astype(np.uint8))
     vm = vm.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3))
     vest = (np.array(vm) > 128) & ~skin & ~shirt & (yy > 268) & ~bg
+    # v6568-smooth: the shirt's shaded folds (grey, lum < .62) were being picked up as 'vest' and came out as navy speckle. The shirt is one
+    # solid area, so close the bright shirt pixels into a zone and never repaint inside it; then median-clean the mask so no lone pixels remain.
+    from scipy import ndimage as ndi
+    zone = ndi.binary_fill_holes(ndi.binary_closing(shirt, structure=np.ones((3, 3)), iterations=14)) & (yy > 268)
+    zone = ndi.binary_opening(zone, structure=np.ones((3, 3)), iterations=3)
+    vest = vest & ~zone
+    vest = ndi.median_filter(vest.astype(np.uint8), size=5).astype(bool) & ~skin & ~shirt & (yy > 268) & ~bg & ~zone
 
     out = a.copy()
     if hair.any():
@@ -66,11 +77,20 @@ def paint(src_path):
     if vest.any():
         k = lum[vest]
         kn = (k - k.min()) / (k.max() - k.min() + 1e-4)
-        out[vest] = np.stack([
+        vc = np.zeros_like(out)
+        vc[vest] = np.stack([
             np.clip(0.035 + kn * 0.22, 0, 1),
             np.clip(0.038 + kn * 0.24, 0, 1),
             np.clip(0.050 + kn * 0.28, 0, 1),
         ], -1)
+        # the dark neck-opening under the collar: feather it into the shirt instead of a ruler-straight cut
+        neck = (xx > 118) & (xx < 252) & (yy > 268) & (yy < 360)
+        wsoft = ndi.gaussian_filter(vest.astype(np.float32), 3.0)
+        wv = np.where(neck, np.clip(wsoft * 1.35, 0, 1), vest.astype(np.float32))
+        wv = np.where(skin | bg, 0, wv)
+        # keep the vest body crisp (it borders the shirt with a drawn edge), feather only inside the neck box
+        vref = vc.copy(); vref[~vest] = out[~vest]
+        out = out * (1 - wv[..., None]) + np.where(vest[..., None], vc, np.broadcast_to(np.array([0.040, 0.043, 0.060], np.float32), out.shape)) * wv[..., None]
     img = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
     d = ImageDraw.Draw(img)
     for (bx, by) in ((268, 360), (274, 400), (278, 440), (280, 470)):

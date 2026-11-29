@@ -24,9 +24,7 @@ OWN = {
     's_pony': 'rin',
     'kaito': 'kaito',
     'art_stu': 'kaito',          # Fujii Kaito — must NOT be artstu (Art Club Girl / paint)
-    'haru': 'cafestu',
-    'cafe_stu': 'cafestu',
-    'cafestu': 'cafestu',
+    'cafe_stu': 'taniguchi',
     'yuto': 'yuto',
     'glitch': 'glitch',
 }
@@ -56,7 +54,7 @@ GENDER = {
     'sota': 'm', 's_boy': 'm',
     'rin': 'f', 's_pony': 'f',
     'kaito': 'm', 'art_stu': 'm',
-    'haru': 'm', 'cafe_stu': 'm', 'cafestu': 'm',
+    'haru': 'm', 'cafe_stu': 'm', 'taniguchi': 'm', 'tn_jun': 'm',
     'yuto': 'm', 'glitch': 'm',
     'paint': 'f', 'artstu': 'f',
     'drum': 'm',
@@ -69,7 +67,7 @@ GENDER = {
 
 # Paint ids that are male / female (for "does this bust belong to the other gender?")
 PAINT_GENDER = {
-    'sota': 'm', 'rin': 'f', 'kaito': 'm', 'cafestu': 'm', 'yuto': 'm', 'glitch': 'm',
+    'sota': 'm', 'rin': 'f', 'kaito': 'm', 'taniguchi': 'm', 'tn_jun': 'm', 'yuto': 'm', 'glitch': 'm',
     'artstu': 'f', 'drum': 'm', 'paint': 'f',
     'mizuno': 'm', 'kurata': 'm', 'bando': 'm', 'mai': 'f', 'saeki': 'm',
     'kaede': 'f', 'riku': 'm', 'aya': 'f', 'nurse': 'f', 'ryo': 'm', 'aoi': 'f',
@@ -165,6 +163,9 @@ def main():
     ok("PT_PAINT['paint'] is artstu (the paint girl, same person)", paint.get('paint') == 'artstu', paint.get('paint'))
     ok("PT_PAINT['artstu'] stays the art-club girl", paint.get('artstu') == 'artstu', paint.get('artstu'))
     ok('kaito_neutral is in PT_HAS', 'kaito_neutral' in has)
+    # Haru (own bust 'taniguchi', npc cafe_stu) and Ch2 Jun (stable tourney keys tn_jun / tn_junY)
+    ok('Haru bust files on disk', (ROOT / 'portraits/taniguchi_neutral.webp').is_file() and (ROOT / 'portraits/taniguchi_angry.webp').is_file())
+    ok('Jun bust + sprite files on disk (stable tourney keys)', all((ROOT / f).is_file() for f in ('portraits/tn_jun_neutral.webp', 'portraits/tn_jun_angry.webp', 'world/tn_junY_walk.webp', 'world/tn_junY_idle.webp', 'world/tn_junY_map.webp', 'world/tn_junY_fig.webp')))
     ok('kaito_angry is in PT_HAS (versus boxes use angry)', 'kaito_angry' in has)
     ok('portraits/kaito_neutral.webp on disk', (ROOT / 'portraits/kaito_neutral.webp').is_file())
     ok('portraits/kaito_angry.webp on disk', (ROOT / 'portraits/kaito_angry.webp').is_file())
