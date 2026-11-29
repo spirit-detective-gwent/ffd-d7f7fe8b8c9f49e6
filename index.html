@@ -44407,10 +44407,22 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     plank(g, 0, 0, W0, H0, '#5a4034', '#4e372c', 46);
     R(g, 0, 0, W0, 16, '#2a2018', INK, 0);
     g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(0, 16, W0, 6);
-    /* building name, left of centre so it does not sit on the workshop door */
-    R(g, 360, 14, 300, 32, '#f0e4c8', INK, 3);
-    txt(g, '\u6e2f\u8358', 470, 30, 20, '#5a2a28', '900 ');
-    txt(g, 'MINATO-S\u014c', 590, 30, 12, '#3a2a22', '800 ');
+    /* v6.5.67 (Erik t641u): the Minato-so banner is short and sits over the lobby door (bay 7) only; Hase Repair gets its own board */
+    R(g, 616, 14, 210, 32, '#f0e4c8', INK, 3);
+    txt(g, '\u6e2f\u8358', 668, 30, 19, '#5a2a28', '900 ');
+    txt(g, 'MINATO-S\u014c', 768, 30, 11, '#3a2a22', '800 ');
+    /* HASE REPAIR 長谷修理: navy shop board over the workshop bays (2-4), a wrench + bike wheel badge on the left */
+    R(g, 218, 12, 292, 36, '#2a3a70', INK, 3);
+    g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(221, 15, 286, 4);
+    ellipse(g, 244, 30, 13, 13, '#f0e4c8', INK, 2);
+    g.save(); g.translate(244, 30); g.rotate(-0.785);
+    g.fillStyle = '#5a6478'; g.fillRect(-2.5, -9, 5, 16);
+    g.beginPath(); g.arc(0, -9, 5.5, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#f0e4c8'; g.fillRect(-2, -16, 4, 6);
+    g.beginPath(); g.arc(0, 8, 3.5, 0, Math.PI * 2); g.fillStyle = '#5a6478'; g.fill();
+    g.restore();
+    txt(g, 'HASE REPAIR', 330, 31, 15, '#f0e4c8', '900 ');
+    txt(g, '\u9577\u8c37\u4fee\u7406', 450, 31, 16, '#ffd27a', '900 ');
     /* upper windows */
     var litS = [1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1];
     var i, wx, ww = 68, wh = 52, gap = 20, x0 = 24;
@@ -49210,7 +49222,40 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   if (typeof c2DoorOf === 'function') { var door0 = c2DoorOf; c2DoorOf = function (k) { if (k === 'waga') return WAGA_DOOR; return door0.apply(this, arguments); }; }
   if (typeof c2Surf === 'function') { var surf0 = c2Surf; c2Surf = function (x, y) { if (c2Room() === 'waga') return 'wood'; return surf0.apply(this, arguments); }; }
   INT.c2_town.spots.push({ id: 's2_e_waga', r: WAGA_DOOR.r, at: WAGA_DOOR.at, face: 3, lab: 'Enter' });
+  /* v6.5.66 (t612u): the lane tree stood dead centre in front of Chiyo Wagashi and hid the shop (sign, door, windows). It moves to the
+   * west end of the Lucky 7 frontage (art + its trunk block), so the storefront reads from the street. */
+  try { (C2W.props.place || []).forEach(function (q) { if (q[0] === 'tree' && q[1] === 3060 && q[2] === 2700) q[1] = 2790; });
+    (C2W.pblocks || []).forEach(function (b) { if (b[0] === 3046 && b[1] === 2684 && b[2] === 3074) { b[0] = 2776; b[2] = 2804; } }); } catch (eT) {}
   if (typeof TRANS !== 'undefined') TRANS.s2_e_waga = 1;
+  /* v6.5.66 (t612u): the SOUTH side of Wagashi row has the "SWEETS" noren building (bld shopsE2, named WAGASHI) with no door, no sign and no shop
+   * behind it, which read as "Wagashi was never built". Chiyo Wagashi is one shop with two fronts: the south front is a second door into the same
+   * room (opens when the shop does), with a painted open window and sign on the facade, and you step back out onto that side. */
+  var WAGA_S = { r: [3030, 3210, 3130, 3300], at: [3080, 3334], out: [3080, 3352] }, WAGA_N_OUT = WAGA_DOOR.out.slice();
+  /* v6.5.67 (Erik t641u/t643u): the south SWEETS counter is no longer a second door into the same shop; Chiyo's north door is the only way in. */
+  var WAGA_SC = null;
+  function wagaSouthCanvas() { var P = root.FFF_NQ && root.FFF_NQ.paint; if (!P) return null; var c = P.cv(200, 92), g = c.getContext('2d');
+    var bg = g.createLinearGradient(0, 0, 0, 92); bg.addColorStop(0, '#fbe3b8'); bg.addColorStop(1, '#e7b27c'); g.fillStyle = bg; g.fillRect(0, 0, 200, 92);
+    g.fillStyle = '#6a3e2a'; g.fillRect(0, 0, 200, 22); P.box(g, 14, 3, 172, 17, '#f4ead2', 2, 2);
+    g.font = '900 11px ' + P.JPF; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = '#8e3b52'; g.fillText('\u548c\u83d3\u5b50', 52, 12); g.fillStyle = '#2a211c'; g.fillText('CHIYO WAGASHI', 134, 12);
+    g.fillStyle = '#7a4a30'; g.fillRect(0, 56, 200, 36); g.strokeStyle = P.INK; g.lineWidth = 2; g.strokeRect(0, 56, 200, 4);
+    var cols = ['#f2c4cf', '#9ec27a', '#f4ead2', '#e8a0b8', '#c9b3e0'];
+    [[26, 0], [76, 1], [126, 2], [172, 3]].forEach(function (q, i) { P.box(g, q[0] - 20, 40, 40, 16, '#3b2a22', 3, 2);
+      for (var k = 0; k < 3; k++) { g.beginPath(); g.arc(q[0] - 11 + k * 11, 38, 6.5, 0, 7); g.fillStyle = cols[(i + k) % cols.length]; g.fill(); g.lineWidth = 2; g.strokeStyle = P.INK; g.stroke(); } });
+    g.fillStyle = 'rgba(255,240,200,.35)'; g.fillRect(0, 22, 200, 14);
+    P.box(g, 160, 64, 34, 18, '#f4ead2', 2, 2); P.jp(g, '\u55b6\u696d\u4e2d', 177, 73, 9, '#b8332a'); g.strokeStyle = P.INK; g.lineWidth = 3; g.strokeRect(1.5, 1.5, 197, 89); return c; }
+  function placeSouth() {
+    WAGA_DOOR.out = WAGA_N_OUT.slice(); /* back to the north exit once you are in the street */
+    if (!S2.SOUTH_DOOR) return; /* v6.5.67: the south front stays the plain SWEETS building (no second door) */
+    /* facade is a street fixture once S2 is on (same gate as the north front); entering still uses roomOpen() */
+    if (!on() || !inTown() || document.getElementById('s2WagaSouth')) return;
+    WAGA_SC = WAGA_SC || wagaSouthCanvas(); if (!WAGA_SC) return;
+    WAGA_SC.className = 'nqprop'; WAGA_SC.id = 's2WagaSouth'; WAGA_SC.style.cssText = 'position:absolute;left:2980px;top:3200px;width:200px;height:92px;z-index:' + (100 + 3200) + ';pointer-events:none';
+    var host = null, sample = document.querySelector('#world .nqprop, #wimap .nqprop, .nqprop');
+    if (sample && sample.parentNode) host = sample.parentNode;
+    else host = document.getElementById('wisp') || document.getElementById('world') || document.getElementById('wimap');
+    if (host) host.appendChild(WAGA_SC); try { if (W && W.ints) W.ints.push({ el: WAGA_SC }); } catch (eI) {}
+  }
+  S2.placeSouth = placeSouth; S2.WAGA_S = WAGA_S;
   delete INT.c2_town.G;
   /* painted storefront, 400×160, center 3080, bottom flush on y=2600 (Lucky 7 south wall).
      NQ's FAC / propEl / facades live inside the NQ IIFE, so we append the canvas ourselves and hook c2Pop. */
@@ -49234,7 +49279,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   S2.placeDoor = placeDoor;
   if (typeof facades === 'function') {
     var fac0 = facades;
-    facades = function () { fac0.apply(this, arguments); try { placeDoor(); } catch (eD) {} };
+    facades = function () { fac0.apply(this, arguments); try { placeDoor(); } catch (eD) {} try { placeSouth(); } catch (eS) {} };
   }
   function hookBattle() {
     if (S2._bt) return true;
@@ -49573,6 +49618,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
         if (out && on()) out = out.filter(function (t) {
           if (!t || !t.key) return true;
           if (t.key.indexOf(':s2_flip') >= 0) return qOn() && stg() === 'open';
+          if (t.key.indexOf(':s2_e_waga_s') >= 0) return false;
           if (t.key.indexOf(':s2_e_waga') >= 0) return punkAfterSeal();
           if (t.key.indexOf(':s2_waga_order') >= 0) return room() === 'waga';
           return true;
@@ -49823,9 +49869,11 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   wireWho('nq_haru', 'nq_haru', 0.88, 'haru');
 
   /* ---------------- doors + rooms ---------------- */
-  var SHOP_AT = [4105, 3490], LOB_AT = [4481, 3490];
-  var SHOP_DOOR = { r: [4055, 3380, 4155, 3476], at: SHOP_AT, to: 'mshop', out: [SHOP_AT[0], SHOP_AT[1] + 24] };
-  var LOB_DOOR = { r: [4431, 3380, 4531, 3476], at: LOB_AT, to: 'mina', out: [LOB_AT[0], LOB_AT[1] + 24] };
+  /* v6.5.66 (t612u): Minato-sō is the ground floor of the east block (eastS, bottom wall y=3300), not a second building drawn over
+   * the sidewalk and the canal edge. Doors sit in that frontage like the other street doors (r up to 3300, stand on the sidewalk). */
+  var SHOP_AT = [4105, 3334], LOB_AT = [4481, 3334];
+  var SHOP_DOOR = { r: [4055, 3210, 4155, 3300], at: SHOP_AT, to: 'mshop', out: [SHOP_AT[0], SHOP_AT[1] + 14] };
+  var LOB_DOOR = { r: [4431, 3210, 4531, 3300], at: LOB_AT, to: 'mina', out: [LOB_AT[0], LOB_AT[1] + 14] };
   var RW = 1280, RH = 900;
   function roomDef(k, n, extra) {
     var id = 'c2_nq_' + k; C2R[k] = id;
@@ -49855,8 +49903,8 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     var surf0 = c2Surf;
     c2Surf = function (x, y) { var k = c2Room(); if (k === 'mina') return 'stone'; if (k === 'mshop') return 'concrete'; return surf0.apply(this, arguments); };
   }
-  INT.c2_town.spots.push({ id: 's2_e_mshop', r: SHOP_DOOR.r, at: SHOP_DOOR.at, face: 0, lab: 'Enter' });
-  INT.c2_town.spots.push({ id: 's2_e_mina', r: LOB_DOOR.r, at: LOB_DOOR.at, face: 0, lab: 'Enter' });
+  INT.c2_town.spots.push({ id: 's2_e_mshop', r: [4020, 3150, 4190, 3322], at: SHOP_DOOR.at, face: 3, lab: 'Enter' }); /* v6.5.66: the doors are on the building wall now; tap the shopfront (generous rect, no floating tag) */
+  INT.c2_town.spots.push({ id: 's2_e_mina', r: [4396, 3150, 4566, 3322], at: LOB_DOOR.at, face: 3, lab: 'Enter' });
   INT.c2_town.spots.push({ id: 's2_p2_flip', r: [2320, 3110, 2400, 3210], at: [2360, 3190], face: 1, lab: 'Talk' });
   if (typeof TRANS !== 'undefined') { TRANS.s2_e_mshop = 1; TRANS.s2_e_mina = 1; TRANS.s2_to_lobby = 1; TRANS.s2_to_shop = 1; }
   delete INT.c2_town.G;
@@ -49873,7 +49921,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
       try { if (root.FFF_S2P && root.FFF_S2P.minaSouth) root.FFF_S2P.minaSouth(FAC.getContext('2d')); } catch (eF) { ev('world:s2p2:err:facade:' + (eF && eF.message)); }
     }
     FAC.className = 'nqprop'; FAC.id = 's2MinaSouth';
-    FAC.style.cssText = 'position:absolute;left:3760px;top:3280px;width:1140px;height:220px;z-index:' + (100 + 3300) + ';pointer-events:none';
+    FAC.style.cssText = 'position:absolute;left:3760px;top:3080px;width:1140px;height:220px;z-index:' + (100 + 3200) + ';pointer-events:none'; /* v6.5.66: on the eastS frontage (3080-3300), was 3280-3500 over the sidewalk */
     var host = null, sample = document.querySelector('#world .nqprop, #wimap .nqprop, .nqprop');
     if (sample && sample.parentNode) host = sample.parentNode;
     else host = document.getElementById('wisp') || document.getElementById('world') || document.getElementById('wimap');
@@ -50811,7 +50859,9 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   var GAR_AT = [4040, 3900];
   var AP_AT = [4220, 3880];
   var DEPOT_AT = [4300, 3720];
-  var GAR_DOOR = { r: [3920, 3840, 4160, 3960], at: GAR_AT, to: 'gar', out: [GAR_AT[0], GAR_AT[1] - 16] };
+  /* v6.5.67 (Erik t641u): tap-only. The rect is the garage front itself (all of it behind the rail, unwalkable), so walking along the flower strip
+   * never enters; a tap anywhere on the door walks Ryo to the lip ('at', on the strip) and in. */
+  var GAR_DOOR = { r: [3920, 3760, 4160, 3960], at: [4040, 3735], to: 'gar', out: [4040, 3700] };
   var AP_SPOT = { r: [4140, 3800, 4360, 3960], at: AP_AT };
   var RW = 1280, RH = 900;
   function roomDef(k, n, extra) {
@@ -51543,7 +51593,10 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   function s2Tgt() {
     if (!p5Enter()) return null;
     if (qDone() || stg() === 'done') return null;
-    if (qOn() && !met()) return { x: DEPOT_AT[0], y: DEPOT_AT[1], lab: 'Yard gate', loc: 'Masa\u2019s Seal \u00b7 the yard', room: 'town' };
+    if (qOn() && !met()) {
+      if (inDepot()) return { x: 540, y: 590, lab: 'Masa', loc: 'Masa\u2019s Seal \u00b7 the yard', room: 'dyard' }; /* v6.5.67: inside the yard the pin is on Masa, not the town gate */
+      return { x: DEPOT_AT[0], y: DEPOT_AT[1], lab: 'Yard gate', loc: 'Masa\u2019s Seal \u00b7 the yard', room: 'town' };
+    }
     if (qOn() && met() && !won()) {
       if (inDepot()) return { x: 640, y: 620, lab: 'Lift shutter', loc: 'Masa\u2019s Seal \u00b7 the shutter', room: 'dshut' };
       return { x: DEPOT_AT[0], y: DEPOT_AT[1], lab: 'Lift shutter', loc: 'Masa\u2019s Seal \u00b7 the shutter', room: 'town' };
@@ -53857,7 +53910,16 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   ACT.j6_kara_desk = function () { if (busy()) return true; lockIn(1); talk(VO.karaIn2, function () { lockIn(0); }); return true; };
   ACT.j6_kara_b2 = function () { if (busy()) return true; enterRoom('karaB'); return true; };
   ACT.j6_kara_b3 = function () { if (busy()) return true; lockIn(1); talk(VO.b3, function () { lockIn(0); }); return true; };
-  ACT.j6_kara_b4 = function () { if (busy()) return true; if (vipLive()) { enterRoom('karaV'); return true; } if (at('kara')) { enterRoom('karaV'); return true; } lockIn(1); talk(VO.b4Shut, function () { lockIn(0); }); return true; };
+  /* v6.5.67 (Erik t642u): a Booth 4 tap while Kaede is still talking (or any line is up) is kept and goes through once she is done */
+  var B4Q = 0;
+  function b4Fire() { if (!B4Q) return; var stale = Date.now() - B4Q > 20000; B4Q = 0; if (stale) return; whenFree(function () { if (room() !== 'kara') return; ev('world:s2p6:b4:fire');
+    var sp = (INT[C2R.kara] && INT[C2R.kara].spots || []).filter(function (s) { return s.id === 'j6_kara_b4'; })[0];
+    if (sp && W.ryo && typeof walkTo === 'function' && Math.hypot(W.ryo.x - sp.at[0], W.ryo.y - sp.at[1]) > 40) { walkTo((sp.r[0] + sp.r[2]) / 2, (sp.r[1] + sp.r[3]) / 2, true); return; }
+    ACT.j6_kara_b4(); }); }
+  /* B4Q holds the queue time; Kaede's welcome callback fires it, any other line falls back to whenFree; a tap older than 20 s is dropped */
+  P6.b4Queue = function () { if (room() !== 'kara') return false; if (!B4Q) ev('world:s2p6:b4:queue'); B4Q = Date.now(); later(400, function () { if (B4Q) whenFree(function () { if (B4Q) b4Fire(); }); }); return true; };
+  P6.b4Q = function () { return B4Q; };
+  ACT.j6_kara_b4 = function () { if (busy()) { P6.b4Queue(); return true; } if (vipLive()) { enterRoom('karaV'); return true; } if (at('kara')) { enterRoom('karaV'); return true; } lockIn(1); talk(VO.b4Shut, function () { lockIn(0); }); return true; };
   ACT.j6_kara_sing = function () { return sing(); };
   ACT.j6_kara_vip = function () { if (busy()) return true; if (vipLive()) return true; lockIn(1); talk(VO.b4Empty, function () { lockIn(0); }); return true; };
   TALK.j6_kaede = function () { return ACT.j6_kara_desk(); };
