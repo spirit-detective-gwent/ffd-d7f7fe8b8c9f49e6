@@ -29,6 +29,11 @@ function roleOf(ch) { return ROLE1[ch] || ''; }
     newGroup = function (pch, foes, hp, pst) { var b = ng0(pch, foes, hp, pst); (b.grp || [b.s[1]]).forEach(function (s) { if (s && roleOf(s.ch) === 'S') { var n = /g$/.test(s.ch) ? ROLE.startG : ROLE.start; s.guard = Math.max(s.guard | 0, Math.min(s.gcap || R.guardCap, n)); } }); return b; };
     newGroup._r1 = 1;
   }
+  if (typeof dueJoin === 'function' && !dueJoin._r1) {
+    var dj0 = dueJoin;
+    dueJoin = function (b) { var n = dj0(b); if (n != null && b && b.grp && b.grp[n]) { var s = b.grp[n]; if (s && roleOf(s.ch) === 'S') { var g = /g$/.test(s.ch) ? ROLE.startG : ROLE.start; s.guard = Math.max(s.guard | 0, Math.min(s.gcap || R.guardCap, g)); } } return n; };
+    dueJoin._r1 = 1;
+  }
   if (typeof resolve00 === 'function' && !resolve00._r1) {
     var r1 = resolve00;
     resolve00 = function (b, si, me, op, c, fx, add) {
