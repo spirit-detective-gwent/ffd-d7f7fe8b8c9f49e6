@@ -56639,7 +56639,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
 
   /* ---------- pay ---------- */
   function orderPay(o) {
-    var q = o.q || {}, severe = !!(q.pink || q.shrunk), clean = !severe && !q.soap && !q.cyc && !q.damp && !q.sort && !(q.wrinkle > 0);
+    var q = o.q || {}, severe = !!(q.pink || q.shrunk || q.damp), clean = !severe && !q.soap && !q.cyc && !q.sort && !(q.wrinkle > 0);
     var base = severe ? 2 : 3, tip = clean ? (o.left / o.pat > 0.5 ? 2 : 1) : 0;
     return { base: base, tip: tip, total: base + tip, clean: clean };
   }

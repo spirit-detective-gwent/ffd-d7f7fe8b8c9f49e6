@@ -1,5 +1,5 @@
 #!/workspace/pwenv/bin/python3
-"""West Street: Rei stands on the sidewalk and talks; yankii looks sell only at the Game Center prize counter.
+"""Rei (npc_stall) is the yk_west keeper but has no street stand (v6568-laundry: she works the Coin Laundry counter); yankii looks sell only at the Game Center prize counter.
 usage: test_stallfix.py   (FFD_INDEX=... for another index.html)
 """
 import asyncio, os, re, sys
@@ -27,13 +27,11 @@ def static():
     chk('SHOPS.yk_west exists', bool(m), 'missing')
     blk = m.group(1) if m else ''
     who = re.search(r"who:\s*'([^']+)'", blk)
-    at = re.search(r"at:\s*\[(\d+),\s*(\d+)\]", blk)
+    at = re.search(r"\bat:\s*\[(\d+),\s*(\d+)\]", blk)
     who = who.group(1) if who else ''
     at = (int(at.group(1)), int(at.group(2))) if at else (None, None)
     chk('keeper is Rei (npc_stall), not the Kampo Courier', who == 'npc_stall', who)
-    chk('stand is on West Street sidewalk, off the asphalt lane',
-        at[0] is not None and in_r(WEST, *at) and not in_r(ASPH, *at) and not in_r(GYM_LANE, *at), at)
-    chk('stand is [1680, 2540]', at == NEW, at)
+    chk('no street stand (at: null): Rei works the Coin Laundry counter now', 'at: null' in blk and 'FFF_LN' in src and "c2Npc('npc_stall', 940, 342" in src, blk[:200])
     chk('old Gym Lane coord is gone from yk_west', '[730, 2690]' not in blk, blk[:200])
     i = src.find('SHOPS.yk_west')
     chunk = src[i:i + 700] if i >= 0 else blk
@@ -42,7 +40,7 @@ def static():
         chunk[:300])
     chk('no SHOPS item sells of_yankii', 'id: \'of_yankii\'' not in src and 'id: "of_yankii"' not in src)
     chk('toast does not promise a coat shop',
-        "toast('West Street: Rei is at her stall.');" in src
+        "toast('West Street is quiet again.');" in src and "Rei is at her stall" not in src
         and "Rei\\u2019s coat stall is open" not in src
         and "Lantern Alley: the West Street stall is open." not in src)
     # prize counter keeps all three at the same token prices
@@ -68,39 +66,18 @@ async def live():
                    at: SHOPS.yk_west && SHOPS.yk_west.at, items: (SHOPS.yk_west && SHOPS.yk_west.items) || [],
                    talkOnly: !!(SHOPS.yk_west && SHOPS.yk_west.talkOnly) };
         })()""")
-        chk('runtime Rei at [1680,2540], empty items, talkOnly',
-            st and st.get('who')=='npc_stall' and st.get('at')==[1680,2540]
+        chk('runtime yk_west: Rei, no street spot, empty items, talkOnly',
+            st and st.get('who')=='npc_stall' and st.get('at') is None
             and st.get('items')==[] and st.get('talkOnly'), st)
 
         await g.go('town', 1710, 2540)
         info = await g.ev("""(function(){
           try { if (typeof c2PopC==='function') c2PopC('town'); } catch(e2){}
-          try { if (typeof tagRefresh==='function') tagRefresh(); } catch(eR){}
-          var Y = SHOPS.yk_west, s = W.c2shop && W.c2shop.yk_west;
-          var built = [];
-          try { if (typeof c2TagsC==='function') c2TagsC(built); } catch(e3){}
+          var built = []; try { if (typeof c2TagsC==='function') c2TagsC(built); } catch(e3){}
           var t = built.filter(function(q){ return q && q.key==='c2_town:shop:yk_west'; });
-          if (!t.length) t = (W.tagL||[]).filter(function(q){ return q && (q.key==='c2_town:shop:yk_west' || (q.lab==='Talk' && Y && Math.hypot((q.ax||q.x)-Y.at[0],(q.ay||q.y)-Y.at[1])<80)); });
-          var oldNear = (W.c2shop && Object.keys(W.c2shop).some(function(id){
-            var q=W.c2shop[id]; return q && Math.hypot(q.x-730,q.y-2690)<40;
-          }));
-          var walk = (typeof walkableAt==='function') ? !!(Y && walkableAt(Y.at[0], Y.at[1])) : null;
-          var hit = t[0] ? { R: t[0].R, ax: t[0].ax, ay: t[0].ay, lab: t[0].lab, key: t[0].key } : null;
-          return {
-            room: (typeof c2Room==='function')?c2Room():null,
-            spawned: !!(s && s.el && s.el.parentNode),
-            who: s && (s.el.dataset.npc || s.el.dataset.who),
-            xy: s ? [Math.round(s.x), Math.round(s.y)] : null,
-            walk: walk, oldNear: !!oldNear, tag: hit
-          };
+          return { room: c2Room(), spawned: !!(W.c2shop && W.c2shop.yk_west), rei: document.querySelectorAll('#world [data-who=npc_stall]').length, tag: t.length };
         })()""")
-        chk('Rei spawned in town at [1680, 2540]', info and info.get('spawned') and info.get('who')=='npc_stall' and info.get('xy')==[1680,2540], info)
-        chk('stand is walkable', info and info.get('walk') is not False, info)
-        chk('no shop NPC mid Gym Lane at [730, 2690]', info and not info.get('oldNear'), info)
-        tag = (info or {}).get('tag') or {}
-        chk('Talk tag (not Shop), hit R >= 44, ay at least 44px below origin',
-            tag.get('lab')=='Talk' and (tag.get('R') or 0) >= 44 and (tag.get('ay') or 0) - 2540 >= 44, tag)
-
+        chk('West Street: no Rei sprite, no yk_west shop/talk tag outside', info and not info.get('spawned') and info.get('rei')==0 and info.get('tag')==0, info)
         opened = await g.ev("""(function(){
           if (W.ryo) { W.ryo.x=1710; W.ryo.y=2540; try{place(W.ryo,0);camera(true);}catch(e){} }
           try { shopClose(); } catch(e0){}
@@ -176,7 +153,7 @@ async def live():
           var tags=(W.tagL||[]).filter(function(q){return q && (q.lab==='Shop'||q.lab==='Talk') && Math.hypot((q.ax||q.x)-730,(q.ay||q.y)-2690)<80;});
           return { near: Math.round(near), nTags: tags.length };
         })()""")
-        chk('from Gym Lane mid-street Rei is far away', empty and empty.get('near',0) > 200, empty)
+        chk('no yk_west keeper anywhere near the old mid-street spot', empty and empty.get('near',0) > 200, empty)
         chk('no Talk/Shop tag at the old mid-street stand', empty and empty.get('nTags')==0, empty)
 
         chk('no page errors', not [e for e in g.errs if '404' not in str(e)], g.errs[:4])
