@@ -25,4 +25,4 @@ Engine: `tools/s2/s2arc_fight.js` (re-inject with `python3 tools/hh/inject.py`).
 - **The Ronin (masa): DONE.** The Iai Counter guard stance (forearm raised, legs braced low, strikes out of it on a catch) is in, with tests and media (special_masa(.mp4/_arcade), sheet_masa with the fixed caption). Left: nothing.
 - **Ironclad (goda): DONE.** The cyborg suit look is in (helmet, mask and visor kept), and Boiler Line (running clothesline, 3-hit armor, knockdown, 0.56 s recovery on block) is in. Tests and media done (look_goda, special_goda(.mp4/_arcade), sheet_goda). Left: nothing.
 - **Shared: DONE.** Unit 41/41, smoke OK, hh 119/119, hhch2 122/122, shonen 36/36, verify_wired PASS. The matrix and Ch1 sims are refit (see NOTES). All media is in specials_r2.
-- **Left:** finish the perf run (perf_run.sh RUNS="1 2"; rep 1 done: hh match 60 fps, heat +4.6), then record perf in NOTES and write the final report.
+- **Perf: DONE.** Handheld match 60.0 fps both reps, heat +4.6 / +2.2; all scenes 58.5+ fps and heat no more than +4.6. Left: nothing (report only).

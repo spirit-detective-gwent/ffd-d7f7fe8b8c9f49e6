@@ -76,6 +76,19 @@ Already done on this branch (commit 24d5ba6, hhch2 at 9b2c720): 10★ cap and it
 - MU refit (`tune.js` 10 + 8 iters, N=200, AVG pasted). `ryo>goda` sits at the 0.40 `muOf` cap at ★5 / ★10 and is the one edge pair.
 - Matrix N=1000 seed 12345: fighter averages ★1 48.5-51.2, ★3 47.9-51.3, ★5 48.2-52.6, ★10 49.4-50.6. Pairs 45-55 except `ryo>goda` (★5 43.6 / ★10 40.7 at 0.35; pair rerun at the 0.40 cap 52.7 / 47.3) and `ryo>goda` ★1 (~38-44 after it was dropped to 0.17 for Chapter 1).
 - Chapter 1 (3×400 vs live): Sota +2.1, Rin +1.4, Kaito +1.3, Haru +2.7, Yuto −1.0, Glitch +2.1. `AIG.lo` nails 1.4, jin 0.15. Ironclad's `lo` stays below 0.8: at CPU lv 2 the chain-plan switch turns on and Haru jumps from about +10 to −12.
+- Perf (`perf_run.sh`, 4× throttle, dpr 3, interleaved vs live `2e63b0c`, 2 reps, log `tools/hhsp/out/perf_hhsp2.log`). Each cell is fps and heat vs live, rep 1 / rep 2:
+
+| scene | rep 1 | rep 2 |
+|---|---|---|
+| handheld match | 60.0 fps, +4.6 | 60.0 fps, +2.2 |
+| handheld super | 60.0 fps, +1.9 | 60.0 fps, +4.0 |
+| hall handheld | 59.0 fps, −0.2 | 60.0 fps, +0.6 |
+| hall | 58.5 fps, +0.9 | 59.9 fps, 0.0 |
+| cab match | 58.6 fps, −2.2 | 59.5 fps, −1.1 |
+| cab super | 59.3 fps, −3.1 | 60.0 fps, −3.2 |
+
+No page errors.
+
 
 ## Results (present path from `07d8b5d`, no version bump, not pushed)
 
