@@ -145,15 +145,26 @@ async def t_overkill(p):
     ok('next 5+ KO: blocked while the huge cooldown runs, fires once it is over (%s ms left at the next turn)' % left, (('sm:ok:cd' in E and not any(s.startswith('sm:ok:huge') for s in E)) if want_cd else any(s.startswith('sm:ok:huge') for s in E)), [s for s in E if s.startswith('sm')])
     i = await mark(pg); r = await play(pg, 1, 7, cd=True); await pg.wait_for_timeout(2400); E = names(await since(pg, i))
     ok('a 5+ KO inside a running huge cooldown gets no slow-mo', 'sm:ok:cd' in E and not any(s.startswith(('sm:ok:huge', 'sm:ok:small')) for s in E), [s for s in E if s.startswith('sm')])
-    await finish_and_continue(pg)
+    await finish_and_continue(pg, tapfin=True)
     ok('no page errors (overkill fight 2)', not errs, errs)
     await b.close()
     return cuD
 
-async def finish_and_continue(pg, quick=False):
+async def finish_and_continue(pg, quick=False, tapfin=False):
     """play the KO, wait for the overlay, press Continue, wait for the map"""
     assert await to_play(pg)
+    i0 = await mark(pg)
     await ev(pg, PLAY + "(%s)" % json.dumps({'hp': 2, 'v': 8}))
+    if tapfin:
+        th = None
+        for _ in range(120):
+            L = await since(pg, i0); h = [t for t, s in L if s == 'sm:fin:hit']
+            if h: th = h[0]; break
+            await pg.wait_for_timeout(40)
+        await pg.wait_for_timeout(400); await pg.touchscreen.tap(195, 500); tt = await pg.evaluate("()=>Math.round(performance.now())")
+        await pg.wait_for_timeout(1500); L = await since(pg, i0)
+        dn = [t for t, s in L if s == 'fin:down']
+        ok('tap cuts the last-kill knock-back / last words short (natural >= 1.9 s)', th and dn and 'sm:tap' in names(L) and dn[0] - th < 1200, {'hit_to_down': (dn[0] - th) if (th and dn) else None, 'tap_to_down': (dn[0] - tt) if dn else None})
     for _ in range(140):
         c = await pg.evaluate("()=>{var b=document.querySelector('#smRes.on .smr-go');if(!b)return null;var r=b.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}")
         if c: break

@@ -56,7 +56,11 @@ async def main(sc, out):
             print('FIGS', await pg.evaluate("()=>[...document.querySelectorAll('.standreg,.spreadfig,canvas')].filter(e=>e.offsetParent).map(e=>{var q=e.id+'.'+e.className;var r=e&&e.getBoundingClientRect();return q+' '+(r?[r.left|0,r.top|0,r.width|0,r.height|0].join(','):'none')+' '+(e?getComputedStyle(e).display+'/'+getComputedStyle(e).visibility:'')})")); return
         plan = {'small': (2, 5), 'huge': (1, 7), 'endA': (2, 8), 'endB': (2, 8), 'perf': (2, 5)}[sc]
         await pg.wait_for_timeout(600)
-        if sc == 'perf': await pg.evaluate(SAMP)
+        if sc == 'perf':
+            pcdp = await ctx.new_cdp_session(pg); await pcdp.send('Performance.enable')
+            if thr > 1: await pcdp.send('Emulation.setCPUThrottlingRate', {'rate': thr})
+            M0 = {x['name']: x['value'] for x in (await pcdp.send('Performance.getMetrics'))['metrics']}
+            await pg.evaluate(SAMP)
         t_play = time.time()
         for i in range(40):
             r = await pg.evaluate(FORCE, {'hp': plan[0], 'v': plan[1]})
@@ -84,6 +88,8 @@ async def main(sc, out):
                     await pg.wait_for_timeout(300)
                 print('force3', r3, flush=True); await pg.wait_for_timeout(9000)
                 await pg.evaluate("window.__run=false")
+                M1 = {x['name']: x['value'] for x in (await pcdp.send('Performance.getMetrics'))['metrics']}
+                print('HEAT', round(100 * (M1['TaskDuration'] - M0['TaskDuration']) / (M1['Timestamp'] - M0['Timestamp']), 1), flush=True)
                 if os.environ.get('PROF'):
                     fa = await pg.evaluate("window.__fa"); ev = await pg.evaluate("window.__evs"); marks = [(t, n) for t, n in ev if n in ('sm:ok:go:small', 'sm:ok:end:small', 'hit:0:4', 'sm:fin:in:huge:6', 'hit:1:7', 'ko', 'sm:fin:hit', 'match:end:0', 'vc:step:pose', 'sm:pose:in', 'vc:step:grade', 'vc:step:out', 'vc:step:spot')]
                     edges = [fa[0]] + [t for t, n in marks] + [fa[-1]]; names = ['start'] + [n for t, n in marks]
