@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
-"""inject tools/stealth/sk.js into index.html as its own <script id="sk-src"> after the FFF_SIGFX script (re-runnable).
+"""inject tools/stealth/sk.js into index.html inside the world closure after the C2AMB module (/* C2BG_END */) (re-runnable).
 Also applies the two small source edits: Flip's tip after Nails' lead (NAILS_NEXT) and the crewpose lean-smoke hook."""
 import sys
 p = sys.argv[1] if len(sys.argv) > 1 else 'index.html'
 src = open('tools/stealth/sk.js', encoding='utf-8').read().rstrip('\n')
 h = open(p, encoding='utf-8').read()
-A, B = '<script id="sk-src">/* @@FFF_SK_BEGIN */\n', '\n/* @@FFF_SK_END */</script>\n'
+# inside the world closure (the engine's functions are not window globals), right after the C2AMB module, so it wraps FFF_QS / FFF_HP (and FFF_HA)
+OA, OB = '<script id="sk-src">/* @@FFF_SK_BEGIN */\n', '\n/* @@FFF_SK_END */</script>\n'
+if OA in h:
+    i = h.index(OA); j = h.index(OB, i) + len(OB); h = h[:i] + h[j:]
+A, B = '/* @@FFF_SK_BEGIN */\n', '\n/* @@FFF_SK_END */\n'
 if A in h:
     i = h.index(A); j = h.index(B, i) + len(B); h = h[:i] + A + src + B + h[j:]
 else:
-    anchor = "root.FFF_SIGFX = { show: show, hide: hide, pick: pick, VN: VN, cur: function () { return cur; } };\n})(window);\n</script>\n"
+    anchor = "/* C2BG_END */\n"
+    assert h.count(anchor) == 1
     k = h.index(anchor) + len(anchor); h = h[:k] + A + src + B + h[k:]
 # Flip's tip (Erik t797u): as Ryo and Aoi leave Nails with the lookout lead
 TIP = ", ['n13flip', 'Rookies. Before you go.'], ['n13flip', 'Nails doesn\\u2019t do loud. That\\u2019s how we work.'], ['n13flip', 'Catch them from behind. Drop them one at a time. Be gone before the next one turns around.'], ['aoi', 'Like he did with Sabu.']"

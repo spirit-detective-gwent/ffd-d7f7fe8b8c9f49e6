@@ -39,7 +39,7 @@
   function busyW() { return !!(W.dgFight || W.dlg || W.busy || W.cut || W.fading || W.paused || W.ambOn || W.ambT || W.opnOn || W.c2v2Go); }
   function live(f) { return !!(f && f.s && f.s.el && f.s.el.isConnected && !f.gone && !f.downed && (W.dgF || []).indexOf(f) >= 0); }
   function rowOf(fa) { var c = Math.cos(fa), s = Math.sin(fa); return Math.abs(c) >= Math.abs(s) * 0.9 ? (c < 0 ? 1 : 2) : (s > 0 ? 0 : 3); }
-  function seed(k) { var h = 7; String(k).split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) % 9973; }); return h / 9973; }
+  function seed(k) { var h = 2166136261; String(k).split('').forEach(function (c) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }); h ^= h >>> 13; h = Math.imul(h, 2246822507) >>> 0; h ^= h >>> 16; return (h % 10007) / 10007; }
   function angDf(a, b) { var d = (a - b) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; return d; }
   /* ---- sheets: the idle under another name (so waddle never repaints a posed street foe), the street-act smoke row ---- */
   function idleSheet(s) { var id = String(s.src || '').replace(/_map$/, '').replace(/_cw$/, ''), a = id + '_skI';
@@ -71,7 +71,7 @@
   function coneDraw(f) {
     var c = coneEl(f); if (!c) return; var p = f.skPost, v = V[p.walk ? 'walk' : p.pose] || V.smoke, g = f.skG && f.skG.st > 0, a = v.a + (g ? V.glance.a - v.a : 0), R = v.r + (g ? V.glance.r : 0);
     var st = f.skSpot ? 'sp' : f.skM > 0.15 ? 'ms' : g ? 'gl' : 'ok', key = st + a + ':' + R;
-    if (c._k !== key) { c._k = key; var col = st === 'sp' ? 'rgba(255,64,40,.34)' : st === 'ms' ? 'rgba(255,170,60,.30)' : st === 'gl' ? 'rgba(255,236,170,.24)' : 'rgba(255,236,170,.17)';
+    if (c._k !== key) { c._k = key; var col = st === 'sp' ? 'rgba(255,64,40,.34)' : st === 'ms' ? 'rgba(255,170,60,.30)' : st === 'gl' ? 'rgba(255,236,170,.30)' : 'rgba(255,236,170,.22)';
       c.style.width = c.style.height = (2 * R) + 'px'; c.style.margin = (-R) + 'px 0 0 ' + (-R) + 'px';
       c.style.background = 'conic-gradient(from ' + (360 - a) + 'deg, ' + col + ' 0deg ' + (2 * a) + 'deg, transparent ' + (2 * a) + 'deg)'; c.dataset.st = st; }
     var x = Math.round(f.s.x), y = Math.round(f.s.y - 6), deg = Math.round((f.skLook * 180 / PI + 90) * 10) / 10;
@@ -92,7 +92,10 @@
   }
   SK.apply = apply;
   var sp0 = g38tSpawn; g38tSpawn = function (c, id, i) { var f = sp0.apply(this, arguments); try { var p = postOf(c, i); if (f && p && act()) apply(f, p); } catch (e) { ev('world:sk:err:spawn:' + (e && e.message)); } return f; };
-  if (typeof c2v2Street === 'function') { var st0 = c2v2Street; c2v2Street = function (c, f) { var r = st0.apply(this, arguments); try { if (f && f.skPost) apply(f, f.skPost); } catch (e) {} return r; }; }
+  /* c2v2Street re-runs on crew syncs: put him back on his post without restarting his pose / glance */
+  function hold(f) { var p = f.skPost, s = f.s; if (!p || f.skSpot) return; f.hx = p.x; f.hy = p.y; f.tx0 = p.x; f.ty0 = p.y; f.tr = 0; f.clashTo = null;
+    if (p.walk) { if (!f.wp || !f.wp.length || f.wp.length !== p.walk.length || f.wp[0][0] !== p.walk[0][0] || f.wp[0][1] !== p.walk[0][1]) { f.wp = p.walk.map(function (q) { return q.slice(); }); f.wi = 1; } f.face = null; } else { f.wp = null; f.face = p.fa; if (Math.hypot(s.x - p.x, s.y - p.y) > 2) { s.x = p.x; s.y = p.y; try { place(s, 0); } catch (e) {} } } }
+  if (typeof c2v2Street === 'function') { var st0 = c2v2Street; c2v2Street = function (c, f) { var r = st0.apply(this, arguments); try { if (f && f.skPost) hold(f); } catch (e) {} return r; }; }
   /* ---- sight ---- */
   function look(f) { return f.skPost && f.skPost.walk ? f.fa : f.skLook; }
   function sight(f) { var p = f.skPost, v = V[p.walk ? 'walk' : p.pose] || V.smoke, g = f.skG && f.skG.st > 0; return { a: (g ? V.glance.a : v.a) * PI / 180, r: v.r + (g ? V.glance.r : 0) }; }
@@ -169,15 +172,15 @@
   try { var css = document.createElement('style'); css.id = 'skcss'; css.textContent = [
     '.skcone{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;z-index:60;transition:transform .32s ease-out;-webkit-mask-image:radial-gradient(closest-side,#000 35%,rgba(0,0,0,.55) 70%,transparent 100%);mask-image:radial-gradient(closest-side,#000 35%,rgba(0,0,0,.55) 70%,transparent 100%)}',
     '.skov{position:absolute;pointer-events:none;display:block}',
-    '.skemb{left:54%;top:19%;width:3px;height:3px;margin:-1px;border-radius:50%;background:#ff8a3c;opacity:.35;transition:opacity .25s,box-shadow .25s}',
+    '.skemb{left:54%;top:19%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#ff8a3c;opacity:.35;transition:opacity .25s,box-shadow .25s}',
     '.skemb.on{opacity:1;box-shadow:0 0 4px 2px rgba(255,140,60,.75)}',
-    '.skpuff{left:50%;top:16%;width:10px;height:8px;margin:-4px 0 0 -5px;border-radius:50%;background:rgba(225,225,232,.75);filter:blur(1px);animation:skpuff 1.7s ease-out forwards}',
+    '.skpuff{left:50%;top:16%;width:13px;height:10px;margin:-5px 0 0 -6px;border-radius:50%;background:rgba(232,232,238,.85);filter:blur(.8px);animation:skpuff 1.7s ease-out forwards}',
     '.skpuff:after{content:"";position:absolute;left:5px;top:-5px;width:8px;height:7px;border-radius:50%;background:rgba(225,225,232,.6)}',
     '@keyframes skpuff{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:.85}100%{transform:translate(9px,-26px) scale(2.1);opacity:0}}',
     '.skph{left:44%;top:40%;width:7px;height:11px;margin:0;background:#15151c;border:1px solid #050508;border-radius:2px;box-shadow:0 0 6px 2px rgba(110,180,255,.45);transition:transform .3s}',
     '.skph>i{position:absolute;left:1px;top:1px;right:1px;bottom:2px;display:block;background:linear-gradient(#bfe0ff 0 2px,#6fa8dc 2px 4px,#bfe0ff 4px 5px,#6fa8dc 5px);background-size:100% 6px;transition:background-position .35s}',
     '.skph>i.sc{background-position:0 -3px}',
-    '.skfg{left:30%;top:4%;width:40%;height:24%;border-radius:50%;background:radial-gradient(closest-side,rgba(140,200,255,.33),transparent);mix-blend-mode:screen}',
+    '.skfg{left:30%;top:4%;width:40%;height:24%;border-radius:50%;background:radial-gradient(closest-side,rgba(150,205,255,.55),transparent);mix-blend-mode:screen}',
     '.wsp[data-skd="2"] .skph{left:62%;top:39%}.wsp[data-skd="2"] .skfg{left:44%}',
     '.wsp[data-skd="1"] .skph{left:24%;top:39%}.wsp[data-skd="1"] .skfg{left:16%}',
     '.wsp[data-skd="3"] .skph{opacity:0}.wsp[data-skd="3"] .skfg{top:10%;opacity:.7}',
