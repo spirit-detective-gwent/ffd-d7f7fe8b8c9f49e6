@@ -30,3 +30,4 @@ Engine: `tools/s2/s2arc_fight.js` (re-inject with `python3 tools/hh/inject.py`).
 ## Erik t860u: flip kick moves to Blue Lotus
 Plan: (1) Blue Lotus up move Crescent Kick -> Lotus Flip (the low forward flip kick, her blue aura); (2) Kaze keeps Kitsune Ascent, new up move Fox Wheel Kick (hop + horizontal jumping roundhouse, not a flip or uppercut); (3) CPU use, unit/smoke/hh/hhch2/shonen/verify_wired, matrix + Ch1 check, one 4x perf rep; (4) media flipkick_aoi(+_arcade), wheelkick_ryo(+_arcade). Masque blindfold / Ironclad face untouched (pending Erik).
 - t860u chunk 1 done: Lotus Flip on aoi, Fox Wheel Kick on ryo, AI, unit 43/43.
+- t862u chunk done: Lotus Flip = aoi SPECIAL (shadow removed, perk renamed Lotus Veil), ryo spu removed, wheel kick reverted; unit 41/41. Next: sims, tests, perf, media.
