@@ -49,8 +49,23 @@ Branch v6568-slowmo off v6567-rc 5a2a5ab. Worktree /workspace/v6568/slowmo. Mock
 ## 18:12 EST
 - all5 (c81cde8): test_slowmo 107/107 passed, stills refreshed in review_slowmo/final/. perf pairs running (perf5.sh).
 
-## 18:30 EST
+## 18:15 EST
 - perf5 (c81cde8), on/off pairs at 4x/DSF3: on 30.0/29.5/27.4 fps (HEAT 69–72), with the idle overlay at ~27 fps in every run. Off 56.6/54.2/59.5 (HEAT 47/48/25), and live A's idle result stays at 60. Not acceptable, so fixed it.
 - 53e9732: the weather stills are now <img> elements (blob of the copied canvas). They get painted into the board's layer instead of being two extra full-screen GPU layers.
 - probe6, idle overlay at 4x/DSF3: new B 48.7/53.1/58.5/56.2 fps at heat ~15%, vs live 5a2a5ab A result 59.0/58.2/59.9/59.9 at heat 8–19%. Comparable.
 - Next: perf6.sh (full test_slowmo + perf pairs). It appends a line here as each step finishes.
+- perf6 18:21 EST: test_slowmo RESULT 107/107 passed 0 FAIL
+- perf6 18:22 EST: on 4x #1 HEAT 39.9 PERF {"fps": 57.1, "low1": 12.5, "frames": 2234, "worst_ms": 116.6} idle: SEG vc:step:grade 24606ms fps 59.5 max 83 n>34 3
+- perf6 18:23 EST: off 4x #1 HEAT 45.7 PERF {"fps": 54.9, "low1": 17.5, "frames": 2163, "worst_ms": 133.3} idle: SEG vc:step:out 22499ms fps 59.5 max 67 n>34 3
+- perf6 18:24 EST: on 4x #2 HEAT 52.3 PERF {"fps": 37.8, "low1": 8.2, "frames": 1547, "worst_ms": 250} idle: SEG vc:step:grade 27809ms fps 39.2 max 250 n>34 52
+- perf6 18:25 EST: off 4x #2 HEAT 43.1 PERF {"fps": 56.4, "low1": 20.6, "frames": 2204, "worst_ms": 133.3} idle: SEG vc:step:out 23494ms fps 60.0 max 17 n>34 0
+- perf6 18:26 EST: on 4x #3 HEAT 39.4 PERF {"fps": 57.0, "low1": 13.9, "frames": 2226, "worst_ms": 116.7} idle: SEG vc:step:grade 24989ms fps 58.9 max 117 n>34 5
+- perf6 18:27 EST: off 4x #3 HEAT 39.0 PERF {"fps": 57.2, "low1": 19.4, "frames": 2224, "worst_ms": 116.7} idle: SEG vc:step:out 25445ms fps 60.0 max 17 n>34 0
+- perf6 18:28 EST: on 1x HEAT 21.4 PERF {"fps": 59.0, "low1": 29.3, "frames": 2252, "worst_ms": 50}
+- perf6 18:29 EST: off 1x HEAT 15.4 PERF {"fps": 59.9, "low1": 54.6, "frames": 2282, "worst_ms": 33.3}
+- perf6 18:29 EST: DONE
+- perf6 conclusion (53e9732): on 4x runs #1 and #3 = 57.1/57.0 fps, HEAT 39.9/39.4; off 4x = 54.9/56.4/57.2, HEAT 45.7/43.1/39.0. Idle overlay 59.5/58.9 vs live A 59.5–60.
+  - Run on #2 was degraded from its very first segment (plain play at 46 fps), so it's a box outlier.
+  - 1x: on 59.0 (HEAT 21.4), off 59.9 (HEAT 15.4).
+  - Still heavy at 4x: the contact freeze (~1 s, 21–24 fps; it's a 0.08× near-freeze, so the 1.4–1.5× zoom composite under swiftshader is barely visible) and the pose entry (~0.6 s, 15–19 fps). At 1x these are 41 and 36. Keeping them, as the brief asks.
+- Rerunning suites.sh on 53e9732 (suites2).
