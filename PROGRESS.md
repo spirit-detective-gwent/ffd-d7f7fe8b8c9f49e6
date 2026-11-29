@@ -14,3 +14,4 @@ Scratch: /workspace/v6568/review_studentpics/work (ref/, raw/).
 - 15:55 tests: check_premark ok, check_v67 ok, check_turn ok, test_portrait_identity 217/217, verify_wired PASS.
 - fps Front Gate (6 s windows): branch idle 59.8/60.1, dialog 60.2/60.1 (rerun 60.1/60.1, 60.1/59.9); live idle 60.1/59.9, dialog 60.1/60.1.
 - Previews: /workspace/v6568/review_studentpics/sheet_studentpics.png, dialogue/*.png
+- 16:00 test_enemyid (opening students' models/names/codex) 133/133 PASS. Done; not bumped, not pushed.
