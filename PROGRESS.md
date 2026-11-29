@@ -50,8 +50,15 @@
 - rider: 22 stills + 18 clips (setcheck bad [] errs []; 8.9M).
 - nightrun: 22 stills + 18 clips (setcheck bad [] errs []; 8.7M).
 
+## Final checks (2026-11-28 23:59 EST)
+- test_cardsets: ALL PASS (57 checks, 8 sets, 408 required keys). verify_wired (v6560 portraits): PASS. Portrait identity: 200/216 (baseline).
+- perf_rd.py 2 runs (perf2.log), live vs new, 390x844 dpr3: fps 60/60 idle + attack both chars; 4x-throttle attack ~59.
+  Heat (busy %) delta new-live: ryo idle -0.2, ryo attack +0.5, ryo 4x +3.1, aoi idle +0.6, aoi attack ~+1.7, aoi 4x -1.1. Load 1.10 s vs 1.12 s. Heap ~55 MB both. No page errors.
+- Ownership: SETS has all 8 ids; setOf = ofEq(ch) in SETS. yankii, yankiil, suit, hoodie, rider are wearable on this branch. kitsune, yuhappi, nightrun have no outfit/shop entry here (ids come from the tourney jobs_uni branch), so their art only shows once that branch merges.
+- cbsets total 70M (~8.4-8.9M per set).
+
 ## Not done / next
 - Yankii kneel (Ryo + Aoi) added (18 cb_ keys now); Aoi yankii stills re-fitted without holes() (white blouse was being
   punched as 'background pockets').
-- Sets 2-8: yankiil, suit, kitsune, hoodie, yuhappi, rider, nightrun done; final checks next.
+- Sets 2-8: yankiil, suit, kitsune, hoodie, yuhappi, rider, nightrun done; final checks done (below).
 - Tools: tools/cardsets/redraw/ (fitsheets.py, stills.py, wire.py, yk.py, wire_yk.py, perf_rd.py, verify_rd.py).
