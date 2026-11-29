@@ -45,3 +45,6 @@ Branch v6568-slowmo off v6567-rc 5a2a5ab. Worktree /workspace/v6568/slowmo. Mock
   - Fix (5b5fc2e, c81cde8): SM.hold, 450 ms after the overlay appears, pauses infinite animations, sets ST.frz so drawFigs idles, and swaps the bfx canvases for still copies. SM.clear/unhold restores everything.
   - Probe on the idle overlay at 4x/DSF3: heat 99 → 37. fps is still ~33 there, because swiftshader has to composite the zoomed full-screen layers. With every canvas hidden it reaches 58.
 - Running now (perf5.sh): the full test_slowmo, then perf pairs.
+
+## 18:12 EST
+- all5 (c81cde8): test_slowmo 107/107 passed, stills refreshed in review_slowmo/final/. perf pairs running (perf5.sh).
