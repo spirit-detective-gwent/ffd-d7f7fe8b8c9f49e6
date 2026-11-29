@@ -62,6 +62,7 @@ def static():
     chk('leadDown helper', 'function leadDown(' in s)
     chk('spotOk gates playerHolds', 'if (playerHolds(x, y, E.g)) return false;' in s)
     chk('tick drops taken scenes', "dropLive(L, 'taken')" in s)
+    chk('C2EV exports tick', 'now: now, tick: tick,' in s)
     chk('autoHoldPosts', 'function autoHoldPosts(' in s)
     chk('sweep posts when !act', 'posts(); autoHoldPosts(); postIdle(); if (!act()) return;' in s)
 
@@ -127,7 +128,7 @@ TAKEN = """(function(){
     westWon: !!(FFF_QS && FFF_QS.zoneAt && FFF_QS.zoneAt(1740, 2220) && FFF_QS.zoneAt(1740, 2220).won()),
     forceH1: (function(){ try { return FFF_C2EV.force('H1W1', { ignoreEx:1, ignoreRoam:1, ignoreCap:1, ignoreMax:1, ignoreRegion:1, ignoreCd:1, ignoreDown:1 }); } catch(e){ return { ok:0, why:String(e) }; } })(),
     liveAfterTick: (function(){
-      try { if (FFF_C2EV.tick) FFF_C2EV.tick(16); } catch(eT){}
+      try { if (FFF_C2EV && FFF_C2EV.tick) FFF_C2EV.tick(16); else if (typeof c2Frame==='function') c2Frame(16); } catch(eT){}
       return (FFF_C2EV.live && FFF_C2EV.live()) || [];
     })(),
     posts: posts,

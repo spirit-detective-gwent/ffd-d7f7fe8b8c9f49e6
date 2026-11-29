@@ -25,7 +25,7 @@ Blue jackets in the second plaza shot (dice + "Snake eyes!", pair + "last week!"
   - A rival base standing down (`c2lDown` / `down_*` / `seal_*` when that crew is not `run_fac`): the whole district is no longer theirs (map pin greys).
 - **Gap:** `FFF_C2TURF` was static. `C2EV` kept spawning the original gang on streets the player already holds. `FFF_QS` only purged roamers while `act()` (Nails run + Four Corners given), and it never dropped live `C2EV` scenes.
 
-## Fix (in progress)
+## Fix
 
 1. Kampo shop + frontage are always neutral: punch the hole, drop them from `Q.H`, shrink `AREAS.H4`, add `herb_front` exclusion, remove the four leftover H4 scenes. No replacement posts at the shop (Erik: we don't need them there).
 2. Gate `C2EV` on `playerHolds` (a won Four Corners street, or a stood-down rival's letter). Despawn live scenes that fail that test.
@@ -37,6 +37,32 @@ Blue jackets in the second plaza shot (dice + "Snake eyes!", pair + "last week!"
 - `v6568-crewpose` (`d03b4da`) edits the same `FFF_QS` posts / poses. This branch already includes that pose work plus the new gates. Prefer this QS section over a second merge of crewpose.
 - `v6568-turfevents`, `v6568-stealth`, `v6568-hotelambush`, `v6568-hpcurve` also touch street posts / events. Keep this patch scoped to `FFF_C2TURF`, `C2EV` H4/exclusions/tick, `C2L_HOLE`, and `FFF_QS`.
 
+## Tests
+
+- `tools/kampogoons/test_kampogoons.py`: **69/69 PASS** (static ownership / events / posts; live early-Ch2 Kampo is neutral and H1 still spawnable; after Gōda stands down, H1 `spotOk` is false, live scenes drop, West Street and H1 get crew posts, Kampo frontage stays empty).
+- `verify_wired.py /workspace/v6568/kampogoons`: **PASS**
+- `tools/kampogoons/perf_kampogoons.py`: 4x walk vs live `2e63b0c`.
+
+## Perf (4x CPU vs live 2e63b0c)
+
+Walk fps 50+, heat no more than +5.
+
+| spot | live fps / heat | fix fps / heat | heat Δ |
+|---|---|---|---|
+| Kampo frontage | 48.7 / 77.4 | 58.0 / 70.7 | −6.7 |
+| Chuo-west plaza | 54.8 / 67.9 | 59.8 / 65.7 | −2.2 |
+
+Raw: `/workspace/v6568/review_kampogoons/perf_4x.json`.
+
+## Media
+
+`/workspace/v6568/review_kampogoons/` (not sent)
+
+- `before_kampo.png` — live: the two Hustler smokers at the left Kampo lantern (`H4W1`).
+- `after_kampo.png` — the pair is gone; the shop front is empty.
+- `before_plaza.png` — live: dice trio ("Snake eyes!") on the south curb and a pair on the upper sidewalk (`H1W1` / `H1K1`), after Gōda's seal is already taken.
+- `after_plaza.png` — those ambients are gone; two player-crew posts (lean / squat) fill the former wall spots.
+
 ## Tip
 
-Unpublished. Not bumped.
+Unpublished. Do not push. Do not bump.
