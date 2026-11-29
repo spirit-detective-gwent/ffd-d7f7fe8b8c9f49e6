@@ -2,7 +2,7 @@
  * 1. ONE table drives every Ch2 fight (street crews, patrols, ambushes, clashes, random street events, scripted quests, base guards,
  *    doormen / lieutenants / base bosses, Ban, Kagero). Columns by role: solo / pair / trio (by the fight's size) / Lt (named lieutenant)
  *    / boss (base sub-boss). Level = 5 + rival seals taken (cap 9); the roof is 10. Kagero 74, Ban's tower rematch 72.
- *    Difficulty: the table is Normal; the engine's foeStrength scales it (Weaker x0.8, Stronger x1, Strongest x1.2), so damage and HP move together.
+ *    Difficulty: one explicit table per setting (HPC.TD: Weaker / Normal / Stronger / Strongest, t815u); the engine's foeStrength still scales enemy damage.
  *    How: UI.startMatch is wrapped; for a Ch2 fight story.hp becomes a per-man array (newGroup takes an array, engine patch), the round-3
  *    "join in" man gets J.hp (dueJoin patch). This replaces Ch1's GROUP3_HP = 6 fall-through, the 35 / 34 twin pairs and the C2V2 numbers
  *    (c2v2Num keeps only its damage step; toughHp now always comes from here). Ch1 / Ch3 / spars are untouched.
@@ -19,8 +19,15 @@
   var HPC = root.FFF_HPC = { v: 1, last: null, n: 0, spots: 0, backs: 0, posts: [] };
   /* ---------------- 1. the table ---------------- */
   var T = HPC.T = { 5: [24, 16, 12, 40, 50], 6: [26, 18, 14, 44, 54], 7: [28, 20, 16, 48, 58], 8: [30, 22, 18, 52, 62], 9: [32, 24, 20, 56, 66], 10: [34, 26, 22, 60, 70] };
+  /* one explicit table per Difficulty (Erik t815u): Normal = the approved curve; Weaker ~0.67x, Stronger ~1.2x, Strongest ~1.4x, even numbers.
+   * Keys are ST.set.foeStr: weak = Weaker, normal = Normal, strong = Stronger, max = Strongest. sp = [Kagero, Ban rematch]. */
+  var TD = HPC.TD = {
+    weak: { 5: [16, 10, 8, 26, 34], 6: [18, 12, 10, 30, 36], 7: [18, 14, 10, 32, 38], 8: [20, 14, 12, 34, 42], 9: [22, 16, 14, 38, 44], 10: [22, 18, 14, 40, 46], sp: [50, 48] },
+    normal: Object.assign({ sp: [74, 72] }, T),
+    strong: { 5: [28, 20, 14, 48, 60], 6: [32, 22, 16, 52, 64], 7: [34, 24, 20, 58, 70], 8: [36, 26, 22, 62, 74], 9: [38, 28, 24, 68, 80], 10: [40, 32, 26, 72, 84], sp: [88, 86] },
+    max: { 5: [34, 22, 16, 56, 70], 6: [36, 26, 20, 62, 76], 7: [40, 28, 22, 68, 82], 8: [42, 30, 26, 72, 86], 9: [44, 34, 28, 78, 92], 10: [48, 36, 30, 84, 98], sp: [104, 100] } };
   var COL = HPC.COL = { solo: 0, pair: 1, trio: 2, lt: 3, boss: 4 };
-  HPC.KAGERO = 74; HPC.BAN_RE = 72;
+  HPC.KAGERO = 74; HPC.BAN_RE = 72; /* Normal; see TD.*.sp */
   var LT = HPC.LT = { c2_doorman: 1, nq_kaji: 1, nq_sada: 1, chinpira1: 1, bouncer: 1, enforcer: 1 };
   var NOCTX = ['c2spar', 'matspar', 'c2sparr', 'tut'];
   function seals() { try { return c2Seals() | 0; } catch (e) { return 0; } }
@@ -34,8 +41,11 @@
     if (/^mb2_/.test(b) || (ctx.mini && baseId(ctx.mini) === b)) return 'boss';
     if (LT[b] || (ctx.j6nm && n === 1)) return 'lt';
     return n >= 3 ? 'trio' : n === 2 ? 'pair' : 'solo'; };
-  HPC.hpOf = function (role, lv) { if (role === 'kagero') return HPC.KAGERO; if (role === 'banre') return HPC.BAN_RE; var L = T[Math.max(5, Math.min(10, lv | 0))]; return L[COL[role]]; };
-  function mul() { try { return typeof foeMul === 'function' ? foeMul() : 1; } catch (e) { return 1; } }
+  function dk() { var u = root.FFF_UI, k = (u && u.ST && u.ST.set && u.ST.set.foeStr) || 'normal'; return TD[k] ? k : 'normal'; }
+  HPC.diff = dk;
+  /* role -> HP at a level on a Difficulty (default: the current setting) */
+  HPC.hpOf = function (role, lv, d) { var D = TD[d || dk()]; if (role === 'kagero') return D.sp[0]; if (role === 'banre') return D.sp[1]; return D[Math.max(5, Math.min(10, lv | 0))][COL[role]]; };
+  function mul() { return 1; } /* HP no longer rides foeMul (explicit tables); the engine's foeStrength still scales enemy damage */
   HPC.mul = mul;
   /* which fights: Chapter 2, a world fight (dg 'c2' / the s2 / j6 quest fights), not a spar, lesson spar or the tutorial, not Gouki */
   HPC.covered = function (story) { try {
@@ -47,11 +57,16 @@
   var U = root.FFF_UI;
   if (U && typeof U.startMatch === 'function') { var sm0 = U.startMatch; U.startMatch = function (me, story) {
       try { if (HPC.covered(story)) { var P = HPC.plan(story), c = story.ctx || (story.ctx = {});
-          story.hp = P.hp.slice(); if (c.hpFoes) { HPC.haOverride = (HPC.haOverride | 0) + 1; delete c.hpFoes; } c.toughHp = undefined;
-          if (c.joinIn) { var jn = P.n + 1, jr = HPC.role(c.joinIn.id, jn, {}), jh = HPC.hpOf(jr === 'lt' ? 'lt' : jn >= 3 ? 'trio' : 'pair', P.lv); c.joinIn = Object.assign({}, c.joinIn, { hp: Math.max(1, Math.round(jh * mul())) }); }
-          HPC.n++; HPC.last = { lv: P.lv, roles: P.roles, hp: P.hp, mul: mul(), foes: story.foes.slice(), dgk: c.dgk || null, join: c.joinIn ? c.joinIn.hp : null };
-          ev('world:hpc:fight:' + (c.dgk || '?') + ':L' + P.lv + ':' + P.roles.join('-') + ':' + P.hp.join('-') + ':x' + mul()); } } catch (e) { try { ev('world:hpc:err:sm:' + (e && e.message)); } catch (e1) {} }
-      return sm0.apply(this, arguments); }; }
+          story.hp = P.hp.slice(); story.hpcHp = P.hp.slice(); if (c.hpFoes) { HPC.haOverride = (HPC.haOverride | 0) + 1; delete c.hpFoes; } c.toughHp = undefined;
+          if (c.joinIn) { var jn = P.n + 1, jr = HPC.role(c.joinIn.id, jn, {}), jh = HPC.hpOf(jr === 'lt' ? 'lt' : jn >= 3 ? 'trio' : 'pair', P.lv); c.joinIn = Object.assign({}, c.joinIn, { hp: jh }); }
+          HPC.n++; HPC.last = { lv: P.lv, roles: P.roles, hp: P.hp, diff: dk(), foes: story.foes.slice(), dgk: c.dgk || null, join: c.joinIn ? c.joinIn.hp : null };
+          ev('world:hpc:fight:' + (c.dgk || '?') + ':L' + P.lv + ':' + P.roles.join('-') + ':' + P.hp.join('-') + ':' + dk()); } } catch (e) { try { ev('world:hpc:err:sm:' + (e && e.message)); } catch (e1) {} }
+      var r = sm0.apply(this, arguments);
+      /* foeStrength just scaled HP by foeMul: put back the explicit table value (the ambush cut on top), like HA's hpFoes write */
+      try { var hp = story && story.hpcHp, b = U.ST && U.ST.b; if (hp && b && b.grp) { var AM = story.ctx && story.ctx.amb;
+          b.grp.forEach(function (s, i) { if (!hp[i]) return; s.max = hp[i]; s.hp = AM && AM.k ? Math.max(1, Math.round(hp[i] * AM.k)) : hp[i]; });
+          if (typeof U.render === 'function') try { U.render(false); } catch (eR) {} } } catch (e2) { try { ev('world:hpc:err:hp:' + (e2 && e2.message)); } catch (e3) {} }
+      return r; }; }
   /* the old sources are gone: C2V2 keeps its damage step only, the clash 3-pack uses the table's level, f.lv follows the same level */
   if (typeof c2v2Num === 'function') { var nm0 = c2v2Num; c2v2Num = function (men) { var r = nm0.apply(this, arguments) || {}; return { toughHp: undefined, c2dmg: r.c2dmg || 0 }; }; }
   if (typeof c2v2One3Hp === 'function') c2v2One3Hp = function () { return HPC.hpOf('trio', HPC.lv()); };
@@ -74,7 +89,7 @@
       { key: 'hcp_u_2', id: 'c2_hustler', x: 220, y: 1112, fa: U_, pose: 'smoke' },
       { key: 'hcp_u_3', id: 'c2_suit', x: 880, y: 1000, fa: R_, pose: 'music' },
       { key: 'nq_u_0', id: 'c2_hustler', x: 1450, y: 1150, fa: R_, pose: 'snack' },
-      { key: 'nq_u_1', id: 'c2_hustler', x: 2200, y: 1010, fa: L_, pose: 'phone' },
+      { key: 'nq_u_1', id: 'c2_hustler', x: 2170, y: 1030, fa: U_, pose: 'phone' },
       { key: 'hcp_u_4', id: 'c2_hustler', x: 2240, y: 590, fa: U_, pose: 'music' },
       { key: 'hcp_u_5', id: 'c2_suit', x: 1500, y: 500, fa: D_, pose: 'smoke' } ],
     sentoK: [ /* upstairs: tatami room, Kaneda in the corridor gap (split from his Hustler), trophy room. Altar + deck stay quiet. */
@@ -90,7 +105,7 @@
       { id: 'c2_punk', x: 220, y: 800, fa: R_, pose: 'music' }, { id: 'c2_suit', x: 1100, y: 790, fa: L_, pose: 'snack' } ],
     depot: [
       { id: 'c2_boso', x: 1100, y: 230, fa: D_, pose: 'smoke' }, { id: 'c2_suit', x: 150, y: 420, fa: R_, pose: 'phone' },
-      { id: 'c2_boso', x: 1120, y: 700, fa: L_, pose: 'music' }, { id: 'c2_suit', x: 140, y: 830, fa: U_, pose: 'snack' } ] };
+      { id: 'c2_boso', x: 1120, y: 700, fa: L_, pose: 'music' }, { id: 'c2_suit', x: 170, y: 780, fa: R_, pose: 'snack' } ] };
   var WING = HPC.WING = { sentoU: 1, sentoK: 1 };
   /* the landmark rooms: the bath side's 3 patrols become posts 0-2 (+4 more); the bases keep their 2 patrols (0-1) and get posts 2-5 */
   (function () { if (typeof C2LM !== 'object') return;
@@ -155,7 +170,12 @@
       return r; }; }
   /* the bathhouse wings: NQ's wingPop leaves the guards to us (inject patch, HPC.wingOwn) */
   var pop0 = c2Pop; c2Pop = function () { var r = pop0.apply(this, arguments);
-    try { HPC.posts = HPC.posts.filter(live); var k = rk(); if (chN() === 2 && WING[k] && P[k]) { var S = c2S(); P[k].forEach(function (p) { if (S.f[p.key]) return; apply(spawn(p, p.key), p); }); ev('world:hpc:wing:' + k + ':' + HPC.posts.length); } } catch (e) { ev('world:hpc:err:pop:' + (e && e.message)); }
+    try { HPC.posts = HPC.posts.filter(function (f) { if (live(f)) return true; if (f.skCone && f.skCone.parentNode) f.skCone.remove(); return false; }); var k = rk();
+      /* t814u stuck men: a second c2Pop in the same room (repairs, re-syncs) used to leave the first set of foe sprites standing, outside W.dgF:
+       * drawn, but never moving or fighting. Drop any interior foe sprite that no longer belongs to a live man. */
+      if (k && k !== 'town') { var gone = 0; [].slice.call(document.querySelectorAll('.wsp.dgfoe')).forEach(function (e) { if (!(W.dgF || []).some(function (f) { return f.s && f.s.el === e; })) { e.remove(); gone++; } });
+        [].slice.call(document.querySelectorAll('.skcone')).forEach(function (c) { if (!HPC.posts.some(function (f) { return f.skCone === c; })) c.remove(); });
+        if (gone) { HPC.orphans = (HPC.orphans | 0) + gone; ev('world:hpc:orphan:' + k + ':' + gone); } } if (chN() === 2 && WING[k] && P[k]) { var S = c2S(); P[k].forEach(function (p) { if (S.f[p.key]) return; apply(spawn(p, p.key), p); }); ev('world:hpc:wing:' + k + ':' + HPC.posts.length); } } catch (e) { ev('world:hpc:err:pop:' + (e && e.message)); }
     return r; };
   /* sight decides, not touch: the posted man never wakes by himself (as sk.js) */
   var gp0 = gangPeace; gangPeace = function (f) { try { if (f && typeof f === 'object' && f.hcPost && !f.hcGo) return true; } catch (e) {} return gp0.apply(this, arguments); };
@@ -185,7 +205,7 @@
   HPC.goFront = goFront; HPC.backHit = backHit;
   /* the glance: every few seconds he looks round (pose pauses, cone widens and swings) */
   function glance(f, t) { var G = f.skG, p = f.skPost; if (f.skSpot) return;
-    if (G.st === 0) { if (t < G.t) return; G.st = 1; G.sg = seed(f.key + G.n) > 0.5 ? 1 : -1; G.n = (G.n | 0) + 1; G.t = t + 1000; f.skLook = p.fa + G.sg * 0.95; poseOff(f, f.skLook); ev('world:hpc:glance:' + f.key); return; }
+    if (G.st === 0) { if (t < G.t) return; G.st = 1; HPC.glances = (HPC.glances | 0) + 1; G.sg = seed(f.key + G.n) > 0.5 ? 1 : -1; G.n = (G.n | 0) + 1; G.t = t + 1000; f.skLook = p.fa + G.sg * 0.95; poseOff(f, f.skLook); ev('world:hpc:glance:' + f.key); return; }
     if (G.st === 1 && t >= G.t) { G.st = 2; G.t = t + 1000; f.skLook = p.fa - G.sg * 0.95; poseOff(f, f.skLook); return; }
     if (G.st === 2 && t >= G.t) { G.st = 0; G.t = t + 5200 + seed(f.key + 'g' + G.n) * 4200; f.skLook = p.fa; f.s.el.classList.remove('skglance'); poseOn(f, p.fa); } }
   /* the little lives of the four poses (10 Hz, on screen only) */
