@@ -48,7 +48,8 @@ INSPECT = r"""(function(){
   var tomeTag=(W.tagL||[]).find(function(t){ return t && (t.key||'').indexOf('nq_tome')>=0; });
   var ph=(typeof SPH==='number')?SPH:86;
   var k=tome && (tome.k!=null?tome.k:((typeof C2K!=='undefined'&&C2K.nq_tome)||1));
-  var head=tome ? (tome.y - ph*k - 8) : null;
+  var sit=!!(tome && tome.nqSit);
+  var head=tome ? (tome.y - ph*k*(sit?0.70:1) - 8) : null;
   var feetY=tome ? tome.y : null;
   var el=tome && tome.el;
   var box=el && el.getBoundingClientRect();
@@ -70,12 +71,22 @@ INSPECT = r"""(function(){
   return {
     room: (typeof c2Room==='function'&&c2Room()) || (W.inside&&W.inside.c2) || null,
     inside: W.inside && W.inside.id,
-    tome: tome ? { x:tome.x, y:tome.y, k:k, head:head, ph:ph, h: Math.round(ph*k) } : null,
+    tome: tome ? { x:tome.x, y:tome.y, k:k, head:head, ph:ph, h: Math.round(ph*k), sit:sit,
+      sheet:(tome.loop&&tome.loop.sh)||(tome.el&&tome.el.dataset&&tome.el.dataset.bw)||'' } : null,
     tomeTag: tomeTag ? { key:tomeTag.key, x:tomeTag.x, y:tomeTag.y, ax:tomeTag.ax, ay:tomeTag.ay, fol:tomeTag.fol||'', lab:tomeTag.lab } : null,
     bub: bub,
     spot: spot,
     talkN: tags.length,
-    talks: tags
+    talks: tags,
+    guards: (W.ints||[]).filter(function(s){ return s && s.nqGd && !s.gone; }).map(function(s){ return { id:s.nqGd, x:s.x, y:s.y }; }),
+    noren: !!(document.getElementById('nq_tome_noren')),
+    atWalkable: (function(){
+      if(!spot || !spot.at) return null;
+      var x=spot.at[0], y=spot.at[1], D=W.inside && INT[W.inside.id], ok=false, i, b;
+      (D&&D.open||[]).forEach(function(r){ if(x>=r[0]&&y>=r[1]&&x<r[2]&&y<r[3]) ok=true; });
+      (D&&D.block||[]).forEach(function(r){ if(x>=r[0]&&y>=r[1]&&x<r[2]&&y<r[3]) ok=false; });
+      return ok;
+    })()
   };
 })()"""
 
@@ -161,7 +172,7 @@ class Game:
         return await self.ev(SETUP)
 
     async def go_sentoU(self, at=None):
-        at = at or [2020, 1290, 0]
+        at = at or [2020, 1120, 0]
         await self.ev(HUSH)
         r = await self.ev(
             "(function(){ try{ c2Go('sentoU', [%d,%d,%d]); }catch(e){ return {err:String(e&&e.message||e)}; } return { room:c2Room(), id:W.inside&&W.inside.id }; })()"
@@ -170,13 +181,13 @@ class Game:
         await self.ev(HUSH)
         # stand near Tome, camera on her
         await self.ev("""(function(){
-          if(W.ryo){ W.ryo.x=2020; W.ryo.y=1290; W.ryo.v=0; W.path=[]; try{place(W.ryo,0);}catch(e){} }
-          if(W.aoi){ W.aoi.x=1960; W.aoi.y=1290; try{place(W.aoi,0);}catch(e){} }
+          if(W.ryo){ W.ryo.x=2020; W.ryo.y=1120; W.ryo.v=0; W.path=[]; try{place(W.ryo,0);}catch(e){} }
+          if(W.aoi){ W.aoi.x=1960; W.aoi.y=1120; try{place(W.aoi,0);}catch(e){} }
           try{ if(typeof tagsBuild==='function'){ W.tagSig=''; tagsBuild(); } }catch(e){}
           try{ if(typeof tagsFrame==='function') tagsFrame(); }catch(e){}
           try{
-            if(typeof g38CamAt==='function') g38CamAt(2020, 1040);
-            else if(W.cam){ W.cam.x=2020-195; W.cam.y=1040-422; }
+            if(typeof g38CamAt==='function') g38CamAt(2020, 960);
+            else if(W.cam){ W.cam.x=2020-195; W.cam.y=960-422; }
           }catch(e){}
           return 1;
         })()""")

@@ -40404,7 +40404,7 @@ function camPan(to, o, done) {
     fierce: [['ryo', 'So why lock everyone out? {fast}Why the gangs?{/fast}']],
     strategic: [['ryo', 'A man like that doesn’t lock his own door for nothing. What changed?']],
     balanced: [['ryo', '{slow}Why did he lock everyone out?{/slow}']]
-  }, [['nq_tome', 'Ask him. He won’t tell me. He only says, “{quiet}not this winter, Tome.{/quiet}” Every night.'], ['nq_tome', 'Here. The stair key. His room is upstairs. Be gentle with his things.']]);
+  }, [['nq_tome', 'Ask him. He won’t tell me. He only says, “{quiet}not this winter, Tome.{/quiet}” Every night.'], ['nq_tome', 'He took a paper from a gray guest. He says it keeps the fire. I just see him shovel all night.'], ['nq_tome', 'Here. The stair key. His room is upstairs. Be gentle with his things.']]);
   VO.tome.fierce = VO.tome.fierce.concat([['ryo', 'Gentle. Right.'], ['aoi', 'We will. {p}Both of us.']]);
   VO.tome.strategic = VO.tome.strategic.concat([['aoi', 'We will. And we’ll read everything we touch.']]);
   VO.tome.balanced = VO.tome.balanced.concat([['aoi', 'We will.'], ['ryo', 'Thank you, Tome-baa.']]);
@@ -41629,7 +41629,7 @@ function camPan(to, o, done) {
   var KB = [[100, 330, 360, 420], [860, 940, 1160, 1080], [1240, 930, 1420, 1010], [1500, 930, 1680, 1010], [1760, 930, 1940, 1010], [2020, 930, 2200, 1010], [1600, 330, 1960, 420], [2120, 600, 2300, 760], [100, 960, 420, 1100], [700, 1100, 1000, 1220]];
   wingDef('sentoU', 'Kitsune-no-Yu \u00b7 Staff Side', { block: UB, spots: [
     { id: 'nq_lore_towels', r: [560, 1140, 900, 1180], at: [730, 1290], face: 0, lab: 'Look' },
-    { id: 'nq_tome', r: [1880, 1022, 2160, 1150], at: [2020, 1290], face: 0, lab: 'Talk' }, /* v6568-oldwoman: rect top is above her head, not at her feet (was 1110) */
+    { id: 'nq_tome', r: [1880, 930, 2160, 1108], at: [2020, 1120], face: 0, lab: 'Talk' }, /* v6568-oldwoman: behind the 厨 noren; walk-up is in front of the curtain, north of the table */
     { id: 'nq_lore_loan', r: [1880, 520, 2120, 560], at: [2000, 760], face: 0, lab: 'Look' },
     { id: 'nq_lore_banzuke', r: [300, 230, 520, 300], at: [420, 470], face: 0, lab: 'Look' },
     { id: 'nq_w_up', r: [100, 300, 260, 330], at: [180, 460], face: 0, lab: 'Upstairs' }] });
@@ -41652,8 +41652,8 @@ function camPan(to, o, done) {
   NQ.gateTick = gateTick;
   /* the lore of the back of the house (adds to the bath side's seven) */
   Object.assign(LORE, {
-    towels: { cap: 'THE REGULARS\u2019 TOWELS', sub: 'Washed this week', lines: [['', '<p class="dim">Shelves of white towels, each with a name stitched in blue thread. Mrs. Ueda. Old Hirata. The Saito twins. All washed, folded, dated this week.</p>'], ['ryo', 'He locked them out\u2026 and he still washes their towels?'], ['aoi', 'Every week. For people he won\u2019t let in.']] },
-    loan: { cap: 'THE LOAN', sub: 'A new boiler, on paper', lines: [['', '<p class="dim">A contract in a gray folder. \u201cBoiler parts, installation, and storage.\u201d Repayment: \u201cby storage of goods, and by collection.\u201d Signed: G\u014dda Daiz\u014d. The other signature is just a gray stamp.</p>'], ['aoi', 'Collection. That\u2019s the Hustlers\u2019 street money.'], ['ryo', 'He sold the gray coats his basement for a boiler.']] },
+    towels: { cap: 'THE REGULARS\u2019 TOWELS', sub: 'Washed this week', lines: [['', '<p class="dim">Shelves of white towels, each with a name stitched in blue thread. Mrs. Ueda. Old Hirata. The Saito twins. All washed, folded, dated this week. He still folds them every week, as if the door will open.</p>'], ['ryo', 'He locked them out\u2026 and he still washes their towels?'], ['aoi', 'Every week. For people he won\u2019t let in.']] },
+    loan: { cap: 'THE LOAN', sub: 'A new boiler, on paper', lines: [['', '<p class="dim">A contract in a gray folder. \u201cBoiler parts, installation, and storage.\u201d Repayment: \u201cby storage of goods, and by collection.\u201d Signed: G\u014dda Daiz\u014d. The other signature is just a gray stamp. Storage means the crates in the basement. Collection means the Hustlers take the alley’s money.</p>'], ['aoi', 'Collection. That\u2019s the Hustlers\u2019 street money.'], ['ryo', 'He sold the gray coats his basement for a boiler.']] },
     banzuke: { cap: 'BANZUKE \u00b7 1993', sub: 'East \u00b7 \u014czeki', lines: [['', '<p class="dim">A framed ranking sheet in dense brush script. Near the top, East side, second rank: \u201c\u014czeki KITSUNEYAMA Daiz\u014d.\u201d Someone has touched the glass over the name so often it\u2019s clean.</p>'], ['ryo', '\u014czeki. That\u2019s one step under yokozuna.'], ['aoi', 'The bath man was the second-best wrestler in Japan.']] },
     mirror: { cap: 'THE COMB AND THE OIL', sub: 'Tied every morning', lines: [['', '<p class="dim">A low mirror, a wooden comb, a tin of binzuke oil, white paper cord. A thin futon rolled in the corner. One cup. One bowl.</p>'], ['aoi', 'He still ties his own top-knot. Thirty years after he retired.'], ['ryo', 'He lives up here. Alone.']] },
     kesho: { cap: 'THE APRON', sub: 'White fox on gold', lines: [['', '<p class="dim">A kesh\u014d-mawashi behind glass: gold silk, a white fox in the steam. Beside it, the last bout photo. He\u2019s on one knee, the knee in a brace. \u201cRetired, 1996.\u201d</p>'], ['ryo', 'One bad knee and it\u2019s over.'], ['aoi', 'Then he came home to shovel coal.']] },
@@ -41666,8 +41666,9 @@ function camPan(to, o, done) {
   /* the people: Tome-baa in the staff kitchen, bath boys guarding the kitchen and the trophy corridor */
   var WN = { npc: [] };
   function wingPop(k) { WN.npc.forEach(kill); WN.npc = []; var s = S(), w = E().nqW = E().nqW || {};
-    if (k === 'sentoU') { var tg = !(s.f.nq_u_0 && s.f.nq_u_1); if (tg) { WN.npc.push(gd(H, 1880, 1100, 'nq_u_0')); WN.npc.push(gd(H, 2160, 1100, 'nq_u_1')); }
-      var t = npc('nq_tome', 2020, 1110, Math.PI / 2); t.nqTome = 1; WN.npc.push(t); }
+    if (k === 'sentoU') { var tg = !(s.f.nq_u_0 && s.f.nq_u_1); if (tg) { WN.npc.push(gd(H, 1380, 1140, 'nq_u_0')); WN.npc.push(gd(H, 1540, 1180, 'nq_u_1')); }
+      var t = npc('nq_tome', 2020, 1016, Math.PI / 2); t.nqTome = 1; t.nqSit = 1; try { if (typeof celLoopOff === 'function') celLoopOff(t); waddle(t, 0, Math.PI / 2); } catch (eS) {} WN.npc.push(t);
+      try { if (typeof NQ.facTomeNoren === 'function') { if (!NQ._tomeNoren) NQ._tomeNoren = NQ.facTomeNoren(); propEl(NQ._tomeNoren, 1925, 988, 1092, 'nq_tome_noren'); } } catch (eN) { ev('world:oldwoman:err:noren:' + (eN && eN.message)); } }
     if (k === 'sentoK' && !(s.f.nq_k_0 && s.f.nq_k_1)) { WN.npc.push(gd(H, 1720, 860, 'nq_k_0')); WN.npc.push(gd('c2_doorman', 1800, 870, 'nq_k_1')); } }
   function gd(id, x, y, key) { var g = npc(id, x, y, Math.PI / 2); g.nqGd = key; g.nqId = id; return g; }
   var WF = 0;
@@ -41707,7 +41708,20 @@ function camPan(to, o, done) {
   /* the altar gives the hatch key; the deck lets you take the chute */
   var lore0 = loreLook; loreLook = function (k) { var w = E().nqW = E().nqW || {}; if (k === 'altar' && !w.kKey) { w.kKey = 1; sv(); later(400, function () { toast('Brass key: the deck door is open.'); }); } if (k === 'deck') { w.deck = 1; sv(); } return lore0.apply(this, arguments); };
   NQ.loreLook = loreLook;
-  alias('nq_tome', 'npc_clerk', 1.0, 'Tome-baa'); try { nqOwnLook('nq_tome', 'nq_tomeY', 'nami'); } catch (eOwn) {}
+  alias('nq_tome', 'npc_clerk', 0.88, 'Tome-baa'); try { nqOwnLook('nq_tome', 'nq_tomeY', 'nami'); IMG.nq_tome_sit = wUrl('nq_tomeY_sit'); if (typeof SHC !== 'undefined') SHC.nq_tome_sit = 4; if (typeof SHR !== 'undefined') SHR.nq_tome_sit = 4; if (typeof BW_IDS !== 'undefined') BW_IDS.nq_tome = 1; } catch (eOwn) {}
+  /* v6568-oldwoman: Tome sits in the kitchen; her idle is slower than the default 260ms breath. Reuses celTick. */
+  (function () {
+    var cio0 = celIdleOf;
+    celIdleOf = function (s) { if (s && s.nqSit && IMG.nq_tome_sit) return 'nq_tome_sit'; return cio0(s); };
+    var cl0 = celLoop;
+    celLoop = function (s, sh, row, o) {
+      o = o || {};
+      if (s && (s.nqTome || s.nqSit || (s.el && s.el.dataset && s.el.dataset.npc === 'nq_tome')) && (!o.ms || o.ms === 260)) {
+        o = Object.assign({}, o, { ms: 520 });
+      }
+      return cl0(s, sh, row, o);
+    };
+  })();
   /* ---- the painters ---- */
   function wingShell(g, floorTop, floorBot) { g.fillStyle = '#17141b'; g.fillRect(0, 0, WW, WH);
     floorTop(g); floorBot(g);
@@ -41742,7 +41756,7 @@ function camPan(to, o, done) {
       plant(g, 1120, 1300, 0.9);
       box(g, 1240, 930, 360, 80, '#5a3a26', 5); [1290, 1400, 1510].forEach(function (x) { g.beginPath(); g.arc(x, 960, 22, 0, 7); g.fillStyle = '#2a2b31'; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); }); box(g, 1380, 920, 50, 30, '#9aa1a8', 4, 2); /* the stove, a kettle */
       box(g, 1900, 1150, 240, 90, '#b08a5a', 6); box(g, 1960, 1160, 40, 30, '#f2e8d6', 10, 2); box(g, 2040, 1166, 30, 24, '#f2e8d6', 8, 2); /* the low table, a teapot, a cup */
-      noren2(g, 1960, 1040, '#7b2a22', '\u53a8', false); glowAt(g, 2020, 1180, 260, 'rgba(255,220,160,.14)');
+      glowAt(g, 2020, 1180, 260, 'rgba(255,220,160,.14)');
       /* the way back to the steam corridor */
       noren2(g, 380, 1290, '#5a5e66', '\u84b8', false);
     });
@@ -41915,6 +41929,23 @@ function camPan(to, o, done) {
   })();
   /* ---- the staff side and upstairs ---- */
   (function () { var H = DZ.h;
+    function facTomeNoren() {
+      /* z-sorted 厨 curtain. Rod sits at her shoulders so the bun and face peek over;
+         Tome (y=1016) is behind the cloth; the walk-up (y=1120) is in front. */
+      var c = cv(190, 112), g = c.getContext('2d');
+      g.strokeStyle = '#5a3a26'; g.lineWidth = 5; g.beginPath(); g.moveTo(6, 12); g.lineTo(184, 12); g.stroke();
+      box(g, 2, 6, 186, 10, '#7a5236', 3, 2);
+      for (var k = 0; k < 3; k++) {
+        var x = 8 + k * 60;
+        g.fillStyle = '#7b2a22'; g.fillRect(x, 16, 56, 90);
+        g.strokeStyle = INK; g.lineWidth = 2.5; g.strokeRect(x, 16, 56, 90);
+        g.strokeStyle = 'rgba(40,20,16,.35)'; g.lineWidth = 1.5;
+        g.beginPath(); g.moveTo(x + 28, 20); g.lineTo(x + 28, 102); g.stroke();
+      }
+      jp(g, '\u53a8', 95, 64, 20, '#f4efe2');
+      return c;
+    }
+    NQ.facTomeNoren = facTomeNoren;
     function dressU(g) { var R = H.rng(91);
       /* U4 · stairwell: the cracked third stair, the wall phone, fuse box and wires, lost-and-found, tied newspapers */
       H.wear(g, 90, 0, 1180, 300, 26, 61, '70,50,30'); H.wear(g, 90, 300, 1180, 820, 40, 62);
@@ -41962,7 +41993,7 @@ function camPan(to, o, done) {
       box(g, 1250, 1240, 100, 90, '#e0b23a', 4, 3); g.strokeStyle = 'rgba(40,30,20,.5)'; g.lineWidth = 2; g.strokeRect(1260, 1250, 80, 70); for (var bt2 = 0; bt2 < 6; bt2++) { g.fillStyle = '#7a4a1a'; g.beginPath(); g.arc(1270 + (bt2 % 3) * 30, 1262 + ((bt2 / 3) | 0) * 30, 9, 0, 7); g.fill(); } box(g, 1260, 1218, 80, 26, '#e0b23a', 4, 2.5);
       box(g, 2210, 1250, 90, 50, '#a27c56', 3); H.tv(g, 2255, 1250, 0.9);
       g.save(); g.beginPath(); g.ellipse(1932, 1166, 20, 10, 0, 0, 7); g.fillStyle = '#5a3a26'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = INK; g.stroke(); box(g, 1912, 1150, 40, 18, '#7a4a2a', 6, 2.5); box(g, 1924, 1144, 16, 8, '#5a3a26', 3, 2); g.restore(); H.paper(g, 1932, 1206, 26, 14, 0, 1); jp(g, '\u51b7', 1932, 1206, 9, '#3a6fa0');
-      H.zab(g, 1870, 1284, '#7b2a22'); H.zab(g, 2170, 1284, '#2a3f7a'); H.zab(g, 2020, 1300, '#7b2a22');
+      H.zab(g, 1870, 1284, '#7b2a22'); H.zab(g, 2170, 1284, '#2a3f7a'); H.zab(g, 2020, 1024, '#7b2a22'); g.fillStyle = 'rgba(90,58,40,.16)'; g.fillRect(1840, 900, 380, 140);
       g.beginPath(); g.ellipse(1290, 950, 30, 14, 0, 0, 7); g.fillStyle = '#9aa1a8'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = INK; g.stroke(); box(g, 1500, 924, 48, 36, '#efe6d2', 10, 2.5); g.fillStyle = '#c0392b'; g.fillRect(1512, 940, 24, 4);
       H.can(g, 1420, 1260, '#c9ccd2', 1); H.can(g, 1460, 1300, '#e0b23a', 1); H.butt(g, 1500, 1280, R); H.cards(g, 1640, 1290, 9);
       H.bulb(g, 1400, 1040, 50); H.pool(g, 1400, 1140, 260, 110, 'rgba(255,205,140,.12)'); H.vig(g, 1220, 900, 2310, 1340, 0.38);
@@ -59334,7 +59365,9 @@ tagsFrame = function () {
   function talkHead(s) {
     var who = s.el && s.el.dataset && s.el.dataset.who, k = s.k != null ? s.k : ((typeof C2K !== 'undefined' && C2K[who]) || 1);
     var ph = (typeof SPH === 'number' ? SPH : 86);
-    return s.y - ph * k - HEAD_PAD;
+    var h = ph * k;
+    if (s.nqSit) h = h * 0.70; /* seated figure is shorter than the full cell */
+    return s.y - h - HEAD_PAD;
   }
   function stickTalk(t) {
     if (!t || t.lab !== 'Talk' || t.obj) return;

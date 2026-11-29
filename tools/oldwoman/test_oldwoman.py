@@ -26,13 +26,41 @@ def static_tests():
     a, b = check('t.lab !== \'Talk\'' in src or 't.lab !== "Talk"' in src,
                  'wrap only moves Talk tags (Look furniture stays on the rect)')
     p += a; f += b
-    # Tome's interact rect top is above her foot Y (1110), matching nq_gray's p[1]-80 pattern
-    m = re.search(r"id: 'nq_tome', r: \[1880, (\d+), 2160, 1150\]", src)
+    # Tome's interact rect covers the back nook (behind the noren), not her old mid-room feet Y
+    m = re.search(r"id: 'nq_tome', r: \[1880, (\d+), 2160, (\d+)\]", src)
     r1 = int(m.group(1)) if m else None
-    a, b = check(m and r1 <= 1030, 'nq_tome rect top is above her feet (y=1110)', {'r1': r1})
+    r3 = int(m.group(2)) if m else None
+    a, b = check(m and r1 <= 960 and r3 <= 1120, 'nq_tome rect covers the back nook, not the open rug', {'r': [r1, r3]})
     p += a; f += b
-    a, b = check('r: [1880, 1110, 2160, 1150]' not in src,
-                 'the old feet-level nq_tome rect is gone')
+    a, b = check("at: [2020, 1120]" in src and "npc('nq_tome', 2020, 1016" in src,
+                 'Tome stands behind the noren (2020,1016) with walk-up in front (2020,1120)')
+    p += a; f += b
+    a, b = check("gd(H, 1380, 1140, 'nq_u_0')" in src and "gd(H, 1540, 1180, 'nq_u_1')" in src,
+                 'kitchen guards stand at the west door, not flanking her on the rug')
+    p += a; f += b
+    a, b = check('r: [1880, 1110, 2160, 1150]' not in src and "npc('nq_tome', 2020, 1110" not in src,
+                 'the old mid-room Tome spawn and feet-level rect are gone')
+    p += a; f += b
+    a, b = check("t.nqSit = 1" in src and "IMG.nq_tome_sit" in src and "nq_tomeY_sit" in src,
+                 'sentoU Tome uses a sitting sheet (no new rAF loop)')
+    p += a; f += b
+    a, b = check("alias('nq_tome', 'npc_clerk', 0.88" in src,
+                 'Tome is smaller than the clerk alias (scale 0.88)')
+    p += a; f += b
+    a, b = check("function facTomeNoren" in src and "nq_tome_noren" in src,
+                 'z-sorted 厨 noren prop stands in front of her seat')
+    p += a; f += b
+    a, b = check("Not now, dears. Not with those two at the door." in src,
+                 'Talk is still gated on the two door guards')
+    p += a; f += b
+    a, b = check('He took a paper from a gray guest' in src,
+                 'Tome\'s existing talk names the gray guest and the fire')
+    p += a; f += b
+    a, b = check('as if the door will open' in src,
+                 'towels lore (existing Look) explains the weekly fold')
+    p += a; f += b
+    a, b = check('Storage means the crates in the basement' in src and 'Hustlers take the alley' in src,
+                 'loan desk (existing Look) unpacks storage and collection')
     p += a; f += b
     # root-cause hook sits after the Sumire wrap so it is not overwritten
     i_su = src.find('t.fol === \'sumire\'')
@@ -64,8 +92,24 @@ async def live_tests():
             feet = tome['y']
             head = tome['head']
             gap = feet - tag['y']
-            a, b = check(gap >= 70, 'bubble Y is at least 70px above her feet',
-                         {'tagY': tag['y'], 'feet': feet, 'head': head, 'gap': round(gap, 1), 'k': tome['k']})
+            a, b = check(gap >= 50, 'bubble Y is well above her feet (seated head is lower than a stand)',
+                         {'tagY': tag['y'], 'feet': feet, 'head': head, 'gap': round(gap, 1), 'k': tome['k'], 'sit': tome.get('sit')})
+            p += a; f += b
+            a, b = check(tome['y'] <= 1025 and tome['x'] == 2020, 'Tome is behind the noren, not on the open rug',
+                         {'x': tome['x'], 'y': tome['y']})
+            p += a; f += b
+            a, b = check(bool(tome.get('sit')), 'Tome is in her sitting pose in sentoU', tome)
+            p += a; f += b
+            a, b = check(abs((tome.get('k') or 1) - 0.88) < 0.02, 'Tome scale is 0.88 (smaller)', {'k': tome.get('k')})
+            p += a; f += b
+            a, b = check(bool(info.get('atWalkable')), 'walk-up point is on open floor, not in a block',
+                         {'atWalkable': info.get('atWalkable'), 'spot': info.get('spot')})
+            p += a; f += b
+            a, b = check(bool(info.get('noren')), 'z-sorted noren prop is in the room', {'noren': info.get('noren')})
+            p += a; f += b
+            # beaten-guards setup: no door guards in the room
+            a, b = check(not info.get('guards'), 'door guards are gone after they are beaten (talk is reachable)',
+                         info.get('guards'))
             p += a; f += b
             a, b = check(abs(tag['y'] - head) <= 2, 'bubble Y matches sprite.y - SPH*k - 8',
                          {'tagY': tag['y'], 'head': head, 'delta': abs(tag['y'] - head) if head is not None else None})
