@@ -67,3 +67,25 @@ Tests (tip 87ac649, then this PROGRESS note):
   - 4x fps 55+ and heat vs live ≤ +5: pass.
 
 No bump, no push.
+
+## Round 4 pick (Erik t828u)
+
+Erik chose the echo footstep (round 4 #10, DeqstersLab gymnasium slipper step with room reverb, CC0) as the inspect / uncover sound in Gōda's building. Wired as the only `FFF_INTERACT_SFX` sample (default 1). `loreLook` → `AUDIO.interactSfx`. CC0, no in-game credit line.
+
+The interact hook is one global sample. Every `nq_lore_*` Look spot in the game is in Kitsune-no-Yu (`c2_sento` / `sento`, staff side `sentoU`, and upstairs `sentoK`), so those all use this cue. No other rooms had a separate inspect sound to keep.
+
+Unused round-3 candidate embeds were removed from the build (`index.html` −76 KB). Embed is 64 kbps mono MP3, 8,821 bytes.
+
+Tests (tip 3e6d712):
+- `tools/interactsfx/test_interactsfx_audit.py` PASS
+- `tools/interactsfx/test_interactsfx.py` PASS
+- `verify_wired` PASS (from /workspace/v6560-review/portraits)
+- `tools/yk/ch_smoke.py` PASS
+- Perf vs live (`/workspace/v6567/live`), 2 reps:
+  - c2_sento 1x: 59.5 fps, heat 21.6 (live 60.0 / 19.0; dF −0.5, dH +2.6)
+  - c2_sento 4x: 57.5 fps, heat 72.6 (live 57.5 / 75.9; dF 0.0, dH −3.3)
+  - sentoU 1x: 59.9 fps, heat 18.8 (live 59.9 / 17.9; dF 0.0, dH +0.9)
+  - sentoU 4x: 59.0 fps, heat 59.8 (live 58.8 / 58.1; dF +0.2, dH +1.7)
+  - key spots 58+, rooms 55+, heat vs live ≤ +5: pass.
+
+No bump, no push.
