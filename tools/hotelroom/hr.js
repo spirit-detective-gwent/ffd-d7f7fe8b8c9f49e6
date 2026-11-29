@@ -160,7 +160,7 @@
     var price = P6.REST_PRICE, left = P6.restLeft(), poor = (SAVE.items | 0) < price, full = P6.restFull ? P6.restFull() : false;
     var why = !left ? ' (booked up \u00b7 after your next job)' : full ? ' (you\u2019re rested)' : poor ? ' (need \u00a5' + price + ')' : '';
     try { W.path = []; if (W.ryo) W.ryo.v = 0; } catch (e) {}
-    dialog('<div class="tw"><p class="q"><b>Ms. Kanda</b> \u201c' + greet + '\u201d She slides a key across the desk. \u201cA real bed, two hours. \u00a5' + price + '. Once a job, for you two.\u201d</p><p class="dim">Full HP and SP for Ryo and Aoi.</p></div>',
+    dialog('<div class="tw"><p class="q">Ms. Kanda: \u201c' + greet + '\u201d She slides a key across the desk. \u201cA real bed, two hours. \u00a5' + price + '. Once a job, for you two.\u201d</p><p class="dim">Full HP and SP for Ryo and Aoi.</p></div>',
       [['Rent a room \u00b7 \u00a5' + price + why, function () { ev('world:hr:rent'); later2(function () { startRide(); }); }, 'hot', !left || full || poor], ['Not now', null]]);
     return true; };
   function later2(fn) { setTimeout(function () { try { fn(); } catch (e) { ev('world:hr:err:later:' + (e && e.message)); } }, 60); }

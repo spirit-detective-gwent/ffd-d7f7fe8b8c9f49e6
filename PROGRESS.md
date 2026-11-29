@@ -8,3 +8,4 @@
 - [x] FFF_HR module (tools/hotelroom/hr.js, inject.py): ride cine, upper-floor room c2_nq_hup, departure ding + different arrival chime, skip, release
 - [x] test_hotelroom.py 37/37
 - [ ] verify_wired, ch_smoke, perf 4x, media (before/after stills + mp4)
+- [x] verify_wired PASS, ch_smoke PASS, hotelpull hotel+door ALL PASS, perf done (median heat below live), media in /workspace/v6568/review_hotelroom/
