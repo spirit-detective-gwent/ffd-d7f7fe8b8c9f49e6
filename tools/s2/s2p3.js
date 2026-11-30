@@ -4,6 +4,10 @@
  * ran this). After a win the pin moves to the quay garage; no Phase 4 quest.
  * Path voice is new tables only. Wraps only; no new always-running loops.
  * Does not edit existing Fierce/Strategic Nails copy or S2 / S2P2 VO. */
+/* v6566-rc: Kaji (Funayado lookout) and Sada (quay garage) had no battle character, so newSide crashed on CH.nq_kaji inside the swirl and the world froze (W.on false). Register them on first fight as a Rider-built lieutenant with their own fig. */
+function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.chars ? root.ENGINE.chars() : null; if (!CH || CH[id]) return id; var base = CH.c2_boso || CH.c2_hustler || {};
+  CH[id] = Object.assign({}, base, { name: name, title: title, story: 1, hp: (base.hp || 40) + 6, art: (typeof IMG !== 'undefined' && IMG[id + '_fig']) ? id + '_fig' : base.art, fig: (typeof IMG !== 'undefined' && IMG[id + '_fig']) ? id + '_fig' : base.fig });
+  if (typeof NM !== 'undefined') NM[id] = name; ev('world:s2:ltfoe:' + id); } catch (e) { ev('world:s2:ltfoe:err:' + (e && e.message)); } return id; }
 (function () {
   try {
   if (typeof c2S !== 'function' || typeof C2W === 'undefined' || !C2W || typeof INT === 'undefined' || !INT.c2_town) {
@@ -287,14 +291,14 @@
     fighting = 1;
     lockIn(0);
     var ctx = { dg: 'c2', dgk: 's2_lk_0', dgks: ['s2_lk_0', 's2_lk_1'], s2k: 's2_lk', s2: 1, s2lk: 1 };
-    try { fight(['nq_kaji', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p3:err:fight:' + (eF && eF.message)); }
+    try { s2LtFoe('nq_kaji', 'Kaji', 'Funayado lookout'); fight(['nq_kaji', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p3:err:fight:' + (eF && eF.message)); }
   }
   function startQuayFight() {
     if (fighting || busy()) return;
     fighting = 1;
     lockIn(0);
     var ctx = { dg: 'c2', dgk: 's2_qy_0', dgks: ['s2_qy_0', 's2_qy_1'], s2k: 's2_qy', s2: 1, s2qy: 1, freeOpen: 1 };
-    try { fight(['nq_kaji', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p3:err:fight:' + (eF && eF.message)); }
+    try { s2LtFoe('nq_kaji', 'Kaji', 'Funayado lookout'); fight(['nq_kaji', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p3:err:fight:' + (eF && eF.message)); }
   }
   function finishQuest() {
     setStg('done');
