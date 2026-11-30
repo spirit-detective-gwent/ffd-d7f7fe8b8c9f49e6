@@ -36,3 +36,4 @@ run_heat_int.sh 2785062 (waits for lanes + run_heat2.sh + load<3) -> logs/int_he
   straight to VS: the 2.5 s window holds the VS intro, live's window holds a reboot), not a merge effect; one int run 13.7 fps at load 4.8 (outlier).
   Open: perf_world annex_office (int sr_staff walk to [573,560]) 49 fps / +7.7 in both passes -> pass 5 runs perf_world on the faculty tip (logs/int_heat5).
   Gallery: gallery.py now has 09_kbsnd / 10_hitko slots (shots/kbsnd, shots/hitko; placeholder line until merged) -> rebuild after pass 5.
+- 09:30 ET pass 5: perf_world on the sun1-faculty TIP vs live: annex_office 49.3 fps / +6.1 (int: 49.2 / +7.7) -> the Staff Room walk cost is sun1-faculty's own, not a merge effect (design/perf question for Erik). Others: school +0.1, oncall +1.0, hall -16.3, cafe -1.6.
