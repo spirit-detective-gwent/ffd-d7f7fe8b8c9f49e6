@@ -22,3 +22,7 @@ run_heat_int.sh 2785062 (waits for lanes + run_heat2.sh + load<3) -> logs/int_he
   finHold() -> dgFrame `can` false; fight() refuses dg roamer fights during Gouki's finale (restores the hidden pack sprites, ev world:fin:hold).
   tools/sun1int/test_finhold.py 5/5 on int (live: no finHold -> errors at check 2). Final code a19f805: ngpgouki 23/23 twice.
 - final code a19f805: test_staffroom 81/81, test_faculty_added 18/18, ngpgouki 23/23 x2 (/tmp/ngpL_int_{1,2}.log). Resuming run_heat_int (kill -CONT) on a19f805; perf_world + perf_nurse were on e522d51 -> perf_world rerun on final code after the runner ends.
+- 08:20 ET heat pass 1 (run_heat_int.sh; perf_world+perf_nurse on e522d51, the rest on a19f805): perf_faculty staff room +6.7, staffwalk ~+6 over live -> pass 3 checks int vs the faculty tip.
+  Battle pairs int_2 (7.4 s stall) / int_3 (33.7 fps) look like outliers while the /workspace cleanup job ran -> pass 2 reruns them + perf_world on a19f805.
+  /workspace/v6568 deleted (cleanup): pass 2 uses /workspace/sun1/okrun/sh.py. Runners: run_heat_int2.sh -> logs/int_heat2, run_heat_int3.sh -> logs/int_heat3.
+- 08:30 ET gallery built (nice 19 during perf_kb_arc): /workspace/sun1/review_final, 347 images in 8 feature folders, INDEX.md, 25 contact sheets (SHEETS.txt).
