@@ -32,3 +32,8 @@ Worktree /workspace/v6568/int, branch v6568-int off live 5a2a5ab. Logs /workspac
   S2P Wagashi carved kanban + CHIYO + plum noren (v6.5.67 t641u); S2P3 s2LtFoe (Kaji/Sada battle chars, swirl-freeze fix) + lookout c2Enter('boat');
   S2P5 go()->whenFree(startShutterFight) (Masa intro loop fix); S2MENUS Hase medical stock off after Kampo lesson (= the 'known' healstyle 2 fails);
   S2P6 c2QT S2-phase pin fallback (cq2_s2_* 'Clinic' pin fix), Izakaya Tanuki 7 regulars (izp_*, t774u); FFF_SK syncPostN (intended per f1b9eae msg).
+- 19:52-20:40 EST triage: test-side fixes for staffroom rooms/chat-first (cheats 94/94, portraits 217/217, outline 131/0) and Ending B Continue
+  (.smres .smr-go) in harnesses: escint, amb_check (/workspace/ambsafe/p2 + copy tools/int6568/amb_check_v6568.py), hotelpull/real.py (stealth, hotelpull), ofuda, escint/auto.
+- Known pre-existing (same code in live 5a2a5ab): rcfix 20/29 + healstyle 38/40 = f1b9eae drops (audit tsv, not restored tonight); t_hotel (j6_rest_kh removed by
+  design, desk is FFF_HR.desk); kampogoons 'FFF_BUILD unbumped' (stale branch guard).
+- turfevents heat gate compared against /workspace/v6567/live (2e63b0c, v6.5.66) by default -> rerun with LIVE_INDEX=5a2a5ab at low load.
