@@ -35,12 +35,15 @@ STATE = """(function(){ SAVE.ch1=0; SAVE.gouki=0; SAVE.ngp=0; var wc=document.ge
 async def run_after(pg, cid, won, first, nbeat=0, tag=None):
     beat = [k for k in ['sota', 'rin', 'kaito', 'haru', 'yuto'] if k != cid][:nbeat]
     await J(pg, HUSH)
-    await J(pg, """(function(){var h=FFF_HH.S();h.beat={};h.bn=[];%s if(!%s)h.beat['%s']=1;h.hint=null;h.gl=h.gl||{};h.gl.conf=0;h.gl.loss=0;save();
-      W.dlg=true;FFF_HH.afterWin('%s',%s,%s);return 1})()""" % (''.join("h.beat['%s']=1;" % k for k in beat), 'true' if first else 'false', cid, cid, 'true' if won else 'false', 'true' if first else 'false'))
+    await J(pg, """(function(){var h=FFF_HH.S();h.beat={};h.bn=[];%s if(!%s||%s)h.beat['%s']=1;h.hint=null;h.gl=h.gl||{};h.gl.conf=0;h.gl.loss=0;save();
+      W.dlg=true;FFF_HH.afterWin('%s',%s,%s);return 1})()""" % (''.join("h.beat['%s']=1;" % k for k in beat), 'true' if first else 'false', 'true' if (won and first) else 'false', cid, cid, 'true' if won else 'false', 'true' if first else 'false'))
     seen = []; first_pt = None
     for i in range(30):
         await pg.wait_for_timeout(420)
         d = await dlg(pg)
+        for _ in range(40):  # let the typewriter finish: the closing quote is on screen
+            if not d['on'] or re.search(r'\u201d(Next|Auto|$)', d['t']): break
+            await pg.wait_for_timeout(200); d = await dlg(pg)
         if not d['on']: break
         if not seen or seen[-1] != d['t']:
             seen.append(d['t'])
