@@ -114,7 +114,8 @@ async def mobile(p):
     a_dn_top = await shell_px(pg, 334, 665); await pg.screenshot(path=SHOTS + '/m_06_press_A.png')
     await release(cdp); await pg.wait_for_timeout(100); sn = await snd(pg)
     ok('6 A presses in: its top edge drops (cap -> shell colour)', not near(a_up_top, a_dn_top, 10) and near(a_dn_top, [201, 193, 173], 26), [a_up_top, a_dn_top])
-    ok('6 no click sound on the press (no oscillator / sample / UI sound)', not [x for x in sn if x[1] in ('osc', 'buf', 'AU.play')], sn)
+    # sun1-kbsnd: the A press resumes the match, so a CPU swing in that window can make a (match) oscillator; the press itself must add no cue / sample / UI sound
+    ok('6 no click sound on the press (no cue / sample / UI sound)', not [x for x in sn if x[1] in ('cue', 'buf', 'AU.play')], sn)
     st_up = await shell_px(pg, 230, 806)
     ok('6 START presses in too (darker cap while held)', START_PX and st_up and sum(START_PX) < sum(st_up) - 30, [START_PX, st_up])
     await J(pg, "FFF_HH.cur().sys('start');1"); await pg.wait_for_timeout(100)
