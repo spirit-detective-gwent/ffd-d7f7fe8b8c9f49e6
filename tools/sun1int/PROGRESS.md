@@ -26,3 +26,7 @@ run_heat_int.sh 2785062 (waits for lanes + run_heat2.sh + load<3) -> logs/int_he
   Battle pairs int_2 (7.4 s stall) / int_3 (33.7 fps) look like outliers while the /workspace cleanup job ran -> pass 2 reruns them + perf_world on a19f805.
   /workspace/v6568 deleted (cleanup): pass 2 uses /workspace/sun1/okrun/sh.py. Runners: run_heat_int2.sh -> logs/int_heat2, run_heat_int3.sh -> logs/int_heat3.
 - 08:30 ET gallery built (nice 19 during perf_kb_arc): /workspace/sun1/review_final, 347 images in 8 feature folders, INDEX.md, 25 contact sheets (SHEETS.txt).
+- 08:33 ET heat pass 2 done (a19f805 code): perf_world school_walk +0.7, oncall +0.2, annex_hall -11.5, annex_office (int sr_staff vs live sr_office) +7.7 at 49 fps
+  (pass 1 also +8.9 / 49 fps: consistent); cafe -1.5. Battles are bimodal on BOTH builds (~56 fps/40 heat or ~32 fps/60 heat, per-run battle content):
+  fast runs int 56.5-57.1 fps / 39.3-42.5 heat vs live 55.5-56.7 / 39.6-41.9; slow runs int 33.7-34.9 / 59.7-61.0 vs live 31.1 / 60.5. Pass 1 int_2 (7.4 s stall) = cleanup-job outlier.
+  perf_kb_arc (pass 1, a19f805): kb_again +27.2 (int 98.5 both runs) -> pass 4 compares with the kboy tip.
