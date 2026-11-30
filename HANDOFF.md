@@ -9,11 +9,57 @@ Full rules, story and process: see the handoff doc Ernest shared (FoxFireFist_Ha
 
 ---
 
+## How releases are run (Grok Bot workflow, added 2026-11-30 at Erik's request)
+
+Erik asked (2026-11-30) that every assistant working on this game run releases this way.
+
+**1. One job, one branch, one worktree.**
+- Every job (a fix, a feature, an art pass) gets its own branch off the current integration tip, or off live if there's none, in its own `git worktree` folder. Name both after the release and the job, e.g. `sun1-faculty` and `/workspace/sun1/faculty`.
+- Never edit live `main` directly. Never work two jobs in one tree.
+- Each job keeps `tools/<job>/PROGRESS.md` (what's done, what's next, PIDs running, commits) and commits WIP often, so an interrupted job can resume from the notes without redoing work.
+- No version bump inside a job branch.
+
+**2. Batch jobs into one unreleased integration build.**
+- When a group of jobs is finished, make `<release>-int` off live and merge each job branch `--no-ff` in a sensible order (fixes first, then features, then UI).
+- Bump `FFF_BUILD`, the title `.vtag` and `#ver` **once**, at integration, and add a HANDOFF log entry listing every merged branch + commit and what it touched.
+- After merging, re-run every injector/splice tool and confirm `index.html` is byte-identical to what the tools produce, so no branch's lines were lost in a merge.
+- Late jobs that come in while integration is underway go on their own branch off the int tip and are merged in the same way, followed by their tests.
+
+**3. Validate the integration build against live, not just against itself.**
+- Run every test suite on both live and int. A failure that also happens on live is "pre-existing", not a regression. List those separately in HANDOFF so nobody chases them twice.
+- A failure only on int is either a regression (fix it) or a flake. Prove a flake by re-running at low load several times. Only add a guard if it's harmless outside the case it protects, and give it its own test.
+- Run suites one at a time when the machine is loaded (wait while load > 6). Use free ports, kill only your own PIDs, and run long jobs detached with check-ins every 8 minutes or less.
+
+**4. Performance and heat, every release.**
+- Measure fps and CPU "heat" for each key scene on live and on int with the same method (4x CPU slowdown, mobile size, DPR 3, interleaved runs, median of 3 or more).
+- Target 60 fps and no new always-running loops. Anything more than 5 heat points worse than live, or under 60 fps where live was at 60, gets traced to the branch that caused it and fixed before release.
+- Report only fps and heat numbers.
+
+**5. Walk through anything new like a player would.**
+- After any new building, room, restaurant or base is built, walk through it in the build: every door, every object, every NPC, entering and leaving.
+- Look for dead spots, unclear exits, cut-off art, leftover art from other rooms, missing sounds, and missing feedback. Then make it livelier with small, cheap extras that fit the story, such as a phone that rings, a dropped coin, or a line the first time a foe spots you.
+- Characters are always fully hand-drawn with real poses and a matching portrait.
+
+**6. Full playthrough before release.**
+- Script a playthrough from the start of Ch1 to the end of the furthest finished content. Capture a screenshot at each step, check for page errors, and re-run any flagged step on the final code.
+
+**7. Screenshots and video for Erik.**
+- During the day, send Erik screenshots or a short video as each job finishes. That's for review, not a hold: keep working, and he'll say if he wants changes.
+- Overnight, or when he says he's away, save them up and send one batch.
+- For animation or sound changes, show before/after side by side, at real speed and in slow motion.
+- Before publishing, collect everything new into one gallery (`review_final/`, one folder per job, `INDEX.md`, contact sheets) and send it with the test, fps and heat results and any open questions.
+
+**8. Publishing.**
+- Pushing to `main` publishes the game, so never push or publish without Erik's explicit OK. Use `git add` with specific files only.
+- Never touch `index_fffonly.html` or `page.canvas.tsx.txt`, and never print or share the game URL.
+
 ## Log (newest first)
 
 ### 2026-11-30 — executor (Grok Bot) — v6.5.69 — unpublished TEST build (sun1-int)
 
 Versions: `window.FFF_BUILD="v6569"`, title `.vtag` "v6.5.69", `#ver` text "v6.5.69". Branch `sun1-int` off live `a9f63ee` (v6.5.68). Not pushed. Not published.
+
+New standing section above the log: "How releases are run (Grok Bot workflow)" (Erik t1025u), the release workflow every assistant follows.
 
 Merged (all `--no-ff`, in order):
 - sun1-bugfix 6528876 (GGD-173 f1b9eae restores: Wagashi kanban/noren, Kaji/Sada fight chars, Izakaya regulars, lookout entry + BOAT_DOOR lip, Masa shutter whenFree, Hase stock after Kampo, clinic pin fallback + extras; GGD-167 herbgrow restore + garden hints in the comment bubble; GGD-164 Coin Laundry door draw order; GGD-155 Kaneda's corridor defeat line once, after his own fight; tools/sun1 suite runners).
