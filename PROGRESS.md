@@ -169,3 +169,12 @@ Shots /workspace/sun1/shots/faculty/. Tools tools/faculty/.
   S door tap point moved onto the floor (h-92). Commits 0a4a865, d103c23.
   Tests: test_faculty_look 50/50, test_sr_migrate 24/24 (new), test_staffroom 80/81 (the 1 fail = S door 'at' in the wall band, fixed after) -> rerunning.
   Shots: shots/faculty/build/ (room_*, moment_*, quest_*, map_before_after.png).
+- 06:05 resumed after interrupt at a657870. test_staffroom 81/81. Detached reg.sh (hh_test -> test_rooms -> look -> migrate -> guards) running; load ~10 (other agents).
+- 06:16 test_faculty_look 50/50, test_sr_migrate 24/24, guards 4/4 ok. hh_test hit a reload timeout under load 10 -> rerun; test_rooms needed ROOT arg -> rerun (reg2.sh).
+- 06:28 hh_test 125/125, test_rooms 22/22. Perf (4x, branch vs live a9f63ee, 2 interleaved runs) started.
+- 06:39 perf 4x: fps 59.6-60 everywhere (live 58.9-59.9). Heat run0 pair: rooms live 12.9-17.2 vs branch 13.7-16.1; staffwalk live 72.4 vs 64.3. live run1 rooms read ~85 (outlier, load spike), so means skewed; see perf_4x.json. Walkthrough walk3.py started.
+- 06:55 walkthrough (walk2/) found: Aoi's ring line never showed (under key toast + banner) -> first ring at +5.6s, line +1.5s (probe: visible at 7.2s); chair kid lost LOS behind the desk and never came -> after the bark he walks round the desk east end + front (probe: alert->chase->fight). Regression rerun (reg3).
+- 07:00 reg3 test_staffroom running (untouched). Added foe notice barks (one line per foe per visit via an alertOn hook): patrols 'Hall pass. Now.'/'No students in here!', rummager 'Finders keepers.', copier guy 'You need a form for that.' Probing.
+- 07:06 reg3 done: test_staffroom 81/81 (pre-bark build), test_faculty_look 50/50, test_sr_migrate 24/24 (both on the bark build). Barks committed; final test_staffroom + guards + bark probe running.
+- 07:12 walk2/LIVELINESS.md written (3 implemented, 9 listed). Back-turned foes rarely bark (touch-fight first) - listed as idea 9.
+- 07:16 final on d3d4762 build: test_staffroom 81/81, guards 4/4 ok. Done; no bump/push.
