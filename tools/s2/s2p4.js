@@ -293,14 +293,14 @@
     fighting = 1;
     lockIn(0);
     var ctx = { dg: 'c2', dgk: 's2_gg_0', dgks: ['s2_gg_0', 's2_gg_1', 's2_gg_2'], s2k: 's2_gg', s2: 1, s2gg: 1 };
-    try { fight(['nq_sada', 'c2_boso', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p4:err:fight:' + (eF && eF.message)); }
+    try { s2LtFoe('nq_sada', 'Sada', 'Quay garage dispatch'); fight(['nq_sada', 'c2_boso', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p4:err:fight:' + (eF && eF.message)); }
   }
   function startApproachFight() {
     if (fighting || busy()) return;
     fighting = 1;
     lockIn(0);
     var ctx = { dg: 'c2', dgk: 's2_ap_0', dgks: ['s2_ap_0', 's2_ap_1', 's2_ap_2'], s2k: 's2_ap', s2: 1, s2ap: 1, freeOpen: 1 };
-    try { fight(['nq_sada', 'c2_boso', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p4:err:fight:' + (eF && eF.message)); }
+    try { s2LtFoe('nq_sada', 'Sada', 'Quay garage dispatch'); fight(['nq_sada', 'c2_boso', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p4:err:fight:' + (eF && eF.message)); }
   }
   function finishQuest() {
     setStg('done');

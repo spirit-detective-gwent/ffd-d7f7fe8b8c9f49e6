@@ -16,6 +16,22 @@
 - fix: nq.js wingWon(nq_k) plays it once and only when nq_k_1 (Kaneda) is down (e.nqW.kWon); hpc.js asks for it right after Kaneda's own fight. Re-injected with tools/nq/inject.py + tools/hpcurve/inject.py (idempotent)
 - test: tools/kanedako/test_kaneda_won.py <tree> [shots] (A Kaneda-first, B Hustler-first, C back-ambush Kaneda): branch 8/8, live base 4/8 (live replays the line after every corridor win, even with Kaneda still standing)
 - wingWon waits (whenFree) so it never collides with banter already on screen; test marks the one-time first-win banter (SAVE.sc.why) seen, as any player at the corridor has
+## sun1-f1b9 GGD-173 part 2 (logic restores + extra dropped hunks), 2026-11-29
+- s2p3: BOAT_DOOR rect reaches the walkable lip (y 3664+), at/out on it; s2_e_boat act does c2Enter('boat') (base: no way in)
+- s2p5: introThenFight go() = whenFree(startShutterFight) (base: fight swallowed after the bossEnt cine)
+- s2menus: haseItems() empty after the Kampo lesson -> healstyle 40/40 (base 38/40)
+- s2p6: c2QT 'Clinic' fallback -> phase target (Night Runs/lookout/garage); 22e57cc's P5/P6 hooks kept
+- extras restored: sawshop pin (Compassionate step 1 -> Flip), SE street run pin [4100,3376], mshop/mina tap-only (no TRANS walk-in), afterMeal at full HP (no _ate), b4Fire in Kaede's welcome callback
+- extras left: WAGA_N_OUT + placeSouth in frame/pop (dead since v6.5.67 removed the south door), btnFree line (current is newer: _runAt ghost-tap timing), paintRoom-always (GGD-166), moveYk + hotel KH (current newer)
+- test+walk: tools/int6568/walk_f1b_logic.py <tree> <shots> [only]
+
+## sun1-f1b9 GGD-173 part 1 (visual restores), 2026-11-29
+- paint.js: carved kanban 和菓子+CHIYO, one plum noren 千代 + white hem (from 7dcbf59)
+- s2p3/s2p4: s2LtFoe restores Kaji (nq_kaji) / Sada (nq_sada) as named fight chars -> quay/lookout + approach/garage fights open (base: Ryo stuck after Aoi's line, no fight)
+- s2p6: Izakaya Tanuki 7 regulars (spots, talk, barks via izTick in c2Frame)
+- test+walk: tools/int6568/walk_f1b_visual.py <tree> <shots> -> branch 11/11, base 3/11
+- tools/int6568/restore_hunks.py helper; tools/int6568/kolib.py (copy of kanedako helpers)
+- next: part 2 logic (lookout boat, Masa shutter whenFree, Hase stock, clinic pin)
 
 # v6568-studentpics PROGRESS
 Branch v6568-studentpics off 5a2a5ab, worktree /workspace/v6568/studentpics. Never bump/push/publish.

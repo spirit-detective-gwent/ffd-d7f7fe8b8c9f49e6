@@ -163,9 +163,13 @@
       g.beginPath(); g.arc(i + 8, 16, 8, Math.PI, 0); g.fill();
     }
     g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 17); g.lineTo(W0, 17); g.stroke();
-    R(g, 60, 22, 280, 34, '#e9dfc8', INK, 3);
-    txt(g, '\u548c\u83d3\u5b50', 130, 39, 20, '#8e3b52', '900 ');
-    txt(g, 'CHIYO WAGASHI', 250, 40, 13, '#2a211c', '900 ');
+    /* v6.5.67 (Erik t641u): a small carved wooden kanban, not the wide cream board (the loud LUCKY 7 sign moved to its own front next door) */
+    R(g, 118, 21, 164, 33, '#6b4426', INK, 3);
+    g.fillStyle = '#8a5a34'; g.fillRect(121, 24, 158, 3);
+    g.fillStyle = 'rgba(0,0,0,.2)'; for (var gy = 31; gy < 52; gy += 6) g.fillRect(122, gy, 156, 1.5);
+    ellipse(g, 126, 37, 2.5, 2.5, '#d8b070', INK, 1); ellipse(g, 274, 37, 2.5, 2.5, '#d8b070', INK, 1);
+    txt(g, '\u548c\u83d3\u5b50', 172, 38, 18, '#f4e6c6', '900 ');
+    txt(g, 'CHIYO', 240, 39, 12, '#e8c27a', '900 ');
     /* side windows, warm */
     function wlit(x, y, w, h) {
       R(g, x, y, w, h, '#f3d7a0', INK, 3);
@@ -189,14 +193,15 @@
     var k, nx;
     for (k = 0; k < 3; k++) {
       nx = 150 + k * 33;
-      g.fillStyle = k % 2 ? '#c45a6a' : '#e8c9c4';
+      g.fillStyle = '#5e2442'; /* v6.5.67: one deep plum noren (was pink / white stripes) */
       g.beginPath(); g.moveTo(nx, 60); g.lineTo(nx + 30, 60); g.lineTo(nx + 30, 118); g.quadraticCurveTo(nx + 15, 126, nx, 118); g.closePath();
       g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke();
     }
     R(g, 148, 56, 104, 6, '#3b2a22', INK, 2);
     /* 千 / 代 centered on the left and right flaps (not on the seams) */
     txt(g, '\u5343', 165, 86, 20, '#f8ece8', '900 ');
-    txt(g, '\u4ee3', 231, 86, 20, '#8e3b52', '900 ');
+    txt(g, '\u4ee3', 231, 86, 20, '#f8ece8', '900 ');
+    g.fillStyle = 'rgba(248,236,232,.85)'; for (k = 0; k < 3; k++) g.fillRect(152 + k * 33, 108, 26, 2.5); /* white hem line */
   };
 
   /* standalone storefront kept only as a leftover; the preview uses facadeDoor on the town block */

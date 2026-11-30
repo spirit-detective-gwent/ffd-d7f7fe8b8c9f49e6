@@ -205,7 +205,7 @@
         if (k && typeof k === 'string') {
           if (k.indexOf('world:s2m:buy:j6_') === 0) P6._ate = 1;
           if (k.indexOf('world:s2m:buy:j6_ramen:') === 0 && /:0$/.test(k) && (J().freeBowls | 0) > 0) { J().freeBowls = (J().freeBowls | 0) - 1; sv(); }
-          else if (k === 'world:shop:close' && afterMeal && P6._ate) { var f = afterMeal; afterMeal = null; P6._ate = 0; setTimeout(function () { whenFree(f); }, 400); }
+          else if (k === 'world:shop:close' && afterMeal) { /* v6566-rc: was '&& P6._ate'; at full HP and SP every bowl/tea reads 'HP full'/'SP full', so a healthy player could never buy and the Ramen (and Izakaya tip) beat never fired. Closing the menu at the counter now counts. */ var f = afterMeal; afterMeal = null; P6._ate = 0; setTimeout(function () { whenFree(f); }, 400); }
           if (P6.onEv) P6.onEv(k);
         }
       } catch (e) {}
@@ -335,6 +335,13 @@
   P6.s2Tgt = s2Tgt;
   if (typeof c2LocksT === 'function') { var lt0 = c2LocksT; c2LocksT = function () { try { var t = s2Tgt(); if (t) return t; } catch (eL) {} return lt0.apply(this, arguments); }; }
   if (typeof c2QT === 'function') { var qt0 = c2QT; c2QT = function () { try { var t = s2Tgt(); if (t) return t; } catch (eQ) {} return qt0.apply(this, arguments); }; }
+  /* v6566-rc (restored GGD-173; kept after 22e57cc's own P5/P6 hooks, this covers Night Runs/lookout/garage): the S2 phase quests (Night Runs .. Jin) open as the active quest (qOpen sets S.qa), but only Wagashi Row hooked c2QT; the rest fell
+   * through to c2QT's last-resort 'Clinic' pin (Night Runs pointed at the clinic door). When that fallback fires for one of them, use the
+   * phase's own target (the same one Four Corners shows). */
+  if (typeof c2QT === 'function') { var qtS2 = c2QT; c2QT = function () { var r = qtS2.apply(this, arguments);
+    try { var s = c2S(), M = { cq2_s2_runs: root.FFF_S2P2, cq2_s2_boat: root.FFF_S2P3, cq2_s2_gar: root.FFF_S2P4, cq2_s2_depot: root.FFF_S2P5, cq2_s2_jin: P6 }, PM = s && M[s.qa];
+      if (PM && typeof PM.s2Tgt === 'function' && r && r.lab === 'Clinic') { var t = PM.s2Tgt(); if (t && t.x != null) { var rm = t.room || 'town'; return { qid: s.qa, kind: 'main', lab: t.lab, x: t.x, y: t.y, dg: 'c2', c2: rm, rooms: rm !== 'town' ? [rm] : [], loc: t.loc || r.loc, n: r.n }; } } } catch (eQ) {}
+    return r; }; }
 
   function chainRepair() {
     if (!p6Enter()) return;
@@ -433,7 +440,7 @@
   function vipLive() { return qOn() && stg() === 'ramen'; }
   function karaArrive() {
     var j = J();
-    whenFree(function () { if (room() !== 'kara') return; lockIn(1); talk(!j.kIn ? VO.karaIn : VO.karaIn2, function () { j.kIn = 1; sv(); lockIn(0); }); });
+    whenFree(function () { if (room() !== 'kara') return; lockIn(1); talk(!j.kIn ? VO.karaIn : VO.karaIn2, function () { j.kIn = 1; sv(); lockIn(0); b4Fire(); }); });
   }
   function vipArrive() {
     if (!vipLive()) return;
@@ -770,7 +777,7 @@
   P6.SURF.izak = 'wood';
   AMB.izak = { top: 'rgba(255,150,90,.28)', bot: 'rgba(60,24,20,.30)', rain: 0, motes: 8, steamN: 2, lamps: [[120, 120, '255,90,60', 60, 0.32, 'lantern'], [280, 120, '255,90,60', 60, 0.32, 'lantern']] };
   P6.OPEN.izak = function () { return true; };
-  VO.izIn = [['j6_ponta', 'Irasshai! Counter only. The tables are for my regulars and my regulars are dead.']];
+  VO.izIn = [['j6_ponta', 'Irasshai! Find a stool. The tables are for my regulars. Don\u2019t stare at them.']];
   VO.izIn2 = [['j6_ponta', 'Irasshai. Grill\u2019s hot.']];
   VO.izTip = V3([['j6_ponta', '\u2026You\u2019re the two from the hotel. The whole strip heard.']], {
     fierce: [['ryo', 'The envelope. You walk it to Jin.'], ['j6_ponta', 'Every Thursday. Since my wife passed and he paid the funeral.']],
@@ -780,10 +787,45 @@
     ['j6_ponta', 'Tell him the old tanuki says the funeral\u2019s paid off.']]);
   VO.izTags = [['', '<p class="dim">Paper tags on the wall: \u713c\u304d\u9ce5 \u00a56, \u5510\u63da\u3052 \u00a58, \u679d\u8c46 \u00a53, \u304a\u306b\u304e\u308a \u00a55. One old tag, crossed out: \u300c\u30c4\u30b1\u300d (on credit).</p>']];
   VO.izTanuki = [['', '<p class="dim">A clay tanuki in a straw hat holds a sake flask and an IOU. Someone rubbed its belly shiny.</p>']];
-  var I_CAST = { p: null };
-  function popIzak() { var k = room(); if (k !== 'izak') { if (I_CAST.p) { kill(I_CAST.p); I_CAST.p = null; } return; }
-    if (!I_CAST.p || !I_CAST.p.el || !I_CAST.p.el.parentNode) { I_CAST.p = npc('j6_ponta', 640, 214, Math.PI / 2); try { waddle(I_CAST.p, 0, Math.PI / 2); } catch (e) {} } }
-  P6.popIzak = popIzak; P6.I_CAST = I_CAST;
+  var I_CAST = { p: null, pat: {} };
+  /* v6.5.68 (Erik t774u): the bar was only Ponta. Seven regulars drink and talk in Izakaya Tanuki: three on the counter stools, four standing at the corners.
+   * They reuse the cast's own idle sheets (alias), so the breathing loop is waddle()'s own; they look at you when you pass, tap one to talk, and one of them
+   * barks now and then. All of it runs from the c2Frame wrapper below (no timers of its own). They stand clear of Order (640,430), Menu (1000,420), Look (240,800) and the door. */
+  var IZ_PAT = [
+    { id: 'izp_old', at: [300, 454], sf: 3, src: 'nq_books', nm: 'Old Regular', x: 300, y: 396, fa: -Math.PI / 2, look: 120, bark: ['Same stool since \u201994.', 'Ponta. One more.'],
+      talk: [['izp_old', 'Thirty years on this stool. Ponta\u2019s tare hasn\u2019t changed. Neither have I.'], ['izp_old', 'Order the yakitori, kid. It\u2019s the only honest thing on this strip.']] },
+    { id: 'izp_dock', at: [430, 454], sf: 3, src: 'npc_fence', nm: 'Dock Hand', x: 430, y: 396, fa: -Math.PI / 2, look: 120, bark: ['Long shift. Longer night.'],
+      talk: [['izp_dock', 'Twelve hours on the canal barges. This beer is my whole paycheck\u2019s worth of reasons.']] },
+    { id: 'izp_sal', at: [860, 454], sf: 3, src: 'nq_drug', nm: 'Salaryman', x: 860, y: 396, fa: -Math.PI / 2, look: 120, bark: ['Don\u2019t tell my boss.', 'I\u2019m \u201cin a meeting.\u201d'],
+      talk: [['izp_sal', 'Third round. Officially I\u2019m in a very long meeting.']] },
+    { id: 'izp_gray', at: [272, 560], sf: 1, src: 'c2_gray', nm: 'Quiet Drinker', x: 205, y: 556, fa: 0.5, look: 110, bark: ['\u2026Quiet night. Good.'],
+      talk: [['izp_gray', 'I come here for the quiet. You are not quiet.'], ['izp_gray', '\u2026Sit. Eat. Leave the grill alone.']] },
+    { id: 'izp_fish', at: [1020, 556], sf: 2, src: 'npc3_fish', nm: 'Fishmonger', x: 1075, y: 548, fa: 2.7, look: 120, bark: ['He crossed out my tab. Don\u2019t ask.'],
+      talk: [['izp_fish', 'See the crossed-out tag on the wall? That was mine. Ponta forgave it.'], ['izp_fish', 'Do NOT thank him. He hates that.']] },
+    { id: 'izp_net', at: [150, 528], sf: 3, src: 'npc3_net', nm: 'Net Mender', x: 150, y: 470, fa: 0.35, look: 110, bark: ['Ten kilos of mackerel. Ten.'],
+      talk: [['izp_net', 'Mended nets all day. My hands still think they are knotting. Watch.'], ['izp_net', '…See? Perfect knot. In a napkin.']] },
+    { id: 'izp_hat', at: [1135, 558], sf: 3, src: 'mb2_depot', nm: 'Site Worker', x: 1135, y: 500, fa: 2.4, look: 120, bark: ['Kanpai!', 'Site closed early!'],
+      talk: [['izp_hat', 'Site closed early. First round\u2019s on the foreman. He doesn\u2019t know yet.']] }
+  ];
+  var IZ_B = { t: 5, last: null, ok: false };
+  function izFace(sp, x, y) { waddle(sp, 0, Math.atan2(y - sp.y, x - sp.x)); }
+  function izAlias() { if (IZ_B.ok) return; IZ_PAT.forEach(function (d) { try { alias(d.id, d.src, (typeof C2K !== 'undefined' && C2K[d.src]) || 1.12, d.nm); } catch (eA) { ev('world:s2p6:err:izalias:' + d.id); } });
+IZ_B.ok = true; }
+  /* tapping a patron = tapping his spot: Ryo walks up to the standing point and the regular talks (spots, like every other talk in the rooms) */
+  try { var IZD = INT.c2_j6_izak; IZ_PAT.forEach(function (d) { IZD.spots.push({ id: d.id, r: [d.x - 34, d.y - 112, d.x + 34, d.y + 8], at: d.at, face: d.sf });
+    ACT[d.id] = function () { if (busy()) return true; var sp = I_CAST.pat[d.id]; lockIn(1); try { if (sp) izFace(sp, ryoSprite().x, ryoSprite().y); } catch (eF) {} talk(d.talk, function () { lockIn(0); }); return true; }; }); } catch (eS) { ev('world:s2p6:err:izspots:' + (eS && eS.message)); }
+  function popIzak() { var k = room(); if (k !== 'izak') { if (I_CAST.p) { kill(I_CAST.p); I_CAST.p = null; } for (var q in I_CAST.pat) { kill(I_CAST.pat[q]); } I_CAST.pat = {}; return; }
+    if (!I_CAST.p || !I_CAST.p.el || !I_CAST.p.el.parentNode) { I_CAST.p = npc('j6_ponta', 640, 214, Math.PI / 2); try { waddle(I_CAST.p, 0, Math.PI / 2); } catch (e) {} }
+    try { izAlias(); IZ_PAT.forEach(function (d) { var c = I_CAST.pat[d.id]; if (c && c.el && c.el.parentNode) return; var sp = npc(d.id, d.x, d.y, d.fa); sp.izp = d; sp.izLk = 0; I_CAST.pat[d.id] = sp; try { waddle(sp, 0, d.fa); } catch (eW) {} }); } catch (eP) { ev('world:s2p6:err:izpat:' + (eP && eP.message)); } }
+  /* rides the c2Frame wrapper: patrons glance at you when you pass (and go back to the counter after), and one barks every 7-13 s when you are close */
+  function izTick(dt) { if (room() !== 'izak') return; var ry = ryoSprite(), n = 0, near = null, nd = 230;
+    IZ_PAT.forEach(function (d) { var sp = I_CAST.pat[d.id]; if (!sp || !sp.el || !sp.el.parentNode) return; var dd = Math.hypot(ry.x - sp.x, ry.y - sp.y), nr = dd < d.look && !W.cut;
+      if (nr && !sp.izLk) { sp.izLk = 1; try { izFace(sp, ry.x, ry.y); } catch (e1) {} } else if (!nr && sp.izLk) { sp.izLk = 0; try { waddle(sp, 0, d.fa); } catch (e2) {} }
+      if (dd < nd && d.id !== IZ_B.last) { nd = dd; near = sp; } });
+    IZ_B.t -= dt; if (IZ_B.t > 0) return; if (W.cut || W.dlg || W.busy || W.paused || !near) { IZ_B.t = 1.2; return; }
+    var d2 = near.izp, t = d2.bark[Math.floor(Math.random() * d2.bark.length)], b = document.createElement('div'); b.className = 'wsay'; b.innerHTML = '<span>' + nobr(t) + '</span>';
+    b.style.left = near.x + 'px'; b.style.top = (near.y - SPH * 1.12 - 8) + 'px'; layer.parentNode.appendChild(b); setTimeout(function () { b.remove(); }, 2200); IZ_B.last = d2.id; IZ_B.t = 7 + Math.random() * 6; ev('world:s2p6:izbark:' + d2.id); }
+  P6.popIzak = popIzak; P6.I_CAST = I_CAST; P6.IZ_PAT = IZ_PAT; P6.izTick = izTick;
   function izTipLive() { return qOn() && stg() === 'club'; }
   function izArrive() { var j = J(); whenFree(function () { if (room() !== 'izak') return; lockIn(1); talk(!j.izIn ? VO.izIn : VO.izIn2, function () { j.izIn = 1; sv(); lockIn(0); }); }); }
   function izTip() { if (room() !== 'izak' || !izTipLive()) return; lockIn(1); talk(pv(VO.izTip), function () { lockIn(0); setStg('izak'); qStep(5); sv(); toastS('Journal: Neon Game Center. Find Jin on the floor.'); }); }
@@ -1125,7 +1167,7 @@
   var lastK = null;
   if (typeof c2Frame === 'function') {
     var fr0 = c2Frame;
-    c2Frame = function (dt) { fr0.apply(this, arguments); try { if (on() && p6Enter()) { var k = room(); if (k !== lastK) { lastK = k; chainRepair(); popAll(); paintRoom(); } } } catch (e) { if (!P6.ferr) { P6.ferr = 1; ev('world:s2p6:err:frame:' + (e && e.message)); } } };
+    c2Frame = function (dt) { fr0.apply(this, arguments); try { if (on() && p6Enter()) { var k = room(); if (k !== lastK) { lastK = k; chainRepair(); popAll(); paintRoom(); } if (k === 'izak') izTick(dt || 0.016); } } catch (e) { if (!P6.ferr) { P6.ferr = 1; ev('world:s2p6:err:frame:' + (e && e.message)); } } };
   }
   if (typeof c2Go === 'function') {
     var goX = c2Go;
