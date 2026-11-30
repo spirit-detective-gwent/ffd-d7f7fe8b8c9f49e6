@@ -1,3 +1,11 @@
+## sun1-f1b9 GGD-173 part 1 (visual restores), 2026-11-29
+- paint.js: carved kanban 和菓子+CHIYO, one plum noren 千代 + white hem (from 7dcbf59)
+- s2p3/s2p4: s2LtFoe restores Kaji (nq_kaji) / Sada (nq_sada) as named fight chars -> quay/lookout + approach/garage fights open (base: Ryo stuck after Aoi's line, no fight)
+- s2p6: Izakaya Tanuki 7 regulars (spots, talk, barks via izTick in c2Frame)
+- test+walk: tools/int6568/walk_f1b_visual.py <tree> <shots> -> branch 11/11, base 3/11
+- tools/int6568/restore_hunks.py helper; tools/int6568/kolib.py (copy of kanedako helpers)
+- next: part 2 logic (lookout boat, Masa shutter whenFree, Hase stock, clinic pin)
+
 # v6568-studentpics PROGRESS
 Branch v6568-studentpics off 5a2a5ab, worktree /workspace/v6568/studentpics. Never bump/push/publish.
 Goal: replace flat chibi busts portraits/stu_{tanaka,mori,kimura}_{neutral,angry,beaten}.webp with painted busts in the
