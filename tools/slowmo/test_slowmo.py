@@ -134,7 +134,7 @@ async def t_overkill(p):
     ok('tap cuts the huge slow-mo short (natural 1800+600 ms; tapped at ~120 ms)', 'sm:tap' in E and t0 and te and te[0] - t0 < 900, {'dt': (te[0] - t0) if (t0 and te) else None})
     i = await mark(pg); r = await play(pg, 1, 4, hits=2); await pg.wait_for_timeout(3500); E = names(await since(pg, i))
     cuD = [s for s in E if s.startswith('cu:')]
-    ok('Double hit KO (7 past): no overkill slow-mo, its close-up still plays', str(r).startswith('play') and 'down' in E and not any(s.startswith('sm:') for s in E) and 'cu:in' in ' '.join(cuD), [r] + [s for s in E if s.startswith(('sm', 'cu:', 'hit', 'down'))][:12])
+    ok('Double hit KO (7 past): no overkill slow-mo, its close-up still plays', str(r).startswith('play') and 'down' in E and not any(s.startswith('sm:') for s in E) and ('cu:in' in ' '.join(cuD) or any(s in ('p2:ots:in', 'p2a:ots:in') for s in E)), [r] + [s for s in E if s.startswith(('sm', 'cu:', 'hit', 'down', 'p2'))][:14])  # v6.5.70: painted2 Ryo/Aoi close-up counts (p2:ots:in)
     i = await mark(pg); r = await play(pg, 1, 4, combo=True); await pg.wait_for_timeout(4500); E = names(await since(pg, i))
     ok('combo KO (7 past): no overkill slow-mo', str(r).startswith('combo') and any(s.startswith('combo:start') for s in E) and 'down' in E and not any(s.startswith('sm:') for s in E), [r] + [s for s in E if s.startswith(('sm', 'combo', 'hit', 'down', 'cu:'))][:12])
     await finish_and_continue(pg)
