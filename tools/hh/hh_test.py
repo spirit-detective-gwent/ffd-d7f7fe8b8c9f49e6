@@ -134,10 +134,10 @@ async def main():
         await J(pg, "FFF_HH.sota.start();1"); await pg.wait_for_timeout(400); await J(pg, HUSH)
         locs = await J(pg, "JSON.stringify(sideRows('active').map(function(r){return questDetail(r.id).loc}))")
         ok('Sota gives the quest + the Staff Room key', any('Staff Room' in x for x in locs) and (await J(pg, "!!(SAVE.hh.tip&&SAVE.hh.key)")) and 'Psst' in t1, [t1.replace('\u2060', ''), locs])
-        # ---------- pickup (annex faculty office) ----------
-        await J(pg, "intExit(true);FFF_SR.go('office');W.dgF.forEach(function(f){f.stun=99});1"); await pg.wait_for_timeout(1500); await J(pg, HUSH)
-        await J(pg, "W.ryo.x=920;W.ryo.y=706;place(W.ryo,0);waddle(W.ryo,0,-Math.PI/2);camera(true);W.tagSig='';1"); await pg.wait_for_timeout(700)
-        await J(pg, "dgAct('sr_cbox');1"); await pg.wait_for_timeout(800)
+        # ---------- pickup (sun1-faculty: the annex Print Room paper cabinet) ----------
+        await J(pg, "intExit(true);FFF_SR.go('print');W.dgF.forEach(function(f){f.stun=99});1"); await pg.wait_for_timeout(1500); await J(pg, HUSH)
+        await J(pg, "W.ryo.x=516;W.ryo.y=432;place(W.ryo,0);waddle(W.ryo,0,0);camera(true);W.tagSig='';1"); await pg.wait_for_timeout(700)
+        await J(pg, "dgAct('sr_pcab');1"); await pg.wait_for_timeout(800)
         await pg.screenshot(path=SHOTS + '/03_staff_room_pickup.png')
         await adv(pg); await pg.wait_for_timeout(300); await J(pg, HUSH)
         pk = await J(pg, "JSON.stringify({own:SAVE.hh.own, box:!!document.querySelector('.hhboy'), tile:/data-s=\"hh\"/.test(phHome())})")

@@ -1,4 +1,4 @@
-"""v6568-staffroom (GGD-107) end-to-end: Sota's quest, the key, the annex, the box, the lesson, challenger rooms + gating, old saves.
+"""v6568-staffroom (GGD-107) + sun1-faculty (4 rooms, note -> Print Room cabinet) end-to-end: Sota's quest, the key, the annex, the box, the lesson, challenger rooms + gating, old saves.
 Usage: test_staffroom.py [ROOT] [SHOTS]   (playwright: /workspace/pwenv/bin/python3)"""
 import asyncio, json, sys, time
 from pathlib import Path
@@ -142,13 +142,13 @@ async def main():
         await ev(pg, HUSH)
         # Journal + map
         det = await J(pg, "JSON.stringify({a:sideRows('active').map(function(r){return r.id}), d:questDetail('hh_q'), pins:questTargets(true).filter(function(t){return t.qid==='hh_q'})})")
-        ok('Journal: "A Game in the Staff Room" active, 4 steps, step 1 done, key item noted', 'hh_q' in det['a'] and len(det['d']['steps']) == 4 and det['d']['steps'][0][1] and 'Staff Room Key' in det['d']['prog'] + det['d']['steps'][0][0], det['d'])
+        ok('Journal: "A Game in the Staff Room" active, 5 steps, step 1 done, key item noted', 'hh_q' in det['a'] and len(det['d']['steps']) == 5 and det['d']['steps'][0][1] and 'Staff Room Key' in det['d']['prog'] + det['d']['steps'][0][0], det['d'])
         ok('map pin on the annex (Staff Walk)', det['pins'] and det['pins'][0]['lab'] == 'Staff Room' and abs(det['pins'][0]['x'] - 2190) < 80, det['pins'])
         await J(pg, "if(W.inside)intExit(true);1"); await pg.wait_for_timeout(600)
         await J(pg, "W.jq=null; W.jtab='active'; pause('journal');1"); await pg.wait_for_timeout(900); await shot(pg, '07_journal_list.png')
         await J(pg, "W.jq='hh_q'; W.jtab='active'; pause('journal');1"); await pg.wait_for_timeout(900)
         jd = await J(pg, "(document.getElementById('wpause')||{}).textContent||''")
-        ok('Journal detail renders the 4 steps + key item', all(w in jd for w in ('Talk to Arai Sota', 'Unlock the Staff Room', 'confiscation box', 'Bring the handheld back', 'Staff Room Key')), jd[:600])
+        ok('Journal detail renders the 5 steps + key item', all(w in jd for w in ('Talk to Arai Sota', 'Unlock the Staff Room', 'confiscation box in the Staff Room', 'Print Room paper cabinet', 'Bring the handheld back', 'Staff Room Key')), jd[:600])
         await shot(pg, '08_journal_detail.png')
         await J(pg, "try{phClose()}catch(e){}; W.paused=false; W.dlg=false; pause('map');1"); await pg.wait_for_timeout(1500)
         pins = await J(pg, "JSON.stringify([...document.querySelectorAll('#wpause .pmap .mk')].map(function(e){return (e.dataset.q||'')+'|'+e.textContent+'|'+e.className}))")
@@ -158,22 +158,22 @@ async def main():
 
         # ---------- 4. the key opens the doors ----------
         r, st = await ent(pg, 'staff_n')
-        ok('with the key: north door opens into the faculty office', st['in'] == 'sr_office', st)
+        ok('with the key: north (back) door opens into the Staff Room', st['in'] == 'sr_staff', st)
         await J(pg, "intExit(true);1"); await pg.wait_for_timeout(600)
         out0 = await J(pg, "JSON.stringify([Math.round(W.ryo.x),Math.round(W.ryo.y)])")
         r, st = await ent(pg, 'staff_w')
-        ok('with the key: west door opens into the entry hall', st['in'] == 'sr_hall' and await J(pg, "SAVE.hh.ann") == 1, st)
+        ok('with the key: west door opens into the Staff Entrance', st['in'] == 'sr_ent' and await J(pg, "SAVE.hh.ann") == 1, st)
         # real walk-in from outside
         await J(pg, "intExit(true);1"); await pg.wait_for_timeout(700)
         await J(pg, "(function(){var e=entOf('staff_w');W.ryo.x=e.out[0]-30;W.ryo.y=e.out[1];place(W.ryo,0);camera(true);var p=findPath(W.ryo.x,W.ryo.y,e.at[0]+10,e.at[1]);W.path=p||[];if(p&&p.length)W.goal=p[p.length-1];return 1})()")
         for _ in range(20):
             await pg.wait_for_timeout(400)
-            if await J(pg, "!!(W.inside&&W.inside.id==='sr_hall')"): break
-        ok('walking into the west doorway on Staff Walk goes in', await J(pg, "!!(W.inside&&W.inside.id==='sr_hall')"))
+            if await J(pg, "!!(W.inside&&W.inside.id==='sr_ent')"): break
+        ok('walking into the west doorway on Staff Walk goes in', await J(pg, "!!(W.inside&&W.inside.id==='sr_ent')"))
         # every room + doors + roamers
         fps_rooms = {}
-        walk = [('hall', None), ('office', 'gN'), ('vp', 'gW'), ('office', 'gE'), ('meet', 'gE'), ('office', 'gW'), ('hall', 'gS'), ('copy', 'gE'), ('hall', 'gW'), ('lock', 'gS'), ('hall', 'gN')]
-        cur = 'hall'
+        walk = [('ent', None), ('staff', 'gN'), ('prin', 'gW'), ('staff', 'gE'), ('ent', 'gS'), ('print', 'gE'), ('ent', 'gW')]  # sun1-faculty: 4 rooms
+        cur = 'ent'
         for i, (k, door) in enumerate(walk):
             if door:
                 await ev(pg, HUSH); await J(pg, "W.dgF=(W.dgF||[]);dgAct('%s');1" % door); await pg.wait_for_timeout(1300)
@@ -181,12 +181,14 @@ async def main():
                 ok('door %s from %s leads to %s' % (door, cur, k), got == 'sr_' + k, got); cur = k
             st = await J(pg, "JSON.stringify({foes:(W.dgF||[]).length, land:[Math.round(W.ryo.x),Math.round(W.ryo.y)], okAt:okAt(W.ryo.x,W.ryo.y)})")
             if k not in fps_rooms:
-                ok('%s: roaming possessed students (%d) and a walkable landing' % (k, st['foes']), st['foes'] >= 1 and st['okAt'], st)
+                ok('%s: possessed students (%d) and a walkable landing' % (k, st['foes']), st['foes'] >= 1 and st['okAt'], st)
+                land = await J(pg, "JSON.stringify((function(){var D=INT[W.inside.id],o=[];D.spots.forEach(function(s){if(s.dr){o.push([s.id,okAt(s.at[0],s.at[1])]);}});return o})())")
+                ok('%s: every door spot stands on the floor' % k, all(x[1] for x in land), land)
                 await J(pg, "W.dgF.forEach(function(f){f.stun=99});1")  # freeze for the photo
                 await shot(pg, '10_room_%s.png' % k); await J(pg, "W.dgF.forEach(function(f){f.stun=0});1")
                 fps_rooms[k] = 1
         # roamers see / chase / touch-fight (existing loop)
-        await room(pg, 'sr_copy'); await J(pg, "(function(){var f=W.dgF[0];W.cool=0;W.ryo.x=f.s.x+20;W.ryo.y=f.s.y;place(W.ryo,0);camera(true);return 1})()")
+        await room(pg, 'sr_print'); await J(pg, "(function(){var f=W.dgF[0];W.cool=0;W.ryo.x=f.s.x+20;W.ryo.y=f.s.y;place(W.ryo,0);camera(true);return 1})()")
         fight = False
         for _ in range(15):
             await pg.wait_for_timeout(300)
@@ -194,33 +196,52 @@ async def main():
         ok('touching a roamer starts a fight (dgFrame)', fight)
         await shot(pg, '11_fight_start.png')
         # resolve the fight as a win through the game's own after-hook, then reload
-        await J(pg, "(function(){try{dgAfter(true,{ctx:{dg:'staff',dgk:W.dgFight&&W.dgFight.key||'scopy0'}})}catch(e){} return 1})()")
+        await J(pg, "(function(){try{dgAfter(true,{ctx:{dg:'staff',dgk:W.dgFight&&W.dgFight.key||'sprint0'}})}catch(e){} return 1})()")
         await pg.reload(); await pg.wait_for_timeout(2500); await boot(pg, cont=True); await ev(pg, HUSH)
         down = await J(pg, "JSON.stringify(dgS('staff').f)")
-        await room(pg, 'sr_copy')
-        ok('a beaten roamer stays down (dgS(staff).f)', down.get('scopy0') == 1 and await J(pg, "W.dgF.length") == 0, down)
+        await room(pg, 'sr_print')
+        ok('a beaten roamer stays down (dgS(staff).f)', down.get('sprint0') == 1 and await J(pg, "W.dgF.length") == 0, down)
         # kit
-        await room(pg, 'sr_lock'); await frame(pg, 920, 676, 3)
+        await room(pg, 'sr_ent'); await frame(pg, 918, 440, 3)
         before = await J(pg, "JSON.stringify(Object.assign({}, (typeof herbS==='function'?herbS():SAVE.herbs)||{}))")
         await J(pg, "root.__toasts=[]; if(!root.__tw){root.__tw=1; var __t0=toast; toast=function(t){root.__toasts.push(String(t)); return __t0.apply(this,arguments)};} dgAct('sr_kitS');1"); await pg.wait_for_timeout(500)
         k1 = await J(pg, "JSON.stringify({kit:dgS('staff').kit, mats:Object.assign({}, (typeof herbS==='function'?herbS():SAVE.herbs)||{})})")
-        ok('locker room first-aid kit gives gauze + tape (mat float, no card), then empties', (k1['mats'].get('gauze', 0) - before.get('gauze', 0)) == 1 and (k1['mats'].get('tape', 0) - before.get('tape', 0)) == 1 and k1['kit'].get('sr_kitS') == [], {'before': before, **k1})
+        ok('staff entrance first-aid kit gives gauze + tape (mat float, no card), then empties', (k1['mats'].get('gauze', 0) - before.get('gauze', 0)) == 1 and (k1['mats'].get('tape', 0) - before.get('tape', 0)) == 1 and k1['kit'].get('sr_kitS') == [], {'before': before, **k1})
         tags = await J(pg, "JSON.stringify(W.tagL.map(function(t){return t.key}))")
         ok('emptied kit tag goes away', not any('kitS' in t for t in tags), tags)
-        # the box
-        await room(pg, 'sr_office'); await J(pg, "W.dgF.forEach(function(f){f.stun=99});1"); await frame(pg, 920, 706, 3)
-        await shot(pg, '12_office_box_handheld.png')
+        ok('kit message shows in Ch1 (keep-list) as "Staff first-aid kit: ..."', any(t.startswith('Staff first-aid kit:') for t in await J(pg, "JSON.stringify(root.__toasts)")) and 'Staff first-aid kit' in await J(pg, "(document.getElementById('wtoast')||{}).textContent||''"), await J(pg, "JSON.stringify(root.__toasts)"))
+        # the box (sun1-faculty): a note pointing to the Print Room; the handheld is in the paper cabinet there
+        await room(pg, 'sr_staff'); await J(pg, "W.dgF.forEach(function(f){f.stun=99});1"); await frame(pg, 930, 310, 3)
         tags = await J(pg, "JSON.stringify(W.tagL.map(function(t){return t.key+'|'+t.lab}))")
-        ok('faculty office box shows "Search" while the handheld is there', 'sr_office:sr_cbox|Search' in tags, tags)
-        await J(pg, "dgAct('sr_cbox');1"); d, seen = await advance(pg)
+        ok('Staff Room confiscation box shows "Search" before the clue', 'sr_staff:sr_cbox|Search' in tags, tags)
+        await J(pg, "root.__toasts=[];W.dgF[0].st='chase';dgAct('sr_cbox');1"); await pg.wait_for_timeout(400)
+        ch = await J(pg, "JSON.stringify({clue:SAVE.hh.clue||0,t:root.__toasts,vis:(document.getElementById('wtoast')||{}).textContent})")
+        ok('box blocked while chased ("Not with them on you." shows in Ch1)', not ch['clue'] and 'Not with them on you.' in ch['t'] and 'Not with them' in (ch['vis'] or ''), ch)
+        await J(pg, "W.dgF.forEach(function(f){f.st='walk';f.wait=1e9});W.dlg=false;1")
+        await J(pg, "dgAct('sr_cbox');1"); await pg.wait_for_timeout(500); await shot(pg, '12_staff_box_note.png'); d, seen = await advance(pg)
         h = await J(pg, "JSON.stringify(SAVE.hh)")
-        ok('box gives the Kitsune BOY (own=1), no "Sota said play him" line', h.get('own') == 1 and not any('play him' in x for x in seen), seen)
+        ok('box gives the note pointing to the Print Room paper cabinet (clue=1, not own yet)', h.get('clue') == 1 and not h.get('own') and any('Print Room paper cabinet' in x for x in seen), seen)
+        det = await J(pg, "JSON.stringify({d:questDetail('hh_q'), pins:questTargets(true).filter(function(t){return t.qid==='hh_q'})})")
+        ok('Journal: step 3 (box) done, step 4 "Print Room paper cabinet" next; pin still on the annex', det['d']['steps'][2][1] and not det['d']['steps'][3][1] and 'Print Room' in det['d']['prog'] and det['pins'] and det['pins'][0]['lab'] == 'Staff Room', det)
+        await J(pg, "W.tagSig='force';tagsBuild();1"); tags = await J(pg, "JSON.stringify(W.tagL.map(function(t){return t.key+'|'+t.lab}))")
+        ok('after the note the box is a Look', 'sr_staff:sr_cbox|Look' in tags, tags)
+        await room(pg, 'sr_print'); await J(pg, "W.dgF.forEach(function(f){f.stun=99;f.st='walk';f.wait=1e9});1"); await frame(pg, 516, 432, 3)
+        await shot(pg, '12b_print_cabinet_handheld.png')
+        tags = await J(pg, "JSON.stringify(W.tagL.map(function(t){return t.key+'|'+t.lab}))")
+        ok('Print Room paper cabinet shows "Search" with the handheld on it', 'sr_print:sr_pcab|Search' in tags and await J(pg, "!!document.querySelector('.hhboy')"), tags)
+        await J(pg, "root.__toasts=[];dgAct('sr_pcab');1"); d, seen = await advance(pg); await pg.wait_for_timeout(300)
+        h = await J(pg, "JSON.stringify(SAVE.hh)")
+        ok('cabinet gives the Kitsune BOY (own=1), no "Sota said play him" line', h.get('own') == 1 and not any('play him' in x for x in seen) and any('KITSUNE BOY' in x for x in seen), seen)
+        ok('"Got: Kitsune BOY handheld" shows in Ch1', 'Got: Kitsune BOY' in (await J(pg, "(document.getElementById('wtoast')||{}).textContent||''")), await J(pg, "JSON.stringify(root.__toasts)"))
         ok('no Handheld menu / rings yet (taught=0)', not h.get('taught'), h)
         det = await J(pg, "JSON.stringify({d:questDetail('hh_q'), pins:questTargets(true).filter(function(t){return t.qid==='hh_q'})})")
-        ok('Journal at step 4 "Bring the handheld back to Sota"; pin moves to the nurse side', det['d']['steps'][2][1] and not det['d']['steps'][3][1] and det['pins'] and det['pins'][0]['lab'] == 'Sota', det)
-        await J(pg, "dgAct('exit2');1"); await pg.wait_for_timeout(1400)
+        ok('Journal at step 5 "Bring the handheld back to Sota"; pin moves to the nurse side', det['d']['steps'][3][1] and not det['d']['steps'][4][1] and det['pins'] and det['pins'][0]['lab'] == 'Sota', det)
+        await room(pg, 'sr_staff'); await J(pg, "dgAct('exit2');1"); await pg.wait_for_timeout(1400)
         pos = await J(pg, "JSON.stringify({in:W.inside&&W.inside.id,x:Math.round(W.ryo.x),y:Math.round(W.ryo.y)})")
-        ok('office north door leads back out onto Staff Walk (north side)', pos['in'] is None and abs(pos['x'] - 2340) < 40 and abs(pos['y'] - 1950) < 40, pos)
+        ok('Staff Room back door leads out onto Staff Walk (north side)', pos['in'] is None and abs(pos['x'] - 2340) < 40 and abs(pos['y'] - 1950) < 40, pos)
+        await room(pg, 'sr_ent'); await J(pg, "dgAct('exit');1"); await pg.wait_for_timeout(1400)
+        pos = await J(pg, "JSON.stringify({in:W.inside&&W.inside.id,x:Math.round(W.ryo.x),y:Math.round(W.ryo.y)})")
+        ok('Staff Entrance exit leads out onto Staff Walk (west side)', pos['in'] is None and abs(pos['x'] - 2040) < 40 and abs(pos['y'] - 2220) < 40, pos)
         # Rin still chat only
         await room(pg, 'c1a'); s = await J(pg, HHSNAP)
         ok('holding the handheld but not taught: Rin still has no ring', all(not t['ring'] for t in s['tags']), s)
@@ -266,7 +287,7 @@ async def main():
         h = await J(pg, "JSON.stringify(FFF_HH.S())")
         ok('old save (handheld picked up, played Rin/Kaito, never Sota): key+ann granted, taught=0, wins kept', h.get('key') == 1 and h.get('ann') == 1 and not h.get('taught') and h['beat'].get('rin') == 1, h)
         det = await J(pg, "JSON.stringify({a:sideRows('active').map(function(r){return r.id}), d:questDetail('hh_q')})")
-        ok('old save: quest active at "Bring the handheld back to Sota"', 'hh_q' in det['a'] and det['d']['steps'][2][1] and not det['d']['steps'][3][1], det['d'].get('prog'))
+        ok('old save: quest active at "Bring the handheld back to Sota"', 'hh_q' in det['a'] and det['d']['steps'][3][1] and not det['d']['steps'][4][1], det['d'].get('prog'))
         await room(pg, 'c1a'); s = await J(pg, HHSNAP)
         ok('old save: Rin has no ring until Sota teaches', s['hh'] and all(not t['ring'] for t in s['tags']), s)
         menu = await J(pg, "String(phHome())")
@@ -282,13 +303,13 @@ async def main():
         ok('old save that beat Sota: rings on right away', any(t['ring'] for t in s['tags']), s)
         await load_state(pg, ['mb_lib'], "{tip:1,unl:{ryo:1},qs:{},beat:{},bn:[],cheats:{},bp:{},named:{},gl:{}}")
         r, st = await ent(pg, 'staff_w')
-        ok('old save with only the old Sota tip: key granted, door opens', st['in'] == 'sr_hall', st)
+        ok('old save with only the old Sota tip: key granted, door opens', st['in'] == 'sr_ent', st)
 
         # ---------- 7. restore inside the annex ----------
-        await J(pg, "FFF_SR.go('office',[573,600,0]);save();1"); await pg.wait_for_timeout(800)
+        await J(pg, "FFF_SR.go('staff',[773,700,0]);save();1"); await pg.wait_for_timeout(800)
         await pg.reload(); await pg.wait_for_timeout(2500); await boot(pg, cont=True); await ev(pg, HUSH); await pg.wait_for_timeout(600)
         st = await J(pg, "JSON.stringify({in:W.inside&&W.inside.id,foes:(W.dgF||[]).length,ret:W.inRet})")
-        ok('a save inside the annex restores into the same room with its roamers', st['in'] == 'sr_office' and st['foes'] >= 1, st)
+        ok('a save inside the annex restores into the same room with its roamers', st['in'] == 'sr_staff' and st['foes'] >= 1, st)
 
         ok('no page errors', not errs, errs[:5])
         await b.close()

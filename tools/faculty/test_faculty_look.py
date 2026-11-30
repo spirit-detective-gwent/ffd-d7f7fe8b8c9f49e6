@@ -26,9 +26,9 @@ async def main():
         bb = await J(pg, BUB); ok('comment() guard strips markup', bb['line'] == 'Guard check.', bb)
         n = 0
         await J(pg, "(function(){var e0=FFF_UI.ev;root.__evl=[];FFF_UI.ev=function(s){root.__evl.push(String(s));return e0.apply(this,arguments)};return 1})()")
-        order = sorted(G['rooms'].items(), key=lambda kv: any(s[3] == 'box' for s in kv[1]['spots']))  # the box room last (its pickup scene runs on)
+        order = sorted(G['rooms'].items(), key=lambda kv: any(s[3] in ('box', 'stash') for s in kv[1]['spots']))  # the box room last (its pickup scene runs on)
         for k, Rm in order:
-            Rm = dict(Rm); Rm['spots'] = sorted(Rm['spots'], key=lambda s: s[3] == 'box')
+            Rm = dict(Rm); Rm['spots'] = sorted(Rm['spots'], key=lambda s: s[3] in ('box', 'stash'))
             await sr_room(pg, k)
             await J(pg, "(function(){var S=FFF_SR.S();(W.dgF||[]).forEach(function(f){S.f[f.key]=1;f.s.el.remove()});W.dgF=[];return 1})()")  # no roamers in the way of the taps
             for s in Rm['spots']:
@@ -55,7 +55,18 @@ async def main():
                     ok('%s/%s (%s): %s responds (bubble/dialog or its event)' % (k, s[0], how, s[3]), bb['on'] or bb['dlgOn'] or bb['toast'] or hit, {'bb': bb, 'ev': hit[:4], 'blocked': [e for e in evl if 'toast:blocked' in e]})
                 ok('%s/%s: no HTML tags in any bubble' % (k, s[0]), not TAG.search(txt) and '<' not in bb['line'], txt)
                 n += 1
+                for _ in range(14):  # tap through a scene (the box note / the cabinet pickup) so later taps are free
+                    if not (await J(pg, BUB))['dlgOn']: break
+                    await J(pg, "(function(){var d=document.getElementById('wdlg');var b=[...d.querySelectorAll('button')].filter(function(e){return e.offsetParent!==null})[0];if(b)b.click();else d.click();return 1})()"); await pg.wait_for_timeout(380)
                 await J(pg, "try{phClose()}catch(e){};if(typeof commentHide==='function')commentHide();1"); await ev(pg, HUSH)
+        # once the note is read and the handheld taken, the box and the cabinet read as plain Look lines
+        await J(pg, "SAVE.hh.clue=1;SAVE.hh.own=1;save();1")
+        for k, sid in (('staff', 'cbox'), ('print', 'pcab')):
+            Rm = G['rooms'][k]; s = [x for x in Rm['spots'] if x[0] == sid][0]
+            await sr_room(pg, k); await J(pg, "(function(){(W.dgF||[]).forEach(function(f){f.s.el.remove()});W.dgF=[];return 1})()")
+            await put(pg, s[2][0], s[2][1], 3); await J(pg, "dgAct('sr_%s');1" % sid); await pg.wait_for_timeout(500); bb = await J(pg, BUB)
+            ok('%s/%s after: Look line as plain text' % (k, sid), bb['on'] and bb['line'] == LOOK[sid] and not bb['dlgOn'], bb)
+            await J(pg, "if(typeof commentHide==='function')commentHide();1")
         ok('every examinable tapped (%d)' % n, n == sum(len(r['spots']) for r in G['rooms'].values()), n)
         ok('no page errors', not errs, errs[:3])
         await b.close()
