@@ -45,6 +45,7 @@ async def main():
             if s.get('dlg') or s.get('cut') or s.get('scr'):
                 await H.skipall(pg, 2)
             # dismiss any result screen
+            await pg.evaluate("(()=>{var g=document.querySelector('.smres .smr-go');if(g)g.click()})()")
             if s.get('res'): await pg.evaluate("document.getElementById('rMap').click()")
             # lock detection
             if not s.get('live') and not (s.get('busy') or s.get('dlg') or s.get('cut') or s.get('runUp') or s.get('pan') or s.get('paused') or s.get('fading') or s.get('lying') or s.get('scr') or s.get('ig')) :

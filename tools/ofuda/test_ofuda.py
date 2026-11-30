@@ -36,7 +36,7 @@ async def wait_play(pg, secs=40, skip=True):
 async def drive(pg, secs, skip=True):
     for i in range(int(secs * 2)):
         if skip: await adv(pg)
-        r = await pg.evaluate("()=>{var e=document.getElementById('rMap');if(e&&document.getElementById('result').classList.contains('on')&&e.offsetParent){e.click();return 1}return 0}")
+        r = await pg.evaluate("()=>{var g=document.querySelector('.smres .smr-go');if(g){g.click();return 1}var e=document.getElementById('rMap');if(e&&document.getElementById('result').classList.contains('on')&&e.offsetParent){e.click();return 1}return 0}")
         await pg.wait_for_timeout(500)
 async def gfind_count(pg):
     return len([e for e in await H.ev(pg, EVS) if e.startswith('world:gfind:show:ofuda')])

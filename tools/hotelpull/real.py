@@ -11,6 +11,8 @@ async def real_win(g, max_ms=15000):
     while t < max_ms:
         st = await g.ev("({over:!!(typeof VC!=='undefined'&&VC&&VC.over), on:document.getElementById('result').classList.contains('on'), game:document.getElementById('game').classList.contains('on'), w:!!(W&&W.on)})")
         if not st['game'] and not st['on'] and st['w']: return 'world'
+        go = await g.pg.evaluate("()=>{var b=document.querySelector('.smres .smr-go'); if(!b) return null; var r=b.getBoundingClientRect(); return r.width?[r.x+r.width/2,r.y+r.height/2]:null}")  # v6568: Ending B overlay Continue
+        if go: await g.pg.touchscreen.tap(*go)
         if st['on']:
             b = await g.pg.evaluate("()=>{var b=document.getElementById('rMap'); if(!b) return null; var r=b.getBoundingClientRect(); return r.width?[r.x+r.width/2,r.y+r.height/2]:null}")
             if b: await g.pg.touchscreen.tap(*b)
