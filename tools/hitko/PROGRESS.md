@@ -29,3 +29,8 @@ Base: sun1-int 333002b. Review evidence: /workspace/hitrev/ (strips, slow-mo, RE
 - capture: old vs new measured fin:in->fin:hit 1100 -> 1600 ms (sub-boss), huge 2253 -> 2416 ms.
 - video: /workspace/sun1/shots/hitko/timing_lastkill_vs_overkill.mp4 (tools: /workspace/sun1/hitko-timing/{cap,vid}.py)
 - r2 tests (hitko slowmo finhold challengers cheats) -> /workspace/sun1/logs/hitko/r2; perf_lastkill.py old vs new -> /workspace/sun1/hitko-timing/perf.log
+- r2 DONE: hitko 17/17, slowmo 115/115 (incl. 6 new last-kill hold checks: 1000/1604/1600/1003/1603/1600 ms; huge 2404 ms), finhold 5/5, challengers 30/30,
+  cheats 94/94 (first try hit a Page.reload 30 s timeout at check 45, infra; rerun r2b clean).
+- perf_lastkill (4x CPU, 6 interleaved rounds, median) old f31bfe9 -> new: street last kill 30.0 -> 27.4 fps (heat 97.3 -> 98.3%; per-round 25-35 fps, rounds 4-6 equal);
+  sub-boss last kill 33.7 -> 34.3 fps (heat 98.3 -> 100.6%). Within noise, heat < +5. Raw: /workspace/sun1/hitko-timing/perf.log
+- Disk: capture frames + old index copy removed.
