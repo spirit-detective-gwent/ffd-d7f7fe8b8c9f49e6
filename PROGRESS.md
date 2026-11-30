@@ -1,3 +1,23 @@
+# sun1-int PROGRESS (GGD-172 overnight merged TEST build, v6.5.69; never push / publish)
+Worktree /workspace/sun1/int, branch sun1-int off live a9f63ee (v6.5.68). Logs /workspace/sun1/logs/int*, shots /workspace/sun1/shots/int/.
+Resume: read this section; suite claims/ok files live in the log dirs (run_full.sh skips *.ok jobs).
+
+## Merge (all --no-ff, in order)
+1. sun1-bugfix 6528876 -> 62a26cd (clean)
+2. sun1-overkill 12fe2bd -> eaf0e12 (conflict: root PROGRESS.md only, kept both sides)
+3. sun1-lotus 2fb1dfb -> 8bc140c (clean)
+4. sun1-challines f295241 -> 569c126 (clean)
+5. sun1-kboy 86461fb -> 44cc314 (clean)
+6. sun1-faculty d7e2950 -> e6aba3e (conflict: root PROGRESS.md only, kept both sides)
+- Check: every line each branch added to index.html (vs a9f63ee) is present in the merged index.html (bugfix 216, overkill 31, lotus 10, challines 13, kboy 162, faculty 129; 0 missing).
+- Source sync (index.html untouched): challines and lotus edited index.html only, so a re-run of tools/hh/inject.py (or tools/staffroom/inject.py, which calls it) would have dropped
+  Ch1 challenger lines (HH_C1L, hhC1Line, NM.glitch, hhAfter push, FFF_HH export) and the lotus mirror/recolour-only code. Ported both into tools/hh/hh.js and tools/s2/s2arc_fight.js.
+  Now tools/slowmo/inject.py and tools/staffroom/inject.py (-> hh/inject.py) are byte-identical on the merged tree. tools/challengers/inject.py only moves the CHAL block
+  to right after HH_END (before SR_BEGIN); content identical; pre-existing order, left as is.
+- Bump once: FFF_BUILD v6569, title .vtag + #ver "v6.5.69". HANDOFF entry added.
+
+## Status log
+
 # sun1-bugfix PROGRESS (Sunday-list batch 1 test build; no bump, no push)
 Worktree /workspace/sun1/bugfix, branch sun1-bugfix off origin/main a9f63ee (v6.5.68 live). Live reference worktree /workspace/sun1/live (detached a9f63ee).
 Earlier, unrelated job logs that used to be in this file are in git: `git show a9f63ee:PROGRESS.md`.

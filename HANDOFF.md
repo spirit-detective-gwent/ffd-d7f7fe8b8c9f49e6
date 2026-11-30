@@ -11,6 +11,21 @@ Full rules, story and process: see the handoff doc Ernest shared (FoxFireFist_Ha
 
 ## Log (newest first)
 
+### 2026-11-30 — executor (Grok Bot) — v6.5.69 — unpublished TEST build (sun1-int)
+
+Versions: `window.FFF_BUILD="v6569"`, title `.vtag` "v6.5.69", `#ver` text "v6.5.69". Branch `sun1-int` off live `a9f63ee` (v6.5.68). Not pushed. Not published.
+
+Merged (all `--no-ff`, in order):
+- sun1-bugfix 6528876 (GGD-173 f1b9eae restores: Wagashi kanban/noren, Kaji/Sada fight chars, Izakaya regulars, lookout entry + BOAT_DOOR lip, Masa shutter whenFree, Hase stock after Kampo, clinic pin fallback + extras; GGD-167 herbgrow restore + garden hints in the comment bubble; GGD-164 Coin Laundry door draw order; GGD-155 Kaneda's corridor defeat line once, after his own fight; tools/sun1 suite runners).
+- sun1-overkill 12fe2bd (overkill +3/+5 KOs add 2/4 rating points, cap 6, one grade step; Overkill line on the scorecard; one win gong (result overlay's second gong dropped); slow-mo small 1.0 s @0.5x + 0.26 s ease, huge 1.8 s @0.25x + 0.42 s ease, cooldowns from the end; `tools/slowmo/sm.js`).
+- sun1-lotus 2fb1dfb (challengers fight as the selectable fighter; HH.look may only recolour; mirror matches swap the CPU trim (`MIRROR` in S2ARCFIGHT); challenger decks/bios name Masque/Ironclad/Long Fang).
+- sun1-challines f295241 (each Ch1 challenger says one line after a handheld match: `HH_C1L`, `hhC1Line`, pushed first in `hhAfter`; `NM.glitch` = Kōno "Glitch").
+- sun1-kboy 86461fb (Kitsune Boy: Shut off switch, START pause / SELECT controls, A/B result, warm Again, boot, press-in, speaker filter, desk hints, mini screen; tools/hh/hh.js + hh.css, s2arc.js).
+- sun1-faculty d7e2950 (Staff Room look lines plain text, comment() strips markup; 4-room annex with variable-size painted rooms (Principal / Entrance / Staff Room / Print Room labels), note -> Print Room stash, enemy first-notice lines, phone ring waits out the key toast, chair kid walks round the desk; 7 additions: VP desk phone + second-visit line, Print Room pin, paper trail, Aoi line in the Principal's office, copier tournament flyer, rummager yen drop, fight-start lines; tools/staffroom/sr.js).
+
+Merge notes: only root PROGRESS.md conflicts (kept both). challines + lotus edits were index.html-only; ported into tools/hh/hh.js and tools/s2/s2arc_fight.js so hh/staffroom injectors are byte-identical on this tree.
+Tests, heat/fps and the Ch1 -> Neon Game Center playthrough: see PROGRESS.md (sun1-int section).
+
 ### 2026-11-29 — executor (Grok Bot) — v6.5.68 — unpublished (v6568-int)
 
 Versions: `window.FFF_BUILD="v6568"`, title `.vtag` "v6.5.68", `#ver` text "v6.5.68". Branch `v6568-int` off live `5a2a5ab` (v6.5.67). Not pushed. Not published.

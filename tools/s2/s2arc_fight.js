@@ -38,6 +38,8 @@
   var SUDESC = { fox: 'RUSH', storm: 'WHIRLWIND', press: 'GRAB', honor: 'COUNTER', shutter: 'DROP', comet: 'UPPERCUT', rush: 'RUSH', drop: 'DROP' };
   /* v6568-hhsp: super damage scale per kind (tuned with tools/hhsp/sim_specials.js so each challenger's win rates stay where they were) */
   var SUDM = { fox: 1, storm: 1, press: 0.8, honor: 1, shutter: 1, comet: 1 };
+  /* sun1-lotus: mirror-match accent colours for the CPU side (same outfit, hair and body; only the trim / accent swaps) */
+  var MIRROR = { ryo: { top2: '#1e48a0', trim: '#2a5ad0' }, aoi: { trim: '#e04a8a' }, goda: { trim: '#ff9a3a' }, nails: { trim: '#2aa86a' }, masa: { trim: '#c84a4a' }, jin: { trim: '#c82028' } };
   /* v6568-hhsp: the supers land far more often than the old shared rush did, so the bar fills slower (meter gain x k): about one SUPER per fighter per round */
   /* v6568-hhsp: CPU tuning. aiSp: SPECIAL use grows from lv0 to lv (reactive use from rl0), w = per fighter weight; poh = share of Ironclad's poise taken off
      hitstun; arc = special-use scale in the arcade cabinet ladder (AI level = stage there); lo = per fighter AI level offset when the CPU faces YOU (not CPU vs CPU), tuned by tools/hhsp/tune_ch1.js so each Chapter 1 challenger plays like live */
@@ -405,7 +407,12 @@
     function boost(F, k, h, sp) { var c = {}, q0; for (q0 in F.c) c[q0] = F.c[q0]; c.hp = Math.round(c.hp * (h || 1)); c.spd = Math.round(c.spd * (sp || 1)); F.c = c; F.hp = F.max = c.hp; F.dk = k || 1; } /* v6566-handheld: a fighter's stars */
     function perks(F, st) { var pk = F.pk = perkOf(F.id, st); if (pk.hp || pk.sp) { var c = F.c; c.hp = Math.round(c.hp * (1 + pk.hp)); c.spd = Math.round(c.spd * (1 + pk.sp)); F.hp = F.max = c.hp; } }
     function setupMatch() { var me = ORDER[sel], foe = lad[G.stage]; P = mk(me, 110, 1, false); E = mk(foe, 252, -1, true);
-      if (HH && HH.look) { var lk = {}, ck; for (ck in E.c) lk[ck] = E.c[ck]; for (ck in HH.look) lk[ck] = HH.look[ck]; E.c = lk; } /* v6568-challengers: a handheld challenger's own fighter look (colours + hair + outfit only; name and stats stay the fighter's) */
+      if (HH && (HH.look || P.id === E.id)) { var lk = {}, ck, lv; for (ck in E.c) lk[ck] = E.c[ck];
+        if (HH.look) for (ck in HH.look) { lv = HH.look[ck]; if (typeof lv === 'string' && /^#[0-9a-f]{3,8}$/i.test(lv) && typeof E.c[ck] === 'string' && E.c[ck].charAt(0) === '#') lk[ck] = lv; }
+        if (P.id === E.id && MIRROR[E.id]) for (ck in MIRROR[E.id]) lk[ck] = MIRROR[E.id][ck]; E.c = lk; }
+      /* sun1-lotus (Erik t992u): a challenger fights as the SAME fighter you can pick. HH.look may only recolour existing colour fields: style / hd / shape
+         are never overridden (the old challenger looks named outfits + hair the hhsp redraw no longer has, so every Ch1 challenger drew bald in a generic body).
+         Mirror match (Yuto, or your pick = their fighter): the CPU side wears its MIRROR accent colours so you can tell the two apart. */
       if (HH) { boost(P, HH.pk, HH.ph, HH.ps); boost(E, HH.ek, HH.eh, HH.es); P.dbl = String(HH.dbl || '').indexOf('p') >= 0; E.dbl = String(HH.dbl || '').indexOf('e') >= 0;
         perks(P, HH.pst || 1); perks(E, HH.est || 1); } /* v6568-hhsp: star perks (arcade cabinet: none) */
       var mst = HH ? ((HH.pst || 1) + (HH.est || 1)) / 2 : 1; P.mu = muOf(P.id, E.id, mst); E.mu = muOf(E.id, P.id, mst);
