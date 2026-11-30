@@ -51,3 +51,6 @@
 .smr-r .smr-bl{width:100%;padding-left:96px}
 .smres .r-uncommon{color:#7dffa1}.smres .r-rare{color:#4fc3ff}.smres .r-epic{color:#c77dff}.smres .r-legendary{color:#ffcf40}
 .smr-go{margin-top:24px;align-self:flex-start;min-height:48px;min-width:170px;padding:0 22px;border:0;border-radius:10px;background:#ffcf40;color:#1a0c00;font:400 22px/48px "Bangers","Arial Black",Impact,system-ui;letter-spacing:2px;box-shadow:3px 3px 0 #000;cursor:pointer}
+/* v6.5.69: the overkill rating line (scorecard + overlay) */
+#rSub .gline.gok{font-size:calc(15px * var(--ts, 1));opacity:.92}
+.smr-r.smr-ok em{color:#ffd27a}

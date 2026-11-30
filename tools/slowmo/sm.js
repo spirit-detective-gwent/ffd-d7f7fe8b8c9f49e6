@@ -255,7 +255,7 @@
       [].slice.call(vl.children).forEach(function (b) { var t = txt(b); if (!t) return;
         var u = b.querySelector('u.vn');
         if (u) { var note = t.replace(/^\+\u00a5\s*\d+\s*yen\s*/, '').replace(/^\u00b7\s*/, ''), n = st && st.drop != null ? st.drop | 0 : +u.textContent || 0; /* what the fight really paid (the scorecard shows the foe count when it paid nothing) */ if (n > 0 || note) rows.push({ k: 'yen', n: n, note: note }); return; }
-        if (b.classList.contains('gline')) { if (/^Grade /.test(t) && gr) rows.push({ k: 'grade' }); else rows.push({ k: 'txt', l: 'Bonus', t: t }); return; }
+        if (b.classList.contains('gline')) { if (/^Grade /.test(t) && gr) rows.push({ k: 'grade' }); else if (/^Overkill /.test(t)) rows.push({ k: 'txt', l: 'Overkill', t: t.replace(/^Overkill /, ''), ok: 1 }); else rows.push({ k: 'txt', l: 'Bonus', t: t }); return; }
         if (cid && CARDS[cid]) { rows.push({ k: 'card', c: CARDS[cid] }); return; }
         var m;
         if ((m = /^NEW SIGNATURE: (.+)$/.exec(t))) rows.push({ k: 'txt', l: 'Signature', t: m[1], big: 1 });
@@ -276,7 +276,7 @@
           else if (r.k === 'grade') h += '<div class="smr-r" data-k="grade"><span>Grade</span><b class="smr-g g' + gr.k + '">' + gr.k + '</b><em>' + esc(gr.w) + (st.gskip ? '' : ' \u00b7 +' + (st.gbonus | 0) + ' yen') + '</em></div>';
           else if (r.k === 'bond') h += '<div class="smr-r smr-bond" data-k="bond" data-i="' + i + '"><span>Bond</span></div>';
           else if (r.k === 'card') h += '<div class="smr-r smr-card" data-k="card"><span>New card</span><b class="r-' + r.c.rarity + '">' + esc(r.c.n) + '</b><em>' + (RAR[r.c.rarity] || '') + '</em></div>';
-          else h += '<div class="smr-r" data-k="txt"><span>' + r.l + '</span>' + (r.big ? '<b class="smr-sm">' + esc(r.t) + '</b>' : '<em>' + esc(r.t) + '</em>') + '</div>'; });
+          else h += '<div class="smr-r' + (r.ok ? ' smr-ok' : '') + '" data-k="' + (r.ok ? 'ok' : 'txt') + '"><span>' + r.l + '</span>' + (r.big ? '<b class="smr-sm">' + esc(r.t) + '</b>' : '<em>' + esc(r.t) + '</em>') + '</div>'; });
         h += '</div><button type="button" class="smr-go">Continue \u25b8</button>';
         ov.innerHTML = h;
         /* the Bond row is the scorecard's own XP bar (level-up fill and all), moved over */
