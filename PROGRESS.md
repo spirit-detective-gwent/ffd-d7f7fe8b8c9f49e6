@@ -148,3 +148,12 @@ Branch v6568-slowmo off v6567-rc 5a2a5ab. Worktree /workspace/v6568/slowmo. Mock
 - suites2 on 53e9732, all green: markers 41/41, comp_test ALL PASS, bond_test 124/124, enemyid 133/133, ngp 104/104 (rerun on port 56871), sb_first/sb_gouki ERRS [].
   - battle_perf: 60.0 vs 59.8 fps at 1x; 4x heat 74.3 vs 69.3 (+5.0, within the gate; earlier pairs gave +3.6/−3.6/−1.2, so noise).
 - Done. Not bumped, pushed, published or merged.
+- run 22:43 EST: test_slowmo RESULT 107/107 passed | FAILS: 
+- run 22:46 EST: test_overkill_rating (repeat) RESULT 22/22 passed
+- run 22:47 EST: perf on 4x HEAT 33.7 PERF {"fps": 57.7, "low1": 16.3, "frames": 2250, "worst_ms": 100.1} idle SEG vc:step:grade 25004ms fps 59.5 max 100 n>34 3
+- run 22:48 EST: perf on2 4x HEAT 51.5 PERF {"fps": 45.0, "low1": 8.2, "frames": 1836, "worst_ms": 266.7} idle SEG vc:step:grade 27780ms fps 47.0 max 267 n>34 32
+- run 22:48 EST: perf off 4x HEAT 23.6 PERF {"fps": 59.3, "low1": 26.4, "frames": 2296, "worst_ms": 100} idle SEG vc:step:out 23969ms fps 59.7 max 83 n>34 2
+- run 22:49 EST: perf on 1x HEAT 22.9 PERF {"fps": 59.2, "low1": 30.0, "frames": 2261, "worst_ms": 33.4}
+- run 22:51 EST: battle_perf COMPARE {"new_fps_1x": 59.5, "live_fps_1x": 60.0, "new_heat_4x": 60.6, "live_heat_4x": 55.8, "heat_delta": 4.8, "new_heap": 60.3, "new_heap2": 61.0, "fps_ok": true, "heat_ok": true, "mem_flat": true, "inGame_new": true}
+- run 22:51 EST: DONE
+- 22:55 EST: extra perf on 4x: 57.4 fps, HEAT 34.3, idle overlay 59.2. The run marked "on2" (45.0) was slow from its very first segment (46 fps before any effect), so it's box noise. Done: no bump, no push.
