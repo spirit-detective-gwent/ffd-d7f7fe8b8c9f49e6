@@ -17,6 +17,10 @@ Resume: read this section; suite claims/ok files live in the log dirs (run_full.
 - Bump once: FFF_BUILD v6569, title .vtag + #ver "v6.5.69". HANDOFF entry added.
 
 ## Status log
+- 03:28 ET suites launched (detached): run_full.sh fwd (pid 2723816) + rev (2723956) lanes -> /workspace/sun1/logs/int (ATAG=sun1int);
+  tools/sun1/run_int_extra.sh (2723957) -> /workspace/sun1/logs/int_x (kboy, challines, faculty_added/look, sr_migrate, rooms, challenger_looks, winsound, okrating, hhicon, hhsp).
+  Resume: re-launch the same commands; finished jobs have .ok, stale .claim dirs of killed jobs must be removed first.
+- Heat/fps: wait for run_heat2.sh (bugfix job) to finish AND load < 3.
 
 # sun1-bugfix PROGRESS (Sunday-list batch 1 test build; no bump, no push)
 Worktree /workspace/sun1/bugfix, branch sun1-bugfix off origin/main a9f63ee (v6.5.68 live). Live reference worktree /workspace/sun1/live (detached a9f63ee).
