@@ -226,4 +226,5 @@ async def main():
         await mobile(p); await desktop(p); await esc_bet(p)
     n = sum(1 for _, c in R if c); print('\n%d/%d passed' % (n, len(R)))
     sys.exit(0 if n == len(R) else 1)
-asyncio.run(main())
+if __name__ == '__main__':
+    asyncio.run(main())
