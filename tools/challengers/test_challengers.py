@@ -52,7 +52,7 @@ async def main():
             await J(pg, "intGo('hall',{at:[1645,400,3]});1"); await pg.wait_for_timeout(1200); await J(pg, HUSH)
         # ---------- fighter looks ----------
         looks = await J(pg, "JSON.stringify(FFF_CHAL.LIST.filter(function(c){return c.ch===1}).map(function(c){return FFF_CHAL.look(c.id)}))")
-        ok('every Ch1 challenger has their own handheld fighter look (all different)', all(looks) and len({json.dumps(l, sort_keys=True) for l in looks}) == 6)
+        ok('every Ch1 challenger fights as the selectable fighter (no own look; sun1-lotus, Erik t992u)', len(looks) == 6 and not any(looks), looks)
         # ---------- codex tab ----------
         await J(pg, "SAVE.hh.beat={};SAVE.hh.met={};SAVE.hh.tip=0;SAVE.hh.hint=0;1")
         await J(pg, "pause('codex');1"); await pg.wait_for_timeout(700)
@@ -77,7 +77,7 @@ async def main():
         r2 = await pg.evaluate("()=>{var b=[...document.querySelectorAll('#wpause .cxlist button')][2];b.scrollIntoView({block:'center'});var q=b.getBoundingClientRect();return [q.x+q.width/2,q.y+q.height/2]}")
         await pg.touchscreen.tap(*r2); await pg.wait_for_timeout(600)
         art = await J(pg, "document.querySelector('#wpause .cxart').innerText")
-        ok('Kaito article: Print Studio, Razor Rei deck, Beaten 2-1', 'Print Studio' in art and 'Razor Rei' in art and '2\u20131' in art, art[-260:])
+        ok('Kaito article: Print Studio, Masque deck, Beaten 2-1', 'Print Studio' in art and 'Masque' in art and '2\u20131' in art, art[-260:])
         await pg.screenshot(path=f'{SHOTS}/codex_kaito.png')
         await pg.locator('#wpause .cxart').screenshot(path=f'{SHOTS}/codex_kaito_article.png')
         # locked one: silhouette
@@ -91,7 +91,7 @@ async def main():
         r4 = await pg.evaluate("()=>{var b=[...document.querySelectorAll('#wpause .cxlist button')][5];b.scrollIntoView({block:'center'});var q=b.getBoundingClientRect();return [q.x+q.width/2,q.y+q.height/2]}")
         await pg.touchscreen.tap(*r4); await pg.wait_for_timeout(600)
         art = await J(pg, "document.querySelector('#wpause .cxart').innerText")
-        ok('Glitch article: Double Shot cheat + Showers', 'Double Shot' in art and 'Showers' in art and 'Black Comet' in art, art[-300:])
+        ok('Glitch article: Double Shot cheat + Showers', 'Double Shot' in art and 'Showers' in art and 'Long Fang' in art, art[-300:])
         await pg.screenshot(path=f'{SHOTS}/codex_glitch.png')
         await pg.locator('#wpause .cxart').screenshot(path=f'{SHOTS}/codex_glitch_article.png')
         # Ch2
