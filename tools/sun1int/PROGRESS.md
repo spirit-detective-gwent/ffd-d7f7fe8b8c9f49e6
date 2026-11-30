@@ -21,3 +21,4 @@ run_heat_int.sh 2785062 (waits for lanes + run_heat2.sh + load<3) -> logs/int_he
   Kept the guards (harmless, active only while gymBossBusy/gkCine/gkLock, or in the already-safe Neon Game Center rooms):
   finHold() -> dgFrame `can` false; fight() refuses dg roamer fights during Gouki's finale (restores the hidden pack sprites, ev world:fin:hold).
   tools/sun1int/test_finhold.py 5/5 on int (live: no finHold -> errors at check 2). Final code a19f805: ngpgouki 23/23 twice.
+- final code a19f805: test_staffroom 81/81, test_faculty_added 18/18, ngpgouki 23/23 x2 (/tmp/ngpL_int_{1,2}.log). Resuming run_heat_int (kill -CONT) on a19f805; perf_world + perf_nurse were on e522d51 -> perf_world rerun on final code after the runner ends.
