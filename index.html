@@ -9865,7 +9865,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
         [].slice.call(ov.querySelectorAll('.smr-bond')).forEach(function (d) { var src = R0.rows[+d.dataset.i].el, cl = src.cloneNode(true); cl.classList.add('in'); d.appendChild(cl); d._row = cl; });
         document.body.appendChild(ov); var gg = $('#game'); shade(); gg.classList.remove('smdim'); gg.classList.add('smfrz');
         spot.forEach(function (id) { (root.FFF_SPOTTED = root.FFF_SPOTTED || {})[id] = 1; }); /* the map won't show the won card again (as the spotlight did) */
-        requestAnimationFrame(function () { ov.classList.add('on'); }); setTimeout(function () { if (ov.isConnected && !ov.classList.contains('out')) SM.hold(); }, 450); AU.play('gong', { gain: 0.5, rate: 1.3 });
+        requestAnimationFrame(function () { ov.classList.add('on'); }); setTimeout(function () { if (ov.isConnected && !ov.classList.contains('out')) SM.hold(); }, 450); /* no gong here: the grade slam already rang it (Erik t982u: one win sound) */
         var rows = [].slice.call(ov.querySelectorAll('.smr-r')), ts = [], fills = [], over = false, ended = false;
         function end() { if (ended) return; ended = true; done(); }
         rows.forEach(function (r0, j) { ts.push(setTimeout(function () { if (over) return; r0.classList.add('in'); AU.play('place', { gain: 0.5, rate: 1 + j * 0.06 });
