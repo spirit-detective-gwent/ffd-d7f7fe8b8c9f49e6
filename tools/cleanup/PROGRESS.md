@@ -9,7 +9,7 @@ Disk before: /dev/vdb 125G, 61G used, 58G avail (/workspace du 53G).
 - [ ] 4 HANDOFF 'Disk and folder layout' section
 
 ## Log
-- 18:05 EST: fff-testenv built: live = detached worktree @111a667; ext = code-only copies (hhtools, BANTER.md, perf_hh, alleycat/tools, ngptracker/tools, rc6565/h, v6560 portraits verify_wired, c2intro e2e, ambsafe p2, v6564-jin, ffd-idle-notes(no, see note), sh.py from sun1/okrun). Backup tgz in cleanup-notes.
+- 18:05 EST: fff-testenv built: live = detached worktree @111a667; ext = code-only copies (hhtools, BANTER.md, perf_hh, alleycat/tools, ngptracker/tools, rc6565/h, v6560 portraits verify_wired, c2intro e2e, ambsafe p2, v6564-jin, ffd-idle-notes, sh.py from sun1/okrun). Backup tgz in cleanup-notes.
 - repoint.py rewrote 671 refs in 283 tool files (ac9f748); repoint_cardsets.py: cardsets/redraw game tree = $FFD or repo.
 - Known gap: run_full j25 markers -> ext/markers/check_markers.py does not exist; the v6567/v6568 copies were deleted in the morning cleanup and no other copy exists (pre-existing break).
 - smoke pre-deletion running detached: pid in /workspace/fff-testenv/out/smoke/pre.pid, logs out/smoke/pre/.
