@@ -146,3 +146,8 @@ Shots /workspace/sun1/shots/faculty/. Tools tools/faculty/.
 ## Log
 - 04:40 worktree made. Root cause found: sr.js srAct passes scene-style '<p class="dim">..</p>' to comment(), whose showLine sets
   lineEl.textContent (text-only) -> tags show literally. Only call site in the game that passes literal HTML to comment().
+- 04:50 38f59bb fix: sr.js look lines -> comment([['ryo', t]]) (plain text); showLine strips any markup (guard for the text-only bubble).
+  inject.py re-run, idempotent (cmp OK). Static guards: premark/v67/turn/nodroppop ok.
+- tools/faculty/test_faculty_look.py: base a9f63ee 18/39 (all 10 look lines show <p class="dim">), branch 38/39 (guard check ordering, fixed -> rerun).
+  Before/after: /workspace/sun1/shots/faculty/handouts_before_after.png
+- walk2.py (audit) running -> /workspace/sun1/shots/faculty/walk
