@@ -25,3 +25,10 @@ Worktree /workspace/v6568/int, branch v6568-int off live 5a2a5ab. Logs /workspac
 - feb58c2 ngp_test.py: NGP_PORT env (8977 held by a foreign process at times).
 ## Phase 3
 - runner tools/int6568/run_full.sh (resumable via .ok) -> /workspace/v6568/int_logs/full/summary.log. Heat first, then feature suites, then the v6567 full list.
+- herbgrow restore (steering 19:02, then CANCELLED by Erik 19:07 -> Sunday list): ported 02f8832's S2GARDEN block into tools/s2/s2garden.js + build.py re-inject
+  (only S2GARDEN changed; all other injectors stable; hookJobCycle x4; test_herbgrow 22/22 in a side worktree). Kept on local branch herbgrow-restore @ b195879.
+  On v6568-int: b195879 then reverted by 1aa1cb3 (tree == 2d780ff; no int suite ran on b195879, nothing to re-run).
+- f1b9eae audit (tools/int6568/f1b9eae_dropped.tsv: block, pre-line, best-similarity, text): beyond herbgrow it also dropped, still missing in int and in no tools/ source:
+  S2P Wagashi carved kanban + CHIYO + plum noren (v6.5.67 t641u); S2P3 s2LtFoe (Kaji/Sada battle chars, swirl-freeze fix) + lookout c2Enter('boat');
+  S2P5 go()->whenFree(startShutterFight) (Masa intro loop fix); S2MENUS Hase medical stock off after Kampo lesson (= the 'known' healstyle 2 fails);
+  S2P6 c2QT S2-phase pin fallback (cq2_s2_* 'Clinic' pin fix), Izakaya Tanuki 7 regulars (izp_*, t774u); FFF_SK syncPostN (intended per f1b9eae msg).

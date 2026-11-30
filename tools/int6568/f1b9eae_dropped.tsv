@@ -1,0 +1,54 @@
+None	7423	0.84	$('#btnAct').onclick = tapAct; $('#btnDisc').onclick = tapDisc; if ($('#btnFree')) $('#btnFree').onclick = function (e) { if (e && e.stopPropagation) e.stopPropagation(); freeSwap(); }; $('#btnRun').a
+S2P	43998	0.27	/* v6.5.67 (Erik t641u): a small carved wooden kanban, not the wide cream board (the loud LUCKY 7 sign moved to its own front next door) */
+S2P	43999	0.00	R(g, 118, 21, 164, 33, '#6b4426', INK, 3);
+S2P	44000	0.82	g.fillStyle = '#8a5a34'; g.fillRect(121, 24, 158, 3);
+S2P	44001	0.77	g.fillStyle = 'rgba(0,0,0,.2)'; for (var gy = 31; gy < 52; gy += 6) g.fillRect(122, gy, 156, 1.5);
+S2P	44002	0.35	ellipse(g, 126, 37, 2.5, 2.5, '#d8b070', INK, 1); ellipse(g, 274, 37, 2.5, 2.5, '#d8b070', INK, 1);
+S2P	44003	0.00	txt(g, '\u548c\u83d3\u5b50', 172, 38, 18, '#f4e6c6', '900 ');
+S2P	44004	0.00	txt(g, 'CHIYO', 240, 39, 12, '#e8c27a', '900 ');
+S2P	44028	0.33	g.fillStyle = '#5e2442'; /* v6.5.67: one deep plum noren (was pink / white stripes) */
+S2P	44035	0.92	txt(g, '\u4ee3', 231, 86, 20, '#f8ece8', '900 ');
+S2P	44036	0.55	g.fillStyle = 'rgba(248,236,232,.85)'; for (k = 0; k < 3; k++) g.fillRect(152 + k * 33, 108, 26, 2.5); /* white hem line */
+S2	49182	0.07	if (t === 'sawshop') { p = SHOP_AT; lab = 'Sweet shop'; } /* v6566-rc: Compassionate too hears Flip first (journal step 1); the pin used to send it to Chiyo's door at 'open', where the door talk never
+S2	49594	0.74	if (a === 's2_e_waga') { WAGA_DOOR.out = WAGA_N_OUT.slice(); doorTalk(); return true; }
+S2	49640	0.97	c2Frame = function (dt) { fr0.apply(this, arguments); try { if (on()) { placeDoor(); placeSouth(); flowTick(); } } catch (e) { if (!S2.ferr) { S2.ferr = 1; ev('world:s2:err:frame:' + (e && e.message))
+S2	49644	0.97	c2Pop = function () { pop0.apply(this, arguments); try { if (on()) { chainRepair(); crewSync(); flipPop(); suppressX3Loop(); placeDoor(); placeSouth(); chiyoPop(); if (room() === 'waga') paintRoom(); 
+S2P2	49912	0.94	INT.c2_town.spots.push({ id: 's2_e_mshop', r: [4020, 3150, 4190, 3322], at: SHOP_DOOR.at, face: 3, lab: 'Enter' }); /* v6.5.66: the doors are on the building wall now; tap the shopfront (generous rect
+S2P2	49915	0.76	if (typeof TRANS !== 'undefined') { TRANS.s2_to_lobby = 1; TRANS.s2_to_shop = 1; }
+S2P2	50062	0.31	{ at: [4100, 3376], k: 's2_r2', lab: 'SE street' } /* v6.5.66: on the sidewalk in front of Hase Repair (3490 was the canal) */
+S2P2	50275	0.70	c2Pop = function () { pop0.apply(this, arguments); try { hookAmb(); if (on()) { chainRepair(); placeDoor(); hookBattle(); popShop(); popLobby(); paintRoom(); /* v6566-rc: always (it drops its canvas o
+S2P3	50289	0.18	/* v6566-rc: Kaji (Funayado lookout) and Sada (quay garage) had no battle character, so newSide crashed on CH.nq_kaji inside the swirl and the world froze (W.on false). Register them on first fight as
+S2P3	50290	0.66	function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.chars ? root.ENGINE.chars() : null; if (!CH || CH[id]) return id; var base = CH.c2_boso || CH.c2_hustler || {};
+S2P3	50291	0.16	CH[id] = Object.assign({}, base, { name: name, title: title, story: 1, hp: (base.hp || 40) + 6, art: (typeof IMG !== 'undefined' && IMG[id + '_fig']) ? id + '_fig' : base.art, fig: (typeof IMG !== 'un
+S2P3	50292	0.24	if (typeof NM !== 'undefined') NM[id] = name; ev('world:s2:ltfoe:' + id); } catch (e) { ev('world:s2:ltfoe:err:' + (e && e.message)); } return id; }
+S2P3	50433	0.24	/* v6566-rc: the boardwalk under the façade is not walkable below y 3600, so the rect now reaches the walkable lip (y 3664+) and 'at'/'out' sit on it; before, no player could ever step into the door *
+S2P3	50434	0.77	var BOAT_DOOR = { r: [4780, 3480, 4880, 3690], at: [4830, 3680], to: 'boat', out: [4830, 3712] };
+S2P3	50577	0.84	try { s2LtFoe('nq_kaji', 'Kaji', 'Funayado lookout'); fight(['nq_kaji', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p3:err:fight:' + (eF && eF.message)); }
+S2P3	50584	0.84	try { s2LtFoe('nq_kaji', 'Kaji', 'Funayado lookout'); fight(['nq_kaji', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p3:err:fight:' + (eF && eF.message)); }
+S2P3	50689	0.32	/* v6566-rc: nothing ever entered the lookout (act0 has no s2_e_boat case) */
+S2P3	50690	0.84	if (!roomOpen()) return true;
+S2P3	50691	0.00	c2Enter('boat');
+S2P3	50741	0.77	c2Pop = function () { pop0.apply(this, arguments); try { if (on()) { chainRepair(); placeDoor(); hookBattle(); popLookout(); popTown(); paintRoom(); /* v6566-rc: always, so the lookout canvas leaves w
+S2P4	50876	0.02	/* v6566-rc: the quay row behind the rail is not walkable (path ends at y 3735), so the walk-in lip reaches the flower strip and 'at'/'out' sit on it */
+S2P4	51045	0.84	try { s2LtFoe('nq_sada', 'Sada', 'Quay garage dispatch'); fight(['nq_sada', 'c2_boso', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p4:err:fight:' + (eF && eF.message)); }
+S2P4	51052	0.84	try { s2LtFoe('nq_sada', 'Sada', 'Quay garage dispatch'); fight(['nq_sada', 'c2_boso', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p4:err:fight:' + (eF && eF.message)); }
+S2P4	51181	0.75	c2Pop = function () { pop0.apply(this, arguments); try { if (on()) { chainRepair(); placeDoor(); hookBattle(); popGarage(); popTown(); paintRoom(); /* v6566-rc: always; the garage canvas used to cover
+S2P5	51716	0.03	function go() { whenFree(startShutterFight); } /* v6566-rc: bossEnt's done fires while the cine still holds W.dlg/W.cut, so busy() swallowed the fight and Masa looped his intro forever */
+S2MENUS	52117	0.27	if (root.FFF_HS && FFF_HS.learned && FFF_HS.learned()) return []; /* v6564-healstyle: medical stock went to the clinic after the Kampo lesson */
+S2P6	53732	0.02	else if (k === 'world:shop:close' && afterMeal) { /* v6566-rc: was '&& P6._ate'; at full HP and SP every bowl/tea reads 'HP full'/'SP full', so a healthy player could never buy and the Ramen (and Izak
+S2P6	53861	0.17	/* v6566-rc: the S2 phase quests (Night Runs .. Jin) open as the active quest (qOpen sets S.qa), but only Wagashi Row hooked c2QT; the rest fell
+S2P6	53862	0.27	* through to c2QT's last-resort 'Clinic' pin (Night Runs pointed at the clinic door). When that fallback fires for one of them, use the
+S2P6	53863	0.33	* phase's own target (the same one Four Corners shows). */
+S2P6	53864	0.28	if (typeof c2QT === 'function') { var qtS2 = c2QT; c2QT = function () { var r = qtS2.apply(this, arguments);
+S2P6	53865	0.00	try { var s = c2S(), M = { cq2_s2_runs: root.FFF_S2P2, cq2_s2_boat: root.FFF_S2P3, cq2_s2_gar: root.FFF_S2P4, cq2_s2_depot: root.FFF_S2P5, cq2_s2_jin: P6 }, PM = s && M[s.qa];
+S2P6	53866	0.04	if (PM && typeof PM.s2Tgt === 'function' && r && r.lab === 'Clinic') { var t = PM.s2Tgt(); if (t && t.x != null) { var rm = t.room || 'town'; return { qid: s.qa, kind: 'main', lab: t.lab, x: t.x, y: t
+S2P6	53966	0.97	whenFree(function () { if (room() !== 'kara') return; lockIn(1); talk(!j.kIn ? VO.karaIn : VO.karaIn2, function () { j.kIn = 1; sv(); lockIn(0); b4Fire(); }); });
+S2P6	54159	0.44	P6.restFull = function () { return restFull(); };
+S2P6	54198	0.41	/* v6.5.68 hotelroom (Erik t781u): the separate blue Rest object at the Kitsune Hotel desk is gone; renting a room is a choice in Ms. Kanda's conversation (FFF_HR.desk) */
+S2P6	54304	0.78	VO.izIn = [['j6_ponta', 'Irasshai! Find a stool. The tables are for my regulars. Don\u2019t stare at them.']];
+S2P6	54314	0.85	var I_CAST = { p: null, pat: {} };
+S2P6	54315	0.11	/* v6.5.68 (Erik t774u): the bar was only Ponta. Seven regulars drink and talk in Izakaya Tanuki: three on the counter stools, four standing at the corners.
+S2P6	54316	0.03	* They reuse the cast's own idle sheets (alias), so the breathing loop is waddle()'s own; they look at you when you pass, tap one to talk, and one of them
+S2P6	54317	0.17	* barks now and then. All of it runs from the c2Frame wrapper below (no timers of its own). They stand clear of Order (640,430), Menu (1000,420), Look (240,800) and the door. */
+S2P6	54319	0.12	{ id: 'izp_old', at: [300, 454], sf: 3, src: 'nq_books', nm: 'Old Regular', x: 300, y: 396, fa: -Math.PI / 2, look: 120, bark: ['Same stool since \u201994.', 'Ponta. One more.'],
+S2P6	54320	0.18	talk: [['izp_old', 'Thirty years on this stool. Ponta\u2019s tare hasn\u2019t changed. Neither have I.'], ['izp_old', 'Order the yakitori, kid. It\u2019s the only honest thing on this strip.']] },
