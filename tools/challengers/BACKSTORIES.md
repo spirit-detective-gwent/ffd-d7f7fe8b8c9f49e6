@@ -21,13 +21,13 @@ Sota’s seatmate and the only person in the Library who never has to raise her 
 ### Fujii Kaito — Print Studio first-year
 Spends every free period in the Print Studio with ink to his elbows and a pencil behind his ear, running zines off the old press and selling them at cost. Ryo and Aoi got him out of a possessed art class, and he never stops telling people how much he owes them. He rushes the handheld in combos, the same way he rushes a deadline.
 
-- Deck: Razor Rei · rushdown combos
+- Deck: Masque · rushdown combos
 - Keys: npc `hc_kaito`, sheets `hc_kaito_*`
 
 ### Taniguchi Haru — Lunch-line first-year
-Works the cafeteria line for free lunches and ties a bandana on to keep his hair out of the miso. A week of skipped meals made him a soft touch for “just one bite” before the Cafeteria went wrong, and he has not skipped a lunch since. He plays Iron Daimyo because slow, heavy and impossible to push around is how he wants to feel.
+Works the cafeteria line for free lunches and ties a bandana on to keep his hair out of the miso. A week of skipped meals made him a soft touch for “just one bite” before the Cafeteria went wrong, and he has not skipped a lunch since. He plays Ironclad because slow, heavy and impossible to push around is how he wants to feel.
 
-- Deck: Iron Daimyo · heavy hits, slow feet
+- Deck: Ironclad · heavy hits, slow feet
 - Keys: npc `hc_haru`, sheets `hc_haru_*`
 
 ### Sakai Yuto — Track team runner
@@ -37,9 +37,9 @@ A runner who keeps walking because standing still lets the hum back in; it found
 - Keys: npc `yuto`, sheets `yuto_*`
 
 ### Kōno “Glitch” — Shady handheld modder
-Nobody is sure what year Kōno is in, or whether “Glitch” is a nickname or a fault. He mods handhelds behind the stall wall in the Storehouse Showers, where the fans are the only sound, and passes the best code down the line. He plays Black Comet and plays dirty, and the cheat he hands over after a loss is his own Double Shot.
+Nobody is sure what year Kōno is in, or whether “Glitch” is a nickname or a fault. He mods handhelds behind the stall wall in the Storehouse Showers, where the fans are the only sound, and passes the best code down the line. He plays Long Fang and plays dirty, and the cheat he hands over after a loss is his own Double Shot.
 
-- Deck: Black Comet · fast, plays dirty · Cheat: Double Shot
+- Deck: Long Fang · fast, plays dirty · Cheat: Double Shot
 - Keys: npc `hc_glitch`, sheets `hc_glitch_*`
 
 ## Chapter 2
@@ -65,25 +65,25 @@ Pink hoodie, teal hair clips, and a firm rule about personal space, at the cabin
 ### Tsukada Gan — Rival · the turtle
 A maroon tracksuit and more patience than anyone at the Game Center. His theory is that the whole game is making the other guy come to you, and he applies it to most things. He has been waiting since before you walked in.
 
-- Deck: Iron Daimyo · turtle
+- Deck: Ironclad · turtle
 - Keys: npc `tn_gan` (art lives on v6568-tourney)
 
 ### Kirishima Ren — Rival · poke and spacing
 Silver beanie, long black coat, violet scarf, and a nightly shift at the cabinet nobody has ever seen end. He plays no-block duels to the last drop and counts each hit like a pulse. Nobody knows when he sleeps.
 
-- Deck: Razor Rei · counter-poke
+- Deck: Masque · counter-poke
 - Keys: npc `tn_ren` (art lives on v6568-tourney)
 
 ### Hanamura Kyōko — Rival · rushdown
 The crowd at the Game Center calls her Queen, and she lets them. Crimson scarf, white shirt, never starts a fight but finishes every one you start. The room goes quiet before she does.
 
-- Deck: Black Comet · rushdown
+- Deck: Long Fang · rushdown
 - Keys: npc `tn_kyoko` (art lives on v6568-tourney)
 
 ### Kurosawa “Rewind” Jun — Semifinal · arcade regular
 A bleached-blond arcade regular in a VHS-violet bomber and a rewind pin he swears is just fashion. The cabinet flickers around him mid-match, and he has been “rewinding” his losses for months. When Ryo and Aoi call it, he laughs, says it takes one to know one, and hands over the trick.
 
-- Deck: Razor Rei · counter-poke · Cheat: Rewind
+- Deck: Masque · counter-poke · Cheat: Rewind
 - Keys: npc `tn_jun`, sheets `tn_junY_*`
 
 ### Arisaka Jō “MAX” — The cheater

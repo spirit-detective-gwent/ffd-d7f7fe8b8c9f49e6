@@ -14,6 +14,7 @@ SRC = (ROOT / 'index.html').read_text(encoding='utf8')
 line = [l for l in SRC.split('\n') if 'var CHAL = [{"id":"sota"' in l][0]
 CHAL, _ = json.JSONDecoder().raw_decode(line[line.index('[{"id"'):])
 ok('static: no Ch1 challenger carries its own fighter look', all('look' not in c or not c['look'] for c in CHAL if c['ch'] == 1))
+ok('static: no challenger deck / bio names a retired fighter (Razor Rei, Iron Daimyo, Black Comet)', not re.search(r'Razor Rei|Iron Daimyo|Black Comet', json.dumps(CHAL)))
 ok('static: tools/challengers/chal.json matches the game data', json.loads((ROOT / 'tools/challengers/chal.json').read_text(encoding='utf8')) == CHAL)
 ok('static: hhPlay still feeds FFF_CHAL.look into the match', "look: o.ch && root.FFF_CHAL ? root.FFF_CHAL.look(o.ch) : null" in SRC)
 ok('static: setupMatch only recolours (style / hd never taken from HH.look)', "typeof E.c[ck] === 'string' && E.c[ck].charAt(0) === '#'" in SRC)
