@@ -365,7 +365,7 @@
   /* hhPlay(o): o = { foe, foeSt, me, title, ch (challenger id or ''), dbl, onEnd(won, quit) } */
   /* sun1-kboy (Erik t997u, all nine approved): using the Kitsune BOY like a real handheld.
    * Shut off = the painted OFF/ON slide switch on the top edge (hit area >= 44 px). No sound: the music cuts, the LCD fades to unlit, the LED goes dark, then the
-   * console lowers. A confirm only when a bet would be forfeited; Esc takes the same path. START pauses (Resume / Shut off) and is no longer part of the stick;
+   * console lowers (sun1-kbsnd: now with a switch click + power-down blip; the forfeit confirm has its own). A confirm only when a bet would be forfeited; Esc takes the same path. START pauses (Resume / Shut off) and is no longer part of the stick;
    * SELECT shows the controls. Result: A = Again, B = Done. Again keeps the console on (no reboot, straight to VS). Boot: the switch lights the LED, the LCD
    * fades in from unlit, the logo (the shell's lettering) drops and the ping plays when it lands (~1.6 s, a tap skips). Buttons press in, no click.
    * A small-speaker filter sits on the music only while the console is open. Desktop shows keyboard hints. Everything runs inside the overlay's own rAF. */
@@ -390,11 +390,13 @@
     if (HHP) HHP.kill(true);
     var desk = hhDesk(), prev = warm ? warm.prev : { paused: W.paused, dlg: W.dlg }, h = hhS(), me = o.me || h.sel, mb = hhBoost(hhStars(me)), eb = hhBoost(o.foeSt || 1);
     var mid = 0, t = 0, st = warm ? 'intro' : 'boot', stT = 0, done = false, res = null, last = performance.now(), raf = 0;
-    var fought = false, led = !!warm, knob = warm ? 1 : 0, pinged = !!warm, offT = -1, offRes = false, lastFr = null, panel = null, pkind = '', pback = 'play', pv = {}, logo = null;
+    var hw = warm ? 5 : 0, fought = false, led = !!warm, knob = warm ? 1 : 0, pinged = !!warm, offT = -1, offRes = false, lastFr = null, panel = null, pkind = '', pback = 'play', pv = {}, logo = null;
     var CHK = o.ch && HH_CH[o.ch], cfg = { look: o.ch && root.FFF_CHAL ? root.FFF_CHAL.look(o.ch) : null, foeName: CHK ? CHK.n : '', foeWhere: CHK && root.FFF_CHAL && root.FFF_CHAL.where ? root.FFF_CHAL.where(o.ch) : '', foePt: CHK && typeof dlgPtUrl === 'function' ? dlgPtUrl(CHK.npc) : '', me: me, foe: o.foe, pst: hhStars(me), est: o.foeSt || 1, lv: Math.max(0, ((o.foeSt || 1) - 1) * 1.6), pk: mb.k, ph: mb.h, ps: mb.s, ek: eb.k, eh: eb.h, es: eb.s, dbl: o.dbl || '', rw: o.rw || '', ai: o.ai || '', title: o.title || 'VS CPU',
       on: function (k) { if (k === 'super' && o.ch && !mid) midSay('super'); } };
     var C = Object.create(A.CABS.fighter); C.hh = cfg;
-    var G = A.GAMES.fighter(A.K, C); G.in = G.in || {};
+    /* sun1-kbsnd (Erik pt1022u): the match plays through the Kitsune BOY voice (punchier pulse-wave hits); the arcade cabinet keeps its own */
+    var KH = A.K; if (A.hhTone && A.hhDrum) { KH = Object.create(A.K); KH.tone = A.hhTone; KH.drum = A.hhDrum; }
+    var G = A.GAMES.fighter(KH, C); G.in = G.in || {};
     var el = document.createElement('div'); el.id = 'j6hh'; if (desk) el.className = 'desk'; (document.body || document.documentElement).appendChild(el);
     var hid = warm ? warm.hid : hhFreeze(true); W.paused = true; W.dlg = true; W.path = []; if (W.ryo) W.ryo.v = 0;
     if (!warm) { try { if (root.AUDIO && root.AUDIO.music) root.AUDIO.music(null); } catch (e1) {} }
@@ -438,7 +440,10 @@
     function dropHeld() { padOff(); ['a', 'sp'].forEach(function (b) { if (G.in[b]) { G.in[b] = false; try { if (G.release) G.release(b); } catch (e) {} } }); for (var k in ptr) if (ptr[k].k === 'btn') ptr[k].vis = 1; else if (ptr[k].k !== 'sys') delete ptr[k]; }
     function startMatch() { if (st !== 'boot') return; led = true; knob = 1; G.start(); go('intro'); try { if (A.fgMus) A.fgMus(me); } catch (eM) {} }
     function skipBoot() { if (st !== 'boot' || stT < HHK.skip) return; hhEv('boot:skip'); startMatch(); }
-    function resA() { if (st !== 'result') return; if (o.again) finish(true); else finish(); }
+    /* sun1-kbsnd (Erik pt1022u): Done, Again, Shut off and the forfeit confirm each get a Kitsune BOY blip (A / B in the match stay silent) */
+    function hhSnd(k) { try { if (A.cue) A.cue('hh', k); } catch (eS) {} hhEv('sfx:' + k); }
+    function resPick(again) { if (st !== 'result' || done) return; var ag = !!(again && o.again); hhSnd(ag ? 'again' : 'done'); if (ag) finish(true); else finish(); }
+    function resA() { resPick(true); }
     function sysPress(z) { hhEv('btn:' + z);
       if (st === 'boot') { skipBoot(); return; }
       if (z === 'start') { if (st === 'play' || st === 'intro') openPanel('pause'); else if (st === 'pause' || st === 'help') closePanel(); else if (st === 'result') resA(); return; }
@@ -447,7 +452,7 @@
       if (!dn) return;
       if (st === 'boot') { skipBoot(); return; }
       if (st === 'intro') { if (stT > 0.8) go('play'); return; }
-      if (st === 'result') { if (k === 'a') resA(); else finish(); return; }
+      if (st === 'result') { if (k === 'a') resA(); else resPick(false); return; }
       if (st === 'pause' || st === 'help' || st === 'confirm') { closePanel(); return; } }
     function down(e) { if (done) return; e.preventDefault(); var q = des(e), x = q[0], y = q[1];
       if (st === 'off') return;
@@ -495,9 +500,10 @@
     function shutOff(src) { if (done || st === 'off') return; hhEv('shut:' + (src || 'switch'));
       if (wgr && fought && !res && st !== 'confirm') { openPanel('confirm'); return; }
       powerDown(); }
-    function powerDown() { if (done || st === 'off') return; var pst = st === 'pause' || st === 'help' || st === 'confirm' ? pback : st; closePanel(true); dropHeld();
+    function powerDown() { if (done || st === 'off') return; var pst = st === 'pause' || st === 'help' || st === 'confirm' ? pback : st, ff = st === 'confirm'; closePanel(true); dropHeld();
       offRes = pst === 'result'; st = 'off'; stT = 0; offT = 0; led = false; hhEv('st:off'); hhEv('switch:off');
       try { if (A.fgMusOff) A.fgMusOff(); if (root.AUDIO && root.AUDIO.music) root.AUDIO.music(null); } catch (eO) {}
+      hhSnd(ff ? 'forfeit' : 'off');
       bx.classList.remove('on'); if (rb) rb.style.display = 'none'; lv.disabled = true;
       lastFr = document.createElement('canvas'); lastFr.width = SW; lastFr.height = SH; lastFr.getContext('2d').drawImage(scr, 0, 0); }
     function tick(ts) { if (done) return; var dt = Math.min(0.05, Math.max(0, (ts - last) / 1000)); last = ts; t += dt; stT += dt;
@@ -505,6 +511,7 @@
         if (offT >= HHK.off && !el.classList.contains('lower')) { el.classList.add('lower'); hhUnfreeze(hid); hid = null; hhEv('lower'); }
         if (offT >= HHK.off + HHK.lower) { if (offRes) finish(); else kill(true); return; }
         draw(); raf = requestAnimationFrame(tick); return; }
+      if (hw < 5 && A.hhWarm && ((st === 'boot' && stT > 0.4) || st === 'intro')) { A.hhWarm(hw); hw++; } /* sun1-kbsnd: one voice piece per frame */
       if (st === 'boot') { knob = Math.min(1, stT / HHK.sw); if (stT >= HHK.sw) led = true;
         if (!pinged && stT >= HHK.land) { pinged = true; try { if (A.cue) A.cue('hh', 'ping'); } catch (eS) {} hhEv('sfx:ping'); }
         if (stT >= HHK.boot) startMatch(); }
@@ -551,8 +558,8 @@
     function end(won) { if (res || st === 'off') return; res = { won: won, lines: [] }; if (panel) closePanel(true); dropHeld(); try { if (A.fgMusOff) A.fgMusOff(); if (A.cue) A.cue('hh', won ? 'win' : 'lose'); } catch (eS) {} hhEv('sfx:' + (won ? 'win' : 'lose')); try { if (o.onResult) res.lines = o.onResult(won) || []; } catch (eR) { hhEv('err:res:' + (eR && eR.message)); } go('result'); bx.classList.remove('on');
       rb = document.createElement('div'); rb.className = 'hhres'; rb.style.cssText = 'left:' + (ox + 40 * s) + 'px;width:' + (310 * s) + 'px;top:' + (oy + (SY + SH - 86) * s) + 'px';
       /* B left, A right, like the buttons below */
-      var b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'hhb'; b1.innerHTML = (o.again ? '' : '<i>A</i>') + '<i>B</i>Done'; b1.addEventListener('click', function (e) { e.stopPropagation(); finish(); }); rb.appendChild(b1);
-      if (o.again) { var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'pri hha'; /* not .hot: a global .hot{…!important} paints it orange */ b2.innerHTML = '<i>A</i>Again'; b2.addEventListener('click', function (e) { e.stopPropagation(); finish(true); }); rb.appendChild(b2); }
+      var b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'hhb'; b1.innerHTML = (o.again ? '' : '<i>A</i>') + '<i>B</i>Done'; b1.addEventListener('click', function (e) { e.stopPropagation(); resPick(false); }); rb.appendChild(b1);
+      if (o.again) { var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'pri hha'; /* not .hot: a global .hot{…!important} paints it orange */ b2.innerHTML = '<i>A</i>Again'; b2.addEventListener('click', function (e) { e.stopPropagation(); resPick(true); }); rb.appendChild(b2); }
       el.appendChild(rb); hhEv('end:' + (o.ch || 'cpu') + ':' + (won ? 'win' : 'loss')); }
     function finish(again) { var r = res; if (again && o.again && !done) { HH_WARM = { t: performance.now(), hid: hid, prev: prev, plate: plate }; kill(false, true);
         setTimeout(function () { if (HH_WARM && HH_WARM.hid === hid) hhWarmDrop(); }, 0); } else kill(false);
