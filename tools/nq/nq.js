@@ -1521,7 +1521,9 @@
   /* after a won wing fight (nqBack calls wingWon) */
   function wingWon(k) { WN.npc.forEach(function (g) { if (g.nqGd && S().f[g.nqGd]) kill(g); });
     if (k === 'nq_u') say([['aoi', 'Kitchen\u2019s clear. Somebody\u2019s behind the noren.']]);
-    if (k === 'nq_k') talk(VO.guardKWon); }
+    /* sun1 GGD-155: guardKWon is Kaneda's own defeat line. It plays once, and only once Kaneda (nq_k_1) is down;
+     * a won fight against his Hustler alone (FFF_HPC solo posts, or the nqBack path) no longer replays it. */
+    if (k === 'nq_k') { var s = S(), w = E().nqW = E().nqW || {}; if (!s.f.nq_k_1 || w.kWon) { ev('world:nq:kwon:skip:' + (s.f.nq_k_1 ? 'said' : 'up')); return; } w.kWon = 1; sv(); ev('world:nq:kwon'); whenFree(function () { ev('world:nq:kwon:talk'); talk(VO.guardKWon); }); /* after any post-fight banter already on screen */ } }
   NQ.wingWon = wingWon;
   function tomeTalk() { var w = E().nqW = E().nqW || {}, s = S();
     if (!(s.f.nq_u_0 && s.f.nq_u_1)) { talk([['nq_tome', 'Not now, dears. Not with those two at the door.']]); return; }

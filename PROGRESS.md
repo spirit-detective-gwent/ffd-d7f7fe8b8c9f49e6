@@ -11,6 +11,11 @@
 - fix (tools/laundry/ln_module.js, spliced with splice.py, idempotent): door goes in #wisp with the façade foot line z (100+2600); collision already stops feet at y 2610
 - test: tools/laundry/test_ln_door.py <tree> [shots] -> branch 22/22, live base 13/22
 - shots: /workspace/sun1/shots/laundry/{before,after}, composites door_*_before_after.png
+# sun1-kanata (GGD-155)
+- "Kanata" = Kaneda (Goda door man). Bug: in the bathhouse trophy corridor (sentoK) Kaneda and his Hustler are separate FFF_HPC posts; Kaneda's defeat line (VO.guardKWon) fired when the 2nd key fell, so beating the Hustler last put Kaneda's line on his minion, and in some orders it played twice.
+- fix: nq.js wingWon(nq_k) plays it once and only when nq_k_1 (Kaneda) is down (e.nqW.kWon); hpc.js asks for it right after Kaneda's own fight. Re-injected with tools/nq/inject.py + tools/hpcurve/inject.py (idempotent)
+- test: tools/kanedako/test_kaneda_won.py <tree> [shots] (A Kaneda-first, B Hustler-first, C back-ambush Kaneda): branch 8/8, live base 4/8 (live replays the line after every corridor win, even with Kaneda still standing)
+- wingWon waits (whenFree) so it never collides with banter already on screen; test marks the one-time first-win banter (SAVE.sc.why) seen, as any player at the corridor has
 
 # v6568-studentpics PROGRESS
 Branch v6568-studentpics off 5a2a5ab, worktree /workspace/v6568/studentpics. Never bump/push/publish.
