@@ -1,0 +1,56 @@
+"""sun1-faculty (Erik t989u): every examinable in the Staff Room annex shows a clean line (no raw HTML tags).
+Taps each Look/Search tag with a real touch (tagTap fallback if the tag is off screen), reads the bubble / dialog / toast.
+Usage: test_faculty_look.py [ROOT] [SHOTDIR]   (/workspace/pwenv/bin/python3)"""
+import asyncio, sys, json, re
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fh import *
+from playwright.async_api import async_playwright
+ROOT = sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parents[2])
+SH = Path(sys.argv[2]) if len(sys.argv) > 2 else None
+if SH: SH.mkdir(parents=True, exist_ok=True)
+TAG = re.compile(r'</?[a-z][^>]*>|&lt;|class=', re.I)
+R = []
+def ok(n, c, info=''):
+    R.append((n, bool(c))); print(('PASS ' if c else 'FAIL ') + n + ('  ' + str(info)[:260] if info != '' else ''), flush=True)
+async def main():
+    port = serve(ROOT)
+    async with async_playwright() as p:
+        errs = []
+        b, ctx, pg = await newpage(p, port, ROOT, errs, save=SAVE0)
+        await pg.reload(); await pg.wait_for_timeout(2500); await boot(pg, cont=True)
+        await load_state(pg, ['mb_lib'])
+        G = await J(pg, "JSON.stringify(FFF_SR.G)"); LOOK = await J(pg, "JSON.stringify(FFF_SR.LOOK)")
+        n = 0
+        for k, Rm in G['rooms'].items():
+            await sr_room(pg, k)
+            await J(pg, "(function(){var S=FFF_SR.S();(W.dgF||[]).forEach(function(f){S.f[f.key]=1;f.s.el.remove()});W.dgF=[];return 1})()")  # no roamers in the way of the taps
+            for s in Rm['spots']:
+                sid = 'sr_' + s[0]; key = 'sr_%s:%s' % (k, sid)
+                await J(pg, "if(typeof commentHide==='function')commentHide();1"); await ev(pg, HUSH)
+                await put(pg, s[2][0], s[2][1], 3)
+                tags = await J(pg, TAGS); t = [x for x in tags if x['key'] == key]
+                ok('%s/%s: tag present' % (k, s[0]), t, [x['key'] for x in tags])
+                if not t: continue
+                if t[0]['r'] and 0 < t[0]['r'][0] < 390 and 0 < t[0]['r'][1] < 844: await pg.touchscreen.tap(t[0]['r'][0], t[0]['r'][1]); how = 'touch'
+                else: await J(pg, "(function(){var t=(W.tagL||[]).find(function(t){return t.key==='%s'});return String(tagTap(t))})()" % key); how = 'tagTap'
+                await pg.wait_for_timeout(700)
+                bb = await J(pg, BUB); txt = ' | '.join([bb['line'], bb['dlg'], bb['toast']])
+                if s[3] == 'look':
+                    want = LOOK[s[0]]
+                    ok('%s/%s (%s): bubble shows the line as plain text' % (k, s[0], how), bb['on'] and bb['line'] == want, bb)
+                    if SH and s[0] == 'ptable': await pg.screenshot(path=str(SH / 'handouts_line.png'))
+                else:
+                    ok('%s/%s (%s): %s opens something' % (k, s[0], how, s[3]), bb['on'] or bb['dlgOn'] or bb['toast'] or await J(pg, "!!(W.paused||document.querySelector('#wpause.on,.phpane.on,#wkit.on'))"), bb)
+                ok('%s/%s: no HTML tags in any bubble' % (k, s[0]), not TAG.search(txt) and '<' not in bb['line'], txt)
+                n += 1
+                await J(pg, "try{phClose()}catch(e){};if(typeof commentHide==='function')commentHide();1"); await ev(pg, HUSH)
+        ok('every examinable tapped (%d)' % n, n == sum(len(r['spots']) for r in G['rooms'].values()), n)
+        # the text-only bubble guard: markup in any comment() line never shows literally
+        await J(pg, "if(typeof commentHide==='function')commentHide();comment([['ryo','<p class=\"dim\">Guard check.</p>']]);1"); await pg.wait_for_timeout(300)
+        bb = await J(pg, BUB); ok('comment() guard strips markup', bb['line'] == 'Guard check.', bb)
+        ok('no page errors', not errs, errs[:3])
+        await b.close()
+    c = sum(1 for _, x in R if x); print('\n%d/%d passed' % (c, len(R)))
+    sys.exit(0 if c == len(R) else 1)
+asyncio.run(main())

@@ -139,3 +139,10 @@ Branch v6568-slowmo off v6567-rc 5a2a5ab. Worktree /workspace/v6568/slowmo. Mock
 - suites2 on 53e9732, all green: markers 41/41, comp_test ALL PASS, bond_test 124/124, enemyid 133/133, ngp 104/104 (rerun on port 56871), sb_first/sb_gouki ERRS [].
   - battle_perf: 60.0 vs 59.8 fps at 1x; 4x heat 74.3 vs 69.3 (+5.0, within the gate; earlier pairs gave +3.6/−3.6/−1.2, so noise).
 - Done. Not bumped, pushed, published or merged.
+
+# sun1-faculty PROGRESS (Erik t989u/t990u: raw HTML in Staff Room look lines; building too big)
+Branch sun1-faculty off origin/main a9f63ee (v6.5.68), worktree /workspace/sun1/faculty. No bump/push/HANDOFF.
+Shots /workspace/sun1/shots/faculty/. Tools tools/faculty/.
+## Log
+- 04:40 worktree made. Root cause found: sr.js srAct passes scene-style '<p class="dim">..</p>' to comment(), whose showLine sets
+  lineEl.textContent (text-only) -> tags show literally. Only call site in the game that passes literal HTML to comment().

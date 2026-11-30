@@ -13821,6 +13821,7 @@ function toast(t) { if (typeof commentHide === 'function') commentHide(); var f 
     if (!box || !line) return;
     var who = line[0] === 'aoi' ? 'aoi' : 'ryo';
     var text = String(line[1] || '');
+    if (text.indexOf('<') >= 0) text = text.replace(/<\/?[a-z][^>]*>/gi, ''); /* sun1-faculty: text-only bubble; never show scene markup like <p class="dim"> literally */
     var col = whoCol(who);
     box.style.setProperty('--col', col);
     box.innerHTML = '';
@@ -65462,7 +65463,7 @@ function srAct(a) { var I = W.inside, D = INT[I.id], sp = D.spots.find(function 
   if (sp.dr) { srDoor(sp); return; }
   if (sp.kind === 'kit') { phOpenKit(srS(), SR_KIT, a, 'world:sr:kit:'); if (srKitDone(a) && W.libKit) { var ke = W.libKit.el; ke.classList.add('out'); setTimeout(function () { ke.remove(); }, 500); } return; }
   if (sp.kind === 'box' && !(SAVE.hh && SAVE.hh.own)) { if (W.dgF && W.dgF.some(function (f) { return f.st === 'chase' || f.st === 'alert'; })) { toast('Not with them on you.'); return; } if (root.FFF_HH && root.FFF_HH.pickup) root.FFF_HH.pickup(); return; }
-  var t = SR_LOOK[a.slice(3)]; if (t) { if (typeof comment === 'function') comment([['', '<p class="dim">' + t + '</p>']]); else { W.dlg = true; scene(null, [['', '<p class="dim">' + t + '</p>']], function () { W.dlg = false; }); } ev('world:sr:look:' + a); } }
+  var t = SR_LOOK[a.slice(3)]; if (t) { if (typeof comment === 'function') comment([['ryo', t]]); /* sun1-faculty: the comment bubble is text-only (showLine uses textContent), so plain text here; the scene fallback keeps the dim narration markup */ else { W.dlg = true; scene(null, [['', '<p class="dim">' + t + '</p>']], function () { W.dlg = false; }); } ev('world:sr:look:' + a); } }
 function srTags(id, D) { var out = [], own = !!(SAVE.hh && SAVE.hh.own);
   D.spots.forEach(function (s) { if (s.dr) return; if (s.kind === 'kit' && srKitDone(s.id)) return;
     out.push({ key: id + ':' + s.id, lab: s.kind === 'box' && !own ? 'Search' : 'Look', x: (s.r[0] + s.r[2]) / 2, y: s.r[1] - 4, below: false, ax: s.at[0], ay: s.at[1], R: LIB_OBJ_R, vm: false, obj: s.r, cls: s.kind === 'box' && !own ? ' srch' : '', act: { int: s.id, face: s.face, id: 'int:' + s.id } }); });
