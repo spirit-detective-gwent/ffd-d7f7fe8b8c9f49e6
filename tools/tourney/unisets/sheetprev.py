@@ -2,7 +2,7 @@
 import sys
 from PIL import Image, ImageDraw, ImageFont
 from jobs_uni import SETS, grid
-W = '/workspace/v6568/tourney/world/'
+W = '/workspace/fff-testenv/out/v6568/tourney/world/'
 NAMES = {'yankii': 'Sh\u014dwa Yankii', 'yankiil': 'Yankii Leopard', 'suit': 'Pinstripe Suit', 'kitsune': 'Syndicate Runner', 'hoodie': 'Street Hoodie', 'yuhappi': 'Yu Happi', 'rider': 'Rider Jacket', 'nightrun': 'Night Run'}
 GN = {'arc': 'Punks', 'neo': 'Syndicate', 'bat': 'Hustlers', 'dep': 'Riders'}
 COLS = [('walk', 0, 0, 'idle'), ('walk', 2, 1, 'walk'), ('jog', 3, 2, 'run'), ('rdy', 1, 0, 'stance'), ('kn', 0, 0, 'kneel'), ('amb', 3, 0, 'strike F'), ('amb', 3, 1, 'strike B'),

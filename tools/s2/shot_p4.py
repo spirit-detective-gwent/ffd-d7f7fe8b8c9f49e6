@@ -6,7 +6,7 @@ from playwright.async_api import async_playwright
 
 HERE = Path(__file__).resolve().parent
 INDEX = HERE.parent.parent / 'index.html'
-OUT = Path('/workspace/v6560-review/seal2/phase4/wired')
+OUT = Path('/workspace/fff-testenv/out/v6560-review/seal2/phase4/wired')
 OUT.mkdir(parents=True, exist_ok=True)
 PORT = int(os.environ.get('PORT', '8898'))
 

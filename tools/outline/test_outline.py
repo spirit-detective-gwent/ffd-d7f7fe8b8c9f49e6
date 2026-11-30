@@ -1,7 +1,7 @@
 #!/workspace/pwenv/bin/python3
 """v6567-outline: always-on boxes hidden, near glow aligned after Continue / zoom, hit areas match live (except Tsukikage Kampo flower pots, which stay generous).
 usage: test_outline.py [WORKTREE] [SHOTS]
-  WORKTREE defaults to this worktree. SHOTS default /workspace/v6567/review_outline/after
+  WORKTREE defaults to this worktree. SHOTS default /workspace/fff-testenv/out/v6567/review_outline/after
 """
 import asyncio, json, os, sys, functools, http.server, socketserver, threading
 from pathlib import Path
@@ -9,9 +9,9 @@ from playwright.async_api import async_playwright
 
 HERE = Path(__file__).resolve().parent
 ROOT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE.parents[1]
-SHOTS = Path(sys.argv[2]) if len(sys.argv) > 2 else Path('/workspace/v6567/review_outline/after')
+SHOTS = Path(sys.argv[2]) if len(sys.argv) > 2 else Path('/workspace/fff-testenv/out/v6567/review_outline/after')
 SHOTS.mkdir(parents=True, exist_ok=True)
-SAVE = json.load(open('/workspace/handheld/hhtools/save_c1.json'))
+SAVE = json.load(open('/workspace/fff-testenv/ext/handheld/hhtools/save_c1.json'))
 PORT = 0  # pick a free port; never 8977
 RES = []
 

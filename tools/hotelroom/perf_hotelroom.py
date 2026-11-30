@@ -5,8 +5,8 @@
 import asyncio, json, os, statistics, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent)); os.environ.setdefault('DSF', '3')
-LIVE = os.environ.get('LIVE_INDEX', '/workspace/v6568/hotelroom_live/index.html'); NEW = os.environ.get('NEW_INDEX', '/workspace/v6568/hotelroom/index.html')
-THR = float(os.environ.get('THR', '4')); RUNS = int(os.environ.get('RUNS', '3')); OUT = Path(os.environ.get('PERF_OUT', '/workspace/v6568/hotelroom_shots/perf.json'))
+LIVE = os.environ.get('LIVE_INDEX', '/workspace/fff-testenv/live/index.html'); NEW = os.environ.get('NEW_INDEX', '/workspace/fff-testenv/out/v6568/hotelroom/index.html')
+THR = float(os.environ.get('THR', '4')); RUNS = int(os.environ.get('RUNS', '3')); OUT = Path(os.environ.get('PERF_OUT', '/workspace/fff-testenv/out/v6568/hotelroom_shots/perf.json'))
 SAMP = "()=>{window.__ft=[];var l=performance.now();window.__run=true;(function f(t){if(!window.__run)return;window.__ft.push(t-l);l=t;requestAnimationFrame(f)})(l);}"
 def stats(ft):
     ft = ft[2:]
@@ -17,7 +17,7 @@ async def metrics(cdp): return {x['name']: x['value'] for x in (await cdp.send('
 async def one(index, label):
     os.environ['FFD_INDEX'] = index
     import importlib, h; importlib.reload(h)
-    g = h.Game(out='/workspace/v6568/hotelroom_shots/perf', throttle=THR)
+    g = h.Game(out='/workspace/fff-testenv/out/v6568/hotelroom_shots/perf', throttle=THR)
     async with g:
         cdp = await g.ctx.new_cdp_session(g.pg); await cdp.send('Performance.enable'); await cdp.send('Emulation.setCPUThrottlingRate', {'rate': THR})
         await g.boot()

@@ -6,9 +6,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import h
 import t13_clash as T
 
-LIVE = os.environ.get('LIVE_INDEX', '/workspace/herbcine/live/index.html')
-NEW = os.environ.get('FFD_INDEX', '/workspace/nailsalley/wt/index.html')
-OUT = Path('/workspace/nailsalley/shots')
+LIVE = os.environ.get('LIVE_INDEX', '/workspace/fff-testenv/live/index.html')
+NEW = os.environ.get('FFD_INDEX', '/workspace/fff-testenv/live/index.html')
+OUT = Path('/workspace/fff-testenv/out/nailsalley/shots')
 
 async def capture(index, name):
     g = h.Game(out=str(OUT), index=index)

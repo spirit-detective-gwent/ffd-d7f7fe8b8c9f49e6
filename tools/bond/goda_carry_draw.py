@@ -21,7 +21,7 @@ SATO_SH, SATO_SHD = (168, 80, 46, 255), (140, 62, 34, 255)
 TOME_SL, TOME_SLD = (228, 221, 196, 255), (208, 196, 168, 255)
 CELL_W, CELL_H, FOOT, SRC_FOOT = 520, 300, 288, 260
 FRAMES, WALK_IDX = 4, [0, 2, 4, 6]
-OUT_PREV = Path('/workspace/v6560-review/fix_t293/goda_carry_sheet.png')
+OUT_PREV = Path('/workspace/fff-testenv/out/v6560-review/fix_t293/goda_carry_sheet.png')
 OUT_SHEET = ROOT / 'world/mb2_sentoY_carry.webp'
 OUT_DIR = Path('/tmp/carrybuild'); OUT_DIR.mkdir(exist_ok=True)
 

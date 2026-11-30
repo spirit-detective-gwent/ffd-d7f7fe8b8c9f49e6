@@ -27,6 +27,6 @@ async def main():
         await pg.wait_for_timeout(1500)
         print('events', [e for e in (await H.ev(pg, "FFF_UI.ST.events.slice()")) if any(k in e for k in ('gouki', 'gear', 'gk', 'story:end', 'chapter', 'ending'))])
         print('save', await H.ev(pg, "({gouki:SAVE.gouki,gkPh:SAVE.gkPh,rev:SAVE.gkRevives,ofuda:!!gearS().own.ofuda,ig:FFF_UI.ST.inGame,ctx:JSON.stringify(FFF_UI.ST.story&&FFF_UI.ST.story.ctx)})"))
-        await pg.screenshot(path=f'/workspace/ofuda/probe_{"ngp" if NGP else "fresh"}.png')
+        await pg.screenshot(path=f'/workspace/fff-testenv/out/ofuda/probe_{"ngp" if NGP else "fresh"}.png')
         print('errs', errs[:3]); await b.close()
 asyncio.run(main())

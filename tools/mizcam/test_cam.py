@@ -7,7 +7,7 @@ from pathlib import Path
 
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 FLAGS = set(a for a in sys.argv[1:] if a.startswith("--"))
-ROOT = Path(ARGS[0] if len(ARGS) > 0 else "/workspace/mizuno-cam/wt")
+ROOT = Path(ARGS[0] if len(ARGS) > 0 else "/workspace/fff-testenv/live")
 PORT = int(ARGS[1] if len(ARGS) > 1 else 52741)
 INDEX = None
 TAG = "after"
@@ -18,9 +18,9 @@ for a in sys.argv[1:]:
     elif a.startswith("--tag="):
         TAG = a.split("=", 1)[1]
 if INDEX is None and "--before" in FLAGS:
-    INDEX = Path("/workspace/mizuno-cam/index_before.html")
+    INDEX = Path("/workspace/fff-testenv/live/index.html")
     TAG = "before"
-SHOTS = Path("/workspace/mizuno-cam/shots")
+SHOTS = Path("/workspace/fff-testenv/out/mizuno-cam/shots")
 SHOTS.mkdir(parents=True, exist_ok=True)
 
 class TS(socketserver.ThreadingTCPServer):

@@ -9,7 +9,7 @@ Does not overwrite battle_ryo / battle_aoi / victory / defeat.
 """
 import asyncio, json, sys
 from pathlib import Path
-sys.path.insert(0, '/workspace/shonen')
+sys.path.insert(0, '/workspace/fff-testenv/out/shonen')
 import h
 
 if len(sys.argv) > 1:
@@ -33,7 +33,7 @@ MAP = {
 }
 
 async def main():
-    async with h.Game(out='/workspace/shonen/shots/fg_audio') as g:
+    async with h.Game(out='/workspace/fff-testenv/out/shonen/shots/fg_audio') as g:
         await g.boot()
         await g.ev("FFF_S2P6.setStg('done'); SAVE.items=999; save(); 1")
         await g.ev("FFF_S2P6.enterRoom('gc'); 1")

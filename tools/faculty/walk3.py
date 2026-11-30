@@ -1,7 +1,7 @@
 """sun1-faculty: a fresh full walkthrough of the built annex the way a player does it (real paths, real tag taps, enemies live).
 Fights that start are noted and won through dgAfter so the walk can go on. -> /workspace/sun1/shots/faculty/walk2/"""
 import asyncio, json, sys
-sys.path.insert(0, '/workspace/sun1/faculty/tools/faculty')
+sys.path.insert(0, '/workspace/fff-testenv/live/tools/faculty')
 from fh import *
 OUT = '/workspace/sun1/shots/faculty/walk2/'; LOG = []; N = [0]
 def note(s): LOG.append(s); print(s, flush=True)
@@ -51,7 +51,7 @@ async def door(pg, rx, where):
     await pg.wait_for_timeout(600)
     note('door %s: %s -> %s' % (rx, room0, await J(pg, "W.inside&&W.inside.id")))
 async def main():
-    ROOT = '/workspace/sun1/faculty'; port = serve(ROOT); errs = []
+    ROOT = '/workspace/fff-testenv/live'; port = serve(ROOT); errs = []
     async with async_playwright() as p:
         b, ctx, pg = await newpage(p, port, ROOT, errs, save=SAVE0)
         await pg.reload(); await pg.wait_for_timeout(2500); await boot(pg, cont=True)

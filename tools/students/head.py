@@ -220,4 +220,4 @@ if __name__ == '__main__':
     for i, f in enumerate(['front', 'left', 'right', 'back']):
       h = head(w, f, S) if f != 'right' else head(w, 'left', S).transpose(Image.FLIP_LEFT_RIGHT)
       out.alpha_composite(h, (i * W0, j * H0))
-  out.resize((out.width * 3, out.height * 3), Image.NEAREST).save(sys.argv[1] if len(sys.argv) > 1 else '/workspace/v6568/heads.png')
+  out.resize((out.width * 3, out.height * 3), Image.NEAREST).save(sys.argv[1] if len(sys.argv) > 1 else '/workspace/fff-testenv/out/v6568/heads.png')

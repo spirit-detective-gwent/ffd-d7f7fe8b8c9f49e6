@@ -4,8 +4,8 @@ import asyncio, sys, functools, http.server, socketserver, threading
 from pathlib import Path
 from playwright.async_api import async_playwright
 
-root = Path(sys.argv[1] if len(sys.argv) > 1 else '/workspace/v6568/herbgrow')
-OUT = Path(sys.argv[2] if len(sys.argv) > 2 else '/workspace/v6568/review_herbgrow')
+root = Path(sys.argv[1] if len(sys.argv) > 1 else '/workspace/fff-testenv/out/v6568/herbgrow')
+OUT = Path(sys.argv[2] if len(sys.argv) > 2 else '/workspace/fff-testenv/out/v6568/review_herbgrow')
 OUT.mkdir(parents=True, exist_ok=True)
 
 class TS(socketserver.ThreadingTCPServer):

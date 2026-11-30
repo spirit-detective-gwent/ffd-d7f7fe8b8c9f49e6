@@ -1,9 +1,9 @@
 #!/workspace/pwenv/bin/python3
-"""NG+ tracker harness. INDEX env = html file to serve (assets from /workspace/ngptracker/wt)."""
+"""NG+ tracker harness. INDEX env = html file to serve (assets from /workspace/fff-testenv/live)."""
 import asyncio, functools, http.server, socketserver, threading, os, json, socket
 from pathlib import Path
 from playwright.async_api import async_playwright
-ASSET_DIR = '/workspace/ngptracker/wt'
+ASSET_DIR = '/workspace/fff-testenv/live'
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 class TS(socketserver.ThreadingTCPServer):
@@ -18,7 +18,7 @@ HOOK = """(function(){ if(window.__hk) return 1; window.__hk=1; window.__snd=[];
   var f0=fight; fight=function(grp,boss,ctx){ try{ window.__ctxs.push({grp:grp,boss:boss,ctx:ctx}) }catch(e){} return f0.apply(this,arguments) };
   return 1})()"""
 class Game:
-    def __init__(self, index, out='/workspace/ngptracker/shots'):
+    def __init__(self, index, out='/workspace/fff-testenv/out/ngptracker/shots'):
         self.index = Path(index); self.out = Path(out); self.out.mkdir(parents=True, exist_ok=True); self.errs = []; self.dpr = 1
         k = socket.socket(); k.bind(('127.0.0.1', 0)); self.port = k.getsockname()[1]; k.close()
     async def __aenter__(self):

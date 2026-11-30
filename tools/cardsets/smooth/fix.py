@@ -64,4 +64,4 @@ if __name__ == '__main__':
     tot = {}
     for s in (args or sorted(d.name for d in (scan.R / 'cbsets').iterdir() if d.is_dir())):
         r = run(s, dry); tot[s] = r; print(s, len(r), 'files', 'specks', sum(v[0] for v in r.values()), 'px, holes filled', sum(v[1] for v in r.values()), 'px', flush=True)
-    json.dump(tot, open('/workspace/v6568/challengers_work/cardsets_fix_report.json', 'w'), indent=0)
+    json.dump(tot, open('/workspace/fff-testenv/work/challengers_work/cardsets_fix_report.json', 'w'), indent=0)

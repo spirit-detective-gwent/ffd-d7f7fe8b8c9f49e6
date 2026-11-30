@@ -9,7 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import h
 
-OUT = Path(os.environ.get('SHOT_OUT', '/workspace/nailsalley/shots'))
+OUT = Path(os.environ.get('SHOT_OUT', '/workspace/fff-testenv/out/nailsalley/shots'))
 RES = []
 ONLY = os.environ.get('ONLY', '')
 

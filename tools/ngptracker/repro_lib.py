@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0, '/workspace/ngptracker/tools'); import h
+import sys; sys.path.insert(0, '/workspace/fff-testenv/ext/ngptracker/tools'); import h
 CLEARED = r"""(function(){ var S=SAVE; STORY.ensure(S); S.intro=1; S.ch1=1; S.gouki=1; S.mb={mb_lib:1,mb_art:1,mb_cafe:1,mb_field:1,gouki:1}; S.sc=S.sc||{}; S.sc.nurse=1; S.sc.ending=1;
   S.bond=S.bond||{}; S.bond.path='fierce'; S.bond.lock=1; S.bond.px=(window.__PX!=null?window.__PX:99999); S.c2les={assist:1}; S.gsk={alley:1};
   S.sq={sq_kenta:{st:9,kills:4,item:1,pop:1},sq_aya:{st:9,kills:3,item:1,pop:1},sq_riku:{st:9,kills:3,item:1,pop:1},sq_yuto:{st:9,kills:4,item:1,pop:1}}; save(); return 1})()"""

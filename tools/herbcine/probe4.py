@@ -2,7 +2,7 @@
 import asyncio, sys, json, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import h
 async def main():
-    async with h.Game(path='compassionate', out='/workspace/herbcine/shots/scratch') as g:
+    async with h.Game(path='compassionate', out='/workspace/fff-testenv/out/herbcine/shots/scratch') as g:
         await g.boot(); await g.go('clinic', 640, 520); await g.wait(1200)
         print(await g.ev("""(function(){ var su=W.c2n.sumire, e=su.el, r=W.ryo.el; var D=INT.clinic||{}; var sp=(c2Room()==='clinic'&&typeof C2W!=='undefined')?1:0;
           var cs=getComputedStyle(e);

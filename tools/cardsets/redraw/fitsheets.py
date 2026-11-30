@@ -5,12 +5,13 @@ cel_soften, without its per-figure resize so relative sizes survive), then fit e
 official frame: per-clip MEDIAN scale (figure box height, FX excluded), figure bottom + centre anchored.
 Rebuilds each clip sheet in its original layout -> out/clips/<clip>.png"""
 import sys, json
+import os as _os, pathlib as _pl; _FFD = _os.environ.get('FFD') or str(_pl.Path(__file__).resolve().parents[3])  # game tree (sun2-cleanup: was /workspace/fff-testenv/work/cardsets)
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageEnhance, ImageFilter
-sys.path.insert(0, '/workspace/v6568/cardsets/tools/cardsets')
+sys.path.insert(0, (_FFD + '/tools/cardsets'))
 from post_yankii import cutout
-R = Path('/workspace/v6568/redraw'); OUT = R/'out'
+R = Path('/workspace/fff-testenv/work/redraw'); OUT = R/'out'
 meta = json.load(open(R/'frames/meta.json')); plan = json.load(open(R/'strips/plan.json'))
 
 def holes(cut, src, tol=16, min_area=120, ring=None):
@@ -110,7 +111,7 @@ def run(clips=None, hi=False):
         if hi:
             if clip not in HI: continue
             w, h = HI[clip]; m.update(w=w, h=h, cols=m['n'], size=[w * m['n'], h])
-            hs = Image.open(f'/workspace/v6568/cardsets/pcfig/{clip}.webp').convert('RGBA')
+            hs = Image.open(f'{_FFD}/pcfig/{clip}.webp').convert('RGBA')
             hfr = {i: hs.crop((i * w, 0, (i + 1) * w, h)) for i in range(m['n'])}
         figs = {}
         for name, p in groups:

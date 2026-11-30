@@ -39,7 +39,7 @@ def cal(src, rig):
     else:
       w = np.array(Image.open(f'{EXT}/{src}_walk.webp').convert('RGBA')).astype(int); _CAL[k] = AN.calib(w, ANCH, rig)
   return _CAL[k]
-EXT = '/workspace/v6568/ext'
+EXT = '/workspace/fff-testenv/out/v6568/ext'
 LAST = {}
 def bake_sheet(key, src, cols, rows, cw=208, ch=272, faces=F4, buttons=True, var='', sc=1.0, top=True):
   who, rig0, srcid, k = WHO[key]; rig = rig0 + var; im = np.array(Image.open(src).convert('RGBA')).astype(int)

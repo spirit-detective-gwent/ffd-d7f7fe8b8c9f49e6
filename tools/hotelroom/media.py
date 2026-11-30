@@ -1,9 +1,9 @@
 #!/workspace/pwenv/bin/python3
 """Review media: stills + an mp4 of the whole elevator scene (desk offer -> walk in -> doors close -> rest meter in the dark -> doors open -> walk out).
-  OUT=/workspace/v6567/review_elev  FFD_INDEX=<index.html>"""
+  OUT=/workspace/fff-testenv/out/v6567/review_elev  FFD_INDEX=<index.html>"""
 import asyncio, os, sys, time, glob, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-OUT = os.environ.get('OUT', '/workspace/v6567/review_elev'); VD = OUT + '/vid'
+OUT = os.environ.get('OUT', '/workspace/fff-testenv/out/v6567/review_elev'); VD = OUT + '/vid'
 os.makedirs(VD, exist_ok=True); os.makedirs(OUT, exist_ok=True)
 for f in glob.glob(VD + '/*.webm'): os.remove(f)
 os.environ['VID'] = VD

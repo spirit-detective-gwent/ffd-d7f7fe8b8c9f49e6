@@ -1,6 +1,6 @@
 #!/bin/bash
 # after the lanes + heat: audit under its own tag, then the same jobs on live a9f63ee for comparison (failures + key suites). serial via run_full.sh list mode.
-B=/workspace/sun1/bugfix; LV=/workspace/sun1/live; S=$B/tools/sun1/run_full.sh
+B=/workspace/fff-testenv/live; LV=/workspace/fff-testenv/live; S=$B/tools/sun1/run_full.sh
 while ! grep -q "HEAT DONE" /workspace/sun1/logs/heat/summary.log 2>/dev/null; do sleep 30; done
 rm -rf /workspace/sun1/logs/full/audit.claim; sed -i '/^audit$/d' /workspace/sun1/logs/full/fail.list; rm -rf /workspace/sun1/logs/full/hotelambush.claim; mv /workspace/sun1/logs/full/hotelambush.log /workspace/sun1/logs/full/hotelambush_try1.log
 ATAG=sun1bug bash $S $B /workspace/sun1/logs/full list audit hotelambush

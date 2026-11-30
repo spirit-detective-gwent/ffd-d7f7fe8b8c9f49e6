@@ -50,7 +50,7 @@ def ok(name, cond, extra=''):
     print(('PASS ' if cond else 'FAIL ') + name + ((' :: ' + str(extra)[:400]) if extra else ''), flush=True)
     if not cond:
         try:
-            Path('/workspace/dbltap/logs/last_fail.json').write_text(__import__('json').dumps(extra, default=str)[:20000])
+            Path('/workspace/fff-testenv/out/dbltap/logs/last_fail.json').write_text(__import__('json').dumps(extra, default=str)[:20000])
         except Exception:
             pass
 

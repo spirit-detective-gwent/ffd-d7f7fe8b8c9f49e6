@@ -7,7 +7,7 @@ from playwright.async_api import async_playwright
 
 ROOT = Path(sys.argv[1]).resolve()
 TAG = sys.argv[2] if len(sys.argv) > 2 else ROOT.name
-SAVE = json.load(open('/workspace/handheld/hhtools/save_c1.json'))
+SAVE = json.load(open('/workspace/fff-testenv/ext/handheld/hhtools/save_c1.json'))
 SAMPLER = "()=>{window.__ft=[];var l=performance.now();window.__run=true;(function f(t){if(!window.__run)return;window.__ft.push(t-l);l=t;requestAnimationFrame(f)})(l);}"
 
 class TS(socketserver.ThreadingTCPServer):

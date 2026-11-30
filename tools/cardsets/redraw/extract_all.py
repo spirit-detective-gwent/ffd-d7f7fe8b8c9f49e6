@@ -1,7 +1,8 @@
 import re,base64,io,json
+import os as _os, pathlib as _pl; _FFD = _os.environ.get('FFD') or str(_pl.Path(__file__).resolve().parents[3])  # game tree (sun2-cleanup: was /workspace/fff-testenv/work/cardsets)
 import numpy as np
 from PIL import Image
-CS='/workspace/v6568/cardsets/'
+CS=(_FFD + '/')
 s=open(CS+'index.html').read()
 ci=s.find('window.CLIPS=')
 CL=['aoi_slash','aoi_rising','aoi_kata','aoi_counter','aoi_flurry','aoi_heal','aoi_back','aoi_aura','aoi_read','ryo_jab','ryo_haymaker','ryo_flamekick','ryo_headbutt','ryo_heal','ryo_barrage','ryo_summon','ryo_taunt','ryo_back']

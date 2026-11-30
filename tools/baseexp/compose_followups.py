@@ -2,7 +2,7 @@
 """Compose follow-ups before/after contact sheet. usage: compose_followups.py [SHOTDIR] [OUT]"""
 import sys, os
 from PIL import Image, ImageDraw, ImageFont
-SRC = sys.argv[1] if len(sys.argv) > 1 else '/workspace/baseexp/shots'
+SRC = sys.argv[1] if len(sys.argv) > 1 else '/workspace/fff-testenv/out/baseexp/shots'
 OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(SRC, 'followups_before_after.png')
 RAW, OLD = os.path.join(SRC, 'raw'), os.path.join(SRC, 'old')
 BG, INK, GOLD, MUTED, RULE = (24, 22, 30), (240, 232, 210), (255, 231, 160), (160, 154, 146), (60, 54, 66)

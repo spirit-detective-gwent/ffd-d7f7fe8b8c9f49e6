@@ -4,7 +4,7 @@ usage: test_kbbanner.py ROOT [SHOTDIR] -> PASS/FAIL (on a build without G.banner
 import asyncio, sys, os, types
 ROOT = sys.argv[1]; SH = sys.argv[2] if len(sys.argv) > 2 else '/tmp/kbbanner'; os.makedirs(SH, exist_ok=True); HERE = os.path.dirname(os.path.abspath(__file__))
 TAG = os.path.basename(ROOT.rstrip('/'))
-sys.argv = [sys.argv[0], ROOT, '/workspace/sun1/perf', '/tmp/_kbb.json']
+sys.argv = [sys.argv[0], ROOT, '/workspace/fff-testenv/live', '/tmp/_kbb.json']
 K = types.ModuleType('K'); exec(compile(open(os.path.join(HERE, '..', 'sun1int', 'perf_kb_arc.py')).read().replace('asyncio.run(main())', ''), 'perf_kb_arc.py', 'exec'), K.__dict__)
 from playwright.async_api import async_playwright
 RES = []

@@ -8,7 +8,7 @@ import sys, asyncio, json
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'escint')); import harness as H
 ROOT = sys.argv[1]; PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 52911; ONLY = sys.argv[3] if len(sys.argv) > 3 else ''
-SHOTS = Path('/workspace/ofuda/shots'); SHOTS.mkdir(parents=True, exist_ok=True)
+SHOTS = Path('/workspace/fff-testenv/out/ofuda/shots'); SHOTS.mkdir(parents=True, exist_ok=True)
 TAG = 'live' if 'live' in ROOT else 'branch'
 RES = []
 def ok(name, cond, extra=''):

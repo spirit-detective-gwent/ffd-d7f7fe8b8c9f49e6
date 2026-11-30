@@ -1,6 +1,6 @@
 #!/workspace/pwenv/bin/python3
 """Are the Ch1 side-quest givers there and offering (!) in NG+? intGo each giver room, list npc sprites + mark, run the offer and Accept."""
-import asyncio, sys, json; sys.path.insert(0, '/workspace/ngptracker/tools'); import h, repro_lib as R
+import asyncio, sys, json; sys.path.insert(0, '/workspace/fff-testenv/ext/ngptracker/tools'); import h, repro_lib as R
 INDEX, MODE = sys.argv[1], sys.argv[2]
 async def main():
     async with h.Game(INDEX) as g:

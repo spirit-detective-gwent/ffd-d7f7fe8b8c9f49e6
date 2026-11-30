@@ -1,7 +1,7 @@
 #!/bin/bash
 # sun1-int after run_int_final.sh: full playthrough on the final code (incl. the mb_art step), then the short fps/heat pass
 # (perf_world with PERF_PEACE + battle-in-window flag, perf_kb_arc 2 pairs for Again / Shut off, 2 interleaved battle pairs). Quiet box: load < 3 per job.
-P=/workspace/pwenv/bin/python3; W=/workspace/sun1/int; LIVE=/workspace/sun1/live; L=${1:-/workspace/sun1/logs/int_after}; mkdir -p $L; SH=/workspace/sun1/okrun/sh.py
+P=/workspace/pwenv/bin/python3; W=/workspace/sun1/int; LIVE=/workspace/fff-testenv/live; L=${1:-/workspace/sun1/logs/int_after}; mkdir -p $L; SH=/workspace/fff-testenv/ext/slowmo/sh.py
 g() { while [ "$(cut -d' ' -f1 /proc/loadavg | cut -d. -f1)" -ge 3 ]; do sleep 20; done; }
 run() { n=$1; shift; if [ -f "$L/$n.ok" ]; then return 0; fi; g; echo "== $n start $(TZ=America/New_York date +%T) load=$(cut -d' ' -f1 /proc/loadavg)" >> $L/summary.log
   timeout 3000 "$@" > $L/$n.log 2>&1; rc=$?; [ $rc -eq 0 ] && touch $L/$n.ok

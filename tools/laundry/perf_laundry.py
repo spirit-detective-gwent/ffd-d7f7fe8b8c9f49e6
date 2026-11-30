@@ -1,13 +1,13 @@
 #!/workspace/pwenv/bin/python3
 """4x CPU fps/heat: laundry interior, laundry shift, West Street walk; live 2e63b0c baseline (udon interior stands in for the room live does not have).
-usage: perf_laundry.py   -> /workspace/v6568/review_laundry/perf_4x.json"""
+usage: perf_laundry.py   -> /workspace/fff-testenv/out/v6568/review_laundry/perf_4x.json"""
 import asyncio, json, os, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'rcfix'))
 import h
 LIVE = Path(os.environ.get('FFD_LIVE', '/tmp/fff_live_2e63b0c')).resolve()
 FIX = Path(__file__).resolve().parents[2]
-OUT = Path('/workspace/v6568/review_laundry'); OUT.mkdir(parents=True, exist_ok=True)
+OUT = Path('/workspace/fff-testenv/out/v6568/review_laundry'); OUT.mkdir(parents=True, exist_ok=True)
 SAMPLER = "()=>{window.__ft=[];var l=performance.now();window.__run=true;(function f(t){if(!window.__run)return;window.__ft.push(t-l);l=t;requestAnimationFrame(f)})(l);}"
 
 async def sample(g, secs=6, during=None):

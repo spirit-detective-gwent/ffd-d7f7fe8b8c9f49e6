@@ -6,9 +6,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import h
 from PIL import Image, ImageDraw, ImageFont
 
-LIVE = os.environ.get('LIVE_INDEX', '/workspace/herbcine/live/index.html')
-NEW = os.environ.get('FFD_INDEX', '/workspace/nailsalley/wt/index.html')
-OUT = Path(os.environ.get('SHOTDIR', '/workspace/nailsalley/shots'))
+LIVE = os.environ.get('LIVE_INDEX', '/workspace/fff-testenv/live/index.html')
+NEW = os.environ.get('FFD_INDEX', '/workspace/fff-testenv/live/index.html')
+OUT = Path(os.environ.get('SHOTDIR', '/workspace/fff-testenv/out/nailsalley/shots'))
 
 async def alley_shot(index, name, video=False):
     kw = dict(out=str(OUT), index=index)

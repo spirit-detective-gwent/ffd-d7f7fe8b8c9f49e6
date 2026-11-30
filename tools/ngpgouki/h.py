@@ -18,7 +18,7 @@ HOOK = """(function(){ if(window.__hk) return 1; window.__hk=1; window.__snd=[];
   var f0=fight; fight=function(grp,boss,ctx){ try{ window.__ctxs.push({grp:grp,boss:boss,ctx:ctx}) }catch(e){} return f0.apply(this,arguments) };
   return 1})()"""
 class Game:
-    def __init__(self, index, out=os.environ.get('SHOTS', '/workspace/ngpgouki/shots')):
+    def __init__(self, index, out=os.environ.get('SHOTS', '/workspace/fff-testenv/out/ngpgouki/shots')):
         self.index = Path(index); self.out = Path(out); self.out.mkdir(parents=True, exist_ok=True); self.errs = []; self.dpr = 1
         k = socket.socket(); k.bind(('127.0.0.1', 0)); self.port = k.getsockname()[1]; k.close()
     async def __aenter__(self):

@@ -7,7 +7,7 @@ for n in $SEL; do
   case $n in
     hitko) C="$P tools/hitko/test_hitko.py $T";;
     slowmo) C="$P tools/slowmo/test_slowmo.py $T 0 $L/smshots";;
-    winsound) C="$P tools/slowmo/test_winsound.py $T /workspace/sun1/live";;
+    winsound) C="$P tools/slowmo/test_winsound.py $T /workspace/fff-testenv/live";;
     shonen) C="$P tools/s2/test_shonen.py $T/index.html";;
     cheats) C="$P tools/cheats/cheats_test.py $T $L/cheats";;
     hh) C="$P tools/hh/hh_test.py $T $L/hh";;

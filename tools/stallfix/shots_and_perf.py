@@ -1,7 +1,7 @@
 #!/workspace/pwenv/bin/python3
 """Before/after stills and 4x fps/heat on Gym Lane + West Street vs live.
 usage: shots_and_perf.py
-writes /workspace/v6568/review_stallfix/ and prints JSON perf.
+writes /workspace/fff-testenv/out/v6568/review_stallfix/ and prints JSON perf.
 """
 import asyncio, json, os, sys, time
 from pathlib import Path
@@ -10,7 +10,7 @@ import h
 
 LIVE = Path(os.environ.get('FFD_LIVE', '/tmp/fff_live_2e63b0c')).resolve()
 FIX = Path(os.environ.get('FFD_FIX', str(Path(__file__).resolve().parents[2]))).resolve()
-OUT = Path('/workspace/v6568/review_stallfix')
+OUT = Path('/workspace/fff-testenv/out/v6568/review_stallfix')
 OUT.mkdir(parents=True, exist_ok=True)
 SAMPLER = "()=>{window.__ft=[];var l=performance.now();window.__run=true;(function f(t){if(!window.__run)return;window.__ft.push(t-l);l=t;requestAnimationFrame(f)})(l);}"
 SPOTS = [('gym_lane', 730, 2690), ('west_street', 1740, 2540)]

@@ -1,7 +1,8 @@
 import re,base64,io
+import os as _os, pathlib as _pl; _FFD = _os.environ.get('FFD') or str(_pl.Path(__file__).resolve().parents[3])  # game tree (sun2-cleanup: was /workspace/fff-testenv/work/cardsets)
 from PIL import Image
-R='/workspace/v6568/redraw/'; O=R+'out/'
-s=open('/workspace/v6568/cardsets/index.html').read()
+R='/workspace/fff-testenv/work/redraw/'; O=R+'out/'
+s=open((_FFD + '/index.html')).read()
 def enc(im):
     b=io.BytesIO(); im.save(b,'WEBP',quality=95,method=6); return base64.b64encode(b.getvalue()).decode()
 for k in ['ryo_plain_fig','ryo_concept_fig','ryo_concept','fff_charge','fff_wind','fff_swing1','fff_hay','aoi_blade_fig','aoi_blade']:

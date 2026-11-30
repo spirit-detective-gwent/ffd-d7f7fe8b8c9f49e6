@@ -73,14 +73,14 @@ ok('present variant resolves', img_key('yankii', 'ryo', 'ryo_jab', present) == '
 ok('other set still default', img_key('suit', 'ryo', 'ryo_jab', present) == 'ryo_jab')
 
 # When a set is marked ready, every required key must be present.
-ready_file = Path('/workspace/v6568/review_cardsets/FIRST_SET_READY.txt')
+ready_file = Path(__file__).resolve().parent / 'FIRST_SET_READY.txt'  # sun2-cleanup: review copy lived in deleted /workspace/fff-testenv/out/v6568/review_cardsets
 if ready_file.exists():
     print('== first set ready: every required key must exist ==')
     # parse baked assets once first set lands
-    ok('preview exists', Path('/workspace/v6568/review_cardsets/first_set_preview.png').exists())
+    ok('preview exists', (Path(__file__).resolve().parent / 'first_set_preview.png').exists())
 else:
     print('== first set not ready (expected until uniform designs land) ==')
-    ok('no preview yet', not Path('/workspace/v6568/review_cardsets/first_set_preview.png').exists())
+    ok('no preview yet', not (Path(__file__).resolve().parent / 'first_set_preview.png').exists())
 
 if fails:
     print('FAILED', len(fails), fails)

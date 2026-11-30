@@ -1,6 +1,7 @@
 from PIL import Image, ImageDraw, ImageFont
+import os as _os, pathlib as _pl; _FFD = _os.environ.get('FFD') or str(_pl.Path(__file__).resolve().parents[3])  # game tree (sun2-cleanup: was /workspace/fff-testenv/work/cardsets)
 from pathlib import Path
-R=Path('/workspace/v6568/redraw'); O=R/'out'; FO=Path('/workspace/v6568/fffvid/off'); CS=Path('/workspace/v6568/cardsets')
+R=Path('/workspace/fff-testenv/work/redraw'); O=R/'out'; FO=Path('/workspace/fff-testenv/work/fffvid/off'); CS=Path(_FFD)
 F=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',18)
 def crop_fig(im):
     bb=im.getbbox(); return im.crop(bb) if bb else im
@@ -43,4 +44,4 @@ for r in rows:
     x=10
     for c in r: sh.paste(c.convert('RGB'),(x,y)); x+=c.width+10
     y+=r[0].height+10
-sh.save('/workspace/v6568/review_cardsets/redraw_preview/contact_sheet.png'); print(sh.size)
+sh.save('/workspace/fff-testenv/out/v6568/review_cardsets/redraw_preview/contact_sheet.png'); print(sh.size)

@@ -5,13 +5,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import h
 
-LIVE = os.environ.get('LIVE_INDEX', '/workspace/herbcine/live/index.html')
-NEW = os.environ.get('FFD_INDEX', '/workspace/nailsalley/wt/index.html')
+LIVE = os.environ.get('LIVE_INDEX', '/workspace/fff-testenv/live/index.html')
+NEW = os.environ.get('FFD_INDEX', '/workspace/fff-testenv/live/index.html')
 THR = float(os.environ.get('THR', '4'))
 DPR = int(os.environ.get('DPR', '3'))
 RUNS = int(os.environ.get('RUNS', '3'))
 SECS = float(os.environ.get('SECS', '8'))
-OUT = Path('/workspace/nailsalley/shots/perf_alley.json')
+OUT = Path('/workspace/fff-testenv/out/nailsalley/shots/perf_alley.json')
 
 SAMP = "()=>{window.__ft=[];var l=performance.now();window.__run=true;(function f(t){if(!window.__run)return;window.__ft.push(t-l);l=t;requestAnimationFrame(f)})(l);}"
 
@@ -41,7 +41,7 @@ async def window(pg, cdp, secs):
     return r
 
 async def boot_at_x2(index, label):
-    g = h.Game(out='/workspace/nailsalley/shots', index=index, throttle=THR)
+    g = h.Game(out='/workspace/fff-testenv/out/nailsalley/shots', index=index, throttle=THR)
     # patch dpr by creating context ourselves? Game uses dpr=1. Recreate after enter is messy.
     # We'll set dpr via a custom Game: temporarily monkey the class by passing...
     # Simpler: after __aenter__, we can't change dpr. Fork a thin opener here using h helpers.
@@ -52,7 +52,7 @@ async def boot_at_x2(index, label):
 
 async def measure_one(index, label, cdp_extra=True):
     # Use Game then attach CDP performance + optional dpr via cdp
-    g = h.Game(out='/workspace/nailsalley/shots', index=index, throttle=THR)
+    g = h.Game(out='/workspace/fff-testenv/out/nailsalley/shots', index=index, throttle=THR)
     async with g:
         cdp = await g.ctx.new_cdp_session(g.pg)
         await cdp.send('Performance.enable')

@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'rcfix'))
 import h
 
 ROOT = Path(os.environ.get('FFD_INDEX', str(Path(__file__).resolve().parents[2] / 'index.html'))).resolve()
-OUT = Path(os.environ.get('CREWPOSE_OUT', '/workspace/v6568/review_crewpose'))
+OUT = Path(os.environ.get('CREWPOSE_OUT', '/workspace/fff-testenv/out/v6568/review_crewpose'))
 R = []
 
 # west-street asphalt; sidewalk is the west zone minus this

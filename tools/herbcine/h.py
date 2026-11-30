@@ -3,7 +3,7 @@
 import asyncio, functools, http.server, socketserver, threading, os, sys, json
 from pathlib import Path
 from playwright.async_api import async_playwright
-INDEX = Path(os.environ.get('FFD_INDEX', '/workspace/herbcine/wt/index.html'))
+INDEX = Path(os.environ.get('FFD_INDEX', '/workspace/fff-testenv/live/index.html'))
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 class TS(socketserver.ThreadingTCPServer):
@@ -35,7 +35,7 @@ SETUP = """(function(){
 })()"""
 SEAL2 = "st.e.seal_depot=1; st.e.down_dep=1; st.q.cq2_s2_depot=9; if (root.FFF_S2P5&&root.FFF_S2P5.setStg) root.FFF_S2P5.setStg('done'); st.e.masaFate='help';"
 class Game:
-    def __init__(self, port=None, out='/workspace/herbcine/shots', path='fierce', seal2=True, throttle=None):
+    def __init__(self, port=None, out='/workspace/fff-testenv/out/herbcine/shots', path='fierce', seal2=True, throttle=None):
         self.throttle = throttle
         import socket as _s; _k=_s.socket(); _k.bind(('127.0.0.1',0)); _fp=_k.getsockname()[1]; _k.close()
         self.port = port or int(os.environ.get('PORT', _fp)); self.out = Path(out); self.out.mkdir(parents=True, exist_ok=True)

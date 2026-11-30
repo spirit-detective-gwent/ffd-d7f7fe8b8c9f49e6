@@ -1,6 +1,6 @@
 #!/workspace/pwenv/bin/python3
 """Realistic: accept sq_kenta, walk into the Library rooms, touch real foes (real fight() ctx), win via back(). MODE first|ngpcold"""
-import asyncio, sys, json; sys.path.insert(0, '/workspace/ngptracker/tools'); import h, repro_lib as R
+import asyncio, sys, json; sys.path.insert(0, '/workspace/fff-testenv/ext/ngptracker/tools'); import h, repro_lib as R
 INDEX, MODE = sys.argv[1], sys.argv[2]; PFX = sys.argv[3] if len(sys.argv) > 3 else ''
 async def main():
     async with h.Game(INDEX) as g:

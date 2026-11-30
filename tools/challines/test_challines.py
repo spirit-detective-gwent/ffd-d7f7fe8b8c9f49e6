@@ -3,14 +3,14 @@ All six x (Ryo won, Ryo lost) x (first match, rematch). Screenshots of each line
 Usage: /workspace/pwenv/bin/python3 test_challines.py [ROOT] [SHOTS]"""
 import asyncio, json, re, sys
 from pathlib import Path
-sys.path.insert(0, '/workspace/handheld/hhtools')
+sys.path.insert(0, '/workspace/fff-testenv/ext/handheld/hhtools')
 from h import *
 from srv import serve
 from playwright.async_api import async_playwright
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parents[2])
 SHOTS = Path(sys.argv[2] if len(sys.argv) > 2 else '/workspace/sun1/shots/chal_lines'); SHOTS.mkdir(parents=True, exist_ok=True)
-SAVE0 = json.load(open('/workspace/handheld/hhtools/save_c1.json'))
+SAVE0 = json.load(open('/workspace/fff-testenv/ext/handheld/hhtools/save_c1.json'))
 IDS = ['sota', 'rin', 'kaito', 'haru', 'yuto', 'glitch']
 HOME = {'sota': 'hstaff', 'rin': 'c1a', 'haru': 'c1b', 'kaito': 'cmus', 'yuto': 'train', 'glitch': 'sf_showers'}
 R = []

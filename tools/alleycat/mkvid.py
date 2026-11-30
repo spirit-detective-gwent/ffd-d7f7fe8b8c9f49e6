@@ -2,7 +2,7 @@
 import json, sys, os, subprocess, tempfile, shutil
 from PIL import Image, ImageDraw
 tag, out = sys.argv[1], sys.argv[2]; speed = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0
-R='/workspace/alleycat/shots/raw/'; S=json.load(open(R+tag+'_boxes.json'))
+R='/workspace/fff-testenv/out/alleycat/shots/raw/'; S=json.load(open(R+tag+'_boxes.json'))
 fx,fy=S[0][1][4],S[0][1][5]
 def crop(fn):
     im=Image.open(fn).convert('RGB'); k=im.size[0]/390

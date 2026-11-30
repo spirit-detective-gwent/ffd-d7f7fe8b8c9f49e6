@@ -1,5 +1,5 @@
 import asyncio, sys, os, json
-sys.path.insert(0, '/workspace/sun1/kbsnd/wt/tools/kboy')
+sys.path.insert(0, '/workspace/fff-testenv/live/tools/kboy')
 from kb_h import *
 async def main(root):
     async with async_playwright() as p:

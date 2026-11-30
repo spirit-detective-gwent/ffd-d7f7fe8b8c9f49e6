@@ -1,7 +1,7 @@
 from PIL import Image, ImageDraw, ImageFont
 import os
-R='/workspace/v6568/review_students'; os.makedirs(R,exist_ok=True)
-A='/workspace/v6568/art'; E='/workspace/v6568/ext'; RUN='/workspace/v6568/run3'
+R='/workspace/fff-testenv/out/v6568/review_students'; os.makedirs(R,exist_ok=True)
+A='/workspace/fff-testenv/out/v6568/art'; E='/workspace/fff-testenv/out/v6568/ext'; RUN='/workspace/fff-testenv/out/v6568/run3'
 FB=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',30)
 F=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',20)
 FS=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',16)

@@ -1,7 +1,7 @@
 #!/workspace/pwenv/bin/python3
 """Repro: Ch1 side quest sq_kenta: start -> 4 lib kills (slam 1/4..4/4) -> item -> ready pop -> turn in (QUEST COMPLETE).
 usage: repro.py INDEX MODE [shotprefix]   MODE = first | ngp (cleared run -> NG+ in the same session) | ngpcold (NG+ save loaded fresh)"""
-import asyncio, sys, json; sys.path.insert(0, '/workspace/ngptracker/tools'); import h
+import asyncio, sys, json; sys.path.insert(0, '/workspace/fff-testenv/ext/ngptracker/tools'); import h
 INDEX, MODE = sys.argv[1], sys.argv[2]; PFX = sys.argv[3] if len(sys.argv) > 3 else ''
 CLEARED = r"""(function(){ var S=SAVE; STORY.ensure(S); S.intro=1; S.ch1=1; S.gouki=1; S.mb={mb_lib:1,mb_art:1,mb_cafe:1,mb_field:1,gouki:1}; S.sc=S.sc||{}; S.sc.nurse=1; S.sc.ending=1;
   S.bond=S.bond||{}; S.bond.path='fierce'; S.bond.lock=1; S.c2les={assist:1}; S.gsk={alley:1};

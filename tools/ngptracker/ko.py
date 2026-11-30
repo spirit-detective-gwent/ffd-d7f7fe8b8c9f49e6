@@ -1,6 +1,6 @@
 #!/workspace/pwenv/bin/python3
 """NG+ ambush-KO path (high-level Ryo knocks Ch1 bullies out from behind, no fight): real ambStrike on an unaware lib foe."""
-import asyncio, sys, json; sys.path.insert(0, '/workspace/ngptracker/tools'); import h, repro_lib as R
+import asyncio, sys, json; sys.path.insert(0, '/workspace/fff-testenv/ext/ngptracker/tools'); import h, repro_lib as R
 INDEX, MODE = sys.argv[1], sys.argv[2]; PFX = sys.argv[3] if len(sys.argv) > 3 else ''
 async def main():
     async with h.Game(INDEX) as g:

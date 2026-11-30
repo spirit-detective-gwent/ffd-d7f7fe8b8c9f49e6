@@ -4,7 +4,7 @@ import asyncio, functools, http.server, os, socket, socketserver, threading
 from pathlib import Path
 from playwright.async_api import async_playwright
 
-INDEX = Path(os.environ.get('FFD_INDEX', '/workspace/nailsalley/wt/index.html'))
+INDEX = Path(os.environ.get('FFD_INDEX', '/workspace/fff-testenv/live/index.html'))
 ROOT = INDEX.parent
 
 class Q(http.server.SimpleHTTPRequestHandler):
@@ -64,7 +64,7 @@ HOOK = r"""
 """
 
 class Game:
-    def __init__(self, port=None, out='/workspace/nailsalley/shots', throttle=None, index=None):
+    def __init__(self, port=None, out='/workspace/fff-testenv/out/nailsalley/shots', throttle=None, index=None):
         self.throttle = throttle
         self.index = Path(index or INDEX)
         self.root = self.index.parent

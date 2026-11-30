@@ -1,12 +1,12 @@
 #!/workspace/pwenv/bin/python3
 """4x CPU: each takeover street walk + one street fight, branch vs live 2e63b0c. fps + heat (TaskDuration %/wall).
-usage: perf_stealth.py   -> /workspace/v6568/review_stealth/perf_4x.json"""
+usage: perf_stealth.py   -> /workspace/fff-testenv/out/v6568/review_stealth/perf_4x.json"""
 import asyncio, json, os, sys, time
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parents[0] / 'hotelpull'))
 import sk, chain, h
-ROOT = HERE.parents[1]; LIVE = Path('/workspace/v6568/live_2e63b0c.html'); OUT = Path('/workspace/v6568/review_stealth'); OUT.mkdir(parents=True, exist_ok=True)
+ROOT = HERE.parents[1]; LIVE = Path('/workspace/fff-testenv/live/index.html'); OUT = Path('/workspace/fff-testenv/out/v6568/review_stealth'); OUT.mkdir(parents=True, exist_ok=True)
 WALKS = [('look', (620, 3360), (1200, 3360)), ('west', (1790, 2040), (1790, 2300)), ('west2', (1790, 2260), (1790, 2520)),
          ('cold', (1660, 960), (2120, 960)), ('paint', (330, 1070), (330, 1420)), ('waga', (2570, 3250), (2570, 2960)), ('waga2', (2480, 3180), (2480, 2880))]
 SAMPLER = "()=>{window.__ft=[];var l=performance.now();window.__run=true;(function f(t){if(!window.__run)return;window.__ft.push(t-l);l=t;requestAnimationFrame(f)})(l);}"

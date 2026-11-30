@@ -3,7 +3,7 @@ from PIL import Image, ImageDraw, ImageFont
 import textwrap
 FB='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'; FR='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
 F1=ImageFont.truetype(FB,30); F2=ImageFont.truetype(FB,20); F3=ImageFont.truetype(FR,18); F4=ImageFont.truetype(FB,16)
-BG=(34,32,42); PAN=(78,78,94); O='/workspace/v6560-review/gangs/'; WD='/workspace/ffd-gangs/world/'
+BG=(34,32,42); PAN=(78,78,94); O='/workspace/fff-testenv/out/v6560-review/gangs/'; WD='/workspace/fff-testenv/live/world/'
 def walk(path,r,c): return Image.open(path).convert('RGBA').crop((c*208,r*272,(c+1)*208,(r+1)*272))
 def tight(im,pad=6):
   b=im.getbbox(); return im.crop((max(0,b[0]-pad),max(0,b[1]-pad),min(im.width,b[2]+pad),min(im.height,b[3]+pad))) if b else im

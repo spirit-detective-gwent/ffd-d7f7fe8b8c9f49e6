@@ -4,7 +4,7 @@ and the Regular's quest offer. usage: shoot_hhch2.py OUT_DIR"""
 import asyncio, sys, json
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'rcfix')); import h
-OUT = sys.argv[1] if len(sys.argv) > 1 else '/workspace/v6568/review_hhch2'
+OUT = sys.argv[1] if len(sys.argv) > 1 else '/workspace/fff-testenv/out/v6568/review_hhch2'
 ROOM = {'mayu': 'gekko', 'koji': 'udon', 'dash': 'ramen', 'gen': 'waga', 'hayami': 'izak'}  # udon never right after waga: the harness teleport between two nq rooms keeps the old room canvas (same on live)
 async def tapb(g, rx):
     c = await g.pg.evaluate("(r)=>{var b=[...document.querySelectorAll('#wdlg button')].find(e=>new RegExp(r).test(e.textContent.trim())&&e.offsetParent!==null);if(!b)return null;var q=b.getBoundingClientRect();return [q.x+q.width/2,q.y+q.height/2]}", rx)

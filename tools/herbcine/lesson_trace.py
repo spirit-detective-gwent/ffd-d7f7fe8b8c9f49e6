@@ -2,7 +2,7 @@
 """Run the herbalist lesson, sample bottle/Sumire/bubble/dialog every ~150ms, shot frames. FFD_INDEX picks build; TAG names shots."""
 import asyncio, sys, json, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import h
-TAG = os.environ.get('TAG', 'x'); OUT = os.environ.get('OUT', '/workspace/herbcine/shots/trace_' + TAG)
+TAG = os.environ.get('TAG', 'x'); OUT = os.environ.get('OUT', '/workspace/fff-testenv/out/herbcine/shots/trace_' + TAG)
 STATE = """(function(){ var st=c2S(); st.e.sumire=1; st.e.herbBrief=1; SAVE.craft={}; SAVE.sc=SAVE.sc||{};
  SAVE.sc.pot='gather'; SAVE.sc.potGift=1; SAVE.sc.potLeaf=1; delete SAVE.sc.potHand; delete SAVE.sc.potGinger; delete SAVE.sc.potGranted;
  var hb=herbS(); hb.leaf=1; hb.ginger=1; save(); return 1; })()"""

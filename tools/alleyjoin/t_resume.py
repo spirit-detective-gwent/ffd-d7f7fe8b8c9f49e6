@@ -10,7 +10,7 @@ async def ok(n, c, d=None):
     if not c: raise AssertionError(n)
 
 async def main():
-    out = Path(os.environ.get('SHOTDIR', '/workspace/v6568/alleyjoin_run/resume')); out.mkdir(parents=True, exist_ok=True)
+    out = Path(os.environ.get('SHOTDIR', '/workspace/fff-testenv/out/v6568/alleyjoin_run/resume')); out.mkdir(parents=True, exist_ok=True)
     async with h.Game(out=str(out), index=os.environ.get('FFD_INDEX')) as g:
         await g.boot(); await g.gym_exit(); await g.go_xy(1790, 2165)
         await g.ev("""(function(){var e=c2S().e; e.run_fac='arc'; e.n13='cut'; e.n13b='X2'; e.n13r='bat'; e.g38win_X2=1; delete e.lockAsk; save(); try{c2Pop();}catch(x){} return 1;})()""")

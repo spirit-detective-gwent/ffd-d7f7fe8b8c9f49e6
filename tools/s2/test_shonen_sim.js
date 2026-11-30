@@ -1,6 +1,6 @@
 global.window = global; global.performance = { now: () => Date.now() };
 global.document = { createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => ({ addColorStop() {} }) }) }) };
-const fs = require('fs'); const D = (process.env.SRC || '/workspace/shonen/wt') + '/tools/s2/';
+const fs = require('fs'); const D = (process.env.SRC || '/workspace/fff-testenv/live') + '/tools/s2/';
 eval(fs.readFileSync(D + 's2arc_cab.js', 'utf8')); eval(fs.readFileSync(D + 's2arc_fight.js', 'utf8'));
 const A = window.FFF_S2ARC, K = A.K; K.tone = () => {}; K.drum = () => {};
 const runs = +process.argv[2] || 30, mode = process.argv[3] || 'smart', cont = +(process.argv[4] || 0);

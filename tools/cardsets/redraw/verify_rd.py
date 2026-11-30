@@ -4,7 +4,7 @@ expected size, and battle screenshots default vs yankii equipped."""
 import asyncio, sys, json
 sys.path.insert(0, '/workspace/pwenv/lib/python3.13/site-packages')
 from playwright.async_api import async_playwright
-PORT = open('/workspace/v6568/redraw/port').read().strip()
+PORT = open('/workspace/fff-testenv/work/redraw/port').read().strip()
 KEYS = ['ryo_plain_fig','ryo_concept_fig','ryo_concept','fff_charge','fff_wind','fff_swing1','fff_hay','aoi_blade_fig','aoi_blade','ryo_stand','ryo_plain','ryo_ds','ryo_act','aoi_wind','aoi_lightblade','aoi_wind_combat','ryo_concept_fig_hurt','ryo_concept_fig_down','ryo_concept_fig_kneel','aoi_blade_fig_hurt','aoi_blade_fig_down','aoi_blade_fig_kneel']
 START = """(w)=>{FFF_UI.startMatch(w,{foes:['tut1'],hp:0,boss:false,mini:null,drop:0,partner:w=='ryo'?'Aoi':'Ryo',esc:null,bench:null,pst:{combo:true,hp:46,spirit:40,sig2:null,disc:0,cmax:3}})}"""
 async def main():

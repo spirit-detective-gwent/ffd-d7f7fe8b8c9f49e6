@@ -1,6 +1,6 @@
 #!/bin/bash
 # sun1-kbsnd: kboy-related suites, serial, load gate 6, resumable (.ok). no push, no bump.
-P=/workspace/pwenv/bin/python3; W=/workspace/sun1/kbsnd/wt; L=/workspace/sun1/kbsnd/logs/suites; mkdir -p $L
+P=/workspace/pwenv/bin/python3; W=/workspace/fff-testenv/live; L=/workspace/fff-testenv/out/kbsnd/suites; mkdir -p $L
 export FFD=$W FFD_INDEX=$W/index.html
 run() { n=$1; shift; if [ -f "$L/$n.ok" ]; then return 0; fi
   while [ "$(cut -d' ' -f1 /proc/loadavg | cut -d. -f1)" -ge 6 ]; do sleep 30; done
@@ -16,5 +16,5 @@ run hhch2 $P tools/hhch2/test_hhch2.py $L/shots_hhch2
 run hhsp_js node tools/hhsp/test_hhsp.js $W/index.html
 run test_shonen $P tools/s2/test_shonen.py $W/index.html
 run shonen_sim node tools/s2/test_shonen_sim.js 30
-run perf_kboy $P tools/kboy/perf_kboy.py /workspace/sun1/kbsnd/base $W $L/perf_kboy.json
+run perf_kboy $P tools/kboy/perf_kboy.py /workspace/fff-testenv/live $W $L/perf_kboy.json
 echo "DONE $(date)" >> $L/summary.log

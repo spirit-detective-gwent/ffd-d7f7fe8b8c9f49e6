@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Trim Freesound HQ previews into the six interact cues.
 Expects decoded mono 44.1 kHz wavs in /tmp/sfx_raw/wav named as in CUES[].
-Writes review mp3s to /workspace/v6568/review_interactsfx/round3/
+Writes review mp3s to /workspace/fff-testenv/out/v6568/review_interactsfx/round3/
 and 64 kbps embed mp3s to tools/interactsfx/samples/.
 """
 import math, subprocess, wave
@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 WAVDIR = Path('/tmp/sfx_raw/wav')
-REVIEW = Path('/workspace/v6568/review_interactsfx/round3')
+REVIEW = Path('/workspace/fff-testenv/out/v6568/review_interactsfx/round3')
 EMBED = Path(__file__).resolve().parent / 'samples'
 # id, outname, wav stem, start, end, fade_in, fade_out
 CUES = [

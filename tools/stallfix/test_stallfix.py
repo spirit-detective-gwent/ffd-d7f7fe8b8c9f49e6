@@ -57,7 +57,7 @@ def static():
     return who, at
 
 async def live():
-    async with h.Game(path='fierce', out='/workspace/v6568/review_stallfix') as g:
+    async with h.Game(path='fierce', out='/workspace/fff-testenv/out/v6568/review_stallfix') as g:
         await g.boot()
         st = await g.ev("""(function(){
           var st=c2S(); st.e=st.e||{}; st.e.vend_x2st=1; st.q=st.q||{}; st.q.cq2_nq_west=9;

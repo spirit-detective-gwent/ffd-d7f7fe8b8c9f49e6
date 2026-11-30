@@ -4,12 +4,13 @@ compose: lay the current-clothes redraw takes (gen/rd_*) into equal cells on the
 cut <set>: split each generated strip (sets/<set>/strips/<strip>.jpg) back into per-pose takes (sets/<set>/gen/<take>.jpg)
 by the least-ink column near each equal cell boundary (same rule as fitsheets.split)."""
 import sys, json
+import os as _os, pathlib as _pl; _FFD = _os.environ.get('FFD') or str(_pl.Path(__file__).resolve().parents[3])  # game tree (sun2-cleanup: was /workspace/fff-testenv/work/cardsets)
 from pathlib import Path
 import numpy as np
 from PIL import Image
-sys.path.insert(0, '/workspace/v6568/cardsets/tools/cardsets')
+sys.path.insert(0, (_FFD + '/tools/cardsets'))
 from post_yankii import cutout
-R = Path('/workspace/v6568/redraw'); S = R/'sets'
+R = Path('/workspace/fff-testenv/work/redraw'); S = R/'sets'
 STRIPS = {  # small in-game sizes only (<=258 px tall cels, board slash tiles); card faces + roster kneel are singles
     'ryo_s1': ['ryo_hurt', 'ryo_charge', 'ryo_wind', 'ryo_swing1'],
     'ryo_s2': ['ryo_hay', 'ryo_backfinish'],

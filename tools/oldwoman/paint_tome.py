@@ -22,7 +22,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
 
-ROOT = Path(os.environ.get("FFD", "/workspace/v6568/oldwoman"))
+ROOT = Path(os.environ.get("FFD", "/workspace/fff-testenv/out/v6568/oldwoman"))
 OUT = Path(os.environ.get("TOME_OUT", str(ROOT / "world")))
 PREVIEW = Path("/tmp/tome_inspect")
 

@@ -6,13 +6,13 @@ import asyncio, sys, json
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'rcfix')); import h
 SECS = int(sys.argv[1]) if len(sys.argv) > 1 else 14
-OUTF = sys.argv[2] if len(sys.argv) > 2 else '/workspace/v6568/hhch2_work/ai.json'
+OUTF = sys.argv[2] if len(sys.argv) > 2 else '/workspace/fff-testenv/work/hhch2_work/ai.json'
 SAMPLE = """(function(){var G=FFF_HH.cur().G, S=window.__aip={n:0,d:0,blk:0,atk:{},last:null,air:0};
   window.__ait=setInterval(function(){var pe=G._pe(), P=pe[0], E=pe[1]; if(!P||!E) return; P.hp=P.max; E.hp=E.max; S.n++; S.d+=Math.abs(P.x-E.x); if(E.blockW) S.blk++; if(E.air) S.air++;
     var k=E.st==='atk'&&E.mv?E.mv.k:null; if(k&&k!==S.last) S.atk[k]=(S.atk[k]||0)+1; S.last=k; },50); return 1})()"""
 async def main():
     out = {}
-    async with h.Game(out='/workspace/v6568/hhch2_work/ai_shots') as g:
+    async with h.Game(out='/workspace/fff-testenv/work/hhch2_work/ai_shots') as g:
         await g.boot(); J = g.ev
         await J("SAVE.hh={own:1,tip:1,unl:{ryo:1}}; FFF_HH.S(); save(); 1")
         for st in ['', 'zoner', 'grapple', 'turtle', 'rush', 'counter']:

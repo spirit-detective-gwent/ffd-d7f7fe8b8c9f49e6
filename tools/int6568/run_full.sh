@@ -1,6 +1,6 @@
 #!/bin/bash
 # v6568-int phase 3: heat tests first (quiet box), then feature suites, then the full v6567 regression list. resumable (.ok files). no push, no bump.
-P=/workspace/pwenv/bin/python3; W=/workspace/v6568/int; LIVE=/workspace/v6567/wt; L=/workspace/v6568/int_logs/full; mkdir -p $L
+P=/workspace/pwenv/bin/python3; W=/workspace/fff-testenv/out/v6568/int; LIVE=/workspace/fff-testenv/live; L=/workspace/fff-testenv/out/v6568/int_logs/full; mkdir -p $L
 export FFD=$W FFD_INDEX=$W/index.html BOND_PORT=56868 HP_SHOTS=$L/hp_shots SHOT_OUT=$L/nails_shots OUT=$L/herbcine_shots HZ_SHOTS=$L/ha_shots
 mkdir -p $HP_SHOTS $SHOT_OUT $OUT $HZ_SHOTS
 fp() { $P -c "import socket;s=socket.socket();s.bind(('127.0.0.1',0));print(s.getsockname()[1])"; }
@@ -18,7 +18,7 @@ run perf_world $P tools/int6568/perf_int.py $LIVE $W $L/perf_world.json
 run perf_nurse $P tools/int6568/perf_nc_heat.py $LIVE $W $L/perf_nurse.json
 for i in 1 2; do for t in live int; do
   if [ $t = live ]; then IX=$LIVE/index.html; else IX=$W/index.html; fi
-  run perf_battle_${t}_$i env FFD_INDEX=$IX THR=4 DSF=3 PROF=1 $P /workspace/v6568/slowmo/tools/slowmo/sh.py perf $L/battle_${t}_$i
+  run perf_battle_${t}_$i env FFD_INDEX=$IX THR=4 DSF=3 PROF=1 $P /workspace/fff-testenv/ext/slowmo/sh.py perf $L/battle_${t}_$i
 done; done
 # --- new-feature suites ---
 run staffroom $P tools/staffroom/test_staffroom.py $W $L/shots_staffroom
@@ -29,7 +29,7 @@ run nopinch $P tools/nopinch/test_nopinch.py $W $(fp)
 run t_roles $P tools/enemyroles/t_roles.py $W/index.html $(fp) $L/shots_roles
 run comp_test env INDEX=$W/index.html node tools/bond/comp_test.js
 # --- Phase A: named / new ---
-run verify_wired bash -c "cd /workspace/v6560-review/portraits && $P verify_wired.py $W"
+run verify_wired bash -c "cd /workspace/fff-testenv/ext/v6560-review/portraits && $P verify_wired.py $W"
 run portraits $P tools/portraits/test_portrait_identity.py $W
 run enemyid $P tools/enemyid/test_enemyid.py $L/shots_enemyid
 run ch_smoke $P tools/yk/ch_smoke.py $W $(fp)
@@ -66,15 +66,15 @@ run na_t12 $P tools/corners/t12_handshake.py
 run na_t13 $P tools/corners/t13_clash.py
 run hotelpull $P tools/hotelpull/test_hotelpull.py
 run udon $P tools/udonborder/test_udon.py $W/index.html
-cd /workspace/rc6565/h/corners
+cd /workspace/fff-testenv/ext/rc6565/h/corners
 run c_t1 $P t1.py
 for s in west cold paint door waga; do run c_t3_$s $P t3.py $s; done
 for f in t2 t4 t6 t7 t8 t9; do run c_$f $P $f.py; done
 cd $W
 run bond $P tools/bond/bond_test.py
 run no_old_art $P tools/yk/test_no_old_art.py $W $(fp) q
-run amb_check $P /workspace/ambsafe/p2/amb_check.py $W $(fp)
-run c2intro_e2e $P /workspace/c2intro/e2e.py $W $(fp)
+run amb_check $P /workspace/fff-testenv/ext/ambsafe/p2/amb_check.py $W $(fp)
+run c2intro_e2e $P /workspace/fff-testenv/ext/c2intro/e2e.py $W $(fp)
 run ground env PORT=$(fp) $P tools/ground/test_ground.py $W/index.html
 run healstyle $P tools/healstyle/test_healstyle.py $W
 run ch2ov env PORT=$(fp) $P tools/ch2ov/test_ch2ov.py $W/index.html
@@ -83,15 +83,15 @@ run dbltap $P tools/dbltap/test_leave.py $W $(fp)
 run escint $P tools/escint/test_escape_lock.py $W $(fp)
 run mizcam $P tools/mizcam/test_cam.py $W $(fp)
 run gangcam $P tools/gangcam/test_cam.py $W $(fp)
-run t_gc env PORT=$(fp) bash -c "cd /workspace/v6564-jin && $P t_gc.py"
-run t_tea env PORT=$(fp) bash -c "cd /workspace/v6564-jin && $P t_tea.py"
-run t_kara env PORT=$(fp) bash -c "cd /workspace/v6564-jin && $P t_kara.py"
-run t_hotel env PORT=$(fp) bash -c "cd /workspace/v6564-jin && $P t_hotel.py"
-run t_club env PORT=$(fp) bash -c "cd /workspace/v6564-jin && $P t_club.py"
+run t_gc env PORT=$(fp) bash -c "cd /workspace/fff-testenv/ext/v6564-jin && $P t_gc.py"
+run t_tea env PORT=$(fp) bash -c "cd /workspace/fff-testenv/ext/v6564-jin && $P t_tea.py"
+run t_kara env PORT=$(fp) bash -c "cd /workspace/fff-testenv/ext/v6564-jin && $P t_kara.py"
+run t_hotel env PORT=$(fp) bash -c "cd /workspace/fff-testenv/ext/v6564-jin && $P t_hotel.py"
+run t_club env PORT=$(fp) bash -c "cd /workspace/fff-testenv/ext/v6564-jin && $P t_club.py"
 run rcfix $P tools/rcfix/test_rcfix.py
 run v67 $P tools/v67fix/test_v67.py
 run hfaoi $P tools/hfaoi/test_hfaoi.py $W $(fp)
-run audit bash -c "cd /workspace/v6567/audit && FFD=$W $P audit.py int6568"
+run audit bash -c "cd /workspace/live-audit && FFD=$W $P audit.py int6568"
 run sb_first $P $W/tools/syncbreak/t_sb.py $W/index.html $(fp) first bully2 $L/shots_sb_first.png
 
 # --- Phase C: other merged-feature tests ---

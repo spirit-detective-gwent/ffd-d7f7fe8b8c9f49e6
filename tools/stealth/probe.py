@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent)); import sk
 from sk import h
 async def main(key, code):
-    async with sk.G(out='/workspace/v6568/stealth_shots') as g:
+    async with sk.G(out='/workspace/fff-testenv/out/v6568/stealth_shots') as g:
         await sk.boot(g, key)
         for c in code.split(';;'):
             if c.startswith('wait:'): await g.wait(int(c[5:])); continue

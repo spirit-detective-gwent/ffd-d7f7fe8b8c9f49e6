@@ -2,7 +2,7 @@
 """v6568-studentpics: quick Front Gate fps check. Usage: fps.py <root> <out.json>
 Windows (6 s each, rAF count): gate idle, and gate with a student dialogue line + painted bust up. 2 reps each."""
 import asyncio, sys, json
-sys.path.insert(0, '/workspace/handheld/hhtools')
+sys.path.insert(0, '/workspace/fff-testenv/ext/handheld/hhtools')
 from h import *
 from srv import serve
 ROOT, OUT = sys.argv[1], sys.argv[2]

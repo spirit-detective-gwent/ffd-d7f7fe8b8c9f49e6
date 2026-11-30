@@ -4,14 +4,14 @@ Review-only; never publishes.
 """
 import asyncio, os, sys, shutil, subprocess
 from pathlib import Path
-sys.path.insert(0, str(Path('/workspace/ffd-seal2-p5/tools/bond')))
+sys.path.insert(0, str(Path('/workspace/fff-testenv/live/tools/bond')))
 import bh
 from playwright.async_api import async_playwright
 
-OUT = Path('/workspace/v6560-review/seal2/phase5/wired')
+OUT = Path('/workspace/fff-testenv/out/v6560-review/seal2/phase5/wired')
 OUT.mkdir(parents=True, exist_ok=True)
 PORT = int(os.environ.get('PORT', '8995'))
-FFD = '/workspace/ffd-seal2-p5'
+FFD = '/workspace/fff-testenv/live'
 POLL = """(function(){
   var d=document.getElementById('wdlg');
   var on=!!(d&&d.classList.contains('on'));

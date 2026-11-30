@@ -1,8 +1,8 @@
 #!/bin/bash
 # sun1-int heat pass 2 on the FINAL code (finHold): perf_world rerun + 3 interleaved battle pairs (the first battle pairs had a 7.4 s stall /
 # 33.7 fps outlier on int 2/3 while the /workspace cleanup job ran). Waits for run_heat_int.sh to end and load < 3 before each job.
-P=/workspace/pwenv/bin/python3; W=/workspace/sun1/int; LIVE=/workspace/sun1/live; L=${1:-/workspace/sun1/logs/int_heat2}; mkdir -p $L
-SH=/workspace/sun1/okrun/sh.py  # /workspace/v6568/slowmo/tools/slowmo/sh.py was deleted by the cleanup job
+P=/workspace/pwenv/bin/python3; W=/workspace/sun1/int; LIVE=/workspace/fff-testenv/live; L=${1:-/workspace/sun1/logs/int_heat2}; mkdir -p $L
+SH=/workspace/fff-testenv/ext/slowmo/sh.py  # /workspace/fff-testenv/ext/slowmo/sh.py was deleted by the cleanup job
 g() { while [ "$(cut -d' ' -f1 /proc/loadavg | cut -d. -f1)" -ge 3 ]; do sleep 20; done; }
 run() { n=$1; shift; if [ -f "$L/$n.ok" ]; then return 0; fi; g; echo "== $n start $(TZ=America/New_York date +%T) load=$(cut -d' ' -f1 /proc/loadavg)" >> $L/summary.log
   timeout 2400 "$@" > $L/$n.log 2>&1; rc=$?; [ $rc -eq 0 ] && touch $L/$n.ok

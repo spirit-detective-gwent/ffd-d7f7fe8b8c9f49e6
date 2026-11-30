@@ -5,7 +5,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parents[0] / 'hotelpull'))
 import sk, chain
-OUT = Path('/workspace/v6568/review_stealth')
+OUT = Path('/workspace/fff-testenv/out/v6568/review_stealth')
 os.environ['SK_DSF'] = '2'
 CLEAR = """(function(){ try{ if(typeof phClose==='function') phClose(); }catch(e){}
   var b=document.getElementById('wcomment'); if(b){ b.classList.remove('on','go'); b.innerHTML=''; }

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Full redraw stills: roster poses + card faces. Same pipeline as build_rd (cutout + cel_soften + fit)."""
 import sys
+import os as _os, pathlib as _pl; _FFD = _os.environ.get('FFD') or str(_pl.Path(__file__).resolve().parents[3])  # game tree (sun2-cleanup: was /workspace/fff-testenv/work/cardsets)
 from pathlib import Path
 from PIL import Image, ImageEnhance, ImageFilter
-sys.path.insert(0, '/workspace/v6568/cardsets/tools/cardsets'); sys.path.insert(0, '/workspace/v6568/redraw')
+sys.path.insert(0, (_FFD + '/tools/cardsets')); sys.path.insert(0, _FFD + '/tools/cardsets/redraw')
 from post_yankii import cutout, cel_soften
 from fitsheets import fig_box, holes
-R = Path('/workspace/v6568/redraw'); G = R/'gen'; OUT = R/'out'; CS = Path('/workspace/v6568/cardsets')
+R = Path('/workspace/fff-testenv/work/redraw'); G = R/'gen'; OUT = R/'out'; CS = Path(_FFD)
 def take(n):
     src = Image.open(G/f'{n}.jpg'); return cel_soften(holes(cutout(src), src), 560)
 def fit(cut, off, mode='fig'):

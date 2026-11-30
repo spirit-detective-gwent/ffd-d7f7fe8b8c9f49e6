@@ -27,7 +27,7 @@ async def main():
         await pg.goto(f'http://127.0.0.1:{PORT}/index.html'); await pg.wait_for_timeout(3500)
         if SWAP:
             MAP={'stu_tanaka':'bully1','stu_mori':'bully4','stu_kimura':'bully2'}; M2={}
-            for f in Path('/workspace/v6568/art').glob('*.webp'):
+            for f in Path('/workspace/fff-testenv/out/v6568/art').glob('*.webp'):
                 for a,bb in MAP.items():
                     if f.stem.startswith(a+'_'): M2[bb+f.stem[len(a):]]='data:image/webp;base64,'+base64.b64encode(f.read_bytes()).decode()
             n=await pg.evaluate("""(M)=>{var I=__ev('IMG'),n=0;for(var k in M){I[k]=M[k]; if(window.ASSETS&&ASSETS.img)ASSETS.img[k]=M[k]; n++;} return n}""",M2); print('swapped',n,sorted(M2),flush=True)

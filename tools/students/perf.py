@@ -1,8 +1,8 @@
 import asyncio, sys, functools, http.server, socketserver, threading, json
 from pathlib import Path
 from playwright.async_api import async_playwright
-exec(open('/workspace/v6568/tools/shoot2.py').read().split('INB=')[0].split('def serve')[0].split('A=[a for')[0]) if False else None
-BTN=[l for l in open('/workspace/v6568/tools/shoot2.py') if l.startswith('BTN')][0]
+exec(open('/workspace/fff-testenv/out/v6568/tools/shoot2.py').read().split('INB=')[0].split('def serve')[0].split('A=[a for')[0]) if False else None
+BTN=[l for l in open('/workspace/fff-testenv/out/v6568/tools/shoot2.py') if l.startswith('BTN')][0]
 exec(BTN)
 class TS(socketserver.ThreadingTCPServer): allow_reuse_address=True; daemon_threads=True
 class Q(http.server.SimpleHTTPRequestHandler):
@@ -28,6 +28,6 @@ async def run(root,port):
     h.shutdown(); return res
 async def main():
     out={}
-    for name,root,port in (('live_2e63b0c','/workspace/v6567/live',52981),('v6568-students','/workspace/v6568/students',52982),('live_2e63b0c_again','/workspace/v6567/live',52983),('v6568-students_again','/workspace/v6568/students',52984)):
+    for name,root,port in (('live_2e63b0c','/workspace/fff-testenv/live',52981),('v6568-students','/workspace/fff-testenv/out/v6568/students',52982),('live_2e63b0c_again','/workspace/fff-testenv/live',52983),('v6568-students_again','/workspace/fff-testenv/out/v6568/students',52984)):
         out[name]=await run(root,port); print(name,out[name],flush=True)
 asyncio.run(main())

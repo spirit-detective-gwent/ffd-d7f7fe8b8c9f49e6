@@ -109,7 +109,7 @@ async def main():
             b4 = await bench(p, url, 4, 6)
             out[name] = {'1x': a, '4x': b4}
             print(name, json.dumps({'1x': a, '4x': b4}), flush=True)
-    Path('/workspace/dbltap/logs/battle_perf.json').write_text(json.dumps(out, indent=2))
+    Path('/workspace/fff-testenv/out/dbltap/logs/battle_perf.json').write_text(json.dumps(out, indent=2))
     n, o = out['new'], out['live']
     fps_ok = n['1x']['fps'] >= 55
     heat_d = round(n['4x']['heat'] - o['4x']['heat'], 1)

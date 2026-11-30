@@ -35,7 +35,7 @@ async def await_clash(g, b, tries=12):
 
 async def run():
     fails = []
-    out = Path(os.environ.get('SHOTDIR', '/workspace/nailsalley/shots'))
+    out = Path(os.environ.get('SHOTDIR', '/workspace/fff-testenv/out/nailsalley/shots'))
     async with h.Game(out=str(out), index=os.environ.get('FFD_INDEX')) as g:
         boot = await g.boot()
         print('BOOT', boot)

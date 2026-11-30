@@ -4,7 +4,7 @@ HH_BANTER[path][beat] = [ [ [who, text], ... ], ... ] ; named[who] = one exchang
 import re, json, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
-SRC = Path(sys.argv[1] if len(sys.argv) > 1 else '/workspace/handheld/BANTER.md')
+SRC = Path(sys.argv[1] if len(sys.argv) > 1 else '/workspace/fff-testenv/ext/handheld/BANTER.md')
 PATHS = {'Fierce': 'fierce', 'Compassionate': 'balanced', 'Strategic': 'strategic'}
 BEATS = [('Challenge walk-up \u2014 named', 'named'), ('Challenge walk-up', 'walk'), ('Mid-match \u2014 first super', 'super'), ('Mid-match \u2014 low HP', 'low'),
          ('After a first win', 'first'), ('After a rematch win', 'rematch'), ('After a loss', 'loss'), ('Glitch K\u014dno', 'glitch')]

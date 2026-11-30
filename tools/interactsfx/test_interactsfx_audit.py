@@ -6,7 +6,7 @@ usage: test_interactsfx_audit.py [worktree]
 import re, sys
 from pathlib import Path
 
-root = Path(sys.argv[1] if len(sys.argv) > 1 else '/workspace/v6568/interactsfx').resolve()
+root = Path(sys.argv[1] if len(sys.argv) > 1 else '/workspace/fff-testenv/out/v6568/interactsfx').resolve()
 src = (root / 'index.html').read_text(encoding='utf-8', errors='replace')
 # drop huge asset lines so searches stay on code
 lines = []

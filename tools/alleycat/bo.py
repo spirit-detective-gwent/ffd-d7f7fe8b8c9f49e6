@@ -2,7 +2,7 @@
 # Ch1: my harness, dl_hall, bully1. Ch2: corners harness (read-only), c2 town street, a spawned c2_punk (FFD_INDEX picks the build).
 import asyncio, sys, os, re, json
 tag, ch, who, trig = sys.argv[1:5]
-OUT='/workspace/alleycat/shots/raw'
+OUT='/workspace/fff-testenv/out/alleycat/shots/raw'
 SP = r"""(function(who,id,X,Y,lock){ if(who==='aoi'&&SAVE.act!=='aoi') switchChar('aoi'); if(who==='ryo'&&SAVE.act==='aoi') switchChar('ryo'); SAVE.gsk=SAVE.gsk||{}; SAVE.gsk.alley=1; W.tut=false;
  var s=intSprite(IMG[id+'_map']?id+'_map':id, SPH, 'dgfoe'); s.el.classList.add('foe'); s.x=X; s.y=Y; place(s,0); waddle(s,0,0);
  var q={key:'bo0',id:id,s:s,hx:X,hy:Y,tx:null,ty:null,wait:999,st:'walk',stun:0,fa:0,lv:playerLv()}; W.dgF=W.dgF||[]; W.dgF.push(q);
@@ -47,16 +47,16 @@ async def run(pg, evf, errs):
     print('ERR', errs[:3], flush=True)
 async def main():
     if ch == '1':
-        sys.path.insert(0, '/workspace/alleycat/tools'); import h as H
-        port = int(os.environ.get('PORT', '8801')); root = os.environ.get('ROOT', '/workspace/alleycat/wt')
+        sys.path.insert(0, '/workspace/fff-testenv/ext/alleycat/tools'); import h as H
+        port = int(os.environ.get('PORT', '8801')); root = os.environ.get('ROOT', '/workspace/fff-testenv/live')
         async with H.async_playwright() as p:
-            errs=[]; b,ctx,pg = await H.newpage(p, port, root, errs, save=json.load(open('/workspace/alleycat/tools/save_c1.json')))
+            errs=[]; b,ctx,pg = await H.newpage(p, port, root, errs, save=json.load(open('/workspace/fff-testenv/ext/alleycat/tools/save_c1.json')))
             await pg.reload(); await pg.wait_for_timeout(2500); await H.boot(pg, cont=True)
             evf = lambda c: H.ev(pg, c)
             await evf("SAVE.intro=1;SAVE.ngp=1;W.tut=false;clearRoam();W.spawnT=1e12;1"); await evf("intGo('dl_hall');1"); await pg.wait_for_timeout(2500); await evf(H.HUSH)
             await run(pg, evf, errs); await b.close()
     else:
-        sys.path.insert(0, '/workspace/corners'); import h, r1
+        sys.path.insert(0, '/workspace/fff-testenv/out/corners'); import h, r1
         async with h.Game(out=OUT) as g:
             pg = g.pg
             await pg.touchscreen.tap(195, 420); await pg.evaluate("WORLD_API.enter(true)"); await g.wait(1500); await g.skipall()

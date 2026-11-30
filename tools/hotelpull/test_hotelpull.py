@@ -7,7 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent)); import h
 from real import real_win
 HERE = Path(__file__).resolve().parent
-OUT = os.environ.get('HP_SHOTS', '/workspace/hotelpull/shots')
+OUT = os.environ.get('HP_SHOTS', '/workspace/fff-testenv/out/hotelpull/shots')
 SETUP = """(function(){
   SAVE.chapter=2; SAVE.ch1=1; SAVE.ch2=1; SAVE.bond=SAVE.bond||{}; SAVE.bond.path='balanced'; SAVE.bond.lock=1;
   try { STORY.ensure(SAVE); } catch(e){}

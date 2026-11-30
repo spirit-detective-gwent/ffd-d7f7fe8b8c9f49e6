@@ -25,7 +25,7 @@ GPICK = {
     "ryo": HERE / "sprites" / "ryo_gpick.png",
     "aoi": HERE / "sprites" / "aoi_gpick.png",
 }
-OUT = Path("/workspace/v6560-review/garden")
+OUT = Path("/workspace/fff-testenv/out/v6560-review/garden")
 
 INK = (26, 18, 16, 255)
 INK_S = (26, 18, 16)

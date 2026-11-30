@@ -5,10 +5,11 @@ old-full-frame -> old-mob-frame (median alpha-box scale + median bottom-centre o
 live art and applied unchanged to the redrawn full frames, so placement/scale on the phone board match.
 usage: mobfit.py <full_sheet.png> <clip> <out.png>    (old frames: redraw/frames + game_old inline mob)"""
 import sys, re, io, base64, json
+import os as _os, pathlib as _pl; _FFD = _os.environ.get('FFD') or str(_pl.Path(__file__).resolve().parents[3])  # game tree (sun2-cleanup: was /workspace/fff-testenv/work/cardsets)
 from pathlib import Path
 import numpy as np
 from PIL import Image
-R = Path('/workspace/v6568/redraw')
+R = Path('/workspace/fff-testenv/work/redraw')
 META = json.load(open(R/'frames/meta.json'))
 _OLD = None
 def old_mob(clip):

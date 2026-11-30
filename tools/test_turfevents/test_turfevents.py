@@ -9,8 +9,8 @@ from playwright.async_api import async_playwright
 
 HERE = Path(__file__).resolve().parent
 INDEX = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE.parent.parent / 'index.html'
-LIVE = Path(os.environ.get('LIVE_INDEX', '/workspace/v6567/live/index.html'))
-OUT = Path(os.environ.get('REVIEW_DIR', '/workspace/v6568/review_turfevents'))
+LIVE = Path(os.environ.get('LIVE_INDEX', '/workspace/fff-testenv/live/index.html'))
+OUT = Path(os.environ.get('REVIEW_DIR', '/workspace/fff-testenv/out/v6568/review_turfevents'))
 OUT.mkdir(parents=True, exist_ok=True)
 PORT = int(os.environ.get('PORT', '0'))
 RES = []

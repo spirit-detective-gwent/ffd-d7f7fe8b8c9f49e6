@@ -26,7 +26,7 @@ def opt(name, flag=False):
 
 shots = opt('--shots')
 label = opt('--label') or 'after'
-root = Path(args[0] if args else '/workspace/v6568/dlgpos').resolve()
+root = Path(args[0] if args else '/workspace/fff-testenv/out/v6568/dlgpos').resolve()
 PORT = int(args[1]) if len(args) > 1 else None
 if PORT is None:
     _s = socket.socket(); _s.bind(('127.0.0.1', 0)); PORT = _s.getsockname()[1]; _s.close()

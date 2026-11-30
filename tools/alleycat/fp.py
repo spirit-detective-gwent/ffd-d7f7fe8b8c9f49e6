@@ -1,8 +1,8 @@
 import asyncio, sys, base64
-sys.path.insert(0, '/workspace/alleycat/tools'); from h import *
+sys.path.insert(0, '/workspace/fff-testenv/ext/alleycat/tools'); from h import *
 async def main():
   async with async_playwright() as p:
-    errs=[]; b,ctx,pg = await newpage(p, 8801, '/workspace/alleycat/wt', errs)
+    errs=[]; b,ctx,pg = await newpage(p, 8801, '/workspace/fff-testenv/live', errs)
     ids=sys.argv[1].split(',')
     for id in ids:
       for k,r in [('fold',1),('kneel',1),('foldv',0),('foldv',3),('kneelv',0),('kneelv',3)]:

@@ -4,7 +4,7 @@ Reads work/index_base.html (the pre-patch index.html), writes index.html.
 Run: python3 tools/baseexp/patch_code.py  (from the worktree root)."""
 import json, sys, re, base64, pathlib
 WT = pathlib.Path(__file__).resolve().parents[2]
-WORK = pathlib.Path('/workspace/baseexp/work')
+WORK = pathlib.Path('/workspace/fff-testenv/out/baseexp/work')
 SRC = WORK / 'index_base.html'
 src = SRC.read_text()
 rooms = json.load(open(WT / 'tools/baseexp/rooms.json'))['rooms']

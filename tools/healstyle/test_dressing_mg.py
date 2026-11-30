@@ -8,7 +8,7 @@ from pathlib import Path
 from playwright.async_api import async_playwright
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else '.')
-REVIEW = Path(sys.argv[2] if len(sys.argv) > 2 else '/workspace/v6568/review_dressing')
+REVIEW = Path(sys.argv[2] if len(sys.argv) > 2 else '/workspace/fff-testenv/out/v6568/review_dressing')
 REVIEW.mkdir(parents=True, exist_ok=True)
 
 SK = """()=>{var b=[...document.querySelectorAll('button')].filter(e=>/^Skip/.test(e.textContent.trim())&&e.offsetParent);if(!b.length)return null;var r=b[0].getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}"""

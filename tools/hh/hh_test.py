@@ -1,14 +1,14 @@
 """hh_test: the Kitsune BOY handheld (v6566-handheld, GGD-93). Usage: hh_test.py [ROOT] [SHOTS]
 Boots a Chapter One save with every base cleared, then plays the side quest, the six challengers, the menu tab, the cheat pocket,
-persistence and a reload in the middle of a match. Uses the box harness in /workspace/handheld/hhtools (playwright)."""
+persistence and a reload in the middle of a match. Uses the box harness in /workspace/fff-testenv/ext/handheld/hhtools (playwright)."""
 import asyncio, sys, json, re
-sys.path.insert(0, '/workspace/handheld/hhtools')
+sys.path.insert(0, '/workspace/fff-testenv/ext/handheld/hhtools')
 from h import *; from srv import serve; from adv import adv
 from pathlib import Path
 ROOT = sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parents[2])
-SHOTS = sys.argv[2] if len(sys.argv) > 2 else '/workspace/handheld/shots'
+SHOTS = sys.argv[2] if len(sys.argv) > 2 else '/workspace/fff-testenv/out/handheld/shots'
 Path(SHOTS).mkdir(parents=True, exist_ok=True)
-SAVE0 = json.load(open('/workspace/handheld/hhtools/save_c1.json'))
+SAVE0 = json.load(open('/workspace/fff-testenv/ext/handheld/hhtools/save_c1.json'))
 R = []
 def ok(name, cond, info=''):
     R.append((name, bool(cond))); print(('PASS ' if cond else 'FAIL ') + name + ('  ' + str(info)[:300] if info != '' else ''), flush=True)
@@ -94,7 +94,7 @@ async def main():
         # ---------- static ----------
         html = Path(ROOT, 'index.html').read_text(encoding='utf8'); i = html.index('/* HH_BEGIN'); blk = html[i:html.index('/* HH_END */')]
         ok('no "Chapter 2" / "Chapter Two" in the handheld block', not re.search(r'Chapter (2|Two)|Ch\.? ?2\b', blk))
-        BM = Path('/workspace/handheld/BANTER.md').read_text(encoding='utf8')
+        BM = Path('/workspace/fff-testenv/ext/handheld/BANTER.md').read_text(encoding='utf8')
         md_lines = [l.replace('Razor Rei', 'Masque').replace('Iron Daimyo', 'Ironclad').replace('Black Comet', 'Long Fang') for l in re.findall(r'^(?:Ryo|Aoi): (.+)$', BM, re.M)];  hb = await J(pg, "JSON.stringify(FFF_HH.banter())")
         flat = []
         def walk(o):

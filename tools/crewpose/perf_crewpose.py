@@ -7,9 +7,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'rcfix'))
 import h
 
-FIX = Path('/workspace/v6568/crewpose')
-LIVE = Path('/workspace/v6567/live')
-OUT = Path('/workspace/v6568/review_crewpose')
+FIX = Path('/workspace/fff-testenv/out/v6568/crewpose')
+LIVE = Path('/workspace/fff-testenv/live')
+OUT = Path('/workspace/fff-testenv/out/v6568/review_crewpose')
 OUT.mkdir(parents=True, exist_ok=True)
 
 # hotel mid-plaza (old posts were y=965) and west sidewalk mid-block

@@ -1,16 +1,16 @@
 #!/workspace/pwenv/bin/python3
 """Regression: overworld camera restores after a street/ambush/pack fight.
 usage: test_cam.py [worktree] [port]
-Writes /workspace/gangcam/shots/before.png after.png before_after.png
+Writes /workspace/fff-testenv/out/gangcam/shots/before.png after.png before_after.png
 and prints fps/heat for the post-fight map and a long walk.
 """
 import asyncio, functools, http.server, json, socketserver, sys, threading
 from pathlib import Path
 from playwright.async_api import async_playwright
 
-ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else "/workspace/gangcam/wt")
+ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else "/workspace/fff-testenv/live")
 PORT = int(sys.argv[2] if len(sys.argv) > 2 else 52780)
-SHOTS = Path("/workspace/gangcam/shots")
+SHOTS = Path("/workspace/fff-testenv/out/gangcam/shots")
 SHOTS.mkdir(parents=True, exist_ok=True)
 RES = []
 

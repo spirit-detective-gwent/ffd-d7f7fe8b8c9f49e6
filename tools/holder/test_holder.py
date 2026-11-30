@@ -31,7 +31,7 @@ SHOTS = opt('--shots')
 LIVE = opt('--live')
 PERF = opt('--perf', True)
 LABEL = opt('--label') or 'after'
-root = Path(args[0] if args else '/workspace/v6568/holder').resolve()
+root = Path(args[0] if args else '/workspace/fff-testenv/out/v6568/holder').resolve()
 PORT = int(args[1]) if len(args) > 1 else None
 if PORT is None:
     _s = socket.socket(); _s.bind(('127.0.0.1', 0)); PORT = _s.getsockname()[1]; _s.close()
@@ -597,7 +597,7 @@ async def main():
 
         if PERF:
             # live vs branch, 1x then 4x (one rep each if load is high, else 2 at 4x)
-            live_tree = Path(LIVE) if LIVE else Path('/workspace/v6567/live')
+            live_tree = Path(LIVE) if LIVE else Path('/workspace/fff-testenv/live')
             out = []
             reps_4 = 2
             for thr in (1, 4):

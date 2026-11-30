@@ -3,7 +3,7 @@
 usage: amb_check.py <worktree> [port]"""
 import asyncio, sys, json
 from pathlib import Path
-sys.path.insert(0, '/workspace/escint/wt/tools/escint'); import harness as H
+sys.path.insert(0, '/workspace/fff-testenv/live/tools/escint'); import harness as H
 from playwright.async_api import async_playwright
 ROOT = sys.argv[1]; PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 52810
 RES = []

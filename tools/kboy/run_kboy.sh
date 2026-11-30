@@ -1,6 +1,6 @@
 #!/bin/bash
 # sun1-kboy: new test + handheld / challenger suites + a regression lane, serial, load gate 6, resumable (.ok). no push, no bump.
-P=/workspace/pwenv/bin/python3; W=/workspace/sun1/kboy; L=/workspace/kboyrev/suites; mkdir -p $L
+P=/workspace/pwenv/bin/python3; W=/workspace/fff-testenv/live; L=/workspace/fff-testenv/out/kboyrev/suites; mkdir -p $L
 export FFD=$W FFD_INDEX=$W/index.html
 fp() { $P -c "import socket;s=socket.socket();s.bind(('127.0.0.1',0));print(s.getsockname()[1])"; }
 run() { n=$1; shift; if [ -f "$L/$n.ok" ]; then return 0; fi
@@ -24,7 +24,7 @@ run test_shonen $P tools/s2/test_shonen.py $W/index.html
 run shonen_sim node tools/s2/test_shonen_sim.js 30
 run s2 $P tools/s2/s2_test.py index.html
 run ngp env NGP_PORT=$(fp) $P tools/ngp/ngp_test.py $W/index.html
-run verify_wired bash -c "cd /workspace/v6560-review/portraits && $P verify_wired.py $W"
+run verify_wired bash -c "cd /workspace/fff-testenv/ext/v6560-review/portraits && $P verify_wired.py $W"
 run portraits $P tools/portraits/test_portrait_identity.py $W
 run ch_smoke $P tools/yk/ch_smoke.py $W $(fp)
 run turfevents $P tools/test_turfevents/test_turfevents.py $W/index.html

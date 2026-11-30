@@ -1,6 +1,6 @@
 #!/bin/bash
 # sun1-int: rest of the short fps/heat pass + hhplace rerun, after other jobs' perf/test runs (hitko-timing) end. Quiet box: load < 2.5, no foreign perf.
-P=/workspace/pwenv/bin/python3; W=/workspace/sun1/int; LIVE=/workspace/sun1/live; L=${1:-/workspace/sun1/logs/int_after}; SH=/workspace/sun1/okrun/sh.py
+P=/workspace/pwenv/bin/python3; W=/workspace/sun1/int; LIVE=/workspace/fff-testenv/live; L=${1:-/workspace/sun1/logs/int_after}; SH=/workspace/fff-testenv/ext/slowmo/sh.py
 busy() { pgrep -f 'perf_run[.]sh|tools/hitko/run_tests[.]sh|perf_lastkill|hitko-timing' >/dev/null || [ "$(awk '{print ($1>=2.5)}' /proc/loadavg)" = 1 ]; }
 g() { while busy; do sleep 20; done; }
 run() { n=$1; shift; if [ -f "$L/$n.ok" ]; then return 0; fi; g; echo "== $n start $(TZ=America/New_York date +%T) load=$(cut -d' ' -f1 /proc/loadavg)" >> $L/summary.log

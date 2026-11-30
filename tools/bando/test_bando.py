@@ -10,7 +10,7 @@ if args:
     if len(args) < 2:
         s = socket.socket(); s.bind(('127.0.0.1', 0)); args.append(str(s.getsockname()[1])); s.close()
 exec(open(__file__.rsplit('/', 1)[0] + '/../lockeramb/lib.py').read())
-SHOTS = Path(os.environ.get('SHOTS', '/workspace/v6568/review_bando'))
+SHOTS = Path(os.environ.get('SHOTS', '/workspace/fff-testenv/out/v6568/review_bando'))
 SHOTS.mkdir(parents=True, exist_ok=True)
 
 NEXT = """()=>{var b=[...document.querySelectorAll('button')].filter(e=>/^(Next|Skip|Close|OK|Got it)/.test((e.textContent||'').trim())&&e.offsetParent!==null);if(!b.length)return 0;b[0].click();return 1}"""

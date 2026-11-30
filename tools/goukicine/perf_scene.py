@@ -5,7 +5,7 @@ Window: from entering the court through the walk-in / arrival push / name card /
 fps, 1% low, p95 frame time, cpu_busy_pct (heat proxy), heap. iPhone size, dpr 3."""
 import asyncio, sys, json, os, time, statistics, functools, http.server, socketserver, threading, argparse
 from pathlib import Path
-ap = argparse.ArgumentParser(); ap.add_argument("live"); ap.add_argument("br"); ap.add_argument("--runs", type=int, default=3); ap.add_argument("--throttle", type=float, default=4); ap.add_argument("--secs", type=float, default=16); ap.add_argument("--out", default="/workspace/goukicine/logs/perf_scene.json"); A = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument("live"); ap.add_argument("br"); ap.add_argument("--runs", type=int, default=3); ap.add_argument("--throttle", type=float, default=4); ap.add_argument("--secs", type=float, default=16); ap.add_argument("--out", default="/workspace/fff-testenv/out/goukicine/logs/perf_scene.json"); A = ap.parse_args()
 class TS(socketserver.ThreadingTCPServer):
     allow_reuse_address = True; daemon_threads = True
 def serve(root, port):

@@ -1,6 +1,6 @@
 """Scene perf: sento win -> bond scene -> seal. old (b15775f: c2lm_sento ask) vs new (c2_goda). native + CPU x4. fps / low1 / cpu_busy% / heap."""
 import sys, asyncio, json, statistics
-sys.path.insert(0, '/workspace/ffd-bond/tools/bond')
+sys.path.insert(0, '/workspace/fff-testenv/live/tools/bond')
 import bh
 from playwright.async_api import async_playwright
 SAMPLER = "()=>{window.__ft=[];var l=performance.now();window.__run=true;(function f(t){if(!window.__run)return;window.__ft.push(t-l);l=t;requestAnimationFrame(f)})(l)}"
@@ -38,5 +38,5 @@ async def main():
                 for k in range(2):
                     r = await run(b, port, body, thr, 1); out.setdefault(f'{lab} x{thr}', []).append(r); print(lab, 'x%d' % thr, r, flush=True)
         await b.close()
-    json.dump(out, open('/workspace/perf-check/results_scene_goda.json', 'w'), indent=1)
+    json.dump(out, open('/workspace/fff-testenv/out/perf-check/results_scene_goda.json', 'w'), indent=1)
 asyncio.run(main())

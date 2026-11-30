@@ -10,7 +10,7 @@
 Usage: test_herbcine.py [index.html]   (FFD_INDEX also works)"""
 import asyncio, sys, json, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import h
-OUT = os.environ.get('OUT', '/workspace/herbcine/shots/test')
+OUT = os.environ.get('OUT', '/workspace/fff-testenv/out/herbcine/shots/test')
 RES = []
 def check(name, ok, info=''):
     RES.append((name, bool(ok), info)); print(('PASS ' if ok else 'FAIL ') + name + ((' -- ' + str(info)) if info and not ok else (' (' + str(info) + ')' if info else '')), flush=True)

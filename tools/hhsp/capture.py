@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, "/workspace/pwenv/lib/python3.13/site-packages")
 from playwright.sync_api import sync_playwright
 
-OUT = Path("/workspace/v6568/review_hhsp")
+OUT = Path("/workspace/fff-testenv/out/v6568/review_hhsp")
 PORT = int(os.environ.get("ROSTER_PORT", "8766"))
 URL = f"http://127.0.0.1:{PORT}/review_hhsp/roster.html"
 IDS = ["handheld_roster", "arcade_roster", "handheld_fight", "arcade_fight"]

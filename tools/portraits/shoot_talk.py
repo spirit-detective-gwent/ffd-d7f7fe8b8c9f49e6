@@ -5,16 +5,16 @@ tag defaults to 'before'. Uses handheld hhtools + save_c1.
 Also probes walkable floor in am_print for relocating Kaito.
 """
 import asyncio, sys, json, os
-sys.path.insert(0, '/workspace/handheld/hhtools')
+sys.path.insert(0, '/workspace/fff-testenv/ext/handheld/hhtools')
 from h import *
 from srv import serve
 from pathlib import Path
 
-ROOT = sys.argv[1] if len(sys.argv) > 1 else '/workspace/v6568/portraits'
-OUT = Path(sys.argv[2] if len(sys.argv) > 2 else '/workspace/v6568/review_portraits')
+ROOT = sys.argv[1] if len(sys.argv) > 1 else '/workspace/fff-testenv/out/v6568/portraits'
+OUT = Path(sys.argv[2] if len(sys.argv) > 2 else '/workspace/fff-testenv/out/v6568/review_portraits')
 TAG = sys.argv[3] if len(sys.argv) > 3 else 'before'
 OUT.mkdir(parents=True, exist_ok=True)
-SAVE0 = json.load(open('/workspace/handheld/hhtools/save_c1.json'))
+SAVE0 = json.load(open('/workspace/fff-testenv/ext/handheld/hhtools/save_c1.json'))
 
 async def J(pg, c):
     r = await ev(pg, c)

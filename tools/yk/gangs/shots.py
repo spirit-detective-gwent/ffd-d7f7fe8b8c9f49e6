@@ -1,8 +1,8 @@
 import asyncio, sys, json
-sys.path.insert(0, '/workspace/ffd-idle-notes')
+sys.path.insert(0, '/workspace/fff-testenv/ext/ffd-idle-notes')
 from h import serve, boot, ch2, ev, tele, skipall
 from playwright.async_api import async_playwright
-root, port = sys.argv[1], int(sys.argv[2]); OUT = '/workspace/v6560-review/gangs/wired/'
+root, port = sys.argv[1], int(sys.argv[2]); OUT = '/workspace/fff-testenv/out/v6560-review/gangs/wired/'
 FPS = """()=>new Promise(r=>{var n=0,t0=performance.now();function f(t){n++;if(t-t0<3000)requestAnimationFrame(f);else r(Math.round(n*1000/(t-t0)))}requestAnimationFrame(f)})"""
 async def shot(pg, name): await pg.screenshot(path=OUT + name + '.png'); print('shot', name, flush=True)
 async def main():

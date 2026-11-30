@@ -1,5 +1,5 @@
 import json,subprocess,os
-O='/workspace/v6568/review_cardsets/redraw_preview/'
+O='/workspace/fff-testenv/out/v6568/review_cardsets/redraw_preview/'
 def win(d,mode):
     m=json.load(open(d+'/meta.json'))
     if mode=='fff':

@@ -6,16 +6,16 @@ Usage: test_hhplace.py [ROOT] [SHOTS]
 """
 import asyncio, json, sys
 from pathlib import Path
-sys.path.insert(0, '/workspace/handheld/hhtools')
+sys.path.insert(0, '/workspace/fff-testenv/ext/handheld/hhtools')
 from h import *
 from srv import serve
 from adv import adv
 from playwright.async_api import async_playwright
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parents[2])
-SHOTS = Path(sys.argv[2] if len(sys.argv) > 2 else '/workspace/v6568/review_hhplace')
+SHOTS = Path(sys.argv[2] if len(sys.argv) > 2 else '/workspace/fff-testenv/out/v6568/review_hhplace')
 SHOTS.mkdir(parents=True, exist_ok=True)
-SAVE0 = json.load(open('/workspace/handheld/hhtools/save_c1.json'))
+SAVE0 = json.load(open('/workspace/fff-testenv/ext/handheld/hhtools/save_c1.json'))
 
 # intended rooms (id, go_fn, go_arg)
 # v6568-staffroom (GGD-107, Erik t914u): Sota in the On-Call Room, the others each in a side room off the Nurse's Hallway

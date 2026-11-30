@@ -4,7 +4,7 @@ import asyncio, json, http.server, socketserver, threading, functools, statistic
 from pathlib import Path
 from playwright.async_api import async_playwright
 
-FFD = '/workspace/ffd-qsnd'
+FFD = '/workspace/fff-testenv/live'
 PORT = 8973
 OUT = Path('/tmp/qsnd')
 SAMPLER = """()=>{window.__ft=[];var l=performance.now();window.__run=true;(function f(t){if(!window.__run)return;window.__ft.push(t-l);l=t;requestAnimationFrame(f)})(l);}"""

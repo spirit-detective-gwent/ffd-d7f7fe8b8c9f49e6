@@ -7,9 +7,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'rcfix'))
 import h
 
-FIX = Path('/workspace/v6568/kampogoons')
+FIX = Path('/workspace/fff-testenv/out/v6568/kampogoons')
 LIVE = Path('/tmp/fff_live_2e63b0c')
-OUT = Path('/workspace/v6568/review_kampogoons')
+OUT = Path('/workspace/fff-testenv/out/v6568/review_kampogoons')
 OUT.mkdir(parents=True, exist_ok=True)
 
 # walk along the Kampo shop front, and along the Chuo-west plaza (second screenshot)

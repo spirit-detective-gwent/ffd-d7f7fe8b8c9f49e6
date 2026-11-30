@@ -1,9 +1,9 @@
 """sun1-faculty shared harness bits (Staff Room annex audit / look-line test)."""
 import json, sys
-sys.path.insert(0, '/workspace/handheld/hhtools')
+sys.path.insert(0, '/workspace/fff-testenv/ext/handheld/hhtools')
 from h import *
 from srv import serve
-SAVE0 = json.load(open('/workspace/handheld/hhtools/save_c1.json'))
+SAVE0 = json.load(open('/workspace/fff-testenv/ext/handheld/hhtools/save_c1.json'))
 HHKEY = "{tip:1,key:1,unl:{ryo:1},qs:{},beat:{},bn:[],cheats:{},bp:{},named:{},gl:{}}"
 STATE = """(function(mb, hh){ SAVE.ch1=0; SAVE.gouki=0; SAVE.ngp=0; var wc=document.getElementById('wchap'); if(wc) wc.remove(); SAVE.chapter=1; SAVE.int=null; SAVE.dgRf=null; SAVE.mb=SAVE.mb||{};
   ['mb_lib','mb_art','mb_cafe','mb_field'].forEach(function(k){delete SAVE.mb[k];}); mb.forEach(function(k){SAVE.mb[k]=1;});

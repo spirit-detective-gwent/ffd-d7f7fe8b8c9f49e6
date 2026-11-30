@@ -2,9 +2,10 @@
 """Replace the inline phone (mob) sheets of Aoi's 7 board clips with the redraw (out/mob/<clip>.png, from
 mobfit.py). Same pixel size; webp within ~+10% of the old bytes, else q72 (soft alpha edges cost ~2x the old bytes). Idempotent (matches by clip block)."""
 import re, io, base64, sys
+import os as _os, pathlib as _pl; _FFD = _os.environ.get('FFD') or str(_pl.Path(__file__).resolve().parents[3])  # game tree (sun2-cleanup: was /workspace/fff-testenv/work/cardsets)
 from pathlib import Path
 from PIL import Image
-CS = Path(sys.argv[1] if len(sys.argv) > 1 else '/workspace/v6568/cardsets'); M = Path('/workspace/v6568/redraw/out/mob')
+CS = Path(sys.argv[1] if len(sys.argv) > 1 else _FFD); M = Path('/workspace/fff-testenv/work/redraw/out/mob')
 s = open(CS/'index.html').read(); n0 = len(s)
 for c in ['aoi_rising', 'aoi_kata', 'aoi_counter', 'aoi_flurry', 'aoi_heal', 'aoi_back', 'aoi_slash']:
     i = s.find('"%s":{' % c); j = s.find('"mob":', i); assert 0 < j - i < 1000, (c, j - i)

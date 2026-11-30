@@ -38,7 +38,7 @@ def dust(cell, k, seed=3):
   # the front puffs sit over the shoes
   fr = lay.copy(); fa = np.array(fr); fa[..., 3] = (fa[..., 3] * 0.55).astype(np.uint8); out.alpha_composite(Image.fromarray(fa, 'RGBA'))
   return out
-WALK_DIR = '/workspace/v6568/art'
+WALK_DIR = '/workspace/fff-testenv/out/v6568/art'
 def wisp_layer(key, r, anc):
   """the wisps off the approved walk sheet (row r, frame 0), as a layer keyed to that frame's chin"""
   w = Image.open(f'{WALK_DIR}/{key}_walk.webp').crop((0, r * CH, CW, r * CH + CH)); a = np.array(w).astype(float)

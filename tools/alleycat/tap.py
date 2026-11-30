@@ -1,12 +1,12 @@
 # one-button check: tap.py port root case...  case = lock:pos:act  (lock 0/1 = Alley Cat owned, pos back|front, act tap|hold|run|walk)
 import asyncio, sys, os, re, json
-sys.path.insert(0, '/workspace/alleycat/tools'); from h import *
-src = open('/workspace/alleycat/tools/td.py').read(); SPAWN = re.search(r'SPAWN = r"""(.*?)"""', src, re.S).group(1)
+sys.path.insert(0, '/workspace/fff-testenv/ext/alleycat/tools'); from h import *
+src = open('/workspace/fff-testenv/ext/alleycat/tools/td.py').read(); SPAWN = re.search(r'SPAWN = r"""(.*?)"""', src, re.S).group(1)
 port, root, cases = int(sys.argv[1]), sys.argv[2], sys.argv[3:]
-OUT='/workspace/alleycat/shots/raw'
+OUT='/workspace/fff-testenv/out/alleycat/shots/raw'
 async def one(p, case):
     own, pos, act = case.split(':')
-    errs=[]; b,ctx,pg = await newpage(p, port, root, errs, save=json.load(open('/workspace/alleycat/tools/save_c1.json')))
+    errs=[]; b,ctx,pg = await newpage(p, port, root, errs, save=json.load(open('/workspace/fff-testenv/ext/alleycat/tools/save_c1.json')))
     await pg.reload(); await pg.wait_for_timeout(2500); await boot(pg, cont=True)
     await ev(pg, "SAVE.intro=1;SAVE.ngp=1;W.tut=false;clearRoam();W.spawnT=1e12;1"); await ev(pg, "intGo('dl_hall');1"); await pg.wait_for_timeout(2500); await ev(pg, HUSH)
     await ev(pg, "(%s)('ryo','left')" % SPAWN)
