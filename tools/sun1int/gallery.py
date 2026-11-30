@@ -32,6 +32,11 @@ FEAT = [
       ('kanata', sorted(glob.glob(str(S / 'kanata/**/*.png'), recursive=True)))]),
   ('08_playthrough_v6569', 'Merged test build v6.5.69: driven playthrough, Ch1 start -> Neon Game Center (Jin) end', [
       ('run', sorted(glob.glob(str(S / 'int/playthrough/*.png'))))]),
+  # sun1-kbsnd / sun1-hitko (branched off sun1-int, merged later): drop their review shots in shots/kbsnd and shots/hitko, then rerun this script.
+  ('09_kbsnd', 'Kitsune BOY punchier sounds + Done / Leave / Forfeit button sounds (sun1-kbsnd)', [
+      ('shots', sorted(glob.glob(str(S / 'kbsnd/**/*.png'), recursive=True)))]),
+  ('10_hitko', 'Single-red knockout flow, time-based hit fade, group-KO pop-back fix (sun1-hitko)', [
+      ('shots', sorted(glob.glob(str(S / 'hitko/**/*.png'), recursive=True)))]),
 ]
 def sheet(files, out, cols=5, w=230):
     ims = []
@@ -65,6 +70,7 @@ for folder, title, groups in FEAT:
             o = sheet([str(c) for c in copied[i:i + 20]], F / '_sheets' / ('%s_%02d.png' % (gname, i // 20 + 1)))
             if o: sheets.append(str(o))
         idx.append('')
+    if not any(l.startswith('- `%s/' % folder) for l in idx): idx += ['- (no images yet: pending merge; rerun tools/sun1int/gallery.py after it lands)', '']
 (OUT / 'INDEX.md').write_text('\n'.join(idx) + '\n', encoding='utf8')
 (OUT / 'SHEETS.txt').write_text('\n'.join(sheets) + '\n')
 print('images', sum(1 for l in idx if l.startswith('- `')), 'sheets', len(sheets))
