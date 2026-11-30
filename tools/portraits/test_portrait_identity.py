@@ -79,9 +79,9 @@ PAINT_GENDER = {
 # Listed so the audit is honest; this test does not fail them (tracked elsewhere).
 DEFERRED = {'tanaka', 'tut1', 'tut2', 'tut3', 'bully1', 'student', 'shun'}
 
-# Kaito must stand in the Print Studio (Arts and Crafts art room), not the Music Hall hallway.
-KAITO_ROOM = 'am_print'
-KAITO_ROOM_KEY = 'print'
+# v6568-staffroom (GGD-107): Kaito has his own Music Room off the Nurse's Hallway (was the Print Studio).
+KAITO_ROOM = 'cmus'
+KAITO_ROOM_KEY = 'cmus'
 FORBIDDEN_PAINT = {('art_stu', 'artstu'), ('kaito', 'artstu'), ('cafe_stu', 'artstu')}
 
 R = []
@@ -149,11 +149,11 @@ def main():
 
     # Kaito location
     k = ch.get('kaito') or {}
-    ok('Kaito room is the Print Studio (am_print), not the Music Hall hallway',
+    ok('Kaito room is his own Music Room (cmus, v6568-staffroom), not the Music Hall hallway',
        k.get('id') == KAITO_ROOM and k.get('room') == KAITO_ROOM_KEY,
        k)
-    ok('Kaito where-label names the Print Studio',
-       'Print Studio' in (k.get('where') or ''), k.get('where'))
+    ok('Kaito where-label names the Music Room',
+       'Music Room' in (k.get('where') or ''), k.get('where'))
     ok('Kaito is not in am_hall / Music Hall',
        k.get('id') != 'am_hall' and 'Music Hall' not in (k.get('where') or ''), k)
 

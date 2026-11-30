@@ -26,10 +26,13 @@ async def setup(pg, path='balanced'):
     await pg.reload(); await pg.wait_for_timeout(2500); await boot(pg, cont=True)
     await J(pg, "clearRoam();W.spawnT=1e12;1"); await pg.wait_for_timeout(400); await J(pg, HUSH)
     await J(pg, HOOK)
-    await J(pg, "(function(){SAVE.bond=SAVE.bond||{};SAVE.bond.path='%s';var h=FFF_HH.S();h.own=1;h.tip=1;return 1})()" % path)
+    await J(pg, "(function(){SAVE.bond=SAVE.bond||{};SAVE.bond.path='%s';var h=FFF_HH.S();h.own=1;h.tip=1;h.key=1;h.ann=1;h.taught=1;return 1})()" % path)
 async def goto_room(pg, id):
     C = await J(pg, "JSON.stringify({dg:FFF_HH.CH.%s.dg,room:FFF_HH.CH.%s.room})" % (id, id))
-    fn = {'lib': "libGo('%s')", 'art': "artGo('%s')", 'cafe': "cafGo('%s')", 'field': "fldGo('%s')"}[C['dg']] % C['room']
+    if C.get('dg'):
+        fn = {'lib': "libGo('%s')", 'art': "artGo('%s')", 'cafe': "cafGo('%s')", 'field': "fldGo('%s')"}[C['dg']] % C['room']
+    else:  # v6568-staffroom: Ch1 challengers have their own rooms (same hop as hh_test.to_talk)
+        fn = "(function(){var C=FFF_HH.CH['%s'];if(W.inside)intExit(true);if(/^sf_/.test(C.id))fldGo(C.room);else intGo(C.id);return 1})()" % id
     await J(pg, fn + ";1"); await pg.wait_for_timeout(1900); await J(pg, HUSH)
     await J(pg, "FFF_HH.spawn();W.tagSig='';1"); await pg.wait_for_timeout(500)
 async def scenes(pg):
@@ -271,7 +274,7 @@ async def t_persist(pg):
     # NG+: the handheld save starts fresh (hh is a fresh() key), so the cheat story + card play again in the new run
     ng = await J(pg, "JSON.stringify((function(){var N=FFF_NG.build(SAVE,FFF_NG.base());return {hh:N.hh,ngp:N.ngp}})())")
     ok('NG+ build: handheld save starts fresh (no cheat in the case, nothing loaded, no flags)', ng['hh'] in (None, {}) and ng['ngp'] >= 2, ng)
-    await J(pg, "SAVE.hh=null;1"); await J(pg, "(function(){var h=FFF_HH.S();h.own=1;h.tip=1;return 1})()")
+    await J(pg, "SAVE.hh=null;1"); await J(pg, "(function(){var h=FFF_HH.S();h.own=1;h.tip=1;h.key=1;h.ann=1;h.taught=1;return 1})()")
     await beat_all_but(pg, 'none'); await J(pg, "FFF_HH.S().hint='yuto';1")
     r = await challenge(pg, 'glitch', True); L = flat(r['sc'])
     ok('NG+ run: confrontation plays again once, card shows again', any(l[0] == 'glitch' and re.search(r'pocket code|Maybe|noticed', l[1]) for l in L) and (await J(pg, "FFF_HH.S().cheats.dbl===1&&FFF_HH.S().gl.conf===1")) and (await card(pg)) is not None)

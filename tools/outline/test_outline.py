@@ -211,7 +211,7 @@ async def main():
                 elif sp.get('r') != om[sid].get('r') or sp.get('at') != om[sid].get('at') or sp.get('face') != om[sid].get('face'):
                     mismatches.append({'k': f'{room}:{sid}', 'live': sp, 'now': om[sid]})
             for sid in om:
-                if sid not in lm and (room, sid) not in RC_SPOT_EXCEPTIONS:
+                if sid not in lm and (room, sid) not in RC_SPOT_EXCEPTIONS and not (room.startswith('sr_') and room not in LIVE_SPOTS):  # v6568-staffroom: new annex rooms
                     extra.append(f'{room}:{sid}')
         ok('every intSpotAt rect matches live 2e63b0c (except Kampo potHit + known rc town spots)', not mismatches and not missing, {'mismatches': mismatches[:8], 'missing': missing[:8], 'extra': extra[:8], 'n_mis': len(mismatches), 'n_miss': len(missing), 'n_extra': len(extra)})
         ok('no unexpected extra intSpotAt rects vs live', not extra, extra[:12])
