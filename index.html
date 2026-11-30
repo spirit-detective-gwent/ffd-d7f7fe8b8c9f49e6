@@ -10439,9 +10439,9 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
   function ptOf(name, key, x, y, s, flip) { var sp = SP[name], p = sp[key] || [sp.ax, sp.ay - 200]; return [x + (flip ? -1 : 1) * (p[0] - sp.ax) * s, y + (p[1] - sp.ay) * s]; }
   /* ---------------- FX ---------------- */
   function fireAt(g, R, x, y, size, t, a, rot) {
-    if (a <= 0.01 || size < 1) return; var k = Math.floor(t / 55) % 4, im = R['fire' + [1, 2, 3, 2][k]] || R.fire1; if (!im) return;
+    if (a <= 0.01 || size < 1) return; var k = Math.floor(t / 55) % 4, im = R['fire' + [1, 2, 3, 2][k]] || R.fire1, im2 = R['fire' + [3, 1, 2, 1][k]]; if (!im || !im.complete || !im.naturalWidth) return; if (!im2 || !im2.complete || !im2.naturalWidth) im2 = im; /* v6.5.70: not loaded yet / failed = no flame, never a throw */
     g.save(); g.globalAlpha *= a; g.globalCompositeOperation = 'lighter'; g.translate(x, y); g.rotate((rot || -1.9) + Math.sin(t / 37) * 0.12);
-    g.drawImage(im, -size / 2, -size / 2, size, size); g.globalAlpha *= 0.55; g.drawImage(R['fire' + [3, 1, 2, 1][k]] || im, -size * 0.36, -size * 0.36, size * 0.72, size * 0.72); g.restore();
+    g.drawImage(im, -size / 2, -size / 2, size, size); g.globalAlpha *= 0.55; g.drawImage(im2, -size * 0.36, -size * 0.36, size * 0.72, size * 0.72); g.restore();
     g.save(); g.globalAlpha *= a * 0.5; var gr = g.createRadialGradient(x, y, 0, x, y, size * 0.6); gr.addColorStop(0, 'rgba(255,176,64,.55)'); gr.addColorStop(1, 'rgba(255,106,42,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, size * 0.6, 0, 7); g.fill(); g.restore();
   }
   /* cel fox-fire impact burst: flat flame tongues (#ff6a2a / #ffb040 / #fff1c8) with an ink rim, + splatter */
@@ -11020,7 +11020,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
   function okI(i) { return !!(i && i.complete && i.naturalWidth > 0); }
   root.P2_PREP = function () { var AI = (root.ASSETS && root.ASSETS.img) || {}; if (!R.fire1) { for (var i = 0; i < 4; i++) L('fire' + i, 'fire/phase' + i + '.webp'); root.P2.fireIm = [R.fire1, R.fire2, R.fire3, R.fire2]; }
     var F = figOf(1) || {}, base = String(F.key || '').replace(/_fig$/, ''); if (R._foe !== base) { R._foe = base; var u = AI[base]; R.foeHi = typeof u === 'string' && u.indexOf('data:') === 0 ? L('foeHi', u) : null; R.foeInfo = FX.FOE[base] || FX.FOE0; }
-    return okI(R.fire1); };
+    return true; }; /* v6.5.70: the flames draw once loaded (fireAt skips them until then); never fall back to the hidden old sprite */
   function stage() { return document.querySelector('#stage'); }
   function boardCv() { var st = stage(); if (!bc) { bc = document.createElement('canvas'); bc.id = 'p2Board'; bc.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;z-index:60'; } if (bc.parentNode !== st) st.appendChild(bc); return bc; }
   function otsCv() { if (!oc) { oc = document.createElement('canvas'); oc.id = 'p2Ots'; oc.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:9000;pointer-events:none;display:none'; document.body.appendChild(oc); } return oc; }
@@ -11104,7 +11104,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
      (fast-forward, hidden tab, a draw error or a missing canvas fall back to applying the hits at once) */
   function use(si) { try { return !!root.P2_ON && !root.FFF_P2_OFF && si === 0 && chOfSide(si) === 'ryo' && !ST.ff && !document.hidden && root.P2_PREP() && !!figOf(0) && !!figOf(1); } catch (e) { return false; } }
   function kindOf(card) { var h = card.hits || 1; if (lethal()) return 'finA'; if (root.P2_FORCE) return root.P2_FORCE; if (h >= 3) return 'triple'; if (h === 2) return 'double';
-    if (/^r_(jab|crack|gcrack|meas)$|jab|meas/.test(card.id || '')) return 'jab'; var tn = ST.b ? ST.b.turn : 0, k = powTurn !== tn ? 'single' : 'power'; powTurn = tn; return k; } /* close-up on the first power single each turn; signature cards use the closest shared shot (card shot maps) */
+    if (/^r_(jab|crack|gcrack|meas)$|jab|meas/.test(card.id || '') || (card.v || 0) <= 2) return 'jab'; var tn = ST.b ? (ST.b.n != null ? ST.b.n : ST.b.turn) : 0, k = powTurn !== tn ? 'single' : 'power'; powTurn = tn; return k; } /* close-up on the first power single each turn; signature cards use the closest shared shot (card shot maps) */
   clashAnim = function (si, card, onImpact, o) {
     if (!card || card.t !== 'atk' || !use(si)) return clash0.apply(this, arguments);
     var kind = kindOf(card), hit = false; function once() { if (hit) return; hit = true; ev('clash:impact:' + si); if (onImpact) onImpact(); }
@@ -11664,7 +11664,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
      (fast-forward, hidden tab, a draw error or a missing canvas fall back to applying the hits at once) */
   function use(si) { try { return !!root.P2A_ON && !root.FFF_P2_OFF && si === 0 && chOfSide(si) === 'aoi' && !ST.ff && !document.hidden && root.P2A_PREP() && !!figOf(0) && !!figOf(1); } catch (e) { return false; } }
   function kindOf(card) { var h = card.hits || 1; if (lethal()) return 'finA'; if (root.P2A_FORCE) return root.P2A_FORCE; if (h >= 3) return 'triple'; if (h === 2) return 'double';
-    if ((card.v || 0) <= 4) return 'slash'; var tn = ST.b ? ST.b.turn : 0, k = powTurn !== tn ? 'single' : 'power'; powTurn = tn; return k; } /* close-up on the first power single each turn; signature cards use the closest shared shot (card shot maps) */
+    if ((card.v || 0) <= 4) return 'slash'; var tn = ST.b ? (ST.b.n != null ? ST.b.n : ST.b.turn) : 0, k = powTurn !== tn ? 'single' : 'power'; powTurn = tn; return k; } /* close-up on the first power single each turn; signature cards use the closest shared shot (card shot maps) */
   clashAnim = function (si, card, onImpact, o) {
     if (!card || card.t !== 'atk' || !use(si)) return clash0.apply(this, arguments);
     var kind = kindOf(card), hit = false; function once() { if (hit) return; hit = true; ev('clash:impact:' + si); if (onImpact) onImpact(); }
@@ -11790,6 +11790,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
   function stopCur() { if (!cur) return; var L = LV(cur); try { if (L) L.stop(); } catch (e) {} document.body.classList.remove('p2-live', 'p2-ryo', 'p2-aoi'); ev('p2:live:stop:' + cur); cur = null; }
   function tryStart(ch) { clearTimeout(tmr); tmr = 0; if (want() !== ch || cur !== ch) return; var L = LV(ch), f = document.getElementById('pFig'), r = f && f.getBoundingClientRect();
     if (!L || !r || r.width < 4 || r.height < 4) { if (++tries < 20) tmr = setTimeout(function () { tryStart(ch); }, 150); else { ev('p2:live:nofig:' + ch); stopCur(); } return; }
+    try { if (ch === 'ryo' && root.P2_PREP) root.P2_PREP(); if (ch === 'aoi' && root.P2A_PREP) root.P2A_PREP(); } catch (eP) {} /* preload the fire / foe art so the first strike already has it */
     try { L.start(); document.body.classList.add('p2-live', 'p2-' + ch); ev('p2:live:start:' + ch); } catch (e) { ev('p2:live:err:' + (e && e.message)); stopCur(); } }
   function sync() { var w = want(); if (w === cur) return; stopCur(); if (!w) return; cur = w; tries = 0; tmr = setTimeout(function () { tryStart(w); }, 60); }
   function observe() { if (mo) return; var g = document.getElementById('game'); if (!g || !root.MutationObserver) return; mo = new MutationObserver(function () { sync(); }); mo.observe(g, { attributes: true, attributeFilter: ['class'] }); }

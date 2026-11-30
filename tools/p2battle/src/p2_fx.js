@@ -29,9 +29,9 @@
   function ptOf(name, key, x, y, s, flip) { var sp = SP[name], p = sp[key] || [sp.ax, sp.ay - 200]; return [x + (flip ? -1 : 1) * (p[0] - sp.ax) * s, y + (p[1] - sp.ay) * s]; }
   /* ---------------- FX ---------------- */
   function fireAt(g, R, x, y, size, t, a, rot) {
-    if (a <= 0.01 || size < 1) return; var k = Math.floor(t / 55) % 4, im = R['fire' + [1, 2, 3, 2][k]] || R.fire1; if (!im) return;
+    if (a <= 0.01 || size < 1) return; var k = Math.floor(t / 55) % 4, im = R['fire' + [1, 2, 3, 2][k]] || R.fire1, im2 = R['fire' + [3, 1, 2, 1][k]]; if (!im || !im.complete || !im.naturalWidth) return; if (!im2 || !im2.complete || !im2.naturalWidth) im2 = im; /* v6.5.70: not loaded yet / failed = no flame, never a throw */
     g.save(); g.globalAlpha *= a; g.globalCompositeOperation = 'lighter'; g.translate(x, y); g.rotate((rot || -1.9) + Math.sin(t / 37) * 0.12);
-    g.drawImage(im, -size / 2, -size / 2, size, size); g.globalAlpha *= 0.55; g.drawImage(R['fire' + [3, 1, 2, 1][k]] || im, -size * 0.36, -size * 0.36, size * 0.72, size * 0.72); g.restore();
+    g.drawImage(im, -size / 2, -size / 2, size, size); g.globalAlpha *= 0.55; g.drawImage(im2, -size * 0.36, -size * 0.36, size * 0.72, size * 0.72); g.restore();
     g.save(); g.globalAlpha *= a * 0.5; var gr = g.createRadialGradient(x, y, 0, x, y, size * 0.6); gr.addColorStop(0, 'rgba(255,176,64,.55)'); gr.addColorStop(1, 'rgba(255,106,42,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, size * 0.6, 0, 7); g.fill(); g.restore();
   }
   /* cel fox-fire impact burst: flat flame tongues (#ff6a2a / #ffb040 / #fff1c8) with an ink rim, + splatter */

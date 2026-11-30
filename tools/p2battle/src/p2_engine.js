@@ -57,7 +57,7 @@
   function okI(i) { return !!(i && i.complete && i.naturalWidth > 0); }
   root.P2_PREP = function () { var AI = (root.ASSETS && root.ASSETS.img) || {}; if (!R.fire1) { for (var i = 0; i < 4; i++) L('fire' + i, 'fire/phase' + i + '.webp'); root.P2.fireIm = [R.fire1, R.fire2, R.fire3, R.fire2]; }
     var F = figOf(1) || {}, base = String(F.key || '').replace(/_fig$/, ''); if (R._foe !== base) { R._foe = base; var u = AI[base]; R.foeHi = typeof u === 'string' && u.indexOf('data:') === 0 ? L('foeHi', u) : null; R.foeInfo = FX.FOE[base] || FX.FOE0; }
-    return okI(R.fire1); };
+    return true; }; /* v6.5.70: the flames draw once loaded (fireAt skips them until then); never fall back to the hidden old sprite */
   function stage() { return document.querySelector('#stage'); }
   function boardCv() { var st = stage(); if (!bc) { bc = document.createElement('canvas'); bc.id = 'p2Board'; bc.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;z-index:60'; } if (bc.parentNode !== st) st.appendChild(bc); return bc; }
   function otsCv() { if (!oc) { oc = document.createElement('canvas'); oc.id = 'p2Ots'; oc.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:9000;pointer-events:none;display:none'; document.body.appendChild(oc); } return oc; }
@@ -141,7 +141,7 @@
      (fast-forward, hidden tab, a draw error or a missing canvas fall back to applying the hits at once) */
   function use(si) { try { return !!root.P2_ON && !root.FFF_P2_OFF && si === 0 && chOfSide(si) === 'ryo' && !ST.ff && !document.hidden && root.P2_PREP() && !!figOf(0) && !!figOf(1); } catch (e) { return false; } }
   function kindOf(card) { var h = card.hits || 1; if (lethal()) return 'finA'; if (root.P2_FORCE) return root.P2_FORCE; if (h >= 3) return 'triple'; if (h === 2) return 'double';
-    if (/^r_(jab|crack|gcrack|meas)$|jab|meas/.test(card.id || '')) return 'jab'; var tn = ST.b ? ST.b.turn : 0, k = powTurn !== tn ? 'single' : 'power'; powTurn = tn; return k; } /* close-up on the first power single each turn; signature cards use the closest shared shot (card shot maps) */
+    if (/^r_(jab|crack|gcrack|meas)$|jab|meas/.test(card.id || '') || (card.v || 0) <= 2) return 'jab'; var tn = ST.b ? (ST.b.n != null ? ST.b.n : ST.b.turn) : 0, k = powTurn !== tn ? 'single' : 'power'; powTurn = tn; return k; } /* close-up on the first power single each turn; signature cards use the closest shared shot (card shot maps) */
   clashAnim = function (si, card, onImpact, o) {
     if (!card || card.t !== 'atk' || !use(si)) return clash0.apply(this, arguments);
     var kind = kindOf(card), hit = false; function once() { if (hit) return; hit = true; ev('clash:impact:' + si); if (onImpact) onImpact(); }

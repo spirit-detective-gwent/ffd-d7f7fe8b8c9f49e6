@@ -16,7 +16,7 @@ WRAP = r'''  var clash0 = clashAnim, combo0 = comboAnim, powTurn = -1;
      (fast-forward, hidden tab, a draw error or a missing canvas fall back to applying the hits at once) */
   function use(si) { try { return !!root.%(ON)s && !root.FFF_P2_OFF && si === 0 && chOfSide(si) === '%(CH)s' && !ST.ff && !document.hidden && root.%(PREP)s() && !!figOf(0) && !!figOf(1); } catch (e) { return false; } }
   function kindOf(card) { var h = card.hits || 1; if (lethal()) return 'finA'; if (root.%(FORCE)s) return root.%(FORCE)s; if (h >= 3) return 'triple'; if (h === 2) return 'double';
-    if (%(LIGHT)s) return '%(LK)s'; var tn = ST.b ? ST.b.turn : 0, k = powTurn !== tn ? 'single' : 'power'; powTurn = tn; return k; } /* close-up on the first power single each turn; signature cards use the closest shared shot (card shot maps) */
+    if (%(LIGHT)s) return '%(LK)s'; var tn = ST.b ? (ST.b.n != null ? ST.b.n : ST.b.turn) : 0, k = powTurn !== tn ? 'single' : 'power'; powTurn = tn; return k; } /* close-up on the first power single each turn; signature cards use the closest shared shot (card shot maps) */
   clashAnim = function (si, card, onImpact, o) {
     if (!card || card.t !== 'atk' || !use(si)) return clash0.apply(this, arguments);
     var kind = kindOf(card), hit = false; function once() { if (hit) return; hit = true; ev('clash:impact:' + si); if (onImpact) onImpact(); }
@@ -58,7 +58,7 @@ def engine(f, P, LIVE, ON, CH, PREP, FORCE, LIGHT, LK):
     s = s[:i] + WRAP % dict(LIVE=LIVE, ON=ON, CH=CH, PREP=PREP, FORCE=FORCE, LIGHT=LIGHT, LK=LK, P=P)
     wr(f, s); print(f, 'patched')
 
-engine('p2_engine.js', 'p2', 'P2_LIVE', 'P2_ON', 'ryo', 'P2_PREP', 'P2_FORCE', "/^r_(jab|crack|gcrack|meas)$|jab|meas/.test(card.id || '')", 'jab')
+engine('p2_engine.js', 'p2', 'P2_LIVE', 'P2_ON', 'ryo', 'P2_PREP', 'P2_FORCE', "/^r_(jab|crack|gcrack|meas)$|jab|meas/.test(card.id || '') || (card.v || 0) <= 2", 'jab')
 engine('p2_aoi_engine.js', 'p2a', 'P2A_LIVE', 'P2A_ON', 'aoi', 'P2A_PREP', 'P2A_FORCE', "(card.v || 0) <= 4", 'slash')
 
 HIDE = "function hideOld() { var f = null; try { f = figOf(0); } catch (e) {} if (!f) return; [f.spread, f.standCv].forEach(function (c) { if (c && c.style.visibility !== 'hidden') c.style.visibility = 'hidden'; }); }\n  function showOld() { var f = null; try { f = figOf(0); } catch (e) {} if (!f) return; [f.spread, f.standCv].forEach(function (c) { if (c) c.style.visibility = ''; }); }"

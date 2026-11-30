@@ -10,6 +10,7 @@
   function stopCur() { if (!cur) return; var L = LV(cur); try { if (L) L.stop(); } catch (e) {} document.body.classList.remove('p2-live', 'p2-ryo', 'p2-aoi'); ev('p2:live:stop:' + cur); cur = null; }
   function tryStart(ch) { clearTimeout(tmr); tmr = 0; if (want() !== ch || cur !== ch) return; var L = LV(ch), f = document.getElementById('pFig'), r = f && f.getBoundingClientRect();
     if (!L || !r || r.width < 4 || r.height < 4) { if (++tries < 20) tmr = setTimeout(function () { tryStart(ch); }, 150); else { ev('p2:live:nofig:' + ch); stopCur(); } return; }
+    try { if (ch === 'ryo' && root.P2_PREP) root.P2_PREP(); if (ch === 'aoi' && root.P2A_PREP) root.P2A_PREP(); } catch (eP) {} /* preload the fire / foe art so the first strike already has it */
     try { L.start(); document.body.classList.add('p2-live', 'p2-' + ch); ev('p2:live:start:' + ch); } catch (e) { ev('p2:live:err:' + (e && e.message)); stopCur(); } }
   function sync() { var w = want(); if (w === cur) return; stopCur(); if (!w) return; cur = w; tries = 0; tmr = setTimeout(function () { tryStart(w); }, 60); }
   function observe() { if (mo) return; var g = document.getElementById('game'); if (!g || !root.MutationObserver) return; mo = new MutationObserver(function () { sync(); }); mo.observe(g, { attributes: true, attributeFilter: ['class'] }); }

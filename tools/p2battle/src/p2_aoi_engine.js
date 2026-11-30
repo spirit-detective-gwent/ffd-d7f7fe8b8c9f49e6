@@ -154,7 +154,7 @@
      (fast-forward, hidden tab, a draw error or a missing canvas fall back to applying the hits at once) */
   function use(si) { try { return !!root.P2A_ON && !root.FFF_P2_OFF && si === 0 && chOfSide(si) === 'aoi' && !ST.ff && !document.hidden && root.P2A_PREP() && !!figOf(0) && !!figOf(1); } catch (e) { return false; } }
   function kindOf(card) { var h = card.hits || 1; if (lethal()) return 'finA'; if (root.P2A_FORCE) return root.P2A_FORCE; if (h >= 3) return 'triple'; if (h === 2) return 'double';
-    if ((card.v || 0) <= 4) return 'slash'; var tn = ST.b ? ST.b.turn : 0, k = powTurn !== tn ? 'single' : 'power'; powTurn = tn; return k; } /* close-up on the first power single each turn; signature cards use the closest shared shot (card shot maps) */
+    if ((card.v || 0) <= 4) return 'slash'; var tn = ST.b ? (ST.b.n != null ? ST.b.n : ST.b.turn) : 0, k = powTurn !== tn ? 'single' : 'power'; powTurn = tn; return k; } /* close-up on the first power single each turn; signature cards use the closest shared shot (card shot maps) */
   clashAnim = function (si, card, onImpact, o) {
     if (!card || card.t !== 'atk' || !use(si)) return clash0.apply(this, arguments);
     var kind = kindOf(card), hit = false; function once() { if (hit) return; hit = true; ev('clash:impact:' + si); if (onImpact) onImpact(); }
