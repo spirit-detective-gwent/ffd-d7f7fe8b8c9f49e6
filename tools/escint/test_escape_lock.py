@@ -121,7 +121,7 @@ async def case_DEF(p):
         for i in range(70):
             await pg.wait_for_timeout(400)
             await H.ev(pg, "if(typeof VC!=='undefined'&&VC&&VC.tap&&!VC.over)VC.tap()")
-            await pg.evaluate("(()=>{var r=document.getElementById('rMap');if(r&&document.getElementById('result').classList.contains('on'))r.click()})()")
+            await pg.evaluate("(()=>{var g=document.querySelector('.smres .smr-go');if(g)g.click();var r=document.getElementById('rMap');if(r&&document.getElementById('result').classList.contains('on'))r.click()})()")
             await H.skipall(pg, 1)
             s = await H.ev(pg, STATE)
             if s['live'] and not s['ig']: break
@@ -138,7 +138,7 @@ async def case_DEF(p):
         for i in range(60):
             await pg.wait_for_timeout(400)
             ev = await H.ev(pg, "(FFF_UI.ST.events||[]).filter(function(s){return /world:back:lose|world:wake|world:room:on:wake|world:penalty/.test(s)}).length")
-            await pg.evaluate("(()=>{var r=document.getElementById('rMap');if(r&&document.getElementById('result').classList.contains('on'))r.click()})()")
+            await pg.evaluate("(()=>{var g=document.querySelector('.smres .smr-go');if(g)g.click();var r=document.getElementById('rMap');if(r&&document.getElementById('result').classList.contains('on'))r.click()})()")
             if ev: woke = True
             if woke and not await H.ev(pg, "FFF_UI.ST.inGame"): break
         ok('E: a normal LOSS goes through the wake-up path', woke)
