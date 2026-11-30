@@ -35,7 +35,7 @@ function srDoorGeo(R, d) { var w = R.w, h = R.h, yc = srYc(h);
   if (d === 'W') return { r: [28, yc - 127, 91, yc + 112], at: [110, yc], face: 1, land: [170, yc, 2] };
   if (d === 'E') return { r: [w - 97, yc - 120, w - 27, yc + 112], at: [w - 120, yc], face: 2, land: [w - 180, yc, 1] };
   if (d === 'N') { var cx = Math.round((R.nx[0] + R.nx[1]) / 2); return { r: [R.nx[0] + 7, 7, R.nx[1] - 6, 150], at: [cx, 178], face: 3, land: [cx, 238, 0] }; }
-  return { r: [R.sx - 118, h - 64, R.sx + 119, h - 14], at: [R.sx, h - 36], face: 0, land: [R.sx, h - 164, 3] }; }
+  return { r: [R.sx - 118, h - 64, R.sx + 119, h - 14], at: [R.sx, h - 92], face: 0 /* on the floor just above the gap (the band below is wall) */, land: [R.sx, h - 164, 3] }; }
 function srS() { var o = dgS('staff'); o.kit = o.kit || {}; o.v = o.v || {}; o.f = o.f || {};
   if (!o.m4) { o.m4 = 1; /* sun1-faculty: old 6-room visits / cleared rooms -> the 4 rooms */
     var oldF = { hall: 2, office: 2, vp: 1, copy: 1, meet: 1, lock: 1 }, cleared = {};
@@ -103,8 +103,7 @@ function srDoor(sp) { var k = srRoom(), R = SRG.rooms[k], L = R.doors[sp.dr].to;
 function srChased() { return !!(W.dgF && W.dgF.some(function (f) { return f.st === 'chase' || f.st === 'alert'; })); }
 function srAct(a) { var I = W.inside, D = INT[I.id], sp = D.spots.find(function (s) { return s.id === a; }); if (!sp) return;
   if (sp.dr) { srDoor(sp); return; }
-  if (sp.kind === 'kit') { var msg = null, t0 = toast; toast = function (s) { msg = String(s); }; try { phOpenKit(srS(), SR_KIT, a, 'world:sr:kit:'); } finally { toast = t0; }
-    if (msg) toast(msg.replace(/^First-aid kit:/, 'Staff first-aid kit:')); /* its own wording, on the Ch1 keep-list */
+  if (sp.kind === 'kit') { phOpenKit(srS(), SR_KIT, a, 'world:sr:kit:'); /* v6.5.36 kits: no toast by design, phMatAdd floats each material; the live phOpenKit hides W.libKit */
     if (srKitDone(a) && W.libKit) { var ke = W.libKit.el; ke.classList.add('out'); setTimeout(function () { ke.remove(); }, 500); W.libKit = null; } return; }
   var h = SAVE.hh = SAVE.hh || {};
   if (sp.kind === 'box' && !h.clue && !h.own) { if (srChased()) { toast('Not with them on you.'); ev('world:sr:box:chased'); return; }

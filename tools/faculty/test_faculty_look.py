@@ -60,6 +60,7 @@ async def main():
                     await J(pg, "(function(){var d=document.getElementById('wdlg');var b=[...d.querySelectorAll('button')].filter(function(e){return e.offsetParent!==null})[0];if(b)b.click();else d.click();return 1})()"); await pg.wait_for_timeout(380)
                 await J(pg, "try{phClose()}catch(e){};if(typeof commentHide==='function')commentHide();1"); await ev(pg, HUSH)
         # once the note is read and the handheld taken, the box and the cabinet read as plain Look lines
+        await pg.wait_for_timeout(1800); await ev(pg, HUSH)  # the pickup's late "Got:" toast hides any bubble, let it pass
         await J(pg, "SAVE.hh.clue=1;SAVE.hh.own=1;save();1")
         for k, sid in (('staff', 'cbox'), ('print', 'pcab')):
             Rm = G['rooms'][k]; s = [x for x in Rm['spots'] if x[0] == sid][0]

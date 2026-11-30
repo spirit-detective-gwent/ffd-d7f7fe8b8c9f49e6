@@ -10,7 +10,8 @@ R = []
 def ok(n, c, info=''):
     R.append((n, bool(c))); print(('PASS ' if c else 'FAIL ') + n + ('  ' + str(info)[:260] if info != '' else ''), flush=True)
 OLDSET = """(function(id, hh, dg){ SAVE.ch1=0; SAVE.gouki=0; SAVE.ngp=0; SAVE.chapter=1; SAVE.mb=SAVE.mb||{}; SAVE.mb.mb_lib=1; SAVE.hh=hh; SAVE.dg=SAVE.dg||{}; SAVE.dg.staff=dg;
-  SAVE.int=id?{id:id,x:573,y:600,d:0}:null; SAVE.dgRf=null; save(); return 1; })(%s,%s,%s)"""
+  SAVE.dgRf=null; save(); sessionStorage.setItem('mig_int', JSON.stringify(id?{id:id,x:573,y:600,d:0}:null)); /* applied by INIT at the start of the next load: the game saves on its way out */ return 1; })(%s,%s,%s)"""
+INIT = """(function(){try{var m=sessionStorage.getItem('mig_int');if(m==null)return;sessionStorage.removeItem('mig_int');var w=JSON.parse(localStorage.getItem('fff_world'));w.int=JSON.parse(m);localStorage.setItem('fff_world',JSON.stringify(w));}catch(e){}})()"""
 async def reload(pg):
     await pg.reload(); await pg.wait_for_timeout(2500); await boot(pg, cont=True); await ev(pg, HUSH); await pg.wait_for_timeout(700)
 ST = "JSON.stringify({in:W.inside&&W.inside.id, ok:okAt(W.ryo.x,W.ryo.y), foes:(W.dgF||[]).map(function(f){return f.key}), S:dgS('staff'), hhboy:!!document.querySelector('.hhboy'), tags:(W.tagL||[]).map(function(t){return t.key+'|'+t.lab})})"
@@ -20,6 +21,7 @@ async def main():
     port = serve(ROOT); errs = []
     async with async_playwright() as p:
         b, ctx, pg = await newpage(p, port, ROOT, errs, save=SAVE0)
+        await pg.add_init_script(INIT)
         await pg.reload(); await pg.wait_for_timeout(2500); await boot(pg, cont=True)
         # 1. a save parked in each cut / renamed room resumes in the right new room, on the floor
         for old, new in (('office', 'staff'), ('hall', 'ent'), ('vp', 'prin'), ('copy', 'print'), ('meet', 'staff'), ('lock', 'ent')):
@@ -27,7 +29,7 @@ async def main():
             st = await J(pg, ST)
             ok('save in old sr_%s resumes in sr_%s on a walkable spot' % (old, new), st['in'] == 'sr_' + new and st['ok'], st)
             si = await J(pg, "JSON.stringify(SAVE.int)")
-            ok('  ...and the save now points at sr_%s' % new, si and si.get('id') == 'sr_' + new, si)
+            ok('  ...and the save now points at sr_%s' % new, isinstance(si, dict) and si.get('id') == 'sr_' + new, si)
             await J(pg, "intExit(true);1"); await pg.wait_for_timeout(400)
         # 2. cleared rooms / visits / kit carry over
         dg = "{f:{soffice0:1,soffice1:1,shall0:1,svp0:1},v:{office:1,hall:1,lock:1},kit:{sr_kitS:[]}}"
@@ -59,4 +61,4 @@ async def main():
         ok('no page errors', not errs, errs[:3])
         await b.close()
     c = sum(1 for _, x in R if x); print('\n%d/%d passed' % (c, len(R))); sys.exit(0 if c == len(R) else 1)
-asyncio.run(main())
+if __name__ == "__main__": asyncio.run(main())

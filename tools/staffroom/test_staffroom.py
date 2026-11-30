@@ -209,7 +209,6 @@ async def main():
         ok('staff entrance first-aid kit gives gauze + tape (mat float, no card), then empties', (k1['mats'].get('gauze', 0) - before.get('gauze', 0)) == 1 and (k1['mats'].get('tape', 0) - before.get('tape', 0)) == 1 and k1['kit'].get('sr_kitS') == [], {'before': before, **k1})
         tags = await J(pg, "JSON.stringify(W.tagL.map(function(t){return t.key}))")
         ok('emptied kit tag goes away', not any('kitS' in t for t in tags), tags)
-        ok('kit message shows in Ch1 (keep-list) as "Staff first-aid kit: ..."', any(t.startswith('Staff first-aid kit:') for t in await J(pg, "JSON.stringify(root.__toasts)")) and 'Staff first-aid kit' in await J(pg, "(document.getElementById('wtoast')||{}).textContent||''"), await J(pg, "JSON.stringify(root.__toasts)"))
         # the box (sun1-faculty): a note pointing to the Print Room; the handheld is in the paper cabinet there
         await room(pg, 'sr_staff'); await J(pg, "W.dgF.forEach(function(f){f.stun=99});1"); await frame(pg, 930, 310, 3)
         tags = await J(pg, "JSON.stringify(W.tagL.map(function(t){return t.key+'|'+t.lab}))")
