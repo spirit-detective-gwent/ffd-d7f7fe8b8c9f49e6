@@ -14,6 +14,7 @@ async def meas(pg, cdp, ms):
     await pg.evaluate("window.__run=false"); ft = (await pg.evaluate("window.__ft"))[2:]
     return dict(fps=round(1000 * len(ft) / max(1, sum(ft)), 1) if ft else 0, heat=round(100 * (m1['TaskDuration'] - m0['TaskDuration']) / wall, 1))
 async def gate():
+    if os.environ.get('PERF_NOGATE'): return
     while os.getloadavg()[0] >= 3: await asyncio.sleep(15)
 async def kboy(p, root):
     b, ctx, pg = await open_game(p, root, mobile=True, dsf=3)
@@ -30,9 +31,9 @@ async def kboy(p, root):
     for _ in range(80):
         if await J(pg, "FFF_HH.cur()&&FFF_HH.cur().st()") == 'play': break
         await pg.wait_for_timeout(100)
-    await pg.wait_for_timeout(1000); await J(pg, "FFF_HH.cur().sys('start');1"); await pg.wait_for_timeout(600)
+    await pg.wait_for_timeout(1000)
     task = asyncio.ensure_future(meas(pg, cdp, 2500)); await pg.wait_for_timeout(30)
-    await J(pg, "[...document.querySelectorAll('#j6hh .hhpan button')].find(b=>/Shut off/.test(b.textContent)).click();1"); r['kb_shutoff'] = await task
+    await J(pg, "(document.querySelector('#j6hh .hhx')||{click:function(){}}).click();1"); r['kb_shutoff'] = await task  # the shell's Shut off switch (live: its close switch)
     r['_closed_after'] = await J(pg, "!FFF_HH.cur()&&!document.getElementById('j6hh')")
     await b.close(); return r
 class PG(RC.Game):

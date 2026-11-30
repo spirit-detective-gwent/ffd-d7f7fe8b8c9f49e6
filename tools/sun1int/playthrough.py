@@ -73,7 +73,8 @@ async def main():
         await settle_check(pg, 'ch1_opening')
         # ---------- 3 Staff Walk annex (faculty, 4 rooms) ----------
         await J(pg, "(function(){SAVE.hh=SAVE.hh||{};var h=SAVE.hh;h.tip=1;h.key=1;h.unl=h.unl||{ryo:1};h.qs=h.qs||{};h.beat=h.beat||{};h.bn=h.bn||[];h.cheats=h.cheats||{};h.bp=h.bp||{};h.named=h.named||{};h.gl=h.gl||{};save();return 1})()")
-        for k in ['ent', 'staff', 'print', 'prin']:
+        ANNEX = ['ent', 'staff', 'print', 'prin'] if v.get('b') != 'v6568' else ['hall', 'office', 'copy', 'vp']  # live a9f63ee: the 6-room annex
+        for k in ANNEX:
             r = await J(pg, "(function(){try{if(W.inside)intExit(true);FFF_SR.go('%s');return 'ok'}catch(e){return 'err '+e.message}})()" % k)
             await pg.wait_for_timeout(1800)
             nm = await J(pg, "(document.querySelector('#wloc,.wloc,#wtop .loc')||{}).textContent||''")
@@ -91,8 +92,11 @@ async def main():
         await J(pg, "FFF_HH.cur()&&FFF_HH.cur().end(true);1"); await pg.wait_for_timeout(900); await shot(pg, 'ch1_kboy_result')
         a = await tap_btn(pg, '#j6hh .hhres button', 'Again'); await pg.wait_for_timeout(2200); await shot(pg, 'ch1_kboy_again')
         st = await J(pg, "FFF_HH.cur()?FFF_HH.cur().st():'closed'"); step('Again restarts the match', a and st not in ('closed', 'res'), st)
-        await J(pg, "FFF_HH.cur()&&FFF_HH.cur().sys('start');1"); await pg.wait_for_timeout(500)
-        s = await tap_btn(pg, '#j6hh .hhpan button', 'Shut off'); await pg.wait_for_timeout(1600); await shot(pg, 'ch1_kboy_shutoff')
+        if await J(pg, "!!(FFF_HH.cur()&&FFF_HH.cur().sys)"):
+            await J(pg, "FFF_HH.cur().sys('start');1"); await pg.wait_for_timeout(500)
+            s = await tap_btn(pg, '#j6hh .hhpan button', 'Shut off')
+        else: s = await tap_btn(pg, '#j6hh .hhx', '.')  # live: the shell's close switch
+        await pg.wait_for_timeout(1600); await shot(pg, 'ch1_kboy_shutoff')
         cl = await J(pg, "!FFF_HH.cur()&&!document.getElementById('j6hh')"); step('Shut off closes the console, world back', s and cl, [s, cl])
         await settle_check(pg, 'kboy')
         # Sota (his room hstaff), a real talk -> Play -> match -> Done -> his line

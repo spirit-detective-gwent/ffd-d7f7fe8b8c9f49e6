@@ -53,6 +53,9 @@ async def tap_through(pg, n=200, stop=None, fights='win', name=None, maxb=12):
 async def settle_check(pg, step, name=None, want_room=None):
     """after a step: no stuck dialog / cutscene lock, Ryo in view"""
     await pg.wait_for_timeout(600); h = await health(pg)
+    for _ in range(25):  # a walk-in (e.g. Aya after the art wing) holds W.busy for a few seconds: wait it out before calling it stuck
+        if not (h.get('dlgOn') or h.get('cut') or h.get('busy')): break
+        await pg.wait_for_timeout(400); h = await health(pg)
     bad = []
     if h.get('dlgOn') or h.get('cut') or h.get('busy'): bad.append('lock ' + json.dumps({k: h[k] for k in ('dlg', 'cut', 'busy', 'dlgOn')}))
     if h.get('game') or h.get('res'): bad.append('battle screen still up')
