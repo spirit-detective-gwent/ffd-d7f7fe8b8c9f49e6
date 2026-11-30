@@ -22,3 +22,10 @@ Erik (via parent, 12:10 AM ET): no review needed; exactly ONE loss line + ONE wi
 ## Hook (built)
 - HH_C1L = { id: { loss, win } } next to HH_HINT. In hhAfter, for a Ch1 challenger (no C.ch), the challenger's line is the FIRST bubble, spoken by HH_CH[id].npc with their portrait,
   before the Ryo/Aoi talk, before Glitch's confrontation, and before the fifth-student hint. Plays on every match (first and rematch). Ch2 path untouched.
+- Glitch's line uses the speaker key 'glitch' (same as his confrontation / code lines). That key had no name, so the plate read a raw lowercase "glitch" on live; NM.glitch = Kōno "Glitch" now.
+- tools/cheats/cheats_test.py: the "loss to Glitch" check now allows his one win taunt (it asserted Glitch never speaks after a loss).
+
+## Results (sun1-challines)
+- tools/challines/test_challines.py 149/149 (6 challengers x Ryo won / lost x first / rematch, + Ch2 untouched, + fifth-win hint order)
+- tools/hh/hh_test.py 125/125 · tools/cheats/cheats_test.py 94/94 · tools/challengers/test_challengers.py 30/30
+- Shots: /workspace/sun1/shots/chal_lines/<id>_ryo_{won,lost}_{first,rematch}.png + yuto_fifth_win_hint.png
