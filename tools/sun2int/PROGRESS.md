@@ -5,5 +5,7 @@
 - smoke hitko first run 14/17: all 3 = fixed observation windows shorter than the new strikes (P2 single close-up ~2.5 s, finisher longer).
   With +6 s windows hitko 17/17 on int (red 433 ms, group KO gone/no pop-back, last KO down pose all OK). test_hitko.py: +6 s when _P2_ENG.
 - running (detached): int_tb (t_battle), int_smoke, int_full fwd, run_heat.sh (waits for suites).
+- int t_battle: 73/73 PASS, no page/console errors. Close-up fps median 60.2 over 40 close-ups, 5 under 57 (min 40.6) while 3 suites ran in parallel (load ~4.7) -> re-measure quiet.
+- smoke slowmo 114/115: "Double hit KO close-up still plays" looked only for the old cu:in; test now accepts p2:ots:in (e73b51a). finhold 5/5. full: staffroom 81/81, slowmo (same 1), nc 19/19 so far.
 ## Next
 - re-run smoke hitko after commit; collect int_full fails, re-run them on live; heat; then publish (Erik OK pt1072u).
