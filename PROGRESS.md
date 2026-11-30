@@ -56,3 +56,4 @@ Scratch: /workspace/v6568/review_studentpics/work (ref/, raw/).
   - kampogoons 92/93: FFF_BUILD unbumped (expected, no bump in this build; int failed the same way).
   - hotelambush try1 rc=124 f=6: door/max only, a stray tap opened the Menu during Kaneda's line under load 6+ (weak/normal/strong pass). Re-run on a quiet box queued for bugfix + live.
   - audit: killed my first run (tag int6568 wrote 3 shots into /workspace/v6567/audit/int6568: shopsW.png, apts.png, udon_1090_tap.png). Re-run as tag sun1bug / sun1live.
+- 01:35 ET lanes done: 92 jobs; 86 pass clean. Non-clean: kampogoons 92/93 (unbumped, expected), rcfix 28/31 (pre-existing 3, int 20/29), t_hotel (stale harness, same on int), baseexp 79/80 (K8 outfit carry sheets, identical FAIL on int; rc=0), hotelambush try1 timeout (re-run queued), audit (re-run queued). Batch: herbgrow 23/23, ln_door 22/22, kaneda_won 8/8, f1b_visual 11/11, f1b_logic 22/22, healstyle 41/41, s2 167/167.
