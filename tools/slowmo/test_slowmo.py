@@ -71,7 +71,7 @@ async def evs(pg): return await pg.evaluate("()=>window.__evs.slice()")
 async def mark(pg): return (await pg.evaluate("()=>window.__evs.length"))
 async def since(pg, i): return (await pg.evaluate("(i)=>window.__evs.slice(i)", i))
 
-async def to_play(pg, ms=20000):
+async def to_play(pg, ms=35000):
     t0 = time.time()
     while time.time() - t0 < ms / 1000:
         s = await ev(pg, "(function(){var S=FFF_UI.ST,b=S.b;return {ph:S.phase,turn:b?b.turn:null,busy:S.busy,over:b?b.over:null,ig:S.inGame}})()")
@@ -111,10 +111,12 @@ async def t_overkill(p):
     i = await mark(pg); r = await play(pg, 2, 4); print('   play', r, flush=True); await pg.wait_for_timeout(2600); E = names(await since(pg, i))
     ok('overkill 2 past: no slow-mo', any(s.startswith('hit:1:4') for s in E) and not any(s.startswith('sm:ok') for s in E), [s for s in E if s.startswith(('hit', 'sm', 'down'))])
     # 3 past = small
-    i = await mark(pg); r = await play(pg, 2, 5); await pg.wait_for_timeout(2600); E = names(await since(pg, i))
+    i = await mark(pg); r = await play(pg, 2, 5); await pg.wait_for_timeout(3400); L = await since(pg, i); E = names(L)
     ok('overkill 3 past: small', 'sm:ok:small:3' in E and 'sm:ok:end:small' in E and not any('huge' in s for s in E), [s for s in E if s.startswith('sm')])
+    a = [t for t, s in L if s == 'sm:ok:small:3']; z = [t for t, s in L if s == 'sm:ok:end:small']
+    ok('small lasts 1.0 s at 0.5x + 0.26 s ease back (measured)', a and z and 1150 <= z[0] - a[0] <= 1600, {'ms': (z[0] - a[0]) if (a and z) else None})
     # again inside 8 s: cooldown
-    i = await mark(pg); r = await play(pg, 2, 6); await pg.wait_for_timeout(2600); E = names(await since(pg, i))
+    i = await mark(pg); r = await play(pg, 2, 6); await pg.wait_for_timeout(3400); E = names(await since(pg, i))
     ok('small cooldown (8 s) blocks a second small', 'sm:ok:cd' in E and not any(s.startswith('sm:ok:small') for s in E), [s for s in E if s.startswith('sm')])
     await finish_and_continue(pg)
     # fight 2: huge + tap-skip, Double hit and combo KOs (no overkill slow-mo)
@@ -129,7 +131,7 @@ async def t_overkill(p):
     await pg.wait_for_timeout(120); await pg.touchscreen.tap(195, 300); await pg.wait_for_timeout(1800)
     L = await since(pg, i); E = names(L); te = [t for t, s in L if s == 'sm:ok:end:huge']
     ok('overkill 5 past: huge', any(s.startswith('sm:ok:huge:5') for s in E), [s for s in E if s.startswith('sm')])
-    ok('tap cuts the huge slow-mo short (natural 550+200 ms)', 'sm:tap' in E and t0 and te and te[0] - t0 < 560, {'dt': (te[0] - t0) if (t0 and te) else None})
+    ok('tap cuts the huge slow-mo short (natural 1800+420 ms; tapped at ~120 ms)', 'sm:tap' in E and t0 and te and te[0] - t0 < 900, {'dt': (te[0] - t0) if (t0 and te) else None})
     i = await mark(pg); r = await play(pg, 1, 4, hits=2); await pg.wait_for_timeout(3500); E = names(await since(pg, i))
     cuD = [s for s in E if s.startswith('cu:')]
     ok('Double hit KO (7 past): no overkill slow-mo, its close-up still plays', str(r).startswith('play') and 'down' in E and not any(s.startswith('sm:') for s in E) and 'cu:in' in ' '.join(cuD), [r] + [s for s in E if s.startswith(('sm', 'cu:', 'hit', 'down'))][:12])
@@ -138,18 +140,25 @@ async def t_overkill(p):
     await finish_and_continue(pg)
     # fight 3: the small cooldown has run out; huge cooldown (4 s) blocks a second huge (and a small)
     assert await fight(pg, "fight(['bully1','bully2','bully3','bully4','bully1g'],false,{flv:1})"), 'fight 3'
-    i = await mark(pg); r = await play(pg, 2, 5); await pg.wait_for_timeout(2400); E = names(await since(pg, i))
+    i = await mark(pg); r = await play(pg, 2, 5); await pg.wait_for_timeout(3400); E = names(await since(pg, i))
     ok('small fires again after its 8 s cooldown', 'sm:ok:small:3' in E, [s for s in E if s.startswith('sm')])
-    i = await mark(pg); r = await play(pg, 1, 7); await pg.wait_for_timeout(2400); E = names(await since(pg, i))
-    ok('huge fires right after a small (separate cooldowns)', 'sm:ok:huge:6' in E, [s for s in E if s.startswith('sm')])
+    i = await mark(pg); r = await play(pg, 1, 7)
+    for _ in range(150):
+        L = await since(pg, i)
+        if any(s == 'sm:ok:end:huge' for t, s in L): break
+        await pg.wait_for_timeout(40)
     cdl = await ev(pg, "(function(){var S=FFF_SM,n=performance.now();return {h:Math.round(S.cdH-n),s:Math.round(S.cdS-n)}})()")
-    ok('a huge sets huge cooldown 4 s and restarts the small one (8 s)', cdl and 1500 < cdl['h'] <= 4000 and 5500 < cdl['s'] <= 8000, cdl)
+    await pg.wait_for_timeout(1500); L = await since(pg, i); E = names(L)
+    ok('huge fires right after a small (separate cooldowns)', 'sm:ok:huge:6' in E, [s for s in E if s.startswith('sm')])
+    a = [t for t, s in L if s == 'sm:ok:huge:6']; z = [t for t, s in L if s == 'sm:ok:end:huge']
+    ok('huge lasts 1.8 s at 0.25x + 0.42 s ease back (measured)', a and z and 2100 <= z[0] - a[0] <= 2700, {'ms': (z[0] - a[0]) if (a and z) else None})
+    ok('cooldowns count from the end: huge 4 s, small restarted to 8 s', cdl and 3700 < cdl['h'] <= 4000 and 7700 < cdl['s'] <= 8000, cdl)
     assert await to_play(pg)
     left = await ev(pg, "Math.round(FFF_SM.cdH-performance.now())")
-    i = await mark(pg); r = await play(pg, 1, 7); await pg.wait_for_timeout(2400); E = names(await since(pg, i))
+    i = await mark(pg); r = await play(pg, 1, 7); await pg.wait_for_timeout(3600); E = names(await since(pg, i))
     want_cd = left is not None and left > 300
     ok('next 5+ KO: blocked while the huge cooldown runs, fires once it is over (%s ms left at the next turn)' % left, (('sm:ok:cd' in E and not any(s.startswith('sm:ok:huge') for s in E)) if want_cd else any(s.startswith('sm:ok:huge') for s in E)), [s for s in E if s.startswith('sm')])
-    i = await mark(pg); r = await play(pg, 1, 7, cd=True); await pg.wait_for_timeout(2400); E = names(await since(pg, i))
+    i = await mark(pg); r = await play(pg, 1, 7, cd=True); await pg.wait_for_timeout(3000); E = names(await since(pg, i))
     ok('a 5+ KO inside a running huge cooldown gets no slow-mo', 'sm:ok:cd' in E and not any(s.startswith(('sm:ok:huge', 'sm:ok:small')) for s in E), [s for s in E if s.startswith('sm')])
     await finish_and_continue(pg, tapfin=True)
     ok('no page errors (overkill fight 2)', not errs, errs)

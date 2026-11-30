@@ -4093,6 +4093,9 @@ body.fff-dlg-on #qnote{
 .smr-r .smr-bl{width:100%;padding-left:96px}
 .smres .r-uncommon{color:#7dffa1}.smres .r-rare{color:#4fc3ff}.smres .r-epic{color:#c77dff}.smres .r-legendary{color:#ffcf40}
 .smr-go{margin-top:24px;align-self:flex-start;min-height:48px;min-width:170px;padding:0 22px;border:0;border-radius:10px;background:#ffcf40;color:#1a0c00;font:400 22px/48px "Bangers","Arial Black",Impact,system-ui;letter-spacing:2px;box-shadow:3px 3px 0 #000;cursor:pointer}
+/* v6.5.69: the overkill rating line (scorecard + overlay) */
+#rSub .gline.gok{font-size:calc(15px * var(--ts, 1));opacity:.92}
+.smr-r.smr-ok em{color:#ffd27a}
 /* @@FFF_SM_CSS_END */
 </style>
 </head><body>
@@ -4971,7 +4974,10 @@ function typeLabel(c) { var b = badge(c), k = c.t === 'atk' ? 'ATTACK' : c.t ===
  * v6.5.9: par damage is the deck's own average, floored at GRADE.par (4). S also needs 70% of the HP you started with.
  * Two or more enemies raise the skill cap from 15 to 20. A blank hand is not a wasted turn.
  * The old yen multiplier is gone. A regular A win pays +1 yen and an S win pays +2. */
-var GRADE = { par: 4, ambB: 5, ranks: [{ k: 'C', w: 'CLOSE CALL', min: 0, m: 1 }, { k: 'B', w: 'BRAWLER', min: 50, m: 1.02 }, { k: 'A', w: 'ACE', min: 70, m: 1.035 }, { k: 'S', w: 'SAVAGE', min: 85, m: 1.05 }] };
+/* v6.5.69 (Erik t971u): overkill adds a little to the rating. A KO from a plain single-hit attack card (the slow-mo rule: no combos,
+ * Double / Triple hits, signatures or double moves) that lands 3+ past the HP the foe had left adds 2 points, 5+ adds 4; at most 6 a fight.
+ * It can lift the grade one step at most, does nothing for a fight that would grade C, and S still needs 70% of your starting HP. */
+var GRADE = { par: 4, ambB: 5, ok: { s: 3, h: 5, ps: 2, ph: 4, cap: 6 }, ranks: [{ k: 'C', w: 'CLOSE CALL', min: 0, m: 1 }, { k: 'B', w: 'BRAWLER', min: 50, m: 1.02 }, { k: 'A', w: 'ACE', min: 70, m: 1.035 }, { k: 'S', w: 'SAVAGE', min: 85, m: 1.05 }] };
 function expectedDmg(c) {
   if (!c) return 0;
   if (c.t === 'heal') return c.dmg || 0;
@@ -5002,17 +5008,23 @@ function gradeUseful(me, foeHp) {
   return false;
 }
 function gSnap(b, si) { var me = b.s[si], fo = si === 0 ? (b.grp || [b.s[1]]) : [b.s[0]]; return { foe: fo.reduce(function (a, s) { return a + Math.max(0, s.hp); }, 0), hp: me.hp, guard: me.guard, spirit: me.spirit, buff: me.buff, ctr: me.ctr }; }
-function gStart(b) { var s = gSnap(b, 0); return { hp0: s.hp, foe0: s.foe, turns: 0, dbl: 0, tri: 0, sig: 0, wasted: 0, dmg: deckDmg(b.s[0]), foes: (b.grp && b.grp.length) || 1 }; }
+function gStart(b) { var s = gSnap(b, 0); return { hp0: s.hp, foe0: s.foe, turns: 0, dbl: 0, tri: 0, sig: 0, wasted: 0, ok: [], dmg: deckDmg(b.s[0]), foes: (b.grp && b.grp.length) || 1 }; }
 function gTrack(gs, pre, post, fx, useful) { if (!gs) return; gs.turns++;
   if (fx && fx.sig) gs.sig++; else if (fx && fx.combo >= 3) gs.tri++; else if (fx && fx.combo === 2) gs.dbl++;
   var did = post.foe < pre.foe || post.hp > pre.hp || post.guard > pre.guard || post.buff > pre.buff || post.ctr > pre.ctr || post.spirit > pre.spirit || (fx && (fx.refresh || fx.sig));
-  if (!did && useful !== false) gs.wasted++; }
+  if (!did && useful !== false) gs.wasted++; gOk(gs, fx); }
+function gOk(gs, fx) { var c = fx && fx.card, hp = fx && fx.hpBefore ? fx.hpBefore[1] : null, i, e;
+  if (!gs || !c || fx.si !== 0 || c.t !== 'atk' || (c.hits || 1) !== 1 || fx.combo || fx.parts || fx.sig || fx.dbl || hp == null || hp <= 0) return;
+  for (i = 0; i < (fx.ev || []).length; i++) { e = fx.ev[i]; if (e.t === 'hit' && e.side === 1 && e.n > 0) { if (hp - e.n <= 0) { if (e.n - hp >= GRADE.ok.s) (gs.ok = gs.ok || []).push(e.n - hp); return; } hp -= e.n; } } }
+function gOkPts(list) { var O = GRADE.ok; return Math.min(O.cap, (list || []).reduce(function (a, n) { return a + (n >= O.h ? O.ph : n >= O.s ? O.ps : 0); }, 0)); }
 function grade(gs, hpEnd) { var per = gs.dmg || GRADE.par, par = Math.max(2, Math.ceil(gs.foe0 / per)), cl = function (x) { return Math.max(0, Math.min(1, x)); };
   var hp = 45 * cl(hpEnd / Math.max(1, gs.hp0)), sp = 35 * cl((2 * par - gs.turns) / par), skCap = (gs.foes || 1) >= 2 ? 20 : 15, sk = Math.min(skCap, 4 * gs.dbl + 7 * gs.tri + 5 * gs.sig), wa = Math.min(20, 6 * gs.wasted);
-  var ab = gs.amb ? (GRADE.ambB | 0) : 0, sc = Math.round(Math.max(0, Math.min(100, 10 + hp + sp + sk - wa + ab))), r = GRADE.ranks[0];
-  GRADE.ranks.forEach(function (q) { if (sc >= q.min) r = q; });
-  if (r.k === 'S' && hpEnd < 0.7 * Math.max(1, gs.hp0)) r = GRADE.ranks[2];
-  return { score: sc, k: r.k, w: r.w, m: r.m, par: par, dmg: per, parts: { hp: Math.round(hp), speed: Math.round(sp), skill: sk, waste: -wa, amb: ab } }; }
+  var ab = gs.amb ? (GRADE.ambB | 0) : 0, sc0 = Math.round(Math.max(0, Math.min(100, 10 + hp + sp + sk - wa + ab))), RK = GRADE.ranks, hpOk = hpEnd >= 0.7 * Math.max(1, gs.hp0);
+  var rank = function (x) { var j = 0; RK.forEach(function (q, qi) { if (x >= q.min) j = qi; }); if (RK[j].k === 'S' && !hpOk) j = 2; return j; };
+  var i0 = rank(sc0), okL = (gs.ok || []).slice(), ok = i0 > 0 ? gOkPts(okL) : 0, sc = Math.min(100, sc0 + ok), i1 = Math.min(rank(sc), i0 + 1), r = RK[i1]; /* v6.5.69 overkill */
+  return { score: sc, k: r.k, w: r.w, m: r.m, par: par, dmg: per, ok: ok, okL: okL, k0: RK[i0].k, parts: { hp: Math.round(hp), speed: Math.round(sp), skill: sk, waste: -wa, amb: ab, ok: ok } }; }
+function gradeOkLine(g) { if (!g || !g.ok) return ''; var L = (g.okL || []).slice().sort(function (a, b) { return b - a; }); /* v6.5.69: the result screen's overkill line */
+  return 'Overkill ' + L.slice(0, 3).map(function (n) { return '+' + n; }).join(', ') + (L.length > 3 ? ' \u2026' : '') + ' \u00b7 rating +' + g.ok + (g.k0 && g.k0 !== g.k ? ' \u00b7 ' + g.k0 + ' \u2192 ' + g.k : ''); }
 function gradeYenAdd(k) { return k === 'S' ? 2 : k === 'A' ? 1 : 0; }
 function gradeItems(n, g) { return (n | 0) + (g ? gradeYenAdd(g.k) : 0); }
 /* A scripted late arrival (Lantern Alley: the Punk on round 3). One join, then done. */
@@ -5161,7 +5173,7 @@ function roleOf(ch) { return ROLE1[ch] || ''; }
     cardScore._r1 = 1;
   }
 })();
-var E = { laneOn: laneOn, dueJoin: dueJoin, ROLE1: ROLE1, ROLE: ROLE, roleOf: roleOf, SB: SB, SB_TYPE: SB_TYPE, SB_BOSS: SB_BOSS, SB_TYPE1: SB_TYPE1, SB_BOSS1: SB_BOSS1, sbBoss: sbBoss, sbType: sbType, sbOpen: sbOpen, sbTag: sbTag, sbPass: sbPass, sbStay: sbStay, sbHoldLine: sbHoldLine, stunSkip: stunSkip, guardTick: guardTick, laneTick: laneTick, LANE: LANE, serveOn: serveOn, serveTick: serveTick, SERVE: SERVE, addBench: addBench, canSwitch: canSwitch, dblReady: dblReady, dblMove: dblMove, dblKind: dblKind, DBL_NAME: DBL_NAME, DBL_KIND: DBL_KIND, switchIn: switchIn, SW_MAX: SW_MAX, applyPst: applyPst, SPV: SPV, pathStep: pathStep, GRADE: GRADE, gSnap: gSnap, gStart: gStart, gTrack: gTrack, grade: grade, gradeItems: gradeItems, gradeYenAdd: gradeYenAdd, gradeUseful: gradeUseful, deckDmg: deckDmg, expectedDmg: expectedDmg, vkey: vkey, fromRec: fromRec, recLevel: recLevel, pathMax: pathMax, cardGain: cardGain, comboGain: comboGain, comboNeed: comboNeed, comboPay: comboPay, energyCombo: energyCombo, comboNet: comboNet, comboMax: comboMax, comboGroups: comboGroups, tryEscape: tryEscape, comboShape: comboShape, canCombo: canCombo, comboCost: comboCost, comboBonus: comboBonus, comboMates: comboMates, comboCfg: comboCfg, aiTune: AIC, aiGuard: AIG, addGuard: addGuard, canDiscard: canDiscard, discard: discard, PATHS: PATHS, pathsOf: pathsOf, normPaths: normPaths, init: init, newBattle: newBattle, newSide: newSide, newGroup: newGroup, setFoe: setFoe, aliveFoes: aliveFoes, groupFix: groupFix, discardCost: discardCost, mulligan: mulligan, aiMulligan: aiMulligan, applyMove: applyMove, aiMove: aiMove, legal: legal, fury: fury, sigReady: sigReady,
+var E = { laneOn: laneOn, dueJoin: dueJoin, ROLE1: ROLE1, ROLE: ROLE, roleOf: roleOf, SB: SB, SB_TYPE: SB_TYPE, SB_BOSS: SB_BOSS, SB_TYPE1: SB_TYPE1, SB_BOSS1: SB_BOSS1, sbBoss: sbBoss, sbType: sbType, sbOpen: sbOpen, sbTag: sbTag, sbPass: sbPass, sbStay: sbStay, sbHoldLine: sbHoldLine, stunSkip: stunSkip, guardTick: guardTick, laneTick: laneTick, LANE: LANE, serveOn: serveOn, serveTick: serveTick, SERVE: SERVE, addBench: addBench, canSwitch: canSwitch, dblReady: dblReady, dblMove: dblMove, dblKind: dblKind, DBL_NAME: DBL_NAME, DBL_KIND: DBL_KIND, switchIn: switchIn, SW_MAX: SW_MAX, applyPst: applyPst, SPV: SPV, pathStep: pathStep, GRADE: GRADE, gSnap: gSnap, gStart: gStart, gTrack: gTrack, grade: grade, gradeItems: gradeItems, gradeYenAdd: gradeYenAdd, gradeOkLine: gradeOkLine, gOkPts: gOkPts, gradeUseful: gradeUseful, deckDmg: deckDmg, expectedDmg: expectedDmg, vkey: vkey, fromRec: fromRec, recLevel: recLevel, pathMax: pathMax, cardGain: cardGain, comboGain: comboGain, comboNeed: comboNeed, comboPay: comboPay, energyCombo: energyCombo, comboNet: comboNet, comboMax: comboMax, comboGroups: comboGroups, tryEscape: tryEscape, comboShape: comboShape, canCombo: canCombo, comboCost: comboCost, comboBonus: comboBonus, comboMates: comboMates, comboCfg: comboCfg, aiTune: AIC, aiGuard: AIG, addGuard: addGuard, canDiscard: canDiscard, discard: discard, PATHS: PATHS, pathsOf: pathsOf, normPaths: normPaths, init: init, newBattle: newBattle, newSide: newSide, newGroup: newGroup, setFoe: setFoe, aliveFoes: aliveFoes, groupFix: groupFix, discardCost: discardCost, mulligan: mulligan, aiMulligan: aiMulligan, applyMove: applyMove, aiMove: aiMove, legal: legal, fury: fury, sigReady: sigReady,
   targetSide: targetSide, spiritOf: spiritOf, cardText: cardText, typeLabel: typeLabel, badge: badge, TYPEN: TYPEN, cardScore: cardScore, playBlock: playBlock, applyEnh: applyEnh,
   upgraded: upgraded, storyRules: function (o) { if (o) Object.assign(SU, o); return SU; },
   cards: function () { return CARDS; }, chars: function () { return CHARS; }, rules: function () { return R; }, setRng: function (f) { rnd = f; } };
@@ -8934,10 +8946,10 @@ function endMatch() {
     if (w === 0 && ST.story.ctx && ST.story.ctx.gkLoop) { ev('story:end:gkloop:win:' + (ST.story.ctx.gkRevives | 0)); setTimeout(function () { backToMap(); }, 200); return; }
     if (w === 1 && ST.story.ctx && ST.story.ctx.gkLoop) { ST.story.ctx.gkBond = 1; ev('story:end:gkloop:lose'); AU.music(null); setTimeout(function () { backToMap(); }, 200); return; }
     if (w === 1 && ST.story.ctx && ST.story.ctx.gkAwaitBond && !ST.story.ctx.gkFin) { ST.story.ctx.gkBond = 1; ev('story:end:gkbond'); AU.music(null); setTimeout(function () { backToMap(); }, 200); return; }
-    $('#rSub').innerHTML = w === 0 ? (boss ? 'Gouki Daimon is down. The gym doors are still locked\u2026 for now.' : ST.story.mini ? CH[ST.story.mini].name + ' is down. The spirit riding them slips back through the Veil.' : (n > 1 ? n + ' possessed bullies' : foeName(b.grp[0].ch)) + ' knocked out. The leaking spirit' + (n > 1 ? 's scatter' : ' scatters') + '.') + '<span class="vl"><b class="drop">+\u00a5<u class="vn">' + (ST.story.drop || n) + '</u> yen' + (ST.story.soda ? ' \u00b7 soda bonus +' + ST.story.soda : '') + '</b>' + (ST.story.grade ? '<b class="gline g' + ST.story.grade.k + '">Grade ' + ST.story.grade.k + ' \u00b7 ' + ST.story.grade.w + (ST.story.gskip ? '' : ' \u00b7 bonus +' + (ST.story.gbonus | 0) + ' yen') + '</b>' : '') + '</span>' + (ST.story.wbonus ? '<span class="vl"><b class="gline gS">S on both waves \u00b7 bonus +' + (ST.story.wbonus | 0) + ' yen</b></span>' : '') + (res && res.ess ? '<span class="vl"><b class="drop">+' + (res.ess | 0) + ' Spirit Essence</b></span>' : '') + (ST.story.gheal ? '<span class="vl"><b class="drop">+' + ST.story.gheal + ' HP</b></span>' : '') + (res && res.lines.length ? res.lines.map(function (l) { if (res.bond && /^BOND \+/.test(l)) return bondRow(res.bond, l); var ci = /^NEW CARD! /.test(l) ? ncI++ : -1, cid = ci >= 0 && res.cards && ci < res.cards.length ? res.cards[ci] : res.sig2 && /^NEW SIGNATURE: /.test(l) ? res.sig2 : ''; return '<span class="vl"' + (cid ? ' data-card="' + cid + '"' : '') + '><b class="drop rew">' + l + '</b></span>'; }).join('') : '') /* v4.16: rows map to their cards by the NEW CARD lines (the Bond row came first and shifted them); the Bond row has its XP bar */
+    $('#rSub').innerHTML = w === 0 ? (boss ? 'Gouki Daimon is down. The gym doors are still locked\u2026 for now.' : ST.story.mini ? CH[ST.story.mini].name + ' is down. The spirit riding them slips back through the Veil.' : (n > 1 ? n + ' possessed bullies' : foeName(b.grp[0].ch)) + ' knocked out. The leaking spirit' + (n > 1 ? 's scatter' : ' scatters') + '.') + '<span class="vl"><b class="drop">+\u00a5<u class="vn">' + (ST.story.drop || n) + '</u> yen' + (ST.story.soda ? ' \u00b7 soda bonus +' + ST.story.soda : '') + '</b>' + (ST.story.grade ? '<b class="gline g' + ST.story.grade.k + '">Grade ' + ST.story.grade.k + ' \u00b7 ' + ST.story.grade.w + (ST.story.gskip ? '' : ' \u00b7 bonus +' + (ST.story.gbonus | 0) + ' yen') + '</b>' : '') + (ST.story.grade && ST.story.grade.ok ? '<b class="gline gok g' + ST.story.grade.k + '">' + E.gradeOkLine(ST.story.grade) + '</b>' : '') /* v6.5.69 */ + '</span>' + (ST.story.wbonus ? '<span class="vl"><b class="gline gS">S on both waves \u00b7 bonus +' + (ST.story.wbonus | 0) + ' yen</b></span>' : '') + (res && res.ess ? '<span class="vl"><b class="drop">+' + (res.ess | 0) + ' Spirit Essence</b></span>' : '') + (ST.story.gheal ? '<span class="vl"><b class="drop">+' + ST.story.gheal + ' HP</b></span>' : '') + (res && res.lines.length ? res.lines.map(function (l) { if (res.bond && /^BOND \+/.test(l)) return bondRow(res.bond, l); var ci = /^NEW CARD! /.test(l) ? ncI++ : -1, cid = ci >= 0 && res.cards && ci < res.cards.length ? res.cards[ci] : res.sig2 && /^NEW SIGNATURE: /.test(l) ? res.sig2 : ''; return '<span class="vl"' + (cid ? ' data-card="' + cid + '"' : '') + '><b class="drop rew">' + l + '</b></span>'; }).join('') : '') /* v4.16: rows map to their cards by the NEW CARD lines (the Bond row came first and shifted them); the Bond row has its XP bar */
       : (res && res.html) || 'You were knocked out. ' + (ST.story.partner || 'Aoi') + ' gets you back on your feet. This fight\u2019s rewards are gone.';
     if (w === 1 && res && res.ko) koArtApply(res.ko);
-    if (w === 0 && ST.story.ctx && ST.story.ctx.c2spar && res && res.html) { $('#rSub').innerHTML = res.html + (ST.story.grade ? '<span class="vl"><b class="gline g' + ST.story.grade.k + '">Grade ' + ST.story.grade.k + ' \u00b7 ' + ST.story.grade.w + '</b></span>' : ''); ev('story:end:spar:plain'); } /* v6.5.38 */
+    if (w === 0 && ST.story.ctx && ST.story.ctx.c2spar && res && res.html) { $('#rSub').innerHTML = res.html + (ST.story.grade ? '<span class="vl"><b class="gline g' + ST.story.grade.k + '">Grade ' + ST.story.grade.k + ' \u00b7 ' + ST.story.grade.w + '</b>' + (ST.story.grade.ok ? '<b class="gline gok g' + ST.story.grade.k + '">' + E.gradeOkLine(ST.story.grade) + '</b>' : '') + '</span>' : ''); ev('story:end:spar:plain'); } /* v6.5.38 */
     if (w === 0 && ST.story.ctx && ST.story.ctx.ckOffice) { var sub0 = $('#rSub'); if (sub0) sub0.innerHTML = sub0.innerHTML.replace(/<span class="vl"><b class="drop">\+\u00a5[\s\S]*?<\/span>/, ''); }
     if (res && res.mount) res.mount($('#rSub')); // v4.7 health-item swap prompt
     var hs = $('#rSub .hswap'); if (hs) { var wr = el('span', 'vl vsw'); hs.parentNode.insertBefore(wr, hs); wr.appendChild(hs); }
@@ -9570,7 +9582,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
 /* @@FFF_SM_BEGIN */
 /* v6.5.68 FFF_SM: slow-motion overkill KOs and the match-end "last kill" sequence (Erik t894u-t916u).
  *  1. Overkill KO: a plain single-hit attack card from the player (no combo, no Double / Triple, no special) that knocks an
- *     enemy out with 3+ damage past the HP it had left = a quick dip (0.5x, 300 ms); 5+ past = huge (0.25x, 550 ms, push-in on
+ *     enemy out with 3+ damage past the HP it had left = a quick dip (0.5x, 1.0 s + 0.26 s ease back); 5+ past = huge (0.25x, 1.8 s + 0.42 s ease back, push-in on
  *     the target, white flash, low thump). Not on the battle's last KO (that is part 2). One slow-mo at a time: never with a
  *     special, a double / triple close-up, House Rules focus, fast mode, or in a tutorial fight. Cooldowns: small 8 s,
  *     huge 4 s (a huge one also restarts the small cooldown). A tap cuts it short. No on-screen text.
@@ -9665,12 +9677,14 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
   function finOk() { var st = ST.story, c = (st && st.ctx) || {}; return !!(st && !st.tut && root.FFF_NO_VC == null && !c.gkLoop && c.gkPhase !== 1); }
   SM.finOk = finOk;
   SM.tier = function (ok) { return ok >= 5 ? 'huge' : ok >= 3 ? 'small' : null; };
+  /* overkill slow-mo timings (ms): hold at the slow rate, then the ease back to 1x (Erik t984u: 0.3/0.55 s -> 1.0/1.8 s, slower ease) */
+  var OKT = SM.OKT = { small: { hold: 1000, out: 260 }, huge: { hold: 1800, out: 420 } };
   function okRun(t, k) { var tok = ++SM.tok, now = performance.now(), F = ctr(sideEl(1).querySelector('.fbody')); SM.lock = 1; SM.n[t]++; SM.last = { t: t, ok: k.ok, at: Date.now() };
     ev('sm:ok:' + t + ':' + k.ok);
-    if (t === 'small') { SM.cdS = now + 8000; timeTo(0.5, 40); try { cuMusic(true, 0.55, 2200); } catch (e) {} AU.play('fist', { gain: 0.6, rate: 0.72 }); }
-    else { SM.cdH = now + 4000; SM.cdS = now + 8000; timeTo(0.25, 40); flash(0.7, 110); try { cuMusic(true, 0.3, 900); } catch (e) {} camTo(F, 1.22, 180);
+    var hold = OKT[t].hold, out = OKT[t].out, endAt = now + hold + out; /* Erik t984u: longer holds; the cooldowns count from the end */
+    if (t === 'small') { SM.cdS = endAt + 8000; timeTo(0.5, 40); try { cuMusic(true, 0.55, 2200); } catch (e) {} AU.play('fist', { gain: 0.6, rate: 0.72 }); }
+    else { SM.cdH = endAt + 4000; SM.cdS = endAt + 8000; timeTo(0.25, 40); flash(0.7, 110); try { cuMusic(true, 0.3, 900); } catch (e) {} camTo(F, 1.22, 180);
       AU.play('fist', { gain: 1, rate: 0.5 }); AU.play('kick', { gain: 0.8, rate: 0.5, delay: 0.03 }); sparks(F.x, F.y, '255,236,190', 20); try { stageShake(); } catch (e) {} }
-    var hold = (t === 'small' ? 300 : 550), out = (t === 'small' ? 120 : 200);
     return holdWait(hold).then(function () { if (tok !== SM.tok) return; timeTo(1, out); try { cuMusic(false); } catch (e) {} if (t === 'huge') camOut(out + 80);
       return new Promise(function (r) { setTimeout(function () { if (tok === SM.tok) SM.lock = 0; ev('sm:ok:end:' + t); r(); }, out); }); }); }
   /* the final KO's contact near-freeze (the rest of the sequence is SM.fin, called from koPhase via finishSlow) */
@@ -9825,7 +9839,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
       [].slice.call(vl.children).forEach(function (b) { var t = txt(b); if (!t) return;
         var u = b.querySelector('u.vn');
         if (u) { var note = t.replace(/^\+\u00a5\s*\d+\s*yen\s*/, '').replace(/^\u00b7\s*/, ''), n = st && st.drop != null ? st.drop | 0 : +u.textContent || 0; /* what the fight really paid (the scorecard shows the foe count when it paid nothing) */ if (n > 0 || note) rows.push({ k: 'yen', n: n, note: note }); return; }
-        if (b.classList.contains('gline')) { if (/^Grade /.test(t) && gr) rows.push({ k: 'grade' }); else rows.push({ k: 'txt', l: 'Bonus', t: t }); return; }
+        if (b.classList.contains('gline')) { if (/^Grade /.test(t) && gr) rows.push({ k: 'grade' }); else if (/^Overkill /.test(t)) rows.push({ k: 'txt', l: 'Overkill', t: t.replace(/^Overkill /, ''), ok: 1 }); else rows.push({ k: 'txt', l: 'Bonus', t: t }); return; }
         if (cid && CARDS[cid]) { rows.push({ k: 'card', c: CARDS[cid] }); return; }
         var m;
         if ((m = /^NEW SIGNATURE: (.+)$/.exec(t))) rows.push({ k: 'txt', l: 'Signature', t: m[1], big: 1 });
@@ -9846,14 +9860,14 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
           else if (r.k === 'grade') h += '<div class="smr-r" data-k="grade"><span>Grade</span><b class="smr-g g' + gr.k + '">' + gr.k + '</b><em>' + esc(gr.w) + (st.gskip ? '' : ' \u00b7 +' + (st.gbonus | 0) + ' yen') + '</em></div>';
           else if (r.k === 'bond') h += '<div class="smr-r smr-bond" data-k="bond" data-i="' + i + '"><span>Bond</span></div>';
           else if (r.k === 'card') h += '<div class="smr-r smr-card" data-k="card"><span>New card</span><b class="r-' + r.c.rarity + '">' + esc(r.c.n) + '</b><em>' + (RAR[r.c.rarity] || '') + '</em></div>';
-          else h += '<div class="smr-r" data-k="txt"><span>' + r.l + '</span>' + (r.big ? '<b class="smr-sm">' + esc(r.t) + '</b>' : '<em>' + esc(r.t) + '</em>') + '</div>'; });
+          else h += '<div class="smr-r' + (r.ok ? ' smr-ok' : '') + '" data-k="' + (r.ok ? 'ok' : 'txt') + '"><span>' + r.l + '</span>' + (r.big ? '<b class="smr-sm">' + esc(r.t) + '</b>' : '<em>' + esc(r.t) + '</em>') + '</div>'; });
         h += '</div><button type="button" class="smr-go">Continue \u25b8</button>';
         ov.innerHTML = h;
         /* the Bond row is the scorecard's own XP bar (level-up fill and all), moved over */
         [].slice.call(ov.querySelectorAll('.smr-bond')).forEach(function (d) { var src = R0.rows[+d.dataset.i].el, cl = src.cloneNode(true); cl.classList.add('in'); d.appendChild(cl); d._row = cl; });
         document.body.appendChild(ov); var gg = $('#game'); shade(); gg.classList.remove('smdim'); gg.classList.add('smfrz');
         spot.forEach(function (id) { (root.FFF_SPOTTED = root.FFF_SPOTTED || {})[id] = 1; }); /* the map won't show the won card again (as the spotlight did) */
-        requestAnimationFrame(function () { ov.classList.add('on'); }); setTimeout(function () { if (ov.isConnected && !ov.classList.contains('out')) SM.hold(); }, 450); AU.play('gong', { gain: 0.5, rate: 1.3 });
+        requestAnimationFrame(function () { ov.classList.add('on'); }); setTimeout(function () { if (ov.isConnected && !ov.classList.contains('out')) SM.hold(); }, 450); /* no gong here: the grade slam already rang it (Erik t982u: one win sound) */
         var rows = [].slice.call(ov.querySelectorAll('.smr-r')), ts = [], fills = [], over = false, ended = false;
         function end() { if (ended) return; ended = true; done(); }
         rows.forEach(function (r0, j) { ts.push(setTimeout(function () { if (over) return; r0.classList.add('in'); AU.play('place', { gain: 0.5, rate: 1 + j * 0.06 });

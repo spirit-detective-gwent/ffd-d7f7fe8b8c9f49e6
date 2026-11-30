@@ -15,9 +15,9 @@ The script refuses to finish if it finds a mockup flag (`FFF_SM_FORCE`, `FFF_SM_
 Run it on a clean v6567-rc `index.html` and you get exactly this branch's `index.html`.
 
 ## What it does
-- **Overkill KO:** a plain single-hit attack card from the player knocks an enemy out with 3+ damage past its HP (small: 0.5× for 300 ms) or 5+ (huge: 0.25× for 550 ms, push-in, flash, thump).
+- **Overkill KO:** a plain single-hit attack card from the player knocks an enemy out with 3+ damage past its HP (small: 0.5× for 1.0 s, 0.26 s ease back) or 5+ (huge: 0.25× for 1.8 s, 0.42 s ease back, push-in, flash, thump).
   - It never fires on combos, Double / Triple hit cards, specials, the battle's last KO, House Rules focus, fast mode, or tutorial fights.
-  - Cooldowns: small 8 s, huge 4 s. A huge one also restarts the small cooldown.
+  - Cooldowns, counted from the end of the slow-mo: small 8 s, huge 4 s. A huge one also restarts the small cooldown (8 s).
   - A tap cuts it short. No text appears on screen.
 - **Last kill:** applies to story wins, except tutorial fights and Gouki's phase-one / endurance-loop wins (those go straight back to the map).
   - Near-freeze on contact, letterbox, the music goes silent, the K.O. sting.

@@ -1,6 +1,6 @@
 /* v6.5.68 FFF_SM: slow-motion overkill KOs and the match-end "last kill" sequence (Erik t894u-t916u).
  *  1. Overkill KO: a plain single-hit attack card from the player (no combo, no Double / Triple, no special) that knocks an
- *     enemy out with 3+ damage past the HP it had left = a quick dip (0.5x, 300 ms); 5+ past = huge (0.25x, 550 ms, push-in on
+ *     enemy out with 3+ damage past the HP it had left = a quick dip (0.5x, 1.0 s + 0.26 s ease back); 5+ past = huge (0.25x, 1.8 s + 0.42 s ease back, push-in on
  *     the target, white flash, low thump). Not on the battle's last KO (that is part 2). One slow-mo at a time: never with a
  *     special, a double / triple close-up, House Rules focus, fast mode, or in a tutorial fight. Cooldowns: small 8 s,
  *     huge 4 s (a huge one also restarts the small cooldown). A tap cuts it short. No on-screen text.
@@ -95,12 +95,14 @@
   function finOk() { var st = ST.story, c = (st && st.ctx) || {}; return !!(st && !st.tut && root.FFF_NO_VC == null && !c.gkLoop && c.gkPhase !== 1); }
   SM.finOk = finOk;
   SM.tier = function (ok) { return ok >= 5 ? 'huge' : ok >= 3 ? 'small' : null; };
+  /* overkill slow-mo timings (ms): hold at the slow rate, then the ease back to 1x (Erik t984u: 0.3/0.55 s -> 1.0/1.8 s, slower ease) */
+  var OKT = SM.OKT = { small: { hold: 1000, out: 260 }, huge: { hold: 1800, out: 420 } };
   function okRun(t, k) { var tok = ++SM.tok, now = performance.now(), F = ctr(sideEl(1).querySelector('.fbody')); SM.lock = 1; SM.n[t]++; SM.last = { t: t, ok: k.ok, at: Date.now() };
     ev('sm:ok:' + t + ':' + k.ok);
-    if (t === 'small') { SM.cdS = now + 8000; timeTo(0.5, 40); try { cuMusic(true, 0.55, 2200); } catch (e) {} AU.play('fist', { gain: 0.6, rate: 0.72 }); }
-    else { SM.cdH = now + 4000; SM.cdS = now + 8000; timeTo(0.25, 40); flash(0.7, 110); try { cuMusic(true, 0.3, 900); } catch (e) {} camTo(F, 1.22, 180);
+    var hold = OKT[t].hold, out = OKT[t].out, endAt = now + hold + out; /* Erik t984u: longer holds; the cooldowns count from the end */
+    if (t === 'small') { SM.cdS = endAt + 8000; timeTo(0.5, 40); try { cuMusic(true, 0.55, 2200); } catch (e) {} AU.play('fist', { gain: 0.6, rate: 0.72 }); }
+    else { SM.cdH = endAt + 4000; SM.cdS = endAt + 8000; timeTo(0.25, 40); flash(0.7, 110); try { cuMusic(true, 0.3, 900); } catch (e) {} camTo(F, 1.22, 180);
       AU.play('fist', { gain: 1, rate: 0.5 }); AU.play('kick', { gain: 0.8, rate: 0.5, delay: 0.03 }); sparks(F.x, F.y, '255,236,190', 20); try { stageShake(); } catch (e) {} }
-    var hold = (t === 'small' ? 300 : 550), out = (t === 'small' ? 120 : 200);
     return holdWait(hold).then(function () { if (tok !== SM.tok) return; timeTo(1, out); try { cuMusic(false); } catch (e) {} if (t === 'huge') camOut(out + 80);
       return new Promise(function (r) { setTimeout(function () { if (tok === SM.tok) SM.lock = 0; ev('sm:ok:end:' + t); r(); }, out); }); }); }
   /* the final KO's contact near-freeze (the rest of the sequence is SM.fin, called from koPhase via finishSlow) */
@@ -255,7 +257,7 @@
       [].slice.call(vl.children).forEach(function (b) { var t = txt(b); if (!t) return;
         var u = b.querySelector('u.vn');
         if (u) { var note = t.replace(/^\+\u00a5\s*\d+\s*yen\s*/, '').replace(/^\u00b7\s*/, ''), n = st && st.drop != null ? st.drop | 0 : +u.textContent || 0; /* what the fight really paid (the scorecard shows the foe count when it paid nothing) */ if (n > 0 || note) rows.push({ k: 'yen', n: n, note: note }); return; }
-        if (b.classList.contains('gline')) { if (/^Grade /.test(t) && gr) rows.push({ k: 'grade' }); else rows.push({ k: 'txt', l: 'Bonus', t: t }); return; }
+        if (b.classList.contains('gline')) { if (/^Grade /.test(t) && gr) rows.push({ k: 'grade' }); else if (/^Overkill /.test(t)) rows.push({ k: 'txt', l: 'Overkill', t: t.replace(/^Overkill /, ''), ok: 1 }); else rows.push({ k: 'txt', l: 'Bonus', t: t }); return; }
         if (cid && CARDS[cid]) { rows.push({ k: 'card', c: CARDS[cid] }); return; }
         var m;
         if ((m = /^NEW SIGNATURE: (.+)$/.exec(t))) rows.push({ k: 'txt', l: 'Signature', t: m[1], big: 1 });
@@ -276,14 +278,14 @@
           else if (r.k === 'grade') h += '<div class="smr-r" data-k="grade"><span>Grade</span><b class="smr-g g' + gr.k + '">' + gr.k + '</b><em>' + esc(gr.w) + (st.gskip ? '' : ' \u00b7 +' + (st.gbonus | 0) + ' yen') + '</em></div>';
           else if (r.k === 'bond') h += '<div class="smr-r smr-bond" data-k="bond" data-i="' + i + '"><span>Bond</span></div>';
           else if (r.k === 'card') h += '<div class="smr-r smr-card" data-k="card"><span>New card</span><b class="r-' + r.c.rarity + '">' + esc(r.c.n) + '</b><em>' + (RAR[r.c.rarity] || '') + '</em></div>';
-          else h += '<div class="smr-r" data-k="txt"><span>' + r.l + '</span>' + (r.big ? '<b class="smr-sm">' + esc(r.t) + '</b>' : '<em>' + esc(r.t) + '</em>') + '</div>'; });
+          else h += '<div class="smr-r' + (r.ok ? ' smr-ok' : '') + '" data-k="' + (r.ok ? 'ok' : 'txt') + '"><span>' + r.l + '</span>' + (r.big ? '<b class="smr-sm">' + esc(r.t) + '</b>' : '<em>' + esc(r.t) + '</em>') + '</div>'; });
         h += '</div><button type="button" class="smr-go">Continue \u25b8</button>';
         ov.innerHTML = h;
         /* the Bond row is the scorecard's own XP bar (level-up fill and all), moved over */
         [].slice.call(ov.querySelectorAll('.smr-bond')).forEach(function (d) { var src = R0.rows[+d.dataset.i].el, cl = src.cloneNode(true); cl.classList.add('in'); d.appendChild(cl); d._row = cl; });
         document.body.appendChild(ov); var gg = $('#game'); shade(); gg.classList.remove('smdim'); gg.classList.add('smfrz');
         spot.forEach(function (id) { (root.FFF_SPOTTED = root.FFF_SPOTTED || {})[id] = 1; }); /* the map won't show the won card again (as the spotlight did) */
-        requestAnimationFrame(function () { ov.classList.add('on'); }); setTimeout(function () { if (ov.isConnected && !ov.classList.contains('out')) SM.hold(); }, 450); AU.play('gong', { gain: 0.5, rate: 1.3 });
+        requestAnimationFrame(function () { ov.classList.add('on'); }); setTimeout(function () { if (ov.isConnected && !ov.classList.contains('out')) SM.hold(); }, 450); /* no gong here: the grade slam already rang it (Erik t982u: one win sound) */
         var rows = [].slice.call(ov.querySelectorAll('.smr-r')), ts = [], fills = [], over = false, ended = false;
         function end() { if (ended) return; ended = true; done(); }
         rows.forEach(function (r0, j) { ts.push(setTimeout(function () { if (over) return; r0.classList.add('in'); AU.play('place', { gain: 0.5, rate: 1 + j * 0.06 });
