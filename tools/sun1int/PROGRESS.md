@@ -60,3 +60,4 @@ run_heat_int.sh 2785062 (waits for lanes + run_heat2.sh + load<3) -> logs/int_he
   then tools/sun1/run_int_after.sh -> playthrough_final + short fps/heat pass (logs/int_after). Gallery rebuilding with 09_kbsnd + 10_hitko (clips -> frame sheets).
 - 10:37 ET int_final (a2f71ab): test_kboy 53/53, hhch2 123/123, shonen_sim ok, introskip 2/2, kbbanner 2/2, hitko 17/17, slowmo 109/109; hhplace Page.reload 30 s timeout (harness) -> rerun at the end. Gallery: 358 images + 6 clips, 33 sheets; 09_kbsnd + 10_hitko filled, 03_kitsune_boy/banner_fix added.
 - 11:27 ET int_final hitko list on a2f71ab: hitko 17/17, slowmo 109/109, winsound 32/32, shonen 36/36, cheats 94/0, hh 125/125, challengers 30/30, healstyle 41/41, hhsp 41/41, kaneda 8/8, finhold 5/5. Playthrough_final running (int_after); hhplace rerun queued after the perf pass.
+- 11:35 ET HANDOFF.md: workflow section inserted before '## Log (newest first)' + note in the v6.5.69 entry (own commit).
