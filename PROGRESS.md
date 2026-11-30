@@ -5,6 +5,12 @@
   Fixed: Ryo says them in the comment bubble (s2garden.js say()); rebuilt S2GARDEN.
 - test_herbgrow 23/23 (rc=0) (added: tend hint visible on screen); walk after: plant 3 -> Ryo bubble hint -> FFF_NQ.qClose('cold') -> 3 bloomed -> pick -> 2 streets refill ginger -> reload keeps pots/ginger. before (live base): pots stay planted, no refill.
 - walk script: tools/herbgrow/walk_herbgrow.py <tree> <outdir>; shots /workspace/sun1/shots/herbgrow/{before,after}
+# sun1-laundry (GGD-164)
+- base v6568-int 9094d44
+- cause: lnDoor canvas lived in #wimap at z 2700, above the whole #wisp sprite layer (own stacking context z 2), so Ryo/Aoi on the sidewalk under it vanished behind the door
+- fix (tools/laundry/ln_module.js, spliced with splice.py, idempotent): door goes in #wisp with the façade foot line z (100+2600); collision already stops feet at y 2610
+- test: tools/laundry/test_ln_door.py <tree> [shots] -> branch 22/22, live base 13/22
+- shots: /workspace/sun1/shots/laundry/{before,after}, composites door_*_before_after.png
 
 # v6568-studentpics PROGRESS
 Branch v6568-studentpics off 5a2a5ab, worktree /workspace/v6568/studentpics. Never bump/push/publish.

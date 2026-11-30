@@ -68,6 +68,7 @@
   var RW = 1280, RH = 900;
   var DOOR = { r: [1380, 2500, 1480, 2610], at: [1430, 2640], to: 'laundry', out: [1430, 2650] };
   LN.DOOR = DOOR;
+  LN.DOOR_FOOT = 2600; /* sun1 GGD-164: the façade's foot line; the sidewalk (walkable) starts at y 2610 */
   var id = 'c2_nq_laundry'; C2R.laundry = id;
   INT[id] = { id: id, n: 'Coin Laundry', w: RW, h: RH, src: 'world/nq_laundry.paint', tiles: 1, cell: 15, dg: 'c2', c2: 'laundry', deep: 1, safe: 1, mus: 'c2night', nq: 1, ln: 1,
     open: [[90, 250, 1190, 850], [580, 850, 700, 900]], 'in': [640, 820, 3], back: [640, 820, 3],
@@ -201,7 +202,10 @@
   /* door overlay on the laundry front: glass doors with a noren when open, a closed placard before */
   var DCV = {};
   function placeDoor() {
-    var host = document.getElementById('wimap'), el = document.getElementById('lnDoor');
+    /* sun1 GGD-164: the door sat in #wimap at z 2700, which is above the whole sprite layer (#wisp is its own stacking
+     * context at z 2), so Ryo standing on the sidewalk under it vanished behind the glass. It belongs to the building:
+     * same layer as the walkers and the other façade props, sorted by the wall's foot line (y 2600; the walkable lip starts at 2610). */
+    var host = document.getElementById('wisp') || document.getElementById('wimap'), el = document.getElementById('lnDoor');
     if (room() !== 'town' || !on() || !host) { if (el && el.parentNode) el.parentNode.removeChild(el); return; }
     var k = isOpen() ? 'open' : 'shut';
     if (el && el.dataset.k === k && el.parentNode === host) return;
@@ -214,7 +218,7 @@
       else { g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(26, 30); g.lineTo(38, 18); g.lineTo(50, 30); g.stroke(); box(g, 16, 30, 44, 26, '#fdf8ea', 2, 2); jp(g, '\u6e96\u5099\u4e2d', 38, 39, 10, '#c0392b'); jp(g, 'CLOSED', 38, 50, 8, INK); }
       c.className = 'nqprop'; c.id = 'lnDoor'; c.dataset.k = k;
     }
-    var cv = DCV[k]; cv.style.cssText = 'position:absolute;left:1392px;top:2512px;width:76px;height:96px;pointer-events:none;z-index:' + (100 + 2600);
+    var cv = DCV[k]; cv.style.cssText = 'position:absolute;left:1392px;top:2512px;width:76px;height:96px;pointer-events:none;z-index:' + (100 + LN.DOOR_FOOT);
     host.appendChild(cv);
   }
   LN.placeDoor = placeDoor;
