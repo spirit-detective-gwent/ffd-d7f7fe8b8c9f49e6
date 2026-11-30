@@ -155,3 +155,10 @@ Shots /workspace/sun1/shots/faculty/. Tools tools/faculty/.
 - walk2 audit -> shots/faculty/walk; numbered issue shots 01..11 + plan/faculty_map_now_vs_proposed.png. Notes /workspace/sun1/notes/sun1_faculty.md
 - 05:12 regressions on branch: test_faculty_look 39/39 (base 18/39), test_staffroom 76/76, hh_test 125/125, test_rooms 22/22, static guards ok.
   No per-frame code added (one regex per comment line shown). Done: fix + audit + condense/liveliness proposal (not built). No bump/push.
+
+## Build (Erik approved the 4-room plan + steering: a reason to visit every room)
+- Rooms: staff (1536x864, clue box + VP head desk + 2 desk patrols, N back door), prin (864x640, story crumb, chair kid "Detention. For you."),
+  ent (1152x576, shoe lockers + staff lockers + kit, rummager facing the lockers, one phone ring), print (768x576, the handheld in the paper cabinet, copier guy facing away).
+- Staff Room box = a note pointing to the Print Room (h.clue). Handheld pickup = Print Room paper cabinet (always findable, no softlock).
+- Foe behaviours reuse dgFrame: 'sr_face' (fixed facing, no branch in the if-chain -> stands, turns toward you as he notices) and route-based patrols.
+- Ring = one scheduled WebAudio burst pair (no loop). KEEP list: Sota's key turns / Got: Kitsune BOY handheld / Not with them on you. / Staff first-aid kit:
