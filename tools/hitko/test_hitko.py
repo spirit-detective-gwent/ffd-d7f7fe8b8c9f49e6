@@ -122,4 +122,4 @@ async def main():
         ok('no page errors', not errs, errs)
         await b.close()
     n = sum(1 for _, g in RES if g); print(f'RESULT {n}/{len(RES)} passed', flush=True); sys.exit(0 if n == len(RES) else 1)
-asyncio.run(main())
+if __name__ == "__main__": asyncio.run(main())
