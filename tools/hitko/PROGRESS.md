@@ -17,3 +17,5 @@ Base: sun1-int 333002b. Review evidence: /workspace/hitrev/ (strips, slow-mo, RE
 - before/after capture: /workspace/hitrev/{before,after} (cap.py), media in /workspace/sun1/shots/hitko/ (ba.py)
 - test_hitko 16/17 first run; the Double-hit check counted the second punch's own flash -> check is now 'no new red at DOWN'.
 - run_tests.sh r1 started (logs /workspace/sun1/logs/hitko/r1)
+- Videos + strips rendered (code at 18ae6bc): /workspace/sun1/shots/hitko/{normal_hit,group_ko,last_ko,overkill}_before_after.mp4 + *_strip.png
+- r1 (resumed after interrupt, runner PID 3059984 left running): hitko 17/17, slowmo 109/109, winsound 32/32, shonen 36/36, cheats 94/94, hh 125/125, challengers 30/30, healstyle 41/41, hhsp 41/41; kaneda + finhold pending; then perf_hitko (int vs hitko)
