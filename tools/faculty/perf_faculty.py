@@ -5,7 +5,7 @@ sys.path.insert(0, '/workspace/handheld/hhtools')
 from h import *
 from srv import serve
 from playwright.async_api import async_playwright
-BR = '/workspace/sun1/faculty'; LIVE = '/workspace/sun1/live'; OUT = os.environ.get('PERF_OUT', '/workspace/sun1/shots/faculty/build/perf_4x.json')
+BR = os.environ.get('FAC_BR', '/workspace/sun1/faculty'); LIVE = os.environ.get('FAC_LIVE', '/workspace/sun1/live'); OUT = os.environ.get('PERF_OUT', '/workspace/sun1/shots/faculty/build/perf_4x.json')
 SAVE0 = json.load(open('/workspace/handheld/hhtools/save_c1.json'))
 SAMPLER = "()=>{window.__ft=[];var l=performance.now();window.__run=true;(function f(t){if(!window.__run)return;window.__ft.push(t-l);l=t;requestAnimationFrame(f)})(l);}"
 STATE = """(function(){ SAVE.ch1=0; SAVE.gouki=0; SAVE.ngp=0; SAVE.chapter=1; SAVE.int=null; SAVE.dgRf=null; SAVE.mb={mb_lib:1}; SAVE.hh={tip:1,key:1,ann:1,unl:{ryo:1},qs:{},beat:{},bn:[],cheats:{},bp:{},named:{},gl:{}}; if(SAVE.dg) delete SAVE.dg.staff; save(); return 1; })()"""
@@ -24,6 +24,7 @@ async def tree(p, root, tag):
     await ev(pg, STATE); await pg.reload(); await pg.wait_for_timeout(2500); await boot(pg, cont=True)
     await ev(pg, "clearRoam();W.spawnT=1e12;var wc=document.getElementById('wchap'); if(wc) wc.remove();1"); await ev(pg, HUSH)
     cdp = await ctx.new_cdp_session(pg); await cdp.send('Performance.enable'); await cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
+    if os.environ.get('PERF_DSF'): await cdp.send('Emulation.setDeviceMetricsOverride', {'width': 390, 'height': 844, 'deviceScaleFactor': float(os.environ['PERF_DSF']), 'mobile': True}); await pg.wait_for_timeout(800)  # sun1-int: DPR 3
     res = {}; live = tag.startswith('live')
     for key, lr, lt, br, bt in SC:
         while os.getloadavg()[0] > 6: await asyncio.sleep(20)

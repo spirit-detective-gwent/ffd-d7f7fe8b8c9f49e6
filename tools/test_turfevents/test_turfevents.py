@@ -427,7 +427,7 @@ async def walk_measure(p, index_path, label, port, html=None):
             raise RuntimeError('no hook in ' + str(index_path))
         raw = raw.replace(n2, 'root.__ev=function(s){return eval(s)};' + n2, 1)
     b = await p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage'])
-    ctx = await b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+    ctx = await b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=float(os.environ.get('PERF_DSF', '1')))  # sun1-int: PERF_DSF=3
     pg = await ctx.new_page()
     async def rt(route):
         await route.fulfill(body=raw, content_type='text/html')
