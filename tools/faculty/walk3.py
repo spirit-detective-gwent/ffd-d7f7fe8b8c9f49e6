@@ -29,10 +29,10 @@ async def tap_tag(pg, key_rx, where):
     t = t[0]
     if t['r'] and 0 < t['r'][0] < 390 and 60 < t['r'][1] < 844: await pg.touchscreen.tap(t['r'][0], t['r'][1])
     else: await J(pg, "(function(){var t=(W.tagL||[]).find(function(t){return t.key==='%s'});return String(tagTap(t))})()" % t['key'])
-    for _ in range(40):
+    for i in range(40):
         await pg.wait_for_timeout(250)
         if await fightcheck(pg, where): return False
-        if await J(pg, "!W.path||!W.path.length"): break
+        if i > 3 and await J(pg, "(!W.path||!W.path.length)&&!W.arrive"): break
     return True
 async def adv(pg, n=10):
     for _ in range(n):
@@ -64,13 +64,17 @@ async def main():
         for _ in range(16):
             await pg.wait_for_timeout(300)
             if await J(pg, "!!W.inside"): break
-        await shot(pg, 'enter_key_turns', 200); await shot(pg, 'entrance_phone_rings', 1300)
+        await shot(pg, 'enter_key_turns', 200); await shot(pg, 'entrance_banner', 3000); await shot(pg, 'entrance_phone_rings', 4200)
         await walk(pg, 330, 420, 'ent'); await shot(pg, 'entrance_rummager')
         await tap_tag(pg, r'sr_notice$', 'ent'); await shot(pg, 'entrance_notice_look', 400)
         await tap_tag(pg, r'sr_kitS$', 'ent'); await shot(pg, 'entrance_kit', 600)
         await door(pg, r'sr_ent:gN$', 'ent->staff'); await shot(pg, 'staff_arrive')
         await walk(pg, 1000, 330, 'staff'); await shot(pg, 'staff_patrols', 400)
-        await tap_tag(pg, r'sr_cbox$', 'staff'); await shot(pg, 'staff_box_note', 500); await adv(pg); await shot(pg, 'staff_after_note', 600)
+        await tap_tag(pg, r'sr_cbox$', 'staff'); await shot(pg, 'staff_box_note', 500)
+        if not await J(pg, "!!(SAVE.hh&&SAVE.hh.clue)"):
+            note('box refused (a patrol had noticed Ryo): "Not with them on you." -> step away, wait, retry')
+            await walk(pg, 1300, 300, 'staff'); await pg.wait_for_timeout(4000); await tap_tag(pg, r'sr_cbox$', 'staff'); await shot(pg, 'staff_box_note_retry', 500)
+        await adv(pg); await shot(pg, 'staff_after_note', 600)
         await tap_tag(pg, r'sr_vphead$', 'staff'); await shot(pg, 'staff_vphead', 400)
         await door(pg, r'sr_staff:gW$', 'staff->prin'); await shot(pg, 'principal_arrive', 900); await shot(pg, 'principal_kid', 1500)
         await fightcheck(pg, 'prin')
@@ -83,7 +87,7 @@ async def main():
         await tap_tag(pg, r'sr_pcab$', 'print'); await shot(pg, 'print_cabinet', 600); await adv(pg); await shot(pg, 'print_got_handheld', 500)
         await door(pg, r'sr_print:gW$', 'print->ent'); await door(pg, r'sr_ent:exit$', 'ent->out'); await shot(pg, 'staffwalk_out', 600)
         dq = await J(pg, "JSON.stringify(questDetail('hh_q'))"); note('journal: ' + dq.get('prog', ''))
-        note('events: ' + json.dumps([e for e in await J(pg, "JSON.stringify(root.__evl)") if 'sr:' in e or 'hh:' in e or 'blocked' in e]))
+        note('events: ' + json.dumps([e for e in (await J(pg, "JSON.stringify(root.__evl||[])") or []) if 'sr:' in e or 'hh:' in e or 'blocked' in e]))
         note('errs: %s' % errs[:4]); await b.close()
     open(OUT + 'walk_log.txt', 'w').write('\n'.join(LOG) + '\n')
 asyncio.run(main())

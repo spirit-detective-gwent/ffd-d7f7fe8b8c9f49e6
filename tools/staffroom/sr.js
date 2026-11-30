@@ -75,7 +75,7 @@ function srOwn() { return !!(SAVE.hh && SAVE.hh.own); }
 function srPop() { var I = W.inside, D = INT[I.id], k = D.sroom, R = SRG.rooms[k], S = srS(); W.dgF = []; W.dgRelay = null;
   R.foes.forEach(function (F, i) { var key = 's' + k + i; if (S.f[key]) return; var id = F.id, s = intSprite(IMG[id + '_map'] ? id + '_map' : id, SPH, 'dgfoe'); s.el.classList.add('foe');
     s.x = F.p[0]; s.y = F.p[1]; place(s, 0);
-    var f = { key: key, id: id, s: s, hx: F.p[0], hy: F.p[1], tx: null, ty: null, wait: 0.6 + Math.random() * 1.5, st: 'walk', stun: 0, srb: F.b };
+    var f = { key: key, id: id, s: s, hx: F.p[0], hy: F.p[1], tx: null, ty: null, wait: 0.6 + Math.random() * 1.5, st: 'walk', stun: 0, srb: F.b, say: F.say || '' };
     if (F.b === 'patrol') { f.route = F.pts.map(function (q) { return q.slice(); }); f.ri = 0; f.dirR = 1; f.st = 'look'; f.wait = 0.3 + Math.random() * 0.6; f.fa = Math.atan2(F.pts[1][1] - F.pts[0][1], F.pts[1][0] - F.pts[0][0]); f.lk0 = f.fa; }
     else { f.route = [F.p.slice()]; f.st = 'sr_face'; f.fa = F.fa || 0; f.lk0 = f.fa; } /* sr_face: dgFrame has no branch for it, so he holds this facing until he notices you */
     waddle(s, 0, f.fa); W.dgF.push(f); });
@@ -97,6 +97,8 @@ function srBeat(k, fromOut) { var S = srS();
   if (k === 'prin') { var kid = (W.dgF || []).find(function (f) { return f.srb === 'chair'; }); if (!kid) return; var n = W.srBarkN = (W.srBarkN | 0) + 1;
     setTimeout(function () { if (srRoom() !== 'prin' || W.srBarkN !== n || W.dgF.indexOf(kid) < 0 || W.dgFight || kid.st === 'chase') return; kid.fa = Math.atan2(W.ryo.y - kid.s.y, W.ryo.x - kid.s.x); waddle(kid.s, 0, kid.fa); srBark(kid, 'Detention. For you.'); AU.play('select', { gain: 0.6 }); ev('world:sr:bark:detention');
       setTimeout(function () { if (srRoom() !== 'prin' || W.srBarkN !== n || W.dgF.indexOf(kid) < 0 || W.dgFight || W.dlg) return; var r = W.ryo; if (losClear(kid.s.x, kid.s.y, r.x, r.y, okAt)) alertOn(kid, W.dgF, 'sight', okAt); else { kid.route = [[kid.s.x, kid.s.y], [595, 288], [600, 432], [300, 432]]; kid.ri = 0; kid.dirR = 1; kid.st = 'look'; kid.wait = 0; kid.path = []; kid.fa = 0; } /* the desk hides you: he gets up and comes round its east end and along the front, then keeps that beat (dgFrame route walk; his cone picks you up on the way) */ ev('world:sr:kid:up'); }, 1500); }, 900); } }
+/* walk-fix liveliness: each annex foe says one line the first time he notices you per visit (hooked on alertOn, no per-frame code) */
+var srAlert0 = alertOn; alertOn = function (q) { var r = srAlert0.apply(this, arguments); try { if (q && q.say && !q.said && srRoom() && q.s && q.s.el && q.s.el.parentNode) { q.said = 1; srBark(q, q.say); ev('world:sr:say:' + q.key); } } catch (e) {} return r; };
 function srKitDone(id) { var g = srS().kit[id]; return g != null && !g.length; }
 function srDoor(sp) { var k = srRoom(), R = SRG.rooms[k], L = R.doors[sp.dr].to;
   if (L === 'exit' || L === 'exit2') { W.dlg = true; ev('world:sr:out:' + L); intFade(function () { W.dlg = false; W.inRet = SR_OUT[L].slice(); intExit(); AU.play('door', { gain: 0.45 }); }); return; }
