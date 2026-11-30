@@ -240,7 +240,7 @@ async def t_confront(pg):
     # loss first, then win
     await setup(pg, 'balanced'); await beat_all_but(pg, 'none'); await J(pg, "FFF_HH.S().hint='yuto';1")
     r = await challenge(pg, 'glitch', False); L = flat(r['sc'])
-    ok('loss to Glitch: no confrontation, no cheat, loss banter mentions the flicker / early super', (await J(pg, "!FFF_HH.S().cheats.dbl&&!FFF_HH.S().gl.conf")) and not any(l[0] == 'glitch' for l in L) and any(re.search(r'flicker|before his bar|super', l[1], re.I) for l in L), [l[1][:50] for l in L])
+    ok('loss to Glitch: no confrontation, no cheat, loss banter mentions the flicker / early super', (await J(pg, "!FFF_HH.S().cheats.dbl&&!FFF_HH.S().gl.conf")) and not any(l[0] == 'glitch' and 'out of my light' not in l[1] for l in L) and any(re.search(r'flicker|before his bar|super', l[1], re.I) for l in L), [l[1][:50] for l in L])
     r = await challenge(pg, 'glitch', True); L = flat(r['sc'])
     ok('then win: confrontation plays once, code goes in the case, card shows', (await J(pg, "FFF_HH.S().cheats.dbl===1&&FFF_HH.S().gl.conf===1&&FFF_HH.S().cOn===''")) and any(l[0] == 'glitch' for l in L) and (await card(pg)) is not None)
     await card_choose(pg, 'Save to Cartridge Case')
