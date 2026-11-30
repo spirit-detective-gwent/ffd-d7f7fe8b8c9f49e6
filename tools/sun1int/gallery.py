@@ -8,7 +8,7 @@ OUT = Path(sys.argv[1]); S = Path('/workspace/sun1/shots')
 def desc(name):
     n = re.sub(r'\.png$', '', name); n = re.sub(r'^\d+_', '', n); return n.replace('_', ' ')
 # kbsnd / hitko are not merged yet: their slots stay empty (placeholder line) until GALLERY_ADD=kbsnd,hitko names the merged ones; _tmp scratch is never copied.
-def PEND(k): return sorted(f for f in glob.glob(str(S / k / '**/*.png'), recursive=True) if '/_tmp' not in f) if k in os.environ.get('GALLERY_ADD', '').split(',') else []
+def PEND(k, ext='png'): return sorted(f for f in glob.glob(str(S / k / ('**/*.' + ext)), recursive=True) if '/_tmp' not in f) if k in os.environ.get('GALLERY_ADD', '').split(',') else []
 FEAT = [
   ('01_faculty_building', 'Faculty building: four-room Staff Room annex, enemy moments, walkthrough fixes', [
       ('build', sorted(glob.glob(str(S / 'faculty/build/*.png')))),
@@ -17,7 +17,8 @@ FEAT = [
   ('02_faculty_additions', 'Faculty building: the 7 approved additions (added_*)', [
       ('added', sorted(glob.glob(str(S / 'faculty/walk2/added_*.png'))))]),
   ('03_kitsune_boy', 'Kitsune BOY: the 9 changes, before / after', [
-      ('build', sorted(glob.glob(str(S / 'kboy/build/*.png'))))]),
+      ('build', sorted(glob.glob(str(S / 'kboy/build/*.png')))),
+      ('banner_fix', sorted(glob.glob(str(S / 'int/banner/*live_vs_fix.png'))))]),
   ('04_challenger_lines', 'Ch1 challenger post-match lines (6 challengers x won / lost x first / rematch)', [
       ('lines', sorted(glob.glob(str(S / 'chal_lines/*.png'))))]),
   ('05_challenger_fighters_lotus', 'Challengers fight as the real selectable fighter (no bald Blue Lotus), mirror trim, Codex names', [
@@ -36,9 +37,9 @@ FEAT = [
       ('run', sorted(glob.glob(str(S / 'int/playthrough/*.png'))))]),
   # sun1-kbsnd / sun1-hitko (branched off sun1-int, merged later): drop their review shots in shots/kbsnd and shots/hitko, then rerun this script.
   ('09_kbsnd', 'Kitsune BOY punchier sounds + Done / Leave / Forfeit button sounds (sun1-kbsnd)', [
-      ('shots', PEND('kbsnd'))]),
+      ('shots', PEND('kbsnd')), ('clips', PEND('kbsnd', 'mp4'))]),
   ('10_hitko', 'Single-red knockout flow, time-based hit fade, group-KO pop-back fix (sun1-hitko)', [
-      ('shots', PEND('hitko'))]),
+      ('shots', PEND('hitko')), ('clips', PEND('hitko', 'mp4'))]),
 ]
 def sheet(files, out, cols=5, w=230):
     ims = []
@@ -66,7 +67,19 @@ for folder, title, groups in FEAT:
             src = Path(f); rel = src.relative_to(S) if str(src).startswith(str(S)) else Path(src.name)
             nm = str(rel).replace('/', '__') if gname in ('f1b9', 'herbgrow', 'laundry', 'kanata') else src.name
             if (gname, nm) in seen: continue
-            seen.add((gname, nm)); dst = G / nm; shutil.copy2(src, dst); copied.append(dst)
+            seen.add((gname, nm)); dst = G / nm; shutil.copy2(src, dst)
+            if nm.endswith('.mp4'):  # sun1-int: clips get a frame-strip contact sheet of their own (8 frames, evenly spaced)
+                import subprocess, tempfile
+                dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(src)], capture_output=True, text=True).stdout.strip() or 0)
+                td = Path(tempfile.mkdtemp()); fr = []
+                for j in range(8):
+                    o = td / ('%s_t%04.1fs.png' % (Path(nm).stem, dur * (j + 0.5) / 8)); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '%.2f' % (dur * (j + 0.5) / 8), '-i', str(src), '-frames:v', '1', str(o)]); fr.append(str(o))
+                o = sheet(fr, F / '_sheets' / ('clip_%s.png' % Path(nm).stem), cols=4, w=300)
+                if o: sheets.append(str(o))
+                shutil.rmtree(td, ignore_errors=True)
+                idx.append('- `%s/%s/%s`: video clip, %.1f s, %s (frame sheet: _sheets/clip_%s.png)' % (folder, gname, nm, dur, desc(src.name.replace('.mp4', '')), Path(nm).stem))
+                continue
+            copied.append(dst)
             idx.append('- `%s/%s/%s`: %s (from %s)' % (folder, gname, nm, desc(src.name), src.parent))
         for i in range(0, len(copied), 20):
             o = sheet([str(c) for c in copied[i:i + 20]], F / '_sheets' / ('%s_%02d.png' % (gname, i // 20 + 1)))
