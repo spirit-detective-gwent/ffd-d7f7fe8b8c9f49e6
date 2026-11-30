@@ -92,7 +92,7 @@ j73() { cd $W; run t_club env PORT=$(fp) bash -c "cd /workspace/v6564-jin && $P 
 j74() { cd $W; run rcfix $P tools/rcfix/test_rcfix.py; }
 j75() { cd $W; run v67 $P tools/v67fix/test_v67.py; }
 j76() { cd $W; run hfaoi $P tools/hfaoi/test_hfaoi.py $W $(fp); }
-j77() { cd $W; run audit bash -c "cd /workspace/v6567/audit && FFD=$W $P audit.py int6568"; }
+j77() { cd $W; run audit bash -c "cd /workspace/v6567/audit && FFD=$W $P audit.py ${ATAG:-sun1bug}"; }
 j78() { cd $W; run sb_first $P $W/tools/syncbreak/t_sb.py $W/index.html $(fp) first bully2 $L/shots_sb_first.png; }
 j79() { cd $W; run challengers $P tools/challengers/test_challengers.py; }
 j80() { cd $W; run rewind $P tools/tourney/test_rewind.py; }
