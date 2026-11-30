@@ -12,3 +12,12 @@ run_heat_int.sh 2785062 (waits for lanes + run_heat2.sh + load<3) -> logs/int_he
   06:20 ET: WIP 78b2105 = finHold() in index.html (dgFrame `can` false during gymBoss/gkCine/gkLock and in the Neon Game Center rooms). ngpgouki with it: 20/23 (ngp mode, Gym Bruiser battle on screen) -> fix alone is not it.
   Diagnosis so far: the stuck fight is NOT in __ctxs (they reset at finale start) -> it starts before finale(), during lib.to_arena (foyer roamer touch-fight while the harness
   taps/teleports), then lib.finale force-calls gymBoss() on top of the live battle. Probing that now (lib.to_arena prints 'sun1-int probe').
+- 07:30 ET ngpgouki VERDICT: harness/load flake, not a merge regression. Evidence: GYMG.arena.foes = [] (the Main Court has no roamers);
+  the stray battle is a gym roamer (bully1 "Hothead" / bully2 "Gym Bruiser" via heavyLabel ctx.dg==='gym'), i.e. a foyer roamer reaching Ryo while
+  lib.to_arena teleports + taps, then lib.finale force-calls gymBoss() (W.gymBossBusy=0, W.cool=0) on top of it. No merged branch touches gym/foyer/
+  roamer AI (diff a9f63ee..each tip for AW/CHASE/alertOn/seeK/gymPop/gymEnter/GYMG: only faculty's staff-room-only alertOn bark wrapper).
+  Fails only under load / two pages at once: lane (load 6-24) fail, 1 rerun fail, faculty-tip fail at load; int at load ~2: 23/23 x6
+  (ngpg_int2, fix2, loop 1-3, final loop 1-2). The stuck battle never showed in the test's __ctxs, so the exact start path is unproven.
+  Kept the guards (harmless, active only while gymBossBusy/gkCine/gkLock, or in the already-safe Neon Game Center rooms):
+  finHold() -> dgFrame `can` false; fight() refuses dg roamer fights during Gouki's finale (restores the hidden pack sprites, ev world:fin:hold).
+  tools/sun1int/test_finhold.py 5/5 on int (live: no finHold -> errors at check 2). Final code a19f805: ngpgouki 23/23 twice.
