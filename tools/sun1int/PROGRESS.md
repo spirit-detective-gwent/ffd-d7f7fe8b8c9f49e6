@@ -42,3 +42,13 @@ run_heat_int.sh 2785062 (waits for lanes + run_heat2.sh + load<3) -> logs/int_he
   Rerun queue (serial, logs/int_rerun, code a19f805+tools): nopinch 16/16, turfevents 17/17 (SKIP_PERF), lockeramb 29/29, c_t3_cold rc=0 (same 404 console list as bugfix), baseexp running.
   (list mode skips names after c_t3_cold: its job cd's away and $0 is relative; ran baseexp alone.)
 - 09:46 ET status: heat/fps (passes 1-5) and gallery DONE and reported; rerun queue: all done except baseexp (running, logs/int_rerun). Not yet: playthrough rerun on the finHold code (optional).
+- 09:55 ET baseexp 79/80 (K8 known). Merged sun1-hitko f31bfe9 -> 9d13362 (no conflicts; slowmo inject byte-identical). hitko suite running -> logs/int_hitko. Perf fixes in worktree /workspace/sun1/perf (branch sun1-perf).
+- 10:20 ET perf work (sun1-perf):
+  3a Staff Room: perf_world's annex_office is not a room-draw cost. In int the walk to [573,560] (a spot picked for live's old office layout) passes a
+     Staff Room foe's sight line: alert -> chase -> touch-fight, so ~2/3 of the 6 s sample is a battle start (inb True at the end; live: no notice, no battle).
+     Faculty added no filters/shadows/animations there (one 0.7 s flyer keyframe). perf_int now records 'battle' per scene + PERF_PEACE=1 (W.cool=999) for a fair walk.
+  3b Kitsune BOY Again: the 98% window is the VS intro (live's first-open intro is also 98.6 heat, 41-44 fps; Again just reaches it 1.6 s sooner).
+     Root cost: during the intro hh draw() painted the full arena frame (G.draw) and then the intro's opaque background over it every frame.
+     Fix: skip the hidden G.draw in intro (tools/hh/hh.js; pixel-identical on noise, test_introskip 2/2; 120-frame draw 2862 -> 1761 ms at 4x).
+     Tried + reverted: caching the intro's static text layers (max 1/255 differences on 53 channel values; no fps gain).
+  kbsnd 4855a54: trial merge onto 9d13362 clean, splice.py + hh/inject byte-identical. Merges into int once the hitko suite run ends.
