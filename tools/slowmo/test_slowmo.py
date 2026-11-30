@@ -131,7 +131,7 @@ async def t_overkill(p):
     await pg.wait_for_timeout(120); await pg.touchscreen.tap(195, 300); await pg.wait_for_timeout(1800)
     L = await since(pg, i); E = names(L); te = [t for t, s in L if s == 'sm:ok:end:huge']
     ok('overkill 5 past: huge', any(s.startswith('sm:ok:huge:5') for s in E), [s for s in E if s.startswith('sm')])
-    ok('tap cuts the huge slow-mo short (natural 1800+420 ms; tapped at ~120 ms)', 'sm:tap' in E and t0 and te and te[0] - t0 < 900, {'dt': (te[0] - t0) if (t0 and te) else None})
+    ok('tap cuts the huge slow-mo short (natural 1800+600 ms; tapped at ~120 ms)', 'sm:tap' in E and t0 and te and te[0] - t0 < 900, {'dt': (te[0] - t0) if (t0 and te) else None})
     i = await mark(pg); r = await play(pg, 1, 4, hits=2); await pg.wait_for_timeout(3500); E = names(await since(pg, i))
     cuD = [s for s in E if s.startswith('cu:')]
     ok('Double hit KO (7 past): no overkill slow-mo, its close-up still plays', str(r).startswith('play') and 'down' in E and not any(s.startswith('sm:') for s in E) and 'cu:in' in ' '.join(cuD), [r] + [s for s in E if s.startswith(('sm', 'cu:', 'hit', 'down'))][:12])
@@ -151,7 +151,7 @@ async def t_overkill(p):
     await pg.wait_for_timeout(1500); L = await since(pg, i); E = names(L)
     ok('huge fires right after a small (separate cooldowns)', 'sm:ok:huge:6' in E, [s for s in E if s.startswith('sm')])
     a = [t for t, s in L if s == 'sm:ok:huge:6']; z = [t for t, s in L if s == 'sm:ok:end:huge']
-    ok('huge lasts 1.8 s at 0.25x + 0.42 s ease back (measured)', a and z and 2100 <= z[0] - a[0] <= 2700, {'ms': (z[0] - a[0]) if (a and z) else None})
+    ok('huge lasts 1.8 s at 0.25x + 0.6 s ease back (measured; Erik t1029u)', a and z and 2280 <= z[0] - a[0] <= 2880, {'ms': (z[0] - a[0]) if (a and z) else None})
     ok('cooldowns count from the end: huge 4 s, small restarted to 8 s', cdl and 3700 < cdl['h'] <= 4000 and 7700 < cdl['s'] <= 8000, cdl)
     assert await to_play(pg)
     left = await ev(pg, "Math.round(FFF_SM.cdH-performance.now())")
@@ -213,6 +213,9 @@ async def t_end(p, label, ch2, code, kid, title, shot=None, cardflag=None):
         if await pg.evaluate("()=>document.getElementById('result').classList.contains('on')"): got = 'A'; break
     L = await since(pg, i); E = names(L)
     ok(label + ': last-kill sequence ran', any(s.startswith('sm:fin:in') for s in E) and 'sm:fin:hit' in E, [s for s in E if s.startswith('sm:fin')])
+    big = await ev(pg, "(function(){var s=FFF_UI.ST.story||{};return !!(s.boss||s.mini)})()")
+    fi = [t for t, s in L if s.startswith('sm:fin:in')]; fh = [t for t, s in L if s == 'sm:fin:hit']; want = 1600 if big else 1000
+    ok(label + ': last-kill hold %d ms before the K.O. sting (Erik t1029u; measured)' % want, fi and fh and want - 50 <= fh[0] - fi[0] <= want + 900, {'big': big, 'ms': (fh[0] - fi[0]) if (fi and fh) else None})
     ok(label + ': ending B shown', got is True and 'sm:vc:B' in E, [s for s in E if s.startswith(('sm:vc', 'vc:step'))])
     tg = [t for t, s in L if s.startswith('vc:grade:')]; tm = [t for t, s in L if s == 'vc:music']; tb = [t for t, s in L if s == 'sm:resB']
     ok(label + ': victory music starts at the grade', tg and tm and tb and tg[0] <= tm[0] < tb[0], {'g': tg[:1], 'm': tm[:1], 'b': tb[:1]})

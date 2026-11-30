@@ -96,7 +96,7 @@
   SM.finOk = finOk;
   SM.tier = function (ok) { return ok >= 5 ? 'huge' : ok >= 3 ? 'small' : null; };
   /* overkill slow-mo timings (ms): hold at the slow rate, then the ease back to 1x (Erik t984u: 0.3/0.55 s -> 1.0/1.8 s, slower ease) */
-  var OKT = SM.OKT = { small: { hold: 1000, out: 260 }, huge: { hold: 1800, out: 420 } };
+  var OKT = SM.OKT = { small: { hold: 1000, out: 260 }, huge: { hold: 1800, out: 600 } }; /* Erik t1029u: huge ease back 420 -> 600 ms (softer landing), hold unchanged */
   function okRun(t, k) { var tok = ++SM.tok, now = performance.now(), F = ctr(sideEl(1).querySelector('.fbody')); SM.lock = 1; SM.n[t]++; SM.last = { t: t, ok: k.ok, at: Date.now() };
     ev('sm:ok:' + t + ':' + k.ok);
     var hold = OKT[t].hold, out = OKT[t].out, endAt = now + hold + out; /* Erik t984u: longer holds; the cooldowns count from the end */
@@ -142,11 +142,11 @@
     f.classList.remove('ko'); g.classList.add('vfinal'); ev('fin:ui:off'); ev('fin:' + (big ? 'full' : 'short')); ev('fin:sm'); battleWatch(big ? 18000 : 10000);
     koRelease(lose); /* sun1-hitko: the held red from the killing blow drains on game time; no second red */
     if (!SM.fz) finIn(null, lose, big); /* a special / combo finish: its own slow-mo already played, the freeze starts here */
-    var FZ = SM.fz, tok = FZ.tok, holdMs = (big ? 1100 : 700) * K, left = Math.max(0, holdMs - (performance.now() - FZ.t0));
+    var FZ = SM.fz, tok = FZ.tok, holdMs = (big ? 1600 : 1000) * K /* Erik t1029u: the last kill is the biggest beat: hold 1100/700 -> 1600/1000 ms */, left = Math.max(0, holdMs - (performance.now() - FZ.t0));
     ev('fin:stop'); await holdWait(left); if (tok !== SM.tok) return;
     /* the music hit: the K.O. sting as time comes back */
-    if (!(ST.story && ST.story.tut)) AU.music(null); setTimeout(function () { try { cuMusic(false); } catch (e) {} }, 350);
-    AU.play('roundwin', { gain: 1 }); ev('fin:ko'); ev('sm:fin:hit'); timeTo(1, 350 * K);
+    if (!(ST.story && ST.story.tut)) AU.music(null); setTimeout(function () { try { cuMusic(false); } catch (e) {} }, 500); /* Erik t1029u: matches the 500 ms ease back */
+    AU.play('roundwin', { gain: 1 }); ev('fin:ko'); ev('sm:fin:hit'); timeTo(1, 500 * K); /* Erik t1029u: ease back 350 -> 500 ms */
     var cx = rs.left + rs.width / 2, cy = rs.top + rs.height * 0.42; _sp(cx, cy, '255,200,90', 22); ev('fin:sparks');
     AU.play(hurtOf(lose), { gain: 1, rate: 0.62 }); ev('fin:slow');
     var up = big ? 22 : 14, kb = Math.round(dur * (big ? 0.28 : 0.5));
