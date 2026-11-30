@@ -46,7 +46,7 @@ async def to_play(pg, ms=35000):
 async def run(pg, hp, v, secs, hits=1):
     assert await to_play(pg), 'not at play'
     await ev(pg, "(function(){window.__pr=[];window.__evs=[];window.__on=1;return 1})()")
-    await ev(pg, PLAY + "(%s)" % json.dumps({'hp': hp, 'v': v, 'hits': hits})); await pg.wait_for_timeout(int(secs * 1000))
+    await ev(pg, PLAY + "(%s)" % json.dumps({'hp': hp, 'v': v, 'hits': hits})); await pg.wait_for_timeout(int(secs * 1000) + (6000 if await pg.evaluate('()=>!!window._P2_ENG') else 0))  # v6.5.70: painted2 Ryo/Aoi strikes + close-ups run longer than the old sprite clash; every check is relative to the impact
     await ev(pg, "(function(){window.__on=0;return 1})()")
     pr = await pg.evaluate("()=>window.__pr"); E = await pg.evaluate("()=>window.__evs")
     imp = ([t for t, s in E if s.startswith(('clash:impact', 'hit:1:'))] or [pr[0][0]])[0]

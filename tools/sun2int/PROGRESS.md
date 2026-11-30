@@ -1,5 +1,9 @@
 # sun2-int — v6.5.70 integration (worktree /workspace/sun2/int)
-- Merged sun2-cleanup 8752efc, sun2-p2battle 1f9d12b (--no-ff). Bumped v6.5.70. Injectors re-run: byte-identical. markers 11/0.
-## Tests (logs under /workspace/sun2/logs)
-- pending: build_testenv (live 111a667), t_battle int, smoke int, run_full int (fwd+rev lanes), failures re-run on live.
-## PIDs
+- Merged sun2-cleanup 8752efc, sun2-p2battle 1f9d12b (--no-ff). Bumped v6.5.70 (dccedd1). Injectors re-run: byte-identical. markers 11/0.
+- build_testenv 111a667 done.
+## Tests (logs under /workspace/sun2/logs; box clock is UTC, summary.log times are ET)
+- smoke hitko first run 14/17: all 3 = fixed observation windows shorter than the new strikes (P2 single close-up ~2.5 s, finisher longer).
+  With +6 s windows hitko 17/17 on int (red 433 ms, group KO gone/no pop-back, last KO down pose all OK). test_hitko.py: +6 s when _P2_ENG.
+- running (detached): int_tb (t_battle), int_smoke, int_full fwd, run_heat.sh (waits for suites).
+## Next
+- re-run smoke hitko after commit; collect int_full fails, re-run them on live; heat; then publish (Erik OK pt1072u).
