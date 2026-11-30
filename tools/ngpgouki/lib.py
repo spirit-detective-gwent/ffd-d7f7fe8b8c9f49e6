@@ -64,6 +64,8 @@ async def finale(g, max_battles=8, log=print):
         if c: taps.append(c[2]); await g.pg.touchscreen.tap(c[0], c[1])
         if step == 12 and not nb: log(' early evs', await g.ev("window.__evs.slice(0,30)"), await g.ev("JSON.stringify({busy:W.gymBossBusy,pend:!!W.libPend,dlg:W.dlg,cut:W.cut,live:tagsLive(),room:gymRoom(),open:gymOpen()})"))
     log(' taps', taps[-25:])
+    if not card:  # sun1-int: stuck-state probe
+        log(' sun1-int stuck', await g.ev("JSON.stringify({b:(root.FFF_UI&&FFF_UI.ST&&FFF_UI.ST.b&&FFF_UI.ST.b.grp||[]).map(function(s){return s&&s.id}), bctx:(root.FFF_UI&&FFF_UI.ST&&FFF_UI.ST.b&&FFF_UI.ST.b.ctx)||null, foes:(W.dgF||[]).map(function(f){return [f.key,f.id,f.st]}), dgFight:W.dgFight&&W.dgFight.key, busy:W.gymBossBusy, dlg:W.dlg, on:W.on, n:window.__ctxs.length, evs:(window.__evs||[]).filter(function(e){return /fight|dg|touch|chase|alert|battle|scr|runup|match|bent|gk|dialog:end|scene/.test(e)}).slice(0,60)})"))
     st = js(await g.ev(ST)); ctxs = js(await g.ev("JSON.stringify(window.__ctxs)"))
     return ctxs, st, card
 async def to_ch2(g):

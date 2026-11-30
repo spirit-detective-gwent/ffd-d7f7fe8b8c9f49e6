@@ -12953,7 +12953,7 @@ function heavyLabel(id, ctx) {
   if (!ctx.dg) return 'Grounds Bruiser';
   return null;
 }
-function fight(grp, boss, ctx) { if (typeof ptWarmFoes === 'function') { try { ptWarmFoes(grp, boss); } catch (ePF) {} } if (typeof commentHide === 'function') commentHide(); if (typeof lvDefer === 'function') lvDefer();
+function fight(grp, boss, ctx) { if (ctx && ctx.dg && ctx.dgk && !boss && !ctx.gkPhase && (W.gymBossBusy || W.gkCine || W.gkLock)) { /* sun1-int: no roamer fight starts or joins while Gouki's finale runs (finHold) */ (ctx.dgks || [ctx.dgk]).forEach(function (k) { var o = (W.dgF || []).find(function (q) { return q.key === k; }); if (o && o.s && o.s.el) o.s.el.style.visibility = ''; }); W.dgFight = null; ev('world:fin:hold:' + ctx.dgk); return; } if (typeof ptWarmFoes === 'function') { try { ptWarmFoes(grp, boss); } catch (ePF) {} } if (typeof commentHide === 'function') commentHide(); if (typeof lvDefer === 'function') lvDefer();
   if (W.runUp && !(ctx && ctx._ru)) { ev('world:fight:dup:runup'); return; } /* v5.3 #9: a second trigger while the run-up plays is dropped */
   if (W.fightT && performance.now() - W.fightT < 1500 && !ST.inWorld) { ev('world:fight:dup'); return; } /* v5.3 #9: double entry guard */
   if ((boss || (ctx && (ctx.mini || ctx.nurse || ctx.libev || ctx.artev || ctx.ruT || ctx.charge))) && !(ctx && ctx._ru)) { var c2 = ctx || {}; if (c2.fastWalk) { W.fastWalkCharge = 1; if (c2.charge) c2.charge.forEach(function (s) { if (s) { s.fastWalk = 1; s.runK = 0; } }); } if (runUp(grp, boss, function () { c2._ru = 1; W.fastWalkCharge = 0; fight(grp, boss, c2); }, c2.ruT, c2.charge)) return; W.fastWalkCharge = 0; } /* v4.34 run-up; v6.5.37 fast-walk for outGang */
