@@ -227,9 +227,14 @@ async def main():
 
         # sun1 GGD-167: the Ch1/Ch2 toast backstop swallowed the hint; it must reach the screen (Ryo's bubble)
         await pg.wait_for_timeout(300)
-        r = await ev(pg, """(function(){ var G=FFF_S2GARDEN; W.dlg=false; W.busy=false; W.cut=false; G.plantedHint();
+        await ev(pg, "(function(){ W.dlg=false; W.busy=false; W.cut=false; FFF_S2GARDEN.plantedHint(); return 1; })()")
+        for _w in range(30):  # comments go through the pop queue and type out; give it up to ~6 s
+            await pg.wait_for_timeout(200)
+            if 'finish a job' in (await pg.evaluate("(document.getElementById('wcomment')||{}).textContent||''")): break
+        r = await ev(pg, """(function(){
           var c=(document.getElementById('wcomment')||{}).textContent||'', t=(document.getElementById('wtoast')||{}).textContent||'';
-          return {bubble:c, toast:t}; })()""")
+          var g=document.getElementById('game'), wc=document.getElementById('wcomment');
+          return {bubble:c, toast:t, dlg:W.dlg, cut:W.cut, scr:W.scr, game:g&&g.className, wc:wc&&wc.className, room:c2Room()}; })()""")
         ok('tend hint is visible on screen (not eaten by the Ch2 toast backstop)',
            r and ('finish a job' in (r.get('bubble') or '') or 'finish a job' in (r.get('toast') or '')), r)
 
