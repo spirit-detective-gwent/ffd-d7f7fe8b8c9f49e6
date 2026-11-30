@@ -18,3 +18,4 @@ Worktree /workspace/sun1/kboy. No bump, no push.
 - 00:55 perf run 1 (4x, dpr3): open hitch live 83 ms -> 67; Again live 167 ms -> 50 (warm); Leave 133 ms -> Shut off 50; play 58.3 -> 59.9 fps
 - merge-tree vs sun1-lotus and sun1-challines: clean (challines edits the FFF_HH export line; my exports are a separate line 4 below)
 - 01:00 chain: perf run 2 -> shots_kboy.py -> run_kboy.sh (logs /workspace/kboyrev/suites)
+- 01:10 resumed after interruption. suites so far: test_kboy 48/48; hh_test 124/125 (DOUBLE SHOT check used a fixed 5.2 s wait, now polls the fight phase); hhplace crashed at load 44 (Target crashed), will rerun
