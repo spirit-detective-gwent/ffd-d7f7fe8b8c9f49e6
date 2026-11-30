@@ -19,8 +19,9 @@ with sync_playwright() as p:
         if ph in ('vs',): break
     time.sleep(1.2)
     pg.screenshot(path='%s/sota_intro_%s.png' % (out, tag))
-    time.sleep(6.5)
-    pg.screenshot(path='%s/sota_midfight_%s.png' % (out, tag))
+    for k, w in enumerate((3.0, 2.0, 2.0)):
+        time.sleep(w)
+        pg.screenshot(path='%s/sota_midfight%s_%s.png' % (out, '' if k == 1 else str(k), tag))
     # close-up of both fighters, rendered straight from the fighter cabinet (Sota's look vs the selectable Blue Lotus)
     b64 = pg.evaluate("""()=>{var A=window.FFF_S2ARC,K=A.K,R={};
       function shot(look,me){var C=Object.create(A.CABS.fighter);
@@ -28,10 +29,11 @@ with sync_playwright() as p:
         var G=A.GAMES.fighter(K,C);G.in=G.in||{};G.start();var s=0;while(G.phase()!=='fight'&&s<600){G.step(1/60);s++;}
         for(var i=0;i<20;i++)G.step(1/60);var c=document.createElement('canvas');c.width=K.SW;c.height=K.SH;G.draw(c.getContext('2d'),1.8);
         if(G.dispose)G.dispose();return c.toDataURL();}
-      R.sota=shot(window.FFF_CHAL.look('sota'),'aoi');
+      R.sota=shot(window.FFF_CHAL.look('sota'),'aoi');R.close=shot(window.FFF_CHAL.look('sota'),'ryo');
       var C=Object.create(A.CABS.fighter);var G=A.GAMES.fighter(K,C);G.in=G.in||{};G.start();
       for(var i=0;i<30;i++)G.step(1/60);
       return R;}""")
     import base64
     open('%s/sota_mirror_%s.png' % (out, tag), 'wb').write(base64.b64decode(b64['sota'].split(',', 1)[1]))
+    open('%s/sota_closeup_%s.png' % (out, tag), 'wb').write(base64.b64decode(b64['close'].split(',', 1)[1]))
     b.close()
