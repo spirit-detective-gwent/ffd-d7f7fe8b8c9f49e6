@@ -187,7 +187,10 @@
   if (typeof dgAfter === 'function') { var da0 = dgAfter; dgAfter = function (win, st) { var r = da0.apply(this, arguments);
       try { var c = st && st.ctx, S = c2S(), N = root.FFF_NQ; if (win && c && c.hpcPost && N && N.wingWon) { var ks = c.dgks || [c.dgk];
           if (ks.some(function (k) { return /^nq_u_/.test(k); }) && S.f.nq_u_0 && S.f.nq_u_1) N.wingWon('nq_u');
-          if (ks.some(function (k) { return /^nq_k_/.test(k); }) && S.f.nq_k_0 && S.f.nq_k_1) N.wingWon('nq_k'); } } catch (e) {}
+          /* sun1 GGD-155: Kaneda (nq_k_1) and his Hustler (nq_k_0) are separate posts here. The corridor's won line is Kaneda's own
+           * ("…Boss carried this whole alley…"); it used to wait for both keys, so beating the Hustler last put Kaneda's defeat line on
+           * his minion. Ask for it right after Kaneda's own fight; NQ.wingWon plays it once and only once he is down. */
+          if (ks.indexOf('nq_k_1') >= 0 && S.f.nq_k_1) N.wingWon('nq_k'); } } catch (e) {}
       return r; }; }
   /* ---- sight ---- */
   function inCone(f) { var r = W.ryo, s = f.s; if (!r || !s) return false; return Math.abs(angDf(Math.atan2(r.y - s.y, r.x - s.x), f.skLook)) <= sight(f).a; }

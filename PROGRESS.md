@@ -1,3 +1,8 @@
+# sun1-kanata (GGD-155)
+- "Kanata" = Kaneda (Goda door man). Bug: in the bathhouse trophy corridor (sentoK) Kaneda and his Hustler are separate FFF_HPC posts; Kaneda's defeat line (VO.guardKWon) fired when the 2nd key fell, so beating the Hustler last put Kaneda's line on his minion, and in some orders it played twice.
+- fix: nq.js wingWon(nq_k) plays it once and only when nq_k_1 (Kaneda) is down (e.nqW.kWon); hpc.js asks for it right after Kaneda's own fight. Re-injected with tools/nq/inject.py + tools/hpcurve/inject.py (idempotent)
+- test: tools/kanedako/test_kaneda_won.py <tree> [shots] (orders A Kaneda-first, B Hustler-first, C back-ambush Kaneda)
+
 # v6568-studentpics PROGRESS
 Branch v6568-studentpics off 5a2a5ab, worktree /workspace/v6568/studentpics. Never bump/push/publish.
 Goal: replace flat chibi busts portraits/stu_{tanaka,mori,kimura}_{neutral,angry,beaten}.webp with painted busts in the

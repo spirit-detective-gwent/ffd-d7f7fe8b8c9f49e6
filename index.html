@@ -43640,7 +43640,9 @@ function camPan(to, o, done) {
   /* after a won wing fight (nqBack calls wingWon) */
   function wingWon(k) { WN.npc.forEach(function (g) { if (g.nqGd && S().f[g.nqGd]) kill(g); });
     if (k === 'nq_u') say([['aoi', 'Kitchen\u2019s clear. Somebody\u2019s behind the noren.']]);
-    if (k === 'nq_k') talk(VO.guardKWon); }
+    /* sun1 GGD-155: guardKWon is Kaneda's own defeat line. It plays once, and only once Kaneda (nq_k_1) is down;
+     * a won fight against his Hustler alone (FFF_HPC solo posts, or the nqBack path) no longer replays it. */
+    if (k === 'nq_k') { var s = S(), w = E().nqW = E().nqW || {}; if (!s.f.nq_k_1 || w.kWon) { ev('world:nq:kwon:skip:' + (s.f.nq_k_1 ? 'said' : 'up')); return; } w.kWon = 1; sv(); ev('world:nq:kwon'); talk(VO.guardKWon); } }
   NQ.wingWon = wingWon;
   function tomeTalk() { var w = E().nqW = E().nqW || {}, s = S();
     if (!(s.f.nq_u_0 && s.f.nq_u_1)) { talk([['nq_tome', 'Not now, dears. Not with those two at the door.']]); return; }
@@ -59857,7 +59859,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   if (typeof dgAfter === 'function') { var da0 = dgAfter; dgAfter = function (win, st) { var r = da0.apply(this, arguments);
       try { var c = st && st.ctx, S = c2S(), N = root.FFF_NQ; if (win && c && c.hpcPost && N && N.wingWon) { var ks = c.dgks || [c.dgk];
           if (ks.some(function (k) { return /^nq_u_/.test(k); }) && S.f.nq_u_0 && S.f.nq_u_1) N.wingWon('nq_u');
-          if (ks.some(function (k) { return /^nq_k_/.test(k); }) && S.f.nq_k_0 && S.f.nq_k_1) N.wingWon('nq_k'); } } catch (e) {}
+          /* sun1 GGD-155: Kaneda (nq_k_1) and his Hustler (nq_k_0) are separate posts here. The corridor's won line is Kaneda's own
+           * ("…Boss carried this whole alley…"); it used to wait for both keys, so beating the Hustler last put Kaneda's defeat line on
+           * his minion. Ask for it right after Kaneda's own fight; NQ.wingWon plays it once and only once he is down. */
+          if (ks.indexOf('nq_k_1') >= 0 && S.f.nq_k_1) N.wingWon('nq_k'); } } catch (e) {}
       return r; }; }
   /* ---- sight ---- */
   function inCone(f) { var r = W.ryo, s = f.s; if (!r || !s) return false; return Math.abs(angDf(Math.atan2(r.y - s.y, r.x - s.x), f.skLook)) <= sight(f).a; }
