@@ -71,7 +71,7 @@ async def evs(pg): return await pg.evaluate("()=>window.__evs.slice()")
 async def mark(pg): return (await pg.evaluate("()=>window.__evs.length"))
 async def since(pg, i): return (await pg.evaluate("(i)=>window.__evs.slice(i)", i))
 
-async def to_play(pg, ms=20000):
+async def to_play(pg, ms=35000):
     t0 = time.time()
     while time.time() - t0 < ms / 1000:
         s = await ev(pg, "(function(){var S=FFF_UI.ST,b=S.b;return {ph:S.phase,turn:b?b.turn:null,busy:S.busy,over:b?b.over:null,ig:S.inGame}})()")

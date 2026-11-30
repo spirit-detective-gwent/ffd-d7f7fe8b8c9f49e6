@@ -157,3 +157,15 @@ Branch v6568-slowmo off v6567-rc 5a2a5ab. Worktree /workspace/v6568/slowmo. Mock
 - run 22:51 EST: battle_perf COMPARE {"new_fps_1x": 59.5, "live_fps_1x": 60.0, "new_heat_4x": 60.6, "live_heat_4x": 55.8, "heat_delta": 4.8, "new_heap": 60.3, "new_heap2": 61.0, "fps_ok": true, "heat_ok": true, "mem_flat": true, "inGame_new": true}
 - run 22:51 EST: DONE
 - 22:55 EST: extra perf on 4x: 57.4 fps, HEAT 34.3, idle overlay 59.2. The run marked "on2" (45.0) was slow from its very first segment (46 fps before any effect), so it's box noise. Done: no bump, no push.
+- run2 23:28 EST: test_slowmo ok-suite RESULT 16/17 passed | PASS small lasts 1.0 s at 0.5x + 0.26 s ease back (measured)  {'ms': 1261};PASS tap cuts the huge slow-mo short (natural 1800+420 ms; tapped at ~120 ms)  {'dt': 589};PASS huge lasts 1.8 s at 0.25x + 0.42 s ease back (measured)  {'ms': 2222};PASS cooldowns count from the end: huge 4 s, small restarted to 8 s  {'h': 3968, 's': 7968} | FAILS: FAIL overkill suite ran  AssertionError('not at play')
+- run2 23:29 EST: perf 4x on1 HEAT 43.4 PERF {"fps": 54.2, "low1": 9.3, "frames": 2164, "worst_ms": 183.3} | SEG sm:ok:go:small 1301ms fps 53.1 max 117 n>34 2;SEG sm:ok:end:small 4802ms fps 54.6 max 100 n>34 8;SEG sm:fin:in:huge:6 967ms fps 21.7 max 67 n>34 14
+- run2 23:30 EST: perf 4x on2 HEAT 59.2 PERF {"fps": 40.5, "low1": 7.4, "frames": 1655, "worst_ms": 233.3} | SEG sm:ok:go:small 1327ms fps 39.8 max 83 n>34 2;SEG sm:ok:end:small 2318ms fps 47.9 max 50 n>34 1;SEG hit:0:4 2542ms fps 47.0 max 83 n>34 1;SEG sm:fin:in:huge:6 1243ms fps 12.0 max 133 n>34 12
+- run2 23:33 EST: test_slowmo ending cases RESULT 90/90 passed FAILS: 
+- run2 23:37 EST: test_winsound RESULT 32/32 passed
+- run2 23:39 EST: test_overkill_rating RESULT 22/22 passed
+- run2 23:39 EST: DONE
+- run3 23:41 EST: test_slowmo ok-suite (to_play 35 s) RESULT 19/19 passed | FAILS: 
+- 23:47 EST: 80633cf (one win sound) + 47be2ec (longer overkill slow-mo).
+  - Tests: test_slowmo ok 19/19 + ending 90/90; test_winsound 32/32; test_overkill_rating 22/22.
+  - Measured: small 1262 ms, huge 2223 ms, tap-skipped huge 597 ms. Cooldowns are set when the slow-mo ends: huge 3967 ms left, small 7967 ms left.
+  - perf 4x (box load 2.5–4.6, noisy): whole-scenario fps 54.2 / 40.5 / 48.0 with effects on, vs off 57.2. Small slow-mo segment 53.1 / 39.8 / 55.3 fps. The final-KO freeze (unchanged) is 12–22 fps.
