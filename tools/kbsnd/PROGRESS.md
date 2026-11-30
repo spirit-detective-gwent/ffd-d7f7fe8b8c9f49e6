@@ -7,8 +7,10 @@ Worktree /workspace/sun1/kbsnd/wt. No bump, no push.
 4 ping / start / win / lose rewritten on the new voice
 5 offline renders before/after -> mp4 in /workspace/sun1/shots/kbsnd; tests test_kboy hh hhplace hhch2; fps
 ## Log
-- 08:40 worktree created
-- 09:05 s2arc.js voice + cues; levels tuned (r4): all peaks <= -7.5 dBFS; menu blips ~ ui_sel (-24 rms), hits ~ game hit sample. Fixed a 1-sample full-scale click (new GainNodes default 1 before their first event -> start at 0)
-- 09:15 hh.js wired (Done/Again resPick, Shut off 'off', confirm 'forfeit', K.tone/K.drum = hhTone/hhDrum); spliced (splice.py roundtrip identical on unchanged sources)
-- 09:20 clips: /workspace/sun1/shots/kbsnd/before_after_all.mp4 (58 s), done_leave_forfeit.mp4 (13 s)
-- 09:25 test_kboy 52/53 first run: the '6 no click' check caught a CPU swing osc after A resumed the match -> check now cue/sample/UI only. Suites chain tools/kbsnd/run_tests.sh -> logs/suites
+- 08:25 EST worktree created
+- 08:45 s2arc.js voice + cues; levels tuned (r4): all peaks <= -7.5 dBFS; menu blips ~ ui_sel (-24 rms), hits ~ game hit sample. Fixed a 1-sample full-scale click (new GainNodes default 1 before their first event -> start at 0)
+- 08:55 hh.js wired (Done/Again resPick, Shut off 'off', confirm 'forfeit', K.tone/K.drum = hhTone/hhDrum); spliced (splice.py roundtrip identical on unchanged sources)
+- 09:00 clips: /workspace/sun1/shots/kbsnd/before_after_all.mp4 (58 s), done_leave_forfeit.mp4 (13 s)
+- 09:05 test_kboy 52/53 first run: the '6 no click' check caught a CPU swing osc after A resumed the match -> check now cue/sample/UI only. Suites chain tools/kbsnd/run_tests.sh -> logs/suites
+- 09:05 suites (a3dc7c0): test_kboy 53/53, hh_test 125/125, hhplace 166/166, hhch2 123/123, hhsp_js 41/41, test_shonen 36/36, shonen_sim ok (cabinet unchanged)
+- 09:05 perf_kboy 4x dpr3 (base vs branch): play 60.0/59.8 vs 59.8/59.7 fps; open_cold 57/59.5 vs 54/57.9; perf pass 2 running for the open / world_after noise

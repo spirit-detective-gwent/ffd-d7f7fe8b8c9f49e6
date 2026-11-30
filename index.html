@@ -55103,7 +55103,7 @@ IZ_B.ok = true; }
     if (HW[w]) return HW[w]; var D = w === 'p12' ? 0.125 : w === 'p25' ? 0.25 : 0.5, N = 40, re = new Float32Array(N), im = new Float32Array(N);
     for (var n = 1; n < N; n++) { re[n] = Math.sin(2 * Math.PI * n * D) / (n * Math.PI); im[n] = (1 - Math.cos(2 * Math.PI * n * D)) / (n * Math.PI); }
     return (HW[w] = c.createPeriodicWave(re, im)); }
-  function hhNoise(c) { if (HN && HN.sampleRate === c.sampleRate) return HN; var n = Math.round(c.sampleRate * 0.4); HN = c.createBuffer(1, n, c.sampleRate);
+  function hhNoise(c) { if (HN && HN.sampleRate === c.sampleRate) return HN; var n = Math.round(c.sampleRate * 0.2); HN = c.createBuffer(1, n, c.sampleRate);
     var d = HN.getChannelData(0), r = 0x7fff, v = 1, step = Math.max(1, Math.round(c.sampleRate / 24000));
     for (var i = 0; i < n; i++) { if (i % step === 0) { var b = (r ^ (r >> 1)) & 1; r = (r >> 1) | (b << 14); v = (r & 1) ? -1 : 1; } d[i] = v; } return HN; }
   function hhBus(c) { if (HB && HB.c === c) return HB.i;
@@ -55113,6 +55113,8 @@ IZ_B.ok = true; }
     var K = 1.6, cv = new Float32Array(1024), tk = Math.tanh(K); for (var j = 0; j < 1024; j++) { var x = j / 511.5 - 1; cv[j] = Math.tanh(K * x) / tk; } ws.curve = cv; ws.oversample = '2x';
     o.gain.value = 0.62; i.connect(hp); hp.connect(ls); ls.connect(pk); pk.connect(ws); ws.connect(o);
     o.connect((st && (st.ui || st.fx || st.master)) || c.destination); HB = { c: c, i: i }; return i; }
+  /* warm the voice one piece per call (hh.js: one piece per frame during the boot / VS intro), so no first sound pays for all of it at once */
+  A.hhWarm = function (i) { var c = actx(); if (!c) return false; try { if (i === 0) hhBus(c); else if (i === 1) hhWave(c, 'p25'); else if (i === 2) hhWave(c, 'p50'); else if (i === 3) hhWave(c, 'p12'); else if (i === 4) hhNoise(c); else return false; } catch (e) {} return true; };
   /* one voice: w = p12 | p25 | p50 | tri | sine; q = { to: end Hz, gl: glide s, blip: onset pitch ratio, hold: s, sus: [level, s] } */
   function hv(w, f, t, d, g, q) { var c = actx(); if (!c || !sfxOn()) return; q = q || {};
     try { var o = c.createOscillator(), a = c.createGain(), v = Math.max(0.0002, (g || 0.1) * sfxVol() * HG); a.gain.value = 0; /* silent before its first event (default 1 leaked a full-scale sample) */
@@ -65302,7 +65304,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
     if (HHP) HHP.kill(true);
     var desk = hhDesk(), prev = warm ? warm.prev : { paused: W.paused, dlg: W.dlg }, h = hhS(), me = o.me || h.sel, mb = hhBoost(hhStars(me)), eb = hhBoost(o.foeSt || 1);
     var mid = 0, t = 0, st = warm ? 'intro' : 'boot', stT = 0, done = false, res = null, last = performance.now(), raf = 0;
-    var fought = false, led = !!warm, knob = warm ? 1 : 0, pinged = !!warm, offT = -1, offRes = false, lastFr = null, panel = null, pkind = '', pback = 'play', pv = {}, logo = null;
+    var hw = warm ? 5 : 0, fought = false, led = !!warm, knob = warm ? 1 : 0, pinged = !!warm, offT = -1, offRes = false, lastFr = null, panel = null, pkind = '', pback = 'play', pv = {}, logo = null;
     var CHK = o.ch && HH_CH[o.ch], cfg = { look: o.ch && root.FFF_CHAL ? root.FFF_CHAL.look(o.ch) : null, foeName: CHK ? CHK.n : '', foeWhere: CHK && root.FFF_CHAL && root.FFF_CHAL.where ? root.FFF_CHAL.where(o.ch) : '', foePt: CHK && typeof dlgPtUrl === 'function' ? dlgPtUrl(CHK.npc) : '', me: me, foe: o.foe, pst: hhStars(me), est: o.foeSt || 1, lv: Math.max(0, ((o.foeSt || 1) - 1) * 1.6), pk: mb.k, ph: mb.h, ps: mb.s, ek: eb.k, eh: eb.h, es: eb.s, dbl: o.dbl || '', rw: o.rw || '', ai: o.ai || '', title: o.title || 'VS CPU',
       on: function (k) { if (k === 'super' && o.ch && !mid) midSay('super'); } };
     var C = Object.create(A.CABS.fighter); C.hh = cfg;
@@ -65423,6 +65425,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
         if (offT >= HHK.off && !el.classList.contains('lower')) { el.classList.add('lower'); hhUnfreeze(hid); hid = null; hhEv('lower'); }
         if (offT >= HHK.off + HHK.lower) { if (offRes) finish(); else kill(true); return; }
         draw(); raf = requestAnimationFrame(tick); return; }
+      if (hw < 5 && A.hhWarm && ((st === 'boot' && stT > 0.4) || st === 'intro')) { A.hhWarm(hw); hw++; } /* sun1-kbsnd: one voice piece per frame */
       if (st === 'boot') { knob = Math.min(1, stT / HHK.sw); if (stT >= HHK.sw) led = true;
         if (!pinged && stT >= HHK.land) { pinged = true; try { if (A.cue) A.cue('hh', 'ping'); } catch (eS) {} hhEv('sfx:ping'); }
         if (stT >= HHK.boot) startMatch(); }
