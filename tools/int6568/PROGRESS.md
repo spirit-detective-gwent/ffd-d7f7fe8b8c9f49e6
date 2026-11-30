@@ -40,3 +40,4 @@ Worktree /workspace/v6568/int, branch v6568-int off live 5a2a5ab. Logs /workspac
 ## Finish (02:40-)
 - hotelpull 'turn: look back to the door': alone at low load int 2/2 PASS, live 5a2a5ab 2/2 PASS -> load-timing flake in the parallel full run, no fix needed.
 - Bump to v6.5.68 (FFF_BUILD v6568, .vtag, #ver/vtag JS) + HANDOFF entry.
+- Post-bump: ch_smoke PASS (rc=0, int_logs/ch_smoke_post.log); markers 41/0 via int_logs/full/shots_check_markers.py (v6.5.68 copy of v6567/tests/check_markers.py; the full-run 'markers rc=2' was this missing file); premark/turn/nodroppop ok.
