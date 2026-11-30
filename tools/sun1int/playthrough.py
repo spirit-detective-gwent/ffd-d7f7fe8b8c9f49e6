@@ -42,6 +42,8 @@ async def free_roam(pg, secs=90, name='open'):
     while time.time() - t0 < secs:
         okv, taps = await tap_through(pg, 30, name=name); n += len(taps)
         h = await health(pg)
+        if h.get('paused') and not h.get('dlgOn'):  # the tap helper hit a menu button (e.g. an Equip tip): close the menu like a player
+            await J(pg, "try{phClose()}catch(e){};1"); await pg.wait_for_timeout(500); h = await health(pg)
         if not h['dlg'] and not h['cut'] and not h['dlgOn'] and not h['game'] and not h['res']:
             free += 1
             if free >= 3: return True, n, h
