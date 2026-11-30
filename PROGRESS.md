@@ -22,6 +22,12 @@ Resume: read this section; suite claims/ok files live in the log dirs (run_full.
   Resume: re-launch the same commands; finished jobs have .ok, stale .claim dirs of killed jobs must be removed first.
 - 03:40 ET playthrough harness: tools/sun1int/playthrough.py <tree> <outdir> (one session: title -> Ch1 opening -> annex 4 rooms -> Kitsune BOY + Sota match/line -> 4 relay bosses -> Gouki -> Ch2 -> rcfix fast-forward -> Neon Game Center Jin -> seal). trial run out /tmp/pt_t1.
   perf for Kitsune BOY + arcade: tools/sun1int/perf_kb_arc.py LIVE INT OUT [pairs] (4x, DPR 3, interleaved, load<3 gate).
+- 04:12 ET branch tests (logs/int_x) done: test_kboy 48/48, test_challines 149/149, test_faculty_added 18/18, test_faculty_look 50/50, test_sr_migrate 24/24, test_rooms 22/22,
+  test_challenger_looks 37/37, test_winsound 32/32, okrating 22/22, hhsp_js 41/41, hhsp_smoke ok, hhicon 8/21 (13 = known pre-existing).
+  Lanes: 25/92 done, all pass except nopinch 15/16 (one-finger stick moved Ryo only ~4 px under load 6; passes on every earlier build -> rerun on a quiet box). 3rd lane (fwd2) added.
+- trial playthrough /tmp/pt_t1: 26/26 steps; live comparison /tmp/pt_live (same harness on a9f63ee). mb_art W.busy = Aya's walk-in (same on live), harness now waits it out.
+  Final playthrough running -> /workspace/sun1/shots/int/playthrough, log /workspace/sun1/logs/int_playthrough.log.
+- Heat runner: tools/sun1/run_heat_int.sh -> /workspace/sun1/logs/int_heat (start after lanes; it waits itself for lanes, run_heat2.sh and load < 3).
 - Heat/fps: wait for run_heat2.sh (bugfix job) to finish AND load < 3.
 
 # sun1-bugfix PROGRESS (Sunday-list batch 1 test build; no bump, no push)
