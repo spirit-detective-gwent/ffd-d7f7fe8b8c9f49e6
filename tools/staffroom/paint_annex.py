@@ -292,6 +292,10 @@ def room_staff(o, rnd, out):
     o.rr([590, 204, 640, 218], PAPER, 1, 1.4); o.rr([760, 186, 800, 214], (60, 66, 80, 255), 2, 1.6); o.rr([764, 190, 796, 206], (140, 190, 210, 255), 1, 0)
     o.rr([660, 226, 720, 242], (246, 240, 228, 255), 1, 1.2); jtext(o, (690, 234), '\u6559\u982d', 9, (40, 34, 44, 255))
     o.rr([700, 204, 724, 216], (200, 50, 60, 255), 1, 1.2)  # the stamp pad
+    # the desk phone (added): base, receiver in the cradle, curly cord, the yellow DON'T ANSWER note across the receiver
+    o.rr([566, 220, 600, 240], (54, 56, 66, 255), 3, 1.6); o.rr([562, 212, 604, 222], (40, 42, 50, 255), 4, 1.6)
+    o.rr([576, 211, 592, 223], (255, 236, 120, 255), 1, 1.0)
+    o.line([(604, 230), (610, 236), (606, 240), (612, 244), (608, 248)], (40, 42, 50, 255), 2)
     cbox(o, 930, 250)
     island(o, 200, 410, rnd); island(o, 620, 410, rnd); island(o, 1040, 410, rnd)
     corner_boxes(o, [120, 688, 232, 772])                 # BL corner
@@ -338,6 +342,13 @@ def room_print(o, rnd, out):
     bins(o, [110, 430, 200, 490])                          # BL corner
     cabinet(o, [560, 380, 668, 490])                       # BR corner (the stash)
     for x, y in ((250, 460), (430, 300), (380, 470)): o.rr([x, y, x + 24, y + 16], PAPER, 1, 1.2)
+    # a trail of loose A4 from the door to the paper cabinet (added): small, tilted, fading out as it nears the cabinet
+    import math
+    for i, (x, y, ang) in enumerate(((176, 352, -0.25), (232, 410, 0.35), (300, 424, -0.1), (372, 414, 0.5), (446, 430, -0.4), (506, 452, 0.2), (542, 470, -0.3))):
+        w2, h2 = 13, 9; c, sn = math.cos(ang), math.sin(ang)
+        pts = [(x + dx * c - dy * sn, y + dx * sn + dy * c) for dx, dy in ((-w2, -h2), (w2, -h2), (w2, h2), (-w2, h2))]
+        o.poly(pts, (248, 247, 240, 255), 1.2, (120, 120, 130, 255))
+        o.line([(x - 6 * c, y - 6 * sn - 2), (x + 6 * c, y + 6 * sn - 2)], (170, 170, 178, 255), 1)
 
 ROOMS = {'staff': room_staff, 'prin': room_prin, 'ent': room_ent, 'print': room_print}
 FLOORC = {'tile': (204, 210, 206, 255), 'tile2': (214, 206, 190, 255), 'carpet': (150, 70, 76, 255), 'wood': (196, 156, 110, 255)}

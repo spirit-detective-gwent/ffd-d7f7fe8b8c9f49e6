@@ -221,7 +221,7 @@ async def main():
         h = await J(pg, "JSON.stringify(SAVE.hh)")
         ok('box gives the note pointing to the Print Room paper cabinet (clue=1, not own yet)', h.get('clue') == 1 and not h.get('own') and any('Print Room paper cabinet' in x for x in seen), seen)
         det = await J(pg, "JSON.stringify({d:questDetail('hh_q'), pins:questTargets(true).filter(function(t){return t.qid==='hh_q'})})")
-        ok('Journal: step 3 (box) done, step 4 "Print Room paper cabinet" next; pin still on the annex', det['d']['steps'][2][1] and not det['d']['steps'][3][1] and 'Print Room' in det['d']['prog'] and det['pins'] and det['pins'][0]['lab'] == 'Staff Room', det)
+        ok('Journal: step 3 (box) done, step 4 "Print Room paper cabinet" next; pin now names the Print Room', det['d']['steps'][2][1] and not det['d']['steps'][3][1] and 'Print Room' in det['d']['prog'] and det['pins'] and det['pins'][0]['lab'] == 'Print Room' and 'Print Room' in det['d']['loc'], det)
         await J(pg, "W.tagSig='force';tagsBuild();1"); tags = await J(pg, "JSON.stringify(W.tagL.map(function(t){return t.key+'|'+t.lab}))")
         ok('after the note the box is a Look', 'sr_staff:sr_cbox|Look' in tags, tags)
         await room(pg, 'sr_print'); await J(pg, "W.dgF.forEach(function(f){f.stun=99;f.st='walk';f.wait=1e9});1"); await frame(pg, 516, 432, 3)
