@@ -43640,7 +43640,9 @@ function camPan(to, o, done) {
   /* after a won wing fight (nqBack calls wingWon) */
   function wingWon(k) { WN.npc.forEach(function (g) { if (g.nqGd && S().f[g.nqGd]) kill(g); });
     if (k === 'nq_u') say([['aoi', 'Kitchen\u2019s clear. Somebody\u2019s behind the noren.']]);
-    if (k === 'nq_k') talk(VO.guardKWon); }
+    /* sun1 GGD-155: guardKWon is Kaneda's own defeat line. It plays once, and only once Kaneda (nq_k_1) is down;
+     * a won fight against his Hustler alone (FFF_HPC solo posts, or the nqBack path) no longer replays it. */
+    if (k === 'nq_k') { var s = S(), w = E().nqW = E().nqW || {}; if (!s.f.nq_k_1 || w.kWon) { ev('world:nq:kwon:skip:' + (s.f.nq_k_1 ? 'said' : 'up')); return; } w.kWon = 1; sv(); ev('world:nq:kwon'); whenFree(function () { ev('world:nq:kwon:talk'); talk(VO.guardKWon); }); /* after any post-fight banter already on screen */ } }
   NQ.wingWon = wingWon;
   function tomeTalk() { var w = E().nqW = E().nqW || {}, s = S();
     if (!(s.f.nq_u_0 && s.f.nq_u_1)) { talk([['nq_tome', 'Not now, dears. Not with those two at the door.']]); return; }
@@ -44272,9 +44274,13 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
       g.beginPath(); g.arc(i + 8, 16, 8, Math.PI, 0); g.fill();
     }
     g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 17); g.lineTo(W0, 17); g.stroke();
-    R(g, 60, 22, 280, 34, '#e9dfc8', INK, 3);
-    txt(g, '\u548c\u83d3\u5b50', 130, 39, 20, '#8e3b52', '900 ');
-    txt(g, 'CHIYO WAGASHI', 250, 40, 13, '#2a211c', '900 ');
+    /* v6.5.67 (Erik t641u): a small carved wooden kanban, not the wide cream board (the loud LUCKY 7 sign moved to its own front next door) */
+    R(g, 118, 21, 164, 33, '#6b4426', INK, 3);
+    g.fillStyle = '#8a5a34'; g.fillRect(121, 24, 158, 3);
+    g.fillStyle = 'rgba(0,0,0,.2)'; for (var gy = 31; gy < 52; gy += 6) g.fillRect(122, gy, 156, 1.5);
+    ellipse(g, 126, 37, 2.5, 2.5, '#d8b070', INK, 1); ellipse(g, 274, 37, 2.5, 2.5, '#d8b070', INK, 1);
+    txt(g, '\u548c\u83d3\u5b50', 172, 38, 18, '#f4e6c6', '900 ');
+    txt(g, 'CHIYO', 240, 39, 12, '#e8c27a', '900 ');
     /* side windows, warm */
     function wlit(x, y, w, h) {
       R(g, x, y, w, h, '#f3d7a0', INK, 3);
@@ -44298,14 +44304,15 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     var k, nx;
     for (k = 0; k < 3; k++) {
       nx = 150 + k * 33;
-      g.fillStyle = k % 2 ? '#c45a6a' : '#e8c9c4';
+      g.fillStyle = '#5e2442'; /* v6.5.67: one deep plum noren (was pink / white stripes) */
       g.beginPath(); g.moveTo(nx, 60); g.lineTo(nx + 30, 60); g.lineTo(nx + 30, 118); g.quadraticCurveTo(nx + 15, 126, nx, 118); g.closePath();
       g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke();
     }
     R(g, 148, 56, 104, 6, '#3b2a22', INK, 2);
     /* 千 / 代 centered on the left and right flaps (not on the seams) */
     txt(g, '\u5343', 165, 86, 20, '#f8ece8', '900 ');
-    txt(g, '\u4ee3', 231, 86, 20, '#8e3b52', '900 ');
+    txt(g, '\u4ee3', 231, 86, 20, '#f8ece8', '900 ');
+    g.fillStyle = 'rgba(248,236,232,.85)'; for (k = 0; k < 3; k++) g.fillRect(152 + k * 33, 108, 26, 2.5); /* white hem line */
   };
 
   /* standalone storefront kept only as a leftover; the preview uses facadeDoor on the town block */
@@ -49451,7 +49458,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   function s2Tgt() {
     if (!on() || !qOn()) return null;
     var t = stg(), p = FLIP_AT, lab = 'Flip';
-    if (t === 'sawshop' || (path() === 'balanced' && t === 'open')) { p = SHOP_AT; lab = 'Sweet shop'; }
+    if (t === 'sawshop') { p = SHOP_AT; lab = 'Sweet shop'; } /* v6566-rc: Compassionate too hears Flip first (journal step 1); the pin used to send it to Chiyo's door at 'open', where the door talk never advances the quest */
     if (t === 'w1') { p = [2460, 3190]; lab = 'Wagashi row'; }
     if (t === 'w2') { p = [2520, 3190]; lab = 'Wagashi row'; }
     if (t === 'clash') { p = X3C; lab = 'Wagashi row'; }
@@ -50181,10 +50188,10 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     var surf0 = c2Surf;
     c2Surf = function (x, y) { var k = c2Room(); if (k === 'mina') return 'stone'; if (k === 'mshop') return 'concrete'; return surf0.apply(this, arguments); };
   }
-  INT.c2_town.spots.push({ id: 's2_e_mshop', r: [4020, 3150, 4190, 3322], at: SHOP_DOOR.at, face: 3, lab: 'Enter' }); /* v6.5.66: the doors are on the building wall now; tap the shopfront (generous rect, no floating tag) */
+  INT.c2_town.spots.push({ id: 's2_e_mshop', r: [4020, 3150, 4190, 3322], at: SHOP_DOOR.at, face: 3, lab: 'Enter' }); /* v6.5.66: the doors are on the building wall now; tap the shopfront (generous rect, no floating tag), Ryo walks to the step and in */
   INT.c2_town.spots.push({ id: 's2_e_mina', r: [4396, 3150, 4566, 3322], at: LOB_DOOR.at, face: 3, lab: 'Enter' });
   INT.c2_town.spots.push({ id: 's2_p2_flip', r: [2320, 3110, 2400, 3210], at: [2360, 3190], face: 1, lab: 'Talk' });
-  if (typeof TRANS !== 'undefined') { TRANS.s2_e_mshop = 1; TRANS.s2_e_mina = 1; TRANS.s2_to_lobby = 1; TRANS.s2_to_shop = 1; }
+  if (typeof TRANS !== 'undefined') { TRANS.s2_to_lobby = 1; TRANS.s2_to_shop = 1; delete TRANS.s2_e_mshop; delete TRANS.s2_e_mina; } /* v6.5.66 (restored GGD-173): the shopfronts are tap targets (generous rects over the sidewalk), not walk-in doors, like udon/Machi in NQ */
   delete INT.c2_town.G;
   function roomOpen() { return on() && punkAfterSeal(); }
   P2.roomOpen = roomOpen; P2.SHOP_DOOR = SHOP_DOOR; P2.LOB_DOOR = LOB_DOOR;
@@ -50331,7 +50338,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   var RUNS = [
     { at: [3610, 3050], k: 's2_r0', lab: 'East canal bridge' },
     { at: [3610, 3480], k: 's2_r1', lab: 'East canal bridge' },
-    { at: [4100, 3490], k: 's2_r2', lab: 'SE street' }
+    { at: [4100, 3376], k: 's2_r2', lab: 'SE street' } /* v6.5.66: on the sidewalk in front of Hase Repair (3490 was the canal) */
   ];
   function s2Tgt() {
     if (!punkAfterSeal() || !wagaDone()) return null;
@@ -50558,6 +50565,10 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
  * ran this). After a win the pin moves to the quay garage; no Phase 4 quest.
  * Path voice is new tables only. Wraps only; no new always-running loops.
  * Does not edit existing Fierce/Strategic Nails copy or S2 / S2P2 VO. */
+/* v6566-rc: Kaji (Funayado lookout) and Sada (quay garage) had no battle character, so newSide crashed on CH.nq_kaji inside the swirl and the world froze (W.on false). Register them on first fight as a Rider-built lieutenant with their own fig. */
+function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.chars ? root.ENGINE.chars() : null; if (!CH || CH[id]) return id; var base = CH.c2_boso || CH.c2_hustler || {};
+  CH[id] = Object.assign({}, base, { name: name, title: title, story: 1, hp: (base.hp || 40) + 6, art: (typeof IMG !== 'undefined' && IMG[id + '_fig']) ? id + '_fig' : base.art, fig: (typeof IMG !== 'undefined' && IMG[id + '_fig']) ? id + '_fig' : base.fig });
+  if (typeof NM !== 'undefined') NM[id] = name; ev('world:s2:ltfoe:' + id); } catch (e) { ev('world:s2:ltfoe:err:' + (e && e.message)); } return id; }
 (function () {
   try {
   if (typeof c2S !== 'function' || typeof C2W === 'undefined' || !C2W || typeof INT === 'undefined' || !INT.c2_town) {
@@ -50698,7 +50709,8 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   /* south-quay walkway, not the canal (the old 4100,3720 pin sat in the water) */
   var QUAY_AT = [4780, 3880];
   var GARAGE_AT = [4040, 3900];
-  var BOAT_DOOR = { r: [4780, 3480, 4880, 3600], at: BOAT_AT, to: 'boat', out: [BOAT_AT[0], BOAT_AT[1] + 24] };
+  /* v6566-rc: the boardwalk under the façade is not walkable below y 3600, so the rect now reaches the walkable lip (y 3664+) and 'at'/'out' sit on it; before, no player could ever step into the door */
+  var BOAT_DOOR = { r: [4780, 3480, 4880, 3690], at: [4830, 3680], to: 'boat', out: [4830, 3712] };
   var QUAY_SPOT = { r: [4680, 3800, 4920, 3960], at: QUAY_AT };
   var RW = 1280, RH = 900;
   function roomDef(k, n, extra) {
@@ -50841,14 +50853,14 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     fighting = 1;
     lockIn(0);
     var ctx = { dg: 'c2', dgk: 's2_lk_0', dgks: ['s2_lk_0', 's2_lk_1'], s2k: 's2_lk', s2: 1, s2lk: 1 };
-    try { fight(['nq_kaji', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p3:err:fight:' + (eF && eF.message)); }
+    try { s2LtFoe('nq_kaji', 'Kaji', 'Funayado lookout'); fight(['nq_kaji', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p3:err:fight:' + (eF && eF.message)); }
   }
   function startQuayFight() {
     if (fighting || busy()) return;
     fighting = 1;
     lockIn(0);
     var ctx = { dg: 'c2', dgk: 's2_qy_0', dgks: ['s2_qy_0', 's2_qy_1'], s2k: 's2_qy', s2: 1, s2qy: 1, freeOpen: 1 };
-    try { fight(['nq_kaji', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p3:err:fight:' + (eF && eF.message)); }
+    try { s2LtFoe('nq_kaji', 'Kaji', 'Funayado lookout'); fight(['nq_kaji', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p3:err:fight:' + (eF && eF.message)); }
   }
   function finishQuest() {
     setStg('done');
@@ -50953,11 +50965,14 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
       try {
         if (on()) {
           if (a === 's2_e_boat') {
+            /* v6566-rc: nothing ever entered the lookout (act0 has no s2_e_boat case) */
+            if (!roomOpen()) return true;
+            c2Enter('boat');
             if (alreadyClear() && qOn() && stg() !== 'skip') {
               /* let them enter, then the empty room plays the skip */
               later(400, function () { if (room() === 'boat' && qOn()) playSkip(); });
             }
-            return act0.apply(this, arguments);
+            return true;
           }
           if (a === 's2_qy') { quayTalk(); return true; }
           if (a === 's2_talk_kaji') { insideTalk(); return true; }
@@ -51305,14 +51320,14 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     fighting = 1;
     lockIn(0);
     var ctx = { dg: 'c2', dgk: 's2_gg_0', dgks: ['s2_gg_0', 's2_gg_1', 's2_gg_2'], s2k: 's2_gg', s2: 1, s2gg: 1 };
-    try { fight(['nq_sada', 'c2_boso', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p4:err:fight:' + (eF && eF.message)); }
+    try { s2LtFoe('nq_sada', 'Sada', 'Quay garage dispatch'); fight(['nq_sada', 'c2_boso', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p4:err:fight:' + (eF && eF.message)); }
   }
   function startApproachFight() {
     if (fighting || busy()) return;
     fighting = 1;
     lockIn(0);
     var ctx = { dg: 'c2', dgk: 's2_ap_0', dgks: ['s2_ap_0', 's2_ap_1', 's2_ap_2'], s2k: 's2_ap', s2: 1, s2ap: 1, freeOpen: 1 };
-    try { fight(['nq_sada', 'c2_boso', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p4:err:fight:' + (eF && eF.message)); }
+    try { s2LtFoe('nq_sada', 'Sada', 'Quay garage dispatch'); fight(['nq_sada', 'c2_boso', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p4:err:fight:' + (eF && eF.message)); }
   }
   function finishQuest() {
     setStg('done');
@@ -51977,7 +51992,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   }
   function introThenFight() {
     var lines = pv(VO.shutter);
-    function go() { startShutterFight(); }
+    function go() { whenFree(startShutterFight); } /* v6566-rc: bossEnt's done fires while the cine still holds W.dlg/W.cut, so busy() swallowed the fight and Masa looped his intro forever */
     try {
       if (typeof bossEnt === 'function') {
         if (MASA) W.bentS = { id: 'mb2_depot', s: MASA };
@@ -52378,6 +52393,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     return o;
   }
   function haseItems() {
+    if (root.FFF_HS && FFF_HS.learned && FFF_HS.learned()) return []; /* v6564-healstyle: medical stock went to the clinic after the Kampo lesson */
     var base = (root.FFF_S2P2 && FFF_S2P2.MENU && FFF_S2P2.MENU.length) ? FFF_S2P2.MENU.slice() : HASE_FALLBACK.slice();
     return base.map(function (it) { return decorateHase(it); });
   }
@@ -53002,6 +53018,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     return best;
   }
   function gardenPop() {
+    hookJobCycle();
     css();
     migrateGarden();
     (W.g50p || []).forEach(function (o) { if (o.el) o.el.remove(); });
@@ -53251,7 +53268,10 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     var r = W.ryo, kind = potKind(o);
     ev('world:garden:tap:' + o.p.id);
     maybeIntro(function () {
-      if (!kind) return;
+      if (!kind) {
+        if ((potSt(o.p.id).st || '') === 'planted') plantedHint();
+        return;
+      }
       var bs = bestStand(o); o.sx = bs[0]; o.sy = bs[1];
       if (Math.hypot(r.x - o.sx, r.y - o.sy) <= G.NEAR2) { doPot(o, kind); return; }
       /* v6563: the 'Garden' spot box covers every pot stand, so a plain walk
@@ -53505,7 +53525,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
           HERB.leaf.w = 'Buy seeds from Dr. Tsukikage, plant them in her pots, and pick a leaf after the next main or side quest.';
         }
         if (HERB.ginger) {
-          HERB.ginger.w = 'Ginger grows wild at the water\'s edge: canal flower beds, the flower boat at the east pier, and other waterfront sprigs. Endō\'s Yard map marks the live spots for one cycle.';
+          HERB.ginger.w = 'Ginger grows wild at the water\'s edge: canal flower beds, the flower boat at the east pier, and other waterfront sprigs. Some ginger comes back every two streets you take. Endō\'s Yard map marks the live spots.';
         }
       }
       if (typeof C2_HERB_NOTE !== 'undefined') {
@@ -53529,6 +53549,98 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   }
 
   /* ---------- wrap world hooks ---------- */
+  G.TEND_HINT = 'Dr. Tsukikage is tending them. They\'ll be ready after you finish a job.';
+  G.WILD_HINT = 'Some ginger comes back every two streets you take.';
+  G.WILD_HINT_JOB = G.WILD_HINT;
+  G.WILD_HINT_SEAL = G.WILD_HINT;
+  G.HB_IDS = ['hb_p1', 'hb_p2', 'hb_p3', 'hb_p4', 'hb_p5', 'hb_p6', 'hb_p7', 'hb_p8', 'hb_p9'];
+  function wildHintLine() { return G.WILD_HINT; }
+  /* sun1 (GGD-167): Ch1/Ch2 block #wtoast unless it is on the keep list, so these two hints
+   * never showed. Ryo says them in the comment bubble instead (same pattern as "It's empty."). */
+  G.TEND_SAY = 'Doc\u2019s tending these. They\u2019ll be ready after we finish a job.';
+  G.WILD_SAY = 'Some ginger comes back every two streets we take.';
+  function say(line, fallback) {
+    try {
+      if (typeof comment === 'function') { comment([['ryo', line, { mood: 'neutral' }]]); return; }
+      if (typeof toast === 'function') toast(fallback);
+    } catch (e) {}
+  }
+  function plantedHint() {
+    say(G.TEND_SAY, G.TEND_HINT);
+    ev('world:garden:tendhint');
+  }
+  function wildHint() {
+    var S = S0();
+    if (S && S.e && S.e.wildHint) return;
+    if (S && S.e) S.e.wildHint = 1;
+    try { if (typeof save === 'function') save(); } catch (eS) {}
+    say(G.WILD_SAY, wildHintLine());
+    ev('world:garden:wildhint');
+  }
+  /* v6568-herbgrow (Erik t788/t789): wild ginger, not pot bloom. Count each street
+   * takeover from the existing turf-sting / seal events (one credit per block, and
+   * Gōda's seal + the nw+kissa sting share a credit). After every two, refill one
+   * alternating half of the 9 sprigs (5 then 4). Opening the chapter already has
+   * all 9 up; finishing the Kampo lesson does not grant a new batch. */
+  function halfIds(h) { return (G.HB_IDS || []).slice(h ? 5 : 0, h ? 9 : 5); }
+  function streetId(k) {
+    k = String(k || '');
+    if (k === 'world:nq:sting:done') return '';
+    var m = k.match(/^world:nq:sting:(.+)$/);
+    if (m) {
+      var keys = m[1];
+      if (keys === 'nw+kissa' || keys === 'kissa+nw' || keys === 'nw' || keys === 'kissa') return 'seal_sento';
+      return 'sting:' + keys;
+    }
+    m = k.match(/^world:c2:seal:([a-z]+)/);
+    return m ? 'seal_' + m[1] : '';
+  }
+  function refillHalf(h) {
+    var S = cyc(), n = 0;
+    S.hb = S.hb && typeof S.hb === 'object' ? S.hb : {};
+    halfIds(h).forEach(function (id) {
+      if (S.hb[id]) { delete S.hb[id]; n++; }
+    });
+    return n;
+  }
+  function noteStreet(why) {
+    var id = why && String(why).indexOf('world:') === 0 ? streetId(why) : String(why || '');
+    if (!id) return 0;
+    var S = cyc();
+    S.hbTook = S.hbTook && typeof S.hbTook === 'object' ? S.hbTook : {};
+    if (S.hbTook[id]) return 0;
+    S.hbTook[id] = 1;
+    S.hbTake = (S.hbTake | 0) + 1;
+    var n = 0;
+    if (S.hbTake % 2 === 0) {
+      n = refillHalf(S.hbHalf | 0);
+      S.hbHalf = (S.hbHalf | 0) ^ 1;
+    }
+    try { if (typeof save === 'function') save(); } catch (eS) {}
+    try { if (typeof c2Room === 'function' && c2Room() === 'town' && typeof g5HerbsPop === 'function') g5HerbsPop(); } catch (eP) {}
+    ev('world:garden:street:' + id + ':' + (S.hbTake | 0) + ':' + n);
+    return n;
+  }
+  function hookJobCycle() {
+    if (G.evWrap) return true;
+    var UI = root.FFF_UI;
+    if (!UI || typeof UI.ev !== 'function') return false;
+    var ev0 = UI.ev;
+    UI.ev = function (k) {
+      var r = ev0.apply(this, arguments);
+      try {
+        if (/^world:(c2|13t|13u|nq|s2|s2p[2-6]):quest:done/.test(String(k || '')) && typeof c2RefreshCycle === 'function') {
+          c2RefreshCycle(k);
+        }
+        if (streetId(k)) noteStreet(k);
+        if (String(k || '').indexOf('world:c2:herb:pick:') === 0 && (W.g5h || []).length === 0) wildHint();
+      } catch (eE) {}
+      return r;
+    };
+    G.evWrap = 1;
+    return true;
+  }
+
   function wrapWorld() {
     if (G.world) return; G.world = 1;
     if (typeof c2PopD === 'function') {
@@ -53542,12 +53654,29 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
         try {
           if (!(why && String(why).indexOf('wake') === 0)) {
             bloomPots();
+            try { if (typeof save === 'function') save(); } catch (eS) {}
             var S = cyc();
             if (S.yardMap && S.yardMap.cyc !== (S.cyc | 0)) { /* expired on the new cycle */ }
             gardenPop();
             yardMark();
           }
         } catch (e) {}
+        return r;
+      };
+    }
+    /* v6568-herbgrow (Erik t780): the world's ev() lives in the world IIFE and
+     * forwards to FFF_UI.ev; window.ev is not that function. Hook the bus itself
+     * so c2lDone and the Nails/S2 qClose events actually refresh the cycle. */
+    hookJobCycle();
+    if (typeof g5HerbTick === 'function' && !G.herbTickWrap) {
+      G.herbTickWrap = 1;
+      var tick0 = g5HerbTick;
+      g5HerbTick = function () {
+        var before = (W.g5h || []).length;
+        var r = tick0.apply(this, arguments);
+        try {
+          if (before && (W.g5h || []).length === 0) wildHint();
+        } catch (eH) {}
         return r;
       };
     }
@@ -53637,6 +53766,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     patchCopy();
     wrapMugShop();
     wrapWorld();
+    hookJobCycle();
     wrapEatg();
     wrapGrade();
     wrapFightStart();
@@ -53660,6 +53790,13 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     migrate: migrateGarden,
     intro: maybeIntro,
     introDone: introDone,
+    plantedHint: plantedHint,
+    wildHint: wildHint,
+    wildHintLine: wildHintLine,
+    halfIds: halfIds,
+    streetId: streetId,
+    refillHalf: refillHalf,
+    noteStreet: noteStreet,
     yardActive: yardActive,
     yardMark: yardMark,
     buyYardMap: buyYardMap,
@@ -53881,7 +54018,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
         if (k && typeof k === 'string') {
           if (k.indexOf('world:s2m:buy:j6_') === 0) P6._ate = 1;
           if (k.indexOf('world:s2m:buy:j6_ramen:') === 0 && /:0$/.test(k) && (J().freeBowls | 0) > 0) { J().freeBowls = (J().freeBowls | 0) - 1; sv(); }
-          else if (k === 'world:shop:close' && afterMeal && P6._ate) { var f = afterMeal; afterMeal = null; P6._ate = 0; setTimeout(function () { whenFree(f); }, 400); }
+          else if (k === 'world:shop:close' && afterMeal) { /* v6566-rc: was '&& P6._ate'; at full HP and SP every bowl/tea reads 'HP full'/'SP full', so a healthy player could never buy and the Ramen (and Izakaya tip) beat never fired. Closing the menu at the counter now counts. */ var f = afterMeal; afterMeal = null; P6._ate = 0; setTimeout(function () { whenFree(f); }, 400); }
           if (P6.onEv) P6.onEv(k);
         }
       } catch (e) {}
@@ -54011,6 +54148,13 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   P6.s2Tgt = s2Tgt;
   if (typeof c2LocksT === 'function') { var lt0 = c2LocksT; c2LocksT = function () { try { var t = s2Tgt(); if (t) return t; } catch (eL) {} return lt0.apply(this, arguments); }; }
   if (typeof c2QT === 'function') { var qt0 = c2QT; c2QT = function () { try { var t = s2Tgt(); if (t) return t; } catch (eQ) {} return qt0.apply(this, arguments); }; }
+  /* v6566-rc (restored GGD-173; kept after 22e57cc's own P5/P6 hooks, this covers Night Runs/lookout/garage): the S2 phase quests (Night Runs .. Jin) open as the active quest (qOpen sets S.qa), but only Wagashi Row hooked c2QT; the rest fell
+   * through to c2QT's last-resort 'Clinic' pin (Night Runs pointed at the clinic door). When that fallback fires for one of them, use the
+   * phase's own target (the same one Four Corners shows). */
+  if (typeof c2QT === 'function') { var qtS2 = c2QT; c2QT = function () { var r = qtS2.apply(this, arguments);
+    try { var s = c2S(), M = { cq2_s2_runs: root.FFF_S2P2, cq2_s2_boat: root.FFF_S2P3, cq2_s2_gar: root.FFF_S2P4, cq2_s2_depot: root.FFF_S2P5, cq2_s2_jin: P6 }, PM = s && M[s.qa];
+      if (PM && typeof PM.s2Tgt === 'function' && r && r.lab === 'Clinic') { var t = PM.s2Tgt(); if (t && t.x != null) { var rm = t.room || 'town'; return { qid: s.qa, kind: 'main', lab: t.lab, x: t.x, y: t.y, dg: 'c2', c2: rm, rooms: rm !== 'town' ? [rm] : [], loc: t.loc || r.loc, n: r.n }; } } } catch (eQ) {}
+    return r; }; }
 
   function chainRepair() {
     if (!p6Enter()) return;
@@ -54109,7 +54253,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   function vipLive() { return qOn() && stg() === 'ramen'; }
   function karaArrive() {
     var j = J();
-    whenFree(function () { if (room() !== 'kara') return; lockIn(1); talk(!j.kIn ? VO.karaIn : VO.karaIn2, function () { j.kIn = 1; sv(); lockIn(0); }); });
+    whenFree(function () { if (room() !== 'kara') return; lockIn(1); talk(!j.kIn ? VO.karaIn : VO.karaIn2, function () { j.kIn = 1; sv(); lockIn(0); b4Fire(); }); });
   }
   function vipArrive() {
     if (!vipLive()) return;
@@ -54446,7 +54590,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   P6.SURF.izak = 'wood';
   AMB.izak = { top: 'rgba(255,150,90,.28)', bot: 'rgba(60,24,20,.30)', rain: 0, motes: 8, steamN: 2, lamps: [[120, 120, '255,90,60', 60, 0.32, 'lantern'], [280, 120, '255,90,60', 60, 0.32, 'lantern']] };
   P6.OPEN.izak = function () { return true; };
-  VO.izIn = [['j6_ponta', 'Irasshai! Counter only. The tables are for my regulars and my regulars are dead.']];
+  VO.izIn = [['j6_ponta', 'Irasshai! Find a stool. The tables are for my regulars. Don\u2019t stare at them.']];
   VO.izIn2 = [['j6_ponta', 'Irasshai. Grill\u2019s hot.']];
   VO.izTip = V3([['j6_ponta', '\u2026You\u2019re the two from the hotel. The whole strip heard.']], {
     fierce: [['ryo', 'The envelope. You walk it to Jin.'], ['j6_ponta', 'Every Thursday. Since my wife passed and he paid the funeral.']],
@@ -54456,10 +54600,45 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     ['j6_ponta', 'Tell him the old tanuki says the funeral\u2019s paid off.']]);
   VO.izTags = [['', '<p class="dim">Paper tags on the wall: \u713c\u304d\u9ce5 \u00a56, \u5510\u63da\u3052 \u00a58, \u679d\u8c46 \u00a53, \u304a\u306b\u304e\u308a \u00a55. One old tag, crossed out: \u300c\u30c4\u30b1\u300d (on credit).</p>']];
   VO.izTanuki = [['', '<p class="dim">A clay tanuki in a straw hat holds a sake flask and an IOU. Someone rubbed its belly shiny.</p>']];
-  var I_CAST = { p: null };
-  function popIzak() { var k = room(); if (k !== 'izak') { if (I_CAST.p) { kill(I_CAST.p); I_CAST.p = null; } return; }
-    if (!I_CAST.p || !I_CAST.p.el || !I_CAST.p.el.parentNode) { I_CAST.p = npc('j6_ponta', 640, 214, Math.PI / 2); try { waddle(I_CAST.p, 0, Math.PI / 2); } catch (e) {} } }
-  P6.popIzak = popIzak; P6.I_CAST = I_CAST;
+  var I_CAST = { p: null, pat: {} };
+  /* v6.5.68 (Erik t774u): the bar was only Ponta. Seven regulars drink and talk in Izakaya Tanuki: three on the counter stools, four standing at the corners.
+   * They reuse the cast's own idle sheets (alias), so the breathing loop is waddle()'s own; they look at you when you pass, tap one to talk, and one of them
+   * barks now and then. All of it runs from the c2Frame wrapper below (no timers of its own). They stand clear of Order (640,430), Menu (1000,420), Look (240,800) and the door. */
+  var IZ_PAT = [
+    { id: 'izp_old', at: [300, 454], sf: 3, src: 'nq_books', nm: 'Old Regular', x: 300, y: 396, fa: -Math.PI / 2, look: 120, bark: ['Same stool since \u201994.', 'Ponta. One more.'],
+      talk: [['izp_old', 'Thirty years on this stool. Ponta\u2019s tare hasn\u2019t changed. Neither have I.'], ['izp_old', 'Order the yakitori, kid. It\u2019s the only honest thing on this strip.']] },
+    { id: 'izp_dock', at: [430, 454], sf: 3, src: 'npc_fence', nm: 'Dock Hand', x: 430, y: 396, fa: -Math.PI / 2, look: 120, bark: ['Long shift. Longer night.'],
+      talk: [['izp_dock', 'Twelve hours on the canal barges. This beer is my whole paycheck\u2019s worth of reasons.']] },
+    { id: 'izp_sal', at: [860, 454], sf: 3, src: 'nq_drug', nm: 'Salaryman', x: 860, y: 396, fa: -Math.PI / 2, look: 120, bark: ['Don\u2019t tell my boss.', 'I\u2019m \u201cin a meeting.\u201d'],
+      talk: [['izp_sal', 'Third round. Officially I\u2019m in a very long meeting.']] },
+    { id: 'izp_gray', at: [272, 560], sf: 1, src: 'c2_gray', nm: 'Quiet Drinker', x: 205, y: 556, fa: 0.5, look: 110, bark: ['\u2026Quiet night. Good.'],
+      talk: [['izp_gray', 'I come here for the quiet. You are not quiet.'], ['izp_gray', '\u2026Sit. Eat. Leave the grill alone.']] },
+    { id: 'izp_fish', at: [1020, 556], sf: 2, src: 'npc3_fish', nm: 'Fishmonger', x: 1075, y: 548, fa: 2.7, look: 120, bark: ['He crossed out my tab. Don\u2019t ask.'],
+      talk: [['izp_fish', 'See the crossed-out tag on the wall? That was mine. Ponta forgave it.'], ['izp_fish', 'Do NOT thank him. He hates that.']] },
+    { id: 'izp_net', at: [150, 528], sf: 3, src: 'npc3_net', nm: 'Net Mender', x: 150, y: 470, fa: 0.35, look: 110, bark: ['Ten kilos of mackerel. Ten.'],
+      talk: [['izp_net', 'Mended nets all day. My hands still think they are knotting. Watch.'], ['izp_net', '…See? Perfect knot. In a napkin.']] },
+    { id: 'izp_hat', at: [1135, 558], sf: 3, src: 'mb2_depot', nm: 'Site Worker', x: 1135, y: 500, fa: 2.4, look: 120, bark: ['Kanpai!', 'Site closed early!'],
+      talk: [['izp_hat', 'Site closed early. First round\u2019s on the foreman. He doesn\u2019t know yet.']] }
+  ];
+  var IZ_B = { t: 5, last: null, ok: false };
+  function izFace(sp, x, y) { waddle(sp, 0, Math.atan2(y - sp.y, x - sp.x)); }
+  function izAlias() { if (IZ_B.ok) return; IZ_PAT.forEach(function (d) { try { alias(d.id, d.src, (typeof C2K !== 'undefined' && C2K[d.src]) || 1.12, d.nm); } catch (eA) { ev('world:s2p6:err:izalias:' + d.id); } });
+IZ_B.ok = true; }
+  /* tapping a patron = tapping his spot: Ryo walks up to the standing point and the regular talks (spots, like every other talk in the rooms) */
+  try { var IZD = INT.c2_j6_izak; IZ_PAT.forEach(function (d) { IZD.spots.push({ id: d.id, r: [d.x - 34, d.y - 112, d.x + 34, d.y + 8], at: d.at, face: d.sf });
+    ACT[d.id] = function () { if (busy()) return true; var sp = I_CAST.pat[d.id]; lockIn(1); try { if (sp) izFace(sp, ryoSprite().x, ryoSprite().y); } catch (eF) {} talk(d.talk, function () { lockIn(0); }); return true; }; }); } catch (eS) { ev('world:s2p6:err:izspots:' + (eS && eS.message)); }
+  function popIzak() { var k = room(); if (k !== 'izak') { if (I_CAST.p) { kill(I_CAST.p); I_CAST.p = null; } for (var q in I_CAST.pat) { kill(I_CAST.pat[q]); } I_CAST.pat = {}; return; }
+    if (!I_CAST.p || !I_CAST.p.el || !I_CAST.p.el.parentNode) { I_CAST.p = npc('j6_ponta', 640, 214, Math.PI / 2); try { waddle(I_CAST.p, 0, Math.PI / 2); } catch (e) {} }
+    try { izAlias(); IZ_PAT.forEach(function (d) { var c = I_CAST.pat[d.id]; if (c && c.el && c.el.parentNode) return; var sp = npc(d.id, d.x, d.y, d.fa); sp.izp = d; sp.izLk = 0; I_CAST.pat[d.id] = sp; try { waddle(sp, 0, d.fa); } catch (eW) {} }); } catch (eP) { ev('world:s2p6:err:izpat:' + (eP && eP.message)); } }
+  /* rides the c2Frame wrapper: patrons glance at you when you pass (and go back to the counter after), and one barks every 7-13 s when you are close */
+  function izTick(dt) { if (room() !== 'izak') return; var ry = ryoSprite(), n = 0, near = null, nd = 230;
+    IZ_PAT.forEach(function (d) { var sp = I_CAST.pat[d.id]; if (!sp || !sp.el || !sp.el.parentNode) return; var dd = Math.hypot(ry.x - sp.x, ry.y - sp.y), nr = dd < d.look && !W.cut;
+      if (nr && !sp.izLk) { sp.izLk = 1; try { izFace(sp, ry.x, ry.y); } catch (e1) {} } else if (!nr && sp.izLk) { sp.izLk = 0; try { waddle(sp, 0, d.fa); } catch (e2) {} }
+      if (dd < nd && d.id !== IZ_B.last) { nd = dd; near = sp; } });
+    IZ_B.t -= dt; if (IZ_B.t > 0) return; if (W.cut || W.dlg || W.busy || W.paused || !near) { IZ_B.t = 1.2; return; }
+    var d2 = near.izp, t = d2.bark[Math.floor(Math.random() * d2.bark.length)], b = document.createElement('div'); b.className = 'wsay'; b.innerHTML = '<span>' + nobr(t) + '</span>';
+    b.style.left = near.x + 'px'; b.style.top = (near.y - SPH * 1.12 - 8) + 'px'; layer.parentNode.appendChild(b); setTimeout(function () { b.remove(); }, 2200); IZ_B.last = d2.id; IZ_B.t = 7 + Math.random() * 6; ev('world:s2p6:izbark:' + d2.id); }
+  P6.popIzak = popIzak; P6.I_CAST = I_CAST; P6.IZ_PAT = IZ_PAT; P6.izTick = izTick;
   function izTipLive() { return qOn() && stg() === 'club'; }
   function izArrive() { var j = J(); whenFree(function () { if (room() !== 'izak') return; lockIn(1); talk(!j.izIn ? VO.izIn : VO.izIn2, function () { j.izIn = 1; sv(); lockIn(0); }); }); }
   function izTip() { if (room() !== 'izak' || !izTipLive()) return; lockIn(1); talk(pv(VO.izTip), function () { lockIn(0); setStg('izak'); qStep(5); sv(); toastS('Journal: Neon Game Center. Find Jin on the floor.'); }); }
@@ -54801,7 +54980,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   var lastK = null;
   if (typeof c2Frame === 'function') {
     var fr0 = c2Frame;
-    c2Frame = function (dt) { fr0.apply(this, arguments); try { if (on() && p6Enter()) { var k = room(); if (k !== lastK) { lastK = k; chainRepair(); popAll(); paintRoom(); } } } catch (e) { if (!P6.ferr) { P6.ferr = 1; ev('world:s2p6:err:frame:' + (e && e.message)); } } };
+    c2Frame = function (dt) { fr0.apply(this, arguments); try { if (on() && p6Enter()) { var k = room(); if (k !== lastK) { lastK = k; chainRepair(); popAll(); paintRoom(); } if (k === 'izak') izTick(dt || 0.016); } } catch (e) { if (!P6.ferr) { P6.ferr = 1; ev('world:s2p6:err:frame:' + (e && e.message)); } } };
   }
   if (typeof c2Go === 'function') {
     var goX = c2Go;
@@ -59857,7 +60036,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   if (typeof dgAfter === 'function') { var da0 = dgAfter; dgAfter = function (win, st) { var r = da0.apply(this, arguments);
       try { var c = st && st.ctx, S = c2S(), N = root.FFF_NQ; if (win && c && c.hpcPost && N && N.wingWon) { var ks = c.dgks || [c.dgk];
           if (ks.some(function (k) { return /^nq_u_/.test(k); }) && S.f.nq_u_0 && S.f.nq_u_1) N.wingWon('nq_u');
-          if (ks.some(function (k) { return /^nq_k_/.test(k); }) && S.f.nq_k_0 && S.f.nq_k_1) N.wingWon('nq_k'); } } catch (e) {}
+          /* sun1 GGD-155: Kaneda (nq_k_1) and his Hustler (nq_k_0) are separate posts here. The corridor's won line is Kaneda's own
+           * ("…Boss carried this whole alley…"); it used to wait for both keys, so beating the Hustler last put Kaneda's defeat line on
+           * his minion. Ask for it right after Kaneda's own fight; NQ.wingWon plays it once and only once he is down. */
+          if (ks.indexOf('nq_k_1') >= 0 && S.f.nq_k_1) N.wingWon('nq_k'); } } catch (e) {}
       return r; }; }
   /* ---- sight ---- */
   function inCone(f) { var r = W.ryo, s = f.s; if (!r || !s) return false; return Math.abs(angDf(Math.atan2(r.y - s.y, r.x - s.x), f.skLook)) <= sight(f).a; }
@@ -60337,6 +60519,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var RW = 1280, RH = 900;
   var DOOR = { r: [1380, 2500, 1480, 2610], at: [1430, 2640], to: 'laundry', out: [1430, 2650] };
   LN.DOOR = DOOR;
+  LN.DOOR_FOOT = 2600; /* sun1 GGD-164: the façade's foot line; the sidewalk (walkable) starts at y 2610 */
   var id = 'c2_nq_laundry'; C2R.laundry = id;
   INT[id] = { id: id, n: 'Coin Laundry', w: RW, h: RH, src: 'world/nq_laundry.paint', tiles: 1, cell: 15, dg: 'c2', c2: 'laundry', deep: 1, safe: 1, mus: 'c2night', nq: 1, ln: 1,
     open: [[90, 250, 1190, 850], [580, 850, 700, 900]], 'in': [640, 820, 3], back: [640, 820, 3],
@@ -60470,7 +60653,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* door overlay on the laundry front: glass doors with a noren when open, a closed placard before */
   var DCV = {};
   function placeDoor() {
-    var host = document.getElementById('wimap'), el = document.getElementById('lnDoor');
+    /* sun1 GGD-164: the door sat in #wimap at z 2700, which is above the whole sprite layer (#wisp is its own stacking
+     * context at z 2), so Ryo standing on the sidewalk under it vanished behind the glass. It belongs to the building:
+     * same layer as the walkers and the other façade props, sorted by the wall's foot line (y 2600; the walkable lip starts at 2610). */
+    var host = document.getElementById('wisp') || document.getElementById('wimap'), el = document.getElementById('lnDoor');
     if (room() !== 'town' || !on() || !host) { if (el && el.parentNode) el.parentNode.removeChild(el); return; }
     var k = isOpen() ? 'open' : 'shut';
     if (el && el.dataset.k === k && el.parentNode === host) return;
@@ -60483,7 +60669,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       else { g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(26, 30); g.lineTo(38, 18); g.lineTo(50, 30); g.stroke(); box(g, 16, 30, 44, 26, '#fdf8ea', 2, 2); jp(g, '\u6e96\u5099\u4e2d', 38, 39, 10, '#c0392b'); jp(g, 'CLOSED', 38, 50, 8, INK); }
       c.className = 'nqprop'; c.id = 'lnDoor'; c.dataset.k = k;
     }
-    var cv = DCV[k]; cv.style.cssText = 'position:absolute;left:1392px;top:2512px;width:76px;height:96px;pointer-events:none;z-index:' + (100 + 2600);
+    var cv = DCV[k]; cv.style.cssText = 'position:absolute;left:1392px;top:2512px;width:76px;height:96px;pointer-events:none;z-index:' + (100 + LN.DOOR_FOOT);
     host.appendChild(cv);
   }
   LN.placeDoor = placeDoor;

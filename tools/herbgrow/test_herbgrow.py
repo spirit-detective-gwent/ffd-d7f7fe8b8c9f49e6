@@ -225,6 +225,19 @@ async def main():
         ok('tapping a planted pot (or the tend helper) tells you they wait on a finished job',
            r and r.get('line') and 'finish a job' in r['line'] and (r.get('evs') or 'tending' in text.lower() or 'finish a job' in text), r)
 
+        # sun1 GGD-167: the Ch1/Ch2 toast backstop swallowed the hint; it must reach the screen (Ryo's bubble)
+        await pg.wait_for_timeout(300)
+        await ev(pg, "(function(){ W.dlg=false; W.busy=false; W.cut=false; FFF_S2GARDEN.plantedHint(); return 1; })()")
+        for _w in range(30):  # comments go through the pop queue and type out; give it up to ~6 s
+            await pg.wait_for_timeout(200)
+            if 'finish a job' in (await pg.evaluate("(document.getElementById('wcomment')||{}).textContent||''")): break
+        r = await ev(pg, """(function(){
+          var c=(document.getElementById('wcomment')||{}).textContent||'', t=(document.getElementById('wtoast')||{}).textContent||'';
+          var g=document.getElementById('game'), wc=document.getElementById('wcomment');
+          return {bubble:c, toast:t, dlg:W.dlg, cut:W.cut, scr:W.scr, game:g&&g.className, wc:wc&&wc.className, room:c2Room()}; })()""")
+        ok('tend hint is visible on screen (not eaten by the Ch2 toast backstop)',
+           r and ('finish a job' in (r.get('bubble') or '') or 'finish a job' in (r.get('toast') or '')), r)
+
         await ev(pg, ERIK)
         await go_room(pg, 'clinic')
         await ev(pg, "FFF_S2GARDEN.pop(); W.ryo.x=298; W.ryo.y=430; if(typeof place==='function')place(W.ryo,0); W.dlg=false; W.busy=false; 1")

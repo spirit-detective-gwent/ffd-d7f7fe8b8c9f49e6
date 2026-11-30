@@ -258,10 +258,10 @@
     var surf0 = c2Surf;
     c2Surf = function (x, y) { var k = c2Room(); if (k === 'mina') return 'stone'; if (k === 'mshop') return 'concrete'; return surf0.apply(this, arguments); };
   }
-  INT.c2_town.spots.push({ id: 's2_e_mshop', r: [4020, 3150, 4190, 3322], at: SHOP_DOOR.at, face: 3, lab: 'Enter' }); /* v6.5.66: the doors are on the building wall now; tap the shopfront (generous rect, no floating tag) */
+  INT.c2_town.spots.push({ id: 's2_e_mshop', r: [4020, 3150, 4190, 3322], at: SHOP_DOOR.at, face: 3, lab: 'Enter' }); /* v6.5.66: the doors are on the building wall now; tap the shopfront (generous rect, no floating tag), Ryo walks to the step and in */
   INT.c2_town.spots.push({ id: 's2_e_mina', r: [4396, 3150, 4566, 3322], at: LOB_DOOR.at, face: 3, lab: 'Enter' });
   INT.c2_town.spots.push({ id: 's2_p2_flip', r: [2320, 3110, 2400, 3210], at: [2360, 3190], face: 1, lab: 'Talk' });
-  if (typeof TRANS !== 'undefined') { TRANS.s2_e_mshop = 1; TRANS.s2_e_mina = 1; TRANS.s2_to_lobby = 1; TRANS.s2_to_shop = 1; }
+  if (typeof TRANS !== 'undefined') { TRANS.s2_to_lobby = 1; TRANS.s2_to_shop = 1; delete TRANS.s2_e_mshop; delete TRANS.s2_e_mina; } /* v6.5.66 (restored GGD-173): the shopfronts are tap targets (generous rects over the sidewalk), not walk-in doors, like udon/Machi in NQ */
   delete INT.c2_town.G;
   function roomOpen() { return on() && punkAfterSeal(); }
   P2.roomOpen = roomOpen; P2.SHOP_DOOR = SHOP_DOOR; P2.LOB_DOOR = LOB_DOOR;
@@ -408,7 +408,7 @@
   var RUNS = [
     { at: [3610, 3050], k: 's2_r0', lab: 'East canal bridge' },
     { at: [3610, 3480], k: 's2_r1', lab: 'East canal bridge' },
-    { at: [4100, 3490], k: 's2_r2', lab: 'SE street' }
+    { at: [4100, 3376], k: 's2_r2', lab: 'SE street' } /* v6.5.66: on the sidewalk in front of Hase Repair (3490 was the canal) */
   ];
   function s2Tgt() {
     if (!punkAfterSeal() || !wagaDone()) return null;

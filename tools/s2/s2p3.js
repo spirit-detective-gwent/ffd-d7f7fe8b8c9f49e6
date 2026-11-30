@@ -4,6 +4,10 @@
  * ran this). After a win the pin moves to the quay garage; no Phase 4 quest.
  * Path voice is new tables only. Wraps only; no new always-running loops.
  * Does not edit existing Fierce/Strategic Nails copy or S2 / S2P2 VO. */
+/* v6566-rc: Kaji (Funayado lookout) and Sada (quay garage) had no battle character, so newSide crashed on CH.nq_kaji inside the swirl and the world froze (W.on false). Register them on first fight as a Rider-built lieutenant with their own fig. */
+function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.chars ? root.ENGINE.chars() : null; if (!CH || CH[id]) return id; var base = CH.c2_boso || CH.c2_hustler || {};
+  CH[id] = Object.assign({}, base, { name: name, title: title, story: 1, hp: (base.hp || 40) + 6, art: (typeof IMG !== 'undefined' && IMG[id + '_fig']) ? id + '_fig' : base.art, fig: (typeof IMG !== 'undefined' && IMG[id + '_fig']) ? id + '_fig' : base.fig });
+  if (typeof NM !== 'undefined') NM[id] = name; ev('world:s2:ltfoe:' + id); } catch (e) { ev('world:s2:ltfoe:err:' + (e && e.message)); } return id; }
 (function () {
   try {
   if (typeof c2S !== 'function' || typeof C2W === 'undefined' || !C2W || typeof INT === 'undefined' || !INT.c2_town) {
@@ -144,7 +148,8 @@
   /* south-quay walkway, not the canal (the old 4100,3720 pin sat in the water) */
   var QUAY_AT = [4780, 3880];
   var GARAGE_AT = [4040, 3900];
-  var BOAT_DOOR = { r: [4780, 3480, 4880, 3600], at: BOAT_AT, to: 'boat', out: [BOAT_AT[0], BOAT_AT[1] + 24] };
+  /* v6566-rc: the boardwalk under the façade is not walkable below y 3600, so the rect now reaches the walkable lip (y 3664+) and 'at'/'out' sit on it; before, no player could ever step into the door */
+  var BOAT_DOOR = { r: [4780, 3480, 4880, 3690], at: [4830, 3680], to: 'boat', out: [4830, 3712] };
   var QUAY_SPOT = { r: [4680, 3800, 4920, 3960], at: QUAY_AT };
   var RW = 1280, RH = 900;
   function roomDef(k, n, extra) {
@@ -287,14 +292,14 @@
     fighting = 1;
     lockIn(0);
     var ctx = { dg: 'c2', dgk: 's2_lk_0', dgks: ['s2_lk_0', 's2_lk_1'], s2k: 's2_lk', s2: 1, s2lk: 1 };
-    try { fight(['nq_kaji', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p3:err:fight:' + (eF && eF.message)); }
+    try { s2LtFoe('nq_kaji', 'Kaji', 'Funayado lookout'); fight(['nq_kaji', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p3:err:fight:' + (eF && eF.message)); }
   }
   function startQuayFight() {
     if (fighting || busy()) return;
     fighting = 1;
     lockIn(0);
     var ctx = { dg: 'c2', dgk: 's2_qy_0', dgks: ['s2_qy_0', 's2_qy_1'], s2k: 's2_qy', s2: 1, s2qy: 1, freeOpen: 1 };
-    try { fight(['nq_kaji', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p3:err:fight:' + (eF && eF.message)); }
+    try { s2LtFoe('nq_kaji', 'Kaji', 'Funayado lookout'); fight(['nq_kaji', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p3:err:fight:' + (eF && eF.message)); }
   }
   function finishQuest() {
     setStg('done');
@@ -399,11 +404,14 @@
       try {
         if (on()) {
           if (a === 's2_e_boat') {
+            /* v6566-rc: nothing ever entered the lookout (act0 has no s2_e_boat case) */
+            if (!roomOpen()) return true;
+            c2Enter('boat');
             if (alreadyClear() && qOn() && stg() !== 'skip') {
               /* let them enter, then the empty room plays the skip */
               later(400, function () { if (room() === 'boat' && qOn()) playSkip(); });
             }
-            return act0.apply(this, arguments);
+            return true;
           }
           if (a === 's2_qy') { quayTalk(); return true; }
           if (a === 's2_talk_kaji') { insideTalk(); return true; }
