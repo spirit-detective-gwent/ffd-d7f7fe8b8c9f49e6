@@ -40,7 +40,7 @@ j21() { cd $W; run stealth $P tools/stealth/test_stealth.py; }
 j22() { cd $W; run crewpose $P tools/crewpose/test_crewpose.py; }
 j23() { cd $W; run test_cab $P tools/nursecab/test_cab.py $W $(fp); }
 j24() { cd $W; run hotelambush $P tools/hotelambush/test_hotelambush.py; }
-j25() { cd $W; run markers python3 /workspace/fff-testenv/ext/markers/check_markers.py $W/index.html; }
+j25() { cd $W; run markers python3 $W/tools/markers/check_markers.py $W/index.html; } # rewritten in sun2 (tools/markers)
 j26() { cd $W; run runup $P tools/runup/test_runup.py $W $(fp); }
 j27() { cd $W; run goukimap $P tools/goukimap/test_map.py $W $(fp); }
 j28() { cd $W; run floorwalk $P tools/floorwalk/test_floorwalk.py $W $(fp); }

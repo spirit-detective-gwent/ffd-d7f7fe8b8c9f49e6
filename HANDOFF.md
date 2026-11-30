@@ -98,7 +98,7 @@ Erik asked (2026-11-30) that every assistant working on this game run releases t
 - Outputs: always pass a log or shot dir under your own round folder. Without one, scripts write to `fff-testenv/out/`.
 - Smoke check after any path change: `tools/cleanup/smoke.sh <tree> <logdir>` runs hitko, slowmo, finhold, hh, challengers, winsound and test_kboy, about 25 minutes.
 - If an old script still names a deleted folder, run `tools/cleanup/repoint.py tools` to map it to fff-testenv.
-- Known gap: run_full j25 (`markers`) has no script. The only copies of `check_markers.py` were in v6567/v6568, which were deleted on 2026-11-30 before this cleanup. Rewrite it or drop j25.
+- run_full j25 (`markers`): `tools/markers/check_markers.py` (rewritten in sun2, 2026-11-30): every @@FFF block BEGIN/END once and in order, no overlap, hooks once, version anchors agree.
 
 **Safe to delete after each release (once it's live and Erik has seen the gallery)**
 1. First rebuild `fff-testenv/live` at the new live commit.
@@ -116,6 +116,19 @@ Erik asked (2026-11-30) that every assistant working on this game run releases t
 - Run heavy jobs one at a time (load gate 6) and look at `df` before starting them.
 
 ## Log (newest first)
+
+### 2026-11-30 — executor (Grok Bot) — v6.5.70 — unpublished (sun2-int)
+Integration build `sun2-int` off live 111a667. Bump to v6.5.70 (FFF_BUILD v6570, title .vtag, #ver) once, here.
+Merged (`--no-ff`, in this order):
+- `sun2-cleanup` 8752efc: test paths moved to fff-testenv, `tools/cleanup/{build_testenv.sh,smoke.sh,repoint.py}`, HANDOFF disk/folder section. Tools + HANDOFF only, no index.html change.
+- `sun2-p2battle` 1f9d12b (Erik t1064u–t1071u): painted2 Ryo + Aoi in battle. One `@@FFF_P2` block (tools/p2battle/inject.py, sources in tools/p2battle/src) in the battle scope.
+  - Standing back-view heroes (guard stance, 5 s idle relax, 150 ms snap-back, hurt, victory) replace the old player sprite in battle only (body.p2-live while a battle screen is up with Ryo or Aoi as the player; overworld and portraits untouched). Ryo scale 0.81, Aoi 0.77; foe aura stays behind the heroes.
+  - Board strikes (run-up, lunge, hit) for light cards (Ryo r_jab/r_crack/r_gcrack/r_meas or v<=2, Aoi v<=4) and repeat power cards; OTS close-up on the first power single of each turn, 2-hit cards / 2-card combos (double), 3+-hit cards / 3+-card combos (triple), and the lethal hit (finisher A, then the KO flash + last-kill freeze). Signature cards use the closest shared shot (card shot maps in cardanim/ots/painted2).
+  - Safety: every strike promise resolves and every hit is applied even on a hidden tab, a draw error or a missing canvas (watchdog dur+2 s); the strike clock waits on the game's pause hold (FFF_HELD); a tab already hidden uses the original animation. Kill switch `window.FFF_P2_OFF = 1`. No new always-running loop (the stand's rAF runs only while shown; controller = ev hook + one MutationObserver).
+  - Tests: `tools/p2battle/t_battle.py <tree> <outdir>` (all 47 Ryo/Aoi attack cards, combos, finisher KO, idle/snap-back, controller start/stop, hidden tab / pause / power first-vs-repeat checks, close-up fps).
+- j25 `markers` rewritten: `tools/markers/check_markers.py`; run_full j25 points at it.
+Re-ran staffroom(+hh), hotelroom, nursecart, enemyroles, slowmo and p2battle injectors after the merge: index.html byte-identical.
+Results: see tools/sun2int/PROGRESS.md (filled in as the suites finish).
 
 ### 2026-11-30 — executor (Grok Bot) — sun2-cleanup (no game change, unpublished) — disk cleanup after v6.5.69
 - Test scripts no longer read old version/job folders. They point at `/workspace/fff-testenv` (`live/` worktree @111a667, `ext/` copies of outside-repo harness code, `out/`, `work/`), done by `tools/cleanup/repoint.py` (671 refs in 283 files). The cardsets/redraw scripts use `$FFD` or their own repo instead of the deleted v6568.
