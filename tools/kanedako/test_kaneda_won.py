@@ -18,7 +18,8 @@ DLG = """()=>{var d=document.getElementById('wdlg');return d&&d.classList.contai
 KLINE = 'Boss carried this whole alley'
 async def one(p, order, how, tag):
     b, pg, errs = await S.boot(p, True)
-    await S.ev(pg, "(function(){try{c2Enter('sentoK')}catch(e){} return 1})()"); await pg.wait_for_timeout(2000); await S.skipall(pg, 4)
+    # a player in Goda's upstairs corridor has long since seen the one-time first-win banter (SAVE.sc.why)
+    await S.ev(pg, "(function(){SAVE.sc=SAVE.sc||{};SAVE.sc.why=1;try{save()}catch(e){};try{c2Enter('sentoK')}catch(e){} return 1})()"); await pg.wait_for_timeout(2000); await S.skipall(pg, 4)
     out = {}
     for key in order:
         await S.ev(pg, "W.dlg=false;W.busy=false;W.cut=false;W.dgFight=null;W.ambOn=0;W.ambT=0;1")
@@ -26,6 +27,7 @@ async def one(p, order, how, tag):
             r = await S.ev(pg, "(function(){var f=(FFF_HPC.posts||[]).find(function(f){return f.key==='%s'}); if(!f) return 'nopost'; var a=f.face||0; W.ryo.x=f.s.x-Math.cos(a)*50; W.ryo.y=f.s.y-Math.sin(a)*50; place(W.ryo,0); FFF_HPC.backHit(f); return f.id})()" % key)
         else:
             r = await S.ev(pg, "(function(){var f=(FFF_HPC.posts||[]).find(function(f){return f.key==='%s'}); if(!f) return 'nopost'; W.ryo.x=f.s.x; W.ryo.y=f.s.y+120; place(W.ryo,0); FFF_HPC.goFront(f); return f.id})()" % key)
+        i0 = await S.mark(pg)
         if not await S.to_play(pg, 25000): out[key] = {'err': 'no fight', 'r': r}; continue
         await S.ev(pg, "(function(){var b=FFF_UI.ST.b;(b.grp||[]).forEach(function(s){if(s!==b.s[1])s.hp=0});return 1})()")
         await S.ev(pg, S.PLAY + "(%s)" % json.dumps({'hp': 2, 'v': 8}))
@@ -43,7 +45,9 @@ async def one(p, order, how, tag):
                 if not lines or lines[-1] != t: lines.append(t)
                 await pg.touchscreen.tap(195, 700)
             elif lines and _ > 40: break
-        out[key] = {'id': r, 'lines': lines, 'kaneda_line': any(KLINE in x for x in lines)}
+        if SHOTS and not shot: await pg.screenshot(path=str(SHOTS / f'{tag}_after_{key}.png'))  # back on the map, nobody talking
+        evs = [x for x in S.names(await S.since(pg, i0)) if 'kwon' in x or 'won:nq' in x or 'hpc:fight' in x or 'vc:leave' in x]
+        out[key] = {'id': r, 'lines': lines, 'kaneda_line': any(KLINE in x for x in lines), 'evs': evs}
     out['flags'] = await S.ev(pg, "(function(){var s=c2S();return [s.f.nq_k_0,s.f.nq_k_1,(s.e.nqW||{}).kWon||0]})()")
     out['errs'] = errs
     await b.close()
