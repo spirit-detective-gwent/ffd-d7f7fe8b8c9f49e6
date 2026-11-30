@@ -375,7 +375,10 @@ async def main():
         cc = await J(pg, "JSON.stringify({on:!!document.querySelector('#wpause .hh-c.on'), lk:document.querySelectorAll('#wpause .hh-c.lk').length})"); ok('cheat pocket: DOUBLE SHOT card on + 3 locked', cc['on'] and cc['lk'] == 3, cc)
         await J(pg, "phClose();1"); await pg.wait_for_timeout(300)
         # DOUBLE SHOT loads on start and fires an early SUPER once (bar 30%+, SPECIAL / B), not the old twin-fire held-B or the A+B chord
-        await J(pg, "FFF_HH.practice();1"); await pg.wait_for_timeout(5200)
+        await J(pg, "FFF_HH.practice();1"); await pg.wait_for_timeout(3000)
+        for _ in range(60):  # sun1-kboy: the boot is 0.5 s longer (ping on the landing); wait for the fight phase, not a fixed time
+            if await J(pg, "FFF_HH.cur()&&FFF_HH.cur().st()==='play'&&FFF_HH.cur().G.phase()==='fight'"): break
+            await pg.wait_for_timeout(100)
         dq = await J(pg, "JSON.stringify({dbl:FFF_HH.cur().cfg.dbl, pd:FFF_HH.cur().G._pe()[0].dbl})")
         ok('cheat loads on start (player DOUBLE SHOT)', 'p' in dq['dbl'] and dq['pd'], dq)
         await J(pg, "(function(){var G=FFF_HH.cur().G,pe=G._pe();pe[0].x=60;pe[1].x=320;pe[1].aiT=99;pe[1].want={};pe[0].st='idle';pe[0].mv=null;pe[0].meter=55;pe[0].dsUsed=0;return 1})()")
