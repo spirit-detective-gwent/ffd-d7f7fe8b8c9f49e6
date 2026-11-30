@@ -50,3 +50,9 @@ Scratch: /workspace/v6568/review_studentpics/work (ref/, raw/).
 
 ## Suite results (logs /workspace/sun1/logs/full, heat /workspace/sun1/logs/heat)
 - 00:32 ET: 66 jobs done so far; failing: kampogoons (FFF_BUILD unbumped, expected), audit (killed by me: it writes into /workspace/v6567/audit/int6568, re-run under its own tag), rcfix 28/31 (int 20/29), t_hotel (harness calls removed j6_rest_kh, same on int)
+- 01:25 ET triage:
+  - rcfix 28/31 (int/live run 20/29): GGD-173 fixed 6 (balanced Flip pin, lookout entry, Kaji/Sada swirl crash, Masa shutter fight, ramen at full HP). Remaining 3 are pre-existing and identical on int: 2x "Night Runs journal target is Flip" get 'Ramen' because the v6564-jin harness boots with the depot done and Jin open, then re-opens Night Runs (not a real save state); 22e57cc's P6 c2QT hook returns Jin's pin first. 1x phase room canvases follow you (paintRoom-always, held for GGD-166). Not regressions.
+  - t_hotel: /workspace/v6564-jin/t_hotel.py calls FFF_S2P6.ACT.j6_rest_kh, removed on purpose in v6.5.68 hotelroom (Erik t781u: rent at Ms. Kanda's desk). Same failure on int. Harness is another job's dir; left as is.
+  - kampogoons 92/93: FFF_BUILD unbumped (expected, no bump in this build; int failed the same way).
+  - hotelambush try1 rc=124 f=6: door/max only, a stray tap opened the Menu during Kaneda's line under load 6+ (weak/normal/strong pass). Re-run on a quiet box queued for bugfix + live.
+  - audit: killed my first run (tag int6568 wrote 3 shots into /workspace/v6567/audit/int6568: shopsW.png, apts.png, udon_1090_tap.png). Re-run as tag sun1bug / sun1live.
