@@ -158,7 +158,7 @@ footer{font-size:10px;color:#778;margin-top:auto;padding:8px;text-align:center}
 .foe-aoi .foe.gather .ring,.me-aoi .me.gather .ring{background:radial-gradient(closest-side,rgba(200,255,255,.9),rgba(53,230,255,.3) 60%,transparent)}
 @keyframes gring{to{transform:scale(1.35);opacity:.7}}
 .fighter.ko .fbody{animation:ko 1.2s forwards}
-@keyframes ko{20%{transform:translateX(-6px);filter:brightness(3)}100%{transform:translateY(8px) rotate(4deg);filter:grayscale(1) brightness(.6)}}
+@keyframes ko{20%{transform:translateX(-6px)}100%{transform:translateY(8px) rotate(4deg);filter:grayscale(1) brightness(.6)}}
 .gchip{position:relative;width:22px;height:24px;flex:0 0 22px;display:none;color:#9fd0ff}
 .gchip.on{display:block;animation:pop .25s ease-out}
 .gchip svg{width:22px;height:24px;filter:drop-shadow(0 0 4px rgba(120,190,255,.8));fill:rgba(60,120,200,.9);stroke:#cfe8ff;stroke-width:1.5}
@@ -7264,7 +7264,7 @@ function drawFigs(ts) {
       if (f.hurtLock) { if ((f.poseT || 0) < 0.35) f.poseT = 0.35; } /* hold the hurt sheet from first contact until the existing damage frame */
       else if (f.hit > (f._ph || 0) && f.hit >= 0.9) f.poseT = recoilTune(f.key).pose; /* the red flash still dies with f.hit; the painted pose stays through recovery */
       f._ph = f.hit; if (f.poseT > 0 && !f.hurtLock) f.poseT -= dtF;
-      var shake = f.hit > 0 ? (Math.random() - 0.5) * 6 * f.hit : 0; f.hit = Math.max(0, f.hit - 0.03);
+      var shake = f.hit > 0 ? (Math.random() - 0.5) * 6 * f.hit : 0; f.hit = hitDecay(f, dtF);
       var hurtIm = f.poseT > 0 ? poseSheet(f.key, 'hurt') : null, hurtOn = !!(hurtIm && hurtIm.complete && hurtIm.naturalWidth);
       var ho = f.hold; if (ho && CI.ok(ho.im)) { aA = 1; var hk = h / ho.clip.sh; x.save(); if (ho.mirror) { x.translate(W, 0); x.scale(-1, 1); } // v4.13.1 field finisher: a held board-clip frame
         x.drawImage(ho.im, ho.fi * ho.clip.w, 0, ho.clip.w, ho.clip.h, W / 2 - ho.clip.cx * hk + shake, H - ho.clip.feet * hk, ho.clip.w * hk, ho.clip.h * hk); x.restore(); }
@@ -7293,8 +7293,8 @@ function drawFigs(ts) {
         else if (aA >= 0.5 && an && an.id === 'ryo_back') { var clb = an.clip, ttb = Math.min(at, clb.dur - 0.001), fib = 0; while (fib + 1 < clb.frames.length && clb._t[fib + 1] <= ttb) fib++; var hb = backHand(fib); if (hb) { var kkb = h / clb.sh, fxb = W / 2 + shake + (hb[0] - clb.cx) * kkb, fyb = H + (hb[1] - clb.feet) * kkb; trackHandFire(f, fxb, fyb, h / 220, an.id, fib); f.fl++; if (!burnHand(x, f, fxb, fyb, h, fireMix(ttb, clb.dur), BACK_ANGLE[fib] || 0, 1)) fistFlame(x, fxb, fyb, fr, t, 0, 1); } }
         var PI0 = FIST_PTS[f.key], bw = im.naturalWidth || src.naturalWidth, bh = im.naturalHeight || src.naturalHeight; if (PI0 && aA < 0.5) for (var hj = 0; hj < nH; hj++, f.fl++) { var fx0 = x0 + PI0[hj][0] * w / bw + shake, fy0 = y0 + (bob || 0) + PI0[hj][1] * h / bh; if (!burnHand(x, f, fx0, fy0, h, { a: 0, b: 1, p: 0 }, 0, 1)) fistFlame(x, fx0, fy0, fr, t, hj, 1); }
       }
-      if (f.hit > 0) { x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(255,40,40,' + f.hit * 0.6 + ')'; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'source-over'; }
-      if (f.pw > 0) { x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(255,255,255,' + f.pw * 0.85 + ')'; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'source-over'; f.pw = Math.max(0, f.pw - 0.2); } /* v6.5.59: white hit flash (close-up) */
+      if (f.hit > 0 && ST.set.flash !== 'low') { x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(255,40,40,' + redA(f.hit) + ')'; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'source-over'; }
+      if (f.pw > 0) { x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(255,255,255,' + f.pw * 0.85 + ')'; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'source-over'; f.pw = f.pw1 ? 0 : Math.max(0, f.pw - 0.2); f.pw1 = 0; } /* v6.5.59: white hit flash (close-up) */
     }
     x.globalCompositeOperation = 'lighter';
     if ((!pc || f.glow > 0.2) && !sparQuiet) f.parts.forEach(function (p) { /* PC idle has no spark field; those dashes crossed the hip line. A Ryo vs Aoi spar draws neither glow. */
@@ -7644,6 +7644,28 @@ function buildBoard() {
 }
 function sideEl(si) { return si === 0 ? $('#fP') : $('#fE'); }
 function figOf(si) { return si === 0 ? ST.figP : ST.figE; }
+/* sun1-hitko (Erik t1023u): the red hit tint fades on game time scaled by the slow-mo rate (~0.5 s at 1x, fast drop then a soft tail;
+ * a near-freeze holds it). A killing blow is decided at contact: one white frame, the red, a 100 ms hit-stop and the heavy shake, and the
+ * red then holds low (koHold) with the hurt pose locked until the KO handler releases it, so the hit flows into the KO with no second red.
+ * Plain hits get the white frame and a 60 ms hit-stop. Reduced flash: no white frame and no red tint. */
+var RED_S = 0.5, RED_HOLD = 0.6, KO_HOLD_MAX = 4500;
+function hitRate() { try { var S = root.FFF_SM; return S && S.rate && !root.FFF_SM_OFF ? Math.max(0, S.rate()) : 1; } catch (e) { return 1; } }
+function hitDecay(f, dt) { var h = f.hit || 0; if (h <= 0) return 0; if (f.koHold && performance.now() - (f.koT || 0) > KO_HOLD_MAX) f.koHold = 0;
+  var n = h - dt * hitRate() / RED_S; if (f.koHold) n = h > RED_HOLD ? Math.max(RED_HOLD, n) : h; return Math.max(0, n); }
+function redA(h) { return 0.6 * Math.pow(Math.min(1, h), 1.7); }
+function hitStopMs(ms) { if (!ms || ST.frz || ST.ff || (ST.set && ST.set.fast)) return; var g = $('#game'); if (!g) return;
+  /* three frames first: the white frame, then the red one, which the freeze holds */
+  requestAnimationFrame(function () { requestAnimationFrame(function () { requestAnimationFrame(function () { if (ST.frz || ST.ff || !g) return;
+    ST.frz = true; ST._hko = 1; g.classList.add('hitstop'); ev('hitko:stop:' + ms);
+    setTimeout(function () { if (!ST._hko) return; ST._hko = 0; ST.frz = false; g.classList.remove('hitstop'); }, ms); }); }); }); }
+function bigShake() { if (ST.set.shake === 'off') return; var st = $('#stage'); if (!st) return; ST._shk2 = performance.now(); st.classList.remove('shake', 'shake2'); void st.offsetWidth; st.classList.add('shake2'); setTimeout(function () { st.classList.remove('shake2'); }, 560); }
+function hitPop(si, ko) { var f = figOf(si); if (!f) return;
+  if (ko) { f.koHold = 1; f.koT = performance.now(); f.hurtLock = 1; f.poseT = Math.max(f.poseT || 0, 0.85); ev('hitko:lethal:' + si); }
+  if (ST.ff) return;
+  if (ST.set.flash !== 'low') { f.pw = 1; f.pw1 = 1; }
+  if (ko) bigShake(); if (!CU.on) hitStopMs(ko ? 100 : 60); } /* a close-up runs its own white flash and freeze */
+function koRelease(si) { var f = figOf(si); if (f) { f.koHold = 0; ev('hitko:release:' + si); } } /* the KO takes over from the held red: it drains on game time, no second flash */
+root.FFF_HITKO = { hitStopMs: hitStopMs, rate: hitRate };
 function snap(b) { return b.s.map(function (s) { return { hp: s.hp, max: s.max, guard: s.guard, ctr: s.ctr, buff: s.buff, mark: s.mark | 0, spirit: s.spirit, hand: s.hand.length, deck: s.deck.length }; }); }
 /* v4.36: the Spirit heartbeat line (ECG). One cheap canvas per fighter, ~30 fps, only while the battle screen is up; a beat sweeps
  * across the bar once a second; amplitude follows the spirit fraction (nearly flat at 0, tall at full). No sound. */
@@ -8236,7 +8258,7 @@ function c2Fight() { var c = ST.story && ST.story.ctx; return !!(c && c.dg === '
 function sparDuel() { var c = ST.story && ST.story.ctx; return !!(c && (c.c2spar || c.matspar)); } /* Ryo vs Aoi spar only: no purple glow, seal smoke, or spirit wisp */
 function heavyHit(n) { if (ST.set.shake !== 'off') { var st = $('#stage'); st.classList.remove('shake2'); void st.offsetWidth; st.classList.add('shake2'); setTimeout(function () { st.classList.remove('shake2'); }, 560); } AU.play('hit', { gain: 0.95, rate: 0.55 }); AU.play('fist', { gain: 0.5, rate: 0.6, delay: 0.03 }); ev('c2:heavy:' + n); }
 function sealSmoke(side) { var f = sideEl(side), b = f && f.querySelector('.fbody'); if (!b) return; var e = document.createElement('i'); e.className = 'c2smoke fsmoke'; e.innerHTML = '<b></b><b></b><b></b><b></b><b></b>'; b.appendChild(e); setTimeout(function () { e.remove(); }, 2600); ev('c2:seal:smoke'); }
-function stageShake() { if (ST.set.shake === 'off') return; var st = $('#stage'); st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake'); setTimeout(function () { st.classList.remove('shake'); }, ST.set.shake === 'high' ? 560 : 400); }
+function stageShake() { if (ST.set.shake === 'off' || (ST._shk2 && performance.now() - ST._shk2 < 520)) return; var st = $('#stage'); st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake'); setTimeout(function () { st.classList.remove('shake'); }, ST.set.shake === 'high' ? 560 : 400); }
 function clashAnim(si, card, onImpact, o) {
   o = o || {}; // v4.6 chained combos: o.held = already standing at the contact point (no run-up), o.hold = stay there afterwards (no return)
   var att = sideEl(si), body = att.querySelector('.fbody'), clip = CI.boardClip(card.clip), sp = spd() * 1.15;
@@ -8397,7 +8419,7 @@ function cuBeat(si, i, dmg, dir, last, hold, cx, cy, col, anims) {
   CU.n++; if (CU.lab) { CU.lab.textContent = CU.lname + '  \u00d7' + CU.n; CU.lab.animate([{ transform: 'translateX(-50%) scale(1.3)' }, { transform: 'translateX(-50%) scale(1)' }], { duration: 160, easing: 'ease-out' }); }
   e.className = 'cuburst'; e.style.cssText = 'left:' + p.x + 'px;top:' + p.y + 'px;width:' + sz + 'px;height:' + sz + 'px;margin:' + (-sz / 2) + 'px 0 0 ' + (-sz / 2) + 'px;--c:' + col; e.innerHTML = '<i class="cu-star"></i><i class="cu-core"></i>'; document.body.appendChild(e);
   var rot = i * 47 + Math.random() * 30, an = e.animate([{ transform: 'rotate(' + rot + 'deg) scale(.3)', opacity: 1 }, { transform: 'rotate(' + (rot + 10) + 'deg) scale(1)', opacity: 1, offset: 0.3 }, { transform: 'rotate(' + (rot + 20) + 'deg) scale(1.2)', opacity: 0 }], { duration: last ? 260 : 210, easing: 'ease-out' }); an.onfinish = function () { e.remove(); }; setTimeout(function () { e.remove(); }, 500);
-  if (fg) { fg.pw = 1; if (dmg) { fg.hit = 1; fg.hurtLock = 0; fg.poseT = Math.max(fg.poseT || 0, 0.85); if (!last) setTimeout(function () { fg.poseT = 0; fg.hit = 0; }, 140); } } /* back to standing before the next hit */
+  if (fg) { fg.pw = 1; if (dmg) { fg.hit = 1; fg.hurtLock = fg.koHold ? 1 : 0; fg.poseT = Math.max(fg.poseT || 0, 0.85); if (!last) setTimeout(function () { if (fg.koHold) return; fg.poseT = 0; fg.hit = 0; }, 140); } } /* sun1-hitko: a lethal chain keeps the hurt lock */ /* back to standing before the next hit */
   if (fe && fe.animate) anims.push(fe.animate([{ transform: 'none' }, { transform: TRA() + '(' + dir * 17 + 'px) rotate(' + (dir * 4) + 'deg)', offset: 0.16 }, { transform: TRA() + '(' + dir * 11 + 'px)', offset: 0.5 }, { transform: 'none' }], { duration: 240, easing: 'ease-out' }));
   setTimeout(function () {
     if (ST.ff || !CU.on) return; var g = $('#game'); ST.frz = true; g.classList.add('hitstop'); anims.forEach(function (x) { try { x.pause(); } catch (e0) {} });
@@ -8482,15 +8504,15 @@ function shakeEl(e, cls) { if (cls === 'hit') { try { var rh = e.getBoundingClie
   e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); setTimeout(function () { e.classList.remove(cls); }, 600); }
 /* apply the move's events to the shown state, with hit flash, floating numbers and the HP bar sliding */
 async function impactPhase(fx, after) {
-  var V = ST.view, ps = [], dy = 0, hurt = 0, from = V.map(function (v) { return v.hp; });
+  var V = ST.view, ps = [], dy = 0, hurt = 0, from = V.map(function (v) { return v.hp; }), hpRun = from.slice(); /* sun1-hitko */
   fx.ev.forEach(function (e) {
     var f = sideEl(e.side), fe = f.querySelector('.fbody');
     if (e.t === 'hit') {
       if (e.blocked) { floatAt(fe, 'BLOCK ' + e.blocked, 'blk', dy - 18); playGuard(e.side, 0.7); }
       if (e.side === 1 && e.n > 0) rbl('hitEnemy', e.gb || e.brk ? 'gb' : e.n); else if (e.side === 0 && e.n > 0) rbl('takeHit', e.n); else if (e.side === 0 && e.blocked) rbl('guardBlock'); /* v5.3.1 */
-      if (e.n > 0) { floatAt(fe, '\u2212' + e.n, 'neg big', dy); if (!fx.noHurt || fx.sigEnd) figOf(e.side).hurtLock = 0; figOf(e.side).hit = 1; shakeEl(f, 'hit'); if (e.side === 0 && e.n >= 5 && c2Fight()) heavyHit(e.n); /* v5.1 adult heavy strike */ if (!hurt) { hurt = 1; if (!(fx.card && fx.card.id === 'r_ds') && !fx.noHurt) AU.play(hurtOf(e.side), { gain: 0.8, delay: 0.05 }); } } dy += 22;
+      if (e.n > 0) { floatAt(fe, '\u2212' + e.n, 'neg big', dy); if (!fx.noHurt || fx.sigEnd) figOf(e.side).hurtLock = 0; figOf(e.side).hit = 1; hpRun[e.side] -= e.n; hitPop(e.side, hpRun[e.side] <= 0 && from[e.side] > 0 && !!(after && after[e.side] && after[e.side].hp <= 0)); shakeEl(f, 'hit'); if (e.side === 0 && e.n >= 5 && c2Fight()) heavyHit(e.n); /* v5.1 adult heavy strike */ if (!hurt) { hurt = 1; if (!(fx.card && fx.card.id === 'r_ds') && !fx.noHurt) AU.play(hurtOf(e.side), { gain: 0.8, delay: 0.05 }); } } dy += 22;
       ev('hit:' + e.side + ':' + e.n);
-    } else if (e.t === 'counter') { floatAt(fe, 'COUNTER \u2212' + e.n, 'neg', -10); figOf(e.side).hit = 1; shakeEl(f, 'hit'); recoil(e.side, 'slash'); AU.play('clash'); AU.play(hurtOf(e.side), { gain: 0.8, delay: 0.12 }); ev('hit:' + e.side + ':' + e.n); }
+    } else if (e.t === 'counter') { floatAt(fe, 'COUNTER \u2212' + e.n, 'neg', -10); figOf(e.side).hit = 1; hpRun[e.side] -= e.n; hitPop(e.side, hpRun[e.side] <= 0 && from[e.side] > 0 && !!(after && after[e.side] && after[e.side].hp <= 0)); shakeEl(f, 'hit'); recoil(e.side, 'slash'); AU.play('clash'); AU.play(hurtOf(e.side), { gain: 0.8, delay: 0.12 }); ev('hit:' + e.side + ':' + e.n); }
     else if (e.t === 'tray') { floatAt(fe, 'TRAY KNOCKED AWAY', 'buf', -44); AU.play('clash', { gain: 0.6 }); ev('match:serve:knock'); }
     else if (e.t === 'serve') { ev('match:serve:tray'); }
     else if (e.t === 'join') { buildFoeRow(); renderFoeRow(); floatAt(fe, e.alley ? 'PUNK JOINS' : 'LUNCH BELL! 12:30', 'neg', -54); AU.play('tick'); ev(e.alley ? 'match:alley:join' : 'match:serve:join'); }
@@ -8527,7 +8549,7 @@ async function impactPhase(fx, after) {
 var GATHER = { ryo: 'ryo_taunt', aoi: 'aoi_aura' };
 /* v6.5.59: the final hit of a finisher / double: the target's existing hurt pose and red hit-flash are held through the slow-mo zoom and the freeze, then it recovers normally */
 function cuHurtHold(side, ms) { var f = figOf(side); if (!f || ST.ff) return; var end = performance.now() + ms; root.FIN_HURT = { cv: f.c, until: end }; ev('hurt:final:' + side);
-  (function k() { if (performance.now() >= end || ST.ff) { f.hurtLock = 0; if (root.FIN_HURT && root.FIN_HURT.cv === f.c) root.FIN_HURT = null; return; } f.hit = 1; f.hurtLock = 1; if ((f.poseT || 0) < 0.85) f.poseT = 0.85; root.requestAnimationFrame(k); })(); }
+  (function k() { if (performance.now() >= end || ST.ff) { f.hurtLock = f.koHold ? 1 : 0; if (root.FIN_HURT && root.FIN_HURT.cv === f.c) root.FIN_HURT = null; return; } f.hit = 1; f.hurtLock = 1; if ((f.poseT || 0) < 0.85) f.poseT = 0.85; root.requestAnimationFrame(k); })(); }
 root.cuHurtHold = cuHurtHold;
 function hurtOf(si) { if (chOfSide(si) === 'aoi') return 'hurt_f_aoi'; var c = CH[si === 0 ? ST.me : ST.foe]; return c.vox ? 'bx_' + c.vox + '_hurt' : c.voice === 'f' ? 'hurt_f' : 'hurt_m'; } // v4.1: male bullies + Gouki have their own recorded voices
 async function refreshPhase(si) {
@@ -8719,7 +8741,7 @@ async function doPlay(si, mv) {
   ST.shown = null; ST.view = null; ST.anim = false; ST.ff = false; ST.busy = false; afterTurn();
 }
 async function koPhase() {
-  var b = ST.b; if (!b) return; var lose = 1 - b.winner; ev('ko'); if (b.winner === 0) rbl(ST.story && bossOf(ST.story) ? 'koBoss' : 'koFoe'); figOf(lose).hit = 1.5; sideEl(lose).classList.add('ko'); ST.view = null; render(false); if (lose === 1 && c2Fight() && !sparDuel()) sealSmoke(1); /* v5.1 street-mark smoke; a Ryo vs Aoi spar has none */
+  var b = ST.b; if (!b) return; var lose = 1 - b.winner; ev('ko'); if (b.winner === 0) rbl(ST.story && bossOf(ST.story) ? 'koBoss' : 'koFoe'); koRelease(lose); sideEl(lose).classList.add('ko'); ST.view = null; render(false); if (lose === 1 && c2Fight() && !sparDuel()) sealSmoke(1); /* v5.1 street-mark smoke; a Ryo vs Aoi spar has none */
   function same() { return ST.b === b && !b._ended; }
   if (b.winner === 0 && ST.story && root.FFF_NO_VC == null) { try { await finishBlow(lose, !!ST.story.tut); } catch (eK) { ev('fin:throw'); } if (!same()) return; sideEl(lose).classList.remove('ko'); ST.anim = false; ST.ff = false; ST.busy = false; try { endMatch(); } catch (eM) { ev('match:end:throw'); battleUnstick(); } return; } // v4.8
   if (gkQuietLose(b.winner)) { ev('match:gk:quietko'); await wait(650); if (!same()) return; sideEl(lose).classList.remove('ko'); ST.anim = false; ST.ff = false; ST.busy = false; endMatch(); return; } /* v4.71 Hold #18: no red K.O. / lose sting when Gouki's endurance loop drops you */
@@ -9232,7 +9254,7 @@ async function finishSlow(lose) {
   var dur = (big ? KO_MS.full : KO_MS.short) * (root.FFF_KO_K != null ? root.FFF_KO_K : 1), dir = lose === 1 ? -1 : 1, kid = lose === 1 ? ST.foe : ST.me, key = koKey(kid);
   var figK = (CH[kid] && CH[kid].fig) || '', seq = (IMG[figK + '_down'] && !poseHeld(figK, 'down')) ? ['down'] : (st.boss ? ['kneel'] : big ? ['kneel', 'down'] : ['down']); // a painted battle down replaces the kneel stand-in
   f.classList.remove('ko'); g.classList.add('vfinal'); ev('fin:ui:off'); ev('fin:' + (big ? 'full' : 'short')); battleWatch(big ? 14000 : 7000);
-  figOf(lose).hit = 1.5; ST.frz = true; g.classList.add('hitstop'); ev('fin:stop'); if (!(ST.story && ST.story.tut)) AU.music(null); AU.play('roundwin', { gain: 1 }); ev('fin:ko'); /* v4.30.2 (Ernest): the K.O. sound (Kenney jingles_SAX10, as in quick duels) on every Ryo / Aoi win, was a taiko hit */
+  koRelease(lose); ST.frz = true; g.classList.add('hitstop'); ev('fin:stop'); if (!(ST.story && ST.story.tut)) AU.music(null); AU.play('roundwin', { gain: 1 }); ev('fin:ko'); /* v4.30.2 (Ernest): the K.O. sound (Kenney jingles_SAX10, as in quick duels) on every Ryo / Aoi win, was a taiko hit */
   await sleep(big ? 260 : 150); ST.frz = false; g.classList.remove('hitstop');
   var cx = r.left + r.width / 2, cy = r.top + r.height * 0.42; sparks(cx, cy, '255,200,90', 22); setTimeout(function () { sparks(cx + (Math.random() - 0.5) * 40, cy - 14, '255,240,170', 14); }, 160); ev('fin:sparks');
   AU.play('fist', { gain: 1, rate: 0.5 }); AU.play(hurtOf(lose), { gain: 1, rate: 0.62 }); ev('fin:slow'); // the real recorded hit + grunt, slowed down (lower pitch)
@@ -9275,11 +9297,11 @@ async function finishSlow(lose) {
   if (!poses.length) { body.style.opacity = '0'; } // no art for this one: it just drops out of sight
   ev('fin:down'); // on the ground (or on a knee: Gouki)
 }
-function finUndo() { ST.acDown = null; var g = $('#game'); g.classList.remove('vfinal'); var ef0 = $('#eFig'); if (ef0) ef0.classList.remove('ac-down', 'ac-up'); if (ST.koAn) { try { ST.koAn.cancel(); } catch (x) {} ST.koAn = null; } document.querySelectorAll('.kopose,.koshadow').forEach(function (e) { e.remove(); }); ST.koP = null; document.querySelectorAll('#game .fighter').forEach(function (el) { delete el.dataset.down; }); document.querySelectorAll('#game .fbody').forEach(function (b) { b.style.opacity = ''; }); if (ST.figE) { ST.figE.poseT = 0; ST.figE.hit = 0; } if (ST.figP) { ST.figP.poseT = 0; ST.figP.hit = 0; } }
+function finUndo() { ST.acDown = null; var g = $('#game'); g.classList.remove('vfinal'); var ef0 = $('#eFig'); if (ef0) ef0.classList.remove('ac-down', 'ac-up'); if (ST.koAn) { try { ST.koAn.cancel(); } catch (x) {} ST.koAn = null; } document.querySelectorAll('.kopose,.koshadow').forEach(function (e) { e.remove(); }); ST.koP = null; document.querySelectorAll('#game .fighter').forEach(function (el) { delete el.dataset.down; }); document.querySelectorAll('#game .fbody').forEach(function (b) { b.style.opacity = ''; }); if (ST.figE) { ST.figE.poseT = 0; ST.figE.hit = 0; ST.figE.koHold = 0; ST.figE.hurtLock = 0; } if (ST.figP) { ST.figP.poseT = 0; ST.figP.hit = 0; ST.figP.koHold = 0; ST.figP.hurtLock = 0; } document.querySelectorAll('#game .fbody').forEach(function (b) { delete b.dataset.koGone; }); }
 async function finishBlow(lose, short) { // hit-stop -> sparks -> the enemy fades out
   if (!short) return finishSlow(lose); // v4.10: story wins (tutorial fights keep the short fade + VICTORY banner)
   var g = $('#game'), f = sideEl(lose), body = f.querySelector('.fbody') || f, r = body.getBoundingClientRect();
-  figOf(lose).hit = 1.5; ST.frz = true; g.classList.add('hitstop'); ev('fin:stop'); if (!(ST.story && ST.story.tut)) AU.music(null); AU.play('roundwin', { gain: 1 }); ev('fin:ko'); /* v4.30.2 (Ernest): the K.O. sound (Kenney jingles_SAX10, as in quick duels) on every Ryo / Aoi win, was a taiko hit */
+  koRelease(lose); ST.frz = true; g.classList.add('hitstop'); ev('fin:stop'); if (!(ST.story && ST.story.tut)) AU.music(null); AU.play('roundwin', { gain: 1 }); ev('fin:ko'); /* v4.30.2 (Ernest): the K.O. sound (Kenney jingles_SAX10, as in quick duels) on every Ryo / Aoi win, was a taiko hit */
   await sleep(short ? 170 : 300); ST.frz = false; g.classList.remove('hitstop');
   var cx = r.left + r.width / 2, cy = r.top + r.height * 0.42; sparks(cx, cy, '255,200,90', 22); setTimeout(function () { sparks(cx + (Math.random() - 0.5) * 40, cy - 14, '255,240,170', 14); }, 120); ev('fin:sparks');
   var bn = $('#banner'); bn.innerHTML = '<em>' + (short ? 'VICTORY' : 'K.O.!') + '</em>'; bn.className = 'on win';
@@ -9408,7 +9430,7 @@ function showFoe(i) { // put opponent i on the board (the player's target, or th
   var b = ST.b; if (!b.grp || !b.grp[i]) return; if (ST.acDown && b.grp[i].ch !== ST.foe) acDownRise('swap'); E.setFoe(b, i); var id = b.grp[i].ch;
   if (ST.foe !== id || $('#eName').dataset.i !== '' + i) { ST.foe = id; $('#eName').textContent = foeName(id); $('#eName').dataset.i = i;
     var f = ST.figE, key = (CH[id] && CH[id].fig) || '';
-    if (f) { f.im = CI.img(IMG[key] || ''); f.key = key; f.ch = id; f.hurtLock = 0; f.poseT = 0; f.hit = 0; f._ph = 0; f.anim = null; f._lbk = 0;
+    if (f) { f.im = CI.img(IMG[key] || ''); f.key = key; f.ch = id; f.hurtLock = 0; f.koHold = 0; f.poseT = 0; f.hit = 0; f._ph = 0; f.anim = null; f._lbk = 0; var fbS = $('#fE .fbody'); if (fbS && fbS.dataset.koGone) { fbS.style.opacity = ''; delete fbS.dataset.koGone; }
       if (f.standCv) { try { f.standCv.remove(); } catch (eSf) {} f.standCv = null; } }
     if (typeof drawFigs !== 'undefined') drawFigs._fk = ''; ev('foe:swap:' + id + ':' + key); }
   render(false);
@@ -9421,9 +9443,9 @@ function tapFoeChip(i) {
   ST.tgt = i; AU.play('rowsel'); showFoe(i); ev('target:' + i); addLog('Target: ' + foeName(b.grp[i].ch));
 }
 async function downPhase() { // one bully of the group is knocked out, the rest keep fighting
-  var b = ST.b, f = sideEl(1); ev('down'); figOf(1).hit = 1.5; f.classList.add('ko'); AU.play('roundwin', { gain: 0.5 });
+  var b = ST.b, f = sideEl(1); ev('down'); koRelease(1); f.classList.add('ko'); AU.play('roundwin', { gain: 0.5 });
   var fb0 = f.querySelector('.fbody'); if (fb0) spiritWisp(fb0.getBoundingClientRect(), false, 'down'); // v4.24
-  floatAt(f.querySelector('.fbody'), 'DOWN!', 'brk', -30); await wait(1000); f.classList.remove('ko'); renderFoeRow();
+  floatAt(f.querySelector('.fbody'), 'DOWN!', 'brk', -30); await wait(1000); var fbG = f.querySelector('.fbody'); if (fbG && fbG.animate) { try { fbG.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-out' }); } catch (eG) {} await wait(160); } if (fbG) { fbG.style.opacity = '0'; fbG.dataset.koGone = '1'; ev('hitko:gone'); } f.classList.remove('ko'); renderFoeRow(); /* sun1-hitko: no pop-back before the swap */
   if (b.turn === 0 || !ST.gq) { var al = E.aliveFoes(b); ST.tgt = al[0]; }
 }
 function backToMap() { if (ST._backedTok === ST._matchTok) { ev('story:back:dup'); return; } if (!midFightLeaveOk(ST._leaveWhy)) { ev('story:back:blocked'); return; } ST._backedTok = ST._matchTok; clearCombatOverlays(); resultHide(); bwStop(); var scp = document.getElementById('srvChip'); if (scp) scp.remove(); var lcp = document.getElementById('laneChip'); if (lcp) lcp.remove(); ev('story:back'); var cb = ST.story && ST.story.onEnd, w = ST.b && ST.b.winner === 0; if (ST.story && ST.b) { var own = ST.b.s[0].ch === ST.me0 || !ST.b.bench ? ST.b.s[0] : ST.b.bench; ST.story.endHp = ST.b.s[0].hp; ST.story.endSpirit = own.spirit; ST.story.switches = ST.b.sw ? ST.b.sw.n : 0; if (ST.b.bench) ST.story.partnerSpirit = (own === ST.b.bench ? ST.b.s[0] : ST.b.bench).spirit; ST.story.endAs = ST.b.s[0].ch; } /* v4.24: shared HP; the map character keeps their own spirit */ /* v4.1: carried into the next fight */ ST.inGame = false; ST.b = null; var st = ST.story; ST.story = null; if (cb) cb(w, st); }
@@ -9722,7 +9744,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
     var dur = (big ? KO_MS.full : KO_MS.short) * K, dir = -1, kid = ST.foe, key = koKey(kid);
     var figK = (CH[kid] && CH[kid].fig) || '', seq = (IMG[figK + '_down'] && !poseHeld(figK, 'down')) ? ['down'] : (st.boss ? ['kneel'] : big ? ['kneel', 'down'] : ['down']);
     f.classList.remove('ko'); g.classList.add('vfinal'); ev('fin:ui:off'); ev('fin:' + (big ? 'full' : 'short')); ev('fin:sm'); battleWatch(big ? 18000 : 10000);
-    figOf(lose).hit = 1.5;
+    koRelease(lose); /* sun1-hitko: the held red from the killing blow drains on game time; no second red */
     if (!SM.fz) finIn(null, lose, big); /* a special / combo finish: its own slow-mo already played, the freeze starts here */
     var FZ = SM.fz, tok = FZ.tok, holdMs = (big ? 1100 : 700) * K, left = Math.max(0, holdMs - (performance.now() - FZ.t0));
     ev('fin:stop'); await holdWait(left); if (tok !== SM.tok) return;

@@ -140,7 +140,7 @@
     var dur = (big ? KO_MS.full : KO_MS.short) * K, dir = -1, kid = ST.foe, key = koKey(kid);
     var figK = (CH[kid] && CH[kid].fig) || '', seq = (IMG[figK + '_down'] && !poseHeld(figK, 'down')) ? ['down'] : (st.boss ? ['kneel'] : big ? ['kneel', 'down'] : ['down']);
     f.classList.remove('ko'); g.classList.add('vfinal'); ev('fin:ui:off'); ev('fin:' + (big ? 'full' : 'short')); ev('fin:sm'); battleWatch(big ? 18000 : 10000);
-    figOf(lose).hit = 1.5;
+    koRelease(lose); /* sun1-hitko: the held red from the killing blow drains on game time; no second red */
     if (!SM.fz) finIn(null, lose, big); /* a special / combo finish: its own slow-mo already played, the freeze starts here */
     var FZ = SM.fz, tok = FZ.tok, holdMs = (big ? 1100 : 700) * K, left = Math.max(0, holdMs - (performance.now() - FZ.t0));
     ev('fin:stop'); await holdWait(left); if (tok !== SM.tok) return;
