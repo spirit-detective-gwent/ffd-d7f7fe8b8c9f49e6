@@ -64920,7 +64920,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They’ve got a handheld out. I’m 
     haru: { loss: 'Ow. Ironclad was supposed to be the one nobody moves. I need a melon pan.', win: 'Felt that, right? Like a vending machine falling over. Nobody pushes me around today.' },
     yuto: { loss: 'So you do play him better. Fine. I\u2019ll run laps until that stops stinging.', win: 'Same fighter, faster hands. Maybe the hero should hit the bag a little more.' },
     glitch: { loss: '\u2026Huh. Nobody beats me back here. Nobody. Don\u2019t get used to it.', win: 'Told you I don\u2019t play fair. Now get out of my light.' } };
-  function hhC1Line(id, won) { var C = HH_CH[id], T = HH_C1L[id]; if (!C || C.ch || !T) return null; var t = won ? T.loss : T.win; return t ? [C.npc, t, { mood: 'neutral' }] : null; }
+  function hhC1Line(id, won) { var C = HH_CH[id], T = HH_C1L[id]; if (!C || C.ch || !T) return null; var t = won ? T.loss : T.win; return t ? [id === 'glitch' ? 'glitch' : C.npc, t, { mood: 'neutral' }] : null; } /* Glitch: the same speaker key as his confrontation / code lines (same bust) */
   function hhHint(C) { var id = Object.keys(HH_CH).filter(function (k) { return HH_CH[k] === C; })[0];
     var T = HH_HINT[id] || HH_HINT.yuto, pl = hhGPlace();
     return T.map(function (x) { return [C.npc, x.replace('{P}', pl), { mood: 'neutral' }]; }); }
