@@ -153,3 +153,5 @@ Shots /workspace/sun1/shots/faculty/. Tools tools/faculty/.
 - walk2.py (audit) running -> /workspace/sun1/shots/faculty/walk
 - 05:00 test_faculty_look branch 39/39, base 18/39. test_staffroom 76/76 on branch. hh_test + test_rooms running.
 - walk2 audit -> shots/faculty/walk; numbered issue shots 01..11 + plan/faculty_map_now_vs_proposed.png. Notes /workspace/sun1/notes/sun1_faculty.md
+- 05:12 regressions on branch: test_faculty_look 39/39 (base 18/39), test_staffroom 76/76, hh_test 125/125, test_rooms 22/22, static guards ok.
+  No per-frame code added (one regex per comment line shown). Done: fix + audit + condense/liveliness proposal (not built). No bump/push.
