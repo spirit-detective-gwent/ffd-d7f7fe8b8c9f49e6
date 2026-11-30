@@ -22,3 +22,4 @@ Worktree /workspace/sun1/kboy. No bump, no push.
 - 01:25 challengers 30/30, hhch2 123/123, hhsp_js 41/41, hhsp_smoke ok. hhicon 8/21 on kboy = same 13 fails on live a9f63ee (pre-existing, identical set) -> not a kboy regression
 - 01:50 cheats 94/94, staffroom 76/76, test_shonen 36/36, shonen_sim ok, s2 167/167; ngp running
 - 02:13 pass 1 done: ngp 104/104, verify_wired ok, portraits 217/217, ch_smoke ok, healcircle 28/28, eat_test 80/80, turfevents 18/20 (street walk fps 4x 40.7 under load, handheld closed). pass 2 on dce89fb: hh_test 125/125, hhplace 166/166; turfevents rerunning
+- 02:30 turfevents vs v6567 (its default LIVE) 18/20 heat +6.7; rerun with LIVE_INDEX=a9f63ee 19/19 (heat -9.3, noise). shots re-taken to shots/kboy/build (18 files). perf3 done (kboy r2 world_after had one 5.3 s stall, other 3 kboy runs clean) -> perf4 to confirm
