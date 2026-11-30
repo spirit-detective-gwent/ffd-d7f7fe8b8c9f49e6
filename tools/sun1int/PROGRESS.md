@@ -52,3 +52,9 @@ run_heat_int.sh 2785062 (waits for lanes + run_heat2.sh + load<3) -> logs/int_he
      Fix: skip the hidden G.draw in intro (tools/hh/hh.js; pixel-identical on noise, test_introskip 2/2; 120-frame draw 2862 -> 1761 ms at 4x).
      Tried + reverted: caching the intro's static text layers (max 1/255 differences on 53 channel values; no fps gain).
   kbsnd 4855a54: trial merge onto 9d13362 clean, splice.py + hh/inject byte-identical. Merges into int once the hitko suite run ends.
+- 10:25 ET hitko suite on 9d13362 (int + hitko): hitko 17/17, slowmo 109/109, cheats 94/0, hh 125/125, challengers 30/30, healstyle 41/41, finhold 5/5.
+  Banner fix (sun1-perf ec184d3): live shows FIGHT! under YOU WIN! on an early end too (shots/int/banner/kb_early_end_live_vs_fix.png); hh end() now calls G.hush()
+  (drops a ROUND / FIGHT! call-out only; K.O. untouched). test_kbbanner 2/2.
+  Merges: 28219be = sun1-kbsnd 4855a54 (clean), a1f5df2 = sun1-perf ec184d3 (clean); kbsnd splice, hh/inject, slowmo inject byte-identical.
+  Running: tools/sun1/run_int_final.sh -> logs/int_final (test_kboy, hhplace, hhch2, shonen_sim, introskip, kbbanner, then the hitko list incl. hh/shonen/hhsp);
+  then tools/sun1/run_int_after.sh -> playthrough_final + short fps/heat pass (logs/int_after). Gallery rebuilding with 09_kbsnd + 10_hitko (clips -> frame sheets).
