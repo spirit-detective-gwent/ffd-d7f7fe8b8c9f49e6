@@ -26,8 +26,7 @@ async def run(p, root, tag):
     await pg.wait_for_timeout(200)
     # press A
     if not live: await J(pg, "FFF_HH.cur().sys('start');1"); await pg.wait_for_timeout(120)
-    cdp = await touch(ctx, pg, 334, 696, hold=True); await pg.wait_for_timeout(100); await pg.screenshot(path=P('06_press_a')); await release(cdp)
-    if not live: await J(pg, "FFF_HH.cur().sys('start');1")
+    cdp = await touch(ctx, pg, 334, 696, hold=True); await pg.wait_for_timeout(100); await pg.screenshot(path=P('06_press_a')); await release(cdp)  # A in pause = Resume
     # result + Again
     await J(pg, "FFF_HH.cur().end(true);1"); await pg.wait_for_timeout(900); await pg.screenshot(path=P('03_result'))
     await J(pg, "[...document.querySelectorAll('#j6hh .hhres button')].find(b=>/Again/.test(b.textContent)).click();1"); await pg.wait_for_timeout(350); await pg.screenshot(path=P('04_again_0.35s'))
@@ -35,7 +34,10 @@ async def run(p, root, tag):
     # shut off / leave
     await J(pg, "document.querySelector('#j6hh .hhx').click();1"); await pg.wait_for_timeout(60); await pg.screenshot(path=P('01_off_a_0.06s'))
     await pg.wait_for_timeout(260); await pg.screenshot(path=P('01_off_b_0.3s'))
-    await pg.wait_for_timeout(250); await pg.screenshot(path=P('01_off_c_0.55s'))
+    for _ in range(40):
+        if live or await J(pg, "!FFF_HH.cur()||FFF_HH.cur().power().lower"): break
+        await pg.wait_for_timeout(25)
+    await pg.wait_for_timeout(120); await pg.screenshot(path=P('01_off_c_0.55s'))
     await pg.wait_for_timeout(900); await J(pg, HUSH)
     # bet mid-fight
     if await open_bet(pg, 'rin', 1):
