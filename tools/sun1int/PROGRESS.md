@@ -37,3 +37,7 @@ run_heat_int.sh 2785062 (waits for lanes + run_heat2.sh + load<3) -> logs/int_he
   Open: perf_world annex_office (int sr_staff walk to [573,560]) 49 fps / +7.7 in both passes -> pass 5 runs perf_world on the faculty tip (logs/int_heat5).
   Gallery: gallery.py now has 09_kbsnd / 10_hitko slots (shots/kbsnd, shots/hitko; placeholder line until merged) -> rebuild after pass 5.
 - 09:30 ET pass 5: perf_world on the sun1-faculty TIP vs live: annex_office 49.3 fps / +6.1 (int: 49.2 / +7.7) -> the Staff Room walk cost is sun1-faculty's own, not a merge effect (design/perf question for Erik). Others: school +0.1, oncall +1.0, hall -16.3, cafe -1.6.
+- 09:40 ET gallery rebuilt: /workspace/sun1/review_final (347 images, 8 features + empty 09_kbsnd / 10_hitko slots, 25 sheets). After those merge:
+  GALLERY_ADD=kbsnd,hitko tools/sun1int/gallery.py /workspace/sun1/review_final (takes shots/kbsnd, shots/hitko, skips _tmp).
+  Rerun queue (serial, logs/int_rerun, code a19f805+tools): nopinch 16/16, turfevents 17/17 (SKIP_PERF), lockeramb 29/29, c_t3_cold rc=0 (same 404 console list as bugfix), baseexp running.
+  (list mode skips names after c_t3_cold: its job cd's away and $0 is relative; ran baseexp alone.)

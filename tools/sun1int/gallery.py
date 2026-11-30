@@ -7,6 +7,8 @@ from PIL import Image, ImageDraw
 OUT = Path(sys.argv[1]); S = Path('/workspace/sun1/shots')
 def desc(name):
     n = re.sub(r'\.png$', '', name); n = re.sub(r'^\d+_', '', n); return n.replace('_', ' ')
+# kbsnd / hitko are not merged yet: their slots stay empty (placeholder line) until GALLERY_ADD=kbsnd,hitko names the merged ones; _tmp scratch is never copied.
+def PEND(k): return sorted(f for f in glob.glob(str(S / k / '**/*.png'), recursive=True) if '/_tmp' not in f) if k in os.environ.get('GALLERY_ADD', '').split(',') else []
 FEAT = [
   ('01_faculty_building', 'Faculty building: four-room Staff Room annex, enemy moments, walkthrough fixes', [
       ('build', sorted(glob.glob(str(S / 'faculty/build/*.png')))),
@@ -34,9 +36,9 @@ FEAT = [
       ('run', sorted(glob.glob(str(S / 'int/playthrough/*.png'))))]),
   # sun1-kbsnd / sun1-hitko (branched off sun1-int, merged later): drop their review shots in shots/kbsnd and shots/hitko, then rerun this script.
   ('09_kbsnd', 'Kitsune BOY punchier sounds + Done / Leave / Forfeit button sounds (sun1-kbsnd)', [
-      ('shots', sorted(glob.glob(str(S / 'kbsnd/**/*.png'), recursive=True)))]),
+      ('shots', PEND('kbsnd'))]),
   ('10_hitko', 'Single-red knockout flow, time-based hit fade, group-KO pop-back fix (sun1-hitko)', [
-      ('shots', sorted(glob.glob(str(S / 'hitko/**/*.png'), recursive=True)))]),
+      ('shots', PEND('hitko'))]),
 ]
 def sheet(files, out, cols=5, w=230):
     ims = []
