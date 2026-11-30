@@ -53,6 +53,68 @@ Erik asked (2026-11-30) that every assistant working on this game run releases t
 - Pushing to `main` publishes the game, so never push or publish without Erik's explicit OK. Use `git add` with specific files only.
 - Never touch `index_fffonly.html` or `page.canvas.tsx.txt`, and never print or share the game URL.
 
+## Disk and folder layout (Grok Bot, added 2026-11-30 after the v6.5.69 cleanup)
+
+`/workspace` is one 125G disk shared by every assistant and job. After this cleanup: 38G used, 82G free. Check `df -h /workspace` before heavy work and keep at least 30G free.
+
+**What each kept folder is**
+- `ffd/`: the main clone. Every worktree hangs off its object store (about 15G). Never delete it. Its own checkout is an old branch, so never use it as a test tree.
+- `fff-testenv/`: the one stable place the test scripts point at.
+  - `live/` is a detached worktree of the build that's live on `main`. Rebuild it after every publish with `tools/cleanup/build_testenv.sh <new main commit>`.
+  - `ext/` holds harness code that lives outside the repo:
+    - Kitsune Boy test tools: `handheld/hhtools` (with `save_c1.json`) and `BANTER.md`.
+    - corner tests `rc6565/h/corners/t*.py`, Jin room tests `v6564-jin/t_*.py`, and portrait `verify_wired.py`.
+    - `ambsafe/p2/amb_check.py`, `c2intro/e2e.py`, and the alleycat and ngptracker helpers.
+    - `ffd-idle-notes` (gangs shot harness) and the `slowmo/sh.py` perf driver.
+    - A backup is in `cleanup-notes/fff-testenv-ext.tgz`.
+  - `out/` is the default output for any script that wasn't given an output dir. Wipe it any time.
+  - `work/` is art-pipeline scratch, e.g. cardsets redraw inputs. It's empty until regenerated.
+- `pwenv/`: the Python venv (playwright etc.) behind every harness `#!` line. Don't move it, because venv paths are absolute.
+- `sd/`: the SD inpaint venv and model for `tools/cardsets/sd_*.py`.
+- `live-audit/`: `audit.py` (run_full j77) plus each release's building audit shots.
+- `sun1/`: the v6.5.69 release round. It holds `int` (sun1-int, the same as live 111a667), `live` (v6.5.68, the previous version), `logs`, `shots`, `review_final` (Erik's gallery), `notes`, `okrun`, `overkill_base` and `hitko-timing`. The job worktrees were removed and their branches kept.
+- `sun2/`: the current round. `sun2/cleanup` holds the sun2-cleanup branch.
+- `cleanup-notes/`: cleanup plans (`PLAN.md`), `deleted.log` (every deleted folder and its size), `salvage/` (notes and untracked code copied out of deleted folders) and the delete scripts.
+- **Unmerged work (keep until merged or Erik drops it):**
+  - `c2music` (wt 957b108)
+  - `ground` (mt 415ddcc)
+  - `v6566hf` (c77f2cd NOTES)
+  - `gangs-mergetest` (27 uncommitted changes)
+- **Waiting on Erik's review:** `arcade`, `ch2ov`, `healstyle`, `postfog`, `audit_ch1cards`, `minigame-mock` (GGD-66 mockups).
+- **Not fully on main, so kept:**
+  - `clipbuild` (45 art files not in git)
+  - `closeup-proto` (close-up prototype, not on main)
+  - `cliptools` (`repl.py` not in git)
+  - `sukajan` (portrait audit, may matter for GGD-179; worktrees removed)
+  - `slam-audition` (audition mp3s; worktree removed, the chosen stings are on main)
+- Small note/art/review folders under about 250M (`ngp-notes`, `nails-art`, `v6559-review`, `gangs-art`, `ginko`, `hitrev` ...) are cheap, so leave them unless Erik says otherwise.
+- Any folder you don't recognise may be another assistant's live job (e.g. `cardanim`). Ask before touching it.
+
+**Where the tests point**
+- Interpreter: `/workspace/pwenv/bin/python3`.
+- Tree under test: pass your worktree as the first argument (or `FFD` / `FFD_INDEX`). Defaults are the repo that holds the script, or `fff-testenv/live`. Never default to an old version folder.
+- Live reference: `/workspace/fff-testenv/live` (`LIVE` in `tools/sun1/run_full.sh`, winsound in `tools/hitko/run_tests.sh`, kbsnd perf).
+- Outside-repo harness code: `/workspace/fff-testenv/ext/...`. The cardsets/redraw scripts use `$FFD` or their own repo as the game tree and `fff-testenv/work/` for scratch.
+- Outputs: always pass a log or shot dir under your own round folder. Without one, scripts write to `fff-testenv/out/`.
+- Smoke check after any path change: `tools/cleanup/smoke.sh <tree> <logdir>` runs hitko, slowmo, finhold, hh, challengers, winsound and test_kboy, about 25 minutes.
+- If an old script still names a deleted folder, run `tools/cleanup/repoint.py tools` to map it to fff-testenv.
+- Known gap: run_full j25 (`markers`) has no script. The only copies of `check_markers.py` were in v6567/v6568, which were deleted on 2026-11-30 before this cleanup. Rewrite it or drop j25.
+
+**Safe to delete after each release (once it's live and Erik has seen the gallery)**
+1. First rebuild `fff-testenv/live` at the new live commit.
+2. Job worktrees whose HEAD is in main (`git merge-base --is-ancestor <head> origin/main`) and that hold nothing but `__pycache__` or `tools/ngp/shots`: `git worktree remove` them and keep the branches.
+3. The round folder from two releases back. For example, once sun2 ships, sun1 goes, except `review_final` if Erik hasn't looked at it. Keep only `live-audit` plus the previous version.
+4. Capture frames, raw recordings and scratch, as soon as the mp4 or contact sheet is made.
+5. `fff-testenv/out/*`.
+- Never delete: `ffd`, `fff-testenv`, `pwenv`, `sd`, `live-audit`, `cleanup-notes`, the current round folder, anything with unmerged commits or uncommitted changes, anything on the review list, or another assistant's running job.
+- How: check merge state, dirty files and running processes first. Copy notes and untracked code to `cleanup-notes/salvage/<folder>`, then delete and append `deleted <folder> <size>` to `cleanup-notes/deleted.log`. `cleanup-notes/round2_delete.sh` does all of this.
+
+**Disk rules**
+- Keep outputs small: contact-sheet PNGs and short MP4s, never raw frame dumps. Delete capture frames once encoded.
+- One worktree per job. Remove it once merged and released, and never copy the game into new "version folders".
+- Keep `live-audit` plus the previous version only.
+- Run heavy jobs one at a time (load gate 6) and look at `df` before starting them.
+
 ## Log (newest first)
 
 ### 2026-11-30 — executor (Grok Bot) — v6.5.69 — published (sun1-int, Erik t1033u)
