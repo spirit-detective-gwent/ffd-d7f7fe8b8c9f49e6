@@ -6,3 +6,9 @@ run_heat_int.sh 2785062 (waits for lanes + run_heat2.sh + load<3) -> logs/int_he
   box memory spike when I ran 5 ngpgouki copies in parallel; don't), ngpgouki (fresh: a roaming "Hothead" fight in the gym arena swallowed the finale, 2/2 on int; ngp mode passes; bugfix 23/23).
   Known: rcfix 28/31 (same 3 as bugfix), t_hotel (stale harness), markers VERSION check expects v6.5.68 (bump), hotelambush rc=124 at the 40 min cap with 127/0, hhicon 13.
   healstyle 41/41 on int (confirmed). Final playthrough 26/26 -> /workspace/sun1/shots/int/playthrough (mb_art flag = normal scene still running, false positive).
+- 06:10 ET: ngpgouki int rerun at load ~2 = 23/23 (/tmp/ngpg_int2.log), but it overlapped the first minutes of run_heat_int perf_world.
+  perf_world + perf_nurse ran on e522d51 code (no finHold); perf_world probably skewed by that ngpgouki run (school_walk +5.5, annex_office +8.9) -> rerun perf_world later on a quiet box.
+  06:13 ET: paused run_heat_int.sh between jobs (kill -STOP 2785062, after perf_nurse) so my serial ngpgouki/staffroom/faculty_added tests don't skew heat. Resume with kill -CONT 2785062.
+  06:20 ET: WIP 78b2105 = finHold() in index.html (dgFrame `can` false during gymBoss/gkCine/gkLock and in the Neon Game Center rooms). ngpgouki with it: 20/23 (ngp mode, Gym Bruiser battle on screen) -> fix alone is not it.
+  Diagnosis so far: the stuck fight is NOT in __ctxs (they reset at finale start) -> it starts before finale(), during lib.to_arena (foyer roamer touch-fight while the harness
+  taps/teleports), then lib.finale force-calls gymBoss() on top of the live battle. Probing that now (lib.to_arena prints 'sun1-int probe').

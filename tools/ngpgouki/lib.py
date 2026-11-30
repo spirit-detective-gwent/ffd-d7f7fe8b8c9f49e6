@@ -38,7 +38,10 @@ async def outside_tags(g):
 async def to_arena(g):
     await g.ev("gymEnter(); 1"); await g.wait(2500); await g.adv(30); await g.hush()
     foyer = js(await g.ev(ST))
+    PB = "JSON.stringify({inb:" + INB + ", grp:(root.FFF_UI&&FFF_UI.ST&&FFF_UI.ST.b&&FFF_UI.ST.b.grp||[]).map(function(s){return s&&s.id}), fights:(window.__ctxs||[]).map(function(c){return c.ctx&&c.ctx.dgk||c.grp})})"
+    print(' sun1-int probe foyer', await g.ev(PB), flush=True)
     await g.ev("(function(){var S=gymS(); GYM_SEALS.forEach(function(k){S.sl[k]=1}); S.e.press=1; save(); gymGo('arena'); return 1})()"); await g.wait(2500); await g.adv(20); await g.hush()
+    print(' sun1-int probe arena', await g.ev(PB), flush=True)
     return foyer, js(await g.ev(ST))
 async def finale(g, max_battles=8, log=print):
     """walk into Gouki on the Main Court, then win every battle except the item-revival loop (lose that one, as a real player does),
