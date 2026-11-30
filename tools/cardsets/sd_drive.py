@@ -7,8 +7,8 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sd_inpaint import run
 
-V2 = Path('/workspace/v6568/review_cardsets/repaint/inpaint_v2')
-OUT = Path('/workspace/v6568/review_cardsets/repaint/inpaint_v3')
+V2 = Path('/workspace/fff-testenv/out/v6568/review_cardsets/repaint/inpaint_v2')
+OUT = Path('/workspace/fff-testenv/out/v6568/review_cardsets/repaint/inpaint_v3')
 
 def dil(m, n):
     from PIL import ImageFilter

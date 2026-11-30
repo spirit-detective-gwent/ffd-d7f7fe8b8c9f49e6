@@ -19,10 +19,10 @@ def opt(name, flag=False):
         v = args[i+1]; del args[i:i+2]; return v
     return False if flag else None
 
-OUT = Path(opt('--out') or '/workspace/v6568/review_holder/racing_carrier_before_after.gif')
-LIVE = Path(opt('--live') or '/workspace/v6567/live')
-FRAMEDIR = Path(opt('--frames') or '/workspace/v6568/review_holder/racing_frames')
-root = Path(args[0] if args else '/workspace/v6568/holder').resolve()
+OUT = Path(opt('--out') or '/workspace/fff-testenv/out/v6568/review_holder/racing_carrier_before_after.gif')
+LIVE = Path(opt('--live') or '/workspace/fff-testenv/live')
+FRAMEDIR = Path(opt('--frames') or '/workspace/fff-testenv/out/v6568/review_holder/racing_frames')
+root = Path(args[0] if args else '/workspace/fff-testenv/out/v6568/holder').resolve()
 PORT = int(args[1]) if len(args) > 1 else None
 if PORT is None:
     _s = socket.socket(); _s.bind(('127.0.0.1', 0)); PORT = _s.getsockname()[1]; _s.close()

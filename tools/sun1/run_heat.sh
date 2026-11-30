@@ -12,5 +12,5 @@ run perf_world $P tools/int6568/perf_int.py $LIVE $W $L/perf_world.json
 run perf_nurse $P tools/int6568/perf_nc_heat.py $LIVE $W $L/perf_nurse.json
 run turfevents env LIVE_INDEX=$LIVE/index.html PERF_RUNS=3 REVIEW_DIR=$L/turf $P tools/test_turfevents/test_turfevents.py $W/index.html
 for i in 1 2; do for t in live bug; do if [ $t = live ]; then IX=$LIVE/index.html; else IX=$W/index.html; fi
-  run perf_battle_${t}_$i env FFD_INDEX=$IX THR=4 DSF=3 PROF=1 $P /workspace/v6568/slowmo/tools/slowmo/sh.py perf $L/battle_${t}_$i; done; done
+  run perf_battle_${t}_$i env FFD_INDEX=$IX THR=4 DSF=3 PROF=1 $P /workspace/fff-testenv/ext/slowmo/sh.py perf $L/battle_${t}_$i; done; done
 echo "HEAT DONE $(TZ=America/New_York date +%T)" >> $L/summary.log

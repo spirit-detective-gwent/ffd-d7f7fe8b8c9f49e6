@@ -1,7 +1,7 @@
 #!/workspace/pwenv/bin/python3
 """Record a Masa fight at Compassionate Lv10: special starts Bulwark, a hit stores Rebound, the next attack releases it.
 60 fps virtual time. Review-only; does not publish.
-usage: FFD=/workspace/ffd-comp clip_bulwark.py
+usage: FFD=/workspace/fff-testenv/live clip_bulwark.py
 """
 import os, sys, asyncio, json
 from pathlib import Path
@@ -9,9 +9,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 import bh
 from playwright.async_api import async_playwright
 
-OUT = Path('/workspace/v6560-review/comp'); OUT.mkdir(exist_ok=True)
+OUT = Path('/workspace/fff-testenv/out/v6560-review/comp'); OUT.mkdir(exist_ok=True)
 PORT = 9015
-FFD = os.environ.get('FFD', '/workspace/ffd-comp')
+FFD = os.environ.get('FFD', '/workspace/fff-testenv/live')
 bh.FFD = FFD
 SETUP = r"""
 (function(){

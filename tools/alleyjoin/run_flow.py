@@ -70,7 +70,7 @@ async def join_other(g):
 
 async def main():
     path = os.environ.get('YES', 'yes')
-    out = Path(os.environ.get('SHOTDIR', '/workspace/v6568/alleyjoin_run/shots')); out.mkdir(parents=True, exist_ok=True)
+    out = Path(os.environ.get('SHOTDIR', '/workspace/fff-testenv/out/v6568/alleyjoin_run/shots')); out.mkdir(parents=True, exist_ok=True)
     vid = os.environ.get('VIDEO')
     log = []
     async with G(video=vid, out=str(out), index=os.environ.get('FFD_INDEX')) as g:

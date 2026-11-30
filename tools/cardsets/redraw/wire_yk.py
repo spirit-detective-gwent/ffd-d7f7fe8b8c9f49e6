@@ -2,9 +2,10 @@
 """Wire the Yankii uniform set as cb_<who>_yankii_<base> keys: webp files in cbsets/ plus IMG entries
 (URL strings, like roster/ keys) inserted at the head of window.ASSETS.img. Idempotent."""
 import re, sys, io
+import os as _os, pathlib as _pl; _FFD = _os.environ.get('FFD') or str(_pl.Path(__file__).resolve().parents[3])  # game tree (sun2-cleanup: was /workspace/fff-testenv/work/cardsets)
 from pathlib import Path
 from PIL import Image
-CS = Path(sys.argv[1] if len(sys.argv) > 1 else '/workspace/v6568/cardsets'); YK = Path('/workspace/v6568/redraw/out/yk')
+CS = Path(sys.argv[1] if len(sys.argv) > 1 else _FFD); YK = Path('/workspace/fff-testenv/work/redraw/out/yk')
 (CS/'cbsets').mkdir(exist_ok=True)
 s = open(CS/'index.html').read()
 s = re.sub(r'"cb_(?:ryo|aoi)_yankii_[a-z0-9_]+":"cbsets/[^"]+",', '', s)

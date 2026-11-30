@@ -1,6 +1,7 @@
 import re,base64,io,json
+import os as _os, pathlib as _pl; _FFD = _os.environ.get('FFD') or str(_pl.Path(__file__).resolve().parents[3])  # game tree (sun2-cleanup: was /workspace/fff-testenv/work/cardsets)
 from PIL import Image
-s=open('/workspace/v6568/cardsets/index.html').read()
+s=open((_FFD + '/index.html')).read()
 img={}
 for m in re.finditer(r'"((?:ryo|aoi|fff|fin)_[A-Za-z0-9_]+)":"data:image/(\w+);base64,([A-Za-z0-9+/=]+)"',s):
     k=m.group(1)

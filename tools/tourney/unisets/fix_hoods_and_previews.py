@@ -18,7 +18,7 @@ from connect import (  # noqa: E402
     find_nape, spine_x, is_hair, is_logo, is_skin, is_true_ink,
 )
 
-REVIEW = Path('/workspace/v6568/review_tourney/skirts_v3')
+REVIEW = Path('/workspace/fff-testenv/out/v6568/review_tourney/skirts_v3')
 LOOKS = [
     ('ryo', 'nightrun'),
     ('aoi', 'yuhappi'),

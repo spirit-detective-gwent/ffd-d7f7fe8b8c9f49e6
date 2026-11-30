@@ -9,13 +9,13 @@ Checks per boss, first visit (boss entrance plays) and repeat visit:
 import asyncio, json, sys, functools, http.server, socketserver, threading, time
 from pathlib import Path
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
-ROOT = Path(ARGS[0] if ARGS else "/workspace/runup/wt")
+ROOT = Path(ARGS[0] if ARGS else "/workspace/fff-testenv/live")
 PORT = int(ARGS[1]) if len(ARGS) > 1 else 52811
 INDEX = None; TAG = "after"; SHOT = "--shot" in sys.argv; PERF = "--perf" in sys.argv; THR = 4 if "--4x" in sys.argv else 1; CDP = [None]
 for a in sys.argv[1:]:
     if a.startswith("--index="): INDEX = Path(a.split("=", 1)[1])
     if a.startswith("--tag="): TAG = a.split("=", 1)[1]
-SHOTS = Path("/workspace/runup/shots"); SHOTS.mkdir(parents=True, exist_ok=True)
+SHOTS = Path("/workspace/fff-testenv/out/runup/shots"); SHOTS.mkdir(parents=True, exist_ok=True)
 class TS(socketserver.ThreadingTCPServer):
     allow_reuse_address = True; daemon_threads = True
 def serve():

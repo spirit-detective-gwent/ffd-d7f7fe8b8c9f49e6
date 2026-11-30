@@ -2,7 +2,7 @@
 """Drive one cinematic phase directly (no dialogue) and shoot a clip of the pot area every step. PHASE=brew|hand|back  OUT=dir"""
 import asyncio, sys, json, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import h
-PHASE = os.environ.get('PHASE', 'brew'); OUT = os.environ.get('OUT', '/workspace/herbcine/shots/ph_' + PHASE)
+PHASE = os.environ.get('PHASE', 'brew'); OUT = os.environ.get('OUT', '/workspace/fff-testenv/out/herbcine/shots/ph_' + PHASE)
 async def clip_of(g):
     # screen rect around world box (x0,y0,x1,y1) given by env
     x0, y0, x1, y1 = [float(v) for v in os.environ.get('BOX', '560,380,730,500').split(',')]

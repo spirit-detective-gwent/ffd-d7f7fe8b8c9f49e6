@@ -5,7 +5,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from recolor import apply
 from specs import SPECS
-R = Path(__file__).resolve().parents[2]; WLD = R / 'world'; EXT = Path('/workspace/v6568/hhch2_work/ext')
+R = Path(__file__).resolve().parents[2]; WLD = R / 'world'; EXT = Path('/workspace/fff-testenv/work/hhch2_work/ext')
 def src(base, kind):
     for f in (WLD / f'{base}_{kind}.webp', EXT / f'{base}_{kind}.webp'):
         if f.exists(): return Image.open(f).convert('RGBA')

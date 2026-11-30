@@ -1,11 +1,11 @@
 #!/workspace/pwenv/bin/python3
-"""HP curve review stills -> /workspace/v6568/review_hpcurve/ (rooms with posts, each pose up close, HP bars in fights)."""
+"""HP curve review stills -> /workspace/fff-testenv/out/v6568/review_hpcurve/ (rooms with posts, each pose up close, HP bars in fights)."""
 import asyncio, sys, json
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'rcfix')); sys.path.insert(0, str(Path(__file__).resolve().parent))
 import h
 from test_hpcurve import START, READ, SEALS, in_match, leave
-OUT = '/workspace/v6568/review_hpcurve'
+OUT = '/workspace/fff-testenv/out/v6568/review_hpcurve'
 FREE = "(function(){ W.dgFight=null; W.dlg=false; W.busy=false; W.cool=60; W.safe=60; W.cut=false; W.on=true; try{FFF_SCAM.clear()}catch(e){} return 1 })()"
 async def main():
     async with h.Game(out=OUT) as g:

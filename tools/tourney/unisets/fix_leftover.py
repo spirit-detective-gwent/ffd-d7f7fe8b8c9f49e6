@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-ROOT = Path('/workspace/v6568/tourney')
+ROOT = Path('/workspace/fff-testenv/out/v6568/tourney')
 WDIR = ROOT / 'world'
 CW, CH = 208, 272
 STRIPE = np.array([172, 65, 64, 255], np.uint8)
@@ -401,7 +401,7 @@ def process_rider(who, preview_dir=None):
 
 
 def main():
-    preview = Path('/workspace/v6568/review_tourney/leftover_art')
+    preview = Path('/workspace/fff-testenv/out/v6568/review_tourney/leftover_art')
     preview.mkdir(parents=True, exist_ok=True)
     for who in ('ryo', 'aoi'):
         print('hoodie', who, process_hoodie(who, preview))

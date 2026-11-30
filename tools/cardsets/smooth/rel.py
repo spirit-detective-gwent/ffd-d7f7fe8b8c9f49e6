@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 sys.path.insert(0, str(Path(__file__).parent)); import scan
 from scipy import ndimage as ndi
-BASE = Path('/workspace/v6568/challengers_work/cardbase')
+BASE = Path('/workspace/fff-testenv/work/challengers_work/cardbase')
 def bbox(c, ds=1):
     m = c[..., 3] > 24
     if not m.any(): return None

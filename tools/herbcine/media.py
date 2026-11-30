@@ -3,7 +3,7 @@
    MODE=shots: phone-size (DSF 1 and 3) key frames: pour (stream), carry mid-walk, hand-off.  OUT=dir. FFD_INDEX picks the build."""
 import asyncio, sys, json, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import h
-MODE = os.environ.get('MODE', 'shots'); OUT = os.environ.get('OUT', '/workspace/herbcine/shots/v2media'); os.makedirs(OUT, exist_ok=True)
+MODE = os.environ.get('MODE', 'shots'); OUT = os.environ.get('OUT', '/workspace/fff-testenv/out/herbcine/shots/v2media'); os.makedirs(OUT, exist_ok=True)
 STATE = """(function(){ var st=c2S(); st.e.sumire=1; st.e.herbBrief=1; SAVE.craft={}; SAVE.sc=SAVE.sc||{};
  SAVE.sc.pot='gather'; SAVE.sc.potGift=1; SAVE.sc.potLeaf=1; delete SAVE.sc.potHand; delete SAVE.sc.potGinger; delete SAVE.sc.potGranted;
  var hb=herbS(); hb.leaf=1; hb.ginger=1; save(); return 1; })()"""

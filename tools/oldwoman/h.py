@@ -4,7 +4,7 @@ import asyncio, functools, http.server, socketserver, threading, os
 from pathlib import Path
 from playwright.async_api import async_playwright
 
-INDEX = Path(os.environ.get('FFD_INDEX', '/workspace/v6568/oldwoman/index.html'))
+INDEX = Path(os.environ.get('FFD_INDEX', '/workspace/fff-testenv/out/v6568/oldwoman/index.html'))
 
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -91,7 +91,7 @@ INSPECT = r"""(function(){
 })()"""
 
 class Game:
-    def __init__(self, port=None, out='/workspace/v6568/review_oldwoman', index=None, throttle=None):
+    def __init__(self, port=None, out='/workspace/fff-testenv/out/v6568/review_oldwoman', index=None, throttle=None):
         self.throttle = throttle
         import socket as _s
         _k = _s.socket(); _k.bind(('127.0.0.1', 0)); fp = _k.getsockname()[1]; _k.close()

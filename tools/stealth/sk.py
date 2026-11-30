@@ -5,7 +5,7 @@ HP = Path(__file__).resolve().parents[1] / 'hotelpull'
 sys.path.insert(0, str(HP))
 import h
 from real import real_win
-OUT = os.environ.get('SK_SHOTS', '/workspace/v6568/stealth_shots')
+OUT = os.environ.get('SK_SHOTS', '/workspace/fff-testenv/out/v6568/stealth_shots')
 SETUP = """(function(){
   SAVE.chapter=2; SAVE.ch1=1; SAVE.ch2=1; SAVE.bond=SAVE.bond||{}; SAVE.bond.path='balanced'; SAVE.bond.lock=1;
   try { STORY.ensure(SAVE); } catch(e){}

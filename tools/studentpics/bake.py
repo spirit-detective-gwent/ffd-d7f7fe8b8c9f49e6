@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """v6568-studentpics: painted dialogue busts for the opening-fight students (tut1/2/3).
-Raws (/workspace/v6568/review_studentpics/work/raw/*.jpg, 768x1024) are GenerateImage 3:4 paintings made with existing busts (saeki_calm, bully2_neutral/angry,
+Raws (/workspace/fff-testenv/out/v6568/review_studentpics/work/raw/*.jpg, 768x1024) are GenerateImage 3:4 paintings made with existing busts (saeki_calm, bully2_neutral/angry,
 saeki_beaten, masa_beaten) as style refs and the stu_*_fig sprites as design refs -- the same pipeline as the
 sukajan/angry busts. This script: LANCZOS to 360x480, webp q78 m6 -> portraits/stu_<id>_<mood>.webp.
 Mori's beaten raw came back with full-strength wisps; they are faded here to match the other two beaten busts.
@@ -9,7 +9,7 @@ from pathlib import Path
 from PIL import Image
 import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
-RAW = Path('/workspace/v6568/review_studentpics/work/raw')  # raws kept out of the repo (2 MB)
+RAW = Path('/workspace/fff-testenv/out/v6568/review_studentpics/work/raw')  # raws kept out of the repo (2 MB)
 def fade_wisps(im, k=0.12):
     a = np.asarray(im).astype(np.float32)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]

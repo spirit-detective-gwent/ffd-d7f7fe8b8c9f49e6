@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """guard sight preview (same rule as seeK: cone a deg, reach r, full reach within AW.core=35 deg, AW.side=0.55 reach at the
 edge, LOS sampled every 12 px against the room blocks). Yellow = seen facing A, blue = facing B, red = both.
-usage: vis_sim.py <worktree> <room> [carry] -> /workspace/baseexp/work/vis_<room>.png"""
+usage: vis_sim.py <worktree> <room> [carry] -> /workspace/fff-testenv/out/baseexp/work/vis_<room>.png"""
 import sys, json, math
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -22,7 +22,7 @@ def seen(fa, x, y):
     if th > A: return False
     rr = R if th <= C else R * (1 - 0.45 * (th - C) / max(1e-3, A - C))
     return d <= rr and los(gx, gy, x, y)
-im = Image.open('/workspace/baseexp/work/%s.png' % room).convert('RGBA'); ov = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
+im = Image.open('/workspace/fff-testenv/out/baseexp/work/%s.png' % room).convert('RGBA'); ov = Image.new('RGBA', im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
 st = 8
 for y in range(OPEN[1], OPEN[3], st):
     for x in range(OPEN[0], OPEN[2], st):
@@ -33,5 +33,5 @@ for y in range(OPEN[1], OPEN[3], st):
 for b in blocks: d.rectangle(b, outline=(255, 0, 0, 255), width=2)
 c = S.get('crate'); d.rectangle([c[0] - 30, c[1] - 24, c[0] + 30, c[1]], outline=(0, 200, 0, 255), width=4)
 d.ellipse([gx - 10, gy - 10, gx + 10, gy + 10], fill=(255, 0, 255, 255))
-im.alpha_composite(ov); im.convert('RGB').save('/workspace/baseexp/work/vis_%s%s.png' % (room, '_carry' if carry else ''))
+im.alpha_composite(ov); im.convert('RGB').save('/workspace/fff-testenv/out/baseexp/work/vis_%s%s.png' % (room, '_carry' if carry else ''))
 print('crate seen A/B', seen(g['fa'][0], c[0], c[1] + 20), seen(g['fa'][1], c[0], c[1] + 20))

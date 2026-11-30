@@ -11,11 +11,11 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-RAW = Path('/workspace/v6568/review_cardsets/repaint/raw')
-CUT = Path('/workspace/v6568/review_cardsets/repaint/cut')
-CMP = Path('/workspace/v6568/review_cardsets/repaint/cmp')
-OUT = Path('/workspace/v6568/review_cardsets/repaint')
-REF = Path('/workspace/v6568/review_cardsets/ref')
+RAW = Path('/workspace/fff-testenv/out/v6568/review_cardsets/repaint/raw')
+CUT = Path('/workspace/fff-testenv/out/v6568/review_cardsets/repaint/cut')
+CMP = Path('/workspace/fff-testenv/out/v6568/review_cardsets/repaint/cmp')
+OUT = Path('/workspace/fff-testenv/out/v6568/review_cardsets/repaint')
+REF = Path('/workspace/fff-testenv/out/v6568/review_cardsets/ref')
 
 # Chosen takes for a draft compose
 TAKES = {
@@ -143,7 +143,7 @@ def main():
     from bake_first import compose
     import bake_first
     # compose() always writes first_set_preview.png; stash and restore unless publishing
-    gate = Path('/workspace/v6568/review_cardsets/first_set_preview.png')
+    gate = Path('/workspace/fff-testenv/out/v6568/review_cardsets/first_set_preview.png')
     backup = None
     if gate.exists() and not args.publish_preview:
         backup = gate.read_bytes()

@@ -9,8 +9,8 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[3]
 WORLD = ROOT / 'world'
-EXT = Path('/workspace/v6568/tourney_work/uni/ext')
-EXTW = Path('/workspace/v6568/tourney_work/uni/world')  # ambv, gym, gplant, ppick bases
+EXT = Path('/workspace/fff-testenv/work/tourney_work/uni/ext')
+EXTW = Path('/workspace/fff-testenv/work/tourney_work/uni/world')  # ambv, gym, gplant, ppick bases
 INK = (22, 18, 28, 255)
 
 GRIDS = {

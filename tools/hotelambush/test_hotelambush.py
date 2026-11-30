@@ -10,7 +10,7 @@ _src = open(str(hz.HP / 'test_hotelpull.py')).read()
 _ns = {'__name__': 'hp_defs', '__file__': str(hz.HP / 'test_hotelpull.py')}
 exec(_src[:_src.index('async def sec_hotel')].replace("sys.path.insert(0, str(Path(__file__).resolve().parent)); import h", "import h"), _ns)
 TAP, TOUCH, BATTLE, LOCK, HUD, wait_battle, settle, foes_js = [_ns[k] for k in ('TAP', 'TOUCH', 'BATTLE', 'LOCK', 'HUD', 'wait_battle', 'settle', 'foes_js')]
-OUT = os.environ.get('HZ_SHOTS', '/workspace/v6568/hotelambush_shots')
+OUT = os.environ.get('HZ_SHOTS', '/workspace/fff-testenv/out/v6568/hotelambush_shots')
 FAIL = []
 def ok(name, cond, info=''):
     print(('PASS ' if cond else 'FAIL ') + name + ('' if cond else '  ' + str(info)[:600]), flush=True)

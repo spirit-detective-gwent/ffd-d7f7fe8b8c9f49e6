@@ -1,7 +1,7 @@
-"""sun1-int playthrough helpers (Ch1 start -> Neon Game Center). Built on /workspace/handheld/hhtools (h.py, srv.py) and tools/ngpgouki/lib.py taps."""
+"""sun1-int playthrough helpers (Ch1 start -> Neon Game Center). Built on /workspace/fff-testenv/ext/handheld/hhtools (h.py, srv.py) and tools/ngpgouki/lib.py taps."""
 import asyncio, json, os, sys, time
 from pathlib import Path
-sys.path.insert(0, '/workspace/handheld/hhtools')
+sys.path.insert(0, '/workspace/fff-testenv/ext/handheld/hhtools')
 from h import ev, skipall, newpage, HUSH, boot as hboot
 from srv import serve
 HERE = Path(__file__).resolve().parent

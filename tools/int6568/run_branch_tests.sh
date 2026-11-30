@@ -1,6 +1,6 @@
 #!/bin/bash
-# v6568-int phase 1: each merged branch's own tests, serial, on the integration tip. load gate 6. logs -> /workspace/v6568/int_logs/p1
-P=/workspace/pwenv/bin/python3; W=/workspace/v6568/int; L=/workspace/v6568/int_logs/p1; mkdir -p $L
+# v6568-int phase 1: each merged branch's own tests, serial, on the integration tip. load gate 6. logs -> /workspace/fff-testenv/out/v6568/int_logs/p1
+P=/workspace/pwenv/bin/python3; W=/workspace/fff-testenv/out/v6568/int; L=/workspace/fff-testenv/out/v6568/int_logs/p1; mkdir -p $L
 export FFD=$W FFD_INDEX=$W/index.html OUT=$L/hotelroom_shots
 cd $W; TIP=$(git rev-parse --short HEAD)
 fp() { $P -c "import socket;s=socket.socket();s.bind(('127.0.0.1',0));print(s.getsockname()[1])"; }
@@ -18,7 +18,7 @@ run sb_ngp_trio $P tools/syncbreak/t_sb.py $W/index.html $(fp) ngp bully2,bully1
 run sb_first $P tools/syncbreak/t_sb.py $W/index.html $(fp) first bully2 $L/sb3.png
 # studentpics
 run portrait_identity $P tools/portraits/test_portrait_identity.py $W
-run verify_wired bash -c "cd /workspace/v6560-review/portraits && $P verify_wired.py $W"
+run verify_wired bash -c "cd /workspace/fff-testenv/ext/v6560-review/portraits && $P verify_wired.py $W"
 # nursecart
 run nc bash -c "cd tools/nursecart && $P test_nc.py ../.. $(fp)"
 run cab $P tools/nursecab/test_cab.py . $(fp)

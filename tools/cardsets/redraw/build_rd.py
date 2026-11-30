@@ -3,13 +3,14 @@
 Cut out with the cardsets pipeline (post_yankii.cutout + cel_soften) and fit into each production
 key's frame: same canvas, figure height, sole row and centre (cyan sword FX excluded from the fit box)."""
 import sys, io
+import os as _os, pathlib as _pl; _FFD = _os.environ.get('FFD') or str(_pl.Path(__file__).resolve().parents[3])  # game tree (sun2-cleanup: was /workspace/fff-testenv/work/cardsets)
 from pathlib import Path
 import numpy as np
 from PIL import Image
-sys.path.insert(0, '/workspace/v6568/cardsets/tools/cardsets')
+sys.path.insert(0, (_FFD + '/tools/cardsets'))
 from post_yankii import cutout, cel_soften
-R = Path('/workspace/v6568/redraw'); G = R/'gen'; OFF = R/'off'; OUT = R/'out'; OUT.mkdir(exist_ok=True)
-CS = Path('/workspace/v6568/cardsets'); FO = Path('/workspace/v6568/fffvid/off')
+R = Path('/workspace/fff-testenv/work/redraw'); G = R/'gen'; OFF = R/'off'; OUT = R/'out'; OUT.mkdir(exist_ok=True)
+CS = Path(_FFD); FO = Path('/workspace/fff-testenv/work/fffvid/off')
 def fig_box(im):
     a = np.array(im.convert('RGBA')).astype(int)
     m = a[:, :, 3] > 40

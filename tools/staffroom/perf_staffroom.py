@@ -1,13 +1,13 @@
 """v6568-staffroom perf: fps + heat (CDP TaskDuration % of wall) at 4x CPU throttle, branch vs live 5a2a5ab, same scenes.
-usage: perf_staffroom.py [LIVE_INDEX_DIR] -> /workspace/v6568/review_staffroom/perf_4x.json"""
+usage: perf_staffroom.py [LIVE_INDEX_DIR] -> /workspace/fff-testenv/out/v6568/review_staffroom/perf_4x.json"""
 import asyncio, json, os, sys, time
 from pathlib import Path
-sys.path.insert(0, '/workspace/handheld/hhtools')
+sys.path.insert(0, '/workspace/fff-testenv/ext/handheld/hhtools')
 from h import *
 from srv import serve
 from playwright.async_api import async_playwright
-W = str(Path(__file__).resolve().parents[2]); LIVE = sys.argv[1] if len(sys.argv) > 1 else '/workspace/v6568/staffroom_tests/live_5a2a5ab'
-OUT = Path('/workspace/v6568/review_staffroom'); SAVE0 = json.load(open('/workspace/handheld/hhtools/save_c1.json'))
+W = str(Path(__file__).resolve().parents[2]); LIVE = sys.argv[1] if len(sys.argv) > 1 else '/workspace/fff-testenv/out/v6568/staffroom_tests/live_5a2a5ab'
+OUT = Path('/workspace/fff-testenv/out/v6568/review_staffroom'); SAVE0 = json.load(open('/workspace/fff-testenv/ext/handheld/hhtools/save_c1.json'))
 SAMPLER = "()=>{window.__ft=[];var l=performance.now();window.__run=true;(function f(t){if(!window.__run)return;window.__ft.push(t-l);l=t;requestAnimationFrame(f)})(l);}"
 STATE = """(function(){ SAVE.ch1=0; SAVE.gouki=0; SAVE.ngp=0; SAVE.chapter=1; SAVE.int=null; SAVE.dgRf=null; SAVE.mb={mb_lib:1,mb_art:1,mb_cafe:1,mb_field:1}; SAVE.hh=%s; if(SAVE.dg) delete SAVE.dg.staff; save(); return 1; })()"""
 # (key, setup js, walk target)

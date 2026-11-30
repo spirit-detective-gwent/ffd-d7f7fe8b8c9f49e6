@@ -7,8 +7,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOLS = Path(__file__).resolve().parent
-REF = Path('/workspace/v6568/review_cardsets/ref')
-OUT = Path('/workspace/v6568/review_cardsets')
+REF = Path('/workspace/fff-testenv/out/v6568/review_cardsets/ref')
+OUT = Path('/workspace/fff-testenv/out/v6568/review_cardsets')
 HTML = TOOLS / 'bake_first.html'
 
 def font(sz, bold=False):

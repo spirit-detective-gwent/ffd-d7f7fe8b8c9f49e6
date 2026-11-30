@@ -1,8 +1,8 @@
 import asyncio, sys, json
-sys.path.insert(0, '/workspace/alleycat/tools'); from h import *
+sys.path.insert(0, '/workspace/fff-testenv/ext/alleycat/tools'); from h import *
 async def main():
   async with async_playwright() as p:
-    errs=[]; b,ctx,pg = await newpage(p, 8801, '/workspace/alleycat/wt', errs, save=json.load(open('/workspace/alleycat/tools/save_c1.json')))
+    errs=[]; b,ctx,pg = await newpage(p, 8801, '/workspace/fff-testenv/live', errs, save=json.load(open('/workspace/fff-testenv/ext/alleycat/tools/save_c1.json')))
     await pg.reload(); await pg.wait_for_timeout(2500)
     pg.on('console', lambda m: print('CON', m.text[:200]) if 'alley' in m.text else None)
     await boot(pg, cont=True)

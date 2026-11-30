@@ -1,7 +1,7 @@
 #!/workspace/pwenv/bin/python3
 """Full battle path: touch a Library foe, the card battle opens, force a win inside the battle (b.over, winner 0, endMatch),
 tap through the victory pose / result screen like a player, then read the n9slam popup. MODE first|ngpcold|ngpc2"""
-import asyncio, sys, json; sys.path.insert(0, '/workspace/ngptracker/tools'); import h, repro_lib as R
+import asyncio, sys, json; sys.path.insert(0, '/workspace/fff-testenv/ext/ngptracker/tools'); import h, repro_lib as R
 INDEX, MODE = sys.argv[1], sys.argv[2]; PFX = sys.argv[3] if len(sys.argv) > 3 else ''
 WINB = """(function(){ var U=root.FFF_UI, ST=U&&U.ST; var b=ST&&ST.b; if(!b) return 'nob'; (b.grp||[]).forEach(function(s){ if(s) s.hp=0 }); if(b.s[1]) b.s[1].hp=0; b.over=true; b.winner=0; try{ U.endMatch() }catch(e){ return 'err '+e.message } return 'ended' })()"""
 TAPS = """()=>{ var c=[...document.querySelectorAll('#vPose.on, #result.on, .wnext, button')].filter(e=>e.offsetParent!==null && (/^(#|)/.test('') ) ); 

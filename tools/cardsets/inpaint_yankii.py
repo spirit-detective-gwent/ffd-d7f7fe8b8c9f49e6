@@ -21,7 +21,7 @@ from paint_costume import (
     _profile_edges, _smooth_valid, split_legs, load_working, PAL, GLY, REF,
 )
 
-OUT = Path('/workspace/v6568/review_cardsets/repaint/inpaint_v2')
+OUT = Path('/workspace/fff-testenv/out/v6568/review_cardsets/repaint/inpaint_v2')
 DEBUG = OUT / 'dbg'
 
 POSES = [
@@ -1145,7 +1145,7 @@ def inpaint_one(src, who, pose, debug=False):
 def compose_draft(baked, dest):
     """Compose the 8-cell preview to dest without touching the quality gate file."""
     from bake_first import compose
-    gate = Path('/workspace/v6568/review_cardsets/first_set_preview.png')
+    gate = Path('/workspace/fff-testenv/out/v6568/review_cardsets/first_set_preview.png')
     stash = Path('/tmp/GATE_first_set_preview.png')
     stash.write_bytes(gate.read_bytes())
     try:
@@ -1179,7 +1179,7 @@ def main():
         baked[key] = im
         print('  wrote', dest, im.size, flush=True)
     if args.compose and len(baked) == 8:
-        compose_draft(baked, Path('/workspace/v6568/review_cardsets/repaint/draft_inpaint_v2.png'))
+        compose_draft(baked, Path('/workspace/fff-testenv/out/v6568/review_cardsets/repaint/draft_inpaint_v2.png'))
         print('draft preview written (gate untouched)')
 
 

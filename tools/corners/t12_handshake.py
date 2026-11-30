@@ -57,7 +57,7 @@ async def join_punks(g):
     return await g.ev("({fight:!!W.dgFight,ctxs:window.__ctxs.length,last:window.__ctxs[window.__ctxs.length-1]})")
 
 async def run():
-    out = Path(os.environ.get('SHOTDIR', '/workspace/nailsalley/shots'))
+    out = Path(os.environ.get('SHOTDIR', '/workspace/fff-testenv/out/nailsalley/shots'))
     async with h.Game(out=str(out), index=os.environ.get('FFD_INDEX')) as g:
         s0 = await setup_at_x2(g)
         print('AT X2', {k: s0[k] for k in ('clash','keep','hear','xy') if k in s0})

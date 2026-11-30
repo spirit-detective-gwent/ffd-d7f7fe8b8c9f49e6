@@ -1,10 +1,10 @@
 """perf_cheats: handheld fight fps + main-thread heat, live (origin/main) vs this branch, interleaved. Usage: perf_cheats.py LIVE_ROOT NEW_ROOT [runs]
 The CPU holder (Glitch config, dbl 'e') fights an idle Ryo for ~20 s per run (its tell included: bar preloaded so it fires early); native and 4x CPU throttle."""
 import asyncio, sys, json, statistics
-sys.path.insert(0, '/workspace/handheld/hhtools')
+sys.path.insert(0, '/workspace/fff-testenv/ext/handheld/hhtools')
 from h import *; from srv import serve
 LIVE, NEW = sys.argv[1], sys.argv[2]; RUNS = int(sys.argv[3]) if len(sys.argv) > 3 else 3
-SAVE0 = json.load(open('/workspace/handheld/hhtools/save_c1.json'))
+SAVE0 = json.load(open('/workspace/fff-testenv/ext/handheld/hhtools/save_c1.json'))
 async def J(pg, c):
     r = await ev(pg, c)
     try: return json.loads(r) if isinstance(r, str) and r[:1] in '[{' else r

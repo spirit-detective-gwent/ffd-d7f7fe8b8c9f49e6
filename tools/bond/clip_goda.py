@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import bh
 from playwright.async_api import async_playwright
-OUT = Path('/workspace/v6560-review/bond'); OUT.mkdir(exist_ok=True)
+OUT = Path('/workspace/fff-testenv/out/v6560-review/bond'); OUT.mkdir(exist_ok=True)
 PORT = 8984
 IDX = {'fierce': 0, 'strategic': 1, 'balanced': 2}
 POLL = """(function(){var d=document.getElementById('wdlg');var on=!!(d&&d.classList.contains('on'));return {on:on,len:on?((d.querySelector('.d2-q,.tw,.d2-body')||{}).textContent||'').length:0,btns:on?[...d.querySelectorAll('button')].filter(x=>x.offsetParent&&!/Auto/.test(x.textContent)).map(x=>x.textContent.trim().slice(0,30)):[],bond:!!document.querySelector('#wdlg.on button.bondopt'),seal:!!c2S().e.seal_sento,scene:(W.scr|0),cut:!!W.cut}})()"""

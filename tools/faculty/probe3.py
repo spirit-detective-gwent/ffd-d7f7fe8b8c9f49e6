@@ -1,5 +1,5 @@
 import asyncio, sys, json
-sys.path.insert(0, '/workspace/sun1/faculty/tools/faculty')
+sys.path.insert(0, '/workspace/fff-testenv/live/tools/faculty')
 from fh import *
 from playwright.async_api import async_playwright
 ROOT = sys.argv[1]

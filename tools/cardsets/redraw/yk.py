@@ -3,11 +3,12 @@
 (GenerateImage edit of the current-clothes redraw take + yankii outfit anchor), fitted exactly like the
 default keys. Output: out/yk/<cbkey>.png"""
 import sys
+import os as _os, pathlib as _pl; _FFD = _os.environ.get('FFD') or str(_pl.Path(__file__).resolve().parents[3])  # game tree (sun2-cleanup: was /workspace/fff-testenv/work/cardsets)
 from pathlib import Path
 from PIL import Image
-sys.path.insert(0, '/workspace/v6568/redraw')
-exec(open('/workspace/v6568/redraw/stills.py').read().split("JOBS = [")[0])
-FO = Path('/workspace/v6568/fffvid/off'); OLD = Path('/workspace/v6568/redraw/game_old'); YK = OUT/'yk'
+sys.path.insert(0, _FFD + '/tools/cardsets/redraw')
+exec(open(_FFD + '/tools/cardsets/redraw/stills.py').read().split("JOBS = [")[0])
+FO = Path('/workspace/fff-testenv/work/fffvid/off'); OLD = Path('/workspace/fff-testenv/work/redraw/game_old'); YK = OUT/'yk'
 J = [('ryo_plain_fig', 'yk_ryo_plain_v1', FO/'ryo_plain_fig.png', 'fig'),
      ('ryo_plain', 'yk_ryo_plain_v1', R/'off/ryo_plain.png', 'fig'),
      ('ryo_concept_fig', 'yk_ryo_concept_v1', FO/'ryo_concept_fig.png', 'fig'),

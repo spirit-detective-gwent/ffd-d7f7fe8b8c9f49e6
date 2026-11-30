@@ -1,15 +1,15 @@
 """cheats_test: v6568-cheats (GGD-124, Erik t745u). Usage: cheats_test.py [ROOT] [SHOTS]
 DOUBLE SHOT = once per match, fire your SUPER early (bar 30%+, press B / SPECIAL), bar resets to 0. CPU cheat holders (Glitch) use it with AI timing + a one-shot tell.
 Story: the 5th challenger beaten (any order) hints at Glitch's cheat, the confrontation after beating Glitch plays once and the code is granted; save/reload + NG+.
-Uses the box harness in /workspace/handheld/hhtools (playwright)."""
+Uses the box harness in /workspace/fff-testenv/ext/handheld/hhtools (playwright)."""
 import asyncio, sys, json, re, time
-sys.path.insert(0, '/workspace/handheld/hhtools')
+sys.path.insert(0, '/workspace/fff-testenv/ext/handheld/hhtools')
 from h import *; from srv import serve; from adv import adv
 from pathlib import Path
 ROOT = sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parents[2])
-SHOTS = sys.argv[2] if len(sys.argv) > 2 else '/workspace/v6568/review_cheats'
+SHOTS = sys.argv[2] if len(sys.argv) > 2 else '/workspace/fff-testenv/out/v6568/review_cheats'
 Path(SHOTS).mkdir(parents=True, exist_ok=True)
-SAVE0 = json.load(open('/workspace/handheld/hhtools/save_c1.json'))
+SAVE0 = json.load(open('/workspace/fff-testenv/ext/handheld/hhtools/save_c1.json'))
 R = []
 def ok(name, cond, info=''):
     R.append((name, bool(cond))); print(('PASS ' if cond else 'FAIL ') + name + ('  ' + str(info)[:400] if info != '' or not cond else ''), flush=True)

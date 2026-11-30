@@ -10,9 +10,9 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
-ROOT = Path('/workspace/v6568/tourney')
+ROOT = Path('/workspace/fff-testenv/out/v6568/tourney')
 WORLD = ROOT / 'world'
-EXT = Path('/workspace/v6568/tourney_work/uni/ext')
+EXT = Path('/workspace/fff-testenv/work/tourney_work/uni/ext')
 LOOKS = ('sukajan', 'peacoat', 'oilskin', 'mariner')
 NEW = ['cact', 'pat', 'sparkn', 'gpick', 'gplant', 'ppick', 'cin']
 CAP = ['walk', 'jog', 'rdy']

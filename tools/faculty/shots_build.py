@@ -1,6 +1,6 @@
 """sun1-faculty: build screenshots (each room, each enemy moment, the clue, the pickup, the kit) -> /workspace/sun1/shots/faculty/build/"""
 import asyncio, json, sys
-sys.path.insert(0, '/workspace/sun1/faculty/tools/faculty')
+sys.path.insert(0, '/workspace/fff-testenv/live/tools/faculty')
 from fh import *
 OUT = '/workspace/sun1/shots/faculty/build/'
 STUN = "(W.dgF||[]).forEach(function(f){f.stun=99});1"
@@ -11,7 +11,7 @@ async def go(pg, k, at=None, freeze=True):
     await J(pg, "FFF_SR.go('%s'%s);1" % (k, (',' + json.dumps(at)) if at else '')); await pg.wait_for_timeout(200)
     if freeze: await J(pg, STUN)
 async def main():
-    ROOT = '/workspace/sun1/faculty'; port = serve(ROOT); errs = []
+    ROOT = '/workspace/fff-testenv/live'; port = serve(ROOT); errs = []
     async with async_playwright() as p:
         b, ctx, pg = await newpage(p, port, ROOT, errs, save=SAVE0)
         await pg.reload(); await pg.wait_for_timeout(2500); await boot(pg, cont=True); await load_state(pg, ['mb_lib'])

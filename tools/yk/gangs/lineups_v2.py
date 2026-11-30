@@ -2,7 +2,7 @@
 import sys, textwrap
 from PIL import Image, ImageDraw
 from sheets import F1,F2,F3,F4,BG,PAN,O,walk,tight,sc
-PT='/workspace/ffd-gangs/portraits/'
+PT='/workspace/fff-testenv/live/portraits/'
 def panel(title,ptfile,ptlabel,spec,note):
   if ptfile:
     p=Image.open(ptfile).convert('RGBA'); p=p.resize((int(p.width*360/p.height),360),Image.LANCZOS)

@@ -5,7 +5,7 @@ usage: allsq.py INDEX MODE [shotprefix]
       ngpsame : the cleared run completed all four side quests + the main quest in THIS page session, then NG+ (Erik's case)
       ngp2    : like ngpsame, then NG+ started a second time in the same session (the same quests again)
       ngpcold : NG+ from a cleared save after a page load"""
-import asyncio, sys, json; sys.path.insert(0, '/workspace/ngptracker/tools'); import h, repro_lib as R
+import asyncio, sys, json; sys.path.insert(0, '/workspace/fff-testenv/ext/ngptracker/tools'); import h, repro_lib as R
 INDEX, MODE = sys.argv[1], sys.argv[2]; PFX = sys.argv[3] if len(sys.argv) > 3 else ''
 RES = []
 def ok(n, c, x=''):

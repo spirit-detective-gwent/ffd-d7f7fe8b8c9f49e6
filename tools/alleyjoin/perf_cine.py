@@ -6,10 +6,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'corners'))
 import h, t12_handshake as t
 
-LIVE = os.environ.get('LIVE_INDEX', '/workspace/v6568/alleyjoin_live/index.html')
-NEW = os.environ.get('FFD_INDEX', '/workspace/v6568/alleyjoin/index.html')
+LIVE = os.environ.get('LIVE_INDEX', '/workspace/fff-testenv/live/index.html')
+NEW = os.environ.get('FFD_INDEX', '/workspace/fff-testenv/out/v6568/alleyjoin/index.html')
 THR = float(os.environ.get('THR', '4')); DPR = int(os.environ.get('DPR', '3')); RUNS = int(os.environ.get('RUNS', '3'))
-OUT = Path(os.environ.get('PERF_OUT', '/workspace/v6568/alleyjoin_run/perf_cine.json'))
+OUT = Path(os.environ.get('PERF_OUT', '/workspace/fff-testenv/out/v6568/alleyjoin_run/perf_cine.json'))
 SAMP = "()=>{window.__ft=[];var l=performance.now();window.__run=true;(function f(t){if(!window.__run)return;window.__ft.push(t-l);l=t;requestAnimationFrame(f)})(l);}"
 
 def stats(ft):
@@ -27,7 +27,7 @@ async def tap_btn(g, rx):
     return c
 
 async def one(index, label):
-    g = h.Game(out='/workspace/v6568/alleyjoin_run/perf_shots', index=index, throttle=THR)
+    g = h.Game(out='/workspace/fff-testenv/out/v6568/alleyjoin_run/perf_shots', index=index, throttle=THR)
     async with g:
         cdp = await g.ctx.new_cdp_session(g.pg)
         await cdp.send('Performance.enable')

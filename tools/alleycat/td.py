@@ -1,9 +1,9 @@
 # usage: td.py port root who dir tag [video]
 import asyncio, sys, os, glob, shutil
-sys.path.insert(0, '/workspace/alleycat/tools'); from h import *
+sys.path.insert(0, '/workspace/fff-testenv/ext/alleycat/tools'); from h import *
 port, root, who, d, tag = int(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]
 vid = len(sys.argv) > 6 and sys.argv[6] == 'v'
-OUT = '/workspace/alleycat/shots/raw'; os.makedirs(OUT, exist_ok=True)
+OUT = '/workspace/fff-testenv/out/alleycat/shots/raw'; os.makedirs(OUT, exist_ok=True)
 SPAWN = r"""(function(who,d){ if(who==='aoi'&&SAVE.act!=='aoi') switchChar('aoi'); SAVE.gsk={alley:1}; SAVE.intro=1; SAVE.ngp=1; W.tut=false;
  var id='bully1', s=intSprite(IMG[id+'_map']?id+'_map':id, SPH, 'dgfoe'); s.el.classList.add('foe');
  var X=420, Y=520, fa = d==='left'?0 : d==='right'?Math.PI : d==='down'?-Math.PI/2 : Math.PI/2; /* he faces AWAY from where the lead comes from */
@@ -15,7 +15,7 @@ async def main():
   async with async_playwright() as p:
     errs=[]; vd = '/tmp/acv_'+tag if vid else None
     if vd: shutil.rmtree(vd, ignore_errors=True)
-    b,ctx,pg = await newpage(p, port, root, errs, save=json.load(open('/workspace/alleycat/tools/save_c1.json')), video=vd, clock=True)
+    b,ctx,pg = await newpage(p, port, root, errs, save=json.load(open('/workspace/fff-testenv/ext/alleycat/tools/save_c1.json')), video=vd, clock=True)
     await pg.reload(); await pg.wait_for_timeout(2500)
     await boot(pg, cont=True)
     await ev(pg, "(function(){window.__all=[];var e0=ev;ev=function(s){try{window.__all.push([Math.round(performance.now()),s])}catch(e){};return e0.apply(this,arguments)};return 1})()")

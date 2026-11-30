@@ -9,8 +9,8 @@ import h
 
 async def main():
     tag = sys.argv[1] if len(sys.argv) > 1 else 'after'
-    index = sys.argv[2] if len(sys.argv) > 2 else os.environ.get('FFD_INDEX', '/workspace/v6568/oldwoman/index.html')
-    out = os.environ.get('OUT', '/workspace/v6568/review_oldwoman')
+    index = sys.argv[2] if len(sys.argv) > 2 else os.environ.get('FFD_INDEX', '/workspace/fff-testenv/out/v6568/oldwoman/index.html')
+    out = os.environ.get('OUT', '/workspace/fff-testenv/out/v6568/review_oldwoman')
     async with h.Game(index=index, out=out) as g:
         await g.boot_ch2()
         went = await g.go_sentoU()

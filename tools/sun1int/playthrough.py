@@ -9,7 +9,7 @@ ROOT = sys.argv[1]
 if len(sys.argv) > 2: os.environ['PT_OUT'] = sys.argv[2]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from pt_lib import *
 OUT.mkdir(parents=True, exist_ok=True)
-sys.path.insert(0, '/workspace/handheld/hhtools'); from adv import adv as hadv
+sys.path.insert(0, '/workspace/fff-testenv/ext/handheld/hhtools'); from adv import adv as hadv
 import importlib.util as _iu; _sp=_iu.spec_from_file_location('rch', os.path.join(ROOT, 'tools/rcfix/h.py')); RC=_iu.module_from_spec(_sp); _sp.loader.exec_module(RC)
 from playwright.async_api import async_playwright
 import importlib.util
@@ -159,7 +159,7 @@ async def main():
         await g.go('town', 3680, 1700); await g.wait(1500); await shot(pg, 'ch2_town_gamecenter')
         await g.ev("typeof c2ActC==='function' ? c2ActC('c2_town','lm_game') : 'noActC'"); await g.wait(2500)
         await shot(pg, 'ch2_gc_enter')
-        sys.path.insert(0, '/workspace/v6564-jin'); from t_club import until
+        sys.path.insert(0, '/workspace/fff-testenv/ext/v6564-jin'); from t_club import until
         met = await until(g, "FFF_S2P6.stg()==='met'", 20); await g.wait(800); await shot(pg, 'ch2_gc_floor')
         step('Neon Game Center: Jin met', met, await g.ev("FFF_S2P6.stg()"))
         await g.ev("FFF_S2P6.cab('shooter'); 1"); await g.wait(4200); await shot(pg, 'ch2_gc_cabinet')

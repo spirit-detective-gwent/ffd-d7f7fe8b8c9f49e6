@@ -12,7 +12,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent; REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / 'tools' / 'rcfix')); import h
 INDEX = h.INDEX
-OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path('/workspace/v6568/review_saeki')
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path('/workspace/fff-testenv/out/v6568/review_saeki')
 OUT.mkdir(parents=True, exist_ok=True)
 R = []
 def chk(name, ok, info=''):

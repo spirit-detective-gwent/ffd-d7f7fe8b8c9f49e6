@@ -1,12 +1,12 @@
 #!/workspace/pwenv/bin/python3
-"""Render tools/s2/preview.html canvases into /workspace/v6560-review/seal2/phase1/."""
+"""Render tools/s2/preview.html canvases into /workspace/fff-testenv/out/v6560-review/seal2/phase1/."""
 import asyncio, http.server, socketserver, threading, functools
 from pathlib import Path
 from playwright.async_api import async_playwright
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
-OUT = Path('/workspace/v6560-review/seal2/phase1')
+OUT = Path('/workspace/fff-testenv/out/v6560-review/seal2/phase1')
 PORT = 8871
 OUT.mkdir(parents=True, exist_ok=True)
 

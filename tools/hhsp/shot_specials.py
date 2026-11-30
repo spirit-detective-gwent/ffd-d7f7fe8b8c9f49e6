@@ -1,11 +1,11 @@
 """v6568-hhsp: one handheld screenshot per fighter's SUPER, mid-animation. shot_specials.py ROOT OUT
 Opens a real Kitsune BOY match (FFF_HH.play), freezes the clock (G.step stubbed), fills the bar, fires SUPER, steps to the key frame."""
 import asyncio, sys, json
-sys.path.insert(0, '/workspace/handheld/hhtools')
+sys.path.insert(0, '/workspace/fff-testenv/ext/handheld/hhtools')
 from h import *; from srv import serve
 from playwright.async_api import async_playwright
 ROOT, OUT = sys.argv[1], sys.argv[2]
-SAVE0 = json.load(open('/workspace/handheld/hhtools/save_c1.json'))
+SAVE0 = json.load(open('/workspace/fff-testenv/ext/handheld/hhtools/save_c1.json'))
 # fighter -> (foe, frames to step after SUPER, foe action) ; frames are 60 fps after the 0.5 s freeze
 ONLY = sys.argv[3].split(',') if len(sys.argv) > 3 else None
 PLAN = {'ryo': ('goda', 30 + 18, None), 'aoi': ('masa', 30 + 18, None), 'goda': ('nails', 30 + 26, None),

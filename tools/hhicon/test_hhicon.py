@@ -13,14 +13,14 @@ Default ROOT is this worktree. Assertions run for --label after (the default).
 """
 import argparse, asyncio, json, sys, time
 from pathlib import Path
-sys.path.insert(0, '/workspace/handheld/hhtools')
+sys.path.insert(0, '/workspace/fff-testenv/ext/handheld/hhtools')
 from h import ev, boot, newpage, HUSH
 from srv import serve
 from playwright.async_api import async_playwright
 
 HERE = Path(__file__).resolve()
 DEF_ROOT = HERE.parents[2]
-SAVE0 = json.load(open('/workspace/handheld/hhtools/save_c1.json'))
+SAVE0 = json.load(open('/workspace/fff-testenv/ext/handheld/hhtools/save_c1.json'))
 
 INSPECT = r"""JSON.stringify((function(id){
   var q=(W.hhS||[]).filter(function(r){return r.id===id})[0];

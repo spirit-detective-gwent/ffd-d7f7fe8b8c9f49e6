@@ -6,7 +6,7 @@ from playwright.async_api import async_playwright
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
-OUT = Path('/workspace/v6560-review/seal2/phase2')
+OUT = Path('/workspace/fff-testenv/out/v6560-review/seal2/phase2')
 V1 = OUT / 'v2'
 V3 = OUT / 'v3'
 PORT = 8874
@@ -33,7 +33,7 @@ def font(sz=18):
     return ImageFont.load_default()
 
 def compose_facades():
-    town = Image.open('/workspace/v6560-review/c2_town_full.png').convert('RGBA')
+    town = Image.open('/workspace/fff-testenv/out/v6560-review/c2_town_full.png').convert('RGBA')
     # south face + boardwalk
     box_s = (3700, 3180, 4960, 3680)
     before_s = town.crop(box_s)

@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 WT = Path(sys.argv[1]); args = sys.argv[2:]
 ONLY = args[args.index('--only') + 1] if '--only' in args else None
 OVL = args[args.index('--overlay') + 1] if '--overlay' in args else None
-WORLD = WT / 'world'; WORK = Path('/workspace/baseexp/work')
+WORLD = WT / 'world'; WORK = Path('/workspace/fff-testenv/out/baseexp/work')
 SPEC = json.loads((WT / 'tools/baseexp/rooms.json').read_text())
 OUT = (30, 24, 36, 255)
 K = 2  # supersample

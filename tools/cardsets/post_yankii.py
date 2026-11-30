@@ -12,12 +12,12 @@ from collections import deque
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageEnhance, ImageFont, ImageChops
 
-RAW = Path('/workspace/v6568/review_cardsets/repaint/raw')
-REF = Path('/workspace/v6568/review_cardsets/ref')
-PREF = Path('/workspace/v6568/review_cardsets/repaint/ref')
-CUTP = Path('/workspace/v6568/review_cardsets/repaint/cut_proc')
-CMP = Path('/workspace/v6568/review_cardsets/repaint/cmp')
-OUT = Path('/workspace/v6568/review_cardsets/repaint')
+RAW = Path('/workspace/fff-testenv/out/v6568/review_cardsets/repaint/raw')
+REF = Path('/workspace/fff-testenv/out/v6568/review_cardsets/ref')
+PREF = Path('/workspace/fff-testenv/out/v6568/review_cardsets/repaint/ref')
+CUTP = Path('/workspace/fff-testenv/out/v6568/review_cardsets/repaint/cut_proc')
+CMP = Path('/workspace/fff-testenv/out/v6568/review_cardsets/repaint/cmp')
+OUT = Path('/workspace/fff-testenv/out/v6568/review_cardsets/repaint')
 
 # chosen takes (pre-post)
 TAKES = {
@@ -485,7 +485,7 @@ def main():
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from bake_first import compose
-    gate = Path('/workspace/v6568/review_cardsets/first_set_preview.png')
+    gate = Path('/workspace/fff-testenv/out/v6568/review_cardsets/first_set_preview.png')
     backup = gate.read_bytes() if gate.exists() else None
     dest = compose(baked)
     draft = OUT / 'draft_preview.png'

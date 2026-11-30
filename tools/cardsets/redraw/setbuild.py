@@ -7,14 +7,15 @@
 Output: sets/<set>/out/cb/cb_<who>_<set>_<base>.png (stills, sheets) and .../cb/mob/<cbid>.png
 usage: setbuild.py <set> [stills|clips|all] [clip ...]"""
 import sys, json
+import os as _os, pathlib as _pl; _FFD = _os.environ.get('FFD') or str(_pl.Path(__file__).resolve().parents[3])  # game tree (sun2-cleanup: was /workspace/fff-testenv/work/cardsets)
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageEnhance, ImageFilter
-sys.path.insert(0, '/workspace/v6568/cardsets/tools/cardsets'); sys.path.insert(0, '/workspace/v6568/cardsets/tools/cardsets/redraw')
+sys.path.insert(0, (_FFD + '/tools/cardsets')); sys.path.insert(0, (_FFD + '/tools/cardsets/redraw'))
 from post_yankii import cutout, cel_soften
 import fitsheets as F
 import mobfit
-R = Path('/workspace/v6568/redraw'); FO = Path('/workspace/v6568/fffvid/off'); OFF = R/'off'; OLD = R/'game_old'
+R = Path('/workspace/fff-testenv/work/redraw'); FO = Path('/workspace/fff-testenv/work/fffvid/off'); OFF = R/'off'; OLD = R/'game_old'
 RING = 65
 STILLS = [  # (base key, take, official frame, fit mode)
     ('ryo_plain_fig', 'ryo_idle', FO/'ryo_plain_fig.png', 'fig'), ('ryo_plain', 'ryo_idle', OFF/'ryo_plain.png', 'fig'),

@@ -11,7 +11,7 @@ OV = """(function(cx,cy){ var m=document.getElementById('wimap')||document.query
  for(var x=Math.floor(x0/100)*100;x<x1;x+=100) for(var y=Math.floor(y0/100)*100;y<y1;y+=100){ var d=document.createElement('div'); d.className='skdbg'; d.textContent=x+','+y; d.style.cssText='position:absolute;left:'+x+'px;top:'+y+'px;font:9px monospace;color:#ff0;background:rgba(0,0,0,.5);z-index:4001;pointer-events:none;border-left:1px solid #ff0;border-top:1px solid #ff0'; m.appendChild(d);} 
  return [W.S, m.id]; })(%d,%d)"""
 async def main(items):
-    async with h.Game(out='/workspace/v6568/stealth_shots') as g:
+    async with h.Game(out='/workspace/fff-testenv/out/v6568/stealth_shots') as g:
         await sk.boot(g, 'taken')
         for it in items:
             nm, cx, cy = it.split(':'); cx = int(cx); cy = int(cy)

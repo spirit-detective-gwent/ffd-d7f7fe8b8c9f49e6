@@ -5,4 +5,4 @@ P=/workspace/pwenv/bin/python3; W=/workspace/sun1/int; L=${1:-/workspace/sun1/lo
 while pgrep -f "run_heat_int[23]?.sh" >/dev/null; do sleep 30; done
 while [ "$(cut -d' ' -f1 /proc/loadavg | cut -d. -f1)" -ge 3 ]; do sleep 20; done
 cd $W; echo "HEAT4 START $(git rev-parse --short HEAD) $(TZ=America/New_York date)" >> $L/summary.log
-timeout 2400 $P tools/sun1int/perf_kb_arc.py /workspace/sun1/kboy $W $L/perf_kb_tip.json 2 > $L/perf_kb_tip.log 2>&1; echo "rc=$? $(TZ=America/New_York date +%T)" >> $L/summary.log
+timeout 2400 $P tools/sun1int/perf_kb_arc.py /workspace/fff-testenv/live $W $L/perf_kb_tip.json 2 > $L/perf_kb_tip.log 2>&1; echo "rc=$? $(TZ=America/New_York date +%T)" >> $L/summary.log

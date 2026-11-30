@@ -13,9 +13,9 @@ Checks per mode:
 import asyncio, json, sys, functools, http.server, socketserver, threading, time
 from pathlib import Path
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
-ROOT = Path(ARGS[0] if ARGS else "/workspace/goukicine/wt"); PORT = int(ARGS[1]) if len(ARGS) > 1 else 53201
+ROOT = Path(ARGS[0] if ARGS else "/workspace/fff-testenv/live"); PORT = int(ARGS[1]) if len(ARGS) > 1 else 53201
 ONLY = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--only=")), None); SHOTS = "--shots" in sys.argv
-SD = Path("/workspace/goukicine/shots"); SD.mkdir(parents=True, exist_ok=True)
+SD = Path("/workspace/fff-testenv/out/goukicine/shots"); SD.mkdir(parents=True, exist_ok=True)
 class TS(socketserver.ThreadingTCPServer):
     allow_reuse_address = True; daemon_threads = True
 def serve():

@@ -6,7 +6,7 @@ from playwright.async_api import async_playwright
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
-OUT = Path('/workspace/v6560-review/seal2/phase1')
+OUT = Path('/workspace/fff-testenv/out/v6560-review/seal2/phase1')
 V2 = OUT / 'v2'
 PORT = 8872
 OUT.mkdir(parents=True, exist_ok=True)
@@ -25,7 +25,7 @@ def font(sz=18):
         return ImageFont.load_default()
 
 def compose_exterior(door_im):
-    town = Image.open('/workspace/v6560-review/c2_town_full.png').convert('RGBA')
+    town = Image.open('/workspace/fff-testenv/out/v6560-review/c2_town_full.png').convert('RGBA')
     # street north of Wagashi + the north facade + a little roof
     box = (2620, 2480, 3540, 3020)
     before = town.crop(box)
@@ -116,18 +116,18 @@ async def main():
         return out
 
     comps = []
-    street = load('/workspace/v6560-review/bg_battle_street.png')
+    street = load('/workspace/fff-testenv/out/v6560-review/bg_battle_street.png')
     battle = saved.get('battle')
     if street and battle:
         comps.append(row_of([street, battle], ['C2BT: Ch2 street (shipped)', 'v2: X3 Wagashi row (preview)'], h=520,
                             title='Battle backdrops — same helpers and detail level'))
-    udon = load('/workspace/v6560-review/q_udon_interior.png')
+    udon = load('/workspace/fff-testenv/out/v6560-review/q_udon_interior.png')
     interior = saved.get('interior')
     if interior:
         comps.append(row_of([udon, interior] if udon else [interior],
                             (['Kitsune Udon (shipped)', 'Chiyo Wagashi interior v2'] if udon else ['Chiyo Wagashi interior v2']),
                             h=420, title='Cel interiors — density and props'))
-    staff = load('/workspace/v6560-review/gangs/club_staff_sprites.png')
+    staff = load('/workspace/fff-testenv/out/v6560-review/gangs/club_staff_sprites.png')
     lineup = load(V2/'chiyo_lineup.png')
     if staff and lineup:
         comps.append(row_of([staff, lineup], ['Club staff (hostess / dealer / cashier)', 'Chiyo v2 on the same yk / Hina rig'],

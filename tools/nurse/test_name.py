@@ -6,9 +6,9 @@ import asyncio, json, sys, functools, http.server, socketserver, threading, re
 from pathlib import Path
 from playwright.async_api import async_playwright
 
-ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else "/workspace/nurse-name/wt")
+ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else "/workspace/fff-testenv/live")
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 52731
-SHOTS = Path("/workspace/nurse-name/shots")
+SHOTS = Path("/workspace/fff-testenv/out/nurse-name/shots")
 SHOTS.mkdir(parents=True, exist_ok=True)
 
 class TS(socketserver.ThreadingTCPServer):

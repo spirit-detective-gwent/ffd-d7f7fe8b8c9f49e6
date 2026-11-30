@@ -2,7 +2,7 @@
 """Record a 390x844 clip: tap a pot (Ryo walks over and plants), then the ladle pour and the low-waist carry. VID=dir for the webm."""
 import asyncio, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import h
-VID = os.environ.get('VID', '/workspace/herbcine/shots/v2vid')
+VID = os.environ.get('VID', '/workspace/fff-testenv/out/herbcine/shots/v2vid')
 os.makedirs(VID, exist_ok=True); os.environ['VID'] = VID
 STATE = """(function(){ var st=c2S(); st.e.sumire=1; st.e.herbBrief=1; st.e.gardenIntro=1; st.e.gingerIntro=1;
  SAVE.craft={potion:1}; SAVE.sc=SAVE.sc||{}; SAVE.sc.pot='gather'; SAVE.sc.potGift=1; SAVE.sc.potLeaf=1;

@@ -5,7 +5,7 @@ Also: load (navigation start -> FFF_UI ready), JS heap, decoded-image estimate f
 import asyncio, sys, json, time
 sys.path.insert(0, '/workspace/pwenv/lib/python3.13/site-packages')
 from playwright.async_api import async_playwright
-PORT = open('/workspace/v6568/redraw/port').read().strip()
+PORT = open('/workspace/fff-testenv/work/redraw/port').read().strip()
 PATHS = {'live': 'redraw/game_old/index.html', 'new': 'cardsets/index.html'}
 RUNS = int(sys.argv[1]) if len(sys.argv) > 1 else 2
 SAMP = "()=>{window.__ft=[];var l=performance.now();window.__run=true;(function f(t){if(!window.__run)return;window.__ft.push(t-l);l=t;requestAnimationFrame(f)})(l);}"
@@ -65,5 +65,5 @@ async def main():
             summ[k]['heat_delta'] = round(summ[k]['new']['busy'] - summ[k]['live']['busy'], 1)
         else: summ[k] = {lab: avg(lab) for lab in ('live', 'new')}
     print('SUMMARY', json.dumps(summ, indent=1), flush=True)
-    json.dump({'raw': out, 'summary': summ}, open('/workspace/v6568/redraw/perf.json', 'w'), indent=1)
+    json.dump({'raw': out, 'summary': summ}, open('/workspace/fff-testenv/work/redraw/perf.json', 'w'), indent=1)
 asyncio.run(main())

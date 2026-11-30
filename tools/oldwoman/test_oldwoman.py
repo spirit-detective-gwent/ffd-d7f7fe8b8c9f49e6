@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import h
 
-ROOT = Path(os.environ.get('FFD', '/workspace/v6568/oldwoman'))
+ROOT = Path(os.environ.get('FFD', '/workspace/fff-testenv/out/v6568/oldwoman'))
 INDEX = ROOT / 'index.html'
 
 def check(ok, name, detail=None):

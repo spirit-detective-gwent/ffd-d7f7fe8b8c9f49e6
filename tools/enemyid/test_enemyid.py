@@ -9,7 +9,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent; REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / 'tools' / 'rcfix')); import h
 INDEX = h.INDEX
-OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path('/workspace/v6567/review_enemy')
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path('/workspace/fff-testenv/out/v6567/review_enemy')
 BASE = os.environ.get('ENEMYID_BASE', 'edd399f')
 R = []
 def chk(name, ok, info=''):

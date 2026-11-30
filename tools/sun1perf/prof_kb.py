@@ -4,7 +4,7 @@ usage: prof_kb.py ROOT [WIN] -> fps/heat + top self-time functions (with total-t
 import asyncio, sys, os, json, collections, types
 ROOT = sys.argv[1]; WIN = sys.argv[2] if len(sys.argv) > 2 else 'again'
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.argv = [sys.argv[0], ROOT, '/workspace/sun1/perf', '/tmp/_kb.json']
+sys.argv = [sys.argv[0], ROOT, '/workspace/fff-testenv/live', '/tmp/_kb.json']
 K = types.ModuleType('K'); src = open(os.path.join(HERE, '..', 'sun1int', 'perf_kb_arc.py')).read().replace('asyncio.run(main())', '')
 exec(compile(src, 'perf_kb_arc.py', 'exec'), K.__dict__)
 from playwright.async_api import async_playwright

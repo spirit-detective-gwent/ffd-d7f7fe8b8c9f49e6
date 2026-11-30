@@ -6,7 +6,7 @@ usage: setcheck.py <set> <out.png> [desk]"""
 import asyncio, sys, json, base64, io
 sys.path.insert(0, '/workspace/pwenv/lib/python3.13/site-packages')
 from playwright.async_api import async_playwright
-PORT = open('/workspace/v6568/redraw/port').read().strip(); S = sys.argv[1]; OUTP = sys.argv[2]; DESK = 'desk' in sys.argv[3:]
+PORT = open('/workspace/fff-testenv/work/redraw/port').read().strip(); S = sys.argv[1]; OUTP = sys.argv[2]; DESK = 'desk' in sys.argv[3:]
 JS = r"""async (S)=>{
   var G=WORLD_API.SAVE();G.gear=G.gear||{};var g=G.gear;g.of=g.of||{};g.of[S]=1;g.eq=g.eq||{};
   ['ryo','aoi'].forEach(function(w){g.eq[w]=g.eq[w]||{};g.eq[w].tm=S;});

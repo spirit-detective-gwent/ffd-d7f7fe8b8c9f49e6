@@ -1,5 +1,5 @@
 #!/bin/bash
-N=/workspace/alleycat/NOTES.md; P=/workspace/pwenv/bin/python3; W=/workspace/alleycat/wt; T=/workspace/alleycat/tools
+N=/workspace/fff-testenv/out/alleycat/NOTES.md; P=/workspace/pwenv/bin/python3; W=/workspace/fff-testenv/live; T=/workspace/fff-testenv/ext/alleycat/tools
 TIP=$(git -C $W rev-parse --short HEAD)
 wl(){ while [ "$(cut -d' ' -f1 /proc/loadavg | cut -d. -f1)" -ge 6 ]; do sleep 20; done; }
 note(){ echo "- [$TIP] $*" >> $N; echo "$*"; }

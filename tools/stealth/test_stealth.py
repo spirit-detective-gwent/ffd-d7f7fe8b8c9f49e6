@@ -8,7 +8,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parents[0] / 'hotelpull'))
 import sk, chain, h
 ROOT = HERE.parents[1]; IDX = Path(os.environ.get('FFD_INDEX', str(ROOT / 'index.html')))
-LIVE = Path('/workspace/v6568/live_2e63b0c.html')
+LIVE = Path('/workspace/fff-testenv/live/index.html')
 R = []
 def chk(name, ok, info=''):
     R.append(bool(ok)); print(('PASS ' if ok else 'FAIL ') + name + ('' if ok else '  ' + str(info)[:500]), flush=True)
@@ -182,12 +182,12 @@ async def live_posts(P):
     live_n = {}
     if LIVE.exists():
         h.INDEX = LIVE; sk.G.serve_dir = str(ROOT)
-        async with sk.G(out='/workspace/v6568/stealth_shots') as g:
+        async with sk.G(out='/workspace/fff-testenv/out/v6568/stealth_shots') as g:
             for key, crews in SETS:
                 await sk.boot(g, key) if key == 'look' else await reboot(g, key)
                 live_n[key] = await g.ev(CREWN)
         h.INDEX = IDX; sk.G.serve_dir = None
-    async with sk.G(out='/workspace/v6568/stealth_shots') as g:
+    async with sk.G(out='/workspace/fff-testenv/out/v6568/stealth_shots') as g:
         for key, crews in SETS:
             await sk.boot(g, key) if key == 'look' else await reboot(g, key)
             await g.wait(1200)
@@ -220,7 +220,7 @@ async def reboot(g, key, at=None, foe='max'):
     await g.pg.reload(); await g.wait(2200); await sk.boot(g, key, foe=foe, at=at)
 
 async def facing():
-    async with sk.G(out='/workspace/v6568/stealth_shots') as g:
+    async with sk.G(out='/workspace/fff-testenv/out/v6568/stealth_shots') as g:
         # Normal (HA.n=1): pull size is 1, but the crew still stands on every post (same counts).
         # One-at-a-time sneak / mate-stays / one-by-one chains also use Normal; Strongest
         # pulls min(3, crew) and may pad a 2-man crew to 3 (FFF_HA.fit).
@@ -258,7 +258,7 @@ async def facing():
 
 async def street_chain(key, expect_end, n_max=8):
     """sneak every post down one by one on Normal (HA.n=1); the finale must only come after the last post"""
-    async with sk.G(out='/workspace/v6568/stealth_shots') as g:
+    async with sk.G(out='/workspace/fff-testenv/out/v6568/stealth_shots') as g:
         await sk.boot(g, key, foe='normal'); await g.ev(sk.LIVE); stages = []; solo = True; amb = 0; tot = 0; fails = []
         for rnd in range(n_max):
             P = await chain.posts(g)
@@ -300,7 +300,7 @@ async def chains():
         chk('no chain aggro: every %s fight was one man (%d/%d behind-ambushes)' % (key, amb, tot), solo and tot > 0, fails)
 
 async def crew_smoke():
-    async with sk.G(out='/workspace/v6568/stealth_shots') as g:
+    async with sk.G(out='/workspace/fff-testenv/out/v6568/stealth_shots') as g:
         await sk.boot(g, 'taken', at=(1790, 2260)); await g.wait(1500)
         r = await g.ev("""(function(){ var Q=FFF_QS, out=[]; Object.keys(Q.NP||{}).forEach(function(z){ (Q.NP[z]||[]).forEach(function(s,i){ out.push([z,i,s.qsPose||s.pose||(s.post&&s.post.pose)||'', !!s.skSmoke, s.loop&&s.loop.sh]) }) }); return out })()""")
         print('  crew', r)

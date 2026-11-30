@@ -7,8 +7,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parents[0] / 'hotelpull'))
 import sk, chain, h, perf_stealth as P
-ROOT = HERE.parents[1]; LIVE = Path('/workspace/v6568/live_2e63b0c.html')
-OUT = Path('/workspace/v6568/review_stealth')
+ROOT = HERE.parents[1]; LIVE = Path('/workspace/fff-testenv/live/index.html')
+OUT = Path('/workspace/fff-testenv/out/v6568/review_stealth')
 WALKS = {n: (a, b) for n, a, b in P.WALKS}
 
 async def boot_tree(html, g_reuse=None):

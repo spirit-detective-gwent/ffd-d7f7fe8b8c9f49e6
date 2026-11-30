@@ -1,5 +1,5 @@
 #!/bin/bash
-N=/workspace/alleycat/NOTES.md; P=/workspace/pwenv/bin/python3; W=/workspace/alleycat/wt; T=/workspace/alleycat/tools; S=/workspace/alleycat/shots
+N=/workspace/fff-testenv/out/alleycat/NOTES.md; P=/workspace/pwenv/bin/python3; W=/workspace/fff-testenv/live; T=/workspace/fff-testenv/out/alleycat/tools; S=/workspace/fff-testenv/out/alleycat/shots
 TIP=$(git -C $W rev-parse --short HEAD)
 wl(){ while [ "$(cut -d' ' -f1 /proc/loadavg | cut -d. -f1)" -ge 6 ]; do sleep 20; done; }
 note(){ echo "- [$TIP] $*" >> $N; echo "$*"; }
@@ -16,11 +16,11 @@ r br 1 ryo tap
 r br 1 aoi tap
 r br 2 ryo api ROOM=c2_club FFD_INDEX=$W/index.html
 r br 2 aoi api ROOM=c2_club FFD_INDEX=$W/index.html
-L=/workspace/alleycat/tests/logs_527; mkdir -p $L; cd $W; export FFD=$W FFD_INDEX=$W/index.html
+L=/workspace/fff-testenv/out/alleycat/tests/logs_527; mkdir -p $L; cd $W; export FFD=$W FFD_INDEX=$W/index.html
 t(){ n=$1; shift; wl; timeout 1500 "$@" > $L/$n.log 2>&1; note "test $n rc=$? $(grep -v '^\s*$' $L/$n.log | tail -1 | cut -c1-160)"; }
 t s2 $P tools/s2/s2_test.py index.html
 t ngp $P tools/ngp/ngp_test.py $W/index.html
-t verify_wired bash -c "cd /workspace/v6560-review/portraits && $P verify_wired.py $W"
-t amb_check $P /workspace/ambsafe/p2/amb_check.py $W 54730
+t verify_wired bash -c "cd /workspace/fff-testenv/ext/v6560-review/portraits && $P verify_wired.py $W"
+t amb_check $P /workspace/fff-testenv/ext/ambsafe/p2/amb_check.py $W 54730
 t ch_smoke $P tools/yk/ch_smoke.py $W 54711
 note "FINAL527 DONE"

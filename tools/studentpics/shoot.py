@@ -3,7 +3,7 @@
 plus the fight-start versus face, and record which bust each one used.
 Usage: shoot.py <root> <outdir> [tag]   (free port; headless; kills nothing but its own browser)"""
 import asyncio, sys, json
-sys.path.insert(0, '/workspace/handheld/hhtools')
+sys.path.insert(0, '/workspace/fff-testenv/ext/handheld/hhtools')
 from h import *
 from srv import serve
 from pathlib import Path

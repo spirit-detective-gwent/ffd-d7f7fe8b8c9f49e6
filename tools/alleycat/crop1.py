@@ -1,7 +1,7 @@
 import json, sys
 from PIL import Image
 tag, idx = sys.argv[1], [int(x) for x in sys.argv[2].split(',')]; out=sys.argv[3]
-R='/workspace/alleycat/shots/raw/'; S=json.load(open(R+tag+'_boxes.json'))
+R='/workspace/fff-testenv/out/alleycat/shots/raw/'; S=json.load(open(R+tag+'_boxes.json'))
 fx,fy=S[0][1][4],S[0][1][5]; cs=[]
 for i in idx:
     fn,bx=S[i]; im=Image.open(fn).convert('RGB'); k=im.size[0]/390

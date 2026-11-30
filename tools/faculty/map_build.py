@@ -1,7 +1,7 @@
 """sun1-faculty: before/after map of the Staff Room annex from the real room art (old 6 rooms from git 0ef6c10, new 4 rooms in world/)."""
 import io, subprocess, json
 from PIL import Image, ImageDraw, ImageFont
-R = '/workspace/sun1/faculty'; OUT = '/workspace/sun1/shots/faculty/build/map_before_after.png'
+R = '/workspace/fff-testenv/live'; OUT = '/workspace/sun1/shots/faculty/build/map_before_after.png'
 S = 0.2; G = 14
 def old(k):
     b = subprocess.run(['git', '-C', R, 'show', '0ef6c10:world/sr_%s.webp' % k], capture_output=True, check=True).stdout

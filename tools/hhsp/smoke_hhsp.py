@@ -1,9 +1,9 @@
 """v6568-hhsp smoke: every fighter plays a real Kitsune BOY match (bot input) for a few seconds; checks for page errors, the crisp
 fighter overlay (size = screen x min(dpr, 2)), specials firing, and saves a mid-fight shot per fighter. usage: smoke_hhsp.py ROOT OUTDIR [dpr]"""
 import asyncio, sys, json
-sys.path.insert(0, '/workspace/handheld/hhtools'); from h import *; from srv import serve
+sys.path.insert(0, '/workspace/fff-testenv/ext/handheld/hhtools'); from h import *; from srv import serve
 ROOT, OUT = sys.argv[1], sys.argv[2]; DPR = float(sys.argv[3]) if len(sys.argv) > 3 else 3
-SAVE0 = json.load(open('/workspace/handheld/hhtools/save_c1.json'))
+SAVE0 = json.load(open('/workspace/fff-testenv/ext/handheld/hhtools/save_c1.json'))
 BOT = """(function(){ if (window.__bot) clearInterval(window.__bot); window.__sp={}; window.__bot=setInterval(function(){ try{ var H=FFF_HH.cur(); if(!H||H.st()!=='play')return; var G=H.G; if(G.phase()!=='fight')return; var pe=G._pe(),P=pe[0],E=pe[1]; P.hp=P.max; E.hp=E.max;
   if(P.st==='atk'&&P.mv&&P.mv.sk) window.__sp[P.mv.sk]=(window.__sp[P.mv.sk]|0)+1; if(E.st==='atk'&&E.mv&&E.mv.sk) window.__sp['E:'+E.mv.sk]=1;
   var d=Math.abs(E.x-P.x), fw=P.face>0?'r':'l'; G.in.l=G.in.r=false; if(d>70) G.in[fw]=true; if(Math.random()<0.3) G.press('a'); if(Math.random()<0.12){G.press('sp'); G.release('sp');} if(Math.random()<0.03) G.swipeUp(0); }catch(e){window.__berr=String(e)} },110); return 1})()"""

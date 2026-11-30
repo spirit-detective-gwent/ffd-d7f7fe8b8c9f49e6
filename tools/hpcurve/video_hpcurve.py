@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'rcfix'))
 import h
 from playwright.async_api import async_playwright
-OUT = Path('/workspace/v6568/review_hpcurve'); VD = Path('/tmp/hpc/vid'); VD.mkdir(parents=True, exist_ok=True)
+OUT = Path('/workspace/fff-testenv/out/v6568/review_hpcurve'); VD = Path('/tmp/hpc/vid'); VD.mkdir(parents=True, exist_ok=True)
 for f in VD.glob('*.webm'): f.unlink()
 class VGame(h.Game):
     async def __aenter__(self):

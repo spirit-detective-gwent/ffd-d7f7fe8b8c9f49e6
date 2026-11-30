@@ -26,7 +26,7 @@ from tools.audition_sounds.engine import (
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 WAV = os.path.join(ROOT, "tools", "audition_sounds", "wav")
 MP3_WT = os.path.join(ROOT, "tools", "audition_sounds", "mp3")
-REVIEW = "/workspace/v6568/review_sounds"
+REVIEW = "/workspace/fff-testenv/out/v6568/review_sounds"
 PACK_LOOP = False
 
 

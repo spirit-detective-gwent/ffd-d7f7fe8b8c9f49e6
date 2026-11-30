@@ -1,12 +1,12 @@
 #!/workspace/pwenv/bin/python3
-"""Render tools/s2/preview_menus.html canvases into /workspace/v6560-review/shopmenus/preview/."""
+"""Render tools/s2/preview_menus.html canvases into /workspace/fff-testenv/out/v6560-review/shopmenus/preview/."""
 import asyncio, http.server, socketserver, threading, functools, base64, io, os
 from pathlib import Path
 from playwright.async_api import async_playwright
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
-OUT = Path('/workspace/v6560-review/shopmenus/preview')
+OUT = Path('/workspace/fff-testenv/out/v6560-review/shopmenus/preview')
 PORT = int(os.environ.get('PORT', '8873'))
 OUT.mkdir(parents=True, exist_ok=True)
 

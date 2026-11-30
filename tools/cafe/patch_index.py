@@ -2,7 +2,7 @@
 """v6568-cafe (Erik t722u): patch index.html in this worktree. Idempotent."""
 from pathlib import Path
 import sys
-p = Path(sys.argv[1] if len(sys.argv) > 1 else '/workspace/v6568/cafe') / 'index.html'
+p = Path(sys.argv[1] if len(sys.argv) > 1 else '/workspace/fff-testenv/out/v6568/cafe') / 'index.html'
 src = p.read_text()
 orig = src
 subs = []

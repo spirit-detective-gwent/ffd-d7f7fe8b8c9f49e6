@@ -2,7 +2,7 @@
 import asyncio, os, sys, time, json, http.server, socketserver, threading, functools, subprocess, shutil, base64
 from pathlib import Path
 from playwright.async_api import async_playwright
-FFD = os.environ.get('FFD', '/workspace/ffd-bond')
+FFD = os.environ.get('FFD', '/workspace/fff-testenv/live')
 SK = """()=>{var b=[...document.querySelectorAll('button')].filter(e=>/^Skip/.test((e.textContent||'').trim())&&e.offsetParent!==null);if(!b.length)return null;var r=b[0].getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}"""
 HUSH = """(function(){try{if(typeof phClose==='function')phClose()}catch(e){}try{close()}catch(e2){}W.scGen=(W.scGen|0)+1;W.paused=false;W.dlg=false;W.cut=false;W.busy=false;W.path=[];try{while((W.scr|0)>0)sLock(0)}catch(e5){}var d=document.getElementById('wdlg');if(d){d.className='';d.innerHTML=''}try{if(typeof commentHide==='function')commentHide()}catch(e3){}try{FFF_SCAM.clear()}catch(e7){}return 1})()"""
 class Q(http.server.SimpleHTTPRequestHandler):

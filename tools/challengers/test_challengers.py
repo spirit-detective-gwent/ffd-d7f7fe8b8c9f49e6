@@ -1,13 +1,13 @@
 """v6568-challengers tests: portrait/sprite identity (each challenger resolves to their OWN sprite + bust), the Codex Challengers tab, the handheld fighter looks,
-the Ch1 spawns (own sprite on the map). Usage: test_challengers.py [ROOT] [SHOTS]. Uses the box harness in /workspace/handheld/hhtools (playwright)."""
+the Ch1 spawns (own sprite on the map). Usage: test_challengers.py [ROOT] [SHOTS]. Uses the box harness in /workspace/fff-testenv/ext/handheld/hhtools (playwright)."""
 import asyncio, sys, json, re, os
-sys.path.insert(0, '/workspace/handheld/hhtools')
+sys.path.insert(0, '/workspace/fff-testenv/ext/handheld/hhtools')
 from h import *; from srv import serve
 from pathlib import Path
 ROOT = sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parents[2])
-SHOTS = sys.argv[2] if len(sys.argv) > 2 else '/workspace/v6568/review_challengers'
+SHOTS = sys.argv[2] if len(sys.argv) > 2 else '/workspace/fff-testenv/out/v6568/review_challengers'
 Path(SHOTS).mkdir(parents=True, exist_ok=True)
-SAVE0 = json.load(open('/workspace/handheld/hhtools/save_c1.json'))
+SAVE0 = json.load(open('/workspace/fff-testenv/ext/handheld/hhtools/save_c1.json'))
 R = []
 def ok(name, cond, info=''):
     R.append((name, bool(cond))); print(('PASS ' if cond else 'FAIL ') + name + ('  ' + str(info)[:300] if info != '' else ''), flush=True)

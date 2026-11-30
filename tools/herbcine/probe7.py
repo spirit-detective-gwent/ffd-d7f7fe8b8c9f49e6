@@ -3,7 +3,7 @@ import asyncio, sys, json, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import h
 Q = """JSON.stringify([].map.call(document.querySelectorAll('.c2npc'),function(e){var b=e.getBoundingClientRect();return [e.dataset.who,Math.round(b.x),Math.round(b.y),e.style.zIndex,e===(W.c2n.sumire&&W.c2n.sumire.el)]}))"""
 async def main():
-    async with h.Game(path='compassionate', out='/workspace/herbcine/shots/scratch') as g:
+    async with h.Game(path='compassionate', out='/workspace/fff-testenv/out/herbcine/shots/scratch') as g:
         await g.boot()
         print('before go', await g.ev(Q))
         await g.go('clinic', 560, 640); print('after go', await g.ev(Q)); await g.wait(1500); print('later', await g.ev(Q))

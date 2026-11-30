@@ -1,12 +1,12 @@
 """sun1-faculty perf: fps + heat (CDP TaskDuration % of wall) at 4x CPU, branch (4 rooms) vs live a9f63ee (6 rooms), walking each annex room.
 Room pairs: staff~office, ent~hall, print~copy, prin~vp. Mean of 2 interleaved runs. -> /workspace/sun1/shots/faculty/build/perf_4x.json"""
 import asyncio, json, os, sys, time
-sys.path.insert(0, '/workspace/handheld/hhtools')
+sys.path.insert(0, '/workspace/fff-testenv/ext/handheld/hhtools')
 from h import *
 from srv import serve
 from playwright.async_api import async_playwright
-BR = os.environ.get('FAC_BR', '/workspace/sun1/faculty'); LIVE = os.environ.get('FAC_LIVE', '/workspace/sun1/live'); OUT = os.environ.get('PERF_OUT', '/workspace/sun1/shots/faculty/build/perf_4x.json')
-SAVE0 = json.load(open('/workspace/handheld/hhtools/save_c1.json'))
+BR = os.environ.get('FAC_BR', '/workspace/fff-testenv/live'); LIVE = os.environ.get('FAC_LIVE', '/workspace/fff-testenv/live'); OUT = os.environ.get('PERF_OUT', '/workspace/sun1/shots/faculty/build/perf_4x.json')
+SAVE0 = json.load(open('/workspace/fff-testenv/ext/handheld/hhtools/save_c1.json'))
 SAMPLER = "()=>{window.__ft=[];var l=performance.now();window.__run=true;(function f(t){if(!window.__run)return;window.__ft.push(t-l);l=t;requestAnimationFrame(f)})(l);}"
 STATE = """(function(){ SAVE.ch1=0; SAVE.gouki=0; SAVE.ngp=0; SAVE.chapter=1; SAVE.int=null; SAVE.dgRf=null; SAVE.mb={mb_lib:1}; SAVE.hh={tip:1,key:1,ann:1,unl:{ryo:1},qs:{},beat:{},bn:[],cheats:{},bp:{},named:{},gl:{}}; if(SAVE.dg) delete SAVE.dg.staff; save(); return 1; })()"""
 # key: (live room, live walk target, branch room, branch walk target)

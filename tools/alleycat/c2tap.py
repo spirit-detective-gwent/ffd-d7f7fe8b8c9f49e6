@@ -1,6 +1,6 @@
-# Ch2 town one-button check (uses /workspace/corners harness read-only). FFD_INDEX=<index> c2tap.py tag case...  case = own:hot:act (act tap|walk|run)
+# Ch2 town one-button check (uses /workspace/fff-testenv/out/corners harness read-only). FFD_INDEX=<index> c2tap.py tag case...  case = own:hot:act (act tap|walk|run)
 import asyncio, sys, os, json
-sys.path.insert(0, '/workspace/corners'); import h, r1
+sys.path.insert(0, '/workspace/fff-testenv/out/corners'); import h, r1
 tag, cases = sys.argv[1], sys.argv[2:]
 PICK = """(function(hot){var r=W.ryo,best=null,bd=1e9;(ambList()||[]).forEach(function(f){if(!f.s||!f.s.el)return;var d=Math.hypot(f.s.x-r.x,f.s.y-r.y);if(d<bd){bd=d;best=f}}); if(!best) return 'none:'+(ambList()||[]).length+':'+(W.dgF||[]).length+':'+(W.roam||[]).length;
  var f=best, fac=G38T.FAC[f.id], E=c2S().e; if(hot&&fac) E['hot_'+fac]=1; var FA=0; window.__lk=setInterval(function(){ if(W.ambOn||W.opnOn||document.getElementById('game').classList.contains('on')||W.dlg){clearInterval(window.__lk);return} f.fa=FA; f.sus=0; f.qm=0; },16); f.wait=999; f.tx=f.ty=null; f.sus=0; f.qm=0; f.st='walk'; f.fa=0; waddle(f.s,0,0); r.x=f.s.x-46; r.y=f.s.y+2; r.dir=2; place(r,0); if(W.aoi){W.aoi.x=r.x-60;W.aoi.y=r.y;place(W.aoi,0)} camera(true); window.__T=f;
@@ -8,7 +8,7 @@ PICK = """(function(hot){var r=W.ryo,best=null,bd=1e9;(ambList()||[]).forEach(fu
  return JSON.stringify({id:f.id,key:f.key,crew:f.crew,kind:(C2V2.KIND||{})[f.crew]||null,d:Math.round(bd),fac:fac,peace:!!gangPeace(f),ambFoe:!!ambOkFoe(f),ctx:ambCtxOk(f),okTap:!!ambOkTap(f),alley:!!(SAVE.gsk&&SAVE.gsk.alley)})})(%s)"""
 async def one(case):
     own, hot, act = case.split(':')
-    async with h.Game(out='/workspace/alleycat/shots/raw') as g:
+    async with h.Game(out='/workspace/fff-testenv/out/alleycat/shots/raw') as g:
         pg = g.pg
         await pg.touchscreen.tap(195, 420)
         await pg.evaluate("WORLD_API.enter(true)"); await g.wait(1500); await g.skipall()
@@ -22,7 +22,7 @@ async def one(case):
         c = await pg.evaluate("(()=>{var q=window.__ev('window.__T');var r=q.s.el.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height*0.55]})()")
         if act=='tap': await pg.touchscreen.tap(*c)
         else: await g.ev("W.run=%s; walkTo(W.ryo.x+110, W.ryo.y, true, %s); 1" % (('true','true') if act=='run' else ('false','false')))
-        await g.wait(1200); await pg.screenshot(path='/workspace/alleycat/shots/raw/c2tap_%s_%s.png'%(tag,case.replace(':','_')))
+        await g.wait(1200); await pg.screenshot(path='/workspace/fff-testenv/out/alleycat/shots/raw/c2tap_%s_%s.png'%(tag,case.replace(':','_')))
         await g.wait(3500)
         print('CASE', case, await g.ev("JSON.stringify({ev:window.__evlog.filter(function(s){return !/fp:|sheet|sting|mute|hold:500|handoff/.test(s)}).slice(0,20),fight:window.__fx,on:document.getElementById('game').classList.contains('on'),dlg:!!W.dlg})"), 'ERR', g.errs[:3], flush=True)
 async def main():

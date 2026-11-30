@@ -3,8 +3,8 @@ import asyncio, sys, io, functools, http.server, socketserver, threading
 from pathlib import Path
 from playwright.async_api import async_playwright
 from PIL import Image, ImageDraw, ImageFont
-exec(open('/workspace/healcircle/wt/tools/healcircle/test_healcircle.py').read().split('R = []')[0].split('root = Path')[0])
-SKH = open('/workspace/healcircle/wt/tools/healcircle/test_healcircle.py').read()
+exec(open('/workspace/fff-testenv/live/tools/healcircle/test_healcircle.py').read().split('R = []')[0].split('root = Path')[0])
+SKH = open('/workspace/fff-testenv/live/tools/healcircle/test_healcircle.py').read()
 exec(SKH[SKH.index('SK = '):SKH.index('R = []')])
 DPR = 2; T = 1600
 def srv(d):
@@ -38,7 +38,7 @@ async def main():
     times = [T - 110, T, T + 250]
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        live = await grab(b, '/workspace/healcircle/live', times); new = await grab(b, '/workspace/healcircle/wt', times); await b.close()
+        live = await grab(b, '/workspace/fff-testenv/live', times); new = await grab(b, '/workspace/fff-testenv/live', times); await b.close()
     F = lambda n: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', n)
     W_, H_ = 280 * DPR, 200 * DPR; pad = 16
     canvas = Image.new('RGBA', (pad + 3 * (W_ + pad), 70 + 2 * (H_ + 80) + 130), (18, 22, 30, 255)); d = ImageDraw.Draw(canvas)
@@ -62,5 +62,5 @@ async def main():
         y += H_ + 80
     d.text((pad, y), 'Before: hit test used the clock (+/-110 ms) and the ring stopped on the circle, so the two disagreed.', font=F(17), fill=(200, 210, 220))
     d.text((pad, y + 24), 'After: hit test reads the ring size on screen; the gold band IS the cyan hit area. Same 110 ms window.', font=F(17), fill=(200, 210, 220))
-    Path('/workspace/healcircle/shots').mkdir(exist_ok=True); canvas.convert('RGB').save('/workspace/healcircle/shots/healcircle_before_after.png'); print('saved')
+    Path('/workspace/fff-testenv/out/healcircle/shots').mkdir(exist_ok=True); canvas.convert('RGB').save('/workspace/fff-testenv/out/healcircle/shots/healcircle_before_after.png'); print('saved')
 asyncio.run(main())

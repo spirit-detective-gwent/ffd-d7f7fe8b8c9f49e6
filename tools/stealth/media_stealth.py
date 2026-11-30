@@ -1,5 +1,5 @@
 #!/workspace/pwenv/bin/python3
-"""Review stills for GGD-138 -> /workspace/v6568/review_stealth/
+"""Review stills for GGD-138 -> /workspace/fff-testenv/out/v6568/review_stealth/
 before/after each takeover street, the four poses, a behind-ambush, Flip's tip, a smoking crew lean.
 """
 import asyncio, os, shutil, sys
@@ -7,8 +7,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parents[0] / 'hotelpull'))
 import sk, chain
-OUT = Path('/workspace/v6568/review_stealth'); OUT.mkdir(parents=True, exist_ok=True)
-SRC = Path('/workspace/v6568/stealth_shots')
+OUT = Path('/workspace/fff-testenv/out/v6568/review_stealth'); OUT.mkdir(parents=True, exist_ok=True)
+SRC = Path('/workspace/fff-testenv/out/v6568/stealth_shots')
 STREETS = ['look', 'west', 'west2', 'cold', 'paint', 'waga', 'waga2']
 # camera: stand just south of the group's midpoint so Ryo is on the sidewalk, posts fill the frame
 CAM = {

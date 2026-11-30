@@ -8,7 +8,7 @@ from PIL import Image
 from scipy import ndimage as ndi
 Image.MAX_IMAGE_PIXELS = None
 R = Path(__file__).resolve().parents[3]
-META = json.load(open('/workspace/v6568/challengers_work/cardclips_meta.json'))
+META = json.load(open('/workspace/fff-testenv/work/challengers_work/cardclips_meta.json'))
 CB = json.load(open(R / 'tools/cardsets/cbclips.json'))
 def geom(fname):
     """-> list of (kind, cols, rows, cellw, cellh, nframes) or None for stills"""

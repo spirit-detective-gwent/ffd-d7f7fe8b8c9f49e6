@@ -1,6 +1,6 @@
-"""v6568-hhsp perf: a Kitsune BOY match (bot) and a supers-everywhere match (both bars kept full, SUPER fired constantly) at 4x CPU throttle, dpr 3. usage: perf_hhsp.py ROOT LABEL (adapted from /workspace/handheld/perf/perf_hh.py)"""
+"""v6568-hhsp perf: a Kitsune BOY match (bot) and a supers-everywhere match (both bars kept full, SUPER fired constantly) at 4x CPU throttle, dpr 3. usage: perf_hhsp.py ROOT LABEL (adapted from /workspace/fff-testenv/ext/handheld/perf/perf_hh.py)"""
 import asyncio, sys, json
-sys.path.insert(0, '/workspace/handheld/hhtools'); from h import *; from srv import serve
+sys.path.insert(0, '/workspace/fff-testenv/ext/handheld/hhtools'); from h import *; from srv import serve
 ROOT, LABEL = sys.argv[1], sys.argv[2]
 SAMP = "()=>{window.__ft=[];var l=performance.now();window.__run=true;(function f(t){if(!window.__run)return;window.__ft.push(t-l);l=t;requestAnimationFrame(f)})(l);}"
 def stats(ft):
@@ -21,7 +21,7 @@ BOT = """(function(){ if (window.__bot) clearInterval(window.__bot); window.__bo
 async def main():
     port = serve(ROOT)
     async with async_playwright() as p:
-        errs = []; sv = json.load(open('/workspace/handheld/hhtools/save_c1.json'))
+        errs = []; sv = json.load(open('/workspace/fff-testenv/ext/handheld/hhtools/save_c1.json'))
         args = ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required']
         b = await p.chromium.launch(args=args); ctx = await b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=3)
         pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))

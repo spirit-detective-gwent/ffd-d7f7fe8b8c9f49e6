@@ -15,10 +15,10 @@ import asyncio, sys, os
 from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import h
 # Default to this repo's index (tools/hotelroom/h.py used to point at a stale
-# /workspace/v6568/hotelroom copy). argv[1] or FFD_INDEX still override.
+# /workspace/fff-testenv/out/v6568/hotelroom copy). argv[1] or FFD_INDEX still override.
 h.INDEX = Path(sys.argv[1] if len(sys.argv) > 1 else os.environ.get('FFD_INDEX') or (Path(__file__).resolve().parents[2] / 'index.html'))
 print('hotelroom index', h.INDEX, flush=True)
-OUT = os.environ.get('OUT', '/workspace/v6568/hotelroom_shots/test')
+OUT = os.environ.get('OUT', '/workspace/fff-testenv/out/v6568/hotelroom_shots/test')
 RES = []
 def check(name, ok, info=None):
     RES.append((name, bool(ok), info))

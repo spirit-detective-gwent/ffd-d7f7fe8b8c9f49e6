@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'rcfix'))
 import h
 
 ROOT = Path(os.environ.get('FFD_INDEX', str(Path(__file__).resolve().parents[2] / 'index.html'))).resolve()
-OUT = Path(os.environ.get('KAMPO_OUT', '/workspace/v6568/review_kampogoons'))
+OUT = Path(os.environ.get('KAMPO_OUT', '/workspace/fff-testenv/out/v6568/review_kampogoons'))
 R = []
 
 KAMPO = dict(x0=140, y0=1980, x1=600, y1=2600)

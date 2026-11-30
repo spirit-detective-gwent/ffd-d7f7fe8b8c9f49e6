@@ -1,5 +1,5 @@
 """test_shonen: Shonen Showdown (fighter cabinet) v6566-shonen. Usage: test_shonen.py [index.html]"""
-import asyncio, sys, json; sys.path.insert(0,'/workspace/shonen'); import h
+import asyncio, sys, json; sys.path.insert(0,'/workspace/fff-testenv/out/shonen'); import h
 from pathlib import Path
 if len(sys.argv) > 1: h.INDEX = Path(sys.argv[1])
 R = []
@@ -7,7 +7,7 @@ def ok(name, cond, info=''):
     R.append((name, bool(cond))); print(('PASS ' if cond else 'FAIL ') + name + ('  ' + str(info) if info != '' else ''), flush=True)
 G = "FFF_S2ARC.cabG()"
 async def main():
-    async with h.Game(out='/workspace/shonen/shots/test') as g:
+    async with h.Game(out='/workspace/fff-testenv/out/shonen/shots/test') as g:
         await g.boot(); await g.ev("FFF_S2P6.setStg('done'); SAVE.items=999; try{FFF_TN.store().tn.done=1}catch(e){} save(); 1")  # v6568-tourney: the arcade tournament owns the fighter cabinet until it is done; these checks cover the classic ladder
         await g.ev("FFF_S2P6.enterRoom('gc'); 1"); await g.wait(2500); await g.adv(6); await g.hush()
         cab = await g.ev("JSON.stringify({n:FFF_S2ARC.CABS.fighter.n, jp:FFF_S2ARC.CABS.fighter.jp, names:Object.keys(FFF_S2ARC.FIGHT_CAST).map(function(k){return FFF_S2ARC.FIGHT_CAST[k].n})})")
@@ -128,14 +128,14 @@ async def main():
     # full ladder by a bot in node (all 6 fighters, continues allowed)
     import subprocess
     src = str(h.INDEX.parent)
-    out = subprocess.run(['node', '/workspace/shonen/wt/tools/s2/test_shonen_sim.js', '18', 'smart', '30'], capture_output=True, text=True, env={'SRC': src, 'PATH': '/usr/bin:/bin:/usr/local/bin'}).stdout.strip()
+    out = subprocess.run(['node', '/workspace/fff-testenv/live/tools/s2/test_shonen_sim.js', '18', 'smart', '30'], capture_output=True, text=True, env={'SRC': src, 'PATH': '/usr/bin:/bin:/usr/local/bin'}).stdout.strip()
     print(out); fc = int(out.split('full clears ')[1].split()[0]); ok('full 5-match ladder playable by a bot (with continues)', fc >= 12, out)
-    out2 = subprocess.run(['node', '/workspace/shonen/wt/tools/s2/test_shonen_sim.js', '18', 'idle'], capture_output=True, text=True, env={'SRC': src, 'PATH': '/usr/bin:/bin:/usr/local/bin'}).stdout.strip()
+    out2 = subprocess.run(['node', '/workspace/fff-testenv/live/tools/s2/test_shonen_sim.js', '18', 'idle'], capture_output=True, text=True, env={'SRC': src, 'PATH': '/usr/bin:/bin:/usr/local/bin'}).stdout.strip()
     ok('not trivial: an idle (auto-block only) player loses match 1', ' 0 0 0 0 0 ' in out2, out2)
     await ladder_live()
 async def ladder_live():
     # a real in-page full ladder run with the bot driving G (no lives cheat), continues allowed
-    async with h.Game(out='/workspace/shonen/shots/test') as g:
+    async with h.Game(out='/workspace/fff-testenv/out/shonen/shots/test') as g:
         await g.boot(); await g.ev("FFF_S2P6.setStg('done'); SAVE.items=999; try{FFF_TN.store().tn.done=1}catch(e){} save(); 1")
         await g.ev("FFF_S2P6.enterRoom('gc'); 1"); await g.wait(2500); await g.adv(6); await g.hush()
         await g.ev("FFF_S2P6.cab('fighter')"); await g.wait(1500); await g.ev("FFF_S2ARC.cabStart()"); await g.wait(400)

@@ -1,7 +1,7 @@
 import json, sys
 from PIL import Image, ImageDraw
 tag=sys.argv[1]; step=int(sys.argv[2]) if len(sys.argv)>2 else 2; out=sys.argv[3] if len(sys.argv)>3 else '/tmp/%s_strip.png'%tag
-R='/workspace/alleycat/shots/raw/'
+R='/workspace/fff-testenv/out/alleycat/shots/raw/'
 S=json.load(open(R+tag+'_boxes.json'))
 fr=[s for s in S[::step]]
 # fixed crop centred on foe start

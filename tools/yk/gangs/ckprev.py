@@ -1,9 +1,9 @@
 from PIL import Image, ImageDraw
-ROWS=[('Club Hostess (ck_hostess) + coat check','ckHostess','/workspace/ffd-ports/portraits/ckhostess_neutral.webp'),
-      ('Club Dealer (ck_dealer) + Bartender (ck_bartender, own figure behind the bar): same portrait ckdealer_neutral, armband + fox pin','ckDealer','/workspace/ffd-ports/portraits/ckdealer_neutral.webp'),
-      ('Chip-cage cashier (ck_cashier): black bob + gold hairpin, white shirt, black waistcoat, fox pin, dark red tie','ckCashier','/workspace/v6560-review/portraits/ckcashier_neutral.webp')]
+ROWS=[('Club Hostess (ck_hostess) + coat check','ckHostess','/workspace/fff-testenv/live/portraits/ckhostess_neutral.webp'),
+      ('Club Dealer (ck_dealer) + Bartender (ck_bartender, own figure behind the bar): same portrait ckdealer_neutral, armband + fox pin','ckDealer','/workspace/fff-testenv/live/portraits/ckdealer_neutral.webp'),
+      ('Chip-cage cashier (ck_cashier): black bob + gold hairpin, white shirt, black waistcoat, fox pin, dark red tie','ckCashier','/workspace/fff-testenv/ext/v6560-review/portraits/ckcashier_neutral.webp')]
 import sys
-OUT=sys.argv[1] if len(sys.argv)>1 else '/workspace/v6560-review/gangs/club_staff_preview.png'
+OUT=sys.argv[1] if len(sys.argv)>1 else '/workspace/fff-testenv/out/v6560-review/gangs/club_staff_preview.png'
 BG=(52,48,58,255); rows=[]
 for title,s,port in ROWS:
   parts=[]

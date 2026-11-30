@@ -1,7 +1,7 @@
 #!/workspace/pwenv/bin/python3
 import asyncio, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import h
-OUT = os.environ.get('OUT', '/workspace/v6568/review_hotelroom')
+OUT = os.environ.get('OUT', '/workspace/fff-testenv/out/v6568/review_hotelroom')
 async def main(tag):
     async with h.Game(out=OUT) as g:
         await g.boot(); await g.enter('hotel', 640, 600)

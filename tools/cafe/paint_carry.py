@@ -13,7 +13,7 @@ import math, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
 
-WT = Path(sys.argv[1] if len(sys.argv) > 1 else '/workspace/v6568/cafe')
+WT = Path(sys.argv[1] if len(sys.argv) > 1 else '/workspace/fff-testenv/out/v6568/cafe')
 WORLD, CK = WT / 'world', WT / 'ck'
 OUT = (28, 22, 34, 255)
 COLS, ROWS = 8, 4
@@ -299,7 +299,7 @@ def main():
                 save_webp(im, dest)
                 done.append(dest.name)
     print('painted', len(done), 'sheets; notes:', notes or 'none')
-    make_gifs(Path('/workspace/v6568/review_cafe'))
+    make_gifs(Path('/workspace/fff-testenv/out/v6568/review_cafe'))
 
 if __name__ == '__main__':
     main()

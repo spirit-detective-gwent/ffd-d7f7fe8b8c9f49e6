@@ -1,10 +1,10 @@
 """sun1-faculty: quick smoke of the 4-room build (errors, sizes, HUD names, tags, foes)."""
 import asyncio, json, sys
-sys.path.insert(0, '/workspace/sun1/faculty/tools/faculty')
+sys.path.insert(0, '/workspace/fff-testenv/live/tools/faculty')
 from fh import *
 OUT = '/workspace/sun1/shots/faculty/build/'
 async def main():
-    ROOT = '/workspace/sun1/faculty'; port = serve(ROOT); errs = []
+    ROOT = '/workspace/fff-testenv/live'; port = serve(ROOT); errs = []
     async with async_playwright() as p:
         b, ctx, pg = await newpage(p, port, ROOT, errs, save=SAVE0)
         await pg.reload(); await pg.wait_for_timeout(2500); await boot(pg, cont=True); await load_state(pg, ['mb_lib'])

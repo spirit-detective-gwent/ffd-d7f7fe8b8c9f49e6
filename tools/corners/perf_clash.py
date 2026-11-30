@@ -5,19 +5,19 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import h, t13_clash as T, perf_alley as P
 
-LIVE = os.environ.get('LIVE_INDEX', '/workspace/herbcine/live/index.html')
-NEW = os.environ.get('FFD_INDEX', '/workspace/nailsalley/wt/index.html')
+LIVE = os.environ.get('LIVE_INDEX', '/workspace/fff-testenv/live/index.html')
+NEW = os.environ.get('FFD_INDEX', '/workspace/fff-testenv/live/index.html')
 THR = float(os.environ.get('THR', '4'))
 DPR = int(os.environ.get('DPR', '3'))
 RUNS = int(os.environ.get('RUNS', '2'))
 SECS = float(os.environ.get('SECS', '8'))
-OUT = Path('/workspace/nailsalley/shots/perf_clash.json')
+OUT = Path('/workspace/fff-testenv/out/nailsalley/shots/perf_clash.json')
 
 PW = float(os.environ.get('PW', '0.8'))  # pre square-off is ~1 s
 CW = float(os.environ.get('CW', '3.0'))  # window right after the win
 
 async def one(index, label):
-    g = h.Game(out='/workspace/nailsalley/shots', index=index, throttle=THR)
+    g = h.Game(out='/workspace/fff-testenv/out/nailsalley/shots', index=index, throttle=THR)
     out = {}
     async with g:
         cdp = await g.ctx.new_cdp_session(g.pg)

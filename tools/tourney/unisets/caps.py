@@ -2,7 +2,7 @@
 import numpy as np, os
 from PIL import Image
 from jobs_uni import all_sets, CAP, OLD
-W = '/workspace/v6568/tourney/world/'
+W = '/workspace/fff-testenv/out/v6568/tourney/world/'
 def arr(p): return np.asarray(Image.open(p).convert('RGBA')).astype(np.int16)
 n = 0
 for k, sr, sa, old in all_sets():

@@ -2,10 +2,10 @@
 """Interleaved perf: live (c1a3b8c) vs v6565-ngptracker, NG+ Ch1 spots, CPU throttle 4, dpr 3. heat = CPU busy % (TaskDuration / wall).
 usage: perf.py [runs] [secs]"""
 import asyncio, sys, json, os, threading, http.server, socketserver, functools
-sys.path.insert(0, '/workspace/ngptracker/tools'); import repro_lib as R, h
+sys.path.insert(0, '/workspace/fff-testenv/ext/ngptracker/tools'); import repro_lib as R, h
 from playwright.async_api import async_playwright
 RUNS = int(sys.argv[1]) if len(sys.argv) > 1 else 3; SECS = float(sys.argv[2]) if len(sys.argv) > 2 else 6
-PATHS = {'old': '/workspace/ngptracker/live_index.html', 'new': '/workspace/ngptracker/wt/index.html'}
+PATHS = {'old': '/workspace/fff-testenv/live/index.html', 'new': '/workspace/fff-testenv/live/index.html'}
 SAMP = "()=>{window.__ft=[];var l=performance.now();window.__run=true;(function f(t){if(!window.__run)return;window.__ft.push(t-l);l=t;requestAnimationFrame(f)})(l);}"
 def stats(ft):
     ft = ft[2:]; tot = sum(ft); s = sorted(ft, reverse=True); n = max(1, len(ft) // 100)
@@ -48,5 +48,5 @@ async def main():
         summ[k] = {lab: {f: avg(lab, f) for f in ('fps', 'low1', 'busy')} for lab in ('old', 'new')}
         summ[k]['heat_delta'] = round(summ[k]['new']['busy'] - summ[k]['old']['busy'], 1)
     print('SUMMARY', json.dumps(summ), flush=True)
-    json.dump({'raw': out, 'summary': summ}, open('/workspace/ngptracker/perf.json', 'w'), indent=1)
+    json.dump({'raw': out, 'summary': summ}, open('/workspace/fff-testenv/out/ngptracker/perf.json', 'w'), indent=1)
 asyncio.run(main())

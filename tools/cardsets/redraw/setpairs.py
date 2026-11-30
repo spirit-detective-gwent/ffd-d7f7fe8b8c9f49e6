@@ -6,12 +6,13 @@ cut <set>: split each generated square (sets/<set>/pairs/<pair>.jpg) back into r
          source geometry on a 1280x720 gray sheet -> sets/<set>/gens/<clip>_g<k>.jpg or strips/<strip>.jpg, so the
          usual fitters (equal-column split) see the same layout as a one-sheet edit."""
 import sys, json
+import os as _os, pathlib as _pl; _FFD = _os.environ.get('FFD') or str(_pl.Path(__file__).resolve().parents[3])  # game tree (sun2-cleanup: was /workspace/fff-testenv/work/cardsets)
 from pathlib import Path
 import numpy as np
 from PIL import Image
-sys.path.insert(0, '/workspace/v6568/cardsets/tools/cardsets')
+sys.path.insert(0, (_FFD + '/tools/cardsets'))
 from post_yankii import cutout
-R = Path('/workspace/v6568/redraw'); S = R/'sets'; SQ = 1024; BG = (200, 202, 208)
+R = Path('/workspace/fff-testenv/work/redraw'); S = R/'sets'; SQ = 1024; BG = (200, 202, 208)
 PAIRS = {
     'ryo_jab': ['gens/ryo_jab_g0', 'gens/ryo_jab_g1'], 'ryo_haymaker': ['gens/ryo_haymaker_g0', 'gens/ryo_haymaker_g1'],
     'ryo_flamekick': ['gens/ryo_flamekick_g0', 'gens/ryo_flamekick_g1'], 'ryo_headbutt': ['gens/ryo_headbutt_g0', 'gens/ryo_headbutt_g1'],

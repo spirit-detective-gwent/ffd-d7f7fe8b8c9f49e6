@@ -2,9 +2,9 @@
 usage: clip_specials.py ROOT OUTDIR [fighters]  ->  OUTDIR/special_<id>.mp4 (about 2.4 s) + OUTDIR/special_<id>.png
 The foe's AI is parked; for the Iai Counter the foe throws a punch into the stance. Video is the page screencast, cut with ffmpeg."""
 import asyncio, sys, json, os, time, subprocess, glob, shutil
-sys.path.insert(0, '/workspace/handheld/hhtools'); from h import *; from srv import serve
+sys.path.insert(0, '/workspace/fff-testenv/ext/handheld/hhtools'); from h import *; from srv import serve
 ROOT, OUT = sys.argv[1], sys.argv[2]; ONLY = sys.argv[3].split(',') if len(sys.argv) > 3 else None
-SAVE0 = json.load(open('/workspace/handheld/hhtools/save_c1.json'))
+SAVE0 = json.load(open('/workspace/fff-testenv/ext/handheld/hhtools/save_c1.json'))
 # fighter: (foe, my x, foe x, still at seconds after the tap, foe punches at seconds)
 PLAN = {'ryo': ('goda', 120, 250, 0.36, None), 'aoi': ('masa', 150, 205, 0.22, None), 'masa': ('jin', 150, 215, 0.5, 0.05),
         'nails': ('aoi', 110, 250, 0.3, None), 'goda': ('ryo', 150, 200, 0.42, None), 'jin': ('goda', 150, 195, 0.3, None)}

@@ -6,7 +6,7 @@ from playwright.async_api import async_playwright
 
 HERE = Path(__file__).resolve().parent
 INDEX = HERE.parent.parent / 'index.html'
-OUT = Path('/workspace/v6560-review/shopmenus')
+OUT = Path('/workspace/fff-testenv/out/v6560-review/shopmenus')
 OUT.mkdir(parents=True, exist_ok=True)
 CLIP = OUT / 'clips'
 CLIP.mkdir(parents=True, exist_ok=True)

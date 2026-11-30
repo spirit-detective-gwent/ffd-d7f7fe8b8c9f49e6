@@ -4,10 +4,11 @@ Route: base keys (not the cbsets hook). Inline IMG data URLs and CLIPS DATA shee
 place at identical pixel sizes; board/ roster/ pcfig/ webp files are overwritten at identical sizes
 and their ?v= cache token is changed (rd6568) so browsers refetch. FFF_BUILD untouched."""
 import re, io, base64, os, sys
+import os as _os, pathlib as _pl; _FFD = _os.environ.get('FFD') or str(_pl.Path(__file__).resolve().parents[3])  # game tree (sun2-cleanup: was /workspace/fff-testenv/work/cardsets)
 from pathlib import Path
 from PIL import Image
-R = Path('/workspace/v6568/redraw'); O = R/'out'; CS = Path(sys.argv[1] if len(sys.argv) > 1 else '/workspace/v6568/cardsets')
-FO = Path('/workspace/v6568/fffvid/off')
+R = Path('/workspace/fff-testenv/work/redraw'); O = R/'out'; CS = Path(sys.argv[1] if len(sys.argv) > 1 else _FFD)
+FO = Path('/workspace/fff-testenv/work/fffvid/off')
 TOK_OLD, TOK_NEW = 'mwhbhzu0', 'rd6568'
 
 def enc_like(im, ref_len_b64, lossless_ok=False):

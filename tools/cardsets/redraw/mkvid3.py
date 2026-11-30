@@ -1,5 +1,5 @@
 import json,subprocess,os
-O='/workspace/v6568/review_cardsets/full/'
+O='/workspace/fff-testenv/out/v6568/review_cardsets/full/'
 FONT='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 def build(d,out):
     m=json.load(open(d+'/meta.json')); c=m['marks']['cards']; a=c[0][1]-0.5; b=c[-1][1]+5.0

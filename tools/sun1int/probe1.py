@@ -1,5 +1,5 @@
 import asyncio, sys, json
-sys.path.insert(0, '/workspace/sun1/int/tools/sun1int'); from pt_lib import *
+sys.path.insert(0, '/workspace/fff-testenv/live/tools/sun1int'); from pt_lib import *
 from playwright.async_api import async_playwright
 ROOT = sys.argv[1]
 async def main():

@@ -1,6 +1,6 @@
 #!/workspace/pwenv/bin/python3
 """t851u review media: smoking idle mp4 + fixed-lean stills (+ reshoot of the unstacked COIN/hotel shots).
-Writes to /workspace/v6568/review_stealth/.
+Writes to /workspace/fff-testenv/out/v6568/review_stealth/.
 """
 import asyncio, base64, os, shutil, subprocess, sys, time
 from pathlib import Path
@@ -8,7 +8,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parents[0] / 'hotelpull'))
 import sk, chain
 from media_stealth import CAM, HIDE, place, clip_post
-OUT = Path('/workspace/v6568/review_stealth'); OUT.mkdir(parents=True, exist_ok=True)
+OUT = Path('/workspace/fff-testenv/out/v6568/review_stealth'); OUT.mkdir(parents=True, exist_ok=True)
 
 async def wait_ember(g, timeout=8):
     t0 = time.monotonic()

@@ -15,7 +15,7 @@ def ok(name, cond, info=''):
     R.append((name, bool(cond))); print(('PASS ' if cond else 'FAIL ') + name + ('  ' + str(info)[:300] if info != '' else ''), flush=True)
 CAP = ['walk_cap', 'jog_cap', 'rdy_cap']
 def static():
-    al = Path('/workspace/v6568/review_tourney/ANIM_LIST.txt'); t = al.read_text() if al.exists() else ''
+    al = Path('/workspace/fff-testenv/out/v6568/review_tourney/ANIM_LIST.txt'); t = al.read_text() if al.exists() else ''
     ok('ANIM_LIST.txt reports Ryo 28 / Aoi 27 states', 'Ryo 28 states on 17 sheets' in t and 'Aoi 27 states on 16 sheets' in t)
     bad = []; n = 0
     for k, sr, sa, old in all_sets():

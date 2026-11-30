@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Render Phase 5 preview canvases to /workspace/v6560-review/seal2/phase5/v2/"""
+"""Render Phase 5 preview canvases to /workspace/fff-testenv/out/v6560-review/seal2/phase5/v2/"""
 import asyncio, base64, functools, io, os, threading
 from http.server import ThreadingHTTPServer as TS, SimpleHTTPRequestHandler as Q
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
-OUT = Path('/workspace/v6560-review/seal2/phase5')
+OUT = Path('/workspace/fff-testenv/out/v6560-review/seal2/phase5')
 V1 = OUT / 'v2'
 PORT = int(os.environ.get('PORT', '8906'))
 

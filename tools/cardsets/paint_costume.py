@@ -15,8 +15,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-REF = Path('/workspace/v6568/review_cardsets/ref')
-OUT = Path('/workspace/v6568/review_cardsets')
+REF = Path('/workspace/fff-testenv/out/v6568/review_cardsets/ref')
+OUT = Path('/workspace/fff-testenv/out/v6568/review_cardsets')
 FRAMES = OUT / 'first_frames'
 DEBUG = REF
 TARGET_H = 1000

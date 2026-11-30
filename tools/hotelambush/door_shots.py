@@ -1,6 +1,6 @@
 #!/workspace/pwenv/bin/python3
 import asyncio, sys, json
-sys.path.insert(0, '/workspace/v6568/hotelambush/tools/hotelambush')
+sys.path.insert(0, '/workspace/fff-testenv/out/v6568/hotelambush/tools/hotelambush')
 import hz
 tag = sys.argv[1] if len(sys.argv) > 1 else 'door_before'
 async def main():

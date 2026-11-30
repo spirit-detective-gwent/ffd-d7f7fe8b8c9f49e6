@@ -5,9 +5,10 @@ cbsets/<set>/. Stills -> IMG URL entries (head of window.ASSETS.img); clip sheet
 Old entries for the set are replaced (idempotent). Then run tools/cardsets/inject.py.
 usage: wire_set.py <set>"""
 import re, sys, json
+import os as _os, pathlib as _pl; _FFD = _os.environ.get('FFD') or str(_pl.Path(__file__).resolve().parents[3])  # game tree (sun2-cleanup: was /workspace/fff-testenv/work/cardsets)
 from pathlib import Path
 from PIL import Image
-CS = Path('/workspace/v6568/cardsets'); S = sys.argv[1]; SRC = Path('/workspace/v6568/redraw/sets')/S/'out'/'cb'
+CS = Path(_FFD); S = sys.argv[1]; SRC = Path('/workspace/fff-testenv/work/redraw/sets')/S/'out'/'cb'
 sys.path.insert(0, str(CS/'tools/cardsets')); import catalog
 CLIPS = set(catalog.RYO_CLIPS + catalog.AOI_CLIPS); TOK = 'rd6568'
 D = CS/'cbsets'/S; D.mkdir(parents=True, exist_ok=True)
