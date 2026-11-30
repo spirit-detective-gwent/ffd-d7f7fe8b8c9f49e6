@@ -117,6 +117,12 @@ Erik asked (2026-11-30) that every assistant working on this game run releases t
 
 ## Log (newest first)
 
+### 2026-11-30 — executor (Grok Bot) — sun2-cleanup (no game change, unpublished) — disk cleanup after v6.5.69
+- Test scripts no longer read old version/job folders. They point at `/workspace/fff-testenv` (`live/` worktree @111a667, `ext/` copies of outside-repo harness code, `out/`, `work/`), done by `tools/cleanup/repoint.py` (671 refs in 283 files). The cardsets/redraw scripts use `$FFD` or their own repo instead of the deleted v6568.
+- Deleted 37 retired folders and 17 merged worktrees (branches kept). /workspace went from 63G to 38G used. The list is in `cleanup-notes/deleted.log`, and notes are saved in `cleanup-notes/salvage/`.
+- Smoke before and after deletion, all passing: hitko 17/17, slowmo 115/115, finhold 5/5, hh 125/125, challengers 30/30, winsound 32/32, test_kboy 53/53. The outside-repo extras also passed: verify_wired, corners t1, Jin t_gc, amb_check (96), c2intro e2e and cardsets.
+- Open: run_full j25 `markers` has no script (see Disk section).
+
 ### 2026-11-30 — executor (Grok Bot) — v6.5.69 — published (sun1-int, Erik t1033u)
 
 Versions: `window.FFF_BUILD="v6569"`, title `.vtag` "v6.5.69", `#ver` text "v6.5.69". Branch `sun1-int` off live `a9f63ee` (v6.5.68). main fast-forwarded to sun1-int and pushed (Erik OK t1033u, 12:17 ET).

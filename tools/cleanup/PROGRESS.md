@@ -17,3 +17,4 @@ Disk before: /dev/vdb 125G, 61G used, 58G avail (/workspace du 53G).
 - HANDOFF 'Disk and folder layout' committed b28a45d.
 - Post-deletion smoke (out/smoke/post): hitko 17/17, slowmo 115/115, finhold 5/5, hh 125/125, challengers 30/30, winsound 32/32, test_kboy 53/53. Extras (ext harness) in out/smoke/post/EXTRA.txt.
 - 13:51 EST: resumed after interrupt; cardanim and sun1 belong to another job, not touched.
+- 14:10 EST: extras all pass (verify_wired, c_t1, t_gc, amb_check 96, c2intro e2e, cardsets). HANDOFF log entry added. DONE.
