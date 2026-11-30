@@ -26,3 +26,13 @@ Walk: walk3.py, a fresh Ch1 save just after Sota's key. Real paths and tag taps,
 7. A possessed teacher only with fully hand-drawn poses and a portrait (still out of scope; we kept the existing roamers).
 8. The rummager drops something when beaten (a locker key or ¥).
 9. Give the back-turned enemies their line at fight start, as the battle's opening line, so "Finders keepers." / "You need a form for that." always land.
+
+## Approved and built (after Erik's approval of 1, 3, 4, 5, 6, 8, 9; 2 and 7 skipped)
+Tested by tools/faculty/test_faculty_added.py (18/18). Shots are walk2/added_*.png.
+- 1 Phone: a painted handset with a "DON'T ANSWER" sticky note on the VP head desk (the look line mentions it). On later Entrance visits, Ryo says once: "Still ringing. Whoever it is really wants somebody to pick up." Shots: added_phone_handset, added_ring_second_visit.
+- 3 Pin: after the note, the journal and map pin read "Print Room" (loc Staff Walk · Staff Room · Print Room). Shots: added_pin_journal_print_room, added_pin_map_print_room.
+- 4 Paper trail: 7 tilted A4 sheets painted into sr_print.webp, leading from the door to the cabinet. It's static art, so it adds no cost per frame. Shot: added_paper_trail.
+- 5 Aoi, Principal's office: on the first visit, Aoi says "...Is he sitting in the principal's chair?" and the kid's bark follows at 2.3s. Shots: added_aoi_principal, added_aoi_then_bark.
+- 6 Copier flyer: after the handheld pickup, the copier prints a page (a painted sr_flyer.webp with a one-shot drop-in animation) and Ryo says "...The copier just turned itself on." Reading it shows SHŌNEN SHOWDOWN, the handheld tournament at Neon Game Center. Shots: added_flyer_out, added_flyer_read.
+- 8 Rummager drop: beat him and he leaves ¥10 (yen, an existing item) once. "Pick up" has a 68px spot. Shots: added_rummager_drop, added_drop_picked.
+- 9 Fight-start lines: the back-turned enemies bark their line, then the fight starts 0.9s later, so the line always lands. Shots: added_fight_line_copier, added_fight_started.

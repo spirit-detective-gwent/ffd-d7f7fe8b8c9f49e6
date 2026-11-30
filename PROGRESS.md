@@ -180,3 +180,4 @@ Shots /workspace/sun1/shots/faculty/. Tools tools/faculty/.
 - 07:16 final on d3d4762 build: test_staffroom 81/81, guards 4/4 ok. Done; no bump/push.
 - 07:25 built the 7 approved additions (8f0db6b). test_faculty_added.py (new) running.
 - 07:33 test_faculty_added 18/18 (ptable spot enlarged to 66px tall so every tag is >=44px on screen). Flyer/coin CSS drawings rendered wrong -> painted world/sr_flyer.webp + sr_coin.webp (paint_props.py). Re-running.
+- 07:44 c9ed3c4: flyer/coin now painted webp props (coin moved clear of Ryo's stand point); added test 18/18 re-shot. Final regression reg5.sh launched (tsr, look, migrate, hh, rooms, guards, 1x 4x-perf pair).

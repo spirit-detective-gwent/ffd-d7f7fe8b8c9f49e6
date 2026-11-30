@@ -5,7 +5,7 @@ sys.path.insert(0, '/workspace/handheld/hhtools')
 from h import *
 from srv import serve
 from playwright.async_api import async_playwright
-BR = '/workspace/sun1/faculty'; LIVE = '/workspace/sun1/live'; OUT = '/workspace/sun1/shots/faculty/build/perf_4x.json'
+BR = '/workspace/sun1/faculty'; LIVE = '/workspace/sun1/live'; OUT = os.environ.get('PERF_OUT', '/workspace/sun1/shots/faculty/build/perf_4x.json')
 SAVE0 = json.load(open('/workspace/handheld/hhtools/save_c1.json'))
 SAMPLER = "()=>{window.__ft=[];var l=performance.now();window.__run=true;(function f(t){if(!window.__run)return;window.__ft.push(t-l);l=t;requestAnimationFrame(f)})(l);}"
 STATE = """(function(){ SAVE.ch1=0; SAVE.gouki=0; SAVE.ngp=0; SAVE.chapter=1; SAVE.int=null; SAVE.dgRf=null; SAVE.mb={mb_lib:1}; SAVE.hh={tip:1,key:1,ann:1,unl:{ryo:1},qs:{},beat:{},bn:[],cheats:{},bp:{},named:{},gl:{}}; if(SAVE.dg) delete SAVE.dg.staff; save(); return 1; })()"""
@@ -34,13 +34,14 @@ async def tree(p, root, tag):
         res[key] = await sample(pg, cdp, 6); res[key]['in'] = await ev(pg, "W.inside&&W.inside.id"); res[key]['foes'] = await ev(pg, "(W.dgF||[]).length")
         print(tag, key, res[key], flush=True)
     await b.close(); return res, errs
+NR = int(os.environ.get('PERF_RUNS', '2'))
 async def main():
     print('load', os.getloadavg(), flush=True); runs = []
     async with async_playwright() as p:
-        for r in range(2):
+        for r in range(NR):
             for tag, root in (('live', LIVE), ('branch', BR)):
                 res, errs = await tree(p, root, '%s%d' % (tag, r)); runs.append((tag, res, errs))
-    avg = lambda tag, k: {m: round(sum(x[k][m] for t, x, e in runs if t == tag) / 2, 1) for m in ('fps', 'heat')}
+    avg = lambda tag, k: {m: round(sum(x[k][m] for t, x, e in runs if t == tag) / NR, 1) for m in ('fps', 'heat')}
     L = {k[0]: avg('live', k[0]) for k in SC}; B = {k[0]: avg('branch', k[0]) for k in SC}
     for k in L: print('%-10s live %5.1f fps %5.1f heat | branch %5.1f fps %5.1f heat | d heat %+5.1f' % (k, L[k]['fps'], L[k]['heat'], B[k]['fps'], B[k]['heat'], B[k]['heat'] - L[k]['heat']), flush=True)
     json.dump({'throttle': 4, 'runs': runs, 'live': L, 'branch': B, 'pairs': 'staff~office, ent~hall, print~copy, prin~vp'}, open(OUT, 'w'), indent=2); print('wrote', OUT)
