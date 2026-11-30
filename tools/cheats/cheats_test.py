@@ -42,9 +42,16 @@ async def challenge(pg, id, win=True, shot=None):
     await goto_room(pg, id)
     await J(pg, "window.__SC.length=0;1")
     await J(pg, "FFF_HH.talk('%s');1" % id); await pg.wait_for_timeout(700)
-    if not await tap_btn(pg, '#wdlg button', '^\\W*Play'): return {'err': 'no play button'}
-    await pg.wait_for_timeout(700); await adv(pg); await pg.wait_for_timeout(1700)
-    if not await J(pg, "!!FFF_HH.cur()"): return {'err': 'handheld did not open'}
+    for _ in range(6):  # v6568-staffroom: a normal chat line comes first, then the Play dialog (same as hh_test.open_match)
+        if await J(pg, "[...document.querySelectorAll('#wdlg button')].some(function(e){return /^\\W*Play/.test(e.textContent)&&e.offsetParent!==null})"): break
+        await J(pg, "(function(){var b=[...document.querySelectorAll('#wdlg button')].find(function(e){return /Next|OK/.test(e.textContent)&&e.offsetParent!==null});if(b)b.click();return 1})()"); await pg.wait_for_timeout(450)
+    await J(pg, "window.__SC.length=0;1")  # drop the new chat-first line; capture from Play on, as before
+    if not await tap_btn(pg, '#wdlg button', '^\\W*Play'): return {'err': 'no play button', 'sc': []}
+    await pg.wait_for_timeout(700)
+    if await J(pg, "!!document.querySelector('#wdlg.hhbet')"):
+        await tap_btn(pg, '#wdlg .d2-opt', 'No bet'); await pg.wait_for_timeout(700)
+    await adv(pg); await pg.wait_for_timeout(1700)
+    if not await J(pg, "!!FFF_HH.cur()"): return {'err': 'handheld did not open', 'sc': []}
     await pg.wait_for_timeout(3300)
     if shot: await pg.screenshot(path=shot)
     await J(pg, "FFF_HH.cur().end(%s);1" % ('true' if win else 'false')); await pg.wait_for_timeout(700)
