@@ -1,0 +1,150 @@
+PASS static: all six have exactly one loss + one win line
+PASS static: every line is one short bubble (<= 20 words, <= 110 chars)
+PASS static: no markup in the lines
+PASS Ch2 town customers / unknown ids get no Ch1 line (their own first/rem/loss stay)
+PASS sota Ryo won -> their loss line (first): their line is the FIRST bubble
+PASS sota Ryo won -> their loss line (first): spoken by them (name plate) with a portrait
+PASS sota Ryo won -> their loss line (first): first bubble shows a portrait
+PASS sota Ryo won -> their loss line (first): the line plays once
+PASS sota Ryo won -> their loss line (first): the other line does not play
+PASS sota Ryo won -> their loss line (first): Ryo / Aoi talk still follows after it
+PASS sota Ryo lost -> their win line (first): their line is the FIRST bubble
+PASS sota Ryo lost -> their win line (first): spoken by them (name plate) with a portrait
+PASS sota Ryo lost -> their win line (first): first bubble shows a portrait
+PASS sota Ryo lost -> their win line (first): the line plays once
+PASS sota Ryo lost -> their win line (first): the other line does not play
+PASS sota Ryo lost -> their win line (first): Ryo / Aoi talk still follows after it
+PASS sota Ryo won -> their loss line (rematch): their line is the FIRST bubble
+PASS sota Ryo won -> their loss line (rematch): spoken by them (name plate) with a portrait
+PASS sota Ryo won -> their loss line (rematch): first bubble shows a portrait
+PASS sota Ryo won -> their loss line (rematch): the line plays once
+PASS sota Ryo won -> their loss line (rematch): the other line does not play
+PASS sota Ryo won -> their loss line (rematch): Ryo / Aoi talk still follows after it
+PASS sota Ryo lost -> their win line (rematch): their line is the FIRST bubble
+PASS sota Ryo lost -> their win line (rematch): spoken by them (name plate) with a portrait
+PASS sota Ryo lost -> their win line (rematch): first bubble shows a portrait
+PASS sota Ryo lost -> their win line (rematch): the line plays once
+PASS sota Ryo lost -> their win line (rematch): the other line does not play
+PASS sota Ryo lost -> their win line (rematch): Ryo / Aoi talk still follows after it
+PASS rin Ryo won -> their loss line (first): their line is the FIRST bubble
+PASS rin Ryo won -> their loss line (first): spoken by them (name plate) with a portrait
+PASS rin Ryo won -> their loss line (first): first bubble shows a portrait
+PASS rin Ryo won -> their loss line (first): the line plays once
+PASS rin Ryo won -> their loss line (first): the other line does not play
+PASS rin Ryo won -> their loss line (first): Ryo / Aoi talk still follows after it
+PASS rin Ryo lost -> their win line (first): their line is the FIRST bubble
+PASS rin Ryo lost -> their win line (first): spoken by them (name plate) with a portrait
+PASS rin Ryo lost -> their win line (first): first bubble shows a portrait
+PASS rin Ryo lost -> their win line (first): the line plays once
+PASS rin Ryo lost -> their win line (first): the other line does not play
+PASS rin Ryo lost -> their win line (first): Ryo / Aoi talk still follows after it
+PASS rin Ryo won -> their loss line (rematch): their line is the FIRST bubble
+PASS rin Ryo won -> their loss line (rematch): spoken by them (name plate) with a portrait
+PASS rin Ryo won -> their loss line (rematch): first bubble shows a portrait
+PASS rin Ryo won -> their loss line (rematch): the line plays once
+PASS rin Ryo won -> their loss line (rematch): the other line does not play
+PASS rin Ryo won -> their loss line (rematch): Ryo / Aoi talk still follows after it
+PASS rin Ryo lost -> their win line (rematch): their line is the FIRST bubble
+PASS rin Ryo lost -> their win line (rematch): spoken by them (name plate) with a portrait
+PASS rin Ryo lost -> their win line (rematch): first bubble shows a portrait
+PASS rin Ryo lost -> their win line (rematch): the line plays once
+PASS rin Ryo lost -> their win line (rematch): the other line does not play
+PASS rin Ryo lost -> their win line (rematch): Ryo / Aoi talk still follows after it
+PASS kaito Ryo won -> their loss line (first): their line is the FIRST bubble
+PASS kaito Ryo won -> their loss line (first): spoken by them (name plate) with a portrait
+PASS kaito Ryo won -> their loss line (first): first bubble shows a portrait
+PASS kaito Ryo won -> their loss line (first): the line plays once
+PASS kaito Ryo won -> their loss line (first): the other line does not play
+PASS kaito Ryo won -> their loss line (first): Ryo / Aoi talk still follows after it
+PASS kaito Ryo lost -> their win line (first): their line is the FIRST bubble
+PASS kaito Ryo lost -> their win line (first): spoken by them (name plate) with a portrait
+PASS kaito Ryo lost -> their win line (first): first bubble shows a portrait
+PASS kaito Ryo lost -> their win line (first): the line plays once
+PASS kaito Ryo lost -> their win line (first): the other line does not play
+PASS kaito Ryo lost -> their win line (first): Ryo / Aoi talk still follows after it
+PASS kaito Ryo won -> their loss line (rematch): their line is the FIRST bubble
+PASS kaito Ryo won -> their loss line (rematch): spoken by them (name plate) with a portrait
+PASS kaito Ryo won -> their loss line (rematch): first bubble shows a portrait
+PASS kaito Ryo won -> their loss line (rematch): the line plays once
+PASS kaito Ryo won -> their loss line (rematch): the other line does not play
+PASS kaito Ryo won -> their loss line (rematch): Ryo / Aoi talk still follows after it
+PASS kaito Ryo lost -> their win line (rematch): their line is the FIRST bubble
+PASS kaito Ryo lost -> their win line (rematch): spoken by them (name plate) with a portrait
+PASS kaito Ryo lost -> their win line (rematch): first bubble shows a portrait
+PASS kaito Ryo lost -> their win line (rematch): the line plays once
+PASS kaito Ryo lost -> their win line (rematch): the other line does not play
+PASS kaito Ryo lost -> their win line (rematch): Ryo / Aoi talk still follows after it
+PASS haru Ryo won -> their loss line (first): their line is the FIRST bubble
+PASS haru Ryo won -> their loss line (first): spoken by them (name plate) with a portrait
+PASS haru Ryo won -> their loss line (first): first bubble shows a portrait
+PASS haru Ryo won -> their loss line (first): the line plays once
+PASS haru Ryo won -> their loss line (first): the other line does not play
+PASS haru Ryo won -> their loss line (first): Ryo / Aoi talk still follows after it
+PASS haru Ryo lost -> their win line (first): their line is the FIRST bubble
+PASS haru Ryo lost -> their win line (first): spoken by them (name plate) with a portrait
+PASS haru Ryo lost -> their win line (first): first bubble shows a portrait
+PASS haru Ryo lost -> their win line (first): the line plays once
+PASS haru Ryo lost -> their win line (first): the other line does not play
+PASS haru Ryo lost -> their win line (first): Ryo / Aoi talk still follows after it
+PASS haru Ryo won -> their loss line (rematch): their line is the FIRST bubble
+PASS haru Ryo won -> their loss line (rematch): spoken by them (name plate) with a portrait
+PASS haru Ryo won -> their loss line (rematch): first bubble shows a portrait
+PASS haru Ryo won -> their loss line (rematch): the line plays once
+PASS haru Ryo won -> their loss line (rematch): the other line does not play
+PASS haru Ryo won -> their loss line (rematch): Ryo / Aoi talk still follows after it
+PASS haru Ryo lost -> their win line (rematch): their line is the FIRST bubble
+PASS haru Ryo lost -> their win line (rematch): spoken by them (name plate) with a portrait
+PASS haru Ryo lost -> their win line (rematch): first bubble shows a portrait
+PASS haru Ryo lost -> their win line (rematch): the line plays once
+PASS haru Ryo lost -> their win line (rematch): the other line does not play
+PASS haru Ryo lost -> their win line (rematch): Ryo / Aoi talk still follows after it
+PASS yuto Ryo won -> their loss line (first): their line is the FIRST bubble
+PASS yuto Ryo won -> their loss line (first): spoken by them (name plate) with a portrait
+PASS yuto Ryo won -> their loss line (first): first bubble shows a portrait
+PASS yuto Ryo won -> their loss line (first): the line plays once
+PASS yuto Ryo won -> their loss line (first): the other line does not play
+PASS yuto Ryo won -> their loss line (first): Ryo / Aoi talk still follows after it
+PASS yuto Ryo lost -> their win line (first): their line is the FIRST bubble
+PASS yuto Ryo lost -> their win line (first): spoken by them (name plate) with a portrait
+PASS yuto Ryo lost -> their win line (first): first bubble shows a portrait
+PASS yuto Ryo lost -> their win line (first): the line plays once
+PASS yuto Ryo lost -> their win line (first): the other line does not play
+PASS yuto Ryo lost -> their win line (first): Ryo / Aoi talk still follows after it
+PASS yuto Ryo won -> their loss line (rematch): their line is the FIRST bubble
+PASS yuto Ryo won -> their loss line (rematch): spoken by them (name plate) with a portrait
+PASS yuto Ryo won -> their loss line (rematch): first bubble shows a portrait
+PASS yuto Ryo won -> their loss line (rematch): the line plays once
+PASS yuto Ryo won -> their loss line (rematch): the other line does not play
+PASS yuto Ryo won -> their loss line (rematch): Ryo / Aoi talk still follows after it
+PASS yuto Ryo lost -> their win line (rematch): their line is the FIRST bubble
+PASS yuto Ryo lost -> their win line (rematch): spoken by them (name plate) with a portrait
+PASS yuto Ryo lost -> their win line (rematch): first bubble shows a portrait
+PASS yuto Ryo lost -> their win line (rematch): the line plays once
+PASS yuto Ryo lost -> their win line (rematch): the other line does not play
+PASS yuto Ryo lost -> their win line (rematch): Ryo / Aoi talk still follows after it
+PASS glitch Ryo won -> their loss line (first): their line is the FIRST bubble
+PASS glitch Ryo won -> their loss line (first): spoken by them (name plate) with a portrait
+PASS glitch Ryo won -> their loss line (first): first bubble shows a portrait
+PASS glitch Ryo won -> their loss line (first): the line plays once
+PASS glitch Ryo won -> their loss line (first): the other line does not play
+PASS glitch Ryo won -> their loss line (first): Ryo / Aoi talk still follows after it
+PASS glitch first win: line comes before the cheat confrontation + the code line
+PASS glitch Ryo lost -> their win line (first): their line is the FIRST bubble
+PASS glitch Ryo lost -> their win line (first): spoken by them (name plate) with a portrait
+PASS glitch Ryo lost -> their win line (first): first bubble shows a portrait
+PASS glitch Ryo lost -> their win line (first): the line plays once
+PASS glitch Ryo lost -> their win line (first): the other line does not play
+PASS glitch Ryo lost -> their win line (first): Ryo / Aoi talk still follows after it
+PASS glitch Ryo won -> their loss line (rematch): their line is the FIRST bubble
+PASS glitch Ryo won -> their loss line (rematch): spoken by them (name plate) with a portrait
+PASS glitch Ryo won -> their loss line (rematch): first bubble shows a portrait
+PASS glitch Ryo won -> their loss line (rematch): the line plays once
+PASS glitch Ryo won -> their loss line (rematch): the other line does not play
+PASS glitch Ryo lost -> their win line (rematch): their line is the FIRST bubble
+PASS glitch Ryo lost -> their win line (rematch): spoken by them (name plate) with a portrait
+PASS glitch Ryo lost -> their win line (rematch): first bubble shows a portrait
+PASS glitch Ryo lost -> their win line (rematch): the line plays once
+PASS glitch Ryo lost -> their win line (rematch): the other line does not play
+PASS fifth first win (Yuto): his line first, the Kono hint after it
+PASS no page errors
+149/149
