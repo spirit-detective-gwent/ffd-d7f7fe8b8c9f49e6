@@ -20,6 +20,8 @@ Resume: read this section; suite claims/ok files live in the log dirs (run_full.
 - 03:28 ET suites launched (detached): run_full.sh fwd (pid 2723816) + rev (2723956) lanes -> /workspace/sun1/logs/int (ATAG=sun1int);
   tools/sun1/run_int_extra.sh (2723957) -> /workspace/sun1/logs/int_x (kboy, challines, faculty_added/look, sr_migrate, rooms, challenger_looks, winsound, okrating, hhicon, hhsp).
   Resume: re-launch the same commands; finished jobs have .ok, stale .claim dirs of killed jobs must be removed first.
+- 03:40 ET playthrough harness: tools/sun1int/playthrough.py <tree> <outdir> (one session: title -> Ch1 opening -> annex 4 rooms -> Kitsune BOY + Sota match/line -> 4 relay bosses -> Gouki -> Ch2 -> rcfix fast-forward -> Neon Game Center Jin -> seal). trial run out /tmp/pt_t1.
+  perf for Kitsune BOY + arcade: tools/sun1int/perf_kb_arc.py LIVE INT OUT [pairs] (4x, DPR 3, interleaved, load<3 gate).
 - Heat/fps: wait for run_heat2.sh (bugfix job) to finish AND load < 3.
 
 # sun1-bugfix PROGRESS (Sunday-list batch 1 test build; no bump, no push)
