@@ -58,3 +58,4 @@ run_heat_int.sh 2785062 (waits for lanes + run_heat2.sh + load<3) -> logs/int_he
   Merges: 28219be = sun1-kbsnd 4855a54 (clean), a1f5df2 = sun1-perf ec184d3 (clean); kbsnd splice, hh/inject, slowmo inject byte-identical.
   Running: tools/sun1/run_int_final.sh -> logs/int_final (test_kboy, hhplace, hhch2, shonen_sim, introskip, kbbanner, then the hitko list incl. hh/shonen/hhsp);
   then tools/sun1/run_int_after.sh -> playthrough_final + short fps/heat pass (logs/int_after). Gallery rebuilding with 09_kbsnd + 10_hitko (clips -> frame sheets).
+- 10:37 ET int_final (a2f71ab): test_kboy 53/53, hhch2 123/123, shonen_sim ok, introskip 2/2, kbbanner 2/2, hitko 17/17, slowmo 109/109; hhplace Page.reload 30 s timeout (harness) -> rerun at the end. Gallery: 358 images + 6 clips, 33 sheets; 09_kbsnd + 10_hitko filled, 03_kitsune_boy/banner_fix added.
