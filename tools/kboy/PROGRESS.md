@@ -12,3 +12,9 @@ Worktree /workspace/sun1/kboy. No bump, no push.
 9 Menu mini screen tappable
 ## Log
 - 00:20 worktree created
+- 00:35 all 9 built in tools/hh/hh.js + hh.css (spliced with tools/kboy/splice_hh.py, HH block only) + tools/s2/s2arc.js cue 'hh','ping' (same edit in index S2ARC block)
+- 00:45 test_kboy.py 47/48 first run (press-in sample row fixed), hh_test updated (Shut off / confirm / ping)
+- 00:50 global `.hot{…!important}` painted Again orange -> my class is .pri
+- 00:55 perf run 1 (4x, dpr3): open hitch live 83 ms -> 67; Again live 167 ms -> 50 (warm); Leave 133 ms -> Shut off 50; play 58.3 -> 59.9 fps
+- merge-tree vs sun1-lotus and sun1-challines: clean (challines edits the FFF_HH export line; my exports are a separate line 4 below)
+- 01:00 chain: perf run 2 -> shots_kboy.py -> run_kboy.sh (logs /workspace/kboyrev/suites)
