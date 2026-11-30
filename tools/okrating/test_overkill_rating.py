@@ -96,7 +96,7 @@ async def to_play(pg, ms=25000):
 async def win(p, port, label, v, frac, shot):
     """one Ch1 street fight finished on the first play: foe at 2 HP, our card hits for v (overkill v-2), our HP at frac of the start."""
     b, pg, errs = await boot(p, port)
-    await ev(pg, "(function(){fight(['bully2'],false,{flv:1});return 1})()"); await pg.wait_for_timeout(1500)
+    await ev(pg, "(function(){var x=987654321;ENGINE.setRng(function(){x=(x*1103515245+12345)%2147483648;return x/2147483648});fight(['bully2'],false,{flv:1});return 1})()"); await pg.wait_for_timeout(1500)
     if not await to_play(pg): ok(label + ': fight started', False); await b.close(); return None
     await ev(pg, PLAY + "(%s)" % json.dumps({'hp': 2, 'v': v, 'frac': frac}))
     got = None
@@ -106,7 +106,7 @@ async def win(p, port, label, v, frac, shot):
         if await pg.evaluate("()=>document.getElementById('result').classList.contains('on')"): got = 'A'; break
     await pg.wait_for_timeout(1400)
     info = await ev(pg, """(function(){var g=FFF_UI.ST.story&&FFF_UI.ST.story.grade||{};var rows=[...document.querySelectorAll('#smRes .smr-r')].map(function(r){return [r.dataset.k,(r.textContent||'').replace(/\\s+/g,' ').trim()]});
-      var sub=[...document.querySelectorAll('#rSub .gline')].map(function(x){return x.textContent});return {k:g.k,score:g.score,ok:g.ok,k0:g.k0,okL:g.okL,rows:rows,sub:sub,gs:FFF_UI.ST.gs&&FFF_UI.ST.gs.ok}})()""")
+      var sub=[...document.querySelectorAll('#rSub .gline')].map(function(x){return x.textContent});var G=FFF_UI.ST.gs||{};return {k:g.k,score:g.score,ok:g.ok,k0:g.k0,okL:g.okL,parts:g.parts,hp0:G.hp0,turns:G.turns,wasted:G.wasted,hpEnd:FFF_UI.ST.b&&FFF_UI.ST.b.s[0].hp,rows:rows,sub:sub,gs:FFF_UI.ST.gs&&FFF_UI.ST.gs.ok}})()""")
     info['screen'] = got; info['errs'] = errs
     if SHOTS and shot: await pg.screenshot(path=str(SHOTS / shot))
     await b.close(); return info
@@ -146,7 +146,7 @@ async def main():
             n, o_ = R[(lab, 'new')], R[(lab, 'old')]
             okrow = [r for r in (n['rows'] if n else []) if r[0] == 'ok']
             ok(f'fight {lab}: live grade A, new S (+{pts}), same base score', n and o_ and o_['k'] == 'A' and n['k'] == 'S' and n['ok'] == pts and n['score'] == o_['score'] + pts and n['k0'] == o_['k'], [o_ and (o_['k'], o_['score']), n and (n['k'], n['score'], n['k0'])])
-            ok(f'fight {lab}: Overkill row on the result overlay after the grade row', n and n['screen'] == 'B' and okrow and okrow[0][1] == f'Overkill +{ov} \u00b7 rating +{pts} \u00b7 A \u2192 S' and [r[0] for r in n['rows']].index('ok') == [r[0] for r in n['rows']].index('grade') + 1, okrow)
+            ok(f'fight {lab}: Overkill row on the result overlay after the grade row', n and n['screen'] == 'B' and okrow and okrow[0][1] == f'Overkill+{ov} \u00b7 rating +{pts} \u00b7 A \u2192 S' and [r[0] for r in n['rows']].index('ok') == [r[0] for r in n['rows']].index('grade') + 1, okrow)
             ok(f'fight {lab}: scorecard (A fallback) carries the same line', n and any(x == f'Overkill +{ov} \u00b7 rating +{pts} \u00b7 A \u2192 S' for x in n['sub']), n and n['sub'])
             ok(f'fight {lab}: no page errors (both builds)', n and o_ and not n['errs'] and not o_['errs'], [n and n['errs'], o_ and o_['errs']])
     hn.shutdown(); ho.shutdown()

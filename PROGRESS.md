@@ -1,6 +1,6 @@
 # sun1-overkill PROGRESS (Erik t971u: overkill +3 / +5 counts a little toward the match rating)
 Branch sun1-overkill off origin/main a9f63ee, worktree /workspace/sun1/overkill. No version bump, no HANDOFF, no push.
-- 22:40 EST: 501db95.
+- 22:25 EST: 501db95.
   - Engine: gTrack -> gOk records each KO by a plain single-hit attack card that lands 3+ past the foe's remaining HP (GRADE.ok).
   - grade(): +2 points per +3/+4 KO and +4 per +5 or more, at most 6 a fight. A fight whose base grade is C gets nothing. The grade can rise one step at most. S still needs 70% of starting HP.
   - grade() also returns ok / okL / k0. gradeOkLine builds the line "Overkill +5 · rating +4 · A → S".
