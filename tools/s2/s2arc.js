@@ -77,14 +77,17 @@
   A.cueLog = function () { return (A._cueLog || []).slice(); };
   A.cueClear = function () { A._cueLog = []; };
 
-  /* pack 'hh' = handheld picks (start 3, win 2, lose 2); pack 'arc' = cabinet (start 1, win 2, lose 2). */
+  /* pack 'hh' = handheld picks (ping = boot, start 3, win 2, lose 2); pack 'arc' = cabinet (start 1, win 2, lose 2). */
   A.cue = function (pack, kind, when) {
     var c = actx(); if (!c) { logCue('cue:' + pack + ':' + kind + ':nactx'); return false; }
     if (!sfxOn()) { logCue('cue:' + pack + ':' + kind + ':mute'); return false; }
     var t = when != null ? when : (c.state === 'running' ? c.currentTime : 0);
     t += 0.02;
     try { if (c.state !== 'running' && c.resume) c.resume(); } catch (eR) {}
-    if (pack === 'hh' && kind === 'start') {
+    if (pack === 'hh' && kind === 'ping') { /* sun1-kboy: the boot ping as the logo lands (two short square notes, like the real handheld) */
+      cueTone(midi(84), t, 0.09, 'square', 0.09);
+      cueTone(midi(96), t + 0.08, 0.62, 'square', 0.085);
+    } else if (pack === 'hh' && kind === 'start') {
       cueNoise(t, 0.09, 0.16, 1800);
       cueTone(0, t + 0.06, 0.38, 'square', 0.1, [midi(55), midi(78)]);
       [55, 59, 62, 67].forEach(function (p) { cueTone(midi(p), t + 0.42, 0.9, 'square', 0.08); });

@@ -315,17 +315,20 @@
    * btn = A / B hit radius, ex = the dead margin around them, dead = walk dead zone, jump = swipe-up distance (the arcade's 32 px rule), trail = how far the base lets the thumb stray */
   var HHC = { top: SY, btn: 44, ex: 58, dead: 12, jump: 32, trail: 40, A: [334, 696], B: [258, 740], DP: [88, 724], padR: 80 };
   function hhZone(x, y) { var da = Math.hypot(x - HHC.A[0], y - HHC.A[1]), db = Math.hypot(x - HHC.B[0], y - HHC.B[1]);
-    if (da < HHC.btn) return 'a'; if (db < HHC.btn) return 'sp'; if (da < HHC.ex || db < HHC.ex) return 'margin'; if (y < HHC.top) return 'none';
+    if (da < HHC.btn) return 'a'; if (db < HHC.btn) return 'sp'; if (Math.abs(x - HHK.ST[0]) < HHK.stR[0] && Math.abs(y - HHK.ST[1]) < HHK.stR[1]) return 'start'; if (Math.abs(x - HHK.SE[0]) < HHK.stR[0] && Math.abs(y - HHK.SE[1]) < HHK.stR[1]) return 'select'; /* sun1-kboy */
+    if (da < HHC.ex || db < HHC.ex) return 'margin'; if (y < HHC.top) return 'none';
     if (Math.abs(x - HHC.DP[0]) < HHC.padR && Math.abs(y - HHC.DP[1]) < HHC.padR) return 'pad'; return 'stk'; }
   function hhPaint(p) { var K = HHA().K, rr = K.rr, txt = K.txt;
-    p.fillStyle = '#10141c'; p.fillRect(-80, -20, 560, 900);
+    /* sun1-kboy: no backdrop fill here (#j6hh's own background is the same #10141c), so the console can lower over the world on Shut off */
     var bg = p.createLinearGradient(0, 0, 0, 844); bg.addColorStop(0, '#ece6d6'); bg.addColorStop(1, '#d6cdb6'); rr(p, 3, 4, 384, 836, [18, 18, 70, 18], bg, 3, '#1b2a3c');
     p.fillStyle = 'rgba(0,0,0,.07)'; p.fillRect(8, 30, 374, 2); p.fillRect(8, 36, 374, 1);
+    /* sun1-kboy: the OFF / ON slide switch slot on the top edge (the knob is drawn live in present) */
+    rr(p, 20, 10, 66, 18, 8, '#bdb39c', 1.5, 'rgba(27,42,60,.55)'); p.fillStyle = 'rgba(0,0,0,.18)'; p.fillRect(26, 12, 54, 2);
     rr(p, 6, 44, 378, 548, [10, 10, 40, 10], '#4a5262', 2, '#1b2a3c');
     p.fillStyle = '#7a3a5a'; p.fillRect(22, 54, 120, 2); p.fillStyle = '#2a3a6a'; p.fillRect(22, 58, 120, 2); p.fillStyle = '#7a3a5a'; p.fillRect(248, 54, 120, 2); p.fillStyle = '#2a3a6a'; p.fillRect(248, 58, 120, 2);
     txt(p, 'DOT MATRIX WITH STEREO SOUND', 195, 58, 8, '#b8c0d0', 'center', 800);
     rr(p, SX - 3, SY - 3, SW + 6, SH + 6, 4, '#306230', 0);
-    p.beginPath(); p.arc(22, 586, 4, 0, 7); p.fillStyle = '#ff3a4a'; p.fill(); txt(p, 'BATTERY', 32, 586, 7, '#b8c0d0', 'left', 800);
+    p.beginPath(); p.arc(22, 586, 4, 0, 7); p.fillStyle = '#5a2630'; p.fill(); /* sun1-kboy: LED off until the switch (lit in present) */ txt(p, 'BATTERY', 32, 586, 7, '#b8c0d0', 'left', 800);
     p.font = 'italic 900 22px Georgia,serif'; p.textAlign = 'left'; p.textBaseline = 'middle'; p.fillStyle = '#1b2a3c'; p.fillText('Kitsune', 22, 622); p.font = '900 22px system-ui,sans-serif'; p.fillStyle = '#1f7a72'; p.fillText('BOY', 110, 622); txt(p, '\u2122', 158, 614, 9, '#1b2a3c');
     /* D-pad */
     var dx = 88, dy = 724; p.fillStyle = 'rgba(0,0,0,.12)'; p.beginPath(); p.arc(dx, dy, 62, 0, 7); p.fill();
@@ -349,29 +352,59 @@
     return null; }
   function hhUnfreeze(hid) { (hid || []).forEach(function (p) { try { p[0].style.visibility = p[1]; } catch (e) {} }); }
   /* hhPlay(o): o = { foe, foeSt, me, title, ch (challenger id or ''), dbl, onEnd(won, quit) } */
+  /* sun1-kboy (Erik t997u, all nine approved): using the Kitsune BOY like a real handheld.
+   * Shut off = the painted OFF/ON slide switch on the top edge (hit area >= 44 px). No sound: the music cuts, the LCD fades to unlit, the LED goes dark, then the
+   * console lowers. A confirm only when a bet would be forfeited; Esc takes the same path. START pauses (Resume / Shut off) and is no longer part of the stick;
+   * SELECT shows the controls. Result: A = Again, B = Done. Again keeps the console on (no reboot, straight to VS). Boot: the switch lights the LED, the LCD
+   * fades in from unlit, the logo (the shell's lettering) drops and the ping plays when it lands (~1.6 s, a tap skips). Buttons press in, no click.
+   * A small-speaker filter sits on the music only while the console is open. Desktop shows keyboard hints. Everything runs inside the overlay's own rAF. */
+  var HHK = { sw: 0.1, lit: 0.35, land: 1.1, boot: 1.6, skip: 0.12, off: 0.4, lower: 0.35, knob: 0.12, unlit: '#868f69', ST: [230, 806], SE: [160, 806], stR: [30, 24] };
+  var HH_WARM = null; /* Again: the console stays on and is handed to the next match */
+  function hhDesk() { try { return !!(root.matchMedia && root.matchMedia('(hover: hover) and (pointer: fine)').matches); } catch (e) { return false; } }
+  /* small speaker: highpass + presence peak + lowpass between the music bus and its usual output, only while the console is open */
+  var HH_SPK = null;
+  function hhSpkOut(st) { return st.hi && st.hf && st.hf.mus ? st.hf.mus[0] : st.master; }
+  function hhSpeaker(on) { try { var AU0 = root.AUDIO, st = AU0 && AU0.st, c = st && st.ctx; if (!c || !st.mus) return false;
+      if (on) { if (HH_SPK && HH_SPK.c === c) return true; var hp = c.createBiquadFilter(), pk = c.createBiquadFilter(), lp = c.createBiquadFilter();
+        hp.type = 'highpass'; hp.frequency.value = 520; hp.Q.value = 0.8; pk.type = 'peaking'; pk.frequency.value = 1700; pk.gain.value = 5; pk.Q.value = 1.1; lp.type = 'lowpass'; lp.frequency.value = 3400; lp.Q.value = 0.9;
+        hp.connect(pk); pk.connect(lp); lp.connect(hhSpkOut(st)); st.mus.disconnect(); st.mus.connect(hp); HH_SPK = { c: c, n: [hp, pk, lp] }; hhEv('spk:on'); return true; }
+      if (!HH_SPK) return false; try { st.mus.disconnect(); } catch (e1) {} HH_SPK.n.forEach(function (n) { try { n.disconnect(); } catch (e2) {} }); HH_SPK = null; st.mus.connect(hhSpkOut(st)); hhEv('spk:off'); return true; } catch (e) { return false; } }
+  /* the boot logo in the shell's own lettering: italic serif "Kitsune" + bold "BOY", measured so the two words never touch */
+  function hhLogo(q, cx, y) { q.save(); q.textBaseline = 'middle'; q.textAlign = 'left'; var f1 = 'italic 900 36px Georgia,serif', f2 = '900 34px system-ui,sans-serif';
+    q.font = f1; var w1 = q.measureText('Kitsune').width; q.font = f2; var w2 = q.measureText('BOY').width, gap = 12, x = cx - (w1 + gap + w2) / 2;
+    q.font = f1; q.fillStyle = '#0f380f'; q.fillText('Kitsune', x, y); q.font = f2; q.fillStyle = '#306230'; q.fillText('BOY', x + w1 + gap, y);
+    q.font = '900 12px system-ui,sans-serif'; q.fillStyle = '#0f380f'; q.fillText('\u2122', x + w1 + gap + w2 + 2, y - 13); q.restore(); return { x: x, w1: w1, gap: gap, w2: w2 }; }
   function hhPlay(o) { var A = HHA(); if (!A || !A.GAMES || !A.GAMES.fighter) { toast('The handheld will not turn on.'); return false; }
+    var warm = HH_WARM && performance.now() - HH_WARM.t < 2000 ? HH_WARM : null; HH_WARM = null;
     if (HHP) HHP.kill(true);
-    var prev = { paused: W.paused, dlg: W.dlg }, h = hhS(), me = o.me || h.sel, mb = hhBoost(hhStars(me)), eb = hhBoost(o.foeSt || 1);
-    var mid = 0, t = 0, st = 'boot', stT = 0, done = false, res = null, last = performance.now(), raf = 0;
+    var desk = hhDesk(), prev = warm ? warm.prev : { paused: W.paused, dlg: W.dlg }, h = hhS(), me = o.me || h.sel, mb = hhBoost(hhStars(me)), eb = hhBoost(o.foeSt || 1);
+    var mid = 0, t = 0, st = warm ? 'intro' : 'boot', stT = 0, done = false, res = null, last = performance.now(), raf = 0;
+    var fought = false, led = !!warm, knob = warm ? 1 : 0, pinged = !!warm, offT = -1, offRes = false, lastFr = null, panel = null, pkind = '', pback = 'play', pv = {}, logo = null;
     var CHK = o.ch && HH_CH[o.ch], cfg = { look: o.ch && root.FFF_CHAL ? root.FFF_CHAL.look(o.ch) : null, foeName: CHK ? CHK.n : '', foeWhere: CHK && root.FFF_CHAL && root.FFF_CHAL.where ? root.FFF_CHAL.where(o.ch) : '', foePt: CHK && typeof dlgPtUrl === 'function' ? dlgPtUrl(CHK.npc) : '', me: me, foe: o.foe, pst: hhStars(me), est: o.foeSt || 1, lv: Math.max(0, ((o.foeSt || 1) - 1) * 1.6), pk: mb.k, ph: mb.h, ps: mb.s, ek: eb.k, eh: eb.h, es: eb.s, dbl: o.dbl || '', rw: o.rw || '', ai: o.ai || '', title: o.title || 'VS CPU',
       on: function (k) { if (k === 'super' && o.ch && !mid) midSay('super'); } };
     var C = Object.create(A.CABS.fighter); C.hh = cfg;
     var G = A.GAMES.fighter(A.K, C); G.in = G.in || {};
-    var el = document.createElement('div'); el.id = 'j6hh'; (document.body || document.documentElement).appendChild(el);
-    var hid = hhFreeze(true); W.paused = true; W.dlg = true; W.path = []; if (W.ryo) W.ryo.v = 0;
-    try { if (root.AUDIO && root.AUDIO.music) root.AUDIO.music(null); } catch (e1) {} try { var ac = A.actx && A.actx(); if (ac && ac.state !== 'running' && ac.resume) ac.resume(); } catch (e2) {}
-    try { if (A.cue) A.cue('hh', 'start'); } catch (eS) {} hhEv('sfx:start');
+    var el = document.createElement('div'); el.id = 'j6hh'; if (desk) el.className = 'desk'; (document.body || document.documentElement).appendChild(el);
+    var hid = warm ? warm.hid : hhFreeze(true); W.paused = true; W.dlg = true; W.path = []; if (W.ryo) W.ryo.v = 0;
+    if (!warm) { try { if (root.AUDIO && root.AUDIO.music) root.AUDIO.music(null); } catch (e1) {} }
+    try { var ac = A.actx && A.actx(); if (ac && ac.state !== 'running' && ac.resume) ac.resume(); } catch (e2) {}
+    hhSpeaker(true); hhEv(warm ? 'warm' : 'switch:on');
     var cv = document.createElement('canvas'), W0 = el.clientWidth || innerWidth, H0 = el.clientHeight || innerHeight; cv.width = Math.round(W0); cv.height = Math.round(H0); el.appendChild(cv);
     var g = cv.getContext('2d'); g.imageSmoothingEnabled = false; var s = Math.min(W0 / 390, H0 / 844), ox = (W0 - 390 * s) / 2, oy = (H0 - 844 * s) / 2;
-    var plate = document.createElement('canvas'); plate.width = cv.width; plate.height = cv.height; var pq = plate.getContext('2d'); pq.setTransform(s, 0, 0, s, ox, oy); hhPaint(pq);
+    var plate = warm && warm.plate && warm.plate.width === cv.width && warm.plate.height === cv.height ? warm.plate : null;
+    if (!plate) { plate = document.createElement('canvas'); plate.width = cv.width; plate.height = cv.height; var pq = plate.getContext('2d'); pq.setTransform(s, 0, 0, s, ox, oy); hhPaint(pq); }
     /* v6568-hhsp: still plate + 1x LCD in the DOM; scene and fighters draw straight onto it (no lo copy, no 2x canvas). */
     var scr = document.createElement('canvas'); scr.width = SW; scr.height = SH;
     var sg = scr.getContext('2d', { alpha: false }); sg.imageSmoothingEnabled = false;
     scr.style.cssText = 'position:absolute;left:' + (ox + SX * s) + 'px;top:' + (oy + SY * s) + 'px;width:' + (SW * s) + 'px;height:' + (SH * s) + 'px;pointer-events:none;image-rendering:pixelated';
     el.appendChild(scr);
     g.drawImage(plate, 0, 0);
-    var lv = document.createElement('button'); lv.type = 'button'; lv.className = 'hhx'; lv.textContent = 'Leave'; el.appendChild(lv); var wgr = o.wager | 0;
-    lv.addEventListener('click', function (e) { e.stopPropagation(); if (st === 'result') { finish(); return; } kill(true); });
+    /* the Shut off switch: painted slot + knob on the top edge; this transparent button over it (and its printed label) is the hit area */
+    var wgr = o.wager | 0, lv = document.createElement('button'); lv.type = 'button'; lv.className = 'hhx'; lv.setAttribute('aria-label', 'Shut off');
+    lv.innerHTML = '<span>Shut off</span>' + (desk ? '<kbd>Esc</kbd>' : '');
+    lv.style.cssText = 'left:' + (ox + 8 * s) + 'px;top:' + oy + 'px;width:' + Math.max(120, 196 * s) + 'px;height:' + Math.max(44, 46 * s) + 'px;padding-left:' + (90 * s) + 'px';
+    el.appendChild(lv);
+    lv.addEventListener('click', function (e) { e.stopPropagation(); shutOff('switch'); });
     var bx = document.createElement('div'); bx.className = 'hhmid'; bx.style.cssText = 'left:' + (ox + (SX + 8) * s) + 'px;top:' + (oy + (SY + 64) * s) + 'px;width:' + ((SW - 16) * s) + 'px'; el.appendChild(bx);
     var rb = null;
     function midSay(kind) { if (mid || !o.ch) return; mid = 1; var ex = hhMidLines(kind); if (!ex || !ex.length) return; hhEv('mid:' + kind); var i = 0;
@@ -390,63 +423,141 @@
       if (P.up && y > P.fy + 6) P.up = 0;
       if (st === 'play' && !P.up && -dy > HHC.jump && -dy > Math.abs(dx) * 0.8) { P.up = 1; P.fy = y; P.ay = y; jump(I.l ? -30 : I.r ? 30 : 0); } }
     function dirPtr() { for (var k in ptr) if (ptr[k].k === 'pad' || ptr[k].k === 'stk') return k; return null; }
+    /* held fighter buttons let go when the game stops listening (pause, controls, confirm, result) */
+    function dropHeld() { padOff(); ['a', 'sp'].forEach(function (b) { if (G.in[b]) { G.in[b] = false; try { if (G.release) G.release(b); } catch (e) {} } }); for (var k in ptr) if (ptr[k].k === 'btn') ptr[k].vis = 1; else if (ptr[k].k !== 'sys') delete ptr[k]; }
+    function startMatch() { if (st !== 'boot') return; led = true; knob = 1; G.start(); go('intro'); try { if (A.fgMus) A.fgMus(me); } catch (eM) {} }
+    function skipBoot() { if (st !== 'boot' || stT < HHK.skip) return; hhEv('boot:skip'); startMatch(); }
+    function resA() { if (st !== 'result') return; if (o.again) finish(true); else finish(); }
+    function sysPress(z) { hhEv('btn:' + z);
+      if (st === 'boot') { skipBoot(); return; }
+      if (z === 'start') { if (st === 'play' || st === 'intro') openPanel('pause'); else if (st === 'pause' || st === 'help') closePanel(); else if (st === 'result') resA(); return; }
+      if (z === 'select') { if (st === 'play' || st === 'intro' || st === 'pause') openPanel('help'); else if (st === 'help') closePanel(); } }
+    function fightBtn(k, dn) { /* A / B in every state; in play they drive the fighter */
+      if (!dn) return;
+      if (st === 'boot') { skipBoot(); return; }
+      if (st === 'intro') { if (stT > 0.8) go('play'); return; }
+      if (st === 'result') { if (k === 'a') resA(); else finish(); return; }
+      if (st === 'pause' || st === 'help' || st === 'confirm') { closePanel(); return; } }
     function down(e) { if (done) return; e.preventDefault(); var q = des(e), x = q[0], y = q[1];
-      if (st === 'intro') { if (stT > 0.8) go('play'); return; } if (st === 'boot') return; if (st === 'result') return;
+      if (st === 'off') return;
       var z = hhZone(x, y);
-      if (z === 'a' || z === 'sp') { var k = z === 'a' ? 'a' : 'sp'; ptr[e.pointerId] = { k: 'btn', b: k }; G.in[k] = true; if (G.press) G.press(k); return; }
+      if (z === 'start' || z === 'select') { ptr[e.pointerId] = { k: 'sys', b: z }; pv[z] = 1; sysPress(z); return; }
+      if (z === 'a' || z === 'sp') { var k = z === 'a' ? 'a' : 'sp'; pv[k] = 1;
+        if (st === 'play') { ptr[e.pointerId] = { k: 'btn', b: k }; G.in[k] = true; if (G.press) G.press(k); return; }
+        ptr[e.pointerId] = { k: 'btn', b: k, vis: 1 }; fightBtn(k, true); return; }
+      if (st === 'help') { closePanel(); return; }
+      if (st === 'boot') { skipBoot(); return; }
+      if (st === 'intro') { if (stT > 0.8) go('play'); return; } if (st !== 'play') return;
       if (z === 'pad' || z === 'stk') { var old = dirPtr(); if (old != null && !e.isPrimary) return; if (old != null) { delete ptr[old]; padOff(); }
         var P = ptr[e.pointerId] = z === 'pad' ? { k: 'pad', x0: x, y0: y } : { k: 'stk', ax: x, ay: y, fy: y }; try { cv.setPointerCapture(e.pointerId); } catch (eC) {} if (z === 'pad') padSet(P, x, y); } }
-    function move(e) { var P = ptr[e.pointerId]; if (!P || done) return; var q = des(e); if (P.k === 'pad') { padSet(P, q[0], q[1]); if (st === 'play' && !P.up && P.y0 - q[1] > HHC.jump && P.y0 - q[1] > Math.abs(q[0] - P.x0) * 0.8) { P.up = 1; jump(G.in.l ? -30 : G.in.r ? 30 : 0); } } else if (P.k === 'stk') stkSet(P, q[0], q[1]); }
-    function up(e) { var P = ptr[e.pointerId]; if (!P) return; delete ptr[e.pointerId]; if (P.k === 'pad' || P.k === 'stk') padOff(); else if (P.k === 'btn') { G.in[P.b] = false; if (G.release) G.release(P.b); } }
+    function move(e) { var P = ptr[e.pointerId]; if (!P || done || st !== 'play') return; var q = des(e); if (P.k === 'pad') { padSet(P, q[0], q[1]); if (!P.up && P.y0 - q[1] > HHC.jump && P.y0 - q[1] > Math.abs(q[0] - P.x0) * 0.8) { P.up = 1; jump(G.in.l ? -30 : G.in.r ? 30 : 0); } } else if (P.k === 'stk') stkSet(P, q[0], q[1]); }
+    function up(e) { var P = ptr[e.pointerId]; if (!P) return; delete ptr[e.pointerId]; if (P.k === 'pad' || P.k === 'stk') padOff(); else if (P.k === 'sys') pv[P.b] = 0; else if (P.k === 'btn') { pv[P.b] = 0; if (!P.vis) { G.in[P.b] = false; if (G.release) G.release(P.b); } } }
     cv.addEventListener('pointerdown', down); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-    var KD = { ArrowLeft: 'l', ArrowRight: 'r', a: 'l', d: 'r' }, KU = { ArrowUp: 1, w: 1, ' ': 1 }, KA = { z: 'a', j: 'a', x: 'sp', k: 'sp' }, held = {};
-    function key(e, dn) { if (done) return; var k = e.key; if (!(k in KD || k in KU || k in KA || k === 'Escape' || k === 'Enter')) return; e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-      if (k === 'Escape') { if (dn) { if (st === 'result') finish(); else kill(true); } return; }
-      if (st === 'intro') { if (dn && stT > 0.8) go('play'); return; } if (st === 'result') { if (dn && k === 'Enter') finish(); return; } if (st !== 'play') return;
+    var KD = { ArrowLeft: 'l', ArrowRight: 'r', a: 'l', d: 'r' }, KU = { ArrowUp: 1, w: 1, ' ': 1 }, KA = { z: 'a', j: 'a', x: 'sp', k: 'sp' }, KS = { Enter: 'start', Shift: 'select' }, held = {};
+    function key(e, dn) { if (done) return; var k = e.key; if (!(k in KD || k in KU || k in KA || k in KS || k === 'Escape')) return; e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      if (k === 'Escape') { if (dn && !held[k]) shutOff('esc'); held[k] = dn; return; }
+      if (st === 'off') return;
+      if (KS[k]) { var z = KS[k]; pv[z] = dn ? 1 : 0; if (dn && !held[k]) sysPress(z); held[k] = dn; return; }
+      if (KA[k] && st !== 'play') { var b0 = KA[k]; pv[b0] = dn ? 1 : 0; if (dn && !held[k]) fightBtn(b0, true); held[k] = dn; return; }
+      if (st === 'boot') { if (dn) skipBoot(); return; }
+      if (st === 'intro') { if (dn && stT > 0.8) go('play'); return; }
+      if (st === 'help') { if (dn) closePanel(); return; }
+      if (st !== 'play') return;
       if (KD[k]) { G.in[KD[k]] = dn; return; } if (KU[k]) { if (dn && !held[k]) jump(G.in.l ? -30 : G.in.r ? 30 : 0); held[k] = dn; return; }
-      if (KA[k]) { var b = KA[k]; if (dn && !held[k]) { G.in[b] = true; if (G.press) G.press(b); } else if (!dn && held[k]) { G.in[b] = false; if (G.release) G.release(b); } held[k] = dn; } }
-    function kd(e) { key(e, true); } function ku(e) { key(e, false); }
-    function go(k) { st = k; stT = 0; hhEv('st:' + k); if (wgr) lv.textContent = k === 'play' ? 'Forfeit \u00a5' + wgr : 'Leave'; }
+      if (KA[k]) { var b = KA[k]; pv[b] = dn ? 1 : 0; if (dn && !held[k]) { G.in[b] = true; if (G.press) G.press(b); } else if (!dn && held[k]) { G.in[b] = false; if (G.release) G.release(b); } held[k] = dn; } }
+    function go(k) { st = k; stT = 0; if (k === 'play') fought = true; hhEv('st:' + k); }
+    /* ---- pause / controls / confirm: one green panel on the LCD; the game stops stepping and the frame holds ---- */
+    var HELP = desk ? [['\u2190 \u2192', 'Walk'], ['\u2191 / W / Space', 'Jump'], ['Z / J', 'A \u00b7 Attack (tap for a 3-hit combo)'], ['X / K', 'B \u00b7 Special (hold to charge, SUPER when it glows)'], ['Enter', 'START \u00b7 Pause'], ['Shift', 'SELECT \u00b7 Controls'], ['Esc', 'Shut off']]
+      : [['\u25c0 \u25b6', 'Drag left / right to walk'], ['\u25b2', 'Swipe up to jump'], ['A', 'Attack (tap for a 3-hit combo)'], ['B', 'Special (hold to charge, SUPER when it glows)'], ['START', 'Pause'], ['SELECT', 'Controls'], ['OFF\u00b7ON', 'Shut off']];
+    function panelBtn(txt, hot, fn) { var b = document.createElement('button'); b.type = 'button'; if (hot) b.className = 'pri'; b.innerHTML = txt; b.addEventListener('click', function (e) { e.stopPropagation(); fn(); }); return b; }
+    function openPanel(kind) { if (done || st === 'off') return; if (panel) { panel.remove(); panel = null; } else pback = st; dropHeld(); st = kind; pkind = kind; stT = 0; hhEv('st:' + kind);
+      panel = document.createElement('div'); panel.className = 'hhpan ' + kind; panel.style.cssText = 'left:' + (ox + (SX + 16) * s) + 'px;width:' + ((SW - 32) * s) + 'px;top:' + (oy + (SY + (kind === 'help' ? 40 : 120)) * s) + 'px';
+      if (kind === 'help') { panel.innerHTML = '<b>CONTROLS</b><ul>' + HELP.map(function (r) { return '<li><kbd>' + r[0] + '</kbd><span>' + r[1] + '</span></li>'; }).join('') + '</ul><small>' + (desk ? 'Shift or any key to go back' : 'Tap anywhere to go back') + '</small>'; panel.addEventListener('click', function (e) { e.stopPropagation(); closePanel(); }); }
+      else { var row = document.createElement('div'); row.className = 'row';
+        panel.innerHTML = kind === 'pause' ? '<b>PAUSED</b>' : '<b>SHUT OFF?</b><p>The match is on. You forfeit \u00a5' + wgr + '.</p>';
+        if (kind === 'pause') { row.appendChild(panelBtn('<i>A</i>Resume', 1, function () { closePanel(); })); row.appendChild(panelBtn('Shut off', 0, function () { shutOff('pause'); })); }
+        else { row.appendChild(panelBtn('<i>A</i>Keep playing', 1, function () { closePanel(); })); row.appendChild(panelBtn('Shut off \u00b7 \u2212\u00a5' + wgr, 0, function () { powerDown(); })); }
+        panel.appendChild(row); }
+      el.appendChild(panel); sg.setTransform(1, 0, 0, 1, 0, 0); sg.fillStyle = 'rgba(15,56,15,.55)'; sg.fillRect(0, 0, SW, SH); present(); }
+    function closePanel(silent) { if (!panel) return; panel.remove(); panel = null; pkind = ''; if (silent) return; var b = pback === 'intro' ? 'intro' : pback === 'result' ? 'result' : 'play'; st = b; stT = b === 'intro' ? 0.9 : 0; hhEv('st:' + b); last = performance.now(); }
+    /* ---- Shut off ---- */
+    function shutOff(src) { if (done || st === 'off') return; hhEv('shut:' + (src || 'switch'));
+      if (wgr && fought && !res && st !== 'confirm') { openPanel('confirm'); return; }
+      powerDown(); }
+    function powerDown() { if (done || st === 'off') return; var pst = st === 'pause' || st === 'help' || st === 'confirm' ? pback : st; closePanel(true); dropHeld();
+      offRes = pst === 'result'; st = 'off'; stT = 0; offT = 0; led = false; hhEv('st:off'); hhEv('switch:off');
+      try { if (A.fgMusOff) A.fgMusOff(); if (root.AUDIO && root.AUDIO.music) root.AUDIO.music(null); } catch (eO) {}
+      bx.classList.remove('on'); if (rb) rb.style.display = 'none'; lv.disabled = true;
+      lastFr = document.createElement('canvas'); lastFr.width = SW; lastFr.height = SH; lastFr.getContext('2d').drawImage(scr, 0, 0); }
     function tick(ts) { if (done) return; var dt = Math.min(0.05, Math.max(0, (ts - last) / 1000)); last = ts; t += dt; stT += dt;
-      if (st === 'boot' && stT > 1.1) { G.start(); go('intro'); try { if (A.fgMus) A.fgMus(me); } catch (eM) {} }
+      if (st === 'off') { offT += dt; knob = Math.max(0, 1 - offT / HHK.knob);
+        if (offT >= HHK.off && !el.classList.contains('lower')) { el.classList.add('lower'); hhUnfreeze(hid); hid = null; hhEv('lower'); }
+        if (offT >= HHK.off + HHK.lower) { if (offRes) finish(); else kill(true); return; }
+        draw(); raf = requestAnimationFrame(tick); return; }
+      if (st === 'boot') { knob = Math.min(1, stT / HHK.sw); if (stT >= HHK.sw) led = true;
+        if (!pinged && stT >= HHK.land) { pinged = true; try { if (A.cue) A.cue('hh', 'ping'); } catch (eS) {} hhEv('sfx:ping'); }
+        if (stT >= HHK.boot) startMatch(); }
       if (st === 'intro' && stT > 2.6) go('play');
       if (st === 'play') { var r = G.step(dt); if (o.ch && !mid) { try { var pe = G._pe(), P = pe && pe[0]; if (P && P.hp > 0 && P.hp / P.max < 0.3 && G.phase() === 'fight') midSay('low'); } catch (eP) {} }
         if (r === 'clear' || r === 'win') end(true); else if (r === 'dead') end(false); }
+      if (st === 'pause' || st === 'help' || st === 'confirm') { present(); raf = requestAnimationFrame(tick); return; } /* the frame holds; only the buttons redraw */
       draw(); raf = requestAnimationFrame(tick); }
     function draw() { var K = A.K; sg.setTransform(1, 0, 0, 1, 0, 0);
-      if (st === 'boot') { sg.fillStyle = '#9bbc0f'; sg.fillRect(0, 0, SW, SH); var y = Math.min(200, -40 + stT * 300); K.txt(sg, 'Kitsune', SW / 2 - 20, y, 34, '#0f380f', 'center', 900); K.txt(sg, 'BOY', SW / 2 + 74, y, 30, '#306230', 'center', 900); if (stT > 0.75) K.txt(sg, '\u00ae KITSUNE SOFT', SW / 2, 240, 12, '#306230', 'center', 800); }
+      if (st === 'off') { if (lastFr && offT <= HHK.off + 0.06) { var f = Math.min(1, offT / HHK.off); sg.drawImage(lastFr, 0, 0); sg.globalAlpha = f; sg.fillStyle = HHK.unlit; sg.fillRect(0, 0, SW, SH); sg.globalAlpha = 1; } }
+      else if (st === 'boot') { var lit = Math.max(0, Math.min(1, (stT - HHK.sw) / (HHK.lit - HHK.sw))); sg.fillStyle = HHK.unlit; sg.fillRect(0, 0, SW, SH);
+        if (lit > 0) { sg.globalAlpha = lit; sg.fillStyle = '#9bbc0f'; sg.fillRect(0, 0, SW, SH); var k = Math.max(0, Math.min(1, (stT - HHK.lit) / (HHK.land - HHK.lit))); logo = hhLogo(sg, SW / 2, -40 + k * 240); sg.globalAlpha = 1;
+          if (stT >= HHK.land) K.txt(sg, '\u00ae KITSUNE SOFT', SW / 2, 240, 12, '#306230', 'center', 800); } }
       else { if (st === 'intro' && G.introDraw) { G.draw(sg, t); G.introDraw(sg, stT); } else G.draw(sg, t);
-        if (st === 'intro') { K.txt(sg, 'DRAG LEFT / RIGHT TO WALK', SW / 2, SH - 44, 11, '#fff', 'center', 800); K.txt(sg, 'SWIPE UP TO JUMP \u00b7 A ATTACK \u00b7 B SPECIAL', SW / 2, SH - 26, 11, '#fff', 'center', 800); }
+        if (st === 'intro') { if (desk) { K.txt(sg, '\u2190 \u2192 WALK \u00b7 \u2191 JUMP \u00b7 Z ATTACK \u00b7 X SPECIAL', SW / 2, SH - 44, 11, '#fff', 'center', 800); K.txt(sg, 'ENTER PAUSE \u00b7 SHIFT CONTROLS \u00b7 ESC SHUT OFF', SW / 2, SH - 26, 11, '#fff', 'center', 800); }
+          else { K.txt(sg, 'DRAG LEFT / RIGHT TO WALK', SW / 2, SH - 44, 11, '#fff', 'center', 800); K.txt(sg, 'SWIPE UP TO JUMP \u00b7 A ATTACK \u00b7 B SPECIAL', SW / 2, SH - 26, 11, '#fff', 'center', 800); } }
         if (st === 'result' && res) { sg.fillStyle = 'rgba(0,0,0,.5)'; sg.fillRect(0, 0, SW, SH); K.otxt(sg, res.won ? 'YOU WIN!' : 'YOU LOSE', SW / 2, 150, 38, res.won ? '#ffd860' : '#ff5a6a');
           (res.lines || []).forEach(function (l, i) { K.txt(sg, l, SW / 2, 214 + i * 30, 15, '#fff', 'center', 800); }); }
         hhGreen(sg, SW, SH); }
       present(); }
     function present() {
-      /* plate is painted once; restore the live button / D-pad rects, then the lights. The 1x LCD is a DOM canvas. */
+      /* plate is painted once; restore the live rects (buttons, D-pad, START / SELECT, LED, switch), then the lights and pressed buttons. The 1x LCD is a DOM canvas. */
       g.setTransform(1, 0, 0, 1, 0, 0);
-      function rest(x, y, w, h) { g.drawImage(plate, x, y, w, h, x, y, w, h); }
-      rest(ox + 334 * s - 44, oy + 696 * s - 44, 88, 88);
-      rest(ox + 258 * s - 50, oy + 740 * s - 50, 100, 100);
-      rest(ox + 88 * s - 74, oy + 724 * s - 74, 148, 148);
-      if (st === 'play') { var pr = G.in; hl(BT.a, pr.a); hl(BT.sp, pr.sp); litPad(); var gl = G.panel && G.panel.btns && G.panel.btns[1] && G.panel.btns[1].glow && G.panel.btns[1].glow(); if (gl) { g.save(); g.globalAlpha = 0.45 + 0.35 * Math.sin(t * 8); g.strokeStyle = '#9bfa6a'; g.lineWidth = 4 * s; g.beginPath(); g.arc(ox + BT.sp[0] * s, oy + BT.sp[1] * s, 37 * s, 0, 7); g.stroke(); g.restore(); } } }
+      function rest(x, y, w, h) { var X = ox + x * s, Y = oy + y * s, Wd = w * s, Hd = h * s; g.clearRect(X, Y, Wd, Hd); g.drawImage(plate, X, Y, Wd, Hd, X, Y, Wd, Hd); }
+      rest(288, 650, 92, 92); rest(206, 688, 104, 104); rest(14, 650, 148, 148); rest(126, 788, 138, 34); rest(14, 578, 16, 16); rest(18, 8, 74, 22);
+      var pr = G.in || {}, play = st === 'play';
+      press(BT.a, pv.a || (play && pr.a), 'A'); press(BT.sp, pv.sp || (play && pr.sp), 'B');
+      pill(HHK.SE, pv.select); pill(HHK.ST, pv.start);
+      if (play) { litPad(); var gl = G.panel && G.panel.btns && G.panel.btns[1] && G.panel.btns[1].glow && G.panel.btns[1].glow(); if (gl) { g.save(); g.globalAlpha = 0.45 + 0.35 * Math.sin(t * 8); g.strokeStyle = '#9bfa6a'; g.lineWidth = 4 * s; g.beginPath(); g.arc(ox + BT.sp[0] * s, oy + (BT.sp[1] + (pv.sp || pr.sp ? 2 : 0)) * s, 37 * s, 0, 7); g.stroke(); g.restore(); } }
+      g.save(); g.translate(ox, oy); g.scale(s, s);
+      if (led) { g.fillStyle = 'rgba(255,58,74,.35)'; g.beginPath(); g.arc(22, 586, 7, 0, 7); g.fill(); g.fillStyle = '#ff3a4a'; g.beginPath(); g.arc(22, 586, 4, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.arc(20.8, 584.8, 1.2, 0, 7); g.fill(); }
+      A.K.rr(g, 24 + knob * 38, 13, 24, 12, 5, '#8a8f9a', 1.5, '#1b2a3c'); g.fillStyle = 'rgba(27,42,60,.45)'; for (var i = 0; i < 3; i++) g.fillRect(31 + knob * 38 + i * 4, 15.5, 1.5, 7);
+      g.restore(); }
+    /* pressed buttons sink 2 px into the shell (no click sound): cover the resting cap, then the cap lower and darker over a shorter shadow */
+    function press(b, on, L) { if (!on) return; g.save(); g.translate(ox, oy); g.scale(s, s); g.fillStyle = '#c9c1ad'; g.beginPath(); g.arc(b[0], b[1] + 1, 32.5, 0, 7); g.fill();
+      g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.arc(b[0], b[1] + 3, 31, 0, 7); g.fill(); g.fillStyle = '#8c2a40'; g.beginPath(); g.arc(b[0], b[1] + 2, 31, 0, 7); g.fill(); g.lineWidth = 2; g.strokeStyle = '#1b2a3c'; g.stroke();
+      A.K.txt(g, L, b[0], b[1] + 3, 18, '#e6d6da'); g.restore(); }
+    function pill(b, on) { if (!on) return; g.save(); g.translate(ox + b[0] * s, oy + (b[1] + 1.5) * s); g.scale(s, s); g.rotate(-0.42); A.K.rr(g, -22, -8, 44, 16, 8, '#d6cdb6', 0); A.K.rr(g, -20, -6, 40, 12, 6, '#6c717c', 1.5, '#1b2a3c'); g.restore(); }
     /* v6567-hh: the painted D-pad lights the arm that is active (walk left / right, jump flashes the up arm); drawn only inside the existing frame, no new loop */
     function litPad() { var I = G.in, ju = t - jumpT < 0.22; if (!I.l && !I.r && !ju) return; var K = A.K, X = DP[0], Y = DP[1]; g.save(); g.translate(ox, oy); g.scale(s, s);
       function arm(on, x, y, w, h, tx, ty, d) { if (!on) return; K.rr(g, x, y, w, h, 6, '#1f7a72', 0); g.fillStyle = '#e0f8d0'; g.beginPath(); var r = 7;
         if (d === 0) { g.moveTo(tx, ty - r); g.lineTo(tx - r, ty + r * 0.6); g.lineTo(tx + r, ty + r * 0.6); } else if (d === 2) { g.moveTo(tx - r, ty); g.lineTo(tx + r * 0.6, ty - r); g.lineTo(tx + r * 0.6, ty + r); } else { g.moveTo(tx + r, ty); g.lineTo(tx - r * 0.6, ty - r); g.lineTo(tx - r * 0.6, ty + r); } g.closePath(); g.fill(); }
       arm(I.l, X - 56, Y - 19, 37, 38, X - 40, Y, 2); arm(I.r, X + 19, Y - 19, 37, 38, X + 40, Y, 3); arm(ju, X - 19, Y - 56, 38, 37, X, Y - 40, 0); g.restore(); }
-    function hl(b, on) { if (!on) return; g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.arc(ox + b[0] * s, oy + b[1] * s, 31 * s, 0, 7); g.fill(); }
-    function end(won) { if (res) return; res = { won: won, lines: [] }; try { if (A.fgMusOff) A.fgMusOff(); if (A.cue) A.cue('hh', won ? 'win' : 'lose'); } catch (eS) {} hhEv('sfx:' + (won ? 'win' : 'lose')); try { if (o.onResult) res.lines = o.onResult(won) || []; } catch (eR) { hhEv('err:res:' + (eR && eR.message)); } go('result'); bx.classList.remove('on');
+    function end(won) { if (res || st === 'off') return; res = { won: won, lines: [] }; if (panel) closePanel(true); dropHeld(); try { if (A.fgMusOff) A.fgMusOff(); if (A.cue) A.cue('hh', won ? 'win' : 'lose'); } catch (eS) {} hhEv('sfx:' + (won ? 'win' : 'lose')); try { if (o.onResult) res.lines = o.onResult(won) || []; } catch (eR) { hhEv('err:res:' + (eR && eR.message)); } go('result'); bx.classList.remove('on');
       rb = document.createElement('div'); rb.className = 'hhres'; rb.style.cssText = 'left:' + (ox + 40 * s) + 'px;width:' + (310 * s) + 'px;top:' + (oy + (SY + SH - 86) * s) + 'px';
-      var b1 = document.createElement('button'); b1.type = 'button'; b1.textContent = 'Done'; b1.addEventListener('click', function (e) { e.stopPropagation(); finish(); }); rb.appendChild(b1);
-      if (o.again) { var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'hot'; b2.textContent = 'Again'; b2.addEventListener('click', function (e) { e.stopPropagation(); finish(true); }); rb.appendChild(b2); }
+      /* B left, A right, like the buttons below */
+      var b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'hhb'; b1.innerHTML = (o.again ? '' : '<i>A</i>') + '<i>B</i>Done'; b1.addEventListener('click', function (e) { e.stopPropagation(); finish(); }); rb.appendChild(b1);
+      if (o.again) { var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'pri hha'; /* not .hot: a global .hot{…!important} paints it orange */ b2.innerHTML = '<i>A</i>Again'; b2.addEventListener('click', function (e) { e.stopPropagation(); finish(true); }); rb.appendChild(b2); }
       el.appendChild(rb); hhEv('end:' + (o.ch || 'cpu') + ':' + (won ? 'win' : 'loss')); }
-    function finish(again) { var r = res; kill(false); if (o.onEnd) o.onEnd(r ? r.won : false, false, again); }
-    function kill(quit) { if (done) return; var played = st === 'play'; done = true; cancelAnimationFrame(raf);
-      try { if (G.dispose) G.dispose(); } catch (eD) {} plate.width = plate.height = 0; scr.width = scr.height = 0; cv.width = cv.height = 0; if (el.parentNode) el.parentNode.removeChild(el); hhUnfreeze(hid);
-      W.paused = prev.paused; W.dlg = prev.dlg; if (W.ryo) W.ryo.v = 0; W.path = []; HHP = null; try { if (A.fgMusOff) A.fgMusOff(); } catch (eF) {} try { wMus(); } catch (eM) {} try { yenSync(); } catch (eY) {} hhEv('close:' + (quit ? 'quit' : 'done'));
+    function finish(again) { var r = res; if (again && o.again && !done) { HH_WARM = { t: performance.now(), hid: hid, prev: prev, plate: plate }; kill(false, true);
+        setTimeout(function () { if (HH_WARM && HH_WARM.hid === hid) hhWarmDrop(); }, 0); } else kill(false);
+      if (o.onEnd) o.onEnd(r ? r.won : false, false, again); }
+    function kill(quit, warmOut) { if (done) return; var played = fought && !res; done = true; cancelAnimationFrame(raf); if (panel) { panel.remove(); panel = null; }
+      try { if (G.dispose) G.dispose(); } catch (eD) {} if (!warmOut) plate.width = plate.height = 0; scr.width = scr.height = 0; cv.width = cv.height = 0; if (lastFr) lastFr.width = lastFr.height = 0; if (el.parentNode) el.parentNode.removeChild(el); HHP = null;
+      if (warmOut) { hhEv('close:warm'); return; }
+      hhUnfreeze(hid); hid = null; hhSpeaker(false);
+      W.paused = prev.paused; W.dlg = prev.dlg; if (W.ryo) W.ryo.v = 0; W.path = []; try { if (A.fgMusOff) A.fgMusOff(); } catch (eF) {} try { wMus(); } catch (eM) {} try { yenSync(); } catch (eY) {} hhEv('close:' + (quit ? 'quit' : 'done'));
       if (quit && o.onEnd) o.onEnd(false, true, false, played); }
-    HHP = { key: key, kill: kill, st: function () { return st; }, G: G, cfg: cfg, go: go, end: end, res: function () { return res; } };
-    hhEv('open:' + (o.ch || 'cpu') + ':' + me + ':' + o.foe); raf = requestAnimationFrame(tick); return true; }
+    HHP = { key: key, kill: kill, st: function () { return st; }, G: G, cfg: cfg, go: go, end: end, res: function () { return res; },
+      shut: shutOff, sys: sysPress, btn: fightBtn, panel: function () { return pkind; }, warm: !!warm, desk: desk,
+      power: function () { return { led: led, knob: knob, offT: offT, pinged: pinged, lower: el.classList.contains('lower'), logo: logo, spk: !!HH_SPK }; } };
+    hhEv('open:' + (o.ch || 'cpu') + ':' + me + ':' + o.foe); if (warm) { G.start(); go('intro'); try { if (A.fgMus) A.fgMus(me); } catch (eW) {} } raf = requestAnimationFrame(tick); return true; }
+  /* an Again hand-off nobody picked up: give the world back */
+  function hhWarmDrop() { var w = HH_WARM; HH_WARM = null; if (!w) return; hhUnfreeze(w.hid); hhSpeaker(false); try { w.plate.width = w.plate.height = 0; } catch (e) {} W.paused = w.prev.paused; W.dlg = w.prev.dlg; try { var A = HHA(); if (A && A.fgMusOff) A.fgMusOff(); } catch (e2) {} try { wMus(); } catch (e3) {} hhEv('warm:drop'); }
 
   /* ======================= challengers in the world ======================= */
   function hhSpawnable(id) { var C = HH_CH[id], h = hhS(); if (C.ch === 2) { if (!h.own) return false; try { return !!C.cond(); } catch (e) { return false; } }
@@ -662,6 +773,7 @@
   var hhTitle0 = phTitle; phTitle = function (tab) { return tab === 'hh' ? 'Handheld' : hhTitle0.apply(this, arguments); };
   var hhBody0 = phBody; phBody = function (tab) { return tab === 'hh' ? hhPane() : hhBody0.apply(this, arguments); };
   var hhClicks0 = phClicks; phClicks = function (o, tab) { hhClicks0.apply(this, arguments); if (tab !== 'hh') return;
+    o.querySelectorAll('[data-hh][role=button]').forEach(function (b) { b.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); } }; }); /* sun1-kboy: the mini screen */
     o.querySelectorAll('[data-hh]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); var a = b.dataset.hh; AU.play('ui_sel'); hhEv('menu:' + a + ':' + (b.dataset.v || ''));
       if (a === 'tab') { W.hhTab = b.dataset.v; pause('hh'); return; }
       if (a === 'cpu') { hhPractice(); return; }
@@ -674,7 +786,7 @@
   function hhPane() { var h = hhS(), tab = W.hhTab === 'riv' || W.hhTab === 'cht' ? W.hhTab : 'play', nb = hhRivN(hhChap()), nc = Object.keys(h.cheats).filter(function (k) { return h.cheats[k]; }).length;
     var x = '<div class="ph-tabs" role="tablist">' + [['play', 'Play', ''], ['riv', 'Rivals', nb], ['cht', 'Cheats', nc ? String(nc) : '']].map(function (t) { return '<button type="button" data-hh="tab" data-v="' + t[0] + '"' + (t[0] === tab ? ' class="on"' : '') + '>' + t[1] + (t[2] ? '<em>' + t[2] + '</em>' : '') + '</button>'; }).join('') + '</div>';
     if (tab === 'play') {
-      x += '<div class="hh-dev"><div class="hh-bez"><i class="led"></i><span class="bl">DOT MATRIX \u00b7 STEREO SOUND</span><div class="hh-lcd"><img class="hhfig" alt="" src="' + hhFigUrl(h.sel, 72, 118, 0.62, true) + '"><div class="hhside"><span class="logo">SH\u014cNEN<br>SHOWDOWN</span><span class="jp">\u5c11\u5e74\u5bfe\u6c7a</span><div class="mn"><div><i>\u25b6</i><span class="on">VS CPU</span></div><div><i></i>RIVALS ' + nb + '</div><div><i></i>CHEATS' + (h.cOn ? ' \u00b7 ON' : '') + '</div></div><span class="st">' + HH_FIG[h.sel].toUpperCase() + ' ' + hhStarTxt(hhStarV(h.sel)) + '</span></div></div></div><div class="hh-brand">Kitsune<i>BOY</i></div><div class="hh-ctl"><i class="hh-dpad"></i><div class="hh-ab"><i>B</i><i>A</i></div></div></div>';
+      x += '<div class="hh-dev"><div class="hh-bez"><i class="led"></i><span class="bl">DOT MATRIX \u00b7 STEREO SOUND</span><div class="hh-lcd go" data-hh="cpu" role="button" tabindex="0" aria-label="Play VS CPU"><img class="hhfig" alt="" src="' + hhFigUrl(h.sel, 72, 118, 0.62, true) + '"><div class="hhside"><span class="logo">SH\u014cNEN<br>SHOWDOWN</span><span class="jp">\u5c11\u5e74\u5bfe\u6c7a</span><div class="mn"><div><i>\u25b6</i><span class="on">VS CPU</span></div><div><i></i>RIVALS ' + nb + '</div><div><i></i>CHEATS' + (h.cOn ? ' \u00b7 ON' : '') + '</div></div><span class="st">' + HH_FIG[h.sel].toUpperCase() + ' ' + hhStarTxt(hhStarV(h.sel)) + '</span></div></div></div><div class="hh-brand">Kitsune<i>BOY</i></div><div class="hh-ctl"><i class="hh-dpad"></i><div class="hh-ab"><i>B</i><i>A</i></div></div></div>';
       x += '<button type="button" class="hh-go" data-hh="cpu"><span class="pl">\u25b6</span><span><b>VS CPU</b><small>Practice anytime \u00b7 no stars, no yen</small></span></button>';
       x += '<h3 class="hh3">Your fighters <small>pick one to bring</small></h3><div class="hh-fg">' + HH_FORDER.map(function (f) { var u = !!h.unl[f], src = HH_ORDER.filter(function (k) { return HH_CH[k].f === f && k !== 'yuto'; })[0], sub;
         if (u) sub = hhStars(f) >= HH_STAR_MAX ? 'max' : hhQ(f) + ' / 4 to \u2605' + (hhStars(f) + 1); else sub = 'Beat ' + (src === 'glitch' && hhFive() < 5 ? '???' : HH_CH[src] ? HH_CH[src].n.split(' ')[1] : '???');
@@ -746,6 +858,7 @@
   root.FFF_CHEATS.CHEATS = HH_CHEATS;
   root.FFF_CHEATS.hhCheatCard = hhCheatCard;
   root.FFF_CHEATS.cart = hhCart;
+  root.FFF_HH.KB = { K: HHK, desk: hhDesk, logo: hhLogo, spk: function () { return !!HH_SPK; }, warm: function () { return HH_WARM; } }; /* sun1-kboy (tests) */
 
   } catch (eHH) { try { console.warn('HH init', eHH); ev('world:hh:err:init:' + (eHH && eHH.message)); } catch (e2) {} }
 })();

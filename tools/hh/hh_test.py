@@ -317,14 +317,15 @@ async def main():
         yb = await J(pg, "SAVE.items|0"); r7 = await challenge(pg, 'rin', True)
         ok('no bet = today\u2019s behavior minus the free payout: yen and money unchanged, "NO BET"', (await J(pg, "SAVE.items|0")) == yb and (await J(pg, "FFF_HH.purse.money('rin')")) == 17 and any('NO BET' in l for l in r7['res']['lines']), r7.get('res'))
         yb = await J(pg, "SAVE.items|0"); o8 = await open_match(pg, 'rin', 1)
-        lab0 = await J(pg, "document.querySelector('#j6hh .hhx').textContent"); await tap_btn(pg, '#j6hh .hhx', 'Leave'); await pg.wait_for_timeout(700); await J(pg, HUSH)
-        ok('leaving before the fight starts is free (label "Leave", no forfeit)', lab0 == 'Leave' and (await J(pg, "SAVE.items|0")) == yb and (await J(pg, "FFF_HH.purse.money('rin')")) == 17, [lab0, yb])
+        lab0 = await J(pg, "document.querySelector('#j6hh .hhx').textContent"); await tap_btn(pg, '#j6hh .hhx', 'Shut off'); await pg.wait_for_timeout(1300); await J(pg, HUSH)
+        ok('shutting off before the fight starts is free (sun1-kboy: the "Shut off" switch, no confirm, no forfeit)', lab0 == 'Shut off' and not (await J(pg, "!!FFF_HH.cur()")) and (await J(pg, "SAVE.items|0")) == yb and (await J(pg, "FFF_HH.purse.money('rin')")) == 17, [lab0, yb])
         o9 = await open_match(pg, 'rin', 1)
         for _ in range(40):
             if (await J(pg, "FFF_HH.cur()&&FFF_HH.cur().st()")) == 'play': break
             await pg.wait_for_timeout(250)
-        lab1 = await J(pg, "document.querySelector('#j6hh .hhx').textContent"); await tap_btn(pg, '#j6hh .hhx', 'Forfeit'); await pg.wait_for_timeout(900); await J(pg, HUSH)
-        ok('quitting mid-fight forfeits the stake: label "Forfeit \u00a51", yen -1, Rin\u2019s money +1', lab1 == 'Forfeit \u00a51' and (await J(pg, "SAVE.items|0")) == yb - 1 and (await J(pg, "FFF_HH.purse.money('rin')")) == 18, [lab1, yb])
+        await tap_btn(pg, '#j6hh .hhx', 'Shut off'); await pg.wait_for_timeout(400); lab1 = await J(pg, "(document.querySelector('#j6hh .hhpan.confirm')||{}).textContent||''")
+        await tap_btn(pg, '#j6hh .hhpan button', 'Shut off'); await pg.wait_for_timeout(1300); await J(pg, HUSH)
+        ok('shutting off mid-fight asks first, then forfeits the stake (sun1-kboy confirm "forfeit \u00a51"), yen -1, Rin\u2019s money +1', 'forfeit \u00a51' in lab1 and (await J(pg, "SAVE.items|0")) == yb - 1 and (await J(pg, "FFF_HH.purse.money('rin')")) == 18, [lab1, yb])
         await world_ok(pg, 'after a forfeit')
         await J(pg, "SAVE.hh.pu.sota=0;1"); await to_talk(pg, 'sota'); yb = await J(pg, "SAVE.items|0")
         r10 = await challenge(pg, 'sota', True, SHOTS + '/16_broke_sota.png')
@@ -374,7 +375,10 @@ async def main():
         cc = await J(pg, "JSON.stringify({on:!!document.querySelector('#wpause .hh-c.on'), lk:document.querySelectorAll('#wpause .hh-c.lk').length})"); ok('cheat pocket: DOUBLE SHOT card on + 3 locked', cc['on'] and cc['lk'] == 3, cc)
         await J(pg, "phClose();1"); await pg.wait_for_timeout(300)
         # DOUBLE SHOT loads on start and fires an early SUPER once (bar 30%+, SPECIAL / B), not the old twin-fire held-B or the A+B chord
-        await J(pg, "FFF_HH.practice();1"); await pg.wait_for_timeout(5200)
+        await J(pg, "FFF_HH.practice();1"); await pg.wait_for_timeout(3000)
+        for _ in range(60):  # sun1-kboy: the boot is 0.5 s longer (ping on the landing); wait for the fight phase, not a fixed time
+            if await J(pg, "FFF_HH.cur()&&FFF_HH.cur().st()==='play'&&FFF_HH.cur().G.phase()==='fight'"): break
+            await pg.wait_for_timeout(100)
         dq = await J(pg, "JSON.stringify({dbl:FFF_HH.cur().cfg.dbl, pd:FFF_HH.cur().G._pe()[0].dbl})")
         ok('cheat loads on start (player DOUBLE SHOT)', 'p' in dq['dbl'] and dq['pd'], dq)
         await J(pg, "(function(){var G=FFF_HH.cur().G,pe=G._pe();pe[0].x=60;pe[1].x=320;pe[1].aiT=99;pe[1].want={};pe[0].st='idle';pe[0].mv=null;pe[0].meter=55;pe[0].dsUsed=0;return 1})()")
@@ -392,7 +396,7 @@ async def main():
         await J(pg, "FFF_HH.practice();1"); await pg.wait_for_timeout(2000)
         aud = await J(pg, "JSON.stringify({st:FFF_HH.cur()&&FFF_HH.cur().st(), want:AUDIO.st.want, log:FFF_S2ARC.cueLog?FFF_S2ARC.cueLog():[], me:FFF_HH.cur()&&FFF_HH.cur().cfg&&FFF_HH.cur().cfg.me})")
         ok('practice plays the selected fighter theme (fg_ryo)', aud.get('want')=='fg_ryo' and aud.get('me')=='ryo' and aud.get('st') in ('intro','play'), aud)
-        ok('practice fired the handheld start sting', any(x=='cue:hh:start' for x in aud.get('log') or []), aud)
+        ok('practice fired the handheld boot ping (sun1-kboy: on the logo landing)', any(x=='cue:hh:ping' for x in aud.get('log') or []), aud)
         await J(pg, "FFF_HH.cur().end(true);1"); await pg.wait_for_timeout(400)
         win = await J(pg, "JSON.stringify({log:FFF_S2ARC.cueLog?FFF_S2ARC.cueLog():[], want:AUDIO.st.want})")
         ok('practice fired the handheld win sting and stopped the theme', any(x=='cue:hh:win' for x in win.get('log') or []) and win.get('want') in (None, ''), win)
