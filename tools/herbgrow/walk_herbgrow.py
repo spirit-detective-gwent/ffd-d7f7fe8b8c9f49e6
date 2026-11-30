@@ -33,6 +33,9 @@ SETUP = """(function(){
 POTS = """(function(){var C=c2Cyc();return (FFF_S2GARDEN.G.POTS||[]).slice(0,9).map(function(p){return (C.pots[p.id]||{}).st||'empty'})})()"""
 
 async def tap_el(pg, sel):
+    for _ in range(40):  # like a player: wait for the current plant/pick animation to finish
+        if await T.ev(pg, "!(W.busy||W.dlg||W.cut||(W.ryo&&W.ryo.act))"): break
+        await pg.wait_for_timeout(150)
     bb = await pg.evaluate("(s)=>{var e=document.querySelector(s);if(!e)return null;var r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,r.width,r.height]}", sel)
     if bb: await pg.touchscreen.tap(bb[0], bb[1])
     return bb
@@ -61,11 +64,14 @@ async def main():
         note('after_plant', {'pots': await T.ev(pg, POTS), 'seed': await T.ev(pg, 'SAVE.herbs.seed')})
         await pg.screenshot(path=str(OUT / '02_planted.png'))
         await pg.evaluate("()=>{window.__tt=[];var f=document.getElementById('wtoast');new MutationObserver(function(){window.__tt.push(f.textContent)}).observe(f,{childList:true,characterData:true,subtree:true})}")
+        pre = await T.ev(pg, "(function(){window.__evs=[];if(!FFF_UI.__w){var u=FFF_UI.ev;FFF_UI.ev=function(k){window.__evs.push(k);return u.apply(this,arguments)};FFF_UI.__w=1}return {busy:W.busy,dlg:W.dlg,cut:W.cut,skipT:FFF_S2GARDEN.G.skipT,now:performance.now(),act:!!(W.ryo.act)}})()")
         await tap_el(pg, 'i.g50pot[data-gp="gp1"]')
+        await pg.wait_for_timeout(200)
+        note('tend_dbg', {'pre': pre, 'evs': await T.ev(pg, "window.__evs.slice(-8)")})
         for _ in range(12):
             await pg.wait_for_timeout(250)
-            if 'tending' in (await pg.evaluate("(document.getElementById('wtoast')||{}).textContent||''")): break
-        note('tend_toast', {'now': await pg.evaluate("(document.getElementById('wtoast')||{}).textContent||''"), 'seen': await pg.evaluate("window.__tt")})
+            if 'tending' in (await pg.evaluate("((document.getElementById('wtoast')||{}).textContent||'')+((document.getElementById('wcomment')||{}).textContent||'')")): break
+        note('tend_hint', {'toast': await pg.evaluate("(document.getElementById('wtoast')||{}).textContent||''"), 'bubble': await pg.evaluate("(document.getElementById('wcomment')||{}).textContent||''")})
         await pg.screenshot(path=str(OUT / '03_tap_planted_hint.png'))
         # finish the active Nails job through its real close path
         await T.go_room(pg, 'town')
