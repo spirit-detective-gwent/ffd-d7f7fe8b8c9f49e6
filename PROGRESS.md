@@ -161,4 +161,11 @@ Shots /workspace/sun1/shots/faculty/. Tools tools/faculty/.
   ent (1152x576, shoe lockers + staff lockers + kit, rummager facing the lockers, one phone ring), print (768x576, the handheld in the paper cabinet, copier guy facing away).
 - Staff Room box = a note pointing to the Print Room (h.clue). Handheld pickup = Print Room paper cabinet (always findable, no softlock).
 - Foe behaviours reuse dgFrame: 'sr_face' (fixed facing, no branch in the if-chain -> stands, turns toward you as he notices) and route-based patrols.
-- Ring = one scheduled WebAudio burst pair (no loop). KEEP list: Sota's key turns / Got: Kitsune BOY handheld / Not with them on you. / Staff first-aid kit:
+- Ring = one scheduled WebAudio burst pair (no loop). KEEP list: Sota's key turns / Got: Kitsune BOY handheld / Not with them on you.
+  Kit: NOT toasted on purpose (v6.5.36 kits are float-only via phMatAdd/matFlo, like every other kit) -> audit item 'silent kit' is by design.
+- 05:20-05:55 built: rooms.json + paint_annex (4 rooms painted; prin desk/chair moved so the chair kid is on screen from the door), sr.js rewrite
+  (variable size + generic door geometry, foes/moments, ring, bark, clue/stash, migration SR_OLD + m4 flag, aliases), hh.js 5 journal steps + texts,
+  KEEP list, inject idempotent. Short HUD names: Staff Room / Principal / Entrance / Print Room (measured: 'Principal's Office' 123px, 'Staff Entrance' 105px > 83px).
+  S door tap point moved onto the floor (h-92). Commits 0a4a865, d103c23.
+  Tests: test_faculty_look 50/50, test_sr_migrate 24/24 (new), test_staffroom 80/81 (the 1 fail = S door 'at' in the wall band, fixed after) -> rerunning.
+  Shots: shots/faculty/build/ (room_*, moment_*, quest_*, map_before_after.png).
