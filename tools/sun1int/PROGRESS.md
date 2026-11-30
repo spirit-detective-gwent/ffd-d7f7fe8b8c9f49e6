@@ -41,3 +41,4 @@ run_heat_int.sh 2785062 (waits for lanes + run_heat2.sh + load<3) -> logs/int_he
   GALLERY_ADD=kbsnd,hitko tools/sun1int/gallery.py /workspace/sun1/review_final (takes shots/kbsnd, shots/hitko, skips _tmp).
   Rerun queue (serial, logs/int_rerun, code a19f805+tools): nopinch 16/16, turfevents 17/17 (SKIP_PERF), lockeramb 29/29, c_t3_cold rc=0 (same 404 console list as bugfix), baseexp running.
   (list mode skips names after c_t3_cold: its job cd's away and $0 is relative; ran baseexp alone.)
+- 09:46 ET status: heat/fps (passes 1-5) and gallery DONE and reported; rerun queue: all done except baseexp (running, logs/int_rerun). Not yet: playthrough rerun on the finHold code (optional).
