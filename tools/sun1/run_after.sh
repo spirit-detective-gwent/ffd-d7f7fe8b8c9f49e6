@@ -2,9 +2,9 @@
 # after the lanes + heat: audit under its own tag, then the same jobs on live a9f63ee for comparison (failures + key suites). serial via run_full.sh list mode.
 B=/workspace/sun1/bugfix; LV=/workspace/sun1/live; S=$B/tools/sun1/run_full.sh
 while ! grep -q "HEAT DONE" /workspace/sun1/logs/heat/summary.log 2>/dev/null; do sleep 30; done
-rm -rf /workspace/sun1/logs/full/audit.claim; sed -i '/^audit$/d' /workspace/sun1/logs/full/fail.list
-ATAG=sun1bug bash $S $B /workspace/sun1/logs/full list audit
-ATAG=sun1live bash $S $LV /workspace/sun1/logs/full_live list kampogoons rcfix t_hotel audit healstyle s2
+rm -rf /workspace/sun1/logs/full/audit.claim; sed -i '/^audit$/d' /workspace/sun1/logs/full/fail.list; rm -rf /workspace/sun1/logs/full/hotelambush.claim; mv /workspace/sun1/logs/full/hotelambush.log /workspace/sun1/logs/full/hotelambush_try1.log
+ATAG=sun1bug bash $S $B /workspace/sun1/logs/full list audit hotelambush
+ATAG=sun1live bash $S $LV /workspace/sun1/logs/full_live list kampogoons rcfix t_hotel audit hotelambush healstyle s2
 echo "AFTER DONE $(TZ=America/New_York date +%T)" >> /workspace/sun1/logs/full_live/summary.log
 # batch tests live only in the sun1 tools: run bugfix's copies against the live tree
 P=/workspace/pwenv/bin/python3; L=/workspace/sun1/logs/full_live; cd $B
