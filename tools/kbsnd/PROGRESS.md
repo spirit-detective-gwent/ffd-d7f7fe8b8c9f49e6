@@ -14,3 +14,4 @@ Worktree /workspace/sun1/kbsnd/wt. No bump, no push.
 - 09:05 test_kboy 52/53 first run: the '6 no click' check caught a CPU swing osc after A resumed the match -> check now cue/sample/UI only. Suites chain tools/kbsnd/run_tests.sh -> logs/suites
 - 09:05 suites (a3dc7c0): test_kboy 53/53, hh_test 125/125, hhplace 166/166, hhch2 123/123, hhsp_js 41/41, test_shonen 36/36, shonen_sim ok (cabinet unchanged)
 - 09:05 perf_kboy 4x dpr3 (base vs branch): play 60.0/59.8 vs 59.8/59.7 fps; open_cold 57/59.5 vs 54/57.9; perf pass 2 running for the open / world_after noise
+- 09:15 perf pass 2: open_cold/shutoff ~2 fps lower (first-use voice setup ~17 ms at 4x) -> 78d7d5f warms the voice one piece per frame in boot/intro (pieces 1-5 ms at 4x). Interrupted; resumed: re-render r5, clips, suites + perf rerun
