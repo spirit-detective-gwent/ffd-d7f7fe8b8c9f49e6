@@ -19,3 +19,4 @@ Worktree /workspace/sun1/kboy. No bump, no push.
 - merge-tree vs sun1-lotus and sun1-challines: clean (challines edits the FFF_HH export line; my exports are a separate line 4 below)
 - 01:00 chain: perf run 2 -> shots_kboy.py -> run_kboy.sh (logs /workspace/kboyrev/suites)
 - 01:10 resumed after interruption. suites so far: test_kboy 48/48; hh_test 124/125 (DOUBLE SHOT check used a fixed 5.2 s wait, now polls the fight phase); hhplace crashed at load 44 (Target crashed), will rerun
+- 01:25 challengers 30/30, hhch2 123/123, hhsp_js 41/41, hhsp_smoke ok. hhicon 8/21 on kboy = same 13 fails on live a9f63ee (pre-existing, identical set) -> not a kboy regression
