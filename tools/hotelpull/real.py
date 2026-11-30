@@ -1,6 +1,6 @@
 import asyncio
 FORCE = "(function(){var b=FFF_UI.ST.b; if(!b) return 'nob'; (b.grp||[]).forEach(function(s){s.hp=0}); if(b.s[1]) b.s[1].hp=0; b.over=true; b.winner=0; FFF_UI.endMatch(); return 1})()"
-async def real_win(g, max_ms=15000):
+async def real_win(g, max_ms=40000):  # v6568: Ending B (last-kill cine + overlay) runs longer than the old scorecard
     """win the open battle through the real end path: endMatch, the victory cine, the result, the map button"""
     for i in range(40):
         if await g.ev("!!(FFF_UI.ST && FFF_UI.ST.inGame && FFF_UI.ST.b && !FFF_UI.ST.b.over && FFF_UI.ST.phase!=='mull')"): break
