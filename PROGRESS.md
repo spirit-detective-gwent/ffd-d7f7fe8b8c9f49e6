@@ -151,3 +151,5 @@ Shots /workspace/sun1/shots/faculty/. Tools tools/faculty/.
 - tools/faculty/test_faculty_look.py: base a9f63ee 18/39 (all 10 look lines show <p class="dim">), branch 38/39 (guard check ordering, fixed -> rerun).
   Before/after: /workspace/sun1/shots/faculty/handouts_before_after.png
 - walk2.py (audit) running -> /workspace/sun1/shots/faculty/walk
+- 05:00 test_faculty_look branch 39/39, base 18/39. test_staffroom 76/76 on branch. hh_test + test_rooms running.
+- walk2 audit -> shots/faculty/walk; numbered issue shots 01..11 + plan/faculty_map_now_vs_proposed.png. Notes /workspace/sun1/notes/sun1_faculty.md
