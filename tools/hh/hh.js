@@ -469,7 +469,7 @@
     /* ---- pause / controls / confirm: one green panel on the LCD; the game stops stepping and the frame holds ---- */
     var HELP = desk ? [['\u2190 \u2192', 'Walk'], ['\u2191 / W / Space', 'Jump'], ['Z / J', 'A \u00b7 Attack (tap for a 3-hit combo)'], ['X / K', 'B \u00b7 Special (hold to charge, SUPER when it glows)'], ['Enter', 'START \u00b7 Pause'], ['Shift', 'SELECT \u00b7 Controls'], ['Esc', 'Shut off']]
       : [['\u25c0 \u25b6', 'Drag left / right to walk'], ['\u25b2', 'Swipe up to jump'], ['A', 'Attack (tap for a 3-hit combo)'], ['B', 'Special (hold to charge, SUPER when it glows)'], ['START', 'Pause'], ['SELECT', 'Controls'], ['OFF\u00b7ON', 'Shut off']];
-    function panelBtn(txt, hot, fn) { var b = document.createElement('button'); b.type = 'button'; if (hot) b.className = 'hot'; b.innerHTML = txt; b.addEventListener('click', function (e) { e.stopPropagation(); fn(); }); return b; }
+    function panelBtn(txt, hot, fn) { var b = document.createElement('button'); b.type = 'button'; if (hot) b.className = 'pri'; b.innerHTML = txt; b.addEventListener('click', function (e) { e.stopPropagation(); fn(); }); return b; }
     function openPanel(kind) { if (done || st === 'off') return; if (panel) { panel.remove(); panel = null; } else pback = st; dropHeld(); st = kind; pkind = kind; stT = 0; hhEv('st:' + kind);
       panel = document.createElement('div'); panel.className = 'hhpan ' + kind; panel.style.cssText = 'left:' + (ox + (SX + 16) * s) + 'px;width:' + ((SW - 32) * s) + 'px;top:' + (oy + (SY + (kind === 'help' ? 40 : 120)) * s) + 'px';
       if (kind === 'help') { panel.innerHTML = '<b>CONTROLS</b><ul>' + HELP.map(function (r) { return '<li><kbd>' + r[0] + '</kbd><span>' + r[1] + '</span></li>'; }).join('') + '</ul><small>' + (desk ? 'Shift or any key to go back' : 'Tap anywhere to go back') + '</small>'; panel.addEventListener('click', function (e) { e.stopPropagation(); closePanel(); }); }
@@ -541,7 +541,7 @@
       rb = document.createElement('div'); rb.className = 'hhres'; rb.style.cssText = 'left:' + (ox + 40 * s) + 'px;width:' + (310 * s) + 'px;top:' + (oy + (SY + SH - 86) * s) + 'px';
       /* B left, A right, like the buttons below */
       var b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'hhb'; b1.innerHTML = (o.again ? '' : '<i>A</i>') + '<i>B</i>Done'; b1.addEventListener('click', function (e) { e.stopPropagation(); finish(); }); rb.appendChild(b1);
-      if (o.again) { var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'hot hha'; b2.innerHTML = '<i>A</i>Again'; b2.addEventListener('click', function (e) { e.stopPropagation(); finish(true); }); rb.appendChild(b2); }
+      if (o.again) { var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'pri hha'; /* not .hot: a global .hot{…!important} paints it orange */ b2.innerHTML = '<i>A</i>Again'; b2.addEventListener('click', function (e) { e.stopPropagation(); finish(true); }); rb.appendChild(b2); }
       el.appendChild(rb); hhEv('end:' + (o.ch || 'cpu') + ':' + (won ? 'win' : 'loss')); }
     function finish(again) { var r = res; if (again && o.again && !done) { HH_WARM = { t: performance.now(), hid: hid, prev: prev, plate: plate }; kill(false, true);
         setTimeout(function () { if (HH_WARM && HH_WARM.hid === hid) hhWarmDrop(); }, 0); } else kill(false);

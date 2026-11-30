@@ -114,9 +114,9 @@
 #j6hh .hhpan p{margin:0 0 12px}
 #j6hh .hhpan .row{display:flex;gap:10px}
 #j6hh .hhpan button{flex:1;min-height:48px;padding:8px 6px;border-radius:12px;border:3px solid #0f380f;background:#306230;color:#e0f8d0;font:900 15px system-ui;box-shadow:0 4px 0 #0f380f;cursor:pointer}
-#j6hh .hhpan button.hot{background:#8bac0f;color:#0f380f}
+#j6hh .hhpan button.pri{background:#8bac0f;color:#0f380f}
 #j6hh .hhpan i,#j6hh .hhres i{display:inline-block;width:20px;height:20px;margin-right:6px;border-radius:50%;background:#0f380f;color:#9bbc0f;font:900 12px/20px system-ui;font-style:normal;vertical-align:1px}
-#j6hh .hhpan button:not(.hot) i,#j6hh .hhres button:not(.hot) i{background:#9bbc0f;color:#0f380f}
+#j6hh .hhpan button:not(.pri) i,#j6hh .hhres button:not(.pri) i{background:#9bbc0f;color:#0f380f}
 #j6hh .hhpan.help{text-align:left;cursor:pointer}
 #j6hh .hhpan.help b{text-align:center}
 #j6hh .hhpan ul{list-style:none;margin:0 0 10px;padding:0}
@@ -129,7 +129,7 @@
 #j6hh .hhmid b{display:block;font:900 11px/1.2 system-ui;color:#9bbc0f;letter-spacing:.04em}
 #j6hh .hhres{position:absolute;z-index:3;display:flex;gap:12px}
 #j6hh .hhres button{flex:1;padding:12px 8px;border-radius:14px;border:3px solid #0f380f;background:#306230;color:#e0f8d0;font:900 16px system-ui;box-shadow:0 4px 0 #0f380f}
-#j6hh .hhres button.hot{background:#9bbc0f;color:#0f380f}
+#j6hh .hhres button.pri{background:#9bbc0f;color:#0f380f}
 /* challengers */
 .hhglitch{filter:brightness(.95) saturate(.75) contrast(1.05) drop-shadow(0 0 3px rgba(90,255,90,.75))}
 .wprop.hhboy{background-size:100% 100%;background-repeat:no-repeat}
@@ -161,9 +161,9 @@
    modal until Load / Save; if a talk opens over a leftover card, drop the card under the box
    so Talk OK is tappable. */
 body.fff-dlg-on #gfind.on{z-index:35;pointer-events:none}
-/* sun1-kboy: result buttons in the LCD palette (an arcade .hot rule painted Again orange); B left, A right */
-#j6hh .hhres button,#j6hh .hhres button.hot{min-height:48px;background:#306230;color:#e0f8d0;border:3px solid #0f380f;box-shadow:0 4px 0 #0f380f;background-image:none}
-#j6hh .hhres button.hot{background:#9bbc0f;color:#0f380f}
+/* sun1-kboy: result buttons in the LCD palette (a global .hot{…!important} painted Again orange, so the class is .pri); B left, A right */
+#j6hh .hhres button,#j6hh .hhres button.pri{min-height:48px;background:#306230;color:#e0f8d0;border:3px solid #0f380f;box-shadow:0 4px 0 #0f380f;background-image:none}
+#j6hh .hhres button.pri{background:#9bbc0f;color:#0f380f}
 /* sun1-kboy: the menu's mini screen is a button (VS CPU, the line its cursor is on) */
 .hh-lcd.go{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:filter .08s}
 .hh-lcd.go:active{filter:brightness(.92)}
