@@ -30,3 +30,9 @@ run_heat_int.sh 2785062 (waits for lanes + run_heat2.sh + load<3) -> logs/int_he
   (pass 1 also +8.9 / 49 fps: consistent); cafe -1.5. Battles are bimodal on BOTH builds (~56 fps/40 heat or ~32 fps/60 heat, per-run battle content):
   fast runs int 56.5-57.1 fps / 39.3-42.5 heat vs live 55.5-56.7 / 39.6-41.9; slow runs int 33.7-34.9 / 59.7-61.0 vs live 31.1 / 60.5. Pass 1 int_2 (7.4 s stall) = cleanup-job outlier.
   perf_kb_arc (pass 1, a19f805): kb_again +27.2 (int 98.5 both runs) -> pass 4 compares with the kboy tip.
+- 09:12 ET heat pass 3 (a19f805 code, 3 runs): perf_faculty int vs live: staffwalk -7.9, staff -2.0, ent -0.2, print -1.6, prin +1.3 (all ~60 fps)
+  -> pass-1 staff +6.7 was noise. Faculty tip vs live: staffwalk -1.2, staff +2.8, ent +1.5, print -0.4, prin +1.0.
+  Pass 4 (kboy tip in the "live" column vs int): kb_again tip 98.1 vs int 98.8 heat -> the Again spike is the kboy design (console stays on,
+  straight to VS: the 2.5 s window holds the VS intro, live's window holds a reboot), not a merge effect; one int run 13.7 fps at load 4.8 (outlier).
+  Open: perf_world annex_office (int sr_staff walk to [573,560]) 49 fps / +7.7 in both passes -> pass 5 runs perf_world on the faculty tip (logs/int_heat5).
+  Gallery: gallery.py now has 09_kbsnd / 10_hitko slots (shots/kbsnd, shots/hitko; placeholder line until merged) -> rebuild after pass 5.
