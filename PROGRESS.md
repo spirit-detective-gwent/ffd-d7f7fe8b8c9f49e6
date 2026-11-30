@@ -213,3 +213,46 @@ Branch v6568-slowmo off v6567-rc 5a2a5ab. Worktree /workspace/v6568/slowmo. Mock
   - Tests: test_slowmo ok 19/19 + ending 90/90; test_winsound 32/32; test_overkill_rating 22/22.
   - Measured: small 1262 ms, huge 2223 ms, tap-skipped huge 597 ms. Cooldowns are set when the slow-mo ends: huge 3967 ms left, small 7967 ms left.
   - perf 4x (box load 2.5–4.6, noisy): whole-scenario fps 54.2 / 40.5 / 48.0 with effects on, vs off 57.2. Small slow-mo segment 53.1 / 39.8 / 55.3 fps. The final-KO freeze (unchanged) is 12–22 fps.
+
+# sun1-faculty PROGRESS (Erik t989u/t990u: raw HTML in Staff Room look lines; building too big)
+Branch sun1-faculty off origin/main a9f63ee (v6.5.68), worktree /workspace/sun1/faculty. No bump/push/HANDOFF.
+Shots /workspace/sun1/shots/faculty/. Tools tools/faculty/.
+## Log
+- 04:40 worktree made. Root cause found: sr.js srAct passes scene-style '<p class="dim">..</p>' to comment(), whose showLine sets
+  lineEl.textContent (text-only) -> tags show literally. Only call site in the game that passes literal HTML to comment().
+- 04:50 38f59bb fix: sr.js look lines -> comment([['ryo', t]]) (plain text); showLine strips any markup (guard for the text-only bubble).
+  inject.py re-run, idempotent (cmp OK). Static guards: premark/v67/turn/nodroppop ok.
+- tools/faculty/test_faculty_look.py: base a9f63ee 18/39 (all 10 look lines show <p class="dim">), branch 38/39 (guard check ordering, fixed -> rerun).
+  Before/after: /workspace/sun1/shots/faculty/handouts_before_after.png
+- walk2.py (audit) running -> /workspace/sun1/shots/faculty/walk
+- 05:00 test_faculty_look branch 39/39, base 18/39. test_staffroom 76/76 on branch. hh_test + test_rooms running.
+- walk2 audit -> shots/faculty/walk; numbered issue shots 01..11 + plan/faculty_map_now_vs_proposed.png. Notes /workspace/sun1/notes/sun1_faculty.md
+- 05:12 regressions on branch: test_faculty_look 39/39 (base 18/39), test_staffroom 76/76, hh_test 125/125, test_rooms 22/22, static guards ok.
+  No per-frame code added (one regex per comment line shown). Done: fix + audit + condense/liveliness proposal (not built). No bump/push.
+
+## Build (Erik approved the 4-room plan + steering: a reason to visit every room)
+- Rooms: staff (1536x864, clue box + VP head desk + 2 desk patrols, N back door), prin (864x640, story crumb, chair kid "Detention. For you."),
+  ent (1152x576, shoe lockers + staff lockers + kit, rummager facing the lockers, one phone ring), print (768x576, the handheld in the paper cabinet, copier guy facing away).
+- Staff Room box = a note pointing to the Print Room (h.clue). Handheld pickup = Print Room paper cabinet (always findable, no softlock).
+- Foe behaviours reuse dgFrame: 'sr_face' (fixed facing, no branch in the if-chain -> stands, turns toward you as he notices) and route-based patrols.
+- Ring = one scheduled WebAudio burst pair (no loop). KEEP list: Sota's key turns / Got: Kitsune BOY handheld / Not with them on you.
+  Kit: NOT toasted on purpose (v6.5.36 kits are float-only via phMatAdd/matFlo, like every other kit) -> audit item 'silent kit' is by design.
+- 05:20-05:55 built: rooms.json + paint_annex (4 rooms painted; prin desk/chair moved so the chair kid is on screen from the door), sr.js rewrite
+  (variable size + generic door geometry, foes/moments, ring, bark, clue/stash, migration SR_OLD + m4 flag, aliases), hh.js 5 journal steps + texts,
+  KEEP list, inject idempotent. Short HUD names: Staff Room / Principal / Entrance / Print Room (measured: 'Principal's Office' 123px, 'Staff Entrance' 105px > 83px).
+  S door tap point moved onto the floor (h-92). Commits 0a4a865, d103c23.
+  Tests: test_faculty_look 50/50, test_sr_migrate 24/24 (new), test_staffroom 80/81 (the 1 fail = S door 'at' in the wall band, fixed after) -> rerunning.
+  Shots: shots/faculty/build/ (room_*, moment_*, quest_*, map_before_after.png).
+- 06:05 resumed after interrupt at a657870. test_staffroom 81/81. Detached reg.sh (hh_test -> test_rooms -> look -> migrate -> guards) running; load ~10 (other agents).
+- 06:16 test_faculty_look 50/50, test_sr_migrate 24/24, guards 4/4 ok. hh_test hit a reload timeout under load 10 -> rerun; test_rooms needed ROOT arg -> rerun (reg2.sh).
+- 06:28 hh_test 125/125, test_rooms 22/22. Perf (4x, branch vs live a9f63ee, 2 interleaved runs) started.
+- 06:39 perf 4x: fps 59.6-60 everywhere (live 58.9-59.9). Heat run0 pair: rooms live 12.9-17.2 vs branch 13.7-16.1; staffwalk live 72.4 vs 64.3. live run1 rooms read ~85 (outlier, load spike), so means skewed; see perf_4x.json. Walkthrough walk3.py started.
+- 06:55 walkthrough (walk2/) found: Aoi's ring line never showed (under key toast + banner) -> first ring at +5.6s, line +1.5s (probe: visible at 7.2s); chair kid lost LOS behind the desk and never came -> after the bark he walks round the desk east end + front (probe: alert->chase->fight). Regression rerun (reg3).
+- 07:00 reg3 test_staffroom running (untouched). Added foe notice barks (one line per foe per visit via an alertOn hook): patrols 'Hall pass. Now.'/'No students in here!', rummager 'Finders keepers.', copier guy 'You need a form for that.' Probing.
+- 07:06 reg3 done: test_staffroom 81/81 (pre-bark build), test_faculty_look 50/50, test_sr_migrate 24/24 (both on the bark build). Barks committed; final test_staffroom + guards + bark probe running.
+- 07:12 walk2/LIVELINESS.md written (3 implemented, 9 listed). Back-turned foes rarely bark (touch-fight first) - listed as idea 9.
+- 07:16 final on d3d4762 build: test_staffroom 81/81, guards 4/4 ok. Done; no bump/push.
+- 07:25 built the 7 approved additions (8f0db6b). test_faculty_added.py (new) running.
+- 07:33 test_faculty_added 18/18 (ptable spot enlarged to 66px tall so every tag is >=44px on screen). Flyer/coin CSS drawings rendered wrong -> painted world/sr_flyer.webp + sr_coin.webp (paint_props.py). Re-running.
+- 07:44 c9ed3c4: flyer/coin now painted webp props (coin moved clear of Ryo's stand point); added test 18/18 re-shot. Final regression reg5.sh launched (tsr, look, migrate, hh, rooms, guards, 1x 4x-perf pair).
+- 08:24 reg5 on final code (index.html 17ca18cb): test_staffroom 81/81, look 50/50, migrate 24/24 (reg5's run hit a Page.reload timeout after 19 passes; a standalone re-run passed), hh_test 125/125, test_rooms 22/22, guards 4/4 rc=0, test_faculty_added 18/18. One 4x perf pair (perf_4x_final.json): fps 59.5-60 on both; heat live/branch: staffwalk 71.4/63.5, staff 17.8/16.2, ent 18.9/18.6, print 19.9/15.8, prin 15.6/17.0. 13 added_*.png in walk2/.

@@ -1,5 +1,5 @@
 /* v6566-handheld (GGD-93, Erik pt623u): the Kitsune BOY handheld. Chapter One side quest + six walk-up challengers + a menu tab.
- * Arai Sota (On-Call Room, Nurse's Hallway; v6568-staffroom) gives the quest after the Library; the handheld sits in the annex faculty office confiscation box (was: a desk in the new
+ * Arai Sota (On-Call Room, Nurse's Hallway; v6568-staffroom) gives the quest after the Library; the handheld sits in the annex Print Room paper cabinet (sun1-faculty; the Staff Room confiscation box holds the note pointing there) (was: a desk in the new
  * Staff Room, now the On-Call Room). Walk up to a gold-ringed Talk bubble (handheld badge) to play one
  * Shonen Showdown match on the handheld's green LCD. A first win vs a new player gives your fighter 1/4 star (4 quarters = a star,
  * all stats up); all six fighters are playable from the start (v6568-hhsp; idea for later: a Ch3 unlock); rematch bets (v6567) move yen between Ryo and the challenger's finite purse. Beat the five, the fifth names Glitch
@@ -628,10 +628,10 @@
       [['s_boy', 'Mio counts the hums. Seven a minute. I timed it too. She\u2019s right, which is worse.', { mood: 'neutral' }]],
       [['s_boy', 'The janitor leaves his key ring on the cart by the nurse\u2019s door. Every day. Same hook. Just saying.', { mood: 'neutral' }]]],
     game: [['s_boy', 'I\u2019m hiding in here. Teachers grabbed my console last week. Confiscated. In a box. That one\u2019s locked in the duty desk, and the key went home with the teacher on call.', { mood: 'neutral' }],
-      ['s_boy', 'There\u2019s another one in the Staff Room building, on Staff Walk. The faculty office has a whole confiscation box. Don\u2019t just waltz in. That place is crawling with possessed guys. Be careful, okay?', { mood: 'neutral' }],
+      ['s_boy', 'There\u2019s another one in the Staff Room building, on Staff Walk. The teachers keep a whole confiscation box in the Staff Room. Don\u2019t just waltz in. That place is crawling with possessed guys. Be careful, okay?', { mood: 'neutral' }],
       ['s_boy', 'Here. I swiped this off the janitor\u2019s key ring. Staff Room. Bring it back before he notices.', { mood: 'happy' }],
       ['ryo', 'You stole a key for a video game.', { mood: 'neutral' }], ['s_boy', 'Borrowed. For a fighting game. Big difference.', { mood: 'happy' }]],
-    remind: [['s_boy', 'Staff Room building, on Staff Walk. You\u2019ve got the key. Faculty office, the box that says \u6ca1\u53ce.', { mood: 'neutral' }]],
+    remind: [['s_boy', 'Staff Room building, on Staff Walk. You\u2019ve got the key. Staff Room, the box that says \u6ca1\u53ce. If it\u2019s not there, they moved it somewhere.', { mood: 'neutral' }]],
     back: [['s_boy', 'No way. You actually got one. A Kitsune BOY. With the cartridge in!', { mood: 'happy' }],
       ['s_boy', 'Okay. Lesson one. Shake it awake, B A on the title. Pick a fighter. Left side moves, A hits, B guards.', { mood: 'neutral' }],
       ['s_boy', 'Guard eats the hit. Then you punish. Fill the meter, and your SUPER goes off. That\u2019s it. That\u2019s the whole game. Everything else is reading people.', { mood: 'neutral' }],
@@ -749,10 +749,10 @@
     if (!on) { if (e) e.style.display = 'none'; return; }
     if (!e) { e = document.createElement('i'); e.className = 'hhsdoor'; var b = HH_PATCH.box; e.style.cssText = 'position:absolute;left:' + b[0] + 'px;top:' + b[1] + 'px;width:' + b[2] + 'px;height:' + b[3] + 'px;background:url(' + HH_PATCH.src + '?v=' + BUILD + ') 0 0/100% 100% no-repeat;pointer-events:none;z-index:0'; m.insertBefore(e, m.firstChild); }
     e.style.display = 'block'; }
-  function hhBoxProp() { return; /* v6568-staffroom: the prize lies on the annex faculty office box (sr.js srPop) */ if (!W.inside || W.inside.id !== 'hstaff' || hhOwn()) return; var e = document.createElement('i'); e.className = 'wprop hhboy'; e.style.cssText = 'left:663px;top:330px;width:28px;height:20px;background-image:url(world/hh_boy.webp?v=' + BUILD + ');z-index:' + (100 + 352); (layer || document.getElementById('wisp')).appendChild(e); W.ints.push({ el: e, x: 677, y: 352 }); }
+  function hhBoxProp() { return; /* v6568-staffroom: the prize lies on the annex Print Room paper cabinet (sr.js srPop) */ if (!W.inside || W.inside.id !== 'hstaff' || hhOwn()) return; var e = document.createElement('i'); e.className = 'wprop hhboy'; e.style.cssText = 'left:663px;top:330px;width:28px;height:20px;background-image:url(world/hh_boy.webp?v=' + BUILD + ');z-index:' + (100 + 352); (layer || document.getElementById('wisp')).appendChild(e); W.ints.push({ el: e, x: 677, y: 352 }); }
   function hhPickup() { var h = hhS(); h.own = 1; h.tip = 1; h.key = 1; h.ann = 1; save(); var p = document.querySelector('.hhboy'); if (p) p.remove(); AU.play('pickup', { gain: 0.8 }); hhEv('pickup');
-    W.dlg = true; scene(null, [['', '<p class="dim">Under a confiscated yo-yo: a cream handheld, KITSUNE BOY on the front. A Sh\u014dnen Showdown cartridge is still in it.</p>'],
-      ['ryo', 'Sota\u2019s going to lose his mind.', { mood: 'neutral' }], ['aoi', 'Take it to him in the On-Call Room. Then we get out of here.', { mood: 'neutral' }]], function () { W.dlg = false; tagsRebuild(); toast('Got: Kitsune BOY handheld'); }); } /* v6568-staffroom: the faculty office box (sr.js); the menu + challengers open when Sota teaches you */
+    W.dlg = true; scene(null, [['', '<p class="dim">Under the reams of A4, in a shoebox marked \u6ca1\u53ce: a cream handheld, KITSUNE BOY on the front. A Sh\u014dnen Showdown cartridge is still in it.</p>'],
+      ['ryo', 'Sota\u2019s going to lose his mind.', { mood: 'neutral' }], ['aoi', 'Take it to him in the On-Call Room. Then we get out of here.', { mood: 'neutral' }]], function () { W.dlg = false; tagsRebuild(); toast('Got: Kitsune BOY handheld'); }); } /* sun1-faculty: the Print Room paper cabinet (sr.js); the menu + challengers open when Sota teaches you */
 
   /* ======================= hooks ======================= */
   var hhIntGo0 = intGo; intGo = function (id, o) { var r = hhIntGo0.apply(this, arguments); try { hhDoorSync(); hhBoxProp(); hhSpawn(); hhRegHook(); tagsBuild(); } catch (e) { hhEv('err:go:' + (e && e.message)); } return r; };
@@ -809,16 +809,16 @@
     }
     return x; }
   /* journal: the side quest + the lead */
-  function hhQSteps() { var h = hhS(); return [['Talk to Arai Sota in the On-Call Room (Nurse\u2019s Hallway)' + (h.key ? ' \u00b7 got the Staff Room Key' : ''), !!h.tip], ['Unlock the Staff Room building on Staff Walk with Sota\u2019s key', !!(h.own || h.ann)], ['Find the confiscation box in the faculty office', !!h.own], ['Bring the handheld back to Sota', !!h.taught]]; }
+  function hhQSteps() { var h = hhS(); return [['Talk to Arai Sota in the On-Call Room (Nurse\u2019s Hallway)' + (h.key ? ' \u00b7 got the Staff Room Key' : ''), !!h.tip], ['Unlock the Staff Room building on Staff Walk with Sota\u2019s key', !!(h.own || h.ann)], ['Check the confiscation box in the Staff Room', !!(h.clue || h.own)], ['Find the handheld in the Print Room paper cabinet', !!h.own], ['Bring the handheld back to Sota', !!h.taught]]; }
   function hhQOn() { var h = SAVE.hh || {}; return !!(h.tip && !h.taught); }
   var hhRows0 = sideRows; sideRows = function (mode) { var rows = hhRows0.apply(this, arguments) || []; try { var h = SAVE.hh || {};
       if (mode === 'active') { if (hhQOn()) rows.push({ id: 'hh_q', kind: 'side', n: 'A Game in the Staff Room', st: 'on' }); if (h.tq) rows.push({ id: 'hh_tour', kind: 'side', n: 'The Arcade Tournament', st: 'on' }); /* v6568-hhch2: started by the Regular, never by Glitch */ }
       else if (mode === 'done') { if (h.taught) rows.push({ id: 'hh_q', kind: 'side', n: 'A Game in the Staff Room', st: 'done' }); } } catch (e) {} return rows; };
   /* v6568-staffroom (GGD-107): the quest only exists once Sota gives it (h.tip). Steps / map pin follow the approved Journal mockup (review_journal). */
   var hhQD0 = questDetail; questDetail = function (id) { if (id === 'hh_q') { var st = hhQSteps(), h = hhS(), done = !!h.taught, cur = 0; while (cur < st.length && st[cur][1]) cur++;
-      var loc = !st[0][1] || st[2][1] ? 'Nurse\u2019s Hallway \u00b7 On-Call Room' : 'Staff Walk \u00b7 Staff Room';
+      var loc = !st[0][1] || st[3][1] ? 'Nurse\u2019s Hallway \u00b7 On-Call Room' : h.clue ? 'Staff Walk \u00b7 Staff Room \u00b7 Print Room' : 'Staff Walk \u00b7 Staff Room';
       return { id: id, kind: 'side', n: 'A Game in the Staff Room', giver: 'Arai Sota', reward: 'The Kitsune BOY handheld', steps: st, prog: done ? 'Completed \u2014 the handheld is yours.' : ((h.key && !h.own ? 'Key item: \ud83d\udd11 Staff Room Key \u00b7 ' : '') + 'Step ' + (cur + 1) + ' / ' + st.length + ' \u2014 ' + st[Math.min(cur, st.length - 1)][0] + '.'), loc: loc,
-        story: 'Sota\u2019s handheld got confiscated. He swiped the janitor\u2019s Staff Room key so you can get the other one out of the faculty office confiscation box. The annex is full of possessed guys.', canTrack: !!(h.tip && !h.taught), off: (typeof qIsOff === 'function' && qIsOff('hh_q')), status: done ? 'done' : 'on' }; }
+        story: 'Sota\u2019s handheld got confiscated. He swiped the janitor\u2019s Staff Room key so you can get the other one out of the Staff Room confiscation box. The annex is full of possessed guys.', canTrack: !!(h.tip && !h.taught), off: (typeof qIsOff === 'function' && qIsOff('hh_q')), status: done ? 'done' : 'on' }; }
     if (id === 'hh_tour') { var h = hhS(); return { id: id, kind: 'side', n: 'The Arcade Tournament', giver: 'The Regular (Neon Game Center)', reward: 'A cheat code nobody has seen (rumor)', steps: [['Hear the tournament rumor from town regulars (' + hhC2Rum() + '/5)', hhC2Rum() >= 3], ['Ask the Regular at the Neon Game Center', !!h.tq], ['The tournament bracket \u2014 coming soon', false]], prog: 'Coming soon: the Regular is still putting the bracket together.', loc: 'Neon Game Center', story: 'Handhelds only, real players. Three regulars vouched for you.' }; }
     if (id === 'hh_lead') return { id: id, kind: 'side', n: 'Lead: The Arcade Tournament', giver: 'Glitch K\u014dno', reward: '', steps: [['Beat Glitch K\u014dno', true], ['Find the arcade tournament, later, on real cabinets', false]], prog: '', loc: 'Somewhere in town \u00b7 later', story: 'K\u014dno says real players settle it at an arcade tournament.' };
     return hhQD0.apply(this, arguments); };
@@ -827,7 +827,7 @@
     try { var h = SAVE.hh || {}; if (!rows.some(function (r) { return r && r.id === 'hh_q'; })) { if (done) { if (h.taught) rows.push({ id: 'hh_q', kind: 'side', n: 'A Game in the Staff Room' }); } else if (hhQOn()) rows.push({ id: 'hh_q', kind: 'side', n: 'A Game in the Staff Room' }); } } catch (e2) {} return rows; }; }
   if (typeof questTargets === 'function') { var hhQT0 = questTargets; questTargets = function (all) { var out = []; try { out = hhQT0.apply(this, arguments) || []; } catch (e) { out = []; }
     try { var h = SAVE.hh || {}; if (hhQOn() && !(typeof c2On === 'function' && c2On()) && (all || !(typeof qIsOff === 'function' && qIsOff('hh_q'))) && !out.some(function (t) { return t.qid === 'hh_q'; })) {
-      if (!h.own) { var pl = (typeof qtPlace === 'function' && qtPlace('staff')) || { x: 2130, y: 2220 }; out.push({ qid: 'hh_q', kind: 'side', lab: 'Staff Room', x: pl.x + 60, y: (pl.y || 2220) - 40, loc: 'Staff Walk \u00b7 Staff Room', rooms: [] }); }
+      if (!h.own) { var pl = (typeof qtPlace === 'function' && qtPlace('staff')) || { x: 2130, y: 2220 }; out.push({ qid: 'hh_q', kind: 'side', lab: h.clue ? 'Print Room' : 'Staff Room', x: pl.x + 60, y: (pl.y || 2220) - 40, loc: h.clue ? 'Staff Walk \u00b7 Staff Room \u00b7 Print Room' : 'Staff Walk \u00b7 Staff Room', rooms: [] }); } /* sun1-faculty: after the note the pin names the Print Room */
       else { var np = (typeof qtPlace === 'function' && qtPlace('infirmary')) || { x: 2730, y: 3540 }; out.push({ qid: 'hh_q', kind: 'side', lab: 'Sota', x: np.x, y: np.y - 70, loc: 'Nurse\u2019s Hallway \u00b7 On-Call Room', rooms: ['hall', 'hstaff'] }); } } } catch (e2) {} return out; }; }
 
   /* ======================= v6567-hh: yen pop-up (Erik pt666u) =======================
