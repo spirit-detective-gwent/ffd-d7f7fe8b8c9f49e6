@@ -518,7 +518,7 @@
       else if (st === 'boot') { var lit = Math.max(0, Math.min(1, (stT - HHK.sw) / (HHK.lit - HHK.sw))); sg.fillStyle = HHK.unlit; sg.fillRect(0, 0, SW, SH);
         if (lit > 0) { sg.globalAlpha = lit; sg.fillStyle = '#9bbc0f'; sg.fillRect(0, 0, SW, SH); var k = Math.max(0, Math.min(1, (stT - HHK.lit) / (HHK.land - HHK.lit))); logo = hhLogo(sg, SW / 2, -40 + k * 240); sg.globalAlpha = 1;
           if (stT >= HHK.land) K.txt(sg, '\u00ae KITSUNE SOFT', SW / 2, 240, 12, '#306230', 'center', 800); } }
-      else { if (st === 'intro' && G.introDraw) { G.draw(sg, t); G.introDraw(sg, stT); } else G.draw(sg, t);
+      else { if (st === 'intro' && G.introDraw) { if (root.FFF_HH_INTRO_FULL) G.draw(sg, t); G.introDraw(sg, stT); } else G.draw(sg, t); /* sun1-perf: the VS intro paints the whole LCD opaque (gradient fillRect 0,0,SW,SH), so the arena frame under it was drawn and thrown away every intro frame; skipped (FFF_HH_INTRO_FULL = 1 restores it for the pixel check) */
         if (st === 'intro') { if (desk) { K.txt(sg, '\u2190 \u2192 WALK \u00b7 \u2191 JUMP \u00b7 Z ATTACK \u00b7 X SPECIAL', SW / 2, SH - 44, 11, '#fff', 'center', 800); K.txt(sg, 'ENTER PAUSE \u00b7 SHIFT CONTROLS \u00b7 ESC SHUT OFF', SW / 2, SH - 26, 11, '#fff', 'center', 800); }
           else { K.txt(sg, 'DRAG LEFT / RIGHT TO WALK', SW / 2, SH - 44, 11, '#fff', 'center', 800); K.txt(sg, 'SWIPE UP TO JUMP \u00b7 A ATTACK \u00b7 B SPECIAL', SW / 2, SH - 26, 11, '#fff', 'center', 800); } }
         if (st === 'result' && res) { sg.fillStyle = 'rgba(0,0,0,.5)'; sg.fillRect(0, 0, SW, SH); K.otxt(sg, res.won ? 'YOU WIN!' : 'YOU LOSE', SW / 2, 150, 38, res.won ? '#ffd860' : '#ff5a6a');
