@@ -73,6 +73,7 @@
     return o;
   }
   function haseItems() {
+    if (root.FFF_HS && FFF_HS.learned && FFF_HS.learned()) return []; /* v6564-healstyle: medical stock went to the clinic after the Kampo lesson */
     var base = (root.FFF_S2P2 && FFF_S2P2.MENU && FFF_S2P2.MENU.length) ? FFF_S2P2.MENU.slice() : HASE_FALLBACK.slice();
     return base.map(function (it) { return decorateHase(it); });
   }

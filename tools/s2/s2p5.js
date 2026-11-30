@@ -526,7 +526,7 @@
   }
   function introThenFight() {
     var lines = pv(VO.shutter);
-    function go() { startShutterFight(); }
+    function go() { whenFree(startShutterFight); } /* v6566-rc: bossEnt's done fires while the cine still holds W.dlg/W.cut, so busy() swallowed the fight and Masa looped his intro forever */
     try {
       if (typeof bossEnt === 'function') {
         if (MASA) W.bentS = { id: 'mb2_depot', s: MASA };

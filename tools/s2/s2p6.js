@@ -205,7 +205,7 @@
         if (k && typeof k === 'string') {
           if (k.indexOf('world:s2m:buy:j6_') === 0) P6._ate = 1;
           if (k.indexOf('world:s2m:buy:j6_ramen:') === 0 && /:0$/.test(k) && (J().freeBowls | 0) > 0) { J().freeBowls = (J().freeBowls | 0) - 1; sv(); }
-          else if (k === 'world:shop:close' && afterMeal && P6._ate) { var f = afterMeal; afterMeal = null; P6._ate = 0; setTimeout(function () { whenFree(f); }, 400); }
+          else if (k === 'world:shop:close' && afterMeal) { /* v6566-rc: was '&& P6._ate'; at full HP and SP every bowl/tea reads 'HP full'/'SP full', so a healthy player could never buy and the Ramen (and Izakaya tip) beat never fired. Closing the menu at the counter now counts. */ var f = afterMeal; afterMeal = null; P6._ate = 0; setTimeout(function () { whenFree(f); }, 400); }
           if (P6.onEv) P6.onEv(k);
         }
       } catch (e) {}
@@ -335,6 +335,13 @@
   P6.s2Tgt = s2Tgt;
   if (typeof c2LocksT === 'function') { var lt0 = c2LocksT; c2LocksT = function () { try { var t = s2Tgt(); if (t) return t; } catch (eL) {} return lt0.apply(this, arguments); }; }
   if (typeof c2QT === 'function') { var qt0 = c2QT; c2QT = function () { try { var t = s2Tgt(); if (t) return t; } catch (eQ) {} return qt0.apply(this, arguments); }; }
+  /* v6566-rc (restored GGD-173; kept after 22e57cc's own P5/P6 hooks, this covers Night Runs/lookout/garage): the S2 phase quests (Night Runs .. Jin) open as the active quest (qOpen sets S.qa), but only Wagashi Row hooked c2QT; the rest fell
+   * through to c2QT's last-resort 'Clinic' pin (Night Runs pointed at the clinic door). When that fallback fires for one of them, use the
+   * phase's own target (the same one Four Corners shows). */
+  if (typeof c2QT === 'function') { var qtS2 = c2QT; c2QT = function () { var r = qtS2.apply(this, arguments);
+    try { var s = c2S(), M = { cq2_s2_runs: root.FFF_S2P2, cq2_s2_boat: root.FFF_S2P3, cq2_s2_gar: root.FFF_S2P4, cq2_s2_depot: root.FFF_S2P5, cq2_s2_jin: P6 }, PM = s && M[s.qa];
+      if (PM && typeof PM.s2Tgt === 'function' && r && r.lab === 'Clinic') { var t = PM.s2Tgt(); if (t && t.x != null) { var rm = t.room || 'town'; return { qid: s.qa, kind: 'main', lab: t.lab, x: t.x, y: t.y, dg: 'c2', c2: rm, rooms: rm !== 'town' ? [rm] : [], loc: t.loc || r.loc, n: r.n }; } } } catch (eQ) {}
+    return r; }; }
 
   function chainRepair() {
     if (!p6Enter()) return;
@@ -433,7 +440,7 @@
   function vipLive() { return qOn() && stg() === 'ramen'; }
   function karaArrive() {
     var j = J();
-    whenFree(function () { if (room() !== 'kara') return; lockIn(1); talk(!j.kIn ? VO.karaIn : VO.karaIn2, function () { j.kIn = 1; sv(); lockIn(0); }); });
+    whenFree(function () { if (room() !== 'kara') return; lockIn(1); talk(!j.kIn ? VO.karaIn : VO.karaIn2, function () { j.kIn = 1; sv(); lockIn(0); b4Fire(); }); });
   }
   function vipArrive() {
     if (!vipLive()) return;

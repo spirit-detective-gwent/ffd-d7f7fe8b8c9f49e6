@@ -49456,7 +49456,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   function s2Tgt() {
     if (!on() || !qOn()) return null;
     var t = stg(), p = FLIP_AT, lab = 'Flip';
-    if (t === 'sawshop' || (path() === 'balanced' && t === 'open')) { p = SHOP_AT; lab = 'Sweet shop'; }
+    if (t === 'sawshop') { p = SHOP_AT; lab = 'Sweet shop'; } /* v6566-rc: Compassionate too hears Flip first (journal step 1); the pin used to send it to Chiyo's door at 'open', where the door talk never advances the quest */
     if (t === 'w1') { p = [2460, 3190]; lab = 'Wagashi row'; }
     if (t === 'w2') { p = [2520, 3190]; lab = 'Wagashi row'; }
     if (t === 'clash') { p = X3C; lab = 'Wagashi row'; }
@@ -50186,10 +50186,10 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     var surf0 = c2Surf;
     c2Surf = function (x, y) { var k = c2Room(); if (k === 'mina') return 'stone'; if (k === 'mshop') return 'concrete'; return surf0.apply(this, arguments); };
   }
-  INT.c2_town.spots.push({ id: 's2_e_mshop', r: [4020, 3150, 4190, 3322], at: SHOP_DOOR.at, face: 3, lab: 'Enter' }); /* v6.5.66: the doors are on the building wall now; tap the shopfront (generous rect, no floating tag) */
+  INT.c2_town.spots.push({ id: 's2_e_mshop', r: [4020, 3150, 4190, 3322], at: SHOP_DOOR.at, face: 3, lab: 'Enter' }); /* v6.5.66: the doors are on the building wall now; tap the shopfront (generous rect, no floating tag), Ryo walks to the step and in */
   INT.c2_town.spots.push({ id: 's2_e_mina', r: [4396, 3150, 4566, 3322], at: LOB_DOOR.at, face: 3, lab: 'Enter' });
   INT.c2_town.spots.push({ id: 's2_p2_flip', r: [2320, 3110, 2400, 3210], at: [2360, 3190], face: 1, lab: 'Talk' });
-  if (typeof TRANS !== 'undefined') { TRANS.s2_e_mshop = 1; TRANS.s2_e_mina = 1; TRANS.s2_to_lobby = 1; TRANS.s2_to_shop = 1; }
+  if (typeof TRANS !== 'undefined') { TRANS.s2_to_lobby = 1; TRANS.s2_to_shop = 1; delete TRANS.s2_e_mshop; delete TRANS.s2_e_mina; } /* v6.5.66 (restored GGD-173): the shopfronts are tap targets (generous rects over the sidewalk), not walk-in doors, like udon/Machi in NQ */
   delete INT.c2_town.G;
   function roomOpen() { return on() && punkAfterSeal(); }
   P2.roomOpen = roomOpen; P2.SHOP_DOOR = SHOP_DOOR; P2.LOB_DOOR = LOB_DOOR;
@@ -50336,7 +50336,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   var RUNS = [
     { at: [3610, 3050], k: 's2_r0', lab: 'East canal bridge' },
     { at: [3610, 3480], k: 's2_r1', lab: 'East canal bridge' },
-    { at: [4100, 3490], k: 's2_r2', lab: 'SE street' }
+    { at: [4100, 3376], k: 's2_r2', lab: 'SE street' } /* v6.5.66: on the sidewalk in front of Hase Repair (3490 was the canal) */
   ];
   function s2Tgt() {
     if (!punkAfterSeal() || !wagaDone()) return null;
@@ -50707,7 +50707,8 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   /* south-quay walkway, not the canal (the old 4100,3720 pin sat in the water) */
   var QUAY_AT = [4780, 3880];
   var GARAGE_AT = [4040, 3900];
-  var BOAT_DOOR = { r: [4780, 3480, 4880, 3600], at: BOAT_AT, to: 'boat', out: [BOAT_AT[0], BOAT_AT[1] + 24] };
+  /* v6566-rc: the boardwalk under the façade is not walkable below y 3600, so the rect now reaches the walkable lip (y 3664+) and 'at'/'out' sit on it; before, no player could ever step into the door */
+  var BOAT_DOOR = { r: [4780, 3480, 4880, 3690], at: [4830, 3680], to: 'boat', out: [4830, 3712] };
   var QUAY_SPOT = { r: [4680, 3800, 4920, 3960], at: QUAY_AT };
   var RW = 1280, RH = 900;
   function roomDef(k, n, extra) {
@@ -50962,11 +50963,14 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       try {
         if (on()) {
           if (a === 's2_e_boat') {
+            /* v6566-rc: nothing ever entered the lookout (act0 has no s2_e_boat case) */
+            if (!roomOpen()) return true;
+            c2Enter('boat');
             if (alreadyClear() && qOn() && stg() !== 'skip') {
               /* let them enter, then the empty room plays the skip */
               later(400, function () { if (room() === 'boat' && qOn()) playSkip(); });
             }
-            return act0.apply(this, arguments);
+            return true;
           }
           if (a === 's2_qy') { quayTalk(); return true; }
           if (a === 's2_talk_kaji') { insideTalk(); return true; }
@@ -51986,7 +51990,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   }
   function introThenFight() {
     var lines = pv(VO.shutter);
-    function go() { startShutterFight(); }
+    function go() { whenFree(startShutterFight); } /* v6566-rc: bossEnt's done fires while the cine still holds W.dlg/W.cut, so busy() swallowed the fight and Masa looped his intro forever */
     try {
       if (typeof bossEnt === 'function') {
         if (MASA) W.bentS = { id: 'mb2_depot', s: MASA };
@@ -52387,6 +52391,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     return o;
   }
   function haseItems() {
+    if (root.FFF_HS && FFF_HS.learned && FFF_HS.learned()) return []; /* v6564-healstyle: medical stock went to the clinic after the Kampo lesson */
     var base = (root.FFF_S2P2 && FFF_S2P2.MENU && FFF_S2P2.MENU.length) ? FFF_S2P2.MENU.slice() : HASE_FALLBACK.slice();
     return base.map(function (it) { return decorateHase(it); });
   }
@@ -53890,7 +53895,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
         if (k && typeof k === 'string') {
           if (k.indexOf('world:s2m:buy:j6_') === 0) P6._ate = 1;
           if (k.indexOf('world:s2m:buy:j6_ramen:') === 0 && /:0$/.test(k) && (J().freeBowls | 0) > 0) { J().freeBowls = (J().freeBowls | 0) - 1; sv(); }
-          else if (k === 'world:shop:close' && afterMeal && P6._ate) { var f = afterMeal; afterMeal = null; P6._ate = 0; setTimeout(function () { whenFree(f); }, 400); }
+          else if (k === 'world:shop:close' && afterMeal) { /* v6566-rc: was '&& P6._ate'; at full HP and SP every bowl/tea reads 'HP full'/'SP full', so a healthy player could never buy and the Ramen (and Izakaya tip) beat never fired. Closing the menu at the counter now counts. */ var f = afterMeal; afterMeal = null; P6._ate = 0; setTimeout(function () { whenFree(f); }, 400); }
           if (P6.onEv) P6.onEv(k);
         }
       } catch (e) {}
@@ -54020,6 +54025,13 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   P6.s2Tgt = s2Tgt;
   if (typeof c2LocksT === 'function') { var lt0 = c2LocksT; c2LocksT = function () { try { var t = s2Tgt(); if (t) return t; } catch (eL) {} return lt0.apply(this, arguments); }; }
   if (typeof c2QT === 'function') { var qt0 = c2QT; c2QT = function () { try { var t = s2Tgt(); if (t) return t; } catch (eQ) {} return qt0.apply(this, arguments); }; }
+  /* v6566-rc (restored GGD-173; kept after 22e57cc's own P5/P6 hooks, this covers Night Runs/lookout/garage): the S2 phase quests (Night Runs .. Jin) open as the active quest (qOpen sets S.qa), but only Wagashi Row hooked c2QT; the rest fell
+   * through to c2QT's last-resort 'Clinic' pin (Night Runs pointed at the clinic door). When that fallback fires for one of them, use the
+   * phase's own target (the same one Four Corners shows). */
+  if (typeof c2QT === 'function') { var qtS2 = c2QT; c2QT = function () { var r = qtS2.apply(this, arguments);
+    try { var s = c2S(), M = { cq2_s2_runs: root.FFF_S2P2, cq2_s2_boat: root.FFF_S2P3, cq2_s2_gar: root.FFF_S2P4, cq2_s2_depot: root.FFF_S2P5, cq2_s2_jin: P6 }, PM = s && M[s.qa];
+      if (PM && typeof PM.s2Tgt === 'function' && r && r.lab === 'Clinic') { var t = PM.s2Tgt(); if (t && t.x != null) { var rm = t.room || 'town'; return { qid: s.qa, kind: 'main', lab: t.lab, x: t.x, y: t.y, dg: 'c2', c2: rm, rooms: rm !== 'town' ? [rm] : [], loc: t.loc || r.loc, n: r.n }; } } } catch (eQ) {}
+    return r; }; }
 
   function chainRepair() {
     if (!p6Enter()) return;
@@ -54118,7 +54130,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   function vipLive() { return qOn() && stg() === 'ramen'; }
   function karaArrive() {
     var j = J();
-    whenFree(function () { if (room() !== 'kara') return; lockIn(1); talk(!j.kIn ? VO.karaIn : VO.karaIn2, function () { j.kIn = 1; sv(); lockIn(0); }); });
+    whenFree(function () { if (room() !== 'kara') return; lockIn(1); talk(!j.kIn ? VO.karaIn : VO.karaIn2, function () { j.kIn = 1; sv(); lockIn(0); b4Fire(); }); });
   }
   function vipArrive() {
     if (!vipLive()) return;
