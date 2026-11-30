@@ -1,3 +1,7 @@
+## sun1-bugfix (2026-11-29 ET)
+- base origin/main a9f63ee (v6.5.68 live); merged sun1-herbgrow 29aeac1, sun1-laundry cb7a97c, sun1-kanata e3848ae, sun1-f1b9 bc72709 (only PROGRESS.md conflicted; union). index.html == re-run of nq/hpcurve/laundry/s2 injectors (no diff). herbgrow S2GARDEN present.
+- suites: tools/sun1/run_full.sh <tree> <logdir> fwd|rev|list [jobs]; heat: tools/sun1/run_heat.sh <tree> <live> <logdir>. logs /workspace/sun1/logs/full, /workspace/sun1/logs/heat
+
 # sun1-herbgrow (GGD-167)
 - base v6568-int 9094d44; cherry-picked herbgrow-restore b195879 -> e9e2e0d
 - build.py idempotent on this tree (cmp OK); test_herbgrow 22/22
