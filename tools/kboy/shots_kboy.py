@@ -52,6 +52,7 @@ async def run(p, root, tag):
 def pair(name, caption):
     a, c = '%s/raw/%s_before.png' % (OUT, name), '%s/raw/%s_after.png' % (OUT, name)
     ims = [Image.open(x).convert('RGB') if os.path.exists(x) else None for x in (a, c)]
+    ims = [im.crop(((im.size[0] - 600) // 2, 0, (im.size[0] + 600) // 2, im.size[1])) if im and im.size[0] > im.size[1] else im for im in ims]  # desktop: the console
     base = next(i for i in ims if i); w, h = base.size; sc = 600 / h if h > 600 else 1; W2, H2 = int(w * sc), int(h * sc)
     out = Image.new('RGB', (W2 * 2 + 30, H2 + 70), (16, 20, 28)); d = ImageDraw.Draw(out)
     try: f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 18); f2 = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 14)
