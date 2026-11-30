@@ -178,3 +178,5 @@ Shots /workspace/sun1/shots/faculty/. Tools tools/faculty/.
 - 07:06 reg3 done: test_staffroom 81/81 (pre-bark build), test_faculty_look 50/50, test_sr_migrate 24/24 (both on the bark build). Barks committed; final test_staffroom + guards + bark probe running.
 - 07:12 walk2/LIVELINESS.md written (3 implemented, 9 listed). Back-turned foes rarely bark (touch-fight first) - listed as idea 9.
 - 07:16 final on d3d4762 build: test_staffroom 81/81, guards 4/4 ok. Done; no bump/push.
+- 07:25 built the 7 approved additions (8f0db6b). test_faculty_added.py (new) running.
+- 07:33 test_faculty_added 18/18 (ptable spot enlarged to 66px tall so every tag is >=44px on screen). Flyer/coin CSS drawings rendered wrong -> painted world/sr_flyer.webp + sr_coin.webp (paint_props.py). Re-running.

@@ -106,11 +106,9 @@ var srAlert0 = alertOn; alertOn = function (q) { var r = srAlert0.apply(this, ar
 /* added (Erik-approved walk2 ideas): the copier's tournament flyer after the pickup, the rummager's dropped yen, the enemies' line at fight start */
 var SR_DROP = 10;
 (function () { if (document.getElementById('srcss')) return; var st = document.createElement('style'); st.id = 'srcss';
-  st.textContent = '.wprop.srfly{left:574px;top:272px;width:54px;height:40px;z-index:372;background:#f7f5ee;border:2px solid #2a2430;border-radius:3px;transform:rotate(-7deg);box-shadow:3px 4px 0 rgba(0,0,0,.18);' +
-    'background-image:linear-gradient(#2a2430,#2a2430),linear-gradient(#c33,#c33),linear-gradient(#8a8590,#8a8590),linear-gradient(#8a8590,#8a8590);background-size:34px 5px,24px 3px,38px 2px,30px 2px;background-position:9px 6px,14px 15px,7px 23px,11px 29px;background-repeat:no-repeat}' +
-    '.wprop.srfly.srfly-in{animation:srflyin .7s ease-out 1}@keyframes srflyin{0%{transform:translate(4px,-34px) rotate(0deg) scale(.7);opacity:0}60%{opacity:1}100%{transform:rotate(-7deg)}}' +
-    '.wprop.srcoin{left:404px;top:300px;width:30px;height:16px;z-index:416;background:radial-gradient(ellipse at 35% 40%,#fff6b0 0 18%,#f2c94c 19% 62%,#b8891d 63%);border:2px solid #4a3410;border-radius:50%;box-shadow:9px 5px 0 -2px #e0b23a,9px 5px 0 0 #4a3410}' +
-    '.wprop.srcoin.out,.wprop.srfly.out{opacity:0;transition:opacity .35s}';
+  st.textContent = '.wprop.srfly{left:572px;top:268px;width:60px;height:46px;z-index:414;background-image:url(world/sr_flyer.webp?v=' + BUILD + ')}' +
+    '.wprop.srfly.srfly-in{animation:srflyin .7s ease-out 1}@keyframes srflyin{0%{transform:translate(4px,-34px) scale(.7);opacity:0}60%{opacity:1}100%{transform:none}}' +
+    '.wprop.srcoin{left:494px;top:318px;width:32px;height:18px;z-index:436;background-image:url(world/sr_coin.webp?v=' + BUILD + ')}';
   document.head.appendChild(st); })(); /* one-shot animations only */
 function srDropOn() { var S = srS(); return !!(S.f.sent0 && !S.drop); }
 function srFlyerEl(fresh) { if (W.srFly && W.srFly.parentNode) return W.srFly; var e = document.createElement('i'); e.className = 'wprop srfly' + (fresh ? ' srfly-in' : ''); layer.appendChild(e); W.ints.push({ el: e }); W.srFly = e; return e; }

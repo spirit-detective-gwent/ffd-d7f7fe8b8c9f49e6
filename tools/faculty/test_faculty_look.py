@@ -28,7 +28,7 @@ async def main():
         await J(pg, "(function(){var e0=FFF_UI.ev;root.__evl=[];FFF_UI.ev=function(s){root.__evl.push(String(s));return e0.apply(this,arguments)};return 1})()")
         order = sorted(G['rooms'].items(), key=lambda kv: any(s[3] in ('box', 'stash') for s in kv[1]['spots']))  # the box room last (its pickup scene runs on)
         for k, Rm in order:
-            Rm = dict(Rm); Rm['spots'] = sorted(Rm['spots'], key=lambda s: s[3] in ('box', 'stash'))
+            Rm = dict(Rm); Rm['spots'] = sorted([x for x in Rm['spots'] if x[3] not in ('flyer', 'drop')], key=lambda s: s[3] in ('box', 'stash'))  # flyer/drop: conditional, covered by test_faculty_added
             await sr_room(pg, k)
             await J(pg, "(function(){var S=FFF_SR.S();(W.dgF||[]).forEach(function(f){S.f[f.key]=1;f.s.el.remove()});W.dgF=[];return 1})()")  # no roamers in the way of the taps
             for s in Rm['spots']:
@@ -68,7 +68,7 @@ async def main():
             await put(pg, s[2][0], s[2][1], 3); await J(pg, "dgAct('sr_%s');1" % sid); await pg.wait_for_timeout(500); bb = await J(pg, BUB)
             ok('%s/%s after: Look line as plain text' % (k, sid), bb['on'] and bb['line'] == LOOK[sid] and not bb['dlgOn'], bb)
             await J(pg, "if(typeof commentHide==='function')commentHide();1")
-        ok('every examinable tapped (%d)' % n, n == sum(len(r['spots']) for r in G['rooms'].values()), n)
+        ok('every examinable tapped (%d)' % n, n == sum(len([x for x in r['spots'] if x[3] not in ('flyer', 'drop')]) for r in G['rooms'].values()), n)
         ok('no page errors', not errs, errs[:3])
         await b.close()
     c = sum(1 for _, x in R if x); print('\n%d/%d passed' % (c, len(R)))
