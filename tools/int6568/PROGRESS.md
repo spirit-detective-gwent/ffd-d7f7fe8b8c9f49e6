@@ -37,3 +37,6 @@ Worktree /workspace/v6568/int, branch v6568-int off live 5a2a5ab. Logs /workspac
 - Known pre-existing (same code in live 5a2a5ab): rcfix 20/29 + healstyle 38/40 = f1b9eae drops (audit tsv, not restored tonight); t_hotel (j6_rest_kh removed by
   design, desk is FFF_HR.desk); kampogoons 'FFF_BUILD unbumped' (stale branch guard).
 - turfevents heat gate compared against /workspace/v6567/live (2e63b0c, v6.5.66) by default -> rerun with LIVE_INDEX=5a2a5ab at low load.
+## Finish (02:40-)
+- hotelpull 'turn: look back to the door': alone at low load int 2/2 PASS, live 5a2a5ab 2/2 PASS -> load-timing flake in the parallel full run, no fix needed.
+- Bump to v6.5.68 (FFF_BUILD v6568, .vtag, #ver/vtag JS) + HANDOFF entry.

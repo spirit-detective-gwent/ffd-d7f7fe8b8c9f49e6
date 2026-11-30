@@ -11,6 +11,21 @@ Full rules, story and process: see the handoff doc Ernest shared (FoxFireFist_Ha
 
 ## Log (newest first)
 
+### 2026-11-29 — executor (Grok Bot) — v6.5.68 — unpublished (v6568-int)
+
+Versions: `window.FFF_BUILD="v6568"`, title `.vtag` "v6.5.68", `#ver` text "v6.5.68". Branch `v6568-int` off live `5a2a5ab` (v6.5.67). Not pushed. Not published.
+
+Merged (all `--no-ff`): v6568-noguard 3cfaeb8 (Cover Up is a plain Guard 2 for everyone; shields start at Guard 0), v6568-studentpics bf99922 (painted student busts), v6568-nursecart 7281c5a (Ryo walks to the nurse cart before the first wrap, `@@FFF_NC_*`, `tools/nursecart/inject.py`), v6568-nodroppop 7ab688f (enemy drops skip the centre +1 pill; `tools/nodroppop/check_nodroppop.py` runs from every injector), v6568-nopinch 30dd57a (manual pinch zoom removed; `FFF_ZOOM` is a fixed-1 stub), v6567-elev 734a667 (GGD-148 hotel elevator: doors close on them, rest in the dark, step out), v6568-staffroom dc0bba1 (GGD-107 On-Call Room, Sota's key quest, 6-room annex `/* SR_BEGIN */`, challengers locked until the lesson, Rin/Kaito/Haru/Yuto in their own rooms), v6568-slowmo f6a1ec1 (GGD-149 overkill small/huge slow-mo + last-kill cine + Ending B overlay for story wins, `tools/slowmo/inject.py`, `FFF_SM_OFF=1` kill switch).
+
+Merge notes: only root PROGRESS.md add/add conflicts (kept both) and the elevator branch vs live's cherry-pick of the desk-bubble fix (hr.js comment -> elev, test_hotelroom -> live's dlgArm-aware version, HR block re-injected). Every injector (staffroom/hh, hotelroom, nursecart, apply_roles, slowmo) re-run on the final tree: byte-identical. sh.py / run_media.sh from slowmo left untracked.
+
+Test-side updates (game untouched): cheats/portraits/outline follow the staffroom rooms and chat-first Play; escint, amb_check, hotelpull/real.py (stealth+hotelpull), ofuda, escint/auto press the Ending B Continue (`.smres .smr-go`); real_win budget 40 s; ngp_test takes `NGP_PORT`.
+
+Known, pre-existing (same code in live 5a2a5ab), not fixed tonight: rcfix 20/29 and healstyle 38/40 are features dropped by f1b9eae (audit: `tools/int6568/f1b9eae_dropped.tsv` — Wagashi kanban/noren art, s2LtFoe Kaji/Sada battle chars, lookout entry, Masa shutter whenFree, Hase medical stock after Kampo, c2QT S2-phase pin fallback, Izakaya regulars, herbgrow). Herbgrow port parked on local branch `herbgrow-restore` b195879 (Sunday list). t_hotel calls the removed `j6_rest_kh`; kampogoons has a stale "FFF_BUILD unbumped" guard; baseexp K8 outfit carry sheets 79/80 (also on live).
+
+Tests: p1/full/tail logs in /workspace/v6568/int_logs. turfevents heat vs live 5a2a5ab: fps 57.9 vs 58.1, heat 71.7 vs 71.6 (pass). hotelpull 'turn: they look back to the door when Ryo leaves' failed once in the parallel full run (load); re-run alone: int 2/2 PASS, live 2/2 PASS (load-timing flake, not a regression). Post-bump smoke: ch_smoke + check_markers.
+
+
 ### 2026-11-29 — executor (Grok Bot) — v6.5.67 — unpublished (v6567-rc)
 
 Versions: `window.FFF_BUILD="v6567"`, title `.vtag` "v6.5.67", `#ver` text "v6.5.67". Branch `v6567-rc`. Not pushed. Not published. Live remains `origin/main` `2e63b0c` (v6.5.66). No Chapter 2 playthrough — Erik is doing that himself.
