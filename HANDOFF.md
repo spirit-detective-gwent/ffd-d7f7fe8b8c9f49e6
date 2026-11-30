@@ -55,9 +55,9 @@ Erik asked (2026-11-30) that every assistant working on this game run releases t
 
 ## Log (newest first)
 
-### 2026-11-30 — executor (Grok Bot) — v6.5.69 — unpublished TEST build (sun1-int)
+### 2026-11-30 — executor (Grok Bot) — v6.5.69 — published (sun1-int, Erik t1033u)
 
-Versions: `window.FFF_BUILD="v6569"`, title `.vtag` "v6.5.69", `#ver` text "v6.5.69". Branch `sun1-int` off live `a9f63ee` (v6.5.68). Not pushed. Not published.
+Versions: `window.FFF_BUILD="v6569"`, title `.vtag` "v6.5.69", `#ver` text "v6.5.69". Branch `sun1-int` off live `a9f63ee` (v6.5.68). main fast-forwarded to sun1-int and pushed (Erik OK t1033u, 12:17 ET).
 
 New standing section above the log: "How releases are run (Grok Bot workflow)" (Erik t1025u), the release workflow every assistant follows.
 
@@ -68,9 +68,15 @@ Merged (all `--no-ff`, in order):
 - sun1-challines f295241 (each Ch1 challenger says one line after a handheld match: `HH_C1L`, `hhC1Line`, pushed first in `hhAfter`; `NM.glitch` = Kōno "Glitch").
 - sun1-kboy 86461fb (Kitsune Boy: Shut off switch, START pause / SELECT controls, A/B result, warm Again, boot, press-in, speaker filter, desk hints, mini screen; tools/hh/hh.js + hh.css, s2arc.js).
 - sun1-faculty d7e2950 (Staff Room look lines plain text, comment() strips markup; 4-room annex with variable-size painted rooms (Principal / Entrance / Staff Room / Print Room labels), note -> Print Room stash, enemy first-notice lines, phone ring waits out the key toast, chair kid walks round the desk; 7 additions: VP desk phone + second-visit line, Print Room pin, paper trail, Aoi line in the Principal's office, copier tournament flyer, rummager yen drop, fight-start lines; tools/staffroom/sr.js).
+- sun1-hitko f31bfe9 (single-red KO flow, time-based hit fade, group-KO pop-back fix; Erik approved) and 9f53ac4 (timing tweak, Erik t1029u: last-kill hold 1600/1000 ms, ease back 500*K, music at 500, OKT.huge.out 600; sm.js + test_slowmo.py).
+- sun1-kbsnd 4855a54 (Kitsune BOY sounds; tools/kbsnd/splice.py regenerates its index.html blocks).
+- sun1-perf ec184d3 (Kitsune BOY VS intro skips the hidden arena frame under its opaque background, pixel-identical, ~38% cheaper draw, `FFF_HH_INTRO_FULL=1` restores it; early-end banner fix: hh end() calls G.hush() so no ROUND/FIGHT! call-out sits under YOU WIN!, live had it too).
+- sun1-int own: finHold() + fight() guard: no roamer notices/chases/joins during Gouki's finale or in the Neon Game Center (tools/sun1int/test_finhold.py). ngpgouki root cause was harness/load (foyer roamer engaging during to_arena teleports), not a merge regression; guard kept as harmless.
 
 Merge notes: only root PROGRESS.md conflicts (kept both). challines + lotus edits were index.html-only; ported into tools/hh/hh.js and tools/s2/s2arc_fight.js so hh/staffroom injectors are byte-identical on this tree.
-Tests, heat/fps and the Ch1 -> Neon Game Center playthrough: see PROGRESS.md (sun1-int section).
+Tests, heat/fps and the Ch1 -> Neon Game Center playthrough: see tools/sun1int/PROGRESS.md. Final (f2847c9 code): hitko 17/17, slowmo 115/115, finhold 5/5, challengers 30/30, cheats 94/0, hhplace 166/166, earlier on a2f71ab: test_kboy 53/53, hh 125/125, hhch2 123/123, shonen 36/36, hhsp 41/41, healstyle 41/41, winsound 32/32; playthrough 26/26 (mb_art finding = dialog waiting on OK, false positive).
+Perf vs live (quiet box): world walks all ~60 fps (Staff Room walk 60.0 vs 59.8, +0.5 heat; perf_world's old 49 fps was a roamer fight in the sample, PERF_PEACE=1 now); battles int 57.0/57.3 fps, 37.1/38.1 heat vs live 56.8/56.9, 40.5/39.1; Kitsune BOY Again 55.0 vs 44.8 fps (heat 96.8 vs 72.0: the window now holds the VS intro, kboy design), Shut off 52.2 vs 51.4 fps.
+Review gallery: /workspace/sun1/review_final (INDEX.md, 34 contact sheets).
 
 ### 2026-11-29 — executor (Grok Bot) — v6.5.68 — unpublished (v6568-int)
 
