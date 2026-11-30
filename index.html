@@ -53539,8 +53539,18 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   G.WILD_HINT_SEAL = G.WILD_HINT;
   G.HB_IDS = ['hb_p1', 'hb_p2', 'hb_p3', 'hb_p4', 'hb_p5', 'hb_p6', 'hb_p7', 'hb_p8', 'hb_p9'];
   function wildHintLine() { return G.WILD_HINT; }
+  /* sun1 (GGD-167): Ch1/Ch2 block #wtoast unless it is on the keep list, so these two hints
+   * never showed. Ryo says them in the comment bubble instead (same pattern as "It's empty."). */
+  G.TEND_SAY = 'Doc\u2019s tending these. They\u2019ll be ready after we finish a job.';
+  G.WILD_SAY = 'Some ginger comes back every two streets we take.';
+  function say(line, fallback) {
+    try {
+      if (typeof comment === 'function') { comment([['ryo', line, { mood: 'neutral' }]]); return; }
+      if (typeof toast === 'function') toast(fallback);
+    } catch (e) {}
+  }
   function plantedHint() {
-    try { if (typeof toast === 'function') toast(G.TEND_HINT); } catch (e) {}
+    say(G.TEND_SAY, G.TEND_HINT);
     ev('world:garden:tendhint');
   }
   function wildHint() {
@@ -53548,7 +53558,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     if (S && S.e && S.e.wildHint) return;
     if (S && S.e) S.e.wildHint = 1;
     try { if (typeof save === 'function') save(); } catch (eS) {}
-    try { if (typeof toast === 'function') toast(wildHintLine()); } catch (e) {}
+    say(G.WILD_SAY, wildHintLine());
     ev('world:garden:wildhint');
   }
   /* v6568-herbgrow (Erik t788/t789): wild ginger, not pot bloom. Count each street
