@@ -45,8 +45,10 @@ async def tree(p, port, root, tag):
     for key, js, to in SCENES:
         while os.getloadavg()[0] > 5: await asyncio.sleep(20)
         await ev(pg, HUSH); await ev(pg, js); await pg.wait_for_timeout(1800); await ev(pg, HUSH)
+        if os.environ.get('PERF_PEACE'): await ev(pg, "W.cool=999;1")  # sun1-perf: no roamer notices / touch-fights during the sample (the walk, not a battle start)
         await ev(pg, "(function(){var p=findPath(W.ryo.x,W.ryo.y,%d,%d);W.path=p||[];if(p&&p.length)W.goal=p[p.length-1];return 1})()" % tuple(to))
-        res[key] = await sample(pg, cdp, 6); res[key]['in'] = await ev(pg, "W.inside&&W.inside.id"); res[key]['foes'] = await ev(pg, "(W.dgF||[]).length")
+        res[key] = await sample(pg, cdp, 6); res[key]['in'] = await ev(pg, "W.inside&&W.inside.id"); res[key]['foes'] = await ev(pg, "(W.dgF||[]).length"); res[key]['battle'] = await ev(pg, "!!(root.FFF_UI&&FFF_UI.ST&&FFF_UI.ST.b)")
+        if res[key]['battle']: await ev(pg, "try{var b=FFF_UI.ST.b;(b.grp||[]).forEach(function(s){if(s)s.hp=0});if(b.s[1])b.s[1].hp=0;b.winner=0;b.over=true;FFF_UI.endMatch()}catch(e){};1"); await pg.wait_for_timeout(2500); await ev(pg, HUSH)
         print(tag, key, res[key], flush=True)
     res['_errs'] = errs[:5]; await b.close(); return res
 async def main():
