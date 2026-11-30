@@ -180,6 +180,7 @@
     return best;
   }
   function gardenPop() {
+    hookJobCycle();
     css();
     migrateGarden();
     (W.g50p || []).forEach(function (o) { if (o.el) o.el.remove(); });
@@ -429,7 +430,10 @@
     var r = W.ryo, kind = potKind(o);
     ev('world:garden:tap:' + o.p.id);
     maybeIntro(function () {
-      if (!kind) return;
+      if (!kind) {
+        if ((potSt(o.p.id).st || '') === 'planted') plantedHint();
+        return;
+      }
       var bs = bestStand(o); o.sx = bs[0]; o.sy = bs[1];
       if (Math.hypot(r.x - o.sx, r.y - o.sy) <= G.NEAR2) { doPot(o, kind); return; }
       /* v6563: the 'Garden' spot box covers every pot stand, so a plain walk
@@ -683,7 +687,7 @@
           HERB.leaf.w = 'Buy seeds from Dr. Tsukikage, plant them in her pots, and pick a leaf after the next main or side quest.';
         }
         if (HERB.ginger) {
-          HERB.ginger.w = 'Ginger grows wild at the water\'s edge: canal flower beds, the flower boat at the east pier, and other waterfront sprigs. Endō\'s Yard map marks the live spots for one cycle.';
+          HERB.ginger.w = 'Ginger grows wild at the water\'s edge: canal flower beds, the flower boat at the east pier, and other waterfront sprigs. Some ginger comes back every two streets you take. Endō\'s Yard map marks the live spots.';
         }
       }
       if (typeof C2_HERB_NOTE !== 'undefined') {
@@ -707,6 +711,98 @@
   }
 
   /* ---------- wrap world hooks ---------- */
+  G.TEND_HINT = 'Dr. Tsukikage is tending them. They\'ll be ready after you finish a job.';
+  G.WILD_HINT = 'Some ginger comes back every two streets you take.';
+  G.WILD_HINT_JOB = G.WILD_HINT;
+  G.WILD_HINT_SEAL = G.WILD_HINT;
+  G.HB_IDS = ['hb_p1', 'hb_p2', 'hb_p3', 'hb_p4', 'hb_p5', 'hb_p6', 'hb_p7', 'hb_p8', 'hb_p9'];
+  function wildHintLine() { return G.WILD_HINT; }
+  /* sun1 (GGD-167): Ch1/Ch2 block #wtoast unless it is on the keep list, so these two hints
+   * never showed. Ryo says them in the comment bubble instead (same pattern as "It's empty."). */
+  G.TEND_SAY = 'Doc\u2019s tending these. They\u2019ll be ready after we finish a job.';
+  G.WILD_SAY = 'Some ginger comes back every two streets we take.';
+  function say(line, fallback) {
+    try {
+      if (typeof comment === 'function') { comment([['ryo', line, { mood: 'neutral' }]]); return; }
+      if (typeof toast === 'function') toast(fallback);
+    } catch (e) {}
+  }
+  function plantedHint() {
+    say(G.TEND_SAY, G.TEND_HINT);
+    ev('world:garden:tendhint');
+  }
+  function wildHint() {
+    var S = S0();
+    if (S && S.e && S.e.wildHint) return;
+    if (S && S.e) S.e.wildHint = 1;
+    try { if (typeof save === 'function') save(); } catch (eS) {}
+    say(G.WILD_SAY, wildHintLine());
+    ev('world:garden:wildhint');
+  }
+  /* v6568-herbgrow (Erik t788/t789): wild ginger, not pot bloom. Count each street
+   * takeover from the existing turf-sting / seal events (one credit per block, and
+   * Gōda's seal + the nw+kissa sting share a credit). After every two, refill one
+   * alternating half of the 9 sprigs (5 then 4). Opening the chapter already has
+   * all 9 up; finishing the Kampo lesson does not grant a new batch. */
+  function halfIds(h) { return (G.HB_IDS || []).slice(h ? 5 : 0, h ? 9 : 5); }
+  function streetId(k) {
+    k = String(k || '');
+    if (k === 'world:nq:sting:done') return '';
+    var m = k.match(/^world:nq:sting:(.+)$/);
+    if (m) {
+      var keys = m[1];
+      if (keys === 'nw+kissa' || keys === 'kissa+nw' || keys === 'nw' || keys === 'kissa') return 'seal_sento';
+      return 'sting:' + keys;
+    }
+    m = k.match(/^world:c2:seal:([a-z]+)/);
+    return m ? 'seal_' + m[1] : '';
+  }
+  function refillHalf(h) {
+    var S = cyc(), n = 0;
+    S.hb = S.hb && typeof S.hb === 'object' ? S.hb : {};
+    halfIds(h).forEach(function (id) {
+      if (S.hb[id]) { delete S.hb[id]; n++; }
+    });
+    return n;
+  }
+  function noteStreet(why) {
+    var id = why && String(why).indexOf('world:') === 0 ? streetId(why) : String(why || '');
+    if (!id) return 0;
+    var S = cyc();
+    S.hbTook = S.hbTook && typeof S.hbTook === 'object' ? S.hbTook : {};
+    if (S.hbTook[id]) return 0;
+    S.hbTook[id] = 1;
+    S.hbTake = (S.hbTake | 0) + 1;
+    var n = 0;
+    if (S.hbTake % 2 === 0) {
+      n = refillHalf(S.hbHalf | 0);
+      S.hbHalf = (S.hbHalf | 0) ^ 1;
+    }
+    try { if (typeof save === 'function') save(); } catch (eS) {}
+    try { if (typeof c2Room === 'function' && c2Room() === 'town' && typeof g5HerbsPop === 'function') g5HerbsPop(); } catch (eP) {}
+    ev('world:garden:street:' + id + ':' + (S.hbTake | 0) + ':' + n);
+    return n;
+  }
+  function hookJobCycle() {
+    if (G.evWrap) return true;
+    var UI = root.FFF_UI;
+    if (!UI || typeof UI.ev !== 'function') return false;
+    var ev0 = UI.ev;
+    UI.ev = function (k) {
+      var r = ev0.apply(this, arguments);
+      try {
+        if (/^world:(c2|13t|13u|nq|s2|s2p[2-6]):quest:done/.test(String(k || '')) && typeof c2RefreshCycle === 'function') {
+          c2RefreshCycle(k);
+        }
+        if (streetId(k)) noteStreet(k);
+        if (String(k || '').indexOf('world:c2:herb:pick:') === 0 && (W.g5h || []).length === 0) wildHint();
+      } catch (eE) {}
+      return r;
+    };
+    G.evWrap = 1;
+    return true;
+  }
+
   function wrapWorld() {
     if (G.world) return; G.world = 1;
     if (typeof c2PopD === 'function') {
@@ -720,12 +816,29 @@
         try {
           if (!(why && String(why).indexOf('wake') === 0)) {
             bloomPots();
+            try { if (typeof save === 'function') save(); } catch (eS) {}
             var S = cyc();
             if (S.yardMap && S.yardMap.cyc !== (S.cyc | 0)) { /* expired on the new cycle */ }
             gardenPop();
             yardMark();
           }
         } catch (e) {}
+        return r;
+      };
+    }
+    /* v6568-herbgrow (Erik t780): the world's ev() lives in the world IIFE and
+     * forwards to FFF_UI.ev; window.ev is not that function. Hook the bus itself
+     * so c2lDone and the Nails/S2 qClose events actually refresh the cycle. */
+    hookJobCycle();
+    if (typeof g5HerbTick === 'function' && !G.herbTickWrap) {
+      G.herbTickWrap = 1;
+      var tick0 = g5HerbTick;
+      g5HerbTick = function () {
+        var before = (W.g5h || []).length;
+        var r = tick0.apply(this, arguments);
+        try {
+          if (before && (W.g5h || []).length === 0) wildHint();
+        } catch (eH) {}
         return r;
       };
     }
@@ -815,6 +928,7 @@
     patchCopy();
     wrapMugShop();
     wrapWorld();
+    hookJobCycle();
     wrapEatg();
     wrapGrade();
     wrapFightStart();
@@ -838,6 +952,13 @@
     migrate: migrateGarden,
     intro: maybeIntro,
     introDone: introDone,
+    plantedHint: plantedHint,
+    wildHint: wildHint,
+    wildHintLine: wildHintLine,
+    halfIds: halfIds,
+    streetId: streetId,
+    refillHalf: refillHalf,
+    noteStreet: noteStreet,
     yardActive: yardActive,
     yardMark: yardMark,
     buyYardMap: buyYardMap,

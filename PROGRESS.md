@@ -1,3 +1,11 @@
+# sun1-herbgrow (GGD-167)
+- base v6568-int 9094d44; cherry-picked herbgrow-restore b195879 -> e9e2e0d
+- build.py idempotent on this tree (cmp OK); test_herbgrow 22/22
+- walk found the tend hint + wild-ginger hint never show: Ch1/Ch2 toast backstop blocks non-keep-list toasts.
+  Fixed: Ryo says them in the comment bubble (s2garden.js say()); rebuilt S2GARDEN.
+- test_herbgrow 23/23 (rc=0) (added: tend hint visible on screen); walk after: plant 3 -> Ryo bubble hint -> FFF_NQ.qClose('cold') -> 3 bloomed -> pick -> 2 streets refill ginger -> reload keeps pots/ginger. before (live base): pots stay planted, no refill.
+- walk script: tools/herbgrow/walk_herbgrow.py <tree> <outdir>; shots /workspace/sun1/shots/herbgrow/{before,after}
+
 # v6568-studentpics PROGRESS
 Branch v6568-studentpics off 5a2a5ab, worktree /workspace/v6568/studentpics. Never bump/push/publish.
 Goal: replace flat chibi busts portraits/stu_{tanaka,mori,kimura}_{neutral,angry,beaten}.webp with painted busts in the
