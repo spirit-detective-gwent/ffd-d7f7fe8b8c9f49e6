@@ -1,6 +1,6 @@
 /* v6568-challengers (Erik t764u): every handheld (Shonen Showdown) challenger is a real character.
  * - own overworld sheets (world/hc_<id>_{walk,idle,map,fig}.webp, tools/challengers/build.py) registered like nqOwnLook looks, an own painted bust (Haru: portraits/taniguchi_*),
- *   and their own handheld fighter look (FFF_CHAL.look -> s2arc_fight HH.look: colours/hair/outfit only).
+ *   (no own handheld fighter look any more: sun1-lotus, Erik t992u. A challenger fights as the selectable fighter; FFF_CHAL.look -> HH.look may only recolour.)
  * - the Codex "Challengers" tab (home tile + tab strip): portrait, name, place, backstory, deck style, cheat, record. Locked entries stay a silhouette until met.
  * - Ch2 bracket ids are the FFF_TN ids (tn_<id>); their art + progress live on v6568-tourney (SAVE.arcTok.tn). Jun's art files are written under the tourney's stable keys.
  * Loaded after the HH block (needs FFF_HH.CH). No timers, no rAF. */

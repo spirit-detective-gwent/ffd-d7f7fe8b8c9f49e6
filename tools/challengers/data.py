@@ -1,34 +1,28 @@
 """v6568-challengers: the challenger roster for the Codex Challengers tab + BACKSTORIES.md (one source: this file).
 Per entry: id, n (name), ch (1|2), sub (one-line role), bio (2-4 sentences, school-delinquent tone), deck (fighter + style), cheat (or ''),
-npc (the speaker / portrait key the game uses), sp (the overworld sheet prefix; '' = see the tourney branch), look (the handheld fighter's own colours).
+npc (the speaker / portrait key the game uses), sp (the overworld sheet prefix; '' = see the tourney branch), no look: a challenger fights as the selectable fighter (sun1-lotus, Erik t992u).
 Ch2 ids are the FFF_TN bracket ids (v6568-tourney: TN_ECON.bracket); their npc keys are tn_<id>."""
 import json, sys
 from pathlib import Path
 CH1 = [
  dict(id='sota', n='Arai Sota', ch=1, sub='The tipster', npc='s_boy', sp='hc_sota', seat='lshp_boy_sit', paint='sota',
   bio='A quiet first-year who lived in his headphones until the Library hum got into them and put him under. Ryo and Aoi pulled them off his head, so now he sits in the Silent Study, tips off anyone who walks past, and takes a soda off whoever loses to him. The teachers boxed up his Kitsune BOY the week before, which only made him better at everything else.',
-  deck='Blue Lotus \u00b7 quick pokes, never overreaches', cheat='',
-  look=dict(skin='#f0c8a8', hair='#16161e', top='#7c808c', top2='#5a5e6a', shirt='#f2f2f2', pants='#1a1a24', shoe='#e8e8e8', trim='#d8d8e0', style='gakuran', hd='')),
+  deck='Blue Lotus \u00b7 quick pokes, never overreaches', cheat=''),
  dict(id='rin', n='Ueda Rin', ch=1, sub='Silent Study regular', npc='s_pony', sp='hc_rin', seat='lshp_pony_sit', paint='rin',
   bio='Sota\u2019s seatmate and the only person in the Library who never has to raise her voice. She keeps a ledger of favours owed after a third-year \u201cborrowed\u201d her lunch money for a whole term and nobody noticed; half the room is in it now. She plays the handheld the way she collects: patient, quiet, and in full.',
-  deck='The Ronin \u00b7 patient counters', cheat='',
-  look=dict(skin='#f0c8a8', hair='#7a4a2c', top='#26335e', top2='#d9a63a', shirt='#f2f2f2', pants='#26335e', shoe='#e8e8e8', trim='#f2f2f2', style='sailor', hd='pony')),
+  deck='The Ronin \u00b7 patient counters', cheat=''),
  dict(id='kaito', n='Fujii Kaito', ch=1, sub='Print Studio first-year', npc='hc_kaito', sp='hc_kaito', paint='kaito',
   bio='Spends every free period in the Print Studio with ink to his elbows and a pencil behind his ear, running zines off the old press and selling them at cost. Ryo and Aoi got him out of a possessed art class, and he never stops telling people how much he owes them. He rushes the handheld in combos, the same way he rushes a deadline.',
-  deck='Razor Rei \u00b7 rushdown combos', cheat='',
-  look=dict(skin='#e0b088', hair='#7a4a2c', top='#1c1c28', top2='#2e2e3c', shirt='#f2f2f2', pants='#1c1c28', shoe='#e8e8e8', trim='#c6a248', style='suit', hd='curly')),
+  deck='Masque \u00b7 rushdown combos', cheat=''),
  dict(id='haru', n='Taniguchi Haru', ch=1, sub='Lunch-line first-year', npc='hc_haru', sp='hc_haru', paint='taniguchi',
   bio='Works the cafeteria line for free lunches and ties a bandana on to keep his hair out of the miso. A week of skipped meals made him a soft touch for \u201cjust one bite\u201d before the Cafeteria went wrong, and he has not skipped a lunch since. He plays Iron Daimyo because slow, heavy and impossible to push around is how he wants to feel.',
-  deck='Iron Daimyo \u00b7 heavy hits, slow feet', cheat='',
-  look=dict(skin='#e8b890', hair='#17141c', top='#2e8c84', top2='#40a89e', shirt='#f2f2f2', pants='#1a1a22', shoe='#e8e8e8', trim='#f0eee4', style='gakuran', hd='spiky')),
+  deck='Ironclad \u00b7 heavy hits, slow feet', cheat=''),
  dict(id='yuto', n='Sakai Yuto', ch=1, sub='Track team runner', npc='yuto', sp='yuto', paint='yuto',
   bio='A runner who keeps walking because standing still lets the hum back in; it found him in the Library after a night of cramming with his headphones on. Ryo and Aoi freed him, and now he logs laps for the track team and waits out the heat in the Coach\u2019s Office. He picks Kaze Tenma to see whether anyone plays the hero better than the hero.',
-  deck='Kaze Tenma \u00b7 a mirror match, balanced', cheat='',
-  look=dict(skin='#f0c8a8', hair='#b0824e', top='#6e7a8a', top2='#4a5566', shirt='#f2f2f2', pants='#1e2230', shoe='#e8e8e8', trim='#c8d0dc', style='openjack', hd='spiky')),
+  deck='Kaze Tenma \u00b7 a mirror match, balanced', cheat=''),
  dict(id='glitch', n='K\u014dno \u201cGlitch\u201d', ch=1, sub='Shady handheld modder', npc='hc_glitch', sp='hc_glitch', paint='glitch',
   bio='Nobody is sure what year K\u014dno is in, or whether \u201cGlitch\u201d is a nickname or a fault. He mods handhelds behind the stall wall in the Storehouse Showers, where the fans are the only sound, and passes the best code down the line. He plays Black Comet and plays dirty, and the cheat he hands over after a loss is his own Double Shot.',
-  deck='Black Comet \u00b7 fast, plays dirty', cheat='Double Shot',
-  look=dict(skin='#e8c0a0', hair='#0e0e12', top='#17181f', top2='#2a2c36', shirt='#101014', pants='#14141a', shoe='#76ff78', trim='#76ff78', style='hoodie', hd='shaggy')),
+  deck='Long Fang \u00b7 fast, plays dirty', cheat='Double Shot'),
 ]
 CH2 = [
  dict(id='shin', n='\u014cta Shin', ch=2, sub='The kid on the cabinet', npc='tn_shin', sp='',

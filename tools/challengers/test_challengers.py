@@ -52,7 +52,7 @@ async def main():
             await J(pg, "intGo('hall',{at:[1645,400,3]});1"); await pg.wait_for_timeout(1200); await J(pg, HUSH)
         # ---------- fighter looks ----------
         looks = await J(pg, "JSON.stringify(FFF_CHAL.LIST.filter(function(c){return c.ch===1}).map(function(c){return FFF_CHAL.look(c.id)}))")
-        ok('every Ch1 challenger has their own handheld fighter look (all different)', all(looks) and len({json.dumps(l, sort_keys=True) for l in looks}) == 6)
+        ok('every Ch1 challenger fights as the selectable fighter (no own look; sun1-lotus, Erik t992u)', len(looks) == 6 and not any(looks), looks)
         # ---------- codex tab ----------
         await J(pg, "SAVE.hh.beat={};SAVE.hh.met={};SAVE.hh.tip=0;SAVE.hh.hint=0;1")
         await J(pg, "pause('codex');1"); await pg.wait_for_timeout(700)
