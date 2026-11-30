@@ -1,6 +1,6 @@
 /* v6.5.68 FFF_SM: slow-motion overkill KOs and the match-end "last kill" sequence (Erik t894u-t916u).
  *  1. Overkill KO: a plain single-hit attack card from the player (no combo, no Double / Triple, no special) that knocks an
- *     enemy out with 3+ damage past the HP it had left = a quick dip (0.5x, 300 ms); 5+ past = huge (0.25x, 550 ms, push-in on
+ *     enemy out with 3+ damage past the HP it had left = a quick dip (0.5x, 1.0 s + 0.26 s ease back); 5+ past = huge (0.25x, 1.8 s + 0.42 s ease back, push-in on
  *     the target, white flash, low thump). Not on the battle's last KO (that is part 2). One slow-mo at a time: never with a
  *     special, a double / triple close-up, House Rules focus, fast mode, or in a tutorial fight. Cooldowns: small 8 s,
  *     huge 4 s (a huge one also restarts the small cooldown). A tap cuts it short. No on-screen text.
@@ -95,12 +95,14 @@
   function finOk() { var st = ST.story, c = (st && st.ctx) || {}; return !!(st && !st.tut && root.FFF_NO_VC == null && !c.gkLoop && c.gkPhase !== 1); }
   SM.finOk = finOk;
   SM.tier = function (ok) { return ok >= 5 ? 'huge' : ok >= 3 ? 'small' : null; };
+  /* overkill slow-mo timings (ms): hold at the slow rate, then the ease back to 1x (Erik t984u: 0.3/0.55 s -> 1.0/1.8 s, slower ease) */
+  var OKT = SM.OKT = { small: { hold: 1000, out: 260 }, huge: { hold: 1800, out: 420 } };
   function okRun(t, k) { var tok = ++SM.tok, now = performance.now(), F = ctr(sideEl(1).querySelector('.fbody')); SM.lock = 1; SM.n[t]++; SM.last = { t: t, ok: k.ok, at: Date.now() };
     ev('sm:ok:' + t + ':' + k.ok);
-    if (t === 'small') { SM.cdS = now + 8000; timeTo(0.5, 40); try { cuMusic(true, 0.55, 2200); } catch (e) {} AU.play('fist', { gain: 0.6, rate: 0.72 }); }
-    else { SM.cdH = now + 4000; SM.cdS = now + 8000; timeTo(0.25, 40); flash(0.7, 110); try { cuMusic(true, 0.3, 900); } catch (e) {} camTo(F, 1.22, 180);
+    var hold = OKT[t].hold, out = OKT[t].out, endAt = now + hold + out; /* Erik t984u: longer holds; the cooldowns count from the end */
+    if (t === 'small') { SM.cdS = endAt + 8000; timeTo(0.5, 40); try { cuMusic(true, 0.55, 2200); } catch (e) {} AU.play('fist', { gain: 0.6, rate: 0.72 }); }
+    else { SM.cdH = endAt + 4000; SM.cdS = endAt + 8000; timeTo(0.25, 40); flash(0.7, 110); try { cuMusic(true, 0.3, 900); } catch (e) {} camTo(F, 1.22, 180);
       AU.play('fist', { gain: 1, rate: 0.5 }); AU.play('kick', { gain: 0.8, rate: 0.5, delay: 0.03 }); sparks(F.x, F.y, '255,236,190', 20); try { stageShake(); } catch (e) {} }
-    var hold = (t === 'small' ? 300 : 550), out = (t === 'small' ? 120 : 200);
     return holdWait(hold).then(function () { if (tok !== SM.tok) return; timeTo(1, out); try { cuMusic(false); } catch (e) {} if (t === 'huge') camOut(out + 80);
       return new Promise(function (r) { setTimeout(function () { if (tok === SM.tok) SM.lock = 0; ev('sm:ok:end:' + t); r(); }, out); }); }); }
   /* the final KO's contact near-freeze (the rest of the sequence is SM.fin, called from koPhase via finishSlow) */
