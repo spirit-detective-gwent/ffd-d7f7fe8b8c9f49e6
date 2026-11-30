@@ -11058,7 +11058,8 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
     if (root.P2_LIVE) root.P2_LIVE.pause(); fr0.style.visibility = 'hidden'; if (ring) ring.style.visibility = 'hidden'; var t0 = performance.now(), fired = {}, org = null, nF = 0, work = 0, worst = 0; ev('p2:in:' + kind); snd('whoosh', { gain: 0.6 });
     function clean(keep) { st0.style.transform = ''; st0.style.transformOrigin = ''; o.style.display = 'none'; fr1.style.visibility = ''; if (!keep) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); fr0.style.visibility = ''; if (ring) ring.style.visibility = ''; } if (root.P2_LIVE) root.P2_LIVE.resume(keep); }
     var over = false, wd = setTimeout(function () { ev('p2:watchdog'); finish(true); }, dur + 2000); function onVis() { if (document.hidden) { ev('p2:hidden'); finish(true); } } document.addEventListener('visibilitychange', onVis);
-    function frame() { if (over) return; try { step(); } catch (eF) { ev('p2:err:' + (eF && eF.message)); finish(true); } }
+    var lastNow = 0; /* the game's pause / hidden hold (FFF_HELD, its timers are frozen too): the strike clock waits with it */
+    function frame() { if (over) return; var nw = performance.now(); if (root.FFF_HELD) { t0 += nw - (lastNow || nw); lastNow = nw; requestAnimationFrame(frame); return; } lastNow = nw; try { step(); } catch (eF) { ev('p2:err:' + (eF && eF.message)); finish(true); } }
     function step() {
       var t = performance.now() - t0, w0 = performance.now(); nF++;
       impT.forEach(function (ti, i) { if (t >= ti && !fired['i' + i]) { fired['i' + i] = 1; ev('p2:impact:' + (i + 1)); impact(i); } });
@@ -11617,7 +11618,8 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
     if (root.P2A_LIVE) root.P2A_LIVE.pause(); fr0.style.visibility = 'hidden'; var t0 = performance.now(), fired = {}, org = null, nF = 0, work = 0, worst = 0; ev('p2a:in:' + kind); snd('whoosh', { gain: 0.6 });
     function clean(keep) { st0.style.transform = ''; st0.style.transformOrigin = ''; o.style.display = 'none'; fr1.style.visibility = ''; if (!keep) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); fr0.style.visibility = ''; } if (root.P2A_LIVE) root.P2A_LIVE.resume(keep); }
     var over = false, wd = setTimeout(function () { ev('p2a:watchdog'); finish(true); }, dur + 2000); function onVis() { if (document.hidden) { ev('p2a:hidden'); finish(true); } } document.addEventListener('visibilitychange', onVis);
-    function frame() { if (over) return; try { step(); } catch (eF) { ev('p2a:err:' + (eF && eF.message)); finish(true); } }
+    var lastNow = 0; /* the game's pause / hidden hold (FFF_HELD, its timers are frozen too): the strike clock waits with it */
+    function frame() { if (over) return; var nw = performance.now(); if (root.FFF_HELD) { t0 += nw - (lastNow || nw); lastNow = nw; requestAnimationFrame(frame); return; } lastNow = nw; try { step(); } catch (eF) { ev('p2a:err:' + (eF && eF.message)); finish(true); } }
     function step() {
       var t = performance.now() - t0, w0 = performance.now(); nF++;
       impT.forEach(function (ti, i) { if (t >= ti && !fired['i' + i]) { fired['i' + i] = 1; ev('p2a:impact:' + (i + 1)); impact(i); } });
@@ -11787,12 +11789,13 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
   var cur = null, mo = null, tmr = 0, tries = 0;
   function LV(ch) { return ch === 'ryo' ? root.P2_LIVE : ch === 'aoi' ? root.P2A_LIVE : null; }
   function want() { try { if (root.FFF_P2_OFF) return null; var g = document.getElementById('game'); if (!g || !g.classList.contains('on') || !ST.b) return null; var me = chOfSide(0); return (me === 'ryo' && root.P2_ON) || (me === 'aoi' && root.P2A_ON) ? me : null; } catch (e) { return null; } }
-  function stopCur() { if (!cur) return; var L = LV(cur); try { if (L) L.stop(); } catch (e) {} document.body.classList.remove('p2-live', 'p2-ryo', 'p2-aoi'); ev('p2:live:stop:' + cur); cur = null; }
+  function stopCur() { if (!cur) return; var was = cur, L = LV(was); cur = null; clearTimeout(tmr); tmr = 0; try { if (L) L.stop(); } catch (e) {} document.body.classList.remove('p2-live', 'p2-ryo', 'p2-aoi'); ev('p2:live:stop:' + was); }
   function tryStart(ch) { clearTimeout(tmr); tmr = 0; if (want() !== ch || cur !== ch) return; var L = LV(ch), f = document.getElementById('pFig'), r = f && f.getBoundingClientRect();
     if (!L || !r || r.width < 4 || r.height < 4) { if (++tries < 20) tmr = setTimeout(function () { tryStart(ch); }, 150); else { ev('p2:live:nofig:' + ch); stopCur(); } return; }
     try { if (ch === 'ryo' && root.P2_PREP) root.P2_PREP(); if (ch === 'aoi' && root.P2A_PREP) root.P2A_PREP(); } catch (eP) {} /* preload the fire / foe art so the first strike already has it */
     try { L.start(); document.body.classList.add('p2-live', 'p2-' + ch); ev('p2:live:start:' + ch); } catch (e) { ev('p2:live:err:' + (e && e.message)); stopCur(); } }
-  function sync() { var w = want(); if (w === cur) return; stopCur(); if (!w) return; cur = w; tries = 0; tmr = setTimeout(function () { tryStart(w); }, 60); }
+  var inSync = false; /* ev() inside stopCur/tryStart re-enters through the ev hook: never recurse */
+  function sync() { if (inSync) return; inSync = true; try { var w = want(); if (w === cur) return; stopCur(); if (!w) return; cur = w; tries = 0; tmr = setTimeout(function () { tryStart(w); }, 60); } finally { inSync = false; } }
   function observe() { if (mo) return; var g = document.getElementById('game'); if (!g || !root.MutationObserver) return; mo = new MutationObserver(function () { sync(); }); mo.observe(g, { attributes: true, attributeFilter: ['class'] }); }
   var ev0 = ev; ev = function (s) { var r = ev0.apply(this, arguments); if (typeof s === 'string' && (s.lastIndexOf('match:', 0) === 0 || (cur && chOfSide(0) !== cur))) { observe(); sync(); } return r; };
   root.P2_CTL = { sync: sync, cur: function () { return cur; } };

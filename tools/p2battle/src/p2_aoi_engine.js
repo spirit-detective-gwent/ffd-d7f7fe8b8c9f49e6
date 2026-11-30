@@ -107,7 +107,8 @@
     if (root.P2A_LIVE) root.P2A_LIVE.pause(); fr0.style.visibility = 'hidden'; var t0 = performance.now(), fired = {}, org = null, nF = 0, work = 0, worst = 0; ev('p2a:in:' + kind); snd('whoosh', { gain: 0.6 });
     function clean(keep) { st0.style.transform = ''; st0.style.transformOrigin = ''; o.style.display = 'none'; fr1.style.visibility = ''; if (!keep) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); fr0.style.visibility = ''; } if (root.P2A_LIVE) root.P2A_LIVE.resume(keep); }
     var over = false, wd = setTimeout(function () { ev('p2a:watchdog'); finish(true); }, dur + 2000); function onVis() { if (document.hidden) { ev('p2a:hidden'); finish(true); } } document.addEventListener('visibilitychange', onVis);
-    function frame() { if (over) return; try { step(); } catch (eF) { ev('p2a:err:' + (eF && eF.message)); finish(true); } }
+    var lastNow = 0; /* the game's pause / hidden hold (FFF_HELD, its timers are frozen too): the strike clock waits with it */
+    function frame() { if (over) return; var nw = performance.now(); if (root.FFF_HELD) { t0 += nw - (lastNow || nw); lastNow = nw; requestAnimationFrame(frame); return; } lastNow = nw; try { step(); } catch (eF) { ev('p2a:err:' + (eF && eF.message)); finish(true); } }
     function step() {
       var t = performance.now() - t0, w0 = performance.now(); nF++;
       impT.forEach(function (ti, i) { if (t >= ti && !fired['i' + i]) { fired['i' + i] = 1; ev('p2a:impact:' + (i + 1)); impact(i); } });

@@ -62,7 +62,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage', '--mute-audio'])
         ctx = await b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=1)
-        pg = await ctx.new_page(); pg.on('pageerror', lambda e: RES['errs'].append(str(e)[:300]))
+        pg = await ctx.new_page(); pg.on('pageerror', lambda e: RES['errs'].append((str(e) + ' @ ' + str(getattr(e, 'stack', '') or ''))[:900]))
         pg.on('console', lambda m: RES['console'].append(m.text[:300]) if m.type == 'error' else None)
         await pg.goto(f'http://127.0.0.1:{PORT}/index.html'); await pg.wait_for_timeout(3000); await pg.touchscreen.tap(195, 420)
         await pg.evaluate("WORLD_API.enter(true)"); await pg.wait_for_timeout(1800); await skipall(pg)
@@ -70,7 +70,7 @@ async def main():
         if LIST:
             print(json.dumps(await ev(pg, "(function(){var C=ENGINE.cards(),o={};Object.keys(C).forEach(function(k){var c=C[k];if(/^(r_|a_)/.test(k)||c.ch==='ryo'||c.ch==='aoi')o[k]=[c.t,c.v,c.hits,c.ch,c.mv,c.name]});return o})()"), indent=0)); await b.close(); return
         await ev(pg, PROBE)
-        for hero in HEROES:
+        for hero in ([] if os.environ.get('P2T_DIRECT_ONLY') else HEROES):
             P = 'p2' if hero == 'ryo' else 'p2a'; ST_ = 'P2_STAND' if hero == 'ryo' else 'P2A_STAND'
             ok = await start_battle(pg, hero); check(hero + ':battle start', ok)
             if not ok: continue
@@ -140,22 +140,25 @@ async def main():
             P = 'p2' if hero == 'ryo' else 'p2a'; ST_ = 'P2_STAND' if hero == 'ryo' else 'P2A_STAND'
             ok = await start_battle(pg, hero); check(hero + ':battle start (direct checks)', ok)
             if not ok: continue
-            await pg.wait_for_timeout(900); cards = RES[hero + '_cards']
+            await pg.wait_for_timeout(900); cards = RES.get(hero + '_cards') or await ev(pg, "(function(){var C=ENGINE.cards();return Object.keys(C).filter(function(k){var c=C[k];return c.t==='atk'&&(c.ch===%s||k.indexOf(%s)===0)}).map(function(k){var c=C[k];return [k,c.v,c.hits||1]})})()" % (json.dumps(hero), json.dumps(hero[0] + '_')))
             pid = next((c[0] for c in cards if c[2] == 1 and (c[1] >= 5 if hero == 'aoi' else not any(x in c[0] for x in ('jab', 'meas', 'crack')))), cards[0][0])
             # direct strike checks: power first of turn (close-up) then repeat (board); hidden tab; fast-forward
             DIRECT = """(async function(o){var S=FFF_UI.ST,b=S.b;b.s[1].hp=300;var C=JSON.parse(JSON.stringify(ENGINE.cards()[o.id]));var n=0;window.__evs=[];var t0=performance.now();
-              if(o.mode==='hidden')setTimeout(function(){Object.defineProperty(document,'hidden',{configurable:true,get:function(){return true}});document.dispatchEvent(new Event('visibilitychange'))},o.at);
+              if(o.mode==='hidden')setTimeout(function(){window.__tf='fired';try{Object.defineProperty(document,'hidden',{configurable:true,get:function(){return true}});window.__tf+=':hidden='+document.hidden;document.dispatchEvent(new Event('visibilitychange'))}catch(eT){window.__tf+=':err:'+eT.message}},o.at);
               if(o.mode==='ff')setTimeout(function(){S.ff=true},o.at);
-              var n0=b.n;b.n=(b.n|0)+(o.bump?2*(1+(window.__bk=(window.__bk|0)+1)):0);await clashAnim(0,C,function(){n++});var dt=performance.now()-t0;if(o.restore)b.n=o.restore;if(o.mode==='hidden'){delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))}if(o.mode==='ff')S.ff=false;
-              return {n:n,ms:Math.round(dt),kinds:window.__evs.map(function(e){return e[1]}).filter(function(s){return /:(kind|watchdog|hidden|err|out|perf)/.test(s)})}})"""
+              if(o.mode==='held'){var NT=window.FFF_NATIVE_TO||setTimeout;NT(function(){window.FFF_HELD=1;NT(function(){window.FFF_HELD=0},1000)},o.at)}
+              var n0=b.n;b.n=(b.n|0)+(o.bump?2*(1+(window.__bk=(window.__bk|0)+1)):0);await clashAnim(0,C,function(){n++});var dt=performance.now()-t0;if(o.restore)b.n=o.restore;if(o.mode==='hidden'){delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));if(window.FFF_THAW)FFF_THAW()}if(o.mode==='ff')S.ff=false;
+              return {tf:window.__tf,n:n,ms:Math.round(dt),kinds:window.__evs.map(function(e){return e[1]}).filter(function(s){return /:(kind|watchdog|hidden|err|out|perf)/.test(s)})}})"""
             await ev(pg, "%s.poke()" % ST_); n0 = await ev(pg, "FFF_UI.ST.b.n")
             d1 = await bev(pg, DIRECT + "(%s)" % json.dumps({'id': pid, 'bump': 1})); d2 = await bev(pg, DIRECT + "(%s)" % json.dumps({'id': pid}))
-            check(hero + ':power first of turn = close-up, repeat = board', d1 and d2 and d1['n'] == 1 and d2['n'] == 1 and any(':kind:single' in k for k in d1['kinds']) and any(':kind:power' in k for k in d2['kinds']), [d1, d2])
+            check(hero + ':power first of turn = close-up, repeat = board', d1 and d2 and d1.get('n') == 1 and d2.get('n') == 1 and any(':kind:single' in k for k in d1.get('kinds', [])) and any(':kind:power' in k for k in d2.get('kinds', [])), [d1, d2])
             d3 = await bev(pg, DIRECT + "(%s)" % json.dumps({'id': pid, 'bump': 1, 'mode': 'hidden', 'at': 500}))
-            check(hero + ':hidden tab mid close-up resolves + hit applied', d3 and d3['n'] == 1 and any(':hidden' in k for k in d3['kinds']) and d3['ms'] < 2500, d3)
+            check(hero + ':hidden tab mid close-up resolves + hit applied', d3 and d3.get('n') == 1 and any(':hidden' in k for k in d3.get('kinds', [])) and d3.get('ms', 9e9) < 2500, d3)
             # (no fast-forward check: ST.ff is never set true anywhere in the v6.5.69 game; the engine still applies every hit if it were)
-            await ev(pg, "FFF_UI.ST.b.n=%d" % n0); d5 = await bev(pg, "(async function(id){Object.defineProperty(document,'hidden',{configurable:true,get:function(){return true}});var n=0;window.__evs=[];var C=JSON.parse(JSON.stringify(ENGINE.cards()[id]));try{await clashAnim(0,C,function(){n++})}finally{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))}return {n:n,p2:window.__evs.some(function(e){return /^p2a?:in/.test(e[1])})}})(%s)" % json.dumps(pid))
-            check(hero + ':tab already hidden -> original animation, hit applied', d5 and d5['n'] == 1 and not d5['p2'], d5)
+            d6 = await bev(pg, DIRECT + "(%s)" % json.dumps({'id': pid, 'bump': 1, 'mode': 'held', 'at': 400}))
+            check(hero + ':game pause hold (FFF_HELD 1 s) mid close-up: strike waits, then resolves', d6 and d6.get('n') == 1 and 3300 < d6.get('ms', 0) < 4300, d6)
+            await ev(pg, "FFF_UI.ST.b.n=%d" % n0); d5 = await bev(pg, "(async function(id){Object.defineProperty(document,'hidden',{configurable:true,get:function(){return true}});var n=0;window.__evs=[];var C=JSON.parse(JSON.stringify(ENGINE.cards()[id]));try{await clashAnim(0,C,function(){n++})}finally{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));if(window.FFF_THAW)FFF_THAW()}return {n:n,p2:window.__evs.some(function(e){return /^p2a?:in/.test(e[1])})}})(%s)" % json.dumps(pid))
+            check(hero + ':tab already hidden -> original animation, hit applied', d5 and d5.get('n') == 1 and not d5.get('p2'), d5)
         RES['errs_final'] = list(RES['errs'])
         await b.close()
     check('no page errors', not RES['errs'], RES['errs'][:5]); check('no console errors', not RES['console'], RES['console'][:8])

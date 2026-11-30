@@ -12,6 +12,14 @@ Branch `sun2-p2battle` off live 111a667, worktree /workspace/sun2/p2battle. No v
   kill switch window.FFF_P2_OFF.
 - inject.py: one bundle between @@FFF_P2 markers before `root.FFF_UI = { holdShow: holdShow,` (battle scope). Idempotent, syntax OK.
 
+- Later direct src edits (not in prodpatch.py): p2_ctl preloads PREP at start + no-recursion guard (stopCur/ev re-entry
+  overflowed the stack on a hero switch); P2_PREP never gates (flames draw once loaded, fireAt never throws on unloaded images);
+  first-power key = b.n (turn count), not b.turn; Ryo light = r_jab/crack/gcrack/meas or v<=2; strike clock waits on FFF_HELD (game pause).
+- t_battle.py: 47 attack cards (Ryo 29, Aoi 18) base vs P2, double/triple combos, finisher KO, idle relax/snap-back, controller
+  start/stop, direct checks (power first/repeat, hidden tab mid-strike, game pause hold, tab already hidden). All PASS on the job tree.
+  Note: faking document.hidden trips the game's own timer freeze (FFF_FREEZE) -> the test calls FFF_THAW afterwards.
+- j25: tools/markers/check_markers.py (copy at fff-testenv/ext/markers/).
+
 ## Next
 - sun2-int: merge sun2-cleanup + sun2-p2battle --no-ff, bump v6.5.70 / v6570, HANDOFF entry, re-run injectors (byte-identical).
 - tests: build_testenv, smoke.sh, run_full on int + live, tools/p2battle/t_battle.py (every card kind), fps during close-ups.
