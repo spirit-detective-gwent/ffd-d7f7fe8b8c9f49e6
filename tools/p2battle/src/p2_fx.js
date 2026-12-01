@@ -202,5 +202,19 @@
   }
   function prepUp(R) { ['punch', 'hay'].forEach(function (n) { R['up_' + n] = wrapUp(upscale(R, n, CAMR.S), CAMR.S, n); }); ['b6', 'b7', 'b17'].forEach(function (n) { R['up_' + n] = wrapUp(upscale(R, n, CAMR.S / 0.897), CAMR.S / 0.897, n); }); }
   function wrapUp(c, S, n) { return c; }
-  root.P_DRAW = { drawFoe: drawFoe, burst: burst, smear: smear, speedLines: speedLines, fireAt: fireAt, SP: SP, SHOT: SHOT, drawBoard: drawBoard, drawOts: drawOts, drawTrans: drawTrans, prepUp: prepUp, FOE: FOE, FOE0: FOE0, CAMR: CAMR, contactFeet: contactFeet };
+  /* v6.5.70 perf: device-pixel box around a painted figure (all joints + hair room + extra points), clipped to the canvas, so the glow
+     (shadowBlur) and composites touch only the figure's pixels instead of the whole stage */
+  /* v6.5.70 perf: preload one image per idle slot (decode off the main thread) so battle start never stalls on art loads */
+  var IQ = [], IQon = false;
+  function idleLoad(im, src) { IQ.push([im, src]); if (!IQon) { IQon = true; nextIdle(); } return im; }
+  function nextIdle() { var ric = root.requestIdleCallback; function run() { var it = IQ.shift(); if (it) { try { it[0].src = it[1]; if (it[0].decode) it[0].decode().catch(function () {}); } catch (e) {} } if (IQ.length) nextIdle(); else IQon = false; }
+    if (ric) ric(run, { timeout: 1200 }); else setTimeout(run, 120); }
+  function idleRun(fn) { var ric = root.requestIdleCallback; if (ric) ric(function () { try { fn(); } catch (e) {} }, { timeout: 1500 }); else setTimeout(function () { try { fn(); } catch (e) {} }, 150); }
+  var FBJ = ['pel', 'che', 'neck', 'head', 'shL', 'shR', 'hpL', 'hpR', 'elL', 'fiL', 'elR', 'fiR', 'knL', 'anL', 'knR', 'anR', 'toL', 'toR'];
+  function figBox(B, J, cv, sc, padCss, extra, scr) { var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, P = root.OTS_LIB.P, k, q;
+    function add(v) { q = P(B, v); if (q.x < x0) x0 = q.x; if (q.x > x1) x1 = q.x; if (q.y < y0) y0 = q.y; if (q.y > y1) y1 = q.y; }
+    FBJ.forEach(function (n) { if (J[n]) add(J[n]); }); add([J.head[0], J.head[1] + 0.3 * (J.S || 1), J.head[2]]); add([J.pel[0], 0, J.pel[2]]); (extra || []).forEach(add); (scr || []).forEach(function (u) { if (u.x < x0) x0 = u.x; if (u.x > x1) x1 = u.x; if (u.y < y0) y0 = u.y; if (u.y > y1) y1 = u.y; });
+    var p = padCss, X = Math.max(0, Math.floor((x0 - p) * sc)), Y = Math.max(0, Math.floor((y0 - p) * sc)), X1 = Math.min(cv.width, Math.ceil((x1 + p) * sc)), Y1 = Math.min(cv.height, Math.ceil((y1 + p) * sc));
+    return X1 > X && Y1 > Y ? { x: X, y: Y, w: X1 - X, h: Y1 - Y } : null; }
+  root.P_DRAW = { idleRun: idleRun, idleLoad: idleLoad, figBox: figBox, drawFoe: drawFoe, burst: burst, smear: smear, speedLines: speedLines, fireAt: fireAt, SP: SP, SHOT: SHOT, drawBoard: drawBoard, drawOts: drawOts, drawTrans: drawTrans, prepUp: prepUp, FOE: FOE, FOE0: FOE0, CAMR: CAMR, contactFeet: contactFeet };
 })();

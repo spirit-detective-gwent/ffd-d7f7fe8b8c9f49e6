@@ -41,10 +41,13 @@
   function figCv0() { var s = document.querySelectorAll('.side'); for (var i = 0; i < s.length; i++) { var c = s[i].querySelector('canvas.fig'); if (c && /me|player|left/.test(s[i].className + ' ' + (s[i].id || ''))) return c; } return root.__P2FIG0 ? root.__P2FIG0() : null; }
   function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; if (cv) cv.style.display = 'none'; if (st && st.fr) st.fr.style.visibility = ''; st = null; }
   function start(mode, fr0, tOff) {
-    stop(); fr0 = fr0 || (root.__P2FIG0 && root.__P2FIG0()); var S = stageEl(), sr = S.getBoundingClientRect(), a = fr0.getBoundingClientRect(), Ws = sr.width, Hs = sr.height, dpr = Math.min(2, root.devicePixelRatio || 1);
-    if (!cv) { cv = document.createElement('canvas'); cv.id = 'p2Stand'; cv.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;z-index:59'; } if (cv.parentNode !== S) S.appendChild(cv);
-    cv.width = Math.round(Ws * dpr); cv.height = Math.round(Hs * dpr); cv.style.width = Ws + 'px'; cv.style.height = Hs + 'px'; cv.style.display = '';
+    stop(); fr0 = fr0 || (root.__P2FIG0 && root.__P2FIG0()); var S = stageEl(), sr = S.getBoundingClientRect(), a = fr0.getBoundingClientRect(), Ws = sr.width, Hs = sr.height, dpr = root.P2_LOWRES ? 1 : Math.min(2, root.devicePixelRatio || 1);
+    if (!cv) { cv = document.createElement('canvas'); cv.id = 'p2Stand'; cv.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;z-index:59;will-change:transform'; } if (cv.parentNode !== S) S.appendChild(cv);
     var ax = a.left + a.width / 2 - sr.left, ay = a.bottom - sr.top, rh = a.height;
+    /* v6.5.70 perf: the canvas covers only the figure's box (device-pixel aligned; same pixels as a full-stage canvas), not the whole stage */
+    var BX = Math.floor((ax - rh * 1.0) * dpr), BY = Math.floor((ay - rh * 1.6) * dpr), BW = Math.ceil(rh * 2.0 * dpr), BH = Math.ceil(rh * 1.85 * dpr);
+    cv.width = BW; cv.height = BH; cv.style.left = (BX / dpr) + 'px'; cv.style.top = (BY / dpr) + 'px'; cv.style.width = (BW / dpr) + 'px'; cv.style.height = (BH / dpr) + 'px'; cv.style.display = '';
+    var gameEl = document.getElementById('game'), HC = { n: 0 }, frozen = false, SIv = [], SIl = 0;
     /* calibrate: head top .. feet = 0.96 of the old figure height, feet on the old figure's baseline */
     sfov = 0.45; var B = cam(Ws / 2, Hs / 2, Ws, Hs), J = Lb.solve(G0, { yaw: RYAW }), hd = Lb.P(B, Lb.add(J.head, [0, 0.13, 0])), ft = Lb.P(B, [0, 0, 0]); sfov *= rh * (root.P2_STAND_SCALE || 1.18) / Math.max(1, ft.y - hd.y);
     B = cam(Ws / 2, Hs / 2, Ws, Hs); ft = Lb.P(B, [0, 0, 0]); var anc = [ax - (ft.x - Ws / 2), ay - 3 - (ft.y - Hs / 2)];
@@ -58,18 +61,20 @@
       var p = poseAt(tt), J = Lb.solve(p, BUILD), sx = 0, sy = 0;
       if (sh.shake && tt > sh.shake && tt < sh.shake + 220) { var k = 1 - (tt - sh.shake) / 220; sx = Math.sin(tt * 0.9) * 4 * k; sy = Math.cos(tt * 1.3) * 2 * k; }
       var Bc = cam(anc[0] + sx, anc[1] + sy, Ws, Hs), f = Lb.P(Bc, [J.pel[0], 0, J.pel[2]]);
-      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, Ws, Hs);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, BW, BH); g.setTransform(dpr, 0, 0, dpr, -BX, -BY);
       g.save(); g.globalAlpha = 0.4; g.fillStyle = '#05040a'; g.beginPath(); g.ellipse(f.x, f.y, rh * 0.2 * KS, rh * 0.045 * KS, 0, 0, 7); g.fill(); g.restore();
       root.P2.s = sh; root.P2.tw = tt; root.P2.tr = now;
       var hurtFlash = sh.shake && tt > sh.shake && tt < sh.shake + 90;
       /* hair spring: weighted screen velocity of the head over ~200 ms (damped), whip on the hurt hit */
-      var hv = [0, 0], ws = 0, hp0 = Lb.P(Bc, J.head); for (var k2 = 1; k2 <= 10; k2++) { var Jk = Lb.solve(poseAt(Math.max(0, tt - k2 * 20)), BUILD), pk = Lb.P(Bc, Jk.head), w2 = Math.exp(-k2 / 4); hv[0] += (hp0.x - pk.x) / k2 * w2; hv[1] += (hp0.y - pk.y) / k2 * w2; ws += w2; }
+      var hv = [0, 0], ws = 0, hp0 = Lb.P(Bc, J.head), q0 = Math.round(tt / 20), fk = sh.field ? Math.round(fw * 20) : 0; for (var k2 = 1; k2 <= 10; k2++) { var qg = q0 - k2, qt = Math.max(0, qg * 20), hk = qg + ':' + fk, wk = HC[hk]; if (!wk) { wk = HC[hk] = Lb.solve(poseAt(qt), BUILD).head; } var dk = Math.max(0.5, (tt - qt) / 20), pk = Lb.P(Bc, wk), w2 = Math.exp(-dk / 4); hv[0] += (hp0.x - pk.x) / dk * w2; hv[1] += (hp0.y - pk.y) / dk * w2; ws += w2; } if (++HC.n > 120) { var HC2 = { n: 0 }; for (var kk in HC) { if (kk !== 'n' && +kk.split(':')[0] > q0 - 12) HC2[kk] = HC[kk]; } HC = HC2; }
       hv = [-hv[0] / ws * 2.2, -hv[1] / ws * 2.2]; if (sh.hits && sh.hits.length) { var dh = tt - sh.hits[0].t; if (dh > 0 && dh < 600) { var wh = (1 - Math.exp(-dh / 25)) * Math.exp(-dh / 170) * Math.cos(dh / 52) * 3.5; hv[0] += wh; hv[1] -= wh * 0.6; } }
-      if (!off) { off = document.createElement('canvas'); } if (off.width !== cv.width) { off.width = cv.width; off.height = cv.height; }
-      var o = off.getContext('2d'); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, off.width, off.height); o.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!off) { off = document.createElement('canvas'); } if (off.width !== cv.width || off.height !== cv.height) { off.width = cv.width; off.height = cv.height; }
+      var o = off.getContext('2d'); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, off.width, off.height); o.setTransform(dpr, 0, 0, dpr, -BX, -BY);
       root.P2_BOARDFIG.draw(o, Bc, J, { t: now, hairV: hv, glow: 1, swing: hv[0] * 1.4 });
       if (hurtFlash) { o.save(); o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'source-atop'; o.globalAlpha = 0.6 * (1 - (tt - sh.shake) / 90); o.fillStyle = '#fff'; o.fillRect(0, 0, off.width, off.height); o.restore(); }
       g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.shadowColor = 'rgba(255,130,45,0.55)'; g.shadowBlur = 3.5 * dpr; g.drawImage(off, 0, 0); g.restore();
+      if (!root.P2_LOWRES && SIv) { if (SIl) SIv.push(now - SIl); SIl = now; if (SIv.length >= 16) { var md = SIv.slice().sort(function (x, y) { return x - y; })[8]; if (md > 24) { root.P2_LOWRES = 1; if (!root.P2_OTSRES) root.P2_OTSRES = md > 33 ? 0.5 : 0.75; } SIv = null; } } /* v6.5.70 perf: a device that can't hold ~40 fps -> strikes start at 1x pixels */
+      if (gameEl && gameEl.classList.contains('vfinal') && t >= 900) { raf = 0; frozen = true; if (st) st.frozen = 1; return; } /* v6.5.70 perf: the victory screen is up -> keep this last frame, the loop stops */
       raf = requestAnimationFrame(frame); }
     raf = requestAnimationFrame(frame); }
   root.P2_STAND = { start: start, stop: stop, MODES: MODES, state: function () { return st && st.mode; }, poke: function () { pokeT = performance.now(); }, relax: function () { return fw; }, onFrame: null, ctx: null };
