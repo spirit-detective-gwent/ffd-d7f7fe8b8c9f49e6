@@ -118,17 +118,43 @@ Erik asked (2026-11-30) that every assistant working on this game run releases t
 ## Log (newest first)
 
 ### 2026-11-30 — executor (Grok Bot) — v6.5.70 — unpublished (sun2-int)
-Integration build `sun2-int` off live 111a667. Bump to v6.5.70 (FFF_BUILD v6570, title .vtag, #ver) once, here.
-Merged (`--no-ff`, in this order):
-- `sun2-cleanup` 8752efc: test paths moved to fff-testenv, `tools/cleanup/{build_testenv.sh,smoke.sh,repoint.py}`, HANDOFF disk/folder section. Tools + HANDOFF only, no index.html change.
-- `sun2-p2battle` 1f9d12b (Erik t1064u–t1071u): painted2 Ryo + Aoi in battle. One `@@FFF_P2` block (tools/p2battle/inject.py, sources in tools/p2battle/src) in the battle scope.
-  - Standing back-view heroes (guard stance, 5 s idle relax, 150 ms snap-back, hurt, victory) replace the old player sprite in battle only (body.p2-live while a battle screen is up with Ryo or Aoi as the player; overworld and portraits untouched). Ryo scale 0.81, Aoi 0.77; foe aura stays behind the heroes.
-  - Board strikes (run-up, lunge, hit) for light cards (Ryo r_jab/r_crack/r_gcrack/r_meas or v<=2, Aoi v<=4) and repeat power cards; OTS close-up on the first power single of each turn, 2-hit cards / 2-card combos (double), 3+-hit cards / 3+-card combos (triple), and the lethal hit (finisher A, then the KO flash + last-kill freeze). Signature cards use the closest shared shot (card shot maps in cardanim/ots/painted2).
-  - Safety: every strike promise resolves and every hit is applied even on a hidden tab, a draw error or a missing canvas (watchdog dur+2 s); the strike clock waits on the game's pause hold (FFF_HELD); a tab already hidden uses the original animation. Kill switch `window.FFF_P2_OFF = 1`. No new always-running loop (the stand's rAF runs only while shown; controller = ev hook + one MutationObserver).
-  - Tests: `tools/p2battle/t_battle.py <tree> <outdir>` (all 47 Ryo/Aoi attack cards, combos, finisher KO, idle/snap-back, controller start/stop, hidden tab / pause / power first-vs-repeat checks, close-up fps).
-- j25 `markers` rewritten: `tools/markers/check_markers.py`; run_full j25 points at it.
-Re-ran staffroom(+hh), hotelroom, nursecart, enemyroles, slowmo and p2battle injectors after the merge: index.html byte-identical.
-Results: see tools/sun2int/PROGRESS.md (filled in as the suites finish).
+**STATUS: UNPUBLISHED, testing in progress (Erik t1076u asked for these notes before publish). UPDATE THIS LINE when it is published (main commit, time ET, live check).**
+
+Integration build `sun2-int` off live 111a667. Bump to v6.5.70 (`window.FFF_BUILD="v6570"`, title `.vtag`, `#ver`) once, here (dccedd1).
+Merged (`--no-ff`, in order): `sun2-cleanup` 8752efc (test paths -> fff-testenv, `tools/cleanup/{build_testenv.sh,smoke.sh,repoint.py}`, HANDOFF disk section; tools + HANDOFF only), `sun2-p2battle` 1f9d12b, then `sun2-p2battle` 7233a1b (strike sound cues). After each merge the staffroom(+hh), hotelroom, nursecart, enemyroles, slowmo and p2battle injectors were re-run: index.html byte-identical.
+
+**What painted2 Ryo / Aoi are (Erik t1064u–t1071u).** The player's Ryo and Aoi in battle are drawn by code (Canvas2D, ink outline, flat 3-tone cel fills), seen from behind / over the shoulder, replacing the old player battle sprite in battle only.
+- Standing hero (p2_stand.js / p2_aoi_stand.js, driven by p2_live.js / p2_aoi_live.js): guard stance by default (ready bounce), relaxes to idle (Ryo folded arms, Aoi relaxed kamae) after 5 s with no card touch / play on the player's turn, snaps back to guard in 150 ms on any touch, play, enemy action or turn change; hurt on a hit, victory when the foe is down. Its rAF runs only while it is shown.
+- Scales: Ryo `P2_RYO_SCALE` 0.81, Aoi `P2_AOI_SCALE` 0.77 (feet grounded). Close-ups draw the foe taller instead (Ryo `P2.FOE_K` ~1.12, Aoi 0.92).
+- Board strikes: run-up, lunge, hit, return. OTS close-ups: push-in, shot, white flash, back to the board. The hero and its FX are composited after the foe, so the foe's aura stays behind the heroes.
+- Controller p2_ctl.js: starts the matching hero when the battle screen is up with Ryo or Aoi as the player (ev hook + one MutationObserver on #game's class), stops it when the battle screen goes; `body.p2-live` hides `#pFig` / `#fP canvas.fig` and the player's `.spreadfig` / `.standreg` overlays only while live. Overworld and portraits untouched. Battles with only one hero (or the other hero benched) work; enemy-side Ryo/Aoi keep the old sprite.
+- Kill switch: `window.FFF_P2_OFF = 1` (old sprite + old clash everywhere). Per hero: `P2_ON` / `P2A_ON`.
+
+**Card -> shot mapping** (clashAnim / comboAnim wrappers, player side only):
+- lethal hit -> finisher A close-up (held crouch, slow cut / fist), then the game's KO flash + last-kill freeze.
+- a card with 3+ hits or a 3+-card combo -> triple close-up; 2 hits or a 2-card combo -> double close-up (extra hits beyond 3 land on the last beat).
+- light: Ryo `r_jab`/`r_crack`/`r_gcrack`/`r_meas` or v<=2 -> board jab; Aoi v<=4 -> board slash (no close-up).
+- other power cards: the first one each turn (key = `b.n`) -> single close-up; repeats that turn -> board power strike.
+- signature cards (Aoi a_kote/a_counter parry, a_iai, a_still; Ryo specials) use the closest shared shot for now (card shot maps in /workspace/cardanim/ots/painted2/*_card_shot_map.md).
+- non-attack cards (guard, charge, heal) keep the game's own logic; the standing hero shows them in guard.
+- sound: each strike plays the card's own board-clip cues (grunt / fire / kick / slash, aligned so the clip impact lands on first contact) and the recorded combo flurry for combos; generic hit only for cards without cues.
+
+**Safety guarantees.** Every strike promise resolves and every hit is applied exactly once: watchdog `setTimeout(dur + 2000)`, `visibilitychange` to hidden finishes at once, a draw exception finishes, a perform() setup error falls back to applying the hit; unfired impacts are applied at the end. The strike clock waits while the game's pause hold (`FFF_HELD`) is on. A tab already hidden uses the original animation. The kill-hold poll is bounded (9 s). Nothing blocks input.
+
+**Source.** `tools/p2battle/src/` = production copies of /workspace/cardanim/ots {ots_core, ots_chars, ots_shots}.js and painted2 p2_*.js, plus p2_ctl.js. `prodpatch.py` (one-time: safety, mapping, live stop/scoping) and `sfxpatch.py` (one-time: sound cues) were applied once; later edits are made directly in src. `inject.py` bundles src (fixed ORDER) into one `/* @@FFF_P2_BEGIN */ ... /* @@FFF_P2_END */` block in the battle scope right before `root.FFF_UI = { holdShow: holdShow,` (same anchor as FFF_SM); idempotent. The prototype/dev harness and clips stay in /workspace/cardanim (PROGRESS.md there).
+
+**Erik's art rules for these characters.** No GenerateImage / generated art (never use art/_unused_generated_DO_NOT_USE); everything drawn by code. Ryo's look is approved: do not change it. Aoi keeps the first prototype's choreography in the OTS / back view. Keep the 0.81 / 0.77 heights, the guard stance + 5 s idle, the foe aura behind the heroes, 60 fps, no new always-running loops. Old after-fight art (#vPose) is not part of these clips.
+
+**Test changes.**
+- New `tools/p2battle/t_battle.py <tree> <outdir>`: all 47 Ryo/Aoi attack cards (HP drop = sum of hit events, base vs P2), clip sounds, double/triple combos (+ flurry sound), finisher KO + match end, controller start/stop, idle relax/snap-back, power first-vs-repeat, hidden tab mid-strike, game pause hold, tab already hidden, close-up fps. Faking `document.hidden` trips the game's timer freeze, so it calls `FFF_THAW` after.
+- `tools/hitko/test_hitko.py`: +6 s observation window when `_P2_ENG` (strikes run longer; all checks stay relative to the impact).
+- `tools/slowmo/test_slowmo.py`: "Double hit KO close-up still plays" also accepts `p2:ots:in` / `p2a:ots:in`.
+- `tools/slowmo/test_winsound.py`: compares win sounds with `FFF_P2_OFF=1` on both builds (fight sounds changed by design; strike sounds are checked by t_battle).
+- j25 `markers`: rewritten as `tools/markers/check_markers.py` (BEGIN/END once and in order, no overlap, hooks once, version anchors agree); run_full j25 points at it.
+
+**Pre-existing / harness gaps (not regressions).** `audit` (j77) imports h from /workspace/v6567/tools (deleted in the cleanup, not salvaged) -> fails on any tree. `test_shonen` needs h.py in /workspace/fff-testenv/out/shonen (restored from cleanup-notes/salvage/shonen; out/ is wipeable, so it may need restoring again): 36/36 on int. `t_hotel` and rcfix's Night Runs journal / Izakaya room-canvas checks fail on live too.
+
+Results so far (details in tools/sun2int/PROGRESS.md): smoke on the final code all pass (hitko 17/17, slowmo 115/115, finhold 5/5, hh 125/125, challengers 30/30, winsound 32/32, kboy 53/53); t_battle 73/73, no page or console errors, close-up fps median 60.0; run_full in progress.
 
 ### 2026-11-30 — executor (Grok Bot) — sun2-cleanup (no game change, unpublished) — disk cleanup after v6.5.69
 - Test scripts no longer read old version/job folders. They point at `/workspace/fff-testenv` (`live/` worktree @111a667, `ext/` copies of outside-repo harness code, `out/`, `work/`), done by `tools/cleanup/repoint.py` (671 refs in 283 files). The cardsets/redraw scripts use `$FFD` or their own repo instead of the deleted v6568.
