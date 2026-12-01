@@ -7,5 +7,9 @@
 - running (detached): int_tb (t_battle), int_smoke, int_full fwd, run_heat.sh (waits for suites).
 - int t_battle: 73/73 PASS, no page/console errors. Close-up fps median 60.2 over 40 close-ups, 5 under 57 (min 40.6) while 3 suites ran in parallel (load ~4.7) -> re-measure quiet.
 - smoke slowmo 114/115: "Double hit KO close-up still plays" looked only for the old cu:in; test now accepts p2:ots:in (e73b51a). finhold 5/5. full: staffroom 81/81, slowmo (same 1), nc 19/19 so far.
+- Merged sun2-p2battle 7233a1b (strike sound cues) -> 4adefe0; injectors byte-identical; markers OK; still v6.5.70.
+- winsound 27/32: fight sounds changed by design (old grunt/fire cues were missing -> fixed by the sound cues); test now compares win sounds with FFF_P2_OFF on both builds.
+- t_battle on job tree with sound checks: 73/73, close-up fps median 60.0 min 55.4 (under suite load).
+- full fwd+rev running on int (pre-sound code for jobs before 00:21 UTC); cheats rc=1 nav timeout (re-run).
 ## Next
 - re-run smoke hitko after commit; collect int_full fails, re-run them on live; heat; then publish (Erik OK pt1072u).
