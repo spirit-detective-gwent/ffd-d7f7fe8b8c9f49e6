@@ -15,5 +15,8 @@
 - full so far 38 jobs: fails = slowmo (old code, fixed: smoke2 115/115), cheats (nav timeout, re-run), test_shonen + audit (harness 'h' module
   missing after cleanup, tree-independent). test_shonen with salvage h.py restored to fff-testenv/out/shonen: 36/36 on int.
   audit needs /workspace/v6567/tools/h.py (deleted, not salvaged) -> pre-existing harness gap, same on live.
+- smoke2 ALL PASS (hitko 17, slowmo 115, finhold 5, hh 125, challengers 30, winsound 32, kboy 53).
+- full 56/92 jobs: extra fails rcfix 27/31 (journal/Ch2 world; sun1 live had rcfix failing too), t_hotel (eval error; sun1 live failing too).
+  /workspace/sun2/logs/cmp/run.sh: int scripts on the live index for rcfix + t_hotel, cheats re-run on int (running).
 ## Next
 - re-run smoke hitko after commit; collect int_full fails, re-run them on live; heat; then publish (Erik OK pt1072u).
