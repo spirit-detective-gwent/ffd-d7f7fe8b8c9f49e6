@@ -53,16 +53,17 @@
     s.lines = [[0, 0.8]].concat(s.lines.filter(function (k) { return k[0] > 60; })); return s; }
   /* ---------- assets ---------- */
   var R = {}, bc = null, oc = null;
-  function L(k, src) { var i = new Image(); i.decoding = 'async'; i.src = src; R[k] = i; return i; }
+  function L(k, src) { var i = new Image(); i.decoding = 'async'; R[k] = i; return FX.idleLoad(i, src); } /* v6.5.70 perf: src set in an idle slot; users skip it until loaded */
   function okI(i) { return !!(i && i.complete && i.naturalWidth > 0); }
-  root.P2_PREP = function () { var AI = (root.ASSETS && root.ASSETS.img) || {}; if (!R.fire1) { for (var i = 0; i < 4; i++) L('fire' + i, 'fire/phase' + i + '.webp'); root.P2.fireIm = [R.fire1, R.fire2, R.fire3, R.fire2]; }
+  root.P2_PREP = function () { bgIdle(); var AI = (root.ASSETS && root.ASSETS.img) || {}; if (!R.fire1) { for (var i = 0; i < 4; i++) L('fire' + i, 'fire/phase' + i + '.webp'); root.P2.fireIm = [R.fire1, R.fire2, R.fire3, R.fire2]; }
     var F = figOf(1) || {}, base = String(F.key || '').replace(/_fig$/, ''); if (R._foe !== base) { R._foe = base; var u = AI[base]; R.foeHi = typeof u === 'string' && u.indexOf('data:') === 0 ? L('foeHi', u) : null; R.foeInfo = FX.FOE[base] || FX.FOE0; }
     return true; }; /* v6.5.70: the flames draw once loaded (fireAt skips them until then); never fall back to the hidden old sprite */
   function stage() { return document.querySelector('#stage'); }
-  function boardCv() { var st = stage(); if (!bc) { bc = document.createElement('canvas'); bc.id = 'p2Board'; bc.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;z-index:60'; } if (bc.parentNode !== st) st.appendChild(bc); return bc; }
+  function boardCv() { var st = stage(); if (!bc) { bc = document.createElement('canvas'); bc.id = 'p2Board'; bc.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;z-index:60'; } if (bc.parentNode !== st) st.appendChild(bc); bc.style.display = ''; return bc; }
   function otsCv() { if (!oc) { oc = document.createElement('canvas'); oc.id = 'p2Ots'; oc.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:9000;pointer-events:none;display:none'; document.body.appendChild(oc); } return oc; }
   function figCv(si) { return sideEl(si).querySelector('canvas.fig'); }
   root.__P2FIG0 = function () { return figCv(0); };
+  var BGC = null; function bgIdle() { FX.idleRun(function () { BGC = { c: snapBG(), t: performance.now() }; }); } /* v6.5.70 perf: the blurred close-up backdrop is snapshotted in idle time (battle start, after each strike), not on the strike's first frame */
   function snapBG() { var c = document.createElement('canvas'); c.width = 65; c.height = 141; var x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; ['bfxB', 'bfxA'].forEach(function (id) { var e = document.getElementById(id); if (e) try { x.drawImage(e, 0, 0, 65, 141); } catch (er) {} }); return c; }
   function snapFoe() { var f = figCv(1); if (!f) return null; var c = document.createElement('canvas'); c.width = f.width; c.height = f.height; c.getContext('2d').drawImage(f, 0, 0); return c; }
   function lethal() { var b = ST.b; try { return !!(b && (b.over || (b.s[1] && b.s[1].hp <= 0))); } catch (e) { return false; } }
@@ -80,27 +81,31 @@
     var c = g.canvas; if (!bOff) bOff = document.createElement('canvas'); if (bOff.width !== c.width || bOff.height !== c.height) { bOff.width = c.width; bOff.height = c.height; }
     var tr = g.getTransform(), o = bOff.getContext('2d'); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, bOff.width, bOff.height); o.setTransform(tr);
     root.P2_BOARDFIG.draw(o, B, J, { t: t, hairV: hv, glow: 1, swing: hv[0] * 1.4 });
-    var gl = Math.max(0, Math.min(1, st.glow || 0)); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.shadowColor = 'rgba(255,130,45,' + (0.55 + 0.4 * gl).toFixed(2) + ')'; g.shadowBlur = (3.5 + 6 * gl) * (tr.a || 1); g.drawImage(bOff, 0, 0); g.restore();
+    var gl = Math.max(0, Math.min(1, st.glow || 0)); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.shadowColor = 'rgba(255,130,45,' + (0.55 + 0.4 * gl).toFixed(2) + ')'; g.shadowBlur = (3.5 + 6 * gl) * (tr.a || 1); var fb = FX.figBox(B, J, bOff, tr.a || 1, rh * 0.45); if (fb) g.drawImage(bOff, fb.x, fb.y, fb.w, fb.h, fb.x, fb.y, fb.w, fb.h); g.restore(); /* v6.5.70 perf: glow on the figure's box only */
     if (root.P2_DBG) { var fz = Lb.P(B, J.fiR); root.P2_DBG.last = { ht: Lb.P(B, Lb.add(J.head, [0, 0.13 * J.S, 0])).y, ft: ft.y, fx: fz.x, fy: fz.y, dt: st.dt, kind: plan.kind }; if (st.dt != null && st.dt >= 0 && st.dt < 30) root.P2_DBG.contact = root.P2_DBG.last; }
     return { fist: Lb.P(B, J.fiR) }; }
   function perform(kind, si, impact) { return new Promise(function (res) {
-    var st0 = stage(), sr = st0.getBoundingClientRect(), c = boardCv(), dpr = Math.min(2, root.devicePixelRatio || 1), fr0 = figCv(0), fr1 = figCv(1), a = fr0.getBoundingClientRect(), b = fr1.getBoundingClientRect(), Ws = sr.width, Hs = sr.height;
+    var st0 = stage(), sr = st0.getBoundingClientRect(), c = boardCv(), dpr = root.P2_LOWRES ? 1 : Math.min(2, root.devicePixelRatio || 1), od = Math.min(dpr, root.P2_OTSRES || 9), fr0 = figCv(0), fr1 = figCv(1), a = fr0.getBoundingClientRect(), b = fr1.getBoundingClientRect(), Ws = sr.width, Hs = sr.height;
     c.width = Math.round(Ws * dpr); c.height = Math.round(Hs * dpr); c.style.width = Ws + 'px'; c.style.height = Hs + 'px';
     var G = { rx: a.left + a.width / 2 - sr.left, ry: a.bottom - sr.top, rh: a.height, fx: b.left + b.width / 2 - sr.left, fy: b.bottom - sr.top, fh: b.height }, K = calib(G, Ws, Hs);
-    var foeIm = snapFoe(), bg = snapBG(), g = c.getContext('2d'), o = otsCv(), og = o.getContext('2d'), Wd = innerWidth, Hd = innerHeight, ring = sideEl(0).querySelector('.ring'); o.width = Math.round(Wd * dpr); o.height = Math.round(Hd * dpr);
+    var foeIm = snapFoe(), bg = (BGC && performance.now() - BGC.t < 30000 ? BGC.c : snapBG()), g = c.getContext('2d'), o = otsCv(), og = o.getContext('2d'), Wd = innerWidth, Hd = innerHeight, ring = sideEl(0).querySelector('.ring'); o.width = Math.round(Wd * od); o.height = Math.round(Hd * od);
     var board = kind === 'jab' || kind === 'power', plan = board ? boardPlan(kind, G, K) : null, s = board ? null : otsShot(kind === 'finA' ? 'finHold' : kind), kill = kind === 'finA';
     /* close-up flow: board run-up plan toward the contact point (interrupted by the transition), then the shot, then the board after */
     var A0 = 190, CUT = A0 + 185, T1 = s ? CUT + s.dur + 40 : 0, runPlan = board ? null : boardPlan('jab', G, K), after = 680, imgs = R.foeHi && okI(R.foeHi) ? { hi: R.foeHi, neck: 0.15 } : { fig: (figOf(1) || {}).im, hurt: null };
     var nh = s ? s.hits.length : 1, dur = board ? plan.dur : (kill ? T1 + 60 : T1 + after + 300); var impT = board ? plan.imp : (kill ? [T1 + 20] : s.hits.map(function (h, i) { return T1 + 30 + i * 120; }));
     if (root.P2_LIVE) root.P2_LIVE.pause(); fr0.style.visibility = 'hidden'; if (ring) ring.style.visibility = 'hidden'; var sfx = SFX; SFX = null; var cueAt = (board || !s || !s.hits || !s.hits.length) ? impT[0] : CUT + s.hits[0].t, cq = sfxPlan(sfx, cueAt), mute = cq.length > 0; var t0 = performance.now(), fired = {}, org = null, nF = 0, work = 0, worst = 0; ev('p2:in:' + kind); snd('whoosh', { gain: 0.6 });
-    function clean(keep) { st0.style.transform = ''; st0.style.transformOrigin = ''; o.style.display = 'none'; fr1.style.visibility = ''; if (!keep) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); fr0.style.visibility = ''; if (ring) ring.style.visibility = ''; } if (root.P2_LIVE) root.P2_LIVE.resume(keep); }
+    function clean(keep) { var gmC = document.getElementById('game'); if (gmC && gmC.style.visibility === 'hidden') gmC.style.visibility = ''; st0.style.transform = ''; st0.style.transformOrigin = ''; o.style.display = 'none'; fr1.style.visibility = ''; if (!keep) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); c.style.display = 'none'; /* v6.5.70 perf: no idle full-stage layer */ fr0.style.visibility = ''; if (ring) ring.style.visibility = ''; } if (root.P2_LIVE) root.P2_LIVE.resume(keep); }
     var over = false, wd = setTimeout(function () { ev('p2:watchdog'); finish(true); }, dur + 2000); function onVis() { if (document.hidden) { ev('p2:hidden'); finish(true); } } document.addEventListener('visibilitychange', onVis);
+    var lastNow = 0, fIv = [], fLast = 0; /* v6.5.70 perf: a device that can't hold ~40 fps steps the close-up canvas down (2 -> 1 -> 0.75 -> 0.5x pixels) and the board canvas to 1x, remembered for later strikes; fast devices keep full resolution */
+    function adapt(nw) { if (fLast) { fIv.push(nw - fLast); if (fIv.length >= 4) { var m = fIv.slice().sort(function (x, y) { return x - y; })[2]; fIv = [];
+      if (m > 24) { var showing = o.style.display === 'block'; if (showing && od > 0.5) { od = m > 40 ? 0.5 : od > 1 ? 1 : od > 0.75 ? 0.75 : 0.5; root.P2_OTSRES = od; o.width = Math.round(Wd * od); o.height = Math.round(Hd * od); ev('p2:lowres:ots:' + od); }
+        else if (!showing && dpr > 1) { dpr = 1; root.P2_LOWRES = 1; c.width = Math.round(Ws); c.height = Math.round(Hs); ev('p2:lowres:board'); } } } } fLast = nw; }
     var lastNow = 0; /* the game's pause / hidden hold (FFF_HELD, its timers are frozen too): the strike clock waits with it */
-    function frame() { if (over) return; var nw = performance.now(); if (root.FFF_HELD) { t0 += nw - (lastNow || nw); lastNow = nw; requestAnimationFrame(frame); return; } lastNow = nw; try { step(); } catch (eF) { ev('p2:err:' + (eF && eF.message)); finish(true); } }
+    function frame() { if (over) return; var nw = performance.now(); if (root.FFF_HELD) { t0 += nw - (lastNow || nw); lastNow = nw; requestAnimationFrame(frame); return; } lastNow = nw; adapt(nw); try { step(); } catch (eF) { ev('p2:err:' + (eF && eF.message)); finish(true); } }
     function step() {
       var t = performance.now() - t0, w0 = performance.now(); nF++;
       cq.forEach(function (c, i) { if (t >= c.t && !fired['q' + i]) { fired['q' + i] = 1; try { c.f(); } catch (eQ) {} } }); impT.forEach(function (ti, i) { if (t >= ti && !fired['i' + i]) { fired['i' + i] = 1; ev('p2:impact:' + (i + 1)); impact(i); } });
-      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, Ws, Hs); var showO = false, foeState = null, flash = 0, stT = '', origin = null; /* Ryo + his FX go on a layer composited AFTER the foe, so the foe's purple aura never paints over him (Erik t1066u) */ if (!lay) lay = document.createElement('canvas'); if (lay.width !== c.width || lay.height !== c.height) { lay.width = c.width; lay.height = c.height; } var gl = lay.getContext('2d'); gl.setTransform(1, 0, 0, 1, 0, 0); gl.clearRect(0, 0, lay.width, lay.height); gl.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var cuOwn = !board && t >= CUT && t < T1; /* v6.5.70 perf: the full-screen close-up owns the frame -> no board work under it */ g.setTransform(dpr, 0, 0, dpr, 0, 0); if (!cuOwn || !fired.cuc) { g.clearRect(0, 0, Ws, Hs); if (cuOwn) fired.cuc = 1; } var gmE = document.getElementById('game'); if (gmE) { var hv0 = cuOwn && t > CUT + 40 ? 'hidden' : ''; if (gmE.style.visibility !== hv0) gmE.style.visibility = hv0; } /* v6.5.70 perf: the opaque close-up covers the screen -> the battle page under it is not composited */ var showO = false, foeState = null, flash = 0, stT = '', origin = null; /* Ryo + his FX go on a layer composited AFTER the foe, so the foe's purple aura never paints over him (Erik t1066u) */ if (!lay) lay = document.createElement('canvas'); if (lay.width !== c.width || lay.height !== c.height) { lay.width = c.width; lay.height = c.height; } var gl = lay.getContext('2d'); gl.setTransform(1, 0, 0, 1, 0, 0); if (!cuOwn) gl.clearRect(0, 0, lay.width, lay.height); gl.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (board) { var bs = plan.at(t); origin = [K.C[0], K.C[1] - 20]; stT = 'translate(' + (Math.sin(t * 0.09) * bs.shake).toFixed(1) + 'px,' + (Math.cos(t * 0.11) * bs.shake).toFixed(1) + 'px) rotate(' + bs.tilt.toFixed(2) + 'deg) scale(' + bs.zoom.toFixed(3) + ')';
         if (bs.foe) foeState = bs.foe; var bf = drawBoardRyo(gl, plan, bs, Ws, Hs, t);
         if (bs.dt >= 0 && bs.dt < 420) { FX.burst(gl, bf.fist[0] || bf.fist.x, bf.fist.y, bs.dt / (plan.kind === 'power' ? 380 : 300), plan.kind === 'power' ? 1 : 0, 5, G.rh / (plan.kind === 'power' ? 300 : 340)); if (plan.kind === 'power' && bs.dt < 200) FX.fireAt(gl, { fire1: R.fire1, fire2: R.fire2, fire3: R.fire3 }, bf.fist.x, bf.fist.y, G.rh * (0.6 + bs.dt / 200), t, 1 - bs.dt / 200, 0); }
@@ -117,12 +122,12 @@
       if (foeState && foeIm) { fr1.style.visibility = 'hidden'; var sl = foeState.slide || 0, uu = (board ? plan : runPlan).at(t).u;
         FX.drawFoe(g, foeIm, 'fb' + kind, G.fx + uu[0] * sl, G.fy + uu[1] * sl, G.fh, { white: foeState.white, red: foeState.red, snap: foeState.snap, dir: uu[0] < 0 ? -1 : 1, rot: foeState.rot * (uu[0] < 0 ? -1 : 1), sq: foeState.sq }, { fx: 0.5, fy: 0.12, nk: 0.24 }); }
       else fr1.style.visibility = '';
-      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(lay, 0, 0); g.restore();
+      if (!cuOwn) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(lay, 0, 0); g.restore(); }
       if (flash) { g.fillStyle = 'rgba(255,255,255,' + flash + ')'; g.fillRect(0, 0, Ws, Hs); }
-      if (showO) { if (!fired.oi) { fired.oi = 1; ev('p2:ots:in'); } o.style.display = 'block'; og.setTransform(dpr, 0, 0, dpr, 0, 0); og.clearRect(0, 0, Wd, Hd);
-        if (t >= CUT) { var u = t - CUT; SHX.setBackdrop(bg); SHX.render(og, s, Math.min(u, s.dur), imgs, Wd, Hd); if (u > s.dur - 40) { og.setTransform(dpr, 0, 0, dpr, 0, 0); og.fillStyle = 'rgba(255,255,255,' + clamp((u - (s.dur - 40)) / 40, 0, 1) + ')'; og.fillRect(0, 0, Wd, Hd); }
+      if (showO) { if (!fired.oi) { fired.oi = 1; ev('p2:ots:in'); } o.style.display = 'block'; og.setTransform(od, 0, 0, od, 0, 0); og.clearRect(0, 0, Wd, Hd);
+        if (t >= CUT) { var u = t - CUT; SHX.setBackdrop(bg); SHX.render(og, s, Math.min(u, s.dur), imgs, Wd, Hd); if (u > s.dur - 40) { og.setTransform(od, 0, 0, od, 0, 0); og.fillStyle = 'rgba(255,255,255,' + clamp((u - (s.dur - 40)) / 40, 0, 1) + ')'; og.fillRect(0, 0, Wd, Hd); }
           if (!fired['oh']) { fired.oh = 1; } s.hits.forEach(function (h, i) { if (SHX.warpT(s, u) >= h.t && !fired['h' + i]) { fired['h' + i] = 1; ev('p2:hit' + (i + 1)); (mute || snd('hit', { gain: 0.9 })); } }); }
-        og.setTransform(dpr, 0, 0, dpr, 0, 0); var fz = org ? [org[0] + sr.left, org[1] + sr.top] : [Wd / 2, Hd / 2];
+        og.setTransform(od, 0, 0, od, 0, 0); var fz = org ? [org[0] + sr.left, org[1] + sr.top] : [Wd / 2, Hd / 2];
         if (t < CUT + 70 && t > A0 + 20) FX.speedLines(og, Wd, Hd, fz[0], fz[1], Math.min(1, (t - A0 - 20) / 60) * 0.8, 4, 80); var sm = seg(t, A0 + 120, A0 + 250); if (sm > 0 && sm < 1) FX.smear(og, Wd, Hd, sm, 17); }
       else if (o.style.display !== 'none') o.style.display = 'none';
       var wk = performance.now() - w0; work += wk; if (wk > worst) worst = wk;
@@ -130,7 +135,7 @@
       ev('p2:perf:frames=' + nF + ':fps=' + (nF / (t / 1000)).toFixed(1) + ':avgDrawMs=' + (work / nF).toFixed(2) + ':worstDrawMs=' + worst.toFixed(1) + ':enemy=' + (root.P2.ePath || '-') + ':hi=' + !!(R.foeHi && okI(R.foeHi)));
       finish(false);
     }
-    function finish(forced) { if (over) return; over = true; clearTimeout(wd); document.removeEventListener('visibilitychange', onVis);
+    function finish(forced) { if (over) return; over = true; bgIdle(); clearTimeout(wd); document.removeEventListener('visibilitychange', onVis);
       impT.forEach(function (ti, i) { if (!fired['i' + i]) { fired['i' + i] = 1; ev('p2:impact:' + (i + 1) + ':late'); try { impact(i); } catch (eI) { ev('p2:err:impact'); } } });
       try { if (kill && !ST.ff && !forced) { clean(true); ev('p2:hold'); var lim = performance.now() + 9000; (function poll() { if (performance.now() > lim || !ST.b || ST.phase !== 'play' || !document.contains(fr0)) { clean(false); ev('p2:hold:end'); return; } setTimeout(poll, 150); })(); } else clean(false); } catch (eC) { ev('p2:err:clean'); }
       ev('p2:out:' + kind); res(); }
