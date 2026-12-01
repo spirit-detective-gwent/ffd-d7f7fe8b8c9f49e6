@@ -40,7 +40,7 @@ PROBE = """(function(){window.__evs=[];window.__sw=[];var lastT=null;setInterval
 PLAY = """(function(o){var S=FFF_UI.ST,b=S.b,E=ENGINE;var op=b.s[1];op.max=Math.max(op.max||0,o.hp);op.hp=o.hp;op.guard=0;op.dodge=0;if(op.shell)op.shell=0;var me=b.s[0];me.hp=Math.max(me.hp,me.max||40);me.buff=0;me.spirit=40;me.combo=true;me.cmax=3;
   var T=E.cards()[o.id];var H=me.hand;while(H.length<o.n){H.push(Object.assign({},H[0],{u:(H[0].u||0)+1000+H.length}))}
   var pick=H.slice(0,o.n);pick.forEach(function(c){var u=c.u;Object.keys(c).forEach(function(k){delete c[k]});Object.assign(c,JSON.parse(JSON.stringify(T)),{u:u});c.cost=0;delete c.enhs;delete c.parents;delete c.pierce;delete c.ctr;});
-  S.sel=pick[0].u;S.combo=pick.slice(1).map(function(c){return c.u});FFF_UI.render(false);window.__sw=[];window.__evs=[];var pb=E.playBlock;E.playBlock=null;try{return FFF_UI.playCommit()?'play':'nocommit'}finally{E.playBlock=pb}})"""
+  S.sel=pick[0].u;S.combo=pick.slice(1).map(function(c){return c.u});FFF_UI.render(false);window.__sw=[];window.__evs=[];window.__snd=[];var pb=E.playBlock;E.playBlock=null;try{return FFF_UI.playCommit()?'play':'nocommit'}finally{E.playBlock=pb}})"""
 async def to_play(pg, ms=35000):
     for _ in range(int(ms / 400)):
         s = await ev(pg, "(function(){var S=FFF_UI.ST,b=S.b;return {ph:S.phase,turn:b?b.turn:null,busy:S.busy,over:b?b.over:null}})()")
@@ -70,6 +70,7 @@ async def main():
         if LIST:
             print(json.dumps(await ev(pg, "(function(){var C=ENGINE.cards(),o={};Object.keys(C).forEach(function(k){var c=C[k];if(/^(r_|a_)/.test(k)||c.ch==='ryo'||c.ch==='aoi')o[k]=[c.t,c.v,c.hits,c.ch,c.mv,c.name]});return o})()"), indent=0)); await b.close(); return
         await ev(pg, PROBE)
+        await bev(pg, "(function(){if(AU.__p2t)return 1;AU.__p2t=1;var p=AU.play;AU.play=function(k){(window.__snd=window.__snd||[]).push(String(k));return p.apply(this,arguments)};return 1})()")  # sound log
         for hero in ([] if os.environ.get('P2T_DIRECT_ONLY') else HEROES):
             P = 'p2' if hero == 'ryo' else 'p2a'; ST_ = 'P2_STAND' if hero == 'ryo' else 'P2A_STAND'
             ok = await start_battle(pg, hero); check(hero + ':battle start', ok)
@@ -103,11 +104,14 @@ async def main():
                     await ev(pg, "root.FFF_P2_OFF=%s" % (1 if mode == 'base' else 0)); assert await to_play(pg), 'play ' + cid
                     await ev(pg, "%s.poke()" % ST_); r = await ev(pg, PLAY + "(%s)" % json.dumps({'id': cid, 'n': 1, 'hp': 300}))
                     okp = await to_play(pg, 30000); sw = await pg.evaluate("()=>window.__sw"); E = [e[1] for e in await pg.evaluate("()=>window.__evs")]
-                    row[mode] = {'r': r, 'turn_done': okp, 'dmg': dmg(sw), 'hits': hitsum(E), 'kind': next((e.split(':')[2] for e in E if e.startswith(P + ':kind:')), None), 'out': any(e.startswith(P + ':out:') for e in E), 'late': [e for e in E if ':late' in e or ':watchdog' in e or ':err' in e]}
+                    row[mode] = {'r': r, 'turn_done': okp, 'dmg': dmg(sw), 'hits': hitsum(E), 'kind': next((e.split(':')[2] for e in E if e.startswith(P + ':kind:')), None), 'out': any(e.startswith(P + ':out:') for e in E), 'late': [e for e in E if ':late' in e or ':watchdog' in e or ':err' in e], 'snd': await pg.evaluate('()=>window.__snd||[]')}
                     for e in E:
                         if e.startswith(P + ':perf:'): RES['fps'].append({'hero': hero, 'card': cid, 'kind': row[mode]['kind'], 'perf': e})
-                k = row['p2']; okc = row['base']['turn_done'] and k['turn_done'] and k['out'] and k['dmg'] is not None and k['dmg'] == k['hits'] and row['base']['dmg'] == row['base']['hits'] and not k['late'] and k['kind'] is not None
-                check('%s:card %s (v%s x%s) -> %s, HP -%s = hits %s (base HP -%s = hits %s)' % (hero, cid, v, hits, k['kind'], k['dmg'], k['hits'], row['base']['dmg'], row['base']['hits']), okc, row)
+                cues = await bev(pg, "(function(){var C=ENGINE.cards()[%s],cl=CI.boardClip(C.clip);return cl&&cl.cues?cl.cues.map(function(q){return q.snd}):[]})()" % json.dumps(cid))
+                row['cues'] = cues; row['snd_p2'] = row['p2'].get('snd')
+                cue_ok = (not cues) or any(c in (row['p2'].get('snd') or []) for c in cues)
+                k = row['p2']; okc = row['base']['turn_done'] and k['turn_done'] and k['out'] and k['dmg'] is not None and k['dmg'] == k['hits'] and row['base']['dmg'] == row['base']['hits'] and not k['late'] and k['kind'] is not None and cue_ok
+                check('%s:card %s (v%s x%s) -> %s, HP -%s = hits %s (base HP -%s = hits %s), clip sounds %s' % (hero, cid, v, hits, k['kind'], k['dmg'], k['hits'], row['base']['dmg'], row['base']['hits'], 'ok' if cue_ok else 'MISSING'), okc, row)
             await ev(pg, "root.FFF_P2_OFF=0")
             single1 = next((c[0] for c in cards if c[2] == 1), cards[0][0])
             for n, kind in ((2, 'double'), (3, 'triple')):
@@ -116,10 +120,10 @@ async def main():
                     await ev(pg, "root.FFF_P2_OFF=%s" % (1 if mode == 'base' else 0)); assert await to_play(pg)
                     r = await ev(pg, PLAY + "(%s)" % json.dumps({'id': single1, 'n': n, 'hp': 300})); okp = await to_play(pg, 30000)
                     sw = await pg.evaluate("()=>window.__sw"); E = [e[1] for e in await pg.evaluate("()=>window.__evs")]
-                    rows[mode] = {'r': r, 'turn_done': okp, 'dmg': dmg(sw), 'hits': hitsum(E), 'kind': next((e.split(':')[2] for e in E if e.startswith(P + ':kind:')), None), 'late': [e for e in E if ':late' in e or ':watchdog' in e or ':err' in e]}
+                    rows[mode] = {'snd': await pg.evaluate('()=>window.__snd||[]'), 'r': r, 'turn_done': okp, 'dmg': dmg(sw), 'hits': hitsum(E), 'kind': next((e.split(':')[2] for e in E if e.startswith(P + ':kind:')), None), 'late': [e for e in E if ':late' in e or ':watchdog' in e or ':err' in e]}
                     for e in E:
                         if e.startswith(P + ':perf:'): RES['fps'].append({'hero': hero, 'card': single1 + 'x%d' % n, 'kind': kind, 'perf': e})
-                k = rows['p2']; check('%s:%s combo (%s x%d) HP -%s = hits %s (base -%s = %s)' % (hero, kind, single1, n, k['dmg'], k['hits'], rows['base']['dmg'], rows['base']['hits']), rows['base']['turn_done'] and k['turn_done'] and k['kind'] == kind and k['dmg'] is not None and k['dmg'] == k['hits'] and k['hits'] > 0 and not k['late'], rows)
+                k = rows['p2']; check('%s:%s combo (%s x%d) HP -%s = hits %s (base -%s = %s)' % (hero, kind, single1, n, k['dmg'], k['hits'], rows['base']['dmg'], rows['base']['hits']), rows['base']['turn_done'] and k['turn_done'] and k['kind'] == kind and k['dmg'] is not None and k['dmg'] == k['hits'] and k['hits'] > 0 and not k['late'] and any(x.startswith('combo') for x in k['snd']), rows)
             await ev(pg, "root.FFF_P2_OFF=0")
             # finisher KO
             assert await to_play(pg)

@@ -92,20 +92,20 @@
     /* close-up flow: board run-up plan toward the contact point (interrupted by the transition), then the shot, then the board after */
     var A0 = 190, CUT = A0 + 185, T1 = s ? CUT + s.dur + 40 : 0, runPlan = board ? null : boardPlan('jab', G, K), after = 680, imgs = R.foeHi && okI(R.foeHi) ? { hi: R.foeHi, neck: 0.15 } : { fig: (figOf(1) || {}).im, hurt: null };
     var nh = s ? s.hits.length : 1, dur = board ? plan.dur : (kill ? T1 + 60 : T1 + after + 300); var impT = board ? plan.imp : (kill ? [T1 + 20] : s.hits.map(function (h, i) { return T1 + 30 + i * 120; }));
-    if (root.P2_LIVE) root.P2_LIVE.pause(); fr0.style.visibility = 'hidden'; if (ring) ring.style.visibility = 'hidden'; var t0 = performance.now(), fired = {}, org = null, nF = 0, work = 0, worst = 0; ev('p2:in:' + kind); snd('whoosh', { gain: 0.6 });
+    if (root.P2_LIVE) root.P2_LIVE.pause(); fr0.style.visibility = 'hidden'; if (ring) ring.style.visibility = 'hidden'; var sfx = SFX; SFX = null; var cueAt = (board || !s || !s.hits || !s.hits.length) ? impT[0] : CUT + s.hits[0].t, cq = sfxPlan(sfx, cueAt), mute = cq.length > 0; var t0 = performance.now(), fired = {}, org = null, nF = 0, work = 0, worst = 0; ev('p2:in:' + kind); snd('whoosh', { gain: 0.6 });
     function clean(keep) { st0.style.transform = ''; st0.style.transformOrigin = ''; o.style.display = 'none'; fr1.style.visibility = ''; if (!keep) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); fr0.style.visibility = ''; if (ring) ring.style.visibility = ''; } if (root.P2_LIVE) root.P2_LIVE.resume(keep); }
     var over = false, wd = setTimeout(function () { ev('p2:watchdog'); finish(true); }, dur + 2000); function onVis() { if (document.hidden) { ev('p2:hidden'); finish(true); } } document.addEventListener('visibilitychange', onVis);
     var lastNow = 0; /* the game's pause / hidden hold (FFF_HELD, its timers are frozen too): the strike clock waits with it */
     function frame() { if (over) return; var nw = performance.now(); if (root.FFF_HELD) { t0 += nw - (lastNow || nw); lastNow = nw; requestAnimationFrame(frame); return; } lastNow = nw; try { step(); } catch (eF) { ev('p2:err:' + (eF && eF.message)); finish(true); } }
     function step() {
       var t = performance.now() - t0, w0 = performance.now(); nF++;
-      impT.forEach(function (ti, i) { if (t >= ti && !fired['i' + i]) { fired['i' + i] = 1; ev('p2:impact:' + (i + 1)); impact(i); } });
+      cq.forEach(function (c, i) { if (t >= c.t && !fired['q' + i]) { fired['q' + i] = 1; try { c.f(); } catch (eQ) {} } }); impT.forEach(function (ti, i) { if (t >= ti && !fired['i' + i]) { fired['i' + i] = 1; ev('p2:impact:' + (i + 1)); impact(i); } });
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, Ws, Hs); var showO = false, foeState = null, flash = 0, stT = '', origin = null; /* Ryo + his FX go on a layer composited AFTER the foe, so the foe's purple aura never paints over him (Erik t1066u) */ if (!lay) lay = document.createElement('canvas'); if (lay.width !== c.width || lay.height !== c.height) { lay.width = c.width; lay.height = c.height; } var gl = lay.getContext('2d'); gl.setTransform(1, 0, 0, 1, 0, 0); gl.clearRect(0, 0, lay.width, lay.height); gl.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (board) { var bs = plan.at(t); origin = [K.C[0], K.C[1] - 20]; stT = 'translate(' + (Math.sin(t * 0.09) * bs.shake).toFixed(1) + 'px,' + (Math.cos(t * 0.11) * bs.shake).toFixed(1) + 'px) rotate(' + bs.tilt.toFixed(2) + 'deg) scale(' + bs.zoom.toFixed(3) + ')';
         if (bs.foe) foeState = bs.foe; var bf = drawBoardRyo(gl, plan, bs, Ws, Hs, t);
         if (bs.dt >= 0 && bs.dt < 420) { FX.burst(gl, bf.fist[0] || bf.fist.x, bf.fist.y, bs.dt / (plan.kind === 'power' ? 380 : 300), plan.kind === 'power' ? 1 : 0, 5, G.rh / (plan.kind === 'power' ? 300 : 340)); if (plan.kind === 'power' && bs.dt < 200) FX.fireAt(gl, { fire1: R.fire1, fire2: R.fire2, fire3: R.fire3 }, bf.fist.x, bf.fist.y, G.rh * (0.6 + bs.dt / 200), t, 1 - bs.dt / 200, 0); }
         if (bs.glow > 0.05 && plan.kind === 'power') FX.fireAt(gl, { fire1: R.fire1, fire2: R.fire2, fire3: R.fire3 }, bf.fist.x, bf.fist.y - 3, G.rh * (0.25 + 0.45 * bs.glow), t, Math.min(1, bs.glow * 1.1));
-        flash = bs.flash; if (bs.dt >= 0 && !fired.h) { fired.h = 1; ev('p2:contact'); snd('hit', { gain: 0.9 }); }
+        flash = bs.flash; if (bs.dt >= 0 && !fired.h) { fired.h = 1; ev('p2:contact'); (mute || snd('hit', { gain: 0.9 })); }
       } else if (t < CUT) { /* run-up on the board + push-in */ var rs = runPlan.at(Math.min(t, 290)); rs.b = t < 60 ? 0 : Math.min(t, 290); rs.glow = 0; drawBoardRyo(gl, runPlan, rs, Ws, Hs, t);
         if (t >= A0) { if (!org) org = [rs.a[0], rs.a[1] - G.rh * 0.55]; var zq = EI(seg(t, A0, A0 + 170)); origin = org; stT = 'rotate(' + (-3 * zq).toFixed(2) + 'deg) scale(' + (1 + 1.6 * zq).toFixed(3) + ')'; if (!fired.sw) { fired.sw = 1; ev('p2:push'); snd('whoosh', { gain: 0.9, rate: 1.3 }); } }
         if (t > A0 + 20) showO = true;
@@ -121,7 +121,7 @@
       if (flash) { g.fillStyle = 'rgba(255,255,255,' + flash + ')'; g.fillRect(0, 0, Ws, Hs); }
       if (showO) { if (!fired.oi) { fired.oi = 1; ev('p2:ots:in'); } o.style.display = 'block'; og.setTransform(dpr, 0, 0, dpr, 0, 0); og.clearRect(0, 0, Wd, Hd);
         if (t >= CUT) { var u = t - CUT; SHX.setBackdrop(bg); SHX.render(og, s, Math.min(u, s.dur), imgs, Wd, Hd); if (u > s.dur - 40) { og.setTransform(dpr, 0, 0, dpr, 0, 0); og.fillStyle = 'rgba(255,255,255,' + clamp((u - (s.dur - 40)) / 40, 0, 1) + ')'; og.fillRect(0, 0, Wd, Hd); }
-          if (!fired['oh']) { fired.oh = 1; } s.hits.forEach(function (h, i) { if (SHX.warpT(s, u) >= h.t && !fired['h' + i]) { fired['h' + i] = 1; ev('p2:hit' + (i + 1)); snd('hit', { gain: 0.9 }); } }); }
+          if (!fired['oh']) { fired.oh = 1; } s.hits.forEach(function (h, i) { if (SHX.warpT(s, u) >= h.t && !fired['h' + i]) { fired['h' + i] = 1; ev('p2:hit' + (i + 1)); (mute || snd('hit', { gain: 0.9 })); } }); }
         og.setTransform(dpr, 0, 0, dpr, 0, 0); var fz = org ? [org[0] + sr.left, org[1] + sr.top] : [Wd / 2, Hd / 2];
         if (t < CUT + 70 && t > A0 + 20) FX.speedLines(og, Wd, Hd, fz[0], fz[1], Math.min(1, (t - A0 - 20) / 60) * 0.8, 4, 80); var sm = seg(t, A0 + 120, A0 + 250); if (sm > 0 && sm < 1) FX.smear(og, Wd, Hd, sm, 17); }
       else if (o.style.display !== 'none') o.style.display = 'none';
@@ -137,6 +137,13 @@
     frame(); }); }
   function plan2b() { return 0; }
   root.P2_DBG = { boardPlan: boardPlan, BUILD: BUILD }; /* dev-only handle for the hole scan (dev/holes.py) */
+  var SFX = null; /* v6.5.70: set by the clash/combo wrappers just before perform() */
+  function sfxFor(card) { try { var cl = CI.boardClip(card.clip); return cl && cl.cues && cl.cues.length ? { cues: cl.cues, imp: cl.impact || 0 } : null; } catch (e) { return null; } }
+  function sfxCombo(si, n) { try { return { combo: comboKey(si, n), ryo: chOfSide(si) === 'ryo' }; } catch (e) { return null; } }
+  function sfxPlan(sfx, at) { var L = []; if (!sfx) return L; if (sfx.cues) sfx.cues.forEach(function (q) { L.push({ t: Math.max(0, at + (q.t - sfx.imp) * 1000), f: function () { AU.play(q.snd, q); } }); });
+    else if (sfx.combo) { var ck = sfx.combo; if (sfx.ryo) L.push({ t: at, f: function () { AU.play(ck, { gain: COMBO_GAIN_RYO, off: COMBO_HIT0[ck] || 0 }); } });
+      else if (COMBO_GAIN_AOI[ck]) L.push({ t: Math.max(0, at - COMBO_LEAD_AOI * 1000), f: function () { AU.play(ck, { gain: COMBO_GAIN_AOI[ck] }); } }); else L.push({ t: at, f: function () { AU.play(ck, { gain: 0.9 }); } }); }
+    return L; }
   var clash0 = clashAnim, combo0 = comboAnim, powTurn = -1;
   /* production (v6.5.70): every hero attack card has a shot; the promise ALWAYS resolves and every hit is ALWAYS applied
      (fast-forward, hidden tab, a draw error or a missing canvas fall back to applying the hits at once) */
@@ -146,13 +153,13 @@
   clashAnim = function (si, card, onImpact, o) {
     if (!card || card.t !== 'atk' || !use(si)) return clash0.apply(this, arguments);
     var kind = kindOf(card), hit = false; function once() { if (hit) return; hit = true; ev('clash:impact:' + si); if (onImpact) onImpact(); }
-    ev('clash:start:' + si); ev('p2:kind:' + kind + ':' + card.id);
+    ev('clash:start:' + si); ev('p2:kind:' + kind + ':' + card.id); SFX = sfxFor(card);
     var pr; try { pr = perform(kind, si, function (i) { if (!i) once(); }); } catch (e) { pr = Promise.reject(e); }
     return pr.catch(function (e) { ev('p2:err:' + (e && e.message)); try { var f0 = figCv(0); if (f0) f0.style.visibility = ''; if (root.P2_LIVE && root.P2_LIVE.on()) root.P2_LIVE.resume(); } catch (eR) {} }).then(function () { once(); return wait(60); }).then(function () { ev('clash:end:' + si); });
   };
   comboAnim = function (si, n, hits) {
     if (!(n >= 2) || !hits || !hits.length || !use(si)) return combo0.apply(this, arguments);
-    var ipcs = [], done = {}, kind = n >= 3 ? 'triple' : 'double', nShot = n >= 3 ? 3 : 2; ev('combo:rush:' + si); ev('p2:kind:' + kind);
+    var ipcs = [], done = {}, kind = n >= 3 ? 'triple' : 'double', nShot = n >= 3 ? 3 : 2; ev('combo:rush:' + si); ev('p2:kind:' + kind); SFX = sfxCombo(si, n);
     function one(i) { if (done[i]) return; done[i] = 1; var h = hits[i]; if (!h) return; ev('combo:punch:' + (i + 1) + ':' + si); ev('clash:impact:' + si); ipcs.push(impactPhase({ ev: h.part.ev, card: h.part.card, noHurt: i < hits.length - 1 }, h.view)); }
     function all() { for (var j = 0; j < hits.length; j++) one(j); }
     var pr; try { pr = perform(kind, si, function (i) { if (i >= nShot - 1) all(); else one(i); }); } catch (e) { pr = Promise.reject(e); }
