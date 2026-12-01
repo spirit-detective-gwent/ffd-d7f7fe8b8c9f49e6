@@ -20,5 +20,7 @@
   /workspace/sun2/logs/cmp/run.sh: int scripts on the live index for rcfix + t_hotel, cheats re-run on int (running).
 - live (int scripts, live index): rcfix 28/31 (same 3 world fails; int's extra = cq2_s2_depot Masa fight start -> re-running on int, cmp/run2.sh),
   t_hotel fails on live too -> pre-existing. amb_check int 94/2 (cafe credit line) -> amb on live queued. full 62/92.
+- HANDOFF v6.5.70 entry 4afc6ea; design guide docs/P2_FIGURE_DESIGN.md + HANDOFF link 2795bcc (t1077u).
+- cheats re-run on int: 94 checks 0 FAIL -> PASS. full ~71/92: fails so far all classified (slowmo old code, cheats re-run pass, audit/shonen harness, rcfix/t_hotel live too); rcfix_int2 depot + amb_live pending.
 ## Next
 - re-run smoke hitko after commit; collect int_full fails, re-run them on live; heat; then publish (Erik OK pt1072u).
