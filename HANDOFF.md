@@ -118,7 +118,7 @@ Erik asked (2026-11-30) that every assistant working on this game run releases t
 ## Log (newest first)
 
 ### 2026-11-30 — executor (Grok Bot) — v6.5.70 — unpublished (sun2-int)
-**STATUS: UNPUBLISHED, testing in progress (Erik t1076u asked for these notes before publish). UPDATE THIS LINE when it is published (main commit, time ET, live check).**
+**STATUS: PUBLISHED Nov 30, 2026 ~11:50 PM ET (main = sun2-int merge 4f4af02 + this note). Includes the painted2 perf fix (stand canvas sized to the figure, frozen victory pose, glow on figure box only, no board work under the opaque close-up, adaptive strike resolution on slow devices only, idle-time preload); 4x-CPU heat runs int 51/36/42 fps vs live 42/39/39, no hangs. Tests: t_battle 73/73, smoke 6 suites all pass, kboy 53/53; full run fails all pre-existing/flaky (see tools/sun2int/PROGRESS.md).**
 
 Integration build `sun2-int` off live 111a667. Bump to v6.5.70 (`window.FFF_BUILD="v6570"`, title `.vtag`, `#ver`) once, here (dccedd1).
 Merged (`--no-ff`, in order): `sun2-cleanup` 8752efc (test paths -> fff-testenv, `tools/cleanup/{build_testenv.sh,smoke.sh,repoint.py}`, HANDOFF disk section; tools + HANDOFF only), `sun2-p2battle` 1f9d12b, then `sun2-p2battle` 7233a1b (strike sound cues). After each merge the staffroom(+hh), hotelroom, nursecart, enemyroles, slowmo and p2battle injectors were re-run: index.html byte-identical.
