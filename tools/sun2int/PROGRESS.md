@@ -18,5 +18,7 @@
 - smoke2 ALL PASS (hitko 17, slowmo 115, finhold 5, hh 125, challengers 30, winsound 32, kboy 53).
 - full 56/92 jobs: extra fails rcfix 27/31 (journal/Ch2 world; sun1 live had rcfix failing too), t_hotel (eval error; sun1 live failing too).
   /workspace/sun2/logs/cmp/run.sh: int scripts on the live index for rcfix + t_hotel, cheats re-run on int (running).
+- live (int scripts, live index): rcfix 28/31 (same 3 world fails; int's extra = cq2_s2_depot Masa fight start -> re-running on int, cmp/run2.sh),
+  t_hotel fails on live too -> pre-existing. amb_check int 94/2 (cafe credit line) -> amb on live queued. full 62/92.
 ## Next
 - re-run smoke hitko after commit; collect int_full fails, re-run them on live; heat; then publish (Erik OK pt1072u).
