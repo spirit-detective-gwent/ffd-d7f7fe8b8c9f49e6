@@ -27,5 +27,6 @@
 - hotelambush door: int 40/0, live 40/0 -> the full-run fail was load/timeout. groups+pull re-run on int (cmp/run4.sh). full 86 rc lines, no new fails.
 - full run done: 83 rc=0; fails = amb (flaky, re-run pass), audit/shonen (harness), cheats (re-run pass), hotelambush (timeout; door re-run pass int+live), rcfix (same as live), slowmo (old code; smoke 115/115), t_hotel (live too), lockeramb A10 (int 28/29 x2, live 29/29 -> NEW, probing).
 - lockeramb A10: extra fight = a Locker Corridor roamer catching Ryo during the A9/A10 waits (fight() stubbed, bay clear). Probe: live also FAILS A10 (flockers2), int with FFF_P2_OFF passes -> timing flake, pre-existing. hotelambush groups+pull int 39/0.
+- HEAT (4x CPU, DPR3 sh.py perf): live_1 fps 30.6 HEAT 62; int_1 fps 7.8 HEAT 99 (victory pose sm:pose:in 31.6 s @2.6fps vs live 6.9 s @21.6); int_2 hung 15 min after force2 -> killed. NEW to int -> PUBLISH ON HOLD. Suspect p2_stand frame: 11 solves/frame for hair + full-stage shadowBlur drawImage, still running through the victory screen. cmp/run7.sh: perf with FFF_P2_OFF tree vs int after tb_quiet.
 ## Next
 - re-run smoke hitko after commit; collect int_full fails, re-run them on live; heat; then publish (Erik OK pt1072u).
