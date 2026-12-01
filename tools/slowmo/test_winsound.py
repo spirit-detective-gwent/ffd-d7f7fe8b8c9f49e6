@@ -44,6 +44,7 @@ async def boot(p, port):
     ctx = await b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=2)
     pg = await ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)[:240]))
+    await pg.add_init_script('window.FFF_P2_OFF = 1;')  # v6.5.70: compare the win sounds with the old sprite strikes on both builds; the painted2 strike sounds are checked by tools/p2battle/t_battle.py
     await pg.goto(f'http://127.0.0.1:{port}/index.html'); await pg.wait_for_timeout(3000)
     await pg.touchscreen.tap(195, 420)
     await pg.evaluate("WORLD_API.enter(true)"); await pg.wait_for_timeout(1800); await skipall(pg)
