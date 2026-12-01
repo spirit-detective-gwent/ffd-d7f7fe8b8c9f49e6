@@ -26,5 +26,6 @@
 - amb_check: live 96/0, int re-run 96/0 -> flaky, pass. hotelambush (full) rc=124 timeout, door/strong+max no battle detected -> re-running door section int vs live (cmp/run3.sh).
 - hotelambush door: int 40/0, live 40/0 -> the full-run fail was load/timeout. groups+pull re-run on int (cmp/run4.sh). full 86 rc lines, no new fails.
 - full run done: 83 rc=0; fails = amb (flaky, re-run pass), audit/shonen (harness), cheats (re-run pass), hotelambush (timeout; door re-run pass int+live), rcfix (same as live), slowmo (old code; smoke 115/115), t_hotel (live too), lockeramb A10 (int 28/29 x2, live 29/29 -> NEW, probing).
+- lockeramb A10: extra fight = a Locker Corridor roamer catching Ryo during the A9/A10 waits (fight() stubbed, bay clear). Probe: live also FAILS A10 (flockers2), int with FFF_P2_OFF passes -> timing flake, pre-existing. hotelambush groups+pull int 39/0.
 ## Next
 - re-run smoke hitko after commit; collect int_full fails, re-run them on live; heat; then publish (Erik OK pt1072u).
