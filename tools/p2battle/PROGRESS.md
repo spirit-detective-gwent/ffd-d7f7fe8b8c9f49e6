@@ -20,6 +20,9 @@ Branch `sun2-p2battle` off live 111a667, worktree /workspace/sun2/p2battle. No v
   Note: faking document.hidden trips the game's own timer freeze (FFF_FREEZE) -> the test calls FFF_THAW afterwards.
 - j25: tools/markers/check_markers.py (copy at fff-testenv/ext/markers/).
 
+- Sound (sfxpatch.py, run once): strikes play the card's board-clip cues (grunt/fire/kick/slash, aligned to first contact) and the
+  game's combo flurry; generic hit only when a card has no cues. t_battle checks the clip cues / combo sound are played. (winsound
+  on int showed the old grunt/fire cues missing -> this fix.)
 ## Next
 - sun2-int: merge sun2-cleanup + sun2-p2battle --no-ff, bump v6.5.70 / v6570, HANDOFF entry, re-run injectors (byte-identical).
 - tests: build_testenv, smoke.sh, run_full on int + live, tools/p2battle/t_battle.py (every card kind), fps during close-ups.
