@@ -11,5 +11,9 @@
 - winsound 27/32: fight sounds changed by design (old grunt/fire cues were missing -> fixed by the sound cues); test now compares win sounds with FFF_P2_OFF on both builds.
 - t_battle on job tree with sound checks: 73/73, close-up fps median 60.0 min 55.4 (under suite load).
 - full fwd+rev running on int (pre-sound code for jobs before 00:21 UTC); cheats rc=1 nav timeout (re-run).
+- smoke2 (post-sound code): hitko 17/17, slowmo 115/115, finhold 5/5, hh 125/125, challengers 30/30, winsound/kboy pending.
+- full so far 38 jobs: fails = slowmo (old code, fixed: smoke2 115/115), cheats (nav timeout, re-run), test_shonen + audit (harness 'h' module
+  missing after cleanup, tree-independent). test_shonen with salvage h.py restored to fff-testenv/out/shonen: 36/36 on int.
+  audit needs /workspace/v6567/tools/h.py (deleted, not salvaged) -> pre-existing harness gap, same on live.
 ## Next
 - re-run smoke hitko after commit; collect int_full fails, re-run them on live; heat; then publish (Erik OK pt1072u).
