@@ -24,5 +24,6 @@
 - cheats re-run on int: 94 checks 0 FAIL -> PASS. full ~71/92: fails so far all classified (slowmo old code, cheats re-run pass, audit/shonen harness, rcfix/t_hotel live too); rcfix_int2 depot + amb_live pending.
 - rcfix_int2 28/31 with exactly the same 3 fails as live (depot passed on re-run -> flaky) -> pre-existing. amb_live running.
 - amb_check: live 96/0, int re-run 96/0 -> flaky, pass. hotelambush (full) rc=124 timeout, door/strong+max no battle detected -> re-running door section int vs live (cmp/run3.sh).
+- hotelambush door: int 40/0, live 40/0 -> the full-run fail was load/timeout. groups+pull re-run on int (cmp/run4.sh). full 86 rc lines, no new fails.
 ## Next
 - re-run smoke hitko after commit; collect int_full fails, re-run them on live; heat; then publish (Erik OK pt1072u).
