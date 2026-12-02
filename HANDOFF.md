@@ -117,6 +117,60 @@ Erik asked (2026-11-30) that every assistant working on this game run releases t
 
 ## Log (newest first)
 
+### 2026-12-02 — executor (Grok Bot) — v6.5.71 — Chapter One final (sun3-ch1-final)
+**STATUS: PUBLISHED Dec 2, 2026 6:40 AM ET. Build commit 9b26a9a (code); the published commit is the HANDOFF commit on top, see PUBLISH_STEPS on branch `sun3-ch1-final` (local), based on live main 6219363 (v6.5.70).**
+
+Integration build `sun3-ch1-final` (worktree /workspace/sun3/ch1final) off `sun3-ch1-p7rev` 03a68b5 (= live 6219363 + the Ch1 story work). Bump to v6.5.71 (`window.FFF_BUILD="v6571"`, title `.vtag`, `#ver`) once, in e7f3e54. `tools/ch1final/build.sh` is the one regenerate step (every injector in order: p2battle, slowmo, kolines, staffroom+hh, kbsnd splice, hotelroom, nursecart, enemyroles, kcond patch_cond + fox_edit, ch1final story_edits + release_edits, kolines again); a second run is byte-identical; check_markers 11/3, 0 fail. Never hand-edit index.html: edit the sources and re-run build.sh.
+
+**Merged (`--no-ff`, in order):**
+- base `sun3-ch1-p7rev` 03a68b5: Ch1 story rewrite + patch7j nurse split fix (`sun3-ch1` 35ca12e), training exchange lines (3 Bond paths), `sun3-kofix` cfa2e78 (KO/position fix).
+- `sun3-celfoe` 5143395 (4337bfd): HFB v4c, Aoi finishers (Five-Step Cut, Hundred Petal Cut, Wildfire Rush), cel foe art for bullies + bosses with worried / wince faces (close-ups only; board sprites unchanged, profile pics kept), red-on-hit fixes, fight-end-only true B&W, overkill slowdown restore 0.3 s / 0.55 s.
+- `sun3-specials` 9255888 (f2ee6b5): Final Bell double (Strategic, Ryo + Aoi), serious Ryo.
+- `sun3-story` fef2692 (e1bc0c3): story audit D1-D11, fox-spirit lines out.
+- `sun3-kolines` 5888e36 (6d7b84e): kind-tagged last words, grade-linked Ryo replies.
+- `sun3-sq` 1283cbb (ee9cf09): side-quest redesign, 1.5x roamers, giver warnings, old props removed.
+- `sun3-silintro` 2ecd3a8 (bf65309): silhouette intro v4, The Illusionist + SFX, credits.
+- `sun3-kboy` 8630f87 (4073977): Spirit Conditioning (FFF_COND), Kitsune BOY rework, Sota first-match fighter select.
+- Own commits: 8173596 (MKO / story edits), e98876b (intro default + cleanup), 8b361bd (fox lines), 32dc44f + eef31f8 (B&W wave fix + tests), e7f3e54 (bump + source ports), c55dd47 (perf_heat.py).
+
+**What changed in this build (own work; functions / places touched):**
+- B&W fight end (`tools/slowmo/sm.js`, FFF_SM block): new `waveLeft()`; `bwFight()` now also requires `!waveLeft()`, so the killing blow of wave 1 in a two-wave fight gets no B&W (logs `bw:skip`); only the blow that ends the whole fight goes B&W. For a double (Final Bell) B&W fires on the first landing that leaves the foe at 0.
+- KO lines (`tools/kolines/lines.py` via `tools/ch1final/story_edits.py`; index.html `var MKO`, `KOMKO`, `LW`, `MINIS[].out`): mini-boss cold, Gouki-loyal last words (story audit D10) with Ryo's replies rewritten to answer them (mb_field, mb_cafe, mb_art, mb_lib); `LW.chinpira1` line 3 seal -> medallion; mb2_arcade medallion; `MKO.c2_boss.ryo` "The Flame…".
+- Fox cleanup: CARD_DATA Ch3 boss quote "Children of the fire and the blade.", r_harbor flavour "Flame over black water."; p2battle src comments fox-fire -> flame; S2ARC (`tools/s2/s2arc.js`) "medallion 3", "Ember, never fade away". No player-facing fox-spirit line or "Fox Fire Fist" text remains (internal ids / one code comment only).
+- Silhouette intro on by default (`silOn()`: `FFF_SIL_INTRO !== 0` and no `?silintro=0`; `?silintro=0` gives the old crawl); intro_v2ref.js and test.html `?js=` removed; `<meta name="apple-mobile-web-app-title" content="The Blade and the Flame">` (home-screen name).
+- Perf fix (a90df7f, `tools/p2battle/src/p2_ryo.js` `drawEnemyHi`, new local `place()`): the posed foe copy (offscreen EOC) is built only for the part that lands on the canvas, at its on-screen size (x1.25, capped at the art's own px; size quantised, the offscreen only grows). It used to be the whole figure at full art size every frame (976x2016 celfoe / hi art = 1464x2319 = 3.4 Mpx clear + draws + tint fills per frame, even in face close-ups that show only the head). Same pose, tint, fold and placement; before/after stills differ on <=0.08% of pixels (edge resampling). EB face shots 7.4-9.9 -> 4.5-6.5 ms/frame (bench_fff).
+- Injector fixes: `tools/kolines/inject.py` DUO hook idempotent (capWho line was added on every run); `tools/kboy/splice_hh.py` substitutes `/*@@COND@@*/` like hh/inject.py; `tools/ch1final/{build.sh,story_edits.py,release_edits.py,perf_heat.py}` new.
+- Conflict resolutions worth knowing: CARD_DATA 3-way JSON merge (celfoe); `render()` keeps both `otaChip()` and `dsArmSync`; Ryo kb sub "Ember Breaker" + "fire chose"; p2_ds.js celfoe worried/pain face line + Final Bell faceExp comment; Kitsune BOY fox lines -> `FLAME_MOOD` / `flameMood` (story text).
+
+**Tests (on the build):** t_battle 79/79 (all 73 cards + match end / controller / fps checks); test_bw 15/15 (new: wave1, wave2, dbl Final Bell lethal); test_slowmo 115/115; test_cond 43/43; t_kolines 12/12; t_dscounter 0 fail; t_open all PASS except the known n0_ota_door flake; t_sq 195/196 (the fail is its "Kitsune BOY untouched" guard: s_boy 34 vs 32 = the 2 new Sota select lines, expected); smoke hitko 17/17, slowmo 115/115, finhold 5/5, winsound 28/32 (same 4 fail on base sun3-ch1-p7rev: no `intro_hero` sting after a won fight since the Ch1 rewrite). hh_test / test_challengers / test_kboy not run: harness /workspace/fff-testenv/ext was lost when the box was replaced. Zero page errors; no 404s.
+
+**Perf (headless Chromium, 390x844, DPR 3; tools/ch1final/perf_heat.py; logs /workspace/sun3/release/tests/perf):** median per scene (fps / main-thread busy %), 1x and 4x CPU throttle; before = e7f3e54, after = with the drawEnemyHi fix; live = 6219363.
+
+| scene | live 1x fps/busy | before 1x fps/busy | after 1x fps/busy | live 4x fps/busy | before 4x fps/busy | after 4x fps/busy |
+|---|---|---|---|---|---|---|
+| board | 60.2 / 18% | 60.3 / 18% | 60.2 / 18% | 59.7 / 73% | 59.2 / 70% | 58.1 / 78% (n=2) |
+| board_hit | 59.7 / 39% | 59.7 / 38% | 59.5 / 34% | 51.0 / 75% | 50.9 / 74% | 48.2 / 78% (n=2) |
+| ember_breaker | 60.2 / 28% | 59.6 / 58% | 59.4 / 56% | 54.2 / 87% | 41.6 / 98% | 41.4 / 95% |
+| detention_slip | 60.0 / 24% | 59.2 / 50% | 59.0 / 53% | 55.5 / 86% | 43.3 / 90% (n=2) | 43.9 / 91% |
+| hundred_fist | 60.0 / 35% | 56.8 / 56% | 57.9 / 52% | 41.0 / 99% (n=2) | 41.2 / 88% | 42.3 / 90% |
+| five_step | 60.2 / 29% | 59.7 / 47% | 59.6 / 31% | 52.8 / 92% | 46.0 / 93% | 50.7 / 91% |
+| hundred_petal | 60.2 / 42% | 58.6 / 59% | 59.7 / 40% | 40.5 / 96% (n=2) | 47.9 / 95% | 50.1 / 92% |
+| wildfire_rush | 60.2 / 28% | 59.4 / 54% | 57.9 / 37% | 50.2 / 91% | 47.4 / 94% | 48.8 / 95% |
+| final_bell | 60.0 / 30% | 57.0 / 64% | 57.6 / 56% | 47.9 / 94% | 33.7 / 96% | 38.8 / 93% |
+
+The new specials still cost about 1.5-2x live's old close-ups (busy) and drop their own render resolution under load (od 2 -> 0.5-1), where live's stay at od 2. What's left is the painted2 Ryo at close-up size (bench: about 40% of every Ryo shot, spread over fill / stroke / gradients / texture, no single waste); cutting it means changing the painting or its resolution, so it was left for Ernest to decide. Needs a real-phone check. Heat roam (4x, 6 rooms): build 14-26% busy at 59.2-60 fps vs live 11-21% at 59.2-60 fps. No page errors, no 4xx in any perf run.
+
+**Half-done work (NOT in this build):**
+- Spring Tide (Balanced double, Ryo HFB -> Aoi HPC) and Burn the Line (Fierce double, Aoi RFG -> Ryo Ember Breaker) v1 are on branch `sun3-doubles2` cf56976 (worktree /workspace/sun3/doubles2), `tools/p2battle/src/p2_dbl2.js` + P2DBLS registry, deferred by Ernest (t3345u) to the next build; review clips in /workspace/sun3/doubles2/review/dbl_v2 (untracked).
+- Rough edges: the branch is cut from sun3-specials 9255888, before celfoe / story / kboy / kolines and this build's B&W wave fix, so it must be merged onto sun3-ch1-final (sources + build.sh, never index.html by hand); no t_battle / test_bw / perf run with the two doubles yet; the cel foe faces are "P2_CELFOE-ready" but unchecked in their close-ups; Ernest has not approved the clips; add test_bw dbl cases for both (lethal contact = first landing at 0).
+- Flags for Ernest: Ch3 card name "Harbor Fox Fist" kept; Ember Breaker still shows "fox ears on the flare" in its fire art; the KOMKO mini-boss replies are new writing; if wave 2 of a two-wave fight is skipped, the wave-1 kill gets no B&W.
+
+**Ernest's rules (keep):**
+- Ryo uses his serious (cold / grit) art only in specials and doubles; no smirking / goofy Ryo.
+- True B&W only on the blow that ends the whole fight (never a wave-1 kill, never a non-lethal hit).
+- Overkill slowdowns are 0.3 s and 0.55 s.
+- Board sprites stay as they are; cel foe faces only in close-ups.
+
 ### 2026-11-30 — executor (Grok Bot) — v6.5.70 — unpublished (sun2-int)
 **STATUS: PUBLISHED Nov 30, 2026 ~11:50 PM ET (main = sun2-int merge 4f4af02 + this note). Includes the painted2 perf fix (stand canvas sized to the figure, frozen victory pose, glow on figure box only, no board work under the opaque close-up, adaptive strike resolution on slow devices only, idle-time preload); 4x-CPU heat runs int 51/36/42 fps vs live 42/39/39, no hangs. Tests: t_battle 73/73, smoke 6 suites all pass, kboy 53/53; full run fails all pre-existing/flaky (see tools/sun2int/PROGRESS.md).**
 
