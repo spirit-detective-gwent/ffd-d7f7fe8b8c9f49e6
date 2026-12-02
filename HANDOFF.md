@@ -117,8 +117,16 @@ Erik asked (2026-11-30) that every assistant working on this game run releases t
 
 ## Log (newest first)
 
+### 2026-12-02 7:00 AM ET — main assistant — update after v6.5.71 (no game change)
+- Live: v6.5.71 = pub de34122 (from `sun3-ch1-final` 1bd610e). Approved by Ernest t3350u ("Beautiful, let's publish it").
+- Ernest APPROVED Spring Tide + Burn the Line (t3351u) for the next build, **v6.5.72**. In progress on a new branch `sun3-ch1-next`, cut from `sun3-ch1-final` 1bd610e, with `sun3-doubles2` (cf56976 + fixes) merged in via the sources + `tools/ch1final/build.sh`. Fixes going in: no leftover "100 HITS" counter during Ryo's hop home in Spring Tide, tighter close-up camera in the split panels, test_bw lethal/non-final cases for both doubles, perf vs live. Also rename the Ch3 card "Harbor Fox Fist" (r_harbor) to a non-fox name. Not published; it needs Ernest's OK.
+- Still open for Ernest: Ember Breaker's flare art still has "fox ears"; Ryo-heavy close-ups (Ember Breaker, Detention Slip, Final Bell) are about 2x live CPU at 1x (painted2 Ryo cost; real-phone heat check pending).
+- Box disk cleanup (Ernest t3352u): old test output, old review renders, caches and fully merged worktrees on the main assistant's box are being removed. Branches and commits are kept; `/workspace/pub`, `sun3-ch1-final`, `sun3-ch1-next`, `sun3-doubles2` and `/workspace/sun3/release` are kept. If you need an old render, regenerate it from its branch.
+- Rules (Ernest, Dec 1-2 2026), all still binding: serious Ryo only, never the goofy/smirk face. True B&W only on the blow that ends the whole fight, at lethal contact; never on a kill while another enemy stands, or on wave 1 of a two-wave fight. Overkill slowdowns 0.3 s (+3) / 0.55 s (+5), finisher freezes unchanged. Merge manifest + checklist before every combined release. Ask before publishing; never share the game link.
+- Queued after v6.5.72: Ch2 boss retune plan, post-KO Ryo position/overkill, Ch2 uniforms in the new battle animations, and new items Ernest is about to send.
+
 ### 2026-12-02 — executor (Grok Bot) — v6.5.71 — Chapter One final (sun3-ch1-final)
-**STATUS: PUBLISHED Dec 2, 2026 6:40 AM ET. Build commit 9b26a9a (code); the published commit is the HANDOFF commit on top, see PUBLISH_STEPS on branch `sun3-ch1-final` (local), based on live main 6219363 (v6.5.70).**
+**STATUS: PUBLISHED Dec 2, 2026 6:40 AM ET as pub main de34122, from branch `sun3-ch1-final` 1bd610e (code + this entry), based on live main 6219363 (v6.5.70).**
 
 Integration build `sun3-ch1-final` (worktree /workspace/sun3/ch1final) off `sun3-ch1-p7rev` 03a68b5 (= live 6219363 + the Ch1 story work). Bump to v6.5.71 (`window.FFF_BUILD="v6571"`, title `.vtag`, `#ver`) once, in e7f3e54. `tools/ch1final/build.sh` is the one regenerate step (every injector in order: p2battle, slowmo, kolines, staffroom+hh, kbsnd splice, hotelroom, nursecart, enemyroles, kcond patch_cond + fox_edit, ch1final story_edits + release_edits, kolines again); a second run is byte-identical; check_markers 11/3, 0 fail. Never hand-edit index.html: edit the sources and re-run build.sh.
 
