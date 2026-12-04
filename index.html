@@ -10092,7 +10092,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
     ev('fin:stop'); await holdWait(left); if (tok !== SM.tok) return;
     /* the music hit: the K.O. sting as time comes back */
     if (!(ST.story && ST.story.tut)) AU.music(null); setTimeout(function () { try { cuMusic(false); } catch (e) {} }, 500); /* Erik t1029u: matches the 500 ms ease back */
-    AU.play('roundwin', { gain: 1 }); ev('fin:ko'); ev('sm:fin:hit'); timeTo(1, 500 * K); /* Erik t1029u: ease back 350 -> 500 ms */
+    AU.play('roundwin', { gain: 1 }); ev('fin:ko'); ev('sm:fin:hit'); timeTo(0.35, 160); /* ch1-script #4: still slow through the punch; full speed comes back at the landing (land below) */
     var cx = rs.left + rs.width / 2, cy = rs.top + rs.height * 0.42; _sp(cx, cy, '255,200,90', 22); ev('fin:sparks');
     AU.play(hurtOf(lose), { gain: 1, rate: 0.62 }); ev('fin:slow');
     var up = big ? 22 : 14, kb = Math.round(dur * (big ? 0.28 : 0.5));
@@ -10102,14 +10102,17 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
     ST.koP = poses;
     var PRE = SM.pre && SM.pre.lose === lose && document.contains(SM.pre.el) && performance.now() - SM.pre.t < 20000 ? SM.pre.el : null; SM.pre = null;
     if (PRE) { try { if (an) an.cancel(); } catch (eA) {} an = null; ST.koAn = null; poses.push(PRE); PRE.classList.add('on'); body.style.opacity = '0'; ev('sm:down:adopt'); } /* v7: already down (the special's outro) */
-    function showP(i) { if (i >= seq.length) return; var prev = poses[poses.length - 1], el = noCam(function () { return koPose(lose, key, seq[i], rr, flip); }); if (el) { unzEl(el); poses.push(el); if (prev) prev.classList.add('out'); } if (seq[i] === 'down') AU.play('kick', { gain: 0.55, rate: 0.7 }); }
+    var LAND_MS = PRE ? 0 : Math.round(kb * 0.72); /* ch1-script #4: when the down / kneel pose lands */
+    var landed = false; function land(why) { if (landed) return; landed = true; if (tok !== SM.tok && why !== 'tap') return; bwOff(300); timeTo(1, 300); if (why !== 'down') AU.play('kick', { gain: 0.45, rate: 0.75 }); ev('sm:land:' + why); } /* ch1-script #4: the ground impact: thud, colour back over 0.3 s, slow-down ends with it */
+    function showP(i) { if (i >= seq.length) return; var prev = poses[poses.length - 1], el = noCam(function () { return koPose(lose, key, seq[i], rr, flip); }); if (el) { unzEl(el); poses.push(el); if (prev) prev.classList.add('out'); } if (seq[i] === 'down') AU.play('kick', { gain: 0.55, rate: 0.7 }); if (i === 0) land(seq[i] === 'down' ? 'down' : 'kneel'); }
     setTimeout(function () { if (tok === SM.tok) spiritWisp(rr, big, st.boss ? 'boss' : st.mini ? 'mini' : 'bully'); }, Math.round(kb * 0.72));
     if (!PRE) setTimeout(function () { if (tok === SM.tok) showP(0); }, Math.round(kb * 0.72));
     if (seq.length > 1 && !PRE) setTimeout(function () { if (tok === SM.tok) showP(1); }, Math.round(dur * 0.62));
     /* the enemy's last words, top band (mini-bosses keep their own KO line; a spar with a friend has none) */
     var say = SM.lastWords(kid, st), nm = foeName(kid) || (CH[kid] && CH[kid].name) || '';
-    var ce = null; if (say) setTimeout(function () { if (tok !== SM.tok) return; ce = cap('smCapE', nm, say, '#ff6b6b', true); ce.type(function () {}); ev('sm:cap:enemy:' + kid); }, Math.round(kb * 0.6));
-    await new Promise(function (res) { var d = false, t = setTimeout(fin, (big ? dur + 600 * K : Math.max(dur, 1900 * K)) + 40); function fin() { if (d) return; d = true; clearTimeout(t); untap();
+    if (PRE) land('pre');
+    var ce = null; if (say) setTimeout(function () { if (tok !== SM.tok) return; ce = cap('smCapE', nm, say, '#ff6b6b', true); ce.type(function () {}); ev('sm:cap:enemy:' + kid); }, LAND_MS + 320); /* ch1-script #4: after the colour is back */
+    await new Promise(function (res) { var d = false, t = setTimeout(fin, (big ? dur + 600 * K : Math.max(dur, 1900 * K)) + 360); function fin() { if (d) return; d = true; clearTimeout(t); untap(); land('tap');
         try { if (an && an.playState !== 'finished') an.finish(); } catch (eF) {} try { for (var i = PRE ? seq.length : poses.length; i < seq.length; i++) showP(i); poses.forEach(function (p, j) { p.classList.add('on'); if (j < poses.length - 1) p.classList.add('out'); }); } catch (eP) {}
         if (ce) ce.set(); res(); }
       onTap(fin); });
@@ -19418,17 +19421,10 @@ function stuWalkOut(id, done) { var D = INT.room, L = (W.intStu || []).slice(), 
   function fin() { W.intStu = []; ev('world:cin:students:out:end'); setTimeout(function () { cinBars(0); if (done) done(); }, Math.round(200 * k)); } }
 /* handing in: the students walk in, QUEST COMPLETE + supplies + XP, then a short talk and the next quest */
 var QTALK = {
-  q_mb_lib: [['@cin', 'students'], ['@done'], ['nurse', 'More students, safe. Mizuno\u2019s behind the curtain. He won\u2019t say a word.', { mood: 'neutral' }], ['@libtally'], ['nurse', 'Ota was up and talking in minutes. Mizuno\u2019s readers took the better part of an hour.', { mood: 'neutral' }], ['aoi', 'Every time he takes from them, it takes longer to come back.', { mood: 'neutral' }], ['ryo', 'And the ones he\u2019s still got?', { mood: 'neutral' }], ['nurse', '{slow}I don\u2019t want to find out.{/slow}', { mood: 'sad' }], /* sun3-ch1: clock beat 1 */ ['@mz'], ['@next']], /* v4.37c (Ernest): no relay / four-corners talk here */
+  q_mb_lib: [['@cin', 'students'], ['@done'], ['nurse', 'More students, safe. Sit down, both of you. Let me look at you.', { mood: 'neutral' }], ['@libtally'], ['nurse', 'Ota was up and talking in minutes. Mizuno\u2019s readers took the better part of an hour.', { mood: 'neutral' }], ['aoi', 'Every time he takes from them, it takes longer to come back.', { mood: 'neutral' }], ['ryo', 'And the ones he\u2019s still got?', { mood: 'neutral' }], ['nurse', '{slow}I don\u2019t want to find out.{/slow}', { mood: 'sad' }], /* sun3-ch1: clock beat 1 */ ['@mz'], ['@next']], /* v4.37c (Ernest): no relay / four-corners talk here */
   /* v4.38 (Ernest t997u): the Wing hand-in. The nurse knows nothing about the cafeteria; the freed students give a vague warning */
   q_mb_art: [['@cin', 'students'], ['@done'], ['@artnurse'], ['@arttally'], /* sun3-ch1: Mai's reveal, then the MIDPOINT (NURSE_RAID) */
-    ['aoi', 'She had a note from Gouki. Kurata, twelve-thirty. Dropping something off.', { mood: 'neutral' }], ['ryo', 'Then the cafeteria\u2019s next. Whatever he left, it\u2019s still there.', { mood: 'neutral' }], ['nurse', 'Kurata? The head server? I\u2019ve heard nothing odd from there.', { mood: 'neutral' }],
     ['aya', 'Mai kept saying the cafeteria would feed us. I didn\u2019t get it.', { mood: 'neutral' }], ['riku', 'If you go, don\u2019t eat anything. Just a feeling.', { mood: 'neutral' }],
-    ['mai', '{slow}\u2026Two hundred posters.{/slow} All of them said my name.', { mood: 'sad' }],
-    ['ryo', 'Kurosawa. When did Gouki get to you?', { mood: 'neutral' }],
-    ['mai', 'At the talent show sign-ups. He said nobody ever looked at me.{p} {slow}He was right.{/slow}', { mood: 'sad' }],
-    ['mai', 'He said the whole school would hear me. Every kid, marching to my beat. All the way to his gym.', { mood: 'sad' }],
-    ['aoi', 'He found what you wanted and sold it back to you.', { mood: 'neutral' }],
-    ['mai', '{quiet}I just wanted someone to look.{/quiet}', { mood: 'sad' }],
     ['@fn', raidFlicker],
     ['', '<p class="dim">The lights flicker. On the cots, every student goes still at once.</p>'],
     ['nurse', '\u2026It\u2019s cold. Why is it so cold?', { mood: 'sad' }],
@@ -19438,9 +19434,7 @@ var QTALK = {
     ['gouki', 'Relax, Sensei.{p} {slow}I\u2019m just collecting.{/slow}', { mood: 'calm' }],
     ['ryo', 'This is the nurse\u2019s office, Gouki.', { mood: 'angry' }],
     ['gouki', 'I know. Everybody ends up here. Saves me the walk.', { mood: 'calm' }],
-    ['', '<p class="dim">He stops at Aya\u2019s cot. Two cots over, Mai tries to sit up.</p>'],
-    ['mai', 'Gouki\u2014 no. Not her. You said\u2014', { mood: 'sad' }],
-    ['gouki', 'You wanted them to hear you, Kurosawa. They did.{p} {slow}Now lie down.{/slow}', { mood: 'calm' }],
+    ['', '<p class="dim">He stops at Aya\u2019s cot.</p>'],
     ['@fn', raidDrain],
     ['', '<p class="dim">He lays a hand on Aya\u2019s shoulder. Purple light pulls out of her, thread by thread, into his fist. Her eyes go empty.</p>'],
     ['ryo', '{shout}Get your hand off her!{/shout}', { hype: 1, mood: 'angry' }],
