@@ -118,11 +118,12 @@ Erik asked (2026-11-30) that every assistant working on this game run releases t
 
 ## Log (newest first)
 
-### 2026-12-04 ~3 AM — executor (Grok Bot) — v6.5.74 integration on sun3-ch2-ban (Ch2 Ban arc + sun3-memsafe v6.5.73) — STATUS: BUILT + TESTED, NOT PUBLISHED
+### 2026-12-04 5:36 AM — executor (Grok Bot) — v6.5.74 integration on sun3-ch2-ban (Ch2 Ban arc + sun3-memsafe v6.5.73) — STATUS: PUBLISHED / LIVE Dec 4, 2026 5:36 AM ET as pub main 5a82bc3c
 **Build:** index.html md5 `c56e2c46a225485b5d17c176853ec24e` (build.sh twice, identical; node --check 4/4; commit 474da1a2). Branch sun3-ch2-ban, merge a2c0c039 of sun3-memsafe (74a19a33/dfb4925c: crash fix fcbc11d7 + HUD fix e2689de1) into the Ch2 Ban arc. build.sh order: ... memsafe_edits, ch2ban_edits, ui_edits (last). NEWV 6.5.74.
 **Ch2 Ban arc:** tools/ch2ban/parts/p1-7.js -> ban.js (tools/ch2ban/mk.sh), injector tools/ch1final/ch2ban_edits.py (27 anchored edits + the CH2BAN block). Plain-words changelog: /workspace/sun3/ch2script/OVERNIGHT_CHANGES.md. Progress: PROGRESS_GG108.md.
 **Harness notes:** after a Ch1 Gouki run, FFF_SCAM.st.boss could stay set and bossHoldStill() froze the Ch2 map loop -> cleared on Ch2 town entry (CH2BAN staleCam). Ch2 fast driver: tools/ch2ban/path_ch2.py <tree> <path> [--skip-ch1] [--dump f]. Perf: tools/ch2ban/perf_ch2.py NEW BASE.
 **Tests (v6.5.74):** t_open + WebKit 55 PASS, known missing stills only (n0_ota_door, q_hall_team; same on live). path_ch1 ALL PASS on rerun (first run: flaky bike-chase bot). Ch2 fast path Ch1 start -> arcade boss -> Punk Tetsu: fierce, strategic, balanced ALL PASS, no page errors. Quick 4x of new hunt spots: 1x 60 fps; 4x 38.4–40.7 (plaza 39.2 matches base 39.1; east-lane guards 38.4 vs empty-lane base 44.4). Changelog: /workspace/sun3/ch2script/OVERNIGHT_CHANGES.md (copy in tools/ch2ban/OVERNIGHT_CHANGES.md).
+**PUBLISH (Dec 4, 5:36 AM ET, Ernest t3738s14746: "Yes, publish v6.5.74."):** shipped build sun3-ch2-ban 62d8446a, index.html md5 `c56e2c46a225485b5d17c176853ec24e` (built twice, identical). pub commit `5a82bc3cb854b842260d074d426dcdb10ae4d14f`; `git ls-remote origin refs/heads/main` equals HEAD; live index.html md5 matches. Files: index.html + HANDOFF.md only (no new art; 6 leftover unreferenced world/silintro files in the worktree were not added). index_fffonly.html / page.canvas.tsx.txt untouched. GitHub warned that index.html is 56.74 MB (over the 50 MB recommendation); the Pages build for this commit is `built` (the prior v6.5.72 / 8c4fbf9e Pages API builds had reported `errored` with duration 0, though v6.5.72 was already being served).
 
 
 ### 2026-12-04 early — executor (Grok Bot) — v6.5.73 crash-fix release on sun3-memsafe — STATUS: folded into v6.5.74 (not shipped alone)
