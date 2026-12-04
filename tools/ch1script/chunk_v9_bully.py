@@ -1,5 +1,5 @@
 # Locked #9: outdoor bully scene (BEAT_INTO_LINE). 3 on screen: a lead in front, 2 escorts holding the victim's arms, slow synced
-# walk, purple possessed eye glint (a static pseudo-element, no per-foe filter). Round 2 = 2 reinforcements walk in from the gym side when the fight starts. Wider dull-purple
+# walk, purple possessed eye glint (a static pseudo-element, no per-foe filter). No reinforcements (Erik t1171u: never more than 3 enemies on the map). Wider dull-purple
 # bubble. Victim pool of 3 (never the same twice in a row). Tone pass: TEND_CONDUIT says crack, not line.
 rep(r"""  BEAT_INTO_LINE: { eng: 'He said everyone goes.', delay: 8, esc: 1, say: ['Walk.', 'On your feet.', 'He said everyone goes.', 'Up.'], vic: ['I was going\u2026 I was going.'], tell: 'Up.', walk: ['Walk.', 'Keep walking.', 'He said everyone goes.'], freed: 'I was going. My legs just wouldn\u2019t move.' },""",
     r"""  BEAT_INTO_LINE: { eng: 'You\u2019re on the list too.', delay: 8, esc: 2, say: ['Gouki wants him.'], vic: ['My legs won\u2019t stop\u2026'], tell: 'Gouki wants him.', walk: ['Keep walking.', 'Everyone goes to Gouki.', 'Don\u2019t fight it.'], freed: 'I couldn\u2019t stop walking. Like something had my legs.' },""", tag='V9')
@@ -57,19 +57,5 @@ owWalk = function (scn, M, dt) { if (scn.type !== 'BEAT_INTO_LINE') return owWal
   scn.sp.at = [s.x, s.y]; scn.pos = scn.sp.at; scn.bb = [s.x - 130, s.y - 140, s.x + 130, s.y + 50];
   tk.vt -= dt; if (tk.vt <= 0 && tk.vic && visible(s.x, s.y, 30) && !W.dlg && !W.busy) { var vl = tk.T.vic; owBub(tk.vic, vl[Math.floor(rnd() * vl.length)], 2400); tk.vt = 5 + rnd() * 3; }
   if (!path0(lead) || (typeof gymEnergyDist === 'function' && gymEnergyDist(s.x, s.y) < OW.ARRIVE)) owArrive(scn, M); };
-/* round 2: when the fight starts, 2 more walk in from the gym side; they are the second wave (3 then 2) */
-var owGS0 = gangSplit;
-gangSplit = function (n) { if (W.owR2 && n === 5) { W.owR2 = 0; return [3, 2]; } return owGS0(n); };
-var owStartB = c1eStart;
-c1eStart = function (q) { var s = sceneOf(q); if (!s || s.type !== 'BEAT_INTO_LINE' || s.r2 || owAlive(s).length !== 3) return owStartB.apply(this, arguments);
-  s.r2 = 1; var c = [0, 0]; owAlive(s).forEach(function (m) { c[0] += m.s.x / 3; c[1] += m.s.y / 3; });
-  var ga = owGymAng(c[0], c[1]), ok = typeof walkableAt === 'function' ? walkableAt : function () { return true; }, grp = q.grpO, R2 = [];
-  [-1, 1].forEach(function (sd, i) { var d = 190, x, y; for (; d > 60; d -= 30) { x = c[0] + Math.cos(ga) * d - Math.sin(ga) * sd * 26; y = c[1] + Math.sin(ga) * d * 0.8 + Math.cos(ga) * sd * 18; if (ok(x, y)) break; }
-    var tx = c[0] + Math.cos(ga) * 70 - Math.sin(ga) * sd * 30, ty = c[1] + Math.sin(ga) * 50 + Math.cos(ga) * sd * 20; if (!ok(tx, ty)) { tx = x; ty = y; }
-    var m = packMember(i ? 'bully4' : 'bully2', x, y, { pack: s.id, st: 'talk', fa: ga + Math.PI, lv: q.lv }); m.talk = 1; m.fixed = 1; m.c1x = s.id; m.act = 'c1x'; m.c1xA = { k: 'idle', fa: ga + Math.PI };
-    if (grp) { m.grpO = grp; grp.mem.push(m); } s.mem.push(m); m.s.el.classList.add('oweye'); R2.push([m, tx, ty]); });
-  W.owR2 = 1; evx('r2:' + s.sp.id); var t0 = performance.now(), last = t0;
-  (function step(now) { var dt = Math.min(0.05, (now - last) / 1000); last = now; R2.forEach(function (e) { if (e[0].s && e[0].s.el) owStep(e[0].s, e[1], e[2], OW.SPD * 0.8, dt, Math.atan2(W.ryo.y - e[0].s.y, W.ryo.x - e[0].s.x)); }); if (now - t0 < 1900) requestAnimationFrame(step); })(t0);
-  var ban0 = root.FFF_C1E_BAN_MS; root.FFF_C1E_BAN_MS = ban0 != null ? ban0 : 1900; try { return owStartB.apply(this, arguments); } finally { if (ban0 == null) delete root.FFF_C1E_BAN_MS; else root.FFF_C1E_BAN_MS = ban0; } };
 /*OWDREAD_END*/
 c1eGroupsTick = director;""", tag='V9')
