@@ -22988,7 +22988,7 @@ function opnOtaGo(next) { var O = opnS(), o = O.ota; if (!o) { next(); return; }
  *    (still gray, held up between them — the same carry as Aoi walking him to Ryo, no chase cycle, no new run sheet)
  *    down the school hallway to the nurse's door, talking on the walk (BOND_HALL). opnHallEnd waits for the arrival.
  *    NG+ skip (no staging): the same walk without Ota. */
-var OPN_HALL = { x0: 150, y: 334, d: 22, sp: 190, x1: 1846 };/* patch7g (t3276u): sit just inside, left of the door against the chalkboard wall; bed is the lower cot */var OPN_OTA = { sit: [108, 575], bed: [448, 500], lieAt: [482, 520], lieW: 36, lieH: 108, nKneel: [10, 0], walk: 160, talkN: [378, 505], talkR: [408, 548], talkA: [358, 558] };
+var OPN_HALL = { x0: 150, y: 334, d: 22, sp: 190, x1: 1846 };/* patch7g (t3276u): sit just inside, left of the door against the chalkboard wall; bed is the lower cot */var OPN_OTA = { sit: [108, 575], bed: [448, 500], lieAt: [482, 445], lieW: 28, lieH: 84 /* ch1-script #5: Ryo-sized, head on the pillow (was [482, 520] 36x108) */, nKneel: [10, 0], walk: 160, talkN: [378, 505], talkR: [408, 548], talkA: [358, 558] };
 function opnHall(next) { var gen = W.scGen | 0, O = W.opn, had = !!(O && O.ota && O.ota.el.parentNode); ev('world:open:hall'); W.opnHallOk = 0; W.opnHallCb = null;
   intFade(function () { if (!scOk(gen)) return; if (had) { O.ota.el.remove(); O.ota = null; } opnPrintsOff(O);
     var om = W.opMus; W.opMus = 1; /* the opening's music carries on into the hall */ intGo('hall', { at: [OPN_HALL.x0, OPN_HALL.y - OPN_HALL.d, 2] }); W.opMus = om; W.cut = 1; cinBars(1);
@@ -23034,7 +23034,7 @@ function roomOtaSeat() { if (W.intOta && W.intOta.el && W.intOta.el.parentNode) 
 function otaCurtain(on) { var e = $('#otaCurtain'); if (!on) { if (e) e.classList.remove('on'); return; }
   if (!e) { e = document.createElement('i'); e.id = 'otaCurtain'; e.className = 'ocurtain';
     e.style.top = Math.round((BED.bTop - 36) * RK) + 'px'; e.style.height = Math.round((BED.bH + 20) * RK) + 'px';
-    e.style.left = Math.round((BED.x + BED.bW / 2) * RK - 70) + 'px'; e.style.zIndex = 100 + Math.round(BED.y * RK) + 8;
+    e.style.left = Math.round((BED.x + BED.bW / 2) * RK - 70) + 'px'; e.style.zIndex = 100 + Math.round((OPN_OTA.lieAt || OPN_OTA.bed)[1]) - 2; /* ch1-script #5: behind the boy now that his head is up on the pillow */
     layer.appendChild(e); W.ints.push({ el: e }); }
   requestAnimationFrame(function () { requestAnimationFrame(function () { e.classList.add('on'); }); }); ev('world:open:ota:curtain'); }
 function otaLeftBed() { return typeof beaten === 'function' && beaten('mb_lib'); }
@@ -23051,8 +23051,8 @@ function roomOtaBed() { if (otaLeftBed()) { otaCurtain(0); if (W.otaB && W.otaB.
   if (!o) { if (!IMG[OGM.ota + '_map']) return null; o = opnOtaMake(at, 0); } else { if (o.sitOn) opnSit(o, 0); o.x = at[0]; o.y = at[1]; o.el.classList.add('ohol'); }
   if (!opnOtaLie(o, 1)) { opnSit(o, 1); o.x = at[0]; o.y = at[1]; }
   o.x = at[0]; o.y = at[1]; o.el.classList.add('inbed', 'ohol'); place(o, 0); otaCurtain(1);
-  if (!W.otaB) { var b = document.createElement('i'); b.className = 'wblanket'; b.style.left = Math.round((BED.x - BED.bW / 2) * RK) + 'px'; b.style.top = Math.round((BED.bTop + 95) * RK) + 'px';
-    b.style.width = Math.round((BED.bW - 12) * RK) + 'px'; b.style.height = Math.round((BED.bH - 100) * RK) + 'px'; b.style.zIndex = 100 + Math.round(o.y) + 6; /* patch7h: blanket in front of his legs so the lie reads as in-bed */ layer.appendChild(b); W.ints.push({ el: b }); W.otaB = b; }
+  if (!W.otaB) { var b = document.createElement('i'); b.className = 'wblanket'; b.style.left = Math.round((BED.x - BED.bW / 2) * RK) + 'px'; b.style.top = Math.round((BED.bTop + 25) * RK) + 'px'; /* ch1-script #5: covers up to his shoulders */
+    b.style.width = Math.round((BED.bW - 12) * RK) + 'px'; b.style.height = Math.round((BED.bH - 30) * RK) + 'px'; b.style.zIndex = 100 + Math.round(o.y) + 6; /* patch7h: blanket in front of his legs so the lie reads as in-bed */ layer.appendChild(b); W.ints.push({ el: b }); W.otaB = b; }
   ev('world:open:ota:bed:in'); return o; }
 function opnNurseKneel(n, on) { if (!n) return;
   if (on) { n.sq = null; if (IMG.nurse_kn && typeof celLoop === 'function' && celLoop(n, 'nurse_kn', 0, { ms: 400 })) { place(n, 0); ev('world:open:ota:kneel:1'); return; } n.sq = 'translateY(12px) scaleY(0.86)'; }
