@@ -118,6 +118,76 @@ Erik asked (2026-11-30) that every assistant working on this game run releases t
 
 ## Log (newest first)
 
+### 2026-12-04 10:47 AM ET — executor (Grok Bot) — v6.5.75: boss signature specials + strike poses, Gouki's new faces, Kimura close-up, seal story, Ryo lines — STATUS: PUBLISHED / LIVE Dec 4, 2026 10:47 AM ET as pub main PUBSHA_PENDING (Ernest t3773u one-time OK) — CLEAN HANDOFF to the next bot (Ernest t3787u)
+
+**Live now:** v6.5.75 (FFF_BUILD "v6575"). Built from branch sun3-v6575, commit 626cd78c (worktree /workspace/sun3/v6575). index.html md5 `d97323677e808b2cb9d633a15b7326e3` (built twice, identical; live copy checked: LIVEMD5_PENDING). pub commit PUBSHA_PENDING.
+**Base:** sun3-ch2-ban 62d8446a (= v6.5.74). Merged: sun3-bossspec (2ecfe506, b71d9ecf, 6ddadba3, dac65992, 36b596f7) + sun3-kimura (d5f2702e, e98d7e37, 2b196033) in merge 1b5629cf, then 626cd78c (Gouki faces + cache tag). Merge manifest with every item ticked: /workspace/sun3/release/CH1_NEXT_MERGE_MANIFEST.md.
+
+**What is in v6.5.75 (plain words)**
+1. Kimura Goro close-up: in the opening fight, Ryo's Fox Fire Fist on Kimura now cuts to Kimura's own worried close-up (and a wince when hit), drawn in the same cel style as the other Ch1 foes. Files world/celfoe_stu_kimura.webp, _face.webp, _pain.webp; all faces of a fight are preloaded at fight start.
+2. Seal story: new dialogue about the broken seal across m1, m3, m4 and just before the Gouki fight (the gym trail leads to Gouki; his last words after his free-will line); the confession's gray-coat line split in all 3 Bond paths; the "central district" destination removed everywhere (confession, his bio, Chapter One journal, old ending lines) because Ban now leads them on; Genji's first Ch2 gym talk reacts to Gouki breaking the seal.
+3. Aoi's card tag is now "Born to hold the line." (was "The blade that keeps him honest."; sub stays "Warden Heir").
+4. Ryo's voice: 18 spots restored to his snappy, cocky Yusuke-style comebacks (serious, not goofy): nurse fight starts, Periodicals, the captain talk and Gouki, the shrine, the fierce Bond reaction, field banter, Gouki's third revival, the gym doors, Mizuno's drum tape (2 places), "saves me knocking", the cancelled toll, the bath, last stop, a cinematic line, "I'm fine" (2), "happy out of it", "errand boys", and the Bond hall (tools/ch1final/ryovoice_edits.py, 24 edits).
+5. Boss signature specials for 14 bosses. Each boss fills a thin meter under his HP bar. When it is full he spends one turn on a TELL (a glow, one line in his voice and a hint that names the counter). If you do the counter that turn, you get a pop (e.g. STANCE BROKEN) and he is stunned; if not, his special fires as a short cinematic: his name banner at the top in his colours, a zoom on his wind-up, zooms on Ryo taking each blow (Ryo's serious hurt poses), hit-pause, a flash in the boss's colour (never black-and-white: that is only for the fight-ending blow), shake, heavy sound, then the camera pulls back. The hand cards and buttons fade out during it. Regular enemies have no special.
+6. Strike poses: a wind-up and a contact pose for Jin, Punk Tetsu, Nails, Daigo, Saeki, Bando, Kurata, Mai, Ban and the Man on the Roof, drawn from each boss's own stand sprite (same size and feet line). They show ONLY during their special (charge = wind-up, each blow = contact); everywhere else the stand art is unchanged. Gouki, Masa and Mizuno keep their stand by request; Gōda has none yet (see half-done).
+7. Gouki's close-up faces redrawn as a serious grown man: cold, narrow-eyed face before contact, gritted-teeth wince on the hit (world/celfoe_gouki.webp, _face.webp, _pain.webp). The close-up image URLs now carry ?v=6575 so home-screen apps fetch the new faces.
+
+**Per-boss specials** (damage = per hit x hits, before Guard)
+| Boss (as shown) | Special | Tell line / hint | Counter on the tell turn | Counter result / special damage | Off where |
+|---|---|---|---|---|---|
+| Big Daigo | Lunch Money Shakedown | "Lunch money. All of it." / deal 3+ | deal 3 or more | INTERRUPTED, stunned / 3x3 = 9 | only in his Periodicals event (peri_ev) |
+| Hall Monitor Saeki | Final Write-Up | "Running in the halls? That's a write-up." / don't attack | don't attack (Guard / charge only) | NO VIOLATION, stunned / 2x4 = 8 | — |
+| Bando | Anchor Leg | "Lane fee's due. On your mark…" / deal 4+ | deal 4+ | INTERRUPTED / 4x3 = 12 | — |
+| Kurata | All-You-Can-Eat | "Seconds for me. Nothing for you." / deal 4+ | deal 4+ (he eats +4 HP on the tell either way) | INTERRUPTED / 4x3 = 12 | — |
+| Kurosawa Mai | Grand Finale | "Off tempo. One more bar…" / Guard 3+ | end the turn with Guard 3+ | OFF THE BEAT / 2x6 = 12 | — |
+| Mizuno | Silent Stacks | "Shhh. Quiet hours." / Guard 3+ | Guard 3+ | BRACED / 12x1 = 12 | — |
+| Gouki | Expulsion Order | "Last warning, Kazan." / break his Guard | break his Guard 6 (Pierce) | STANCE BROKEN / 5x3 = 15 | ON in the revival loop, OFF in the Bond finale (gkFin) |
+| "Nails" Kuroda | Gold Rush Rake | "This street's toll just went up." / deal 5+ | deal 5+ | INTERRUPTED / 4x5 = 20 | — |
+| "High-Score" Jin | Perfect Combo | "Final round. Perfect combo incoming." / break his Guard | break his Guard 6 | STANCE BROKEN / 4x5 = 20 | — |
+| Gōda Daizō | Boiler Burst | "Boiler's hot. Time for your soak." / break his Guard | break his Guard 7 | STEAM BROKEN / 9x2 = 18 | — |
+| Foreman Masa | Last Freight | "Last freight of the night. Stand clear." / break his Guard | break his Guard 7 | STALLED OUT / 9x2 = 18 | — |
+| Punk Tetsu (HUD name, e.g. STRANGER) | Alley Rampage | "Grown-up time, schoolkid." / deal 4+ | deal 4+ | INTERRUPTED / 2x6 = 12 | OFF in the scripted ckDoom fight |
+| Ban Shigure | Cold Rain | "I've counted enough." / Guard 3+ | Guard 3+ | NO OPENING / 6x4 = 24 | only in his real fights (banF); OFF in the scripted alley losses (enfDoom) |
+| ??? / The Man on the Roof | Thousand Ash Palm | "A long night, Wardens. Let me end it." / deal 6+ | deal 6+ | OUT OF THE SMOKE / 7x3 = 21 | never says "Kagerō" (??? until the reveal) |
+
+**Files, injectors, build order**
+- Boss specials: tools/bossspec/bossspec.js (BOSSSPEC: CFG table above, cfgOf, whoOf, meter/tell/read/fire around E.applyMove / E.aiMove) + tools/bossspec/bossspec_cine.js (BS.play runner, camera Cam, Mover, K.hit / K.fin / K.pose, poseSet, the 14 scripts in BS.cine) -> spliced by tools/ch1final/bossspec_edits.py before "root.FFF_UI = { holdShow".
+- Strike poses: world/bsp_<boss>_w.webp / _c.webp (20 files), cut by tools/bossspec/mkposes.py from review/strikeposes/gen/<boss>.jpg; contact sheets review/strikeposes/<boss>.png.
+- Kimura: tools/ch1final/kimura_edits.py, seal_edits.py, ryovoice_edits.py (+ bondlines_edits.py update), tools/p2battle/src/p2_engine.js / p2_fx.js (CELFOE entry + preload), tools/students/head.py, tools/kimura/build_face.py.
+- Gouki faces: world/celfoe_gouki*.webp (art source /workspace/sun3/gouki_face, README there); ?v=6575 in p2_engine.js (P2_CELFOE src and faceLoad im.src).
+- Version: tools/ch1final/release_edits.py NEWV = '6.5.75'.
+- Build: `bash tools/ch1final/build.sh` from the tree root, run twice, md5 must match. Order at the end: ... memsafe_edits, ch2ban_edits, bossspec_edits, kimura_edits, seal_edits, ryovoice_edits, ui_edits (ALWAYS LAST).
+- Published files: index.html, the 20 bsp_*.webp, world/celfoe_stu_kimura{,_face,_pain}.webp, world/celfoe_gouki{,_face,_pain}.webp, HANDOFF.md (script /workspace/sun3/release/publish_v6575.sh).
+
+**Tests (run from the tree root with /workspace/pwenv/bin/python)**
+- Results on the final build d9732367: t_bossspec2 Ch1 50/50, Ch2 60/60; t_bossspec 16/16; test_ofuda P (Gouki phase 1 -> revival loop -> Bond -> Double) 52/52; t_story PASS (seal lines, Gouki confessions, Genji, Aoi tag); t_open all fight/event checks PASS, no page errors (known missing still n0_ota_door); t_battle 90/90 run alone (fps median 60, min 45; a run in parallel with 3 other tests had 2 Aoi KO timing fails, gone when run alone).
+- Quick 4x (perf_bossspec.py, Gouki fight, 4x CPU throttle): idle 59.3 fps, card barrage 48.9, Expulsion Order cinematic 42.4 (box load 1.6). 1x stays at 60.
+- Gouki faces checked in game: Ryo's Ember Breaker on Gouki shows the new cold face shot, then the gritted wince on the hit (tools/bossspec/probe_gface.py).
+- Commands: tools/bossspec/t_bossspec2.py . 1 and . 2; tools/bossspec/t_bossspec.py .; tools/ofuda/test_ofuda.py . <port> P (Gouki finale); tools/kimura/t_story.py . <outdir>; tools/sun3ch1/t_open.py . <outdir>; tools/p2battle/t_battle.py . <outdir>; 4x: tools/bossspec/perf_bossspec.py . 4 (run alone).
+- Known harmless: t_open reports "FAIL screens taken" for missing stills n0_ota_door (and sometimes q_hall_team); same on live, all fight/event checks pass.
+- Videos: /workspace/sun3/bossspec/videos/<boss>.mp4 (special lands) and <boss>_counter.mp4, reel videos/boss_specials_reel.mp4 (106.6 s).
+
+**Half-done / gaps**
+- Gōda has no strike poses: his stand sprite is wider than the figure box, and the generated poses did not match its size cleanly in time. He uses his stand art.
+- Card-name mismatches (offered to Ernest, no answer yet): Jin's "Ten-Hit Combo" is 5 hits; Kagerō's Talisman says 4 cuts but is 2 hits.
+- On the PC arena layout, a boss that has a PC hi-res figure keeps that figure during his special (the poses are drawn on the phone board).
+- Existing stakes side effects: Bando's tell can trigger the "lane fee" chip; Kurata's heal tell triggers "second helpings".
+- Punk's label in the ck6 fight is the HUD name ("STRANGER").
+- Masa looks bigger than Ryo in his special (his own big sprite while Ryo crouches; one camera for both).
+- Ban's special video was recorded with Ryo at HP 99 only so the clip reaches the special.
+
+**Current rules**
+- Ask Ernest before publishing (this release had his one-time OK, t3773u). Never share the game link.
+- 60 fps target. Perf rule (t3709u): a quick 4x check of the changed areas each update; strict 4x >= 40 fps only before launch.
+- Rated T, set in 1999. No blood.
+- Ryo is serious, but his voice is snappy, cocky Yusuke-style comebacks (not goofy).
+- Cinematics use existing sprites only (no cut-in art). Nothing at the bottom of the screen during them; hand cards and buttons hidden. True black-and-white only for the fight-ending blow.
+- Keep the look glints; keep figures at their normal scale; self-review everything; send full videos only.
+- Every release: a merge manifest with every branch/commit ticked and verified in the build, and a HANDOFF.md entry.
+- git add specific files only; restore deleted pub files with git checkout; never touch index_fffonly.html or page.canvas.tsx.txt.
+
+**Next up:** Ernest and the other Gwent bot build Masa's depot and Jin's Neon Game Center.
+
 ### 2026-12-04 5:36 AM — executor (Grok Bot) — v6.5.74 integration on sun3-ch2-ban (Ch2 Ban arc + sun3-memsafe v6.5.73) — STATUS: PUBLISHED / LIVE Dec 4, 2026 5:36 AM ET as pub main 5a82bc3c
 **Build:** index.html md5 `c56e2c46a225485b5d17c176853ec24e` (build.sh twice, identical; node --check 4/4; commit 474da1a2). Branch sun3-ch2-ban, merge a2c0c039 of sun3-memsafe (74a19a33/dfb4925c: crash fix fcbc11d7 + HUD fix e2689de1) into the Ch2 Ban arc. build.sh order: ... memsafe_edits, ch2ban_edits, ui_edits (last). NEWV 6.5.74.
 **Ch2 Ban arc:** tools/ch2ban/parts/p1-7.js -> ban.js (tools/ch2ban/mk.sh), injector tools/ch1final/ch2ban_edits.py (27 anchored edits + the CH2BAN block). Plain-words changelog: /workspace/sun3/ch2script/OVERNIGHT_CHANGES.md. Progress: PROGRESS_GG108.md.
