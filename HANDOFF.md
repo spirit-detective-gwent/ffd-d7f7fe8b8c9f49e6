@@ -118,9 +118,9 @@ Erik asked (2026-11-30) that every assistant working on this game run releases t
 
 ## Log (newest first)
 
-### 2026-12-04 10:47 AM ET — executor (Grok Bot) — v6.5.75: boss signature specials + strike poses, Gouki's new faces, Kimura close-up, seal story, Ryo lines — STATUS: PUBLISHED / LIVE Dec 4, 2026 10:47 AM ET as pub main PUBSHA_PENDING (Ernest t3773u one-time OK) — CLEAN HANDOFF to the next bot (Ernest t3787u)
+### 2026-12-04 10:47 AM ET — executor (Grok Bot) — v6.5.75: boss signature specials + strike poses, Gouki's new faces, Kimura close-up, seal story, Ryo lines — STATUS: PUBLISHED / LIVE Dec 4, 2026 10:47 AM ET as pub main 4050b423 (Ernest t3773u one-time OK) — CLEAN HANDOFF to the next bot (Ernest t3787u)
 
-**Live now:** v6.5.75 (FFF_BUILD "v6575"). Built from branch sun3-v6575, commit 626cd78c (worktree /workspace/sun3/v6575). index.html md5 `d97323677e808b2cb9d633a15b7326e3` (built twice, identical; live copy checked: LIVEMD5_PENDING). pub commit PUBSHA_PENDING.
+**Live now:** v6.5.75 (FFF_BUILD "v6575"). Built from branch sun3-v6575, commit 626cd78c (worktree /workspace/sun3/v6575). index.html md5 `d97323677e808b2cb9d633a15b7326e3` (built twice, identical; live copy checked: served index.html md5 d97323677e808b2cb9d633a15b7326e3 matches, Pages build "built" 10:53 AM ET, world/bsp_*.webp served). pub commit 4050b423 (4050b42328cffe3ec1b16b3dfc4aab9943eec8bc).
 **Base:** sun3-ch2-ban 62d8446a (= v6.5.74). Merged: sun3-bossspec (2ecfe506, b71d9ecf, 6ddadba3, dac65992, 36b596f7) + sun3-kimura (d5f2702e, e98d7e37, 2b196033) in merge 1b5629cf, then 626cd78c (Gouki faces + cache tag). Merge manifest with every item ticked: /workspace/sun3/release/CH1_NEXT_MERGE_MANIFEST.md.
 
 **What is in v6.5.75 (plain words)**
