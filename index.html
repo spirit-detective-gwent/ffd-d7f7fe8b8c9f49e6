@@ -71028,6 +71028,9 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function nailsRun() { return on0() && E().run_fac === 'arc'; }
   function owns() { return nailsRun() && !root.FFF_NT_OFF; }
   NT.owns = owns;
+  /* FC guard (four-corners payoff, Erik t1315u): once the helped boss falls the whole town is freed; never re-apply the turn after that */
+  function freed() { try { return !!(NT.free || root.FFF_FC_CLEAR || (root.FFF_FC && typeof FFF_FC.cleared === 'function' && FFF_FC.cleared())); } catch (e) { return !!NT.free; } }
+  NT.freed = freed;
   function busy() { return !!(W.dgFight || W.dlg || W.busy || W.cut || W.fading || W.paused || W.ambOn || W.c2busy || document.getElementById('nqsting') || (document.getElementById('wdlg') && document.getElementById('wdlg').classList.contains('on'))); }
   function alive(s) { return s && s.el && s.el.parentNode && !s.gone; }
   function kill(s) { if (s && s.el && s.el.parentNode) s.el.remove(); if (s) s.gone = 1; }
@@ -71093,7 +71096,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   NT.want = want;
   /* ---- dressing a turned townsperson ---- */
   function dress(s, p) {
-    if (!s || !s.el) return; s.ntw = 1; s.ntWall = p.wall; s.ntFa = wallFa(p.wall); s.el.classList.add('ntw'); s.el.dataset.nt = '1';
+    if (!s || !s.el) return; if (freed()) { undress(s); try { waddle(s, 0, Math.PI / 2); place(s, 0); } catch (eF) {} return; } /* FC guard: freed townsfolk just stand facing the street */
+    s.ntw = 1; s.ntWall = p.wall; s.ntFa = wallFa(p.wall); s.el.classList.add('ntw'); s.el.dataset.nt = '1';
     if (!s.el.querySelector('.ntpool')) { var a = document.createElement('i'); a.className = 'ntpool'; s.el.appendChild(a); var b = document.createElement('i'); b.className = 'nteye'; s.el.appendChild(b); var c = document.createElement('i'); c.className = 'ntarm'; s.el.appendChild(c); var au = document.createElement('i'); au.className = 'ntaura'; s.el.insertBefore(au, s.el.firstChild); }
     s.sq = wallXf(p.wall); try { waddle(s, 0, s.ntFa); place(s, 0); } catch (e) {}
   }
@@ -71117,6 +71121,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
         else if (!s.ntBusy && W.ryo && Math.hypot(W.ryo.x - p.x, W.ryo.y - p.y) > 1700) { kill(s); o.sp[i] = null; } }); });
   }
   NT.sync = sync;
+  /* FC hook: free every turned townsperson now (the four-corners payoff calls this); idempotent */
+  if (typeof NT.freeAll !== 'function') NT.freeAll = function () { NT.free = 1; var n = 0; Object.keys(NT.L).forEach(function (id) { (NT.L[id].sp || []).forEach(function (s) { if (alive(s) && !s.ntBusy) { undress(s); try { waddle(s, 0, Math.PI / 2); place(s, 0); } catch (e) {} n++; } }); }); ev('world:nt:freeall:' + n); return n; };
   NT.live = function () { var o = []; Object.keys(NT.L).forEach(function (id) { (NT.L[id].sp || []).forEach(function (s, i) { if (alive(s)) o.push({ z: id, i: i, who: s.el.dataset.npc || s.el.dataset.who, x: Math.round(s.x), y: Math.round(s.y), wall: s.ntWall, vend: !!s.ntVend }); }); }); return o; };
 
   /* ---- lines (all new; Erik approved the questioning version, no fight) ---- */
@@ -71209,7 +71215,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   }
   NT.trigger = function (id, i) { var o = NT.L[id], s = o && o.sp[i || 0]; if (!alive(s) || busy()) return false; trigger(id, s, 1); return true; };
   function prox() {
-    if (!owns() || !inTown() || !W.ryo) return; var r = W.ryo;
+    if (!owns() || freed() || !inTown() || !W.ryo) return; var r = W.ryo; /* FC guard */
     Object.keys(NT.vis).forEach(function (id) { var o = NT.L[id]; if (!o) { delete NT.vis[id]; return; } var far = (o.sp || []).every(function (s) { return !alive(s) || Math.hypot(s.x - r.x, s.y - r.y) > 700; }); if (far) delete NT.vis[id]; });
     if (busy() || performance.now() < NT.cool) return;
     var ids = Object.keys(NT.L); for (var j = 0; j < ids.length; j++) { var id = ids[j]; if (NT.vis[id]) continue; var sp = NT.L[id].sp || [];
@@ -71220,7 +71226,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     try { c2Face(W.ryo, s.x, s.y); } catch (e) {} ev('world:nt:mind:' + i);
     talk([['', MINDN], [s.el.dataset.npc || s.el.dataset.who || 'nq_hase', MIND[i]]], function () {}); }
   NT.mind = mind;
-  if (typeof c2TagsX === 'function') { var tx0 = c2TagsX; c2TagsX = function (out) { var r = tx0.apply(this, arguments); try { if (owns() && inTown()) Object.keys(NT.L).forEach(function (id) { (NT.L[id].sp || []).forEach(function (s, i) { if (!alive(s) || s.ntBusy || !W.ryo || Math.hypot(W.ryo.x - s.x, W.ryo.y - s.y) > 150) return;
+  if (typeof c2TagsX === 'function') { var tx0 = c2TagsX; c2TagsX = function (out) { var r = tx0.apply(this, arguments); try { if (owns() && !freed() && inTown()) Object.keys(NT.L).forEach(function (id) { (NT.L[id].sp || []).forEach(function (s, i) { if (!alive(s) || s.ntBusy || !W.ryo || Math.hypot(W.ryo.x - s.x, W.ryo.y - s.y) > 150) return;
       out.push({ key: 'c2_town:nt:' + id + ':' + i, lab: 'Talk', x: s.x, y: s.y - hgt(s) - 8, below: false, ax: s.x, ay: s.y + 40, R: 90, fn: function () { mind(s); } }); }); }); } catch (e) { ev('world:nt:err:tags:' + (e && e.message)); } return r; }; }
   if (typeof c2SigX === 'function') { var sg0 = c2SigX; c2SigX = function () { var h = sg0.apply(this, arguments); try { if (owns()) { var n = 0; Object.keys(NT.L).forEach(function (id) { (NT.L[id].sp || []).forEach(function (s) { if (alive(s) && !s.ntBusy && W.ryo && Math.hypot(W.ryo.x - s.x, W.ryo.y - s.y) <= 150) n++; }); }); h += ':nt' + n; } } catch (e) {} return h; }; }
   var acc = 0, accS = 0, lastRoom = null;
