@@ -33,6 +33,16 @@ async def drain(pg, n=60, shotname=None):
         if not st: return won
         await pg.wait_for_timeout(350)
     return won
+async def settle(pg, maxms=7000):
+    """wait until the dialogue text has finished typing (its text length stops changing)"""
+    last, same = -1, 0
+    for i in range(maxms // 250):
+        n = await J(pg, "(function(){var d=document.querySelector('#wdlg');return d?d.innerText.length:-2})()")
+        if n == last and n > 0: same += 1
+        else: same = 0
+        if same >= 3: return True
+        last = n; await pg.wait_for_timeout(250)
+    return False
 SCRIPT = []
 async def brief(pg, i, tag):
     """Nails' briefing / debrief i in the arcade (real c2LmBoss path), shots through the scene, then the Ryo/Aoi aside outside"""
@@ -45,7 +55,7 @@ async def brief(pg, i, tag):
     n = 0
     for k in range(40):
         if not await J(pg, "!!(W.dlg||document.querySelector('#wdlg.on'))"): break
-        if n in (0, 3, 6, 9): await pg.wait_for_timeout(2400 if n == 0 else 1300); await shot(pg, 'BRIEF_%s_%d' % (tag, n + 1))
+        if n in (0, 3, 6, 9): await pg.wait_for_timeout(800); await settle(pg); await shot(pg, 'BRIEF_%s_%d' % (tag, n + 1))
         c = await pg.evaluate(GK.TAPS)
         if c: await pg.touchscreen.tap(c[0], c[1])
         else: await pg.touchscreen.tap(195, 600)
@@ -58,21 +68,49 @@ async def brief(pg, i, tag):
     for k in range(12):
         if await J(pg, "!!(W.dlg||document.querySelector('#wdlg.on'))"): break
         await pg.wait_for_timeout(400)
-    await pg.wait_for_timeout(1300); await shot(pg, 'BRIEF_%s_aside' % tag)
+    await pg.wait_for_timeout(600); await settle(pg); await shot(pg, 'BRIEF_%s_aside' % tag)
     await drain(pg, 30)
     aside = await J(pg, "window.__lines.slice()") or []
     ok('BRIEF %s aside played outside' % tag, len(aside) >= 2, json.dumps(aside, ensure_ascii=False))
     SCRIPT.append((tag, lines, aside)); L('  SCRIPT', tag, json.dumps(lines, ensure_ascii=False), '| ASIDE', json.dumps(aside, ensure_ascii=False))
     t = await J(pg, QT); L('  marker after %s' % tag, json.dumps(t, ensure_ascii=False)); return t
+async def watch(pg):
+    """background watcher: shoots the red street wash, the map flip sting and the bike scout the moment they show"""
+    seen = {'flash': 0, 'sting': 0, 'scout': 0}
+    while True:
+        try:
+            st = await pg.evaluate("(function(){var L=window.FFF_TKQ&&FFF_TKQ.live?FFF_TKQ.live():{};return {flash:!!L.flash,scout:!!L.scout,sting:!!document.getElementById('nqsting')}})()")
+            for k in ('flash', 'scout', 'sting'):
+                if st.get(k) and seen[k] < 12:
+                    seen[k] += 1; await asyncio.sleep(0.5 if k == 'flash' else 0.25 if k != 'sting' else 1.6)
+                    if k == 'scout':
+                        for z in range(30):
+                            if await pg.evaluate("!!document.querySelector('#wdlg.on')"): break
+                            await asyncio.sleep(0.15)
+                        await settle(pg, 5000)
+                    await shot(pg, 'live_%s_%d' % (k, seen[k]))
+                    await asyncio.sleep(1.0 if k == 'flash' else 0.4)
+        except Exception as e:
+            pass
+        await asyncio.sleep(0.12)
 async def mapshot(pg, name):
     r = await J(pg, "(function(){try{ pause('map'); return 'map' }catch(e){return e.message}})()")
     await pg.wait_for_timeout(900); p = await shot(pg, name); await close_menu(pg); await pg.wait_for_timeout(400); return r
 async def street(pg, sid, label):
+    await J(pg, "window.__lines=[]")
     c = await J(pg, "(function(){var f=(W.dgF||[]).filter(function(o){return o.tk&&o.crew==='%s'&&!o.gone});return f.map(function(o){return [Math.round(o.s.x),Math.round(o.s.y),o.id,walkableAt(o.s.x,o.s.y)?1:0]})})()" % sid)
     ok('crew %s spawned (<=3, on the street)' % sid, c and 0 < len(c) <= 3 and all(q[3] for q in c), json.dumps(c))
     if not c: return
     t = await J(pg, QT); L('  marker', json.dumps(t, ensure_ascii=False))
     await tp(pg, c[0][0] - 150, c[0][1]); await pg.wait_for_timeout(700); await shot(pg, 'street_%s_before' % label)
+    for k in range(14):
+        if await J(pg, "!!(W.dlg||document.querySelector('#wdlg.on'))"): break
+        await pg.wait_for_timeout(300)
+    await pg.wait_for_timeout(700); await settle(pg, 5000); await shot(pg, 'street_%s_pre' % label); await drain(pg, 40)
+    rid0 = sid[3:]
+    if rid0 in ('br', 'mi', 'qy', 'ap'):
+        ln = await J(pg, "window.__lines.slice()") or []
+        ok('street %s shopkeeper pre-beat played' % rid0, any(l.startswith('npc_') for l in ln) or await J(pg, "!!(c2S().e.tk||{})['p_%s']" % rid0), json.dumps(ln[:3], ensure_ascii=False))
     for k in range(30):
         q = await J(pg, "(function(){var f=(W.dgF||[]).filter(function(o){return o.tk&&o.crew==='%s'&&!o.gone})[0];return f?[f.s.x,f.s.y]:null})()" % sid)
         if not q: break
@@ -81,7 +119,21 @@ async def street(pg, sid, label):
         await tp(pg, int(q[0]) - 20, int(q[1])); await pg.wait_for_timeout(300)
     w = len(await J(pg, "JSON.stringify((window.__tkb||[]).filter(function(b){return b.tkk==='%s'&&b.w}))" % sid) or [])
     ok('street %s fought and won' % sid, w >= 1, 'battles=%d' % w)
-    await pg.wait_for_timeout(600); await drain(pg, 60)
+    rid = sid[3:]
+    for k in range(40):
+        await pg.wait_for_timeout(700); await drain(pg, 60)
+        if await J(pg, "!!(c2S().e.tk||{})['w_%s']" % rid) and (rid not in ('br', 'mi', 'qy', 'ap') or await J(pg, "!!(c2S().e.tk||{})['r_%s']" % rid)):
+            calm = 0
+            for z in range(3):
+                if await J(pg, "!!(W.dlg||W.cut||W.dgFight||document.getElementById('nqsting')||document.querySelector('#wdlg.on'))"): break
+                calm += 1; await pg.wait_for_timeout(700)
+            if calm == 3: break
+    await pg.wait_for_timeout(300)
+    if rid in ('br', 'mi', 'qy', 'ap'):
+        ln = await J(pg, "window.__lines.slice()") or []
+        ok('street %s shopkeeper reaction + Flip/Aoi line' % rid, sum(1 for l in ln if l.startswith('npc_')) >= 2 and any(l.startswith(('n13flip', 'aoi', 'ryo')) for l in ln), json.dumps(ln[-4:], ensure_ascii=False))
+        ok('street %s red flip stamped, no posted crew' % rid, await J(pg, "!!(c2S().e.tk||{})['w_%s'] && FFF_TKQ.tally().won>=5 && !(FFF_QS.ZONES||[]).some(function(z){return /^tk_/.test(z.id)&&z.posts&&z.posts.length})" % rid))
+    await shot(pg, 'street_%s_after' % label)
     L('  after', json.dumps(await J(pg, "(function(){var S=c2S();return {f:Object.keys(S.f).filter(function(k){return /^tk_/.test(k)}),tk:S.e.tk,log:(window.__tkb||[]).slice(-3),evs:FFF_UI.ST.events.filter(function(e){return /tk:fight|c2v2:fight|match:start|dg:touch|world:fight/.test(e)}).slice(-8),busy:[!!W.dgFight,!!W.dlg,!!W.busy,!!W.cut,!!W.fading,!!W.paused,!!W.c2busy]}})()")))
 async def main():
     port = serve(SITE)
@@ -90,6 +142,7 @@ async def main():
         pg.on('console', lambda m: (m.type == 'error') and errs.append('console:' + m.text[:200]))
         pg.on('pageerror', lambda e: errs.append('pageerror:' + str(e)[:200]))
         await pg.touchscreen.tap(195, 420)
+        asyncio.get_event_loop().create_task(watch(pg))
         await pg.evaluate("WORLD_API.enter(true)"); await pg.wait_for_timeout(1500); await skipall(pg); await J(pg, HUSH); await J(pg, "root.FFF_NO_TUT=1"); await J(pg, "root.FFF_TK_CHEAP=%s" % ('1' if os.environ.get('CHEAP') else '0'))
         await pg.evaluate("WORLD_API.c2Begin(true)"); await pg.wait_for_timeout(2500); await skipall(pg, 12); await close_menu(pg)
         await J(pg, "(function(){var b0=c2Back;c2Back=function(w,st){try{(window.__tkb=window.__tkb||[]).push({w:w,esc:st&&st.escaped,tkk:st&&st.ctx&&st.ctx.tkk,dgks:st&&st.ctx&&st.ctx.dgks})}catch(e){}return b0.apply(this,arguments)};return 1})()")
@@ -130,6 +183,17 @@ async def main():
             st = await J(pg, "(function(){var S=c2S();return {q:S.q.cq2_tk_dep,qa:S.qa,open:c2LmOpen('depot'),p4:FFF_S2P4.qDone(),t:c2QT()&&c2QT().lab,won:Object.keys(S.e.nq.won).join(','),tally:FFF_TKQ.tally()}})()"); L('  ', json.dumps(st))
             ok('P3 Masa streets done -> yard door open', st['q'] == 9 and st['p4'], json.dumps(st))
             await tp(pg, 4300, 3700); await pg.wait_for_timeout(800); await shot(pg, 'P3_posts_approach')
+            if os.environ.get('MASA'):
+                # review re-shoots at a clean moment: the scout stopped by the Minato-so posts with his line fully typed; the red flip at its peak on the bridge
+                await drain(pg, 30); await tp(pg, 4470, 3395); await pg.wait_for_timeout(1500)
+                await J(pg, "FFF_TKQ.scoutRide()")
+                for z in range(40):
+                    if await J(pg, "!!document.querySelector('#wdlg.on') && FFF_TKQ.live().scout"): break
+                    await pg.wait_for_timeout(150)
+                await settle(pg); await shot(pg, 'REVIEW_bike_scout_typed'); await drain(pg, 30)
+                await tp(pg, 3611, 3470); await pg.wait_for_timeout(1500)
+                await J(pg, "FFF_TKQ.flipWash()"); await pg.wait_for_timeout(650); await shot(pg, 'REVIEW_red_flip_peak_bridge'); await pg.wait_for_timeout(1800)
+                L('ERRS', json.dumps(errs[:20])); ok('0 console errors', not errs, json.dumps(errs[:5])); await b.close(); L('SUMMARY', sum(1 for r in RES if r[1]), '/', len(RES)); return
             # ---- Masa sealed; Jin chain at the izakaya tip
             await J(pg, "(function(){var S=c2S(),e=S.e;e.seal_depot=1;e.sealIn_depot=1;S.q.cq2_s2_depot=9;S.qa='cq2_locks';save();return 1})()")
             t = await J(pg, QT); ok('BRIEF d1 marker -> Nails after Masa', t and t.get('lab') == 'Nails', json.dumps(t, ensure_ascii=False))

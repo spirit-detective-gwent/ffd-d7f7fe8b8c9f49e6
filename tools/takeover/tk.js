@@ -103,14 +103,16 @@
   var ST = {
     br: { k: 'tk_br', ids: [R, R], at: [3620, 3540], route: [[3596, 3470], [3626, 3470], [3626, 3610], [3596, 3610]], tr: 30, z: 'East canal bridge', n: 'the Rider bridge crew', fac: 'R' },
     mi: { k: 'tk_mi', ids: [R, R, R], at: [4520, 3360], route: [[4440, 3345], [4560, 3345], [4560, 3380], [4440, 3380]], tr: 30, z: 'Minato-s\u014d street', n: 'the Minato-s\u014d crew', fac: 'R' },
-    qy: { k: 'tk_qy', ids: [R, R], at: [3950, 3705], route: [[3880, 3690], [4020, 3690], [4020, 3722], [3880, 3722]], tr: 30, z: 'South quay', n: 'the garage street crew', fac: 'R' },
+    qy: { k: 'tk_qy', ids: [R, R, R], at: [3950, 3705], route: [[3880, 3690], [4020, 3690], [4020, 3722], [3880, 3722]], tr: 30, z: 'South quay', n: 'the garage street crew', fac: 'R' },
     ap: { k: 'tk_ap', ids: [R, R, R], at: [4560, 3705], route: [[4480, 3690], [4620, 3690], [4620, 3722], [4480, 3722]], tr: 30, z: 'Depot approach', n: 'the depot approach crew', fac: 'R' },
     ch: { k: 'tk_ch', ids: [SY, SY, SY], at: [1900, 1770], route: [[1840, 1745], [1960, 1745], [1960, 1795], [1840, 1795]], tr: 30, z: 'Chuo-d\u014dri', n: 'the Syndicate line', fac: 'S' },
     es: { k: 'tk_es', ids: [SY, SY], at: [3610, 2300], route: [[3590, 2220], [3620, 2220], [3620, 2380], [3590, 2380]], tr: 30, z: 'East side street', n: 'the side-street suits', fac: 'S' },
     ne: { k: 'tk_ne', ids: [SY, SY, SY], at: [4400, 1780], route: [[4320, 1745], [4480, 1745], [4480, 1815], [4320, 1815]], tr: 30, z: 'North-east blocks', n: 'the north-east suits', fac: 'S' }
   };
   TK.ST = ST;
-  /* QS zones: the Punk posts after a win (against the walls, the existing idle / kn poses) */
+  /* QS zones: the won-street rectangles (no gang loitering there after a win). Erik t1296u: NO idle Punk crew posted on a taken street any more;
+     the townsfolk there get the boss's seal effect in a separate job. The old post spots are kept for reference only, gated off by POSTS_ON. */
+  var POSTS_ON = false;
   var ZN = {
     br: { r: [3540, 3420, 3720, 3660], blk: ['bridge'], posts: [{ x: 3572, y: 3470, fa: 0, pose: 'lean', wall: 'W' }, { x: 3668, y: 3600, fa: Math.PI, pose: 'squat', wall: 'E' }] },
     mi: { r: [3760, 3300, 4900, 3420], blk: ['mstr', 'east'], posts: [{ x: 4460, y: 3312, fa: Math.PI / 2, pose: 'lean', wall: 'N' }, { x: 4620, y: 3316, fa: Math.PI / 2, pose: 'phone', wall: 'N' }] },
@@ -122,7 +124,7 @@
   };
   function stWon(id) { return !!T()['w_' + id]; }
   function zonesReg() { var QS = root.FFF_QS; if (!QS || !QS.ZONES) return; Object.keys(ZN).forEach(function (id) { var nm = 'tk_' + id; if (QS.ZONES.some(function (z) { return z.id === nm; })) return;
-    QS.ZONES.push({ id: nm, n: ST[id].z, r: ZN[id].r, won: (function (q) { return function () { return stWon(q); }; })(id), posts: ZN[id].posts }); }); }
+    QS.ZONES.push({ id: nm, n: ST[id].z, r: ZN[id].r, won: (function (q) { return function () { return stWon(q); }; })(id), posts: POSTS_ON ? ZN[id].posts : [] }); }); }
   function crewDown(k) { var s = S(), c = null; Object.keys(ST).forEach(function (id) { if (ST[id].k === k) c = ST[id]; }); var n = c ? c.ids.length : 2; for (var i = 0; i < n; i++) if (!s.f[k + '_' + i]) return false; return true; }
   function depSt() { return T().dep || ''; }
   function synSt() { return T().syn || ''; }
@@ -147,7 +149,7 @@
     T()['w_' + id] = 1; sv(); ev('world:tk:street:' + id);
     try { var Tf = root.FFF_C2TURF; if (Tf && Tf.Q && Tf.Q.P && !Tf.Q.P.some(function (r) { return r.join() === ZN[id].r.join(); })) Tf.Q.P.push(ZN[id].r.slice()); } catch (eT) {}
     var keys = ZN[id].blk.filter(function (k) { return !won()[k]; }); if (!keys.length) keys = [ZN[id].blk[0]];
-    sting(keys, function () { if (done) done(); });
+    flipWash(); later(1500, function () { sting(keys, function () { if (done) done(); }); });
   }
   TK.takeStreet = takeStreet;
 
@@ -162,6 +164,69 @@
     };
   }
   function stOf(k) { var r = null; Object.keys(ST).forEach(function (id) { if (ST[id].k === k) r = id; }); return r; }
+
+  /* ---------------- Masa's streets, the full takeover beats (Erik t1271u) ----------------
+     per street: (1) a Rider-loyal vendor calls the crew on Ryo when you come up (pre-beat, once; Erik t1288u: invaders, not rescuers), (2) the fight (the existing crew), (3) a red wash on the street + the map flip (flipWash + the NQ sting),
+     (4) the vendor grudgingly switches flags + a Flip / Aoi / Ryo line + the tally banner, (5) no posted crew (Erik t1296u). Minato-so ends with a Riders bike scout racing for the quay
+     (finite, one rAF run); the quay crew holds him and two parked bikes, the approach crew a bike roadblock. All sprites are the existing full-body sheets; the
+     bikes are code-painted SVG props. Nothing runs unless Ryo is in town near a Masa street. */
+  var SHOP = {
+    br: { who: 'npc_ramen', at: [3566, 3498], fa: 0, c: [3611, 3540] }, mi: { who: 'npc_clerk', at: [4392, 3338], fa: Math.PI / 2, c: [4500, 3362] },
+    qy: { who: 'npc_courier', at: [3838, 3692], fa: 0, c: [3950, 3706] }, ap: { who: 'npc_attendant', at: [4402, 3692], fa: 0, c: [4550, 3706] }
+  };
+  var BIKES = { qy: [[3930, 3738], [4040, 3742]], ap: [[4470, 3742], [4560, 3746], [4660, 3738]] };
+  var VM = TK.VM = {
+    pre_br: [['npc_ramen', 'Punks? On Masa\u2019s bridge?'], ['npc_ramen', 'Oi! Riders! Nails\u2019 kids are on the bridge!'], ['aoi', 'So much for walking in quietly.']],
+    pre_brR: { fierce: [['ryo', 'Good. Saves us looking for them.']], strategic: [['ryo', 'He told them we\u2019re two. Fine. The bridge is too narrow for more.']], balanced: [['ryo', 'Stay out of it, old man. This isn\u2019t about you.']] },
+    re_br: [['', '<p class="dim">The old man drags his stall sign round. Someone has already sprayed a red nail on the back of it.</p>'], ['npc_ramen', '\u2026Masa paid for this stall. Now I suppose your boss does.'], ['n13flip', 'Bridge is Nails\u2019 now. Anyone crossing answers to us.']],
+    pre_mi: [['', '<p class="dim">The clerk sees the Punk colours and slams her shutter down, then bangs on it twice. Three Riders come off the wall.</p>'], ['npc_clerk', 'We don\u2019t serve Nails\u2019 people on this street. Masa looks after Minato-s\u014d.'], ['aoi', 'She called them on us.']],
+    pre_miR: { fierce: [['ryo', 'Then they came to the right place.']], strategic: [['ryo', 'Three, spread out. She bought them time. Nothing else.']], balanced: [['ryo', 'We\u2019re not here for your shop.']] },
+    re_mi: [['', '<p class="dim">The shutter stays down. After a long moment a hand reaches out and turns the Riders\u2019 sticker to the wall.</p>'], ['npc_clerk', 'Fine. Punk street. Don\u2019t expect a discount.'], ['n13flip', 'Minato-s\u014d\u2019s red. Two of four. Nails will want to hear that.']],
+    scoutA: [['', '<p class="dim">An engine whines up the street. A Rider on a bike tears down Minato-s\u014d, flat out, headed for the quay.</p>'], ['n13flip', 'Scout! He\u2019s going to warn the quay.'], ['aoi', 'Then the quay knows we\u2019re coming.']],
+    scoutR: { fierce: [['ryo', 'Let him. We\u2019re going there anyway.']], strategic: [['ryo', 'He just told us where the next crew is.']], balanced: [['ryo', 'Quay. Now, before they dig in.']] },
+    pre_qy: [['npc_courier', 'Garage drops go through Masa\u2019s boys. Always have.'], ['npc_courier', 'He\u2019s here! The schoolkid the scout told you about!'], ['aoi', 'The scout. Two bikes across the garage lane. They knew we were coming.']],
+    pre_qyR: { fierce: [['ryo', 'Then they\u2019re all in one place.']], strategic: [['ryo', 'Bikes block their own way out too.']], balanced: [['ryo', 'Keep out of the lane. This is between us and them.']] },
+    re_qy: [['npc_courier', '\u2026So I log the garage drops with the Punks now. Masa won\u2019t like it.'], ['n13flip', 'Garage street\u2019s ours. Three of four. One street between us and Masa.']],
+    pre_ap: [['npc_attendant', 'Road\u2019s closed. Masa\u2019s orders. You\u2019re not getting down to the yard.'], ['npc_attendant', 'Hey! Over here! They came up the quay!'], ['aoi', 'Bikes across the whole approach. This is the last line before his door.']],
+    pre_apR: { fierce: [['ryo', 'Then we go through the last line.']], strategic: [['ryo', 'They hold the street. That means they\u2019re not at his door.']], balanced: [['ryo', 'Last one. Then the yard.']] },
+    re_ap: [['npc_attendant', '\u2026I\u2019ll open the road. For whoever\u2019s holding it.'], ['n13flip', 'That\u2019s the whole of Riders\u2019 Ground. Four streets, all Nails\u2019 red.']]
+  };
+  var SHP = {}, BKP = {}, SCOUT = null, FLASH = null;
+  function bikeSvg(flip) { return '<svg viewBox="0 0 96 56" width="100%" height="56" style="position:absolute;left:0;bottom:0;' + (flip ? 'transform:scaleX(-1);' : '') + 'overflow:visible"><g fill="none" stroke="#17141a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="40" r="13"/><circle cx="76" cy="40" r="13"/><path d="M20 40 L40 40 L54 18 L72 18 M40 40 L48 20 M54 18 L76 40 M44 14 L56 14"/></g><g fill="none" stroke="#c9302c" stroke-width="3" stroke-linecap="round"><path d="M40 40 L54 18 L72 18"/></g><circle cx="20" cy="40" r="2" fill="#bbb"/><circle cx="76" cy="40" r="2" fill="#bbb"/></svg>'; }
+  function bikeProp(x, y, flip) { var k = 96 / (typeof SPW === 'number' ? SPW : 64), s = sprite('c2_boso_map', false, k); s.el.style.backgroundImage = 'none'; s.el.innerHTML = bikeSvg(flip); s.x = x; s.y = y; s.k = k; s.el.classList.add('tk', 'tkbike'); s.el.style.pointerEvents = 'none'; try { place(s, 0); } catch (e) {} return s; }
+  function wantIds() { return want().map(function (c) { return stOf(c.k); }); }
+  function popStreets() {
+    var act = nailsRun() && inTown() && (qOn(QD) || q9(QD)), cur = act ? wantIds() : [];
+    ['br', 'mi', 'qy', 'ap'].forEach(function (id) {
+      var C = SHOP[id], show = act && (stWon(id) || cur.indexOf(id) >= 0) && near(C.c[0], C.c[1], 1100);
+      if (show && !alive(SHP[id])) { SHP[id] = npc(C.who, C.at[0], C.at[1], C.fa); } if (!show && SHP[id]) { kill(SHP[id]); SHP[id] = null; }
+      var bs = BIKES[id], showB = act && bs && cur.indexOf(id) >= 0 && !stWon(id) && near(C.c[0], C.c[1], 1100);
+      if (bs) { if (showB && !(BKP[id] && BKP[id].length && alive(BKP[id][0]))) BKP[id] = bs.map(function (b, i) { return bikeProp(b[0], b[1], i % 2); }); if (!showB && BKP[id]) { BKP[id].forEach(kill); BKP[id] = null; } }
+    });
+    if (!act) { if (SCOUT) { SCOUT.forEach(kill); SCOUT = null; } }
+  }
+  function preBeats() {
+    if (!nailsRun() || !inTown() || !qOn(QD) || busy()) return; var t = T(), cur = wantIds();
+    for (var i = 0; i < cur.length; i++) { var id = cur[i], C = SHOP[id]; if (!id || !C || t['p_' + id] || stWon(id) || !near(C.c[0], C.c[1], 330)) continue; if (!alive(SHP[id])) continue;
+      t['p_' + id] = 1; sv(); ev('world:tk:pre:' + id); face(SHP[id], W.ryo.x, W.ryo.y); try { c2Face(W.ryo, SHP[id].x, SHP[id].y); } catch (e) {}
+      talk(VM['pre_' + id].concat(pp(VM['pre_' + id + 'R'])), function () { try { AU.play('place', { gain: 0.5 }); } catch (e) {} }); return; }
+  }
+  function flipWash() { /* the street goes Punk red: a one-shot wash (CSS animation, removed after) */
+    try { var w = document.getElementById('world'); if (!w) return; if (FLASH && FLASH.parentNode) FLASH.remove(); var d = document.createElement('div'); d.id = 'tkflip';
+      d.style.cssText = 'position:absolute;inset:0;z-index:90;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(230,40,60,.30) 0%,rgba(214,36,58,.42) 55%,rgba(150,16,36,.72) 100%);box-shadow:inset 0 0 0 6px rgba(255,90,100,.55);opacity:0;transition:opacity .3s ease-out';
+      w.appendChild(d); FLASH = d; void d.offsetWidth; d.style.opacity = '1'; setTimeout(function () { d.style.transition = 'opacity .7s ease-in'; d.style.opacity = '0'; }, 1000); setTimeout(function () { try { d.remove(); } catch (e) {} if (FLASH === d) FLASH = null; }, 1800); try { AU.play('place', { gain: 0.6 }); } catch (e2) {} } catch (e) {} }
+  function rideBy(pts, sp, done, keep) { /* one finite rAF run per leg: the scout and his bike (keep: he stays put at the end of the leg) */
+    if (!SCOUT) { SCOUT = [npc(R, pts[0][0], pts[0][1], Math.PI), bikeProp(pts[0][0] + 6, pts[0][1] + 3, 0)]; } var rd = SCOUT[0], bk = SCOUT[1], i = 1, last = performance.now(), a = rd, b = bk;
+    (function step() { if (!alive(a) || SCOUT == null) { SCOUT = null; if (done) done(); return; } var now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now; var p = pts[i];
+      if (!p) { if (!keep) { kill(a); kill(b); SCOUT = null; } else { try { waddle(a, 0, a.fa); place(a, 0); } catch (e3) {} } if (done) done(); return; } var dx = p[0] - a.x, dy = p[1] - a.y, d = Math.hypot(dx, dy), mv = Math.min(d, sp * dt);
+      if (d < 2) { i++; requestAnimationFrame(step); return; } a.x += dx / d * mv; a.y += dy / d * mv; a.fa = Math.atan2(dy, dx); try { place(a, 0); waddle(a, mv, a.fa); } catch (e) {} b.x = a.x + (dx < 0 ? -4 : 4); b.y = a.y + 3; try { b.el.firstChild && (b.el.firstChild.style.transform = dx < 0 ? 'scaleX(-1)' : ''); place(b, 0); } catch (e2) {} requestAnimationFrame(step); })();
+  }
+  function scoutRide() { ev('world:tk:scout'); T().sc = 1; sv(); try { sfx && sfx('tick', { gain: 0.3 }); } catch (e) {}
+    /* he skids to a stop on Minato-so long enough to be seen (and to see them), then guns it for the quay */
+    rideBy([[4820, 3372], [4600, 3372]], 360, function () { talk(VM.scoutA.concat(pp(VM.scoutR)), function () { if (SCOUT) rideBy([[SCOUT[0].x, SCOUT[0].y], [4260, 3374], [4180, 3376]], 560, function () {}); }); }, true); }
+  function react(id, then) { var t = T(), k = 'r_' + id; if (!VM['re_' + id] || t[k]) { then(); return; } t[k] = 1; sv(); face(SHP[id], W.ryo.x, W.ryo.y);
+    var n = ['br', 'mi', 'qy', 'ap'].filter(stWon).length; try { qBanner('RIDERS\u2019 GROUND', n + ' / 4 streets', ST[id].z); } catch (e) {} talk(VM['re_' + id], function () { then(); }); }
+  TK.live = function () { return { scout: !!SCOUT, flash: !!(FLASH && FLASH.parentNode) }; }; TK.react = react; TK.popStreets = popStreets; TK.scoutRide = scoutRide; TK.flipWash = flipWash;
   var VO = TK.VO = {
     depOpen: [['n13flip', 'Masa\u2019s yard door is three streets deep. The bridge, the quay, the approach.'], ['n13flip', 'Riders on all of them. Take them and the door\u2019s ours to knock on.'], ['aoi', 'Bridge first. Then Minato-s\u014d street.']],
     br: [['aoi', 'Bridge is ours.']], mi: [['aoi', 'Minato-s\u014d street is red.']],
@@ -182,11 +247,12 @@
   }
   function advance(id) {
     var t = T();
+    if (qOn(QD) && SHOP[id] && !t['r_' + id]) { react(id, function () { advance(id); }); return; }
     if (qOn(QD)) {
-      if (t.dep === 'br' && stWon('br') && stWon('mi')) { t.dep = 'qy'; qStep(QD, 1); sv(); crewSync(); talk(VO.mi.concat([['n13flip', 'South quay next. The garage street.']])); return; }
-      if (t.dep === 'br') { talk(VO[id] || []); return; }
-      if (t.dep === 'qy' && stWon('qy')) { t.dep = 'ap'; qStep(QD, 2); sv(); crewSync(); talk(VO.qy); return; }
-      if (t.dep === 'ap' && stWon('ap')) { t.dep = 'done'; qStep(QD, 3); sv(); crewSync(); talk(VO.ap, function () { qClose(QD); }); return; }
+      if (t.dep === 'br' && stWon('br') && stWon('mi')) { t.dep = 'qy'; qStep(QD, 1); sv(); crewSync(); talk([['n13flip', 'South quay next. The garage street.']], function () { if (!t.sc) scoutRide(); }); return; }
+      if (t.dep === 'br') { talk(id === 'br' ? [['aoi', 'Bridge is ours. Minato-s\u014d street next.']] : [['aoi', 'Minato-s\u014d street is red.']]); return; }
+      if (t.dep === 'qy' && stWon('qy')) { t.dep = 'ap'; qStep(QD, 2); sv(); crewSync(); talk([['aoi', 'Right up to Masa\u2019s door. The approach.']]); return; }
+      if (t.dep === 'ap' && stWon('ap')) { t.dep = 'done'; qStep(QD, 3); sv(); crewSync(); talk([['aoi', '{quiet}Four streets for Nails. And one step closer to Masa\u2019s medallion.{/quiet}'], ['ryo', 'Then we knock.'], ['aoi', 'The yard door. Bottom right of the quay.']], function () { qClose(QD); }); return; }
     }
     if (qOn(QJ)) {
       if (t.syn === 'ch' && stWon('ch')) { t.syn = 'es'; qStep(QJ, 1); sv(); crewSync(); talk(VO.ch); return; }
@@ -431,7 +497,7 @@
     }
     return null;
   }
-  function outOfOrder(t) { try { if (!nailsRun() || !t) return false; var s2 = (t.lab || '') + ' ' + (t.loc || '');
+  function outOfOrder(t) { try { if (!nailsRun() || !t) return false; if (/^cq2_n_/.test(String(t.qid || ''))) return false; /* the Nails intro (Meet / Tin / Look) points where it points */ var s2 = (t.lab || '') + ' ' + (t.loc || '');
       if (!pre('sento') && /Udon|Kitsune-no-Yu|G\u014dda|West side street|Hotel Row|west wall|Kissa/i.test(s2)) return true;
       if (!pre('game') && /Neon Game|Jin|Syndicate|izakaya|Ramen|Karaoke/i.test(s2) && !/Tetsu|Club Kitsune/.test(s2)) return true; return false; } catch (e) { return false; } }
   function orderT() { var nx = nextBoss(); if (!nx || nx === 'arcade') return null; var d = c2DoorOf(nx), L = C2LM[nx];
@@ -493,7 +559,7 @@
       fr0.apply(this, arguments);
       try { if (!nailsRun() && !onb()) { if (SEALN0) sealLines(); return; } acc += dt || 0.016; var k = room(); if (k !== lastRoom) { lastRoom = k; acc = 1; }
         if (acc < 0.25) return; acc = 0; TK.ticks = (TK.ticks | 0) + 1;
-        repair(); if (inTown()) { crewSync(); popTown(); stamps(); asideTick(); } popArcade(); briefPop();
+        repair(); if (inTown()) { crewSync(); popTown(); stamps(); asideTick(); popStreets(); preBeats(); } popArcade(); briefPop();
       } catch (eF) { if (!TK.ferr) { TK.ferr = String(eF && eF.message); ev('world:tk:err:frame:' + (eF && eF.message)); } }
     };
   }

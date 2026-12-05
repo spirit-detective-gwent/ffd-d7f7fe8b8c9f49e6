@@ -19,6 +19,8 @@ PATCHES = [
    "if (st13() === 'done' && !NS().udon && nailsRun() && " + PRE % ('sento', 'true') + " && dist(r, 950, 3360) < 520) /* TKQ order */", 1),
   ("own = 'arcade', order = ['depot', 'game', 'sento'];",
    "own = 'arcade', order = (root.FFF_TKQ && root.FFF_TKQ.ORDER) ? root.FFF_TKQ.ORDER.filter(function (k) { return k !== 'arcade'; }) : ['depot', 'game', 'sento']; /* TKQ order */", 1),
+  ("function c2lRivals() { var own = c2lOwnLm(); return c2lKeys().filter(function (k) { return k !== own; }); }",
+   "function c2lRivals() { var own = c2lOwnLm(); if (own === 'arcade' && window.FFF_TKQ && window.FFF_TKQ.ORDER) return window.FFF_TKQ.ORDER.filter(function (k) { return k !== own; }); return c2lKeys().filter(function (k) { return k !== own; }); } /* TKQ order */", 1),
 ]
 for a, b, n in PATCHES:
     c = s.count(a)
