@@ -4371,7 +4371,7 @@ body.fff-dlg-on #qnote{
 <li>Fighting Bando (<code>battle_bando.mp3</code>): "Steamtech Mayhem" by Eric Matyas, www.soundimage.org. Soundimage International Public License (attribution). <a href="https://soundimage.org/attribution-info/" target="_blank" rel="noopener">https://soundimage.org/attribution-info/</a></li>
 <li>The gym (<code>gym.mp3</code>): "The Island of Dr. Sinister" by Eric Matyas, www.soundimage.org. Soundimage International Public License (attribution). <a href="https://soundimage.org/attribution-info/" target="_blank" rel="noopener">https://soundimage.org/attribution-info/</a></li>
 <li>Fighting Gouki (<code>battle_gouki.mp3</code>): "Time Running Out" by Eric Matyas, www.soundimage.org. Soundimage International Public License (attribution). <a href="https://soundimage.org/attribution-info/" target="_blank" rel="noopener">https://soundimage.org/attribution-info/</a></li>
-<li>Shōnen Showdown and Kitsune BOY fighter themes (<code>fg_ryo.mp3</code> "Foxfire Clash", <code>fg_aoi.mp3</code> "Lotus Veil", <code>fg_masa.mp3</code> "Honor Roll", <code>fg_nails.mp3</code> "Chuo Midnight", <code>fg_goda.mp3</code> "Cabinet Thunder", <code>fg_jin.mp3</code> "Neon Turf"): original music made for this game.</li>
+<li>Shōnen Showdown and Kitsune BOY fighter themes (<code>fg_ryo.mp3</code> "Gale Clash", <code>fg_aoi.mp3</code> "Lotus Veil", <code>fg_masa.mp3</code> "Honor Roll", <code>fg_nails.mp3</code> "Chuo Midnight", <code>fg_goda.mp3</code> "Cabinet Thunder", <code>fg_jin.mp3</code> "Neon Turf"): original music made for this game.</li>
 <li>Kitsune Bay harbor and the Tide-Gate fight (<code>c3harbor.mp3</code> "Kitsune Bay at Low Tide", <code>battle_hakuen.mp3</code> "The Preceptor of the Tide-Gate"): original music made for this game.</li>
 <li>"Funk Game Loop" (title), "Strength of the Titans" (victory), "Greta Sting" (defeat) by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a> Title, both battle tracks, victory, and defeat are the stereo masters Ernest picked. The two battle tracks are trimmed to a loop region on bar boundaries (seamless loop; <code>tools/make_loop.py</code>); no other changes. (Older builds v1/v2 also used "Go Cart - Loop Mix" and "Kick Shock" by Kevin MacLeod, CC BY 4.0; still in <code>music/</code> for those builds.)</li>
 </ul>
@@ -31713,7 +31713,7 @@ C2SQ.sq_c3_ferry = { n: 'The Gray Manifest', who: 'npc3_ferry', at: [2860, 2780]
   accept: [['npc3_ferry', 'The ferry waits for you two.']], turn: [['npc3_ferry', 'That\u2019s it. Every name still there.'], ['npc3_ferry', 'Ferry pay. And a card a passenger left on board.']] };
 C2SQ.sq_c3_kid = { n: 'The Fox Charm', who: 'npc3_kid', at: [3780, 2560], foe: 'c3_acol', need: 2, item: 'charm', spot: [4150, 2620], zone: [4000, 2500], zn: 'Tide-Gate Breakwater',
   steps: ['Beat 2 Ash-Gray Acolytes on the breakwater', 'Find the fox charm by the breakwater rocks', 'Give the charm back to Ren'], rew: '1 Uncommon card + Bond XP', loc: 'Tide-Gate Breakwater \u00b7 the rocks',
-  offer: [['npc3_kid', 'The gray monks threw my fox charm off the breakwater.'], ['npc3_kid', 'Grandma says it keeps the boats safe. My dad\u2019s boat\u2019s still out.'], ['npc3_kid', 'They said foxes are a lie. They laughed.'], ['ryo', 'Foxes are real, kid. Watch.', { hype: 1, mood: 'neutral' }]],
+  offer: [['npc3_kid', 'The gray monks threw my fox charm off the breakwater.'], ['npc3_kid', 'Grandma says it keeps the boats safe. My dad\u2019s boat\u2019s still out.'], ['npc3_kid', 'They said the charm is a lie. They laughed.'], ['ryo', 'Some old stories are real, kid. Watch.', { hype: 1, mood: 'neutral' }]],
   accept: [['npc3_kid', 'I\u2019ll wait here. I\u2019m brave.']], turn: [['npc3_kid', 'My charm! It\u2019s warm!'], ['npc3_kid', 'Grandma said give the helpers this scroll. It\u2019s old. Really old.']] };
 var C3SQ_IDS = ['sq_c3_fish', 'sq_c3_net', 'sq_c3_ferry', 'sq_c3_kid'];
 SQ_PROP_SVG.icebox = '<svg viewBox="0 0 60 44" aria-hidden="true"><ellipse cx="30" cy="40" rx="24" ry="4" fill="rgba(0,0,0,.35)"/><g stroke="#1c1622" stroke-width="1.6" stroke-linejoin="round"><path d="M8 18 L44 18 L44 36 L8 36Z" fill="#e8eef4"/><path d="M8 18 L16 11 L52 11 L44 18Z" fill="#4f86c6"/><path d="M44 18 L52 11 L52 29 L44 36Z" fill="#b8c6d4"/><rect x="20" y="22" width="12" height="4" rx="2" fill="#4f86c6"/></g><path d="M14 30 h6 M24 30 h6" stroke="#9fd0ff" stroke-width="1.4"/></svg>';
@@ -31738,7 +31738,7 @@ var C3KET_SVG = '<svg viewBox="0 0 64 56" aria-hidden="true"><path d="M8 20 H56 
 function c3HerbDrop() { var r = Math.random(); return r < 0.45 ? 'kelp' : r < 0.85 ? 'bonito' : r < 0.9 ? 'pearl' : 'gauze'; }
 /* shops: Mio's Sailor Surplus + two pier fences (Skill Books stay scarce: one of each, gated by seals) */
 var C3SHOPS = {
-  shop_surplus: { n: 'Mio\u2019s Sailor Surplus', who: 'npc3_stall', at: null, loc: 'North Quay (in front of the net shed)', hi: 'Navy surplus, fresh off the boat. Fits a fox and a swordswoman.',
+  shop_surplus: { n: 'Mio\u2019s Sailor Surplus', who: 'npc3_stall', at: null, loc: 'North Quay (in front of the net shed)', hi: 'Navy surplus, fresh off the boat. Fits a brawler and a swordswoman.',
     items: [{ id: 'of_peacoat', k: 'outfit', of: 'peacoat', cost: 24, stock: 1 }, { id: 'of_oilskin', k: 'outfit', of: 'oilskin', cost: 34, stock: 1, unlock: function () { return c2Seals() >= 1; }, why: 'Clear one corner first' },
       { id: 's3_soda', k: 'soda', n: 'Ramune (cold box)', cost: 3, stock: 3, d: 'A soda: +5 Spirit on the map, full Spirit on a chug win.' }, { id: 's3_ging', k: 'herb', hb: 'ginger', n: 'Ginger Root', cost: 1, stock: 3, d: 'Pot ingredient: Ginger + Bonito = Ginger Dashi.' }] },
   fence_pier: { n: 'Pier Fence \u00b7 Kujira', who: 'npc3_fence', at: [1060, 2020], loc: 'Dock Road (by Pier 4)', hi: 'Kujira. Things fall off boats. I catch them.',
@@ -31793,7 +31793,7 @@ var C3SC = {
   lm_market: [['mb3_market', 'Students in my market? The auction\u2019s closed. Permanently.'], ['ryo', 'Your hand. That\u2019s a street mark on it.'], ['mb3_market', 'A crane took my grip. The Preceptor gave it back. Leave.']],
   lm_pier: [['mb3_pier', 'Pier 4 is a closed yard. Everything in it has a number.'], ['aoi', 'Old chalk on every manifest seal.'], ['mb3_pier', 'The Preceptor\u2019s freight. You\u2019re next: a box, a number, the sea.']],
   lm_dock: [['mb3_dock', 'Heh heh. Fresh meat down the bilge ladder.'], ['ryo', 'You sell the cure to the night shift.'], ['mb3_dock', 'Sell? I give it away. The Preceptor pays me per head.']],
-  again: { market: 'Back in my cold room? You\u2019ll keep longer on ice.', pier: 'Another number for the yard. Step up.', dock: 'Back down the ladder? The water\u2019s rising.', roof: 'Again, children of fox and blade. The tide always comes back.' },
+  again: { market: 'Back in my cold room? You\u2019ll keep longer on ice.', pier: 'Another number for the yard. Step up.', dock: 'Back down the ladder? The water\u2019s rising.', roof: 'Again, children of blade and flame. The tide always comes back.' },
   lm_market_out: [['mb3_market', 'My hand\u2026 it hurts again. Good. It\u2019s mine again.'], ['aoi', 'Then the seal\u2019s grip is breaking.']],
   lm_pier_out: [['mb3_pier', 'The manifests\u2026 all go to the Tide-Gate. Every crate.'], ['ryo', 'Then that\u2019s where we\u2019re going.', { hype: 1 }]],
   lm_dock_out: [['mb3_dock', 'Ugh\u2026 he\u2019ll drink me dry for this\u2026'], ['aoi', 'Not if we reach him first.']],
@@ -65539,9 +65539,9 @@ IZ_B.ok = true; }
   /* melody strings: one char per half beat; 1-8 = scale degree, '-' = rest. 16 chars per lyric line (two 4/4 bars). */
   var MAJ = [0, 2, 4, 5, 7, 9, 11, 12], MIN = [0, 2, 3, 5, 7, 8, 10, 12];
   var SONGS = [
-    { id: 'anthem', edge: 'anthem', n: 'Kitsune Anthem', jp: '\u72d0\u706b\u30a2\u30f3\u30bb\u30e0', genre: 'ANTHEM', col: '#ff5ac8', ic: '\u2605', bpm: 126, root: 60, sc: MAJ, beat: 'four',
+    { id: 'anthem', edge: 'anthem', n: 'Kitsune Anthem', jp: '\u30ad\u30c4\u30cd\u30fb\u30a2\u30f3\u30bb\u30e0', genre: 'ANTHEM', col: '#ff5ac8', ic: '\u2605', bpm: 126, root: 60, sc: MAJ, beat: 'four',
       sky: ['#2a1a6a', '#e0508a'], scene: 'city',
-      lines: [['Light the lamps on Chuo-dori', '1-3-5-5-6-5-3---'], ['Nine tails burning through the rain', '5-6-8-8-6-5-3-5-'], ['Every sign is calling our name', '6-6-5-3-5-6-8---'],
+      lines: [['Light the lamps on Chuo-dori', '1-3-5-5-6-5-3---'], ['Lanterns burning through the rain', '5-6-8-8-6-5-3-5-'], ['Every sign is calling our name', '6-6-5-3-5-6-8---'],
         ['Ember, never fade away', '8-8-6-5-6-5-3---'], ['Hands up, the whole street sings', '1-3-5-3-5-6-5---'], ['Kitsune! We run the night!', '5-6-8---8-6-8---']] },
     { id: 'ballad', edge: 'ballad', n: 'Rain on Chuo-dori', jp: '\u4e2d\u592e\u901a\u308a\u306e\u96e8', genre: 'BALLAD', col: '#5ad8ff', ic: '\u2614', bpm: 80, root: 57, sc: MIN, beat: 'soft',
       sky: ['#0e1a3a', '#5a6aa0'], scene: 'rain',
@@ -65550,10 +65550,10 @@ IZ_B.ok = true; }
       sky: ['#3a0a0a', '#e05a1a'], scene: 'alley',
       lines: [['Collar up! Shoes untied!', '1-1-3-1-5-5-3---'], ['Teacher says we\u2019re trouble!', '1-1-3-1-6-5-3---'], ['Back alley, hold the line!', '5-5-6-5-3-3-1---'], ['Never sell a friend out!', '5-5-6-8-6-5-3---'],
         ['Gakuran in the neon!', '1-1-3-1-5-5-3---'], ['Fists up, heads high!', '1-1-3-1-6-5-3---'], ['One more round, one more round!', '5-5-6-5-5-5-6-5-'], ['Honor! Honor! Yeah!', '8---8---6-8-----']] },
-    { id: 'duet', edge: 'duet', n: 'Two Foxes', jp: '\u4e8c\u5339\u306e\u72d0', genre: 'DUET', col: '#7aff9a', ic: '\u2665', bpm: 108, root: 62, sc: MAJ, beat: 'four', duet: 1,
+    { id: 'duet', edge: 'duet', n: 'One Road', jp: '\u4e00\u672c\u9053', genre: 'DUET', col: '#7aff9a', ic: '\u2665', bpm: 108, root: 62, sc: MAJ, beat: 'four', duet: 1,
       sky: ['#1a2a4a', '#f0a060'], scene: 'dawn',
       lines: [['You walk too fast', '3-5-5-6-5-------', 'ryo'], ['You walk too slow', '3-5-5-3-2-------', 'aoi'], ['Same street, same rain', '5-6-8-6-5-------', 'ryo'], ['Same lights below', '5-6-5-3-2-------', 'aoi'],
-        ['Two foxes, one road', '1-3-5-6-8-6-5---', 'both'], ['Home before the dawn', '5-6-8-6-5-3-1---', 'both']] }
+        ['Two of us, one road', '1-3-5-6-8-6-5---', 'both'], ['Home before the dawn', '5-6-8-6-5-3-1---', 'both']] }
   ];
   var EDGE = {
     anthem: { n: 'Anthem', d: '+10 Spirit at the bell of your next fight' },
@@ -66402,8 +66402,8 @@ IZ_B.ok = true; }
   var PI = Math.PI;
   /* ---------- the cast ---------- */
   var CH = {
-    ryo: { n: 'KAZE TENMA', full: 'Hero of \u201cFox Spirit Kaze\u201d', hp: 100, spd: 92, w: 1, skin: '#e8b890', hair: '#14101a', top: '#e8dcc8', top2: '#a01e24', shirt: '#1a1a22', pants: '#2a1820', shoe: '#2a1a12', trim: '#c82028', arm: '#e8b890', style: 'openjack', hd: 'tallspike', aura: '255,120,40',
-      mv: { p: ['Jab', 4], k: ['Roundhouse', 9], sp: ['Kitsune Ascent', 11, 'ascent'], spf: ['Fox Fire', 8, 'proj'], su: ['Nine-Tail Barrage', 30, 'fox'] }, role: 'ALL-ROUNDER', sty: { seq: 'ppk', pP: 'p', kP: 'k' }, stage: 'roof', where: 'School roof \u00b7 after class' },
+    ryo: { n: 'KAZE TENMA', full: 'Hero of \u201cWind Spirit Kaze\u201d', hp: 100, spd: 92, w: 1, skin: '#e8b890', hair: '#14101a', top: '#e8dcc8', top2: '#a01e24', shirt: '#1a1a22', pants: '#2a1820', shoe: '#2a1a12', trim: '#c82028', arm: '#e8b890', style: 'openjack', hd: 'tallspike', aura: '255,120,40',
+      mv: { p: ['Jab', 4], k: ['Roundhouse', 9], sp: ['Kitsune Ascent', 11, 'ascent'], spf: ['Gale Fire', 8, 'proj'], su: ['Tempest Barrage', 30, 'fox'] }, role: 'ALL-ROUNDER', sty: { seq: 'ppk', pP: 'p', kP: 'k' }, stage: 'roof', where: 'School roof \u00b7 after class' },
     aoi: { n: 'BLUE LOTUS', full: 'Star of \u201cShrine Maiden Blitz\u201d', hp: 95, spd: 100, w: 0.9, slim: 0.95, skin: '#f0c8a8', hair: '#121018', top: '#1e1e28', top2: '#2a2a36', shirt: '#1e1e28', pants: '#1a1c2a', shoe: '#2a2a34', trim: '#3a8ae8', wrap: '#c8d4e8', shin: '#c8d4e8', waist: 0.8, style: 'ninja', hd: 'ninja', aura: '120,220,255',
       mv: { p: ['Palm', 4], k: ['High Kick', 8], sp: ['Lotus Flip', 10, 'flip'], spf: ['Ofuda Toss', 7, 'proj'], spu: ['Crescent Kick', 10, 'rise'], su: ['Kagura Storm', 28, 'storm'] }, role: 'FAST COMBOS', sty: { seq: 'pppk', pP: 'p_palm', kP: 'k_high', pS: 0.85, kS: 0.9, nr: 0.85 }, stage: 'shrine', where: 'Fox shrine steps' },
     goda: { n: 'IRONCLAD', full: 'Heavy of \u201cSteel Shogun 3\u201d', hp: 118, spd: 68, w: 1.35, dw: 1.1, skin: '#e0b088', hair: '#14101a', top: '#66707e', top2: '#98a2b0', shirt: '#2a2a30', pants: '#56606c', shoe: '#2a2e36', trim: '#5ad8ff', arm: '#8e98a6', arm2: '#4e5662', fist: '#b8c2ce', mech: 1, pad: 0.9, padCol: '#a8b2be', waist: 0.7, style: 'cyborg', hd: 'visor', aura: '255,160,90',
@@ -66433,7 +66433,7 @@ IZ_B.ok = true; }
    * iv special invuln (s), iw Iai window (s), rc normals reach (px), sp walk speed, hp max HP, ch extra chain taps, po less hitstun / push taken.
    * Fighters at the same star level stay even (tools/hhsp/sim_specials.js MODE=matrix). Hookup: C.hh.pst / C.hh.est = star level (1-10). */
   var P0 = { dm: 0, sd: 0, ud: 0, mg: 0, ah: 0, iv: 0, iw: 0, rc: 0, sp: 0, hp: 0, ch: 0, po: 0 };
-  function T6(id) { var N = { ryo: ['Tailwind', 'Fox Fire+', 'Steady', 'Spirit Flow', 'Hero\u2019s Edge'], aoi: ['Quick Feet', 'Ofuda+', 'Focus', 'Steady', 'Blossom'], masa: ['Wanderer', 'Calm', 'Long Reach', 'Edge+', 'Ronin\u2019s Path'],
+  function T6(id) { var N = { ryo: ['Tailwind', 'Gale Fire+', 'Steady', 'Spirit Flow', 'Hero\u2019s Edge'], aoi: ['Quick Feet', 'Ofuda+', 'Focus', 'Steady', 'Blossom'], masa: ['Wanderer', 'Calm', 'Long Reach', 'Edge+', 'Ronin\u2019s Path'],
       nails: ['Footwork', 'Heel+', 'Grit', 'Flow', 'Final Point'], goda: ['Servo', 'Quake', 'Hull', 'Reactor', 'Overdrive'], jin: ['Light Step', 'Flurry+', 'Breath', 'Steady', 'Dragon\u2019s Edge'] }[id];
     var M = { ryo: [{ sp: 0.03 }, { sd: 0.06 }, { hp: 0.03 }, { mg: 0.06 }, { dm: 0.04 }], aoi: [{ sp: 0.03 }, { sd: 0.06 }, { mg: 0.06 }, { hp: 0.03 }, { dm: 0.04 }], masa: [{ hp: 0.03 }, { mg: 0.06 }, { rc: 3 }, { sd: 0.06 }, { dm: 0.04 }],
       nails: [{ sp: 0.03 }, { sd: 0.06 }, { hp: 0.03 }, { mg: 0.06 }, { dm: 0.04 }], goda: [{ sp: 0.03 }, { sd: 0.06 }, { hp: 0.03 }, { mg: 0.06 }, { dm: 0.04 }], jin: [{ sp: 0.03 }, { sd: 0.06 }, { mg: 0.06 }, { hp: 0.03 }, { dm: 0.04 }] }[id];
@@ -66442,7 +66442,7 @@ IZ_B.ok = true; }
     return { dm: 'Punches & kicks +' + pc + ' damage', sd: 'Specials +' + pc + ' damage', ud: 'Super +' + pc + ' damage', mg: 'Super bar fills ' + pc + ' faster', ah: 'Special shrugs off ' + v + ' more hit' + (v > 1 ? 's' : ''),
       iv: 'Special untouchable ' + Math.round(v * 1000) + ' ms longer', iw: 'Counter window ' + Math.round(v * 1000) + ' ms longer', rc: 'Punches & kicks reach +' + v, sp: 'Walk ' + pc + ' faster', hp: 'Max HP +' + pc, ch: 'Combo +' + v + ' tap' + (v > 1 ? 's' : ''), po: 'Flinches ' + pc + ' less' }[k]; }
   var PK2 = { /* stars 2-5: [name, mods] (full steps) */
-    ryo: [['Fox Spirit', { mg: 0.12 }], ['Ascent Guard', { iv: 0.08 }], ['Kaze Combo', { dm: 0.08 }], ['Nine Tails', { ud: 0.12 }]],
+    ryo: [['Wind Spirit', { mg: 0.12 }], ['Ascent Guard', { iv: 0.08 }], ['Kaze Combo', { dm: 0.08 }], ['Tempest', { ud: 0.12 }]],
     aoi: [['Petal Chain', { ch: 1 }], ['Lotus Veil', { iv: 0.08 }], ['Lotus Bloom', { dm: 0.08 }], ['Kagura', { ud: 0.12 }]],
     masa: [['Long Draw', { rc: 6 }], ['Patient Blade', { iw: 0.12 }], ['Iai Edge', { sd: 0.12 }], ['Shutter', { ud: 0.12 }]],
     nails: [['Needle Point', { rc: 6 }], ['Crimson Veil', { ah: 1 }], ['Duelist', { dm: 0.08 }], ['Honor', { ud: 0.12 }]],
@@ -67636,7 +67636,7 @@ IZ_B.ok = true; }
       { n: '3-1 Bamboo Steps', sub: 'World 3 \u00b7 shrine hill', w: 'shrine', len: 190, seed: 59, diff: 4 },
       { n: '3-2 The Fox Shrine', sub: 'World 3 \u00b7 final level', w: 'shrine', len: 210, seed: 67, diff: 5 }
     ];
-    var G = { score: 0, stage: 0, stages: LV, stageWord: 'LEVEL', how: ['You are Ember, a fox-fire spirit', 'Run right and reach the torii gate', '\u25c0 \u25b6 to run \u00b7 JUMP (hold = higher)', 'FLAME shoots a fireball', 'Stomp crows and tanuki from above', 'Collect lanterns: 50 = extra life', 'Mid-level torii = checkpoint'],
+    var G = { score: 0, stage: 0, stages: LV, stageWord: 'LEVEL', how: ['You are Ember, a fire spirit', 'Run right and reach the torii gate', '\u25c0 \u25b6 to run \u00b7 JUMP (hold = higher)', 'FLAME shoots a fireball', 'Stomp crows and tanuki from above', 'Collect lanterns: 50 = extra life', 'Mid-level torii = checkpoint'],
       panel: { btns: [{ k: 'l', x: 58, y: 722, r: 36, l: '\u25c0', c: '#ffd860', fs: 24, slide: 1 }, { k: 'r', x: 142, y: 722, r: 36, l: '\u25b6', c: '#ffd860', fs: 24, slide: 1 }, { k: 'fire', x: 252, y: 750, r: 30, l: 'FLAME', c: '#ff6a3a', fs: 11 }, { k: 'jump', x: 328, y: 704, r: 38, l: 'JUMP', c: '#7fe8ff', fs: 14 }] } };
     G.endLine = 'Ember reached the Fox Shrine. The lanterns are lit.';
     var map, ents, lan, px, py, vx, vy, onG, face, lives, lanN, camX, timeL, fx, inv, fb, fireCd, cpX, deadT, L, bgA, bgB, jumpHeld, coyote, goalX, cpTX, petals;
@@ -67780,7 +67780,7 @@ IZ_B.ok = true; }
         for (var i = 0; i < 40; i++) { q.fillStyle = 'rgba(255,255,255,.5)'; q.fillRect((i * 83) % SW, (i * 41) % 200, 2, 2); }
         for (var c = 0; c < 16; c++) { var h = 360 + ((c * 7) % 3) * 24 - (c > 10 ? 40 : 0); if (c === 5 || c === 6) continue; q.fillStyle = '#3a2a4a'; q.fillRect(c * 24, h, 24, SH - h); q.fillStyle = '#6a4a7a'; q.fillRect(c * 24, h, 24, 6); }
         otxt(q, '\u706b\u306e\u7c89\u30e9\u30f3', SW / 2, 56, 22, '#ffd860'); otxt(q, 'EMBER', SW / 2, 104, 52, '#fff', 'center', '#ff6a1a'); otxt(q, 'RUN', SW / 2, 158, 52, '#ffd860');
-        txt(q, 'A SIDE-SCROLLING PLATFORMER', SW / 2, 198, 12, '#fff'); txt(q, 'Run and jump Ember the fox-fire spirit', SW / 2, 220, 11, '#ffe0b0', 'center', 700); txt(q, 'across 3 worlds to the Fox Shrine gate', SW / 2, 238, 11, '#ffe0b0', 'center', 700); });
+        txt(q, 'A SIDE-SCROLLING PLATFORMER', SW / 2, 198, 12, '#fff'); txt(q, 'Run and jump Ember the fire spirit', SW / 2, 220, 11, '#ffe0b0', 'center', 700); txt(q, 'across 3 worlds to the Fox Shrine gate', SW / 2, 238, 11, '#ffe0b0', 'center', 700); });
       K.blit(g, TT, 0, 0);
       var k = (t * 0.35) % 1, x = 20 + k * 320, y = 360 - (x > 120 && x < 168 ? Math.sin((x - 120) / 48 * Math.PI) * 60 + 0 : 0) - (x > 264 ? 0 : 0);
       var save = vx; vx = 100; onG = true; ember(g, x, y + (x > 264 ? 0 : 0), t, 1); vx = save; torii(g, 330, 336, 0.9, true);
