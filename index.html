@@ -36060,7 +36060,7 @@ function v640ReadyDraw(id) {
   f.style.left = Math.max(84, Math.min(innerWidth - 84, x)) + 'px';
   f.style.top = y + 'px';
   document.body.appendChild(f);
-  try { if (AU && AU.play) AU.play((window.ASSETS && ASSETS.snd && ASSETS.snd.katana_unsheathe) ? 'katana_unsheathe' : 'quest_ready', { gain: 0.9 }); } catch (e) {}
+  try { if (AU && AU.play) AU.play((window.ASSETS && ASSETS.snd && ASSETS.snd.katana_unsheathe != null) ? 'katana_unsheathe' : 'quest_ready', { gain: 0.9 }); } catch (e) {}
   ev('world:quest:ready:' + id);
   return true;
 }
@@ -44975,7 +44975,7 @@ IMG.aoi_lie = 'data:image/webp;base64,UklGRlpdAABXRUJQVlA4TE5dAAAvn8IfEHUGJEly40
     /* v6.5.63-qsnd: never fall back to quest_ready / roundwin (the turn-in /
        QUEST COMPLETE jingles). If the katana marker asset is not playable, stay quiet. */
     try {
-      if (!(root.ASSETS && ASSETS.snd && ASSETS.snd.katana_unsheathe)) return;
+      if (!(root.ASSETS && ASSETS.snd && ASSETS.snd.katana_unsheathe != null)) return; /* aoi-sfx: != null, the loader blanks a decoded data URI to '' */
       if (typeof AU === 'undefined' || typeof AU.play !== 'function') return;
       AU.play('katana_unsheathe', { gain: gain });
     } catch (eA) {}
