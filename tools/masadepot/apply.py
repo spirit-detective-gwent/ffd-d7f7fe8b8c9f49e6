@@ -79,3 +79,18 @@ else:
     i = s.index(anc) + len(anc); s = s[:i] + blk + s[i:]
 open(IDX, 'w', encoding='utf-8').write(s)
 print('dsp in')
+
+# the battle-closure shim for FFF_DSP: the source check before the wisp / seal smoke, and the plain wisp exported for the map
+s = open(IDX, encoding='utf-8').read()
+shim = ("/* DSP_UI_BEGIN */ (function () { var sw = spiritWisp, ss = sealSmoke, U = root.FFF_UI;\n"
+  "  spiritWisp = function (r, big, tag) { if (U.dspSrc && U.dspSrc(ST)) { ev('wisp:skip:src'); return null; } return sw.apply(this, arguments); };\n"
+  "  sealSmoke = function (side) { if (U.dspSrc && U.dspSrc(ST)) { ev('c2:seal:smoke:skip:src'); return; } return ss.apply(this, arguments); };\n"
+  "  U.wisp = function (r, big, tag) { return sw(r, big, tag); }; })(); /* DSP_UI_END */\n")
+if '/* DSP_UI_BEGIN */' in s:
+    b = s.index('/* DSP_UI_BEGIN */'); e = s.index('/* DSP_UI_END */\n') + len('/* DSP_UI_END */\n'); s = s[:b] + shim + s[e:]
+else:
+    anc = '\nroot.FFF_UI = { holdShow: holdShow,'
+    if s.count(anc) != 1: sys.exit('dsp ui anchor')
+    i = s.index('\n', s.index(anc) + 1) + 1; s = s[:i] + shim + s[i:]
+open(IDX, 'w', encoding='utf-8').write(s)
+print('dsp ui in')

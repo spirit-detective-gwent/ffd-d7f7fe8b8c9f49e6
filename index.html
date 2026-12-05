@@ -15852,6 +15852,10 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
 })();
 /*BOSSSPEC_END*/
 root.FFF_UI = { holdShow: holdShow, holdHide: holdHide, titleBed: titleBed, mullPick: mullPick, mullUnmark: mullUnmark, mullUndo: mullUndo, padPick: padPick, playCommit: playCommit, sigPick: sigPick, discAsk: discAsk, discClear: discClear, freeSwap: freeSwap, clogOpen: function (on) { clogOpen(on); }, padLabel: padLabel, padSeen: padSeen, pcScaleSync: pcScaleSync, pcArenaSync: pcArenaSync, comfortSync: comfortSync, txtSizeSync: txtSizeSync, TSZ: TSZ, TSZL: TSZL, comboKey: comboKey, playGuard: playGuard, hitKey: hitKey, hurtOf: hurtOf, cardEl: cardEl, startMatch: startMatch, armLeaveGuard: armLeaveGuard, midFightLeaveOk: midFightLeaveOk, battleStartCue: battleStartCue, show: show, unlock: unlock, ST: ST, ev: ev, flash: flash, renderSet: renderSet, render: render, finishSlow: finishSlow, recoil: recoil, endMatch: endMatch };
+/* DSP_UI_BEGIN */ (function () { var sw = spiritWisp, ss = sealSmoke, U = root.FFF_UI;
+  spiritWisp = function (r, big, tag) { if (U.dspSrc && U.dspSrc(ST)) { ev('wisp:skip:src'); return null; } return sw.apply(this, arguments); };
+  sealSmoke = function (side) { if (U.dspSrc && U.dspSrc(ST)) { ev('c2:seal:smoke:skip:src'); return; } return ss.apply(this, arguments); };
+  U.wisp = function (r, big, tag) { return sw(r, big, tag); }; })(); /* DSP_UI_END */
 /* v4.25 step 1: hooks for the double-move PREVIEW page only (src/dbl.js, build.js --preview); nothing in the game calls them.
  * hit(n, kind) is the signature board hit (boardHit above) for one blow of a double: the foe's hurt sound, the damage number,
  * the HP bar, the recoil, sparks and the shake, on the frame it is called from. */
@@ -78227,11 +78231,12 @@ function glintFrame() { /* per frame, from tagsFrame: array reads and a few mult
   var SRC = { enforcer: 1, hb_enf: 1, hb_guard: 1, hb_guard2: 1, c2_boss: 1 };
   function srcId(id) { id = String(id || ''); return !!(SRC[id] || SRC[id.replace(/g$/, '')]); }
   D.srcId = srcId;
-  function srcFight() { try { if (srcId(ST.foe)) return true; var st = ST.story, c = st && st.ctx; if (c && (c.c2ban || c.enfDoom || c.hbF)) return true;
+  /* spiritWisp / sealSmoke live in the battle closure: apply.py adds a tiny DSP_UI shim there that asks FFF_UI.dspSrc first
+   * and exports the untouched wisp as FFF_UI.wisp for the map */
+  function srcFight(ST) { try { if (!ST) return false; if (srcId(ST.foe)) return true; var st = ST.story, c = st && st.ctx; if (c && (c.c2ban || c.enfDoom || c.hbF)) return true;
       return !!(st && st.foes && st.foes.length && st.foes.every(srcId)); } catch (e) { return false; } }
-  var sw0 = typeof spiritWisp === 'function' ? spiritWisp : null, onMap = 0;
-  if (sw0) spiritWisp = function (r, big, tag) { if (!onMap && srcFight()) { try { ev('wisp:skip:src'); } catch (e) {} return null; } return sw0.apply(this, arguments); };
-  if (typeof sealSmoke === 'function') { var ss0 = sealSmoke; sealSmoke = function (side) { if (srcFight()) { try { ev('c2:seal:smoke:skip:src'); } catch (e) {} return; } return ss0.apply(this, arguments); }; }
+  if (root.FFF_UI) root.FFF_UI.dspSrc = srcFight;
+  var sw0 = function (r, big, tag) { return root.FFF_UI && root.FFF_UI.wisp ? root.FFF_UI.wisp(r, big, tag) : null; };
 
   /* ---------- 2) the wisp on the map, over the beaten boss ---------- */
   function bossEl(ids) { var q = null;
@@ -78243,9 +78248,9 @@ function glintFrame() { /* per frame, from tagsFrame: array reads and a few mult
         if (r && r.width && r.bottom > 0 && r.top < innerHeight) { cx = r.left + r.width / 2; by = r.bottom; }
         else if (W.ryo && W.ryo.el) { var q = W.ryo.el.getBoundingClientRect(); cx = q.left + q.width / 2 + 60; by = q.bottom; } else return;
         var R = { left: cx - 48, width: 96, height: 170, top: by - 170, bottom: by };
-        onMap = 1; var cv = sw0 ? sw0(R, true, 'map:' + key) : null; onMap = 0;
+        var cv = sw0(R, true, 'map:' + key);
         if (cv) { document.body.appendChild(cv); cv.style.zIndex = 60; }
-        ev('world:dsp:wisp:' + key + ':' + (el ? 1 : 0)); } catch (e) { onMap = 0; ev('world:dsp:err:wisp:' + (e && e.message)); } }, 60); }
+        ev('world:dsp:wisp:' + key + ':' + (el ? 1 : 0)); } catch (e) { ev('world:dsp:err:wisp:' + (e && e.message)); } }, 60); }
   D.mapWisp = mapWisp;
 
   /* ---------- the four bosses: a regular guy again, and the man with the deal ---------- */
