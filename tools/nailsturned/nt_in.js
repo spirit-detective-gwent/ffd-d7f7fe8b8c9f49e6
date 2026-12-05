@@ -37,7 +37,7 @@
   var CW = function (who, x, y, wall) { return { who: who, x: x, y: y, wall: wall }; };
   var SHOPS_IN = {
     udon: { act: 'nq_udon_order', keeper: 'nq_udon', who: 'Oda-san', street: ['udon'], kind: 'nq', cust: [CW('nq_sada', 130, 760, 'W'), CW('nq_kaji', 1150, 640, 'E')] },
-    motors: { act: 'nq_motors_shop', keeper: 'nq_mech', who: 'Mechanic', street: ['udon'], kind: 'gen', gid: 'nq_motors', cust: [CW('nq_drug', 130, 640, 'W')] },
+    motors: { act: 'nq_motors_shop', keeper: 'nq_mech', who: 'Mechanic', street: ['udon'], kind: 'gen', gid: 'nq_motors', cust: [CW('nq_drug', 1150, 720, 'E')] },
     waga: { act: 's2_waga_order', keeper: 'nq_chiyo', who: 'Chiyo', street: ['waga'], kind: 's2m', sid: 's2_chiyo', cust: [CW('nq_books', 130, 640, 'W'), CW('nq_mori', 1150, 560, 'E')] },
     mshop: { act: 's2_hase_shop', keeper: 'nq_hase', who: 'Hase', street: ['tk_mi', 'tk_br'], kind: 's2m', sid: 's2_hase', cust: [CW('nq_dagashi', 1150, 680, 'E')] },
     ramen: { act: 'j6_ramen_order', keeper: 'j6_tetsuo', who: 'Tetsuo', street: ['tk_ch'], kind: 's2m', sid: 'j6_ramen', cust: [CW('nq_nao', 130, 640, 'W'), CW('nq_kaji', 1150, 660, 'E')] },
@@ -103,13 +103,41 @@
     var e = s.el.querySelector('.nteye'); if (e) e.style.top = (NT.EYE || 14.5) + '%'; s.el.classList.toggle('nton', !!stare); return true; }
   function findWho(id) { var r = null; (W.ints || []).forEach(function (s) { if (!r && alive(s) && s.el && (s.el.dataset.who === id || s.el.dataset.npc === id)) r = s; }); return r; }
   function inClear(kill2) { var I = NT.IN; if (I.keeper) undress(I.keeper); I.cust.forEach(function (s) { if (!alive(s)) return; if (s.ntAdded) { if (kill2) kill(s); else undress(s); } else undress(s); }); NT.IN = { k: null, keeper: null, cust: [], tries: 0 }; }
+  /* wall spots computed from the room's own footprints (Erik t1389u): flush against a BARE side-wall stretch, feet on the floor,
+   * the sprite box clear of every prop footprint (D.block), every spot rect (exit / interactions), the door / entry point and the other customer.
+   * The hand-picked y is only a preference; x always hugs the wall of the floor rect. */
+  var NT_SW = 84, NT_SH = 100, NT_PAD = 10;
+  function rhit(a, b) { return a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]; }
+  function cbox(x, y, wall) { /* the drawn sprite incl. the wall lean (sq) */ var l = wall === 'W' ? x - NT_SW / 2 - 8 : x - NT_SW / 2, r = wall === 'W' ? x + NT_SW / 2 : x + NT_SW / 2 + 8; return [l, y - NT_SH, r, y + 4]; }
+  NT.cbox = cbox;
+  function solidAt(D, x, y) { try { var G = D.G, c = D.cell || 15; if (!G || !G.g) return false; var gx = Math.floor(x / c), gy = Math.floor(y / c); return !!G.g[gy * G.gw + gx]; } catch (e) { return false; } }
+  function spotFor(k, c, taken) {
+    var D = null; try { D = INT[C2R[k]]; } catch (e) {} if (!D || !D.open) return { x: c.x, y: c.y, ok: 0 };
+    var fl = D.open.filter(function (r) { return c.y >= r[1] && c.y <= r[3]; })[0] || D.open[0];
+    var x = c.wall === 'W' ? fl[0] + NT_SW / 2 + 10 : fl[2] - NT_SW / 2 - 10;
+    var bad = (D.block || []).map(function (r) { return [r[0] - NT_PAD, r[1] - NT_PAD, r[2] + NT_PAD, r[3] + NT_PAD]; });
+    (D.spots || []).forEach(function (s) { var r = s.r; if (!r) return; var p = s.id === 'exit' ? 70 : 24; bad.push([r[0] - p, r[1] - p, r[2] + p, r[3] + p]); if (s.at) bad.push([s.at[0] - 40, s.at[1] - 40, s.at[0] + 40, s.at[1] + 40]); });
+    (D.open || []).forEach(function (r) { if (r !== fl) bad.push([r[0] - 60, r[1] - 60, r[2] + 60, r[3] + 60]); }); /* the doorway strip */
+    if (D['in']) bad.push([D['in'][0] - 140, D['in'][1] - 140, D['in'][0] + 140, D['in'][1] + 140]);
+    (taken || []).forEach(function (t) { bad.push([t.x - 70, t.y - 130, t.x + 70, t.y + 130]); });
+    var best = null;
+    for (var y = fl[1] + NT_SH + 20; y <= fl[3] - 24; y += 10) {
+      var b = cbox(x, y, c.wall); if (b[0] < fl[0] - 12 || b[2] > fl[2] + 12) continue;
+      if (bad.some(function (r) { return rhit(b, r); })) continue;
+      var ix = c.wall === 'W' ? x + 40 : x - 40; if (solidAt(D, x, y - 4) || solidAt(D, ix, y - 4)) continue; /* feet on floor, walkable next to them */
+      var d = Math.abs(y - c.y); if (!best || d < best.d) best = { x: x, y: y, d: d };
+    }
+    return best ? { x: best.x, y: best.y, ok: 1 } : null;
+  }
+  NT.spotFor = spotFor;
   function inBuild(k) { var d = SHOPS_IN[k], I = NT.IN; if (!d) return;
     var kp = findWho(d.keeper); if (!kp) { I.tries++; return; }
     I.k = k; I.keeper = kp; dressIn(kp, true); I.cust = I.cust || [];
     (d.turn || []).forEach(function (id) { var s = findWho(id); if (s && !immune(s) && I.cust.indexOf(s) < 0 && dressIn(s, false)) { s.ntCust = 1; I.cust.push(s); } });
     var have = I.cust.length;
     (d.cust || []).forEach(function (c, i) { if (have >= 2 || immune({ el: { dataset: { who: c.who } } })) return; if (I.cust.some(function (s) { return s.ntSlot === i; })) return;
-      var s = c2Npc(c.who, c.x, c.y, wallFa(c.wall)); if (!s) return; s.el.dataset.npc = c.who; s.ntAdded = 1; s.ntCust = 1; s.ntSlot = i; s.el.classList.add('ntnpc'); dress(s, { wall: c.wall }); s.ntIn = 1; I.cust.push(s); have++; });
+      var sp = spotFor(k, c, I.cust.filter(function (q) { return q.ntCust; })); if (!sp) return; /* no clear wall stretch: skip, never on a prop */
+      var s = c2Npc(c.who, sp.x, sp.y, wallFa(c.wall)); if (!s) return; s.el.dataset.npc = c.who; s.ntAdded = 1; s.ntCust = 1; s.ntSlot = i; s.el.classList.add('ntnpc'); dress(s, { wall: c.wall }); s.ntIn = 1; I.cust.push(s); have++; });
     ev('world:nt:in:built:' + k + ':' + I.cust.length); }
   function inTick() { var k = room(), d = SHOPS_IN[k], I = NT.IN;
     if (k !== NT.inLast) { NT.inLast = k; if (k) delete NT.fail[k]; if (I.k && I.k !== k) { inClear(false); I = NT.IN; } I.tries = 0; }
