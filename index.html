@@ -1984,6 +1984,18 @@ svg.opntrail.st polyline.sa{--d:-8px}svg.opntrail.st polyline.sb{--d:8px}svg.opn
 .raidwisp{position:absolute;width:80px;height:150px;border-radius:50%;background:radial-gradient(ellipse at 50% 70%,rgba(185,100,255,.8),rgba(185,100,255,0) 70%);filter:blur(4px);animation:raidw 1.1s ease-in-out infinite alternate;pointer-events:none}
 @keyframes raidw{from{transform:scale(.7) translateY(10px);opacity:.6}to{transform:scale(1.15) translateY(-14px);opacity:1}}
 .wsp.gkfeed{filter:saturate(.55) brightness(.8)}.wsp .gkw{position:absolute;left:28%;top:-6%;width:44%;height:52%;border-radius:50%;background:radial-gradient(ellipse at 50% 100%,rgba(190,100,255,.95),rgba(190,100,255,0) 68%);filter:blur(2px);animation:gkw 2.6s ease-in infinite;pointer-events:none}.wsp.gkthree .gkw{animation-duration:1.8s}
+/*GKR2SHOW_CSS_BEGIN*/
+.wsp.gkr2b{pointer-events:none;background-repeat:no-repeat;filter:grayscale(.9) brightness(.78) contrast(.95)}.wsp.gkr2b.dead{filter:grayscale(.97) brightness(.55)}
+.wsp.gkfeed.gkr2tug{filter:grayscale(.2) brightness(1.2) drop-shadow(0 0 5px rgba(190,110,255,.95));animation:gkr2tug .1s linear 6}@keyframes gkr2tug{0%,100%{translate:0 0}25%{translate:-1.8px -1px}75%{translate:1.8px 0}}
+.gkr2sp{position:absolute;left:0;top:0;width:44px;height:58px;margin:-29px 0 0 -22px;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 60 80%27%3E%3Cdefs%3E%3CradialGradient id=%27g%27 cx=%2750%25%27 cy=%2762%25%27 r=%2755%25%27%3E%3Cstop offset=%270%27 stop-color=%27%23fff%27/%3E%3Cstop offset=%27.45%27 stop-color=%27%23e4c8ff%27/%3E%3Cstop offset=%271%27 stop-color=%27%238a3cff%27/%3E%3C/radialGradient%3E%3Cfilter id=%27b%27 x=%27-50%25%27 y=%27-50%25%27 width=%27200%25%27 height=%27200%25%27%3E%3CfeGaussianBlur stdDeviation=%275%27/%3E%3C/filter%3E%3C/defs%3E%3Cpath d=%27M30 4C36 22 50 34 50 52C50 66 41 74 30 74C19 74 10 66 10 52C10 42 16 36 20 28C22 34 24 36 27 38C25 26 26 14 30 4Z%27 fill=%27%23a259ff%27 filter=%27url%28%23b%29%27/%3E%3Cpath d=%27M30 4C36 22 50 34 50 52C50 66 41 74 30 74C19 74 10 66 10 52C10 42 16 36 20 28C22 34 24 36 27 38C25 26 26 14 30 4Z%27 fill=%27url%28%23g%29%27 stroke=%27%23f6ecff%27 stroke-opacity=%27.85%27 stroke-width=%271.2%27/%3E%3Cellipse cx=%2723%27 cy=%2755%27 rx=%273%27 ry=%274.6%27 fill=%27%232a0c4d%27/%3E%3Cellipse cx=%2737%27 cy=%2755%27 rx=%273%27 ry=%274.6%27 fill=%27%232a0c4d%27/%3E%3C/svg%3E") center/100% 100% no-repeat;pointer-events:none;will-change:transform,opacity}
+.gkr2spark,.gkr2glow{position:absolute;left:0;top:0;pointer-events:none;border-radius:50%;will-change:transform,opacity}.gkr2spark{width:70px;height:70px;margin:-35px 0 0 -35px;background:radial-gradient(circle,#fff,rgba(200,140,255,.7) 40%,rgba(130,50,255,0) 70%)}
+.gkr2glow{width:240px;height:240px;margin:-120px 0 0 -120px;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(190,110,255,.6) 35%,rgba(120,40,255,0) 70%)}
+.gkr2beam{position:absolute;left:0;top:0;width:34px;height:560px;margin-left:-17px;transform-origin:50% 100%;pointer-events:none;background:linear-gradient(to top,rgba(255,255,255,.95),rgba(214,160,255,.7) 30%,rgba(140,60,255,0));will-change:transform,opacity}
+.gkr2ring{position:absolute;left:0;top:0;width:120px;height:56px;margin:-28px 0 0 -60px;border-radius:50%;border:4px solid rgba(220,160,255,.95);box-shadow:0 0 14px 4px rgba(150,70,255,.8),inset 0 0 12px rgba(180,100,255,.7);pointer-events:none;will-change:transform,opacity}
+#gkr2V{position:fixed;inset:0;pointer-events:none;z-index:29;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse 52% 36% at 50% 52%,rgba(0,0,0,0) 0,rgba(24,6,48,.28) 58%,rgba(10,2,26,.78) 100%)}#gkr2V.on{opacity:1}
+#gkr2F{position:fixed;inset:0;pointer-events:none;z-index:31;opacity:0;background:radial-gradient(circle at 50% 52%,#fff,rgba(222,180,255,.92) 42%,rgba(120,40,220,.75))}
+#gkr2T{position:fixed;inset:0;z-index:70;background:transparent;touch-action:manipulation}#gkr2T i{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);padding:5px 12px;border-radius:14px;font:600 12px/1 system-ui,sans-serif;font-style:normal;color:#eadcff;background:rgba(16,6,32,.62);border:1px solid rgba(190,140,255,.5);opacity:0;transition:opacity .5s}#gkr2T.on i{opacity:.9}
+/*GKR2SHOW_CSS_END*/
 @keyframes gkw{from{transform:translateY(8px) scale(.6);opacity:.85}to{transform:translateY(-54px) scale(1.25);opacity:0}}
 #game.opngray #fE{filter:saturate(.55) drop-shadow(0 0 7px rgba(170,170,190,.7))}
 
@@ -19236,7 +19248,7 @@ function settle(win, st) {
         essAdd(first ? LD.boss : LD.bossRepeat, 'gouki');
         SAVE.seal = (SAVE.seal | 0) + 1; res.seal = 1; ev('world:seal:gouki:' + SAVE.seal);
         /* v4.13: no second signature any more; Detention Slip is the Strategic bond special. The double-move unlock stays. */
-        SAVE.gouki = 1; SAVE.dbl = 1; SAVE.gkPh = 0; SAVE.gkRevives = 0; SAVE.gkPhp = null; SAVE.gkPsp = null; qBeat('gouki');
+        SAVE.gouki = 1; SAVE.dbl = 1; SAVE.gkPh = 0; SAVE.gkRevives = 0; SAVE.gkPhp = null; SAVE.gkPsp = null; SAVE.gkR2 = 0; qBeat('gouki');
       }
     } else if (st.ctx && st.ctx.c2boss) { res.firstMini = !SAVE.mb[st.mini]; SAVE.mb[st.mini] = 1; essAdd(res.firstMini ? (LD.kagero != null ? LD.kagero : 10) : (LD.kageroRepeat || 0), 'c2boss'); ev('world:c2:boss:essence:' + (res.ess || 0));
     } else if (st.mini) {
@@ -20766,7 +20778,7 @@ function close() {
 }
  // v4.3: a chained dialog (scenes) keeps the map locked
 function joinWarn() { /* v6.5.37: early-challenge retired; relays no longer join Gouki. Kept as a stub so gymDialog still concatenates it. */ if (minisLeft()) return ''; return '<p class="dim">All four corners are quiet: you face Gouki alone.</p>'; }
-var GK_POST = ['I\u2019d do it again. Every one of them.', 'They\u2019re waking up. Your three too. Weaker. {slow}Not my problem.{/slow}']; /* sun3-ch1: no remorse; the last line still resolves the clock */
+var GK_POST = ['I\u2019d do it again. Every one of them.', 'The ones I only borrowed are waking up. Weaker. {slow}Not my problem.{/slow}'] /* GKR2SHOW: not the bleachers */; /* sun3-ch1: no remorse; the last line still resolves the clock */
 function gkEndingOpen() { return !!(SAVE.gouki && !(SAVE.sc && SAVE.sc.ending) && !SAVE.ch1 && (SAVE.chapter | 0) <= 1); } /* Gouki is down, the ending scene never finished (v6.5.66: NG+ too; ngBuild starts gouki/ch1/sc fresh) */
 function gkMidOpen() { return !SAVE.gouki && !SAVE.ch1 && (SAVE.chapter | 0) <= 1 && (SAVE.gkPh === 1 || (SAVE.gkRevives | 0) >= 1); } /* the finale was interrupted before the last blow (v6.5.66: NG+ too) */
 function gkCardOpen() { return !!(SAVE.gouki && SAVE.sc && SAVE.sc.ending && !SAVE.ch1 && (SAVE.chapter | 0) <= 1); } /* v6.5.66: the ending played, the Chapter One card never came (reload during the Wardens lines): Gouki looped forever */
@@ -21841,7 +21853,8 @@ var GK_FIN = {
     fierce: [
       ['', '<p class="dim">Gouki drops to one knee. Clear eyes. No purple.{p} {slow}There never was any.{/slow}</p>', { kneel: 1 }],
       ['gouki', 'You hit hard.{p} {slow}Not hard enough.{/slow}', { kneel: 1, mood: 'beaten' }],
-      ['', '<p class="dim">Up in the bleachers, a whole row slumps at once. Tanaka, Mori and Kimura are in it. Power floods him. Cuts close. Full strength.</p>', { kneel: 0 }],
+      ['@fn', function (nx) { gkR2Show(nx); }], /* GKR2SHOW: the drain cutscene */
+      ['', '<p class="dim">The stands go still. Nobody up there is breathing. Power floods him. Cuts close. Full strength.</p>', { kneel: 0 }],
       ['gouki', '{slow}You want to know why I keep getting up?{/slow}{p=500} {slow}Them.{/slow}', { kneel: 0, mood: 'calm' }], /* sun3-ch1: moved here from the midpoint; he tips his head at the bleachers */
       ['gouki', 'He gave me this.{p} {slow}I asked for it.{/slow}', { kneel: 0, mood: 'calm' }],
       ['aoi', 'That wasn\u2019t his strength. That was theirs. Ryo, look at the bleachers\u2014not just his face.', { mood: 'neutral' }],
@@ -21849,7 +21862,8 @@ var GK_FIN = {
     balanced: [
       ['', '<p class="dim">Gouki drops to one knee. Clear eyes. No purple.{p} {slow}There never was any.{/slow}</p>', { kneel: 1 }],
       ['gouki', 'You hit hard.{p} {slow}Not hard enough.{/slow}', { kneel: 1, mood: 'beaten' }],
-      ['', '<p class="dim">Up in the bleachers, a whole row slumps at once. Tanaka, Mori and Kimura are in it. Power floods him. Cuts close. Full strength.</p>', { kneel: 0 }],
+      ['@fn', function (nx) { gkR2Show(nx); }], /* GKR2SHOW: the drain cutscene */
+      ['', '<p class="dim">The stands go still. Nobody up there is breathing. Power floods him. Cuts close. Full strength.</p>', { kneel: 0 }],
       ['gouki', '{slow}You want to know why I keep getting up?{/slow}{p=500} {slow}Them.{/slow}', { kneel: 0, mood: 'calm' }], /* sun3-ch1: moved here from the midpoint; he tips his head at the bleachers */
       ['gouki', 'He gave me this.{p} {slow}I asked for it.{/slow}', { kneel: 0, mood: 'calm' }],
       ['aoi', 'Ryo\u2014that came out of them. Every kid up there. Don\u2019t wear yourself down trying to save one more hit.', { mood: 'neutral' }],
@@ -21857,7 +21871,8 @@ var GK_FIN = {
     strategic: [
       ['', '<p class="dim">Gouki drops to one knee. Clear eyes. No purple.{p} {slow}There never was any.{/slow}</p>', { kneel: 1 }],
       ['gouki', 'You hit hard.{p} {slow}Not hard enough.{/slow}', { kneel: 1, mood: 'beaten' }],
-      ['', '<p class="dim">Up in the bleachers, a whole row slumps at once. Tanaka, Mori and Kimura are in it. Power floods him. Cuts close. Full strength.</p>', { kneel: 0 }],
+      ['@fn', function (nx) { gkR2Show(nx); }], /* GKR2SHOW: the drain cutscene */
+      ['', '<p class="dim">The stands go still. Nobody up there is breathing. Power floods him. Cuts close. Full strength.</p>', { kneel: 0 }],
       ['gouki', '{slow}You want to know why I keep getting up?{/slow}{p=500} {slow}Them.{/slow}', { kneel: 0, mood: 'calm' }], /* sun3-ch1: moved here from the midpoint; he tips his head at the bleachers */
       ['gouki', 'He gave me this.{p} {slow}I asked for it.{/slow}', { kneel: 0, mood: 'calm' }],
       ['aoi', 'Every fall, he drinks from the bleachers. {brisk}Watch his fist when it flares.{/brisk}', { mood: 'neutral' }],
@@ -21865,17 +21880,17 @@ var GK_FIN = {
   },
   revive2: {
     fierce: [
-      ['', '<p class="dim">Gouki drops again. The medallion flares in his fist. In the bleachers, another row goes limp. Kimura\u2019s head drops to his chest.</p>', { kneel: 1 }],
+      ['', '<p class="dim">Gouki drops again. The medallion flares in his fist. Nothing in the stands moves anymore. He rises on what is left of them.</p>', { kneel: 1 }],
       ['gouki', '{slow}Still standing. Still mine.{/slow}', { kneel: 0, mood: 'calm' }],
       ['aoi', 'He keeps taking from them. {fast}Will you stop trying to shout your way through it?{/fast}', { mood: 'neutral' }],
       ['gouki', 'Solo strikes never outlast this.', { hype: 1, mood: 'calm' }]],
     balanced: [
-      ['', '<p class="dim">Gouki drops again. The medallion flares in his fist. In the bleachers, another row goes limp. Kimura\u2019s head drops to his chest.</p>', { kneel: 1 }],
+      ['', '<p class="dim">Gouki drops again. The medallion flares in his fist. Nothing in the stands moves anymore. He rises on what is left of them.</p>', { kneel: 1 }],
       ['gouki', '{slow}Still standing. Still mine.{/slow}', { kneel: 0, mood: 'calm' }],
       ['aoi', 'He keeps taking from them. {slow}You can\u2019t carry this by wearing yourself out.{/slow}', { mood: 'neutral' }],
       ['gouki', 'Solo strikes never outlast this.', { hype: 1, mood: 'calm' }]],
     strategic: [
-      ['', '<p class="dim">Gouki drops again. The medallion flares in his fist. In the bleachers, another row goes limp. Kimura\u2019s head drops to his chest.</p>', { kneel: 1 }],
+      ['', '<p class="dim">Gouki drops again. The medallion flares in his fist. Nothing in the stands moves anymore. He rises on what is left of them.</p>', { kneel: 1 }],
       ['gouki', '{slow}Still standing. Still mine.{/slow}', { kneel: 0, mood: 'calm' }],
       ['aoi', 'Every fall costs them, not him. {brisk}We beat the medallion, not the recovery.{/brisk}', { mood: 'neutral' }],
       ['gouki', 'Solo strikes never outlast this.', { hype: 1, mood: 'calm' }]]
@@ -28545,11 +28560,87 @@ function gymPop() { var I = W.inside, D = INT[I.id], k = D.gym, R = GYMG[k], S =
   gymPlaques(k); gymHud(); if (typeof gymHushPop === 'function') gymHushPop(k); /* sun3-dread-gouki */ ev('world:dg:pop:' + I.id + ':' + W.dgF.length); }
 /* sun3-ch1 (Ernest t3233u): Gouki's crowd on the Main Court bleachers, fed on through the finale; Tanaka, Mori and Kimura (dragged
  * back into the gym in the opening) sit on the east bleacher, gray-eyed. Static sprites + one CSS wisp each (cheap on a phone). */
-function gkFeedCrowd(R) { var n = 0, add = function (sh, p) { if (!IMG[sh]) return; var s = intSprite(sh, SPH, 'hollow'), a = lw(R, p), w = document.createElement('b'); s.el.classList.add('gkfeed'); w.className = 'gkw'; s.el.appendChild(w);
-    s.x = a[0]; s.y = a[1]; place(s, 0); waddle(s, 0, p[0] < 640 ? 0 : Math.PI); n++; return s; };
+function gkFeedCrowd(R) { var n = 0; W.gkCrowd = []; var add = function (sh, p) { if (!IMG[sh]) return; if (gkR2Dead()) { gkR2Rest(R, sh, p); n++; return; } /* GKR2SHOW: drained in round two = bodies */ var s = intSprite(sh, SPH, 'hollow'), a = lw(R, p), w = document.createElement('b'); s.el.classList.add('gkfeed'); w.className = 'gkw'; s.el.appendChild(w);
+    s.x = a[0]; s.y = a[1]; place(s, 0); waddle(s, 0, p[0] < 640 ? 0 : Math.PI); n++; W.gkCrowd.push({ s: s, sh: sh, p: p }); return s; };
   [[118, 205], [118, 285], [118, 365], [118, 445], [1162, 205], [1162, 465]].forEach(function (p) { add('cafe_stu_map', p); });
   [['stu_tanaka', [1162, 270]], ['stu_mori', [1162, 335]], ['stu_kimura', [1162, 400]]].forEach(function (t) { var s = add(t[0] + '_map', t[1]); if (s) { s.el.classList.add('gkthree'); s.el.dataset.kn = t[0]; } });
   ev('world:gym:feed:' + n); }
+/*GKR2SHOW_BEGIN*/
+/* gouki-r2show (Erik t1319u / t1320u / t1323u): round two of Gouki's finale opens with the drain. The camera pans over both stands, purple
+ * spirits are pulled out of every spectator, the spectators drop (they DIE: no gore, bodies stay on the court, nobody wakes; Gouki's later
+ * fall frees only the students he merely controlled), the spirits stream across and pour into Gouki in a light show. ~8 s, tap to skip.
+ * No per-frame loop: WAAPI + a handful of timeouts that all stop at the end; elements are removed. SAVE.gkR2 = 1 keeps the bodies in the
+ * stands for the rest of the fight (gkFeedCrowd redraws them) and is cleared when Gouki finally falls. Source: tools/gouki-r2show/gkr2show.js. */
+['cafe_stu_fall', 'stu_tanaka_drop', 'stu_mori_drop', 'stu_kimura_drop'].forEach(function (k) { if (!IMG[k]) IMG[k] = wUrl(k); });
+var GKR2 = { cw: 340, ch: 280, gy: 270, n: 4 };
+function gkR2Dead() { return !!(SAVE.gkR2 && !SAVE.gouki && !SAVE.ch1); }
+function gkR2Key(sh) { return sh === 'cafe_stu_map' ? 'cafe_stu_fall' : String(sh).replace(/_map$/, '') + '_drop'; }
+function gkR2El(key, x, y, flip, fr) { var sc = SPH / 256, e = document.createElement('div'); e.className = 'wsp gkr2b'; e.dataset.npc = 'gkspec_down';
+  e.style.width = (GKR2.cw * sc).toFixed(1) + 'px'; e.style.height = (GKR2.ch * sc).toFixed(1) + 'px'; e.style.backgroundImage = 'url(' + IMG[key] + ')';
+  e.style.backgroundSize = (GKR2.n * GKR2.cw * sc).toFixed(1) + 'px ' + (GKR2.ch * sc).toFixed(1) + 'px';
+  e.fr = function (f) { e.style.backgroundPosition = (-f * GKR2.cw * sc).toFixed(1) + 'px 0px'; e.dataset.gfr = f; }; e.fr(fr || 0);
+  e.style.transform = 'translate3d(' + (x - GKR2.cw * sc / 2).toFixed(1) + 'px,' + (y - GKR2.gy * sc).toFixed(1) + 'px,0)' + (flip ? ' scaleX(-1)' : ''); e.style.zIndex = 100 + Math.round(y) - 30;
+  layer.appendChild(e); return e; }
+function gkR2Rest(R, sh, p) { var a = lw(R, p), e = gkR2El(gkR2Key(sh), a[0], a[1], p[0] > 640, 3); e.classList.add('dead'); W.ints.push({ el: e }); ev('world:gkr2:body'); }
+function gkR2Show(done) {
+  var K = cinK(), C = (W.gkCrowd || []).filter(function (c) { return c.s && c.s.el && c.s.el.parentNode; }), g = gkSpr(), R = typeof GYMG !== 'undefined' ? GYMG.arena : null;
+  if (!C.length || !g || !R || !W.inside || W.inside.id !== 'gy_arena' || gkR2Dead()) { SAVE.gkR2 = 1; save(); done(); return; }
+  SAVE.gkR2 = 1; save(); ev('world:gkr2:start:' + C.length);
+  var cut0 = W.cut, busy0 = W.gymBossBusy; W.cut = 1; W.gymBossBusy = 1; W.gkCineArm = 0; /* nothing (Gouki's boss intro, taps) may start while the show runs */
+  var Z = { T: [], A: [], E: [], over: 0 }, S0 = W.S, bars0 = !!($('#wcinb') && $('#wcinb').classList.contains('on')), SP = [];
+  C.forEach(function (c, i) { var a = lw(R, c.p); c.x = a[0]; c.y = a[1]; c.west = c.p[0] < 640; c.i = i; });
+  var WS = C.filter(function (c) { return c.west; }), ES = C.filter(function (c) { return !c.west; });
+  function at(ms, fn) { var t = setTimeout(function () { if (!Z.over) fn(); }, Math.round(ms * K)); Z.T.push(t); return t; }
+  function T(x, y, s, r) { return 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotate(' + (r || 0).toFixed(1) + 'deg) scale(' + (s == null ? 1 : s) + ')'; }
+  function anim(el, kf, o) { if (!el || !el.animate) return null; o = o || {}; o.duration = Math.max(1, Math.round((o.duration || 600) * K)); if (o.delay) o.delay = Math.round(o.delay * K); var a = el.animate(kf, o); Z.A.push(a); return a; }
+  function mk(cls, x, y, z, tag) { var e = document.createElement(tag || 'i'); e.className = cls; e.style.zIndex = z || 5000; e.style.transform = T(x, y, 1, 0); layer.appendChild(e); Z.E.push(e); return e; }
+  function fx(id, cls) { var e = document.createElement('div'); e.id = id; if (cls) e.className = cls; document.body.appendChild(e); Z.E.push(e); return e; }
+  function view(P, z, fy) { var S = S0 * z, cw = W.vw / S, ch = W.vh / S, x = Math.max(0, Math.min(MW - cw, P[0] - cw / 2)), y = P[1] - ch * (fy || 0.55); if (cw >= MW) x = (MW - cw) / 2; y = ch >= MH ? (MH - ch) / 2 : Math.max(0, Math.min(MH - ch, y)); return { S: S, x: x, y: y }; }
+  function pan(P, z, ms, fy) { sotaCamGo([view(P, z, fy)], Math.round(ms * K), 'cubic-bezier(.45,0,.25,1)', null); }
+  function mid(L) { var x = 0, y = 0; L.forEach(function (c) { x += c.x; y += c.y; }); return [x / L.length, y / L.length]; }
+  function gp() { return [g.x, g.y - SPH * (g.k || 1) * 0.6]; }
+  var vig = fx('gkr2V'), flash = fx('gkr2F'), tap = fx('gkr2T'); tap.innerHTML = '<i>Tap to skip</i>'; vig.offsetWidth; vig.classList.add('on'); cinBars(1);
+  tap.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); end(1); });
+  function bodyOf(c) { if (!c.b) { c.b = gkR2El(gkR2Key(c.sh), c.x, c.y, !c.west, 0); Z.E.push(c.b); } return c.b; }
+  function leave(c, j) { /* the spirit tears out of the chest and hovers; the body drops */
+    var x = c.x, y = c.y - SPH * 0.5, hx = x + ((c.i % 3) - 1) * 16, hy = y - 56 - (c.i % 3) * 12, e = mk('gkr2sp', x, y);
+    e.style.opacity = 0; anim(e, [{ transform: T(x, y, 0.3, 0), opacity: 0 }, { transform: T(x + 6, y - 30, 0.9, 8), opacity: 1, offset: 0.45 }, { transform: T(hx, hy, 1, -4), opacity: 1 }], { duration: 1050, easing: 'ease-out', fill: 'forwards' });
+    SP.push({ e: e, x: hx, y: hy, w: c.west });
+    c.s.el.classList.add('gkr2tug'); if (j === 0) AU.play('swirl', { gain: 0.5 });
+    at(420, function () { var b = bodyOf(c); c.s.el.style.visibility = 'hidden'; c.s.el.classList.remove('gkr2tug'); AU.play('tap', { gain: 0.3 });
+      at(140, function () { b.fr(1); }); at(300, function () { b.fr(2); AU.play('place', { gain: 0.35 }); }); at(460, function () { b.fr(3); b.classList.add('dead'); }); }); }
+  function pour(sp, j) { var G = gp(), x0 = sp.x, y0 = sp.y, mx = (x0 + G[0]) / 2 + (sp.w ? -30 : 30), my = Math.min(y0, G[1]) - 90 - (j % 3) * 18, a1 = Math.atan2(my - y0, mx - x0) * 180 / Math.PI - 90, a2 = Math.atan2(G[1] - my, G[0] - mx) * 180 / Math.PI - 90;
+    var kf = function (o) { return [{ transform: T(x0, y0, 1.4, a1), opacity: o }, { transform: T(mx, my, 1.7, a1), opacity: o, offset: 0.5 }, { transform: T(G[0], G[1], 0.9, a2), opacity: o, offset: 0.92 }, { transform: T(G[0], G[1], 0.2, a2), opacity: 0 }]; };
+    anim(sp.e, kf(1), { duration: 1500, easing: 'cubic-bezier(.45,0,.75,.65)', fill: 'forwards' });
+    for (var q = 1; q <= 4; q++) { var t = mk('gkr2sp tr', x0, y0); t.style.opacity = 0; anim(t, kf(0.6 - q * 0.11), { duration: 1500, delay: q * 80, easing: 'cubic-bezier(.45,0,.75,.65)', fill: 'both' }); }
+    at(1450, function () { var gl = mk('gkr2spark', G[0], G[1], 5001); anim(gl, [{ transform: T(G[0], G[1], 0.3, 0), opacity: 0.95 }, { transform: T(G[0], G[1], 1.5, 0), opacity: 0 }], { duration: 360, fill: 'forwards' }); if (j % 3 === 0) AU.play('tick', { gain: 0.35 }); }); }
+  function ring(x, y, d) { var e = mk('gkr2ring', x, y, 4990); e.style.opacity = 0; anim(e, [{ transform: T(x, y, 0.2, 0), opacity: 0.95 }, { transform: T(x, y, 4.6, 0), opacity: 0 }], { duration: 1000, delay: d || 0, easing: 'ease-out', fill: 'both' }); }
+  function beam(x, y, r, d) { var e = mk('gkr2beam', x, y - 560, 4980); e.style.opacity = 0; anim(e, [{ transform: T(x, y - 560, 1, r) + ' scaleY(0)', opacity: 0 }, { transform: T(x, y - 560, 1, r) + ' scaleY(1)', opacity: 1, offset: 0.25 }, { transform: T(x, y - 560, 1.4, r) + ' scaleY(1)', opacity: 0.85, offset: 0.7 }, { transform: T(x, y - 560, 0.3, r) + ' scaleY(1)', opacity: 0 }], { duration: 1500, delay: d || 0, fill: 'both' }); }
+  function end(skip) { if (Z.over) return; Z.over = 1; Z.T.forEach(clearTimeout); Z.A.forEach(function (a) { try { a.cancel(); } catch (e) {} });
+    C.forEach(function (c) { var b = bodyOf(c); b.fr(3); b.classList.add('dead'); W.ints.push({ el: b }); c.s.el.style.visibility = 'hidden'; c.s.el.classList.remove('gkr2tug'); });
+    Z.E.forEach(function (e) { if (e.parentNode && !(e.classList && e.classList.contains('gkr2b'))) e.remove(); });
+    sotaCamEnd(); camera(true); if (!bars0) cinBars(0); if (g.gkPose !== 0) gkStage(0); if (g.el) { g.el.classList.add('gkaura'); setTimeout(function () { if (g.el) g.el.classList.remove('gkaura'); }, 1400); }
+    W.cut = cut0; W.gymBossBusy = busy0 || 0; W.gkCineArm = 0;
+    ev('world:gkr2:' + (skip ? 'skip' : 'end')); setTimeout(done, 30); }
+  /* the show (1x ms) */
+  g.el.classList.add('gkaura'); AU.play('rumble', { gain: 0.5 }); pan(mid(WS.length ? WS : C), 1.5, 1250, 0.6);
+  at(700, function () { tap.classList.add('on'); });
+  WS.forEach(function (c, j) { at(1050 + j * 210, function () { leave(c, j); }); });
+  at(2950, function () { pan(mid(ES.length ? ES : C), 1.5, 1050, 0.6); });
+  ES.forEach(function (c, j) { at(3550 + j * 210, function () { leave(c, j); }); });
+  at(4800, function () { pan(gp(), 0.85, 1000, 0.55); AU.play('charge', { gain: 0.7 }); });
+  at(5500, function () { AU.play('swirl', { gain: 0.6 });
+    var A = SP.filter(function (s) { return s.w; }), B = SP.filter(function (s) { return !s.w; }), L = []; for (var u = 0; u < Math.max(A.length, B.length); u++) { if (A[u]) L.push(A[u]); if (B[u]) L.push(B[u]); }
+    L.forEach(function (sp, j) { at(j * 120, function () { pour(sp, j); }); }); });
+  at(6700, function () { pan(gp(), 1.35, 1000, 0.56); var G = gp(), fy = g.y; var gl = mk('gkr2glow', G[0], G[1], 99); anim(gl, [{ transform: T(G[0], G[1], 0.4, 0), opacity: 0 }, { transform: T(G[0], G[1], 1.1, 0), opacity: 0.9, offset: 0.3 }, { transform: T(G[0], G[1], 0.8, 0), opacity: 0.5, offset: 0.55 }, { transform: T(G[0], G[1], 1.6, 0), opacity: 0.95, offset: 0.8 }, { transform: T(G[0], G[1], 2.4, 0), opacity: 0 }], { duration: 1700, fill: 'both' });
+    beam(g.x, fy, -16, 0); beam(g.x, fy, 0, 120); beam(g.x, fy, 16, 240); ring(g.x, fy, 0); ring(g.x, fy, 260); AU.play('rumble', { gain: 0.6 }); });
+  at(7700, function () { var G = gp(); flash.classList.add('on'); anim(flash, [{ opacity: 0 }, { opacity: 0.95, offset: 0.2 }, { opacity: 0 }], { duration: 560, fill: 'none' }); wShake(); AU.play('boom', { gain: 0.85 }); AU.play('shatter', { gain: 0.4 }); setTimeout(function () { AU.play('gong', { gain: 0.45 }); }, 120);
+    ring(g.x, g.y, 0); ring(g.x, g.y, 200); gkStage(0); at(380, function () { wShake(); }); });
+  at(8450, function () { vig.classList.remove('on'); });
+  at(8900, function () { end(0); });
+  at(11500, function () { end(0); }); /* safety */
+}
+/*GKR2SHOW_END*/
 function gymPlaques(k) { var R = GYMG[k]; Object.keys(R.doors).forEach(function (d) { var to = R.doors[d].to; if (!to || !GYMG[to.split(':')[0]].safe) return; var r = lr(R, R.doors[d].r), e = document.createElement('i'); e.className = 'lplaq'; e.textContent = 'SAFE ROOM';
   var cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2 - 60; e.style.left = cx + 'px'; e.style.top = cy + 'px'; e.style.zIndex = 99; layer.appendChild(e); W.ints.push({ el: e }); }); }
 function sealSvg() { return '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="2" width="14" height="16" rx="2" fill="#f4f1e8" stroke="#1c1622" stroke-width="1.3"/><circle cx="10" cy="9" r="4" fill="#d8323a" stroke="#1c1622" stroke-width="1"/><path d="M7 9h6" stroke="#fff" stroke-width="1.5"/></svg>'; }
@@ -28652,7 +28743,7 @@ function gkMotive(L) { var F = hushBossFeed(), out = (L || []).slice(), n = F.lo
   if (n) out.push(['gouki', n === 1 ? 'One of yours walked onto my court tonight. I felt it.' : n + ' of yours walked onto my court tonight. {slow}I felt every one.{/slow}', { mood: 'calm' }]);
   else out.push(['gouki', 'Nobody new on my court tonight. {slow}You were careful.{/slow} It won\u2019t help.', { mood: 'calm' }]);
   if (n >= 2) out.push(['aoi', '{quiet}He\u2019s stronger for every one we lost.{/quiet}', { mood: 'sad' }]);
-  out.push(['gouki', 'Nobody put this in me. {slow}I picked every one of them.{/slow}', { mood: 'calm' }]); /* t3524u: Gouki acts of his own free will, no spirit in him */
+  /* GKR2SHOW (Erik t1319u): "Nobody put this in me. I picked every one of them." removed - straight to Ryo's question */
   out.push(['ryo', 'How\u2019d a student break a Warden seal?', { mood: 'neutral' }]);
   out.push(['gouki', 'Get through me and find out.', { mood: 'calm' }]); /* sun3-kimura: burning questions before the fight (t3751u) */
   return out; }
@@ -33699,7 +33790,7 @@ function sotaShrineLines() { var lost = sotaLostIds().map(sotaFirst).concat(SAVE
   var L = [['', '<p class="dim">The broken shrine. The sun sits low over the gym roof.</p>']];
   if (lost.length) L.push(['nurse', lost.join('. ') + '. Their cots are still made up.'], ['aoi', 'We say their names. Every day, if we have to.']);
   else L.push(['nurse', 'Everyone you brought me is breathing. I keep counting anyway.']);
-  L.push(['aoi', 'The bleachers, too. Some of them still haven\u2019t opened their eyes.'], ['ryo', 'We were too slow for them.']);
+  L.push(['aoi', 'The ones up there\u2026 we couldn\u2019t save them.'], ['ryo', 'We were too slow for them.']); /* GKR2SHOW (Erik t1323u): the drained bleachers never wake */
   if (saved.length) L.push([saved[0], 'It\u2019s quiet. I keep waiting for the hum.']);
   L.push(['nurse', 'Then let it be quiet. For tonight.'],
     ['s_boy', 'Kazan. Can I see it? Gouki\u2019s medallion?']);
