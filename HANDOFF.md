@@ -1187,3 +1187,10 @@ Plan: `/workspace/sun3/dread/OVERWORLD_PLAN.md` (approved t3402u, build asked t3
   Tests: run/hang/quick.py <tree> road|platform (fast: bikeChase -> bkEnd at once, real taps), run/hang/probe.py <tree> <path> caught|missed <tag> (full chapterEnd -> chase on autopilot -> real taps to the card).
 - Harness speed (Erik t1185u): run/speed.py, PT_SPEED=4 env -> init script scales performance.now/Date.now/rAF/setTimeout/setInterval, Page.wait_for_timeout /4 (min 40ms); chase at 1x from world:bike:start to world:bike:station:platform (or end:road/close). Wired into pt/pt_lib.py (+ playthrough logs WALL) and hang/probe.py.
 - W2F_trophy_sign.png: run/w2f_sign.py (Ryo moved 170px left so the whole 'PRIVATE · G.D.' plaque is in frame).
+
+## Session 5 (from eefa34f) — v6.5.76 integration, NOT pushed
+- Jump-ins on eefa34f (full play-through already 21/21): paths2.py fierce + strategic (Gouki lines, punch, Rematch/Told you/Deal, Huh? Who are y—, gray-coat line, WARDEN_LINES [], chase music cut at platform, KB key item, chapter1:complete) ERR []; rev3.py ERR []; w2e.py (PRIVATE · G.D., trophies, piano seated/kneel/stand + ryo:stand) ERR 0; w2f_sign.py ERR []. Logs: /workspace/ch1build/run/s5/.
+- origin/main confirmed 406af7a. ch1-int = origin/main + `git merge --no-ff ch1-script` -> 5a69e0e (worktree /workspace/ch1build/wt_int). Merged index.html byte-identical to ch1-script (md5 439a1bf0df9414b6d2094bb3866f7451); tree identical to ch1-script.
+- jscheck: 0 syntax errors. Boot 390x844 (run/boot5.py): title loads, .vtag v6.5.76, FFF_BUILD v6576, 0 console errors. Shot /workspace/ch1script/shots/FINAL_title.png.
+- MERGES.md row added (origin/main + live columns pending). wt_e worktree removed (its changes were already in 2de6557).
+- Next: push from /workspace/ch1build/wt_int: `git push origin ch1-int:main`, then verify live FFF_BUILD v6576, fill ledger columns, and run slow-phone perf checks after release (Erik t1177u).
