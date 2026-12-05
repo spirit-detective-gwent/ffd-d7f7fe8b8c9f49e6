@@ -33420,7 +33420,7 @@ function sotaSndThud() { var X = sotaAC(); ev('world:sota:snd:thud'); if (!X) re
 function sotaRyoShock(done) { var r = W.ryo, k = cinK(); if (!r || !r.el) { done(); return; } var had = !!W._sotaAn, c0 = sotaCamNow(), who = r.el.getAttribute('data-who') || 'ryo';
   r.dir = 0; r.ph = 2; r.idle = 5; animWalk(r, 0); place(r, 0); ev('world:sota:ryo:shock');
   var hd = null, H = SOTA2.ryoHd; if (who === 'ryo' && IMG.ryo_cuhd) { hd = document.createElement('i'); hd.className = 'sotahd sotaryo'; hd.style.cssText = 'left:' + (H[0] / 1.92).toFixed(3) + '%;top:' + (H[1] / 2.56).toFixed(3) + '%;width:' + ((H[2] - H[0]) / 1.92).toFixed(3) + '%;height:' + ((H[3] - H[1]) / 2.56).toFixed(3) + '%;background-image:url(' + IMG.ryo_cuhd + ')'; r.el.appendChild(hd); }
-  var Sz = c0.S, rr = r.el.getBoundingClientRect(), mr = map.getBoundingClientRect(), x0 = (rr.left - mr.left) / Sz, y0 = (rr.top - mr.top) / Sz, ew = rr.width / Sz, eh = rr.height / Sz;
+  var kk = r.k || 1, ew = SPW * kk, eh = SPH * kk, x0 = r.x - ew / 2, y0 = r.y - eh + 4; /* SEF: world-space sprite box (as place() draws it), not DOM rects vs the map layer's box, which drifts off the world origin and sent the close-up to empty ground */
   var hx = x0 + SOTA2.ryoHead[0] / 192 * ew, hy = y0 + SOTA2.ryoHead[1] / 256 * eh, SF = W.vh / (106 * eh / 256);
   sotaCamGo([sotaView(SF * 1.02, [hx, hy], 0.42)], Math.round(1150 * k), 'linear', null, sotaView(SF, [hx, hy], 0.42));
   setTimeout(function () { if (hd) hd.remove(); if (had) sotaCamGo([c0], 1, 'linear', null, c0); else sotaCamEnd(); ev('world:sota:ryo:back'); done(); }, Math.round(1150 * k)); }
