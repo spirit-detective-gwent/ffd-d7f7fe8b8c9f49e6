@@ -78317,7 +78317,7 @@ function glintFrame() { /* per frame, from tagsFrame: array reads and a few mult
       game: ['Feels like I slept a year standing up.', 'I don\u2019t even remember signing up for this. I came in for one game.'],
       sento: ['The old folks are back in the water. I carried the buckets. Felt right.', 'I don\u2019t even remember signing up for this. Since when do I wear a suit?'],
       depot: ['We\u2019re just loading trucks now. That\u2019s all it ever was.', 'Woke up holding a crowbar. Put it down.'] }[k] || [];
-    L.guards.forEach(function (g, i) { CALM.push([k, 'seal_' + k, ['lm_' + k + '_' + i], g[0], g[1], g[2], lines[i] || 'Long night.']); }); });
+    L.guards.slice(0, 2).forEach(function (g, i) { CALM.push([k, 'seal_' + k, ['lm_' + k + '_' + i], g[0], g[1], g[2], lines[i] || 'Long night.']); }); });
   D.CALM = CALM;
   var CREW = [], lastK = null, lastSeal = '';
   function clear() { CREW.forEach(function (s) { try { if (s.el && s.el.parentNode) s.el.remove(); } catch (e) {} }); CREW = []; }
@@ -78337,7 +78337,8 @@ function glintFrame() { /* per frame, from tagsFrame: array reads and a few mult
     c2ActC = function (k, a) { try { if (a && String(a).indexOf('ds_c_') === 0) { if (!busy()) calmTalk(+String(a).slice(5)); return true; } } catch (e) {} return act0.apply(this, arguments); }; }
   if (typeof c2Frame === 'function') { var fr0 = c2Frame;
     c2Frame = function (dt) { fr0.apply(this, arguments);
-      try { var k = room(), sg = sealSig(); if (k !== lastK) { lastK = k; lastSeal = sg; setTimeout(pop, 120); return; }
+      try { var k = room(), sg = sealSig(); if (k !== lastK) { lastK = k; lastSeal = sg; D.rt = 0; setTimeout(pop, 600); return; }
+        if (CREW.length && D.rt < 3 && !CREW[0].el.isConnected) { D.rt++; pop(); }
         if (sg !== lastSeal) { lastSeal = sg; setTimeout(function () { if (!busy()) pop(); else D.pend = 1; }, 1200); }
         if (D.pend && !busy()) { D.pend = 0; pop(); } } catch (e) { if (!D.ferr) { D.ferr = 1; ev('world:dsp:err:frame:' + (e && e.message)); } } };
   }
