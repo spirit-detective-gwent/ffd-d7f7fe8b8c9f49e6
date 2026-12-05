@@ -66589,7 +66589,9 @@ IZ_B.ok = true; }
         perks(P, HH.pst || 1); perks(E, HH.est || 1); } /* v6568-hhsp: star perks (arcade cabinet: none) */
       var mst = HH ? ((HH.pst || 1) + (HH.est || 1)) / 2 : 1; P.mu = muOf(P.id, E.id, mst); E.mu = muOf(E.id, P.id, mst);
       rnd = 1; wins = [0, 0]; startRound(); }
-    function startRound() { P.x = 110; E.x = 252; P.y = E.y = GY; P.hp = P.max; E.hp = E.max; [P, E].forEach(function (F) { F.st = 'idle'; F.stT = 0; F.vx = F.vy = 0; F.air = false; F.mv = null; F.flash = 0; F.inv = 0; F.pose = POSE.idle; });
+    /* kb-facing (Erik pt1222u): turn F toward O. any = also while attacking / down (the round is over). A tie keeps them facing each other. */
+    function faceTo(F, O, any) { if (F.air || (!any && (F.st === 'atk' || F.st === 'down'))) return; var d = O.x - F.x; F.face = d > 0 ? 1 : d < 0 ? -1 : (O.face ? -O.face : F.face); }
+    function startRound() { P.x = 110; E.x = 252; P.face = 1; E.face = -1; P.y = E.y = GY; P.hp = P.max; E.hp = E.max; [P, E].forEach(function (F) { F.st = 'idle'; F.stT = 0; F.vx = F.vy = 0; F.air = false; F.mv = null; F.flash = 0; F.inv = 0; F.pose = POSE.idle; });
       roundT = 60; phase = 'pre'; rT = 0; spHold = -1; jumpQ = 0; buf = null; bufT = 0; fx = []; proj = []; combo = 0; comboT = 0; slow = 0; shake = 0; freeze = 0; }
     G.start = function () { selT = 0; G.stage = 0; G.score = 0;
       if (HH) { sel = Math.max(0, ORDER.indexOf(HH.me)); lad = [HH.foe]; G.stages = [{ n: 'VS ' + CH[HH.foe].n, sub: CH[HH.foe].where, k: HH.foe }]; setupMatch(); phase = 'vs'; return 'intro'; } /* v6566-handheld: one match, no select */
@@ -66920,11 +66922,11 @@ IZ_B.ok = true; }
       bufT = Math.max(0, bufT - dt); jumpQ = Math.max(0, jumpQ - dt); if (spHold >= 0 && phase === 'fight') spHold += dt; comboT -= dt;
       var sdt = slow > 0 ? dt * 0.3 : dt; slow = Math.max(0, slow - dt);
       rT += dt;
-      if (phase === 'pre') { if (rT < 0.05) say('ROUND ' + rnd, 1); if (rT > 1.0 && rT - dt <= 1.0) { say('FIGHT!', 0.7); tone(880, now(), 0.2, 'square', 0.07); } if (rT > 1.4) { phase = 'fight'; rT = 0; } stepF(P, E, sdt); stepF(E, P, sdt); return; }
+      if (phase === 'pre') { faceTo(P, E); faceTo(E, P); if (rT < 0.05) say('ROUND ' + rnd, 1); if (rT > 1.0 && rT - dt <= 1.0) { say('FIGHT!', 0.7); tone(880, now(), 0.2, 'square', 0.07); } if (rT > 1.4) { phase = 'fight'; rT = 0; } stepF(P, E, sdt); stepF(E, P, sdt); return; }
       if (phase === 'fight') {
         roundT -= sdt;
         ctrl(P, E, sdt); ctrl(E, P, sdt);
-        if (P.st !== 'atk' && P.st !== 'down' && !P.air) P.face = E.x >= P.x ? 1 : -1; if (E.st !== 'atk' && E.st !== 'down' && !E.air) E.face = P.x >= E.x ? 1 : -1;
+        faceTo(P, E); faceTo(E, P);
         stepF(P, E, sdt); stepF(E, P, sdt);
         var gap = Math.abs(P.x - E.x), mn = 30 * (P.c.w + E.c.w) / 2; if (gap < mn && !P.air && !E.air && !P.ghost && !E.ghost) { var push = (mn - gap) / 2, d = P.x < E.x ? -1 : 1; P.x = clamp(P.x + d * push, X0, X1); E.x = clamp(E.x - d * push, X0, X1); }
         proj.forEach(function (q) { q.t += sdt; q.x += q.vx * sdt; var O = q.o === P ? E : P; if (q.su) { stormStep(q, O, sdt); return; } if (!q.dead && Math.abs(O.x - q.x) < 22 * O.c.w && (O.y - 120 < q.y && O.y > q.y - 10) && !(O.st === 'down')) { q.dead = 1; var mm = q.m; land(q.o, O, mm, 1); } });
@@ -66932,11 +66934,11 @@ IZ_B.ok = true; }
         proj = proj.filter(function (q) { return !q.dead && q.x > -20 && q.x < SW + 20; });
         if (P.hp <= 0 || E.hp <= 0 || roundT <= 0) { phase = 'ko'; rT = 0; if (roundT <= 0 && P.hp > 0 && E.hp > 0) say('TIME', 1.2); }
         return; }
-      if (phase === 'ko') { stepF(P, E, sdt); stepF(E, P, sdt); if (rT > 1.6) { var pw = P.hp / P.max >= E.hp / E.max && P.hp > 0;
+      if (phase === 'ko') { stepF(P, E, sdt); stepF(E, P, sdt); faceTo(P, E); faceTo(E, P); if (rT > 1.6) { faceTo(P, E, 1); faceTo(E, P, 1); var pw = P.hp / P.max >= E.hp / E.max && P.hp > 0;
           if (pw) { wins[0]++; P.st = 'win'; E.st = E.hp > 0 ? 'lose' : 'down'; var tb = Math.max(0, Math.ceil(roundT)) * 40, vb = P.hp * 20, pb = P.hp >= P.max ? 3000 : 0; G.score += tb + vb + pb; say(pb ? 'PERFECT!' : 'YOU WIN', 1.6); fx.push({ k: 'tally', t: 0, s: 'TIME +' + tb + '  VITALITY +' + vb + (pb ? '  PERFECT +3000' : '') }); }
           else { wins[1]++; E.st = 'win'; P.st = P.hp > 0 ? 'lose' : 'down'; say('YOU LOSE', 1.6); }
           phase = 'post'; rT = 0; } return; }
-      if (phase === 'post') { stepF(P, E, sdt); stepF(E, P, sdt); if (rT > 2.2) { if (wins[0] >= 2) { phase = 'done'; return (HH || G.stage >= 4) ? 'win' : 'clear'; } if (wins[1] >= 2) { phase = 'done'; return 'dead'; } rnd++; startRound(); } return; }
+      if (phase === 'post') { stepF(P, E, sdt); stepF(E, P, sdt); faceTo(P, E, 1); faceTo(E, P, 1); if (rT > 2.2) { if (wins[0] >= 2) { phase = 'done'; return (HH || G.stage >= 4) ? 'win' : 'clear'; } if (wins[1] >= 2) { phase = 'done'; return 'dead'; } rnd++; startRound(); } return; }
     };
     /* ---------- drawing ---------- */
     /* v6568-hhsp (Erik t693u): crisp fighters. fb = { g, k } is the host's fighter buffer (a transparent canvas over the screen at min(dpr, 2));
