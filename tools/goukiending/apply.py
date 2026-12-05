@@ -64,8 +64,31 @@ function gkMedal(on, nx) { var old = document.getElementById('gkMedal');
   if (!on) { if (old) { old.classList.remove('on'); setTimeout(function () { if (old.parentNode) old.remove(); }, 480); ev('world:gkend:medal:0'); } if (nx) nx(); return; }
   gkEndArt(); if (old) old.remove();
   var host = ($('#wdlg') && $('#wdlg').parentNode) || document.body, c = document.createElement('div'); c.id = 'gkMedal'; c.innerHTML = '<i style="background-image:url(' + IMG.gouki_medal + ')"></i><b>Gouki\u2019s Medallion</b>';
-  host.appendChild(c); requestAnimationFrame(function () { c.classList.add('on'); }); try { AU.play('gong', { gain: 0.45 }); } catch (e) {} ev('world:gkend:medal:1');
+  host.appendChild(c); gkMedalFit(c, host); requestAnimationFrame(function () { c.classList.add('on'); }); try { AU.play('gong', { gain: 0.45 }); } catch (e) {} ev('world:gkend:medal:1');
   if (nx) setTimeout(nx, Math.round(520 * cinK())); }
+/* fit the card under the top HUD (top bar, badge, pills, STRIKES box) with 12px clear, and clear of Gouki's head with 12px:
+   centred when it fits above his head, otherwise slid sideways to the roomier side of his head, shrinking a little only if neither fits */
+function gkMedalFit(c, host) { try { var hr = host.getBoundingClientRect(), hud = 64, g = gkSpr(), r, W0 = 156, M = 12, w = W0, cx = hr.width / 2, top, H, hd = null;
+  ['uiRow', 'uiBadge', 'whud', 'wstat', 'witems', 'wloc', 'gkhush'].forEach(function (id) { var e = document.getElementById(id); if (!e) return; var q = e.getBoundingClientRect(); if (q.height && q.height < 220 && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden') hud = Math.max(hud, q.bottom - hr.top); });
+  top = Math.round(hud + M); c.style.top = top + 'px'; c.style.width = w + 'px'; H = c.offsetHeight || (w + 30);
+  if (g && g.el) { r = g.el.getBoundingClientRect(); if (r.height) hd = { t: r.top - hr.top + r.height * 0.25, l: r.left - hr.left + r.width * 0.3, r: r.left - hr.left + r.width * 0.7 }; }
+  if (hd && top + H + M > hd.t && cx + w / 2 + M > hd.l && cx - w / 2 - M < hd.r) {
+    var roomL = hd.l - M - M, roomR = hr.width - M - (hd.r + M);
+    if (Math.max(roomL, roomR) >= 128) { w = Math.min(W0, Math.max(roomL, roomR)); cx = roomL >= roomR ? Math.max(M + w / 2, Math.min(hd.l - M - w / 2, hr.width / 2)) : Math.min(hr.width - M - w / 2, Math.max(hd.r + M + w / 2, hr.width / 2)); }
+    else { w = Math.max(120, Math.min(W0, hd.t - M - top - (H - w))); } }
+  c.style.width = Math.round(w) + 'px'; c.style.left = Math.round(cx) + 'px'; c.dataset.fit = [top, hd ? Math.round(hd.t) : -1, Math.round(w), Math.round(cx)].join(','); } catch (er) {} }
+/* the shrine beat: Aoi turns to face the gym while she says it, then back to the group (her own walk-sheet facing; no new art).
+   GGD-236 hook: the bleachers rows live only here, so a bond-choice branch can swap them by saved kids without touching sotaShrineLines(). */
+function gkEndLook(on) { var a = W.aoi; if (!a || !a.el) return;
+  if (on) { if (a.gkLook0 == null) a.gkLook0 = a.dir; a.dir = dirTo(a, GYM.x, GYM.y); }
+  else { if (a.gkLook0 == null) return; a.dir = a.gkLook0; a.gkLook0 = null; }
+  animWalk(a, 0); place(a, 0); ev('world:gkend:look:' + (on ? a.dir : 'back')); }
+function gkEndShrineRows() { return [
+  ['@fn', function (nx) { gkEndLook(1); nx(); }],
+  ['', '<p class="dim">Aoi looks back toward the gym, toward the bleachers.</p>'],
+  ['aoi', 'The ones up there\u2026 we couldn\u2019t save them.'],
+  ['@fn', function (nx) { gkEndLook(0); nx(); }],
+  ['ryo', 'We were too slow for them.']]; }
 function gkEndScene() {
   var core = [
     ['', '<p class="dim">Gouki stays on his knees. Clear eyes. Breathing. Unrepentant.</p>', { kneel: 1 }],
@@ -130,12 +153,15 @@ rep('after-punch', "scene(null, [['aoi', 'Clean hit. He\\u2019ll feel that in th
     '/* GKEND (Erik t1327u) */')
 
 # ------------------------------------------------------------------ shrine line (original, gouki-r2show state, or ours)
-NEW_SHRINE = ("L.push(['', '<p class=\"dim\">Aoi looks back toward the gym, toward the bleachers.</p>'], ['aoi', 'The ones up there\\u2026 we couldn\\u2019t save them.'], ['ryo', 'We were too slow for them.']); "
-              "/* GKEND (Erik t1323u): the drained bleachers never wake; GKR2SHOW (Erik t1323u) */")
+V1_SHRINE = ("L.push(['', '<p class=\"dim\">Aoi looks back toward the gym, toward the bleachers.</p>'], ['aoi', 'The ones up there\\u2026 we couldn\\u2019t save them.'], ['ryo', 'We were too slow for them.']); "
+             "/* GKEND (Erik t1323u): the drained bleachers never wake; GKR2SHOW (Erik t1323u) */")
+NEW_SHRINE = ("L.push.apply(L, gkEndShrineRows()); "
+              "/* GKEND shrine hook (Erik t1323u): rows + Aoi's look-back live in gkEndShrineRows(); the drained bleachers never wake; GKR2SHOW (Erik t1323u) */")
 rep('shrine-line', [
     "L.push(['aoi', 'The bleachers, too. Some of them still haven\\u2019t opened their eyes.'], ['ryo', 'We were too slow for them.']);",
-    "L.push(['aoi', 'The ones up there\\u2026 we couldn\\u2019t save them.'], ['ryo', 'We were too slow for them.']); /* GKR2SHOW (Erik t1323u): the drained bleachers never wake */"],
-    NEW_SHRINE, '/* GKEND (Erik t1323u)')
+    "L.push(['aoi', 'The ones up there\\u2026 we couldn\\u2019t save them.'], ['ryo', 'We were too slow for them.']); /* GKR2SHOW (Erik t1323u): the drained bleachers never wake */",
+    V1_SHRINE],
+    NEW_SHRINE, '/* GKEND shrine hook')
 
 open(IDX, 'w', encoding='utf-8').write(s)
 
