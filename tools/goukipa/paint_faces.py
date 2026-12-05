@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gouki PA faces, code-painted from his existing busts (same face, same art):
   gouki_smirk.webp = gouki_calm with the right mouth corner lifted (a cold half-smile) + a faint crease
-  gouki_glare.webp = gouki_angry with the irises lit seal-purple (the dark looking out through him) + a soft eye glow
+  gouki_glare.webp = gouki_angry, meaner: brow shadow over the eyes, darker irises in his own brown, pin catchlight (no purple)
 usage: paint_faces.py REPO_ROOT [preview_dir]"""
 import sys, os, math
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
@@ -24,28 +24,28 @@ def smirk():
     ov = ov.filter(ImageFilter.GaussianBlur(0.35)); im = Image.alpha_composite(im, ov)
     return im
 def glare():
+    """the same angry face, meaner: a hard brow shadow over the eyes, irises pressed darker (his own brown), a pin catchlight.
+    No colour is added anywhere: every change is a darken/scale of his own pixels (Erik t1318u: Gouki never has purple eyes)."""
     im = Image.open(os.path.join(P, 'gouki_angry.webp')).convert('RGBA'); px = im.load()
     eyes = [(130, 146, 7.0), (191, 135, 7.0)]
-    for (cx, cy, r) in eyes:
+    for (cx, cy, r) in eyes:  # irises: darker, more contrast, same hue
         for y in range(int(cy - r - 2), int(cy + r + 3)):
             for x in range(int(cx - r - 2), int(cx + r + 3)):
                 dd = math.hypot(x - cx, (y - cy) * 1.1)
                 if dd > r: continue
                 p = px[x, y]; lum = (p[0] + p[1] + p[2]) / 3
-                if lum > 150 or lum < 8: continue  # leave the eye white / lash line
-                k = (1 - dd / r) ** 0.6
-                tgt = (196, 120, 255)
-                m = 0.55 * k + 0.25
-                px[x, y] = (int(p[0] * (1 - m) + tgt[0] * m * (0.6 + lum / 255)), int(p[1] * (1 - m) + tgt[1] * m * (0.6 + lum / 255)), int(p[2] * (1 - m) + tgt[2] * m * (0.6 + lum / 255)), p[3])
-    # soft additive glow + a pin catchlight
-    gl = Image.new('RGBA', im.size, (0, 0, 0, 0)); dr = ImageDraw.Draw(gl)
-    for (cx, cy, r) in eyes:
-        dr.ellipse([cx - r * 1.6, cy - r * 0.9, cx + r * 1.6, cy + r * 0.9], fill=(170, 90, 255, 70))
-    gl = gl.filter(ImageFilter.GaussianBlur(4))
-    base = im.convert('RGB'); add = Image.new('RGB', im.size, (0, 0, 0)); add.paste(gl.convert('RGB'), mask=gl.split()[3])
-    out = ImageChops.add(base, add).convert('RGBA')
+                if lum > 150 or lum < 8: continue
+                k = 0.72 - 0.12 * (1 - dd / r)
+                px[x, y] = (int(p[0] * k), int(p[1] * k), int(p[2] * k), p[3])
+    # brow shadow: a soft multiply band over the upper lids (dark brown, his skin shadow tone)
+    sh = Image.new('L', im.size, 0); dr = ImageDraw.Draw(sh)
+    for (cx, cy, r) in eyes: dr.ellipse([cx - r * 2.6, cy - r * 1.9, cx + r * 2.6, cy - r * 0.05], fill=175)
+    sh = sh.filter(ImageFilter.GaussianBlur(3.5))
+    base = im.convert('RGB'); dark = Image.new('RGB', im.size, (40, 22, 14))
+    mul = ImageChops.multiply(base, Image.blend(Image.new('RGB', im.size, (255, 255, 255)), dark, 0.62))
+    out = Image.composite(mul, base, sh).convert('RGBA')
     dr2 = ImageDraw.Draw(out)
-    for (cx, cy, r) in eyes: dr2.ellipse([cx - 1.6, cy - 2.6, cx + 0.4, cy - 0.6], fill=(240, 226, 255, 170))
+    for (cx, cy, r) in eyes: dr2.ellipse([cx - 1.2, cy - 2.2, cx + 0.0, cy - 1.0], fill=(236, 228, 218, 140))
     return out
 for nm, fn in (('smirk', smirk), ('glare', glare)):
     im = fn(); dst = os.path.join(P, 'gouki_%s.webp' % nm); im.convert('RGB').save(dst, 'WEBP', quality=88, method=6); print('wrote', dst, os.path.getsize(dst))

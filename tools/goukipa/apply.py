@@ -28,7 +28,7 @@ CSS = r'''<style id="gouki-pa-css">/* gouki-pa: Gouki over the school PA (jagged
 #wdlg.scene.pa .snm{color:#f3e9ff!important;letter-spacing:.06em}
 #wdlg.scene.pa .snm::after{content:"\00a0\00a0\25C9 SCHOOL PA";font-size:10.5px;font-style:normal;font-weight:800;letter-spacing:.16em;color:#c6a0ff;vertical-align:2px}
 #wdlg.scene.pa .sh.pt-hang .pt2{clip-path:polygon(0 3%,9% 0,22% 2.5%,38% 0,55% 2%,72% 0,88% 2.5%,100% 0,98% 18%,100% 36%,97.5% 54%,100% 72%,98% 88%,100% 100%,82% 97.5%,64% 100%,46% 98%,28% 100%,12% 97.5%,0 100%,2.5% 82%,0 64%,2% 46%,0 28%,2.5% 12%);filter:none!important}
-#wdlg.scene.pa .sh.pt-hang .pt2::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(10,0,24,.22) 0 1px,transparent 1px 3px),linear-gradient(180deg,rgba(150,80,255,.06),rgba(120,50,230,.28));pointer-events:none}
+#wdlg.scene.pa .sh.pt-hang .pt2::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(10,0,24,.22) 0 1px,transparent 1px 3px),linear-gradient(180deg,rgba(255,255,255,.03),rgba(0,0,0,.24));pointer-events:none}
 #wdlg.scene.pa.pa-in>svg.pa-burst,#wdlg.scene.pa.pa-in .sh.pt-hang .pt2{animation:paCrk .46s steps(1,end) 1}
 #wdlg.scene.pa.pa-in>i.pa-horn{animation:paHorn .34s ease-out 1}
 @keyframes paCrk{0%{opacity:.35}12%{opacity:1}22%{opacity:.55}34%{opacity:1}52%{opacity:.8}64%{opacity:1}}
@@ -161,6 +161,8 @@ NEW_FLD = ("    ['', '<p class=\"dim\">Every PA horn on the grounds squeals at o
   "    ['', '<p class=\"dim\">The horns cut out together. Up the hill, the gym stays lit.</p>', { pa: 'off' }],")
 rep('fld', OLD_FLD, NEW_FLD, 'Every seat\\u2019s full now, except two.')
 
+OLD_TINT = 'linear-gradient(180deg,rgba(150,80,255,.06),rgba(120,50,230,.28))'
+if OLD_TINT in s: s = s.replace(OLD_TINT, 'linear-gradient(180deg,rgba(255,255,255,.03),rgba(0,0,0,.24))'); done.append('tint (no purple on his face, Erik t1318u)')
 if s != s0: open(IDX, 'w', encoding='utf-8').write(s)
 # faces (same face, code-painted); only when missing so a re-apply is byte-stable
 for nm in ('smirk', 'glare'):
