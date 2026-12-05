@@ -72977,7 +72977,7 @@ back = function (win, st) { W.waveGo = 0; if (!win && !(st && st.escaped)) W.wav
   try { if (!W.waveGo && st && (win || st.escaped) && !st.boss && !st.mini && !(st.ctx && (st.ctx.c2spar || st.ctx.matspar || st.ctx.gkBond))) fightNoise(W.ryo.x, W.ryo.y, st.ctx, 'end'); } catch (eN2) { ev('world:noise:err'); }
   return r; };
 
-/* ---- 3b / 4. battle-side UI: ROUND 1 / ROUND 2 slams, WAVE chips, Escape 60%, no opening swap on wave 2, BACK AMBUSH +5 tag, S heal strip ---- */
+/* ---- 3b / 4. battle-side UI: ROUND 1 / ROUND 2 slams, WAVE chips, Escape 60%, opening free swap on wave 2 too (r2-redraw), BACK AMBUSH +5 tag, S heal strip ---- */
 root.FFF_WAVE = (function () {
   var q$ = function (s) { return document.querySelector(s); };
   function wv(st) { return st && st.ctx && st.ctx.wave || null; }
@@ -73024,7 +73024,7 @@ root.FFF_WAVE = (function () {
     /* startMatch, before the first render */
     pre: function (ST, story) { stop(); chip(0); var w = wv(story);
       if (ST.gs && story && story.ctx && story.ctx.amb && story.ctx.amb.side === 'back' && !story.ctx.amb.ko && !(w && w.n === 2) && !story.boss && !story.mini && !story.ctx.c2boss) ST.gs.amb = 1;
-      if (w && w.n === 2) { ST.swapOpen = false; if (root.FFF_ESC == null && story.esc) story.esc = WAVE.esc2; if (typeof armLeaveGuard === 'function') armLeaveGuard(400); else ST._leaveGuard = performance.now() + 400; } },
+      if (w && w.n === 2) { /* r2-redraw (Erik t1282u): ROUND 2 keeps startMatch's opening free swap (its own fresh 2, same UI as round 1); root.FFF_W2_SWAP = false restores the v6.5.30 no-swap */ if (root.FFF_W2_SWAP === false) ST.swapOpen = false; else if (ST.swapOpen && root.FFF_UI && root.FFF_UI.ev) root.FFF_UI.ev('wave:swap2:open'); if (root.FFF_ESC == null && story.esc) story.esc = WAVE.esc2; if (typeof armLeaveGuard === 'function') armLeaveGuard(400); else ST._leaveGuard = performance.now() + 400; } },
     /* startMatch, at its end */
     post: function (ST, story) { var w = wv(story); if (!w) return; chip(w.n); banner(w.n, ST, story); },
     /* endMatch, after the grade + S heal (before the rewards are settled) */
