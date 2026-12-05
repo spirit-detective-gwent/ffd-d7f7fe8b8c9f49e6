@@ -8993,7 +8993,7 @@ async function doDouble() {
     ev('dbl:land:' + who + ':' + q.n + ':' + (last ? after[1].hp : q.hp)); ips.push(p); return p; }
   var keepLand = !!(b.over && ST.story && ST.story.ctx && ST.story.ctx.gkFin);
   /* sun3-specials: Final Bell is a painted2 double (p2_dbl_fb.js: Aoi's Five-Step Cut, then Ryo's Detention Slip, with the split screens). The others (and Gouki's finale) still use the old field scene. */
-  var P2D = !keepLand && root.P2DBL && root.P2DBL.use(fx.dbl) ? root.P2DBL : null, camT = null, run;
+  var P2D = /* EMBERGOUKI_DBL */ (function (k) { var R = root.P2DBLS && root.P2DBLS[k]; try { if (R && R.use && R.use(k)) { ev('dbl:pick:p2:' + k + (keepLand ? ':gkfin' : '')); return R; } } catch (eP) {} ev('dbl:pick:old:' + k); return !keepLand && root.P2DBL && root.P2DBL.use(k) ? root.P2DBL : null; })(fx.dbl) /* /EMBERGOUKI_DBL */, camT = null, run;
   if (P2D) { AU.play('cutin'); cut.classList.add('on', 'back'); ev('dbl:p2:' + fx.dbl); sigCam(0, true, spd2, false, 450);
     run = P2D.play($('#cutCv'), { speed: spd2, hit: function (who, kind) { return land(who, kind); }, onStart: function () { camT = setTimeout(function () { sigCam(0, false, spd2); }, Math.max(0, (run && run.dur || 8) - 0.34) * 1000 / spd2); } }); }
   else run = root.DBL.play(fx.dbl, { speed: spd2, keep: keepLand, hit: function (who, kind) { return land(who, kind); } });
@@ -28738,7 +28738,7 @@ function gymHushFight(ctx, foes, n, boss) { if (!ctx) return;
   if (!h.heavy || ctx.toughHp) return; var CH2 = root.ENGINE && ENGINE.chars ? ENGINE.chars() : {};
   ctx.toughHp = foes.map(function (id) { var b = n === 3 ? GROUP3_HP : (((CH2[id] || CH2[String(id).replace(/g$/, '')] || {}).hp) | 0) || 18; return b + LIB_HUSH.heavyHp; }); ev('world:gym:heavy:' + ctx.toughHp.join(',')); }
 /* Gouki's opener: what tonight cost, in his words (t3524u: ends on his own free will) */
-function gkMotive(L) { var F = hushBossFeed(), out = (L || []).slice(), n = F.lost;
+function gkMotive(L) { /* EMBERGOUKI_RM */ var RM = typeof gkRematch === 'function' ? gkRematch() : null; if (RM) return RM; /* /EMBERGOUKI_RM */ var F = hushBossFeed(), out = (L || []).slice(), n = F.lost;
   if (!gkLive()) return out;
   if (n) out.push(['gouki', n === 1 ? 'One of yours walked onto my court tonight. I felt it.' : n + ' of yours walked onto my court tonight. {slow}I felt every one.{/slow}', { mood: 'calm' }]);
   else out.push(['gouki', 'Nobody new on my court tonight. {slow}You were careful.{/slow} It won\u2019t help.', { mood: 'calm' }]);
@@ -28747,6 +28747,25 @@ function gkMotive(L) { var F = hushBossFeed(), out = (L || []).slice(), n = F.lo
   out.push(['ryo', 'How\u2019d a student break a Warden seal?', { mood: 'neutral' }]);
   out.push(['gouki', 'Get through me and find out.', { mood: 'calm' }]); /* sun3-kimura: burning questions before the fight (t3751u) */
   return out; }
+/* EMBERGOUKI_RM_BEGIN (Erik t1333u): back on the Main Court after a failed attempt, Gouki knows they came back.
+ * One short exchange instead of the first-attempt entry (the halls line, the motive lines, Ryo's seal question); a different variant each attempt. */
+var GK_RM = [
+  [['', '<p class="dim">Gouki hasn\u2019t moved from center court. He watches them walk back in.</p>'],
+    ['gouki', 'Back already?{p} {slow}The bleachers have room for one more.{/slow}', { mood: 'calm' }],
+    ['ryo', 'Save the seat. You\u2019ll need it.', { mood: 'neutral' }]],
+  [['', '<p class="dim">The crack under center court pulses as they step back onto the floor.</p>'],
+    ['gouki', 'You crawled back. Good.{p} {slow}I hate leaving a meal half-finished.{/slow}', { mood: 'calm' }],
+    ['ryo', 'Then finish it. If you can.', { mood: 'neutral' }]],
+  [['', '<p class="dim">Gouki is waiting exactly where they left him.</p>'],
+    ['gouki', 'Again?{p} {slow}Every time you fall, my court gets a little hungrier.{/slow}', { mood: 'calm' }],
+    ['ryo', 'Then it can watch you go down.', { mood: 'neutral' }]]];
+function gkTryS() { var ng = SAVE.ngp | 0, t = SAVE.gkTry; if (!t || t.ng !== ng) t = SAVE.gkTry = { ng: ng, n: 0, r: 0 }; return t; }
+function gkRematch() { try { if (SAVE.gouki || SAVE.ch1 || root.GK_RM_OFF) return null; var t = gkTryS(); if (!(t.n | 0)) return null; /* no Gouki fight yet this run: the first-attempt entry */
+    var i = (t.r | 0) % GK_RM.length; t.r = (t.r | 0) + 1; save(); ev('world:gouki:rematch:' + t.n + ':' + i);
+    return GK_RM[i].map(function (l) { return l.slice(); }); } catch (e) { return null; } }
+/* an attempt = a Gouki finale fight that starts (phase 1, the loop, or the Bond round); counted per run (NG+ keyed) */
+if (typeof fight === 'function' && !fight._gkRm) { (function (f0) { fight = function (a, b, c) { try { if (a && a[0] === 'gouki' && c && c.gkPhase && !SAVE.gouki && !SAVE.ch1) { var t = gkTryS(); t.n = (t.n | 0) + 1; } } catch (eT) {} return f0.apply(this, arguments); }; fight._gkRm = 1; })(fight); }
+/* EMBERGOUKI_RM_END */
 /* ---- actors ---- */
 function gkActor(img, x, y, fa, cls) { var s = intSprite(img, SPH, cls || 'lnpc'); s.el.dataset.cel = 1; s.x = x; s.y = y; place(s, 0); waddle(s, 0, fa == null ? Math.PI / 2 : fa); (W.gkA = W.gkA || []).push(s); return s; }
 function gkKid(id, p, fa, hollow) { var R = GYMG[gymRoom()], a = lw(R, p), s = gkActor((GK_BODY[id] || 'cafe_stu') + '_map', a[0], a[1], fa); s.el.dataset.npc = 'gk_' + id; s.nm = GK_HNM[id]; if (hollow) s.el.classList.add('hollow'); (W.gkN = W.gkN || {})[id] = s; return s; }
