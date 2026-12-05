@@ -8,6 +8,23 @@ B, E = '/* TKQ_BEGIN */\n', '/* TKQ_END */\n'
 s = idx.read_text()
 if B in s:
     a = s.index(B); b = s.index(E, a) + len(E); s = s[:a] + s[b:]
+# ---- the fixed Punks order (FFF_TKQ.ORDER, Erik t1268u-t1270u): earlier chain modules ask root.FFF_TK_PRE(k) "may boss k's chain start?" ----
+PRE = "(typeof root.FFF_TK_PRE === 'function' ? root.FFF_TK_PRE('%s') : %s)"
+PATCHES = [
+  ("function punkAfterSeal() { return on() && nailsRun() && !!E().seal_sento; }",
+   "function punkAfterSeal() { return on() && nailsRun() && " + PRE % ('depot', '!!E().seal_sento') + "; } /* TKQ order */", 5),
+  ("function p6Enter() { return on() && nailsRun() && !!E().seal_sento && p5Done(); }",
+   "function p6Enter() { return on() && nailsRun() && " + PRE % ('game', '(!!E().seal_sento && p5Done())') + "; } /* TKQ order */", 1),
+  ("if (st13() === 'done' && !NS().udon && nailsRun() && dist(r, 950, 3360) < 520)",
+   "if (st13() === 'done' && !NS().udon && nailsRun() && " + PRE % ('sento', 'true') + " && dist(r, 950, 3360) < 520) /* TKQ order */", 1),
+  ("own = 'arcade', order = ['depot', 'game', 'sento'];",
+   "own = 'arcade', order = (root.FFF_TKQ && root.FFF_TKQ.ORDER) ? root.FFF_TKQ.ORDER.filter(function (k) { return k !== 'arcade'; }) : ['depot', 'game', 'sento']; /* TKQ order */", 1),
+]
+for a, b, n in PATCHES:
+    c = s.count(a)
+    if c == 0 and b in s: continue
+    assert c == n, (a[:50], c)
+    s = s.replace(a, b)
 m = '\n/* FFF_LN: the Coin Laundry on Gym Lane'
 i = s.index(m) + 1
 s = s[:i] + B + js + ('\n' if not js.endswith('\n') else '') + E + s[i:]

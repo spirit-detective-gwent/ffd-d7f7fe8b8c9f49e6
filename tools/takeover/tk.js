@@ -40,6 +40,23 @@
   var H = 'c2_hustler', Pnk = 'c2_punk', R = 'c2_boso', SY = 'c2_suit', LOCKS = (typeof CQ !== 'undefined' && CQ.locks) || 'cq2_locks';
   var ARC_DOOR = [2180, 3352];
 
+  /* ---------------- the fixed Punks order (Erik t1270u): Masa, Goda, Jin, then Nails. Flipping it is this one line. ---------------- */
+  var ORDER = TK.ORDER = ['depot', 'sento', 'game', 'arcade'];
+  function introDone() { return S().q.cq2_n_look === 9; }
+  /* may boss k's chain start? the first needs the Nails intro (Alley Cat lesson); each later one needs every earlier medallion.
+     Old saves that already hold a later medallion keep it; the next missing boss in this order is the one that opens. */
+  function pre(k) { if (!nailsRun()) return k === 'depot' ? !!E().seal_sento : true; var i = ORDER.indexOf(k); if (i < 0) return true;
+    if (i === 0) return (introDone() && briefed(0)) || ORDER.some(function (q) { return seal(q); });
+    for (var j = 0; j < i; j++) if (!seal(ORDER[j])) return false; return briefed(i); }
+  function nextBoss() { for (var i = 0; i < ORDER.length; i++) if (!seal(ORDER[i])) return ORDER[i]; return null; }
+  TK.pre = pre; TK.nextBoss = nextBoss;
+  root.FFF_TK_PRE = function (k) { try { return pre(k); } catch (e) { return k === 'depot' ? !!E().seal_sento : true; } };
+  /* after-medallion lines follow the order (Aoi's "Wagashi row. Masa and the Riders." is the Nails lead now, before Goda) */
+  var SEALN_P = { 1: 'Masa\u2019s down. G\u014dda next. Kitsune-no-Yu, past Lantern Alley.', 2: 'Two. Jin\u2019s strip is next. The Neon Game Center.', 3: 'Three. That leaves Nails.' };
+  var SEALN0 = null;
+  function sealLines() { try { if (typeof C2SC !== 'object' || !C2SC.sealN) return; if (!SEALN0) SEALN0 = C2SC.sealN;
+    if (nailsRun()) { if (C2SC.sealN === SEALN0) { var o = Object.assign({}, SEALN0); Object.keys(SEALN_P).forEach(function (k) { o[k] = SEALN_P[k]; }); C2SC.sealN = o; } } else if (C2SC.sealN !== SEALN0) C2SC.sealN = SEALN0; } catch (e) {} }
+
   /* ---------------- quests (generic C2Q journal: steps done = index < step) ---------------- */
   var QD = 'cq2_tk_dep', QJ = 'cq2_tk_syn', QT = 'cq2_tk_toll';
   var QM = {};
@@ -192,11 +209,11 @@
   TK.depGate = depGate;
   var P4 = root.FFF_S2P4;
   if (P4 && typeof P4.qDone === 'function') { var p4q0 = P4.qDone; P4.qDone = function () { var r = p4q0.apply(this, arguments); try { if (r && depGate()) return false; } catch (e) {} return r; }; }
-  if (typeof c2LmOpen === 'function') { var lmo0 = c2LmOpen; c2LmOpen = function (k) { try { if (k === 'depot' && depGate()) return false; } catch (e) {} return lmo0.apply(this, arguments); }; }
+  if (typeof c2LmOpen === 'function') { var lmo0 = c2LmOpen; c2LmOpen = function (k) { try { if (k === 'depot' && depGate()) return false; if (nailsRun() && k !== 'arcade' && ORDER.indexOf(k) > 0 && !seal(k) && !pre(k)) return false; } catch (e) {} return lmo0.apply(this, arguments); }; }
   /* ---------------- Jin: the Game Center floor waits for his streets ---------------- */
   function p6() { return root.FFF_S2P6; }
   function p6Stg() { try { return p6().stg(); } catch (e) { return ''; } }
-  function synGate() { return nailsRun() && seal('depot') && !seal('game') && p6Stg() === 'izak' && !q9(QJ) && !T().synSkip; }
+  function synGate() { return nailsRun() && pre('game') && !seal('game') && p6Stg() === 'izak' && !q9(QJ) && !T().synSkip; }
   TK.synGate = synGate;
   if (typeof c2ActC === 'function') {
     var act0 = c2ActC;
@@ -214,8 +231,8 @@
   /* ---------------- Nails' Toll ---------------- */
   function tollSt() { return T().toll || ''; }
   function setToll(v) { T().toll = v; sv(); ev('world:tk:toll:' + v); }
-  function tollLive() { return nailsRun() && rivals3() && !seal('arcade'); }
-  TK.tollSt = tollSt; TK.setToll = setToll;
+  function tollLive() { return nailsRun() && rivals3() && !seal('arcade') && briefed(3); }
+  TK.tollSt = tollSt; TK.setToll = setToll; TK.tollLive = tollLive;
   var TOLL = { a: { k: 'tk_toll_a', at: [2000, 470] }, b: { k: 'tk_toll_b', at: [2720, 470] } };
   var CAST = { chiyo: null, flip: null, a: [], b: [] };
   var VT = TK.VT = {
@@ -226,7 +243,8 @@
     pairA: [['c2_punk', 'Toll first. Then you can see the boss.'], ['ryo', 'We already paid. Every street on the map.']],
     pairB: [['c2_punk', 'Booth\u2019s closed to you, kid. Nails\u2019 orders.'], ['aoi', 'Then open it.']],
     boss: [['mb2_arcade', 'Three medallions. You did the work, kid.'], ['mb2_arcade', 'Now the toll. Every street you took pays me. That\u2019s the deal.'],
-      ['ryo', 'The deal was the coat. Not the shopkeepers.'], ['mb2_arcade', '{slow}Everyone pays.{/slow} That\u2019s what keeps the lights on in here.']],
+      ['ryo', 'We didn\u2019t take those streets for you.'], ['mb2_arcade', '\u2026No?'], ['aoi', 'We took them to get to the medallions. And to get them off people like you.'],
+      ['mb2_arcade', '{slow}So the recruits were never mine.{/slow}'], ['mb2_arcade', 'Everyone pays. You first.']],
     bossR: { fierce: [['ryo', 'Then I\u2019m done paying.']], strategic: [['ryo', 'Your crew stopped backing you at the gate. Count it.']], balanced: [['ryo', 'Take the toll off, Nails. Or I take your medallion.']] },
     out: [['', '<p class="dim">Nails is down on the tiles in front of his booth. A thread of dark smoke lifts off him and is gone.</p>'], ['mb2_arcade', '\u2026My feet hurt. How long have I been standing in this booth?'],
       ['mb2_arcade', 'A man walked up to the booth once. Hat, long coat. Didn\u2019t pay the toll. Paid me with a deal instead.'], ['mb2_arcade', '\u201cEveryone will pay you.\u201d That\u2019s what he said. I remember the hat. I don\u2019t remember the rest.'],
@@ -280,6 +298,7 @@
     var lmb0 = c2LmBoss;
     c2LmBoss = function (k) {
       try {
+        if (k === 'arcade' && nailsRun() && briefDue() >= 0 && !W.c2busy && !W.busy && W.c2n && W.c2n.boss) { briefScene(briefDue()); return; }
         if (k === 'arcade' && tollLive()) {
           var b = W.c2n && W.c2n.boss; if (!b || W.c2busy || W.busy) return;
           if (!qOn(QT)) tollOpen();
@@ -331,6 +350,62 @@
     };
   }
 
+  /* ---------------- Nails' orders: a briefing before each boss, a debrief after each medallion (Erik t1272u / t1273u) ----------------
+     Played straight in front of Nails, with Flip as his runner; on the way out a short Ryo / Aoi aside shows the cover.
+     The debrief is the step that unlocks the next target. Old saves already past a step count as briefed. */
+  var BK = ['b0', 'd1', 'd2', 'd3'];
+  function legacy(i) { var s = S(), e = E();
+    if (i === 0) return s.q.cq2_s2_waga != null || ORDER.some(function (q) { return seal(q); });
+    if (i === 1) return seal('sento') || !!NS().udon || s.q.cq2_nq_west != null;
+    if (i === 2) return seal('game') || s.q.cq2_s2_jin != null;
+    if (i === 3) return seal('arcade') || qOn(QT) || q9(QT); return true; }
+  function briefed(i) { return !!T()[BK[i]] || legacy(i); }
+  TK.briefed = briefed;
+  function briefDue() { if (!nailsRun() || !introDone()) return -1; for (var i = 0; i < 4; i++) { if (briefed(i)) continue; if (i === 0 || seal(ORDER[i - 1])) return i; return -1; } return -1; }
+  TK.briefDue = briefDue;
+  var NB = TK.NB = {
+    b0: [['mb2_arcade', 'Sit down. Not on the crate. That\u2019s Flip\u2019s.'], ['mb2_arcade', 'Here\u2019s the job. When we\u2019re done, every street on that map is Punk red.'], ['aoi', 'Every street. Four crews.'],
+      ['mb2_arcade', 'One at a time. Masa first. His Riders run on a schedule, and schedules break.'], ['mb2_arcade', 'Hit Wagashi Row hard. His scouts will run to the quay to warn him.'],
+      ['mb2_arcade', 'Follow the runners. The bridge, Minato-s\u014d, the south quay, the approach. Street by street, up to his yard door.'], ['n13flip', 'I\u2019ll be on the row. Two of ours when it counts.']],
+    b0R: { fierce: [['ryo', 'Then we start tonight.']], strategic: [['ryo', 'Cut the schedule, then the man.']], balanced: [['ryo', 'And the people who live on those streets?'], ['mb2_arcade', 'Keep them out of it. Red streets pay better with the shops open.']] },
+    b0E: [['mb2_arcade', 'Go. Flip, the row.']],
+    a0: [['aoi', '{quiet}He wants the map. We want what\u2019s on Masa\u2019s door.{/quiet}'], ['ryo', 'The medallion. And whatever it\u2019s been taking out of the people around it.'], ['aoi', 'Then we smile at Nails until we have all four.']],
+    d1: [['', '<p class="dim">Nails turns Masa\u2019s medallion over in his fingers. For a moment the light on it goes purple.</p>'], ['mb2_arcade', 'Masa\u2019s token. Clean work.'], ['mb2_arcade', 'Keep it. I don\u2019t carry other men\u2019s medals.'],
+      ['aoi', 'You could have taken the depot yourself.'], ['mb2_arcade', '{slow}Could have.{/slow} I wanted to see if you would.']],
+    d1R: { fierce: [['ryo', 'Now you\u2019ve seen.']], strategic: [['ryo', 'And now you know we can.']], balanced: [['ryo', 'Nobody on the quay got hurt. That matters to us.']] },
+    d1E: [['mb2_arcade', 'G\u014dda next. The Hustlers hold the west. The udon corner, the side street, the hotel row, the wall.'], ['mb2_arcade', 'Start at Kitsune Udon. Take the corner and the west follows. Then his bathhouse.'], ['n13flip', 'Udon corner. I\u2019ll text when the shutter goes up.']],
+    a1: [['ryo', '{quiet}Did you see his hands when he held it?{/quiet}'], ['aoi', 'Purple. Same as the seals.'], ['ryo', 'Whatever is in those medallions has him too.'], ['aoi', 'Then we keep them away from him. Smile. Walk.']],
+    d2: [['mb2_arcade', 'The big man. Heard he hit the tiles hard.'], ['aoi', 'He fought for his crew.'], ['mb2_arcade', 'Funny thing. Two medallions, and neither one is on my counter.'], ['mb2_arcade', '{slow}Why is that, kid?{/slow}']],
+    d2R: { fierce: [['ryo', 'Because I took them. You want them, come and get them.'], ['mb2_arcade', 'Ha. That\u2019s the right answer.']], strategic: [['ryo', 'Because the coat counts them. If they sit on your counter, he comes here first.'], ['mb2_arcade', '\u2026Good. Keep thinking like that.']], balanced: [['ryo', 'You told me to keep them. Your words.'], ['mb2_arcade', 'So I did. Don\u2019t make me regret it.']] },
+    d2E: [['mb2_arcade', 'Jin. He thinks he\u2019s the house. Every table on the strip is his.'], ['mb2_arcade', 'So we don\u2019t play his tables. Chuo-d\u014dri, the east side street, the north-east blocks first. Then his places on the strip, until someone tells you where he sits.'], ['n13flip', 'He watches the floor on cameras. Walk soft.']],
+    a2: [['aoi', '{quiet}That was close.{/quiet}'], ['ryo', 'He\u2019s counting. He just doesn\u2019t know what yet.'], ['aoi', 'Two more. Don\u2019t give him a reason.']],
+    d3: [['', '<p class="dim">Nails sets three tokens in a row on his toll counter. The purple in them catches the lamp.</p>'], ['mb2_arcade', 'Masa\u2019s schedule. G\u014dda\u2019s water. Jin\u2019s house. All Punk red.'], ['aoi', 'Then the job\u2019s done.'],
+      ['mb2_arcade', '{slow}Almost.{/slow} Now the whole map pays. That was always the job.'], ['ryo', 'Pays who?'], ['mb2_arcade', 'The booth. Go walk the row. See how it looks from the street.'], ['n13flip', '\u2026']],
+    a3: [['ryo', '{quiet}He was never taking the streets back for anyone.{/quiet}'], ['aoi', 'Then the cover ends tonight.']]
+  };
+  var BFLIP = null, ASIDE = null;
+  function bossPulse() { /* the medallion's purple, on Nails only, once inside the scene (the v4.24 wisp canvas; finite, no loop) */
+    try { var b = W.c2n && W.c2n.boss; if (!b || !b.el) return; var el = b.el, f0 = el.style.filter || '';
+      el.style.transition = 'filter .6s ease'; el.style.filter = 'drop-shadow(0 0 4px rgba(150,110,255,.95)) drop-shadow(0 0 12px rgba(150,110,255,.6))'; /* the ghost-wisp purple already in the CSS */
+      setTimeout(function () { try { el.style.filter = f0; setTimeout(function () { el.style.transition = ''; }, 700); } catch (e2) {} }, 4200);
+      if (typeof spiritWisp === 'function') spiritWisp(el.getBoundingClientRect(), false, 'nails_pulse'); } catch (e) {} }
+  function briefScene(i) {
+    var k = BK[i], b = W.c2n && W.c2n.boss; ev('world:tk:brief:' + k);
+    var L = NB[k].concat(NB[k + 'R'] ? pp(NB[k + 'R']) : [], NB[k + 'E'] || []);
+    if (b) { W.path = []; W.ryo.v = 0; try { stickEnd(); } catch (e) {} c2Face(W.ryo, b.x, b.y); }
+    if (i === 1 || i === 3) setTimeout(bossPulse, 300);
+    talk(L, function () { T()[k] = 1; ASIDE = 'a' + i; sv(); ev('world:tk:briefed:' + k);
+      var nx = ['Masa\u2019s Riders', 'G\u014dda\u2019s Hustlers', 'Jin\u2019s Syndicate', 'The toll'][i];
+      try { qBanner('NAILS\u2019 ORDERS', nx, i === 3 ? 'Walk the row.' : i === 0 ? 'Wagashi Row first.' : i === 1 ? 'Kitsune Udon first.' : 'Chuo-d\u014dri first.'); } catch (eQ) {} });
+  }
+  function briefPop() { var due = briefDue(); if (room() !== 'arcade' || due < 0) { if (BFLIP) { kill(BFLIP); BFLIP = null; } return; }
+    if (!alive(BFLIP)) { var L = C2LM.arcade; BFLIP = npc('n13flip', L.bat[0] - 110, L.bat[1] + 80, -Math.PI / 4); } }
+  function asideTick() { if (!ASIDE || !inTown() || busy()) return; var k = ASIDE; ASIDE = null; talk(NB[k] || []); ev('world:tk:aside:' + k); }
+  function briefT() { var i = briefDue(); if (i < 0) return null; var q = { qid: LOCKS, kind: 'main', dg: 'c2', rooms: [], n: 'Nails\u2019 Orders' };
+    if (room() === 'arcade') { var L = C2LM.arcade; return Object.assign(q, { lab: 'Nails', x: L.bat[0], y: L.bat[1] - 90, c2: 'arcade', loc: 'Ginko Sh\u014dtengai Arcade \u00b7 Nails\u2019 orders' }); }
+    return Object.assign(q, { lab: 'Nails', x: ARC_DOOR[0], y: ARC_DOOR[1] - 80, c2: 'town', loc: 'Ginko Sh\u014dtengai Arcade \u00b7 ' + (i === 0 ? 'Nails\u2019 orders' : 'report to Nails') }); }
+  TK.briefT = briefT;
+
   /* ---------------- markers + journal ---------------- */
   var X3 = [2560, 3190];
   function onb() { var e = E(); return on() && !e.run_fac && !e.solo && c2Seals() === 0; }
@@ -338,6 +413,7 @@
     var s = S(), qa = s.qa, e = E();
     if (onb() && (qa === LOCKS || qa === 'cq2_clash')) return { qid: qa, kind: 'main', lab: 'Wagashi row', x: X3[0], y: X3[1] - 70, dg: 'c2', c2: 'town', rooms: [], loc: 'Wagashi row \u00b7 Nails\u2019 Punks against Masa\u2019s Riders', n: qa === LOCKS ? 'Four Corners' : (C2Q[qa] && C2Q[qa].n) || '' };
     if (!nailsRun()) return null;
+    var bT = briefT(); if (bT && (qa === LOCKS || !qa || qa === QD || qa === QJ)) return bT;
     function streetT(id, qid) { var c = ST[id]; return { qid: qid, kind: 'main', lab: c.z, x: c.at[0], y: c.at[1] - 70, dg: 'c2', c2: 'town', rooms: [], loc: c.z + ' \u00b7 ' + c.n, n: QM[qid].n }; }
     if (qa === QD && qOn(QD)) { var d = depSt(); if (d === 'br') return streetT(stWon('br') ? 'mi' : 'br', QD); if (d === 'qy') return streetT('qy', QD); if (d === 'ap') return streetT('ap', QD); }
     if (qa === QJ && qOn(QJ)) { var j = synSt(); if (j === 'ch' || j === 'es' || j === 'ne') return streetT(j, QJ); }
@@ -355,10 +431,16 @@
     }
     return null;
   }
+  function outOfOrder(t) { try { if (!nailsRun() || !t) return false; var s2 = (t.lab || '') + ' ' + (t.loc || '');
+      if (!pre('sento') && /Udon|Kitsune-no-Yu|G\u014dda|West side street|Hotel Row|west wall|Kissa/i.test(s2)) return true;
+      if (!pre('game') && /Neon Game|Jin|Syndicate|izakaya|Ramen|Karaoke/i.test(s2) && !/Tetsu|Club Kitsune/.test(s2)) return true; return false; } catch (e) { return false; } }
+  function orderT() { var nx = nextBoss(); if (!nx || nx === 'arcade') return null; var d = c2DoorOf(nx), L = C2LM[nx];
+    return { qid: LOCKS, kind: 'main', lab: L.n.split(' ')[0], x: d.at[0], y: d.at[1] - 80, dg: 'c2', c2: 'town', rooms: [], loc: (typeof C2LMZ === 'object' ? C2LMZ[nx] + ' \u00b7 ' : '') + L.n, n: 'Four Corners' }; }
+  TK.orderT = orderT;
   function depotStale(t) { try { return nailsRun() && seal('depot') && t && /depot|yard/i.test((t.lab || '') + ' ' + (t.loc || '')) && S().qa === LOCKS; } catch (e) { return false; } }
   TK.tgt = tgt;
   if (typeof c2QT === 'function') { var qt0 = c2QT; c2QT = function () { try { var t = tgt(); if (t) return t; } catch (e) { ev('world:tk:err:qt:' + (e && e.message)); }
-    var r = qt0.apply(this, arguments); try { if (depotStale(r)) { ev('world:tk:qt:nodepot'); var e2 = E(); if (e2.roofTold) { var dT = c2DoorOf('roof'); return { qid: LOCKS, kind: 'main', lab: 'Tower', x: dT.at[0], y: dT.at[1] - 80, dg: 'c2', c2: 'town', rooms: [], loc: 'Central Tower \u00b7 the door', n: 'Four Corners' }; } } } catch (e3) {} return r; }; }
+    var r = qt0.apply(this, arguments); try { if (nailsRun() && depotStale(r) && c2Seals() < 4) { var bT2 = briefT(); if (bT2) return bT2;  if (nextBoss() === 'sento' && !NS().udon) return { qid: LOCKS, kind: 'main', lab: 'Kitsune Udon', x: 950, y: 3300, dg: 'c2', c2: 'town', rooms: [], loc: 'Kitsune Udon \u00b7 the udon corner, G\u014dda\u2019s west', n: 'Four Corners' }; var oT2 = orderT(); if (oT2) return oT2; } if (outOfOrder(r)) { ev('world:tk:qt:order'); var oT = orderT(); if (oT) return oT; } if (depotStale(r)) { ev('world:tk:qt:nodepot'); var e2 = E(); if (e2.roofTold) { var dT = c2DoorOf('roof'); return { qid: LOCKS, kind: 'main', lab: 'Tower', x: dT.at[0], y: dT.at[1] - 80, dg: 'c2', c2: 'town', rooms: [], loc: 'Central Tower \u00b7 the door', n: 'Four Corners' }; } } } catch (e3) {} return r; }; }
   if (typeof c2LocksT === 'function') { var lt0 = c2LocksT; c2LocksT = function () { try { if (S().qa === LOCKS) { var t = tgt(); if (t) return t; } } catch (e) {} return lt0.apply(this, arguments); }; }
   if (typeof c2QDetail === 'function') {
     var qd0 = c2QDetail;
@@ -381,7 +463,9 @@
 
   /* ---------------- repair / flow (rides c2Frame, 4 Hz) ---------------- */
   function repair() {
+    sealLines();
     if (!nailsRun()) return;
+    if (!introDone() && !seal('depot') && E().n13r !== 'dep') { E().n13r = 'dep'; E().n13b = 'X3'; } /* Nails' rival lead is Masa (Wagashi row) */
     if (!T().reg && blkReg()) { T().reg = 1; quietWin(['home', 'south']); sv(); }
     blkReg(); zonesReg();
     var s = S(), w = won();
@@ -407,16 +491,16 @@
     var fr0 = c2Frame;
     c2Frame = function (dt) {
       fr0.apply(this, arguments);
-      try { if (!nailsRun() && !onb()) return; acc += dt || 0.016; var k = room(); if (k !== lastRoom) { lastRoom = k; acc = 1; }
+      try { if (!nailsRun() && !onb()) { if (SEALN0) sealLines(); return; } acc += dt || 0.016; var k = room(); if (k !== lastRoom) { lastRoom = k; acc = 1; }
         if (acc < 0.25) return; acc = 0; TK.ticks = (TK.ticks | 0) + 1;
-        repair(); if (inTown()) { crewSync(); popTown(); stamps(); } popArcade();
+        repair(); if (inTown()) { crewSync(); popTown(); stamps(); asideTick(); } popArcade(); briefPop();
       } catch (eF) { if (!TK.ferr) { TK.ferr = String(eF && eF.message); ev('world:tk:err:frame:' + (eF && eF.message)); } }
     };
   }
   /* the arcade holds the world still while Nails is on screen and Ryo stands idle (bossHoldStill), so c2Frame pauses there:
      the booth crew check also rides dlgGuard, which runs on every frame, throttled the same way */
   var accA = 0;
-  if (typeof dlgGuard === 'function') { var dg0 = dlgGuard; dlgGuard = function (dt) { var r = dg0.apply(this, arguments); try { if (W.inside && W.inside.id === 'c2_arcade' && nailsRun() && qOn(QT)) { accA += dt || 0.016; if (accA >= 0.25) { accA = 0; popArcade(); } } } catch (e) {} return r; }; }
+  if (typeof dlgGuard === 'function') { var dg0 = dlgGuard; dlgGuard = function (dt) { var r = dg0.apply(this, arguments); try { if (W.inside && W.inside.id === 'c2_arcade' && nailsRun() && qOn(QT)) { accA += dt || 0.016; if (accA >= 0.25) { accA = 0; popArcade(); } } if (W.inside && W.inside.id === 'c2_arcade' && nailsRun() && briefDue() >= 0) { accA += 0; briefPop(); } } catch (e) {} return r; }; }
   TK.repair = repair;
   ev('world:tk:ready');
   } catch (eAll) { try { ev('world:tk:err:init:' + (eAll && eAll.message)); } catch (e2) {} }

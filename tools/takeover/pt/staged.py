@@ -33,6 +33,37 @@ async def drain(pg, n=60, shotname=None):
         if not st: return won
         await pg.wait_for_timeout(350)
     return won
+SCRIPT = []
+async def brief(pg, i, tag):
+    """Nails' briefing / debrief i in the arcade (real c2LmBoss path), shots through the scene, then the Ryo/Aoi aside outside"""
+    await J(pg, "window.__lines=[]")
+    await J(pg, "c2Enter('arcade')"); await pg.wait_for_timeout(2500); await drain(pg, 20)
+    ok('BRIEF %s due in the arcade' % tag, await J(pg, "FFF_TKQ.briefDue()") == i, str(await J(pg, "FFF_TKQ.briefDue()")))
+    t = await J(pg, QT); ok('BRIEF %s marker on Nails' % tag, t and t.get('lab') == 'Nails', json.dumps(t, ensure_ascii=False))
+    await tp(pg, 3372, 470); await pg.wait_for_timeout(900); await shot(pg, 'BRIEF_%s_0_room' % tag)
+    await J(pg, "c2LmBoss('arcade')"); await pg.wait_for_timeout(700)
+    n = 0
+    for k in range(40):
+        if not await J(pg, "!!(W.dlg||document.querySelector('#wdlg.on'))"): break
+        if n in (0, 3, 6, 9): await pg.wait_for_timeout(2400 if n == 0 else 1300); await shot(pg, 'BRIEF_%s_%d' % (tag, n + 1))
+        c = await pg.evaluate(GK.TAPS)
+        if c: await pg.touchscreen.tap(c[0], c[1])
+        else: await pg.touchscreen.tap(195, 600)
+        n += 1; await pg.wait_for_timeout(450)
+    await drain(pg, 20)
+    ok('BRIEF %s done -> briefed' % tag, await J(pg, "FFF_TKQ.briefed(%d)" % i))
+    lines = await J(pg, "window.__lines.slice()") or []
+    await J(pg, "window.__lines=[]")
+    await J(pg, "c2Out('arcade')"); await pg.wait_for_timeout(2600)
+    for k in range(12):
+        if await J(pg, "!!(W.dlg||document.querySelector('#wdlg.on'))"): break
+        await pg.wait_for_timeout(400)
+    await pg.wait_for_timeout(1300); await shot(pg, 'BRIEF_%s_aside' % tag)
+    await drain(pg, 30)
+    aside = await J(pg, "window.__lines.slice()") or []
+    ok('BRIEF %s aside played outside' % tag, len(aside) >= 2, json.dumps(aside, ensure_ascii=False))
+    SCRIPT.append((tag, lines, aside)); L('  SCRIPT', tag, json.dumps(lines, ensure_ascii=False), '| ASIDE', json.dumps(aside, ensure_ascii=False))
+    t = await J(pg, QT); L('  marker after %s' % tag, json.dumps(t, ensure_ascii=False)); return t
 async def mapshot(pg, name):
     r = await J(pg, "(function(){try{ pause('map'); return 'map' }catch(e){return e.message}})()")
     await pg.wait_for_timeout(900); p = await shot(pg, name); await close_menu(pg); await pg.wait_for_timeout(400); return r
@@ -74,7 +105,22 @@ async def main():
             await J(pg, "(function(){var S=c2S(),e=S.e;e.run_fac='arc';e.seal_sento=e.sealIn_sento=e.seal_depot=e.sealIn_depot=1;e.tk={reg:0,w_br:1,w_mi:1,w_qy:1,w_ap:1,w_ch:1,w_es:1,w_ne:1,hSt:1,ySt:1};['cq2_n_meet','cq2_n_tin','cq2_n_look','cq2_nq_west','cq2_nq_cold','cq2_nq_paint','cq2_nq_door','cq2_nq_seal','cq2_s2_waga','cq2_s2_runs','cq2_s2_boat','cq2_s2_gar','cq2_s2_depot','cq2_tk_dep','cq2_tk_syn'].forEach(function(q){S.q[q]=9});save();return 1})()")
         else:
             # ---- side with the Punks, Goda + Wagashi done, Off Schedule done
-            await J(pg, "(function(){var S=c2S(),e=S.e;e.run_fac='arc';e.seal_sento=1;e.sealIn_sento=1;e.nq=e.nq||{};e.nq.won=e.nq.won||{};e.nq.won.x3=1;['cq2_n_meet','cq2_n_tin','cq2_n_look','cq2_nq_west','cq2_nq_cold','cq2_nq_paint','cq2_nq_door','cq2_nq_seal','cq2_s2_waga','cq2_s2_runs','cq2_s2_boat','cq2_s2_gar'].forEach(function(q){S.q[q]=9});S.qa='cq2_locks';e.n13corner=1;save();return 1})()")
+            # ---- ORDER step 0: sided with the Punks, Nails intro done -> Masa first (Wagashi row from Flip)
+            await J(pg, "(function(){var S=c2S(),e=S.e;e.run_fac='arc';['cq2_n_meet','cq2_n_tin','cq2_n_look'].forEach(function(q){S.q[q]=9});S.qa='cq2_locks';e.n13corner=1;save();return 1})()")
+            t = await J(pg, QT); ok('BRIEF b0 marker -> Nails before Masa', t and t.get('lab') == 'Nails', json.dumps(t, ensure_ascii=False))
+            ok('BRIEF b0 Masa door shut before briefing', not await J(pg, "FFF_TK_PRE('depot')"))
+            L('  map', await mapshot(pg, 'BRIEF_b0_map_marker_nails'))
+            await brief(pg, 0, 'b0')
+            await tp(pg, 2400, 3250); await pg.wait_for_timeout(2500); await drain(pg, 60)
+            t = await J(pg, QT); L('  marker', json.dumps(t, ensure_ascii=False))
+            ok('ORDER after intro: marker = Wagashi row / Masa, not Goda', t and not any(w in ((t.get('lab') or '') + (t.get('loc') or '')) for w in ('Udon', 'Kitsune-no-Yu', 'Gōda')), json.dumps(t, ensure_ascii=False))
+            ok('ORDER sento + game doors shut before Masa', not await J(pg, "c2LmOpen('sento')") and not await J(pg, "c2LmOpen('game')"))
+            L('  map', await mapshot(pg, 'ORDER1_map_after_intro_masa_first'))
+            await J(pg, "(function(){var S=c2S(),e=S.e;S.q.cq2_s2_waga=9;e.nq=e.nq||{};e.nq.won=e.nq.won||{};e.nq.won.x3=1;S.qa='cq2_locks';save();return 1})()")
+            await pg.wait_for_timeout(1500); await drain(pg, 40)
+            t = await J(pg, QT); ok('ORDER after Wagashi row: still Masa, not Goda', t and not any(w in ((t.get('lab') or '') + (t.get('loc') or '')) for w in ('Udon', 'Kitsune-no-Yu', 'Gōda')), json.dumps(t, ensure_ascii=False))
+            L('  map', await mapshot(pg, 'ORDER2_map_after_wagashi'))
+            await J(pg, "(function(){var S=c2S(),e=S.e;['cq2_s2_runs','cq2_s2_boat','cq2_s2_gar'].forEach(function(q){S.q[q]=9});S.qa='cq2_locks';save();return 1})()")
             await tp(pg, 3610, 3360); await pg.wait_for_timeout(2500); await drain(pg, 80)
             st = await J(pg, "(function(){var S=c2S();return {qa:S.qa,dep:(S.e.tk||{}).dep,open:c2LmOpen('depot'),p4:FFF_S2P4.qDone(),tally:FFF_TKQ.tally()}})()"); L('  ', json.dumps(st))
             ok('P3 Riders\u2019 Ground opens after Off Schedule, depot shut', st['qa'] == 'cq2_tk_dep' and not st['open'] and not st['p4'])
@@ -85,7 +131,23 @@ async def main():
             ok('P3 Masa streets done -> yard door open', st['q'] == 9 and st['p4'], json.dumps(st))
             await tp(pg, 4300, 3700); await pg.wait_for_timeout(800); await shot(pg, 'P3_posts_approach')
             # ---- Masa sealed; Jin chain at the izakaya tip
-            await J(pg, "(function(){var S=c2S(),e=S.e;e.seal_depot=1;e.sealIn_depot=1;S.q.cq2_s2_depot=9;try{FFF_S2P6.qOpen();FFF_S2P6.setStg('izak')}catch(x){return x.message}S.qa='cq2_s2_jin';save();return 1})()")
+            await J(pg, "(function(){var S=c2S(),e=S.e;e.seal_depot=1;e.sealIn_depot=1;S.q.cq2_s2_depot=9;S.qa='cq2_locks';save();return 1})()")
+            t = await J(pg, QT); ok('BRIEF d1 marker -> Nails after Masa', t and t.get('lab') == 'Nails', json.dumps(t, ensure_ascii=False))
+            ok('BRIEF d1 Goda chain shut until debrief', not await J(pg, "FFF_TK_PRE('sento')"))
+            L('  map', await mapshot(pg, 'BRIEF_d1_map_marker_nails'))
+            await brief(pg, 1, 'd1')
+            await tp(pg, 1200, 3360); await pg.wait_for_timeout(2500); await drain(pg, 60)
+            t = await J(pg, QT); L('  marker', json.dumps(t, ensure_ascii=False))
+            ok('ORDER after Masa: marker = Goda side, Game Center shut', t and not any(w in ((t.get('lab') or '') + (t.get('loc') or '')) for w in ('Jin', 'Neon Game', 'depot', 'Depot')) and not await J(pg, "c2LmOpen('game')"), json.dumps(t, ensure_ascii=False))
+            jd = await J(pg, "(function(){var d=questDetail('cq2_locks');return (d.rich||[]).filter(function(s){return s.state==='cur'}).map(function(s){return s.lab})})()"); L('  journal cur', json.dumps(jd, ensure_ascii=False))
+            L('  map', await mapshot(pg, 'ORDER3_map_after_masa_goda_next'))
+            await J(pg, "(function(){var S=c2S(),e=S.e;e.seal_sento=1;e.sealIn_sento=1;['cq2_nq_west','cq2_nq_cold','cq2_nq_paint','cq2_nq_door','cq2_nq_seal'].forEach(function(q){S.q[q]=9});e.nq.udon=1;S.qa='cq2_locks';save();return 1})()")
+            t = await J(pg, QT); ok('BRIEF d2 marker -> Nails after Goda', t and t.get('lab') == 'Nails', json.dumps(t, ensure_ascii=False))
+            await brief(pg, 2, 'd2')
+            await tp(pg, 3600, 1700); await pg.wait_for_timeout(2500); await drain(pg, 60)
+            t = await J(pg, QT); L('  marker after Goda', json.dumps(t, ensure_ascii=False)); L('  map', await mapshot(pg, 'ORDER4_map_after_goda_jin_next'))
+            ok('ORDER after Goda: Jin next', t and any(w in ((t.get('lab') or '') + (t.get('loc') or '')) for w in ('Jin', 'Neon', 'Game', 'Strip', 'Chuo', 'ramen', 'Ramen', 'izakaya', 'Izakaya', 'Hotel', 'Kitsune')), json.dumps(t, ensure_ascii=False))
+            await J(pg, "(function(){var S=c2S(),e=S.e;try{FFF_S2P6.qOpen();FFF_S2P6.setStg('izak')}catch(x){return x.message}S.qa='cq2_s2_jin';save();return 1})()")
             await tp(pg, 3600, 1700); await pg.wait_for_timeout(2500); await drain(pg, 80)
             st = await J(pg, "(function(){var S=c2S();return {qa:S.qa,syn:(S.e.tk||{}).syn,p6:FFF_S2P6.stg()}})()"); L('  ', json.dumps(st))
             if st.get('qa') != 'cq2_tk_syn':
@@ -97,6 +159,8 @@ async def main():
             ok('P3 Jin streets done -> Game Center floor open', st['q'] == 9 and not st['gate'])
         # ---- Jin sealed -> P2 marker at the arcade, P4 toll
         await J(pg, "(function(){var S=c2S(),e=S.e;e.seal_game=1;e.sealIn_game=1;e.ckSlip=1;try{FFF_S2P6.setStg('done');FFF_S2P6.qClose()}catch(x){}S.qa='cq2_locks';save();return 1})()")
+        t = await J(pg, QT); ok('BRIEF d3 marker -> Nails after Jin, toll not live yet', t and t.get('lab') == 'Nails' and not await J(pg, "FFF_TKQ.tollLive ? FFF_TKQ.tollLive() : false"), json.dumps(t, ensure_ascii=False))
+        await brief(pg, 3, 'd3')
         await tp(pg, 2600, 3360); await pg.wait_for_timeout(2500); await drain(pg, 80)
         t = await J(pg, QT); ok('P2 after 3rd seal marker = Nails\u2019 arcade', t and t.get('x') == 2180 and 'arcade' in (t.get('loc') or '').lower(), json.dumps(t, ensure_ascii=False))
         jd = await J(pg, "(function(){var d=questDetail('cq2_locks');return (d.rich||[]).filter(function(s){return s.state==='cur'}).map(function(s){return s.lab})})()"); ok('P2 journal Nails row current', jd and any('Nails' in x or 'arcade' in x.lower() for x in jd), json.dumps(jd, ensure_ascii=False))
