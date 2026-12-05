@@ -110,13 +110,13 @@
     dbay: [[600, 600], [690, 630]],
     dcrate: [[720, 640], [800, 600], [880, 650]],
     dtun: [[620, 720], [930, 700]],
-    dant: [[700, 700], [800, 660], [900, 700]]
+    dant: [[720, 690], [880, 690]] /* two, not three: the shutter fight right after is Masa + two */
   };
   var BARK = {
     dbay: [['c2_boso', 'Bay\u2019s closed. Masa\u2019s orders.'], ['ryo', 'Masa can tell us himself.']],
     dcrate: [['c2_boso', 'Three of us, two of you. Do the math, schoolboy.'], ['aoi', 'We did.']],
     dtun: [['c2_boso', 'Nobody walks the spur at night. Nobody comes back up it either.'], ['ryo', 'Then we\u2019ll be the first.']],
-    dant: [['c2_boso', 'Last door before the lift. You don\u2019t get past us.'], ['ryo', 'Watch us.']]
+    dant: [['c2_boso', 'Last door before the lift. You don\u2019t get past us two.'], ['ryo', 'Watch us.']]
   };
   var OFF = { /* off-duty, never fight: [x, y, act row or -1 for idle, line] */
     dbreak: [[540, 860, 3, 'Off the clock, kid. I don\u2019t get paid to fight in here.'], [880, 640, -1, 'Kettle\u2019s for the night shift. You\u2019re not the night shift.']],
