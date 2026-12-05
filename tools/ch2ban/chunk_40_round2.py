@@ -1,7 +1,8 @@
 # Round 2 (draft H): after Ryo wins round 1, a real short unwinnable fight. Turns 1-2 MISS, turn 3 CAUGHT, turn 4 lands for 0, then Cold Rain KO.
 # engine: phase hook before damage maths, and MISS/CAUGHT labels on the dodge event
-rep(r"""var marked = (op.mark | 0); var extra = (me.buff | 0) + marked""",
-    r"""if (b.banRe && typeof window.banRePhase === 'function') window.banRePhase(b, si); var marked = (op.mark | 0); var extra = (me.buff | 0) + marked""", 1, 're:hook')
+rep(r"""function resolve00(b, si, me, op, c, fx, add) { /* v6.5.16: resolve() wraps this for Path Echo; v6.5.24 resolve0 wraps it for gear */""",
+    r"""function resolve00(b, si, me, op, c, fx, add) { /* v6.5.16: resolve() wraps this for Path Echo; v6.5.24 resolve0 wraps it for gear */
+  if (b.banRe && typeof window.banRePhase === 'function') window.banRePhase(b, si, c, fx); /* ch2-ban round 2: every card, guards included */""", 1, 're:hook')
 rep(r"""if (b.enfDoom && !b.enfThr && si === 0) { dodged = true; fx.dodged = true; fx.ev.push({ t: 'dodge', side: 1, n: 0 }); fx.log.push(c.n + ': dodged'); }""",
     r"""if (b.enfDoom && !b.enfThr && si === 0) { dodged = true; fx.dodged = true; fx.ev.push({ t: 'dodge', side: 1, n: 0, lb: b.banRe ? (b.reCg ? 'CAUGHT' : 'MISS') : '' }); fx.log.push(c.n + (b.banRe && b.reCg ? ': caught' : (b.banRe ? ': missed' : ': dodged'))); }""", 1, 're:label')
 rep(r"""else if (e.t === 'dodge') { floatAt(fe, 'DODGE!', 'dge big', -20);""", r"""else if (e.t === 'dodge') { floatAt(fe, e.lb || 'DODGE!', 'dge big', -20);""", 1, 're:float')
@@ -33,10 +34,11 @@ r"""  var EGG = { 1: [D('Ban\u2019s legs should go. They don\u2019t. He stands, 
     setTimeout(function () { var f = document.getElementById('fE'); if (!f) return; var o = document.createElement('div'); o.className = 'chbBark'; o.textContent = t; f.appendChild(o); setTimeout(function () { o.classList.add('out'); }, 1700); setTimeout(function () { o.remove(); }, 2200); }, 420); }
   /* turns 1-2: the dodge path (MISS); turn 3: CAUGHT; turn 4: Ban's floor = his HP, so the hit lands for 0. That sets off the engine's
      existing shrug + string chain (bankoAfterFloor), which now runs to the KO because Ryo's floor drops to 0. Before that, Ryo can't drop below about half. */
-  window.banRePhase = function (b, si) { var me0 = b.s[0], ban = b.s[1]; if (!ban || !me0) return; var rt = me0.turns | 0;
+  window.banRePhase = function (b, si, c, fx) { var me0 = b.s[0], ban = b.s[1]; if (!ban || !me0) return; var rt = me0.turns | 0;
     b.enfDoom = 1; b.enfX = 2;
     if (si === 0) { b.reCg = rt === 2; if (rt >= 3) { b.enfThr = 1; ban.floor = ban.hp; me0.floor = 0; } else { b.enfThr = 0; ban.floor = 0; me0.floor = reFloor(me0); }
-      if (b._reBk !== rt) { b._reBk = rt; if (rt < 4) reBark(b.banRe, rt); } }
+      if (b._reBk !== rt) { b._reBk = rt; if (rt < 4) reBark(b.banRe, rt);
+        if (rt < 3 && c && c.t !== 'atk' && c.t !== 'sig' && fx && fx.ev) { fx.ev.push({ t: 'dodge', side: 1, n: 0, lb: b.reCg ? 'CAUGHT' : 'MISS' }); } } }
     else if (rt >= 4) { b.enfThr = 1; ban.floor = ban.hp; me0.floor = 0; if (!b._reKo) { b._reKo = 1; reBark(b.banRe, 4); } }
     else { b.enfThr = 1; ban.floor = 0; me0.floor = reFloor(me0); } };
   /* Erik/parent Dec 4: the humbling is MISS/CAUGHT/0, not HP. Ryo holds at about half until the KO turn (never raised if he came in lower) */

@@ -25,10 +25,10 @@ r"""  /* ch2-ban v6.5.77: gang bosses are counted in the order they fall (bases 
     if (R._seed && idle()) { var sd = R._seed; R._seed = 0; seedScene(sd[0], sd[1]); } }
   R.exitWatch = exitWatch; R.doorTick = doorTick;
   /* Ban is staged on walkable ground right by the door Ryo just came out of, inside the camera */
-  function banSpotNear(r, n, dx) { var C = n === 3 ? [[dx * 120, 0], [dx * 120, -30], [-dx * 120, 0], [dx * 170, 0], [0, -110], [0, 110]] : [[-dx * 130, 0], [-dx * 130, -30], [dx * 130, 0], [-dx * 180, 0], [dx * 180, 0], [0, -110], [0, 110]], i, x, y; /* side by side first, so both stay above the dialog box */
+  function banSpotNear(r, n, dx) { var C = [[0, -80], [0, -65], [110, -40], [-110, -40], [130, 0], [-130, 0], [0, -110], [180, 0]], i, x, y; /* Ban just above Ryo first: doors near the map's bottom edge put both low on screen, and the bottom-left portrait hides anything left of centre there */
     for (i = 0; i < C.length; i++) { x = r.x + C[i][0]; y = r.y + C[i][1]; if (x < 80 || y < 120 || x > 4960 || y > 3960) continue;
-      try { if (okAt(x, y) && okAt(x, y - 34) && okAt((x + r.x) / 2, (y + r.y) / 2)) return [x, y]; } catch (e) {} }
-    var p = c2Ok(r.x + dx * 230, r.y, r.x - dx * 230, r.y); if (!okAt(p[0], p[1])) p = [r.x, r.y - 60]; return p; }
+      try { if (okAt(x, y) && okAt((x + r.x) / 2, (y + r.y) / 2)) return [x, y]; } catch (e) {} }
+    var p = c2Ok(r.x - 230, r.y, r.x + 230, r.y); if (!okAt(p[0], p[1])) p = [r.x, r.y - 60]; return p; }
   R.banSpotNear = banSpotNear;
   /* in-base seeding (draft D11): chalk tally after boss 1 and 3, the empty coat on the bathhouse hook */
   function seedScene(wb, wi) { var e = E(); e['seed_' + wb] = 1; save(); lock(1); evx('seed:' + wb + ':' + wi);

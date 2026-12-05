@@ -4849,12 +4849,13 @@ function resolve0(b, si, me, op, c, fx, add) {
     if (od > 0) { wr.gofudaUsed = 1; ofT.hp -= od; if (ofT === op) fx.dmg = (fx.dmg || 0) + od; fx.ev.push({ t: 'burnt', side: ofS, n: od }); fx.log.push('Spirit Ofuda: the tag burns for ' + od); fx.gear = (fx.gear || []).concat(['ofuda']); } }
 }
 function resolve00(b, si, me, op, c, fx, add) { /* v6.5.16: resolve() wraps this for Path Echo; v6.5.24 resolve0 wraps it for gear */
+  if (b.banRe && typeof window.banRePhase === 'function') window.banRePhase(b, si, c, fx); /* ch2-ban round 2: every card, guards included */
   if (si === 0 && me && me.ch === 'aoi' && (c.t === 'atk' || c.t === 'sig')) b.aoiSw = (b.aoiSw | 0) + 1; /* v4.70 Hold #5: Aoi swung her sword this fight */
   var wk = c.wk || 0; c.wk = 0; /* v4.39 Strategic read: a weakened opening card hits for less once, then it is cleared */
   if (c.t === 'atk' || c.t === 'sig') {
     fx.coverN = 0;
     if (c.dropG && me.guard) { me.guard = 0; me.ctr = 0; fx.log.push('drops your Guard'); }
-    if (b.banRe && typeof window.banRePhase === 'function') window.banRePhase(b, si); var marked = (op.mark | 0); var extra = (me.buff | 0) + marked + (fx.furyUsed ? 0 : fx.fury) + (add || 0) + (b.enfDoom && si === 1 ? (b.enfThr ? (b.enfX | 0) : 16) : 0); fx.furyUsed = true; me.buff = 0; if (marked) fx._mark = marked; var total = 0, blockedT = 0, broke = false;
+    var marked = (op.mark | 0); var extra = (me.buff | 0) + marked + (fx.furyUsed ? 0 : fx.fury) + (add || 0) + (b.enfDoom && si === 1 ? (b.enfThr ? (b.enfX | 0) : 16) : 0); fx.furyUsed = true; me.buff = 0; if (marked) fx._mark = marked; var total = 0, blockedT = 0, broke = false;
     if (c.crk && !c.pierce && c.t !== 'sig' && op.guard > 0 && !(b.enfDoom && !b.enfThr && si === 0)) { var ck = Math.min(op.guard, c.crk); op.guard -= ck; if (!op.guard) op.ctr = 0; fx.ev.push({ t: 'crack', side: 1 - si, n: ck }); fx.log.push('cracks ' + ck + ' Guard'); } // v4.4 upgrade path
     var dodged = false; // v4.13 dodge: a Dodge card leaves a chance (op.dodge %) to slip the whole next attack; signatures can't be dodged
     if (b.enfDoom && !b.enfThr && si === 0) { dodged = true; fx.dodged = true; fx.ev.push({ t: 'dodge', side: 1, n: 0, lb: b.banRe ? (b.reCg ? 'CAUGHT' : 'MISS') : '' }); fx.log.push(c.n + (b.banRe && b.reCg ? ': caught' : (b.banRe ? ': missed' : ': dodged'))); }
@@ -28301,7 +28302,7 @@ Object.keys(GK_HNM).forEach(function (q) { NM['gk_' + q] = GK_HNM[q]; }); NM.gke
 function gkH() { var S = gymS(), h = S.hush; if (!h || typeof h !== 'object') h = S.hush = {}; h.noise = Math.max(0, +h.noise || 0); h.bells = h.bells | 0;
   ['roll', 'def', 'pend', 'found'].forEach(function (q) { if (!h[q] || typeof h[q] !== 'object') h[q] = {}; });
   GK_ROLL.forEach(function (id) { if (!h.roll[id]) h.roll[id] = 'held'; });
-  if (SAVE.gouki && !h.done) { h.done = 1; GK_ROLL.forEach(function (id) { if (h.roll[id] === 'held') h.roll[id] = 'saved'; }); gkTally(h); save(); } /* Gouki down: whoever is still here wakes */
+  if (SAVE.gouki && !h.done) { h.done = 1; GK_ROLL.forEach(function (id) { if (h.roll[id] === 'held') h.roll[id] = (id === 'saki' && h.def.e2) ? 'lost' : 'saved'; }); gkTally(h); save(); } /* Gouki down: whoever was still on the list, never drained, walks out. Saki was drained at her locker: she is dead (spirit drain is always fatal) */
   return h; }
 function gkLive() { return !SAVE.gouki && !SAVE.ch1; }
 function gkCards() { return gkLive() ? Math.max(0, Math.min(LIB_HUSH.cap, Math.floor(gkH().noise + 1e-6))) : 0; }
@@ -28396,7 +28397,7 @@ function gkE3End() { var E = W.gkE3; if (!E || E.stop) return; E.stop = 1; W.gkE
 function gkE3Stop() { var E = W.gkE3; E.stop = 1; clearTimeout(W.gkE3Bk); gkCam(null); E.K.forEach(function (s, i) { clearTimeout(E['t' + i]); s.actT = (s.actT | 0) + 1; }); E.E.forEach(function (q) { q.actT = (q.actT | 0) + 1; waddle(q, 0, Math.atan2(W.ryo.y - q.y, W.ryo.x - q.x)); });
   var h = gkH(); h.pend.e3 = 1; save(); gkNoise('defy', 1); ev('world:gym:e3:stop:' + E.through.length); W.gkE3Ref = E;
   scriptedFight({ key: 'gym3', lines: GKH.e3_stop, grp: ['bully1', 'bully2'], foe: E.E[0], focus: E.E.concat(E.K.filter(function (s, i) { return E.through.indexOf(i) < 0; })), ctx: { dg: 'gym', dgk: 'gym3', dgm: W.inside.id, gkev: 'e3' } }); }
-/* ---- E4 "He Walks Past": the Concourse, 2+ marks (scripted: Gouki himself; the boy is not on the roll and wakes when Gouki falls) ---- */
+/* ---- E4 "He Walks Past": the Concourse, 2+ marks (scripted: Gouki himself; the boy is not on the roll; Gouki drains him on the spot and he never moves again) ---- */
 function gkBig(x, y, kk) { var gs = intSprite('gouki_cw', SPH, 'dgfoe'); gs.gW = Math.round(SPW * GK_C * (kk || 1)); gs.gH = Math.round(SPH * GK_C * (kk || 1)); gs.k = gs.gH / SPH; gs.el.style.width = gs.gW + 'px'; gs.el.style.height = gs.gH + 'px'; frameBg(gs.el, 'gouki_cw', 2, 0, gs.gW, gs.gH);
   gs.el.dataset.cel = 1; gs.el.dataset.who = 'gouki'; gs.x = x; gs.y = y; place(gs, 0); waddle(gs, 0, Math.PI); (W.gkA = W.gkA || []).push(gs); return gs; }
 function gkE4Due() { var h = gkH(); return gkLive() && gymRoom() === 'concourse' && gymDone() >= 2 && !h.def.e4 && !W.gkE4; }
@@ -28513,7 +28514,7 @@ function gymRestUse(kind) { if (!gkLive() || gymRoom() !== 'annex' || W.gkRestAr
   if (h.bells >= LIB_HUSH.bellsMax && !h.bellsColl) { h.bellsColl = 1; save(); var id = gkPick(); libPend(function () { W.dlg = true; scene(null, GKH.buzz3(id), function () { W.dlg = false; if (id) gkLose(id, 'buzzer'); }); }); }
   else gkSay('aoi', 'A breather. One strike off. The buzzer counts it.'); return true; }
 /* ---- Gouki down: the tally on the court ---- */
-function gkPostTally() { var T = SAVE.gymTally || { lost: [], saved: [] }, n = (T.lost || []).length; return n ? ['', '<p class="dim">The bleachers empty slowly. ' + n + (n === 1 ? ' name' : ' names') + ' from tonight\u2019s roll walk out last, gray, holding the rail.</p>'] : ['', '<p class="dim">The bleachers empty slowly. Nobody from tonight\u2019s roll is up there.</p>']; }
+function gkPostTally() { var T = SAVE.gymTally || { lost: [], saved: [] }, n = (T.lost || []).length; return n ? ['', '<p class="dim">The bleachers empty slowly. ' + n + (n === 1 ? ' name' : ' names') + ' from tonight\u2019s roll never leave their seats. Gray. Still. Nobody wakes them.</p>'] : ['', '<p class="dim">The bleachers empty slowly. Nobody from tonight\u2019s roll is up there.</p>']; }
 /* all event text (spoken lines <= 16 words; Ryo serious; Bando named the way the plan names Gouki's lieutenants) */
 var GKH = {
   e1: [['', '<p class="dim">Two enforcers walk a boy across the foyer. He doesn\u2019t fight them. He doesn\u2019t look up.</p>'], ['aoi', '{quiet}They\u2019re still bringing people in.{/quiet}', { mood: 'neutral' }]],
@@ -28522,15 +28523,15 @@ var GKH = {
   e1_win: [['', '<p class="dim">The boy blinks at the scoreboard like he\u2019s never seen it.</p>'], ['ryo', 'Front door. Don\u2019t stop.', { mood: 'neutral' }], ['aoi', 'He closed this place himself. Not the dark. Him.', { mood: 'neutral' }]],
   e2_stop: [['ryo', 'Endo stays.', { mood: 'angry' }], ['gkenf', 'Kazan. {slow}You\u2019re on the list too.{/slow}', { mood: 'calm' }]],
   e2_call: [['gkenf', 'Kazan.{p} {slow}You\u2019re on the list too.{/slow}', { mood: 'calm' }]],
-  e2_win: [['', '<p class="dim">Endo stops in the doorway. He looks at his own hands.</p>'], ['ryo', 'Go. The foyer\u2019s clear.', { mood: 'neutral' }], ['aoi', 'The girl at the locker didn\u2019t even turn.', { mood: 'sad' }]],
+  e2_win: [['', '<p class="dim">Endo stops in the doorway. He looks at his own hands.</p>'], ['ryo', 'Go. The foyer\u2019s clear.', { mood: 'neutral' }], ['aoi', 'The girl at the locker never turned. She\u2019s already gone.', { mood: 'sad' }]],
   e2_win_late: [['', '<p class="dim">The list hits the floor. One name crossed off, the ink still wet.</p>'], ['aoi', 'Endo\u2019s already on the court.', { mood: 'sad' }], ['ryo', '{slow}Then the court is where we\u2019re going.{/slow}', { mood: 'angry' }]],
-  saki_look: [['', '<p class="dim">Murata stands at her locker. Eyes open. She doesn\u2019t hear you.</p>'], ['aoi', 'We can\u2019t wake her. Not while he\u2019s feeding.', { mood: 'sad' }], ['ryo', 'Then he stops feeding.', { mood: 'angry' }]],
+  saki_look: [['', '<p class="dim">Murata stands at her locker. Eyes open. Nothing behind them. She doesn\u2019t breathe.</p>'], ['aoi', 'She\u2019s not asleep, Kazan. There\u2019s nothing left to wake.', { mood: 'sad' }], ['ryo', 'Then nobody else ends up like this.', { mood: 'angry' }]],
   e3a: [['', '<p class="dim">Practice court. A tape circle on the floor. Inside it, a thin purple crack.</p>'], ['', '<p class="dim">Three first-years kneel in the circle. Two enforcers stand over them.</p>']],
-  e3b: [['', '<p class="dim">The crack pulses once. All three sag together. Purple threads slide out of them, into the floor.</p>'], ['aoi', '{quiet}It runs under the floor. Straight to his court.{/quiet}', { mood: 'neutral' }], ['gkenf', 'Up. Next round\u2019s on the court.', { mood: 'calm' }]],
-  e3_obey: [['', '<p class="dim">The sealed gate opens for them. It shuts behind them.</p>'], ['ryo', '{slow}It opens for them. Not for us.{/slow}', { mood: 'angry' }], ['aoi', 'Then we take his trophies and make it open.', { mood: 'neutral' }]],
+  e3b: [['', '<p class="dim">The crack pulses once. Purple threads rise out of the floor toward all three. Whatever the gate takes, it keeps.</p>'], ['aoi', '{quiet}It runs under the floor. Straight to his court.{/quiet}', { mood: 'neutral' }], ['gkenf', 'Up. Next round\u2019s on the court.', { mood: 'calm' }]],
+  e3_obey: [['', '<p class="dim">The sealed gate opens for them. It shuts behind them. Nobody comes back through it.</p>'], ['aoi', '{quiet}They\u2019re gone, Ryo. All three.{/quiet}', { mood: 'sad' }], ['ryo', '{slow}No more. Not one more.{/slow}', { mood: 'angry' }], ['aoi', 'Then we take his trophies and make it open.', { mood: 'neutral' }]],
   e3_stop: [['ryo', 'Round\u2019s over.', { mood: 'angry' }], ['gkenf', 'Gouki said you\u2019d come crawling in here.', { mood: 'calm' }]],
-  e3_win: [['', '<p class="dim">The three get up off the tape. Their color is coming back.</p>'], ['ryo', 'Out the way we came. Go.', { mood: 'neutral' }], ['aoi', 'The gate still won\u2019t open for us. Trophies first.', { mood: 'neutral' }]],
-  e3_win_late: [['', '<p class="dim">Not all of them made it back across the tape.</p>'], ['ryo', 'The rest of you, out. Now.', { mood: 'neutral' }], ['aoi', 'The gate still won\u2019t open for us. Trophies first.', { mood: 'neutral' }]],
+  e3_win: [['', '<p class="dim">The threads snap back into the crack. The three stay on their feet, shaking. Not drained. Not yet.</p>'], ['ryo', 'Out the way we came. Go.', { mood: 'neutral' }], ['aoi', 'The gate still won\u2019t open for us. Trophies first.', { mood: 'neutral' }]],
+  e3_win_late: [['', '<p class="dim">The gate already took some. What it takes doesn\u2019t come back.</p>'], ['ryo', 'The rest of you, out. Now.', { mood: 'neutral' }], ['aoi', 'The gate still won\u2019t open for us. Trophies first.', { mood: 'neutral' }]],
   e4a: [['', '<p class="dim">The side doors swing open. Gouki Daimon walks out. A first-year follows two steps behind.</p>']],
   e4b: function (n3) { return [['gouki', n3 ? 'Three trophies. Good. Almost there.' : 'Two trophies. You\u2019re slow, Kazan.', { mood: 'calm' }],
     ['gouki', 'Mizuno wanted quiet. Mai wanted to be seen. Kurata, never hungry.', { mood: 'calm' }],
@@ -28542,7 +28543,7 @@ var GKH = {
   e5a: [['', '<p class="dim">Trophy Hall. The cases are empty. The trophies lie on the floor.</p>'], ['', '<p class="dim">Three students stand where the trophies were. Faces to the glass. Perfectly still.</p>']],
   e5b: [['ryo', 'No. It isn\u2019t.', { mood: 'neutral' }], ['aoi', '{quiet}He\u2019s keeping them. Like prizes.{/quiet}', { mood: 'sad' }], ['ryo', 'He threw out the trophies. Kept the people.', { mood: 'angry' }]],
   haul_stop: [['ryo', 'Back off.', { mood: 'angry' }], ['gkenf', 'Your name\u2019s on the list too.', { mood: 'calm' }]],
-  haul_won: [['', '<p class="dim">The enforcers go down. {name} takes a breath like coming up from water.</p>'], ['ryo', 'Out. Now.', { mood: 'neutral' }]],
+  haul_won: [['', '<p class="dim">The enforcers go down. {name} stumbles back, shaking. The threads never reached them.</p>'], ['ryo', 'Out. Now.', { mood: 'neutral' }]],
   haul_none: [['', '<p class="dim">The gym PA crackles. A pause. Nobody is left to call.</p>'], ['aoi', 'So now they come for us.', { mood: 'neutral' }]],
   bolt: [['', '<p class="dim">Ryo slides the bar back. Cold air from the yard. The side door is open now, from both sides.</p>'], ['aoi', 'A way in that skips the front. Loud, though.', { mood: 'neutral' }]],
   buzz3: function (id) { return id ? [['', '<p class="dim">The buzzer sounds a third time. Far off, a door opens and shuts.</p>'], ['', '<p class="dim">The PA, flat: <b>\u201c' + GK_HNM[id] + '. Court.\u201d</b></p>'], ['ryo', '{slow}We rested. Somebody paid.{/slow}', { mood: 'sad' }]] : [['', '<p class="dim">The buzzer sounds a third time. Nobody is left to call.</p>']]; }
@@ -71576,16 +71577,26 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ch2-ban v6.5.77: loss 1 ends with Ban walking off while Ryo shouts Sota's name, then Sota's broken Kitsune BOY (Ryo's key item since the Ch1 chase) falls out of his pocket and cracks, in the scene, exactly like Ch1's sotaFall (same 'sotagb map' look, 1100ms fall, crack + broken tune, shake, 800ms glitch). No close-up, no zoom. */
   function l1Walk(b, cb) { sc([D('Ban turns and walks away into the rain.'), ['ryo', '{shout}SOTA ARAI!{/shout}', { mood: 'rage' }], D('Ban doesn\u2019t stop. He doesn\u2019t look back.')], function () {
       W.cut = true; W.dlg = true; banWalkOff(b, function () { W.cut = true; W.dlg = true; hhDrop(cb); }); }); }
+  /* Ch2's town background is the c2bake canvas (outside #wmap), so Ch1's map-layer camera alone zooms the sprites but NOT the buildings (Ryo read as a giant against the shopfront, Erik t1223u).
+     Give the bake canvas the very same easing + view, so the whole scene zooms uniformly. Two Web Animations, no loop; cancelled with sotaCamEnd. */
+  function bakeAn(v0, v1, ms) { var B = W.c2bake, cv = B && B.cv, S0 = B && B.S; if (!cv || !cv.animate || !S0) return; if (R._bakeAn) { try { R._bakeAn.cancel(); } catch (e) {} }
+    function T(v) { return 'translate(' + ((B.x - v.x) * v.S).toFixed(1) + 'px,' + ((B.y - v.y) * v.S).toFixed(1) + 'px) scale(' + (v.S / S0).toFixed(4) + ')'; }
+    cv.style.transformOrigin = '0 0'; R._bakeAn = cv.animate([{ transform: T(v0) }, { transform: T(v1) }], { duration: Math.max(1, ms), easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' }); }
+  function bakeEnd() { if (R._bakeAn) { try { R._bakeAn.cancel(); } catch (e) {} R._bakeAn = null; } var B = W.c2bake; if (B && B.cv) B.cv.style.transformOrigin = ''; }
   function hhDrop(done) { var h = SAVE.hh = SAVE.hh || {}, r = W.ryo; if (!(SAVE.sota && SAVE.sota.kbKey) || !r || typeof sotaGB !== 'function') { evx('hh:skip'); done(); return; } /* the KEY ITEM: Sota's broken Kitsune BOY from Ch1, never Ryo's playable one */
     var k = typeof cinK === 'function' ? cinK() : 1, sx = r.dir === 1 ? 12 : -12, gb, f, d = Math.round(1100 * k), kf = [], i, p, q;
     h.cracked = 1; save(); evx('hh:crack');
+    /* Ch1's camera: ease in on Ryo (sotaCamTo at W.S x 2.0, 900ms; the map layer scales uniformly, so sprites and buildings keep their normal ratio; 2.75 read as a giant against the shopfront, Erik t1223u), drop, then ease back after the glitch (sotaCamBase 900ms) */
+    var cam = typeof sotaCamTo === 'function' && typeof sotaCamBase === 'function' && W.S;
+    if (cam && !R._hhCamIn) { R._hhCamIn = 1; R._hhView = sotaView(W.S * 2.0, [r.x, r.y - 14]); bakeAn({ S: W.S, x: W.cam.x, y: W.cam.y }, R._hhView, Math.round(900 * k)); sotaCamTo(W.S * 2.0, [r.x, r.y - 14], Math.round(900 * k), function () { hhDrop(done); }); return; } R._hhCamIn = 0;
     try { gb = sotaGB(r.x + sx, r.y + 8, false); gb.className = 'sotagb map off crack'; gb.style.visibility = 'hidden';
+      if (typeof layer !== 'undefined' && layer && gb.parentNode !== layer) layer.appendChild(gb); /* Ch1's warden host (#wsp) is hidden in Ch2: put it on the town layer */
       f = document.createElement('i'); f.className = 'sotagb map'; f.style.cssText = 'left:' + gb.style.left + ';top:' + gb.style.top + ';z-index:' + (parseInt(gb.style.zIndex, 10) + 5); gb.parentNode.appendChild(f);
       for (i = 0; i <= 10; i++) { p = i / 10; q = p * p; kf.push({ transform: 'translate(' + (-sx * 0.5 * (1 - p)).toFixed(1) + 'px,' + (-26 * (1 - q)).toFixed(1) + 'px) rotate(' + (-8 + 220 * p).toFixed(0) + 'deg)' }); }
       if (f.animate) f.animate(kf, { duration: d, easing: 'linear', fill: 'forwards' }); } catch (e0) { evx('hh:err:' + (e0 && e0.message)); done(); return; }
     setTimeout(function () { try { f.remove(); gb.style.visibility = ''; gb.className = 'sotagb map off crack glitch'; } catch (e1) {}
       try { sotaSndCrack(); sotaSndTune('broken'); } catch (e2) {} try { wShake(); } catch (e3) {} evx('hh:cracked');
-      setTimeout(function () { try { gb.classList.remove('glitch'); } catch (e4) {} }, Math.round(800 * k)); setTimeout(function () { try { gb.remove(); } catch (e5) {} }, Math.round(6000 * k)); setTimeout(done, Math.round(380 * k)); }, d); }
+      setTimeout(function () { try { gb.classList.remove('glitch'); } catch (e4) {} if (cam) { bakeAn(R._hhView || { S: W.S, x: W.cam.x, y: W.cam.y }, { S: W.S, x: W.cam.x, y: W.cam.y }, Math.round(900 * k)); sotaCamBase(Math.round(900 * k), function () { try { sotaCamEnd(); bakeEnd(); } catch (e6) {} done(); }); } else done(); }, Math.round(800 * k)); setTimeout(function () { try { gb.remove(); } catch (e5) {} }, Math.round(6000 * k)); }, d); }
   R.hhDrop = hhDrop; R.l1Walk = l1Walk;
   /* Bag > Key items > Sota's Kitsune BOY (broken): once it has cracked in loss 1 (SAVE.hh.cracked), tapping it shows a small static view of the screen. One delegated listener, no loop. */
   function kbView() { if (document.getElementById('chbKB')) return; var o = document.createElement('div'); o.id = 'chbKB'; evx('kb:view');
@@ -71616,10 +71627,11 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     setTimeout(function () { var f = document.getElementById('fE'); if (!f) return; var o = document.createElement('div'); o.className = 'chbBark'; o.textContent = t; f.appendChild(o); setTimeout(function () { o.classList.add('out'); }, 1700); setTimeout(function () { o.remove(); }, 2200); }, 420); }
   /* turns 1-2: the dodge path (MISS); turn 3: CAUGHT; turn 4: Ban's floor = his HP, so the hit lands for 0. That sets off the engine's
      existing shrug + string chain (bankoAfterFloor), which now runs to the KO because Ryo's floor drops to 0. Before that, Ryo can't drop below about half. */
-  window.banRePhase = function (b, si) { var me0 = b.s[0], ban = b.s[1]; if (!ban || !me0) return; var rt = me0.turns | 0;
+  window.banRePhase = function (b, si, c, fx) { var me0 = b.s[0], ban = b.s[1]; if (!ban || !me0) return; var rt = me0.turns | 0;
     b.enfDoom = 1; b.enfX = 2;
     if (si === 0) { b.reCg = rt === 2; if (rt >= 3) { b.enfThr = 1; ban.floor = ban.hp; me0.floor = 0; } else { b.enfThr = 0; ban.floor = 0; me0.floor = reFloor(me0); }
-      if (b._reBk !== rt) { b._reBk = rt; if (rt < 4) reBark(b.banRe, rt); } }
+      if (b._reBk !== rt) { b._reBk = rt; if (rt < 4) reBark(b.banRe, rt);
+        if (rt < 3 && c && c.t !== 'atk' && c.t !== 'sig' && fx && fx.ev) { fx.ev.push({ t: 'dodge', side: 1, n: 0, lb: b.reCg ? 'CAUGHT' : 'MISS' }); } } }
     else if (rt >= 4) { b.enfThr = 1; ban.floor = ban.hp; me0.floor = 0; if (!b._reKo) { b._reKo = 1; reBark(b.banRe, 4); } }
     else { b.enfThr = 1; ban.floor = 0; me0.floor = reFloor(me0); } };
   /* Erik/parent Dec 4: the humbling is MISS/CAUGHT/0, not HP. Ryo holds at about half until the KO turn (never raised if he came in lower) */
@@ -71769,10 +71781,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (R._seed && idle()) { var sd = R._seed; R._seed = 0; seedScene(sd[0], sd[1]); } }
   R.exitWatch = exitWatch; R.doorTick = doorTick;
   /* Ban is staged on walkable ground right by the door Ryo just came out of, inside the camera */
-  function banSpotNear(r, n, dx) { var C = n === 3 ? [[dx * 120, 0], [dx * 120, -30], [-dx * 120, 0], [dx * 170, 0], [0, -110], [0, 110]] : [[-dx * 130, 0], [-dx * 130, -30], [dx * 130, 0], [-dx * 180, 0], [dx * 180, 0], [0, -110], [0, 110]], i, x, y; /* side by side first, so both stay above the dialog box */
+  function banSpotNear(r, n, dx) { var C = [[0, -80], [0, -65], [110, -40], [-110, -40], [130, 0], [-130, 0], [0, -110], [180, 0]], i, x, y; /* Ban just above Ryo first: doors near the map's bottom edge put both low on screen, and the bottom-left portrait hides anything left of centre there */
     for (i = 0; i < C.length; i++) { x = r.x + C[i][0]; y = r.y + C[i][1]; if (x < 80 || y < 120 || x > 4960 || y > 3960) continue;
-      try { if (okAt(x, y) && okAt(x, y - 34) && okAt((x + r.x) / 2, (y + r.y) / 2)) return [x, y]; } catch (e) {} }
-    var p = c2Ok(r.x + dx * 230, r.y, r.x - dx * 230, r.y); if (!okAt(p[0], p[1])) p = [r.x, r.y - 60]; return p; }
+      try { if (okAt(x, y) && okAt((x + r.x) / 2, (y + r.y) / 2)) return [x, y]; } catch (e) {} }
+    var p = c2Ok(r.x - 230, r.y, r.x + 230, r.y); if (!okAt(p[0], p[1])) p = [r.x, r.y - 60]; return p; }
   R.banSpotNear = banSpotNear;
   /* in-base seeding (draft D11): chalk tally after boss 1 and 3, the empty coat on the bathhouse hook */
   function seedScene(wb, wi) { var e = E(); e['seed_' + wb] = 1; save(); lock(1); evx('seed:' + wb + ':' + wi);
@@ -71812,11 +71824,11 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     e.banSpot = [Math.round(r.x), Math.round(r.y)]; save(); c2Face(r, p[0], p[1]);
     var b = put('chbBan', 'enforcer', [p[0], p[1] - 34], 'enforcer', 1); if (b) { b.el.style.opacity = '0'; b.el.style.transition = 'opacity .5s'; requestAnimationFrame(function () { b.el.style.opacity = '1'; }); }
     W.chbKeepBan = 1; setTimeout(function () { if (b) c2Walk(b, p[0], p[1], 60, go); else go(); }, 520);
-    function go() { if (b) waddle(b, 0, Math.PI / 2); W.camFocus = [W.ryo, b, W.aoi].filter(Boolean); var L = n === 2 ? cat([D('Ban is standing right outside the door, facing them, hands low. Something swings from his fingers. Ryo\u2019s pocket is empty.'), ['enforcer', 'Thanks for carrying it.', { cam: 'bars+push', z: 1.5, ms: 2400 }], ['ryo', 'That\u2019s ours. We won it.'], ['enforcer', 'It was never yours.'], ['ryo', '{fast}Neither is the street.{/fast}'], ['enforcer', 'Cute.'],
+    function go() { if (b) waddle(b, 0, Math.PI / 2); W.camFocus = [W.ryo, b, W.aoi].filter(Boolean); var L = n === 2 ? cat([D('Ban is standing right outside the door, facing them, hands low. Something swings from his fingers. Ryo\u2019s pocket is empty.'), ['enforcer', 'Thanks for carrying it.'], ['ryo', 'That\u2019s ours. We won it.'], ['enforcer', 'It was never yours.'], ['ryo', '{fast}Neither is the street.{/fast}'], ['enforcer', 'Cute.'],
         ['enforcer', 'Sota. That was the name, right?'], ['enforcer', 'He turned round smiling.'], ['enforcer', 'You look just like that. Hands down. Mouth open.'], ['ryo', '{shout}Don\u2019t you say his name!{/shout}', { mood: 'rage' }]],
         pp({ fierce: [['ryo', '{shout}Ban Shigure.{/shout}', { mood: 'rage' }], ['enforcer', 'Louder. They didn\u2019t hear you at the station.']], strategic: [['ryo', '{brisk}Ban Shigure. You came to me. That means something.{/brisk}'], ['enforcer', 'It means I was bored.']], balanced: [['ryo', '{slow}Ban Shigure.{/slow} For Sota.'], ['enforcer', 'That name again.']] }),
         [D('Ryo flexes his hand once. It holds. Aoi steps up beside him. Not behind.'), ['aoi', 'Together.'], ['enforcer', 'Two of you. Fine.']])
-      : cat([D('Ryo steps out into the night. A voice behind him, close.'), ['enforcer', 'Behind you.', { cam: 'bars+push', z: 1.5, ms: 2400 }], D('Ryo is already turning. Already in his stance. Ban notices.'), ['enforcer', 'You\u2019re standing different.'], ['ryo', 'Genji.'], ['enforcer', 'Still after me for the kid?'], ['ryo', 'No.'], ['ryo', 'This isn\u2019t for me. I don\u2019t even want to hit you.'], ['ryo', '{slow}It\u2019s for Sota. So you remember his name.{/slow}'], ['enforcer', '\u2026Then they\u2019ll watch you lose.']],
+      : cat([D('Ryo steps out into the night. A voice behind him, close.'), ['enforcer', 'Behind you.'], D('Ryo is already turning. Already in his stance. Ban notices.'), ['enforcer', 'You\u2019re standing different.'], ['ryo', 'Genji.'], ['enforcer', 'Still after me for the kid?'], ['ryo', 'No.'], ['ryo', 'This isn\u2019t for me. I don\u2019t even want to hit you.'], ['ryo', '{slow}It\u2019s for Sota. So you remember his name.{/slow}'], ['enforcer', '\u2026Then they\u2019ll watch you lose.']],
         pp({ fierce: [['ryo', '{quiet}No more talking.{/quiet}']], strategic: [['ryo', '{brisk}String. Then the double. I know it now.{/brisk}'], ['enforcer', 'Knowing doesn\u2019t stop it.']], balanced: [['aoi', 'Together.']] }));
       scene(null, L, function () { lock(0); fightBan(n); }); } }
   R.trackScene = trackScene;
@@ -71824,11 +71836,12 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     function beat(eg) { var b = spr('chbBan'); kneel(1);
       var L = n === 2 ? (eg ? [D('One punch to the stomach. The same punch. Ryo folds and goes down on one knee.'), ['enforcer', 'One. Like him.'], D('Aoi\u2019s hand is over her mouth.'), ['enforcer', 'Two.'], ['enforcer', 'Keep your hands up, Kazan. {quiet}He didn\u2019t.{/quiet}']]
           : [D('Ban\u2019s string. Ryo goes down to one knee. This time he does not fall flat. Aoi is beside him, not across the street.'), ['enforcer', 'Two.'], ['enforcer', 'One punch, last time. Like the kid.'], ['ryo', '{quiet}Sota.{/quiet}'], ['enforcer', 'Say it all you want. It doesn\u2019t help him.']])
-        : [D('Ban\u2019s last string lands. Ryo goes back a step, then another, and stays standing.'), D('Ryo ducks the next one. His right hand comes up. It stops an inch from Ban\u2019s face.'), D('Ban caught the wrist. His hand is shaking. Ryo sees it.'), ['ryo', '{quiet}That one was Sota\u2019s.{/quiet}'], ['enforcer', '\u2026'], ['enforcer', '{slow}\u2026Three.{/slow}', { cam: 'bars+push', z: 1.5, ms: 2600 }], D('He waits for the next number. It does not come.'), ['enforcer', 'The Tower.'], ['enforcer', 'Come finish it.']];
+        : eg ? [D('Ban\u2019s last string lands. Ryo goes back a step, then another, and stays standing.'), D('Ryo ducks the next one. His right hand comes up. It stops an inch from Ban\u2019s face.'), D('Ban caught the wrist. His hand is shaking. Ryo sees it.'), ['ryo', '{quiet}That one was Sota\u2019s.{/quiet}'], ['enforcer', '\u2026'], ['enforcer', '{slow}\u2026Three.{/slow}', { cam: 'bars+push', z: 1.5, ms: 2600 }], D('He waits for the next number. It does not come.'), ['enforcer', 'The Tower.'], ['enforcer', 'Come finish it.']]
+          : [D('Ban\u2019s last string lands. Ryo goes back a step, then another. Then down to one knee.'), ['enforcer', '{slow}\u2026Three.{/slow}', { cam: 'bars+push', z: 1.5, ms: 2600 }], D('He waits for the next number. It does not come.'), ['enforcer', 'The Tower.'], ['enforcer', 'Come finish it.']];
       sc(L, function () { W.cut = true; W.dlg = true; banWalkOff(b, function () { kneel(0);
         var T = eg ? [D('Where Ban stood, spirit shards glint on the street. +30 Spirit Essence.'), ['aoi', (e.banEgg | 0) > 1 ? 'He left them again.' : 'He left them. On purpose.']] : [];
         T = T.concat(n === 2 ? [['aoi', '{quiet}He used Sota. On purpose.{/quiet}'], ['ryo', '{quiet}Then I make him say it right.{/quiet}'], ['aoi', 'Can you stand?'], ['ryo', '\u2026Yes.'], D('He stands on his own. Wobbles. He doesn\u2019t take her arm this time, but he walks close to her.')]
-          : cat(pp({ fierce: [['ryo', 'He stopped counting.'], ['aoi', 'I heard.']], strategic: [['ryo', 'He had to breathe. I saw it.'], ['aoi', 'So did I.']], balanced: [['ryo', 'He was hurting. He just won\u2019t show it.'], ['aoi', 'Neither will you.']] }), [['ryo', 'I almost had him.'], ['aoi', 'His hand was shaking. I saw it too.'], ['aoi', 'You waited for me. The whole fight.'], ['ryo', 'I\u2019m done leaving you behind.']]));
+          : cat(pp({ fierce: [['ryo', 'He stopped counting.'], ['aoi', 'I heard.']], strategic: [['ryo', 'He had to breathe. I saw it.'], ['aoi', 'So did I.']], balanced: [['ryo', 'He was hurting. He just won\u2019t show it.'], ['aoi', 'Neither will you.']] }), (eg ? [['ryo', 'I almost had him.'], ['aoi', 'His hand was shaking. I saw it too.']] : []).concat([['aoi', 'You waited for me. The whole fight.'], ['ryo', 'I\u2019m done leaving you behind.']])));
         sc(T, function () { e['banL' + n] = 1; e.banDue = 0; W.chbTrack = 0; W.chbKeepBan = 0; SAVE.hp = Math.max(SAVE.hp | 0, Math.round(MAXHP * 0.5)); save(); evx('track:done:' + n);
           var L2 = lessons(); if ((n === 2 && L2.cover) || (n === 3 && L2.sneak)) { release(); return; }
           fadeBlack(function () { stageGym(true); }, function () { lesson(n === 2 || !L2.cover ? 'cover' : 'sneak'); }); }); }); }); }

@@ -12,16 +12,26 @@ rep(r"""  /* the neck roll (beating Ban early): +30 Essence each time, 90 total,
     r"""  /* ch2-ban v6.5.77: loss 1 ends with Ban walking off while Ryo shouts Sota's name, then Sota's broken Kitsune BOY (Ryo's key item since the Ch1 chase) falls out of his pocket and cracks, in the scene, exactly like Ch1's sotaFall (same 'sotagb map' look, 1100ms fall, crack + broken tune, shake, 800ms glitch). No close-up, no zoom. */
   function l1Walk(b, cb) { sc([D('Ban turns and walks away into the rain.'), ['ryo', '{shout}SOTA ARAI!{/shout}', { mood: 'rage' }], D('Ban doesn\u2019t stop. He doesn\u2019t look back.')], function () {
       W.cut = true; W.dlg = true; banWalkOff(b, function () { W.cut = true; W.dlg = true; hhDrop(cb); }); }); }
+  /* Ch2's town background is the c2bake canvas (outside #wmap), so Ch1's map-layer camera alone zooms the sprites but NOT the buildings (Ryo read as a giant against the shopfront, Erik t1223u).
+     Give the bake canvas the very same easing + view, so the whole scene zooms uniformly. Two Web Animations, no loop; cancelled with sotaCamEnd. */
+  function bakeAn(v0, v1, ms) { var B = W.c2bake, cv = B && B.cv, S0 = B && B.S; if (!cv || !cv.animate || !S0) return; if (R._bakeAn) { try { R._bakeAn.cancel(); } catch (e) {} }
+    function T(v) { return 'translate(' + ((B.x - v.x) * v.S).toFixed(1) + 'px,' + ((B.y - v.y) * v.S).toFixed(1) + 'px) scale(' + (v.S / S0).toFixed(4) + ')'; }
+    cv.style.transformOrigin = '0 0'; R._bakeAn = cv.animate([{ transform: T(v0) }, { transform: T(v1) }], { duration: Math.max(1, ms), easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' }); }
+  function bakeEnd() { if (R._bakeAn) { try { R._bakeAn.cancel(); } catch (e) {} R._bakeAn = null; } var B = W.c2bake; if (B && B.cv) B.cv.style.transformOrigin = ''; }
   function hhDrop(done) { var h = SAVE.hh = SAVE.hh || {}, r = W.ryo; if (!(SAVE.sota && SAVE.sota.kbKey) || !r || typeof sotaGB !== 'function') { evx('hh:skip'); done(); return; } /* the KEY ITEM: Sota's broken Kitsune BOY from Ch1, never Ryo's playable one */
     var k = typeof cinK === 'function' ? cinK() : 1, sx = r.dir === 1 ? 12 : -12, gb, f, d = Math.round(1100 * k), kf = [], i, p, q;
     h.cracked = 1; save(); evx('hh:crack');
+    /* Ch1's camera: ease in on Ryo (sotaCamTo at W.S x 2.0, 900ms; the map layer scales uniformly, so sprites and buildings keep their normal ratio; 2.75 read as a giant against the shopfront, Erik t1223u), drop, then ease back after the glitch (sotaCamBase 900ms) */
+    var cam = typeof sotaCamTo === 'function' && typeof sotaCamBase === 'function' && W.S;
+    if (cam && !R._hhCamIn) { R._hhCamIn = 1; R._hhView = sotaView(W.S * 2.0, [r.x, r.y - 14]); bakeAn({ S: W.S, x: W.cam.x, y: W.cam.y }, R._hhView, Math.round(900 * k)); sotaCamTo(W.S * 2.0, [r.x, r.y - 14], Math.round(900 * k), function () { hhDrop(done); }); return; } R._hhCamIn = 0;
     try { gb = sotaGB(r.x + sx, r.y + 8, false); gb.className = 'sotagb map off crack'; gb.style.visibility = 'hidden';
+      if (typeof layer !== 'undefined' && layer && gb.parentNode !== layer) layer.appendChild(gb); /* Ch1's warden host (#wsp) is hidden in Ch2: put it on the town layer */
       f = document.createElement('i'); f.className = 'sotagb map'; f.style.cssText = 'left:' + gb.style.left + ';top:' + gb.style.top + ';z-index:' + (parseInt(gb.style.zIndex, 10) + 5); gb.parentNode.appendChild(f);
       for (i = 0; i <= 10; i++) { p = i / 10; q = p * p; kf.push({ transform: 'translate(' + (-sx * 0.5 * (1 - p)).toFixed(1) + 'px,' + (-26 * (1 - q)).toFixed(1) + 'px) rotate(' + (-8 + 220 * p).toFixed(0) + 'deg)' }); }
       if (f.animate) f.animate(kf, { duration: d, easing: 'linear', fill: 'forwards' }); } catch (e0) { evx('hh:err:' + (e0 && e0.message)); done(); return; }
     setTimeout(function () { try { f.remove(); gb.style.visibility = ''; gb.className = 'sotagb map off crack glitch'; } catch (e1) {}
       try { sotaSndCrack(); sotaSndTune('broken'); } catch (e2) {} try { wShake(); } catch (e3) {} evx('hh:cracked');
-      setTimeout(function () { try { gb.classList.remove('glitch'); } catch (e4) {} }, Math.round(800 * k)); setTimeout(function () { try { gb.remove(); } catch (e5) {} }, Math.round(6000 * k)); setTimeout(done, Math.round(380 * k)); }, d); }
+      setTimeout(function () { try { gb.classList.remove('glitch'); } catch (e4) {} if (cam) { bakeAn(R._hhView || { S: W.S, x: W.cam.x, y: W.cam.y }, { S: W.S, x: W.cam.x, y: W.cam.y }, Math.round(900 * k)); sotaCamBase(Math.round(900 * k), function () { try { sotaCamEnd(); bakeEnd(); } catch (e6) {} done(); }); } else done(); }, Math.round(800 * k)); setTimeout(function () { try { gb.remove(); } catch (e5) {} }, Math.round(6000 * k)); }, d); }
   R.hhDrop = hhDrop; R.l1Walk = l1Walk;
   /* Bag > Key items > Sota's Kitsune BOY (broken): once it has cracked in loss 1 (SAVE.hh.cracked), tapping it shows a small static view of the screen. One delegated listener, no loop. */
   function kbView() { if (document.getElementById('chbKB')) return; var o = document.createElement('div'); o.id = 'chbKB'; evx('kb:view');
