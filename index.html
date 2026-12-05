@@ -2142,10 +2142,11 @@ svg.opntrail.st polyline.sa{--d:-8px}svg.opntrail.st polyline.sb{--d:8px}svg.opn
 #gkhush{position:fixed;top:calc(env(safe-area-inset-top,0px) + 68px);right:12px;z-index:60;display:none;align-items:center;gap:4px 6px;padding:6px 9px;border-radius:9px;background:rgba(10,18,30,.82);border:1.5px solid rgba(213,228,242,.3);font:800 10px/1 system-ui;letter-spacing:.06em;color:#f1f5fb;cursor:pointer}
 #gkhush.on{display:grid;grid-template-columns:auto auto;gap:4px 6px}#gkhush span{display:flex;gap:3px;margin-right:4px}#gkhush i{width:13px;height:9px;border-radius:2px;border:1.5px solid #e46a5a;display:block}#gkhush i.on{background:#e46a5a;box-shadow:0 0 6px rgba(228,106,90,.7)}
 #gkhush u{width:9px;height:9px;border-radius:50%;border:1.5px solid #e8c36a;display:block}#gkhush u.on{background:#e8c36a}#gkhush.hot{border-color:#9b6be8;box-shadow:0 0 12px rgba(155,107,232,.55)}
-.wprop.gkseam{height:7px;margin-top:-3px;transform-origin:0 50%;border-radius:4px;pointer-events:none;background:linear-gradient(180deg,#1c1622 0 1.5px,#6a32b0 1.5px 2.5px,#b47cf2 2.5px 4.5px,#6a32b0 4.5px 5.5px,#1c1622 5.5px);
-  -webkit-mask:repeating-linear-gradient(90deg,#000 0 34px,rgba(0,0,0,.55) 34px 38px,#000 38px 61px,rgba(0,0,0,.35) 61px 64px);mask:repeating-linear-gradient(90deg,#000 0 34px,rgba(0,0,0,.55) 34px 38px,#000 38px 61px,rgba(0,0,0,.35) 61px 64px)}
-.wprop.gkseam::after{content:'';position:absolute;inset:-8px -4px;border-radius:8px;background:radial-gradient(closest-side,rgba(180,124,242,.6),rgba(180,124,242,0));opacity:.25;transition:opacity .35s;will-change:opacity}
-.wprop.gkseam.flare::after{opacity:1}.wprop.gkseam.dull{filter:grayscale(.9) brightness(.55) opacity(.6) !important}.wprop.gkseam.dull::after{display:none}
+/* floor-cracks (Erik t1237u): the seams are painted fractures now (tools/floorcracks), no straight bars. The halo is its own canvas (.fcg): opacity-only flare. */
+#wimap .wprop.fcrk,#wimap .wprop.fcrk-g{filter:none;background:none;border-radius:0;transition:none;pointer-events:none}.fcrk canvas,.fcrk-g canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.wprop.gkseam{pointer-events:none}.fcrk .fcg{opacity:.3;transition:opacity .35s;will-change:opacity}.fcrk.flare .fcg{opacity:1}.fcrk .fcg.pulse{animation:ccondp 2.6s ease-in-out infinite alternate}
+.fcrk.dull{filter:grayscale(.9) brightness(.55) opacity(.7) !important}.fcrk.dull .fcg{display:none}.fcrk.dim .fcg{animation:none;opacity:.05}.fcrk.dim{filter:brightness(.7) saturate(.6) !important}
+.wprop.gkseam.dull{filter:grayscale(.9) brightness(.55) opacity(.6) !important}
 .wprop.gkside{border-radius:3px 3px 0 0;background:linear-gradient(90deg,#3c2a1e,#8a5a36 18%,#9a673f 50%,#8a5a36 82%,#3c2a1e);box-shadow:inset 0 0 0 2px #1c1622,0 3px 6px rgba(0,0,0,.35);pointer-events:none}
 .wprop.gkside b{position:absolute;left:10%;right:10%;top:46%;height:9px;border-radius:3px;background:linear-gradient(180deg,#d9dde2,#8c939b);box-shadow:inset 0 0 0 1.5px #1c1622;transition:transform .4s}
 .wprop.gkside.open b{transform:translateY(-34px) rotate(-8deg)}
@@ -2179,12 +2180,10 @@ svg.opntrail.st polyline.sa{--d:-8px}svg.opntrail.st polyline.sb{--d:8px}svg.opn
 #cafhush.on{display:grid;grid-template-columns:auto auto;gap:4px 6px}#cafhush span{display:flex;gap:3px;margin-right:4px}#cafhush i{width:13px;height:9px;border-radius:2px;border:1.5px solid #e9b860;display:block}#cafhush i.on{background:#e9b860;box-shadow:0 0 6px rgba(233,184,96,.7)}
 #cafhush u{width:9px;height:9px;border-radius:50%;border:1.5px solid #e8c36a;display:block}#cafhush u.on{background:#e8c36a}#cafhush.hot{border-color:#9b6be8;box-shadow:0 0 12px rgba(155,107,232,.55)}
 .lnote .atb .lr i{font-style:normal;color:#e9b860;font-size:11px}
-.wprop.ccond{background:linear-gradient(90deg,#1c1622 0 2px,#5a2a9e 2px 3px,#b47cf2 3px calc(100% - 3px),#5a2a9e calc(100% - 3px) calc(100% - 2px),#1c1622 calc(100% - 2px));border-radius:3px;pointer-events:none;transition:filter .5s}
-.wprop.ccond[style*="height: 8px"],.wprop.ccond.h{background:linear-gradient(180deg,#1c1622 0 2px,#b47cf2 2px calc(100% - 2px),#1c1622 calc(100% - 2px))}
-.wprop.ccond::after{content:'';position:absolute;inset:-9px;border-radius:9px;background:radial-gradient(closest-side,rgba(180,124,242,.55),rgba(180,124,242,0));animation:ccondp 2.6s ease-in-out infinite alternate;will-change:opacity}
+.wprop.ccond{pointer-events:none}
 @keyframes ccondp{from{opacity:.25}to{opacity:.9}}
-.wprop.ccond.dim::after{animation:none;opacity:.05}.wprop.ccond.dim{filter:brightness(.7) saturate(.6) !important}
-.wprop.ccond.dull{filter:grayscale(.9) brightness(.55) opacity(.7) !important}.wprop.ccond.dull::after{display:none}
+.wprop.ccond.dim{filter:brightness(.7) saturate(.6) !important}
+.wprop.ccond.dull{filter:grayscale(.9) brightness(.55) opacity(.7) !important}
 .cshut.hum{box-shadow:0 4px 8px rgba(0,0,0,.4),0 0 14px rgba(155,79,224,.65)}
 /*CAFCSS_END*/
 #sqtim.low u{background:#ef7a64}
@@ -26587,6 +26586,70 @@ function artRestUse(kind) { var k = artRoom(); if (!artHushLive() || k !== 'kiln
 function artBellsColl() { var h = artH(); if (h.def.coll) return; h.def.coll = 'bells'; var Wd = artAwayHeld(); save(); ev('world:art:bells:coll:' + Wd.length);
   W.dlg = true; scene(null, Wd.length ? [['', '<p class="dim">The bell rings a third time. The speakers count off: <b>\u201c' + Wd.map(function (id) { return ART_HNM[id]; }).join('. ') + '. The gym.\u201d</b></p>'], ['aoi', 'She didn\u2019t wait for us. We rested too long.', { mood: 'sad' }], ['ryo', '{slow}No more resting.{/slow}', { mood: 'neutral' }]]
     : [['', '<p class="dim">The bell rings a third time. The speakers count off, but no name is called.</p>']], function () { W.dlg = false; Wd.forEach(function (id) { artLose(id, 'bells'); }); }); }
+/* ---- floor-cracks (Erik t1237u): real fractures in place of the straight "seam" bars. ONE generator + painter shared by the Gym seams, the Art & Music
+ * cracks, the Cafeteria conduit and the Track crack. Reference art: Gouki's Main Court crack (gy_arena) and Mizuno's Archive crack (dl_archive): ink #1c1622
+ * edge, violet #6a32b0 / #a868d8, lavender core #b890ff, soft violet halo and pool. Each crack is painted ONCE when its room is entered (seeded by name, so it is
+ * the same every visit) onto static canvases: no per-frame work, no new loops. The halo is its own canvas so the opacity-only flare / pulse stays as before.
+ * fcrEl(cls, a, ang, L, o): the crack's first end sits at world point a, it runs L px along angle ang. o: seed, w (max half-width), amp (meander), br (branches),
+ * bl [min,max] branch length, h (box height), pad, mode 'both' | 'body' | 'glow', peak (0..1, where the fracture is widest), run (hairline run-out past the ends), via (local points). */
+function fcrRng(s) { var h = 2166136261 >>> 0, i; for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return function () { h = (h + 0x6D2B79F5) >>> 0; var t = Math.imul(h ^ (h >>> 15), 1 | h); t = ((t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t) >>> 0; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function fcrZig(rnd, a, b, o) { var dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux, st = o.step || [9, 22], ph = rnd() * 6.283, wv = o.waves || (1.4 + rnd() * 2), pts = [[a[0], a[1]]], d = 0, t, env, off;
+  for (;;) { d += st[0] + rnd() * (st[1] - st[0]); if (d > L - st[0] * 0.7) break; t = d / L; env = o.tip ? 1 - t * 0.6 : 0.3 + 0.7 * Math.sin(Math.PI * t);
+    off = o.amp * env * (0.6 * Math.sin(t * wv * 6.283 + ph) + 0.55 * (rnd() * 2 - 1)); if (rnd() < 0.16) off += o.amp * env * (rnd() * 2 - 1) * 0.9;
+    pts.push([a[0] + ux * d + nx * off, a[1] + uy * d + ny * off]); }
+  pts.push([b[0], b[1]]); return pts; }
+function fcrBuild(rnd, pts, wmax, tip, pk) { var n = pts.length, hw = [], Lp = [], Rp = [], i, t, a, b, dx, dy, d, nx, ny, h, tw, pe = pk && pk > 0.05 && pk < 0.95 ? Math.log(0.5) / Math.log(pk) : 1;
+  for (i = 0; i < n; i++) { t = i / (n - 1); a = pts[Math.max(0, i - 1)]; b = pts[Math.min(n - 1, i + 1)]; dx = b[0] - a[0]; dy = b[1] - a[1]; d = Math.hypot(dx, dy) || 1; nx = -dy / d; ny = dx / d;
+    tw = tip ? Math.pow(1 - t, 0.8) : Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(t, pe))), 0.65); h = Math.max(i === 0 || i === n - 1 ? 0.04 : 0.45, wmax * tw * (0.55 + 0.9 * rnd())); hw.push(h);
+    Lp.push([pts[i][0] + nx * h * (0.7 + 0.6 * rnd()), pts[i][1] + ny * h * (0.7 + 0.6 * rnd())]); Rp.push([pts[i][0] - nx * h * (0.7 + 0.6 * rnd()), pts[i][1] - ny * h * (0.7 + 0.6 * rnd())]); }
+  return { p: pts, h: hw, L: Lp, R: Rp, w: wmax }; }
+function fcrGen(o) { var rnd = fcrRng(o.seed), a = o.a, b = o.b, segs = [], pts = [], k, t, i, idx, base, tang, ang, side, len, per, sn, ex, ey, bp, br, sub, mid, ang2, len2, m, lim = o.lim, dir = o.dir || 0, cd = Math.cos(dir), sd = Math.sin(dir), nb = o.br | 0, bl = o.bl || [30, 80];
+  if (o.via) { for (i = 0; i < o.via.length - 1; i++) { var z = fcrZig(rnd, o.via[i], o.via[i + 1], { amp: o.amp, step: o.step, waves: 1 }); pts = pts.concat(i ? z.slice(1) : z); } } else pts = fcrZig(rnd, a, b, { amp: o.amp, step: o.step, waves: o.waves });
+  segs.push(fcrBuild(rnd, pts, o.w, 0, o.peak));
+  function room(x, y, an, ln) { /* shorten a branch so it stays inside the box */ var px = x + Math.cos(an) * ln, py = y + Math.sin(an) * ln, c = o.W - 3, d = 3, f = 1;
+    if (px < d) f = Math.min(f, (x - d) / Math.max(1, x - px)); if (px > c) f = Math.min(f, (c - x) / Math.max(1, px - x)); if (py < d) f = Math.min(f, (y - d) / Math.max(1, y - py)); if (py > o.H - d) f = Math.min(f, (o.H - d - y) / Math.max(1, py - y)); return ln * Math.max(0, f); }
+  for (k = 0; k < nb; k++) { t = 0.1 + 0.8 * ((k + 0.25 + rnd() * 0.5) / nb); idx = Math.max(1, Math.min(pts.length - 2, Math.round(t * (pts.length - 1)))); base = pts[idx];
+    tang = Math.atan2(pts[idx + 1][1] - pts[idx - 1][1], pts[idx + 1][0] - pts[idx - 1][0]); side = (k % 2 ? 1 : -1) * (rnd() < 0.2 ? -1 : 1); ang = tang + (rnd() < 0.3 ? Math.PI : 0) + side * (0.45 + rnd() * 0.75);
+    len = room(base[0], base[1], ang, bl[0] + rnd() * (bl[1] - bl[0])); if (len < 16) continue;
+    ex = base[0] + Math.cos(ang) * len; ey = base[1] + Math.sin(ang) * len; bp = fcrZig(rnd, base, [ex, ey], { amp: Math.max(1.5, o.amp * 0.4 * Math.min(1, len / 80)), step: [7, 15], tip: 1 }); br = fcrBuild(rnd, bp, o.w * (0.34 + 0.14 * rnd()), 1); br.br = 1; segs.push(br);
+    if (rnd() < 0.5 && bp.length > 4) { m = Math.floor(bp.length * (0.4 + rnd() * 0.25)); mid = bp[m]; ang2 = ang + (rnd() < 0.5 ? 1 : -1) * (0.5 + rnd() * 0.5); len2 = room(mid[0], mid[1], ang2, len * (0.35 + rnd() * 0.2));
+      if (len2 > 12) { sub = fcrZig(rnd, mid, [mid[0] + Math.cos(ang2) * len2, mid[1] + Math.sin(ang2) * len2], { amp: 1.6, step: [6, 11], tip: 1 }); sub = fcrBuild(rnd, sub, o.w * 0.17, 1); sub.br = 2; segs.push(sub); } } }
+  if (o.run) [[pts[0], pts[1], -1], [pts[pts.length - 1], pts[pts.length - 2], 1]].forEach(function (q) { var j, an = Math.atan2(q[0][1] - q[1][1], q[0][0] - q[1][0]) + (rnd() * 0.5 - 0.25), ln = room(q[0][0], q[0][1], an, o.run * (0.6 + rnd() * 0.6)); if (ln < 14) return;
+    var rp = fcrZig(rnd, q[0], [q[0][0] + Math.cos(an) * ln, q[0][1] + Math.sin(an) * ln], { amp: 2.2, step: [6, 12], tip: 1 }); rp = fcrBuild(rnd, rp, Math.max(1, o.w * 0.2), 1); rp.br = 2; segs.push(rp); });
+  return { segs: segs, rnd: rnd }; }
+function fcrPath(g, P, rev) { var n = P.length, i; g.moveTo(P[0][0], P[0][1]); for (i = 1; i < n; i++) g.lineTo(P[i][0], P[i][1]); }
+function fcrInner(s, f, dy) { var n = s.p.length, A = [], B = [], i; for (i = 0; i < n; i++) { A.push([s.p[i][0] + (s.L[i][0] - s.p[i][0]) * f, s.p[i][1] + (s.L[i][1] - s.p[i][1]) * f + dy]); B.push([s.p[i][0] + (s.R[i][0] - s.p[i][0]) * f, s.p[i][1] + (s.R[i][1] - s.p[i][1]) * f + dy]); } return [A, B]; }
+function fcrPoly(g, A, B) { var i; g.beginPath(); fcrPath(g, A); for (i = B.length - 1; i >= 0; i--) g.lineTo(B[i][0], B[i][1]); g.closePath(); }
+function fcrDrawBody(g, geo, o) { var rnd = geo.rnd;
+  geo.segs.forEach(function (s) { var n = s.p.length, i, big = !s.br, vein = s.br === 2 || s.w < 2.6, A, B, ab;
+    if (vein) { /* hairline veins like Mizuno's: thin violet with a faint ink edge, tapering */
+      for (i = 0; i < n - 1; i++) { var wi = Math.max(0.6, s.h[i] * 1.5), t = i / (n - 1); g.lineCap = 'round'; g.beginPath(); g.moveTo(s.p[i][0], s.p[i][1]); g.lineTo(s.p[i + 1][0], s.p[i + 1][1]); g.strokeStyle = 'rgba(28,22,34,' + (0.55 * (1 - t * 0.5)).toFixed(2) + ')'; g.lineWidth = wi + 1.5; g.stroke();
+        g.beginPath(); g.moveTo(s.p[i][0], s.p[i][1]); g.lineTo(s.p[i + 1][0], s.p[i + 1][1]); g.strokeStyle = t > 0.7 ? '#8a62c8' : '#a374e0'; g.lineWidth = Math.max(0.6, wi * 0.7); g.stroke(); } return; }
+    /* 1. ink edge */ fcrPoly(g, s.L, s.R); g.fillStyle = '#1c1622'; g.fill(); g.lineJoin = 'miter'; g.miterLimit = 2.2; g.lineWidth = s.br ? 1.6 : 2.4; g.strokeStyle = '#1c1622'; g.stroke();
+    /* 2. violet wall of the fracture */ ab = fcrInner(s, 0.72, 0); fcrPoly(g, ab[0], ab[1]); g.fillStyle = '#3a1c68'; g.fill();
+    /* 3. the dark depth, dropped a hair toward the camera so one wall reads as shaded */ ab = fcrInner(s, 0.46, 0.7); fcrPoly(g, ab[0], ab[1]); g.fillStyle = '#0f0818'; g.fill();
+    /* 4. the lit core: broken into pieces, widest where the fracture is deepest */
+    g.lineCap = 'butt'; for (i = 0; i < n - 1; i++) { if (rnd() < 0.12 && i > 0 && i < n - 2) continue; g.beginPath(); g.moveTo(s.p[i][0], s.p[i][1]); g.lineTo(s.p[i + 1][0], s.p[i + 1][1]); g.strokeStyle = '#a868d8'; g.lineWidth = Math.max(0.8, s.h[i] * 0.62); g.stroke(); }
+    g.lineCap = 'round'; for (i = 0; i < n - 1; i++) { if (s.h[i] < 1.7 || rnd() < 0.2) continue; g.beginPath(); g.moveTo(s.p[i][0], s.p[i][1]); g.lineTo(s.p[i + 1][0], s.p[i + 1][1]); g.strokeStyle = '#d9c2ff'; g.lineWidth = Math.max(0.7, s.h[i] * 0.24); g.stroke(); }
+    /* 5. the lip of the upper edge catches the light; the lower edge is left in shadow */
+    g.lineCap = 'round'; ['L', 'R'].forEach(function (sd) { var E = s[sd]; for (i = 0; i < n - 1; i++) { if (E[i][1] - s.p[i][1] > -0.3) continue; g.beginPath(); g.moveTo(E[i][0], E[i][1] - 0.9); g.lineTo(E[i + 1][0], E[i + 1][1] - 0.9); g.strokeStyle = 'rgba(255,236,255,.34)'; g.lineWidth = 0.9; g.stroke(); } });
+    /* 6. broken edge: a few chips and dust specks beside the wider stretches */
+    if (big) for (i = 1; i < n - 1; i++) { if (s.h[i] < 2 || rnd() > 0.42) continue; var sd2 = rnd() < 0.5 ? s.L[i] : s.R[i], dxx = sd2[0] - s.p[i][0], dyy = sd2[1] - s.p[i][1], dl = Math.hypot(dxx, dyy) || 1, off = 2 + rnd() * 5, cx = sd2[0] + dxx / dl * off, cy = sd2[1] + dyy / dl * off, sz = 1.1 + rnd() * 2.2, r0 = rnd() * 6.283;
+      g.beginPath(); g.moveTo(cx + Math.cos(r0) * sz, cy + Math.sin(r0) * sz); g.lineTo(cx + Math.cos(r0 + 2.3) * sz * 0.8, cy + Math.sin(r0 + 2.3) * sz * 0.8); g.lineTo(cx + Math.cos(r0 + 4.1) * sz, cy + Math.sin(r0 + 4.1) * sz); g.closePath(); g.fillStyle = 'rgba(28,22,34,.78)'; g.fill();
+      g.beginPath(); g.moveTo(cx + Math.cos(r0) * sz, cy + Math.sin(r0) * sz - 0.6); g.lineTo(cx + Math.cos(r0 + 2.3) * sz * 0.8, cy + Math.sin(r0 + 2.3) * sz * 0.8 - 0.6); g.strokeStyle = 'rgba(255,236,255,.28)'; g.lineWidth = 0.7; g.stroke(); } }); }
+function fcrDrawGlow(g, geo, o) { var best = null; g.lineCap = 'round'; g.lineJoin = 'round'; var k = o.dpr || 1;
+  geo.segs.forEach(function (s) { var n = s.p.length, i; if (s.br === 2) return; g.save(); g.shadowColor = 'rgba(168,104,216,.95)'; g.shadowBlur = (s.br ? 8 : 16) * k; g.beginPath(); fcrPath(g, s.p); g.strokeStyle = 'rgba(168,104,216,.5)'; g.lineWidth = s.br ? Math.max(1.2, s.w * 1.2) : s.w * 1.1 + 2; g.stroke(); g.restore();
+    if (!s.br) for (i = 0; i < n; i++) if (!best || s.h[i] > best.h) best = { h: s.h[i], x: s.p[i][0], y: s.p[i][1] }; });
+  if (best && o.pool !== 0) { var rx = o.pool || 30, ry = rx * 0.42, gr; g.save(); g.translate(best.x, best.y); g.scale(1, ry / rx); gr = g.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, 'rgba(196,128,200,.42)'); gr.addColorStop(0.65, 'rgba(176,112,208,.26)'); gr.addColorStop(1, 'rgba(168,104,216,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, 6.283); g.fill(); g.restore(); } }
+function fcrCv(W, H, dpr) { var c = document.createElement('canvas'); c.width = Math.ceil(W * dpr); c.height = Math.ceil(H * dpr); c.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none'; var g = c.getContext('2d'); g.scale(dpr, dpr); return [c, g]; }
+function fcrEl(cls, a, ang, L, o) { var pad = Math.round(o.pad == null ? 34 : o.pad), H = Math.round(o.h || 96), W = Math.ceil(L + pad * 2), e = document.createElement('i'), mode = o.mode || 'both', dpr = Math.min(2, window.devicePixelRatio || 1), geo, c;
+  if (W * H * dpr * dpr > 3e6) dpr = Math.max(1, Math.sqrt(3e6 / (W * H)));
+  e.className = cls; e.style.left = (a[0] - pad) + 'px'; e.style.top = (a[1] - H / 2) + 'px'; e.style.width = W + 'px'; e.style.height = H + 'px'; e.style.transformOrigin = pad + 'px ' + (H / 2) + 'px'; e.style.transform = 'rotate(' + ang.toFixed(4) + 'rad)';
+  geo = fcrGen({ seed: o.seed, a: [pad, H / 2], b: [pad + L, H / 2], via: o.via ? o.via(pad, H / 2) : null, dir: 0, W: W, H: H, lim: H / 2 - 4, w: o.w || 4, amp: o.amp || 8, step: o.step || [9, 22], waves: o.waves, br: o.br == null ? 4 : o.br, bl: o.bl || [30, 80], peak: o.peak || 0.5, run: o.run == null ? 40 : o.run });
+  if (mode !== 'glow') { c = fcrCv(W, H, dpr); fcrDrawBody(c[1], geo, o); c[0].className = 'fcb'; e.appendChild(c[0]); }
+  if (mode !== 'body') { c = fcrCv(W, H, dpr); fcrDrawGlow(c[1], geo, { dpr: dpr, pool: o.pool }); c[0].className = mode === 'both' ? 'fcg' + (o.pulse ? ' pulse' : '') : 'fcgo'; e.appendChild(c[0]); }
+  return e; }
 /* ---- dressing: G.D. posters, wall speakers, the cracks, the reserved seat, the west door; the students on this Roll ---- */
 var ART_DRESS = {
   lobby: { spk: [[160, 128, 0.85], [995, 128, 0.85]], post: [[460, 126, 0.66], [700, 126, 0.66]], crack: [[575, 520, 0.95, 0]] },
@@ -26600,8 +26663,10 @@ function artDress(k) { (W.artDress || []).forEach(function (e) { if (e.parentNod
   (D.post || []).forEach(function (p) { artDressEl('ad_post', p[0] * s, p[1] * s, 96 * p[2] * s, 132 * p[2] * s, 60, 'apost'); });
   (D.spk || []).forEach(function (p) { var w = 64 * p[2] * s, h = 84 * p[2] * s; artDressEl('ad_spk', p[0] * s, p[1] * s, w, h, 61, 'aspk'); if (live) W.artBeatEls.push(artDressEl('ad_spkg', p[0] * s, p[1] * s + 20 * p[2] * s, w * 1.62, h * 1.48, 62, 'abg')); });
   (D.spkg || []).forEach(function (p) { if (live) W.artBeatEls.push(artDressEl('ad_spkg', p[0] * s, p[1] * s, p[2] * s * 1.5, p[3] * s * 1.3, 62, 'abg')); });
-  (D.crack || []).forEach(function (p) { var w = 360 * p[2] * s, h = 120 * p[2] * s, y = p[1] * s + h / 2, a = artDressEl('ad_crack', p[0] * s, y, w, h, 40, 'acrk'), g = live ? artDressEl('ad_crackg', p[0] * s, y, w, h, 41, 'abg acg') : null;
-    if (p[3]) { a.style.transform = 'rotate(' + p[3] + 'deg)'; if (g) g.style.transform = 'rotate(' + p[3] + 'deg)'; } if (!live) a.classList.add('dull'); if (g) W.artBeatEls.push(g); });
+  (D.crack || []).forEach(function (p) { var ang = (p[3] || 0) * Math.PI / 180, cx = p[0] * s, cy = p[1] * s, L = Math.round(360 * p[2] * s * 1.45), a0 = [cx - Math.cos(ang) * L / 2, cy - Math.sin(ang) * L / 2], sp = { seed: 'art_' + k + p[0], w: 3.6 + 1.6 * Math.min(1, p[2]), amp: 8 + 6 * p[2], br: p[2] > 0.7 ? 5 : 3, bl: [30 * Math.max(0.8, p[2]), 78 * Math.max(0.8, p[2])], h: Math.round(150 * Math.max(0.75, p[2])), peak: 0.5, run: 46, pool: 26 * Math.max(0.8, p[2]) },
+      a = fcrEl('wprop acrk fcrk', a0, ang, L, Object.assign({ mode: 'body' }, sp)), g = live ? fcrEl('wprop abg acg fcrk-g', a0, ang, L, Object.assign({ mode: 'glow' }, sp)) : null;
+    a.style.zIndex = 40; layer.appendChild(a); W.ints.push({ el: a }); W.artDress.push(a); if (g) { g.style.zIndex = 41; layer.appendChild(g); W.ints.push({ el: g }); W.artDress.push(g); }
+    if (!live) a.classList.add('dull'); if (g) W.artBeatEls.push(g); });
   if (D.chair) artDressEl('ad_chair', D.chair[0] * s, D.chair[1] * s, 92 * D.chair[2] * s, 120 * D.chair[2] * s, 100 + Math.round(D.chair[1] * s), 'achair');
   if (D.wdoor) { var r = lr(R, D.wdoor); artDressEl('ad_wdoor', (r[0] + r[2]) / 2, r[3], r[2] - r[0], r[3] - r[1], 58, 'awdoor'); } }
 function artHushPop(k) { var R = ARTG[k], N = W.libN = W.libN || {}, h = artH(), S = artS(); artDress(k); W.artE1 = null; (W.artHA || []).forEach(function (q) { if (q.el && q.el.parentNode) q.el.remove(); }); W.artHA = [];
@@ -27301,7 +27366,7 @@ function cafBellsColl() { var h = cafH(); if (h.def.coll) return; h.def.coll = '
     : [['', '<p class="dim">The bell rings a third time. Out back, an engine idles. No name is read.</p>']], function () { W.dlg = false; Wd.forEach(function (id) { cafLose(id, 'bells'); }); }); }
 /* ---- dressing: the conduit strips, the hollow figures (E3 baker, E4 diners) ---- */
 var CAF_DIN = [[250, 300, 'cafe_stu'], [400, 300, 'art_gen'], [820, 300, 'art_gen'], [960, 300, 'cafe_stu'], [330, 470, 'art_gen'], [900, 470, 'cafe_stu']];
-function cafCondEl(R, q, cls) { var a = lw(R, [q[0], q[1]]), b = lw(R, [q[2], q[3]]), e = document.createElement('i'); e.className = 'wprop ccond ' + (cls || ''); e.style.left = a[0] + 'px'; e.style.top = a[1] + 'px'; e.style.width = Math.max(8, b[0] - a[0]) + 'px'; e.style.height = Math.max(8, b[1] - a[1]) + 'px'; e.style.zIndex = 40; layer.appendChild(e); W.ints.push({ el: e }); (W.cafCond = W.cafCond || []).push(e); return e; }
+function cafCondEl(R, q, cls) { var cx = (q[0] + q[2]) / 2, a = lw(R, [cx, q[1]]), b = lw(R, [cx, q[3]]), L = Math.max(24, Math.hypot(b[0] - a[0], b[1] - a[1])), e = fcrEl('wprop ccond fcrk ' + (cls || ''), a, Math.atan2(b[1] - a[1], b[0] - a[0]), L, { seed: 'caf_' + q[0] + '_' + q[1], w: 3.8, amp: 7, br: 5, bl: [30, 70], h: 120, peak: 0.5, run: 40, pool: 22, pulse: 1 }); e.style.zIndex = 40; layer.appendChild(e); W.ints.push({ el: e }); (W.cafCond = W.cafCond || []).push(e); return e; }
 function cafHushLeft(k) { if (W.cafE1) cafE1End('left'); var E2 = W.cafE2; if (E2) E2.K.forEach(function (s, i) { if (E2.boarded.indexOf(i) < 0) cafE2Board(i); }); } /* walking out mid-event: they are taken */
 function cafHushSig() { var h = cafS().hush; return h && h.def ? (h.def.e3 ? 'e' : '') + (h.cond ? 'c' : '') : ''; }
 function cafHushPop(k) { cafHushLeft(k); cafCam(null); var R = CAFG[k], h = cafH(); W.cafN = {}; W.cafCond = []; W.cafE1 = null; W.cafE2 = null; W.cafDin = []; (W.cafA || []).forEach(function (q) { if (q.el && q.el.parentNode) q.el.remove(); }); W.cafA = [];
@@ -28032,7 +28097,8 @@ function raceFinalHeat() { var h = raceH(); if (h.def.coll) return; h.def.coll =
 /* ---- pop: the Rail, Yuma, the crack glow, the spare spots ---- */
 function raceHushPop(k) { var R = FLDG[k], N = W.libN = W.libN || {}, h = raceH(), S = fldS(); (W.raceA || []).forEach(function (q) { if (q.el && q.el.parentNode) q.el.remove(); }); W.raceA = []; W.raceRail = []; W.raceYuma = null; W.raceFee = null; W.raceHaul = null; W.raceGlow = null; W.raceLapN = null;
   if (!raceLive() && !racePostPhase()) return;
-  if (k === 'track') { var cg = raceP('track', [640, 380]), e = document.createElement('i'); e.className = 'wprop rcg'; e.style.backgroundImage = 'url(' + IMG.ad_crackg + ')'; e.style.left = (cg[0] - 170) + 'px'; e.style.top = (cg[1] - 70) + 'px'; e.style.width = '340px'; e.style.height = '120px'; e.style.zIndex = 41; layer.appendChild(e); W.ints.push({ el: e }); W.raceGlow = e;
+  if (k === 'track') { var cg = raceP('track', [640, 380]), sp = { seed: 'race_track', w: 3.2, amp: 2.2, br: 3, bl: [34, 76], h: 150, peak: 0.5, run: 70, pool: 24, via: function (px, py) { return [[0, 0], [43, -15], [100, 22], [143, -9]].map(function (q) { return [px + q[0] * R.s, py + q[1] * R.s]; }); } },
+      Lr = Math.round(143 * R.s), a0 = [cg[0] - 71 * R.s, cg[1] - 3 * R.s], e = fcrEl('wprop rcg fcrk-g', a0, 0, Lr, Object.assign({ mode: 'glow' }, sp)), e2 = fcrEl('wprop fcrk', a0, 0, Lr, Object.assign({ mode: 'body' }, sp)); e2.style.zIndex = 41; layer.appendChild(e2); W.ints.push({ el: e2 }); e.style.zIndex = 41; layer.appendChild(e); W.ints.push({ el: e }); W.raceGlow = e;
     Object.keys(RACE_RAILP).forEach(function (id) { if (id !== 'rc_gen' && (h.roll[id] !== 'held' || raceAt(id) !== 'track')) return; var p = raceP('track', RACE_RAILP[id]), s = raceStu(id, p[0], p[1], 0, 1); N[id] = s; W.raceRail.push(s); }); }
   if (!raceLive()) return;
   if (k === 'showers' && raceYumaOn()) { var a0 = 0.3, c = RACE_RING, s2 = raceStu('rc_yuma', (c.cx + Math.cos(a0) * c.rx) * R.s, (c.cy + Math.sin(a0) * c.ry) * R.s, 0, 1); N.rc_yuma = s2; W.raceYuma = { s: s2, a: a0, stop: 0 }; }
@@ -28565,8 +28631,8 @@ function gymHushArrive(k) { if (!gkLive()) return false; var h = gkH();
   if (k === 'trophy' && !h.def.e5) { libPend(function () { gkE5(); }); return true; }
   return false; }
 var GK_SEAM = { foyer: [[290, 700], [573, 215]], lockers: [[860, 700], [573, 215]], weight: [[300, 700], [1010, 450]], concourse: [[300, 600], [1150, 360]], side: [[600, 540], [573, 215]], trophy: [[300, 700], [1010, 450]], arena: [[640, 600], [640, 420]] };
-function gkSeam(k) { var q = GK_SEAM[k]; if (!q) return; var R = GYMG[k], a = lw(R, q[0]), b = lw(R, q[1]), dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), e = document.createElement('i');
-  e.className = 'wprop gkseam ' + k + (SAVE.gouki ? ' dull' : ''); e.style.left = a[0] + 'px'; e.style.top = a[1] + 'px'; e.style.width = L.toFixed(1) + 'px'; e.style.transform = 'rotate(' + Math.atan2(dy, dx).toFixed(4) + 'rad)'; e.style.zIndex = 40;
+function gkSeam(k) { var q = GK_SEAM[k]; if (!q) return; var R = GYMG[k], a = lw(R, q[0]), b = lw(R, q[1]), dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), e;
+  e = fcrEl('wprop gkseam fcrk ' + k + (SAVE.gouki ? ' dull' : ''), a, Math.atan2(dy, dx), L, { seed: 'gk_' + k, w: 4.4, amp: Math.min(13, 6 + L / 90), br: Math.max(3, Math.min(8, Math.round(L / 105))), bl: [34, 88], h: 118, peak: 0.7, run: 52, pool: 30 }); e.style.zIndex = 40;
   layer.appendChild(e); W.ints.push({ el: e }); }
 /* t3540u: drag marks painted on the floor along the routes the kids are hauled (Foyer intake -> Locker roll call -> Concourse -> the Side Court circle).
    One static pre-rendered layer per room (gouki_drag.css, tools/dread/gk_drag_paint.py), under every sprite and prop; no per-frame cost, no lighting change. */
