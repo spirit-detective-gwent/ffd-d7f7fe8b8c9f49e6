@@ -37,12 +37,19 @@ def block(tag, begin, end, body, anchor, before=True):
     s = s.replace(anchor, text + '\n' + anchor if before else anchor + '\n' + text); done.append(tag)
 
 # ------------------------------------------------------------------ CSS
-CSS = r'''#gkMedal{position:absolute;left:50%;top:15%;width:min(62vw,236px);margin-left:calc(min(62vw,236px) / -2);z-index:38;pointer-events:none;opacity:0;transform:scale(.86);transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.3,1);text-align:center}
-#gkMedal.on{opacity:1;transform:scale(1)}
-#gkMedal i{display:block;width:100%;aspect-ratio:1;background:center/contain no-repeat;filter:drop-shadow(0 0 14px rgba(255,130,50,.45)) drop-shadow(0 8px 14px rgba(0,0,0,.7))}
-#gkMedal b{display:inline-block;margin-top:6px;padding:3px 12px;border-radius:10px;font:800 11px/1.2 system-ui,sans-serif;letter-spacing:.16em;color:#ffe9cf;background:rgba(14,10,22,.82);box-shadow:0 0 0 1.5px rgba(255,170,90,.55);text-transform:uppercase}
+CSS = r'''#gkMedal{position:absolute;left:50%;top:10.2%;box-sizing:border-box;width:min(42vw,164px);padding:10px 10px 7px;z-index:38;pointer-events:none;opacity:0;transform:translateX(-50%) scale(.86);transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.3,1);text-align:center;border-radius:18px;background:radial-gradient(ellipse at 50% 38%,rgba(52,30,34,.92),rgba(12,9,20,.94) 78%);box-shadow:0 0 0 2px rgba(255,170,90,.65),0 0 26px rgba(255,120,40,.35),0 14px 34px rgba(0,0,0,.75)}
+#gkMedal.on{opacity:1;transform:translateX(-50%) scale(1)}
+#gkMedal i{display:block;width:100%;aspect-ratio:1;background:center/contain no-repeat;filter:drop-shadow(0 0 10px rgba(255,130,50,.4))}
+#gkMedal b{display:inline-block;margin-top:6px;font:800 10px/1.2 system-ui,sans-serif;letter-spacing:.14em;color:#ffe9cf;text-transform:uppercase}
 @media (prefers-reduced-motion:reduce){#gkMedal,#gkMedal.on{transition:none}}'''
-block('css', '/*GKEND_CSS_BEGIN*/', '/*GKEND_CSS_END*/', CSS, '</style>\n</head>' if s.count('</style>\n</head>') == 1 else '</head>')
+CSS_OPEN = '<style id="gouki-ending-css">'
+i0 = s.find('/*GKEND_CSS_BEGIN*/')
+if i0 >= 0 and s[max(0, i0 - len(CSS_OPEN) - 1):i0].strip() != CSS_OPEN:  # migrate an earlier un-wrapped insert (CSS text outside a <style> tag)
+    j0 = s.index('/*GKEND_CSS_END*/', i0) + len('/*GKEND_CSS_END*/'); s = s[:i0] + s[j0:].lstrip('\n'); done.append('css (migrated: removed raw block)')
+if '/*GKEND_CSS_BEGIN*/' in s:
+    block('css', '/*GKEND_CSS_BEGIN*/', '/*GKEND_CSS_END*/', CSS, '</head>')
+else:
+    block('css', CSS_OPEN + '/*GKEND_CSS_BEGIN*/', '/*GKEND_CSS_END*/</style>', CSS, '</head>')
 
 # ------------------------------------------------------------------ JS block (before gkFinPunch)
 JS = r'''/* gouki-ending (Erik t1321u/t1323u/t1327u): the post-defeat confession. Script: /workspace/story-arc/gouki_ending_v2.md. No loops, no timers beyond the card fade. */
