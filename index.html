@@ -71529,7 +71529,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     }
     return null;
   }
-  function outOfOrder(t) { try { if (!nailsRun() || !t) return false; if (/^cq2_n_/.test(String(t.qid || ''))) return false; /* the Nails intro (Meet / Tin / Look) points where it points */ var s2 = (t.lab || '') + ' ' + (t.loc || '');
+  function outOfOrder(t) { try { if (!nailsRun() || !t) return false; if (/^cq2_n_/.test(String(t.qid || ''))) return false; if (/^cq2_s2_(waga|runs|boat|gar|depot)$/.test(String(t.qid || '')) || /^cq2_s2_(waga|runs|boat|gar|depot)$/.test(String(S().qa || ''))) return false; /* Masa's own chain (first in the order) is never out of order */ /* the Nails intro (Meet / Tin / Look) points where it points */ var s2 = (t.lab || '') + ' ' + (t.loc || '');
       if (!pre('sento') && /Udon|Kitsune-no-Yu|G\u014dda|West side street|Hotel Row|west wall|Kissa/i.test(s2)) return true;
       if (!pre('game') && /Neon Game|Jin|Syndicate|izakaya|Ramen|Karaoke/i.test(s2) && !/Tetsu|Club Kitsune/.test(s2)) return true; return false; } catch (e) { return false; } }
   function orderT() { var nx = nextBoss(); if (!nx || nx === 'arcade') return null; var d = c2DoorOf(nx), L = C2LM[nx];
