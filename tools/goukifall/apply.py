@@ -37,7 +37,8 @@ rep("var GKH = {", """/* GOUKIFALL script (Erik t1281u): the Bando beat. 'A' wir
 var GK_E4_OPT = 'A';
 var GK_E4_BANDO = {
   A: [['gouki', 'Bando never asked for anything. I took more anyway. {slow}He was too scared to say no.{/slow}', { mood: 'calm' }],
-    ['ryo', 'And the boy?', { mood: 'angry' }], ['gouki', 'He wanted to be strong.', { mood: 'calm' }]],
+    ['ryo', 'And the boy?', { mood: 'angry' }], ['gouki', 'Him? He was never anyone. {slow}A pawn.{/slow}', { mood: 'calm' }],
+    ['gouki', 'His life was just fuel, {slow}and I was hungry.{/slow}', { mood: 'calm' }]],
   B: [['ryo', 'And Bando?', { mood: 'angry' }], ['gouki', 'Bando wanted to be safe. I wanted more. {slow}He was too scared to say no.{/slow}', { mood: 'calm' }],
     ['gouki', 'This one? He wanted to be strong.', { mood: 'calm' }]],
   C: [['gouki', 'Bando wanted it never to be him. So I raised the toll.', { mood: 'calm' }], ['gouki', '{slow}He was too scared to say no.{/slow}', { mood: 'calm' }],
