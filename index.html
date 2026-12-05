@@ -76570,32 +76570,8 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
     + 'min-width:48px;width:auto;height:25px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:0;line-height:1;white-space:nowrap}'
     + '#whud.ui-on #witems b{font:900 12px system-ui!important}'
     + '#whud.ui-on #wloc{position:fixed!important;left:96px!important;top:calc(env(safe-area-inset-top,0px) + 62px)!important;width:112px!important;flex:none;z-index:57;pointer-events:none}'
-    + 'body.ui-menu-on #whud,body.ui-menu-on #uiBadge,body.ui-menu-on #uiRow,body.ui-menu-on #witems{visibility:hidden!important;pointer-events:none!important}'
-    + '#uiSheetTop{flex:0 0 auto;display:flex;flex-direction:column;background:#0e1826;border-bottom:1.5px solid rgba(213,228,242,.2)}'
-    + '#uiSheetTop .ui-head{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 6px}'
-    + '#uiSheetTop .ui-head b{font:700 24px/1 Georgia,"Iowan Old Style",serif;color:#f7f3ea;letter-spacing:.01em}'
-    + '#uiSheetTop .ui-head .sp{flex:1}'
-    + '#uiSheetTop .ui-ib{width:44px;height:44px;border:0;border-radius:12px;background:#1c3348;color:#f4f7fb;box-shadow:inset 0 0 0 1.5px #7ecfc6;display:flex;align-items:center;justify-content:center;font:700 18px system-ui;padding:0}'
-    + '#uiSheetTop .ui-ib svg{width:22px;height:22px}'
-    + '#uiSheetTop .ui-tabs{display:flex;height:52px;padding:0 4px 6px}'
-    + '#uiSheetTop .ui-tabs button{flex:1;border:0;background:none;color:#9fb0c2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 11px system-ui;position:relative;min-height:44px;padding:0}'
-    + '#uiSheetTop .ui-tabs button svg{width:22px;height:22px;stroke:currentColor}'
-    + '#uiSheetTop .ui-tabs button.on{color:#f4fffc}'
-    + '#uiSheetTop .ui-tabs button.on:before{content:"";position:absolute;bottom:0;left:16%;right:16%;height:3px;border-radius:2px;background:#7ecfc6}'
-    + '#wpause.ph.ui{background:rgba(5,9,16,.74);padding:0;align-items:stretch}'
-    + '#wpause.ph.ui .ph-shell{border-radius:0;background:#0e1826;height:100%;width:100%}'
-    + '#wpause.ph.ui .ph-top{display:none}'
-    + '#wpause.ph.ui .ph-body{padding-top:8px}'
-    /* journal-map (Erik t1209u): the Map / Codex panes have no .ph-shell, so #wpause (a flex ROW) put the sheet bar on the left and the map on the right half. Stack them, full width. */
-    + '#wpause.ph.ui.ph-legacy{flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;overflow:hidden}'
-    + '#wpause.ph.ui.ph-legacy>#uiSheetTop{width:100%;box-sizing:border-box}'
-    + '#wpause.ph.ui.ph-legacy>.pbox{flex:1 1 auto;min-height:0;width:100%;max-width:none;height:auto;margin:0;border-radius:0;box-sizing:border-box;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}'
-    + '#wpause.ph.ui.ph-legacy>.pbox>.ph{display:none}'
-    + '#wpause.ph.ui.ph-legacy .ppane{flex:1 1 auto;min-height:0}'
-    + '#settings.ui-on .set-top,#wpause.sv-on .sv-top{padding-top:0}'
-    + '#uiSheetTop ~ * .ph-back,#uiSheetTop ~ * .sv-back{display:none}'
-    + 'body.ui-menu-on #wpause.ph .mk-bar,body.ui-menu-on .mk-bar{display:none!important}'
-    + '#wcards.ui-on{padding-top:0}'
+    /* menu-restore (Erik t1232u): the classic Menu hub is back; the v6.5.72 HUD (z 55-60) hides while the hub or any of its screens (#wpause: Player/Equipment/Bag/Journal/Bond/Codex/Saves/Map/Handheld, #wcards: Deck) is open, and returns by itself when it closes (CSS only, no state to leak) */
+    + 'body:has(#wpause.on,#wcards.on) :is(#whud,#uiBadge,#uiRow,#witems){visibility:hidden!important;pointer-events:none!important}'
     /* narrow phones (375): row 296 -> 280 so the first-aid button stays clear of the 78px badge (must stay LAST: beats the 62px rules above) */
     + '@media (max-width:389px){#uiRow{gap:4px}#uiRow #wbag button.phq.hsrem,#uiRow #wbag button.phq,#uiRow #wdrink.sd{width:56px!important}}'
     ;
@@ -76769,110 +76745,6 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
     lastSig = sig; lastWho = who;
   }
 
-  var TITLES = { player: 'Hero', hero: 'Hero', equip: 'Hero', bond: 'Hero', deck: 'Deck', bag: 'Bag', items: 'Bag', journal: 'Journal', map: 'Map', codex: 'Codex', set: 'System', settings: 'System', saves: 'System', home: 'Hero' };
-  var TAB_OF = { player: 'hero', hero: 'hero', equip: 'hero', bond: 'hero', status: 'hero', deck: 'deck', bag: 'bag', items: 'bag', journal: 'journal', map: 'journal', quests: 'journal', story: 'journal', codex: 'codex', set: 'system', settings: 'system', saves: 'system' };
-  function tabOf(t) { return TAB_OF[t] || (W && W.uiTab) || 'hero'; }
-  function titleOf(t) { return TITLES[t] || 'Menu'; }
-  function ic(name) {
-    try { if (typeof PH_IC !== 'undefined' && PH_IC[name]) return PH_IC[name]; } catch (e) {}
-    return '';
-  }
-  function goTab(id) {
-    if (id !== 'system' && setOn()) { var tb = $('uiSheetTop'); if (tb) tb.remove(); leaveSet(); } /* journal-map: a tab tapped on the Settings screen brings the world back first, then opens that tab over it */
-    if (id === 'hero') pause('player');
-    else if (id === 'deck') { if (typeof phDeck === 'function') phDeck(); else pause('deck'); }
-    else if (id === 'bag') pause('bag');
-    else if (id === 'journal') pause('journal');
-    else if (id === 'codex') pause('codex');
-    else if (id === 'system') { if (typeof phOpenSettings === 'function') phOpenSettings('world'); else pause('set'); }
-    else if (id === 'map') pause('map');
-  }
-  /* journal-map (Erik t1209u): the gear opens Settings as its own screen (#settings, the world screen off, W.on false).
-   * X used to just strip #settings' classes, leaving NO screen on: an all-black soft lock. Leave Settings the way its own Back does. */
-  function setOn() { var s = $('settings'); return !!(s && s.classList.contains('on')); }
-  function leaveSet() {
-    var s = $('settings'); if (s) s.classList.remove('ui-on');
-    var U = root.FFF_UI, S = U && U.ST;
-    if (S && !(S.b && !S.b.over && S.inGame) && S.backTo === 'world' && root.WORLD_API) { root.WORLD_API.resume(); try { ev('ui:set:leave:world'); } catch (e) {} return; }
-    if (U && U.show) U.show(S && S.b && !S.b.over && S.inGame ? 'game' : 'title');
-  }
-  /* safety net: after a menu closes, if no screen is on (or the world screen is on but frozen with nothing over it), go back to gameplay */
-  function menuNet() {
-    setTimeout(function () {
-      try {
-        var U = root.FFF_UI, S = U && U.ST; if (!S) return;
-        var any = document.querySelector('.screen.on'), wp = $('wpause');
-        var frozen = any && any.id === 'world' && W && !W.on && !(wp && wp.classList.contains('on')) && !S.inGame;
-        if (any && !frozen) return;
-        try { ev('ui:menu:net:' + (any ? 'frozen' : 'noscreen')); } catch (e0) {}
-        if (S.backTo === 'world' && S.inWorld !== false && root.WORLD_API) root.WORLD_API.resume();
-        else if (U.show) U.show('title');
-      } catch (e) {}
-    }, 80);
-  }
-  /* journal-map: a map pin (or a legacy drink button) closes #wpause through its own local done(), which never cleared the menu-sheet state:
-   * body.ui-menu-on stayed and hid the HUD while Ryo walked there. Clear it once that click has closed the pane. */
-  function menuGone() {
-    var wp = $('wpause'); if (wp && wp.classList.contains('on')) return; if (setOn()) return;
-    document.body.classList.remove('ui-menu-on'); var t = $('uiSheetTop'); if (t && t.parentNode) t.remove();
-  }
-  function pinWrap() {
-    var wp = $('wpause'); if (!wp) return;
-    wp.querySelectorAll('.pmap .mk[data-id], .pmap .c2pin, button[data-a="drink"]').forEach(function (b) {
-      var f = b.onclick; if (!f || f.__ui) return;
-      var g = function () { var r = f.apply(this, arguments); try { menuGone(); } catch (e) {} return r; }; g.__ui = 1; b.onclick = g;
-    });
-  }
-  function closeMenu() {
-    var wasSet = setOn();
-    document.body.classList.remove('ui-menu-on');
-    var t = $('uiSheetTop'); if (t) t.remove();
-    if (wasSet) { leaveSet(); try { if (STORY && STORY.close) STORY.close(); } catch (e) {} menuNet(); return; }
-    if (typeof phClose === 'function') phClose();
-    else {
-      var o = $('wpause'); if (o) { o.className = ''; o.innerHTML = ''; }
-      if (W) { W.paused = false; W.dlg = false; }
-    }
-    try { if (STORY && STORY.close) STORY.close(); } catch (e) {}
-    var set = $('settings'); if (set) set.classList.remove('ui-on');
-    menuNet();
-  }
-  function decorate(tab) {
-    document.body.classList.add('ui-menu-on');
-    var id = tabOf(tab);
-    if (W) W.uiTab = id;
-    var set = $('settings'), cards = $('wcards'), pauseEl = $('wpause');
-    var host = document.body;
-    if (set && (set.classList.contains('on') || set.classList.contains('show') || (set.offsetParent && getComputedStyle(set).display !== 'none' && set.className.indexOf('page') >= 0))) host = set;
-    else if (cards && cards.offsetParent && getComputedStyle(cards).display !== 'none') host = cards;
-    else if (pauseEl && (pauseEl.classList.contains('ph') || pauseEl.offsetParent)) host = pauseEl;
-    var bar = $('uiSheetTop');
-    if (!bar) {
-      bar = document.createElement('div'); bar.id = 'uiSheetTop';
-    }
-    var gearOn = id === 'system' ? ' style="background:#1f7a72"' : '';
-    var tabs = [['hero', 'Hero', 'player'], ['deck', 'Deck', 'deck'], ['bag', 'Bag', 'bag'], ['journal', 'Journal', 'journal'], ['codex', 'Codex', 'codex']];
-    bar.innerHTML = '<div class="ui-head"><b id="uiTitle">' + titleOf(tab) + '</b><span class="sp"></span>'
-      + '<button type="button" class="ui-ib" id="uiGear" aria-label="System"' + gearOn + '>' + '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M10.8 2.2h2.4l.3 2.1c.6.1 1.1.4 1.6.7l1.9-1 1.7 1.7-1 1.9c.3.5.6 1 .7 1.6l2.1.3v2.4l-2.1.3c-.1.6-.4 1.1-.7 1.6l1 1.9-1.7 1.7-1.9-1c-.5.3-1 .6-1.6.7l-.3 2.1h-2.4l-.3-2.1c-.6-.1-1.1-.4-1.6-.7l-1.9 1-1.7-1.7 1-1.9c-.3-.5-.6-1-.7-1.6l-2.1-.3V10.8l2.1-.3c.1-.6.4-1.1.7-1.6l-1-1.9 1.7-1.7 1.9 1c.5-.3 1-.6 1.6-.7l.3-2.1zM12 9a3 3 0 1 0 .02 6.02A3 3 0 0 0 12 9z"/></svg>' + '</button>'
-      + '<button type="button" class="ui-ib" id="uiX" aria-label="Close">\u2715</button></div>'
-      + '<nav class="ui-tabs">' + tabs.map(function (t) {
-        return '<button type="button" data-ui="' + t[0] + '" class="' + (id === t[0] ? 'on' : '') + '">' + (ic(t[2]) || '') + '<span>' + t[1] + '</span></button>';
-      }).join('') + '</nav>';
-    var shell = host.querySelector && host.querySelector('.ph-shell');
-    if (shell) {
-      if (bar.parentNode !== shell) shell.insertBefore(bar, shell.firstChild);
-    } else if (bar.parentNode !== host) {
-      host.insertBefore(bar, host.firstChild);
-    }
-    if (host.id === 'wpause') host.classList.add('ui', 'ph');
-    if (host.id === 'settings') host.classList.add('ui-on');
-    var x = $('uiX'); if (x) x.onclick = function (e) { e.stopPropagation(); if (AU && AU.play) AU.play('ui_back'); closeMenu(); };
-    var g = $('uiGear'); if (g) g.onclick = function (e) { e.stopPropagation(); if (AU && AU.play) AU.play('ui_sel'); goTab('system'); };
-    bar.querySelectorAll('.ui-tabs button').forEach(function (b) {
-      b.onclick = function (e) { e.stopPropagation(); if (AU && AU.play) AU.play('ui_sel'); goTab(b.getAttribute('data-ui')); };
-    });
-  }
-
   function hook() {
     if (typeof hud === 'function' && !hud.__ui) {
       var h0 = hud;
@@ -76882,58 +76754,6 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
         return r;
       };
       hud.__ui = 1;
-    }
-    if (typeof pause === 'function' && !pause.__ui) {
-      var p0 = pause;
-      pause = function (tab) {
-        if (tab === 'home' || tab === true || tab == null) tab = (W && W.uiTab === 'system' ? 'set' : (W && W.uiTab === 'hero' ? 'player' : (W && W.uiTab) || 'player'));
-        if (tab === 'hero') tab = 'player';
-        if (tab === 'system') tab = 'set';
-        var r = p0.call(this, tab);
-        /* journal-map (Erik t1209u): the Map is its own screen again, as in v6.5.71 (Back + Map, pins on the 5:4 map), no menu bar over it.
-         * ui-menu-on still hides the HUD under it; phClose / a pin tap clear it. */
-        if (W && W.ptab === 'map') { var ob = $('uiSheetTop'); if (ob && ob.parentNode) ob.remove(); var wpm = $('wpause'); if (wpm) wpm.classList.remove('ui'); document.body.classList.add('ui-menu-on'); }
-        else { try { decorate(W && W.ptab ? W.ptab : tab); } catch (e) {} }
-        try { pinWrap(); } catch (e2) {}
-        return r;
-      };
-      pause.__ui = 1;
-    }
-    if (typeof phDeck === 'function' && !phDeck.__ui) {
-      var d0 = phDeck;
-      phDeck = function () {
-        var r = d0.apply(this, arguments);
-        try { decorate('deck'); var c = $('wcards'); if (c) c.classList.add('ui-on'); } catch (e) {}
-        return r;
-      };
-      phDeck.__ui = 1;
-    }
-    if (typeof phClose === 'function' && !phClose.__ui) {
-      var c0 = phClose;
-      phClose = function () {
-        document.body.classList.remove('ui-menu-on');
-        var t = $('uiSheetTop'); if (t && t.parentNode) t.remove();
-        return c0.apply(this, arguments);
-      };
-      phClose.__ui = 1;
-    }
-    if (typeof phOpenSettings === 'function' && !phOpenSettings.__ui) {
-      var s0 = phOpenSettings;
-      phOpenSettings = function () {
-        var r = s0.apply(this, arguments);
-        try { decorate('set'); var setel = document.getElementById('settings'); if (setel) setel.classList.add('ui-on'); } catch (e) {}
-        return r;
-      };
-      phOpenSettings.__ui = 1;
-    }
-    if (typeof phSavesScreen === 'function' && !phSavesScreen.__ui) {
-      var sv0 = phSavesScreen;
-      phSavesScreen = function () {
-        var r = sv0.apply(this, arguments);
-        try { decorate('saves'); } catch (e) {}
-        return r;
-      };
-      phSavesScreen.__ui = 1;
     }
     try { paint(); } catch (e) { (root || window).__UI_ERR = String(e && e.message || e); }
   }
