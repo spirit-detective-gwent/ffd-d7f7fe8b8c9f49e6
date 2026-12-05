@@ -71200,8 +71200,25 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     re_ap: [['npc_attendant', '\u2026I\u2019ll open the road. For whoever\u2019s holding it.'], ['n13flip', 'That\u2019s the whole of Riders\u2019 Ground. Four streets, all Nails\u2019 red.']]
   };
   var SHP = {}, BKP = {}, SCOUT = null, FLASH = null;
-  function bikeSvg(flip) { /* a code-painted Rider motorbike (side view, facing right): fat tyres, engine block, tank, seat, fork, headlight, exhaust */ return '<svg viewBox="0 0 96 56" width="100%" height="56" style="position:absolute;left:0;bottom:0;' + (flip ? 'transform:scaleX(-1);' : '') + 'overflow:visible"><circle cx="18" cy="42" r="12" fill="#17141a"/><circle cx="18" cy="42" r="6.5" fill="#7a7480"/><circle cx="18" cy="42" r="2.2" fill="#17141a"/><circle cx="79" cy="42" r="12" fill="#17141a"/><circle cx="79" cy="42" r="6.5" fill="#7a7480"/><circle cx="79" cy="42" r="2.2" fill="#17141a"/><path d="M18 42 L34 30 L52 30 L64 22 M64 22 L79 42" fill="none" stroke="#2b2630" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M63 14 L80 40" fill="none" stroke="#9a94a2" stroke-width="3.5" stroke-linecap="round"/><path d="M60 12 L70 11" stroke="#17141a" stroke-width="3.5" stroke-linecap="round"/><rect x="34" y="31" width="20" height="13" rx="3" fill="#4a4452"/><rect x="38" y="35" width="12" height="5" rx="1" fill="#2b2630"/><path d="M40 28 L58 28 Q64 28 62 20 L46 20 Q40 22 40 28 Z" fill="#e0a21e" stroke="#17141a" stroke-width="2"/><path d="M20 24 L38 24 Q41 24 40 28 L18 28 Q16 25 20 24 Z" fill="#2b2630" stroke="#17141a" stroke-width="2"/><path d="M8 40 L2 42 L-4 41" fill="none" stroke="#9a94a2" stroke-width="4" stroke-linecap="round"/><ellipse cx="70" cy="18" rx="4" ry="3.2" fill="#fff4b0" stroke="#17141a" stroke-width="1.5"/></svg>'; }
-  function bikeProp(x, y, flip) { var k = 96 / (typeof SPW === 'number' ? SPW : 64), s = sprite('c2_boso_map', false, k); s.el.style.backgroundImage = 'none'; s.el.innerHTML = bikeSvg(flip); s.x = x; s.y = y; s.k = k; s.el.classList.add('tk', 'tkbike'); s.el.style.pointerEvents = 'none'; try { place(s, 0); } catch (e) {} return s; }
+  /* the Riders' motorbike, code-painted in the same palette and shapes as the Riders' own street moto prop (C2X 'moto': gunmetal tyres, red tank, black seat, chrome pipe),
+     drawn side-on facing right. rider=1 adds the scout sitting on it: a full-body code-painted Rider (orange jumpsuit, black cap, boots on the pegs, hands on the bars). */
+  function bikeSvg(flip, rider) {
+    var o = '#17141a', W2 = 'stroke="' + o + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
+    var bike = '<circle cx="16" cy="60" r="11" fill="#26262e" ' + W2 + '/><circle cx="80" cy="60" r="11" fill="#26262e" ' + W2 + '/><circle cx="16" cy="60" r="3.8" fill="#9aa0aa"/><circle cx="80" cy="60" r="3.8" fill="#9aa0aa"/>' +
+      '<path d="M16 60 L34 50 M70 46 L80 60" fill="none" stroke="#3a3842" stroke-width="4" stroke-linecap="round"/>' +
+      '<rect x="32" y="46" width="22" height="12" rx="3" fill="#4a4452" ' + W2 + '/><path d="M10 56 L30 56" stroke="#c9c9d2" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M28 46 L36 34 L58 33 L66 44 L52 50 L32 50 Z" fill="#b8323a" ' + W2 + '/><rect x="18" y="33" width="20" height="6" rx="2" fill="#1a1422"/>' +
+      '<path d="M66 44 L74 26 L82 25" fill="none" stroke="' + o + '" stroke-width="3" stroke-linecap="round"/><ellipse cx="79" cy="33" rx="3.4" ry="3" fill="#fff4b0" ' + W2 + '/>';
+    var man = '';
+    if (rider) man =
+      /* far leg (darker), seat to knee to peg */ '<path d="M30 34 L46 38 L42 52" fill="none" stroke="#a8521c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 53 L47 53" stroke="#1a1422" stroke-width="5" stroke-linecap="round"/>' +
+      /* torso leaning forward */ '<path d="M27 35 Q29 20 44 13 L50 18 Q38 24 36 36 Z" fill="#e07a2c" ' + W2 + '/>' +
+      /* near leg */ '<path d="M30 35 L50 39 L46 53" fill="none" stroke="' + o + '" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 35 L50 39 L46 53" fill="none" stroke="#e07a2c" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M43 54 L52 54" stroke="#1a1422" stroke-width="5.5" stroke-linecap="round"/>' +
+      /* arm to the bars */ '<path d="M46 16 L60 22 L73 26" fill="none" stroke="' + o + '" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 16 L60 22 L73 26" fill="none" stroke="#e07a2c" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="74" cy="26" r="2.6" fill="#1a1422"/>' +
+      /* head + black cap with the brim forward */ '<circle cx="50" cy="8" r="6" fill="#e8b48a" ' + W2 + '/><path d="M44 7 Q45 0 51 0 Q57 1 57 6 Z" fill="#1a1422"/><path d="M55 5 L61 6" stroke="#1a1422" stroke-width="2.4" stroke-linecap="round"/>';
+    return '<svg viewBox="0 -4 96 76" width="100%" height="76" style="position:absolute;left:0;bottom:0;' + (flip ? 'transform:scaleX(-1);' : '') + 'overflow:visible">' + bike + man + '</svg>';
+  }
+  function bikeProp(x, y, flip, rider) { var k = 96 / (typeof SPW === 'number' ? SPW : 64), s = sprite('c2_boso_map', false, k); s.el.style.backgroundImage = 'none'; s.el.innerHTML = bikeSvg(flip, rider); s.x = x; s.y = y; s.k = k; s.el.classList.add('tk', 'tkbike'); s.el.style.pointerEvents = 'none'; try { place(s, 0); } catch (e) {} return s; }
   function wantIds() { return want().map(function (c) { return stOf(c.k); }); }
   function popStreets() {
     var act = nailsRun() && inTown() && (qOn(QD) || q9(QD)), cur = act ? wantIds() : [];
@@ -71223,11 +71240,13 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     try { var w = document.getElementById('world'); if (!w) return; if (FLASH && FLASH.parentNode) FLASH.remove(); var d = document.createElement('div'); d.id = 'tkflip';
       d.style.cssText = 'position:absolute;inset:0;z-index:90;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(230,40,60,.30) 0%,rgba(214,36,58,.42) 55%,rgba(150,16,36,.72) 100%);box-shadow:inset 0 0 0 6px rgba(255,90,100,.55);opacity:0;transition:opacity .3s ease-out';
       w.appendChild(d); FLASH = d; void d.offsetWidth; d.style.opacity = '1'; setTimeout(function () { d.style.transition = 'opacity .7s ease-in'; d.style.opacity = '0'; }, 1000); setTimeout(function () { try { d.remove(); } catch (e) {} if (FLASH === d) FLASH = null; }, 1800); try { AU.play('place', { gain: 0.6 }); } catch (e2) {} } catch (e) {} }
-  function rideBy(pts, sp, done, keep) { /* one finite rAF run per leg: the scout and his bike (keep: he stays put at the end of the leg) */
-    if (!SCOUT) { SCOUT = [npc(R, pts[0][0], pts[0][1], Math.PI), bikeProp(pts[0][0] + 6, pts[0][1] + 3, 0)]; } var rd = SCOUT[0], bk = SCOUT[1], i = 1, last = performance.now(), a = rd, b = bk;
+  function rideBy(pts, sp, done, keep) { /* one finite rAF run per leg: the scout sits on his motorbike (one combined prop, so the bike moves with him); keep: he stays put at the end */
+    if (!SCOUT) { SCOUT = [bikeProp(pts[0][0], pts[0][1], 1, 1)]; } var a = SCOUT[0], i = 1, last = performance.now(), ph = 0;
+    function look(dx, bob) { try { var g = a.el.firstChild; if (g) g.style.transform = (dx < 0 ? 'scaleX(-1) ' : '') + 'translateY(' + bob.toFixed(1) + 'px)'; } catch (e) {} }
     (function step() { if (!alive(a) || SCOUT == null) { SCOUT = null; if (done) done(); return; } var now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now; var p = pts[i];
-      if (!p) { if (!keep) { kill(a); kill(b); SCOUT = null; } else { try { waddle(a, 0, a.fa); place(a, 0); } catch (e3) {} } if (done) done(); return; } var dx = p[0] - a.x, dy = p[1] - a.y, d = Math.hypot(dx, dy), mv = Math.min(d, sp * dt);
-      if (d < 2) { i++; requestAnimationFrame(step); return; } a.x += dx / d * mv; a.y += dy / d * mv; a.fa = Math.atan2(dy, dx); try { place(a, 0); waddle(a, mv, a.fa); } catch (e) {} b.x = a.x + (dx < 0 ? -4 : 4); b.y = a.y + 3; try { b.el.firstChild && (b.el.firstChild.style.transform = dx < 0 ? 'scaleX(-1)' : ''); place(b, 0); } catch (e2) {} requestAnimationFrame(step); })();
+      if (!p) { look(-1, 0); if (!keep) { kill(a); SCOUT = null; } if (done) done(); return; }
+      var dx = p[0] - a.x, dy = p[1] - a.y, d = Math.hypot(dx, dy), mv = Math.min(d, sp * dt);
+      if (d < 2) { i++; requestAnimationFrame(step); return; } a.x += dx / d * mv; a.y += dy / d * mv; ph += dt * 22; look(dx, Math.sin(ph) * 0.9); try { place(a, 0); } catch (e) {} requestAnimationFrame(step); })();
   }
   function scoutRide() { ev('world:tk:scout'); T().sc = 1; sv(); try { sfx && sfx('tick', { gain: 0.3 }); } catch (e) {}
     /* he skids to a stop on Minato-so long enough to be seen (and to see them), then guns it for the quay */
