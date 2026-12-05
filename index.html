@@ -17246,7 +17246,7 @@ function walkTo(x, y, fromTap, run) {
   if (W.inside && W.gymGouki && W.gymGouki.el && W.gymGouki.el.parentNode && !SAVE.gouki && Math.abs(x - W.gymGouki.x) < 70 && y > W.gymGouki.y - SPH * 1.3 && y < W.gymGouki.y + 50) { x = W.gymGouki.x; y = W.gymGouki.y + 70; ev('world:tap:gouki'); } /* v4.71 #16: tapping Gouki walks up to him (gymFrame starts the fight) */
   goal = { x: x, y: y }; c = cellOf(x, y);
   if (!W.inside && typeof ckDoorTap === 'function') { var dk = ckDoorTap(x, y); if (dk) { goal = { x: dk.x, y: dk.y }; act = { id: 'ckdoor', tagFn: function () { ckEnter(); } }; if (W.ryo && Math.hypot(W.ryo.x - dk.x, W.ryo.y - dk.y) < 120) { ckEnter(); return true; } } }
-  if (W.inside && !act) { var nt0 = npcTapAt(x, y), isp = nt0 ? null : intSpotAt(x, y); if (isp) { var ia = npcAt(isp), rp = reachSide(isp.r, W.ryo.x, W.ryo.y) || ia.at; act = { int: isp.id, face: ia.face, id: 'int:' + isp.id }; goal.x = rp[0]; goal.y = rp[1]; if (rectDist(isp.r, W.ryo.x, W.ryo.y) < 46 || Math.hypot(W.ryo.x - ia.at[0], W.ryo.y - ia.at[1]) < 48) { goal.x = W.ryo.x; goal.y = W.ryo.y; } if (TAG_WALK[isp.id] && !root.FFF_DOOR_AUTO) act = null; } else if (nt0) { goal.x = nt0.ax; goal.y = nt0.ay; ev('world:tap:npc:' + nt0.key); } } /* v4.37d: was an unreachable else-if (W.inside twice), so NPC taps never redirected */ /* v4.37c (Ernest): a tapped student / NPC: walk to where they stand NOW (their tag's spot) */ /* v6.1: a click on a prop walks to a reachable edge, or uses it when you are beside the rectangle or already on its use point */
+  if (W.inside && !act) { var nt0 = npcTapAt(x, y), isp = nt0 ? null : intSpotAt(x, y); if (isp) { var ia = npcAt(isp), rp = reachSide(isp.r, W.ryo.x, W.ryo.y) || ia.at; act = { int: isp.id, face: ia.face, id: 'int:' + isp.id }; goal.x = rp[0]; goal.y = rp[1]; if (rectDist(isp.r, W.ryo.x, W.ryo.y) < 46 || Math.hypot(W.ryo.x - ia.at[0], W.ryo.y - ia.at[1]) < 48) { goal.x = W.ryo.x; goal.y = W.ryo.y; } if (TAG_WALK[isp.id] && !root.FFF_DOOR_AUTO) act = null; } else if (nt0) { var nw = nt0.wk ? nt0.wk() : null; goal.x = nw ? nw[0] : nt0.ax; goal.y = nw ? nw[1] : nt0.ay; ev('world:tap:npc:' + nt0.key); } } /* v4.37d: was an unreachable else-if (W.inside twice), so NPC taps never redirected */ /* v4.37c (Ernest): a tapped student / NPC: walk to where they stand NOW (their tag's spot) */ /* v6.1: a click on a prop walks to a reachable edge, or uses it when you are beside the rectangle or already on its use point */
   var pl = W.inside ? null : vmTap(x, y) || placeAt(x, y, free(c[0], c[1]) ? 0 : 160); if (pl && pl.id === 'shrine' && Math.hypot(pl.x - x, pl.y - y) > (pl.r || 80)) pl = null; /* the grass south of the old wing sits inside the shrine's slack radius; a blocked tap there is not a visit */ if (pl && pl.vm && !vmTap(x, y)) { var tb = (WD.bld || []).find(function (b) { var r = b.r; return x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]; }); if (tb) pl = PLACES.find(function (q) { return q.door && q.id === tb.id; }) || pl; } /* v4.29: a tap on a building wall walks to its doorway, not to a machine standing beside it */ // tapping a building (or near its door) walks to its door
   if (pl && pl.mini) { ev('world:mini:tap:' + pl.mini); pl = null; } // v4.9: mini-bosses are not tappable: walk up to them (miniNear)
   if (pl && !(act && act.id === 'ckdoor')) { act = pl; if (pl.door || pl.vm) { goal.x = pl.x; goal.y = pl.y; } if (tagPlace(pl) && !pl.vm && !root.FFF_DOOR_AUTO) act = null;
@@ -17531,7 +17531,7 @@ function energyKoWake(D) { /* reuse cot staging; Aoi/Ryo wakeEnergy lines, not f
       var tx = D.cotStand, rest = L.slice(1);
       var stood = function () {
         W.path = []; W.ryo.v = 0; place(W.ryo, 0);
-        var afterHeal = function () { scene(null, rest, function () { W.dlg = false; W.cut = false; ev('world:room:wake:done'); ev('world:energy:wake:done'); }); };
+        var afterHeal = function () { scene(null, rest, function () { W.dlg = false; W.cut = false; ev('world:room:wake:done'); ev('world:energy:wake:done'); nurseGoHome(); }); };
         if (typeof v630FillHeal === 'function') v630FillHeal(afterHeal); else { if (SAVE.hp < MAXHP) { SAVE.hp = MAXHP; save(); hud(); } afterHeal(); }
       };
       W.dlg = false; W.cut = false;
@@ -24140,10 +24140,41 @@ function intExit(quiet) { if (!W.inside) return; if (typeof libHushHud === 'func
   $('#world').classList.remove('inside', 'inroom'); W.lying = false; W.cut = false;
   var rt = W.inRet || nurseAt(), nu = exitAt(rt), od = rt[2] != null ? rt[2] : 0, ob = [[0, -40], [40, 0], [-40, 0], [0, 40]][od]; W.ryo.x = nu[0]; W.ryo.y = nu[1]; W.ryo.dir = od; W.aoi.x = W.ryo.x + ob[0]; W.aoi.y = W.ryo.y + ob[1]; resetTrail(W.ryo.x, W.ryo.y, od); W.entArm = false; /* v4.29: facing away from the doorway */ W.path = []; W.loc = null;
   W.safe = Math.max(W.safe, 3); W.cool = Math.max(W.cool, 3); layout(); camera(true); hud(); place(W.ryo); place(W.aoi); save(); ev('world:room:off'); if (!quiet) AU.play('tap'); wMus(); }
-function npcTapAt(x, y) { var best = null, bd = 1e9; try { tagDefs().forEach(function (t) { if (!/(:n:|:stu:|^room:nurse$)/.test(t.key) || t.ax == null) return; var cx = t.x; if (Math.abs(x - cx) < 40 && y > t.y - 50 && y < t.y + 130) { var d = Math.abs(x - cx); if (d < bd) { bd = d; best = t; } } }); } catch (e) {} return best; }
-function npcAt(s) { var n = W.intNurse; if (s && s.id === 'nurse' && n) { var l = W.ryo.x < n.x - 10; return { at: [n.x + (l ? -54 : 54), n.y + 6], face: l ? 2 : 1 }; } return s; } /* v4.37c (Ernest): walk to where the nurse stands now, not her old spot */
+/* v6.5.77 nurse-desk (Erik, Dec 4): after a knockout wake / the first post-fight talk the nurse is left mid-room, in front of the dressing cart.
+ * nurseGoHome: she walks (the drawn walk cycle, rAF only while she moves, no loop) back to her desk spot, D.nurse. Her Talk tag and taps
+ * are off while she walks, so nothing grabs a tap on the way. nurseSides: the four spots beside her (right / left / above / below). */
+function nurseHomeP() { var D = window.INT && INT.room; return D && D.nurse; }
+function nurseGoHome(done) {
+  var n = W.intNurse, D = INT.room, h = D && D.nurse, fin = function () { if (done) done(); };
+  if (!n || !n.el || !n.el.isConnected || !W.inside || W.inside.id !== 'room' || !h || W.intBul || n.chk || n.homing) { fin(); return; }
+  if (n.anim) { try { nurseAnimStop(true); } catch (e0) {} }
+  var d0 = Math.hypot(n.x - h[0], n.y - h[1]);
+  var face = function () { n.homing = 0; n.flip = false; if (n.el.dataset) delete n.el.dataset.flip; if (n.el.dataset && n.el.dataset.cel) waddle(n, 0, Math.PI / 2); else place(n, 0); ev('world:nurse:home'); };
+  if (d0 < 6) { face(); fin(); return; }
+  var pts = findPath(n.x, n.y, h[0], h[1]);
+  if (!pts || !pts.length) { n.x = h[0]; n.y = h[1]; face(); fin(); return; } /* no route: she is simply back at her desk */
+  pts = pts.filter(function (q) { return Math.hypot(q[0] - n.x, q[1] - n.y) > 1; }); pts.push([h[0], h[1]]);
+  n.homing = 1; n.flip = false; if (n.el.dataset) delete n.el.dataset.flip; ev('world:nurse:homing');
+  var i = 0, from = null, t0 = null, dur = 0, fa = 0, k = Math.max(0.05, cinK()), SP = 105, tok = n.homeTok = (n.homeTok | 0) + 1;
+  (function st(ts) {
+    if (n.homeTok !== tok || W.intNurse !== n || !n.el.isConnected) { if (n.homeTok === tok) n.homing = 0; return; }
+    if (t0 == null) { if (i >= pts.length) { n.x = h[0]; n.y = h[1]; face(); fin(); return; } from = [n.x, n.y]; t0 = ts; dur = Math.max(40, Math.hypot(pts[i][0] - from[0], pts[i][1] - from[1]) / SP * 1000 * k); fa = Math.atan2(pts[i][1] - from[1], pts[i][0] - from[0]); }
+    var f = Math.max(0, Math.min(1, (ts - t0) / dur)), px = n.x, py = n.y; n.x = from[0] + (pts[i][0] - from[0]) * f; n.y = from[1] + (pts[i][1] - from[1]) * f;
+    waddle(n, Math.hypot(n.x - px, n.y - py), fa);
+    if (f < 1) { requestAnimationFrame(st); return; }
+    i++; t0 = null; if (i < pts.length) { requestAnimationFrame(st); return; }
+    n.x = h[0]; n.y = h[1]; face(); fin(); })(performance.now());
+}
+/* the four spots beside her, nearest to Ryo first (a walkable one only); face = which way Ryo looks (0 down, 1 left, 2 right, 3 up) */
+function nurseSides(n) { var c = [{ at: [n.x + 54, n.y + 6], face: 1 }, { at: [n.x - 54, n.y + 6], face: 2 }, { at: [n.x, n.y - 46], face: 0 }, { at: [n.x, n.y + 52], face: 3 }], r = W.ryo, ok = c.filter(function (q) { return okAt(q.at[0], q.at[1]); });
+  if (!ok.length) ok = c; ok.sort(function (a, b) { return Math.hypot(a.at[0] - r.x, a.at[1] - r.y) - Math.hypot(b.at[0] - r.x, b.at[1] - r.y); }); return ok; }
+/* a tap that lands inside another prop's box (the dressing cart, a machine) and nearer that prop's middle than her body belongs to the prop */
+function nurseTapWins(x, y) { var n = W.intNurse, D = W.inside && INT[W.inside.id]; if (!n || !D || n.homing) return false; var dn = Math.hypot(x - n.x, y - (n.y - 45)), win = true;
+  (D.spots || []).forEach(function (s) { if (s.id === 'nurse' || !s.r || !(x >= s.r[0] && x <= s.r[2] && y >= s.r[1] && y <= s.r[3])) return; if (Math.hypot(x - (s.r[0] + s.r[2]) / 2, y - (s.r[1] + s.r[3]) / 2) < dn) win = false; }); return win; }
+function npcTapAt(x, y) { var best = null, bd = 1e9; try { tagDefs().forEach(function (t) { if (!/(:n:|:stu:|^room:nurse$)/.test(t.key) || t.ax == null) return; if (t.key === 'room:nurse' && !nurseTapWins(x, y)) return; var cx = t.x; if (Math.abs(x - cx) < 40 && y > t.y - 50 && y < t.y + 130) { var d = Math.abs(x - cx); if (d < bd) { bd = d; best = t; } } }); } catch (e) {} return best; }
+function npcAt(s) { var n = W.intNurse; if (s && s.id === 'nurse' && n) return nurseSides(n)[0]; return s; } /* v4.37c (Ernest): walk to where the nurse stands now, not her old spot */
 function intSpotAt(x, y) { if (!W.inside) return null; var D = INT[W.inside.id], best = null, ba = 1e9;
-  if (W.intNurse) { var n = W.intNurse; if (Math.abs(x - n.x) < 30 && y > n.y - 100 && y < n.y + 12) return D.spots.find(function (s) { return s.id === 'nurse'; }); }
+  if (W.intNurse && !W.intNurse.homing) { var n = W.intNurse; if (Math.abs(x - n.x) < 30 && y > n.y - 100 && y < n.y + 12 && nurseTapWins(x, y)) return D.spots.find(function (s) { return s.id === 'nurse'; }); }
   D.spots.forEach(function (s) { if (s.id === 'nurse' && W.intNurse) return; var r = s.r, a = (r[2] - r[0]) * (r[3] - r[1]); if (x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3] && a < ba) { ba = a; best = s; } }); return best; } // the smallest box under the tap wins
 /* v4.39 (Ernest): tiny Ryo/Aoi bond moments on objects in places you already know (once each, 1-3 bond XP, like the Wing's sketch wall) */
 var BX = { 'hall:fountain': [2, [
@@ -24237,13 +24268,13 @@ function roomIn(mode) { mode = mode || {}; var D = INT.room, first = !nurseDone(
     var ln = first ? NURSE_TXT.wake0 : NURSE_TXT.wake, pid = other(SAVE.act), mp = function (L) { return L.map(function (l) { return [l[0] === '{P}' ? pid : l[0], ntx(l[1])]; }); };
     setTimeout(function () { scene('', mp(ln), function () { bedOff(D); ev('world:room:bed:up');
       var tx = first ? D.cotStand : [D.wakeN[0] + BED.talkDx, D.wakeN[1] + BED.talkDy], fin = function () { W.runUp = false; W.ryo.dir = first ? 0 : dirTo(W.ryo, D.wakeN[0], D.wakeN[1]); place(W.ryo, 0); resetTrail(W.ryo.x, W.ryo.y, W.ryo.dir); W.cut = false;
-        if (first) { ev('world:room:wake:done'); firstScene(true); return; } ev('world:room:bed:atnurse'); scene('', mp(NURSE_TXT.wake2), function () { ev('world:room:wake:done'); W.dlg = false; }); };
+        if (first) { ev('world:room:wake:done'); firstScene(true); return; } ev('world:room:bed:atnurse'); scene('', mp(NURSE_TXT.wake2), function () { ev('world:room:wake:done'); W.dlg = false; nurseGoHome(); }); };
       W.runUp = true; W.dlg = false; W.cut = false; var t0 = performance.now(), ok = walkTo(tx[0], tx[1], true, false); if (ok === false) { W.ryo.x = tx[0]; W.ryo.y = tx[1]; fin(); return; }
       (function wait() { if ((!W.path || !W.path.length) && performance.now() - t0 > 300 || performance.now() - t0 > BED.walkMax) { W.path = []; W.dlg = true; fin(); return; } setTimeout(wait, 60); })(); }); }, 160); return; }
   if (first && W.opnCarryIn) { W.dlg = true; opnOfficeIn(); return; } // patch7g: carried in, set down, then walk to the bullies
   if (first) { W.dlg = true; var p = findPath(W.ryo.x, W.ryo.y, D.stage[0], D.stage[1]); W.path = p || []; W.arrive = { intStage: 1 }; ev('world:room:walkin'); if (!W.path.length) arrived(); return; } // you walk in, then they see you
   if (mode.post) { W.dlg = true; tell('nurse'); tell('gouki'); SAVE.sc.kn = 1; SAVE.sc.k_mb_lib = 1; save(); /* v4.14: she names Mizuno only; v6564-nurse: intro card waits until she says her name in nurse2 */
-    var afterNurse2 = function () { W.dlg = true; nurseHeal(true, function () { SAVE.sc.nurse = 1; nurseSyncName(); save(); roomBoard(); scene('nurse4', [['@tip', 'bond']], function () { scene('nurse3', null, function () { (W.intDown || []).forEach(function (s) { s.el.classList.add('out'); }); setTimeout(function () { (W.intDown || []).forEach(function (s) { s.el.remove(); }); W.intDown = null; }, 900); W.dlg = false; ev('world:nurse:first:done'); if (cxAdd('nurse', 2)) cxNote(['nurse']); }); }); }); };
+    var afterNurse2 = function () { W.dlg = true; nurseHeal(true, function () { SAVE.sc.nurse = 1; nurseSyncName(); save(); roomBoard(); scene('nurse4', [['@tip', 'bond']], function () { scene('nurse3', null, function () { (W.intDown || []).forEach(function (s) { s.el.classList.add('out'); }); setTimeout(function () { (W.intDown || []).forEach(function (s) { s.el.remove(); }); W.intDown = null; }, 900); W.dlg = false; ev('world:nurse:first:done'); nurseGoHome(); if (cxAdd('nurse', 2)) cxNote(['nurse']); }); }); }); };
     var goNurse2 = function () { scene('nurse2', null, afterNurse2); };
     if (roomOtaSeat()) { ev('world:open:ota:post'); opnOtaBed(goNurse2); } else goNurse2(); return; }
   if (qReady() && !mode.wake) { W.dlg = true; setTimeout(function () { qTurnIn(); }, Math.round(500 * cinK())); return; } /* v4.35: back with a quest done: hand it in */
@@ -24346,10 +24377,10 @@ function tagDefs() {
   if (W.inside) { var id = W.inside.id, D = INT[id], L = TAGS_IN[id] || {}; if (W.intBul) return []; // the first-visit scene: nothing to use yet
     if (D.dg) return dgTags(id, D);
     var stuT = id === 'room' || D.stu ? (W.intStu || []).filter(function (q) { return (q.lines || STU_NPC[q.el.dataset.npc]) && q.el.parentNode && !W.qBusy; }).map(function (q) { var mk = typeof sqMarkKind === 'function' ? sqMarkKind(q.el.dataset.npc) : ''; return { key: id + ':stu:' + q.el.dataset.npc, lab: mk || 'Talk', qm: mk || '', walkUp: !!mk, x: q.x, y: q.y - 92, below: false, ax: q.x, ay: q.y + 40, R: 75, vm: false, fn: function () { stuTalk(q); } }; }) : []; /* v4.69 (Ernest #9): quest givers wear only the clean floating white ! / ? (no Quest / Turn in pill) */
-    return stuT.concat(D.spots.filter(function (s) { return L[s.id] && (s.id !== 'nurse' || W.intNurse) && true; }).map(function (s) { var r = s.r, x = (r[0] + r[2]) / 2, y = r[1] - 4, below = false;
+    return stuT.concat(D.spots.filter(function (s) { return L[s.id] && (s.id !== 'nurse' || (W.intNurse && !W.intNurse.homing)) && true; }).map(function (s) { var r = s.r, x = (r[0] + r[2]) / 2, y = r[1] - 4, below = false;
       if (s.id === 'exit') { x = s.at[0] - 22; y = s.at[1] - 62; } else if (s.id === 'door') { y = r[1] + 2; } else if (s.id === 'nurse' && W.intNurse) { x = W.intNurse.x; y = W.intNurse.y - 96; }
       else if (s.id === 'board' || s.id === 'cabinet' || s.id === 'vend' || s.id === 'vend2' || s.id === 'tsoda' || s.id === 'tfood' || s.id === 'nsoda' || s.id === 'naid') { y = r[3] + 4; below = true; } else if (s.id === 'ndoor') { y = r[3] + 4; below = true; }
-      var na = npcAt(s), nmk = s.id === 'nurse' && typeof nurseMarkKind === 'function' ? nurseMarkKind() : '', mat = s.id === 'mat'; return { key: id + ':' + s.id, lab: nmk || L[s.id], qm: nmk, walkUp: !!nmk, x: x, y: nmk ? y + 4 : y, below: below, ax: na.at[0], ay: na.at[1], R: mat ? 8 : (TAG_R[id] || 80), floor: mat ? 1 : 0, vm: s.id === 'vend' || s.id === 'vend2' || s.id === 'nsoda' || s.id === 'naid' || s.id === 'tsoda' || s.id === 'tfood', obj: mat ? s.r : (OBJ[s.id] ? s.r : null), cls: mat ? ' mat' : '', act: { int: s.id, face: na.face, id: 'int:' + s.id } }; })); }
+      var na = npcAt(s), nmk = s.id === 'nurse' && typeof nurseMarkKind === 'function' ? nurseMarkKind() : '', mat = s.id === 'mat'; if (s.id === 'nurse' && W.intNurse) { na = { at: [W.intNurse.x, W.intNurse.y - 14], face: na.face }; } return { key: id + ':' + s.id, lab: nmk || L[s.id], qm: nmk, walkUp: !!nmk || s.id === 'nurse', x: x, y: nmk ? y + 4 : y, below: below, ax: na.at[0], ay: na.at[1], R: mat ? 8 : s.id === 'nurse' ? 82 : (TAG_R[id] || 80), floor: mat ? 1 : 0, wk: s.id === 'nurse' ? function () { var q = nurseSides(W.intNurse)[0]; return q.at; } : null, nurseTag: s.id === 'nurse' ? 1 : 0, vm: s.id === 'vend' || s.id === 'vend2' || s.id === 'nsoda' || s.id === 'naid' || s.id === 'tsoda' || s.id === 'tfood', obj: mat ? s.r : (OBJ[s.id] ? s.r : null), cls: mat ? ' mat' : '', act: { int: s.id, face: na.face, id: 'int:' + s.id } }; })); }
   var foes = [], nd = nurseDone(); (W.minis || []).forEach(function (sp, i) { var m = MINIS[i], b = beaten(m.id); if (dgOn() && !SAVE.ch1) return; /* v4.29: the relay waits inside: walk in through its doorways (entUse) */ if (b && !SAVE.ch1) return; // a beaten relay is gone until the spirits come back
       foes.push({ key: 'out:' + m.id, lab: b ? 'Talk' : 'Challenge', x: sp.x, y: sp.y - SPH * (sp.k || 1.22) - 2, below: false, ax: m.x, ay: m.y + 40, R: TAG_FOE.mini, vm: false, cls: b ? '' : ' mb', no: !b && !nd,
         fn: function () { ev('world:mini:near:' + m.id + ':tag'); if (b) spiritDialog(m); else miniDialog(m); } }); });
@@ -24365,7 +24396,7 @@ function tagsLive() { return W.on && !W.runUp && !W.busy && !W.dlg && !W.pan && 
 function finHold() { if (W.gymBossBusy || W.gkCine || W.gkLock) return true; var I = W.inside, D = I && INT[I.id]; return !!(D && D.j6 && (D.c2 === 'gc' || D.c2 === 'gcback')); }
 function tagIn(t) { if (t && t.obj && rectDist(t.obj, W.ryo.x, W.ryo.y) < 42) return true; return Math.hypot(W.ryo.x - t.ax, W.ryo.y - t.ay) < t.R; }
 function tagNear() { var best = null, bd = 1e9, ryo = W.ryo; (W.tagL || []).forEach(function (t) { var inside = t.floor && t.obj && ryo.x >= t.obj[0] && ryo.x <= t.obj[2] && ryo.y >= t.obj[1] && ryo.y <= t.obj[3]; var d = inside ? 0 : Math.hypot(ryo.x - t.ax, ryo.y - t.ay); if ((inside || d < t.R) && d < bd) { bd = d; best = t; } }); return best; }
-function tagSig() { return (W.inside ? W.inside.id + (W.intBul ? 'b' : '') + (W.qBusy ? 'q' : '') + (W.intStu || []).map(function (q) { return Math.round(q.x / 12) + ',' + Math.round(q.y / 12); }).join(';') + (W.intNurse ? 'n' + Math.round(W.intNurse.x) + ',' + Math.round(W.intNurse.y) : '') : 'out') + ':' + PLACES.filter(tagPlace).length + ':' + (nurseDone() ? 1 : 0) + (SAVE.ch1 ? 1 : 0) + MINIS.map(function (m) { return beaten(m.id) ? 1 : 0; }).join('') + dgSig() + (typeof sqSig === 'function' ? sqSig() : '') + (W.inside ? ':m' + (typeof nurseMarkKind === 'function' ? nurseMarkKind() : '') : ''); } /* v4.69: side-quest state rebuilds the room's tags/props */
+function tagSig() { return (W.inside ? W.inside.id + (W.intBul ? 'b' : '') + (W.qBusy ? 'q' : '') + (W.intStu || []).map(function (q) { return Math.round(q.x / 12) + ',' + Math.round(q.y / 12); }).join(';') + (W.intNurse ? W.intNurse.homing ? 'nh' : 'n' + Math.round(W.intNurse.x) + ',' + Math.round(W.intNurse.y) : '') : 'out') + ':' + PLACES.filter(tagPlace).length + ':' + (nurseDone() ? 1 : 0) + (SAVE.ch1 ? 1 : 0) + MINIS.map(function (m) { return beaten(m.id) ? 1 : 0; }).join('') + dgSig() + (typeof sqSig === 'function' ? sqSig() : '') + (W.inside ? ':m' + (typeof nurseMarkKind === 'function' ? nurseMarkKind() : '') : ''); } /* v4.69: side-quest state rebuilds the room's tags/props */
 function lootBox(t) { if (t.v630) return !!t.v630.kind; var id = t.act && t.act.int; return id === 'cabinet' || id === 'naid' || id === 'search' || !!(id && /^kit/.test(id)); }
 function tagsBuild() { var box = $('#wtags'), host = (typeof view !== 'undefined' && view) || $('#wv') || $('#world'); if (!box) { box = document.createElement('div'); box.id = 'wtags'; host.appendChild(box);
     box.addEventListener('pointerdown', function (e) { if (e.target.closest('.wtag')) e.stopPropagation(); });
@@ -24430,7 +24461,7 @@ function tagsFrame() {
     if (on !== t.on) { t.on = on; t.el.classList.toggle('near', on); if (on) { ev('world:tag:near:' + t.key); if (cxAdd('tags', 1)) cxNote(['tags']); } } }); }
 function tagTap(t) { if (!tagsLive()) return false; AU.init && UI.unlock();
   if (t.no) { toast('Not yet'); ev('world:tag:no:' + t.key); return false; } // a relay before the nurse has explained them
-  if (!tagIn(t)) { var dest = t.obj ? (reachSide(t.obj, W.ryo.x, W.ryo.y) || [t.ax, t.ay]) : [t.ax, t.ay]; var wa = t.fn ? { tagFn: t.fn, id: 'tag:' + t.key } : t.act; if ((t.obj || t.walkUp) && !W.forced && walkTo(dest[0], dest[1], true)) { W.arrive = wa; ev('world:tag:walkup:' + t.key); return true; } toast('Move closer'); ev('world:tag:far:' + t.key); return false; } return tagUse(t); } /* v6.1: a glowing prop click uses it when you are beside the rectangle, otherwise walks to a reachable edge */
+  if (!tagIn(t)) { var dest = t.wk ? t.wk() : t.obj ? (reachSide(t.obj, W.ryo.x, W.ryo.y) || [t.ax, t.ay]) : [t.ax, t.ay]; var wa = t.fn ? { tagFn: t.fn, id: 'tag:' + t.key } : t.act; if ((t.obj || t.walkUp) && !W.forced && walkTo(dest[0], dest[1], true)) { W.arrive = wa; ev('world:tag:walkup:' + t.key); return true; } toast('Move closer'); ev('world:tag:far:' + t.key); return false; } return tagUse(t); } /* v6.1: a glowing prop click uses it when you are beside the rectangle, otherwise walks to a reachable edge */
 function tagUse(t) { ev('world:tag:use:' + t.key); W.dlgArm = performance.now() + 380; stickEnd(); W.stv = null; W.path = []; W.run = false; W.ryo.v = 0; AU.play('tap');
   if (t.fn) { W.arrive = null; t.fn(); return true; }
   if (!t.act.int) { W.ryo.dir = 3; place(W.ryo, 0); } W.arrive = t.act; arrived(); return true; }
@@ -35422,7 +35453,7 @@ function v630KoWake(D) {
         W.path = []; W.ryo.v = 0; place(W.ryo, 0);
         v630FillHeal(function () {
           scene(null, [['nurse', 'Try losing less.'], ['aoi', 'Next time we leave before you hit the floor.']], function () {
-            W.dlg = false; W.cut = false; ev('world:room:wake:done');
+            W.dlg = false; W.cut = false; ev('world:room:wake:done'); nurseGoHome();
           });
         });
       };
