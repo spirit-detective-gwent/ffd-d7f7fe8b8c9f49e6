@@ -32953,8 +32953,8 @@ W.lvcCalm = 0;
  * its damage, and only the perk values unlocked now (lvPerks = BOND.PERK / bondSig / bondFight), plus what the path pairs with. */
 var APT = { fierce: ['Breaks guards and burns foes down.', 'hit and guard-break cards'], strategic: ['Sets up your next hits.', 'set-up and follow-up attack cards'], balanced: ['Dodges and outlasts.', 'guard and heal cards'] };
 function aptHtml(ch) { if (!STORY || !STORY.bond) return ''; var B = STORY.bond(SAVE), p = B.path; if (!p || !APT[p]) return ''; var lv = STORY.bondLv(SAVE), C = root.ENGINE.cards(), id = ch === 'aoi' ? STORY.BOND.ASIG[p] : STORY.BOND.SIG[p], m = lvPerks(p, lv);
-  var PL = { brk: 'Guard break ', burn: 'Burn ', mark: 'Mark ', ctr: 'Counters ', fuel: '', dodge: 'Dodge ', bm: 'Guard break + Mark ', echo: 'Path Echo ', sb2: 'Sync Break II ', sync: 'In Sync ', awake: 'Awakening: ' }; /* v6.5.16 Lv 6-10 */
-  var pills = Object.keys(m).filter(function (k) { return k !== 'spec'; }).map(function (k) { var v = k === 'burn' ? m[k].v.split(' ')[0] : m[k].v; return '<span class="apt-pill">' + PL[k] + v + '</span>'; }).join('');
+  var PL = { brk: 'Guard break ', burn: 'Burn ', mark: 'Mark ', ctr: 'Counters ', fuel: '', dodge: 'Dodge ', bm: 'Guard break + Mark ', echo: 'Path Echo ', sb2: 'Sync Break II ', sync: 'In Sync ', awake: 'Awakening: ', bulw: 'Bulwark ', reb: 'Rebound ' }; /* v6.5.16 Lv 6-10; menu-restore: bulw/reb labels (were 'undefined') */
+  var pills = Object.keys(m).filter(function (k) { return k !== 'spec'; }).map(function (k) { var v = k === 'burn' ? m[k].v.split(' ')[0] : m[k].v; return '<span class="apt-pill">' + (PL[k] || '') + v + '</span>'; }).join('');
   return '<div class="apt-box" data-path="' + p + '"><small class="apt-k">Aptitude</small><h3 class="apt-path">' + STORY.BOND.N[p] + '</h3><p class="apt-line">' + APT[p][0] + '</p><p class="apt-sig"><small>Special</small>' + ((C[id] && C[id].n) || id) + ' \u00b7 ' + STORY.bondDmg(lv) + ' dmg</p>' + (pills ? '<div class="apt-row">' + pills + '</div>' : '') + '<p class="apt-tip"><b>Pairs well with:</b> ' + APT[p][1] + '.</p></div>'; }
 root.FFF_LVC = { queue: function () { return lvQ().slice(); }, diff: lvDiff, show: lvShow, calm: lvCalm };
 setInterval(function () {
@@ -76811,26 +76811,8 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
     + 'min-width:48px;width:auto;height:25px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:0;line-height:1;white-space:nowrap}'
     + '#whud.ui-on #witems b{font:900 12px system-ui!important}'
     + '#whud.ui-on #wloc{position:fixed!important;left:96px!important;top:calc(env(safe-area-inset-top,0px) + 62px)!important;width:112px!important;flex:none;z-index:57;pointer-events:none}'
-    + 'body.ui-menu-on #whud,body.ui-menu-on #uiBadge,body.ui-menu-on #uiRow,body.ui-menu-on #witems{visibility:hidden!important;pointer-events:none!important}'
-    + '#uiSheetTop{flex:0 0 auto;display:flex;flex-direction:column;background:#0e1826;border-bottom:1.5px solid rgba(213,228,242,.2)}'
-    + '#uiSheetTop .ui-head{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 6px}'
-    + '#uiSheetTop .ui-head b{font:700 24px/1 Georgia,"Iowan Old Style",serif;color:#f7f3ea;letter-spacing:.01em}'
-    + '#uiSheetTop .ui-head .sp{flex:1}'
-    + '#uiSheetTop .ui-ib{width:44px;height:44px;border:0;border-radius:12px;background:#1c3348;color:#f4f7fb;box-shadow:inset 0 0 0 1.5px #7ecfc6;display:flex;align-items:center;justify-content:center;font:700 18px system-ui;padding:0}'
-    + '#uiSheetTop .ui-ib svg{width:22px;height:22px}'
-    + '#uiSheetTop .ui-tabs{display:flex;height:52px;padding:0 4px 6px}'
-    + '#uiSheetTop .ui-tabs button{flex:1;border:0;background:none;color:#9fb0c2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 11px system-ui;position:relative;min-height:44px;padding:0}'
-    + '#uiSheetTop .ui-tabs button svg{width:22px;height:22px;stroke:currentColor}'
-    + '#uiSheetTop .ui-tabs button.on{color:#f4fffc}'
-    + '#uiSheetTop .ui-tabs button.on:before{content:"";position:absolute;bottom:0;left:16%;right:16%;height:3px;border-radius:2px;background:#7ecfc6}'
-    + '#wpause.ph.ui{background:rgba(5,9,16,.74);padding:0;align-items:stretch}'
-    + '#wpause.ph.ui .ph-shell{border-radius:0;background:#0e1826;height:100%;width:100%}'
-    + '#wpause.ph.ui .ph-top{display:none}'
-    + '#wpause.ph.ui .ph-body{padding-top:8px}'
-    + '#settings.ui-on .set-top,#wpause.sv-on .sv-top{padding-top:0}'
-    + '#uiSheetTop ~ * .ph-back,#uiSheetTop ~ * .sv-back{display:none}'
-    + 'body.ui-menu-on #wpause.ph .mk-bar,body.ui-menu-on .mk-bar{display:none!important}'
-    + '#wcards.ui-on{padding-top:0}'
+    /* menu-restore (Erik t1232u): the classic Menu hub is back; the v6.5.72 HUD (z 55-60) hides while the hub or any of its screens (#wpause: Player/Equipment/Bag/Journal/Bond/Codex/Saves/Map/Handheld, #wcards: Deck) is open, and returns by itself when it closes (CSS only, no state to leak) */
+    + 'body:has(#wpause.on,#wcards.on) :is(#whud,#uiBadge,#uiRow,#witems){visibility:hidden!important;pointer-events:none!important}'
     /* narrow phones (375): row 296 -> 280 so the first-aid button stays clear of the 78px badge (must stay LAST: beats the 62px rules above) */
     + '@media (max-width:389px){#uiRow{gap:4px}#uiRow #wbag button.phq.hsrem,#uiRow #wbag button.phq,#uiRow #wdrink.sd{width:56px!important}}'
     ;
@@ -77004,70 +76986,6 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
     lastSig = sig; lastWho = who;
   }
 
-  var TITLES = { player: 'Hero', hero: 'Hero', equip: 'Hero', bond: 'Hero', deck: 'Deck', bag: 'Bag', items: 'Bag', journal: 'Journal', map: 'Journal', codex: 'Codex', set: 'System', settings: 'System', saves: 'System', home: 'Hero' };
-  var TAB_OF = { player: 'hero', hero: 'hero', equip: 'hero', bond: 'hero', status: 'hero', deck: 'deck', bag: 'bag', items: 'bag', journal: 'journal', map: 'journal', quests: 'journal', story: 'journal', codex: 'codex', set: 'system', settings: 'system', saves: 'system' };
-  function tabOf(t) { return TAB_OF[t] || (W && W.uiTab) || 'hero'; }
-  function titleOf(t) { return TITLES[t] || 'Menu'; }
-  function ic(name) {
-    try { if (typeof PH_IC !== 'undefined' && PH_IC[name]) return PH_IC[name]; } catch (e) {}
-    return '';
-  }
-  function goTab(id) {
-    if (id === 'hero') pause('player');
-    else if (id === 'deck') { if (typeof phDeck === 'function') phDeck(); else pause('deck'); }
-    else if (id === 'bag') pause('bag');
-    else if (id === 'journal') pause('journal');
-    else if (id === 'codex') pause('codex');
-    else if (id === 'system') { if (typeof phOpenSettings === 'function') phOpenSettings('world'); else pause('set'); }
-    else if (id === 'map') pause('map');
-  }
-  function closeMenu() {
-    document.body.classList.remove('ui-menu-on');
-    var t = $('uiSheetTop'); if (t) t.remove();
-    if (typeof phClose === 'function') phClose();
-    else {
-      var o = $('wpause'); if (o) { o.className = ''; o.innerHTML = ''; }
-      if (W) { W.paused = false; W.dlg = false; }
-    }
-    try { if (STORY && STORY.close) STORY.close(); } catch (e) {}
-    var set = $('settings'); if (set) set.classList.remove('ui-on', 'on');
-  }
-  function decorate(tab) {
-    document.body.classList.add('ui-menu-on');
-    var id = tabOf(tab);
-    if (W) W.uiTab = id;
-    var set = $('settings'), cards = $('wcards'), pauseEl = $('wpause');
-    var host = document.body;
-    if (set && (set.classList.contains('on') || set.classList.contains('show') || (set.offsetParent && getComputedStyle(set).display !== 'none' && set.className.indexOf('page') >= 0))) host = set;
-    else if (cards && cards.offsetParent && getComputedStyle(cards).display !== 'none') host = cards;
-    else if (pauseEl && (pauseEl.classList.contains('ph') || pauseEl.offsetParent)) host = pauseEl;
-    var bar = $('uiSheetTop');
-    if (!bar) {
-      bar = document.createElement('div'); bar.id = 'uiSheetTop';
-    }
-    var gearOn = id === 'system' ? ' style="background:#1f7a72"' : '';
-    var tabs = [['hero', 'Hero', 'player'], ['deck', 'Deck', 'deck'], ['bag', 'Bag', 'bag'], ['journal', 'Journal', 'journal'], ['codex', 'Codex', 'codex']];
-    bar.innerHTML = '<div class="ui-head"><b id="uiTitle">' + titleOf(tab) + '</b><span class="sp"></span>'
-      + '<button type="button" class="ui-ib" id="uiGear" aria-label="System"' + gearOn + '>' + '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M10.8 2.2h2.4l.3 2.1c.6.1 1.1.4 1.6.7l1.9-1 1.7 1.7-1 1.9c.3.5.6 1 .7 1.6l2.1.3v2.4l-2.1.3c-.1.6-.4 1.1-.7 1.6l1 1.9-1.7 1.7-1.9-1c-.5.3-1 .6-1.6.7l-.3 2.1h-2.4l-.3-2.1c-.6-.1-1.1-.4-1.6-.7l-1.9 1-1.7-1.7 1-1.9c-.3-.5-.6-1-.7-1.6l-2.1-.3V10.8l2.1-.3c.1-.6.4-1.1.7-1.6l-1-1.9 1.7-1.7 1.9 1c.5-.3 1-.6 1.6-.7l.3-2.1zM12 9a3 3 0 1 0 .02 6.02A3 3 0 0 0 12 9z"/></svg>' + '</button>'
-      + '<button type="button" class="ui-ib" id="uiX" aria-label="Close">\u2715</button></div>'
-      + '<nav class="ui-tabs">' + tabs.map(function (t) {
-        return '<button type="button" data-ui="' + t[0] + '" class="' + (id === t[0] ? 'on' : '') + '">' + (ic(t[2]) || '') + '<span>' + t[1] + '</span></button>';
-      }).join('') + '</nav>';
-    var shell = host.querySelector && host.querySelector('.ph-shell');
-    if (shell) {
-      if (bar.parentNode !== shell) shell.insertBefore(bar, shell.firstChild);
-    } else if (bar.parentNode !== host) {
-      host.insertBefore(bar, host.firstChild);
-    }
-    if (host.id === 'wpause') host.classList.add('ui', 'ph');
-    if (host.id === 'settings') host.classList.add('ui-on');
-    var x = $('uiX'); if (x) x.onclick = function (e) { e.stopPropagation(); if (AU && AU.play) AU.play('ui_back'); closeMenu(); };
-    var g = $('uiGear'); if (g) g.onclick = function (e) { e.stopPropagation(); if (AU && AU.play) AU.play('ui_sel'); goTab('system'); };
-    bar.querySelectorAll('.ui-tabs button').forEach(function (b) {
-      b.onclick = function (e) { e.stopPropagation(); if (AU && AU.play) AU.play('ui_sel'); goTab(b.getAttribute('data-ui')); };
-    });
-  }
-
   function hook() {
     if (typeof hud === 'function' && !hud.__ui) {
       var h0 = hud;
@@ -77077,54 +76995,6 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
         return r;
       };
       hud.__ui = 1;
-    }
-    if (typeof pause === 'function' && !pause.__ui) {
-      var p0 = pause;
-      pause = function (tab) {
-        if (tab === 'home' || tab === true || tab == null) tab = (W && W.uiTab === 'system' ? 'set' : (W && W.uiTab === 'hero' ? 'player' : (W && W.uiTab) || 'player'));
-        if (tab === 'hero') tab = 'player';
-        if (tab === 'system') tab = 'set';
-        var r = p0.call(this, tab);
-        try { decorate(W && W.ptab ? W.ptab : tab); } catch (e) {}
-        return r;
-      };
-      pause.__ui = 1;
-    }
-    if (typeof phDeck === 'function' && !phDeck.__ui) {
-      var d0 = phDeck;
-      phDeck = function () {
-        var r = d0.apply(this, arguments);
-        try { decorate('deck'); var c = $('wcards'); if (c) c.classList.add('ui-on'); } catch (e) {}
-        return r;
-      };
-      phDeck.__ui = 1;
-    }
-    if (typeof phClose === 'function' && !phClose.__ui) {
-      var c0 = phClose;
-      phClose = function () {
-        document.body.classList.remove('ui-menu-on');
-        var t = $('uiSheetTop'); if (t && t.parentNode) t.remove();
-        return c0.apply(this, arguments);
-      };
-      phClose.__ui = 1;
-    }
-    if (typeof phOpenSettings === 'function' && !phOpenSettings.__ui) {
-      var s0 = phOpenSettings;
-      phOpenSettings = function () {
-        var r = s0.apply(this, arguments);
-        try { decorate('set'); var setel = document.getElementById('settings'); if (setel) setel.classList.add('ui-on'); } catch (e) {}
-        return r;
-      };
-      phOpenSettings.__ui = 1;
-    }
-    if (typeof phSavesScreen === 'function' && !phSavesScreen.__ui) {
-      var sv0 = phSavesScreen;
-      phSavesScreen = function () {
-        var r = sv0.apply(this, arguments);
-        try { decorate('saves'); } catch (e) {}
-        return r;
-      };
-      phSavesScreen.__ui = 1;
     }
     try { paint(); } catch (e) { (root || window).__UI_ERR = String(e && e.message || e); }
   }
