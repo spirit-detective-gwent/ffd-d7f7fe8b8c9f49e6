@@ -25,8 +25,8 @@ PATCHES = [
    "if (k === 'arcade' && window.FFF_TKQ && window.FFF_TKQ.briefDue && window.FFF_TKQ.briefDue() >= 0) return null; /* TKQ: Nails' briefing is held inside his own arcade; the door must open for it */ var others = (C2LMK || []).filter(function (q) { return q !== k; }).every(function (q) { return e['seal_' + q]; });", 1),
 ]
 for a, b, n in PATCHES:
+    if b in s: continue  # already applied (b may contain a, so test b first: a re-run must change nothing)
     c = s.count(a)
-    if c == 0 and b in s: continue
     assert c == n, (a[:50], c)
     s = s.replace(a, b)
 m = '\n/* FFF_LN: the Coin Laundry on Gym Lane'

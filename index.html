@@ -45394,7 +45394,7 @@ IMG.aoi_lie = 'data:image/webp;base64,UklGRlpdAABXRUJQVlA4TE5dAAAvn8IfEHUGJEly40
     if (e['seal_' + k]) return null; /* taken: nothing left behind that door */
     var fac = FAC_OF_LM[k], own = e.run_fac, done = typeof c2ChainDone === 'function' && c2ChainDone(fac);
     if (own === fac) {
-      if (k === 'arcade' && window.FFF_TKQ && window.FFF_TKQ.briefDue && window.FFF_TKQ.briefDue() >= 0) return null; /* TKQ: Nails' briefing is held inside his own arcade; the door must open for it */ if (k === 'arcade' && window.FFF_TKQ && window.FFF_TKQ.briefDue && window.FFF_TKQ.briefDue() >= 0) return null; /* TKQ: Nails' briefing is held inside his own arcade; the door must open for it */ var others = (C2LMK || []).filter(function (q) { return q !== k; }).every(function (q) { return e['seal_' + q]; });
+      if (k === 'arcade' && window.FFF_TKQ && window.FFF_TKQ.briefDue && window.FFF_TKQ.briefDue() >= 0) return null; /* TKQ: Nails' briefing is held inside his own arcade; the door must open for it */ var others = (C2LMK || []).filter(function (q) { return q !== k; }).every(function (q) { return e['seal_' + q]; });
       return others ? null : 'own';
     }
     if (done) return null; /* their fence is open: the story sends you in */
