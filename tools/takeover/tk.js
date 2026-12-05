@@ -223,6 +223,10 @@
     });
     if (!act) { if (SCOUT) { SCOUT.forEach(kill); SCOUT = null; } }
   }
+  function runsKick() { /* Masa first: Wagashi Row's win must open the runners (cq2_s2_runs) right away. Its own chainRepair only runs on a room change,
+       so in the fixed order the marker fell back to the locked yard door until the player happened to walk indoors. */
+    try { var q = S().q; if (!nailsRun() || q.cq2_s2_waga !== 9 || q.cq2_s2_runs != null || busy() || !root.FFF_S2P2 || typeof FFF_S2P2.chainRepair !== 'function') return; FFF_S2P2.chainRepair(); if (q.cq2_s2_runs != null) ev('world:tk:runs:kick'); } catch (e) {} }
+  TK.runsKick = runsKick;
   function preBeats() {
     if (!nailsRun() || !inTown() || !qOn(QD) || busy()) return; var t = T(), cur = wantIds();
     for (var i = 0; i < cur.length; i++) { var id = cur[i], C = SHOP[id]; if (!id || !C || t['p_' + id] || stWon(id) || !near(C.c[0], C.c[1], 330)) continue; if (!alive(SHP[id])) continue;
@@ -580,7 +584,7 @@
       fr0.apply(this, arguments);
       try { if (!nailsRun() && !onb()) { if (SEALN0) sealLines(); return; } acc += dt || 0.016; var k = room(); if (k !== lastRoom) { lastRoom = k; acc = 1; }
         if (acc < 0.25) return; acc = 0; TK.ticks = (TK.ticks | 0) + 1;
-        repair(); if (inTown()) { crewSync(); popTown(); stamps(); asideTick(); popStreets(); preBeats(); } popArcade(); briefPop();
+        repair(); if (inTown()) { crewSync(); popTown(); stamps(); asideTick(); popStreets(); preBeats(); runsKick(); } popArcade(); briefPop();
       } catch (eF) { if (!TK.ferr) { TK.ferr = String(eF && eF.message); ev('world:tk:err:frame:' + (eF && eF.message)); } }
     };
   }
