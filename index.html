@@ -62305,10 +62305,22 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   function fightWon() {
     fighting = 0;
     if (!won()) { setStg('won'); qStep(2); }
-    whenFree(function () {
-      talk(pv(VO.wonFight), function () { askBond(); });
-    });
+    /* depot-seal-fix: let the battle's own post-win beats (first-win 'why' talk, infirmary hint, card drop) claim the dialog first;
+       starting the win lines at the same moment let that beat replace them, the callback was lost and the seal never came (stuck at 'won') */
+    P5._wonT = Date.now();
+    later(1100, function () { whenFree(function () { P5._wonT = Date.now(); talk(pv(VO.wonFight), function () { askBond(); }); }); });
   }
+  /* depot-seal-fix: resume the after-win chain (bond -> fate -> seal) if it ever stalls in the shutter room, e.g. a save parked at 'won'.
+     Called from the existing c2Frame wrap; only checks a few flags, fires at most once every 4 s after 1.5 s of idle. */
+  function wonResume() {
+    if (room() !== 'dshut' || !won() || E().seal_depot || cleared()) { P5._idleT = 0; return; }
+    if (fighting || busy() || document.getElementById('nqsting') || (typeof W.c2busy !== 'undefined' && W.c2busy) || document.querySelector('#wdlg .bq, button.bondopt')) { P5._idleT = 0; return; }
+    var now = Date.now(); if (P5._wonT && now - P5._wonT < 4000) return;
+    if (!P5._idleT) { P5._idleT = now; return; }
+    if (now - P5._idleT < 1500) return;
+    P5._idleT = 0; P5._wonT = now; ev('world:s2p5:resume'); askBond();
+  }
+  P5.wonResume = wonResume;
   function yardTalk() {
     if (busy()) return true;
     if (won() || cleared()) { lockIn(1); talk(VO.emptyYard, function () { lockIn(0); }); return true; }
@@ -62598,7 +62610,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   var lastPaintK = null;
   if (typeof c2Frame === 'function') {
     var fr0 = c2Frame;
-    c2Frame = function (dt) { fr0.apply(this, arguments); try { if (on() && p5Enter()) { chainRepair(); var k = room(); if (k !== lastPaintK) { lastPaintK = k; popMasa(); popClerk(); paintRoom(); } } } catch (e) { if (!P5.ferr) { P5.ferr = 1; ev('world:s2p5:err:frame:' + (e && e.message)); } } };
+    c2Frame = function (dt) { fr0.apply(this, arguments); try { if (on() && p5Enter()) { chainRepair(); wonResume(); var k = room(); if (k !== lastPaintK) { lastPaintK = k; popMasa(); popClerk(); paintRoom(); } } } catch (e) { if (!P5.ferr) { P5.ferr = 1; ev('world:s2p5:err:frame:' + (e && e.message)); } } };
   }
   if (typeof c2Go === 'function') {
     var goX = c2Go;
@@ -72144,7 +72156,9 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (e.banDue) return;
     if (!e.banL2 && n >= 2 && n < 5) { e.banDue = 2; save(); evx('ban:due:2'); return; }
     if (e.banL2 && !e.banL3 && n >= 4 && n < 5 && L.cover) { e.banDue = 3; save(); evx('ban:due:3'); } }
-  function baseOfRoom(rm) { if (!rm || rm === 'town') return ''; if (rm === 'club' || rm === 'ckback') return 'club'; return (typeof C2LMK !== 'undefined' && C2LMK.indexOf(rm) >= 0) ? rm : ''; }
+  function baseOfRoom(rm) { if (!rm || rm === 'town') return ''; if (rm === 'club' || rm === 'ckback') return 'club';
+    try { var D = typeof INT !== 'undefined' && typeof C2R !== 'undefined' && INT[C2R[rm]]; if (D && D.s2dep) return 'depot'; } catch (x) {} /* depot-seal-fix: the 13-room depot (yard exit) is the depot base */
+    return (typeof C2LMK !== 'undefined' && C2LMK.indexOf(rm) >= 0) ? rm : ''; }
   /* runs every frame but only does work when the room changes: leaving a base into the town */
   function exitWatch() { var rm = typeof c2Room === 'function' ? c2Room() : null; if (rm === R._rm) return; var was = R._rm; R._rm = rm; if (rm !== 'town') return;
     var first = !R._seen; R._seen = 1; orderSync(); armBan(); var e = E(), n = e.banDue | 0, o = bossOrder(), wb = baseOfRoom(was), wi = o.indexOf(wb);
