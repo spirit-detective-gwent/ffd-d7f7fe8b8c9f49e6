@@ -228,7 +228,7 @@
     boss: [['mb2_arcade', 'Three medallions. You did the work, kid.'], ['mb2_arcade', 'Now the toll. Every street you took pays me. That\u2019s the deal.'],
       ['ryo', 'The deal was the coat. Not the shopkeepers.'], ['mb2_arcade', '{slow}Everyone pays.{/slow} That\u2019s what keeps the lights on in here.']],
     bossR: { fierce: [['ryo', 'Then I\u2019m done paying.']], strategic: [['ryo', 'Your crew stopped backing you at the gate. Count it.']], balanced: [['ryo', 'Take the toll off, Nails. Or I take your medallion.']] },
-    out: [['', '<p class="dim">Nails sits down hard in the toll booth. A thread of dark smoke lifts off him and is gone.</p>'], ['mb2_arcade', '\u2026My feet hurt. How long have I been standing in this booth?'],
+    out: [['', '<p class="dim">Nails is down on the tiles in front of his booth. A thread of dark smoke lifts off him and is gone.</p>'], ['mb2_arcade', '\u2026My feet hurt. How long have I been standing in this booth?'],
       ['mb2_arcade', 'A man walked up to the booth once. Hat, long coat. Didn\u2019t pay the toll. Paid me with a deal instead.'], ['mb2_arcade', '\u201cEveryone will pay you.\u201d That\u2019s what he said. I remember the hat. I don\u2019t remember the rest.'],
       ['aoi', 'Same as the others. Someone bought every one of them.']],
     lesson: [['mb2_arcade', 'Toll\u2019s off. Tell the old lady. Tell all of them.'], ['mb2_arcade', 'And kid. The walk I showed you. That was half of it.'], ['mb2_arcade', 'A man who never saw you doesn\u2019t get a fight. You put him down before anyone turns round.'],

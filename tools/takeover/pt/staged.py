@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.async_api import async_playwright
 SITE = os.environ.get('SITE', '/workspace/takeover-quest/site'); OUTD = Path(os.environ.get('OUT', '/workspace/takeover-quest/shots/staged')); OUTD.mkdir(parents=True, exist_ok=True)
 pt_lib.OUT = OUTD
-errs = []; RES = []
+errs = []; RES = []; SHOTS = set()
 def L(*a): s = time.strftime('%H:%M:%S ') + ' '.join(str(x) for x in a); print(s, flush=True)
 def ok(name, cond, info=''): RES.append((name, bool(cond))); L('CHECK', 'PASS' if cond else 'FAIL', name, info)
 QT = "(function(){var t=c2QT();return t?{lab:t.lab,loc:t.loc,x:t.x,y:t.y,room:t.c2||t.room,qid:t.qid}:null})()"
@@ -120,11 +120,14 @@ async def main():
         await tp(pg, 3300, 470); await pg.wait_for_timeout(900); await shot(pg, 'P4_nails_booth')
         await J(pg, "c2LmBoss('arcade')"); await pg.wait_for_timeout(600)
         w = 0
-        for k in range(80):
+        for k in range(260):
             if await J(pg, "!!c2S().e.seal_arcade&&FFF_TKQ.tollSt()==='done'"): break
             if k in (3, 12): await shot(pg, 'P4_nails_scene_%d' % k)
-            w += await drain(pg, 30, 'battle_nails' if not w else 'P4_after_%d' % k)
-            await pg.wait_for_timeout(500)
+            evn = await J(pg, "FFF_UI.ST.events.filter(function(e){return /c2:seal:arcade|tk:cheap:lesson|tk:toll:sealing/.test(e)}).join(',')") or ''
+            for key, nm in (('tk:toll:sealing', 'P4_wisp_out'), ('c2:seal:arcade', 'P4_seal'), ('tk:cheap:lesson', 'P4c_cheap_lesson')):
+                if key in evn and nm not in SHOTS: SHOTS.add(nm); await pg.wait_for_timeout(700); await shot(pg, nm)
+            w += await drain(pg, 2, 'battle_nails' if not w else 'P4_after_%d' % k)
+            await pg.wait_for_timeout(150)
         ok('P4 Nails fight', w >= 1, json.dumps(await J(pg, "FFF_UI.ST.events.filter(function(e){return /tk:|lm:|seal|match:start|music/.test(e)}).slice(-12)")))
         await pg.wait_for_timeout(1500); await drain(pg, 80)
         st = await J(pg, "(function(){var S=c2S();return {seal:S.e.seal_arcade,toll:FFF_TKQ.tollSt(),q:S.q.cq2_tk_toll,cheap:!!(SAVE.gsk&&SAVE.gsk.cheap),qa:S.qa,t:c2QT()&&c2QT().lab,tally:FFF_TKQ.tally()}})()"); L('  ', json.dumps(st))
