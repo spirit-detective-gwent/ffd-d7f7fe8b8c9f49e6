@@ -3975,7 +3975,7 @@ body.fff-dlg-on #qnote{
 @keyframes owFeed{0%{opacity:0;scale:.4}25%{opacity:1;scale:1}100%{opacity:0;scale:1.5}}
 #world.owfed1 .egyshim.gym{background:radial-gradient(circle,rgba(166,80,228,.44) 0%,rgba(110,44,172,.2) 42%,rgba(60,10,100,0) 72%)}
 #world.owfed2 .egyshim.gym{background:radial-gradient(circle,rgba(180,92,240,.56) 0%,rgba(120,50,185,.27) 42%,rgba(60,10,100,0) 72%)}
-#wedark{position:absolute;left:50%;top:50%;width:1400px;height:1400px;pointer-events:none;z-index:4;opacity:0;transform:translate(-50%,-50%) scale(5.8);will-change:transform,opacity;background:radial-gradient(circle closest-side,rgba(3,2,10,0) 0,rgba(3,2,10,0) 12%,rgba(3,2,10,.55) 22%,rgba(3,2,10,.92) 32%,rgba(2,1,6,.97) 50%,rgba(2,1,6,.97) 100%)}
+#wedark{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:4;opacity:0;will-change:opacity;contain:strict}
 #wfxf{position:absolute;left:0;top:0;width:0;height:0;z-index:1;pointer-events:none}#wfxf i{position:absolute;left:0;top:0;display:block;background-size:100% 100%;will-change:transform,opacity;pointer-events:none}#world:not(.wfx1) #wfxf,#world.behind #wfxf{display:none}
 /*OWCSS_END*/
 #world:not(.wfx1) #wfxg,#world:not(.wfx1) #wfxs,#world.behind #wfxg,#world.behind #wfxs{display:none}
@@ -17051,7 +17051,7 @@ function place(s, bob, extra) {
   if (s.act && s.act.mat) bob = s.act.bob || 0;
   var k = s.k || 1, pw = (s.lieOn && s.lieW) ? s.lieW : SPW * k, ph = (s.lieOn && s.lieH) ? s.lieH : SPH * k, y = s.y - ph + 4 - (bob || 0); if (s.sq) extra = (extra || '') + ' ' + s.sq; /* v6.5.66: a squash stance rides the same transform (the CSS scale/translate properties compose OUTSIDE it and fling the sprite across the map) */ if (s.lean) extra = (extra || '') + ' translateX(' + (-Math.tan(s.lean * Math.PI / 180) * SPH * k / 2).toFixed(1) + 'px) skewX(' + s.lean.toFixed(1) + 'deg)'; /* v4.13: feet stay put, the body leans */ if (s.el.classList.contains('lying')) extra = (extra || '') + ' rotate(-90deg)'; if (s.el.classList.contains('cinL')) extra = (extra || '') + ' scaleX(-1)'; /* v4.30: the side-view fire-out sheet, mirrored when Aoi stands on his left */ /* v4.12: on the cot (the CSS rotate property spun the translate too) */
   var tf = 'translate3d(' + (s.x - pw / 2).toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)' + (extra || ''), zi = 100 + Math.round(s.y);
-  s.el.style.zIndex = zi;
+  if (s.el.style.zIndex !== String(zi)) s.el.style.zIndex = zi;
   if (s.walker && s.amb) { var ax = ambPaint(s); if (ax) tf += ax; }
   if (s._tf !== tf) { s._tf = tf; s.el.style.transform = tf; }
   if (s.walker && !s.amb) {
@@ -18011,17 +18011,17 @@ function energyApply(st, src) {
   if (st >= 4 || (W && W.energyKo)) shown = 0.73;
   W._egyOp = shown;
   if (e) {
-    e.dataset.st = String(st);
+    var sS = String(st); if (e.dataset.st !== sS) e.dataset.st = sS;
     if (st >= 4 || (W && W.energyKo)) {
-      e.className = 'on ko';
-      e.style.opacity = '';
+      if (e.className !== 'on ko') e.className = 'on ko';
+      if (e.style.opacity !== '') e.style.opacity = '';
     } else {
-      e.className = shown > 0.002 ? 'on' : '';
-      e.style.opacity = shown.toFixed(4);
+      var cN = shown > 0.002 ? 'on' : '', oN = shown.toFixed(4);
+      if (e.className !== cN) e.className = cN;
+      if (e.style.opacity !== oN) e.style.opacity = oN;
     }
   }
-  if (W.ryo && W.ryo.el) W.ryo.el.classList.toggle('estrain', st >= 3);
-  if (W.aoi && W.aoi.el) W.aoi.el.classList.toggle('estrain', st >= 3);
+  var eS3 = st >= 3 ? 1 : 0; if (W._egyS3 !== eS3 || W._egyRe !== W.ryo || W._egyAe !== W.aoi) { W._egyS3 = eS3; W._egyRe = W.ryo; W._egyAe = W.aoi; if (W.ryo && W.ryo.el) W.ryo.el.classList.toggle('estrain', eS3 === 1); if (W.aoi && W.aoi.el) W.aoi.el.classList.toggle('estrain', eS3 === 1); }
 }
 /*OWDARK_BEGIN*/
 /* sun3-overworld-dread (Ernest t3663u): walking into an energy lock is DARKNESS first, then fog. #wedark is ONE pre-rendered radial gradient (a 1400 px square, hole in the middle);
@@ -18053,13 +18053,15 @@ function owdApply(st, src) {
   if (p < 0.004) { if (OWD.on) { d.style.opacity = '0'; d.style.display = 'none'; OWD.on = 0; OWD.sOp = '0'; } if (!ko) { var e1 = document.getElementById('wenergy'); if (e1 && e1.style.opacity !== '0') { e1.className = ''; e1.style.opacity = '0'; } } return; } /* nothing left over after the wake or in a room */
   if (!OWD.on) { d.style.display = 'block'; OWD.sTf = ''; OWD.sOp = ''; }
   OWD.on = 1;
-  var s = OWD.SMAX * Math.pow(OWD.SMIN / OWD.SMAX, Math.pow(p, 0.72)), tf = 'translate(-50%,-50%) scale(' + s.toFixed(3) + ')', op = Math.min(1, p * 5).toFixed(3);
-  if (tf !== OWD.sTf) { d.style.transform = tf; OWD.sTf = tf; }
+  var s = OWD.SMAX * Math.pow(OWD.SMIN / OWD.SMAX, Math.pow(p, 0.72)), op = Math.min(1, p * 5).toFixed(3);
+  /* ch1-fps: no 1400 px layer scaled to 8000 px (iOS re-rasters / over-allocates it). The same gradient, at the same size it had on screen, is a viewport-sized background that is rewritten only when its geometry moves by > 0.5 % (a still player writes nothing); the layer itself only fades. */
+  var sq = Math.round(Math.log(s) / 0.005), tf = 'g' + sq;
+  if (tf !== OWD.sTf) { var R = 700 * Math.exp(sq * 0.005), c0 = 'rgba(3,2,10,0)', c1 = 'rgba(3,2,10,.55)', c2 = 'rgba(3,2,10,.92)', c3 = 'rgba(2,1,6,.97)'; d.style.background = 'radial-gradient(circle at 50% 50%,' + c0 + ' 0,' + c0 + ' ' + (R * 0.12).toFixed(1) + 'px,' + c1 + ' ' + (R * 0.22).toFixed(1) + 'px,' + c2 + ' ' + (R * 0.32).toFixed(1) + 'px,' + c3 + ' ' + (R * 0.5).toFixed(1) + 'px,' + c3 + ' ' + R.toFixed(1) + 'px)'; OWD.sTf = tf; }
   if (op !== OWD.sOp) { d.style.opacity = op; OWD.sOp = op; }
   OWD.fog = 0;
   if (!ko) { /* the haze: nothing before p = .6, then up to the old knockout strength (.73) */
     var f = (p - OWD.FOG0) / (1 - OWD.FOG0), e = document.getElementById('wenergy'); f = f <= 0 ? 0 : (f >= 1 ? 1 : f * f * (3 - 2 * f)); OWD.fog = f * 0.73;
-    if (e) { e.className = OWD.fog > 0.002 ? 'on' : ''; e.style.opacity = OWD.fog.toFixed(4); } /* written every frame: the base energyApply wrote its own value just before */
+    if (e) { var fc = OWD.fog > 0.002 ? 'on' : '', fo = OWD.fog.toFixed(4); if (e.className !== fc) e.className = fc; if (e.style.opacity !== fo) e.style.opacity = fo; } /* written when changed (the base energyApply wrote its own value just before) */
   }
 }
 var owdApply0 = energyApply;
@@ -38688,16 +38690,17 @@ function owFogTick(X, v, sim, fa) {
   for (i = n; i < X.fe.length; i++) if (!X.fe[i]._d) { X.fe[i]._d = 1; X.fe[i].style.display = 'none'; }
 }
 /*OWFOG_END*/
+var wfxWd = null, wfxGm = null, wfxPs = null;
 function wfxTick() {
-  var on = wfxOn(), wd = $('#world');
-  var live = !!(on && wd && !wd.classList.contains('behind') && !(document.getElementById('game') && document.getElementById('game').classList.contains('on')));
+  var on = wfxOn(), wd = wfxWd || (wfxWd = $('#world'));
+  var live = !!(on && wd && !wd.classList.contains('behind') && !(wfxGm || (wfxGm = document.getElementById('game')) ? wfxGm.classList.contains('on') : false));
   if (wd.classList.contains('wfx1') !== live) wd.classList.toggle('wfx1', live);
   if (WFX) { WFX.g.style.display = live && !WFX.gOff ? '' : 'none'; WFX.s.style.display = live ? '' : 'none'; WFX.wm.style.display = live && WFX.wmA > 0 ? 'block' : 'none'; WFX.dr.style.display = live && WFX.drA > 0 ? 'block' : 'none'; }
   if (!live) return;
   var X = WFX || wfxInit(), v = wfxView(), now = performance.now(), rm = wfxRM();
   /* v6.5.18: map weather at the display rate; still holds under menus */
   var dt = X.last ? Math.min(0.05, (now - X.last) / 1000) : 0; X.last = now;
-  var hold = !!( $('#wpause').classList.contains('on') );
+  var hold = !!((wfxPs || (wfxPs = $('#wpause'))).classList.contains('on'));
   /* v6.5.64 post-fog: cl 0..1 is how far the Ch1 weather has cleared (all four relay bosses beaten). It eases over ~5 s of live map time
    * after Bando falls, snaps on a load / new game (SAVE.mb is a new object) and when going back (new game). pd is the puddle life: it
    * thins while the rain stops, then ripples keep slowing and fade out over ~45 s more. Everything off = nothing drawn but petals. */
