@@ -16911,7 +16911,7 @@ function freshBinds() { try { return ST.set.binds ? JSON.parse(JSON.stringify(ST
 function freshPad() { try { return ST.set.padBinds ? JSON.parse(JSON.stringify(ST.set.padBinds)) : null; } catch (e) { return null; } }
 function fresh() { return { arcTok: null /* v6568-tourney: arcade tokens, listed so load() keeps them; NG+ via ngKeep */, crewDown: {} /* fix: beaten Ch1 crews stay down */, binds: freshBinds() /* v5.3.1 mouse + keyboard layout, per save */, padBinds: freshPad() /* v5.3.1 controller layout, per save */, padRev: (ST.set && ST.set.padRev) || 611, rumble: (ST.set && ST.set.rumble) || 'normal', autoRun: !!(ST.set && ST.set.autoRun) /* v5.3.1 */, audioMode: (ST.set && ST.set.audioMode) || 'auto' /* v5.3.1 Hi-Fi on PC / iPad */, pcScale: (ST.set && ST.set.pcScale) || '150' /* v5.3.1 PC scale, per save */, txtSize: (ST.set && ST.set.txtSize) || 'md' /* v6.0.1 Text size, per save */, musVol: (ST.set && ST.set.musVol) || 100, sfxVol: (ST.set && ST.set.sfxVol) || 100, shake: (ST.set && ST.set.shake) || 'normal', flash: (ST.set && ST.set.flash) || 'normal', deadz: (ST.set && ST.set.deadz) || 'normal' /* v6.1 comfort */, c2pre: 0, ngp: 0, journalLog: null, crewRep: null, qTrack: '', qTrackPick: 0 /* v6.5.13: listed so load() keeps them. New Game Plus, its journal and crew rep, and the tracked quest were dropped on every reload */, mealEdge: null /* v6563 GGD-50: Clean plate / sip after a counter meal; listed so load() keeps it; fresh in NG+ */, bond: null /* v4.13 Bond (global, both fighters) */, x: WD.start[0], y: WD.start[1], items: 0, wins: 0, losses: 0, intro: 0, gouki: 0, dbl: 0, gkPh: 0, gkRevives: 0, gkPhp: null, gkPsp: null, hp: MAXHP, sp: 0,
   deck: null, own: null, cards: null, nk: 0, lv: {}, lp: {}, sigLv: 0, chapter: 1, ch1: 0, ds: 0, sort: 'rarity', freeT: 0, patchT: 0, patchMig: 0, autoAdv: 0, hint: 0, soda: {}, sodaOn: 0, sodaK: '', heal: [], fights: 0, vm: vmFull(),
-  act: 'ryo', chars: {}, mb: {}, sc: {}, cx: {}, int: null, dg: {}, gear: null, gseen: null, shops: {}, ch2: 0 /* v5.2 vendors' stock, Chapter Two cleared */, qs: null, qa: undefined, saved: null, sq: null, dgRf: null, qOff: null, stuT: null /* v5.3 (t1179u / t1180u / t1185u): listed here so load() / slotLoad() keep them (null / undefined = same meaning as missing) */, books: { common: 0, uncommon: 0 }, herbs: { leaf: 0, ginger: 0, gauze: 0 } /* v5.3 Skill Books, the herb pouch */, svV: 413, ess: 0, cur: 431, carry: '', seal: 0, evoLesson: 0, genjiTeach: 0 /* v6563: Genji's shadow lesson has been shown once; listed here so load() / slotLoad() keep it */, enhIntro: 0, c2hp: 0, c2acc: '', c2own: null, c2les: null, c2kos: 0, n9craft: 0, phBag: 0, foeStr: (ST.set && (ST.set.foeStr === 'weak' || ST.set.foeStr === 'strong' || ST.set.foeStr === 'max')) ? ST.set.foeStr : 'normal', ambRate: (ST.set && (ST.set.ambRate === 'few' || ST.set.ambRate === 'more')) ? ST.set.ambRate : 'normal', xpMode: (ST.set && ST.set.xpMode === 'grinder') ? 'grinder' : 'normal' /* v6.5.15 */, craft: {}, find: {}, cxNew: {}, cxItem: {}, cxFood: {}, bx: {}, sit: {}, wkit: {}, supLay: null /* v6565-supplyrooms: Ch1 cabinet layout, rolled once per save */, gsk: null /* v6.5.40 gang opener moves (batch 9) */, sota: null /* sun3-sota: Sota's scenes, spots, and the shrine (tools/sota/sota.js) */, hh: null /* v6566-handheld: the Kitsune BOY (tools/hh/hh.js) */ }; } /* v6.5.32: wkit looted flags kept on load */ // v4.31 ess = Spirit Essence (save key stays ess); items = yen; seal = Gouki's Medallions held; evoLesson = Genji's Common→Uncommon technique, unlocked once
+  act: 'ryo', chars: {}, mb: {}, sc: {}, cx: {}, int: null, dg: {}, gear: null, gseen: null, shops: {}, ntCrew: {} /* NTI */, ch2: 0 /* v5.2 vendors' stock, Chapter Two cleared */, qs: null, qa: undefined, saved: null, sq: null, dgRf: null, qOff: null, stuT: null /* v5.3 (t1179u / t1180u / t1185u): listed here so load() / slotLoad() keep them (null / undefined = same meaning as missing) */, books: { common: 0, uncommon: 0 }, herbs: { leaf: 0, ginger: 0, gauze: 0 } /* v5.3 Skill Books, the herb pouch */, svV: 413, ess: 0, cur: 431, carry: '', seal: 0, evoLesson: 0, genjiTeach: 0 /* v6563: Genji's shadow lesson has been shown once; listed here so load() / slotLoad() keep it */, enhIntro: 0, c2hp: 0, c2acc: '', c2own: null, c2les: null, c2kos: 0, n9craft: 0, phBag: 0, foeStr: (ST.set && (ST.set.foeStr === 'weak' || ST.set.foeStr === 'strong' || ST.set.foeStr === 'max')) ? ST.set.foeStr : 'normal', ambRate: (ST.set && (ST.set.ambRate === 'few' || ST.set.ambRate === 'more')) ? ST.set.ambRate : 'normal', xpMode: (ST.set && ST.set.xpMode === 'grinder') ? 'grinder' : 'normal' /* v6.5.15 */, craft: {}, find: {}, cxNew: {}, cxItem: {}, cxFood: {}, bx: {}, sit: {}, wkit: {}, supLay: null /* v6565-supplyrooms: Ch1 cabinet layout, rolled once per save */, gsk: null /* v6.5.40 gang opener moves (batch 9) */, sota: null /* sun3-sota: Sota's scenes, spots, and the shrine (tools/sota/sota.js) */, hh: null /* v6566-handheld: the Kitsune BOY (tools/hh/hh.js) */ }; } /* v6.5.32: wkit looted flags kept on load */ // v4.31 ess = Spirit Essence (save key stays ess); items = yen; seal = Gouki's Medallions held; evoLesson = Genji's Common→Uncommon technique, unlocked once
 /* v4.3: per-character save fields. The top-level ones always belong to the ACTIVE fighter; switching parks them in SAVE.chars. */
 var PER = ['deck', 'own', 'cards', 'nk', 'lv', 'lp', 'sigLv', 'ds', 'sp', 'gouki']; // v4.24: 'hp' is gone, Ryo and Aoi share ONE health pool (SAVE.hp) // v4.5 cards/nk = per-copy records
 function freshChar() { return { deck: null, own: null, cards: null, nk: 0, lv: {}, lp: {}, sigLv: 0, ds: 0, hp: MAXHP, sp: 0, gouki: 0 }; }
@@ -53517,7 +53517,7 @@ function camPan(to, o, done) {
       var why = full ? (it.bag ? ' (bag full)' : ' (full)') : poor ? ' (need \u00a5' + c + ')' : '';
       return [(it.jp ? '<span class="nqjp">' + it.jp + '</span> ' : '') + esc(it.n) + ' \u00b7 ' + eff + ' \u00b7 ' + priceHtml(it, o.nails) + why, function () { o.buy(it, c); }, it.hot ? 'hot' : '', poor || full]; });
     rows.push(['Later', null]);
-    var head = ptFace(o.who, esc(o.name), IMG[PT[o.who]]) + '<div class="tw"><p class="q">\u201c' + esc(o.line) + '\u201d</p>' + (o.nails ? '<p class="nqnpl">' + NP + ' \u00b7 20% off on Nails\u2019 turf</p>' : '') +
+    var head = ptFace(o.who, esc(o.name), IMG[PT[o.who]]) + '<div class="tw"><p class="q">\u201c' + esc(o.line) + '\u201d</p>' + (o.nails ? ((root.FFF_NT && FFF_NT.crewLabel && FFF_NT.crewLabel(o)) || ('<p class="nqnpl">' + NP + ' \u00b7 20% off on Nails\u2019 turf</p>')) : '') +
       '<p class="vst"><span>HP <b>' + (SAVE.hp | 0) + '/' + MAXHP + '</b></span><span>SP <b>' + (SAVE.sp | 0) + '/' + spMx + '</b></span><span>\u00a5' + y + '</span></p></div>';
     dialog(head, rows); var d = document.getElementById('wdlg'); if (d) { d.classList.add('scene', 'nqmenu'); ptLift(d); d.querySelectorAll('button').forEach(function (b) { if (/<(s|b|span)[ >]/.test(b.textContent)) b.innerHTML = b.textContent; }); }
   }
@@ -53555,7 +53555,7 @@ function camPan(to, o, done) {
       return true;
     } catch (eG) { ev('world:nq:err:udongame:' + (eG && eG.message)); return false; }
   }
-  function udonMenu() { counterMenu({ who: 'nq_udon', name: 'Oda-san', line: ['Sit. It\u2019s hot.', 'Kitsune\u2019s the house bowl.', 'Nabeyaki takes a minute. Worth it.'][(Math.random() * 3) | 0], items: UDON_MENU, nails: true, buy: udonBuy }); }
+  function udonMenu() { counterMenu({ who: 'nq_udon', name: 'Oda-san', line: ['Sit. It\u2019s hot.', 'Kitsune\u2019s the house bowl.', 'Nabeyaki takes a minute. Worth it.'][(Math.random() * 3) | 0], items: UDON_MENU, nails: (root.FFF_NT && FFF_NT.nailsFor ? FFF_NT.nailsFor('udon', true) : true), buy: udonBuy }); }
   NQ.udonMenu = udonMenu;
   /* ---- the slurp cut-in: a big hand-drawn bowl, chopsticks, noodles lifted to Ryo, ZURU ZURU (temporary rAF, ~2.4 s) ---- */
   function bowlArt(g, cx, cy, R, st, eaten) {
@@ -62880,7 +62880,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       '<i class="s2m-pt" style="' + (pt ? 'background-image:url(' + pt + ')' : '') + '"></i>' +
       '<div class="s2m-titles"><b class="jp">' + esc(shop.jp) + '</b><small>' + esc(shop.n) + '</small><p>“' + esc(lineOf(shop)) + '”</p></div>' +
       '<div class="s2m-vit"><span>HP ' + ((typeof SAVE !== 'undefined' ? SAVE.hp : 0) | 0) + '/' + hpM() + '</span><br><span>SP ' + ((typeof SAVE !== 'undefined' ? SAVE.sp : 0) | 0) + '/' + spM() + '</span><br><span>¥' + yen() + '</span>' +
-      (nails ? '<em class="s2m-np">Nails’ price · 20% off</em>' : '') + '</div></div>';
+      (nails ? ((root.FFF_NT && FFF_NT.crewTag && FFF_NT.crewTag(id)) || '<em class="s2m-np">Nails’ price · 20% off</em>') : '') + '</div></div>';
     var list = '<div class="s2m-list">';
     items.forEach(function (it) {
       var why = whyOf(shop, it, nails), c = nails ? it.cost : it.base;
@@ -71096,7 +71096,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   NT.want = want;
   /* ---- dressing a turned townsperson ---- */
   function dress(s, p) {
-    if (!s || !s.el) return; if (freed()) { undress(s); try { waddle(s, 0, Math.PI / 2); place(s, 0); } catch (eF) {} return; } /* FC guard: freed townsfolk just stand facing the street */
+    if (!s || !s.el) return; if (immune(s)) return; /* Kitsune BOY regulars / challengers are IMMUNE (Erik t1361u) */ if (freed()) { undress(s); try { waddle(s, 0, Math.PI / 2); place(s, 0); } catch (eF) {} return; } /* FC guard: freed townsfolk just stand facing the street */
     s.ntw = 1; s.ntWall = p.wall; s.ntFa = wallFa(p.wall); s.el.classList.add('ntw'); s.el.dataset.nt = '1';
     if (!s.el.querySelector('.ntpool')) { var a = document.createElement('i'); a.className = 'ntpool'; s.el.appendChild(a); var b = document.createElement('i'); b.className = 'nteye'; s.el.appendChild(b); var c = document.createElement('i'); c.className = 'ntarm'; s.el.appendChild(c); var au = document.createElement('i'); au.className = 'ntaura'; s.el.insertBefore(au, s.el.firstChild); }
     s.sq = wallXf(p.wall); try { waddle(s, 0, s.ntFa); place(s, 0); } catch (e) {}
@@ -71131,14 +71131,14 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var SHOUT = ['The new ones! They\u2019re here!', 'Over here! Nails\u2019 new ones!', 'It\u2019s them! The two from the gym!', 'They\u2019re here! Tell him they\u2019re here!'];
   var SHOUT2 = ['They\u2019re back!', 'Back again. I see you.', 'I\u2019ll tell him you came by.'];
   var QV = [
-    [['c2_punkY1', 'Nails wants to know where you\u2019ve been.'], ['ryo', 'Taking his streets. Like he asked.'], ['c2_punkY1', 'Then you won\u2019t mind emptying your pockets.'], ['aoi', 'Go ahead. Nothing in them but bus fare.'], ['c2_punkY1', '\u2026Clean. This time. Nails sees everything, new ones.']],
-    [['c2_punkY1', 'You two. Where\u2019d you go after the last street?'], ['aoi', 'Straight here. Ask your watchers. They don\u2019t blink.'], ['c2_punkY1', 'I did. Nails still wants to hear it from you.'], ['ryo', 'Then he can ask us himself.'], ['c2_punkY1', 'He will. Don\u2019t make him ask twice.']],
-    [['c2_punkY1', 'Empty your pockets.'], ['ryo', 'We\u2019re on your side.'], ['c2_punkY1', 'Everybody\u2019s on our side. Until they aren\u2019t. Pockets.'], ['aoi', '\u2026There. Happy?'], ['c2_punkY1', 'Nails doesn\u2019t do happy. He does sure.']],
-    [['c2_punkY1', 'Funny. Nobody on this street ever saw you two before last week.'], ['aoi', 'Now they can\u2019t stop watching us.'], ['c2_punkY1', 'That\u2019s the point. Nails likes to know who\u2019s in his house.'], ['ryo', 'We took the street. That\u2019s all he needs to know.'], ['c2_punkY1', 'That\u2019s for him to say. Walk on.']]
+    [['c2_punkY1', 'Nails wants to know where you\u2019ve been.'], ['ryo', 'Taking his streets. Like he asked.'], ['c2_punkY1', 'Then you won\u2019t mind emptying your pockets.'], ['aoi', 'Go ahead. Nothing in them but bus fare.'], ['c2_punkY1', '\u2026Clean. This time. Nails sees everything, new ones.'], ['c2_punkY1', 'Remember who keeps the street. Nails keeps the street.']],
+    [['c2_punkY1', 'You two. Where\u2019d you go after the last street?'], ['aoi', 'Straight here. Ask your watchers. They don\u2019t blink.'], ['c2_punkY1', 'I did. Nails still wants to hear it from you.'], ['ryo', 'Then he can ask us himself.'], ['c2_punkY1', 'He will. Don\u2019t make him ask twice.'], ['c2_punkY1', 'Anyone asks, you say it. Nails keeps the street.']],
+    [['c2_punkY1', 'Empty your pockets.'], ['ryo', 'We\u2019re on your side.'], ['c2_punkY1', 'Everybody\u2019s on our side. Until they aren\u2019t. Pockets.'], ['aoi', '\u2026There. Happy?'], ['c2_punkY1', 'Nails doesn\u2019t do happy. He does sure.'], ['c2_punkY1', 'Say it with me. Nails keeps the street. Every shopkeeper on it will ask you.']],
+    [['c2_punkY1', 'Funny. Nobody on this street ever saw you two before last week.'], ['aoi', 'Now they can\u2019t stop watching us.'], ['c2_punkY1', 'That\u2019s the point. Nails likes to know who\u2019s in his house.'], ['ryo', 'We took the street. That\u2019s all he needs to know.'], ['c2_punkY1', 'That\u2019s for him to say. Walk on.'], ['c2_punkY1', 'One more thing. Who keeps the street? Nails keeps the street. Learn it.']]
   ];
   /* the first questioning only, one time (Erik t1313u, the realization-script beat; Ryo has had the old-man flashback by now) */
   var FIRST = [['ryo', '\u2026Different face. Same as the old man.'], ['aoi', 'We did that.'], ['ryo', '\u2018Some wounds have to open before they can heal.\u2019'], ['aoi', 'I hope he\u2019s right.']];
-  var MIND = ['I see everything. I tell him everything.', 'Don\u2019t mind me. I\u2019m just watching.', 'Nails asked me to watch. So I watch.', 'Who were you talking to? I\u2019ll tell him. I tell him everything.', 'My shop? Someone else can mind it. I have to watch.', 'Everyone lies to him. Not me. I see everything.'];
+  var MIND = ['I see everything. I tell him everything.', 'Don\u2019t mind me. I\u2019m just watching.', 'Nails asked me to watch. So I watch.', 'Who were you talking to? I\u2019ll tell him. I tell him everything.', 'My shop? Someone else can mind it. I have to watch.', 'Everyone lies to him. Not me. I see everything.', 'Nails keeps the street. I keep watch.'];
   var MINDN = '<p class="dim">They don\u2019t turn from the wall. A faint purple glow sits on them, like breath on cold glass.</p>';
   var RETAKE = { c2_hustler: [['c2_hustler', 'G\u014dda wants his street back. Starting with you two.']], c2_boso: [['c2_boso', 'This was Masa\u2019s road. It still is.']], c2_suit: [['c2_suit', 'Jin doesn\u2019t lose streets. He lends them.']], c2_punk: [['c2_punkY1', 'Wrong street, kids.']] };
   NT.LINES = { SHOUT: SHOUT, SHOUT2: SHOUT2, QV: QV, FIRST: FIRST, MIND: MIND, MINDN: MINDN, RETAKE: RETAKE };
@@ -71234,6 +71234,168 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     try { if (!owns()) { if (Object.keys(NT.L).length) sync(); return; } var k = room(); if (k !== lastRoom) { lastRoom = k; acc = accS = 1; }
       acc += dt || 0.016; accS += dt || 0.016; if (acc < 0.25) return; acc = 0;
       if (accS >= 0.5) { accS = 0; sync(); clearPosts(); } prox(); } catch (eF) { if (!NT.ferr) { NT.ferr = String(eF && eF.message); ev('world:nt:err:frame:' + (eF && eF.message)); } } }; }
+  /* ===== FFF_NT indoors (nails-indoor, Erik t1361u-t1364u): the turned shopkeepers =====
+   * On a street taken for Nails (the same NT.owns() / NT.want() logic as the outdoor turn), the shops and eateries on that street change:
+   *  - the shopkeeper glows (same static CSS outline / aura / floor pool as the outdoor folk) and STARES: purple eyes lit, never blinks;
+   *  - first talk each visit: the CALL ("Who keeps the street?"). Three answers; "Nails keeps the street." is right (the outdoor Punk's questioning lets it slip).
+   *    PASS: this shop gives the crew price for good (SAVE.ntCrew[room] = 1, survives a reload), a chanting line, and the "Nails crew -20%" tag.
+   *    FAIL: full price, a flat suspicious line; the shop still sells; it asks again on the NEXT visit (not on every tap of the same visit).
+   *  - 1-2 customers per shop are turned too (a mindless line on tap; no fights);
+   *  - Kitsune BOY handheld regulars / challengers (hc2_*, the Regular j6_gamer, Sota s_boy ...) are IMMUNE everywhere (NT.immune);
+   *  - undone like the outdoor turn: never applied once the town is cleared (NT.freed()), NT.freeAll() covers interiors.
+   * ONE rule, ONE knob: NT_CREW_DISC = 0.20. If a shop already has a Nails price, the LARGER discount wins (min of the two prices), never stacked.
+   * Per-gang table (CREWS): call, answers, chant lines, colour, discount. Only Nails (run_fac 'arc') is switched on.
+   * No always-running loop: rides the c2Frame wrapper (0.25 s tick, room change); shop UIs are patched when they open. */
+  var NT_CREW_DISC = 0.20;
+  NT.CREW_DISC = function () { var v = root.FFF_NT_CREW_DISC; return typeof v === 'number' ? v : NT_CREW_DISC; };
+  function ccost(base) { base = base | 0; if (base <= 0) return base; return Math.max(1, Math.round(base * (1 - NT.CREW_DISC()))); }
+  function dtag(c) { return (c && c.gang || 'Nails') + ' crew -' + Math.round(NT.CREW_DISC() * 100) + '%'; }
+  var CREWS = {
+    arc: { gang: 'Nails', enabled: true, color: '#b874ff',
+      calls: ['Who keeps the street?', 'Say it. Who keeps the street?', 'Who keeps this street? Who keeps it?'],
+      stare: ['Wide eyes. They don\u2019t blink. The shopkeeper just waits.', 'The shopkeeper stares past your shoulder, then at you. No blink.', 'A long, flat stare. A faint purple glow sits on them like breath on cold glass.'],
+      right: 'Nails keeps the street.',
+      wrong: ['Nobody owns this street.', 'The Syndicate does.', 'The Hustlers do.', 'The Riders do.'],
+      pass: ['Nails\u2019 crew\u2026 Nails\u2019 price. Nails\u2019 crew\u2026 Nails\u2019 price.', 'Crew pays less\u2026 crew pays less. Nails says so.', 'You belong to Nails now\u2026 Everything is cheaper for Nails.', 'Twenty off\u2026 for the crew. The crew is family\u2026 Nails is family.', 'You run with Nails\u2026 Crew price for you\u2026 Crew price for you.', 'Nails\u2019 people don\u2019t pay full\u2026 Twenty off\u2026 Twenty off.'],
+      again: ['Crew\u2026 crew price. Crew\u2026 crew price.', 'Nails\u2019 crew. Nails\u2019 price. Nails\u2019 crew. Nails\u2019 price.', 'Crew pays less\u2026 crew pays less.', 'Welcome back\u2026 crew. Twenty off\u2026 twenty off.'],
+      fail: ['Not crew\u2026 not crew\u2026 Full price.', 'You don\u2019t smell like Nails\u2026 Full price\u2026 full price.', 'Wrong\u2026 wrong\u2026 Ask me again\u2026 next time.', 'Not his\u2026 not his\u2026 Full price. Full price.'],
+      failAgain: ['Full price\u2026 full price\u2026', 'Not crew\u2026 not crew\u2026'],
+      aside: ['aoi', '...Did he just say that twice?'],
+      mutter: ['Crew? \u2026Crew?', 'Nails hears.', 'Nails hears\u2026 Nails hears.', 'You\u2019re his\u2026 you\u2019re his.', 'I wasn\u2019t listening\u2026 I was listening.', 'Shh\u2026 the wall is talking.'],
+      cust: ['Nails keeps the street\u2026 Nails keeps the street\u2026', 'I\u2019m not looking at you\u2026 I\u2019m only looking\u2026 I\u2019m only looking\u2026', 'Eat\u2026 pay\u2026 tell Nails\u2026 Eat\u2026 pay\u2026 tell Nails\u2026', 'The street is safe\u2026 The street is safe\u2026 Buy something\u2026', 'Crew pays less\u2026 I just watch\u2026 I just watch\u2026', 'Nails sees\u2026 Nails sees\u2026 Sit. Eat. Don\u2019t talk.'] }
+  };
+  NT.CREWS = CREWS;
+  function crew() { try { var c = CREWS[E().run_fac]; return c && c.enabled ? c : null; } catch (e) { return null; } }
+  /* shops: act = the counter spot, keeper = the sprite id, street = the zone ids (NT.want()) the shop's door is on,
+   * kind: nq = FFF_NQ counterMenu (udon), gen = c2Shop SHOPS[gid], s2m = FFF_S2MENUS shop sid. cust = customers to turn / add (full-body townsfolk sheets). */
+  /* customers stand against a side wall, face / ear pressed to it (backs to the room), like the outdoor turned folk (Erik t1370u);
+   * clear of the door (bottom middle), the counter and the walk line. wall = the wall they face. */
+  var CW = function (who, x, y, wall) { return { who: who, x: x, y: y, wall: wall }; };
+  var SHOPS_IN = {
+    udon: { act: 'nq_udon_order', keeper: 'nq_udon', who: 'Oda-san', street: ['udon'], kind: 'nq', cust: [CW('nq_sada', 130, 760, 'W'), CW('nq_kaji', 1150, 640, 'E')] },
+    motors: { act: 'nq_motors_shop', keeper: 'nq_mech', who: 'Mechanic', street: ['udon'], kind: 'gen', gid: 'nq_motors', cust: [CW('nq_drug', 130, 640, 'W')] },
+    waga: { act: 's2_waga_order', keeper: 'nq_chiyo', who: 'Chiyo', street: ['waga'], kind: 's2m', sid: 's2_chiyo', cust: [CW('nq_books', 130, 640, 'W'), CW('nq_mori', 1150, 560, 'E')] },
+    mshop: { act: 's2_hase_shop', keeper: 'nq_hase', who: 'Hase', street: ['tk_mi', 'tk_br'], kind: 's2m', sid: 's2_hase', cust: [CW('nq_dagashi', 1150, 680, 'E')] },
+    ramen: { act: 'j6_ramen_order', keeper: 'j6_tetsuo', who: 'Tetsuo', street: ['tk_ch'], kind: 's2m', sid: 'j6_ramen', cust: [CW('nq_nao', 130, 640, 'W'), CW('nq_kaji', 1150, 660, 'E')] },
+    izak: { act: 'j6_izak_order', keeper: 'j6_ponta', who: 'Ponta', street: ['tk_ne'], kind: 's2m', sid: 'j6_izak', cust: [CW('nq_mori', 130, 700, 'W'), CW('nq_sada', 1150, 720, 'E')] }
+  };
+  NT.SHOPS_IN = SHOPS_IN;
+  var IMMUNE_RE = /^(hc2_|s_boy|j6_gamer|kb_|kboy|hhch)/;
+  function immune(s) { try { var id = s && s.el && (s.el.dataset.npc || s.el.dataset.who) || ''; if (IMMUNE_RE.test(id) || (s.el && s.el.dataset && (s.el.dataset.hh || s.el.dataset.kb))) return true; } catch (e) {} return false; }
+  NT.immune = immune;
+  function streetTurned(k) { var d = SHOPS_IN[k]; if (!d) return false; var w = {}; try { w = want(); } catch (e) {} return d.street.some(function (id) { return !!w[id]; }); }
+  function crewOn(k) { return !!(SHOPS_IN[k] && crew() && owns() && !freed() && streetTurned(k)); }
+  NT.crewOn = crewOn;
+  function pmap() { if (typeof SAVE === 'undefined') return {}; if (!SAVE.ntCrew || typeof SAVE.ntCrew !== 'object') SAVE.ntCrew = {}; return SAVE.ntCrew; }
+  function passed(k) { return !!(typeof SAVE !== 'undefined' && SAVE.ntCrew && SAVE.ntCrew[k]); }
+  NT.passed = passed;
+  NT.fail = {}; /* this visit's fails: { room: W.inside } - W.inside is a fresh object per entry, so a fail only lasts until you walk out */
+  function esc2(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function pickN(a, k) { var st = ES(); st.ci = (st.ci | 0) + 1; return a[(st.ci + hash(k || '')) % a.length]; }
+
+  /* ---- indoor CSS (tag + question card; static) ---- */
+  (function css2() { if (document.getElementById('nticss')) return; var st = document.createElement('style'); st.id = 'nticss';
+    st.textContent = '.ntct{display:inline-block;margin-top:3px;padding:2px 9px;border-radius:9px;background:#2a1240;color:#f0d8ff;font:900 12px/1.2 system-ui,sans-serif;letter-spacing:.3px;border:1.5px solid #b874ff;box-shadow:0 0 8px rgba(170,80,255,.75)}' +
+      '#wshop .ntct{margin-left:8px;vertical-align:middle}#wdlg .ntq{color:#d9b8ff;font-style:italic}#wdlg .ntqs{color:#a98fc4;font-size:.92em}';
+    document.head.appendChild(st); })();
+
+  /* ---- prices (one rule; min of the existing Nails price and the crew price; never stacked) ---- */
+  function applyCost(items, k) { if (!items) return; var on = crewOn(k), ps = on && passed(k);
+    items.forEach(function (it) { if (!it) return; if (it.ntC0 == null) it.ntC0 = it.cost; var base = it.base != null ? it.base : it.ntC0;
+      it.cost = on ? (ps ? Math.min(it.ntC0, ccost(base)) : base) : it.ntC0; }); }
+  NT.applyCost = applyCost;
+  function roomOfSid(sid) { var r = null; Object.keys(SHOPS_IN).forEach(function (k) { if (SHOPS_IN[k].sid === sid) r = k; }); return r; }
+  function roomOfGid(gid) { var r = null; Object.keys(SHOPS_IN).forEach(function (k) { if (SHOPS_IN[k].gid === gid) r = k; }); return r; }
+  function roomOfKeeper(who) { var r = null; Object.keys(SHOPS_IN).forEach(function (k) { if (SHOPS_IN[k].keeper === who) r = k; }); return r; }
+  /* FFF_S2MENUS shops: nails() = this shop's crew pass on a turned street; items() = crew price (min with the Nails price) */
+  function wrapS2M() { var M = root.FFF_S2MENUS; if (!M || !M.SHOPS) return;
+    Object.keys(SHOPS_IN).forEach(function (k) { var d = SHOPS_IN[k]; if (d.kind !== 's2m') return; var sh = M.SHOPS[d.sid]; if (!sh) return;
+      if (!sh.__nt) { sh.__nt = { n: sh.nails, i: sh.items }; }
+      if (sh.nails !== sh.__ntN) { sh.__nt.n = sh.nails; sh.__ntN = sh.nails = function () { if (crewOn(k)) return passed(k); return sh.__nt.n ? !!sh.__nt.n() : false; }; }
+      if (sh.items !== sh.__ntI) { sh.__nt.i = sh.items; sh.__ntI = sh.items = function () { var arr = (typeof sh.__nt.i === 'function' ? sh.__nt.i() : sh.__nt.i) || [];
+        if (!crewOn(k) || !passed(k)) return arr;
+        return arr.map(function (it) { var o = {}; Object.keys(it).forEach(function (q) { o[q] = it[q]; }); var wasN = false; try { wasN = !!(sh.__nt.n && sh.__nt.n()); } catch (e) {}
+          o.cost = Math.min(wasN ? it.cost : it.base, ccost(it.base)); return o; }); }; } }); }
+  NT.wrapS2M = wrapS2M;
+  /* the tag the shop UIs show (S2MENUS render / NQ counterMenu are patched by apply.py to ask for it) */
+  NT.crewTag = function (sid) { try { var k = roomOfSid(sid); if (!k || !crewOn(k) || !passed(k)) return ''; return '<em class="s2m-np ntct">' + esc2(dtag(crew())) + '</em>'; } catch (e) { return ''; } };
+  NT.crewLabel = function (o) { try { var k = roomOfKeeper(o && o.who); if (!k || !crewOn(k) || !passed(k)) return ''; return '<p class="nqnpl"><i class="nqnp ntct">' + esc2(dtag(crew())) + '</i></p>'; } catch (e) { return ''; } };
+  NT.nailsFor = function (k, dflt) { try { var items = root.FFF_NQ && FFF_NQ.UDON_MENU; if (items && k === 'udon') applyCost(items, k); if (crewOn(k)) return passed(k); } catch (e) {} return dflt; };
+  /* generic c2Shop (Machi Motors): costs set before it draws, tag + strike patched after */
+  if (typeof c2Shop === 'function') { var cs0 = c2Shop; c2Shop = function (id) { var k = roomOfGid(id), P = (typeof SHOPS !== 'undefined') ? SHOPS[id] : null;
+    try { if (k && P) applyCost(P.items, k); } catch (e0) {}
+    var r = cs0.apply(this, arguments);
+    try { if (k && P && crewOn(k) && passed(k)) { var m = document.getElementById('wshop'); if (m && m.dataset.shop === id) { m.classList.add('ntcrew'); var b = m.querySelector('.shhd b'); if (b && !b.querySelector('.ntct')) b.insertAdjacentHTML('beforeend', ' <i class="ntct">' + esc2(dtag(crew())) + '</i>');
+      m.querySelectorAll('.nqnp').forEach(function (e) { e.textContent = dtag(crew()); e.classList.add('ntct'); });
+      P.items.forEach(function (it) { if (!(it.base > it.cost)) return; var row = m.querySelector('.shit[data-i="' + it.id + '"]'); var bt = row && row.querySelector('button'); if (bt && !bt.disabled) bt.innerHTML = '<s>\u00a5' + it.base + '</s> \u00a5' + it.cost; }); } } } catch (e1) { ev('world:nt:err:shop:' + (e1 && e1.message)); }
+    return r; }; }
+
+  /* ---- the sprites ---- */
+  NT.IN = { k: null, keeper: null, cust: [], tries: 0 };
+  function mk(tag, cls) { var e = document.createElement(tag); e.className = cls; return e; }
+  function dressIn(s, stare) { if (!s || !s.el || immune(s)) return false;
+    s.ntw = 1; s.ntIn = 1; s.el.classList.add('ntw'); s.el.dataset.nt = '1';
+    if (!s.el.querySelector('.ntpool')) { s.el.appendChild(mk('i', 'ntpool')); s.el.appendChild(mk('i', 'nteye')); s.el.insertBefore(mk('i', 'ntaura'), s.el.firstChild); }
+    var e = s.el.querySelector('.nteye'); if (e) e.style.top = (NT.EYE || 14.5) + '%'; s.el.classList.toggle('nton', !!stare); return true; }
+  function findWho(id) { var r = null; (W.ints || []).forEach(function (s) { if (!r && alive(s) && s.el && (s.el.dataset.who === id || s.el.dataset.npc === id)) r = s; }); return r; }
+  function inClear(kill2) { var I = NT.IN; if (I.keeper) undress(I.keeper); I.cust.forEach(function (s) { if (!alive(s)) return; if (s.ntAdded) { if (kill2) kill(s); else undress(s); } else undress(s); }); NT.IN = { k: null, keeper: null, cust: [], tries: 0 }; }
+  function inBuild(k) { var d = SHOPS_IN[k], I = NT.IN; if (!d) return;
+    var kp = findWho(d.keeper); if (!kp) { I.tries++; return; }
+    I.k = k; I.keeper = kp; dressIn(kp, true); I.cust = I.cust || [];
+    (d.turn || []).forEach(function (id) { var s = findWho(id); if (s && !immune(s) && I.cust.indexOf(s) < 0 && dressIn(s, false)) { s.ntCust = 1; I.cust.push(s); } });
+    var have = I.cust.length;
+    (d.cust || []).forEach(function (c, i) { if (have >= 2 || immune({ el: { dataset: { who: c.who } } })) return; if (I.cust.some(function (s) { return s.ntSlot === i; })) return;
+      var s = c2Npc(c.who, c.x, c.y, wallFa(c.wall)); if (!s) return; s.el.dataset.npc = c.who; s.ntAdded = 1; s.ntCust = 1; s.ntSlot = i; s.el.classList.add('ntnpc'); dress(s, { wall: c.wall }); s.ntIn = 1; I.cust.push(s); have++; });
+    ev('world:nt:in:built:' + k + ':' + I.cust.length); }
+  function inTick() { var k = room(), d = SHOPS_IN[k], I = NT.IN;
+    if (k !== NT.inLast) { NT.inLast = k; if (k) delete NT.fail[k]; if (I.k && I.k !== k) { inClear(false); I = NT.IN; } I.tries = 0; }
+    if (!d || !crewOn(k)) { if (I.k) inClear(true); return; }
+    try { wrapS2M(); } catch (e) {}
+    if (I.k !== k || !alive(I.keeper)) { if (I.k) { inClear(false); I = NT.IN; } if (I.tries < 40) inBuild(k); return; }
+    /* re-dress anything the room redraw reset */
+    if (!I.keeper.el.classList.contains('ntw')) dressIn(I.keeper, true);
+    inProx(I); }
+  /* walk-up, indoor scale (Erik t1370u): one customer peels off the wall, turns, purple eyes, mutters, back to the wall. Once per customer per visit; no Punk, no fight */
+  function inProx(I) { if (!W.ryo || busy() || NT.inRx) return; var cr = crew(); if (!cr) return;
+    I.cust.forEach(function (s) { if (NT.inRx || !alive(s) || !s.ntAdded || s.ntBusy || s.ntRx === W.inside) return; if (Math.hypot(W.ryo.x - s.x, W.ryo.y - s.y) > 120) return;
+      s.ntRx = W.inside; s.ntBusy = 1; NT.inRx = s; var st = ES(); st.cr = (st.cr | 0) + 1; var line = cr.mutter[((st.cr | 0) + hash(s.el.dataset.npc || '')) % cr.mutter.length];
+      ev('world:nt:in:react'); spin(s, function () { eyes(s, 1); say(s, line, 1700); try { AU.play('alert', { gain: 0.25 }); } catch (e) {}
+        later(1800, function () { backToWall(s); NT.inRx = null; ev('world:nt:in:react:done'); }); }); }); }
+  NT.inProx = function () { inProx(NT.IN); };
+  NT.inTick = inTick;
+  /* freeAll covers interiors: everything undressed, the added customers leave */
+  if (typeof NT.freeAll === 'function') { var fa0 = NT.freeAll; NT.freeAll = function () { var n = fa0.apply(this, arguments); try { var I = NT.IN; n += (I.keeper ? 1 : 0) + I.cust.length; inClear(true); } catch (e) {} return n; }; }
+
+  /* ---- the call and the answer ---- */
+  function faceKeeper(k) { try { var s = NT.IN.keeper; if (alive(s) && W.ryo) c2Face(s, W.ryo.x, W.ryo.y); } catch (e) {} }
+  function greet(k, a, proceed) { var d = SHOPS_IN[k], cr = crew(), kp = d.keeper; if (!cr) { proceed(); return; }
+    W.dlg = true; W.path = []; try { stickEnd(); } catch (e) {} faceKeeper(k); try { hush(); } catch (e1) {}
+    if (passed(k)) { ev('world:nt:in:again:' + k); talk([[kp, pickN(cr.again, k)]], proceed); return; }
+    if (NT.fail[k] && NT.fail[k] === W.inside) { ev('world:nt:in:failagain:' + k); talk([[kp, pickN(cr.failAgain, k)]], proceed); return; }
+    var call = pickN(cr.calls, k), wr = cr.wrong.slice().sort(function (x, y) { return hash(k + x) - hash(k + y); }).slice(0, 2), opts = [cr.right].concat(wr).sort(function (x, y) { return hash(k + 'q' + x) - hash(k + 'q' + y); });
+    var head = ptFace(kp, esc2(d.who), (typeof IMG !== 'undefined' && typeof PT !== 'undefined' && PT[kp]) ? IMG[PT[kp]] : '') + '<div class="tw"><p class="ntqs">' + esc2(pickN(cr.stare, k)) + '</p><p class="q ntq">\u201c' + esc2(call) + '\u201d</p></div>';
+    ev('world:nt:in:ask:' + k);
+    var rows = opts.map(function (t) { return [t, function () { later(30, function () { answer(k, t === cr.right, proceed); }); }, t === cr.right ? '' : '']; });
+    dialog(head, rows); try { var dd = document.getElementById('wdlg'); if (dd) { dd.classList.add('scene'); ptLift(dd); } } catch (e2) {}
+    NT.asking = k; }
+  function answer(k, right, proceed) { var cr = crew(), d = SHOPS_IN[k], st = ES(), firstEver = !st.cb; NT.asking = null; W.dlg = false;
+    var L; if (right) { pmap()[k] = 1; save(); L = [[d.keeper, pickN(cr.pass, k)]]; ev('world:nt:in:pass:' + k); }
+    else { NT.fail[k] = W.inside; L = [[d.keeper, pickN(cr.fail, k)]]; ev('world:nt:in:fail:' + k); }
+    if (firstEver) { st.cb = 1; save(); L.push([cr.aside[0], cr.aside[1], { mood: 'neutral' }]); }
+    talk(L, proceed); }
+  if (typeof c2ActC === 'function') { var ca0 = c2ActC; c2ActC = function (k, a) {
+    try { if (!NT.bypass) { var d = SHOPS_IN[k]; if (d && d.act === a && crewOn(k) && !W.dlg && !W.busy) { try { wrapS2M(); } catch (e) {}
+        greet(k, a, function () { NT.bypass = 1; try { c2Act(a); } catch (e2) { ev('world:nt:err:proceed:' + (e2 && e2.message)); } NT.bypass = 0; }); return true; } } } catch (e) { ev('world:nt:err:act:' + (e && e.message)); }
+    return ca0.apply(this, arguments); }; }
+  /* a tap on a turned customer */
+  var CMIND = '<p class="dim">They peel off the wall, slowly. The glow on them is faint, steady, wrong.</p>';
+  function mindIn(s) { if (W.dlg || W.busy || !alive(s)) return; var cr = crew(); if (!cr) return; var st = ES(); st.cm = (st.cm | 0) + 1; save();
+    try { c2Face(W.ryo, s.x, s.y); } catch (e) {} ev('world:nt:in:mind'); s.ntBusy = 1;
+    spin(s, function () { eyes(s, 1); talk([['', CMIND], [s.el.dataset.npc || s.el.dataset.who, cr.cust[((st.cm | 0) + hash(s.el.dataset.npc || '')) % cr.cust.length]]], function () { backToWall(s); }); }); }
+  if (typeof c2TagsX === 'function') { var tx1 = c2TagsX; c2TagsX = function (out) { var r = tx1.apply(this, arguments); try { var k = room(), I = NT.IN; if (k && I.k === k && crewOn(k)) I.cust.forEach(function (s, i) { if (!alive(s) || !s.ntCust || s.ntBusy || !W.ryo || Math.hypot(W.ryo.x - s.x, W.ryo.y - s.y) > 150) return;
+      out.push({ key: 'c2_' + k + ':nti:' + i, lab: 'Talk', x: s.x, y: s.y - hgt(s) - 8, below: false, ax: s.x, ay: s.y + 40, R: 90, fn: function () { mindIn(s); } }); }); } catch (e) { ev('world:nt:err:tagsin:' + (e && e.message)); } return r; }; }
+  if (typeof c2Frame === 'function') { var fr1 = c2Frame, accI = 0; c2Frame = function (dt) { fr1.apply(this, arguments);
+    try { var k = room(); if (k !== NT.inLast) { accI = 1; } accI += dt || 0.016; if (accI < 0.25) return; accI = 0; inTick(); } catch (eI) { if (!NT.ferrI) { NT.ferrI = String(eI && eI.message); ev('world:nt:err:frameIn:' + (eI && eI.message)); } } }; }
   ev('world:nt:ready');
   } catch (eAll) { try { ev('world:nt:err:init:' + (eAll && eAll.message)); } catch (e2) {} }
 })();
