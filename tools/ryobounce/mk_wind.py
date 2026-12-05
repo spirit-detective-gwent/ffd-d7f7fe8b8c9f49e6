@@ -110,7 +110,7 @@ def W10():  # crackling wind storm: gusty storm bed full of static crackle, flas
 
 # --- energy tiers (Erik t1375u / t1376u): builds of the chosen W2 'whooshing roar' (same pink-noise roar, whoosh pass and gust puffs), sized to the hops.
 #     Hops land every 0.15 s from 0.20 s; each sound peaks on the last landing. SMALL (<10) = 2 hops, peak 0.35 s; MEDIUM (10-19) = 3 hops, peak 0.50 s,
-#     a first swell then a second louder one; LARGE (20+) = 4 hops, peak 0.65 s, a long roar with low-end weight, then a thunder-crackle tail.
+#     a first swell then a second louder one; LARGE (20+) = 4 hops, peak 0.65 s, a long roar with low-end weight and a fire blaze on the peak (t1381u; was a thunder-crackle tail).
 def W2_S():
     d = 0.62; b = np.zeros(int(SR * d)); t = T(d)
     env = np.where(t < 0.36, (np.clip(t, 0, 0.36) / 0.36) ** 1.5, np.exp(-(t - 0.36) / 0.1))
@@ -125,15 +125,27 @@ def W2_M():
     place(b, gust(0.36, 500, 2800, 1.3, 203, 1.2, 0.17, 0.08) * 1.1, 0.35)
     for i, l in enumerate([0.2, 0.35]): place(b, puff(204 + i, 700 * (1 + 0.2 * i), 0.1, 0.6 * (0.8 + 0.25 * i)), l - 0.03)
     return master(b, 2.3)
-def W2_L():
-    d = 1.15; b = np.zeros(int(SR * d)); t = T(d)
-    env = np.where(t < 0.66, (np.clip(t, 0, 0.66) / 0.66) ** 1.4, np.exp(-(t - 0.66) / 0.2))
+def blaze(d, s):
+    """fire blaze (Erik t1381u): a whoomph (low noise burst, cutoff opening, slight drop), a roaring flame rush (band noise with random licking flutter),
+    a soft crackle of burning (sparse low-amplitude pops, band-limited to 4 kHz); no harsh highs, smooth exponential fade."""
+    t = T(d); r = R(s)
+    wh = svf(brown(len(t), s + 1) + 0.3 * r.standard_normal(len(t)), 120 + 900 * np.exp(-t * 9) * (1 - np.exp(-t * 80)), 1.1, 'lp') * (1 - np.exp(-t * 90)) * np.exp(-t * 7) * 1.6
+    lick = jitter(len(t), s + 2, 14, 0.45) * jitter(len(t), s + 3, 5, 0.25)
+    rush = svf(pink(len(t), s + 4), 380 + 520 * np.exp(-t * 2.5) * lick, 0.8, 'bp') * (1 - np.exp(-t * 25)) * np.exp(-t * 2.6) * lick * 1.5
+    body = lp(pink(len(t), s + 5), 1400) * (1 - np.exp(-t * 20)) * np.exp(-t * 3.2) * lick * 0.6
+    cr = lp(crackle(d, 60, 25, s + 6, (900, 4000)), 4500) * np.exp(-t * 2.2) * 0.35
+    return wh + rush + body + cr
+def W2_L():  # LARGE: the long W2 roar with low-end weight through 4 hops, a FIRE BLAZE bursting on the 4th landing (peak 0.65 s), smooth fade (Erik t1381u)
+    d = 1.4; b = np.zeros(int(SR * d)); t = T(d)
+    env = np.where(t < 0.66, (np.clip(t, 0, 0.66) / 0.66) ** 1.4, np.exp(-(t - 0.66) / 0.18))
     roar = svf(pink(len(t), 201), 260 + 1500 * ramp(t, 0, 0.66, 1.3), 0.9, 'lp') * env * jitter(len(t), 202, 7, 0.3)
     low = lp(brown(len(t), 206), 170) * 2.2 * env * jitter(len(t), 207, 9, 0.35)
     b += roar * 1.25 + low * 0.7; place(b, gust(0.3, 500, 2200, 1.3, 205, 1.2, 0.14, 0.07) * 0.55, 0.2); place(b, gust(0.4, 500, 3200, 1.3, 203, 1.2, 0.18, 0.1) * 1.2, 0.49)
     for i, l in enumerate([0.2, 0.35, 0.5]): place(b, puff(204 + i, 700 * (1 + 0.15 * i), 0.1, 0.6 * (0.8 + 0.15 * i)), l - 0.03)
-    place(b, thunder(0.48, 208) * 1.1, 0.65); place(b, crackle(0.4, 1500, 60, 209, (1800, 10000)) * 1.2, 0.66)
-    return master(b, 2.4)
+    place(b, blaze(0.75, 210) * 1.15, 0.635)
+    b = lp(b, 9000, 4); x = hp(b, 45); x = x / (np.max(np.abs(x)) + 1e-9); x = np.tanh(x * 1.6) / np.tanh(1.6)  # gentle saturation, no hard clip
+    n = int(0.004 * SR); x[:n] *= np.linspace(0, 1, n); n = int(0.25 * SR); x[-n:] *= 0.5 * (1 + np.cos(np.linspace(0, np.pi, n)))  # 250 ms cosine fade tail
+    return x / np.max(np.abs(x)) * 10 ** (-1.6 / 20)  # -1.6 dBFS before mp3 (decoded peak stays under -1 dBFS)
 def tiers(out):
     os.makedirs(out, exist_ok=True)
     for name, fn in (('egy_W2_s', W2_S), ('egy_W2_m', W2_M), ('egy_W2_l', W2_L)):

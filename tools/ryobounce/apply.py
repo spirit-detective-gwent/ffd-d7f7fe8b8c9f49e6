@@ -17,7 +17,7 @@ def sub(old, new, tag):
 def b64(f): return base64.b64encode(open(os.path.join(HERE, 'sounds', 'v2', f), 'rb').read()).decode()
 snd = "S.ryo_egy1 = 'data:audio/mpeg;base64,%s'; S.ryo_egy2 = 'data:audio/mpeg;base64,%s'; S.ryo_egy3 = 'data:audio/mpeg;base64,%s'; " % (b64('egy_W2_s.mp3'), b64('egy_W2_m.mp3'), b64('egy_W2_l.mp3'))
 snd += ("/* energy tiers by the merged total of one play (Erik t1376u): SMALL <10 = 2 quick hops + a short W2 whoosh; MEDIUM 10-19 = 3 hops + W2 with a second swell, brighter aura; "
-        "LARGE 20+ = 4 hops (< 1 s) + the long W2 roar with a thunder-crackle tail, the aura flares on the peak. Hops land every 150 ms from 200 ms; the sound peaks and the "
+        "LARGE 20+ = 4 hops (< 1 s) + the long W2 roar with a fire blaze on the peak (t1381u), the aura flares on the peak. Hops land every 150 ms from 200 ms; the sound peaks and the "
         "count-up lands on the last landing (peak ms). */ "
         "root.RYO_EGY = { at: function (n) { var t = n >= 20 ? 3 : n >= 10 ? 2 : 1, h = t + 1; return { tier: t, hops: h, peak: 50 + 150 * h, dur: 270 + 150 * h, snd: 'ryo_egy' + t, gain: [0, 0.9, 0.95, 1][t] }; } }; ")
 blk = ';/*RYOBOUNCE_SND_BEGIN*/ (function (root) { var A = root.ASSETS || (root.ASSETS = {}), S = A.snd || (A.snd = {}); ' + snd + '})(typeof window !== \'undefined\' ? window : this); /*RYOBOUNCE_SND_END*/'
@@ -33,7 +33,7 @@ HOP = r"""
   /*RYOBOUNCE_BEGIN*/ /* Ryo's ENERGY card play (Erik t1366u-t1368u): light boxer hops on his toes. Tight guard, fists by the chin; each hop: knees soften,
      the feet barely leave the floor (about 5 cm of rig), the hands pump a little down and up; a shoulder roll on the last hop, then he eases back into the field stance.
      Rides the stand's render loop (no timers, nothing runs outside the play). One play per merged Energy stack; the merged total sets the tier (RYO_EGY.at, Erik t1375u):
-     small / medium / large = 2 / 3 / 4 hops, a short W2 whoosh / W2 + 2nd swell / the long W2 roar + thunder-crackle tail; medium = brighter aura, large = aura flare on the peak. Beat 0 = the first hop. */
+     small / medium / large = 2 / 3 / 4 hops, a short W2 whoosh / W2 + 2nd swell / the long W2 roar + fire blaze; medium = brighter aura, large = aura flare on the peak. Beat 0 = the first hop. */
   var HOPL = 0, HOP_T0 = 50, HOP_P = 150, HOP_N = 3, HOP_H = 0.046, HOP_D = 0.026, HOP_DUR = 720, HOPT = { tier: 2, hops: 3, peak: 500, dur: 720, snd: 'ryo_egy2', gain: 0.95 };
   var HOP_B = pose(GUARD, { cr: 0.2, rx: 0.02, yh: 0.3, yc: 0.4, ln: 0.2, hy: -0.18, hp: 0.16, fl: [-0.1, 1.4, 0.27], fr: [0.08, 1.38, 0.25], pl: [-0.7, -0.75, 0.15], pr: [0.7, -0.75, 0.15] });
   function hopPose(p, u) { var N = (CRK && CRK.hops) || HOP_N, DUR = (CRK && CRK.dur) || HOP_DUR, k = (u - HOP_T0) / HOP_P, inH = k >= 0 && k < N, kk = inH ? k - Math.floor(k) : 0, sn = inH ? Math.sin(Math.PI * kk) : 0, v = HOP_H * sn - HOP_D * (1 - sn), pump = inH ? -0.07 * Math.sin(2 * Math.PI * kk) : 0, q = pose(HOP_B, {});
@@ -80,7 +80,7 @@ sub("function p2ChargePlay(e, fx) { /* sun3-chgfx p2CardPlay: Aoi's Energy card 
 sub("function gainSum(list) {",
     "/*RYOBOUNCE*/ function ryoEgyCount(n, peak) { var f = document.querySelectorAll('.float.spr'), fl = f.length && f[f.length - 1].textContent === '+' + n + ' SPIRIT' ? f[f.length - 1] : null, sv = sideEl(0) && sideEl(0).querySelector('.spirit .spv'), v0 = ST.view && ST.view[0] ? ST.view[0].spirit | 0 : 0, t0 = performance.now();\n"
     "  function tgt() { return ST.view && ST.view[0] ? ST.view[0].spirit | 0 : v0; } if (fl) fl.style.animationDuration = ((peak + 750) / 1000) + 's';\n"
-    "  function put(u) { var e2 = u >= 1 ? 1 : 1 - Math.pow(1 - u, 2), k = u >= 1 ? n : Math.max(1, Math.round(n * e2)); if (fl) fl.textContent = '+' + k + ' SPIRIT'; var T2 = tgt(); if (sv && T2 > v0) sv.textContent = u >= 1 ? T2 : v0 + Math.round((T2 - v0) * e2); }\n"
+    "  function put(u) { var e2 = u >= 1 ? 1 : 1 - Math.pow(1 - u, 2), k = u >= 1 ? n : Math.max(1, Math.round(n * e2)); if (fl) fl.textContent = '+' + k + ' SPIRIT'; var T2 = tgt(); if (sv) sv.textContent = u >= 1 || T2 <= v0 ? T2 : v0 + Math.round((T2 - v0) * e2); } /* the meter always ends on the real Spirit */\n"
     "  if (ST.ff || !n) { put(1); return; } put(0); (function step() { var u = (performance.now() - t0) / peak; if (u >= 1 || ST.ff) { put(1); ev('ryo:egy:land:' + n + ':' + (fl ? fl.textContent : '') + ':spv=' + (sv ? sv.textContent : '') + ':view=' + tgt() + ':ms=' + Math.round(performance.now() - t0)); return; } put(u); requestAnimationFrame(step); })(); }\n"
     "function gainSum(list) {", 'function ryoEgyCount(n, peak)')
 sub("else if (card.t === 'charge') AU.play('pl_chg_' + vk);",
