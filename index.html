@@ -62969,7 +62969,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     if (sealed()) line = CALM[k] || 'Long night.';
     try { if (typeof c2Face === 'function') c2Face(W.ryo, s.x, s.y); } catch (e) {}
     talk([['c2_boso', line]]); }
-  function crewTick() { if (M.hold || WF || busy() || !W.ryo || !CREW.length) return; var r = W.ryo, sf = S().f, k = room();
+  function crewTick() { if (WF || busy() || !W.ryo || !CREW.length) return; var r = W.ryo, sf = S().f, k = room();
     var gs = CREW.filter(function (s) { return s.mdFight && !s.gone && !sf[s.mdKey]; }); if (!gs.length) return;
     if (!gs.some(function (s) { return Math.hypot(s.x - r.x, s.y - r.y) < 230; })) return;
     gs = gs.slice(0, 3); WF = 1; W.cut = true; W.path = []; r.v = 0; try { stickEnd(); } catch (e) {}
