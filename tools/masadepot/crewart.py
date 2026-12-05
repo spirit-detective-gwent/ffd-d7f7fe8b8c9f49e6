@@ -179,12 +179,12 @@ def p_can(f, look):
 def p_cards(f, look):
     """both players in one cell: left = D (orange), right = R (purple); head tilts toward the table; one plays a card per frame"""
     return None
-def cards_cell(f):
+def cards_cell(f, looks=('D', 'R')):
     im = Image.new('RGBA', (CW * S, CH * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     # shared upturned table crate in the middle
     rect(d, 84, 206, 40, 52, (160, 120, 74)); d.rectangle([80 * S, 200 * S, 128 * S, 208 * S], fill=(206, 164, 108)); d.rectangle([76 * S, 200 * S, 132 * S, 201 * S], fill=INK)
     d.line(P([(84, 226), (124, 226)]), fill=(112, 80, 46), width=int(1.4 * S))
-    for (lk, cx, tilt, side) in (('D', 54, -7, 1), ('R', 154, 7, -1)):
+    for (lk, cx, tilt, side) in ((looks[0], 54, -7, 1), (looks[1], 154, 7, -1)):
         L = LOOK[lk]; J = SEATED(0, 0, cx); J['htilt'] = tilt; J['head'] = (cx + side * 3, 128)
         play = (f == 0 and lk == 'D') or (f == 2 and lk == 'R')
         # the playing hand reaches the table, the other holds a fan of cards at the chest
@@ -207,7 +207,7 @@ def build(look):
     sheet = Image.new('RGBA', (CW * 4, CH * len(ROWS)), (0, 0, 0, 0))
     for r, fn in enumerate(ROWS):
         for f in range(4):
-            if fn is None: cell = cards_cell(f)
+            if fn is None: cell = cards_cell(f, ('D', 'R') if look == 'D' else ('R', 'R'))
             else:
                 J = fn(f, look); cell = figure(LOOK[look], look, J)
                 if fn is p_lean: cell = cell.rotate(-6, resample=Image.BICUBIC, center=(104 * S, 258 * S))

@@ -105,12 +105,19 @@
     if (!first && it.ins.again) L = [['', it.ins.again]];
     if (L.length) later(260, function () { talk(L); }); }
 
-  /* ---------- crew: posts that fight (max 3), off-duty men that talk ---------- */
+  /* ---------- crew: living posts (max 3 per fight group), off-duty men that talk ----------
+   * Every man is doing something natural for a freight depot, painted on the mdc_D / mdc_R pose sheets (tools/masadepot/crewart.py,
+   * full-body, 4-frame cel loops on the game's existing CEL_RAF; nothing new runs on its own). Posts that fight pause the loop and
+   * turn to Ryo when they spot him; after the seal the same men stand calm, still at it. At most 2 men per room after the seal. */
+  var ROW = { sweep: 0, carry: 1, bento: 2, lean: 3, drive: 4, cards: 5, can: 6 };
+  var MSX = { sweep: 300, carry: 520, bento: 560, lean: 640, drive: 560, cards: 640, can: 600 };
+  try { if (typeof IMG !== 'undefined' && typeof wUrl === 'function') { ['D', 'R'].forEach(function (L) { IMG['mdc_' + L] = wUrl('mdc_' + L); if (typeof SHC === 'object') SHC['mdc_' + L] = 4; if (typeof SHR === 'object') SHR['mdc_' + L] = 7; }); } } catch (eS) {}
+  /* fighting posts [x, y, pose, (hop x, hop y)]; every fight group stays a pair (no balance change) */
   var POST = {
-    dbay: [[600, 600], [690, 630]],
-    dcrate: [[740, 630], [870, 640]], /* a pair (the HP curve's trio rows pile three attackers on Ryo; balance pass) */
-    dtun: [[620, 720], [930, 700]],
-    dant: [[720, 690], [880, 690]] /* two, not three: the shutter fight right after is Masa + two */
+    dbay: [[1068, 716, 'drive', 940, 800], [520, 700, 'carry']],
+    dcrate: [[700, 640, 'cards'], [820, 640, 'cards']], /* one card-game sprite, two men (both are in the fight) */
+    dtun: [[620, 720, 'lean'], [930, 700, 'bento']],
+    dant: [[720, 690, 'carry'], [880, 690, 'can']]
   };
   var BARK = {
     dbay: [['c2_boso', 'Bay\u2019s closed. Masa\u2019s orders.'], ['ryo', 'Masa can tell us himself.']],
@@ -118,54 +125,81 @@
     dtun: [['c2_boso', 'Nobody walks the spur at night. Nobody comes back up it either.'], ['ryo', 'Then we\u2019ll be the first.']],
     dant: [['c2_boso', 'Last door before the lift. You don\u2019t get past us two.'], ['ryo', 'Watch us.']]
   };
-  var OFF = { /* off-duty, never fight: [x, y, act row or -1 for idle, line] */
-    dbreak: [[540, 860, 3, 'Off the clock, kid. I don\u2019t get paid to fight in here.'], [880, 640, -1, 'Kettle\u2019s for the night shift. You\u2019re not the night shift.']],
-    dbike: [[560, 760, 0, 'Touch the bike and I touch you. Otherwise, I never saw you.']]
+  /* after the seal: the same men, calm, one line each (index = post order) */
+  var CALMP = {
+    dbay: ['Honk if you want. Everybody does. First time nobody yells about it.', 'Loading is just loading now. Funny how that works.'],
+    dcrate: [['c2_boso', 'Your deal. ...Wait, whose turn was it?'], ['c2_boso', 'Two of hearts. Again. I\u2019ve been losing this hand for a year.']],
+    dtun: ['The spur\u2019s quiet now. I keep listening for it anyway.', 'Egg\u2019s still good. I forgot how good an egg is.'],
+    dant: ['I don\u2019t even remember signing up for this. I came for a forklift ticket.', 'Cold can. Warm night. Don\u2019t tell Masa. ...Actually, tell him.']
   };
-  var CALM = { /* after the seal */
-    dbay: 'Masa said take it easy tonight. First time in a year.',
-    dcrate: 'Feels like waking up. A year of night shifts and I can\u2019t tell you one of them.',
-    dtun: 'The spur\u2019s quiet now. I keep listening for it anyway.',
-    dant: 'I don\u2019t even remember signing up for this. I came for a forklift ticket.',
-    dbreak: 'You two. ...Thanks, I guess. Kettle\u2019s on.',
-    dbike: 'Polished the chrome for nobody. Felt good.'
+  /* off-duty men (never fight): [x, y, look, pose, line before, line after]; pose 'phone' / 'arms' use the existing hand-drawn act sheets */
+  var OFF = {
+    dyard: [[520, 718, 'D', 'lean', 'Masa says the freight doesn\u2019t care who\u2019s tired. I drink tea and agree.', 'Tea\u2019s better when nobody\u2019s counting crates. Sit if you want.'],
+            [900, 800, 'D', 'sweep', 'Sweep, sweep. Masa checks the corners with a flashlight.', 'Swept the same spot twice. Couldn\u2019t remember why I was in a hurry.']],
+    dclock: [[600, 900, 'D', 'bento', 'Lunch is thirty minutes. Masa times it. Don\u2019t talk, it\u2019s the good egg.', 'Egg\u2019s still good. Tastes better now, weirdly.'],
+             [1100, 880, 'R', 'phone', 'Yeah, yeah, the shipment\u2019s on the dock. ...No, mom, I\u2019m at work!', 'Calling my mom. First time in a year. She cried. Good cry.']],
+    dcold: [[700, 740, 'D', 'carry', 'Frozen crates, frozen fingers. Don\u2019t touch the blue ones. Masa counts them.', 'The blue crates were just fish. A year, and I thought they were something else.']],
+    dcage: [[760, 830, 'R', 'sweep', 'The cage is off limits. I sweep around it and don\u2019t ask.', 'It\u2019s just a cage. I don\u2019t know why I was scared of it.'],
+            [1050, 840, 'D', 'can', 'Vending machine\u2019s got cold coffee. Masa pays for it. Only that.', 'Cold coffee\u2019s still good. Heh.']],
+    dbike: [[560, 760, 'R', 'phone', 'Touch the bike and I touch you. Otherwise, I never saw you.', 'Polished the chrome for nobody. Felt good.'],
+            [900, 840, 'D', 'lean', 'Chrome costs money. I polish it. Don\u2019t breathe on it.', 'Kettle\u2019s on. ...Thanks, I guess.']],
+    dloft: [[560, 870, 'R', 'bento', 'The loft\u2019s for logistics. Eating is logistics.', 'The loft\u2019s quiet. I put my feet up and nobody yelled.']],
+    dbreak: [[730, 880, 'P', 'cards', [['c2_bosoD', 'Kettle\u2019s for the night shift.'], ['c2_boso', 'You\u2019re not the night shift.']], [['c2_bosoD', 'Kettle\u2019s on. ...Thanks, I guess.'], ['c2_boso', 'Your deal, Taki.']]]],
+    dman: [[980, 840, 'R', 'sweep', 'Manifest room. Paper only. Don\u2019t sneeze, I just swept.', 'Swept ash out of a safe drawer. Don\u2019t know whose it was.'],
+           [350, 930, 'D', 'can', 'Cold tea. Masa signs off on every shipment himself. Every night.', 'Haven\u2019t seen him sign anything since. Looks lighter, though.']]
   };
   var CREW = [], WF = 0;
   function cKey(k, i) { return 'md_' + k + '_' + i; }
-  function postNpc(k, i, x, y) { var s = c2Npc('c2_boso', x, y, Math.PI / 2); s.el.classList.add('s2', 'mdcrew'); s.s2id = 'c2_boso'; s.mdK = k; s.mdI = i; s.mdKey = cKey(k, i); s.el.dataset.npc = 'c2_boso'; return s; }
+  function lifeLoop(s) { if (!s || !s.mdPose || typeof celLoop !== 'function') return; var P = s.mdPose;
+    try { if (P === 'phone') celLoop(s, 'c2x_act_boso', 0, { ms: 380 }); else if (P === 'arms') celLoop(s, 'c2x_act_boso', 3, { ms: 420 });
+      else celLoop(s, 'mdc_' + (s.mdLook === 'D' ? 'D' : 'R'), ROW[P], { ms: MSX[P] || 500 }); } catch (eL) {} }
+  function lifeStop(s) { try { if (typeof celLoopOff === 'function') celLoopOff(s); } catch (e) {} }
+  function mkNpc(id, x, y) { var s = c2Npc(id, x, y, Math.PI / 2); s.el.classList.add('s2', 'mdcrew'); s.s2id = id; s.el.dataset.npc = id; return s; }
+  function postNpc(k, i, x, y, look) { var s = mkNpc(look === 'D' ? 'c2_bosoD' : 'c2_boso', x, y); s.mdK = k; s.mdI = i; s.mdKey = cKey(k, i); s.mdLook = look || 'R'; return s; }
   function crewPop() { CREW.forEach(function (s) { if (s && s.el && s.el.parentNode) s.el.remove(); }); CREW = []; WF = 0;
-    var k = room(); if (!on() || KEYS.indexOf(k) < 0) return; var sf = S().f, sl = sealed();
-    (POST[k] || []).forEach(function (p, i) { var key = cKey(k, i); if (sf[key] && !sl) return; var s = postNpc(k, i, p[0], p[1]); s.mdFight = !sl && !sf[key]; if (!s.mdFight) s.mdCalm = 1; CREW.push(s); });
-    (OFF[k] || []).forEach(function (o, i) { var s = postNpc(k, 'o' + i, o[0], o[1]); s.mdOff = o[3]; s.mdFight = 0; if (o[2] >= 0 && typeof celLoop === 'function') { try { celLoop(s, 'c2x_act_boso', o[2], { ms: 340 }); } catch (eL) {} } CREW.push(s); });
+    var k = room(); if (!on() || KEYS.indexOf(k) < 0) return; var sf = S().f, sl = sealed(), P = POST[k] || [];
+    P.forEach(function (p, i) { var key = cKey(k, i); if (sf[key] && !sl) return; var pair = p[2] === 'cards';
+      if (pair && i === 1) return; /* the card game is one sprite for posts 0 and 1 */
+      if (pair && (sf[cKey(k, 1)] && !sl)) return;
+      var s = postNpc(k, i, pair ? Math.round((p[0] + P[1][0]) / 2) : p[0], p[1], 'R'); s.mdPose = p[2]; s.mdHome = [s.x, s.y]; s.mdHop = p[3] ? [p[3], p[4]] : null; s.mdPair = pair; s.mdKeys = pair ? [key, cKey(k, 1)] : [key];
+      s.mdFight = !sl; if (sl) s.mdCalm = 1; if (pair) s.mdLines = CALMP[k]; else s.mdLine = (CALMP[k] || [])[i]; CREW.push(s); lifeLoop(s); });
+    (OFF[k] || []).forEach(function (o, i) { var look = o[2] === 'P' ? 'D' : o[2]; var s = postNpc(k, 'o' + i, o[0], o[1], look); s.mdPose = o[3]; s.mdOff = sl ? o[5] : o[4]; s.mdPair = o[2] === 'P'; s.mdFight = 0; s.mdKeys = [];
+      if (s.mdPair) s.mdPoseSheet = 'D'; CREW.push(s); lifeLoop(s); });
     crewSpots(k); ev('world:mdep:crew:' + k + ':' + CREW.length); }
   M.crewPop = crewPop; M.crew = function () { return CREW; };
   function crewSpots(k) { var D = INT[C2R[k]]; if (!D) return; D.spots = D.spots.filter(function (s) { return !/^md_c_/.test(s.id); });
-    CREW.forEach(function (s, j) { if (s.mdFight) return; D.spots.push({ id: 'md_c_' + j, r: [s.x - 40, s.y - 150, s.x + 40, s.y + 10], at: [s.x, Math.min(1030, s.y + 56)], face: 3, lab: 'Talk' }); });
+    CREW.forEach(function (s, j) { if (s.mdFight) return; var w = s.mdPair ? 80 : 40; D.spots.push({ id: 'md_c_' + j, r: [s.x - w, s.y - 150, s.x + w, s.y + 10], at: [s.x, Math.min(1030, s.y + 56)], face: 3, lab: 'Talk' }); });
     try { if (typeof tagsBuild === 'function') tagsBuild(); } catch (eT) {} }
-  function crewTalk(j) { var s = CREW[j]; if (!s) return; var k = room(), line = s.mdOff || 'Masa\u2019s waiting at the shutter. Go on.';
-    if (sealed()) line = CALM[k] || 'Long night.';
+  function crewTalk(j) { var s = CREW[j]; if (!s) return; var k = room(), sl = sealed(), L;
+    if (s.mdPair) L = s.mdLines || (Array.isArray(s.mdOff) ? s.mdOff : [['c2_boso', 'Not now.']]);
+    else if (s.mdOff) L = [[s.mdLook === 'D' ? 'c2_bosoD' : 'c2_boso', s.mdOff]];
+    else L = [['c2_boso', (sl && s.mdLine) || (sl ? (CALMP[k] && CALMP[k][s.mdI]) : '') || (sl ? 'Long night.' : 'Masa\u2019s waiting at the shutter. Go on.')]];
     try { if (typeof c2Face === 'function') c2Face(W.ryo, s.x, s.y); } catch (e) {}
-    talk([['c2_boso', line]]); }
+    talk(L); }
+  function resume() { CREW.forEach(function (s) { if (!s || !s.el || !s.el.parentNode || s.gone) return; if (s.mdHome && (s.x !== s.mdHome[0] || s.y !== s.mdHome[1])) { s.x = s.mdHome[0]; s.y = s.mdHome[1]; try { place(s, 0); } catch (e) {} } lifeLoop(s); }); }
   function crewTick() { if (WF || busy() || !W.ryo || !CREW.length) return; var r = W.ryo, sf = S().f, k = room();
-    var gs = CREW.filter(function (s) { return s.mdFight && !s.gone && !sf[s.mdKey]; }); if (!gs.length) return;
+    var gs = CREW.filter(function (s) { return s.mdFight && !s.gone && s.mdKeys.some(function (q) { return !sf[q]; }); }); if (!gs.length) return;
     if (!gs.some(function (s) { return Math.hypot(s.x - r.x, s.y - r.y) < 230; })) return;
-    gs = gs.slice(0, 3); WF = 1; W.cut = true; W.path = []; r.v = 0; try { stickEnd(); } catch (e) {}
-    gs.forEach(function (s) { try { s.fa = Math.atan2(r.y - s.y, r.x - s.x); waddle(s, 0, s.fa); } catch (e) {} });
-    snd('alert', 0.4); ev('world:mdep:crew:spot:' + k + ':' + gs.length);
+    WF = 1; W.cut = true; W.path = []; r.v = 0; try { stickEnd(); } catch (e) {}
+    gs.forEach(function (s) { try { lifeStop(s); if (s.mdHop) { s.x = s.mdHop[0]; s.y = s.mdHop[1]; place(s, 0); } s.fa = Math.atan2(r.y - s.y, r.x - s.x); if (!s.mdPair) waddle(s, 0, s.fa); } catch (e) {} });
+    var keys = []; gs.forEach(function (s) { s.mdKeys.forEach(function (q) { if (!sf[q]) keys.push(q); }); }); keys = keys.slice(0, 3);
+    snd('alert', 0.4); ev('world:mdep:crew:spot:' + k + ':' + keys.length);
     talk(BARK[k] || [['c2_boso', 'Hey!']], function () { W.cut = false;
-      var keys = gs.map(function (s) { return s.mdKey; }), ids = ['c2_boso'], join = null;
+      var ids = ['c2_boso'], join = null;
       /* balance pass: the pair is staggered with the street crews' own join-in (the second man steps in on round 3), so it is a real
        * two-man fight without two full attackers from turn one. HP still comes from FFF_HPC (solo, then the pair row for the joiner). */
-      if (gs.length >= 2) join = { id: 'c2_boso', round: 3, nm: (typeof NM !== 'undefined' && NM.c2_boso) || '', line: 'His partner steps in.' };
-      if (gs.length >= 3) ids = ['c2_boso', 'c2_boso'];
-      try { fight(ids, false, { dg: 'c2', dgk: keys[0], dgks: keys, s2: 1, s2sh: 1, mdk: k, joinIn: join || undefined, c2pos: gs.map(function (s) { return ['c2_boso', s.x, s.y]; }) }); }
-      catch (eF) { WF = 0; ev('world:mdep:err:fight:' + (eF && eF.message)); } }); }
+      if (keys.length >= 2) join = { id: 'c2_boso', round: 3, nm: (typeof NM !== 'undefined' && NM.c2_boso) || '', line: 'His partner steps in.' };
+      if (keys.length >= 3) ids = ['c2_boso', 'c2_boso'];
+      var pos = []; gs.forEach(function (s) { if (s.mdPair) { pos.push(['c2_boso', s.x - 36, s.y]); pos.push(['c2_boso', s.x + 36, s.y]); } else pos.push(['c2_boso', s.x, s.y]); });
+      try { fight(ids, false, { dg: 'c2', dgk: keys[0], dgks: keys, s2: 1, s2sh: 1, mdk: k, joinIn: join || undefined, c2pos: pos }); }
+      catch (eF) { WF = 0; resume(); ev('world:mdep:err:fight:' + (eF && eF.message)); } }); }
   M.crewTick = crewTick;
   if (typeof onFightEnd === 'function') {
     var ofe0 = onFightEnd;
     onFightEnd = function (win, c) { var r = ofe0.apply(this, arguments);
       try {
-        if (c && c.mdk) { if (win) { var sf = S().f; (c.dgks || []).forEach(function (q) { sf[q] = 1; }); sv(); CREW.forEach(function (s) { if (sf[s.mdKey] && s.el && s.el.parentNode) { s.el.remove(); s.gone = 1; } }); fire('onCrewWin', c.mdk); ev('world:mdep:crew:won:' + c.mdk); }
+        if (c && c.mdk) { if (win) { var sf = S().f; (c.dgks || []).forEach(function (q) { sf[q] = 1; }); sv(); CREW.forEach(function (s) { if (s.mdKeys && s.mdKeys.length && s.mdKeys.every(function (q) { return sf[q]; }) && s.el && s.el.parentNode) { s.el.remove(); s.gone = 1; } }); fire('onCrewWin', c.mdk); ev('world:mdep:crew:won:' + c.mdk); }
+          else later(900, resume);
           later(1500, function () { WF = 0; }); }
         if (c && c.s2k === 's2_sh' && win) { MS().masaDown = 1; sv(); fire('onMasaDefeat', { fate: E().masaFate || '' }); }
       } catch (eE) {}
