@@ -1,8 +1,8 @@
 /*GKBOND_BEGIN*/
 /* gouki-bondchoice (Erik t1338u / t1343u / t1344u / t1346u / t1347u): the round-two bond question. Right after the drain show (gouki-r2show)
- * Gouki keeps Tanaka, Mori and Kimura (the three Ryo freed in the opening) for last and pulls them down to the court. Aoi's card
+ * Gouki keeps Tanaka, Mori and Kimura (the three Ryo freed in the opening) for last and hangs them in the air above him, draining them. Aoi's card
  * 'gk_stands' is the Ch1 Gouki bond question (it replaces the gym-doors question 'dg_gouki' and pays its XP, graded best/mid/clash
- * against the locked path; B.path never changes). The outcome is ONE dice roll per path (GKBC_ODDS), played out in the scene: tethers
+ * against the locked path; B.path never changes). The outcome is ONE dice roll per path (GKBC_ODDS), played out in the scene: streams
  * snap or the kid's spirit is torn out (he dies; no blood). Stored in SAVE.gkBC / SAVE.gkSaved so a reload never re-rolls.
  * Payoff: each survivor gives a one-time assist in the final round (all three: a fourth, special one), Gouki names only the dead in
  * the Bond moment, survivors stand at the shrine (none: a darker beat for Ryo), Ch2 stubs in GKBC_CH2. No per-frame loop: WAAPI and
@@ -24,7 +24,7 @@ var GKBC_CH2 = { /* Ch2 stubs: a flag and one line each; nothing calls these yet
   tip: { kid: 'tut2', line: 'Mori\u2019s family runs the corner shop. He won\u2019t take your yen. Not this week.' },
   crew: { kid: 'tut3', line: 'Kimura cracks his knuckles. \u201cYou go somewhere ugly, I\u2019m going too.\u201d' },
   memorial: { line: 'A row of paper cranes by the gym doors. Names on every wing.' } };
-if (typeof BOND_Q !== 'undefined') BOND_Q.gk_stands = { q: '<b>Aoi\u2019s call</b><p>He\u2019s pulling Tanaka, Mori and Kimura down to the court. What do we do?</p>',
+if (typeof BOND_Q !== 'undefined') BOND_Q.gk_stands = { q: '<b>Aoi\u2019s call</b><p>He\u2019s got Tanaka, Mori and Kimura up in the air. He\u2019s drinking them. What do we do?</p>',
   o: { fierce: ['Hit him while he feeds', 'Fierce'], strategic: ['Go for the medallion', 'Strategic'], balanced: ['Try to reach them', 'Compassionate'] } };
 if (typeof BOND_TXT !== 'undefined') BOND_TXT.gk_stands = { _noReact: 1,
   balanced: [['ryo', 'I pulled them out once already. I\u2019m not watching it again. {fast}Go!{/fast}', { mood: 'angry' }], ['aoi', 'Ryo, wait\u2014', { mood: 'neutral' }], ['gouki', '{slow}Go on. Run.{/slow}', { mood: 'calm' }]],
@@ -44,45 +44,99 @@ function gkBcRoll(p) { /* once per run; a reload reads SAVE.gkBC */
   saved = GKBC_KIDS.filter(function (k) { return saved.indexOf(k) >= 0; });
   o = SAVE.gkBC = { p: p, saved: saved, dead: GKBC_KIDS.filter(function (k) { return saved.indexOf(k) < 0; }), ng: SAVE.ngp | 0, forced: F ? 1 : 0 }; SAVE.gkSaved = saved.slice();
   SAVE.sc = SAVE.sc || {}; if (saved.length === 3) SAVE.sc.gkbc3 = 1; save(); ev('world:gkbc:roll:' + p + ':' + saved.length + ':' + (saved.join(',') || 'none')); return o; }
-/* --- the three on the court --- */
-function gkBcSpot(i) { var g = gkSpr(); if (!g) return [0, 0]; return [g.x + (i - 1) * 66, g.y + 66 + (i === 1 ? 12 : 0)]; }
-function gkBcCam(on) { /* frame Gouki and the three a little closer for the question and the outcome; released by gkBcCam(0) */
+/* --- the three over Gouki (Erik t1370u): spread wide, lifted above his head, limp in their own drop sheet's first frame, drained along thick glowing streams --- */
+var GKBC_AIR = [[-1.5, 0.25], [0, 0.62], [1.5, 0.25]]; /* per kid: x offset from Gouki and feet height above Gouki's head, in SPH (tune) */
+var GKBC_MOTES = 4, GKBC_GULP = 1150; /* motes per stream (3 streams, so 12 max) and ms between gulps */
+function gkBcSpot(i) { var g = gkSpr(); if (!g) return [0, 0]; return [g.x + (i === 1 ? SPH * 0.75 : (i - 1) * SPH * 1.25), g.y + (i === 1 ? 58 : 22)]; } /* where they come down on the boards */
+function gkBcAir(i) { var g = gkSpr(), A = GKBC_AIR[i] || GKBC_AIR[1]; if (!g) return [0, 0]; return [g.x + A[0] * SPH, g.y - ((g.k || 1) + A[1]) * SPH]; }
+function gkBcGk() { var g = gkSpr(); return g ? [g.x, g.y - SPH * (g.k || 1) * 0.58] : [0, 0]; } /* Gouki's chest, where the streams pour in */
+function gkBcCam(on) { /* frame Gouki low and the three above him, clear of the dialog box and the choice card; released by gkBcCam(0) */
   if (typeof sotaCamGo !== 'function') return; if (!on) { if (W.gkBcCam) { W.gkBcCam = 0; sotaCamEnd(); camera(true); } return; }
-  var g = gkSpr(); if (!g) return; var S = W.S * 1.3, cw = W.vw / S, ch = W.vh / S, cx = g.x, cy = g.y + 20, x = Math.max(0, Math.min(MW - cw, cx - cw / 2)), y = Math.max(0, Math.min(MH - ch, cy - ch * 0.42));
+  var g = gkSpr(); if (!g) return; var S = W.S * 1.4, cw = W.vw / S, ch = W.vh / S, x = Math.max(0, Math.min(MW - cw, g.x - cw / 2)), y = Math.max(0, Math.min(MH - ch, g.y - ch * 0.44));
   W.gkBcCam = 1; sotaCamGo([{ S: S, x: x, y: y }], Math.round(900 * cinK()), 'cubic-bezier(.45,0,.25,1)', null); }
 function gkBcKid(k) { return (W.gkBcKids || []).filter(function (c) { return c.k === k; })[0]; }
 function gkBcNm(x, y, txt, cls) { var e = document.createElement('div'); e.className = 'gkbcNm ' + (cls || ''); e.innerHTML = txt; e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.zIndex = 6000; layer.appendChild(e); setTimeout(function () { if (e.parentNode) e.remove(); }, Math.round(2600 * cinK())); return e; }
-function gkBcTeth(c) { var g = gkSpr(); if (!g || !c || !c.s) return null; if (c.t && c.t.parentNode) return c.t;
-  var x0 = c.s.x, y0 = c.s.y - SPH * 0.55, x1 = g.x + (c.s.x < g.x ? -10 : 10), y1 = g.y - SPH * (g.k || 1) * 0.55, L = Math.hypot(x1 - x0, y1 - y0), a = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI - 90;
-  var t = document.createElement('i'); t.className = 'gkbcT'; t.style.height = L.toFixed(1) + 'px'; t.style.transform = 'translate3d(' + x0.toFixed(1) + 'px,' + y0.toFixed(1) + 'px,0) rotate(' + a.toFixed(1) + 'deg)'; t.style.zIndex = 4990; layer.appendChild(t); c.t = t; c.tx = [x0, y0, x1, y1]; return t; }
-function gkBcPull(nx) { /* Gouki drags the three out of the stands to the court in front of Ryo and Aoi, each on a purple tether */
+function gkBcSheet(c) { var key = typeof gkR2Key === 'function' && typeof gkR2El === 'function' && typeof GKR2 !== 'undefined' ? gkR2Key(c.sh) : null; return key && IMG[key] ? key : null; }
+function gkBcMove(c, x, y, fr) { /* the kid's body: the limp pose (drop sheet) when gouki-r2show is in, else the walk sprite */
+  var g = gkSpr(), flip = g ? x > g.x + 1 : false, key = gkBcSheet(c); c.ax = x; c.ay = y;
+  if (key) { var sc = SPH / 256; if (!c.lp) { c.lp = gkR2El(key, x, y, flip, fr || 0); c.lp.classList.add('gkbcLev'); c.lp.dataset.npc = 'gkbc_air'; if (c.s && c.s.el) c.s.el.style.visibility = 'hidden'; }
+    if (fr != null) c.lp.fr(fr); c.lp.style.transform = 'translate3d(' + (x - GKR2.cw * sc / 2).toFixed(1) + 'px,' + (y - GKR2.gy * sc).toFixed(1) + 'px,0)' + (flip ? ' scaleX(-1)' : ''); c.lp.style.zIndex = 5002; return c.lp; }
+  if (!c.s || !c.s.el) return null; c.s.x = x; c.s.y = y; place(c.s, 0); c.s.el.classList.add('gkbcLev'); c.s.el.style.visibility = ''; c.s.el.style.zIndex = 5002; return c.s.el; }
+function gkBcEl(c) { return c.lp || (c.s && c.s.el); }
+function gkBcTw(c, X, Y, d, ez, arc, done, xarc) { /* rAF tween, only while it runs; xarc bows the path sideways (the middle kid comes down around Gouki, not through him) */ var x0 = c.ax, y0 = c.ay, t0 = performance.now();
+  (function st() { var el = gkBcEl(c); if (!el || !el.parentNode) { if (done) done(); return; } var u = Math.max(0, Math.min(1, (performance.now() - t0) / d)), e = ez(u);
+    gkBcMove(c, x0 + (X - x0) * e + Math.sin(u * Math.PI) * (xarc || 0), y0 + (Y - y0) * e - Math.sin(u * Math.PI) * (arc || 0)); if (u < 1) requestAnimationFrame(st); else if (done) done(); })(); }
+var GKBC_EZ = { io: function (u) { return u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; }, out: function (u) { return 1 - Math.pow(1 - u, 3); }, fall: function (u) { return u * u; }, soft: function (u) { return 1 - Math.pow(1 - u, 2); } };
+/* the drain FX: one small SVG around the four of them (three streams + motes), a flare at Gouki's chest, a screen tint; built on the pull, gone after the outcome */
+function gkBcFxOn() { gkBcFxOff(); var K = W.gkBcKids || [], g = gkSpr(); if (!K.length || !g) return null;
+  var NS = 'http://www.w3.org/2000/svg', G = gkBcGk(), P = K.map(function (c) { return [c.ax, c.ay - SPH * 0.6]; }), xs = P.map(function (p) { return p[0]; }).concat(G[0]), ys = P.map(function (p) { return p[1]; }).concat(G[1]);
+  var bx = Math.min.apply(0, xs) - SPH, by = Math.min.apply(0, ys) - SPH * 0.6, bw = Math.max.apply(0, xs) + SPH - bx, bh = Math.max.apply(0, ys) + SPH * 0.6 - by;
+  var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'gkbcS'); svg.setAttribute('width', bw.toFixed(0)); svg.setAttribute('height', bh.toFixed(0)); svg.setAttribute('viewBox', '0 0 ' + bw.toFixed(0) + ' ' + bh.toFixed(0));
+  svg.style.transform = 'translate3d(' + bx.toFixed(1) + 'px,' + by.toFixed(1) + 'px,0)'; svg.style.zIndex = 4995;
+  var h = '<defs><linearGradient id="gkbcGr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3c6ff"/><stop offset=".55" stop-color="#a14dff"/><stop offset="1" stop-color="#ffffff"/></linearGradient><radialGradient id="gkbcRg"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#d9b0ff" stop-opacity=".85"/><stop offset="1" stop-color="#8a3dff" stop-opacity="0"/></radialGradient></defs>';
+  K.forEach(function (c, i) { var a = P[i], x0 = a[0] - bx, y0 = a[1] - by, x3 = G[0] - bx + (a[0] < G[0] - 1 ? -6 : a[0] > G[0] + 1 ? 6 : 0), y3 = G[1] - by, s = a[0] < G[0] - 1 ? -1 : a[0] > G[0] + 1 ? 1 : 0;
+    var d = 'M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' C' + (x0 + s * SPH * 0.12 + (s ? 0 : SPH * 0.3)).toFixed(1) + ' ' + (y0 + SPH * 0.75).toFixed(1) + ' ' + (x3 + s * SPH * 0.9 - (s ? 0 : SPH * 0.3)).toFixed(1) + ' ' + (y3 - SPH * 0.5).toFixed(1) + ' ' + x3.toFixed(1) + ' ' + y3.toFixed(1);
+    h += '<g class="gkbcSt" data-k="' + c.k + '"><path id="gkbcP' + i + '" class="o" d="' + d + '"/><path class="m" d="' + d + '"/><path class="c" d="' + d + '"/>';
+    for (var j = 0; j < GKBC_MOTES; j++) h += '<g class="mt"><circle r="5.5" fill="url(#gkbcRg)"/><circle r="1.8" fill="#fff"/><animateMotion dur="1.25s" begin="-' + (j * 1.25 / GKBC_MOTES + i * 0.17).toFixed(2) + 's" repeatCount="indefinite" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".55 0 .9 .6"><mpath href="#gkbcP' + i + '"/></animateMotion></g>';
+    h += '<circle class="src" cx="' + x0.toFixed(1) + '" cy="' + y0.toFixed(1) + '" r="11" fill="url(#gkbcRg)"/></g>'; });
+  svg.innerHTML = h; layer.appendChild(svg);
+  var fl = document.createElement('i'); fl.className = 'gkbcFl'; fl.style.transform = 'translate3d(' + G[0].toFixed(1) + 'px,' + G[1].toFixed(1) + 'px,0)'; fl.style.zIndex = 4996; layer.appendChild(fl);
+  var tint = document.createElement('i'); tint.className = 'gkbcTint'; (view || layer).appendChild(tint);
+  var F = W.gkBcFx = { svg: svg, fl: fl, tint: tint, bx: bx, by: by, n: 0, tm: 0 }; if (g.el) g.el.classList.add('gkbcFeed');
+  K.forEach(function (c) { var el = gkBcEl(c); if (el) el.dataset.wk = c.wk = 1; });
+  F.tm = setTimeout(gkBcGulp, Math.round(500 * cinK())); ev('world:gkbc:streams:' + K.length); return F; }
+function gkBcFlare(big) { var F = W.gkBcFx, g = gkSpr(); if (!F || !F.fl.animate) return; var s = big ? 1.9 : 1.25;
+  F.fl.animate([{ opacity: 0, scale: '.35' }, { opacity: 1, scale: String(s), offset: 0.28 }, { opacity: 0, scale: String(s * 1.25) }], { duration: big ? 620 : 460, easing: 'ease-out' });
+  if (F.tint) F.tint.animate([{ opacity: 0 }, { opacity: big ? 1 : 0.62, offset: 0.3 }, { opacity: 0 }], { duration: big ? 760 : 560, easing: 'ease-out' });
+  if (g && g.el && g.el.animate) g.el.animate([{ filter: 'brightness(' + (big ? 1.9 : 1.45) + ') drop-shadow(0 0 ' + (big ? 16 : 10) + 'px rgba(186,104,255,.95))', offset: 0.22 }], { duration: big ? 560 : 420, easing: 'ease-out' });
+  F.svg.animate([{ opacity: 1 }, { opacity: 0.7, offset: 0.12 }, { opacity: 1, offset: 0.3 }, { opacity: 1 }], { duration: 420 }); }
+function gkBcGulp() { /* Gouki gulps: flare + tint + the kids dim a step; a timer chain that only runs while the streams are up, capped */
+  var F = W.gkBcFx; if (!F) return; F.tm = 0; if (!F.svg.parentNode || ++F.n > 80) { gkBcFxOff(); return; } gkBcFlare(0);
+  (W.gkBcKids || []).forEach(function (c) { var el = gkBcEl(c); if (el && !c.done) el.dataset.wk = c.wk = Math.min(4, (c.wk | 0) + (F.n % 2 ? 1 : 0)); });
+  F.tm = setTimeout(gkBcGulp, Math.round(GKBC_GULP * cinK())); }
+function gkBcFxOff() { var F = W.gkBcFx; if (!F) return; W.gkBcFx = null; if (F.tm) clearTimeout(F.tm); [F.svg, F.fl, F.tint].forEach(function (e) { if (e && e.parentNode) e.remove(); }); var g = gkSpr(); if (g && g.el) g.el.classList.remove('gkbcFeed'); }
+function gkBcStream(c) { var F = W.gkBcFx; return F ? F.svg.querySelector('.gkbcSt[data-k="' + c.k + '"]') : null; }
+function gkBcAt(c, f) { /* a point along the kid's stream (world px), f = 0 at the kid, 1 at Gouki */ var F = W.gkBcFx, st = gkBcStream(c), p = st && st.querySelector('path'); if (!p || !p.getTotalLength) return null; var q = p.getPointAtLength(p.getTotalLength() * f); return [q.x + F.bx, q.y + F.by]; }
+function gkBcBurst(x, y, gold) { /* the stream breaks: a flash and ten shards (capped), CSS/WAAPI only */
+  var sp = document.createElement('i'); sp.className = 'gkbcSpark' + (gold ? '' : ' vio'); sp.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)'; sp.style.zIndex = 5003; layer.appendChild(sp); setTimeout(function () { sp.remove(); }, 800);
+  for (var i = 0; i < 10; i++) { var e = document.createElement('i'), a = i / 10 * Math.PI * 2 + 0.3, r = 34 + (i % 3) * 14; e.className = 'gkbcSh' + (gold ? '' : ' vio'); e.style.zIndex = 5003; layer.appendChild(e);
+    var T = function (X, Y, s) { return 'translate3d(' + X.toFixed(1) + 'px,' + Y.toFixed(1) + 'px,0) rotate(' + (a * 57.3).toFixed(0) + 'deg) scale(' + s + ')'; };
+    if (e.animate) e.animate([{ transform: T(x, y, 1), opacity: 1 }, { transform: T(x + Math.cos(a) * r, y + Math.sin(a) * r + 10, 0.4), opacity: 0 }], { duration: 650, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
+    setTimeout(function (n) { return function () { n.remove(); }; }(e), 700); } }
+function gkBcPull(nx) { /* Gouki lifts the three out of the stands and hangs them in the air above him, spread wide, then starts to drink */
   var K = W.gkBcKids || [], k = cinK(), left = 0; if (!K.length) { nx(); return; } ev('world:gkbc:pull:' + K.length); AU.play('swirl', { gain: 0.55 }); var g = gkSpr(); if (g && g.el) g.el.classList.add('gkaura');
-  K.forEach(function (c, i) { var s = c.s, P = gkBcSpot(i), x0 = s.x, y0 = s.y, d = Math.round(1300 * k), t0 = performance.now() + i * 160 * k; left++; s.el.classList.add('gkr2tug'); s.el.style.visibility = '';
-    (function st() { if (!s.el || !s.el.parentNode) { if (!--left) fin(); return; } var u = Math.max(0, Math.min(1, (performance.now() - t0) / d)), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-      s.x = x0 + (P[0] - x0) * e; s.y = y0 + (P[1] - y0) * e - Math.sin(u * Math.PI) * 34; place(s, 0); s.el.style.zIndex = 100 + Math.round(s.y); if (u < 1) requestAnimationFrame(st); else { s.x = P[0]; s.y = P[1]; place(s, 0); waddle(s, 0, -Math.PI / 2); gkBcTeth(c); if (!--left) fin(); } })(); });
-  gkBcCam(1); function fin() { AU.play('rumble', { gain: 0.45 }); setTimeout(nx, Math.round(260 * k)); } }
-function gkBcSnap(c, nx) { /* the tether breaks: a flash, he drops to his knees, then stays down on the boards, alive */
-  var k = cinK(), t = gkBcTeth(c), s = c.s; if (!s) { nx(); return; } AU.play('shatter', { gain: 0.6 }); AU.play('clash', { gain: 0.5 }); if (typeof wShake === 'function') wShake();
-  if (t) { t.classList.add('snap'); setTimeout(function () { if (t.parentNode) t.remove(); }, Math.round(700 * k)); }
-  var sp = document.createElement('i'); sp.className = 'gkbcSpark'; sp.style.transform = 'translate3d(' + s.x.toFixed(1) + 'px,' + (s.y - SPH * 0.55).toFixed(1) + 'px,0)'; sp.style.zIndex = 5001; layer.appendChild(sp); setTimeout(function () { sp.remove(); }, Math.round(700 * k));
-  s.el.classList.remove('gkr2tug', 'gkfeed', 'hollow'); var w = s.el.querySelector('.gkw'); if (w) w.remove(); s.el.classList.add('gkbcFree'); s.el.dataset.gkbc = 'saved';
-  gkBcNm(s.x, s.y - SPH * 1.05, GKBC_FN[c.k].toUpperCase() + '<small>FREE</small>', 'ok'); ev('world:gkbc:snap:' + c.k); setTimeout(nx, Math.round(900 * k)); }
-function gkBcDie(c, nx) { /* the tether pulls tight, the spirit tears out and pours into Gouki, the body drops (gouki-r2show's drop sheets; no gore) */
-  var k = cinK(), t = gkBcTeth(c), s = c.s, g = gkSpr(); if (!s) { nx(); return; } if (t) t.classList.add('pull'); AU.play('swirl', { gain: 0.5 }); s.el.classList.add('gkr2tug');
-  var x = s.x, y = s.y - SPH * 0.55, G = g ? [g.x, g.y - SPH * (g.k || 1) * 0.6] : [x, y - 80], e = document.createElement('i'); e.className = typeof gkR2Show === 'function' ? 'gkr2sp' : 'gkbcSp'; e.style.zIndex = 5000; layer.appendChild(e);
-  var T = function (X, Y, sc) { return 'translate3d(' + X.toFixed(1) + 'px,' + Y.toFixed(1) + 'px,0) scale(' + sc + ')'; };
-  if (e.animate) e.animate([{ transform: T(x, y, 0.3), opacity: 0 }, { transform: T(x, y - 36, 1.1), opacity: 1, offset: 0.35 }, { transform: T((x + G[0]) / 2, Math.min(y, G[1]) - 70, 1.4), opacity: 1, offset: 0.7 }, { transform: T(G[0], G[1], 0.3), opacity: 0 }], { duration: Math.round(1500 * k), easing: 'ease-in-out', fill: 'forwards' });
-  setTimeout(function () { e.remove(); }, Math.round(1600 * k));
-  setTimeout(function () { if (t && t.parentNode) t.remove(); s.el.classList.remove('gkr2tug'); var b = null;
-    if (typeof gkR2El === 'function' && typeof gkR2Key === 'function' && IMG[gkR2Key(c.sh)]) { b = gkR2El(gkR2Key(c.sh), s.x, s.y, s.x > (g ? g.x : s.x), 0); b.dataset.gkbc = 'dead'; s.el.style.visibility = 'hidden'; W.ints.push({ el: b });
-      setTimeout(function () { b.fr(1); }, Math.round(140 * k)); setTimeout(function () { b.fr(2); AU.play('place', { gain: 0.35 }); }, Math.round(300 * k)); setTimeout(function () { b.fr(3); b.classList.add('dead'); }, Math.round(460 * k)); }
-    else { s.el.style.transition = 'opacity .5s'; s.el.style.opacity = '0.25'; }
-    c.b = b; gkBcNm(s.x, s.y - SPH * 1.05, GKBC_FN[c.k].toUpperCase() + '<small>GONE</small>', 'gone'); AU.play('tap', { gain: 0.3 }); ev('world:gkbc:die:' + c.k); setTimeout(nx, Math.round(900 * k)); }, Math.round(700 * k)); }
+  gkBcCam(1);
+  K.forEach(function (c, i) { var s = c.s; if (!s || !s.el) return; left++; c.ax = s.x; c.ay = s.y; c.done = 0; s.el.classList.add('gkr2tug'); s.el.style.visibility = '';
+    setTimeout(function () { s.el.classList.remove('gkr2tug'); gkBcMove(c, s.x, s.y, 0); var A = gkBcAir(i); gkBcTw(c, A[0], A[1], Math.round(1500 * k), GKBC_EZ.io, 46, function () { if (!--left) fin(); }); }, Math.round((260 + i * 180) * k)); });
+  function fin() { gkBcFxOn(); AU.play('rumble', { gain: 0.45 }); setTimeout(nx, Math.round(420 * k)); } }
+function gkBcSnap(c, nx) { /* the stream breaks with a burst; he comes down slowly to the boards, alive */
+  var k = cinK(), i = GKBC_KIDS.indexOf(c.k), el = gkBcEl(c), st = gkBcStream(c); if (!el) { nx(); return; } AU.play('shatter', { gain: 0.6 }); AU.play('clash', { gain: 0.5 }); if (typeof wShake === 'function') wShake();
+  var B = gkBcAt(c, 0.3) || [c.ax, c.ay - SPH * 0.9]; gkBcBurst(B[0], B[1], 1); gkBcFlare(0);
+  if (st) { st.classList.add('snap'); setTimeout(function () { if (st.parentNode) st.remove(); }, 650); }
+  c.done = 1; delete el.dataset.wk; el.classList.add('gkbcRel'); ev('world:gkbc:snap:' + c.k);
+  var P = gkBcSpot(i); gkBcTw(c, P[0], P[1], Math.round(1150 * k), GKBC_EZ.soft, -18, function () { /* lands: back on his own feet (walk sprite), the limp pose goes */
+    var s = c.s; if (c.lp && c.lp.parentNode) c.lp.remove(); c.lp = null; if (s && s.el) { s.x = P[0]; s.y = P[1]; s.el.classList.remove('gkr2tug', 'gkfeed', 'hollow', 'gkbcLev'); s.el.style.visibility = ''; var w = s.el.querySelector('.gkw'); if (w) w.remove(); s.el.classList.add('gkbcFree'); s.el.dataset.gkbc = 'saved'; place(s, 0); s.el.style.zIndex = 100 + Math.round(s.y); waddle(s, 0, -Math.PI / 2); }
+    AU.play('place', { gain: 0.3 }); }, i === 1 ? SPH * 0.6 : 0);
+  setTimeout(function () { gkBcNm(P[0], P[1] - SPH * 1.05, GKBC_FN[c.k].toUpperCase() + '<small>FREE</small>', 'ok'); }, Math.round(700 * k));
+  setTimeout(nx, Math.round(1450 * k)); }
+function gkBcDie(c, nx) { /* the stream goes white-hot, the spirit rides it into Gouki, the body falls (gouki-r2show's drop sheets; no gore). He dies. */
+  var k = cinK(), i = GKBC_KIDS.indexOf(c.k), el = gkBcEl(c), st = gkBcStream(c), g = gkSpr(); if (!el) { nx(); return; } if (st) st.classList.add('pull'); AU.play('swirl', { gain: 0.5 }); ev('world:gkbc:tear:' + c.k);
+  c.done = 1; el.dataset.wk = 5; if (c.lp) c.lp.fr(1); el.classList.add('gkbcTorn');
+  var F = W.gkBcFx, p = st && st.querySelector('path'), e = document.createElement('i'); e.className = typeof gkR2Show === 'function' ? 'gkr2sp' : 'gkbcSp'; e.style.zIndex = 5004; layer.appendChild(e);
+  var KF = [], G = gkBcGk(); if (p && p.getTotalLength && F) { var L = p.getTotalLength(); for (var j = 0; j <= 8; j++) { var q = p.getPointAtLength(L * j / 8), u = j / 8; KF.push({ transform: 'translate3d(' + (q.x + F.bx).toFixed(1) + 'px,' + (q.y + F.by).toFixed(1) + 'px,0) scale(' + (u < 0.15 ? 0.5 + u * 4 : 1.2 - u * 0.8).toFixed(2) + ')', opacity: j === 0 ? 0 : j === 8 ? 0.2 : 1, offset: 0.15 + 0.85 * Math.pow(u, 1.6) }); } KF.unshift({ transform: KF[0].transform, opacity: 0, offset: 0 }); }
+  else KF = [{ transform: 'translate3d(' + c.ax + 'px,' + (c.ay - SPH * 0.6) + 'px,0) scale(.3)', opacity: 0 }, { transform: 'translate3d(' + G[0] + 'px,' + G[1] + 'px,0) scale(.3)', opacity: 0 }];
+  var D = Math.round(1250 * k); if (e.animate) e.animate(KF, { duration: D, easing: 'linear', fill: 'forwards' }); setTimeout(function () { e.remove(); }, D + 80);
+  setTimeout(function () { gkBcFlare(1); AU.play('rumble', { gain: 0.4 }); if (st) { st.classList.add('gone'); setTimeout(function () { if (st.parentNode) st.remove(); }, 500); }
+    var P = gkBcSpot(i); el.classList.remove('gkbcTorn'); gkBcTw(c, P[0], P[1], Math.round(520 * k), GKBC_EZ.fall, 0, function () { var s = c.s, b = c.lp;
+      if (b) { b.classList.remove('gkbcLev'); delete b.dataset.wk; b.style.zIndex = 100 + Math.round(P[1]) - 30; b.dataset.gkbc = 'dead'; b.dataset.npc = 'gkspec_down'; b.fr(2); W.ints.push({ el: b }); AU.play('place', { gain: 0.35 }); if (typeof wShake === 'function') wShake();
+        setTimeout(function () { b.fr(3); b.classList.add('dead'); }, Math.round(170 * k)); c.b = b; c.lp = null; }
+      else if (s && s.el) { s.el.classList.remove('gkbcLev'); delete s.el.dataset.wk; s.el.style.transition = 'opacity .5s'; s.el.style.opacity = '0.25'; }
+      gkBcNm(P[0], P[1] - SPH * 1.05, GKBC_FN[c.k].toUpperCase() + '<small>GONE</small>', 'gone'); AU.play('tap', { gain: 0.3 }); ev('world:gkbc:die:' + c.k); setTimeout(nx, Math.round(900 * k)); }, i === 1 ? SPH * 0.45 : 0); }, D - Math.round(60 * k)); }
 /* --- the scene: lines per outcome --- */
-var GKBC_SNAP = { balanced: 'Ryo gets both hands on {N}\u2019s tether and tears it loose. {N} hits the boards, gasping. Alive.',
-  fierce: 'Ryo\u2019s strike rocks Gouki back a step. {N}\u2019s tether snaps. {N} hits the boards, gasping. Alive.',
-  strategic: 'Aoi\u2019s blade finds the line where it meets the medallion. {N}\u2019s tether snaps. {N} hits the boards, gasping. Alive.' };
-var GKBC_GONE = 'The tether goes tight. {N}\u2019s spirit tears out of him and pours into Gouki. {N} drops and doesn\u2019t move.';
+var GKBC_SNAP = { balanced: 'Ryo gets both hands on {N}\u2019s stream and tears it apart. {N} drifts down to the boards, gasping. Alive.',
+  fierce: 'Ryo\u2019s strike rocks Gouki back a step. {N}\u2019s stream breaks. {N} drifts down to the boards, gasping. Alive.',
+  strategic: 'Aoi\u2019s blade finds the line where it meets the medallion. {N}\u2019s stream breaks. {N} drifts down to the boards, gasping. Alive.' };
+var GKBC_GONE = 'The stream goes white-hot. {N}\u2019s spirit tears loose and rides it down into Gouki. {N} falls and doesn\u2019t move.';
 function gkBcOutcome(o) { var p = o.p, L = [], K = W.gkBcKids || [];
   GKBC_KIDS.forEach(function (k) { var c = gkBcKid(k), ok = o.saved.indexOf(k) >= 0, N = GKBC_FN[k];
     L.push(['@fn', function (nx) { if (!c) { nx(); return; } if (ok) gkBcSnap(c, nx); else gkBcDie(c, nx); }]);
@@ -91,7 +145,7 @@ function gkBcOutcome(o) { var p = o.p, L = [], K = W.gkBcKids || [];
   if (n === 0) L.push(['gouki', 'You pulled them out once, Ryo. {slow}I only needed the once.{/slow}', { mood: 'calm' }], ['ryo', '{slow}' + D + '.{/slow}', { mood: 'sad' }], ['aoi', 'They\u2019re gone, Ryo. Don\u2019t let him have you too.', { mood: 'neutral' }]);
   else if (n === 3) L.push(['gouki', 'You\u2019d rather lose to me than lose them. {slow}Fine. Then lose.{/slow}', { mood: 'rage' }], ['ryo', 'All three. {shout}Again.{/shout}', { mood: 'angry', hype: 1 }], ['aoi', 'Tanaka, Mori, Kimura. Behind us. Now.', { mood: 'neutral' }]);
   else L.push(['gouki', 'Keep the scraps. {slow}I\u2019ve had my fill.{/slow}', { mood: 'calm' }], ['ryo', '{slow}' + D + (o.dead.length > 1 ? '. Both of them.' : '.') + '{/slow} That\u2019s on him.', { mood: 'sad' }], ['aoi', S + ', stay behind us. Don\u2019t look at the stands.', { mood: 'neutral' }]);
-  L.push(['@fn', function (nx) { gkBcCam(0); if (n) gkBcBack(); nx(); }]);
+  L.push(['@fn', function (nx) { gkBcFxOff(); gkBcCam(0); if (n) gkBcBack(); nx(); }]);
   return L; }
 function gkBcBack() { /* the survivors back off to the side of the court; the dead stay where they fell */ var k = cinK();
   (W.gkBcKids || []).forEach(function (c, i) { if (gkBcSaved().indexOf(c.k) < 0 || !c.s || !c.s.el) return; var P = gkBcSafe(i); if (typeof actTo === 'function') actTo(c.s, P[0], P[1], 120, function () { waddle(c.s, 0, -Math.PI / 2); }); }); }

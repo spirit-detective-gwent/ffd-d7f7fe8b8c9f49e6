@@ -6,6 +6,7 @@
  Ch2 stubs (GKBC_CH2 / gkBcCh2).
  Removed: the gym-doors bond question 'dg_gouki' trigger (its data stays for old saves; the ofuda gate no longer waits for it).
 Idempotent: JS/CSS blocks are marker-bounded and re-written in place; hand edits carry a GKBOND tag and are skipped when present.
+t1370u: the three hang in the air above Gouki, spread wide, drained along glowing streams (SVG + WAAPI, only during the scene).
 usage: python3 apply.py [index.html]   (run after gouki-r2show's apply; order-tolerant vs gouki-collapse / gouki-pa / gouki-ending / ember-gouki / chase-handoff; no-foxfire last)"""
 import sys, os
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -23,10 +24,24 @@ def block(begin, end, body):
     return False
 
 CSS = ("/*GKBOND_CSS_BEGIN*/\n"
- ".gkbcT{position:absolute;left:0;top:0;width:7px;margin-left:-3.5px;transform-origin:50% 0;pointer-events:none;border-radius:4px;background:linear-gradient(to bottom,rgba(214,160,255,.95),rgba(150,70,255,.85) 60%,rgba(255,255,255,.9));box-shadow:0 0 8px 2px rgba(160,80,255,.75);opacity:.9;animation:gkbcT .9s ease-in-out infinite alternate}\n"
- "@keyframes gkbcT{from{opacity:.65}to{opacity:1}}.gkbcT.pull{animation:gkbcTp .18s linear 6;background:linear-gradient(to bottom,#fff,rgba(200,140,255,.95))}@keyframes gkbcTp{0%,100%{opacity:1}50%{opacity:.55}}\n"
- ".gkbcT.snap{animation:gkbcTs .6s ease-out forwards}@keyframes gkbcTs{0%{opacity:1;background:#fff;box-shadow:0 0 18px 6px #fff}100%{opacity:0;scale:1.8 .15}}\n"
- ".gkbcSpark{position:absolute;left:0;top:0;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff,rgba(255,226,150,.85) 35%,rgba(255,170,60,0) 70%);animation:gkbcSp .6s ease-out forwards}@keyframes gkbcSp{from{opacity:1;scale:.3}to{opacity:0;scale:1.6}}\n"
+ ".gkbcS{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}.gkbcS path{fill:none;stroke-linecap:round}\n"
+ ".gkbcS .o{stroke:rgba(150,60,255,.32);stroke-width:22;animation:gkbcGl 1.15s ease-in-out infinite alternate}@keyframes gkbcGl{from{stroke-width:20;opacity:.7}to{stroke-width:32;opacity:1}}\n"
+ ".gkbcS .m{stroke:url(#gkbcGr);stroke-width:10;opacity:.93}.gkbcS .c{stroke:#fbf3ff;stroke-width:2.6;stroke-dasharray:10 16;animation:gkbcFlow .55s linear infinite}@keyframes gkbcFlow{to{stroke-dashoffset:-26}}\n"
+ ".gkbcS .src{transform-box:fill-box;transform-origin:center;animation:gkbcSrc .6s ease-in-out infinite alternate}@keyframes gkbcSrc{from{transform:scale(.7);opacity:.7}to{transform:scale(1.3);opacity:1}}\n"
+ ".gkbcSt.pull .c{stroke:#fff;stroke-dasharray:18 7;animation-duration:.2s}.gkbcSt.pull .m{stroke:#f4e6ff;stroke-width:11}.gkbcSt.pull .o{stroke:rgba(205,140,255,.6)}\n"
+ ".gkbcSt.snap{animation:gkbcSnp .6s ease-out forwards}@keyframes gkbcSnp{0%{opacity:1}18%{opacity:1;filter:brightness(2.2)}100%{opacity:0}}.gkbcSt.gone{transition:opacity .45s;opacity:0}\n"
+ ".gkbcFl{position:absolute;left:0;top:0;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(214,160,255,.72) 30%,rgba(140,60,255,0) 68%)}\n"
+ ".gkbcTint{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:30;opacity:0;background:radial-gradient(ellipse at 50% 36%,rgba(150,60,255,.05) 25%,rgba(84,16,160,.38) 100%)}\n"
+ ".wsp.gkaura.gkbcFeed,.wsp.gkbcFeed{filter:drop-shadow(0 0 7px rgba(186,104,255,.85)) drop-shadow(0 0 16px rgba(120,40,220,.55))}\n"
+ ".wsp.gkbcLev{animation:gkbcBob 2.3s ease-in-out infinite alternate,gkbcFlk 1.9s linear infinite;transition:filter .6s}.wsp.gkr2b.gkbcLev{-webkit-mask-image:linear-gradient(#000 93.5%,transparent 96.5%);mask-image:linear-gradient(#000 93.5%,transparent 96.5%)}\n"
+ "@keyframes gkbcBob{from{translate:0 0}to{translate:0 -6px}}@keyframes gkbcFlk{0%,100%{opacity:1}6%{opacity:.6}8%{opacity:1}47%{opacity:.84}50%{opacity:1}71%{opacity:.5}73%{opacity:.95}}\n"
+ ".wsp.gkbcLev[data-wk='1']{filter:saturate(.85) drop-shadow(0 0 5px rgba(190,110,255,.9))}.wsp.gkbcLev[data-wk='2']{filter:saturate(.68) brightness(.92) drop-shadow(0 0 6px rgba(190,110,255,.9))}\n"
+ ".wsp.gkbcLev[data-wk='3']{filter:saturate(.5) brightness(.82) drop-shadow(0 0 7px rgba(190,110,255,.9));animation-duration:2.3s,1.1s}.wsp.gkbcLev[data-wk='4']{filter:saturate(.3) brightness(.72) drop-shadow(0 0 8px rgba(190,110,255,.95));animation-duration:2.3s,.8s}\n"
+ ".wsp.gkbcLev[data-wk='5']{filter:grayscale(1) brightness(.62) drop-shadow(0 0 9px rgba(255,255,255,.9))}.wsp.gkbcLev.gkbcTorn{animation:gkbcTug .09s linear infinite}@keyframes gkbcTug{0%,100%{translate:0 0}25%{translate:-2px -1px}75%{translate:2px 0}}\n"
+ ".wsp.gkbcLev.gkbcRel{animation:none;filter:brightness(1.3) drop-shadow(0 0 10px rgba(255,214,110,.95))}\n"
+ ".gkbcSh{position:absolute;left:0;top:0;width:18px;height:4px;margin:-2px 0 0 -9px;border-radius:2px;pointer-events:none;background:linear-gradient(90deg,rgba(255,240,190,0),#fff6d0 60%,#fff);box-shadow:0 0 6px 2px rgba(255,200,90,.85)}\n"
+ ".gkbcSh.vio{background:linear-gradient(90deg,rgba(220,180,255,0),#ecd9ff 60%,#fff);box-shadow:0 0 6px 2px rgba(170,90,255,.85)}\n"
+ ".gkbcSpark{position:absolute;left:0;top:0;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff,rgba(255,226,150,.85) 35%,rgba(255,170,60,0) 70%);animation:gkbcSp .6s ease-out forwards}@keyframes gkbcSp{from{opacity:1;scale:.3}to{opacity:0;scale:1.6}}.gkbcSpark.vio{background:radial-gradient(circle,#fff,rgba(214,160,255,.85) 35%,rgba(140,60,255,0) 70%)}\n"
  ".gkbcSp{position:absolute;left:0;top:0;width:40px;height:52px;margin:-26px 0 0 -20px;border-radius:50% 50% 45% 45%;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,#fff,#d8b4ff 45%,rgba(140,60,255,0) 72%)}\n"
  ".gkbcNm{position:absolute;transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;font:800 15px/1 system-ui,sans-serif;letter-spacing:.08em;text-align:center;color:#fff;text-shadow:0 2px 0 #000,0 0 8px rgba(0,0,0,.9);animation:gkbcNm 2.5s ease-out forwards}\n"
  ".gkbcNm small{display:block;margin-top:3px;font:700 10px/1 system-ui,sans-serif;letter-spacing:.2em}.gkbcNm.ok small{color:#ffd76a}.gkbcNm.gone{color:#d9d2e6}.gkbcNm.gone small{color:#b9a4d8}\n"
