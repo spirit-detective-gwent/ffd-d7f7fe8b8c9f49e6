@@ -21444,7 +21444,7 @@ var SCENES = {
     ['aoi', 'Then keep it under control, Kazan. That\u2019s an order.', { mood: 'neutral' }]],
   relays: [], /* v4.46 t1052u: DELETED. Relay theory lives only in QTALK.q_mb_cafe (nurse office after Kurata). */
   p1: [], p2: [], p3: [], hurt: [],
-  // v4.10: Chapter One ending. Gouki was never possessed: he made a deal with the man in the gray coat (the deal is why he can see spirits)
+  // v4.10: Chapter One ending. Gouki was never possessed: he made a deal with Ban (the deal is why he can see spirits)
   gouki: {
     fierce: [
       ['', '<p class="dim">Gouki stays on his knees. Clear eyes. Breathing. Unrepentant.</p>', { kneel: 1 }],
@@ -22598,7 +22598,7 @@ var HOWTO = [
   ['Switch + menu', 'The <b>\u21c4</b> button beside the menu swaps Ryo and Aoi in one tap. The menu (\u2630) has Map, Journal, Player (Status, Deck, Equipment, Items), Codex, Saves and Settings.']];
 var CXD = {
   gouki: { k: 'Boss', img: 'gouki', a: 'Student-council enforcer. Runs the gym like a fortress. Very hard: 46 HP, hits for 5\u20138 and plays combos. Any relay still standing follows him into the fight at full strength.',
-    b: 'He was never possessed. A man in a gray coat opened his eyes and promised to make him unbeatable if he broke the school\u2019s seal. Every time he gets back up, he is drinking it from the students in the bleachers. Every win drops one card: 95% Uncommon, 5% Rare.' },
+    b: 'He was never possessed. He made a deal: someone opened his eyes and promised to make him unbeatable if he broke the school\u2019s seal. Every time he gets back up, he is drinking it from the students in the bleachers. Every win drops one card: 95% Uncommon, 5% Rare.' },
   mb_field: { k: 'Relay mini-boss', img: 'mb_field', a: 'Track captain, holding the Sports Storehouse (south-east). Hard: 34 HP. Lane fee: hit him every turn or he takes a sprint chip. Fast tackles, doubles and triples.',
     b: 'Gouki\u2019s runner, held by fear. Gouki cut a crack under the track and set the toll: every lap is a first-year\u2019s breath. Bando pays it with other kids so it is never him. Beaten, his hold on the pull loosens, and the path to the next corner clears. Every win: \u00a53 and one card (90% Common, 10% Uncommon).' },
   mb_cafe: { k: 'Relay mini-boss', img: 'mb_cafe', a: 'Kurata Tetsu, head server of the Cafeteria (south-west). Hard: 28 HP. Second helpings: hit his tray every turn or he eats it. At 12:30 the lunch bell brings help.',
@@ -28110,7 +28110,7 @@ var FLD_SC = {
  * No keys: three COUNCIL SEALS posted around the gym must be collected and pressed onto
  * the Annex board. Three seals open the Trophy→Arena gate. v4.64: Gouki is fought HERE on
  * the Main Court (never outdoors). Call-him-out at the doors sends 3 tough enforcers only.
- * Lore: he willingly allied with the gray-coat man — never possessed. Geometry in PICTURE px. */
+ * Lore: he willingly made the deal — never possessed. Geometry in PICTURE px. */
 var GYMG = {
   foyer: { n: 'Gym \u00b7 Foyer', pic: [1152, 864], s: 1.0, plan: [1, 2, 2, 3],
     open: [[100, 155, 1050, 785]], block: [[700, 40, 1000, 140], [160, 240, 220, 320], [920, 240, 980, 320], [128, 730, 172, 768]], /* v6.5.66 floorwalk: ORDERS mat is floor (spot fl:1) */
@@ -28140,7 +28140,7 @@ var GYMG = {
     doors: { gW: { r: [28, 323, 91, 562], at: [110, 450], to: 'concourse:gE' }, gN: { r: [506, 7, 640, 150], at: [573, 178], to: 'arena:gS', lock: 'seals' }, gE: { r: [1055, 330, 1125, 562], at: [1032, 450], yard: 1 } }, /* sun3-dread-gouki: the gym's side door (no 'to': out to the yard) */
     spots: [{ id: 'seal', r: [940, 380, 1020, 460], at: [980, 500], face: 3 }], foes: [[400, 500], [750, 520]] },
   trophy: { n: 'Gym \u00b7 Trophy Hall', pic: [1152, 864], s: 1.0, plan: [1, 0, 2, 1],
-    open: [[100, 155, 1050, 785]], block: [[160, 200, 240, 320], [320, 200, 400, 320], [480, 200, 560, 320], [640, 200, 720, 320], [800, 200, 880, 320], [300, 40, 850, 130]], /* v6.5.66 floorwalk: GRAY COAT FILE mat is floor (spot fl:1) */
+    open: [[100, 155, 1050, 785]], block: [[160, 200, 240, 320], [320, 200, 400, 320], [480, 200, 560, 320], [640, 200, 720, 320], [800, 200, 880, 320], [300, 40, 850, 130]], /* v6.5.66 floorwalk: the G.D. file mat is floor (spot fl:1) */
     doors: { gS: { r: [447, 738, 696, 850], at: [571, 765], land: [571, 705, 3], to: 'concourse:gN' }, gE: { r: [1055, 330, 1125, 562], at: [1032, 450], to: 'arena:gW', lock: 'seals' } },
     spots: [{ id: 'file', r: [180, 480, 420, 620], at: [300, 660], face: 3, fl: 1 }, { id: 'honors', r: [300, 40, 850, 130], at: [575, 200], face: 3 }], foes: [[600, 700]] },
   arena: { n: 'Gym \u00b7 Main Court', pic: [1280, 720], s: 1.2, plan: [2, 0, 3, 1],
@@ -28649,13 +28649,13 @@ var GYM_SC = {
   in_side: [['', '<p class="dim">Practice court. Tape marks form a circle around nothing.</p>'], ['aoi', 'He practiced alone. He liked it that way.', { mood: 'neutral' }]],
   in_trophy: [['', '<p class="dim">Trophy Hall. Gold for clubs that no longer meet.</p>'], ['ryo', 'He kept the prizes. Threw out the people.', { mood: 'neutral' }]],
   honors: [['', '<p class="dim">CHAMPIONS \u00b7 COUNCIL HONORS. Gouki\u2019s name is first. Twice underlined.</p><p class="dim">(Small print beneath the honors:) Gouki\u2019s lucky charm. He never lets it leave his side, not even in the ring.</p>']],
-  file: [['', '<p class="dim">GRAY COAT FILE. A thin folder. One page: terms of a deal, signed G.D.</p>'], ['aoi', '{slow}He was never taken.{/slow}{p} He asked for this.', { mood: 'neutral' }], ['ryo', 'Unbeatable. That was the price.', { mood: 'neutral' }]],
+  file: [['', '<p class="dim">PRIVATE \u00b7 G.D. A thin folder. One page: terms of a deal, signed G.D.</p>'], ['aoi', '{slow}He was never taken.{/slow}{p} He asked for this.', { mood: 'neutral' }], ['ryo', 'Unbeatable. That was the price.', { mood: 'neutral' }]],
   in_arena: [['', '<p class="dim">Main Court. A purple crack breathes under center tip-off. Every smaller crack in the school runs to this one.</p>'], ['aoi', 'He fed it.{p} On purpose.{p} From the first day.', { mood: 'neutral' }], ['ryo', 'Here. We finish him on his own court.', { mood: 'neutral' }]],
   crack: [['', '<p class="dim">The crack pulses. No voice. Every crack in the school runs to this one. Gouki never needed a voice to tell him what to do.</p>']],
   seal1: [['', '<p class="dim">A red council trophy, engraved with Gouki\u2019s ring.</p>'], ['aoi', 'Press them in the Annex. He left three.', { mood: 'neutral' }]],
   seals3: [['', '<p class="dim">Third trophy. The Annex board will take them all.</p>'], ['aoi', 'Then the arena gate. Then we see what he hid.', { mood: 'neutral' }]],
   press3: [['', '<p class="dim">Three trophies lock into the slots. Somewhere a bolt slides.</p>'], ['aoi', 'Trophy Hall to the Main Court. He wanted someone to find this.', { mood: 'neutral' }], ['ryo', 'Then we take him on his court.', { mood: 'neutral' }]],
-  letter: [['', '<p class="dim">The letter in the drawer. Gray ink. No name.</p>'], ['', '<p class="dim">{slow}“Open your eyes. Break the stone. I will make you unbeatable.”{/slow}</p>'],
+  letter: [['', '<p class="dim">The letter in the drawer. Plain paper. No name.</p>'], ['', '<p class="dim">{slow}“Open your eyes. Break the stone. I will make you unbeatable.”{/slow}</p>'],
     ['gouki', 'I said yes.{p} {slow}I meant yes.{/slow}', { kneel: 0, mood: 'calm' }], ['aoi', 'He\u2019s proud of it. On the Main Court.', { mood: 'neutral' }]],
   boss: [['', '<p class="dim">Gouki Daimon waits at center court. The crack breathes under his feet.</p>'],
     ['gouki', 'You walked my halls. Good.{p} {slow}Now earn the rest.{/slow}', { mood: 'calm' }],
@@ -28684,7 +28684,7 @@ function mainQuestCard() {
   qEnsure();
   var q = qCur();
   if (!q || !q.d) {
-    if (SAVE.ch1) return '<div class="jqcard main done"><span class="jbadge main">MAIN</span><b>Chapter One Complete</b><p class="dim">The gray coat is still out there.</p><em class="jok">\u2713 Completed</em></div>';
+    if (SAVE.ch1) return '<div class="jqcard main done"><span class="jbadge main">MAIN</span><b>Chapter One Complete</b><p class="dim">The man from the shrine is still out there.</p><em class="jok">\u2713 Completed</em></div>';
     return '<div class="jqcard main dim"><span class="jbadge main">MAIN</span><b>No active main quest</b><p class="dim">Talk to the nurse after you meet her to pick up the next lead.</p></div>';
   }
   var st = q.st | 0, steps = q.d.steps || [];
@@ -34435,7 +34435,7 @@ function bkSeg(g, X, Y, a, b, fn) { fn(a, b); }
 function bkStartStation(B) { var DZ = root.FFF_DISTRICT; if (!(DZ && DZ.station && DZ.station.play)) { var ok = B.t + BK.run <= BK.dep; if (ok) B.t += BK.run; bkEnd(B, ok ? 'platform' : 'gate'); return; }
   var k = cinK(), hold = Math.round(1300 * Math.max(k, 0.4)), kind0 = 'smirk'; new Image().src = 'world/bike_ban_cuhd.webp'; B.el.classList.add('stn');
   B.stn = DZ.station.play({ kind: 'live', keep: 1, D: B.lowR ? B.D : 0, skill: B.botMode || 'player', parent: B.el, z: 2, clock: function () { return B.t; }, dep: BK.dep,
-    onPhase: function (n) { ev('world:bike:station:' + n); if (n === 'platform') { B.clockLock = 1; ev('world:bike:end:' + ((B.stn && B.stn.caught) ? 'platform' : 'gate')); } },
+    onPhase: function (n) { ev('world:bike:station:' + n); if (n === 'platform') { B.clockLock = 1; sotaChaseCut((B.stn && B.stn.caught) ? 'platform' : 'gate'); ev('world:bike:end:' + ((B.stn && B.stn.caught) ? 'platform' : 'gate')); } },
     onBan: function (rect, k2, cont) { ev('world:bike:ban:window'); var kind = (B.stn && B.stn.caught) ? 'smirk' : 'wave'; setTimeout(function () { bkCloseUp(B, kind, hold, cont); }, Math.round(380 * Math.max(k, 0.3))); },
     covered: function () { return !!B.el.querySelector('.bkcu'); },
     onDone: function () { var ok = !!(B.stn && B.stn.caught); B.stn = null; B.stnDone = 1; bkEnd(B, ok ? 'platform' : 'gate'); } }); } /* the station's last frame (the platform, the train gone) stays up: they are on the platform, so no cut back out to the street */
@@ -34446,7 +34446,7 @@ function bkEnd(B, grade) { if (B.end) return; sotaChaseCut(grade); B.end = grade
   B.clk.textContent = grade === 'platform' ? bkClock(B) : TD.end; B.el.classList.add('done');
   var L = { platform: [['', '<p class="dim">They hit the platform as the doors slide shut in their faces.</p>'], ['', '<p class="dim">Behind the glass, the man in the long coat smirks.</p>'], ['aoi', 'Seconds. We missed him by seconds.']],
     gate: [['', '<p class="dim">Up the stairs, ' + TD.train + ' is already sliding out.</p>'], ['', '<p class="dim">From the last car, he watches them. Pleased with himself.</p>'], ['ryo', 'He waited to see us.']],
-    road: [['', '<p class="dim">Above the street, ' + TD.train + ' rolls out along the viaduct, lit end to end.</p>'], ['', '<p class="dim">Somewhere on it, a long gray coat.</p>'], ['ryo', 'Too slow.']] }[grade];
+    road: [['', '<p class="dim">Above the street, ' + TD.train + ' rolls out along the viaduct, lit end to end.</p>'], ['', '<p class="dim">Somewhere on it, the man from the shrine.</p>'], ['ryo', 'Too slow.']] }[grade];
   var n = BK.ess[grade], tm = Math.floor(t / 60) + ':' + ('0' + (t % 60).toFixed(1)).slice(-4);
   var fin = function () { SAVE.ess = (SAVE.ess | 0) + n; save(); ev('world:ess:' + n + ':bike'); if (typeof hud === 'function') hud(); toast('+' + n + ' Spirit Essence \u00b7 ' + (grade === 'platform' ? 'Time ' + tm + (B.newBest ? ' \u00b7 new best' : '') : grade === 'gate' ? 'The station' : 'The street'));
     scene(null, [['', '<p class="dim">Twelve minutes later, the all-stations local slides into Platform 2. Same line, slower.</p>'], ['aoi', BK_CFG.TOD === 'night' ? 'He thinks that was the last one.' : 'He thinks he lost us.'], ['ryo', 'Let him think it.'],
@@ -34479,7 +34479,7 @@ function bkEndScene(B, grade, then) { var k = cinK(), t0 = performance.now(), du
   if (B.ph === 'A') { bkTownOn(B); } bkTrainImg(); B.rs.forEach(function (e) { e.style.transition = 'none'; }); var hold = Math.round(1300 * Math.max(k, 0.4));
   if (B.stnDone) { then(); return; }
   if (grade !== 'road' && DZ && DZ.station && DZ.station.play) { var kind = grade === 'platform' ? 'smirk' : 'wave'; new Image().src = 'world/bike_ban_cuhd.webp';
-    B.stn = DZ.station.play({ kind: grade === 'platform' ? 'doors' : 'miss', D: B.lowR ? B.D : 0, parent: B.el, z: 2, onPhase: function (n) { ev('world:bike:station:' + n); if (n === 'platform') { B.clockLock = 1; ev('world:bike:end:' + ((B.stn && B.stn.caught) ? 'platform' : 'gate')); } },
+    B.stn = DZ.station.play({ kind: grade === 'platform' ? 'doors' : 'miss', D: B.lowR ? B.D : 0, parent: B.el, z: 2, onPhase: function (n) { ev('world:bike:station:' + n); if (n === 'platform') { B.clockLock = 1; sotaChaseCut((B.stn && B.stn.caught) ? 'platform' : 'gate'); ev('world:bike:end:' + ((B.stn && B.stn.caught) ? 'platform' : 'gate')); } },
       onBan: function (rect, k2, cont) { ev('world:bike:ban:window'); setTimeout(function () { bkCloseUp(B, kind, hold, cont); }, Math.round(380 * Math.max(k, 0.3))); },
       covered: function () { return !!B.el.querySelector('.bkcu'); },
       onDone: function () { B.stn = null; B.el.classList.remove('stn'); then(); } }); B.el.classList.add('stn'); return; }
@@ -35504,7 +35504,7 @@ function v630Cast() {
   var foxed = !!(SAVE.ch1 || (SAVE.sc && SAVE.sc.fox));
   add('warden1', 'Sora', 'Holds the shrine', foxed, 'Wardens');
   add('warden2', 'Kenji', 'Watches the stone', foxed, 'Wardens');
-  add('warden3', 'Yuki', 'Waits on the gray coat', foxed, 'Wardens');
+  add('warden3', 'Yuki', 'Keeps watch', foxed, 'Wardens');
   var genji = !!(SAVE.ch1 || (SAVE.dg && SAVE.dg.c2 && SAVE.dg.c2.e && SAVE.dg.c2.e.genji));
   if (ch >= 2) add('genji', 'Genji Kurogane', 'Boxing coach', genji, 'Allies');
   var tsu = ch >= 2 && typeof c2S === 'function' && c2S().e && c2S().e.sumire;
@@ -35548,7 +35548,7 @@ function v630Article(cat, sel) {
   }
   if (sel.id === 'warden1') return '<div class="cxart"><p>Sora. \u201cWe\u2019ll take care of the shrine\u2014you go.\u201d</p></div>';
   if (sel.id === 'warden2') return '<div class="cxart"><p>Kenji. \u201cDon\u2019t worry about the stone. We\u2019ve got it.\u201d</p></div>';
-  if (sel.id === 'warden3') return '<div class="cxart"><p>Yuki. \u201cCome back when that gray coat falls.\u201d</p></div>';
+  if (sel.id === 'warden3') return '<div class="cxart"><p>Yuki. \u201cCome back when you\u2019re ready.\u201d</p></div>';
   if (sel.id === 'ryo') return '<div class="cxart"><p>Ryo Kazan. Flame-touched transfer who never bows, leads from the front.</p></div>';
   if (sel.id === 'gym' && (SAVE.gouki || SAVE.ch1)) return '<div class="cxart"><p>North. Gouki has fallen. The doors are open.</p></div>';
   if (sel.id === 'artwing' && cxLv('artwing') > 1) return '<div class="cxart"><p>The Art & Music Wing is open. Studios, the Wall of Sound, and the Music Hall are inside.</p></div>';
