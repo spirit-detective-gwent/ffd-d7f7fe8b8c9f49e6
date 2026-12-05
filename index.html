@@ -18995,7 +18995,7 @@ function fight(grp, boss, ctx) { if (ctx && ctx.dg && ctx.dgk && !boss && !ctx.g
   if (typeof cafHushFight === 'function') cafHushFight(ctx, foes, n, boss); /* sun3-dread-cafe: tickets, Kurata HP / bell / conduit from tonight */
   if (typeof libHushFight === 'function') libHushFight(ctx, foes, n, boss); /* sun3-dread-lib stakes: Cards, Mizuno HP from the Lost */
   var base = boss ? 5 + join.length : ctx.mini ? 3 : n, extra = 0; // v4.7 soda: +1 item, 50% +2 in a group / relay fight, +2 vs Gouki; uses one of its 2 fights
-  if (typeof raceHushFight === 'function') raceHushFight(ctx, foes, n, boss); /* sun3-dread-race: Fouls, Bando HP from the Lost */
+  if (typeof raceHushFight === 'function') raceHushFight(ctx, foes, n, boss); /* sun3-dread-race: Fouls, Bando HP from the Lost */ if (typeof sprFightStart === 'function') sprFightStart(ctx, boss); /* strike-rules */
   var sodaFx = ''; if (SAVE.sodaOn > 0 && !ctx.c2spar) { sodaFx = SODA_K[SAVE.sodaK] ? SAVE.sodaK : ''; SAVE.sodaOn--; var sk = SAVE.sodaK; if (!SAVE.sodaOn) SAVE.sodaK = ''; save(); hud(); ev('world:soda:used:' + sk + ':' + extra + ':' + SAVE.sodaOn); }
   var yb = ctx.c2spar ? 0 : (ctx.dg === 'c2' ? ch2FightYen(foes, boss, ctx) : fightYen(boss ? base : 0, !!ctx.mini, n)), ye = 0; ev('world:yen:roll:' + yb + ':' + ye); // v4.31.1; Ch2 uses ch2FightYen (50% of ¥3 / ¥2). No floating yen popup.
   var lo = STORY ? STORY.loadout(SAVE) : {};
@@ -25677,7 +25677,7 @@ function libCollectStart() { var S = libS(), R = LIBG.ante, N = W.libN || (W.lib
 /*LIBHUSH_BEGIN*/
 /* sun3-dread-lib STAKES (Ernest t3409u: "If I don't do what Big Daigo says there should be a bad outcome"; plan /workspace/sun3/dread/LIBRARY_STAKES_PLAN.md, approved t3409s13227).
  * Source: tools/dread/stakes.js, spliced here by tools/ch1final/dread_lib_stakes_edits.py (edit THAT, never index.html).
- * CARDS: noise Ryo makes. A fight in the open (not from behind) or defying Daigo puts a Card on him. A quiet win from behind wipes one. Three Cards = a HAUL: the speaker reads a name
+ * CARDS: noise Ryo makes. strike-rules (t1282u): seen and NOT winning round one (lost / escaped; wave 2 never counts), or seen and running out of the room, or defying Daigo, puts a Card on him. A clean win from behind wipes one (floor 0). Leaving resets nothing. Three Cards = a HAUL: the speaker reads a name
  * from the Roll and that student is taken east, for good (unless Ryo is in the room and gets between them). Cards >= 1: patrols notice faster; >= 2: they call each other in and
  * the reinforcement spots fill. BELLS: lying low in a safe room wipes a Card but rings a Bell; three Bells and the Collection comes early.
  * Daigo's three orders (Hina, Yuto, the Collection at the FIRST unplug): obey = someone is lost (or Mizuno gets the pages) and that room's patrol stands down; defy = a Card and a fight.
@@ -25767,8 +25767,8 @@ function libSay(who, t) { libPend(function () { if (typeof comment === 'function
 /* the one noise entry point (kind: fight | card | defy | hear ...) */
 function libNoise(kind, w) { if (!libHushLive()) return 0; var h = libH(), c0 = libCards(); w = w == null ? 1 : +w || 0;
   h.noise = Math.max(0, Math.min(LIB_HUSH.cap, h.noise + w)); var c1 = libCards(); save(); ev('world:lib:noise:' + kind + ':' + c1); libHushFoes(); libHushHud();
-  if (c1 > c0 && c1 === 1) libSay('aoi', 'That\u2019s a card on you. Patrols notice you faster now.');
-  else if (c1 > c0 && c1 === 2) libSay('aoi', 'Two cards. More patrols, and they call each other in.');
+  if (c1 > c0 && c1 === 1) libSay('aoi', sprWhy(kind) + 'That\u2019s a card on you. Patrols notice you faster now.');
+  else if (c1 > c0 && c1 === 2) libSay('aoi', sprWhy(kind) + 'Two cards. More patrols, and they call each other in.');
   if (c1 >= LIB_HUSH.cap && c1 > c0 && !h.haulDue) { h.haulDue = 1; save(); libPend(libHaul); }
   return c1; }
 function libQuiet(kind) { if (!libHushLive()) return; var h = libH(); if (h.noise <= 0) { ev('world:lib:quiet:' + kind + ':0'); return; } h.noise = Math.max(0, h.noise - 1); save(); ev('world:lib:quiet:' + kind + ':' + libCards()); libHushFoes(); libHushHud();
@@ -25779,7 +25779,7 @@ function libHushFoes() { if (!libRoom()) return; var c = libCards(); (W.dgF || [
 function libHushFight(ctx, foes, n, boss) { if (typeof artHushFight === 'function') artHushFight(ctx, foes, n, boss); /* sun3-dread-art: Marks, Mai HP */ if (boss || !ctx || !libHushLive()) return;
   if (ctx.mini === 'mb_lib') { if (ctx.toughHp) return; var F = hushBossFeed('lib'), m = libMzHp(); if (m) { ctx.toughHp = m; ev('world:lib:mz:hp:' + m); } if (F.freeMove) { ctx.foeOpen = 1; ev('world:lib:mz:open'); } return; }
   if (ctx.dg !== 'lib' || ctx.mini || ctx.sqItem) return; var h = libH();
-  if (!ctx.libev) { if (ctx.amb && ctx.amb.side === 'back') { ctx.libq = 1; ev('world:lib:fight:quiet'); } else libNoise('fight', 1); }
+  if (!ctx.libev) { if (ctx.amb && ctx.amb.side === 'back') { ctx.libq = 1; ev('world:lib:fight:quiet'); } else sprFront(ctx); }
   var hv = h.heavy ? LIB_HUSH.heavyHp : 0, gd = ctx.libev === 'collect' && h.grudge ? LIB_HUSH.heavyHp : 0; if ((!hv && !gd) || ctx.toughHp) return;
   var CH = root.ENGINE && ENGINE.chars ? ENGINE.chars() : {};
   ctx.toughHp = foes.map(function (id, i) { var b = n === 3 ? GROUP3_HP : (((CH[id] || CH[String(id).replace(/g$/, '')] || {}).hp) | 0) || 18; return b + hv + (i === 0 ? gd : 0); }); ev('world:lib:heavy:' + ctx.toughHp.join(',')); }
@@ -25854,7 +25854,7 @@ function libCollObeyLines(Wd) { return [['', '<p class="dim">Ryo steps aside. Da
 function libUnpDone() { if (libUnp() >= 3) scene(null, LIB_SC.unp_all, function () { if (typeof sayKey === 'function') sayKey('hint', 'unplug_done'); else toast('The west door\u2019s clear. Mizuno\u2019s back there.'); }); }
 /* back() -> libBack(): true = handled here (stop) */
 function libStakeBack(win, st) { var c = st.ctx || {}, ok = win && !st.escaped, h;
-  if (ok && c.libq) libQuiet('fight');
+  if (ok && c.libq) libQuiet('fight'); sprFrontEnd(c, ok, libNoise); /* strike-rules */
   if (!libHushLive() && c.libev !== 'haul') return false; h = libH();
   if (c.libev === 'haul') { var id = c.libHaul, H = W.libHaul; W.libHaul = null; if (H) H.esc.forEach(function (s) { libFade(s, 300); }); if (ok) { libSave(id, 'haul'); libPend(function () { W.dlg = true; scene(null, LIB_HS.haul_won.map(function (l) { return [l[0], l[1].replace(/\{name\}/g, libFirst(id)), l[2]]; }), function () { W.dlg = false; }); }); } else libLose(id, 'haulfight'); return true; }
   if (c.libev === 'peri_ev') { delete h.pend.hina; if (ok) { h.def.hina = 'fight'; h.grudge = 1; save(); libSave('hina', 'fight'); return false; } h.def.hina = 'fled'; save(); libFadeN(['pb1', 'pb2']); libLose('hina', 'fled'); return true; }
@@ -25907,7 +25907,7 @@ function libHushHud() { var e = document.getElementById('libhush'), h = libS().h
   if (e.dataset.sig !== sig) { e.dataset.sig = sig; e.innerHTML = '<b>CARDS</b><span>' + pip(c, 'i') + '</span><b>BELLS</b><span>' + pip(b, 'u') + '</span>'; }
   e.className = 'on' + (c >= 2 ? ' hot' : ''); }
 function libRollHtml() { var h = libH(), lab = { held: 'held', saved: 'safe', lost: 'sent east' };
-  return '<p>' + LIB_ROLL.map(function (id) { return '<span class="lr ' + h.roll[id] + '">' + LIB_NM[id] + ' \u00b7 ' + lab[h.roll[id]] + '</span>'; }).join('<br>') + '</p><p class="dim">Cards ' + libCards() + '/3 \u00b7 Bells ' + h.bells + '/3. At three Cards, a name is read.</p>'; }
+  return '<p>' + LIB_ROLL.map(function (id) { return '<span class="lr ' + h.roll[id] + '">' + LIB_NM[id] + ' \u00b7 ' + lab[h.roll[id]] + '</span>'; }).join('<br>') + '</p><p class="dim">Cards ' + libCards() + '/3 \u00b7 Bells ' + h.bells + '/3. At three Cards, a name is read. Seen and not winning round one, or seen and running out: +1. Clean hit from behind: -1 (never below 0). Leaving resets nothing.</p>'; }
 function libRollCard() { ev('world:lib:roll:card'); W.dlg = true; scene(null, [['', lnote('THE LIST \u00b7 tonight', libRollHtml())]], function () { W.dlg = false; }); }
 /* ---- Mizuno: the count, the tally card, the nurse's count ---- */
 function libMotive() { var L = LIB_SC.motive.slice(); if (!libS().hush || !libS().hush.seen) return L; var n = libRollN('lost'), sv = libRollN('saved'), T;
@@ -25934,16 +25934,16 @@ var LIB_HS = {
   ask_dim: { hina: 'Walk away: Hina is taken to Gouki. The patrol here leaves. Take her Card: it goes on you. Stop Daigo: you get a Card, and a fight.',
     yuto: 'Walk away: Yuto is taken to Gouki, and Mizuno gets his pages (+2 HP). The patrol here leaves. Stop the prefect: you get a Card, and a fight.',
     coll: 'Stand aside: every student still held is taken to Gouki. The gallery patrol leaves. Stop them: you get a Card, and a fight.' },
-  hush_board: [['', lnote('LIBRARY RULES', '<p>Quiet.</p><p>Fight where my patrols can see you, you get a <b>Card</b>. Three Cards and I read a name. <b>That student goes to Gouki.</b></p><p class="sig">\u2014 Big Daigo, Floor Prefect</p>')],
+  hush_board: [['', lnote('LIBRARY RULES', '<p>Quiet.</p><p>Be seen by my patrols and don\u2019t put them down in the first round, you get a <b>Card</b>. Run out after they see you, still a Card. Three Cards and I read a name. <b>That student goes to Gouki.</b></p><p class="sig">\u2014 Big Daigo, Floor Prefect</p>')],
     ['ryo', 'So if we\u2019re loud, somebody else pays for it.', { mood: 'neutral' }], ['aoi', 'Then we hit them from behind. Quietly.', { mood: 'neutral' }],
-    ['@tip', 'libhush', { t: 'Cards', h: '<p>Fighting where a patrol can see you adds a <b>Card</b>. Sneak up from behind and win to remove one. At <b>3 Cards</b>, a student on the list is taken to Gouki for good, unless you step in. Tap CARDS to see the list.</p>' }]],
+    ['@tip', 'libhush', { t: 'Cards', h: '<p>A patrol that sees you costs a <b>Card</b> if you don\u2019t win the fight in <b>Round 1</b>, or if you run out of the room after being seen. Leaving never wipes a Card. Win a fight you start from behind to remove one (never below 0). At <b>3 Cards</b>, a student on the list is taken to Gouki for good, unless you step in. Tap CARDS to see the list.</p>' }]],
   haul_none: [['', '<p class="dim">A speaker clicks. <b>\u201cNo names left on the sheet.\u201d</b> Then, quieter: <b>\u201cFind the noise.\u201d</b></p>'], ['aoi', 'Nobody left for them to take. Now they hunt us.', { mood: 'neutral' }]],
   haul_stop: [['ryo', 'Let go of them.', { hype: 1, mood: 'angry' }], ['bully3', 'That\u2019s three Cards. Step aside, Kazan.', { mood: 'neutral' }]],
   haul_won: [['', '<p class="dim">The prefects scatter. {name} is shaking, but still here.</p>'], ['aoi', '{name}, stay put. Nobody\u2019s taking you tonight.', { mood: 'neutral' }]],
   peri_obey: [['', '<p class="dim">Ryo keeps walking. Behind him the stamp comes down. Two prefects walk Hina toward the far door. Her lips move. No sound.</p>'],
     ['bully2', 'Good. {slow}Periodicals is quiet for you tonight, Kazan.{/slow}', { mood: 'neutral', nm: 'Big Daigo' }], ['aoi', 'That was a choice, Ryo.', { mood: 'sad' }], ['ryo', '{slow}I know.{/slow}', { mood: 'neutral' }]],
   peri_card: [['ryo', 'Give it here. It\u2019s mine now.', { mood: 'neutral' }], ['', '<p class="dim">Daigo pins the purple card to Ryo\u2019s sleeve, slow and neat. Then he walks out with the prefect.</p>'],
-    ['bully2', 'Noted, Kazan. {slow}Mizuno will see it.{/slow}', { mood: 'neutral', nm: 'Big Daigo' }], ['aoi', 'One card on you. Every fight in the open adds another.', { mood: 'neutral' }]],
+    ['bully2', 'Noted, Kazan. {slow}Mizuno will see it.{/slow}', { mood: 'neutral', nm: 'Big Daigo' }], ['aoi', 'One card on you. Every time they see us and we don\u2019t win round one, another.', { mood: 'neutral' }]],
   peri_win: [['', '<p class="dim">Daigo staggers to the west door, holding his ribs.</p>'], ['bully2', 'Mizuno will hear. {slow}So will Gouki.{/slow}', { mood: 'angry', nm: 'Big Daigo' }]],
   car_obey: [['', '<p class="dim">The prefect feeds the last page into the box. It hums. He walks out with it, and the far patrol follows him.</p>'],
     ['aoi', 'Those pages go to Mizuno. He\u2019ll be stronger for it.', { mood: 'sad' }], ['ryo', 'And Yuto keeps writing.', { mood: 'neutral' }]],
@@ -26435,7 +26435,7 @@ function artBondScene() { var S = artS(), R = ARTG.hall, P = function (x, y) { r
 /*ARTHUSH_BEGIN*/
 /* sun3-dread-art: the Art & Music Wing stakes (Ernest t3393u/t3394u/t3442u/t3444u, picks t3445u, drumbeat approved t3478u; plan /workspace/sun3/dread/ART_PLAN.md).
  * Source: tools/dread/art_stakes.js, spliced here by tools/ch1final/dread_art_edits.py (edit THAT, never index.html).
- * Mai's rule: KEEP TEMPO, OR BE SENT TO THE GYM. The library systems, reused with the same numbers (LIB_HUSH): MARKS (= the library's Cards: a fight in the open,
+ * Mai's rule: KEEP TEMPO, OR BE SENT TO THE GYM. The library systems, reused with the same numbers (LIB_HUSH): MARKS (= the library's Cards, strike-rules t1282u: seen and not winning round one / seen and running out = +1, a clean win from behind = -1 floor 0; was: a fight in the open,
  * defying an order or stepping in = +1; a quiet win from behind = -1; 1 Mark notice x0.8, 2 Marks call-in x1.4 and the spare spots fill), a WALK-OUT at 3 Marks
  * (= the Haul: a name is called, two drumline boys walk in and march the student out toward the gym; walk into them to stop it), REST in the Kiln Lounge
  * (couch or a machine, once per visit: -1 Mark, +1 Bell; 3 Bells = the Count-off comes early, off screen), the TEMPO BOARD (= the Roll), the tally, the crack.
@@ -26476,8 +26476,8 @@ function artSay(who, t) { libPend(function () { if (typeof comment === 'function
 /* the one noise entry point (Marks) */
 function artNoise(kind, w) { if (!artHushLive()) return 0; var h = artH(), c0 = artCards(); w = w == null ? 1 : +w || 0;
   h.noise = Math.max(0, Math.min(LIB_HUSH.cap, h.noise + w)); var c1 = artCards(); save(); ev('world:art:noise:' + kind + ':' + c1); artHushFoes(); artHushHud();
-  if (c1 > c0 && c1 === 1) artSay('aoi', 'That\u2019s a mark on you. Patrols notice you faster now.');
-  else if (c1 > c0 && c1 === 2) artSay('aoi', 'Two marks. More drummers, and they call each other in.');
+  if (c1 > c0 && c1 === 1) artSay('aoi', sprWhy(kind) + 'That\u2019s a mark on you. Patrols notice you faster now.');
+  else if (c1 > c0 && c1 === 2) artSay('aoi', sprWhy(kind) + 'Two marks. More drummers, and they call each other in.');
   if (c1 >= LIB_HUSH.cap && c1 > c0 && !h.haulDue) { h.haulDue = 1; save(); libPend(artHaul); }
   return c1; }
 function artQuiet(kind) { if (!artHushLive()) return; var h = artH(); if (h.noise <= 0) { ev('world:art:quiet:' + kind + ':0'); return; } h.noise = Math.max(0, h.noise - 1); save(); ev('world:art:quiet:' + kind + ':' + artCards()); artHushFoes(); artHushHud();
@@ -26487,7 +26487,7 @@ function artHushFoes() { if (!artRoom()) return; var c = artCards(); (W.dgF || [
 function artHushFight(ctx, foes, n, boss) { if (boss || !ctx || !artHushLive()) return;
   if (ctx.mini === 'mb_art') { if (ctx.toughHp) return; var F = hushBossFeed('art'), m = artMaiHp(); if (m) { ctx.toughHp = m; ev('world:art:mai:hp:' + m); } if (F.freeMove) { ctx.foeOpen = 1; ev('world:art:mai:open'); } return; }
   if (ctx.dg !== 'art' || ctx.mini || ctx.sqItem) return; var h = artH();
-  if (!ctx.artev) { if (ctx.amb && ctx.amb.side === 'back') { ctx.artq = 1; ev('world:art:fight:quiet'); } else artNoise('fight', 1); }
+  if (!ctx.artev) { if (ctx.amb && ctx.amb.side === 'back') { ctx.artq = 1; ev('world:art:fight:quiet'); } else sprFront(ctx); }
   if (!h.heavy || ctx.toughHp) return; var CH = root.ENGINE && ENGINE.chars ? ENGINE.chars() : {};
   ctx.toughHp = foes.map(function (id) { var b = n === 3 ? GROUP3_HP : (((CH[id] || CH[String(id).replace(/g$/, '')] || {}).hp) | 0) || 18; return b + LIB_HUSH.heavyHp; }); ev('world:art:heavy:' + ctx.toughHp.join(',')); }
 function artMaiBonus() { return hushBossFeed('art').hp; }
@@ -26576,7 +26576,7 @@ function artE3Pick(p) { var h = artH(), N = W.libN || {};
 function artXMark(s, on) { if (!s || !s.el) return; var x = s.el.querySelector('.apx'); if (on && !x) { x = document.createElement('i'); x.className = 'apx'; s.el.appendChild(x); } else if (!on && x) x.remove(); }
 /* ---- back() -> artBack(): true = handled here ---- */
 function artStakeBack(win, st) { var c = st.ctx || {}, ok = win && !st.escaped, h, N = W.libN || {};
-  if (ok && c.artq) artQuiet('fight');
+  if (ok && c.artq) artQuiet('fight'); sprFrontEnd(c, ok, artNoise); /* strike-rules */
   if (!artHushLive() && c.artev !== 'haul') return false; h = artH();
   if (c.artev === 'haul') { var id = c.artHaul, H = W.artHaul; W.artHaul = null; if (H) H.esc.forEach(function (s) { libFade(s, 300); });
     if (ok) { artSave(id, 'haul'); libPend(function () { W.dlg = true; scene(null, ART_HS.haul_won.map(function (l) { return [l[0], l[1].replace(/\{name\}/g, artFirst(id)), l[2]]; }), function () { W.dlg = false; var v = W.libN && W.libN[id]; if (v && artRoom() === ART_ROLL_AT[id] && !ART_MURW[id]) { artXMark(v, 0); artWalkOut(v, id); delete W.libN[id]; } }); }); } else artLose(id, 'haulfight'); return true; }
@@ -26716,7 +26716,7 @@ function artHushHud() { var e = document.getElementById('arthush'), h = artS().h
   e.className = 'on' + (c >= 2 ? ' hot' : ''); }
 function artBoardHtml() { var h = artH(), on = ART_ROLL.filter(function (id) { return h.roll[id] !== 'lost'; }), gym = ART_ROLL.filter(function (id) { return h.roll[id] === 'lost'; });
   var col = function (L, cls) { return L.length ? L.map(function (id) { return '<span class="lr ' + cls + '">' + ART_HNM[id] + '</span>'; }).join('<br>') : '<span class="dim">\u2014</span>'; };
-  return '<div class="atb"><div><b>ON TEMPO</b>' + col(on, 'saved') + '</div><div><b>TO THE GYM</b>' + col(gym, 'lost') + '</div></div><p class="dim">Marks ' + artCards() + '/3 \u00b7 Bells ' + h.bells + '/3. At three Marks, a name is called.</p>'; }
+  return '<div class="atb"><div><b>ON TEMPO</b>' + col(on, 'saved') + '</div><div><b>TO THE GYM</b>' + col(gym, 'lost') + '</div></div><p class="dim">Marks ' + artCards() + '/3 \u00b7 Bells ' + h.bells + '/3. At three Marks, a name is called. Seen and not winning round one, or seen and running out: +1. Clean hit from behind: -1 (never below 0). Leaving resets nothing.</p>'; }
 function artBoardCard() { ev('world:art:board:card'); W.dlg = true; scene(null, [['', lnote('THE TEMPO BOARD \u00b7 tonight', artBoardHtml())]], function () { W.dlg = false; }); }
 function artBoardIntro() { var h = artH(); if (h.seen || !artHushLive()) { artHushHud(); return; } h.seen = 1; save(); ev('world:art:board:intro'); W.dlg = true; scene(null, ART_HS.board, function () { W.dlg = false; artHushHud(); }); }
 /* new Looks (glints; the verbs stay "Look" so the glint pass turns them into cues) */
@@ -26768,7 +26768,7 @@ var ART_HS = {
     e3: 'Stay hidden: Daichi has a purple X on his hand. Free Kaede\u2019s mural before the next Walk-Out and he is safe. If the Walk-Out comes first, he is gone. Step in: you get a Mark, and a fight. Win and he is safe now.' },
   board: [['', lnote('THE TEMPO BOARD \u00b7 Wing rules', '<p>Keep tempo.</p><p>Fall off the beat and you get a mark. <b>Three marks: a name is called, and marches to the gym.</b></p><p class="sig">K. Mai, Drumline Captain. By order of the Council.</p>')],
     ['aoi', 'Every fight we start in the open is a mark on you.', { mood: 'neutral' }], ['ryo', 'And at three?', { mood: 'neutral' }], ['aoi', 'Somebody on that board walks to the gym. Not us. Them.', { mood: 'sad' }],
-    ['@tip', 'arthush', { t: 'Keep tempo', h: '<p>Fighting where a drummer can see you adds a <b>Mark</b>. Sneak up from behind and win to remove one. At <b>3 Marks</b>, a student on the Tempo Board is marched to Gouki for good, unless you step in.</p><p>Mai\u2019s <b>downbeat</b> freezes the patrols: cross on the beat. Tap MARKS to see the board.</p>' }]],
+    ['@tip', 'arthush', { t: 'Keep tempo', h: '<p>A drummer who sees you costs a <b>Mark</b> if you don\u2019t win the fight in <b>Round 1</b>, or if you run out of the room after being seen. Leaving never wipes a Mark. Win a fight you start from behind to remove one (never below 0). At <b>3 Marks</b>, a student on the Tempo Board is marched to Gouki for good, unless you step in.</p><p>Mai\u2019s <b>downbeat</b> freezes the patrols: cross on the beat. Tap MARKS to see the board.</p>' }]],
   e1: [['', '<p class="dim">A drumline boy raps time on the bench rail. A first-year stands beside him, eyes down.</p>'], ['drum', 'Watanabe. Off tempo. Captain sends you to the gym.', { mood: 'angry' }],
     ['aoi', 'A crack under that bench. Like the one in the library. Gouki is cutting them everywhere.', { mood: 'neutral' }], ['aoi', 'They\u2019re walking him out the front doors. Get between them, or let them pass.', { mood: 'sad' }],
     ['@tip', 'artwalk', { t: 'Walk-Out', h: '<p>Walk into them to step in: you get a <b>Mark</b>, and a fight. Win and Iori is safe. Lose or run and he is <b>gone for good</b>. The patrol in this room leaves.</p>' }]],
@@ -27196,7 +27196,7 @@ function cafPost(done) { W.dlg = true; AU.play('shatter', { gain: 0.8 }); wSpark
 /*CAFHUSH_BEGIN*/
 /* sun3-dread-cafe: the Cafeteria stakes, "Seconds" (Ernest t3402u build approval, t3517u overnight build, t3520u Bando's influence; plan /workspace/sun3/dread/CAFE_PLAN.md).
  * Source: tools/dread/cafe_stakes.js, spliced here by tools/ch1final/dread_cafe_edits.py (edit THAT, never index.html).
- * Kurata's rule: NOBODY LEAVES WITHOUT SECONDS. The library systems with the same numbers (LIB_HUSH): TICKETS (= the library's Cards: a fight in the open,
+ * Kurata's rule: NOBODY LEAVES WITHOUT SECONDS. The library systems with the same numbers (LIB_HUSH): TICKETS (= the library's Cards, strike-rules t1282u: seen and not winning round one / seen and running out = +1, a clean win from behind = -1 floor 0; was: a fight in the open,
  * stepping in or stamping a conduit = +1; a quiet win from behind = -1; 1 ticket notice x0.8, 2 tickets call-in x1.4), a SECONDS CALL at 3 tickets (= the Haul:
  * the tannoy reads a name, two servers walk in to take that student to the van; walk into them to stop it), REST in the Break Room (sofa or a machine,
  * once per visit: -1 ticket, +1 bell; 3 bells = the van leaves early, off screen), THE MANIFEST (= the Roll), the tally, the conduit.
@@ -27233,8 +27233,8 @@ function cafFeedN() { return hushBossFeed('cafe').lost; }
 /* the one noise entry point (tickets) */
 function cafNoise(kind, w) { if (!cafHushLive()) return 0; var h = cafH(), c0 = cafCards(); w = w == null ? 1 : +w || 0;
   h.noise = Math.max(0, Math.min(LIB_HUSH.cap, h.noise + w)); var c1 = cafCards(); save(); ev('world:cafe:noise:' + kind + ':' + c1); cafHushFoes(); cafHushHud();
-  if (c1 > c0 && c1 === 1) cafSay('aoi', 'That punched a ticket. The servers notice us faster now.');
-  else if (c1 > c0 && c1 === 2) cafSay('aoi', 'Two tickets. More of them, and they call each other in.');
+  if (c1 > c0 && c1 === 1) cafSay('aoi', sprWhy(kind) + 'That punched a ticket. The servers notice us faster now.');
+  else if (c1 > c0 && c1 === 2) cafSay('aoi', sprWhy(kind) + 'Two tickets. More of them, and they call each other in.');
   if (c1 >= LIB_HUSH.cap && c1 > c0 && !h.haulDue) { h.haulDue = 1; save(); libPend(cafHaul); }
   return c1; }
 function cafQuiet(kind) { if (!cafHushLive()) return; var h = cafH(); if (h.noise <= 0) { ev('world:cafe:quiet:' + kind + ':0'); return; } h.noise = Math.max(0, h.noise - 1); save(); ev('world:cafe:quiet:' + kind + ':' + cafCards()); cafHushFoes(); cafHushHud();
@@ -27247,7 +27247,7 @@ function cafHushFight(ctx, foes, n, boss) { if (boss || !ctx || !cafHushLive()) 
     ctx.serveO = cafSeconds(F.lost); ev('world:cafe:kurata:bell:' + ctx.serveO.bell + ':' + ctx.serveO.jhp);
     if (cafH().cond) { ctx.crackOff = 1; ev('world:cafe:kurata:nocond'); } return; }
   if (ctx.dg !== 'cafe' || ctx.mini || ctx.sqItem) return; var h = cafH();
-  if (!ctx.cafev) { if (ctx.amb && ctx.amb.side === 'back') { ctx.cafq = 1; ev('world:cafe:fight:quiet'); } else cafNoise('fight', 1); }
+  if (!ctx.cafev) { if (ctx.amb && ctx.amb.side === 'back') { ctx.cafq = 1; ev('world:cafe:fight:quiet'); } else sprFront(ctx); }
   if (!h.heavy || ctx.toughHp) return; var CH2 = root.ENGINE && ENGINE.chars ? ENGINE.chars() : {};
   ctx.toughHp = foes.map(function (id) { var b = n === 3 ? GROUP3_HP : (((CH2[id] || CH2[String(id).replace(/g$/, '')] || {}).hp) | 0) || 18; return b + LIB_HUSH.heavyHp; }); ev('world:cafe:heavy:' + ctx.toughHp.join(',')); }
 function cafSeconds(n) { n = n | 0; return { bell: Math.max(CAF_SEC.min, CAF_SEC.bell - n * CAF_SEC.perFed), jhp: CAF_SEC.jhp + n * CAF_SEC.jhpPer }; }
@@ -27346,7 +27346,7 @@ function cafHaulStop() { var H = W.cafHaul; H.fight = 1; clearTimeout(W.cafHaulB
   scriptedFight({ key: 'chaul', lines: CAF_HS.haul_stop, grp: ['bully4', 'bully3'], foe: foe, focus: H.esc.concat([W.cafN && W.cafN[H.id]]).filter(Boolean), ctx: { dg: 'cafe', dgk: 'chaul', dgm: W.inside.id, cafev: 'haul', cafHaul: H.id } }); }
 /* ---- back() -> cafStakeBack (called from cafBack) ---- */
 function cafStakeBack(win, st) { var c = st.ctx || {}, ok = win && !st.escaped, h;
-  if (ok && c.cafq) cafQuiet('fight');
+  if (ok && c.cafq) cafQuiet('fight'); sprFrontEnd(c, ok, cafNoise); /* strike-rules */
   if (!cafHushLive() && c.cafev !== 'haul') return false; h = cafH();
   if (c.cafev === 'haul') { var id = c.cafHaul, H = W.cafHaul; W.cafHaul = null; if (H) H.esc.forEach(function (s) { libFade(s, 300); });
     if (ok) { cafSave(id, 'haul'); libPend(function () { W.dlg = true; scene(null, CAF_HS.haul_won.map(function (l) { return [l[0], l[1].replace(/\{name\}/g, cafFirst(id)), l[2]]; }), function () { W.dlg = false; var v = W.cafN && W.cafN[id]; if (v && cafRoom() === CAF_ROLL_AT[id]) { v.el.classList.remove('hollow'); cafWalkOut(v, cafRoom(), cafRoom() === 'bakery' ? 'gS' : cafHaulDoor(cafRoom()), 120); delete W.cafN[id]; } }); }); }
@@ -27418,7 +27418,7 @@ function cafHushHud() { var e = document.getElementById('cafhush'), h = cafS().h
   e.className = 'on' + (c >= 2 ? ' hot' : ''); }
 function cafBoardHtml() { var h = cafH(), here = CAF_ROLL.filter(function (id) { return h.roll[id] !== 'lost'; }), van = CAF_ROLL.filter(function (id) { return h.roll[id] === 'lost'; });
   var col = function (L, cls) { return L.length ? L.map(function (id) { return '<span class="lr ' + cls + '">' + CAF_HNM[id] + (id === 'haru' && h.fed ? ' <i>(seconds)</i>' : '') + '</span>'; }).join('<br>') : '<span class="dim">\u2014</span>'; };
-  return '<div class="atb"><div><b>STILL HERE</b>' + col(here, 'saved') + '</div><div><b>ON THE VAN</b>' + col(van, 'lost') + '</div></div><p class="dim">Tickets ' + cafCards() + '/3 \u00b7 Bells ' + h.bells + '/3. At three tickets, a name is read.</p>'; }
+  return '<div class="atb"><div><b>STILL HERE</b>' + col(here, 'saved') + '</div><div><b>ON THE VAN</b>' + col(van, 'lost') + '</div></div><p class="dim">Tickets ' + cafCards() + '/3 \u00b7 Bells ' + h.bells + '/3. At three tickets, a name is read. Seen and not winning round one, or seen and running out: +1. Clean hit from behind: -1 (never below 0). Leaving resets nothing.</p>'; }
 function cafBoardCard() { ev('world:cafe:board:card'); W.dlg = true; scene(null, [['', lnote('THE MANIFEST \u00b7 tonight', cafBoardHtml())]], function () { W.dlg = false; }); }
 function cafBoardIntro(after) { var h = cafH(); if (h.seen || !cafHushLive()) { cafHushHud(); if (after) after(); return; } h.seen = 1; save(); ev('world:cafe:board:intro'); W.dlg = true; scene(null, [['', lnote('THE MANIFEST \u00b7 tonight', cafBoardHtml())]].concat(CAF_HS.board), function () { W.dlg = false; cafHushHud(); if (after) after(); }); }
 /* new Looks / the dock board */
@@ -27463,7 +27463,7 @@ var CAF_HS = {
   itsuki_wake: [['', '<p class="dim">The baker drops the dough. He looks at his hands like they belong to someone else.</p>'], ['aoi', 'Break Room. Go, while they\u2019re busy.', { mood: 'neutral' }]],
   itsuki_lost: [['', '<p class="dim">While Ryo was down, a server walked the baker out the back. The rack is empty.</p>'], ['aoi', 'They took him while we were down.', { mood: 'sad' }]],
   hum: [['', '<p class="dim">The shutter is humming now.</p>']],
-  board: [['aoi', 'A fight in the open puts a Ticket on you. Three Tickets and a name is read. That student goes out on the van to Gouki.', { mood: 'neutral' }], ['aoi', 'Resting in the Break Room takes a Ticket off, but rings a Bell. Three Bells and the van leaves early.', { mood: 'neutral' }]],
+  board: [['aoi', 'If they see you and you don\u2019t win round one, or you run out after they see you, that\u2019s a Ticket. Leaving never wipes one; a clean hit from behind takes one off. Three Tickets and a name is read. That student goes out on the van to Gouki.', { mood: 'neutral' }], ['aoi', 'Resting in the Break Room takes a Ticket off, but rings a Bell. Three Bells and the van leaves early.', { mood: 'neutral' }]],
   l_dock: [['', '<p class="dim">DELIVERY 6:00. IN: 500 melon bread. OUT, in heavy block capitals: TONIGHT 14. TO: GYM. NOTHING SHORT. \u2014 G.D.</p>'], ['aoi', '{slow}Gouki\u2019s hand.{/slow} He\u2019s sending them to himself.', { mood: 'neutral' }], ['ryo', '{quiet}Nothing short.{/quiet} He counts them like crates.', { mood: 'neutral' }]],
   haul_none: [['', '<p class="dim">The tannoy clicks. <b>\u201cNo names left on the list.\u201d</b> Then, quieter: <b>\u201cFind the noise.\u201d</b></p>'], ['aoi', 'Nobody left for the van. Now they hunt us.', { mood: 'neutral' }]],
   haul_stop: [['ryo', 'Let go of them.', { hype: 1, mood: 'angry' }], ['cafsrv', 'Name was read, Kazan. Seconds, then the van.', { mood: 'neutral' }]],
@@ -27932,7 +27932,7 @@ function fldPost(done) { W.dlg = true; AU.play('shatter', { gain: 0.8 }); wSpark
  * Ernest t3524u: CORRECTION, Bando is a SUB-BOSS under Gouki's influence, acting out of FEAR, like Kurata; Gouki is the free-will villain and final boss).
  * Plan: /workspace/sun3/dread/RACE_PLAN.md. Source: tools/dread/race_stakes.js, spliced by tools/ch1final/dread_race_edits.py (edit THAT, never index.html).
  * Bando's rule: NOBODY STOPS. Gouki's conduit charges a toll for every lap (the LANE FEE); Bando pays it with first-years so it is never him.
- * Shared systems (LIB_HUSH numbers): FOULS (= Cards / Marks: a fight in the open, defying an order, stepping in, or a hurdle Bando kicks = +1; a quiet win from behind = -1;
+ * Shared systems (LIB_HUSH numbers): FOULS (= Cards / Marks, strike-rules t1282u: seen and not winning round one / seen and running out = +1, a clean win from behind = -1 floor 0; was: a fight in the open, defying an order, stepping in, or a hurdle Bando kicks = +1; a quiet win from behind = -1;
  * 1 Foul notice x0.8, 2 Fouls call-in x1.4 and spare spots fill), a SCRATCH at 3 Fouls (= the Haul: a name on the PA, two pacers walk the student out; walk into them to stop it),
  * WHISTLES (rest in the Coach's Office, couch or machine, once per visit: -1 Foul, +1 Whistle; the 3rd Whistle calls the Final Heat early, off screen),
  * the HEAT SHEET (= the Roll), the tally, Bando's HP from the Lost (+5 each, free opening move at 2+).
@@ -27977,8 +27977,8 @@ function raceSeen() { var h = dgS('field').hush; return !!(h && h.seen); }
 /* ---- FOULS: the one noise entry point ---- */
 function raceNoise(kind, w) { if (!raceLive()) return 0; var h = raceH(), c0 = raceCards(); w = w == null ? 1 : +w || 0;
   h.noise = Math.max(0, Math.min(LIB_HUSH.cap, h.noise + w)); var c1 = raceCards(); save(); ev('world:race:noise:' + kind + ':' + c1); raceFoes(); raceHud();
-  if (c1 > c0 && c1 === 1) raceSay('aoi', kind === 'kick' ? 'He called that a foul. One on you.' : 'That\u2019s a foul on you. They spot you faster now.');
-  else if (c1 > c0 && c1 === 2) raceSay('aoi', 'Two fouls. More of them on the floor, and they call each other.');
+  if (c1 > c0 && c1 === 1) raceSay('aoi', kind === 'kick' ? 'He called that a foul. One on you.' : sprWhy(kind) + 'That\u2019s a foul on you. They spot you faster now.');
+  else if (c1 > c0 && c1 === 2) raceSay('aoi', sprWhy(kind) + 'Two fouls. More of them on the floor, and they call each other.');
   if (c1 >= LIB_HUSH.cap && c1 > c0 && !h.haulDue) { h.haulDue = 1; save(); libPend(raceScratch); }
   return c1; }
 function raceQuiet(kind) { if (!raceLive()) return; var h = raceH(); if (h.noise <= 0) { ev('world:race:quiet:' + kind + ':0'); return; } h.noise = Math.max(0, h.noise - 1); save(); ev('world:race:quiet:' + kind + ':' + raceCards()); raceFoes(); raceHud();
@@ -27990,7 +27990,7 @@ function raceCalmRoom(k) { var h = raceH(); h.calm[k] = 1; save(); ev('world:rac
 function raceHushFight(ctx, foes, n, boss) { if (boss || !ctx || !raceLive()) return;
   if (ctx.mini === 'mb_field') { if (ctx.toughHp) return; var F = hushBossFeed('race'); if (F.hp) { var CH = root.ENGINE && ENGINE.chars ? ENGINE.chars() : {}; ctx.toughHp = (((CH.mb_field || {}).hp) | 0 || 30) + F.hp; ev('world:race:bando:hp:' + ctx.toughHp); } if (F.freeMove) { ctx.foeOpen = 1; ev('world:race:bando:open'); } return; }
   if (ctx.dg !== 'field' || ctx.mini || ctx.sqItem || ctx.fldEnt || ctx.raceev) return; var h = raceH();
-  if (ctx.amb && ctx.amb.side === 'back') { ctx.raceq = 1; ev('world:race:fight:quiet'); } else raceNoise('fight', 1);
+  if (ctx.amb && ctx.amb.side === 'back') { ctx.raceq = 1; ev('world:race:fight:quiet'); } else sprFront(ctx);
   if (!h.heavy || ctx.toughHp) return; var CH2 = root.ENGINE && ENGINE.chars ? ENGINE.chars() : {};
   ctx.toughHp = foes.map(function (id) { var b = n === 3 ? GROUP3_HP : (((CH2[id] || CH2[String(id).replace(/g$/, '')] || {}).hp) | 0) || 18; return b + LIB_HUSH.heavyHp; }); ev('world:race:heavy:' + ctx.toughHp.join(',')); }
 /* the first Bando fight: Spirit / redraw from the Saved, plus the Bond pick payoff */
@@ -28078,7 +28078,7 @@ function raceYumaTick(dt) { var Y = W.raceYuma; if (!Y || Y.stop || W.dlg || W.d
 /* ---- back() -> fldBack -> here ---- */
 function raceStakeBack(win, st) { var c = st.ctx || {}, ok = win && !st.escaped, h, N = W.libN || {};
   if (ok && c.fldEnt && raceLive()) libPend(function () { if (fldRoom() === 'bay') raceSheetIntro(); });
-  if (ok && c.raceq) raceQuiet('fight'); if (win && c.amb && c.amb.ko && c.dg === 'field') raceQuiet('ko');
+  if (ok && c.raceq) raceQuiet('fight'); if (win && c.amb && c.amb.ko && c.dg === 'field') raceQuiet('ko'); sprFrontEnd(c, ok, raceNoise); /* strike-rules */
   if (!c.raceev) return false; h = raceH();
   if (c.raceev === 'haul') { var id = c.raceId, H = W.raceHaul; W.raceHaul = null; if (H) H.esc.forEach(function (s) { libFade(s, 300); });
     if (ok) { raceSave(id, 'haul'); libPend(function () { W.dlg = true; scene(null, raceFmt(RACE_HS.haul_won, id), function () { W.dlg = false; var v = W.libN && W.libN[id]; if (v && raceHere(id)) { if (id === 'rc_yuma') W.raceYuma = null; v.el.classList.remove('hollow'); raceWalkOut(v, fldRoom()); delete W.libN[id]; } }); }); } else raceLose(id, 'haulfight'); return true; }
@@ -28149,7 +28149,7 @@ function raceHud() { var e = document.getElementById('racehush'), on = raceLive(
   e.className = 'on' + (c >= 2 ? ' hot' : ''); }
 function raceSheetHtml() { var h = raceH(), on = RACE_ROLL.filter(function (id) { return h.roll[id] !== 'lost'; }), gone = RACE_ROLL.filter(function (id) { return h.roll[id] === 'lost'; });
   var col = function (L, cls) { return L.length ? L.map(function (id) { return '<span class="lr ' + cls + '">' + RACE_HNM[id] + '</span>'; }).join('<br>') : '<span class="dim">\u2014</span>'; };
-  return '<div class="atb"><div><b>STILL ON THE SHEET</b>' + col(on, 'saved') + '</div><div><b>SENT UP</b>' + col(gone, 'lost') + '</div></div><p class="dim">Fouls ' + raceCards() + '/3 \u00b7 Whistles ' + h.bells + '/3. At three Fouls, a name is scratched.</p>'; }
+  return '<div class="atb"><div><b>STILL ON THE SHEET</b>' + col(on, 'saved') + '</div><div><b>SENT UP</b>' + col(gone, 'lost') + '</div></div><p class="dim">Fouls ' + raceCards() + '/3 \u00b7 Whistles ' + h.bells + '/3. At three Fouls, a name is scratched. Seen and not winning round one, or seen and running out: +1. Clean hit from behind: -1 (never below 0). Leaving resets nothing.</p>'; }
 function raceSheetCard() { ev('world:race:sheet:card'); W.dlg = true; scene(null, [['', lnote('THE HEAT SHEET \u00b7 tonight', raceSheetHtml())]], function () { W.dlg = false; }); }
 function raceSheetIntro() { var h = raceH(); if (h.seen || !raceLive()) { raceHud(); return; } h.seen = 1; save(); ev('world:race:sheet:intro'); W.dlg = true; scene(null, RACE_HS.board.concat([['', lnote('THE HEAT SHEET \u00b7 tonight', raceSheetHtml())]], RACE_HS.sheet), function () { W.dlg = false; raceHud(); }); }
 function raceBoardAct() { if (!raceLive()) { scene(null, RACE_HS.board_done); return true; } W.dlg = true; var L = RACE_HS.board.slice(); if (raceSeen()) L = L.concat([['', lnote('THE HEAT SHEET \u00b7 tonight', raceSheetHtml())]]);
@@ -28184,8 +28184,8 @@ var RACE_HS = {
   board: [['', lnote('HEAT SHEET', '<p>Lane 1: BANDO, CAPTAIN. Every heat.</p><p>Every other name is scratched out, each with a small stamp: <b>DNF</b>.</p><p class="sig">APPROVED \u2014 G.D.</p>')], ['aoi', 'Scratched means pulled from the race. {slow}Nobody here left on their own.{/slow}', { mood: 'neutral' }]],
   board_done: [['', '<p class="dim">The Heat Sheet. Every name scratched out but one. Nobody is calling heats now.</p>']],
   sheet: [['aoi', 'Look at the bottom. Tonight\u2019s heat. Those names aren\u2019t scratched yet.', { mood: 'neutral' }], ['ryo', 'Yet.', { mood: 'neutral' }],
-    ['aoi', 'Every fight we start in the open, they call a foul on you.', { mood: 'neutral' }], ['aoi', 'Three fouls and one of these kids runs instead of us.', { mood: 'sad' }],
-    ['@tip', 'racehush', { t: 'Nobody stops', h: '<p>Fighting in the open, stepping in on a pacer, or a hurdle Bando kicks adds a <b>Foul</b>. Win a fight you start from behind to remove one. At <b>3 Fouls</b>, a student on the Heat Sheet is scratched and walked to lane one for good, unless you step in.</p><p><b>The lane fee:</b> every hurdle you set pinches his lap, and Bando pays Gouki\u2019s toll with a first-year off the Rail. Walk into the pacer before they reach the lane. Tap FOULS to see the sheet.</p>' }]],
+    ['aoi', 'They see us and we don\u2019t win round one, or we run out after they see us, they call a foul on you.', { mood: 'neutral' }], ['aoi', 'Three fouls and one of these kids runs instead of us.', { mood: 'sad' }],
+    ['@tip', 'racehush', { t: 'Nobody stops', h: '<p>A runner who sees you costs a <b>Foul</b> if you don\u2019t win the fight in <b>Round 1</b>, or if you run out of the room after being seen. Leaving never wipes a Foul. Stepping in on a pacer, or a hurdle Bando kicks, adds one at once. Win a fight you start from behind to remove one (never below 0). At <b>3 Fouls</b>, a student on the Heat Sheet is scratched and walked to lane one for good, unless you step in.</p><p><b>The lane fee:</b> every hurdle you set pinches his lap, and Bando pays Gouki\u2019s toll with a first-year off the Rail. Walk into the pacer before they reach the lane. Tap FOULS to see the sheet.</p>' }]],
   e2a: [['', '<p class="dim">One locker is shut. It rattles twice, then goes still.</p>'], ['aoi', '{quiet}Someone\u2019s in there.{/quiet}', { mood: 'neutral' }], ['', '<p class="dim">The track door opens. A pacer walks in, reading a clipboard.</p>']],
   e2b: [['pacer', 'Maeda. Your heat\u2019s called.', { mood: 'neutral' }], ['rc_kota', 'I ran it! I ran it twice!', { mood: 'sad' }], ['pacer', 'Two laps short. {slow}Captain says the rail.{/slow}', { mood: 'neutral' }]],
   e2_f: [['ryo', 'He\u2019s not running anything.', { hype: 1, mood: 'angry' }], ['pacer', 'Then you\u2019re on the sheet too, Kazan.', { mood: 'angry' }]],
@@ -28479,7 +28479,7 @@ function gymAct(a) { var k = gymRoom(); if (!k) return; if (GYMG[k].doors[a]) { 
 /*GKHUSH_BEGIN*/
 /* sun3-dread-gouki: Gouki's Gym stakes, "The Roll" (Ernest t3517u overnight build; t3524u/t3525u: GOUKI is Ch1's final boss and most evil villain, of his own free will, no spirit in him, he planted the conduits; Bando is a sub-boss who obeys out of fear; no lighting change, the evil is in story and systems; plan /workspace/sun3/dread/GOUKI_PLAN.md).
  * Source: tools/dread/gouki_stakes.js, spliced by tools/ch1final/dread_gouki_edits.py (edit THAT, never index.html).
- * Gouki's rule: EVERYBODY IS ON THE LIST. The library systems with the same numbers (LIB_HUSH): STRIKES (= Cards: a fight in the open or stepping in = +1,
+ * Gouki's rule: EVERYBODY IS ON THE LIST. The library systems with the same numbers (LIB_HUSH): STRIKES (= Cards, strike-rules t1282u: seen and not winning round one / seen and running out = +1, a clean win from behind = -1 floor 0; was: a fight in the open or stepping in = +1,
  * a quiet win from behind = -1; 1 strike notice x0.8, 2 strikes call-in x1.4), a CALL-UP at 3 strikes (= the Haul: the PA reads a name, two enforcers walk in
  * to take that student to the court; walk into them to stop it), BUZZERS (Annex machines, once per visit: -1 strike, +1 buzzer; the 3rd buzzer = an early call-up,
  * off screen), the roll, the tally (SAVE.gymTally, kept live so Gouki's sum sees it), the seams (static decals converging on the Main Court).
@@ -28510,11 +28510,11 @@ function gkHeld() { var h = gkH(); return GK_ROLL.filter(function (q) { return h
 function gkSay(who, t) { libPend(function () { if (typeof comment === 'function') comment([[who, t]]); else toast(t); }); }
 function gkNoise(kind, w) { if (!gkLive()) return 0; var h = gkH(), c0 = gkCards(); w = w == null ? 1 : +w || 0;
   h.noise = Math.max(0, Math.min(LIB_HUSH.cap, h.noise + w)); var c1 = gkCards(); save(); ev('world:gym:noise:' + kind + ':' + c1); gkFoes(); gkHud();
-  if (c1 > c0 && c1 === 1) gkSay('aoi', 'That was a strike. His enforcers spot us faster now.');
-  else if (c1 > c0 && c1 === 2) gkSay('aoi', 'Two strikes. Now they call each other in.');
+  if (c1 > c0 && c1 === 1) gkSay('aoi', sprWhy(kind) + 'That was a strike. His enforcers spot us faster now.');
+  else if (c1 > c0 && c1 === 2) gkSay('aoi', sprWhy(kind) + 'Two strikes. Now they call each other in.');
   if (c1 >= LIB_HUSH.cap && c1 > c0 && !h.haulDue) { h.haulDue = 1; save(); libPend(gkHaul); }
   return c1; }
-function gkQuiet(kind) { if (!gkLive()) return; var h = gkH(); if (h.noise <= 0) return; h.noise = Math.max(0, h.noise - 1); save(); ev('world:gym:quiet:' + kind + ':' + gkCards()); gkFoes(); gkHud(); gkSay('aoi', 'From behind, nobody saw. One strike off.'); }
+function gkQuiet(kind) { if (!gkLive()) return; var h = gkH(); if (h.noise <= 0) { ev('world:gym:quiet:' + kind + ':0'); return; } h.noise = Math.max(0, h.noise - 1); save(); ev('world:gym:quiet:' + kind + ':' + gkCards()); gkFoes(); gkHud(); gkSay('aoi', 'From behind, nobody saw. One strike off.'); }
 function gkFoes() { if (!gymRoom()) return; var c = gkCards(); (W.dgF || []).forEach(function (f) { if (!f || !f.id || f.grd) return; if (c >= 1) { var N0 = ntc(f.id); f.N = Object.assign({}, N0, { t: N0.t * LIB_HUSH.noticeK }); } else delete f.N; f.grpK = c >= 2 ? LIB_HUSH.grpK : 1; }); }
 function gkLose(id, how) { var h = gkH(); if (h.roll[id] !== 'held') return; h.roll[id] = 'lost'; gkTally(h); save(); ev('world:gym:lost:' + id + ':' + how);
   var s = W.gkN && W.gkN[id]; if (s && gymRoom() === GK_ROLL_AT[id]) { libFade(s); delete W.gkN[id]; } gkHud(); }
@@ -28525,7 +28525,7 @@ function gymHushFight(ctx, foes, n, boss) { if (!ctx) return;
     var add = ctx.gkFin ? Math.min(GK_FIN_CAP, F.hp) : F.hp; if (add) { ctx.toughHp = base + add; ev('world:gym:gouki:hp:' + ctx.toughHp + ':' + F.lost + (ctx.gkFin ? ':fin' : '')); }
     if (F.freeMove && ctx.gkPhase === 1) { ctx.foeOpen = 1; ev('world:gym:gouki:open'); } return; }
   if (boss || ctx.dg !== 'gym' || !gkLive() || ctx.mini || ctx.sqItem) return; var h = gkH();
-  if (!ctx.gkev) { if (ctx.amb && ctx.amb.side === 'back') { ctx.gkq = 1; ev('world:gym:fight:quiet'); } else gkNoise('fight', 1); }
+  if (!ctx.gkev) { if (ctx.amb && ctx.amb.side === 'back') { ctx.gkq = 1; ev('world:gym:fight:quiet'); } else sprFront(ctx); }
   if (!h.heavy || ctx.toughHp) return; var CH2 = root.ENGINE && ENGINE.chars ? ENGINE.chars() : {};
   ctx.toughHp = foes.map(function (id) { var b = n === 3 ? GROUP3_HP : (((CH2[id] || CH2[String(id).replace(/g$/, '')] || {}).hp) | 0) || 18; return b + LIB_HUSH.heavyHp; }); ev('world:gym:heavy:' + ctx.toughHp.join(',')); }
 /* Gouki's opener: what tonight cost, in his words (t3524u: ends on his own free will) */
@@ -28672,7 +28672,7 @@ function gkHaulStop() { var H = W.gkHaul; H.fight = 1; clearTimeout(W.gkHaulBk);
   scriptedFight({ key: 'ghaul', lines: GKH.haul_stop, grp: ['bully1', 'bully2'], foe: foe, focus: H.esc.concat([W.gkN && W.gkN[H.id]]).filter(Boolean), ctx: { dg: 'gym', dgk: 'ghaul', dgm: W.inside.id, gkev: 'haul', gkHaul: H.id } }); }
 /* ---- back() for gym fights ---- */
 function gymStakeBack(win, st) { var c = (st && st.ctx) || {}, ok = win && !st.escaped, h;
-  if (ok && c.gkq) gkQuiet('fight'); if (!gkLive()) return false; h = gkH();
+  if (ok && c.gkq) gkQuiet('fight'); sprFrontEnd(c, ok, gkNoise); /* strike-rules */ if (!gkLive()) return false; h = gkH();
   if (c.gkev === 'haul') { var id = c.gkHaul, H = W.gkHaul; W.gkHaul = null; if (H) H.esc.forEach(function (s) { libFade(s, 300); });
     if (ok) { gkSave(id, 'haul'); libPend(function () { W.dlg = true; scene(null, GKH.haul_won.map(function (l) { return [l[0], l[1].replace(/\{name\}/g, gkFirst(id)), l[2]]; }), function () { W.dlg = false; var v = W.gkN && W.gkN[id]; if (v && gymRoom() === GK_ROLL_AT[id]) { gkWake(v, gkDoorP(gymRoom())); delete W.gkN[id]; } }); }); }
     else gkLose(id, 'haulfight'); return true; }
@@ -28742,7 +28742,7 @@ function gkHud() { var p = document.getElementById('gkhush'); if (!gymRoom() || 
   p.innerHTML = s; p.classList.add('on'); p.classList.toggle('hot', c >= 2); }
 function gkRollHtml() { var h = gkH(), st = function (q) { return h.roll[q]; }, here = GK_ROLL.filter(function (q) { return st(q) !== 'lost'; }), gone = GK_ROLL.filter(function (q) { return st(q) === 'lost'; });
   return '<div class="atb"><div><b>STILL HERE</b>' + here.map(function (q) { return '<p class="lr">' + GK_HNM[q] + (st(q) === 'saved' ? ' <i>(out)</i>' : '') + '</p>'; }).join('') + '</div><div><b>ON THE COURT</b>' + gone.map(function (q) { return '<p class="lr" style="text-decoration:line-through">' + GK_HNM[q] + '</p>'; }).join('') + '</div></div>' +
-    '<p>Strikes ' + gkCards() + '/3 \u00b7 Buzzers ' + h.bells + '/3. At three strikes, the PA reads a name.</p>'; }
+    '<p>Strikes ' + gkCards() + '/3 \u00b7 Buzzers ' + h.bells + '/3. At three strikes, the PA reads a name. Seen and not winning round one, or seen and running out: +1. Clean hit from behind: -1 (never below 0). Leaving resets nothing.</p>'; }
 function gkRollCard() { if (!gkLive()) return; var h = gkH(); h.seen = 1; save(); gkHud(); W.dlg = true; scene(null, [['', lnote('THE LIST \u00b7 tonight', gkRollHtml())]], function () { W.dlg = false; }); }
 /* ---- BUZZERS: the Annex machines, once per visit ---- */
 function gymRestUse(kind) { if (!gkLive() || gymRoom() !== 'annex' || W.gkRestArm !== 'annex' || gkCards() <= 0) return false; W.gkRestArm = null; var h = gkH(); h.noise = Math.max(0, h.noise - 1); h.bells = Math.min(LIB_HUSH.bellsMax, h.bells + 1); save(); gkHud(); gkFoes(); ev('world:gym:rest:' + kind + ':' + h.bells);
@@ -28821,6 +28821,31 @@ GKH.fb_b = [['', '<p class="dim">A younger Gouki walks a first-year into the cir
 GKH.fb_b2 = [['', '<p class="dim">The boy sags. Purple threads slide out of him, into the crack. Gouki watches, and smiles.</p>'], ['gouki', 'Nobody asked me to. {slow}I wanted to see it eat.{/slow}', { mood: 'calm' }]];
 GKH.fb_c = [['aoi', 'Years ago. No orders, no spirit in him. He chose it.', { mood: 'sad' }], ['ryo', '{slow}Then every name on that board is his.{/slow}', { mood: 'angry' }]];
 /*GKHUSH_END*/
+/*STRIKERULES_BEGIN*/
+/* strike-rules (Erik t1282u): ONE rule set for the five Ch1 spotted-penalty counters (Library CARDS, Art & Music MARKS, Cafeteria TICKETS, Storehouse FOULS, Gym STRIKES).
+ * 1. HEAD-ON: a patrol that sees you and the fight starts head-on gives the strike only if you do not WIN round 1. Round 1 = the first round of the engagement:
+ *    a plain fight is one round (the whole fight); a chain fight (ctx.wave) is judged after wave 1 (the ROUND 1 banner), wave 2 never adds a strike.
+ *    Not won = lost or escaped. The strike lands at the fight's end (sprFront marks it at the start, sprFrontEnd pays it from each base's StakeBack).
+ * 2. BACK AMBUSH: a fight that starts from behind and is won takes one off (ctx.libq etc. -> xQuiet, unchanged); the counters floor at 0 (no banking).
+ * 3. SEEN THEN RAN: a patrol going '!' (alertOn) latches 'seen' for the room; leaving that room by any door or the exit before a fight starts = +1.
+ *    A fight starting settles the latch (the fight's own rules apply). Nothing resets on leaving: the counters live in the save.
+ * Scripted events (xev: the Haul stops, Daigo's orders, E1/E2 staged fights, pacer / hurdle, the Gym side-door bar) keep their own penalties.
+ * Event-driven only: no loop, one cheap check inside alertOn / intGo / intExit. */
+var SPR_B = { lib: { live: function () { return libHushLive(); }, noise: function (k, w) { return libNoise(k, w); } }, art: { live: function () { return artHushLive(); }, noise: function (k, w) { return artNoise(k, w); } },
+  cafe: { live: function () { return cafHushLive(); }, noise: function (k, w) { return cafNoise(k, w); } }, field: { live: function () { return raceLive(); }, noise: function (k, w) { return raceNoise(k, w); } },
+  gym: { live: function () { return gkLive(); }, noise: function (k, w) { return gkNoise(k, w); } } };
+function sprBase() { var I = W.inside, D = I && INT[I.id]; return D && D.dg && SPR_B[D.dg] ? SPR_B[D.dg] : null; }
+function sprWhy(kind) { return kind === 'fight' ? 'Round one didn\u2019t go our way. ' : kind === 'flee' ? 'They saw us, and we ran. ' : ''; }
+function sprFront(ctx) { if (ctx.wave && ctx.wave.n === 2) { ev('world:spr:front:r2'); return; } ctx.sprF = 1; ev('world:spr:front:pend'); }
+function sprFrontEnd(c, ok, noise) { if (!c || !c.sprF) return; c.sprF = 0; if (ok) { ev('world:spr:front:won'); return; } ev('world:spr:front:strike'); noise('fight', 1); }
+function sprFightStart(ctx, boss) { if (W.sprSeen) { ev('world:spr:seen:fight'); W.sprSeen = null; } }
+function sprSeen(q, why) { if (!W.inside || why === 'wave' || !q || !q.s) return; var B = sprBase(); if (!B || !B.live() || q.fldEnt || q.ring === 'gouki' || (W.dgF || []).indexOf(q) < 0) return;
+  if (W.sprSeen && W.sprSeen.id === W.inside.id) return; W.sprSeen = { id: W.inside.id, key: q.key || q.id, why: why }; ev('world:spr:seen:' + W.inside.id + ':' + (q.key || q.id)); }
+function sprLeave(toId) { var s = W.sprSeen; if (!s) return; if (W.inside && W.inside.id === toId) return; W.sprSeen = null; var B = sprBase(); if (!W.inside || W.inside.id !== s.id || !B || !B.live()) return; ev('world:spr:flee:' + s.id); B.noise('flee', 1); }
+var sprAlert0 = alertOn; alertOn = function (q, L, why) { var r = sprAlert0.apply(this, arguments); try { sprSeen(q, why); } catch (eSp) { ev('world:spr:err'); } return r; };
+var sprGo0 = intGo; intGo = function (id, o) { try { sprLeave(id); } catch (eSp) { ev('world:spr:err'); } return sprGo0.apply(this, arguments); };
+var sprExit0 = intExit; intExit = function (quiet) { try { if (!quiet) sprLeave(null); } catch (eSp) { ev('world:spr:err'); } return sprExit0.apply(this, arguments); };
+/*STRIKERULES_END*/
 function gymBoss() { /* v4.64: finale only on Main Court after marks */
   if (SAVE.gouki || !gymOpen() || gymRoom() !== 'arena' || W.gymBossBusy) return;
   W.gymBossBusy = 1; W.path = []; W.ryo.v = 0; W.ryo.moving = false; ev('world:gym:boss');
