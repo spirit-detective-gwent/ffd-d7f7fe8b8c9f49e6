@@ -118,6 +118,16 @@ Erik asked (2026-11-30) that every assistant working on this game run releases t
 
 ## Log (newest first)
 
+### 2026-12-05 4:57 PM ET — executor (Grok Bot) — v6.5.78 (rel-6578): Ch1 story/scene + gameplay/polish set, Ch2 roombg-fix + four-corners, no-foxfire — STATUS: PUBLISHED / LIVE Dec 5, 2026 4:57 PM ET as origin/main e11ad41
+
+**PUBLISH (Erik's OK t1424s7645 "Yes, publish v6.5.78"; set approved t1406u):** `git push origin e11ad41:main`, fast-forward from `1d68163` (v6.5.77), no force. Pushed SHA `e11ad41dbbbfa1227c225931b60ca9c875571407` (build commit e5c5785 + rebuild tools). index.html md5 `fa2862d07bc63f59a83f4a6fcf8f469e`, FFF_BUILD "v6578", title/#ver v6.5.78. Pages build `built` for e11ad41; cache-busted live index.html md5 identical; headless 390x844 live load through New Game + the opening to the first tutorial battle: 0 page / 0 console errors.
+
+Merged (`--no-ff`, branch rel-6578 off ch1-int 1d68163, in order): bando-run cff08d8, aoi-sfx-v2 d27a563, r2-redraw e728ad5, gouki-collapse 21b3271, strike-rules 671a3ac, gym-sidebar 235adc8, gouki-pa d3ba592, hud-switch 6e7102f, sota-eyeflash 89f4f86, gouki-r2show 1d9a9f0, ember-gouki 29049fa, gouki-ending 3d28cb9, chase-handoff c4fc644, gouki-bondchoice 99b28b3, ryo-bounce 48df464, exit-sfx bcddd7b, roombg-fix aec704a, four-corners 36a2a03 (own merge faa69cf, revertable), no-foxfire 982bce3 (last). Conflicts (index.html only) in gouki-pa / gouki-ending / gouki-bondchoice, resolved with each branch's apply.py (+ gouki brown-eye sprite assets synced). Held back: takeover-quest (+ Nails briefings), nails-indoor, nails-turned, masa-depot, room-leftover (duplicate).
+Rebuild: `tools/rel6578/rebuild_rel6578.sh` (ch1-int recipe + 19 injectors + bump) byte-identical. Tests (4x harness clock, chase 1x, 0 page/console errors everywhere): Ch1+Ch2 play-through 26/26; every branch suite green (details + counts in /workspace/merge-ledger/MERGES.md, logs /workspace/rel-6578/test/). Review stills /workspace/rel-6578/shots/review/.
+Post-release slow-phone check (ch1-fps prof.py, Chromium 4x CPU, 390x844, 1x game speed, local tree byte-identical to live): p50 16.7 ms / p95 16.7–16.8 ms at idle, CY1, SF1, all bases and the route loop, 0 errors; open-ground walk p95 49.9 ms (v6.5.77: 66.7) because a world dialog interrupts the walk, as on v6.5.77. Results /workspace/rel-6578/perf/.
+Note: this HANDOFF entry is committed on rel-6578 after the push and is not on main yet; it rides the next release.
+
+
 ### 2026-12-04 10:47 AM ET — executor (Grok Bot) — v6.5.75: boss signature specials + strike poses, Gouki's new faces, Kimura close-up, seal story, Ryo lines — STATUS: PUBLISHED / LIVE Dec 4, 2026 10:47 AM ET as pub main 4050b423 (Ernest t3773u one-time OK) — CLEAN HANDOFF to the next bot (Ernest t3787u)
 
 **Live now:** v6.5.75 (FFF_BUILD "v6575"). Built from branch sun3-v6575, commit 626cd78c (worktree /workspace/sun3/v6575). index.html md5 `d97323677e808b2cb9d633a15b7326e3` (built twice, identical; live copy checked: served index.html md5 d97323677e808b2cb9d633a15b7326e3 matches, Pages build "built" 10:53 AM ET, world/bsp_*.webp served). pub commit 4050b423 (4050b42328cffe3ec1b16b3dfc4aab9943eec8bc).
