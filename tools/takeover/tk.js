@@ -468,8 +468,9 @@
   function briefPop() { var due = briefDue(); if (room() !== 'arcade' || due < 0) { if (BFLIP) { kill(BFLIP); BFLIP = null; } return; }
     if (!alive(BFLIP)) { var L = C2LM.arcade; BFLIP = npc('n13flip', L.bat[0] - 110, L.bat[1] + 80, -Math.PI / 4); } }
   function asideTick() { if (!ASIDE || !inTown() || busy()) return; var k = ASIDE; ASIDE = null; talk(NB[k] || []); ev('world:tk:aside:' + k); }
+  function nailsAt() { /* the marker goes where Nails actually stands (the Nails intro module places him away from C2LM.arcade.bat) */ var b = W.c2n && W.c2n.boss; return b && alive(b) ? { bat: [b.x, b.y] } : C2LM.arcade; }
   function briefT() { var i = briefDue(); if (i < 0) return null; var q = { qid: LOCKS, kind: 'main', dg: 'c2', rooms: [], n: 'Nails\u2019 Orders' };
-    if (room() === 'arcade') { var L = C2LM.arcade; return Object.assign(q, { lab: 'Nails', x: L.bat[0], y: L.bat[1] - 90, c2: 'arcade', loc: 'Ginko Sh\u014dtengai Arcade \u00b7 Nails\u2019 orders' }); }
+    if (room() === 'arcade') { var L = nailsAt(); return Object.assign(q, { lab: 'Nails', x: L.bat[0], y: L.bat[1] - 90, c2: 'arcade', loc: 'Ginko Sh\u014dtengai Arcade \u00b7 Nails\u2019 orders' }); }
     return Object.assign(q, { lab: 'Nails', x: ARC_DOOR[0], y: ARC_DOOR[1] - 80, c2: 'town', loc: 'Ginko Sh\u014dtengai Arcade \u00b7 ' + (i === 0 ? 'Nails\u2019 orders' : 'report to Nails') }); }
   TK.briefT = briefT;
 
@@ -487,7 +488,7 @@
     if (tollLive() && (qa === QT || qa === LOCKS)) {
       var st = tollSt(), q = { qid: QT, kind: 'main', dg: 'c2', rooms: [], n: QM[QT].n };
       if (room() === 'arcade') { if (st === 'gate') { var p = S().f[TOLL.a.k + '_0'] ? TOLL.b : TOLL.a; return Object.assign(q, { lab: 'Booth crew', x: p.at[0], y: p.at[1] - 80, c2: 'arcade', loc: 'Ginko Sh\u014dtengai Arcade \u00b7 the booth crew' }); }
-        var L = C2LM.arcade; return Object.assign(q, { lab: 'Nails', x: L.bat[0], y: L.bat[1] - 90, c2: 'arcade', loc: 'Ginko Sh\u014dtengai Arcade \u00b7 Nails, at the toll booth' }); }
+        var L = nailsAt(); return Object.assign(q, { lab: 'Nails', x: L.bat[0], y: L.bat[1] - 90, c2: 'arcade', loc: 'Ginko Sh\u014dtengai Arcade \u00b7 Nails, at the toll booth' }); }
       return Object.assign(q, { lab: st === 'open' || !st ? 'Ginko arcade' : 'Arcade gate', x: ARC_DOOR[0], y: ARC_DOOR[1] - 80, c2: 'town', loc: 'Ginko Sh\u014dtengai Arcade \u00b7 ' + (st === 'open' || !st ? 'the shopkeepers at the gate' : 'the toll booth') });
     }
     /* after the depot seal, Off Schedule's old marker (the yard door) must never come back: past the fourth seal it is Tetsu / Genji / the Tower */
