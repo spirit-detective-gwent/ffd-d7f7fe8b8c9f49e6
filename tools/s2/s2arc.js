@@ -229,10 +229,10 @@
   /* melody strings: one char per half beat; 1-8 = scale degree, '-' = rest. 16 chars per lyric line (two 4/4 bars). */
   var MAJ = [0, 2, 4, 5, 7, 9, 11, 12], MIN = [0, 2, 3, 5, 7, 8, 10, 12];
   var SONGS = [
-    { id: 'anthem', edge: 'anthem', n: 'Kitsune Anthem', jp: '\u72d0\u706b\u30a2\u30f3\u30bb\u30e0', genre: 'ANTHEM', col: '#ff5ac8', ic: '\u2605', bpm: 126, root: 60, sc: MAJ, beat: 'four',
+    { id: 'anthem', edge: 'anthem', n: 'Kitsune Anthem', jp: '\u30ad\u30c4\u30cd\u30fb\u30a2\u30f3\u30bb\u30e0', genre: 'ANTHEM', col: '#ff5ac8', ic: '\u2605', bpm: 126, root: 60, sc: MAJ, beat: 'four',
       sky: ['#2a1a6a', '#e0508a'], scene: 'city',
-      lines: [['Light the lamps on Chuo-dori', '1-3-5-5-6-5-3---'], ['Nine tails burning through the rain', '5-6-8-8-6-5-3-5-'], ['Every sign is calling our name', '6-6-5-3-5-6-8---'],
-        ['Fox fire, never fade away', '8-8-6-5-6-5-3---'], ['Hands up, the whole street sings', '1-3-5-3-5-6-5---'], ['Kitsune! We run the night!', '5-6-8---8-6-8---']] },
+      lines: [['Light the lamps on Chuo-dori', '1-3-5-5-6-5-3---'], ['Lanterns burning through the rain', '5-6-8-8-6-5-3-5-'], ['Every sign is calling our name', '6-6-5-3-5-6-8---'],
+        ['Ember, never fade away', '8-8-6-5-6-5-3---'], ['Hands up, the whole street sings', '1-3-5-3-5-6-5---'], ['Kitsune! We run the night!', '5-6-8---8-6-8---']] },
     { id: 'ballad', edge: 'ballad', n: 'Rain on Chuo-dori', jp: '\u4e2d\u592e\u901a\u308a\u306e\u96e8', genre: 'BALLAD', col: '#5ad8ff', ic: '\u2614', bpm: 80, root: 57, sc: MIN, beat: 'soft',
       sky: ['#0e1a3a', '#5a6aa0'], scene: 'rain',
       lines: [['Umbrellas close like evening flowers', '5--3-2-1-2-3-5--'], ['I wait beneath the station light', '3--5-6-5-3-2----'], ['The last train hums your name', '1--3-5-6-5-3-2--'], ['Stay. The rain will keep us here', '5---6-5-3-2-1---']] },
@@ -240,10 +240,10 @@
       sky: ['#3a0a0a', '#e05a1a'], scene: 'alley',
       lines: [['Collar up! Shoes untied!', '1-1-3-1-5-5-3---'], ['Teacher says we\u2019re trouble!', '1-1-3-1-6-5-3---'], ['Back alley, hold the line!', '5-5-6-5-3-3-1---'], ['Never sell a friend out!', '5-5-6-8-6-5-3---'],
         ['Gakuran in the neon!', '1-1-3-1-5-5-3---'], ['Fists up, heads high!', '1-1-3-1-6-5-3---'], ['One more round, one more round!', '5-5-6-5-5-5-6-5-'], ['Honor! Honor! Yeah!', '8---8---6-8-----']] },
-    { id: 'duet', edge: 'duet', n: 'Two Foxes', jp: '\u4e8c\u5339\u306e\u72d0', genre: 'DUET', col: '#7aff9a', ic: '\u2665', bpm: 108, root: 62, sc: MAJ, beat: 'four', duet: 1,
+    { id: 'duet', edge: 'duet', n: 'One Road', jp: '\u4e00\u672c\u9053', genre: 'DUET', col: '#7aff9a', ic: '\u2665', bpm: 108, root: 62, sc: MAJ, beat: 'four', duet: 1,
       sky: ['#1a2a4a', '#f0a060'], scene: 'dawn',
       lines: [['You walk too fast', '3-5-5-6-5-------', 'ryo'], ['You walk too slow', '3-5-5-3-2-------', 'aoi'], ['Same street, same rain', '5-6-8-6-5-------', 'ryo'], ['Same lights below', '5-6-5-3-2-------', 'aoi'],
-        ['Two foxes, one road', '1-3-5-6-8-6-5---', 'both'], ['Home before the dawn', '5-6-8-6-5-3-1---', 'both']] }
+        ['Two of us, one road', '1-3-5-6-8-6-5---', 'both'], ['Home before the dawn', '5-6-8-6-5-3-1---', 'both']] }
   ];
   var EDGE = {
     anthem: { n: 'Anthem', d: '+10 Spirit at the bell of your next fight' },

@@ -20,8 +20,8 @@
   var PI = Math.PI;
   /* ---------- the cast ---------- */
   var CH = {
-    ryo: { n: 'KAZE TENMA', full: 'Hero of \u201cFox Spirit Kaze\u201d', hp: 100, spd: 92, w: 1, skin: '#e8b890', hair: '#14101a', top: '#e8dcc8', top2: '#a01e24', shirt: '#1a1a22', pants: '#2a1820', shoe: '#2a1a12', trim: '#c82028', arm: '#e8b890', style: 'openjack', hd: 'tallspike', aura: '255,120,40',
-      mv: { p: ['Jab', 4], k: ['Roundhouse', 9], sp: ['Kitsune Ascent', 11, 'ascent'], spf: ['Fox Fire', 8, 'proj'], su: ['Nine-Tail Barrage', 30, 'fox'] }, role: 'ALL-ROUNDER', sty: { seq: 'ppk', pP: 'p', kP: 'k' }, stage: 'roof', where: 'School roof \u00b7 after class' },
+    ryo: { n: 'KAZE TENMA', full: 'Hero of \u201cWind Spirit Kaze\u201d', hp: 100, spd: 92, w: 1, skin: '#e8b890', hair: '#14101a', top: '#e8dcc8', top2: '#a01e24', shirt: '#1a1a22', pants: '#2a1820', shoe: '#2a1a12', trim: '#c82028', arm: '#e8b890', style: 'openjack', hd: 'tallspike', aura: '255,120,40',
+      mv: { p: ['Jab', 4], k: ['Roundhouse', 9], sp: ['Kitsune Ascent', 11, 'ascent'], spf: ['Gale Fire', 8, 'proj'], su: ['Tempest Barrage', 30, 'fox'] }, role: 'ALL-ROUNDER', sty: { seq: 'ppk', pP: 'p', kP: 'k' }, stage: 'roof', where: 'School roof \u00b7 after class' },
     aoi: { n: 'BLUE LOTUS', full: 'Star of \u201cShrine Maiden Blitz\u201d', hp: 95, spd: 100, w: 0.9, slim: 0.95, skin: '#f0c8a8', hair: '#121018', top: '#1e1e28', top2: '#2a2a36', shirt: '#1e1e28', pants: '#1a1c2a', shoe: '#2a2a34', trim: '#3a8ae8', wrap: '#c8d4e8', shin: '#c8d4e8', waist: 0.8, style: 'ninja', hd: 'ninja', aura: '120,220,255',
       mv: { p: ['Palm', 4], k: ['High Kick', 8], sp: ['Lotus Flip', 10, 'flip'], spf: ['Ofuda Toss', 7, 'proj'], spu: ['Crescent Kick', 10, 'rise'], su: ['Kagura Storm', 28, 'storm'] }, role: 'FAST COMBOS', sty: { seq: 'pppk', pP: 'p_palm', kP: 'k_high', pS: 0.85, kS: 0.9, nr: 0.85 }, stage: 'shrine', where: 'Fox shrine steps' },
     goda: { n: 'IRONCLAD', full: 'Heavy of \u201cSteel Shogun 3\u201d', hp: 118, spd: 68, w: 1.35, dw: 1.1, skin: '#e0b088', hair: '#14101a', top: '#66707e', top2: '#98a2b0', shirt: '#2a2a30', pants: '#56606c', shoe: '#2a2e36', trim: '#5ad8ff', arm: '#8e98a6', arm2: '#4e5662', fist: '#b8c2ce', mech: 1, pad: 0.9, padCol: '#a8b2be', waist: 0.7, style: 'cyborg', hd: 'visor', aura: '255,160,90',
@@ -51,7 +51,7 @@
    * iv special invuln (s), iw Iai window (s), rc normals reach (px), sp walk speed, hp max HP, ch extra chain taps, po less hitstun / push taken.
    * Fighters at the same star level stay even (tools/hhsp/sim_specials.js MODE=matrix). Hookup: C.hh.pst / C.hh.est = star level (1-10). */
   var P0 = { dm: 0, sd: 0, ud: 0, mg: 0, ah: 0, iv: 0, iw: 0, rc: 0, sp: 0, hp: 0, ch: 0, po: 0 };
-  function T6(id) { var N = { ryo: ['Tailwind', 'Fox Fire+', 'Steady', 'Spirit Flow', 'Hero\u2019s Edge'], aoi: ['Quick Feet', 'Ofuda+', 'Focus', 'Steady', 'Blossom'], masa: ['Wanderer', 'Calm', 'Long Reach', 'Edge+', 'Ronin\u2019s Path'],
+  function T6(id) { var N = { ryo: ['Tailwind', 'Gale Fire+', 'Steady', 'Spirit Flow', 'Hero\u2019s Edge'], aoi: ['Quick Feet', 'Ofuda+', 'Focus', 'Steady', 'Blossom'], masa: ['Wanderer', 'Calm', 'Long Reach', 'Edge+', 'Ronin\u2019s Path'],
       nails: ['Footwork', 'Heel+', 'Grit', 'Flow', 'Final Point'], goda: ['Servo', 'Quake', 'Hull', 'Reactor', 'Overdrive'], jin: ['Light Step', 'Flurry+', 'Breath', 'Steady', 'Dragon\u2019s Edge'] }[id];
     var M = { ryo: [{ sp: 0.03 }, { sd: 0.06 }, { hp: 0.03 }, { mg: 0.06 }, { dm: 0.04 }], aoi: [{ sp: 0.03 }, { sd: 0.06 }, { mg: 0.06 }, { hp: 0.03 }, { dm: 0.04 }], masa: [{ hp: 0.03 }, { mg: 0.06 }, { rc: 3 }, { sd: 0.06 }, { dm: 0.04 }],
       nails: [{ sp: 0.03 }, { sd: 0.06 }, { hp: 0.03 }, { mg: 0.06 }, { dm: 0.04 }], goda: [{ sp: 0.03 }, { sd: 0.06 }, { hp: 0.03 }, { mg: 0.06 }, { dm: 0.04 }], jin: [{ sp: 0.03 }, { sd: 0.06 }, { mg: 0.06 }, { hp: 0.03 }, { dm: 0.04 }] }[id];
@@ -60,7 +60,7 @@
     return { dm: 'Punches & kicks +' + pc + ' damage', sd: 'Specials +' + pc + ' damage', ud: 'Super +' + pc + ' damage', mg: 'Super bar fills ' + pc + ' faster', ah: 'Special shrugs off ' + v + ' more hit' + (v > 1 ? 's' : ''),
       iv: 'Special untouchable ' + Math.round(v * 1000) + ' ms longer', iw: 'Counter window ' + Math.round(v * 1000) + ' ms longer', rc: 'Punches & kicks reach +' + v, sp: 'Walk ' + pc + ' faster', hp: 'Max HP +' + pc, ch: 'Combo +' + v + ' tap' + (v > 1 ? 's' : ''), po: 'Flinches ' + pc + ' less' }[k]; }
   var PK2 = { /* stars 2-5: [name, mods] (full steps) */
-    ryo: [['Fox Spirit', { mg: 0.12 }], ['Ascent Guard', { iv: 0.08 }], ['Kaze Combo', { dm: 0.08 }], ['Nine Tails', { ud: 0.12 }]],
+    ryo: [['Wind Spirit', { mg: 0.12 }], ['Ascent Guard', { iv: 0.08 }], ['Kaze Combo', { dm: 0.08 }], ['Tempest', { ud: 0.12 }]],
     aoi: [['Petal Chain', { ch: 1 }], ['Lotus Veil', { iv: 0.08 }], ['Lotus Bloom', { dm: 0.08 }], ['Kagura', { ud: 0.12 }]],
     masa: [['Long Draw', { rc: 6 }], ['Patient Blade', { iw: 0.12 }], ['Iai Edge', { sd: 0.12 }], ['Shutter', { ud: 0.12 }]],
     nails: [['Needle Point', { rc: 6 }], ['Crimson Veil', { ah: 1 }], ['Duelist', { dm: 0.08 }], ['Honor', { ud: 0.12 }]],
