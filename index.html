@@ -8582,7 +8582,7 @@ function chOfSide(si) { return si === 0 ? ST.me : ST.foe; }
  * cut from one real recording, "Katana sword.wav" by crawfordjohnb (Freesound #403235, CC0), with light tape-speed pitch variation (assets/sndsrc/sword).
  * Each file's first slice starts (onset) COMBO_LEAD_AOI = 0.02 s in (its peak ~0.05 s), so it starts that much early and every slice onset lands on a hit
  * (was 0.05 = peak-aligned, which put each onset ~30 ms ahead of the visual hit). Bullies / Gouki keep combo2 / combo3. */
-function comboKey(si, n) { var c = chOfSide(si); return 'combo' + n + (c === 'ryo' ? '_ryo' : c === 'aoi' && window.ASSETS && ASSETS.snd && ASSETS.snd['combo' + n + '_aoi'] ? '_aoi' : ''); }
+function comboKey(si, n) { var c = chOfSide(si); return 'combo' + n + (c === 'ryo' ? '_ryo' : c === 'aoi' && window.ASSETS && ASSETS.snd && ASSETS.snd['combo' + n + '_aoi'] != null ? '_aoi' : ''); } /* aoi-sfx: != null, the sound loader blanks each data URI to '' once decoded (v6.5.6), which sent Aoi's double / triple to the punch combo2 / combo3 */
 var COMBO_LEAD_AOI = 0.02, COMBO_GAIN_AOI = { combo2_aoi: 0.97, combo3_aoi: 1.13 }; // levelled to the old combo2 / combo3 (50 ms RMS); peaks -1.9 dBFS in the files
 function hitKey(target) { return chOfSide(target) === 'aoi' ? 'hit_aoi' : 'hit'; } // the blow landing on Aoi
 function playGuard(si, gain) { var c = chOfSide(si); if (c === 'aoi') AU.play('guard_aoi', { gain: gain * GUARD_AOI_K }); else if (c === 'ryo') AU.play('guard_ryo', { gain: gain }); else AU.play('guard', { gain: gain }); }
