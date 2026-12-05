@@ -4296,6 +4296,13 @@ body.fff-dlg-on #qnote{
 @keyframes paHorn{0%{transform:rotate(0)}25%{transform:rotate(-5deg) translateY(1px)}50%{transform:rotate(4deg)}75%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
 @media (prefers-reduced-motion:reduce){#wdlg.scene.pa.pa-in>svg.pa-burst,#wdlg.scene.pa.pa-in .sh.pt-hang .pt2,#wdlg.scene.pa.pa-in>i.pa-horn{animation:none}}
 </style>
+<style id="gouki-ending-css">/*GKEND_CSS_BEGIN*/
+#gkMedal{position:absolute;left:50%;top:10.2%;box-sizing:border-box;width:min(42vw,164px);padding:10px 10px 7px;z-index:38;pointer-events:none;opacity:0;transform:translateX(-50%) scale(.86);transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.3,1);text-align:center;border-radius:18px;background:radial-gradient(ellipse at 50% 38%,rgba(52,30,34,.92),rgba(12,9,20,.94) 78%);box-shadow:0 0 0 2px rgba(255,170,90,.65),0 0 26px rgba(255,120,40,.35),0 14px 34px rgba(0,0,0,.75)}
+#gkMedal.on{opacity:1;transform:translateX(-50%) scale(1)}
+#gkMedal i{display:block;width:100%;aspect-ratio:1;background:center/contain no-repeat;filter:drop-shadow(0 0 10px rgba(255,130,50,.4))}
+#gkMedal b{display:inline-block;margin-top:6px;font:800 10px/1.2 system-ui,sans-serif;letter-spacing:.14em;color:#ffe9cf;text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){#gkMedal,#gkMedal.on{transition:none}}
+/*GKEND_CSS_END*/</style>
 </head><body>
 <div id="app">
  <section id="title" class="screen on">
@@ -21536,44 +21543,7 @@ var SCENES = {
   relays: [], /* v4.46 t1052u: DELETED. Relay theory lives only in QTALK.q_mb_cafe (nurse office after Kurata). */
   p1: [], p2: [], p3: [], hurt: [],
   // v4.10: Chapter One ending. Gouki was never possessed: he made a deal with Ban (the deal is why he can see spirits)
-  gouki: {
-    fierce: [
-      ['', '<p class="dim">Gouki stays on his knees. Clear eyes. Breathing. Unrepentant.</p>', { kneel: 1 }],
-      ['gouki', '{slow}Nobody possessed me.{/slow}{p=500} I made a deal.', { kneel: 1, cam: 'bars+push', z: 1.6, ms: 2400, mood: 'beaten' }],
-      ['gouki', 'A man in a gray coat opened my eyes.', { kneel: 1, mood: 'beaten' }],
-      ['gouki', 'Break the stone, he said, and nothing would ever put me down again.', { kneel: 1, mood: 'beaten' }],
-      ['aoi', '{slow}You weren’t possessed?{/slow}{p=600} Wait.{p} Who is he?', { mood: 'neutral' }],
-      ['gouki', 'Every time I got up, that was one of them. The bleachers. Tanaka. Mori. Kimura.', { kneel: 1, mood: 'calm' }],
-      ['gouki', '{slow}I knew. I didn\u2019t care.{/slow}{p} I don\u2019t lose.', { kneel: 1, mood: 'calm' }],
-      ['ryo', '{slow}You knew.{/slow}{p} You hurt them {shout}knowing{/shout}.', { hype: 1, cam: 'shake', onShout: 1, mood: 'rage' }],
-      ['aoi', 'He stays breathing. Fight me on that and we have another problem.', { mood: 'neutral' }],
-      ['gouki', 'Do it. I\u2019m not running.', { kneel: 1, mood: 'beaten' }],
-      ['ryo', 'Don\u2019t mistake me walking away for forgiving him.', { hype: 1, mood: 'neutral' }]],
-    balanced: [
-      ['', '<p class="dim">Gouki stays on his knees. Clear eyes. Breathing. Unrepentant.</p>', { kneel: 1 }],
-      ['gouki', '{slow}Nobody possessed me.{/slow}{p=500} I made a deal.', { kneel: 1, cam: 'bars+push', z: 1.6, ms: 2400, mood: 'beaten' }],
-      ['gouki', 'A man in a gray coat opened my eyes.', { kneel: 1, mood: 'beaten' }],
-      ['gouki', 'Break the stone, he said, and nothing would ever put me down again.', { kneel: 1, mood: 'beaten' }],
-      ['aoi', '{slow}You weren’t possessed?{/slow}{p=600} Wait.{p} Who is he?', { mood: 'neutral' }],
-      ['gouki', 'Every time I got up, that was one of them. The bleachers. Tanaka. Mori. Kimura.', { kneel: 1, mood: 'calm' }],
-      ['gouki', '{slow}I knew. I didn\u2019t care.{/slow}{p} I don\u2019t lose.', { kneel: 1, mood: 'calm' }],
-      ['ryo', '{slow}You knew.{/slow}{p} You hurt them {shout}knowing{/shout}.', { hype: 1, cam: 'shake', onShout: 1, mood: 'rage' }],
-      ['aoi', 'Wardens take him. {slow}You don\u2019t have to keep everyone safe with your own hands.{/slow}', { mood: 'neutral' }],
-      ['gouki', 'Do it. I\u2019m not running.', { kneel: 1, mood: 'beaten' }],
-      ['ryo', 'I\u2019m still watching what he does before we go.', { mood: 'neutral' }]],
-    strategic: [
-      ['', '<p class="dim">Gouki stays on his knees. Clear eyes. Breathing. Unrepentant.</p>', { kneel: 1 }],
-      ['gouki', '{slow}Nobody possessed me.{/slow}{p=500} I made a deal.', { kneel: 1, cam: 'bars+push', z: 1.6, ms: 2400, mood: 'beaten' }],
-      ['gouki', 'A man in a gray coat opened my eyes.', { kneel: 1, mood: 'beaten' }],
-      ['gouki', 'Break the stone, he said, and nothing would ever put me down again.', { kneel: 1, mood: 'beaten' }],
-      ['aoi', '{slow}You weren’t possessed?{/slow}{p=600} Wait.{p} Who is he?', { mood: 'neutral' }],
-      ['gouki', 'Every time I got up, that was one of them. The bleachers. Tanaka. Mori. Kimura.', { kneel: 1, mood: 'calm' }],
-      ['gouki', '{slow}I knew. I didn\u2019t care.{/slow}{p} I don\u2019t lose.', { kneel: 1, mood: 'calm' }],
-      ['ryo', '{slow}You knew.{/slow}{p} You hurt them {shout}knowing{/shout}.', { hype: 1, cam: 'shake', onShout: 1, mood: 'rage' }],
-      ['aoi', '{brisk}Wardens can hold him. We find the one who sent him.{/brisk}', { mood: 'neutral' }],
-      ['gouki', 'Do it. I\u2019m not running.', { kneel: 1, mood: 'beaten' }],
-      ['ryo', '{quiet}Tanaka. Mori. Kimura.{/quiet} You say their names every day you\u2019re in there.', { mood: 'neutral' }]]
-  },
+  /*GKEND_SC_BEGIN*/ gouki: gkEndScene(), /*GKEND_SC_END*/
   ending: [
     ['', '<strong>The Broken Shrine, that night</strong><p>Lanterns in the rain. The Wardens guard the stone.</p><div class="wardens"><i></i><i></i><i></i></div>'],
     ['warden1', 'We\u2019ll take care of the shrine\u2014you go.', { mood: 'neutral' }],
@@ -21753,7 +21723,7 @@ function scene(id, pre, done, i) {
   if (who === 'gouki' && ln[2] && ln[2].kneel) pt = IMG.gouki_kneel ? 'gouki_kneel' : 'gouki_fig'; // v4.10.1: his kneeling art
   if (who === 'ryo') ev('world:pt:ryo:' + (W.fire ? 'fire' : 'plain') + ':' + id + ':' + (i + 1)); if (KN_ART[who]) ev('world:pt:' + who + ':' + pt + ':' + id);
   var hype = who === 'ryo' && ln[2] && ln[2].hype; if (hype) { ev('world:ryo:hype:' + (id || 'talk') + ':' + (i + 1)); } // v4.9: fired up = knuckle sparks + crackle (CSS only)
-  var kn = ln[2] && ln[2].kneel; if (ln[2] && ln[2].kneel != null && !W.gkFloor) gkStage(kn); if (kn) ev('world:gouki:' + (kn === 2 ? 'down' : 'kneel') + ':' + (i + 1)); /* v4.71 Hold #17: a line without kneel (Ryo / Aoi talking) never snaps Gouki back to standing; once he is slammed flat he stays flat */
+  var kn = ln[2] && ln[2].kneel; if (ln[2] && ln[2].kneel != null && !W.gkFloor) gkStage(kn); if (ln[2] && ln[2].palm && kn && !W.gkFloor && typeof gkPalm === 'function') gkPalm(1); /* GKEND palm */ if (kn) ev('world:gouki:' + (kn === 2 ? 'down' : 'kneel') + ':' + (i + 1)); /* v4.71 Hold #17: a line without kneel (Ryo / Aoi talking) never snaps Gouki back to standing; once he is slammed flat he stays flat */
   if (ln[2] && ln[2].punch) { AU.play('fist', { gain: 1 }); setTimeout(function () { AU.play('hit', { gain: 0.8 }); }, 90); wSparks(); ev('world:gouki:ko'); }
   var nm = who ? ((ln[2] && ln[2].nm) || NM[who] || KN_NM[who] || (CD.chars[who] && CD.chars[who].name) || who) : '';
   txt = twMarkup(txt, id || 'talk');
@@ -21987,6 +21957,86 @@ function gkFoxSparks(g) { /* bright orange/gold flame at Gouki's face — sparks
     e.style.setProperty('--dx', Math.round(Math.cos(a) * d) + 'px'); e.style.setProperty('--dy', Math.round(Math.sin(a) * d) + 'px');
     e.style.animationDelay = Math.round(Math.random() * 60) + 'ms'; e.style.background = k % 2 ? '#ffb020' : '#fff1b0'; c.appendChild(e); }
   document.body.appendChild(c); setTimeout(function () { c.remove(); }, 700); }
+/*GKEND_BEGIN*/
+/* gouki-ending (Erik t1321u/t1323u/t1327u): the post-defeat confession. Script: /workspace/story-arc/gouki_ending_v2.md. No loops, no timers beyond the card fade. */
+var GKEND_ART = 0;
+function gkEndArt() { if (GKEND_ART) return; GKEND_ART = 1; IMG.gouki_kn_palm = wUrl('gouki_kn_palm'); IMG.gouki_medal = wUrl('gouki_medal'); SHC.gouki_kn_palm = 4; try { (new Image()).src = IMG.gouki_kn_palm; (new Image()).src = IMG.gouki_medal; } catch (e) {} }
+/* Gouki kneeling with his palm open (code-painted sheet, same cel grid as gouki_kn; the breathing loop in gkStage keeps animating via s.knS) */
+function gkPalm(on) { var s = gkSpr(); if (!s || !s.el || s.gkPose !== 1) return; var inn = s !== W.gouki, w = inn ? (s.gW || SPW) : SPW, h = inn ? (s.gH || SPH) : SPH;
+  if (on) { gkEndArt(); s.palm = 1; s.knS = 'gouki_kn_palm'; s.el.style.backgroundImage = 'url(' + IMG.gouki_kn_palm + ')'; frameBg(s.el, 'gouki_kn_palm', s.el.dataset.knf | 0, 0, w, h); ev('world:gkend:palm:1'); }
+  else if (s.palm) { s.palm = 0; s.knS = 'gouki_kn'; s.el.style.backgroundImage = 'url(' + IMG.gouki_kn + ')'; frameBg(s.el, 'gouki_kn', s.el.dataset.knf | 0, 0, w, h); ev('world:gkend:palm:0'); } }
+/* the medallion close-up: a centred card above the dialogue box while it is revealed */
+function gkMedal(on, nx) { var old = document.getElementById('gkMedal');
+  if (!on) { if (old) { old.classList.remove('on'); setTimeout(function () { if (old.parentNode) old.remove(); }, 480); ev('world:gkend:medal:0'); } if (nx) nx(); return; }
+  gkEndArt(); if (old) old.remove();
+  var host = ($('#wdlg') && $('#wdlg').parentNode) || document.body, c = document.createElement('div'); c.id = 'gkMedal'; c.innerHTML = '<i style="background-image:url(' + IMG.gouki_medal + ')"></i><b>Gouki\u2019s Medallion</b>';
+  host.appendChild(c); gkMedalFit(c, host); requestAnimationFrame(function () { c.classList.add('on'); }); try { AU.play('gong', { gain: 0.45 }); } catch (e) {} ev('world:gkend:medal:1');
+  if (nx) setTimeout(nx, Math.round(520 * cinK())); }
+/* fit the card under the top HUD (top bar, badge, pills, STRIKES box) with 12px clear, and clear of Gouki's head with 12px:
+   centred when it fits above his head, otherwise slid sideways to the roomier side of his head, shrinking a little only if neither fits */
+function gkMedalFit(c, host) { try { var hr = host.getBoundingClientRect(), hud = 64, g = gkSpr(), r, W0 = 156, M = 12, w = W0, cx = hr.width / 2, top, H, hd = null;
+  ['uiRow', 'uiBadge', 'whud', 'wstat', 'witems', 'wloc', 'gkhush'].forEach(function (id) { var e = document.getElementById(id); if (!e) return; var q = e.getBoundingClientRect(); if (q.height && q.height < 220 && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden') hud = Math.max(hud, q.bottom - hr.top); });
+  top = Math.round(hud + M); c.style.top = top + 'px'; c.style.width = w + 'px'; H = c.offsetHeight || (w + 30);
+  if (g && g.el) { r = g.el.getBoundingClientRect(); if (r.height) hd = { t: r.top - hr.top + r.height * 0.25, l: r.left - hr.left + r.width * 0.3, r: r.left - hr.left + r.width * 0.7 }; }
+  if (hd && top + H + M > hd.t && cx + w / 2 + M > hd.l && cx - w / 2 - M < hd.r) {
+    var roomL = hd.l - M - M, roomR = hr.width - M - (hd.r + M);
+    if (Math.max(roomL, roomR) >= 128) { w = Math.min(W0, Math.max(roomL, roomR)); cx = roomL >= roomR ? Math.max(M + w / 2, Math.min(hd.l - M - w / 2, hr.width / 2)) : Math.min(hr.width - M - w / 2, Math.max(hd.r + M + w / 2, hr.width / 2)); }
+    else { w = Math.max(120, Math.min(W0, hd.t - M - top - (H - w))); } }
+  c.style.width = Math.round(w) + 'px'; c.style.left = Math.round(cx) + 'px'; c.dataset.fit = [top, hd ? Math.round(hd.t) : -1, Math.round(w), Math.round(cx)].join(','); } catch (er) {} }
+/* the shrine beat: Aoi turns to face the gym while she says it, then back to the group (her own walk-sheet facing; no new art).
+   GGD-236 hook: the bleachers rows live only here, so a bond-choice branch can swap them by saved kids without touching sotaShrineLines(). */
+function gkEndLook(on) { var a = W.aoi; if (!a || !a.el) return;
+  if (on) { if (a.gkLook0 == null) a.gkLook0 = a.dir; a.dir = dirTo(a, GYM.x, GYM.y); }
+  else { if (a.gkLook0 == null) return; a.dir = a.gkLook0; a.gkLook0 = null; }
+  animWalk(a, 0); place(a, 0); ev('world:gkend:look:' + (on ? a.dir : 'back')); }
+function gkEndShrineRows() { return [
+  ['@fn', function (nx) { gkEndLook(1); nx(); }],
+  ['', '<p class="dim">Aoi looks back toward the gym, toward the bleachers.</p>'],
+  ['aoi', 'The ones up there\u2026 we couldn\u2019t save them.'],
+  ['@fn', function (nx) { gkEndLook(0); nx(); }],
+  ['ryo', 'We were too slow for them.']]; }
+function gkEndScene() {
+  var core = [
+    ['', '<p class="dim">Gouki stays on his knees. Clear eyes. Breathing. Unrepentant.</p>', { kneel: 1 }],
+    ['', '<p class="dim">By the court wall, two of his enforcers blink and stare at their own hands. Up in the bleachers, nobody moves.</p>', { kneel: 1, cam: 'bars+push', z: 1.6, ms: 2400 }],
+    ['ryo', 'You said get through you.{p} We did.{p} How\u2019d you break the stone?', { mood: 'neutral' }],
+    ['gouki', '{slow}With this.{/slow}', { kneel: 1, mood: 'beaten' }],
+    ['@fn', function (nx) { gkPalm(1); gkMedal(1, nx); }],
+    ['', '<p class="dim">He opens his fist. A black medallion, warm as a coal. A ring of marks around the edge, and one of them cut the wrong way.</p>', { kneel: 1, palm: 1 }],
+    ['aoi', '{slow}That mark\u2026{/slow}{p} That\u2019s a Warden ward.{p} {slow}Cut backwards.{/slow}', { mood: 'neutral' }],
+    ['aoi', 'Where did you get that?', { mood: 'neutral' }],
+    ['gouki', 'A man in a gray coat.', { kneel: 1, palm: 1, mood: 'calm' }],
+    ['gouki', 'He put it in my hand and told me where your stone was. {slow}Where it would crack.{/slow}', { kneel: 1, palm: 1, mood: 'calm' }],
+    ['aoi', '{quiet}He knew our stone.{/quiet}', { mood: 'neutral' }],
+    ['@fn', function (nx) { gkMedal(0); gkPalm(0); nx(); }],
+    ['gouki', 'He said I\u2019d never run dry. Never go down again.{p} It just had to come from somewhere.', { kneel: 1, mood: 'calm' }],
+    ['gouki', 'All I had to do was take their lives.{p=600} The bleachers. Tanaka. Mori. Kimura.', { kneel: 1, mood: 'calm' }],
+    ['gouki', 'He asked if I could live with that.{p=600} {slow}I said yes before he finished asking.{/slow}', { kneel: 1, mood: 'calm' }],
+    ['gouki', '{slow}I\u2019d say it again.{/slow}', { kneel: 1, cam: 'bars+push', z: 1.6, ms: 2400, mood: 'calm' }]];
+  var P = {
+    fierce: [
+      ['ryo', '{slow}You\u2019d say it again.{/slow}{p} {shout}They had names!{/shout}', { hype: 1, cam: 'shake', onShout: 1, mood: 'rage' }],
+      ['gouki', 'I said them. {slow}That\u2019s all they were for.{/slow}', { kneel: 1, mood: 'calm' }],
+      ['aoi', '{quiet}Under my family\u2019s stone. On my watch.{/quiet}', { mood: 'sad' }],
+      ['aoi', 'He stays breathing. He answers to the Wardens. Fight me on that and we have another problem.', { mood: 'neutral' }],
+      ['gouki', 'Do it. I\u2019m not running.', { kneel: 1, mood: 'beaten' }],
+      ['ryo', 'Don\u2019t mistake me walking away for forgiving him.', { hype: 1, mood: 'neutral' }]],
+    balanced: [
+      ['ryo', 'You sat in class with them. Ate lunch next to them.', { mood: 'neutral' }],
+      ['gouki', 'That\u2019s what made it easy.', { kneel: 1, mood: 'calm' }],
+      ['aoi', 'The Wardens should have felt the crack from the shrine. This is on us.', { mood: 'sad' }],
+      ['aoi', 'Wardens take him. {slow}You don\u2019t have to carry this with your own hands.{/slow}', { mood: 'neutral' }],
+      ['gouki', 'Do it. I\u2019m not running.', { kneel: 1, mood: 'beaten' }],
+      ['ryo', 'I\u2019m still watching what he does before we go.', { mood: 'neutral' }]],
+    strategic: [
+      ['ryo', '{brisk}Tanaka, Mori, Kimura. You picked the ones nobody would come looking for.{/brisk}', { mood: 'neutral' }],
+      ['gouki', 'Nobody did.', { kneel: 1, mood: 'calm' }],
+      ['aoi', 'Someone handed a student the key to a Warden seal. This isn\u2019t a school fight anymore. We find the man in the gray coat.', { mood: 'neutral' }],
+      ['aoi', '{brisk}The Wardens will hold him.{/brisk}', { mood: 'neutral' }],
+      ['gouki', 'Do it. I\u2019m not running.', { kneel: 1, mood: 'beaten' }],
+      ['ryo', '{quiet}Tanaka. Mori. Kimura.{/quiet} You say their names every day you\u2019re in there.', { mood: 'neutral' }]] };
+  return { fierce: core.concat(P.fierce), balanced: core.concat(P.balanced), strategic: core.concat(P.strategic) }; }
+/*GKEND_END*/
 function gkFinPunch(done) { /* v4.65 t1107/08: post-confession flame punch → floor slam → Aoi Strategic line */
   var g = (W.inside && W.gymGouki) ? W.gymGouki : W.gouki, r = W.ryo, a = W.aoi, k = cinK();
   if (!g || !r) { if (done) done(); return; }
@@ -22012,7 +22062,7 @@ function gkFinPunch(done) { /* v4.65 t1107/08: post-confession flame punch → f
       setFire(0, 'gkpunch'); setTimeout(function () {
         cinBars(0); sLock(0, 'gkpunch'); if (!W.gkCut) W.cut = 0; /* v4.71: staged on the Main Court: hold Aoi where she stands */
         /* fixed Strategic Aoi line — always the same */
-        scene(null, [['aoi', 'Clean hit. He\u2019ll feel that in the morning.']], function () {
+        scene(null, [['aoi', '{quiet}That one was for them.{/quiet}', { mood: 'sad' }]], function () { /* GKEND (Erik t1327u) */
           ev('world:gouki:punch:end'); if (done) done();
         });
       }, Math.round(600 * k));
@@ -33809,7 +33859,7 @@ function sotaShrineLines() { var lost = sotaLostIds().map(sotaFirst).concat(SAVE
   var L = [['', '<p class="dim">The broken shrine. The sun sits low over the gym roof.</p>']];
   if (lost.length) L.push(['nurse', lost.join('. ') + '. Their cots are still made up.'], ['aoi', 'We say their names. Every day, if we have to.']);
   else L.push(['nurse', 'Everyone you brought me is breathing. I keep counting anyway.']);
-  L.push(['aoi', 'The ones up there\u2026 we couldn\u2019t save them.'], ['ryo', 'We were too slow for them.']); /* GKR2SHOW (Erik t1323u): the drained bleachers never wake */
+  L.push.apply(L, gkEndShrineRows()); /* GKEND shrine hook (Erik t1323u): rows + Aoi's look-back live in gkEndShrineRows(); the drained bleachers never wake; GKR2SHOW (Erik t1323u) */
   if (saved.length) L.push([saved[0], 'It\u2019s quiet. I keep waiting for the hum.']);
   L.push(['nurse', 'Then let it be quiet. For tonight.'],
     ['s_boy', 'Kazan. Can I see it? Gouki\u2019s medallion?']);
