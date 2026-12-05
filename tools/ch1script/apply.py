@@ -17,7 +17,11 @@ def rep(old, new, n=1, tag=''):
         sys.exit('FAIL [%s] expected %d got %d: %r' % (tag, n, c, old[:120]))
     s = s.replace(old, new); LOG.append((tag, n))
 here = Path(__file__).resolve().parent
+# chunk_w2h_sotafaces.py is a standalone script (own rep(), reads/writes index.html itself), so it is not exec'd here;
+# run it after this tool: python3 tools/ch1script/chunk_w2h_sotafaces.py  (wave-1 merge fix, ch1-int)
+STANDALONE = {'chunk_w2h_sotafaces.py'}
 for f in sorted(glob.glob(str(here / 'chunk_*.py'))):
+    if os.path.basename(f) in STANDALONE: continue
     exec(compile(open(f, encoding='utf8').read(), f, 'exec'))
 (R / 'index.html').write_text(s, encoding='utf8')
 print('applied', len(LOG), 'edits:', ', '.join(sorted(set(t.split(':')[0] for t, _ in LOG))))

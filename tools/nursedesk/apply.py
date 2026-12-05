@@ -14,6 +14,7 @@ rep("function npcTapAt(x, y) {",
 r"""/* v6.5.77 nurse-desk (Erik, Dec 4): after a knockout wake / the first post-fight talk the nurse is left mid-room, in front of the dressing cart.
  * nurseGoHome: she walks (the drawn walk cycle, rAF only while she moves, no loop) back to her desk spot, D.nurse. Her Talk tag and taps
  * are off while she walks, so nothing grabs a tap on the way. nurseSides: the four spots beside her (right / left / above / below). */
+function nurseHomeP() { var D = window.INT && INT.room; return D && D.nurse; }
 function nurseGoHome(done) {
   var n = W.intNurse, D = INT.room, h = D && D.nurse, fin = function () { if (done) done(); };
   if (!n || !n.el || !n.el.isConnected || !W.inside || W.inside.id !== 'room' || !h || W.intBul || n.chk || n.homing) { fin(); return; }
