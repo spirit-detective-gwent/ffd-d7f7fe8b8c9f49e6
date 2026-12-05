@@ -249,6 +249,7 @@ footer{font-size:10px;color:#778;margin-top:auto;padding:8px;text-align:center}
 @keyframes sigShine{0%{background-position:100% 0}70%,100%{background-position:0 0}}
 @media (min-width:700px) and (min-height:700px){#sigName i{font-size:20px}}
 @media (prefers-reduced-motion:reduce){#sigName i{animation:none;background-position:50% 0}}
+body.p2-live canvas.standreg[data-side="0"],body.p2-live canvas.spreadfig[data-side="0"]{visibility:hidden !important} /* aoi-finisher (Erik t1433u): while a painted hero is live, the player's old body-fixed sprite canvases never show, even when drawFigs rebuilds one while the painted stand is paused (finisher hold) or frozen (vfinal) */
 #game.sigfld .fbody canvas.fig{opacity:0} /* v4.13.1: the field finisher draws the live fighter canvases above the dim (src/fin.js drawField) */
 #cut .skip{position:absolute;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));padding:8px 14px;border-radius:20px;font:900 calc(13px * var(--ts, 1)) system-ui;letter-spacing:1px;color:#fff;background:rgba(0,0,0,.55);box-shadow:0 0 0 2px rgba(255,255,255,.55);animation:skp 1s infinite alternate;pointer-events:none}
 #cut.foe .skip{box-shadow:0 0 0 2px #ff5b5b}
@@ -7470,7 +7471,7 @@ function paintPlate(f, body, key) {
   var r = body.getBoundingClientRect(), fh = r.height * 0.94; if (!fh) return false;
   var k = fh / 1100, w = Math.ceil(2048 * k), h = Math.ceil(2304 * k);
   var left = r.left + r.width / 2 - 1024 * k, top = r.bottom - 2208 * k;
-  var cv = f.standCv; if (!cv) { cv = f.standCv = document.createElement('canvas'); cv.className = 'standreg'; cv.style.cssText = 'position:fixed;pointer-events:none;z-index:19'; document.body.appendChild(cv); }
+  var cv = f.standCv; if (!cv) { cv = f.standCv = document.createElement('canvas'); cv.className = 'standreg'; cv.style.cssText = 'position:fixed;pointer-events:none;z-index:19'; document.body.appendChild(cv); } if (cv.dataset.side !== (f === ST.figP ? '0' : '1')) cv.dataset.side = f === ST.figP ? '0' : '1'; /* aoi-finisher (Erik t1433u): side tag for the body.p2-live hide rule */ 
   cv.style.left = Math.round(left) + 'px'; cv.style.top = Math.round(top) + 'px'; cv.style.width = w + 'px'; cv.style.height = h + 'px';
   var dpr = Math.min(2, root.devicePixelRatio || 1);
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
@@ -7482,7 +7483,7 @@ function paintLightblade(f, body) {
   var r = body.getBoundingClientRect(), fh = r.height * 0.94; if (!fh) return false;
   var k = fh / 1100, w = Math.ceil(2048 * k), h = Math.ceil(2304 * k);
   var left = r.left + r.width / 2 - 1024 * k, top = r.bottom - 2208 * k;
-  var cv = f.standCv; if (!cv) { cv = f.standCv = document.createElement('canvas'); cv.className = 'standreg'; cv.style.cssText = 'position:fixed;pointer-events:none;z-index:19'; document.body.appendChild(cv); }
+  var cv = f.standCv; if (!cv) { cv = f.standCv = document.createElement('canvas'); cv.className = 'standreg'; cv.style.cssText = 'position:fixed;pointer-events:none;z-index:19'; document.body.appendChild(cv); } if (cv.dataset.side !== (f === ST.figP ? '0' : '1')) cv.dataset.side = f === ST.figP ? '0' : '1'; /* aoi-finisher (Erik t1433u): side tag for the body.p2-live hide rule */ 
   var _k = Math.round(left) + ',' + Math.round(top) + ',' + w + ',' + h + ',' + (f.flip ? 1 : 0);
   if (cv && cv._lbk === _k && cv.width) return true; cv._lbk = _k; f._lbk = _k; /* v6.5.38: key on the canvas so a new canvas after hideLightblade is always placed */ /* v6.5.17: the idle lightblade is a still; do not reblit every frame */
   cv.style.left = Math.round(left) + 'px'; cv.style.top = Math.round(top) + 'px'; cv.style.width = w + 'px'; cv.style.height = h + 'px';
@@ -7498,7 +7499,7 @@ function spreadDraw(f, an, aA, at) {
   var k = fh / clip.sh, w = Math.ceil(clip.w * k), h = Math.ceil(clip.h * k);
   var left = r.left + r.width / 2 - clip.cx * k, top = r.bottom - clip.feet * k;
   var stg = document.querySelector('#stage'); if (stg) { var sb = stg.getBoundingClientRect(); if (top < sb.top + 4) top = sb.top + 4; } /* same scale; a high frame stays inside the battle area */
-  var cv = f.spread; if (!cv) { cv = f.spread = document.createElement('canvas'); cv.className = 'spreadfig'; cv.style.cssText = 'position:fixed;pointer-events:none;z-index:20'; document.body.appendChild(cv); }
+  var cv = f.spread; if (!cv) { cv = f.spread = document.createElement('canvas'); cv.className = 'spreadfig'; cv.style.cssText = 'position:fixed;pointer-events:none;z-index:20'; document.body.appendChild(cv); } if (cv.dataset.side !== (f === ST.figP ? '0' : '1')) cv.dataset.side = f === ST.figP ? '0' : '1'; /* aoi-finisher (Erik t1433u): side tag for the body.p2-live hide rule */ 
   pinTurn(true);
   cv.style.left = Math.round(left) + 'px'; cv.style.top = Math.round(top) + 'px'; cv.style.width = w + 'px'; cv.style.height = h + 'px';
   var dpr = Math.min(2, root.devicePixelRatio || 1);
