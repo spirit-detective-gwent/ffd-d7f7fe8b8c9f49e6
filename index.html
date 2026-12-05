@@ -60787,7 +60787,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
           if (t.key.indexOf(':s2_e_mshop') >= 0 || t.key.indexOf(':s2_e_mina') >= 0) return false; /* v6.5.66: no floating tag; the shopfront is the tap target */
           if (t.key.indexOf(':s2_p2_flip') >= 0) return wagaDone() && qOn() && (stg() === '' || stg() === 'open');
           if (t.key.indexOf(':s2_hase_shop') >= 0) return room() === 'mshop';
-          if (t.key.indexOf(':s2_stair') >= 0 || t.key.indexOf(':s2_talk_') >= 0 || t.key.indexOf(':s2_to_') >= 0) return room() === 'mina' || room() === 'mshop';
+          if (t.key.indexOf(':s2_stair') >= 0 || (t.key.indexOf(':s2_talk_') >= 0 && !/:s2_talk_(kaji|sada)$/.test(t.key)) || t.key.indexOf(':s2_to_') >= 0) return room() === 'mina' || room() === 'mshop'; /* TKQ: the Minato filter hid Kaji's and Sada's Talk tags in their own rooms (soft-lock); their phase modules gate them */
           return true;
         });
       } catch (e) {}

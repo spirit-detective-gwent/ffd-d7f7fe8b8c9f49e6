@@ -25,6 +25,8 @@ PATCHES = [
    "if (k === 'arcade' && window.FFF_TKQ && window.FFF_TKQ.briefDue && window.FFF_TKQ.briefDue() >= 0) return null; /* TKQ: Nails' briefing is held inside his own arcade; the door must open for it */ var others = (C2LMK || []).filter(function (q) { return q !== k; }).every(function (q) { return e['seal_' + q]; });", 1),
   ("if (on() && !k && st13() === 'done' && !NS().udon && nailsRun()) return { qid: id || 'nq_udon',",
    "if (on() && !k && st13() === 'done' && !NS().udon && nailsRun() && " + PRE % ('sento', 'true') + ") return { qid: id || 'nq_udon', /* TKQ order */", 1),
+  ("if (t.key.indexOf(':s2_stair') >= 0 || t.key.indexOf(':s2_talk_') >= 0 || t.key.indexOf(':s2_to_') >= 0) return room() === 'mina' || room() === 'mshop';",
+   "if (t.key.indexOf(':s2_stair') >= 0 || (t.key.indexOf(':s2_talk_') >= 0 && !/:s2_talk_(kaji|sada)$/.test(t.key)) || t.key.indexOf(':s2_to_') >= 0) return room() === 'mina' || room() === 'mshop'; /* TKQ: the Minato filter hid Kaji's and Sada's Talk tags in their own rooms (soft-lock); their phase modules gate them */", 1),
 ]
 for a, b, n in PATCHES:
     if b in s: continue  # already applied (b may contain a, so test b first: a re-run must change nothing)
