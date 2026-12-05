@@ -126,3 +126,51 @@ if __name__ == '__main__':
     prev.save('/workspace/goike-nurse/shots/kaede_sheet_v3.png')
     meta = {'lie': {'w': 130, 'h': 275}}
     json.dump({'kaede_rest': uri(r), 'kaede_drain': uri(dr), 'kaede_dead': uri(d), 'kaede_sheet': uri(sh), 'meta': meta}, open('/workspace/goike-nurse/wt/tools/goike/kaede_assets.json', 'w')); print('ok')
+
+# ---- v7 (Erik 1:12): ONE hospital sheet pulled up over the whole top bed; body only as soft relief ----
+SB = {'x0': 430, 'y0': 156, 'w': 107, 'h': 189}          # world rect (mattress 440-527, frame 434-533, pillow 155-181, footboard from 341)
+def sheet_bed(K=4):
+    import math
+    W, H = SB['w'] * K, SB['h'] * K; cx = (483 - SB['x0']) * K
+    ML, MR = (440 - SB['x0']) * K, (527 - SB['x0']) * K          # mattress edges: beyond them the cloth hangs over the frame
+    def top(x):                                                   # top edge: straight across, rising softly over the head
+        d = (x - cx) / (15 * K); return (9 - 7 * math.exp(-d * d * 1.6)) * K
+    def bump(x, y, bx, by, rx, ry, a): return a * math.exp(-(((x - bx) / rx) ** 2 + ((y - by) / ry) ** 2))
+    L = lambda wy: (wy - SB['y0']) * K
+    feats = [(cx, L(167), 11 * K, 10 * K, 1.0), (cx, L(188), 26 * K, 7 * K, 0.55), (cx, L(212), 20 * K, 22 * K, 0.30), (cx, L(232), 17 * K, 12 * K, 0.25),
+             (cx - 6 * K, L(252), 7 * K, 9 * K, 0.42), (cx + 6 * K, L(252), 7 * K, 9 * K, 0.42), (cx - 6 * K, L(272), 6 * K, 5 * K, 0.5), (cx + 6 * K, L(272), 6 * K, 5 * K, 0.5)]
+    def hgt(x, y):
+        h = sum(bump(x, y, *f) for f in feats)
+        if x < ML: h -= (ML - x) / (8.0 * K) * 0.9              # drops away over the left side
+        if x > MR: h -= (x - MR) / (8.0 * K) * 0.9
+        h += 0.05 * math.sin((abs(x - cx) * 0.8 - y * 0.55) / (4.0 * K)) * min(1, max(0, abs(x - cx) - 14 * K) / (22 * K))      # gentle folds toward the sides
+        return h
+    img = Image.new('RGBA', (W, H), (0, 0, 0, 0)); px = img.load()
+    base = (222, 228, 236); lx, ly, lz = -0.45, -0.6, 0.66
+    hem = lambda y: (H - 3 * K) - (1.6 * K) * (0.5 + 0.5 * math.sin(y))                  # bottom hangs a little short of the footboard
+    for y in range(H):
+        for x in range(W):
+            if y < top(x): continue
+            if y > H - 4 * K + 1.5 * K * math.sin(x / (6.0 * K)): continue
+            sideR = x > MR + 4 * K + 1.2 * K * math.sin(y / (9.0 * K)); sideL = x < ML - 4 * K - 1.2 * K * math.sin(y / (9.0 * K) + 1)
+            if sideL or sideR: continue
+            gx = (hgt(x + K, y) - hgt(x - K, y)) / (2 * K) * 44; gy = (hgt(x, y + K) - hgt(x, y - K)) / (2 * K) * 44
+            n = math.sqrt(gx * gx + gy * gy + 1); dot = (-gx * lx - gy * ly + lz) / n
+            k = 0.74 + 0.40 * dot
+            if x < ML or x > MR: k = k * 0.84 + 0.04 * math.sin(y / (2.2 * K))                                              # the drop over the bed sides is in shade
+            px[x, y] = tuple(max(0, min(255, int(c * k))) for c in base) + (255,)
+    m = img.split()[3]
+    ring = Image.new('RGBA', (W, H), (96, 104, 118, 255)); ring.putalpha(ImageChops.subtract(m.filter(ImageFilter.MaxFilter(5)), m))
+    sh = Image.new('RGBA', (W, H), (30, 40, 56, 255)); sh.putalpha(ImageChops.offset(m, 0, 2 * K).point(lambda v: v * 30 // 100))
+    out = Image.new('RGBA', (W, H), (0, 0, 0, 0)); out.alpha_composite(sh); out.alpha_composite(img); out.alpha_composite(ring)
+    d = ImageDraw.Draw(out); fl = (200, 206, 216, 255)
+    d.line([(ML, top(ML) + 2 * K), (cx - 13 * K, top(cx - 13 * K) + 2 * K)], fill=(214, 220, 228, 255), width=K)   # top hem
+    d.line([(cx + 13 * K, top(cx + 13 * K) + 2 * K), (MR, top(MR) + 2 * K)], fill=(214, 220, 228, 255), width=K)
+    return out.resize((SB['w'] * 2, SB['h'] * 2), Image.LANCZOS)
+if __name__ == '__main__':
+    sb = sheet_bed(); sb.save('/workspace/goike-nurse/shots/_sheetbed.png')
+    A = json.load(open('/workspace/goike-nurse/wt/tools/goike/kaede_assets.json')); A['kaede_sheet'] = uri(sb); A['meta']['sheet'] = SB
+    json.dump(A, open('/workspace/goike-nurse/wt/tools/goike/kaede_assets.json', 'w')); print('sheet_bed ok')
+    room = Image.open('/workspace/goike-nurse/wt/world/int_room.webp').convert('RGBA').resize((round(864 * 0.62), round(1152 * 0.62)))
+    room.alpha_composite(sb.resize((SB['w'], SB['h']), Image.LANCZOS), (SB['x0'], SB['y0']))
+    room.crop((400, 120, 560, 380)).resize((480, 780), Image.NEAREST).save('/workspace/goike-nurse/shots/_sheetbed_room.png')

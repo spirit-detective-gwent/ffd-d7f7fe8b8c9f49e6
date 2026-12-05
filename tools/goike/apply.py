@@ -40,10 +40,11 @@ rep("lo.join(', ') + '</p>' : '<p><b>Sent to the gym:</b> nobody</p>') +", "lo.j
 i = t.index('function raidIn(next)'); j = t.index('function raidTail(next)')
 BLOCK = r"""/* @@GOIKE_RAID_BEGIN goike-nurse (Erik t1221u/t1224u): the raid, restaged. Hoshino Kaede (freed in the Wing; no quest, not an opponent) rests on the top cot from the hand-in walk-in; Gouki walks AROUND everyone (rdPath), drains her (fatal), Ryo lands between the two vending machines, the nurse checks her and covers her. Art: tools/goike/paint_yuna.py. */
 IMG.kaede_rest = '__REST__'; IMG.kaede_drain = '__DRAIN__'; IMG.kaede_dead = '__DEAD__'; IMG.kaede_sheet = '__SHEET__';
-var RDY = { seat: [455, 272], stand: [392, 266], hand: [418, 268], land: [283, 172], deadTop: 150, deadX: 483, bedAt: [440, 290] };
+var RDY = { seat: [455, 272], stand: [392, 266], hand: [418, 268], land: [283, 172], deadTop: 150, deadX: 483, bedAt: [440, 290], sheet: [430, 156, 107, 189] };
 function rdPose(el, pose) { var s = SPH / 272 * 1.3, w = 130 * s, h = 275 * s;
   el.style.backgroundImage = 'url(' + IMG['kaede_' + pose] + ')'; el.style.backgroundSize = '100% 100%'; el.style.width = w.toFixed(1) + 'px'; el.style.height = h.toFixed(1) + 'px'; el.dataset.pose = pose;
-  el.style.transform = 'translate3d(' + (RDY.deadX - w / 2).toFixed(1) + 'px,' + RDY.deadTop + 'px,0)'; el.style.zIndex = 100 + Math.round(RDY.deadTop + h - 40); }
+  var z = 100 + Math.round(RDY.deadTop + h - 40); if (pose === 'sheet') { var b = RDY.sheet; el.style.width = b[2] + 'px'; el.style.height = b[3] + 'px'; el.style.transform = 'translate3d(' + b[0] + 'px,' + b[1] + 'px,0)'; el.style.zIndex = z; return; } /* ONE hospital sheet over the whole bed */
+  el.style.transform = 'translate3d(' + (RDY.deadX - w / 2).toFixed(1) + 'px,' + RDY.deadTop + 'px,0)'; el.style.zIndex = z; }
 function rdVicMake() { if (W.raidVic) return W.raidVic; var e = document.createElement('div'); e.className = 'wsp rdvic'; e.dataset.who = 'kaede'; rdPose(e, 'rest'); layer.appendChild(e); W.ints.push({ el: e }); W.raidVic = e; ev('world:raid:vic:in');
   if (W.rdBedNext) { var n = W.rdBedNext; W.rdBedNext = null; setTimeout(n, 350); } return e; }
 /* Kaede (freed from the Wing's pottery wheel; no quest, not an opponent): the wheel had started pulling at her. She walks in with the cohort, straight to the top cot, and lies down */
