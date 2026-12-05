@@ -22637,7 +22637,7 @@ var HOWTO = [
   ['Enhancement', 'Cards train with <b>Spirit Essence</b>. Defeated enemies release it, along with yen. Nothing is broken down: the collection is permanent. On the training mat, choose Train with Aoi, then Enhance cards. Common copies have 1 slot. Other tiers have 2. Each of a card\'s choices can be taken once. Slots carry through evolution. Evolution itself is not taught in Chapter 1. In Chapter 2, enhancing stays on the training mat. Genji\u2019s Evolve copies opens Evolve Your Moves. Genji teaches that technique once, free. Further practice costs Spirit Essence. Other trainers go further. Signature moves are not evolved.'],
   ['Health', 'HP carries over between fights. The nurse bandages for about +12 HP when you are hurt. Dressings and other heals are in <b>Menu \u2192 Bag</b>. Lose a fight and you wake at the nurse\u2019s office in Chapter 1 (she patches you up to full) or at Genji\u2019s gym in Chapter 2 (you wake on low HP). A loss costs the fight\u2019s rewards, up to ' + Math.round(LOSS_COIN_PCT * 100) + '% of your yen (never more than \u00a5' + LOSS_COIN_CAP + ') and any raw gauze and tape. Cards, upgrades and crafted kits are never lost.'],
   ['Sodas', 'Every flavour is <b>\u00a53</b> and restores <b>+5 Spirit</b> on the map, the moment you drink it. No next-fight buff. Most machines stock 2. The training-room machine does not run out. Drink one from <b>Menu \u2192 Bag</b> or the \ud83e\udd64 on the top bar.'],
-  ['Switch + menu', 'The <b>\u21c4</b> button beside the menu swaps Ryo and Aoi in one tap. The menu (\u2630) has Map, Journal, Player (Status, Deck, Equipment, Items), Codex, Saves and Settings.']];
+  ['Switch + menu', 'Tap your portrait (the one with the health ring and the <b>\u21c4</b> badge) to swap Ryo and Aoi in one tap. The menu (\u2630) has Map, Journal, Player (Status, Deck, Equipment, Items), Codex, Saves and Settings.']];
 var CXD = {
   gouki: { k: 'Boss', img: 'gouki', a: 'Student-council enforcer. Runs the gym like a fortress. Very hard: 46 HP, hits for 5\u20138 and plays combos. Any relay still standing follows him into the fight at full strength.',
     b: 'He was never possessed. He made a deal: someone opened his eyes and promised to make him unbeatable if he broke the school\u2019s seal. Every time he gets back up, he is drinking it from the students in the bleachers. Every win drops one card: 95% Uncommon, 5% Rare.' },
@@ -77163,7 +77163,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
       host.appendChild(row);
     }
     var row = $('uiRow');
-    [bag, drink, sw, map, menu].forEach(function (el) { if (el && el.parentNode !== row) row.appendChild(el); });
+    [bag, drink, (root.__hudSwGap ? root.__hudSwGap() : sw) /* hud-switch: the empty slot, the button moves onto the portrait */, map, menu].forEach(function (el) { if (el && el.parentNode !== row) row.appendChild(el); });
     if (!$('uiBadge')) {
       var b = document.createElement('div'); b.id = 'uiBadge'; b.setAttribute('aria-hidden', 'true');
       b.innerHTML = '<svg class="uirings" width="78" height="78" viewBox="0 0 78 78">'
@@ -77268,6 +77268,36 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
   root.__uiPaint = function () { try { paint(); } catch (e) { root.__UI_ERR = String(e && e.message || e); throw e; } };
 })(typeof window !== 'undefined' ? window : this);
 /* UI_END */
+/* HUDSW_BEGIN hud-switch */
+/* hud-switch (Erik t1317u): tap the portrait to switch Ryo / Aoi. #wSwap keeps every handler (swapTap lock rules, sit lock, keyboard R,
+   pad RT); it only moves out of #uiRow onto the 78px ring badge. Its row slot is #uiSwGap, an empty 60px spacer (nothing re-spaced). */
+(function (root) {
+  if (root.__hudSwGap) return;
+  var CSS = ''
+    + '#wSwap#wSwap{position:fixed!important;left:3px!important;top:calc(env(safe-area-inset-top,0px) + 4px)!important;right:auto!important;width:78px!important;height:78px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;display:block!important;z-index:59;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}'
+    + '#wSwap#wSwap i{display:none!important}'
+    + '#wSwap#wSwap:focus:not(.kfocus){outline:none!important}#wSwap#wSwap.kfocus{outline-offset:0}' /* no browser focus ring over the LV badge; keyboard / pad nav keeps its yellow ring */
+    + '#wSwap#wSwap b{position:absolute;left:-2px;top:-2px;width:24px;height:24px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 15px/1 system-ui!important;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.6);box-shadow:0 0 0 2px #000,inset 0 1px 0 rgba(255,255,255,.35);pointer-events:none;transition:transform .09s}'
+    + '#wSwap#wSwap.to-ryo b{background:linear-gradient(180deg,#e0563a,#7a1a0e)}#wSwap#wSwap.to-aoi b{background:linear-gradient(180deg,#4a8fe8,#1d3f7a)}'
+    + '#uiBadge{transition:transform .1s ease-out;transform-origin:39px 39px}#uiBadge.hsw-prs{transform:scale(.93)}#wSwap#wSwap.hsw-prs b{transform:scale(.88)}'
+    + '#uiRow #uiSwGap{display:block;flex:0 0 60px;width:60px;height:46px;visibility:hidden;pointer-events:none!important}'
+    + 'body:has(#wpause.on,#wcards.on) #wSwap{visibility:hidden!important;pointer-events:none!important}';
+  function press(sw) {
+    if (sw.__hsw) return; sw.__hsw = 1;
+    var t = 0, on = function () { var b = document.getElementById('uiBadge'); clearTimeout(t); sw.classList.add('hsw-prs'); if (b) b.classList.add('hsw-prs'); };
+    var off = function () { clearTimeout(t); t = setTimeout(function () { var b = document.getElementById('uiBadge'); sw.classList.remove('hsw-prs'); if (b) b.classList.remove('hsw-prs'); }, 110); };
+    sw.addEventListener('pointerdown', on); ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (k) { sw.addEventListener(k, off); });
+    sw.addEventListener('click', function () { on(); off(); }); /* keyboard / pad press2() clicks get the same blink */
+  }
+  root.__hudSwGap = function () {
+    if (!document.getElementById('uiHudSwCss')) { var st = document.createElement('style'); st.id = 'uiHudSwCss'; st.textContent = CSS; document.head.appendChild(st); }
+    var g = document.getElementById('uiSwGap'); if (!g) { g = document.createElement('span'); g.id = 'uiSwGap'; g.setAttribute('aria-hidden', 'true'); }
+    var sw = document.getElementById('wSwap'), host = document.getElementById('world') || document.body;
+    if (sw) { if (sw.parentNode !== host) host.appendChild(sw); press(sw); }
+    return g;
+  };
+})(typeof window !== 'undefined' ? window : this);
+/* HUDSW_END */
 
   root.FFF_HH = { kbGive: kbGive, kbPop: hhQuestPop, yen: { sync: yenSync, float: yenFloat, tick: yenTick, st: YEN }, zone: hhZone, HHC: HHC, S: hhS, purse: { max: hhMax, money: hhMoney, betMax: hhBetMax, settle: hhSettle, PURSE: HH_PURSE, CAP: HH_CAP, NEXT: function () { return HH_PURSE_NEXT; }, lines: HH_BETQ }, bet: hhBetAsk, play: hhPlay, practice: hhPractice, cur: function () { return HHP; }, CH: HH_CH, ORDER: HH_ORDER, ORDER2: HH_ORDER2, RUMOR: HH_RUMOR, rum: hhC2Rum, boost: hhBoost, starV: hhStarV, STAR_MAX: HH_STAR_MAX, regHook: hhRegHook, tourney: hhTourney, chat: hhChat, reward: hhReward, afterScene: hhAfter, spawnable: hhSpawnable, taught: hhTaught, sota: { L: SOTA_L, talk: function () { hhSota(); }, menu: hhSotaMenu, start: hhQuestStart }, CHAT: HH_CHAT, rivN: hhRivN, spawn: hhSpawn, clear: hhClearOther, tags: hhTags, talk: function (id) { var q = (W.hhS || []).filter(function (r) { return r.id === id; })[0]; hhTalk(id, q); }, ask: hhAsk, go: hhGo, pickup: hhPickup, stars: hhStars, banter: function () { return HH_BANTER; }, path: hhPath, walkUp: hhWalkUp, after: hhAfterLines, afterWin: hhAfter, c1Line: hhC1Line, C1L: HH_C1L, mid: hhMidLines, five: hhFive, pane: hhPane, fig: hhFigUrl, rebuild: function () { tagsBuild(); }, give: { list: HH_GIVE, of: hhGive, open: hhGiveOpen, paint: hhPaintMarks, marked: hhMarked }, CHEATS: HH_CHEATS, cheatCard: hhCheatCard, cart: hhCart, tell: function (g, F, t, opt) { var T = root.FFF_CHEATS && root.FFF_CHEATS.tell; return T ? T(g, F, t, opt) : null; } };
   root.FFF_CHEATS = root.FFF_CHEATS || {};
@@ -77876,7 +77906,7 @@ IN.CONTROLS = [ // [what, controller (Xbox / PlayStation), keyboard, mouse / tou
   ['Menu / pause', 'Menu / Start opens the pause menu. The opening hand needs no keep button', 'Esc (or M)', '\u2630 button'],
   ['Tabs and enemy targets', 'LB / RB', 'Q / E', 'Tap the tab or the portrait'],
   ['Combat log', 'LT toggles it. Right stick scrolls. LT or B closes it', 'The LOG tab', 'The LOG tab'],
-  ['Swap fighter', 'RT', 'R', 'The swap button'],
+  ['Swap fighter', 'RT', 'R', 'Tap your portrait (map) or the swap button (fight)'],
   ['Attack', 'X (change to Y or A in Settings). Map: ambush. Fight: play the selected card or combo', 'Enter plays after you pick', 'Tap the big card'],
   ['Select / stack a card', 'A (Y if Attack is A). A second press never plays', 'Enter to pick', 'Tap the card'],
   ['Special move', 'Y in a fight (X if Attack is Y or A). Attack plays it. Y toggles Auto while a conversation is open. The button stays on screen and is not a stick target', 'F', 'Tap the special button'],
