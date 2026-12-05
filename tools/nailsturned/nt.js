@@ -113,19 +113,21 @@
   NT.live = function () { var o = []; Object.keys(NT.L).forEach(function (id) { (NT.L[id].sp || []).forEach(function (s, i) { if (alive(s)) o.push({ z: id, i: i, who: s.el.dataset.npc || s.el.dataset.who, x: Math.round(s.x), y: Math.round(s.y), wall: s.ntWall, vend: !!s.ntVend }); }); }); return o; };
 
   /* ---- lines (all new; Erik approved the questioning version, no fight) ---- */
+  /* the questioning Punk: c2_punkY1 (black pompadour, long purple coat) is the sheet whose painted portrait is 'c2punk' (PT_PAINT), so sprite and portrait match */
+  var QPUNK = (typeof IMG !== 'undefined' && IMG.c2_punkY1_map) ? 'c2_punkY1' : 'c2_punk';
   var SHOUT = ['The new ones! They\u2019re here!', 'Over here! Nails\u2019 new ones!', 'It\u2019s them! The two from the gym!', 'They\u2019re here! Tell him they\u2019re here!'];
   var SHOUT2 = ['They\u2019re back!', 'Back again. I see you.', 'I\u2019ll tell him you came by.'];
   var QV = [
-    [['c2_punk', 'Nails wants to know where you\u2019ve been.'], ['ryo', 'Taking his streets. Like he asked.'], ['c2_punk', 'Then you won\u2019t mind emptying your pockets.'], ['aoi', 'Go ahead. Nothing in them but bus fare.'], ['c2_punk', '\u2026Clean. This time. Nails sees everything, new ones.']],
-    [['c2_punk', 'You two. Where\u2019d you go after the last street?'], ['aoi', 'Straight here. Ask your watchers. They don\u2019t blink.'], ['c2_punk', 'I did. Nails still wants to hear it from you.'], ['ryo', 'Then he can ask us himself.'], ['c2_punk', 'He will. Don\u2019t make him ask twice.']],
-    [['c2_punk', 'Empty your pockets.'], ['ryo', 'We\u2019re on your side.'], ['c2_punk', 'Everybody\u2019s on our side. Until they aren\u2019t. Pockets.'], ['aoi', '\u2026There. Happy?'], ['c2_punk', 'Nails doesn\u2019t do happy. He does sure.']],
-    [['c2_punk', 'Funny. Nobody on this street ever saw you two before last week.'], ['aoi', 'Now they can\u2019t stop watching us.'], ['c2_punk', 'That\u2019s the point. Nails likes to know who\u2019s in his house.'], ['ryo', 'We took the street. That\u2019s all he needs to know.'], ['c2_punk', 'That\u2019s for him to say. Walk on.']]
+    [['c2_punkY1', 'Nails wants to know where you\u2019ve been.'], ['ryo', 'Taking his streets. Like he asked.'], ['c2_punkY1', 'Then you won\u2019t mind emptying your pockets.'], ['aoi', 'Go ahead. Nothing in them but bus fare.'], ['c2_punkY1', '\u2026Clean. This time. Nails sees everything, new ones.']],
+    [['c2_punkY1', 'You two. Where\u2019d you go after the last street?'], ['aoi', 'Straight here. Ask your watchers. They don\u2019t blink.'], ['c2_punkY1', 'I did. Nails still wants to hear it from you.'], ['ryo', 'Then he can ask us himself.'], ['c2_punkY1', 'He will. Don\u2019t make him ask twice.']],
+    [['c2_punkY1', 'Empty your pockets.'], ['ryo', 'We\u2019re on your side.'], ['c2_punkY1', 'Everybody\u2019s on our side. Until they aren\u2019t. Pockets.'], ['aoi', '\u2026There. Happy?'], ['c2_punkY1', 'Nails doesn\u2019t do happy. He does sure.']],
+    [['c2_punkY1', 'Funny. Nobody on this street ever saw you two before last week.'], ['aoi', 'Now they can\u2019t stop watching us.'], ['c2_punkY1', 'That\u2019s the point. Nails likes to know who\u2019s in his house.'], ['ryo', 'We took the street. That\u2019s all he needs to know.'], ['c2_punkY1', 'That\u2019s for him to say. Walk on.']]
   ];
   /* the first questioning only, one time (Erik t1313u, the realization-script beat; Ryo has had the old-man flashback by now) */
   var FIRST = [['ryo', '\u2026Different face. Same as the old man.'], ['aoi', 'We did that.'], ['ryo', '\u2018Some wounds have to open before they can heal.\u2019'], ['aoi', 'I hope he\u2019s right.']];
   var MIND = ['I see everything. I tell him everything.', 'Don\u2019t mind me. I\u2019m just watching.', 'Nails asked me to watch. So I watch.', 'Who were you talking to? I\u2019ll tell him. I tell him everything.', 'My shop? Someone else can mind it. I have to watch.', 'Everyone lies to him. Not me. I see everything.'];
   var MINDN = '<p class="dim">They don\u2019t turn from the wall. A faint purple glow sits on them, like breath on cold glass.</p>';
-  var RETAKE = { c2_hustler: [['c2_hustler', 'G\u014dda wants his street back. Starting with you two.']], c2_boso: [['c2_boso', 'This was Masa\u2019s road. It still is.']], c2_suit: [['c2_suit', 'Jin doesn\u2019t lose streets. He lends them.']], c2_punk: [['c2_punk', 'Wrong street, kids.']] };
+  var RETAKE = { c2_hustler: [['c2_hustler', 'G\u014dda wants his street back. Starting with you two.']], c2_boso: [['c2_boso', 'This was Masa\u2019s road. It still is.']], c2_suit: [['c2_suit', 'Jin doesn\u2019t lose streets. He lends them.']], c2_punk: [['c2_punkY1', 'Wrong street, kids.']] };
   NT.LINES = { SHOUT: SHOUT, SHOUT2: SHOUT2, QV: QV, FIRST: FIRST, MIND: MIND, MINDN: MINDN, RETAKE: RETAKE };
   /* speaker names for the townsfolk (only if the game has none) */
   try { if (typeof NM === 'object' && NM) { var NMS = { nq_hase: 'Neighbor', nq_mori: 'Old Woman', nq_nao: 'Shop Girl', nq_kaji: 'Neighbor', nq_sada: 'Dog Walker', nq_dagashi: 'Sweets Seller', nq_books: 'Bookseller', nq_drug: 'Pharmacist', npc_stall: 'Stall Keeper', nq_mech: 'Mechanic', nq_clerk: 'Clerk', nq_udon: 'Udon Cook' }; Object.keys(NMS).forEach(function (k) { if (!NM[k]) NM[k] = NMS[k]; }); } } catch (eN) {}
@@ -178,7 +180,7 @@
       later(1500, function () { question(id, s, st); }); });
   }
   function question(id, s, st) {
-    var D = doorFor(s), d = doorOpen(D), P = c2Npc('c2_punk', D.x, D.y + 2, PI / 2); P.el.classList.add('ntpunk'); NT.punk = P; NT.phase = 'door'; NT.doorAt = D; ev('world:nt:door:' + (D.real || D.wall));
+    var D = doorFor(s), d = doorOpen(D), P = c2Npc(QPUNK, D.x, D.y + 2, PI / 2); P.el.classList.add('ntpunk'); NT.punk = P; NT.phase = 'door'; NT.doorAt = D; ev('world:nt:door:' + (D.real || D.wall));
     later(900, function () { NT.phase = 'walk'; var r = W.ryo, ang = Math.atan2(P.y - r.y, P.x - r.x), tx = r.x + Math.cos(ang) * 52, ty = r.y + Math.sin(ang) * 30;
       walkTo(P, tx, ty, 120, function () { try { c2Face(P, r.x, r.y); } catch (e) {} aoiBeside(P.x); faceAll(P.x, P.y); hush(); NT.phase = 'talk';
         var v = QV[(st.n | 0) % QV.length], lines = v.slice(); st.n = (st.n | 0) + 1; st.q[id] = 1; save();
