@@ -154,7 +154,11 @@
     try { if (P === 'phone') celLoop(s, 'c2x_act_boso', 0, { ms: 380 }); else if (P === 'arms') celLoop(s, 'c2x_act_boso', 3, { ms: 420 });
       else celLoop(s, 'mdc_' + (s.mdLook === 'D' ? 'D' : 'R'), ROW[P], { ms: MSX[P] || 500 }); } catch (eL) {} }
   function lifeStop(s) { try { if (typeof celLoopOff === 'function') celLoopOff(s); } catch (e) {} }
-  function mkNpc(id, x, y) { var s = c2Npc(id, x, y, Math.PI / 2); s.el.classList.add('s2', 'mdcrew'); s.s2id = id; s.el.dataset.npc = id; return s; }
+  /* the Rider id is handed a random Rider/Dock Hand look by the gang pass; the crew's look is chosen here, so pin it (sheet, walk sheet, dialogue name) */
+  function pinLook(s, id) { try { if (id !== 'c2_boso' || !s.gv || s.gv === id) return; var re = /^c2_bosoD_/;
+      ['bw', 'sheet'].forEach(function (p) { var cur = s[p]; if (typeof cur === 'string') cur = cur.replace(re, 'c2_boso_'); Object.defineProperty(s, p, { configurable: true, enumerable: true, writable: true, value: cur }); });
+      s.gv = id; if (typeof place === 'function') place(s, 0); } catch (e) {} }
+  function mkNpc(id, x, y) { var s = c2Npc(id, x, y, Math.PI / 2); pinLook(s, id); s.el.classList.add('s2', 'mdcrew'); s.s2id = id; s.el.dataset.npc = id; return s; }
   function postNpc(k, i, x, y, look) { var s = mkNpc(look === 'D' ? 'c2_bosoD' : 'c2_boso', x, y); s.mdK = k; s.mdI = i; s.mdKey = cKey(k, i); s.mdLook = look || 'R'; return s; }
   function crewPop() { CREW.forEach(function (s) { if (s && s.el && s.el.parentNode) s.el.remove(); }); CREW = []; WF = 0;
     var k = room(); if (!on() || KEYS.indexOf(k) < 0) return; var sf = S().f, sl = sealed(), P = POST[k] || [];
@@ -167,8 +171,10 @@
       if (s.mdPair) s.mdPoseSheet = 'D'; CREW.push(s); lifeLoop(s); });
     crewSpots(k); ev('world:mdep:crew:' + k + ':' + CREW.length); }
   M.crewPop = crewPop; M.crew = function () { return CREW; };
+  /* nearest walkable spot to a wanted Talk position (the forklift driver sits on a blocked cell) */
+  function nearOk(x, y) { try { if (okAt(x, y)) return [x, y]; for (var r = 20; r <= 220; r += 20) for (var a = 0; a < 16; a++) { var qx = Math.round(x + Math.cos(a * Math.PI / 8) * r), qy = Math.round(y + Math.sin(a * Math.PI / 8) * r); if (qy >= y - 20 && okAt(qx, qy)) return [qx, qy]; } } catch (e) {} return [x, y]; }
   function crewSpots(k) { var D = INT[C2R[k]]; if (!D) return; D.spots = D.spots.filter(function (s) { return !/^md_c_/.test(s.id); });
-    CREW.forEach(function (s, j) { if (s.mdFight) return; var w = s.mdPair ? 80 : 40; D.spots.push({ id: 'md_c_' + j, r: [s.x - w, s.y - 150, s.x + w, s.y + 10], at: [s.x, Math.min(1030, s.y + 56)], face: 3, lab: 'Talk' }); });
+    CREW.forEach(function (s, j) { if (s.mdFight) return; var w = s.mdPair ? 80 : 40; D.spots.push({ id: 'md_c_' + j, r: [s.x - w, s.y - 150, s.x + w, s.y + 10], at: nearOk(s.x, Math.min(1030, s.y + 56)), face: 3, lab: 'Talk' }); });
     try { if (typeof tagsBuild === 'function') tagsBuild(); } catch (eT) {} }
   function crewTalk(j) { var s = CREW[j]; if (!s) return; var k = room(), sl = sealed(), L;
     if (s.mdPair) L = s.mdLines || (Array.isArray(s.mdOff) ? s.mdOff : [['c2_boso', 'Not now.']]);
