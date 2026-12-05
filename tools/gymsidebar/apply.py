@@ -84,4 +84,9 @@ rep("""  bolt: [['', '<p class="dim">Ryo slides the bar back. Cold air from the 
 rep("/* GLINT_END */", """try { glintReg('gkbar', function () { if (typeof gymRoom !== 'function' || gymRoom() !== 'side' || !gkLive() || gymS().e.sidebolt) return; var e = W.gkSideEl; if (!e || !e.parentNode) return;
   var x = parseFloat(e.style.left), y = parseFloat(e.style.top); glintAt(x + 31, y + 92, 'look', 'gkbar:grip'); glintAt(x - 6, y + 104, 'look', 'gkbar:end'); }); } catch (eGB) {} /* gym-sidebar (Erik t1284u) */
 /* GLINT_END */""")
+# t1286u: drop the 'Slide the bar' label pill (chip-less tag, like the other glint tags; same fn / near-interact)
+rep("out.push({ key: id + ':gkbolt', lab: 'Slide the bar', x: a[0] + 20, y: a[1] - 120, below: false, ax: a[0], ay: a[1], R: 120, cls: '', fn: gkBolt }); }",
+    "out.push({ key: id + ':gkbolt', lab: 'Slide the bar', x: a[0] + 20, y: a[1] - 120, below: false, ax: a[0], ay: a[1], R: 120, cls: '', fn: gkBolt, _glint: 'hide', obj: lw(GYMG.side, [1022, 318]).concat(lw(GYMG.side, [1144, 574])) }); } /* gym-sidebar (Erik t1286u): no label pill; the sparkle is the cue. The whole door + bar (plus a margin) is the tap target */")
+rep("if (D.yard && typeof gkSideUse === 'function') { gkSideUse(); return; } /* sun3-dread-gouki: the side door */",
+    "if (D.yard && typeof gkSideUse === 'function') { if (k === 'side' && gkLive() && !gymS().e.sidebolt && typeof gkBolt === 'function') { ev('world:gym:side:bar:tap'); gkBolt(); return; } gkSideUse(); return; } /* sun3-dread-gouki: the side door. gym-sidebar t1286u: no label pill, so a tap on the barred door / bar (or walking into it) slides the bar off in place first, like the old pill */")
 open(P, 'w', encoding='utf8').write(s); print('ok')
