@@ -78735,6 +78735,12 @@ try { glintReg('gkbar', function () { if (typeof gymRoom !== 'function' || gymRo
     if (neat) prop('mhneat', 'world/mh_bag_neat.webp', MHX.bag[0], MHX.bag[1] + 6, 44, 44); else prop('mhbag', 'world/mh_bag.webp', MHX.bag[0], MHX.bag[1], 64, 52);
   };
   window.mhEnter = function () { intGo('mainhall'); mhProps(!!((SAVE.sc || {}).mhSeen)); };
+  /* aoi-finisher bag (Erik t1435u): the Main Hall bag props (mhbag / mhheld / mhneat) sit on the shared interior sprite layer (#wisp) and intClear()
+     never removed them, so after the Main Hall the bag stayed at its hall spot (236, 800) in every later room: below the 640-tall rooms, in the black.
+     Drop them whenever another room loads or the player steps outside; mhEnter() re-adds them after its own intGo('mainhall'). */
+  function mhDrop() { ['mhbag', 'mhheld', 'mhneat'].forEach(function (i) { var o = document.getElementById(i); if (o) o.remove(); }); }
+  var _mhIntGo = intGo; intGo = function (id) { if (id !== 'mainhall') mhDrop(); return _mhIntGo.apply(this, arguments); };
+  var _mhIntExit = intExit; intExit = function () { mhDrop(); return _mhIntExit.apply(this, arguments); };
   /* the front door (main_s): open from the start of Chapter One (t3662u: no beaten('mb_lib') gate); closed again once Chapter One is done and in Ch2 / Ch3. The hooks in entUse / entNear call these. */
   window.mhOpen = function () { return !!(!SAVE.ch1 && SAVE.chapter !== 2 && SAVE.chapter !== 3); };
   window.mhDoorIn = function () { if (W.inside || W.fading) return; W.path = []; W.dlg = true; ev('world:mainhall:enter');
