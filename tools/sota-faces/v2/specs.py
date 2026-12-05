@@ -1,0 +1,32 @@
+"""Expression parameters (easy to tweak). dy: positive = down; dU/dL: upper/lower lid shift (positive = down); Uabs: absolute lash line (outer, mid, inner)."""
+S={}
+S['smile']=dict(
+  warp=dict(eye=dict(dU=(2.4,3.4,2.4),dL=(-1.4,-2.6,-1.4)),brow=dict(dy=(-1.0,-1.2,-0.5)),mouth=dict(up=5.2,out=3.4,lowerlip=1.2,upperlip=0.3),cheek=1.8),
+  paint=dict(blush=34))
+S['happy']=dict(
+  warp=dict(eye=dict(closed=1,Uabs=(177.0,167.8,178.0)),brow=dict(dy=(-2.5,-3.5,-2.5)),cheek=3.0),
+  tmouth=dict(c=(187,251.5),sx=1.22,sy=0.82,bend=-5.5,hw=26),
+  paint=dict(blush=58))
+S['sheepish']=dict(
+  warp=dict(eye=dict(dU=(1.5,2.4,1.8),dL=(-1.0,-1.5,-1.0),look=(-4.2,1.4)),browL=dict(dy=(-3.5,-1.0,1.5)),browR=dict(dy=(-5.5,-3.0,0.5)),cheek=1.0),
+  tmouth=dict(c=(188,250.5),sx=0.58,sy=0.46,bend=-1.5,tilt=-1.0,hw=18),
+  paint=dict(blush=74,sweat=(255.0,166.0,0.9)))
+S['fired']=dict(
+  warp=dict(),
+  aregion=dict(rect=(108,126,264,198),feather=0.22),
+  tmouth=dict(c=(186,252),sx=1.2,sy=0.88,bend=-6.5,hw=26),
+  paint=dict())
+S['sad']=dict(
+  warp=dict(eye=dict(dU=(3.0,2.0,-1.5),dL=(1.0,0.0,-0.5),look=(0,1.2)),brow=dict(dy=(-5.5,-1.5,4.5)),mouth=dict(up=-5.0,upperlip=-1.0,lowerlip=-0.8,out=-1.0,chinup=0.8)),
+  paint=dict(chin=70,tear=(238.0,179.0,202.0),blush=30))
+S['surprised']=dict(
+  warp=dict(eye=dict(dU=(-2.6,-3.6,-2.2),dL=(1.0,1.6,0.8),iscale=(0.84,0.84)),brow=dict(dy=(-8.5,-9.5,-6.5))),
+  tmouth=dict(c=(186,256),sx=0.6,sy=1.0,bend=0,hw=20),
+  paint=dict())
+S['scared']=dict(
+  warp=dict(eye=dict(dU=(-2.6,-3.8,-2.6),dL=(1.2,1.8,1.0),iscale=(0.8,0.8),look=(-0.6,0)),brow=dict(dy=(-7.5,-5.0,-1.0),dx=(1.5,0))),
+  tmouth=dict(c=(186,255.5),sx=0.86,sy=0.62,bend=3.0,hw=22),
+  paint=dict(sweat=(252.5,150.5,1.0),sweat2=(121.0,163.0,0.62)))
+S['worried']=dict(
+  warp=dict(eye=dict(dU=(2.8,1.6,-1.6),dL=(0.5,0.0,-0.6),look=(-1.2,-0.5)),brow=dict(dy=(-6.5,-2.2,3.6)),mouth=dict(up=-3.4,upperlip=-0.7,out=-0.8,tilt=0.8)),
+  paint=dict(chin=40))
