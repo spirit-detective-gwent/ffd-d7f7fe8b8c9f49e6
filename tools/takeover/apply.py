@@ -21,6 +21,8 @@ PATCHES = [
    "own = 'arcade', order = (root.FFF_TKQ && root.FFF_TKQ.ORDER) ? root.FFF_TKQ.ORDER.filter(function (k) { return k !== 'arcade'; }) : ['depot', 'game', 'sento']; /* TKQ order */", 1),
   ("function c2lRivals() { var own = c2lOwnLm(); return c2lKeys().filter(function (k) { return k !== own; }); }",
    "function c2lRivals() { var own = c2lOwnLm(); if (own === 'arcade' && window.FFF_TKQ && window.FFF_TKQ.ORDER) return window.FFF_TKQ.ORDER.filter(function (k) { return k !== own; }); return c2lKeys().filter(function (k) { return k !== own; }); } /* TKQ order */", 1),
+  ("var others = (C2LMK || []).filter(function (q) { return q !== k; }).every(function (q) { return e['seal_' + q]; });",
+   "if (k === 'arcade' && window.FFF_TKQ && window.FFF_TKQ.briefDue && window.FFF_TKQ.briefDue() >= 0) return null; /* TKQ: Nails' briefing is held inside his own arcade; the door must open for it */ var others = (C2LMK || []).filter(function (q) { return q !== k; }).every(function (q) { return e['seal_' + q]; });", 1),
 ]
 for a, b, n in PATCHES:
     c = s.count(a)

@@ -190,7 +190,16 @@ async def main():
                 for z in range(40):
                     if await J(pg, "!!document.querySelector('#wdlg.on') && FFF_TKQ.live().scout"): break
                     await pg.wait_for_timeout(150)
-                await settle(pg); await shot(pg, 'REVIEW_bike_scout_typed'); await drain(pg, 30)
+                await settle(pg); await shot(pg, 'REVIEW_bike_scout_typed')
+                x0 = await J(pg, "FFF_TKQ.live().scout ? 1 : 0")
+                for z in range(60):  # tap through his lines until 'He guns it' shows while he rides
+                    tx = await J(pg, "(function(){var d=document.querySelector('#wdlg.on');return d?d.innerText:''})()")
+                    if 'guns it' in (tx or ''): break
+                    await pg.touchscreen.tap(195, 700); await pg.wait_for_timeout(500)
+                live0 = await J(pg, "FFF_TKQ.live().scout"); await settle(pg, 3000); await shot(pg, 'REVIEW_bike_scout_moving')
+                live1 = await J(pg, "FFF_TKQ.live().scout")
+                ok('scout line "guns it" plays while he rides', 'guns it' in (tx or '') and live0 and live1, '%s %s' % (live0, live1))
+                await drain(pg, 30)
                 await tp(pg, 3611, 3470); await pg.wait_for_timeout(1500)
                 await J(pg, "FFF_TKQ.flipWash()"); await pg.wait_for_timeout(650); await shot(pg, 'REVIEW_red_flip_peak_bridge'); await pg.wait_for_timeout(1800)
                 L('ERRS', json.dumps(errs[:20])); ok('0 console errors', not errs, json.dumps(errs[:5])); await b.close(); L('SUMMARY', sum(1 for r in RES if r[1]), '/', len(RES)); return
