@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """ryobounce apply: Ryo's Energy-card play = three light boxer hops (tight guard, fists by the chin, small down-up hand pump per hop,
-shoulder roll on the last hop, settle) + a new synthesized energy sound (4 options; root.RYO_EGY_SND = 'A'|'B'|'C'|'D', default 'A').
+shoulder roll on the last hop, settle) + a new synthesized energy sound (14 options; root.RYO_EGY_SND = 'A'..'D' | 'W1'..'W10', default 'A').
 Idempotent, marker-bounded (RYOBOUNCE_*), anchors found by code. usage: apply.py [index.html]   (run before the naming-cleanup pass, which goes last)"""
 import sys, os, base64, re
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -12,20 +12,23 @@ def sub(old, new, tag):
     assert s.count(old) == 1, ('anchor count', tag, s.count(old))
     s = s.replace(old, new, 1)
 
-# 1. the four sounds (mp3 from mk_energy.py), next to knuckle_ryo
-if 'RYOBOUNCE_SND_BEGIN' not in s:
-    snd = ''
-    for k in 'ABCD':
-        snd += "S.ryo_egy_%s = 'data:audio/mpeg;base64,%s'; " % (k, base64.b64encode(open(os.path.join(HERE, 'sounds', 'egy_%s.mp3' % k), 'rb').read()).decode())
+# 1. the sounds (mp3 from mk_energy.py A-D and mk_wind.py W1-W10, Erik t1372u), next to knuckle_ryo; the block is rebuilt in place on every run
+snd = ''
+for k, f in [(k, os.path.join(HERE, 'sounds', 'egy_%s.mp3' % k)) for k in 'ABCD'] + [('W%d' % i, os.path.join(HERE, 'sounds', 'v2', 'egy_W%d.mp3' % i)) for i in range(1, 11)]:
+    snd += "S.ryo_egy_%s = 'data:audio/mpeg;base64,%s'; " % (k, base64.b64encode(open(f, 'rb').read()).decode())
+blk = ';/*RYOBOUNCE_SND_BEGIN*/ (function (root) { var A = root.ASSETS || (root.ASSETS = {}), S = A.snd || (A.snd = {}); ' + snd + '})(typeof window !== \'undefined\' ? window : this); /*RYOBOUNCE_SND_END*/'
+if 'RYOBOUNCE_SND_BEGIN' in s:
+    i = s.index(';/*RYOBOUNCE_SND_BEGIN*/'); j = s.index('/*RYOBOUNCE_SND_END*/') + len('/*RYOBOUNCE_SND_END*/'); s = s[:i] + blk + s[j:]
+else:
     ln = [l for l in s.split('\n') if 'S.knuckle_ryo == null' in l]
     assert len(ln) == 1
-    s = s.replace(ln[0], ln[0] + '\n;/*RYOBOUNCE_SND_BEGIN*/ (function (root) { var A = root.ASSETS || (root.ASSETS = {}), S = A.snd || (A.snd = {}); ' + snd + '})(typeof window !== \'undefined\' ? window : this); /*RYOBOUNCE_SND_END*/', 1)
+    s = s.replace(ln[0], ln[0] + '\n' + blk, 1)
 
 # 2. the hop pose + the CPA entry (p2_stand.js scope: pose / GUARD / Lb / ez / CRK / CPA live there)
 HOP = r"""
   /*RYOBOUNCE_BEGIN*/ /* Ryo's ENERGY card play (Erik t1366u-t1368u): three light boxer hops on his toes. Tight guard, fists by the chin; each hop: knees soften,
      the feet barely leave the floor (about 5 cm of rig), the hands pump a little down and up; a shoulder roll on the last hop, then he eases back into the field stance.
-     Rides the stand's render loop (no timers, nothing runs outside the play). One play per merged Energy stack. Sound: root.RYO_EGY_SND 'A'..'D' (default 'A'), beat 0 = the first hop. */
+     Rides the stand's render loop (no timers, nothing runs outside the play). One play per merged Energy stack. Sound: root.RYO_EGY_SND 'A'..'D' or 'W1'..'W10' (default 'A'), beat 0 = the first hop. */
   var HOPL = 0, HOP_T0 = 50, HOP_P = 150, HOP_N = 3, HOP_H = 0.046, HOP_D = 0.026, HOP_DUR = 720;
   var HOP_B = pose(GUARD, { cr: 0.2, rx: 0.02, yh: 0.3, yc: 0.4, ln: 0.2, hy: -0.18, hp: 0.16, fl: [-0.1, 1.4, 0.27], fr: [0.08, 1.38, 0.25], pl: [-0.7, -0.75, 0.15], pr: [0.7, -0.75, 0.15] });
   function hopPose(p, u) { var k = (u - HOP_T0) / HOP_P, inH = k >= 0 && k < HOP_N, kk = inH ? k - Math.floor(k) : 0, sn = inH ? Math.sin(Math.PI * kk) : 0, v = HOP_H * sn - HOP_D * (1 - sn), pump = inH ? -0.07 * Math.sin(2 * Math.PI * kk) : 0, q = pose(HOP_B, {});

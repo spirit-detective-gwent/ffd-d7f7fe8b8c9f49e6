@@ -24,7 +24,7 @@ def mux(OUT, SND, VARS):
             segs.append(seg)
             cl = OUT / ('seg_%s_%s_close.mp4' % (v, tag))
             subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', str(lst), '-i', str(SND / ('egy_%s.mp3' % v)),
-                '-filter_complex', '[0:v]fps=%d,crop=140:140:125:420,scale=640:640:flags=lanczos,format=yuv420p[v];[1:a]adelay=%d|%d,apad=whole_dur=%.3f[a]' % (FPS, delay, delay, (z - a)), '-map', '[v]', '-map', '[a]', '-t', '%.3f' % (ts[idx[-1]] - first + 0.05),
+                '-filter_complex', ('[0:v]fps=%d,crop=' + os.environ.get('CROP', '150:150:120:436') + ',scale=640:640:flags=lanczos,format=yuv420p[v];[1:a]adelay=%d|%d,apad=whole_dur=%.3f[a]') % (FPS, delay, delay, (z - a)), '-map', '[v]', '-map', '[a]', '-t', '%.3f' % (ts[idx[-1]] - first + 0.05),
                 '-c:v', 'libx264', '-crf', '20', '-c:a', 'aac', '-b:a', '128k', str(cl)], check=True, cwd=str(OUT))
         for suf, nm in (('', 'clip'), ('_close', 'closeup')):
             L = OUT / ('cat_%s%s.txt' % (v, suf)); L.write_text(''.join("file 'seg_%s_%s%s.mp4'\n" % (v, t, suf) for t in ('single', 'stack')))
