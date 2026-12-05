@@ -37,11 +37,11 @@ rep(r"""<p class="dim">The Council Annex. Quiet. The bread smell of other bases 
     r"""<p class="dim">The Council Annex. Quiet. Even the hum stops at the door.</p>'], ['@tip', 'gymsafe', { t: 'Safe room', h: '<p>Nobody follows you in here. Place his trophies on the board.""", tag=T + ':K-4/K-8')
 rep(r"""COUNCIL board. Three empty slots wait for red marks.</p>'], ['aoi', 'Bring his marks here. He left a trail on purpose.'""",
     r"""COUNCIL board. Three empty slots wait for his trophies.</p>'], ['aoi', 'Bring his trophies here. He left a trail on purpose.'""", tag=T + ':K-4')
-rep(r"""Three marks burn on the board. The gray-coat letter is unlocked.</p>""", r"""Three trophies stand on the board. A drawer under it clicks open.</p>""", tag=T + ':K-4')
+# (gray-coat letter unlock line left as is: waits on Erik)
 rep(r"""A Council Mark. A red token carved with Gouki\u2019s ring mark.</p>""", r"""A red council trophy, engraved with Gouki\u2019s ring.</p>""", tag=T + ':K-4')
 rep(r"""Third mark. The Annex board will take them all.</p>""", r"""Third trophy. The Annex board will take them all.</p>""", tag=T + ':K-4')
 rep(r"""Three marks bite the wood. Somewhere a bolt slides.</p>""", r"""Three trophies lock into the slots. Somewhere a bolt slides.</p>""", tag=T + ':K-4')
-rep(r"""The letter under the marks. Gray ink. No name.</p>""", r"""The letter in the drawer. Gray ink. No name.</p>""", tag=T + ':K-4')
+# ('Gray ink' letter left as is: waits on Erik)
 # ---- K-5 the piano remembers him (after the piano scene)
 rep(r"""      cmus_piano: [A('One key sticks. It hums when you let go.')],""",
     r"""      cmus_piano: [A('One key sticks. It hums when you let go.')],
