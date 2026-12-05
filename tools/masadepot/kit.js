@@ -259,10 +259,10 @@
       wallLamp(g, 330, 120); wallLamp(g, 1400, 120); },
     floor: function (g, r) { lane(g, [[300, 480], [1300, 480]], '#e0b02a', 8, r); lane(g, [[300, 1000], [1300, 1000]], '#e0b02a', 8, r); tire(g, 600, 400, 760, 1060, [500, 700]); oil(g, 820, 620, 70, r); oil(g, 1120, 860, 40, r); doorSide(g, 'e', 500, 875, '\u8ca8\u7269', 'strip'); doorSide(g, 'w', 500, 875, '\u99d0\u8f2a', 'strip'); },
     props: [
-      { t: 'pallet', x: 160, y: 900, w: 180, d: 100, load: 1 }, { t: 'pallet', x: 1240, y: 420, w: 180, d: 90, load: 1 },
+      { t: 'pallet', x: 160, y: 950, w: 180, d: 100, load: 1 }, { t: 'pallet', x: 1240, y: 420, w: 180, d: 90, load: 1 },
       { t: 'forklift', x: 1000, y: 700, lit: 1, ins: { id: 'fork', lab: 'Look', fx: 'horn', say: [['', 'A forklift with the key still in it. Ryo taps the horn. It honks like a goose.'], ['aoi', 'Kazan.']] } },
       { t: 'jack', x: 420, y: 560 },
-      { t: 'cartons', x: 1240, y: 930, w: 230, d: 60, n: 5, hi: 2 },
+      { t: 'cartons', x: 1240, y: 985, w: 230, d: 60, n: 5, hi: 2 },
       { t: 'crates', x: 300, y: 400, w: 220, d: 70, n: 3, hi: 1 }
     ] };
   L.dcrate = { lights: [[780, 300, 360, '255,214,150'], [800, 760, 420, '255,226,170']], dark: 0.5, sh: { floor: '#6e6a64', wall: 'corr', wallCol: '#5a5248', side: '#3e3a36', seed: 14 },
@@ -278,7 +278,7 @@
     floor: function (g, r) { g.fillStyle = 'rgba(220,235,245,.18)'; g.fillRect(112, WALL, RW - 224, SOUTH - WALL); for (var i = 0; i < 40; i++) { g.fillStyle = 'rgba(255,255,255,' + (0.05 + r() * 0.12) + ')'; g.beginPath(); g.ellipse(120 + r() * 1360, 360 + r() * 680, 20 + r() * 60, 6 + r() * 12, 0, 0, 7); g.fill(); } doorSide(g, 'e', 500, 875, '\u90e8\u54c1', 'strip'); },
     props: [
       { t: 'hang', x: 420, y: 150, w: 700, n: 7, solid: 0 },
-      { t: 'rack', x: 140, y: 440, w: 280, d: 60, H: 230, lv: 3, stock: 'ice' }, { t: 'rack', x: 1180, y: 440, w: 280, d: 60, H: 230, lv: 3, stock: 'ice' },
+      { t: 'rack', x: 340, y: 440, w: 280, d: 60, H: 230, lv: 3, stock: 'ice' }, { t: 'rack', x: 1180, y: 440, w: 280, d: 60, H: 230, lv: 3, stock: 'ice' },
       { t: 'ice', x: 400, y: 880, w: 200, d: 60, n: 3, fish: 1, ins: { id: 'tuna', lab: 'Look', fx: 'frost', say: [['', 'Crates of tuna on ice. A frost puff comes off the lid when Ryo lifts it.'], ['ryo', 'Even the fish are on the schedule.']] } },
       { t: 'ice', x: 1020, y: 880, w: 200, d: 60, n: 3 }
     ] };
@@ -305,7 +305,7 @@
     props: [
       { t: 'desk', x: 220, y: 680, w: 400, d: 100, H: 50, col: '#5a4a3c', papers: 4, radio: 1, lamp: 1, ins: { id: 'radio', lab: 'Look', fx: 'radio', say: [['', 'The dispatch radio crackles: \u201c\u2026six-oh-five, lift, no stops\u2026\u201d Then static.'], ['aoi', 'The schedule is still running without him.']] } },
       { t: 'desk', x: 920, y: 620, w: 380, d: 100, H: 50, col: '#5a4a3c', papers: 3, lamp: 1 },
-      { t: 'filing', x: 1240, y: 460, w: 192, d: 50, n: 3 }, { t: 'cartons', x: 140, y: 960, w: 180, d: 50, n: 3, hi: 2 }
+      { t: 'filing', x: 1010, y: 460, w: 192, d: 50, n: 3 }, { t: 'cartons', x: 140, y: 960, w: 180, d: 50, n: 3, hi: 2 }
     ] };
   L.dbreak = { lights: [[560, 300, 360, '255,224,170'], [1000, 300, 360, '255,224,170'], [730, 720, 420, '255,230,190'], [1310, 520, 260, '170,220,255']], sh: { floor: '#74695c', wallCol: '#a39a88', band: '#6a7a6e', side: '#4a464c', seed: 19 },
     wall: function (g, r) { doorN(g, 1312, '\u6a2a\u5751'); poster(g, 180, 130, 110, 130, '\u4f11\u61a9'); poster(g, 320, 150, 90, 110, '\u5b89\u5168'); clock(g, 760, 130); wallLamp(g, 560, 160); wallLamp(g, 1000, 160); },
