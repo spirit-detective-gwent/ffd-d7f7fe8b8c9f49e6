@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """ryobounce apply: Ryo's Energy-card play = three light boxer hops (tight guard, fists by the chin, small down-up hand pump per hop,
-shoulder roll on the last hop, settle) + a new synthesized energy sound (14 options; root.RYO_EGY_SND = 'A'..'D' | 'W1'..'W10', default 'A').
+shoulder roll on the last hop, settle) + a new synthesized energy sound (ryo_egy = W2 'whooshing roar', tools/ryobounce/mk_wind.py; Erik t1374u).
 Idempotent, marker-bounded (RYOBOUNCE_*), anchors found by code. usage: apply.py [index.html]   (run before the naming-cleanup pass, which goes last)"""
 import sys, os, base64, re
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -12,10 +12,8 @@ def sub(old, new, tag):
     assert s.count(old) == 1, ('anchor count', tag, s.count(old))
     s = s.replace(old, new, 1)
 
-# 1. the sounds (mp3 from mk_energy.py A-D and mk_wind.py W1-W10, Erik t1372u), next to knuckle_ryo; the block is rebuilt in place on every run
-snd = ''
-for k, f in [(k, os.path.join(HERE, 'sounds', 'egy_%s.mp3' % k)) for k in 'ABCD'] + [('W%d' % i, os.path.join(HERE, 'sounds', 'v2', 'egy_W%d.mp3' % i)) for i in range(1, 11)]:
-    snd += "S.ryo_egy_%s = 'data:audio/mpeg;base64,%s'; " % (k, base64.b64encode(open(f, 'rb').read()).decode())
+# 1. the sound: W2 'whooshing roar' from mk_wind.py (Erik t1374u; A-D / other W options not shipped), next to knuckle_ryo; the block is rebuilt in place on every run
+snd = "S.ryo_egy = 'data:audio/mpeg;base64,%s'; " % base64.b64encode(open(os.path.join(HERE, 'sounds', 'v2', 'egy_W2.mp3'), 'rb').read()).decode()  # Erik t1374u picked W2 (whooshing roar); the other options stay under tools/ryobounce for reference
 blk = ';/*RYOBOUNCE_SND_BEGIN*/ (function (root) { var A = root.ASSETS || (root.ASSETS = {}), S = A.snd || (A.snd = {}); ' + snd + '})(typeof window !== \'undefined\' ? window : this); /*RYOBOUNCE_SND_END*/'
 if 'RYOBOUNCE_SND_BEGIN' in s:
     i = s.index(';/*RYOBOUNCE_SND_BEGIN*/'); j = s.index('/*RYOBOUNCE_SND_END*/') + len('/*RYOBOUNCE_SND_END*/'); s = s[:i] + blk + s[j:]
@@ -28,7 +26,7 @@ else:
 HOP = r"""
   /*RYOBOUNCE_BEGIN*/ /* Ryo's ENERGY card play (Erik t1366u-t1368u): three light boxer hops on his toes. Tight guard, fists by the chin; each hop: knees soften,
      the feet barely leave the floor (about 5 cm of rig), the hands pump a little down and up; a shoulder roll on the last hop, then he eases back into the field stance.
-     Rides the stand's render loop (no timers, nothing runs outside the play). One play per merged Energy stack. Sound: root.RYO_EGY_SND 'A'..'D' or 'W1'..'W10' (default 'A'), beat 0 = the first hop. */
+     Rides the stand's render loop (no timers, nothing runs outside the play). One play per merged Energy stack. Sound: ryo_egy = W2 whooshing roar (Erik t1374u), beat 0 = the first hop. */
   var HOPL = 0, HOP_T0 = 50, HOP_P = 150, HOP_N = 3, HOP_H = 0.046, HOP_D = 0.026, HOP_DUR = 720;
   var HOP_B = pose(GUARD, { cr: 0.2, rx: 0.02, yh: 0.3, yc: 0.4, ln: 0.2, hy: -0.18, hp: 0.16, fl: [-0.1, 1.4, 0.27], fr: [0.08, 1.38, 0.25], pl: [-0.7, -0.75, 0.15], pr: [0.7, -0.75, 0.15] });
   function hopPose(p, u) { var k = (u - HOP_T0) / HOP_P, inH = k >= 0 && k < HOP_N, kk = inH ? k - Math.floor(k) : 0, sn = inH ? Math.sin(Math.PI * kk) : 0, v = HOP_H * sn - HOP_D * (1 - sn), pump = inH ? -0.07 * Math.sin(2 * Math.PI * kk) : 0, q = pose(HOP_B, {});
@@ -39,7 +37,7 @@ HOP = r"""
     var r0 = HOP_T0 + (HOP_N - 1) * HOP_P - 30, r = (u - r0) / 300; if (r > 0 && r < 1) { var en = Math.sin(Math.PI * r), th = 2 * Math.PI * r; /* one full shoulder roll: chest turn + side lean 90 deg apart */
       q.yc += 0.2 * en * Math.sin(th); q.rl = (q.rl || 0) + 0.1 * en * Math.cos(th); q.ln += 0.05 * en * Math.sin(th + 1.2); q.hp += 0.04 * en * Math.sin(th); }
     HOPL = w * lift; var m = Lb.mix(p, q, w); delete m.fold; return m; }
-  CPA.hop = { dur: HOP_DUR, beat: 0, gain: 0.9, get snd() { return 'ryo_egy_' + (root.RYO_EGY_SND || 'A'); } };
+  CPA.hop = { dur: HOP_DUR, beat: 0, gain: 0.9, snd: 'ryo_egy' };
   /*RYOBOUNCE_END*/"""
 sub("  var CRK = null;\n", "  var CRK = null;" + HOP + "\n", 'RYOBOUNCE_BEGIN')
 sub("function crackPose(p, now) { if (!CRK) return p; var u = now - CRK.t0, A = CPA[CRK.k]; if (u >= A.dur || u < 0) return p; var w, q, j = 0, i, d;",
@@ -60,7 +58,7 @@ sub("  root.P2_STAND = { start: start, stop: stop, guardPlay: guardPlay,",
     "  function hopPlay() { /*RYOBOUNCE*/ if (!raf || !st) { crackFx('hop'); return 0; } CRK = { t0: performance.now(), snd: 0, k: 'hop' }; try { if (typeof ev === 'function') ev('p2:gplay:start:hop'); } catch (e) {} return 1; }\n  root.P2_STAND = { start: start, stop: stop, guardPlay: guardPlay, hopPlay: hopPlay, /*RYOBOUNCE*/", 'hopPlay: hopPlay, /*RYOBOUNCE*/')
 # 3. the game side: Ryo's Energy card -> the hop (once per merged stack, at the impact like Aoi's focus); old play sound off for him
 sub("function p2ChargePlay(e, fx) { /* sun3-chgfx p2CardPlay: Aoi's Energy card = her focus move, once per impact */\n",
-    "function p2ChargePlay(e, fx) { /* sun3-chgfx p2CardPlay: Aoi's Energy card = her focus move, once per impact */\n  if (e.side === 0 && !fx._p2c && fx.card && fx.card.t === 'charge' && chOfSide(0) === 'ryo' && !root.RYO_HOP_OFF) { fx._p2c = 1; /*RYOBOUNCE*/ try { if (root.P2_CTL && P2_CTL.cur() === 'ryo' && root.P2_STAND && P2_STAND.hopPlay) P2_STAND.hopPlay(); else AU.play('ryo_egy_' + (root.RYO_EGY_SND || 'A'), { gain: 0.9 }); } catch (e9) {} return; }\n", '/*RYOBOUNCE*/ try { if (root.P2_CTL && P2_CTL.cur()')
+    "function p2ChargePlay(e, fx) { /* sun3-chgfx p2CardPlay: Aoi's Energy card = her focus move, once per impact */\n  if (e.side === 0 && !fx._p2c && fx.card && fx.card.t === 'charge' && chOfSide(0) === 'ryo' && !root.RYO_HOP_OFF) { fx._p2c = 1; /*RYOBOUNCE*/ try { if (root.P2_CTL && P2_CTL.cur() === 'ryo' && root.P2_STAND && P2_STAND.hopPlay) P2_STAND.hopPlay(); else AU.play('ryo_egy', { gain: 0.9 }); } catch (e9) {} return; }\n", '/*RYOBOUNCE*/ try { if (root.P2_CTL && P2_CTL.cur()')
 sub("else if (card.t === 'charge') AU.play('pl_chg_' + vk);",
     "else if (card.t === 'charge') { if (!(si === 0 && chId === 'ryo' && !root.RYO_HOP_OFF)) AU.play('pl_chg_' + vk); /*RYOBOUNCE: Ryo's new energy sound plays with his hops*/ }", 'RYOBOUNCE: Ryo\'s new energy sound')
 if s != o:

@@ -94,7 +94,7 @@ async def main():
             snd = [x[1] for x in await pg.evaluate("()=>window.__snd||[]")]
             sw = await ev(pg, "P2_CHG.state()")
             hops = sum(1 for e in Es if e == 'p2:gplay:start:hop'); beats = sum(1 for e in Es if e == 'p2:gplay:beat:hop')
-            ne = sum(1 for x in snd if x.startswith('ryo_egy_')); old = sum(1 for x in snd if x == 'pl_chg_ryo')
+            ne = sum(1 for x in snd if x == 'ryo_egy'); old = sum(1 for x in snd if x == 'pl_chg_ryo')
             check('ryo energy x%d (%s): turn done, ONE hop, ONE new sound, old sound silent' % (n, tag), okp and hops == 1 and beats == 1 and ne == 1 and old == 0, {'hops': hops, 'beats': beats, 'new': ne, 'old': old, 'chg': sw, 'r': r})
             await ev(pg, "window.__snd=[]")
         # uniform / gang outfit sets: painted2 draws none of them yet (P2_OUTFITS empty), the old sprite stays -> the new SOUND only, no hop, no errors
@@ -103,7 +103,7 @@ async def main():
         await ev(pg, "window.__snd=[]"); await ev(pg, "window.__evs=[]")
         await ev(pg, PLAY + "(%s)" % json.dumps({'id': cid, 'n': 1, 'hp': 300})); okp = await to_play(pg, 30000)
         Es = [e[1] for e in await pg.evaluate("()=>window.__evs")]; snd = [x[1] for x in await pg.evaluate("()=>window.__snd||[]")]
-        check('ryo energy with the old sprite (uniform/gang fallback): new sound once, no hop, turn completes', okp and sum(1 for x in snd if x.startswith('ryo_egy_')) == 1 and 'pl_chg_ryo' not in snd and not any(e == 'p2:gplay:start:hop' for e in Es), {'st': st, 'snd': [x for x in snd if 'chg' in x or 'egy' in x]})
+        check('ryo energy with the old sprite (uniform/gang fallback): new sound once, no hop, turn completes', okp and sum(1 for x in snd if x == 'ryo_egy') == 1 and 'pl_chg_ryo' not in snd and not any(e == 'p2:gplay:start:hop' for e in Es), {'st': st, 'snd': [x for x in snd if 'chg' in x or 'egy' in x]})
         await ev(pg, "root.FFF_P2_OFF=0")
         await pg.wait_for_timeout(800)
         await b.close()
