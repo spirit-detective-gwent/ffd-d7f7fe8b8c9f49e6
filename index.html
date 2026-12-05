@@ -76890,7 +76890,10 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
         if (tab === 'hero') tab = 'player';
         if (tab === 'system') tab = 'set';
         var r = p0.call(this, tab);
-        try { decorate(W && W.ptab ? W.ptab : tab); } catch (e) {}
+        /* journal-map (Erik t1209u): the Map is its own screen again, as in v6.5.71 (Back + Map, pins on the 5:4 map), no menu bar over it.
+         * ui-menu-on still hides the HUD under it; phClose / a pin tap clear it. */
+        if (W && W.ptab === 'map') { var ob = $('uiSheetTop'); if (ob && ob.parentNode) ob.remove(); var wpm = $('wpause'); if (wpm) wpm.classList.remove('ui'); document.body.classList.add('ui-menu-on'); }
+        else { try { decorate(W && W.ptab ? W.ptab : tab); } catch (e) {} }
         try { pinWrap(); } catch (e2) {}
         return r;
       };
