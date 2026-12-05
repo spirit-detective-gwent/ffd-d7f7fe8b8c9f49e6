@@ -66,3 +66,16 @@ else:
     s = s[:b] + inj + s[e:]
     open(IDX, 'w', encoding='utf-8').write(s)
     print('refreshed')
+
+# dark-spirit pass: FFF_DSP (tools/masadepot/dspirit.js) goes at the end of the main game script, so it wraps every base module
+s = open(IDX, encoding='utf-8').read()
+dsp = open(os.path.join(HERE, 'dspirit.js'), encoding='utf-8').read()
+blk = '/* DSP_BEGIN dark-spirit pass (tools/masadepot) */\n' + dsp.rstrip() + '\n/* DSP_END */\n'
+if '/* DSP_BEGIN' in s:
+    b = s.index('/* DSP_BEGIN'); e = s.index('/* DSP_END */\n') + len('/* DSP_END */\n'); s = s[:b] + blk + s[e:]
+else:
+    anc = 'var DBL = root.DBL = { play: play'
+    if s.count(anc) != 1: sys.exit('dsp anchor')
+    i = s.index('</script>', s.index(anc)); s = s[:i] + blk + s[i:]
+open(IDX, 'w', encoding='utf-8').write(s)
+print('dsp in')

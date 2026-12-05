@@ -124,9 +124,9 @@
   };
   var CALM = { /* after the seal */
     dbay: 'Masa said take it easy tonight. First time in a year.',
-    dcrate: 'Feels like waking up. Weird, right?',
+    dcrate: 'Feels like waking up. A year of night shifts and I can\u2019t tell you one of them.',
     dtun: 'The spur\u2019s quiet now. I keep listening for it anyway.',
-    dant: 'We\u2019re just loading trucks now. That\u2019s all it ever was.',
+    dant: 'I don\u2019t even remember signing up for this. I came for a forklift ticket.',
     dbreak: 'You two. ...Thanks, I guess. Kettle\u2019s on.',
     dbike: 'Polished the chrome for nobody. Felt good.'
   };
