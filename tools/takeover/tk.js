@@ -447,7 +447,7 @@
   function legacy(i) { var s = S(), e = E();
     if (i === 0) return s.q.cq2_s2_waga != null || ORDER.some(function (q) { return seal(q); });
     if (i === 1) return seal('sento') || !!NS().udon || s.q.cq2_nq_west != null;
-    if (i === 2) return seal('game') || s.q.cq2_s2_jin != null;
+    if (i === 2) return seal('game') || s.q.cq2_s2_jin != null || ['izak', 'met', 'won', 'done'].indexOf(p6Stg()) >= 0; /* Jin's chain already under way (izakaya tip onward) counts as debriefed: older saves and test fast-forwards set the stage directly */
     if (i === 3) return seal('arcade') || qOn(QT) || q9(QT); return true; }
   function briefed(i) { return !!T()[BK[i]] || legacy(i); }
   TK.briefed = briefed;
