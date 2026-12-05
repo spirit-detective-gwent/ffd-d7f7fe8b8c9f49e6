@@ -4253,6 +4253,23 @@ body.fff-dlg-on #qnote{
 /* @@FFF_SM_CSS_END */
 </style>
 <!-- sun3-ember-breaker -->
+<style id="gouki-pa-css">/* gouki-pa: Gouki over the school PA (jagged shout bubble + wall horn) */
+#wdlg.scene.pa{background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important;padding:20px 22px 16px!important;isolation:isolate}
+#wdlg.scene.pa>*{position:relative;z-index:1}
+#wdlg.scene.pa>svg.pa-burst{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;z-index:0;pointer-events:none;filter:drop-shadow(0 0 7px rgba(170,95,255,.55)) drop-shadow(0 8px 18px rgba(0,0,0,.65))}
+#wdlg.scene.pa>i.pa-horn{position:absolute;right:6px;bottom:calc(100% + 4px);width:78px;height:66px;z-index:2;pointer-events:none;background:no-repeat center/contain;transform-origin:80% 20%}
+#wdlg.scene.pa .tw{min-height:4.2em}
+#wdlg.scene.pa .tx p.q,#wdlg.scene.pa .tw p.q{font-style:normal!important;font-weight:800!important;color:#f7f0ff!important;letter-spacing:.012em;text-shadow:0 0 9px rgba(176,104,255,.6),0 1px 0 rgba(0,0,0,.9)!important;-webkit-text-stroke:0!important}
+#wdlg.scene.pa .snm{color:#f3e9ff!important;letter-spacing:.06em}
+#wdlg.scene.pa .snm::after{content:"\00a0\00a0\25C9 SCHOOL PA";font-size:10.5px;font-style:normal;font-weight:800;letter-spacing:.16em;color:#c6a0ff;vertical-align:2px}
+#wdlg.scene.pa .sh.pt-hang .pt2{clip-path:polygon(0 3%,9% 0,22% 2.5%,38% 0,55% 2%,72% 0,88% 2.5%,100% 0,98% 18%,100% 36%,97.5% 54%,100% 72%,98% 88%,100% 100%,82% 97.5%,64% 100%,46% 98%,28% 100%,12% 97.5%,0 100%,2.5% 82%,0 64%,2% 46%,0 28%,2.5% 12%);filter:none!important}
+#wdlg.scene.pa .sh.pt-hang .pt2::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(10,0,24,.22) 0 1px,transparent 1px 3px),linear-gradient(180deg,rgba(150,80,255,.06),rgba(120,50,230,.28));pointer-events:none}
+#wdlg.scene.pa.pa-in>svg.pa-burst,#wdlg.scene.pa.pa-in .sh.pt-hang .pt2{animation:paCrk .46s steps(1,end) 1}
+#wdlg.scene.pa.pa-in>i.pa-horn{animation:paHorn .34s ease-out 1}
+@keyframes paCrk{0%{opacity:.35}12%{opacity:1}22%{opacity:.55}34%{opacity:1}52%{opacity:.8}64%{opacity:1}}
+@keyframes paHorn{0%{transform:rotate(0)}25%{transform:rotate(-5deg) translateY(1px)}50%{transform:rotate(4deg)}75%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){#wdlg.scene.pa.pa-in>svg.pa-burst,#wdlg.scene.pa.pa-in .sh.pt-hang .pt2,#wdlg.scene.pa.pa-in>i.pa-horn{animation:none}}
+</style>
 </head><body>
 <div id="app">
  <section id="title" class="screen on">
@@ -20839,6 +20856,7 @@ function ryoPt() { return W.fire ? 'ryo_concept_fig' : 'ryo_plain_fig'; }
 /* v6.5.63: painted dialogue busts (URL files, not packed). Hang above the box; one-shot slam on angry/rage. */
 var PT_PAINT = {ryo_concept_fig:'ryo',ryo_concept:'ryo',ryo_plain_fig:'ryo',ryo_plain:'ryo',aoi_blade_fig:'aoi',aoi_blade:'aoi',glitch:'glitch',hc2_hayami:'hc2_hayami',hc2_dash:'hc2_dash',hc2_koji:'hc2_koji',hc2_gen:'hc2_gen',hc2_mayu:'hc2_mayu',ryo:'ryo',aoi:'aoi',kurata:'kurata',mb_cafe:'kurata',gouki:'gouki',mizuno:'mizuno',mb_lib:'mizuno',mai:'mai',bando:'bando',mb_field:'bando',hall_mon:'saeki',saeki:'saeki',enforcer:'shigure',shigure:'shigure',nails:'nails',mb2_arcade:'nails',kagero:'kagero',c2_boss:'kagero',goda:'goda',mb2_sento:'goda',kaneda:'kaneda',c2_doorman:'kaneda',jin:'jin',mb2_game:'jin',masa:'masa',mb2_depot:'masa',nurse:'nurse',shiraishi:'nurse',kurogane:'genji',genji:'genji',tsukikage:'tsukikage',hina:'hina',kenta:'kenta',yuto:'yuto',mio:'mio',s_mio:'mio',s_boy:'sota',sota:'sota',s_pony:'rin',rin:'rin',aya:'aya',ayaf:'aya',riku:'riku',rikuf:'riku',kaede:'kaede',kaedef:'kaede',cafe_stu:'taniguchi',cafestu:'cafestu',art_stu:'kaito',kaito:'kaito',artstu:'artstu',paint:'artstu',drum:'drum',tut1:'stu_tanaka',bully1:'student',tanaka:'student',student:'student',tut2:'stu_mori',bully4:'bully4',shun:'bully4',tut3:'stu_kimura',bully2:'bully2',bully3:'bully3',warden1:'sora',sora:'sora',warden2:'kenji',kenji:'kenji',warden3:'yuki',yuki:'yuki',npc_clerk:'mina',mina:'mina',attendant:'attendant',courier:'courier',npc_ramen:'tetsuo',tetsuo:'tetsuo',npc_stall:'rei',rei:'rei',npc_fence:'fence',hachi:'fence',fence:'fence',npc_fence2:'moku',moku:'moku',npc_fence3:'fence3',fence3:'fence3',informant:'informant',bouncer:'bouncer',chinpira1:'chinpira',chinpira:'chinpira',c2_punk:'c2punk',c2punk:'c2punk',c2_suit:'c2suit',c2suit:'c2suit',c2_boso:'c2boso',c2boso:'c2boso',c2_hustler:'c2hustler',c2hustler:'c2hustler',npc_attendant:'attendant',npc_courier:'courier',n13sb:'sabu',sabu:'sabu',n13flip:'flip',flip:'flip',n13gk:'gekko',gekko:'gekko',c2_gray:'graycoat',graycoat:'graycoat',nq_udon:'oda',oda:'oda',nq_mech:'machi',machi:'machi',nq_clerk:'kanda',kanda:'kanda',nq_tome:'tome',tome:'tome',nq_bandai:'sato',sato:'sato',nq_dagashi:'fumi',fumi:'fumi',nq_drug:'ono',ono:'ono',nq_books:'hon',hon:'hon',nq_gacha:'gachakid',gachakid:'gachakid',ck_hostess:'ckhostess',ckhostess:'ckhostess',ck_dealer:'ckdealer',ckdealer:'ckdealer',ck_bartender:'ckdealer',n13hus:'c2hustler',ck_brute:'bouncer',c2_suitR:'c2runner',c2_suit_b:'c2runner',c2runner:'c2runner',c2_bosoD:'c2dock',c2_boso_b:'c2dock',c2dock:'c2dock',ck_cashier:'ckcashier',ckcashier:'ckcashier',c2_punkY1:'c2punk',c2_punkY2:'c2punkleo',c2_punkY3:'c2punkhachi',c2_punkg:'c2punk',c2punkleo:'c2punkleo',c2punkhachi:'c2punkhachi',nami:'nami',tatsumi:'tatsumi'}, PT_HAS = {taniguchi_neutral:1,taniguchi_angry:1,tn_jun_neutral:1,tn_jun_angry:1,glitch_neutral:1,hc2_hayami_neutral:1,hc2_dash_neutral:1,hc2_koji_neutral:1,hc2_gen_neutral:1,hc2_mayu_neutral:1,kaito_neutral:1,stu_tanaka_neutral:1,stu_tanaka_angry:1,stu_tanaka_beaten:1,stu_mori_neutral:1,stu_mori_angry:1,stu_mori_beaten:1,stu_kimura_neutral:1,stu_kimura_angry:1,stu_kimura_beaten:1,aoi_angry:1,aoi_happy:1,aoi_neutral:1,aoi_rage:1,aoi_sad:1,artstu_neutral:1,attendant_neutral:1,aya_neutral:1,bando_angry:1,bando_beaten:1,bando_calm:1,bouncer_neutral:1,bully2_neutral:1,bully3_neutral:1,bully4_neutral:1,c2boso_neutral:1,c2hustler_neutral:1,c2punk_neutral:1,c2suit_neutral:1,cafestu_neutral:1,chinpira_neutral:1,courier_neutral:1,drum_neutral:1,fence3_neutral:1,fence_neutral:1,genji_neutral:1,goda_angry:1,goda_beaten:1,goda_calm:1,gouki_angry:1,gouki_beaten:1,gouki_calm:1,hina_neutral:1,informant_neutral:1,jin_angry:1,jin_beaten:1,jin_calm:1,kaede_neutral:1,kagero_angry:1,kagero_beaten:1,kagero_calm:1,kaneda_angry:1,kaneda_beaten:1,kaneda_calm:1,kenji_neutral:1,kenta_neutral:1,kurata_angry:1,kurata_beaten:1,kurata_calm:1,mai_angry:1,mai_beaten:1,mai_calm:1,masa_angry:1,masa_beaten:1,masa_calm:1,mina_neutral:1,mio_neutral:1,mizuno_angry:1,mizuno_beaten:1,mizuno_calm:1,moku_neutral:1,nails_angry:1,nails_beaten:1,nails_calm:1,nurse_neutral:1,rei_neutral:1,riku_neutral:1,rin_neutral:1,ryo_angry:1,ryo_happy:1,ryo_neutral:1,ryo_rage:1,ryo_sad:1,saeki_angry:1,saeki_beaten:1,saeki_calm:1,shigure_angry:1,shigure_beaten:1,shigure_calm:1,sora_neutral:1,sota_neutral:1,student_neutral:1,tetsuo_neutral:1,tsukikage_neutral:1,yuki_neutral:1,yuto_neutral:1,sabu_neutral:1,flip_neutral:1,gekko_neutral:1,graycoat_neutral:1,oda_neutral:1,machi_neutral:1,kanda_neutral:1,tome_neutral:1,sato_neutral:1,fumi_neutral:1,ono_neutral:1,hon_neutral:1,gachakid_neutral:1,c2runner_neutral:1,c2dock_neutral:1,ckhostess_neutral:1,ckdealer_neutral:1,ckcashier_neutral:1,c2punkleo_neutral:1,c2punkhachi_neutral:1,nami_neutral:1,tatsumi_neutral:1};function ptPaintId(who) { if ((who === 'c2_punk' || who === 'c2_punkg') && typeof IMG !== 'undefined' && IMG.c2_punk_fig) { if (IMG.c2_punk_fig === IMG.c2_punkY2_fig) who = 'c2_punkY2'; else if (IMG.c2_punk_fig === IMG.c2_punkY3_fig) who = 'c2_punkY3'; } /* v6.5.64: the Punk talk face follows the Y1/Y2/Y3 look you engaged */
   return (who && (PT_PAINT[who] || PT_PAINT[String(who).replace(/f$/, '')] || '')) || ''; }
+PT_HAS.gouki_smirk = 1; PT_HAS.gouki_glare = 1; /* gouki-pa: code-painted from gouki_calm / gouki_angry (tools/goukipa/paint_faces.py) */
 function ptMoodOf(who, opt, txt) {
   opt = opt || {};
   var m0 = opt.mood; if (txt != null && (!m0 || m0 === 'neutral' || m0 === 'calm' || m0 === 'happy')) { var lm0 = ptLineMood(who, txt); if (lm0) return lm0; } /* W2H-SOTAFACES: his per-line face */ /* v6.5.64 angry: an explicit neutral/calm tag can still be overruled by the angry-line table below */
@@ -21616,6 +21634,69 @@ function pathLines(L) {
   return L;
 }
 function nurseTxt(key) { return pathLines(NURSE_TXT[key]); }
+/* gouki-pa (Erik t1302u): a scene row ['gouki', text, { pa: 1, mood }] is Gouki over the school PA: the box becomes a jagged shout
+ * bubble whose tail runs up into a code-painted wall horn (top right), his bust gets a broadcast crackle, and the mood picks the
+ * face (calm / smirk / angry / glare). ['', text, { pa: 'on' }] = the click + two-tone chime as the speaker comes on; { pa: 'off' } =
+ * the click off. One SVG per line, redrawn only when the box resizes (ResizeObserver while that line is up). No loops. */
+var PA_HORN = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 78 66"><defs><linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9edf2"/><stop offset=".45" stop-color="#9aa3ad"/><stop offset="1" stop-color="#4b525b"/></linearGradient><radialGradient id="o" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#0b0710"/><stop offset=".7" stop-color="#1d1626"/><stop offset="1" stop-color="#3a3346"/></radialGradient></defs>'
+  + '<path d="M60 2h14v9H66v8h-6z" fill="#3b4048" stroke="#14161a" stroke-width="1.6" stroke-linejoin="round"/>'
+  + '<path d="M58 14l8 6-4 6-9-4z" fill="#59606a" stroke="#14161a" stroke-width="1.6" stroke-linejoin="round"/>'
+  + '<path d="M54 20L62 27 30 56 12 38z" fill="url(#m)" stroke="#14161a" stroke-width="2" stroke-linejoin="round"/>'
+  + '<path d="M50 23l6 5" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>'
+  + '<ellipse cx="20" cy="48" rx="13.5" ry="7.5" transform="rotate(-43 20 48)" fill="url(#o)" stroke="#14161a" stroke-width="2.2"/>'
+  + '<ellipse cx="20" cy="48" rx="10" ry="5" transform="rotate(-43 20 48)" fill="none" stroke="#b58cff" stroke-opacity=".7" stroke-width="1.2"/>'
+  + '<path d="M3 30l4 2-3 3 5 1" fill="none" stroke="#c9a2ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+  + '<path d="M8 62l3-4 2 4 3-5" fill="none" stroke="#c9a2ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+  + '<path d="M1 46l5 0" stroke="#c9a2ff" stroke-width="2" stroke-linecap="round"/></svg>');
+function paRnd(k) { var x = Math.sin(k * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }
+function paPath(w, h, seed) {
+  var m = 2, dIn = 8, st = 17, P = [], k = seed * 31 + 7;
+  function edge(x0, y0, x1, y1, nx, ny, skipA, skipB) { /* spikes out along the normal (nx, ny); the body sits dIn inside */
+    var L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, Math.round(L / st)), j;
+    for (j = 0; j < n; j++) {
+      var t = j / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t, out = (j % 2 === 1);
+      if (skipA != null && x > skipA && x < skipB) continue;
+      var jit = (paRnd(k++) - 0.5) * 4, dd = out ? 0 : dIn + (paRnd(k++) - 0.5) * 3;
+      P.push([x - nx * dd + (ny ? jit : 0), y - ny * dd + (nx ? jit : 0)]);
+    }
+  }
+  /* top edge (left to right) with the tail cut in, then right, bottom, left */
+  var tA = w - 142, tB = w - 98;
+  edge(m + 10, m, tA, m, 0, -1);
+  P.push([tA, m + dIn], [w - 112, -6], [w - 122, -9], [w - 74, -21], [w - 96, -1], [w - 88, -3], [tB, m + dIn]);
+  edge(tB, m, w - m - 10, m, 0, -1);
+  edge(w - m, m + 6, w - m, h - m - 6, 1, 0);
+  edge(w - m - 10, h - m, m + 10, h - m, 0, 1);
+  edge(m, h - m - 6, m, m + 6, -1, 0);
+  return 'M' + P.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + 'Z';
+}
+function paDraw(d, seed) {
+  var sv = d.querySelector('svg.pa-burst'); if (!sv) return;
+  var w = d.offsetWidth, h = d.offsetHeight; if (!w || !h) return;
+  if (sv.dataset.wh === w + 'x' + h) return; sv.dataset.wh = w + 'x' + h;
+  sv.setAttribute('viewBox', '0 0 ' + w + ' ' + h); var pth = paPath(w, h, seed);
+  sv.innerHTML = '<defs><linearGradient id="paF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1640"/><stop offset=".55" stop-color="#170d26"/><stop offset="1" stop-color="#0d0816"/></linearGradient>'
+    + '<pattern id="paS" width="4" height="3" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="rgba(255,255,255,.045)"/></pattern></defs>'
+    + '<path d="' + pth + '" fill="url(#paF)"/><path d="' + pth + '" fill="url(#paS)"/>'
+    + '<path d="' + pth + '" fill="none" stroke="#9b6cff" stroke-width="6" stroke-linejoin="miter" stroke-opacity=".45"/>'
+    + '<path d="' + pth + '" fill="none" stroke="#f4ecff" stroke-width="2.4" stroke-linejoin="miter"/>';
+}
+function paDress(d, ln, paL, id, i) {
+  var o = (ln && ln[2]) || {};
+  if (root.__paRO) { try { root.__paRO.disconnect(); } catch (e0) {} }
+  if (o.pa === 'on') { try { AU.play('tick', { gain: 0.55, rate: 0.62 }); setTimeout(function () { AU.play('gong', { gain: 0.2, rate: 2.05 }); }, 140); setTimeout(function () { AU.play('gong', { gain: 0.18, rate: 1.62 }); }, 470); } catch (eA) {} ev('world:pa:on:' + (id || 'talk')); return; }
+  if (o.pa === 'off') { try { AU.play('tick', { gain: 0.45, rate: 0.5 }); } catch (eB) {} ev('world:pa:off:' + (id || 'talk')); return; }
+  if (!paL || !d) return;
+  var prevPa = !!root.__paLast && root.__paLast === (id || 'talk') + ':' + (i - 1) || false;
+  d.classList.add('pa'); if (!prevPa) d.classList.add('pa-in');
+  var sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'pa-burst'); sv.setAttribute('aria-hidden', 'true'); d.insertBefore(sv, d.firstChild);
+  var hn = document.createElement('i'); hn.className = 'pa-horn'; hn.style.backgroundImage = 'url("' + PA_HORN + '")'; d.appendChild(hn);
+  var seed = (i | 0) + 3; paDraw(d, seed);
+  if (root.ResizeObserver) { root.__paRO = root.__paRO || new ResizeObserver(function () { var dd = document.getElementById('wdlg'); if (!dd || !dd.classList.contains('pa')) { try { root.__paRO.disconnect(); } catch (e1) {} return; } paDraw(dd, dd.__paSeed | 0); }); d.__paSeed = seed; try { root.__paRO.observe(d); } catch (e2) {} }
+  try { AU.play('tick', { gain: 0.32, rate: 0.8 }); } catch (eC) {}
+  root.__paLast = (id || 'talk') + ':' + i;
+  ev('world:pa:line:' + (id || 'talk') + ':' + (i + 1) + ':' + (o.mood || ''));
+}
 function scene(id, pre, done, i) {
   if (typeof commentHide === 'function') commentHide(); if (typeof lvDefer === 'function') lvDefer();
   var L = pathLines(pre).concat(pathLines(SCENES[id]));
@@ -21625,8 +21706,8 @@ function scene(id, pre, done, i) {
   if (i === 0 && id) { SAVE.sc[id] = 1; save(); ev('world:scene:' + id); }
   if (i === 0) setFire(SCF[id] ? 1 : 0, id);
   if (i === 0 && typeof ptPreloadScene === 'function') { try { ptPreloadScene(id, L); } catch (ePre) {} } /* v6.5.64 angry: lazy, per scene */
-  var ln = L[i], who = ln[0], last = i >= L.length - 1, txt = ln[1];
-  if (root.FFF_SCAM) { try { FFF_SCAM.line(id, ln, i, L); } catch (eSc) { ev('world:scam:err:' + (eSc && eSc.message)); } } /* v6.5.61: story camera (light frame, or ln[2].cam) */
+  var ln = L[i], who = ln[0], last = i >= L.length - 1, txt = ln[1]; var paL = !!(ln[2] && ln[2].pa === 1 && who); /* gouki-pa */
+  if (root.FFF_SCAM) { try { FFF_SCAM.line(id, paL ? ['', ln[1], ln[2]] : ln, i, L); } catch (eSc) { ev('world:scam:err:' + (eSc && eSc.message)); } } /* v6.5.61: story camera (light frame, or ln[2].cam) */
   if (who === '@bond') { close(); bondAsk(txt, function (L2) { var cont = function () { if (!last) scene(id, pre, done, i + 1); else { ev('world:scene:end:' + id); if (done) done(); } }; if (L2 && L2.length) scene(null, L2, cont); else cont(); }); return; }
   if (who === '@tip') { close(); helpTip(txt, Object.assign({ modal: 1, done: function () { if (!last) scene(id, pre, done, i + 1); else { ev('world:scene:end:' + id); if (done) done(); } } }, ln[2] || {})); return; } // v4.14: the narrator's Help Index, mid-scene
   if (who === '@cin') { close(); if (ln[2] && ln[2].fire != null) setFire(ln[2].fire, id); cine(txt, function () { if (!last) scene(id, pre, done, i + 1); else { ev('world:scene:end:' + id); if (done) done(); } }); return; }
@@ -21645,19 +21726,19 @@ function scene(id, pre, done, i) {
   if (ln[2] && ln[2].punch) { AU.play('fist', { gain: 1 }); setTimeout(function () { AU.play('hit', { gain: 0.8 }); }, 90); wSparks(); ev('world:gouki:ko'); }
   var nm = who ? ((ln[2] && ln[2].nm) || NM[who] || KN_NM[who] || (CD.chars[who] && CD.chars[who].name) || who) : '';
   txt = twMarkup(txt, id || 'talk');
-  var mood = ptMoodOf(who, ln[2], ln[1], id), paint = ptPaintUrl(who, ptSceneMood(who, mood)), ptUrl = paint || (pt && IMG[pt]);
+  var mood = paL && ln[2].mood ? ln[2].mood : ptMoodOf(who, ln[2], ln[1], id), paint = ptPaintUrl(who, ptSceneMood(who, mood)), ptUrl = paint || (pt && IMG[pt]);
   var html = (who ? '<div class="sh' + (hype ? ' hype' : '') + (paint ? ' pt-hang' : '') + '">' + (ptUrl ? '<i class="pt2' + (who === 'gouki' && kn ? ' kneel' : '') + '"' + ((paint && typeof ptDecoded === 'function' && ptDecoded(paint)) || !paint ? ' style="background-image:url(' + ptUrl + ')"' : '') + '></i>' : '') + (pt && (who === 'ryo' || who === 'aoi') && GEAR ? gearPt(who) : '') + '<b class="snm">' + nm + '</b></div>' : '') +
     '<div class="tw' + (who ? '' : ' nar') + '">' + (who ? '<p class="q">' + (/^<(p|div|strong)\b/.test(txt) ? txt : '\u201c' + txt + '\u201d') + '</p>' : txt) + '</div>';
   var nxd = 0, nx = function () { if (nxd++) return; if (!last) scene(id, pre, done, i + 1); else { ev('world:scene:end:' + id); if (done) done(); } };
   dialog(html, [[last ? 'OK' : 'Next \u25b8', nx, 'hot']], null, { noPlace: 1 }); // v4.7: no "1 / 4" line counter
-  var d = $('#wdlg'); d.classList.add('scene'); if (paint) { d.classList.add('pt-up'); var slam = (mood === 'angry' || mood === 'rage') && !(mood === 'angry' && !(ln[2] && (ln[2].mood === 'angry' || ln[2].shout)) && !/\{shout\}/.test(String(ln[1]))); var pEl = d.querySelector('.pt2'); if (typeof ptDecoded === 'function' && !ptDecoded(paint) && typeof ptSetBust === 'function') ptSetBust(pEl, paint, slam ? function () { ptSlam(mood); } : null); else if (slam) ptSlam(mood); /* v6.5.64 angry: table-only angry lines swap the face without the slam; cold busts decode off the frame */ } else d.classList.remove('pt-up'); d.querySelectorAll('.wardens i').forEach(function (e, j) { var k = 'warden' + (j + 1) + '_fig'; e.style.backgroundImage = 'url(' + (IMG[k] || IMG.aoi_blade_fig) + ')'; e.classList.add('wd'); }); /* v4.10.1: the Wardens, three of Aoi's family */ d.dataset.ln = (i + 1) + ' / ' + L.length; /* tests read the line index here (nothing on screen) */ var tok = W.autoTok = (W.autoTok | 0) + 1, twb = d.querySelector('.tw'), alen = (twb.textContent || '').length; /* v6.5.4 t2218: the hold starts after typing and every pause, and the last line closes too. Choices, bond picks and prompts still wait. */
+  var d = $('#wdlg'); d.classList.add('scene'); if (paint) { d.classList.add('pt-up'); var slam = (mood === 'angry' || mood === 'rage' || (paL && mood === 'glare')) && !(mood === 'angry' && !(ln[2] && (ln[2].mood === 'angry' || ln[2].shout)) && !/\{shout\}/.test(String(ln[1]))); var pEl = d.querySelector('.pt2'); if (typeof ptDecoded === 'function' && !ptDecoded(paint) && typeof ptSetBust === 'function') ptSetBust(pEl, paint, slam ? function () { ptSlam(mood); } : null); else if (slam) ptSlam(mood); /* v6.5.64 angry: table-only angry lines swap the face without the slam; cold busts decode off the frame */ } else d.classList.remove('pt-up'); d.querySelectorAll('.wardens i').forEach(function (e, j) { var k = 'warden' + (j + 1) + '_fig'; e.style.backgroundImage = 'url(' + (IMG[k] || IMG.aoi_blade_fig) + ')'; e.classList.add('wd'); }); /* v4.10.1: the Wardens, three of Aoi's family */ d.dataset.ln = (i + 1) + ' / ' + L.length; /* tests read the line index here (nothing on screen) */ var tok = W.autoTok = (W.autoTok | 0) + 1, twb = d.querySelector('.tw'), alen = (twb.textContent || '').length; /* v6.5.4 t2218: the hold starts after typing and every pause, and the last line closes too. Choices, bond picks and prompts still wait. */
   var arm = function () { clearTimeout(W.autoT); if (!autoOn()) return; var ms = autoMs(alen); ev('world:auto:arm:' + ms + (last ? ':last' : '')); W.autoT = setTimeout(function () { if (W.autoTok !== tok || !d.classList.contains('on') || !autoOn()) return; ev('world:auto:next:' + (i + 1) + (last ? ':last' : '')); close(); nx(); }, ms); };
   var ab = document.createElement('button'); ab.className = 'wauto' + (autoOn() ? ' on' : ''); ab.textContent = 'Auto'; ab.setAttribute('aria-pressed', autoOn() ? 'true' : 'false'); ab.setAttribute('aria-label', 'Auto-advance');
   ab.onclick = function (e) { e.stopPropagation(); autoSet(!autoOn()); ab.classList.toggle('on', autoOn()); ab.setAttribute('aria-pressed', autoOn() ? 'true' : 'false'); AU.play('ui_sel'); if (autoOn() && !tw.busy()) arm(); else if (!autoOn()) clearTimeout(W.autoT); }; ab.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); d.appendChild(ab);
   var tw = typewrite(twb, arm), b = d.querySelector('.bt button');
   b.onclick = function (e) { e.stopPropagation(); if (dlgArm()) return; if (autoOn()) { autoSet(false); clearTimeout(W.autoT); W.autoTok++; ab.classList.remove('on'); ab.setAttribute('aria-pressed', 'false'); ev('world:auto:off:tap'); } /* a tap on the text or Next takes over. Auto's own advance never calls this, so a scene ending does not turn Auto off */ if (tw.busy()) { tw.finish(); ev('world:tw:skip'); return; } clearTimeout(W.autoT); W.autoTok++; AU.play('tap'); close(); nx(); };
   d.onclick = function (e) { if (e.target.tagName === 'BUTTON') return; if (dlgArm()) return; b.click(); };
-  dlgPlace(d, true, who); /* v6.5.63: dock to the current speaker; slide if the side changes */
+  if (typeof paDress === 'function') { try { paDress(d, ln, paL, id, i); } catch (ePa) { ev('world:pa:err:' + (ePa && ePa.message)); } } dlgPlace(d, true, paL ? '' : who); /* v6.5.63: dock to the current speaker; slide if the side changes (gouki-pa: the PA has no sprite) */
 }
 /* v4.10 Chapter One ending: Gouki's scene, a fade to black, the shrine with the Wardens, the chapter card, then free roam */
 function wSparks() { var c = document.createElement('div'); c.className = 'wspk'; for (var k = 0; k < 18; k++) { var e = document.createElement('i'), a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 110;
@@ -26194,7 +26275,13 @@ var LIB_SC = {
     ['@bond', 'mini_mb_lib'],
     ['', '<p class="dim">Something glints by the east wall. An earring, old glass.</p>'],
     ['', '<p class="dim">Out in the gallery, a chain clatters to the floor. Mizuno limps off toward the Nurse\u2019s Office.</p>'],
-    ['', '<p class="dim">The PA clicks. Breathing.</p><p><b>\u201c{slow}One shelf down.{/slow} Nine in my bleachers.\u201d</b></p>']], /* ch1-script I-2/I-5 */
+    ['', '<p class="dim">The ceiling speaker clicks on. Breathing, close to the mic.</p>', { pa: 'on' }], /* gouki-pa (Erik t1302u): was one PA line; ch1-script I-2/I-5 line kept verbatim */
+    ['gouki', '{slow}One shelf down.{/slow} Nine in my bleachers.', { pa: 1, mood: 'calm' }],
+    ['ryo', 'Gouki. Come down here and say that.', { mood: 'angry' }],
+    ['gouki', 'And miss the view? {slow}They sit so still for me, Kazan.{/slow}', { pa: 1, mood: 'smirk' }],
+    ['aoi', 'They\u2019re not yours. We\u2019re taking every one of them back.', { mood: 'angry' }],
+    ['gouki', '{shout}Then hurry.{/shout} {slow}I get hungry when I wait.{/slow}', { pa: 1, mood: 'glare' }],
+    ['', '<p class="dim">The speaker clicks off. The stacks go quiet.</p>', { pa: 'off' }]],
   mizuno2: [['mb_lib', '\u2026So tired. I\u2019ll go to the Nurse\u2019s Office.', { mood: 'calm' }]],
   mizuno3: [['mb_lib', 'The gallery gate is open now. It\u2019s the quick way out. {slow}\u2026Quiet, at last.{/slow}', { mood: 'calm' }]],
   mio2: [['mio', 'I\u2019ll wait here. The machines work, and there\u2019s a first-aid box on the cabinet. Take what you need.', { mood: 'neutral' }], ['mio', 'He sat me down himself. He said ten minutes. Please don\u2019t let him do it to anyone else.', { mood: 'sad' }]],
@@ -26941,7 +27028,13 @@ var ART_SC = {
   /* v4.37c (Ernest): Mai is out cold and silent; a freed student comes in; we send her to the nurse; the clue is by the kit */
   post: [['', '<p class="dim">The last cymbal rings out. Mai drops.</p>'],
     ['', '<p class="dim">She\u2019s out cold. Her drumsticks are still in her hands.</p>'], ['ryo', 'Look at the board. She crossed off every name herself.', { mood: 'angry' }], ['aoi', 'Leave her. The drum\u2019s stopped. Listen.', { mood: 'neutral' }],
-    ['', '<p class="dim">The PA clicks. Breathing.</p><p><b>\u201c{slow}Mai always did lose the beat.{/slow} Eleven.\u201d</b></p>'], /* ch1-script I-2/I-5 */
+    ['', '<p class="dim">The hall speakers crackle on. Breathing, close to the mic.</p>', { pa: 'on' }], /* gouki-pa (Erik t1302u): was one PA line; ch1-script I-2/I-5 line kept verbatim */
+    ['gouki', '{slow}Mai always did lose the beat.{/slow} Eleven.', { pa: 1, mood: 'smirk' }],
+    ['ryo', 'She kept time for you. That\u2019s all you\u2019ve got for her?', { mood: 'angry' }],
+    ['gouki', 'She kept time. {slow}Now she\u2019s out of it.{/slow}', { pa: 1, mood: 'calm' }],
+    ['aoi', '{quiet}He\u2019s counting them like points.{/quiet}', { mood: 'neutral' }],
+    ['gouki', '{slow}Points win games, Hayase.{/slow} {shout}And I don\u2019t lose.{/shout}', { pa: 1, mood: 'glare' }],
+    ['', '<p class="dim">The speakers cut out mid-hiss.</p>', { pa: 'off' }],
     ['', '<p class="dim">Footsteps in the wings.{p} Someone is coming.</p>']],
   /* v4.41 (Ernest): Aya walks in from the left into frame; the talk starts once she is beside them; she runs off after Ryo's line */
   postAya: [['aya', 'Is it over? The walls stopped drumming.', { mood: 'neutral' }],
@@ -27555,7 +27648,13 @@ var CAF_SC = {
     ['aoi', 'Then hit hard enough to stop him.{p} I\u2019ll tell you when to let up.', { mood: 'neutral' }],
     ['ryo', 'Deal.', { mood: 'neutral' }]],
   post: [['', '<p class="dim">The tray hits the floor. Kurata sinks to his knees. The purple steam thins, and down the long tables the gray lifts from the students\u2019 faces.</p>'], ['ryo', 'Kurata. Where\u2019s Gouki now?', { mood: 'neutral' }], ['kurata', '{slow}He brought the crates himself. Twelve-thirty. Said I\u2019d never be hungry again.{/slow}', { mood: 'sad' }], ['kurata', '{slow}He\u2019s hungry too.{/slow} {quiet}Somebody feeds him, and it\u2019s never enough.{/quiet}', { mood: 'sad' }], ['', '<p class="dim">Kurata is out cold, still holding an empty tray.</p>'], ['ryo', 'He fed them till they stopped fighting it.', { mood: 'angry' }], ['aoi', 'Leave him. The window.', { mood: 'neutral' }],
-    ['', '<p class="dim">The PA clicks. Breathing.</p><p><b>\u201c{slow}Kurata. I\u2019ll eat without you.{/slow} Thirteen.\u201d</b></p>']], /* ch1-script I-2/I-5 */
+    ['', '<p class="dim">The kitchen tannoy clicks on. Breathing, close to the mic.</p>', { pa: 'on' }], /* gouki-pa (Erik t1302u): was one PA line; ch1-script I-2/I-5 line kept verbatim */
+    ['gouki', '{slow}Kurata. I\u2019ll eat without you.{/slow} Thirteen.', { pa: 1, mood: 'calm' }],
+    ['aoi', 'He was your friend. He fed this whole school for you.', { mood: 'angry' }],
+    ['gouki', '{slow}And now he\u2019s empty.{/slow} Empty things get thrown out.', { pa: 1, mood: 'angry' }],
+    ['ryo', 'Save your breath, Gouki. You\u2019ll want it when I get there.', { mood: 'angry' }],
+    ['gouki', '{slow}Come hungry, Kazan.{/slow} {shout}I always am.{/shout}', { pa: 1, mood: 'glare' }],
+    ['', '<p class="dim">The tannoy clicks off. Down the long tables, nobody moves.</p>', { pa: 'off' }]],
   kurata2: [['', '<p class="dim">Kurata is out cold, still holding an empty tray.</p>']],
   /* v4.44 #14 (Ernest): after Kurata there is NO lead. They think back to the crowd at Gouki, then may quick-travel to the nurse. Reaffirmed by Ernest, Dec 2 2026 (t3395u), over the briefly approved order-pad lead: still NO lead after Kurata. His one line credits Gouki for the crates and names no place. */
   clue: [['', '<p class="dim">The serving window. Empty trays.</p>'], ['', '<p class="dim">Tucked under the window: a photo of two first-years in matching aprons. One is Kurata. The other is Gouki, years younger. The corner is torn off.</p>'], ['aoi', '{slow}No note this time.{/slow}', { mood: 'neutral' }], ['ryo', '{quiet}Fourteen kids tonight, for his best friend.{/quiet}', { mood: 'angry' }],
@@ -28287,7 +28386,13 @@ var FLD_SC = {
   post: [['', '<p class="dim">He drops to one knee. The crack goes dull. The track is quiet.</p>'], ['aoi', 'Every lap, another kid. And you kept running.', { mood: 'angry' }], ['ryo', 'Lap\u2019s over, Bando.', { mood: 'neutral' }], ['bando', '{slow}He said\u2026 I\u2019d never get tired.{/slow}', { mood: 'sad' }],
     ['ryo', 'So you gave him first-years instead.', { mood: 'angry' }], ['bando', '{quiet}Better them than me.{/quiet}', { mood: 'sad' }], ['ryo', 'Say that to the kids on the rail.', { mood: 'angry' }],
     ['', '<p class=\"dim\">Then nothing. He is out cold.</p>'], ['', '<p class=\"dim\">Across the grounds, every light in the gym snaps on at once.</p>'],
-    ['', '<p class="dim">The PA clicks. Breathing.</p><p><b>\u201c{slow}Come on, then.{/slow} I saved you seats.\u201d</b></p>'], /* ch1-script I-2 */
+    ['', '<p class="dim">Every PA horn on the grounds squeals at once. Then breathing.</p>', { pa: 'on' }], /* gouki-pa (Erik t1302u): was one PA line; ch1-script I-2 line kept verbatim */
+    ['gouki', '{slow}Come on, then.{/slow} I saved you seats.', { pa: 1, mood: 'smirk' }],
+    ['ryo', 'All four of your corners are down, Gouki.', { mood: 'angry' }],
+    ['gouki', 'Corners were for counting. {slow}Every seat\u2019s full now, except two.{/slow}', { pa: 1, mood: 'calm' }],
+    ['aoi', '{quiet}He means us.{/quiet}', { mood: 'neutral' }],
+    ['gouki', '{shout}Front row.{/shout} {slow}Don\u2019t keep me waiting.{/slow}', { pa: 1, mood: 'glare' }],
+    ['', '<p class="dim">The horns cut out together. Up the hill, the gym stays lit.</p>', { pa: 'off' }],
     ['aoi', '{quiet}That was his last corner. He knows.{/quiet}', { mood: 'neutral' }], ['ryo', '{brisk}Nurse first. Then the gym.{/brisk}', { hype: 1, mood: 'neutral' }]], /* v6.5.26: cap drops from Bando when earned */
   bando2: [['', '<p class="dim">Bando is out cold, one shoe still pointed at the next curve.</p>']] };
 
