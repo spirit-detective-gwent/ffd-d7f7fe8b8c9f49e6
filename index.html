@@ -32948,13 +32948,13 @@ var SOTA_X = {
   matchL: [['s_boy', 'Close one. You\u2019ve got good hands, though.']],
   match: [],
   hall: [['', '<p class="dim">From the Music Room, four piano notes. A pause. The same four again.</p>'], ['aoi', 'Someone\u2019s in there.']],
-  scared1: [['', '<p class="dim">Sota sits at the piano, back to the door. He taps four keys. Again.</p>'],
+  scared1: [['', '<p class="dim">Sota sits at the piano, back to the door. He taps four keys. Again.</p>', { keys: 'once' }],
     ['s_boy', 'Don\u2019t\u2014 Oh. It\u2019s you. From the library.'], ['ryo', 'Arai. You\u2019re shaking.']],
   scared2: [['', '<p class="dim">Ryo sits down on the floor beside him.</p>'],
     ['s_boy', 'People keep getting taken. Every time, the gym hums louder.'],
-    ['s_boy', 'I keep playing these four notes. It\u2019s the only thing that still sounds normal.'],
+    ['s_boy', 'I keep playing these four notes. It\u2019s the only thing that still sounds normal.', { keys: 'loop' }],
     ['s_boy', 'Can you beat it? Whatever\u2019s doing this?'], ['ryo', 'I will.'],
-    ['', '<p class="dim">Sota breathes out. The four notes come again, softer. A game\u2019s start-up tune.</p>'],
+    ['', '<p class="dim">Sota breathes out. The four notes come again, softer. A game\u2019s start-up tune.</p>', { keys: 'soft' }],
   ],
   scared3: [['aoi', 'Wait by the nurse, Arai-kun.'], ['s_boy', 'Okay. \u2026Thanks for sitting with me.'], ['', '<p class="dim">He walks out toward the nurse\u2019s hallway.</p>']],
   help: [['s_boy', 'Wait. Before you go back out.'], ['', '<p class="dim">Sota presses a cold Ramune into Ryo\u2019s hand.</p>'],
@@ -33024,11 +33024,11 @@ function sotaScared(done) { var o = sotaS(); o.s2 = 1; save(); ev('world:sota:sc
   W.dlg = true; W.path = [];
   var L = sotaN(SOTA_X.hall).concat([['@fn', function (nx) { intFade(function () { intGo('cmus', { at: [I.in[0], I.in[1], 0] }); W.cut = true;
       kid = stuSprite0('s_boy', 1); if (kid) { kid.el.classList.add('sotakid'); kid.el.dataset.npc = 's_boy'; kid.x = 372; kid.y = 318; kid.dir = 2; place(kid, 0); if (typeof waddle === 'function') waddle(kid, 0, 0); } /* ch1-script #11: the real standing s_boy sprite */ sotaPianoOn(kid); /* W2B-PIANO: seated at the keys until he leaves */ /* back to us: he is at the piano */
-        sotaTuneLoop(1);
+        /* W2G-SOTAPNO: no keys on entry; they play only on the lines about them (sotaKeysL) */
       W.ryo.x = 480; W.ryo.y = 520; W.ryo.dir = 3; W.aoi.x = 470; W.aoi.y = 572; W.aoi.dir = 3; [W.ryo, W.aoi].forEach(function (s) { s.el.style.visibility = ''; place(s, 0); }); camera(true); ev('world:sota:scared:room'); }, nx); }]],
-    sotaN(SOTA_X.scared1), [['@fn', function (nx) { actTo(W.ryo, SOTA_PNO.bx + 50, SOTA_PNO.fy + 4, 140, function () { W.ryo.dir = 1; animWalk(W.ryo, 0); sotaRyoKneelSide(); setTimeout(nx, 200); }); actTo(W.aoi, SOTA_PNO.bx + 122, SOTA_PNO.fy + 44, 120, function () { W.aoi.dir = 1; animWalk(W.aoi, 0); }); }]],
-    sotaN(SOTA_X.scared2), sotaN(root.FFF_HH && root.FFF_HH.kbGive ? root.FFF_HH.kbGive() : []), [['@fn', function (nx) { try { if (root.FFF_HH && root.FFF_HH.kbPop) root.FFF_HH.kbPop(); } catch (eQ) {} ev('world:sota:scared:quest'); setTimeout(nx, 700); }]],
-    sotaN(SOTA_X.scared3), [['@fn', function (nx) { var dn = 0, go = function () { if (dn++) return; nx(); }; ev('world:sota:scared:walkout'); sotaPianoStand(kid); sotaRyoRise(kid, I); if (kid && kid.el && typeof actTo === 'function') { kid.dir = 0; actTo(kid, I.in[0], I.in[1], 120, function () { if (kid.el) kid.el.style.visibility = 'hidden'; go(); }); setTimeout(go, 3200); } else go(); }],
+    sotaKeysL(sotaN(SOTA_X.scared1)), [['@fn', function (nx) { sotaVia(W.ryo, sotaLane(W.ryo, 352).concat([[SOTA_PNO.bx + 50, SOTA_PNO.fy + 4]]), 140, function () { W.ryo.dir = 1; animWalk(W.ryo, 0); sotaRyoKneelSide(); setTimeout(nx, 200); }); sotaVia(W.aoi, sotaLane(W.aoi, 374).concat([[SOTA_PNO.bx + 122, SOTA_PNO.fy + 44]]), 120, function () { W.aoi.dir = 1; animWalk(W.aoi, 0); }); }]],
+    sotaKeysL(sotaN(SOTA_X.scared2)), sotaN(root.FFF_HH && root.FFF_HH.kbGive ? root.FFF_HH.kbGive() : []), [['@fn', function (nx) { try { if (root.FFF_HH && root.FFF_HH.kbPop) root.FFF_HH.kbPop(); } catch (eQ) {} ev('world:sota:scared:quest'); setTimeout(nx, 700); }]],
+    sotaN(SOTA_X.scared3), [['@fn', function (nx) { var dn = 0, go = function () { if (dn++) return; nx(); }; ev('world:sota:scared:walkout'); sotaTuneLoop(0); ev('world:sota:keys:off:stand:' + (W.sotaTL ? 'timer' : '-') + ':' + (W.sotaKey ? 'osc' : '-')); sotaPianoStand(kid); sotaRyoRise(kid, I); if (kid && kid.el && typeof actTo === 'function') { kid.dir = 0; actTo(kid, I.in[0], I.in[1], 120, function () { if (kid.el) kid.el.style.visibility = 'hidden'; go(); }); setTimeout(go, 3200); } else go(); }],
       ['@fn', function (nx) { intFade(function () { if (typeof v640MapStand === 'function') v640MapStand(W.ryo, 0); if (kid && kid.el) kid.el.remove(); sotaPianoOff(); sotaTuneLoop(0); var b = INT.cmus.back; intGo('hall', { at: [b[0], b[1], 0] }); ev('world:sota:scared:back'); }, nx); }]]);
   L = [].concat.apply([], L.map(function (x) { return Array.isArray(x[0]) ? x : [x]; }));
   scene(null, L, function () { sotaTuneLoop(0); sotaPianoOff(); W.cut = false; W.dlg = false; tagsRebuild(); ev('world:sota:scared:end'); if (done) done(); }); }
@@ -33046,14 +33046,24 @@ var SOTA_TUNE = [659.25, 783.99, 987.77, 1318.51];
 function sotaSndTune(kind) { var X = sotaAC(), broken = kind === 'broken', piano = kind === 'piano', st = broken ? 0.2 : piano ? 0.3 : kind === 'shrine' ? 0.18 : 0.14, len = broken ? 0.66 : st * 4 + 0.3; ev('world:sota:snd:tune:' + kind); if (!X) return len;
   var c = X.c, t = c.currentTime + 0.02, v = X.v, o = c.createOscillator(), g = c.createGain(), vb = c.createOscillator(), vg = c.createGain(), nn = broken ? 3 : 4;
   o.type = piano ? 'triangle' : 'square'; vb.frequency.value = broken ? 6.5 : 0; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(broken ? 46 : 0, t + len); vb.connect(vg); vg.connect(o.frequency);
-  var lvl = (kind === 'clean' ? 0.05 : piano ? 0.11 : 0.1) * v; g.gain.setValueAtTime(0.0001, t);
+  var lvl = (kind === 'clean' ? 0.05 : piano ? (W.sotaKeySoft ? 0.05 : 0.11) : 0.1) * v; /* W2G-SOTAPNO: the 'softer' pass */ g.gain.setValueAtTime(0.0001, t);
   for (var i = 0; i < nn; i++) { var f = SOTA_TUNE[i] * (broken ? 1 - 0.016 * i - 0.01 : 1), ti = t + i * st; o.frequency.setValueAtTime(f, ti); if (broken) o.frequency.linearRampToValueAtTime(f * (i === 2 ? 0.78 : 0.97), ti + st);
     g.gain.setValueAtTime(lvl, ti); if (piano) g.gain.exponentialRampToValueAtTime(lvl * 0.15, ti + st * 0.95); else if (!broken || i < 2) g.gain.setValueAtTime(lvl * 0.55, ti + st * 0.7); }
   if (broken) g.gain.setValueAtTime(0.0001, t + len); else g.gain.exponentialRampToValueAtTime(0.0001, t + len);
-  o.connect(g); g.connect(X.o); o.start(t); vb.start(t); sotaNode(X, o, t + len + 0.05); sotaNode(X, vb, t + len + 0.05); return len; }
+  o.connect(g); g.connect(X.o); o.start(t); vb.start(t); sotaNode(X, o, t + len + 0.05); sotaNode(X, vb, t + len + 0.05); if (piano) W.sotaKey = { c: c, g: g, n: [o, vb] }; return len; }
 function sotaSndBreak() { sotaSndCrack(); sotaSndTune('broken'); }
-/* the Music Room: Sota taps the start-up tune on the piano keys, over and over, for as long as the scene runs (cleared on exit) */
-function sotaTuneLoop(on) { if (W.sotaTL) { clearTimeout(W.sotaTL); W.sotaTL = 0; } if (!on) return; ev('world:sota:tune:loop'); (function go() { var len = sotaSndTune('piano'); W.sotaTL = setTimeout(go, Math.round((len + 0.75) * 1000)); })(); }
+/* the Music Room: Sota taps the start-up tune on the piano keys. W2G-SOTAPNO: on = 1 loops (only while the 'loop' line is open), 'once' / 'soft' = one pass;
+ * 0 clears the timer AND fades out the pass still sounding (80 ms), so nothing rings on after the line or after he stands. The loop also ends itself if the scene is gone. */
+function sotaKeyCut() { var K = W.sotaKey; W.sotaKey = null; if (!K) return; try { var t = K.c.currentTime; K.g.gain.cancelScheduledValues(t); K.g.gain.setValueAtTime(Math.max(0.0001, K.g.gain.value), t); K.g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08); K.n.forEach(function (n) { try { n.stop(t + 0.1); } catch (e1) {} }); } catch (e) {} }
+function sotaTuneLoop(on) { var was = !!(W.sotaTL || W.sotaKey); if (W.sotaTL) { clearTimeout(W.sotaTL); W.sotaTL = 0; } if (!on) { sotaKeyCut(); if (was) ev('world:sota:tune:stop'); return; } sotaKeyCut();
+  if (on === 'once' || on === 'soft') { ev('world:sota:tune:' + on); W.sotaKeySoft = on === 'soft'; sotaSndTune('piano'); W.sotaKeySoft = false; return; }
+  ev('world:sota:tune:loop'); (function go() { W.sotaTL = 0; if (!W.on || !W.cut || !W.inside || W.inside.id !== 'cmus') { sotaKeyCut(); ev('world:sota:tune:stop:gone'); return; } var len = sotaSndTune('piano'); W.sotaTL = setTimeout(go, Math.round((len + 0.75) * 1000)); })(); }
+/* W2G-SOTAPNO: lines flagged { keys: 'once' | 'loop' | 'soft' } get the keys while that line is open, then silence */
+function sotaKeysL(L) { var out = []; L.forEach(function (l) { var k = l && l[2] && l[2].keys; if (!k) { out.push(l); return; }
+  out.push(['@fn', function (nx) { sotaTuneLoop(k === 'loop' ? 1 : k); nx(); }], l, ['@fn', function (nx) { sotaTuneLoop(0); nx(); }]); }); return out; }
+/* W2G-SOTAPNO: walk a list of points; sotaLane = the open lane left of the chair columns (chairs x 398-822, rows y 258-368 / 422-478) */
+function sotaVia(s, pts, spd, cb) { var i = 0; (function nx() { if (i >= pts.length) { if (cb) cb(); return; } var p = pts[i++]; actTo(s, p[0], p[1], spd, nx); })(); }
+function sotaLane(s, lx) { if (!s || s.x < lx + 12) return []; var y = s.y > 478 ? Math.max(530, Math.min(562, s.y)) : s.y < 258 ? 236 : 395; return [[s.x, y], [lx, y]]; }
 function sotaSndEngine(kind) { var X = sotaAC(); ev('world:sota:snd:engine:' + kind); if (!X) return; var c = X.c, t = c.currentTime + 0.01, v = X.v, off = kind === 'off';
   var q = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain(), am = c.createGain(), lfo = c.createOscillator(), lg = c.createGain(), dur = off ? 1.1 : 2.8;
   q.type = 'sawtooth'; lp.type = 'lowpass'; lfo.frequency.value = off ? 16 : 24; lg.gain.value = 0.45; am.gain.value = 0.55; lfo.connect(lg); lg.connect(am.gain);
