@@ -76,7 +76,7 @@ BLOCK = TAG + r"""
   function toPickup(then) {
     fadeBlack(function () { if (W.inside) intExit(true); var P = pickPos(), ry = W.ryo, ao = W.aoi;
       try { RKS.out = 1; RKS.busy = 0; rkBuild(); } catch (e0) {}
-      ry.x = P[0][0]; ry.y = P[0][1]; ao.x = P[1][0]; ao.y = P[1][1]; if (Math.hypot(ao.x - ry.x, ao.y - ry.y) < 24) { ao.x = ry.x - 8; ao.y = ry.y + 26; } /* side by side, never stacked */ ry.dir = 2; ao.dir = 2; resetTrail(ry.x, ry.y, 2); W.path = []; W.arrive = null;
+      ry.x = P[0][0]; ry.y = P[0][1]; ao.x = P[1][0]; ao.y = P[1][1]; if (Math.hypot(ao.x - ry.x, ao.y - ry.y) < 30) { ao.x = ry.x + 36; ao.y = ry.y; } /* side by side on the plaza, east of Ryo (clear of the rack), never stacked */ ry.dir = 2; ao.dir = 2; resetTrail(ry.x, ry.y, 2); W.path = []; W.arrive = null; W.cut = true; W.cutRun = null; /* held like the live take-out: follow() would walk her onto Ryo's trail point */
       place(ry, 0); place(ao, 0); try { sotaDusk(2); } catch (e1) {} camera(true); ev('world:chase:pickup'); }, then); }
   function ride(done) { W.chGo = 1; W.dlg = true; bikeChase(function () { W.chGo = 0; done(); }, { handoff: 1, pickup: 1 }); }
   function readyPrompt(done) { W.dlg = true; ev('world:chase:ready');
