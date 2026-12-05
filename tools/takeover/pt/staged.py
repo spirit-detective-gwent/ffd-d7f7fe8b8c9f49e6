@@ -62,6 +62,7 @@ async def main():
         await pg.evaluate("WORLD_API.enter(true)"); await pg.wait_for_timeout(1500); await skipall(pg); await J(pg, HUSH); await J(pg, "root.FFF_NO_TUT=1"); await J(pg, "root.FFF_TK_CHEAP=%s" % ('1' if os.environ.get('CHEAP') else '0'))
         await pg.evaluate("WORLD_API.c2Begin(true)"); await pg.wait_for_timeout(2500); await skipall(pg, 12); await close_menu(pg)
         await J(pg, "(function(){var b0=c2Back;c2Back=function(w,st){try{(window.__tkb=window.__tkb||[]).push({w:w,esc:st&&st.escaped,tkk:st&&st.ctx&&st.ctx.tkk,dgks:st&&st.ctx&&st.ctx.dgks})}catch(e){}return b0.apply(this,arguments)};return 1})()")
+        await J(pg, "(function(){var s0=scene;scene=function(id,pre,done,i){try{(window.__lines=window.__lines||[]).push.apply(window.__lines,(pathLines(pre)||[]).map(function(l){return (l[0]||'')+': '+String(l[1]||'').replace(/<[^>]+>/g,'')}))}catch(e){}return s0.apply(this,arguments)};return 1})()")
         ok('tk module loaded', await J(pg, "!!window.FFF_TKQ"))
         # ---- P1: unsided Four Corners
         await J(pg, "(function(){var S=c2S();S.e.c2lMap=1;S.e.roam=1;S.e.called=1;if(S.q.cq2_locks==null)S.q.cq2_locks=0;S.qa='cq2_locks';save();return 1})()")
@@ -69,28 +70,31 @@ async def main():
         jd = await J(pg, "(function(){var d=questDetail('cq2_locks');return (d.rich||[]).slice(0,2).map(function(s){return s.state+':'+s.lab+' | '+(s.hint||'')})})()"); L('  journal', json.dumps(jd, ensure_ascii=False))
         ok('P1 journal says back Nails\u2019 Punks', jd and 'Punks' in jd[0])
         await tp(pg, 2400, 3190); await pg.wait_for_timeout(800); L('  map', await mapshot(pg, 'P1_map_marker_wagashi'))
-        # ---- side with the Punks, Goda + Wagashi done, Off Schedule done
-        await J(pg, "(function(){var S=c2S(),e=S.e;e.run_fac='arc';e.seal_sento=1;e.sealIn_sento=1;e.nq=e.nq||{};e.nq.won=e.nq.won||{};e.nq.won.x3=1;['cq2_n_meet','cq2_n_tin','cq2_n_look','cq2_nq_west','cq2_nq_cold','cq2_nq_paint','cq2_nq_door','cq2_nq_seal','cq2_s2_waga','cq2_s2_runs','cq2_s2_boat','cq2_s2_gar'].forEach(function(q){S.q[q]=9});S.qa='cq2_locks';e.n13corner=1;save();return 1})()")
-        await tp(pg, 3610, 3360); await pg.wait_for_timeout(2500); await drain(pg, 80)
-        st = await J(pg, "(function(){var S=c2S();return {qa:S.qa,dep:(S.e.tk||{}).dep,open:c2LmOpen('depot'),p4:FFF_S2P4.qDone(),tally:FFF_TKQ.tally()}})()"); L('  ', json.dumps(st))
-        ok('P3 Riders\u2019 Ground opens after Off Schedule, depot shut', st['qa'] == 'cq2_tk_dep' and not st['open'] and not st['p4'])
-        L('  map', await mapshot(pg, 'P3_map_marker_bridge'))
-        await street(pg, 'tk_br', 'bridge'); await street(pg, 'tk_mi', 'minato')
-        await street(pg, 'tk_qy', 'quay'); await street(pg, 'tk_ap', 'approach')
-        st = await J(pg, "(function(){var S=c2S();return {q:S.q.cq2_tk_dep,qa:S.qa,open:c2LmOpen('depot'),p4:FFF_S2P4.qDone(),t:c2QT()&&c2QT().lab,won:Object.keys(S.e.nq.won).join(','),tally:FFF_TKQ.tally()}})()"); L('  ', json.dumps(st))
-        ok('P3 Masa streets done -> yard door open', st['q'] == 9 and st['p4'], json.dumps(st))
-        await tp(pg, 4300, 3700); await pg.wait_for_timeout(800); await shot(pg, 'P3_posts_approach')
-        # ---- Masa sealed; Jin chain at the izakaya tip
-        await J(pg, "(function(){var S=c2S(),e=S.e;e.seal_depot=1;e.sealIn_depot=1;S.q.cq2_s2_depot=9;try{FFF_S2P6.qOpen();FFF_S2P6.setStg('izak')}catch(x){return x.message}S.qa='cq2_s2_jin';save();return 1})()")
-        await tp(pg, 3600, 1700); await pg.wait_for_timeout(2500); await drain(pg, 80)
-        st = await J(pg, "(function(){var S=c2S();return {qa:S.qa,syn:(S.e.tk||{}).syn,p6:FFF_S2P6.stg()}})()"); L('  ', json.dumps(st))
-        if st.get('qa') != 'cq2_tk_syn':
-            await J(pg, "c2ActC('town','lm_game')"); await pg.wait_for_timeout(600); await drain(pg, 40)
-            st = await J(pg, "(function(){var S=c2S();return {qa:S.qa,syn:(S.e.tk||{}).syn,p6:FFF_S2P6.stg()}})()"); L('  after lm_game', json.dumps(st))
-        ok('P3 Syndicate Streets opens at the izakaya stage', st['qa'] == 'cq2_tk_syn')
-        await street(pg, 'tk_ch', 'chuo'); await street(pg, 'tk_es', 'eside'); await street(pg, 'tk_ne', 'northeast')
-        st = await J(pg, "(function(){var S=c2S();return {q:S.q.cq2_tk_syn,gate:FFF_TKQ.synGate(),tally:FFF_TKQ.tally()}})()"); L('  ', json.dumps(st))
-        ok('P3 Jin streets done -> Game Center floor open', st['q'] == 9 and not st['gate'])
+        if os.environ.get('TOLL'):
+            await J(pg, "(function(){var S=c2S(),e=S.e;e.run_fac='arc';e.seal_sento=e.sealIn_sento=e.seal_depot=e.sealIn_depot=1;e.tk={reg:0,w_br:1,w_mi:1,w_qy:1,w_ap:1,w_ch:1,w_es:1,w_ne:1,hSt:1,ySt:1};['cq2_n_meet','cq2_n_tin','cq2_n_look','cq2_nq_west','cq2_nq_cold','cq2_nq_paint','cq2_nq_door','cq2_nq_seal','cq2_s2_waga','cq2_s2_runs','cq2_s2_boat','cq2_s2_gar','cq2_s2_depot','cq2_tk_dep','cq2_tk_syn'].forEach(function(q){S.q[q]=9});save();return 1})()")
+        else:
+            # ---- side with the Punks, Goda + Wagashi done, Off Schedule done
+            await J(pg, "(function(){var S=c2S(),e=S.e;e.run_fac='arc';e.seal_sento=1;e.sealIn_sento=1;e.nq=e.nq||{};e.nq.won=e.nq.won||{};e.nq.won.x3=1;['cq2_n_meet','cq2_n_tin','cq2_n_look','cq2_nq_west','cq2_nq_cold','cq2_nq_paint','cq2_nq_door','cq2_nq_seal','cq2_s2_waga','cq2_s2_runs','cq2_s2_boat','cq2_s2_gar'].forEach(function(q){S.q[q]=9});S.qa='cq2_locks';e.n13corner=1;save();return 1})()")
+            await tp(pg, 3610, 3360); await pg.wait_for_timeout(2500); await drain(pg, 80)
+            st = await J(pg, "(function(){var S=c2S();return {qa:S.qa,dep:(S.e.tk||{}).dep,open:c2LmOpen('depot'),p4:FFF_S2P4.qDone(),tally:FFF_TKQ.tally()}})()"); L('  ', json.dumps(st))
+            ok('P3 Riders\u2019 Ground opens after Off Schedule, depot shut', st['qa'] == 'cq2_tk_dep' and not st['open'] and not st['p4'])
+            L('  map', await mapshot(pg, 'P3_map_marker_bridge'))
+            await street(pg, 'tk_br', 'bridge'); await street(pg, 'tk_mi', 'minato')
+            await street(pg, 'tk_qy', 'quay'); await street(pg, 'tk_ap', 'approach')
+            st = await J(pg, "(function(){var S=c2S();return {q:S.q.cq2_tk_dep,qa:S.qa,open:c2LmOpen('depot'),p4:FFF_S2P4.qDone(),t:c2QT()&&c2QT().lab,won:Object.keys(S.e.nq.won).join(','),tally:FFF_TKQ.tally()}})()"); L('  ', json.dumps(st))
+            ok('P3 Masa streets done -> yard door open', st['q'] == 9 and st['p4'], json.dumps(st))
+            await tp(pg, 4300, 3700); await pg.wait_for_timeout(800); await shot(pg, 'P3_posts_approach')
+            # ---- Masa sealed; Jin chain at the izakaya tip
+            await J(pg, "(function(){var S=c2S(),e=S.e;e.seal_depot=1;e.sealIn_depot=1;S.q.cq2_s2_depot=9;try{FFF_S2P6.qOpen();FFF_S2P6.setStg('izak')}catch(x){return x.message}S.qa='cq2_s2_jin';save();return 1})()")
+            await tp(pg, 3600, 1700); await pg.wait_for_timeout(2500); await drain(pg, 80)
+            st = await J(pg, "(function(){var S=c2S();return {qa:S.qa,syn:(S.e.tk||{}).syn,p6:FFF_S2P6.stg()}})()"); L('  ', json.dumps(st))
+            if st.get('qa') != 'cq2_tk_syn':
+                await J(pg, "c2ActC('town','lm_game')"); await pg.wait_for_timeout(600); await drain(pg, 40)
+                st = await J(pg, "(function(){var S=c2S();return {qa:S.qa,syn:(S.e.tk||{}).syn,p6:FFF_S2P6.stg()}})()"); L('  after lm_game', json.dumps(st))
+            ok('P3 Syndicate Streets opens at the izakaya stage', st['qa'] == 'cq2_tk_syn')
+            await street(pg, 'tk_ch', 'chuo'); await street(pg, 'tk_es', 'eside'); await street(pg, 'tk_ne', 'northeast')
+            st = await J(pg, "(function(){var S=c2S();return {q:S.q.cq2_tk_syn,gate:FFF_TKQ.synGate(),tally:FFF_TKQ.tally()}})()"); L('  ', json.dumps(st))
+            ok('P3 Jin streets done -> Game Center floor open', st['q'] == 9 and not st['gate'])
         # ---- Jin sealed -> P2 marker at the arcade, P4 toll
         await J(pg, "(function(){var S=c2S(),e=S.e;e.seal_game=1;e.sealIn_game=1;e.ckSlip=1;try{FFF_S2P6.setStg('done');FFF_S2P6.qClose()}catch(x){}S.qa='cq2_locks';save();return 1})()")
         await tp(pg, 2600, 3360); await pg.wait_for_timeout(2500); await drain(pg, 80)
@@ -101,31 +105,43 @@ async def main():
         await drain(pg, 60)
         ok('P4 complaint -> gate', await J(pg, "FFF_TKQ.tollSt()") == 'gate')
         await J(pg, "c2Enter('arcade')"); await pg.wait_for_timeout(2500); await drain(pg, 30)
-        L('  room', await J(pg, "c2Room()"))
+        L('  room', await J(pg, "c2Room()"), json.dumps(await J(pg, "(function(){return {tk:document.querySelectorAll('.wsp.tk,.tk').length,toll:FFF_TKQ.tollSt(),qa:c2S().qa,inside:W.inside&&W.inside.id,ferr:FFF_TKQ.ferr,evs:FFF_UI.ST.events.filter(function(e){return /tk:/.test(e)}).slice(-6)}})()")))
         for pr, x in (('a', 2000), ('b', 2720)):
             await tp(pg, x - 300, 470); await pg.wait_for_timeout(900); await shot(pg, 'P4_pair_%s_before' % pr)
             await tp(pg, x - 90, 470)
-            for k in range(20):
-                await pg.wait_for_timeout(400)
-                if await J(pg, "!!(W.dlg||W.dgFight)") or await J(pg, GK.INB): break
-                await drain(pg, 10); await tp(pg, x - 90, 470)
-            await drain(pg, 90, 'battle_toll_pair_%s' % pr)
+            for k in range(60):
+                if await J(pg, "(window.__tkb||[]).some(function(b){return b.tkk==='tk_toll_%s'&&b.w})" % pr): break
+                if await J(pg, GK.INB) or await J(pg, "!!(W.dlg||W.dgFight||W.cut)"):
+                    await drain(pg, 60, 'battle_toll_pair_%s' % pr); continue
+                await tp(pg, x - 90 + (k % 2) * 6, 470); await pg.wait_for_timeout(400)
             w = len(await J(pg, "JSON.stringify((window.__tkb||[]).filter(function(b){return b.tkk==='tk_toll_%s'&&b.w}))" % pr) or [])
-            ok('P4 pair %s fight (2nd joins round 3)' % pr, w >= 1, json.dumps(await J(pg, "(function(){return {toll:FFF_TKQ.tollSt(),f:Object.keys(c2S().f).filter(function(k){return /toll/.test(k)}),j:FFF_UI.ST.events.filter(function(e){return /join/.test(e)}).slice(-3)}})()")))
+            ok('P4 pair %s fight (2nd joins round 3)' % pr, w >= 1, json.dumps(await J(pg, "(function(){return {dbg:FFF_TKQ.dbg(),evs:FFF_UI.ST.events.filter(function(e){return /tk:|match:start|join/.test(e)}).slice(-6),toll:FFF_TKQ.tollSt(),f:Object.keys(c2S().f).filter(function(k){return /toll/.test(k)}),j:FFF_UI.ST.events.filter(function(e){return /join/.test(e)}).slice(-3)}})()")))
         ok('P4 booth clear -> boss', await J(pg, "FFF_TKQ.tollSt()") == 'boss')
         await tp(pg, 3300, 470); await pg.wait_for_timeout(900); await shot(pg, 'P4_nails_booth')
         await J(pg, "c2LmBoss('arcade')"); await pg.wait_for_timeout(600)
-        w = await drain(pg, 140, 'battle_nails'); ok('P4 Nails fight', w >= 1)
+        w = 0
+        for k in range(80):
+            if await J(pg, "!!c2S().e.seal_arcade&&FFF_TKQ.tollSt()==='done'"): break
+            if k in (3, 12): await shot(pg, 'P4_nails_scene_%d' % k)
+            w += await drain(pg, 30, 'battle_nails' if not w else 'P4_after_%d' % k)
+            await pg.wait_for_timeout(500)
+        ok('P4 Nails fight', w >= 1, json.dumps(await J(pg, "FFF_UI.ST.events.filter(function(e){return /tk:|lm:|seal|match:start|music/.test(e)}).slice(-12)")))
         await pg.wait_for_timeout(1500); await drain(pg, 80)
         st = await J(pg, "(function(){var S=c2S();return {seal:S.e.seal_arcade,toll:FFF_TKQ.tollSt(),q:S.q.cq2_tk_toll,cheap:!!(SAVE.gsk&&SAVE.gsk.cheap),qa:S.qa,t:c2QT()&&c2QT().lab,tally:FFF_TKQ.tally()}})()"); L('  ', json.dumps(st))
         ok('P4 seal + quest closed', st['seal'] and st['q'] == 9)
+        L('  NAILS LINES', json.dumps(await J(pg, "(window.__lines||[]).slice(-40)"), ensure_ascii=False))
         ok('P4c Cheap Shot taught by Nails (mock flag)' if os.environ.get('CHEAP') else 'P4c off: no lesson', st['cheap'] if os.environ.get('CHEAP') else True)
         # ---- P4b Genji
         await J(pg, "c2Go('gym')"); await pg.wait_for_timeout(2500); await drain(pg, 30)
-        await J(pg, "c2Genji()"); await pg.wait_for_timeout(500); await shot(pg, 'P4b_genji')
+        await J(pg, "window.__lines=[]"); await J(pg, "c2Genji()"); await pg.wait_for_timeout(500); await shot(pg, 'P4b_genji')
         await drain(pg, 120)
-        st = await J(pg, "(function(){var e=c2S().e;return {roofTold:e.roofTold,inArc:e.sealIn_arcade,t:c2QT()&&c2QT().lab}})()"); L('  ', json.dumps(st))
-        ok('P4b Genji turn-in -> Tower step', st['roofTold'] and st['inArc'], json.dumps(st))
+        st = await J(pg, "(function(){var e=c2S().e;return {roofTold:!!e.roofTold,inArc:!!e.sealIn_arcade,t:c2QT()&&c2QT().lab}})()"); L('  ', json.dumps(st))
+        L('  GENJI LINES', json.dumps(await J(pg, "window.__lines"), ensure_ascii=False))
+        if not st.get('roofTold'):
+            await J(pg, "window.__lines=[]"); await J(pg, "c2Genji()"); await pg.wait_for_timeout(500); await shot(pg, 'P4b_genji_2'); await drain(pg, 120)
+            L('  GENJI LINES 2', json.dumps(await J(pg, "window.__lines"), ensure_ascii=False))
+            st = await J(pg, "(function(){var e=c2S().e;return {roofTold:!!e.roofTold,inArc:!!e.sealIn_arcade,t:c2QT()&&c2QT().lab}})()")
+        ok('P4b Genji turn-in -> Tower step', st.get('roofTold') and st.get('inArc'), json.dumps(st))
         await J(pg, "c2Go('town')"); await pg.wait_for_timeout(2500); await drain(pg, 30)
         L('  map', await mapshot(pg, 'P4b_map_final'))
         L('ERRS', json.dumps(errs[:20]))

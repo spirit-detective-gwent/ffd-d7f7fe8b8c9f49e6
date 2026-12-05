@@ -71269,8 +71269,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     });
     if (st === 'gate' && !busy()) ['a', 'b'].forEach(function (p) { var L = CAST[p]; if (L[0] && alive(L[0]) && near(L[0].x, L[0].y, 120) && !W._tkPair) pairFight(p); });
   }
+  TK.pop = function () { var o = { st: tollSt(), busy: busy(), q: qOn(QT), room: room() }; popArcade(); o.after = W._tkPair; return o; };
+  TK.dbg = function () { return { a: (CAST.a || []).map(function (q) { return [Math.round(q.x), Math.round(q.y), alive(q) ? 1 : 0]; }), b: (CAST.b || []).map(function (q) { return [Math.round(q.x), Math.round(q.y), alive(q) ? 1 : 0]; }), busy: busy(), pair: W._tkPair, ryo: W.ryo && [Math.round(W.ryo.x), Math.round(W.ryo.y)], c2busy: W.c2busy, ticks: TK.ticks, ferr: TK.ferr, room: room() }; };
   function pairFight(p) {
-    W._tkPair = 1; var L = CAST[p]; L.forEach(function (q) { face(q, W.ryo.x, W.ryo.y); }); try { c2Face(W.ryo, L[0].x, L[0].y); } catch (e) {}
+    ev('world:tk:toll:pair:' + p); W._tkPair = 1; var L = CAST[p]; L.forEach(function (q) { face(q, W.ryo.x, W.ryo.y); }); try { c2Face(W.ryo, L[0].x, L[0].y); } catch (e) {}
     talk(p === 'a' ? VT.pairA : VT.pairB, function () { W._tkPair = 0;
       fight([Pnk], false, { dg: 'c2', dgk: TOLL[p].k + '_0', dgks: [TOLL[p].k + '_0', TOLL[p].k + '_1'], tkk: TOLL[p].k, joinIn: { id: Pnk, round: 3, nm: 'Booth Punk', line: 'His partner steps out of the shutters on round 3.' } }); });
   }
@@ -71352,10 +71354,18 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
         var L = C2LM.arcade; return Object.assign(q, { lab: 'Nails', x: L.bat[0], y: L.bat[1] - 90, c2: 'arcade', loc: 'Ginko Sh\u014dtengai Arcade \u00b7 Nails, at the toll booth' }); }
       return Object.assign(q, { lab: st === 'open' || !st ? 'Ginko arcade' : 'Arcade gate', x: ARC_DOOR[0], y: ARC_DOOR[1] - 80, c2: 'town', loc: 'Ginko Sh\u014dtengai Arcade \u00b7 ' + (st === 'open' || !st ? 'the shopkeepers at the gate' : 'the toll booth') });
     }
+    /* after the depot seal, Off Schedule's old marker (the yard door) must never come back: past the fourth seal it is Tetsu / Genji / the Tower */
+    if (qa === LOCKS && seal('depot') && c2Seals() >= 4) {
+      if (e.roofTold || e.banRe || e.bossWon) return null;
+      if (!e.ckSlip) return { qid: LOCKS, kind: 'main', lab: 'Tetsu', x: C2BOUNCER[0], y: C2BOUNCER[1] + 70, dg: 'c2', c2: 'town', rooms: [], loc: 'Club Kitsune \u00b7 Punk Tetsu\u2019s back office', n: 'Four Corners' };
+      return { qid: LOCKS, kind: 'main', lab: 'Genji', x: 740, y: 700, dg: 'c2', c2: 'gym', rooms: ['gym'], loc: 'Kurogane Boxing Gym \u00b7 Genji', n: 'Four Corners' };
+    }
     return null;
   }
+  function depotStale(t) { try { return nailsRun() && seal('depot') && t && /depot|yard/i.test((t.lab || '') + ' ' + (t.loc || '')) && S().qa === LOCKS; } catch (e) { return false; } }
   TK.tgt = tgt;
-  if (typeof c2QT === 'function') { var qt0 = c2QT; c2QT = function () { try { var t = tgt(); if (t) return t; } catch (e) { ev('world:tk:err:qt:' + (e && e.message)); } return qt0.apply(this, arguments); }; }
+  if (typeof c2QT === 'function') { var qt0 = c2QT; c2QT = function () { try { var t = tgt(); if (t) return t; } catch (e) { ev('world:tk:err:qt:' + (e && e.message)); }
+    var r = qt0.apply(this, arguments); try { if (depotStale(r)) { ev('world:tk:qt:nodepot'); var e2 = E(); if (e2.roofTold) { var dT = c2DoorOf('roof'); return { qid: LOCKS, kind: 'main', lab: 'Tower', x: dT.at[0], y: dT.at[1] - 80, dg: 'c2', c2: 'town', rooms: [], loc: 'Central Tower \u00b7 the door', n: 'Four Corners' }; } } } catch (e3) {} return r; }; }
   if (typeof c2LocksT === 'function') { var lt0 = c2LocksT; c2LocksT = function () { try { if (S().qa === LOCKS) { var t = tgt(); if (t) return t; } } catch (e) {} return lt0.apply(this, arguments); }; }
   if (typeof c2QDetail === 'function') {
     var qd0 = c2QDetail;
@@ -71405,11 +71415,15 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     c2Frame = function (dt) {
       fr0.apply(this, arguments);
       try { if (!nailsRun() && !onb()) return; acc += dt || 0.016; var k = room(); if (k !== lastRoom) { lastRoom = k; acc = 1; }
-        if (acc < 0.25) return; acc = 0;
+        if (acc < 0.25) return; acc = 0; TK.ticks = (TK.ticks | 0) + 1;
         repair(); if (inTown()) { crewSync(); popTown(); stamps(); } popArcade();
-      } catch (eF) { if (!TK.ferr) { TK.ferr = 1; ev('world:tk:err:frame:' + (eF && eF.message)); } }
+      } catch (eF) { if (!TK.ferr) { TK.ferr = String(eF && eF.message); ev('world:tk:err:frame:' + (eF && eF.message)); } }
     };
   }
+  /* the arcade holds the world still while Nails is on screen and Ryo stands idle (bossHoldStill), so c2Frame pauses there:
+     the booth crew check also rides dlgGuard, which runs on every frame, throttled the same way */
+  var accA = 0;
+  if (typeof dlgGuard === 'function') { var dg0 = dlgGuard; dlgGuard = function (dt) { var r = dg0.apply(this, arguments); try { if (W.inside && W.inside.id === 'c2_arcade' && nailsRun() && qOn(QT)) { accA += dt || 0.016; if (accA >= 0.25) { accA = 0; popArcade(); } } } catch (e) {} return r; }; }
   TK.repair = repair;
   ev('world:tk:ready');
   } catch (eAll) { try { ev('world:tk:err:init:' + (eAll && eAll.message)); } catch (e2) {} }
