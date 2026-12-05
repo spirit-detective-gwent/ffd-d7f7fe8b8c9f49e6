@@ -72421,22 +72421,37 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function lock(onn) { W.cut = !!onn; W.dlg = !!onn; W.fcBusy = onn ? 1 : 0; if (W.ryo) W.ryo.v = 0; W.path = []; }
   function plant(dir) { var e = E(), r = W.ryo, a = W.aoi, s = spawn(); if (!s) return; e.hbNoodle = 1; sv(); evx('plant:start'); lock(1);
     /* walk-back: a crossing off the lane (any y) puts them on the lane just past the cart, like laneGate */
-    var rx = KX + dir * 92, ry = 2742; /* the group: Ryo a step past him, Aoi between them, all on the kerb line so the camera holds all three */
-    r.x = rx; r.y = ry; try { place(r, 0); } catch (e1) {} try { if (a) { a.x = KX + dir * 50; a.y = ry + 6; place(a, 0); } } catch (e2) {}
+    /* the group, out of the crate shadow: Ryo a step past him on the kerb in front of the crates, Aoi between them; a warm pool of light under them */
+    /* always the east kerb (the cart is west): Aoi and Ryo stand in the gaps between the hanging lanterns so nothing covers them */
+    var rx = KX + 150, ry = 2756; r.x = rx; r.y = ry; try { place(r, 0); } catch (e1) {} try { if (a) { a.x = KX + 75; a.y = ry + 2; place(a, 0); } } catch (e2) {}
+    /* she speaks in this beat, so she is on screen for it (prior visibility restored after) */
+    var aVis = a && a.el ? a.el.style.visibility : ''; if (a && a.el) a.el.style.visibility = '';
+    hi([r, a], true);
+    try { if (typeof c2Face === 'function') { c2Face(r, s.x, s.y); if (a) c2Face(a, s.x, s.y); } } catch (eF) {}
+    lamp(true, (KX + rx) / 2, ry);
     try { if (typeof resetTrail === 'function') resetTrail(r.x, r.y, 0); } catch (e3) {}
-    W.camFocus = [r, a, s].filter(Boolean); try { camera(true); } catch (e4) {}
+    W.camFocus = [r, a, s].filter(Boolean); /* camera pans (no snap) to the group's centre; restored after the beat */
     var pre = [D('A noodle cart at the mouth of a side street. The lantern on it is out. The old man who runs it stands with his back to the street, face to the wall.'),
       D('Purple is coming off him like heat off a road. He\u2019s muttering at the bricks.'), ['fc_kameP', '{quiet}\u2026watching\u2026 always watching\u2026{/quiet}']];
     scene(null, pre, function () { W.dlg = true; spin(s, dir, function () {
       var L = [['fc_kameP', '{slow}I see you\u2026{/slow}'], ['fc_kameP', '{slow}I\u2019m watching\u2026{/slow}'], ['aoi', 'Ryo. Look at him. The dark\u2019s all over him.']]
         .concat(pp({ fierce: [['ryo', '{fast}Crazy old man. Ban\u2019s this way.{/fast}']], strategic: [['ryo', '{brisk}Street crazy. Not our target. East.{/brisk}']], balanced: [['ryo', '{quiet}\u2026He\u2019s just a crazy old man, Aoi. Come on. We\u2019ll lose him.{/quiet}']] }))
         .concat([D('Aoi looks back once. The old man has already turned back to the wall.')]);
-      scene(null, L, function () { FC.phase = 'back'; face(s, UP); glow(s, true); W.camFocus = null; lock(0); W.dlg = false; FC.phase = ''; evx('plant:done'); }); }); }); }
+      scene(null, L, function () { FC.phase = 'back'; face(s, UP); glow(s, true); W.camFocus = null; lamp(false); hi([r, a], false); if (a && a.el && aVis === 'hidden') a.el.style.visibility = 'hidden'; lock(0); W.dlg = false; FC.phase = ''; evx('plant:done'); }); }); }); }
   /* the spin: wall -> street -> finger on Ryo (finite timers) */
   function spin(s, dir, done) { FC.phase = 'spin'; var toRyo = W.ryo && W.ryo.x > s.x ? RIGHT : LEFT, side = toRyo === RIGHT ? LEFT : RIGHT;
     face(s, side); later(110, function () { face(s, DOWN); later(110, function () { face(s, toRyo); FC.phase = 'point'; evx('plant:point');
       try { s.el.style.transition = 'transform .12s'; } catch (e) {} later(380, done); }); }); }
   FC.plant = plant;
+  /* lift Ryo and Aoi out of the night for the beat (inline filter, cleared after) */
+  function hi(L, onn) { L.forEach(function (x) { try { if (x && x.el) x.el.style.filter = onn ? 'brightness(1.4) drop-shadow(0 0 2px rgba(255,228,190,.85))' : ''; } catch (e) {} }); }
+  /* a warm lamp pool for the beat (one element, CSS fade, removed after; no loop) */
+  function lamp(onn, x, y) { var host = K.s && K.s.el && K.s.el.parentNode;
+    if (!onn) { var o = K.lamp; K.lamp = null; if (o) { o.style.opacity = '0'; later(450, function () { try { o.remove(); } catch (e) {} }); } return; }
+    if (!host) return; var d = K.lamp || document.createElement('i'); d.className = 'fcLamp'; var w = 300, h = 200;
+    d.style.cssText = 'position:absolute;left:0;top:0;width:' + w + 'px;height:' + h + 'px;pointer-events:none;border-radius:50%;mix-blend-mode:screen;opacity:0;transition:opacity .4s;'
+      + 'background:radial-gradient(closest-side,rgba(255,214,150,.42),rgba(255,190,120,.18) 55%,rgba(255,190,120,0));transform:translate3d(' + (x - w / 2) + 'px,' + (y - h * 0.72) + 'px,0);z-index:' + (100 + y + 60);
+    if (!d.parentNode) host.appendChild(d); K.lamp = d; void d.offsetWidth; d.style.opacity = '1'; }
 
   /* ---------- the three-day wake-up (CH2BAN threeDays -> FFF_FC.wake(L, fin)) ---------- */
   function idxOf(L, re) { for (var i = 0; i < L.length; i++) if (L[i] && typeof L[i][1] === 'string' && re.test(L[i][1])) return i; return -1; }

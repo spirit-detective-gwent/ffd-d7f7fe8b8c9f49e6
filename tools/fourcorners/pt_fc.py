@@ -77,13 +77,14 @@ async def main():
             await shot(pg, 'kame_turned_lane')
             await J(pg, "window.__setSpeed&&window.__setSpeed(window.__ts.base)"); speed.WF[0] = speed.F
             # the hunt (CH2BAN step 0) and the tripwire: cross x=2180 OFF the lane (north plaza) -> walk-back onto the lane
+            await J(pg, "window.__setSpeed&&window.__setSpeed(1)"); speed.WF[0] = 1  # the plant at 1x (camera pan + lamp fade)
             await J(pg, "(function(){window.__portSeen='';var t=setInterval(function(){var d=document.querySelector('#wdlg.on .pt2, #wdlg.on .sh i, #wdlg.on [style*=portraits]');if(d){var u=d.style.backgroundImage||'';if(/fc_kame/.test(u)&&window.__portSeen.indexOf(u)<0)window.__portSeen+=u}},120);setTimeout(function(){clearInterval(t)},60000);return 1})()")
             await J(pg, "(function(){var S=c2S();S.e.huntOn=1;S.e.lossArc=1;S.q.cq2_hunt=0;S.qa='cq2_hunt';try{c2QSync()}catch(e){};window.__lines=[];return 1})()")
             await tp(pg, 2060, 2712); await pg.wait_for_timeout(500)
             ok('no beat before the line', not await J(pg, "!!E_fc()".replace('E_fc()', "c2S().e.hbNoodle")))
             await tp(pg, 2196, 2712); await pg.wait_for_timeout(600)
             ok('tripwire fired', await J(pg, "!!c2S().e.hbNoodle"))
-            ry = await J(pg, "[W.ryo.x,W.ryo.y]"); ok('walk-back onto the lane', 2680 <= ry[1] <= 2750, json.dumps(ry))
+            ry = await J(pg, "[W.ryo.x,W.ryo.y]"); ok('walk-back onto the lane', 2680 <= ry[1] <= 2758, json.dumps(ry))
             await settle(pg); await shot(pg, 'plant_narration')
             ph = None
             for i in range(60):
@@ -94,6 +95,9 @@ async def main():
             ok('spin -> point', ph == 'point', ph)
             d2 = await J(pg, "String(FFF_FC.K.s.loop?FFF_FC.K.s.loop.row:FFF_FC.K.s.el.getAttribute('data-dir'))"); ok('pointing at Ryo (side row, point sheet)', d2 in ('1', '2'), d2)
             grp = await J(pg, "(function(){function sc(s){var r=s.el.getBoundingClientRect();return [Math.round(r.left+r.width/2),Math.round(r.bottom)]}return {k:sc(FFF_FC.K.s),r:sc(W.ryo),a:W.aoi?sc(W.aoi):null}})()")
+            gx = sum(v[0] for v in grp.values() if v) / max(1, len([v for v in grp.values() if v]))
+            ok('camera centred on the group', abs(gx - 195) < 50, gx)
+            ok('Aoi visible for the beat', await J(pg, "!!W.aoi&&getComputedStyle(W.aoi.el).visibility!=='hidden'"))
             ok('Ryo, Aoi and him all on screen for the beat', all(v and 0 < v[0] < 390 and 60 < v[1] < 600 for v in grp.values()), json.dumps(grp))
             got = await tap_until(pg, "!FFF_FC.phase&&!W.cut&&!W.fcBusy", 60, {'I see you': 'kame_spin_point', 'crazy': 'plant_brushoff'})
             ok('his painted pointing portrait in the dialogue box', 'fc_kameP_neutral' in (await J(pg, "window.__portSeen||''")), await J(pg, "window.__portSeen||''"))
@@ -105,6 +109,8 @@ async def main():
             ok('back to the wall after', await J(pg, "String(FFF_FC.K.s.loop?FFF_FC.K.s.loop.row:FFF_FC.K.s.el.getAttribute('data-dir'))") == '3')
             await tp(pg, 2120, 2712); await pg.wait_for_timeout(400); await tp(pg, 2240, 2712); await pg.wait_for_timeout(500)
             ok('once only', not await J(pg, "!!W.cut||FFF_FC.phase==='spin'"))
+            ok('camera restored to Ryo, lamp gone', await J(pg, "!W.camFocus&&!document.querySelector('.fcLamp')"))
+            await J(pg, "window.__setSpeed&&window.__setSpeed(window.__ts.base)"); speed.WF[0] = speed.F
             # ---- the three-day wake-up
             await J(pg, "window.__lines=[];try{window.__setSpeed&&window.__setSpeed(1)}catch(e){};CH2BAN.threeDays()"); speed.WF[0] = 1  # the wake-up + flashback card at 1x (CSS fades are real-time)
             fl = False; f2 = False
