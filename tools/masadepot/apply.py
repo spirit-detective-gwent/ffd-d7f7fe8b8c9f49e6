@@ -67,15 +67,15 @@ else:
     open(IDX, 'w', encoding='utf-8').write(s)
     print('refreshed')
 
-# dark-spirit pass: FFF_DSP (tools/masadepot/dspirit.js) goes at the end of the main game script, so it wraps every base module
+# dark-spirit pass: FFF_DSP (tools/masadepot/dspirit.js) goes at the end of the world closure, so it wraps every base module
 s = open(IDX, encoding='utf-8').read()
 dsp = open(os.path.join(HERE, 'dspirit.js'), encoding='utf-8').read()
 blk = '/* DSP_BEGIN dark-spirit pass (tools/masadepot) */\n' + dsp.rstrip() + '\n/* DSP_END */\n'
 if '/* DSP_BEGIN' in s:
     b = s.index('/* DSP_BEGIN'); e = s.index('/* DSP_END */\n') + len('/* DSP_END */\n'); s = s[:b] + blk + s[e:]
 else:
-    anc = 'var DBL = root.DBL = { play: play'
+    anc = '/* CHAL_END */\n'  # the last module inside the world closure (c2S, c2BossOut, ... are closure-scoped)
     if s.count(anc) != 1: sys.exit('dsp anchor')
-    i = s.index('</script>', s.index(anc)); s = s[:i] + blk + s[i:]
+    i = s.index(anc) + len(anc); s = s[:i] + blk + s[i:]
 open(IDX, 'w', encoding='utf-8').write(s)
 print('dsp in')
