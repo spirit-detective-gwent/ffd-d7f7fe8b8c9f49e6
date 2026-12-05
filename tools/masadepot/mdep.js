@@ -27,6 +27,9 @@
   function fire(n, a) { try { ev('world:mdep:hook:' + n); } catch (e) {} (HK[n] || []).forEach(function (f) { try { f(a); } catch (e) { ev('world:mdep:err:hook:' + n); } }); }
   M.fire = fire;
 
+  /* ---------- Masa's loosened fight figure (tools/masadepot/masafig.py: code-painted body, his drawn head) ---------- */
+  try { if (typeof IMG !== 'undefined' && typeof wUrl === 'function') { IMG.mb2_depot_fig = wUrl('mb2_depotM_fig'); IMG.mb2_depot_fig_hurt = wUrl('mb2_depotM_fig_hurt'); } } catch (eI) {}
+
   /* ---------- painters ---------- */
   var S2P = root.FFF_S2P = root.FFF_S2P || {};
   var FN = { dyard: 'depYard', dclock: 'depClock', dbay: 'depBay', dcrate: 'depCrates', dcold: 'depCold', dcage: 'depCage', dbike: 'depBikes',
