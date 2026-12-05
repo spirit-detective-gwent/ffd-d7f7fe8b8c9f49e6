@@ -62931,13 +62931,13 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   /* ---------- crew: posts that fight (max 3), off-duty men that talk ---------- */
   var POST = {
     dbay: [[600, 600], [690, 630]],
-    dcrate: [[720, 640], [800, 600], [880, 650]],
+    dcrate: [[740, 630], [870, 640]], /* a pair (the HP curve's trio rows pile three attackers on Ryo; balance pass) */
     dtun: [[620, 720], [930, 700]],
     dant: [[720, 690], [880, 690]] /* two, not three: the shutter fight right after is Masa + two */
   };
   var BARK = {
     dbay: [['c2_boso', 'Bay\u2019s closed. Masa\u2019s orders.'], ['ryo', 'Masa can tell us himself.']],
-    dcrate: [['c2_boso', 'Three of us, two of you. Do the math, schoolboy.'], ['aoi', 'We did.']],
+    dcrate: [['c2_boso', 'Two of us, two of you. Fair\u2019s fair, schoolboy.'], ['aoi', 'Nothing about tonight is fair.']],
     dtun: [['c2_boso', 'Nobody walks the spur at night. Nobody comes back up it either.'], ['ryo', 'Then we\u2019ll be the first.']],
     dant: [['c2_boso', 'Last door before the lift. You don\u2019t get past us two.'], ['ryo', 'Watch us.']]
   };
@@ -62976,8 +62976,12 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     gs.forEach(function (s) { try { s.fa = Math.atan2(r.y - s.y, r.x - s.x); waddle(s, 0, s.fa); } catch (e) {} });
     snd('alert', 0.4); ev('world:mdep:crew:spot:' + k + ':' + gs.length);
     talk(BARK[k] || [['c2_boso', 'Hey!']], function () { W.cut = false;
-      var ids = gs.map(function () { return 'c2_boso'; }), keys = gs.map(function (s) { return s.mdKey; });
-      try { fight(ids, false, { dg: 'c2', dgk: keys[0], dgks: keys, s2: 1, s2sh: 1, mdk: k, c2pos: gs.map(function (s) { return ['c2_boso', s.x, s.y]; }) }); }
+      var keys = gs.map(function (s) { return s.mdKey; }), ids = ['c2_boso'], join = null;
+      /* balance pass: the pair is staggered with the street crews' own join-in (the second man steps in on round 3), so it is a real
+       * two-man fight without two full attackers from turn one. HP still comes from FFF_HPC (solo, then the pair row for the joiner). */
+      if (gs.length >= 2) join = { id: 'c2_boso', round: 3, nm: (typeof NM !== 'undefined' && NM.c2_boso) || '', line: 'His partner steps in.' };
+      if (gs.length >= 3) ids = ['c2_boso', 'c2_boso'];
+      try { fight(ids, false, { dg: 'c2', dgk: keys[0], dgks: keys, s2: 1, s2sh: 1, mdk: k, joinIn: join || undefined, c2pos: gs.map(function (s) { return ['c2_boso', s.x, s.y]; }) }); }
       catch (eF) { WF = 0; ev('world:mdep:err:fight:' + (eF && eF.message)); } }); }
   M.crewTick = crewTick;
   if (typeof onFightEnd === 'function') {
@@ -62989,6 +62993,15 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
         if (c && c.s2k === 's2_sh' && win) { MS().masaDown = 1; sv(); fire('onMasaDefeat', { fate: E().masaFate || '' }); }
       } catch (eE) {}
       return r; };
+  }
+
+  /* balance pass: the shutter fight keeps Masa + two Riders, but the second Rider steps in on round 3 (the street crews' join-in) */
+  if (typeof fight === 'function') {
+    var fgt0 = fight;
+    fight = function (grp, boss, ctx) {
+      try { if (ctx && ctx.s2k === 's2_sh' && Array.isArray(grp) && grp.length === 3 && !ctx.joinIn && !M.noStagger) {
+          grp = grp.slice(0, 2); ctx.joinIn = { id: 'c2_boso', round: 3, nm: (typeof NM !== 'undefined' && NM.c2_boso) || '', line: 'Another Rider steps in.' }; ev('world:mdep:boss:stagger'); } } catch (eS) {}
+      return fgt0.call(this, grp, boss, ctx); };
   }
 
   /* ---------- actions ---------- */
