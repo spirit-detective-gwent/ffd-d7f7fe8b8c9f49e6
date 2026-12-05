@@ -116,6 +116,18 @@ Erik asked (2026-11-30) that every assistant working on this game run releases t
 - Keep `live-audit` plus the previous version only.
 - Run heavy jobs one at a time (load gate 6) and look at `df` before starting them.
 
+## Ch2+ stealth & ambush rules (Erik, Dec 5 2026; t1419u-t1424u). STANDING RULES for Chapter 2 onward (Ch1 stays light as it is now)
+- **Hearing bubble.** RUNNING inside a Rider's hearing bubble = heard INSTANTLY: he turns at once, no grace delay, and no Alley Cat / back ambush is possible. WALKING inside it keeps the Ch1-style delay (turn, then '?', then notice), so a back ambush is still possible.
+- **Close turn-around is not "caught" yet.** If he turns (hears you) and the fight starts right away at close range, it only counts as caught if he survives round 1. Knock him out in round 1 = no alarm, no reinforcements, run stays clean. If he survives round 1 he calls out: that is caught (backup comes, clean flag lost).
+- **A '!' sighting on the map = caught immediately** (cone core or lamp light): the overpowered crew, plus backup and the scout ride-off where the street has them.
+- **The '?' cone-edge beat is a recoverable warning** (about 0.5 s; he turns toward Ryo). Get back into cover / out of the cone in that window and he goes back to his routine. Kept switchable to "caught" in code (one flag) pending Erik.
+- **Shopfront-style pairs call reinforcements** when they catch you: the next zone's men come running as an extra wave (no single wave over 3; those men are then gone from their post).
+- **Clean run** (the scout never alarms) = NO item bonus, but the later streets start with one fewer man posted, and Nails' debrief gets a special line ("Nobody saw a thing. Good.").
+- **Rewards follow Ch1:** unseen = normal crew, spotted = overpowered crew. No bonus.
+- **Pull size follows Difficulty** (Normal 1, Stronger 2, Strongest 3) from the crew; no group or wave over 3.
+- **Alley Cat is unchanged** (the man starts on the floor, Ryo gets a free first turn). No new takedown mechanics or animations.
+- **Street takeover maps:** each street gets its own zoomed-in map (about 1.5 phone screens), entered like a building with a fade, only during its takeover quest. Same tap-to-walk with Aoi following, marked hiding spots, one-time distractions, and Flip as lookout at the entrance with one whistle per street. Flip never bails Ryo out; he walks in to hang the red after the last crew falls.
+
 ## Log (newest first)
 
 ### 2026-12-04 10:47 AM ET — executor (Grok Bot) — v6.5.75: boss signature specials + strike poses, Gouki's new faces, Kimura close-up, seal story, Ryo lines — STATUS: PUBLISHED / LIVE Dec 4, 2026 10:47 AM ET as pub main 4050b423 (Ernest t3773u one-time OK) — CLEAN HANDOFF to the next bot (Ernest t3787u)
