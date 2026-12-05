@@ -153,9 +153,8 @@
     shutter(g, 462, 1140, 18, 180); sign(g, 443, 1150, '\u8cea', '#3a2a5a', '#f4ead2', '');
     /* E4: two vending machines (the hide), one blue, one red */
     vend(g, 463, 1348, '#c8323a', '255,140,140'); vend(g, 463, 1392, '#2a6ab0', '140,200,255');
-    /* E5: beer crates (the knock), a closed bar */
+    /* E5: a closed bar */
     awning(g, 460, 1470, 60, ['#3a3a3a', '#d8b04a'], -1);
-    bcrate(g, 466, 1540, '#c8323a'); bcrate(g, 466, 1556, '#2a6ab0'); bcrate(g, 466, 1524, '#d8b04a');
     sign(g, 443, 1590, '\u5c45\u9152\u5c4b', '#f4ead2', '#b8332a', '255,220,170');
     plant(g, 450, 1660, R); plant(g, 450, 1680, R); bike(g, 422, 1760, '#55c27a');
   }
@@ -184,7 +183,7 @@
     /* a cold blue night grade over everything, lighter in the middle of the lane */
     var v = g.createLinearGradient(0, 0, 600, 0); v.addColorStop(0, 'rgba(10,8,30,0.30)'); v.addColorStop(0.3, 'rgba(10,8,30,0.06)'); v.addColorStop(0.7, 'rgba(10,8,30,0.06)'); v.addColorStop(1, 'rgba(10,8,30,0.30)'); g.fillStyle = v; g.fillRect(0, 0, 600, RH);
   }
-  function paintStreet(red) {
+  function paintStreet(T) { /* T = the taking route's banner art (route.attacker.banner), or null for the night street */
     var c = document.createElement('canvas'); c.width = Math.round(RW * PXK); c.height = Math.round(RH * PXK); var g = c.getContext('2d'); g.scale(PXK, PXK); var R = rng(1812);
     paintCanal(g, R); paintGround(g, R); paintWest(g, R); paintEast(g, R); paintProps(g, R);
     var P = [pole(g, 150, 470), pole(g, 452, 720), pole(g, 150, 1110), pole(g, 452, 1345), pole(g, 150, 1662)];
@@ -193,12 +192,16 @@
     /* drop lines from the poles into the buildings */
     P.forEach(function (p, i) { var x = (p[0] + p[2]) / 2, side = x < 300 ? 0 : 600; g.beginPath(); g.moveTo(x, p[1]); g.quadraticCurveTo((x + side) / 2, p[1] + 30, side === 0 ? 60 : 540, p[1] + 60); g.strokeStyle = 'rgba(12,10,16,.7)'; g.lineWidth = 1.3; g.stroke(); });
     paintLight(g);
-    if (red) paintRed(g);
+    if (T) paintRed(g, T);
     return c;
   }
-  function paintRed(g) { /* after the takeover: Punk red cloth on every door, a string of red lanterns across the lane, Nails' purple toll slips on the shop fronts */
-    [[150, 380], [150, 600], [150, 880], [150, 1380], [448, 960], [448, 1150], [448, 1480]].forEach(function (p, i) { var x = p[0], y = p[1], dir = x < 300 ? 1 : -1;
-      g.beginPath(); g.moveTo(x - (dir > 0 ? 10 : -10), y); g.lineTo(x + dir * 18, y + 6); g.lineTo(x + dir * 16, y + 44); g.lineTo(x + dir * 6, y + 36); g.lineTo(x - (dir > 0 ? 10 : -10), y + 44); g.closePath(); g.fillStyle = '#d6243a'; g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
-      htext(g, '\u7d05', x + dir * 6, y + 20, 11, '#fff2f2'); box(g, x + (dir > 0 ? -16 : 6), y + 50, 10, 14, '#8a5ad8', 1.2, 1); });
-    [520, 1010, 1440].forEach(function (y) { g.beginPath(); g.moveTo(140, y); g.quadraticCurveTo(300, y + 40, 460, y); g.strokeStyle = 'rgba(20,10,10,.8)'; g.lineWidth = 1.5; g.stroke(); for (var t = 0.1; t < 1; t += 0.12) { var x = 140 + 320 * t, yy = y + 40 * 2 * t * (1 - t) * 1.0 + 4; glow(g, x, yy + 6, 20, '255,60,60', 0.25); ell(g, x, yy + 6, 5, 7, '#e0303e'); g.lineWidth = 1.2; g.strokeStyle = INK; g.stroke(); } });
+  var CLOTH = WS.CLOTH = [[150, 380], [150, 600], [150, 880], [150, 1380], [448, 960], [448, 1150], [448, 1480]], LSTR = WS.LSTR = [520, 1010, 1440];
+  function paintRed(g, T) { /* after a takeover: the taking route's cloth on every door, a string of its lanterns across the lane, its toll slips on the shop fronts (all colours from T) */
+    CLOTH.forEach(function (p, i) { var x = p[0], y = p[1], dir = x < 300 ? 1 : -1;
+      g.beginPath(); g.moveTo(x - (dir > 0 ? 10 : -10), y); g.lineTo(x + dir * 18, y + 6); g.lineTo(x + dir * 16, y + 44); g.lineTo(x + dir * 6, y + 36); g.lineTo(x - (dir > 0 ? 10 : -10), y + 44); g.closePath(); g.fillStyle = T.cloth; g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
+      htext(g, T.glyph, x + dir * 6, y + 20, 11, '#fff2f2'); box(g, x + (dir > 0 ? -16 : 6), y + 50, 10, 14, T.slip, 1.2, 1); });
+    LSTR.forEach(function (y) { g.beginPath(); g.moveTo(140, y); g.quadraticCurveTo(300, y + 40, 460, y); g.strokeStyle = 'rgba(20,10,10,.8)'; g.lineWidth = 1.5; g.stroke(); for (var t = 0.1; t < 1; t += 0.12) { var x = 140 + 320 * t, yy = y + 40 * 2 * t * (1 - t) * 1.0 + 4; glow(g, x, yy + 6, 20, T.lan, 0.25); ell(g, x, yy + 6, 5, 7, T.lanFill); g.lineWidth = 1.2; g.strokeStyle = INK; g.stroke(); } });
   }
+  /* the wave items (cloth, then each lantern), world px boxes for the sequenced takeover overlays */
+  function waveItems() { var L = []; CLOTH.forEach(function (p) { var dir = p[0] < 300 ? 1 : -1; L.push([p[0] + (dir > 0 ? -18 : -26), p[1] - 6, 44, 76]); });
+    LSTR.forEach(function (y) { for (var t = 0.1; t < 1; t += 0.12) { var x = 140 + 320 * t, yy = y + 80 * t * (1 - t) + 4; L.push([x - 16, yy - 12, 32, 36]); } }); return L; }

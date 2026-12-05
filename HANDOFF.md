@@ -126,7 +126,30 @@ Erik asked (2026-11-30) that every assistant working on this game run releases t
 - **Rewards follow Ch1:** unseen = normal crew, spotted = overpowered crew. No bonus.
 - **Pull size follows Difficulty** (Normal 1, Stronger 2, Strongest 3) from the crew; no group or wave over 3.
 - **Alley Cat is unchanged** (the man starts on the floor, Ryo gets a free first turn). No new takedown mechanics or animations.
-- **Street takeover maps:** each street gets its own zoomed-in map (about 1.5 phone screens), entered like a building with a fade, only during its takeover quest. Same tap-to-walk with Aoi following, marked hiding spots, one-time distractions, and Flip as lookout at the entrance with one whistle per street. Flip never bails Ryo out; he walks in to hang the red after the last crew falls.
+- **Street takeover maps:** each street gets its own zoomed-in map (about 1.5 phone screens), entered from its town gate only during a takeover quest. Same tap-to-walk with Aoi following, hiding spots, throwables, and the route's ally (Flip for Nails) with one whistle per street. The ally never bails Ryo out; he walks in with the end crew to take the street after the last man falls. (t1424u, t1430u)
+- **No text labels on interactables (t1426u, Ch2 onward; Ch1 keeps its prompts).** No 'Hide' / 'Pick up' / 'Alley Cat' pills. Things Ryo can use get a soft sparkle (the shared FFF_GLINT twinkle: teal on hide spots, gold on throwables); tapping the object (or Use on keyboard / pad) walks up and uses it. Alley Cat triggers by walking up to an unaware man's back (no label). The ally's whistle stays a HUD button.
+- **Throwables replace the crate knock and lamp switch (t1428u).** One sparkling pickup per guard GROUP placed near cover (Wagashi Row: a bottle by the cart, a can by the crate pocket, a roof tile by the van). Ryo walks to it and picks it up (one at a time; a small icon beside the street banner). While carrying, a tap within ~200 px throws it (short arc, clatter); the nearest man to the landing spot walks over, looks around for ~4 s (split from his group, Alley Cat open on his back), then walks back. Out of range = Ryo walks closer first. Taps on Ryo, a hide spot or a man still work normally while carrying.
+- **Whistle (t1430u):** the ally pops up on a roof ledge above the street, whistles, every head in zones 2 + 3 turns up to him for ~4 s, then he ducks away. Once per street.
+- **One scale (t1428u/t1429u):** every character on a street map (men, shopkeepers, the ally, Punks, Ryo, Aoi) renders at the town-map size (Ryo's town height). The men are the defending crew's real sprites (Masa's streets: c2_boso, as the S2 / tk.js crews).
+- **Masa's Alert (t1426u/t1427u):** a slim vertical bar on the RIGHT edge, base-bar style, on the TOWN map only while the takeover campaign runs (inside a street only the small UNSEEN / SPOTTED banner shows). A street where Ryo got caught fills one notch, counted when he is back on the town map (once per street). Saved in `e.wsAlert {n, st}`. Hooks: `FFF_WST.alert()` (notches), `FFF_WST.extraMen()` (+1 man posted on the next street per notch, the street's own notch excluded; extras go to its `x*` stations), `FFF_WST.depotHeat0()` (the depot's starting Heat; the depot branch is on hold and NOT modified). A clean run leaves it empty; `quayFewer()` still applies.
+- **Transitions (t1430u/t1431u):** ENTRY: the town camera eases in on the gate, match-dissolves into the close-up street (gate at the same screen spot), music ducks out under rain + a distant scooter, 24 px letterbox bars slide in and STAY while sneaking (the sneaking cue), title card (street name / defenders' ground), then the ally's 2-3 line intro and he slips off into the alleys (no idle ally at the entrance). TAKEOVER (automatic, no tap): last man down = a 0.3 s freeze + silence, the ally and the end crew walk in, the banner unfurls (cloth snap), cloth and lanterns flip to the taking side one by one rolling toward the camera with a wash spreading from the banner, shopkeepers peek out, letterbox away, the camera pulls up and out and dissolves into the town view of the same street already taken, stamp (street / taking side's ground), control returns. All finite CSS / WAAPI; no always-on loops.
+- **Battle stage:** every fight started on a street map uses its live painted stage (FFF_C2BT room 'wagast': rainy back street at night, flickering lamps, canal glints, a scooter headlight sweep), running only on the battle rAF.
+
+### Street maps are route-agnostic: the route config schema (t1432u)
+One street (geometry, art, stations, hides, battle stage) is built once in `tools/wagastealth` (`FFF_WST.STREET`); everything route-specific reads `FFF_WST.routes[id]`. No Nails / Masa / Flip names live in the street code. Live: `nails`. `stub` is a placeholder (never reachable) that proves the swap.
+```
+FFF_WST.routes.<id> = {
+  id, live, save: '<e key for this route's street state>', pre: '<man key prefix>',
+  quest:    { active() -> bool (the gate opens), campaign() -> bool (Alert bar stays on town), take() (quest flags / turf / map flip) },
+  defenders:{ crew, name, sprite (default for groups), ground ('Masa's ground' = title card subtitle),
+              groups: [ { z, name, stations: [STREET station ids, in posting order; x* = Alert extras], count: {1:n,2:n,3:n} (by Difficulty),
+                          scout?: station id, sprite?, throwable: { at:[x,y], kind:'bottle'|'can'|'tile' } } ] },
+  attacker: { side, introChar, whistleChar, endCrew: [ids], ground ('Nails' ground' = exit stamp), color: 'r,g,b' (wash + stamp),
+              banner: { cloth, glyph, slip, lan, lanFill } (banner + red-street art), shopkeeperRecolor,
+              intro(info{total, groups}) -> lines, fin, finClean, finSeen, debrief: { unseen: [who, line] } }
+}
+```
+Stations (patrol posts + routines) live on the street: `FFF_WST.STREET.stations[id] = { x, y, fa, rng, ang, pose ('shove'|'smoke'|'look'|'kneel'|'pace'|'chat'|'chat2'|'bike'|'idle'), pace?, scout?, bike?, extra? }`. The posted list is decided once per street visit from the route's counts + Alert extras and saved (`e.<save>.posted`).
 
 ## Log (newest first)
 

@@ -1,192 +1,282 @@
-/* FFF_WST (waga-stealth): the Wagashi Row street takeover as a stealth map (Erik t1419u-t1424u; standing Ch2+ rules in HANDOFF.md).
- * Walking into the Chuo Shotengai gate during cq2_s2_waga opens a zoomed street (its own c2 room, like walking into a building): eight of Masa's
- * Riders in three crews, sight cones + lamp light, hiding spots, a crate knock, the lookout's lamp switch and Flip's one whistle.
- * Unseen: Alley Cat / ambush from behind on a normal crew. Seen ("!"): an overpowered crew; caught at the shopfront pair = zone 2 comes as wave 2;
- * any alarm while the scout is up = he rides to the quay. "?" (a cone edge / lamp rim) is a ~0.5 s recoverable warning (WS.CFG.qCaught makes it caught).
- * Running inside a man's hearing = heard at once (he turns, no back strike); walking = the Ch1-style delay. A heard close encounter is only caught
- * if he survives round 1 (he calls out). Pull size = Difficulty (1/2/3, never over 3). A clean run (the scout never rode) is stored for the quay.
- * Wraps only, installed after load (outermost). No new loops: everything rides c2Frame while this room is open. Sprites: the existing full-body sheets. */
+/* FFF_WST (waga-stealth): Wagashi Row as a stealth street map (Erik t1419u-t1432u; standing Ch2+ rules + the route schema in HANDOFF.md).
+ * ONE street (geometry, art, stations, hides, the battle stage) is built once and reused by every takeover route. Everything route-specific
+ * (who holds the row, how many by difficulty, their throwable, the attacking side's intro / whistle character, end crew, banner art + colour,
+ * title card, stamp, debrief lines, the quest hooks) comes from FFF_WST.routes[id]. Nails' route is live; 'stub' is a placeholder that is never reachable.
+ * Rules: unseen = Alley Cat / ambush from behind (no labels: things you can use glint; approaching an unaware man's back triggers it). Seen ("!") =
+ * an overpowered crew; caught at the zone-1 pair = zone 2 as wave 2; any alarm while the scout is up = he rides. "?" = a ~0.5 s recoverable warning.
+ * Running inside hearing = heard at once; walking = the Ch1-style delay; a heard close encounter is only caught if he survives round 1 (he calls out).
+ * Pull size = Difficulty (1/2/3). Throwables (one per guard group) split a man off. Flip's (the route's) whistle: once per street. Masa's Alert
+ * (town map only): one notch per street where Ryo got caught; the next street posts +1 man per notch; the depot reads its starting Heat from it.
+ * Wraps only, installed after load (outermost). No always-on loops: the room rides c2Frame; transitions are finite CSS / WAAPI. */
 (function () {
   try {
   if (typeof INT === 'undefined' || typeof c2S !== 'function' || !root.FFF_S2 || typeof C2R === 'undefined' || typeof c2Go !== 'function') { try { ev('world:ws:skip'); } catch (e0) {} return; }
   var S2 = root.FFF_S2;
-  var WS = root.FFF_WST = { v: 1 };
-  var KEY = 'wagast', RID = 'c2_waga_st', RW = 600, RH = 1820, PXK = 1.5;
+  var WS = root.FFF_WST = { v: 2 };
+  /* ================= THE STREET (shared by every route) ================= */
+  var STREET = WS.STREET = {
+    key: 'wagast', rid: 'c2_waga_st', name: 'Wagashi Row', w: 600, h: 1820,
+    gate: { r: [2500, 3150, 2620, 3262], at: [2560, 3236], out: [2560, 3300] }, townNpcAt: [2468, 3238], entry: [300, 1772],
+    alley: [104, 1690],                 /* where the intro character slips off into the alleys */
+    roofX: 92,                          /* the west roof ledge the whistle character pops up on (x; y follows the camera's top) */
+    lamps: [{ x: 300, y: 1700, r: 100 }, { x: 200, y: 1500, r: 85 }, { x: 330, y: 1240, r: 95 }, { x: 345, y: 900, r: 115 }, { x: 470, y: 330, r: 100 }, { x: 150, y: 560, r: 80 }],
+    /* station slots: posts + routines on this street. The route's groups pick from them (in order); 'x*' are Alert-notch extras. */
+    stations: {
+      r1: { x: 215, y: 1500, fa: Math.PI, rng: 170, ang: 28, pose: 'shove' }, r2: { x: 330, y: 1330, fa: Math.PI / 2, rng: 270, ang: 36, pose: 'smoke' },
+      r3: { x: 330, y: 862, fa: 2.36, rng: 260, ang: 34, pose: 'look' }, r4: { x: 470, y: 760, fa: 0, rng: 110, ang: 28, pose: 'kneel' },
+      r5: { x: 280, y: 1000, fa: 0, rng: 230, ang: 36, pose: 'pace', pace: [280, 430] },
+      r6: { x: 230, y: 262, fa: -Math.PI / 2, rng: 160, ang: 26, pose: 'chat' }, r7: { x: 300, y: 258, fa: -Math.PI / 2, rng: 160, ang: 26, pose: 'chat2' },
+      r8: { x: 440, y: 268, fa: Math.PI / 2, rng: 330, ang: 30, pose: 'bike', scout: 1, bike: [444, 300] },
+      x1: { x: 250, y: 1585, fa: -Math.PI / 2, rng: 180, ang: 30, pose: 'idle', extra: 1 }, x2: { x: 410, y: 1090, fa: Math.PI, rng: 200, ang: 30, pose: 'idle', extra: 1 },
+      x3: { x: 360, y: 340, fa: Math.PI / 2, rng: 200, ang: 28, pose: 'idle', extra: 1 }
+    },
+    hides: [{ id: 'cart', at: [405, 1652], r: [380, 1636, 432, 1672] }, { id: 'vend', at: [448, 1392], r: [434, 1366, 462, 1420] }, { id: 'noren', at: [124, 1242], r: [102, 1212, 142, 1272] },
+      { id: 'crates', at: [150, 1015], r: [140, 992, 162, 1040] }, { id: 'vent', at: [196, 806], r: [178, 788, 214, 824], timed: 1 }, { id: 'van', at: [180, 400], r: [166, 364, 194, 440] }],
+    peeks: [{ id: 'npc_clerk', alt: 'nq_chiyo', x: 132, y: 1500, d: 1 }, { id: 'npc_ramen', alt: 'npc_clerk', x: 468, y: 1150, d: -1 }, { id: 'nq_chiyo', alt: 'npc_clerk', x: 132, y: 880, d: 1 }],
+    keeper: { id: 'npc_clerk', alt: 'nq_chiyo', x: 158, y: 1500 }
+  };
+  var KEY = STREET.key, RID = STREET.rid, RW = STREET.w, RH = STREET.h, PXK = 1.5, GATE = STREET.gate, ENTRY = STREET.entry, LAMPS = WS.LAMPS = STREET.lamps, HIDES = WS.HIDES = STREET.hides;
   var CFG = WS.CFG = { qT: 0.5, qCaught: false, qCd: 1.1, coreR: 0.6, coreA: 0.7, hearR: 140, closeR: 100, walkR: 110, walkT: 0.9, walkTurn: 0.6,
-    acR: 165, litK: 1.3, rimK: 1.15, darkK: 0.65, opK: 1.4, opDmg: 1, whistleT: 4.2, lureT: 5.0, seenT: 0.7, lockT: 1.8 };
-  var GATE = { r: [2500, 3150, 2620, 3262], at: [2560, 3236], out: [2560, 3300] }, FLIP_T = [2468, 3238];
-  var ENTRY = [300, 1772];
-  /* the lamp pools: [x, y, r]; 'r3' is the lookout's lamp (the switch kills it) */
-  var LAMPS = WS.LAMPS = [{ x: 300, y: 1700, r: 100 }, { x: 200, y: 1500, r: 85 }, { x: 330, y: 1240, r: 95 }, { id: 'r3', x: 345, y: 900, r: 115, c: '255,214,140' }, { x: 470, y: 330, r: 100 }, { x: 150, y: 560, r: 80, c: '255,190,120' }];
-  /* the eight Riders (Erik's approved v2 concept): zone 1 = the shopfront pair, zone 2 = the yard crew, zone 3 = the canal end + the scout */
-  var POSTS = WS.POSTS = [
-    { k: 'ws_r1', z: 1, x: 215, y: 1500, fa: Math.PI, rng: 170, ang: 28, pose: 'shove', n: 'shakedown' },
-    { k: 'ws_r2', z: 1, x: 330, y: 1330, fa: Math.PI / 2, rng: 270, ang: 36, pose: 'smoke', n: 'street watcher' },
-    { k: 'ws_r3', z: 2, x: 330, y: 862, fa: 2.36, rng: 260, ang: 34, pose: 'look', n: 'lamp lookout' },
-    { k: 'ws_r4', z: 2, x: 470, y: 760, fa: 0, rng: 110, ang: 28, pose: 'kneel', n: 'mechanic' },
-    { k: 'ws_r5', z: 2, x: 280, y: 1000, fa: 0, rng: 230, ang: 36, pose: 'pace', n: 'pacer', pace: [280, 430] },
-    { k: 'ws_r6', z: 3, x: 230, y: 262, fa: -Math.PI / 2, rng: 160, ang: 26, pose: 'chat', n: 'talker' },
-    { k: 'ws_r7', z: 3, x: 300, y: 258, fa: -Math.PI / 2, rng: 160, ang: 26, pose: 'chat2', n: 'talker' },
-    { k: 'ws_r8', z: 3, x: 440, y: 268, fa: Math.PI / 2, rng: 330, ang: 30, pose: 'bike', n: 'scout', scout: 1 }
-  ];
-  /* hiding spots: the prop, where Ryo ducks, the cover rect (W.hid) */
-  var HIDES = WS.HIDES = [
-    { id: 'cart', lab: 'Hide', at: [405, 1652], r: [380, 1636, 432, 1672] },
-    { id: 'vend', lab: 'Hide', at: [448, 1392], r: [434, 1366, 462, 1420] },
-    { id: 'noren', lab: 'Hide', at: [124, 1242], r: [102, 1212, 142, 1272] },
-    { id: 'crates', lab: 'Hide', at: [150, 1015], r: [140, 992, 162, 1040] },
-    { id: 'vent', lab: 'Hide', at: [196, 806], r: [178, 788, 214, 824], timed: 1 },
-    { id: 'van', lab: 'Hide', at: [180, 400], r: [166, 364, 194, 440] }
-  ];
-  var KNOCK = { id: 'knock', at: [448, 1604], r: [462, 1520, 494, 1576], lure: [404, 1500] }, SWITCH = { id: 'lamp', at: [150, 1044], r: [120, 1026, 140, 1050] };
+    acR: 165, acAuto: 58, hideSeeR: 40, litK: 1.3, rimK: 1.15, opK: 1.4, opDmg: 1, whistleT: 4.2, seenT: 0.7, lockT: 1.8, grace: 1.2,
+    chK: 1.0,               /* every character on the street at the town-map scale (Ryo's town height = SPH; Erik t1428u / t1429u) */
+    throwR: 200, lookT: 4.0, lureR: 360, freeze: 0.3 };
+  /* ================= THE ROUTES (who holds the row, who takes it) ================= */
+  var R0 = 'c2_boso';
+  var ROUTES = WS.routes = {
+    /* Nails' route: Masa's Riders hold the row. Counts mirror the S2 quest's own crews (s2_w1 = 2, s2_w2 = 3, the s2_x clash = 3), all c2_boso, like tk.js ST. */
+    nails: { id: 'nails', live: true, save: 'ws', pre: 'ws_',
+      quest: {
+        active: function () { try { return S2.qOn() && S2.stg() === 'wst'; } catch (e) { return false; } },
+        campaign: function () { return true; },  /* the Masa takeover runs on after the row: the Alert bar stays on the town map */
+        take: function () { var sf = S().f; ['s2_w1_0', 's2_w1_1', 's2_w2_0', 's2_w2_1', 's2_w2_2', 's2_x_0', 's2_x_1', 's2_x_2'].forEach(function (k) { sf[k] = 1; });
+          try { S2.takeX3Turf(); } catch (e1) {} try { S2.setStg('done'); } catch (e2) {} try { S2.qClose(); } catch (e3) {} try { if (root.FFF_TKQ && FFF_TKQ.flipWash) FFF_TKQ.flipWash(); } catch (e4) {} }
+      },
+      defenders: { crew: 'masa', name: 'Masa\u2019s Riders', sprite: R0, ground: 'Masa\u2019s ground', alertLabel: 'Masa\u2019s alert', groups: [
+        { z: 1, name: 'the pair on the mochi shop', stations: ['r1', 'r2', 'x1'], count: { 1: 2, 2: 2, 3: 2 }, throwable: { at: [366, 1708], kind: 'bottle' } },
+        { z: 2, name: 'the yard crew', stations: ['r3', 'r4', 'r5', 'x2'], count: { 1: 3, 2: 3, 3: 3 }, throwable: { at: [196, 1054], kind: 'can' } },
+        { z: 3, name: 'the canal end', stations: ['r6', 'r7', 'r8', 'x3'], count: { 1: 3, 2: 3, 3: 3 }, scout: 'r8', throwable: { at: [170, 470], kind: 'tile' } } ] },
+      attacker: { side: 'nails', introChar: 'n13flip', whistleChar: 'n13flip', endCrew: ['c2_punk', 'c2_punk'], ground: 'Nails\u2019 ground', color: '214,36,58',
+        banner: { cloth: '#d6243a', glyph: '\u7d05', slip: '#8a5ad8', lan: '255,60,60', lanFill: '#e0303e' }, shopkeeperRecolor: 'nails_purple',
+        intro: function (I) { return [['n13flip', I.total + ' of Masa\u2019s on the row tonight. ' + I.groups + '. The one on the bike is a scout.'], ['n13flip', 'Drop every one of them. Quiet. If the scout sees you, he rides for the quay.'], ['n13flip', 'Need heads turned, call me. I whistle once. Then I\u2019m gone.']]; },
+        fin: [['n13flip', 'That\u2019s the row.'], ['c2_punk', 'Red\u2019s up!']], finClean: [['n13flip', 'Nobody saw a thing.']], finSeen: [['n13flip', 'Loud. But it\u2019s ours.']],
+        debrief: { unseen: ['mb2_arcade', 'And Wagashi Row. Nobody saw a thing. Good.'] } } },
+    /* PLACEHOLDER ONLY (never reachable, not shipped as content): proves the street swaps sides from config. Masa's route taking the row back from Nails' Punks. */
+    stub: { id: 'stub', live: false, save: 'wsz', pre: 'wz_',
+      quest: { active: function () { return false; }, campaign: function () { return false; }, take: function () {} },
+      defenders: { crew: 'nails', name: 'Nails\u2019 Punks', sprite: 'c2_punk', ground: 'Nails\u2019 ground', alertLabel: 'Nails\u2019 alert', groups: [
+        { z: 1, stations: ['r1', 'r2'], count: { 1: 1, 2: 2, 3: 2 }, throwable: { at: [366, 1708], kind: 'can' } },
+        { z: 3, stations: ['r6', 'r7'], count: { 1: 2, 2: 2, 3: 2 }, throwable: { at: [170, 470], kind: 'bottle' } } ] },
+      attacker: { side: 'masa', introChar: 'c2_hustler', whistleChar: 'c2_hustler', endCrew: ['c2_boso', 'c2_boso'], ground: 'Masa\u2019s ground', color: '255,150,40',
+        banner: { cloth: '#e07a2c', glyph: '\u66b4', slip: '#3a3a44', lan: '255,160,60', lanFill: '#f08a2a' }, shopkeeperRecolor: null,
+        intro: function (I) { return [['c2_hustler', I.total + ' Punks. Take them.']]; }, fin: [['c2_hustler', 'Ours again.']], finClean: [], finSeen: [], debrief: {} } }
+  };
+  var RTE = null; /* harness-only override: FFF_WST.useRoute('stub') */
+  function route() { if (RTE && ROUTES[RTE]) return ROUTES[RTE]; return ROUTES.nails; }
+  WS.route = function () { return route().id; };
+  WS.useRoute = function (id) { RTE = ROUTES[id] ? id : null; POPPED = null; CV = null; return route().id; };
   /* ---------------- state ---------------- */
   function S() { return c2S(); }
   function E() { return c2S().e; }
-  function ST() { var e = E(); if (!e.ws || typeof e.ws !== 'object') e.ws = {}; return e.ws; }
+  function ST() { var e = E(), k = route().save; if (!e[k] || typeof e[k] !== 'object') e[k] = {}; return e[k]; }
+  function AL() { var e = E(); if (!e.wsAlert || typeof e.wsAlert !== 'object') e.wsAlert = { n: 0, st: {}, shown: 0 }; return e.wsAlert; }
   function sv() { try { if (typeof c2QSync === 'function') c2QSync(); } catch (e) {} try { save(); } catch (e2) {} }
   function room() { try { return c2Room(); } catch (e) { return null; } }
   function inRoom() { return room() === KEY; }
-  function busy() { return !!(W.dgFight || W.dlg || W.busy || W.cut || W.fading || W.paused || W.ambOn || W.opnOn); }
-  function down(k) { return !!S().f[k]; }
-  function gone(p) { return down(p.k) || (p.scout && ST().rode); }
-  function allDone() { return POSTS.every(gone); }
-  function nDown() { return POSTS.filter(gone).length; }
-  function questOn() { try { return S2.qOn() && (S2.stg() === 'wst'); } catch (e) { return false; } }
+  function busy() { return !!(W.dgFight || W.dlg || W.busy || W.cut || W.fading || W.paused || W.ambOn || W.opnOn || SEQ); }
   function haN() { try { return Math.max(1, Math.min(3, root.FFF_HA && root.FFF_HA.n ? root.FFF_HA.n() : 1)); } catch (e) { return 1; } }
-  function lines(L) { try { return typeof pathLines === 'function' ? pathLines(L) : (L.balanced || L); } catch (e) { return L.balanced || L; } }
   function talk(L, done) { W.dlg = true; scene(null, L, function () { W.dlg = false; if (done) done(); }); }
   function lockIn(on1) { if (on1) { W.cut = true; W.path = []; if (W.ryo) W.ryo.v = 0; try { stickEnd(); } catch (e) {} } else W.cut = false; }
   function evw(k) { try { ev('world:ws:' + k); } catch (e) {} }
   function snd(k, gn) { try { AU.play(k, { gain: gn || 0.5 }); } catch (e) {} }
+  function later(ms, fn) { return setTimeout(function () { try { fn(); } catch (e) { evw('err:later:' + (e && e.message)); } }, ms); }
+  var SEQ = 0; /* a transition / finale sequence owns the screen */
+  /* ---------------- the posted men: read from the route's groups + the Alert extras ---------------- */
+  function alertN() { return AL().n | 0; }
+  function alertExtra() { var A = AL(); return Math.max(0, (A.n | 0) - (A.st[route().id + ':' + KEY] ? 1 : 0)); }
+  function posted() { var s = ST(), rt = route(), D = rt.defenders;
+    if (!s.posted) { var n = haN(), L = [], spare = [];
+      D.groups.forEach(function (g) { var c = (g.count && (g.count[n] != null ? g.count[n] : g.count[1])) | 0, st = g.stations.filter(function (id) { return STREET.stations[id] && !STREET.stations[id].extra; });
+        st.slice(0, c).forEach(function (id) { L.push(id); }); g.stations.filter(function (id) { return L.indexOf(id) < 0; }).forEach(function (id) { spare.push(id); }); });
+      var ex = alertExtra(); for (var i = 0; i < ex && spare.length; i++) { var pick = spare.filter(function (id) { return STREET.stations[id].extra; })[0] || spare[0]; spare.splice(spare.indexOf(pick), 1); L.push(pick); }
+      s.posted = L; s.extra = Math.min(ex, L.length); sv(); }
+    return s.posted.map(function (id) { var g = D.groups.filter(function (q) { return q.stations.indexOf(id) >= 0; })[0] || D.groups[0], P = STREET.stations[id];
+      return Object.assign({}, P, { k: rt.pre + id, sid: id, z: g.z, sprite: g.sprite || D.sprite, scout: !!(g.scout === id), grp: g }); }); }
+  WS.posted = function () { return posted().map(function (p) { return p.sid + ':' + p.sprite + ':z' + p.z; }); };
+  function down(k) { return !!S().f[k]; }
+  function gone(p) { return down(p.k) || (p.scout && ST().rode); }
+  function allDone() { return posted().every(gone); }
+  function nDown() { return posted().filter(gone).length; }
+  function questOn() { return !!route().quest.active(); }
   WS.state = function () { return JSON.parse(JSON.stringify(ST())); };
   WS.clean = function () { var s = ST(); return !!(s.st === 'done' && !s.rode); };
   WS.unseen = function () { var s = ST(); return !!(s.st === 'done' && !s.seen); };
   WS.did = function () { return ST().st === 'done'; };
-  /* THE QUAY HOOK (Erik t1421u): later quay street takeovers start one man short when the scout never warned them. Not built yet: a quay map
-     reads FFF_WST.quayFewer() (0 or 1) and posts that many fewer Riders. */
+  /* THE QUAY HOOK (Erik t1421u): the quay street map reads FFF_WST.quayFewer() (0 or 1) and posts that many fewer men. */
   WS.quayFewer = function () { return WS.clean() ? 1 : 0; };
+  /* MASA'S ALERT HOOKS (Erik t1426u): alert() = notches; a street map posts +alert() men (minus its own notch); the depot's starting Heat = depotHeat0(). */
+  WS.alert = alertN; WS.extraMen = alertExtra; WS.depotHeat0 = alertN;
   /*@ART@*/
+  /*@BT@*/
   /* ---------------- the room ---------------- */
   var BLOCK = [
-    [0, 0, 600, 205],                                   /* canal + railing */
-    [0, 335, 140, 770], [0, 840, 140, 1205], [0, 1275, 140, 1820], [0, 770, 100, 840], [0, 1205, 100, 1275], /* west row (+ the two pockets) */
-    [460, 335, 600, 640], [460, 900, 600, 1820], [586, 640, 600, 900],      /* east row, the yard fence */
-    [196, 356, 268, 446], [375, 1588, 433, 1632], [306, 846, 354, 870],    /* van, cart, the lookout's crate */
-    [400, 274, 486, 302], [505, 748, 560, 782], [536, 634, 578, 690], [500, 840, 588, 872], [556, 718, 580, 754], /* the scout's bike, R4's bike, yard crates, pallets, drum */
-    [158, 974, 216, 1014]                               /* the crate stack */
+    [0, 0, 600, 205],
+    [0, 335, 140, 770], [0, 840, 140, 1205], [0, 1275, 140, 1820], [0, 770, 100, 840], [0, 1205, 100, 1275],
+    [460, 335, 600, 640], [460, 900, 600, 1820], [586, 640, 600, 900],
+    [196, 356, 268, 446], [375, 1588, 433, 1632], [306, 846, 354, 870],
+    [400, 274, 486, 302], [505, 748, 560, 782], [536, 634, 578, 690], [500, 840, 588, 872], [556, 718, 580, 754],
+    [158, 974, 216, 1014]
   ];
   function roomDef() {
     C2R[KEY] = RID;
-    INT[RID] = { id: RID, n: 'Wagashi Row', w: RW, h: RH, src: 'world/ws_row.paint', tiles: 1, cell: 15, dg: 'c2', c2: KEY, deep: 1, mus: 'c2night', ws: 1,
+    INT[RID] = { id: RID, n: STREET.name, w: RW, h: RH, src: 'world/ws_row.paint', tiles: 1, cell: 15, dg: 'c2', c2: KEY, deep: 1, mus: 'c2night', ws: 1,
       open: [[0, 205, 600, 1820]], 'in': [ENTRY[0], ENTRY[1], 3], back: [ENTRY[0], ENTRY[1], 3], block: BLOCK.slice(),
       spots: [{ id: 'exit', r: [230, 1796, 370, 1820], at: [300, 1806], face: 0 }] };
     INT[RID].base = INT[RID].block;
-    try { if (typeof SWC === 'object' && typeof BUILD !== 'undefined') { var stub = document.createElement('canvas'); stub.width = stub.height = 1; stub.complete = true; stub.naturalWidth = RW; stub.naturalHeight = RH; SWC[INT[RID].src + '?v=' + BUILD] = stub; } } catch (eS) {} /* no fetch for the painted room */ if (typeof TAGS_IN !== 'undefined') TAGS_IN[RID] = {};
+    try { if (typeof SWC === 'object' && typeof BUILD !== 'undefined') { var stub = document.createElement('canvas'); stub.width = stub.height = 1; stub.complete = true; stub.naturalWidth = RW; stub.naturalHeight = RH; SWC[INT[RID].src + '?v=' + BUILD] = stub; } } catch (eS) {} if (typeof TAGS_IN !== 'undefined') TAGS_IN[RID] = {};
     try { if (C2W && C2W.doors) C2W.doors.ws_row = GATE; } catch (e) {}
-    try { INT.c2_town.spots.push({ id: 'ws_gate', r: GATE.r, at: GATE.at, face: 3, lab: 'Wagashi Row' }); } catch (e2) {}
+    try { INT.c2_town.spots.push({ id: 'ws_gate', r: GATE.r, at: GATE.at, face: 3, lab: STREET.name }); } catch (e2) {}
   }
   roomDef();
   /* ---------------- the art layers ---------------- */
-  var CV = null, CVR = null, LAY = null;
+  var CV = null;
   function paintRoom() {
     var m = document.getElementById('wimap') || document.getElementById('world'); if (!m || !inRoom()) return;
-    var red = WS.did(); var want = red ? 'red' : 'night';
-    if (!CV || CV._k !== want) { CV = paintStreet(red); CV._k = want; }
+    var red = WS.did(), want = red ? 'red:' + route().id : 'night';
+    if (!CV || CV._k !== want) { CV = paintStreet(red ? route().attacker.banner : null); CV._k = want; }
     CV.id = 'wsRoom'; CV.style.cssText = 'position:absolute;left:0;top:0;width:' + RW + 'px;height:' + RH + 'px;pointer-events:none;z-index:0';
     if (CV.parentNode !== m) m.insertBefore(CV, m.firstChild); m.style.backgroundImage = 'none';
   }
-  WS.paint = function (red) { return paintStreet(!!red); };
+  WS.paint = function (red) { return paintStreet(red ? route().attacker.banner : null); };
   function css() { if (document.getElementById('wscss')) return; var st = document.createElement('style'); st.id = 'wscss'; st.textContent = [
     '.wsp.wsfoe,.wsp.dgfoe.wsfoe{filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}',
+    '.wsp.hid.wshid{opacity:.95;filter:brightness(.92) drop-shadow(0 0 1.5px rgba(150,235,255,.95)) drop-shadow(0 0 6px rgba(110,210,255,.75))}',
+    '#wsEye{position:absolute;z-index:3000;pointer-events:none;width:30px;height:20px;margin-left:-15px;border-radius:10px;background:rgba(16,30,44,.86);border:1.5px solid rgba(150,235,255,.9);box-shadow:0 0 8px rgba(110,210,255,.6);display:none}',
+    '#wsEye.on{display:block}#wsEye svg{position:absolute;left:4px;top:2px}',
     '.wscone{position:absolute;pointer-events:none;z-index:60;transform-origin:50% 50%;border-radius:50%;}',
     '.wscone>i{position:absolute;inset:0;border-radius:50%;-webkit-mask-image:radial-gradient(closest-side,#000 0%,#000 62%,transparent 100%);mask-image:radial-gradient(closest-side,#000 0%,#000 62%,transparent 100%)}',
     '.wscone>i.e{background:conic-gradient(from calc(90deg - var(--a)),rgba(var(--c),.20) 0deg,rgba(var(--c),.20) calc(var(--a) * 2),transparent 0)}',
     '.wscone>i.k{inset:20%;background:conic-gradient(from calc(90deg - var(--a) * .7),rgba(var(--c),.30) 0deg,rgba(var(--c),.30) calc(var(--a) * 1.4),transparent 0)}',
     '.wscone{--c:255,226,140}.wscone.q{--c:255,150,60}.wscone.x{--c:255,60,60}.wscone.off{display:none}',
-    '.wspool{position:absolute;pointer-events:none;z-index:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,140,.42),rgba(255,214,140,.18) 60%,rgba(255,214,140,0));mix-blend-mode:screen;transition:opacity .25s}',
-    '.wspool.off{opacity:0}',
     '.wssteam{position:absolute;pointer-events:none;z-index:2400;width:60px;height:90px;margin-left:-30px;margin-top:-86px;opacity:0;transition:opacity .4s}',
     '.wssteam.on{opacity:1}.wssteam>i{position:absolute;bottom:0;left:50%;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:radial-gradient(closest-side,rgba(230,232,240,.75),rgba(230,232,240,0));animation:wsSt 1.6s ease-out infinite}',
     '.wssteam>i:nth-child(2){animation-delay:.5s;margin-left:-8px}.wssteam>i:nth-child(3){animation-delay:1s;margin-left:-24px}',
     '@keyframes wsSt{0%{transform:translateY(0) scale(.5);opacity:.9}100%{transform:translateY(-70px) scale(1.6);opacity:0}}',
     '.wsring{position:absolute;pointer-events:none;z-index:59;border-radius:50%;border:2px dashed rgba(255,220,150,.55);opacity:0;transition:opacity .2s}.wsring.on{opacity:1}.wsring.hot{border-color:rgba(255,90,70,.85)}',
-    '.wsbike{position:absolute;pointer-events:none}.wsbike svg{animation:wsIdle .09s steps(2) infinite}@keyframes wsIdle{50%{transform:translateY(-.6px)}}',
-    '.wsbike.go svg{animation:none}',
-    '#wsHud{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 112px);transform:translateX(-50%);z-index:420;pointer-events:none;font:800 12px/1 system-ui,sans-serif;color:#f4ead2;background:rgba(20,16,26,.78);border:1.5px solid rgba(255,214,140,.55);border-radius:14px;padding:6px 11px;letter-spacing:.04em;white-space:nowrap}',
-    '#wsHud b{color:#ffd27a}#wsHud .sp{color:#ff6a5a}#wsHud .un{color:#7ee08a}',
+    '.wsbike{position:absolute;pointer-events:none}.wsbike svg{animation:wsIdle .09s steps(2) infinite}@keyframes wsIdle{50%{transform:translateY(-.6px)}}.wsbike.go svg{animation:none}',
+    /* the stealth banner (just UNSEEN / SPOTTED + the carried throwable), below the letterbox */
+    '#wsHud{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 112px);transform:translateX(-50%);z-index:420;pointer-events:none;font:800 12px/1 system-ui,sans-serif;color:#f4ead2;background:rgba(20,16,26,.78);border:1.5px solid rgba(255,214,140,.55);border-radius:14px;padding:6px 11px;letter-spacing:.06em;white-space:nowrap;display:flex;align-items:center;gap:7px}',
+    '#wsHud .sp{color:#ff6a5a}#wsHud .un{color:#7ee08a}#wsHud .cy{display:inline-flex;width:20px;height:16px;align-items:center;justify-content:center;border-left:1px solid rgba(255,214,140,.4);padding-left:6px}',
     '#wsWh{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);z-index:420;font:800 12px/1.1 system-ui,sans-serif;color:#1a1420;background:#ffd27a;border:2px solid #17141a;border-radius:16px;padding:8px 11px;box-shadow:0 3px 0 #17141a}',
     '#wsWh[disabled]{opacity:.45;filter:grayscale(1)}',
-    '.wsrise{position:absolute;pointer-events:none;z-index:95;inset:0;opacity:0;transition:opacity 1.2s}.wsrise.on{opacity:1}'
+    /* cinematic letterbox: the sneaking cue (stays while the street is open; under the game HUD so nothing is covered) */
+    '.wslb{position:absolute;left:0;right:0;height:24px;background:#050407;z-index:410;pointer-events:none;transition:transform .45s cubic-bezier(.3,0,.2,1)}',
+    '.wslb.t{top:0;transform:translateY(-100%)}.wslb.b{bottom:0;transform:translateY(100%)}.wslb.on{transform:none}',
+    /* title card + takeover stamp */
+    '#wsCard{position:absolute;left:0;right:0;top:38%;z-index:3200;pointer-events:none;text-align:center;color:#f4ead2;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .6s}',
+    '#wsCard.on{opacity:1;transform:none}#wsCard b{display:block;font:900 34px/1.05 "Noto Serif CJK JP","Hiragino Mincho ProN",serif;letter-spacing:.04em;text-shadow:0 2px 0 #17141a,0 0 18px rgba(0,0,0,.7)}',
+    '#wsCard i{display:inline-block;margin-top:8px;font:700 12px/1 system-ui,sans-serif;font-style:normal;letter-spacing:.32em;text-transform:uppercase;color:#ffd27a;padding:5px 12px;border-top:1px solid rgba(255,210,122,.6);border-bottom:1px solid rgba(255,210,122,.6);background:rgba(10,8,14,.55)}',
+    '#wsStamp{position:absolute;left:50%;top:40%;z-index:3200;pointer-events:none;transform:translate(-50%,-50%) rotate(-7deg) scale(1.9);opacity:0;transition:transform .28s cubic-bezier(.2,1.6,.4,1),opacity .2s;text-align:center;padding:10px 18px;border:4px solid var(--c);border-radius:10px;color:var(--c);background:rgba(255,248,240,.9);box-shadow:0 0 0 2px rgba(255,248,240,.9),0 6px 18px rgba(0,0,0,.45)}',
+    '#wsStamp.on{opacity:1;transform:translate(-50%,-50%) rotate(-7deg) scale(1)}#wsStamp b{display:block;font:900 22px/1.1 "Noto Serif CJK JP",serif}#wsStamp i{display:block;font:800 13px/1.2 system-ui,sans-serif;font-style:normal;letter-spacing:.12em;text-transform:uppercase}',
+    /* the takeover wave: banner unfurl, the sequenced overlays, the wash */
+    '.wsban{position:absolute;z-index:2600;pointer-events:none;transform-origin:50% 0;transform:scaleY(0);transition:transform .38s cubic-bezier(.2,1.5,.4,1)}.wsban.on{transform:scaleY(1)}',
+    '.wswv{position:absolute;pointer-events:none;z-index:2;opacity:0;transform:scale(.4);transition:opacity .18s,transform .3s cubic-bezier(.2,1.6,.4,1)}.wswv.on{opacity:1;transform:none}',
+    '.wswash{position:absolute;pointer-events:none;z-index:3;border-radius:50%;transform:scale(0);opacity:.9;transition:transform 1.7s cubic-bezier(.2,.6,.3,1),opacity 1.7s ease-in;mix-blend-mode:soft-light}.wswash.on{transform:scale(1);opacity:0}',
+    '.wsrise{position:absolute;pointer-events:none;z-index:1;inset:0;opacity:0;transition:opacity .9s}.wsrise.on{opacity:1}',
+    '.wspeek{transition:transform .35s ease-out}',
+    '.wsfly{position:absolute;z-index:2700;pointer-events:none;width:18px;height:18px;margin:-9px 0 0 -9px}',
+    '.wspop{animation:wsPop .4s cubic-bezier(.2,1.6,.4,1)}@keyframes wsPop{0%{margin-top:30px;opacity:0;clip-path:inset(0 0 100% 0)}100%{margin-top:0;opacity:1;clip-path:inset(0 0 0 0)}}',
+    /* Masa's Alert (town map only): slim vertical bar on the right edge, the base-bar look (#ckheat) */
+    '#wsAlert{position:absolute;right:6px;top:calc(env(safe-area-inset-top,0px) + 210px);z-index:12;width:26px;padding:7px 0 6px;border-radius:12px;background:rgba(8,16,32,.82);box-shadow:inset 0 0 0 1px rgba(231,180,198,.35);pointer-events:none;display:none;flex-direction:column;align-items:center;gap:5px}',
+    '#wsAlert.on{display:flex}#wsAlert b{writing-mode:vertical-rl;transform:rotate(180deg);font:800 9px/1 system-ui,sans-serif;letter-spacing:.14em;color:#e7b4c6;text-transform:uppercase}',
+    '#wsAlert .bar{width:8px;height:118px;border-radius:8px;background:#1a3054;overflow:hidden;display:flex;flex-direction:column-reverse;gap:2px;padding:2px 0}',
+    '#wsAlert .bar i{display:block;flex:1;margin:0 1px;border-radius:3px;background:transparent;transition:background .5s}#wsAlert .bar i.f{background:linear-gradient(0deg,#1f8f86,#e7b4c6)}#wsAlert .bar i.new{animation:wsAl 1s ease-out 2}',
+    '@keyframes wsAl{50%{background:#fff;box-shadow:0 0 8px #fff}}#wsAlert .n{font:800 10px/1 system-ui,sans-serif;color:#f4efe4}'
   ].join('\n'); document.head.appendChild(st); }
+  /* ---------------- scale: every character at the town-map size ---------------- */
+  function resize(s, k) { if (!s || !s.el) return s; s.k = k; s.el.style.width = (SPW * k) + 'px'; s.el.style.height = (SPH * k) + 'px'; try { place(s, 0); } catch (e) {} return s; }
+  function npc(id, x, y, fa) { var s = c2Npc(id, x, y, fa); resize(s, CFG.chK); s.el.classList.add('wsnpc'); return s; }
+  function has(id) { return !!(typeof IMG !== 'undefined' && (IMG[id + '_map'] || IMG[id + '_idle'])); }
+  var K0 = null;
+  function partyScale(on) { [W.ryo, W.aoi].forEach(function (s, i) { if (!s || !s.el) return; if (on) { if (!K0) K0 = {}; if (K0[i] == null) K0[i] = s.k || 1; resize(s, CFG.chK); } else if (K0 && K0[i] != null) { resize(s, K0[i]); } }); if (!on) K0 = null; }
   /* ---------------- the men ---------------- */
-  var MEN = WS.MEN = [], FLIP = null, KEEP = null, POOL3 = null, STEAM = null, BIKE = null, HUD = null, WH = null, LOOK = {};
+  var MEN = WS.MEN = [], BIKE = null, HUD = null, WH = null, STEAM = null, KEEP = null, LB = null;
   function sheetOk(k) { return !!(typeof IMG !== 'undefined' && IMG[k]); }
   function bw(s, fa) { try { return bwDir(s, fa); } catch (e) { return 0; } }
   function rowF(fa) { try { return rowOf(fa); } catch (e) { return 0; } }
-  function idle(f, fa) { var s = f.s; f.pz = 'idle'; if (sheetOk('c2_boso_idle')) celLoop(s, 'c2_boso_idle', bw(s, fa), { ms: 300 }); else { try { celLoopOff(s); } catch (e) {} waddle(s, 0, fa); } }
-  function pose(f) { var s = f.s, p = f.p, fa = f.fa; if (f.sc) return;
-    if (p.pose === 'smoke' && Math.abs(angD(fa, Math.PI / 2)) < 0.5 && sheetOk('c2x_act_boso')) { if (f.pz !== 'smoke') { celLoop(s, 'c2x_act_boso', 0, { ms: 420, frames: [0, 0, 1, 2, 3, 3, 3, 2, 1, 0, 0, 0], restart: 1 }); f.pz = 'smoke'; } return; }
-    if (p.pose === 'kneel' && Math.abs(angD(fa, 0)) < 0.4 && sheetOk('c2_boso_kn')) { if (f.pz !== 'kneel') { celLoop(s, 'c2_boso_kn', rowF(fa), { ms: 320, frames: [0, 1, 2, 3, 2, 1], restart: 1 }); f.pz = 'kneel'; } return; }
-    if (p.pose === 'shove' && f.shv && sheetOk('c2x_act_boso')) { if (f.pz !== 'shove') { celLoop(s, 'c2x_act_boso', 1, { ms: 170, frames: [0, 1, 2, 2, 1, 0, 0, 0, 0], restart: 1 }); f.pz = 'shove'; } return; }
+  function idle(f, fa) { var s = f.s, sh = f.id + '_idle'; f.pz = 'idle'; if (sheetOk(sh)) celLoop(s, sh, bw(s, fa), { ms: 300 }); else { try { celLoopOff(s); } catch (e) {} waddle(s, 0, fa); } }
+  function pose(f) { var s = f.s, p = f.p, fa = f.fa, act = 'c2x_act_' + f.id.replace(/^c2_/, ''); if (f.sc) return;
+    if (p.pose === 'smoke' && Math.abs(angD(fa, Math.PI / 2)) < 0.5 && sheetOk(act)) { if (f.pz !== 'smoke') { celLoop(s, act, 0, { ms: 420, frames: [0, 0, 1, 2, 3, 3, 3, 2, 1, 0, 0, 0], restart: 1 }); f.pz = 'smoke'; } return; }
+    if (p.pose === 'kneel' && Math.abs(angD(fa, 0)) < 0.4 && sheetOk(f.id + '_kn')) { if (f.pz !== 'kneel') { celLoop(s, f.id + '_kn', rowF(fa), { ms: 320, frames: [0, 1, 2, 3, 2, 1], restart: 1 }); f.pz = 'kneel'; } return; }
+    if (p.pose === 'shove' && f.shv && sheetOk(act)) { if (f.pz !== 'shove') { celLoop(s, act, 1, { ms: 170, frames: [0, 1, 2, 2, 1, 0, 0, 0, 0], restart: 1 }); f.pz = 'shove'; } return; }
     var r = bw(s, fa); if (f.pz !== 'idle' || f.pr !== r) { idle(f, fa); f.pr = r; } }
   function mkMan(p) {
-    var id = 'c2_boso', s = intSprite(id + '_map', SPH * ((typeof C2K !== 'undefined' && C2K[id]) || 1.2), 'dgfoe'); s.el.classList.add('foe', 'actor', 'wsfoe'); s.el.dataset.ws = p.k;
+    var id = p.sprite, s = intSprite(id + '_map', SPH * CFG.chK, 'dgfoe'); s.el.classList.add('foe', 'actor', 'wsfoe'); s.el.dataset.ws = p.k;
     s.x = p.x; s.y = p.y; place(s, 0); waddle(s, 0, p.fa);
     var f = { key: p.k, id: id, s: s, hx: p.x, hy: p.y, tx: null, ty: null, wait: 0, st: 'post', stun: 0, fa: p.fa, crew: 'ws_z' + p.z, ws: p, p: p, lv: null, t: Math.random() * 6 };
     var c = document.createElement('div'); c.className = 'wscone'; c.innerHTML = '<i class="e"></i><i class="k"></i>'; layer.appendChild(c); f.cone = c; W.ints.push({ el: c });
     var rg = document.createElement('div'); rg.className = 'wsring'; layer.appendChild(rg); f.ring = rg; W.ints.push({ el: rg });
     f.R0 = -1; coneSize(f); W.dgF.push(f); MEN.push(f); pose(f); return f;
   }
-  function rngOf(f) { var r = f.p.rng; if (f.p.k === 'ws_r3' && ST().lampOff) r *= CFG.darkK; return r; }
+  function rngOf(f) { return f.p.rng; }
+  function eyeY(f) { return f.s.y - 8; } /* the cone's origin: the man's feet line (top-down read), same at the town scale */
   function coneSize(f) { var R = rngOf(f), A = f.p.ang; if (f.R0 === R) return; f.R0 = R; var c = f.cone; c.style.width = c.style.height = (2 * R) + 'px'; c.style.setProperty('--a', A + 'deg');
     var hr = CFG.hearR; f.ring.style.width = f.ring.style.height = (2 * hr) + 'px'; }
-  function coneDraw(f) { var c = f.cone, R = f.R0, x = f.s.x, y = f.s.y - 8, tf = 'translate3d(' + (x - R).toFixed(1) + 'px,' + (y - R).toFixed(1) + 'px,0) rotate(' + (f.fa * 57.2958).toFixed(1) + 'deg)';
+  function coneDraw(f) { var c = f.cone, R = f.R0, x = f.s.x, y = eyeY(f), tf = 'translate3d(' + (x - R).toFixed(1) + 'px,' + (y - R).toFixed(1) + 'px,0) rotate(' + (f.fa * 57.2958).toFixed(1) + 'deg)';
     if (c._tf !== tf) { c._tf = tf; c.style.transform = tf; } var cl = 'wscone' + (f.wsX ? ' x' : f.wsQ > 0 || f.hrLock > 0 ? ' q' : '') + (f.off ? ' off' : ''); if (c.className !== cl) c.className = cl;
-    var hr = CFG.hearR, rt = 'translate3d(' + (f.s.x - hr).toFixed(0) + 'px,' + (f.s.y - 8 - hr).toFixed(0) + 'px,0)'; if (f.ring._tf !== rt) { f.ring._tf = rt; f.ring.style.transform = rt; } }
-  function bikeSvg(rider) {
+    var hr = CFG.hearR, rt = 'translate3d(' + (f.s.x - hr).toFixed(0) + 'px,' + (eyeY(f) - hr).toFixed(0) + 'px,0)'; if (f.ring._tf !== rt) { f.ring._tf = rt; f.ring.style.transform = rt; } }
+  function bikeSvg(rider, col) { col = col || ['#b8323a', '#e07a2c', '#a8521c'];
     var o = '#17141a', W2 = 'stroke="' + o + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
     var b = '<circle cx="16" cy="60" r="11" fill="#26262e" ' + W2 + '/><circle cx="80" cy="60" r="11" fill="#26262e" ' + W2 + '/><circle cx="16" cy="60" r="3.8" fill="#9aa0aa"/><circle cx="80" cy="60" r="3.8" fill="#9aa0aa"/>' +
       '<path d="M16 60 L34 50 M70 46 L80 60" fill="none" stroke="#3a3842" stroke-width="4" stroke-linecap="round"/><rect x="32" y="46" width="22" height="12" rx="3" fill="#4a4452" ' + W2 + '/><path d="M10 56 L30 56" stroke="#c9c9d2" stroke-width="4" stroke-linecap="round"/>' +
-      '<path d="M28 46 L36 34 L58 33 L66 44 L52 50 L32 50 Z" fill="#b8323a" ' + W2 + '/><rect x="18" y="33" width="20" height="6" rx="2" fill="#1a1422"/><path d="M66 44 L74 26 L82 25" fill="none" stroke="' + o + '" stroke-width="3" stroke-linecap="round"/><ellipse cx="79" cy="33" rx="3.4" ry="3" fill="#fff4b0" ' + W2 + '/>';
-    var m = rider ? '<path d="M30 34 L46 38 L42 52" fill="none" stroke="#a8521c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 35 Q29 20 44 13 L50 18 Q38 24 36 36 Z" fill="#e07a2c" ' + W2 + '/>' +
-      '<path d="M30 35 L50 39 L46 53" fill="none" stroke="' + o + '" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 35 L50 39 L46 53" fill="none" stroke="#e07a2c" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<path d="M46 16 L60 22 L73 26" fill="none" stroke="' + o + '" stroke-width="7" stroke-linecap="round"/><path d="M46 16 L60 22 L73 26" fill="none" stroke="#e07a2c" stroke-width="4.2" stroke-linecap="round"/><circle cx="50" cy="8" r="6" fill="#e8b48a" ' + W2 + '/><path d="M44 7 Q45 0 51 0 Q57 1 57 6 Z" fill="#1a1422"/>' : '';
-    /* engine smoke at the pipe while it idles */
+      '<path d="M28 46 L36 34 L58 33 L66 44 L52 50 L32 50 Z" fill="' + col[0] + '" ' + W2 + '/><rect x="18" y="33" width="20" height="6" rx="2" fill="#1a1422"/><path d="M66 44 L74 26 L82 25" fill="none" stroke="' + o + '" stroke-width="3" stroke-linecap="round"/><ellipse cx="79" cy="33" rx="3.4" ry="3" fill="#fff4b0" ' + W2 + '/>';
+    var m = rider ? '<path d="M30 34 L46 38 L42 52" fill="none" stroke="' + col[2] + '" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 35 Q29 20 44 13 L50 18 Q38 24 36 36 Z" fill="' + col[1] + '" ' + W2 + '/>' +
+      '<path d="M30 35 L50 39 L46 53" fill="none" stroke="' + o + '" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 35 L50 39 L46 53" fill="none" stroke="' + col[1] + '" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M46 16 L60 22 L73 26" fill="none" stroke="' + o + '" stroke-width="7" stroke-linecap="round"/><path d="M46 16 L60 22 L73 26" fill="none" stroke="' + col[1] + '" stroke-width="4.2" stroke-linecap="round"/><circle cx="50" cy="8" r="6" fill="#e8b48a" ' + W2 + '/><path d="M44 7 Q45 0 51 0 Q57 1 57 6 Z" fill="#1a1422"/>' : '';
     var sm = rider ? '' : '<circle cx="6" cy="54" r="4" fill="rgba(220,220,230,.5)"><animate attributeName="r" values="2;6;2" dur="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0;.7" dur="1.2s" repeatCount="indefinite"/></circle>';
     return '<svg viewBox="0 -4 96 76" width="96" height="76" style="position:absolute;left:0;bottom:0;overflow:visible">' + b + m + sm + '</svg>'; }
+  var BK = 0.8; /* the code-painted bike at the town scale */
   function mkBike(x, y, rider) { var e = document.createElement('div'); e.className = 'wsbike'; e.innerHTML = bikeSvg(rider); e.style.width = '96px'; e.style.height = '76px'; layer.appendChild(e); var o = { el: e, x: x, y: y };
-    o.place = function () { e.style.transform = 'translate3d(' + (o.x - 48).toFixed(1) + 'px,' + (o.y - 72).toFixed(1) + 'px,0)'; e.style.zIndex = 100 + Math.round(o.y); }; o.place(); W.ints.push(o); return o; }
+    o.place = function () { e.style.transform = 'translate3d(' + (o.x - 48 * BK).toFixed(1) + 'px,' + (o.y - 72 * BK).toFixed(1) + 'px,0) scale(' + BK + ')'; e.style.transformOrigin = '0 0'; e.style.zIndex = 100 + Math.round(o.y); }; o.place(); W.ints.push(o); return o; }
+  /* ---------------- HUD: the stealth banner + the carried throwable + the whistle ---------------- */
+  var ICON = {
+    bottle: '<svg width="14" height="16" viewBox="0 0 14 16"><path d="M5 1h4v3l2 3v8H3V7l2-3z" fill="#6fbf8a" stroke="#17141a" stroke-width="1.4" stroke-linejoin="round"/><rect x="4.5" y="8" width="5" height="3" fill="#f4ead2"/></svg>',
+    can: '<svg width="14" height="16" viewBox="0 0 14 16"><rect x="2.5" y="2" width="9" height="12" rx="2" fill="#c8323a" stroke="#17141a" stroke-width="1.4"/><rect x="2.5" y="6" width="9" height="3" fill="#f4ead2"/></svg>',
+    tile: '<svg width="16" height="14" viewBox="0 0 16 14"><path d="M1 10 Q8 1 15 10 L13 13 Q8 6 3 13 Z" fill="#5a6270" stroke="#17141a" stroke-width="1.4" stroke-linejoin="round"/></svg>'
+  };
   function hud() { if (!inRoom()) return; if (!HUD) { HUD = document.createElement('div'); HUD.id = 'wsHud'; $('#world').appendChild(HUD); W.ints.push({ el: HUD }); }
-    var s = ST(), h = 'WAGASHI ROW \u00b7 <b>' + nDown() + '</b>/8 Riders \u00b7 ' + (s.seen ? '<span class="sp">SPOTTED</span>' : '<span class="un">UNSEEN</span>') + (s.rode ? ' \u00b7 scout gone' : '');
+    var s = ST(), h = (s.seen ? '<span class="sp">SPOTTED</span>' : '<span class="un">UNSEEN</span>') + (CARRY ? '<span class="cy">' + ICON[CARRY.kind] + '</span>' : '');
     if (HUD._h !== h) { HUD._h = h; HUD.innerHTML = h; }
-    if (!WH) { WH = document.createElement('button'); WH.id = 'wsWh'; WH.textContent = '\u266a Flip\u2019s whistle'; WH.addEventListener('click', function (e) { e.stopPropagation(); whistle(); }); WH.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); $('#world').appendChild(WH); W.ints.push({ el: WH }); }
-    var dis = !!(s.wh || s.st === 'done'); if (WH.disabled !== dis) WH.disabled = dis; }
-  var POPPED = null;
+    if (!WH) { WH = document.createElement('button'); WH.id = 'wsWh'; WH.addEventListener('click', function (e) { e.stopPropagation(); whistle(); }); WH.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); $('#world').appendChild(WH); W.ints.push({ el: WH }); }
+    var nm = charName(route().attacker.whistleChar), lab = '\u266a ' + nm + '\u2019s whistle'; if (WH.textContent !== lab) WH.textContent = lab;
+    var dis = !!(s.wh || s.st === 'done' || SEQ); if (WH.disabled !== dis) WH.disabled = dis; }
+  function charName(id) { try { var C = root.ENGINE && ENGINE.chars ? ENGINE.chars() : null; if (C && C[id] && C[id].n) return String(C[id].n).split(' ')[0]; } catch (e) {} return ({ n13flip: 'Flip', c2_hustler: 'Hustler' })[id] || 'Ally'; }
+  function letterbox(on) { var w = $('#world'); if (!w) return; if (!LB || !LB[0].isConnected) { LB = ['t', 'b'].map(function (k) { var d = document.createElement('div'); d.className = 'wslb ' + k; w.appendChild(d); return d; }); }
+    void LB[0].offsetWidth; LB.forEach(function (d) { d.classList.toggle('on', !!on); }); }
+  WS.letterbox = function () { return !!(LB && LB[0].isConnected && LB[0].classList.contains('on')); };
+  /* ---------------- pop the room ---------------- */
+  var POPPED = null, PICK = [];
   function popRoom() { if (POPPED === W.inside && MEN.length && MEN[0].s.el.isConnected) return; POPPED = W.inside;
-    css(); paintRoom(); MEN.length = 0; LOOK = {}; HUD = null; WH = null; var s = ST();
-    if (s.st !== 'done') { POSTS.forEach(function (p) { if (gone(p)) return; mkMan(p); }); }
-    /* the lookout's lamp pool */
-    var L3 = LAMPS[3]; POOL3 = document.createElement('div'); POOL3.className = 'wspool' + (s.lampOff ? ' off' : ''); POOL3.style.cssText = 'left:' + (L3.x - L3.r * 1.25) + 'px;top:' + (L3.y - L3.r * 1.25) + 'px;width:' + (L3.r * 2.5) + 'px;height:' + (L3.r * 2.5) + 'px'; layer.parentNode.insertBefore(POOL3, layer); W.ints.push({ el: POOL3 });
+    css(); paintRoom(); MEN.length = 0; HUD = null; WH = null; PICK = []; var s = ST(), rt = route();
+    partyScale(true);
+    if (s.st !== 'done') posted().forEach(function (p) { if (gone(p)) return; mkMan(p); });
     STEAM = document.createElement('div'); STEAM.className = 'wssteam'; STEAM.innerHTML = '<i></i><i></i><i></i>'; STEAM.style.left = '196px'; STEAM.style.top = '808px'; layer.appendChild(STEAM); W.ints.push({ el: STEAM });
-    var r8 = MEN.filter(function (f) { return f.p.scout; })[0]; BIKE = r8 ? mkBike(444, 300, 0) : null;
-    /* the mochi shopkeeper in his doorway; after the takeover he stands easy */
-    try { KEEP = c2Npc(IMG.npc_clerk_map ? 'npc_clerk' : 'nq_chiyo', 158, 1500, 0); KEEP.el.classList.add('wsnpc'); waddle(KEEP, 0, 0); } catch (eK) { KEEP = null; }
-    /* Flip waits at the entrance (he never bails Ryo out) */
-    try { FLIP = c2Npc('n13flip', 238, 1770, -Math.PI / 2); FLIP.el.classList.add('wsnpc'); waddle(FLIP, 0, -Math.PI / 2); } catch (eF) { FLIP = null; }
-    if (s.st === 'done') { try { [0, 1].forEach(function (i) { var p = c2Npc('c2_punk', i ? 360 : 240, i ? 1040 : 640, i ? Math.PI : 0); waddle(p, 0, i ? Math.PI : 0); }); } catch (eP) {} }
-    hud(); evw('pop:' + MEN.length);
+    var sc = MEN.filter(function (f) { return f.p.scout; })[0]; BIKE = sc && sc.p.bike ? mkBike(sc.p.bike[0], sc.p.bike[1], 0) : null;
+    /* the throwables: one per guard group (route data), gone once picked up this visit */
+    if (s.st !== 'done') rt.defenders.groups.forEach(function (g, i) { var T = g.throwable; if (!T || (s.took || {})[i]) return; PICK.push({ i: i, at: T.at, kind: T.kind, z: g.z }); });
+    try { var K = STREET.keeper, kid = has(K.id) ? K.id : K.alt; KEEP = npc(kid, K.x, K.y, 0); waddle(KEEP, 0, 0); } catch (eK) { KEEP = null; }
+    if (s.st === 'done') { try { var ec = rt.attacker.endCrew || []; ec.slice(0, 2).forEach(function (id, i) { var p = npc(id, i ? 360 : 240, i ? 1040 : 640, i ? Math.PI : 0); waddle(p, 0, i ? Math.PI : 0); }); } catch (eP) {} }
+    hud(); letterbox(s.st !== 'done'); evw('pop:' + MEN.length + ':' + rt.id);
   }
-  WS.men = function () { return MEN.map(function (f) { return { k: f.key, x: Math.round(f.s.x), y: Math.round(f.s.y), fa: +f.fa.toFixed(2), st: f.st, q: +(f.wsQ || 0).toFixed(2), lock: +(f.hrLock || 0).toFixed(2), pz: f.pz, alive: MEN.indexOf(f) >= 0 && (W.dgF || []).indexOf(f) >= 0 }; }); };
+  WS.men = function () { return MEN.map(function (f) { return { k: f.key, id: f.id, x: Math.round(f.s.x), y: Math.round(f.s.y), fa: +f.fa.toFixed(2), st: f.st, q: +(f.wsQ || 0).toFixed(2), lock: +(f.hrLock || 0).toFixed(2), pz: f.pz, lure: f.lure ? f.lure.ph : null, alive: alive(f), h: Math.round(f.s.el.getBoundingClientRect().height) }; }); };
   /* ---------------- sight + hearing ---------------- */
   var OPAQUE = [[196, 356, 268, 446], [375, 1588, 433, 1632], [0, 335, 140, 770], [0, 840, 140, 1205], [0, 1275, 140, 1820], [460, 335, 600, 640], [460, 900, 600, 1820], [158, 974, 216, 1014], [536, 634, 578, 690]];
   function inR(r, x, y) { return x >= r[0] && x < r[2] && y >= r[1] && y < r[3]; }
   function losOk(x0, y0, x1, y1) { var d = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, Math.ceil(d / 14)); for (var i = 1; i < n; i++) { var t = i / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; for (var j = 0; j < OPAQUE.length; j++) if (inR(OPAQUE[j], x, y)) return false; } return true; }
-  function light(x, y) { var best = 0, s = ST(); LAMPS.forEach(function (L) { if (L.id === 'r3' && s.lampOff) return; var d = Math.hypot(x - L.x, y - L.y); if (d < L.r * 0.75) best = 2; else if (d < L.r && best < 1) best = 1; }); return best; }
+  function light(x, y) { var best = 0; LAMPS.forEach(function (L) { var d = Math.hypot(x - L.x, y - L.y); if (d < L.r * 0.75) best = 2; else if (d < L.r && best < 1) best = 1; }); return best; }
   function hidden() { return !!(W.hid && inRoom()); }
-  /* 0 nothing, 1 the cone edge (or a lamp rim) = "?", 2 the cone core / lit = "!" */
-  function sight(f) { var r = W.ryo; if (!r || f.off || f.stun > 0) return 0; var sx = f.s.x, sy = f.s.y - 8, dx = r.x - sx, dy = (r.y - 8) - sy, d = Math.hypot(dx, dy);
+  function sight(f) { var r = W.ryo; if (!r || f.off || f.stun > 0) return 0; var sx = f.s.x, sy = eyeY(f), dx = r.x - sx, dy = (r.y - 8) - sy, d = Math.hypot(dx, dy);
     var lt = light(r.x, r.y), R = rngOf(f) * (lt === 2 ? CFG.litK : lt === 1 ? CFG.rimK : 1), A = f.p.ang * Math.PI / 180; if (d > R) return 0;
-    var da = Math.abs(angD(Math.atan2(dy, dx), f.fa)); if (da > A) return 0; if (hidden() && d > 46) return 0; if (!losOk(sx, sy, r.x, r.y - 8)) return 0;
+    var da = Math.abs(angD(Math.atan2(dy, dx), f.fa)); if (da > A) return 0; if (hidden() && d > CFG.hideSeeR) return 0; if (!losOk(sx, sy, r.x, r.y - 8)) return 0;
     if (lt === 2) return 2; var core = d <= rngOf(f) * CFG.coreR && da <= A * CFG.coreA; if (core) return 2; return 1; }
   WS.sight = function (k) { var f = MEN.filter(function (m) { return m.key === k; })[0]; return f ? sight(f) : -1; };
   function running() { try { return typeof hearRunning === 'function' ? hearRunning() : !!(W.ryo.moving && W.run); } catch (e) { return false; } }
@@ -196,14 +286,13 @@
   function turnTo(f, a, dt, sp) { var da = angD(a, f.fa), mx = (sp || 6) * dt; f.fa += Math.abs(da) <= mx ? da : (da > 0 ? mx : -mx); }
   function toRyo(f) { return Math.atan2(W.ryo.y - f.s.y, W.ryo.x - f.s.x); }
   function dRyo(f) { return Math.hypot(W.ryo.x - f.s.x, W.ryo.y - f.s.y); }
-  /* the routine: where each man looks (and walks) when nothing is wrong */
   function routine(f, dt) { var p = f.p, t = (f.t += dt), s = f.s;
-    if (f.lure) { f.lure.t -= dt; var L = f.lure; if (L.ph === 0) { if (step(f, L.to, 95, dt)) { L.ph = 1; } return Math.atan2(KNOCK.r[1] + 30 - s.y, KNOCK.r[0] + 10 - s.x); }
-      if (L.ph === 1) { if (L.t <= 0) L.ph = 2; return Math.atan2(KNOCK.r[1] + 30 - s.y, KNOCK.r[0] + 10 - s.x); }
+    if (f.lure) { var L = f.lure; if (L.ph === 0) { if (step(f, L.to, 95, dt)) { L.ph = 1; evw('lure:look:' + f.key); } return Math.atan2(L.look[1] - s.y, L.look[0] - s.x); }
+      if (L.ph === 1) { L.t -= dt; if (L.t <= 0) L.ph = 2; return Math.atan2(L.look[1] - s.y, L.look[0] - s.x) + Math.sin(t * 1.6) * 0.6; }
       if (step(f, [p.x, p.y], 80, dt)) { f.lure = null; evw('lure:back:' + f.key); } return Math.atan2(p.y - s.y, p.x - s.x); }
-    if (f.whT > 0) { f.whT -= dt; return Math.PI / 2; }
+    if (f.whT > 0) { f.whT -= dt; return f.whAt ? Math.atan2(f.whAt[1] - s.y, f.whAt[0] - s.x) : -Math.PI / 2; }
     switch (p.pose) {
-      case 'shove': f.shv = (t % 5) < 1.6; return Math.PI;
+      case 'shove': f.shv = (t % 5) < 1.6; return p.fa;
       case 'look': return p.fa + Math.sin(t * 1.05) * 0.38;
       case 'pace': { var P = f.pc || (f.pc = { dir: 1, w: 0 }); if (P.w > 0) { P.w -= dt; return Math.PI / 2; } var tx = P.dir > 0 ? p.pace[1] : p.pace[0]; if (step(f, [tx, p.y], 46, dt)) { P.dir = -P.dir; P.w = 2.6; } return P.dir > 0 ? 0 : Math.PI; }
       case 'chat': return (t % 9) > 7.6 ? 0 : -Math.PI / 2 - 0.25;
@@ -211,15 +300,15 @@
       default: return p.fa; }
   }
   function step(f, to, sp, dt) { var s = f.s, dx = to[0] - s.x, dy = to[1] - s.y, d = Math.hypot(dx, dy); if (d < 2) { s.x = to[0]; s.y = to[1]; f.mv = 0; return true; } var m = Math.min(d, sp * dt); s.x += dx / d * m; s.y += dy / d * m; f.mv = m; return false; }
+  var GRACE = 0;
   function tickMan(f, dt) {
-    var s = f.s, can = !busy() && !W.wsSeen && tagsLive(); f.mv = 0;
+    var s = f.s, can = !busy() && !W.wsSeen && tagsLive() && GRACE <= 0; f.mv = 0;
     if (f.stun > 0) { f.stun -= dt; }
     if (f.hrLock > 0) { f.hrLock -= dt; turnTo(f, toRyo(f), dt, 9); }
     else if (f.wsQ > 0) { turnTo(f, toRyo(f), dt, 5); }
     else { var a = routine(f, dt); turnTo(f, a, dt, f.whT > 0 ? 7 : 3.2); }
     if (can) {
       var d = dRyo(f), sg = sight(f);
-      /* hearing: running = heard at once (he turns, a strike is from the front); close = the encounter starts now (rule 2) */
       if (running() && d < CFG.hearR && !(f.hrLock > 0)) { f.hrLock = CFG.lockT; f.fa = toRyo(f); try { bubbleOn(s, '?'); } catch (e) {} snd('tick', 0.5); evw('heard:run:' + f.key + ':' + Math.round(d)); f.ring.classList.add('hot');
         if (d <= CFG.closeR) { closeFight(f); return; } sg = sight(f); }
       else if (walking() && d < CFG.walkR && !(f.wsQ > 0) && !(f.hrLock > 0)) { f.hT = (f.hT || 0) + dt; if (f.hT >= CFG.walkT) { f.hT = 0; f.wsQ = CFG.walkTurn; f.wq = 'walk'; try { bubbleOn(s, '?'); } catch (e2) {} snd('tick', 0.45); evw('heard:walk:' + f.key); } }
@@ -242,8 +331,8 @@
   function markSeen(why) { var s = ST(); if (!s.seen) { s.seen = 1; s.seenWhy = why; sv(); } hud(); }
   function scoutGo(why) { var r8 = live().filter(function (o) { return o.p.scout; })[0]; if (!r8 || ST().rode) return false; ST().rode = 1; sv(); evw('scout:ride:' + why);
     try { bubbleOn(r8.s, '!'); } catch (e) {} snd('rumble', 0.5);
-    W.dgF = W.dgF.filter(function (o) { return o !== r8; }); r8.off = 1; r8.cone.remove(); r8.ring.remove(); r8.s.el.remove(); if (BIKE) { BIKE.el.remove(); }
-    var b = mkBike(444, 300, 1); b.el.classList.add('go'); var pts = [[520, 288], [640, 286]];
+    W.dgF = W.dgF.filter(function (o) { return o !== r8; }); r8.off = 1; r8.cone.remove(); r8.ring.remove(); r8.s.el.remove(); MEN.splice(MEN.indexOf(r8), 1); if (BIKE) { BIKE.el.remove(); }
+    var b = mkBike(r8.p.bike ? r8.p.bike[0] : r8.s.x, r8.p.bike ? r8.p.bike[1] : r8.s.y, 1); b.el.classList.add('go'); var pts = [[520, 288], [640, 286]];
     var i = 0, t0 = performance.now(); (function leg() { if (!b.el.isConnected) return; var p = pts[i]; if (!p) { b.el.remove(); return; } var sp = 520, now = performance.now(), dtt = Math.min(0.05, (now - t0) / 1000); t0 = now;
       var dx = p[0] - b.x, dy = p[1] - b.y, d = Math.hypot(dx, dy); if (d < 3) { i++; } else { var m = Math.min(d, sp * dtt); b.x += dx / d * m; b.y += dy / d * m; b.place(); } requestAnimationFrame(leg); })(); /* finite: ends off the map edge */
     try { comment([['aoi', 'The scout! He\u2019s riding for the quay.']]); } catch (e2) {} hud(); return true; }
@@ -251,16 +340,15 @@
     ctx.toughHp = ids.map(function (id) { var b = ((CH[id] || {}).hp | 0) || 38; if (ids.length === 3 && typeof GROUP3_HP === 'number' && GROUP3_HP > b) b = GROUP3_HP; return Math.round(b * CFG.opK); }); ctx.c2dmg = (ctx.c2dmg | 0) + CFG.opDmg; ctx.wsOP = 1; }
   function spotted(f, why) { if (W.wsSeen || busy()) return; W.wsSeen = 1; f.wsX = 1; coneDraw(f); evw('spot:' + f.key + ':' + why); markSeen(f.key + ':' + why);
     try { bubbleOn(f.s, '!'); } catch (e) {} snd('cutin', 0.6); W.busy = true; W.path = []; W.ryo.v = 0; try { stickEnd(); } catch (e2) {}
-    var scout = f.p.scout, grp; if (scout) { scoutGo('seen'); var r67 = live().filter(function (o) { return zoneOf(o) === 3 && !o.p.scout; }).sort(function (a, b) { return dRyo(a) - dRyo(b); }); if (!r67.length) { W.busy = false; W.wsSeen = 0; afterFight(); return; } grp = pull(r67[0]); }
+    var scout = f.p.scout, grp; if (scout) { scoutGo('seen'); var r67 = live().filter(function (o) { return zoneOf(o) === zoneOf(f) && !o.p.scout; }).sort(function (a, b) { return dRyo(a) - dRyo(b); }); if (!r67.length) { W.busy = false; W.wsSeen = 0; afterFight(); return; } grp = pull(r67[0]); }
     else { scoutGo('alarm'); grp = pull(f); }
-    var bn = $('#wban'); if (bn) { bn.innerHTML = '<em>SPOTTED!</em><small>' + (scout ? 'The scout guns it for the quay.' : 'The Riders come at you hard.') + '</small>'; bn.className = 'on'; }
-    setTimeout(function () { if (bn) bn.className = ''; W.busy = false; W.wsSeen = 0; f.wsX = 0; fightCaught(grp, why); }, Math.round(CFG.seenT * 1000)); }
+    var bn = $('#wban'); if (bn) { bn.innerHTML = '<em>SPOTTED!</em><small>' + (scout ? 'The scout guns it for the quay.' : 'They come at you hard.') + '</small>'; bn.className = 'on'; }
+    later(Math.round(CFG.seenT * 1000), function () { if (bn) bn.className = ''; W.busy = false; W.wsSeen = 0; f.wsX = 0; fightCaught(grp, why); }); }
   function fightCaught(grp, why) { grp = grp.filter(alive); if (!grp.length) return; var ids = grp.map(function (o) { return o.id; }), ctx = { dg: 'c2', dgk: grp[0].key, dgks: grp.map(function (o) { return o.key; }), dgm: RID, ws: 1, wsCaught: why };
     overpower(ctx, ids); var nx = reinf(grp); W.wsOP = 1;
     if (nx.length) { W.wavePend = { t: performance.now(), grp: grp.slice(), list: W.dgF, cap: 3, next: nx, inside: true, dgm: RID }; evw('wave:shop:' + nx.length); }
     W.fLv = grpLv(grp); W.dgFight = grp[0]; evw('fight:caught:' + ids.length + ':' + ctx.dgks.join(','));
     fight(ids, false, ctx); }
-  /* a heard turn-around at close range: the encounter starts now, from the front, normal crew. KO'd in round 1 = still clean; survives = calls out */
   function closeFight(f) { if (busy()) return; evw('close:' + f.key); W.wsHeardQ = f; W.wsHeardT = performance.now(); var h0 = W.hid, t0 = W.hidT; W.hid = null; W.hidT = -9;
     try { ambStrike(f, 'tap', 'front'); } finally { if (!W.ambOn) { W.hid = h0; W.hidT = t0; } } }
   function callOut(b, ctx) { ctx.wsCalled = 1; markSeen('callout'); evw('callout'); scoutGo('callout');
@@ -268,94 +356,220 @@
     var nx = live().filter(function (o) { return inF.indexOf(o.key) < 0 && !o.p.scout && (base && (zoneOf(o) === zoneOf(base) || (zoneOf(base) === 1 && zoneOf(o) === 2))); }).sort(function (a, c) { return Math.hypot(a.s.x - base.s.x, a.s.y - base.s.y) - Math.hypot(c.s.x - base.s.x, c.s.y - base.s.y); }).slice(0, 3);
     W.wsOP = 1;
     if (nx.length && !ctx.wave) { var tok = 9000 + Math.floor(Math.random() * 1e5); ctx.wave = { n: 1, of: 2, tok: tok, cnt: nx.length }; W.waveQ = { tok: tok, next: nx, cap: 3, inside: true, dgm: RID }; evw('callout:wave:' + nx.length); }
-    try { var hb = document.getElementById('banner'); if (hb) { hb.innerHTML = '<em>HE YELLS FOR BACKUP!</em>'; hb.className = 'on'; setTimeout(function () { hb.className = ''; }, 1300); } } catch (e) {} }
-  /* ---------------- distractions ---------------- */
-  function knock() { var s = ST(); if (s.knock) return; s.knock = 1; sv(); evw('knock'); snd('shatter', 0.35); snd('kick', 0.5);
-    var r2 = live().filter(function (o) { return o.key === 'ws_r2'; })[0]; if (r2 && !r2.hrLock) { r2.lure = { to: KNOCK.lure, t: CFG.lureT, ph: 0 }; try { bubbleOn(r2.s, '?'); } catch (e) {} }
-    try { comment([['aoi', '{quiet}He\u2019s going to look. Go.{/quiet}']]); } catch (e2) {} W.tagSig = ''; }
-  function lampOff() { var s = ST(); if (s.lampOff) return; s.lampOff = 1; sv(); evw('lamp:off'); snd('gear_off', 0.5); if (POOL3) POOL3.classList.add('off');
-    var r3 = live().filter(function (o) { return o.key === 'ws_r3'; })[0]; if (r3) { coneSize(r3); try { bubbleOn(r3.s, '\u2026'); comment([['c2_boso', 'Tch. Bulb\u2019s gone.']]); } catch (e) {} } W.tagSig = ''; }
-  function whistle() { var s = ST(); if (s.wh || !inRoom() || busy()) return; s.wh = 1; sv(); evw('whistle'); snd('tick', 0.7); if (FLIP) try { bubbleOn(FLIP, '\u266a'); } catch (e) {}
-    live().forEach(function (o) { if (zoneOf(o) >= 2 && !o.hrLock && !o.lure) o.whT = CFG.whistleT; }); hud(); }
-  WS.knock = knock; WS.lampOff = lampOff; WS.whistle = whistle;
+    try { var hb = document.getElementById('banner'); if (hb) { hb.innerHTML = '<em>HE YELLS FOR BACKUP!</em>'; hb.className = 'on'; later(1300, function () { hb.className = ''; }); } } catch (e) {} }
+  /* ---------------- synth sounds (rain, scooter, clatter, cloth snap): short WebAudio one-shots on the game's own context + sfx volume ---------------- */
+  var RAIN = null;
+  function ax() { try { var A = AU.st; if (!A || !A.ctx || A.sfxOn === false) return null; return A; } catch (e) { return null; } }
+  function noise(A, sec) { var c = A.ctx, n = Math.floor(c.sampleRate * sec), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return b; }
+  function burst(f, q, gain, dur, t0) { var A = ax(); if (!A) return; var c = A.ctx, s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime + (t0 || 0), v = gain * (A.sfxVol == null ? 1 : A.sfxVol);
+    s.buffer = noise(A, dur + 0.05); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v), t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(bp); bp.connect(g); g.connect(A.master || c.destination); s.start(t); s.stop(t + dur + 0.05); }
+  function sfx(k) { if (k === 'clatter') { burst(3200, 6, 0.35, 0.09); burst(2400, 8, 0.28, 0.12, 0.08); burst(4100, 9, 0.2, 0.08, 0.17); burst(1800, 5, 0.15, 0.1, 0.26); }
+    else if (k === 'cloth') { burst(900, 0.8, 0.45, 0.07); burst(1500, 1.2, 0.3, 0.12, 0.05); }
+    else if (k === 'scooter') { var A = ax(); if (!A) return; var c = A.ctx, o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter(), t = c.currentTime, v = 0.06 * (A.sfxVol == null ? 1 : A.sfxVol);
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(70, t); o.frequency.linearRampToValueAtTime(120, t + 1.6); o.frequency.linearRampToValueAtTime(90, t + 2.6); lp.type = 'lowpass'; lp.frequency.value = 600;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 1.2); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.8); o.connect(lp); lp.connect(g); g.connect(A.master || c.destination); o.start(t); o.stop(t + 2.9); } }
+  function rain(on) { var A = ax(); if (on) { if (RAIN || !A) return; var c = A.ctx, s = c.createBufferSource(), hp = c.createBiquadFilter(), g = c.createGain(), v = 0.05 * (A.sfxVol == null ? 1 : A.sfxVol);
+      s.buffer = noise(A, 2); s.loop = true; hp.type = 'highpass'; hp.frequency.value = 2600; g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(v, c.currentTime + 1.2);
+      s.connect(hp); hp.connect(g); g.connect(A.master || c.destination); s.start(); RAIN = { s: s, g: g }; }
+    else if (RAIN) { try { var cc = RAIN.s.context; RAIN.g.gain.setTargetAtTime(0.0001, cc.currentTime, 0.25); var r = RAIN; later(1200, function () { try { r.s.stop(); } catch (e) {} }); } catch (e2) {} RAIN = null; } }
+  function musDuck(level) { try { var A = AU.st; if (!A || !A.ctx || !A.mus) return; if (level == null) { AU.duck(!!A.ducked); return; } A.mus.gain.setTargetAtTime(level, A.ctx.currentTime, 0.25); } catch (e) {} }
+  /* ---------------- the whistle: the route's character on the roof ledge, heads in zones 2 + 3 turn up to him ---------------- */
+  var ROOFER = null;
+  function whistle() { var s = ST(); if (s.wh || !inRoom() || busy()) return false; s.wh = 1; sv(); evw('whistle'); snd('tick', 0.7);
+    var id = route().attacker.whistleChar, top = topWorld() + 200 / W.S, x = STREET.roofX, y = Math.max(240, Math.min(RH - 200, top));
+    try { ROOFER = npc(id, x, y, 0); ROOFER.el.classList.add('wspop'); ROOFER.el.style.zIndex = 3000; waddle(ROOFER, 0, 0); bubbleOn(ROOFER, '\u266a'); } catch (e) { ROOFER = null; }
+    live().forEach(function (o) { if (zoneOf(o) >= 2 && !o.hrLock && !o.lure) { o.whT = CFG.whistleT; o.whAt = [x, y]; } });
+    later(Math.round(CFG.whistleT * 1000), function () { if (ROOFER && ROOFER.el) { ROOFER.el.style.transition = 'opacity .3s, transform .3s'; ROOFER.el.style.opacity = '0'; var r = ROOFER; later(350, function () { try { r.el.remove(); } catch (e) {} }); ROOFER = null; evw('whistle:gone'); } });
+    hud(); return true; }
+  WS.whistle = whistle; WS.roofer = function () { return ROOFER ? [Math.round(ROOFER.x), Math.round(ROOFER.y)] : null; };
+  /* ---------------- throwables ---------------- */
+  var CARRY = null;
+  function pickUp(P) { if (CARRY || !inRoom()) return false; var s = ST(); s.took = s.took || {}; s.took[P.i] = 1; sv(); PICK = PICK.filter(function (q) { return q !== P; }); CARRY = { kind: P.kind, i: P.i }; snd('pickup', 0.45); evw('pick:' + P.kind); W.tagSig = ''; hud(); return true; }
+  function nearestTo(x, y) { var b = null, bd = 1e9; live().forEach(function (f) { if (f.p.scout || f.hrLock > 0 || f.wsX) return; var d = Math.hypot(f.s.x - x, f.s.y - y); if (d < bd) { bd = d; b = f; } }); return bd <= CFG.lureR ? b : null; }
+  function throwAt(x, y) { if (!CARRY || !inRoom() || busy()) return false; var r = W.ryo, d = Math.hypot(x - r.x, y - r.y);
+    if (d > CFG.throwR) { var u = CFG.throwR * 0.85 / d, tx = x + (r.x - x) * u, ty = y + (r.y - y) * u; /* walk closer first, then throw */
+      if (walkTo(tx, ty, true)) { W.arrive = { tagFn: function () { throwAt(x, y); }, id: 'ws:throw' }; evw('throw:walk'); return true; } return false; }
+    var kind = CARRY.kind; CARRY = null; hud(); W.path = []; W.ryo.v = 0; evw('throw:' + kind + ':' + Math.round(x) + ',' + Math.round(y)); snd('whoosh', 0.35);
+    var el = document.createElement('div'); el.className = 'wsfly'; el.innerHTML = ICON[kind]; layer.appendChild(el); W.ints.push({ el: el });
+    var x0 = r.x, y0 = r.y - SPH * 0.6, hgt = Math.min(90, 30 + d * 0.3), N = 10, kf = [];
+    for (var i = 0; i <= N; i++) { var t = i / N, px = x0 + (x - x0) * t, py = y0 + (y - y0) * t - Math.sin(t * Math.PI) * hgt; kf.push({ transform: 'translate3d(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px,0) rotate(' + (t * 540).toFixed(0) + 'deg)' }); }
+    var land = function () { try { el.remove(); } catch (e) {} sfx('clatter'); snd('kick', 0.25); evw('land:' + Math.round(x) + ',' + Math.round(y));
+      var f = nearestTo(x, y); if (!f) { evw('lure:none'); return; } var dx = f.s.x - x, dy = f.s.y - y, dd = Math.hypot(dx, dy) || 1;
+      f.lure = { to: [x + dx / dd * 28, y + dy / dd * 28], look: [x, y], t: CFG.lookT, ph: 0 }; f.whT = 0; try { bubbleOn(f.s, '?'); } catch (e2) {} evw('lure:' + f.key); };
+    try { var an = el.animate(kf, { duration: 460, easing: 'linear', fill: 'forwards' }); an.onfinish = land; } catch (eA) { land(); }
+    return true; }
+  WS.pick = function (i) { var P = PICK.filter(function (q) { return q.i === i; })[0]; return P ? pickUp(P) : false; };
+  WS.throwAt = throwAt; WS.carry = function () { return CARRY && CARRY.kind; }; WS.picks = function () { return PICK.map(function (q) { return q.kind + '@' + q.at.join(','); }); };
   /* ---------------- steam vent timing (hides only while it puffs) ---------------- */
   var VENT = { t: 0, on: false }; function ventTick(dt) { VENT.t = (VENT.t + dt) % 6; var on = VENT.t < 3.2; if (on !== VENT.on) { VENT.on = on; if (STEAM) STEAM.classList.toggle('on', on); } }
   WS.ventOn = function () { return VENT.on; };
-  /* ---------------- tags: Hide / Knock / Lamp / Alley Cat ---------------- */
+  /* ---------------- no labels (Ch2+ rule): silent tags (keyboard / pad Use still works) + glints + taps on the object ---------------- */
   function acOk(f) { if (!alive(f) || f.hrLock > 0 || f.wsQ > 0 || f.lure && f.lure.ph !== 1 || f.stun > 0) return false; if (dRyo(f) > CFG.acR) return false; if (sight(f) > 0) return false; return sideOf(f) === 'back'; }
   function acLab(f) { try { return typeof acTapUp === 'function' && acTapUp(f) ? 'Alley Cat' : 'Ambush'; } catch (e) { return 'Ambush'; } }
   function acTarget() { var best = null, bd = 1e9; live().forEach(function (f) { if (!acOk(f)) return; var d = dRyo(f); if (d < bd) { bd = d; best = f; } }); return best; }
-  function myTags(id) { var out = [], s = ST(); if (s.st === 'done') return out;
-    var near = function (x, y, R) { return Math.hypot(W.ryo.x - x, W.ryo.y - y) < R; };
-    HIDES.forEach(function (h) { if (inR(h.r, W.ryo.x, W.ryo.y) || !near(h.at[0], h.at[1], 300)) return; out.push({ key: id + ':ws_h_' + h.id, lab: h.lab, x: h.at[0], y: h.at[1] - 70, below: false, ax: h.at[0], ay: h.at[1], R: 40, walkUp: true, vm: false, fn: function () { hideIn(h); } }); });
-    if (!s.knock && near(KNOCK.at[0], KNOCK.at[1], 320)) out.push({ key: id + ':ws_knock', lab: 'Knock', x: 478, y: 1508, below: false, ax: KNOCK.at[0], ay: KNOCK.at[1], R: 46, walkUp: true, vm: false, fn: knock });
-    if (!s.lampOff && near(SWITCH.at[0], SWITCH.at[1], 320)) out.push({ key: id + ':ws_lamp', lab: 'Lamp', x: 130, y: 1010, below: false, ax: SWITCH.at[0], ay: SWITCH.at[1], R: 46, walkUp: true, vm: false, fn: lampOff });
-    var f = acTarget(); if (f) out.push({ key: id + ':ws_ac_' + f.key, lab: acLab(f), x: f.s.x, y: f.s.y - SPH * 1.2 - 8, below: false, ax: f.s.x, ay: f.s.y, R: CFG.acR + 4, vm: false, cls: ' mb', fn: function () { strike(f); } });
+  function myTags(id) { var out = [], s = ST(); if (s.st === 'done' || SEQ) return out;
+    HIDES.forEach(function (h) { if (inR(h.r, W.ryo.x, W.ryo.y)) return; out.push({ key: id + ':ws_h_' + h.id, lab: 'Hide', silent: 1, obj: h.r, x: h.at[0], y: h.at[1] - 70, ax: h.at[0], ay: h.at[1], R: 40, walkUp: true, vm: false, fn: function () { hideIn(h); } }); });
+    PICK.forEach(function (P) { if (CARRY) return; out.push({ key: id + ':ws_p_' + P.i, lab: 'Pick up', silent: 1, obj: [P.at[0] - 14, P.at[1] - 14, P.at[0] + 14, P.at[1] + 14], x: P.at[0], y: P.at[1] - 40, ax: P.at[0], ay: P.at[1], R: 30, walkUp: true, vm: false, fn: function () { pickUp(P); } }); });
+    var f = acTarget(); if (f) out.push({ key: id + ':ws_ac_' + f.key, lab: acLab(f), silent: 1, x: f.s.x, y: f.s.y - SPH - 8, ax: f.s.x, ay: f.s.y, R: CFG.acR + 4, vm: false, fn: function () { strike(f); } });
     return out; }
   function hideIn(h) { W.path = []; W.ryo.x = h.at[0]; W.ryo.y = h.at[1]; W.ryo.v = 0; place(W.ryo, 0); evw('hide:' + h.id); snd('swish', 0.35); W.tagSig = ''; }
-  function strike(f) { if (!acOk(f)) { try { toast('He\u2019s looking.'); } catch (e) {} return; } evw('ac:tap:' + f.key + ':' + acLab(f)); ambStrike(f, 'tap', 'back'); }
-  WS.tags = function () { return inRoom() ? myTags(RID).map(function (t) { return t.lab + '@' + t.key.split(':')[1]; }) : []; };
+  function strike(f) { if (!acOk(f)) { try { toast('He\u2019s looking.'); } catch (e) {} return; } evw('ac:' + f.key + ':' + acLab(f)); ambStrike(f, 'tap', 'back'); }
+  WS.tags = function () { return inRoom() ? myTags(RID).map(function (t) { return t.lab + '@' + t.key.split(':')[1] + (t.silent ? ':silent' : ''); }) : []; };
+  WS.acNow = function () { var f = acTarget(); return f ? f.key + ':' + acLab(f) : ''; };
+  function glints() { if (!inRoom() || SEQ || ST().st === 'done') return; var G = root.FFF_GLINT; if (!G) return;
+    HIDES.forEach(function (h) { if (inR(h.r, W.ryo.x, W.ryo.y) || (h.timed && !VENT.on)) return; G.at(h.r[2] - 4, h.r[1] + 6, 'bond', 'ws:h:' + h.id); G.at(h.r[0] + 4, (h.r[1] + h.r[3]) / 2, 'bond', 'ws:h2:' + h.id); });
+    PICK.forEach(function (P) { G.at(P.at[0] + 6, P.at[1] - 8, 'gear', 'ws:p:' + P.i); G.at(P.at[0] - 7, P.at[1] + 2, 'gear', 'ws:p2:' + P.i); G.at(P.at[0] + 2, P.at[1] - 18, 'gear', 'ws:p3:' + P.i); }); }
+  function pickSprites() { /* the throwables lying on the ground: tiny painted DOM props (built per visit) */
+    PICK.forEach(function (P) { if (P.el && P.el.isConnected) return; var e = document.createElement('div'); e.className = 'wsfly'; e.innerHTML = ICON[P.kind]; e.style.transform = 'translate3d(' + P.at[0] + 'px,' + P.at[1] + 'px,0) rotate(' + (P.kind === 'tile' ? 0 : 80) + 'deg)'; e.style.zIndex = 100 + P.at[1]; layer.appendChild(e); W.ints.push({ el: e }); P.el = e; }); }
   function sig() { if (!inRoom()) return ''; var f = acTarget(), s = ST(), h = HIDES.filter(function (q) { return inR(q.r, W.ryo.x, W.ryo.y); })[0];
-    return ':ws' + (f ? f.key + Math.round(f.s.x / 12) + ',' + Math.round(f.s.y / 12) : '-') + (s.knock ? 'k' : '') + (s.lampOff ? 'l' : '') + (h ? h.id : '') + (s.st || '') + Math.round(W.ryo.x / 100) + ',' + Math.round(W.ryo.y / 100); }
-  /* sideOf: who is "behind" in this room is decided by its own cones (and hearing): heard / turning / spotted = front */
+    return ':ws' + (f ? f.key + Math.round(f.s.x / 12) + ',' + Math.round(f.s.y / 12) : '-') + (CARRY ? 'c' : '') + PICK.length + (h ? h.id : '') + (s.st || '') + (SEQ ? 'q' : '') + Math.round(W.ryo.x / 100) + ',' + Math.round(W.ryo.y / 100); }
   function sideOf(f) { if (f.hrLock > 0 || f.wsQ > 0 || f.wsX) return 'front'; if (running() && dRyo(f) < CFG.hearR) return 'front'; var A = f.p.ang * Math.PI / 180 * 1.15; return Math.abs(angD(toRyo(f), f.fa)) > A ? 'back' : 'front'; }
+  /* taps on the street: an object (hide / pickup) uses it; while carrying, any other tap in reach throws (taps on Ryo, a hide or a man stay normal) */
+  var INTAP = 0;
+  function tapStreet(x, y) { if (INTAP || !inRoom() || busy()) return null;
+    var L = (W.tagL || []).filter(function (t) { return t.silent && t.obj && /:ws_[hp]_/.test(t.key) && x >= t.obj[0] - 14 && x <= t.obj[2] + 14 && y >= t.obj[1] - 30 && y <= t.obj[3] + 14; })[0];
+    if (L) { INTAP = 1; try { evw('tap:obj:' + L.key.split(':')[1]); tagTap(L); } finally { INTAP = 0; } return true; }
+    if (!CARRY) return null;
+    if (Math.hypot(x - W.ryo.x, y - (W.ryo.y - SPH * 0.4)) < 46) return null;
+    if (HIDES.some(function (h) { return inR(h.r, x, y); })) return null;
+    if (live().some(function (f) { return Math.abs(x - f.s.x) < 30 && y > f.s.y - SPH && y < f.s.y + 12; })) return null;
+    INTAP = 1; try { return throwAt(x, y); } finally { INTAP = 0; } }
+  WS.tap = tapStreet;
   /* ---------------- after each fight ---------------- */
-  function afterFight() { if (!inRoom()) return; W.tagSig = ''; hud();
+  function afterFight() { if (!inRoom()) return; W.tagSig = ''; GRACE = CFG.grace; hud();
     live().forEach(function (o) { o.hrLock = 0; o.wsQ = 0; o.wsX = 0; o.lure = null; o.whT = 0; o.st = 'post'; if (Math.hypot(o.s.x - o.p.x, o.s.y - o.p.y) > 4 && o.p.pose !== 'pace') { o.s.x = o.p.x; o.s.y = o.p.y; place(o.s, 0); } coneDraw(o); });
     MEN.slice().forEach(function (o) { if (!alive(o)) { try { o.cone.remove(); o.ring.remove(); } catch (e) {} MEN.splice(MEN.indexOf(o), 1); } });
-    if (live().filter(function (o) { return o.p.scout; }).length === 0 && BIKE && down('ws_r8')) { try { BIKE.el.remove(); } catch (e2) {} BIKE = null; }
-    if (allDone() && ST().st !== 'done') setTimeout(finaleWhenFree, 300); }
-  function finaleWhenFree(n) { n = n || 0; if (!inRoom()) return; if (busy() || document.getElementById('nqsting')) { if (n < 200) setTimeout(function () { finaleWhenFree(n + 1); }, 250); return; } finale(); }
-  /* ---------------- the clear: Flip + two Punks walk in and hang the red ---------------- */
-  var VO = WS.VO = {
-    intro: { balanced: [['n13flip', 'This is the row. Masa\u2019s got eight on it tonight. Three crews.'], ['n13flip', 'The pair on the mochi shop, the yard crew, and the canal end. The one on the bike is a scout.'], ['aoi', 'If he sees us, he rides for the quay.'], ['n13flip', 'So don\u2019t get seen. Shadows, carts, the vending machines. Hit them from behind.'], ['n13flip', 'I\u2019ll whistle once if you need their heads turned. Once.'], ['ryo', 'Got it.']] },
-    fin: [['n13flip', 'That\u2019s all eight. Row\u2019s quiet.'], ['n13flip', 'Hang it. Every door.'], ['c2_punk', 'Red\u2019s up!']],
-    finClean: [['n13flip', 'And nobody saw a thing. The quay\u2019s still waiting on a scout who never came.']],
-    finSeen: [['n13flip', 'Loud, but it\u2019s ours.']]
-  };
-  function finale() { var s = ST(); if (s.st === 'done' || s.fin) return; s.fin = 1; sv(); evw('finale:' + (s.seen ? 'seen' : 'unseen') + ':' + (s.rode ? 'rode' : 'clean'));
-    lockIn(true); var r = W.ryo, y0 = Math.min(RH - 60, r.y + 230), cast = [];
-    try { cast = [c2Npc('n13flip', r.x - 30, y0, -Math.PI / 2), c2Npc('c2_punk', r.x - 80, y0 + 20, -Math.PI / 2), c2Npc('c2_punk', r.x + 40, y0 + 24, -Math.PI / 2)]; } catch (e) { cast = []; }
-    var n = 0, fin = function () { if (++n < cast.length) return; cast.forEach(function (q) { try { waddle(q, 0, -Math.PI / 2); } catch (e2) {} });
-      talk(VO.fin.concat(s.seen ? VO.finSeen : VO.finClean), function () { hangRed(function () { lockIn(false); done(); }); }); };
-    if (!cast.length) { fin(); n = 0; return; }
-    cast.forEach(function (q, i) { (W.c2a = W.c2a || []).push({ s: q, tx: r.x + [-50, -96, 50][i], ty: r.y + 60 + (i ? 12 : 0), sp: 210, fa: -Math.PI / 2, done: fin }); }); }
-  function hangRed(then) { var red = paintStreet(true); red.className = 'wsrise'; red.style.cssText = 'position:absolute;left:0;top:0;width:' + RW + 'px;height:' + RH + 'px;pointer-events:none;z-index:1'; var m = document.getElementById('wimap') || document.getElementById('world');
-    m.insertBefore(red, CV ? CV.nextSibling : m.firstChild); W.ints.push({ el: red }); void red.offsetWidth; red.classList.add('on'); snd('place', 0.6);
-    try { if (root.FFF_TKQ && FFF_TKQ.flipWash) FFF_TKQ.flipWash(); } catch (e) {}
-    evw('red'); setTimeout(function () { CV = red; CV._k = 'red'; then(); }, 1500); }
-  function done() { var s = ST(), sf = S().f; s.st = 'done'; s.t = Date.now();
-    /* the S2 quest's own flags, as if the old waves + the clash had been won */
-    ['s2_w1_0', 's2_w1_1', 's2_w2_0', 's2_w2_1', 's2_w2_2', 's2_x_0', 's2_x_1', 's2_x_2'].forEach(function (k) { sf[k] = 1; }); sv(); evw('done:' + (s.seen ? 'seen' : 'unseen') + ':' + (s.rode ? 'rode' : 'clean'));
-    W.dlg = true; intFade(function () { W.dlg = false; c2Go('town', [GATE.out[0], GATE.out[1], 0]); try { AU.play('door', { gain: 0.45 }); } catch (e) {} }, function () {
-      try { S2.takeX3Turf(); } catch (e1) {} try { S2.setStg('done'); } catch (e2) {} try { S2.qClose(); } catch (e3) {}
-      var after = function () { talk(lines(S2.VO && S2.VO.won ? S2.VO.won : { balanced: [] }), function () { try { qBanner('WAGASHI ROW', 'The sweet shop is open.', 'Chiyo Wagashi'); } catch (e4) {} evw('won'); }); };
-      var st = root.FFF_NQ && root.FFF_NQ.sting; if (typeof st === 'function') st('x3', after); else after(); }); }
+    if (!live().some(function (o) { return o.p.scout; }) && BIKE && posted().some(function (p) { return p.scout && down(p.k); })) { try { BIKE.el.remove(); } catch (e2) {} BIKE = null; }
+    if (allDone() && ST().st !== 'done') later(300, finaleWhenFree); }
+  function finaleWhenFree(n) { n = n || 0; if (!inRoom()) return; if ((busy() && !SEQ) || document.getElementById('nqsting')) { if (n < 200) later(250, function () { finaleWhenFree(n + 1); }); return; } finale(); }
+  /* ================= TRANSITIONS ================= */
+  function wv() { return document.getElementById('wv') || document.getElementById('world'); }
+  function scr(x, y) { /* screen px (relative to the world view) of a world point, read off Ryo's own sprite so it holds in every room / camera mode */
+    var v = wv(), r = W.ryo, vb = v.getBoundingClientRect(), rb = r.el.getBoundingClientRect(), fx = rb.left + rb.width / 2 - vb.left, fy = rb.bottom - vb.top - 4 * (r.k || 1) * W.S;
+    return [fx + (x - r.x) * W.S, fy + (y - r.y) * W.S]; }
+  function topWorld() { var v = wv(), vb = v.getBoundingClientRect(), r = W.ryo, rb = r.el.getBoundingClientRect(); return r.y - (rb.bottom - vb.top) / W.S; }
+  function snapView() { var v = wv(); if (!v) return null; var c = v.cloneNode(true); /* ids kept for one dissolve so the #id styles still apply; getElementById keeps finding the live view (it comes first) */
+    var a = v.querySelectorAll('canvas'), b = c.querySelectorAll('canvas'); for (var i = 0; i < a.length && i < b.length; i++) { try { b[i].getContext('2d').drawImage(a[i], 0, 0); } catch (e) {} }
+    c.querySelectorAll('button').forEach(function (e) { e.remove(); }); c.style.pointerEvents = 'none'; c.style.zIndex = 400; c.classList.add('wssnap'); v.parentNode.insertBefore(c, v.nextSibling); return c; }
+  function zoomAt(el, o, sc, ms, ease) { el.style.transformOrigin = o[0].toFixed(0) + 'px ' + o[1].toFixed(0) + 'px'; el.style.transition = ms ? 'transform ' + ms + 'ms ' + (ease || 'cubic-bezier(.45,0,.25,1)') : 'none'; el.style.transform = sc; }
+  function card(t, sub, ms) { var c = document.createElement('div'); c.id = 'wsCard'; c.innerHTML = '<b>' + t + '</b><i>' + sub + '</i>'; ($('#world')).appendChild(c); void c.offsetWidth; c.classList.add('on'); evw('card'); later(ms, function () { c.classList.remove('on'); later(600, function () { c.remove(); }); }); return c; }
+  WS.cardHold = 0; /* stills: hold the title card / stamp on screen this long extra (harness only) */
+  /* ENTRY: ease toward the gate, match-dissolve into the close-up with the gate at the same screen spot, letterbox, title card, the intro */
+  function enter() { if (W.fading || busy() || ST().st === 'done') return; var v = wv(); if (!v) return; SEQ = 1; evw('enter'); W.path = []; lockIn(true); W.dlg = true;
+    var G = scr(GATE.at[0], GATE.at[1]); musDuck(0); rain(true); sfx('scooter');
+    zoomAt(v, G, 'scale(1.5)', 750);
+    later(780, function () { var snap = snapView(); zoomAt(v, [0, 0], '', 0);
+      W.dlg = false; W.cut = false; c2Go(KEY); W.cut = true; W.dlg = true; try { camera(true); } catch (e) {}
+      var E0 = scr(ENTRY[0], ENTRY[1] - 30); v.style.transformOrigin = E0[0].toFixed(0) + 'px ' + E0[1].toFixed(0) + 'px'; v.style.transition = 'none';
+      v.style.transform = 'translate(' + (G[0] - E0[0]).toFixed(0) + 'px,' + (G[1] - E0[1]).toFixed(0) + 'px) scale(1.3)'; void v.offsetWidth; evw('match');
+      if (snap) { snap.style.transition = 'opacity 650ms ease-in-out'; void snap.offsetWidth; snap.style.opacity = '0'; }
+      later(30, function () { v.style.transition = 'transform 1000ms cubic-bezier(.25,.1,.25,1)'; v.style.transform = 'none'; });
+      later(700, function () { if (snap) snap.remove(); });
+      later(1050, function () { v.style.transition = ''; v.style.transform = ''; v.style.transformOrigin = ''; try { AU.play('door', { gain: 0.35 }); } catch (e) {} letterbox(true); musDuck(0.12);
+        var D = route().defenders; card(STREET.name, D.ground, 1700 + WS.cardHold);
+        later(2300 + WS.cardHold, function () { W.dlg = false; W.cut = false; SEQ = 0; arrive(); }); }); }); }
+  WS.enter = enter; WS.finaleWhenFree = finaleWhenFree;
+  WS.seq = function () { return SEQ; };
+  WS.ready = function () { return !!(inRoom() && !busy() && !W.scr && GRACE <= 0 && !SEQ && (typeof ambCtxOk !== 'function' || ambCtxOk())); };
+  function introInfo() { var P = posted(), D = route().defenders, gs = D.groups.map(function (g) { var n = P.filter(function (p) { return p.grp === g; }).length; return n ? (g.name || 'a crew') + ' (' + n + ')' : null; }).filter(Boolean);
+    return { total: P.length, groups: gs.join(', ').replace(/^./, function (c) { return c.toUpperCase(); }) }; }
+  function arrive() { var s = ST(), rt = route(); popRoom(); if (!s.st) { s.st = 'on'; sv(); }
+    if (!s.intro) { s.intro = 1; sv(); var id = rt.attacker.introChar, ch = null;
+      try { ch = npc(id, W.ryo.x - 46, W.ryo.y - 20, -Math.PI / 2); waddle(ch, 0, 0); } catch (e) { ch = null; }
+      later(250, function () { talk(rt.attacker.intro(introInfo()), function () { evw('intro:done');
+        if (!ch) return; var A = STREET.alley; (W.c2a = W.c2a || []).push({ s: ch, tx: A[0], ty: A[1], sp: 230, fa: Math.PI, done: function () { ch.el.style.transition = 'opacity .35s'; ch.el.style.opacity = '0'; later(400, function () { try { ch.el.remove(); } catch (e2) {} evw('intro:gone'); }); } }); }); }); } }
+  /* TAKEOVER: hit-freeze + silence, the end crew walks in, the banner unfurls, cloth + lanterns flip one by one rolling toward the camera,
+     shopkeepers peek out, letterbox away, pull up + out into the town view of the same street (already taken), the stamp, control back. */
+  function finale() { var s = ST(), rt = route(), A = rt.attacker; if (s.st === 'done' || s.fin) return; s.fin = 1; sv(); evw('finale:' + (s.seen ? 'seen' : 'unseen') + ':' + (s.rode ? 'rode' : 'clean'));
+    SEQ = 1; lockIn(true); W.tagSig = ''; musDuck(0); rain(false); hud();
+    later(Math.round(CFG.freeze * 1000) + 350, function () { var r = W.ryo, y0 = Math.min(RH - 60, r.y + 210), cast = [];
+      try { cast = [npc(A.introChar, r.x - 30, y0, -Math.PI / 2)].concat((A.endCrew || []).slice(0, 2).map(function (id, i) { return npc(id, r.x + (i ? 40 : -80), y0 + 20 + i * 4, -Math.PI / 2); })); } catch (e) { cast = []; }
+      var n = 0, go = function () { if (++n < cast.length) return; cast.forEach(function (q) { try { waddle(q, 0, -Math.PI / 2); } catch (e2) {} });
+        try { comment(A.fin.concat(s.seen ? A.finSeen : A.finClean)); } catch (e3) {} later(500, function () { hangWave(cast); }); };
+      if (!cast.length) { n = -1; go(); return; }
+      cast.forEach(function (q, i) { (W.c2a = W.c2a || []).push({ s: q, tx: r.x + [-50, -96, 50][i], ty: r.y + 60 + (i ? 12 : 0), sp: 220, fa: -Math.PI / 2, done: go }); }); }); }
   WS.finale = finale;
+  var WAVE = null;
+  function hangWave(cast) { var rt = route(), A = rt.attacker, T = A.banner, m = document.getElementById('wimap') || document.getElementById('world'), r = W.ryo;
+    var bx = Math.max(200, Math.min(400, r.x)), by = Math.max(260, r.y - 150);
+    /* 1 the banner unfurls (cloth snap) */
+    var bn = document.createElement('div'); bn.className = 'wsban'; bn.innerHTML = '<svg width="120" height="64" viewBox="0 0 120 64"><path d="M2 4 L118 4" stroke="#17141a" stroke-width="3"/><path d="M8 5 L112 5 L108 54 L60 62 L12 54 Z" fill="' + T.cloth + '" stroke="#17141a" stroke-width="2.4" stroke-linejoin="round"/><text x="60" y="40" font-size="26" font-weight="900" text-anchor="middle" fill="#fff4f0" font-family="serif">' + T.glyph + '</text></svg>';
+    bn.style.left = (bx - 60) + 'px'; bn.style.top = (by - 60) + 'px'; layer.appendChild(bn); W.ints.push({ el: bn }); void bn.offsetWidth; bn.classList.add('on'); sfx('cloth'); evw('banner');
+    /* 2 the wave: each cloth / lantern flips from the banner outward, rolling toward the camera (down the screen) */
+    var RED = paintStreet(T), items = waveItems().map(function (b) { return { b: b, d: Math.hypot(b[0] - bx, b[1] - by) + (b[1] < by ? 260 : 0) }; }).sort(function (a, c) { return a.d - c.d; });
+    WAVE = { n: items.length, on: 0 };
+    items.forEach(function (it, i) { var b = it.b, c = document.createElement('canvas'); c.width = Math.round(b[2] * PXK); c.height = Math.round(b[3] * PXK); try { c.getContext('2d').drawImage(RED, b[0] * PXK, b[1] * PXK, b[2] * PXK, b[3] * PXK, 0, 0, c.width, c.height); } catch (e) {}
+      c.className = 'wswv'; c.style.cssText += ';left:' + b[0] + 'px;top:' + b[1] + 'px;width:' + b[2] + 'px;height:' + b[3] + 'px'; m.insertBefore(c, CV ? CV.nextSibling : m.firstChild); W.ints.push({ el: c });
+      later(420 + i * 55, function () { c.classList.add('on'); WAVE.on++; if (i % 4 === 0) snd('tick', 0.22); }); });
+    var tEnd = 420 + items.length * 55;
+    /* the wash: one gradient disc spreading from the banner (a single CSS transform) */
+    later(380, function () { var w = document.createElement('div'); w.className = 'wswash'; var R = 1400; w.style.cssText += ';left:' + (bx - R) + 'px;top:' + (by - R) + 'px;width:' + 2 * R + 'px;height:' + 2 * R + 'px;background:radial-gradient(closest-side,rgba(' + A.color + ',.0),rgba(' + A.color + ',.75) 70%,rgba(' + A.color + ',0))'; m.appendChild(w); W.ints.push({ el: w }); void w.offsetWidth; w.classList.add('on'); evw('wash'); });
+    /* 3 shopkeepers peek out of their doorways */
+    later(600, function () { STREET.peeks.forEach(function (p, i) { later(i * 260, function () { try { var id = has(p.id) ? p.id : p.alt, k = npc(id, p.x - p.d * 14, p.y, p.d > 0 ? 0 : Math.PI); k.el.classList.add('wspeek'); waddle(k, 0, p.d > 0 ? 0 : Math.PI); k.x = p.x; later(40, function () { place(k, 0); try { bubbleOn(k, '\u2026'); } catch (e) {} }); } catch (e2) {} }); }); });
+    /* 4 the full taken street under it, then out */
+    later(tEnd + 150, function () { var red = paintStreet(T); red.className = 'wsrise'; red.style.cssText = 'position:absolute;left:0;top:0;width:' + RW + 'px;height:' + RH + 'px;pointer-events:none;z-index:1'; m.insertBefore(red, CV ? CV.nextSibling : m.firstChild); W.ints.push({ el: red }); void red.offsetWidth; red.classList.add('on'); snd('place', 0.5); evw('red');
+      later(1000, function () { CV = red; CV._k = 'red:' + rt.id; exitOut(); }); }); }
+  WS.wave = function () { return WAVE ? WAVE.on + '/' + WAVE.n : ''; };
+  function exitOut() { var rt = route(), A = rt.attacker, s = ST(), v = wv(); letterbox(false);
+    s.st = 'done'; s.t = Date.now(); sv(); try { rt.quest.take(); } catch (e) { evw('err:take:' + (e && e.message)); } evw('done:' + (s.seen ? 'seen' : 'unseen') + ':' + (s.rode ? 'rode' : 'clean'));
+    var Rr = scr(W.ryo.x, W.ryo.y - 40);
+    later(450, function () { zoomAt(v, Rr, 'scale(.78)', 650, 'cubic-bezier(.5,0,.75,0)');
+      later(660, function () { var snap = snapView(); zoomAt(v, [0, 0], '', 0); partyScale(false);
+        W.cut = false; c2Go('town', [GATE.out[0], GATE.out[1], 0]); W.cut = true; try { camera(true); } catch (e) {}
+        var G = scr(GATE.at[0], GATE.at[1]); v.style.transformOrigin = G[0].toFixed(0) + 'px ' + G[1].toFixed(0) + 'px'; v.style.transition = 'none'; v.style.transform = 'scale(1.35)'; void v.offsetWidth; evw('out:match');
+        if (snap) { snap.style.transition = 'opacity 700ms ease-in-out'; void snap.offsetWidth; snap.style.opacity = '0'; }
+        later(30, function () { v.style.transition = 'transform 1000ms cubic-bezier(.25,.1,.25,1)'; v.style.transform = 'none'; });
+        later(720, function () { if (snap) snap.remove(); });
+        later(1050, function () { v.style.transition = ''; v.style.transform = ''; v.style.transformOrigin = ''; musDuck(null); alertSync();
+          var st = document.createElement('div'); st.id = 'wsStamp'; st.style.setProperty('--c', 'rgb(' + A.color + ')'); st.innerHTML = '<b>' + STREET.name + '</b><i>' + A.ground + '</i>'; $('#world').appendChild(st); void st.offsetWidth; st.classList.add('on'); snd('gong', 0.45); evw('stamp');
+          later(1500 + WS.cardHold, function () { st.style.opacity = '0'; later(300, function () { st.remove(); }); SEQ = 0; lockIn(false); W.dlg = false; evw('won'); }); }); }); }); }
+  /* ================= MASA'S ALERT (town map only) ================= */
+  var ALB = null;
+  function alertOn() { var rt = route(); try { return room() === 'town' && (rt.quest.active() || (WS.did() && rt.quest.campaign())); } catch (e) { return false; } }
+  function alertSync() { /* a street where Ryo got caught fills one notch, counted when he is back on the town map */
+    var A = AL(), s = ST(), k = route().id + ':' + KEY, nw = false; if (s.seen && !A.st[k]) { A.st[k] = 1; A.n = (A.n | 0) + 1; NEWAT = performance.now(); sv(); evw('alert:' + A.n); } alertDraw(performance.now() - NEWAT < 1600); }
+  var NEWAT = -1e9;
+  function alertDraw(nw) { var w = $('#world'); if (!w) return; var on = alertOn();
+    if (!ALB || !ALB.isConnected) { if (!on) return; css(); ALB = document.createElement('div'); ALB.id = 'wsAlert'; ALB.innerHTML = '<span class="n"></span><div class="bar"></div><b></b>'; w.appendChild(ALB); }
+    ALB.classList.toggle('on', on); if (!on) return; var lb = route().defenders.alertLabel || 'Alert', bb = ALB.querySelector('b'); if (bb.textContent !== lb) bb.textContent = lb; var n = alertN(), M = 5, bar = ALB.querySelector('.bar'), h = '';
+    for (var i = 0; i < M; i++) h += '<i class="' + (i < n ? 'f' : '') + (nw && i === n - 1 ? ' new' : '') + '"></i>'; if (bar._h !== h) { bar._h = h; bar.innerHTML = h; } ALB.querySelector('.n').textContent = n; }
+  WS.alertBar = function () { return ALB && ALB.isConnected && ALB.classList.contains('on') ? alertN() : -1; };
   /* ---------------- the town side ---------------- */
-  var TFLIP = null;
+  var TNPC = null;
   function townTick() {
-    if (!(S2.qOn && S2.qOn())) { if (TFLIP) { try { TFLIP.el.remove(); } catch (e) {} TFLIP = null; } return; }
+    alertSync();
+    if (!(S2.qOn && S2.qOn())) { if (TNPC) { try { TNPC.el.remove(); } catch (e) {} TNPC = null; } return; }
     var t = S2.stg();
     if (t === 'w1' || t === 'w2' || t === 'clash') { S2.setStg('wst'); evw('stage:' + t + '>wst');
       for (var j = C2CREW.length - 1; j >= 0; j--) if (/^s2_/.test(C2CREW[j].k)) C2CREW.splice(j, 1);
       W.dgF = (W.dgF || []).filter(function (o) { if (o.s2 || /^s2_[wx]/.test(String(o.key || ''))) { try { o.s.el.remove(); } catch (e) {} return false; } return true; }); W.tagSig = ''; t = 'wst'; }
-    if (t === 'wst' && ST().st !== 'done') { if (!TFLIP || !TFLIP.el.isConnected) { try { TFLIP = c2Npc('n13flip', FLIP_T[0], FLIP_T[1], 0); TFLIP.el.classList.add('s2'); waddle(TFLIP, 0, 0); } catch (e2) { TFLIP = null; } } }
-    else if (TFLIP) { try { TFLIP.el.remove(); } catch (e3) {} TFLIP = null; } }
-  function enter() { if (W.fading || busy()) return; evw('enter'); W.path = []; W.dlg = true; intFade(function () { W.dlg = false; c2Go(KEY); try { AU.play('door', { gain: 0.5 }); } catch (e) {} }, function () { arrive(); }); }
-  WS.enter = enter;
-  function arrive() { var s = ST(); popRoom(); if (!s.st) { s.st = 'on'; sv(); }
-    if (!s.intro) { s.intro = 1; sv(); setTimeout(function () { talk(lines(VO.intro), function () { try { qBanner('WAGASHI ROW', 'Take the street', 'Eight Riders. Stay out of their sight.'); } catch (e) {} evw('intro:done'); }); }, 350); } }
+    if (t === 'wst' && ST().st !== 'done') { if (!TNPC || !TNPC.el.isConnected) { try { TNPC = c2Npc(route().attacker.introChar, STREET.townNpcAt[0], STREET.townNpcAt[1], 0); TNPC.el.classList.add('s2'); waddle(TNPC, 0, 0); } catch (e2) { TNPC = null; } } }
+    else if (TNPC) { try { TNPC.el.remove(); } catch (e3) {} TNPC = null; } }
   /* ---------------- the frame ---------------- */
   var lastK = null;
   function frame(dt) { var k = room();
-    if (k !== lastK) { lastK = k; if (k === KEY) { if (POPPED !== W.inside) popRoom(); } else { MEN.length = 0; HUD = null; WH = null; BIKE = null; } }
+    if (k !== lastK) { var was = lastK; lastK = k; if (k === KEY) { if (POPPED !== W.inside) popRoom(); } else { if (was === KEY) { MEN.length = 0; HUD = null; WH = null; BIKE = null; CARRY = null; partyScale(false); rain(false); if (!SEQ) musDuck(null); if (LB) { LB.forEach(function (d) { d.remove(); }); LB = null; } } if (k === 'town' && was === KEY) alertSync(); } }
     if (k === 'town') { if (!frame._t || performance.now() - frame._t > 250) { frame._t = performance.now(); try { townTick(); } catch (e) { evw('err:town:' + (e && e.message)); } } return; }
-    if (k !== KEY) return; dt = Math.min(0.05, dt || 0.016); ventTick(dt);
-    if (W.ryo) { var h = hidden(), sq = h ? ' translateY(7px) scaleY(.86)' : ''; if ((W.ryo.sq || '') !== sq) { W.ryo.sq = sq || null; place(W.ryo, 0); } }
-    MEN.slice().forEach(function (f) { if (!alive(f)) return; try { tickMan(f, dt); } catch (e) { evw('err:man:' + (e && e.message)); } });
+    if (ALB && ALB.classList.contains('on')) ALB.classList.remove('on');
+    if (k !== KEY) return; dt = Math.min(0.1, dt || 0.016); ventTick(dt); if (GRACE > 0) GRACE -= dt; pickSprites();
+    if (W.ryo) { var h = hidden(), sq = h ? ' translateY(5px) scaleY(.88)' : ''; if ((W.ryo.sq || '') !== sq) { W.ryo.sq = sq || null; place(W.ryo, 0); } hidRead(h); }
+    /* walking over a throwable picks it up; walking up to an unaware man's back is the Alley Cat (no label) */
+    if (!busy() && W.ryo) { if (!CARRY) { var P = PICK.filter(function (q) { return Math.hypot(q.at[0] - W.ryo.x, q.at[1] - W.ryo.y) < 18; })[0]; if (P) pickUp(P); }
+      var f = acTarget(); if (f && dRyo(f) < CFG.acAuto && GRACE <= 0) strike(f); }
+    MEN.slice().forEach(function (o) { if (!alive(o)) return; try { tickMan(o, dt); } catch (e) { evw('err:man:' + (e && e.message)); } });
     if (!frame._h || performance.now() - frame._h > 300) { frame._h = performance.now(); hud(); } }
   WS.frame = frame;
+  /* the hidden read: a cool outline on Ryo (and Aoi), a small eye badge over his head, and Aoi tucked in beside him */
+  var EYE = null, TUCK = null;
+  function hidRead(h) { var r = W.ryo, a = W.aoi;
+    if (!EYE || !EYE.isConnected) { EYE = document.createElement('div'); EYE.id = 'wsEye'; EYE.innerHTML = '<svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 7 Q10 -1 19 7 Q10 15 1 7 Z" fill="none" stroke="#bff0ff" stroke-width="1.8"/><circle cx="10" cy="7" r="2.6" fill="#bff0ff"/><path d="M2 12 L18 2" stroke="#ff7a6a" stroke-width="2" stroke-linecap="round"/></svg>'; layer.appendChild(EYE); W.ints.push({ el: EYE }); }
+    [r, a].forEach(function (s) { if (s && s.el) s.el.classList.toggle('wshid', !!h); });
+    EYE.classList.toggle('on', !!h); if (h) { var tf = 'translate3d(' + r.x.toFixed(0) + 'px,' + (r.y - SPH * CFG.chK - 24).toFixed(0) + 'px,0)'; if (EYE._tf !== tf) { EYE._tf = tf; EYE.style.transform = tf; } }
+    if (h && a && a.el) { var hs = HIDES.filter(function (q) { return inR(q.r, r.x, r.y); })[0]; if (hs) { var side = hs.r[0] < 300 ? 1 : -1, tx = r.x + side * 13, ty = r.y + 5;
+        if (!TUCK || TUCK.id !== hs.id) { TUCK = { id: hs.id }; evw('tuck:' + hs.id); } a.x = tx; a.y = ty; a.v = 0; a.el.classList.add('hid'); try { a.dir = r.dir; } catch (e) {} place(a, 0); } }
+    else if (TUCK) { TUCK = null; if (a && a.el) a.el.classList.remove('wshid'); } }
+  WS.tuck = function () { return TUCK && TUCK.id; };
   /* ---------------- wraps (installed after load: outermost) ---------------- */
   function install() {
     if (WS.installed) return; WS.installed = 1;
@@ -367,8 +581,8 @@
     if (typeof c2ActC === 'function') { var ac0 = c2ActC; c2ActC = function (k, a) { if (k === 'town' && a === 'ws_gate') { if (questOn() && ST().st !== 'done') { enter(); return true; } } return ac0.apply(this, arguments); }; }
     if (typeof c2DoorOf === 'function') { var dr0 = c2DoorOf; c2DoorOf = function (k) { if (k === KEY) return GATE; return dr0.apply(this, arguments); }; }
     if (typeof c2HideAt === 'function') { var hd0 = c2HideAt; c2HideAt = function (x, y) { if (inRoom()) { for (var i = 0; i < HIDES.length; i++) { var h = HIDES[i]; if (inR(h.r, x, y) && (!h.timed || VENT.on)) return { id: 'ws_' + h.id, r: h.r }; } return null; } return hd0.apply(this, arguments); }; }
-    if (typeof inSafe === 'function') { var sf0 = inSafe; inSafe = function () { if (inRoom()) return false; return sf0.apply(this, arguments); }; } /* the street is not a safe hub */
-    /* overpowered: Ch2's HP curve (FFF_HPC) writes each foe's HP at startMatch; a caught crew gets x opK on top of it */
+    if (typeof inSafe === 'function') { var sf0 = inSafe; inSafe = function () { if (inRoom()) return false; return sf0.apply(this, arguments); }; }
+    if (typeof walkTo === 'function') { var wk0 = walkTo; walkTo = function (x, y, fromTap) { if (fromTap && !INTAP) { try { var r = tapStreet(x, y); if (r != null) return r; } catch (e) { evw('err:tap:' + (e && e.message)); } } return wk0.apply(this, arguments); }; }
     try { var UI0 = root.FFF_UI; if (UI0 && typeof UI0.startMatch === 'function') { var smW = UI0.startMatch; UI0.startMatch = function (me, story) { var r = smW.apply(this, arguments);
       try { var c = story && story.ctx, b = UI0.ST && UI0.ST.b; if (c && c.wsOP && b && b.grp && !c._wsOpDone) { c._wsOpDone = 1; b.grp.forEach(function (g) { if (!g) return; var m = Math.round((g.max || g.hp) * CFG.opK); g.hp = Math.round(g.hp * CFG.opK); g.max = m; }); evw('op:hp:' + b.grp.map(function (g) { return g.hp; }).join('-')); try { if (UI0.render) UI0.render(); } catch (eR) {} } } catch (e) { evw('err:op:' + (e && e.message)); }
       return r; }; } } catch (eU) {}
@@ -389,12 +603,14 @@
     if (typeof c2Back === 'function') { var bk0 = c2Back; c2Back = function (win, st) { var r = bk0.apply(this, arguments);
       try { var c = st && st.ctx; if (c && (c.ws || c.dgm === RID)) { var more = !!(win && !st.escaped && c.wave && c.wave.n === 1 && W.waveQ);
           evw('back:' + (win && !st.escaped ? 'win' : st && st.escaped ? 'esc' : 'loss') + (more ? ':more' : '') + ':' + nDown());
-          if (!more) W.wsOP = 0; setTimeout(afterFight, 60); } } catch (e) { evw('err:back:' + (e && e.message)); } return r; }; }
+          if (!more) W.wsOP = 0; later(60, afterFight); } } catch (e) { evw('err:back:' + (e && e.message)); } return r; }; }
     try { var EN = root.ENGINE; if (EN && typeof EN.dueJoin === 'function') { var dj0 = EN.dueJoin; EN.dueJoin = function (b) { var r = dj0.apply(this, arguments);
       try { var sto = root.FFF_UI && FFF_UI.ST && FFF_UI.ST.story, c = sto && sto.ctx; if (c && c.wsHeard && !c.wsCalled && b && !b.over && (b.s[0].turns | 0) >= 1 && b.grp.some(function (g) { return g && g.hp > 0; })) callOut(b, c); } catch (e) { evw('err:dj:' + (e && e.message)); }
       return r; }; } } catch (eE) {}
-    /* Nails' next debrief: the unseen line (Erik t1421u) */
-    try { var NB = root.FFF_TKQ && FFF_TKQ.NB; if (NB && NB.d1 && !NB._ws) { NB._ws = 1; var d1 = NB.d1; Object.defineProperty(NB, 'd1', { configurable: true, enumerable: true, get: function () { if (!WS.unseen()) return d1; var L = d1.slice(); L.splice(2, 0, ['mb2_arcade', 'And Wagashi Row. Nobody saw a thing. Good.']); return L; }, set: function (v) { d1 = v; } }); } } catch (eN) {}
+    /* the attacking side's debrief line for an unseen takeover (Nails: next debrief, Erik t1421u) */
+    try { var NB = root.FFF_TKQ && FFF_TKQ.NB; if (NB && NB.d1 && !NB._ws) { NB._ws = 1; var d1 = NB.d1; Object.defineProperty(NB, 'd1', { configurable: true, enumerable: true, get: function () { var u = ROUTES.nails.attacker.debrief.unseen; if (!u || !(ROUTES.nails.live && (function () { var e = E().ws; return e && e.st === 'done' && !e.seen; })())) return d1; var L = d1.slice(); L.splice(2, 0, u); return L; }, set: function (v) { d1 = v; } }); } } catch (eN) {}
+    try { if (root.FFF_GLINT && FFF_GLINT.reg) FFF_GLINT.reg('wst', glints); } catch (eG) {}
+    btHook(); try { later(0, btHook); } catch (eB) {}
     evw('ready');
   }
   WS.install = install;

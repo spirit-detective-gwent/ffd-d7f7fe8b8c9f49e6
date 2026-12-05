@@ -5,7 +5,7 @@ import pathlib
 root = pathlib.Path(__file__).resolve().parents[2]
 idx = root / 'index.html'
 here = root / 'tools/wagastealth'
-js = (here / 'ws.js').read_text().replace('  /*@ART@*/\n', (here / 'art.js').read_text())
+js = (here / 'ws.js').read_text().replace('  /*@ART@*/\n', (here / 'art.js').read_text()).replace('  /*@BT@*/\n', (here / 'bt.js').read_text())
 B, E = '/* WST_BEGIN */\n', '/* WST_END */\n'
 s = idx.read_text()
 if B in s:
