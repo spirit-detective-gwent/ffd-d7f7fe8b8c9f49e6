@@ -4008,7 +4008,7 @@ body.fff-dlg-on #qnote{
 </style>
 <style>
 /* v6.5.15 Bond level-up card (styled after the #wspot card reward) */
-#wlvc{position:fixed;inset:0;z-index:85;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px 16px;box-sizing:border-box;background:radial-gradient(circle at 50% 42%,var(--glow),rgba(4,4,10,.92) 62%)}
+#wlvc{position:fixed;inset:0;z-index:950;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px 16px;box-sizing:border-box;background:radial-gradient(circle at 50% 42%,var(--glow),rgba(4,4,10,.92) 62%)}
 #wlvc.on{display:flex}
 #wlvc.fierce{--rc:#ff7a2a;--rd:#5c2a00;--rg:rgba(255,122,42,.7);--glow:rgba(255,160,70,.30);--path:#ffb070;--path2:#ffe0b8}
 #wlvc.strategic{--rc:#5cc8ff;--rd:#0a2a66;--rg:rgba(92,200,255,.55);--glow:rgba(92,200,255,.30);--path:#8ed8ff;--path2:#c8f0ff}
@@ -16964,7 +16964,7 @@ var HITEM = { candy: { n: 'Candy bar', pct: 0.1, ic: '\ud83c\udf6b', rank: 1 }, 
 var W = { guards: [], paused: false, run: false, lastTap: null, dust: 0, on: false, S: 0.7, cam: { x: 0, y: 0 }, vw: 0, vh: 0, tiles: {}, path: [], trail: [], walked: 0, rollAcc: 0, cool: 0, busy: false, foes: [], roam: [], roamT: SP.roamFirst, dlg: null, t: 0, safe: 0 };
 function freshBinds() { try { return ST.set.binds ? JSON.parse(JSON.stringify(ST.set.binds)) : null; } catch (e) { return null; } }
 function freshPad() { try { return ST.set.padBinds ? JSON.parse(JSON.stringify(ST.set.padBinds)) : null; } catch (e) { return null; } }
-function fresh() { return { arcTok: null /* v6568-tourney: arcade tokens, listed so load() keeps them; NG+ via ngKeep */, crewDown: {} /* fix: beaten Ch1 crews stay down */, binds: freshBinds() /* v5.3.1 mouse + keyboard layout, per save */, padBinds: freshPad() /* v5.3.1 controller layout, per save */, padRev: (ST.set && ST.set.padRev) || 611, rumble: (ST.set && ST.set.rumble) || 'normal', autoRun: !!(ST.set && ST.set.autoRun) /* v5.3.1 */, audioMode: (ST.set && ST.set.audioMode) || 'auto' /* v5.3.1 Hi-Fi on PC / iPad */, pcScale: (ST.set && ST.set.pcScale) || '150' /* v5.3.1 PC scale, per save */, txtSize: (ST.set && ST.set.txtSize) || 'md' /* v6.0.1 Text size, per save */, musVol: (ST.set && ST.set.musVol) || 100, sfxVol: (ST.set && ST.set.sfxVol) || 100, shake: (ST.set && ST.set.shake) || 'normal', flash: (ST.set && ST.set.flash) || 'normal', deadz: (ST.set && ST.set.deadz) || 'normal' /* v6.1 comfort */, c2pre: 0, ngp: 0, journalLog: null, crewRep: null, qTrack: '', qTrackPick: 0 /* v6.5.13: listed so load() keeps them. New Game Plus, its journal and crew rep, and the tracked quest were dropped on every reload */, mealEdge: null /* v6563 GGD-50: Clean plate / sip after a counter meal; listed so load() keeps it; fresh in NG+ */, bond: null /* v4.13 Bond (global, both fighters) */, x: WD.start[0], y: WD.start[1], items: 0, wins: 0, losses: 0, intro: 0, gouki: 0, dbl: 0, gkPh: 0, gkRevives: 0, gkPhp: null, gkPsp: null, hp: MAXHP, sp: 0,
+function fresh() { return { chase: 0, chk: null /* CHH: chase-handoff, listed so load() keeps them */, arcTok: null /* v6568-tourney: arcade tokens, listed so load() keeps them; NG+ via ngKeep */, crewDown: {} /* fix: beaten Ch1 crews stay down */, binds: freshBinds() /* v5.3.1 mouse + keyboard layout, per save */, padBinds: freshPad() /* v5.3.1 controller layout, per save */, padRev: (ST.set && ST.set.padRev) || 611, rumble: (ST.set && ST.set.rumble) || 'normal', autoRun: !!(ST.set && ST.set.autoRun) /* v5.3.1 */, audioMode: (ST.set && ST.set.audioMode) || 'auto' /* v5.3.1 Hi-Fi on PC / iPad */, pcScale: (ST.set && ST.set.pcScale) || '150' /* v5.3.1 PC scale, per save */, txtSize: (ST.set && ST.set.txtSize) || 'md' /* v6.0.1 Text size, per save */, musVol: (ST.set && ST.set.musVol) || 100, sfxVol: (ST.set && ST.set.sfxVol) || 100, shake: (ST.set && ST.set.shake) || 'normal', flash: (ST.set && ST.set.flash) || 'normal', deadz: (ST.set && ST.set.deadz) || 'normal' /* v6.1 comfort */, c2pre: 0, ngp: 0, journalLog: null, crewRep: null, qTrack: '', qTrackPick: 0 /* v6.5.13: listed so load() keeps them. New Game Plus, its journal and crew rep, and the tracked quest were dropped on every reload */, mealEdge: null /* v6563 GGD-50: Clean plate / sip after a counter meal; listed so load() keeps it; fresh in NG+ */, bond: null /* v4.13 Bond (global, both fighters) */, x: WD.start[0], y: WD.start[1], items: 0, wins: 0, losses: 0, intro: 0, gouki: 0, dbl: 0, gkPh: 0, gkRevives: 0, gkPhp: null, gkPsp: null, hp: MAXHP, sp: 0,
   deck: null, own: null, cards: null, nk: 0, lv: {}, lp: {}, sigLv: 0, chapter: 1, ch1: 0, ds: 0, sort: 'rarity', freeT: 0, patchT: 0, patchMig: 0, autoAdv: 0, hint: 0, soda: {}, sodaOn: 0, sodaK: '', heal: [], fights: 0, vm: vmFull(),
   act: 'ryo', chars: {}, mb: {}, sc: {}, cx: {}, int: null, dg: {}, gear: null, gseen: null, shops: {}, ch2: 0 /* v5.2 vendors' stock, Chapter Two cleared */, qs: null, qa: undefined, saved: null, sq: null, dgRf: null, qOff: null, stuT: null /* v5.3 (t1179u / t1180u / t1185u): listed here so load() / slotLoad() keep them (null / undefined = same meaning as missing) */, books: { common: 0, uncommon: 0 }, herbs: { leaf: 0, ginger: 0, gauze: 0 } /* v5.3 Skill Books, the herb pouch */, svV: 413, ess: 0, cur: 431, carry: '', seal: 0, evoLesson: 0, genjiTeach: 0 /* v6563: Genji's shadow lesson has been shown once; listed here so load() / slotLoad() keep it */, enhIntro: 0, c2hp: 0, c2acc: '', c2own: null, c2les: null, c2kos: 0, n9craft: 0, phBag: 0, foeStr: (ST.set && (ST.set.foeStr === 'weak' || ST.set.foeStr === 'strong' || ST.set.foeStr === 'max')) ? ST.set.foeStr : 'normal', ambRate: (ST.set && (ST.set.ambRate === 'few' || ST.set.ambRate === 'more')) ? ST.set.ambRate : 'normal', xpMode: (ST.set && ST.set.xpMode === 'grinder') ? 'grinder' : 'normal' /* v6.5.15 */, craft: {}, find: {}, cxNew: {}, cxItem: {}, cxFood: {}, bx: {}, sit: {}, wkit: {}, supLay: null /* v6565-supplyrooms: Ch1 cabinet layout, rolled once per save */, gsk: null /* v6.5.40 gang opener moves (batch 9) */, sota: null /* sun3-sota: Sota's scenes, spots, and the shrine (tools/sota/sota.js) */, hh: null /* v6566-handheld: the Kitsune BOY (tools/hh/hh.js) */ }; } /* v6.5.32: wkit looted flags kept on load */ // v4.31 ess = Spirit Essence (save key stays ess); items = yen; seal = Gouki's Medallions held; evoLesson = Genji's Common→Uncommon technique, unlocked once
 /* v4.3: per-character save fields. The top-level ones always belong to the ACTIVE fighter; switching parks them in SAVE.chars. */
@@ -23474,6 +23474,7 @@ function enter(resume) {
   var reOpen = v6513OpenFix(cold, resume);
   if (!SAVE.intro && (!resume || reOpen)) intro(0);
   else if (SAVE.bond && SAVE.bond.path && SAVE.bond.ask && !root.FFF_BOND_CONFIRM) { delete SAVE.bond.ask; save(); } /* a reload keeps the path already chosen; it does not open the lock prompt */
+  if (root.__chResume && root.__chResume(resume, cold)) GK_RESUME = false; /* CHH: mid-handoff reload -> the scooter pickup, not the Chapter One card */
   if (GK_RESUME) { GK_RESUME = false; setTimeout(function () { gkStuckResume(); }, 450); } /* v6.5.11: a reload after the duel screen covered the finale continues it */
 }
 /* ================= v4.11 THE NURSE'S OFFICE =================
@@ -25427,7 +25428,7 @@ function slotLoad(i) { var o = slotRead(i), s = slotSum(o); if (!s || s.bad) ret
   try { localStorage.setItem('fff_world', JSON.stringify(o)); } catch (e) { return false; } ev('world:slot:load:' + i);
   var keep = SAVE; W.placed = false; SAVE = fresh(); load(); if (hadBooks && i > 0) { try { localStorage.setItem(slotKey(i), JSON.stringify(SAVE)); } catch (e2) {} } W.lvHud = null; if (STORY) STORY.ensure(SAVE); W.restored = false; clearRoam(); W.crowdL = {}; W.ryo.x = SAVE.x; W.ryo.y = SAVE.y; W.aoi.x = SAVE.x; W.aoi.y = SAVE.y + 60; resetTrail(SAVE.x, SAVE.y, 3); syncMinis(); syncVend(); leaderSprites(); gearPaint(); camera(true); hud();
   W.restored = true; if (SAVE.intro && intRestore()) { try { AU.music(wTrack()); } catch (e) {} } W.placed = true; /* v4.37b (Ernest): back into the saved room, spot and facing (only the world start used to do this, so a slot load left you outside) */
-  toast('Loaded slot ' + i + '.'); if (GK_RESUME) { GK_RESUME = false; setTimeout(function () { gkStuckResume(); }, 450); } return keep !== SAVE; }
+  toast('Loaded slot ' + i + '.'); if (GK_RESUME && root.__chResume && root.__chResume(true, true)) GK_RESUME = false; /* CHH */ if (GK_RESUME) { GK_RESUME = false; setTimeout(function () { gkStuckResume(); }, 450); } return keep !== SAVE; }
 function slotDel(i) { try { localStorage.removeItem(slotKey(i)); } catch (e) {} ev('world:slot:del:' + i); }
 function savesMenu() { pause('saves'); } // v4.31: the Saves tab (was a dialog)
 CXD.dungeon = { k: 'Place', n: 'Relay Buildings', a: 'Each relay waits deep inside their own building. The Library is a maze of thirteen rooms: doors lock behind keys and switches, loops lead back to the foyer, and two safe rooms (the staff lounge and the reading nook) hold healing kits and two vending machines each, three buys per machine, paid in yen. No card upgrades inside a dungeon. The Art & Music Wing, the Cafeteria and the Sports Storehouse are corridors: the first bay is a safe room with a soda machine and a food machine, and the deep room holds the relay. Possessed students patrol the rest. Search the deep rooms for gear.' };
@@ -33408,7 +33409,7 @@ function lvcHtml(p, lv) { var N = STORY.BOND.N[p] || '';
   return '<div class="lcard"><i class="rgem"></i><span class="rlab">Bond</span><div class="art">' + LVC_FOX + '<div class="lvk">Bond</div><div class="lvn">Lv ' + lv + '</div><div class="pname">' + N + '</div></div><div class="txt">' + (LV_TITLE[lv] ? '<p class="lvt">' + LV_TITLE[lv] + '</p>' : '') + rows + '</div></div><p class="wcap">BOND LEVEL UP</p><button type="button" class="wnext">Nice!</button>'; }
 function lvQ() { var B = STORY && STORY.bond ? STORY.bond(SAVE) : null; if (!B) return []; if (!Array.isArray(B.lq)) B.lq = []; return B.lq; }
 function lvQueue(lv, from) { if (!(lv > 1)) return; var q = lvQ(), a = from != null && from < lv ? from + 1 : lv; for (var l = a; l <= lv; l++) if (q.indexOf(l) < 0) q.push(l); q.sort(function (x, y) { return x - y; }); ev('party:level:queue:' + q.join(',')); }
-var LVC_MODAL = '#wspot.on,#wdlg.on,#wcards.on,#wpause.on,#wcrawl.on,#wchap.on,#clog.on,#result.on,#game.on,#title.on,#settings.on,#wlvc.on,#wcomment.on,#wrest.on,#holdPause.on,#wchT.on,#whelp.on';
+var LVC_MODAL = '#wspot.on,#wdlg.on,#wcards.on,#wpause.on,#wcrawl.on,#wchap.on,#clog.on,#result.on,#game.on,#title.on,#settings.on,#wlvc.on,#wcomment.on,#wrest.on,#holdPause.on,#wchT.on,#whelp.on,#bkui'; /* CHH */
 function lvCalm() {
   try {
     if (!W.on || !SAVE.intro || W.lvcOn) return false;
@@ -33416,6 +33417,7 @@ function lvCalm() {
     if (root.FFF_HELD) return false;
     if ((root.FFF_UI && root.FFF_UI.ST && root.FFF_UI.ST.inGame) || (root.ST && root.ST.inGame)) return false;
     if (W.busy || W.cut || W.dlg || W.scr || W.pan || W.fading || W.qBusy) return false;
+    if (root.__chHold && root.__chHold()) return false; /* CHH: held through the Ch1 -> Ch2 scooter chase */
     if (document.querySelector(LVC_MODAL)) return false;
     if (document.getElementById('wfade') || document.getElementById('wchap')) return false; /* v6.5.29: fadeBlack / chapter card even after .on is cleared */
     try { if (typeof c2On === 'function' && c2On()) { var _cs = typeof c2S === 'function' ? c2S() : null; if (_cs && !_cs.e.arrive) return false; } } catch (eC2) {}
@@ -33434,7 +33436,7 @@ function lvDefer() {
   try { if (!document.querySelector('#wdlg.on')) W.dlg = false; } catch (e1) {}
   ev('party:level:defer');
 }
-function lvShow() { var q = lvQ(); if (!q.length) return; var B = STORY.bond(SAVE), p = B.path; if (!p) { q.length = 0; return; }
+function lvShow() { var q = lvQ(); if (!q.length) return; if (root.__chHold && root.__chHold()) return; /* CHH */ var B = STORY.bond(SAVE), p = B.path; if (!p) { q.length = 0; return; }
   var e = document.getElementById('wlvc'); if (!e) { e = document.createElement('div'); e.id = 'wlvc'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', 'Bond level up'); document.body.appendChild(e); }
   var lv = q[0]; W.lvcOn = 1; W.dlg = true; W.path = []; W.arrive = null; try { stickEnd(); } catch (e0) {} W.stv = null;
   e.innerHTML = lvcHtml(p, lv); e.className = 'on ' + p; e.dataset.lv = lv; ev('party:level:card:' + lv + ':' + p);
@@ -33444,13 +33446,14 @@ function lvShow() { var q = lvQ(); if (!q.length) return; var B = STORY.bond(SAV
   var arm = armModalUnlock(b, LOCK);
   var _nto = (root.FFF_NATIVE_TO || setTimeout);
   function take() {
-    if (arm.locked()) return;
+    if (arm.locked() || b.__took) return; b.__took = 1; /* CHH: one take, by click or pointerup */
     b.onclick = null;
     try { AU.play('place', { gain: 0.7 }); } catch (e2) {}
     var i = q.indexOf(lv); if (i >= 0) q.splice(i, 1); save(); ev('party:level:nice:' + lv); e.classList.add('take');
     _nto(function () { e.className = ''; e.innerHTML = ''; if (q.length) { W.lvcOn = 0; lvShow(); return; } W.lvcOn = 0; W.dlg = false; try { hud(); } catch (e3) {} }, 320);
   }
   b.onclick = function (ev0) { if (ev0 && ev0.stopPropagation) ev0.stopPropagation(); take(); };
+  b.addEventListener('pointerup', function (ev0) { if (ev0 && ev0.stopPropagation) ev0.stopPropagation(); take(); }); /* CHH */
 }
 partyCheer = function (lv, from) { lvQueue(lv, from); try { save(); } catch (e) {} };
 root.partyCheer = partyCheer;
@@ -34817,7 +34820,8 @@ function bkBot(mode) { var tapT = 0, pro = mode === 'pro', sc = mode !== 'slow',
     var f = 1; o.x = f * hx + l2 * -hy; o.y = f * hy + l2 * hx; return o; }; }
 /* ---------- the chase ---------- */
 function bikeChase(done, opt) { opt = opt || {}; if (W.bike) return; ev('world:bike:start'); if (opt.handoff) sotaChaseMusic(); /* W2B-MUSIC */ bkClearHaz(); if (root.FFF_DISTRICT && root.FFF_DISTRICT.preload) root.FFF_DISTRICT.preload('world/'); /* perf40 */
-  var B = W.bike = { t: opt.t0 || 0, s: opt.s0 || 0, d: 0, v: 0, z: 0, hop: 0, stun: 0, stumble: 0, goWait: 0, hitTier: 0, hitWho: 0, ph: (opt.s0 || 0) >= 1 ? 'B' : 'A', A: bkPath(BK.A), done: done, cross: null, bus: null, red: null, log: [], seen: {}, botMode: typeof opt.bot === 'string' ? opt.bot : (root.FFF_BIKE_BOT || ''), bot: opt.bot ? (typeof opt.bot === 'string' ? bkBot(opt.bot) : opt.bot) : root.FFF_BIKE_BOT ? bkBot(root.FFF_BIKE_BOT) : null };
+  if (root.__chPrep) root.__chPrep(opt); /* CHH: start at the scooter pickup */
+  var B = W.bike = { t: opt.t0 || 0, s: opt.s0 || 0, d: 0, v: 0, z: 0, hop: 0, stun: 0, stumble: 0, goWait: 0, hitTier: 0, hitWho: 0, ph: (opt.s0 || 0) >= 1 ? 'B' : 'A', A: bkPath(opt.path || BK.A), done: done, cross: null, bus: null, red: null, log: [], seen: {}, botMode: typeof opt.bot === 'string' ? opt.bot : (root.FFF_BIKE_BOT || ''), bot: opt.bot ? (typeof opt.bot === 'string' ? bkBot(opt.bot) : opt.bot) : root.FFF_BIKE_BOT ? bkBot(root.FFF_BIKE_BOT) : null };
   B.home = [[W.ryo.x, W.ryo.y, W.ryo.dir], [W.aoi.x, W.aoi.y, W.aoi.dir]]; B.sA = B.A.len; if (B.s >= 1) B.s = B.sA + Math.max(0, B.s);
   W.dlg = true; W.cut = true; sLock(1, 'bike'); W.path = []; W.arrive = null; B.pan = W.pan; W.pan = null; W.camFocus = null; if (typeof sotaCamEnd === 'function') sotaCamEnd(); /* the shrine's held camera lets go; the map camera follows Ryo */
   var go = function () { if (typeof sotaRackEnd === 'function') sotaRackEnd(); /* t3641u: the rack's overlay riders hand over to the chase */ bkBuild(B); bkInput(B); bkPlace(B, 0); B.last = performance.now(); B.raf = requestAnimationFrame(function f(now) { if (W.bike !== B) return; bkTick(B, now); if (W.bike === B && !B.end) B.raf = requestAnimationFrame(f); }); };
@@ -34833,6 +34837,7 @@ function bkBuild(B) { var e = B.el = document.createElement('div'); e.id = 'bkui
   document.body.appendChild(e); B.cv = e.querySelector('canvas'); B.ring = e.querySelector('.ring'); B.nub = B.ring.querySelector('i'); B.clk = e.querySelector('.clk'); B.me = e.querySelector('.me'); B.tipE = e.querySelector('.tip');
   B.rd = e.querySelector('.riders'); new Image().src = BKS.src;
   B.tipQ = B.s > 1 ? [] : [[0.4, 'Push ahead to kick along'], [5, 'Tilt to steer through the corners'], [11, 'Let go to coast \u00b7 pull back to brake'], [17, 'Tap ahead for a harder push-off'], [23, 'Swipe up to hop curbs, rails and cones']];
+  if (B.t > 0) B.tipQ.forEach(function (q) { q[0] += B.t; }); /* CHH: the clock starts later at the pickup, the tips keep their spacing */
   sotaSndEngine && bkEngine(0.35); }
 function bkTip(B, t) { B.tipE.textContent = t; B.tipE.classList.remove('go'); void B.tipE.offsetWidth; B.tipE.classList.add('go'); }
 /* Ban's motorcycle, far off: a low, filtered rumble (the shrine's engine voice, quieter) */
@@ -35023,7 +35028,7 @@ function bkStartStation(B) { var DZ = root.FFF_DISTRICT; if (!(DZ && DZ.station 
 function bkDlgUp(B) { if (B.dlgHome) return; B.dlgHome = ['wdlg', 'wtoast'].map(function (id) { var e = document.getElementById(id); if (!e || !e.parentNode || e.parentNode === document.body) return null; var h = [e, e.parentNode, e.nextSibling]; document.body.appendChild(e); return h; }); document.body.classList.add('bkdlg'); }
 function bkDlgDown(B) { document.body.classList.remove('bkdlg'); var H = B.dlgHome; B.dlgHome = null; (H || []).forEach(function (h) { if (!h) return; try { if (h[2] && h[2].parentNode === h[1]) h[1].insertBefore(h[0], h[2]); else h[1].appendChild(h[0]); } catch (e) {} }); }
 function bkEnd(B, grade) { if (B.end) return; bkDlgUp(B); sotaChaseCut(grade); B.end = grade; B.lock = 1; cancelAnimationFrame(B.raf); ev('world:bike:end:' + grade); B.v = 0; var t = B.t, best = (SAVE.bike && SAVE.bike.best) || 0, TD = bkTod(), ST = bkStn();
-  SAVE.bike = SAVE.bike && typeof SAVE.bike === 'object' ? SAVE.bike : {}; SAVE.bike.runs = (SAVE.bike.runs | 0) + 1; var GR = { road: 1, gate: 2, platform: 3 };
+  SAVE.bike = SAVE.bike && typeof SAVE.bike === 'object' ? SAVE.bike : {}; SAVE.bike.runs = (SAVE.bike.runs | 0) + 1; SAVE.chase = 1; delete SAVE.chk; /* CHH */ var GR = { road: 1, gate: 2, platform: 3 };
   if (!SAVE.bike.grade || GR[grade] > GR[SAVE.bike.grade]) SAVE.bike.grade = grade; if (grade === 'platform' && (!best || t < best)) { SAVE.bike.best = Math.round(t * 10) / 10; B.newBest = 1; } save();
   B.clk.textContent = grade === 'platform' ? bkClock(B) : TD.end; B.el.classList.add('done');
   var L = { platform: [['', '<p class="dim">They hit the platform as the doors slide shut in their faces.</p>'], ['', '<p class="dim">Behind the glass, the man in the long coat smirks.</p>'], ['aoi', 'Seconds. We missed him by seconds.']],
@@ -35090,6 +35095,59 @@ function sotaKbKeyItem() { var o = sotaS(); if (o.kbKey) return; o.kbKey = 1; sa
   document.head.appendChild(st); })();
 root.FFF_BIKE = { start: bikeChase, bot: bkBot, K: BK, CFG: BK_CFG, OBS: BK_OBS, MAT: BK_MAT, T1: BK_T1, T3: BK_T3, WOBBLE: BK_WOBBLE, CRASH: BK_CRASH, class: bkClass, hit: bkHit, path: bkPath, at: bkAt, S: BKS, BEATS: BK_BEATS, beat: bkBeat, hooks: (root.FFF_BIKE && root.FFF_BIKE.hooks) || [], drawHooks: (root.FFF_BIKE && root.FFF_BIKE.drawHooks) || [], close: function () { if (W.bike) bkClose(W.bike); }, end: function (g) { if (W.bike) bkEnd(W.bike, g); } };
 /*BIKE_END*/
+/* CHH_BEGIN chase-handoff */
+/* chase-handoff (Erik t1331u): the scooter chase is the Ch1 -> Ch2 handoff. Checkpoint at the pickup, SAVE.chase when it is done, resume on Continue,
+   the Chapter Two prompt rides it first, and the Bond card is held until it is over. */
+(function () {
+  if (root.__chHold) return;
+  function chDone() { try { if (root.FFF_BIKE_OFF || SAVE.chase || (SAVE.bike && (SAVE.bike.runs | 0) > 0)) return true; if (typeof c2On === 'function' && c2On()) return true; if ((SAVE.chapter | 0) >= 2) return true; } catch (e) {} return false; }
+  function pending() { return !!(typeof goukiDown === 'function' && goukiDown() && !chDone()); }
+  function midHandoff() { return !!(SAVE.gouki && !SAVE.ch1 && pending()); } /* Gouki fell, Chapter One not closed, chase not finished */
+  root.__chHold = function () { try { return !!(W.bike || W.chGo || W.ch1Chase || document.getElementById('bkui') || midHandoff()); } catch (e) { return false; } };
+  root.FFF_CHASE = { done: chDone, pending: pending };
+  function pickPos() {
+    if (W.rackRide) return [W.rackRide.ryo, W.rackRide.aoi];
+    var c = SAVE.chk; if (c && c.at === 'pickup' && c.r && c.a) return [c.r, c.a];
+    var TA = RKT.aoi, TR = RKT.ryo, a = TA[TA.length - 1], r = TR[TR.length - 1];
+    return [[RKT.L[0] + r[1], RKT.AY + r[2]], [RKT.L[1] + a[1], RKT.AY + a[2]]]; }
+  root.__chPrep = function (opt) {
+    try { if (W.lvcOn && root.lvDefer) root.lvDefer(); } catch (e0) {} /* a card already up goes back in the queue */
+    if ((opt.s0 || 0) >= 1 || opt.path) return;
+    var r = W.ryo, P = pickPos(); if (!(opt.handoff || opt.pickup) || Math.hypot(r.x - P[0][0], r.y - P[0][1]) > 160) return;
+    var path = [[r.x, r.y], [1440, r.y], [1440, 3990]]; /* rack -> Gate Avenue -> the Front Gate (the old route's last leg) */
+    opt.path = path; if (opt.t0 == null) opt.t0 = Math.max(0, (bkPath(BK.A).len - bkPath(path).len) / BK.vHold);
+    if (!chDone()) { SAVE.chk = { at: 'pickup', r: [Math.round(r.x), Math.round(r.y)], a: [Math.round(W.aoi.x), Math.round(W.aoi.y)] }; try { save(); } catch (e1) {} ev('world:chase:checkpoint'); }
+    ev('world:chase:from:pickup'); };
+  function free() { return !!(W.on && !W.bike && !W.dlg && !W.cut && !W.busy && !W.fading && !W.pan && !document.querySelector('#wdlg.on,#wchap,#wfade,#title.on,#game.on,#result.on,#wpause.on,#wlvc.on,#bkui')); }
+  function toPickup(then) {
+    fadeBlack(function () { if (W.inside) intExit(true); var P = pickPos(), ry = W.ryo, ao = W.aoi;
+      try { RKS.out = 1; RKS.busy = 0; rkBuild(); } catch (e0) {}
+      ry.x = P[0][0]; ry.y = P[0][1]; ao.x = P[1][0]; ao.y = P[1][1]; if (Math.hypot(ao.x - ry.x, ao.y - ry.y) < 30) { ao.x = ry.x + 36; ao.y = ry.y; } /* side by side on the plaza, east of Ryo (clear of the rack), never stacked */ ry.dir = 2; ao.dir = 2; resetTrail(ry.x, ry.y, 2); W.path = []; W.arrive = null; W.cut = true; W.cutRun = null; /* held like the live take-out: follow() would walk her onto Ryo's trail point */
+      place(ry, 0); place(ao, 0); try { sotaDusk(2); } catch (e1) {} camera(true); ev('world:chase:pickup'); }, then); }
+  function ride(done) { W.chGo = 1; W.dlg = true; bikeChase(function () { W.chGo = 0; done(); }, { handoff: 1, pickup: 1 }); }
+  function readyPrompt(done) { W.dlg = true; ev('world:chase:ready');
+    dialog('<b>The 5:00 Express</b><p>The scooters are out of the rack. Ban\u2019s motorcycle is long gone down Gate Avenue, and the train leaves in eight minutes.</p>',
+      [['Ride', function () { ride(done); }, 'hot']], null); }
+  function closeCh1() { sotaKbKeyItem(); fadeBlack(sotaShrineOff, chapterCard); } /* the same close as the live ending */
+  /* called from enter() (cold = first entry since the page loaded) and from Load slot, BEFORE the v6.5.66 GK_RESUME (gkCardOpen) path: that path
+     treats 'Gouki down, ending played, Chapter One not closed' as 'the card never came' and jumps straight to the Chapter One card, which skipped the chase.
+     Returns true when it takes the reload over (the caller then drops GK_RESUME). */
+  root.__chResume = function (resume, cold) {
+    if (!resume || !cold || !SAVE.intro || W.chRes || W.bike || W.chGo || !(midHandoff() && SAVE.sc && SAVE.sc.ending)) return false;
+    W.chRes = 1; ev('world:chase:resume:due'); var n = 0; try { RKS.out = 1; RKS.ok = 0; } catch (e0) {} /* the rack stays empty (no cable-locked pair, no rack banter on load) */
+    (function wait() { if (W.bike || W.chGo || !midHandoff()) { W.chRes = 0; return; }
+      if (!free()) { if (++n < 1200) setTimeout(wait, 250); else W.chRes = 0; return; }
+      W.chGo = 1; toPickup(function () { W.chRes = 0; ev('world:chase:resume'); readyPrompt(closeCh1); }); })(); return true; };
+  /* 'Continue my save' into Chapter Two with the chase never finished: ride it first, then Chapter Two */
+  if (typeof c2Begin === 'function' && !c2Begin._chh) { var c2b0 = c2Begin;
+    c2Begin = function (freshStart) {
+      if (!freshStart && W.on && !W.bike && pending()) { ev('world:chase:c2gate'); W.chGo = 1;
+        toPickup(function () { ride(function () { sotaKbKeyItem(); SAVE.ch1 = 1; SAVE.chase = 1; delete SAVE.chk; save(); ev('world:chase:c2go'); fadeBlack(sotaShrineOff, function () { c2b0(false); }); }); });
+        return; }
+      return c2b0.apply(this, arguments); };
+    c2Begin._chh = 1; }
+})();
+/* CHH_END */
 function n9Wardens(lines, done) {
   syncWardens(true);
   var sh = PLACES.filter(function (q) { return q.id === 'shrine'; })[0];
