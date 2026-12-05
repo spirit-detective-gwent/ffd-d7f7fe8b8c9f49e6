@@ -2146,9 +2146,22 @@ svg.opntrail.st polyline.sa{--d:-8px}svg.opntrail.st polyline.sb{--d:8px}svg.opn
 .wprop.gkseam{pointer-events:none}.fcrk .fcg{opacity:.3;transition:opacity .35s;will-change:opacity}.fcrk.flare .fcg{opacity:1}.fcrk .fcg.pulse{animation:ccondp 2.6s ease-in-out infinite alternate}
 .fcrk.dull{filter:grayscale(.9) brightness(.55) opacity(.7) !important}.fcrk.dull .fcg{display:none}.fcrk.dim .fcg{animation:none;opacity:.05}.fcrk.dim{filter:brightness(.7) saturate(.6) !important}
 .wprop.gkseam.dull{filter:grayscale(.9) brightness(.55) opacity(.6) !important}
-.wprop.gkside{border-radius:3px 3px 0 0;background:linear-gradient(90deg,#3c2a1e,#8a5a36 18%,#9a673f 50%,#8a5a36 82%,#3c2a1e);box-shadow:inset 0 0 0 2px #1c1622,0 3px 6px rgba(0,0,0,.35);pointer-events:none}
-.wprop.gkside b{position:absolute;left:10%;right:10%;top:46%;height:9px;border-radius:3px;background:linear-gradient(180deg,#d9dde2,#8c939b);box-shadow:inset 0 0 0 1.5px #1c1622;transition:transform .4s}
-.wprop.gkside.open b{transform:translateY(-34px) rotate(-8deg)}
+/* gym-sidebar (Erik t1284u): the side door is a real barred door. Frame + panelled leaf + a heavy steel drop-bar in two bolted brackets.
+   Room px (the prop is 62x230). Static paint; the only motion is the one-shot slide/fall (.slide) and the leaf swing (.open). Sparkle = FFF_GLINT. */
+.wprop.gkside{border-radius:4px 4px 0 0;background:linear-gradient(90deg,#1d2228,#3d4650 30%,#2a3038 70%,#15191e);box-shadow:inset 0 0 0 2px #121018,0 3px 6px rgba(0,0,0,.4);pointer-events:none;overflow:visible}
+.wprop.gkside s{position:absolute;left:5px;right:5px;top:5px;bottom:0;background:linear-gradient(90deg,#05070c,#101a2a 60%,#1d3450);box-shadow:inset 0 0 10px rgba(0,0,0,.9)}
+.wprop.gkside s::after{content:'';position:absolute;right:0;top:12%;bottom:0;width:70%;background:linear-gradient(270deg,rgba(170,205,240,.38),rgba(170,205,240,0));opacity:0;transition:opacity .5s .25s}
+.wprop.gkside u{position:absolute;left:5px;right:5px;top:5px;bottom:0;border-radius:2px 2px 0 0;transform-origin:100% 50%;transition:transform .55s cubic-bezier(.3,.7,.3,1);background:linear-gradient(180deg,rgba(255,255,255,0) 0 25%,rgba(0,0,0,.18) 25% 26%,rgba(255,255,255,0) 26% 100%),linear-gradient(90deg,#4a3222,#8f5d37 16%,#a26d43 48%,#8a5734 84%,#4a3222);box-shadow:inset 0 0 0 2px #1c1622}
+.wprop.gkside u::before{content:'';position:absolute;left:22%;right:22%;top:7%;height:13%;border:2px solid #1c1622;border-radius:2px;background:repeating-linear-gradient(45deg,rgba(40,50,60,.5) 0 2px,transparent 2px 6px),linear-gradient(160deg,#c8d9e6,#6f8798 60%,#4c6274)}
+.wprop.gkside u::after{content:'';position:absolute;left:14%;right:14%;top:56%;height:34%;border:2px solid rgba(28,22,34,.55);border-radius:2px;box-shadow:inset 0 2px 0 rgba(255,220,180,.18),inset 0 -2px 0 rgba(0,0,0,.25)}
+.wprop.gkside em{position:absolute;top:93px;width:15px;height:30px;border-radius:3px;z-index:2;background:radial-gradient(circle at 50% 18%,#d8dde3 0 1.6px,#30363e 2.2px,transparent 2.6px),radial-gradient(circle at 50% 82%,#d8dde3 0 1.6px,#30363e 2.2px,transparent 2.6px),linear-gradient(90deg,#3a414a,#8e979f 45%,#5b636c);box-shadow:inset 0 0 0 2px #15131b,0 2px 3px rgba(0,0,0,.5)}
+.wprop.gkside em.l{left:-9px}.wprop.gkside em.r{right:-9px}
+.wprop.gkside b{position:absolute;left:-15px;width:92px;top:99px;height:18px;border-radius:4px;z-index:1;will-change:transform;background:repeating-linear-gradient(135deg,#f2c230 0 4px,#1c1622 4px 8px) left/11px 100% no-repeat,repeating-linear-gradient(135deg,#f2c230 0 4px,#1c1622 4px 8px) right/11px 100% no-repeat,linear-gradient(180deg,#f4f7fa 0,#c3cad2 22%,#8a939d 62%,#4d545d 100%);box-shadow:inset 0 0 0 2px #15131b,0 4px 5px rgba(0,0,0,.5)}
+.wprop.gkside b i{position:absolute;left:37px;width:18px;top:-9px;height:11px;border:3px solid #15131b;border-bottom:0;border-radius:8px 8px 0 0;background:transparent;box-shadow:inset 0 2px 0 #c9302a,0 -1px 0 #e0544a}
+@keyframes gkbarOut{0%{transform:translate(0,0) rotate(0)}14%{transform:translate(2px,-4px) rotate(-1deg)}58%{transform:translate(-78px,-4px) rotate(-2deg)}74%{transform:translate(-92px,46px) rotate(-38deg)}86%{transform:translate(-96px,112px) rotate(-14deg)}93%{transform:translate(-96px,104px) rotate(-10deg)}100%{transform:translate(-96px,110px) rotate(-11deg)}}
+.wprop.gkside.slide b{animation:gkbarOut .9s cubic-bezier(.4,0,.6,1) forwards}
+.wprop.gkside.open b{transform:translate(-96px,110px) rotate(-11deg)}
+.wprop.gkside.open u{transform:perspective(260px) rotateY(62deg)}.wprop.gkside.open s::after{opacity:1}
 /* t3524u backstory: the honors sheet (struck names), the flashback veil (static, only while it plays), the dimmed past sprites */
 .wprop.gkhon{pointer-events:none;border:2px solid #2a2118;border-radius:2px;background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 9px,rgba(106,50,176,.85) 9px 11px),linear-gradient(#efe9d6,#ddd4bb);box-shadow:0 2px 5px rgba(0,0,0,.45)}
 #gkfb{position:absolute;left:0;top:0;right:0;bottom:0;z-index:91;pointer-events:none;display:none;background:radial-gradient(ellipse at 50% 50%,rgba(20,26,50,.22) 0%,rgba(6,8,22,.55) 100%)}#gkfb.on{display:block}
@@ -28671,20 +28684,34 @@ function gymHushFrame(dt) { var k = gymRoom(); if (!k || W.dlg || W.dgFight) ret
   if (W.gkE2 && W.gkE2.walk && !W.gkE2.stop && gkNear([W.gkE2.e, W.gkE2.s1])) { gkE2Call(); return true; }
   if (W.gkE3 && W.gkE3.t0 && !W.gkE3.stop && gkNear(W.gkE3.E.concat(W.gkE3.K.filter(function (s, i) { return W.gkE3.through.indexOf(i) < 0; })))) { gkE3Stop(); return true; }
   if (k === 'foyer' && gkE1Due() && !W.libPend && W.cool <= 0.6 && !document.querySelector('.helpov.on,#help.on')) { gkE1(); return true; }
+  if (k === 'side' && gkLive() && !W.libPend && !W.gkE3 && !W.gkHaul && W.cool <= 0.6) { var Sb = gymS(); if (!Sb.e.sidebolt && !Sb.e.sidesaw && gkBarNear()) { gkBarSaw(); return true; } } /* gym-sidebar */
   return false; }
 function gymHushTags(out, k, id) { if (!gkLive()) return; var h = gkH(); gkBackTags(out, k, id);
   if (k === 'lockers' && h.def.e2 && h.roll.saki === 'held' && W.gkN && W.gkN.saki && !W.gkE2) { var s = W.gkN.saki; out.push({ key: id + ':n:saki', lab: 'Look', x: s.x, y: s.y - SPH * 1.05 - 4, below: false, ax: s.x, ay: s.y + 40, R: 110, cls: '', fn: function () { scene(null, GKH.saki_look); } }); }
   if (k === 'side' && !gymS().e.sidebolt) { var a = lw(GYMG.side, [1032, 450]); out.push({ key: id + ':gkbolt', lab: 'Slide the bar', x: a[0] + 20, y: a[1] - 120, below: false, ax: a[0], ay: a[1], R: 120, cls: '', fn: gkBolt }); } }
 function gymHushSig() { var h = gymS().hush; return h && h.def ? Object.keys(h.def).join('') + (gymS().e.sidebolt ? 'b' : '') + (h.roll && h.roll.saki) : ''; }
 /* ---- the side door (east wall of the Side Court) ---- */
-function gkSideProp(k) { if (k !== 'side') return; var R = GYMG.side, a = lw(R, [1060, 330]), b = lw(R, [1122, 560]), e = document.createElement('i'); e.className = 'wprop gkside' + (gymS().e.sidebolt ? ' open' : ''); e.style.left = a[0] + 'px'; e.style.top = a[1] + 'px'; e.style.width = (b[0] - a[0]) + 'px'; e.style.height = (b[1] - a[1]) + 'px'; e.style.zIndex = 41; e.innerHTML = '<b></b>'; layer.appendChild(e); W.ints.push({ el: e }); W.gkSideEl = e; }
-function gkBolt() { var S = gymS(); if (S.e.sidebolt) return; S.e.sidebolt = 1; save(); AU.play('door', { gain: 0.8 }); ev('world:gym:side:unbolt'); if (W.gkSideEl) W.gkSideEl.classList.add('open'); if (typeof tagsBuild === 'function') try { tagsBuild(); } catch (e) {}
-  W.dlg = true; scene(null, GKH.bolt, function () { W.dlg = false; }); }
+function gkSideProp(k) { if (k !== 'side') return; var R = GYMG.side, a = lw(R, [1060, 330]), b = lw(R, [1122, 560]), e = document.createElement('i'); e.className = 'wprop gkside' + (gymS().e.sidebolt ? ' open' : ''); e.style.left = a[0] + 'px'; e.style.top = a[1] + 'px'; e.style.width = (b[0] - a[0]) + 'px'; e.style.height = (b[1] - a[1]) + 'px'; e.style.zIndex = 41; e.innerHTML = '<s></s><u></u><em class="l"></em><em class="r"></em><b><i></i></b>'; /* gym-sidebar */ layer.appendChild(e); W.ints.push({ el: e }); W.gkSideEl = e; }
+function gkBolt() { var S = gymS(); if (S.e.sidebolt) return; S.e.sidebolt = 1; save(); ev('world:gym:side:unbolt'); if (typeof tagsBuild === 'function') try { tagsBuild(); } catch (e) {}
+  W.dlg = true; gkBarSlide(function () { scene(null, GKH.bolt, function () { W.dlg = false; }); }); }
+/* gym-sidebar (Erik t1284u): the bar slides out of its brackets, clanks onto the floor, then the leaf swings open (one-shot CSS; three timers) */
+function gkBarSlide(done) { var e = W.gkSideEl, r = W.ryo; ev('world:gym:side:bar:slide');
+  if (r && e) { try { var bx = parseFloat(e.style.left) + 31, by = parseFloat(e.style.top) + 108; r.flip = bx < r.x; waddle(r, 0, Math.atan2(by - r.y, bx - r.x)); } catch (eF) {} }
+  if (!e || e.classList.contains('open')) { if (e) e.classList.add('open'); AU.play('door', { gain: 0.8 }); done(); return; }
+  e.classList.add('slide'); AU.play('gear_off', { gain: 0.7, rate: 0.8 });
+  setTimeout(function () { AU.play('clash', { gain: 0.55, rate: 1.25 }); ev('world:gym:side:bar:clank'); }, 780);
+  setTimeout(function () { e.classList.add('open'); AU.play('door', { gain: 0.8 }); ev('world:gym:side:bar:open'); }, 1050);
+  setTimeout(done, 1650); }
+/* gym-sidebar: Ryo sees the bar once (first time he is near it): he stops, looks at it, one line */
+function gkBarSaw() { var S = gymS(), r = W.ryo, e = W.gkSideEl; S.e.sidesaw = 1; save(); ev('world:gym:side:bar:saw');
+  if (r && e) { var bx = parseFloat(e.style.left) + 31, by = parseFloat(e.style.top) + 108; W.path = []; W.arrive = null; r.v = 0; r.flip = bx < r.x; waddle(r, 0, Math.atan2(by - r.y, bx - r.x)); }
+  gkSay('ryo', 'A steel bar across the side door. That slides off from in here.'); }
+function gkBarNear() { var e = W.gkSideEl, r = W.ryo; if (!e || !r || !e.parentNode) return false; var bx = parseFloat(e.style.left) + 31, by = parseFloat(e.style.top) + 120; return Math.hypot(r.x - bx, r.y - by) < 250; }
 function gkSideIn() { /* from the yard: lands in the Side Court; the bar bangs while he is up */ var S = gymS(); ev('world:gym:side:in'); W.gymFront = 0; W.path = []; W.dlg = true;
   var er = W.entRet; intFade(function () { W.dlg = false; gymGo('side', lw(GYMG.side, [990, 450])); W.inRet = gkSideOut(); AU.play('door', { gain: 0.7 }); if (gkLive()) { gkNoise('door', 1); gkSay('aoi', 'The bar bangs every time. They heard that.'); } }); }
 function gkSideOut() { var e = (typeof ENTS !== 'undefined' && ENTS) ? ENTS.find(function (q) { return q && q.to === 'gymside'; }) : null; return e && e.out ? e.out.slice() : gymRet(); }
-function gkSideUse() { /* the door from inside: always opens (Ryo slides the bar), out to the yard */ var S = gymS(); if (!S.e.sidebolt) { S.e.sidebolt = 1; save(); ev('world:gym:side:unbolt:out'); }
-  W.dlg = true; ev('world:gym:side:out'); W.inRet = gkSideOut(); intFade(function () { W.dlg = false; intExit(); }); }
+function gkSideUse() { /* the door from inside: always opens (Ryo slides the bar), out to the yard */ var S = gymS(), slid = !S.e.sidebolt; if (slid) { S.e.sidebolt = 1; save(); ev('world:gym:side:unbolt:out'); }
+  W.dlg = true; var go = function () { ev('world:gym:side:out'); W.inRet = gkSideOut(); intFade(function () { W.dlg = false; intExit(); }); }; if (slid && W.gkSideEl && gymRoom() === 'side') gkBarSlide(go); else go(); }
 /* ---- pill + the roll card ---- */
 function gkHud() { var p = document.getElementById('gkhush'); if (!gymRoom() || !gkLive()) { if (p) p.classList.remove('on'); return; }
   if (!p) { p = document.createElement('div'); p.id = 'gkhush'; p.addEventListener('click', function () { if (!W.dlg) gkRollCard(); }); (document.getElementById('world') || document.body).appendChild(p); }
@@ -28730,7 +28757,7 @@ var GKH = {
   haul_stop: [['ryo', 'Back off.', { mood: 'angry' }], ['gkenf', 'Your name\u2019s on the list too.', { mood: 'calm' }]],
   haul_won: [['', '<p class="dim">The enforcers go down. {name} stumbles back, shaking. The threads never reached them.</p>'], ['ryo', 'Out. Now.', { mood: 'neutral' }]],
   haul_none: [['', '<p class="dim">The gym PA crackles. A pause. Nobody is left to call.</p>'], ['aoi', 'So now they come for us.', { mood: 'neutral' }]],
-  bolt: [['', '<p class="dim">Ryo slides the bar back. Cold air from the yard. The side door is open now, from both sides.</p>'], ['aoi', 'A way in that skips the front. Loud, though.', { mood: 'neutral' }]],
+  bolt: [['', '<p class="dim">Ryo works the steel bar out of its brackets. It hits the floor with a clang. Cold air from the yard. The side door is open now, from both sides.</p>'], ['aoi', 'A way in that skips the front. Loud, though.', { mood: 'neutral' }]],
   buzz3: function (id) { return id ? [['', '<p class="dim">The buzzer sounds a third time. Far off, a door opens and shuts.</p>'], ['', '<p class="dim">The PA, flat: <b>\u201c' + GK_HNM[id] + '. Court.\u201d</b></p>'], ['ryo', '{slow}We rested. Somebody paid.{/slow}', { mood: 'sad' }]] : [['', '<p class="dim">The buzzer sounds a third time. Nobody is left to call.</p>']]; }
 };
 /* ===== BACKSTORY (t3524u / t3525u: Gouki is the free-will villain; in engine, map sprites only, no lighting change) =====
@@ -77620,6 +77647,8 @@ function glintFrame() { /* per frame, from tagsFrame: array reads and a few mult
   root.FFF_GLINT = { at: glintAt, reg: glintReg, seen: glintSeen, quiet: glintQuiet, S: GL, cue: glintCue, sync: function () { glintSync(performance.now()); return GL.n; } };
   ev('world:glint:ready');
 } catch (eGL) { try { ev('world:glint:err:init:' + (eGL && eGL.message)); } catch (e9) {} } })();
+try { glintReg('gkbar', function () { if (typeof gymRoom !== 'function' || gymRoom() !== 'side' || !gkLive() || gymS().e.sidebolt) return; var e = W.gkSideEl; if (!e || !e.parentNode) return;
+  var x = parseFloat(e.style.left), y = parseFloat(e.style.top); glintAt(x + 31, y + 92, 'look', 'gkbar:grip'); glintAt(x - 6, y + 104, 'look', 'gkbar:end'); }); } catch (eGB) {} /* gym-sidebar (Erik t1284u) */
 /* GLINT_END */
 /* LOOKGL_BEGIN */
 /* LOOKGL sun3-ch1-candidate (Ernest t3592u): NO generic 'Look' word tags anywhere in Chapter One. The glint pass (GLINT block above) only cued tags tied to a
