@@ -5,7 +5,7 @@ Hop landings at 0.21 / 0.36 / 0.51 s from the play beat; each sound puts a small
   W4 tornado: swirling rumble + howl    W5 cyclone roar, heavy low end    W6 tornado vortex spin-up + whistle
   W7 gust + electric crackle tail       W8 tornado + thunder clap         W9 gust building into an explosion boom
   W10 crackling wind storm
-Peak -1 dBFS, soft-saturated for phone speakers. usage: mk_wind.py OUTDIR  (writes egy_W1..W10 .wav + .mp3)"""
+Peak -1 dBFS, soft-saturated for phone speakers. usage: mk_wind.py OUTDIR  (writes egy_W1..W10 .wav + .mp3);  mk_wind.py OUTDIR --tiers  (egy_W2_s / _m / _l, the energy tiers)"""
 import sys, os, wave, subprocess, numpy as np
 from scipy.signal import butter, sosfilt
 SR = 44100; LAND = [0.21, 0.36, 0.51]
@@ -107,6 +107,41 @@ def W10():  # crackling wind storm: gusty storm bed full of static crackle, flas
     bed = svf(pink(len(t), 1001), (500 + 1500 * ramp(t, 0, 0.5)) * jitter(len(t), 1002, 6, 0.3), 1.5) * env_build(t, 0.52, 0.14) * jitter(len(t), 1003, 13, 0.4)
     b += bed + crackle(0.88, 200, 1800, 1004) * env_build(t, 0.53, 0.1) * 1.4
     place(b, thunder(0.34, 1005) * 0.9, 0.51); accents(b, 1006, 900, 0.4); return master(b, 2.2)
+
+# --- energy tiers (Erik t1375u / t1376u): builds of the chosen W2 'whooshing roar' (same pink-noise roar, whoosh pass and gust puffs), sized to the hops.
+#     Hops land every 0.15 s from 0.20 s; each sound peaks on the last landing. SMALL (<10) = 2 hops, peak 0.35 s; MEDIUM (10-19) = 3 hops, peak 0.50 s,
+#     a first swell then a second louder one; LARGE (20+) = 4 hops, peak 0.65 s, a long roar with low-end weight, then a thunder-crackle tail.
+def W2_S():
+    d = 0.62; b = np.zeros(int(SR * d)); t = T(d)
+    env = np.where(t < 0.36, (np.clip(t, 0, 0.36) / 0.36) ** 1.5, np.exp(-(t - 0.36) / 0.1))
+    b += svf(pink(len(t), 201), 260 + 1000 * ramp(t, 0, 0.36, 1.3), 0.9, 'lp') * env * jitter(len(t), 202, 7, 0.3) * 1.2
+    place(b, gust(0.3, 500, 2600, 1.3, 203, 1.2, 0.15, 0.07), 0.21); place(b, puff(204, 700, 0.1, 0.55), 0.17)
+    return master(b, 2.2)
+def W2_M():
+    d = 0.85; b = np.zeros(int(SR * d)); t = T(d)
+    env = np.where(t < 0.22, 0.6 * (np.clip(t, 0, 0.22) / 0.22) ** 1.4, np.where(t < 0.29, 0.6 - 0.1 * (t - 0.22) / 0.07, np.where(t < 0.51, 0.5 + 0.5 * (np.clip(t - 0.29, 0, None) / 0.22) ** 1.3, np.exp(-(t - 0.51) / 0.14))))
+    fc = np.where(t < 0.29, 260 + 800 * ramp(t, 0, 0.22, 1.3), 650 + 1050 * ramp(t, 0.29, 0.51, 1.2))
+    b += svf(pink(len(t), 201), fc, 0.9, 'lp') * env * jitter(len(t), 202, 7, 0.3) * 1.25
+    place(b, gust(0.36, 500, 2800, 1.3, 203, 1.2, 0.17, 0.08) * 1.1, 0.35)
+    for i, l in enumerate([0.2, 0.35]): place(b, puff(204 + i, 700 * (1 + 0.2 * i), 0.1, 0.6 * (0.8 + 0.25 * i)), l - 0.03)
+    return master(b, 2.3)
+def W2_L():
+    d = 1.15; b = np.zeros(int(SR * d)); t = T(d)
+    env = np.where(t < 0.66, (np.clip(t, 0, 0.66) / 0.66) ** 1.4, np.exp(-(t - 0.66) / 0.2))
+    roar = svf(pink(len(t), 201), 260 + 1500 * ramp(t, 0, 0.66, 1.3), 0.9, 'lp') * env * jitter(len(t), 202, 7, 0.3)
+    low = lp(brown(len(t), 206), 170) * 2.2 * env * jitter(len(t), 207, 9, 0.35)
+    b += roar * 1.25 + low * 0.7; place(b, gust(0.3, 500, 2200, 1.3, 205, 1.2, 0.14, 0.07) * 0.55, 0.2); place(b, gust(0.4, 500, 3200, 1.3, 203, 1.2, 0.18, 0.1) * 1.2, 0.49)
+    for i, l in enumerate([0.2, 0.35, 0.5]): place(b, puff(204 + i, 700 * (1 + 0.15 * i), 0.1, 0.6 * (0.8 + 0.15 * i)), l - 0.03)
+    place(b, thunder(0.48, 208) * 1.1, 0.65); place(b, crackle(0.4, 1500, 60, 209, (1800, 10000)) * 1.2, 0.66)
+    return master(b, 2.4)
+def tiers(out):
+    os.makedirs(out, exist_ok=True)
+    for name, fn in (('egy_W2_s', W2_S), ('egy_W2_m', W2_M), ('egy_W2_l', W2_L)):
+        x = fn(); w = os.path.join(out, name + '.wav')
+        with wave.open(w, 'wb') as f: f.setnchannels(1); f.setsampwidth(2); f.setframerate(SR); f.writeframes(np.round(x * 32767).astype('<i2').tobytes())
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', w, '-codec:a', 'libmp3lame', '-b:a', '80k', os.path.join(out, name + '.mp3')], check=True)
+        rms = [round(float(np.sqrt(np.mean(x[j:j + 2205] ** 2))), 2) for j in range(0, len(x) - 2205, 2205)]
+        print(name, round(len(x) / SR, 2), 's peak', round(float(np.max(np.abs(x))), 3), 'rms/50ms', rms, flush=True)
 ALL = [W1, W2, W3, W4, W5, W6, W7, W8, W9, W10]
 def main(out):
     os.makedirs(out, exist_ok=True)
@@ -116,4 +151,6 @@ def main(out):
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', w, '-codec:a', 'libmp3lame', '-b:a', '96k', os.path.join(out, 'egy_W%d.mp3' % i)], check=True)
         rms = [round(float(np.sqrt(np.mean(x[j:j + 4410] ** 2))), 2) for j in range(0, len(x) - 4410, 4410)]
         print('W%d' % i, round(len(x) / SR, 2), 's peak', round(float(np.max(np.abs(x))), 3), 'rms/100ms', rms, flush=True)
-if __name__ == '__main__': main(sys.argv[1] if len(sys.argv) > 1 else '.')
+if __name__ == '__main__':
+    if '--tiers' in sys.argv: tiers(sys.argv[1])
+    else: main(sys.argv[1] if len(sys.argv) > 1 else '.')

@@ -27,7 +27,7 @@ def mux(OUT, SND, VARS):
                 '-filter_complex', ('[0:v]fps=%d,crop=' + os.environ.get('CROP', '150:150:120:436') + ',scale=640:640:flags=lanczos,format=yuv420p[v];[1:a]adelay=%d|%d,apad=whole_dur=%.3f[a]') % (FPS, delay, delay, (z - a)), '-map', '[v]', '-map', '[a]', '-t', '%.3f' % (ts[idx[-1]] - first + 0.05),
                 '-c:v', 'libx264', '-crf', '20', '-c:a', 'aac', '-b:a', '128k', str(cl)], check=True, cwd=str(OUT))
         for suf, nm in (('', 'clip'), ('_close', 'closeup')):
-            L = OUT / ('cat_%s%s.txt' % (v, suf)); L.write_text(''.join("file 'seg_%s_%s%s.mp4'\n" % (v, t, suf) for t in ('single', 'stack')))
+            L = OUT / ('cat_%s%s.txt' % (v, suf)); L.write_text(''.join("file 'seg_%s_%s%s.mp4'\n" % (v, t, suf) for t in ('single', 'stack') if (OUT / ('seg_%s_%s%s.mp4' % (v, t, suf))).exists()))
             subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', str(L), '-c', 'copy', str(OUT / ('%s_%s.mp4' % (nm, v)))], check=True, cwd=str(OUT))
 
 async def main():
@@ -48,9 +48,11 @@ async def main():
         await cdp.send('Page.startScreencast', {'format': 'jpeg', 'quality': 88, 'everyNthFrame': 1, 'maxWidth': 780, 'maxHeight': 1688})
         plays = []
         for v in VARS:
-            for n, tag in ((1, 'single'), (3, 'stack')):
-                assert await to_play(pg, 30000); await ev(pg, "root.RYO_EGY_SND=%s" % json.dumps(v)); await ev(pg, "P2_STAND.poke()"); await pg.wait_for_timeout(600)
-                await ev(pg, PLAY + "(%s)" % json.dumps({'id': 'r_ouen', 'n': n, 'hp': 300}))
+            TIER_SPS = {'W2_s': [5], 'W2_m': [10, 5], 'W2_l': [10, 10]}  # energy tiers (Erik t1376u): one merged play each
+            for n, tag in (((len(TIER_SPS[v]), 'single'),) if v in TIER_SPS else ((1, 'single'), (3, 'stack'))):
+                assert await to_play(pg, 30000); await ev(pg, "P2_STAND.poke()"); await pg.wait_for_timeout(600)
+                PLAYS = PLAY.replace("var pick=H.slice(0,o.n);", "while(H.length<o.n){H.push(Object.assign({},H[0],{u:(H[0].u||0)+1000+H.length}))}var pick=H.slice(0,o.n);").replace("c.cost=0;", "c.cost=0;if(o.sps)c.sp=o.sps[pick.indexOf(c)];").replace("me.spirit=40;", "me.spirit=3;")
+                await ev(pg, PLAYS + "(%s)" % json.dumps({'id': 'r_ouen', 'n': n, 'hp': 300, 'sps': TIER_SPS.get(v)}))
                 for _ in range(120):
                     t0 = await pg.evaluate("()=>{var e=(window.__evs||[]).filter(function(x){return x[1]==='p2:gplay:start:hop'});return e.length?performance.timeOrigin+e[0][0]:null}")
                     if t0: break

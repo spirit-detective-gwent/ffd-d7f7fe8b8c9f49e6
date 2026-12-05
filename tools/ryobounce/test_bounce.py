@@ -3,6 +3,7 @@
 import asyncio, functools, http.server, socketserver, threading, json, sys, socket, time, os
 from pathlib import Path
 from playwright.async_api import async_playwright
+sys.path.insert(0, '/workspace/ch1build/run'); import speed  # PT_SPEED=4 -> harness-only clock x4 (performance.now / rAF / timers), game files untouched
 TREE = Path(sys.argv[1]); OUT = Path(sys.argv[2]); OUT.mkdir(parents=True, exist_ok=True)
 def freeport():
     k = socket.socket(); k.bind(('127.0.0.1', 0)); p = k.getsockname()[1]; k.close(); return p
@@ -64,6 +65,7 @@ async def main():
         await pg.goto(f'http://127.0.0.1:{PORT}/index.html'); await pg.wait_for_timeout(3000); await pg.touchscreen.tap(195, 420)
         await pg.evaluate("WORLD_API.enter(true)"); await pg.wait_for_timeout(1800); await skipall(pg)
         await ev(pg, PROBE)
+        await bev(pg, "(function(){if(window.__spHk)return 1;window.__spHk=1;var A=setInterval(function(){var E=FFF_UI.ST.events;if(!E||E.__sp)return;E.__sp=1;var p=E.push;E.push=function(s){if(String(s).indexOf('play:0:')===0){var me=FFF_UI.ST.b.s[0];window.__spPre=me.spirit;}if(String(s).indexOf('ryo:egy:land:')===0){try{window.__spEnd=FFF_UI.ST.view[0].spirit}catch(e){}}return p.apply(this,arguments)}},50);return 1})()")
         await bev(pg, "(function(){if(AU.__p2t)return 1;AU.__p2t=1;var p=AU.play;AU.play=function(k){(window.__snd=window.__snd||[]).push([performance.now(),String(k)]);return p.apply(this,arguments)};return 1})()")
         ok = await start_battle(pg, 'ryo'); check('ryo:battle start', ok)
         if not ok: await b.close(); return
@@ -72,38 +74,40 @@ async def main():
         print('ryo charge cards', cid, flush=True); cid = cid[0]
         RES['t_video0'] = await pg.evaluate("performance.now()")
         shots = []
-        for n, tag in ((1, 'single'), (2, 'double'), (3, 'triple')):
+        PLAYS = PLAY.replace("var pick=H.slice(0,o.n);", "o.n=o.sps.length;while(H.length<o.n){H.push(Object.assign({},H[0],{u:(H[0].u||0)+1000+H.length}))}var pick=H.slice(0,o.n);").replace("c.cost=0;", "c.cost=0;c.sp=o.sps[pick.indexOf(c)];").replace("me.spirit=40;", "me.spirit=o.sp0;")
+        CASES = ((('+5', [5]), 1, 2), (('+5+5', [5, 5]), 2, 3), (('+10+5', [10, 5]), 2, 3), (('+10+10', [10, 10]), 3, 4), (('triple +10+5+5', [10, 5, 5]), 3, 4))
+        SNDK = {1: 'ryo_egy1', 2: 'ryo_egy2', 3: 'ryo_egy3'}
+        for (tag, sps), tier, hops in CASES:
+            n = sum(sps); sp0 = 3
             assert await to_play(pg, 30000)
-            await ev(pg, "root.RYO_EGY_SND=%s" % json.dumps(os.environ.get('EGY', 'A')))
             await ev(pg, "P2_STAND.poke()"); await pg.wait_for_timeout(300)
-            r = await ev(pg, PLAY + "(%s)" % json.dumps({'id': cid, 'n': n, 'hp': 300}))
-            # still frames during the hop
+            r = await ev(pg, PLAYS + "(%s)" % json.dumps({'id': cid, 'n': len(sps), 'sps': sps, 'sp0': sp0, 'hp': 300}))
             t0 = None
             for _ in range(80):
                 t0 = await pg.evaluate("()=>{var e=(window.__evs||[]).filter(function(x){return x[1]==='p2:gplay:start:hop'});return e.length?e[0][0]:null}")
                 if t0 is not None: break
                 await pg.wait_for_timeout(25)
-            if t0 is not None and tag in os.environ.get('STILLS', 'single,triple'):
-                for k, dt in enumerate((130, 260, 400, 520)):
-                    now = await pg.evaluate("performance.now()"); w = t0 + dt - now
-                    if w > 0: await pg.wait_for_timeout(int(w))
-                    await pg.screenshot(path=str(OUT / ('still_%s_%d.png' % (tag, k))))
-                    shots.append(tag + str(k))
             okp = await to_play(pg, 30000)
             E = [e for e in await pg.evaluate("()=>window.__evs")]; Es = [e[1] for e in E]
             snd = [x[1] for x in await pg.evaluate("()=>window.__snd||[]")]
-            sw = await ev(pg, "P2_CHG.state()")
-            hops = sum(1 for e in Es if e == 'p2:gplay:start:hop'); beats = sum(1 for e in Es if e == 'p2:gplay:beat:hop')
-            ne = sum(1 for x in snd if x == 'ryo_egy'); old = sum(1 for x in snd if x == 'pl_chg_ryo')
-            check('ryo energy x%d (%s): turn done, ONE hop, ONE new sound, old sound silent' % (n, tag), okp and hops == 1 and beats == 1 and ne == 1 and old == 0, {'hops': hops, 'beats': beats, 'new': ne, 'old': old, 'chg': sw, 'r': r})
+            starts = sum(1 for e in Es if e == 'p2:gplay:start:hop'); beats = sum(1 for e in Es if e == 'p2:gplay:beat:hop')
+            tierev = [e for e in Es if e.startswith('p2:hop:tier:')]; land = [e for e in E if e[1].startswith('ryo:egy:land:')]; peak = [e for e in E if e[1].startswith('p2:gplay:peak:hop:')]
+            ne = [x for x in snd if x.startswith('ryo_egy')]; old = sum(1 for x in snd if x == 'pl_chg_ryo')
+            import re as _re; mm = _re.match(r'ryo:egy:land:(\d+):\+(\d+) SPIRIT:spv=(\d+):view=(\d+):', land[0][1]) if land else None
+            exp_spv = mm.group(4) if mm else None; want_land = 'ryo:egy:land:%d:+%d SPIRIT:spv=%s:view=%s' % (n, n, exp_spv, exp_spv)
+            dt = (land[0][0] - peak[0][0]) if land and peak else None
+            ok = (okp and starts == 1 and beats == 1 and tierev == ['p2:hop:tier:%d:hops:%d:n:%d' % (tier, hops, n)] and ne == [SNDK[tier]] and old == 0
+                  and len(land) == 1 and land[0][1].startswith(want_land + ':') and len(peak) == 1 and peak[0][1] == 'p2:gplay:peak:hop:%d' % tier and dt is not None and abs(dt) <= 60)
+            check('ryo energy %s = %d -> tier %d: ONE play, %d hops, ONE sound %s, count lands "+%d SPIRIT" / meter lands on the shown Spirit (%s) on the peak' % (tag, n, tier, hops, SNDK[tier], n, exp_spv), ok,
+                  {'starts': starts, 'beats': beats, 'tier': tierev, 'snd': ne, 'old': old, 'land': [x[1] for x in land], 'peak': [x[1] for x in peak], 'land_minus_peak_ms': dt and round(dt), 'chg': await ev(pg, "P2_CHG.state()"), 'r': r})
             await ev(pg, "window.__snd=[]")
         # uniform / gang outfit sets: painted2 draws none of them yet (P2_OUTFITS empty), the old sprite stays -> the new SOUND only, no hop, no errors
         assert await to_play(pg, 30000); await ev(pg, "root.FFF_P2_OFF=1"); await pg.wait_for_timeout(500)
         st = await ev(pg, "({cur:P2_CTL.cur(), outfits:Object.keys(P2_OUTFITS)})")
         await ev(pg, "window.__snd=[]"); await ev(pg, "window.__evs=[]")
-        await ev(pg, PLAY + "(%s)" % json.dumps({'id': cid, 'n': 1, 'hp': 300})); okp = await to_play(pg, 30000)
+        await ev(pg, PLAYS + "(%s)" % json.dumps({'id': cid, 'n': 2, 'sps': [10, 5], 'sp0': 3, 'hp': 300})); okp = await to_play(pg, 30000)
         Es = [e[1] for e in await pg.evaluate("()=>window.__evs")]; snd = [x[1] for x in await pg.evaluate("()=>window.__snd||[]")]
-        check('ryo energy with the old sprite (uniform/gang fallback): new sound once, no hop, turn completes', okp and sum(1 for x in snd if x == 'ryo_egy') == 1 and 'pl_chg_ryo' not in snd and not any(e == 'p2:gplay:start:hop' for e in Es), {'st': st, 'snd': [x for x in snd if 'chg' in x or 'egy' in x]})
+        check('ryo energy +10+5 with the old sprite (uniform/gang fallback): medium sound once, count lands +15, no hop, turn completes', okp and [x for x in snd if x.startswith('ryo_egy')] == ['ryo_egy2'] and 'pl_chg_ryo' not in snd and not any(e == 'p2:gplay:start:hop' for e in Es) and any(e.startswith('ryo:egy:land:15:+15 SPIRIT:') for e in Es), {'st': st, 'snd': [x for x in snd if 'chg' in x or 'egy' in x], 'land': [e for e in Es if e.startswith('ryo:egy:land')]})
         await ev(pg, "root.FFF_P2_OFF=0")
         await pg.wait_for_timeout(800)
         await b.close()
