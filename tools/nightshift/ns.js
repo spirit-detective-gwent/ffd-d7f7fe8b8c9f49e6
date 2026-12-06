@@ -502,17 +502,23 @@
   /* ---- the medallions: Gouki's medallion (Ch1: the gray coat's token, a small black disc warm as a coal, ringed with carved marks, one cut backwards, a faint glow)
    * one size for all four = Gouki's in-game disc (the .c2seal ring: 44px glow around a 28px body); each boss only changes the tint of the glow ---- */
   var MED_D = 14, GLOW = { depot: [160, 110, 255], sento: [90, 200, 210], game: [235, 100, 190], arcade: [235, 70, 70] };
+  /* goda-arc merge (Erik Dec 6): smooth black coal disc, rings and marks carved INTO the face (no rim teeth), one mark backwards, a clearly visible soft glow in the boss tint */
   function paintMedal(g, cx, cy, s, rgb, back) { var r = MED_D / 2 * s, lw = function (v) { return Math.max(0.5, v * s); }, i;
-    var gl = g.createRadialGradient(cx, cy, r, cx, cy, r * 1.8); gl.addColorStop(0, 'rgba(' + rgb + ',.2)'); gl.addColorStop(1, 'rgba(' + rgb + ',0)'); g.fillStyle = gl; g.fillRect(cx - r * 2, cy - r * 2, r * 4, r * 4); /* faint tinted glow, edge only */
-    var bd = g.createRadialGradient(cx, cy, 0, cx, cy, r); bd.addColorStop(0, '#2a1611'); bd.addColorStop(0.5, '#150d0c'); bd.addColorStop(1, '#070506'); /* black, a little warm at the heart like a coal */
+    /* a soft glow in the boss tint you can actually see: wide, smooth, brightest just outside the edge */
+    var gl = g.createRadialGradient(cx, cy, r * 0.9, cx, cy, r * 2.15); gl.addColorStop(0, 'rgba(' + rgb + ',.62)'); gl.addColorStop(0.35, 'rgba(' + rgb + ',.28)'); gl.addColorStop(1, 'rgba(' + rgb + ',0)');
+    g.fillStyle = gl; g.beginPath(); g.arc(cx, cy, r * 2.15, 0, Math.PI * 2); g.fill();
+    /* the body: a smooth black disc, a little warm at the heart like a coal; no rim teeth */
+    var bd = g.createRadialGradient(cx - r * 0.2, cy - r * 0.25, 0, cx, cy, r); bd.addColorStop(0, '#2e1812'); bd.addColorStop(0.55, '#160d0c'); bd.addColorStop(1, '#060405');
     g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = bd; g.fill();
-    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.strokeStyle = 'rgba(' + rgb + ',.3)'; g.lineWidth = lw(0.5); g.stroke(); /* the tinted rim */
-    g.strokeStyle = 'rgba(176,102,52,.42)'; g.lineWidth = lw(0.45); /* thin carved rings */
-    g.beginPath(); g.arc(cx, cy, r * 0.86, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(cx, cy, r * 0.5, 0, Math.PI * 2); g.stroke();
-    g.strokeStyle = 'rgba(190,112,58,.6)'; g.lineWidth = lw(0.55); g.lineCap = 'round';
-    for (i = 0; i < 10; i++) { var an = i / 10 * Math.PI * 2 - Math.PI / 2, flip = (i === back) ? -1 : 1; g.save(); g.translate(cx + Math.cos(an) * r * 0.68, cy + Math.sin(an) * r * 0.68); g.rotate(an + Math.PI / 2); g.scale(flip, 1);
-      var u = r * 0.15; g.beginPath(); g.moveTo(0, -u); g.lineTo(0, u); g.moveTo(0, -u); g.lineTo(u * 0.7, -u * 0.3); g.stroke(); g.restore(); }
-    g.beginPath(); g.arc(cx, cy, r * 0.09, 0, Math.PI * 2); g.fillStyle = 'rgba(214,120,60,.5)'; g.fill(); }
+    g.beginPath(); g.arc(cx, cy, r - lw(0.3), 0, Math.PI * 2); g.strokeStyle = 'rgba(' + rgb + ',.55)'; g.lineWidth = lw(0.6); g.stroke();
+    /* carved into the face: two rings and ten marks between them (dark cut + warm lit lip), one cut backwards */
+    var cut = function (draw) { g.strokeStyle = 'rgba(0,0,0,.75)'; g.lineWidth = lw(0.7); draw(0.35); g.strokeStyle = 'rgba(178,104,54,.55)'; g.lineWidth = lw(0.4); draw(0); };
+    cut(function (o) { g.beginPath(); g.arc(cx, cy + o, r * 0.74, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(cx, cy + o, r * 0.36, 0, Math.PI * 2); g.stroke(); });
+    g.lineCap = 'round';
+    for (i = 0; i < 10; i++) { (function (i) { var an = i / 10 * Math.PI * 2 - Math.PI / 2, flip = (i === back) ? -1 : 1, u = r * 0.085;
+      cut(function (o) { g.save(); g.translate(cx + Math.cos(an) * r * 0.55, cy + Math.sin(an) * r * 0.55 + o); g.rotate(an + Math.PI / 2); g.scale(flip, 1);
+        g.beginPath(); g.moveTo(0, -u); g.lineTo(0, u); g.moveTo(0, -u); g.lineTo(u * 0.8, -u * 0.25); g.stroke(); g.restore(); }); })(i); }
+    g.beginPath(); g.arc(cx, cy, r * 0.1, 0, Math.PI * 2); g.fillStyle = 'rgba(214,120,60,.45)'; g.fill(); }
   NS.paintMedal = paintMedal;
   /* one jewelry box: body + open lid tilted back, four recesses; s = scale (1 = in the room, ~5 = the close-up) */
   function paintBox(g, cx, cy, s, st) { var w = 84 * s, h = 26 * s, x0 = cx - w / 2, y0 = cy - h / 2, i;
