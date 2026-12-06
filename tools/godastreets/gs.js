@@ -127,7 +127,7 @@
   function build(D) {
     var ns = GS.streets[D.id] = { id: D.id, D: D }, tw = TW[D.twist.type] ? TW[D.twist.type](D, ns) : {}, ow = owners(D, ns);
     try { var TM = root.FFF_TURFMAP; if (TM && TM.register) TM.register(D.id, D.turf); } catch (eT) {}
-    var DEF = { ns: ns, id: D.id, gid: 'gs_gate_' + D.id, alertKey: 'gsAlert', caughtN: 3, street: D.street, cfg: scaled(D), routes: { nails: routeOf(D) },
+    var DEF = { ns: ns, id: D.id, gid: 'gs_gate_' + D.id, alertKey: 'gsAlert', caughtN: 3, noExtra: true, street: D.street, cfg: scaled(D), routes: { nails: routeOf(D) },
       paint: function (Tr) { return paintFrom(D, !!Tr); }, waveItems: function () { var a = ART && ART[D.art || D.id]; return ((a && a.wave) || []).slice(); }, btHook: btHookFor(D),
       bind: function (a) { ns.api = a; },
       pop: function () { css(); preload(D); if (ns.api && ns.api.ST().st !== 'done') ow.pop(); if (tw.pop) tw.pop(); },

@@ -84,7 +84,7 @@ def head(p, F, hx, hy, face, blink):
     p.d.arc([p.k(min(hx + sg * 3, hx + sg * 11)), p.k(hy + 11), p.k(max(hx + sg * 3, hx + sg * 11)), p.k(hy + 17)], 20, 150, fill=F['lip'], width=p.k(1.4))
 def frame(fid, face, pose, fr):
     F = FOLK[fid]; p = P(F); H, Wd = F['h'], F['wide']; sit = pose == 'sit'; walk = pose == 'walk'
-    ox = 96.0; bob = (0, 1, 2, 1)[fr % 4] * 0.6 if not walk else abs(math.sin(fr / 8 * math.tau)) * 1.6
+    ox = 96.0; bob = (0, 1, 2, 1)[fr % 4] * (1.0 if sit else 0.6) if not walk else abs(math.sin(fr / 8 * math.tau)) * 1.6
     t = fr / 8 * math.tau; sl = math.sin(t) * 9 if walk else 0; sr = -sl
     top = 248 - 200 * H  # crown
     hy = top + 27 + bob * 0.5; sh = top + 54 + bob * 0.4; waist = top + 112; hip = top + 118
@@ -101,8 +101,8 @@ def frame(fid, face, pose, fr):
                 for dx in (-12, 12): p.limb((ox + dx * 1.2 * Wd, hip + 14), (ox + dx * 1.25 * Wd, 238), pa, 12 * Wd); p.ell([ox + dx * 1.25 * Wd - 8, 236, ox + dx * 1.25 * Wd + 8, 246], F['shoe'], 1.7)
             else:
                 for i, dd in enumerate((4, -4)):
-                    kx = ox + sg * (24 + dd); p.limb((ox + dd * 0.5, hip + 2), (kx, hip + 2), dk(pa, 0.88 if i == 0 else 1), 14 * Wd); p.limb((kx, hip + 4), (kx + sg * 2, 238), dk(pa, 0.88 if i == 0 else 1), 12 * Wd)
-                    p.ell([kx + sg * 2 - 7 + sg * 4, 236, kx + sg * 2 + 7 + sg * 4, 247], F['shoe'], 1.7)
+                    kx = ox + sg * (24 + dd); p.limb((ox + dd * 0.5, hip + 2), (kx, hip + 2), dk(pa, 0.88 if i == 0 else 1), 14 * Wd); p.limb((kx, hip + 4), (kx + sg * (9 - i * 5), 238), dk(pa, 0.88 if i == 0 else 1), 12 * Wd)
+                    p.ell([kx + sg * (9 - i * 5) - 7 + sg * 4, 236, kx + sg * (9 - i * 5) + 7 + sg * 4, 247], F['shoe'], 1.7)
             return
         if face in (0, 3):
             for dx, st in ((-10, sl), (10, sr)):
@@ -150,7 +150,8 @@ def frame(fid, face, pose, fr):
     if sit: stool(p, ox - (sg * 4 if face in (1, 2) else 0), seat, face)
     if face == 3: legs(); arm(-1); arm(1); torso(); head(p, F, ox, hy, 3, False)
     elif face == 0: legs(); torso(); arm(-1); arm(1); head(p, F, ox, hy, 0, fr == 3 and not walk)
-    elif sit: arm(-sg, True); torso(); legs(); arm(sg); head(p, F, ox + sg * 2, hy, face, fr == 3)
+    elif sit:
+        o0 = ox; ox = o0 - sg * 3; arm(-sg, True); torso(); ox = o0; legs(); ox = o0 - sg * 3; arm(sg); head(p, F, ox + sg * 1, hy + 1, face, fr == 3); ox = o0
     else: arm(-sg, True); legs(); torso(); arm(sg); head(p, F, ox + sg * 2, hy, face, fr == 3 and not walk)
     return p.im.resize((192, 256), Image.LANCZOS)
 def grid(cols, fn):

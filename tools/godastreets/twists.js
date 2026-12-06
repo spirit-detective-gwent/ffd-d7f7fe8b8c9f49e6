@@ -137,3 +137,31 @@
         chipF(); }
     };
   };
+  /* BATH ROW: Steam Grates + Kaneda. Three floor grates puff in a 1-2-3 pattern every T.period s; each puff is T.puff s of cover: a sight line that
+     passes within T.r of a steaming grate is blind. Kaneda (the lieutenant, station sprite c2_doorman) carries a lantern: steam never blinds him.
+     Canon rule: no Alley Cat on lieutenants. Kaneda's tag reads "Fight" and a tap (or an approach from behind) opens a normal front fight. */
+  TW.steam = function (D, ns) {
+    var T = D.twist, tc = 0, wb = false, ph0 = '', ON = [], EL = [], FS = null;
+    function A() { return ns.api; }
+    function boss(f) { return !!(f && f.p && f.p.sprite === 'c2_doorman'); }
+    function near(x0, y0, x1, y1, c, r) { var dx = x1 - x0, dy = y1 - y0, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((c[0] - x0) * dx + (c[1] - y0) * dy) / L)) : 0; return Math.hypot(x0 + dx * t - c[0], y0 + dy * t - c[1]) < r; }
+    function chipF() { var n = ON.filter(Boolean).length; chip('<b>STEAM</b><i class="' + (n ? 'hot' : '') + '">' + (n ? ON.map(function (o, i) { return o ? (i + 1) : ''; }).join('') + ' \u00b7 cover' : 'clear') + '</i>'); }
+    ns.steam = function () { return ON.slice(); }; ns.force = function (v) { FS = v; }; /* test harness: true = all grates steaming, false = none, null = clock */
+    ns.clock = function (t) { if (t != null) tc = t; return tc; };
+    return {
+      pop: function () { twCss(); tc = 0; wb = false; ph0 = ''; ON = T.grates.map(function () { return false; });
+        if (!document.getElementById('gsstcss')) { var st = document.createElement('style'); st.id = 'gsstcss'; st.textContent = '.gssteam{position:absolute;width:150px;height:150px;margin:-110px 0 0 -75px;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(closest-side,rgba(240,242,248,.85),rgba(240,242,248,.45) 55%,rgba(240,242,248,0))}.gssteam.on{opacity:1;animation:gsSt 3s ease-in-out}@keyframes gsSt{0%{transform:scale(.5)}30%{transform:scale(1.05)}100%{transform:scale(1.15) translateY(-10px)}}'; document.head.appendChild(st); }
+        EL = T.grates.map(function (g) { var e = el('gssteam'); e.style.left = g[0] + 'px'; e.style.top = g[1] + 'px'; e.style.zIndex = String(100 + g[1] + 60); return e; }); chipF(); },
+      leave: function () { EL = []; ON = []; },
+      blind: function (f) { var r = W.ryo; if (!r || boss(f)) return false; for (var i = 0; i < T.grates.length; i++) if (ON[i] && near(f.s.x, f.s.y - 20, r.x, r.y - 8, T.grates[i], T.r)) return true; return false; },
+      strike: function (f) { if (!boss(f)) return false; var a = A(); try { a.evw('kaneda:front'); } catch (e) {} try { ambStrike(f, 'tap', 'front'); } catch (e2) {} return true; },
+      tags: function (out) { var a = A(); if (!a) return out; out.forEach(function (t) { var m = /:ws_ac_(.+)$/.exec(t.key || ''); if (!m) return; var f = a.MEN.filter(function (q) { return q.key === m[1]; })[0]; if (boss(f)) { t.lab = 'Fight'; t.silent = false; } }); return out; },
+      tick: function (dt) { var a = A(); if (!a) return; var s = a.ST();
+        if (s.st === 'done' || s.fin) { if (ph0 !== 'end') { ph0 = 'end'; ON = ON.map(function () { return false; }); EL.forEach(function (e) { e.classList.remove('on'); }); chip(''); } return; }
+        if (a.busy() || W.wsSeen || a.grace() > 0) { wb = true; return; }
+        if (wb) { wb = false; tc = 0; }
+        tc += dt; var u = tc % T.period, ch = false;
+        T.grates.forEach(function (g, i) { var v = FS != null ? !!FS : (u >= i * T.step && u < i * T.step + T.puff); if (ON[i] !== v) { ON[i] = v; ch = true; if (EL[i]) { EL[i].classList.remove('on'); if (v) { void EL[i].offsetWidth; EL[i].classList.add('on'); } } if (v) { try { a.snd('whoosh', 0.18); } catch (e) {} evg('steam:' + (i + 1)); } } });
+        if (ch) chipF(); }
+    };
+  };

@@ -95,3 +95,27 @@
     fin: [['n13flip', 'Wall\u2019s Nails\u2019 now. Paint something nice.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'night', rain: 0, lights: [[200, 200, '255,120,200', 140, 0.28, 'flick'], [560, 160, '255,170,80', 120, 0.3, 'lantern']] } };
   GS.STREETS.push(WALLST);
+  /* BATH ROW (The Door Man): 600 x 1400 in front of Kitsune-no-Yu, 3 men: the two door guards (Alley Cat-able) and Kaneda alone in his own zone
+     (lieutenant: a normal front fight, lantern cone that steam can't blind). The patrol pair is dropped (3-enemy cap). Steam Grates. */
+  var BATH = { scale: 0.8, id: 'bt', art: 'bath', pre: 'gsb_',
+    turf: { nt: 'door', name: 'Bath Row', blk: 'nw', r: [140, 700, 1640, 1980], from: 's', glyph: '\u7d05', color: '214,36,58' },
+    street: { key: 'gsbath', rid: 'c2_gs_bath', name: 'Kitsune-no-Yu', w: 600, h: 1400,
+      gate: { r: [290, 920, 370, 990], at: [330, 960], out: [330, 995] }, townNpcAt: [290, 960], entry: [300, 1360], alley: [190, 1350], roofX: 120,
+      lamps: [{ x: 300, y: 1320, r: 90 }, { x: 180, y: 1000, r: 85 }, { x: 420, y: 760, r: 85 }, { x: 300, y: 250, r: 130 }],
+      stations: {
+        h1: { x: 220, y: 380, fa: 1.95, rng: 230, ang: 28, pose: 'idle' }, h2: { x: 380, y: 380, fa: 1.2, rng: 230, ang: 28, pose: 'idle' },
+        k1: { x: 300, y: 300, fa: PI / 2, rng: 280, ang: 30, pose: 'idle', sprite: 'c2_doorman' },
+        x1: { x: 300, y: 1100, fa: -PI / 2, rng: 190, ang: 30, pose: 'idle', extra: 1 }, x2: { x: 300, y: 560, fa: PI / 2, rng: 200, ang: 30, pose: 'idle', extra: 1 }, x3: { x: 300, y: 340, fa: PI / 2, rng: 200, ang: 30, pose: 'idle', extra: 1 } },
+      hides: [R16('buckets', 172, 470), R16('benchW', 172, 1140), R16('benchE', 428, 980), R16('noren', 452, 290)],
+      peeks: [], keeper: null,
+      block: [[0, 0, 130, 1400], [470, 0, 600, 1400], [0, 0, 600, 250], [140, 430, 176, 460], [184, 530, 216, 560], [384, 530, 416, 560], [140, 1100, 200, 1116], [400, 940, 460, 956], [404, 1220, 450, 1256]],
+      opaque: [[0, 0, 120, 1400], [480, 0, 600, 1400], [0, 0, 600, 230], [140, 430, 176, 460], [184, 530, 216, 560], [384, 530, 416, 560]],
+      open: [[130, 250, 470, 1400]], exit: { id: 'exit', r: [230, 1380, 370, 1400], at: [300, 1390], face: 0 } },
+    groups: [
+      { z: 2, name: 'the door guards', stations: ['h1', 'h2', 'x2'], n: 2, throwable: { at: [440, 1300], kind: 'bucket' } },
+      { z: 4, name: 'Kaneda', stations: ['k1'], n: 1, sprite: 'c2_doorman' } ],
+    twist: { type: 'steam', period: 6, step: 1, puff: 3, r: 62, grates: [[240, 920], [360, 720], [240, 540]] },
+    intro: function (I) { return [['n13flip', 'Kitsune-no-Yu. G\u014dda\u2019s two door guards. And Kaneda.'], ['n13flip', 'The grates puff one, two, three. Steam\u2019s cover for three seconds. Walk it up to the door.'], ['n13flip', 'Kaneda\u2019s got a lantern. Steam doesn\u2019t hide you from him. And you don\u2019t jump a lieutenant: you face him.']]; },
+    fin: [['c2_doorman', 'Bath\u2019s yours. I\u2019ve got a door to watch.'], ['n13flip', 'Bath\u2019s closed to Hustlers. Walk in.'], ['c2_punk', 'Red\u2019s up!']],
+    bt: { mood: 'night', rain: 0, lights: [[360, 220, '255,190,110', 200, 0.34, 'lantern']] } };
+  GS.STREETS.push(BATH);

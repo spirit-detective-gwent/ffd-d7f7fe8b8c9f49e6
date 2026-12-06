@@ -40,9 +40,10 @@ STATE = """(function(sid,took){var S=c2S(),e=S.e;e.run_fac='arc';['cq2_n_meet','
  if(took.indexOf('ud')>=0){e.nq.udon=1;e.nq.udonFin=1;S.q.cq2_nq_west=0;S.q.cq2_nq_cold=0}
  if(took.indexOf('wc')>=0){S.q.cq2_nq_west=9;e.nq.won.west=1} if(took.indexOf('hr')>=0){S.q.cq2_nq_cold=9;e.nq.won.hotel=1}
  if(took.indexOf('ww')>=0){S.q.cq2_nq_paint=9;S.q.cq2_nq_door=0;e.nq.won.wall=1;e.gs.pairDone=1}
+ if(took.indexOf('bt')>=0){S.q.cq2_nq_door=9;e.guardGone_sento=1;e.baseOpen_bat=1;S.q.cq2_nq_seal=0}
  e['gs_'+sid]={st:'on',intro:1};save();try{c2QSync()}catch(x){};return JSON.stringify({pre:FFF_TK_PRE('sento'),act:FFF_GS.active(sid),next:FFF_GS.next()})})"""
 BEHIND = "(function(k,d){var m=" + NS + ".MEN.filter(function(f){return f.key===k})[0];if(!m)return null;return [Math.round(m.s.x-Math.cos(m.fa)*d),Math.round(m.s.y-Math.sin(m.fa)*d)]})"
-GSEV = "(function(){if(window.__gsev)return 1;window.__gsev=1;var e0=FFF_UI.ev;FFF_UI.ev=function(k){try{if(/^world:gs:/.test(String(k)))(window.__evs=window.__evs||[]).push(String(k))}catch(e){}return e0.apply(this,arguments)};return 1})()"
+GSEV = "(function(){if(window.__gsev)return 1;window.__gsev=1;var c0=window.comment;window.__cmt=[];window.comment=function(L){try{(L||[]).forEach(function(l){__cmt.push((l[0]||'')+': '+String(l[1]||''))})}catch(e){}return c0.apply(this,arguments)};var e0=FFF_UI.ev;FFF_UI.ev=function(k){try{if(/^world:gs:/.test(String(k)))(window.__evs=window.__evs||[]).push(String(k))}catch(e){}return e0.apply(this,arguments)};return 1})()"
 CAND = "(function(k,i){var m=" + NS + ".MEN.filter(function(f){return f.key===k})[0];if(!m)return null;var a=m.fa+[Math.PI,Math.PI/2,-Math.PI/2][i],d=[60,64,64][i];return [Math.round(m.s.x+Math.cos(a)*d),Math.round(m.s.y+Math.sin(a)*d)]})"
 async def to_street(pg, took):
     await J(pg, GSEV); await J(pg, HUSH); await drain(pg, 8); await settle(pg)
@@ -113,6 +114,7 @@ async def c_clean(pg, shots=True):
     mp = await wait_ev(pg, r'tm:mapopen:' + SID, 14000); ok('clean:map_paint', mp)
     if mp and shots: await pg.wait_for_timeout(1500); await shot(pg, 'map_paint')
     ok('clean:won', await wait_ev(pg, r'ws:won', 12000))
+    if SID == 'bt': ok('clean:kaneda_exit_line', await J(pg, "(window.__cmt||[]).concat(window.__lines||[]).some(function(l){return /door to watch/.test(l)})"), await J(pg, "(window.__cmt||[]).slice(-6)"))
     await settle(pg); await pg.wait_for_timeout(1500); await drain(pg, 10); await pg.wait_for_timeout(1500); await drain(pg, 10); await settle(pg)
     q = await J(pg, "JSON.stringify({room:c2Room(),took:FFF_GS.took('%s'),next:FFF_GS.next(),q:{west:c2S().q.cq2_nq_west,cold:c2S().q.cq2_nq_cold,paint:c2S().q.cq2_nq_paint,door:c2S().q.cq2_nq_door,seal:c2S().q.cq2_nq_seal},turf:FFF_TURFMAP.isCaptured('%s'),crews:C2CREW.filter(function(c){return /^nq_/.test(c.k)}).length,nt:Object.keys(FFF_NT.L||{})})" % (SID, SID))
     q = q if isinstance(q,dict) else json.loads(q)
@@ -175,6 +177,35 @@ async def c_twist(pg):
         h1 = await J(pg, NS + ".CFG.hearR"); ok('twist:train_quiet', await J(pg, NS + ".rumble()") and h1 < h0 * 0.2, (h0, h1))
         await shot(pg, 'train_rumble')
         ok('twist:chip_top_right', await J(pg, "(function(){var c=document.getElementById('gsChip');if(!c)return false;var r=c.getBoundingClientRect();return r.left>195&&r.top<220})()"))
+    if SID == 'bt':
+        h1 = await J(pg, "(function(){var a=" + NS + ".api;return a.MEN.filter(function(f){return Math.abs(f.p.x-220)<4})[0].key})()")
+        k1 = await J(pg, "(function(){var a=" + NS + ".api;return a.MEN.filter(function(f){return f.p.sprite==='c2_doorman'})[0].key})()")
+        SG = "(function(k){var a=" + NS + ".api,f=a.MEN.filter(function(q){return q.key===k})[0];return a.sight(f)})"
+        await J(pg, NS + ".force(true)"); await put(pg, 226, 545); await pg.wait_for_timeout(300)
+        ok('twist:steam_blinds_guard', await J(pg, SG + "('%s')" % h1) == 0); await shot(pg, 'steam_cover')
+        await J(pg, NS + ".force(false)"); await pg.wait_for_timeout(300)
+        ok('twist:clear_guard_sees', (await J(pg, SG + "('%s')" % h1)) > 0)
+        await J(pg, NS + ".force(true)"); await put(pg, 262, 500); await pg.wait_for_timeout(300)
+        ok('twist:kaneda_lantern_sees_through_steam', (await J(pg, SG + "('%s')" % k1)) > 0)
+        await J(pg, NS + ".force(null)")
+        sm = []
+        await put(pg, *(await J(pg, NS + ".STREET.entry")))
+        for i in range(30):
+            sm.append(tuple(await J(pg, NS + ".steam()"))); await pg.wait_for_timeout(250)
+        ok('twist:steam_123', len(set(sm)) >= 3, list(dict.fromkeys(sm))[:6])
+async def c_boss(pg):
+    await to_street(pg, TK[SID]); await enter(pg)
+    k1 = await J(pg, "(function(){var a=" + NS + ".api;return a.MEN.filter(function(f){return f.p.sprite==='c2_doorman'})[0].key})()")
+    ok('boss:three_men', len(await J(pg, NS + ".MEN.map(function(f){return f.key})")) == 3)
+    await put(pg, 362, 300); await pg.wait_for_timeout(400)
+    lab = await J(pg, "(function(){var t=(W.tagL||[]).filter(function(q){return q.key.indexOf(':ws_ac_%s')>0})[0];return t?t.lab+(t.silent?':silent':''):''})()" % k1)
+    ok('boss:tag_reads_fight', lab == 'Fight', lab)
+    await ac(pg, k1); fb = await inb(pg, 8000)
+    cx = await J(pg, "(window.__ctxs||[]).slice(-1)[0]||null")
+    ok('boss:front_fight_no_alleycat', fb and await J(pg, "(window.__evs||[]).some(function(e){return /ws:kaneda:front/.test(e)})") and not await J(pg, "(window.__evs||[]).some(function(e){return /ac:path:opnTD/.test(e)})"), cx)
+    ok('boss:kaneda_alone', bool(cx) and cx.get('grp') == ['c2_doorman'], cx and cx.get('grp'))
+    await pg.wait_for_timeout(1200); await shot(pg, 'kaneda_fight'); await win(pg); await settle(pg)
+    ok('boss:kaneda_down', await J(pg, "!!c2S().f['%s']" % k1))
 async def c_town(pg):
     await to_street(pg, [])
     ids = await J(pg, "Object.keys(FFF_GS.streets)")
@@ -187,7 +218,7 @@ async def c_town(pg):
     await J(pg, "(function(t){var S=c2S(),e=S.e;t.forEach(function(k){e['gs_'+k]={st:'done'};e.gs.tk[k]=1});return 1})(%s)" % json.dumps(took))
     await settle(pg, 15000)
     for sid in took:
-        D = await J(pg, "(function(s){var D=FFF_GS.streets[s].D;return {nt:D.turf.nt,r:D.turf.r}})('%s')" % sid)
+        D = await J(pg, "(function(s){var D=FFF_GS.streets[s].D;var Z=(root.FFF_QS&&FFF_QS.ZONES||[]).filter(function(z){return z.id===D.turf.nt})[0];return {nt:D.turf.nt,r:Z?Z.r:D.turf.r}})('%s')" % sid)
         r = D['r']; cx, cy = (r[0] + r[2]) // 2, (r[1] + r[3]) // 2
         p = await J(pg, "(function(x,y){for(var d=0;d<400;d+=30)for(var a=0;a<6.28;a+=0.8){var px=Math.round(x+Math.cos(a)*d),py=Math.round(y+Math.sin(a)*d);if(okAt(px,py))return [px,py]}return [x,y]})(%d,%d)" % (cx, cy))
         await put(pg, p[0], min(p[1] + 300, 4000)); await pg.wait_for_timeout(300)
@@ -197,7 +228,7 @@ async def c_town(pg):
             got = await J(pg, "(function(n){var o=FFF_NT.L&&FFF_NT.L[n];return !!(o&&o.sp&&o.sp.some(function(s){return s&&s.el&&s.el.isConnected}))})('%s')" % D['nt'])
             if got: break
             await pg.wait_for_timeout(300); t += 300
-        ok('town:turned_folk:' + sid, got, await J(pg, "Object.keys(FFF_NT.L||{})"))
+        ok('town:turned_folk:' + sid, got, await J(pg, "JSON.stringify({L:Object.keys(FFF_NT.L||{}),won:(FFF_QS.ZONES||[]).filter(function(z){return z.id==='%s'}).map(function(z){try{return z.won()}catch(e){return 'x'}}),zr:FFF_NT.ZR&&FFF_NT.ZR['%s'],zs:FFF_NT.ZS&&FFF_NT.ZS['%s'],ryo:[W.ryo.x,W.ryo.y],qdoor:c2S().q.cq2_nq_door,ev:(window.__evs||[]).filter(function(e){return /:nt:/.test(e)}).slice(-5)})" % (D['nt'], D['nt'], D['nt'])))
         if got and sid in ('wc', 'hr', 'ww'): await shot(pg, 'turned_' + sid)
 async def c_spot(pg):
     await to_street(pg, TK[SID]); await enter(pg)
@@ -212,7 +243,7 @@ async def c_spot(pg):
     await win(pg); await settle(pg)
     ok('spot:seen_flag', await J(pg, "!!(c2S().e.gs_%s||{}).seen" % SID))
 async def main():
-    cases = os.environ.get('CASES', 'clean,twist,spot').split(',')
+    cases = os.environ.get('CASES', 'clean,twist,spot' + (',boss' if SID == 'bt' else '')).split(',')
     async with async_playwright() as p:
         for c in cases:
             wslib.OUTD = OUTD; b, pg = await boot(p)
