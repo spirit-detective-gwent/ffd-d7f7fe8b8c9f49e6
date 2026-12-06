@@ -83,7 +83,7 @@ async def c_clean(pg, shots=True):
     if shots: await pg.wait_for_timeout(500); await shot(pg, 'street_entry')
     keys = await J(pg, NS + ".MEN.map(function(f){return f.key})"); ok('clean:men', len(keys) >= 2, keys)
     ok('clean:no_interactables', await J(pg, "(W.tagL||[]).every(function(t){return /:ws_(h|p|ac)_/.test(t.key)||/exit/.test(t.key)})"), await J(pg, "(W.tagL||[]).map(function(t){return t.key})"))
-    real = 0
+    real = 0; waved = False
     for k in list(keys):
         if real >= 2: break
         done = False
@@ -103,7 +103,14 @@ async def c_clean(pg, shots=True):
             await pg.wait_for_timeout(1500)
             if shots: await shot(pg, 'battle_stage')
             ok('clean:battle_stage', await J(pg, "FFF_BTROOM(FFF_UI.ST.story)") == await J(pg, NS + ".STREET.rid"), await J(pg, "FFF_BTROOM(FFF_UI.ST.story)"))
-        await win(pg); await pg.wait_for_timeout(500); await settle(pg)
+        await win(pg); await pg.wait_for_timeout(500)
+        if shots and not await J(pg, NS + ".api.live().length"):  # the last Suit just went down: catch the takeover wave as it plays (the finale would be drained by settle)
+            for t in range(90):
+                if await J(pg, "(window.__evs||[]).some(function(e){return /ws:banner/.test(e)})"): await pg.wait_for_timeout(700); break
+                if await J(pg, "!!(W.dlg||W.scr)") and not await J(pg, "(window.__evs||[]).some(function(e){return /ws:finale/.test(e)})"): await drain(pg, 1)
+                await pg.wait_for_timeout(100)
+            if await J(pg, "c2Room()") == await J(pg, NS + ".STREET.key"): await shot(pg, 'takeover_wave'); waved = True
+        await settle(pg)
         ok('clean:down:' + k, await J(pg, "!!c2S().f['%s']" % k)); real += 1
         await J(pg, "(function(){var ns=" + NS + ";if(ns.force)ns.force(null);if(ns.mute)ns.mute(false);return 1})()")
         await put(pg, *(await J(pg, NS + ".STREET.entry"))); await pg.wait_for_timeout(1300)
@@ -115,7 +122,7 @@ async def c_clean(pg, shots=True):
     ok('clean:finale', await wait_ev(pg, r'ws:finale', 9000))
     ok('clean:banner', await wait_ev(pg, r'ws:banner', 9000)); await pg.wait_for_timeout(900)
     ok('clean:no_orphan_cones_in_wave', await J(pg, "[].slice.call(document.querySelectorAll('.wscone')).every(function(c){var f=" + NS + ".api.MEN.filter(function(q){return q.cone===c})[0];return f&&f.s.el&&f.s.el.isConnected&&!c2S().f[f.key]})"), await J(pg, "document.querySelectorAll('.wscone').length"))
-    if shots: await shot(pg, 'takeover_wave')
+    if shots and not waved: await shot(pg, 'takeover_wave')
     mp = await wait_ev(pg, r'tm:mapopen:' + SID, 14000); ok('clean:map_paint', mp)
     if mp and shots: await pg.wait_for_timeout(1500); await shot(pg, 'map_paint')
     ok('clean:won', await wait_ev(pg, r'ws:won', 12000))
