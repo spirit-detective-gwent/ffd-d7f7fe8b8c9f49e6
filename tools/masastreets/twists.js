@@ -4,6 +4,7 @@
      the normal Alley Cat (ambStrike 'tap','back'). No new takedown, no always-on loop: the slide and the drop are finite rAF runs. */
   function msCss2() { if (document.getElementById('mscss2')) return; var st = document.createElement('style'); st.id = 'mscss2'; st.textContent = [
     '.msshd{position:absolute;left:0;top:0;width:34px;height:12px;margin:-6px 0 0 -17px;border-radius:50%;background:rgba(0,0,0,.45);pointer-events:none;z-index:59}',
+    '.msring{position:absolute;width:30px;height:12px;margin:-6px 0 0 -15px;border-radius:50%;border:2px solid rgba(232,220,196,.8);box-shadow:0 0 6px rgba(232,220,196,.4);pointer-events:none;z-index:8999;animation:msRing .5s ease-out forwards}@keyframes msRing{from{transform:scale(.4);opacity:.95}to{transform:scale(3.4,2.6);opacity:0}}',
     '.msdust{position:absolute;width:70px;height:26px;margin:-13px 0 0 -35px;border-radius:50%;pointer-events:none;z-index:9000;background:radial-gradient(closest-side,rgba(220,206,180,.85),rgba(200,186,160,.35) 60%,rgba(200,186,160,0));animation:msDust .38s ease-out forwards}',
     '@keyframes msDust{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.7);opacity:0}}',
     '.msflash{position:absolute;width:90px;height:90px;margin:-45px 0 0 -45px;pointer-events:none;z-index:9001;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,240,200,.5) 40%,rgba(255,230,180,0));animation:msFlash .22s ease-out forwards}',
@@ -32,17 +33,18 @@
     /* painted poses (paint/ryo_drop.py -> gen/ryo_drop_default.webp: A crouch | B leap | C three-point landing): the DEFAULT outfit only; every other outfit falls back to the re-posed kn/jog frames below */
     var PAINT = { img: null, ready: 0 };
     function defaultOutfit() { try { return (SAVE.act || 'ryo') === 'ryo' && !ofEq('ryo'); } catch (e) { return false; } }
-    function paintBuild(face, cb) { var src = ART && ART._ryo && ART._ryo.drop; if (!src || !defaultOutfit()) return false; var id = 'paint|' + face;
+    function paintBuild(face, cb) { if (!window.FFF_MS_PAINTPOSES) return false; /* painted set (paint/ryo_drop.py) is OFF by default (Erik t1461u): every outfit uses the re-posed frames below */ var src = ART && ART._ryo && ART._ryo.drop; if (!src || !defaultOutfit()) return false; var id = 'paint|' + face;
       if (PZ[id]) { cb(PZ[id]); return true; }
       function slice() { var o = {}; ['crouch', 'leap', 'land'].forEach(function (k, i) { var cv = document.createElement('canvas'); cv.width = 208; cv.height = 272; var g = cv.getContext('2d'); if (face < 0) { g.translate(208, 0); g.scale(-1, 1); } g.drawImage(PAINT.img, i * 208, 0, 208, 272, 0, 0, 208, 272); o[k] = cv.toDataURL(); }); PZ[id] = o; cb(o); }
       if (PAINT.ready) { slice(); return true; }
       if (!PAINT.img) { PAINT.img = new Image(); PAINT.img.onload = function () { PAINT.ready = 1; (PAINT.q || []).forEach(function (f) { f(); }); PAINT.q = []; }; PAINT.img.src = src; }
       (PAINT.q = PAINT.q || []).push(slice); return true; }
-    function poseBuild(face, cb) { if (paintBuild(face, cb)) return; var kS = poseSrc('kn'), jS = poseSrc('jog'); if (!kS || !jS) { cb(null); return; } var id = kS + '|' + jS + '|' + face; if (PZ[id]) { cb(PZ[id]); return; }
-      var k = new Image(), j = new Image(), n = 0; function go() { if (++n < 2) return; try { var row = face < 0 ? 1 : 2, o = {};
-          function cell(img, c, w, rot, sx, sy, dy, post) { var cv = document.createElement('canvas'); cv.width = 208; cv.height = 272; var g = cv.getContext('2d'); g.translate(104, 252 + (dy || 0)); g.rotate(rot * Math.PI / 180); g.scale(sx, sy); g.drawImage(img, c * 208, row * 272, 208, 272, -104, -252, 208, 272); if (post) { g.setTransform(1, 0, 0, 1, 0, 0); post(g); } return cv.toDataURL(); }
-          o.crouch = cell(k, 0, 0, 0, 1, 1, 6); o.leap = cell(j, 3, 0, face * 14, 0.9, 0.9, -34); o.land = cell(k, 2, 0, face * 11, 1.12, 0.88, 0, function (g) { var fx = 104 + face * 62, fy = 244; g.beginPath(); g.arc(fx, fy, 10, 0, 7); g.fillStyle = '#f2bf94'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#1b1a24'; g.stroke(); g.beginPath(); g.arc(fx - face * 2, fy - 3, 4, 3.4, 5.6); g.lineWidth = 1.5; g.stroke(); }); PZ[id] = o; cb(o); } catch (e) { cb(null); } }
-      k.onload = go; j.onload = go; k.onerror = function () { cb(null); }; j.onerror = function () { cb(null); }; k.src = kS; j.src = jS; }
+    function poseBuild(face, cb) { if (paintBuild(face, cb)) return; var kS = poseSrc('kn'), jS = poseSrc('jog'), rS = poseSrc('rdy'); if (!kS || !jS || !rS) { cb(null); return; } var id = kS + '|' + jS + '|' + rS + '|' + face; if (PZ[id]) { cb(PZ[id]); return; }
+      var k = new Image(), j = new Image(), r = new Image(), n = 0; function go() { if (++n < 3) return; try { var row = face < 0 ? 1 : 2, o = {};
+          function cell(img, c, rot, sx, sy, dy) { var cv = document.createElement('canvas'); cv.width = 208; cv.height = 272; var g = cv.getContext('2d'); g.translate(104, 252 + (dy || 0)); g.rotate(rot * Math.PI / 180); g.scale(sx, sy); g.drawImage(img, c * 208, row * 272, 208, 272, -104, -252, 208, 272); return cv.toDataURL(); }
+          /* A: coiled, a little higher than the kneel (his ready-stance frame squashed + leaned in); B: the stride frame (jacket flare) leaning into the fall; C: his kneel frame, lower and squashed (his own hand, no added fist) */
+          o.crouch = cell(r, 0, face * 8, 1.05, 0.84, 0); o.leap = cell(j, 3, face * 14, 0.9, 0.9, -34); o.land = cell(k, 2, face * 10, 1.16, 0.82, 3); PZ[id] = o; cb(o); } catch (e) { cb(null); } }
+      k.onload = go; j.onload = go; r.onload = go; k.onerror = j.onerror = r.onerror = function () { cb(null); }; k.src = kS; j.src = jS; r.src = rS; }
     ns.poseSheet = function (face) { return new Promise(function (res) { poseBuild(face || 1, res); }); };
     function drop(f) { var a = A(), r = W.ryo, e = r.el, n = UP; if (!n || DROP || MOV) return; DROP = 1; MOV = 1; a.evw('ms:drop:' + f.key);
       var K = D.scale || 1, tx = f.s.x - Math.cos(f.fa) * 26 * K, ty = f.s.y - Math.sin(f.fa) * 26 * K, sh = document.createElement('div'); sh.className = 'msshd'; layer.appendChild(sh);
@@ -59,7 +61,8 @@
         if (!st.l) { st.l = 1; r.x = tx; r.y = ty; place(r, 0); e.style.translate = '0 2px'; e.style.scale = '1 1'; pose('land'); sh.remove();
           var du = document.createElement('div'); du.className = 'msdust'; du.style.left = tx + 'px'; du.style.top = ty + 'px'; layer.appendChild(du);
           var fl = document.createElement('div'); fl.className = 'msflash'; fl.style.left = f.s.x + 'px'; fl.style.top = (f.s.y - 40) + 'px'; layer.appendChild(fl);
-          later(420, function () { du.remove(); fl.remove(); });
+          var rg = document.createElement('div'); rg.className = 'msring'; rg.style.left = tx + 'px'; rg.style.top = ty + 'px'; layer.appendChild(rg);
+          later(520, function () { du.remove(); fl.remove(); rg.remove(); });
           try { var wp = layer.parentNode; if (wp && wp.animate) wp.animate([{ translate: '0 0' }, { translate: '-4px 3px' }, { translate: '4px -2px' }, { translate: '-2px 1px' }, { translate: '0 0' }], { duration: 180, easing: 'ease-out' }); } catch (e3) {} }
         if (t < D0) { requestAnimationFrame(st); return; }
         cl(); setUp(null); aoiTo(tx - 20, ty + 14);
