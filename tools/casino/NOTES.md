@@ -1,8 +1,8 @@
 # casino-arc NOTES (branch casino-arc off jin-arc a2a4f1c, worktree /workspace/casino-arc/wt)
 
 ## DONE / NEXT
-- DONE: S0 audit + gap list (this file).
-- NEXT: S1 scaffold tools/casino/{ca.js,paint.js,apply.py} injected after /* JB_END */; debrief-3 casino line common; old Toll (tk.js P4) off; FFF_TK_CHEAP=1; boot 0 errors.
+- DONE: S0 audit (6a32e43). S1 scaffold (ca.js core + beats.js + paint.js, apply.py patches tk tollLive -> false when FFF_CA.on()); d3 casino line on all paths (NB.d3 = JB.D3 + CA.CASINO, d3R.fierce replaced); FFF_TK_CHEAP=1 (no first-medallion Cheap Shot); Cheap Shot explain text. Test: tools/casino/test/ca_suite.py CASES=boot 9/9, 0 errors (runner /workspace/casino-arc/test/run.sh CASES SPD TAG).
+- NEXT: S2 casino debrief scene + secret lesson + Who Backs Us? choice (beats.js).
 - Build order: run tools/jinstreets/apply.py, tools/jinbase/apply.py, then tools/casino/apply.py (idempotent; CA_BEGIN/CA_END block).
 
 ## Decisions (parent, Dec 6 2026 2:28 PM ET)
