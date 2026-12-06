@@ -7,6 +7,14 @@ async def win_fight(pg, ms=30000):
         if await J(pg, GK.INB): await drain(pg, 4); return True
         await pg.wait_for_timeout(250); t += 250
     return False
+async def dealt(pg, ms=12000):
+    # the opening deal animates in; stills wait until all five cards sit inside the screen
+    t = 0
+    while t < ms:
+        d = await J(pg, "(function(){var n=0,ok=true;[].slice.call(document.querySelectorAll('#hand > .card')).forEach(function(e){var r=e.getBoundingClientRect();n++;if(r.x<-5||r.x+r.width>396)ok=false});return n>=5&&ok&&!FFF_UI.ST.busy})()")
+        if d: await pg.wait_for_timeout(400); return True
+        await pg.wait_for_timeout(250); t += 250
+    return False
 async def wait_win(pg, rx, ms=40000):
     t = 0
     while t < ms:
@@ -46,7 +54,7 @@ async def heist(pg, more='', shots=False, tag=''):
     hp = await J(pg, "JSON.stringify(FFF_HPC.last||null)")
     spec = await J(pg, "(function(){var c=BOSSSPEC.CFG.n13flip;return c?c.tellCard.n+'/'+c.spec.v+'x'+c.spec.hits:''})()")
     await pg.wait_for_timeout(1200)
-    if shots: await shot(pg, 's5_flip_battle')
+    if shots: ok('h%s:flip_hand_dealt' % tag, await dealt(pg)); await shot(pg, 's5_flip_battle')
     ok('h%s:stock_fight' % tag, await wait_win(pg, r'ca:heist:stock:fight:'))
     sf = [x for x in await evs(pg) if 'heist:stock:fight:' in x]; sf = sf[0].rsplit(':', 1)[1] if sf else None
     ok('h%s:door' % tag, await wait_win(pg, r'ca:heist:door$'))
@@ -57,7 +65,7 @@ async def heist(pg, more='', shots=False, tag=''):
     cs = await J(pg, "(function(){var c=BOSSSPEC.CFG.mb2_arcade;return c.tellCard.n+'/'+c.spec.n+'/'+c.spec.v+'x'+c.spec.hits+'/'+c.read})()")
     dhp = await J(pg, "(function(){var U=FFF_UI,s=U&&U.ST&&U.ST.story;return JSON.stringify({ctx:s&&s.ctx?Object.keys(s.ctx):null,foes:s&&s.foes,hp:s&&s.hp,b:!!(U.ST&&U.ST.b)})})()")
     await pg.wait_for_timeout(1200)
-    if shots: await shot(pg, 's5_nails_door_battle')
+    if shots: ok('h%s:door_hand_dealt' % tag, await dealt(pg)); await shot(pg, 's5_nails_door_battle')
     await drain(pg, 4)
     if shots: await shot_line(pg, 'We were square', 's5_nails_down')
     ok('h%s:done' % tag, await wait_ev(pg, r'ca:heist:done', 40000))
