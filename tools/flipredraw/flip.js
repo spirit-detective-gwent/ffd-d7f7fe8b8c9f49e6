@@ -127,6 +127,7 @@
       g.save(); g.clip(); leopard(g, cx - w, nk[1], w * 2, pl[1] - nk[1] + 4, k, 11); g.restore();
       poly(g, [[cx - w, nk[1] + 4 * k], [cx + w, nk[1] + 4 * k], [pl[0] + w * 0.85, pl[1] + 2 * k], [pl[0] - w * 0.85, pl[1] + 2 * k]]); g.lineWidth = 1.5; g.strokeStyle = INK; g.stroke();
       /* open collar V */ g.beginPath(); g.moveTo(cx - 5 * k, nk[1] + 4 * k); g.lineTo(cx, nk[1] + 12 * k); g.lineTo(cx + 5 * k, nk[1] + 4 * k); g.fillStyle = COL.skin; g.fill(); g.stroke();
+      /* gold chain (as in his portrait) */ g.beginPath(); g.moveTo(cx - 7 * k, nk[1] + 5 * k); g.quadraticCurveTo(cx, nk[1] + 19 * k, cx + 7 * k, nk[1] + 5 * k); g.lineWidth = 1.8 * k; g.strokeStyle = '#f2c94a'; g.stroke();
       g.fillStyle = COL.belt; g.fillRect(pl[0] - w * 0.85, pl[1] - 1 * k, w * 1.7, 4 * k); g.fillStyle = COL.trim; g.fillRect(pl[0] - 2 * k, pl[1] - 1 * k, 4 * k, 4 * k);
     });
     /* arms: white sleeves, dark cuff, real hands */
