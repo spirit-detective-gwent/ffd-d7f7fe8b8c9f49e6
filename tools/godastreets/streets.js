@@ -72,3 +72,26 @@
     fin: [['n13flip', 'Hotel\u2019s Nails\u2019. Guests walk in, nobody walks them out.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'night', rain: 0, lights: [[360, 260, '255,236,200', 200, 0.32, 'lantern']] } };
   GS.STREETS.push(HOTEL);
+  /* THE WEST WALL (Wet Paint): 600 x 1500, 3 men. Three taggers face the wall (west edge): z1 the first crew, z2 the two up the wall. Spray Beats + the train. */
+  var WALLST = { scale: 0.8, id: 'ww', art: 'wall', pre: 'gsl_',
+    turf: { nt: 'wall', name: 'The West Wall', blk: 'wall', r: [140, 850, 700, 1500], from: 's', glyph: '\u7d05', color: '214,36,58' },
+    street: { key: 'gswall', rid: 'c2_gs_wall', name: 'The West Wall', w: 600, h: 1500,
+      gate: { r: [220, 1380, 300, 1450], at: [260, 1420], out: [260, 1450] }, townNpcAt: [220, 1420], entry: [320, 1460], alley: [470, 1450], roofX: 520,
+      lamps: [{ x: 300, y: 1380, r: 90 }, { x: 420, y: 1100, r: 85 }, { x: 300, y: 820, r: 90 }, { x: 420, y: 540, r: 85 }, { x: 300, y: 300, r: 80 }],
+      stations: {
+        m1: { x: 162, y: 1200, fa: PI, rng: 260, ang: 30, pose: 'idle' },
+        m2: { x: 162, y: 960, fa: PI, rng: 260, ang: 30, pose: 'idle' }, m3: { x: 162, y: 720, fa: PI, rng: 260, ang: 30, pose: 'idle' },
+        x1: { x: 330, y: 1280, fa: -PI / 2, rng: 190, ang: 30, pose: 'idle', extra: 1 }, x2: { x: 330, y: 860, fa: PI / 2, rng: 200, ang: 30, pose: 'idle', extra: 1 }, x3: { x: 330, y: 560, fa: PI / 2, rng: 200, ang: 30, pose: 'idle', extra: 1 } },
+      hides: [R16('bench', 330, 1110), R16('tarp', 440, 880), R16('pillarL', 236, 352), R16('pillarR', 436, 352)],
+      peeks: [], keeper: null,
+      block: [[0, 0, 130, 1500], [500, 0, 600, 1500], [0, 0, 600, 220], [290, 1080, 370, 1096], [410, 840, 470, 868], [220, 300, 252, 336], [420, 300, 452, 336], [450, 1180, 500, 1320]],
+      opaque: [[0, 0, 140, 1500], [510, 0, 600, 1500], [0, 0, 600, 200], [410, 840, 470, 868], [220, 300, 252, 336], [420, 300, 452, 336]],
+      open: [[130, 220, 500, 1500]], exit: { id: 'exit', r: [250, 1480, 390, 1500], at: [320, 1490], face: 0 } },
+    groups: [
+      { z: 1, name: 'the first crew', stations: ['m1', 'x1'], n: 1, throwable: { at: [470, 1420], kind: 'can' } },
+      { z: 2, name: 'the crews up the wall', stations: ['m2', 'm3', 'x2', 'x3'], n: 2 } ],
+    twist: { type: 'spray', beat: 0.9, look: 1.5, off: { 1200: 0, 960: 1.4, 720: 2.5 }, train: 25, quiet: 4, k: 0.15, rail: 120 },
+    intro: function (I) { return [['n13flip', 'The west wall. ' + I.total + ' taggers on G\u014dda\u2019s paint. ' + I.groups + '.'], ['n13flip', 'Spray, spray, rattle, look round. Move on the spray. Freeze when the can rattles. Hide when he turns.'], ['n13flip', 'When the train goes over, nobody hears a thing. Run then.']]; },
+    fin: [['n13flip', 'Wall\u2019s Nails\u2019 now. Paint something nice.'], ['c2_punk', 'Red\u2019s up!']],
+    bt: { mood: 'night', rain: 0, lights: [[200, 200, '255,120,200', 140, 0.28, 'flick'], [560, 160, '255,170,80', 120, 0.3, 'lantern']] } };
+  GS.STREETS.push(WALLST);

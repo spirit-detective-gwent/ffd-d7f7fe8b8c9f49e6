@@ -106,3 +106,34 @@
           if (inC && SEEN[f.key] >= T.see && !a.busy() && !W.wsSeen) { SEEN[f.key] = 0; evg('mirror:spot:' + f.key); a.spotted(f, 'mirror'); } }); }
     };
   };
+  /* WEST WALL: Spray Beats + the train. Each tagger works in four beats of T.beat s: spray, spray, shake the can (rattle = the tell), look round
+     (he turns to face the plaza, held T.look s, then back to the wall). Crews are out of step (T.off per man, by station). Facing the wall his cone dies
+     on the bricks; looking round it sweeps the plaza. Every T.train s an elevated train passes: T.quiet s of rumble, every hearing radius x T.k. */
+  TW.spray = function (D, ns) {
+    var T = D.twist, tc = 0, wb = false, base = null, ph0 = '', TR = null, rum = false, BEAT = {}, FS = null;
+    function A() { return ns.api; }
+    function setK(k) { var a = A(); if (!a) return; var C = a.CFG; if (!base) base = { h: C.hearR, w: C.walkR, c: C.closeR }; C.hearR = base.h * k; C.walkR = base.w * k; C.closeR = base.c * k;
+      a.MEN.forEach(function (f) { try { f.ring.style.width = f.ring.style.height = (2 * C.hearR) + 'px'; f.ring._tf = ''; } catch (e) {} }); }
+    function offOf(f) { var o = T.off[Math.round(f.p.y)]; return o == null ? 0 : o; }
+    function beatOf(f, t) { if (FS) return 'spray'; var L = T.beat * 3 + T.look, u = (t + offOf(f)) % L; return u < T.beat * 2 ? 'spray' : u < T.beat * 3 ? 'shake' : 'look'; }
+    function wallFa(f) { return f.p.wallFa != null ? f.p.wallFa : (f.p.wallFa = f.p.fa); }
+    ns.beat = function (k) { return BEAT[k] || ''; }; ns.force = function (v) { FS = v || null; }; /* test harness: pin every tagger on 'spray' */ ns.rumble = function () { return rum; };
+    ns.clock = function (t) { if (t != null) tc = t; return tc; };
+    function chipF() { var a = A(), r = W.ryo, best = null, bd = 1e9; if (a && r) a.live().forEach(function (f) { var d = Math.hypot(f.s.x - r.x, f.s.y - r.y); if (d < bd) { bd = d; best = f; } });
+      var b = best ? BEAT[best.key] : ''; chip(rum ? '<b>TRAIN</b><i class="hot">RUMBLE \u00b7 run</i>' : '<b>' + (b === 'look' ? 'LOOK' : b === 'shake' ? 'RATTLE' : 'SPRAY') + '</b><i class="' + (b === 'spray' ? 'hot' : '') + '">' + (b === 'look' ? 'hide' : b === 'shake' ? 'freeze' : 'move') + '</i>'); }
+    return {
+      pop: function () { twCss(); tc = 0; wb = false; ph0 = ''; rum = false; BEAT = {}; TR = el('gstrain'); TR.style.top = T.rail + 'px'; TR.style.zIndex = '60';
+        if (!document.getElementById('gstrcss')) { var st = document.createElement('style'); st.id = 'gstrcss'; st.textContent = '.gstrain{position:absolute;left:-760px;width:700px;height:46px;margin-top:-23px;pointer-events:none;border-radius:10px;background:repeating-linear-gradient(90deg,#b8bcc4 0 60px,#ffe6a8 60px 84px,#b8bcc4 84px 140px);box-shadow:inset 0 0 0 2px #2a211c,0 6px 10px rgba(0,0,0,.5);opacity:.92}.gstrain.go{animation:gsTr 4s linear}@keyframes gsTr{to{transform:translateX(1360px)}}'; document.head.appendChild(st); } },
+      leave: function () { setK(1); var a = A(); if (a) a.MEN.forEach(function (f) { if (f.p.wallFa != null) f.p.fa = f.p.wallFa; }); TR = null; },
+      tick: function (dt) { var a = A(); if (!a) return; var s = a.ST();
+        if (s.st === 'done' || s.fin) { if (ph0 !== 'end') { ph0 = 'end'; setK(1); chip(''); } return; }
+        if (a.busy() || W.wsSeen || a.grace() > 0) { wb = true; return; }
+        if (wb) { wb = false; tc = 0; if (rum) { rum = false; setK(1); } }
+        tc += dt; var r = W.ryo;
+        a.live().forEach(function (f) { var b = beatOf(f, tc), w = wallFa(f); if (BEAT[f.key] !== b) { BEAT[f.key] = b; f.p.fa = b === 'look' ? w + Math.PI : w;
+            if (b === 'shake' && r && Math.hypot(f.s.x - r.x, f.s.y - r.y) < 420) { try { a.snd('ui', 0.22); } catch (e) {} } evg('spray:' + f.key + ':' + b); } });
+        var u = tc % T.train, rm = u > T.train - T.quiet;
+        if (rm !== rum) { rum = rm; setK(rm ? T.k : 1); evg('train:' + (rm ? 'on' : 'off')); if (rm && TR) { TR.classList.remove('go'); void TR.offsetWidth; TR.classList.add('go'); try { a.snd('rumble', 0.45); } catch (e) {} } }
+        chipF(); }
+    };
+  };

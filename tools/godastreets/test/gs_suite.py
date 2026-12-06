@@ -9,6 +9,7 @@ SID = os.environ.get('STREET', 'ud')
 NS = "FFF_GS.streets['%s']" % SID
 PRE = {'ud': 'gsu_', 'wc': 'gsw_', 'hr': 'gsh_', 'ww': 'gsl_', 'bt': 'gsb_'}
 TK = {'ud': [], 'wc': ['ud'], 'hr': ['ud'], 'ww': ['ud', 'wc', 'hr'], 'bt': ['ud', 'wc', 'hr', 'ww']}
+PRE['ww'] = 'gsl_'
 async def evs(pg): return await J(pg, "window.__evs||[]")
 async def wait_ev(pg, rx, ms=6000):
     t = 0
@@ -83,7 +84,7 @@ async def c_clean(pg, shots=True):
     for k in list(keys):
         if real >= 2: break
         done = False
-        await J(pg, "(function(k){var ns=" + NS + ",a=ns.api,f=a.MEN.filter(function(q){return q.key===k})[0];if(!ns.force)return 0;if(ns.banks){var B=ns.D.twist.banks;for(var i=0;i<B.length;i++){var m=B[i].man;if(m&&Math.abs(f.p.x-m[0])<4&&Math.abs(f.p.y-m[1])<4){ns.force(i);return 1}}return 0}if(ns.turning){ns.force(true);return 1}return 0})('%s')" % k)
+        await J(pg, "(function(k){var ns=" + NS + ",a=ns.api,f=a.MEN.filter(function(q){return q.key===k})[0];if(!ns.force)return 0;if(ns.banks){var B=ns.D.twist.banks;for(var i=0;i<B.length;i++){var m=B[i].man;if(m&&Math.abs(f.p.x-m[0])<4&&Math.abs(f.p.y-m[1])<4){ns.force(i);return 1}}return 0}if(ns.turning){ns.force(true);return 1}if(ns.beat){ns.force(true);return 1}return 0})('%s')" % k)
         await pg.wait_for_timeout(300)
         for tr in range(6):
             p = await J(pg, CAND + "('%s',%d)" % (k, tr % 3))
@@ -161,12 +162,49 @@ async def c_twist(pg):
         await shot(pg, 'mirror_reflection')
         ok('twist:mirror_spot', await wait_ev(pg, r'gs:mirror:spot:' + k, 4000))
         ok('twist:chip_top_right', await J(pg, "(function(){var c=document.getElementById('gsChip');if(!c)return false;var r=c.getBoundingClientRect();return r.left>195&&r.top<220})()"))
+    if SID == 'ww':
+        sm = {}
+        for i in range(36):
+            b = await J(pg, "(function(){var a=" + NS + ".api;return a.live().map(function(f){return f.key+':'+" + NS + ".beat(f.key)+':'+f.fa.toFixed(2)})})()")
+            for x in b:
+                k_, bb, fa = x.split(':'); sm.setdefault(k_, set()).add(bb)
+            await pg.wait_for_timeout(250)
+        L('beats', sm)
+        ok('twist:spray_beats', all({'spray', 'shake', 'look'} <= v for v in sm.values()) and len(sm) == 3, sm)
+        h0 = await J(pg, NS + ".CFG.hearR"); await J(pg, NS + ".clock(20.6)"); await pg.wait_for_timeout(1500)
+        h1 = await J(pg, NS + ".CFG.hearR"); ok('twist:train_quiet', await J(pg, NS + ".rumble()") and h1 < h0 * 0.2, (h0, h1))
+        await shot(pg, 'train_rumble')
+        ok('twist:chip_top_right', await J(pg, "(function(){var c=document.getElementById('gsChip');if(!c)return false;var r=c.getBoundingClientRect();return r.left>195&&r.top<220})()"))
+async def c_town(pg):
+    await to_street(pg, [])
+    ids = await J(pg, "Object.keys(FFF_GS.streets)")
+    for sid in ids:
+        g = await J(pg, "(function(s){var G=FFF_GS.streets[s].STREET.gate;return {at:okAt(G.at[0],G.at[1]),out:okAt(G.out[0],G.out[1]),xy:G.at}})('%s')" % sid)
+        ok('town:walkable_gate:' + sid, g['at'] and g['out'], g)
+    order = ['ud', 'wc', 'hr', 'ww', 'bt']
+    took = [x for x in order if x in ids]
+    await J(pg, STATE + "('%s',%s)" % (took[-1], json.dumps(took)))
+    await J(pg, "(function(t){var S=c2S(),e=S.e;t.forEach(function(k){e['gs_'+k]={st:'done'};e.gs.tk[k]=1});return 1})(%s)" % json.dumps(took))
+    await settle(pg, 15000)
+    for sid in took:
+        D = await J(pg, "(function(s){var D=FFF_GS.streets[s].D;return {nt:D.turf.nt,r:D.turf.r}})('%s')" % sid)
+        r = D['r']; cx, cy = (r[0] + r[2]) // 2, (r[1] + r[3]) // 2
+        p = await J(pg, "(function(x,y){for(var d=0;d<400;d+=30)for(var a=0;a<6.28;a+=0.8){var px=Math.round(x+Math.cos(a)*d),py=Math.round(y+Math.sin(a)*d);if(okAt(px,py))return [px,py]}return [x,y]})(%d,%d)" % (cx, cy))
+        await put(pg, p[0], min(p[1] + 300, 4000)); await pg.wait_for_timeout(300)
+        await J(pg, "(function(x,y){W.dlg=false;W.busy=false;W.path=[];walkTo(x,y,true);return 1})(%d,%d)" % (p[0], p[1]))
+        t = 0; got = False
+        while t < 9000:
+            got = await J(pg, "(function(n){var o=FFF_NT.L&&FFF_NT.L[n];return !!(o&&o.sp&&o.sp.some(function(s){return s&&s.el&&s.el.isConnected}))})('%s')" % D['nt'])
+            if got: break
+            await pg.wait_for_timeout(300); t += 300
+        ok('town:turned_folk:' + sid, got, await J(pg, "Object.keys(FFF_NT.L||{})"))
+        if got and sid in ('wc', 'hr', 'ww'): await shot(pg, 'turned_' + sid)
 async def c_spot(pg):
     await to_street(pg, TK[SID]); await enter(pg)
     k = await J(pg, "(function(){var a=" + NS + ".api,L=a.live();var b=L.filter(function(f){return L.some(function(o){return o!==f&&a.zoneOf(o)===a.zoneOf(f)})&&!(" + NS + ".banks)})[0]||L.filter(function(f){return f.p.pose!=='look'})[0]||L[0];return b.key})()")
-    p = await J(pg, "(function(k){var m=" + NS + ".MEN.filter(function(f){return f.key===k})[0];return [Math.round(m.s.x+Math.cos(m.fa)*70),Math.round(m.s.y+Math.sin(m.fa)*70)]})('%s')" % k)
+    p = await J(pg, "(function(k){var ns=" + NS + ",m=ns.MEN.filter(function(f){return f.key===k})[0],fa=ns.beat?(m.p.wallFa!=null?m.p.wallFa:m.p.fa)+Math.PI:m.fa;return [Math.round(m.s.x+Math.cos(fa)*90),Math.round(m.s.y+Math.sin(fa)*90)]})('%s')" % k)
     await put(pg, p[0], p[1])
-    ok('spot:caught', await wait_ev(pg, r'ws:spot:', 5000))
+    ok('spot:caught', await wait_ev(pg, r'ws:spot:', 9000))
     fb = await inb(pg, 6000); bi = await J(pg, "((function(){var U=FFF_UI.ST,c=U.story&&U.story.ctx||{};return {ids:U.story&&U.story.foes,op:c.wsOP,caught:c.wsCaught}})())")
     bi = bi if isinstance(bi, dict) else json.loads(bi)
     zm = await J(pg, "(function(k){var a=" + NS + ".api,f=a.MEN.filter(function(q){return q.key===k})[0];return a.live().filter(function(o){return a.zoneOf(o)===a.zoneOf(f)}).length})('%s')" % k)
