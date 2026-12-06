@@ -619,6 +619,13 @@
   function backGo2(k, at) { try { W.path = []; if (W.ryo) W.ryo.v = 0; stickEnd(); } catch (e) {} c2Go(k, at); }
   if (typeof c2Enter === 'function') { var enB = c2Enter; c2Enter = function (k) { try { if (k === 'depot' && based()) { ST().healUsed = 0; sv(); evn('base:visit'); } } catch (e) {} return enB.apply(this, arguments); }; }
   if (typeof c2Pop === 'function') { var popH = c2Pop; c2Pop = function () { var r = popH.apply(this, arguments); try { bpRefresh(); errTick(); } catch (e) { evn('err:basepop:' + (e && e.message)); } return r; }; }
+
+  /* ---- d (3): Nails on screen for the debrief. He stands wherever the Nails module put him (FFF_TKQ nailsAt: W.c2n.boss); if Ryo is far
+   * (a marker tap from the other end of the arcade, a test jump) he steps up beside him first and the camera follows ---- */
+  if (typeof c2LmBoss === 'function') { var lb0 = c2LmBoss; c2LmBoss = function (k) { try { if (k === 'arcade' && nailsRun() && room() === 'arcade' && root.FFF_TKQ && FFF_TKQ.briefDue && FFF_TKQ.briefDue() >= 0 && !W.c2busy && !W.busy) {
+          var b = W.c2n && W.c2n.boss, r = W.ryo; if (b && r && Math.hypot(b.x - r.x, b.y - r.y) > 330) { var nx = b.x - 95, ny = b.y + 120; W.path = []; r.v = 0; try { stickEnd(); } catch (e) {} r.x = nx; r.y = ny; try { place(r, 0); } catch (e1) {}
+            try { if (W.aoi) { W.aoi.x = nx - 40; W.aoi.y = ny + 20; place(W.aoi, 0); } } catch (e2) {} try { camera(true); } catch (e3) {} evn('debrief:walk_to_nails'); } } } catch (e) { evn('err:nailswalk:' + (e && e.message)); }
+      return lb0.apply(this, arguments); }; }
   evn('ready');
   } catch (eM) { try { ev('world:ns:err:init:' + (eM && eM.message)); console.warn('NS init', eM); } catch (e2) {} }
 })(typeof window !== 'undefined' ? window : this);

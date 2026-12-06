@@ -82169,7 +82169,7 @@ function glintFrame() { /* per frame, from tagsFrame: array reads and a few mult
   function bpRefresh() { bpClear(); var k = room(); if (BASE_SPOTS[k]) { spotsFor(k); try { if (typeof tagsBuild === 'function') tagsBuild(); } catch (e) {} } if (!based()) return; var hh = hires();
     if (k === 'dyard') { BP.p1 = mkNpc('c2_punk', 640, 660, D_, 'nsbase'); BP.p2 = mkNpc('c2_punk', 960, 700, L_, 'nsbase'); }
     if (k === 'dclock') BP.board = prop('nsBoard', 1250, 470, 300, 150, pBoard);
-    if (k === 'dbreak') { BP.kettle = prop('nsKettle', 1000, 640, 120, 120, pKettle); var sx0 = 600; HIRES.forEach(function (n, i) { if (hh[n] === 'saved') BP['h' + i] = sitNpc(hireId(n), sx0 + i * 150, 930, 0, 'nsbase'); }); }
+    if (k === 'dbreak') { BP.kettle = prop('nsKettle', 1000, 640, 120, 120, pKettle); var sx0 = 700; HIRES.forEach(function (n, i) { if (hh[n] === 'saved') BP['h' + i] = sitNpc(hireId(n), sx0 + i * 150, 930, 0, 'nsbase'); }); /* seats x 700 / 850 / 1000, y 930: clear of the held Riders by the table (Hiro was hidden at x 600) */ }
     if (k === 'dtun') BP.hatch = prop('nsHatch', 800, 480, 140, 130, pHatch);
     if (k === 'nback') BP.hatch2 = prop('nsHatch2', 300, 900, 120, 110, pHatch);
     evn('base:pop:' + k); }
@@ -82190,6 +82190,13 @@ function glintFrame() { /* per frame, from tagsFrame: array reads and a few mult
   function backGo2(k, at) { try { W.path = []; if (W.ryo) W.ryo.v = 0; stickEnd(); } catch (e) {} c2Go(k, at); }
   if (typeof c2Enter === 'function') { var enB = c2Enter; c2Enter = function (k) { try { if (k === 'depot' && based()) { ST().healUsed = 0; sv(); evn('base:visit'); } } catch (e) {} return enB.apply(this, arguments); }; }
   if (typeof c2Pop === 'function') { var popH = c2Pop; c2Pop = function () { var r = popH.apply(this, arguments); try { bpRefresh(); errTick(); } catch (e) { evn('err:basepop:' + (e && e.message)); } return r; }; }
+
+  /* ---- d (3): Nails on screen for the debrief. He stands wherever the Nails module put him (FFF_TKQ nailsAt: W.c2n.boss); if Ryo is far
+   * (a marker tap from the other end of the arcade, a test jump) he steps up beside him first and the camera follows ---- */
+  if (typeof c2LmBoss === 'function') { var lb0 = c2LmBoss; c2LmBoss = function (k) { try { if (k === 'arcade' && nailsRun() && room() === 'arcade' && root.FFF_TKQ && FFF_TKQ.briefDue && FFF_TKQ.briefDue() >= 0 && !W.c2busy && !W.busy) {
+          var b = W.c2n && W.c2n.boss, r = W.ryo; if (b && r && Math.hypot(b.x - r.x, b.y - r.y) > 330) { var nx = b.x - 95, ny = b.y + 120; W.path = []; r.v = 0; try { stickEnd(); } catch (e) {} r.x = nx; r.y = ny; try { place(r, 0); } catch (e1) {}
+            try { if (W.aoi) { W.aoi.x = nx - 40; W.aoi.y = ny + 20; place(W.aoi, 0); } } catch (e2) {} try { camera(true); } catch (e3) {} evn('debrief:walk_to_nails'); } } } catch (e) { evn('err:nailswalk:' + (e && e.message)); }
+      return lb0.apply(this, arguments); }; }
   evn('ready');
   } catch (eM) { try { ev('world:ns:err:init:' + (eM && eM.message)); console.warn('NS init', eM); } catch (e2) {} }
 })(typeof window !== 'undefined' ? window : this);
