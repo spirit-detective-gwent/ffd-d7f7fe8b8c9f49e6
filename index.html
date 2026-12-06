@@ -9896,7 +9896,7 @@ async function downPhase() { // one bully of the group is knocked out, the rest 
   floatAt(f.querySelector('.fbody'), 'DOWN!', 'brk', -30); await wait(1000); var fbG = f.querySelector('.fbody'); if (fbG && fbG.animate) { try { fbG.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-out' }); } catch (eG) {} await wait(160); } if (fbG) { fbG.style.opacity = '0'; fbG.dataset.koGone = '1'; ev('hitko:gone'); } f.classList.remove('ko'); renderFoeRow(); /* sun1-hitko: no pop-back before the swap */
   if (b.turn === 0 || !ST.gq) { var al = E.aliveFoes(b); ST.tgt = al[0]; }
 }
-function backToMap() { if (ST._backedTok === ST._matchTok) { ev('story:back:dup'); return; } if (!midFightLeaveOk(ST._leaveWhy)) { ev('story:back:blocked'); return; } ST._backedTok = ST._matchTok; clearCombatOverlays(); resultHide(); bwStop(); var scp = document.getElementById('srvChip'); if (scp) scp.remove(); var lcp = document.getElementById('laneChip'); if (lcp) lcp.remove(); ev('story:back'); var cb = ST.story && ST.story.onEnd, w = ST.b && ST.b.winner === 0; if (ST.story && ST.b) { var own = ST.b.s[0].ch === ST.me0 || !ST.b.bench ? ST.b.s[0] : ST.b.bench; ST.story.endHp = ST.b.s[0].hp; ST.story.endSpirit = own.spirit; ST.story.switches = ST.b.sw ? ST.b.sw.n : 0; if (ST.b.bench) ST.story.partnerSpirit = (own === ST.b.bench ? ST.b.s[0] : ST.b.bench).spirit; ST.story.endAs = ST.b.s[0].ch; } /* v4.24: shared HP; the map character keeps their own spirit */ /* v4.1: carried into the next fight */ ST.inGame = false; ST.b = null; var st = ST.story; ST.story = null; if (cb) cb(w, st); }
+function backToMap() { if (ST._backedTok === ST._matchTok) { ev('story:back:dup'); return; } if (!midFightLeaveOk(ST._leaveWhy)) { ev('story:back:blocked'); return; } ST._backedTok = ST._matchTok; clearCombatOverlays(); resultHide(); bwStop(); var scp = document.getElementById('srvChip'); if (scp) scp.remove(); var lcp = document.getElementById('laneChip'); if (lcp) lcp.remove(); ev('story:back'); var cb = ST.story && ST.story.onEnd, w = ST.b && ST.b.winner === 0; if (ST.story && ST.b) { var own = ST.b.s[0].ch === ST.me0 || !ST.b.bench ? ST.b.s[0] : ST.b.bench; ST.story.endHp = ST.b.s[0].hp; ST.story.endSpirit = own.spirit; ST.story.switches = ST.b.sw ? ST.b.sw.n : 0; if (ST.b.bench) ST.story.partnerSpirit = (own === ST.b.bench ? ST.b.s[0] : ST.b.bench).spirit; ST.story.endAs = ST.b.s[0].ch; ST.story.rounds = ST.b.grp && ST.b.grp.length > 1 ? (ST.b.s[0].turns | 0) : Math.ceil((ST.b.n | 0) / 2); /* v6.5.79 strike-rounds (Erik t1457u): the fight's turn count (the 'Turn N' label) for the spotted-strike rule */ } /* v4.24: shared HP; the map character keeps their own spirit */ /* v4.1: carried into the next fight */ ST.inGame = false; ST.b = null; var st = ST.story; ST.story = null; if (cb) cb(w, st); }
 /* ---------- boot ---------- */
 function boot() {
   buildTitle(); bindMenus(); show('title'); try { document.documentElement.classList.remove('hi-find'); } catch (e) {} /* v6.5.32: findHi removed */
@@ -17178,6 +17178,23 @@ function landmarks() { // v4.2 map decorations: glowing infirmary marker, vendin
   var ip = PLACES.find(function (p) { return p.id === 'infirmary'; });
   function mk(cls, x, y, html) { var d = document.createElement('div'); d.className = cls; d.style.left = x + 'px'; d.style.top = y + 'px'; if (html) d.innerHTML = html; map.appendChild(d); return d; }
   if (ip) W.infGlow = mk('wglow inf', ip.x, ip.y - 14, '<i>✚</i>');
+  /* v6.5.79 art-door (Erik t1457u): the Art & Music west entrance was a floating cream box with two stubs. Painted over once with a real fire door set flush in the wall (steel leaf, frame, wired window, push bar, EXIT sign, threshold step). Static canvas, no loop. */
+  (function () { try { var X0 = 3446, Y0 = 474, CW = 72, CH = 192, c = document.createElement('canvas'); c.width = CW * 2; c.height = CH * 2; c.className = 'wexdoor'; c.style.cssText = 'position:absolute;left:' + X0 + 'px;top:' + Y0 + 'px;width:' + CW + 'px;height:' + CH + 'px;z-index:2;pointer-events:none'; var g = c.getContext('2d'); g.scale(2, 2);
+    function R(x, y, w, h, col) { g.fillStyle = col; g.fillRect(x - X0, y - Y0, w, h); }
+    var gr = g.createLinearGradient(0, 497 - Y0, 0, 640 - Y0); gr.addColorStop(0, '#c2b9a7'); gr.addColorStop(0.3, '#c7bca2'); gr.addColorStop(0.6, '#cabda0'); gr.addColorStop(1, '#c4b89d'); g.fillStyle = gr; g.fillRect(3458 - X0, 497 - Y0, 52, 143); for (var fx = 0; fx < 7; fx++) { g.globalAlpha = (fx + 1) / 8; g.fillRect(3451 + fx - X0, 497 - Y0, 1, 143); } g.globalAlpha = 1; R(3477, 480, 33, 19, '#c2b9a7'); /* the old box and its top stub: pavement, feathered into the haze on the left */
+    R(3452, 640, 59, 3, '#2d2d2f'); R(3478, 643, 33, 18, '#7d956d'); /* grass edge continues where the bottom stub was */
+    R(3452, 499, 58, 1, '#c3bb9f');
+    R(3468, 524, 12, 90, '#bfb69c'); R(3468, 524, 12, 1, '#cdc4ac'); R(3468, 613, 12, 1, '#a89f88'); R(3468, 524, 1, 90, '#aea58e'); R(3479, 524, 1, 90, '#aea58e'); /* threshold step */
+    R(3479, 506, 31, 2, '#201d26'); R(3477, 508, 3, 124, '#201d26'); /* frame, flush with the wall edge */
+    R(3480, 508, 30, 124, '#8f969d'); R(3480, 508, 30, 3, '#b9bfc5'); R(3480, 508, 2, 124, '#b9bfc5'); R(3508, 508, 2, 124, '#6f767d'); R(3480, 630, 30, 2, '#201d26');
+    R(3484, 513, 22, 114, '#201d26'); R(3485, 514, 20, 112, '#69737d'); R(3485, 514, 20, 112, '#69737d'); R(3485, 514, 2, 112, '#7f8993'); R(3503, 514, 2, 112, '#555e67'); /* door leaf */
+    R(3488, 521, 14, 26, '#201d26'); R(3489, 522, 12, 24, '#9cb6c8'); R(3489, 522, 12, 4, '#c6dbe8'); R(3494, 522, 1, 24, '#6f8798'); R(3489, 533, 12, 1, '#6f8798'); /* wired window */
+    R(3486, 560, 18, 7, '#201d26'); R(3487, 561, 16, 4, '#e3e7ea'); R(3487, 565, 16, 1, '#8d949a'); R(3486, 559, 2, 9, '#201d26'); R(3502, 559, 2, 9, '#201d26'); /* push bar */
+    R(3485, 612, 20, 14, '#4b535b'); R(3485, 612, 20, 1, '#79828b'); /* kick plate */
+    R(3485, 524, 1, 1, '#201d26'); R(3483, 530, 2, 6, '#201d26'); R(3483, 580, 2, 6, '#201d26'); R(3483, 600, 2, 6, '#201d26'); /* hinges */
+    R(3482, 488, 26, 12, '#201d26'); R(3483, 489, 24, 10, '#1f8a4c'); R(3483, 489, 24, 2, '#35b36a'); /* EXIT sign */
+    [[3485, 'E'], [3490, 'X'], [3495, 'I'], [3499, 'T']].forEach(function (L) { var F = { E: ['111', '100', '110', '100', '111'], X: ['101', '101', '010', '101', '101'], I: ['1', '1', '1', '1', '1'], T: ['111', '010', '010', '010', '010'] }[L[1]]; F.forEach(function (row, j) { for (var i = 0; i < row.length; i++) if (row[i] === '1') R(L[0] + i, 491 + j, 1, 1, '#eafff0'); }); });
+    map.appendChild(c); W.exDoor = c; } catch (e) {} })();
   var PR = WD.props; if (PR && PR.place) W.props = PR.place.map(function (q) { var a = PR.atlas[q[0]], e = document.createElement('i'); e.className = 'wtall' + (q[3] ? ' hidef' : ''); /* v4.29: trees, lamps and the fronts of the hiding spots, z-sorted with the walkers */
     e.style.cssText = 'left:' + (q[1] - a[4]) + 'px;top:' + (q[2] - a[5]) + 'px;width:' + a[2] + 'px;height:' + a[3] + 'px;background-image:url(world/props_v429.webp?v=' + BUILD + ');background-size:' + PR.w + 'px ' + PR.h + 'px;background-position:' + (-a[0]) + 'px ' + (-a[1]) + 'px;z-index:' + (100 + Math.round(q[2])); if (q[3]) e.dataset.hide = q[3]; layer.appendChild(e); return e; });
   W.vms = VMS.map(function (v) { var m = mk('wvend', v.x, v.y); m.style.backgroundImage = 'url(' + IMG.vend + ')'; m.style.zIndex = 100 + v.y; m.dataset.vm = v.id; return { v: v, el: m, tag: mk('wsign vtag', v.x, v.y - 128, '<span>SODA</span>') }; }); // v4.7
@@ -17325,7 +17342,7 @@ function tiles(cw, chh) { // lazily add the 720 px map tiles around the view
  * (or tap the building: you walk to its nearest doorway) and you go in. Several doorways of one building lead into the same interior.
  * e.to: hall (nurse's office front) / train (its side door, straight into the Training Room) / lib (library main) / lib_av (its fire
  * door, into the AV Room) / dg:<k> (a relay building) / gymside / gouki (Gouki's doors: no walk-in, his Fight tag) / locked */
-var ENTS = (WD.ents || []).map(function (e) { var o = {}; for (var k in e) o[k] = e[k]; o.dir = { S: 0, N: 3, E: 2, W: 1 }[e.side]; o.out = e.out.concat([o.dir]); return o; });
+var ENTS = (WD.ents || []).map(function (e) { var o = {}; for (var k in e) o[k] = e[k]; o.dir = { S: 0, N: 3, E: 2, W: 1 }[e.side]; o.out = e.out.concat([o.dir]); return o; }); ENTS.forEach(function (e) { if (e.id === 'artwing_w') { e.at = [3446, 570]; e.thr = [3440, 500, 3510, 640]; } }); /* v6.5.79 art-door (Erik t1457u): Ryo cannot path past x~3448 (grid), so a tap goal inside the old threshold (x >= 3454) was never reached; the threshold now starts at 3440 and the tap goal is its first free cell */
 function entOf(id) { return ENTS.find(function (e) { return e.id === id; }) || null; }
 function entIn(e, x, y, m) { m = m || 0; return x >= e.thr[0] - m && x <= e.thr[2] + m && y >= e.thr[1] - m && y <= e.thr[3] + m; }
 function gymWalkIn() { return !SAVE.gouki && !SAVE.ch1 && !(typeof minisLeft === 'function' && minisLeft() > 0); } /* v6.5.37: walk-in only after all four sub-bosses */
@@ -17408,6 +17425,7 @@ function walkTo(x, y, fromTap, run) {
   if (pl && !(act && act.id === 'ckdoor')) { act = pl; if (pl.door || pl.vm) { goal.x = pl.x; goal.y = pl.y; } if (tagPlace(pl) && !pl.vm && !root.FFF_DOOR_AUTO) act = null;
     if (pl.boss && gymWalkIn()) { var ge = ENTS.find(function (q) { return q.to === 'gouki'; }); if (ge) { goal.x = ge.at[0]; goal.y = ge.at[1]; act = { ent: ge, id: 'ent:' + ge.id }; } } /* v4.71 #13: a tapped gym walks up and in through its front doors */
     if (pl.door && !pl.boss) { var ne = entNear(pl.id, x, y); if (ne) { goal.x = ne.at[0]; goal.y = ne.at[1]; act = { ent: ne, id: 'ent:' + ne.id }; } } } /* v4.29: a tapped building walks to its nearest doorway and in */ // v4.13.1: the machine itself is the tap target: walk up and use // v4.13: walking up to a door / machine never opens it; tap its glowing tag // v4.9: a tapped vending machine = walk up to its front
+  if (!W.inside && !(act && act.id === 'ckdoor') && x >= 3440 && x <= 3516 && y >= 474 && y <= 664) { var wde = entOf('artwing_w'); if (wde) { goal.x = wde.at[0]; goal.y = wde.at[1]; act = { ent: wde, id: 'ent:artwing_w' }; } } /* v6.5.79 art-door (Erik t1457u): a tap on the west fire door walks to it and goes in */
   var path = findPath(W.ryo.x, W.ryo.y, goal.x, goal.y);
   if (!path) { if (act && act.id === 'ckdoor') { ckEnter(); return true; } ev('world:nopath'); return false; }
   W.path = path; W.arrive = act; W.goal = path.length ? path[path.length - 1] : [W.ryo.x, W.ryo.y]; marker(W.goal[0], W.goal[1], W.run);
@@ -26100,7 +26118,7 @@ function libCollObeyLines(Wd) { return [['', '<p class="dim">Ryo steps aside. Da
 function libUnpDone() { if (libUnp() >= 3) scene(null, LIB_SC.unp_all, function () { if (typeof sayKey === 'function') sayKey('hint', 'unplug_done'); else toast('The west door\u2019s clear. Mizuno\u2019s back there.'); }); }
 /* back() -> libBack(): true = handled here (stop) */
 function libStakeBack(win, st) { var c = st.ctx || {}, ok = win && !st.escaped, h;
-  if (ok && c.libq) libQuiet('fight'); sprFrontEnd(c, ok, libNoise); /* strike-rules */
+  if (ok && c.libq) libQuiet('fight'); sprFrontEnd(c, ok, libNoise, st); /* strike-rules */
   if (!libHushLive() && c.libev !== 'haul') return false; h = libH();
   if (c.libev === 'haul') { var id = c.libHaul, H = W.libHaul; W.libHaul = null; if (H) H.esc.forEach(function (s) { libFade(s, 300); }); if (ok) { libSave(id, 'haul'); libPend(function () { W.dlg = true; scene(null, LIB_HS.haul_won.map(function (l) { return [l[0], l[1].replace(/\{name\}/g, libFirst(id)), l[2]]; }), function () { W.dlg = false; }); }); } else libLose(id, 'haulfight'); return true; }
   if (c.libev === 'peri_ev') { delete h.pend.hina; if (ok) { h.def.hina = 'fight'; h.grudge = 1; save(); libSave('hina', 'fight'); return false; } h.def.hina = 'fled'; save(); libFadeN(['pb1', 'pb2']); libLose('hina', 'fled'); return true; }
@@ -26474,7 +26492,7 @@ var ARTG = {
     spots: [{ id: 'tboard', r: [218, 22, 415, 95], at: [316, 180], face: 3 }, { id: 'case', r: [760, 22, 940, 95], at: [850, 180], face: 3 }, { id: 'acrack', r: [420, 480, 730, 560], at: [575, 600], face: 3 }], foes: [[300, 620], [860, 640]] },
   clay: { n: 'Art & Music \u00b7 Ceramics Studio', pic: [1024, 1024], s: 0.95, plan: [0, 1.8, 1, 2.8],
     open: [[100, 180, 945, 925]], block: [[195, 290, 305, 395], [195, 510, 305, 615], [455, 415, 765, 565], [815, 815, 935, 915]],
-    doors: { gE: { r: [935, 330, 1000, 560], at: [922, 445], to: 'lobby:gW' }, gN: { r: [430, 30, 594, 175], at: [512, 200], to: 'kiln:gS' }, gW: { r: [28, 330, 91, 560], at: [110, 445], west: 1 } }, /* sun3-dread-art: the west fire door (opens from inside) */
+    doors: { gE: { r: [935, 330, 1000, 560], at: [922, 445], to: 'lobby:gW' }, gN: { r: [430, 30, 594, 175], at: [512, 200], to: 'kiln:gS' }, gW: { r: [28, 330, 118, 560], at: [110, 445], west: 1 } }, /* sun3-dread-art: the west fire door (opens from inside) */ /* v6.5.79 art-door (Erik t1457u): the trigger now reaches the painted door (x 76-112 at this scale); it ended at 86, but Ryo stops at x 90, so walking in never fired */
     spots: [{ id: 'm_clay', r: [455, 415, 765, 565], at: [610, 600], face: 3 }], foes: [[300, 800], [780, 740]] },
   kiln: { n: 'Art & Music \u00b7 Kiln Lounge (safe room)', pic: [1024, 1024], s: 0.85, plan: [0, 0.8, 1, 1.8], safe: 1,
     open: [[95, 245, 955, 955]], block: [[740, 140, 858, 305], [145, 595, 335, 725], [435, 615, 605, 745], [695, 595, 885, 765]],
@@ -26828,7 +26846,7 @@ function artE3Pick(p) { var h = artH(), N = W.libN || {};
 function artXMark(s, on) { if (!s || !s.el) return; var x = s.el.querySelector('.apx'); if (on && !x) { x = document.createElement('i'); x.className = 'apx'; s.el.appendChild(x); } else if (!on && x) x.remove(); }
 /* ---- back() -> artBack(): true = handled here ---- */
 function artStakeBack(win, st) { var c = st.ctx || {}, ok = win && !st.escaped, h, N = W.libN || {};
-  if (ok && c.artq) artQuiet('fight'); sprFrontEnd(c, ok, artNoise); /* strike-rules */
+  if (ok && c.artq) artQuiet('fight'); sprFrontEnd(c, ok, artNoise, st); /* strike-rules */
   if (!artHushLive() && c.artev !== 'haul') return false; h = artH();
   if (c.artev === 'haul') { var id = c.artHaul, H = W.artHaul; W.artHaul = null; if (H) H.esc.forEach(function (s) { libFade(s, 300); });
     if (ok) { artSave(id, 'haul'); libPend(function () { W.dlg = true; scene(null, ART_HS.haul_won.map(function (l) { return [l[0], l[1].replace(/\{name\}/g, artFirst(id)), l[2]]; }), function () { W.dlg = false; var v = W.libN && W.libN[id]; if (v && artRoom() === ART_ROLL_AT[id] && !ART_MURW[id]) { artXMark(v, 0); artWalkOut(v, id); delete W.libN[id]; } }); }); } else artLose(id, 'haulfight'); return true; }
@@ -27604,7 +27622,7 @@ function cafHaulStop() { var H = W.cafHaul; H.fight = 1; clearTimeout(W.cafHaulB
   scriptedFight({ key: 'chaul', lines: CAF_HS.haul_stop, grp: ['bully4', 'bully3'], foe: foe, focus: H.esc.concat([W.cafN && W.cafN[H.id]]).filter(Boolean), ctx: { dg: 'cafe', dgk: 'chaul', dgm: W.inside.id, cafev: 'haul', cafHaul: H.id } }); }
 /* ---- back() -> cafStakeBack (called from cafBack) ---- */
 function cafStakeBack(win, st) { var c = st.ctx || {}, ok = win && !st.escaped, h;
-  if (ok && c.cafq) cafQuiet('fight'); sprFrontEnd(c, ok, cafNoise); /* strike-rules */
+  if (ok && c.cafq) cafQuiet('fight'); sprFrontEnd(c, ok, cafNoise, st); /* strike-rules */
   if (!cafHushLive() && c.cafev !== 'haul') return false; h = cafH();
   if (c.cafev === 'haul') { var id = c.cafHaul, H = W.cafHaul; W.cafHaul = null; if (H) H.esc.forEach(function (s) { libFade(s, 300); });
     if (ok) { cafSave(id, 'haul'); libPend(function () { W.dlg = true; scene(null, CAF_HS.haul_won.map(function (l) { return [l[0], l[1].replace(/\{name\}/g, cafFirst(id)), l[2]]; }), function () { W.dlg = false; var v = W.cafN && W.cafN[id]; if (v && cafRoom() === CAF_ROLL_AT[id]) { v.el.classList.remove('hollow'); cafWalkOut(v, cafRoom(), cafRoom() === 'bakery' ? 'gS' : cafHaulDoor(cafRoom()), 120); delete W.cafN[id]; } }); }); }
@@ -28342,7 +28360,7 @@ function raceYumaTick(dt) { var Y = W.raceYuma; if (!Y || Y.stop || W.dlg || W.d
 /* ---- back() -> fldBack -> here ---- */
 function raceStakeBack(win, st) { var c = st.ctx || {}, ok = win && !st.escaped, h, N = W.libN || {};
   if (ok && c.fldEnt && raceLive()) libPend(function () { if (fldRoom() === 'bay') raceSheetIntro(); });
-  if (ok && c.raceq) raceQuiet('fight'); if (win && c.amb && c.amb.ko && c.dg === 'field') raceQuiet('ko'); sprFrontEnd(c, ok, raceNoise); /* strike-rules */
+  if (ok && c.raceq) raceQuiet('fight'); if (win && c.amb && c.amb.ko && c.dg === 'field') raceQuiet('ko'); sprFrontEnd(c, ok, raceNoise, st); /* strike-rules */
   if (!c.raceev) return false; h = raceH();
   if (c.raceev === 'haul') { var id = c.raceId, H = W.raceHaul; W.raceHaul = null; if (H) H.esc.forEach(function (s) { libFade(s, 300); });
     if (ok) { raceSave(id, 'haul'); libPend(function () { W.dlg = true; scene(null, raceFmt(RACE_HS.haul_won, id), function () { W.dlg = false; var v = W.libN && W.libN[id]; if (v && raceHere(id)) { if (id === 'rc_yuma') W.raceYuma = null; v.el.classList.remove('hollow'); raceWalkOut(v, fldRoom()); delete W.libN[id]; } }); }); } else raceLose(id, 'haulfight'); return true; }
@@ -29238,7 +29256,7 @@ function gkHaulStop() { var H = W.gkHaul; H.fight = 1; clearTimeout(W.gkHaulBk);
   scriptedFight({ key: 'ghaul', lines: GKH.haul_stop, grp: ['bully1', 'bully2'], foe: foe, focus: H.esc.concat([W.gkN && W.gkN[H.id]]).filter(Boolean), ctx: { dg: 'gym', dgk: 'ghaul', dgm: W.inside.id, gkev: 'haul', gkHaul: H.id } }); }
 /* ---- back() for gym fights ---- */
 function gymStakeBack(win, st) { var c = (st && st.ctx) || {}, ok = win && !st.escaped, h;
-  if (ok && c.gkq) gkQuiet('fight'); sprFrontEnd(c, ok, gkNoise); /* strike-rules */ if (!gkLive()) return false; h = gkH();
+  if (ok && c.gkq) gkQuiet('fight'); sprFrontEnd(c, ok, gkNoise, st); /* strike-rules */ if (!gkLive()) return false; h = gkH();
   if (c.gkev === 'haul') { var id = c.gkHaul, H = W.gkHaul; W.gkHaul = null; if (H) H.esc.forEach(function (s) { libFade(s, 300); });
     if (ok) { gkSave(id, 'haul'); libPend(function () { W.dlg = true; scene(null, GKH.haul_won.map(function (l) { return [l[0], l[1].replace(/\{name\}/g, gkFirst(id)), l[2]]; }), function () { W.dlg = false; var v = W.gkN && W.gkN[id]; if (v && gymRoom() === GK_ROLL_AT[id]) { gkWake(v, gkDoorP(gymRoom())); delete W.gkN[id]; } }); }); }
     else gkLose(id, 'haulfight'); return true; }
@@ -29417,7 +29435,7 @@ var SPR_B = { lib: { live: function () { return libHushLive(); }, noise: functio
 function sprBase() { var I = W.inside, D = I && INT[I.id]; return D && D.dg && SPR_B[D.dg] ? SPR_B[D.dg] : null; }
 function sprWhy(kind) { return kind === 'fight' ? 'Round one didn\u2019t go our way. ' : kind === 'flee' ? 'They saw us, and we ran. ' : ''; }
 function sprFront(ctx) { if (ctx.wave && ctx.wave.n === 2) { ev('world:spr:front:r2'); return; } ctx.sprF = 1; ev('world:spr:front:pend'); }
-function sprFrontEnd(c, ok, noise) { if (!c || !c.sprF) return; c.sprF = 0; if (ok) { ev('world:spr:front:won'); return; } ev('world:spr:front:strike'); noise('fight', 1); }
+function sprFrontEnd(c, ok, noise, st) { if (!c || !c.sprF) return; c.sprF = 0; /* v6.5.79 strike-rounds (Erik t1457u): a plain fight was judged as ONE round (the whole fight), so any win, however long, was free. Round 1 now means Ryo's first turn: a win in turn 1 is free, a win that needs turn 2 or more still costs the strike. root.FFF_SPR_TURNS = false restores the old rule. */ var rd = st && st.rounds | 0; if (ok && rd > 1 && root.FFF_SPR_TURNS !== false) { ev('world:spr:front:slow:' + rd); ok = false; } if (ok) { ev('world:spr:front:won'); return; } ev('world:spr:front:strike'); noise('fight', 1); }
 function sprFightStart(ctx, boss) { if (W.sprSeen) { ev('world:spr:seen:fight'); W.sprSeen = null; } }
 function sprSeen(q, why) { if (!W.inside || why === 'wave' || !q || !q.s) return; var B = sprBase(); if (!B || !B.live() || q.fldEnt || q.ring === 'gouki' || (W.dgF || []).indexOf(q) < 0) return;
   if (W.sprSeen && W.sprSeen.id === W.inside.id) return; W.sprSeen = { id: W.inside.id, key: q.key || q.id, why: why }; ev('world:spr:seen:' + W.inside.id + ':' + (q.key || q.id)); }
