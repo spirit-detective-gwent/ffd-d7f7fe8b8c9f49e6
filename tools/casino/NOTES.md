@@ -13,7 +13,8 @@
 - Door fight HP: covered by HPC as the boss role -> 62 at Lv8 Normal (battle still shows 62/62), Punk join on round 3.
 - DONE S8 (cf0689f, c5584f9): heist box close-up shrunk/raised (top env+86, canvas 238x172) so it clears the dialog (asserted, box_closeup). Door-battle one-card hand = still taken mid-deal (1.2 s), not a bug: hand_dealt asserts 5 cards on screen; s5 battle stills now wait for the full deal (dealt()). Real-turn tests cases_s8.py (not auto-win): Guard 3 on the Red Rag tell -> reads 1, no fire, no damage; biting it fires and costs HP; a non-attack on Not Looking beats Cheap Shot; biting it fires 18 (46->28). 40/40. Stills s8_red_rag_tell, s8_cheap_shot_not_looking_tell, s8_nails_door_battle_hand, s8_box_his_own.
 - S7 (in progress, test7/run.sh + 1x reruns test7r/rr.sh): ca_suite all 27 cases at 4x = 263/263, 0 errors (c96ba20: boot retries a timed-out page.goto).
-- NEXT: finish S7 compare vs jin-arc a2a4f1c, retake stills, final counts.
+- S8 stills retaken (Dec 6 6:33 PM ET) from this tree: all 28 in /workspace/casino-arc/shots (s1..s8 stage_label.png; old numbered copies moved to /workspace/casino-arc/shots_old_numbered). Tell stills now in the fight's own room (arcade backdrop, bcb0919); redrag_guard,cheap_still,heist rerun 46/46 (flip/door hand_dealt pass, 5 cards on screen).
+- NEXT: finish S7 compare vs jin-arc a2a4f1c (pt_console_tk, tk_staged, ns_d, gb), final counts.
 
 ## Flip in the Hold (approved by parent, Dec 6 2026 3:01 PM ET)
 - HP = Normal lieutenant HP from the HPC table: 52 at Lv8, 56 at Lv9 (scales with the table on other difficulties).
