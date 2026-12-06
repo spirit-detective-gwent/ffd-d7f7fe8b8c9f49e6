@@ -28,3 +28,32 @@
     fin: [['n13flip', 'That\u2019s the bridge.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'rain', rain: 60, ropes: ropesSweep('255,200,130'), lights: [[144, 92, '255,180,90', 130, 0.36, 'flick'], [576, 92, '255,180,90', 130, 0.36, 'flick'], [70, 300, '255,220,170', 80, 0.2, 'lantern']] } };
   MS.STREETS = [BRIDGE];
+  var MINATO = { id: 'minato', tk: 'mi', pre: 'msm_', legacy: ['tk_mi_0', 'tk_mi_1', 'tk_mi_2'],
+    street: { key: 'msminato', rid: 'c2_ms_minato', name: 'Minato-s\u014d Alley', w: 600, h: 1800,
+      gate: { r: [4450, 3312, 4550, 3412], at: [4500, 3362], out: [4500, 3402] }, townNpcAt: [4460, 3362], entry: [300, 1770], alley: [214, 1700], roofX: 92,
+      lamps: [{ x: 300, y: 1690, r: 90 }, { x: 300, y: 1180, r: 70 }, { x: 300, y: 890, r: 80 }, { x: 300, y: 560, r: 70 }],
+      stations: {
+        r1: { x: 222, y: 1590, fa: -0.26, rng: 190, ang: 28, pose: 'idle' }, r2: { x: 386, y: 1606, fa: 3.49, rng: 170, ang: 28, pose: 'idle' },
+        r3: { x: 228, y: 1410, fa: -0.61, rng: 220, ang: 27, pose: 'smoke' },
+        r4: { x: 315, y: 1118, fa: 1.57, rng: 230, ang: 30, pose: 'pace', pace: [250, 380] }, r5: { x: 380, y: 950, fa: 3.32, rng: 150, ang: 30, pose: 'idle' },
+        r6: { x: 420, y: 288, fa: 2.27, rng: 320, ang: 24, pose: 'bike', scout: 1, bike: [442, 318] },
+        x1: { x: 300, y: 1330, fa: -1.57, rng: 180, ang: 30, pose: 'idle', extra: 1 }, x2: { x: 250, y: 620, fa: 0, rng: 200, ang: 30, pose: 'idle', extra: 1 },
+        x3: { x: 428, y: 760, fa: 3.14, rng: 220, ang: 28, pose: 'idle', extra: 1, layer: 'up' } },
+      hides: [R16('vend', 356, 1480), R16('door', 212, 1700), R16('bikes', 340, 1268), R16('bins', 230, 862), R16('shrine', 300, 676), R16('bikes2', 356, 562), R16('dump', 224, 422)],
+      peeks: [], keeper: null, /* Erik t1449u: scenery only */
+      scoutPath: [[444, 190], [444, -90]],
+      block: [[0, 0, 600, 200], [0, 200, 194, 1800], [406, 360, 600, 1800], [470, 200, 600, 360], [372, 1500, 404, 1546], [352, 1208, 404, 1250], [198, 812, 262, 842], [280, 606, 320, 656], [330, 496, 386, 542], [198, 366, 250, 402], [418, 300, 466, 338]],
+      opaque: [[0, 0, 150, 1800], [450, 360, 600, 1800], [470, 200, 600, 360], [372, 1500, 404, 1546], [352, 1208, 404, 1250], [198, 812, 262, 842], [280, 606, 320, 656], [330, 496, 386, 542], [198, 366, 250, 402]],
+      open: [[194, 200, 470, 1800]], exit: { id: 'exit', r: [230, 1780, 370, 1800], at: [300, 1790], face: 0 } },
+    groups: [
+      { z: 1, name: 'the shutter crew', stations: ['r1', 'r2', 'r3', 'x1'], n: 3, throwable: { at: [372, 1712], kind: 'bottle' } },
+      { z: 2, name: 'the courtyard', stations: ['r4', 'r5', 'x2', 'x3'], n: 2, throwable: { at: [226, 1004], kind: 'can' } },
+      { z: 3, name: 'the bike scout', stations: ['r6'], n: 1, scout: 'r6' } ],
+    twist: { type: 'levels', dropR: 92,
+      stairs: [{ id: 's1', door: [150, 1446, 194, 1494], ground: [208, 1470], node: 'u1' }, { id: 's2', door: [406, 1040, 450, 1088], ground: [392, 1064], node: 'm1' }, { id: 's3', door: [450, 212, 476, 262], ground: [446, 236], node: 'm4' }],
+      nodes: [{ id: 'u1', at: [172, 1470], links: ['u2'] }, { id: 'u2', at: [172, 1150], links: ['u1', 'u3'] }, { id: 'u3', at: [172, 880], links: ['u2', 'u4', 'm2'] }, { id: 'u4', at: [172, 560], links: ['u3', 'u5'] }, { id: 'u5', at: [172, 300], links: ['u4'] },
+        { id: 'm1', at: [428, 1010], links: ['m2'] }, { id: 'm2', at: [428, 880], links: ['m1', 'm3', 'u3'] }, { id: 'm3', at: [428, 640], links: ['m2', 'm4'] }, { id: 'm4', at: [428, 400], links: ['m3'] }] },
+    intro: function (I) { return [['n13flip', I.total + ' of Masa\u2019s in Minato-s\u014d. ' + I.groups + '.'], ['n13flip', 'The green stairwells take you up to the balconies. Nobody down there looks up.'], ['n13flip', 'Drop on one from above. The scout at the top rides for the quay if he sees a thing.']]; },
+    fin: [['n13flip', 'Minato-s\u014d\u2019s red. Two of four.'], ['c2_punk', 'Red\u2019s up!']],
+    bt: { mood: 'night', rain: 30, lights: [[110, 140, '255,200,130', 110, 0.3, 'lantern'], [610, 160, '140,255,190', 100, 0.28, 'flick'], [360, 70, '255,110,200', 120, 0.3, 'lantern']] } };
+  MS.STREETS.push(MINATO);

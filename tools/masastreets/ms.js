@@ -27,13 +27,19 @@
   function preload(D) { img(D.id, 'night'); img(D.id, 'red'); img(D.id, 'bt'); }
   /* ---------------- styles (small UI sits top-right under the map + menu buttons, styled like them: Erik's rule) ---------------- */
   function css() { if (document.getElementById('mscss')) return; var st = document.createElement('style'); st.id = 'mscss'; st.textContent = [
-    '#msChip{position:absolute;right:8px;top:calc(env(safe-area-inset-top,0px) + 118px);z-index:420;pointer-events:none;font:800 12px/1 system-ui,sans-serif;color:#f4ead2;background:linear-gradient(#2a2f55,#181b33);border-radius:13px;box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(160,170,230,.45);padding:6px 9px;display:none;gap:7px;align-items:center}',
+    '#msChip{position:absolute;right:8px;top:calc(env(safe-area-inset-top,0px) + 134px);z-index:420;pointer-events:none;font:800 12px/1 system-ui,sans-serif;color:#f4ead2;background:linear-gradient(#2a2f55,#181b33);border-radius:13px;box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(160,170,230,.45);padding:6px 9px;display:none;gap:7px;align-items:center}',
     '#msChip.on{display:flex}#msChip i{font-style:normal;opacity:.4;transition:opacity .15s,color .15s}#msChip i.hot{opacity:1;color:#ffb347;text-shadow:0 0 6px rgba(255,170,60,.8)}#msChip b{font-size:7.5px;letter-spacing:.12em;color:#aeb6e6}',
     '.msbeam{position:absolute;left:0;top:0;pointer-events:none;z-index:58;opacity:0;transition:opacity .12s;border-radius:46% 46% 12% 12%;mix-blend-mode:screen}.msbeam.on{opacity:1}',
     '.msscoot{position:absolute;left:0;top:0;width:26px;height:60px;pointer-events:none;display:none}.msscoot.on{display:block}',
     '.msglow{position:absolute;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;pointer-events:none;z-index:57;opacity:0;transition:opacity .5s;background:radial-gradient(closest-side,rgba(255,236,170,.55),rgba(255,210,120,.18) 55%,rgba(255,200,110,0))}.msglow.on{opacity:1}',
     '.mslamp{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;pointer-events:none;z-index:57;opacity:0;background:radial-gradient(closest-side,rgba(255,220,140,.6),rgba(255,200,110,0))}.mslamp.fl{animation:msFl .3s steps(2) 5}@keyframes msFl{0%{opacity:.85}50%{opacity:.05}100%{opacity:.85}}'
+    ,'#wsHud.ms{left:auto;right:8px;top:calc(env(safe-area-inset-top,0px) + 62px);transform:none;background:linear-gradient(#2a2f55,#181b33);border:0;border-radius:13px;box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(160,170,230,.45);padding:6px 9px;gap:6px;letter-spacing:.02em}'
+    ,'#wsHud.ms .nm{color:#f4ead2}#wsHud.ms .ct{color:#aeb6e6;font-variant-numeric:tabular-nums}#wsHud.ms svg.eye{display:block}'
+    ,'#wsWh.ms{left:auto;bottom:auto;right:8px;top:calc(env(safe-area-inset-top,0px) + 98px);color:#f4ead2;background:linear-gradient(#2a2f55,#181b33);border:0;border-radius:13px;box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(160,170,230,.45);padding:6px 10px;font-size:11.5px}'
   ].join('\n'); document.head.appendChild(st); }
+  /* the street chip, top-right under the map + menu buttons: eye (open = unseen, slashed = spotted), street name, n/N down */
+  function eye(seen) { return '<svg class="eye" width="18" height="12" viewBox="0 0 18 12"><path d="M1 6 Q9 -2 17 6 Q9 14 1 6 Z" fill="none" stroke="' + (seen ? '#ff6a5a' : '#7ee08a') + '" stroke-width="1.6"/><circle cx="9" cy="6" r="2.4" fill="' + (seen ? '#ff6a5a' : '#7ee08a') + '"/>' + (seen ? '<path d="M2 11 L16 1" stroke="#ff6a5a" stroke-width="1.8"/>' : '') + '</svg>'; }
+  function hudHtml(D) { return function (s, n, N, cy) { return eye(!!s.seen) + '<span class="nm">' + D.street.name + '</span><span class="ct">' + n + '/' + N + '</span>' + (cy ? '<span class="cy">' + cy + '</span>' : ''); }; }
   var CHIP = null;
   function chip(html) { var w = document.getElementById('world'); if (!w) return; if (!html) { if (CHIP) CHIP.classList.remove('on'); return; } css();
     if (!CHIP || !CHIP.isConnected) { CHIP = document.createElement('div'); CHIP.id = 'msChip'; w.appendChild(CHIP); } if (CHIP._h !== html) { CHIP._h = html; CHIP.innerHTML = html; } CHIP.classList.add('on'); }
@@ -122,7 +128,7 @@
       tick: function (dt) { if (tw.tick) tw.tick(dt); },
       leave: function () { if (tw.leave) tw.leave(); },
       town: function () { if (D === MS.list[0]) flush(); if (tkActive(D.tk) && !ns._pre) { ns._pre = 1; preload(D); } },
-      blind: tw.blind, deaf: tw.deaf, strike: tw.strike };
+      blind: tw.blind, deaf: tw.deaf, strike: tw.strike, tags: tw.tags, tap: tw.tap, glints: tw.glints, hudHtml: hudHtml(D) };
     MS.list.push(D); MK(DEF); evm('built:' + D.id); return ns; }
   /*@STREETS@*/
   MS.STREETS.forEach(build);

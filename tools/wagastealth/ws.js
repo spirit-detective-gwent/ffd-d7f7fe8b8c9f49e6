@@ -252,7 +252,7 @@
   function hud() { if (!inRoom()) return; if (!HUD) { HUD = document.createElement('div'); HUD.id = 'wsHud'; $('#world').appendChild(HUD); W.ints.push({ el: HUD }); }
     var s = ST(); if (s.st === 'done') { HUD.style.display = 'none'; if (WH) WH.style.display = 'none'; return; } HUD.style.display = ''; if (WH) WH.style.display = ''; var P = posted(), nd = P.filter(gone).length, h = '<span class="row"><span class="ey ' + (s.seen ? 'sp' : 'un') + '">' + (s.seen ? EYE_OPEN : EYE_SLASH) + '</span><span class="nm">' + STREET.name + '</span><span class="ct"><b>' + nd + '</b>/' + P.length + '</span>' + (CARRY ? '<span class="cy">' + ICON[CARRY.kind] + '</span>' : '') + '</span>';
     if (HUD._h !== h) { HUD._h = h; HUD.innerHTML = h; }
-    if (!WH) { WH = document.createElement('button'); WH.id = 'wsWh'; WH.addEventListener('click', function (e) { e.stopPropagation(); whistle(); }); WH.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); $('#world').appendChild(WH); W.ints.push({ el: WH }); }
+    if (!WH) { WH = document.createElement('button'); WH.id = 'wsWh'; WH.addEventListener('click', function (e) { e.stopPropagation(); whistle(); }); WH.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); $('#world').appendChild(WH); W.ints.push({ el: WH }); if (DEF) WH.className = 'ms'; /* MS_HOOK: whistle stacks top-right */ }
     var nm = charName(route().attacker.whistleChar), lab = '\u266a ' + nm + '\u2019s whistle'; if (WH.textContent !== lab) WH.textContent = lab;
     var dis = !!(s.wh || s.st === 'done' || SEQ); if (WH.disabled !== dis) WH.disabled = dis; }
   function charName(id) { try { var C = root.ENGINE && ENGINE.chars ? ENGINE.chars() : null; if (C && C[id] && C[id].n) return String(C[id].n).split(' ')[0]; } catch (e) {} return ({ n13flip: 'Flip', c2_hustler: 'Hustler' })[id] || 'Ally'; }
@@ -419,12 +419,13 @@
     HIDES.forEach(function (h) { if (inR(h.r, W.ryo.x, W.ryo.y)) return; out.push({ key: id + ':ws_h_' + h.id, lab: 'Hide', silent: 1, obj: h.r, x: h.at[0], y: h.at[1] - 70, ax: h.at[0], ay: h.at[1], R: 40, walkUp: true, vm: false, fn: function () { hideIn(h); } }); });
     PICK.forEach(function (P) { if (CARRY) return; out.push({ key: id + ':ws_p_' + P.i, lab: 'Pick up', silent: 1, obj: [P.at[0] - 14, P.at[1] - 14, P.at[0] + 14, P.at[1] + 14], x: P.at[0], y: P.at[1] - 40, ax: P.at[0], ay: P.at[1], R: 30, walkUp: true, vm: false, fn: function () { pickUp(P); } }); });
     var f = acTarget(); if (f) out.push({ key: id + ':ws_ac_' + f.key, lab: acLab(f), silent: 1, x: f.s.x, y: f.s.y - SPH - 8, ax: f.s.x, ay: f.s.y, R: CFG.acR + 4, vm: false, fn: function () { strike(f); } });
+    if (DEF && DEF.tags) out = DEF.tags(out, id) || out; /* MS_HOOK: balcony nodes / stairs */
     return out; }
   function hideIn(h) { W.path = []; W.ryo.x = h.at[0]; W.ryo.y = h.at[1]; W.ryo.v = 0; place(W.ryo, 0); evw('hide:' + h.id); snd('swish', 0.35); W.tagSig = ''; }
   function strike(f) { if (DEF && DEF.strike && acOk(f) && DEF.strike(f)) return; /* MS_HOOK: the balcony drop */ if (!acOk(f)) { try { toast('He\u2019s looking.'); } catch (e) {} return; } evw('ac:' + f.key + ':' + acLab(f)); ambStrike(f, 'tap', 'back'); }
   WS.tags = function () { return inRoom() ? myTags(RID).map(function (t) { return t.lab + '@' + t.key.split(':')[1] + (t.silent ? ':silent' : ''); }) : []; };
   WS.acNow = function () { var f = acTarget(); return f ? f.key + ':' + acLab(f) : ''; };
-  function glints() { if (!inRoom() || SEQ || ST().st === 'done') return; var G = root.FFF_GLINT; if (!G) return;
+  function glints() { if (!inRoom() || SEQ || ST().st === 'done') return; var G = root.FFF_GLINT; if (!G) return; if (DEF && DEF.glints && DEF.glints(G)) return; /* MS_HOOK */
     HIDES.forEach(function (h) { if (inR(h.r, W.ryo.x, W.ryo.y) || (h.timed && !VENT.on)) return; G.at(h.r[2] - 4, h.r[1] + 6, 'bond', 'ws:h:' + h.id); G.at(h.r[0] + 4, (h.r[1] + h.r[3]) / 2, 'bond', 'ws:h2:' + h.id); });
     PICK.forEach(function (P) { G.at(P.at[0] + 6, P.at[1] - 8, 'gear', 'ws:p:' + P.i); G.at(P.at[0] - 7, P.at[1] + 2, 'gear', 'ws:p2:' + P.i); G.at(P.at[0] + 2, P.at[1] - 18, 'gear', 'ws:p3:' + P.i); }); }
   function pickSprites() { /* the throwables lying on the ground: tiny painted DOM props (built per visit) */
@@ -435,7 +436,8 @@
   /* taps on the street: an object (hide / pickup) uses it; while carrying, any other tap in reach throws (taps on Ryo, a hide or a man stay normal) */
   var INTAP = 0;
   function tapStreet(x, y) { if (INTAP || !inRoom() || busy()) return null;
-    var L = (W.tagL || []).filter(function (t) { return t.silent && t.obj && /:ws_[hp]_/.test(t.key) && x >= t.obj[0] - 14 && x <= t.obj[2] + 14 && y >= t.obj[1] - 30 && y <= t.obj[3] + 14; })[0];
+    if (DEF && DEF.tap) { var rq = DEF.tap(x, y); if (rq != null) return rq; } /* MS_HOOK: the upper level owns taps */
+    var L = (W.tagL || []).filter(function (t) { return t.silent && t.obj && /:(ws_[hp]|ms_s)_/.test(t.key) && x >= t.obj[0] - 14 && x <= t.obj[2] + 14 && y >= t.obj[1] - 30 && y <= t.obj[3] + 14; })[0];
     if (L) { INTAP = 1; try { evw('tap:obj:' + L.key.split(':')[1]); tagTap(L); } finally { INTAP = 0; } return true; }
     if (!CARRY) return null;
     if (Math.hypot(x - W.ryo.x, y - (W.ryo.y - SPH * 0.4)) < 46) return null;
