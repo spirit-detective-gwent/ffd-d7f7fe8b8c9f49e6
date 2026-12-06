@@ -96,6 +96,7 @@ async def c_clean(pg, shots=True):
             if (await J(pg, NS + ".acNow()")) == k + ':Alley Cat': done = True; break
             await pg.wait_for_timeout(500)
         if not done: L('INFO not calm', k, await J(pg, NS + ".acNow()")); continue
+        L('INFO calm', k, p, await J(pg, "JSON.stringify(c2S().e.js_%s)" % SID))
         lab = await ac(pg, k); ok('clean:prompt:' + k, lab == 'Alley Cat:silent', lab)
         fb = await inb(pg, 8000); ok('clean:alleycat_fight:' + k, fb and await J(pg, "(window.__evs||[]).some(function(e){return /ac:path:opnTD/.test(e)})"))
         if fb and real == 0:
@@ -110,7 +111,7 @@ async def c_clean(pg, shots=True):
     left = await J(pg, NS + ".MEN.map(function(f){return f.key})")
     if left:
         await J(pg, "(function(l){l.forEach(function(k){c2S().f[k]=1;var M=" + NS + ".MEN,i=M.findIndex(function(m){return m.key===k});if(i>=0){try{M[i].s.el.remove()}catch(e){}M.splice(i,1)}});" + NS + ".finaleWhenFree();return 1})(%s)" % json.dumps(left))
-    ok('clean:unseen', await J(pg, NS + ".unseen()") or not await J(pg, "!!(c2S().e.js_%s||{}).seen" % SID))
+    ok('clean:unseen', await J(pg, NS + ".unseen()") or not await J(pg, "!!(c2S().e.js_%s||{}).seen" % SID), await J(pg, "JSON.stringify(c2S().e.js_%s)" % SID))
     ok('clean:finale', await wait_ev(pg, r'ws:finale', 9000))
     ok('clean:banner', await wait_ev(pg, r'ws:banner', 9000)); await pg.wait_for_timeout(900)
     if shots: await shot(pg, 'takeover_wave')
@@ -143,6 +144,7 @@ WALKCHK = """(function(){var ns=""" + NS + """,D=ns.D,S=D.street,a=ns.api,bad=[]
  if(ns.bodies)ns.bodies().forEach(function(b,i){if(!walk(b[0],b[1]))bad.push('queue:'+i+':'+b)});
  if(ns.vehicles)ns.vehicles().forEach(function(v){var L=D.twist.lanes[v.lane];if(v.r[0]<L.x0-6||v.r[2]>L.x1+6)bad.push('vehicle_off_lane:'+v.r);});
  if(D.twist.cams)D.twist.cams.forEach(function(c,i){if(walk(c.at[0],c.at[1]))bad.push('cam_on_floor:'+i)});
+ if(D.twist.cams)D.twist.cams.forEach(function(c,i){[S.entry,S.exit.at].forEach(function(p,j){var dx=p[0]-c.at[0],dy=p[1]-8-c.at[1],d=Math.hypot(dx,dy),an=Math.atan2(dy,dx),lo=Math.min(c.a0,c.a1)-c.ang*Math.PI/180,hi=Math.max(c.a0,c.a1)+c.ang*Math.PI/180;for(var k=-1;k<=1;k++){var q=an+k*2*Math.PI;if(d<c.rng&&q>=lo&&q<=hi)bad.push('cam'+i+'_covers_'+(j?'exit':'entry'))}})});
  var r=W.ryo;if(r&&!walk(r.x,r.y))bad.push('ryo:'+Math.round(r.x)+','+Math.round(r.y));
  [S.entry,S.exit.at].forEach(function(p,i){if(!walk(p[0],p[1]-6))bad.push('spot'+i+':'+p)});
  S.hides.forEach(function(hh){if(!walk(hh.at[0],hh.at[1]))bad.push('hide:'+hh.id)});
@@ -167,10 +169,8 @@ async def c_twist(pg):
     chip = "(function(){var c=document.getElementById('jsChip');if(!c)return false;var r=c.getBoundingClientRect();return r.left>195&&r.top<220&&c.classList.contains('on')})()"
     if SID == 'ch':
         await J(pg, NS + ".api.MEN.forEach(function(f){})"); k = await J(pg, K('e2'))
-        await put(pg, 190, 760); await pg.wait_for_timeout(200)
-        s0 = await J(pg, SG + "('%s')" % k)
-        await J(pg, NS + ".spawn('bus',1,760)"); await pg.wait_for_timeout(120)
-        s1 = await J(pg, SG + "('%s')" % k); await shot(pg, 'rush_bus_cover')
+        r = await J(pg, "(function(k){var ns=" + NS + ",a=ns.api,f=a.MEN.filter(function(q){return q.key===k})[0];W.ryo.x=190;W.ryo.y=760;var s0=a.sight(f);ns.spawn('bus',1,760);var s1=a.sight(f);return [s0,s1]})('%s')" % k)
+        s0, s1 = r; await pg.wait_for_timeout(60); await shot(pg, 'rush_bus_cover')
         ok('twist:bus_blinds_far_side', s0 > 0 and s1 == 0, (k, s0, s1))
         await put(pg, *(await J(pg, NS + ".STREET.entry"))); await J(pg, "window.__evs=[]")
         seen = set()
@@ -185,11 +185,8 @@ async def c_twist(pg):
         ok('twist:chip_top_right', await J(pg, chip))
     if SID == 'es':
         k = await J(pg, K('s2'))
-        await put(pg, 300, 600); await J(pg, NS + ".force('lit')"); await pg.wait_for_timeout(300)
-        s0 = await J(pg, SG + "('%s')" % k); await shot(pg, 'neon_lit')
-        await J(pg, NS + ".api.MEN.forEach(function(){})")
-        await put(pg, 300, 620); await J(pg, NS + ".force('dark')"); await pg.wait_for_timeout(300)
-        s1 = await J(pg, SG + "('%s')" % k); rk = await J(pg, NS + ".rngK"); await shot(pg, 'neon_dark')
+        r = await J(pg, "(function(k){var ns=" + NS + ",a=ns.api,f=a.MEN.filter(function(q){return q.key===k})[0];W.ryo.x=300;W.ryo.y=620;ns.force('dark');var s1=a.sight(f),rk=ns.rngK;ns.force('lit');var s0=a.sight(f);ns.force('dark');return [s0,s1,rk]})('%s')" % k)
+        s0, s1, rk = r; await pg.wait_for_timeout(120); await shot(pg, 'neon_dark'); await J(pg, NS + ".force('lit')"); await put(pg, *(await J(pg, NS + ".STREET.entry"))); await pg.wait_for_timeout(200); await shot(pg, 'neon_lit')
         ok('twist:dark_cones_60', abs((rk or 0) - 0.6) < 0.01 and s1 == 0 and s0 > 0, (s0, s1, rk))
         await J(pg, NS + ".force(null)"); await put(pg, *(await J(pg, NS + ".STREET.entry"))); ph = set()
         for i in range(40): ph.add(await J(pg, NS + ".phase()")); await pg.wait_for_timeout(250)

@@ -83,7 +83,7 @@
     function apply(ph) { var a = A(); if (!a) return; ns.rngK = ph === 'dark' ? T.k : 1; a.live().forEach(function (f) { try { a.coneSize(f); a.coneDraw(f); } catch (e) {} });
       if (VEIL) VEIL.style.opacity = ph === 'dark' ? String(T.veil) : '0'; SG.forEach(function (e) { e.classList.toggle('off', ph === 'dark'); e.classList.toggle('buzz', ph === 'buzz'); }); }
     function chipF(ph) { chip('<b>NEON</b><i class="' + (ph === 'dark' ? 'hot' : '') + '">' + (ph === 'dark' ? 'DARK \u00b7 move' : ph === 'buzz' ? 'buzzing' : 'lit') + '</i>'); }
-    var FP = null; ns.force = function (v) { FP = v || null; ph0 = ''; }; /* test harness: 'dark' | 'lit' | null = clock */
+    var FP = null; ns.force = function (v) { FP = v || null; ph0 = FP || ''; if (FP) apply(FP); }; /* test harness: 'dark' | 'lit' | null = clock */
     ns.phase = function () { return ph0; }; ns.clock = function (t) { if (t != null) { tc = t; ph0 = ''; } return tc; };
     return {
       pop: function () { twCss(); tc = 0; wb = false; ph0 = ''; ns.rngK = 1;
@@ -107,12 +107,13 @@
     function A() { return ns.api; }
     function angOf(c, t) { return c.a0 + (c.a1 - c.a0) * (0.5 - 0.5 * Math.cos(2 * Math.PI * (t + c.off) / c.per)); }
     function sees(c, a, t) { var r = W.ryo; if (!r) return false; var dx = r.x - c.at[0], dy = (r.y - 8) - c.at[1], d = Math.hypot(dx, dy); if (d > c.rng) return false;
-      if (Math.abs(angD(Math.atan2(dy, dx), angOf(c, t))) > c.ang * Math.PI / 180) return false; if (a.hidden()) return false; return a.losOk(c.at[0], c.at[1], r.x, r.y - 8); }
+      if (Math.abs(angD(Math.atan2(dy, dx), angOf(c, t))) > c.ang * Math.PI / 180) return false; if (a.hidden()) return false; var lx = c.at[0] + dx / d * 16, ly = c.at[1] + dy / d * 16; return a.losOk(lx, ly, r.x, r.y - 8); } /* the lens sits on the wall face: sight starts 16px out */
     function drawCone(i, t) { var c = T.cams[i], e = EL[i]; if (!e) return; var h = 2 * c.rng * Math.tan(c.ang * Math.PI / 180);
-      e.cone.style.transform = 'translate3d(' + c.at[0] + 'px,' + (c.at[1] - h / 2).toFixed(1) + 'px,0) rotate(' + angOf(c, t).toFixed(3) + 'rad)'; }
+      var an = angOf(c, t); e.cone.style.transform = 'translate3d(' + c.at[0] + 'px,' + (c.at[1] - h / 2).toFixed(1) + 'px,0) rotate(' + an.toFixed(3) + 'rad)'; e.box.style.transform = 'rotate(' + an.toFixed(2) + 'rad)'; }
     function nearest() { var a = A(), r = W.ryo, best = null, bd = 1e9; a.live().forEach(function (f) { var d = Math.hypot(f.s.x - r.x, f.s.y - r.y); if (d < bd) { bd = d; best = f; } }); return best; }
     var FA = null, MU = false; ns.force = function (v) { FA = v; }; ns.mute = function (v) { MU = !!v; }; /* test harness: mute = cameras never call a Suit */ /* test harness: freeze every camera at its a0 (true) or a1 (false) end; null = clock */
-    ns.ang = function (i) { return angOf(T.cams[i], tc); }; ns.sees = function (i) { var a = A(); return a ? sees(T.cams[i], a, tc) : false; };
+    function tOf(c) { return FA == null ? tc : (FA ? -c.off : c.per / 2 - c.off); }
+    ns.ang = function (i) { return angOf(T.cams[i], tOf(T.cams[i])); }; ns.sees = function (i) { var a = A(); return a ? sees(T.cams[i], a, tOf(T.cams[i])) : false; };
     ns.clock = function (t) { if (t != null) { tc = t; } return tc; };
     function chipF(h) { chip('<b>CAMERAS</b><i class="' + (h ? 'hot' : '') + '">' + (h ? '\u25cf REC \u00b7 move' : 'sweeping') + '</i>'); }
     return {
@@ -120,14 +121,14 @@
         EL = T.cams.map(function (c) { var box = el('jscam', '<i></i><b></b>'), cone = el('jscone'), h = 2 * c.rng * Math.tan(c.ang * Math.PI / 180);
           box.style.left = c.at[0] + 'px'; box.style.top = c.at[1] + 'px'; box.style.zIndex = '2600'; box.style.transform = 'rotate(' + ((c.a0 + c.a1) / 2).toFixed(3) + 'rad)';
           cone.style.width = c.rng + 'px'; cone.style.height = h + 'px'; cone.style.zIndex = '95'; cone.style.clipPath = 'polygon(0 50%,100% 0,100% 100%)'; return { box: box, cone: cone }; });
-        T.cams.forEach(function (c, i) { drawCone(i, 0); }); chipF(false); },
+        T.cams.forEach(function (c, i) { drawCone(i, tOf(c)); }); chipF(false); },
       leave: function () { EL = []; },
       tick: function (dt) { var a = A(); if (!a) return; var s = a.ST();
         if (s.st === 'done' || s.fin) { if (ph0 !== 'end') { ph0 = 'end'; EL.forEach(function (e) { e.cone.style.opacity = '0'; }); chip(''); } return; }
         if (a.busy() || W.wsSeen || a.grace() > 0) { wb = true; return; }
         if (wb) { wb = false; SEEN = SEEN.map(function () { return 0; }); }
         if (FA == null) tc += dt; var any = false;
-        T.cams.forEach(function (c, i) { var t = FA == null ? tc : (FA ? -c.off : c.per / 2 - c.off); drawCone(i, t); var v = sees(c, a, t);
+        T.cams.forEach(function (c, i) { var t = tOf(c); drawCone(i, t); var v = sees(c, a, t);
           if (v !== HOT[i]) { HOT[i] = v; EL[i].cone.classList.toggle('hot', v); if (v) evg('cam:hot:' + i); }
           SEEN[i] = v ? SEEN[i] + dt : 0; if (v) any = true;
           if (v && !MU && SEEN[i] >= T.see && !a.busy() && !W.wsSeen) { SEEN[i] = 0; var f = nearest(); if (f) { evg('cam:spot:' + i + ':' + f.key); try { a.snd('ui', 0.4); } catch (e) {} a.spotted(f, 'camera'); } } });
