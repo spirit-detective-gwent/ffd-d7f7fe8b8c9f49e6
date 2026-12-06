@@ -43322,7 +43322,7 @@ c2LmBoss = function (k) { if (!c2sOn() || k !== c2sOwnLm()) return c2sLmBoss0(k)
   if (S.e['seal_' + k]) { scene(null, [[L.boss, 'We\u2019re square. Go find your coat.']]); return; }
   var left = C2LMK.filter(function (q) { return q !== k && !S.e['seal_' + q]; }).length;
   if (left) { scene(null, [[L.boss, 'Not yet. Bring me the other three. Then we talk.']]); ev('world:c2:lm:own:wait:' + left); return; }
-  W.c2busy = 1; var H = { arcade: [['mb2_arcade', 'Three medallions. You did the work, kid.'], ['mb2_arcade', 'Punks pay their debts. Take it.']], game: [['mb2_game', 'Three for three. The house pays out.'], ['mb2_game', 'Just this once. Don\u2019t tell anyone.']],
+  W.c2busy = 1; var H = { arcade: [['mb2_arcade', 'Three medallions. You did the work, kid.'], ['mb2_arcade', 'Punks pay their debts. Take it.']], game: [['mb2_game', 'Three medallions. The house always collects.'], ['mb2_game', 'Take it. Next time it costs you.']],
     sento: [['mb2_sento', '{slow}You carried my crew\u2019s name across this city.{/slow}'], ['mb2_sento', 'Take it. Let the old folks soak again.']], depot: [['mb2_depot', 'Three medallions. Right on schedule.'], ['mb2_depot', 'Clock out of this. Take mine.']] }[k] || [];
   ev('world:c2:lm:own:give:' + k);
   scene(null, H.concat(c2sReveal(4, L.boss)), function () { W.c2busy = 0; c2LmSeal(k); }); };
@@ -60057,7 +60057,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   P6.gcback = function (g, st) { var W2 = 1000, H2 = 900, open = st && st.e && st.e.seal_game;
     tiles(g, 90, 230, W2 - 180, 620, '#2a1a10', '#22150c', 60);
     box(g, 90, 0, W2 - 180, 230, '#140c06', 0); for (var i = 90; i < W2 - 90; i += 50) { g.fillStyle = 'rgba(216,176,96,.16)'; g.fillRect(i, 0, 3, 230); }
-    neonLine(g, [[90, 220], [W2 - 90, 220]], '#ffd860', 4);
+    box(g, 90, 214, W2 - 180, 16, '#24160c', 0); g.fillStyle = 'rgba(216,176,96,.28)'; g.fillRect(90, 214, W2 - 180, 1); /* jin-arc: dark skirting, not a neon bar under the safe */
     /* the prize safe with the gray medallion */
     box(g, 360, 40, 280, 160, '#4a4e56', 4, 6); box(g, 372, 52, 256, 136, '#5a5e66', 3, 4); ell(g, 560, 120, 28, 28, '#9aa0a8', 3); for (var r = 0; r < 8; r++) { var a = r * Math.PI / 4; g.fillStyle = INK; g.fillRect(560 + Math.cos(a) * 22 - 1, 120 + Math.sin(a) * 22 - 1, 3, 3); }
     if (!open) { ell(g, 470, 120, 30, 30, '#8a8a94', 4); ell(g, 470, 120, 18, 18, '#6a6a74', 2); tx(g, '\u5c01', 470, 120, 18, '#2a2a30', 900); glowAt(g, 470, 120, 60, 'rgba(200,200,220,.25)'); }
@@ -60167,7 +60167,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     C.vign(x, 0.5); };
   B.karaV = function (x) { var C = hb(), WD = 720, H0 = C.H0;
     x.fillStyle = '#0e0a06'; x.fillRect(0, 0, WD, H0); for (var i = 20; i < WD; i += 54) { x.fillStyle = 'rgba(216,176,96,.18)'; x.fillRect(i, 0, 3, H0); }
-    neonLine(x, [[0, H0 - 34], [WD, H0 - 34]], '#ffd860', 5);
+    x.fillStyle = '#1c1008'; x.fillRect(0, H0 - 40, WD, 10); x.fillStyle = 'rgba(216,176,96,.22)'; x.fillRect(0, H0 - 40, WD, 1); /* jin-arc: dark skirting behind the fighters, no bright line through Jin */
     box(x, 190, 40, 340, 170, '#0c0a12', 4, 8); var lg = x.createLinearGradient(0, 50, 0, 200); lg.addColorStop(0, '#4a3410'); lg.addColorStop(1, '#a8702a'); box(x, 200, 50, 320, 150, lg, 3, 4);
     neonTx(x, '\u2605 BOOTH 4 \u2605', 360, 120, 30, '#fff4c8', '#ffb020'); tx(x, 'VIP', 360, 168, 18, '#ffd860', 900);
     [[90, 120], [630, 120]].forEach(function (p) { box(x, p[0] - 50, p[1] - 60, 100, 150, '#1a140c', 3, 6); ell(x, p[0], p[1] - 10, 32, 32, '#2a2418', 3); ell(x, p[0], p[1] - 10, 14, 14, '#0c0a08', 2); });
@@ -60202,7 +60202,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   B.gcback = function (x) { var C = hb(), WD = 720, H0 = C.H0;
     x.fillStyle = '#0e0806'; x.fillRect(0, 0, WD, H0); for (var i = 20; i < WD; i += 48) { x.fillStyle = 'rgba(216,176,96,.16)'; x.fillRect(i, 0, 3, H0); }
     for (var c = 0; c < 4; c++) { var cx = 40 + c * 170; box(x, cx, 40, 130, 150, '#1a1208', 3, 6); box(x, cx + 10, 50, 110, 80, c === 1 ? '#3a2a08' : '#101828', 3, 4); x.fillStyle = '#ffd860'; x.font = '900 14px sans-serif'; x.textAlign = 'center'; x.fillText(c === 1 ? 'JIN 999990' : 'INSERT COIN', cx + 65, 96); }
-    glowAt(x, 360, 110, 320, 'rgba(255,200,90,.2)'); neonLine(x, [[0, H0 - 34], [WD, H0 - 34]], '#ffd860', 5);
+    glowAt(x, 360, 110, 320, 'rgba(255,200,90,.2)'); x.fillStyle = '#1c1008'; x.fillRect(0, H0 - 40, WD, 10); x.fillStyle = 'rgba(216,176,96,.22)'; x.fillRect(0, H0 - 40, WD, 1); /* jin-arc: dark skirting behind the fighters, no bright line through Jin */
     C.floor(x, { far: '#3a2410', near: '#120a04', kind: 'tile', line: 'rgba(216,176,96,.22)', n: 8, rows: 10 });
     C.vign(x, 0.55); };
   B.hdeal = function (x) { var C = hb(), WD = 720, H0 = C.H0;
@@ -65576,9 +65576,9 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     hotel: 'The deal sheets carry a Club Kitsune stamp. The club\u2019s back office.',
     club: 'The money runs to Jin. Izakaya Tanuki\u2019s owner knows the Game Center.',
     izak: 'Neon Game Center. Find Jin on the floor.',
-    met: 'Jin\u2019s back room, past the staff door. Take his seal.',
-    won: 'Take Jin\u2019s seal.',
-    done: 'Jin\u2019s seal is off the prize-room lock. The strip breathes.'
+    met: 'Jin\u2019s back room, past the staff door. Take his medallion.',
+    won: 'Take Jin\u2019s medallion.',
+    done: 'Jin\u2019s medallion is off the prize safe. The strip breathes.'
   };
   function stepText() { return STEP[stg()] || STEP.open; }
   function syncSteps() { try { if (typeof C2Q !== 'undefined') C2Q[QID] = { n: Q.n, steps: [stepText()] }; } catch (e) {} }
@@ -66502,7 +66502,7 @@ IZ_B.ok = true; }
     var lines = pv(VO.gcBack); function go() { lockIn(0); startFight('gcback', ['mb2_game'], { bt: 'gcback', ctx: { flv: 8, mini: 'mb2_game', j6nm: '\u201cHigh-Score\u201d Jin' } }); }
     try { if (typeof bossEnt === 'function' && G_CAST.jb) { bossEnt('mb2_game', lines, go, { spr: G_CAST.jb }); return; } } catch (eB) { ev('world:s2p6:err:bent6:' + (eB && eB.message)); }
     talk(lines, go); }); }
-  FIGHT.gcback = { win: function () { setStg('won'); qStep(7); sv(); lockIn(1); talk(pv(VO.gcWon), function () { lockIn(0); toastS('Journal: take Jin\u2019s seal off the prize safe.'); }); }, lose: function () { } };
+  FIGHT.gcback = { win: function () { setStg('won'); qStep(7); sv(); lockIn(1); talk(pv(VO.gcWon), function () { lockIn(0); toastS('Journal: take Jin\u2019s medallion off the prize safe.'); }); }, lose: function () { } };
   /* ---------------- M3: Jin at the prize safe (add-only; karaoke duet unchanged) ---------------- */
   if (typeof BOND_Q === 'object' && typeof BOND_TXT === 'object' && typeof BOND_MID === 'object') {
     BOND_Q.c2_jin_after = { q: '<b>Aoi asks</b><p>He is still at the board. The seal is on the prize safe. What do we do with him?</p>',
@@ -66654,7 +66654,7 @@ IZ_B.ok = true; }
   ARRIVE.gc = gcArrive; ARRIVE.gcback = gcBackArrive; POP.push(popGc);
   PIN.izak = function () { return { room: 'town', x: GC_DOOR.at[0], y: GC_DOOR.at[1] - 60, lab: 'Game Center', loc: 'High Score \u00b7 Neon Game Center' }; };
   PIN.met = function () { if (room() === 'gc') return { room: 'gc', x: 1120, y: 250, lab: 'Staff door', loc: 'High Score \u00b7 Jin\u2019s prize room' }; return { room: 'town', x: GC_DOOR.at[0], y: GC_DOOR.at[1] - 60, lab: 'Game Center', loc: 'High Score \u00b7 Jin\u2019s prize room' }; };
-  PIN.won = function () { if (room() === 'gcback') return { room: 'gcback', x: 500, y: 240, lab: 'Seal', loc: 'High Score \u00b7 Jin\u2019s seal' }; return PIN.met(); };
+  PIN.won = function () { if (room() === 'gcback') return { room: 'gcback', x: 500, y: 240, lab: 'Medallion', loc: 'High Score \u00b7 Jin\u2019s medallion' }; return PIN.met(); };
 
   if (typeof c2Tags === 'function') {
     var tags0 = c2Tags;
@@ -77291,6 +77291,402 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   } catch (eAll) { try { root.__JS_ERR = (eAll && eAll.stack) || String(eAll); ev('world:js:err:init:' + (eAll && eAll.message)); } catch (e2) {} }
 })();
 /* JS_END */
+/* JB_BEGIN */
+/* FFF_JB (jinbase, jin-arc): Jin's Neon Game Center as the "House Rules" base on Nails' route (design /workspace/goda-plan/NAILS_ROUTE_FULL_DRAFT.md
+ * section 3 + Erik t1545u/t1546u: Jin is hard and plainly evil, the sprite stays; no redemption in his bond moment).
+ * Rides s2p6's floor (gc) and prize room (gcback) and adds two rooms behind the staff door: the card room (gccard) and the camera room (gccam).
+ * Posted Suits are FFF_HPC posts (cones, "?"/"!", Alley Cat from behind, front fight when seen), never more than 3 in a room. Wall cameras sweep on
+ * a clock: held in one = Heat +1. Heat 3 rings the cashier's alarm (the Siren): "The House Takes It" - two Suits walk a gold-score regular to the back;
+ * get between them or his score is wiped and Jin gets +5 HP. Taking the camera-room operator down turns the cameras off. Four Ryo/Aoi steps find
+ * tonight's prize-room code (no buffs). Five lore cards. Jin's fight: Normal / Alerted / Lockdown (max 3 in the fight, reinforcements counted).
+ * The amber medallion on the prize safe; his bond moment comes after it (new choices, nobody helps Jin). Nails debrief 3 (slot 3, the last slot next).
+ * No always-on loops: the tick rides c2Frame at 10 Hz and only while a base room is open. */
+(function () {
+  try {
+  var P6 = root.FFF_S2P6, HPC = root.FFF_HPC;
+  if (typeof INT === 'undefined' || typeof c2S !== 'function' || !P6 || !P6.roomDef || !HPC || !HPC.P || typeof c2Frame !== 'function') { try { ev('world:jb:skip'); } catch (e0) {} return; }
+  var PI = Math.PI, U_ = -PI / 2, D_ = PI / 2, L_ = PI, R_ = 0;
+  var JB = root.FFF_JB = { v: 1 };
+  function evj(k) { try { ev('world:jb:' + k); } catch (e) {} }
+  function later(ms, fn) { return setTimeout(function () { try { fn(); } catch (e) { evj('err:later:' + (e && e.message)); } }, ms); }
+  function S() { return c2S(); }
+  function E() { return c2S().e; }
+  function sv() { try { if (typeof c2QSync === 'function') c2QSync(); } catch (e) {} try { save(); } catch (e2) {} }
+  function room() { try { return c2Room(); } catch (e) { return null; } }
+  function on() { return (typeof c2On !== 'function' || c2On()) && (typeof chN !== 'function' || chN() === 2); }
+  function nailsRun() { return on() && E().run_fac === 'arc'; }
+  function busy() { return !!(W.dgFight || W.dlg || W.busy || W.cut || W.fading || W.paused || W.ambOn || W.ambT || W.opnOn || W.scr || W.c2busy || document.getElementById('nqsting')); }
+  function talk(L, done) { W.dlg = true; scene(null, L, function () { W.dlg = false; if (done) done(); }); }
+  function whenFree(fn, n) { n = n || 0; if (!busy()) { try { fn(); } catch (e) { evj('err:free:' + (e && e.message)); } return; } later(n < 160 ? 250 : 1000, function () { whenFree(fn, n + 1); }); } /* never drop the job (a long scene used to swallow House Takes It) */
+  function st() { var e = E(); if (!e.jb || typeof e.jb !== 'object') e.jb = { heat: 0, sirens: 0, took: 0, bq: 0, lore: {} }; if (!e.jb.lore) e.jb.lore = {}; return e.jb; }
+  JB.st = st;
+  var QJ = 'cq2_tk_syn';
+  function streetsDone() { return S().q[QJ] === 9; }
+  function stg() { try { return P6.stg(); } catch (e) { return ''; } }
+  function active() { return nailsRun() && !E().seal_game && streetsDone() && stg() === 'met'; }
+  JB.active = active;
+  var BASE = { gc: 1, gccard: 1, gccam: 1 };
+  function inBase() { return active() && !!BASE[room()]; }
+  JB.inBase = inBase;
+  function path() { try { return (STORY.bond(SAVE) || {}).path || 'balanced'; } catch (e) { return 'balanced'; } }
+  function pp(o) { return (o && (o[path()] || o.balanced)) || []; }
+
+  /* ---------------- 1. the rooms behind the staff door ---------------- */
+  var CARD_SP = [
+    { id: 'jb_d_prize', r: [440, 120, 560, 250], at: [500, 300], face: 3, lab: function () { return st().bq >= 4 ? 'Prize room' : st().bq >= 3 ? 'Keypad' : 'Staff door'; } },
+    { id: 'jb_d_cam', r: [884, 330, 910, 450], at: [850, 390], face: 2, lab: 'Camera room' },
+    { id: 'jb_s_shoe', r: [360, 420, 640, 620], at: [500, 670], face: 3, lab: 'Look' },
+    { id: 'jb_l_iou', r: [120, 300, 260, 380], at: [190, 430], face: 3, lab: 'Read' },
+    { id: 'jb_l_rules', r: [700, 140, 830, 210], at: [765, 300], face: 3, lab: 'Read' }];
+  P6.roomDef('gccard', 'Neon Game Center \u00b7 card room', 'ck_backroom', { w: 1000, h: 900, block: [[360, 420, 640, 620], [120, 300, 260, 380]], spots: CARD_SP });
+  var CAM_SP = [
+    { id: 'jb_s_mon', r: [200, 262, 600, 358], at: [330, 410], face: 3, lab: 'Monitors' },
+    { id: 'jb_l_tape', r: [620, 262, 700, 412], at: [590, 450], face: 2, lab: 'Read' }];
+  P6.roomDef('gccam', 'Neon Game Center \u00b7 camera room', 'ck_backroom', { w: 800, h: 900, block: [[200, 262, 600, 358], [620, 262, 700, 412], [110, 280, 160, 350]], spots: CAM_SP });
+  try { var GCD = INT[C2R.gc]; if (GCD && !GCD._jb) { GCD._jb = 1; GCD.spots.push({ id: 'jb_l_flyer', r: [1150, 560, 1190, 640], at: [1110, 600], face: 2, lab: 'Read' }); }
+    var GBD = INT[C2R.gcback]; if (GBD && !GBD._jb) { GBD._jb = 1; GBD.spots.push({ id: 'jb_l_token', r: [130, 60, 210, 180], at: [170, 280], face: 3, lab: 'Read' }); } } catch (eS) { evj('err:spots:' + (eS && eS.message)); }
+  P6.SURF.gccard = 'wood'; P6.SURF.gccam = 'concrete';
+  try { var AMBX = root.FFF_AMB_X; AMBX.gccard = { top: 'rgba(255,200,120,.20)', bot: 'rgba(40,10,20,.34)', rain: 0, motes: 6, lamps: [[500, 220, '255,220,150', 80, 0.32, 'lamp']] };
+    AMBX.gccam = { top: 'rgba(120,200,255,.18)', bot: 'rgba(10,14,30,.36)', rain: 0, motes: 4, lamps: [[400, 120, '120,200,255', 90, 0.3, 'neon']] }; } catch (eA) {}
+  P6.OPEN.gccard = function () { return nailsRun(); }; P6.OPEN.gccam = function () { return nailsRun(); };
+  P6.PKEY.gccard = function () { return 'b' + Math.min(4, st().bq | 0); }; P6.PKEY.gccam = function () { return 'c' + (camsOff() ? 0 : 1); };
+  P6.BT.gccard = { name: 'Neon Game Center \u00b7 card room', lights: [[360, 110, '255,220,150', 100, 0.3, 'lamp']] }; P6.BT.gccam = { name: 'Neon Game Center \u00b7 camera room', lights: [[360, 110, '120,200,255', 100, 0.3, 'neon']] };
+  P6.innerBack.gccard = function () { P6.enterRoom('gc', [1120, 300, 0]); }; P6.innerBack.gccam = function () { P6.enterRoom('gccard', [850, 390, 1]); };
+  /* ---------------- the two new rooms, code-painted once per entry (FFF_S2P.p6 painters, same ink + cel kit as the floor and the prize room) ---------------- */
+  (function () { var S2P = root.FFF_S2P, H = S2P && S2P.p6H, PP = S2P && S2P.p6; if (!H || !PP) { evj('paint:skip'); return; }
+    var box = H.box, ell = H.ell, tx = H.tx, glowAt = H.glowAt, neonLine = H.neonLine, carpet = H.carpet, shellWalls = H.shellWalls, chair = H.chair, INK = H.INK;
+    function felt(g, x, y, w, h) { box(g, x, y, w, h, '#5a3a22', 4, 26); box(g, x + 12, y + 12, w - 24, h - 24, '#1f6a44', 3, 18); g.strokeStyle = 'rgba(255,240,200,.25)'; g.lineWidth = 2; g.beginPath(); if (g.roundRect) g.roundRect(x + 26, y + 26, w - 52, h - 52, 12); else g.rect(x + 26, y + 26, w - 52, h - 52); g.stroke(); }
+    function cards(g, x, y, n, col) { for (var i = 0; i < n; i++) { g.save(); g.translate(x + i * 18, y + (i % 2) * 3); g.rotate((i - n / 2) * 0.08); box(g, -9, -13, 18, 26, col || '#f4efe4', 1.6, 2); g.fillStyle = '#c0202a'; g.fillRect(-3, -4, 6, 8); g.restore(); } }
+    function chips(g, x, y, cols) { cols.forEach(function (c, i) { for (var k = 0; k < 5; k++) ell(g, x + i * 16, y - k * 3, 7, 3.4, c, 1.2); }); }
+    function wallBand(g, w, top, c1, c2) { g.fillStyle = c1; g.fillRect(90, 0, w - 180, top); for (var x = 90; x < w - 90; x += 40) { g.fillStyle = c2; g.fillRect(x, 0, 3, top); } g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(90, top - 10, w - 180, 10); }
+    function door(g, x, y, w, h, lab, lit) { box(g, x, y, w, h, '#2c2430', 4, 3); box(g, x + 8, y + 8, w - 16, h - 8, '#3e3440', 2, 2); ell(g, x + w - 18, y + h * 0.55, 4, 4, '#c9a54a', 1.5); if (lab) { box(g, x + w / 2 - 34, y - 26, 68, 20, '#1a1220', 2, 3); tx(g, lab, x + w / 2, y - 16, 11, lit || '#ffd860', 900); } }
+    function keypad(g, x, y) { box(g, x, y, 26, 36, '#3a3e46', 2, 3); for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) box(g, x + 4 + c * 6.5, y + 6 + r * 8, 5, 6, r === 0 && c === 0 ? '#e8e2d2' : '#8a8e96', 0.8, 1); ell(g, x + 13, y + 32, 2.4, 2.4, '#ff3030', 1); }
+    function cam(g, x, y, ang) { g.save(); g.translate(x, y); g.rotate(ang); box(g, -10, -7, 22, 14, '#2a2e36', 2, 3); box(g, 12, -4, 7, 8, '#151820', 1.5, 1); g.restore(); ell(g, x, y, 3, 3, '#ff3030', 1); glowAt(g, x, y, 14, 'rgba(255,48,48,.5)'); }
+    /* the card room: one felt table under a hanging lamp, the dealer's shoe and chip racks, the ledger desk, the house rules plaque, two doors (camera room east, Jin's prize room north) */
+    PP.gccard = function (g, st) { var W2 = 1000, H2 = 900; carpet(g, 90, 250, W2 - 180, H2 - 300, '#3a1424', '#4a1a2e', '#6a2a3a', 44);
+      wallBand(g, W2, 250, '#2a1a22', '#3a2430'); neonLine(g, [[90, 236], [W2 - 90, 236]], '#d23a50', 3);
+      door(g, 440, 120, 120, 130, 'STAFF', '#ffd860'); keypad(g, 578, 168);
+      box(g, 700, 140, 130, 70, '#2a2018', 3, 4); box(g, 708, 148, 114, 54, '#e8dcc0', 2, 2); tx(g, 'HOUSE RULES', 765, 162, 11, '#5a1a22', 900); [0, 1, 2].forEach(function (i) { g.fillStyle = '#7a5a4a'; g.fillRect(722, 176 + i * 8, 86 - i * 14, 3); });
+      felt(g, 360, 420, 280, 200); cards(g, 430, 500, 5); chips(g, 520, 560, ['#d8262a', '#1a6ad8', '#f4efe4', '#202020']); box(g, 590, 470, 30, 22, '#4a3020', 2, 3);
+      [[330, 520], [670, 520], [500, 650]].forEach(function (p) { if (chair) chair(g, p[0], p[1], '#5a2a30'); else box(g, p[0] - 16, p[1] - 16, 32, 32, '#5a2a30', 2, 6); });
+      ell(g, 500, 300, 60, 14, 'rgba(255,220,150,.25)', 0); glowAt(g, 500, 520, 260, 'rgba(255,214,140,.18)'); lineLamp(g, 500, 250, 330);
+      box(g, 120, 300, 140, 80, '#4a3020', 3, 4); box(g, 140, 312, 60, 44, '#e8e0cc', 1.5, 2); [0, 1, 2, 3].forEach(function (i) { g.fillStyle = '#5a4a3a'; g.fillRect(146, 318 + i * 9, 48, 2); }); tx(g, 'IOU', 230, 334, 12, '#ffd860', 900);
+      box(g, 884, 330, 26, 120, '#2c2430', 3, 2); tx(g, 'CAM', 870, 318, 11, '#9fd8ff', 900);
+      cam(g, 900, 262, Math.PI * 0.75); shellWalls(g, 250, W2, H2); };
+    function lineLamp(g, x, y0, y1) { g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, y0 - 30); g.stroke(); ell(g, x, y0 - 22, 46, 14, '#2a5a3a', 3); glowAt(g, x, y0, 90, 'rgba(255,230,160,.35)'); }
+    PP.gccard_size = [1000, 900];
+    /* the camera room: a wall of monitors (the floor, the card room, the prize room), the operator's desk, a shelf of labelled tapes, the breaker box */
+    PP.gccam = function (g, st) { var W2 = 800, H2 = 900; H.tiles(g, 90, 250, W2 - 180, H2 - 300, '#2a2e36', '#30343c', 40);
+      wallBand(g, W2, 250, '#1c1e26', '#24262e');
+      for (var r = 0; r < 2; r++) for (var c = 0; c < 4; c++) { var x = 170 + c * 120, y = 40 + r * 96; box(g, x, y, 104, 80, '#101218', 3, 4); box(g, x + 8, y + 8, 88, 60, ['#1d3a4a', '#22384a', '#2a2a46', '#3a2a40'][c], 1.5, 2);
+        g.fillStyle = 'rgba(160,220,255,.18)'; for (var k = 0; k < 6; k++) g.fillRect(x + 10, y + 12 + k * 9, 84, 2); tx(g, ['FLOOR', 'CASH', 'CARDS', 'PRIZE'][c] + (r ? ' 2' : ''), x + 52, y + 74, 8, '#9fd8ff', 800); }
+      glowAt(g, 400, 150, 300, 'rgba(120,200,255,.14)');
+      box(g, 200, 262, 400, 96, '#3a3028', 3, 4); box(g, 214, 274, 120, 30, '#1a1a20', 2, 2); [0, 1, 2, 3, 4, 5].forEach(function (i) { box(g, 360 + i * 30, 284, 22, 14, '#5a5e66', 1, 2); }); ell(g, 540, 300, 14, 10, '#202228', 2);
+      box(g, 620, 262, 80, 150, '#3a2e24', 3, 3); for (var s = 0; s < 4; s++) { box(g, 628, 270 + s * 34, 64, 28, '#2a2018', 1.5, 1); for (var t = 0; t < 4; t++) box(g, 632 + t * 15, 274 + s * 34, 12, 20, ['#d8d0c0', '#c0b8a8', '#e8e0cc', '#b0a898'][t], 1, 1); }
+      box(g, 110, 280, 50, 70, '#5a5e66', 3, 3); tx(g, '\u26a1', 135, 315, 18, '#ffd860', 900);
+      shellWalls(g, 250, W2, H2); };
+    PP.gccam_size = [800, 900];
+    /* Jin's prize safe on the Nails run: no gray seal, the medallion (drawn live as a DOM canvas so the glow reads) */
+    var gb0 = PP.gcback; PP.gcback = function (g, st) { gb0(g, st); try { if (nailsRun() && !(st && st.e && st.e.seal_game)) { box(g, 438, 88, 64, 64, '#4a4e56', 0, 0); g.fillStyle = '#4e525a'; g.fillRect(434, 84, 72, 72); } } catch (e) {} };
+    evj('paint:ok'); })();
+
+  /* ---------------- 2. the posts: Suits on the floor and in the back rooms (FFF_HPC wings), never more than 3 in a room ---------------- */
+  var POSTS = JB.POSTS = {
+    gc: [{ key: 'jb_f_0', id: 'c2_suit', x: 420, y: 430, fa: R_, pose: 'smoke' }, { key: 'jb_f_1', id: 'c2_suit', x: 880, y: 820, fa: L_, pose: 'phone' }, { key: 'jb_f_2', id: 'c2_suit', x: 1100, y: 540, fa: U_, pose: 'music' }],
+    gccard: [{ key: 'jb_c_0', id: 'c2_suit', x: 280, y: 720, fa: R_, pose: 'smoke' }, { key: 'jb_c_1', id: 'c2_suit', x: 760, y: 560, fa: U_, pose: 'phone' }],
+    gccam: [{ key: 'jb_m_0', id: 'c2_suit', x: 400, y: 410, fa: U_, pose: 'music' }] };
+  JB.cap = function () { var o = {}; Object.keys(POSTS).forEach(function (k) { o[k] = POSTS[k].length; }); return o; };
+  function wings() { var a = active(); Object.keys(POSTS).forEach(function (k) { if (a) { HPC.WING[k] = 1; HPC.P[k] = POSTS[k].map(function (p) { return Object.assign({}, p); }); } else { delete HPC.WING[k]; if (HPC.P[k] && HPC.P[k]._jb !== false) delete HPC.P[k]; } }); }
+  JB.wings = wings;
+  if (typeof c2Pop === 'function') { var pop0 = c2Pop; c2Pop = function () { try { wings(); } catch (e) { evj('err:wings:' + (e && e.message)); } var r = pop0.apply(this, arguments); try { popMine(); } catch (e2) { evj('err:pop:' + (e2 && e2.message)); } return r; }; }
+  function liveKeys() { return (W.dgF || []).filter(function (f) { return f && f.hcPost && f.s && f.s.el && f.s.el.isConnected && !S().f[f.key]; }).map(function (f) { return f.key; }); }
+  JB.liveKeys = liveKeys;
+  function camsOff() { return !!S().f.jb_m_0; }
+  JB.camsOff = camsOff;
+
+  /* ---------------- 3. HUD: Heat chip + the floor PA (top right, never in the way) ---------------- */
+  function css() { if (document.getElementById('jbcss')) return; var s = document.createElement('style'); s.id = 'jbcss'; s.textContent = [
+    '#jbHeat{position:absolute;right:8px;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:420;pointer-events:none;display:none;align-items:center;gap:6px;font:800 12px/1 system-ui,sans-serif;color:#f4ead2;background:linear-gradient(#2a2238,#16121e);border-radius:13px;box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(255,200,120,.4);padding:6px 9px}',
+    '#jbHeat.on{display:flex}#jbHeat b{letter-spacing:.08em}#jbHeat i{width:9px;height:9px;border-radius:50%;background:#3a3242;box-shadow:inset 0 0 0 1.5px rgba(255,210,160,.35)}#jbHeat i.h{background:#ffb02a;box-shadow:0 0 6px #ffb02a}#jbHeat.s3{background:linear-gradient(#7a1f18,#3a0e0b)}#jbHeat u{text-decoration:none;font-weight:700;color:#9fd8ff;margin-left:4px}#jbHeat u.off{color:#7a7a86}',
+    '#jbPA{position:absolute;right:8px;top:calc(env(safe-area-inset-top,0px) + 98px);z-index:420;pointer-events:none;max-width:250px;display:none;font:700 11.5px/1.3 system-ui,sans-serif;color:#f4ead2;background:rgba(18,16,22,.86);border-radius:10px;box-shadow:inset 0 0 0 1.5px rgba(255,200,120,.4);padding:6px 9px 6px 26px}',
+    '#jbPA.on{display:block}#jbPA.red{background:rgba(120,20,16,.9);box-shadow:inset 0 0 0 1.5px rgba(255,140,120,.6)}#jbPA:before{content:"\\1F4E2";position:absolute;left:7px;top:6px;font-size:12px}#jbPA em{font-style:normal;font-weight:900;letter-spacing:.08em;color:#ffd27a;margin-right:5px}#jbPA.red em{color:#ffd0c0}',
+    '.jbcam{position:absolute;width:20px;height:14px;margin:-7px 0 0 -10px;pointer-events:none;border-radius:3px;background:#2a2e36;box-shadow:inset 0 0 0 1.5px #0d0e12,0 2px 3px rgba(0,0,0,.6);z-index:2600}',
+    '.jbcam>b{position:absolute;left:3px;top:3px;width:4px;height:4px;border-radius:50%;background:#ff3030;box-shadow:0 0 6px 2px rgba(255,48,48,.7)}.jbcam.off>b{background:#333;box-shadow:none}',
+    '.jbcone{position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 50%;z-index:95;clip-path:polygon(0 50%,100% 0,100% 100%);background:radial-gradient(farthest-side at 0 50%,rgba(170,220,255,.30),rgba(170,220,255,.06))}',
+    '.jbcone.jsh{background:radial-gradient(farthest-side at 0 50%,rgba(255,80,80,.5),rgba(255,80,80,.1))}',
+    '.jbalarm{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:none;z-index:2500;border-radius:50%;background:radial-gradient(#ff5040,#8a1010);box-shadow:0 0 0 3px #1a1220,0 0 16px rgba(255,60,40,.7);animation:jbAl .5s steps(2) infinite}@keyframes jbAl{50%{opacity:.35}}',
+    '#jbRed{position:absolute;inset:0;z-index:419;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(200,20,20,0) 35%,rgba(200,20,20,.5) 100%);opacity:0;animation:jbRedP .8s ease-in-out 4}@keyframes jbRedP{0%{opacity:0}45%{opacity:1}100%{opacity:0}}',
+    '#jbAsk{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);z-index:430;display:flex;gap:10px;justify-content:center;padding:0 12px}#jbAsk button{flex:1;max-width:170px;font:800 14px/1.15 system-ui,sans-serif;color:#fff;background:linear-gradient(#3a3046,#221a2c);border:0;border-radius:12px;padding:12px 10px;box-shadow:0 3px 0 #0e0a14,inset 0 0 0 1.5px rgba(255,210,140,.45)}#jbAsk button.go{background:linear-gradient(#c23a2a,#7a1a12)}',
+    '.jbmed{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;pointer-events:none;z-index:2400}',
+    '.c2seal.jbamb{background:none;animation:none}.c2seal.jbamb b{display:none}.c2seal.jbamb canvas{position:absolute;left:-10px;top:-10px;width:64px;height:64px}.c2seal.jbamb.broke{animation:gbTake .9s ease-out forwards}.c2seal.jbamb.broke::after{display:none}'
+  ].join(''); document.head.appendChild(s); }
+  function hud(id) { var e = document.getElementById(id); if (!e) { css(); e = document.createElement('div'); e.id = id; (document.getElementById('wui') || document.body).appendChild(e); } return e; }
+  function heatDraw() { var e = hud('jbHeat'), h = st().heat | 0, show = inBase() && !W.dgFight; e.className = show ? ('on' + (h >= 3 ? ' s3' : '')) : ''; if (!show) return; var k = 'h' + h + (camsOff() ? 'x' : 'c'); if (e._k === k) return; e._k = k;
+    e.innerHTML = '<b>HEAT</b>' + [0, 1, 2].map(function (i) { return '<i class="' + (i < h ? 'h' : '') + '"></i>'; }).join('') + '<u class="' + (camsOff() ? 'off' : '') + '">' + (camsOff() ? 'CAMS OFF' : '\u25cf CAMS') + '</u>'; }
+  JB.heatDraw = heatDraw;
+  var PAT = 0;
+  function pa(tag, txt, red) { var e = hud('jbPA'); e.className = 'on' + (red ? ' red' : ''); e.innerHTML = '<em>' + tag + '</em>' + String(txt).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); evj('pa:' + tag); try { sfx('blip', { gain: 0.35 }); } catch (e1) {} if (PAT) clearTimeout(PAT); PAT = later(red ? 5200 : 3800, function () { e.className = ''; }); }
+  JB.pa = pa;
+  function heat(d, why) { var s = st(), h0 = s.heat | 0; s.heat = Math.max(0, Math.min(3, h0 + d)); if (s.heat !== h0) { sv(); evj('heat:' + s.heat + ':' + why); } heatDraw(); if (s.heat >= 3 && h0 < 3) later(500, function () { whenFree(siren); }); return s.heat; }
+  JB.heat = heat;
+  /* seen by a posted Suit = Heat +1 (FFF_HPC's spot opens the front fight as usual) */
+  var spot0 = HPC.spot; if (typeof spot0 === 'function') HPC.spot = function (f, why) { var was = f && f.skSpot; var r = spot0.apply(this, arguments); try { if (!was && f && f.skSpot && inBase() && /^jb_/.test(String(f.key))) { heat(1, 'spot:' + f.key); pa('EARPIECE', 'Floor, I\u2019ve got him. ' + (room() === 'gc' ? 'By the cabinets.' : 'In the back.'), false); } } catch (e) {} return r; };
+
+  /* ---------------- 4. the wall cameras: they sweep on a clock; held in one for 0.6 s = Heat +1 (cooldown). The operator down = all dark ---------------- */
+  var CAMS = JB.CAMS = { gc: [{ at: [104, 258], a0: 0.05, a1: 0.7, rng: 380, ang: 16, per: 6.5, off: 0 }, { at: [1186, 880], a0: PI * 1.05, a1: PI * 1.42, rng: 360, ang: 16, per: 7.5, off: 2.2 }],
+    gccard: [{ at: [900, 262], a0: PI * 0.62, a1: PI * 0.95, rng: 340, ang: 16, per: 6, off: 1 }] };
+  var CEL = [], CK = '', ctc = 0, HELD = [], COOL = [];
+  function angOf(c, t) { return c.a0 + (c.a1 - c.a0) * (0.5 - 0.5 * Math.cos(2 * PI * (t + c.off) / c.per)); }
+  function angD(a, b) { var d = (a - b) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; return d; }
+  function hidden() { try { return !!(W.ryo && (W.ryo.hide || W.hide || W.sit)); } catch (e) { return false; } }
+  function camSees(c, t) { var r = W.ryo; if (!r) return false; var dx = r.x - c.at[0], dy = (r.y - 8) - c.at[1], d = Math.hypot(dx, dy); if (d > c.rng || d < 1) return false; if (Math.abs(angD(Math.atan2(dy, dx), angOf(c, t))) > c.ang * PI / 180) return false; return !hidden(); }
+  JB.camSees = function (i, t) { var L = CAMS[room()] || []; return L[i] ? camSees(L[i], t == null ? ctc : t) : false; };
+  JB.camClock = function (t) { if (t != null) ctc = t; return ctc; };
+  function camHost() { return (typeof layer !== 'undefined' && layer) || document.getElementById('wimap'); }
+  function camsBuild() { var k = room(), sig = k + ':' + (inBase() ? 1 : 0); if (sig === CK && CEL.every(function (o) { return o.box.isConnected; })) return; CK = sig; camsClear(); var L = inBase() && CAMS[k]; if (!L) return; css(); var h0 = camHost(); if (!h0) return;
+    CEL = L.map(function (c) { var box = document.createElement('div'); box.className = 'jbcam'; box.innerHTML = '<b></b>'; box.style.left = c.at[0] + 'px'; box.style.top = c.at[1] + 'px'; var cone = document.createElement('div'); cone.className = 'jbcone';
+      var h = 2 * c.rng * Math.tan(c.ang * PI / 180); cone.style.width = c.rng + 'px'; cone.style.height = h + 'px'; h0.appendChild(cone); h0.appendChild(box); return { box: box, cone: cone, h: h }; }); HELD = L.map(function () { return 0; }); COOL = L.map(function () { return 0; }); camsDraw(); }
+  function camsClear() { CEL.forEach(function (o) { try { o.box.remove(); o.cone.remove(); } catch (e) {} }); CEL = []; }
+  function camsDraw() { var L = CAMS[room()] || [], off = camsOff(); CEL.forEach(function (o, i) { var c = L[i]; if (!c) return; var an = angOf(c, ctc); o.box.classList.toggle('off', off); o.cone.style.display = off ? 'none' : '';
+      o.cone.style.transform = 'translate3d(' + c.at[0] + 'px,' + (c.at[1] - o.h / 2).toFixed(1) + 'px,0) rotate(' + an.toFixed(3) + 'rad)'; o.box.style.transform = 'rotate(' + an.toFixed(2) + 'rad)'; }); }
+  JB.camsEl = function () { return CEL.map(function (o) { return { box: !!(o.box && o.box.isConnected), cone: o.cone && o.cone.isConnected && o.cone.style.display !== 'none' }; }); };
+  function camsTick(dt) { var L = CAMS[room()]; if (!L || !CEL.length) return; var off = camsOff(); if (busy() || off) { camsDraw(); return; } ctc += dt; camsDraw();
+    L.forEach(function (c, i) { var v = camSees(c, ctc); CEL[i] && CEL[i].cone.classList.toggle('jsh', v); HELD[i] = v ? HELD[i] + dt : 0; COOL[i] = Math.max(0, COOL[i] - dt);
+      if (v && HELD[i] >= 0.6 && COOL[i] <= 0) { HELD[i] = 0; COOL[i] = 5; evj('cam:seen:' + room() + ':' + i); heat(1, 'cam:' + i); pa('JIN', ['I see you, kid. Wave for the camera.', 'Camera two. Floor, you\u2019ve got company.', 'Smile. You\u2019re on my screen.'][(st().heat + i) % 3], st().heat >= 3); } }); }
+
+  /* ---------------- 5. the Siren: the cashier's alarm. "The House Takes It": a gold-score regular, two Suits, the staff door ---------------- */
+  var RUN = null, ALARM = null;
+  function alarmEl(onOff) { if (!onOff) { if (ALARM) { ALARM.remove(); ALARM = null; } return; } if (ALARM && ALARM.isConnected) return; css(); var h0 = camHost(); if (!h0 || room() !== 'gc') return; ALARM = document.createElement('div'); ALARM.className = 'jbalarm'; ALARM.style.left = '340px'; ALARM.style.top = '560px'; h0.appendChild(ALARM); }
+  function siren() { if (!inBase()) return false; var s = st(); s.sirens = (s.sirens | 0) + 1; s.heat = 1; sv(); evj('siren:' + s.sirens); heatDraw(); try { AU.play('alert', { gain: 0.7 }); } catch (e) {}
+    css(); var w = document.getElementById('world') || document.body, red = document.createElement('div'); red.id = 'jbRed'; w.appendChild(red); later(3400, function () { if (red.parentNode) red.remove(); });
+    pa('CASHIER', 'Alarm at the cashier. House rules: the house takes it.', true);
+    if (room() === 'gc') later(1200, function () { whenFree(houseTakes); }); else { s.pend = 1; sv(); evj('take:pending'); } return true; }
+  JB.siren = function () { st().heat = 3; return siren(); };
+  function mkNpc(id, x, y, fa, cls) { var s = c2Npc(id, x, y, fa == null ? D_ : fa); s.el.classList.add('jb'); if (cls) s.el.classList.add(cls); s.el.dataset.npc = id; try { waddle(s, 0, fa == null ? D_ : fa); } catch (e) {} return s; }
+  function killN(s) { if (s && s.el && s.el.parentNode) s.el.remove(); if (s) s.gone = 1; }
+  function houseTakes() { if (RUN || room() !== 'gc' || !inBase()) return false; var s = st(); s.pend = 0; sv(); var G = P6.G_CAST || {}; if (G.r) { killN(G.r); G.r = null; }
+    var nEsc = Math.max(1, Math.min(2, 3 - liveKeys().length)); RUN = { esc: nEsc }; evj('take:start:' + nEsc); alarmEl(true);
+    pa('JIN', 'Gold score on Midnight Street. Bring him to my room. He\u2019s won a prize.', true);
+    var y0 = 300, reg = mkNpc('j6_gamer', 640, y0 + 30, R_, 'jbreg'), all = [reg]; if (nEsc >= 1) all.push(mkNpc('c2_suit', 590, y0 + 24, R_, 'jbesc')); if (nEsc >= 2) all.push(mkNpc('c2_suit', 690, y0 + 36, R_, 'jbesc')); RUN.n = all;
+    all.forEach(function (q, i) { (W.c2a = W.c2a || []).push({ s: q, tx: 1120 + (i - 1) * 26, ty: 300, sp: 46, fa: U_, done: function () { if (RUN && RUN.n && RUN.n.indexOf(q) >= 0 && i === 0) resolve('pass'); } }); });
+    css(); var box = document.createElement('div'); box.id = 'jbAsk'; box.innerHTML = '<button class="go" data-a="between">Get between them</button><button data-a="pass">Let them pass</button>'; (document.getElementById('world') || document.body).appendChild(box);
+    box.addEventListener('click', function (ev0) { var b = ev0.target.closest && ev0.target.closest('button'); if (b) resolve(b.dataset.a); }); return true; }
+  JB.houseTakes = houseTakes;
+  function clearRun() { if (!RUN) return; (RUN.n || []).forEach(killN); W.c2a = (W.c2a || []).filter(function (q) { return !q.s || !q.s.el || q.s.el.parentNode; }); var b = document.getElementById('jbAsk'); if (b) b.remove(); alarmEl(false); }
+  function resolve(how) { if (!RUN || RUN.done) return; var R = RUN, s = st(); R.done = 1; var b = document.getElementById('jbAsk'); if (b) b.remove();
+    if (how === 'pass') { s.took = (s.took | 0) + 1; sv(); evj('take:taken:' + s.took); clearRun(); RUN = null; heatDraw();
+      later(300, function () { whenFree(function () { talk([['', '<p class="dim">The staff door shuts behind them. Over the Midnight Street cabinet the board flickers: his initials go out, one by one. JIN fills the gap.</p>'], ['aoi', '{quiet}He just wiped a man off the board for winning.{/quiet}'], ['ryo', 'And he\u2019ll be stronger for it. Every coin on this floor feeds him.']]); }); }); return; }
+    evj('take:between'); var n = R.esc || 2, keys = ['jb_take_' + s.sirens + '_a', 'jb_take_' + s.sirens + '_b'].slice(0, n); var pos = [['c2_suit', W.ryo.x - 60, W.ryo.y - 40], ['c2_suit', W.ryo.x + 60, W.ryo.y - 40]].slice(0, n); clearRun(); R.fight = 1;
+    W.path = []; try { if (W.ryo) W.ryo.v = 0; stickEnd(); } catch (e) {}
+    try { fight(['c2_suit', 'c2_suit'].slice(0, n), false, { dg: 'c2', dgk: keys[0], dgks: keys, s2: 1, s2sh: 1, jbtake: s.sirens, c2pos: pos }); } catch (e) { evj('err:take:fight:' + (e && e.message)); RUN = null; } }
+  JB.resolve = resolve;
+  if (typeof onFightEnd === 'function') { var ofe = onFightEnd; onFightEnd = function (win, c) { var r = ofe.apply(this, arguments);
+      try { if (c && c.jbtake) { RUN = null; var s = st(); if (win) { evj('take:saved'); later(1100, function () { whenFree(function () { talk([['j6_gamer', 'They said I\u2019d won a prize. The last guy who won a prize never came back out.'], ['ryo', 'Go home. Don\u2019t come back tonight.'], ['j6_gamer', 'I can\u2019t\u2026 my hands keep reaching for the coin slot.'], ['aoi', 'Then walk with your hands in your pockets. Go.']]); }); }); }
+          else { s.took = (s.took | 0) + 1; evj('take:taken:lost:' + s.took); } sv(); heatDraw(); } } catch (e) { evj('err:fe:' + (e && e.message)); } return r; }; }
+
+  /* ---------------- 6. the bond quest: four Ryo/Aoi steps to tonight's prize-room code (no buffs) ---------------- */
+  var BQ = JB.BQ = [
+    [['', '<p class="dim">Every board on the floor. JIN, JIN, JIN. Under each one, a second name that was there yesterday, scratched off the glass.</p>'], ['aoi', 'He doesn\u2019t just beat them. He takes their names down.'], ['ryo', 'The staff door keypad. Three buttons worn white.'], ['aoi', 'Too easy. A man who rigs his own claw machine changes his code.'], ['ryo', 'Then we find out where he keeps tonight\u2019s.']],
+    [['', '<p class="dim">The dealer\u2019s shoe. Ryo fans the top cards: queen, queen, queen, queen. The house hand, stacked for the whole night.</p>'], ['ryo', 'Every seat at this table loses. On purpose.'], ['aoi', 'There\u2019s a note under the chip rack. \u201cCODE AT CLOSE. CAMERA ROOM.\u201d'], ['ryo', 'His own men don\u2019t know it till he says so.'], ['aoi', 'He trusts a camera more than a person.']],
+    [['', '<p class="dim">Monitor PRIZE. Jin at the inside door of his safe room, punching a code without looking. He knows the camera\u2019s there. He smiles at it.</p>'], ['aoi', 'Four taps. Four. Zero. Nine. Six.'], ['ryo', '4096. That\u2019s on his board. Second place on Kitsune Blaster.'], ['aoi', 'The best score anyone ever put up against him. He made it his door code.'], ['ryo', 'So he can walk over it every night.']],
+    [['', '<p class="dim">STAFF ONLY. Ryo taps 4-0-9-6. The light goes green. The lock rolls back.</p>'], ['aoi', 'Whoever put that score up, they\u2019re not on any board now.'], ['ryo', 'Then we put him under it.'], ['aoi', 'Quiet. He\u2019s watching every door but this one.']]];
+  function bqDo(i, done) { var s = st(); if ((s.bq | 0) !== i) { if (done) done(false); return; } talk(BQ[i], function () { s.bq = i + 1; sv(); evj('bq:' + s.bq); try { P6.resetPaint(room()); P6.paintRoom(); } catch (e) {} if (done) done(true); }); }
+  JB.bqDo = bqDo;
+
+  /* ---------------- 7. the lore: five cards on how a kid with the high score became the house, and chose it ---------------- */
+  var LORE = JB.LORE = {
+    jb_l_flyer: ['A faded flyer', 'CHUO ARCADE JUNIOR CHAMPIONSHIP. Winner: J. Taped over it, newer: the old owner\u2019s eviction notice. The new owner signed it himself. One letter. J.', [['aoi', 'He was their champion. Then he bought their debt.'], ['ryo', 'And called it in the week the old man got sick.']]],
+    jb_l_rules: ['The house rules', '1. The house always wins. 2. Nobody leaves with more than they came in with. 3. See rule 1. Underneath, in marker, in his hand: \u201cPayouts: never.\u201d', [['ryo', 'He put it on the wall so they\u2019d read it and sit down anyway.'], ['aoi', 'That\u2019s the part he likes.']]],
+    jb_l_iou: ['The IOU book', 'Names, sums, dates. Every Thursday: \u201ccollect.\u201d The last column is headed \u201csold to.\u201d Ramen Kitsuneya. Karaoke Kitsune. Izakaya Tanuki. Each one: \u201cJ.\u201d', [['aoi', 'He doesn\u2019t lend money. He buys people with it.'], ['ryo', 'And then lets them keep playing.']]],
+    jb_l_tape: ['A tape, labelled in marker', '\u201cThe night the old man lost.\u201d On the monitor: the old owner on his knees by a cabinet, begging. A boy in a lime hoodie leans on the machine, rewiring the payout board, laughing.', [['ryo', 'Nobody made him do that. He enjoyed it.'], ['aoi', 'He kept the tape. He watches it.']]],
+    jb_l_token: ['The first token', 'In the glass case, alone: one arcade token, and a card in a neat gray hand. \u201cKeep winning.\u201d Under it, in Jin\u2019s: \u201cNo. Make them keep losing.\u201d', [['aoi', 'The man in the hat offered him a win streak.'], ['ryo', 'He asked for everybody else\u2019s losing streak instead. That\u2019s who he is.']]] };
+  function lore(id) { var L = LORE[id], s = st(); if (!L) return false; var n0 = Object.keys(s.lore).length, nw = !s.lore[id]; s.lore[id] = 1; sv(); var n = Object.keys(s.lore).length; evj('lore:' + id + ':' + n);
+    talk([['', '<p class="dim"><b>' + L[0] + '</b> \u00b7 ' + n + ' / 5</p><p>' + L[1] + '</p>']].concat(nw ? L[2] : []), function () { if (nw && n === 5 && n0 === 4) { try { toast('All five cards on Jin. He chose every step.'); } catch (e) {} } }); return true; }
+  JB.lore = lore;
+
+  /* ---------------- 8. the actions: staff door, card room, camera room, keypad, Jin's medallion ---------------- */
+  later(0, function () { if (typeof c2ActC !== 'function') return; var a0 = c2ActC; c2ActC = function (k, a) { try { if (nailsRun() && a) { var r = act(k, a); if (r != null) return r; } } catch (e) { evj('err:act:' + (e && e.message)); } return a0.apply(this, arguments); }; evj('act:wired'); });
+  function act(k, a) {
+    if (LORE[a]) { if (busy()) return true; return lore(a); }
+    if (a === 'j6_gc_staff' && active()) { if (busy()) return true; P6.enterRoom('gccard', [500, 820, 3]); return true; }
+    if (a === 'j6_gc_board' && active() && (st().bq | 0) === 0) { if (busy()) return true; bqDo(0); return true; }
+    if (a === 'jb_s_shoe') { if (busy()) return true; if ((st().bq | 0) === 1) bqDo(1); else talk([['', '<p class="dim">A stacked shoe. The house hand, all night.</p>']]); return true; }
+    if (a === 'jb_s_mon') { if (busy()) return true; if (!camsOff()) { talk([['aoi', '{quiet}The operator\u2019s right there. Put him down first.{/quiet}']]); return true; } if ((st().bq | 0) === 2) bqDo(2); else talk([['', '<p class="dim">Dead screens. The floor, the cashier, the card room, the prize room. Nobody watching.</p>']]); return true; }
+    if (a === 'jb_d_cam') { if (busy()) return true; P6.enterRoom('gccam', [400, 820, 3]); return true; }
+    if (a === 'jb_d_prize') { if (busy()) return true; var b = st().bq | 0;
+      if (b >= 4) { P6.enterRoom('gcback', [500, 820, 3]); return true; }
+      if (b === 3) { bqDo(3, function () { later(300, function () { whenFree(function () { P6.enterRoom('gcback', [500, 820, 3]); }); }); }); return true; }
+      talk([['', '<p class="dim">STAFF ONLY. A keypad. The code changes every night.</p>']].concat(b < 1 ? [['aoi', 'The boards on the floor. Every one says his name. Start there.']] : b < 2 ? [['ryo', 'The dealers come and go through here. They know where it\u2019s kept.']] : [['aoi', 'The camera room. If he sends the code anywhere, it\u2019s there.']])); return true; }
+    if (a === 'j6_gc_seal' && stg() === 'won' && !E().seal_game) { if (busy()) return true; takeMedal(); return true; }
+    return null; }
+
+  /* ---------------- 9. pops + the one cheap frame check (10 Hz, only in a base room) ---------------- */
+  var LASTK = null, ACC = 0, MED = null, MEDL = 0;
+  function popMine() { var k = room(); CK = ''; camsBuild(); heatDraw(); alarmEl(false); if (RUN && k !== 'gc' && !RUN.fight) { RUN.done = 0; resolve('pass'); } medalDress(); if (k === 'gc' && st().pend && inBase()) later(900, function () { whenFree(houseTakes); }); }
+  /* arrival guard: s2p6's prize-room arrival bails if the room switch lands after its fade (seen under load: Jin stands, no fight, no way to start it).
+     If we are in the prize room at 'met', nothing is busy and his fight has not started 2.5 s after entering, run the arrival again (once per entry; never after his fight has started, won or lost). */
+  var ENT = 0, AG = 0;
+  function arriveGuard() { var t = Date.now(); if (!ENT) ENT = t; if (busy() || (JB.gcFT || 0) >= ENT || t - ENT < 2500 || AG >= ENT) return; AG = t; var f = P6.ARRIVE && P6.ARRIVE.gcback; if (typeof f === 'function') { evj('arrive:retry'); try { f(); } catch (e) { evj('err:arrive:' + (e && e.message)); } } }
+  JB.arriveGuard = arriveGuard;
+  var fr0 = c2Frame; c2Frame = function (dt) { var r = fr0.apply(this, arguments); try { var k = room(); if (k !== LASTK) { LASTK = k; ENT = 0; if (BASE[k] || k === 'gcback') popMine(); else { camsClear(); heatDraw(); medalOff(); } }
+      if (BASE[k] && nailsRun()) { ACC += dt || 0.016; if (ACC >= 0.1) { camsTick(ACC); ACC = 0; heatDraw(); } }
+      if (k === 'gcback' && stg() === 'won' && !st().ko) ko();
+      if (k === 'gcback' && stg() === 'met') arriveGuard();
+      if (E().jinFate === 'help') fixFate(); /* load-time or any-route stray: the help-Jin ending does not exist */
+      if (k === 'gcback' && st().ko && !E().seal_game) { var Gk = P6.G_CAST || {}; if (Gk.jb) { killN(Gk.jb); Gk.jb = null; } lieJin(); }
+      if (k === 'game' && !MEDL) landMedal(); else if (k !== 'game') MEDL = 0;
+    } catch (e) { if (!JB.ferr) { JB.ferr = 1; evj('err:frame:' + (e && e.message)); } } return r; };
+  /* ================= 10. Jin: hard and plainly evil (Erik t1545u/t1546u). Same sprite; new background, aura and attitude ================= */
+  function tier() { var s = st(), n = (s.sirens | 0) + (s.took | 0); return n >= 2 ? 'lockdown' : n >= 1 ? 'alerted' : 'normal'; }
+  JB.tier = tier;
+  function jinIn() { var t = tier(), s = st();
+    var L = [['', '<p class="dim">The prize room. Glass cases of prizes nobody was ever allowed to win. A gold cabinet with one name on its board. On the prize safe, a small black disc with an amber glow.</p>'],
+      ['j6_jin', t === 'normal' ? 'You got through my floor without a sound. Good. I like players who think they can win.' : t === 'alerted' ? 'You rang my cashier. Now every man on my floor knows your face.' : 'Lockdown. My doors, my men, my rules. You\u2019re playing my game now.']];
+    if (s.took) L.push(['j6_jin', 'That regular with the gold score? Wiped. His name\u2019s off every board in the building. Mine\u2019s in its place.']);
+    return L.concat([['ryo', 'The man in the hat. The medallion.'], ['j6_jin', 'He offered me a win streak that never ends. I asked for something better. Everybody else\u2019s losing streak.'],
+      ['aoi', 'Nobody forced you.'], ['j6_jin', 'Nobody forces anybody. That\u2019s the beauty of a machine. They feed it themselves.'], ['j6_jin', '{slow}Insert coin.{/slow}']]); }
+  JB.jinIn = jinIn;
+  var VOJ = {
+    gcJin: function () { return [['', '<p class="dim">At the Kitsune Blaster cabinet, a lean kid in a lime hoodie plays without looking at the screen. All around him, people feed coins into machines with empty eyes. Nobody gets up.</p>'],
+      ['j6_jin', 'Don\u2019t touch another player\u2019s session.'], ['j6_jin', 'Nails\u2019 two. You took my streets. I don\u2019t care about streets.'],
+      ['', '<p class="dim">At the medal pusher an old man drops in his last coin. His hand goes back to his pocket. It\u2019s empty. It keeps going back.</p>'],
+      ['j6_jin', 'He\u2019s been on that stool since Tuesday. He\u2019ll stay till he\u2019s got nothing. Then he\u2019ll stay anyway. That\u2019s the house.']].concat(pp({
+        fierce: [['ryo', 'Let them go.'], ['j6_jin', 'They can go any time they like. They just can\u2019t stop.']],
+        strategic: [['aoi', 'The medallion. That\u2019s what keeps them on the stools.'], ['j6_jin', 'The medallion keeps them honest. The house always wins.']],
+        balanced: [['ryo', 'That man has a family.'], ['j6_jin', 'Had. His wife sold their flat to cover his tab. I bought it.']] }),
+      [['j6_jin', 'My room\u2019s past the staff door. My cameras will watch you try.'], ['', '<p class="dim">He walks off through the staff door. On the walls, two cameras turn to follow you. Suits step away from the cabinets.</p>']]); },
+    gcBack: function () { return jinIn(); },
+    gcWon: function () { return [['j6_jin', '\u2026Continue\u2026 I always\u2026 continue\u2026'], ['', '<p class="dim">A thin wisp of amber smoke tears out of him and breaks apart against the ceiling. He drops to the carpet and doesn\u2019t get up.</p>'],
+      ['aoi', 'The medallion let go of him.'], ['ryo', 'It\u2019s on the safe. Get it before he wakes.']]; },
+    jinCab: function () { return [['', '<p class="dim">The gold cabinet: one game, one name. 999,990. Under the glass, taped face-up, the initials of everyone who ever came close. Each one crossed out.</p>']]; },
+    medal: function () { return [['', '<p class="dim">The medal pusher shoves a wall of tin to the edge and never over. Jin had the edge raised a millimetre. The sticker says \u201cJin\u2019s favourite machine.\u201d</p>']]; },
+    crane: function () { return [['', '<p class="dim">Fox plush, three to a stack. The claw is set to \u201cnever.\u201d Everyone knows. Nobody stops.</p>']]; },
+    sealDone: function () { return [['', '<p class="dim">The prize safe stands open. IOUs, deeds to three shops, a stack of driving licences. No prizes.</p>']]; } };
+  (function () { var VO = P6.VO; if (!VO) return; Object.keys(VOJ).forEach(function (key) { var v0 = VO[key];
+      var V3K = { gcJin: 1, gcBack: 1, gcWon: 1 };
+      try { Object.defineProperty(VO, key, { configurable: true, enumerable: true, get: function () { var L = VOJ[key](); return V3K[key] ? { fierce: L, strategic: L, balanced: L } : L; }, set: function (v) { v0 = v; } }); } catch (e) { evj('err:vo:' + key); } }); evj('vo'); })();
+  /* the character everywhere (all routes): no softness, no "I was used", no "the coat said I'd never lose" */
+  try { if (typeof MKO === 'object') MKO.mb2_game = { ryo: 'Game over\u2026 doesn\u2019t matter. Every coin on my floor is still mine.', aoi: 'You read my frames\u2026 Fine. They\u2019ll still be feeding my machines tomorrow.' };
+    if (typeof CXD === 'object') { CXD.mb2_game = CXD.mb2_game || {}; CXD.mb2_game.a = 'High-Score Jin. Lime hoodie, green-tipped shag, headphones. Rigs every machine on his floor, owns the debts of everyone who plays them, and took the medallion so nobody could walk away. Frame-perfect counters punish any strike.'; }
+    if (typeof C2SC === 'object') { C2SC.lm_game_out = [['mb2_game', '{quiet}Continue\u2026?{/quiet}{p} Doesn\u2019t matter. My floor keeps paying with or without me.', { mood: 'calm' }], ['aoi', 'Not tonight.', { mood: 'neutral' }], ['ryo', 'Coat\u2019s name. {shout}Now.{/shout}', { mood: 'angry' }], ['mb2_game', 'He gave me a choice. I took the better one. That\u2019s all you get.', { mood: 'calm' }]]; }
+    if (typeof INTRO_CARD === 'object' && INTRO_CARD.mb2_game) INTRO_CARD.mb2_game.tag = 'The house always wins.';
+  } catch (eC) { evj('err:char:' + (eC && eC.message)); }
+
+  /* ---- his fight: Normal (alone) / Alerted (+1 Suit on round 2) / Lockdown (+2 Suits on round 2, he opens) = never more than 3; +5 HP per regular taken ---- */
+  if (typeof fight === 'function') { var fg0 = fight; fight = function (grp, boss, ctx) { try { if (ctx && ctx.j6k === 'gcback') JB.gcFT = Date.now(); if (ctx && ctx.j6k === 'gcback' && nailsRun() && !ctx.jbBoss) { var t = tier(); ctx.jbBoss = t; grp = ['mb2_game'];
+        if (t === 'alerted') ctx.joinIn = { id: 'c2_suit', round: 2, n: 1, nm: 'Floor Suit', line: 'A floor Suit comes through the staff door.' };
+        else if (t === 'lockdown') { ctx.joinIn = { id: 'c2_suit', round: 2, n: 2, nm: 'House Suit', line: 'Lockdown. Two house Suits bolt the door behind them and step in.' }; ctx.foeOpen = 1; }
+        else delete ctx.joinIn;
+        evj('boss:' + t + ':' + grp.length + '+' + (ctx.joinIn ? ctx.joinIn.n : 0)); } } catch (e) { evj('err:boss:' + (e && e.message)); } return fg0.call(this, grp, boss, ctx); }; }
+  var U0 = root.FFF_UI; if (U0 && typeof U0.startMatch === 'function') { var sm0 = U0.startMatch; U0.startMatch = function (me, story) { var r = sm0.apply(this, arguments);
+      try { var c = story && story.ctx, b = U0.ST && U0.ST.b; if (c && c.jbBoss && b && b.grp && b.grp[0]) { var g = b.grp[0], add = 5 * (st().took | 0); if (add) { g.max += add; g.hp += add; }
+          JB.lastBoss = { tier: c.jbBoss, hp: g.max, add: add, n: b.grp.length, jn: b.joinIn ? (b.joinIn.n || 1) : 0, jr: b.joinIn ? b.joinIn.round : 0, fo: c.foeOpen ? 1 : 0 }; evj('boss:hp:' + g.max + ':+' + add); try { U0.render(false); } catch (e1) {} } } catch (e) { evj('err:bosshp:' + (e && e.message)); }
+      return r; }; }
+
+  /* ---- the knock-out: the spirit leaves him (wisp + smoke), he's on the carpet; after the medallion the carpet is empty: he woke and walked ---- */
+  function ko() { var s = st(); s.ko = 1; sv(); var G = P6.G_CAST || {}; evj('ko');
+    try { if (G.jb && G.jb.el && typeof spiritWisp === 'function') spiritWisp(G.jb.el.getBoundingClientRect(), false, 'jin_ko'); } catch (e) {}
+    later(900, function () { try { if (G.jb && G.jb.el) { G.jb.el.style.transition = 'opacity .5s, filter .5s'; G.jb.el.style.filter = 'grayscale(.6) brightness(.6)'; G.jb.el.style.opacity = '.0'; later(600, function () { if (G.jb) { killN(G.jb); G.jb = null; } lieJin(); }); } } catch (e) {} }); }
+  JB.ko = ko;
+  function lieJin() { try { if (document.querySelector('[data-npc="j6_jin"].c2lie') || typeof lieEl !== 'function') return; var le = lieEl('j6_jin', 500, 420, (typeof C2K === 'object' && C2K.mb2_game) || 1);
+      if (le) { le.classList.add('c2lie'); le.dataset.npc = 'j6_jin'; camHost().appendChild(le); if (W.ints) W.ints.push({ el: le }); evj('lie'); } } catch (e) { evj('err:lie:' + (e && e.message)); } }
+  function lieOff() { try { [].forEach.call(document.querySelectorAll('[data-npc="j6_jin"].c2lie'), function (el) { el.remove(); }); } catch (e) {} }
+  JB.lieJin = lieJin;
+  function fixFate() { var e = E(); if (e.jinFate !== 'help') return; e.jinFate = 'floor'; sv(); var G = P6.G_CAST || {}; if (G.jb) { killN(G.jb); G.jb = null; } evj('fate:floor'); }
+  JB.fixFate = fixFate;
+  /* ---- the medallion on the prize safe: Gouki's disc (NS.paintMedal), amber ---- */
+  var JIN_RGB = [255, 176, 64]; JB.RGB = JIN_RGB;
+  function medalDress() { if (room() !== 'gcback' || !nailsRun() || E().seal_game) { medalOff(); return; } if (MED && MED.isConnected) return; css(); var h0 = camHost(); if (!h0) return;
+    var cv = document.createElement('canvas'); cv.width = 128; cv.height = 128; cv.className = 'jbmed'; cv.style.left = '470px'; cv.style.top = '120px'; var NSx = root.FFF_NS; if (NSx && NSx.paintMedal) NSx.paintMedal(cv.getContext('2d'), 64, 64, 4, JIN_RGB.join(','), 7); h0.appendChild(cv); MED = cv; evj('medal:dress'); }
+  function medalOff() { if (MED) { try { MED.remove(); } catch (e) {} MED = null; } }
+  JB.medal = function () { return !!(MED && MED.isConnected); };
+  function takeMedal() { var e = E(); W.dlg = true; try { AU.play('place', { gain: 0.8 }); } catch (eA) {}
+    e.seal_game = 1; var n = (typeof c2Seals === 'function') ? c2Seals() : 0, f = (typeof C2S_FAC === 'object' && C2S_FAC.game) || 'neo', own = e.run_fac && f === e.run_fac;
+    if (!own && f) e['down_' + f] = 1; if (!own && e.run_fac && !e.c2sUp) { e.c2sUp = 1; try { if (root.FFF_OPN) root.FFF_OPN.grant(C2S_SET[e.run_fac][1]); } catch (eG) {} }
+    lieOff(); sv(); ev('world:c2:seal:game:' + n); evj('medal:taken'); try { if (typeof c2sLocksSync === 'function') c2sLocksSync(); } catch (eS) {} medalOff(); try { P6.resetPaint('gcback'); P6.paintRoom(); } catch (eP) {}
+    W.dlg = false;
+    talk([['', '<p class="dim">Ryo pries the medallion off the prize safe. Small, black, warm in his hand like a coal. A soft amber glow at its edge.</p>'],
+      ['', '<p class="dim">Behind them the carpet is empty where Jin lay. A thread of smoke, and the staff door swinging.</p>'], ['aoi', 'He walked.'], ['ryo', 'Let him. Nails gets the medallion. Jin gets nothing.']], function () { bond(function () { try { P6.finishQuest(); } catch (eF) { evj('err:finish:' + (eF && eF.message)); } evj('done'); }); }); }
+  JB.takeMedal = takeMedal;
+  P6.takeSeal = P6.doTakeSeal = P6.askJinThenSeal = function () { if (E().seal_game) { try { P6.finishQuest(); } catch (e) {} return; } if (W.dgFight || W.busy || W.cut) return; takeMedal(); };
+
+  /* ---- the bond moment c2_jin_after, behind the medallion: what we do to his house before we walk out. Nobody helps Jin; no buffs. ---- */
+  var JQ = { q: '<b>Aoi asks</b><p>The medallion\u2019s in your pocket. Out there his floor is still running, every machine still eating coins. What do we do before we walk out?</p>',
+    o: { fierce: ['Smash his gold cabinet. His name comes off the glass', 'Fierce'], strategic: ['Empty his safe. The IOUs and the shop deeds go back', 'Strategic'], balanced: ['Kill the power. Send every player home', 'Compassionate'] } };
+  var JT = { _mx: 1, _noReact: 1,
+    fierce: { fierce: [['{LEAD}', '{shout}Stand back.{/shout}', { hype: 1 }], ['', '<p class="dim">The gold cabinet\u2019s glass goes white, then falls out of the frame in one sheet. 999,990 dies mid-flicker.</p>'], ['{PARTNER}', 'Every name he crossed out under there is loose on the carpet.'], ['{LEAD}', 'Good. Let them find their own way home.']],
+      strategic: [['{LEAD}', 'The safe first. Then I break the cabinet.'], ['{PARTNER}', 'Deeds. Ponta\u2019s. Tetsuo\u2019s. The karaoke place.'], ['{LEAD}', 'They go back tonight, under the doors.'], ['{PARTNER}', 'And the driving licences go in the post. No note.']],
+      balanced: [['{LEAD}', 'Breaker. Now.'], ['', '<p class="dim">The floor goes dark. Every cabinet dies at once. For a second nobody moves. Then the stools start to scrape.</p>'], ['{PARTNER}', 'They\u2019re getting up.'], ['{LEAD}', 'Nobody stops them this time.']] },
+    strategic: { fierce: [['{LEAD}', 'Break it. He built this whole floor around that number.'], ['{PARTNER}', '{brisk}One hit. Then we move.{/brisk}'], ['', '<p class="dim">One hit. The glass spiders and the board goes black.</p>'], ['{PARTNER}', 'Now he\u2019s got nothing to play for.']],
+      strategic: [['{LEAD}', '{brisk}The book, the deeds, the IOUs. All of it.{/brisk}'], ['{PARTNER}', 'Thursday collections, names, addresses. Every shop he squeezed.'], ['{LEAD}', 'We burn the IOUs. The deeds go home.'], ['{PARTNER}', 'He can\u2019t collect what doesn\u2019t exist.']],
+      balanced: [['{LEAD}', 'Pull the main breaker. Get them out before Nails\u2019 Punks walk in.'], ['{PARTNER}', 'Back way. Through the card room.'], ['', '<p class="dim">The floor goes dark. Somewhere a medal tray spills and nobody turns to pick it up.</p>'], ['{PARTNER}', 'They\u2019re leaving. On their own feet.']] },
+    balanced: { fierce: [['{LEAD}', 'That cabinet\u2019s the last thing he\u2019d want broken. So it breaks.'], ['', '<p class="dim">The gold glass shatters. The crossed-out names drift to the carpet.</p>'], ['{PARTNER}', 'Somebody will see their name tomorrow and not know why it\u2019s loose.'], ['{LEAD}', 'They\u2019ll know they got it back.']],
+      strategic: [['{LEAD}', 'Open the safe. Everything he took that has a name on it goes back.'], ['{PARTNER}', 'Deeds, licences, the flat on Chuo-d\u014dri.'], ['{LEAD}', 'Under their doors before morning.'], ['{PARTNER}', 'He\u2019ll wake up owning nothing but a hoodie.']],
+      balanced: [['{LEAD}', '{slow}Lights out.{/slow}'], ['', '<p class="dim">The breaker drops. The floor goes black and quiet. The old man at the medal pusher looks at his empty hands like they\u2019re someone else\u2019s.</p>'], ['{PARTNER}', 'I\u2019ll walk him to the door.'], ['{LEAD}', 'I\u2019ll get the rest.']] } };
+  var JBN = { fierce: [['aoi', 'He\u2019s gone. His floor isn\u2019t.'], ['ryo', '{fast}Then we break what he loved most.{/fast}', { hype: 1 }], ['aoi', 'Not the people. The machine.'], ['ryo', 'The machine.']],
+    strategic: [['aoi', '{brisk}He kept everything in that safe. Deeds, IOUs, licences.{/brisk}'], ['ryo', 'His whole hold on the strip, on paper.'], ['aoi', 'Paper burns. Deeds go home.'], ['ryo', 'Then we open it.']],
+    balanced: [['ryo', 'Listen. The floor\u2019s still ringing.'], ['aoi', 'They don\u2019t know he\u2019s gone. They\u2019ll keep feeding it.'], ['ryo', 'Not if nothing\u2019s running.'], ['aoi', 'Then pull it.']] };
+  (function () { try { if (typeof BOND_Q === 'object') BOND_Q.c2_jin_after = JQ; if (typeof BOND_TXT === 'object') BOND_TXT.c2_jin_after = JT; if (typeof BANTER === 'object') BANTER.c2_jin_after = JBN; if (typeof BCALL_NAME === 'object') BCALL_NAME.c2_jin_after = 'Jin\u2019s house, after the medallion';
+      var VO = P6.VO; if (VO) { var r3 = function (L) { return { fierce: L, strategic: L, balanced: L }; };
+        VO.jinWipe = r3([['', '<p class="dim">The gold cabinet\u2019s glass comes down. JIN goes out on the board.</p>'], ['aoi', 'Nothing left on this floor with his name on it.']]);
+        VO.jinDeal = r3([['', '<p class="dim">The safe gives up its paper: IOUs, deeds, Thursday lists.</p>'], ['aoi', 'The deeds go home tonight. The rest burns.']]);
+        VO.jinHelp = r3([['', '<p class="dim">The breaker drops. Every cabinet on the floor dies at once. The players start to stand.</p>'], ['ryo', 'Nobody stops them this time.']]); } evj('bond:set'); } catch (e) { evj('err:bondset:' + (e && e.message)); } })();
+  /* any route: the old "help him up" fate is gone. A balanced pick pulls the floor's plug; Jin never stays standing in his prize room afterwards */
+  if (root.FFF_UI && typeof FFF_UI.ev === 'function') { var uevJ = FFF_UI.ev; FFF_UI.ev = function (k) { var r = uevJ.apply(this, arguments);
+      try { if (k === 'world:s2p6:bond:help') fixFate(); } catch (e) {} return r; }; }
+  function bond(done) { if (typeof bondAsk !== 'function') { done(); return; }
+    bondAsk('c2_jin_after', function (rows) { var ans = 'balanced'; try { ans = ((STORY.bond(SAVE) || {}).picks || {}).c2_jin_after || 'balanced'; } catch (x) {}
+      var e = E(); e.jinFate = ans === 'fierce' ? 'wipe' : ans === 'strategic' ? 'deed' : 'floor'; if (ans === 'strategic') e.jinBook = 1; sv(); evj('bond:' + ans + ':' + e.jinFate);
+      talk(rows && rows.length ? rows : [['aoi', 'Done. Walk.']], done); }); }
+  JB.bond = bond;
+
+  /* ================= 11. Nails debrief 3: the medallion into slot 3 of the black box; next = the last slot ================= */
+  var D3 = [['', '<p class="dim">Nails holds out his hand. Ryo puts Jin\u2019s medallion in it. The amber glow sits on his palm, warm as a coal.</p>'],
+    ['mb2_arcade', 'The kid with the high score. Clean work.'],
+    ['', '<p class="dim">He carries it through the curtain. The palm-sized black box. A third key. The amber settles in beside the purple and the teal.</p>'],
+    ['mb2_arcade', 'Three in the box. {slow}Every corner pays.{/slow}'],
+    ['', '<p class="dim">His hand goes to his jacket, over his chest, without him thinking about it. The fourth slot stays empty.</p>'],
+    ['ryo', 'You said you\u2019d make it worth it.'],
+    ['', '<p class="dim">An envelope slides across the toll counter. He looks at the door while he does it. Then at the door again.</p>'],
+    ['mb2_arcade', 'That\u2019s the job. Done. Spend it somewhere loud.'], ['ryo', 'That\u2019s it?'], ['mb2_arcade', 'You want tricks, ask Genji.']];
+  var D3R = { fierce: [['ryo', 'Club Kitsune\u2019s still Tetsu\u2019s. That\u2019s the last of Jin\u2019s strip.'], ['mb2_arcade', 'Tetsu\u2019s club. The coats like Tetsu. I\u2019m not spending Punks on the coats\u2019 pet. Not my problem.']],
+    strategic: [['ryo', 'The fourth slot. Whose is it?'], ['mb2_arcade', 'Nobody\u2019s. It stays empty.'], ['', '<p class="dim">His hand is on his chest again.</p>']],
+    balanced: [['ryo', 'The people on Jin\u2019s floor are still reaching for coins.'], ['mb2_arcade', 'They\u2019ll reach for mine now. Same coins.']] };
+  var D3E = [['mb2_arcade', 'Now get out of my booth. I\u2019ve got counting to do.']];
+  var A3 = [['ryo', '{quiet}He touched his chest again.{/quiet}'], ['aoi', 'Purple, teal, amber. And one empty slot he won\u2019t name.'], ['ryo', 'It isn\u2019t empty. He\u2019s wearing it.'], ['aoi', 'Then that\u2019s the last one. Smile. Walk.']];
+  JB.D3 = D3; JB.A3 = A3;
+  function d3Wire() { var TK = root.FFF_TKQ; if (!TK || !TK.NB) return false; var NB = TK.NB, NS = root.FFF_NS; try { NB.d3 = D3.slice(); NB.d3R = D3R; NB.d3E = D3E.slice(); NB.a3 = A3.slice();
+      if (NS && NS.NEXT && !NS.NEXT.arcade) NS.NEXT.arcade = { boss: 'Nails', place: 'his booth', crew: 'Punks', banner: 'The last slot.', E: D3E.slice() };
+      var e0 = E(); if (NS && e0.nsShrine && e0.nsShrine.game) NS.NEXT_TARGET = 'arcade'; JB.d3Wired = 1; evj('debrief3:wired' + (NS ? ':ns' : '')); return true; } catch (e) { evj('err:d3:' + (e && e.message)); return false; } }
+  JB.d3Wire = d3Wire; d3Wire(); later(0, d3Wire);
+  if (root.FFF_UI && typeof FFF_UI.ev === 'function') { var uev3 = FFF_UI.ev; FFF_UI.ev = function (k) { var r = uev3.apply(this, arguments);
+      try { if (k === 'world:tk:briefed:d3' && nailsRun()) { var e = E(); e.nsShrine = e.nsShrine || {}; e.nsShrine.game = 1; sv(); var NS = root.FFF_NS;
+          if (NS) { NS.NEXT_TARGET = 'arcade'; if (typeof NS.shrineSync === 'function') NS.shrineSync(); } evj('shrine:placed:game:' + (NS ? NS.NEXT_TARGET : 'nons')); } } catch (e2) { evj('err:d3done:' + (e2 && e2.message)); }
+      return r; }; }
+  /* the journal toast on the Nails run says medallion */
+  if (typeof toast === 'function') { var to0 = toast; toast = function (t) { try { if (typeof t === 'string' && /Jin/.test(t)) t = t.replace(/\bseal\b/g, 'medallion'); } catch (e) {} return to0.call(this, t); }; }
+
+  /* ================= 12. every other route (the landmark Game Center): the same Jin. No wisp-and-regret, no "just this once", amber medallion ================= */
+  (function () { try {
+    if (typeof C2SC === 'object') { C2SC.lm_game = [['mb2_game', 'New challengers. I\u2019ve got the top score on every cabinet here.', { mood: 'calm' }], ['aoi', 'That kid at the claw machine is crying.', { mood: 'neutral' }], ['mb2_game', 'He lost. Losers pay. House rules.', { mood: 'calm' }], ['ryo', 'Let him go home.', { mood: 'neutral' }], ['mb2_game', 'Nobody\u2019s holding him. Insert coin.', { mood: 'calm' }]];
+      C2SC.again = C2SC.again || {}; C2SC.again.game = 'Continue? Everybody does. That\u2019s the machine.'; }
+    if (typeof BOND_TXT === 'object') BOND_TXT.c2lm_game = { fierce: [['ryo', '{shout}Go home, kid.{/shout} Now.', { hype: 1, mood: 'rage' }], ['mb2_game', 'He can go any time he likes. He just can\u2019t stop.', { mood: 'calm' }]],
+      strategic: [['aoi', '{brisk}His left hand twitches before every combo.{/brisk}', { mood: 'neutral' }], ['mb2_game', 'Reading me? Read this: I wrote your odds.', { mood: 'calm' }]],
+      balanced: [['ryo', 'One game. I win, you let them all go.', { mood: 'neutral' }], ['mb2_game', '{shout}Ha!{/shout} Nobody leaves my floor. Real fight, though.', { mood: 'calm' }]] };
+  } catch (e) { evj('err:oldjin:' + (e && e.message)); } })();
+  function patchDsp() { try { var D = root.FFF_DSP, Bg = D && D.B && D.B.game; if (!Bg || Bg._jb) return false; Bg._jb = 1;
+    { Bg.w = ['', '<p class="dim">A thin amber wisp tears out of Jin and breaks against the neon. He drops to the carpet.</p>'];
+      Bg.reg = [['mb2_game', 'Doesn\u2019t matter\u2026 my floor keeps paying with or without me.']];
+      Bg.mem = [['mb2_game', 'He offered me a win streak that never ends. I asked for something better.'], ['mb2_game', '{slow}Everybody else\u2019s losing streak.{/slow}']]; evj('dsp:game'); } return true; } catch (e) { evj('err:dsp:' + (e && e.message)); return false; } }
+  if (!patchDsp()) later(0, patchDsp);
+  function landMedal() { var se = W.c2n && W.c2n.seal; if (!se || !se.classList || se.classList.contains('jbamb') || room() !== 'game') return; MEDL = 1; css(); se.classList.add('jbamb'); se.classList.add('gbmed');
+    var cv = document.createElement('canvas'); cv.width = 128; cv.height = 128; cv.className = 'jbmedc'; var NSx = root.FFF_NS; if (NSx && NSx.paintMedal) NSx.paintMedal(cv.getContext('2d'), 64, 64, 4, JIN_RGB.join(','), 7); se.appendChild(cv); evj('medal:land'); }
+  JB.landMedal = landMedal;
+
+  evj('ready');
+  } catch (e) { try { root.__JB_ERR = (e && e.stack) || String(e); ev('world:jb:err:init:' + (e && e.message)); } catch (e1) {} }
+})();
+/* JB_END */
 /* GB_BEGIN */
 /* FFF_GB (godabath, goda-arc): Kitsune-no-Yu "Steam Hours" on Nails' route (design /workspace/goda-plan/GODA_BASE_REDESIGN_DRAFT.md + Erik decisions).
  * Rides the existing bath (FFF_NQ's three maps: bath side c2_sento, staff side sentoU, upstairs sentoK) and FFF_HPC's posted men (cones, turns, Alley Cat
@@ -86015,7 +86411,7 @@ try { glintReg('gkbar', function () { if (typeof gymRoom !== 'function' || gymRo
     return cv; }
   /* ---- the medallions: Gouki's medallion (Ch1: the gray coat's token, a small black disc warm as a coal, ringed with carved marks, one cut backwards, a faint glow)
    * one size for all four = Gouki's in-game disc (the .c2seal ring: 44px glow around a 28px body); each boss only changes the tint of the glow ---- */
-  var MED_D = 14, GLOW = { depot: [160, 110, 255], sento: [90, 200, 210], game: [235, 100, 190], arcade: [235, 70, 70] };
+  var MED_D = 14, GLOW = { depot: [160, 110, 255], sento: [90, 200, 210], game: [255, 176, 64] /* jin-arc: amber */, arcade: [235, 70, 70] };
   /* goda-arc merge (Erik Dec 6): smooth black coal disc, rings and marks carved INTO the face (no rim teeth), one mark backwards, a clearly visible soft glow in the boss tint */
   function paintMedal(g, cx, cy, s, rgb, back) { var r = MED_D / 2 * s, lw = function (v) { return Math.max(0.5, v * s); }, i;
     /* a soft glow in the boss tint you can actually see: wide, smooth, brightest just outside the edge */
