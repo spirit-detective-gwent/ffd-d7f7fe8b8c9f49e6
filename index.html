@@ -19365,7 +19365,8 @@ function xpFoe3(L, pl, g, mult) { var d = pl - L, b = XP3.BASE[Math.max(5, Math.
 function c2xpKeys(c, nf) { var K = (c.dgks && c.dgks.length ? c.dgks.slice() : []); for (var i = K.length; i < nf; i++) K.push((c.dgk || 'c2') + '#' + i); return K; }
 function c2xpRep(c, K) { if (c.c2rep) return true; var S = c2xpS(), all = [c.dgk || ''].concat(K);
   if (all.some(function (k) { return /^(cx_|grf_)/.test(String(k)); })) return true;
-  if (typeof c2v2Kind === 'function' && c.dgk && c2v2Kind(String(c.dgk).replace(/_\d+$/, ''))) return true; /* town crews = Ch1's outdoor roamers */
+  if (c.c2out) return true; try { if (typeof c2Room === 'function' && c2Room() === 'town') return true; } catch (eT) {} /* outdoor (town / street) fights = Ch1's outdoor roamers: repeats in Grinder */
+  if (typeof c2v2Kind === 'function' && c.dgk && c2v2Kind(String(c.dgk).replace(/_\d+$/, ''))) return true;
   return K.some(function (k) { return S.k[k]; }); }
 function xpWin2(st, res) { var c = st.ctx || {}, gr = xpGrind(), pl = playerLv(), gk = st.grade && st.grade.k, g = XP2.GM[gk] != null ? XP2.GM[gk] : 0.75, half = gr ? XP3.G_HALF : 1,
     nf = (st.foes || []).length || 1, n = 0, kind = 'roam', rep = false, L = [], a = c2ArcLv(c), S = c2xpS(), B = STORY.bond(SAVE), lt = c2LtOf(c), bo = st.mini && XP3.BOSS[st.mini];
@@ -69442,18 +69443,21 @@ IZ_B.ok = true; }
     if (!xp2Ch2() || (c2S().e || {}).ch2done || !B.path || (B.picks || {}).c2_kagero || typeof bondAsk !== 'function' || !BOND_Q.c2_kagero) return go();
     W.dlg = true; ev('world:xp3:kagero:ask'); try { bondAsk('c2_kagero', function (L2) { if (L2 && L2.length) scene(null, L2, go); else go(); }); } catch (eK) { ev('world:xp3:kagero:err:' + (eK && eK.message)); go(); } }; }
   /* chain XP: each faction step pays XP3.CHAIN on completion (reason sqh: Grinder halves it) */
-  if (typeof c2FacComplete === 'function') { var fc0 = c2FacComplete; c2FacComplete = function (id) { var s0 = (c2Sq(id) || {}).st, r = fc0.apply(this, arguments);
+  if (typeof c2FacComplete === 'function') { XP3.fc0 = c2FacComplete; c2FacComplete = function (id) { var s0 = (c2Sq(id) || {}).st, r = XP3.fc0.apply(this, arguments); /* XP3.fc0: the wrapped completion (tests can stand in for it) */
     try { if (xp2Ch2() && s0 !== 9 && (c2Sq(id) || {}).st === 9 && STORY.bondGain && STORY.bond(SAVE).path) { var g = STORY.bondGain(SAVE, XP3.CHAIN, 'sqh'); save(); ev('world:xp3:chain:' + id + ':' + (g ? g.n : 0)); if (g && typeof toast === 'function') toast('+' + g.n + ' XP' + (g.up ? ' \u00b7 Lv up!' : '')); } } catch (eC) {}
     return r; }; }
   /* held-street callers: once a gang stands down, its street patrol is replaced by a caller pair (generic: no stealth rules, any route) that
    * respawns like a street crew (3 min, 2 min Grinder) and pays as a repeat. XP3.CALLER = the caller ids. */
   XP3.CALLER = ['c2_punk', 'c2_punk'];
-  if (typeof c2Crews === 'function' && typeof C2CREW !== 'undefined') { var cr0 = c2Crews; c2Crews = function () {
-    try { if (xp2Ch2()) C2CREW.slice().forEach(function (c) { if (!c || c.c2caller || typeof c2v2Kind !== 'function' || c2v2Kind(c.k) !== 'street' || !c.route) return; var fac = typeof g38tFacOf === 'function' ? g38tFacOf(c.ids[0]) : null;
-      if (!fac || !c2v2Down(fac)) return; var k = 'cx_' + c.k; if (C2CREW.some(function (o) { return o.k === k; })) return;
-      var cx = { k: k, ids: XP3.CALLER.slice(0, 2), route: c.route, at: c.route[0].slice(), tr: c.tr, z: c.z, n: 'the held-street callers', c2caller: 1 };
-      Object.keys(c).forEach(function (p) { if (cx[p] == null && p !== 'ids' && p !== 'k' && p !== 'crew') cx[p] = c[p]; }); C2CREW.push(cx); C2V2.KIND[k] = 'street'; ev('world:xp3:caller:' + k); }); } catch (eX) { ev('world:xp3:caller:err:' + (eX && eX.message)); }
-    return cr0.apply(this, arguments); }; }
+  /* one walk loop per gang's home street (the v2 street-patrol loops, open road): a held street gets its callers here. Any gang, no stealth rules. */
+  XP3.CALL_AT = { bat: { route: [[260, 1720], [1100, 1720], [1100, 1880], [260, 1880]], tr: 40, z: 'Chuo-dori (west)' }, arc: { route: [[1765, 2810], [1840, 2810], [1840, 2950], [1765, 2950]], tr: 30, z: 'West side street (south)' },
+    dep: { route: [[3540, 3060], [3680, 3060], [3680, 3240], [3540, 3240]], tr: 30, z: 'East side street (garage)' }, neo: { route: [[4250, 1720], [4800, 1720], [4800, 1880], [4250, 1880]], tr: 40, z: 'Chuo-dori (Joyride end)' } };
+  function c2xpCallers() { var add = []; if (!xp2Ch2() || typeof C2CREW === 'undefined' || typeof c2v2Down !== 'function') return add;
+    Object.keys(XP3.CALL_AT).forEach(function (fac) { var A = XP3.CALL_AT[fac], k = 'cx_' + fac; if (!c2v2Down(fac) || C2CREW.some(function (o) { return o.k === k; })) return;
+      var cx = { k: k, ids: XP3.CALLER.slice(0, 2), route: A.route.map(function (p) { return p.slice(); }), at: A.route[0].slice(), tr: A.tr, z: A.z, n: 'the held-street callers', c2caller: 1, c2held: fac };
+      C2CREW.push(cx); C2V2.KIND[k] = 'street'; add.push(k); ev('world:xp3:caller:' + k); }); return add; }
+  root.FFF_C2XP.callers = c2xpCallers;
+  if (typeof c2Crews === 'function') { var cr0 = c2Crews; c2Crews = function () { try { c2xpCallers(); } catch (eX) { ev('world:xp3:caller:err:' + (eX && eX.message)); } return cr0.apply(this, arguments); }; }
   /* garrison refill trigger: back in the town from a Ch2 base whose arc boss has fallen -> its won men come back next visit */
   if (typeof c2Pop === 'function') { var cp0 = c2Pop; c2Pop = function () { try { if (xp2Ch2()) { var k = c2Room(), I = W.inside; if (k === 'town' && W.c2xpBase) { c2xpRefill(W.c2xpBase); W.c2xpBase = null; } else if (I && k && k !== 'town') W.c2xpBase = String(I.id).split(/[_:]/)[0]; } } catch (eR) {} return cp0.apply(this, arguments); }; }
 })(window);

@@ -1,0 +1,530 @@
+{
+ "milestones": {
+  "completionist|A": {
+   "open": 5.282,
+   "masa": 6.683,
+   "goda": 7.705,
+   "jin": 8.428,
+   "tetsu": 8.79,
+   "nails": 9.291,
+   "tower": 9.616,
+   "arcs": {},
+   "roof": 9.616,
+   "roof_px": 5062,
+   "kagero_won": 9.674,
+   "end": 10.035,
+   "end_px": 5812,
+   "src": {
+    "pick": 2640,
+    "boss": 395,
+    "sq": 936,
+    "fight": 899,
+    "scene": 150
+   }
+  },
+  "completionist|S": {
+   "open": 5.366,
+   "masa": 6.843,
+   "goda": 7.864,
+   "jin": 8.575,
+   "tetsu": 8.956,
+   "nails": 9.43,
+   "tower": 9.781,
+   "arcs": {},
+   "roof": 9.781,
+   "roof_px": 5348,
+   "kagero_won": 9.839,
+   "end": 10.153,
+   "end_px": 6098,
+   "src": {
+    "pick": 2640,
+    "boss": 395,
+    "sq": 943,
+    "fight": 1178,
+    "scene": 150
+   }
+  },
+  "completionist|B": {
+   "open": 5.202,
+   "masa": 6.537,
+   "goda": 7.537,
+   "jin": 8.263,
+   "tetsu": 8.605,
+   "nails": 9.139,
+   "tower": 9.438,
+   "arcs": {},
+   "roof": 9.438,
+   "roof_px": 4753,
+   "kagero_won": 9.495,
+   "end": 9.871,
+   "end_px": 5503,
+   "src": {
+    "pick": 2640,
+    "boss": 395,
+    "sq": 918,
+    "fight": 608,
+    "scene": 150
+   }
+  },
+  "main_path|A": {
+   "open": 5.248,
+   "masa": 6.285,
+   "goda": 7.107,
+   "jin": 7.729,
+   "tetsu": 8.147,
+   "nails": 8.544,
+   "tower": 8.986,
+   "arcs": {},
+   "roof": 8.986,
+   "roof_px": 3978,
+   "kagero_won": 9.048,
+   "end": 9.423,
+   "end_px": 4728,
+   "src": {
+    "pick": 2640,
+    "boss": 395,
+    "sq": 0,
+    "fight": 901,
+    "scene": 0
+   }
+  },
+  "main_path|S": {
+   "open": 5.333,
+   "masa": 6.439,
+   "goda": 7.273,
+   "jin": 7.946,
+   "tetsu": 8.319,
+   "nails": 8.741,
+   "tower": 9.158,
+   "arcs": {},
+   "roof": 9.158,
+   "roof_px": 4269,
+   "kagero_won": 9.216,
+   "end": 9.591,
+   "end_px": 5019,
+   "src": {
+    "pick": 2640,
+    "boss": 395,
+    "sq": 0,
+    "fight": 1192,
+    "scene": 0
+   }
+  },
+  "main_path|B": {
+   "open": 5.169,
+   "masa": 6.144,
+   "goda": 6.926,
+   "jin": 7.508,
+   "tetsu": 7.96,
+   "nails": 8.346,
+   "tower": 8.75,
+   "arcs": {},
+   "roof": 8.75,
+   "roof_px": 3686,
+   "kagero_won": 8.831,
+   "end": 9.255,
+   "end_px": 4436,
+   "src": {
+    "pick": 2640,
+    "boss": 395,
+    "sq": 0,
+    "fight": 609,
+    "scene": 0
+   }
+  },
+  "halfway|A": {
+   "open": 5.248,
+   "masa": 6.032,
+   "goda": 6.628,
+   "jin": 7.169,
+   "tetsu": 7.465,
+   "nails": 7.828,
+   "tower": 8.182,
+   "arcs": {},
+   "roof": 8.182,
+   "roof_px": 2983,
+   "kagero_won": 8.263,
+   "end": 8.525,
+   "end_px": 3408,
+   "src": {
+    "pick": 1320,
+    "boss": 395,
+    "sq": 0,
+    "fight": 901,
+    "scene": 0
+   }
+  },
+  "halfway|S": {
+   "open": 5.333,
+   "masa": 6.185,
+   "goda": 6.859,
+   "jin": 7.386,
+   "tetsu": 7.706,
+   "nails": 8.074,
+   "tower": 8.417,
+   "arcs": {},
+   "roof": 8.417,
+   "roof_px": 3274,
+   "kagero_won": 8.498,
+   "end": 8.761,
+   "end_px": 3699,
+   "src": {
+    "pick": 1320,
+    "boss": 395,
+    "sq": 0,
+    "fight": 1192,
+    "scene": 0
+   }
+  },
+  "halfway|B": {
+   "open": 5.169,
+   "masa": 5.847,
+   "goda": 6.403,
+   "jin": 6.927,
+   "tetsu": 7.219,
+   "nails": 7.551,
+   "tower": 7.924,
+   "arcs": {},
+   "roof": 7.924,
+   "roof_px": 2691,
+   "kagero_won": 8.027,
+   "end": 8.289,
+   "end_px": 3116,
+   "src": {
+    "pick": 1320,
+    "boss": 395,
+    "sq": 0,
+    "fight": 609,
+    "scene": 0
+   }
+  },
+  "grinder_first|A": {
+   "open": 5.554,
+   "masa": 6.428,
+   "goda": 7.117,
+   "jin": 7.595,
+   "tetsu": 7.872,
+   "nails": 8.144,
+   "tower": 8.423,
+   "arcs": {},
+   "roof": 8.423,
+   "roof_px": 3281,
+   "kagero_won": 8.463,
+   "end": 8.726,
+   "end_px": 3656,
+   "src": {
+    "pick": 1320,
+    "boss": 201,
+    "sq": 0,
+    "fight": 1343,
+    "scene": 0
+   }
+  },
+  "grinder_first|S": {
+   "open": 5.749,
+   "masa": 6.639,
+   "goda": 7.363,
+   "jin": 7.922,
+   "tetsu": 8.159,
+   "nails": 8.42,
+   "tower": 8.736,
+   "arcs": {},
+   "roof": 8.736,
+   "roof_px": 3669,
+   "kagero_won": 8.777,
+   "end": 9.028,
+   "end_px": 4044,
+   "src": {
+    "pick": 1320,
+    "boss": 201,
+    "sq": 0,
+    "fight": 1731,
+    "scene": 0
+   }
+  },
+  "grinder_first|B": {
+   "open": 5.386,
+   "masa": 6.174,
+   "goda": 6.765,
+   "jin": 7.226,
+   "tetsu": 7.479,
+   "nails": 7.776,
+   "tower": 8.081,
+   "arcs": {},
+   "roof": 8.081,
+   "roof_px": 2858,
+   "kagero_won": 8.121,
+   "end": 8.384,
+   "end_px": 3233,
+   "src": {
+    "pick": 1320,
+    "boss": 201,
+    "sq": 0,
+    "fight": 920,
+    "scene": 0
+   }
+  },
+  "grinder_full|A": {
+   "open": 5.572,
+   "masa": 6.637,
+   "goda": 7.425,
+   "jin": 8.035,
+   "tetsu": 8.245,
+   "nails": 8.596,
+   "tower": 8.88,
+   "arcs": {},
+   "roof": 8.88,
+   "roof_px": 3846,
+   "kagero_won": 8.92,
+   "end": 9.13,
+   "end_px": 4221,
+   "src": {
+    "pick": 1320,
+    "boss": 201,
+    "sq": 494,
+    "fight": 1337,
+    "scene": 77
+   }
+  },
+  "grinder_full|S": {
+   "open": 5.767,
+   "masa": 6.854,
+   "goda": 7.656,
+   "jin": 8.255,
+   "tetsu": 8.484,
+   "nails": 8.863,
+   "tower": 9.132,
+   "arcs": {},
+   "roof": 9.132,
+   "roof_px": 4223,
+   "kagero_won": 9.161,
+   "end": 9.348,
+   "end_px": 4598,
+   "src": {
+    "pick": 1320,
+    "boss": 201,
+    "sq": 503,
+    "fight": 1705,
+    "scene": 77
+   }
+  },
+  "grinder_full|B": {
+   "open": 5.404,
+   "masa": 6.379,
+   "goda": 7.139,
+   "jin": 7.674,
+   "tetsu": 7.941,
+   "nails": 8.281,
+   "tower": 8.528,
+   "arcs": {},
+   "roof": 8.528,
+   "roof_px": 3411,
+   "kagero_won": 8.568,
+   "end": 8.831,
+   "end_px": 3786,
+   "src": {
+    "pick": 1320,
+    "boss": 201,
+    "sq": 478,
+    "fight": 918,
+    "scene": 77
+   }
+  }
+ },
+ "checks": [
+  [
+   "completionist roof 9.62 vs 9.6",
+   true,
+   ""
+  ],
+  [
+   "completionist after Kagero 10.04 vs 10.0",
+   true,
+   ""
+  ],
+  [
+   "main_path roof 8.99 vs 8.94",
+   true,
+   ""
+  ],
+  [
+   "main_path after Kagero 9.42 vs 9.44",
+   true,
+   ""
+  ],
+  [
+   "halfway roof 8.18 vs 8.12",
+   true,
+   ""
+  ],
+  [
+   "halfway after Kagero 8.53 vs 8.57",
+   true,
+   ""
+  ],
+  [
+   "grinder_first roof 8.42 vs 8.31",
+   true,
+   ""
+  ],
+  [
+   "grinder_first after Kagero 8.73 vs 8.61",
+   true,
+   ""
+  ],
+  [
+   "grinder_full roof 8.88 vs 8.91",
+   true,
+   ""
+  ],
+  [
+   "grinder_full after Kagero 9.13 vs 9.16",
+   true,
+   ""
+  ],
+  [
+   "completionist reaches Lv 10 only with Kageros bond",
+   true,
+   "9.674 -> 10.035"
+  ],
+  [
+   "grinder farming climbs (0/4/8 groups per arc)",
+   true,
+   "{0: (8.423, 8.726), 4: (9.081, 9.297), 8: (9.492, 9.709)}"
+  ],
+  [
+   "arc levels 5/6/7/8/9/9/10",
+   true,
+   "{'masa': 5, 'goda': 6, 'jin': 7, 'nails': 9, 'tetsu': 8, 'tower': 9, 'kagero': 10, 'roll': 0.399, 'stable': True}"
+  ],
+  [
+   "grunt +1 roll ~40% and fixed per man",
+   true,
+   "0.399"
+  ],
+  [
+   "chain step pays 40 XP via c2FacComplete, once",
+   true,
+   "40"
+  ],
+  [
+   "Normal ceiling: 10 wins over 5035 pay 2",
+   true,
+   "2"
+  ],
+  [
+   "Grinder has no ceiling",
+   true,
+   ""
+  ],
+  [
+   "boss first win flat 25, rematch is a fight",
+   true,
+   ""
+  ],
+  [
+   "lieutenant pays 15 once",
+   true,
+   ""
+  ],
+  [
+   "Grinder repeat pays 2.25x a first clear",
+   true,
+   "[5, 11]"
+  ],
+  [
+   "garrison refill only after the arc boss",
+   true,
+   ""
+  ],
+  [
+   "held-street callers appear for a stood-down gang",
+   true,
+   "['cx_dep', 'c2_punk+c2_punk', 'street']"
+  ],
+  [
+   "Kageros bond asked by c2Final",
+   true,
+   "c2_kagero"
+  ],
+  [
+   "bond values",
+   true,
+   "[40, 300, 300, 310, 320, 320, 340, 650, 20]"
+  ],
+  [
+   "0 console errors",
+   true,
+   "[]"
+  ]
+ ],
+ "farm": {
+  "0": [
+   8.423,
+   8.726
+  ],
+  "4": [
+   9.081,
+   9.297
+  ],
+  "8": [
+   9.492,
+   9.709
+  ]
+ },
+ "arc_levels": {
+  "masa": 5,
+  "goda": 6,
+  "jin": 7,
+  "nails": 9,
+  "tetsu": 8,
+  "tower": 9,
+  "kagero": 10,
+  "roll": 0.399,
+  "stable": true
+ },
+ "hooks": {
+  "chain": 40,
+  "chainSt": 9,
+  "ceil": 2,
+  "ceilGrind": 16,
+  "boss": [
+   25,
+   "boss1",
+   4,
+   "boss"
+  ],
+  "lt": [
+   15,
+   7,
+   "boss"
+  ],
+  "grind": [
+   5,
+   11
+  ],
+  "refillBefore": 0,
+  "refill": 1,
+  "refillCleared": true,
+  "caller": [
+   "cx_dep",
+   "c2_punk+c2_punk",
+   "street"
+  ],
+  "callerOnce": true,
+  "kagero": "c2_kagero",
+  "pay": [
+   40,
+   300,
+   300,
+   310,
+   320,
+   320,
+   340,
+   650,
+   20
+  ]
+ },
+ "errors": [],
+ "ok": true
+}
