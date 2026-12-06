@@ -63932,8 +63932,9 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       if (pair && (sf[cKey(k, 1)] && !sl)) return;
       var s = postNpc(k, i, pair ? Math.round((p[0] + P[1][0]) / 2) : p[0], p[1], 'R'); s.mdPose = p[2]; s.mdHome = [s.x, s.y]; s.mdHop = p[3] ? [p[3], p[4]] : null; s.mdPair = pair; s.mdKeys = pair ? [key, cKey(k, 1)] : [key];
       s.mdFight = !sl; if (sl) s.mdCalm = 1; if (pair) s.mdLines = CALMP[k]; else s.mdLine = (CALMP[k] || [])[i]; CREW.push(s); lifeLoop(s); });
-    (OFF[k] || []).forEach(function (o, i) { var look = o[2] === 'P' ? 'D' : o[2]; var s = postNpc(k, 'o' + i, o[0], o[1], look); s.mdPose = o[3]; s.mdOff = sl ? o[5] : o[4]; s.mdPair = o[2] === 'P'; s.mdFight = 0; s.mdKeys = [];
-      if (s.mdPair) s.mdPoseSheet = 'D'; CREW.push(s); lifeLoop(s); });
+    var held = sl && S().e && S().e.run_fac === 'arc'; /* v6.5.79 (Erik): in Nails' hold nobody wears Masa's orange: the held men are in Nails' purple (the hand-painted mdc_R look) */
+    (OFF[k] || []).forEach(function (o, i) { var look = held ? 'R' : o[2] === 'P' ? 'D' : o[2]; var s = postNpc(k, 'o' + i, o[0], o[1], look); s.mdPose = o[3]; s.mdOff = sl ? o[5] : o[4]; s.mdPair = o[2] === 'P'; s.mdFight = 0; s.mdKeys = [];
+      if (s.mdPair) s.mdPoseSheet = held ? 'R' : 'D'; CREW.push(s); lifeLoop(s); });
     crewSpots(k); ev('world:mdep:crew:' + k + ':' + CREW.length); }
   M.crewPop = crewPop; M.crew = function () { return CREW; };
   /* nearest walkable spot to a wanted Talk position (the forklift driver sits on a blocked cell) */
@@ -85562,13 +85563,13 @@ try { glintReg('gkbar', function () { if (typeof gymRoom !== 'function' || gymRo
   /* the medallion scene runs on the existing takeSeal: it never asks the old pick (a 'taken' fate is preset), and its Ch2 "stand down" line is Nails' now */
   function presetFate() { try { if (nailsRun() && E().masaFate !== 'taken') { E().masaFate = 'taken'; sv(); } } catch (e) {} }
   if (typeof onFightEnd === 'function') { var ofe4 = onFightEnd; onFightEnd = function (win, c) { try { if (c && c.s2k === 's2_sh' && win && nailsRun()) presetFate(); } catch (e) {} return ofe4.apply(this, arguments); }; }
-  if (typeof scene === 'function') { var sc0 = scene; scene = function (who, lines) { var a = [].slice.call(arguments); try { if (nailsRun() && Array.isArray(lines)) a[1] = lines.map(function (l) { if (l && l[0] === 'ryo' && /stand down now\.$/.test(String(l[1] || '')) && inDep()) { evn('standdown:rewritten'); return ['ryo', 'Same men, same jackets. They answer to Nails now.']; } return l; }); } catch (e) {} return sc0.apply(this, a); }; }
+  if (typeof scene === 'function') { var sc0 = scene; scene = function (who, lines) { var a = [].slice.call(arguments); try { if (nailsRun() && Array.isArray(lines)) a[1] = lines.map(function (l) { if (l && l[0] === 'ryo' && /stand down now\.$/.test(String(l[1] || '')) && inDep()) { evn('standdown:rewritten'); return ['ryo', 'Same men. Nails\u2019 jackets now. They answer to him.']; } return l; }); } catch (e) {} return sc0.apply(this, a); }; }
 
   /* ---- nobody is freed: after the medallion the crew stay possessed and move into Nails' hold ---- */
-  var HELD = ['Nails says the dock stays quiet. So it stays quiet.', 'New boss. Same shift. I\u2019m on the clock.', 'I count the crates. Then I count them again.', 'Nobody leaves the yard without Nails\u2019 word.', 'The jacket stays on. Those are the orders.', 'Gate stays shut. Nails\u2019 orders.', 'I work. That\u2019s all there is to do.', 'Keep moving. The boss is watching.'];
+  var HELD = ['Nails says the dock stays quiet. So it stays quiet.', 'New boss. Same shift. I\u2019m on the clock.', 'I count the crates. Then I count them again.', 'Nobody leaves the yard without Nails\u2019 word.', 'Nails\u2019 jacket now. Those are the orders.', 'Gate stays shut. Nails\u2019 orders.', 'I work. That\u2019s all there is to do.', 'Keep moving. The boss is watching.'];
   function heldCrew() { try { var M = root.FFF_MDEP; if (!M || !M.crew || !on() || !sealed() || E().run_fac !== 'arc') return; var n = 0;
       (M.crew() || []).forEach(function (q, i) { if (!q || q.gone) return; var line = HELD[(i * 3 + (q.mdI | 0) + String(q.mdK || '').length) % HELD.length];
-        if (q.mdPair) { q.mdLines = [['c2_boso', 'Your deal.'], ['c2_boso', 'Nails\u2019 orders. We finish the hand.']]; if (Array.isArray(q.mdOff)) q.mdOff = [['c2_bosoD', 'Kettle\u2019s for the night shift.'], ['c2_boso', 'Nails\u2019 orders. Drink and sit.']]; }
+        if (q.mdPair) { q.mdLines = [['c2_boso', 'Your deal.'], ['c2_boso', 'Nails\u2019 orders. We finish the hand.']]; if (Array.isArray(q.mdOff)) q.mdOff = [['c2_boso', 'Kettle\u2019s for the night shift.'], ['c2_boso', 'Nails\u2019 orders. Drink and sit.']]; }
         else { q.mdLine = line; if (q.mdOff) q.mdOff = line; } q.nsHeld = 1; n++; }); if (n) evn('held:' + room() + ':' + n); } catch (e) { evn('err:held:' + (e && e.message)); } }
   NS.heldCrew = heldCrew;
 
@@ -85584,7 +85585,7 @@ try { glintReg('gkbar', function () { if (typeof gymRoom !== 'function' || gymRo
   var TKW = 0;
   function takeover() { try { var s = ST(); if (s.takeover || !nailsRun() || !sealed()) return; if (busy() || document.getElementById('nqsting') || W.c2busy) { if (TKW++ < 40) later(900, takeover); return; } s.takeover = 1; sv(); evn('takeover:start');
       W.cut = true; W.path = []; try { if (W.ryo) W.ryo.v = 0; stickEnd(); } catch (e) {}
-      var Lx = T3([['aoi', 'The medallion is off. Look at them. Nobody blinked.'], ['ryo', 'Same men. Different boss.'], ['aoi', 'Nails\u2019 hold. Every Rider in this yard answers to him now.']], [['aoi', 'The medallion is off. Look at the Riders. They haven\u2019t moved.'], ['aoi', 'It\u2019s not a break. It\u2019s a transfer. They\u2019re Nails\u2019 men now.'], ['ryo', 'Same jackets, new boss.']], [['aoi', 'Ryo. They\u2019re still standing there. They didn\u2019t wake up.'], ['ryo', 'No. They answer to Nails now.'], ['aoi', 'The whole yard does.']]);
+      var Lx = T3([['aoi', 'The medallion is off. Look at them. Nobody blinked.'], ['ryo', 'Same men. Different boss.'], ['aoi', 'Nails\u2019 hold. Every Rider in this yard answers to him now.']], [['aoi', 'The medallion is off. Look at the Riders. They haven\u2019t moved.'], ['aoi', 'It\u2019s not a break. It\u2019s a transfer. They\u2019re Nails\u2019 men now.'], ['ryo', 'Same men, new boss.']], [['aoi', 'Ryo. They\u2019re still standing there. They didn\u2019t wake up.'], ['ryo', 'No. They answer to Nails now.'], ['aoi', 'The whole yard does.']]);
       W.cut = false; talk(Lx, function () { try { if (root.FFF_TURFMAP) paintMasa(); } catch (e) { evn('err:turf:' + (e && e.message)); } later(300, function () { try { bondAsk('c2_masa_after', function (L2) { if (L2 && L2.length) talk(L2, endT); else endT(); }); } catch (e) { evn('err:bond:' + (e && e.message)); endT(); } }); }); } catch (e) { evn('err:takeover:' + (e && e.message)); } }
   function endT() { var s = ST(); s.takeoverDone = 1; sv(); heldCrew(); evn('takeover:done'); try { if (typeof FFF_NS.onTakeover === 'function') FFF_NS.onTakeover(); } catch (e) {} }
   NS.takeover = takeover;
@@ -85781,11 +85782,12 @@ try { glintReg('gkbar', function () { if (typeof gymRoom !== 'function' || gymRo
     dbreak: [{ id: 'ns_break_heal', r: [930, 470, 1070, 630], at: [1000, 690], face: 3, lab: 'Rest' }], dtun: [{ id: 'ns_tunnel', r: [720, 330, 880, 480], at: [800, 560], face: 3, lab: 'Hatch' }] };
   function spotsFor(k) { var D = INT[C2R[k]]; if (!D || !D.spots) return; var want = based() ? (BASE_SPOTS[k] || []) : [], ids = (BASE_SPOTS[k] || []).map(function (q) { return q.id; });
     var cur = D.spots.filter(function (q) { return ids.indexOf(q.id) < 0; }); D.spots = cur.concat(want); }
+  NS.SEATS = [[210, 730], [330, 730], [470, 730]]; /* break-room crate seats (feet): blocks there are the side table 150-350 x 470-560, the cot 150-410 x 820-940, the card table 590-870 x 670-790 */
   function bpRefresh() { bpClear(); var k = room(); if (BASE_SPOTS[k]) { spotsFor(k); try { if (typeof tagsBuild === 'function') tagsBuild(); } catch (e) {} } if (!based()) return; var hh = hires();
     if (k === 'dyard') { BP.p1 = mkNpc('c2_punk', 640, 660, D_, 'nsbase'); BP.p2 = mkNpc('c2_punk', 960, 700, L_, 'nsbase'); }
     if (k === 'dyard' && !ST().greeted) later(1500, punkGreet);
     if (k === 'dclock') BP.board = prop('nsBoard', 1250, 470, 300, 150, pBoard);
-    if (k === 'dbreak') { BP.kettle = prop('nsKettle', 1000, 640, 120, 120, pKettle); var sx0 = 700; HIRES.forEach(function (n, i) { if (hh[n] === 'saved') BP['h' + i] = sitNpc(hireId(n), sx0 + i * 150, 930, 0, 'nsbase'); }); /* seats x 700 / 850 / 1000, y 930: clear of the held Riders by the table (Hiro was hidden at x 600) */ }
+    if (k === 'dbreak') { BP.kettle = prop('nsKettle', 1000, 640, 120, 120, pKettle); HIRES.forEach(function (n, i) { var st = NS.SEATS[i] || NS.SEATS[0]; if (hh[n] === 'saved') BP['h' + i] = sitNpc(hireId(n), st[0], st[1], 0, 'nsbase'); }); /* v6.5.79: open floor between the side table and the cot, clear of the card table, the lockers and the held men (the old x 1000 seat sat on the lockers) */ }
     if (k === 'dtun') BP.hatch = prop('nsHatch', 800, 480, 140, 130, pHatch);
     if (k === 'nback') BP.hatch2 = prop('nsHatch2', 300, 900, 120, 110, pHatch);
     evn('base:pop:' + k); }
@@ -85814,8 +85816,14 @@ try { glintReg('gkbar', function () { if (typeof gymRoom !== 'function' || gymRo
 
   /* ---- d (3): Nails on screen for the debrief. He stands wherever the Nails module put him (FFF_TKQ nailsAt: W.c2n.boss); if Ryo is far
    * (a marker tap from the other end of the arcade, a test jump) he steps up beside him first and the camera follows ---- */
+  /* v6.5.79 (Erik): Ryo's debrief spot never lands on Flip (the tk module stands him at the booth, ~110 px left of Nails): the first spot clear of every
+     townsperson by 70 px, Aoi's spot (40 px left, 20 down) too */
+  function debriefSpot(b) { var C = [[-95, 120], [-10, 125], [30, 130], [-40, 150], [60, 110], [-150, 150]], others = (W.ints || []).filter(function (q) { return q && q.el && q.el.isConnected && q !== b && q.el.classList && q.el.classList.contains('c2npc'); });
+    for (var i = 0; i < C.length; i++) { var x = b.x + C[i][0], y = b.y + C[i][1]; if (others.every(function (q) { return Math.hypot(q.x - x, q.y - y) >= 70 && Math.hypot(q.x - (x - 40), q.y - (y + 20)) >= 60; })) return [x, y]; }
+    return [b.x + C[0][0], b.y + C[0][1]]; }
+  NS.debriefSpot = debriefSpot;
   if (typeof c2LmBoss === 'function') { var lb0 = c2LmBoss; c2LmBoss = function (k) { try { if (k === 'arcade' && nailsRun() && room() === 'arcade' && root.FFF_TKQ && FFF_TKQ.briefDue && FFF_TKQ.briefDue() >= 0 && !W.c2busy && !W.busy) {
-          var b = W.c2n && W.c2n.boss, r = W.ryo; if (b && r && Math.hypot(b.x - r.x, b.y - r.y) > 330) { var nx = b.x - 95, ny = b.y + 120; W.path = []; r.v = 0; try { stickEnd(); } catch (e) {} r.x = nx; r.y = ny; try { place(r, 0); } catch (e1) {}
+          var b = W.c2n && W.c2n.boss, r = W.ryo; if (b && r && Math.hypot(b.x - r.x, b.y - r.y) > 330) { var sp = debriefSpot(b), nx = sp[0], ny = sp[1]; W.path = []; r.v = 0; try { stickEnd(); } catch (e) {} r.x = nx; r.y = ny; try { place(r, 0); } catch (e1) {}
             try { if (W.aoi) { W.aoi.x = nx - 40; W.aoi.y = ny + 20; place(W.aoi, 0); } } catch (e2) {} try { camera(true); } catch (e3) {} evn('debrief:walk_to_nails'); } } } catch (e) { evn('err:nailswalk:' + (e && e.message)); }
       return lb0.apply(this, arguments); }; }
   evn('ready');

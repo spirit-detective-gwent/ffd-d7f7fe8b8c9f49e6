@@ -167,8 +167,9 @@
       if (pair && (sf[cKey(k, 1)] && !sl)) return;
       var s = postNpc(k, i, pair ? Math.round((p[0] + P[1][0]) / 2) : p[0], p[1], 'R'); s.mdPose = p[2]; s.mdHome = [s.x, s.y]; s.mdHop = p[3] ? [p[3], p[4]] : null; s.mdPair = pair; s.mdKeys = pair ? [key, cKey(k, 1)] : [key];
       s.mdFight = !sl; if (sl) s.mdCalm = 1; if (pair) s.mdLines = CALMP[k]; else s.mdLine = (CALMP[k] || [])[i]; CREW.push(s); lifeLoop(s); });
-    (OFF[k] || []).forEach(function (o, i) { var look = o[2] === 'P' ? 'D' : o[2]; var s = postNpc(k, 'o' + i, o[0], o[1], look); s.mdPose = o[3]; s.mdOff = sl ? o[5] : o[4]; s.mdPair = o[2] === 'P'; s.mdFight = 0; s.mdKeys = [];
-      if (s.mdPair) s.mdPoseSheet = 'D'; CREW.push(s); lifeLoop(s); });
+    var held = sl && S().e && S().e.run_fac === 'arc'; /* v6.5.79 (Erik): in Nails' hold nobody wears Masa's orange: the held men are in Nails' purple (the hand-painted mdc_R look) */
+    (OFF[k] || []).forEach(function (o, i) { var look = held ? 'R' : o[2] === 'P' ? 'D' : o[2]; var s = postNpc(k, 'o' + i, o[0], o[1], look); s.mdPose = o[3]; s.mdOff = sl ? o[5] : o[4]; s.mdPair = o[2] === 'P'; s.mdFight = 0; s.mdKeys = [];
+      if (s.mdPair) s.mdPoseSheet = held ? 'R' : 'D'; CREW.push(s); lifeLoop(s); });
     crewSpots(k); ev('world:mdep:crew:' + k + ':' + CREW.length); }
   M.crewPop = crewPop; M.crew = function () { return CREW; };
   /* nearest walkable spot to a wanted Talk position (the forklift driver sits on a blocked cell) */
