@@ -77171,7 +77171,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       paint: function (Tr) { return paintFrom(D, !!Tr); }, waveItems: function () { var a = ART && ART[D.art]; return ((a && a.wave) || []).slice(); }, btHook: btHookFor(D),
       bind: function (a) { ns.api = a; },
       pop: function () { css(); preload(D); if (tw.pop) tw.pop(); },
-      tick: function (dt) { if (tw.tick) tw.tick(dt); },
+      tick: function (dt) { if (tw.tick) tw.tick(dt); var a = ns.api; if (a) for (var i = 0; i < a.MEN.length; i++) { var f = a.MEN[i]; /* a cone never outlives its guard: sprite gone or down = cone gone */
+        if (f.cone && f.cone.isConnected && (!f.s || !f.s.el || !f.s.el.isConnected || S().f[f.key])) { f.cone.remove(); if (f.ring) try { f.ring.remove(); } catch (eR) {} evg('cone:drop:' + f.key); } } },
       leave: function () { chip(''); if (tw.leave) tw.leave(); },
       town: function () { if (D === JS.list[0]) flush(); if (active(D.id) && !ns._pre) { ns._pre = 1; preload(D); } },
       preFinale: null,

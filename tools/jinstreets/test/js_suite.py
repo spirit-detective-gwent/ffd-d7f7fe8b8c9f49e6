@@ -110,10 +110,11 @@ async def c_clean(pg, shots=True):
     cc = await J(pg, CONECHK); cc = cc if isinstance(cc, dict) else json.loads(cc); ok('clean:cones_only_with_guards_after_downs', not cc['bad'], cc)
     left = await J(pg, NS + ".MEN.map(function(f){return f.key})")
     if left:
-        await J(pg, "(function(l){l.forEach(function(k){c2S().f[k]=1;var M=" + NS + ".MEN,i=M.findIndex(function(m){return m.key===k});if(i>=0){try{M[i].s.el.remove()}catch(e){}M.splice(i,1)}});" + NS + ".finaleWhenFree();return 1})(%s)" % json.dumps(left))
+        await J(pg, "(function(l){l.forEach(function(k){c2S().f[k]=1;var M=" + NS + ".MEN,i=M.findIndex(function(m){return m.key===k});if(i>=0){try{M[i].s.el.remove();M[i].cone.remove();M[i].ring.remove()}catch(e){}M.splice(i,1)}});" + NS + ".finaleWhenFree();return 1})(%s)" % json.dumps(left))
     ok('clean:unseen', await J(pg, NS + ".unseen()") or not await J(pg, "!!(c2S().e.js_%s||{}).seen" % SID), await J(pg, "JSON.stringify(c2S().e.js_%s)" % SID))
     ok('clean:finale', await wait_ev(pg, r'ws:finale', 9000))
     ok('clean:banner', await wait_ev(pg, r'ws:banner', 9000)); await pg.wait_for_timeout(900)
+    ok('clean:no_orphan_cones_in_wave', await J(pg, "[].slice.call(document.querySelectorAll('.wscone')).every(function(c){var f=" + NS + ".api.MEN.filter(function(q){return q.cone===c})[0];return f&&f.s.el&&f.s.el.isConnected&&!c2S().f[f.key]})"), await J(pg, "document.querySelectorAll('.wscone').length"))
     if shots: await shot(pg, 'takeover_wave')
     mp = await wait_ev(pg, r'tm:mapopen:' + SID, 14000); ok('clean:map_paint', mp)
     if mp and shots: await pg.wait_for_timeout(1500); await shot(pg, 'map_paint')
