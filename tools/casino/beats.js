@@ -141,3 +141,80 @@
   CA.NAILS.push(function () { return st().s === 'pitch' && pitch(); });
   /* repair: older saves past debrief 3 with no route state yet */
   CA.FRAME.push(function () { if (!nailsRun() || !d3Done() || E().seal_arcade) return; var s = st(); if (!s.s) nightOpen(); else if (s.s === 'talk' && !busy() && !W.dlg) { if (!CA._wa) { CA._wa = 1; later(800, function () { CA._wa = 0; if (st().s === 'talk') whenFree(backsUs); }); } } });
+
+  /* ================= S3: Club Kitsune - the floor stays the peaceful casino; the back-door guard and the service corridor ================= */
+  var CAS = { done: function () { return !!E().ckSlip || q9(QC); } };
+  CA.CAS = CAS;
+  function casLive() { return live() && st().s === 'open' && qOn(QC); }
+  CA.casLive = casLive;
+  function backed() { var s = st(); return s.back === 'yes' && !s.betray; } /* Nails' backing counts only while Ryo still works for him */
+  CA.backed = backed;
+  /* s2p6's duplicate back office (town door j6_e_ckoff) is shut on this route: the club's own ckback is the office */
+  try { if (P6 && P6.OPEN) { var ckO = P6.OPEN.ckoff; P6.OPEN.ckoff = function () { if (nailsRun()) return false; return ckO ? ckO.apply(this, arguments) : true; }; } } catch (eO) {}
+  CA.ACT.j6_e_ckoff = function () { if (busy()) return true; talk([['', '<p class="dim">A steel staff door, bolted from inside. No handle this side.</p>'], ['aoi', 'The way in is through the club.']]); return true; };
+  var G = CA.GUARD = { key: 'ca_g_0', id: 'c2_suit', x: 450, y: 360, fa: D_, pose: 'smoke' };
+  var CPOSTS = CA.CPOSTS = [G, { key: 'ca_g_1', id: 'c2_suit', x: 700, y: 620, fa: L_, pose: 'phone' }];
+  function inCor() { return room() === 'cadoor'; }
+  function corWire() { if (!HPC) return; var want = casLive() && inCor() && !st().waved; if (want) { HPC.WING.cadoor = 1; HPC.P.cadoor = CPOSTS; if (HPC.ROT) HPC.ROT.rooms.cadoor = 1; } else if (HPC.P.cadoor === CPOSTS) { delete HPC.WING.cadoor; delete HPC.P.cadoor; if (HPC.ROT) delete HPC.ROT.rooms.cadoor; } }
+  if (typeof c2Pop === 'function') { var popD = c2Pop; c2Pop = function () { try { corWire(); } catch (e) {} return popD.apply(this, arguments); }; }
+  /* the floor's staff door: on this quest the back-door guard stands there */
+  var ckStaff0 = typeof ckStaff === 'function' ? ckStaff : null;
+  if (ckStaff0) { ckStaff = function () { try { if (casLive()) { staffDoor(); return; } if (live() && st().s !== 'open' && nailsRun()) { talk([['bouncer', 'Staff only, sir. Restrooms are by the coat check.']]); return; } } catch (e) { evc('err:staff:' + (e && e.message)); } return ckStaff0.apply(this, arguments); }; }
+  try { if (typeof tagsBuild === 'function' && room() === 'club') tagsBuild(); } catch (eT) {}
+  var GTALK = CA.GTALK = [[['I\u2019m here for Tetsu. He sent for me', 0, [['c2_suit', 'Tetsu doesn\u2019t send for schoolkids.']]], ['Floor manager\u2019s short on the count. Cage sent me back with the slip', 1, [['', '<p class="dim">He looks at the cage. The cashier is busy. He looks back.</p>']]]],
+    [['You can search me. I\u2019m not carrying', 0, [['c2_suit', 'Nobody gets searched back here. Nobody gets back here.']]], ['Fine. I\u2019ll tell the cage you held up Tetsu\u2019s count', 1, [['c2_suit', '\u2026Two minutes. Count, then out.']]]]];
+  function staffDoor() { var s = st(); if (busy()) return; if (s.cor === 'in') { enterCor(); return; } evc('cas:door');
+    if (!q9(QC) && (S().q[QC] | 0) < 1 && !s.gIn) { s.gIn = 1; sv(); }
+    var L0 = [['c2_suit', 'Staff only. The guests don\u2019t see this.']];
+    var opts = [];
+    if (backed()) opts.push(['Nails sent us. Ask Flip', function () { talk([['c2_suit', '\u2026Nails.'], ['', '<p class="dim">He talks into his sleeve. Somebody answers. He steps aside without looking at them.</p>'], ['c2_suit', 'I never saw you.']], function () { pass('nails'); }); }, 'nails']);
+    if (!s.talkNo) opts.push(['Talk your way in', function () { gtalk(); }, 'talk']);
+    opts.push(['Find another way in', function () { talk([['aoi', '{quiet}The kitchen side. There\u2019s a service corridor behind the bar. He walks it between drinks runs.{/quiet}']], sneak); }, 'sneak']);
+    talk(L0, function () { choose('ryo', 'The back-door guard.', opts); }); }
+  CA.staffDoor = staffDoor;
+  function gtalk() { var s = st(), good = 0; evc('cas:talk');
+    (function step(i) { if (i >= GTALK.length) { if (good >= 2) { evc('cas:talk:won'); pass('talk'); } else { s.talkNo = 1; sv(); evc('cas:talk:lost'); talk([['c2_suit', 'Walk. Don\u2019t come back to this door.'], ['aoi', '{quiet}Then we find another way.{/quiet}']]); } return; }
+      var P = GTALK[i]; choose('ryo', i ? 'He\u2019s not moving yet.' : 'Get him to open the door.', (i % 2 ? P : [P[1], P[0]]).map(function (x) { return [x[0], function () { if (x[1]) good++; talk(x[2], function () { step(i + 1); }); }, x[1] ? 'good' : 'bad']; })); })(0); }
+  function pass(how) { var s = st(); s.cor = 'past'; s.how = how; s.waved = 1; sv(); qStep(QC, 1); evc('cas:pass:' + how); try { ckSt().f.ck1 = 1; save(); } catch (e) {} intoBack(); }
+  CA.pass = pass;
+  function intoBack() { try { if (typeof ckBackEnter === 'function') ckBackEnter(); else c2Go('ckback'); } catch (e) { evc('err:back:' + (e && e.message)); } }
+  CA.intoBack = intoBack;
+  function sneak() { var s = st(); s.cor = 'in'; s.waved = 0; sv(); evc('cas:sneak'); enterCor(); }
+  function enterCor() { try { P6.enterRoom('cadoor', [450, 980, 3]); } catch (e) { evc('err:cor:' + (e && e.message)); } }
+  CA.enterCor = enterCor;
+  CA.ACT.ca_bk_door = function () { if (busy()) return true; var s = st(); if (!casLive()) return true; s.cor = 'past'; sv(); qStep(QC, 1); evc('cas:corridor:through:' + (s.alert ? 'alert' : 'clean'));
+    try { ckSt().f.ck1 = 1; save(); } catch (e) {} if (!s.alert) toast('Through. Nobody saw a thing.'); intoBack(); return true; };
+  /* spotted in the corridor: a small fight (the man who saw you + one more on round 2 = 2, never more than 3) and the back rooms go on alert */
+  function alertOn(why) { var s = st(); if (s.alert) return; s.alert = 1; sv(); evc('cas:alert:' + why); }
+  CA.alertOn = alertOn;
+  var fC = fight; fight = function (grp, boss, ctx) { try { if (ctx && ctx.hpcPost && /^ca_g_/.test(String(ctx.dgk || '')) && casLive()) { alertOn('spot:' + ctx.dgk); if (!ctx.joinIn && (grp || []).length < 3) ctx.joinIn = { id: 'c2_suit', round: 2, n: 1, nm: 'Club Suit', line: 'A Club Suit comes down the corridor at the noise.' }; evc('cas:fight:' + grp.length + '+1'); } } catch (e) { evc('err:fight:' + (e && e.message)); } return fC.apply(this, arguments); };
+  /* the two wall cameras: sweep on a clock; held in one for 0.6 s = the guard turns and comes (HPC.spot on him) */
+  var CCAMS = CA.CCAMS = [{ at: [110, 270], a0: 0.15, a1: 1.1, rng: 420, ang: 14, per: 6.5, off: 0 }, { at: [790, 270], a0: PI - 1.1, a1: PI - 0.15, rng: 420, ang: 14, per: 7.5, off: 2.6 }];
+  var CEL = [], cclk = 0, CHELD = [0, 0];
+  function ccss() { if (document.getElementById('cacss')) return; var s = document.createElement('style'); s.id = 'cacss'; s.textContent = [
+    '.cacam{position:absolute;width:20px;height:14px;margin:-7px 0 0 -10px;pointer-events:none;border-radius:3px;background:#2a2e36;box-shadow:inset 0 0 0 1.5px #0d0e12,0 2px 3px rgba(0,0,0,.6);z-index:2600}',
+    '.cacam>b{position:absolute;left:3px;top:3px;width:4px;height:4px;border-radius:50%;background:#ff3030;box-shadow:0 0 6px 2px rgba(255,48,48,.7)}',
+    '.cacone{position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 50%;z-index:95;clip-path:polygon(0 50%,100% 0,100% 100%);background:radial-gradient(farthest-side at 0 50%,rgba(170,220,255,.30),rgba(170,220,255,.06))}',
+    '.cacone.jsh{background:radial-gradient(farthest-side at 0 50%,rgba(255,80,80,.5),rgba(255,80,80,.1))}'].join(''); document.head.appendChild(s); }
+  function cAng(c, t) { return c.a0 + (c.a1 - c.a0) * (0.5 - 0.5 * Math.cos(2 * PI * (t + c.off) / c.per)); }
+  function aD(a, b) { var d = (a - b) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; return d; }
+  function cSees(c, t) { var r = W.ryo; if (!r) return false; var dx = r.x - c.at[0], dy = (r.y - 8) - c.at[1], d = Math.hypot(dx, dy); if (d > c.rng || d < 1) return false; if (Math.abs(aD(Math.atan2(dy, dx), cAng(c, t))) > c.ang * PI / 180) return false; return !(r.hide || W.hide || W.sit); }
+  CA.camSees = function (i, t) { return cSees(CCAMS[i], t == null ? cclk : t); }; CA.camClock = function (t) { if (t != null) cclk = t; return cclk; };
+  function camsClear() { CEL.forEach(function (o) { try { o.box.remove(); o.cone.remove(); } catch (e) {} }); CEL = []; }
+  function camsBuild() { var want = casLive() && inCor() && st().cor === 'in'; if (!want) { camsClear(); return; } if (CEL.length && CEL.every(function (o) { return o.box.isConnected; })) return; camsClear(); ccss(); var h0 = (typeof layer !== 'undefined' && layer) || document.getElementById('wimap'); if (!h0) return;
+    CEL = CCAMS.map(function (c) { var bx = document.createElement('div'); bx.className = 'cacam'; bx.innerHTML = '<b></b>'; bx.style.left = c.at[0] + 'px'; bx.style.top = c.at[1] + 'px'; var cone = document.createElement('div'); cone.className = 'cacone'; var h = 2 * c.rng * Math.tan(c.ang * PI / 180); cone.style.width = c.rng + 'px'; cone.style.height = h + 'px'; h0.appendChild(cone); h0.appendChild(bx); return { box: bx, cone: cone, h: h }; }); camsDraw(); }
+  function camsDraw() { CEL.forEach(function (o, i) { var c = CCAMS[i], an = cAng(c, cclk); o.cone.style.transform = 'translate3d(' + c.at[0] + 'px,' + (c.at[1] - o.h / 2).toFixed(1) + 'px,0) rotate(' + an.toFixed(3) + 'rad)'; o.box.style.transform = 'rotate(' + an.toFixed(2) + 'rad)'; }); }
+  CA.camsEl = function () { return CEL.length; };
+  function guardF() { return (W.dgF || []).filter(function (f) { return f && f.key === G.key && f.s && f.s.el && f.s.el.isConnected; })[0]; }
+  /* corridor fights use the club's painted backdrop (the club's service side), not the street */
+  later(0, function () { var B = root.FFF_C2BT; if (!B || !B.room || B.room.__ca) return; var o = B.room; B.room = function (story) { try { var r = typeof c2Room === 'function' ? c2Room() : ''; if (r === 'cadoor') return 'c2_club'; } catch (e) {} return o.apply(this, arguments); }; B.room.__ca = 1; });
+  CA.POP.push(function () { camsBuild(); if (inCor() && casLive() && st().cor === 'in' && !st().corIn) { st().corIn = 1; sv(); whenFree(function () { talk([['aoi', '{quiet}(radio) Two cameras on the walls, and the guard walks it. Crates and kegs are your cover. The door at the top is the back rooms.{/quiet}']], function () { evc('cas:corridor:radio_done'); }); }); } });
+  CA.FRAME.push(function (dt) { if (!inCor() || !CEL.length) return; if (busy()) { camsDraw(); return; } cclk += dt; camsDraw();
+    CCAMS.forEach(function (c, i) { var v = cSees(c, cclk); CEL[i] && CEL[i].cone.classList.toggle('jsh', v); CHELD[i] = v ? CHELD[i] + dt : 0;
+      if (v && CHELD[i] >= 0.6) { CHELD[i] = 0; evc('cas:cam:seen:' + i); var g = guardF(); if (g && HPC && HPC.spot && !g.skSpot) { try { HPC.spot(g, 'cam'); } catch (e) {} } else { alertOn('cam:' + i); } } }); });
+  CA.TGT.casino = function (s) { if (s.s !== 'open' || !qOn(QC) || E().ckSlip) return null; var r = room();
+    if (r === 'cadoor') return T(QC, 'Back rooms', 450, 230, 'cadoor', 'Club Kitsune \u00b7 the service corridor');
+    if (r === 'club') return T(QC, 'Staff door', 300, 150, 'club', 'Club Kitsune \u00b7 the back-door guard');
+    if (r === 'ckback') return T(QC, 'Tetsu', 456, 160, 'ckback', 'Club Kitsune \u00b7 Punk Tetsu\u2019s office');
+    if (r === 'town') { var hs = qOn(QH) && s.hfirst; if (!hs) return T(QC, 'Club Kitsune', C2BOUNCER[0], C2BOUNCER[1] + 70, 'town', 'Club Kitsune \u00b7 the back door'); }
+    return null; };
