@@ -82025,6 +82025,82 @@ function glintFrame() { /* per frame, from tagsFrame: array reads and a few mult
   FFF_NS.onTakeover = NS.onTakeover;
   if (root.FFF_UI && typeof FFF_UI.ev === 'function') { var uevD = FFF_UI.ev; FFF_UI.ev = function (k) { var r = uevD.apply(this, arguments);
       try { if (k === 'world:tk:briefed:d1' && nailsRun()) { var s = ST(); s.debrief = 'done'; var e = E(); e.nsShrine = e.nsShrine || {}; e.nsShrine.depot = 1; sv(); evn('debrief:done:' + NS.NEXT_TARGET); evn('shrine:placed:depot'); if (typeof NS.shrineSync === 'function') NS.shrineSync(); } } catch (eD) {} return r; }; }
+
+  /* ================= milestone d (2): Nails' back room and the shrine box =================
+   * A new small room behind the toll booth ('nback', door at the booth's right end), open once the depot debrief is done.
+   * Canvas2D painted once per state (no loop). The box: black lacquer on a red stand, two padlocks and a chain,
+   * one slot per boss medallion in FFF_TKQ.ORDER (Masa, Goda, Jin, and a fourth with no name plate). E().nsShrine[k]=1 fills a slot. */
+  var BRW = 1600, BRH = 1125, BACK_ID = 'c2_ns_nback', BACK_DOOR = [3482, 320], SLOTS = ['depot', 'sento', 'game', 'arcade'],
+      SLOTN = { depot: 'MASA', sento: 'G\u014cDA', game: 'JIN', arcade: '' };
+  function shrineState() { var e = E(), m = e.nsShrine || {}; return SLOTS.map(function (k) { return m[k] ? 1 : 0; }); }
+  NS.shrine = shrineState;
+  function backOpen() { var e = E(); return nailsRun() && !!(e.nsShrine && e.nsShrine.depot); }
+  function backDef() { if (INT[BACK_ID]) return INT[BACK_ID]; C2R.nback = BACK_ID;
+    INT[BACK_ID] = { id: BACK_ID, n: 'Nails\u2019 back room', w: BRW, h: BRH, src: 'world/ns_nback.paint', tiles: 1, cell: 15, dg: 'c2', c2: 'nback', deep: 1, safe: 1, mus: 'c2night', nq: 1,
+      open: [[160, 470, 1440, 1062], [725, 1062, 875, 1125]], 'in': [800, 1010, 3], back: [800, 1010, 3],
+      block: [[668, 440, 932, 590], [160, 470, 470, 640], [1170, 470, 1440, 600]], spots: [{ id: 'ns_back_exit', r: [719, 1062, 881, 1125], at: [800, 1060], face: 0, lab: 'Arcade' },
+        { id: 'ns_shrine', r: [660, 400, 940, 600], at: [800, 650], face: 3, lab: 'Box' }, { id: 'ns_back_desk', r: [1170, 420, 1440, 620], at: [1300, 670], face: 3, lab: 'Desk' }] };
+    INT[BACK_ID].base = INT[BACK_ID].block; try { TAGS_IN[BACK_ID] = {}; } catch (e) {} return INT[BACK_ID]; }
+  backDef();
+  try { var AMBX = root.FFF_AMB_X = root.FFF_AMB_X || {}; AMBX.nback = { top: 'rgba(255,190,120,.10)', bot: 'rgba(20,18,30,.30)', rain: 0, motes: 5, steamN: 0, lamps: [[1385, 470, '255,214,150', 60, 0.24, 'lamp']] }; } catch (eA) {}
+  function pR(g, x, y, w, h, f, lw) { g.fillStyle = f; g.fillRect(x, y, w, h); if (lw !== 0) { g.strokeStyle = '#1a1220'; g.lineWidth = lw || 4; g.strokeRect(x, y, w, h); } }
+  function pE(g, x, y, rx, ry, f, lw) { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); if (f) { g.fillStyle = f; g.fill(); } if (lw !== 0) { g.strokeStyle = '#1a1220'; g.lineWidth = lw || 3; g.stroke(); } }
+  function pT(g, t, x, y, px, col) { g.font = '900 ' + px + 'px "Noto Sans CJK JP",Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(t, x, y); }
+  function paintBack(cv, st) { cv.width = BRW; cv.height = BRH; var g = cv.getContext('2d'), i, x; g.lineJoin = g.lineCap = 'round';
+    /* walls: dark plywood panels, a strip of red neon spill from the booth curtain */
+    pR(g, 0, 0, BRW, 470, '#2b2228', 0); for (i = 0; i < 9; i++) pR(g, 120 + i * 152, 60, 148, 400, i % 2 ? '#3a2d33' : '#342830', 3);
+    var gr = g.createLinearGradient(0, 380, 0, 470); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.45)'); g.fillStyle = gr; g.fillRect(0, 380, BRW, 90);
+    pR(g, 0, 455, BRW, 18, '#1d161b', 0);
+    /* floor: worn lino tiles */
+    pR(g, 0, 470, BRW, BRH - 470, '#4a4246', 0); for (i = 0; i < 12; i++) for (x = 0; x < 17; x++) if ((i + x) % 2) pR(g, x * 100 - 20, 470 + i * 56, 100, 56, '#433b40', 0);
+    g.strokeStyle = 'rgba(20,14,20,.35)'; g.lineWidth = 2; for (i = 0; i < 12; i++) { g.beginPath(); g.moveTo(0, 470 + i * 56); g.lineTo(BRW, 470 + i * 56); g.stroke(); }
+    /* side walls */
+    g.fillStyle = '#231b20'; g.beginPath(); g.moveTo(0, 0); g.lineTo(140, 60); g.lineTo(140, 470); g.lineTo(0, 1125); g.closePath(); g.fill(); g.beginPath(); g.moveTo(BRW, 0); g.lineTo(BRW - 140, 60); g.lineTo(BRW - 140, 470); g.lineTo(BRW, 1125); g.closePath(); g.fill();
+    /* the curtain doorway (bottom) back to the booth */
+    pR(g, 700, 1062, 200, 63, '#7a1424', 3); for (i = 0; i < 5; i++) pR(g, 704 + i * 39, 1064, 34, 60, i % 2 ? '#8e1c2e' : '#a32436', 0);
+    /* left: stacked cash boxes and an arcade cabinet shell; right: Nails' desk, lamp, ledger, phone */
+    pR(g, 170, 330, 120, 300, '#1f2a44', 4); pR(g, 186, 352, 88, 70, '#0b0f1a', 3); pR(g, 190, 440, 80, 30, '#3a4a70', 3); pT(g, 'GAME', 230, 500, 26, '#e04060');
+    for (i = 0; i < 3; i++) pR(g, 310, 560 - i * 46, 140, 44, '#5b4636', 4); pT(g, '\u00a5', 380, 515, 26, '#d9c27a');
+    pR(g, 1170, 470, 270, 120, '#5a3b2a', 4); pR(g, 1170, 590, 24, 50, '#3e281c', 3); pR(g, 1416, 590, 24, 50, '#3e281c', 3);
+    pR(g, 1210, 486, 110, 64, '#e8dfc8', 3); g.strokeStyle = '#8b8170'; g.lineWidth = 2; for (i = 0; i < 4; i++) { g.beginPath(); g.moveTo(1220, 500 + i * 12); g.lineTo(1310, 500 + i * 12); g.stroke(); }
+    pE(g, 1385, 470, 30, 10, '#2a2a2a', 3); pR(g, 1381, 400, 8, 70, '#2a2a2a', 0); g.fillStyle = '#e0b84a'; g.beginPath(); g.moveTo(1350, 410); g.lineTo(1420, 410); g.lineTo(1400, 380); g.lineTo(1370, 380); g.closePath(); g.fill(); g.strokeStyle = '#1a1220'; g.lineWidth = 3; g.stroke();
+    var lg = g.createRadialGradient(1385, 470, 0, 1385, 470, 220); lg.addColorStop(0, 'rgba(255,214,120,.28)'); lg.addColorStop(1, 'rgba(255,214,120,0)'); g.fillStyle = lg; g.fillRect(1165, 250, 440, 440);
+    /* Punk red: two posters */
+    pR(g, 300, 120, 110, 150, '#c8283a', 3); pT(g, 'PUNKS', 355, 190, 24, '#fff2e0'); pR(g, 1190, 120, 110, 150, '#d6243a', 3); pT(g, '\u738b', 1245, 195, 64, '#1a1220');
+    /* the shrine box: low red stand, black lacquer box, gold trim, two padlocks + a chain, four slots */
+    g.save(); g.translate(800, 580); g.scale(0.55, 0.55); g.translate(-800, -580);
+    pR(g, 560, 470, 480, 70, '#9a1c2a', 4); pR(g, 580, 540, 30, 40, '#6e121e', 3); pR(g, 990, 540, 30, 40, '#6e121e', 3);
+    pR(g, 590, 300, 420, 175, '#15121a', 5); pR(g, 590, 300, 420, 20, '#2a2430', 0); g.strokeStyle = '#c9a54a'; g.lineWidth = 4; g.strokeRect(602, 312, 396, 151);
+    for (i = 0; i < 4; i++) { var cx = 650 + i * 100, cy = 380, k = SLOTS[i];
+      pE(g, cx, cy, 34, 34, '#0a080d', 4); g.strokeStyle = '#c9a54a'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, 38, 0, Math.PI * 2); g.stroke();
+      if (st[i]) { var mg = g.createRadialGradient(cx, cy, 4, cx, cy, 60); mg.addColorStop(0, 'rgba(160,110,255,.55)'); mg.addColorStop(1, 'rgba(160,110,255,0)'); g.fillStyle = mg; g.fillRect(cx - 60, cy - 60, 120, 120);
+        pE(g, cx, cy, 28, 28, '#8f8b94', 3); pE(g, cx, cy, 19, 19, '#a8a4ad', 2); g.strokeStyle = '#6e6a74'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - 9, cy - 9); g.lineTo(cx + 9, cy + 9); g.moveTo(cx + 9, cy - 9); g.lineTo(cx - 9, cy + 9); g.stroke(); }
+      pR(g, cx - 40, 430, 80, 24, '#2a2430', 2); if (SLOTN[k]) pT(g, SLOTN[k], cx, 443, 15, '#c9a54a'); else pT(g, '\u2014', cx, 443, 15, '#6a5f6e'); }
+    g.strokeStyle = '#7d7882'; g.lineWidth = 7; g.setLineDash([12, 6]); g.beginPath(); g.moveTo(590, 330); g.quadraticCurveTo(800, 470, 1010, 330); g.stroke(); g.setLineDash([]);
+    [[700, 440], [900, 440]].forEach(function (q) { pR(g, q[0] - 18, q[1], 36, 30, '#c9a54a', 3); g.strokeStyle = '#1a1220'; g.lineWidth = 6; g.beginPath(); g.arc(q[0], q[1], 12, Math.PI, 0); g.stroke(); pE(g, q[0], q[1] + 15, 4, 4, '#1a1220', 0); });
+    g.restore(); return cv; }
+  NS.paintBack = paintBack;
+  var BCV = null, BSIG = '';
+  function backPaint() { if (room() !== 'nback') { var o = document.getElementById('nsBackRoom'); if (o) o.remove(); return; }
+    var st = shrineState(), sig = st.join(''); if (!BCV || BSIG !== sig) { BCV = paintBack(BCV || document.createElement('canvas'), st); BSIG = sig; evn('shrine:paint:' + sig); }
+    var m = document.getElementById('wimap') || document.getElementById('world'); if (!m) return;
+    if (BCV.parentNode !== m) { BCV.id = 'nsBackRoom'; BCV.className = 'nqprop'; BCV.style.cssText = 'position:absolute;left:0;top:0;width:' + BRW + 'px;height:' + BRH + 'px;z-index:1;pointer-events:none'; m.insertBefore(BCV, m.firstChild); } }
+  NS.shrineSync = function () { BSIG = ''; backPaint(); backDoorSync(); };
+  function backDoorSync() { var D = INT.c2_arcade; if (!D || !D.spots) return; var has = D.spots.some(function (q) { return q.id === 'ns_back_door'; }), want = backOpen();
+    if (want && !has) D.spots.push({ id: 'ns_back_door', r: [BACK_DOOR[0] - 70, 180, BACK_DOOR[0] + 70, 290], at: [BACK_DOOR[0], BACK_DOOR[1]], face: 3, lab: 'Back room' });
+    else if (!want && has) D.spots = D.spots.filter(function (q) { return q.id !== 'ns_back_door'; }); else return; try { if (room() === 'arcade' && typeof tagsBuild === 'function') tagsBuild(); } catch (e) {} }
+  function shrineLook() { var st = shrineState(), n = st.reduce(function (a, b) { return a + b; }, 0); evn('shrine:look:' + n);
+    talk([['', '<p class="dim">A black lacquer box on a red stand. Two padlocks, a chain through both handles. Four round slots in the lid.</p>'],
+      ['', '<p class="dim">' + (n <= 1 ? 'Masa\u2019s medallion sits in the first slot. The purple in it barely moves.' : n + ' slots are full. The purple in them moves together, like breathing.') + '</p>'],
+      ['aoi', '{quiet}One slot has no name plate.{/quiet}'], ['ryo', '{quiet}Whose is that one?{/quiet}'], ['aoi', '{quiet}Don\u2019t touch it. He\u2019ll know.{/quiet}']]); return true; }
+  function backGo(at) { try { W.path = []; if (W.ryo) W.ryo.v = 0; stickEnd(); } catch (e) {} c2Go(at ? 'arcade' : 'nback', at || [800, 1010, 3]); }
+  if (typeof c2ActC === 'function') { var caB = c2ActC; c2ActC = function (k, a) { try { var A = String(a || '');
+        if (A === 'ns_back_door' && backOpen()) { evn('back:enter'); backGo(); return true; }
+        if (A === 'ns_back_exit') { evn('back:exit'); backGo([BACK_DOOR[0], BACK_DOOR[1] + 20, 0]); return true; }
+        if (A === 'ns_shrine' && room() === 'nback') return shrineLook();
+        if (A === 'ns_back_desk' && room() === 'nback') { talk([['', '<p class="dim">A ledger. Every crew on the map, every name, a tick by the ones already under Punk lights.</p>'], ['ryo', '{quiet}He\u2019s counting people, not streets.{/quiet}']]); return true; } } catch (e) { evn('err:back:' + (e && e.message)); }
+      return caB.apply(this, arguments); }; }
+  if (typeof c2Pop === 'function') { var popB = c2Pop; c2Pop = function () { var r = popB.apply(this, arguments); try { backDoorSync(); backPaint(); } catch (e) { evn('err:backpop:' + (e && e.message)); } return r; }; }
   evn('ready');
   } catch (eM) { try { ev('world:ns:err:init:' + (eM && eM.message)); console.warn('NS init', eM); } catch (e2) {} }
 })(typeof window !== 'undefined' ? window : this);
