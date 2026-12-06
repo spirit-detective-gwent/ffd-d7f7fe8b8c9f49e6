@@ -77,26 +77,56 @@
     return out; }
   function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
   /* the full want-list: { zid: { spots: [{x,y,wall,who,vend}], r, lost } } */
+  /* waga-stealth (Erik t1496u/t1497u/t1498u): on a street Ryo takes for Nails, the townsfolk who ALREADY stand outdoors on that block turn in place
+     (no extras, even if it is just one). Only a block with nobody outdoors gets two added standing townsfolk. Interiors are never touched (town only).
+     Nails' own home strip (Machi Motors .. Ginko Arcade, south road) never turns, except the story noodle man at the Kitsune Udon corner (kept as-is). */
+  var HOME = [140, 3100, 2380, 3460], HOMEKEEP = { udon: 1 };
+  NT.ZR = NT.ZR || {}; NT.ZS = NT.ZS || {}; NT.HOME = HOME;
+  function inHome(x, y) { return x >= HOME[0] && x < HOME[2] && y >= HOME[1] && y < HOME[3]; }
+  function residents() { var out = [], seen = []; function add(s) { if (!alive(s) || seen.indexOf(s) >= 0 || s.ntnpcAdded || s.el.classList.contains('ntnpc') || s.el.classList.contains('foe') || s.el.classList.contains('ntpunk')) return; seen.push(s); out.push(s); }
+    var C = W.c2cit || {}; Object.keys(C).forEach(function (k) { add(C[k]); });
+    (W.ints || []).forEach(function (s) { if (s && s.el && s.el.classList && s.el.classList.contains('tk') && s.el.classList.contains('c2npc') && /^npc_/.test(s.el.dataset.npc || s.el.dataset.who || '')) add(s); }); /* takeover-quest shop vendors only (townsfolk sheets), never its story cast or crew */
+    return out; }
+  function sqOpen(s) { try { var who = s.el.dataset.npc || s.el.dataset.who; return !!(typeof c2SqFor === 'function' && c2SqFor(who)); /* c2SqFor = this NPC's offered / active / ready side quest */ } catch (e) { return false; } }
+  NT.sqOpen = sqOpen;
+  NT.sqFind = function (who) { try { var r = null; C2SQ_IDS.forEach(function (k) { if (!r && C2SQ[k] && C2SQ[k].who === who) r = k; }); return r; } catch (e) { return null; } };
+  NT.sqIds = function () { try { return C2SQ_IDS.slice(); } catch (e) { return null; } }; /* harness: Chapter Two's side-quest id list (empty: the town-NPC job system is gone, Ernest t3003u) */
+  NT.sqState = function (id, st) { try { var o = c2Sq(id); if (st != null) o.st = st; return o.st; } catch (e) { return null; } }; /* harness: read / set a side quest's stage */
+  function wallFor(r, x, y) { if (!r) return 'N'; return (r[2] - r[0]) > (r[3] - r[1]) ? 'N' : (x - r[0] < r[2] - x ? 'W' : 'E'); }
+  function blockSpots(id, r, extra, cast) { /* residents in the block -> turned in place; none -> two added standing townsfolk at the street's spots */
+    var R = r ? [r[0] - 30, r[1] - 30, r[2] + 30, r[3] + 30] : null, res = R ? residents().filter(function (s) { return s.x >= R[0] && s.x < R[2] && s.y >= R[1] && s.y < R[3] && !inHome(s.x, s.y); }) : [];
+    /* a resident with a live side quest (offered / active / ready to hand in) is never turned (a turned one un-turns when a quest opens), so the quest and its tag keep working;
+       they still count as the block's residents (no extras added). They turn once no quest is live for them. */
+    if (res.length) return res.filter(function (s) { return !sqOpen(s); }).map(function (s) { var v = TKV[id], who = s.el.dataset.npc || s.el.dataset.who; return { x: s.x, y: s.y, wall: (v && v.who === who) ? v.wall : wallFor(r, s.x, s.y), who: who, vend: 1 }; });
+    var zs = NT.ZS && NT.ZS[id]; if (zs && zs.length) { extra = zs; cast = zs.map(function (p, i) { return p.who || (cast || [])[i]; }); } /* a street's own two empty-block spots (FFF_TURFMAP def.empty) */
+    var ps = (extra || []).slice(0, 2); if (ps.length === 1) { var q = ps[0], w = q.wall || 'N'; ps.push({ x: q.x + (w === 'N' || w === 'S' ? 48 : 0), y: q.y + (w === 'N' || w === 'S' ? 0 : 48), wall: w }); }
+    return ps.map(function (p, i) { return { x: p.x, y: p.y, wall: p.wall || 'N', who: (cast || [])[i] || POOL[(hash(id) + i) % POOL.length] }; }); }
   function want() {
     var W2 = {};
-    zones().forEach(function (z) { if (!wonZ(z)) return; var sp = [];
-      if (/^tk_/.test(z.id)) { var v = TKV[z.id]; if (v) sp.push({ x: v.at[0], y: v.at[1], wall: v.wall, who: v.who, vend: 1 }); (TKSP[z.id] || []).forEach(function (p, i) { sp.push({ x: p.x, y: p.y, wall: p.wall, who: POOL[(hash(z.id) + i) % POOL.length] }); }); }
-      else { var ps = (z.posts && z.posts.length ? z.posts : EXTRA[z.id]) || []; ps.forEach(function (p, i) { sp.push({ x: p.x, y: p.y, wall: p.wall || 'N', who: (CAST[z.id] || [])[i] || POOL[(hash(z.id) + i) % POOL.length] }); }); }
+    zones().forEach(function (z) { if (!wonZ(z)) return; var sp = [], r = NT.ZR[z.id] || z.r;
+      if (r && inHome((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)) { if (HOMEKEEP[z.id]) { var e0 = ((z.posts && z.posts.length ? z.posts : EXTRA[z.id]) || [])[0]; if (e0) sp.push({ x: e0.x, y: e0.y, wall: e0.wall || 'N', who: (CAST[z.id] || [])[0] || 'nq_udon' }); } }
+      else if (/^tk_/.test(z.id)) sp = blockSpots(z.id, r, TKSP[z.id], null);
+      else sp = blockSpots(z.id, r, (z.posts && z.posts.length ? z.posts : EXTRA[z.id]) || [], CAST[z.id]);
       if (sp.length) W2[z.id] = { spots: sp, r: z.r, lost: LOST[z.id] || 'c2_hustler', n: z.n }; });
-    var H = holdDefs(); Object.keys(H).forEach(function (id) { var d = H[id]; W2[id] = { spots: d.s.map(function (p, i) { return { x: p.x, y: p.y, wall: p.wall, who: POOL[(hash(id) + i * 5) % POOL.length] }; }), r: null, lost: GANGID[d.g] || 'c2_hustler', n: 'the street' }; });
+    var H = holdDefs(); Object.keys(H).forEach(function (id) { var d = H[id]; if (d.s.some(function (p) { return inHome(p.x, p.y); })) return; /* Nails' home strip (Ginko shutters) never turns */
+      var xs = d.s.map(function (p) { return p.x; }), ys = d.s.map(function (p) { return p.y; }), r = [Math.min.apply(0, xs) - 120, Math.min.apply(0, ys) - 120, Math.max.apply(0, xs) + 120, Math.max.apply(0, ys) + 120];
+      var sp = blockSpots(id, r, d.s, d.s.map(function (p, i) { return POOL[(hash(id) + i * 5) % POOL.length]; }));
+      W2[id] = { spots: sp, r: null, lost: GANGID[d.g] || 'c2_hustler', n: 'the street' }; });
     return W2;
   }
   NT.want = want;
   /* ---- dressing a turned townsperson ---- */
   function dress(s, p) {
-    if (!s || !s.el) return; if (freed()) { undress(s); try { waddle(s, 0, Math.PI / 2); place(s, 0); } catch (eF) {} return; } /* FC guard: freed townsfolk just stand facing the street */
-    s.ntw = 1; s.ntWall = p.wall; s.ntFa = wallFa(p.wall); s.el.classList.add('ntw'); s.el.dataset.nt = '1';
+    if (!s || !s.el) return; if (freed()) { restore(s); return; } /* FC guard: freed townsfolk just stand facing the street */
+    if (!s.ntO) s.ntO = { fa: s.fa != null ? s.fa : Math.PI / 2, x: s.x, y: s.y }; s.ntw = 1; s.ntWall = p.wall; s.ntFa = wallFa(p.wall); s.el.classList.add('ntw'); s.el.dataset.nt = '1';
     if (!s.el.querySelector('.ntpool')) { var a = document.createElement('i'); a.className = 'ntpool'; s.el.appendChild(a); var b = document.createElement('i'); b.className = 'nteye'; s.el.appendChild(b); var c = document.createElement('i'); c.className = 'ntarm'; s.el.appendChild(c); var au = document.createElement('i'); au.className = 'ntaura'; s.el.insertBefore(au, s.el.firstChild); }
     s.sq = wallXf(p.wall); try { waddle(s, 0, s.ntFa); place(s, 0); } catch (e) {}
   }
   function wallXf(w) { return w === 'W' ? 'translateX(-7px)' : (w === 'E' ? 'translateX(7px)' : (w === 'S' ? 'translateY(5px)' : 'translateY(-7px)')); }
   function undress(s) { if (!s || !s.el) return; s.ntw = 0; s.el.classList.remove('ntw', 'nton', 'ntpt'); s.sq = ''; ['.ntpool', '.nteye', '.ntarm', '.ntaura'].forEach(function (q) { var x = s.el.querySelector(q); if (x) x.remove(); }); }
-  function findVendor(p) { var r = null; (W.ints || []).forEach(function (s) { if (r || !alive(s) || !s.el.classList.contains('tk')) return; if ((s.el.dataset.npc || s.el.dataset.who) === p.who && Math.hypot(s.x - p.x, s.y - p.y) < 40) r = s; }); return r; }
+  function restore(s) { /* a freed / released resident goes back to its own pose and spot */ if (!s || !s.el) return; var o = s.ntO; undress(s); try { if (o) { s.x = o.x; s.y = o.y; } waddle(s, 0, o ? o.fa : Math.PI / 2); place(s, 0); } catch (e) {} s.ntO = null; s.ntVend = 0; }
+  NT.restore = restore;
+  function findVendor(p) { var r = null; residents().forEach(function (s) { if (r) return; if ((s.el.dataset.npc || s.el.dataset.who) === p.who && Math.hypot((s.ntO ? s.ntO.x : s.x) - p.x, (s.ntO ? s.ntO.y : s.y) - p.y) < 60) r = s; }); return r; }
   function clearPosts(Q) { /* no idle Punk posts on a street taken for Nails (Erik t1296u) */
     Q = Q || root.FFF_QS; if (!Q || !Q.NP) return 0; var n = 0;
     Object.keys(Q.NP).forEach(function (id) { (Q.NP[id] || []).forEach(function (s) { if (alive(s)) { kill(s); n++; } }); delete Q.NP[id]; if (Q.HOLD) delete Q.HOLD[id]; });
@@ -105,17 +135,19 @@
   NT.qsSweep = function (Q) { try { clearPosts(Q); } catch (e) {} };
   function sync() {
     var on = owns() && inTown(), w = on ? want() : {}, L = NT.L;
-    Object.keys(L).forEach(function (id) { if (!w[id]) { (L[id].sp || []).forEach(function (s) { if (s && s.ntVend) undress(s); else kill(s); }); delete L[id]; } });
+    Object.keys(L).forEach(function (id) { if (!w[id]) { (L[id].sp || []).forEach(function (s) { if (s && s.ntVend) restore(s); else kill(s); }); delete L[id]; } });
     if (!on) return;
     Object.keys(w).forEach(function (id) { var d = w[id], o = L[id] || (L[id] = { sp: [], d: d }); o.d = d;
       d.spots.forEach(function (p, i) { var s = o.sp[i];
-        if (p.vend) { var v = findVendor(p); if (v && v !== s) { o.sp[i] = v; v.ntVend = 1; dress(v, p); } else if (!v) o.sp[i] = null; return; }
+        if (p.vend) { var v = findVendor(p); if (s && s.ntVend && s !== v) restore(s); if (v && v !== s) { o.sp[i] = v; v.ntVend = 1; dress(v, p); } else if (!v) o.sp[i] = null; return; }
+        if (s && s.ntVend) { restore(s); s = o.sp[i] = null; }
         if (!alive(s)) { var near = W.ryo && Math.hypot(W.ryo.x - p.x, W.ryo.y - p.y) < 1400; if (!near) return; s = c2Npc(p.who, p.x, p.y, wallFa(p.wall)); s.el.classList.add('ntnpc'); s.el.dataset.npc = p.who; s.ntZ = id; s.ntI = i; o.sp[i] = s; dress(s, p); }
-        else if (!s.ntBusy && W.ryo && Math.hypot(W.ryo.x - p.x, W.ryo.y - p.y) > 1700) { kill(s); o.sp[i] = null; } }); });
+        else if (!s.ntBusy && W.ryo && Math.hypot(W.ryo.x - p.x, W.ryo.y - p.y) > 1700) { kill(s); o.sp[i] = null; } });
+      o.sp.slice(d.spots.length).forEach(function (s) { if (s && s.ntVend) restore(s); else kill(s); }); o.sp.length = Math.min(o.sp.length, d.spots.length); });
   }
   NT.sync = sync;
   /* FC hook: free every turned townsperson now (the four-corners payoff calls this); idempotent */
-  if (typeof NT.freeAll !== 'function') NT.freeAll = function () { NT.free = 1; var n = 0; Object.keys(NT.L).forEach(function (id) { (NT.L[id].sp || []).forEach(function (s) { if (alive(s) && !s.ntBusy) { undress(s); try { waddle(s, 0, Math.PI / 2); place(s, 0); } catch (e) {} n++; } }); }); ev('world:nt:freeall:' + n); return n; };
+  if (typeof NT.freeAll !== 'function') NT.freeAll = function () { NT.free = 1; var n = 0; Object.keys(NT.L).forEach(function (id) { (NT.L[id].sp || []).forEach(function (s) { if (alive(s) && !s.ntBusy) { if (s.ntVend) { restore(s); n++; return; } undress(s); try { waddle(s, 0, Math.PI / 2); place(s, 0); } catch (e) {} n++; } }); }); ev('world:nt:freeall:' + n); return n; };
   NT.live = function () { var o = []; Object.keys(NT.L).forEach(function (id) { (NT.L[id].sp || []).forEach(function (s, i) { if (alive(s)) o.push({ z: id, i: i, who: s.el.dataset.npc || s.el.dataset.who, x: Math.round(s.x), y: Math.round(s.y), wall: s.ntWall, vend: !!s.ntVend }); }); }); return o; };
 
   /* ---- lines (all new; Erik approved the questioning version, no fight) ---- */
@@ -232,7 +264,7 @@
      (1-2 Punks, max 3); after it they are beaten (gone) or, if Ryo got away, walk back in. Not posted in W.dgF, so no crew sweep touches them. */
   var PK = NT.PK = { k: null, sp: [] };
   function pkGone(win) { var L = PK.sp; PK.sp = []; PK.k = null; L.forEach(function (P) { if (!alive(P)) return; if (win) kill(P); else { var D = NT.doorAt || { x: P.x, y: P.y }; walkTo(P, D.x, D.y + 2, 130, function () { kill(P); }); } }); ev('world:nt:retake:clear:' + (win ? 'beaten' : 'left')); }
-  function punksFight(id, s, o, D, d, cnt, k) { NT.phase = 'call'; var r = W.ryo, n = Math.max(1, Math.min(2, cnt)), left = n; PK.k = k; PK.sp = [];
+  function punksFight(id, s, o, D, d, cnt, k) { NT.phase = 'call'; var r = W.ryo, n = Math.max(1, Math.min(2, cnt)), left; try { if (root.FFF_HA && FFF_HA.n) n = Math.max(1, Math.min(n, FFF_HA.n())); } catch (eH) {} left = n; /* walk in only as many Punks as the headcount rule lets fight */ PK.k = k; PK.sp = [];
     for (var i = 0; i < n; i++) { var P = c2Npc('c2_punk', D.x + (i ? 26 : 0), D.y + 2, PI / 2); P.el.classList.add('ntpunk'); PK.sp.push(P); }
     ev('world:nt:retake:' + id + ':' + n + ':punk'); NT.doorAt = D;
     later(500, function () { PK.sp.forEach(function (P, j) { var ang = Math.atan2(P.y - r.y, P.x - r.x) + (j ? 0.55 : -0.25), tx = r.x + Math.cos(ang) * 50, ty = r.y + Math.sin(ang) * 28;

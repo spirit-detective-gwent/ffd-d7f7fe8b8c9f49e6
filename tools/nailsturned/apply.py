@@ -14,6 +14,10 @@ OLD = "exSync(); purgeHeld(); posts(); autoHoldPosts(); postIdle();"
 NEW = "exSync(); purgeHeld(); if (root.FFF_NT && FFF_NT.owns && FFF_NT.owns()) FFF_NT.qsSweep(QS); else { posts(); autoHoldPosts(); postIdle(); } /* NT: no idle Punk posts on the Nails run */"
 if NEW not in s:
     c = s.count(OLD); assert c == 1, ('QS sweep anchor', c); s = s.replace(OLD, NEW)
+OLD2 = "if (o && !boss && inTown() && !c.c2boss && !c.c2lesson && !c.c2spar && !c.matspar && !c.c2lm && !c.mini"
+NEW2 = OLD2 + " && !c.ntPunks /* NT: a turned townsperson's shout calls Nails' Punks to a real fight (Erik t1470u) */"
+if NEW2 not in s:
+    c = s.count(OLD2); assert c == 1, ('13t own-refuse anchor', c); s = s.replace(OLD2, NEW2)
 m = '\n/* FFF_LN: the Coin Laundry on Gym Lane'
 assert s.count(m) == 1, 'FFF_LN anchor'
 i = s.index(m) + 1

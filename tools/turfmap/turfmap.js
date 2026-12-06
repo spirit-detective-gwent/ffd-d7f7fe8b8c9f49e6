@@ -2,7 +2,7 @@
  *   FFF_TURFMAP.register(id, { name, r: [x0, y0, x1, y1] (town px), from: 'w'|'e'|'n'|'s' (brush start end), color: 'r,g,b', glyph, sealSize })
  *   FFF_TURFMAP.paint(id, { ms, done })  -> capture, then (once per capture) the Map screen opens by itself, the street brushes in red end to end
  *                                          like wet ink (~1 s, eased), FFF_STAMP.seal() lands on it (~0.6 s beat), a tap or ~1.2 s auto-close
- *                                          returns to the overworld, then done(). Off the town map it is queued and plays on the next town arrival.
+ *                                          returns to the overworld, then done({map:true}). Off the town map it is queued and plays on the next town arrival.
  *   FFF_TURFMAP.capture(id)              -> capture with no animation (persisted).
  *   FFF_TURFMAP.captured() / isCaptured(id) / def(id) / mapHtml(html) / sync() (plays queued captures on town arrival)
  * Saved in c2S().e.turfmap = { cap: { id: savedAt }, order: [ids], pend: { id: 1 }, shown: { id: playedAt } }.
@@ -15,8 +15,8 @@
   function blk(k, f) { try { var b = root.FFF_NQ && root.FFF_NQ.BLK && root.FFF_NQ.BLK[k]; if (b && b.r) return b.r.slice(); } catch (e) {} return f; }
   var D0 = { /* defaults; any branch can register() over them */
     x3: { name: 'Wagashi Row', r: [2420, 2760, 3460, 3300], from: 'w', seal: [2490, 2900], glyph: '\u7d05', color: '214,36,58', blk: 'x3', nt: 'waga',
-      /* four more turned townsfolk along the shotengai lane (x 2440-2710), faces to the shop walls; FFF_NT's own two stand at (2666,3168) / (2654,3224) */
-      folk: [{ x: 2462, y: 2812, wall: 'W', who: 'nq_books' }, { x: 2688, y: 2900, wall: 'E', who: 'nq_mori' }, { x: 2688, y: 3040, wall: 'E', who: 'nq_hase' }, { x: 2462, y: 3124, wall: 'W', who: 'nq_nao' }] },
+      /* Wagashi Row has no outdoor residents, so its two added standing townsfolk (Erik t1497u), on the open lane (FFF_NT's old post spots sit under the arch sign) */
+      empty: [{ x: 2462, y: 2964, wall: 'W', who: 'nq_dagashi' }, { x: 2688, y: 3040, wall: 'E', who: 'nq_sada' }] },
     br: { nt: 'tk_br', name: 'East Canal Bridge', r: [3540, 3420, 3720, 3660], from: 'n', glyph: '\u7d05', color: '214,36,58' },
     mi: { nt: 'tk_mi', name: 'Minato-s\u014d Alley', r: [3760, 3300, 4900, 3420], from: 'w', glyph: '\u7d05', color: '214,36,58' },
     qy: { nt: 'tk_qy', name: 'South Quay', r: [3720, 3640, 4180, 3780], from: 'w', glyph: '\u7d05', color: '214,36,58' },
@@ -27,20 +27,14 @@
   function st() { var e = c2S().e; if (!e.turfmap || typeof e.turfmap !== 'object') e.turfmap = { cap: {}, order: [], pend: {}, shown: {} }; var t = e.turfmap; t.cap = t.cap || {}; t.order = t.order || []; t.pend = t.pend || {}; t.shown = t.shown || {}; return t; }
   function def(id) { var d = DEF[id]; if (!d) return null; var r = d.blk ? blk(d.blk, d.r) : d.r; return { id: id, name: d.name, sealSize: d.sealSize, r: r, from: d.from || ((r[2] - r[0]) >= (r[3] - r[1]) ? 'w' : 'n'), color: d.color || '214,36,58', glyph: d.glyph || '\u7d05', seal: d.seal || [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2] }; }
   TM.def = def;
-  /* the turned townsfolk (Erik t1467u): a street taken for Nails fills with possessed townsfolk via FFF_NT (branch nails-turned, reused unchanged).
-   * def.nt = the FFF_NT street id ('waga' = the FFF_QS zone, 'tk_br' ... = the takeover-quest streets); def.folk = extra spots [{ x, y, wall, who }]
-   * (who = an existing full-body townsfolk sheet). FFF_QS zones: the extra spots ride the zone's posts ONLY while FFF_NT owns the run (no extra
-   * idle Punk posts ever); tk_* streets: appended to FFF_NT.TKSP. Idempotent, no loop. */
-  function ntFolk() { var NT = root.FFF_NT, Q = root.FFF_QS; if (!NT) return 0; var n = 0;
+  /* the turned townsfolk (Erik t1467u / t1496u-t1498u): a street Ryo takes for Nails turns via FFF_NT. FFF_NT turns the townsfolk ALREADY standing outdoors
+   * on the block in place (no extras); only an empty block gets two added standing townsfolk. Here we only hand FFF_NT the street's full block rect
+   * (def.nt = the FFF_NT street id: 'waga' = the FFF_QS zone, 'tk_br' ... = the takeover-quest streets), the street's two empty-block spots (def.empty, used only when nobody stands there) and the Punk-call switch. Idempotent, no loop. */
+  function ntFolk() { var NT = root.FFF_NT; if (!NT) return 0; var n = 0;
     /* Erik t1470u: on a Nails-taken street the turned townsperson's shout calls 1-2 of Nails' Punks into a real fight (def.punks: false opts a street out) */
-    if (!NT.callPunks) NT.callPunks = function (zid) { if (!root.FFF_NT_PUNKS) return false; /* WIP: the called-Punk fight does not open a battle yet (see HANDOFF); off until fixed */ var off = false; Object.keys(DEF).forEach(function (k) { if (DEF[k] && DEF[k].nt === zid && DEF[k].punks === false) off = true; }); return !off; };
-    Object.keys(DEF).forEach(function (id) { var d = DEF[id]; if (!d || !d.nt || !d.folk || !d.folk.length) return;
-      if (/^tk_/.test(d.nt)) { var T = NT.TKSP && (NT.TKSP[d.nt] || (NT.TKSP[d.nt] = [])); if (T && !T._tm) { d.folk.forEach(function (p) { T.push({ x: p.x, y: p.y, wall: p.wall || 'N' }); }); T._tm = 1; n++; } return; }
-      var z = Q && Q.ZONES && Q.ZONES.filter(function (q) { return q.id === d.nt; })[0]; if (!z || z._tm) return;
-      var base = z.posts || []; z._tm = 1; n++;
-      Object.defineProperty(z, 'posts', { configurable: true, enumerable: true, get: function () { var o = false; try { o = !!(NT.owns && NT.owns()); } catch (e) {} return o ? base.concat(d.folk) : base; }, set: function (v) { base = v || []; } });
-      if (NT.CAST) { var C = NT.CAST[d.nt] || (NT.CAST[d.nt] = []), k0 = base.length; d.folk.forEach(function (p, i) { if (p.who && !C[k0 + i]) C[k0 + i] = p.who; }); } });
-    if (n) ev2('nt:folk:' + n); return n; }
+    if (!NT.callPunks) NT.callPunks = function (zid) { if (root.FFF_NT_PUNKS === 0) return false; /* kill switch only: on by default (Erik t1470u) */ var off = false; Object.keys(DEF).forEach(function (k) { if (DEF[k] && DEF[k].nt === zid && DEF[k].punks === false) off = true; }); return !off; };
+    NT.ZR = NT.ZR || {}; NT.ZS = NT.ZS || {}; Object.keys(DEF).forEach(function (id) { var d = DEF[id], dd = d && d.nt && def(id); if (dd && dd.r) { NT.ZR[d.nt] = dd.r; n++; } if (d && d.nt && d.empty) NT.ZS[d.nt] = d.empty; });
+    return n; }
   TM.ntFolk = ntFolk;
   TM.register = function (id, d) { DEF[id] = Object.assign({}, DEF[id] || {}, d); try { ntFolk(); } catch (e) {} return DEF[id]; };
   TM.captured = function () { try { return st().order.filter(function (id) { return !!st().cap[id]; }); } catch (e) { return []; } };
@@ -57,7 +51,7 @@
   function openMap() { var b = W.busy; try { W.busy = false; W.phFrom = 'hud'; W.phBack = 'home'; pause('map'); } catch (e) { ev2('err:open:' + (e && e.message)); } W.busy = b; return mapEl(); }
   function closeMap() { try { if (W.ptab === 'map' || document.querySelector('#wpause .c2map')) phClose(); } catch (e) { ev2('err:close:' + (e && e.message)); } }
   function play(id, o) { var t = st(); delete t.pend[id]; t.shown = t.shown || {}; t.shown[id] = Date.now(); sv2(); var d = def(id), ms = o.ms || 1000, fin = false;
-    function end(why) { if (fin) return; fin = true; closeMap(); ev2('mapclose:' + id + ':' + why); if (o.done) setTimeout(o.done, 120); }
+    function end(why) { if (fin) return; fin = true; closeMap(); ev2('mapclose:' + id + ':' + why); if (o.done) setTimeout(function () { o.done({ map: true, why: why }); }, 120); } /* done({map:true}) = the Map-screen paint played (callers skip their own capture card) */
     var m = openMap(), cap = m && m.querySelector('.tmcap[data-tm="' + id + '"]');
     if (!cap) { ev2('err:nomap:' + id); end('nomap'); return; }
     ev2('mapopen:' + id); var b = cap.querySelector('b'); if (b) b.style.visibility = 'hidden';

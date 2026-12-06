@@ -598,9 +598,11 @@
           var TMm = root.FFF_TURFMAP, tid = rt.turf, td = TMm && tid && TMm.def(tid);
           if (!td) { fin(); return; }
           /* Erik t1468u: after the pull-up the Map screen opens by itself, the street brushes in red (wet ink, ~1 s), the seal lands, tap / auto-close
-             back to the overworld (where the turned townsfolk now stand, FFF_NT), then the stamp card. Nothing red is drawn in the overworld (t1467u). */
+             back to the overworld (where the turned townsfolk now stand, FFF_NT). The stamp card only shows when the Map paint did not play (queued / already shown / no turf def). Nothing red is drawn in the overworld (t1467u). */
           evw('map:paint');
-          later(250, function () { TMm.paint(tid, { ms: 1000, done: function () { later(450, fin); } }); }); }); }); }); }
+          later(250, function () { TMm.paint(tid, { ms: 1000, done: function (r) {
+            if (r && r.map) { /* Erik 11:56 PM: the Map-screen brush + seal is the capture moment; no overworld stamp card after it */ evw('stamp:skip:map'); later(300, function () { SEQ = 0; lockIn(false); W.dlg = false; evw('won'); }); return; }
+            later(450, fin); } }); }); }); }); }); }
   /* ================= MASA'S ALERT (town map only) ================= */
   var ALB = null;
   function alertOn() { var rt = route(); try { return room() === 'town' && (rt.quest.active() || (WS.did() && rt.quest.campaign())); } catch (e) { return false; } }
