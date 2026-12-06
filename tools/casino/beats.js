@@ -386,3 +386,31 @@
       if (r === 'arcade') return T(QH, 'Stock door', NB_DOOR[0], NB_DOOR[1], 'arcade', 'Ginko arcade \u00b7 the side door'); return null; }
     if (h.st === 'took' && r === 'nback') return T(QH, 'Out', 800, 1060, 'nback', 'Nails\u2019 back room \u00b7 the way out');
     return null; };
+  /* ================= S6: Genji - the four medallions + Tetsu's ledger; the decode (not Ban: Ban holds the door for whoever handed them out) ================= */
+  function routeDone() { var e = E(); return CA.on() && !!(e.ca && e.ca.betray && e.ckSlip); }
+  CA.routeDone = routeDone;
+  var DECODE = CA.DECODE = [['kurogane', 'The slip is a route. Every medallion went up that Tower.'],
+    ['kurogane', 'Each boss got his the same night Tetsu signed for it. Same hand on every line.'], ['aoi', 'Ban\u2019s?'],
+    ['kurogane', 'No. Ban\u2019s mark is here too, a day after each one. He fetches. He holds doors.'],
+    ['kurogane', 'Somebody else handed those medallions out. And met Tetsu on that roof to sign for them.'],
+    ['ryo', 'Then Ban\u2019s keeping the door for him.'], ['kurogane', 'A year now. Whoever he is, he\u2019s up there tonight.']];
+  function decode(L) { if (!Array.isArray(L)) return L; var a = -1, b = -1;
+    L.forEach(function (ln, i) { var t = ln && String(ln[1] || ''); if (a < 0 && /The slip is a route|And the gray coat meets someone there/.test(t)) a = i; if (/Ban keeps the door|Ban Shigure keeps the Tower door/.test(t)) b = i; });
+    if (a < 0 || b < a) { evc('decode:miss'); return L; } evc('decode:on'); return L.slice(0, a).concat(DECODE, L.slice(b + 1)); }
+  CA.decode = decode;
+  later(0, function () { if (typeof c2sFifth !== 'function' || c2sFifth.__ca) return; var f0 = c2sFifth;
+    c2sFifth = function (pre) { if (!routeDone()) return f0.apply(this, arguments); var sc0 = scene;
+      scene = function (a, L, cb) { scene = sc0; return sc0.call(this, a, decode(L), cb); };
+      try { return f0.apply(this, arguments); } finally { if (scene !== sc0) scene = sc0; } };
+    c2sFifth.__ca = 1; });
+  /* the turn-in hears where Nails' own medallion came from (P4b only covers the old Toll) */
+  later(0, function () { if (typeof c2sGenjiTurn !== 'function' || c2sGenjiTurn.__ca) return; var t0 = c2sGenjiTurn;
+    c2sGenjiTurn = function () { var arc = false; try { var e = E(); arc = routeDone() && e.seal_arcade && !e.sealIn_arcade; } catch (e0) {}
+      var r = t0.apply(this, arguments);
+      try { if (r && arc) { r.lines = [['kurogane', 'Nails\u2019 medallion. He didn\u2019t hand this one over.'], ['ryo', 'He kept it on him. We took it at the door.'], ['kurogane', 'And the other three out of his box.{p} Good. A crew that only takes is just another coat.']].concat(r.lines || []); evc('genji:arcade'); } } catch (e1) {}
+      return r; };
+    c2sGenjiTurn.__ca = 1; });
+  /* Tetsu after his office: no more "Jin owns the club" on this route */
+  if (typeof ckTags === 'function') { var ckT0 = ckTags; ckTags = function () { var out = ckT0.apply(this, arguments);
+      try { if (CA.on() && E().ca && E().ca.ledger && Array.isArray(out)) out.forEach(function (t) { if (t && t.key === 'back:punk') t.fn = function () { talk([['chinpira1', 'You\u2019ve got my book. Go read it.{p} {slow}You won\u2019t like the last page.{/slow}']]); evc('tetsu:after'); }; }); } catch (e) {}
+      return out; }; }
