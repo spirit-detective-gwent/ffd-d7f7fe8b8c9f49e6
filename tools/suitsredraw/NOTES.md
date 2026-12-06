@@ -5,16 +5,21 @@
 - bake.html + bake.py: headless bake (free port) -> c2_suitN1_* (look A) / c2_suitN2_* (look B) in the K1/K2 sheet layouts, c2x_act_suitN1/N2, clip_hook / clip_shell (170x192 cells).
 - contact.py / zoom.py: review sheets. First bake reviewed in /workspace/suits-redraw/bake1 (zoomed crops: no cut-off, legless or blocky results).
 
-## NEXT (plan, in order; commit after every step)
-1. Bake into world/ (./bake.py).
-2. apply.py: in the FFF_GANGS block switch GPRE c2_suitK1/K2 -> c2_suitN1/N2 and the two wUrl('c2x_act_suitK1/K2') + warm list; insert ONE marked block
-   @@FFF_SUITR_BEGIN..END after `/* FFF_GANGS end */`: register clips suit_hook / suit_shell per look. Idempotent, rerun after merges.
-3. Hook clips to Suits only: c_shell/c_bguard/c_bhook/c_kidney are shared with other decks, so wrap ENGINE.newGroup/newBattle and set card.clip on c2_suit / c2_suitg
-   sides (look picked from IMG.c2_suit_fig). KNOWN GAP (accepted): reinforcements joining mid-fight are built inside the engine (index.html ~5118, ~5342) and fall back to the plain whoosh.
-4. Update tools/yk/gangs/test_no_old_art_gangs.py (NEWBASE, AUDIT, act-file regex) and tools/yk/test_no_old_art.py to accept c2_suitN[12].
-5. NOTES + staged commits (specific git add).
-6. Stills in /workspace/suits-redraw/shots/: old-vs-new (make EARLY), walk contact sheet, battle idle vs Ryo (adapt flipredraw/ref_battle.py, foe c2_suit), scale check (adapt scene_still.py), Club Kitsune corridor if reachable.
-7. Suites from a copy of /workspace/flip-redraw/test3/run.sh with SITE exported to this tree + depot_tree.py; 4x, failures rerun at 1x, 0 console errors.
+## DONE (continued)
+- Steps 1-4 done: baked into world/, apply.py (FFF_SUITR block after FFF_GANGS end; gangs block now points at c2_suitN1/N2 + c2x_act_suitN1/N2), clips suit_hook1/2 + suit_shell1/2
+  set on the Suit's own card copies only (ENGINE.newGroup/newBattle wrap), no_old_art_gangs allow-list accepts N sheets.
+- Step 6 stills (/workspace/suits-redraw/shots/): old_vs_new.png, scale_check.png (+scale_scene.png: Ryo, Suit, Flip, Runner), battle_idle_vs_ryo.png, battle_poses.png (+ tb/ stills).
+  Walk contact sheets: /workspace/suits-redraw/bake1 via contact.py (/tmp/sr*_walk_N*.png regenerate with `python3 contact.py world /workspace/suits-redraw/shots/c`).
+- tools: test_battle.py (14/14: both looks, clips on Suit cards only, sheets load, shared card defs untouched, 0 console errors), ref_battle.py, scene_still.py, old_vs_new.py.
+
+## KNOWN GAPS (accepted)
+- A Suit that joins mid-fight (reinforcements built inside the engine, index.html ~5118 / ~5342) keeps the plain whoosh: no board clip.
+- Act-sheet row 3 ("lean") is a hat-tip / hand-through-hair pose, not a wall lean.
+- The KO stills in tb/ are taken through the win cutscene and do not show the painted down pose; check fig_down in old_vs_new.png instead.
+
+## NEXT
+7. Full suite run in /workspace/suits-redraw/test (run.sh, SITE=$T, 4x, load gate 6; logs + summary.txt). Rerun any failure at 1x on this tree; record counts here.
+8. After merge with jin-arc / flip-redraw / casino-arc: `python3 tools/suitsredraw/apply.py` (idempotent). casino-arc uses c2_suit only, so nothing to fork.
 
 ## Identity / palette check (old K1/K2 -> N1/N2)
 Old sheets (tools/yk/gangs/kitsune.py spec): look A "Suit" = crimson-accented double-breasted suit, black shirt, gold tie, fox pin, black punch perm, tinted shades;
