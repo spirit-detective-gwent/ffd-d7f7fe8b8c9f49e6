@@ -42,9 +42,14 @@ async def main():
         await J(pg, "(function(l){l.forEach(function(k){c2S().f[k]=1;var i=" + M + ".MEN.findIndex(function(m){return m.key===k});if(i>=0){try{" + M + ".MEN[i].s.el.remove()}catch(e){}" + M + ".MEN.splice(i,1)}});" + M + ".finaleWhenFree();return 1})(%s)" % json.dumps(left))
         ok('finale:start', await wait_ev(pg, r'ws:finale:', 8000), (await evs(pg))[-5:])
         ok('finale:banner', await wait_ev(pg, r'ws:banner', 12000)); await pg.wait_for_timeout(700)
+        for _ in range(40):
+            if not await J(pg, '(W.c2a||[]).length'): break
+            await pg.wait_for_timeout(150)
         w = await J(pg, WALK); ok('land:finale', w == [] and await J(pg, "(" + M + ".lastCast||[]).length") >= 1, [w, await J(pg, "(" + M + ".lastCast||[]).map(function(q){return [Math.round(q.x),Math.round(q.y)]})")])
         c3 = await J(pg, CONES_OK); ok('cone:finale', c3['cones'] == [] and c3['dom'] == 0, c3)
         L('INFO finale_pos', await J(pg, "JSON.stringify({ryo:[Math.round(W.ryo.x),Math.round(W.ryo.y),W.ryo.el.style.visibility],aoi:W.aoi?[Math.round(W.aoi.x),Math.round(W.aoi.y),W.aoi.el.style.visibility]:null,cast:(" + M + ".lastCast||[]).map(function(q){return [q.id||q.nsid||(q.el&&q.el.dataset.who),Math.round(q.x),Math.round(q.y)]}),walking:(W.c2a||[]).length})"))
+        osc = await J(pg, "(function(){var H=innerHeight,Wd=innerWidth;return ((" + M + ".lastCast||[]).filter(function(q){return q&&q.el&&q.el.isConnected}).concat([W.ryo])).map(function(q){var b=q.el.getBoundingClientRect();return b.top>=40&&b.bottom<=H-40&&b.left>=0&&b.right<=Wd;})})()")
+        ok('finale:cast_on_screen', bool(osc) and all(osc), osc)
         await still(pg, 'waterfix_finale')
         await pg.wait_for_timeout(500)
         stk = await J(pg, "window.__stk"); ok('engine_errors_0', not stk, stk[:3])

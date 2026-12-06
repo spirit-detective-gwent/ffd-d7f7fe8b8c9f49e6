@@ -37,6 +37,8 @@ async def main():
                 try:
                     cs = await J(pg, "(function(){var c=(%s.lastCast||[]).filter(function(q){return q&&q.el&&q.el.isConnected});var wk=(W.c2a||[]).length;return [c.length,wk]})()" % X)
                     if cs[0]: seen['cast'] = max(seen.get('cast', 0), cs[0])
+                    if cs[0] and not cs[1] and 'onscr' not in seen:
+                        seen['onscr'] = await J(pg, "(function(){var H=innerHeight,Wd=innerWidth,c=(%s.lastCast||[]).filter(function(q){return q&&q.el&&q.el.isConnected}).concat([W.ryo]);return c.map(function(q){var b=q.el.getBoundingClientRect();return b.top>=40&&b.bottom<=H-40&&b.left>=0&&b.right<=Wd;})})()" % X)
                     if SHD and not shot['done'] and cs[0] and not cs[1]:
                         os.makedirs(SHD, exist_ok=True); await pg.wait_for_timeout(150); await pg.screenshot(path=os.path.join(SHD, 'finale.png')); shot['done'] = True; L('STILL', os.path.join(SHD, 'finale.png'))
                     r = await J(pg, CHK)
@@ -53,6 +55,7 @@ async def main():
         cast = seen.get('cast', 0)
         ok('land:samples_in_street', seen['n'] >= 10, seen['n'])
         ok('land:cast_walked_in', cast >= 1, cast)
+        ok('land:finale_cast_on_screen', bool(seen.get('onscr')) and all(seen['onscr']), seen.get('onscr'))
         ok('land:no_orphan_cones', not [x for x in seen['bad'] if x.startswith('cone:')], sorted(seen['bad'])[:10])
         ok('land:nobody_off_land', not [x for x in seen['bad'] if not x.startswith('cone:')], sorted(seen['bad'])[:10])
         ok('console_errors_0', not errs, errs[:5])

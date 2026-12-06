@@ -143,12 +143,12 @@
      (hide spots, lamp posts). standPt snaps to the nearest such spot, keeping >= 34 px from spots already taken. */
   function standable(x, y, taken, pad) { pad = pad || 0; var OP = (DEF && DEF.street.open) || [[0, 205, 600, 1820]], E = 56 + pad, B = 22 + pad;
     if (!OP.some(function (r) { return x >= r[0] + E && x <= r[2] - E && y >= r[1] + E && y <= r[3] - E; })) return false;
-    if (BLOCK.some(function (r) { return x > r[0] - B && x < r[2] + B && y > r[1] - B && y < r[3] + B; })) return false;
-    if ((HIDES || []).some(function (h) { var r = h.r; return x > r[0] - 22 && x < r[2] + 22 && y > r[1] - 22 && y < r[3] + 30; })) return false;
-    if ((LAMPS || []).some(function (l) { return Math.hypot(l.x - x, l.y - y) < 26; })) return false;
+    if (BLOCK.some(function (r) { return x > r[0] - B && x < r[2] + B && y > r[1] - B && y < r[3] + B + 40; })) return false; /* +40 below: the body rises ~70 px over the feet, so nobody stands with their head in a truck or a wall */
+    if ((HIDES || []).some(function (h) { var r = h.r; return x > r[0] - 22 - pad && x < r[2] + 22 + pad && y > r[1] - 22 - pad && y < r[3] + 30 + pad; })) return false;
+    if ((LAMPS || []).some(function (l) { return Math.hypot(l.x - x, l.y - y) < 26 + pad; })) return false;
     var PO = DEF ? (DEF.street.poles || []) : [[150, 470], [452, 720], [150, 1110], [452, 1345], [150, 1662]]; /* Waga's utility poles (art.js pole(): the shaft rises 150 px north of its base) */
-    if (PO.some(function (q) { return Math.abs(x - q[0]) < 32 && y > q[1] - 165 && y < q[1] + 40; })) return false;
-    var WV = standable.wv || (standable.wv = (function () { try { return waveItems() || []; } catch (e) { return []; } })()); if (WV.some(function (b) { return x > b[0] - 14 && x < b[0] + b[2] + 14 && y > b[1] - 14 && y < b[1] + b[3] + 30; })) return false; /* the red-wave cloths / lanterns / banners */
+    if (PO.some(function (q) { return Math.abs(x - q[0]) < 32 + pad && y > q[1] - 165 - pad && y < q[1] + 40 + pad; })) return false;
+    var WV = standable.wv || (standable.wv = (function () { try { return waveItems() || []; } catch (e) { return []; } })()); if (WV.some(function (b) { return x > b[0] - 14 - pad && x < b[0] + b[2] + 14 + pad && y > b[1] - 14 - pad && y < b[1] + b[3] + 30 + pad; })) return false; /* the red-wave cloths / lanterns / banners */
     return !(taken || []).some(function (t) { return Math.hypot(t[0] - x, t[1] - y) < 34; }); }
   function standPt(x, y, taken) { var PD = 4; /* walkers stop within 2 px of the target: aim 4 px inside */ if (standable(x, y, taken, PD)) return [x, y]; for (var d = 8; d <= 520; d += 8) { var best = null, bd = 1e9;
       for (var a = 0; a < 40; a++) { var q = a / 40 * 6.2832, px = Math.round(x + Math.cos(q) * d), py = Math.round(y + Math.sin(q) * d); if (standable(px, py, taken, PD)) { var e = Math.abs(px - x) * 1.2 + Math.abs(py - y); if (e < bd) { bd = e; best = [px, py]; } } }
@@ -536,8 +536,10 @@
     SEQ = 1; lockIn(true); W.tagSig = ''; musDuck(0); rain(false); hud(); hitFreeze();
     later(Math.round(CFG.freeze * 1000) + 350, function () { var r = W.ryo, y0 = Math.min(RH - 60, r.y + 210), cast = [];
       var Rs = scr(r.x, r.y), xL = r.x - Rs[0] - 44; /* the world x just off the screen's left edge */
-      var L0 = standPt(r.x, r.y); if (L0[0] !== r.x || L0[1] !== r.y) { r.x = L0[0]; r.y = L0[1]; place(r, 0); try { camera(true); } catch (eC) {} evw('land:ryo'); } /* v6.5.79: Ryo never stands in the water, on a railing or on a prop */
-      var TK0 = [[r.x, r.y]], TG = [[-50, 60], [-96, 72], [50, 60]].map(function (o) { var q = standPt(r.x + o[0], r.y + o[1], TK0); TK0.push(q); return q; }), yB = r.y - Rs[1] + (innerHeight || 844) + 60;
+      var HB = (innerHeight || 844) - 40 - 150, yUp = Rs[1] > HB ? (Rs[1] - HB) / (W.S || 1) : 0; /* the street end pins the camera: Ryo steps up so he and the cast sit above the bottom letterbox */
+      var L0 = standPt(r.x, r.y - yUp); if (L0[0] !== r.x || L0[1] !== r.y) { r.x = L0[0]; r.y = L0[1]; place(r, 0); try { camera(true); } catch (eC) {} evw('land:ryo'); } /* v6.5.79: Ryo never stands in the water, on a railing or on a prop */
+      var Rq = scr(r.x, r.y), UP = Rq[1] > (innerHeight || 844) - 40 - 110 ? -1 : 1; /* only if Ryo is STILL low after the step-up (street end): the cast forms up above him */
+      var TK0 = [[r.x, r.y]], TG = [[-50, 60], [-96, 72], [50, 60]].map(function (o) { var q = standPt(r.x + o[0], r.y + UP * o[1], TK0); TK0.push(q); return q; }), yB = r.y - Rs[1] + (innerHeight || 844) + 60;
       var ST0 = TG.map(function (t, i) { var a = [xL - (i ? 40 + (i - 1) * 36 : 0), t[1]]; if (walkable(a[0], a[1]) && walkable((a[0] + t[0]) / 2, t[1])) return a; /* from off the left edge only over land */
         var b = [t[0] + (i - 1) * 6, Math.min(RH - 12, yB + i * 30)]; return walkable(b[0], b[1]) ? b : landPt(b[0], b[1]); }); /* else walk up from below the screen */
       try { cast = [npc(A.introChar, ST0[0][0], ST0[0][1], 0)].concat((A.endCrew || []).slice(0, 2).map(function (id, i) { return npc(id, ST0[i + 1][0], ST0[i + 1][1], 0); })); } catch (e) { cast = []; }
