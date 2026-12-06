@@ -24,12 +24,12 @@ var JOBS={
   idle:function(){return sheet(4,4,function(i){return F.bossIdle(i);});},
   hurt:function(){return sheet(4,4,function(i){return F.hurtPose(i);});},
   kn:function(){return sheet(4,4,function(i){return F.kneelPose(i);});},
-  map:function(){var w=CAL[CUR].mapW;return single(w,256,F.bossIdle(0),{A:0,cx:w/2,gy:251,k:MK});},
+  map:function(){var w=CAL[CUR].mapW;return single(w,256,F.bossIdle(0),{A:0,cx:w/2,gy:246,k:MK});},
   fig:function(){return single(124,192,F.bossReady(0),{A:0.55,cx:62,gy:186,k:FK});},
   fig_hurt:function(){return single(124,192,F.hurtPose(1),{A:0.55,cx:66,gy:186,k:FK});},
   fig_down:function(){return rot(single(224,248,liePose(0),{A:1.0,cx:64,gy:236,k:FK}),-1);},
-  bsp_w:function(){return single(124,192,F.bossStrike('w'),{A:0.55,cx:62,gy:186,k:FK});},
-  bsp_c:function(){return single(124,192,F.bossStrike('c'),{A:0.55,cx:62,gy:186,k:FK});},
+  bsp_w:function(){return single(124,192,F.bossStrike('w'),{A:0.55,cx:58,gy:186,k:FK});},
+  bsp_c:function(){return single(124,192,F.bossStrike('c'),{A:0.55,cx:52,gy:186,k:FK});},
   lie:function(){var c=F.cellCanvas(672,128),g=c.getContext('2d');for(var i=0;i<2;i++){g.drawImage(rot(single(128,336,liePose(i),{A:1.0,cx:92,gy:326,k:K*0.94}),1),i*336,0);}return c;},
   down:function(){var c=F.cellCanvas(4*CW,4*CH),g=c.getContext('2d');for(var r=0;r<4;r++)for(var i=0;i<4;i++){var im=rot(single(64,CW,liePose(i%2),{A:1.0,cx:40,gy:CW-6,k:K*0.86}),1);g.drawImage(im,i*CW,r*CH+GY-60);}return c;}
 };

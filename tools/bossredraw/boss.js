@@ -24,7 +24,7 @@
     NAILS: { S: { hipY: 90, hipX: 12.5, thigh: 46, shin: 43, foot: 19, torso: 62, shX: 31, uarm: 29, farm: 27, neck: 4, headR: 21 },
       COL: { coat: '#e8dcb8', coatIn: '#b8a67a', trim: '#cbbd94', shirt: '#d9a03a', spot: '#6a3a10', pants: '#e2d6b2', shoe: '#5a3420', sole: '#2a1a12',
         skin: '#e0a882', hair: '#1e1a1c', hairD: '#3a3236', cuff: '#cbbd94', belt: '#3a2a1c', mouth: '#7a3a34', brow: '#1a1416' },
-      coat: { len: 22, rT: 32, rM: 28, rB: 31, fl: 0.25, zT: 15, zM: 17, zB: 18, lining: 0, kanji: 0, gap: 0.1, back: 'vent' }, chest: 'leopard', chain: 1, lapel: 1,
+      coat: { len: 24, cut: 9, rT: 32, rM: 28, rB: 33, fl: 0.25, zT: 15, zM: 17, zB: 18, lining: 0, kanji: 0, gap: 0.1, back: 'vent' }, chest: 'leopard', chain: 1, lapel: 1,
       hair: 'perm', pk: 1, shades: 'rect', band: 0, legR: [15.5, 13.5, 9], armR: [11.5, 10], nails: 1, collar: 4.6 },
     TETSU: { S: { hipY: 89, hipX: 12.5, thigh: 46, shin: 43, foot: 19, torso: 60, shX: 33, uarm: 28, farm: 27, neck: 6, headR: 21 },
       COL: { coat: '#cc3a2c', coatIn: '#8a2018', trim: '#cc3a2c', shirt: '#f2efe6', spot: '#f2c23a', pants: '#e6dfcc', shoe: '#b07a42', sole: '#5a3a1a',
@@ -145,7 +145,7 @@
       var sx = Math.sin(th), cz = Math.cos(th);
       var rT = CV.rT + 3 * Math.abs(sx), rM = CV.rM, rB = CV.rB + (C.fl || 0) * flK * (0.6 + 0.4 * Math.abs(sx)) + 2.5 * flK * Math.sin(th * 4 + (C.ph || 0) * 1.5);
       var tp = [PX + sx * rT, shY + 2 - 3 * Math.abs(sx), shZ + cz * CV.zT - 1], md = [PX + sx * rM + (C.dx || 0) * 0.3 * flK, (shY + hemY) * 0.5 + (CV.len > 20 ? 8 : 0), cz * CV.zM + (C.dz || 0) * 0.35 * flK],
-        bt = [PX + sx * rB + (C.dx || 0) * flK, hemY + 3 * Math.sin(th * 2 + (C.ph || 0)) * (C.fl ? 1 : 0.4) * flK, cz * CV.zB + (C.dz || 0) * (0.7 + 0.3 * (1 - cz)) * flK];
+        bt = [PX + sx * rB + (C.dx || 0) * flK, hemY + (CV.cut ? CV.cut * (Math.pow(Math.abs(sx), 1.5) * 0.8 + Math.max(0, -cz) * 0.0) * (cz > -0.2 ? 1 : 0.2) : 0) + 3 * Math.sin(th * 2 + (C.ph || 0)) * (C.fl ? 1 : 0.4) * flK, cz * CV.zB + (C.dz || 0) * (0.7 + 0.3 * (1 - cz)) * flK];
       top.push(tp); mid.push(md); bot.push(bt); }
     (function () { var pts = top.concat(mid, bot).map(pr).map(function (p) { return [p[0], p[1]]; }); var H = hull(pts);
       add(-200, function () { poly(g, H); g.lineWidth = 3.6 * k; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke(); g.fillStyle = tri(COL.coatIn).s; g.fill();
@@ -230,6 +230,9 @@
           g.save(); capsule(g, sh, se, (AR[0] + 1.5) * k, (AR[0] + 2.2) * k); g.clip(); floral(g, Math.min(sh[0], se[0]) - 14 * k, Math.min(sh[1], se[1]) - 14 * k, Math.abs(se[0] - sh[0]) + 28 * k, Math.abs(se[1] - sh[1]) + 28 * k, k, sd === 'L' ? 41 : 43, 2);
           capsule(g, [sh[0] + 5 * k, sh[1]], [se[0] + 5 * k, se[1]], (AR[0] + 1.5) * k, (AR[0] + 2.2) * k); g.fillStyle = 'rgba(60,10,10,.28)'; g.fill(); g.restore();
           capsule(g, sh, se, (AR[0] + 1.5) * k, (AR[0] + 2.2) * k); g.lineWidth = 2; g.strokeStyle = INK; g.stroke(); }
+        else if (V.nails) { limbChain(g, [sh, el, wr], [AR[0] * k, AR[1] * 0.92 * k, AR[1] * 0.74 * k], COL.coat);
+          capsule(g, [wr[0] + (el[0] - wr[0]) * 0.1, wr[1] + (el[1] - wr[1]) * 0.1], wr, AR[1] * 0.66 * k, AR[1] * 0.64 * k); fillInk(g, '#f4f0e4', 1.4);
+          g.beginPath(); g.arc(wr[0] + (el[0] - wr[0]) * 0.05 + 3 * k, wr[1] - 1 * k, 1.4 * k, 0, 7); fillInk(g, '#f2c23a', 0.8); }
         else { limbChain(g, [sh, el, wr], [AR[0] * k, AR[1] * k, AR[1] * 0.95 * k], COL.coat);
           capsule(g, [wr[0] + (el[0] - wr[0]) * (CV.rib ? 0.22 : 0.16), wr[1] + (el[1] - wr[1]) * (CV.rib ? 0.22 : 0.16)], wr, AR[1] * 0.95 * k, AR[1] * 0.92 * k); fillInk(g, COL.cuff, 1.6); }
         if (P.pocket && P.pocket[sd]) return; /* hand in the pocket: the sleeve ends at the hip */
@@ -330,14 +333,15 @@
     if (V.hair === 'shag') shag(g, R, HW, fz, sx, fwd, k);
     else if (V.hair === 'perm' || V.hair === 'curly') { /* punch perm: a tight cap of curls over the skull, cut square at the brow and above the ears; 'curly': Tetsu's looser, fuller curls */
       var CU = V.hair === 'curly', cs = [], n = CU ? 17 : 15, lo = fz > -0.25 ? (CU ? 0.12 : -0.08) : 0.55, AS = CU ? 1.1 : 0.95;
-      for (var ci = 0; ci <= n; ci++) { var an = PI + lo - (PI + 2 * lo) * ci / n; cs.push([Math.cos(an) * HW * AS - fwd * R * 0.06, -Math.sin(an) * R * AS - R * (CU ? 0.2 : 0.12)]); }
+      for (var ci = 0; ci <= n; ci++) { var an = PI + lo - (PI + 2 * lo) * ci / n; cs.push([Math.cos(an) * HW * AS - fwd * R * 0.06, -Math.sin(an) * R * AS * (!CU && fz <= -0.25 ? 0.86 : 1) - R * (CU ? 0.2 : (fz <= -0.25 ? 0.02 : 0.12))]); }
       if (fz <= -0.25) for (var cj = 0; cj < 8; cj++) cs.push([(cj % 4 - 1.5) * R * 0.42, (cj < 4 ? -R * 0.45 : R * 0.15)]);
       else for (var ck = 0; ck < 4; ck++) cs.push([(ck - 1.5) * R * 0.4 - fwd * R * 0.15, -R * 0.62]);
       if (CU) { for (var cu = 0; cu < 5; cu++) cs.push([(cu - 2) * R * 0.36 - fwd * R * 0.1, -R * 1.12 - (cu % 2) * R * 0.08]); if (fz > -0.25) cs.push([fwd * R * 0.45 + (fwd >= 0 ? -R * 0.2 : R * 0.2), -R * 0.5], [back * HW * 0.95, R * 0.1]); }
       var cr = R * (CU ? 0.31 : 0.235);
       g.beginPath(); cs.forEach(function (c) { g.moveTo(c[0] + cr, c[1]); g.arc(c[0], c[1], cr, 0, 7); }); g.lineWidth = 3.4; g.strokeStyle = INK; g.stroke();
       g.beginPath(); g.ellipse(-fwd * R * 0.06, -R * 0.35, HW * 0.98, R * 0.75, 0, PI, 0); g.fillStyle = H.b; g.fill();
-      if (fz <= -0.25) { g.beginPath(); g.ellipse(0, 0, HW * 0.97, R * 1.0, 0, 0, 7); g.fill(); }
+      if (fz <= -0.25) { g.beginPath(); g.ellipse(0, -R * (CU ? 0 : 0.1), HW * 0.97, R * (CU ? 1.0 : 0.82), 0, 0, 7); g.fill();
+        if (!CU) { g.beginPath(); g.moveTo(-HW * 0.62, R * 0.55); g.lineTo(HW * 0.62, R * 0.55); g.lineTo(HW * 0.5, R * 0.95); g.lineTo(-HW * 0.5, R * 0.95); g.closePath(); g.fillStyle = tri(COL.skin).s; g.fill(); g.lineWidth = 1.6; g.strokeStyle = INK; g.stroke(); g.fillStyle = H.b; } }
       cs.forEach(function (c) { g.beginPath(); g.arc(c[0], c[1], cr, 0, 7); g.fillStyle = H.b; g.fill(); });
       cs.forEach(function (c, i2) { g.beginPath(); g.arc(c[0] + cr * 0.25, c[1] + cr * 0.2, cr * 0.55, -0.5, 2.2); g.lineWidth = 1; g.strokeStyle = H.s; g.stroke(); if (i2 % 2) { g.beginPath(); g.arc(c[0] - cr * 0.3, c[1] - cr * 0.3, cr * 0.25, 0, 7); g.fillStyle = H.h; g.fill(); } });
       if (fz > -0.25) { var by = -R * 0.36; g.beginPath(); g.moveTo(-HW * 0.9 + (fwd > 0.3 ? HW * 0.6 : 0), by); g.lineTo(HW * 0.9 - (fwd < -0.3 ? HW * 0.6 : 0), by); g.lineWidth = 1.3; g.strokeStyle = INK; g.stroke(); }

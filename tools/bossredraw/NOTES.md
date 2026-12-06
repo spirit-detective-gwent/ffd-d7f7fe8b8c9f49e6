@@ -1,22 +1,23 @@
 # tools/bossredraw: Nails / Tetsu / Jin redrawn (branch boss-redraw off nm-arc-int e4b0582). NOT published.
 
 ## DONE
-- Stage 0 (wiring audit, see below) + boss.js rig (fork of tools/punksredraw/punks.js) with NAILS / TETSU / JIN looks, bake.html (per-boss scale
-  calibration against the old sheets), bake.py, contact.py. First Nails bake reviewed (in /workspace/boss-redraw/bake1, NOT in world/).
+- Stage 0: wiring audit + boss.js rig (fork of tools/punksredraw/punks.js) + bake.html/bake.py (per-boss scale calibration vs the old sheets) + contact.py.
+- Stage A (Nails): art pass (flatter perm with nape from behind, cutaway jacket hem, tapered forearms + white shirt cuffs + gold cufflinks, bigger
+  hands with gold nails, peaked lapels, pocket square), baked to world/mb2_arcadeB_*.webp (walk/run/idle/hurt/kn/down 8x4|4x4, lie, map, fig, fig_hurt,
+  fig_down 248x224 = the cel51 odd sizes replaced) and world/bsp_nails_{w,c}.webp (in place, reloaded with ?v=boss1). Wired by the FFF_BOSSR block
+  (block.js, apply.py; inserted before the 't3113u: Genji teaching-gym entry camera' comment, away from FLIPR/PUNKR/SUITR). Keys re-pointed: mb2_arcade_*, kuroda_*.
+  In game: scene_still / ref_battle show the new art, 0 console errors; battle board draws 92x74 css like every enemy.
+  Stills: /workspace/boss-redraw/shots/nails_old_vs_new.png, nails_battle_vs_ryo.png, nails_overworld.png.
 
 ## NEXT
-1. Nails art pass: perm still reads too round/afro from behind (shrink/flatten), jacket hem boxy in front view, arms a bit tubey in front idle,
-   check gold nails + shades at 1x, check fig/bsp widths fit 124. Then bake TETSU and JIN and review each (contact.py).
-2. block.js + apply.py: ONE marked block @@FFF_BOSSR_BEGIN..END (put it away from FFF_FLIPR / FFF_PUNKR / FFF_SUITR anchors). It must:
-   - re-point IMG by VALUE: any IMG key whose value equals the old embedded mb2_arcade_* / chinpira1_* data URL (aliases kuroda_*, j6_tetsu_*, chinpira1g?)
-     -> wUrl('mb2_arcadeB_<key>') / wUrl('chinpira1B_<key>'); also mb2_arcade_fig_hurt/fig_down (roster/*_cel51, odd sizes 259x596 / 401x220 -> new
-     standard 124x192 / 248x224) and chinpira1_fig_hurt/fig_down (roster/). Re-run once later (jin-arc/casino-arc may alias at their own init).
-   - Tetsu has no idle: add chinpira1_idle (+ j6_tetsu_idle) with SHC 4 (check how the world picks <id>_idle; Flip also set SHR).
-   - BOSSSPEC.poses.{nails,punk,jin}.{w,c}.src re-set with a new ?v= (files are loaded with hardcoded ?v=v6575).
-   - Jin: world/mb2_gameK_* repainted IN PLACE (all aliases mb2_game_* / j6_jin_* use those URLs) -> no key changes.
-3. Old-vs-new stills per character -> /workspace/boss-redraw/shots/<name>_old_vs_new.png; then battle stand vs Ryo + overworld still each.
-4. tools/yk/test_no_old_art.py allow-list for mb2_arcadeB / chinpira1B; full suites via /workspace/flip-redraw/test3/run.sh (SITE=this tree,
-   depot_tree.py), 4x, failures rerun 1x, 0 console errors.
+B. Tetsu: boss.js TETSU look (already written, unreviewed) -> bake `./bake.py ../../world TETSU` (files chinpira1B_*, incl. swag + the new idle, bsp_punk_{w,c}); add a `tetsu` entry
+   to SETS in block.js: keys ['chinpira1','j6_tetsu'], file 'chinpira1B', cols walk/run/swag 8, idle/hurt/kn 4 (extra: ['swag']); POSES add punk:'punk'; check the
+   world picks <id>_idle for Tetsu (SHC idle 4 + SHR) and that no other chinpira1g/ck stuff breaks. Old-vs-new: old_vs_new.py Tetsu chinpira1_ chinpira1B_ punk <out>.
+C. Jin: look written, unreviewed. IMPORTANT: world/mb2_gameK_* are loaded with ?v=v6579 on phones, so bake Jin to NEW names (add PRE JIN -> mb2_gameKB_) and re-point
+   mb2_game_*, j6_jin_*, mb2_gameK_* aliases in SETS (do not repaint in place).
+D. tools/yk/test_no_old_art.py allow-list (mb2_arcadeB / chinpira1B / mb2_gameKB), then full suites (/workspace/flip-redraw/test3/run.sh, SITE=this tree, depot_tree.py), 4x, 1x reruns.
+Tools: old_vs_new.py <Name> <oldpre> <newpre> <bsp> <out>; scene_still.py (env NPC=<id>, arg tree out); ref_battle.py <tree> <foe> <out>. Old art extracted in /workspace/boss-redraw/old.
+After a merge with other branches: `python3 tools/bossredraw/apply.py` (idempotent).
 
 ## Wiring audit (e4b0582)
 - Nails mb2_arcade: walk/run 8x4 (208x272 cells), idle/hurt/kn/down 4x4, lie 672x128, map 129x256, fig 124x192 all EMBEDDED base64 in index.html
