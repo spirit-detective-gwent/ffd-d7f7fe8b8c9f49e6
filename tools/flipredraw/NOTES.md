@@ -47,3 +47,7 @@ coat) or regenerate a portrait in the tokkōfuku with medallion marks.
 - flip_battle 10/10, no_old_art PASS, gb_all 118/118, every ms/ws/ns/gs/land suite full marks.
 - pt4x_tk..ms_quay ran on pass-2a art; ms_approach onward on 2b (rerun of the early half on 2b: test2b/).
 - Pass-2b stills: shots/old_vs_new_p3.png, walk_contact_p3.png, scale_p3.png, battle_vs_ref_p3.png, p3b/battle_idle.png, p3b/redrag_tell.png, p3b/ko_1800.png.
+- Run 2 (test2b/, early half on 2b art): same results as run 1 (known baselines tk_staged 50/55, tk_masa 15/20, nt 37/47).
+  ws_stub and ms_chain exited 1 on a Page.goto load timeout; reruns at 1x with SITE=flip-redraw/wt: ws_stub 3/3, ms_chain 30/30, 0 console errors.
+- Caveat: the run.sh template (from nm-arc-int/test5) runs the ws_* / ms_* suites without SITE, so in the full runs they defaulted to
+  /workspace/waga-stealth/site and /workspace/masa-streets/site, not this tree. Only the two reruns above used flip-redraw/wt.
