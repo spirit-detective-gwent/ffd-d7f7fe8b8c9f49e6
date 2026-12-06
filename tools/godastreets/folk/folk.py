@@ -18,6 +18,8 @@ FOLK = {
   'gs_saito': dict(h=1.0, wide=1.12, skin=C(214, 168, 128), hair=C(40, 36, 36), hairs='buzz', shirt=C(44, 60, 98), apron=C(208, 196, 168), pants=C(54, 56, 64), shoe=C(232, 232, 228), brow=C(40, 34, 30), lip=C(170, 104, 90), blush=0, glasses=0, band=C(246, 244, 238)),
   # Mr. Nakamura: the watch-and-key shop. Seventies, thin, bald crown with grey sides, round glasses, brown cardigan, grey trousers.
   'gs_naka': dict(h=0.97, wide=0.92, skin=C(226, 188, 156), hair=C(200, 198, 194), hairs='bald', shirt=C(132, 96, 66), apron=None, pants=C(118, 118, 124), shoe=C(60, 44, 36), brow=C(170, 166, 160), lip=C(180, 112, 100), blush=0, glasses=1, band=None),
+  # Mr. Hirata: the key-cutting shop (a bath regular, kept in the storeroom). Seventies, a little stooped, short white hair, olive work jacket, leather apron, dark trousers.
+  'gs_hirata': dict(h=0.93, wide=0.96, skin=C(222, 184, 150), hair=C(232, 230, 226), hairs='buzz', shirt=C(96, 104, 70), apron=C(122, 82, 54), pants=C(58, 54, 60), shoe=C(48, 36, 30), brow=C(220, 218, 212), lip=C(176, 110, 98), blush=0, glasses=0, band=None),
 }
 class P:
     def __init__(s, F): s.F = F; s.im = Image.new('RGBA', (192 * SC, 256 * SC), (0, 0, 0, 0)); s.d = ImageDraw.Draw(s.im)

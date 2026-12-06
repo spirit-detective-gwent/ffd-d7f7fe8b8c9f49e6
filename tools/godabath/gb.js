@@ -79,6 +79,7 @@
     '@keyframes gbSh{0%{transform:translate(0,0)}50%{transform:translate(1.5px,-1px)}100%{transform:translate(0,0)}}',
     '.gbrag{position:absolute;width:46px;height:30px;margin:0 0 0 -4px;pointer-events:none;z-index:2800;background:#d8262a;clip-path:polygon(0 0,100% 10%,85% 55%,100% 100%,10% 85%);transform-origin:0 0;animation:gbRag 1.4s ease-in-out 6 alternate}',
     '@keyframes gbRag{0%{transform:skewY(0)}100%{transform:skewY(8deg)}}',
+    '.gbshut{position:absolute;width:58px;height:46px;margin:-46px 0 0 -29px;pointer-events:none;z-index:2;border:2px solid #2a2622;border-radius:3px;background:repeating-linear-gradient(#8d9096 0 5px,#6f7277 5px 7px);box-shadow:0 3px 0 rgba(0,0,0,.35)}.gbshut i{position:absolute;left:21px;top:8px;width:14px;height:26px;background:#f4ecd6;border:1px solid #8a2a1a;box-shadow:inset 0 0 0 2px #fff,inset 0 9px 0 -5px #c8281e}',
     '@media (prefers-reduced-motion:reduce){#gbSurge.on{animation:none}.gbrag{animation:none}}'].join(''); document.head.appendChild(s); }
   function hud(id, cls) { var e = document.getElementById(id); if (!e) { css(); e = document.createElement('div'); e.id = id; var host = document.getElementById('wui') || document.body; host.appendChild(e); } if (cls != null) e.className = cls; return e; }
   function heatDraw() { var e = hud('gbHeat'), h = st().heat, show = inBath() && !W.dgFight; e.className = show ? ('on' + (h >= 3 ? ' s3' : '')) : ''; if (!show) return; var k = 'h' + h; if (e._k === k) return; e._k = k;
@@ -109,13 +110,14 @@
     SURGE.next = T0 + 20000; SURGE.on = 0; heatDraw(); heatSight(); evb('enter:' + k);
     var s = st(); s.pa = s.pa || {};
     if (!s.pa[k]) { s.pa[k] = 1; sv(); later(1600, function () { if (IN !== k || /red/.test((document.getElementById('gbPA') || {}).className || '')) return; if (k === 'sento') pa('COUNTER', 'Closed to regulars. Staff only.'); else if (k === 'sentoU') pa('HALL', 'Mind the wet floor. Mind the boss.'); else pa('COUNTER', 'Uchi no mono janai. Not ours anymore.'); }); } }
-  function leave() { MY.forEach(function (d) { if (d.parentNode) d.remove(); }); MY = []; CEL = []; CL = []; IN = null; tabDrop(); var s = document.getElementById('gbSurge'); if (s) s.className = ''; RAG = null; heatDraw(); heatSight(); }
+  function leave() { if (HIR) { if (HIR.s.el && HIR.s.el.parentNode) HIR.s.el.remove(); HIR = null; } if (PIN) { PIN.men.forEach(function (q) { if (q.el && q.el.parentNode) q.el.remove(); }); } MY.forEach(function (d) { if (d.parentNode) d.remove(); }); MY = []; CEL = []; CL = []; IN = null; tabDrop(); var s = document.getElementById('gbSurge'); if (s) s.className = ''; RAG = null; heatDraw(); heatSight(); }
   GB.leave = leave;
   function ragDraw() { var h = host(); if (!h || RAG) return; RAG = mine(document.createElement('div')); RAG.className = 'gbrag'; RAG.style.left = '560px'; RAG.style.top = '352px'; h.appendChild(RAG); }
 
   /* ---------------- 5. the tick (c2Frame, 10 Hz, bath maps only) ---------------- */
   var acc = 0, lt = 0, lx = null, ly = null;
   function tick() { var t = performance.now(), dt = lt ? Math.min(0.5, (t - lt) / 1000) : 0; lt = t; acc += dt; if (acc < 0.1) return; var step = acc; acc = 0;
+    var rm = room(); if (rm === 'sento') benches(); else if (BEN) benchOff(); if (rm === 'town') shutters(); else if (SH.length) shutOff();
     var k = inBath() ? room() : null; if (k !== IN) { if (k) enter(k); else leave(); } if (!IN) return;
     var r = W.ryo, fz = busy();
     /* steam clouds drift on the clock */
@@ -132,46 +134,76 @@
       (HPC.posts || []).forEach(function (f) { if (!f.s || f.skSpot || !f.skPost) return; var d = Math.hypot(r.x - f.s.x, r.y - f.s.y); if (d > 150 || (HPC.inCone && HPC.inCone(f))) { NOI[f.key] = Math.max(0, (NOI[f.key] || 0) - step); return; }
         NOI[f.key] = (NOI[f.key] || 0) + step; if (NOI[f.key] < 0.5) return; NOI[f.key] = 0; var a = Math.atan2(r.y - f.s.y, r.x - f.s.x); f.skLook = a; f.fa = f.face = a; if (f.skRot) f.skRot.left = Math.max(f.skRot.left, 1.6);
         try { bubbleOn(f.s, '?'); } catch (e) {} try { if (HPC.coneDraw) HPC.coneDraw(f); } catch (e) {} GB.noise = (GB.noise | 0) + 1; evb('noise:' + f.key); }); }
-    tabTick(step, fz); ragTick();
+    tabTick(step, fz); ragTick(); if (IN === 'sentoU') hirPop(); hirTick(fz);
     if (!fz) { heatDraw(); exitsRefresh(); } }
   var cf0 = c2Frame; c2Frame = function () { var r = cf0.apply(this, arguments); try { tick(); } catch (e) { if (!GB.terr) { GB.terr = 1; evb('err:tick:' + (e && e.message)); } } return r; };
 
   /* ---------------- 6. Heat from fights; the Siren; The Tab ---------------- */
   var da0 = dgAfter; dgAfter = function (win, stt) { var r = da0.apply(this, arguments);
     try { var c = stt && stt.ctx; if (c && inBath()) evb('after:' + (win ? 1 : 0) + ':' + Object.keys(c).filter(function (k) { return /amb|hpc|gb|dgk$/.test(k); }).join(','));
-      if (c && c.gbTab) tabDone(win, c); else if (c && inBath()) { if (c.hpcPost && !c.amb) heat(1, 'front'); else if (win && c.amb) heat(-1, 'alleycat'); } } catch (e) { evb('err:after:' + (e && e.message)); }
+      if (c && c.gbPin != null) pinDone(win); else if (c && c.gbTab) tabDone(win, c); else if (c && inBath()) { if (c.hpcPost && !c.amb) heat(1, 'front'); else if (win && c.amb) heat(-1, 'alleycat'); } } catch (e) { evb('err:after:' + (e && e.message)); }
     return r; };
   var REG = GB.REG = [
-    { k: 'ueda', id: 'gs_ueda', nm: 'UEDA', name: 'Mrs. Ueda', shop: 'tofu shop', thanks: [['gs_ueda', 'My shop is still mine. Say it again, young man. Still mine.']] },
-    { k: 'saito', id: 'gs_saito', twin: 1, nm: 'SAITO', name: 'the Saito twins', shop: 'bicycle shop', thanks: [['gs_saito', 'Both of us, still on the sign. Thanks.']] },
-    { k: 'naka', id: 'gs_naka', nm: 'NAKAMURA', name: 'Mr. Nakamura', shop: 'print shop', thanks: [['gs_naka', 'Forty years of presses. I nearly signed them away for a bath.']] }];
+    { k: 'ueda', id: 'gs_ueda', nm: 'UEDA', name: 'Mrs. Ueda', shop: 'sweet shop', thanks: [['gs_ueda', 'My shop is still mine. Say it again, young man. Still mine.']] },
+    { k: 'saito', id: 'gs_saito', twin: 1, nm: 'SAITO', name: 'the Saito twins', shop: 'fish shop', thanks: [['gs_saito', 'Both of us, still on the sign. Thanks.']] },
+    { k: 'naka', id: 'gs_naka', nm: 'NAKAMURA', name: 'Mr. Nakamura', shop: 'watch shop', thanks: [['gs_naka', 'Forty years of watches. I nearly signed them away for a bath.']] }];
   GB.lost = function (k) { return st().tab[k] === 'lost'; };
   GB.lostN = function () { var t = st().tab; return Object.keys(t).filter(function (k) { return t[k] === 'lost'; }).length; };
   function nextReg() { var t = st().tab; for (var i = 0; i < REG.length; i++) if (!t[REG[i].k]) return REG[i]; return null; }
   var PATH = { sento: [[1600, 1160], [1480, 1100], [820, 1160], [700, 1100]], sentoU: [[1700, 1100], [1200, 1160], [700, 1110], [440, 1300]], sentoK: [[1700, 1160], [1200, 1160], [1100, 1270], [440, 1290]] };
   var TAB = null;
   function siren() { var s = st(); if (s.heat < 3 || !inBath()) return; s.heat = 1; s.sirens = (s.sirens | 0) + 1; GB.heat = 1; sv(); heatDraw(); heatSight(); evb('siren:' + s.sirens);
-    try { sfx('alarm'); } catch (e) {} var R = nextReg(); if (!R) { pa('COUNTER', 'Every account\u2019s closed. Nobody left to sign.', true); return; } tabStart(R); }
+    try { sfx('alarm'); } catch (e) {} pa('BOILER', s.sirens >= 2 ? 'Second whistle. Kaneda\u2019s men are on the stairs.' : 'Whistle\u2019s up. Every door, every man.', true);
+    pincer(s.sirens >= 2, function () { var R = nextReg(); if (!R) { pa('COUNTER', 'Every account\u2019s closed. Nobody left to sign.', true); return; } if (s.cut) { pa('HALL', '\u2026The PA\u2019s dead. Nobody can read the names.', false); evb('tab:cut'); return; } tabStart(R); }); }
+  /* ---- the pincer (draft B3): 3 run in on the map, 2 more join on round 2 (5 in the fight, never more than 3 on the map). 2nd Siren: veterans ---- */
+  var PIN = null;
+  function pincer(vet, then) { var k = room(), P = PATH[k], r = W.ryo; if (!P || !r || PIN) { then(); return; } var n = st().sirens | 0;
+    var men = [0, 1, 2].map(function (i) { var s = c2Npc('c2_hustler', P[0][0] + i * 30, P[0][1] + (i - 1) * 26, 0); s.el.classList.add('gbpin'); if (vet) s.el.style.filter = 'brightness(.8) contrast(1.15)'; return s; });
+    PIN = { men: men, then: then, vet: vet, t: 0 }; evb('pincer:' + (vet ? 'vet' : 'hustlers'));
+    var t0 = performance.now(); (function run() { if (!PIN) return; var u = Math.min(1, (performance.now() - t0) / 900); men.forEach(function (s, i) { var tx = r.x + (i - 1) * 46, ty = r.y + 52; s.x += (tx - s.x) * u * 0.35; s.y += (ty - s.y) * u * 0.35; try { waddle(s, 1, Math.atan2(r.y - s.y, r.x - s.x)); } catch (e) {} place(s, 0); }); if (u < 1) requestAnimationFrame(run); else go(); })();
+    function go() { var keys = [0, 1, 2].map(function (i) { return 'gb_pin_' + n + '_' + i; });
+      talk([['c2_hustler', vet ? 'Kaneda\u2019s men don\u2019t buy the happi, kid. Doors are shut.' : 'Whistle\u2019s up! Doors are shut till you\u2019re down!']], function () {
+        fight(['c2_hustler', 'c2_hustler', 'c2_hustler'], false, { dg: 'c2', dgk: keys[0], dgks: keys, dgm: W.inside && W.inside.id, gbPin: n, gbHp: vet ? [18, 18, 18] : [15, 15, 15], gbJoinHp: vet ? 15 : 12,
+          joinIn: { id: 'c2_hustler', round: 2, n: 2, nm: vet ? 'Veteran' : 'Hustler', line: 'The lights cut. Two more come in from behind.' }, c2pos: men.map(function (s) { return ['c2_hustler', s.x, s.y]; }) }); }); } }
+  function pinDone(win) { var P0 = PIN; PIN = null; if (!P0) return; P0.men.forEach(function (s) { if (s.el && s.el.parentNode) s.el.remove(); s.gone = 1; }); evb('pincer:' + (win ? 'won' : 'lost'));
+    if (win) whenFree(P0.then); else { var R = nextReg(); if (R && !st().cut) { st().tab[R.k] = 'lost'; sv(); evb('tab:lost:' + R.k); } } }
+  /* HP: the pincer's table numbers (and the boss's power-ups) on top of FFF_HPC's curve */
+  var U0 = root.FFF_UI; if (U0 && typeof U0.startMatch === 'function') { var sm0 = U0.startMatch; U0.startMatch = function (me, story) { var r = sm0.apply(this, arguments);
+      try { var c = story && story.ctx, b = U0.ST && U0.ST.b; if (c && b && b.grp) { if (c.gbHp) b.grp.forEach(function (q, i) { if (c.gbHp[i]) { q.max = c.gbHp[i]; q.hp = c.gbHp[i]; } });
+          if (c.gbJoinHp && b.joinIn) b.joinIn.hp = c.gbJoinHp; if (c.gbHp || c.gbJoinHp) { evb('hp:' + b.grp.map(function (q) { return q.hp; }).join('/') + (b.joinIn ? '+' + (b.joinIn.n || 1) + 'x' + b.joinIn.hp : '')); try { U0.render(false); } catch (e1) {} } } } catch (e) { evb('err:hp:' + (e && e.message)); }
+      return r; }; }
   GB.siren = function () { st().heat = 3; siren(); };
-  function tabStart(R) { var k = room(), P = PATH[k]; if (!P || TAB) return; pa('COUNTER', R.nm + '. Your account\u2019s closed. Counter.', true);
-    var mk = function (id, i) { var s = c2Npc(id, P[0][0], P[0][1], 0); s.el.classList.add('gbtab'); s.gbI = i; return s; };
+  function tabStart(R) { var k = room(), P = PATH[k]; if (!P) return; if (TAB) { evb('tab:busy'); return; } pa('COUNTER', R.nm + '. Your account\u2019s closed. Counter.', true);
+    var mk = function (id, i) { var s = folkSize(c2Npc(id, P[0][0], P[0][1], 0)); s.el.classList.add('gbtab'); s.gbI = i; return s; };
     var ppl = [mk('c2_hustler', 0), mk(R.id, 1)]; if (R.twin) ppl.push(mk(R.id, 2)); ppl.push(mk('c2_hustler', 3));
     ppl.forEach(function (s, i) { s.gbD = -i * 46; });
     TAB = { R: R, k: k, P: P, ppl: ppl, d: 0, len: 0, go: 0, t: 0 }; for (var i = 1; i < P.length; i++) TAB.len += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
     evb('tab:start:' + R.k); later(900, function () { if (TAB && TAB.R === R && !TAB.go) say0([['aoi', 'They\u2019re walking ' + R.name + ' to the counter. Get between them, or she signs it away.'.replace(' she ', R.twin ? ' they ' : ' she ')]]); }); }
+  /* the folk sheets draw the figure inside a roomy cell: size them up to stand as tall as the crew (owners do the same on the streets) */
+  function folkSize(sp) { try { if (!/^gs_/.test(sp.el.dataset.who || '')) return sp; var k = 1.42; sp.k = k; sp.el.style.width = (SPW * k) + 'px'; sp.el.style.height = (SPH * k) + 'px'; place(sp, 0); } catch (e) {} return sp; }
+  GB.folkSize = folkSize;
+  /* folk walk with their own 8-frame walk sheet (cel loop by facing row: down, left, right, up) */
+  function rowOf(a) { var c = Math.cos(a), n = Math.sin(a); return Math.abs(c) >= Math.abs(n) * 0.9 ? (c < 0 ? 1 : 2) : (n > 0 ? 0 : 3); }
+  function folkWalk(sp, moving, a) { var id = sp.el && sp.el.dataset.who; if (!/^gs_/.test(id || '')) { try { waddle(sp, moving ? 1 : 0, a); } catch (e) {} return; }
+    var k = moving ? id + '_gbw' : id + '_skI'; if (!IMG[k]) { IMG[k] = wUrl(id + (moving ? '_walk' : '_idle')); SHC[k] = moving ? 8 : 4; try { SHR[k] = 4; } catch (e) {} }
+    var row = rowOf(a); if (!sp.loop || sp.loop.sh !== k || sp.loop.row !== row) try { celLoop(sp, k, row, { ms: moving ? 120 : 330, restart: 1 }); } catch (e) {} place(sp, 0); }
+  GB.folkWalk = folkWalk;
   function say0(L) { try { comment(L); } catch (e) {} } /* a bubble: never blocks the walk */
   function atD(P, d) { if (d <= 0) return [P[0][0], P[0][1], Math.atan2(P[1][1] - P[0][1], P[1][0] - P[0][0])]; for (var i = 1; i < P.length; i++) { var L = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); if (d <= L) { var u = d / L; return [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * u, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * u, Math.atan2(P[i][1] - P[i - 1][1], P[i][0] - P[i - 1][0])]; } d -= L; } var n = P.length - 1; return [P[n][0], P[n][1], 0]; }
   function tabTick(step, fz) { if (!TAB || TAB.go) return; if (fz) return; var r = W.ryo; TAB.d += step * 52;
-    TAB.ppl.forEach(function (s) { var p = atD(TAB.P, TAB.d + s.gbD); s.x = p[0]; s.y = p[1]; try { waddle(s, 1, p[2]); } catch (e) {} place(s, 0); });
+    TAB.ppl.forEach(function (s) { var p = atD(TAB.P, TAB.d + s.gbD); s.x = p[0]; s.y = p[1]; folkWalk(s, 1, p[2]); place(s, 0); });
     if (r && TAB.ppl.some(function (s) { return s.gbD > -TAB.d && Math.hypot(s.x - r.x, s.y - r.y) < 70; })) { tabFight(); return; }
     if (TAB.d + TAB.ppl[TAB.ppl.length - 1].gbD >= TAB.len) tabLost(); }
   function tabFight() { var T = TAB; T.go = 1; evb('tab:fight:' + T.R.k); W.path = []; var men = T.ppl.filter(function (s) { return s.gbI === 0 || s.gbI === 3; }); men.forEach(function (s) { try { waddle(s, 0, Math.atan2(W.ryo.y - s.y, W.ryo.x - s.x)); } catch (e) {} });
     talk([['c2_hustler', 'Account\u2019s closed. Walk on, kid.'], ['ryo', 'Let ' + (T.R.twin ? 'them' : 'her') + ' go.']], function () {
       var keys = ['gb_tab_' + T.R.k + '_0', 'gb_tab_' + T.R.k + '_1'];
       fight(['c2_hustler', 'c2_hustler'], false, { dg: 'c2', dgk: keys[0], dgks: keys, dgm: W.inside && W.inside.id, gbTab: T.R.k, c2pos: men.map(function (s) { return ['c2_hustler', s.x, s.y]; }) }); }); }
-  function tabDone(win, c) { var T = TAB; var R = REG.filter(function (q) { return q.k === c.gbTab; })[0]; if (!R) return; var s = st(); if (s.tab[R.k]) return;
-    if (win) { s.tab[R.k] = 'saved'; sv(); evb('tab:saved:' + R.k); if (T) T.ppl.forEach(function (p) { if (p.gbI === 0 || p.gbI === 3) { if (p.el) p.el.remove(); p.gone = 1; } });
-      whenFree(function () { talk(R.thanks.concat([['aoi', 'Out the back, through the laundry. Flip\u2019s Punks will walk you home.']]), function () { tabDrop(); }); }); }
+  function tabDone(win, c) { var R = REG.filter(function (q) { return q.k === c.gbTab; })[0]; if (!R) return; var s = st(); if (s.tab[R.k]) { evb('tab:dup:' + R.k); return; }
+    if (win) { s.tab[R.k] = 'saved'; sv(); evb('tab:saved:' + R.k); var T = TAB; TAB = null; /* the escort is over now: the next Siren can start the next one at once */
+      var ppl = T ? T.ppl : []; ppl.forEach(function (p) { if (p.gbI === 0 || p.gbI === 3) { if (p.el) p.el.remove(); p.gone = 1; } });
+      var folk = ppl.filter(function (p) { return !p.gone; });
+      whenFree(function () { evb('tab:thanks:' + R.k); talk(R.thanks.concat([['aoi', 'Out the back, through the laundry. Flip\u2019s Punks will walk you home.']]), function () {
+        folk.forEach(function (p) { if (!p.el) return; p.el.style.transition = 'opacity .6s'; p.el.style.opacity = '0'; later(650, function () { if (p.el && p.el.parentNode) p.el.remove(); p.gone = 1; }); }); }); }); }
     else { tabLost(1); } }
   function tabLost(fromFight) { var T = TAB, R = T ? T.R : null; if (!R) return; var s = st(); s.tab[R.k] = 'lost'; sv(); evb('tab:lost:' + R.k); tabDrop();
     pa('COUNTER', 'Signed. ' + R.name.replace(/^the /, '') + '\u2019s ' + R.shop + ' isn\u2019t ' + (R.twin ? 'theirs' : (R.k === 'ueda' ? 'hers' : 'his')) + ' anymore.', true);
@@ -180,8 +212,70 @@
   GB.tab = function () { return TAB ? { k: TAB.R.k, d: Math.round(TAB.d), len: Math.round(TAB.len), go: TAB.go, at: TAB.ppl.map(function (p) { return [Math.round(p.x), Math.round(p.y)]; }) } : null; };
 
   /* ---------------- 7. Flip's red rag on the drying deck (bond step 4): the deck look ties it; the chute opens after ---------------- */
+
+  /* ---------------- 8. spots: heal spots (receipts), Hirata, the PA panel ---------------- */
+  function D(k) { try { return INT[C2R[k]]; } catch (e) { return null; } }
+  var SPOTS = { sento: [{ id: 'gb_milk', r: [1420, 930, 1500, 1010], at: [1460, 1060], face: 0, lab: 'Milk fridge' }],
+    sentoU: [{ id: 'gb_miso', r: [1240, 930, 1600, 1010], at: [1420, 1060], face: 0, lab: 'Miso pot' }, { id: 'gb_hirata', r: [1920, 700, 2000, 790], at: [1960, 830], face: 0, lab: 'Talk' }],
+    sentoK: [{ id: 'gb_pa', r: [1500, 930, 1680, 1010], at: [1590, 1060], face: 0, lab: 'PA panel' }] };
+  Object.keys(SPOTS).forEach(function (k) { var d = D(k); if (!d || !d.spots) return; SPOTS[k].forEach(function (p) { if (!d.spots.some(function (q) { return q.id === p.id; })) d.spots.push(p); }); });
+  function spotOk(a) { var s = st(); if (!nailsRun() || E().seal_sento) return false; if (a === 'gb_hirata') return !s.hir; if (a === 'gb_pa') return !s.cut; return true; }
+  if (typeof c2Tags === 'function') { var tg0 = c2Tags; c2Tags = function () { var out = tg0.apply(this, arguments); try { if (out) out = out.filter(function (t) { var m = t && t.key && /:(gb_[a-z]+)$/.exec(t.key); return !m || spotOk(m[1]); }); } catch (e) {} return out; }; }
+  if (typeof c2ActC === 'function') { var ac0 = c2ActC; c2ActC = function (k, a) { try { if (/^gb_/.test(a || '') && nailsRun()) { act(a); return true; } } catch (e) { evb('err:act:' + (e && e.message)); } return ac0.apply(this, arguments); }; }
+  function act(a) { evb('act:' + a); if (!spotOk(a)) return; if (a === 'gb_milk' || a === 'gb_miso') return heal(a); if (a === 'gb_hirata') return hirTalk(); if (a === 'gb_pa') return cutSale(); }
+  /* receipts (draft B1 "Bells"): healing writes a receipt on the PA; 3 receipts and the Tab starts early */
+  function heal(a) { var s = st(); if (SAVE.hp >= MAXHP) { say0([['aoi', a === 'gb_milk' ? 'You\u2019re fine. Every bottle we open goes on somebody\u2019s tab.' : 'Save it. Tome\u2019s pot writes a receipt too.']]); return; }
+    var h0 = SAVE.hp; SAVE.hp = Math.min(MAXHP, SAVE.hp + 10); try { hud(); } catch (e) {} try { if (typeof vitFlo === 'function') vitFlo('hp', SAVE.hp - h0); } catch (e) {} try { AU.play('pl_heal'); } catch (e) {}
+    s.rc = (s.rc | 0) + 1; sv(); evb('receipt:' + s.rc); pa('COUNTER', (a === 'gb_milk' ? 'One coffee milk' : 'One bowl of miso') + '. On the tab. Receipt ' + s.rc + ' of 3.', s.rc >= 3);
+    if (s.rc >= 3) { s.rc = 0; sv(); var R = nextReg(); if (R && !s.cut) later(1400, function () { whenFree(function () { evb('receipt:tab'); tabStart(R); }); }); } }
+  /* Hirata (bond step 2): drop the clerk, then walk him out through the laundry. A cone touching him = Heat +1. */
+  var HIR = null;
+  function hirPop() { if (HIR && !(HIR.s.el && HIR.s.el.isConnected)) HIR = null; if (HIR || IN !== 'sentoU' || st().hir) return; var h = folkSize(c2Npc('gs_hirata', 1960, 745, -PI / 2)); h.el.classList.add('gbhir'); h.nqSit = 0;
+    try { if (IMG.gs_hirata_sit && typeof celLoop === 'function') { celLoop(h, 'gs_hirata_sit', 3, { ms: 600 }); h.gbSit = 1; } } catch (e) {} HIR = { s: h, fol: 0, trail: [], seenT: 0 }; }
+  function clerkUp() { return !c2S().f.hcp_u_4; }
+  function hirTalk() { if (!HIR) return; if (clerkUp()) { talk([['gs_hirata', 'Not with him watching. He\u2019s got my pen and my shop on that table.']]); return; }
+    if (HIR.fol) { say0([['gs_hirata', 'I\u2019m right behind you.']]); return; }
+    talk([['gs_hirata', 'They had me signing my keys away. Forty years of locks. My father\u2019s bench.'], ['ryo', 'Stay behind me. Through the laundry, out the back.'], ['aoi', 'Keep out of their eyes. If one of them sees him, the whole house hears it.'], ['gs_hirata', 'I cut keys for this house when he was a boy. I know the floor.']], function () {
+      HIR.fol = 1; try { if (typeof celLoopOff === 'function') celLoopOff(HIR.s); } catch (e) {} HIR.s.gbSit = 0; evb('hirata:follow'); }); }
+  function hirTick(fz) { if (!HIR || fz) return; var r = W.ryo, h = HIR.s; if (!r || !HIR.fol) return;
+    HIR.trail.push([r.x, r.y]); if (HIR.trail.length > 60) HIR.trail.shift(); var tg = HIR.trail[Math.max(0, HIR.trail.length - 9)], d = Math.hypot(tg[0] - h.x, tg[1] - h.y);
+    if (d > 4) { var sp = Math.min(d, 26), a = Math.atan2(tg[1] - h.y, tg[0] - h.x); h.x += (tg[0] - h.x) / d * sp; h.y += (tg[1] - h.y) / d * sp; HIR.a = a; folkWalk(h, 1, a); } else folkWalk(h, 0, HIR.a == null ? D_ : HIR.a);
+    var t = performance.now(); if (t > HIR.seenT) (HPC.posts || []).forEach(function (f) { if (!f.s || !f.s.el || !f.s.el.isConnected || f.skSpot || t < HIR.seenT) return; var sg = HPC.sight ? HPC.sight(f) : { a: 0.8, r: 150 }, dx = h.x - f.s.x, dy = h.y - f.s.y, dd = Math.hypot(dx, dy);
+      var da = Math.atan2(dy, dx) - f.skLook; while (da > PI) da -= 2 * PI; while (da < -PI) da += 2 * PI; if (dd < sg.r && Math.abs(da) <= sg.a) { HIR.seenT = t + 4000; try { bubbleOn(f.s, '!'); } catch (e) {} evb('hirata:seen:' + f.key); heat(1, 'hirata'); say0([['aoi', 'He saw Hirata! Move!']]); } });
+    if (r.x < 560 && r.y > 1230 && Math.hypot(h.x - r.x, h.y - r.y) < 120) hirFree(); }
+  function hirFree() { var H = HIR; H.fol = 0; st().hir = 'freed'; sv(); evb('hirata:freed');
+    talk([['aoi', 'Flip\u2019s Punks are at the back door. They\u2019ll walk him home.'], ['gs_hirata', 'My shop opens tomorrow. Tell nobody upstairs.'], ['ryo', 'Upstairs is about to have bigger problems.']], function () { if (H.s.el) { H.s.el.style.transition = 'opacity .6s'; H.s.el.style.opacity = '0'; } later(650, function () { if (H.s.el && H.s.el.parentNode) H.s.el.remove(); }); if (HIR === H) HIR = null; }); }
+  GB.hir = function () { return HIR ? { fol: HIR.fol, x: Math.round(HIR.s.x), y: Math.round(HIR.s.y) } : null; };
+  /* the PA panel (bond step 3): Kaneda's two down, pull the cable on tonight's sale call. No more names get read. */
+  function cutSale() { var f = c2S().f; if (!(f.nq_k_0 && f.nq_k_1)) { say0([['aoi', 'Not with Kaneda\u2019s two standing on it.']]); return; }
+    talk([['', '<p class="dim">A gray steel box on the wall, a microphone on a hook. A sheet of names taped beside it, three of them ticked for tonight.</p>'], ['ryo', 'Tonight\u2019s sale.'], ['aoi', 'Pull it.']], function () { var s = st(); s.cut = 1; sv(); evb('cut'); try { sfx('hit'); } catch (e) {} pa('HALL', '\u2026Who cut the sale?', true); }); }
+
+  /* ---------------- 9. the held bath: the regulars nobody signed over sit on the benches ---------------- */
+  var BEN = null;
+  function benches() { if (BEN && BEN.some(function (b) { return !(b.el && b.el.isConnected); })) benchOff(); if (BEN || room() !== 'sento' || !nailsRun() || !E().seal_sento) return; BEN = []; var t = st().tab, xs = [1040, 1110, 1180, 1250], i = 0;
+    REG.forEach(function (R) { if (t[R.k] === 'lost') return; for (var j = 0; j < (R.twin ? 2 : 1); j++) { var x = xs[i++] || 1250, b = folkSize(c2Npc(R.id, x, 1210, D_)); try { if (IMG[R.id + '_sit']) celLoop(b, R.id + '_sit', 0, { ms: 600 }); } catch (e) {} b.el.style.pointerEvents = 'none'; BEN.push(b); } });
+    evb('benches:' + BEN.length); }
+  function benchOff() { if (BEN) BEN.forEach(function (b) { if (b.el && b.el.parentNode) b.el.remove(); }); BEN = null; }
+  GB.benchN = function () { return BEN ? BEN.length : 0; };
+
+  /* ---------------- 10. Gōda's streets: a lost regular's shop stays shuttered for good (an ofuda on the shutter) ---------------- */
+  var SHUT = { ueda: [1532, 2524], saito: [1990, 2444], naka: [1532, 2300] }, SH = [];
+  function shutters() { if (SH.length && !SH[0].isConnected) SH = []; if (SH.length || room() !== 'town' || !nailsRun()) return; var h = host(); if (!h) return; var t = st().tab;
+    REG.forEach(function (R) { if (t[R.k] !== 'lost' || !SHUT[R.k]) return; var d = document.createElement('div'); d.className = 'gbshut'; d.dataset.k = R.k; d.style.left = SHUT[R.k][0] + 'px'; d.style.top = SHUT[R.k][1] + 'px'; d.style.zIndex = String(SHUT[R.k][1]); d.innerHTML = '<i></i>'; h.appendChild(d); SH.push(d); });
+    if (SH.length) evb('shutters:' + SH.length); }
+  function shutOff() { SH.forEach(function (d) { if (d.parentNode) d.remove(); }); SH = []; }
+  GB.shutN = function () { return SH.filter(function (d) { return d.isConnected; }).length; };
+
   function ragTick() { var w = E().nqW || {}; if (IN !== 'sentoK' || !w.deck || w.rag || busy()) return; w.rag = 1; sv(); evb('rag');
     talk([['ryo', 'Flip\u2019s rag. Tied over the alley, where his boys can see it.'], ['aoi', 'When the medallion comes off, they\u2019ll know to walk in.'], ['aoi', 'Then we go down.']], function () { ragDraw(); exitsRefresh(); }); }
+
+  /* ---------------- 11. the lore reactions: his history explains him, it doesn't excuse him ---------------- */
+  (function () { var VO = NQ.VO; if (!VO || !VO.lore) return; var all = function (L) { return { fierce: L, strategic: L, balanced: L }; };
+    VO.lore.altar = all([['aoi', 'They offered him help. He didn\u2019t turn up.'], ['ryo', 'Nobody shut that door on him. He shut it on the alley.'], ['ryo', 'Take the key. We\u2019re going down there.', { hype: 1 }]]);
+    VO.lore.banzuke = all([['aoi', 'The second-best wrestler in Japan.'], ['ryo', 'And the first one who couldn\u2019t stand being done.']]);
+    VO.lore.loan = all([['aoi', 'He read it.'], ['ryo', 'And wrote \u201cfine\u201d next to the part where his men take the alley\u2019s money.']]);
+    VO.lore.towels = all([['ryo', 'He still folds their towels.'], ['aoi', 'Because he thinks they\u2019re his. The towels, the shops, the people.']]);
+    evb('lore'); })();
 
   evb('ready');
   } catch (e) { try { root.__GB_ERR = String(e && e.message); ev('world:gb:err:init:' + (e && e.message)); } catch (e1) {} }

@@ -103,8 +103,9 @@ async def c_tab(pg):
     await to_bath(pg, extra="for(var i=0;i<8;i++)S.f['lm_sento_'+i]=1;")
     await put(pg, 1250, 1250); await pg.wait_for_timeout(2400); await drain(pg, 3)
     await J(pg, "window.__evs=[]"); await J(pg, "FFF_GB.siren()")
-    ok('tab:siren_pa', await wait_ev(pg, r'gb:pa:COUNTER', 3000) and await J(pg, "!!document.querySelector('#gbPA.red')"))
-    ok('tab:start', await wait_ev(pg, r'gb:tab:start:ueda', 3000))
+    ok('tab:siren_pa', await wait_ev(pg, r'gb:pa:BOILER', 3000) and await J(pg, "!!document.querySelector('#gbPA.red')"))
+    await wait_ev(pg, r'gb:pincer:', 3000); await drain(pg, 4); await inb(pg, 8000); await win(pg, 20); await settle(pg, 9000)
+    ok('tab:start', await wait_ev(pg, r'gb:tab:start:ueda', 6000))
     ok('tab:heat_back_to_1', await J(pg, "FFF_GB.st().heat") == 1)
     await drain(pg, 4); await pg.wait_for_timeout(1200); await shot(pg, 'tab_escort')
     # intercept: step into their path
@@ -114,18 +115,115 @@ async def c_tab(pg):
     await drain(pg, 6); ok('tab:battle', await inb(pg, 8000)); await win(pg); await settle(pg, 9000)
     ok('tab:saved', await J(pg, "FFF_GB.st().tab.ueda") == 'saved' and await wait_ev(pg, r'gb:tab:saved:ueda', 2000))
     ok('tab:thanks_line', await J(pg, "(window.__lines||[]).some(function(l){return /^gs_ueda: .*Still mine/.test(l)})"), await J(pg, "(window.__lines||[]).slice(-4)"))
+    await drain(pg, 6); await settle(pg, 6000)
+    ok('tab:thanks_once', await J(pg, "(window.__evs||[]).filter(function(x){return x==='world:gb:tab:thanks:ueda'}).length") == 1 and not await wait_ev(pg, r'gb:tab:dup', 10), await J(pg, "(window.__lines||[]).filter(function(l){return /Still mine/.test(l)}).length"))
     await settle(pg, 6000)
     # the second one: let them pass -> signed over for good
     await put(pg, 300, 1200); await J(pg, "FFF_GB.siren()")
-    ok('tab2:start', await wait_ev(pg, r'gb:tab:start:saito', 3000))
+    await wait_ev(pg, r'gb:pincer:', 3000); await drain(pg, 4); await inb(pg, 8000); await win(pg, 20); await settle(pg, 9000); await put(pg, 300, 1200)
+    ok('tab2:start', await wait_ev(pg, r'gb:tab:start:saito', 6000), await J(pg, "JSON.stringify({tab:FFF_GB.tab(),st:FFF_GB.st(),ev:(window.__evs||[]).filter(function(x){return /gb:/.test(x)}).slice(-6)})"))
     await J(pg, "(function(){var T=FFF_GB.tab();return 1})()")
     for i in range(60):
         if await J(pg, "FFF_GB.st().tab.saito==='lost'"): break
         await drain(pg, 2); await J(pg, "(function(){var t=FFF_GB.tab();if(t&&t.at[0][0]<520){W.ryo.x=1250;W.ryo.y=1250;place(W.ryo,0)}return 1})()"); await pg.wait_for_timeout(400)
     ok('tab2:lost', await J(pg, "FFF_GB.st().tab.saito") == 'lost' and await J(pg, "FFF_GB.lostN()") == 1)
     await drain(pg, 6); await settle(pg)
+WALK = {'sento': [('genkan', 440, 1150), ('changing', 1200, 1250), ('bath_hall', 2080, 1000), ('bath_hall_top', 1960, 700), ('steam_corridor', 1200, 600), ('boiler_door', 900, 480)],
+        'sentoU': [('laundry', 600, 1150), ('kitchen', 1750, 1120), ('storeroom', 1750, 600), ('stairwell', 600, 560)],
+        'sentoK': [('goda_room', 600, 1150), ('trophy', 1700, 1150), ('altar', 1750, 600), ('deck', 650, 520)]}
+async def c_walk(pg):
+    await to_bath(pg, extra="e.nqW={uKey:1,kKey:1};")
+    for k in ('sento', 'sentoU', 'sentoK'):
+        if k != 'sento':
+            await J(pg, "(function(k){c2Go(k,[440,1290,3]);return 1})('%s')" % k); await pg.wait_for_timeout(1500); await settle(pg, 9000); await J(pg, HUSH)
+        for nm, x, y in WALK[k]:
+            await put(pg, x, y); await pg.wait_for_timeout(700)
+            info = await J(pg, "JSON.stringify({room:c2Room(),dg:!!W.dgFight,ex:[].filter.call(document.querySelectorAll('.gbexit'),function(d){var r=d.getBoundingClientRect();return r.x>-20&&r.x<420&&r.y>0&&r.y<860}).map(function(d){return d.textContent}),walk:okAt(%d,%d)})" % (x, y))
+            L('WALK', k, nm, info)
+            ok('walk:%s:%s:walkable' % (k, nm), await J(pg, "okAt(%d,%d)" % (x, y)))
+            await shot(pg, 'walk_%s_%s' % (k, nm))
+            if await J(pg, "!!W.dgFight") or await inb(pg, 300): await win(pg); await settle(pg, 8000)
+EMPTY = "for(var i=0;i<8;i++)S.f['lm_sento_'+i]=1;"
+async def c_pincer(pg):
+    await to_bath(pg, extra=EMPTY)
+    await put(pg, 1250, 1250); await pg.wait_for_timeout(2400); await drain(pg, 3); await J(pg, "window.__evs=[]")
+    await J(pg, "FFF_GB.siren()")
+    ok('pin:start', await wait_ev(pg, r'gb:pincer:hustlers', 3000))
+    await pg.wait_for_timeout(1500); await shot(pg, 'pincer_run_in')
+    await drain(pg, 4); ok('pin:battle', await inb(pg, 8000))
+    ok('pin:hp_15x3_join_2x12', await wait_ev(pg, r'gb:hp:15/15/15\+2x12', 3000), await J(pg, "(window.__evs||[]).filter(function(x){return /gb:hp|ha:/.test(x)})"))
+    await win(pg, 20); await settle(pg, 9000)
+    ok('pin:won_then_tab', await wait_ev(pg, r'gb:pincer:won', 3000) and await wait_ev(pg, r'gb:tab:start:ueda', 5000))
+    await J(pg, "(function(){var t=FFF_GB.tab();return 1})()")
+    t = await J(pg, "FFF_GB.tab()"); await put(pg, t['at'][0][0] - 60, t['at'][0][1]); await wait_ev(pg, r'gb:tab:fight', 5000); await drain(pg, 6); await inb(pg, 6000); await win(pg); await settle(pg, 9000); await drain(pg, 6); await settle(pg)
+    await J(pg, "window.__evs=[]"); await J(pg, "FFF_GB.siren()")
+    ok('pin2:veterans', await wait_ev(pg, r'gb:pincer:vet', 3000)); await drain(pg, 4); await inb(pg, 8000)
+    for i in range(10):
+        if await wait_ev(pg, r'gb:hp:18', 300): break
+        await drain(pg, 3)
+    ok('pin2:hp_18x3_join_2x15', await wait_ev(pg, r'gb:hp:18/18/18\+2x15', 3000), await J(pg, "(window.__evs||[]).filter(function(x){return /gb:|ha:/.test(x)}).slice(-8)"))
+    await win(pg, 20); await settle(pg, 9000)
+async def c_spots(pg):
+    await to_bath(pg, extra=EMPTY)
+    await J(pg, "SAVE.hp=Math.max(1,MAXHP-40);window.__evs=[]")
+    for i in range(3):
+        await J(pg, "c2ActC('sento','gb_milk')"); await pg.wait_for_timeout(300)
+    ok('receipt:3', await wait_ev(pg, r'gb:receipt:3', 2000) and await J(pg, "SAVE.hp") > 0)
+    ok('receipt:tab_early', await wait_ev(pg, r'gb:tab:start:', 6000))
+    await shot(pg, 'receipt_tab')
+    await J(pg, "FFF_GB.leave&&1")
+    # Hirata: storeroom, clerk + kitchen pair down
+    await J(pg, "(function(){var f=c2S().f;f.hcp_u_4=1;f.nq_u_0=1;f.nq_u_1=1;return 1})()")
+    await J(pg, "c2Go('sentoU',[1960,840,3])"); await pg.wait_for_timeout(1500); await settle(pg, 9000); await J(pg, HUSH)
+    for i in range(20):
+        if await J(pg, "!!FFF_GB.hir()"): break
+        await pg.wait_for_timeout(200)
+    ok('hirata:sat', await J(pg, "!!FFF_GB.hir()")); await put(pg, 1960, 840); await pg.wait_for_timeout(400); await shot(pg, 'hirata_storeroom')
+    ok('hirata:tag', await J(pg, "(c2Tags('sentoU',INT[C2R.sentoU])||[]).some(function(t){return /gb_hirata/.test(t.key)})") is not False)
+    await J(pg, "c2ActC('sentoU','gb_hirata')"); await drain(pg, 8); await settle(pg)
+    ok('hirata:follow', await J(pg, "FFF_GB.hir()&&FFF_GB.hir().fol") == 1)
+    ok('hirata:portrait_line', await J(pg, "(window.__lines||[]).some(function(l){return /^gs_hirata: .*keys away/.test(l)})"))
+    for x, y in [(1960, 900), (1760, 900), (1760, 1100), (1500, 1100), (1200, 1160), (900, 1150), (700, 1200), (500, 1260)]:
+        for k in range(6):
+            await J(pg, "(function(x,y){W.ryo.x+=(x-W.ryo.x)/3;W.ryo.y+=(y-W.ryo.y)/3;place(W.ryo,0);camera(true);return 1})(%d,%d)" % (x, y)); await pg.wait_for_timeout(120)
+        if (x, y) == (1200, 1160):
+            await pg.wait_for_timeout(900); await shot(pg, 'hirata_follow')
+    ok('hirata:freed', await wait_ev(pg, r'gb:hirata:freed', 5000), await J(pg, "JSON.stringify({h:FFF_GB.hir(),r:[W.ryo.x,W.ryo.y]})"))
+    await drain(pg, 6); await settle(pg)
+    # the PA panel
+    await J(pg, "(function(){var f=c2S().f;f.nq_k_0=1;f.nq_k_1=1;return 1})()")
+    await J(pg, "c2Go('sentoK',[1590,1080,3])"); await pg.wait_for_timeout(1500); await settle(pg, 9000); await J(pg, HUSH)
+    await put(pg, 1590, 1070); await J(pg, "window.__evs=[]"); await J(pg, "c2ActC('sentoK','gb_pa')"); await drain(pg, 6); await settle(pg)
+    ok('cut:done', await wait_ev(pg, r'gb:cut', 3000) and await J(pg, "FFF_GB.st().cut") == 1); await shot(pg, 'pa_cut')
+    await J(pg, "window.__evs=[]"); await J(pg, "FFF_GB.siren()"); await drain(pg, 4); await inb(pg, 8000); await win(pg, 20); await settle(pg, 9000)
+    ok('cut:no_tab', await wait_ev(pg, r'gb:tab:cut', 5000) and not await J(pg, "!!FFF_GB.tab()"))
+async def c_lore(pg):
+    await to_bath(pg, extra=EMPTY + "e.nqW={uKey:1};")
+    for k in ('altar', 'valve', 'loan'):
+        await J(pg, "FFF_NQ.loreLook('%s')" % k); await pg.wait_for_timeout(1600)
+        for i in range(6): await drain(pg, 4); await pg.wait_for_timeout(200)
+        await settle(pg)
+    Ls = await J(pg, "(window.__lines||[]).join('\\n')")
+    ok('lore:altar_no_excuse', 'They offered him help' in Ls and 'to hurt them' not in Ls, (Ls[-600:], await J(pg, "(window.__evs||[]).filter(function(x){return /lore|nq:err/.test(x)})")))
+    ok('lore:valve_hat', 'Took it' in Ls)
+    ok('lore:loan_fine', 'He read it' in Ls)
+async def c_held(pg):
+    await to_bath(pg, k='sento', extra="e.seal_sento=1;e.gb={heat:0,tab:{saito:'lost'},n:0,sirens:0};")
+    await J(pg, "c2S().e.gb={heat:0,tab:{saito:'lost'},n:0,sirens:0};c2Go('sento',[1150,1290,3])"); await pg.wait_for_timeout(1500); await settle(pg, 9000); await J(pg, HUSH)
+    for i in range(20):
+        if await J(pg, "FFF_GB.benchN()") > 0: break
+        await pg.wait_for_timeout(200)
+    ok('held:benches_ueda_naka', await J(pg, "FFF_GB.benchN()") == 2)
+    ok('held:no_heat_hud', not await J(pg, "!!document.querySelector('#gbHeat.on')"))
+    await put(pg, 1150, 1290); await pg.wait_for_timeout(400); await shot(pg, 'held_benches')
+    await J(pg, "c2Go('town',[1750,2380,0])"); await pg.wait_for_timeout(1500); await settle(pg, 9000); await J(pg, HUSH)
+    for i in range(20):
+        if await J(pg, "FFF_GB.shutN()") > 0: break
+        await pg.wait_for_timeout(200)
+    ok('town:shutter_saito', await J(pg, "FFF_GB.shutN()") == 1)
+    await put(pg, 1700, 2460); await pg.wait_for_timeout(500); await shot(pg, 'town_shutter')
 async def main():
-    cases = os.environ.get('CASES', 'rooms,steam,heat,tab').split(',')
+    cases = os.environ.get('CASES', 'rooms,steam,heat,tab,pincer,spots,lore,held,walk').split(',')
     async with async_playwright() as p:
         for c in cases:
             wslib.OUTD = OUTD; b, pg = await boot(p)

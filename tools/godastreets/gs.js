@@ -101,7 +101,7 @@
         later(2600, function () { b.style.opacity = '0'; later(450, function () { b.remove(); }); }); }); },
       leave: function () { O = []; } }; }
   /* ---------------- townsfolk: the shop owners (code-painted sheets world/gs_*, tools/godastreets/folk/folk.py; dialog portraits portraits/gs*_neutral) ---------------- */
-  var FOLK = GS.FOLK = { gs_ueda: ['Mrs. Ueda', 0.94, 'gsueda'], gs_saito: ['Saito', 1.06, 'gssaito'], gs_naka: ['Mr. Nakamura', 0.98, 'gsnaka'] };
+  var FOLK = GS.FOLK = { gs_ueda: ['Mrs. Ueda', 0.94, 'gsueda'], gs_saito: ['Saito', 1.06, 'gssaito'], gs_naka: ['Mr. Nakamura', 0.98, 'gsnaka'], gs_hirata: ['Mr. Hirata', 0.95, 'gshirata'] };
   Object.keys(FOLK).forEach(function (id) { try { nqOwnLook(id, id, 'nami'); IMG[id + '_sit'] = wUrl(id + '_sit'); if (typeof SHC !== 'undefined') SHC[id + '_sit'] = 4; if (typeof SHR !== 'undefined') SHR[id + '_sit'] = 4;
     if (typeof C2K !== 'undefined') C2K[id] = FOLK[id][1]; if (typeof NM !== 'undefined') NM[id] = FOLK[id][0]; if (typeof BW_IDS !== 'undefined') BW_IDS[id] = 1;
     if (typeof PT_PAINT !== 'undefined') PT_PAINT[id] = FOLK[id][2]; if (typeof PT_HAS !== 'undefined') PT_HAS[FOLK[id][2] + '_neutral'] = 1; } catch (e) { evg('err:folk:' + id); } });
