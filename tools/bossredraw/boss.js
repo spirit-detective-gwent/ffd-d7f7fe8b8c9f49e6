@@ -332,12 +332,12 @@
     var fwd = sx, back = -fwd;
     if (V.hair === 'shag') shag(g, R, HW, fz, sx, fwd, k);
     else if (V.hair === 'perm' || V.hair === 'curly') { /* punch perm: a tight cap of curls over the skull, cut square at the brow and above the ears; 'curly': Tetsu's looser, fuller curls */
-      var CU = V.hair === 'curly', cs = [], n = CU ? 17 : 15, lo = fz > -0.25 ? (CU ? 0.3 : -0.08) : 0.55, AS = CU ? 0.98 : 0.95;
-      for (var ci = 0; ci <= n; ci++) { var an = PI + lo - (PI + 2 * lo) * ci / n; cs.push([Math.cos(an) * HW * AS - fwd * R * 0.06, -Math.sin(an) * R * AS * (!CU && fz <= -0.25 ? 0.86 : 1) - R * (CU ? 0.3 : (fz <= -0.25 ? 0.02 : 0.12))]); }
+      var CU = V.hair === 'curly', cs = [], n = CU ? 17 : 15, lo = fz > -0.25 ? (CU ? 0.3 : -0.08) : 0.55, AS = CU ? 0.9 : 0.95;
+      for (var ci = 0; ci <= n; ci++) { var an = PI + lo - (PI + 2 * lo) * ci / n; cs.push([Math.cos(an) * HW * AS - fwd * R * 0.06, -Math.sin(an) * R * AS * (!CU && fz <= -0.25 ? 0.86 : 1) - R * (CU ? 0.2 : (fz <= -0.25 ? 0.02 : 0.12))]); }
       if (fz <= -0.25) for (var cj = 0; cj < 8; cj++) cs.push([(cj % 4 - 1.5) * R * 0.42, (cj < 4 ? -R * 0.45 : R * 0.15)]);
-      else for (var ck = 0; ck < 4; ck++) cs.push([(ck - 1.5) * R * 0.4 - fwd * R * 0.15, -R * (CU ? 0.92 : 0.62)]);
-      if (CU) { for (var cu = 0; cu < 5; cu++) cs.push([(cu - 2) * R * 0.36 - fwd * R * 0.1, -R * 1.12 - (cu % 2) * R * 0.08]); if (fz > -0.25 && Math.abs(sx) > 0.35) cs.push([fwd * R * 0.35, -R * 0.78]); if (fz > -0.25 && Math.abs(sx) > 0.8) cs.push([back * HW * 0.95, -R * 0.1]); }
-      var cr = R * (CU ? 0.31 : 0.235);
+      else for (var ck = 0; ck < 4; ck++) cs.push([(ck - 1.5) * R * 0.4 - fwd * R * 0.15, -R * (CU ? 0.8 : 0.62)]);
+      if (CU) { for (var cu = 0; cu < 4; cu++) cs.push([(cu - 1.5) * R * 0.34 - fwd * R * 0.1, -R * 0.98 - (cu % 2) * R * 0.05]); if (fz > -0.25 && Math.abs(sx) > 0.35) cs.push([fwd * R * 0.35, -R * 0.78]); if (fz > -0.25 && Math.abs(sx) > 0.8) cs.push([back * HW * 0.95, -R * 0.1]); }
+      var cr = R * (CU ? 0.235 : 0.235);
       g.beginPath(); cs.forEach(function (c) { g.moveTo(c[0] + cr, c[1]); g.arc(c[0], c[1], cr, 0, 7); }); g.lineWidth = 3.4; g.strokeStyle = INK; g.stroke();
       g.beginPath(); g.ellipse(-fwd * R * 0.06, CU ? -R * 0.55 : -R * 0.35, HW * 0.98, CU ? R * 0.62 : R * 0.75, 0, PI, 0); g.fillStyle = H.b; g.fill();
       if (fz <= -0.25) { g.beginPath(); g.ellipse(0, -R * (CU ? 0 : 0.1), HW * 0.97, R * (CU ? 1.0 : 0.82), 0, 0, 7); g.fill();

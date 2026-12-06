@@ -19,6 +19,8 @@
   NEW file names world/mb2_gameKB_* (phones cache mb2_gameK_* under ?v=v6579; the old files stay, unused), bsp_jin_{w,c} in place (?v=boss1). SETS.jin re-points mb2_game_* and j6_jin_*.
   Stills: shots/jin_old_vs_new.png, jin_battle_vs_ryo.png, jin_overworld.png. 0 console errors. Known: headphones barely show in the front view (collar hides them).
 
+- Tetsu hair pass (Erik t1621u, 'afro a little too big'): curls shrunk to a close cap (ring 0.9x, curl radius 0.235R, top rows lowered), all views; rebaked chinpira1B_* + bsp_punk_*; stills retaken.
+
 ## NEXT
 D. tools/yk/test_no_old_art.py allow-list (mb2_arcadeB / chinpira1B / mb2_gameKB), then full suites (/workspace/flip-redraw/test3/run.sh, SITE=this tree, depot_tree.py), 4x, 1x reruns.
 Tools: old_vs_new.py <Name> <oldpre> <newpre> <bsp> <out>; scene_still.py (env NPC=<id>, arg tree out); ref_battle.py <tree> <foe> <out>. Old art extracted in /workspace/boss-redraw/old.
