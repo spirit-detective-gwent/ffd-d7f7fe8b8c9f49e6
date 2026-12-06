@@ -4,14 +4,15 @@ Checks per street:
  land:posted      every posted man, Ryo and Aoi stand on walkable ground (inside open, clear of every block incl. the water strips)
  cone:after_ac    after a real Alley Cat fight, every visible cone belongs to a live man whose sprite is on the page and visible
  cone:after_clear guards removed by a scene/harness (sprite gone) lose their cones within a frame
- land:finale      Ryo parked at the waterline edge; the takeover cast (Flip + crew) walk in and stop on land, Ryo and Aoi too
+ land:finale      Ryo parked at the waterline edge; the takeover cast (Flip + crew) walk in and stop on STANDABLE ground (>=56 px in from railings/kerbs/quay edges,
+                  >=22 px from vehicles/furniture, clear of hide props and lamp posts, >=34 px apart), Ryo too
  cone:finale      no cone is visible once every man is down
 """
 import asyncio, json, os, sys
 sys.path.insert(0, '/workspace/masa-streets/test')
 from suite import *
 CONES_OK = "(function(){var X=" + M + ";var live=X.MEN.filter(function(f){return f.s&&f.s.el&&f.s.el.isConnected&&f.s.el.style.visibility!=='hidden'}).map(function(f){return f.key});var c=X.conesLive();var dom=[].slice.call(document.querySelectorAll('.wscone')).filter(function(e){return e.isConnected&&getComputedStyle(e).display!=='none'}).length;return {cones:c,live:live,orphan:c.filter(function(k){return live.indexOf(k)<0}),dom:dom}})()"
-WALK = "(function(){var X=" + M + ",bad=[];function chk(n,x,y,m){if(!X.walkable(x,y,m==null?2:m))bad.push([n,Math.round(x),Math.round(y)])}X.MEN.forEach(function(f){if(f.s&&f.s.el&&f.s.el.isConnected)chk(f.key,f.s.x,f.s.y)});if(W.ryo)chk('ryo',W.ryo.x,W.ryo.y);if(W.aoi&&W.aoi.el&&W.aoi.el.isConnected&&W.aoi.el.style.display!=='none'&&W.aoi.el.style.visibility!=='hidden')chk('aoi',W.aoi.x,W.aoi.y);(X.lastCast||[]).forEach(function(q,i){if(q&&q.el&&q.el.isConnected)chk('cast'+i,q.x,q.y,14)});return bad})()"
+WALK = "(function(){var X=" + M + ",bad=[];function chk(n,x,y,m){if(!X.walkable(x,y,m==null?2:m))bad.push([n,Math.round(x),Math.round(y)])}X.MEN.forEach(function(f){if(f.s&&f.s.el&&f.s.el.isConnected)chk(f.key,f.s.x,f.s.y)});if(W.ryo)chk('ryo',W.ryo.x,W.ryo.y);if(W.aoi&&W.aoi.el&&W.aoi.el.isConnected&&W.aoi.el.style.display!=='none'&&W.aoi.el.style.visibility!=='hidden')chk('aoi',W.aoi.x,W.aoi.y);(X.lastCast||[]).forEach(function(q,i){if(q&&q.el&&q.el.isConnected){chk('cast'+i,q.x,q.y,14);if(!X.standable(q.x,q.y))bad.push(['cast_not_standable'+i,Math.round(q.x),Math.round(q.y)])}});if((X.lastCast||[]).length&&!X.standable(W.ryo.x,W.ryo.y))bad.push(['ryo_finale_not_standable',Math.round(W.ryo.x),Math.round(W.ryo.y)]);return bad})()"
 async def main():
     async with async_playwright() as p:
         b, pg = await boot(p)
@@ -43,6 +44,7 @@ async def main():
         ok('finale:banner', await wait_ev(pg, r'ws:banner', 12000)); await pg.wait_for_timeout(700)
         w = await J(pg, WALK); ok('land:finale', w == [] and await J(pg, "(" + M + ".lastCast||[]).length") >= 1, [w, await J(pg, "(" + M + ".lastCast||[]).map(function(q){return [Math.round(q.x),Math.round(q.y)]})")])
         c3 = await J(pg, CONES_OK); ok('cone:finale', c3['cones'] == [] and c3['dom'] == 0, c3)
+        L('INFO finale_pos', await J(pg, "JSON.stringify({ryo:[Math.round(W.ryo.x),Math.round(W.ryo.y),W.ryo.el.style.visibility],aoi:W.aoi?[Math.round(W.aoi.x),Math.round(W.aoi.y),W.aoi.el.style.visibility]:null,cast:(" + M + ".lastCast||[]).map(function(q){return [q.id||q.nsid||(q.el&&q.el.dataset.who),Math.round(q.x),Math.round(q.y)]}),walking:(W.c2a||[]).length})"))
         await still(pg, 'waterfix_finale')
         await pg.wait_for_timeout(500)
         stk = await J(pg, "window.__stk"); ok('engine_errors_0', not stk, stk[:3])
