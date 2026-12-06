@@ -24,7 +24,7 @@
     stations: {
       r1: { x: 215, y: 1500, fa: Math.PI, rng: 170, ang: 28, pose: 'shove' }, r2: { x: 330, y: 1330, fa: Math.PI / 2, rng: 270, ang: 36, pose: 'smoke' },
       r3: { x: 330, y: 862, fa: 2.36, rng: 260, ang: 34, pose: 'look' }, r4: { x: 470, y: 760, fa: 0, rng: 110, ang: 28, pose: 'kneel' },
-      r5: { x: 280, y: 1000, fa: 0, rng: 230, ang: 36, pose: 'pace', pace: [280, 430] },
+      r5: { x: 280, y: 1000, fa: 0, rng: 190, ang: 36, pose: 'pace', pace: [280, 430] },
       r6: { x: 230, y: 262, fa: -Math.PI / 2, rng: 160, ang: 26, pose: 'chat' }, r7: { x: 300, y: 258, fa: -Math.PI / 2, rng: 160, ang: 26, pose: 'chat2' },
       r8: { x: 440, y: 268, fa: Math.PI / 2, rng: 330, ang: 30, pose: 'bike', scout: 1, bike: [444, 300] },
       x1: { x: 250, y: 1585, fa: -Math.PI / 2, rng: 180, ang: 30, pose: 'idle', extra: 1 }, x2: { x: 410, y: 1090, fa: Math.PI, rng: 200, ang: 30, pose: 'idle', extra: 1 },
@@ -144,6 +144,7 @@
     var red = WS.did(), want = red ? 'red:' + route().id : 'night';
     if (!CV || CV._k !== want) { CV = paintStreet(red ? route().attacker.banner : null); CV._k = want; }
     CV.id = 'wsRoom'; CV.style.cssText = 'position:absolute;left:0;top:0;width:' + RW + 'px;height:' + RH + 'px;pointer-events:none;z-index:0';
+    document.querySelectorAll('#wsRoom').forEach(function (o) { if (o !== CV) o.remove(); }); /* a stale night canvas would sit over the red one */
     if (CV.parentNode !== m) m.insertBefore(CV, m.firstChild); m.style.backgroundImage = 'none';
   }
   WS.paint = function (red) { return paintStreet(red ? route().attacker.banner : null); };
@@ -164,20 +165,19 @@
     '.wsring{position:absolute;pointer-events:none;z-index:59;border-radius:50%;border:2px dashed rgba(255,220,150,.55);opacity:0;transition:opacity .2s}.wsring.on{opacity:1}.wsring.hot{border-color:rgba(255,90,70,.85)}',
     '.wsbike{position:absolute;pointer-events:none}.wsbike svg{animation:wsIdle .09s steps(2) infinite}@keyframes wsIdle{50%{transform:translateY(-.6px)}}.wsbike.go svg{animation:none}',
     /* the stealth banner (just UNSEEN / SPOTTED + the carried throwable), below the letterbox */
-    '#wsHud{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 112px);transform:translateX(-50%);z-index:420;pointer-events:none;font:800 12px/1 system-ui,sans-serif;color:#f4ead2;background:rgba(20,16,26,.78);border:1.5px solid rgba(255,214,140,.55);border-radius:14px;padding:6px 11px;letter-spacing:.06em;white-space:nowrap;display:flex;align-items:center;gap:7px}',
-    '#wsHud .sp{color:#ff6a5a}#wsHud .un{color:#7ee08a}#wsHud .cy{display:inline-flex;width:20px;height:16px;align-items:center;justify-content:center;border-left:1px solid rgba(255,214,140,.4);padding-left:6px}',
-    '#wsWh{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);z-index:420;font:800 12px/1.1 system-ui,sans-serif;color:#1a1420;background:#ffd27a;border:2px solid #17141a;border-radius:16px;padding:8px 11px;box-shadow:0 3px 0 #17141a}',
+    '#wsHud{position:absolute;right:8px;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:420;pointer-events:none;font:800 13px/1 system-ui,sans-serif;color:#f4ead2;background:linear-gradient(#2a2f55,#181b33);border-radius:13px;box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(160,170,230,.45);padding:6px 9px;letter-spacing:.02em;white-space:nowrap;display:flex;flex-direction:row;align-items:center;gap:6px}',
+    '#wsHud .nm{color:#f4ead2}#wsHud .row{display:contents}#wsHud .ct{color:#aeb6e6;font-variant-numeric:tabular-nums}#wsHud .ct b{font-weight:800}#wsHud .ey{display:inline-flex;align-items:center}#wsHud .ey.sp{animation:wsEyeP .28s ease-out 4}@keyframes wsEyeP{0%{transform:scale(1)}40%{transform:scale(1.55);filter:drop-shadow(0 0 5px #ff3b2e)}100%{transform:scale(1)}}#wsHud .cy{display:inline-flex;width:20px;height:16px;align-items:center;justify-content:center;border-left:1px solid rgba(255,214,140,.4);padding-left:6px}',
+    '#wsWh{position:absolute;right:8px;top:calc(env(safe-area-inset-top,0px) + 98px);z-index:420;font:800 11.5px/1.1 system-ui,sans-serif;color:#f4ead2;background:linear-gradient(#2a2f55,#181b33);border:0;border-radius:13px;padding:6px 10px;box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(160,170,230,.45)}',
     '#wsWh[disabled]{opacity:.45;filter:grayscale(1)}',
     /* cinematic letterbox: the sneaking cue (stays while the street is open; under the game HUD so nothing is covered) */
-    '.wslb{position:absolute;left:0;right:0;height:24px;background:#050407;z-index:410;pointer-events:none;transition:transform .45s cubic-bezier(.3,0,.2,1)}',
+    '.wslb{position:absolute;left:0;right:0;height:24px;background:#050407;z-index:410;pointer-events:none;transition:transform .7s cubic-bezier(.3,0,.2,1)}',
     '.wslb.t{top:0;transform:translateY(-100%)}.wslb.b{bottom:0;transform:translateY(100%)}.wslb.on{transform:none}',
     /* title card + takeover stamp */
     '#wsCard{position:absolute;left:0;right:0;top:38%;z-index:3200;pointer-events:none;text-align:center;color:#f4ead2;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .6s}',
     '#wsCard.on{opacity:1;transform:none}#wsCard b{display:block;font:900 34px/1.05 "Noto Serif CJK JP","Hiragino Mincho ProN",serif;letter-spacing:.04em;text-shadow:0 2px 0 #17141a,0 0 18px rgba(0,0,0,.7)}',
     '#wsCard i{display:inline-block;margin-top:8px;font:700 12px/1 system-ui,sans-serif;font-style:normal;letter-spacing:.32em;text-transform:uppercase;color:#ffd27a;padding:5px 12px;border-top:1px solid rgba(255,210,122,.6);border-bottom:1px solid rgba(255,210,122,.6);background:rgba(10,8,14,.55)}',
-    '#wsStamp{position:absolute;left:50%;top:40%;z-index:3200;pointer-events:none;transform:translate(-50%,-50%) rotate(-7deg) scale(1.9);opacity:0;transition:transform .28s cubic-bezier(.2,1.6,.4,1),opacity .2s;text-align:center;padding:10px 18px;border:4px solid var(--c);border-radius:10px;color:var(--c);background:rgba(255,248,240,.9);box-shadow:0 0 0 2px rgba(255,248,240,.9),0 6px 18px rgba(0,0,0,.45)}',
-    '#wsStamp.on{opacity:1;transform:translate(-50%,-50%) rotate(-7deg) scale(1)}#wsStamp b{display:block;font:900 22px/1.1 "Noto Serif CJK JP",serif}#wsStamp i{display:block;font:800 13px/1.2 system-ui,sans-serif;font-style:normal;letter-spacing:.12em;text-transform:uppercase}',
     /* the takeover wave: banner unfurl, the sequenced overlays, the wash */
+    '.wsflash{position:absolute;inset:0;z-index:2700;pointer-events:none;background:#fff;opacity:0;animation:wsFlash .5s ease-out}@keyframes wsFlash{0%{opacity:.8}100%{opacity:0}}' +
     '.wsban{position:absolute;z-index:2600;pointer-events:none;transform-origin:50% 0;transform:scaleY(0);transition:transform .38s cubic-bezier(.2,1.5,.4,1)}.wsban.on{transform:scaleY(1)}',
     '.wswv{position:absolute;pointer-events:none;z-index:2;opacity:0;transform:scale(.4);transition:opacity .18s,transform .3s cubic-bezier(.2,1.6,.4,1)}.wswv.on{opacity:1;transform:none}',
     '.wswash{position:absolute;pointer-events:none;z-index:3;border-radius:50%;transform:scale(0);opacity:.9;transition:transform 1.7s cubic-bezier(.2,.6,.3,1),opacity 1.7s ease-in;mix-blend-mode:soft-light}.wswash.on{transform:scale(1);opacity:0}',
@@ -243,8 +243,10 @@
     can: '<svg width="14" height="16" viewBox="0 0 14 16"><rect x="2.5" y="2" width="9" height="12" rx="2" fill="#c8323a" stroke="#17141a" stroke-width="1.4"/><rect x="2.5" y="6" width="9" height="3" fill="#f4ead2"/></svg>',
     tile: '<svg width="16" height="14" viewBox="0 0 16 14"><path d="M1 10 Q8 1 15 10 L13 13 Q8 6 3 13 Z" fill="#5a6270" stroke="#17141a" stroke-width="1.4" stroke-linejoin="round"/></svg>'
   };
+  var EYE_SLASH = '<svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 7 Q10 -1 19 7 Q10 15 1 7 Z" fill="none" stroke="#9fe6c0" stroke-width="1.7"/><circle cx="10" cy="7" r="2.4" fill="#9fe6c0"/><path d="M2 12.5 L18 1.5" stroke="#9fe6c0" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    EYE_OPEN = '<svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 7 Q10 -1 19 7 Q10 15 1 7 Z" fill="rgba(255,60,50,.25)" stroke="#ff5a4a" stroke-width="1.9"/><circle cx="10" cy="7" r="3" fill="#ff4638"/><circle cx="11" cy="6" r=".9" fill="#fff"/></svg>';
   function hud() { if (!inRoom()) return; if (!HUD) { HUD = document.createElement('div'); HUD.id = 'wsHud'; $('#world').appendChild(HUD); W.ints.push({ el: HUD }); }
-    var s = ST(), h = (s.seen ? '<span class="sp">SPOTTED</span>' : '<span class="un">UNSEEN</span>') + (CARRY ? '<span class="cy">' + ICON[CARRY.kind] + '</span>' : '');
+    var s = ST(); if (s.st === 'done') { HUD.style.display = 'none'; if (WH) WH.style.display = 'none'; return; } HUD.style.display = ''; if (WH) WH.style.display = ''; var P = posted(), nd = P.filter(gone).length, h = '<span class="row"><span class="ey ' + (s.seen ? 'sp' : 'un') + '">' + (s.seen ? EYE_OPEN : EYE_SLASH) + '</span><span class="nm">' + STREET.name + '</span><span class="ct"><b>' + nd + '</b>/' + P.length + '</span>' + (CARRY ? '<span class="cy">' + ICON[CARRY.kind] + '</span>' : '') + '</span>';
     if (HUD._h !== h) { HUD._h = h; HUD.innerHTML = h; }
     if (!WH) { WH = document.createElement('button'); WH.id = 'wsWh'; WH.addEventListener('click', function (e) { e.stopPropagation(); whistle(); }); WH.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); $('#world').appendChild(WH); W.ints.push({ el: WH }); }
     var nm = charName(route().attacker.whistleChar), lab = '\u266a ' + nm + '\u2019s whistle'; if (WH.textContent !== lab) WH.textContent = lab;
@@ -442,6 +444,10 @@
     MEN.slice().forEach(function (o) { if (!alive(o)) { try { o.cone.remove(); o.ring.remove(); } catch (e) {} MEN.splice(MEN.indexOf(o), 1); } });
     if (!live().some(function (o) { return o.p.scout; }) && BIKE && posted().some(function (p) { return p.scout && down(p.k); })) { try { BIKE.el.remove(); } catch (e2) {} BIKE = null; }
     if (allDone() && ST().st !== 'done') later(300, finaleWhenFree); }
+  /* the last man's hit-freeze: a white flash, a 6% camera punch held for CFG.freeze, then released (the world itself stands still, rain and music cut) */
+  function hitFreeze() { var v = wv(), ms = Math.round(CFG.freeze * 1000) + 140; if (!v) return; var R = scr(W.ryo.x, W.ryo.y - 40); v.style.transformOrigin = R[0].toFixed(0) + 'px ' + R[1].toFixed(0) + 'px';
+    try { v.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.07)', offset: 0.12 }, { transform: 'scale(1.07)', offset: 0.86 }, { transform: 'scale(1)' }], { duration: ms + 260, easing: 'ease-out' }); } catch (e) {}
+    var f = document.createElement('div'); f.className = 'wsflash'; $('#world').appendChild(f); later(520, function () { f.remove(); }); evw('hitfreeze:' + ms); later(ms + 300, function () { v.style.transformOrigin = ''; }); }
   function finaleWhenFree(n) { n = n || 0; if (!inRoom()) return; if ((busy() && !SEQ) || document.getElementById('nqsting')) { if (n < 200) later(250, function () { finaleWhenFree(n + 1); }); return; } finale(); }
   /* ================= TRANSITIONS ================= */
   function wv() { return document.getElementById('wv') || document.getElementById('world'); }
@@ -452,23 +458,25 @@
   function snapView() { var v = wv(); if (!v) return null; var c = v.cloneNode(true); /* ids kept for one dissolve so the #id styles still apply; getElementById keeps finding the live view (it comes first) */
     var a = v.querySelectorAll('canvas'), b = c.querySelectorAll('canvas'); for (var i = 0; i < a.length && i < b.length; i++) { try { b[i].getContext('2d').drawImage(a[i], 0, 0); } catch (e) {} }
     c.querySelectorAll('button').forEach(function (e) { e.remove(); }); c.style.pointerEvents = 'none'; c.style.zIndex = 400; c.classList.add('wssnap'); v.parentNode.insertBefore(c, v.nextSibling); return c; }
+  function edge(on) { var v = wv(), p = v && v.parentNode; if (p) p.style.background = on ? '#07060c' : ''; }
+  function dip(on, ms) { var v = wv(); if (!v) return; v.style.transition += (v.style.transition ? ',' : '') + 'filter ' + (ms || 1000) + 'ms ease-in'; v.style.filter = on ? 'brightness(.45)' : ''; }
   function zoomAt(el, o, sc, ms, ease) { el.style.transformOrigin = o[0].toFixed(0) + 'px ' + o[1].toFixed(0) + 'px'; el.style.transition = ms ? 'transform ' + ms + 'ms ' + (ease || 'cubic-bezier(.45,0,.25,1)') : 'none'; el.style.transform = sc; }
   function card(t, sub, ms) { var c = document.createElement('div'); c.id = 'wsCard'; c.innerHTML = '<b>' + t + '</b><i>' + sub + '</i>'; ($('#world')).appendChild(c); void c.offsetWidth; c.classList.add('on'); evw('card'); later(ms, function () { c.classList.remove('on'); later(600, function () { c.remove(); }); }); return c; }
   WS.cardHold = 0; /* stills: hold the title card / stamp on screen this long extra (harness only) */
   /* ENTRY: ease toward the gate, match-dissolve into the close-up with the gate at the same screen spot, letterbox, title card, the intro */
   function enter() { if (W.fading || busy() || ST().st === 'done') return; var v = wv(); if (!v) return; SEQ = 1; evw('enter'); W.path = []; lockIn(true); W.dlg = true;
     var G = scr(GATE.at[0], GATE.at[1]); musDuck(0); rain(true); sfx('scooter');
-    zoomAt(v, G, 'scale(1.5)', 750);
-    later(780, function () { var snap = snapView(); zoomAt(v, [0, 0], '', 0);
+    edge(true); zoomAt(v, G, 'scale(1.5)', 1000); dip(true, 1000);
+    later(1030, function () { var snap = snapView(); zoomAt(v, [0, 0], '', 0); v.style.filter = '';
       W.dlg = false; W.cut = false; c2Go(KEY); W.cut = true; W.dlg = true; try { camera(true); } catch (e) {}
       var E0 = scr(ENTRY[0], ENTRY[1] - 30); v.style.transformOrigin = E0[0].toFixed(0) + 'px ' + E0[1].toFixed(0) + 'px'; v.style.transition = 'none';
       v.style.transform = 'translate(' + (G[0] - E0[0]).toFixed(0) + 'px,' + (G[1] - E0[1]).toFixed(0) + 'px) scale(1.3)'; void v.offsetWidth; evw('match');
-      if (snap) { snap.style.transition = 'opacity 650ms ease-in-out'; void snap.offsetWidth; snap.style.opacity = '0'; }
-      later(30, function () { v.style.transition = 'transform 1000ms cubic-bezier(.25,.1,.25,1)'; v.style.transform = 'none'; });
-      later(700, function () { if (snap) snap.remove(); });
-      later(1050, function () { v.style.transition = ''; v.style.transform = ''; v.style.transformOrigin = ''; try { AU.play('door', { gain: 0.35 }); } catch (e) {} letterbox(true); musDuck(0.12);
+      if (snap) { snap.style.transition = 'opacity 900ms ease-in-out'; void snap.offsetWidth; snap.style.opacity = '0'; }
+      later(30, function () { v.style.transition = 'transform 1150ms cubic-bezier(.25,.1,.25,1)'; v.style.transform = 'none'; });
+      later(950, function () { if (snap) snap.remove(); });
+      later(1250, function () { v.style.transition = ''; v.style.transform = ''; v.style.transformOrigin = ''; edge(false); try { AU.play('door', { gain: 0.35 }); } catch (e) {} letterbox(true); musDuck(0.12);
         var D = route().defenders; card(STREET.name, D.ground, 1700 + WS.cardHold);
-        later(2300 + WS.cardHold, function () { W.dlg = false; W.cut = false; SEQ = 0; arrive(); }); }); }); }
+        later(2500 + WS.cardHold, function () { W.dlg = false; W.cut = false; SEQ = 0; arrive(); }); }); }); }
   WS.enter = enter; WS.finaleWhenFree = finaleWhenFree;
   WS.seq = function () { return SEQ; };
   WS.ready = function () { return !!(inRoom() && !busy() && !W.scr && GRACE <= 0 && !SEQ && (typeof ambCtxOk !== 'function' || ambCtxOk())); };
@@ -482,7 +490,7 @@
   /* TAKEOVER: hit-freeze + silence, the end crew walks in, the banner unfurls, cloth + lanterns flip one by one rolling toward the camera,
      shopkeepers peek out, letterbox away, pull up + out into the town view of the same street (already taken), the stamp, control back. */
   function finale() { var s = ST(), rt = route(), A = rt.attacker; if (s.st === 'done' || s.fin) return; s.fin = 1; sv(); evw('finale:' + (s.seen ? 'seen' : 'unseen') + ':' + (s.rode ? 'rode' : 'clean'));
-    SEQ = 1; lockIn(true); W.tagSig = ''; musDuck(0); rain(false); hud();
+    SEQ = 1; lockIn(true); W.tagSig = ''; musDuck(0); rain(false); hud(); hitFreeze();
     later(Math.round(CFG.freeze * 1000) + 350, function () { var r = W.ryo, y0 = Math.min(RH - 60, r.y + 210), cast = [];
       try { cast = [npc(A.introChar, r.x - 30, y0, -Math.PI / 2)].concat((A.endCrew || []).slice(0, 2).map(function (id, i) { return npc(id, r.x + (i ? 40 : -80), y0 + 20 + i * 4, -Math.PI / 2); })); } catch (e) { cast = []; }
       var n = 0, go = function () { if (++n < cast.length) return; cast.forEach(function (q) { try { waddle(q, 0, -Math.PI / 2); } catch (e2) {} });
@@ -511,19 +519,57 @@
     later(tEnd + 150, function () { var red = paintStreet(T); red.className = 'wsrise'; red.style.cssText = 'position:absolute;left:0;top:0;width:' + RW + 'px;height:' + RH + 'px;pointer-events:none;z-index:1'; m.insertBefore(red, CV ? CV.nextSibling : m.firstChild); W.ints.push({ el: red }); void red.offsetWidth; red.classList.add('on'); snd('place', 0.5); evw('red');
       later(1000, function () { CV = red; CV._k = 'red:' + rt.id; exitOut(); }); }); }
   WS.wave = function () { return WAVE ? WAVE.on + '/' + WAVE.n : ''; };
+  (function () { if (root.FFF_STAMP) return; /* shared with the Masa streets (masa-streets 9a810f8): whichever module loads first defines it */
+  /* ---------------- the takeover stamp (Erik t1451u): one shared, code-painted hanko treatment for every street ----------------
+     FFF_STAMP.show({ name, ground, color: 'r,g,b', glyph }) -> element (caller fades it: style.opacity = 0, then removes it).
+     A red square seal (worn edge, carved glyph, inner frame) punched in over an ink splash, the street name in clean bold type,
+     a thin gold rule and the ground line. Painted once on a canvas per show; the only motion is two finite CSS transitions. */
+  function stampCss() { if (document.getElementById('msstampcss')) return; var st = document.createElement('style'); st.id = 'msstampcss'; st.textContent = [
+    '#wsStamp.mss{position:absolute;left:50%;top:41%;z-index:3200;pointer-events:none;transform:translate(-50%,-50%);text-align:center;opacity:0;transition:opacity .3s;width:300px;padding:18px 0 16px;background:radial-gradient(closest-side,rgba(10,8,14,.62),rgba(10,8,14,.35) 70%,rgba(10,8,14,0))}',
+    '#wsStamp.mss,#wsStamp.mss.on{border:0;border-radius:0;box-shadow:none;color:#f7f0e4;transform:translate(-50%,-50%)}#wsStamp.mss.on{opacity:1}',
+    '#wsStamp.mss canvas{display:block;margin:0 auto;width:150px;height:150px;transform:scale(2.1) rotate(-9deg);opacity:0;transition:transform .26s cubic-bezier(.2,1.5,.35,1),opacity .12s}',
+    '#wsStamp.mss.on canvas{transform:scale(1) rotate(-4deg);opacity:1}',
+    '#wsStamp.mss b{display:block;margin-top:2px;font:800 23px/1.1 system-ui,-apple-system,"Helvetica Neue",sans-serif;letter-spacing:.02em;color:#f7f0e4;text-shadow:0 2px 6px rgba(0,0,0,.6);opacity:0;transform:translateY(6px);transition:opacity .3s .16s,transform .35s .16s}',
+    '#wsStamp.mss u{display:block;width:0;height:1px;margin:9px auto 8px;background:linear-gradient(90deg,rgba(217,178,90,0),#e2bd68 20%,#f3d48c 50%,#e2bd68 80%,rgba(217,178,90,0));transition:width .45s .22s ease-out}',
+    '#wsStamp.mss i{display:block;font:700 10.5px/1 system-ui,sans-serif;font-style:normal;letter-spacing:.36em;text-transform:uppercase;color:#e2bd68;opacity:0;transition:opacity .3s .3s}',
+    '#wsStamp.mss.on b,#wsStamp.mss.on i{opacity:1;transform:none}#wsStamp.mss.on u{width:190px}'
+  ].join('\n'); document.head.appendChild(st); }
+  function sealPaint(cv, col, glyph, seed) { var D = 2, S = 150, x = cv.getContext('2d'); cv.width = cv.height = S * D; x.scale(D, D);
+    var rs = seed || 7; function rnd() { rs = (rs * 16807) % 2147483647; return rs / 2147483647; }
+    var cx = S / 2, cy = S / 2, ink = 'rgba(' + col + ',', c = col.split(',').map(Number), dk = 'rgb(' + Math.round(c[0] * .62) + ',' + Math.round(c[1] * .5) + ',' + Math.round(c[2] * .5) + ')';
+    /* ink splash: spatter dots + a few streaks thrown out from the impact */
+    for (var i = 0; i < 46; i++) { var a = rnd() * 6.283, r = 50 + rnd() * 24, s = 0.8 + rnd() * rnd() * 5; x.fillStyle = ink + (0.55 + rnd() * 0.4) + ')'; x.beginPath(); x.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, s, 0, 6.283); x.fill(); }
+    for (i = 0; i < 9; i++) { var a2 = rnd() * 6.283, r0 = 48, r1 = 58 + rnd() * 16, w = 1.5 + rnd() * 2.5; x.strokeStyle = ink + '.8)'; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); x.moveTo(cx + Math.cos(a2) * r0, cy + Math.sin(a2) * r0); x.lineTo(cx + Math.cos(a2) * r1, cy + Math.sin(a2) * r1); x.stroke(); }
+    /* the seal: a square with a worn, slightly uneven edge */
+    var h = 47; x.beginPath(); var P = []; for (var k = 0; k < 4; k++) for (var j = 0; j < 12; j++) { var t = j / 12, e = (rnd() - 0.5) * 2.2, p;
+      if (k === 0) p = [cx - h + 2 * h * t, cy - h + e]; else if (k === 1) p = [cx + h + e, cy - h + 2 * h * t]; else if (k === 2) p = [cx + h - 2 * h * t, cy + h + e]; else p = [cx - h + e, cy + h - 2 * h * t]; P.push(p); }
+    P.forEach(function (p, n) { if (n) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); }); x.closePath();
+    var g = x.createLinearGradient(cx - h, cy - h, cx + h, cy + h); g.addColorStop(0, 'rgb(' + col + ')'); g.addColorStop(1, dk); x.fillStyle = g; x.fill();
+    /* carved glyph + inner frame (paper shows through) */
+    x.globalCompositeOperation = 'destination-out'; x.lineWidth = 3; x.strokeStyle = '#000'; x.strokeRect(cx - h + 7, cy - h + 7, 2 * h - 14, 2 * h - 14);
+    x.font = '900 60px "Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#000'; x.fillText(glyph || '\u7d05', cx, cy + 3);
+    /* wear: small bites and a dry-brush streak where the ink didn't take */
+    for (i = 0; i < 160; i++) { x.globalAlpha = 0.25 + rnd() * 0.6; x.beginPath(); x.arc(cx - h + rnd() * 2 * h, cy - h + rnd() * 2 * h, 0.4 + rnd() * 1.3, 0, 6.283); x.fill(); }
+    x.globalAlpha = 0.35; x.lineWidth = 5; x.beginPath(); x.moveTo(cx - h, cy + h * 0.55); x.bezierCurveTo(cx - 10, cy + h * 0.3, cx + 10, cy + h * 0.75, cx + h, cy + h * 0.4); x.stroke();
+    x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
+  root.FFF_STAMP = { v: 1, show: function (o) { stampCss(); var w = document.getElementById('world'); if (!w) return null;
+    var st = document.createElement('div'); st.id = 'wsStamp'; st.className = 'mss'; var cv = document.createElement('canvas'); sealPaint(cv, o.color || '214,36,58', o.glyph, (o.name || '').length * 131 + 7);
+    var b = document.createElement('b'), u = document.createElement('u'), i = document.createElement('i'); b.textContent = o.name || ''; i.textContent = o.ground || '';
+    st.appendChild(cv); st.appendChild(b); st.appendChild(u); st.appendChild(i); w.appendChild(st); void st.offsetWidth; st.classList.add('on'); return st; } };
+  })();
   function exitOut() { var rt = route(), A = rt.attacker, s = ST(), v = wv(); letterbox(false);
     s.st = 'done'; s.t = Date.now(); sv(); try { rt.quest.take(); } catch (e) { evw('err:take:' + (e && e.message)); } evw('done:' + (s.seen ? 'seen' : 'unseen') + ':' + (s.rode ? 'rode' : 'clean'));
     var Rr = scr(W.ryo.x, W.ryo.y - 40);
-    later(450, function () { zoomAt(v, Rr, 'scale(.78)', 650, 'cubic-bezier(.5,0,.75,0)');
-      later(660, function () { var snap = snapView(); zoomAt(v, [0, 0], '', 0); partyScale(false);
+    later(300, function () { edge(true); zoomAt(v, Rr, 'scale(.68)', 1000, 'cubic-bezier(.45,0,.7,0)'); dip(true, 1000);
+      later(1010, function () { var snap = snapView(); zoomAt(v, [0, 0], '', 0); v.style.filter = ''; partyScale(false);
         W.cut = false; c2Go('town', [GATE.out[0], GATE.out[1], 0]); W.cut = true; try { camera(true); } catch (e) {}
         var G = scr(GATE.at[0], GATE.at[1]); v.style.transformOrigin = G[0].toFixed(0) + 'px ' + G[1].toFixed(0) + 'px'; v.style.transition = 'none'; v.style.transform = 'scale(1.35)'; void v.offsetWidth; evw('out:match');
-        if (snap) { snap.style.transition = 'opacity 700ms ease-in-out'; void snap.offsetWidth; snap.style.opacity = '0'; }
-        later(30, function () { v.style.transition = 'transform 1000ms cubic-bezier(.25,.1,.25,1)'; v.style.transform = 'none'; });
-        later(720, function () { if (snap) snap.remove(); });
-        later(1050, function () { v.style.transition = ''; v.style.transform = ''; v.style.transformOrigin = ''; musDuck(null); alertSync();
-          var st = document.createElement('div'); st.id = 'wsStamp'; st.style.setProperty('--c', 'rgb(' + A.color + ')'); st.innerHTML = '<b>' + STREET.name + '</b><i>' + A.ground + '</i>'; $('#world').appendChild(st); void st.offsetWidth; st.classList.add('on'); snd('gong', 0.45); evw('stamp');
-          later(1500 + WS.cardHold, function () { st.style.opacity = '0'; later(300, function () { st.remove(); }); SEQ = 0; lockIn(false); W.dlg = false; evw('won'); }); }); }); }); }
+        if (snap) { snap.style.transition = 'opacity 900ms ease-in-out'; void snap.offsetWidth; snap.style.opacity = '0'; }
+        later(30, function () { v.style.transition = 'transform 1150ms cubic-bezier(.25,.1,.25,1)'; v.style.transform = 'none'; });
+        later(950, function () { if (snap) snap.remove(); });
+        later(1250, function () { v.style.transition = ''; v.style.transform = ''; v.style.transformOrigin = ''; edge(false); musDuck(null); alertSync();
+          var st = root.FFF_STAMP.show({ name: STREET.name, ground: A.ground, color: A.color, glyph: A.banner && A.banner.glyph }); snd('gong', 0.45); evw('stamp');
+          later(1700 + WS.cardHold, function () { st.style.opacity = '0'; later(320, function () { st.remove(); }); SEQ = 0; lockIn(false); W.dlg = false; evw('won'); }); }); }); }); }
   /* ================= MASA'S ALERT (town map only) ================= */
   var ALB = null;
   function alertOn() { var rt = route(); try { return room() === 'town' && (rt.quest.active() || (WS.did() && rt.quest.campaign())); } catch (e) { return false; } }
