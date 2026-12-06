@@ -19,5 +19,5 @@
 ## Identity / palette check (old K1/K2 -> N1/N2)
 Old sheets (tools/yk/gangs/kitsune.py spec): look A "Suit" = crimson-accented double-breasted suit, black shirt, gold tie, fox pin, black punch perm, tinted shades;
 look B "Runner" = crimson satin bomber, black collar band/hem, gold fox mask on the back, black tee, black slacks, white sneakers, wine-black hair.
-Rendered old A was a dark charcoal pinstripe suit, black hat, crimson shirt under, shades (see old sheet). To be confirmed side by side in the old-vs-new still (step 6).
+Rendered old A: dark charcoal pinstripe suit, black flat cap, crimson shirt under, shades. New A keeps that (darker charcoal pinstripe, black hat with a dark grey band - no new red band, crimson shirt, gold buttons, shades), only built as a real body (bulkier Heavy-Guard build).
 Runner: kept as the same costume (crimson bomber, black rib, gold fox back, black tee/slacks, white sneakers, wine hair) - not a new outfit.

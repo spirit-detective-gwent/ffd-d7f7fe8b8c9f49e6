@@ -15,17 +15,17 @@
   var TRI = {};
   function tri(c) { if (TRI[c]) return TRI[c]; var b = hx(c); return (TRI[c] = { b: c, h: rgb(b.map(function (v) { return v + (255 - v) * 0.28; })), s: rgb(b.map(function (v) { return v * 0.62; })) }); }
   var LOOKS = {
-    suit: { jacket: '#3a3944', lining: '#5a1220', lapel: '#26252d', pin: 'rgba(205,205,220,.20)', shirt: '#9e1b2f', tie: '#2a0d14', button: '#e2b33a',
-      pants: '#2c2b34', shoe: '#17161c', sole: '#0b0a0e', skin: '#e2ae88', hair: '#141218', cuff: '#e8e2d8', hat: '#17161c', band: '#9e1b2f', tape: '#efe9dc',
+    suit: { jacket: '#2e2d37', lining: '#5a1220', lapel: '#26252d', pin: 'rgba(205,205,220,.20)', shirt: '#9e1b2f', tie: '#2a0d14', button: '#e2b33a',
+      pants: '#2c2b34', shoe: '#17161c', sole: '#0b0a0e', skin: '#e2ae88', hair: '#141218', cuff: '#e8e2d8', hat: '#17161c', band: '#4a4a56', tape: '#efe9dc',
       mouth: '#6a3430', brow: '#1a1418',
-      body: { rT: 25, rM: 22.5, rB: 25.5, hem: -18, dT: 17, dM: 16, dB: 16.5, cz: 2 } },
+      body: { shX: 32, rT: 28, rM: 25.5, rB: 28.5, hem: -18, dT: 17, dM: 16, dB: 16.5, cz: 2 } },
     runner: { jacket: '#a51d31', lining: '#1b1920', lapel: '#1b1920', pin: null, shirt: '#1d1b22', tie: null, button: '#e2b33a',
       pants: '#1d1c24', shoe: '#ecebe6', sole: '#9a979e', skin: '#e6b48e', hair: '#3a1622', hairH: '#6a2a3a', cuff: '#1b1920', hat: null, band: null, tape: null,
       mouth: '#6a3430', brow: '#2a1018',
-      body: { rT: 25, rM: 25, rB: 22, hem: 1, dT: 17, dM: 18, dB: 15.5, cz: 2 } }
+      body: { shX: 29, rT: 25, rM: 25, rB: 22, hem: 1, dT: 17, dM: 18, dB: 15.5, cz: 2 } }
   };
   var COL = LOOKS.suit, LOOK = 'suit';
-  function setLook(k) { LOOK = k; COL = LOOKS[k]; }
+  function setLook(k) { LOOK = k; COL = LOOKS[k]; S.shX = COL.body.shX; }
   /* ---------- rig (adult enforcer build: longer legs and a longer back than Flip, narrower than his coat) ---------- */
   var S = { hipY: 100, hipX: 10.5, thigh: 52, shin: 49, foot: 18, torso: 64, shX: 29, uarm: 30, farm: 28, neck: 5, headR: 19.5 };
   function v3(x, y, z) { return [x, y, z]; }
