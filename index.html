@@ -49838,7 +49838,7 @@ var GINKO = (function () {
   if (typeof c2TagsC === 'function') { var ykTags0 = c2TagsC; c2TagsC = function (out) { var r = ykTags0.apply(this, arguments); try { (out || []).forEach(function (t) { if (t && t.key === 'c2_town:shop:yk_west') { t.lab = 'Talk'; t.fn = function () { ykReiTalk(); }; } }); } catch (e) {} return r; }; }
   if (typeof shopBuy === 'function') { var ykBuy0 = shopBuy; shopBuy = function (id, iid) { if (id === 'yk_west') return false; return ykBuy0.apply(this, arguments); }; }
   /* idle-time warm-up: the sheets are files, fetched once when the town is up and the main thread is free (no loop) */
-  var warmed = 0; function warm() { if (warmed) return; warmed = 1; var L = []; YV.concat(['n13flipY']).forEach(function (id) { L.push(id + '_map', id + '_walk'); }); var i = 0;
+  var warmed = 0; function warm() { if (warmed) return; warmed = 1; var L = []; YV.concat(['n13flipR']).forEach(function (id) { L.push(id + '_map', id + '_walk'); }); var i = 0;
     (function next() { if (i >= L.length) { ev('world:yk:warm'); return; } var u = wUrl(L[i++]), im = new Image(); im.decoding = 'async'; im.onload = im.onerror = function () { (root.requestIdleCallback || setTimeout)(next, root.requestIdleCallback ? { timeout: 2000 } : 120); }; im.src = u; })(); }
   setTimeout(function () { try { if (typeof c2On === 'function' && c2On()) (root.requestIdleCallback || setTimeout)(warm, root.requestIdleCallback ? { timeout: 4000 } : 600); } catch (e) {} }, 3500);
   var CB = {}; var ofa0 = ofApply; ofApply = function (ch) { var r = ofa0.apply(this, arguments); try { ['ryo', 'aoi'].forEach(function (w) { var k = ofEq(w), ck = w + '_cact'; if (!(ck in CB)) CB[ck] = IMG[ck]; IMG[ck] = k && OFY[k] ? IMG['of_' + w + '_' + k + '_cact'] : CB[ck]; /* the item-use clips (eat / drink / bandage / vending / pick-up) too */ if (k && OFY[k]) ['amb', 'ambv', 'jog', 'rdy', 'kn'].forEach(function (s) { var im = new Image(); im.src = IMG['of_' + w + '_' + k + '_' + s]; }); }); } catch (e) {} return r; };
@@ -49849,6 +49849,22 @@ var GINKO = (function () {
     pose: function (s, dir, fr) { s.dir = dir; s.fr = fr; s.sheet = null; place(s, 0); }, step: function (s, moved, fa) { waddle(s, moved, fa); } } };
   } catch (eYK) { try { ev('world:yk:err:init:' + (eYK && eYK.message)); } catch (e2) {} }
 })();
+/* @@FFF_FLIPR_BEGIN (tools/flipredraw: Flip redrawn from scratch, code-painted by flip.js and baked to world/n13flipR_*.webp)
+ * Overworld: every scene asks for the n13flip_* keys (walk-up, Gekko, Nails' base, debriefs, the street finales), so pointing those keys at
+ * the new files replaces him everywhere. Same sheet layouts as the sheets they replace (8x4 walk/run, 4x4 idle/hurt/kn, 124x192 fig).
+ * Scale: the new body is a real adult build at Ryo's cell height, so the size multiplier comes down from 1.26 to 1.15 (the adults' range). */
+(function () {
+  try {
+    var FR = ['walk', 'idle', 'run', 'hurt', 'kn', 'lie', 'map', 'fig', 'fig_hurt', 'fig_down'];
+    FR.forEach(function (s) { IMG['n13flip_' + s] = wUrl('n13flipR_' + s); });
+    SHC.n13flip_walk = SHC.n13flip_run = 8; SHC.n13flip_idle = SHC.n13flip_hurt = SHC.n13flip_kn = 4; if (typeof SHR !== 'undefined') SHR.n13flip_idle = 4;
+    C2K.n13flip = 1.15; PT.n13flip = 'n13flip_fig';
+    root.FFF_FLIPR = { v: 1, keys: FR };
+
+    ev('world:flipr:ready');
+  } catch (eFR) { try { ev('world:flipr:err:' + (eFR && eFR.message)); } catch (e2) {} }
+})();
+/* @@FFF_FLIPR_END */
 
 /* FFF_UNISETS begin */
 /* FFF_UNISETS (v6568-tourney, Erik t709u / t714u): the Ch2 gang uniform SETS. A set is a matched Ryo + Aoi pair; each gang has 2 at the prize counter
