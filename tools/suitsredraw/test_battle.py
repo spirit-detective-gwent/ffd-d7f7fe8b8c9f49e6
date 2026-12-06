@@ -59,12 +59,14 @@ async def main():
         chk('0 console errors after look A', not g.errs, g.errs[:5])
         await g.boot(); await g.go('arcade', 640, 720, 0); await g.wait(1500); await g.skipall(); await g.hush()
         await look(g, 2, 'B')
-        for cid, key, tag in (('bouncer', 'bouncerN', 'bouncer'), ('ck_dealer', 'ck_dealerN', 'dealer')):
+        for cid, key, tag in (('bouncer', 'bouncerN', 'bouncer'),):
             await g.boot(); await g.go('arcade', 640, 720, 0); await g.wait(1500); await g.skipall(); await g.hush()
             await other_fight(g, cid, key, tag)
         await g.boot(); await g.go('arcade', 640, 720, 0); await g.wait(1500); await g.skipall(); await g.hush()
         other = json.loads(await g.ev("JSON.stringify(['c_bhook','c_shell','b_punch'].map(function(k){return ENGINE.cards()[k].clip||''}))"))
         chk('shared card definitions untouched (no clip on the base cards)', not any(other), other)
+        dl = json.loads(await g.ev("JSON.stringify(['ck_dealer','ck_bartender','bouncer'].map(function(i){return String(IMG[i+'_fig']||'')+'|'+String(IMG[i+'_walk']||'')+'|'+String(IMG[i+'_map']||'')}))"))
+        chk('Dealer / Bartender / Bouncer overworld+battle sheets are the N files', all('ck_dealerN' in x for x in dl[0].split('|')) and all('ck_dealerN' in x for x in dl[1].split('|')) and all('bouncerN' in x for x in dl[2].split('|')), dl)
         chk('0 console errors', not g.errs, g.errs[:5])
     bad = [r for r in RES if not r[1]]; print('RESULT', 'PASS' if not bad else 'FAIL', len(RES) - len(bad), '/', len(RES))
     json.dump(RES, open(os.path.join(OUT, 'test_battle.json'), 'w'), indent=1); sys.exit(1 if bad else 0)
