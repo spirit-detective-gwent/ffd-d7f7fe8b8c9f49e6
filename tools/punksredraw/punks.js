@@ -18,7 +18,7 @@
     Y1: { S: { hipY: 91, hipX: 11, thigh: 47, shin: 44, foot: 18, torso: 60, shX: 29, uarm: 28, farm: 26, neck: 5, headR: 20.5 },
       COL: { coat: '#6b3c9e', coatIn: '#d9a43a', trim: '#e2b53e', shirt: '#f1eee4', spot: '#4a2a12', pants: '#ecebe4', shoe: '#232029', sole: '#5a5660',
         skin: '#e6b08a', hair: '#2a2632', hairD: '#56506a', cuff: '#4a2472', belt: '#2a2030', mouth: '#7a3a34', brow: '#1e1a24' },
-      coat: { len: 82, rT: 31, rM: 34, rB: 46, fl: 0.8, zT: 13, zM: 17, zB: 22, lining: 'leopard', kanji: 1 }, chest: 'sarashi', hair: 'pomp', pk: 1.15, shades: 0, band: 0, legR: [13.5, 12, 8.5], armR: [11, 10] },
+      coat: { len: 82, rT: 31, rM: 34, rB: 46, fl: 0.8, zT: 13, zM: 17, zB: 22, lining: 'leopard', kanji: 1 }, chest: 'sarashi', hair: 'pomp', regent: 1, pk: 1.15, shades: 0, band: 0, legR: [13.5, 12, 8.5], armR: [11, 10] },
     Y2: { S: { hipY: 85, hipX: 12.5, thigh: 43, shin: 41, foot: 18, torso: 58, shX: 32, uarm: 27, farm: 25, neck: 4, headR: 21.5 },
       COL: { coat: '#2b2832', coatIn: '#4a4454', trim: '#9a98a6', shirt: '#d9a43a', spot: '#4a2a12', pants: '#5e3c90', shoe: '#cbb998', sole: '#7a6a52',
         skin: '#e2a982', hair: '#6e4426', hairD: '#3e2412', cuff: '#1c1a22', belt: '#1c1a22', mouth: '#7a3a34', brow: '#3e2412' },
@@ -261,13 +261,19 @@
       g.restore();
       g.beginPath(); g.ellipse(0, 0, HW, R * 1.04, 0, 0, 7); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
       /* the regent roll: long and forward-thrust (Y1), short and bleached (Y3) */
-      var pk = V.pk, rx = R * (0.92 + 0.22 * Math.abs(fwd)) * (0.75 + 0.25 * pk), ry = R * 0.62 * pk, pcx = fwd * R * (0.3 + 0.35 * pk), pcy = -R * (0.95 + 0.25 * pk);
+      var RG = V.regent, pk = V.pk, rx = R * (0.92 + 0.22 * Math.abs(fwd)) * (0.75 + 0.25 * pk) * (RG ? 1.0 + 0.12 * Math.abs(sx) : 1), ry = R * 0.62 * pk * (RG ? 0.62 + 0.18 * Math.abs(fz) : 1), pcx = fwd * R * (0.3 + 0.35 * pk) * (RG ? 1.25 : 1), pcy = -R * (0.95 + 0.25 * pk) * (RG ? 0.9 : 1);
       g.beginPath(); g.moveTo(-R * 0.62, -R * 0.62); g.quadraticCurveTo(pcx - rx * 0.9, pcy + ry * 0.2, pcx - rx * 0.5, pcy + ry * 0.75); g.lineTo(pcx + rx * 0.5, pcy + ry * 0.75); g.quadraticCurveTo(pcx + rx * 0.9, pcy + ry * 0.2, R * 0.62, -R * 0.62); g.closePath(); g.fillStyle = H.b; g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
-      g.beginPath(); g.ellipse(pcx, pcy, rx, ry, fwd * 0.22, 0, 7); g.fillStyle = H.b; g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
-      g.save(); g.beginPath(); g.ellipse(pcx, pcy, rx, ry, fwd * 0.22, 0, 7); g.clip();
+      g.beginPath(); g.ellipse(pcx, pcy, rx, ry, fwd * 0.22 + (RG ? fwd * 0.2 : 0), 0, 7); g.fillStyle = H.b; g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
+      g.save(); g.beginPath(); g.ellipse(pcx, pcy, rx, ry, fwd * 0.22 + (RG ? fwd * 0.2 : 0), 0, 7); g.clip();
       g.beginPath(); g.ellipse(pcx + R * 0.25, pcy + ry * 0.55, rx * 0.95, ry * 0.5, 0, 0, 7); g.fillStyle = H.s; g.fill();
-      g.beginPath(); g.ellipse(pcx - rx * 0.3, pcy - ry * 0.45, rx * 0.45, ry * 0.25, -0.2, 0, 7); g.fillStyle = H.h; g.fill(); g.restore();
+      if (RG) { /* regent: swept comb strands + one thin sheen, not a glossy dome */
+        g.lineCap = 'round'; for (var cl = -3; cl <= 3; cl++) { g.beginPath(); g.moveTo(pcx + cl * rx * 0.27 - fwd * rx * 0.35, pcy + ry * 0.75); g.quadraticCurveTo(pcx + cl * rx * 0.3 + fwd * rx * 0.2, pcy - ry * 0.2, pcx + cl * rx * 0.2 + fwd * rx * 0.75, pcy - ry * 0.55); g.lineWidth = 1.5; g.strokeStyle = COL.hairD; g.stroke(); }
+        g.beginPath(); g.moveTo(pcx - rx * 0.6, pcy - ry * 0.25); g.quadraticCurveTo(pcx - rx * 0.1, pcy - ry * 0.7, pcx + rx * 0.35, pcy - ry * 0.55); g.lineWidth = 1.6; g.strokeStyle = 'rgba(190,180,230,.55)'; g.stroke(); }
+      else { g.beginPath(); g.ellipse(pcx - rx * 0.3, pcy - ry * 0.45, rx * 0.45, ry * 0.25, -0.2, 0, 7); g.fillStyle = H.h; g.fill(); } g.restore();
       g.beginPath(); g.moveTo(-R * 0.55, -R * 0.66); g.quadraticCurveTo(pcx - rx * 0.6, pcy + ry * 0.5, pcx - rx * 0.3, pcy + ry * 0.85); g.lineTo(pcx + rx * 0.3, pcy + ry * 0.85); g.quadraticCurveTo(pcx + rx * 0.6, pcy + ry * 0.5, R * 0.55, -R * 0.66); g.closePath(); g.fillStyle = H.b; g.fill();
+      if (RG && fz > 0.3) { /* the swept quiff: a pointed lock rising off the roll and falling to one side, so it reads as hair, not a hat */
+        var qd = (fwd >= 0 ? 1 : -1) * 0.5 || 0.5; g.beginPath(); g.moveTo(pcx - rx * 0.62, pcy - ry * 0.2); g.quadraticCurveTo(pcx - rx * 0.3, pcy - ry * 1.9, pcx + qd * rx * 0.9, pcy - ry * 1.55); g.quadraticCurveTo(pcx + rx * 0.55, pcy - ry * 0.9, pcx + rx * 0.62, pcy - ry * 0.1); g.closePath(); g.fillStyle = H.b; g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
+        g.beginPath(); g.moveTo(pcx - rx * 0.2, pcy - ry * 0.3); g.quadraticCurveTo(pcx, pcy - ry * 1.2, pcx + qd * rx * 0.7, pcy - ry * 1.4); g.lineWidth = 1.3; g.strokeStyle = 'rgba(190,180,230,.55)'; g.stroke(); }
       if (fz > -0.25) { g.beginPath(); g.moveTo(pcx - rx * 0.6, pcy + ry * 0.1); g.quadraticCurveTo(pcx + fwd * R * 0.2, pcy - ry * 0.7, pcx + rx * 0.6, pcy + ry * 0.05); g.lineWidth = 1.1; g.strokeStyle = COL.hairD; g.stroke(); }
       if (pk > 0.9) { var cfx = pcx + fwd * rx * 0.85 + (Math.abs(fwd) < 0.3 ? rx * 0.2 : 0); g.beginPath(); g.moveTo(cfx - 3 * k, pcy + ry * 0.4); g.quadraticCurveTo(cfx + 6 * k * (fwd >= 0 ? 1 : -1), pcy + ry * 0.7, cfx + 2 * k * (fwd >= 0 ? 1 : -1), pcy + ry * 1.2); g.lineWidth = 2.4 * k; g.strokeStyle = INK; g.stroke(); g.lineWidth = 1.4 * k; g.strokeStyle = H.b; g.stroke(); }
     }
@@ -332,7 +338,7 @@
     P.lean = -0.05 + b * 0.03; P.nod = 0.18; P.leg.L = { t: 0.3, k: 0.25, s: 0.3 }; P.leg.R = { t: -0.36, k: 0.32, s: 0.28 }; P.breath = b * 0.5; P.pz = -2 * b; return P; }
   /* street acts (the c2x_act sheet: row 0 smoke, 1 shove facing left, 2 shove facing right, 3 lean, 4 spray (back view)) */
   function smokePose(f) { var P = idlePose(0); pocket(P, 'L'); P.pocket.R = 0;
-    var R = [{ a: 0.15, b: 0.55, s: 0.2, s2: -0.2 }, { a: 0.45, b: 1.5, s: 0.18, s2: -0.6 }, { a: 0.55, b: 2.35, s: 0.12, s2: -1.05 }, { a: 0.5, b: 2.3, s: 0.12, s2: -1.0 }][f];
+    var R = [{ a: 0.15, b: 0.55, s: 0.2, s2: -0.2 }, { a: 0.7, b: 1.6, s: -0.2, s2: -0.3 }, { a: 1.0, b: 1.95, s: -0.5, s2: -0.38 }, { a: 0.85, b: 1.9, s: -0.4, s2: -0.3 }][f];
     P.arm.R = R; P.prop = 'cig'; P.cig = f === 3; P.nod = f >= 2 ? -0.12 : -0.04; P.tilt = f >= 2 ? 0.08 : -0.05; return P; }
   function shovePose(f) { var P = base(); /* side view */
     if (f === 0) { P.arm.L = { a: 0.7, b: 1.3, s: 0.2 }; P.arm.R = { a: 0.6, b: 1.4, s: 0.2 }; P.leg.L = { t: 0.25, k: 0.25 }; P.leg.R = { t: -0.2, k: 0.15 }; P.lean = 0.05; }
