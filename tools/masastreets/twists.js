@@ -23,8 +23,10 @@
     function goDown(s) { var a = A(); if (!UP || MOV) return; a.evw('ms:down:' + s.id); a.snd('swish', 0.25); fade(function () { setUp(null); var r = W.ryo; r.x = s.ground[0]; r.y = s.ground[1]; place(r, 0); aoiTo(s.ground[0], s.ground[1] + 14); }); }
     function hop(to) { var a = A(), fr = UP; if (!fr || MOV || fr.links.indexOf(to.id) < 0) return false; MOV = 1; a.evw('ms:hop:' + fr.id + ':' + to.id);
       var r = W.ryo, d = Math.hypot(to.at[0] - fr.at[0], to.at[1] - fr.at[1]), dur = Math.min(4000, d / 150 * 1000), t0 = performance.now();
-      (function st() { if (!UP || !inRm()) { MOV = 0; return; } var u = Math.min(1, (performance.now() - t0) / dur); r.x = fr.at[0] + (to.at[0] - fr.at[0]) * u; r.y = fr.at[1] + (to.at[1] - fr.at[1]) * u; r.v = 0; W.path = []; place(r, 0); aoiTo(r.x, r.y + 16);
-        if (u < 1) requestAnimationFrame(st); else { MOV = 0; UP = to; W.tagSig = ''; a.evw('ms:at:' + to.id); } })(); return true; }
+      /* Erik t1461u: the hop used to set x/y directly with his idle frame, so he slid (backwards too). Now it is a real walk: facing from the direction of travel, the 8-frame walk cycle advanced by the distance covered, footsteps included. */
+      (function st() { if (!UP || !inRm()) { MOV = 0; r.moving = false; return; } var u = Math.min(1, (performance.now() - t0) / dur), ox = r.x, oy = r.y; r.x = fr.at[0] + (to.at[0] - fr.at[0]) * u; r.y = fr.at[1] + (to.at[1] - fr.at[1]) * u; r.v = 0; W.path = [];
+        var dx = r.x - ox, dy = r.y - oy, mv = Math.hypot(dx, dy); if (mv > 0.05) r.dir = faceDir(r.dir, dx, dy); r.moving = u < 1 && mv > 0; r.run = false; r.lean = 0; animWalk(r, mv); aoiTo(r.x, r.y + 16);
+        if (u < 1) requestAnimationFrame(st); else { MOV = 0; r.moving = false; animWalk(r, 0); UP = to; W.tagSig = ''; a.evw('ms:at:' + to.id); } })(); return true; }
     function inRm() { var a = A(); return !!(a && a.inRoom()); }
     function under(f) { return UP && Math.hypot(f.s.x - UP.at[0], f.s.y - UP.at[1]) <= T.dropR; }
     /* dedicated drop poses (Erik t1456u): re-posed from the equipped outfit's OWN painted sheets (<act>_kn kneel frames, <act>_jog stride frame), cut per frame on a canvas, cached; no new art files */
@@ -39,18 +41,23 @@
       if (PAINT.ready) { slice(); return true; }
       if (!PAINT.img) { PAINT.img = new Image(); PAINT.img.onload = function () { PAINT.ready = 1; (PAINT.q || []).forEach(function (f) { f(); }); PAINT.q = []; }; PAINT.img.src = src; }
       (PAINT.q = PAINT.q || []).push(slice); return true; }
-    function poseBuild(face, cb) { if (paintBuild(face, cb)) return; var kS = poseSrc('kn'), jS = poseSrc('jog'), rS = poseSrc('rdy'); if (!kS || !jS || !rS) { cb(null); return; } var id = kS + '|' + jS + '|' + rS + '|' + face; if (PZ[id]) { cb(PZ[id]); return; }
-      var k = new Image(), j = new Image(), r = new Image(), n = 0; function go() { if (++n < 3) return; try { var row = face < 0 ? 1 : 2, o = {};
-          function cell(img, c, rot, sx, sy, dy) { var cv = document.createElement('canvas'); cv.width = 208; cv.height = 272; var g = cv.getContext('2d'); g.translate(104, 252 + (dy || 0)); g.rotate(rot * Math.PI / 180); g.scale(sx, sy); g.drawImage(img, c * 208, row * 272, 208, 272, -104, -252, 208, 272); return cv.toDataURL(); }
-          /* A: coiled, a little higher than the kneel (his ready-stance frame squashed + leaned in); B: the stride frame (jacket flare) leaning into the fall; C: his kneel frame, lower and squashed (his own hand, no added fist) */
-          o.crouch = cell(r, 0, face * 8, 1.05, 0.84, 0); o.leap = cell(j, 3, face * 14, 0.9, 0.9, -34); o.land = cell(k, 2, face * 10, 1.16, 0.82, 3); PZ[id] = o; cb(o); } catch (e) { cb(null); } }
-      k.onload = go; j.onload = go; r.onload = go; k.onerror = j.onerror = r.onerror = function () { cb(null); }; k.src = kS; j.src = jS; r.src = rS; }
+    function poseBuild(face, cb) { if (paintBuild(face, cb)) return; var kS = poseSrc('kn'), jS = poseSrc('jog'), rS = poseSrc('rdy'), wS = poseSrc('walk'); if (!kS || !jS || !rS || !wS) { cb(null); return; } var id = kS + '|' + jS + '|' + rS + '|' + face; if (PZ[id]) { cb(PZ[id]); return; }
+      var k = new Image(), j = new Image(), r = new Image(), w = new Image(), n = 0; function go() { if (++n < 4) return; try { var row = face < 0 ? 1 : 2, o = {};
+          /* alpha-bbox of a cell drawn through a transform: [top, bottom, left, right] in cell px */
+          function box(cv) { var d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, t = 1e9, b = -1, l = 1e9, rr = -1; for (var y = 0; y < cv.height; y++) for (var x = 0; x < cv.width; x++) if (d[(y * cv.width + x) * 4 + 3] > 40) { if (y < t) t = y; if (y > b) b = y; if (x < l) l = x; if (x > rr) rr = x; } return b < 0 ? null : [t, b, l, rr]; }
+          function draw(img, c, rr, rot, sx, sy, dx, dy) { var cv = document.createElement('canvas'); cv.width = 208; cv.height = 272; var g = cv.getContext('2d'); g.translate(104 + dx, 252 + dy); g.rotate(rot * Math.PI / 180); g.scale(sx, sy); g.drawImage(img, c * 208, rr * 272, 208, 272, -104, -252, 208, 272); return cv; }
+          /* the walk sprite's own standing figure is the reference: every pose is normalised so its visible height is THAT x f (Erik t1462u: no shrinking in the air, <=5% squash) and its feet sit on the walk sprite's baseline, centred in the cell (3 passes of measure + correct) */
+          var wb = (function () { var cv = document.createElement('canvas'); cv.width = 208; cv.height = 272; cv.getContext('2d').drawImage(w, 0, 0, 208, 272, 0, 0, 208, 272); return box(cv); })(), TH = wb ? wb[1] - wb[0] + 1 : 190, FB = wb ? wb[1] : 259;
+          function cell(img, c, rot, f, sq) { sq = sq || 1; var sc = 1, dx = 0, dy = 7, cv = null; for (var p = 0; p < 4; p++) { cv = draw(img, c, row, rot, sc * sq, sc, dx, dy); var bb = box(cv); if (!bb) break; sc *= TH * f / (bb[1] - bb[0] + 1); dx += 104 - (bb[2] + bb[3]) / 2; dy += FB - bb[1]; } return cv.toDataURL(); }
+          /* A: coiled (ready-stance frame, ~3% squash, leaning in); B: the stride frame (jacket flare) leaning into the fall, full height; C: kneel frame brought to standing height, 5% squash with a touch of spread */
+          o.crouch = cell(r, 0, face * 8, 0.99, 1.02); o.leap = cell(j, 3, face * 14, 1.0, 1); o.land = cell(k, 2, face * 10, 0.97, 1.04); PZ[id] = o; cb(o); } catch (e) { cb(null); } }
+      k.onload = go; j.onload = go; r.onload = go; w.onload = go; k.onerror = j.onerror = r.onerror = w.onerror = function () { cb(null); }; k.src = kS; j.src = jS; r.src = rS; w.src = wS; }
     ns.poseSheet = function (face) { return new Promise(function (res) { poseBuild(face || 1, res); }); };
     function drop(f) { var a = A(), r = W.ryo, e = r.el, n = UP; if (!n || DROP || MOV) return; DROP = 1; MOV = 1; a.evw('ms:drop:' + f.key);
       var K = D.scale || 1, tx = f.s.x - Math.cos(f.fa) * 26 * K, ty = f.s.y - Math.sin(f.fa) * 26 * K, sh = document.createElement('div'); sh.className = 'msshd'; layer.appendChild(sh);
       var t0 = performance.now(), D0 = 900, x0 = r.x, y0 = r.y; e.style.scale = '1 1'; e.style.translate = '0 0'; a.snd('swish', 0.4);
       var pz = null, pe = null, pcur = ''; poseBuild(tx >= x0 ? 1 : -1, function (o) { pz = o; });
-      function pose(k2) { if (!pz) return; if (!pe) { pe = e.cloneNode(false); pe.classList.add('mspose'); pe.style.backgroundSize = '100% 100%'; pe.style.backgroundPosition = '0 0'; pe.style.backgroundRepeat = 'no-repeat'; e.parentNode.insertBefore(pe, e.nextSibling); e.style.visibility = 'hidden'; }
+      function pose(k2) { if (!pz) return; if (!pe) { pe = e.cloneNode(false); pe.classList.add('mspose'); var cs = getComputedStyle(e), sc = (parseFloat(e.style.backgroundSize.split(' ')[1]) || 0) / 1088 || (parseFloat(cs.height) / 252), bw = parseFloat(cs.width), bh = parseFloat(cs.height); pe.style.backgroundSize = (208 * sc) + 'px ' + (272 * sc) + 'px'; pe.style.backgroundPosition = ((bw - 208 * sc) / 2).toFixed(2) + 'px ' + ((bh - 272 * sc) / 2).toFixed(2) + 'px'; pe.style.backgroundRepeat = 'no-repeat'; e.parentNode.insertBefore(pe, e.nextSibling); e.style.visibility = 'hidden'; }
         if (pcur !== k2) { pcur = k2; pe.style.backgroundImage = 'url(' + pz[k2] + ')'; pe.dataset.p = k2; } pe.style.transform = e.style.transform; pe.style.translate = e.style.translate; pe.style.scale = e.style.scale; pe.style.zIndex = e.style.zIndex; }
       pose('crouch');
       (function st() { var t = performance.now() - t0;
