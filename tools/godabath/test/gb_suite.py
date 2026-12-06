@@ -254,7 +254,6 @@ async def c_held(pg):
         await drain(pg, 6, True); await settle(pg, 6000); await J(pg, HUSH)
         await put(pg, 1990, 2660); await pg.wait_for_timeout(800)
         if not fought and not await inb(pg, 300): break
-    L('SHUT', await J(pg, "(function(){var d=document.querySelector('.gbshut');if(!d)return null;var r=d.getBoundingClientRect(),cs=getComputedStyle(d),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {r:[r.x,r.y,r.width,r.height].map(Math.round),z:cs.zIndex,disp:cs.display,op:cs.opacity,vis:cs.visibility,top:e&&(e.className||e.id||e.tagName),par:d.parentNode&&(d.parentNode.id||d.parentNode.className),ryo:[W.ryo.x,W.ryo.y],rcss:W.ryo.el&&[W.ryo.el.style.transform,W.ryo.el.style.left,W.ryo.el.style.top,W.ryo.el.style.margin],rr:W.ryo.el&&[W.ryo.el.getBoundingClientRect().x,W.ryo.el.getBoundingClientRect().y].map(Math.round),room:c2Room()}})()"))
     await shot(pg, 'town_shutter')
 
 LINES = "(window.__lines||[]).join('\\n')"
@@ -352,6 +351,33 @@ async def c_debrief(pg):
         if 'Teal this time' in await J(pg, LINES): break
         await J(pg, "c2Go('town',[2560,3300,0])") if i == 2 else None; await drain(pg, 2); await pg.wait_for_timeout(250)
     ok('d2:aoi_aside_purple', 'Teal this time' in await J(pg, LINES))
+SHUTVIS = "(function(k){var d=document.querySelector('.gbshut[data-k='+k+']');if(!d)return {ok:false,why:'none'};var r=d.getBoundingClientRect(),W0=innerWidth,H0=innerHeight;if(r.width<20||r.height<16||r.right<0||r.bottom<0||r.left>W0||r.top>H0)return {ok:false,why:'off',r:[r.x,r.y,r.width,r.height]};var pe=d.style.pointerEvents;d.style.pointerEvents='auto';var hits=0,pts=[[.5,.5],[.25,.3],[.75,.7]];pts.forEach(function(p){var L0=document.elementsFromPoint(r.x+r.width*p[0],r.y+r.height*p[1]).filter(function(q){if(q.tagName!=='CANVAS')return true;var b=q.getBoundingClientRect();return !(b.width>=innerWidth*0.9&&b.height>=innerHeight*0.9)});var e=L0[0];if(e&&(e===d||d.contains(e)))hits++;else(window.__sh=window.__sh||[]).push(e?(e.tagName+'#'+e.id+'.'+String(e.className).slice(0,20)+' z='+getComputedStyle(e).zIndex):'null')});d.style.pointerEvents=pe;var zs=+getComputedStyle(d).zIndex||0,cx=r.x+r.width/2,cy=r.y+r.height/2,cov=Array.prototype.filter.call(d.parentNode.children,function(o){if(o===d||/gbshut/.test(o.className))return false;var z=+getComputedStyle(o).zIndex||0;if(z<=zs)return false;var q=o.getBoundingClientRect();return cx>q.left&&cx<q.right&&cy>q.top&&cy<q.bottom&&q.width<600}).map(function(o){return (o.id||o.className)+':'+getComputedStyle(o).zIndex});if(cov.length)hits=0;return {ok:hits>=2,cov:cov,hits:hits,top:(window.__sh||[]).slice(-3),r:[Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)]}})"
+async def c_shut(pg):
+    G3 = "{heat:0,tab:{ueda:'lost',saito:'lost',naka:'lost'},n:0,sirens:0}"
+    await to_bath(pg, k='sento', extra="e.seal_sento=1;e.gb=%s;" % G3)
+    await J(pg, "c2S().e.gb=%s;c2Go('town',[1750,2380,0])" % G3); await pg.wait_for_timeout(1500); await settle(pg, 9000); await J(pg, HUSH)
+    for i in range(20):
+        if await J(pg, "FFF_GB.shutN()") >= 3: break
+        await pg.wait_for_timeout(200)
+    ok('shut:three_lost_three_shutters', await J(pg, "FFF_GB.shutN()") == 3)
+    for k in ('ueda', 'saito', 'naka'):
+        xy = await J(pg, "FFF_GB.SHUT['%s']" % k)
+        for t in range(4):
+            fought = await inb(pg, 300)
+            if fought: await win(pg); await settle(pg, 9000); await drain(pg, 6, True); await settle(pg, 6000); await J(pg, HUSH)
+            await put(pg, xy[0] - 70, xy[1] + 90); await pg.wait_for_timeout(800)
+            if not await inb(pg, 300): break
+        v = None
+        for t in range(8):
+            v = await J(pg, SHUTVIS + "('%s')" % k)
+            if v and v.get('ok'): break
+            if await J(pg, "!!document.getElementById('nqsting')"): await drain(pg, 2, True); await put(pg, xy[0] - 70, xy[1] + 90)
+            await pg.wait_for_timeout(400)
+        ok('shut:%s_visible_on_screen' % k, v and v.get('ok'), v)
+        await shot(pg, 'town_shutter_' + k)
+    await put(pg, 2330, 2720); await pg.wait_for_timeout(900)
+    if await inb(pg, 300): await win(pg); await settle(pg, 9000); await drain(pg, 6, True); await put(pg, 2330, 2720); await pg.wait_for_timeout(900)
+    await shot(pg, 'town_shutters_row')
 async def main():
     cases = os.environ.get('CASES', 'rooms,steam,heat,tab,pincer,spots,lore,held,walk').split(',')
     async with async_playwright() as p:
