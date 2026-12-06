@@ -36,6 +36,10 @@ EDITS = [
 for old, new in EDITS:
     if new in s: continue
     c = s.count(old); assert c == 1, ('indoor anchor', old[:50], c); s = s.replace(old, new)
+OLD2 = "if (o && !boss && inTown() && !c.c2boss && !c.c2lesson && !c.c2spar && !c.matspar && !c.c2lm && !c.mini"
+NEW2 = OLD2 + " && !c.ntPunks /* NT: a turned townsperson's shout calls Nails' Punks to a real fight (Erik t1470u) */"
+if NEW2 not in s:
+    c = s.count(OLD2); assert c == 1, ('13t own-refuse anchor', c); s = s.replace(OLD2, NEW2)
 m = '\n/* FFF_LN: the Coin Laundry on Gym Lane'
 assert s.count(m) == 1, 'FFF_LN anchor'
 i = s.index(m) + 1
