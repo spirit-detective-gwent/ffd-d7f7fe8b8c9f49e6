@@ -52,6 +52,8 @@ E = [
   "evw('strike:front:' + q.key + ':' + via); W.wsNoKO = !!DEF; try { return st0.call(this, q, via, 'front'); } finally { W.wsNoKO = 0; } } /* MS_HOOK no-KO */"),
  ("evw('strike:back:' + q.key + ':' + via); return st0.call(this, q, via, 'back'); }",
   "evw('strike:back:' + q.key + ':' + via); W.wsNoKO = !!DEF; try { return st0.call(this, q, via, 'back'); } finally { W.wsNoKO = 0; } } /* MS_HOOK no-KO */"),
+ ("snd('gong', 0.45); evw('stamp');",
+  "snd('gong', 0.45); evw('stamp'); try { if (DEF && root.FFF_TURFMAP && FFF_TURFMAP.paint) FFF_TURFMAP.paint(DEF.id || KEY); } catch (eT) {} /* MS_HOOK: turf-map hook (Erik t1458u/t1459u): wire to waga-stealth's shared FFF_TURFMAP.paint(streetId) once it lands; street ids bridge/minato/quay/approach */"),
 ]
 n = 0
 for a, b in E:

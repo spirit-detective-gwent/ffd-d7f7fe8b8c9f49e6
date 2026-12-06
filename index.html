@@ -72434,7 +72434,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
         later(30, function () { v.style.transition = 'transform 1150ms cubic-bezier(.25,.1,.25,1)'; v.style.transform = 'none'; });
         later(950, function () { if (snap) snap.remove(); });
         later(1250, function () { v.style.transition = ''; v.style.transform = ''; v.style.transformOrigin = ''; edge(false); musDuck(null); alertSync();
-          var st = root.FFF_STAMP.show({ name: STREET.name, ground: A.ground, color: A.color, glyph: A.banner && A.banner.glyph }); snd('gong', 0.45); evw('stamp');
+          var st = root.FFF_STAMP.show({ name: STREET.name, ground: A.ground, color: A.color, glyph: A.banner && A.banner.glyph }); snd('gong', 0.45); evw('stamp'); try { if (DEF && root.FFF_TURFMAP && FFF_TURFMAP.paint) FFF_TURFMAP.paint(DEF.id || KEY); } catch (eT) {} /* MS_HOOK: turf-map hook (Erik t1458u/t1459u): wire to waga-stealth's shared FFF_TURFMAP.paint(streetId) once it lands; street ids bridge/minato/quay/approach */
           later(1700 + WS.cardHold, function () { st.style.opacity = '0'; later(320, function () { st.remove(); }); SEQ = 0; lockIn(false); W.dlg = false; evw('won'); }); }); }); }); }
   /* ================= MASA'S ALERT (town map only) ================= */
   var ALB = null;
@@ -73370,7 +73370,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
         later(30, function () { v.style.transition = 'transform 1150ms cubic-bezier(.25,.1,.25,1)'; v.style.transform = 'none'; });
         later(950, function () { if (snap) snap.remove(); });
         later(1250, function () { v.style.transition = ''; v.style.transform = ''; v.style.transformOrigin = ''; edge(false); musDuck(null); alertSync();
-          var st = root.FFF_STAMP.show({ name: STREET.name, ground: A.ground, color: A.color, glyph: A.banner && A.banner.glyph }); snd('gong', 0.45); evw('stamp');
+          var st = root.FFF_STAMP.show({ name: STREET.name, ground: A.ground, color: A.color, glyph: A.banner && A.banner.glyph }); snd('gong', 0.45); evw('stamp'); try { if (DEF && root.FFF_TURFMAP && FFF_TURFMAP.paint) FFF_TURFMAP.paint(DEF.id || KEY); } catch (eT) {} /* MS_HOOK: turf-map hook (Erik t1458u/t1459u): wire to waga-stealth's shared FFF_TURFMAP.paint(streetId) once it lands; street ids bridge/minato/quay/approach */
           later(1700 + WS.cardHold, function () { st.style.opacity = '0'; later(320, function () { st.remove(); }); SEQ = 0; lockIn(false); W.dlg = false; evw('won'); }); }); }); }); }
   /* ================= MASA'S ALERT (town map only) ================= */
   var ALB = null;
