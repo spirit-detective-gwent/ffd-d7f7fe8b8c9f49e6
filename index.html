@@ -77714,8 +77714,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function st() { var e = E(); if (!e.ca || typeof e.ca !== 'object') e.ca = {}; return e.ca; }
   CA.st = st;
   function d3Done() { var e = E(); return !!(e.tk && e.tk.d3); }
-  /* the route is live once debrief 3 is done on Nails' run and Nails' own medallion is not yet taken */
-  function live() { return nailsRun() && d3Done() && !E().seal_arcade; }
+  /* the route is live once debrief 3 is done on Nails' run (before Nails' own medallion, or after it was won at the door) */
+  function live() { var e = E(); return nailsRun() && d3Done() && (!e.seal_arcade || !!(e.ca && e.ca.betray)); } /* S5: taking Nails' own medallion at the door does not end the route (the casino stays open) */
   CA.live = live; CA.on = function () { try { return nailsRun() && d3Done(); } catch (e) { return false; } };
   CA.nailsRun = nailsRun; CA.busy = busy; CA.talk = talk; CA.whenFree = whenFree; CA.later = later; CA.sv = sv; CA.room = room; CA.E = E;
 
@@ -77757,6 +77757,39 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     try { root.FFF_AMB_X.cadoor = { top: 'rgba(200,90,220,.16)', bot: 'rgba(20,10,30,.36)', rain: 0, motes: 4, lamps: [[300, 206, '255,210,140', 70, 0.28, 'lamp'], [620, 206, '255,210,140', 70, 0.28, 'lamp']] }; } catch (eA) {}
     P6.OPEN.cadoor = function () { return nailsRun(); };
     P6.innerBack.cadoor = function () { try { c2Go('club', [300, 240, 0]); } catch (e) { evc('err:back:' + (e && e.message)); } };
+    /* S5 heist rooms behind the Ginko arcade (Nails' route only, while 'The Toll Comes Due' is open) */
+    function rack(g, x, y, w, h, col) { box(g, x, y, w, h, '#4a3a2a', 3, 3); for (var r = 0; r < 3; r++) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x + 4, y + 8 + r * (h / 3), w - 8, 4);
+        for (var i = 0; i < Math.floor((w - 16) / 26); i++) { var cx = x + 14 + i * 26, cy = y + 16 + r * (h / 3); box(g, cx, cy, 20, h / 3 - 18, ['#ff7ab0', '#7ad0ff', '#ffd860', '#9aff9a'][(i + r) % 4], 1.5, 6); ell(g, cx + 10, cy + 6, 6, 6, '#fff4f8', 1); } } }
+    function bin(g, x, y) { box(g, x, y, 90, 60, '#3a5a8a', 2.5, 4); tx(g, 'PRIZES', x + 45, y + 32, 10, '#ffe0f0', 900); }
+    PP.castock = function (g, s) { var W2 = 900, H2 = 1100; H.tiles(g, 90, 250, W2 - 180, H2 - 300, '#3a3034', '#40363a', 44);
+      wallBand(g, W2, 250, '#2a1e26', '#34262e'); neonLine(g, [[90, 236], [W2 - 90, 236]], '#e0b040', 3);
+      door(g, 390, 110, 120, 140, 'STAFF', '#ffd860');
+      rack(g, 120, 300, 130, 260); rack(g, 650, 300, 130, 260); rack(g, 330, 560, 240, 110);
+      bin(g, 150, 760); bin(g, 660, 820); crates(g, 600, 600, 130, 80); crates(g, 140, 900, 130, 80);
+      box(g, 690, 130, 120, 80, '#2a2018', 3, 4); box(g, 698, 138, 104, 64, '#e8dcc0', 2, 2); tx(g, 'TOLL \u00b7 NIGHT', 750, 152, 10, '#5a1a22', 900); [0, 1, 2].forEach(function (i) { g.fillStyle = '#7a5a4a'; g.fillRect(708, 166 + i * 9, 80 - i * 14, 3); });
+      lamp(g, 300); lamp(g, 620); shellWalls(g, 250, W2, H2); };
+    PP.castock_size = [900, 1100];
+    P6.roomDef('castock', 'Ginko arcade \u00b7 prize stock room', 'c2night', { w: 900, h: 1100, open: [[90, 250, 810, 1050], [390, 1050, 510, 1100]],
+      block: [[120, 300, 250, 560], [650, 300, 780, 560], [330, 540, 570, 670], [150, 760, 240, 820], [660, 820, 750, 880], [600, 574, 730, 680], [140, 874, 270, 980]],
+      spots: [{ id: 'ca_st_door', r: [390, 110, 510, 250], at: [450, 300], face: 3, lab: 'Back rooms' }] });
+    P6.SURF.castock = 'concrete';
+    PP.cahold = function (g, s) { var W2 = 900, H2 = 1100; H.tiles(g, 90, 250, W2 - 180, H2 - 300, '#2a2232', '#30283a', 44);
+      wallBand(g, W2, 250, '#1e1626', '#28203a'); neonLine(g, [[90, 236], [W2 - 90, 236]], '#a040d0', 4);
+      door(g, 390, 110, 120, 140, 'NAILS', '#d890ff');
+      [[110, 300], [110, 520], [110, 740], [790, 300], [790, 520], [790, 740]].forEach(function (p) { glowAt(g, p[0], p[1], 90, 'rgba(160,60,220,.16)'); });
+      box(g, 410, 700, 80, 70, '#5a2a2a', 3, 6); box(g, 418, 650, 64, 56, '#6a3232', 2.5, 6); /* Flip's chair */
+      g.fillStyle = '#c0282a'; g.fillRect(474, 664, 10, 34); /* the red rag over its back */
+      lamp(g, 450); shellWalls(g, 250, W2, H2); };
+    PP.cahold_size = [900, 1100];
+    P6.roomDef('cahold', 'Nails\u2019 back rooms \u00b7 the Hold', 'c2night', { w: 900, h: 1100, open: [[90, 250, 810, 1050], [390, 1050, 510, 1100]],
+      block: [[400, 640, 500, 780]],
+      spots: [{ id: 'ca_hd_door', r: [390, 110, 510, 250], at: [450, 300], face: 3, lab: 'Nails\u2019 room' }] });
+    P6.SURF.cahold = 'concrete';
+    try { root.FFF_AMB_X.castock = { top: 'rgba(230,180,60,.12)', bot: 'rgba(20,10,30,.36)', rain: 0, motes: 4, lamps: [[300, 206, '255,210,140', 70, 0.28, 'lamp'], [620, 206, '255,210,140', 70, 0.28, 'lamp']] };
+      root.FFF_AMB_X.cahold = { top: 'rgba(160,60,220,.20)', bot: 'rgba(10,0,20,.40)', rain: 0, motes: 6, lamps: [[450, 206, '220,170,255', 70, 0.26, 'lamp']] }; } catch (eA2) {}
+    P6.OPEN.castock = function () { return nailsRun(); }; P6.OPEN.cahold = function () { return nailsRun(); };
+    P6.innerBack.castock = function () { try { CA.stockOut ? CA.stockOut() : c2Go('arcade', [3482, 340, 0]); } catch (e) { evc('err:back:' + (e && e.message)); } };
+    P6.innerBack.cahold = function () { try { P6.enterRoom('castock', [450, 300, 0]); } catch (e) { evc('err:back:' + (e && e.message)); } };
     evc('paint:ok'); })();
   /* ================= quests + markers (generic C2Q journal, as tk.js) ================= */
   var LOCKS = (typeof CQ !== 'undefined' && CQ.locks) || 'cq2_locks';
@@ -77967,7 +78000,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   CA.camsEl = function () { return CEL.length; };
   function guardF() { return (W.dgF || []).filter(function (f) { return f && f.key === G.key && f.s && f.s.el && f.s.el.isConnected; })[0]; }
   /* corridor fights use the club's painted backdrop (the club's service side), not the street */
-  later(0, function () { var B = root.FFF_C2BT; if (!B || !B.room || B.room.__ca) return; var o = B.room; B.room = function (story) { try { var r = typeof c2Room === 'function' ? c2Room() : ''; if (r === 'cadoor') return 'c2_club'; } catch (e) {} return o.apply(this, arguments); }; B.room.__ca = 1; });
+  later(0, function () { var B = root.FFF_C2BT; if (!B || !B.room || B.room.__ca) return; var o = B.room; B.room = function (story) { try { var r = typeof c2Room === 'function' ? c2Room() : ''; if (r === 'cadoor') return 'c2_club'; if (r === 'castock' || r === 'cahold') return 'c2_arcade'; } catch (e) {} return o.apply(this, arguments); }; B.room.__ca = 1; });
   CA.POP.push(function () { camsBuild(); if (inCor() && casLive() && st().cor === 'in' && !st().corIn) { st().corIn = 1; sv(); whenFree(function () { talk([['aoi', '{quiet}(radio) Two cameras on the walls, and the guard walks it. Crates and kegs are your cover. The door at the top is the back rooms.{/quiet}']], function () { evc('cas:corridor:radio_done'); }); }); } });
   CA.FRAME.push(function (dt) { if (!inCor() || !CEL.length) return; if (busy()) { camsDraw(); return; } cclk += dt; camsDraw();
     CCAMS.forEach(function (c, i) { var v = cSees(c, cclk); CEL[i] && CEL[i].cone.classList.toggle('jsh', v); CHELD[i] = v ? CHELD[i] + dt : 0;
@@ -78030,6 +78063,122 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       strategic: { fierce: 'Then let\u2019s read fast. The coats will come.', strategic: 'Every line. I\u2019ll mark the times.', balanced: 'Book first. The vendors after.' },
       balanced: { fierce: 'Locked in is better than found.', strategic: 'And the book goes to Genji.', balanced: '{quiet}They waited long enough.{/quiet}' } };
     var TL = { _mx: 1, _noReact: 1 }; ['fierce', 'strategic', 'balanced'].forEach(function (o) { TL[o] = {}; ['fierce', 'strategic', 'balanced'].forEach(function (q) { TL[o][q] = LDL[q].concat([['{PARTNER}', PTL[o][q]]]); }); }); BOND_TXT.c2_ledger = TL; }
+  /* ================= S5: The Toll Comes Due - stock room, the Hold, the box, fight out, Nails at the door ================= */
+  function hLive() { var s = st(); return live() && s.s === 'open' && qOn(QH) && !s.betray; }
+  CA.hLive = hLive;
+  function hs() { var s = st(); if (!s.h || typeof s.h !== 'object') s.h = { st: '', seen: 0 }; return s.h; } /* st: '' -> in -> took -> hold -> out -> door -> done */
+  CA.hs = hs;
+  var HP_ST = CA.HP_ST = [{ key: 'ca_h_0', id: 'c2_punk', x: 250, y: 680, fa: R_, pose: 'smoke' }, { key: 'ca_h_1', id: 'c2_punk', x: 650, y: 460, fa: D_, pose: 'phone' }];
+  var HP_HD = CA.HP_HD = [{ key: 'ca_h_2', id: 'c2_punk', x: 540, y: 440, fa: L_, pose: 'smoke' }];
+  function hWire() { if (!HPC) return; var k = room(), h = hs(), want = hLive() && h.st === 'in';
+    [['castock', HP_ST], ['cahold', HP_HD]].forEach(function (a) { if (want && k === a[0]) { HPC.WING[a[0]] = 1; HPC.P[a[0]] = a[1]; if (HPC.ROT) HPC.ROT.rooms[a[0]] = 1; }
+      else if (HPC.P[a[0]] === a[1]) { delete HPC.WING[a[0]]; delete HPC.P[a[0]]; if (HPC.ROT) delete HPC.ROT.rooms[a[0]]; } }); }
+  if (typeof c2Pop === 'function') { var popH = c2Pop; c2Pop = function () { try { hWire(); } catch (e) {} return popH.apply(this, arguments); }; }
+  /* the frozen crews in the Hold: scenery, facing the walls in Nails' purple (existing full-body sprites, never enemies) */
+  var CREW = [], FROZEN = CA.FROZEN = [['c2_boso', 215, 340, L_], ['c2_boso', 215, 560, L_], ['c2_hustler', 215, 780, L_], ['c2_hustler', 685, 340, R_], ['c2_suit', 685, 560, R_], ['c2_suit', 685, 780, R_]];
+  function crewSync() { var want = room() === 'cahold' && hLive(); if (want && !(CREW.length && CREW[0].el && CREW[0].el.isConnected)) { CREW.forEach(npcKill); CREW = FROZEN.map(function (f) { var n = mk(f[0], f[1], f[2], f[3], 'cafrozen'); return n; }); evc('heist:crew:' + CREW.length); }
+    else if (!want && CREW.length) { CREW.forEach(npcKill); CREW = []; } }
+  CA.POP.push(crewSync);
+  if (!document.getElementById('cacss5')) { var cs5 = document.createElement('style'); cs5.id = 'cacss5'; cs5.textContent = '.cafrozen{filter:saturate(.6) drop-shadow(0 0 6px rgba(170,70,230,.75)) hue-rotate(-12deg)}'; document.head.appendChild(cs5); }
+  /* the way in: the door to Nails' room is in his eyeline from the booth; the stock door is not */
+  /* (CA.ACT is the outermost c2ActC layer: it runs before ns.js' own back-room door/box/exit handlers) */
+  CA.ACT.ns_back_door = function () { var h = hs(); if (hLive() && (h.st === '' || h.st === 'in')) { if (!busy()) heistIn(); return true; } return null; };
+  CA.ACT.ns_back_exit = function () { var h = hs(); if (hLive() && room() === 'nback' && (h.st === 'in' || h.st === 'took')) { if (busy()) return true; if (h.st === 'in') { P6.enterRoom('cahold', [450, 300, 0]); return true; } holdOut(); return true; } return null; };
+  CA.ACT.ns_shrine = function () { var h = hs(); if (hLive() && room() === 'nback' && h.st === 'in') { if (!busy()) takeBox(); return true; } return null; };
+  function heistIn() { var h = hs(); var first = h.st === ''; h.st = 'in'; sv(); qStep(QH, 0); evc('heist:in');
+    var go = function () { P6.enterRoom('castock', [450, 980, 3]); };
+    if (first) talk([['', '<p class="dim">Nails is at the booth, counting. The door to his room is right in his eyeline.</p>'], ['aoi', '{quiet}The prize stock door. Round the side. Nobody watches the plushies.{/quiet}']], go); else go(); }
+  CA.ACT.ca_st_door = function () { if (busy()) return true; if (!hLive()) return true; var h = hs(); if (h.st === 'in') { P6.enterRoom('cahold', [450, 980, 3]); return true; } toast('Locked.'); return true; };
+  CA.ACT.ca_hd_door = function () { if (busy()) return true; if (!hLive()) return true; var h = hs(); if (h.st === 'in') { evc('heist:nback'); c2Go('nback', [800, 1010, 3]); return true; } return true; };
+  /* seen on the way in: a normal front fight, and it counts against the way out */
+  var fH = fight; fight = function (grp, boss, ctx) { try { if (ctx && ctx.hpcPost && /^ca_h_/.test(String(ctx.dgk || '')) && hLive()) { var h = hs(); h.seen = (h.seen | 0) + 1; sv(); evc('heist:seen:' + h.seen); } } catch (e) {} return fH.apply(this, arguments); };
+  function grade() { var n = hs().seen | 0; return n === 0 ? 'ghost' : n === 1 ? 'clean' : 'loud'; }
+  CA.grade = grade;
+  CA.POP.push(function () { var h = hs(); if (hLive() && h.st === 'in' && room() === 'cahold' && !h.holdIn) { h.holdIn = 1; sv(); whenFree(function () { talk([['', '<p class="dim">Men stand facing the walls in rows. Riders, Hustlers, Suits. Nobody turns round.</p>'], ['aoi', '{quiet}(radio) The crews you beat. He keeps them here.{/quiet}'], ['ryo', '{quiet}Flip\u2019s chair is empty. He\u2019s up front with Nails.{/quiet}']], function () { evc('heist:hold:seen'); }); }); } });
+  /* the box: three medallions; his own is not here; the lucky cat rings */
+  function takeBox() { var h = hs(); qStep(QH, 1); evc('heist:box');
+    try { root.FFF_NS.closeUp(true); } catch (e) {}
+    talk([['', '<p class="dim">The black lacquer box. Three recesses glow: Masa\u2019s, G\u014dda\u2019s, Jin\u2019s. The fourth is empty velvet.</p>'], ['ryo', '{quiet}Three. Where\u2019s his?{/quiet}'],
+      ['aoi', '{quiet}(radio) \u2026The jacket. He kept patting his jacket.{/quiet} {slow}He keeps his own on him.{/slow}'], ['ryo', '{quiet}Then we take it off him.{/quiet}'], ['aoi', '{quiet}Take these first. Then the door.{/quiet}'],
+      ['', '<p class="dim">One. Two. Three. The panes go dark one by one.</p>'], ['', '<p class="dim">On the third, the lucky cat\u2019s bell rings. The lamp goes out.</p>'],
+      ['aoi', 'That\u2019s the whole building awake. Out. Now. He\u2019ll be at the door.']], function () {
+        try { root.FFF_NS.closeUp(false); } catch (e) {}
+        var e = E(); e.nsShrine = {}; h.st = 'took'; h.gr = grade(); sv(); save(); try { root.FFF_NS.shrineSync(); } catch (eS) {} evc('heist:took:' + h.gr); qStep(QH, 2); }); }
+  /* fight out: Flip blocks the Hold (lieutenant + 1 Punk on round 3, round 2 if the way in was loud) */
+  try { if (HPC && HPC.LT) HPC.LT.n13flip = 1; } catch (eL) {}
+  function flipChar() { try { var CH = root.ENGINE.chars(); if (CH.n13flip) return; var b = CH.c2_punk || {}; var o = Object.assign({}, b, { name: 'Flip', title: 'Nails\u2019 Lieutenant \u00b7 Leopard Punks', tag: 'Rusher. Feints with the red rag, then hits twice. Hold your Guard through the feint.', quote: 'He gave us the streets.', deck: { c_snap: 3, c_blade: 2, c_slouch: 2, b_punch: 2, b_snack: 1 }, fig: 'n13flip_fig', art: 'n13flip_fig', alt: 'n13flip_fig', story: 1 });
+      CH.n13flip = o; CH.n13flipg = Object.assign({}, o); } catch (e) { evc('err:flipchar:' + (e && e.message)); } }
+  CA.flipChar = flipChar;
+  function holdOut() { var h = hs(); h.st = 'hold'; sv(); evc('heist:hold:out');
+    P6.enterRoom('cahold', [450, 320, 0]);
+    later(900, function () { whenFree(function () { flipChar(); var fl = mk('n13flip', 450, 560, U_, 'caflip'); CA._fl = fl;
+      talk([['', '<p class="dim">Flip is in the Hold now, between Ryo and the stock door, in front of the frozen men.</p>'], ['n13flip', 'He gave us the streets.'], ['n13flip', '{slow}You\u2019re giving them back to nobody.{/slow}'], ['aoi', 'He\u2019s not going to move, Ryo.']], function () {
+        npcKill(fl); var loud = h.gr === 'loud';
+        fight(['n13flip'], false, { dg: 'c2', dgk: 'ca_hold_flip', flv: 8, caHold: 1, joinIn: { id: 'c2_punk', round: loud ? 2 : 3, n: 1, nm: 'Leopard Punk', line: loud ? 'The whole building is up. A Leopard Punk is already in on round 2.' : 'A Leopard Punk comes in from the stock room on round 3.' } }); evc('heist:flip:fight:' + (loud ? 2 : 3)); }); }); }); }
+  CA.holdOut = holdOut;
+  /* Flip's special in the Hold only: Red Rag (a feint, then two hits; Guard 2+ on the feint breaks it) */
+  try { var BSC = root.BOSSSPEC && BOSSSPEC.CFG; if (BSC && !BSC.n13flip) BSC.n13flip = { who: 'FLIP', col: '#d02a2a', col2: '#ffc0c0', pal: ['#fff0f0', '#ff6060', '#8a1010', '#ffb0b0', '#ff3030'], start: 20, turn: 26, dmg: 1.4,
+      only: function (ctx) { return !!(ctx && ctx.caHold); },
+      tellCard: { from: ['c_slouch'], id: 'bs_flip_t', n: 'Red Rag', t: 'charge', v: 0, ctr: 0 },
+      spec: { from: ['c_snap'], id: 'bs_flip', n: 'Rag and Bone', t: 'atk', v: 6, hits: 2 },
+      line: '\u201cWatch the rag, kid.\u201d', hint: 'It\u2019s a feint. End the turn with Guard 2+.', read: 'guardup', rn: 2,
+      logTell: 'flicks the red rag in your face. It\u2019s a feint: end your turn with Guard 2 or more.', logRead: 'swings through the rag into your Guard.', broke: 'RAG TORN' }; } catch (eB) { evc('err:bsflip:' + (eB && eB.message)); }
+  /* the door fight: Nails' special swaps to Cheap Shot only in this fight (the lesson's drill, turned on Ryo) */
+  try { var BSD = root.BOSSSPEC && BOSSSPEC.CFG; if (BSD && BSD.mb2_arcade && !BSD.__caDoor) { var NBASE = BSD.mb2_arcade;
+      var NDOOR = CA.NDOOR = Object.assign({}, NBASE, { tellCard: { from: ['k_lean', 'c_slouch'], id: 'bs_nails_t', n: 'Not Looking', t: 'charge', v: 0, ctr: 0 },
+        spec: { from: ['k_nail'], id: 'bs_nails', n: 'Cheap Shot', t: 'atk', v: 9, hits: 2 }, line: '\u201cNot looking. Not looking\u2026\u201d', hint: 'It\u2019s the drill. Don\u2019t attack this turn.', read: 'still', rn: 0,
+        broke: 'CAUGHT LOOKING', logTell: 'looks away toward the door. It\u2019s the drill: don\u2019t take the bait.', logRead: 'turns back. Ryo never moved. The cheap shot hits air.' });
+      Object.defineProperty(BSD, 'mb2_arcade', { configurable: true, enumerable: true, get: function () { try { var U = root.FFF_UI, c = U && U.ST && U.ST.story && U.ST.story.ctx; if (c && c.caDoor) { if (!c.caCS) { c.caCS = 1; evc('door:cheapshot'); } return NDOOR; } } catch (e) {} return NBASE; }, set: function (v) { NBASE = v; } });
+      BSD.__caDoor = 1; } } catch (eD) { evc('err:bsdoor:' + (eD && eD.message)); }
+  /* out of the Hold: the stock room, every Punk awake (ghost 1, clean 2, loud 3) */
+  function stockOut() { var h = hs(); if (!hLive() || h.st !== 'out') { c2Go('arcade', [3482, 340, 0]); return; } doorScene(); }
+  CA.stockOut = stockOut;
+  function stockFight() { var h = hs(), n = h.gr === 'ghost' ? 1 : h.gr === 'clean' ? 2 : 3, g = []; for (var i = 0; i < n; i++) g.push('c2_punk');
+    talk([['c2_punk', h.gr === 'ghost' ? 'You! Box thief!' : 'There! The box!'], ['aoi', 'Through them. Don\u2019t stop.']], function () { fight(g, false, { dg: 'c2', dgk: 'ca_stock_out', flv: 8, caStock: 1 }); evc('heist:stock:fight:' + n); }); }
+  function doorScene() { var h = hs(); h.st = 'door'; sv(); qStep(QH, 3); evc('heist:door');
+    c2Go('arcade', [3482, 360, 3]);
+    later(900, function () { whenFree(function () { var b = W.c2n && W.c2n.boss; if (b) try { c2Face(W.ryo, b.x, b.y); } catch (e) {}
+      talk([['', '<p class="dim">Nails is at his toll booth by the street door, where he always stands. He sees the three medallions in Ryo\u2019s hand. His own hand goes to his chest pocket.</p>'],
+        ['mb2_arcade', 'Three. You went for the box.{p} {slow}You thought I\u2019d leave mine in a box?{/slow}'], ['aoi', 'We know where it is now.'],
+        ['', '<p class="dim">The purple on his hands flares. He steps out from behind the counter.</p>'], ['mb2_arcade', '{slow}Everyone pays.{/slow} You first.']], function () {
+          fight(['mb2_arcade'], false, { dg: 'c2', dgk: 'ca_nails_door', flv: 9, mini: 'mb2_arcade', caDoor: 1, joinIn: { id: 'c2_punk', round: 3, n: 1, nm: 'Leopard Punk', line: 'A Leopard Punk vaults the booth on round 3.' } }); evc('heist:door:fight'); }); }); }); }
+  CA.doorScene = doorScene;
+  /* fight results */
+  if (typeof c2Back === 'function') { var cbH = c2Back; c2Back = function (win, st0) { var c = st0 && st0.ctx || {};
+      if (!(c.caHold || c.caStock || c.caDoor)) return cbH.apply(this, arguments);
+      try { W.c2busy = 0; var h = hs();
+        if (!win || st0.escaped) { evc('heist:lost:' + (c.dgk || '')); later(600, function () { whenFree(function () { if (c.caHold) holdOut(); else if (c.caStock) stockFight(); else doorScene(); }); }); return; }
+        if (c.caHold) { h.st = 'out'; h.flip = 1; sv(); evc('heist:flip:down'); later(700, function () { whenFree(function () { talk([['', '<p class="dim">Flip goes down. A wisp of purple leaves him, then sinks back in. He gets up, sits on his chair, and turns to face the wall with the others.</p>'], ['aoi', 'He\u2019s still under. They all are. Nails first.']], function () { P6.enterRoom('castock', [450, 300, 0]); later(900, function () { whenFree(stockFight); }); }); }); }); return; }
+        if (c.caStock) { evc('heist:stock:down'); later(700, function () { whenFree(function () { talk([['aoi', 'Front door. He\u2019ll be waiting.']], doorScene); }); }); return; }
+        if (c.caDoor) { doorWon(); return; } } catch (e) { evc('err:hback:' + (e && e.message)); } }; }
+  function doorWon() { var h = hs(), s = st(), e = E(); h.st = 'done'; s.betray = 1; e.seal_arcade = 1; sv(); save(); evc('heist:nails:down');
+    try { c2Smoke(W.ryo.x, W.ryo.y - 80); } catch (eS) {}
+    later(800, function () { whenFree(function () {
+      talk([['', '<p class="dim">The last hit knocks the purple out of him in one long wisp. Nails sits down hard against his own booth.</p>'],
+        ['', '<p class="dim">Ryo takes the medallion from his inside chest pocket. Warm as a coal. The fourth.</p>'],
+        ['mb2_arcade', '{quiet}I paid you. We were square.{/quiet}'], ['ryo', 'You paid me like a stranger.'], ['aoi', 'Four. All of them go to Genji.']], function () {
+          try { qBanner('MEDALLION', 'NAILS\u2019 MEDALLION', 'The fourth. Taken at the door.'); } catch (eQ) {}
+          later(1200, function () { try { bondAsk('c2_offer', function (L2) { var fin = function () { qClose(QH); evc('heist:done'); try { c2sLocksSync(); } catch (eL) {} };
+            if (L2 && L2.length) talk(L2, fin); else fin(); }); } catch (eB) { evc('err:bond:' + (eB && eB.message)); qClose(QH); } }); }); }); }); }
+  CA.doorWon = doorWon;
+  /* bond c2_offer: the medallions Ryo is carrying */
+  if (typeof BOND_Q === 'object' && typeof BOND_TXT === 'object') {
+    BOND_Q.c2_offer = { q: '<b>Aoi asks</b><p>Four medallions in your pocket. Nails\u2019 box is empty. What do we do with them?</p>',
+      o: { fierce: ['Straight to Genji. Tonight', 'Fierce'], strategic: ['Read the serials first. Then Genji', 'Strategic'], balanced: ['Genji. And then we wake those men in the Hold', 'Compassionate'] } };
+    if (typeof BOND_MID === 'object') BOND_MID.c2_offer = 'strategic';
+    var LDO = { fierce: [['{LEAD}', '{shout}Straight to Genji. Tonight.{/shout}', { hype: 1 }]], strategic: [['{LEAD}', '{brisk}Read the serials first. Then Genji.{/brisk}']], balanced: [['{LEAD}', '{slow}Genji. And then we wake those men in the Hold.{/slow}']] };
+    var PTO = { fierce: { fierce: 'Before anyone else wants them.', strategic: 'Fast, then. The ledger comes too.', balanced: '{quiet}Fast is fine.{/quiet} We still owe those men.' },
+      strategic: { fierce: 'Quick look. Then we move.', strategic: 'Serials against Tetsu\u2019s book. I\u2019ll hold the light.', balanced: 'Numbers first. People after.' },
+      balanced: { fierce: 'Genji first. The rest follows.', strategic: 'Genji will know how.', balanced: '{quiet}We will. Every one of them.{/quiet}' } };
+    var TO = { _mx: 1, _noReact: 1 }; ['fierce', 'strategic', 'balanced'].forEach(function (o) { TO[o] = {}; ['fierce', 'strategic', 'balanced'].forEach(function (q) { TO[o][q] = LDO[q].concat([['{PARTNER}', PTO[o][q]]]); }); }); BOND_TXT.c2_offer = TO; }
+  /* markers */
+  CA.TGT.heist = function (s) { if (!hLive()) return null; var h = hs(), r = room();
+    if (h.st === '' || h.st === 'in') { if (r === 'castock') return T(QH, 'Back rooms', 450, 230, 'castock', 'Ginko arcade \u00b7 prize stock room');
+      if (r === 'cahold') return T(QH, 'Nails\u2019 room', 450, 230, 'cahold', 'Nails\u2019 back rooms \u00b7 the Hold');
+      if (r === 'nback') return T(QH, 'Box', 1305, 560, 'nback', 'Nails\u2019 back room \u00b7 the box');
+      if (r === 'arcade') return T(QH, 'Stock door', NB_DOOR[0], NB_DOOR[1], 'arcade', 'Ginko arcade \u00b7 the side door'); return null; }
+    if (h.st === 'took' && r === 'nback') return T(QH, 'Out', 800, 1060, 'nback', 'Nails\u2019 back room \u00b7 the way out');
+    return null; };
 
   evc('ready');
   } catch (e) { try { root.__CA_ERR = (e && e.stack) || String(e); ev('world:ca:err:init:' + (e && e.message)); } catch (e1) {} }

@@ -22,7 +22,7 @@ async def tetsu(pg, back='alone', more='', still=None, flip=False):
     r = await J(pg, "(function(){var S=c2S(),e=S.e;var b={};try{b=(STORY.bond(SAVE)||{}).picks||{}}catch(x){};return {slip:!!e.ckSlip,q:S.q.cq2_ca_casino,led:e.ca.ledger,tet:e.ca.tetsu,arc:!!e.seal_arcade,m:['depot','sento','game','arcade'].filter(function(k){return e['seal_'+k]}).length,bond:b.c2_ledger||''}})()")
     ok('tet:slip', r['slip'] and r['led'] == 1, r)
     ok('tet:quest_closed', r['q'] == 9, r)
-    ok('tet:no_medallion', r['m'] == m0 and not r['arc'], r)
+    ok('tet:no_medallion', r['m'] == m0 and (not r['arc'] or 'seal_arcade' in more), r)
     ok('tet:bond_c2_ledger', bool(r['bond']), r)
     return (j[0].rsplit(':', 1)[1] if j else None), r
 async def c_tet_quiet(pg):

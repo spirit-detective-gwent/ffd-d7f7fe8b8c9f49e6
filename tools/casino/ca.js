@@ -24,8 +24,8 @@
   function st() { var e = E(); if (!e.ca || typeof e.ca !== 'object') e.ca = {}; return e.ca; }
   CA.st = st;
   function d3Done() { var e = E(); return !!(e.tk && e.tk.d3); }
-  /* the route is live once debrief 3 is done on Nails' run and Nails' own medallion is not yet taken */
-  function live() { return nailsRun() && d3Done() && !E().seal_arcade; }
+  /* the route is live once debrief 3 is done on Nails' run (before Nails' own medallion, or after it was won at the door) */
+  function live() { var e = E(); return nailsRun() && d3Done() && (!e.seal_arcade || !!(e.ca && e.ca.betray)); } /* S5: taking Nails' own medallion at the door does not end the route (the casino stays open) */
   CA.live = live; CA.on = function () { try { return nailsRun() && d3Done(); } catch (e) { return false; } };
   CA.nailsRun = nailsRun; CA.busy = busy; CA.talk = talk; CA.whenFree = whenFree; CA.later = later; CA.sv = sv; CA.room = room; CA.E = E;
 
