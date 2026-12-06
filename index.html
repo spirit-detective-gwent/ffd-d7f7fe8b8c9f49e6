@@ -72500,10 +72500,11 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       try { var c = story && story.ctx, b = UI0.ST && UI0.ST.b; if (c && c.wsOP && b && b.grp && !c._wsOpDone) { c._wsOpDone = 1; b.grp.forEach(function (g) { if (!g) return; var m = Math.round((g.max || g.hp) * CFG.opK); g.hp = Math.round(g.hp * CFG.opK); g.max = m; }); evw('op:hp:' + b.grp.map(function (g) { return g.hp; }).join('-')); try { if (UI0.render) UI0.render(); } catch (eR) {} } } catch (e) { evw('err:op:' + (e && e.message)); }
       return r; }; } } catch (eU) {}
     if (typeof ambSide === 'function') { var sd0 = ambSide; ambSide = function (q) { if (q && q.ws && inRoom()) return sideOf(q); return sd0.apply(this, arguments); }; }
+    if (typeof ambFx === 'function' && DEF) { var af0 = ambFx; ambFx = function (side, d) { return af0.call(this, side, W.wsNoKO ? Math.max(d, -1) : d); }; } /* MS_HOOK: Erik rule - sneaking up on a Masa-street man ALWAYS opens the Alley Cat fight, never a silent knockout */
     if (typeof ambStrike === 'function') { var st0 = ambStrike; ambStrike = function (q, via, sd) {
       if (q && q.ws && inRoom()) { var side = via === 'sneak' ? 'back' : sideOf(q); if (sd === 'front') side = 'front';
-        if (side === 'front') { W.wsHeardQ = q; W.wsHeardT = performance.now(); W.hid = null; W.hidT = -9; evw('strike:front:' + q.key + ':' + via); return st0.call(this, q, via, 'front'); }
-        evw('strike:back:' + q.key + ':' + via); return st0.call(this, q, via, 'back'); }
+        if (side === 'front') { W.wsHeardQ = q; W.wsHeardT = performance.now(); W.hid = null; W.hidT = -9; evw('strike:front:' + q.key + ':' + via); W.wsNoKO = !!DEF; try { return st0.call(this, q, via, 'front'); } finally { W.wsNoKO = 0; } } /* MS_HOOK no-KO */
+        evw('strike:back:' + q.key + ':' + via); W.wsNoKO = !!DEF; try { return st0.call(this, q, via, 'back'); } finally { W.wsNoKO = 0; } } /* MS_HOOK no-KO */
       return st0.apply(this, arguments); }; }
     if (typeof noticedPack === 'function') { var np0 = noticedPack; noticedPack = function (primary, list) { var g = np0.apply(this, arguments);
       try { if (primary && primary.ws && inRoom()) { W.wavePend = null; g = pull(primary).filter(alive); if (g.indexOf(primary) < 0) g.unshift(primary); g = g.slice(0, 3); evw('pull:' + g.length + ':' + g.map(function (o) { return o.key; }).join(',')); } } catch (e) { evw('err:pull:' + (e && e.message)); } return g; }; }
@@ -73391,10 +73392,11 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       try { var c = story && story.ctx, b = UI0.ST && UI0.ST.b; if (c && c.wsOP && b && b.grp && !c._wsOpDone) { c._wsOpDone = 1; b.grp.forEach(function (g) { if (!g) return; var m = Math.round((g.max || g.hp) * CFG.opK); g.hp = Math.round(g.hp * CFG.opK); g.max = m; }); evw('op:hp:' + b.grp.map(function (g) { return g.hp; }).join('-')); try { if (UI0.render) UI0.render(); } catch (eR) {} } } catch (e) { evw('err:op:' + (e && e.message)); }
       return r; }; } } catch (eU) {}
     if (typeof ambSide === 'function') { var sd0 = ambSide; ambSide = function (q) { if (q && q.ws && inRoom()) return sideOf(q); return sd0.apply(this, arguments); }; }
+    if (typeof ambFx === 'function' && DEF) { var af0 = ambFx; ambFx = function (side, d) { return af0.call(this, side, W.wsNoKO ? Math.max(d, -1) : d); }; } /* MS_HOOK: Erik rule - sneaking up on a Masa-street man ALWAYS opens the Alley Cat fight, never a silent knockout */
     if (typeof ambStrike === 'function') { var st0 = ambStrike; ambStrike = function (q, via, sd) {
       if (q && q.ws && inRoom()) { var side = via === 'sneak' ? 'back' : sideOf(q); if (sd === 'front') side = 'front';
-        if (side === 'front') { W.wsHeardQ = q; W.wsHeardT = performance.now(); W.hid = null; W.hidT = -9; evw('strike:front:' + q.key + ':' + via); return st0.call(this, q, via, 'front'); }
-        evw('strike:back:' + q.key + ':' + via); return st0.call(this, q, via, 'back'); }
+        if (side === 'front') { W.wsHeardQ = q; W.wsHeardT = performance.now(); W.hid = null; W.hidT = -9; evw('strike:front:' + q.key + ':' + via); W.wsNoKO = !!DEF; try { return st0.call(this, q, via, 'front'); } finally { W.wsNoKO = 0; } } /* MS_HOOK no-KO */
+        evw('strike:back:' + q.key + ':' + via); W.wsNoKO = !!DEF; try { return st0.call(this, q, via, 'back'); } finally { W.wsNoKO = 0; } } /* MS_HOOK no-KO */
       return st0.apply(this, arguments); }; }
     if (typeof noticedPack === 'function') { var np0 = noticedPack; noticedPack = function (primary, list) { var g = np0.apply(this, arguments);
       try { if (primary && primary.ws && inRoom()) { W.wavePend = null; g = pull(primary).filter(alive); if (g.indexOf(primary) < 0) g.unshift(primary); g = g.slice(0, 3); evw('pull:' + g.length + ':' + g.map(function (o) { return o.key; }).join(',')); } } catch (e) { evw('err:pull:' + (e && e.message)); } return g; }; }
@@ -73580,7 +73582,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     function setUp(n) { UP = n; var r = W.ryo; try { r.el.classList.toggle('msup', !!n); } catch (e) {} if (n) { r.x = n.at[0]; r.y = n.at[1]; W.path = []; r.v = 0; place(r, 0); aoiTo(n.at[0], n.at[1] + 16); chip('<b>UPSTAIRS</b>'); } else chip(''); W.tagSig = ''; }
     function fade(fn) { var r = W.ryo, e = r && r.el; MOV = 1; if (e) { e.style.transition = 'opacity .16s'; e.style.opacity = '0'; }
       later(170, function () { fn(); if (e) e.style.opacity = '1'; later(180, function () { if (e) { e.style.transition = ''; e.style.opacity = ''; } MOV = 0; }); }); }
-    function goUp(s) { var a = A(); if (!a || UP || MOV || a.busy()) return; a.evw('ms:up:' + s.id); a.snd('swish', 0.25); fade(function () { setUp(NODE[s.node]); }); }
+    function goUp(s) { var a = A(); if (!a || UP || MOV || a.busy()) return; a.evw('ms:up:' + s.id); a.snd('swish', 0.25); try { poseBuild(1, function () {}); poseBuild(-1, function () {}); } catch (ew) {} fade(function () { setUp(NODE[s.node]); }); }
     function goDown(s) { var a = A(); if (!UP || MOV) return; a.evw('ms:down:' + s.id); a.snd('swish', 0.25); fade(function () { setUp(null); var r = W.ryo; r.x = s.ground[0]; r.y = s.ground[1]; place(r, 0); aoiTo(s.ground[0], s.ground[1] + 14); }); }
     function hop(to) { var a = A(), fr = UP; if (!fr || MOV || fr.links.indexOf(to.id) < 0) return false; MOV = 1; a.evw('ms:hop:' + fr.id + ':' + to.id);
       var r = W.ryo, d = Math.hypot(to.at[0] - fr.at[0], to.at[1] - fr.at[1]), dur = Math.min(4000, d / 150 * 1000), t0 = performance.now();
@@ -73588,22 +73590,36 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
         if (u < 1) requestAnimationFrame(st); else { MOV = 0; UP = to; W.tagSig = ''; a.evw('ms:at:' + to.id); } })(); return true; }
     function inRm() { var a = A(); return !!(a && a.inRoom()); }
     function under(f) { return UP && Math.hypot(f.s.x - UP.at[0], f.s.y - UP.at[1]) <= T.dropR; }
+    /* dedicated drop poses (Erik t1456u): re-posed from the equipped outfit's OWN painted sheets (<act>_kn kneel frames, <act>_jog stride frame), cut per frame on a canvas, cached; no new art files */
+    var PZ = {};
+    function poseSrc(k) { try { return IMG[(SAVE.act || 'ryo') + '_' + k]; } catch (e) { return null; } }
+    function poseBuild(face, cb) { var kS = poseSrc('kn'), jS = poseSrc('jog'); if (!kS || !jS) { cb(null); return; } var id = kS + '|' + jS + '|' + face; if (PZ[id]) { cb(PZ[id]); return; }
+      var k = new Image(), j = new Image(), n = 0; function go() { if (++n < 2) return; try { var row = face < 0 ? 1 : 2, o = {};
+          function cell(img, c, w, rot, sx, sy, dy, post) { var cv = document.createElement('canvas'); cv.width = 208; cv.height = 272; var g = cv.getContext('2d'); g.translate(104, 252 + (dy || 0)); g.rotate(rot * Math.PI / 180); g.scale(sx, sy); g.drawImage(img, c * 208, row * 272, 208, 272, -104, -252, 208, 272); if (post) { g.setTransform(1, 0, 0, 1, 0, 0); post(g); } return cv.toDataURL(); }
+          o.crouch = cell(k, 0, 0, 0, 1, 1, 6); o.leap = cell(j, 3, 0, face * 14, 0.9, 0.9, -34); o.land = cell(k, 2, 0, face * 11, 1.12, 0.88, 0, function (g) { var fx = 104 + face * 62, fy = 244; g.beginPath(); g.arc(fx, fy, 10, 0, 7); g.fillStyle = '#f2bf94'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#1b1a24'; g.stroke(); g.beginPath(); g.arc(fx - face * 2, fy - 3, 4, 3.4, 5.6); g.lineWidth = 1.5; g.stroke(); }); PZ[id] = o; cb(o); } catch (e) { cb(null); } }
+      k.onload = go; j.onload = go; k.onerror = function () { cb(null); }; j.onerror = function () { cb(null); }; k.src = kS; j.src = jS; }
+    ns.poseSheet = function (face) { return new Promise(function (res) { poseBuild(face || 1, res); }); };
     function drop(f) { var a = A(), r = W.ryo, e = r.el, n = UP; if (!n || DROP || MOV) return; DROP = 1; MOV = 1; a.evw('ms:drop:' + f.key);
       var K = D.scale || 1, tx = f.s.x - Math.cos(f.fa) * 26 * K, ty = f.s.y - Math.sin(f.fa) * 26 * K, sh = document.createElement('div'); sh.className = 'msshd'; layer.appendChild(sh);
-      var t0 = performance.now(), D0 = 500, x0 = r.x, y0 = r.y; e.style.scale = '1 .82'; e.style.translate = '0 4px'; a.snd('swish', 0.4);
+      var t0 = performance.now(), D0 = 900, x0 = r.x, y0 = r.y; e.style.scale = '1 1'; e.style.translate = '0 0'; a.snd('swish', 0.4);
+      var pz = null, pe = null, pcur = ''; poseBuild(tx >= x0 ? 1 : -1, function (o) { pz = o; });
+      function pose(k2) { if (!pz) return; if (!pe) { pe = e.cloneNode(false); pe.classList.add('mspose'); pe.style.backgroundSize = '100% 100%'; pe.style.backgroundPosition = '0 0'; pe.style.backgroundRepeat = 'no-repeat'; e.parentNode.insertBefore(pe, e.nextSibling); e.style.visibility = 'hidden'; }
+        if (pcur !== k2) { pcur = k2; pe.style.backgroundImage = 'url(' + pz[k2] + ')'; pe.dataset.p = k2; } pe.style.transform = e.style.transform; pe.style.translate = e.style.translate; pe.style.scale = e.style.scale; pe.style.zIndex = e.style.zIndex; }
+      pose('crouch');
       (function st() { var t = performance.now() - t0;
         if (!inRm()) { cl(); return; }
-        if (t < 120) { sh.style.transform = 'translate3d(' + x0 + 'px,' + y0 + 'px,0) scale(' + (0.5 * K) + ')'; sh.style.opacity = '.25'; requestAnimationFrame(st); return; }
-        if (t < 400) { var u = (t - 120) / 280, h = 34 * (1 - u) + 16 * Math.sin(Math.PI * u); r.x = x0 + (tx - x0) * u; r.y = y0 + (ty - y0) * u; place(r, 0);
-          e.style.scale = '1 1'; e.style.translate = '0 ' + (-h).toFixed(1) + 'px'; sh.style.transform = 'translate3d(' + r.x.toFixed(1) + 'px,' + r.y.toFixed(1) + 'px,0) scale(' + ((0.45 + 0.55 * u) * K).toFixed(2) + ')'; sh.style.opacity = (0.25 + 0.6 * u).toFixed(2); requestAnimationFrame(st); return; }
-        if (!st.l) { st.l = 1; r.x = tx; r.y = ty; place(r, 0); e.style.translate = '0 2px'; e.style.scale = '1.06 .9'; sh.remove();
+        if (t < 200) { pose('crouch'); sh.style.transform = 'translate3d(' + x0 + 'px,' + y0 + 'px,0) scale(' + (0.5 * K) + ')'; sh.style.opacity = '.25'; requestAnimationFrame(st); return; }
+        if (t < 780) { var ft = (t - 200) / 580, u = ft < 0.7 ? ft / 0.7 * 0.8 : 0.8 + (ft - 0.7) / 0.3 * 0.2, h = 34 * (1 - u) + 16 * Math.sin(Math.PI * u); r.x = x0 + (tx - x0) * u; r.y = y0 + (ty - y0) * u; place(r, 0);
+          e.style.scale = '1 1'; e.style.translate = '0 ' + (-h).toFixed(1) + 'px'; pose('leap'); sh.style.transform = 'translate3d(' + r.x.toFixed(1) + 'px,' + r.y.toFixed(1) + 'px,0) scale(' + ((0.45 + 0.55 * u) * K).toFixed(2) + ')'; sh.style.opacity = (0.25 + 0.6 * u).toFixed(2); requestAnimationFrame(st); return; }
+        if (!st.l) { st.l = 1; r.x = tx; r.y = ty; place(r, 0); e.style.translate = '0 2px'; e.style.scale = '1 1'; pose('land'); sh.remove();
           var du = document.createElement('div'); du.className = 'msdust'; du.style.left = tx + 'px'; du.style.top = ty + 'px'; layer.appendChild(du);
           var fl = document.createElement('div'); fl.className = 'msflash'; fl.style.left = f.s.x + 'px'; fl.style.top = (f.s.y - 40) + 'px'; layer.appendChild(fl);
-          later(420, function () { du.remove(); fl.remove(); }); }
+          later(420, function () { du.remove(); fl.remove(); });
+          try { var wp = layer.parentNode; if (wp && wp.animate) wp.animate([{ translate: '0 0' }, { translate: '-4px 3px' }, { translate: '4px -2px' }, { translate: '-2px 1px' }, { translate: '0 0' }], { duration: 180, easing: 'ease-out' }); } catch (e3) {} }
         if (t < D0) { requestAnimationFrame(st); return; }
         cl(); setUp(null); aoiTo(tx - 20, ty + 14);
         if (a.alive(f) && !a.busy()) { a.evw('ms:land:' + f.key); a.evw('ac:' + f.key + ':drop'); ambStrike(f, 'tap', 'back'); } })();
-      function cl() { DROP = 0; MOV = 0; e.style.scale = ''; e.style.translate = ''; try { sh.remove(); } catch (e2) {} } }
+      function cl() { DROP = 0; MOV = 0; e.style.scale = ''; e.style.translate = ''; e.style.visibility = ''; try { if (pe) pe.remove(); } catch (e4) {} try { sh.remove(); } catch (e2) {} } }
     function near(x, y, p, R) { return Math.hypot(x - p[0], y - p[1]) <= R; }
     ns.up = function () { return UP ? UP.id : ''; };
     ns.goUp = function (sid) { var s = T.stairs.filter(function (q) { return q.id === sid; })[0]; if (s) goUp(s); };

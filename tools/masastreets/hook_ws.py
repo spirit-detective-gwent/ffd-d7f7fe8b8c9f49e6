@@ -48,6 +48,13 @@ E = [
  ("          var st = document.createElement('div'); st.id = 'wsStamp'; st.style.setProperty('--c', 'rgb(' + A.color + ')'); st.innerHTML = '<b>' + STREET.name + '</b><i>' + A.ground + '</i>'; $('#world').appendChild(st); void st.offsetWidth; st.classList.add('on');",
   "          var st = DEF && root.FFF_STAMP ? root.FFF_STAMP.show({ name: STREET.name, ground: A.ground, color: A.color, glyph: A.banner && A.banner.glyph }) : null; /* MS_HOOK: the shared hanko stamp */\n          if (!st) { st = document.createElement('div'); st.id = 'wsStamp'; st.style.setProperty('--c', 'rgb(' + A.color + ')'); st.innerHTML = '<b>' + STREET.name + '</b><i>' + A.ground + '</i>'; $('#world').appendChild(st); void st.offsetWidth; st.classList.add('on'); }"),
  ("    var id = p.sprite, s = intSprite(id + '_map', SPH * CFG.chK, 'dgfoe');", "    var id = p.sprite; try { if (id === 'c2_boso') root.FFF_LOOK = { c2_boso: 'c2_bosoD' }; } catch (eL) {} /* MS_HOOK (Erik t1452u): Masa's Riders always wear the orange look B, never the Nails-purple look A */\n    var s = intSprite(id + '_map', SPH * CFG.chK, 'dgfoe'); root.FFF_LOOK = null;"),
+ ("    if (typeof ambStrike === 'function') { var st0 = ambStrike; ambStrike = function (q, via, sd) {",
+  "    if (typeof ambFx === 'function' && DEF) { var af0 = ambFx; ambFx = function (side, d) { return af0.call(this, side, W.wsNoKO ? Math.max(d, -1) : d); }; } /* MS_HOOK: Erik rule - sneaking up on a Masa-street man ALWAYS opens the Alley Cat fight, never a silent knockout */\n"
+  "    if (typeof ambStrike === 'function') { var st0 = ambStrike; ambStrike = function (q, via, sd) {"),
+ ("evw('strike:front:' + q.key + ':' + via); return st0.call(this, q, via, 'front'); }",
+  "evw('strike:front:' + q.key + ':' + via); W.wsNoKO = !!DEF; try { return st0.call(this, q, via, 'front'); } finally { W.wsNoKO = 0; } } /* MS_HOOK no-KO */"),
+ ("evw('strike:back:' + q.key + ':' + via); return st0.call(this, q, via, 'back'); }",
+  "evw('strike:back:' + q.key + ':' + via); W.wsNoKO = !!DEF; try { return st0.call(this, q, via, 'back'); } finally { W.wsNoKO = 0; } } /* MS_HOOK no-KO */"),
 ]
 n = 0
 for a, b in E:
