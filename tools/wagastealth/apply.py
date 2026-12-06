@@ -5,12 +5,15 @@ import pathlib
 root = pathlib.Path(__file__).resolve().parents[2]
 idx = root / 'index.html'
 here = root / 'tools/wagastealth'
-js = (here / 'ws.js').read_text().replace('  /*@ART@*/\n', (here / 'art.js').read_text()).replace('  /*@BT@*/\n', (here / 'bt.js').read_text())
+js = (root / 'tools/turfmap/turfmap.js').read_text() + '\n' + (here / 'ws.js').read_text().replace('  /*@ART@*/\n', (here / 'art.js').read_text()).replace('  /*@BT@*/\n', (here / 'bt.js').read_text())
 B, E = '/* WST_BEGIN */\n', '/* WST_END */\n'
 s = idx.read_text()
 if B in s:
     a = s.index(B); b = s.index(E, a) + len(E); s = s[:a] + s[b:]
 PATCHES = [
+  # Masa's Riders always wear the orange look (c2_bosoD / c2_bosoK2), never the Nails-purple look A (Erik t1452u; same patch as masa-streets 6733136): the crew-look picker honours FFF_LOOK while a street man is built
+  ("  function pick(g) { var r = (nPick[g]++ * 2 + 1) % (GW[0] + GW[1]); return GV[g][r < GW[0] ? 0 : 1]; }",
+   "  function pick(g) { if (root.FFF_LOOK && root.FFF_LOOK[g]) return root.FFF_LOOK[g]; /* MS */ var r = (nPick[g]++ * 2 + 1) % (GW[0] + GW[1]); return GV[g][r < GW[0] ? 0 : 1]; }", 1),
   # the marker points at the Chuo Shotengai gate while the street is held
   ("    if (t === 'clash') { p = X3C; lab = 'Wagashi row'; }\n    return { qid: QID,",
    "    if (t === 'clash') { p = X3C; lab = 'Wagashi row'; }\n    if (t === 'wst') { p = [2560, 3236]; lab = 'Wagashi row'; } /* WST */\n    return { qid: QID,", 1),
@@ -32,3 +35,7 @@ i = s.index(m) + len(m)
 s = s[:i] + B + js + ('\n' if not js.endswith('\n') else '') + E + s[i:]
 idx.write_text(s)
 print('injected', len(js), 'at', i)
+# Erik t1467u: a street taken for Nails fills with turned (possessed) townsfolk instead of idle Punk posts. That state already exists as
+# FFF_NT on branch nails-turned (1cc335f, tools/nailsturned, copied unchanged); apply it here too so captured Wagashi Row uses it. Idempotent.
+import subprocess, sys
+subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve().parents[1] / 'nailsturned' / 'apply.py'), str(idx)], check=True)
