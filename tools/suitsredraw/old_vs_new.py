@@ -16,7 +16,9 @@ def col(d, pre, k):
     return row1, row2
 W = 208 * 3 + 12 + 124 * 2 + 248 + 99
 blocks = []
-for lk, (po, pn, title) in {'A': ('c2_suitK1', 'c2_suitN1', 'THE SUIT (look A)'), 'B': ('c2_suitK2', 'c2_suitN2', 'KITSUNE RUNNER (look B)')}.items():
+LOOKSET = {'A': ('c2_suitK1', 'c2_suitN1', 'THE SUIT (look A)'), 'B': ('c2_suitK2', 'c2_suitN2', 'KITSUNE RUNNER (look B)'), 'C': ('bouncerK', 'bouncerN', 'BLACK-SUIT BOUNCER'), 'D': ('ck_dealerK', 'ck_dealerN', 'CLUB DEALER / BARTENDER')}
+if len(sys.argv) > 4: LOOKSET = {k: v for k, v in LOOKSET.items() if k in sys.argv[4]}
+for lk, (po, pn, title) in LOOKSET.items():
     for d, pre, tag in ((O, po, 'OLD'), (N, pn, 'NEW')):
         r1, r2 = col(d, pre, tag); im = Image.new('RGBA', (W, 272 + 256 + 26), BG); ImageDraw.Draw(im).text((8, 6), f'{title}: {tag}', fill=(255, 255, 255, 255))
         im.alpha_composite(r1, (0, 22)); im.alpha_composite(r2, (0, 22 + 272)); blocks.append(im)

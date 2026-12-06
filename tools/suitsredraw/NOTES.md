@@ -12,13 +12,21 @@
   Walk contact sheets: /workspace/suits-redraw/bake1 via contact.py (/tmp/sr*_walk_N*.png regenerate with `python3 contact.py world /workspace/suits-redraw/shots/c`).
 - tools: test_battle.py (14/14: both looks, clips on Suit cards only, sheets load, shared card defs untouched, 0 console errors), ref_battle.py, scene_still.py, old_vs_new.py.
 
+## Added scope (Erik, via parent): Black-Suit Bouncer + Club Dealer/Bartender
+- Same painter, two more looks in suits.js: `bouncer` (id bouncer: Club Kitsune door, casino back-room bouncer, Lucky 7 guards) and `dealer` (ck_dealer + ck_bartender share the sheets).
+- Files: world/bouncerN_* and world/ck_dealerN_* (same layouts as bouncerK_* / ck_dealerK_*); apply.py also switches wire('bouncer','bouncerK'), wire('ck_dealer','ck_dealerK'), wire('ck_bartender','ck_dealerK') to N. No act sheets / clips for them (they never had any).
+- Identity kept from the old sprites + portraits (portraits/bouncer_neutral, ckdealer_neutral): Bouncer = wall-built black double-breasted suit, white open-collar shirt, black bar shades, slicked-back black hair, small gold fox lapel pin, bulk 0.75 (wider than the Suits).
+  Dealer = shirtsleeves (white), black vest with gold buttons, burgundy bow tie, black armband, gold fox pin, slicked black hair, thin moustache.
+  (The kitsune.py spec said crimson shirt for the Bouncer; the old art and the portrait show white, so white was kept.)
+- Still: shots/old_vs_new_bouncer_dealer.png.
+
 ## KNOWN GAPS (accepted)
 - A Suit that joins mid-fight (reinforcements built inside the engine, index.html ~5118 / ~5342) keeps the plain whoosh: no board clip.
 - Act-sheet row 3 ("lean") is a hat-tip / hand-through-hair pose, not a wall lean.
 - The KO stills in tb/ are taken through the win cutscene and do not show the painted down pose; check fig_down in old_vs_new.png instead.
 
 ## NEXT
-7. Full suite run in /workspace/suits-redraw/test (run.sh, SITE=$T, 4x, load gate 6; logs + summary.txt). Rerun any failure at 1x on this tree; record counts here.
+7. (tests re-run after the bouncer/dealer were added; the first partial run was killed on purpose) Full suite run in /workspace/suits-redraw/test (run.sh, SITE=$T, 4x, load gate 6; logs + summary.txt). Rerun any failure at 1x on this tree; record counts here.
 8. After merge with jin-arc / flip-redraw / casino-arc: `python3 tools/suitsredraw/apply.py` (idempotent). casino-arc uses c2_suit only, so nothing to fork.
 
 ## Identity / palette check (old K1/K2 -> N1/N2)

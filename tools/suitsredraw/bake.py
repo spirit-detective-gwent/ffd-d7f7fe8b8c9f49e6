@@ -5,8 +5,11 @@
 import asyncio, sys, os, base64, socket, threading, http.server, functools
 HERE = os.path.dirname(os.path.abspath(__file__))
 KEYS = ['walk', 'idle', 'run', 'hurt', 'kn', 'lie', 'map', 'fig', 'fig_hurt', 'fig_down', 'act', 'clip_hook', 'clip_shell']
-LOOKS = {'suit': 'N1', 'runner': 'N2'}
-def name(look, k): return f'c2x_act_suit{LOOKS[look]}' if k == 'act' else f'c2_suit{LOOKS[look]}_{k}'
+LOOKS = {'suit': 'N1', 'runner': 'N2', 'bouncer': 'bouncerN', 'dealer': 'ck_dealerN'}
+SUITS = ('suit', 'runner')   # only the Suit looks have an act sheet and battle clips
+def name(look, k):
+    if look not in SUITS: return f'{LOOKS[look]}_{k}'
+    return f'c2x_act_suit{LOOKS[look]}' if k == 'act' else f'c2_suit{LOOKS[look]}_{k}'
 def serve():
     s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
     h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=HERE); h.log_message = lambda *a: None
@@ -23,6 +26,7 @@ async def main():
         for lk in looks:
             for k in KEYS:
                 if only and k not in only: continue
+                if lk not in SUITS and (k == 'act' or k.startswith('clip_')): continue
                 d = await pg.evaluate('a=>bake(a[0],a[1])', [lk, k]); open(os.path.join(out, name(lk, k) + '.webp'), 'wb').write(base64.b64decode(d.split(',')[1])); print('baked', name(lk, k))
         await b.close()
     srv.shutdown()
