@@ -19,10 +19,10 @@ var JOBS={
   hurt:function(){return sheet(4,4,function(i){return F.hurtPose(i);});},
   kn:function(){return sheet(4,4,function(i){return F.kneelPose(i);});},
   act:function(){return sheet(4,5,actPose,function(r){return ACTF[r];});},
-  map:function(){return single(99,256,F.idlePose(0),{A:0,cx:49.5,gy:250,k:0.97});},
-  fig:function(){return single(124,192,F.readyPose(0),{A:0.55,cx:62,gy:186,k:0.84});},
-  fig_hurt:function(){return single(124,192,F.hurtPose(1),{A:0.55,cx:66,gy:186,k:0.84});},
-  fig_down:function(){return rot(single(224,248,liePose(0),{A:1.0,cx:64,gy:236,k:0.84}),-1);},
+  map:function(){return single(99,256,F.idlePose(0),{A:0,cx:49.5,gy:250,k:0.97*FK});},
+  fig:function(){return single(124,192,F.readyPose(0),{A:0.55,cx:62,gy:186,k:0.84*FK});},
+  fig_hurt:function(){return single(124,192,F.hurtPose(1),{A:0.55,cx:66,gy:186,k:0.84*FK});},
+  fig_down:function(){return rot(single(224,248,liePose(0),{A:1.0,cx:64,gy:236,k:0.84*FK}),-1);},
   lie:function(){var c=F.cellCanvas(672,128),g=c.getContext('2d');for(var i=0;i<2;i++){g.drawImage(rot(single(128,336,liePose(i),{A:1.0,cx:92,gy:326,k:0.95}),1),i*336,0);}return c;}
 };
 /* battle clips: one row each at the battle figure's scale (124x192 units, feet 187, centre x 62) so clip and standing figure share floor and size */
@@ -30,6 +30,6 @@ var CLIPW=170, CLIPH=192;
 function clipRow(poses){var c=F.cellCanvas(CLIPW*poses.length,CLIPH),g=c.getContext('2d');poses.forEach(function(P,i){g.save();g.beginPath();g.rect(i*CLIPW,0,CLIPW,CLIPH);g.clip();F.figure(g,P,{A:0.55,cx:i*CLIPW+62,gy:186,k:0.84});g.restore();});return c;}
 JOBS.clip_hook=function(){return clipRow([F.readyPose(0),F.hookPose(0),F.hookPose(1),F.hookPose(2),F.hookPose(3)]);};
 JOBS.clip_shell=function(){return clipRow([F.readyPose(0),F.shellPose(0),F.shellPose(1),F.shellPose(2),F.shellPose(3)]);};
-window.bake=function(look,k){F.setLook(look);return JOBS[k]().toDataURL('image/webp',0.92);};
+window.FK=1;window.bake=function(look,k){F.setLook(look);window.FK=(F.LOOKS[look].figK||1);return JOBS[k]().toDataURL('image/webp',0.92);};
 window.READY=1;
 </script>

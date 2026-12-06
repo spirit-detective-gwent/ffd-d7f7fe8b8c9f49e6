@@ -15,27 +15,29 @@
   var TRI = {};
   function tri(c) { if (TRI[c]) return TRI[c]; var b = hx(c); return (TRI[c] = { b: c, h: rgb(b.map(function (v) { return v + (255 - v) * 0.28; })), s: rgb(b.map(function (v) { return v * 0.62; })) }); }
   var LOOKS = {
-    suit: { jacket: '#2e2d37', lining: '#5a1220', lapel: '#26252d', pin: 'rgba(205,205,220,.20)', shirt: '#9e1b2f', tie: '#2a0d14', button: '#e2b33a',
+    suit: { fam: 'suit', jacket: '#2e2d37', lining: '#5a1220', lapel: '#26252d', pin: 'rgba(205,205,220,.20)', shirt: '#9e1b2f', tie: '#2a0d14', button: '#e2b33a',
       pants: '#2c2b34', shoe: '#17161c', sole: '#0b0a0e', skin: '#e2ae88', hair: '#141218', cuff: '#e8e2d8', hat: '#17161c', band: '#4a4a56', tape: '#efe9dc',
       mouth: '#6a3430', brow: '#1a1418',
       body: { shX: 32, rT: 28, rM: 25.5, rB: 28.5, hem: -18, dT: 17, dM: 16, dB: 16.5, cz: 2 } },
     /* the Black-Suit Bouncer (bouncer: Club Kitsune door, casino back-room bouncer, Lucky 7 guards): a wall in a plain black double-breasted suit */
     bouncer: { fam: 'suit', jacket: '#1f1e26', lining: '#3a0d16', lapel: '#34323c', pin: null, shirt: '#ecebe6', tie: null, button: '#e2b33a',
       pants: '#1c1b23', shoe: '#121116', sole: '#08070a', skin: '#e0a984', hair: '#15131a', hairH: '#4a4756', cuff: '#e8e2d8', hat: null, band: null, tape: null,
-      mouth: '#6a3430', brow: '#1a1418', hairS: 'slick', lw: 1.2, headR: 19.2, foxPin: 1,
-      body: { shX: 37, rT: 33, rM: 31, rB: 33, hem: -18, dT: 18, dM: 18, dB: 18, cz: 2 } },
+      mouth: '#6a3430', brow: '#1a1418', hairS: 'slick', lw: 1.5, headR: 20.5, foxPin: 1, neckW: 1.9, hipX: 15.5, shDrop: 12, lat: 0.13, figK: 0.88,
+      /* the wall: a head taller than the Suits, chest and back like a door, a bull neck, heavy legs */
+      S: { hipY: 104, thigh: 54, shin: 50, torso: 74, uarm: 31, farm: 30, neck: 5, shDn: 15 },
+      body: { shX: 48, rT: 43, rM: 36, rB: 34, hem: -18, dT: 30, dM: 27, dB: 22, cz: 4 } },
     /* the Club Dealer / Bartender (ck_dealer, ck_bartender): shirtsleeves, black vest, red bow tie, armband, fox pin, black bowl cut */
     dealer: { fam: 'suit', vest: 1, noShades: 1, jacket: '#1d1b22', sleeve: '#f1eee6', lining: '#1d1b22', lapel: '#1d1b22', pin: null, shirt: '#f1eee6', tie: '#6e1428', button: '#e2b33a',
       pants: '#1d1c24', shoe: '#121116', sole: '#08070a', skin: '#e0ac86', hair: '#18161c', hairH: '#3e3b48', cuff: '#d8d4c8', hat: null, band: null, tape: null, band2: '#16141a',
       mouth: '#6a3430', brow: '#1a1418', hairS: 'slick', stache: 1, foxPin: 1,
       body: { shX: 29, rT: 25, rM: 22, rB: 23.5, hem: -2, dT: 16, dM: 15, dB: 15.5, cz: 2 } },
-    runner: { jacket: '#a51d31', lining: '#1b1920', lapel: '#1b1920', pin: null, shirt: '#1d1b22', tie: null, button: '#e2b33a',
+    runner: { fam: 'runner', jacket: '#a51d31', lining: '#1b1920', lapel: '#1b1920', pin: null, shirt: '#1d1b22', tie: null, button: '#e2b33a',
       pants: '#1d1c24', shoe: '#ecebe6', sole: '#9a979e', skin: '#e6b48e', hair: '#3a1622', hairH: '#6a2a3a', cuff: '#1b1920', hat: null, band: null, tape: null,
       mouth: '#6a3430', brow: '#2a1018',
       body: { shX: 29, rT: 25, rM: 25, rB: 22, hem: 1, dT: 17, dM: 18, dB: 15.5, cz: 2 } }
   };
   var COL = LOOKS.suit, LOOK = 'suit';
-  function setLook(k) { LOOK = k; COL = LOOKS[k]; S.shX = COL.body.shX; S.headR = COL.headR || 19.5; }
+  var S0 = null; function setLook(k) { if (!S0) S0 = Object.assign({}, S); LOOK = k; COL = LOOKS[k]; Object.assign(S, S0, COL.S || {}); if (COL.hipX) S.hipX = COL.hipX; S.shX = COL.body.shX; S.headR = COL.headR || 19.5; }
   /* ---------- rig (adult enforcer build: longer legs and a longer back than Flip, narrower than his coat) ---------- */
   var S = { hipY: 100, hipX: 10.5, thigh: 52, shin: 49, foot: 18, torso: 64, shX: 29, uarm: 30, farm: 28, neck: 5, headR: 19.5 };
   function v3(x, y, z) { return [x, y, z]; }
@@ -50,14 +52,14 @@
       var hip = addv(pel, v3(sg * S.hipX, 0, 0)), knee = addv(hip, sc(dn(L.t, sg * (L.s || 0.04)), S.thigh)), ank = addv(knee, sc(dn(L.t - L.k, sg * (L.s || 0.04) * 0.5), S.shin));
       var fa = (L.f != null ? L.f : 0) + (L.t - L.k) * 0.25, toe = addv(ank, v3(0, -Math.sin(fa) * S.foot * 0.3, Math.cos(fa) * S.foot));
       J['hip' + sd] = hip; J['knee' + sd] = knee; J['ank' + sd] = ank; J['toe' + sd] = toe; });
-    var lean = P.lean || 0, neckB = addv(pel, v3(0, S.torso, 0)), sh0 = addv(pel, v3(0, S.torso - 9, 0));
+    var lean = P.lean || 0, neckB = addv(pel, v3(0, S.torso, 0)), sh0 = addv(pel, v3(0, S.torso - (S.shDn || 9), 0));
     J.chest = rotX(addv(pel, v3(0, S.torso * 0.62 + (P.breath || 0), 0)), lean, pel);
     J.neck = rotX(addv(neckB, v3(0, (P.breath || 0), 0)), lean, pel);
     J.head = rotX(addv(neckB, v3(0, S.neck + S.headR + (P.breath || 0), 1)), lean + (P.nod || 0), pel);
     J.headTilt = P.tilt || 0; J.headTurn = P.turn || 0; J.lean = lean;
     ['L', 'R'].forEach(function (sd) { var sg = sd === 'L' ? -1 : 1, A = P.arm[sd];
       var sh = rotX(addv(sh0, v3(sg * S.shX, (P.breath || 0) + (A.sy || 0), 0)), lean, pel);
-      var el = addv(sh, sc(dn(A.a, sg * (A.s != null ? A.s : 0.1)), S.uarm)), wr = addv(el, sc(dn(A.a + A.b, sg * (A.s2 != null ? A.s2 : 0.02)), S.farm));
+      var lat = COL.lat || 0, el = addv(sh, sc(dn(A.a, sg * ((A.s != null ? A.s : 0.1) + lat)), S.uarm)), wr = addv(el, sc(dn(A.a + A.b, sg * ((A.s2 != null ? A.s2 : 0.02) - lat * 1.3)), S.farm));
       J['sh' + sd] = sh; J['el' + sd] = el; J['wr' + sd] = wr; J['hand' + sd] = addv(wr, sc(dn(A.a + A.b + (A.w || 0.1), 0), 6)); });
     J.coat = P.coat || { dx: 0, ph: 0 };
     return J;
@@ -134,7 +136,7 @@
     var hemY = J.pel[1] + B.hem + (C.hy || 0), leanZ = Math.sin(J.lean || 0) * (shY - J.pel[1]);
     for (var i = 0; i <= N; i++) { var th = PI * 2 * i / N, sx = Math.sin(th), cz = Math.cos(th);
       var sw = (C.dx || 0) * (0.5 + 0.5 * cz) * 0.25;
-      top.push([PX + sx * B.rT, shY + 3 - 3 * Math.abs(sx) * Math.abs(sx), shZ + (B.cz || 0) + cz * B.dT]);
+      top.push([PX + sx * B.rT, shY + 3 - (COL.shDrop || 3) * Math.abs(sx) * Math.abs(sx), shZ + (B.cz || 0) + cz * B.dT]);
       mid.push([PX + sx * B.rM + sw * 0.5, (shY + hemY) * 0.5 + 6, leanZ * 0.45 + (B.cz || 0) * 0.5 + cz * B.dM]);
       bot.push([PX + sx * B.rB + sw, hemY + (COL.fam === 'suit' ? 1.5 * Math.cos(th * 2 + (C.ph || 0)) : 0), cz * B.dB + (C.dz || 0) * 0.2]); }
     (function () { /* the outline follows the cut: broad at the shoulder, in at the waist, out over the hip (no convex box) */
@@ -166,7 +168,7 @@
     var nk = pr(J.neck), pl = pr(J.pel), shL = pr(J.shL), shR = pr(J.shR);
     var fcx = function (y, d) { return pr([PX, y, (d != null ? d : B.dT) + leanZ * ((y - J.pel[1]) / Math.max(1, shY - J.pel[1]))]); };
     if (fz > 0.12) add(60, function () {
-      var sq = Math.max(0.35, fz), t0 = fcx(shY + 1, B.dT + 1), bt = fcx(J.pel[1] + 26, B.dM + 1), hm = fcx(hemY + 2, B.dB + 1), w = 9 * k * sq;
+      var sq = Math.max(0.35, fz), t0 = fcx(shY + 1, B.dT + 1), bt = fcx(J.pel[1] + 26, B.dM + 1), hm = fcx(hemY + 2, B.dB + 1), w = 9 * k * sq * Math.max(1, B.rT / 28);
       if (COL.vest) { /* open black vest over a white shirt, red bow tie, gold buttons, fox pin */
         var vw = w * 1.15; poly(g, [[t0[0] - vw, t0[1]], [t0[0] + vw, t0[1]], [bt[0] + 2 * k * sq, bt[1] + 6 * k], [bt[0] - 2 * k * sq, bt[1] + 6 * k]]); g.fillStyle = COL.shirt; g.fill(); g.lineWidth = 1.2; g.strokeStyle = INK; g.stroke();
         [-1, 1].forEach(function (e) { g.beginPath(); g.moveTo(t0[0] + e * vw, t0[1]); g.lineTo(bt[0] + e * 2 * k * sq, bt[1] + 6 * k); g.lineTo(hm[0] + e * 1 * k * sq, hm[1] - 1); g.lineWidth = 1.6; g.strokeStyle = INK; g.stroke(); });
@@ -213,9 +215,9 @@
       var sh = pr(J['sh' + sd]), el = pr(J['el' + sd]), wr = pr(J['wr' + sd]), hd = pr(J['hand' + sd]), side = sd === 'L' ? -1 : 1;
       var near = sh[2] > 0 || Math.abs(fz) > 0.7, z = (sh[2] + el[2] + wr[2]) / 3 + (near ? 18 : -4) + (P.armZ && P.armZ[sd] || 0);
       /* the padded shoulder: the jacket runs from the collar out over the top of the sleeve, so the arm grows out of the jacket */
-      var yk = pr([J.neck[0] + side * 9, J.neck[1] - 3, J.neck[2] + (B.cz || 0)]);
-      add(Math.min(z, (sh[2] + yk[2]) / 2 + (near ? 17 : -5)), function () { var T = tri(COL.jacket); capsule(g, yk, sh, 7.5 * k, 10.8 * k); g.fillStyle = side * Math.cos(o.A) < 0 ? T.h : T.b; g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
-        capsule(g, yk, sh, 6.5 * k, 9.8 * k); g.fillStyle = side * Math.cos(o.A) < 0 ? T.h : T.b; g.fill(); });
+      var yk = pr([J.neck[0] + side * 9 * (COL.neckW || 1) * 0.8, J.neck[1] - 3, J.neck[2] + (B.cz || 0)]);
+      add(Math.min(z, (sh[2] + yk[2]) / 2 + (near ? 17 : -5)), function () { var T = tri(COL.jacket); var LW_ = COL.lw || 1; capsule(g, yk, sh, 7.5 * k * LW_, 10.8 * k * LW_); g.fillStyle = side * Math.cos(o.A) < 0 ? T.h : T.b; g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
+        capsule(g, yk, sh, 6.5 * k * LW_, 9.8 * k * LW_); g.fillStyle = side * Math.cos(o.A) < 0 ? T.h : T.b; g.fill(); });
       add(z, function () {
         limb3(g, sh, el, wr, 10.2 * k * (COL.lw || 1), 9.2 * k * (COL.lw || 1), 8 * k * (COL.lw || 1), COL.sleeve || COL.jacket, COL.fam === 'runner' ? 'rgba(255,190,190,.35)' : null);
         if (COL.band2) { var bc = [sh[0] + (el[0] - sh[0]) * 0.5, sh[1] + (el[1] - sh[1]) * 0.5], dx = el[0] - sh[0], dy = el[1] - sh[1], dl = Math.hypot(dx, dy) || 1, ux = dx / dl, uy = dy / dl, nx = -uy, ny = ux, hl = 3.6 * k, hw2 = 9.8 * k;
@@ -224,7 +226,7 @@
         if (COL.fam === 'suit') { capsule(g, [wr[0] + (el[0] - wr[0]) * 0.06, wr[1] + (el[1] - wr[1]) * 0.06], wr, 6.6 * k, 6.4 * k); fillInk(g, COL.cuff, 1.2); }
         else { capsule(g, [wr[0] + (el[0] - wr[0]) * 0.2, wr[1] + (el[1] - wr[1]) * 0.2], wr, 8.6 * k, 8 * k); fillInk(g, COL.cuff, 1.4); }
         var T = tri(COL.skin), ang = Math.atan2(hd[1] - wr[1], hd[0] - wr[0]);
-        g.save(); g.translate(hd[0], hd[1]); g.rotate(ang - PI / 2); g.scale(1.25, 1.25);
+        g.save(); g.translate(hd[0], hd[1]); g.rotate(ang - PI / 2); g.scale(1.25 * Math.sqrt(COL.lw || 1), 1.25 * Math.sqrt(COL.lw || 1));
         if (P.open && P.open[sd]) { /* open hand: palm and fingers */
           g.beginPath(); g.ellipse(0, 0.5 * k, 4.2 * k, 5.2 * k, 0, 0, 7); g.fillStyle = T.b; g.fill(); g.lineWidth = 1.5; g.strokeStyle = INK; g.stroke();
           for (var f = -1.5; f <= 1.5; f++) { capsule(g, [f * 2.1 * k, 3.5 * k], [f * 2.3 * k, 8.2 * k], 1.05 * k, 0.95 * k); fillInk(g, T.b, 1); }
@@ -255,7 +257,7 @@
   function puff(g, hd, k, n) { g.save(); g.globalAlpha = 0.5; g.fillStyle = '#e8e8ee'; for (var i = 0; i < n; i++) { g.beginPath(); g.arc(hd[0] + (8 + i * 5) * k, hd[1] - (14 + i * 7) * k, (3 + i * 1.6) * k, 0, 7); g.fill(); } g.restore(); }
   function head(g, hd, nk, A, k, tilt, P) {
     var fz = Math.cos(A), sx = Math.sin(A), R = S.headR * k, x = hd[0], y = hd[1], T = tri(COL.skin), H = tri(COL.hair);
-    capsule(g, [nk[0], nk[1] + 2 * k], [x, y + R * 0.6], 5.4 * k, 5.4 * k); fillInk(g, T.s, 1.6);
+    capsule(g, [nk[0], nk[1] + 2 * k], [x, y + R * 0.6], 5.4 * k * (COL.neckW || 1), 5.4 * k * (COL.neckW || 1)); fillInk(g, T.s, 1.6);
     g.save(); g.translate(x, y); g.rotate(tilt || 0);
     var hw = R * (0.84 + 0.1 * Math.abs(sx));
     
