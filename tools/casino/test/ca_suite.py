@@ -6,6 +6,24 @@ from wslib import *
 import wslib
 from pathlib import Path
 from playwright.async_api import async_playwright
+SHOTD = Path(os.environ.get('OUT', '/workspace/casino-arc/shots')); SHOTD.mkdir(parents=True, exist_ok=True)
+async def shot(pg, name, hush=False):
+    # one file per still name (stage_label.png), overwritten each run so the latest is obvious
+    try:
+        await pg.screenshot(path=str(SHOTD / (name + '.png')))
+    except Exception as e:
+        print('SHOTERR', name, e)
+async def shot_line(pg, needle, name, ms=25000):
+    # tap through the scene until the dialog shows a real line containing `needle`, then take the still on it
+    t = 0
+    while t < ms:
+        if await J(pg, "document.body.innerText.indexOf(%s)>=0" % json.dumps(needle)):
+            await pg.wait_for_timeout(1400); await shot(pg, name); return True
+        if await J(pg, GK.INB): await drain(pg, 1); continue
+        c = await pg.evaluate(GK.TAPS)
+        if c: await pg.touchscreen.tap(c[0], c[1]); await pg.wait_for_timeout(450); t += 450; continue
+        await pg.wait_for_timeout(250); t += 250
+    print('SHOTMISS', name, needle); return False
 EVH = "(function(){if(window.__caev)return 1;window.__caev=1;window.__evs=[];var e0=FFF_UI.ev;FFF_UI.ev=function(k){try{if(/^world:(ca|jb|tk|c2:seal|bond|ck|hpc|c2:slip|c2:fifth)/.test(String(k)))window.__evs.push(String(k))}catch(e){}return e0.apply(this,arguments)};return 1})()"
 # after Jin's medallion and debrief 3 on Nails' run
 STATE = """(function(){var S=c2S(),e=S.e;e.run_fac='arc';['cq2_n_meet','cq2_n_tin','cq2_n_look'].forEach(function(q){S.q[q]=9});e.n13='done';e.n13corner=1;

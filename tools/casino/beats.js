@@ -218,3 +218,55 @@
     if (r === 'ckback') return T(QC, 'Tetsu', 456, 160, 'ckback', 'Club Kitsune \u00b7 Punk Tetsu\u2019s office');
     if (r === 'town') { var hs = qOn(QH) && s.hfirst; if (!hs) return T(QC, 'Club Kitsune', C2BOUNCER[0], C2BOUNCER[1] + 70, 'town', 'Club Kitsune \u00b7 the back door'); }
     return null; };
+  /* ================= S4: the back rooms (ckback ck2..ck5) and Punk Tetsu (ck6) on Nails' route ================= */
+  function casBack() { return casLive() && room() === 'ckback'; }
+  CA.POP.push(function () { if (casLive() && room() === 'ckback') qStep(QC, 1); });
+  var CKX = { ck2: 1, ck3: 1, ck4: 1, ck5: 1 };
+  /* alert: every back-room group gets one more Suit (never past 3) */
+  var fK = fight; fight = function (grp, boss, ctx) { try { if (ctx && ctx.ckOffice && casLive() && st().alert && CKX[ctx.dgk] && Array.isArray(grp) && grp.length < 3 && !ctx.caX) {
+      ctx.caX = 1; grp = grp.concat(['c2_suit']); evc('cas:back:alert:' + ctx.dgk + ':' + grp.length); } } catch (e) { evc('err:back:' + (e && e.message)); } return fK.call(this, grp, boss, ctx); };
+  var TET_IN = { fierce: 'You carry for the coats. Carrying\u2019s over.', strategic: 'Four crews, one middleman. And you write everything down.', balanced: 'Every boss on this street got a medallion through you. Hand over the book.' };
+  var TET_BACK = { fierce: 'Then tell him the errand boy\u2019s out of work.', strategic: 'Then your book can talk for you.', balanced: 'The middle\u2019s closed, Tetsu.' };
+  function tetsuJoin() { var s = st(); if (backed()) return null; return { id: 'ck_dealer', round: s.alert ? 2 : 3, nm: 'Club Dealer', line: s.alert ? 'The alarm\u2019s up. A Club Dealer is already in the door on round 2.' : 'A Club Dealer joins Punk on round 3.' }; }
+  CA.tetsuJoin = tetsuJoin;
+  var pIn0 = ckPunkIn; ckPunkIn = function () { if (!casLive()) return pIn0.apply(this, arguments);
+    var p = ckPath(), s = st(); qStep(QC, 2); try { E().ckNamed = 1; if (typeof c2MaskTetsu === 'function') c2MaskTetsu(); } catch (eN) {} if (backed()) flipCrew(true); sLock(1, 'ckpunk'); W.ckBoss = 1; ev('world:c2:tetsu:in'); evc('cas:tetsu:in:' + (backed() ? 'backed' : s.alert ? 'alert' : 'quiet'));
+    var L = [['chinpira1', 'Watched you on six screens, kid.{p} ' + (s.alert ? 'Watched you set off half my building, too.' : 'Didn\u2019t even ring a bell. Shame.')],
+      ['ryo', TET_IN[p] || TET_IN.balanced], ['chinpira1', 'I\u2019m the guy in the middle. The middle\u2019s where the money stops.'],
+      ['chinpira1', '{slow}And nobody who walks in here walks out with my book.{/slow}']];
+    if (backed()) L = L.concat([['', '<p class="dim">The side door bangs open. Flip and two Leopard Punks fill it.</p>'], ['n13flip', 'Nails says hi.'],
+      ['chinpira1', 'Nails?{p} {slow}That cheap little\u2026{/slow}'], ['n13flip', 'Your dealer\u2019s taking a nap. Your Suits are busy with us.'], ['n13flip', 'He\u2019s yours, kid. Make it quick.']]);
+    else L.push(['aoi', s.alert ? 'They know we\u2019re here. Make it fast, Ryo. I\u2019ll hold the door.' : 'He\u2019s all yours, Ryo. I\u2019ll watch the door.']);
+    scene(null, L, function () { sLock(0, 'ckpunk'); try { if (typeof ckSurfWall === 'function') ckSurfWall(false); AU.music('ck_backroom'); } catch (e) {}
+      var ctx = { dg: 'c2', dgk: 'ck6', flv: 7, ckOffice: 1, caTet: 1 }, j = tetsuJoin(); if (j) ctx.joinIn = j; evc('cas:tetsu:fight:' + (j ? j.round : 0));
+      fight(['chinpira1'], false, ctx); }); };
+  /* Flip and two Leopard Punks at the office's side door (only when Nails backs the job); gone once the ledger is out */
+  var FCREW = [];
+  function flipCrew(on) { FCREW.forEach(npcKill); FCREW = []; if (!on || room() !== 'ckback') return;
+    FCREW = [mk('n13flip', 560, 400, L_, 'caflip'), mk('c2_punk', 600, 450, L_, 'caflip'), mk('c2_punk', 540, 470, U_, 'caflip')]; evc('cas:flip:crew'); }
+  CA.flipCrew = flipCrew;
+  CA.POP.push(function () { if (FCREW.length && room() !== 'ckback') flipCrew(false); });
+  var pOut0 = ckAfterPunk; ckAfterPunk = function () { if (!casLive()) return pOut0.apply(this, arguments);
+    var p = ckPath(), s = st(); ckSnd('page', 0.7); evc('cas:tetsu:down');
+    var L = [['chinpira1', '{slow}Go on. Take it.{/slow} It won\u2019t save your street.'], ['aoi', 'Who brings the medallions?'],
+      ['chinpira1', 'Not the coat. The coat only holds the door for him.'], ['aoi', 'Then who?'],
+      ['chinpira1', 'Somebody you\u2019ll wish you never met.{p} Count the lines in my book. You\u2019ll see.'],
+      ['ryo', TET_BACK[p] || TET_BACK.balanced], ['chinpira1', '{quiet}Enjoy it, kid. You\u2019re just next in the book.{/quiet}'],
+      ['', '<p class="dim">The ledger is in his inside pocket. Serials, dates, times. No names. No medallion on him at all.</p>'],
+      ['aoi', 'He carried them. He never kept one. Genji should read this.']];
+    if (backed()) L.splice(7, 0, ['n13flip', 'Nails wants that book, kid.'], ['ryo', 'Nails can ask me for it.'], ['n13flip', '{slow}He will.{/slow}']);
+    scene(null, L, function () { var S0 = ckSt(); S0.slip = 1; S0.ledger = 1; S0.shut = 0; var C = c2S(); C.e.ckSlip = 1; C.e.ckNamed = 1; C.f.punk1 = 1; C.e.punkGone = 1; s.ledger = 1; s.tetsu = backed() ? 'backed' : s.alert ? 'alert' : 'quiet'; save(); sv(); ckSnd('book', 0.6);
+      try { cxAdd('c2_slip', 1); cxAdd('chinpira1', 1); } catch (eC) {} try { c2sLocksSync(); } catch (eL) {} ev('world:c2:slip:drop'); qStep(QC, 3);
+      qBanner('KEY ITEM', 'TETSU\u2019S LEDGER', 'Serials, dates, times. No names.');
+      later(1200, function () { try { bondAsk('c2_ledger', function (L2) { var fin = function () { qClose(QC); evc('cas:ledger:done'); later(900, function () { try { if (!gearHas('pager')) gearFind('pager', 'tetsu'); } catch (eG) {} }); };
+        flipCrew(false); if (L2 && L2.length) talk(L2, fin); else fin(); }); } catch (eB) { evc('err:bond:' + (eB && eB.message)); qClose(QC); } }); }); };
+  /* bond c2_ledger: what to do with Tetsu once the book is out of his pocket */
+  if (typeof BOND_Q === 'object' && typeof BOND_TXT === 'object') {
+    BOND_Q.c2_ledger = { q: '<b>Aoi asks</b><p>Tetsu\u2019s on the floor. The ledger\u2019s ours. What do we do with him?</p>',
+      o: { fierce: ['Leave him where he fell. Let the coats find him', 'Fierce'], strategic: ['Read the book first. Ask him nothing', 'Strategic'], balanced: ['Lock him in. The vendors get the key', 'Compassionate'] } };
+    if (typeof BOND_MID === 'object') BOND_MID.c2_ledger = 'strategic';
+    var LDL = { fierce: [['{LEAD}', '{shout}Leave him where he fell. Let the coats find him.{/shout}', { hype: 1 }]], strategic: [['{LEAD}', '{brisk}Read the book first. Ask him nothing.{/brisk}']], balanced: [['{LEAD}', '{slow}Lock him in. The vendors get the key.{/slow}']] };
+    var PTL = { fierce: { fierce: 'Good. He can explain it to them.', strategic: 'Fine. The book still comes with us.', balanced: '{quiet}He\u2019d do worse to us.{/quiet} Fine.' },
+      strategic: { fierce: 'Then let\u2019s read fast. The coats will come.', strategic: 'Every line. I\u2019ll mark the times.', balanced: 'Book first. The vendors after.' },
+      balanced: { fierce: 'Locked in is better than found.', strategic: 'And the book goes to Genji.', balanced: '{quiet}They waited long enough.{/quiet}' } };
+    var TL = { _mx: 1, _noReact: 1 }; ['fierce', 'strategic', 'balanced'].forEach(function (o) { TL[o] = {}; ['fierce', 'strategic', 'balanced'].forEach(function (q) { TL[o][q] = LDL[q].concat([['{PARTNER}', PTL[o][q]]]); }); }); BOND_TXT.c2_ledger = TL; }
