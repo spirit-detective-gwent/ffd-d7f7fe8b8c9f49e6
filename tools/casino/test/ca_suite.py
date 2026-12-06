@@ -49,7 +49,7 @@ async def pick(pg, rx):
     for i in range(40):
         n = await J(pg, "(function(rx){var b=[].slice.call(document.querySelectorAll('#wdlg button')).filter(function(x){return new RegExp(rx,'i').test(x.textContent)})[0];if(!b)return 0;b.click();return 1})(%s)" % json.dumps(rx))
         if n: return True
-        if await J(pg, "!!(W.dlg||W.scr)") and not await J(pg, "document.querySelectorAll('#wdlg button.bondopt,#wdlg button.caopt').length>0"): await drain(pg, 1)
+        if await J(pg, "!!(W.dlg||W.scr)") and not await J(pg, "document.querySelectorAll('#wdlg button.caopt').length>0"): await drain(pg, 1)
         await pg.wait_for_timeout(200)
     return False
 CASE_FILES = sorted(Path(__file__).parent.glob('cases_*.py'))

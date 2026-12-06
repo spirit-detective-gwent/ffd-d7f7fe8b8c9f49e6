@@ -2,7 +2,8 @@
 
 ## DONE / NEXT
 - DONE: S0 audit (6a32e43). S1 scaffold (ca.js core + beats.js + paint.js, apply.py patches tk tollLive -> false when FFF_CA.on()); d3 casino line on all paths (NB.d3 = JB.D3 + CA.CASINO, d3R.fierce replaced); FFF_TK_CHEAP=1 (no first-medallion Cheap Shot); Cheap Shot explain text. Test: tools/casino/test/ca_suite.py CASES=boot 9/9, 0 errors (runner /workspace/casino-arc/test/run.sh CASES SPD TAG).
-- NEXT: S2 casino debrief scene + secret lesson + Who Backs Us? choice (beats.js).
+- DONE S2: beats.js quests (cq2_ca_lesson 'The Rest of the Trick', cq2_ca_casino 'Tetsu's Ledger', cq2_ca_heist 'The Toll Comes Due'), markers via c2QT/c2LocksT (CA.TGT), journal rows; e.ca.s: night -> talk -> pitch -> open. Lesson in nback at night: 2 Leopard Punk HPC posts (ca_ln_0/1, cones, ROT), Nails NPC at the box, Watch spot ca_peek; 3 drills, between peeks Ryo must step 140 px back + 6 s; caught = HPC front fight, Nails "Who's out there?", notch kept. Cheap Shot granted on the 3rd (banner 'Learned from Nails. He doesn't know.'). Who Backs Us? via dialog() choice (CA.choose, bondopt look); pitch at the booth (c2LmBoss arcade wrapper): 3 picks, 2 good = back 'yes', else 'no' (final). Nails' old own-medallion hand-over blocked on this route. Test hook root.FFF_CA_PICK. ca_suite boot,lesson,lesson_pitch,pitch_yes,pitch_no 4x = 60/60 checks, 0 errors (one stale check removed).
+- NEXT: S3 Club Kitsune back-door guard corridor (new P6 room 'ckdoor' in front of ckback), talk / sneak / spotted (<=3) + alert; make s2p6 ckoff unreachable.
 - Build order: run tools/jinstreets/apply.py, tools/jinbase/apply.py, then tools/casino/apply.py (idempotent; CA_BEGIN/CA_END block).
 
 ## Decisions (parent, Dec 6 2026 2:28 PM ET)
