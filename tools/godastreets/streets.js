@@ -116,6 +116,8 @@
       { z: 4, name: 'Kaneda', stations: ['k1'], n: 1, sprite: 'c2_doorman' } ],
     twist: { type: 'steam', period: 6, step: 1, puff: 3, r: 62, grates: [[240, 920], [360, 720], [240, 540]] },
     intro: function (I) { return [['n13flip', 'Kitsune-no-Yu. G\u014dda\u2019s two door guards. And Kaneda.'], ['n13flip', 'The grates puff one, two, three. Steam\u2019s cover for three seconds. Walk it up to the door.'], ['n13flip', 'Kaneda\u2019s got a lantern. Steam doesn\u2019t hide you from him. And you don\u2019t jump a lieutenant: you face him.']]; },
-    fin: [['c2_doorman', 'Bath\u2019s yours. I\u2019ve got a door to watch.'], ['n13flip', 'Bath\u2019s closed to Hustlers. Walk in.'], ['c2_punk', 'Red\u2019s up!']],
+    /* Kaneda's exit: a short dialog scene with painted portraits, before the takeover finale */
+    exitScene: [['c2_doorman', 'Enough.{p} You hit like Nails means it.'], ['ryo', 'Then stand aside.'], ['c2_doorman', 'Bath\u2019s yours.{p} I\u2019ve got a door to watch.'], ['n13flip', 'Let him walk. He\u2019s not the one we came for.']],
+    fin: [['n13flip', 'Bath\u2019s closed to Hustlers. Walk in.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'night', rain: 0, lights: [[360, 220, '255,190,110', 200, 0.34, 'lantern']] } };
   GS.STREETS.push(BATH);

@@ -108,13 +108,19 @@ async def c_clean(pg, shots=True):
     if left:
         await J(pg, "(function(l){l.forEach(function(k){c2S().f[k]=1;var M=" + NS + ".MEN,i=M.findIndex(function(m){return m.key===k});if(i>=0){try{M[i].s.el.remove()}catch(e){}M.splice(i,1)}});" + NS + ".finaleWhenFree();return 1})(%s)" % json.dumps(left))
     ok('clean:unseen', await J(pg, NS + ".unseen()") or not await J(pg, "!!(c2S().e.gs_%s||{}).seen" % SID))
+    if SID == 'bt':
+        await wait_ev(pg, r'gs:exitscene:bt', 6000); await pg.wait_for_timeout(1400); await shot(pg, 'kaneda_exit_scene')
+        for i in range(10):
+            await drain(pg, 3)
+            if await wait_ev(pg, r'gs:exitscene:done', 600): break
     ok('clean:finale', await wait_ev(pg, r'ws:finale', 9000))
     ok('clean:banner', await wait_ev(pg, r'ws:banner', 9000)); await pg.wait_for_timeout(900)
     if shots: await shot(pg, 'takeover_wave')
     mp = await wait_ev(pg, r'tm:mapopen:' + SID, 14000); ok('clean:map_paint', mp)
     if mp and shots: await pg.wait_for_timeout(1500); await shot(pg, 'map_paint')
     ok('clean:won', await wait_ev(pg, r'ws:won', 12000))
-    if SID == 'bt': ok('clean:kaneda_exit_line', await J(pg, "(window.__cmt||[]).concat(window.__lines||[]).some(function(l){return /door to watch/.test(l)})"), await J(pg, "(window.__cmt||[]).slice(-6)"))
+    if SID == 'bt':
+        ok('clean:kaneda_exit_scene', await J(pg, "(window.__lines||[]).some(function(l){return /^c2_doorman: .*door to watch/.test(l)})") and await J(pg, "(function(e){var a=e.indexOf('world:gs:exitscene:done:bt'),b=e.findIndex(function(x){return /ws:finale/.test(x)});return a>=0&&b>a})(window.__evs||[])"), await J(pg, "(window.__lines||[]).slice(-5)"))
     await settle(pg); await pg.wait_for_timeout(1500); await drain(pg, 10); await pg.wait_for_timeout(1500); await drain(pg, 10); await settle(pg)
     q = await J(pg, "JSON.stringify({room:c2Room(),took:FFF_GS.took('%s'),next:FFF_GS.next(),q:{west:c2S().q.cq2_nq_west,cold:c2S().q.cq2_nq_cold,paint:c2S().q.cq2_nq_paint,door:c2S().q.cq2_nq_door,seal:c2S().q.cq2_nq_seal},turf:FFF_TURFMAP.isCaptured('%s'),crews:C2CREW.filter(function(c){return /^nq_/.test(c.k)}).length,nt:Object.keys(FFF_NT.L||{})})" % (SID, SID))
     q = q if isinstance(q,dict) else json.loads(q)

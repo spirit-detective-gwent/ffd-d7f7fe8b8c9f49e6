@@ -134,6 +134,7 @@
       tick: function (dt) { ow.tick(); if (tw.tick) tw.tick(dt); },
       leave: function () { chip(''); ow.leave(); if (tw.leave) tw.leave(); },
       town: function () { if (D === GS.list[0]) flush(); if (active(D.id) && !ns._pre) { ns._pre = 1; preload(D); } },
+      preFinale: D.exitScene ? function (go) { evg('exitscene:' + D.id); later(450, function () { talk(D.exitScene, function () { evg('exitscene:done:' + D.id); later(200, go); }); }); return true; } : null,
       blind: tw.blind, deaf: tw.deaf, strike: tw.strike || D.strike, tags: tw.tags, tap: tw.tap, glints: tw.glints };
     GS.list.push(D); MK(DEF); evg('built:' + D.id); return ns; }
   GS.STREETS = [];

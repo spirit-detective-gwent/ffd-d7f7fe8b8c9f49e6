@@ -73424,7 +73424,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
         if (!ch) return; var A = STREET.alley; (W.c2a = W.c2a || []).push({ s: ch, tx: A[0], ty: A[1], sp: 230, fa: Math.PI, done: function () { ch.el.style.transition = 'opacity .35s'; ch.el.style.opacity = '0'; later(400, function () { try { ch.el.remove(); } catch (e2) {} evw('intro:gone'); }); } }); }); }); } }
   /* TAKEOVER: hit-freeze + silence, the end crew walks in, the banner unfurls, cloth + lanterns flip one by one rolling toward the camera,
      shopkeepers peek out, letterbox away, pull up + out into the town view of the same street (already taken), the stamp, control back. */
-  function finale() { var s = ST(), rt = route(), A = rt.attacker; if (s.st === 'done' || s.fin) return; s.fin = 1; sv(); evw('finale:' + (s.seen ? 'seen' : 'unseen') + ':' + (s.rode ? 'rode' : 'clean'));
+  function finale() { var s = ST(), rt = route(), A = rt.attacker; if (s.st === 'done' || s.fin) return; if (DEF && DEF.preFinale && !s.pre) { s.pre = 1; sv(); if (DEF.preFinale(function () { finale(); })) return; } /* GS_HOOK: pre-finale scene */ s.fin = 1; sv(); evw('finale:' + (s.seen ? 'seen' : 'unseen') + ':' + (s.rode ? 'rode' : 'clean'));
     SEQ = 1; lockIn(true); W.tagSig = ''; musDuck(0); rain(false); hud(); hitFreeze();
     later(Math.round(CFG.freeze * 1000) + 350, function () { var r = W.ryo, y0 = Math.min(RH - 60, r.y + 210), cast = [];
       var Rs = scr(r.x, r.y), xL = r.x - Rs[0] - 44; /* the world x just off the screen's left edge */
@@ -73914,6 +73914,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       tick: function (dt) { ow.tick(); if (tw.tick) tw.tick(dt); },
       leave: function () { chip(''); ow.leave(); if (tw.leave) tw.leave(); },
       town: function () { if (D === GS.list[0]) flush(); if (active(D.id) && !ns._pre) { ns._pre = 1; preload(D); } },
+      preFinale: D.exitScene ? function (go) { evg('exitscene:' + D.id); later(450, function () { talk(D.exitScene, function () { evg('exitscene:done:' + D.id); later(200, go); }); }); return true; } : null,
       blind: tw.blind, deaf: tw.deaf, strike: tw.strike || D.strike, tags: tw.tags, tap: tw.tap, glints: tw.glints };
     GS.list.push(D); MK(DEF); evg('built:' + D.id); return ns; }
   GS.STREETS = [];
@@ -74035,7 +74036,9 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       { z: 4, name: 'Kaneda', stations: ['k1'], n: 1, sprite: 'c2_doorman' } ],
     twist: { type: 'steam', period: 6, step: 1, puff: 3, r: 62, grates: [[240, 920], [360, 720], [240, 540]] },
     intro: function (I) { return [['n13flip', 'Kitsune-no-Yu. G\u014dda\u2019s two door guards. And Kaneda.'], ['n13flip', 'The grates puff one, two, three. Steam\u2019s cover for three seconds. Walk it up to the door.'], ['n13flip', 'Kaneda\u2019s got a lantern. Steam doesn\u2019t hide you from him. And you don\u2019t jump a lieutenant: you face him.']]; },
-    fin: [['c2_doorman', 'Bath\u2019s yours. I\u2019ve got a door to watch.'], ['n13flip', 'Bath\u2019s closed to Hustlers. Walk in.'], ['c2_punk', 'Red\u2019s up!']],
+    /* Erik t1501u: Kaneda leaves with a line alluding to going back to guard (the Tower doorman is the same man): a short scene, portraits */
+    exitScene: [['c2_doorman', 'Enough.{p} You hit like Nails means it.'], ['ryo', 'Then stand aside.'], ['c2_doorman', 'Bath\u2019s yours.{p} I\u2019ve got a door to watch.'], ['n13flip', 'Let him walk. He\u2019s not the one we came for.']],
+    fin: [['n13flip', 'Bath\u2019s closed to Hustlers. Walk in.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'night', rain: 0, lights: [[360, 220, '255,190,110', 200, 0.34, 'lantern']] } };
   GS.STREETS.push(BATH);
   GS.STREETS.forEach(build);

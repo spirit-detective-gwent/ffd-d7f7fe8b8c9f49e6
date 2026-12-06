@@ -19,6 +19,9 @@ GS_HOOKS = [  # goda-arc's own in-memory engine edits (marker GS_HOOK)
    "    var nx = []; if (DEF && DEF.caughtN) { ctx.wsNorm = 1; } else { overpower(ctx, ids); nx = reinf(grp); W.wsOP = 1; } /* GS_HOOK: normal strength */"),
   # the 3-enemy cap: Gōda's streets never add Alert extras to the posted crew
   ("      var ex = alertExtra();", "      var ex = (DEF && DEF.noExtra) ? 0 : alertExtra(); /* GS_HOOK: 3-man cap */"),
+  # a street can play a short dialog scene (with portraits) after the last man is down, before the takeover finale
+  ("  function finale() { var s = ST(), rt = route(), A = rt.attacker; if (s.st === 'done' || s.fin) return; s.fin = 1;",
+   "  function finale() { var s = ST(), rt = route(), A = rt.attacker; if (s.st === 'done' || s.fin) return; if (DEF && DEF.preFinale && !s.pre) { s.pre = 1; sv(); if (DEF.preFinale(function () { finale(); })) return; } /* GS_HOOK: pre-finale scene */ s.fin = 1;"),
 ]
 for a, b in GS_HOOKS:
     if b in eng: continue
