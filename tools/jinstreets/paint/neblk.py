@@ -2,7 +2,7 @@
 from jlib import *
 W_, H_ = 600, 1400
 LAMPS = [(300, 1320), (170, 1000), (440, 840), (170, 600), (300, 260)]
-CAMS = [(468, 1190, 'E'), (142, 850, 'W'), (468, 640, 'E'), (300, 152, 'N')]
+CAMS = [(474, 1190, 'E'), (136, 850, 'W'), (474, 640, 'E'), (300, 146, 'N')]
 def paint(red):
     init(W_, H_, (14, 16, 22)); tiles((140, 150, 470, H_), (84, 84, 90), 30, 5)
     # west: Izakaya Tanuki (red lanterns + noren), a ramen counter, a closed office

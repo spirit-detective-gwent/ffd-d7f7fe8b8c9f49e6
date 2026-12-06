@@ -111,7 +111,7 @@
     function drawCone(i, t) { var c = T.cams[i], e = EL[i]; if (!e) return; var h = 2 * c.rng * Math.tan(c.ang * Math.PI / 180);
       e.cone.style.transform = 'translate3d(' + c.at[0] + 'px,' + (c.at[1] - h / 2).toFixed(1) + 'px,0) rotate(' + angOf(c, t).toFixed(3) + 'rad)'; }
     function nearest() { var a = A(), r = W.ryo, best = null, bd = 1e9; a.live().forEach(function (f) { var d = Math.hypot(f.s.x - r.x, f.s.y - r.y); if (d < bd) { bd = d; best = f; } }); return best; }
-    var FA = null; ns.force = function (v) { FA = v; }; /* test harness: freeze every camera at its a0 (true) or a1 (false) end; null = clock */
+    var FA = null, MU = false; ns.force = function (v) { FA = v; }; ns.mute = function (v) { MU = !!v; }; /* test harness: mute = cameras never call a Suit */ /* test harness: freeze every camera at its a0 (true) or a1 (false) end; null = clock */
     ns.ang = function (i) { return angOf(T.cams[i], tc); }; ns.sees = function (i) { var a = A(); return a ? sees(T.cams[i], a, tc) : false; };
     ns.clock = function (t) { if (t != null) { tc = t; } return tc; };
     function chipF(h) { chip('<b>CAMERAS</b><i class="' + (h ? 'hot' : '') + '">' + (h ? '\u25cf REC \u00b7 move' : 'sweeping') + '</i>'); }
@@ -130,7 +130,7 @@
         T.cams.forEach(function (c, i) { var t = FA == null ? tc : (FA ? -c.off : c.per / 2 - c.off); drawCone(i, t); var v = sees(c, a, t);
           if (v !== HOT[i]) { HOT[i] = v; EL[i].cone.classList.toggle('hot', v); if (v) evg('cam:hot:' + i); }
           SEEN[i] = v ? SEEN[i] + dt : 0; if (v) any = true;
-          if (v && SEEN[i] >= T.see && !a.busy() && !W.wsSeen) { SEEN[i] = 0; var f = nearest(); if (f) { evg('cam:spot:' + i + ':' + f.key); try { a.snd('ui', 0.4); } catch (e) {} a.spotted(f, 'camera'); } } });
+          if (v && !MU && SEEN[i] >= T.see && !a.busy() && !W.wsSeen) { SEEN[i] = 0; var f = nearest(); if (f) { evg('cam:spot:' + i + ':' + f.key); try { a.snd('ui', 0.4); } catch (e) {} a.spotted(f, 'camera'); } } });
         var st = any ? 'rec' : 'sweep'; if (st !== ph0) { ph0 = st; chipF(any); } }
     };
   };

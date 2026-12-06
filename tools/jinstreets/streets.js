@@ -74,8 +74,8 @@
       { z: 1, name: 'the hotel door', stations: ['n1', 'x1'], n: 1, throwable: { at: [420, 1330], kind: 'can' } },
       { z: 2, name: 'the izakaya pair', stations: ['n2', 'n3', 'x2'], n: 2 } ],
     twist: { type: 'cams', see: 0.55,
-      cams: [{ at: [468, 1190], a0: PI * 0.80, a1: PI * 1.18, rng: 270, ang: 18, per: 5.0, off: 0 }, { at: [142, 850], a0: -0.42, a1: 0.42, rng: 290, ang: 18, per: 6.0, off: 1.5 },
-             { at: [468, 640], a0: PI * 0.78, a1: PI * 1.16, rng: 270, ang: 18, per: 5.5, off: 3.0 }, { at: [300, 152], a0: PI * 0.30, a1: PI * 0.70, rng: 300, ang: 18, per: 7.0, off: 0.8 }] },
+      cams: [{ at: [474, 1190], a0: PI * 0.80, a1: PI * 1.18, rng: 270, ang: 18, per: 5.0, off: 0 }, { at: [136, 850], a0: -0.42, a1: 0.42, rng: 290, ang: 18, per: 6.0, off: 1.5 },
+             { at: [474, 640], a0: PI * 0.78, a1: PI * 1.16, rng: 270, ang: 18, per: 5.5, off: 3.0 }, { at: [300, 146], a0: PI * 0.30, a1: PI * 0.70, rng: 300, ang: 18, per: 7.0, off: 0.8 }] },
     intro: function (I) { return [['n13flip', 'North-east blocks. ' + I.total + ' Suits between the izakaya and Hotel Chuo. ' + I.groups + '.'], ['n13flip', 'Jin\u2019s got cameras on the rooftops. They pan on a clock. One holds you, a Suit comes running.'], ['n13flip', 'Watch where they point. The gaps between the sweeps are the way through.']]; },
     fin: [['n13flip', 'North-east\u2019s Nails\u2019. Somebody unplug the cameras.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'night', rain: 0, lights: [[180, 220, '255,170,90', 150, 0.3, 'lantern'], [560, 200, '232,200,120', 140, 0.28, 'lantern']] } };
