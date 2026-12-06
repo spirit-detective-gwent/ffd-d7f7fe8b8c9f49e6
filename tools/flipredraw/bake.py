@@ -4,6 +4,7 @@
 import asyncio, sys, os, base64, socket, threading, http.server, functools
 HERE = os.path.dirname(os.path.abspath(__file__))
 KEYS = ['walk', 'idle', 'run', 'hurt', 'kn', 'lie', 'map', 'fig', 'fig_hurt', 'fig_down']
+CLIPS = ['clip_punch', 'clip_flare', 'clip_rag']
 def serve():
     s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
     h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=HERE); h.log_message = lambda *a: None
@@ -19,6 +20,9 @@ async def main():
         for k in KEYS:
             if only and k not in only: continue
             d = await pg.evaluate('k=>bake(k)', k); open(os.path.join(out, f'n13flipR_{k}.webp'), 'wb').write(base64.b64decode(d.split(',')[1])); print('baked', k)
+        for k in CLIPS:
+            if only and k not in only: continue
+            d = await pg.evaluate('k=>bakeClip(k)', k); open(os.path.join(out, f'n13flipR_{k}.webp'), 'wb').write(base64.b64decode(d.split(',')[1])); print('baked', k)
         await b.close()
     srv.shutdown()
     if errs: print('ERRORS', errs); sys.exit(1)

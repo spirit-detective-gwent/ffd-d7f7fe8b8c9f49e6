@@ -233,7 +233,7 @@
     P.arm.R = { a: 0.65, b: 0.55, s: 0.15 }; P.arm.L = { a: 0.15, b: 0.25, s: 0.25 };
     P.coat = { dz: 4, dx: 0, fl: 6, ph: 1, hy: 0 }; P.pz = -4; return P; }
   function readyPose(i) { var P = base(), b = [0, 1, 2, 1][i || 0]; /* battle stance: fists up, rear hand by the jaw */
-    P.leg.L = { t: 0.32, k: 0.28, s: 0.16 }; P.leg.R = { t: -0.3, k: 0.18, s: 0.16 };
+    P.leg.L = { t: 0.4, k: 0.32, s: 0.34 }; P.leg.R = { t: -0.34, k: 0.2, s: 0.3 };
     P.arm.L = { a: 1.0, b: 1.55, s: 0.18, s2: -0.25 }; P.arm.R = { a: 0.55, b: 1.9, s: 0.22, s2: -0.35 };
     P.lean = 0.08; P.breath = b * 0.6; P.coat = { dz: -2, dx: 0, fl: 4, ph: 0.5 }; return P; }
   function punchPose(f) { /* f: 0 chamber, 1 extend, 2 recoil */ var P = readyPose(0);
@@ -243,8 +243,8 @@
     return P; }
   function ragPose(f) { /* Red Rag: 0-1 the coat flourish (sweeps the coat open like a cape, red rag in the lead hand), 2-3 the strike */
     var P = readyPose(0);
-    if (f === 0) { P.arm.L = { a: 0.4, b: 0.5, s: 1.0, s2: 0.6 }; P.coat = { dz: 4, dx: -12, fl: 16, ph: 0 }; P.turn = -0.35; P.lean = -0.04; P.rag = 1; }
-    if (f === 1) { P.arm.L = { a: 1.2, b: 0.2, s: 1.35, s2: 0.9 }; P.coat = { dz: 10, dx: -18, fl: 22, ph: 1.4 }; P.turn = -0.5; P.lean = -0.08; P.rag = 2; }
+    if (f === 0) { P.arm.L = { a: 0.4, b: 0.5, s: 1.0, s2: 0.6 }; P.coat = { dz: 8, dx: -16, fl: 20, ph: 0 }; P.turn = -0.35; P.lean = -0.04; P.rag = 1; }
+    if (f === 1) { P.arm.L = { a: 1.2, b: 0.2, s: 1.35, s2: 0.9 }; P.coat = { dz: 14, dx: -26, fl: 30, ph: 1.4 }; P.turn = -0.5; P.lean = -0.08; P.rag = 2; }
     if (f === 2) { P.arm.R = { a: 0.25, b: 2.2, s: 0.4, s2: -0.3 }; P.arm.L = { a: 0.9, b: 0.3, s: 0.9, s2: 0.5 }; P.coat = { dz: -4, dx: 6, fl: 10, ph: 2 }; P.turn = 0.1; P.rag = 3; }
     if (f === 3) { P.arm.R = { a: 1.6, b: 0.02, s: -0.1, s2: -0.1 }; P.arm.L = { a: 0.2, b: 0.6, s: 0.6 }; P.lean = 0.3; P.leg.L = { t: 0.75, k: 0.6, s: 0.14 }; P.leg.R = { t: -0.55, k: 0.15, s: 0.14 }; P.coat = { dz: -16, dx: 0, fl: 12, ph: 2.6 }; P.turn = 0.35; P.rag = 4; }
     return P; }
@@ -253,9 +253,9 @@
   var FACE = { front: 0, right: PI / 2, back: PI, left: -PI / 2 };
   function cellCanvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
   function drawRag(g, J, o, P) { if (!P.rag) return; var pr = function (p) { return proj({ A: o.A, cx: o.cx, gy: o.gy, k: o.k }, p); }, hL = pr(J.handL), k = o.k, f = P.rag;
-    var len = [0, 22, 30, 18, 12][f] * k, sway = [0, -0.9, -1.6, -0.6, 2.4][f];
+    var len = [0, 40, 52, 34, 22][f] * k, sway = [0, -0.9, -1.6, -0.6, 2.4][f];
     g.beginPath(); g.moveTo(hL[0], hL[1]); g.bezierCurveTo(hL[0] - len * 0.4 * Math.cos(sway), hL[1] + len * 0.2, hL[0] - len * Math.cos(sway) * 0.9, hL[1] + len * Math.sin(-sway) * 0.4 + len * 0.6, hL[0] - len * Math.cos(sway), hL[1] + len);
-    g.lineTo(hL[0] - len * Math.cos(sway) + 9 * k, hL[1] + len + 2 * k); g.bezierCurveTo(hL[0] - len * 0.4, hL[1] + len * 0.6, hL[0] + 4 * k, hL[1] + 6 * k, hL[0] + 4 * k, hL[1]); g.closePath();
+    g.lineTo(hL[0] - len * Math.cos(sway) + 18 * k, hL[1] + len + 4 * k); g.bezierCurveTo(hL[0] - len * 0.3 + 10 * k, hL[1] + len * 0.6, hL[0] + 8 * k, hL[1] + 8 * k, hL[0] + 6 * k, hL[1]); g.closePath();
     g.fillStyle = '#c8202a'; g.fill(); g.lineWidth = 1.6; g.strokeStyle = INK; g.stroke(); }
   function figure(g, P, o) { grounded(P); var J = paint(g, P, o); drawRag(g, J, o, P); return J; }
   root.FLIP = { paint: paint, figure: figure, joints: joints, walkPose: walkPose, idlePose: idlePose, hurtPose: hurtPose, kneelPose: kneelPose, readyPose: readyPose, punchPose: punchPose, ragPose: ragPose, FACE: FACE, cellCanvas: cellCanvas, COL: COL, S: S };

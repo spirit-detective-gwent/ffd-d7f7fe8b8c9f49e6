@@ -22,6 +22,15 @@ var JOBS={
   lie:function(){var c=F.cellCanvas(672,128),g=c.getContext('2d');for(var i=0;i<2;i++){g.drawImage(rot(single(128,336,liePose(i),{A:1.0,cx:92,gy:326,k:0.97}),1),i*336,0);}return c;}
 };
 window.bake=function(k){return JOBS[k]().toDataURL('image/webp',0.92);};
-window.bakeClip=function(k){return window.CLIPJOBS&&CLIPJOBS[k]?CLIPJOBS[k]():null;};
+/* battle clips: one row of frames each, at the battle figure's scale (124x192 units, feet row 187, centre x 62) so the board clip and the
+ * standing figure share one floor and one size (clip: w 170, h 192, cx 62, feet 192, sh 192) */
+var CLIPW=170, CLIPH=192;
+function clipRow(poses){var c=F.cellCanvas(CLIPW*poses.length,CLIPH),g=c.getContext('2d');poses.forEach(function(P,i){g.save();g.beginPath();g.rect(i*CLIPW,0,CLIPW,CLIPH);g.clip();F.figure(g,P,{A:0.55,cx:i*CLIPW+62,gy:187,k:0.82});g.restore();});return c;}
+window.CLIPJOBS={
+  clip_punch:function(){return clipRow([F.readyPose(0),F.punchPose(0),F.punchPose(1),F.punchPose(2),F.readyPose(1)]);},
+  clip_flare:function(){return clipRow([F.readyPose(0),F.ragPose(0),F.ragPose(1),F.ragPose(0)]);},
+  clip_rag:function(){return clipRow([F.ragPose(1),F.ragPose(2),F.ragPose(3),F.ragPose(3),F.punchPose(2)]);}
+};
+window.bakeClip=function(k){return CLIPJOBS[k]().toDataURL('image/webp',0.92);};
 window.READY=1;
 </script>
