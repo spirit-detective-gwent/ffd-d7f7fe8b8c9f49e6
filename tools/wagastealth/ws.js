@@ -238,7 +238,7 @@
       '<path d="M46 16 L60 22 L73 26" fill="none" stroke="' + o + '" stroke-width="7" stroke-linecap="round"/><path d="M46 16 L60 22 L73 26" fill="none" stroke="' + col[1] + '" stroke-width="4.2" stroke-linecap="round"/><circle cx="50" cy="8" r="6" fill="#e8b48a" ' + W2 + '/><path d="M44 7 Q45 0 51 0 Q57 1 57 6 Z" fill="#1a1422"/>' : '';
     var sm = rider ? '' : '<circle cx="6" cy="54" r="4" fill="rgba(220,220,230,.5)"><animate attributeName="r" values="2;6;2" dur="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0;.7" dur="1.2s" repeatCount="indefinite"/></circle>';
     return '<svg viewBox="0 -4 96 76" width="96" height="76" style="position:absolute;left:0;bottom:0;overflow:visible">' + b + m + sm + '</svg>'; }
-  var BK = 0.8; /* the code-painted bike at the town scale */
+  var BK = 0.8 * ((DEF && DEF.cfg && DEF.cfg.chK) || 1); /* the code-painted bike at the town scale; MS_HOOK: the street's character scale */
   function mkBike(x, y, rider) { var e = document.createElement('div'); e.className = 'wsbike'; e.innerHTML = bikeSvg(rider); e.style.width = '96px'; e.style.height = '76px'; layer.appendChild(e); var o = { el: e, x: x, y: y };
     o.place = function () { e.style.transform = 'translate3d(' + (o.x - 48 * BK).toFixed(1) + 'px,' + (o.y - 72 * BK).toFixed(1) + 'px,0) scale(' + BK + ')'; e.style.transformOrigin = '0 0'; e.style.zIndex = 100 + Math.round(o.y); }; o.place(); W.ints.push(o); return o; }
   /* ---------------- HUD: the stealth banner + the carried throwable + the whistle ---------------- */

@@ -27,13 +27,13 @@
     function inRm() { var a = A(); return !!(a && a.inRoom()); }
     function under(f) { return UP && Math.hypot(f.s.x - UP.at[0], f.s.y - UP.at[1]) <= T.dropR; }
     function drop(f) { var a = A(), r = W.ryo, e = r.el, n = UP; if (!n || DROP || MOV) return; DROP = 1; MOV = 1; a.evw('ms:drop:' + f.key);
-      var tx = f.s.x - Math.cos(f.fa) * 26, ty = f.s.y - Math.sin(f.fa) * 26, sh = document.createElement('div'); sh.className = 'msshd'; layer.appendChild(sh);
+      var K = D.scale || 1, tx = f.s.x - Math.cos(f.fa) * 26 * K, ty = f.s.y - Math.sin(f.fa) * 26 * K, sh = document.createElement('div'); sh.className = 'msshd'; layer.appendChild(sh);
       var t0 = performance.now(), D0 = 500, x0 = r.x, y0 = r.y; e.style.scale = '1 .82'; e.style.translate = '0 4px'; a.snd('swish', 0.4);
       (function st() { var t = performance.now() - t0;
         if (!inRm()) { cl(); return; }
-        if (t < 120) { sh.style.transform = 'translate3d(' + x0 + 'px,' + y0 + 'px,0) scale(.5)'; sh.style.opacity = '.25'; requestAnimationFrame(st); return; }
+        if (t < 120) { sh.style.transform = 'translate3d(' + x0 + 'px,' + y0 + 'px,0) scale(' + (0.5 * K) + ')'; sh.style.opacity = '.25'; requestAnimationFrame(st); return; }
         if (t < 400) { var u = (t - 120) / 280, h = 34 * (1 - u) + 16 * Math.sin(Math.PI * u); r.x = x0 + (tx - x0) * u; r.y = y0 + (ty - y0) * u; place(r, 0);
-          e.style.scale = '1 1'; e.style.translate = '0 ' + (-h).toFixed(1) + 'px'; sh.style.transform = 'translate3d(' + r.x.toFixed(1) + 'px,' + r.y.toFixed(1) + 'px,0) scale(' + (0.45 + 0.55 * u).toFixed(2) + ')'; sh.style.opacity = (0.25 + 0.6 * u).toFixed(2); requestAnimationFrame(st); return; }
+          e.style.scale = '1 1'; e.style.translate = '0 ' + (-h).toFixed(1) + 'px'; sh.style.transform = 'translate3d(' + r.x.toFixed(1) + 'px,' + r.y.toFixed(1) + 'px,0) scale(' + ((0.45 + 0.55 * u) * K).toFixed(2) + ')'; sh.style.opacity = (0.25 + 0.6 * u).toFixed(2); requestAnimationFrame(st); return; }
         if (!st.l) { st.l = 1; r.x = tx; r.y = ty; place(r, 0); e.style.translate = '0 2px'; e.style.scale = '1.06 .9'; sh.remove();
           var du = document.createElement('div'); du.className = 'msdust'; du.style.left = tx + 'px'; du.style.top = ty + 'px'; layer.appendChild(du);
           var fl = document.createElement('div'); fl.className = 'msflash'; fl.style.left = f.s.x + 'px'; fl.style.top = (f.s.y - 40) + 'px'; layer.appendChild(fl);

@@ -4,7 +4,7 @@
     for (i = 0; i < 12; i++) { var ph = (t * 0.6 + i * 0.37) % 1, gx = (i * 151 + Math.floor(t * 0.6 + i * 0.37) * 97) % 720, gy = 196 + (i * 37) % 66; x.globalAlpha = Math.sin(ph * Math.PI) * 0.6; x.fillStyle = 'rgba(' + col + ',1)'; x.fillRect(gx, gy, 14 + (i % 3) * 8, 2); }
     var cyc = t % 8; if (cyc < 1.6) { var u = cyc / 1.6, by = 300 + u * 1100; x.globalAlpha = Math.sin(u * Math.PI) * 0.45; var g = x.createRadialGradient(470, by, 10, 470, by, 360); g.addColorStop(0, 'rgba(255,248,215,.6)'); g.addColorStop(1, 'rgba(255,248,215,0)'); x.fillStyle = g; x.beginPath(); x.ellipse(470, by, 240, 360, 0, 0, 6.2832); x.fill(); }
     x.restore(); }; }
-  var BRIDGE = { id: 'bridge', tk: 'br', pre: 'msb_', legacy: ['tk_br_0', 'tk_br_1'],
+  var BRIDGE = { scale: 0.7, id: 'bridge', tk: 'br', pre: 'msb_', legacy: ['tk_br_0', 'tk_br_1'],
     street: { key: 'msbridge', rid: 'c2_ms_bridge', name: 'East Canal Bridge', w: 600, h: 1500,
       gate: { r: [3570, 3490, 3670, 3590], at: [3620, 3540], out: [3620, 3580] }, townNpcAt: [3580, 3540], entry: [300, 1460], alley: [440, 1468], roofX: 116,
       lamps: [{ x: 150, y: 1356, r: 80 }, { x: 450, y: 1086, r: 80 }, { x: 150, y: 786, r: 80 }, { x: 450, y: 506, r: 80 }, { x: 150, y: 246, r: 80 }],
@@ -28,7 +28,7 @@
     fin: [['n13flip', 'That\u2019s the bridge.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'rain', rain: 60, ropes: ropesSweep('255,200,130'), lights: [[144, 92, '255,180,90', 130, 0.36, 'flick'], [576, 92, '255,180,90', 130, 0.36, 'flick'], [70, 300, '255,220,170', 80, 0.2, 'lantern']] } };
   MS.STREETS = [BRIDGE];
-  var MINATO = { id: 'minato', tk: 'mi', pre: 'msm_', legacy: ['tk_mi_0', 'tk_mi_1', 'tk_mi_2'],
+  var MINATO = { scale: 0.8, id: 'minato', tk: 'mi', pre: 'msm_', legacy: ['tk_mi_0', 'tk_mi_1', 'tk_mi_2'],
     street: { key: 'msminato', rid: 'c2_ms_minato', name: 'Minato-s\u014d Alley', w: 600, h: 1800,
       gate: { r: [4450, 3312, 4550, 3412], at: [4500, 3362], out: [4500, 3402] }, townNpcAt: [4460, 3362], entry: [300, 1770], alley: [214, 1700], roofX: 92,
       lamps: [{ x: 300, y: 1690, r: 90 }, { x: 300, y: 1180, r: 70 }, { x: 300, y: 890, r: 80 }, { x: 300, y: 560, r: 70 }],
@@ -57,7 +57,7 @@
     fin: [['n13flip', 'Minato-s\u014d\u2019s red. Two of four.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'night', rain: 30, lights: [[110, 140, '255,200,130', 110, 0.3, 'lantern'], [610, 160, '140,255,190', 100, 0.28, 'flick'], [360, 70, '255,110,200', 120, 0.3, 'lantern']] } };
   MS.STREETS.push(MINATO);
-  var QUAY = { id: 'quay', tk: 'qy', pre: 'msq_', legacy: ['tk_qy_0', 'tk_qy_1', 'tk_qy_2'],
+  var QUAY = { scale: 0.7, id: 'quay', tk: 'qy', pre: 'msq_', legacy: ['tk_qy_0', 'tk_qy_1', 'tk_qy_2'],
     street: { key: 'msquay', rid: 'c2_ms_quay', name: 'South Quay', w: 600, h: 1800, dry: 1,
       gate: { r: [3900, 3655, 4000, 3755], at: [3950, 3705], out: [3950, 3745] }, townNpcAt: [3910, 3705], entry: [300, 1770], alley: [140, 1700], roofX: 150,
       lamps: [{ x: 250, y: 1760, r: 60 }, { x: 170, y: 1380, r: 60 }, { x: 360, y: 1480, r: 60 }, { x: 220, y: 1180, r: 60 }, { x: 470, y: 1250, r: 60 }, { x: 150, y: 860, r: 60 }, { x: 360, y: 760, r: 60 }, { x: 230, y: 520, r: 60 }, { x: 330, y: 260, r: 60 }],

@@ -44,6 +44,9 @@ E = [
  ("var G = root.FFF_GLINT; if (!G) return;\n    HIDES.forEach", "var G = root.FFF_GLINT; if (!G) return; if (DEF && DEF.glints && DEF.glints(G)) return; /* MS_HOOK */\n    HIDES.forEach"),
  ("    if (HUD._h !== h) { HUD._h = h; HUD.innerHTML = h; }\n", "    if (DEF && DEF.hudHtml) { h = DEF.hudHtml(s, nDown(), posted().length, CARRY ? ICON[CARRY.kind] : ''); HUD.className = 'ms'; } /* MS_HOOK: the top-right street chip */\n    if (HUD._h !== h) { HUD._h = h; HUD.innerHTML = h; }\n"),
  ("$('#world').appendChild(WH); W.ints.push({ el: WH }); }\n", "$('#world').appendChild(WH); W.ints.push({ el: WH }); if (DEF) WH.className = 'ms'; /* MS_HOOK: whistle stacks top-right */ }\n"),
+ ("  var BK = 0.8; /* the code-painted bike at the town scale */", "  var BK = 0.8 * ((DEF && DEF.cfg && DEF.cfg.chK) || 1); /* the code-painted bike at the town scale; MS_HOOK: the street's character scale */"),
+ ("          var st = document.createElement('div'); st.id = 'wsStamp'; st.style.setProperty('--c', 'rgb(' + A.color + ')'); st.innerHTML = '<b>' + STREET.name + '</b><i>' + A.ground + '</i>'; $('#world').appendChild(st); void st.offsetWidth; st.classList.add('on');",
+  "          var st = DEF && root.FFF_STAMP ? root.FFF_STAMP.show({ name: STREET.name, ground: A.ground, color: A.color, glyph: A.banner && A.banner.glyph }) : null; /* MS_HOOK: the shared hanko stamp */\n          if (!st) { st = document.createElement('div'); st.id = 'wsStamp'; st.style.setProperty('--c', 'rgb(' + A.color + ')'); st.innerHTML = '<b>' + STREET.name + '</b><i>' + A.ground + '</i>'; $('#world').appendChild(st); void st.offsetWidth; st.classList.add('on'); }"),
 ]
 n = 0
 for a, b in E:
