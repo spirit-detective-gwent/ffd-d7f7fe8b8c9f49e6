@@ -459,7 +459,7 @@
    * A new small room behind the toll booth ('nback', door at the booth's right end), open once the depot debrief is done.
    * Canvas2D painted once per state (no loop). The box: black lacquer on a red stand, two padlocks and a chain,
    * one slot per boss medallion in FFF_TKQ.ORDER (Masa, Goda, Jin, and a fourth with no name plate). E().nsShrine[k]=1 fills a slot. */
-  var BOX = [1305, 500], BRW = 1600, BRH = 1125, BACK_ID = 'c2_ns_nback', BACK_DOOR = [3482, 320], SLOTS = ['depot', 'sento', 'game', 'arcade'],
+  var BOX = [1305, 500], BOXS = 0.34, BRW = 1600, BRH = 1125, BACK_ID = 'c2_ns_nback', BACK_DOOR = [3482, 320], SLOTS = ['depot', 'sento', 'game', 'arcade'],
       SLOTN = { depot: 'MASA', sento: 'G\u014cDA', game: 'JIN', arcade: '' };
   function shrineState() { var e = E(), m = e.nsShrine || {}; return SLOTS.map(function (k) { return m[k] ? 1 : 0; }); }
   NS.shrine = shrineState;
@@ -468,7 +468,7 @@
     INT[BACK_ID] = { id: BACK_ID, n: 'Nails\u2019 back room', w: BRW, h: BRH, src: 'world/ns_nback.paint', tiles: 1, cell: 15, dg: 'c2', c2: 'nback', deep: 1, safe: 1, mus: 'c2night', nq: 1,
       open: [[160, 470, 1440, 1062], [725, 1062, 875, 1125]], 'in': [800, 1010, 3], back: [800, 1010, 3],
       block: [[160, 470, 470, 640], [1170, 470, 1440, 600]], spots: [{ id: 'ns_back_exit', r: [719, 1062, 881, 1125], at: [800, 1060], face: 0, lab: 'Arcade' },
-        { id: 'ns_shrine', r: [1245, 445, 1365, 525], at: [1305, 670], face: 3, lab: 'Box' }, { id: 'ns_back_desk', r: [1170, 520, 1440, 620], at: [1200, 670], face: 3, lab: 'Ledger' }] };
+        { id: 'ns_shrine', r: [1270, 468, 1340, 520], at: [1305, 670], face: 3, lab: 'Box' }, { id: 'ns_back_desk', r: [1170, 520, 1440, 620], at: [1200, 670], face: 3, lab: 'Ledger' }] };
     INT[BACK_ID].base = INT[BACK_ID].block; try { TAGS_IN[BACK_ID] = {}; } catch (e) {} return INT[BACK_ID]; }
   backDef();
   try { var AMBX = root.FFF_AMB_X = root.FFF_AMB_X || {}; AMBX.nback = { top: 'rgba(255,190,120,.10)', bot: 'rgba(20,18,30,.30)', rain: 0, motes: 5, steamN: 0, lamps: [[1385, 470, '255,214,150', 60, 0.24, 'lamp']] }; } catch (eA) {}
@@ -497,32 +497,34 @@
     /* Punk red: two posters */
     pR(g, 300, 120, 110, 150, '#c8283a', 3); pT(g, 'PUNKS', 355, 190, 24, '#fff2e0'); pR(g, 1190, 120, 110, 150, '#d6243a', 3); pT(g, '\u738b', 1245, 195, 64, '#1a1220');
     /* the holder: a SMALL black lacquer jewelry box on the desk (no stand, no chain), lid open, four small recesses */
-    paintBox(g, BOX[0], BOX[1], 1, st);
+    paintBox(g, BOX[0], BOX[1], BOXS, st);
     return cv; }
   /* ---- the medallions: Gouki's medallion (Ch1: the gray coat's token, a small black disc warm as a coal, ringed with carved marks, one cut backwards, a faint glow)
    * one size for all four = Gouki's in-game disc (the .c2seal ring: 44px glow around a 28px body); each boss only changes the tint of the glow ---- */
   var MED_D = 14, GLOW = { depot: [160, 110, 255], sento: [90, 200, 210], game: [235, 100, 190], arcade: [235, 70, 70] };
-  function paintMedal(g, cx, cy, s, rgb, back) { var r = MED_D / 2 * s, gl = g.createRadialGradient(cx, cy, r * 0.5, cx, cy, r * 2.3);
-    gl.addColorStop(0, 'rgba(' + rgb + ',.38)'); gl.addColorStop(1, 'rgba(' + rgb + ',0)'); g.fillStyle = gl; g.fillRect(cx - r * 2.4, cy - r * 2.4, r * 4.8, r * 4.8);
-    var bd = g.createRadialGradient(cx, cy, r * 0.1, cx, cy, r); bd.addColorStop(0, '#5a2e1a'); bd.addColorStop(0.45, '#2a1a16'); bd.addColorStop(1, '#0d0a0c');
-    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = bd; g.fill(); g.strokeStyle = '#08060a'; g.lineWidth = Math.max(1, 1.6 * s); g.stroke();
-    g.beginPath(); g.arc(cx, cy, r * 0.58, 0, Math.PI * 2); g.strokeStyle = 'rgba(255,150,70,.34)'; g.lineWidth = Math.max(0.8, 0.9 * s); g.stroke(); /* the coal warmth at the rim of the inner field */
-    var N = 10, i; g.strokeStyle = '#c9843e'; g.lineWidth = Math.max(0.8, 1 * s); g.lineCap = 'round';
-    for (i = 0; i < N; i++) { var an = i / N * Math.PI * 2 - Math.PI / 2, flip = (i === back) ? -1 : 1; g.save(); g.translate(cx + Math.cos(an) * r * 0.79, cy + Math.sin(an) * r * 0.79); g.rotate(an + Math.PI / 2); g.scale(flip, 1);
-      var u = r * 0.2; g.beginPath(); g.moveTo(0, -u); g.lineTo(0, u); g.moveTo(0, -u); g.lineTo(u * 0.8, -u * 0.35); g.moveTo(0, u * 0.1); g.lineTo(u * 0.8, u * 0.6); g.stroke(); g.restore(); }
-    g.beginPath(); g.arc(cx, cy, r * 0.12, 0, Math.PI * 2); g.fillStyle = 'rgba(255,170,90,.55)'; g.fill(); }
+  function paintMedal(g, cx, cy, s, rgb, back) { var r = MED_D / 2 * s, lw = function (v) { return Math.max(0.5, v * s); }, i;
+    var gl = g.createRadialGradient(cx, cy, r, cx, cy, r * 1.8); gl.addColorStop(0, 'rgba(' + rgb + ',.2)'); gl.addColorStop(1, 'rgba(' + rgb + ',0)'); g.fillStyle = gl; g.fillRect(cx - r * 2, cy - r * 2, r * 4, r * 4); /* faint tinted glow, edge only */
+    var bd = g.createRadialGradient(cx, cy, 0, cx, cy, r); bd.addColorStop(0, '#2a1611'); bd.addColorStop(0.5, '#150d0c'); bd.addColorStop(1, '#070506'); /* black, a little warm at the heart like a coal */
+    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = bd; g.fill();
+    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.strokeStyle = 'rgba(' + rgb + ',.3)'; g.lineWidth = lw(0.5); g.stroke(); /* the tinted rim */
+    g.strokeStyle = 'rgba(176,102,52,.42)'; g.lineWidth = lw(0.45); /* thin carved rings */
+    g.beginPath(); g.arc(cx, cy, r * 0.86, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(cx, cy, r * 0.5, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = 'rgba(190,112,58,.6)'; g.lineWidth = lw(0.55); g.lineCap = 'round';
+    for (i = 0; i < 10; i++) { var an = i / 10 * Math.PI * 2 - Math.PI / 2, flip = (i === back) ? -1 : 1; g.save(); g.translate(cx + Math.cos(an) * r * 0.68, cy + Math.sin(an) * r * 0.68); g.rotate(an + Math.PI / 2); g.scale(flip, 1);
+      var u = r * 0.15; g.beginPath(); g.moveTo(0, -u); g.lineTo(0, u); g.moveTo(0, -u); g.lineTo(u * 0.7, -u * 0.3); g.stroke(); g.restore(); }
+    g.beginPath(); g.arc(cx, cy, r * 0.09, 0, Math.PI * 2); g.fillStyle = 'rgba(214,120,60,.5)'; g.fill(); }
   NS.paintMedal = paintMedal;
   /* one jewelry box: body + open lid tilted back, four recesses; s = scale (1 = in the room, ~5 = the close-up) */
   function paintBox(g, cx, cy, s, st) { var w = 84 * s, h = 26 * s, x0 = cx - w / 2, y0 = cy - h / 2, i;
     g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(cx, y0 + h + 2 * s, w * 0.54, 3.5 * s, 0, 0, Math.PI * 2); g.fill();
-    g.lineWidth = Math.max(1.5, 1.3 * s); g.strokeStyle = '#1a1220'; g.fillStyle = '#26202c'; g.beginPath(); g.moveTo(x0 + 3 * s, y0 - 17 * s); g.lineTo(x0 + w - 3 * s, y0 - 17 * s); g.lineTo(x0 + w, y0); g.lineTo(x0, y0); g.closePath(); g.fill(); g.stroke(); /* the open lid */
+    g.lineWidth = Math.max(0.6, 1.3 * s); g.strokeStyle = '#1a1220'; g.fillStyle = '#26202c'; g.beginPath(); g.moveTo(x0 + 3 * s, y0 - 17 * s); g.lineTo(x0 + w - 3 * s, y0 - 17 * s); g.lineTo(x0 + w, y0); g.lineTo(x0, y0); g.closePath(); g.fill(); g.stroke(); /* the open lid */
     g.fillStyle = '#3a1a2a'; g.fillRect(x0 + 6 * s, y0 - 14 * s, w - 12 * s, 11 * s); /* red-lined inside of the lid */
     g.fillStyle = '#111017'; g.beginPath(); g.rect(x0, y0, w, h); g.fill(); g.stroke();
     g.fillStyle = '#4a1624'; g.fillRect(x0 + 3 * s, y0 + 3 * s, w - 6 * s, h - 7 * s); /* red velvet bed */
-    g.strokeStyle = 'rgba(201,165,74,.8)'; g.lineWidth = Math.max(1, 1.2 * s); g.strokeRect(x0 + 1 * s, y0 + 1 * s, w - 2 * s, h - 2 * s); /* gold trim */
+    g.strokeStyle = 'rgba(201,165,74,.8)'; g.lineWidth = Math.max(0.5, 1.2 * s); g.strokeRect(x0 + 1 * s, y0 + 1 * s, w - 2 * s, h - 2 * s); /* gold trim */
     g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(x0 + 2 * s, y0 + h - 3 * s, w - 4 * s, 1.5 * s);
     for (i = 0; i < 4; i++) { var mx = cx + (i - 1.5) * 20 * s, my = y0 + h / 2 + 0.5 * s;
-      g.beginPath(); g.arc(mx, my, 9 * s, 0, Math.PI * 2); g.fillStyle = '#0a070b'; g.fill(); g.strokeStyle = '#8e6a2e'; g.lineWidth = Math.max(1, 1.2 * s); g.stroke();
+      g.beginPath(); g.arc(mx, my, 9 * s, 0, Math.PI * 2); g.fillStyle = '#0a070b'; g.fill(); g.strokeStyle = '#8e6a2e'; g.lineWidth = Math.max(0.5, 1.2 * s); g.stroke();
       if (st[i]) paintMedal(g, mx, my, s, GLOW[SLOTS[i]].join(','), i === 0 ? 3 : (i + 2) % 10); } } 
   NS.paintBox = paintBox;
   NS.paintBack = paintBack;
