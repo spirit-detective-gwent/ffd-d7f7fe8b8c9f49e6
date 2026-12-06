@@ -59,6 +59,14 @@ Lieutenants and bosses sit at the top of the arc (arc + 1, the top of the grunts
 - **Grinder:** story, chains, calls and boss/lieutenant first wins x0.5; street crews, held-street callers and garrison refills x2.25; no ceiling (same numbers as Ch1).
 - Completionist shares in Ch2 (model): picks 53%, side quests 19%, fights 18%, bosses 8%, scenes 3%. Side quests run above Ch1's 13% because Ch1's side quests also raise their base's men by +1 (counted as fights); the 19% reproduces Ch1's skipper gap.
 
+### v2.5 Implemented on `ch2-xp` (marked blocks `CH2XP v1`, index.html)
+- **Block A** (after `xpWin`): `XP3`, `xpWin2`, the arc resolver `c2ArcOf` (ctx.c2arc, else the medallion flags: no Masa medallion = Masa arc, then Gōda, Jin, then Nails; `ckOffice`/`casino` = Tetsu; after Nails' medallion = Tower; the roof boss = Kagerō), `c2ManLv` (the 40% +1, fixed per man by his key), first-win bosses (`XP3.BOSS[miniId]`) and lieutenants (`ctx.c2lt` or the fight's name tag), the 5,035 ceiling, `FFF_C2XP` for tests. `settle` gets one branch: Ch2 wins go to `xpWin2`, and the victory row shows the arc level (`res.bond.flv`). HP/decks untouched (`C2STAGE` as is).
+- **Repeats:** any outdoor (town/street) fight, held-street callers (`cx_` keys), refilled garrison men and any man already won (`SAVE.c2xp.k`) pay x2.25 in Grinder; in Normal they pay by level (falloff) and the ceiling.
+- **Block B** (after `CH2BOND_END`): the bond values, `c2_kagero` (question, 3x3 lines, banter, call name) asked by wrapping `c2Final`; chain XP by wrapping `c2FacComplete` (40, reason `sqh`); held-street callers (`c2Crews` wrapper: once a gang stands down, a pair of `XP3.CALLER` men walks that gang's home-street loop `XP3.CALL_AT[fac]` and respawns like a street crew: 3 min, 2 min Grinder; no stealth rules); garrison refill (`c2Pop` wrapper: back in the town from a Ch2 base whose arc boss has fallen, the men won there (up to 12, recorded by `c2xpNote`) come back on the next visit).
+- **Hooks for bases not built yet:** set `ctx.c2arc` on their fights; `ctx.c2lt: '<name>'` for lieutenants; add their boss's mini id to `XP3.BOSS`; tag repeat men `grf_`/`cx_` or `ctx.c2rep`; call `FFF_C2XP.refill(baseId)` on exit if the base does not use `c2S().f[key]` for its men.
+- **Settings text:** "Normal: fights pay by enemy level, and XP slows near a chapter's last boss. Grinder: story, bond calls and quests give half XP; repeat fights (respawned crews, refilled bases) give more, with no slow-down".
+- **Tests:** `tools/ch2xp/test_ch2xp.py` (4x and 1x).
+
 ---
 
 # (v1 below, kept for the record)
