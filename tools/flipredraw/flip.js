@@ -13,7 +13,7 @@
   var COL = { coat: '#ecebe4', coatIn: '#c9c3b4', trim: '#c9a23a', shirt: '#d9a43a', spot: '#4a2a12', pants: '#2a2838', shoe: '#d8d8dc', sole: '#77757c',
     skin: '#e8b48c', hair: '#f0cf5a', hairD: '#c99a2a', cuff: '#2a2838', belt: '#3a2a20', shade: '#2a2430', mouth: '#7a3a34' };
   /* ---------- rig ---------- */
-  var S = { hipY: 92, hipX: 12, thigh: 47, shin: 44, foot: 19, torso: 62, shX: 30, uarm: 29, farm: 27, neck: 4, headR: 21 };
+  var S = { hipY: 92, hipX: 12, thigh: 47, shin: 44, foot: 19, torso: 62, shX: 35, uarm: 29, farm: 27, neck: 4, headR: 23 };
   function v3(x, y, z) { return [x, y, z]; }
   function addv(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
   function sc(a, k) { return [a[0] * k, a[1] * k, a[2] * k]; }
@@ -92,7 +92,7 @@
     var shZ = (J.shL[2] + J.shR[2]) / 2;
     for (var i = 0; i <= N; i++) { var th = PI * 0.13 + (PI * 2 - PI * 0.26) * i / N; /* th = 0 is the front (+z); the gap is -23..23 deg */
       var sx = Math.sin(th), cz = Math.cos(th);
-      var rT = 34 + 4 * Math.abs(sx), rM = 39, rB = 58 + (C.fl || 0) * (0.6 + 0.4 * Math.abs(sx)) + 3.5 * Math.sin(th * 4 + (C.ph || 0) * 1.5);
+      var rT = 40 + 4 * Math.abs(sx), rM = 44, rB = 64 + (C.fl || 0) * (0.6 + 0.4 * Math.abs(sx)) + 3.5 * Math.sin(th * 4 + (C.ph || 0) * 1.5);
       var tp = [PX + sx * rT * 1.0, shY + 2 - 3 * Math.abs(sx), shZ + cz * 16 - 1], md = [PX + sx * rM + (C.dx || 0) * 0.3, (shY + hemY) * 0.5 + 8, cz * 20 + (C.dz || 0) * 0.35], bt = [PX + sx * rB + (C.dx || 0), hemY + 3 * Math.sin(th * 2 + (C.ph || 0)) * (C.fl ? 1 : 0.4), cz * 28 + (C.dz || 0) * (0.7 + 0.3 * (1 - cz))];
       top.push(tp); mid.push(md); bot.push(bt); }
     (function () { var pts = top.concat(mid, bot).map(pr).map(function (p) { return [p[0], p[1]]; }); var H = hull(pts);
@@ -203,7 +203,7 @@
     g.restore();
     g.beginPath(); g.ellipse(0, 0, R * (0.88 + 0.1 * Math.abs(sx)), R * 1.04, 0, 0, 7); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
     /* the roll */
-    var rx = R * (0.94 + 0.16 * Math.abs(fwd)), ry = R * 0.6, pcx = fwd * R * 0.4, pcy = -R * 1.16;
+    var rx = R * (1.0 + 0.16 * Math.abs(fwd)), ry = R * 0.68, pcx = fwd * R * 0.4, pcy = -R * 1.16;
     g.beginPath(); g.ellipse(pcx, pcy, rx, ry, fwd * 0.18, 0, 7); g.fillStyle = H.b; g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
     g.save(); g.beginPath(); g.ellipse(pcx, pcy, rx, ry, fwd * 0.18, 0, 7); g.clip();
     g.beginPath(); g.ellipse(pcx + R * 0.25, pcy + ry * 0.55, rx * 0.95, ry * 0.5, 0, 0, 7); g.fillStyle = H.s; g.fill();
@@ -232,7 +232,7 @@
   }
   function idlePose(i) { var P = base(), b = [0, 1, 2, 1][i];
     P.leg.L = { t: -0.05, k: 0.1, s: 0.12 }; P.leg.R = { t: 0.08, k: 0.14, s: 0.1 };
-    P.arm.L = { a: 0.1, b: 0.25, s: 0.75, s2: -0.95 }; P.arm.R = { a: 0.1, b: 0.25, s: 0.75, s2: -0.95 }; /* fists on his hips (the old silhouette), weight on the left foot */
+    P.arm.L = { a: 0.1, b: 0.25, s: 0.98, s2: -1.2 }; P.arm.R = { a: 0.1, b: 0.25, s: 0.98, s2: -1.2 }; /* fists on his hips (the old silhouette), weight on the left foot */
     P.breath = b * 0.8; P.tilt = -0.05; P.coat = { dz: 0, dx: 0, fl: 1 + b * 0.3, ph: b * 0.4 }; P.px = -1.5; return P; }
   function hurtPose(i) { var P = base(), u = [0.6, 1, 0.75, 0.35][i];
     P.lean = -0.3 * u; P.nod = -0.25 * u; P.tilt = 0.2 * u; P.mouth = 'pain';

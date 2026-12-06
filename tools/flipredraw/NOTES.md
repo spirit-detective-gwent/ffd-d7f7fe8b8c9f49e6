@@ -17,7 +17,7 @@
 ## Overworld (stage 1 + pass 2)
 Every scene asks for the shared `n13flip_*` keys (walk-up / meet Nails, Gekko tin, Nails' base and debriefs, takeover + nails-turned,
 Waga / Masa / Gōda streets and finales; tools/{takeover,wagastealth,nq,s2,masastreets,godastreets} only use the id `n13flip`), so the block
-re-pointing those keys replaces him everywhere. Size multiplier C2K.n13flip 1.26 -> 1.22 (a head over the 1.15 Punks, a little over Ryo).
+re-pointing those keys replaces him everywhere. Size multiplier C2K.n13flip 1.26 -> 1.28 (pass 2b: broad shoulders shX 35, head R23, coat rT40/rM44/rB64, elbows-out fists on hips).
 
 ## Battle (stage 2), nothing starts a fight yet
 - Character `n13flip` (built on the Punk Brawler record): 40 HP base; in Ch2 world fights the FFF_HPC lieutenant row sets HP
