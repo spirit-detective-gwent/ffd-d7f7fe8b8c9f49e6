@@ -248,10 +248,13 @@ async def c_held(pg):
         if await J(pg, "FFF_GB.shutN()") > 0: break
         await pg.wait_for_timeout(200)
     ok('town:shutter_saito', await J(pg, "FFF_GB.shutN()") == 1)
-    for i in range(4):
-        if await inb(pg, 300): await win(pg); await settle(pg, 9000); await J(pg, HUSH)
-    await put(pg, 1700, 2460); await pg.wait_for_timeout(500)
-    if await inb(pg, 300): await win(pg); await settle(pg, 9000); await put(pg, 1700, 2460); await pg.wait_for_timeout(500)
+    for i in range(6):
+        fought = await inb(pg, 300)
+        if fought: await win(pg); await settle(pg, 9000)
+        await drain(pg, 6, True); await settle(pg, 6000); await J(pg, HUSH)
+        await put(pg, 1990, 2660); await pg.wait_for_timeout(800)
+        if not fought and not await inb(pg, 300): break
+    L('SHUT', await J(pg, "(function(){var d=document.querySelector('.gbshut');if(!d)return null;var r=d.getBoundingClientRect(),cs=getComputedStyle(d),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {r:[r.x,r.y,r.width,r.height].map(Math.round),z:cs.zIndex,disp:cs.display,op:cs.opacity,vis:cs.visibility,top:e&&(e.className||e.id||e.tagName),par:d.parentNode&&(d.parentNode.id||d.parentNode.className),ryo:[W.ryo.x,W.ryo.y],rcss:W.ryo.el&&[W.ryo.el.style.transform,W.ryo.el.style.left,W.ryo.el.style.top,W.ryo.el.style.margin],rr:W.ryo.el&&[W.ryo.el.getBoundingClientRect().x,W.ryo.el.getBoundingClientRect().y].map(Math.round),room:c2Room()}})()"))
     await shot(pg, 'town_shutter')
 
 LINES = "(window.__lines||[]).join('\\n')"
@@ -300,12 +303,15 @@ async def c_medal(pg):
     # the medallion on the boiler door
     md = await J(pg, "(function(){var se=W.c2n&&W.c2n.seal;return se?{med:!!se.gbMed,cv:!!se.querySelector('canvas.gbmedc'),broke:se.classList.contains('broke'),x:parseInt(se.style.left),y:parseInt(se.style.top)}:null})()")
     ok('medal:teal_coal_disc', md and md['med'] and md['cv'], md)
-    px = await J(pg, "(function(){var c=document.querySelector('canvas.gbmedc');if(!c)return null;var g=c.getContext('2d'),m=g.getImageData(44,51,1,1).data,e=g.getImageData(44,44-30,1,1).data;return {mid:[m[0],m[1],m[2]],edge:[e[0],e[1],e[2],e[3]]}})()")
-    ok('medal:black_warm_centre_teal_edge', px and px['mid'][0] > px['mid'][2] and max(px['mid']) < 120 and px['edge'][2] >= px['edge'][0], px)
+    px = await J(pg, "(function(){var c=document.querySelector('canvas.gbmedc');if(!c)return null;var g=c.getContext('2d'),m=g.getImageData(64,71,1,1).data,e=g.getImageData(64,64-33,1,1).data;return {mid:[m[0],m[1],m[2]],edge:[e[0],e[1],e[2],e[3]]}})()")
+    ok('medal:black_warm_centre_teal_edge', px and px['mid'][0] > px['mid'][2] and max(px['mid']) < 120 and px['edge'][2] > px['edge'][0] + 60 and px['edge'][3] >= 90, px)
     if md: await put(pg, md['x'] + 120, md['y'] + 330); await pg.wait_for_timeout(700)
     r = await J(pg, "(function(){var c=document.querySelector('canvas.gbmedc');if(!c)return null;var b=c.getBoundingClientRect();return [b.x,b.y,b.width,b.height]})()")
     if r: await pg.screenshot(path=os.path.join(OUTD, 'goda_medallion_closeup.png'), clip={'x': max(0, r[0] - 70), 'y': max(0, r[1] - 70), 'width': r[2] + 140, 'height': r[3] + 140}, scale='device')
     await J(pg, "(function(){var se=W.c2n&&W.c2n.seal;if(se)se.scrollIntoView&&0;return 1})()"); await shot(pg, 'goda_medallion_door')
+    du = await J(pg, "(function(){var c=document.querySelector('canvas.gbmedc');return c?c.toDataURL('image/png'):''})()")
+    if du:
+        import base64; open(os.path.join(OUTD, 'goda_medallion_canvas_2x.png'), 'wb').write(base64.b64decode(du.split(',', 1)[1]))
 async def c_boss2(pg):
     B = await boss_run(pg, 'a', {'heat': 0, 'tab': {}, 'n': 0, 'sirens': 1})
     Ls = await J(pg, LINES)
@@ -332,14 +338,20 @@ async def c_debrief(pg):
     for i in range(80):
         if await J(pg, "(window.__evs||[]).some(function(x){return /gb:shrine:placed:sento/.test(x)})"): d = True; break
         await drain(pg, 2); await pg.wait_for_timeout(200)
-        if i == 6: await shot(pg, 'debrief2_nails')
+        if i == 6:
+            prev = None
+            for k in range(30):
+                cur = await J(pg, "(function(){var d=document.querySelector('#wdlg.on');return d?d.textContent:''})()")
+                if cur and cur == prev: break
+                prev = cur; await pg.wait_for_timeout(300)
+            await shot(pg, 'debrief2_nails')
     Ls = await J(pg, LINES)
     ok('d2:medallion_into_box_slot2', d and await J(pg, "!!(c2S().e.nsShrine&&c2S().e.nsShrine.sento)") and 'Two slots full' in Ls, Ls[-700:])
     ok('d2:next_jin_game_center', 'Jin' in Ls, await J(pg, "(window.__evs||[]).filter(function(x){return /shrine|debrief/.test(x)})"))
     for i in range(30):
-        if 'went purple, same as Masa' in await J(pg, LINES): break
+        if 'Teal this time' in await J(pg, LINES): break
         await J(pg, "c2Go('town',[2560,3300,0])") if i == 2 else None; await drain(pg, 2); await pg.wait_for_timeout(250)
-    ok('d2:aoi_aside_purple', 'went purple, same as Masa' in await J(pg, LINES))
+    ok('d2:aoi_aside_purple', 'Teal this time' in await J(pg, LINES))
 async def main():
     cases = os.environ.get('CASES', 'rooms,steam,heat,tab,pincer,spots,lore,held,walk').split(',')
     async with async_playwright() as p:

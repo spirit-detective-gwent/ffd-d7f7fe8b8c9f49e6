@@ -74129,7 +74129,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     '.gbrag{position:absolute;width:46px;height:30px;margin:0 0 0 -4px;pointer-events:none;z-index:2800;background:#d8262a;clip-path:polygon(0 0,100% 10%,85% 55%,100% 100%,10% 85%);transform-origin:0 0;animation:gbRag 1.4s ease-in-out 6 alternate}',
     '@keyframes gbRag{0%{transform:skewY(0)}100%{transform:skewY(8deg)}}',
     '.gbshut{position:absolute;width:58px;height:46px;margin:-46px 0 0 -29px;pointer-events:none;z-index:2;border:2px solid #2a2622;border-radius:3px;background:repeating-linear-gradient(#8d9096 0 5px,#6f7277 5px 7px);box-shadow:0 3px 0 rgba(0,0,0,.35)}.gbshut i{position:absolute;left:21px;top:8px;width:14px;height:26px;background:#f4ecd6;border:1px solid #8a2a1a;box-shadow:inset 0 0 0 2px #fff,inset 0 9px 0 -5px #c8281e}',
-    '.c2seal.gbmed{background:none;animation:none}.c2seal.gbmed b{display:none}.c2seal.gbmed canvas{position:absolute;left:0;top:0;width:44px;height:44px}.c2seal.gbmed.broke{animation:gbTake .9s ease-out forwards}.c2seal.gbmed.broke::after{display:none}@keyframes gbTake{0%{transform:none;opacity:1}100%{transform:translateY(-26px) scale(.7);opacity:0}}#wimap.gbwhite{filter:brightness(1.18) saturate(.7);transition:filter 1.2s}',
+    '.c2seal.gbmed{background:none;animation:none}.c2seal.gbmed b{display:none}.c2seal.gbmed canvas{position:absolute;left:-10px;top:-10px;width:64px;height:64px}.c2seal.gbmed.broke{animation:gbTake .9s ease-out forwards}.c2seal.gbmed.broke::after{display:none}@keyframes gbTake{0%{transform:none;opacity:1}100%{transform:translateY(-26px) scale(.7);opacity:0}}#wimap.gbwhite{filter:brightness(1.18) saturate(.7);transition:filter 1.2s}',
     '@media (prefers-reduced-motion:reduce){#gbSurge.on{animation:none}.gbrag{animation:none}}'].join(''); document.head.appendChild(s); }
   function hud(id, cls) { var e = document.getElementById(id); if (!e) { css(); e = document.createElement('div'); e.id = id; var host = document.getElementById('wui') || document.body; host.appendChild(e); } if (cls != null) e.className = cls; return e; }
   function heatDraw() { var e = hud('gbHeat'), h = st().heat, show = inBath() && !W.dgFight; e.className = show ? ('on' + (h >= 3 ? ' s3' : '')) : ''; if (!show) return; var k = 'h' + h; if (e._k === k) return; e._k = k;
@@ -74311,9 +74311,9 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   GB.benchN = function () { return BEN ? BEN.length : 0; };
 
   /* ---------------- 10. Gōda's streets: a lost regular's shop stays shuttered for good (an ofuda on the shutter) ---------------- */
-  var SHUT = { ueda: [1532, 2524], saito: [1990, 2444], naka: [1532, 2300] }, SH = [];
-  function shutters() { if (SH.length && !SH[0].isConnected) SH = []; if (SH.length || room() !== 'town' || !nailsRun()) return; var h = host(); if (!h) return; var t = st().tab;
-    REG.forEach(function (R) { if (t[R.k] !== 'lost' || !SHUT[R.k]) return; var d = document.createElement('div'); d.className = 'gbshut'; d.dataset.k = R.k; d.style.left = SHUT[R.k][0] + 'px'; d.style.top = SHUT[R.k][1] + 'px'; d.style.zIndex = String(SHUT[R.k][1]); d.innerHTML = '<i></i>'; h.appendChild(d); SH.push(d); });
+  var SHUT = { ueda: [1532, 2524], saito: [2062, 2604], naka: [1532, 2300] }, SH = [];
+  function shutters() { if (SH.length && !SH[0].isConnected) SH = []; if (SH.length || room() !== 'town' || !nailsRun()) return; var h = (W.ryo && W.ryo.el && W.ryo.el.parentNode) || host(); /* the sprite layer: same px space as Ryo */ if (!h) return; var t = st().tab;
+    REG.forEach(function (R) { if (t[R.k] !== 'lost' || !SHUT[R.k]) return; var d = document.createElement('div'); d.className = 'gbshut'; d.dataset.k = R.k; d.style.left = SHUT[R.k][0] + 'px'; d.style.top = SHUT[R.k][1] + 'px'; d.style.zIndex = String(SHUT[R.k][1]); d.style.width = '58px'; d.style.height = '46px'; d.style.right = 'auto'; d.style.bottom = 'auto'; d.style.left = '0px'; d.style.top = '0px'; d.style.margin = '0'; d.style.background = 'repeating-linear-gradient(#8d9096 0 5px,#6f7277 5px 7px)'; d.style.border = '2px solid #2a2622'; d.style.boxShadow = '0 3px 0 rgba(0,0,0,.35)'; d.style.opacity = '1'; d.style.filter = 'none'; d.style.position = 'absolute'; d.style.display = 'block'; d.style.backgroundSize = 'auto'; d.style.setProperty('transform', 'translate3d(' + (SHUT[R.k][0] - 29) + 'px,' + (SHUT[R.k][1] - 46) + 'px,0)', 'important'); /* same px space and method as Ryo's sprite */ /* a town #wimap div rule stretched it to 0 px tall */ d.innerHTML = '<i></i>'; h.appendChild(d); SH.push(d); });
     if (SH.length) evb('shutters:' + SH.length); }
   function shutOff() { SH.forEach(function (d) { if (d.parentNode) d.remove(); }); SH = []; }
   GB.shutN = function () { return SH.filter(function (d) { return d.isConnected; }).length; };
@@ -74378,24 +74378,30 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
    * ten carved marks with one cut backwards, a faint glow at the edge tinted for Gōda (teal, not purple). Same 44px ring / 28px body as the .c2seal. */
   var GODA_RGB = [90, 200, 210], MED_D = 14;
   function paintMedal(g, cx, cy, sc, rgb, back) { var r = MED_D / 2 * sc, lw = function (v) { return Math.max(0.5, v * sc); }, i;
-    var gl = g.createRadialGradient(cx, cy, r, cx, cy, r * 1.8); gl.addColorStop(0, 'rgba(' + rgb + ',.2)'); gl.addColorStop(1, 'rgba(' + rgb + ',0)'); g.fillStyle = gl; g.fillRect(cx - r * 2, cy - r * 2, r * 4, r * 4);
-    var bd = g.createRadialGradient(cx, cy, 0, cx, cy, r); bd.addColorStop(0, '#2a1611'); bd.addColorStop(0.5, '#150d0c'); bd.addColorStop(1, '#070506');
+    /* a soft teal glow you can actually see: wide, smooth, brightest just outside the edge */
+    var gl = g.createRadialGradient(cx, cy, r * 0.9, cx, cy, r * 2.15); gl.addColorStop(0, 'rgba(' + rgb + ',.62)'); gl.addColorStop(0.35, 'rgba(' + rgb + ',.28)'); gl.addColorStop(1, 'rgba(' + rgb + ',0)');
+    g.fillStyle = gl; g.beginPath(); g.arc(cx, cy, r * 2.15, 0, Math.PI * 2); g.fill();
+    /* the body: a smooth black disc, a little warm at the heart like a coal; no rim teeth */
+    var bd = g.createRadialGradient(cx - r * 0.2, cy - r * 0.25, 0, cx, cy, r); bd.addColorStop(0, '#2e1812'); bd.addColorStop(0.55, '#160d0c'); bd.addColorStop(1, '#060405');
     g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = bd; g.fill();
-    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.strokeStyle = 'rgba(' + rgb + ',.3)'; g.lineWidth = lw(0.5); g.stroke();
-    g.strokeStyle = 'rgba(176,102,52,.42)'; g.lineWidth = lw(0.45); g.beginPath(); g.arc(cx, cy, r * 0.86, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(cx, cy, r * 0.5, 0, Math.PI * 2); g.stroke();
-    g.strokeStyle = 'rgba(190,112,58,.6)'; g.lineWidth = lw(0.55); g.lineCap = 'round';
-    for (i = 0; i < 10; i++) { var an = i / 10 * Math.PI * 2 - Math.PI / 2, flip = (i === back) ? -1 : 1; g.save(); g.translate(cx + Math.cos(an) * r * 0.68, cy + Math.sin(an) * r * 0.68); g.rotate(an + Math.PI / 2); g.scale(flip, 1);
-      var u = r * 0.15; g.beginPath(); g.moveTo(0, -u); g.lineTo(0, u); g.moveTo(0, -u); g.lineTo(u * 0.7, -u * 0.3); g.stroke(); g.restore(); }
-    g.beginPath(); g.arc(cx, cy, r * 0.09, 0, Math.PI * 2); g.fillStyle = 'rgba(214,120,60,.5)'; g.fill(); }
+    g.beginPath(); g.arc(cx, cy, r - lw(0.3), 0, Math.PI * 2); g.strokeStyle = 'rgba(' + rgb + ',.55)'; g.lineWidth = lw(0.6); g.stroke();
+    /* carved into the face: two rings and ten marks between them (dark cut + warm lit lip), one cut backwards */
+    var cut = function (draw) { g.strokeStyle = 'rgba(0,0,0,.75)'; g.lineWidth = lw(0.7); draw(0.35); g.strokeStyle = 'rgba(178,104,54,.55)'; g.lineWidth = lw(0.4); draw(0); };
+    cut(function (o) { g.beginPath(); g.arc(cx, cy + o, r * 0.74, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(cx, cy + o, r * 0.36, 0, Math.PI * 2); g.stroke(); });
+    g.lineCap = 'round';
+    for (i = 0; i < 10; i++) { (function (i) { var an = i / 10 * Math.PI * 2 - Math.PI / 2, flip = (i === back) ? -1 : 1, u = r * 0.085;
+      cut(function (o) { g.save(); g.translate(cx + Math.cos(an) * r * 0.55, cy + Math.sin(an) * r * 0.55 + o); g.rotate(an + Math.PI / 2); g.scale(flip, 1);
+        g.beginPath(); g.moveTo(0, -u); g.lineTo(0, u); g.moveTo(0, -u); g.lineTo(u * 0.8, -u * 0.25); g.stroke(); g.restore(); }); })(i); }
+    g.beginPath(); g.arc(cx, cy, r * 0.1, 0, Math.PI * 2); g.fillStyle = 'rgba(214,120,60,.45)'; g.fill(); }
   GB.paintMedal = paintMedal; GB.GODA_RGB = GODA_RGB;
   function medalDress() { var se = W.c2n && W.c2n.seal; if (!se || se.gbMed || room() !== 'sento' || !nailsRun()) return; se.gbMed = 1; se.classList.add('gbmed');
-    var cv = document.createElement('canvas'); cv.width = 88; cv.height = 88; cv.className = 'gbmedc'; paintMedal(cv.getContext('2d'), 44, 44, 4, GODA_RGB.join(','), 3); se.appendChild(cv); evb('medal:dressed'); }
+    var cv = document.createElement('canvas'); cv.width = 128; cv.height = 128; cv.className = 'gbmedc'; paintMedal(cv.getContext('2d'), 64, 64, 4, GODA_RGB.join(','), 3); se.appendChild(cv); evb('medal:dressed'); }
   /* the takeover: the medallion comes off, lantern amber goes white, Flip's Punks walk in on the red rag; Kaneda took his coat and went */
   if (root.FFF_UI && typeof FFF_UI.ev === 'function') { var uev = FFF_UI.ev; FFF_UI.ev = function (k) { var r = uev.apply(this, arguments);
       try { if (/^world:c2:seal:sento:/.test(String(k))) { if (nailsRun() && !st().took) { st().took = 1; sv(); later(600, function () { whenFree(takeover); }); } } } catch (e) {}
       return r; }; }
   function takeover() { evb('takeover'); var w = document.getElementById('wimap'); if (w) { w.classList.add('gbwhite'); later(2600, function () { w.classList.remove('gbwhite'); }); }
-    talk([['', '<p class="dim">Ryo pries the medallion off the boiler door. It\u2019s small, black, warm in his hand like a coal. A thin teal breath leaves its edge and goes out.</p>'],
+    talk([['', '<p class="dim">Ryo pries the medallion off the boiler door. It\u2019s small, black, warm in his hand like a coal, with a soft teal glow at its edge.</p>'],
       ['', '<p class="dim">Upstairs the lanterns flicker from amber to white. Feet in the genkan: Flip\u2019s Punks, answering the red rag on the drying line.</p>'],
       ['n13flip', 'Bath\u2019s ours. Hustlers stay where they stand. Faces to the wall.'], ['aoi', 'Kaneda?'],
       ['n13flip', 'Gone. Took his coat off the hook upstairs and walked out the front. Didn\u2019t say a word.'], ['ryo', 'He\u2019ll turn up at another door.'],
@@ -74405,7 +74411,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ================= slice 4: debrief 2 with Nails (built against night-shift ns.js d11b91d; wired at merge on nm-arc-int) =================
    * Gōda's medallion goes into slot 2 of the palm-sized black box (ns.js SLOTS index 1 = 'sento', E().nsShrine.sento = 1), next target Jin / Game Center
    * (NS.NEXT_TARGET = 'game'). Everything touching FFF_NS is guarded so this branch runs without night-shift. */
-  var D2 = [['', '<p class="dim">Nails holds out his hand. Ryo puts G\u014dda\u2019s medallion in it. The teal at its edge goes out, and for a moment the black turns purple.</p>'],
+  var D2 = [['', '<p class="dim">Nails holds out his hand. Ryo puts G\u014dda\u2019s medallion in it. The soft teal glow sits on his palm.</p>'],
     ['mb2_arcade', 'The big man\u2019s water. Clean work.'], ['aoi', 'He went down on the tiles. His Hustlers are still in there, faces to the wall.'],
     ['mb2_arcade', 'Leave them. A bath pays better with the boiler lit.'],
     ['', '<p class="dim">He carries it through the curtain into the back room. The palm-sized black box clicks shut. A key turns. Then another.</p>'],
@@ -74413,7 +74419,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var D2R = { fierce: [['ryo', 'Next one comes faster.'], ['mb2_arcade', 'Good. Don\u2019t get loud about it.']],
     strategic: [['ryo', 'G\u014dda had a man in a hat writing him letters. Somebody else is counting too.'], ['mb2_arcade', 'Let them count. I hold the box.']],
     balanced: [['ryo', 'The old folks from the bath got home. Keep the Punks off their shops.'], ['mb2_arcade', 'Open shops pay. Nobody touches them.']] };
-  var A2 = [['ryo', '{quiet}Did you see his hand when he took it?{/quiet}'], ['aoi', 'G\u014dda\u2019s glowed teal on the boiler door. In his hand it went purple, same as Masa\u2019s.'], ['ryo', 'Teal next to purple in one box. And the purple is him.'],
+  var A2 = [['ryo', '{quiet}Did you see his hand when he took it?{/quiet}'], ['aoi', 'Teal this time. Masa\u2019s was purple.'], ['ryo', 'Two down.'],
     ['ryo', 'He\u2019s counting slots, not streets.'], ['aoi', 'Then we count with him. Smile. Walk.']];
   function d2Wire() { var TK = root.FFF_TKQ; if (!TK || !TK.NB || GB.d2Wired) return !!GB.d2Wired; var NB = TK.NB, NS = root.FFF_NS;
     try { NB.d2 = D2.slice(); NB.d2R = D2R; NB.a2 = A2.slice(); var nx = NS && NS.NEXT && NS.NEXT.game; if (nx && nx.E) NB.d2E = nx.E.slice(); GB.d2Wired = 1; evb('debrief2:wired' + (NS ? ':ns' : '')); return true; } catch (e) { evb('err:d2:' + (e && e.message)); return false; } }
