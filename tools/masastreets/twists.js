@@ -73,3 +73,39 @@
     };
   };
   function inR2(r, x, y, m) { return x >= r[0] - m && x <= r[2] + m && y >= r[1] - m && y <= r[3] + m; }
+  /* one-shot synth tones on the game's own audio context + sfx volume (horn, beeper) */
+  function msTone(spec) { try { var A = AU.st; if (!A || !A.ctx || A.sfxOn === false) return; var c = A.ctx, t = c.currentTime, v0 = A.sfxVol == null ? 1 : A.sfxVol;
+    spec.forEach(function (n) { var o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter(), s = t + (n.at || 0); o.type = n.type || 'sawtooth'; o.frequency.setValueAtTime(n.f, s); lp.type = 'lowpass'; lp.frequency.value = n.lp || 700;
+      g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, (n.v || 0.08) * v0), s + 0.08); g.gain.setValueAtTime(Math.max(0.0002, (n.v || 0.08) * v0), s + n.d - 0.15); g.gain.exponentialRampToValueAtTime(0.0001, s + n.d);
+      o.connect(lp); lp.connect(g); g.connect(A.master || c.destination); o.start(s); o.stop(s + n.d + 0.05); }); } catch (e) {} }
+  /* SOUTH QUAY: Fog Tide. One analytic clock (paused when something owns the screen): clear -> thicken -> fog -> thin. Sight range and hearing
+     radius follow the fog (rngK + CFG hear radii from their base), cones resize only while easing (<= 10 Hz). Foghorn 1.5 s before it thickens. */
+  TW.fog = function (D, ns) {
+    var T = D.twist, tc = T.start, H0 = null, VEIL = null, k0 = '', lastC = 0, horned = -1, fq = 0;
+    function A() { return ns.api; }
+    function amt(t) { var c = t % T.cycle; if (c < T.thick) return 0; if (c < T.thick + T.easeIn) return (c - T.thick) / T.easeIn; if (c < T.thin) return 1; return Math.max(0, 1 - (c - T.thin) / T.easeOut); }
+    function stepK(t) { var c = t % T.cycle; return c < T.thick ? 'clear' : c < T.thick + T.easeIn ? 'ease' : c < T.thin ? 'fog' : 'ease'; }
+    function lerp(a, b, u) { return a + (b - a) * u; }
+    function apply(u, force) { var a = A(); if (!a) return; var L = T.levels; ns.rngK = lerp(L.clear.sight, L.fog.sight, u); var hk = lerp(L.clear.hear, L.fog.hear, u);
+      if (H0) { a.CFG.hearR = H0.hearR * hk; a.CFG.closeR = H0.closeR * hk; a.CFG.walkR = H0.walkR * hk; }
+      var now = performance.now(); if (force || now - lastC > 100) { lastC = now; a.live().forEach(function (f) { try { a.coneSize(f); a.coneDraw(f); } catch (e) {} }); }
+      if (VEIL) VEIL.style.opacity = (L.fog.veil * u).toFixed(3); }
+    function chipF(k) { chip('<b>FOG</b><i class="' + (k === 'clear' ? 'hot' : '') + '">\u25cf</i><i class="' + (k === 'ease' ? 'hot' : '') + '">\u25cf</i><i class="' + (k === 'fog' ? 'hot' : '') + '">\u25cf</i>'); }
+    function horn() { var a = A(); a.evw('ms:quay:horn'); msTone([{ f: 98, d: 1.1, v: 0.09, lp: 520 }, { f: 73, d: 1.3, v: 0.09, lp: 480, at: 1.15 }]);
+      try { var hl = el('mshorn'); hl.style.left = T.horn.light[0] + 'px'; hl.style.top = T.horn.light[1] + 'px'; later(1300, function () { hl.remove(); }); } catch (e) {} }
+    ns.clock = function (t) { if (t != null) { tc = t; k0 = ''; } return tc; };
+    ns.fog = function () { return { k: stepK(tc), u: +amt(tc).toFixed(2), rngK: +(ns.rngK || 1).toFixed(2), hearR: A() ? Math.round(A().CFG.hearR) : 0 }; };
+    return {
+      pop: function () { var a = A(); tc = T.start; k0 = ''; horned = -1; H0 = { hearR: a.CFG.hearR, closeR: a.CFG.closeR, walkR: a.CFG.walkR };
+        VEIL = el('msveil'); VEIL.style.width = D.street.w + 'px'; VEIL.style.height = D.street.h + 'px'; apply(amt(tc), true); chipF(stepK(tc)); },
+      leave: function () { var a = A(); if (a && H0) { a.CFG.hearR = H0.hearR; a.CFG.closeR = H0.closeR; a.CFG.walkR = H0.walkR; } ns.rngK = 1; VEIL = null; chip(''); },
+      tick: function (dt) { var a = A(); if (!a) return; var s = a.ST();
+        if (s.st === 'done' || s.fin) { if (k0 !== 'end') { k0 = 'end'; if (VEIL) { VEIL.style.transition = 'opacity 1.2s'; } apply(0, true); chip(''); a.evw('ms:quay:lift'); } return; }
+        if (a.busy() || W.wsSeen || a.grace() > 0 || a.seq()) return;
+        tc += dt; var u = amt(tc), k = stepK(tc), cyc = Math.floor(tc / T.cycle), c = tc % T.cycle;
+        if (c >= T.thick - T.horn.lead && c < T.thick && horned !== cyc) { horned = cyc; horn(); }
+        if (k !== k0) { k0 = k; chipF(k); a.evw('ms:quay:' + k); apply(u, true); }
+        else if (k === 'ease' || Math.abs(u - fq) > 0.001) apply(u, false);
+        fq = u; }
+    };
+  };

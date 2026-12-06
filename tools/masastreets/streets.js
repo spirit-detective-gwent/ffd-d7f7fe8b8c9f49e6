@@ -57,3 +57,29 @@
     fin: [['n13flip', 'Minato-s\u014d\u2019s red. Two of four.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'night', rain: 30, lights: [[110, 140, '255,200,130', 110, 0.3, 'lantern'], [610, 160, '140,255,190', 100, 0.28, 'flick'], [360, 70, '255,110,200', 120, 0.3, 'lantern']] } };
   MS.STREETS.push(MINATO);
+  var QUAY = { id: 'quay', tk: 'qy', pre: 'msq_', legacy: ['tk_qy_0', 'tk_qy_1', 'tk_qy_2'],
+    street: { key: 'msquay', rid: 'c2_ms_quay', name: 'South Quay', w: 600, h: 1800, dry: 1,
+      gate: { r: [3900, 3655, 4000, 3755], at: [3950, 3705], out: [3950, 3745] }, townNpcAt: [3910, 3705], entry: [300, 1770], alley: [140, 1700], roofX: 150,
+      lamps: [{ x: 250, y: 1760, r: 60 }, { x: 170, y: 1380, r: 60 }, { x: 360, y: 1480, r: 60 }, { x: 220, y: 1180, r: 60 }, { x: 470, y: 1250, r: 60 }, { x: 150, y: 860, r: 60 }, { x: 360, y: 760, r: 60 }, { x: 230, y: 520, r: 60 }, { x: 330, y: 260, r: 60 }],
+      stations: {
+        r1: { x: 262, y: 1650, fa: -2.62, rng: 210, ang: 28, pose: 'idle' }, r2: { x: 150, y: 1566, fa: -0.35, rng: 190, ang: 28, pose: 'idle' }, r3: { x: 262, y: 1500, fa: 0.52, rng: 230, ang: 28, pose: 'smoke' },
+        r4: { x: 436, y: 1000, fa: 1.57, rng: 240, ang: 28, pose: 'pace', pace: [960, 1060], paceY: 1 }, r5: { x: 190, y: 1060, fa: 0, rng: 210, ang: 28, pose: 'look' },
+        r6: { x: 170, y: 440, fa: 1.40, rng: 230, ang: 28, pose: 'chat' }, r7: { x: 240, y: 446, fa: 1.92, rng: 230, ang: 28, pose: 'chat2' },
+        x1: { x: 330, y: 1610, fa: 3.14, rng: 200, ang: 30, pose: 'idle', extra: 1 }, x2: { x: 486, y: 880, fa: 1.57, rng: 200, ang: 30, pose: 'idle', extra: 1 }, x3: { x: 330, y: 300, fa: 1.57, rng: 200, ang: 30, pose: 'idle', extra: 1 } },
+      hides: [R16('crate', 326, 1704), R16('crates', 274, 1736), R16('ice', 296, 1572), R16('steps', 140, 1520), R16('stall', 356, 1450), R16('gap', 440, 1246), R16('cont', 300, 1196), R16('cont2', 484, 1090), R16('cont3', 238, 940), R16('leg', 162, 1040), R16('north', 440, 760), R16('booth', 192, 630), R16('garage', 234, 700), R16('garage2', 230, 560)],
+      peeks: [], keeper: null, /* Erik t1449u: scenery only (the courier booth is dark and empty) */
+      block: [[0, 0, 118, 1800], [0, 0, 600, 150], [590, 0, 600, 1800], [128, 1286, 248, 1476], [318, 1545, 362, 1575], [378, 1545, 422, 1575], [318, 1645, 362, 1675], [282, 1588, 312, 1612], [198, 1704, 258, 1764],
+        [410, 1120, 470, 1230], [500, 1060, 566, 1230], [276, 1080, 336, 1180], [410, 780, 470, 940], [500, 780, 566, 980], [276, 800, 336, 900], [120, 990, 144, 1032], [566, 990, 590, 1032], [250, 470, 560, 720], [126, 600, 172, 650]],
+      opaque: [[128, 1286, 248, 1476], [318, 1545, 362, 1575], [378, 1545, 422, 1575], [318, 1645, 362, 1675], [198, 1704, 258, 1764],
+        [410, 1120, 470, 1230], [500, 1060, 566, 1230], [276, 1080, 336, 1180], [410, 780, 470, 940], [500, 780, 566, 980], [276, 800, 336, 900], [120, 990, 144, 1032], [566, 990, 590, 1032], [250, 470, 560, 720], [126, 600, 172, 650]],
+      open: [[118, 150, 590, 1800]], exit: { id: 'exit', r: [230, 1780, 370, 1800], at: [300, 1790], face: 0 } },
+    groups: [
+      { z: 1, name: 'the dockside crew', stations: ['r1', 'r2', 'r3', 'x1'], n: 3, throwable: { at: [372, 1606], kind: 'bottle' } },
+      { z: 2, name: 'the container yard', stations: ['r4', 'r5', 'x2'], n: 2, throwable: { at: [390, 1210], kind: 'can' } },
+      { z: 3, name: 'the garage street', stations: ['r6', 'r7', 'x3'], n: 2, fewer: 1, throwable: { at: [150, 690], kind: 'tile' } } ],
+    twist: { type: 'fog', cycle: 24, start: 2, thick: 8, easeIn: 3, thin: 20, easeOut: 4,
+      levels: { clear: { sight: 1.25, hear: 0.8, veil: 0 }, fog: { sight: 0.55, hear: 1.5, veil: 0.45 } }, horn: { lead: 1.5, light: [330, 1010] } },
+    intro: function (I) { return [['n13flip', I.total + ' of Masa\u2019s on the quay. ' + I.groups + '.'], ['n13flip', 'Fog rolls in off the water. Clear, they see far. Fog, they hear everything.'], ['n13flip', 'The horn tells you it\u2019s coming. Walk in the fog, run when it\u2019s clear.']]; },
+    fin: [['n13flip', 'Garage street\u2019s ours. Three of four.'], ['c2_punk', 'Red\u2019s up!']],
+    bt: { mood: 'night', rain: 0, lights: [[120, 120, '255,170,90', 120, 0.3, 'flick'], [600, 140, '255,120,200', 100, 0.3, 'lantern']] } };
+  MS.STREETS.push(QUAY);
