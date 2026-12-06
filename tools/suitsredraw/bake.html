@@ -1,0 +1,35 @@
+<!doctype html><body style="margin:0;background:#556"><script>document.write("<script src=suits.js?v="+Date.now()+"><\/script>")</script><script>
+/* every sheet in the exact layout of the c2_suitK* sheets it replaces (see NOTES.md) */
+var F=SUITS, ROWS=['front','left','right','back'], CW=208, CH=272, GY=259, K=0.97;
+function sheet(cols,rows,poseFn,faceFn){var c=F.cellCanvas(cols*CW,rows*CH),g=c.getContext('2d');
+  for(var r=0;r<rows;r++)for(var i=0;i<cols;i++){g.save();g.beginPath();g.rect(i*CW,r*CH,CW,CH);g.clip();
+    F.figure(g,poseFn(i,cols,r),{A:faceFn?faceFn(r):F.FACE[ROWS[r]],cx:i*CW+CW/2,gy:r*CH+GY,k:K});g.restore();}
+  return c;}
+function single(w,h,P,o){var c=F.cellCanvas(w,h),g=c.getContext('2d');F.figure(g,P,o);return c;}
+function rot(src,dir){var c=F.cellCanvas(src.height,src.width),g=c.getContext('2d');
+  if(dir<0){g.translate(0,src.width);g.rotate(-Math.PI/2);}else{g.translate(src.height,0);g.rotate(Math.PI/2);}g.drawImage(src,0,0);return c;}
+function liePose(i){return {leg:{L:{t:0.04,k:0.06,s:0.08},R:{t:-0.04,k:0.1,s:0.06}},arm:{L:{a:0.1,b:0.3,s:0.35},R:{a:-0.05,b:0.4,s:0.3}},lean:0,nod:-0.1,tilt:0.15,mouth:'pain',breath:i*0.8,coat:{dx:0,ph:i}};}
+/* act sheet (4x5): row 0 smoke (front), 1 shove facing left, 2 shove facing right, 3 lean / hat tip (front), 4 spray (back) */
+var ACTF=[F.FACE.front,F.FACE.left,F.FACE.right,F.FACE.front,F.FACE.back];
+function actPose(i,n,r){if(r===0)return F.smokePose(i);if(r===1||r===2)return F.shovePose([0,1,2,1][i]);if(r===3)return F.tipPose([0,1,2,1][i]);return F.sprayPose(i);}
+var JOBS={
+  walk:function(){return sheet(8,4,function(i,n){return F.walkPose(i,n,0);});},
+  run:function(){return sheet(8,4,function(i,n){return F.walkPose(i,n,1);});},
+  idle:function(){return sheet(4,4,function(i){return F.idlePose(i);});},
+  hurt:function(){return sheet(4,4,function(i){return F.hurtPose(i);});},
+  kn:function(){return sheet(4,4,function(i){return F.kneelPose(i);});},
+  act:function(){return sheet(4,5,actPose,function(r){return ACTF[r];});},
+  map:function(){return single(99,256,F.idlePose(0),{A:0,cx:49.5,gy:250,k:0.97});},
+  fig:function(){return single(124,192,F.readyPose(0),{A:0.55,cx:62,gy:186,k:0.84});},
+  fig_hurt:function(){return single(124,192,F.hurtPose(1),{A:0.55,cx:66,gy:186,k:0.84});},
+  fig_down:function(){return rot(single(224,248,liePose(0),{A:1.0,cx:64,gy:236,k:0.84}),-1);},
+  lie:function(){var c=F.cellCanvas(672,128),g=c.getContext('2d');for(var i=0;i<2;i++){g.drawImage(rot(single(128,336,liePose(i),{A:1.0,cx:92,gy:326,k:0.95}),1),i*336,0);}return c;}
+};
+/* battle clips: one row each at the battle figure's scale (124x192 units, feet 187, centre x 62) so clip and standing figure share floor and size */
+var CLIPW=170, CLIPH=192;
+function clipRow(poses){var c=F.cellCanvas(CLIPW*poses.length,CLIPH),g=c.getContext('2d');poses.forEach(function(P,i){g.save();g.beginPath();g.rect(i*CLIPW,0,CLIPW,CLIPH);g.clip();F.figure(g,P,{A:0.55,cx:i*CLIPW+62,gy:186,k:0.84});g.restore();});return c;}
+JOBS.clip_hook=function(){return clipRow([F.readyPose(0),F.hookPose(0),F.hookPose(1),F.hookPose(2),F.hookPose(3)]);};
+JOBS.clip_shell=function(){return clipRow([F.readyPose(0),F.shellPose(0),F.shellPose(1),F.shellPose(2),F.shellPose(3)]);};
+window.bake=function(look,k){F.setLook(look);return JOBS[k]().toDataURL('image/webp',0.92);};
+window.READY=1;
+</script>
