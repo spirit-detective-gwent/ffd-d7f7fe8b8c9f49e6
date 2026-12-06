@@ -1,0 +1,38 @@
+<!doctype html><body style="margin:0;background:#556"><script>document.write("<script src=punks.js?v="+Date.now()+"><\/script>")</script><script>
+/* every sheet in the exact layout of the old c2_punkY* / c2x_act_punkY* sheets it replaces (see NOTES.md) */
+var F=PUNK, ROWS=['front','left','right','back'], CW=208, CH=272, GY=259, K=1.08 /* = Flip's 0.97 x 1.28 / 1.15: same pixels per unit as Flip on the map */, FK=0.85;
+function sheet(cols,rows,poseFn,faceFn){var c=F.cellCanvas(cols*CW,rows*CH),g=c.getContext('2d');
+  for(var r=0;r<rows;r++)for(var i=0;i<cols;i++){g.save();g.beginPath();g.rect(i*CW,r*CH,CW,CH);g.clip();
+    F.figure(g,poseFn(i,cols,r),{A:faceFn?faceFn(r):F.FACE[ROWS[r]],cx:i*CW+CW/2,gy:r*CH+GY,k:K});g.restore();}
+  return c;}
+function single(w,h,P,o){var c=F.cellCanvas(w,h),g=c.getContext('2d');F.figure(g,P,o);return c;}
+function rot(src,dir){var c=F.cellCanvas(src.height,src.width),g=c.getContext('2d');
+  if(dir<0){g.translate(0,src.width);g.rotate(-Math.PI/2);}else{g.translate(src.height,0);g.rotate(Math.PI/2);}g.drawImage(src,0,0);return c;}
+function liePose(i){return {leg:{L:{t:0.04,k:0.06,s:0.08},R:{t:-0.04,k:0.1,s:0.06}},arm:{L:{a:0.1,b:0.3,s:0.35},R:{a:-0.05,b:0.4,s:0.3}},lean:0,nod:-0.1,tilt:0.15,mouth:'pain',breath:i*0.8,coat:{dz:0,dx:0,fl:6,ph:i}};}
+var ACTF=[0,-Math.PI/2,Math.PI/2,0,Math.PI];
+var JOBS={
+  walk:function(){return sheet(8,4,function(i,n){return F.walkPose(i,n,0);});},
+  run:function(){return sheet(8,4,function(i,n){return F.walkPose(i,n,1);});},
+  idle:function(){return sheet(4,4,function(i){return F.idlePose(i);});},
+  hurt:function(){return sheet(4,4,function(i){return F.hurtPose(i);});},
+  kn:function(){return sheet(4,4,function(i){return F.kneelPose(i);});},
+  map:function(){return single(99,256,F.idlePose(0),{A:0,cx:49.5,gy:250,k:0.86});},
+  fig:function(){return single(124,192,F.readyPose(0),{A:0.55,cx:62,gy:185,k:FK});},
+  fig_hurt:function(){return single(124,192,F.hurtPose(1),{A:0.55,cx:66,gy:185,k:FK});},
+  fig_down:function(){return rot(single(224,248,liePose(0),{A:1.0,cx:64,gy:236,k:FK}),-1);},
+  lie:function(){var c=F.cellCanvas(672,128),g=c.getContext('2d');for(var i=0;i<2;i++){g.drawImage(rot(single(128,336,liePose(i),{A:1.0,cx:92,gy:326,k:1.02}),1),i*336,0);}return c;},
+  act:function(){return sheet(4,5,function(i,n,r){return r===0?F.smokePose(i):r===1||r===2?F.shovePose([0,1,2,1][i]):r===3?F.leanPose([0,1,2,1][i]):F.sprayPose(i);},function(r){return ACTF[r];});}
+};
+window.bake=function(v,k){F.use(v);return JOBS[k]().toDataURL('image/webp',0.92);};
+var CLIPW=170, CLIPH=192;
+function clipRow(poses){var c=F.cellCanvas(CLIPW*poses.length,CLIPH),g=c.getContext('2d');poses.forEach(function(P,i){g.save();g.beginPath();g.rect(i*CLIPW,0,CLIPW,CLIPH);g.clip();F.figure(g,P,{A:0.55,cx:i*CLIPW+62,gy:185,k:FK});g.restore();});return c;}
+function bare(P){P.prop=null;return P;}
+window.CLIPJOBS={
+  clip_blade:function(){return clipRow([F.readyPose(0),F.bladePose(0),F.bladePose(1),F.bladePose(2),F.bladePose(3)]);},
+  clip_punch:function(){return clipRow([F.readyPose(0),bare(F.bladePose(0)),bare(F.bladePose(1)),bare(F.bladePose(2)),F.readyPose(1)]);},
+  clip_snap:function(){return clipRow([F.snapPose(0),F.snapPose(1),F.snapPose(2),F.snapPose(3),F.readyPose(1)]);},
+  clip_slouch:function(){return clipRow([F.readyPose(0),F.slouchPose(0),F.slouchPose(1),F.slouchPose(2)]);}
+};
+window.bakeClip=function(v,k){F.use(v);return CLIPJOBS[k]().toDataURL('image/webp',0.92);};
+window.READY=1;
+</script>
