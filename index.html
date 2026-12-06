@@ -73482,6 +73482,15 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     [400, 274, 486, 302], [505, 748, 560, 782], [536, 634, 578, 690], [500, 840, 588, 872], [556, 718, 580, 754],
     [158, 974, 216, 1014]
   ];
+  /* v6.5.79 (Erik t1528u): water / walls are never stood on. walkable(x,y) = inside the room's open area and clear of every block (feet margin);
+     landPt snaps any point to the nearest walkable spot (cast walk-ins, Aoi/Ryo returns, harness drops). Shared by Wagashi, Masa and Goda street copies. */
+  function walkable(x, y, m) { m = m == null ? 8 : m; var OP = (DEF && DEF.street.open) || [[0, 205, 600, 1820]];
+    if (!OP.some(function (r) { return x >= r[0] + m && x <= r[2] - m && y >= r[1] + m && y <= r[3] - m; })) return false;
+    return !BLOCK.some(function (r) { return x > r[0] - m && x < r[2] + m && y > r[1] - m && y < r[3] + m; }); }
+  function landPt(x, y, m) { if (walkable(x, y, m)) return [x, y]; for (var d = 8; d <= 400; d += 8) { var best = null, bd = 1e9;
+      for (var a = 0; a < 32; a++) { var q = a / 32 * 6.2832, px = Math.round(x + Math.cos(q) * d), py = Math.round(y + Math.sin(q) * d); if (walkable(px, py, m)) { var e = Math.abs(px - x) * 1.2 + Math.abs(py - y); if (e < bd) { bd = e; best = [px, py]; } } }
+      if (best) return best; } return [x, y]; }
+  WS.walkable = walkable; WS.landPt = landPt;
   function roomDef() {
     C2R[KEY] = RID;
     INT[RID] = { id: RID, n: STREET.name, w: RW, h: RH, src: 'world/' + (DEF ? KEY : 'ws_row') + '.paint', /* MS_HOOK */ tiles: 1, cell: 15, dg: 'c2', c2: KEY, deep: 1, mus: 'c2night', ws: 1,
@@ -73555,7 +73564,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var K0 = null;
   function partyScale(on) { [W.ryo, W.aoi].forEach(function (s, i) { if (!s || !s.el) return; if (on) { if (!K0) K0 = {}; if (K0[i] == null) K0[i] = s.k || 1; resize(s, CFG.chK); } else if (K0 && K0[i] != null) { resize(s, K0[i]); } }); if (!on) K0 = null; }
   /* ---------------- the men ---------------- */
-  var MEN = WS.MEN = [], BIKE = null, HUD = null, WH = null, STEAM = null, KEEP = null, LB = null;
+  var ALLF = [], MEN = WS.MEN = [], BIKE = null, HUD = null, WH = null, STEAM = null, KEEP = null, LB = null;
   function sheetOk(k) { return !!(typeof IMG !== 'undefined' && IMG[k]); }
   function bw(s, fa) { try { return bwDir(s, fa); } catch (e) { return 0; } }
   function rowF(fa) { try { return rowOf(fa); } catch (e) { return 0; } }
@@ -73572,14 +73581,14 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     var f = { key: p.k, id: id, s: s, hx: p.x, hy: p.y, tx: null, ty: null, wait: 0, st: 'post', stun: 0, fa: p.fa, crew: 'ws_z' + p.z, ws: p, p: p, lv: null, t: Math.random() * 6 };
     var c = document.createElement('div'); c.className = 'wscone'; c.innerHTML = '<i class="e"></i><i class="k"></i>'; layer.appendChild(c); f.cone = c; W.ints.push({ el: c });
     var rg = document.createElement('div'); rg.className = 'wsring'; layer.appendChild(rg); f.ring = rg; W.ints.push({ el: rg });
-    f.R0 = -1; coneSize(f); W.dgF.push(f); MEN.push(f); pose(f); return f;
+    f.R0 = -1; coneSize(f); W.dgF.push(f); MEN.push(f); ALLF.push(f); pose(f); return f;
   }
   function rngOf(f) { return f.p.rng * (WS.rngK || 1); } /* MS_HOOK: rngK (fog) */
   function eyeY(f) { return f.s.y - 8; } /* the cone's origin: the man's feet line (top-down read), same at the town scale */
   function coneSize(f) { var R = rngOf(f), A = f.p.ang; if (f.R0 === R) return; f.R0 = R; var c = f.cone; c.style.width = c.style.height = (2 * R) + 'px'; c.style.setProperty('--a', A + 'deg');
     var hr = CFG.hearR; f.ring.style.width = f.ring.style.height = (2 * hr) + 'px'; }
   function coneDraw(f) { var c = f.cone, R = f.R0, x = f.s.x, y = eyeY(f), tf = 'translate3d(' + (x - R).toFixed(1) + 'px,' + (y - R).toFixed(1) + 'px,0) rotate(' + (f.fa * 57.2958).toFixed(1) + 'deg)';
-    if (c._tf !== tf) { c._tf = tf; c.style.transform = tf; } var cl = 'wscone' + (f.wsX ? ' x' : f.wsQ > 0 || f.hrLock > 0 ? ' q' : '') + (f.off ? ' off' : ''); if (c.className !== cl) c.className = cl;
+    if (c._tf !== tf) { c._tf = tf; c.style.transform = tf; } var cl = 'wscone' + (f.wsX ? ' x' : f.wsQ > 0 || f.hrLock > 0 ? ' q' : '') + (f.off || (f.s.el && f.s.el.style.visibility === 'hidden') ? ' off' : ''); if (c.className !== cl) c.className = cl;
     var hr = CFG.hearR, rt = 'translate3d(' + (f.s.x - hr).toFixed(0) + 'px,' + (eyeY(f) - hr).toFixed(0) + 'px,0)'; if (f.ring._tf !== rt) { f.ring._tf = rt; f.ring.style.transform = rt; } }
   function bikeSvg(rider, col) { col = col || ['#b8323a', '#e07a2c', '#a8521c'];
     var o = '#17141a', W2 = 'stroke="' + o + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
@@ -73801,7 +73810,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ---------------- after each fight ---------------- */
   /* the Alley Cat turnaround leaves Ryo standing in front of the man; back on the street he is returned to the spot he struck from (hidden behind the post) so a mate's cone doesn't catch him the instant the fight ends */
   var PRE = null;
-  function backToPre() { var p = PRE; PRE = null; if (!p || !W.ryo || !LASTQ || alive(LASTQ)) return; if (Math.hypot(W.ryo.x - p[0], W.ryo.y - p[1]) < 4) return; W.path = []; W.arrive = null; W.ryo.v = 0; W.ryo.moving = false; W.ryo.x = p[0]; W.ryo.y = p[1]; place(W.ryo, 0); if (W.aoi) { W.aoi.x = p[0]; W.aoi.y = p[1] + 26; place(W.aoi, 0); } try { camera(true); } catch (e) {} evw('ret:pre'); }
+  function backToPre() { var p = PRE; PRE = null; if (!p || !W.ryo || !LASTQ || alive(LASTQ)) return; if (Math.hypot(W.ryo.x - p[0], W.ryo.y - p[1]) < 4) return; W.path = []; W.arrive = null; W.ryo.v = 0; W.ryo.moving = false; W.ryo.x = p[0]; W.ryo.y = p[1]; place(W.ryo, 0); if (W.aoi) { var La = landPt(p[0], p[1] + 26); W.aoi.x = La[0]; W.aoi.y = La[1]; place(W.aoi, 0); } try { camera(true); } catch (e) {} evw('ret:pre'); }
   function afterFight() { if (!inRoom()) return; W.tagSig = ''; GRACE = CFG.grace; backToPre(); hud();
     live().forEach(function (o) { o.hrLock = 0; o.wsQ = 0; o.wsX = 0; o.lure = null; o.whT = 0; o.st = 'post'; if (Math.hypot(o.s.x - o.p.x, o.s.y - o.p.y) > 4 && o.p.pose !== 'pace') { o.s.x = o.p.x; o.s.y = o.p.y; place(o.s, 0); } coneDraw(o); });
     MEN.slice().forEach(function (o) { if (!alive(o)) { try { o.cone.remove(); o.ring.remove(); } catch (e) {} MEN.splice(MEN.indexOf(o), 1); } });
@@ -73864,11 +73873,15 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     SEQ = 1; lockIn(true); W.tagSig = ''; musDuck(0); rain(false); hud(); hitFreeze();
     later(Math.round(CFG.freeze * 1000) + 350, function () { var r = W.ryo, y0 = Math.min(RH - 60, r.y + 210), cast = [];
       var Rs = scr(r.x, r.y), xL = r.x - Rs[0] - 44; /* the world x just off the screen's left edge */
-      try { cast = [npc(A.introChar, xL, r.y + 60, 0)].concat((A.endCrew || []).slice(0, 2).map(function (id, i) { return npc(id, xL - 40 - i * 36, r.y + 72 + i * 4, 0); })); } catch (e) { cast = []; }
+      var L0 = landPt(r.x, r.y); if (L0[0] !== r.x || L0[1] !== r.y) { r.x = L0[0]; r.y = L0[1]; place(r, 0); evw('land:ryo'); } /* v6.5.79: Ryo never stands in the water */
+      var TG = [[-50, 60], [-96, 72], [50, 60]].map(function (o) { return landPt(r.x + o[0], r.y + o[1], 26); }), yB = r.y - Rs[1] + (innerHeight || 844) + 60;
+      var ST0 = TG.map(function (t, i) { var a = [xL - (i ? 40 + (i - 1) * 36 : 0), t[1]]; if (walkable(a[0], a[1]) && walkable((a[0] + t[0]) / 2, t[1])) return a; /* from off the left edge only over land */
+        var b = [t[0] + (i - 1) * 6, Math.min(RH - 12, yB + i * 30)]; return walkable(b[0], b[1]) ? b : landPt(b[0], b[1]); }); /* else walk up from below the screen */
+      try { cast = [npc(A.introChar, ST0[0][0], ST0[0][1], 0)].concat((A.endCrew || []).slice(0, 2).map(function (id, i) { return npc(id, ST0[i + 1][0], ST0[i + 1][1], 0); })); } catch (e) { cast = []; }
       var n = 0, go = function () { if (++n < cast.length) return; cast.forEach(function (q) { try { waddle(q, 0, -Math.PI / 2); } catch (e2) {} });
         try { comment(A.fin.concat(s.seen ? A.finSeen : A.finClean)); } catch (e3) {} later(500, function () { hangWave(cast); }); };
-      if (!cast.length) { n = -1; go(); return; }
-      evw('cast:in'); cast.forEach(function (q, i) { var tx = r.x + [-50, -96, 50][i], ty = r.y + 60 + (i ? 12 : 0), dd = Math.hypot(tx - q.x, ty - q.y); (W.c2a = W.c2a || []).push({ s: q, tx: tx, ty: ty, sp: Math.max(120, dd / 1.2), fa: -Math.PI / 2, done: go }); }); }); } /* walk in from off-screen left over ~1.2 s with walk frames (Erik) */
+      WS.lastCast = cast; if (!cast.length) { n = -1; go(); return; }
+      evw('cast:in'); cast.forEach(function (q, i) { var tx = TG[i][0], ty = TG[i][1], dd = Math.hypot(tx - q.x, ty - q.y); (W.c2a = W.c2a || []).push({ s: q, tx: tx, ty: ty, sp: Math.max(120, dd / 1.2), fa: -Math.PI / 2, done: go }); }); }); } /* walk in from off-screen left over ~1.2 s with walk frames (Erik) */
   WS.finale = finale;
   var WAVE = null, WSTEP = 110; /* lanterns / cloths flip one at a time toward the camera, 110 ms apart (Erik) */
   function hangWave(cast) { var rt = route(), A = rt.attacker, T = A.banner, m = document.getElementById('wimap') || document.getElementById('world'), r = W.ryo;
@@ -73997,8 +74010,15 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (!busy() && W.ryo) { if (!CARRY) { var P = PICK.filter(function (q) { return Math.hypot(q.at[0] - W.ryo.x, q.at[1] - W.ryo.y) < 18; })[0]; if (P) pickUp(P); }
       var f = acTarget(); if (f && dRyo(f) < CFG.acAuto && GRACE <= 0) strike(f); }
     MEN.slice().forEach(function (o) { if (!alive(o)) return; try { tickMan(o, dt); } catch (e) { evw('err:man:' + (e && e.message)); } });
+    coneSweep();
     if (!frame._h || performance.now() - frame._h > 300) { frame._h = performance.now(); hud(); } }
   WS.frame = frame;
+  /* v6.5.79 (Erik t1528u): a cone never outlives its man. A man whose sprite left the page (taken down, ridden off, cleared by a scene) loses his cone and ring;
+     one still on the page but out of play (not live, or his sprite hidden for the down frame) has them hidden until he is back. Runs inside frame(), <= 10 men. */
+  function coneSweep() { for (var i = ALLF.length - 1; i >= 0; i--) { var f = ALLF[i], el = f.s && f.s.el;
+      if (!el || !el.isConnected || !f.cone || !f.ring) { try { if (f.cone) f.cone.remove(); if (f.ring) f.ring.remove(); } catch (e) {} ALLF.splice(i, 1); var j = MEN.indexOf(f); if (j >= 0) MEN.splice(j, 1); continue; }
+      var on = alive(f) && el.style.visibility !== 'hidden'; if (!on) { if (!f.cone.classList.contains('off')) f.cone.classList.add('off'); if (f.ring.classList.contains('on')) f.ring.classList.remove('on'); } } }
+  WS.coneSweep = coneSweep; WS.conesLive = function () { return ALLF.filter(function (f) { return f.cone && f.cone.isConnected && !f.cone.classList.contains('off'); }).map(function (f) { return f.key; }); };
   /* the hidden read: a cool outline on Ryo (and Aoi), a small eye badge over his head, and Aoi tucked in beside him */
   var EYE = null, TUCK = null;
   function hidRead(h) { var r = W.ryo, a = W.aoi;
@@ -74451,6 +74471,15 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     [400, 274, 486, 302], [505, 748, 560, 782], [536, 634, 578, 690], [500, 840, 588, 872], [556, 718, 580, 754],
     [158, 974, 216, 1014]
   ];
+  /* v6.5.79 (Erik t1528u): water / walls are never stood on. walkable(x,y) = inside the room's open area and clear of every block (feet margin);
+     landPt snaps any point to the nearest walkable spot (cast walk-ins, Aoi/Ryo returns, harness drops). Shared by Wagashi, Masa and Goda street copies. */
+  function walkable(x, y, m) { m = m == null ? 8 : m; var OP = (DEF && DEF.street.open) || [[0, 205, 600, 1820]];
+    if (!OP.some(function (r) { return x >= r[0] + m && x <= r[2] - m && y >= r[1] + m && y <= r[3] - m; })) return false;
+    return !BLOCK.some(function (r) { return x > r[0] - m && x < r[2] + m && y > r[1] - m && y < r[3] + m; }); }
+  function landPt(x, y, m) { if (walkable(x, y, m)) return [x, y]; for (var d = 8; d <= 400; d += 8) { var best = null, bd = 1e9;
+      for (var a = 0; a < 32; a++) { var q = a / 32 * 6.2832, px = Math.round(x + Math.cos(q) * d), py = Math.round(y + Math.sin(q) * d); if (walkable(px, py, m)) { var e = Math.abs(px - x) * 1.2 + Math.abs(py - y); if (e < bd) { bd = e; best = [px, py]; } } }
+      if (best) return best; } return [x, y]; }
+  WS.walkable = walkable; WS.landPt = landPt;
   function roomDef() {
     C2R[KEY] = RID;
     INT[RID] = { id: RID, n: STREET.name, w: RW, h: RH, src: 'world/' + (DEF ? KEY : 'ws_row') + '.paint', /* MS_HOOK */ tiles: 1, cell: 15, dg: 'c2', c2: KEY, deep: 1, mus: 'c2night', ws: 1,
@@ -74524,7 +74553,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var K0 = null;
   function partyScale(on) { [W.ryo, W.aoi].forEach(function (s, i) { if (!s || !s.el) return; if (on) { if (!K0) K0 = {}; if (K0[i] == null) K0[i] = s.k || 1; resize(s, CFG.chK); } else if (K0 && K0[i] != null) { resize(s, K0[i]); } }); if (!on) K0 = null; }
   /* ---------------- the men ---------------- */
-  var MEN = WS.MEN = [], BIKE = null, HUD = null, WH = null, STEAM = null, KEEP = null, LB = null;
+  var ALLF = [], MEN = WS.MEN = [], BIKE = null, HUD = null, WH = null, STEAM = null, KEEP = null, LB = null;
   function sheetOk(k) { return !!(typeof IMG !== 'undefined' && IMG[k]); }
   function bw(s, fa) { try { return bwDir(s, fa); } catch (e) { return 0; } }
   function rowF(fa) { try { return rowOf(fa); } catch (e) { return 0; } }
@@ -74541,14 +74570,14 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     var f = { key: p.k, id: id, s: s, hx: p.x, hy: p.y, tx: null, ty: null, wait: 0, st: 'post', stun: 0, fa: p.fa, crew: 'ws_z' + p.z, ws: p, p: p, lv: null, t: Math.random() * 6 };
     var c = document.createElement('div'); c.className = 'wscone'; c.innerHTML = '<i class="e"></i><i class="k"></i>'; layer.appendChild(c); f.cone = c; W.ints.push({ el: c });
     var rg = document.createElement('div'); rg.className = 'wsring'; layer.appendChild(rg); f.ring = rg; W.ints.push({ el: rg });
-    f.R0 = -1; coneSize(f); W.dgF.push(f); MEN.push(f); pose(f); return f;
+    f.R0 = -1; coneSize(f); W.dgF.push(f); MEN.push(f); ALLF.push(f); pose(f); return f;
   }
   function rngOf(f) { return f.p.rng * (WS.rngK || 1); } /* MS_HOOK: rngK (fog) */
   function eyeY(f) { return f.s.y - 8; } /* the cone's origin: the man's feet line (top-down read), same at the town scale */
   function coneSize(f) { var R = rngOf(f), A = f.p.ang; if (f.R0 === R) return; f.R0 = R; var c = f.cone; c.style.width = c.style.height = (2 * R) + 'px'; c.style.setProperty('--a', A + 'deg');
     var hr = CFG.hearR; f.ring.style.width = f.ring.style.height = (2 * hr) + 'px'; }
   function coneDraw(f) { var c = f.cone, R = f.R0, x = f.s.x, y = eyeY(f), tf = 'translate3d(' + (x - R).toFixed(1) + 'px,' + (y - R).toFixed(1) + 'px,0) rotate(' + (f.fa * 57.2958).toFixed(1) + 'deg)';
-    if (c._tf !== tf) { c._tf = tf; c.style.transform = tf; } var cl = 'wscone' + (f.wsX ? ' x' : f.wsQ > 0 || f.hrLock > 0 ? ' q' : '') + (f.off ? ' off' : ''); if (c.className !== cl) c.className = cl;
+    if (c._tf !== tf) { c._tf = tf; c.style.transform = tf; } var cl = 'wscone' + (f.wsX ? ' x' : f.wsQ > 0 || f.hrLock > 0 ? ' q' : '') + (f.off || (f.s.el && f.s.el.style.visibility === 'hidden') ? ' off' : ''); if (c.className !== cl) c.className = cl;
     var hr = CFG.hearR, rt = 'translate3d(' + (f.s.x - hr).toFixed(0) + 'px,' + (eyeY(f) - hr).toFixed(0) + 'px,0)'; if (f.ring._tf !== rt) { f.ring._tf = rt; f.ring.style.transform = rt; } }
   function bikeSvg(rider, col) { col = col || ['#b8323a', '#e07a2c', '#a8521c'];
     var o = '#17141a', W2 = 'stroke="' + o + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
@@ -74770,7 +74799,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ---------------- after each fight ---------------- */
   /* the Alley Cat turnaround leaves Ryo standing in front of the man; back on the street he is returned to the spot he struck from (hidden behind the post) so a mate's cone doesn't catch him the instant the fight ends */
   var PRE = null;
-  function backToPre() { var p = PRE; PRE = null; if (!p || !W.ryo || !LASTQ || alive(LASTQ)) return; if (Math.hypot(W.ryo.x - p[0], W.ryo.y - p[1]) < 4) return; W.path = []; W.arrive = null; W.ryo.v = 0; W.ryo.moving = false; W.ryo.x = p[0]; W.ryo.y = p[1]; place(W.ryo, 0); if (W.aoi) { W.aoi.x = p[0]; W.aoi.y = p[1] + 26; place(W.aoi, 0); } try { camera(true); } catch (e) {} evw('ret:pre'); }
+  function backToPre() { var p = PRE; PRE = null; if (!p || !W.ryo || !LASTQ || alive(LASTQ)) return; if (Math.hypot(W.ryo.x - p[0], W.ryo.y - p[1]) < 4) return; W.path = []; W.arrive = null; W.ryo.v = 0; W.ryo.moving = false; W.ryo.x = p[0]; W.ryo.y = p[1]; place(W.ryo, 0); if (W.aoi) { var La = landPt(p[0], p[1] + 26); W.aoi.x = La[0]; W.aoi.y = La[1]; place(W.aoi, 0); } try { camera(true); } catch (e) {} evw('ret:pre'); }
   function afterFight() { if (!inRoom()) return; W.tagSig = ''; GRACE = CFG.grace; backToPre(); hud();
     live().forEach(function (o) { o.hrLock = 0; o.wsQ = 0; o.wsX = 0; o.lure = null; o.whT = 0; o.st = 'post'; if (Math.hypot(o.s.x - o.p.x, o.s.y - o.p.y) > 4 && o.p.pose !== 'pace') { o.s.x = o.p.x; o.s.y = o.p.y; place(o.s, 0); } coneDraw(o); });
     MEN.slice().forEach(function (o) { if (!alive(o)) { try { o.cone.remove(); o.ring.remove(); } catch (e) {} MEN.splice(MEN.indexOf(o), 1); } });
@@ -74833,11 +74862,15 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     SEQ = 1; lockIn(true); W.tagSig = ''; musDuck(0); rain(false); hud(); hitFreeze();
     later(Math.round(CFG.freeze * 1000) + 350, function () { var r = W.ryo, y0 = Math.min(RH - 60, r.y + 210), cast = [];
       var Rs = scr(r.x, r.y), xL = r.x - Rs[0] - 44; /* the world x just off the screen's left edge */
-      try { cast = [npc(A.introChar, xL, r.y + 60, 0)].concat((A.endCrew || []).slice(0, 2).map(function (id, i) { return npc(id, xL - 40 - i * 36, r.y + 72 + i * 4, 0); })); } catch (e) { cast = []; }
+      var L0 = landPt(r.x, r.y); if (L0[0] !== r.x || L0[1] !== r.y) { r.x = L0[0]; r.y = L0[1]; place(r, 0); evw('land:ryo'); } /* v6.5.79: Ryo never stands in the water */
+      var TG = [[-50, 60], [-96, 72], [50, 60]].map(function (o) { return landPt(r.x + o[0], r.y + o[1], 26); }), yB = r.y - Rs[1] + (innerHeight || 844) + 60;
+      var ST0 = TG.map(function (t, i) { var a = [xL - (i ? 40 + (i - 1) * 36 : 0), t[1]]; if (walkable(a[0], a[1]) && walkable((a[0] + t[0]) / 2, t[1])) return a; /* from off the left edge only over land */
+        var b = [t[0] + (i - 1) * 6, Math.min(RH - 12, yB + i * 30)]; return walkable(b[0], b[1]) ? b : landPt(b[0], b[1]); }); /* else walk up from below the screen */
+      try { cast = [npc(A.introChar, ST0[0][0], ST0[0][1], 0)].concat((A.endCrew || []).slice(0, 2).map(function (id, i) { return npc(id, ST0[i + 1][0], ST0[i + 1][1], 0); })); } catch (e) { cast = []; }
       var n = 0, go = function () { if (++n < cast.length) return; cast.forEach(function (q) { try { waddle(q, 0, -Math.PI / 2); } catch (e2) {} });
         try { comment(A.fin.concat(s.seen ? A.finSeen : A.finClean)); } catch (e3) {} later(500, function () { hangWave(cast); }); };
-      if (!cast.length) { n = -1; go(); return; }
-      evw('cast:in'); cast.forEach(function (q, i) { var tx = r.x + [-50, -96, 50][i], ty = r.y + 60 + (i ? 12 : 0), dd = Math.hypot(tx - q.x, ty - q.y); (W.c2a = W.c2a || []).push({ s: q, tx: tx, ty: ty, sp: Math.max(120, dd / 1.2), fa: -Math.PI / 2, done: go }); }); }); } /* walk in from off-screen left over ~1.2 s with walk frames (Erik) */
+      WS.lastCast = cast; if (!cast.length) { n = -1; go(); return; }
+      evw('cast:in'); cast.forEach(function (q, i) { var tx = TG[i][0], ty = TG[i][1], dd = Math.hypot(tx - q.x, ty - q.y); (W.c2a = W.c2a || []).push({ s: q, tx: tx, ty: ty, sp: Math.max(120, dd / 1.2), fa: -Math.PI / 2, done: go }); }); }); } /* walk in from off-screen left over ~1.2 s with walk frames (Erik) */
   WS.finale = finale;
   var WAVE = null, WSTEP = 110; /* lanterns / cloths flip one at a time toward the camera, 110 ms apart (Erik) */
   function hangWave(cast) { var rt = route(), A = rt.attacker, T = A.banner, m = document.getElementById('wimap') || document.getElementById('world'), r = W.ryo;
@@ -74966,8 +74999,15 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (!busy() && W.ryo) { if (!CARRY) { var P = PICK.filter(function (q) { return Math.hypot(q.at[0] - W.ryo.x, q.at[1] - W.ryo.y) < 18; })[0]; if (P) pickUp(P); }
       var f = acTarget(); if (f && dRyo(f) < CFG.acAuto && GRACE <= 0) strike(f); }
     MEN.slice().forEach(function (o) { if (!alive(o)) return; try { tickMan(o, dt); } catch (e) { evw('err:man:' + (e && e.message)); } });
+    coneSweep();
     if (!frame._h || performance.now() - frame._h > 300) { frame._h = performance.now(); hud(); } }
   WS.frame = frame;
+  /* v6.5.79 (Erik t1528u): a cone never outlives its man. A man whose sprite left the page (taken down, ridden off, cleared by a scene) loses his cone and ring;
+     one still on the page but out of play (not live, or his sprite hidden for the down frame) has them hidden until he is back. Runs inside frame(), <= 10 men. */
+  function coneSweep() { for (var i = ALLF.length - 1; i >= 0; i--) { var f = ALLF[i], el = f.s && f.s.el;
+      if (!el || !el.isConnected || !f.cone || !f.ring) { try { if (f.cone) f.cone.remove(); if (f.ring) f.ring.remove(); } catch (e) {} ALLF.splice(i, 1); var j = MEN.indexOf(f); if (j >= 0) MEN.splice(j, 1); continue; }
+      var on = alive(f) && el.style.visibility !== 'hidden'; if (!on) { if (!f.cone.classList.contains('off')) f.cone.classList.add('off'); if (f.ring.classList.contains('on')) f.ring.classList.remove('on'); } } }
+  WS.coneSweep = coneSweep; WS.conesLive = function () { return ALLF.filter(function (f) { return f.cone && f.cone.isConnected && !f.cone.classList.contains('off'); }).map(function (f) { return f.key; }); };
   /* the hidden read: a cool outline on Ryo (and Aoi), a small eye badge over his head, and Aoi tucked in beside him */
   var EYE = null, TUCK = null;
   function hidRead(h) { var r = W.ryo, a = W.aoi;
@@ -75895,6 +75935,15 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     [400, 274, 486, 302], [505, 748, 560, 782], [536, 634, 578, 690], [500, 840, 588, 872], [556, 718, 580, 754],
     [158, 974, 216, 1014]
   ];
+  /* v6.5.79 (Erik t1528u): water / walls are never stood on. walkable(x,y) = inside the room's open area and clear of every block (feet margin);
+     landPt snaps any point to the nearest walkable spot (cast walk-ins, Aoi/Ryo returns, harness drops). Shared by Wagashi, Masa and Goda street copies. */
+  function walkable(x, y, m) { m = m == null ? 8 : m; var OP = (DEF && DEF.street.open) || [[0, 205, 600, 1820]];
+    if (!OP.some(function (r) { return x >= r[0] + m && x <= r[2] - m && y >= r[1] + m && y <= r[3] - m; })) return false;
+    return !BLOCK.some(function (r) { return x > r[0] - m && x < r[2] + m && y > r[1] - m && y < r[3] + m; }); }
+  function landPt(x, y, m) { if (walkable(x, y, m)) return [x, y]; for (var d = 8; d <= 400; d += 8) { var best = null, bd = 1e9;
+      for (var a = 0; a < 32; a++) { var q = a / 32 * 6.2832, px = Math.round(x + Math.cos(q) * d), py = Math.round(y + Math.sin(q) * d); if (walkable(px, py, m)) { var e = Math.abs(px - x) * 1.2 + Math.abs(py - y); if (e < bd) { bd = e; best = [px, py]; } } }
+      if (best) return best; } return [x, y]; }
+  WS.walkable = walkable; WS.landPt = landPt;
   function roomDef() {
     C2R[KEY] = RID;
     INT[RID] = { id: RID, n: STREET.name, w: RW, h: RH, src: 'world/' + (DEF ? KEY : 'ws_row') + '.paint', /* MS_HOOK */ tiles: 1, cell: 15, dg: 'c2', c2: KEY, deep: 1, mus: 'c2night', ws: 1,
@@ -75968,7 +76017,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var K0 = null;
   function partyScale(on) { [W.ryo, W.aoi].forEach(function (s, i) { if (!s || !s.el) return; if (on) { if (!K0) K0 = {}; if (K0[i] == null) K0[i] = s.k || 1; resize(s, CFG.chK); } else if (K0 && K0[i] != null) { resize(s, K0[i]); } }); if (!on) K0 = null; }
   /* ---------------- the men ---------------- */
-  var MEN = WS.MEN = [], BIKE = null, HUD = null, WH = null, STEAM = null, KEEP = null, LB = null;
+  var ALLF = [], MEN = WS.MEN = [], BIKE = null, HUD = null, WH = null, STEAM = null, KEEP = null, LB = null;
   function sheetOk(k) { return !!(typeof IMG !== 'undefined' && IMG[k]); }
   function bw(s, fa) { try { return bwDir(s, fa); } catch (e) { return 0; } }
   function rowF(fa) { try { return rowOf(fa); } catch (e) { return 0; } }
@@ -75985,14 +76034,14 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     var f = { key: p.k, id: id, s: s, hx: p.x, hy: p.y, tx: null, ty: null, wait: 0, st: 'post', stun: 0, fa: p.fa, crew: 'ws_z' + p.z, ws: p, p: p, lv: null, t: Math.random() * 6 };
     var c = document.createElement('div'); c.className = 'wscone'; c.innerHTML = '<i class="e"></i><i class="k"></i>'; layer.appendChild(c); f.cone = c; W.ints.push({ el: c });
     var rg = document.createElement('div'); rg.className = 'wsring'; layer.appendChild(rg); f.ring = rg; W.ints.push({ el: rg });
-    f.R0 = -1; coneSize(f); W.dgF.push(f); MEN.push(f); pose(f); return f;
+    f.R0 = -1; coneSize(f); W.dgF.push(f); MEN.push(f); ALLF.push(f); pose(f); return f;
   }
   function rngOf(f) { return f.p.rng * (WS.rngK || 1); } /* MS_HOOK: rngK (fog) */
   function eyeY(f) { return f.s.y - 8; } /* the cone's origin: the man's feet line (top-down read), same at the town scale */
   function coneSize(f) { var R = rngOf(f), A = f.p.ang; if (f.R0 === R) return; f.R0 = R; var c = f.cone; c.style.width = c.style.height = (2 * R) + 'px'; c.style.setProperty('--a', A + 'deg');
     var hr = CFG.hearR; f.ring.style.width = f.ring.style.height = (2 * hr) + 'px'; }
   function coneDraw(f) { var c = f.cone, R = f.R0, x = f.s.x, y = eyeY(f), tf = 'translate3d(' + (x - R).toFixed(1) + 'px,' + (y - R).toFixed(1) + 'px,0) rotate(' + (f.fa * 57.2958).toFixed(1) + 'deg)';
-    if (c._tf !== tf) { c._tf = tf; c.style.transform = tf; } var cl = 'wscone' + (f.wsX ? ' x' : f.wsQ > 0 || f.hrLock > 0 ? ' q' : '') + (f.off ? ' off' : ''); if (c.className !== cl) c.className = cl;
+    if (c._tf !== tf) { c._tf = tf; c.style.transform = tf; } var cl = 'wscone' + (f.wsX ? ' x' : f.wsQ > 0 || f.hrLock > 0 ? ' q' : '') + (f.off || (f.s.el && f.s.el.style.visibility === 'hidden') ? ' off' : ''); if (c.className !== cl) c.className = cl;
     var hr = CFG.hearR, rt = 'translate3d(' + (f.s.x - hr).toFixed(0) + 'px,' + (eyeY(f) - hr).toFixed(0) + 'px,0)'; if (f.ring._tf !== rt) { f.ring._tf = rt; f.ring.style.transform = rt; } }
   function bikeSvg(rider, col) { col = col || ['#b8323a', '#e07a2c', '#a8521c'];
     var o = '#17141a', W2 = 'stroke="' + o + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
@@ -76214,7 +76263,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ---------------- after each fight ---------------- */
   /* the Alley Cat turnaround leaves Ryo standing in front of the man; back on the street he is returned to the spot he struck from (hidden behind the post) so a mate's cone doesn't catch him the instant the fight ends */
   var PRE = null;
-  function backToPre() { var p = PRE; PRE = null; if (!p || !W.ryo || !LASTQ || alive(LASTQ)) return; if (Math.hypot(W.ryo.x - p[0], W.ryo.y - p[1]) < 4) return; W.path = []; W.arrive = null; W.ryo.v = 0; W.ryo.moving = false; W.ryo.x = p[0]; W.ryo.y = p[1]; place(W.ryo, 0); if (W.aoi) { W.aoi.x = p[0]; W.aoi.y = p[1] + 26; place(W.aoi, 0); } try { camera(true); } catch (e) {} evw('ret:pre'); }
+  function backToPre() { var p = PRE; PRE = null; if (!p || !W.ryo || !LASTQ || alive(LASTQ)) return; if (Math.hypot(W.ryo.x - p[0], W.ryo.y - p[1]) < 4) return; W.path = []; W.arrive = null; W.ryo.v = 0; W.ryo.moving = false; W.ryo.x = p[0]; W.ryo.y = p[1]; place(W.ryo, 0); if (W.aoi) { var La = landPt(p[0], p[1] + 26); W.aoi.x = La[0]; W.aoi.y = La[1]; place(W.aoi, 0); } try { camera(true); } catch (e) {} evw('ret:pre'); }
   function afterFight() { if (!inRoom()) return; W.tagSig = ''; GRACE = CFG.grace; backToPre(); hud();
     live().forEach(function (o) { o.hrLock = 0; o.wsQ = 0; o.wsX = 0; o.lure = null; o.whT = 0; o.st = 'post'; if (Math.hypot(o.s.x - o.p.x, o.s.y - o.p.y) > 4 && o.p.pose !== 'pace') { o.s.x = o.p.x; o.s.y = o.p.y; place(o.s, 0); } coneDraw(o); });
     MEN.slice().forEach(function (o) { if (!alive(o)) { try { o.cone.remove(); o.ring.remove(); } catch (e) {} MEN.splice(MEN.indexOf(o), 1); } });
@@ -76277,11 +76326,15 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     SEQ = 1; lockIn(true); W.tagSig = ''; musDuck(0); rain(false); hud(); hitFreeze();
     later(Math.round(CFG.freeze * 1000) + 350, function () { var r = W.ryo, y0 = Math.min(RH - 60, r.y + 210), cast = [];
       var Rs = scr(r.x, r.y), xL = r.x - Rs[0] - 44; /* the world x just off the screen's left edge */
-      try { cast = [npc(A.introChar, xL, r.y + 60, 0)].concat((A.endCrew || []).slice(0, 2).map(function (id, i) { return npc(id, xL - 40 - i * 36, r.y + 72 + i * 4, 0); })); } catch (e) { cast = []; }
+      var L0 = landPt(r.x, r.y); if (L0[0] !== r.x || L0[1] !== r.y) { r.x = L0[0]; r.y = L0[1]; place(r, 0); evw('land:ryo'); } /* v6.5.79: Ryo never stands in the water */
+      var TG = [[-50, 60], [-96, 72], [50, 60]].map(function (o) { return landPt(r.x + o[0], r.y + o[1], 26); }), yB = r.y - Rs[1] + (innerHeight || 844) + 60;
+      var ST0 = TG.map(function (t, i) { var a = [xL - (i ? 40 + (i - 1) * 36 : 0), t[1]]; if (walkable(a[0], a[1]) && walkable((a[0] + t[0]) / 2, t[1])) return a; /* from off the left edge only over land */
+        var b = [t[0] + (i - 1) * 6, Math.min(RH - 12, yB + i * 30)]; return walkable(b[0], b[1]) ? b : landPt(b[0], b[1]); }); /* else walk up from below the screen */
+      try { cast = [npc(A.introChar, ST0[0][0], ST0[0][1], 0)].concat((A.endCrew || []).slice(0, 2).map(function (id, i) { return npc(id, ST0[i + 1][0], ST0[i + 1][1], 0); })); } catch (e) { cast = []; }
       var n = 0, go = function () { if (++n < cast.length) return; cast.forEach(function (q) { try { waddle(q, 0, -Math.PI / 2); } catch (e2) {} });
         try { comment(A.fin.concat(s.seen ? A.finSeen : A.finClean)); } catch (e3) {} later(500, function () { hangWave(cast); }); };
-      if (!cast.length) { n = -1; go(); return; }
-      evw('cast:in'); cast.forEach(function (q, i) { var tx = r.x + [-50, -96, 50][i], ty = r.y + 60 + (i ? 12 : 0), dd = Math.hypot(tx - q.x, ty - q.y); (W.c2a = W.c2a || []).push({ s: q, tx: tx, ty: ty, sp: Math.max(120, dd / 1.2), fa: -Math.PI / 2, done: go }); }); }); } /* walk in from off-screen left over ~1.2 s with walk frames (Erik) */
+      WS.lastCast = cast; if (!cast.length) { n = -1; go(); return; }
+      evw('cast:in'); cast.forEach(function (q, i) { var tx = TG[i][0], ty = TG[i][1], dd = Math.hypot(tx - q.x, ty - q.y); (W.c2a = W.c2a || []).push({ s: q, tx: tx, ty: ty, sp: Math.max(120, dd / 1.2), fa: -Math.PI / 2, done: go }); }); }); } /* walk in from off-screen left over ~1.2 s with walk frames (Erik) */
   WS.finale = finale;
   var WAVE = null, WSTEP = 110; /* lanterns / cloths flip one at a time toward the camera, 110 ms apart (Erik) */
   function hangWave(cast) { var rt = route(), A = rt.attacker, T = A.banner, m = document.getElementById('wimap') || document.getElementById('world'), r = W.ryo;
@@ -76410,8 +76463,15 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (!busy() && W.ryo) { if (!CARRY) { var P = PICK.filter(function (q) { return Math.hypot(q.at[0] - W.ryo.x, q.at[1] - W.ryo.y) < 18; })[0]; if (P) pickUp(P); }
       var f = acTarget(); if (f && dRyo(f) < CFG.acAuto && GRACE <= 0) strike(f); }
     MEN.slice().forEach(function (o) { if (!alive(o)) return; try { tickMan(o, dt); } catch (e) { evw('err:man:' + (e && e.message)); } });
+    coneSweep();
     if (!frame._h || performance.now() - frame._h > 300) { frame._h = performance.now(); hud(); } }
   WS.frame = frame;
+  /* v6.5.79 (Erik t1528u): a cone never outlives its man. A man whose sprite left the page (taken down, ridden off, cleared by a scene) loses his cone and ring;
+     one still on the page but out of play (not live, or his sprite hidden for the down frame) has them hidden until he is back. Runs inside frame(), <= 10 men. */
+  function coneSweep() { for (var i = ALLF.length - 1; i >= 0; i--) { var f = ALLF[i], el = f.s && f.s.el;
+      if (!el || !el.isConnected || !f.cone || !f.ring) { try { if (f.cone) f.cone.remove(); if (f.ring) f.ring.remove(); } catch (e) {} ALLF.splice(i, 1); var j = MEN.indexOf(f); if (j >= 0) MEN.splice(j, 1); continue; }
+      var on = alive(f) && el.style.visibility !== 'hidden'; if (!on) { if (!f.cone.classList.contains('off')) f.cone.classList.add('off'); if (f.ring.classList.contains('on')) f.ring.classList.remove('on'); } } }
+  WS.coneSweep = coneSweep; WS.conesLive = function () { return ALLF.filter(function (f) { return f.cone && f.cone.isConnected && !f.cone.classList.contains('off'); }).map(function (f) { return f.key; }); };
   /* the hidden read: a cool outline on Ryo (and Aoi), a small eye badge over his head, and Aoi tucked in beside him */
   var EYE = null, TUCK = null;
   function hidRead(h) { var r = W.ryo, a = W.aoi;
