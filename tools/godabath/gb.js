@@ -262,9 +262,18 @@
   GB.benchN = function () { return BEN ? BEN.length : 0; };
 
   /* ---------------- 10. Gōda's streets: a lost regular's shop stays shuttered for good (an ofuda on the shutter) ---------------- */
-  var SHUT = { ueda: [2046, 2612], saito: [2362, 2612], naka: [1584, 2604] } /* the shop row by the kissa (Chūō side street), over the real shopfront windows */, SH = [];
+  /* [left, top, width, height] in town px: the full shopfront opening. Ueda: the shop left of the kissa; Saito: the shop right of the tree; Nakamura: the right bay of the coin-laundry front (no other free shopfront on Gōda's side of town) */
+  var SHUT = { ueda: [1962, 2530, 124, 72], saito: [2300, 2530, 92, 72], naka: [1482, 2528, 128, 72] }, SH = [];
   function shutters() { if (SH.length && !SH[0].isConnected) SH = []; if (SH.length || room() !== 'town' || !nailsRun()) return; var h = (W.ryo && W.ryo.el && W.ryo.el.parentNode) || host(); /* the sprite layer: same px space as Ryo */ if (!h) return; var t = st().tab;
-    REG.forEach(function (R) { if (t[R.k] !== 'lost' || !SHUT[R.k]) return; var d = document.createElement('div'); d.className = 'gbshut'; d.dataset.k = R.k; d.style.left = SHUT[R.k][0] + 'px'; d.style.top = SHUT[R.k][1] + 'px'; d.style.zIndex = String(SHUT[R.k][1]); d.style.width = '58px'; d.style.height = '46px'; d.style.right = 'auto'; d.style.bottom = 'auto'; d.style.left = '0px'; d.style.top = '0px'; d.style.margin = '0'; d.style.background = 'repeating-linear-gradient(#8d9096 0 5px,#6f7277 5px 7px)'; d.style.border = '2px solid #2a2622'; d.style.boxShadow = '0 3px 0 rgba(0,0,0,.35)'; d.style.opacity = '1'; d.style.filter = 'none'; d.style.position = 'absolute'; d.style.display = 'block'; d.style.backgroundSize = 'auto'; d.style.setProperty('transform', 'translate3d(' + (SHUT[R.k][0] - 29) + 'px,' + (SHUT[R.k][1] - 46) + 'px,0)', 'important'); /* same px space and method as Ryo's sprite */ /* a town #wimap div rule stretched it to 0 px tall */ d.innerHTML = '<i style="position:absolute;left:21px;top:8px;width:14px;height:26px;background:#f4ecd6;border:1px solid #8a2a1a;box-shadow:inset 0 0 0 2px #fff,inset 0 9px 0 -5px #c8281e;display:block"></i>'; h.appendChild(d); SH.push(d); });
+    REG.forEach(function (R) { if (t[R.k] !== 'lost' || !SHUT[R.k]) return; var q = SHUT[R.k], d = document.createElement('div'); d.className = 'gbshut'; d.dataset.k = R.k;
+      /* a rolled-down metal shutter over the whole opening: housing box on top, slats, bottom rail, an ofuda on the middle. Inline styles: a town #wimap rule overrides class sizing */
+      d.style.cssText = 'position:absolute;display:block;left:0;top:0;margin:0;width:' + q[2] + 'px;height:' + q[3] + 'px;z-index:' + (q[1] + q[3]) + ';opacity:1;filter:none;pointer-events:none;box-sizing:border-box;' +
+        'border:2px solid #23201d;border-top:9px solid #4a4d52;border-bottom:5px solid #2e3034;border-radius:2px;' +
+        'background:repeating-linear-gradient(180deg,#b9bcc1 0 4px,#9a9ea4 4px 7px,#6d7177 7px 8px);box-shadow:0 0 0 1px rgba(0,0,0,.45),0 4px 0 rgba(0,0,0,.35),inset 0 0 6px rgba(0,0,0,.25)';
+      d.style.setProperty('transform', 'translate3d(' + q[0] + 'px,' + q[1] + 'px,0)', 'important'); /* same px space and method as Ryo's sprite */
+      d.innerHTML = '<i style="position:absolute;left:50%;top:5px;width:16px;height:' + Math.round(q[3] * 0.62) + 'px;margin-left:-8px;background:#f4ecd6;border:1px solid #8a2a1a;box-shadow:inset 0 0 0 2px #fff,inset 0 9px 0 -5px #c8281e;display:block"></i>' +
+        '<b style="position:absolute;left:6px;right:6px;bottom:3px;height:3px;background:#2a2c30;border-radius:1px;display:block"></b>';
+      h.appendChild(d); SH.push(d); });
     if (SH.length) evb('shutters:' + SH.length); }
   function shutOff() { SH.forEach(function (d) { if (d.parentNode) d.remove(); }); SH = []; }
   GB.SHUT = SHUT;

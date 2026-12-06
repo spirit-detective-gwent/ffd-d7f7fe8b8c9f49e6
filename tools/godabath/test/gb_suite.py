@@ -351,7 +351,7 @@ async def c_debrief(pg):
         if 'Teal this time' in await J(pg, LINES): break
         await J(pg, "c2Go('town',[2560,3300,0])") if i == 2 else None; await drain(pg, 2); await pg.wait_for_timeout(250)
     ok('d2:aoi_aside_purple', 'Teal this time' in await J(pg, LINES))
-SHUTVIS = "(function(k){var d=document.querySelector('.gbshut[data-k='+k+']');if(!d)return {ok:false,why:'none'};var r=d.getBoundingClientRect(),W0=innerWidth,H0=innerHeight;if(r.width<20||r.height<16||r.right<0||r.bottom<0||r.left>W0||r.top>H0)return {ok:false,why:'off',r:[r.x,r.y,r.width,r.height]};var pe=d.style.pointerEvents;d.style.pointerEvents='auto';var hits=0,pts=[[.5,.5],[.25,.3],[.75,.7]];pts.forEach(function(p){var L0=document.elementsFromPoint(r.x+r.width*p[0],r.y+r.height*p[1]).filter(function(q){if(q.tagName!=='CANVAS')return true;var b=q.getBoundingClientRect();return !(b.width>=innerWidth*0.9&&b.height>=innerHeight*0.9)});var e=L0[0];if(e&&(e===d||d.contains(e)))hits++;else(window.__sh=window.__sh||[]).push(e?(e.tagName+'#'+e.id+'.'+String(e.className).slice(0,20)+' z='+getComputedStyle(e).zIndex):'null')});d.style.pointerEvents=pe;var zs=+getComputedStyle(d).zIndex||0,cx=r.x+r.width/2,cy=r.y+r.height/2,cov=Array.prototype.filter.call(d.parentNode.children,function(o){if(o===d||/gbshut/.test(o.className))return false;var z=+getComputedStyle(o).zIndex||0;if(z<=zs)return false;var q=o.getBoundingClientRect();return cx>q.left&&cx<q.right&&cy>q.top&&cy<q.bottom&&q.width<600}).map(function(o){return (o.id||o.className)+':'+getComputedStyle(o).zIndex});if(cov.length)hits=0;return {ok:hits>=2,cov:cov,hits:hits,top:(window.__sh||[]).slice(-3),r:[Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)]}})"
+SHUTVIS = "(function(k){var d=document.querySelector('.gbshut[data-k='+k+']');if(!d)return {ok:false,why:'none'};var r=d.getBoundingClientRect();if(r.width<50||r.height<30||r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight)return {ok:false,why:'off_or_small',r:[r.x,r.y,r.width,r.height]};var zs=+getComputedStyle(d).zIndex||0,sib=Array.prototype.filter.call(d.parentNode.children,function(o){return o!==d&&!/gbshut/.test(o.className)&&(+getComputedStyle(o).zIndex||0)>zs}).map(function(o){return o.getBoundingClientRect()}).filter(function(q){return q.width<600});var pe=d.style.pointerEvents;d.style.pointerEvents='auto';var vis=0,n=0;for(var a=0;a<5;a++)for(var b=0;b<3;b++){n++;var x=r.x+r.width*(0.1+0.2*a),y=r.y+r.height*(0.2+0.3*b);if(sib.some(function(q){return x>q.left&&x<q.right&&y>q.top&&y<q.bottom}))continue;var L0=document.elementsFromPoint(x,y).filter(function(q){if(q.tagName!=='CANVAS')return true;var c=q.getBoundingClientRect();return !(c.width>=innerWidth*0.9&&c.height>=innerHeight*0.9)});if(L0[0]&&(L0[0]===d||d.contains(L0[0])))vis++}d.style.pointerEvents=pe;return {ok:vis/n>=0.5,vis:vis,n:n,r:[Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)]}})"
 async def c_shut(pg):
     G3 = "{heat:0,tab:{ueda:'lost',saito:'lost',naka:'lost'},n:0,sirens:0}"
     await to_bath(pg, k='sento', extra="e.seal_sento=1;e.gb=%s;" % G3)
@@ -365,18 +365,18 @@ async def c_shut(pg):
         for t in range(4):
             fought = await inb(pg, 300)
             if fought: await win(pg); await settle(pg, 9000); await drain(pg, 6, True); await settle(pg, 6000); await J(pg, HUSH)
-            await put(pg, xy[0] - 70, xy[1] + 90); await pg.wait_for_timeout(800)
+            await put(pg, xy[0] + xy[2] // 2, xy[1] + xy[3] + 120); await pg.wait_for_timeout(800)
             if not await inb(pg, 300): break
         v = None
         for t in range(8):
             v = await J(pg, SHUTVIS + "('%s')" % k)
             if v and v.get('ok'): break
-            if await J(pg, "!!document.getElementById('nqsting')"): await drain(pg, 2, True); await put(pg, xy[0] - 70, xy[1] + 90)
+            if await J(pg, "!!document.getElementById('nqsting')"): await drain(pg, 2, True); await put(pg, xy[0] + xy[2] // 2, xy[1] + xy[3] + 120)
             await pg.wait_for_timeout(400)
         ok('shut:%s_visible_on_screen' % k, v and v.get('ok'), v)
-        await shot(pg, 'town_shutter_' + k)
-    await put(pg, 2330, 2720); await pg.wait_for_timeout(900)
-    if await inb(pg, 300): await win(pg); await settle(pg, 9000); await drain(pg, 6, True); await put(pg, 2330, 2720); await pg.wait_for_timeout(900)
+        await J(pg, HUSH); await pg.wait_for_timeout(500); await shot(pg, 'town_shutter_' + k)
+    await put(pg, 2180, 2730); await pg.wait_for_timeout(900)
+    if await inb(pg, 300): await win(pg); await settle(pg, 9000); await drain(pg, 6, True); await put(pg, 2180, 2730); await pg.wait_for_timeout(900)
     await shot(pg, 'town_shutters_row')
 async def main():
     cases = os.environ.get('CASES', 'rooms,steam,heat,tab,pincer,spots,lore,held,walk').split(',')
