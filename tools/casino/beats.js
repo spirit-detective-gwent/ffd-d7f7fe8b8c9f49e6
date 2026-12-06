@@ -304,7 +304,7 @@
   CA.POP.push(function () { var h = hs(); if (hLive() && h.st === 'in' && room() === 'cahold' && !h.holdIn) { h.holdIn = 1; sv(); whenFree(function () { talk([['', '<p class="dim">Men stand facing the walls in rows. Riders, Hustlers, Suits. Nobody turns round.</p>'], ['aoi', '{quiet}(radio) The crews you beat. He keeps them here.{/quiet}'], ['ryo', '{quiet}Flip\u2019s chair is empty. He\u2019s up front with Nails.{/quiet}']], function () { evc('heist:hold:seen'); }); }); } });
   /* the box: three medallions; his own is not here; the lucky cat rings */
   function takeBox() { var h = hs(); qStep(QH, 1); evc('heist:box');
-    try { root.FFF_NS.closeUp(true); } catch (e) {}
+    try { root.FFF_NS.closeUp(true); var cu = document.getElementById('nsClose'); if (cu) { cu.style.top = 'calc(env(safe-area-inset-top,0px) + 86px)'; var cc = cu.querySelector('canvas'); if (cc) { cc.style.width = '238px'; cc.style.height = '172px'; } } } catch (e) {}
     talk([['', '<p class="dim">The black lacquer box. Three recesses glow: Masa\u2019s, G\u014dda\u2019s, Jin\u2019s. The fourth is empty velvet.</p>'], ['ryo', '{quiet}Three. Where\u2019s his?{/quiet}'],
       ['aoi', '{quiet}(radio) \u2026The jacket. He kept patting his jacket.{/quiet} {slow}He keeps his own on him.{/slow}'], ['ryo', '{quiet}Then we take it off him.{/quiet}'], ['aoi', '{quiet}Take these first. Then the door.{/quiet}'],
       ['', '<p class="dim">One. Two. Three. The panes go dark one by one.</p>'], ['', '<p class="dim">On the third, the lucky cat\u2019s bell rings. The lamp goes out.</p>'],
