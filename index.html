@@ -81878,6 +81878,108 @@ function glintFrame() { /* per frame, from tagsFrame: array reads and a few mult
   if (typeof c2Frame === 'function') { var fr1 = c2Frame; c2Frame = function (dt) { var r = fr1.apply(this, arguments); try { if (on() && live() && inDep()) { if (KEN) { kenTrail(dt); kenCones(); kenOut(); } else if (CL().endo && CL().kenta !== 'out' && (CL().kenta === 'follow' || room() === 'dcold')) kenPop(); } } catch (e) { if (!NS.ferr2) { NS.ferr2 = 1; evn('err:frame2:' + (e && e.message)); } } return r; }; }
   /* a won post fight also hands over the keys (Alley Cat or front): covered in onFightEnd above */
 
+
+  /* ================= c: the Siren + 5-man pincer, Masa's tiers, the medallion, the takeover ================= */
+  function sirens() { return ST().sirens | 0; }
+  NS.sirens = sirens;
+  function tier() { var n = sirens(), t = NS.taken(); return (n >= 2 || t >= 2) ? 'lockdown' : (n >= 1 || t >= 1) ? 'alerted' : 'normal'; }
+  NS.tier = tier;
+  function chHp(id, d) { try { var CH = root.ENGINE && ENGINE.chars && ENGINE.chars(); return ((CH && CH[id] && CH[id].hp) | 0) || d; } catch (e) { return d; } }
+  var GB = function () { return typeof GROUP3_HP === 'number' ? GROUP3_HP : 6; };
+
+  /* ---- Siren: Heat 3 = lockdown. A red wash for a few seconds, and five Riders close in from both sides (3 on the map, 2 more on round 2). ---- */
+  function redCss() { if (document.getElementById('nsRedCss')) return; var st = document.createElement('style'); st.id = 'nsRedCss'; st.textContent = '#nsRed{position:absolute;inset:0;z-index:419;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(200,20,20,0) 35%,rgba(200,20,20,.5) 100%);opacity:0;animation:nsRedP .8s ease-in-out 4}@keyframes nsRedP{0%{opacity:0}45%{opacity:1}100%{opacity:0}}'; document.head.appendChild(st); }
+  var SIR = null;
+  function siren() { try { if (!live() || !inDep() || SIR) return false; var k = room(); if (k === 'dyard' || k === 'dshut') { setHeat(2, 'siren:safe'); return false; }
+      if (busy()) { NS.sirenTry = (NS.sirenTry | 0) + 1; if (NS.sirenTry < 8) later(1500, siren); return false; } NS.sirenTry = 0;
+      var s = ST(); s.sirens = (s.sirens | 0) + 1; sv(); var n = s.sirens; SIR = { n: n, room: k }; evn('siren:' + n); snd('alert', 0.7);
+      redCss(); var w = document.getElementById('world') || document.body, red = document.createElement('div'); red.id = 'nsRed'; w.appendChild(red); later(3400, function () { if (red.parentNode) red.remove(); });
+      radio('GATE', 'Siren! Lockdown. Everybody to ' + (NAMES_[k] || 'the room') + '.', { red: 1, ms: 3600 });
+      var r = W.ryo, y = Math.min(980, Math.max(600, r.y)), L = Math.max(300, r.x - 330), R = Math.min(1300, r.x + 330), keys = ['ns_sir_' + n + '_a', 'ns_sir_' + n + '_b', 'ns_sir_' + n + '_c'], fa = [0, 0, Math.PI];
+      var men = [mkNpc('c2_bosoD', L, y - 30, 0, 'nssiren'), mkNpc('c2_bosoD', L - 10, y + 30, 0, 'nssiren'), mkNpc('c2_bosoD', R, y, Math.PI, 'nssiren')]; SIR.n2 = men; var fired = 0;
+      function fire() { if (fired) return; fired = 1; if (busy() && !W.dgFight) { fired = 0; later(500, fire); return; } men.forEach(killN); (W.c2a = (W.c2a || []).filter(function (q) { return !q.s || !q.s.el || q.s.el.parentNode; })); W.path = []; try { if (W.ryo) W.ryo.v = 0; stickEnd(); } catch (e) {}
+        try { fight(['c2_boso', 'c2_boso', 'c2_boso'], false, { dg: 'c2', dgk: keys[0], dgks: keys, s2: 1, s2sh: 1, nssiren: n, c2pos: [['c2_boso', L, y], ['c2_boso', L - 10, y + 30], ['c2_boso', R, y]],
+            joinIn: { id: 'c2_boso', round: 2, n: 2, nm: (typeof NM !== 'undefined' && NM.c2_boso) || 'Rider', line: 'Two more Riders close in from behind.' } }); } catch (e) { SIR = null; evn('err:siren:fight:' + (e && e.message)); } }
+      men.forEach(function (q, i) { (W.c2a = W.c2a || []).push({ s: q, tx: r.x + (i < 2 ? -50 : 50), ty: r.y + (i === 1 ? 24 : i === 0 ? -24 : 0), sp: 130, fa: fa[i], done: function () { fire(); } }); }); later(2600, fire); return true; } catch (e) { SIR = null; evn('err:siren:' + (e && e.message)); return false; } }
+  NS.siren = siren;
+  var NAMES_ = { dbay: 'the loading bay', dcrate: 'the crate stacks', dbike: 'the bike bay', dclock: 'the time clock', dcold: 'the cold store', dcage: 'the parts cage', dloft: 'the loft', dbreak: 'the break room', dtun: 'the spur', dman: 'the manifest office', dant: 'the lift' };
+  /* Heat 3 -> Siren; the siren fight over -> Heat back to 1 (Overtime: every crew +3 HP per Siren, see the fight hook) */
+  var setHeat0 = setHeat; setHeat = function (v, why) { var h0 = heat(), r = setHeat0.apply(this, arguments); try { if (r >= 3 && h0 < 3 && live() && !/^siren/.test(String(why || ''))) later(700, siren); } catch (e) {} return r; }; NS.setHeat = setHeat;
+
+  /* ---- the fight hook: Overtime (+3 HP per Siren on every depot crew), the siren pair, and Masa's tiers at the shutter ---- */
+  /* HPC (FFF_HPC) owns every Chapter 2 fight HP and clears ctx.toughHp, so bonuses ride ctx.nsBonus (+ HP per foe, nsJoin for the joiners) and are added after HPC has written the table */
+  function fightHook() { if (typeof fight !== 'function') return; var f0 = fight;
+    fight = function (grp, boss, ctx) { try { if (ctx && on() && live()) { var n = sirens(), isNs = ctx.dgk && /^ns_/.test(String(ctx.dgk));
+          if (ctx.nssiren) { var pl = n > 1 ? (n - 1) * 3 : 0; ctx.nsBonus = grp.map(function () { return pl; }); ctx.nsJoin = pl; NS.last = { ids: grp.slice(), ctx: ctx, kind: 'siren' }; }
+          else if (isNs && !ctx.nsrun && n > 0) { ctx.nsBonus = grp.map(function () { return 3 * n; }); ctx.nsJoin = 3 * n; evn('overtime:' + ctx.nsBonus.join(',')); NS.last = { ids: grp.slice(), ctx: ctx, kind: 'post' }; }
+          else if (ctx.s2k === 's2_sh') { var t = tier(), tk = NS.taken(), vet = t === 'lockdown' ? 3 : 0, extra = 3 * n + vet;
+            if (t !== 'normal') { grp = ['mb2_depot', 'c2_boso', 'c2_boso'];
+              ctx.joinIn = { id: 'c2_boso', round: 2, n: t === 'lockdown' ? 2 : 1, nm: (typeof NM !== 'undefined' && NM.c2_boso) || 'Rider', line: t === 'lockdown' ? 'Two veterans come through the shutter door.' : 'Another Rider steps in.' }; if (t === 'lockdown') ctx.foeOpen = 1; }
+            ctx.nsBonus = grp.map(function (id, i) { return i === 0 ? 5 * tk : extra; }); ctx.nsJoin = extra;
+            ctx.nstier = t; NS.last = { ids: grp.slice(), ctx: ctx, kind: 'masa:' + t }; evn('masa:' + t + ':' + ctx.nsBonus.join(',')); } } } catch (e) { evn('err:fighthook:' + (e && e.message)); }
+      return f0.call(this, grp, boss, ctx); };
+    var U = root.FFF_UI; if (U && typeof U.startMatch === 'function') { var sm1 = U.startMatch; U.startMatch = function (me, story) { var r = sm1.apply(this, arguments);
+        try { var c = story && story.ctx; if (c && c.nsBonus && U.ST && U.ST.b && U.ST.b.grp) { var b = U.ST.b, nb = c.nsBonus; b.grp.forEach(function (s, i) { var a = nb[i] | 0; if (a) { s.max = (s.max | 0) + a; s.hp = (s.hp | 0) + a; } });
+            if (b.joinIn && c.nsJoin && !b.joinIn.nsB) { b.joinIn.hp = (b.joinIn.hp | 0) + c.nsJoin; b.joinIn.nsB = 1; } evn('bonus:' + b.grp.map(function (s) { return s.max; }).join(',')); if (typeof U.render === 'function') try { U.render(false); } catch (eR) {} } } catch (e) { evn('err:bonus:' + (e && e.message)); } return r; }; } }
+  fightHook();
+  if (typeof onFightEnd === 'function') { var ofe3 = onFightEnd; onFightEnd = function (win, c) { var r = ofe3.apply(this, arguments);
+      try { if (c && c.nssiren) { var S0 = SIR; SIR = null; if (S0 && S0.n2) S0.n2.forEach(killN); setHeat(1, 'siren:over'); evn('siren:over:' + (win ? 'won' : 'lost')); if (win) radio('GATE', 'Lockdown over. Heat is down. They are still looking.', { red: 1, ms: 3500 }); } } catch (e) { evn('err:fe3:' + (e && e.message)); } return r; }; }
+
+  /* ---- Masa: evil by choice, no friendly pick, no regular-guy line, no memory. The medallion (the wisp + smoke are kept) ---- */
+  var VO = P5.VO || {}, VO0 = { shutter: VO.shutter };
+  function ptab(o) { var r = {}; ['fierce', 'strategic', 'balanced'].forEach(function (p) { r[p] = o(p); }); return r; }
+  if (VO.shutter) { Object.defineProperty(VO, 'shutter', { configurable: true, enumerable: true, get: function () { var t = nailsRun() ? tier() : 'normal', o = VO0.shutter, op = t === 'normal' ? ['You took my kid. You killed my run. You put my men on the floor. Now you\u2019re on my schedule.'] : ['You rang my bell. I heard. You took my kid, you killed my run. Now you\u2019re on my schedule.'];
+      if (!nailsRun()) return o; return ptab(function (p) { return op.map(function (l) { return ['mb2_depot', l]; }).concat(((o && o[p]) || []).slice(1)); }); } }); }
+  function wonTab() { return ptab(function (p) { var wl = [['', '<p class="dim">Masa slumps against the shutter. A thread of dark smoke lifts off his coverall and is gone. He doesn\u2019t blink at it.</p>'], ['mb2_depot', 'Take it. It\u2019ll still be mine when you put it down.']];
+      if (p === 'fierce') return wl.concat([['ryo', 'It\u2019s not yours anymore. Neither is the yard.'], ['aoi', 'The medallion. Take it.']]);
+      if (p === 'strategic') return wl.concat([['aoi', 'The logbook has his hand on every page. He knew exactly what he was signing.'], ['ryo', 'Then we finish it. The medallion first.']]);
+      return wl.concat([['ryo', 'Nobody did this to him. He signed for it.'], ['aoi', 'Then he can wake up and live with it. The medallion.']]); }); }
+  var WONG = 0;
+  function patchVO() { if (!P5.VO) return; var v = P5.VO, oldWon = v.wonFight; try { Object.defineProperty(v, 'wonFight', { configurable: true, enumerable: true, get: function () { if (!nailsRun()) return oldWon || []; try { if (root.FFF_DSP && FFF_DSP.mapWisp) FFF_DSP.mapWisp(['mb2_depot'], 'depot'); } catch (e) {} return wonTab(); } }); } catch (e) { evn('err:vo:' + e.message); }
+    v.taken = ptab(function (p) { return [['', 'Masa stays on the floor, breathing, a long way from awake. The yard\u2019s alarm gives one last cough and quits.']]; });
+    ['leave', 'notes', 'help'].forEach(function (k) { v[k] = v.taken; }); /* row 77 cut: the old Leave / Notes / Help picks and their fate art are gone */
+    v.emptyShutDone = [['', 'The lift shutter is empty. The cardboard he lay on is still warm.'], ['', '<p class="dim">The depot radio mutters: \u201cMasa woke up and walked.\u201d</p>']]; }
+  patchVO();
+  /* the medallion scene runs on the existing takeSeal: it never asks the old pick (a 'taken' fate is preset), and its Ch2 "stand down" line is Nails' now */
+  function presetFate() { try { if (nailsRun() && E().masaFate !== 'taken') { E().masaFate = 'taken'; sv(); } } catch (e) {} }
+  if (typeof onFightEnd === 'function') { var ofe4 = onFightEnd; onFightEnd = function (win, c) { try { if (c && c.s2k === 's2_sh' && win && nailsRun()) presetFate(); } catch (e) {} return ofe4.apply(this, arguments); }; }
+  if (typeof scene === 'function') { var sc0 = scene; scene = function (who, lines) { var a = [].slice.call(arguments); try { if (nailsRun() && Array.isArray(lines)) a[1] = lines.map(function (l) { if (l && l[0] === 'ryo' && /stand down now\.$/.test(String(l[1] || '')) && inDep()) { evn('standdown:rewritten'); return ['ryo', 'Same men, same jackets. They answer to Nails now.']; } return l; }); } catch (e) {} return sc0.apply(this, a); }; }
+
+  /* ---- nobody is freed: after the medallion the crew stay possessed and move into Nails' hold ---- */
+  var HELD = ['Nails says the dock stays quiet. So it stays quiet.', 'New boss. Same shift. I\u2019m on the clock.', 'I count the crates. Then I count them again.', 'Nobody leaves the yard without Nails\u2019 word.', 'The jacket stays on. Those are the orders.', 'Gate stays shut. Nails\u2019 orders.', 'I work. That\u2019s all there is to do.', 'Keep moving. The boss is watching.'];
+  function heldCrew() { try { var M = root.FFF_MDEP; if (!M || !M.crew || !on() || !sealed() || E().run_fac !== 'arc') return; var n = 0;
+      (M.crew() || []).forEach(function (q, i) { if (!q || q.gone) return; var line = HELD[(i * 3 + (q.mdI | 0) + String(q.mdK || '').length) % HELD.length];
+        if (q.mdPair) { q.mdLines = [['c2_boso', 'Your deal.'], ['c2_boso', 'Nails\u2019 orders. We finish the hand.']]; if (Array.isArray(q.mdOff)) q.mdOff = [['c2_bosoD', 'Kettle\u2019s for the night shift.'], ['c2_boso', 'Nails\u2019 orders. Drink and sit.']]; }
+        else { q.mdLine = line; if (q.mdOff) q.mdOff = line; } q.nsHeld = 1; n++; }); if (n) evn('held:' + room() + ':' + n); } catch (e) { evn('err:held:' + (e && e.message)); } }
+  NS.heldCrew = heldCrew;
+
+  /* ---- the takeover: the whole Masa territory turns Nails' colour on the Map, then Aoi's reworked pick ---- */
+  if (typeof BOND_Q === 'object' && typeof BOND_TXT === 'object') {
+    BOND_Q.c2_masa_after = { q: '<b>Aoi asks</b><p>The medallion is off the shutter. The Riders haven\u2019t moved. Jackets on, eyes empty. Nails\u2019 hold now. What do we do about them?</p>',
+      o: { fierce: ['Let Nails keep them. They\u2019re his to answer for', 'Fierce'], strategic: ['Count them. Names, shifts, who answers to whom', 'Strategic'], balanced: ['Remember their faces. We come back for them', 'Compassionate'] } };
+    var LD = { fierce: [['{LEAD}', '{shout}Let Nails keep them. They\u2019re his to answer for.{/shout}', { hype: 1 }]], strategic: [['{LEAD}', '{brisk}Count them. Names, shifts, who answers to whom.{/brisk}']], balanced: [['{LEAD}', '{slow}Remember their faces. We come back for them.{/slow}']] };
+    var PT_ = { fierce: { fierce: 'Good. Fewer questions for us.', strategic: 'Keep your list. Nails will want one too.', balanced: '{quiet}Not tonight.{/quiet} But I\u2019ll remember too.' },
+      strategic: { fierce: 'That\u2019s how it ends up. We still know where they stand.', strategic: 'I\u2019ll write it in the margin. Every name.', balanced: 'Faces, then names. I\u2019ll keep the list.' },
+      balanced: { fierce: '{quiet}Nails keeps them.{/quiet} I\u2019ll watch the door.', strategic: 'Names first. Faces after.', balanced: '{quiet}We will.{/quiet} All of them.' } };
+    var T = { _mx: 1, _noReact: 1 }; ['fierce', 'strategic', 'balanced'].forEach(function (o) { T[o] = {}; ['fierce', 'strategic', 'balanced'].forEach(function (p) { T[o][p] = LD[p].concat([['{PARTNER}', PT_[o][p]]]); }); }); BOND_TXT.c2_masa_after = T; }
+  var TKW = 0;
+  function takeover() { try { var s = ST(); if (s.takeover || !nailsRun() || !sealed()) return; if (busy() || document.getElementById('nqsting') || W.c2busy) { if (TKW++ < 40) later(900, takeover); return; } s.takeover = 1; sv(); evn('takeover:start');
+      W.cut = true; W.path = []; try { if (W.ryo) W.ryo.v = 0; stickEnd(); } catch (e) {}
+      var Lx = T3([['aoi', 'The medallion is off. Look at them. Nobody blinked.'], ['ryo', 'Same men. Different boss.'], ['aoi', 'Nails\u2019 hold. Every Rider in this yard answers to him now.']], [['aoi', 'The medallion is off. Look at the Riders. They haven\u2019t moved.'], ['aoi', 'It\u2019s not a break. It\u2019s a transfer. They\u2019re Nails\u2019 men now.'], ['ryo', 'Same jackets, new boss.']], [['aoi', 'Ryo. They\u2019re still standing there. They didn\u2019t wake up.'], ['ryo', 'No. They answer to Nails now.'], ['aoi', 'The whole yard does.']]);
+      W.cut = false; talk(Lx, function () { try { if (root.FFF_TURFMAP) paintMasa(); } catch (e) { evn('err:turf:' + (e && e.message)); } later(300, function () { try { bondAsk('c2_masa_after', function (L2) { if (L2 && L2.length) talk(L2, endT); else endT(); }); } catch (e) { evn('err:bond:' + (e && e.message)); endT(); } }); }); } catch (e) { evn('err:takeover:' + (e && e.message)); } }
+  function endT() { var s = ST(); s.takeoverDone = 1; sv(); heldCrew(); evn('takeover:done'); try { if (typeof FFF_NS.onTakeover === 'function') FFF_NS.onTakeover(); } catch (e) {} }
+  NS.takeover = takeover;
+  /* Masa's territory = the four streets + the freight yard, all in Nails' colour (FFF_TURFMAP; guarded: the module may not be in this tree) */
+  function paintMasa() { var TM = root.FFF_TURFMAP; if (!TM || !TM.capture) return 0; var n = 0;
+    try { if (TM.register && !(TM.def && TM.def('dp'))) TM.register('dp', { name: 'Freight Yards', r: [4180, 3780, 4900, 3900], from: 'w', glyph: '\u7d05', color: '214,36,58' }); } catch (e) { evn('err:turf:reg'); }
+    ['br', 'mi', 'qy', 'ap'].forEach(function (id) { try { if (!(TM.isCaptured && TM.isCaptured(id))) { TM.capture(id); n++; } } catch (e) {} });
+    try { if (TM.paint) TM.paint('dp', { ms: 1000, done: function () {} }); else TM.capture('dp'); n++; } catch (e) { evn('err:turf:paint'); }
+    ST().turfPainted = 1; evn('turf:painted:' + n); return n; }
+  NS.paintMasa = paintMasa;
+  /* the yard's radio on the next visit, and the held crew's lines on every depot pop */
+  if (typeof c2Pop === 'function') { var pop3 = c2Pop; c2Pop = function () { var r = pop3.apply(this, arguments); try { if (on() && sealed() && nailsRun() && inDep()) { heldCrew(); if (room() === 'dyard' && ST().takeoverDone && !ST().wakeSaid) { ST().wakeSaid = 1; sv(); later(1800, function () { if (room() === 'dyard') radio('GATE', 'Masa woke up and walked.', { red: 1, ms: 4800 }); }); } } } catch (e) {} return r; }; }
+  if (root.FFF_UI && typeof FFF_UI.ev === 'function') { var uev1 = FFF_UI.ev; FFF_UI.ev = function (k) { var r = uev1.apply(this, arguments); try { if (k === 'world:s2p5:done' && nailsRun() && sealed() && !ST().takeover) later(1200, takeover); } catch (e) {} return r; }; }
+
   evn('ready');
   } catch (eM) { try { ev('world:ns:err:init:' + (eM && eM.message)); console.warn('NS init', eM); } catch (e2) {} }
 })(typeof window !== 'undefined' ? window : this);
