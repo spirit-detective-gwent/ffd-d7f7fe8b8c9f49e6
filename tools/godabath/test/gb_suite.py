@@ -334,16 +334,18 @@ async def c_debrief(pg):
     await J(pg, "(function(){var b=W.c2n&&W.c2n.boss;if(b){W.path=[];W.ryo.x=b.x+40;W.ryo.y=b.y+120;place(W.ryo,0);try{camera(true)}catch(e){}}return 1})()"); await pg.wait_for_timeout(500)
     await J(pg, "c2LmBoss('arcade')")
     d = False
+    jin_shot = 0
     for i in range(80):
-        if await J(pg, "(window.__evs||[]).some(function(x){return /gb:shrine:placed:sento/.test(x)})"): d = True; break
-        await drain(pg, 2); await pg.wait_for_timeout(200)
-        if 'jin_shot' not in locals() and 'Jin' in (await J(pg, "(window.__lines||[]).slice(-1)[0]||''")):
+        if await J(pg, "(window.__evs||[]).some(function(x){return /gb:shrine:placed:sento/.test(x)})"): d = True
+        if not jin_shot and 'Jin' in (await J(pg, "(function(){var d=document.querySelector('#wdlg.on');return d?d.textContent:''})()")):
             jin_shot = 1; prev = None
             for k2 in range(30):
                 cur = await J(pg, "(function(){var d=document.querySelector('#wdlg.on');return d?d.textContent:''})()")
                 if cur and cur == prev: break
                 prev = cur; await pg.wait_for_timeout(300)
             await shot(pg, 'debrief2_jin_hook')
+        if d and (jin_shot or i > 60): break
+        await drain(pg, 1); await pg.wait_for_timeout(200)
         if i == 6:
             prev = None
             for k in range(30):
@@ -381,6 +383,10 @@ async def c_shut(pg):
             if await J(pg, "!!document.getElementById('nqsting')"): await drain(pg, 2, True); await put(pg, xy[0] + xy[2] // 2, xy[1] + xy[3] + 120)
             await pg.wait_for_timeout(400)
         ok('shut:%s_visible_on_screen' % k, v and v.get('ok'), v)
+        for t in range(6):
+            if await inb(pg, 200): await win(pg); await settle(pg, 9000); await put(pg, xy[0] + xy[2] // 2, xy[1] + xy[3] + 120); await pg.wait_for_timeout(600); continue
+            if not await J(pg, "!!document.querySelector('#wdlg.on')"): break
+            await drain(pg, 2, True); await pg.wait_for_timeout(400)
         await J(pg, HUSH); await pg.wait_for_timeout(500); await shot(pg, 'town_shutter_' + k)
     await put(pg, 2180, 2730); await pg.wait_for_timeout(900)
     if await inb(pg, 300): await win(pg); await settle(pg, 9000); await drain(pg, 6, True); await put(pg, 2180, 2730); await pg.wait_for_timeout(900)
