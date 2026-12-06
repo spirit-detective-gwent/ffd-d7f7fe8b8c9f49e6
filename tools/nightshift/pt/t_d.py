@@ -107,6 +107,36 @@ async def main():
             ok('base:tunnel_to_back_room', await J(pg, "c2Room()") == 'nback', await J(pg, "c2Room()")); await snap(pg, 'd3_tunnel_into_back_room')
             await J(pg, "c2ActC(c2Room(),'ns_hatch');1"); await pg.wait_for_timeout(2200); await settle(pg)
             ok('base:tunnel_back_to_spur', await J(pg, "c2Room()") == 'dtun', await J(pg, "c2Room()"))
+        if 'turf' in CASES:
+            # the REAL module from the waga-stealth worktree (no stub): loaded as a classic script with the page's own window as `root`
+            # needs SITE=/workspace/night-shift/test/site_tm  (python3 tools/nightshift/pt/make_tm_site.py)
+            ok('turf:real_module_loaded_no_error', await J(pg, "!!(window.FFF_TURFMAP&&FFF_TURFMAP.paint&&FFF_TURFMAP.mapHtml&&!window.__TM_ERR&&FFF_TURFMAP.streets.x3&&!FFF_TURFMAP.__stub)"), await J(pg, "window.__TM_ERR||''"))
+            await J(pg, "window.__nse=[];(function(){var e=c2S().e,s=e.ns;s.takeover=0;s.takeoverDone=0;s.turfPainted=0;delete e.turfmap;e.seal_depot=1;e.masaFate='taken';save();return 1})()")
+            await J(pg, "c2Go('dshut',[800,1025,3]);1"); await pg.wait_for_timeout(1800); await settle(pg); await J(pg, HUSH)
+            await J(pg, "window.__nse=[];window.__lines=[];FFF_NS.takeover();1")
+            for _ in range(200):
+                await drain(pg, 1)
+                if await J(pg, "!!c2S().e.ns.takeoverDone"): break
+                await pg.wait_for_timeout(120)
+            ok('turf:takeover_ran', await J(pg, "!!c2S().e.ns.takeoverDone&&!!c2S().e.ns.turfPainted"), await J(pg, "JSON.stringify(c2S().e.ns)"))
+            cap = await J(pg, "FFF_TURFMAP.captured()"); ok('turf:masa_streets_and_yard_captured', all(k in cap for k in ('br', 'mi', 'qy', 'ap', 'dp')), cap)
+            ok('turf:yard_registered_on_real_module', await J(pg, "!!FFF_TURFMAP.def('dp')&&FFF_TURFMAP.def('dp').color==='214,36,58'"), await J(pg, "JSON.stringify(FFF_TURFMAP.def('dp'))"))
+            ok('turf:yard_paint_queued_until_town', await J(pg, "!!c2S().e.turfmap.pend.dp||!!c2S().e.turfmap.shown.dp"), await J(pg, "JSON.stringify(c2S().e.turfmap)"))
+            await J(pg, "window.__nse=[];c2Out('depot');1")
+            await J(pg, "window.__tmv=[];(function(){var e0=FFF_UI.ev;FFF_UI.ev=function(k){if(/^world:tm:/.test(String(k)))window.__tmv.push(String(k));return e0.apply(this,arguments)};return 1})()")
+            for _ in range(60):
+                if await J(pg, "c2Room()") == 'town': break
+                await pg.wait_for_timeout(300); await drain(pg, 2)
+            await pg.wait_for_timeout(1500)
+            await snap(pg, 'd5_map_masa_yard_brushing_red')
+            for _ in range(60):
+                if any('mapclose:dp' in x for x in await J(pg, "window.__tmv||[]")): break
+                await pg.wait_for_timeout(250)
+            tv = await J(pg, "window.__tmv||[]"); ok('turf:map_opened_brushed_sealed_closed_dp', all(any(('%s:dp' % k) in x for x in tv) for k in ('mapopen', 'paint', 'seal', 'mapclose')), tv)
+            await J(pg, "(function(){W.busy=false;pause('map');return 1})()"); await pg.wait_for_timeout(1200)
+            n = await J(pg, "document.querySelectorAll('#wpause .c2map .tmcap').length"); ok('turf:map_screen_shows_5_red_blocks', n >= 5, n)
+            ok('turf:blocks_are_nails_red', await J(pg, "[].slice.call(document.querySelectorAll('#wpause .c2map .tmcap')).every(function(e){return /214,\\s*36,\\s*58/.test(e.style.cssText+getComputedStyle(e).backgroundImage)})"), '')
+            await snap(pg, 'd5_map_all_masa_territory_nails_red')
         await pg.wait_for_timeout(500)
         ok('console_errors_0', not errs, errs[:6])
         await b.close()
