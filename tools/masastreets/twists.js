@@ -29,7 +29,16 @@
     /* dedicated drop poses (Erik t1456u): re-posed from the equipped outfit's OWN painted sheets (<act>_kn kneel frames, <act>_jog stride frame), cut per frame on a canvas, cached; no new art files */
     var PZ = {};
     function poseSrc(k) { try { return IMG[(SAVE.act || 'ryo') + '_' + k]; } catch (e) { return null; } }
-    function poseBuild(face, cb) { var kS = poseSrc('kn'), jS = poseSrc('jog'); if (!kS || !jS) { cb(null); return; } var id = kS + '|' + jS + '|' + face; if (PZ[id]) { cb(PZ[id]); return; }
+    /* painted poses (paint/ryo_drop.py -> gen/ryo_drop_default.webp: A crouch | B leap | C three-point landing): the DEFAULT outfit only; every other outfit falls back to the re-posed kn/jog frames below */
+    var PAINT = { img: null, ready: 0 };
+    function defaultOutfit() { try { return (SAVE.act || 'ryo') === 'ryo' && !ofEq('ryo'); } catch (e) { return false; } }
+    function paintBuild(face, cb) { var src = ART && ART._ryo && ART._ryo.drop; if (!src || !defaultOutfit()) return false; var id = 'paint|' + face;
+      if (PZ[id]) { cb(PZ[id]); return true; }
+      function slice() { var o = {}; ['crouch', 'leap', 'land'].forEach(function (k, i) { var cv = document.createElement('canvas'); cv.width = 208; cv.height = 272; var g = cv.getContext('2d'); if (face < 0) { g.translate(208, 0); g.scale(-1, 1); } g.drawImage(PAINT.img, i * 208, 0, 208, 272, 0, 0, 208, 272); o[k] = cv.toDataURL(); }); PZ[id] = o; cb(o); }
+      if (PAINT.ready) { slice(); return true; }
+      if (!PAINT.img) { PAINT.img = new Image(); PAINT.img.onload = function () { PAINT.ready = 1; (PAINT.q || []).forEach(function (f) { f(); }); PAINT.q = []; }; PAINT.img.src = src; }
+      (PAINT.q = PAINT.q || []).push(slice); return true; }
+    function poseBuild(face, cb) { if (paintBuild(face, cb)) return; var kS = poseSrc('kn'), jS = poseSrc('jog'); if (!kS || !jS) { cb(null); return; } var id = kS + '|' + jS + '|' + face; if (PZ[id]) { cb(PZ[id]); return; }
       var k = new Image(), j = new Image(), n = 0; function go() { if (++n < 2) return; try { var row = face < 0 ? 1 : 2, o = {};
           function cell(img, c, w, rot, sx, sy, dy, post) { var cv = document.createElement('canvas'); cv.width = 208; cv.height = 272; var g = cv.getContext('2d'); g.translate(104, 252 + (dy || 0)); g.rotate(rot * Math.PI / 180); g.scale(sx, sy); g.drawImage(img, c * 208, row * 272, 208, 272, -104, -252, 208, 272); if (post) { g.setTransform(1, 0, 0, 1, 0, 0); post(g); } return cv.toDataURL(); }
           o.crouch = cell(k, 0, 0, 0, 1, 1, 6); o.leap = cell(j, 3, 0, face * 14, 0.9, 0.9, -34); o.land = cell(k, 2, 0, face * 11, 1.12, 0.88, 0, function (g) { var fx = 104 + face * 62, fy = 244; g.beginPath(); g.arc(fx, fy, 10, 0, 7); g.fillStyle = '#f2bf94'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#1b1a24'; g.stroke(); g.beginPath(); g.arc(fx - face * 2, fy - 3, 4, 3.4, 5.6); g.lineWidth = 1.5; g.stroke(); }); PZ[id] = o; cb(o); } catch (e) { cb(null); } }

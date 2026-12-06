@@ -18,6 +18,8 @@ for st in ('bridge', 'minato', 'quay', 'approach'):
     m = g / (st + '_meta.json')
     if m.exists(): d['wave'] = json.loads(m.read_text()).get('wave', [])
     ART[st] = d
+pz = here / 'gen' / 'ryo_drop_default.webp'
+if pz.exists(): ART['_ryo'] = {'drop': 'data:image/webp;base64,' + base64.b64encode(pz.read_bytes()).decode()}
 tw = here / 'twists.js'
 js = (here / 'ms.js').read_text()
 js = js.replace('/*@MSART@*/null', json.dumps(ART, separators=(',', ':'))).replace('/*@ENGINE@*/null', factory)
