@@ -41,13 +41,24 @@ async def go(pg, k, at):
     for i in range(30):
         if await J(pg, "c2Room()==='%s'" % k): break
         await pg.wait_for_timeout(200)
-    await pg.wait_for_timeout(500); return await J(pg, "c2Room()")
+    for i in range(14):
+        if await J(pg, "!!(W.dlg||W.scr)"): await drain(pg, 3)
+        await pg.wait_for_timeout(200)
+    await pg.wait_for_timeout(300); return await J(pg, "c2Room()")
 FREE2 = "!(W.dgFight||W.dlg||W.busy||W.cut||W.fading||W.paused||W.ambOn||W.ambT||W.opnOn||W.scr||W.c2busy||document.getElementById('nqsting'))"
 async def act(pg, k, a):
-    for i in range(50):
+    for i in range(80):
         if await J(pg, FREE2): break
+        if await J(pg, "!!(W.dlg||W.scr)"): await drain(pg, 2)  # an arrival scene waits for a tap: tap through it like a player
         await pg.wait_for_timeout(150)
     return await act0(pg, k, a)
+async def wait_ev_d(pg, rx, ms=9000):
+    t = 0
+    while t < ms:
+        if await have(pg, rx): return True
+        if await J(pg, "!!(W.dlg||W.scr)"): await drain(pg, 2)
+        await pg.wait_for_timeout(200); t += 200
+    return False
 async def act0(pg, k, a): return await J(pg, "(function(){try{c2ActC('%s','%s');return 1}catch(e){return String(e)}})()" % (k, a))
 POSTS = """(function(){return JSON.stringify((FFF_HPC.posts||[]).filter(function(f){return f.s&&f.s.el&&f.s.el.isConnected&&/^jb_/.test(f.key)}).map(function(f){var o=c2Ok(f.s.x,f.s.y,f.s.x,f.s.y);return {k:f.key,id:f.id,x:Math.round(f.s.x),y:Math.round(f.s.y),w:Math.abs(o[0]-f.s.x)<2&&Math.abs(o[1]-f.s.y)<2}}))})()"""
 async def cap(pg, k, n=None):
@@ -64,7 +75,7 @@ async def c_base(pg):
     await cap(pg, 'gc'); await shot(pg, 'floor_gc')
     ok('hud:heat', await J(pg, "!!document.querySelector('#jbHeat')&&getComputedStyle(document.querySelector('#jbHeat')).display!=='none'"))
     ok('cams:gc_two', await J(pg, "FFF_JB.camsEl().length") == 2)
-    await put(pg, 1110, 300); await act(pg, 'gc', 'j6_gc_staff'); await wait_ev(pg, r'room', 3000); await settle(pg)
+    await put(pg, 1110, 300); await act(pg, 'gc', 'j6_gc_staff'); await pg.wait_for_timeout(1500); await settle(pg)
     ok('gate:staff_to_card', await J(pg, "c2Room()") == 'gccard', await J(pg, "c2Room()"))
     await cap(pg, 'gccard'); await pg.wait_for_timeout(500); await shot(pg, 'card_room')
     ok('cams:card_one', await J(pg, "FFF_JB.camsEl().length") == 1)
@@ -100,7 +111,7 @@ async def c_cams(pg):
     ok('cams:operator_off', await J(pg, "FFF_JB.camsEl().every(function(c){return !c.cone})") and not await have(pg, r'jb:cam:seen'))
 async def c_siren(pg):
     await boot_jb(pg); await go(pg, 'gc', (500, 820, 3)); await put(pg, 700, 700); await J(pg, "window.__evs=[]")
-    await J(pg, "FFF_JB.st().heat=2;FFF_JB.heat(1,'test')"); ok('siren:fires', await wait_ev(pg, r'jb:siren:1', 6000), await evs(pg))
+    await J(pg, "FFF_JB.st().heat=2;FFF_JB.heat(1,'test')"); ok('siren:fires', await wait_ev_d(pg, r'jb:siren:1', 12000), await evs(pg))
     for i in range(60):
         if await have(pg, r'jb:take:start'): break
         if await J(pg, "!!(W.dlg||W.scr||W.cut)"): await drain(pg, 2)
