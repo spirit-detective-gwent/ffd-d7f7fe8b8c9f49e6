@@ -76931,7 +76931,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ---------------- the twist chip: top-right under the street chip, same look as Gōda's (Erik: small HUD goes top right) ---------------- */
   function css() { if (document.getElementById('jscss')) return; var st = document.createElement('style'); st.id = 'jscss'; st.textContent = [
     '#jsChip{position:absolute;right:8px;top:calc(env(safe-area-inset-top,0px) + 134px);z-index:420;pointer-events:none;font:800 12px/1 system-ui,sans-serif;color:#f4ead2;background:linear-gradient(#2a2f55,#181b33);border-radius:13px;box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(160,170,230,.45);padding:6px 9px;display:none;gap:7px;align-items:center}',
-    '#jsChip.on{display:flex}#jsChip b{letter-spacing:.06em}#jsChip i{font-style:normal;color:#aeb6e6}#jsChip i.hot{color:#ffb35a}'
+    '#jsChip.on{display:flex}#jsChip b{letter-spacing:.06em}#jsChip i{font-style:normal;color:#aeb6e6}#jsChip i.jsh{color:#ffb35a}'
   ].join('\n'); document.head.appendChild(st); }
   var CHIP = null;
   function chip(html) { var w = document.getElementById('world'); if (!w) return; if (!html) { if (CHIP) CHIP.classList.remove('on'); return; } css();
@@ -76991,7 +76991,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     '#jsBusIn>div>i{position:absolute;top:12%;height:38%;width:13%;border-radius:6px;background:linear-gradient(#bfe0f0,#7aa6c0);box-shadow:inset 0 0 0 3px #17141a}#jsBusIn>div>b{position:absolute;bottom:-9%;width:12%;height:26%;border-radius:50%;background:#1a1a1e;box-shadow:inset 0 0 0 5px #3a3a40}',
     '@keyframes jsBus{to{transform:translateX(200%)}}',
     /* Neon Flicker: live neon signs over the art, the dark veil */
-    '.jsneon{position:absolute;pointer-events:none;font:900 15px/1 system-ui,sans-serif;letter-spacing:.06em;white-space:nowrap;transition:opacity .08s}',
+    '.jsneon{position:absolute;pointer-events:none;font:900 21px/1 system-ui,sans-serif;letter-spacing:.06em;white-space:nowrap;transition:opacity .08s}',
+    '.jspool{position:absolute;pointer-events:none;border-radius:50%;mix-blend-mode:screen;transition:opacity .08s}.jspool.off{opacity:0}.jspool.buzz{animation:jsBz .12s steps(2) infinite}',
     '.jsneon.v{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:.02em}',
     '.jsneon.off{opacity:.08}.jsneon.buzz{animation:jsBz .12s steps(2) infinite}@keyframes jsBz{0%{opacity:1}100%{opacity:.25}}',
     '.jsveil{position:absolute;left:0;top:0;pointer-events:none;background:#05040a;opacity:0;transition:opacity .09s}',
@@ -77001,7 +77002,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     '.jscam>i{position:absolute;right:-5px;top:3px;width:7px;height:8px;border-radius:2px;background:#151820}.jscam>b{position:absolute;left:3px;top:3px;width:4px;height:4px;border-radius:50%;background:#ff3030;box-shadow:0 0 6px 2px rgba(255,48,48,.7);animation:jsRec 1.2s steps(2) infinite}',
     '@keyframes jsRec{50%{opacity:.2}}',
     '.jscone{position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 50%;background:radial-gradient(farthest-side at 0 50%,rgba(170,220,255,.30),rgba(170,220,255,.06));will-change:transform}',
-    '.jscone.hot{background:radial-gradient(farthest-side at 0 50%,rgba(255,80,80,.5),rgba(255,80,80,.1))}'
+    '.jscone.jsh{background:radial-gradient(farthest-side at 0 50%,rgba(255,80,80,.5),rgba(255,80,80,.1))}'
   ].join('\n'); document.head.appendChild(st); }
   /* CHUO-DŌRI: Rush Hour. One clock (paused while something owns the screen). Vehicles enter on a schedule (T.sched, T.cycle s), headlight glow
      T.tell s before; each drives its lane end to end at T.speed px/s. A vehicle between a Suit and Ryo blinds that Suit (sight line vs its rect).
@@ -77018,7 +77019,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     function held(v, dy) { var r = W.ryo; if (!r) return false; var on = T.walks.filter(function (w) { return inRect(r.x, r.y, w); }); if (!on.length) return false;
       var f0 = v.dir > 0 ? v.y + v.len / 2 : v.y - v.len / 2, f1 = f0 + dy, b = v.dir > 0 ? v.y - v.len / 2 : v.y + v.len / 2;
       return on.some(function (w) { return v.dir > 0 ? (f1 >= w[1] - 26 && b < w[1]) : (f1 <= w[3] + 26 && b > w[3]); }); }
-    function chipF(s) { chip('<b>RUSH HOUR</b><i class="' + (s === 'cover' ? 'hot' : '') + '">' + (s === 'cover' ? 'BUS \u00b7 walk' : s === 'tell' ? 'headlights' : 'traffic') + '</i>'); }
+    function chipF(s) { chip('<b>RUSH HOUR</b><i class="' + (s === 'cover' ? 'jsh' : '') + '">' + (s === 'cover' ? 'BUS \u00b7 walk' : s === 'tell' ? 'headlights' : 'traffic') + '</i>'); }
     function cover() { var r = W.ryo, a = A(); if (!r || !a) return false; return a.live().some(function (f) { return V.some(function (v) { return segHit(f.s.x, f.s.y - 20, r.x, r.y - 8, rect(v)); }); }); }
     ns.vehicles = function () { return V.map(function (v) { return { kind: v.kind, lane: v.lane, y: Math.round(v.y), r: rect(v).map(Math.round) }; }); };
     ns.clock = function (t) { if (t != null) { tc = t; lastU = -1; } return tc; };
@@ -77055,14 +77056,16 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     function phaseAt(t) { var u = t % T.cycle; for (var i = 0; i < T.dark.length; i++) { var w = T.dark[i]; if (u >= w[0] && u < w[1]) return 'dark'; if (u >= w[0] - T.tell && u < w[0]) return 'buzz'; } return 'lit'; }
     function apply(ph) { var a = A(); if (!a) return; ns.rngK = ph === 'dark' ? T.k : 1; a.live().forEach(function (f) { try { a.coneSize(f); a.coneDraw(f); } catch (e) {} });
       if (VEIL) VEIL.style.opacity = ph === 'dark' ? String(T.veil) : '0'; SG.forEach(function (e) { e.classList.toggle('off', ph === 'dark'); e.classList.toggle('buzz', ph === 'buzz'); }); }
-    function chipF(ph) { chip('<b>NEON</b><i class="' + (ph === 'dark' ? 'hot' : '') + '">' + (ph === 'dark' ? 'DARK \u00b7 move' : ph === 'buzz' ? 'buzzing' : 'lit') + '</i>'); }
-    var FP = null; ns.force = function (v) { FP = v || null; ph0 = FP || ''; if (FP) apply(FP); }; /* test harness: 'dark' | 'lit' | null = clock */
+    function chipF(ph) { chip('<b>NEON</b><i class="' + (ph === 'dark' ? 'jsh' : '') + '">' + (ph === 'dark' ? 'DARK \u00b7 move' : ph === 'buzz' ? 'buzzing' : 'lit') + '</i>'); }
+    var FP = null; ns.force = function (v) { FP = v || null; ph0 = FP || ''; if (FP) { apply(FP); chipF(FP); } }; /* test harness: 'dark' | 'lit' | null = clock */
     ns.phase = function () { return ph0; }; ns.clock = function (t) { if (t != null) { tc = t; ph0 = ''; } return tc; };
     return {
       pop: function () { twCss(); tc = 0; wb = false; ph0 = ''; ns.rngK = 1;
         VEIL = el('jsveil'); VEIL.style.width = D.street.w + 'px'; VEIL.style.height = D.street.h + 'px'; VEIL.style.zIndex = '3000'; VEIL.classList.add('wake'); later(1400, function () { if (VEIL) VEIL.classList.remove('wake'); });
         SG = T.signs.map(function (g) { var e = el('jsneon' + (g[4] === 'v' ? ' v' : '')); e.textContent = g[2]; e.style.left = g[0] + 'px'; e.style.top = g[1] + 'px'; e.style.zIndex = '3001';
-          e.style.color = 'rgb(' + g[3] + ')'; e.style.textShadow = '0 0 4px rgb(' + g[3] + '),0 0 12px rgba(' + g[3] + ',.8),0 0 22px rgba(' + g[3] + ',.5)'; e.style.transform = g[4] === 'v' ? 'translate(-50%,-50%)' : 'translate(-50%,-50%)'; return e; });
+          e.style.color = 'rgb(' + g[3] + ')'; e.style.textShadow = '0 0 4px rgb(' + g[3] + '),0 0 12px rgba(' + g[3] + ',.8),0 0 22px rgba(' + g[3] + ',.5)'; e.style.transform = 'translate(-50%,-50%)'; return e; });
+        T.signs.forEach(function (g) { var p = el('jspool'), r = g[4] === 'v' ? 150 : 210, x = g[0] + (g[4] !== 'v' ? 0 : g[0] < D.street.w / 2 ? 70 : -70), y = g[1] + (g[4] === 'v' ? 0 : 70); /* the colour each sign throws on the wet street */
+          p.style.left = (x - r) + 'px'; p.style.top = (y - r) + 'px'; p.style.width = p.style.height = (2 * r) + 'px'; p.style.zIndex = '96'; p.style.background = 'radial-gradient(closest-side,rgba(' + g[3] + ',.34),rgba(' + g[3] + ',.12) 55%,rgba(' + g[3] + ',0))'; SG.push(p); });
         evg('flicker:wake'); chipF('lit'); },
       leave: function () { var a = A(); ns.rngK = 1; if (a) a.MEN.forEach(function (f) { try { a.coneSize(f); a.coneDraw(f); } catch (e) {} }); VEIL = null; SG = []; },
       tick: function (dt) { var a = A(); if (!a) return; var s = a.ST();
@@ -77088,7 +77091,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     function tOf(c) { return FA == null ? tc : (FA ? -c.off : c.per / 2 - c.off); }
     ns.ang = function (i) { return angOf(T.cams[i], tOf(T.cams[i])); }; ns.sees = function (i) { var a = A(); return a ? sees(T.cams[i], a, tOf(T.cams[i])) : false; };
     ns.clock = function (t) { if (t != null) { tc = t; } return tc; };
-    function chipF(h) { chip('<b>CAMERAS</b><i class="' + (h ? 'hot' : '') + '">' + (h ? '\u25cf REC \u00b7 move' : 'sweeping') + '</i>'); }
+    function chipF(h) { chip('<b>CAMERAS</b><i class="' + (h ? 'jsh' : '') + '">' + (h ? '\u25cf REC \u00b7 move' : 'sweeping') + '</i>'); }
     return {
       pop: function () { twCss(); tc = 0; wb = false; ph0 = ''; SEEN = T.cams.map(function () { return 0; }); HOT = T.cams.map(function () { return false; });
         EL = T.cams.map(function (c) { var box = el('jscam', '<i></i><b></b>'), cone = el('jscone'), h = 2 * c.rng * Math.tan(c.ang * Math.PI / 180);
@@ -77102,7 +77105,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
         if (wb) { wb = false; SEEN = SEEN.map(function () { return 0; }); }
         if (FA == null) tc += dt; var any = false;
         T.cams.forEach(function (c, i) { var t = tOf(c); drawCone(i, t); var v = sees(c, a, t);
-          if (v !== HOT[i]) { HOT[i] = v; EL[i].cone.classList.toggle('hot', v); if (v) evg('cam:hot:' + i); }
+          if (v !== HOT[i]) { HOT[i] = v; EL[i].cone.classList.toggle('jsh', v); if (v) evg('cam:hot:' + i); }
           SEEN[i] = v ? SEEN[i] + dt : 0; if (v) any = true;
           if (v && !MU && SEEN[i] >= T.see && !a.busy() && !W.wsSeen) { SEEN[i] = 0; var f = nearest(); if (f) { evg('cam:spot:' + i + ':' + f.key); try { a.snd('ui', 0.4); } catch (e) {} a.spotted(f, 'camera'); } } });
         var st = any ? 'rec' : 'sweep'; if (st !== ph0) { ph0 = st; chipF(any); } }
@@ -77123,7 +77126,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     ns.line = function () { return P.map(function (p) { return p.slot; }); }; ns.bodies = function () { return P.map(function (p) { return [Math.round(p.s.x), Math.round(p.s.y)]; }); };
     ns.clock = function (t) { if (t != null) tc = t; return tc; };
     var FQ = null; ns.force = function (v) { FQ = v; }; /* test harness: true = hold the line still */
-    function chipF(m) { chip('<b>THE QUEUE</b><i class="' + (m ? 'hot' : '') + '">' + (m ? 'MOVING \u00b7 move' : 'waiting') + '</i>'); }
+    function chipF(m) { chip('<b>THE QUEUE</b><i class="' + (m ? 'jsh' : '') + '">' + (m ? 'MOVING \u00b7 move' : 'waiting') + '</i>'); }
     function shuffle() { var a = A(); evg('queue:step'); mv = T.walk;
       P.forEach(function (p) { p.y0 = p.s.y; p.slot -= 1; p.y1 = sy(Math.max(0, p.slot)); });
       var head = P.filter(function (p) { return p.slot < 0; }); head.forEach(function (p) { p.gone = 1; p.y1 = T.door[1]; });

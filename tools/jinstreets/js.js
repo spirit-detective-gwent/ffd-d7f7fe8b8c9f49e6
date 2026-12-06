@@ -30,7 +30,7 @@
   /* ---------------- the twist chip: top-right under the street chip, same look as Gōda's (Erik: small HUD goes top right) ---------------- */
   function css() { if (document.getElementById('jscss')) return; var st = document.createElement('style'); st.id = 'jscss'; st.textContent = [
     '#jsChip{position:absolute;right:8px;top:calc(env(safe-area-inset-top,0px) + 134px);z-index:420;pointer-events:none;font:800 12px/1 system-ui,sans-serif;color:#f4ead2;background:linear-gradient(#2a2f55,#181b33);border-radius:13px;box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(160,170,230,.45);padding:6px 9px;display:none;gap:7px;align-items:center}',
-    '#jsChip.on{display:flex}#jsChip b{letter-spacing:.06em}#jsChip i{font-style:normal;color:#aeb6e6}#jsChip i.hot{color:#ffb35a}'
+    '#jsChip.on{display:flex}#jsChip b{letter-spacing:.06em}#jsChip i{font-style:normal;color:#aeb6e6}#jsChip i.jsh{color:#ffb35a}'
   ].join('\n'); document.head.appendChild(st); }
   var CHIP = null;
   function chip(html) { var w = document.getElementById('world'); if (!w) return; if (!html) { if (CHIP) CHIP.classList.remove('on'); return; } css();
