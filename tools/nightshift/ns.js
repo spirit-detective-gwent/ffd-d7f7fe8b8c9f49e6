@@ -145,15 +145,25 @@
       clearTimeout(radioT); radioT = setTimeout(function () { e.classList.remove('on'); }, (o && o.ms) || 3600); evn('radio:' + who); } catch (e2) {} }
   NS.radio = radio;
 
-  /* ---- art: Kenta + the new hires (tools/nightshift/paint_kenta.py: code-dyed Dock Hand body, full-body walk / idle / map / fig) ---- */
-  function wireWho(id, name, ck) { try { var KS = ['walk', 'run', 'hurt', 'kn', 'lie', 'map', 'fig', 'fig_hurt', 'fig_down', 'idle'];
+  /* ---- art: Kenta + the three night-run hires (tools/nightshift/paint_crew.py: each his own code-painted jointed figure, real walk / run / idle / sit /
+   * kneel / hurt / lying poses, map + fig + a painted-bust portrait in the PT_PAINT slot) ---- */
+  function wireWho(id, name, ck) { try { var KS = ['walk', 'run', 'hurt', 'kn', 'lie', 'map', 'fig', 'fig_hurt', 'fig_down', 'idle', 'sit'];
       KS.forEach(function (sh) { IMG[id + '_' + sh] = wUrl(id + '_' + sh); if (SHC['c2_punk_' + sh] != null) SHC[id + '_' + sh] = SHC['c2_punk_' + sh]; if (typeof SHR !== 'undefined' && SHR['c2_punk_' + sh] != null) SHR[id + '_' + sh] = SHR['c2_punk_' + sh]; });
-      SHC[id + '_walk'] = SHC[id + '_run'] = 8; SHC[id + '_idle'] = SHC[id + '_hurt'] = SHC[id + '_kn'] = 4; if (typeof SHR !== 'undefined') SHR[id + '_idle'] = 4;
-      BW_IDS[id] = 1; C2K[id] = ck; NM[id] = name; PT[id] = id + '_fig'; } catch (e) { evn('err:wire:' + id); } }
-  /* c2_boso reads 70 px vs Ryo 60 at 1.15 (see NS.K): the same body at 0.989 = Ryo's height; Kenta is a touch shorter (a kid, within ~5%) */
-  wireWho('ns_kenta', 'Kenta', 1.15 * NS.K * 0.96); wireWho('ns_hire', 'New hire', 1.15 * NS.K);
+      SHC[id + '_walk'] = SHC[id + '_run'] = 8; SHC[id + '_idle'] = SHC[id + '_hurt'] = SHC[id + '_kn'] = SHC[id + '_sit'] = 4; if (typeof SHR !== 'undefined') SHR[id + '_idle'] = SHR[id + '_sit'] = 4;
+      BW_IDS[id] = 1; C2K[id] = ck; NM[id] = name; PT[id] = id + '_fig';
+      if (typeof PT_PAINT === 'object' && typeof PT_HAS === 'object') { PT_PAINT[id] = id; PT_HAS[id + '_neutral'] = 1; } } catch (e) { evn('err:wire:' + id); } }
+  /* a seated figure: the _sit sheet (on his milk crate), one still frame per facing; no loop */
+  function sitNpc(id, x, y, dir, cls) { var k = C2K[id] || 1.15, s = sprite(id + '_sit', false, k); frameBg(s.el, id + '_sit', 0, dir || 0, SPW * k, SPH * k); s.x = x; s.y = y; s.k = k;
+    s.el.classList.add('c2npc', 'ns'); if (cls) s.el.classList.add(cls); s.el.dataset.npc = id; s.nsid = id; s.nsSit = 1; place(s, 0); (W.ints = W.ints || []).push(s); return s; }
+  NS.sitNpc = sitNpc;
+  wireWho('ns_kenta', 'Kenta', 1.15 * NS.K * 0.96); ['Hiro', 'Taki', 'Jun'].forEach(function (n) { wireWho('ns_hire_' + n.toLowerCase(), n, 1.15 * NS.K); });
+  function hireId(who) { return 'ns_hire_' + String(who || 'hiro').toLowerCase(); }
   function mkNpc(id, x, y, fa, cls) { var k0 = C2K[id], s; if (id === 'c2_bosoD') C2K[id] = (k0 || 1.15) * NS.K; try { s = c2Npc(id, x, y, fa == null ? D_ : fa); } finally { if (id === 'c2_bosoD') C2K[id] = k0; } s.el.classList.add('ns'); if (cls) s.el.classList.add(cls); s.el.dataset.npc = id; s.nsid = id; try { if (typeof waddle === 'function') waddle(s, 0, fa == null ? D_ : fa); } catch (e) {} return s; }
   function killN(s) { if (s && s.el && s.el.parentNode) s.el.remove(); if (s) s.gone = 1; }
+  /* the 3-man cap (Erik's rule: no room or map group ever holds more than 3 enemies): live posts in this room, so the night-run escorts and the siren men fill only what is left */
+  function livePosts() { var S = c2S(); return (W.dgF || []).filter(function (f) { return isPost(f) && !S.f[f.key] && !f.dead && f.s && f.s.el && f.s.el.parentNode; }); }
+  NS.livePosts = livePosts;
+  NS.roomFoes = function () { var n = livePosts().length; [].slice.call(document.querySelectorAll('.ns.nsescort,.ns.nssiren')).forEach(function (e) { if (e.parentNode) n++; }); return n; };
 
   /* ---- keys + locked doors ---- */
   var KEYN = { cold: 'Cold-store key', loft: 'Loft key', lift: 'Lift key' };
@@ -191,14 +201,14 @@
   function kenPop() { try { var c = CL(), k = room(); var want = live() && inDep() && c.endo && c.kenta !== 'out' && (c.kenta === 'follow' || k === 'dcold');
       if (!want) { if (KEN) { killN(KEN); KEN = null; KENR = null; } return; }
       if (KEN && KEN.el && KEN.el.parentNode && KENR === k) return; if (KEN) killN(KEN); KENR = k; KFLAG = {};
-      if (c.kenta === 'follow' && W.ryo) { KEN = mkNpc('ns_kenta', W.ryo.x - 10, W.ryo.y + 50, D_, 'nskenta'); } else { var a = kenAt(); KEN = mkNpc('ns_kenta', a[0], a[1], D_, 'nskenta'); try { var Dd = INT[C2R.dcold]; if (Dd) { Dd.spots = (Dd.spots || []).filter(function (q) { return q.id !== 'ns_kenta'; }); Dd.spots.push({ id: 'ns_kenta', r: [a[0] - 50, a[1] - 150, a[0] + 50, a[1] + 10], at: [a[0], a[1] + 70], face: 3, lab: 'Talk' }); if (typeof tagsBuild === 'function') tagsBuild(); } } catch (e) {} }
+      if (c.kenta === 'follow' && W.ryo) { KEN = mkNpc('ns_kenta', W.ryo.x - 10, W.ryo.y + 50, D_, 'nskenta'); } else { var a = kenAt(); KEN = sitNpc('ns_kenta', a[0], a[1], 0, 'nskenta'); try { var Dd = INT[C2R.dcold]; if (Dd) { Dd.spots = (Dd.spots || []).filter(function (q) { return q.id !== 'ns_kenta'; }); Dd.spots.push({ id: 'ns_kenta', r: [a[0] - 50, a[1] - 150, a[0] + 50, a[1] + 10], at: [a[0], a[1] + 70], face: 3, lab: 'Talk' }); if (typeof tagsBuild === 'function') tagsBuild(); } } catch (e) {} }
     } catch (e) { evn('err:kenta:' + (e && e.message)); } }
   var KEN_L = T3([['ns_kenta', '{quiet}Please don\u2019t shout.{/quiet} Masa keeps me in here between runs. The cold keeps me awake.'], ['ns_kenta', 'Endo sent you? He\u2019s the only one who talks to me.'], ['ryo', 'Stay close behind me. We\u2019re walking you out.'], ['aoi', 'Keep him out of every guard\u2019s light. If a cone catches him, it counts against us.']],
     [['ns_kenta', '{quiet}Quiet. Please.{/quiet} Masa leaves me in here between runs.'], ['ns_kenta', 'Did Endo send you?'], ['aoi', 'He did. Stay behind us and out of the cones.'], ['ryo', 'We take the south way. One room at a time.']],
     [['ns_kenta', '{quiet}Are you real?{/quiet} I thought Masa sent someone to check on me.'], ['ns_kenta', 'Endo said somebody might come.'], ['aoi', 'We\u2019re here to take you home.'], ['ryo', 'Stay right behind us. We keep you out of the light.']]);
   function kenTalk() { if (busy()) return true; var c = CL(); W.path = []; try { if (W.ryo) W.ryo.v = 0; stickEnd(); } catch (e) {}
     if (c.kenta === 'follow') { talk([['ns_kenta', 'I\u2019m right behind you.']]); return true; }
-    talk(KEN_L, function () { c.kenta = 'follow'; sv(); evn('clock:2:follow'); try { toast('Kenta follows you. Keep him out of the cones.'); } catch (e) {} var Dd = INT[C2R.dcold]; if (Dd) Dd.spots = (Dd.spots || []).filter(function (q) { return q.id !== 'ns_kenta'; }); try { if (typeof tagsBuild === 'function') tagsBuild(); } catch (e2) {} }); return true; }
+    talk(KEN_L, function () { c.kenta = 'follow'; sv(); if (KEN && KEN.nsSit) { killN(KEN); KEN = null; KENR = null; kenPop(); } evn('clock:2:follow'); try { toast('Kenta follows you. Keep him out of the cones.'); } catch (e) {} var Dd = INT[C2R.dcold]; if (Dd) Dd.spots = (Dd.spots || []).filter(function (q) { return q.id !== 'ns_kenta'; }); try { if (typeof tagsBuild === 'function') tagsBuild(); } catch (e2) {} }); return true; }
   NS.kenTalk = kenTalk;
   /* he trails Ryo (rides the existing c2Frame wrap, only while following) and a guard's cone that catches him is +1 Heat (once per man per room) */
   function kenTrail(dt) { if (!KEN || !KEN.el || !KEN.el.parentNode || CL().kenta !== 'follow' || !W.ryo || W.dlg || W.cut) return; var r = W.ryo, d = Math.hypot(r.x - KEN.x, r.y - KEN.y);
@@ -281,21 +291,23 @@
   var RUN = null;
   function nextHire() { var h = hires(); for (var i = 0; i < HIRES.length; i++) if (!h[HIRES[i]]) return HIRES[i]; return null; }
   function askCss() { if (document.getElementById('nsAskCss')) return; var st = document.createElement('style'); st.id = 'nsAskCss'; st.textContent = '#nsAsk{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);z-index:430;display:flex;gap:10px;justify-content:center;padding:0 12px}#nsAsk button{flex:1;max-width:170px;font:800 14px/1.15 system-ui,sans-serif;color:#fff;background:linear-gradient(#3b4a7a,#232c4c);border:2px solid #0d0b0e;border-radius:12px;padding:12px 8px;box-shadow:0 3px 0 #0d0b0e}#nsAsk button.go{background:linear-gradient(#c8402e,#8e2418)}'; document.head.appendChild(st); }
-  function nightRun(who) { who = who || nextHire(); if (!who || RUN || busy() || !inDep()) return false; var k = room(); if (k === 'dyard' || k === 'dshut') return false; RUN = { who: who, room: k }; evn('run:call:' + who);
+  function nightRun(who) { who = who || nextHire(); if (!who || RUN || busy() || !inDep()) return false; var k = room(); if (k === 'dyard' || k === 'dshut') return false; var nEsc = Math.min(2, 3 - livePosts().length); if (nEsc < 1) { evn('run:full:' + k); return false; } RUN = { who: who, room: k }; evn('run:call:' + who);
     radio('DISPATCH', who.toUpperCase() + '. Night run. Lift.', { red: 1, ms: 5200 }); var r = W.ryo, side = r.x < 800 ? 1 : -1, y = Math.min(960, Math.max(560, r.y + 10));
-    var h = mkNpc('ns_hire', 800 - side * 300, y, side > 0 ? 0 : Math.PI, 'nshire'), g1 = mkNpc('c2_bosoD', 800 - side * 360, y - 8, side > 0 ? 0 : Math.PI, 'nsescort'), g2 = mkNpc('c2_bosoD', 800 - side * 240, y + 8, side > 0 ? 0 : Math.PI, 'nsescort'); RUN.n = [h, g1, g2];
-    [h, g1, g2].forEach(function (q) { (W.c2a = W.c2a || []).push({ s: q, tx: 800 + side * 680, ty: y, sp: 70, fa: side > 0 ? 0 : Math.PI, done: function () { RUN && RUN.n && RUN.n.indexOf(q) >= 0 && resolve('pass'); } }); });
+    var h = mkNpc(hireId(who), 800 - side * 300, y, side > 0 ? 0 : Math.PI, 'nshire'), all = [h]; RUN.esc = nEsc;
+    if (nEsc >= 1) all.push(mkNpc('c2_bosoD', 800 - side * 360, y - 8, side > 0 ? 0 : Math.PI, 'nsescort')); if (nEsc >= 2) all.push(mkNpc('c2_bosoD', 800 - side * 240, y + 8, side > 0 ? 0 : Math.PI, 'nsescort')); RUN.n = all; evn('run:escort:' + nEsc);
+    all.forEach(function (q) { (W.c2a = W.c2a || []).push({ s: q, tx: 800 + side * 680, ty: y, sp: 70, fa: side > 0 ? 0 : Math.PI, done: function () { RUN && RUN.n && RUN.n.indexOf(q) >= 0 && resolve('pass'); } }); });
     askCss(); var box = document.createElement('div'); box.id = 'nsAsk'; box.innerHTML = '<button class="go" data-a="between">Get between them</button><button data-a="pass">Let them pass</button>'; (document.getElementById('world') || document.body).appendChild(box);
     box.addEventListener('click', function (ev0) { var b = ev0.target.closest && ev0.target.closest('button'); if (b) resolve(b.dataset.a); }); return true; }
   NS.nightRun = nightRun;
-  function clearRun() { if (!RUN) return; (RUN.n || []).forEach(killN); (W.c2a || []).length && (W.c2a = (W.c2a || []).filter(function (q) { return !q.s || !q.s.nsid || (q.s.nsid !== 'ns_hire' && q.s.nsid !== 'c2_bosoD'); })); var b = document.getElementById('nsAsk'); if (b) b.remove(); }
+  function clearRun() { if (!RUN) return; (RUN.n || []).forEach(killN); (W.c2a || []).length && (W.c2a = (W.c2a || []).filter(function (q) { return !q.s || !q.s.nsid || (!/^ns_hire/.test(q.s.nsid) && q.s.nsid !== 'c2_bosoD'); })); var b = document.getElementById('nsAsk'); if (b) b.remove(); }
   function resolve(how) { if (!RUN) return; var R = RUN, hh = hires(); var b = document.getElementById('nsAsk'); if (b) b.remove();
     if (how === 'pass') { hh[R.who] = 'taken'; sv(); evn('run:taken:' + R.who); clearRun(); RUN = null; hud(true); try { toast(R.who + ' is taken on the run. Gone from the depot. His hard-hat hook is empty.'); } catch (e) {} radio('LIFT', R.who + ' aboard. Six-oh-five rolling.', { red: 1 }); return; }
-    evn('run:between:' + R.who); var keys = ['ns_run_' + R.who + '_a', 'ns_run_' + R.who + '_b']; clearRun(); var pos = [['c2_boso', W.ryo.x - 60, W.ryo.y - 40], ['c2_boso', W.ryo.x + 60, W.ryo.y - 40]]; R.fight = 1;
-    try { FFFcall(function () { fight(['c2_boso', 'c2_boso'], false, { dg: 'c2', dgk: keys[0], dgks: keys, s2: 1, s2sh: 1, nsrun: R.who, c2pos: pos }); }); } catch (e) { evn('err:run:fight:' + (e && e.message)); RUN = null; } }
+    evn('run:between:' + R.who); var ne = R.esc || 2, keys = ['ns_run_' + R.who + '_a', 'ns_run_' + R.who + '_b'].slice(0, ne); clearRun(); var pos = [['c2_boso', W.ryo.x - 60, W.ryo.y - 40], ['c2_boso', W.ryo.x + 60, W.ryo.y - 40]].slice(0, ne); R.fight = 1;
+    try { FFFcall(function () { fight(['c2_boso', 'c2_boso'].slice(0, ne), false, { dg: 'c2', dgk: keys[0], dgks: keys, s2: 1, s2sh: 1, nsrun: R.who, c2pos: pos }); }); } catch (e) { evn('err:run:fight:' + (e && e.message)); RUN = null; } }
   function FFFcall(fn) { W.path = []; try { if (W.ryo) W.ryo.v = 0; stickEnd(); } catch (e) {} fn(); }
   if (typeof onFightEnd === 'function') { var ofe1 = onFightEnd; onFightEnd = function (win, c) { var r = ofe1.apply(this, arguments);
-      try { if (c && c.nsrun) { var hh = hires(), who = c.nsrun; if (win) { hh[who] = 'saved'; evn('run:saved:' + who); try { toast(who + ' is free. He walks home.'); } catch (e) {} } else { hh[who] = 'taken'; evn('run:taken:' + who + ':lost'); } sv(); RUN = null; hud(true); }
+      try { if (c && c.nsrun) { var hh = hires(), who = c.nsrun; if (win) { hh[who] = 'saved'; evn('run:saved:' + who); var HL = { Hiro: 'They had my name on a clipboard. I signed up to stack boxes.', Taki: 'Second week on the job. Nobody said anything about the lift.', Jun: 'I don\u2019t even know where that train goes. Thank you.' };
+          later(1100, function () { var go = function () { if (busy()) return later(700, go); talk([[hireId(who), HL[who] || 'Thank you.'], ['ryo', 'Go home. Don\u2019t come back tonight.']], function () { try { toast(who + ' is free. He walks home.'); } catch (e) {} }); }; go(); }); } else { hh[who] = 'taken'; evn('run:taken:' + who + ':lost'); } sv(); RUN = null; hud(true); }
         var ks = c ? (c.dgks || (c.dgk ? [c.dgk] : [])) : []; if (win && ks.length) keyFromFight(ks); } catch (e) { evn('err:fe2:' + (e && e.message)); } return r; }; }
 
   /* the night runs: while the 6:05 is still on the board a radio call fires the first time you enter these rooms (one run per room, one timer, no loop) */
@@ -325,7 +337,7 @@
       redCss(); var w = document.getElementById('world') || document.body, red = document.createElement('div'); red.id = 'nsRed'; w.appendChild(red); later(3400, function () { if (red.parentNode) red.remove(); });
       radio('GATE', 'Siren! Lockdown. Everybody to ' + (NAMES_[k] || 'the room') + '.', { red: 1, ms: 3600 });
       var r = W.ryo, y = Math.min(980, Math.max(600, r.y)), L = Math.max(300, r.x - 330), R = Math.min(1300, r.x + 330), keys = ['ns_sir_' + n + '_a', 'ns_sir_' + n + '_b', 'ns_sir_' + n + '_c'], fa = [0, 0, Math.PI];
-      var men = [mkNpc('c2_bosoD', L, y - 30, 0, 'nssiren'), mkNpc('c2_bosoD', L - 10, y + 30, 0, 'nssiren'), mkNpc('c2_bosoD', R, y, Math.PI, 'nssiren')]; SIR.n2 = men; var fired = 0;
+      var lp = livePosts().slice(0, 3), spots = [[L, y - 30, 0], [L - 10, y + 30, 0], [R, y, Math.PI]], men = spots.slice(0, 3 - lp.length).map(function (q) { return mkNpc('c2_bosoD', q[0], q[1], q[2], 'nssiren'); }); SIR.n2 = men; SIR.posts = lp.map(function (f) { return f.key; }); keys = keys.slice(0, men.length).concat(SIR.posts); evn('siren:men:' + men.length + '+posts:' + lp.length); var fired = 0;
       function fire() { if (fired) return; fired = 1; if (busy() && !W.dgFight) { fired = 0; later(500, fire); return; } men.forEach(killN); (W.c2a = (W.c2a || []).filter(function (q) { return !q.s || !q.s.el || q.s.el.parentNode; })); W.path = []; try { if (W.ryo) W.ryo.v = 0; stickEnd(); } catch (e) {}
         try { fight(['c2_boso', 'c2_boso', 'c2_boso'], false, { dg: 'c2', dgk: keys[0], dgks: keys, s2: 1, s2sh: 1, nssiren: n, c2pos: [['c2_boso', L, y], ['c2_boso', L - 10, y + 30], ['c2_boso', R, y]],
             joinIn: { id: 'c2_boso', round: 2, n: 2, nm: (typeof NM !== 'undefined' && NM.c2_boso) || 'Rider', line: 'Two more Riders close in from behind.' } }); } catch (e) { SIR = null; evn('err:siren:fight:' + (e && e.message)); } }
@@ -352,7 +364,7 @@
             if (b.joinIn && c.nsJoin && !b.joinIn.nsB) { b.joinIn.hp = (b.joinIn.hp | 0) + c.nsJoin; b.joinIn.nsB = 1; } evn('bonus:' + b.grp.map(function (s) { return s.max; }).join(',')); if (typeof U.render === 'function') try { U.render(false); } catch (eR) {} } } catch (e) { evn('err:bonus:' + (e && e.message)); } return r; }; } }
   fightHook();
   if (typeof onFightEnd === 'function') { var ofe3 = onFightEnd; onFightEnd = function (win, c) { var r = ofe3.apply(this, arguments);
-      try { if (c && c.nssiren) { var S0 = SIR; SIR = null; if (S0 && S0.n2) S0.n2.forEach(killN); setHeat(1, 'siren:over'); evn('siren:over:' + (win ? 'won' : 'lost')); if (win) radio('GATE', 'Lockdown over. Heat is down. They are still looking.', { red: 1, ms: 3500 }); } } catch (e) { evn('err:fe3:' + (e && e.message)); } return r; }; }
+      try { if (c && c.nssiren) { var S0 = SIR; SIR = null; if (S0 && S0.n2) S0.n2.forEach(killN); if (win && S0 && S0.posts && S0.posts.length) { var SF = c2S().f; S0.posts.forEach(function (k) { SF[k] = 1; }); (W.dgF || []).forEach(function (f) { if (S0.posts.indexOf(f.key) >= 0) { f.dead = 1; if (f.s && f.s.el && f.s.el.parentNode) f.s.el.remove(); if (f.skCone && f.skCone.parentNode) f.skCone.remove(); } }); sv(); } setHeat(1, 'siren:over'); evn('siren:over:' + (win ? 'won' : 'lost')); if (win) radio('GATE', 'Lockdown over. Heat is down. They are still looking.', { red: 1, ms: 3500 }); } } catch (e) { evn('err:fe3:' + (e && e.message)); } return r; }; }
 
   /* ---- Masa: evil by choice, no friendly pick, no regular-guy line, no memory. The medallion (the wisp + smoke are kept) ---- */
   var VO = P5.VO || {}, VO0 = { shutter: VO.shutter };
