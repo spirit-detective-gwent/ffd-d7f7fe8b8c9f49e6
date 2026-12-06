@@ -459,7 +459,7 @@
    * A new small room behind the toll booth ('nback', door at the booth's right end), open once the depot debrief is done.
    * Canvas2D painted once per state (no loop). The box: black lacquer on a red stand, two padlocks and a chain,
    * one slot per boss medallion in FFF_TKQ.ORDER (Masa, Goda, Jin, and a fourth with no name plate). E().nsShrine[k]=1 fills a slot. */
-  var BRW = 1600, BRH = 1125, BACK_ID = 'c2_ns_nback', BACK_DOOR = [3482, 320], SLOTS = ['depot', 'sento', 'game', 'arcade'],
+  var BOX = [1305, 500], BRW = 1600, BRH = 1125, BACK_ID = 'c2_ns_nback', BACK_DOOR = [3482, 320], SLOTS = ['depot', 'sento', 'game', 'arcade'],
       SLOTN = { depot: 'MASA', sento: 'G\u014cDA', game: 'JIN', arcade: '' };
   function shrineState() { var e = E(), m = e.nsShrine || {}; return SLOTS.map(function (k) { return m[k] ? 1 : 0; }); }
   NS.shrine = shrineState;
@@ -467,8 +467,8 @@
   function backDef() { if (INT[BACK_ID]) return INT[BACK_ID]; C2R.nback = BACK_ID;
     INT[BACK_ID] = { id: BACK_ID, n: 'Nails\u2019 back room', w: BRW, h: BRH, src: 'world/ns_nback.paint', tiles: 1, cell: 15, dg: 'c2', c2: 'nback', deep: 1, safe: 1, mus: 'c2night', nq: 1,
       open: [[160, 470, 1440, 1062], [725, 1062, 875, 1125]], 'in': [800, 1010, 3], back: [800, 1010, 3],
-      block: [[668, 440, 932, 590], [160, 470, 470, 640], [1170, 470, 1440, 600]], spots: [{ id: 'ns_back_exit', r: [719, 1062, 881, 1125], at: [800, 1060], face: 0, lab: 'Arcade' },
-        { id: 'ns_shrine', r: [660, 400, 940, 600], at: [800, 650], face: 3, lab: 'Box' }, { id: 'ns_back_desk', r: [1170, 420, 1440, 620], at: [1300, 670], face: 3, lab: 'Desk' }] };
+      block: [[160, 470, 470, 640], [1170, 470, 1440, 600]], spots: [{ id: 'ns_back_exit', r: [719, 1062, 881, 1125], at: [800, 1060], face: 0, lab: 'Arcade' },
+        { id: 'ns_shrine', r: [1245, 445, 1365, 525], at: [1305, 670], face: 3, lab: 'Box' }, { id: 'ns_back_desk', r: [1170, 520, 1440, 620], at: [1200, 670], face: 3, lab: 'Ledger' }] };
     INT[BACK_ID].base = INT[BACK_ID].block; try { TAGS_IN[BACK_ID] = {}; } catch (e) {} return INT[BACK_ID]; }
   backDef();
   try { var AMBX = root.FFF_AMB_X = root.FFF_AMB_X || {}; AMBX.nback = { top: 'rgba(255,190,120,.10)', bot: 'rgba(20,18,30,.30)', rain: 0, motes: 5, steamN: 0, lamps: [[1385, 470, '255,214,150', 60, 0.24, 'lamp']] }; } catch (eA) {}
@@ -491,23 +491,40 @@
     pR(g, 170, 330, 120, 300, '#1f2a44', 4); pR(g, 186, 352, 88, 70, '#0b0f1a', 3); pR(g, 190, 440, 80, 30, '#3a4a70', 3); pT(g, 'GAME', 230, 500, 26, '#e04060');
     for (i = 0; i < 3; i++) pR(g, 310, 560 - i * 46, 140, 44, '#5b4636', 4); pT(g, '\u00a5', 380, 515, 26, '#d9c27a');
     pR(g, 1170, 470, 270, 120, '#5a3b2a', 4); pR(g, 1170, 590, 24, 50, '#3e281c', 3); pR(g, 1416, 590, 24, 50, '#3e281c', 3);
-    pR(g, 1210, 486, 110, 64, '#e8dfc8', 3); g.strokeStyle = '#8b8170'; g.lineWidth = 2; for (i = 0; i < 4; i++) { g.beginPath(); g.moveTo(1220, 500 + i * 12); g.lineTo(1310, 500 + i * 12); g.stroke(); }
-    pE(g, 1385, 470, 30, 10, '#2a2a2a', 3); pR(g, 1381, 400, 8, 70, '#2a2a2a', 0); g.fillStyle = '#e0b84a'; g.beginPath(); g.moveTo(1350, 410); g.lineTo(1420, 410); g.lineTo(1400, 380); g.lineTo(1370, 380); g.closePath(); g.fill(); g.strokeStyle = '#1a1220'; g.lineWidth = 3; g.stroke();
-    var lg = g.createRadialGradient(1385, 470, 0, 1385, 470, 220); lg.addColorStop(0, 'rgba(255,214,120,.28)'); lg.addColorStop(1, 'rgba(255,214,120,0)'); g.fillStyle = lg; g.fillRect(1165, 250, 440, 440);
+    pR(g, 1178, 492, 36, 44, '#e8dfc8', 3); g.strokeStyle = '#8b8170'; g.lineWidth = 2; for (i = 0; i < 3; i++) { g.beginPath(); g.moveTo(1183, 503 + i * 11); g.lineTo(1209, 503 + i * 11); g.stroke(); }
+    pE(g, 1418, 474, 20, 7, '#2a2a2a', 3); pR(g, 1415, 420, 6, 54, '#2a2a2a', 0); g.fillStyle = '#e0b84a'; g.beginPath(); g.moveTo(1392, 428); g.lineTo(1444, 428); g.lineTo(1430, 402); g.lineTo(1406, 402); g.closePath(); g.fill(); g.strokeStyle = '#1a1220'; g.lineWidth = 3; g.stroke();
+    var lg = g.createRadialGradient(1380, 480, 0, 1380, 480, 200); lg.addColorStop(0, 'rgba(255,214,120,.26)'); lg.addColorStop(1, 'rgba(255,214,120,0)'); g.fillStyle = lg; g.fillRect(1165, 250, 440, 440);
     /* Punk red: two posters */
     pR(g, 300, 120, 110, 150, '#c8283a', 3); pT(g, 'PUNKS', 355, 190, 24, '#fff2e0'); pR(g, 1190, 120, 110, 150, '#d6243a', 3); pT(g, '\u738b', 1245, 195, 64, '#1a1220');
-    /* the shrine box: low red stand, black lacquer box, gold trim, two padlocks + a chain, four slots */
-    g.save(); g.translate(800, 580); g.scale(0.55, 0.55); g.translate(-800, -580);
-    pR(g, 560, 470, 480, 70, '#9a1c2a', 4); pR(g, 580, 540, 30, 40, '#6e121e', 3); pR(g, 990, 540, 30, 40, '#6e121e', 3);
-    pR(g, 590, 300, 420, 175, '#15121a', 5); pR(g, 590, 300, 420, 20, '#2a2430', 0); g.strokeStyle = '#c9a54a'; g.lineWidth = 4; g.strokeRect(602, 312, 396, 151);
-    for (i = 0; i < 4; i++) { var cx = 650 + i * 100, cy = 380, k = SLOTS[i];
-      pE(g, cx, cy, 34, 34, '#0a080d', 4); g.strokeStyle = '#c9a54a'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, 38, 0, Math.PI * 2); g.stroke();
-      if (st[i]) { var mg = g.createRadialGradient(cx, cy, 4, cx, cy, 60); mg.addColorStop(0, 'rgba(160,110,255,.55)'); mg.addColorStop(1, 'rgba(160,110,255,0)'); g.fillStyle = mg; g.fillRect(cx - 60, cy - 60, 120, 120);
-        pE(g, cx, cy, 28, 28, '#8f8b94', 3); pE(g, cx, cy, 19, 19, '#a8a4ad', 2); g.strokeStyle = '#6e6a74'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - 9, cy - 9); g.lineTo(cx + 9, cy + 9); g.moveTo(cx + 9, cy - 9); g.lineTo(cx - 9, cy + 9); g.stroke(); }
-      pR(g, cx - 40, 430, 80, 24, '#2a2430', 2); if (SLOTN[k]) pT(g, SLOTN[k], cx, 443, 15, '#c9a54a'); else pT(g, '\u2014', cx, 443, 15, '#6a5f6e'); }
-    g.strokeStyle = '#7d7882'; g.lineWidth = 7; g.setLineDash([12, 6]); g.beginPath(); g.moveTo(590, 330); g.quadraticCurveTo(800, 470, 1010, 330); g.stroke(); g.setLineDash([]);
-    [[700, 440], [900, 440]].forEach(function (q) { pR(g, q[0] - 18, q[1], 36, 30, '#c9a54a', 3); g.strokeStyle = '#1a1220'; g.lineWidth = 6; g.beginPath(); g.arc(q[0], q[1], 12, Math.PI, 0); g.stroke(); pE(g, q[0], q[1] + 15, 4, 4, '#1a1220', 0); });
-    g.restore(); return cv; }
+    /* the holder: a SMALL black lacquer jewelry box on the desk (no stand, no chain), lid open, four small recesses */
+    paintBox(g, BOX[0], BOX[1], 1, st);
+    return cv; }
+  /* ---- the medallions: Gouki's medallion (Ch1: the gray coat's token, a small black disc warm as a coal, ringed with carved marks, one cut backwards, a faint glow)
+   * one size for all four = Gouki's in-game disc (the .c2seal ring: 44px glow around a 28px body); each boss only changes the tint of the glow ---- */
+  var MED_D = 14, GLOW = { depot: [160, 110, 255], sento: [90, 200, 210], game: [235, 100, 190], arcade: [235, 70, 70] };
+  function paintMedal(g, cx, cy, s, rgb, back) { var r = MED_D / 2 * s, gl = g.createRadialGradient(cx, cy, r * 0.5, cx, cy, r * 2.3);
+    gl.addColorStop(0, 'rgba(' + rgb + ',.38)'); gl.addColorStop(1, 'rgba(' + rgb + ',0)'); g.fillStyle = gl; g.fillRect(cx - r * 2.4, cy - r * 2.4, r * 4.8, r * 4.8);
+    var bd = g.createRadialGradient(cx, cy, r * 0.1, cx, cy, r); bd.addColorStop(0, '#5a2e1a'); bd.addColorStop(0.45, '#2a1a16'); bd.addColorStop(1, '#0d0a0c');
+    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = bd; g.fill(); g.strokeStyle = '#08060a'; g.lineWidth = Math.max(1, 1.6 * s); g.stroke();
+    g.beginPath(); g.arc(cx, cy, r * 0.58, 0, Math.PI * 2); g.strokeStyle = 'rgba(255,150,70,.34)'; g.lineWidth = Math.max(0.8, 0.9 * s); g.stroke(); /* the coal warmth at the rim of the inner field */
+    var N = 10, i; g.strokeStyle = '#c9843e'; g.lineWidth = Math.max(0.8, 1 * s); g.lineCap = 'round';
+    for (i = 0; i < N; i++) { var an = i / N * Math.PI * 2 - Math.PI / 2, flip = (i === back) ? -1 : 1; g.save(); g.translate(cx + Math.cos(an) * r * 0.79, cy + Math.sin(an) * r * 0.79); g.rotate(an + Math.PI / 2); g.scale(flip, 1);
+      var u = r * 0.2; g.beginPath(); g.moveTo(0, -u); g.lineTo(0, u); g.moveTo(0, -u); g.lineTo(u * 0.8, -u * 0.35); g.moveTo(0, u * 0.1); g.lineTo(u * 0.8, u * 0.6); g.stroke(); g.restore(); }
+    g.beginPath(); g.arc(cx, cy, r * 0.12, 0, Math.PI * 2); g.fillStyle = 'rgba(255,170,90,.55)'; g.fill(); }
+  NS.paintMedal = paintMedal;
+  /* one jewelry box: body + open lid tilted back, four recesses; s = scale (1 = in the room, ~5 = the close-up) */
+  function paintBox(g, cx, cy, s, st) { var w = 84 * s, h = 26 * s, x0 = cx - w / 2, y0 = cy - h / 2, i;
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(cx, y0 + h + 2 * s, w * 0.54, 3.5 * s, 0, 0, Math.PI * 2); g.fill();
+    g.lineWidth = Math.max(1.5, 1.3 * s); g.strokeStyle = '#1a1220'; g.fillStyle = '#26202c'; g.beginPath(); g.moveTo(x0 + 3 * s, y0 - 17 * s); g.lineTo(x0 + w - 3 * s, y0 - 17 * s); g.lineTo(x0 + w, y0); g.lineTo(x0, y0); g.closePath(); g.fill(); g.stroke(); /* the open lid */
+    g.fillStyle = '#3a1a2a'; g.fillRect(x0 + 6 * s, y0 - 14 * s, w - 12 * s, 11 * s); /* red-lined inside of the lid */
+    g.fillStyle = '#111017'; g.beginPath(); g.rect(x0, y0, w, h); g.fill(); g.stroke();
+    g.fillStyle = '#4a1624'; g.fillRect(x0 + 3 * s, y0 + 3 * s, w - 6 * s, h - 7 * s); /* red velvet bed */
+    g.strokeStyle = 'rgba(201,165,74,.8)'; g.lineWidth = Math.max(1, 1.2 * s); g.strokeRect(x0 + 1 * s, y0 + 1 * s, w - 2 * s, h - 2 * s); /* gold trim */
+    g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(x0 + 2 * s, y0 + h - 3 * s, w - 4 * s, 1.5 * s);
+    for (i = 0; i < 4; i++) { var mx = cx + (i - 1.5) * 20 * s, my = y0 + h / 2 + 0.5 * s;
+      g.beginPath(); g.arc(mx, my, 9 * s, 0, Math.PI * 2); g.fillStyle = '#0a070b'; g.fill(); g.strokeStyle = '#8e6a2e'; g.lineWidth = Math.max(1, 1.2 * s); g.stroke();
+      if (st[i]) paintMedal(g, mx, my, s, GLOW[SLOTS[i]].join(','), i === 0 ? 3 : (i + 2) % 10); } } 
+  NS.paintBox = paintBox;
   NS.paintBack = paintBack;
   var BCV = null, BSIG = '';
   function backPaint() { if (room() !== 'nback') { var o = document.getElementById('nsBackRoom'); if (o) o.remove(); return; }
@@ -518,10 +535,16 @@
   function backDoorSync() { var D = INT.c2_arcade; if (!D || !D.spots) return; var has = D.spots.some(function (q) { return q.id === 'ns_back_door'; }), want = backOpen();
     if (want && !has) D.spots.push({ id: 'ns_back_door', r: [BACK_DOOR[0] - 70, 180, BACK_DOOR[0] + 70, 290], at: [BACK_DOOR[0], BACK_DOOR[1]], face: 3, lab: 'Back room' });
     else if (!want && has) D.spots = D.spots.filter(function (q) { return q.id !== 'ns_back_door'; }); else return; try { if (room() === 'arcade' && typeof tagsBuild === 'function') tagsBuild(); } catch (e) {} }
-  function shrineLook() { var st = shrineState(), n = st.reduce(function (a, b) { return a + b; }, 0); evn('shrine:look:' + n);
-    talk([['', '<p class="dim">A black lacquer box on a red stand. Two padlocks, a chain through both handles. Four round slots in the lid.</p>'],
-      ['', '<p class="dim">' + (n <= 1 ? 'Masa\u2019s medallion sits in the first slot. The purple in it barely moves.' : n + ' slots are full. The purple in them moves together, like breathing.') + '</p>'],
-      ['aoi', '{quiet}One slot has no name plate.{/quiet}'], ['ryo', '{quiet}Whose is that one?{/quiet}'], ['aoi', '{quiet}Don\u2019t touch it. He\u2019ll know.{/quiet}']]); return true; }
+  /* the close-up: the box and its medallions at ~5x on a dark card, held while the lines play (one canvas, removed after) */
+  function closeCss() { if (document.getElementById('nsCloseCss')) return; var st = document.createElement('style'); st.id = 'nsCloseCss'; st.textContent = '#nsClose{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 90px);z-index:420;display:flex;justify-content:center;pointer-events:none;animation:nsClIn .25s ease-out}#nsClose canvas{width:360px;height:260px;border:3px solid #0d0b0e;border-radius:14px;background:#14101a;box-shadow:0 8px 24px rgba(0,0,0,.65)}@keyframes nsClIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}'; document.head.appendChild(st); }
+  function closeUp(on) { var o = document.getElementById('nsClose'); if (o) o.remove(); if (!on) return; closeCss(); var cv = document.createElement('canvas'); cv.width = 720; cv.height = 520; var g = cv.getContext('2d'), gr = g.createRadialGradient(360, 300, 20, 360, 300, 420); gr.addColorStop(0, '#3a2a30'); gr.addColorStop(1, '#14101a'); g.fillStyle = gr; g.fillRect(0, 0, 720, 520);
+    g.fillStyle = '#5a3b2a'; g.fillRect(0, 452, 720, 68); g.fillStyle = 'rgba(255,214,120,.10)'; g.fillRect(0, 452, 720, 6); paintBox(g, 360, 335, 7.4, shrineState()); g.font = '700 22px Georgia,serif'; g.textAlign = 'center'; g.fillStyle = '#c9a54a'; SLOTS.forEach(function (k, i) { g.fillText(SLOTN[k] || '\u2014', 360 + (i - 1.5) * 20 * 7.4, 492); });
+    o = document.createElement('div'); o.id = 'nsClose'; o.appendChild(cv); (document.getElementById('world') || document.body).appendChild(o); evn('shrine:closeup'); }
+  NS.closeUp = closeUp;
+  function shrineLook() { var st = shrineState(), n = st.reduce(function (a, b) { return a + b; }, 0); evn('shrine:look:' + n); closeUp(true);
+    talk([['', '<p class="dim">A palm-sized black lacquer box on Nails\u2019 desk, lid thrown back. Four coin-sized recesses in red velvet.</p>'],
+      ['', '<p class="dim">' + (n <= 1 ? 'Masa\u2019s medallion sits in the first. A black disc, warm as a coal, ringed with carved marks. One of them is cut backwards. A faint purple breathes off it.' : n + ' recesses are full. Each disc has the same carved ring, the same backwards mark, and its own colour of glow.') + '</p>'],
+      ['aoi', '{quiet}The same marks as Gouki\u2019s.{/quiet}'], ['ryo', '{quiet}One recess has no name plate.{/quiet}'], ['aoi', '{quiet}Don\u2019t touch it. He\u2019ll know.{/quiet}']], function () { closeUp(false); }); return true; }
   function backGo(at) { try { W.path = []; if (W.ryo) W.ryo.v = 0; stickEnd(); } catch (e) {} c2Go(at ? 'arcade' : 'nback', at || [800, 1010, 3]); }
   if (typeof c2ActC === 'function') { var caB = c2ActC; c2ActC = function (k, a) { try { var A = String(a || '');
         if (A === 'ns_back_door' && backOpen()) { evn('back:enter'); backGo(); return true; }
