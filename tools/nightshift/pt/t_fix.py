@@ -74,9 +74,9 @@ async def main():
             await J(pg, "document.querySelector('#nsAsk button[data-a=between]').click();1"); fb = await inb(pg, 8000); await win(pg); await pg.wait_for_timeout(2300)
             for _ in range(20):
                 tx = await J(pg, "(document.getElementById('wdlg')||{}).innerText||''")
-                if 'train' in tx: break
+                if 'Jun' in tx: break
                 await pg.wait_for_timeout(250)
-            await snap(pg, 'd0_hire_jun_saved_bust'); ok('hire:saved_line_spoken', 'train goes' in tx, tx[:120]); await drain(pg, 10)
+            await pg.wait_for_timeout(900); await snap(pg, 'd0_hire_jun_saved_bust'); ln = ' '.join(await J(pg, 'window.__lines||[]')); ok('hire:saved_line_spoken', 'train goes' in ln, ln[-160:]); await drain(pg, 10)
         await pg.wait_for_timeout(500); ok('console_errors_0', not errs, errs[:6])
         await b.close()
     bad = [n for n, c in RES if not c]; L('RESULT', len(RES) - len(bad), '/', len(RES), 'pass; FAIL:', bad)

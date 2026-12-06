@@ -92,7 +92,7 @@ async def main():
             await rgo('dclock', 1250, 800); await J(pg, "FFF_NS.boardOpen();1"); await pg.wait_for_timeout(600); await talkthrough(pg)
             ok('base:errand_paid', await J(pg, "c2S().e.ns.err.cold") == 'paid' and await J(pg, "SAVE.items|0") == y0 + 15, (y0, await J(pg, "SAVE.items|0")))
             await rgo('dbreak', 800, 980); n = await J(pg, "W.ints.filter(function(q){return q.nsSit&&q.el.parentNode&&/^ns_hire_/.test(q.nsid)}).map(function(q){return q.nsid})")
-            ok('base:saved_hires_seated_on_crates', sorted(n or []) == ['ns_hire_hiro', 'ns_hire_jun'], n); ok('base:kettle_prop', await J(pg, "!!document.getElementById('nsKettle')"), '')
+            ok('base:saved_hires_seated_on_crates', sorted(n or []) == ['ns_hire_hiro', 'ns_hire_jun'], n); xs = await J(pg, "W.ints.filter(function(q){return q.nsSit&&/^ns_hire_/.test(q.nsid)}).map(function(q){return [Math.round(q.x),Math.round(q.y)]})"); ok('base:hire_seats_700_850_1000_y930', sorted(map(tuple, xs)) == [(700, 930), (1000, 930)], xs); ok('base:kettle_prop', await J(pg, "!!document.getElementById('nsKettle')"), '')
             await J(pg, "(function(){W.ryo.x=1000;W.ryo.y=700;place(W.ryo,0);return 1})()"); await pg.wait_for_timeout(500); await snap(pg, 'd3_break_room_hires_seated')
             await J(pg, "SAVE.hp=Math.max(1,(MAXHP/3)|0);save();hud();c2ActC(c2Room(),'ns_break_heal');1"); await pg.wait_for_timeout(500); await talkthrough(pg); await pg.wait_for_timeout(3600); await drain(pg, 4)
             ok('base:break_heal_full', await J(pg, "SAVE.hp===MAXHP"), await J(pg, "[SAVE.hp,MAXHP]"))

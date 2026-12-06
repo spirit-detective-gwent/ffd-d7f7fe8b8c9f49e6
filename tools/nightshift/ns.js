@@ -598,7 +598,7 @@
   function bpRefresh() { bpClear(); var k = room(); if (BASE_SPOTS[k]) { spotsFor(k); try { if (typeof tagsBuild === 'function') tagsBuild(); } catch (e) {} } if (!based()) return; var hh = hires();
     if (k === 'dyard') { BP.p1 = mkNpc('c2_punk', 640, 660, D_, 'nsbase'); BP.p2 = mkNpc('c2_punk', 960, 700, L_, 'nsbase'); }
     if (k === 'dclock') BP.board = prop('nsBoard', 1250, 470, 300, 150, pBoard);
-    if (k === 'dbreak') { BP.kettle = prop('nsKettle', 1000, 640, 120, 120, pKettle); var sx0 = 600; HIRES.forEach(function (n, i) { if (hh[n] === 'saved') BP['h' + i] = sitNpc(hireId(n), sx0 + i * 150, 930, 0, 'nsbase'); }); }
+    if (k === 'dbreak') { BP.kettle = prop('nsKettle', 1000, 640, 120, 120, pKettle); var sx0 = 700; HIRES.forEach(function (n, i) { if (hh[n] === 'saved') BP['h' + i] = sitNpc(hireId(n), sx0 + i * 150, 930, 0, 'nsbase'); }); /* seats x 700 / 850 / 1000, y 930: clear of the held Riders by the table (Hiro was hidden at x 600) */ }
     if (k === 'dtun') BP.hatch = prop('nsHatch', 800, 480, 140, 130, pHatch);
     if (k === 'nback') BP.hatch2 = prop('nsHatch2', 300, 900, 120, 110, pHatch);
     evn('base:pop:' + k); }
