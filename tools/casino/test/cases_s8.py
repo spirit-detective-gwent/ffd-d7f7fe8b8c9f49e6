@@ -4,6 +4,9 @@ async def bsv(pg): return await J(pg, "window.__bsv||[]")
 async def bhave(pg, rx): return any(re.search(rx, x) for x in await bsv(pg))
 async def start_fight(pg, kind):
     await J(pg, BEV)
+    # stand in the fight's own room so the battle backdrop matches (Hold -> c2_arcade, door -> arcade)
+    await J(pg, "(function(){try{if(%s)FFF_S2P6.enterRoom('cahold');else c2Go('arcade',[640,470,3])}catch(e){}return 1})()" % ('true' if kind in ('F', 'B') else 'false'))
+    await pg.wait_for_timeout(2500); await settle(pg)
     if kind in ('F', 'B'):
         await J(pg, "(function(){FFF_CA.flipChar();fight(['n13flip'],false,{dg:'c2',dgk:'ca_hold_flip',flv:8,caHold:1});return 1})()")
     else:

@@ -11,7 +11,7 @@ async def dealt(pg, ms=12000):
     # the opening deal animates in; stills wait until all five cards sit inside the screen
     t = 0
     while t < ms:
-        d = await J(pg, "(function(){var n=0,ok=true;[].slice.call(document.querySelectorAll('#hand > .card')).forEach(function(e){var r=e.getBoundingClientRect();n++;if(r.x<-5||r.x+r.width>396)ok=false});return n>=5&&ok&&!FFF_UI.ST.busy})()")
+        d = await J(pg, "(function(){var n=0,ok=true;[].slice.call(document.querySelectorAll('#hand > .card')).forEach(function(e){var r=e.getBoundingClientRect(),cs=getComputedStyle(e);n++;if(r.x<-5||r.x+r.width>396||+cs.opacity<0.95||(e.getAnimations&&e.getAnimations().length))ok=false});return n>=5&&ok&&!FFF_UI.ST.busy})()")
         if d: await pg.wait_for_timeout(400); return True
         await pg.wait_for_timeout(250); t += 250
     return False
