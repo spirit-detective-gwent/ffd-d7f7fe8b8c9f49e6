@@ -17178,22 +17178,23 @@ function landmarks() { // v4.2 map decorations: glowing infirmary marker, vendin
   var ip = PLACES.find(function (p) { return p.id === 'infirmary'; });
   function mk(cls, x, y, html) { var d = document.createElement('div'); d.className = cls; d.style.left = x + 'px'; d.style.top = y + 'px'; if (html) d.innerHTML = html; map.appendChild(d); return d; }
   if (ip) W.infGlow = mk('wglow inf', ip.x, ip.y - 14, '<i>✚</i>');
-  /* v6.5.79 art-door (Erik t1457u): the Art & Music west entrance was a floating cream box with two stubs. Painted over once with a real fire door set flush in the wall (steel leaf, frame, wired window, push bar, EXIT sign, threshold step). Static canvas, no loop. */
-  (function () { try { var X0 = 3446, Y0 = 474, CW = 72, CH = 192, c = document.createElement('canvas'); c.width = CW * 2; c.height = CH * 2; c.className = 'wexdoor'; c.style.cssText = 'position:absolute;left:' + X0 + 'px;top:' + Y0 + 'px;width:' + CW + 'px;height:' + CH + 'px;z-index:2;pointer-events:none'; var g = c.getContext('2d'); g.scale(2, 2);
+  /* v6.5.79 art-door v2 (Erik t1472u: "make the outside match the current building's exits"): the v1 steel fire door + EXIT sign read as a different kit. The west door is now the campus side-exit kit every building uses (pale landing slab flush to the wall, two end stubs, soft cast shadow on the pavement, same ink line), dressed like this wing's own main entrance: planked cream landing, ink door frame, slate glass leaves, warm light from inside. Static canvas painted once, no loop. */
+  (function () { try { var X0 = 3440, Y0 = 470, CW = 80, CH = 200, c = document.createElement('canvas'); c.width = CW * 2; c.height = CH * 2; c.className = 'wexdoor'; c.style.cssText = 'position:absolute;left:' + X0 + 'px;top:' + Y0 + 'px;width:' + CW + 'px;height:' + CH + 'px;z-index:2;pointer-events:none'; var g = c.getContext('2d'); g.scale(2, 2);
+    var INK = '#2f2b31';
     function R(x, y, w, h, col) { g.fillStyle = col; g.fillRect(x - X0, y - Y0, w, h); }
-    var gr = g.createLinearGradient(0, 497 - Y0, 0, 640 - Y0); gr.addColorStop(0, '#c2b9a7'); gr.addColorStop(0.3, '#c7bca2'); gr.addColorStop(0.6, '#cabda0'); gr.addColorStop(1, '#c4b89d'); g.fillStyle = gr; g.fillRect(3458 - X0, 497 - Y0, 52, 143); for (var fx = 0; fx < 7; fx++) { g.globalAlpha = (fx + 1) / 8; g.fillRect(3451 + fx - X0, 497 - Y0, 1, 143); } g.globalAlpha = 1; R(3477, 480, 33, 19, '#c2b9a7'); /* the old box and its top stub: pavement, feathered into the haze on the left */
-    R(3452, 640, 59, 3, '#2d2d2f'); R(3478, 643, 33, 18, '#7d956d'); /* grass edge continues where the bottom stub was */
-    R(3452, 499, 58, 1, '#c3bb9f');
-    R(3468, 524, 12, 90, '#bfb69c'); R(3468, 524, 12, 1, '#cdc4ac'); R(3468, 613, 12, 1, '#a89f88'); R(3468, 524, 1, 90, '#aea58e'); R(3479, 524, 1, 90, '#aea58e'); /* threshold step */
-    R(3479, 506, 31, 2, '#201d26'); R(3477, 508, 3, 124, '#201d26'); /* frame, flush with the wall edge */
-    R(3480, 508, 30, 124, '#8f969d'); R(3480, 508, 30, 3, '#b9bfc5'); R(3480, 508, 2, 124, '#b9bfc5'); R(3508, 508, 2, 124, '#6f767d'); R(3480, 630, 30, 2, '#201d26');
-    R(3484, 513, 22, 114, '#201d26'); R(3485, 514, 20, 112, '#69737d'); R(3485, 514, 20, 112, '#69737d'); R(3485, 514, 2, 112, '#7f8993'); R(3503, 514, 2, 112, '#555e67'); /* door leaf */
-    R(3488, 521, 14, 26, '#201d26'); R(3489, 522, 12, 24, '#9cb6c8'); R(3489, 522, 12, 4, '#c6dbe8'); R(3494, 522, 1, 24, '#6f8798'); R(3489, 533, 12, 1, '#6f8798'); /* wired window */
-    R(3486, 560, 18, 7, '#201d26'); R(3487, 561, 16, 4, '#e3e7ea'); R(3487, 565, 16, 1, '#8d949a'); R(3486, 559, 2, 9, '#201d26'); R(3502, 559, 2, 9, '#201d26'); /* push bar */
-    R(3485, 612, 20, 14, '#4b535b'); R(3485, 612, 20, 1, '#79828b'); /* kick plate */
-    R(3485, 524, 1, 1, '#201d26'); R(3483, 530, 2, 6, '#201d26'); R(3483, 580, 2, 6, '#201d26'); R(3483, 600, 2, 6, '#201d26'); /* hinges */
-    R(3482, 488, 26, 12, '#201d26'); R(3483, 489, 24, 10, '#1f8a4c'); R(3483, 489, 24, 2, '#35b36a'); /* EXIT sign */
-    [[3485, 'E'], [3490, 'X'], [3495, 'I'], [3499, 'T']].forEach(function (L) { var F = { E: ['111', '100', '110', '100', '111'], X: ['101', '101', '010', '101', '101'], I: ['1', '1', '1', '1', '1'], T: ['111', '010', '010', '010', '010'] }[L[1]]; F.forEach(function (row, j) { for (var i = 0; i < row.length; i++) if (row[i] === '1') R(L[0] + i, 491 + j, 1, 1, '#eafff0'); }); });
+    function B(x, y, w, h, fill, lw) { R(x, y, w, h, INK); R(x + lw, y + lw, w - 2 * lw, h - 2 * lw, fill); }
+    var sh = g.createLinearGradient(3441 - X0, 0, 3453 - X0, 0); sh.addColorStop(0, 'rgba(40,36,44,0)'); sh.addColorStop(1, 'rgba(40,36,44,0.22)'); g.fillStyle = sh; g.fillRect(3441 - X0, 500 - Y0, 12, 142); /* cast shadow on the pavement, like the Science / Storehouse side exits */
+    B(3476, 479, 35, 21, '#d9d0bd', 2); R(3476, 489, 5, 9, INK); /* top stub */
+    B(3476, 639, 35, 22, '#d9d0bd', 2); R(3476, 641, 5, 9, INK); /* bottom stub */
+    B(3452, 496, 59, 146, '#cfc2a4', 2); /* landing slab */
+    var gr = g.createLinearGradient(3454 - X0, 0, 3509 - X0, 0); gr.addColorStop(0, 'rgba(214,201,170,0)'); gr.addColorStop(1, 'rgba(226,203,140,0.55)'); g.fillStyle = gr; g.fillRect(3454 - X0, 498 - Y0, 55, 142); /* warm light spilling out of the doorway */
+    var rg = g.createRadialGradient(3506 - X0, 569 - Y0, 4, 3506 - X0, 569 - Y0, 46); rg.addColorStop(0, 'rgba(240,214,140,0.45)'); rg.addColorStop(1, 'rgba(240,214,140,0)'); g.fillStyle = rg; g.fillRect(3454 - X0, 498 - Y0, 55, 142);
+    for (var py = 526; py < 640; py += 30) { R(3454, py, 46, 1, 'rgba(120,104,78,0.45)'); R(3454, py + 1, 46, 1, 'rgba(255,248,230,0.35)'); } /* landing joints, same rhythm as the main entrance step */
+    R(3454, 498, 55, 2, 'rgba(255,250,236,0.5)'); /* lit top edge */
+    R(3499, 512, 12, 114, INK); R(3501, 514, 8, 110, '#4a4750'); /* door frame */
+    R(3502, 516, 6, 52, '#66707c'); R(3502, 570, 6, 52, '#66707c'); /* two glass leaves */
+    R(3505, 520, 3, 44, '#d8bf86'); R(3505, 574, 3, 44, '#d8bf86'); R(3502, 516, 6, 2, '#8a95a1'); R(3502, 570, 6, 2, '#8a95a1'); /* warm interior through the glass, top highlight */
+    R(3500, 566, 4, 2, '#c9ccd0'); R(3500, 572, 4, 2, '#c9ccd0'); /* pull handles */
     map.appendChild(c); W.exDoor = c; } catch (e) {} })();
   var PR = WD.props; if (PR && PR.place) W.props = PR.place.map(function (q) { var a = PR.atlas[q[0]], e = document.createElement('i'); e.className = 'wtall' + (q[3] ? ' hidef' : ''); /* v4.29: trees, lamps and the fronts of the hiding spots, z-sorted with the walkers */
     e.style.cssText = 'left:' + (q[1] - a[4]) + 'px;top:' + (q[2] - a[5]) + 'px;width:' + a[2] + 'px;height:' + a[3] + 'px;background-image:url(world/props_v429.webp?v=' + BUILD + ');background-size:' + PR.w + 'px ' + PR.h + 'px;background-position:' + (-a[0]) + 'px ' + (-a[1]) + 'px;z-index:' + (100 + Math.round(q[2])); if (q[3]) e.dataset.hide = q[3]; layer.appendChild(e); return e; });
