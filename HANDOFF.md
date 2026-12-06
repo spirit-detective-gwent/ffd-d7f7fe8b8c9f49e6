@@ -1267,3 +1267,4 @@ Plan: `/workspace/sun3/dread/OVERWORLD_PLAN.md` (approved t3402u, build asked t3
 - hook_ws.py must NOT re-add the orange-look or no-KO edits: waga has both. A second `ambFx` wrap overflows the stack.
 - Turned townsfolk (FFF_NT) on these blocks spawn by proximity: after a reload they show up once Ryo is near the block, not from across town.
 - Build: `python3 tools/wagastealth/apply.py && python3 tools/masastreets/apply.py` (wagastealth/apply.py also injects nails-turned). index.html is generated, so on a conflict take one side and rebuild.
+- Verified on 15bf07d's build: 4x full suites minato 100/100, bridge 63/63, quay 65/65, approach 64/64 (incl. mid-route reload, the night-shift streetDone gate taken verbatim from ns.js, NT turned-in-place + shout-Punk fight). Chain 30/30 at 1x; one 4x chain run failed walking into Minato after the bridge Map paint (earlier 4x chain runs passed 30/30 twice); 0 console errors.
