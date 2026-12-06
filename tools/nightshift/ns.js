@@ -530,6 +530,72 @@
         if (A === 'ns_back_desk' && room() === 'nback') { talk([['', '<p class="dim">A ledger. Every crew on the map, every name, a tick by the ones already under Punk lights.</p>'], ['ryo', '{quiet}He\u2019s counting people, not streets.{/quiet}']]); return true; } } catch (e) { evn('err:back:' + (e && e.message)); }
       return caB.apply(this, arguments); }; }
   if (typeof c2Pop === 'function') { var popB = c2Pop; c2Pop = function () { var r = popB.apply(this, arguments); try { backDoorSync(); backPaint(); } catch (e) { evn('err:backpop:' + (e && e.message)); } return r; }; }
+
+  /* ================= milestone d (3): the depot as a held base =================
+   * After the debrief: Flip's Punks hold the yard, Endo runs the floor from the time clock, the break room heals once per visit
+   * (saved hires sit on their milk crates there), a dispatch board hands out small errands, and the spur's hatch is a tunnel
+   * shortcut to Nails' back room (and back). Props are small canvases painted once; no loops. */
+  function based() { return nailsRun() && sealed() && ST().debrief === 'done'; }
+  NS.based = based;
+  var BP = {}; /* live base sprites/props for this room */
+  function bpClear() { Object.keys(BP).forEach(function (k) { var o = BP[k]; if (o && o.el) killN(o); else if (o && o.parentNode) o.remove(); }); BP = {}; }
+  function prop(id, x, y, w, h, fn) { var m = document.getElementById('wimap') || document.getElementById('world'); if (!m) return null; var c = document.createElement('canvas'); c.width = w; c.height = h; c.id = id; c.className = 'nqprop nsprop';
+    c.style.cssText = 'position:absolute;left:' + (x - w / 2) + 'px;top:' + (y - h) + 'px;width:' + w + 'px;height:' + h + 'px;z-index:' + (100 + Math.round(y)) + ';pointer-events:none'; var g = c.getContext('2d'); g.lineJoin = g.lineCap = 'round'; fn(g, w, h); m.appendChild(c); return c; }
+  function pBoard(g, w, h) { pR(g, 4, 4, w - 8, h - 8, '#7a5634', 4); pR(g, 14, 14, w - 28, h - 28, '#b98a56', 3); pT(g, 'DISPATCH \u914d\u8eca', w / 2, 30, 18, '#2a1a10');
+    var es = ERR, i; for (i = 0; i < es.length; i++) { var x = 30 + i * ((w - 60) / es.length), st = errSt(es[i].k); pR(g, x, 50, (w - 60) / es.length - 12, 70, st === 'paid' ? '#9aa39a' : '#f4ecd8', 2); pE(g, x + 12, 56, 5, 5, '#c8283a', 0);
+      g.strokeStyle = '#8b8170'; g.lineWidth = 2; for (var j = 0; j < 3; j++) { g.beginPath(); g.moveTo(x + 8, 76 + j * 12); g.lineTo(x + (w - 60) / es.length - 22, 76 + j * 12); g.stroke(); } if (st === 'paid') pT(g, '\u2713', x + 40, 90, 28, '#2a6a3a'); } }
+  function pKettle(g, w, h) { pR(g, 10, h - 46, w - 20, 40, '#3e5a8e', 3); pR(g, 14, h - 34, w - 28, 3, '#2a3e64', 0); g.fillStyle = '#c9ccd0'; g.beginPath(); g.moveTo(w / 2 - 26, h - 46); g.lineTo(w / 2 + 26, h - 46); g.lineTo(w / 2 + 20, h - 86); g.lineTo(w / 2 - 20, h - 86); g.closePath(); g.fill(); g.strokeStyle = '#1a1220'; g.lineWidth = 3; g.stroke();
+    g.beginPath(); g.moveTo(w / 2 + 22, h - 70); g.lineTo(w / 2 + 40, h - 84); g.stroke(); g.beginPath(); g.arc(w / 2, h - 92, 12, Math.PI, 0); g.stroke(); pR(g, w / 2 - 34, h - 60, 14, 14, '#f4ecd8', 2); }
+  function pHatch(g, w, h) { pR(g, 6, 6, w - 12, h - 12, '#5e646c', 4); pR(g, 18, 18, w - 36, h - 36, '#474c53', 3); for (var i = 0; i < 4; i++) pE(g, [24, w - 24, 24, w - 24][i], [24, 24, h - 24, h - 24][i], 4, 4, '#2a2d31', 0);
+    pE(g, w / 2, h / 2, 16, 16, null, 4); g.strokeStyle = '#d6243a'; g.lineWidth = 6; g.beginPath(); g.moveTo(26, h - 30); g.lineTo(w / 2, 30); g.lineTo(w - 26, h - 30); g.stroke(); pT(g, 'PUNKS', w / 2, h - 18, 14, '#ff4a5a'); }
+  /* ---- errands ---- */
+  var ERR = NS.ERR = [
+    { k: 'cold', room: 'dcold', yen: 15, n: 'Count Masa\u2019s crates', d: 'Cold store. Count what\u2019s still in there and come back.' },
+    { k: 'spur', room: 'dtun', yen: 15, n: 'Walk the spur', d: 'Check the tunnel hatch on the spur is still shut.' },
+    { k: 'ledger', room: 'arcade', yen: 25, n: 'Night ledger to the booth', d: 'Take Endo\u2019s night ledger to Nails\u2019 booth at the arcade.' } ];
+  function errS() { var s = ST(); if (!s.err || typeof s.err !== 'object') s.err = {}; return s.err; }
+  function errSt(k) { return errS()[k] || ''; }
+  function errOn() { var e = errS(); for (var i = 0; i < ERR.length; i++) if (e[ERR[i].k] === 'on' || e[ERR[i].k] === 'done') return ERR[i]; return null; }
+  NS.errOn = errOn;
+  function errTick() { var a = errOn(); if (!a || errSt(a.k) !== 'on' || room() !== a.room) return; errS()[a.k] = 'done'; sv(); evn('errand:done:' + a.k); try { toast(a.n + ' \u2713 Back to the dispatch board.'); } catch (e) {} }
+  function boardOpen() { var a = errOn(); evn('board:open');
+    if (a && errSt(a.k) === 'done') { errS()[a.k] = 'paid'; SAVE.items = (SAVE.items | 0) + a.yen; sv(); try { hud(); } catch (e) {} evn('errand:paid:' + a.k); talk([['', '<p class="dim">You pin the slip back on the board, stamped. Endo slides \u00a5' + a.yen + ' across the counter without looking up.</p>']], function () { bpRefresh(); }); return true; }
+    if (a) { talk([['', '<p class="dim">Your slip is still up: <b>' + esc(a.n) + '</b>. ' + esc(a.d) + '</p>']]); return true; }
+    var open = ERR.filter(function (q) { return !errSt(q.k); });
+    if (!open.length) { talk([['', '<p class="dim">The board is empty. Every slip has a stamp on it.</p>']]); return true; }
+    var html = '<div class="tw"><p class="q"><b>Dispatch board</b></p>' + open.map(function (q) { return '<p class="vst"><span><b>' + esc(q.n) + '</b> \u00b7 \u00a5' + q.yen + '</span><span>' + esc(q.d) + '</span></p>'; }).join('') + '</div>';
+    var btn = [['Not now', null]].concat(open.map(function (q) { return [q.n, function () { errS()[q.k] = 'on'; sv(); evn('errand:take:' + q.k); try { toast('Errand: ' + q.n); } catch (e) {} bpRefresh(); }, 'hot']; }));
+    try { dialog(html, btn); } catch (e) { evn('err:board:' + (e && e.message)); } return true; }
+  NS.boardOpen = boardOpen;
+  /* ---- per-room dressing ---- */
+  var BASE_SPOTS = { dyard: [{ id: 'ns_base_punk', r: [560, 560, 720, 720], at: [640, 760], face: 3, lab: 'Talk' }], dclock: [{ id: 'ns_board', r: [1110, 300, 1390, 470], at: [1250, 800], face: 3, lab: 'Board' }],
+    dbreak: [{ id: 'ns_break_heal', r: [930, 470, 1070, 630], at: [1000, 690], face: 3, lab: 'Rest' }], dtun: [{ id: 'ns_tunnel', r: [720, 330, 880, 480], at: [800, 560], face: 3, lab: 'Hatch' }] };
+  function spotsFor(k) { var D = INT[C2R[k]]; if (!D || !D.spots) return; var want = based() ? (BASE_SPOTS[k] || []) : [], ids = (BASE_SPOTS[k] || []).map(function (q) { return q.id; });
+    var cur = D.spots.filter(function (q) { return ids.indexOf(q.id) < 0; }); D.spots = cur.concat(want); }
+  function bpRefresh() { bpClear(); var k = room(); if (BASE_SPOTS[k]) { spotsFor(k); try { if (typeof tagsBuild === 'function') tagsBuild(); } catch (e) {} } if (!based()) return; var hh = hires();
+    if (k === 'dyard') { BP.p1 = mkNpc('c2_punk', 640, 660, D_, 'nsbase'); BP.p2 = mkNpc('c2_punk', 960, 700, L_, 'nsbase'); }
+    if (k === 'dclock') BP.board = prop('nsBoard', 1250, 470, 300, 150, pBoard);
+    if (k === 'dbreak') { BP.kettle = prop('nsKettle', 1000, 640, 120, 120, pKettle); var sx0 = 600; HIRES.forEach(function (n, i) { if (hh[n] === 'saved') BP['h' + i] = sitNpc(hireId(n), sx0 + i * 150, 930, 0, 'nsbase'); }); }
+    if (k === 'dtun') BP.hatch = prop('nsHatch', 800, 480, 140, 130, pHatch);
+    if (k === 'nback') BP.hatch2 = prop('nsHatch2', 300, 900, 120, 110, pHatch);
+    evn('base:pop:' + k); }
+  NS.bpRefresh = bpRefresh;
+  (function () { var D = INT[BACK_ID]; if (D && !D.spots.some(function (q) { return q.id === 'ns_hatch'; })) D.spots.push({ id: 'ns_hatch', r: [230, 790, 370, 910], at: [300, 960], face: 3, lab: 'Hatch' }); })();
+  function healTry() { var s = ST(); if (s.healUsed) { talk([['', '<p class="dim">The kettle\u2019s cold. Somebody already had the last cup this shift.</p>'], ['aoi', 'Next time we come in.']]); return true; }
+    s.healUsed = 1; sv(); evn('base:heal'); talk([['', '<p class="dim">Somebody left the kettle on. Ryo sits on a crate for a minute.</p>']], function () { try { c2Heal(0); } catch (e) { SAVE.hp = MAXHP; save(); } }); return true; }
+  var BASE_L = { punk: [['c2_punk', 'Flip says the yard\u2019s ours till Nails says different.'], ['c2_punk', 'Those Riders? They do what they\u2019re told now. Creeps me out.'], ['ryo', 'Keep the doors shut. And keep an eye on them.']],
+    endo: [['nq_depclk', 'Nails put my name on the time clock. I run the floor now.'], ['nq_depclk', 'Same trains, different man\u2019s clock. Board\u2019s by the door if you want work.'], ['ryo', 'And the break room?'], ['nq_depclk', 'Kettle\u2019s on. One cup a visit. I\u2019m not running a caf\u00e9.']] };
+  if (typeof c2ActC === 'function') { var caH = c2ActC; c2ActC = function (k, a) { try { var A = String(a || ''); if (based()) {
+          if (A === 'ns_base_punk') { talk(BASE_L.punk); return true; }
+          if (A === 'ns_board') return boardOpen();
+          if (A === 'ns_break_heal') return healTry();
+          if (A === 's2_depot_shop' && room() === 'dclock' && !ST().endoBase) { ST().endoBase = 1; sv(); evn('base:endo'); talk(BASE_L.endo); return true; }
+          if (A === 'ns_tunnel') { evn('base:tunnel:in'); backGo2('nback', [300, 990, 0]); return true; } }
+        if (A === 'ns_hatch' && room() === 'nback') { if (!based()) { talk([['', '<p class="dim">A steel hatch in the floor, bolted from below.</p>']]); return true; } evn('base:tunnel:out'); backGo2('dtun', [800, 600, 0]); return true; } } catch (e) { evn('err:base:' + (e && e.message)); }
+      return caH.apply(this, arguments); }; }
+  function backGo2(k, at) { try { W.path = []; if (W.ryo) W.ryo.v = 0; stickEnd(); } catch (e) {} c2Go(k, at); }
+  if (typeof c2Enter === 'function') { var enB = c2Enter; c2Enter = function (k) { try { if (k === 'depot' && based()) { ST().healUsed = 0; sv(); evn('base:visit'); } } catch (e) {} return enB.apply(this, arguments); }; }
+  if (typeof c2Pop === 'function') { var popH = c2Pop; c2Pop = function () { var r = popH.apply(this, arguments); try { bpRefresh(); errTick(); } catch (e) { evn('err:basepop:' + (e && e.message)); } return r; }; }
   evn('ready');
   } catch (eM) { try { ev('world:ns:err:init:' + (eM && eM.message)); console.warn('NS init', eM); } catch (e2) {} }
 })(typeof window !== 'undefined' ? window : this);
