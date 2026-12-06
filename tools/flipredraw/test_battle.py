@@ -52,9 +52,12 @@ async def main():
         print('freeze', await g.pg.evaluate("(a)=>window.__ev('(' + a[0] + ')(\"flip_flare\", 0.55)')", [FREEZE])); await g.wait(500); await g.shot('redrag_tell', hush=False)
         print('freeze', await g.pg.evaluate("(a)=>window.__ev('(' + a[0] + ')(\"flip_rag\", 0.42)')", [FREEZE])); await g.wait(500); await g.shot('redrag_mid', hush=False)
         await g.ev("(function(){FFF_UI.ST.figE.anim=null;return 1})()")
-        print('end', await g.pg.evaluate("(w)=>window.__ev('(' + " + json.dumps(GK.END) + " + ')(' + w + ')')", 'true'))
-        for ms in (250, 450, 700):
-            await g.wait(ms - (0 if ms == 250 else 0)); await g.shot('ko_%d' % ms, hush=False)
+        # the real KO finisher (finishSlow: painted down pose), not the END shortcut (which skips straight to the win screen)
+        print('ko', await g.ev("(function(){ try { FFF_UI.finishSlow(1); return 'ok'; } catch (e) { return 'ERR ' + e.message; } })()"))
+        # KO stills: shoot quickly after the finishing blow (the win cutscene covers the board within ~1s game time)
+        t = 0
+        for ms in (1300, 1800, 2400, 3000):
+            await g.wait(ms - t); t = ms; await g.shot('ko_%d' % ms, hush=False)
         down = await g.ev("JSON.stringify({down:!!document.querySelector('#fE .fighter[data-down=\"1\"], #fE[data-down=\"1\"], .kodown, .paintko'), img:IMG.n13flip_fig_down})")
         print('down', down)
         chk('0 console errors', not g.errs, g.errs[:5])
