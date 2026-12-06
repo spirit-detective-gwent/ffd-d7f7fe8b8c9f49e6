@@ -55,3 +55,4 @@ coat) or regenerate a portrait in the tokkōfuku with medallion marks.
   ws_* 18/19 suites full marks (ws_clean: load timeout), ms_bridge 63/63, ms_minato 100/100, ms_chain 30/30 (ms_quay, ms_approach: load timeout),
   ns_t_fix 13/13, ns_t_a 16/16, ns_t_b 42/42, ns_t_c 22/22, ns_d 42/42 (ns_turf: load timeout), depot played through with 0 errs / 0 console.
   Full audit + fix: /workspace/nm-arc-int/TEST5_SITE_BUG.md; corrected script /workspace/flip-redraw/test3/run.sh.
+  Run 3 load-timeout reruns at 1x on this tree (SITE=$T): ws_clean 32/32, ms_quay 65/65, ms_approach 64/64, ns_turf 9/9, 0 console errors.
