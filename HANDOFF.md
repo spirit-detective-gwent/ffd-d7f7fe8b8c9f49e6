@@ -1281,3 +1281,6 @@ Plan: `/workspace/sun3/dread/OVERWORLD_PLAN.md` (approved t3402u, build asked t3
 
 ### 2026-12-06 ~3 AM ET - executor - nm-arc-int step 2 (NOT published)
 Merged waga-stealth 3f4ae0d (5f03d3a), masa-streets 4e4fd47 (c2272a6), night-shift d11b91d (421c74f) on top of 1dc1841. Rebuild order: tools/takeover/apply.py, nailsturned/apply.py, masadepot/apply.py index.html, wagastealth/apply.py (runs nailsturned), masastreets/apply.py, nightshift/apply.py; re-run = byte-identical. Tests and superseded old checks: see /workspace/merge-ledger/MERGES.md "INTEGRATION nm-arc-int STEP 2". Harness: synSkip/depSkip fast-forwards; record videos with --disable-gpu-compositing --disable-accelerated-2d-canvas or battles come out white.
+
+### 2026-12-06 ~6 AM ET - executor - nm-arc-int step 3 (goda-arc merge, NOT published)
+Merged goda-arc 5710a2f (f820357); rebuild order now ends with godastreets/apply.py then godabath/apply.py after nightshift. Debrief 2 fills shrine slot 2 (nsShrine.sento) and points NS.NEXT_TARGET at 'game' (Jin). Shutters: GB.SHUT [left, top, w, h] on Ueda / Saito / Nakamura (coin-laundry right bay). Full 4x suites green (see /workspace/merge-ledger/MERGES.md STEP 3); 4x-only flakes depot ban2 and waga spot2 pass at 1x. gb_suite.py must run from /workspace/goda-arc/test (exec-imports gs_suite.py).
