@@ -34,3 +34,11 @@ Old sheets (tools/yk/gangs/kitsune.py spec): look A "Suit" = crimson-accented do
 look B "Runner" = crimson satin bomber, black collar band/hem, gold fox mask on the back, black tee, black slacks, white sneakers, wine-black hair.
 Rendered old A: dark charcoal pinstripe suit, black flat cap, crimson shirt under, shades. New A keeps that (darker charcoal pinstripe, black hat with a dark grey band - no new red band, crimson shirt, gold buttons, shades), only built as a real body (bulkier Heavy-Guard build).
 Runner: kept as the same costume (crimson bomber, black rib, gold fox back, black tee/slacks, white sneakers, wine hair) - not a new outfit.
+
+## Test results (interim, Dec 6 2026; /workspace/suits-redraw/test, run.sh, 4x, SITE=$T)
+- suit_battle (test_battle.py): 17/17, 0 console errors (both Suit looks, hook/shell clips on Suit cards only, Bouncer battle on the N art, Dealer/Bartender/Bouncer sheet wiring). Log: suit_battle_rerun.log (the first run in the suite hit a test bug, fixed in 3 commits).
+- no_old_art: PASS (no new-art sprite resolves to an old sheet), 0 page errors.
+- no_old_art_gangs: only 6 findings, all `mb2_depotM_*` 'old/unexpected IMG' (the Masa depot boss, not touched by this branch); every Suit / Bouncer / Dealer entry passes.
+- ch2xp_4x, rounds, force, fin: EXIT 0.
+- door_1x: Page.reload 30s load timeout while I was running the battle test in parallel (box load): rerun at 1x pending.
+- Remaining suites are still running in the background (summary.txt). Failures to be rerun at 1x on this tree.
