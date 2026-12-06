@@ -42,7 +42,7 @@ async def look(g, n, tag):
     for ms in (1300, 2000):
         await g.wait(ms - t); t = ms; await g.shot('ko_N%s_%d' % (N, ms), hush=False)
     await g.skipall(); await g.wait(2500); await g.skipall()
-async def other(g, cid, key, tag):
+async def other_fight(g, cid, key, tag):
     await g.ev("(function(){ fight(['%s'], false, {dg:'c2', place:'%s test'}); return 1 })()" % (cid, tag))
     chk(tag + ' battle opens', await wait_for(g, GK.INB, 25000)); await g.wait(2500); await g.skipall()
     await wait_for(g, "FFF_UI.ST.b.turn===0&&!FFF_UI.ST.busy", 20000); await g.wait(800)
@@ -61,7 +61,7 @@ async def main():
         await look(g, 2, 'B')
         for cid, key, tag in (('bouncer', 'bouncerN', 'bouncer'), ('ck_dealer', 'ck_dealerN', 'dealer')):
             await g.boot(); await g.go('arcade', 640, 720, 0); await g.wait(1500); await g.skipall(); await g.hush()
-            await other(g, cid, key, tag)
+            await other_fight(g, cid, key, tag)
         await g.boot(); await g.go('arcade', 640, 720, 0); await g.wait(1500); await g.skipall(); await g.hush()
         other = json.loads(await g.ev("JSON.stringify(['c_bhook','c_shell','b_punch'].map(function(k){return ENGINE.cards()[k].clip||''}))"))
         chk('shared card definitions untouched (no clip on the base cards)', not any(other), other)
