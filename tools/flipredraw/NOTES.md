@@ -51,3 +51,7 @@ coat) or regenerate a portrait in the tokkōfuku with medallion marks.
   ws_stub and ms_chain exited 1 on a Page.goto load timeout; reruns at 1x with SITE=flip-redraw/wt: ws_stub 3/3, ms_chain 30/30, 0 console errors.
 - Caveat: the run.sh template (from nm-arc-int/test5) runs the ws_* / ms_* suites without SITE, so in the full runs they defaulted to
   /workspace/waga-stealth/site and /workspace/masa-streets/site, not this tree. Only the two reruns above used flip-redraw/wt.
+- Run 3 (test3/, SITE=$T fixed; depot assets from this tree via test3/depot_tree.py), 4x, on this tree:
+  ws_* 18/19 suites full marks (ws_clean: load timeout), ms_bridge 63/63, ms_minato 100/100, ms_chain 30/30 (ms_quay, ms_approach: load timeout),
+  ns_t_fix 13/13, ns_t_a 16/16, ns_t_b 42/42, ns_t_c 22/22, ns_d 42/42 (ns_turf: load timeout), depot played through with 0 errs / 0 console.
+  Full audit + fix: /workspace/nm-arc-int/TEST5_SITE_BUG.md; corrected script /workspace/flip-redraw/test3/run.sh.
