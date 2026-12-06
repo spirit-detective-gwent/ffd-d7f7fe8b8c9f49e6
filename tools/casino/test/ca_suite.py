@@ -88,7 +88,12 @@ async def main():
     cases = os.environ.get('CASES', 'boot').split(',')
     async with async_playwright() as p:
         for c in cases:
-            wslib.OUTD = OUTD; b, pg = await boot(p)
+            wslib.OUTD = OUTD
+            for k in range(3):  # page.goto can time out on the first load under box load; retry the boot, not the case
+                try: b, pg = await boot(p); break
+                except Exception as e:
+                    L('BOOT RETRY', c, k, repr(e)[:120])
+                    if k == 2: raise
             err0 = len(errs)
             try: await globals()['c_' + c](pg)
             except Exception as e: ok('exc:' + c, False, repr(e)[:300])
