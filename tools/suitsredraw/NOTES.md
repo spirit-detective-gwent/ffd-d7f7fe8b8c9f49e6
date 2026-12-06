@@ -42,3 +42,9 @@ Runner: kept as the same costume (crimson bomber, black rib, gold fox back, blac
 - ch2xp_4x, rounds, force, fin: EXIT 0.
 - door_1x: Page.reload 30s load timeout while I was running the battle test in parallel (box load): rerun at 1x pending.
 - Remaining suites are still running in the background (summary.txt). Failures to be rerun at 1x on this tree.
+
+## Dec 6 2026 follow-up (Erik via parent): Bouncer bulk + Suit fedora
+- Bouncer: per-look rig overrides (COL.S: hipY 104, thigh 54, shin 50, torso 74, shDn 15), shX 48 / rT 43 / dT 30 (deep chest), shDrop 12 (sloped traps), neckW 1.9 (bull neck), lw 1.5 (heavy arms and legs, bigger hands), lat 0.13 (elbows out over the lats), hipX 15.5. figK 0.88 shrinks fig/fig_hurt/fig_down/map so the bigger body is not clipped by the fixed cells. Front walk frame bbox now 126 px wide (Suit 86, Dealer 80, old Bouncer 147).
+- Suit fedora: the stage-3 refactor switched branches to COL.fam but the suit/runner looks had no fam, so the stage-3 rebake dropped the Suit's pork-pie hat, shades, double-breasted front and oxfords on every sheet. fam added; rebaked; hat checked on walk, run, idle, hurt, kn, act, figs, clips and map.
+- Stills: shots/old_vs_new_bouncer_dealer.png, shots/old_vs_new.png (retaken, Suit has the hat again), shots/scale_check_bouncer_dealer.png (+ 4x crop shots/scale_bouncer_dealer.png), 0 console errors.
+- Harness: a duplicate run.sh instance had been launched at ~20:56 and was interleaving entries in summary.txt; killed at ~21:17 (its rounds START has no EXIT). depot failed on a missing MD_TREE env in run.sh (harness, not the game); rerun_1x.sh sets it.
