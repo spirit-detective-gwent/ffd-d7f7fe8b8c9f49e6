@@ -214,7 +214,8 @@
     if (p.pose === 'shove' && f.shv && sheetOk(act)) { if (f.pz !== 'shove') { celLoop(s, act, 1, { ms: 170, frames: [0, 1, 2, 2, 1, 0, 0, 0, 0], restart: 1 }); f.pz = 'shove'; } return; }
     var r = bw(s, fa); if (f.pz !== 'idle' || f.pr !== r) { idle(f, fa); f.pr = r; } }
   function mkMan(p) {
-    var id = p.sprite, s = intSprite(id + '_map', SPH * CFG.chK, 'dgfoe'); s.el.classList.add('foe', 'actor', 'wsfoe'); s.el.dataset.ws = p.k;
+    var id = p.sprite; try { if (id === 'c2_boso') root.FFF_LOOK = { c2_boso: 'c2_bosoD' }; } catch (eL) {} /* MS_HOOK (Erik t1452u): Masa's Riders always wear the orange look B, never the Nails-purple look A */
+    var s = intSprite(id + '_map', SPH * CFG.chK, 'dgfoe'); root.FFF_LOOK = null; s.el.classList.add('foe', 'actor', 'wsfoe'); s.el.dataset.ws = p.k;
     s.x = p.x; s.y = p.y; place(s, 0); waddle(s, 0, p.fa);
     var f = { key: p.k, id: id, s: s, hx: p.x, hy: p.y, tx: null, ty: null, wait: 0, st: 'post', stun: 0, fa: p.fa, crew: 'ws_z' + p.z, ws: p, p: p, lv: null, t: Math.random() * 6 };
     var c = document.createElement('div'); c.className = 'wscone'; c.innerHTML = '<i class="e"></i><i class="k"></i>'; layer.appendChild(c); f.cone = c; W.ints.push({ el: c });

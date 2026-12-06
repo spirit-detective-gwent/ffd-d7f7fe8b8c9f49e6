@@ -30,6 +30,9 @@ PATCHES = [
   # no town-map crews (and so no bikes / vendor shout-outs) on Masa's four streets: they are stealth street maps now
   ("    if (qOn(QD)) { var d = depSt(); if (d === 'br')",
    "    if (qOn(QD) && !(root.FFF_MS && root.FFF_MS.live)) { var d = depSt(); if (d === 'br')", 1),
+  # Masa's Riders always wear the orange look (c2_bosoD), never the Nails-purple look A (Erik t1452u): the crew-look picker honours FFF_LOOK while a street man is built
+  ("  function pick(g) { var r = (nPick[g]++ * 2 + 1) % (GW[0] + GW[1]); return GV[g][r < GW[0] ? 0 : 1]; }",
+   "  function pick(g) { if (root.FFF_LOOK && root.FFF_LOOK[g]) return root.FFF_LOOK[g]; /* MS */ var r = (nPick[g]++ * 2 + 1) % (GW[0] + GW[1]); return GV[g][r < GW[0] ? 0 : 1]; }", 1),
   # a street taken in its own room: the won flag + turf, quietly (the street already played its red wave), then the old chain
   ("  TK.takeStreet = takeStreet;\n",
    "  TK.takeStreet = takeStreet;\n  TK.quietTake = function (id) { if (stWon(id)) return false; T()['w_' + id] = 1; sv(); ev('world:tk:street:' + id); try { var Tf = root.FFF_C2TURF; if (Tf && Tf.Q && Tf.Q.P && !Tf.Q.P.some(function (r) { return r.join() === ZN[id].r.join(); })) Tf.Q.P.push(ZN[id].r.slice()); } catch (eT) {} quietWin(ZN[id].blk); sv(); return true; }; /* MS */\n  TK.advance = function (id) { advance(id); }; /* MS */\n", 1),

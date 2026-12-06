@@ -50111,7 +50111,7 @@ var GINKO = (function () {
   if (typeof PC_FIG !== 'undefined') for (var i = PC_FIG.length - 1; i >= 0; i--) if (/^(bouncer|c2_suit|c2_boso|mb2_game|mb2_depot)_fig$/.test(PC_FIG[i])) PC_FIG.splice(i, 1);
   /* one man, one look */
   var REG = [], nPick = { c2_suit: 0, c2_boso: 0 };
-  function pick(g) { var r = (nPick[g]++ * 2 + 1) % (GW[0] + GW[1]); return GV[g][r < GW[0] ? 0 : 1]; }
+  function pick(g) { if (root.FFF_LOOK && root.FFF_LOOK[g]) return root.FFF_LOOK[g]; /* MS */ var r = (nPick[g]++ * 2 + 1) % (GW[0] + GW[1]); return GV[g][r < GW[0] ? 0 : 1]; }
   function lock(s, g, v) { s.gGrp = g; s.gv = v; if (v === g) return; var re = new RegExp('^' + g + '_');
     ['bw', 'sheet'].forEach(function (p) { var cur = s[p]; Object.defineProperty(s, p, { configurable: true, enumerable: true, get: function () { return cur; }, set: function (x) { cur = typeof x === 'string' ? x.replace(re, v + '_') : x; } }); s[p] = cur; }); }
   var cl0 = celLoop; celLoop = function (s, sh, row, o) { if (s && s.gv && s.gv !== s.gGrp && typeof sh === 'string') { if (sh.indexOf(s.gGrp + '_') === 0) sh = s.gv + sh.slice(s.gGrp.length); else if (sh === GACT[s.gGrp]) sh = GACT[s.gv]; } return cl0.call(this, s, sh, row, o); };
@@ -72072,7 +72072,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (p.pose === 'shove' && f.shv && sheetOk(act)) { if (f.pz !== 'shove') { celLoop(s, act, 1, { ms: 170, frames: [0, 1, 2, 2, 1, 0, 0, 0, 0], restart: 1 }); f.pz = 'shove'; } return; }
     var r = bw(s, fa); if (f.pz !== 'idle' || f.pr !== r) { idle(f, fa); f.pr = r; } }
   function mkMan(p) {
-    var id = p.sprite, s = intSprite(id + '_map', SPH * CFG.chK, 'dgfoe'); s.el.classList.add('foe', 'actor', 'wsfoe'); s.el.dataset.ws = p.k;
+    var id = p.sprite; try { if (id === 'c2_boso') root.FFF_LOOK = { c2_boso: 'c2_bosoD' }; } catch (eL) {} /* MS_HOOK (Erik t1452u): Masa's Riders always wear the orange look B, never the Nails-purple look A */
+    var s = intSprite(id + '_map', SPH * CFG.chK, 'dgfoe'); root.FFF_LOOK = null; s.el.classList.add('foe', 'actor', 'wsfoe'); s.el.dataset.ws = p.k;
     s.x = p.x; s.y = p.y; place(s, 0); waddle(s, 0, p.fa);
     var f = { key: p.k, id: id, s: s, hx: p.x, hy: p.y, tx: null, ty: null, wait: 0, st: 'post', stun: 0, fa: p.fa, crew: 'ws_z' + p.z, ws: p, p: p, lv: null, t: Math.random() * 6 };
     var c = document.createElement('div'); c.className = 'wscone'; c.innerHTML = '<i class="e"></i><i class="k"></i>'; layer.appendChild(c); f.cone = c; W.ints.push({ el: c });
@@ -73006,7 +73007,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (p.pose === 'shove' && f.shv && sheetOk(act)) { if (f.pz !== 'shove') { celLoop(s, act, 1, { ms: 170, frames: [0, 1, 2, 2, 1, 0, 0, 0, 0], restart: 1 }); f.pz = 'shove'; } return; }
     var r = bw(s, fa); if (f.pz !== 'idle' || f.pr !== r) { idle(f, fa); f.pr = r; } }
   function mkMan(p) {
-    var id = p.sprite, s = intSprite(id + '_map', SPH * CFG.chK, 'dgfoe'); s.el.classList.add('foe', 'actor', 'wsfoe'); s.el.dataset.ws = p.k;
+    var id = p.sprite; try { if (id === 'c2_boso') root.FFF_LOOK = { c2_boso: 'c2_bosoD' }; } catch (eL) {} /* MS_HOOK (Erik t1452u): Masa's Riders always wear the orange look B, never the Nails-purple look A */
+    var s = intSprite(id + '_map', SPH * CFG.chK, 'dgfoe'); root.FFF_LOOK = null; s.el.classList.add('foe', 'actor', 'wsfoe'); s.el.dataset.ws = p.k;
     s.x = p.x; s.y = p.y; place(s, 0); waddle(s, 0, p.fa);
     var f = { key: p.k, id: id, s: s, hx: p.x, hy: p.y, tx: null, ty: null, wait: 0, st: 'post', stun: 0, fa: p.fa, crew: 'ws_z' + p.z, ws: p, p: p, lv: null, t: Math.random() * 6 };
     var c = document.createElement('div'); c.className = 'wscone'; c.innerHTML = '<i class="e"></i><i class="k"></i>'; layer.appendChild(c); f.cone = c; W.ints.push({ el: c });

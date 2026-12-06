@@ -47,6 +47,7 @@ E = [
  ("  var BK = 0.8; /* the code-painted bike at the town scale */", "  var BK = 0.8 * ((DEF && DEF.cfg && DEF.cfg.chK) || 1); /* the code-painted bike at the town scale; MS_HOOK: the street's character scale */"),
  ("          var st = document.createElement('div'); st.id = 'wsStamp'; st.style.setProperty('--c', 'rgb(' + A.color + ')'); st.innerHTML = '<b>' + STREET.name + '</b><i>' + A.ground + '</i>'; $('#world').appendChild(st); void st.offsetWidth; st.classList.add('on');",
   "          var st = DEF && root.FFF_STAMP ? root.FFF_STAMP.show({ name: STREET.name, ground: A.ground, color: A.color, glyph: A.banner && A.banner.glyph }) : null; /* MS_HOOK: the shared hanko stamp */\n          if (!st) { st = document.createElement('div'); st.id = 'wsStamp'; st.style.setProperty('--c', 'rgb(' + A.color + ')'); st.innerHTML = '<b>' + STREET.name + '</b><i>' + A.ground + '</i>'; $('#world').appendChild(st); void st.offsetWidth; st.classList.add('on'); }"),
+ ("    var id = p.sprite, s = intSprite(id + '_map', SPH * CFG.chK, 'dgfoe');", "    var id = p.sprite; try { if (id === 'c2_boso') root.FFF_LOOK = { c2_boso: 'c2_bosoD' }; } catch (eL) {} /* MS_HOOK (Erik t1452u): Masa's Riders always wear the orange look B, never the Nails-purple look A */\n    var s = intSprite(id + '_map', SPH * CFG.chK, 'dgfoe'); root.FFF_LOOK = null;"),
 ]
 n = 0
 for a, b in E:
