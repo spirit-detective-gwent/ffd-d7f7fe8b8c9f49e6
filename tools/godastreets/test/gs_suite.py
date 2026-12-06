@@ -232,7 +232,7 @@ async def c_town(pg):
         if got and sid in ('wc', 'hr', 'ww'): await shot(pg, 'turned_' + sid)
 async def c_spot(pg):
     await to_street(pg, TK[SID]); await enter(pg)
-    k = await J(pg, "(function(){var a=" + NS + ".api,L=a.live();var b=L.filter(function(f){return L.some(function(o){return o!==f&&a.zoneOf(o)===a.zoneOf(f)})&&!(" + NS + ".banks)})[0]||L.filter(function(f){return f.p.pose!=='look'})[0]||L[0];return b.key})()")
+    k = await J(pg, "(function(){var a=" + NS + ".api,L=a.live();var O=" + NS + ".STREET.open[0],fr=function(f){var x=f.s.x+Math.cos(f.fa)*90,y=f.s.y+Math.sin(f.fa)*90;return x>O[0]&&x<O[2]&&y>O[1]+20&&y<O[3]};var b=L.filter(function(f){return L.some(function(o){return o!==f&&a.zoneOf(o)===a.zoneOf(f)})&&!(" + NS + ".banks)&&(" + NS + ".beat||fr(f))})[0]||L.filter(function(f){return f.p.pose!=='look'})[0]||L[0];return b.key})()")
     p = await J(pg, "(function(k){var ns=" + NS + ",m=ns.MEN.filter(function(f){return f.key===k})[0],fa=ns.beat?(m.p.wallFa!=null?m.p.wallFa:m.p.fa)+Math.PI:m.fa;return [Math.round(m.s.x+Math.cos(fa)*90),Math.round(m.s.y+Math.sin(fa)*90)]})('%s')" % k)
     await put(pg, p[0], p[1])
     ok('spot:caught', await wait_ev(pg, r'ws:spot:', 9000))
