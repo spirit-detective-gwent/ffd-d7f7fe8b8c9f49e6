@@ -174,7 +174,7 @@ async def c_twist(pg):
         ok('twist:bus_blinds_far_side', s0 > 0 and s1 == 0, (k, s0, s1))
         await put(pg, *(await J(pg, NS + ".STREET.entry"))); await J(pg, "window.__evs=[]")
         seen = set()
-        for i in range(44):
+        for i in range(84):  # > one 18 s traffic cycle at 1x
             for e in await evs(pg):
                 m = re.search(r'js:rush:(bus|van):', e)
                 if m: seen.add(m.group(1))
