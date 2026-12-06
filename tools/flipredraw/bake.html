@@ -15,7 +15,7 @@ var JOBS={
   idle:function(){return sheet(4,4,function(i){return F.idlePose(i);});},
   hurt:function(){return sheet(4,4,function(i){return F.hurtPose(i);});},
   kn:function(){return sheet(4,4,function(i){return F.kneelPose(i);});},
-  map:function(){var s=sheet(1,1,function(){return F.idlePose(0);}),c=F.cellCanvas(99,256);c.getContext('2d').drawImage(s,54,8,99,256,0,0,99,256);return c;},
+  map:function(){return single(99,256,F.idlePose(0),{A:0,cx:49.5,gy:252,k:0.8});},
   fig:function(){return single(124,192,F.readyPose(0),{A:0.55,cx:62,gy:187,k:0.82});},
   fig_hurt:function(){return single(124,192,F.hurtPose(1),{A:0.55,cx:66,gy:187,k:0.82});},
   fig_down:function(){return rot(single(224,248,liePose(0),{A:1.0,cx:64,gy:236,k:0.84}),-1);},
