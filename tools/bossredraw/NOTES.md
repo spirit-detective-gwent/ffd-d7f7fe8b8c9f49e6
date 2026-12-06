@@ -21,10 +21,18 @@
 
 - Tetsu hair pass (Erik t1621u, 'afro a little too big'): curls shrunk to a close cap (ring 0.9x, curl radius 0.235R, top rows lowered), all views; rebaked chinpira1B_* + bsp_punk_*; stills retaken.
 
+- Stage D (full suites, /workspace/boss-redraw/test/run.sh = flip-redraw/test3 template, SITE=this tree on every suite, depot via depot_tree.py MD_TREE=this tree, 4x;
+  failures rerun at 1x by rerun_1x.sh, sequential, load gate 6). Logs + summary.txt in /workspace/boss-redraw/test (earlier interrupted run kept in test/prev1).
+  depot played through, 0 console errors; no_old_art PASS (incl. the new mb2_arcadeB / chinpira1B / mb2_gameKB sheets).
+  ws_*: 19/19 suites full marks (acauto 3, acpath 8, alert 10, close_ko 5, close_survive 6, hide 6, pull 3, q 4, run 3, scale 2, shots 1, spot1 9, spot2 4, spot3 4, stub 3,
+  throw 10, walk 3, whistle 6; clean: Page.goto load timeout at 4x -> 32/32 at 1x).
+  ms_bridge 63/63, ms_minato 100/100, ms_quay 65/65, ms_approach 64/64, ms_chain (load timeout at 4x) 30/30 at 1x.
+  ns_t_fix 13/13, ns_t_a 16/16, ns_t_c 22/22, ns_d 42/42, ns_turf 9/9; ns_t_b load timeout at 4x -> 40/42 at 1x (auto:radio_call_on_first_entry, auto:leaving_lets_them_pass):
+  the SAME 40/42 on e4b0582 itself at 1x (test/base/ns_t_b_e4b0582_1x.log), so a pre-existing baseline, not this branch. 0 console errors in every suite.
+
 ## NEXT
-D. tools/yk/test_no_old_art.py allow-list (mb2_arcadeB / chinpira1B / mb2_gameKB), then full suites (/workspace/flip-redraw/test3/run.sh, SITE=this tree, depot_tree.py), 4x, 1x reruns.
-Tools: old_vs_new.py <Name> <oldpre> <newpre> <bsp> <out>; scene_still.py (env NPC=<id>, arg tree out); ref_battle.py <tree> <foe> <out>. Old art extracted in /workspace/boss-redraw/old.
-After a merge with other branches: `python3 tools/bossredraw/apply.py` (idempotent).
+- Nothing left on this branch. Merge into nm-arc-int alongside jin-arc / casino-arc / flip-redraw / punks-redraw / suits-redraw / flip-portrait, then rerun
+  `python3 tools/bossredraw/apply.py` (idempotent) and the combined suites. Later (post-release): the other 9 Ch2 types from the audit.
 
 ## Wiring audit (e4b0582)
 - Nails mb2_arcade: walk/run 8x4 (208x272 cells), idle/hurt/kn/down 4x4, lie 672x128, map 129x256, fig 124x192 all EMBEDDED base64 in index.html
