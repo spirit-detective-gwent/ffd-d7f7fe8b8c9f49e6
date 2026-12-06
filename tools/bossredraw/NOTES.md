@@ -10,6 +10,9 @@
   Stills: /workspace/boss-redraw/shots/nails_old_vs_new.png, nails_battle_vs_ryo.png, nails_overworld.png.
 
 ## NEXT
+B0. Tetsu first bake reviewed (/workspace/boss-redraw/bake1, NOT in world/): body/sleeves OK after shrinking the sleeves, but the FACE is wrong: a dark blob over the
+   eyes/mid-face (suspect the CU extra curls cs.push([fwd*R*0.45..., -R*0.5]) / the lo=0.12 curl ring dropping onto the brow, or stubble/goatee/scar overdraw) so eyes, brows and
+   scar are not readable; sleeves are still big balloons (aloha sleeve capsule radius), shirt skirt is thin/stripy. Fix those, re-review at 3x (zoom.py in /workspace/boss-redraw/tmp), then continue with B.
 B. Tetsu: boss.js TETSU look (already written, unreviewed) -> bake `./bake.py ../../world TETSU` (files chinpira1B_*, incl. swag + the new idle, bsp_punk_{w,c}); add a `tetsu` entry
    to SETS in block.js: keys ['chinpira1','j6_tetsu'], file 'chinpira1B', cols walk/run/swag 8, idle/hurt/kn 4 (extra: ['swag']); POSES add punk:'punk'; check the
    world picks <id>_idle for Tetsu (SHC idle 4 + SHR) and that no other chinpira1g/ck stuff breaks. Old-vs-new: old_vs_new.py Tetsu chinpira1_ chinpira1B_ punk <out>.

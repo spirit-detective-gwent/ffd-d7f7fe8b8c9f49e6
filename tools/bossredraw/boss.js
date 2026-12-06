@@ -28,7 +28,7 @@
       hair: 'perm', pk: 1, shades: 'rect', band: 0, legR: [15.5, 13.5, 9], armR: [11.5, 10], nails: 1, collar: 4.6 },
     TETSU: { S: { hipY: 89, hipX: 12.5, thigh: 46, shin: 43, foot: 19, torso: 60, shX: 33, uarm: 28, farm: 27, neck: 6, headR: 21 },
       COL: { coat: '#cc3a2c', coatIn: '#8a2018', trim: '#cc3a2c', shirt: '#f2efe6', spot: '#f2c23a', pants: '#e6dfcc', shoe: '#b07a42', sole: '#5a3a1a',
-        skin: '#c98a5e', hair: '#2a1c16', hairD: '#4a3428', cuff: '#cc3a2c', belt: '#3a2618', mouth: '#6a2e26', brow: '#1e1410' },
+        skin: '#d9a075', hair: '#2a1c16', hairD: '#4a3428', cuff: '#cc3a2c', belt: '#3a2618', mouth: '#6a2e26', brow: '#1e1410' },
       coat: { len: 6, rT: 33, rM: 31, rB: 31, fl: 0.4, zT: 14, zM: 15, zB: 16, lining: 0, kanji: 0, gap: 0.2, pat: 'floral', back: 'floral' }, chest: 'tee', chain: 1,
       hair: 'curly', pk: 1, shades: 0, band: 0, legR: [15.5, 13.5, 9], armR: [13, 11.5], sleeve: 'short', stubble: 1, goatee: 1, scar: 1, collar: 4 },
     JIN: { S: { hipY: 94, hipX: 12, thigh: 49, shin: 46, foot: 19, torso: 60, shX: 31, uarm: 30, farm: 28, neck: 6, headR: 20.5 },
@@ -226,10 +226,10 @@
         if (V.sleeve === 'short') { /* bare, muscled forearms out of a short, flared aloha sleeve */
           limbChain(g, [sh, el, wr], [AR[0] * 0.92 * k, AR[1] * 0.98 * k, AR[1] * 0.8 * k], COL.skin);
           var se = [sh[0] + (el[0] - sh[0]) * 0.8, sh[1] + (el[1] - sh[1]) * 0.8];
-          capsule(g, sh, se, (AR[0] + 1.5) * k, (AR[0] + 2.2) * k); fillInk(g, COL.coat, 2.2);
-          g.save(); capsule(g, sh, se, (AR[0] + 1.5) * k, (AR[0] + 2.2) * k); g.clip(); floral(g, Math.min(sh[0], se[0]) - 14 * k, Math.min(sh[1], se[1]) - 14 * k, Math.abs(se[0] - sh[0]) + 28 * k, Math.abs(se[1] - sh[1]) + 28 * k, k, sd === 'L' ? 41 : 43, 2);
-          capsule(g, [sh[0] + 5 * k, sh[1]], [se[0] + 5 * k, se[1]], (AR[0] + 1.5) * k, (AR[0] + 2.2) * k); g.fillStyle = 'rgba(60,10,10,.28)'; g.fill(); g.restore();
-          capsule(g, sh, se, (AR[0] + 1.5) * k, (AR[0] + 2.2) * k); g.lineWidth = 2; g.strokeStyle = INK; g.stroke(); }
+          capsule(g, sh, se, (AR[0] + 0.2) * k, (AR[0] + 0.9) * k); fillInk(g, COL.coat, 2.2);
+          g.save(); capsule(g, sh, se, (AR[0] + 0.2) * k, (AR[0] + 0.9) * k); g.clip(); floral(g, Math.min(sh[0], se[0]) - 14 * k, Math.min(sh[1], se[1]) - 14 * k, Math.abs(se[0] - sh[0]) + 28 * k, Math.abs(se[1] - sh[1]) + 28 * k, k, sd === 'L' ? 41 : 43, 2);
+          capsule(g, [sh[0] + 5 * k, sh[1]], [se[0] + 5 * k, se[1]], (AR[0] + 0.2) * k, (AR[0] + 0.9) * k); g.fillStyle = 'rgba(60,10,10,.28)'; g.fill(); g.restore();
+          capsule(g, sh, se, (AR[0] + 0.2) * k, (AR[0] + 0.9) * k); g.lineWidth = 2; g.strokeStyle = INK; g.stroke(); }
         else if (V.nails) { limbChain(g, [sh, el, wr], [AR[0] * k, AR[1] * 0.92 * k, AR[1] * 0.74 * k], COL.coat);
           capsule(g, [wr[0] + (el[0] - wr[0]) * 0.1, wr[1] + (el[1] - wr[1]) * 0.1], wr, AR[1] * 0.66 * k, AR[1] * 0.64 * k); fillInk(g, '#f4f0e4', 1.4);
           g.beginPath(); g.arc(wr[0] + (el[0] - wr[0]) * 0.05 + 3 * k, wr[1] - 1 * k, 1.4 * k, 0, 7); fillInk(g, '#f2c23a', 0.8); }
@@ -311,8 +311,8 @@
         if (fz < 0.5) { g.beginPath(); g.moveTo(cx + e * w2, -3.2 * k); g.lineTo(cx + e * w2 + Math.sign(sx) * -9 * k, -2.6 * k); g.lineWidth = 1.6; g.strokeStyle = INK; g.stroke(); } });
       if (V.shades === 'rect' && fz > 0.35) { g.beginPath(); g.moveTo(fx - ex + 4.9 * k * sq, -3.2 * k); g.lineTo(fx + ex - 4.9 * k * sq, -3.2 * k); g.lineWidth = 1.6; g.strokeStyle = INK; g.stroke(); }
       if (V.stubble) { g.save(); g.beginPath(); g.ellipse(0, 0, R * (0.86 + 0.1 * Math.abs(sx)), R * 1.04, 0, 0, 7); g.clip();
-        g.beginPath(); g.ellipse(fx * 0.8, R * 0.62, R * 0.78, R * 0.5, 0, 0, 7); g.fillStyle = 'rgba(40,24,18,.30)'; g.fill();
-        var rr = rnd(5); for (var st = 0; st < 26; st++) { var a1 = rr() * PI, rx1 = R * 0.7 * Math.cos(a1), ry1 = R * (0.3 + 0.45 * Math.sin(a1)) * rr() + R * 0.35; g.fillStyle = 'rgba(30,18,12,.45)'; g.fillRect(fx * 0.8 + rx1, ry1, 0.9 * k, 0.9 * k); }
+        g.beginPath(); g.ellipse(fx * 0.8, R * 0.62, R * 0.78, R * 0.5, 0, 0, 7); g.fillStyle = 'rgba(60,36,24,.16)'; g.fill();
+        var rr = rnd(5); for (var st = 0; st < 26; st++) { var a1 = rr() * PI, rx1 = R * 0.7 * Math.cos(a1), ry1 = R * (0.3 + 0.45 * Math.sin(a1)) * rr() + R * 0.35; g.fillStyle = 'rgba(30,18,12,.35)'; g.fillRect(fx * 0.8 + rx1, ry1, 0.9 * k, 0.9 * k); }
         g.restore();
         /* the lines of an older face: under the eyes and from the nose to the mouth */
         [-1, 1].forEach(function (e) { if (!(fz > 0.35 || e === Math.sign(sx))) return; var cx = fx + e * ex; g.beginPath(); g.moveTo(cx - 2.2 * k * sq, 2.6 * k); g.quadraticCurveTo(cx, 3.4 * k, cx + 2.2 * k * sq, 2.4 * k); g.lineWidth = 0.9; g.strokeStyle = 'rgba(90,40,24,.6)'; g.stroke();
