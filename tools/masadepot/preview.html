@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#111"><canvas id=c width=1600 height=1125></canvas>
+<script src="kit.js"></script>
+<script>window.draw=function(k,o){var c=document.getElementById('c'),g=c.getContext('2d');g.clearRect(0,0,1600,1125);FFF_MDEP_ART.paint(k,g,o||{});
+ if(o&&o.dbg){g.strokeStyle='rgba(255,0,255,.9)';g.lineWidth=3;(FFF_MDEP_ART.blocks(k)||[]).forEach(function(b){g.strokeRect(b[0],b[1],b[2]-b[0],b[3]-b[1])});FFF_MDEP_ART.items(k).forEach(function(i){g.strokeStyle='cyan';g.strokeRect(i.f[0],i.f[1],i.f[2],i.f[3])})}
+ return c.toDataURL('image/png')};window.READY=1</script>
