@@ -1,0 +1,1683 @@
+{
+ "completionist|out0|S": {
+  "arrive": 4.73,
+  "arrive_px": 706,
+  "end": 5.11,
+  "end_px": 841,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.53,
+   "after_art": 3.33,
+   "after_cafe": 4.01,
+   "after_field": 4.62
+  },
+  "src": {
+   "pick": 460,
+   "boss": 73,
+   "sq": 126,
+   "fight": 150,
+   "scene": 24,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "main_path|out0|S": {
+  "arrive": 4.16,
+  "arrive_px": 522,
+  "end": 4.58,
+  "end_px": 657,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.29,
+   "after_art": 2.98,
+   "after_cafe": 3.46,
+   "after_field": 4.05
+  },
+  "src": {
+   "pick": 460,
+   "boss": 73,
+   "sq": 0,
+   "fight": 116,
+   "scene": 0,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "halfway|out0|S": {
+  "arrive": 3.46,
+  "arrive_px": 345,
+  "end": 3.86,
+  "end_px": 438,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 1.99,
+   "after_art": 2.41,
+   "after_cafe": 2.84,
+   "after_field": 3.3
+  },
+  "src": {
+   "pick": 241,
+   "boss": 73,
+   "sq": 0,
+   "fight": 116,
+   "scene": 0,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "grinder_first|out0|S": {
+  "arrive": 3.35,
+  "arrive_px": 320,
+  "end": 3.64,
+  "end_px": 388,
+  "steps": {
+   "courtyard": 1.11,
+   "after_lib": 1.84,
+   "after_art": 2.3,
+   "after_cafe": 2.71,
+   "after_field": 3.19
+  },
+  "src": {
+   "pick": 231,
+   "boss": 37,
+   "sq": 0,
+   "fight": 116,
+   "scene": 0,
+   "quest": 4
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "grinder_full|out0|S": {
+  "arrive": 4.02,
+  "arrive_px": 476,
+  "end": 4.23,
+  "end_px": 544,
+  "steps": {
+   "courtyard": 1.11,
+   "after_lib": 2.1,
+   "after_art": 2.73,
+   "after_cafe": 3.28,
+   "after_field": 3.87
+  },
+  "src": {
+   "pick": 231,
+   "boss": 37,
+   "sq": 64,
+   "fight": 195,
+   "scene": 13,
+   "quest": 4
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "completionist|out0|A": {
+  "arrive": 4.64,
+  "arrive_px": 675,
+  "end": 5.04,
+  "end_px": 810,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.52,
+   "after_art": 3.3,
+   "after_cafe": 3.96,
+   "after_field": 4.54
+  },
+  "src": {
+   "pick": 460,
+   "boss": 73,
+   "sq": 118,
+   "fight": 127,
+   "scene": 24,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "main_path|out0|A": {
+  "arrive": 4.11,
+  "arrive_px": 505,
+  "end": 4.53,
+  "end_px": 640,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.29,
+   "after_art": 2.97,
+   "after_cafe": 3.45,
+   "after_field": 4.02
+  },
+  "src": {
+   "pick": 460,
+   "boss": 73,
+   "sq": 0,
+   "fight": 99,
+   "scene": 0,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "halfway|out0|A": {
+  "arrive": 3.38,
+  "arrive_px": 328,
+  "end": 3.79,
+  "end_px": 421,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 1.99,
+   "after_art": 2.4,
+   "after_cafe": 2.81,
+   "after_field": 3.25
+  },
+  "src": {
+   "pick": 241,
+   "boss": 73,
+   "sq": 0,
+   "fight": 99,
+   "scene": 0,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "grinder_first|out0|A": {
+  "arrive": 3.27,
+  "arrive_px": 303,
+  "end": 3.57,
+  "end_px": 371,
+  "steps": {
+   "courtyard": 1.11,
+   "after_lib": 1.84,
+   "after_art": 2.29,
+   "after_cafe": 2.68,
+   "after_field": 3.14
+  },
+  "src": {
+   "pick": 231,
+   "boss": 37,
+   "sq": 0,
+   "fight": 99,
+   "scene": 0,
+   "quest": 4
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "grinder_full|out0|A": {
+  "arrive": 3.84,
+  "arrive_px": 434,
+  "end": 4.1,
+  "end_px": 502,
+  "steps": {
+   "courtyard": 1.11,
+   "after_lib": 2.07,
+   "after_art": 2.66,
+   "after_cafe": 3.18,
+   "after_field": 3.71
+  },
+  "src": {
+   "pick": 231,
+   "boss": 37,
+   "sq": 60,
+   "fight": 157,
+   "scene": 13,
+   "quest": 4
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "completionist|out0|B": {
+  "arrive": 4.49,
+  "arrive_px": 629,
+  "end": 4.91,
+  "end_px": 764,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.5,
+   "after_art": 3.25,
+   "after_cafe": 3.88,
+   "after_field": 4.44
+  },
+  "src": {
+   "pick": 460,
+   "boss": 73,
+   "sq": 108,
+   "fight": 91,
+   "scene": 24,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "main_path|out0|B": {
+  "arrive": 4.02,
+  "arrive_px": 478,
+  "end": 4.44,
+  "end_px": 613,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.29,
+   "after_art": 2.95,
+   "after_cafe": 3.42,
+   "after_field": 3.96
+  },
+  "src": {
+   "pick": 460,
+   "boss": 73,
+   "sq": 0,
+   "fight": 72,
+   "scene": 0,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "halfway|out0|B": {
+  "arrive": 3.26,
+  "arrive_px": 301,
+  "end": 3.67,
+  "end_px": 394,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 1.99,
+   "after_art": 2.38,
+   "after_cafe": 2.77,
+   "after_field": 3.19
+  },
+  "src": {
+   "pick": 241,
+   "boss": 73,
+   "sq": 0,
+   "fight": 72,
+   "scene": 0,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "grinder_first|out0|B": {
+  "arrive": 3.15,
+  "arrive_px": 276,
+  "end": 3.45,
+  "end_px": 344,
+  "steps": {
+   "courtyard": 1.11,
+   "after_lib": 1.84,
+   "after_art": 2.27,
+   "after_cafe": 2.64,
+   "after_field": 3.07
+  },
+  "src": {
+   "pick": 231,
+   "boss": 37,
+   "sq": 0,
+   "fight": 72,
+   "scene": 0,
+   "quest": 4
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "grinder_full|out0|B": {
+  "arrive": 3.63,
+  "arrive_px": 386,
+  "end": 3.93,
+  "end_px": 454,
+  "steps": {
+   "courtyard": 1.11,
+   "after_lib": 2.04,
+   "after_art": 2.58,
+   "after_cafe": 3.1,
+   "after_field": 3.56
+  },
+  "src": {
+   "pick": 231,
+   "boss": 37,
+   "sq": 56,
+   "fight": 113,
+   "scene": 13,
+   "quest": 4
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "completionist|out3|S": {
+  "arrive": 4.88,
+  "arrive_px": 753,
+  "end": 5.21,
+  "end_px": 888,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.59,
+   "after_art": 3.4,
+   "after_cafe": 4.12,
+   "after_field": 4.79
+  },
+  "src": {
+   "pick": 460,
+   "boss": 73,
+   "sq": 126,
+   "fight": 197,
+   "scene": 24,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "main_path|out3|S": {
+  "arrive": 4.41,
+  "arrive_px": 603,
+  "end": 4.83,
+  "end_px": 738,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.35,
+   "after_art": 3.06,
+   "after_cafe": 3.62,
+   "after_field": 4.22
+  },
+  "src": {
+   "pick": 460,
+   "boss": 73,
+   "sq": 0,
+   "fight": 197,
+   "scene": 0,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "halfway|out3|S": {
+  "arrive": 3.78,
+  "arrive_px": 420,
+  "end": 4.13,
+  "end_px": 513,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.05,
+   "after_art": 2.53,
+   "after_cafe": 3.05,
+   "after_field": 3.53
+  },
+  "src": {
+   "pick": 241,
+   "boss": 73,
+   "sq": 0,
+   "fight": 191,
+   "scene": 0,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "grinder_first|out3|S": {
+  "arrive": 4.07,
+  "arrive_px": 494,
+  "end": 4.29,
+  "end_px": 562,
+  "steps": {
+   "courtyard": 1.11,
+   "after_lib": 2.05,
+   "after_art": 2.58,
+   "after_cafe": 3.17,
+   "after_field": 3.74
+  },
+  "src": {
+   "pick": 231,
+   "boss": 37,
+   "sq": 0,
+   "fight": 290,
+   "scene": 0,
+   "quest": 4
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "grinder_full|out3|S": {
+  "arrive": 4.6,
+  "arrive_px": 662,
+  "end": 4.81,
+  "end_px": 730,
+  "steps": {
+   "courtyard": 1.11,
+   "after_lib": 2.24,
+   "after_art": 3.01,
+   "after_cafe": 3.64,
+   "after_field": 4.3
+  },
+  "src": {
+   "pick": 231,
+   "boss": 37,
+   "sq": 64,
+   "fight": 381,
+   "scene": 13,
+   "quest": 4
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "completionist|out3|A": {
+  "arrive": 4.85,
+  "arrive_px": 744,
+  "end": 5.19,
+  "end_px": 879,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.58,
+   "after_art": 3.38,
+   "after_cafe": 4.07,
+   "after_field": 4.69
+  },
+  "src": {
+   "pick": 460,
+   "boss": 73,
+   "sq": 118,
+   "fight": 196,
+   "scene": 24,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "main_path|out3|A": {
+  "arrive": 4.32,
+  "arrive_px": 574,
+  "end": 4.74,
+  "end_px": 709,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.35,
+   "after_art": 3.06,
+   "after_cafe": 3.59,
+   "after_field": 4.16
+  },
+  "src": {
+   "pick": 460,
+   "boss": 73,
+   "sq": 0,
+   "fight": 168,
+   "scene": 0,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "halfway|out3|A": {
+  "arrive": 3.67,
+  "arrive_px": 393,
+  "end": 4.05,
+  "end_px": 486,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.05,
+   "after_art": 2.52,
+   "after_cafe": 3.02,
+   "after_field": 3.46
+  },
+  "src": {
+   "pick": 241,
+   "boss": 73,
+   "sq": 0,
+   "fight": 164,
+   "scene": 0,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "grinder_first|out3|A": {
+  "arrive": 3.82,
+  "arrive_px": 428,
+  "end": 4.08,
+  "end_px": 496,
+  "steps": {
+   "courtyard": 1.11,
+   "after_lib": 2.01,
+   "after_art": 2.5,
+   "after_cafe": 3.05,
+   "after_field": 3.53
+  },
+  "src": {
+   "pick": 231,
+   "boss": 37,
+   "sq": 0,
+   "fight": 224,
+   "scene": 0,
+   "quest": 4
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "grinder_full|out3|A": {
+  "arrive": 4.3,
+  "arrive_px": 569,
+  "end": 4.52,
+  "end_px": 637,
+  "steps": {
+   "courtyard": 1.11,
+   "after_lib": 2.17,
+   "after_art": 2.86,
+   "after_cafe": 3.45,
+   "after_field": 4.07
+  },
+  "src": {
+   "pick": 231,
+   "boss": 37,
+   "sq": 60,
+   "fight": 292,
+   "scene": 13,
+   "quest": 4
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "completionist|out3|B": {
+  "arrive": 4.65,
+  "arrive_px": 680,
+  "end": 5.05,
+  "end_px": 815,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.56,
+   "after_art": 3.33,
+   "after_cafe": 4.0,
+   "after_field": 4.55
+  },
+  "src": {
+   "pick": 460,
+   "boss": 73,
+   "sq": 108,
+   "fight": 142,
+   "scene": 24,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "main_path|out3|B": {
+  "arrive": 4.18,
+  "arrive_px": 529,
+  "end": 4.6,
+  "end_px": 664,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.35,
+   "after_art": 3.04,
+   "after_cafe": 3.53,
+   "after_field": 4.08
+  },
+  "src": {
+   "pick": 460,
+   "boss": 73,
+   "sq": 0,
+   "fight": 123,
+   "scene": 0,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "halfway|out3|B": {
+  "arrive": 3.47,
+  "arrive_px": 348,
+  "end": 3.87,
+  "end_px": 441,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.05,
+   "after_art": 2.5,
+   "after_cafe": 2.95,
+   "after_field": 3.34
+  },
+  "src": {
+   "pick": 241,
+   "boss": 73,
+   "sq": 0,
+   "fight": 119,
+   "scene": 0,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "grinder_first|out3|B": {
+  "arrive": 3.52,
+  "arrive_px": 360,
+  "end": 3.81,
+  "end_px": 428,
+  "steps": {
+   "courtyard": 1.11,
+   "after_lib": 1.94,
+   "after_art": 2.39,
+   "after_cafe": 2.9,
+   "after_field": 3.33
+  },
+  "src": {
+   "pick": 231,
+   "boss": 37,
+   "sq": 0,
+   "fight": 156,
+   "scene": 0,
+   "quest": 4
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "grinder_full|out3|B": {
+  "arrive": 4.0,
+  "arrive_px": 470,
+  "end": 4.21,
+  "end_px": 538,
+  "steps": {
+   "courtyard": 1.11,
+   "after_lib": 2.1,
+   "after_art": 2.7,
+   "after_cafe": 3.27,
+   "after_field": 3.82
+  },
+  "src": {
+   "pick": 231,
+   "boss": 37,
+   "sq": 56,
+   "fight": 197,
+   "scene": 13,
+   "quest": 4
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "completionist|out6|S": {
+  "arrive": 4.96,
+  "arrive_px": 780,
+  "end": 5.27,
+  "end_px": 915,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.65,
+   "after_art": 3.48,
+   "after_cafe": 4.24,
+   "after_field": 4.96
+  },
+  "src": {
+   "pick": 460,
+   "boss": 73,
+   "sq": 126,
+   "fight": 224,
+   "scene": 24,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "main_path|out6|S": {
+  "arrive": 4.66,
+  "arrive_px": 684,
+  "end": 5.06,
+  "end_px": 819,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.41,
+   "after_art": 3.14,
+   "after_cafe": 3.77,
+   "after_field": 4.39
+  },
+  "src": {
+   "pick": 460,
+   "boss": 73,
+   "sq": 0,
+   "fight": 278,
+   "scene": 0,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "halfway|out6|S": {
+  "arrive": 4.1,
+  "arrive_px": 501,
+  "end": 4.39,
+  "end_px": 594,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.11,
+   "after_art": 2.65,
+   "after_cafe": 3.21,
+   "after_field": 3.77
+  },
+  "src": {
+   "pick": 241,
+   "boss": 73,
+   "sq": 0,
+   "fight": 272,
+   "scene": 0,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "grinder_first|out6|S": {
+  "arrive": 4.69,
+  "arrive_px": 692,
+  "end": 4.9,
+  "end_px": 760,
+  "steps": {
+   "courtyard": 1.11,
+   "after_lib": 2.19,
+   "after_art": 2.86,
+   "after_cafe": 3.54,
+   "after_field": 4.2
+  },
+  "src": {
+   "pick": 231,
+   "boss": 37,
+   "sq": 0,
+   "fight": 488,
+   "scene": 0,
+   "quest": 4
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "grinder_full|out6|S": {
+  "arrive": 5.12,
+  "arrive_px": 848,
+  "end": 5.27,
+  "end_px": 916,
+  "steps": {
+   "courtyard": 1.11,
+   "after_lib": 2.38,
+   "after_art": 3.19,
+   "after_cafe": 4.0,
+   "after_field": 4.69
+  },
+  "src": {
+   "pick": 231,
+   "boss": 37,
+   "sq": 64,
+   "fight": 567,
+   "scene": 13,
+   "quest": 4
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "completionist|out6|A": {
+  "arrive": 4.89,
+  "arrive_px": 756,
+  "end": 5.22,
+  "end_px": 891,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.64,
+   "after_art": 3.46,
+   "after_cafe": 4.17,
+   "after_field": 4.84
+  },
+  "src": {
+   "pick": 460,
+   "boss": 73,
+   "sq": 118,
+   "fight": 208,
+   "scene": 24,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "main_path|out6|A": {
+  "arrive": 4.54,
+  "arrive_px": 643,
+  "end": 4.96,
+  "end_px": 778,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.41,
+   "after_art": 3.14,
+   "after_cafe": 3.73,
+   "after_field": 4.31
+  },
+  "src": {
+   "pick": 460,
+   "boss": 73,
+   "sq": 0,
+   "fight": 237,
+   "scene": 0,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "halfway|out6|A": {
+  "arrive": 3.97,
+  "arrive_px": 462,
+  "end": 4.26,
+  "end_px": 555,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.11,
+   "after_art": 2.64,
+   "after_cafe": 3.17,
+   "after_field": 3.67
+  },
+  "src": {
+   "pick": 241,
+   "boss": 73,
+   "sq": 0,
+   "fight": 233,
+   "scene": 0,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "grinder_first|out6|A": {
+  "arrive": 4.29,
+  "arrive_px": 563,
+  "end": 4.5,
+  "end_px": 631,
+  "steps": {
+   "courtyard": 1.11,
+   "after_lib": 2.11,
+   "after_art": 2.7,
+   "after_cafe": 3.31,
+   "after_field": 3.93
+  },
+  "src": {
+   "pick": 231,
+   "boss": 37,
+   "sq": 0,
+   "fight": 359,
+   "scene": 0,
+   "quest": 4
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "grinder_full|out6|A": {
+  "arrive": 4.72,
+  "arrive_px": 704,
+  "end": 4.94,
+  "end_px": 772,
+  "steps": {
+   "courtyard": 1.11,
+   "after_lib": 2.27,
+   "after_art": 3.04,
+   "after_cafe": 3.71,
+   "after_field": 4.35
+  },
+  "src": {
+   "pick": 231,
+   "boss": 37,
+   "sq": 60,
+   "fight": 427,
+   "scene": 13,
+   "quest": 4
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "completionist|out6|B": {
+  "arrive": 4.81,
+  "arrive_px": 731,
+  "end": 5.16,
+  "end_px": 866,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.62,
+   "after_art": 3.41,
+   "after_cafe": 4.08,
+   "after_field": 4.66
+  },
+  "src": {
+   "pick": 460,
+   "boss": 73,
+   "sq": 108,
+   "fight": 193,
+   "scene": 24,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "main_path|out6|B": {
+  "arrive": 4.34,
+  "arrive_px": 580,
+  "end": 4.76,
+  "end_px": 715,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.41,
+   "after_art": 3.12,
+   "after_cafe": 3.65,
+   "after_field": 4.19
+  },
+  "src": {
+   "pick": 460,
+   "boss": 73,
+   "sq": 0,
+   "fight": 174,
+   "scene": 0,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "halfway|out6|B": {
+  "arrive": 3.69,
+  "arrive_px": 399,
+  "end": 4.07,
+  "end_px": 492,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.11,
+   "after_art": 2.62,
+   "after_cafe": 3.09,
+   "after_field": 3.5
+  },
+  "src": {
+   "pick": 241,
+   "boss": 73,
+   "sq": 0,
+   "fight": 170,
+   "scene": 0,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "grinder_first|out6|B": {
+  "arrive": 3.91,
+  "arrive_px": 450,
+  "end": 4.15,
+  "end_px": 518,
+  "steps": {
+   "courtyard": 1.11,
+   "after_lib": 2.03,
+   "after_art": 2.51,
+   "after_cafe": 3.1,
+   "after_field": 3.6
+  },
+  "src": {
+   "pick": 231,
+   "boss": 37,
+   "sq": 0,
+   "fight": 246,
+   "scene": 0,
+   "quest": 4
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "grinder_full|out6|B": {
+  "arrive": 4.3,
+  "arrive_px": 566,
+  "end": 4.51,
+  "end_px": 634,
+  "steps": {
+   "courtyard": 1.11,
+   "after_lib": 2.16,
+   "after_art": 2.82,
+   "after_cafe": 3.43,
+   "after_field": 4.06
+  },
+  "src": {
+   "pick": 231,
+   "boss": 37,
+   "sq": 56,
+   "fight": 293,
+   "scene": 13,
+   "quest": 4
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "completionist|out10|S": {
+  "arrive": 5.08,
+  "arrive_px": 829,
+  "end": 5.38,
+  "end_px": 964,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.73,
+   "after_art": 3.59,
+   "after_cafe": 4.39,
+   "after_field": 5.08
+  },
+  "src": {
+   "pick": 460,
+   "boss": 73,
+   "sq": 114,
+   "fight": 285,
+   "scene": 24,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "main_path|out10|S": {
+  "arrive": 4.89,
+  "arrive_px": 757,
+  "end": 5.22,
+  "end_px": 892,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.49,
+   "after_art": 3.24,
+   "after_cafe": 3.98,
+   "after_field": 4.61
+  },
+  "src": {
+   "pick": 460,
+   "boss": 73,
+   "sq": 0,
+   "fight": 351,
+   "scene": 0,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "halfway|out10|S": {
+  "arrive": 4.45,
+  "arrive_px": 615,
+  "end": 4.74,
+  "end_px": 708,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.19,
+   "after_art": 2.81,
+   "after_cafe": 3.42,
+   "after_field": 4.06
+  },
+  "src": {
+   "pick": 241,
+   "boss": 73,
+   "sq": 0,
+   "fight": 386,
+   "scene": 0,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "grinder_first|out10|S": {
+  "arrive": 5.33,
+  "arrive_px": 940,
+  "end": 5.48,
+  "end_px": 1008,
+  "steps": {
+   "courtyard": 1.11,
+   "after_lib": 2.37,
+   "after_art": 3.15,
+   "after_cafe": 4.02,
+   "after_field": 4.73
+  },
+  "src": {
+   "pick": 231,
+   "boss": 37,
+   "sq": 0,
+   "fight": 736,
+   "scene": 0,
+   "quest": 4
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "grinder_full|out10|S": {
+  "arrive": 5.67,
+  "arrive_px": 1092,
+  "end": 5.82,
+  "end_px": 1160,
+  "steps": {
+   "courtyard": 1.11,
+   "after_lib": 2.57,
+   "after_art": 3.43,
+   "after_cafe": 4.34,
+   "after_field": 5.14
+  },
+  "src": {
+   "pick": 231,
+   "boss": 37,
+   "sq": 64,
+   "fight": 811,
+   "scene": 13,
+   "quest": 4
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "completionist|out10|A": {
+  "arrive": 4.99,
+  "arrive_px": 790,
+  "end": 5.29,
+  "end_px": 925,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.72,
+   "after_art": 3.56,
+   "after_cafe": 4.31,
+   "after_field": 4.98
+  },
+  "src": {
+   "pick": 460,
+   "boss": 73,
+   "sq": 109,
+   "fight": 251,
+   "scene": 24,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "main_path|out10|A": {
+  "arrive": 4.82,
+  "arrive_px": 735,
+  "end": 5.17,
+  "end_px": 870,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.49,
+   "after_art": 3.24,
+   "after_cafe": 3.92,
+   "after_field": 4.51
+  },
+  "src": {
+   "pick": 460,
+   "boss": 73,
+   "sq": 0,
+   "fight": 329,
+   "scene": 0,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "halfway|out10|A": {
+  "arrive": 4.26,
+  "arrive_px": 554,
+  "end": 4.55,
+  "end_px": 647,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.19,
+   "after_art": 2.8,
+   "after_cafe": 3.36,
+   "after_field": 3.95
+  },
+  "src": {
+   "pick": 241,
+   "boss": 73,
+   "sq": 0,
+   "fight": 325,
+   "scene": 0,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "grinder_first|out10|A": {
+  "arrive": 4.88,
+  "arrive_px": 753,
+  "end": 5.06,
+  "end_px": 821,
+  "steps": {
+   "courtyard": 1.11,
+   "after_lib": 2.24,
+   "after_art": 2.96,
+   "after_cafe": 3.66,
+   "after_field": 4.32
+  },
+  "src": {
+   "pick": 231,
+   "boss": 37,
+   "sq": 0,
+   "fight": 549,
+   "scene": 0,
+   "quest": 4
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "grinder_full|out10|A": {
+  "arrive": 5.2,
+  "arrive_px": 884,
+  "end": 5.35,
+  "end_px": 952,
+  "steps": {
+   "courtyard": 1.11,
+   "after_lib": 2.4,
+   "after_art": 3.21,
+   "after_cafe": 4.04,
+   "after_field": 4.72
+  },
+  "src": {
+   "pick": 231,
+   "boss": 37,
+   "sq": 60,
+   "fight": 607,
+   "scene": 13,
+   "quest": 4
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "completionist|out10|B": {
+  "arrive": 4.88,
+  "arrive_px": 754,
+  "end": 5.22,
+  "end_px": 889,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.7,
+   "after_art": 3.51,
+   "after_cafe": 4.19,
+   "after_field": 4.81
+  },
+  "src": {
+   "pick": 460,
+   "boss": 73,
+   "sq": 108,
+   "fight": 216,
+   "scene": 24,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "main_path|out10|B": {
+  "arrive": 4.55,
+  "arrive_px": 648,
+  "end": 4.97,
+  "end_px": 783,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.49,
+   "after_art": 3.23,
+   "after_cafe": 3.81,
+   "after_field": 4.34
+  },
+  "src": {
+   "pick": 460,
+   "boss": 73,
+   "sq": 0,
+   "fight": 242,
+   "scene": 0,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "halfway|out10|B": {
+  "arrive": 3.97,
+  "arrive_px": 463,
+  "end": 4.26,
+  "end_px": 556,
+  "steps": {
+   "courtyard": 1.22,
+   "after_lib": 2.19,
+   "after_art": 2.78,
+   "after_cafe": 3.24,
+   "after_field": 3.71
+  },
+  "src": {
+   "pick": 241,
+   "boss": 73,
+   "sq": 0,
+   "fight": 234,
+   "scene": 0,
+   "quest": 8
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "grinder_first|out10|B": {
+  "arrive": 4.31,
+  "arrive_px": 570,
+  "end": 4.52,
+  "end_px": 638,
+  "steps": {
+   "courtyard": 1.11,
+   "after_lib": 2.11,
+   "after_art": 2.67,
+   "after_cafe": 3.33,
+   "after_field": 3.94
+  },
+  "src": {
+   "pick": 231,
+   "boss": 37,
+   "sq": 0,
+   "fight": 366,
+   "scene": 0,
+   "quest": 4
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "grinder_full|out10|B": {
+  "arrive": 4.67,
+  "arrive_px": 686,
+  "end": 4.88,
+  "end_px": 754,
+  "steps": {
+   "courtyard": 1.11,
+   "after_lib": 2.24,
+   "after_art": 2.98,
+   "after_cafe": 3.66,
+   "after_field": 4.3
+  },
+  "src": {
+   "pick": 231,
+   "boss": 37,
+   "sq": 56,
+   "fight": 413,
+   "scene": 13,
+   "quest": 4
+  },
+  "men": {
+   "lib": 18,
+   "art": 11,
+   "cafe": 6,
+   "field": 14,
+   "gym": 12
+  }
+ },
+ "_errors": []
+}
