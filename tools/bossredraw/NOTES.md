@@ -9,13 +9,13 @@
   In game: scene_still / ref_battle show the new art, 0 console errors; battle board draws 92x74 css like every enemy.
   Stills: /workspace/boss-redraw/shots/nails_old_vs_new.png, nails_battle_vs_ryo.png, nails_overworld.png.
 
+## DONE (continued)
+- Stage B (Tetsu): face fixed (the 'back' curl landed mid-face: curls now sit above the brow, hairline higher), short flared aloha sleeves, untucked floral shirt that hangs open over the white tee,
+  gold chain, swagger walk with hand in pocket, NEW idle (chinpira1_idle, hands on hips). Baked to world/chinpira1B_*.webp (+ bsp_punk_{w,c} in place, reloaded ?v=boss1).
+  FFF_BOSSR SETS.tetsu re-points chinpira1_* and j6_tetsu_* (incl. swag, idle SHC 4). Stills: shots/tetsu_old_vs_new.png, tetsu_battle_vs_ryo.png, tetsu_overworld.png. 0 console errors.
+  Known: the brow scar / stubble are faint at 1x (readable in the 124px fig as light lines); portrait is a painting, sprite is pixel-cel.
+
 ## NEXT
-B0. Tetsu first bake reviewed (/workspace/boss-redraw/bake1, NOT in world/): body/sleeves OK after shrinking the sleeves, but the FACE is wrong: a dark blob over the
-   eyes/mid-face (suspect the CU extra curls cs.push([fwd*R*0.45..., -R*0.5]) / the lo=0.12 curl ring dropping onto the brow, or stubble/goatee/scar overdraw) so eyes, brows and
-   scar are not readable; sleeves are still big balloons (aloha sleeve capsule radius), shirt skirt is thin/stripy. Fix those, re-review at 3x (zoom.py in /workspace/boss-redraw/tmp), then continue with B.
-B. Tetsu: boss.js TETSU look (already written, unreviewed) -> bake `./bake.py ../../world TETSU` (files chinpira1B_*, incl. swag + the new idle, bsp_punk_{w,c}); add a `tetsu` entry
-   to SETS in block.js: keys ['chinpira1','j6_tetsu'], file 'chinpira1B', cols walk/run/swag 8, idle/hurt/kn 4 (extra: ['swag']); POSES add punk:'punk'; check the
-   world picks <id>_idle for Tetsu (SHC idle 4 + SHR) and that no other chinpira1g/ck stuff breaks. Old-vs-new: old_vs_new.py Tetsu chinpira1_ chinpira1B_ punk <out>.
 C. Jin: look written, unreviewed. IMPORTANT: world/mb2_gameK_* are loaded with ?v=v6579 on phones, so bake Jin to NEW names (add PRE JIN -> mb2_gameKB_) and re-point
    mb2_game_*, j6_jin_*, mb2_gameK_* aliases in SETS (do not repaint in place).
 D. tools/yk/test_no_old_art.py allow-list (mb2_arcadeB / chinpira1B / mb2_gameKB), then full suites (/workspace/flip-redraw/test3/run.sh, SITE=this tree, depot_tree.py), 4x, 1x reruns.
