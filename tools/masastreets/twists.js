@@ -109,3 +109,46 @@
         fq = u; }
     };
   };
+  /* DEPOT APPROACH: Wire Is Glass. Chain-link blocks walking but not sight (wires sit in block[] only). A lure across a wire walks the man round
+     through his side's gate (and back the same way). The forklift shuttles a pallet stack along pen B (an analytic x; its rect is a live opaque
+     rect), its beeper on the westbound leg masks footsteps near it. Floodlight towers light per Alert notch; the siren lamp blinks once per notch
+     at the finale. No chip. */
+  TW.wire = function (D, ns) {
+    var T = D.twist, S = T.shuttle, tc = 0, FK = null, OR = null, TOW = [], SIR = null, H0 = null, bl = 0, k0 = '';
+    var cyc = S.legs.reduce(function (a, l) { return a + l[1]; }, 0);
+    function A() { return ns.api; }
+    function at(t) { var c = t % cyc, x = S.x[0], acc = 0; for (var i = 0; i < S.legs.length; i++) { var L = S.legs[i]; if (c < acc + L[1]) { var u = (c - acc) / L[1];
+          if (L[0] === 'E') return { x: S.x[0] + (S.x[1] - S.x[0]) * u, leg: 'E' }; if (L[0] === 'W') return { x: S.x[1] - (S.x[1] - S.x[0]) * u, leg: 'W' }; return { x: i === 1 ? S.x[1] : S.x[0], leg: 'pause' }; } acc += L[1]; } return { x: x, leg: 'pause' }; }
+    function wireBetween(y0, y1) { return T.wires.filter(function (w) { return (y0 - w.y) * (y1 - w.y) < 0; })[0]; }
+    function gateOf(w, x) { var best = null; w.gaps.forEach(function (g) { var gx = (g[0] + g[1]) / 2; if (!best || Math.abs(gx - x) < Math.abs(best - x)) best = gx; }); return best; }
+    function fkSvg() { return '<svg width="64" height="96" viewBox="0 0 64 96"><rect x="7" y="2" width="50" height="50" rx="3" fill="#9a6c3e" stroke="#17141a" stroke-width="2.4"/><path d="M7 19H57M7 36H57" stroke="#6e4a28" stroke-width="2"/>' +
+      '<rect x="18" y="52" width="4" height="10" fill="#5a5a60"/><rect x="42" y="52" width="4" height="10" fill="#5a5a60"/><rect x="10" y="60" width="44" height="34" rx="6" fill="#e8b830" stroke="#17141a" stroke-width="2.4"/>' +
+      '<rect x="18" y="66" width="28" height="18" rx="3" fill="#2a2a32"/><circle cx="32" cy="74" r="6" fill="#c96a3a" stroke="#17141a" stroke-width="1.4"/><circle cx="32" cy="73" r="3.6" fill="#3a2a22"/><circle cx="52" cy="62" r="3" fill="#ff9a2a" class="msbcn"/></svg>'; }
+    ns.clock = function (t) { if (t != null) tc = t; return tc; };
+    ns.fork = function () { var p = at(tc); return { x: Math.round(p.x), leg: p.leg, rect: OR ? OR.slice() : null }; };
+    return {
+      pop: function () { var a = A(), K = D.scale || 1; tc = 0; k0 = ''; H0 = { hearR: a.CFG.hearR, closeR: a.CFG.closeR, walkR: a.CFG.walkR };
+        OR = [0, S.y - S.size[1] / 2, 0, S.y + S.size[1] / 2]; var op = D.street.opaque; if (op.indexOf(OR) < 0) { for (var i = op.length - 1; i >= 0; i--) if (op[i]._fk) op.splice(i, 1); OR._fk = 1; op.push(OR); }
+        FK = el('msfork', fkSvg()); var n = 0; try { n = a.alertN() | 0; } catch (e) {}
+        TOW = T.towers.map(function (t) { var e = el('mstower' + (n >= t.on ? ' on' : '')); e.style.left = t.at[0] + 'px'; e.style.top = t.at[1] + 'px'; return e; });
+        SIR = el('mssiren'); SIR.style.left = T.siren[0] + 'px'; SIR.style.top = T.siren[1] + 'px'; bl = 0; },
+      leave: function () { var a = A(); if (a && H0) { a.CFG.hearR = H0.hearR; a.CFG.closeR = H0.closeR; a.CFG.walkR = H0.walkR; } FK = SIR = null; TOW = []; },
+      tick: function (dt) { var a = A(); if (!a) return; var s = a.ST();
+        if ((s.st === 'done' || s.fin) && !bl && SIR) { bl = 1; var n = 0; try { n = Math.min(3, a.alertN() | 0); } catch (e) {} a.evw('ms:siren:' + n); if (n > 0) { SIR.style.setProperty('--n', n); SIR.classList.add('blink'); } }
+        if (!(a.busy() || W.wsSeen || a.grace() > 0 || a.seq())) tc += dt;
+        var p = at(tc), K = D.scale || 1, hw = S.size[0] / 2; OR[0] = p.x - hw; OR[2] = p.x + hw;
+        if (FK) { FK.style.transform = 'translate3d(' + (p.x - 32 * K).toFixed(1) + 'px,' + (S.y - 26 * K).toFixed(1) + 'px,0) scale(' + K + ')' + (p.leg === 'W' ? '' : ''); FK.style.zIndex = 100 + S.y; FK.classList.toggle('back', p.leg === 'W'); }
+        if (p.leg !== k0) { k0 = p.leg; if (p.leg === 'W') msTone([{ f: 1180, d: 0.22, v: 0.03, type: 'square', lp: 3000 }, { f: 1180, d: 0.22, v: 0.03, type: 'square', lp: 3000, at: 0.5 }, { f: 1180, d: 0.22, v: 0.03, type: 'square', lp: 3000, at: 1.0 }]); }
+        var r = W.ryo, near = p.leg === 'W' && r && Math.hypot(r.x - p.x, r.y - S.y) < S.beep.r, hk = near ? S.beep.hearMul : 1;
+        if (H0) { a.CFG.hearR = H0.hearR * hk; a.CFG.closeR = H0.closeR * hk; a.CFG.walkR = H0.walkR * hk; }
+        /* lures across a wire go round through the gate on his side (there, and back the same way) */
+        a.live().forEach(function (f) { var L = f.lure; if (!L) return;
+          if (L.ph === 0 && !L.msG) { var w = wireBetween(f.s.y, L.to[1]); if (w) { L.msG = 1; L.msFin = L.to.slice(); var gx = gateOf(w, f.s.x); L.msGate = [gx, w.y + (f.s.y > w.y ? 18 : -18)]; L.msGate2 = [gx, w.y + (f.s.y > w.y ? -18 : 18)]; L.to = L.msGate; L.msSt = 1; a.evw('ms:lure:via:' + f.key); } }
+          else if (L.msG && L.ph === 1 && L.msSt === 1) { L.ph = 0; L.to = L.msGate2; L.msSt = 2; }
+          else if (L.msG && L.ph === 1 && L.msSt === 2) { L.ph = 0; L.to = L.msFin; L.msSt = 3; }
+          else if (L.msG && L.ph === 2 && L.msSt === 3) { L.msSt = 4; L.ph = 0; L.to = L.msGate2; L.t = 0; L.msBack = 1; }
+          else if (L.msBack && L.ph === 1 && L.msSt === 4) { L.ph = 0; L.to = L.msGate; L.msSt = 5; }
+          else if (L.msBack && L.ph === 1 && L.msSt === 5) { L.ph = 2; L.msSt = 6; } });
+      }
+    };
+  };

@@ -83,3 +83,32 @@
     fin: [['n13flip', 'Garage street\u2019s ours. Three of four.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'night', rain: 0, lights: [[120, 120, '255,170,90', 120, 0.3, 'flick'], [600, 140, '255,120,200', 100, 0.3, 'lantern']] } };
   MS.STREETS.push(QUAY);
+  var APCR = [[100, 1360, 160, 1420], [420, 1580, 480, 1650], [260, 1660, 320, 1720], [96, 1600, 150, 1660], [470, 1700, 540, 1760], [100, 1140, 170, 1200], [470, 1080, 540, 1150], [100, 810, 170, 880], [410, 830, 480, 890], [200, 1130, 250, 1180], [100, 500, 160, 560], [300, 470, 350, 520], [200, 650, 260, 700], [410, 600, 470, 660], [356, 1330, 416, 1400]];
+  var APFL = [[500, 160, 600, 290], [500, 470, 600, 600], [500, 618, 600, 740]];
+  var APWIRE = [{ y: 1230, gaps: [[180, 262]] }, { y: 760, gaps: [[400, 470]] }, { y: 400, gaps: [[260, 330]] }];
+  function wireRects() { var out = []; APWIRE.forEach(function (w) { var x = 70; w.gaps.forEach(function (g) { out.push([x, w.y - 9, g[0], w.y + 9]); x = g[1]; }); out.push([x, w.y - 9, 500, w.y + 9]); }); return out; }
+  var APPROACH = { scale: 0.75, id: 'approach', tk: 'ap', pre: 'msa_', legacy: ['tk_ap_0', 'tk_ap_1', 'tk_ap_2'],
+    street: { key: 'msapproach', rid: 'c2_ms_approach', name: 'Depot Approach', w: 600, h: 1800, dry: 1,
+      gate: { r: [4510, 3655, 4610, 3755], at: [4560, 3705], out: [4560, 3745] }, townNpcAt: [4520, 3705], entry: [300, 1770], alley: [110, 1700], roofX: 92,
+      lamps: [{ x: 300, y: 1010, r: 70 }, { x: 300, y: 330, r: 90 }, { x: 300, y: 1640, r: 100 }, { x: 120, y: 1170, r: 110 }],
+      stations: {
+        r1: { x: 190, y: 1496, fa: -1.40, rng: 250, ang: 28, pose: 'idle' }, r2: { x: 300, y: 1478, fa: -1.92, rng: 230, ang: 28, pose: 'idle' }, r3: { x: 372, y: 1416, fa: 3.14, rng: 190, ang: 30, pose: 'look' },
+        r4: { x: 450, y: 1090, fa: 3.32, rng: 250, ang: 28, pose: 'pace', pace: [330, 460] }, r5: { x: 486, y: 980, fa: 3.14, rng: 210, ang: 28, pose: 'smoke' }, r6: { x: 220, y: 900, fa: -1.40, rng: 250, ang: 26, pose: 'look' },
+        r7: { x: 360, y: 585, fa: 1.75, rng: 250, ang: 28, pose: 'pace', pace: [280, 400] }, r8: { x: 300, y: 250, fa: 1.57, rng: 270, ang: 28, pose: 'look' },
+        x1: { x: 176, y: 1590, fa: -1.57, rng: 200, ang: 30, pose: 'idle', extra: 1 }, x2: { x: 350, y: 860, fa: 3.14, rng: 200, ang: 30, pose: 'idle', extra: 1 }, x3: { x: 430, y: 520, fa: 1.57, rng: 200, ang: 30, pose: 'idle', extra: 1 } },
+      hides: [R16('pal1', 440, 1668), R16('pal0', 276, 1736), R16('pal2', 126, 1448), R16('pal3', 190, 1436), R16('pal4', 130, 1212), R16('pal5', 232, 1210), R16('pal6', 186, 846), R16('pal7', 436, 904), R16('pal8', 176, 530), R16('pal9', 324, 546), R16('pal10', 230, 722), R16('pal11', 440, 680), R16('door', 300, 300), R16('doorW', 160, 350), R16('doorE', 420, 300)],
+      peeks: [], keeper: null, /* Erik t1449u: scenery only (the attendant's booth is empty) */
+      block: [[0, 0, 70, 1800], [0, 0, 600, 150], [500, 0, 600, 1800]].concat(APCR, wireRects()),
+      opaque: [[0, 0, 70, 1800], [0, 0, 600, 150]].concat(APCR, APFL),
+      open: [[70, 150, 500, 1800]], exit: { id: 'exit', r: [230, 1780, 370, 1800], at: [300, 1790], face: 0 } },
+    groups: [
+      { z: 1, name: 'the roadblock', stations: ['r1', 'r2', 'r3', 'x1'], n: 3, throwable: { at: [390, 1630], kind: 'can' } },
+      { z: 2, name: 'the loading pen', stations: ['r4', 'r5', 'r6', 'x2'], n: 3, throwable: { at: [186, 1206], kind: 'tile' } },
+      { z: 3, name: 'the yard door', stations: ['r8', 'r7', 'x3'], n: 2, fewer: 1, throwable: { at: [140, 580], kind: 'bottle' } } ],
+    twist: { type: 'wire', wires: APWIRE,
+      shuttle: { y: 1010, x: [150, 450], size: [50, 50], legs: [['E', 4], ['pause', 1.5], ['W', 4], ['pause', 0.5]], beep: { r: 150, hearMul: 0.5 } },
+      towers: [{ at: [120, 1170], on: 0 }, { at: [560, 830], on: 1 }, { at: [300, 560], on: 2 }], siren: [300, 138] },
+    intro: function (I) { return [['n13flip', I.total + ' of Masa\u2019s on the approach. ' + I.groups + '.'], ['n13flip', 'The wire stops your feet, not their eyes. Only crates and the forklift\u2019s load are cover.'], ['n13flip', 'Throw something over a fence and he walks the long way round through the gate.']]; },
+    fin: [['n13flip', 'That\u2019s the whole of Riders\u2019 Ground. Four streets, all Nails\u2019 red.'], ['c2_punk', 'Red\u2019s up!']],
+    bt: { mood: 'night', rain: 0, lights: [[120, 110, '255,200,120', 140, 0.36, 'flick'], [620, 110, '255,170,60', 90, 0.3, 'lantern']] } };
+  MS.STREETS.push(APPROACH);
