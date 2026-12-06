@@ -12,6 +12,11 @@ eng, nh, miss = hook_mem.hook(eng)
 GS_HOOKS = [  # goda-arc's own in-memory engine edits (marker GS_HOOK)
   ("if (!e.wsAlert || typeof e.wsAlert !== 'object') e.wsAlert = { n: 0, st: {}, shown: 0 }; return e.wsAlert; }",
    "var AK = (DEF && DEF.alertKey) || 'wsAlert'; /* GS_HOOK: Gōda's streets keep their own Alert */ if (!e[AK] || typeof e[AK] !== 'object') e[AK] = { n: 0, st: {}, shown: 0 }; return e[AK]; }"),
+  # Erik/parent (Dec 6): a spotted fight is the spotter + his nearest zone-mates up to 3, at normal strength (no overpower, no second wave)
+  ("    else { scoutGo('alarm'); grp = pull(f); }",
+   "    else { scoutGo('alarm'); grp = (DEF && DEF.caughtN) ? [f].concat(mates(f, DEF.caughtN - 1)) : pull(f); } /* GS_HOOK: caught = spotter + zone-mates */"),
+  ("    overpower(ctx, ids); var nx = reinf(grp); W.wsOP = 1;",
+   "    var nx = []; if (DEF && DEF.caughtN) { ctx.wsNorm = 1; } else { overpower(ctx, ids); nx = reinf(grp); W.wsOP = 1; } /* GS_HOOK: normal strength */"),
 ]
 for a, b in GS_HOOKS:
     if b in eng: continue

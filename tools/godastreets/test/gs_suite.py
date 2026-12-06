@@ -41,8 +41,10 @@ STATE = """(function(sid,took){var S=c2S(),e=S.e;e.run_fac='arc';['cq2_n_meet','
  if(took.indexOf('ww')>=0){S.q.cq2_nq_paint=9;S.q.cq2_nq_door=0;e.nq.won.wall=1;e.gs.pairDone=1}
  e['gs_'+sid]={st:'on',intro:1};save();try{c2QSync()}catch(x){};return JSON.stringify({pre:FFF_TK_PRE('sento'),act:FFF_GS.active(sid),next:FFF_GS.next()})})"""
 BEHIND = "(function(k,d){var m=" + NS + ".MEN.filter(function(f){return f.key===k})[0];if(!m)return null;return [Math.round(m.s.x-Math.cos(m.fa)*d),Math.round(m.s.y-Math.sin(m.fa)*d)]})"
+GSEV = "(function(){if(window.__gsev)return 1;window.__gsev=1;var e0=FFF_UI.ev;FFF_UI.ev=function(k){try{if(/^world:gs:/.test(String(k)))(window.__evs=window.__evs||[]).push(String(k))}catch(e){}return e0.apply(this,arguments)};return 1})()"
+CAND = "(function(k,i){var m=" + NS + ".MEN.filter(function(f){return f.key===k})[0];if(!m)return null;var a=m.fa+[Math.PI,Math.PI/2,-Math.PI/2][i],d=[60,64,64][i];return [Math.round(m.s.x+Math.cos(a)*d),Math.round(m.s.y+Math.sin(a)*d)]})"
 async def to_street(pg, took):
-    await J(pg, HUSH); await drain(pg, 8); await settle(pg)
+    await J(pg, GSEV); await J(pg, HUSH); await drain(pg, 8); await settle(pg)
     await J(pg, "(function(){if(c2Room()!=='town'){c2Go('town',[2560,3300,0])}return 1})()"); await pg.wait_for_timeout(700)
     L('DIAG', await J(pg, "JSON.stringify({gs:!!window.FFF_GS,err:String(window.__GS_ERR||''),live:window.FFF_GS&&FFF_GS.live,streets:window.FFF_GS&&Object.keys(FFF_GS.streets||{})})"))
     st = await J(pg, STATE + "('%s',%s)" % (SID, json.dumps(took)))
@@ -81,12 +83,14 @@ async def c_clean(pg, shots=True):
     for k in list(keys):
         if real >= 2: break
         done = False
-        for tr in range(5):
-            p = await J(pg, BEHIND + "('%s',60)" % k)
+        await J(pg, "(function(k){var ns=" + NS + ",a=ns.api,f=a.MEN.filter(function(q){return q.key===k})[0];if(!ns.force)return 0;if(ns.banks){var B=ns.D.twist.banks;for(var i=0;i<B.length;i++){var m=B[i].man;if(m&&Math.abs(f.p.x-m[0])<4&&Math.abs(f.p.y-m[1])<4){ns.force(i);return 1}}return 0}if(ns.turning){ns.force(true);return 1}return 0})('%s')" % k)
+        await pg.wait_for_timeout(300)
+        for tr in range(6):
+            p = await J(pg, CAND + "('%s',%d)" % (k, tr % 3))
             if not p: break
             await put(pg, p[0], p[1]); await pg.wait_for_timeout(250)
             if (await J(pg, NS + ".acNow()")) == k + ':Alley Cat': done = True; break
-            await pg.wait_for_timeout(600)
+            await pg.wait_for_timeout(500)
         if not done: L('INFO not calm', k, await J(pg, NS + ".acNow()")); continue
         lab = await ac(pg, k); ok('clean:prompt:' + k, lab == 'Alley Cat:silent', lab)
         fb = await inb(pg, 8000); ok('clean:alleycat_fight:' + k, fb and await J(pg, "(window.__evs||[]).some(function(e){return /ac:path:opnTD/.test(e)})"))
@@ -96,6 +100,7 @@ async def c_clean(pg, shots=True):
             ok('clean:battle_stage', await J(pg, "FFF_BTROOM(FFF_UI.ST.story)") == await J(pg, NS + ".STREET.rid"), await J(pg, "FFF_BTROOM(FFF_UI.ST.story)"))
         await win(pg); await pg.wait_for_timeout(500); await settle(pg)
         ok('clean:down:' + k, await J(pg, "!!c2S().f['%s']" % k)); real += 1
+        await J(pg, "(function(){var ns=" + NS + ";if(ns.force)ns.force(null);return 1})()")
         await put(pg, *(await J(pg, NS + ".STREET.entry"))); await pg.wait_for_timeout(1300)
     left = await J(pg, NS + ".MEN.map(function(f){return f.key})")
     if left:
@@ -132,15 +137,40 @@ async def c_twist(pg):
         ok('twist:fryer_hear40', roar and quiet and max(roar) <= 0.41 * min(quiet) + 1, (roar[:3], quiet[:3]))
         ok('twist:chip_top_right', await J(pg, "(function(){var c=document.getElementById('gsChip');if(!c)return false;var r=c.getBoundingClientRect();return r.left>195&&r.top<220})()"))
         await shot(pg, 'fryer_chip')
+    if SID == 'wc':
+        sm = []
+        for i in range(24):
+            sm.append(tuple(await J(pg, NS + ".banks()"))); await pg.wait_for_timeout(250)
+        L('banks', sm[:12]); flat = set(x for t in sm for x in t)
+        ok('twist:shutter_cycle', {'up', 'tell', 'down'} <= flat, flat)
+        await J(pg, NS + ".force(-1)"); await pg.wait_for_timeout(300)
+        k = await J(pg, "(function(){var a=" + NS + ".api;return a.MEN.filter(function(f){return Math.abs(f.p.x-420)<4})[0].key})()")
+        await put(pg, 300, 985); await pg.wait_for_timeout(250)
+        ok('twist:shut_blind', await J(pg, "(function(k){var a=" + NS + ".api,f=a.MEN.filter(function(q){return q.key===k})[0];return a.sight(f)===0})('%s')" % k))
+        await shot(pg, 'shutter_shut'); await pg.wait_for_timeout(1500)
+        ok('twist:shut_no_spot', not any(re.search(r'ws:spot:', x) for x in await evs(pg)))
+        await J(pg, NS + ".force(1)"); await pg.wait_for_timeout(200); await shot(pg, 'shutter_open')
+        ok('twist:open_spots', await wait_ev(pg, r'ws:spot:' + k, 4000), await J(pg, "(function(k){var a=" + NS + ".api,f=a.MEN.filter(function(q){return q.key===k})[0];return JSON.stringify({b:" + NS + ".banks(),sight:a.sight(f),fa:f.fa,x:f.s.x,y:f.s.y,ryo:[W.ryo.x,W.ryo.y],hid:a.hidden(),busy:a.busy(),gr:a.grace(),light:a.light?a.light(W.ryo.x,W.ryo.y):null,rng:f.p.rng})})('%s')" % k))
+    if SID == 'hr':
+        k = await J(pg, "(function(){var a=" + NS + ".api;return a.MEN.filter(function(f){return Math.abs(f.p.x-290)<4})[0].key})()")
+        await J(pg, NS + ".force(true)"); await pg.wait_for_timeout(400)
+        ok('twist:door_turn_no_refl', not await J(pg, NS + ".refl('%s')" % k))
+        await put(pg, 285, 365); await pg.wait_for_timeout(200); await shot(pg, 'door_turning')
+        await J(pg, NS + ".force(false)"); await pg.wait_for_timeout(250)
+        ok('twist:refl_on', bool(await J(pg, NS + ".refl('%s')" % k)))
+        await shot(pg, 'mirror_reflection')
+        ok('twist:mirror_spot', await wait_ev(pg, r'gs:mirror:spot:' + k, 4000))
+        ok('twist:chip_top_right', await J(pg, "(function(){var c=document.getElementById('gsChip');if(!c)return false;var r=c.getBoundingClientRect();return r.left>195&&r.top<220})()"))
 async def c_spot(pg):
     await to_street(pg, TK[SID]); await enter(pg)
-    k = (await J(pg, NS + ".MEN.map(function(f){return f.key})"))[0]
+    k = await J(pg, "(function(){var a=" + NS + ".api,L=a.live();var b=L.filter(function(f){return L.some(function(o){return o!==f&&a.zoneOf(o)===a.zoneOf(f)})&&!(" + NS + ".banks)})[0]||L.filter(function(f){return f.p.pose!=='look'})[0]||L[0];return b.key})()")
     p = await J(pg, "(function(k){var m=" + NS + ".MEN.filter(function(f){return f.key===k})[0];return [Math.round(m.s.x+Math.cos(m.fa)*70),Math.round(m.s.y+Math.sin(m.fa)*70)]})('%s')" % k)
     await put(pg, p[0], p[1])
     ok('spot:caught', await wait_ev(pg, r'ws:spot:', 5000))
     fb = await inb(pg, 6000); bi = await J(pg, "((function(){var U=FFF_UI.ST,c=U.story&&U.story.ctx||{};return {ids:U.story&&U.story.foes,op:c.wsOP,caught:c.wsCaught}})())")
     bi = bi if isinstance(bi, dict) else json.loads(bi)
-    ok('spot:overpowered_fight', fb and bi.get('op') == 1 and len(bi.get('ids') or []) <= 3, bi)
+    zm = await J(pg, "(function(k){var a=" + NS + ".api,f=a.MEN.filter(function(q){return q.key===k})[0];return a.live().filter(function(o){return a.zoneOf(o)===a.zoneOf(f)}).length})('%s')" % k)
+    ok('spot:normal_fight_zone_mates', fb and not bi.get('op') and len(bi.get('ids') or []) == min(3, zm), (bi, zm))
     await win(pg); await settle(pg)
     ok('spot:seen_flag', await J(pg, "!!(c2S().e.gs_%s||{}).seen" % SID))
 async def main():

@@ -95,11 +95,16 @@
   /* ---------------- ambient owners: "It's not mine anymore" once as Ryo passes (scenery, no tag, no talk) ---------------- */
   function owners(D, ns) { var O = [];
     return { pop: function () { O = []; (D.owners || []).forEach(function (p) { try { var s = c2Npc(p.id, p.x, p.y, p.fa); s.el.classList.add('wsnpc', 'gsown'); s.el.style.pointerEvents = 'none'; var k = ns.api && ns.api.CFG ? ns.api.CFG.chK : 1;
-        s.k = k; s.el.style.width = (SPW * k) + 'px'; s.el.style.height = (SPH * k) + 'px'; if (p.sit && typeof celLoop === 'function' && IMG[p.id + '_sit']) { try { celLoop(s, p.id + '_sit', 0, { ms: 600 }); } catch (e1) {} } waddle(s, 0, p.fa); place(s, 0); O.push({ s: s, p: p, said: 0 }); } catch (e) { evg('err:owner:' + (e && e.message)); } }); },
+        s.k = k; s.el.style.width = (SPW * k) + 'px'; s.el.style.height = (SPH * k) + 'px'; if (p.sit && typeof celLoop === 'function' && IMG[p.id + '_sit']) { var row = Math.cos(p.fa) > 0.5 ? 2 : Math.cos(p.fa) < -0.5 ? 1 : Math.sin(p.fa) < 0 ? 3 : 0; try { s.nqSit = 0; celLoop(s, p.id + '_sit', row, { ms: 600 }); s.gsSit = 1; } catch (e1) {} } if (!s.gsSit) waddle(s, 0, p.fa); place(s, 0); O.push({ s: s, p: p, said: 0 }); } catch (e) { evg('err:owner:' + (e && e.message)); } }); },
       tick: function () { var r = W.ryo; if (!r) return; O.forEach(function (o) { if (o.said || Math.hypot(r.x - o.s.x, r.y - o.s.y) > 120) return; o.said = 1; evg('owner:' + D.id + ':' + o.p.id);
         var b = document.createElement('div'); b.className = 'gssay'; b.textContent = 'It\u2019s not mine anymore.'; b.style.left = o.s.x + 'px'; b.style.top = (o.s.y - SPH * (o.s.k || 1) - 4) + 'px'; css(); layer.appendChild(b); W.ints.push({ el: b });
         later(2600, function () { b.style.opacity = '0'; later(450, function () { b.remove(); }); }); }); },
       leave: function () { O = []; } }; }
+  /* ---------------- townsfolk: the shop owners (code-painted sheets world/gs_*, tools/godastreets/folk/folk.py; dialog portraits portraits/gs*_neutral) ---------------- */
+  var FOLK = GS.FOLK = { gs_ueda: ['Mrs. Ueda', 0.94, 'gsueda'], gs_saito: ['Saito', 1.06, 'gssaito'], gs_naka: ['Mr. Nakamura', 0.98, 'gsnaka'] };
+  Object.keys(FOLK).forEach(function (id) { try { nqOwnLook(id, id, 'nami'); IMG[id + '_sit'] = wUrl(id + '_sit'); if (typeof SHC !== 'undefined') SHC[id + '_sit'] = 4; if (typeof SHR !== 'undefined') SHR[id + '_sit'] = 4;
+    if (typeof C2K !== 'undefined') C2K[id] = FOLK[id][1]; if (typeof NM !== 'undefined') NM[id] = FOLK[id][0]; if (typeof BW_IDS !== 'undefined') BW_IDS[id] = 1;
+    if (typeof PT_PAINT !== 'undefined') PT_PAINT[id] = FOLK[id][2]; if (typeof PT_HAS !== 'undefined') PT_HAS[FOLK[id][2] + '_neutral'] = 1; } catch (e) { evg('err:folk:' + id); } });
   /* ---------------- the twists ---------------- */
   var TW = GS.TW = {};
   /*@TWISTS@*/
@@ -122,7 +127,7 @@
   function build(D) {
     var ns = GS.streets[D.id] = { id: D.id, D: D }, tw = TW[D.twist.type] ? TW[D.twist.type](D, ns) : {}, ow = owners(D, ns);
     try { var TM = root.FFF_TURFMAP; if (TM && TM.register) TM.register(D.id, D.turf); } catch (eT) {}
-    var DEF = { ns: ns, id: D.id, gid: 'gs_gate_' + D.id, alertKey: 'gsAlert', street: D.street, cfg: scaled(D), routes: { nails: routeOf(D) },
+    var DEF = { ns: ns, id: D.id, gid: 'gs_gate_' + D.id, alertKey: 'gsAlert', caughtN: 3, street: D.street, cfg: scaled(D), routes: { nails: routeOf(D) },
       paint: function (Tr) { return paintFrom(D, !!Tr); }, waveItems: function () { var a = ART && ART[D.art || D.id]; return ((a && a.wave) || []).slice(); }, btHook: btHookFor(D),
       bind: function (a) { ns.api = a; },
       pop: function () { css(); preload(D); if (ns.api && ns.api.ST().st !== 'done') ow.pop(); if (tw.pop) tw.pop(); },

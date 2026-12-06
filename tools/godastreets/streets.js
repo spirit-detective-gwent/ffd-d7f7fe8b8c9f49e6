@@ -22,3 +22,53 @@
     fin: [['n13flip', 'Corner\u2019s Nails\u2019 now.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'night', rain: 0, lights: [[600, 250, '255,200,130', 140, 0.32, 'lantern'], [140, 120, '255,180,110', 90, 0.22, 'flick']] } };
   GS.STREETS.push(UDON);
+  /* WEST SIDE STREET (Hold the West Street): 600 x 1500, 3 men. z1 the crosswalk pacer; z2 two watchers in the shutter shops (Shutter Sale). Owners on stools. */
+  var PI = Math.PI;
+  var WEST = { scale: 0.8, id: 'wc', art: 'west', pre: 'gsw_',
+    turf: { nt: 'west', name: 'West Side Street', blk: 'west', r: [1640, 1980, 1940, 2600], from: 's', glyph: '\u7d05', color: '214,36,58' },
+    street: { key: 'gswest', rid: 'c2_gs_west', name: 'West Side Street', w: 600, h: 1500,
+      gate: { r: [1710, 2290, 1790, 2370], at: [1750, 2330], out: [1750, 2360] }, townNpcAt: [1710, 2330], entry: [300, 1460], alley: [190, 1450], roofX: 160,
+      lamps: [{ x: 300, y: 1420, r: 85 }, { x: 200, y: 1080, r: 85 }, { x: 400, y: 800, r: 85 }, { x: 200, y: 520, r: 85 }, { x: 400, y: 250, r: 90 }],
+      stations: {
+        p1: { x: 300, y: 1240, fa: 0, rng: 200, ang: 30, pose: 'pace', pace: [230, 370] },
+        s1: { x: 420, y: 985, fa: PI, rng: 300, ang: 14, pose: 'idle' }, s2: { x: 180, y: 730, fa: 0, rng: 300, ang: 14, pose: 'idle' },
+        x1: { x: 300, y: 1300, fa: -PI / 2, rng: 190, ang: 30, pose: 'idle', extra: 1 }, x2: { x: 300, y: 860, fa: PI / 2, rng: 200, ang: 30, pose: 'idle', extra: 1 }, x3: { x: 300, y: 560, fa: PI / 2, rng: 200, ang: 30, pose: 'idle', extra: 1 } },
+      hides: [R16('cart', 392, 1300), R16('crates', 197, 900), R16('recess', 412, 765), R16('vend', 404, 500)],
+      peeks: [], keeper: null,
+      block: [[0, 0, 170, 1500], [430, 0, 600, 1500], [0, 0, 600, 110], [372, 1316, 412, 1344], [180, 850, 214, 884], [410, 440, 430, 486]],
+      opaque: [[0, 0, 152, 1500], [448, 0, 600, 1500], [0, 0, 600, 100], [372, 1316, 412, 1344], [180, 850, 214, 884], [410, 440, 430, 486]],
+      open: [[170, 110, 430, 1500]], exit: { id: 'exit', r: [230, 1480, 370, 1500], at: [300, 1490], face: 0 } },
+    groups: [
+      { z: 1, name: 'the crosswalk', stations: ['p1', 'x1'], n: 1, throwable: { at: [246, 1435], kind: 'can' } },
+      { z: 2, name: 'the shutter shops', stations: ['s1', 's2', 'x2', 'x3'], n: 2 } ],
+    owners: [{ id: 'gs_ueda', x: 190, y: 1005, fa: 0, sit: 1 }, { id: 'gs_saito', x: 410, y: 1190, fa: PI, sit: 1 }, { id: 'gs_saito', x: 410, y: 1250, fa: PI, sit: 1 }, { id: 'gs_naka', x: 190, y: 470, fa: 0, sit: 1 }],
+    twist: { type: 'shutter', period: 4.5, tell: 1.0, open: 2.6, order: [1, 2, 0, 1, 3, 2],
+      banks: [{ id: 'W1', r: [152, 1132, 168, 1318], lamp: [180, 1144], man: null }, { id: 'E1', r: [432, 872, 448, 1098], lamp: [420, 884], man: [420, 985] },
+              { id: 'W2', r: [152, 612, 168, 848], lamp: [180, 624], man: [180, 730] }, { id: 'E2', r: [432, 342, 448, 578], lamp: [420, 354], man: null }] },
+    intro: function (I) { return [['n13flip', 'West Side Street. ' + I.total + ' of G\u014dda\u2019s Hustlers. ' + I.groups + '.'], ['n13flip', 'Hear a bell, see a yellow lamp: a shutter\u2019s going up. Two of them watch the lane from inside the shops.'], ['n13flip', 'Shutter down, they\u2019re blind. Cross then. The owners outside won\u2019t say a word.']]; },
+    fin: [['n13flip', 'West street\u2019s Nails\u2019. Anyone leaving a shutter shut answers to us.'], ['c2_punk', 'Red\u2019s up!']],
+    bt: { mood: 'night', rain: 0, lights: [[360, 240, '255,200,130', 150, 0.3, 'lantern'], [120, 120, '255,80,200', 90, 0.22, 'flick']] } };
+  GS.STREETS.push(WEST);
+  /* HOTEL ROW (Cold Water): 600 x 1300, 3 men. z1 the taxi-rank pacer; z2 the door pair (Mirror Glass + the revolving door). */
+  var HOTEL = { scale: 0.8, id: 'hr', art: 'hotel', pre: 'gsh_',
+    turf: { nt: 'hotel', name: 'Hotel Row', blk: 'hotel', r: [1600, 740, 2160, 1010], from: 's', glyph: '\u7d05', color: '214,36,58' },
+    street: { key: 'gshotel', rid: 'c2_gs_hotel', name: 'Kitsune Hotel', w: 600, h: 1300,
+      gate: { r: [1850, 930, 1930, 1000], at: [1890, 966], out: [1890, 1000] }, townNpcAt: [1850, 966], entry: [300, 1260], alley: [200, 1250], roofX: 120,
+      lamps: [{ x: 150, y: 560, r: 90 }, { x: 450, y: 560, r: 90 }, { x: 150, y: 1180, r: 85 }, { x: 450, y: 1180, r: 85 }, { x: 300, y: 1000, r: 80 }, { x: 300, y: 240, r: 120 }],
+      stations: {
+        t1: { x: 320, y: 900, fa: 0, rng: 210, ang: 30, pose: 'pace', pace: [250, 400] },
+        d1: { x: 290, y: 300, fa: -PI / 2, rng: 220, ang: 26, pose: 'look' }, d2: { x: 390, y: 330, fa: 2.0, rng: 240, ang: 26, pose: 'smoke' },
+        x1: { x: 300, y: 1080, fa: -PI / 2, rng: 190, ang: 30, pose: 'idle', extra: 1 }, x2: { x: 200, y: 500, fa: 1.2, rng: 200, ang: 30, pose: 'idle', extra: 1 }, x3: { x: 400, y: 520, fa: 1.9, rng: 200, ang: 30, pose: 'idle', extra: 1 } },
+      hides: [R16('planter', 300, 690), R16('hedge', 478, 760), R16('taxi', 200, 1000), R16('trolley', 166, 372)],
+      peeks: [], keeper: null,
+      block: [[0, 0, 600, 250], [0, 250, 110, 1300], [490, 250, 600, 1300], [170, 440, 190, 460], [410, 440, 430, 460], [272, 630, 328, 670], [130, 880, 180, 980], [130, 1020, 180, 1120], [150, 320, 182, 352], [468, 520, 490, 740], [468, 780, 490, 1000]],
+      opaque: [[0, 0, 600, 226], [0, 250, 100, 1300], [500, 250, 600, 1300], [170, 440, 190, 460], [410, 440, 430, 460], [272, 630, 328, 670], [130, 880, 180, 980], [130, 1020, 180, 1120], [468, 520, 490, 740], [468, 780, 490, 1000]],
+      open: [[110, 250, 490, 1300]], exit: { id: 'exit', r: [230, 1280, 370, 1300], at: [300, 1290], face: 0 } },
+    groups: [
+      { z: 1, name: 'the taxi rank', stations: ['t1', 'x1'], n: 1, throwable: { at: [419, 1175], kind: 'can' } },
+      { z: 2, name: 'the door pair', stations: ['d1', 'd2', 'x2', 'x3'], n: 2 } ],
+    twist: { type: 'mirror', period: 5, turn: 1.5, see: 0.7, glass: [{ y: 250, x0: 110, x1: 490 }], door: { r: [268, 224, 332, 288] } },
+    intro: function (I) { return [['n13flip', 'Hotel Row. ' + I.total + ' Hustlers leaning on the Kitsune\u2019s door. ' + I.groups + '.'], ['n13flip', 'All that glass throws their eyes back at you. The one staring at the door can see behind himself.'], ['n13flip', 'The revolving door turns every few seconds. While it\u2019s turning, nobody sees through it.']]; },
+    fin: [['n13flip', 'Hotel\u2019s Nails\u2019. Guests walk in, nobody walks them out.'], ['c2_punk', 'Red\u2019s up!']],
+    bt: { mood: 'night', rain: 0, lights: [[360, 260, '255,236,200', 200, 0.32, 'lantern']] } };
+  GS.STREETS.push(HOTEL);
