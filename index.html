@@ -81992,6 +81992,39 @@ function glintFrame() { /* per frame, from tagsFrame: array reads and a few mult
   if (typeof c2Pop === 'function') { var pop3 = c2Pop; c2Pop = function () { var r = pop3.apply(this, arguments); try { if (on() && sealed() && nailsRun() && inDep()) { heldCrew(); if (room() === 'dyard' && ST().takeoverDone && !ST().wakeSaid) { ST().wakeSaid = 1; sv(); later(1800, function () { if (room() === 'dyard') radio('GATE', 'Masa woke up and walked.', { red: 1, ms: 4800 }); }); } } } catch (e) {} return r; }; }
   if (root.FFF_UI && typeof FFF_UI.ev === 'function') { var uev1 = FFF_UI.ev; FFF_UI.ev = function (k) { var r = uev1.apply(this, arguments); try { if (k === 'world:s2p5:done' && nailsRun() && sealed() && !ST().takeover) later(1200, takeover); } catch (e) {} return r; }; }
 
+
+  /* ================= milestone d (1): the takeover hands off to Nails' debrief =================
+   * FFF_TKQ already owns the debrief slot after Masa's medallion (NB.d1, briefDue()==1, the arcade marker, the 'NAILS' ORDERS' banner).
+   * Night Shift rewrites those lines: the medallion is turned in and locked away, Nails is paranoid about every rival boss's people,
+   * and the next job comes from the one constant NS.NEXT_TARGET ('sento' = Goda's bathhouse). NB.d1 has a setter (the waga-stealth unseen line), so plain assignment keeps it. */
+  var NEXT = NS.NEXT = {
+    sento: { boss: 'G\u014dda', place: 'his bathhouse', crew: 'Hustlers', banner: 'Kitsune Udon first.',
+      E: [['mb2_arcade', 'G\u014dda next. His Hustlers think that bathhouse is neutral water.'], ['mb2_arcade', 'Nothing\u2019s neutral. Start at Kitsune Udon. Take the corner and the west follows. Then you walk into his bathhouse.'],
+          ['mb2_arcade', 'And his people? Same as Masa\u2019s. I want every one of them where I can see them.'], ['n13flip', 'Udon corner. I\u2019ll text when the shutter goes up.']] },
+    game: { boss: 'Jin', place: 'his Game Center', crew: 'Syndicate', banner: 'Chuo-d\u014dri first.',
+      E: [['mb2_arcade', 'Jin next. He thinks he\u2019s the house.'], ['mb2_arcade', 'Chuo-d\u014dri first, then his floor. And his dealers come under my lights like the rest.']] }
+  };
+  NS.nextTarget = function () { return NEXT[NS.NEXT_TARGET] || NEXT.sento; };
+  var D1 = [['', '<p class="dim">Nails turns Masa\u2019s medallion over under the booth lamp. For a moment the light on it goes purple.</p>'],
+    ['mb2_arcade', 'Masa\u2019s medallion. And his yard.'], ['mb2_arcade', 'His Riders. Where are they?'], ['ryo', 'Still in their jackets. They answer to you now.'],
+    ['mb2_arcade', 'Good. I want them where I can see them. Every one.'], ['mb2_arcade', 'A boss goes down, his people don\u2019t. They wait. They remember who they used to answer to.'],
+    ['aoi', 'So you keep them close.'], ['mb2_arcade', '{slow}Closer than that.{/slow} My yard. My lights. My clock.'],
+    ['', '<p class="dim">He doesn\u2019t hand it back. He carries it through the curtain into the back room. A key turns. Then another.</p>'],
+    ['mb2_arcade', 'It stays in the box. One slot for every boss. One\u2019s full now.']];
+  var D1R = { fierce: [['ryo', 'Fill the rest yourself, then.'], ['mb2_arcade', 'No. You fill them. I watch.']],
+    strategic: [['ryo', 'A box in your back room is the first place the coat will look.'], ['mb2_arcade', 'Let him look. Then I\u2019ll know his face.']],
+    balanced: [['ryo', 'Masa\u2019s crew never chose any of this.'], ['mb2_arcade', 'Nobody chooses. They answer. Now they answer to me.']] };
+  var A1 = [['ryo', '{quiet}He locked it away like it was already his.{/quiet}'], ['aoi', 'The purple, in his hands again. Same as Masa\u2019s men.'],
+    ['ryo', 'He doesn\u2019t want the streets. He wants people he can watch.'], ['aoi', 'Then we keep counting the slots. Smile. Walk.']];
+  function debriefLines() { var TK = root.FFF_TKQ; if (!TK || !TK.NB) return false; var NB = TK.NB;
+    try { NB.d1 = D1.slice(); NB.d1R = D1R; NB.d1E = NS.nextTarget().E.slice(); NB.a1 = A1.slice(); NS.debriefWired = 1; evn('debrief:wired:' + NS.NEXT_TARGET); return true; } catch (e) { evn('err:debrief:' + (e && e.message)); return false; } }
+  NS.debriefLines = debriefLines;
+  if (nailsRun() || true) debriefLines();
+  NS.onTakeover = function () { var s = ST(); if (s.debrief) return; s.debrief = 'due'; sv(); debriefLines(); evn('debrief:due');
+    later(2600, function () { radio('FLIP', 'Nails wants you at the booth. Bring the medallion.', { ms: 4200 }); }); };
+  FFF_NS.onTakeover = NS.onTakeover;
+  if (root.FFF_UI && typeof FFF_UI.ev === 'function') { var uevD = FFF_UI.ev; FFF_UI.ev = function (k) { var r = uevD.apply(this, arguments);
+      try { if (k === 'world:tk:briefed:d1' && nailsRun()) { var s = ST(); s.debrief = 'done'; var e = E(); e.nsShrine = e.nsShrine || {}; e.nsShrine.depot = 1; sv(); evn('debrief:done:' + NS.NEXT_TARGET); evn('shrine:placed:depot'); if (typeof NS.shrineSync === 'function') NS.shrineSync(); } } catch (eD) {} return r; }; }
   evn('ready');
   } catch (eM) { try { ev('world:ns:err:init:' + (eM && eM.message)); console.warn('NS init', eM); } catch (e2) {} }
 })(typeof window !== 'undefined' ? window : this);
