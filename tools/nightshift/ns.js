@@ -120,6 +120,193 @@
   /* room changes: one cheap check inside the existing c2Frame wrap (no loop of our own) */
   var lastK = null;
   if (typeof c2Frame === 'function') { var fr0 = c2Frame; c2Frame = function (dt) { var r = fr0.apply(this, arguments); try { var k = room(); if (k !== lastK) { lastK = k; hud(); } if (live() && nsRoom(k)) mdepQuiet(); } catch (e) { if (!NS.ferr) { NS.ferr = 1; evn('err:frame:' + (e && e.message)); } } return r; }; }
+
+  /* ================= b: "Clock Out" (Ryo and Aoi's bond quest; the steps open the shutter) =================
+   * 1 Endo (time clock) tells about Kenta  2 free Kenta from the cold store (sneak him out; a cone touching him = Heat +1)
+   * 3 cancel the 6:05 on the dispatch-loft radio  4 tie Flip's red rag to the lift chain. No buffs: Masa is NOT weakened by these steps
+   * (only mistakes power him up: sirens, hires taken). Keys: Loft key (a bay man), Cold-store key (a crate-stack man), Lift key (the logbook). */
+  function CL() { var s = ST(); if (!s.cl || typeof s.cl !== 'object') s.cl = {}; return s.cl; }
+  function clStep() { var c = CL(); return c.rag ? 4 : c.six ? 3 : c.kenta === 'out' ? 2 : c.endo ? 1 : 0; }
+  NS.CL = CL; NS.clStep = clStep; NS.clDone = function () { return clStep() >= 4; };
+  function pv3(o) { return o; } /* scene() resolves { fierce, strategic, balanced } tables with the locked path (Ch1 style) */
+  function T3(f, s2, b) { return { fierce: f, strategic: s2, balanced: b }; }
+  function esc(x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function snd(n, g) { try { if (root.AUDIO && AUDIO.play) AUDIO.play(n, { gain: g == null ? 0.5 : g }); } catch (e) {} }
+  var KEYS_ = P5.KEYS || ['dyard', 'dclock', 'dbay', 'dcrate', 'dcold', 'dcage', 'dbike', 'dloft', 'dbreak', 'dtun', 'dman', 'dant', 'dshut'];
+  function inDep() { return KEYS_.indexOf(room()) >= 0; }
+
+  /* ---- the radio box: a slim strip, top right, no portrait; it never blocks (auto-fades) ---- */
+  function radioCss() { if (document.getElementById('nsRadioCss')) return; var st = document.createElement('style'); st.id = 'nsRadioCss'; st.textContent = [
+    '#nsRadio{position:absolute;right:8px;top:calc(env(safe-area-inset-top,0px) + 168px);z-index:421;pointer-events:none;max-width:70%;font:700 11px/1.25 system-ui,sans-serif;color:#d8f2d8;background:rgba(14,22,16,.88);border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(120,220,140,.4);padding:5px 8px;opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .2s}',
+    '#nsRadio.on{opacity:1;transform:none}#nsRadio b{color:#8fe3a0;letter-spacing:.1em;font-size:8.5px;margin-right:6px}#nsRadio.red{color:#ffd9d4;background:rgba(40,12,12,.9);box-shadow:inset 0 0 0 1.5px rgba(255,90,80,.55)}#nsRadio.red b{color:#ff8a80}'].join(''); document.head.appendChild(st); }
+  var radioT = 0;
+  function radio(who, text, o) { try { radioCss(); var e = document.getElementById('nsRadio'); if (!e) { e = document.createElement('div'); e.id = 'nsRadio'; e.setAttribute('role', 'status'); (document.getElementById('world') || document.body).appendChild(e); }
+      e.innerHTML = '<b>' + esc(who) + '</b>' + esc(text); e.classList.toggle('red', !!(o && o.red)); void e.offsetWidth; e.classList.add('on'); snd('refresh', 0.3);
+      clearTimeout(radioT); radioT = setTimeout(function () { e.classList.remove('on'); }, (o && o.ms) || 3600); evn('radio:' + who); } catch (e2) {} }
+  NS.radio = radio;
+
+  /* ---- art: Kenta + the new hires (tools/nightshift/paint_kenta.py: code-dyed Dock Hand body, full-body walk / idle / map / fig) ---- */
+  function wireWho(id, name, ck) { try { var KS = ['walk', 'run', 'hurt', 'kn', 'lie', 'map', 'fig', 'fig_hurt', 'fig_down', 'idle'];
+      KS.forEach(function (sh) { IMG[id + '_' + sh] = wUrl(id + '_' + sh); if (SHC['c2_punk_' + sh] != null) SHC[id + '_' + sh] = SHC['c2_punk_' + sh]; if (typeof SHR !== 'undefined' && SHR['c2_punk_' + sh] != null) SHR[id + '_' + sh] = SHR['c2_punk_' + sh]; });
+      SHC[id + '_walk'] = SHC[id + '_run'] = 8; SHC[id + '_idle'] = SHC[id + '_hurt'] = SHC[id + '_kn'] = 4; if (typeof SHR !== 'undefined') SHR[id + '_idle'] = 4;
+      BW_IDS[id] = 1; C2K[id] = ck; NM[id] = name; PT[id] = id + '_fig'; } catch (e) { evn('err:wire:' + id); } }
+  /* c2_boso reads 70 px vs Ryo 60 at 1.15 (see NS.K): the same body at 0.989 = Ryo's height; Kenta is a touch shorter (a kid, within ~5%) */
+  wireWho('ns_kenta', 'Kenta', 1.15 * NS.K * 0.96); wireWho('ns_hire', 'New hire', 1.15 * NS.K);
+  function mkNpc(id, x, y, fa, cls) { var k0 = C2K[id], s; if (id === 'c2_bosoD') C2K[id] = (k0 || 1.15) * NS.K; try { s = c2Npc(id, x, y, fa == null ? D_ : fa); } finally { if (id === 'c2_bosoD') C2K[id] = k0; } s.el.classList.add('ns'); if (cls) s.el.classList.add(cls); s.el.dataset.npc = id; s.nsid = id; try { if (typeof waddle === 'function') waddle(s, 0, fa == null ? D_ : fa); } catch (e) {} return s; }
+  function killN(s) { if (s && s.el && s.el.parentNode) s.el.remove(); if (s) s.gone = 1; }
+
+  /* ---- keys + locked doors ---- */
+  var KEYN = { cold: 'Cold-store key', loft: 'Loft key', lift: 'Lift key' };
+  function haveKey(k) { return !!CL()['key_' + k]; }
+  function giveKey(k, why) { var c = CL(); if (c['key_' + k]) return false; c['key_' + k] = 1; sv(); evn('key:' + k); snd('pickup', 0.7); try { toast(KEYN[k] + ' \u00b7 ' + why); } catch (e) {} return true; }
+  NS.giveKey = giveKey; NS.haveKey = haveKey;
+  var DOORS = { s2_d_cold: { room: 'dcrate', key: 'cold', line: T3([['ryo', 'Padlocked. The card players have the key.']], [['aoi', 'A padlock. Whoever deals in the crate stacks carries the key.']], [['aoi', 'Locked. The men in the crate stacks must have the key.']]) },
+    s2_d_loft: { room: 'dbike', key: 'loft', line: T3([['ryo', 'Chained. A man in the bay has the key.']], [['aoi', 'The loft is chained. The bay crew would carry the key.']], [['aoi', 'Locked. Somebody in the loading bay carries the key.']]) },
+    s2_d_ant: { room: 'dman', key: 'lift', line: T3([['ryo', 'Lift gate. Locked.']], [['aoi', 'Lift gate. The key would be with the paperwork.']], [['aoi', 'Locked. Masa keeps the lift key with his paper, maybe.']]) },
+    s2_d_shut: { room: 'dant', need: 4, line: T3([['ryo', 'The lift won\u2019t come down. Not yet.']], [['aoi', 'The shutter stays shut until Clock Out is done.']], [['aoi', 'It won\u2019t open. We still have Clock Out to finish.']]) } };
+  function doorBlock(a) { var d = DOORS[a]; if (!d || room() !== d.room || !live()) return false;
+    if (d.key && haveKey(d.key)) return false; if (d.need && clStep() >= d.need) return false;
+    if (busy()) return true; W.path = []; try { if (W.ryo) W.ryo.v = 0; stickEnd(); } catch (e) {} snd('clash', 0.3); evn('door:locked:' + a); talk(d.line); return true; }
+  /* the keys come off the men (a post down, from behind or in a fight) */
+  function keyFromFight(ks) { ks.forEach(function (k) { k = String(k);
+      if (/^ns_bay_/.test(k)) giveKey('loft', 'off the loading-bay man');
+      if (/^ns_crate_/.test(k)) giveKey('cold', 'off the crate-stack man'); }); }
+
+  /* ---- Endo, scared behind the time-clock window (step 1) ---- */
+  var ENDO = null;
+  function endoPop() { try { var want = live() && room() === 'dclock'; if (!want) { if (ENDO) { killN(ENDO); ENDO = null; } return; }
+      if (ENDO && ENDO.el && ENDO.el.parentNode) return; ENDO = mkNpc('nq_depclk', 688, 648, D_, 'nsendo'); } catch (e) { evn('err:endo:' + (e && e.message)); } }
+  var ENDO_L = T3([['nq_depclk', '{quiet}Keep your voice down.{/quiet} They don\u2019t look in here. They never look at me.'], ['nq_depclk', 'There\u2019s a kid in the cold store. Kenta. Masa runs him every night, six-oh-five.'], ['nq_depclk', 'The crate-stack men have the padlock key. The bay men have the loft key.'], ['ryo', 'Where do we start?'], ['nq_depclk', 'Get the kid out. Then the radio, then the lift. I\u2019ll keep the clock honest.']],
+    [['nq_depclk', '{quiet}Not so loud.{/quiet} Masa counts everything. He doesn\u2019t count me.'], ['nq_depclk', 'Kenta, the delivery kid. Cold store. He rides the six-oh-five run every night.'], ['nq_depclk', 'Padlock key: the crate-stack men. Loft key: the bay men.'], ['aoi', 'Kid first. Then the dispatch radio.'], ['nq_depclk', 'Then the lift. I\u2019ll cover the clock.']],
+    [['nq_depclk', '{quiet}Please. Quietly.{/quiet} You\u2019re the first people who looked at me tonight.'], ['nq_depclk', 'There\u2019s a boy in the cold store. Kenta. Masa uses him on the six-oh-five run.'], ['nq_depclk', 'The crate-stack men have the padlock key. The loft key is with the bay men.'], ['aoi', 'We\u2019ll get him out.'], ['nq_depclk', 'Thank you. I\u2019ll mark you down as late. Better than the alternative.']]);
+  var ENDO_AGAIN = T3([['nq_depclk', 'The kid. Cold store. Go.']], [['nq_depclk', 'Cold store. The kid is still in there.']], [['nq_depclk', 'Kenta\u2019s still in the cold store. Please.']]);
+  function endoTalk() { if (busy()) return true; var c = CL(); W.path = []; try { if (W.ryo) W.ryo.v = 0; stickEnd(); } catch (e) {}
+    if (c.endo) { talk(clStep() >= 4 ? [['nq_depclk', 'Lift is yours. Clock\u2019s honest tonight.']] : ENDO_AGAIN); return true; }
+    talk(ENDO_L, function () { c.endo = 1; sv(); evn('clock:1:endo'); try { toast('Clock Out \u00b7 1/4 \u00b7 Endo told you about Kenta'); } catch (e) {} }); return true; }
+  NS.endoTalk = endoTalk;
+
+  /* ---- Kenta: cold store -> follows Ryo -> the yard (step 2) ---- */
+  var KEN = null, KENR = null, kTick = 0, KFLAG = {};
+  function kenAt() { return [800, 575]; }
+  function kenPop() { try { var c = CL(), k = room(); var want = live() && inDep() && c.endo && c.kenta !== 'out' && (c.kenta === 'follow' || k === 'dcold');
+      if (!want) { if (KEN) { killN(KEN); KEN = null; KENR = null; } return; }
+      if (KEN && KEN.el && KEN.el.parentNode && KENR === k) return; if (KEN) killN(KEN); KENR = k; KFLAG = {};
+      if (c.kenta === 'follow' && W.ryo) { KEN = mkNpc('ns_kenta', W.ryo.x - 10, W.ryo.y + 50, D_, 'nskenta'); } else { var a = kenAt(); KEN = mkNpc('ns_kenta', a[0], a[1], D_, 'nskenta'); try { var Dd = INT[C2R.dcold]; if (Dd) { Dd.spots = (Dd.spots || []).filter(function (q) { return q.id !== 'ns_kenta'; }); Dd.spots.push({ id: 'ns_kenta', r: [a[0] - 50, a[1] - 150, a[0] + 50, a[1] + 10], at: [a[0], a[1] + 70], face: 3, lab: 'Talk' }); if (typeof tagsBuild === 'function') tagsBuild(); } } catch (e) {} }
+    } catch (e) { evn('err:kenta:' + (e && e.message)); } }
+  var KEN_L = T3([['ns_kenta', '{quiet}Please don\u2019t shout.{/quiet} Masa keeps me in here between runs. The cold keeps me awake.'], ['ns_kenta', 'Endo sent you? He\u2019s the only one who talks to me.'], ['ryo', 'Stay close behind me. We\u2019re walking you out.'], ['aoi', 'Keep him out of every guard\u2019s light. If a cone catches him, it counts against us.']],
+    [['ns_kenta', '{quiet}Quiet. Please.{/quiet} Masa leaves me in here between runs.'], ['ns_kenta', 'Did Endo send you?'], ['aoi', 'He did. Stay behind us and out of the cones.'], ['ryo', 'We take the south way. One room at a time.']],
+    [['ns_kenta', '{quiet}Are you real?{/quiet} I thought Masa sent someone to check on me.'], ['ns_kenta', 'Endo said somebody might come.'], ['aoi', 'We\u2019re here to take you home.'], ['ryo', 'Stay right behind us. We keep you out of the light.']]);
+  function kenTalk() { if (busy()) return true; var c = CL(); W.path = []; try { if (W.ryo) W.ryo.v = 0; stickEnd(); } catch (e) {}
+    if (c.kenta === 'follow') { talk([['ns_kenta', 'I\u2019m right behind you.']]); return true; }
+    talk(KEN_L, function () { c.kenta = 'follow'; sv(); evn('clock:2:follow'); try { toast('Kenta follows you. Keep him out of the cones.'); } catch (e) {} var Dd = INT[C2R.dcold]; if (Dd) Dd.spots = (Dd.spots || []).filter(function (q) { return q.id !== 'ns_kenta'; }); try { if (typeof tagsBuild === 'function') tagsBuild(); } catch (e2) {} }); return true; }
+  NS.kenTalk = kenTalk;
+  /* he trails Ryo (rides the existing c2Frame wrap, only while following) and a guard's cone that catches him is +1 Heat (once per man per room) */
+  function kenTrail(dt) { if (!KEN || !KEN.el || !KEN.el.parentNode || CL().kenta !== 'follow' || !W.ryo || W.dlg || W.cut) return; var r = W.ryo, d = Math.hypot(r.x - KEN.x, r.y - KEN.y);
+    if (d > 54) { var sp = Math.min(d - 54, Math.max(40, (r.v ? 260 : 120)) * Math.min(dt || 0.016, 0.05)), a = Math.atan2(r.y - KEN.y, r.x - KEN.x); var nx = KEN.x + Math.cos(a) * sp, ny = KEN.y + Math.sin(a) * sp; try { if (typeof okAt !== 'function' || okAt(nx, ny)) { KEN.x = nx; KEN.y = ny; } else if (okAt(KEN.x, ny)) KEN.y = ny; else if (okAt(nx, KEN.y)) KEN.x = nx; } catch (e) {} KEN.fa = a; try { place(KEN, 0); waddle(KEN, sp, a); } catch (e2) {} }
+    else { try { waddle(KEN, 0, KEN.fa || D_); } catch (e) {} } }
+  function kenCones() { if (!KEN || CL().kenta !== 'follow' || !nsRoom() || !HPC.V) return; var now = Date.now(); if (kenCones.t && now - kenCones.t < 250) return; kenCones.t = now;
+    (W.dgF || []).forEach(function (f) { if (!isPost(f) || !f.s || f.gone || f.downed || KFLAG[f.key] || f.skSpot) return; var p = f.skPost || {}, v = HPC.V[p.pose] || HPC.V.smoke, rr = v.r * (HPC.VK || 1.5), dx = KEN.x - f.s.x, dy = KEN.y - f.s.y;
+        if (Math.hypot(dx, dy) > rr) return; var da = Math.atan2(dy, dx) - (f.skLook || 0); da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > v.a * Math.PI / 180) return;
+        try { if (typeof losClear === 'function' && !losClear(f.s.x, f.s.y, KEN.x, KEN.y, okAt)) return; } catch (e) {}
+        KFLAG[f.key] = 1; setHeat(heat() + 1, 'kenta:' + f.key); try { bubbleOn(f.s, '?'); toast('A cone caught Kenta. +1 Heat.'); } catch (e2) {} snd('alert', 0.4); }); }
+  /* the yard: Flip's Punks walk him home (step 2 done) */
+  function kenOut() { var c = CL(); if (c.kenta === 'out' || !KEN || busy() || room() !== 'dyard') return; c.kenta = 'out'; sv(); W.cut = true; W.path = []; try { if (W.ryo) W.ryo.v = 0; stickEnd(); } catch (e) {}
+    var r0 = W.ryo, py = Math.max(560, r0.y - 170); try { KEN.x = r0.x + 46; KEN.y = r0.y - 24; place(KEN, 0); waddle(KEN, 0, -D_); } catch (e0) {}
+    var p1 = mkNpc('c2_punk', r0.x - 120, py, 0, 'nsflip'), p2 = mkNpc('c2_punk', r0.x + 150, py, Math.PI, 'nsflip'); evn('clock:2:out');
+    var L = T3([['c2_punk', 'Flip says that\u2019s our kid now. Come on, Kenta. Home.'], ['ns_kenta', 'Thank you. Tell Endo\u2026 I\u2019ll be back for him.'], ['ryo', 'Go. We\u2019re not done in here.']], [['c2_punk', 'Flip sent us for the kid. Walk him home, boys.'], ['ns_kenta', 'Thank you. Endo\u2019s still in there.'], ['aoi', 'We know. Go.']], [['c2_punk', 'Flip says the kid\u2019s ours to look after now.'], ['ns_kenta', 'Thank you. I won\u2019t forget this.'], ['aoi', 'Go home. Sleep.']]);
+    W.cut = false; talk(L, function () { var k = KEN; (W.c2a = W.c2a || []).push({ s: k, tx: 800, ty: 1110, sp: 160, fa: D_, done: function () { try { k.el.style.transition = 'opacity .35s'; k.el.style.opacity = '0'; } catch (e) {} later(400, function () { killN(k); }); } });
+      [p1, p2].forEach(function (q, i) { (W.c2a = W.c2a || []).push({ s: q, tx: 800 + (i ? 60 : -60), ty: 1110, sp: 170, fa: D_, done: function () { later(200, function () { killN(q); }); } }); }); KEN = null; KENR = null;
+      try { toast('Clock Out \u00b7 2/4 \u00b7 Kenta is out'); } catch (e) {} radio('GATE', 'Who left the cold store open?', { ms: 3000 }); }); }
+
+  /* ---- the 6:05 (step 3, dispatch loft) and Flip's red rag (step 4, the lift chain) ---- */
+  var SIX_L = T3([['', 'Ryo thumbs the dispatch key. The radio crackles: \u201csix-oh-five, lift, no stops.\u201d'], ['ryo', '{quiet}Six-oh-five is cancelled. Nobody rides tonight.{/quiet}', { hype: 1 }], ['aoi', 'That\u2019s his whole night, gone from the board.']], [['', 'Aoi reads the board. Ryo thumbs the dispatch key: \u201csix-oh-five, lift, no stops.\u201d'], ['aoi', 'Cancel it from the loft. Clean code, no name.'], ['ryo', 'Done. It\u2019s off the schedule.']], [['', 'The radio crackles: \u201csix-oh-five, lift, no stops.\u201d'], ['aoi', 'Cancel it. Nobody rides that train tonight.'], ['ryo', 'Done. No more runs.']]);
+  function sixTry() { var c = CL(); if (!live() || room() !== 'dloft' || c.six || clStep() < 2) return false; if (busy()) return true; W.path = []; try { if (W.ryo) W.ryo.v = 0; stickEnd(); } catch (e) {}
+    talk(SIX_L, function () { c.six = 1; sv(); evn('clock:3:six'); radio('LIFT', '\u2026Who cancelled the boss\u2019s run?', { red: 1, ms: 4200 }); try { toast('Clock Out \u00b7 3/4 \u00b7 The 6:05 is cancelled'); } catch (e) {} }); return true; }
+  var RAG_L = T3([['', 'Ryo ties Flip\u2019s red rag to the lifting chain. It hangs like a flag.'], ['ryo', 'When the seal comes off, Flip\u2019s crew knows where to walk in.'], ['aoi', 'Then we finish it.']], [['', 'Ryo knots Flip\u2019s red rag round the lifting chain, high where it can be seen.'], ['aoi', 'When Masa\u2019s seal comes off, they\u2019ll know which door.'], ['aoi', 'Then we finish it.']], [['', 'Ryo ties Flip\u2019s red rag to the lifting chain.'], ['aoi', 'That\u2019s the signal. Flip will know.'], ['aoi', 'Then we finish it.']]);
+  function ragTry() { var c = CL(); if (!live() || room() !== 'dant' || c.rag || clStep() < 3) return false; if (busy()) return true; W.path = []; try { if (W.ryo) W.ryo.v = 0; stickEnd(); } catch (e) {}
+    talk(RAG_L, function () { c.rag = 1; sv(); evn('clock:4:rag'); snd('place', 0.7); try { toast('Clock Out \u00b7 4/4 \u00b7 The shutter is open'); } catch (e) {} hud(); }); return true; }
+
+  /* ---- the five lore pieces (Goda's caption-card style, "n / 5"); they ride the depot's existing Look objects ---- */
+  var LORE = { 'md_i_dbike_bike': { n: 1, cap: 'THE OLD CORNER', sub: 'A creased photo tucked in the bike tank: young Masa leaning on a corner vending machine, a pager on his belt.', lines: T3([['', 'A creased photo tucked behind the tank badge. Young Masa, a pager on his belt, slouched against a corner vending machine.'], ['aoi', 'He started out selling on a corner.']], [['', 'A creased photo behind the tank badge: young Masa on a corner, pager on his belt.'], ['aoi', 'He started out selling on a corner.'], ['ryo', 'And never stopped.']], [['', 'A creased photo behind the tank badge: young Masa, a pager on his belt, on a street corner.'], ['aoi', 'He started out selling on a corner.']]) },
+    'md_i_dcage_cage': { n: 2, cap: 'THE LABORER\u2019S HARD HAT', sub: 'His first site helmet. \u201cMASA \u00b7 LABORER.\u201d A cash envelope is taped inside.', lines: T3([['', 'A scuffed first helmet: \u201cMASA \u00b7 LABORER.\u201d A cash envelope is taped inside the shell.'], ['ryo', 'New job. Same side business.']], [['', 'His first site helmet, \u201cMASA \u00b7 LABORER.\u201d A cash envelope taped inside.'], ['ryo', 'New job. Same side business.'], ['aoi', 'He built the habit on site.']], [['', 'His first site helmet, \u201cMASA \u00b7 LABORER,\u201d a cash envelope taped inside.'], ['ryo', 'New job. Same side business.']]) },
+    'md_i_dclock_window': { n: 3, cap: 'THE FOREMAN\u2019S PLAQUE', sub: '\u201cFOREMAN \u00b7 MASA.\u201d Every time card under it is stamped the same purple.', lines: T3([['', 'A brass plaque: \u201cFOREMAN \u00b7 MASA.\u201d Under it, every time card is stamped in the same purple.'], ['aoi', 'His seal\u2019s on every man here. They don\u2019t work for the site. They work for him.']], [['', 'The plaque reads \u201cFOREMAN \u00b7 MASA.\u201d Every card beneath is stamped the same purple.'], ['aoi', 'His seal\u2019s on every man here. They don\u2019t work for the site. They work for him.'], ['ryo', 'Then the seal is the job.']], [['', 'The plaque reads \u201cFOREMAN \u00b7 MASA.\u201d Every card is stamped in the same purple.'], ['aoi', 'His seal\u2019s on every man here. They work for him, not the site.']]) },
+    'md_i_dman_ledger': { n: 4, cap: 'THE LOGBOOK', sub: 'Every load signed \u201cM.\u201d The gray crates signed nothing. Last page: \u201cMan in a hat. Brought the medallion. Took it.\u201d', lines: T3([['', 'Every load is signed \u201cM.\u201d The gray crates are signed nothing. On the last page, in the same square hand: \u201cMan in a hat. Brought the medallion. Took it.\u201d'], ['ryo', 'Nobody made him. He chose it.'], ['', 'A brass key is taped under the cover. LIFT.']], [['', 'Every load signed \u201cM.\u201d The gray crates, nothing. Last page: \u201cMan in a hat. Brought the medallion. Took it.\u201d'], ['ryo', 'Nobody made him. He chose it.'], ['', 'A brass key is taped under the cover. LIFT.']], [['', 'Every load signed \u201cM.\u201d The gray crates, nothing. Last page: \u201cMan in a hat. Brought the medallion. Took it.\u201d'], ['ryo', 'Nobody made him. He chose it.'], ['', 'A brass key is taped under the cover. LIFT.']]), key: 'lift' },
+    'md_i_dtun_rails': { n: 5, cap: 'THE 6:05', sub: 'A chalk tally by the rail: one mark for every night the 6:05 carried gray crates up the line.', lines: T3([['', 'A chalk tally scratched by the rail. One mark for every night the six-oh-five has carried gray crates up the line. The marks run off the wall.'], ['aoi', 'That\u2019s his racket. That\u2019s all of him.'], ['ryo', 'Now the shutter.']], [['', 'A chalk tally by the rail: a mark for every night the six-oh-five carried gray crates up the line.'], ['aoi', 'That\u2019s his racket. That\u2019s all of him. Now the shutter.']], [['', 'A chalk tally by the rail: a mark for every night the six-oh-five ran gray crates up the line.'], ['aoi', 'That\u2019s his racket. That\u2019s all of him.'], ['ryo', 'Now the shutter.']]) } };
+  NS.LORE = LORE;
+  function loreN() { return Object.keys(ST().lore || {}).length; }
+  NS.loreN = loreN;
+  function loreLook(a) { var L = LORE[a]; if (!L || busy()) return true; var s = ST(); s.lore = s.lore || {}; var first = !s.lore[a]; s.lore[a] = 1; sv(); evn('lore:' + L.n + ':' + (first ? 'new' : 'again'));
+    try { if (typeof glintSeen === 'function') glintSeen('md:' + a); } catch (e) {} W.path = []; try { if (W.ryo) W.ryo.v = 0; stickEnd(); } catch (e1) {}
+    var ov = document.createElement('div'); ov.id = 'nqlore'; ov.innerHTML = '<div class="nql1"><b>' + esc(L.cap) + '</b></div><div class="nql2"><i>' + esc(L.sub) + '</i></div><em>' + loreN() + ' / 5</em>'; document.body.appendChild(ov); try { if (root.AUDIO && root.AUDIO.interactSfx) root.AUDIO.interactSfx({ gain: 0.8 }); else snd('pickup', 0.6); } catch (e2) {}
+    later(1100, function () { talk(L.lines, function () { ov.classList.add('out'); later(260, function () { ov.remove(); }); if (L.key) giveKey(L.key, 'taped under the logbook');
+        if (first && loreN() === 5) { try { say && 0; } catch (e) {} later(500, function () { talk([['aoi', 'That\u2019s all five. That\u2019s all of him.']]); }); } }); }); return true; }
+
+  /* ---- action routing (outermost c2ActC: our spots first, then the locked doors, then the lore objects) ---- */
+  if (typeof c2ActC === 'function') { var ca0 = c2ActC; c2ActC = function (k, a) {
+      try { if (on() && a) { var A = String(a);
+          if (DOORS[A] && doorBlock(A)) return true;
+          if (LORE[A] && nailsRun()) return loreLook(A);
+          if (live() && A === 's2_depot_shop' && room() === 'dclock') return endoTalk();
+          if (live() && A === 'ns_kenta') return kenTalk();
+          if (live() && A === 'md_i_dloft_radio' && sixTry()) return true;
+          if (live() && A === 'md_i_dant_hooks' && ragTry()) return true; } } catch (e) { evn('err:act:' + (e && e.message)); }
+      return ca0.apply(this, arguments); }; }
+
+  /* ---- journal rows + the pin ride the existing quest (cq2_s2_depot "Masa's Medallion") ---- */
+  var CLROWS = [['Hear Endo at the time clock', 'dclock', 'The window in the first corridor off the yard.'], ['Free Kenta from the cold store', 'dcold', 'Cold-store key off a crate-stack man. Walk him to the yard.'], ['Cancel the 6:05 from the dispatch loft', 'dloft', 'Loft key off a loading-bay man.'], ['Tie Flip\u2019s red rag to the lift chain', 'dant', 'Lift key under the logbook in the manifest office.']];
+  function jrows() { var n = clStep(); return CLROWS.map(function (r, i) { return [r[0], i < n]; }); }
+  NS.jrows = jrows;
+  if (typeof c2QDetail === 'function') { var qd0 = c2QDetail; c2QDetail = function (id, o) { var r = qd0.apply(this, arguments); try { if (id === 'cq2_s2_depot' && nailsRun() && r && !sealed()) { var n = clStep(); r.steps = [['Clock Out', n >= 4]].concat(jrows()).concat([['Beat Masa at the lift shutter', false]]); r.prog = n >= 4 ? 'The shutter is open. Masa is waiting.' : CLROWS[n][2]; r.rich = r.steps.map(function (x, i) { return { lab: x[0], state: x[1] ? 'ok' : 'pend' }; }); } } catch (e) {} return r; }; }
+  /* the pin: the next Clock Out room; from another depot room the next door on the way (the depot is a tree of rooms) */
+  var UP = { dclock: 'dyard', dbay: 'dyard', dcrate: 'dbay', dcold: 'dcrate', dcage: 'dcold', dbike: 'dbay', dloft: 'dbike', dbreak: 'dloft', dtun: 'dbreak', dman: 'dtun', dant: 'dman', dshut: 'dant' };
+  var DOORAT = { 'dyard>dclock': [1181, 388], 'dyard>dbay': [1331, 388], 'dbay>dcrate': [1325, 875], 'dbay>dbike': [275, 875], 'dcrate>dcold': [1368, 388], 'dcold>dcage': [1325, 875], 'dbike>dloft': [831, 388], 'dloft>dbreak': [1368, 388], 'dbreak>dtun': [1368, 388], 'dtun>dman': [1394, 388], 'dman>dant': [1331, 388], 'dant>dshut': [800, 425] };
+  var CHAIN = function (r) { var c = [r]; while (UP[r]) { r = UP[r]; c.unshift(r); } return c; };
+  function hop(from, to) { var a = CHAIN(from), b = CHAIN(to), i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; if (a.length > i) return { exit: true }; return { door: DOORAT[a[i - 1] + '>' + b[i]] }; }
+  var SPOTID = { dclock: ['s2_depot_shop', 'Endo', [688, 975]], dcold: ['ns_kenta', 'Kenta', [800, 645]], dyard: [null, 'Yard', [800, 940]], dloft: ['md_i_dloft_radio', 'Dispatch radio', [260, 830]], dant: ['md_i_dant_hooks', 'Lifting chain', [1180, 990]] };
+  function spotAt(k) { var d = SPOTID[k], D = INT[C2R[k]], q = d[0] && D && (D.spots || []).filter(function (z) { return z.id === d[0]; })[0]; return q ? [q.at[0], q.at[1], d[1]] : [(d[2] || [800, 800])[0], (d[2] || [800, 800])[1], d[1]]; }
+  function nsTgt() { try { if (!live() || !inDep() || sealed()) return null; var n = clStep(); if (n >= 4) return null; var c = CL(), goal;
+      if (n === 0) goal = 'dclock'; else if (n === 1) goal = c.kenta === 'follow' ? 'dyard' : 'dcold'; else if (n === 2) goal = 'dloft'; else goal = 'dant'; var here = room(), sp = spotAt(goal), loc = 'Masa\u2019s Medallion \u00b7 Clock Out \u00b7 ' + sp[2];
+      if (here === goal) return { x: sp[0], y: sp[1] - 60, lab: sp[2], loc: loc, room: here };
+      var h = hop(here, goal); if (h.exit) return { x: 800, y: 1080, lab: 'Back out', loc: loc, room: here }; return { x: h.door[0], y: h.door[1], lab: sp[2], loc: loc, room: here }; } catch (e) { return null; } }
+  NS.nsTgt = nsTgt;
+  if (typeof c2LocksT === 'function') { var lt0 = c2LocksT; c2LocksT = function () { try { var t = nsTgt(); if (t) return t; } catch (e) {} return lt0.apply(this, arguments); }; }
+  if (typeof c2QT === 'function') { var qt0 = c2QT; c2QT = function () { try { var t = nsTgt(); if (t) return t; } catch (e) {} return qt0.apply(this, arguments); }; }
+
+  /* ---- night-run hires: a radio call, two Riders walk him to the lift; get between them or let them pass.
+   * Taken = gone for good (not dead, never back, Masa +5 HP each in the fight tier); saved = he walks home. ---- */
+  var HIRES = ['Hiro', 'Taki', 'Jun'];
+  function hires() { var s = ST(); if (!s.hires || typeof s.hires !== 'object') s.hires = {}; return s.hires; }
+  NS.hires = hires; NS.taken = function () { var h = hires(); return HIRES.filter(function (n) { return h[n] === 'taken'; }).length; };
+  NS.gone = function () { var h = hires(); return HIRES.filter(function (n) { return h[n] === 'taken'; }); };
+  var RUN = null;
+  function nextHire() { var h = hires(); for (var i = 0; i < HIRES.length; i++) if (!h[HIRES[i]]) return HIRES[i]; return null; }
+  function askCss() { if (document.getElementById('nsAskCss')) return; var st = document.createElement('style'); st.id = 'nsAskCss'; st.textContent = '#nsAsk{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);z-index:430;display:flex;gap:10px;justify-content:center;padding:0 12px}#nsAsk button{flex:1;max-width:170px;font:800 14px/1.15 system-ui,sans-serif;color:#fff;background:linear-gradient(#3b4a7a,#232c4c);border:2px solid #0d0b0e;border-radius:12px;padding:12px 8px;box-shadow:0 3px 0 #0d0b0e}#nsAsk button.go{background:linear-gradient(#c8402e,#8e2418)}'; document.head.appendChild(st); }
+  function nightRun(who) { who = who || nextHire(); if (!who || RUN || busy() || !inDep()) return false; var k = room(); if (k === 'dyard' || k === 'dshut') return false; RUN = { who: who, room: k }; evn('run:call:' + who);
+    radio('DISPATCH', who.toUpperCase() + '. Night run. Lift.', { red: 1, ms: 5200 }); var r = W.ryo, side = r.x < 800 ? 1 : -1, y = Math.min(960, Math.max(560, r.y + 10));
+    var h = mkNpc('ns_hire', 800 - side * 300, y, side > 0 ? 0 : Math.PI, 'nshire'), g1 = mkNpc('c2_bosoD', 800 - side * 360, y - 8, side > 0 ? 0 : Math.PI, 'nsescort'), g2 = mkNpc('c2_bosoD', 800 - side * 240, y + 8, side > 0 ? 0 : Math.PI, 'nsescort'); RUN.n = [h, g1, g2];
+    [h, g1, g2].forEach(function (q) { (W.c2a = W.c2a || []).push({ s: q, tx: 800 + side * 680, ty: y, sp: 70, fa: side > 0 ? 0 : Math.PI, done: function () { RUN && RUN.n && RUN.n.indexOf(q) >= 0 && resolve('pass'); } }); });
+    askCss(); var box = document.createElement('div'); box.id = 'nsAsk'; box.innerHTML = '<button class="go" data-a="between">Get between them</button><button data-a="pass">Let them pass</button>'; (document.getElementById('world') || document.body).appendChild(box);
+    box.addEventListener('click', function (ev0) { var b = ev0.target.closest && ev0.target.closest('button'); if (b) resolve(b.dataset.a); }); return true; }
+  NS.nightRun = nightRun;
+  function clearRun() { if (!RUN) return; (RUN.n || []).forEach(killN); (W.c2a || []).length && (W.c2a = (W.c2a || []).filter(function (q) { return !q.s || !q.s.nsid || (q.s.nsid !== 'ns_hire' && q.s.nsid !== 'c2_bosoD'); })); var b = document.getElementById('nsAsk'); if (b) b.remove(); }
+  function resolve(how) { if (!RUN) return; var R = RUN, hh = hires(); var b = document.getElementById('nsAsk'); if (b) b.remove();
+    if (how === 'pass') { hh[R.who] = 'taken'; sv(); evn('run:taken:' + R.who); clearRun(); RUN = null; hud(true); try { toast(R.who + ' is taken on the run. Gone from the depot. His hard-hat hook is empty.'); } catch (e) {} radio('LIFT', R.who + ' aboard. Six-oh-five rolling.', { red: 1 }); return; }
+    evn('run:between:' + R.who); var keys = ['ns_run_' + R.who + '_a', 'ns_run_' + R.who + '_b']; clearRun(); var pos = [['c2_boso', W.ryo.x - 60, W.ryo.y - 40], ['c2_boso', W.ryo.x + 60, W.ryo.y - 40]]; R.fight = 1;
+    try { FFFcall(function () { fight(['c2_boso', 'c2_boso'], false, { dg: 'c2', dgk: keys[0], dgks: keys, s2: 1, s2sh: 1, nsrun: R.who, c2pos: pos }); }); } catch (e) { evn('err:run:fight:' + (e && e.message)); RUN = null; } }
+  function FFFcall(fn) { W.path = []; try { if (W.ryo) W.ryo.v = 0; stickEnd(); } catch (e) {} fn(); }
+  if (typeof onFightEnd === 'function') { var ofe1 = onFightEnd; onFightEnd = function (win, c) { var r = ofe1.apply(this, arguments);
+      try { if (c && c.nsrun) { var hh = hires(), who = c.nsrun; if (win) { hh[who] = 'saved'; evn('run:saved:' + who); try { toast(who + ' is free. He walks home.'); } catch (e) {} } else { hh[who] = 'taken'; evn('run:taken:' + who + ':lost'); } sv(); RUN = null; hud(true); }
+        var ks = c ? (c.dgks || (c.dgk ? [c.dgk] : [])) : []; if (win && ks.length) keyFromFight(ks); } catch (e) { evn('err:fe2:' + (e && e.message)); } return r; }; }
+
+  /* the night runs: while the 6:05 is still on the board a radio call fires the first time you enter these rooms (one run per room, one timer, no loop) */
+  NS.autoRun = true; var RUNROOMS = { dcrate: 0, dbike: 1, dloft: 2 };
+  function runSoon() { var k = room(); if (!NS.autoRun || !live() || !(k in RUNROOMS) || !CL().endo || CL().six) return; var s = ST(); s.runSeen = s.runSeen || {}; if (s.runSeen[k]) return; s.runSeen[k] = 1; sv();
+    later(2600, function () { if (room() !== k || RUN) return; if (busy()) { later(2500, function () { if (room() === k && !RUN && !busy() && live() && !CL().six) nightRun(); }); return; } nightRun(); }); }
+  /* ---- room pops + the one cheap frame check ---- */
+  if (typeof c2Pop === 'function') { var pop1 = c2Pop; c2Pop = function () { var r = pop1.apply(this, arguments); try { if (on()) { endoPop(); kenPop(); if (RUN && RUN.room !== room() && !RUN.fight) resolve('pass'); runSoon(); } } catch (e) {} return r; }; }
+  if (typeof c2Frame === 'function') { var fr1 = c2Frame; c2Frame = function (dt) { var r = fr1.apply(this, arguments); try { if (on() && live() && inDep()) { if (KEN) { kenTrail(dt); kenCones(); kenOut(); } else if (CL().endo && CL().kenta !== 'out' && (CL().kenta === 'follow' || room() === 'dcold')) kenPop(); } } catch (e) { if (!NS.ferr2) { NS.ferr2 = 1; evn('err:frame2:' + (e && e.message)); } } return r; }; }
+  /* a won post fight also hands over the keys (Alley Cat or front): covered in onFightEnd above */
+
   evn('ready');
   } catch (eM) { try { ev('world:ns:err:init:' + (eM && eM.message)); console.warn('NS init', eM); } catch (e2) {} }
 })(typeof window !== 'undefined' ? window : this);
