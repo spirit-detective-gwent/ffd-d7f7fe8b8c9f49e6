@@ -19343,6 +19343,52 @@ function xpWin(st, res) { var c = st.ctx || {}, gr = xpGrind(), pl = playerLv(),
   if (!gr && kind !== 'gouki1' && !SAVE.gouki && !SAVE.ngp && B.px >= XP2.CEIL) { B.cw = (B.cw | 0) + 1; n = B.cw % XP2.CEIL_N === 0 ? 1 : 0; kind += ':ceil'; }
   n = Math.round(n); ev('world:xp2:' + kind + ':' + n + (gr ? ':grind' : '') + (rep ? ':rep' : '') + ':g' + (gk || '-') + ':L' + L.join('/'));
   return { n: n, kind: kind }; }
+/* ==== CH2XP v1 BEGIN (Erik t1569u / t1575u): Chapter 2 XP mirrors Chapter 1 (tools/ch2xp, CH2_BALANCE_DRAFT v2).
+ * Same win rules as xpWin: per foe XP3.BASE[level] x grade, 1 level under the party 50%, 2+ under a flat 1, at least 1 per foe.
+ * Foe levels by arc (XP and the shown level only; HP keeps C2STAGE): Masa 5, Goda 6, Jin 7, Tetsu 8, Nails 9, Tower 9, Kagero 10;
+ * grunts roll +1 at 40% (fixed per man), lieutenants and bosses sit at arc + 1. The arc comes from ctx.c2arc, else the medallion flags.
+ * Bosses and lieutenants pay once, flat, on the first win. Normal ceiling: 5,035 XP (Lv 9.6) until Kagero falls, then every 5th win pays 1.
+ * Grinder: boss / lieutenant first wins x0.5, repeats x2.25 (town crews, held-street callers 'cx_', garrison refills, any man won before), no ceiling.
+ * Hooks for bases not built yet: ctx.c2arc ('tetsu' | 'nails' | 'tower' | 'kagero'), ctx.c2lt (lieutenant id), ctx.c2rep (a repeat), XP3.BOSS[miniId]. */
+var XP3 = { BASE: { 5: 4, 6: 5, 7: 6, 8: 7, 9: 8, 10: 9, 11: 10 }, ARC: { masa: 5, goda: 6, jin: 7, tetsu: 8, nails: 9, tower: 9, kagero: 10 },
+  BOSS: { mb2_depot: ['masa', 25], mb2_sento: ['goda', 30], mb2_game: ['jin', 35], mb2_casino: ['tetsu', 35], mb2_tetsu: ['tetsu', 35], mb2_arcade: ['nails', 40], mb2_nails: ['nails', 40], c2_ban: ['tower', 40], c2_boss: ['kagero', 100] },
+  LT: { kaneda: 15, kanzaki: 15, ogata: 15, flip: 20, tsuge: 25 }, CHAIN: 40, CEIL: 5035, CEIL_N: 5, G_HALF: 0.5, G_REP: 2.25, VARY: 0.4, REFILL_MAX: 12 };
+function xp2Ch2() { return (SAVE.chapter | 0) === 2; }
+function c2xpS() { var S = SAVE.c2xp && typeof SAVE.c2xp === 'object' ? SAVE.c2xp : (SAVE.c2xp = {}); S.k = S.k || {}; S.lt = S.lt || {}; S.rf = S.rf || {}; return S; }
+function c2ArcOf(c) { c = c || {}; if (c.c2arc && XP3.ARC[c.c2arc] != null) return c.c2arc; if (c.c2boss) return 'kagero';
+  var e = {}; try { e = (typeof c2S === 'function' && c2S().e) || {}; } catch (eA) {}
+  if (!e.seal_depot) return 'masa'; if (!e.seal_sento) return 'goda'; if (!e.seal_game) return 'jin'; if (e.seal_arcade) return 'tower'; return (c.casino || c.c2casino || c.ckOffice) ? 'tetsu' : 'nails'; }
+function c2ArcLv(c) { var v = XP3.ARC[c2ArcOf(c)]; return v != null ? v : 5; }
+function c2ManLv(a, key) { var h = 7, s = String(key == null ? '' : key); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return a + ((Math.abs(h) % 100) < XP3.VARY * 100 ? 1 : 0); }
+function c2LtOf(c) { var n = String(c.c2lt || c.j6nm || '').toLowerCase().replace(/[^a-z]/g, ''); return XP3.LT[n] != null ? n : null; }
+function xpFoe3(L, pl, g, mult) { var d = pl - L, b = XP3.BASE[Math.max(5, Math.min(11, L | 0))]; if (d >= 2) return 1; return Math.max(1, b * g * (d === 1 ? 0.5 : 1) * mult); }
+function c2xpKeys(c, nf) { var K = (c.dgks && c.dgks.length ? c.dgks.slice() : []); for (var i = K.length; i < nf; i++) K.push((c.dgk || 'c2') + '#' + i); return K; }
+function c2xpRep(c, K) { if (c.c2rep) return true; var S = c2xpS(), all = [c.dgk || ''].concat(K);
+  if (all.some(function (k) { return /^(cx_|grf_)/.test(String(k)); })) return true;
+  if (typeof c2v2Kind === 'function' && c.dgk && c2v2Kind(String(c.dgk).replace(/_\d+$/, ''))) return true; /* town crews = Ch1's outdoor roamers */
+  return K.some(function (k) { return S.k[k]; }); }
+function xpWin2(st, res) { var c = st.ctx || {}, gr = xpGrind(), pl = playerLv(), gk = st.grade && st.grade.k, g = XP2.GM[gk] != null ? XP2.GM[gk] : 0.75, half = gr ? XP3.G_HALF : 1,
+    nf = (st.foes || []).length || 1, n = 0, kind = 'roam', rep = false, L = [], a = c2ArcLv(c), S = c2xpS(), B = STORY.bond(SAVE), lt = c2LtOf(c), bo = st.mini && XP3.BOSS[st.mini];
+  if (c.c2spar || c.matspar) { kind = 'spar'; n = 0; }
+  else if (bo && res.firstMini) { kind = 'boss1'; n = bo[1] * half; a = (XP3.ARC[bo[0]] != null ? XP3.ARC[bo[0]] : a) + (bo[0] === 'kagero' ? 0 : 1); L = [a]; }
+  else if (lt && !S.lt[lt]) { kind = 'lt1'; n = XP3.LT[lt] * half; S.lt[lt] = 1; L = [a + 1]; }
+  else if (c.amb && c.amb.ko) { kind = 'ko'; n = nf; }
+  else { var K = c2xpKeys(c, nf); rep = c2xpRep(c, K);
+    if (bo || lt || st.mini) { kind = 'boss'; rep = true; if (bo) a = (XP3.ARC[bo[0]] != null ? XP3.ARC[bo[0]] : a) + (bo[0] === 'kagero' ? 0 : 1); else a = a + 1; for (var j = 0; j < nf; j++) L.push(a); }
+    else { kind = c.c2fac ? 'chain' : rep ? 'repeat' : 'fight'; for (var i = 0; i < nf; i++) L.push(c2ManLv(a, K[i])); }
+    var mult = gr && rep ? XP3.G_REP : 1; L.forEach(function (lv) { n += xpFoe3(lv, pl, g, mult); }); K.forEach(function (k) { S.k[k] = 1; }); }
+  var kd = !!(SAVE.mb && SAVE.mb.c2_boss);
+  if (!gr && kind !== 'boss1' && !kd && !SAVE.ngp && B.px >= XP3.CEIL && n > 0) { B.cw2 = (B.cw2 | 0) + 1; n = B.cw2 % XP3.CEIL_N === 0 ? 1 : 0; kind += ':ceil'; }
+  n = Math.round(n); var top = L.length ? Math.max.apply(null, L) : a;
+  ev('world:xp3:' + kind + ':' + n + (gr ? ':grind' : '') + (rep ? ':rep' : '') + ':g' + (gk || '-') + ':a' + c2ArcOf(c) + ':L' + L.join('/'));
+  return { n: n, kind: kind, lv: top }; }
+/* garrison refill: men won in a cleared Ch2 base come back after you leave it (Ch1's dgRf pattern). The base's own pop code must read
+ * c2S().f[key] for its men (the generic Ch2 rooms do). Bases not built yet: call FFF_C2XP.refill(baseId) on exit, or tag men 'grf_'. */
+function c2xpNote(c) { try { if (!xp2Ch2() || !c || !c.dgm || !c.dgk || c.c2fac || c.c2lm || c.mini || c.j6nm || c.c2lt || c.c2spar) return; var D = INT[c.dgm]; if (!D || !D.c2 || c2Room() === 'town') return;
+  var base = String(c.dgm).split(/[_:]/)[0], S = c2xpS(), R = S.rf[base] = S.rf[base] || { k: [], on: {}, arc: c2ArcOf(c) }; (c.dgks && c.dgks.length ? c.dgks : [c.dgk]).forEach(function (k) { if (R.k.indexOf(k) < 0 && R.k.length < XP3.REFILL_MAX) R.k.push(k); }); } catch (eN) {} }
+function c2xpRefill(base) { var S = c2xpS(), R = S.rf[base], F = c2S().f || {}, n = 0; if (!R || R.arc === c2ArcOf({})) return 0; /* only once that arc's boss has fallen */ R.k.forEach(function (k) { if (F[k]) { delete F[k]; R.on[k] = 1; n++; } }); if (n) { save(); ev('world:xp3:refill:' + base + ':' + n); } return n; }
+root.FFF_C2XP = { XP3: XP3, arc: c2ArcOf, arcLv: c2ArcLv, manLv: c2ManLv, win: xpWin2, refill: c2xpRefill, note: c2xpNote };
+/* ==== CH2XP v1 END (block A) ==== */
 function settle(win, st) {
   if (st.res) return st.res; var res = st.res = { win: !!win, cards: [], lines: [], sig2: null, first: false };
   if (st.ctx && st.ctx.c2spar) { res.spar = 1; if (!win) { var kaS = koArt(st, st.koLead || ''); res.ko = { url: kaS.url, fit: kaS.fit, plate: kaS.plate, title: 'DEFEAT', btn: '' }; } res.html = win ? 'Round to you. Just a spar. Nothing lost. Your HP and items come back.' : 'Genji calls the round. Just a spar. Nothing lost. Your HP and items come back.'; ev('world:settle:spar:' + (win ? 'win' : 'lose')); return res; } /* v5.3 Kurogane ring: no stakes, no farming */
@@ -19374,7 +19420,7 @@ function settle(win, st) {
       essAdd(res.firstMini ? (sub ? (LD.sub != null ? LD.sub : 6) : LD.mini) : (sub ? (LD.subRepeat || 0) : LD.miniRepeat), 'mini'); ev('world:mini:essence:' + (res.ess || 0));
     } else if (st.ctx && (st.ctx.outGang || st.ctx.gangEss)) { essRollFight(); ev('world:ess:ganground'); } else if (st.foes && st.foes.length) st.foes.forEach(function () { essRollFight(); });
   }
-  if (STORY && STORY.bondGain && STORY.bond(SAVE).path) { var bk = st.boss ? 'gouki' : st.mini ? 'relay' : st.ctx && st.ctx.dg ? (st.ctx.dg === 'gym' ? 'gym' : 'patrol') : 'roam', bnf = (st.foes || []).length || 1, bfl = st.ctx && st.ctx.flv != null && !st.boss && !st.mini ? st.ctx.flv : null, bn; if (xpCh1()) { var xw = xpWin(st, res); bk = xw.kind; bn = xw.n; } else bn = STORY.bondWinXP(bk, bnf, bfl, bfl == null ? null : playerLv()); var bp = STORY.bond(SAVE).path, bg = bn ? STORY.bondGain(SAVE, bn, bk) : null; /* v6.5.15 Ch1 XP v2 (xpWin) */
+  if (STORY && STORY.bondGain && STORY.bond(SAVE).path) { var bk = st.boss ? 'gouki' : st.mini ? 'relay' : st.ctx && st.ctx.dg ? (st.ctx.dg === 'gym' ? 'gym' : 'patrol') : 'roam', bnf = (st.foes || []).length || 1, bfl = st.ctx && st.ctx.flv != null && !st.boss && !st.mini ? st.ctx.flv : null, bn; if (xpCh1()) { var xw = xpWin(st, res); bk = xw.kind; bn = xw.n; } else if (typeof xpWin2 === 'function' && xp2Ch2()) { /* CH2XP v1 */ var xw2 = xpWin2(st, res); bk = xw2.kind; bn = xw2.n; bfl = xw2.lv; c2xpNote(st.ctx); } else bn = STORY.bondWinXP(bk, bnf, bfl, bfl == null ? null : playerLv()); var bp = STORY.bond(SAVE).path, bg = bn ? STORY.bondGain(SAVE, bn, bk) : null; /* v6.5.15 Ch1 XP v2 (xpWin) */
     res.bond = { n: bn, kind: bk, path: bp, flv: bfl, up: bg && bg.up ? { path: bp, from: bg.from, to: bg.to } : null, before: bg && bg.before, after: bg && bg.after }; // v4.13 Bond: wins feed the current path (v4.16: as XP, STORY.BOND.XP)
     ev('world:bond:win:' + bn + (res.bond.up ? ':up:' + res.bond.up.to : '')); }
   var CARDS = root.ENGINE.cards(), RN = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic', legendary: 'Legendary' };
@@ -33375,7 +33421,7 @@ function phRenderSet() {
     /* v6.5.32: Highlight hidden items row removed */
     
     h += '<div class="set-row col set-foe"><span><b>Enemy strength</b><small>HP and damage, the four Chapter 1 doubles, and Chapter 2 street crews</small></span>' + phSeg('foe', s.foeStr === 'weak' || s.foeStr === 'strong' || s.foeStr === 'max' ? s.foeStr : 'normal', [['weak', 'Weaker'], ['normal', 'Normal'], ['strong', 'Stronger'], ['max', 'Strongest']]) + '</div>';
-    h += '<div class="set-row col"><span><b>XP mode</b><small>Grinder: story and quests give half XP, fights give more</small></span>' + phSeg('xpmode', s.xpMode === 'grinder' ? 'grinder' : 'normal', [['normal', 'Normal'], ['grinder', 'Grinder']]) + '</div>';
+    h += '<div class="set-row col"><span><b>XP mode</b><small>Normal: fights pay by enemy level, and XP slows near a chapter\u2019s last boss. Grinder: story, bond calls and quests give half XP; repeat fights (respawned crews, refilled bases) give more, with no slow-down</small></span>' + phSeg('xpmode', s.xpMode === 'grinder' ? 'grinder' : 'normal', [['normal', 'Normal'], ['grinder', 'Grinder']]) + '</div>';
     h += '</section>';
   } else if (tab === 'sound') {
     h += '<section class="set-card"><p class="set-k">AUDIO</p>';
@@ -69359,6 +69405,59 @@ IZ_B.ok = true; }
     if (e.godaFate === 'help' && e.seal_sento && W.c2n && !W.c2n.godaC) { var g = c2Npc('mb2_sento', 650, 925, Math.PI / 2); g.el.dataset.npc = 'mb2_sento'; W.c2n.godaC = g; } } } catch (e2) { ev('world:c2bond:err:pop:' + (e2 && e2.message)); } return r; };
 })(window);
 /* CH2BOND_END */
+/* ==== CH2XP v1 BEGIN (block B: bond values, Kagero's bond, chain XP, held-street callers, garrison refill trigger) ==== */
+(function (root) {
+  if (!STORY || !STORY.BOND || !STORY.BOND.PAY) return; var PAY = STORY.BOND.PAY;
+  function P(b) { return { best: b, mid: Math.round(b / 2), clash: Math.round(b / 5) }; }
+  PAY.c2nq_door = P(40); PAY.c2_masa_after = P(300); PAY.c2_cheap = PAY.c2_masa_after; PAY.c2_goda = P(300); PAY.c2_jin_after = P(310);
+  PAY.c2_ledger = P(320); PAY.c2_offer = P(320); PAY.c2_eve = P(340); PAY.c2_kagero = P(650);
+  ['arcade', 'game', 'sento', 'depot', 'market', 'pier', 'dock'].forEach(function (k) { PAY['c2lm_' + k] = P(20); });
+  if (root.FFF_CH2BOND && root.FFF_CH2BOND.ids && root.FFF_CH2BOND.ids.indexOf('c2_kagero') < 0) root.FFF_CH2BOND.ids.push('c2_kagero');
+  if (typeof BOND_Q === 'object') {
+    BOND_Q.c2_kagero = { q: '<b>Aoi asks</b><p>He\u2019s ash. His medallion is in two halves at your feet, the crack is a hairline, and the Tower is still full of his books. What do we do before we leave?</p>',
+      o: { fierce: ['Burn the ledgers and the stands. Leave nothing to climb.', 'Fierce'], strategic: ['Take the ledgers and both halves to Genji. Every name is a lead.', 'Strategic'], balanced: ['Find the names in the ledgers and reach them first.', 'Compassionate'] } };
+    BOND_MID.c2_kagero = 'strategic';
+    BOND_TXT.c2_kagero = { _mx: 1, _noReact: 1,
+      fierce: {
+        fierce: [['{LEAD}', '{shout}Burn it. The books, the stands, the trade counter.{/shout}', { hype: 1 }], ['{PARTNER}', 'Every name in them is a person he used.'], ['{LEAD}', 'Then they get their names back when the paper\u2019s gone.'], ['{PARTNER}', 'Fine. I keep the slip. That one points somewhere.']],
+        strategic: [['{LEAD}', 'No fire. The books go to Genji, and the halves with them.'], ['{PARTNER}', 'You want to read first and burn after.'], ['{LEAD}', 'I want to know who else is climbing before I swing.'], ['{PARTNER}', 'Then you carry the ledgers. I take the slip.']],
+        balanced: [['{LEAD}', 'Leave the fire. Find the people in the books.'], ['{PARTNER}', 'Names, not a bonfire. That\u2019s not like you.'], ['{LEAD}', 'I\u2019m still angry. I just want them to hear it\u2019s over from us.'], ['{PARTNER}', 'Then I read, you knock.']] },
+      strategic: {
+        fierce: [['{LEAD}', 'Burn the lot. We have the slip. That\u2019s the page that matters.'], ['{PARTNER}', 'You\u2019d torch a hundred leads for one.'], ['{LEAD}', 'I\u2019d torch the stands so nobody climbs back up.'], ['{PARTNER}', 'Then I grab Tsuge\u2019s receipt book first. Quickly.']],
+        strategic: [['{LEAD}', '{brisk}Everything goes to Genji. Ledgers, halves, the stand log.{/brisk}'], ['{PARTNER}', 'The master book, the chart, the Meeting Room letter.'], ['{LEAD}', 'Thirty-six, forty, Hakuen. It\u2019s one line if we read it right.'], ['{PARTNER}', 'Then we carry it, and I read on the way down.']],
+        balanced: [['{LEAD}', 'Names first. The ledgers go to Genji once we\u2019ve warned them.'], ['{PARTNER}', 'Every name is a lead. That\u2019s both plans.'], ['{LEAD}', 'One day late for the books. Not for the people.'], ['{PARTNER}', 'I\u2019ll copy the list. You make the first call.']] },
+      balanced: {
+        fierce: [['{LEAD}', 'I\u2019m sorry. The books burn.'], ['{PARTNER}', '{quiet}You don\u2019t have to apologise to paper.{/quiet}'], ['{LEAD}', 'It was never the paper. It\u2019s what they did with it.'], ['{PARTNER}', 'Then burn it, and stand by me while it goes.']],
+        strategic: [['{LEAD}', 'Take them to Genji. He\u2019ll know what\u2019s in them.'], ['{PARTNER}', 'And the people in them?'], ['{LEAD}', 'He\u2019ll tell us who to reach first.'], ['{PARTNER}', 'Fine. We carry it down together.']],
+        balanced: [['{LEAD}', '{slow}Names first. Every one of them.{/slow}'], ['{PARTNER}', 'The people he squeezed to fill four medallions.'], ['{LEAD}', 'And the ones who never found out why they were tired.'], ['{PARTNER}', 'Then we start tonight. I\u2019ll bring the list. You bring the lantern.']] } };
+    if (typeof BCALL_NAME === 'object') BCALL_NAME.c2_kagero = 'Kager\u014d\u2019s roof';
+    if (typeof BANTER === 'object') BANTER.c2_kagero = {
+      fierce: [['aoi', 'You\u2019re allowed to be glad it\u2019s over.'], ['ryo', 'I\u2019m glad it\u2019s over. I\u2019m not glad about the roof.'], ['aoi', 'Neither am I. Come on.']],
+      strategic: [['aoi', 'Tower floor plan, ledger index, rank slip. That\u2019s our whole next chapter in one bag.'], ['ryo', 'You say that like it\u2019s a present.'], ['aoi', 'It is. A heavy one.']],
+      balanced: [['ryo', 'Eleven names on the first page.'], ['aoi', 'Eleven doors. We\u2019ll knock on every one.'], ['ryo', 'Quietly.'], ['aoi', 'Obviously.']] };
+  }
+  /* Kagero's bond: right after the roof win, before the Ch2 ending (c2Final). Aoi pockets the rank slip whatever the answer (the ending's own beat). */
+  if (typeof c2Final === 'function') { var fin0 = c2Final; c2Final = function () { var self = this, a = arguments, B = STORY.bond(SAVE) || {};
+    var go = function () { W.dlg = false; return fin0.apply(self, a); };
+    if (!xp2Ch2() || (c2S().e || {}).ch2done || !B.path || (B.picks || {}).c2_kagero || typeof bondAsk !== 'function' || !BOND_Q.c2_kagero) return go();
+    W.dlg = true; ev('world:xp3:kagero:ask'); try { bondAsk('c2_kagero', function (L2) { if (L2 && L2.length) scene(null, L2, go); else go(); }); } catch (eK) { ev('world:xp3:kagero:err:' + (eK && eK.message)); go(); } }; }
+  /* chain XP: each faction step pays XP3.CHAIN on completion (reason sqh: Grinder halves it) */
+  if (typeof c2FacComplete === 'function') { var fc0 = c2FacComplete; c2FacComplete = function (id) { var s0 = (c2Sq(id) || {}).st, r = fc0.apply(this, arguments);
+    try { if (xp2Ch2() && s0 !== 9 && (c2Sq(id) || {}).st === 9 && STORY.bondGain && STORY.bond(SAVE).path) { var g = STORY.bondGain(SAVE, XP3.CHAIN, 'sqh'); save(); ev('world:xp3:chain:' + id + ':' + (g ? g.n : 0)); if (g && typeof toast === 'function') toast('+' + g.n + ' XP' + (g.up ? ' \u00b7 Lv up!' : '')); } } catch (eC) {}
+    return r; }; }
+  /* held-street callers: once a gang stands down, its street patrol is replaced by a caller pair (generic: no stealth rules, any route) that
+   * respawns like a street crew (3 min, 2 min Grinder) and pays as a repeat. XP3.CALLER = the caller ids. */
+  XP3.CALLER = ['c2_punk', 'c2_punk'];
+  if (typeof c2Crews === 'function' && typeof C2CREW !== 'undefined') { var cr0 = c2Crews; c2Crews = function () {
+    try { if (xp2Ch2()) C2CREW.slice().forEach(function (c) { if (!c || c.c2caller || typeof c2v2Kind !== 'function' || c2v2Kind(c.k) !== 'street' || !c.route) return; var fac = typeof g38tFacOf === 'function' ? g38tFacOf(c.ids[0]) : null;
+      if (!fac || !c2v2Down(fac)) return; var k = 'cx_' + c.k; if (C2CREW.some(function (o) { return o.k === k; })) return;
+      var cx = { k: k, ids: XP3.CALLER.slice(0, 2), route: c.route, at: c.route[0].slice(), tr: c.tr, z: c.z, n: 'the held-street callers', c2caller: 1 };
+      Object.keys(c).forEach(function (p) { if (cx[p] == null && p !== 'ids' && p !== 'k' && p !== 'crew') cx[p] = c[p]; }); C2CREW.push(cx); C2V2.KIND[k] = 'street'; ev('world:xp3:caller:' + k); }); } catch (eX) { ev('world:xp3:caller:err:' + (eX && eX.message)); }
+    return cr0.apply(this, arguments); }; }
+  /* garrison refill trigger: back in the town from a Ch2 base whose arc boss has fallen -> its won men come back next visit */
+  if (typeof c2Pop === 'function') { var cp0 = c2Pop; c2Pop = function () { try { if (xp2Ch2()) { var k = c2Room(), I = W.inside; if (k === 'town' && W.c2xpBase) { c2xpRefill(W.c2xpBase); W.c2xpBase = null; } else if (I && k && k !== 'town') W.c2xpBase = String(I.id).split(/[_:]/)[0]; } } catch (eR) {} return cp0.apply(this, arguments); }; }
+})(window);
+/* ==== CH2XP v1 END (block B) ==== */
 
 /* C2BG_BEGIN v6561-cam */
 /* v6.5.61 FFF_C2BT: Ch2 living battle backdrops, painted in-engine with Canvas2D in the flat cel style
