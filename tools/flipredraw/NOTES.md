@@ -39,3 +39,11 @@ coat) or regenerate a portrait in the tokkōfuku with medallion marks.
 - `ref_battle.py <tree> <foe> <out>`: opening board vs a reference enemy. `scene_still.py <tree> <out>` (ROOM=arcade): Flip beside Ryo.
 - tools/yk/test_no_old_art.py: n13flipR added to the new-art allow-list.
 - Full run: /workspace/flip-redraw/test/run.sh (copy of nm-arc-int/test5/run.sh on this tree + flip_battle + no_old_art), logs + summary.txt there.
+
+## Results: full run 1 (Dec 6 2026, /workspace/flip-redraw/test, 4x, scooter at 1x)
+- All suites EXIT 0, 0 page/console errors, except:
+  - gs_wc and gs_hr: Page.goto 30s load timeout (infrastructure). Rerun at 1x: 32/32 each (gs_*_1x.log).
+  - tk_staged 50/55, tk_masa 15/20, nt 37/47: known superseded baselines (same as nm-arc-int/test5); pt4x_tk 26/26 + 2 baseline findings.
+- flip_battle 10/10, no_old_art PASS, gb_all 118/118, every ms/ws/ns/gs/land suite full marks.
+- pt4x_tk..ms_quay ran on pass-2a art; ms_approach onward on 2b (rerun of the early half on 2b: test2b/).
+- Pass-2b stills: shots/old_vs_new_p3.png, walk_contact_p3.png, scale_p3.png, battle_vs_ref_p3.png, p3b/battle_idle.png, p3b/redrag_tell.png, p3b/ko_1800.png.
