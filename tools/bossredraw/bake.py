@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 KEYS = {'NAILS': ['walk', 'run', 'idle', 'hurt', 'kn', 'lie', 'down', 'map', 'fig', 'fig_hurt', 'fig_down', 'bsp_w', 'bsp_c'],
         'TETSU': ['walk', 'run', 'swag', 'idle', 'hurt', 'kn', 'lie', 'map', 'fig', 'fig_hurt', 'fig_down', 'bsp_w', 'bsp_c'],
         'JIN': ['walk', 'run', 'idle', 'hurt', 'kn', 'lie', 'map', 'fig', 'fig_hurt', 'fig_down', 'bsp_w', 'bsp_c']}
-PRE = {'NAILS': 'mb2_arcadeB_', 'TETSU': 'chinpira1B_', 'JIN': 'mb2_gameK_'}
+PRE = {'NAILS': 'mb2_arcadeB_', 'TETSU': 'chinpira1B_', 'JIN': 'mb2_gameKB_'}
 BSP = {'NAILS': 'nails', 'TETSU': 'punk', 'JIN': 'jin'}
 def fname(v, k): return f'bsp_{BSP[v]}_{k[4:]}.webp' if k.startswith('bsp_') else f'{PRE[v]}{k}.webp'
 def serve():

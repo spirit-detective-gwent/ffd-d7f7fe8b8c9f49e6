@@ -15,9 +15,11 @@
   FFF_BOSSR SETS.tetsu re-points chinpira1_* and j6_tetsu_* (incl. swag, idle SHC 4). Stills: shots/tetsu_old_vs_new.png, tetsu_battle_vs_ryo.png, tetsu_overworld.png. 0 console errors.
   Known: the brow scar / stubble are faint at 1x (readable in the 124px fig as light lines); portrait is a painting, sprite is pixel-cel.
 
+- Stage C (Jin): lime hooded jacket with black rib, black tee + slim trousers, lime-soled sneakers, shaggy black hair with lime tips and a fringe kept above the brow (face reads), hood on the back.
+  NEW file names world/mb2_gameKB_* (phones cache mb2_gameK_* under ?v=v6579; the old files stay, unused), bsp_jin_{w,c} in place (?v=boss1). SETS.jin re-points mb2_game_* and j6_jin_*.
+  Stills: shots/jin_old_vs_new.png, jin_battle_vs_ryo.png, jin_overworld.png. 0 console errors. Known: headphones barely show in the front view (collar hides them).
+
 ## NEXT
-C. Jin: look written, unreviewed. IMPORTANT: world/mb2_gameK_* are loaded with ?v=v6579 on phones, so bake Jin to NEW names (add PRE JIN -> mb2_gameKB_) and re-point
-   mb2_game_*, j6_jin_*, mb2_gameK_* aliases in SETS (do not repaint in place).
 D. tools/yk/test_no_old_art.py allow-list (mb2_arcadeB / chinpira1B / mb2_gameKB), then full suites (/workspace/flip-redraw/test3/run.sh, SITE=this tree, depot_tree.py), 4x, 1x reruns.
 Tools: old_vs_new.py <Name> <oldpre> <newpre> <bsp> <out>; scene_still.py (env NPC=<id>, arg tree out); ref_battle.py <tree> <foe> <out>. Old art extracted in /workspace/boss-redraw/old.
 After a merge with other branches: `python3 tools/bossredraw/apply.py` (idempotent).

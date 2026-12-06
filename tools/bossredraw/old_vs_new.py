@@ -4,7 +4,7 @@ oldpre/newpre are file prefixes (old art extracted to /workspace/boss-redraw/old
 import sys, os
 from PIL import Image, ImageDraw
 name, OP, NP, BSP, OUT = sys.argv[1:6]
-OLD = '/workspace/boss-redraw/old'; NEW = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'world')
+OLD = os.environ.get('OLDDIR', '/workspace/boss-redraw/old'); NEW = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'world')
 BG = (128, 133, 145, 255)
 def L(d, n):
     for suf in ['', '__L4582', '_cel51']:

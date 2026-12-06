@@ -265,7 +265,7 @@
     var H = tri(COL.hair), back = -fwd, sp = [];
     function spike(x0, y0, x1, y1, w) { sp.push([x0, y0, x1, y1, w]); }
     if (fz > -0.25) {
-      for (var i = 0; i < 6; i++) { var t = (i - 2.5) / 2.5, bx = t * HW * 0.85 + fwd * R * 0.35; spike(bx, -R * 0.75, bx + (fwd * 0.4 + t * 0.15) * R * 0.5 + (i % 2 ? 1 : -1) * R * 0.06, -R * (0.12 + 0.12 * (i % 3)), R * 0.3); }
+      for (var i = 0; i < 6; i++) { var t = (i - 2.5) / 2.5, bx = t * HW * 0.85 + fwd * R * 0.35; spike(bx, -R * 0.75, bx + (fwd * 0.4 + t * 0.15) * R * 0.5 + (i % 2 ? 1 : -1) * R * 0.06, -R * (i === 4 ? 0.14 : 0.3 + 0.1 * (i % 3)), R * 0.3); }
       if (fz > 0.35 || fwd < 0.3) spike(-HW * 0.92, -R * 0.5, -HW * 1.02 - R * 0.05, R * 0.55, R * 0.32);
       if (fz > 0.35 || fwd > -0.3) spike(HW * 0.92, -R * 0.5, HW * 1.02 + R * 0.05, R * 0.55, R * 0.32);
       if (Math.abs(sx) > 0.3) { spike(back * HW * 0.7, -R * 0.4, back * HW * 1.35, R * 0.35, R * 0.45); spike(back * HW * 0.6, R * 0.0, back * HW * 1.1, R * 0.85, R * 0.4); }
@@ -274,7 +274,7 @@
     function tpath(s2, sc) { var dx = s2[2] - s2[0], dy = s2[3] - s2[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L * s2[4], ny = dx / L * s2[4];
       g.beginPath(); g.moveTo(s2[0] + nx, s2[1] + ny); g.lineTo(s2[0] + dx * (1 - sc), s2[1] + dy * (1 - sc)); g.lineTo(s2[2], s2[3]); g.lineTo(s2[0] - nx, s2[1] - ny); g.closePath(); }
     /* the mass */
-    var top = fz > -0.25 ? -R * 0.5 : R * 0.4;
+    var top = fz > -0.25 ? -R * 2.0 : R * 0.4;
     g.beginPath(); g.ellipse(-fwd * R * 0.05, -R * 0.42, HW * 1.04, R * 0.82, 0, PI, 0); g.lineTo(HW * 1.04, top * 0.2); g.lineTo(-HW * 1.04, top * 0.2); g.closePath(); g.lineWidth = 3.4; g.strokeStyle = INK; g.stroke();
     sp.forEach(function (s2) { tpath(s2, 0); g.lineWidth = 3; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke(); });
     g.beginPath(); g.ellipse(-fwd * R * 0.05, -R * 0.42, HW * 1.04, R * 0.82, 0, PI, 0); g.lineTo(HW * 1.04, top * 0.2); g.lineTo(-HW * 1.04, top * 0.2); g.closePath(); g.fillStyle = H.b; g.fill();
