@@ -74204,21 +74204,23 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function siren() { var s = st(); if (s.heat < 3 || !inBath()) return; s.heat = 1; s.sirens = (s.sirens | 0) + 1; GB.heat = 1; sv(); heatDraw(); heatSight(); evb('siren:' + s.sirens);
     try { sfx('alarm'); } catch (e) {} pa('BOILER', s.sirens >= 2 ? 'Second whistle. Kaneda\u2019s men are on the stairs.' : 'Whistle\u2019s up. Every door, every man.', true);
     pincer(s.sirens >= 2, function () { var R = nextReg(); if (!R) { pa('COUNTER', 'Every account\u2019s closed. Nobody left to sign.', true); return; } if (s.cut) { pa('HALL', '\u2026The PA\u2019s dead. Nobody can read the names.', false); evb('tab:cut'); return; } tabStart(R); }); }
-  /* ---- the pincer (draft B3): 3 run in on the map, 2 more join on round 2 (5 in the fight, never more than 3 on the map). 2nd Siren: veterans ---- */
+  /* ---- the pincer: 2 run in on the map, 1 more joins on round 2 (3 in the fight: Erik's cap). 2nd Siren: veterans, same bodies, more HP ---- */
   var PIN = null;
+  /* Erik's cap: never more than 3 in a fight. FFF_HA can pad a 2-man group to 3 on the hardest setting; hold it at the group we pass. */
+  function gbFight(ids, ctx) { var H = root.FFF_HA, k0 = H && H._keepPosts; if (H) H._keepPosts = 1; try { fight(ids, false, ctx); } finally { if (H) H._keepPosts = k0; } }
   function pincer(vet, then) { var k = room(), P = PATH[k], r = W.ryo; if (!P || !r || PIN) { then(); return; } var n = st().sirens | 0;
-    var men = [0, 1, 2].map(function (i) { var s = c2Npc('c2_hustler', P[0][0] + i * 30, P[0][1] + (i - 1) * 26, 0); s.el.classList.add('gbpin'); if (vet) s.el.style.filter = 'brightness(.8) contrast(1.15)'; return s; });
+    var men = [0, 1].map(function (i) { var s = c2Npc('c2_hustler', P[0][0] + i * 30, P[0][1] + (i - 0.5) * 26, 0); s.el.classList.add('gbpin'); if (vet) s.el.style.filter = 'brightness(.8) contrast(1.15)'; return s; });
     PIN = { men: men, then: then, vet: vet, t: 0 }; evb('pincer:' + (vet ? 'vet' : 'hustlers'));
-    var t0 = performance.now(); (function run() { if (!PIN) return; var u = Math.min(1, (performance.now() - t0) / 900); men.forEach(function (s, i) { var tx = r.x + (i - 1) * 46, ty = r.y + 52; s.x += (tx - s.x) * u * 0.35; s.y += (ty - s.y) * u * 0.35; try { waddle(s, 1, Math.atan2(r.y - s.y, r.x - s.x)); } catch (e) {} place(s, 0); }); if (u < 1) requestAnimationFrame(run); else go(); })();
-    function go() { var keys = [0, 1, 2].map(function (i) { return 'gb_pin_' + n + '_' + i; });
+    var t0 = performance.now(); (function run() { if (!PIN) return; var u = Math.min(1, (performance.now() - t0) / 900); men.forEach(function (s, i) { var tx = r.x + (i - 0.5) * 56, ty = r.y + 52; s.x += (tx - s.x) * u * 0.35; s.y += (ty - s.y) * u * 0.35; try { waddle(s, 1, Math.atan2(r.y - s.y, r.x - s.x)); } catch (e) {} place(s, 0); }); if (u < 1) requestAnimationFrame(run); else go(); })();
+    function go() { var keys = [0, 1].map(function (i) { return 'gb_pin_' + n + '_' + i; });
       talk([['c2_hustler', vet ? 'Kaneda\u2019s men don\u2019t buy the happi, kid. Doors are shut.' : 'Whistle\u2019s up! Doors are shut till you\u2019re down!']], function () {
-        fight(['c2_hustler', 'c2_hustler', 'c2_hustler'], false, { dg: 'c2', dgk: keys[0], dgks: keys, dgm: W.inside && W.inside.id, gbPin: n, gbHp: vet ? [18, 18, 18] : [15, 15, 15], gbJoinHp: vet ? 15 : 12,
-          joinIn: { id: 'c2_hustler', round: 2, n: 2, nm: vet ? 'Veteran' : 'Hustler', line: 'The lights cut. Two more come in from behind.' }, c2pos: men.map(function (s) { return ['c2_hustler', s.x, s.y]; }) }); }); } }
+        gbFight(['c2_hustler', 'c2_hustler'], { dg: 'c2', dgk: keys[0], dgks: keys, dgm: W.inside && W.inside.id, gbPin: n, gbHp: vet ? [22, 22] : [15, 15], gbJoinHp: vet ? 18 : 12,
+          joinIn: { id: 'c2_hustler', round: 2, n: 1, nm: vet ? 'Veteran' : 'Hustler', line: 'The lights cut. One more comes in from behind.' }, c2pos: men.map(function (s) { return ['c2_hustler', s.x, s.y]; }) }); }); } }
   function pinDone(win) { var P0 = PIN; PIN = null; if (!P0) return; P0.men.forEach(function (s) { if (s.el && s.el.parentNode) s.el.remove(); s.gone = 1; }); evb('pincer:' + (win ? 'won' : 'lost'));
     if (win) whenFree(P0.then); else { var R = nextReg(); if (R && !st().cut) { st().tab[R.k] = 'lost'; sv(); evb('tab:lost:' + R.k); } } }
   /* HP: the pincer's table numbers (and the boss's power-ups) on top of FFF_HPC's curve */
   var U0 = root.FFF_UI; if (U0 && typeof U0.startMatch === 'function') { var sm0 = U0.startMatch; U0.startMatch = function (me, story) { var r = sm0.apply(this, arguments);
-      try { var c = story && story.ctx, b = U0.ST && U0.ST.b; if (c && b && b.grp) { if (c.gbHp) b.grp.forEach(function (q, i) { if (c.gbHp[i]) { q.max = c.gbHp[i]; q.hp = c.gbHp[i]; } });
+      try { var c = story && story.ctx, b = U0.ST && U0.ST.b; if (c && (c.gbPin != null || c.gbTab)) GB.lastB = b; if (c && b && b.grp) { if (c.gbHp) b.grp.forEach(function (q, i) { if (c.gbHp[i]) { q.max = c.gbHp[i]; q.hp = c.gbHp[i]; } });
           if (c.gbJoinHp && b.joinIn) b.joinIn.hp = c.gbJoinHp; if (c.gbHp || c.gbJoinHp) { evb('hp:' + b.grp.map(function (q) { return q.hp; }).join('/') + (b.joinIn ? '+' + (b.joinIn.n || 1) + 'x' + b.joinIn.hp : '')); try { U0.render(false); } catch (e1) {} } } } catch (e) { evb('err:hp:' + (e && e.message)); }
       return r; }; }
   GB.siren = function () { st().heat = 3; siren(); };
@@ -74246,7 +74248,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function tabFight() { var T = TAB; T.go = 1; evb('tab:fight:' + T.R.k); W.path = []; var men = T.ppl.filter(function (s) { return s.gbI === 0 || s.gbI === 3; }); men.forEach(function (s) { try { waddle(s, 0, Math.atan2(W.ryo.y - s.y, W.ryo.x - s.x)); } catch (e) {} });
     talk([['c2_hustler', 'Account\u2019s closed. Walk on, kid.'], ['ryo', 'Let ' + (T.R.twin ? 'them' : 'her') + ' go.']], function () {
       var keys = ['gb_tab_' + T.R.k + '_0', 'gb_tab_' + T.R.k + '_1'];
-      fight(['c2_hustler', 'c2_hustler'], false, { dg: 'c2', dgk: keys[0], dgks: keys, dgm: W.inside && W.inside.id, gbTab: T.R.k, c2pos: men.map(function (s) { return ['c2_hustler', s.x, s.y]; }) }); }); }
+      gbFight(['c2_hustler', 'c2_hustler'], { dg: 'c2', dgk: keys[0], dgks: keys, dgm: W.inside && W.inside.id, gbTab: T.R.k, c2pos: men.map(function (s) { return ['c2_hustler', s.x, s.y]; }) }); }); }
   function tabDone(win, c) { var R = REG.filter(function (q) { return q.k === c.gbTab; })[0]; if (!R) return; var s = st(); if (s.tab[R.k]) { evb('tab:dup:' + R.k); return; }
     if (win) { s.tab[R.k] = 'saved'; sv(); evb('tab:saved:' + R.k); var T = TAB; TAB = null; /* the escort is over now: the next Siren can start the next one at once */
       var ppl = T ? T.ppl : []; ppl.forEach(function (p) { if (p.gbI === 0 || p.gbI === 3) { if (p.el) p.el.remove(); p.gone = 1; } });

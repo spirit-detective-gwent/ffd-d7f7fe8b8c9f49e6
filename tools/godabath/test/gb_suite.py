@@ -105,14 +105,22 @@ async def c_tab(pg):
     await J(pg, "window.__evs=[]"); await J(pg, "FFF_GB.siren()")
     ok('tab:siren_pa', await wait_ev(pg, r'gb:pa:BOILER', 3000) and await J(pg, "!!document.querySelector('#gbPA.red')"))
     await wait_ev(pg, r'gb:pincer:', 3000); await drain(pg, 4); await inb(pg, 8000); await win(pg, 20); await settle(pg, 9000)
-    ok('tab:start', await wait_ev(pg, r'gb:tab:start:ueda', 6000))
+    for i in range(30):
+        if await wait_ev(pg, r'gb:tab:start:ueda', 200): break
+        await drain(pg, 2)
+    ok('tab:start', await wait_ev(pg, r'gb:tab:start:ueda', 2000))
     ok('tab:heat_back_to_1', await J(pg, "FFF_GB.st().heat") == 1)
     await drain(pg, 4); await pg.wait_for_timeout(1200); await shot(pg, 'tab_escort')
     # intercept: step into their path
-    t = await J(pg, "FFF_GB.tab()")
-    await put(pg, t['at'][0][0] - 60, t['at'][0][1])
+    t = None
+    for i in range(40):
+        t = await J(pg, "FFF_GB.tab()")
+        if t: break
+        await drain(pg, 2); await pg.wait_for_timeout(250)
+    await J(pg, "(FFF_GB.lastB=null,1)")
+    if t: await put(pg, t['at'][0][0] - 60, t['at'][0][1])
     ok('tab:fight', await wait_ev(pg, r'gb:tab:fight:ueda', 6000), await J(pg, "JSON.stringify({tab:FFF_GB.tab(),ryo:[W.ryo.x,W.ryo.y],f:{dg:!!W.dgFight,dlg:!!W.dlg,busy:!!W.busy,cut:!!W.cut,fad:!!W.fading,p:!!W.paused,amb:!!W.ambOn,ambT:!!W.ambT,opn:!!W.opnOn,scr:!!W.scr,st:!!document.getElementById('nqsting')}})"))
-    await drain(pg, 6); ok('tab:battle', await inb(pg, 8000)); await win(pg); await settle(pg, 9000)
+    await drain(pg, 6); ok('tab:battle', (await inb(pg, 8000)) or bool(await J(pg, "!!FFF_GB.lastB"))); await win(pg); await settle(pg, 9000)
     ok('tab:saved', await J(pg, "FFF_GB.st().tab.ueda") == 'saved' and await wait_ev(pg, r'gb:tab:saved:ueda', 2000))
     ok('tab:thanks_line', await J(pg, "(window.__lines||[]).some(function(l){return /^gs_ueda: .*Still mine/.test(l)})"), await J(pg, "(window.__lines||[]).slice(-4)"))
     await drain(pg, 6); await settle(pg, 6000)
@@ -121,7 +129,10 @@ async def c_tab(pg):
     # the second one: let them pass -> signed over for good
     await put(pg, 300, 1200); await J(pg, "FFF_GB.siren()")
     await wait_ev(pg, r'gb:pincer:', 3000); await drain(pg, 4); await inb(pg, 8000); await win(pg, 20); await settle(pg, 9000); await put(pg, 300, 1200)
-    ok('tab2:start', await wait_ev(pg, r'gb:tab:start:saito', 6000), await J(pg, "JSON.stringify({tab:FFF_GB.tab(),st:FFF_GB.st(),ev:(window.__evs||[]).filter(function(x){return /gb:/.test(x)}).slice(-6)})"))
+    for i in range(30):
+        if await wait_ev(pg, r'gb:tab:start:saito', 200): break
+        await drain(pg, 2)
+    ok('tab2:start', await wait_ev(pg, r'gb:tab:start:saito', 2000), await J(pg, "JSON.stringify({tab:FFF_GB.tab(),st:FFF_GB.st(),ev:(window.__evs||[]).filter(function(x){return /gb:/.test(x)}).slice(-6)})"))
     await J(pg, "(function(){var T=FFF_GB.tab();return 1})()")
     for i in range(60):
         if await J(pg, "FFF_GB.st().tab.saito==='lost'"): break
@@ -151,17 +162,27 @@ async def c_pincer(pg):
     ok('pin:start', await wait_ev(pg, r'gb:pincer:hustlers', 3000))
     await pg.wait_for_timeout(1500); await shot(pg, 'pincer_run_in')
     await drain(pg, 4); ok('pin:battle', await inb(pg, 8000))
-    ok('pin:hp_15x3_join_2x12', await wait_ev(pg, r'gb:hp:15/15/15\+2x12', 3000), await J(pg, "(window.__evs||[]).filter(function(x){return /gb:hp|ha:/.test(x)})"))
+    ok('pin:hp_15x2_join_1x12', await wait_ev(pg, r'gb:hp:15/15\+1x12', 3000), await J(pg, "(window.__evs||[]).filter(function(x){return /gb:hp|ha:/.test(x)})"))
+    ok('pin:two_at_start', await J(pg, "FFF_UI.ST.b.grp.length") == 2)
+    await win(pg, 20); await settle(pg, 9000)
+    cj = await J(pg, "(function(b){return b?{n:b.grp.length,j:!!(b.joinIn&&b.joinIn.done),jn:b.joinIn&&(b.joinIn.n||1),jh:b.joinIn&&b.joinIn.hp}:null})(FFF_GB.lastB)")
+    ok('pin:cap3_with_joiner', cj and cj['n'] <= 3 and (cj['n'] == 3) == cj['j'] and cj['jn'] == 1 and cj['jh'] == 12, cj)
     await win(pg, 20); await settle(pg, 9000)
     ok('pin:won_then_tab', await wait_ev(pg, r'gb:pincer:won', 3000) and await wait_ev(pg, r'gb:tab:start:ueda', 5000))
     await J(pg, "(function(){var t=FFF_GB.tab();return 1})()")
-    t = await J(pg, "FFF_GB.tab()"); await put(pg, t['at'][0][0] - 60, t['at'][0][1]); await wait_ev(pg, r'gb:tab:fight', 5000); await drain(pg, 6); await inb(pg, 6000); await win(pg); await settle(pg, 9000); await drain(pg, 6); await settle(pg)
+    t = None
+    for i in range(40):
+        t = await J(pg, "FFF_GB.tab()")
+        if t: break
+        await drain(pg, 2); await pg.wait_for_timeout(250)
+    if t: await put(pg, t['at'][0][0] - 60, t['at'][0][1])
+    await wait_ev(pg, r'gb:tab:fight', 5000); await drain(pg, 6); await inb(pg, 6000); await win(pg); await settle(pg, 9000); await drain(pg, 6); await settle(pg)
     await J(pg, "window.__evs=[]"); await J(pg, "FFF_GB.siren()")
     ok('pin2:veterans', await wait_ev(pg, r'gb:pincer:vet', 3000)); await drain(pg, 4); await inb(pg, 8000)
     for i in range(10):
-        if await wait_ev(pg, r'gb:hp:18', 300): break
+        if await wait_ev(pg, r'gb:hp:22', 300): break
         await drain(pg, 3)
-    ok('pin2:hp_18x3_join_2x15', await wait_ev(pg, r'gb:hp:18/18/18\+2x15', 3000), await J(pg, "(window.__evs||[]).filter(function(x){return /gb:|ha:/.test(x)}).slice(-8)"))
+    ok('pin2:vet_hp_22x2_join_1x18', await wait_ev(pg, r'gb:hp:22/22\+1x18', 3000), await J(pg, "(window.__evs||[]).filter(function(x){return /gb:|ha:/.test(x)}).slice(-8)"))
     await win(pg, 20); await settle(pg, 9000)
 async def c_spots(pg):
     await to_bath(pg, extra=EMPTY)
@@ -222,6 +243,76 @@ async def c_held(pg):
         await pg.wait_for_timeout(200)
     ok('town:shutter_saito', await J(pg, "FFF_GB.shutN()") == 1)
     await put(pg, 1700, 2460); await pg.wait_for_timeout(500); await shot(pg, 'town_shutter')
+
+LINES = "(window.__lines||[]).join('\\n')"
+async def boss_run(pg, tag, gb, extra=''):
+    await to_bath(pg, k='sento', extra=EMPTY + extra + "e.gb=%s;" % json.dumps(gb))
+    await J(pg, "c2S().e.gb=%s;window.__lines=[];FFF_GB.lastBoss=null;1" % json.dumps(gb))
+    ok('%s:tier' % tag, True, await J(pg, "FFF_GB.tier()"))
+    await J(pg, "(function(){if(W.c2n&&W.c2n.boss)c2LmBoss('sento');else c2LmFight('sento');return 1})()"); await pg.wait_for_timeout(600)
+    for i in range(120):
+        if await J(pg, "!!FFF_GB.lastBoss"): break
+        if await J(pg, "(function(){var p=document.querySelector('#wpause.on');if(!p)return 0;var c=Array.prototype.slice.call(p.querySelectorAll('button')).filter(function(b){return /Close/.test(b.textContent)})[0];if(c)c.click();return 1})()"): L('MENU_CLOSED', i)
+        await drain(pg, 2); await pg.wait_for_timeout(200)
+    if not await J(pg, "!!FFF_GB.lastBoss"): L('BOSSDBG', await J(pg, "JSON.stringify({ev:(window.__evs||[]).slice(-14),c2busy:!!W.c2busy,busy:!!W.busy,dlg:!!W.dlg,dg:!!W.dgFight,boss:!!(W.c2n&&W.c2n.boss),f:Object.keys(c2S().f).filter(function(k){return /sento/.test(k)})})"))
+    return await J(pg, "FFF_GB.lastBoss")
+async def c_boss(pg):
+    B = await boss_run(pg, 'n', {'heat': 0, 'tab': {}, 'n': 0, 'sirens': 0})
+    Ls = await J(pg, LINES)
+    ok('boss:intro_signed', 'I signed it myself' in Ls and 'honest way' not in Ls, Ls[-500:])
+    ok('boss:normal_2_total', B and B['tier'] == 'normal' and B['n'] == 1 and B['jn'] == 1 and B['jr'] == 3, B)
+    await shot(pg, 'goda_fight_normal')
+    await win(pg); await settle(pg, 12000)
+    for i in range(30): await drain(pg, 3); await pg.wait_for_timeout(150)
+    Ls = await J(pg, LINES)
+    ok('boss:outro_no_redemption', 'Thirty years' in Ls and 'honest way' not in Ls, Ls[-500:])
+    # the medallion on the boiler door
+    md = await J(pg, "(function(){var se=W.c2n&&W.c2n.seal;return se?{med:!!se.gbMed,cv:!!se.querySelector('canvas.gbmedc'),broke:se.classList.contains('broke'),x:parseInt(se.style.left),y:parseInt(se.style.top)}:null})()")
+    ok('medal:teal_coal_disc', md and md['med'] and md['cv'], md)
+    px = await J(pg, "(function(){var c=document.querySelector('canvas.gbmedc');if(!c)return null;var g=c.getContext('2d'),m=g.getImageData(44,51,1,1).data,e=g.getImageData(44,44-30,1,1).data;return {mid:[m[0],m[1],m[2]],edge:[e[0],e[1],e[2],e[3]]}})()")
+    ok('medal:black_warm_centre_teal_edge', px and px['mid'][0] > px['mid'][2] and max(px['mid']) < 120 and px['edge'][2] >= px['edge'][0], px)
+    if md: await put(pg, md['x'], md['y'] + 70); await pg.wait_for_timeout(500)
+    await J(pg, "(function(){var se=W.c2n&&W.c2n.seal;if(se)se.scrollIntoView&&0;return 1})()"); await shot(pg, 'goda_medallion_door')
+    await J(pg, "window.__lines=[];c2LmSeal('sento')")
+    t = False
+    for i in range(80):
+        if await J(pg, "(window.__evs||[]).indexOf('world:gb:takeover:done')>=0"): t = True; break
+        await drain(pg, 2); await pg.wait_for_timeout(200)
+    Ls = await J(pg, LINES)
+    ok('takeover:kaneda_took_coat', t and 'Took his coat' in Ls, Ls[-600:])
+    ok('takeover:medallion_word', 'seal' not in Ls.lower().replace('sealed', '') and 'fox fire' not in Ls.lower())
+    await shot(pg, 'goda_takeover')
+async def c_boss2(pg):
+    B = await boss_run(pg, 'a', {'heat': 0, 'tab': {}, 'n': 0, 'sirens': 1})
+    Ls = await J(pg, LINES)
+    ok('boss:alerted_3_total', B and B['tier'] == 'alerted' and B['n'] == 2 and B['jn'] == 1 and B['jr'] == 2, B)
+    ok('boss:alerted_whistle_line', 'pulled my whistle' in Ls)
+    await shot(pg, 'goda_fight_alerted')
+async def c_boss3(pg):
+    B = await boss_run(pg, 'l', {'heat': 0, 'tab': {'ueda': 'lost', 'saito': 'lost'}, 'n': 0, 'sirens': 2})
+    Ls = await J(pg, LINES)
+    base = await J(pg, "(function(){try{return (window.FFF_UI&&FFF_UI.ST&&FFF_UI.ST.b&&FFF_UI.ST.b.grp[0].max)}catch(e){return null}})()")
+    ok('boss:lockdown_3_total', B and B['tier'] == 'lockdown' and B['n'] == 1 and B['jn'] == 2 and B['jr'] == 2 and B['jh'] == 18, B)
+    ok('boss:hp_plus_10_for_2_lost', B and '+10' in ' '.join(await J(pg, "(window.__evs||[]).filter(function(x){return /boss:hp/.test(x)})")), (B, base))
+    ok('boss:lost_line_ueda', 'Ueda\u2019s shop is mine now' in Ls or "Ueda's shop is mine now" in Ls)
+    await shot(pg, 'goda_fight_lockdown')
+async def c_debrief(pg):
+    await to_bath(pg, k='sento', extra="e.seal_depot=1;e.seal_sento=1;e.tk=e.tk||{};e.tk.b0=1;e.tk.d1=1;delete e.tk.d2;S.q.cq2_n_look=9;")
+    await J(pg, "c2S().q.cq2_n_look=9;window.__lines=[];FFF_GB.d2Wire();c2Go('arcade',[900,1300,0])"); await pg.wait_for_timeout(1500); await settle(pg, 9000); await J(pg, HUSH)
+    ok('d2:due_index_2', await J(pg, "FFF_TKQ.briefDue()") == 2, await J(pg, "FFF_TKQ.briefDue()"))
+    await J(pg, "c2LmBoss('arcade')")
+    d = False
+    for i in range(80):
+        if await J(pg, "(window.__evs||[]).some(function(x){return /gb:shrine:placed:sento/.test(x)})"): d = True; break
+        await drain(pg, 2); await pg.wait_for_timeout(200)
+        if i == 6: await shot(pg, 'debrief2_nails')
+    Ls = await J(pg, LINES)
+    ok('d2:medallion_into_box_slot2', d and await J(pg, "!!(c2S().e.nsShrine&&c2S().e.nsShrine.sento)") and 'Two slots full' in Ls, Ls[-700:])
+    ok('d2:next_jin_game_center', 'Jin' in Ls, await J(pg, "(window.__evs||[]).filter(function(x){return /shrine|debrief/.test(x)})"))
+    for i in range(30):
+        if 'Same purple as the medallions' in await J(pg, LINES): break
+        await J(pg, "c2Go('town',[2560,3300,0])") if i == 2 else None; await drain(pg, 2); await pg.wait_for_timeout(250)
+    ok('d2:aoi_aside_purple', 'Same purple as the medallions' in await J(pg, LINES))
 async def main():
     cases = os.environ.get('CASES', 'rooms,steam,heat,tab,pincer,spots,lore,held,walk').split(',')
     async with async_playwright() as p:
