@@ -337,6 +337,13 @@ async def c_debrief(pg):
     for i in range(80):
         if await J(pg, "(window.__evs||[]).some(function(x){return /gb:shrine:placed:sento/.test(x)})"): d = True; break
         await drain(pg, 2); await pg.wait_for_timeout(200)
+        if 'jin_shot' not in locals() and 'Jin' in (await J(pg, "(window.__lines||[]).slice(-1)[0]||''")):
+            jin_shot = 1; prev = None
+            for k2 in range(30):
+                cur = await J(pg, "(function(){var d=document.querySelector('#wdlg.on');return d?d.textContent:''})()")
+                if cur and cur == prev: break
+                prev = cur; await pg.wait_for_timeout(300)
+            await shot(pg, 'debrief2_jin_hook')
         if i == 6:
             prev = None
             for k in range(30):
