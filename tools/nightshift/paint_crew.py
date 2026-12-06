@@ -4,7 +4,7 @@
 with his own head, hair, clothes and colours. Poses are real joint poses, not tints: stand / breathe, walk, run, sit (on a milk crate),
 kneel (kn), hurt flinch, lying flat, plus the front map / fig / fig_hurt / fig_down and a 360x480 talking portrait.
 Grid matches the crew sheets: cell 208x272, content 192x256 at (8,8); walk/run 8x4, idle/sit/hurt/kn 4x4; rows down, left, right, up.
-Writes world/ns_kenta_* and world/ns_hire_<who>_{walk,run,idle,sit,hurt,kn,lie,map,fig,fig_hurt,fig_down}.webp and portraits/ns_<who>_neutral.webp (the painted-bust slot). Deterministic."""
+Writes world/ns_kenta_* and world/ns_hire_<who>_{walk,run,idle,sit,hurt,kn,lie,map,fig,fig_hurt,fig_down}.webp (sprites only; portraits/ns_*_neutral.webp are the approved generated busts and are NOT written here). Deterministic."""
 import math, os, sys
 from PIL import Image, ImageDraw, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__)); WD = os.path.join(HERE, '..', '..', 'world')
@@ -387,7 +387,7 @@ def run(whos=None):
         front = frame(0, 'idle', 0, L); sheets['map'] = fit(front, 99, 256); sheets['fig'] = fit(front, 124, 192); sheets['fig_hurt'] = fit(frame(0, 'hurt', 2, L), 124, 192)
         sheets['lie'] = lie(L); dn = sheets['lie'].crop((0, 0, 336, 128)); sheets['fig_down'] = fit(dn, 124, 192)
         sheets['port'] = portrait(L, who)
-        port = sheets.pop('port'); pp = os.path.join(HERE, '..', '..', 'portraits', '%s_neutral.webp' % fid(who)); port.save(pp, 'WEBP', quality=90, method=6)
+        port = sheets.pop('port')  # preview only: the shipped busts are the approved generated portraits in portraits/ (Erik); sprites stay code-painted
         for k, im in sheets.items(): save(im, '%s_%s' % (fid(who), k))
         sheets['port'] = port
         # preview sheet
