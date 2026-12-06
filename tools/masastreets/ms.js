@@ -151,7 +151,7 @@
   function cnt(base, fewer) { var o = {}; [1, 2, 3].forEach(function (k) { Object.defineProperty(o, k, { enumerable: true, get: function () { return Math.max(0, base - (fewer ? fewer() : 0)); } }); }); return o; }
   function fewerOf(id) { return function () { var w = root.FFF_WST, n = 0; try { n = w && w.quayFewer ? w.quayFewer() : 0; } catch (e) {}
     if (id === 'approach' && MS.CFG.minatoCancelsApproach) { var m = E().ms_minato; if (m && m.rode) n = 0; } return n; }; }
-  function routeOf(D) { return { id: 'nails', live: true, save: 'ms_' + D.id, pre: D.pre,
+  function routeOf(D) { return { id: 'nails', live: true, save: 'ms_' + D.id, pre: D.pre, turf: D.tk, /* FFF_TURFMAP street id (br|mi|qy|ap): the Map-screen paint + medallion at the exit */
     quest: { active: function () { return tkActive(D.tk); }, campaign: function () { return true; }, take: function () { evm('took:' + D.id); } },
     defenders: { crew: 'masa', name: 'Masa\u2019s Riders', sprite: 'c2_boso', ground: 'Masa\u2019s ground', alertLabel: 'Masa\u2019s alert',
       groups: D.groups.map(function (g) { var o = Object.assign({}, g); o.count = cnt(g.n, g.fewer ? fewerOf(D.id) : null); return o; }) },

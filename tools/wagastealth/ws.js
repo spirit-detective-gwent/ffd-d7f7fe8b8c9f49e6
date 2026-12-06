@@ -47,12 +47,12 @@
   var R0 = 'c2_boso';
   var ROUTES = WS.routes = (DEF && DEF.routes) || { /* MS_HOOK */
     /* Nails' route: Masa's Riders hold the row. Counts mirror the S2 quest's own crews (s2_w1 = 2, s2_w2 = 3, the s2_x clash = 3), all c2_boso, like tk.js ST. */
-    nails: { id: 'nails', live: true, save: 'ws', pre: 'ws_',
+    nails: { id: 'nails', live: true, save: 'ws', pre: 'ws_', turf: 'x3', /* FFF_TURFMAP street id painted red on the town map */
       quest: {
         active: function () { try { return S2.qOn() && S2.stg() === 'wst'; } catch (e) { return false; } },
         campaign: function () { return true; },  /* the Masa takeover runs on after the row: the Alert bar stays on the town map */
         take: function () { var sf = S().f; ['s2_w1_0', 's2_w1_1', 's2_w2_0', 's2_w2_1', 's2_w2_2', 's2_x_0', 's2_x_1', 's2_x_2'].forEach(function (k) { sf[k] = 1; });
-          try { S2.takeX3Turf(); } catch (e1) {} try { S2.setStg('done'); } catch (e2) {} try { S2.qClose(); } catch (e3) {} try { if (root.FFF_TKQ && FFF_TKQ.flipWash) FFF_TKQ.flipWash(); } catch (e4) {} }
+          try { S2.takeX3Turf(); } catch (e1) {} try { S2.setStg('done'); } catch (e2) {} try { S2.qClose(); } catch (e3) {} /* no flipWash: the street's own soft vignette + the map paint carry the takeover (Erik) */ }
       },
       defenders: { crew: 'masa', name: 'Masa\u2019s Riders', sprite: R0, ground: 'Masa\u2019s ground', alertLabel: 'Masa\u2019s alert', groups: [
         { z: 1, name: 'the pair on the mochi shop', stations: ['r1', 'r2', 'x1'], count: { 1: 2, 2: 2, 3: 2 }, throwable: { at: [366, 1708], kind: 'bottle' } },
@@ -174,7 +174,7 @@
     '#wsWh{position:absolute;right:8px;top:calc(env(safe-area-inset-top,0px) + 98px);z-index:420;font:800 11.5px/1.1 system-ui,sans-serif;color:#f4ead2;background:linear-gradient(#2a2f55,#181b33);border:0;border-radius:13px;padding:6px 10px;box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(160,170,230,.45)}',
     '#wsWh[disabled]{opacity:.45;filter:grayscale(1)}',
     /* cinematic letterbox: the sneaking cue (stays while the street is open; under the game HUD so nothing is covered) */
-    '.wslb{position:absolute;left:0;right:0;height:24px;background:#050407;z-index:410;pointer-events:none;transition:transform .7s cubic-bezier(.3,0,.2,1)}',
+    '.wslb{position:absolute;left:0;right:0;height:40px;background:#000;z-index:410;pointer-events:none;transition:transform .6s cubic-bezier(.3,0,.2,1)}',
     '.wslb.t{top:0;transform:translateY(-100%)}.wslb.b{bottom:0;transform:translateY(100%)}.wslb.on{transform:none}',
     /* title card + takeover stamp */
     '#wsCard{position:absolute;left:0;right:0;top:38%;z-index:3200;pointer-events:none;text-align:center;color:#f4ead2;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .6s}',
@@ -182,8 +182,8 @@
     '#wsCard i{display:inline-block;margin-top:8px;font:700 12px/1 system-ui,sans-serif;font-style:normal;letter-spacing:.32em;text-transform:uppercase;color:#ffd27a;padding:5px 12px;border-top:1px solid rgba(255,210,122,.6);border-bottom:1px solid rgba(255,210,122,.6);background:rgba(10,8,14,.55)}',
     /* the takeover wave: banner unfurl, the sequenced overlays, the wash */
     '.wsflash{position:absolute;inset:0;z-index:2700;pointer-events:none;background:#fff;opacity:0;animation:wsFlash .5s ease-out}@keyframes wsFlash{0%{opacity:.8}100%{opacity:0}}' +
-    '.wsban{position:absolute;z-index:2600;pointer-events:none;transform-origin:50% 0;transform:scaleY(0);transition:transform .38s cubic-bezier(.2,1.5,.4,1)}.wsban.on{transform:scaleY(1)}',
-    '.wswv{position:absolute;pointer-events:none;z-index:2;opacity:0;transform:scale(.4);transition:opacity .18s,transform .3s cubic-bezier(.2,1.6,.4,1)}.wswv.on{opacity:1;transform:none}',
+    '.wsban{position:absolute;z-index:2600;pointer-events:none;transform-origin:50% 0;transform:scaleY(0)}.wsban.on{animation:wsBanU .45s cubic-bezier(.25,1.45,.45,1) forwards}@keyframes wsBanU{0%{transform:scaleY(0)}70%{transform:scaleY(1.06)}85%{transform:scaleY(.97)}100%{transform:scaleY(1)}}',
+    '.wswv{position:absolute;pointer-events:none;z-index:2;opacity:0;transform:scale(.4)}.wswv.on{animation:wsLanPop .42s cubic-bezier(.2,1.5,.4,1) forwards}@keyframes wsLanPop{0%{opacity:0;transform:scale(.4);filter:brightness(1)}35%{opacity:1;transform:scale(1.25);filter:brightness(2.1) drop-shadow(0 0 7px rgba(255,90,60,.95))}100%{opacity:1;transform:none;filter:none}}',
     '.wswash{position:absolute;pointer-events:none;z-index:3;border-radius:50%;transform:scale(0);opacity:.9;transition:transform 1.7s cubic-bezier(.2,.6,.3,1),opacity 1.7s ease-in;mix-blend-mode:soft-light}.wswash.on{transform:scale(1);opacity:0}',
     '.wsrise{position:absolute;pointer-events:none;z-index:1;inset:0;opacity:0;transition:opacity .9s}.wsrise.on{opacity:1}',
     '.wspeek{transition:transform .35s ease-out}',
@@ -214,7 +214,7 @@
     if (p.pose === 'shove' && f.shv && sheetOk(act)) { if (f.pz !== 'shove') { celLoop(s, act, 1, { ms: 170, frames: [0, 1, 2, 2, 1, 0, 0, 0, 0], restart: 1 }); f.pz = 'shove'; } return; }
     var r = bw(s, fa); if (f.pz !== 'idle' || f.pr !== r) { idle(f, fa); f.pr = r; } }
   function mkMan(p) {
-    var id = p.sprite; try { if (id === 'c2_boso') root.FFF_LOOK = { c2_boso: 'c2_bosoD' }; } catch (eL) {} /* MS_HOOK (Erik t1452u): Masa's Riders always wear the orange look B, never the Nails-purple look A */
+    var id = p.sprite; try { if (id === 'c2_boso') root.FFF_LOOK = { c2_boso: 'c2_bosoD' }; } catch (eL) {} /* Erik t1452u: Masa's Riders always wear the orange look B (c2_bosoK2), never the Nails-purple look A (same force as masa-streets 6733136) */
     var s = intSprite(id + '_map', SPH * CFG.chK, 'dgfoe'); root.FFF_LOOK = null; s.el.classList.add('foe', 'actor', 'wsfoe'); s.el.dataset.ws = p.k;
     s.x = p.x; s.y = p.y; place(s, 0); waddle(s, 0, p.fa);
     var f = { key: p.k, id: id, s: s, hx: p.x, hy: p.y, tx: null, ty: null, wait: 0, st: 'post', stun: 0, fa: p.fa, crew: 'ws_z' + p.z, ws: p, p: p, lv: null, t: Math.random() * 6 };
@@ -414,7 +414,7 @@
   WS.ventOn = function () { return VENT.on; };
   /* ---------------- no labels (Ch2+ rule): silent tags (keyboard / pad Use still works) + glints + taps on the object ---------------- */
   function acOk(f) { if (!alive(f) || f.hrLock > 0 || f.wsQ > 0 || f.lure && f.lure.ph !== 1 || f.stun > 0) return false; if (dRyo(f) > CFG.acR) return false; if (sight(f) > 0) return false; return sideOf(f) === 'back'; }
-  function acLab(f) { try { return typeof acTapUp === 'function' && acTapUp(f) ? 'Alley Cat' : 'Ambush'; } catch (e) { return 'Ambush'; } }
+  function acLab(f) { return 'Alley Cat'; } /* every stealth back strike plays the real Alley Cat (opnTD), so the prompt always says so */
   function acTarget() { var best = null, bd = 1e9; live().forEach(function (f) { if (!acOk(f)) return; var d = dRyo(f); if (d < bd) { bd = d; best = f; } }); return best; }
   function myTags(id) { var out = [], s = ST(); if (s.st === 'done' || SEQ) return out;
     HIDES.forEach(function (h) { if (inR(h.r, W.ryo.x, W.ryo.y)) return; out.push({ key: id + ':ws_h_' + h.id, lab: 'Hide', silent: 1, obj: h.r, x: h.at[0], y: h.at[1] - 70, ax: h.at[0], ay: h.at[1], R: 40, walkUp: true, vm: false, fn: function () { hideIn(h); } }); });
@@ -447,15 +447,26 @@
     INTAP = 1; try { return throwAt(x, y); } finally { INTAP = 0; } }
   WS.tap = tapStreet;
   /* ---------------- after each fight ---------------- */
-  function afterFight() { if (!inRoom()) return; W.tagSig = ''; GRACE = CFG.grace; hud();
+  /* the Alley Cat turnaround leaves Ryo standing in front of the man; back on the street he is returned to the spot he struck from (hidden behind the post) so a mate's cone doesn't catch him the instant the fight ends */
+  var PRE = null;
+  function backToPre() { var p = PRE; PRE = null; if (!p || !W.ryo || !LASTQ || alive(LASTQ)) return; if (Math.hypot(W.ryo.x - p[0], W.ryo.y - p[1]) < 4) return; W.path = []; W.arrive = null; W.ryo.v = 0; W.ryo.moving = false; W.ryo.x = p[0]; W.ryo.y = p[1]; place(W.ryo, 0); if (W.aoi) { W.aoi.x = p[0]; W.aoi.y = p[1] + 26; place(W.aoi, 0); } try { camera(true); } catch (e) {} evw('ret:pre'); }
+  function afterFight() { if (!inRoom()) return; W.tagSig = ''; GRACE = CFG.grace; backToPre(); hud();
     live().forEach(function (o) { o.hrLock = 0; o.wsQ = 0; o.wsX = 0; o.lure = null; o.whT = 0; o.st = 'post'; if (Math.hypot(o.s.x - o.p.x, o.s.y - o.p.y) > 4 && o.p.pose !== 'pace') { o.s.x = o.p.x; o.s.y = o.p.y; place(o.s, 0); } coneDraw(o); });
     MEN.slice().forEach(function (o) { if (!alive(o)) { try { o.cone.remove(); o.ring.remove(); } catch (e) {} MEN.splice(MEN.indexOf(o), 1); } });
     if (!live().some(function (o) { return o.p.scout; }) && BIKE && posted().some(function (p) { return p.scout && down(p.k); })) { try { BIKE.el.remove(); } catch (e2) {} BIKE = null; }
-    if (allDone() && ST().st !== 'done') later(300, finaleWhenFree); }
+    if (allDone() && ST().st !== 'done') { layDown(); later(300, finaleWhenFree); } }
+  /* the last fight won: back on the street, the last man lies where he fell (his down frame) for the hit-freeze */
+  var LASTQ = null, DOWNPT = null;
+  function layDown() { var q = LASTQ, s = q && q.s; DOWNPT = null; if (!s || typeof lieEl !== 'function') return; try {
+    var look = s.gv && IMG[s.gv + '_lie'] ? s.gv : q.id, lk = lieEl(look, s.x, s.y, s.k || CFG.chK, s.x < W.ryo.x, 0); if (!lk) return;
+    layer.appendChild(lk); W.ints.push({ el: lk }); if (s.el) s.el.style.visibility = 'hidden'; if (lk.lieFr) lk.lieFr(1); DOWNPT = [s.x, s.y - 14]; evw('down:' + q.key + ':' + look); } catch (e) { evw('err:down:' + (e && e.message)); } }
   /* the last man's hit-freeze: a white flash, a 6% camera punch held for CFG.freeze, then released (the world itself stands still, rain and music cut) */
-  function hitFreeze() { var v = wv(), ms = Math.round(CFG.freeze * 1000) + 140; if (!v) return; var R = scr(W.ryo.x, W.ryo.y - 40); v.style.transformOrigin = R[0].toFixed(0) + 'px ' + R[1].toFixed(0) + 'px';
+  function hitFreeze() { var v = wv(), ms = Math.round(CFG.freeze * 1000) + 140; if (!v) return; var R = DOWNPT ? scr(DOWNPT[0], DOWNPT[1]) : scr(W.ryo.x, W.ryo.y - 40); v.style.transformOrigin = R[0].toFixed(0) + 'px ' + R[1].toFixed(0) + 'px';
     try { v.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.07)', offset: 0.12 }, { transform: 'scale(1.07)', offset: 0.86 }, { transform: 'scale(1)' }], { duration: ms + 260, easing: 'ease-out' }); } catch (e) {}
     var f = document.createElement('div'); f.className = 'wsflash'; $('#world').appendChild(f); later(520, function () { f.remove(); }); evw('hitfreeze:' + ms); later(ms + 300, function () { v.style.transformOrigin = ''; }); }
+  /* the soft takeover vignette: red only at the screen edges, max 25% (Erik: no full-screen flood), removed at the exit swap */
+  function vignette(col) { var w = $('#world'); if (!w) return; var d = document.createElement('div'); d.className = 'wsvig'; d.style.cssText = 'position:absolute;inset:0;z-index:90;pointer-events:none;opacity:0;transition:opacity .6s ease-out;background:radial-gradient(ellipse 75% 62% at 50% 50%,rgba(' + col + ',0) 58%,rgba(' + col + ',.16) 82%,rgba(' + col + ',.25) 100%)'; w.appendChild(d); void d.offsetWidth; d.style.opacity = '1'; evw('vignette'); }
+  function vigOff() { document.querySelectorAll('.wsvig').forEach(function (d) { d.style.transition = 'opacity .45s'; d.style.opacity = '0'; later(480, function () { d.remove(); }); }); }
   function finaleWhenFree(n) { n = n || 0; if (!inRoom()) return; if ((busy() && !SEQ) || document.getElementById('nqsting')) { if (n < 200) later(250, function () { finaleWhenFree(n + 1); }); return; } finale(); }
   /* ================= TRANSITIONS ================= */
   function wv() { return document.getElementById('wv') || document.getElementById('world'); }
@@ -500,13 +511,14 @@
   function finale() { var s = ST(), rt = route(), A = rt.attacker; if (s.st === 'done' || s.fin) return; s.fin = 1; sv(); evw('finale:' + (s.seen ? 'seen' : 'unseen') + ':' + (s.rode ? 'rode' : 'clean'));
     SEQ = 1; lockIn(true); W.tagSig = ''; musDuck(0); rain(false); hud(); hitFreeze();
     later(Math.round(CFG.freeze * 1000) + 350, function () { var r = W.ryo, y0 = Math.min(RH - 60, r.y + 210), cast = [];
-      try { cast = [npc(A.introChar, r.x - 30, y0, -Math.PI / 2)].concat((A.endCrew || []).slice(0, 2).map(function (id, i) { return npc(id, r.x + (i ? 40 : -80), y0 + 20 + i * 4, -Math.PI / 2); })); } catch (e) { cast = []; }
+      var Rs = scr(r.x, r.y), xL = r.x - Rs[0] - 44; /* the world x just off the screen's left edge */
+      try { cast = [npc(A.introChar, xL, r.y + 60, 0)].concat((A.endCrew || []).slice(0, 2).map(function (id, i) { return npc(id, xL - 40 - i * 36, r.y + 72 + i * 4, 0); })); } catch (e) { cast = []; }
       var n = 0, go = function () { if (++n < cast.length) return; cast.forEach(function (q) { try { waddle(q, 0, -Math.PI / 2); } catch (e2) {} });
         try { comment(A.fin.concat(s.seen ? A.finSeen : A.finClean)); } catch (e3) {} later(500, function () { hangWave(cast); }); };
       if (!cast.length) { n = -1; go(); return; }
-      cast.forEach(function (q, i) { (W.c2a = W.c2a || []).push({ s: q, tx: r.x + [-50, -96, 50][i], ty: r.y + 60 + (i ? 12 : 0), sp: 220, fa: -Math.PI / 2, done: go }); }); }); }
+      evw('cast:in'); cast.forEach(function (q, i) { var tx = r.x + [-50, -96, 50][i], ty = r.y + 60 + (i ? 12 : 0), dd = Math.hypot(tx - q.x, ty - q.y); (W.c2a = W.c2a || []).push({ s: q, tx: tx, ty: ty, sp: Math.max(120, dd / 1.2), fa: -Math.PI / 2, done: go }); }); }); } /* walk in from off-screen left over ~1.2 s with walk frames (Erik) */
   WS.finale = finale;
-  var WAVE = null;
+  var WAVE = null, WSTEP = 110; /* lanterns / cloths flip one at a time toward the camera, 110 ms apart (Erik) */
   function hangWave(cast) { var rt = route(), A = rt.attacker, T = A.banner, m = document.getElementById('wimap') || document.getElementById('world'), r = W.ryo;
     var bx = Math.max(200, Math.min(400, r.x)), by = Math.max(260, r.y - 150);
     /* 1 the banner unfurls (cloth snap) */
@@ -517,17 +529,17 @@
     WAVE = { n: items.length, on: 0 };
     items.forEach(function (it, i) { var b = it.b, c = document.createElement('canvas'); c.width = Math.round(b[2] * PXK); c.height = Math.round(b[3] * PXK); try { c.getContext('2d').drawImage(RED, b[0] * PXK, b[1] * PXK, b[2] * PXK, b[3] * PXK, 0, 0, c.width, c.height); } catch (e) {}
       c.className = 'wswv'; c.style.cssText += ';left:' + b[0] + 'px;top:' + b[1] + 'px;width:' + b[2] + 'px;height:' + b[3] + 'px'; m.insertBefore(c, CV ? CV.nextSibling : m.firstChild); W.ints.push({ el: c });
-      later(420 + i * 55, function () { c.classList.add('on'); WAVE.on++; if (i % 4 === 0) snd('tick', 0.22); }); });
-    var tEnd = 420 + items.length * 55;
+      later(420 + i * WSTEP, function () { c.classList.add('on'); WAVE.on++; if (i % 2 === 0) snd('tick', 0.22); }); });
+    var tEnd = 420 + items.length * WSTEP;
     /* the wash: one gradient disc spreading from the banner (a single CSS transform) */
-    later(380, function () { var w = document.createElement('div'); w.className = 'wswash'; var R = 1400; w.style.cssText += ';left:' + (bx - R) + 'px;top:' + (by - R) + 'px;width:' + 2 * R + 'px;height:' + 2 * R + 'px;background:radial-gradient(closest-side,rgba(' + A.color + ',.0),rgba(' + A.color + ',.75) 70%,rgba(' + A.color + ',0))'; m.appendChild(w); W.ints.push({ el: w }); void w.offsetWidth; w.classList.add('on'); evw('wash'); });
+    if (0) later(380, function () { var w = document.createElement('div'); w.className = 'wswash'; var R = 1400; w.style.cssText += ';left:' + (bx - R) + 'px;top:' + (by - R) + 'px;width:' + 2 * R + 'px;height:' + 2 * R + 'px;background:radial-gradient(closest-side,rgba(' + A.color + ',.0),rgba(' + A.color + ',.75) 70%,rgba(' + A.color + ',0))'; m.appendChild(w); W.ints.push({ el: w }); void w.offsetWidth; w.classList.add('on'); evw('wash'); });
     /* 3 shopkeepers peek out of their doorways */
     later(600, function () { STREET.peeks.forEach(function (p, i) { later(i * 260, function () { try { var id = has(p.id) ? p.id : p.alt, k = npc(id, p.x - p.d * 14, p.y, p.d > 0 ? 0 : Math.PI); k.el.classList.add('wspeek'); waddle(k, 0, p.d > 0 ? 0 : Math.PI); k.x = p.x; later(40, function () { place(k, 0); try { bubbleOn(k, '\u2026'); } catch (e) {} }); } catch (e2) {} }); }); });
     /* 4 the full taken street under it, then out */
-    later(tEnd + 150, function () { var red = paintStreet(T); red.className = 'wsrise'; red.style.cssText = 'position:absolute;left:0;top:0;width:' + RW + 'px;height:' + RH + 'px;pointer-events:none;z-index:1'; m.insertBefore(red, CV ? CV.nextSibling : m.firstChild); W.ints.push({ el: red }); void red.offsetWidth; red.classList.add('on'); snd('place', 0.5); evw('red');
+    later(tEnd + 150, function () { vignette(A.color); var red = paintStreet(T); red.className = 'wsrise'; red.style.cssText = 'position:absolute;left:0;top:0;width:' + RW + 'px;height:' + RH + 'px;pointer-events:none;z-index:1'; m.insertBefore(red, CV ? CV.nextSibling : m.firstChild); W.ints.push({ el: red }); void red.offsetWidth; red.classList.add('on'); snd('place', 0.5); evw('red');
       later(1000, function () { CV = red; CV._k = 'red:' + rt.id; exitOut(); }); }); }
   WS.wave = function () { return WAVE ? WAVE.on + '/' + WAVE.n : ''; };
-  (function () { if (root.FFF_STAMP) return; /* shared with the Masa streets (masa-streets 9a810f8): whichever module loads first defines it */
+  (function () { /* shared with the Masa streets (masa-streets 9a810f8): whichever module loads first defines show(); seal()/sealCanvas() are added if missing */
   /* ---------------- the takeover stamp (Erik t1451u): one shared, code-painted hanko treatment for every street ----------------
      FFF_STAMP.show({ name, ground, color: 'r,g,b', glyph }) -> element (caller fades it: style.opacity = 0, then removes it).
      A red square seal (worn edge, carved glyph, inner frame) punched in over an ink splash, the street name in clean bold type,
@@ -560,24 +572,44 @@
     for (i = 0; i < 160; i++) { x.globalAlpha = 0.25 + rnd() * 0.6; x.beginPath(); x.arc(cx - h + rnd() * 2 * h, cy - h + rnd() * 2 * h, 0.4 + rnd() * 1.3, 0, 6.283); x.fill(); }
     x.globalAlpha = 0.35; x.lineWidth = 5; x.beginPath(); x.moveTo(cx - h, cy + h * 0.55); x.bezierCurveTo(cx - 10, cy + h * 0.3, cx + 10, cy + h * 0.75, cx + h, cy + h * 0.4); x.stroke();
     x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
-  root.FFF_STAMP = { v: 1, show: function (o) { stampCss(); var w = document.getElementById('world'); if (!w) return null;
+  if (!root.FFF_STAMP) root.FFF_STAMP = { v: 1, show: function (o) { stampCss(); var w = document.getElementById('world'); if (!w) return null;
     var st = document.createElement('div'); st.id = 'wsStamp'; st.className = 'mss'; var cv = document.createElement('canvas'); sealPaint(cv, o.color || '214,36,58', o.glyph, (o.name || '').length * 131 + 7);
     var b = document.createElement('b'), u = document.createElement('u'), i = document.createElement('i'); b.textContent = o.name || ''; i.textContent = o.ground || '';
     st.appendChild(cv); st.appendChild(b); st.appendChild(u); st.appendChild(i); w.appendChild(st); void st.offsetWidth; st.classList.add('on'); return st; } };
+  var F = root.FFF_STAMP;
+  /* sealCanvas({color, glyph, seed}) -> a painted 150x150 seal canvas (the same art as show(), no motion) */
+  if (!F.sealCanvas) F.sealCanvas = function (o) { o = o || {}; var cv = document.createElement('canvas'); sealPaint(cv, o.color || '214,36,58', o.glyph, o.seed || 7); return cv; };
+  /* seal(parent, x, y, {color, glyph, size, seed, still}) -> a small seal punched onto a map / world layer at (x, y) (its centre), px in the parent's space.
+     Finite WAAPI only (scale-punch + splash ring), or no motion with still: true. */
+  if (!F.seal) F.seal = function (parent, x, y, o) { o = o || {}; if (!parent) return null; var z = o.size || 64, cv = F.sealCanvas(o), d = document.createElement('div');
+    d.className = 'fffseal'; d.style.cssText = 'position:absolute;left:' + (x - z / 2) + 'px;top:' + (y - z / 2) + 'px;width:' + z + 'px;height:' + z + 'px;pointer-events:none;z-index:' + (o.z || 6) + ';transform:rotate(-6deg)';
+    cv.style.cssText = 'width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))'; if (o.paper) { d.style.background = 'radial-gradient(closest-side,#f6eedd 62%,rgba(246,238,221,.85) 80%,rgba(246,238,221,0))'; d.style.borderRadius = '50%'; } d.appendChild(cv); parent.appendChild(d);
+    if (!o.still && d.animate) { d.animate([{ transform: 'scale(2.4) rotate(-14deg)', opacity: 0 }, { transform: 'scale(.92) rotate(-5deg)', opacity: 1, offset: 0.55 }, { transform: 'scale(1) rotate(-6deg)', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.3,.9,.3,1)' });
+      var r = document.createElement('div'); r.style.cssText = 'position:absolute;left:' + (x - z) + 'px;top:' + (y - z) + 'px;width:' + 2 * z + 'px;height:' + 2 * z + 'px;border-radius:50%;pointer-events:none;z-index:' + ((o.z || 6) - 1) + ';background:radial-gradient(closest-side,rgba(' + (o.color || '214,36,58') + ',.0) 45%,rgba(' + (o.color || '214,36,58') + ',.55) 62%,rgba(' + (o.color || '214,36,58') + ',0))';
+      parent.appendChild(r); var ra = r.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(.6)', opacity: 1, offset: 0.25 }, { transform: 'scale(1.15)', opacity: 0 }], { duration: 520, delay: 140, easing: 'ease-out', fill: 'both' }); ra.onfinish = function () { r.remove(); }; }
+    return d; };
   })();
   function exitOut() { var rt = route(), A = rt.attacker, s = ST(), v = wv(); letterbox(false);
     s.st = 'done'; s.t = Date.now(); sv(); try { rt.quest.take(); } catch (e) { evw('err:take:' + (e && e.message)); } evw('done:' + (s.seen ? 'seen' : 'unseen') + ':' + (s.rode ? 'rode' : 'clean'));
     var Rr = scr(W.ryo.x, W.ryo.y - 40);
     later(300, function () { edge(true); zoomAt(v, Rr, 'scale(.68)', 1000, 'cubic-bezier(.45,0,.7,0)'); dip(true, 1000);
-      later(1010, function () { var snap = snapView(); zoomAt(v, [0, 0], '', 0); v.style.filter = ''; partyScale(false);
+      later(1010, function () { var snap = snapView(); zoomAt(v, [0, 0], '', 0); v.style.filter = ''; partyScale(false); vigOff();
         W.cut = false; c2Go('town', [GATE.out[0], GATE.out[1], 0]); W.cut = true; try { camera(true); } catch (e) {}
         var G = scr(GATE.at[0], GATE.at[1]); v.style.transformOrigin = G[0].toFixed(0) + 'px ' + G[1].toFixed(0) + 'px'; v.style.transition = 'none'; v.style.transform = 'scale(1.35)'; void v.offsetWidth; evw('out:match');
         if (snap) { snap.style.transition = 'opacity 900ms ease-in-out'; void snap.offsetWidth; snap.style.opacity = '0'; }
         later(30, function () { v.style.transition = 'transform 1150ms cubic-bezier(.25,.1,.25,1)'; v.style.transform = 'none'; });
         later(950, function () { if (snap) snap.remove(); });
         later(1250, function () { v.style.transition = ''; v.style.transform = ''; v.style.transformOrigin = ''; edge(false); musDuck(null); alertSync();
-          var st = root.FFF_STAMP.show({ name: STREET.name, ground: A.ground, color: A.color, glyph: A.banner && A.banner.glyph }); snd('gong', 0.45); evw('stamp'); try { if (DEF && root.FFF_TURFMAP && FFF_TURFMAP.paint) FFF_TURFMAP.paint(DEF.id || KEY); } catch (eT) {} /* MS_HOOK: turf-map hook (Erik t1458u/t1459u): wire to waga-stealth's shared FFF_TURFMAP.paint(streetId) once it lands; street ids bridge/minato/quay/approach */
-          later(1700 + WS.cardHold, function () { st.style.opacity = '0'; later(320, function () { st.remove(); }); SEQ = 0; lockIn(false); W.dlg = false; evw('won'); }); }); }); }); }
+          var fin = function () { var st = root.FFF_STAMP.show({ name: STREET.name, ground: A.ground, color: A.color, glyph: A.banner && A.banner.glyph }); snd('gong', 0.45); evw('stamp');
+            later(1700 + WS.cardHold, function () { st.style.opacity = '0'; later(320, function () { st.remove(); }); SEQ = 0; lockIn(false); W.dlg = false; evw('won'); }); };
+          var TMm = root.FFF_TURFMAP, tid = rt.turf, td = TMm && tid && TMm.def(tid);
+          if (!td) { fin(); return; }
+          /* Erik t1468u: after the pull-up the Map screen opens by itself, the street brushes in red (wet ink, ~1 s), the seal lands, tap / auto-close
+             back to the overworld (where the turned townsfolk now stand, FFF_NT). The stamp card only shows when the Map paint did not play (queued / already shown / no turf def). Nothing red is drawn in the overworld (t1467u). */
+          evw('map:paint');
+          later(250, function () { TMm.paint(tid, { ms: 1000, done: function (r) {
+            if (r && r.map) { /* Erik 11:56 PM: the Map-screen brush + seal is the capture moment; no overworld stamp card after it */ evw('stamp:skip:map'); later(300, function () { SEQ = 0; lockIn(false); W.dlg = false; evw('won'); }); return; }
+            later(450, fin); } }); }); }); }); }); }
   /* ================= MASA'S ALERT (town map only) ================= */
   var ALB = null;
   function alertOn() { var rt = route(); try { return room() === 'town' && (rt.quest.active() || (WS.did() && rt.quest.campaign())); } catch (e) { return false; } }
@@ -642,11 +674,12 @@
       try { var c = story && story.ctx, b = UI0.ST && UI0.ST.b; if (c && c.wsOP && b && b.grp && !c._wsOpDone) { c._wsOpDone = 1; b.grp.forEach(function (g) { if (!g) return; var m = Math.round((g.max || g.hp) * CFG.opK); g.hp = Math.round(g.hp * CFG.opK); g.max = m; }); evw('op:hp:' + b.grp.map(function (g) { return g.hp; }).join('-')); try { if (UI0.render) UI0.render(); } catch (eR) {} } } catch (e) { evw('err:op:' + (e && e.message)); }
       return r; }; } } catch (eU) {}
     if (typeof ambSide === 'function') { var sd0 = ambSide; ambSide = function (q) { if (q && q.ws && inRoom()) return sideOf(q); return sd0.apply(this, arguments); }; }
-    if (typeof ambFx === 'function' && DEF) { var af0 = ambFx; ambFx = function (side, d) { return af0.call(this, side, W.wsNoKO ? Math.max(d, -1) : d); }; } /* MS_HOOK: Erik rule - sneaking up on a Masa-street man ALWAYS opens the Alley Cat fight, never a silent knockout */
+    if (typeof ambFx === 'function') { var af0 = ambFx; ambFx = function (side, d) { return af0.call(this, side, W.wsNoKO ? Math.max(d, -1) : d); }; } /* Erik rule: sneaking up on a stealth-street man ALWAYS opens the Alley Cat fight (he starts on the floor, Ryo gets the free first turn), never a silent knockout */
     if (typeof ambStrike === 'function') { var st0 = ambStrike; ambStrike = function (q, via, sd) {
       if (q && q.ws && inRoom()) { var side = via === 'sneak' ? 'back' : sideOf(q); if (sd === 'front') side = 'front';
-        if (side === 'front') { W.wsHeardQ = q; W.wsHeardT = performance.now(); W.hid = null; W.hidT = -9; evw('strike:front:' + q.key + ':' + via); W.wsNoKO = !!DEF; try { return st0.call(this, q, via, 'front'); } finally { W.wsNoKO = 0; } } /* MS_HOOK no-KO */
-        evw('strike:back:' + q.key + ':' + via); W.wsNoKO = !!DEF; try { return st0.call(this, q, via, 'back'); } finally { W.wsNoKO = 0; } } /* MS_HOOK no-KO */
+        LASTQ = q; if (side === 'front') { W.wsHeardQ = q; W.wsHeardT = performance.now(); W.hid = null; W.hidT = -9; evw('strike:front:' + q.key + ':' + via); W.wsNoKO = 1; try { return st0.call(this, q, via, 'front'); } finally { W.wsNoKO = 0; } } /* no-KO */
+        LASTQ = q; if (via !== 'sneak') PRE = [W.ryo.x, W.ryo.y]; if (via !== 'sneak' && typeof opnTD === 'function' && !W.opnTD) { evw('ac:path:opnTD:' + q.key + ':' + via); W.wsNoKO = 1; try { return opnTD(q); } finally { W.wsNoKO = 0; } } /* Erik t1460u: every stealth back strike is the REAL Alley Cat (opnTD: turnaround, plant-and-punch to the gut, sting + two zooms); opnTD re-enters here with via 'sneak' for the hit itself */
+        evw('strike:back:' + q.key + ':' + via); W.wsNoKO = 1; try { return st0.call(this, q, via, 'back'); } finally { W.wsNoKO = 0; } } /* no-KO */
       return st0.apply(this, arguments); }; }
     if (typeof noticedPack === 'function') { var np0 = noticedPack; noticedPack = function (primary, list) { var g = np0.apply(this, arguments);
       try { if (primary && primary.ws && inRoom()) { W.wavePend = null; g = pull(primary).filter(alive); if (g.indexOf(primary) < 0) g.unshift(primary); g = g.slice(0, 3); evw('pull:' + g.length + ':' + g.map(function (o) { return o.key; }).join(',')); } } catch (e) { evw('err:pull:' + (e && e.message)); } return g; }; }
@@ -659,7 +692,7 @@
     if (typeof c2Back === 'function') { var bk0 = c2Back; c2Back = function (win, st) { var r = bk0.apply(this, arguments);
       try { var c = st && st.ctx; if (c && (c.ws || c.dgm === RID)) { var more = !!(win && !st.escaped && c.wave && c.wave.n === 1 && W.waveQ);
           evw('back:' + (win && !st.escaped ? 'win' : st && st.escaped ? 'esc' : 'loss') + (more ? ':more' : '') + ':' + nDown());
-          if (!more) W.wsOP = 0; later(60, afterFight); } } catch (e) { evw('err:back:' + (e && e.message)); } return r; }; }
+          if (!more) W.wsOP = 0; GRACE = CFG.grace; later(60, afterFight); } } catch (e) { evw('err:back:' + (e && e.message)); } return r; }; }
     try { var EN = root.ENGINE; if (EN && typeof EN.dueJoin === 'function') { var dj0 = EN.dueJoin; EN.dueJoin = function (b) { var r = dj0.apply(this, arguments);
       try { var sto = root.FFF_UI && FFF_UI.ST && FFF_UI.ST.story, c = sto && sto.ctx; if (inRoom() && c && c.wsHeard && !c.wsCalled && b && !b.over && (b.s[0].turns | 0) >= 1 && b.grp.some(function (g) { return g && g.hp > 0; })) callOut(b, c); } catch (e) { evw('err:dj:' + (e && e.message)); }
       return r; }; } } catch (eE) {}
