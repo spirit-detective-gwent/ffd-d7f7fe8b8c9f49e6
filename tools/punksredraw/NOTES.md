@@ -1,6 +1,7 @@
 # tools/punksredraw: Nails' crew (Leopard Punks) redrawn (branch punks-redraw off nm-arc-int e4b0582). NOT published.
 
 ## DONE
+- Step 1: clip hook moved INTO the engine scope (block @@FFF_PUNKR_ENGINE after FFF_CBSETS_BATTLE_END; picks by ST.foe/ST.me since fig.ch is the art class "bully"). test_battle.py 16/16 at 4x, 0 console errors.
 - Variants found: c2_punkY1 (Murasaki), c2_punkY2 (Leopard), c2_punkY3 (Hachimaki), the FFF_YK looks every c2_punk / c2_punkg uses
   (map, fights, casino joinIns, booth/arcade). Sheets: walk/run 8x4, idle/hurt/kn 4x4, lie, map, fig, fig_hurt, fig_down + c2x_act_punkY* (4x5 street acts).
   Not touched: Flip, Nails (mb2_arcade), Suits, bsp_punk_* (that is the Ch1 'punk' boss strike pose, not Nails' crew).
@@ -11,11 +12,6 @@
 - sheets.py: review stills from baked sheets (old vs new, walk, act, clips).
 
 ## NEXT
-- BUG: the block wraps root.figAnim / root.clashAnim, but figAnim is not a global (engine IIFE, line ~7160-8099 area): test_battle.py died with
-  "figAnim is not defined" in world eval scope. So the pk_* clips are registered but never played; hooked flags likely [false,false].
-  Fix: hook inside the engine scope (like the cbsets hook at ~line 7425, or through root.CUTIN.boardClip/sheet with root._CBWHO set by the cbsets
-  figAnim wrapper + a card-type hint), then rerun test_battle.py.
-- Stills to /workspace/punks-redraw/shots/ (in-game: battle idle vs Ryo, scale next to new Flip, booth/arcade overworld) - not taken yet.
-  Draft stills from sheets: /workspace/punks-redraw/scratch/r2_*.png, z1.png.
-- Art polish: Y1 black regent reads a bit like a cap; smoke hand doesn't quite reach the mouth.
-- Full suites (template /workspace/flip-redraw/test3/run.sh, SITE=this tree, depot_tree.py), 4x + 1x reruns, tools/yk/test_no_old_art.py.
+- Step 2: art fixes (Murasaki pompadour reads as cap; smoking hand to mouth), rebake.
+- Step 3: in-game stills to /workspace/punks-redraw/shots/ (old vs new, walk sheet, battle stand vs Ryo, scale next to new Flip, booth/arcade on map).
+- Step 4: test_no_old_art.py, then full suites (template /workspace/flip-redraw/test3/run.sh, SITE=this tree, depot_tree.py), 4x + 1x reruns, 0 console errors.

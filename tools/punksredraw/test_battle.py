@@ -24,8 +24,8 @@ async def main():
     os.makedirs(OUT, exist_ok=True)
     async with h.Game(out=OUT) as g:
         await g.boot(); await g.go('arcade', 640, 720, 0); await g.wait(1500); await g.skipall(); await g.hush()
-        pre = json.loads(await g.ev("JSON.stringify({ready:!!root.FFF_PUNKR, hooked:root.FFF_PUNKR&&FFF_PUNKR.hooked, clips:Object.keys(CLIPS).filter(function(k){return /^pk_Y/.test(k)}).length})"))
-        chk('FFF_PUNKR registered, figAnim + clashAnim hooked, 12 clips', pre['ready'] and pre['hooked'] == [True, True] and pre['clips'] == 12, pre)
+        pre = json.loads(await g.ev("JSON.stringify({ready:!!root.FFF_PUNKR, hooked:root.FFF_PUNKR&&FFF_PUNKR.hooked(), clips:Object.keys(CLIPS).filter(function(k){return /^pk_Y/.test(k)}).length})"))
+        chk('FFF_PUNKR registered, figAnim + clashAnim hooked, 12 clips', pre['ready'] and pre['hooked'] == ['figAnim', 'clashAnim'] and pre['clips'] == 12, pre)
         shared = json.loads(await g.ev("JSON.stringify([FFF_PUNKR.pick('mb2_arcade',{id:'c_snap',t:'atk'}),FFF_PUNKR.pick('mb2_game',{id:'c_snap',t:'atk'}),FFF_PUNKR.pick('c2_hustler',{id:'c_slouch',t:'guard'}),ENGINE.cards().c_snap.clip||null,ENGINE.cards().c_blade.clip||null])"))
         chk('shared cards untouched for Nails / Jin / Hustlers', shared == [None] * 5, shared)
         seen = {}
@@ -47,11 +47,14 @@ async def main():
             for m in ['blade', 'snap', 'punch', 'slouch']: await g.ev("CUTIN.sheet('pk_%s_%s'); 1" % (L, m))
             await g.wait(700)
             chk(L + ': clip sheets load', await g.ev("['blade','snap','punch','slouch'].every(function(m){return CUTIN.ok(CUTIN.sheet('pk_%s_'+m))})" % L))
-            live = json.loads(await g.ev("""JSON.stringify((function(){ var fe=FFF_UI.ST.figE, c=Object.assign({},ENGINE.cards().c_snap); fe.anim=null; figAnim(fe, c, null, 0.05, true);
-              var id=fe.anim&&fe.anim.id, a1=!!fe.anim; var c2=Object.assign({},ENGINE.cards().c_blade); var r=clashAnim(1, c2, null, {}); var id2=fe.anim&&fe.anim.id;
-              return {figAnim:id, clash:id2, restored:!('clip' in c)&&!('clip' in c2)}; })())"""))
-            await g.wait(400)
-            chk(L + ': the real figAnim / clashAnim play the look\'s clips', live['figAnim'] == 'pk_%s_snap' % L and live['clash'] == 'pk_%s_blade' % L and live['restored'], live)
+            await g.ev("(function(){ var fe=FFF_UI.ST.figE; fe.anim=null; window.__c1=Object.assign({},ENGINE.cards().c_snap); _PUNKR_FN.figAnim(fe, window.__c1, null, 0.05, true); window.__r1=('clip' in window.__c1)?String(window.__c1.clip):'absent'; return 1 })()")
+            await g.wait(120)
+            id1 = await g.ev("(function(){ var a=FFF_UI.ST.figE.anim; return a&&a.id })()")
+            await g.ev("(function(){ var fe=FFF_UI.ST.figE; fe.anim=null; window.__c2=Object.assign({},ENGINE.cards().c_blade); try { _PUNKR_FN.clashAnim(1, window.__c2, null, {}); } catch (e) { window.__err=String(e) } return 1 })()")
+            await g.wait(250)
+            id2 = await g.ev("(function(){ var a=FFF_UI.ST.figE.anim; return a&&a.id })()")
+            live = json.loads(await g.ev("JSON.stringify({figAnim:%s, clash:%s, r1:window.__r1, c1:'clip' in window.__c1, c2:'clip' in window.__c2, err:window.__err||null})" % (json.dumps(id1), json.dumps(id2))))
+            chk(L + ": the real figAnim / clashAnim play the look's clips", live['figAnim'] == 'pk_%s_snap' % L and live['clash'] == 'pk_%s_blade' % L and not live['c1'] and not live['c2'], live)
             await g.wait(1500); await g.ev("(function(){FFF_UI.ST.figE.anim=null;return 1})()"); await g.wait(400)
             await g.shot(L + '_idle', hush=False)
             await g.pg.evaluate("(a)=>window.__ev('(' + a[0] + ')(\"pk_%s_blade\", 0.33)')" % L, [FREEZE]); await g.wait(400); await g.shot(L + '_blade', hush=False)

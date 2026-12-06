@@ -2,7 +2,7 @@
  * Overworld + battle stand: the three Yankii looks (Y1 Murasaki, Y2 Leopard, Y3 Hachimaki) keep their file names
  * (world/c2_punkY*_{walk,run,idle,hurt,kn,lie,map,fig,fig_hurt,fig_down}.webp, world/c2x_act_punkY*.webp), repainted in the same layouts,
  * so FFF_YK below wires them exactly as before (no key changes, C2K stays 1.15).
- * This block only adds the battle moves: board clips painted at the figure's scale (pk_Yn_blade / snap / punch / slouch) played when a Punk
+ * This block only adds the battle moves: board clips painted at the figure's scale (pk_Yn_blade / snap / punch / slouch) played (the figAnim/clashAnim hook lives in the engine scope: @@FFF_PUNKR_ENGINE block after FFF_CBSETS_BATTLE_END) when a Punk
  * (c2_punk / c2_punkg) plays Switchblade Rush, Chain Snap, any other attack, or a guard. The Punk cards are shared with Nails, Jin and the
  * Hustlers, so the clip is chosen by who plays the card (figAnim / clashAnim), never written into the card data. */
 (function () {
@@ -18,13 +18,8 @@
     function pick(ch, card) { if (!card || card.clip || (ch !== 'c2_punk' && ch !== 'c2_punkg')) return null;
       var m = card.id === 'c_blade' ? 'blade' : card.id === 'c_snap' ? 'snap' : card.t === 'atk' ? 'punch' : card.t === 'guard' ? 'slouch' : null;
       return m ? 'pk_' + look() + '_' + m : null; }
-    function wrap(name, chOf) { var f0 = root[name]; if (typeof f0 !== 'function') return false;
-      root[name] = function (a, card) { var id = pick(chOf(a), card); if (!id) return f0.apply(this, arguments); card.clip = id;
-        try { return f0.apply(this, arguments); } finally { if (card.clip === id) delete card.clip; } }; return true; }
-    var okA = wrap('figAnim', function (fig) { return fig && fig.ch; });
-    var okC = wrap('clashAnim', function (si) { try { var f = typeof figOf === 'function' ? figOf(si) : null; return f && f.ch; } catch (e) { return null; } });
-    root.FFF_PUNKR = { v: 1, looks: LOOKS, clips: Object.keys(SPEC), look: look, pick: pick, hooked: [okA, okC] };
-    ev('world:punkr:ready:' + (okA ? 'a' : '-') + (okC ? 'c' : '-'));
+    root.FFF_PUNKR = { v: 1, looks: LOOKS, clips: Object.keys(SPEC), look: look, pick: pick, hooked: function () { return root._PUNKR_HOOKED || []; } };
+    ev('world:punkr:ready');
   } catch (ePR) { try { ev('world:punkr:err:' + (ePR && ePR.message)); } catch (e2) {} }
 })();
 /* @@FFF_PUNKR_END */

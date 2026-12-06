@@ -7,7 +7,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 P = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', '..', 'index.html')
 B0, B1 = '/* @@FFF_PUNKR_BEGIN', '/* @@FFF_PUNKR_END */'
 ANCHOR = '/* v6.5.60 FFF_YK (Nails questline)'
+E0, E1, EANCHOR = '/* @@FFF_PUNKR_ENGINE_BEGIN', '/* @@FFF_PUNKR_ENGINE_END */', '/* FFF_CBSETS_BATTLE_END */'
+def apply_engine(s):
+    if E0 in s:
+        i = s.index(E0); j = s.index(E1, i) + len(E1)
+        s = s[:i] + s[j + 1 if s[j:j + 1] == '\n' else j:]
+    k = s.index(EANCHOR) + len(EANCHOR)
+    return s[:k] + '\n' + open(os.path.join(HERE, 'engine.js'), encoding='utf8').read().rstrip('\n') + s[k:]
 def apply(s):
+    s = apply_engine(s)
     if B0 in s:
         i = s.index(B0); j = s.index(B1, i) + len(B1)
         s = s[:i] + s[j + 1 if s[j:j + 1] == '\n' else j:]
