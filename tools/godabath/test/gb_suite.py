@@ -11,6 +11,12 @@ spec = importlib.util.spec_from_file_location('gsx', os.path.join(os.path.dirnam
 src = open(spec.origin).read().split('async def main():')[0]
 G = {}; exec(compile(src, 'gs_suite_head', 'exec'), G)
 STATE, GSEV, put, settle, wait_ev, win, inb = G['STATE'], G['GSEV'], G['put'], G['settle'], G['wait_ev'], G['win'], G['inb']
+# test-only: the shared tapper matches a button reading 'Map'; during Gōda's intro the 'map is beside Menu' hint is up and the tap opened the map/menu.
+# A player tapping Next never touches it, so only this suite's copy of the tapper drops 'Map'.
+try:
+    _gk = wslib.GK
+    if '|Map|' in _gk.TAPS: _gk.TAPS = _gk.TAPS.replace('|Map|', '|')
+except Exception as _e: print('TAPS patch skipped', _e)
 GBEV = "(function(){if(window.__gbev)return 1;window.__gbev=1;var e0=FFF_UI.ev;FFF_UI.ev=function(k){try{if(/^world:(gb|hpc|nq):/.test(String(k)))(window.__evs=window.__evs||[]).push(String(k))}catch(e){}return e0.apply(this,arguments)};return 1})()"
 OUTD = os.environ.get('OUT', '/workspace/goda-arc/shots/bath2')
 os.makedirs(OUTD, exist_ok=True)
@@ -242,17 +248,22 @@ async def c_held(pg):
         if await J(pg, "FFF_GB.shutN()") > 0: break
         await pg.wait_for_timeout(200)
     ok('town:shutter_saito', await J(pg, "FFF_GB.shutN()") == 1)
-    await put(pg, 1700, 2460); await pg.wait_for_timeout(500); await shot(pg, 'town_shutter')
+    for i in range(4):
+        if await inb(pg, 300): await win(pg); await settle(pg, 9000); await J(pg, HUSH)
+    await put(pg, 1700, 2460); await pg.wait_for_timeout(500)
+    if await inb(pg, 300): await win(pg); await settle(pg, 9000); await put(pg, 1700, 2460); await pg.wait_for_timeout(500)
+    await shot(pg, 'town_shutter')
 
 LINES = "(window.__lines||[]).join('\\n')"
 async def boss_run(pg, tag, gb, extra=''):
     await to_bath(pg, k='sento', extra=EMPTY + extra + "e.gb=%s;" % json.dumps(gb))
     await J(pg, "c2S().e.gb=%s;window.__lines=[];FFF_GB.lastBoss=null;1" % json.dumps(gb))
     ok('%s:tier' % tag, True, await J(pg, "FFF_GB.tier()"))
+    await J(pg, "(function(){if(window.__tapl)return 1;window.__tapl=1;window.__taps=[];['pointerdown','click'].forEach(function(t){document.addEventListener(t,function(e){var x=e.target;window.__taps.push(t+':'+(x.id||'')+'.'+String(x.className||'').slice(0,30)+':'+String(x.textContent||'').trim().slice(0,20)+'@'+Math.round(e.clientX)+','+Math.round(e.clientY)+' pause='+!!document.querySelector('#wpause.on'))},true)});return 1})()")
     await J(pg, "(function(){if(W.c2n&&W.c2n.boss)c2LmBoss('sento');else c2LmFight('sento');return 1})()"); await pg.wait_for_timeout(600)
     for i in range(120):
         if await J(pg, "!!FFF_GB.lastBoss"): break
-        if await J(pg, "(function(){var p=document.querySelector('#wpause.on');if(!p)return 0;var c=Array.prototype.slice.call(p.querySelectorAll('button')).filter(function(b){return /Close/.test(b.textContent)})[0];if(c)c.click();return 1})()"): L('MENU_CLOSED', i)
+        if await J(pg, "(function(){var p=document.querySelector('#wpause.on');if(!p)return 0;var c=Array.prototype.slice.call(p.querySelectorAll('button')).filter(function(b){return /Close/.test(b.textContent)})[0];if(c)c.click();return 1})()"): L('MENU_CLOSED', i, await J(pg, "(window.__taps||[]).slice(-6)"))
         await drain(pg, 2); await pg.wait_for_timeout(200)
     if not await J(pg, "!!FFF_GB.lastBoss"): L('BOSSDBG', await J(pg, "JSON.stringify({ev:(window.__evs||[]).slice(-14),c2busy:!!W.c2busy,busy:!!W.busy,dlg:!!W.dlg,dg:!!W.dgFight,boss:!!(W.c2n&&W.c2n.boss),f:Object.keys(c2S().f).filter(function(k){return /sento/.test(k)})})"))
     return await J(pg, "FFF_GB.lastBoss")
@@ -260,39 +271,54 @@ async def c_boss(pg):
     B = await boss_run(pg, 'n', {'heat': 0, 'tab': {}, 'n': 0, 'sirens': 0})
     Ls = await J(pg, LINES)
     ok('boss:intro_signed', 'I signed it myself' in Ls and 'honest way' not in Ls, Ls[-500:])
-    ok('boss:normal_2_total', B and B['tier'] == 'normal' and B['n'] == 1 and B['jn'] == 1 and B['jr'] == 3, B)
+    ok('boss:normal_2_total', B and B['tier'] == 'normal' and B['n'] == 1 and B['jn'] == 1 and B['jr'] == 3 and B.get('dk') == 0, B)
     await shot(pg, 'goda_fight_normal')
     await win(pg); await settle(pg, 12000)
-    for i in range(30): await drain(pg, 3); await pg.wait_for_timeout(150)
+    fl = 0
+    for i in range(60):
+        await drain(pg, 1); await pg.wait_for_timeout(150)
+        if not fl and 'ours' in (await J(pg, "(window.__lines||[]).slice(-1)[0]||''")): fl = 1; await pg.wait_for_timeout(500); await shot(pg, 'goda_takeover_flip')
+        if await J(pg, "(window.__evs||[]).indexOf('world:gb:takeover:done')>=0"): break
     Ls = await J(pg, LINES)
     ok('boss:outro_no_redemption', 'Thirty years' in Ls and 'honest way' not in Ls, Ls[-500:])
+    await J(pg, "c2LmSeal('sento')")
+    t = False
+    for i in range(80):
+        if await J(pg, "(window.__evs||[]).indexOf('world:gb:takeover:done')>=0"): t = True; break
+        if not t and 'tk_shot' not in locals() and 'ours' in (await J(pg, "(window.__lines||[]).slice(-1)[0]||''")): tk_shot = 1; await shot(pg, 'goda_takeover_flip')
+        await drain(pg, 2); await pg.wait_for_timeout(200)
+    Ls = await J(pg, LINES)
+    ok('takeover:kaneda_took_coat', t and 'Took his coat' in Ls, Ls[-600:])
+    AL = await J(pg, "(window.__lines||[]).join('\\n')")
+    ok('pick:after_medallion_regulars', await J(pg, "(window.__evs||[]).some(function(x){return /gb:pick:/.test(x)})") and not await J(pg, "!!c2S().e.godaFate"), await J(pg, "(window.__evs||[]).filter(function(x){return /pick|out:nofate/.test(x)})"))
+    ok('boss:no_old_fate_rows', 'pickup slip' not in AL and 'Break it' not in AL and 'take a hand' not in AL)
+    ok('takeover:medallion_word', 'seal' not in Ls.lower().replace('sealed', '') and 'fox fire' not in Ls.lower())
+    await shot(pg, 'goda_takeover')
+async def c_medal(pg):
+    await to_bath(pg, k='sento', extra=EMPTY + "e.gb={heat:0,tab:{},n:0,sirens:0};")
+    await J(pg, HUSH); await pg.wait_for_timeout(800)
     # the medallion on the boiler door
     md = await J(pg, "(function(){var se=W.c2n&&W.c2n.seal;return se?{med:!!se.gbMed,cv:!!se.querySelector('canvas.gbmedc'),broke:se.classList.contains('broke'),x:parseInt(se.style.left),y:parseInt(se.style.top)}:null})()")
     ok('medal:teal_coal_disc', md and md['med'] and md['cv'], md)
     px = await J(pg, "(function(){var c=document.querySelector('canvas.gbmedc');if(!c)return null;var g=c.getContext('2d'),m=g.getImageData(44,51,1,1).data,e=g.getImageData(44,44-30,1,1).data;return {mid:[m[0],m[1],m[2]],edge:[e[0],e[1],e[2],e[3]]}})()")
     ok('medal:black_warm_centre_teal_edge', px and px['mid'][0] > px['mid'][2] and max(px['mid']) < 120 and px['edge'][2] >= px['edge'][0], px)
-    if md: await put(pg, md['x'], md['y'] + 70); await pg.wait_for_timeout(500)
+    if md: await put(pg, md['x'] + 120, md['y'] + 330); await pg.wait_for_timeout(700)
+    r = await J(pg, "(function(){var c=document.querySelector('canvas.gbmedc');if(!c)return null;var b=c.getBoundingClientRect();return [b.x,b.y,b.width,b.height]})()")
+    if r: await pg.screenshot(path=os.path.join(OUTD, 'goda_medallion_closeup.png'), clip={'x': max(0, r[0] - 70), 'y': max(0, r[1] - 70), 'width': r[2] + 140, 'height': r[3] + 140}, scale='device')
     await J(pg, "(function(){var se=W.c2n&&W.c2n.seal;if(se)se.scrollIntoView&&0;return 1})()"); await shot(pg, 'goda_medallion_door')
-    await J(pg, "window.__lines=[];c2LmSeal('sento')")
-    t = False
-    for i in range(80):
-        if await J(pg, "(window.__evs||[]).indexOf('world:gb:takeover:done')>=0"): t = True; break
-        await drain(pg, 2); await pg.wait_for_timeout(200)
-    Ls = await J(pg, LINES)
-    ok('takeover:kaneda_took_coat', t and 'Took his coat' in Ls, Ls[-600:])
-    ok('takeover:medallion_word', 'seal' not in Ls.lower().replace('sealed', '') and 'fox fire' not in Ls.lower())
-    await shot(pg, 'goda_takeover')
 async def c_boss2(pg):
     B = await boss_run(pg, 'a', {'heat': 0, 'tab': {}, 'n': 0, 'sirens': 1})
     Ls = await J(pg, LINES)
     ok('boss:alerted_3_total', B and B['tier'] == 'alerted' and B['n'] == 2 and B['jn'] == 1 and B['jr'] == 2, B)
+    ok('boss:alerted_deck_+3', B and B.get('dk') == 3 and not B.get('fo'), B)
     ok('boss:alerted_whistle_line', 'pulled my whistle' in Ls)
-    await shot(pg, 'goda_fight_alerted')
+    await pg.wait_for_timeout(3500); await shot(pg, 'goda_fight_alerted')
 async def c_boss3(pg):
     B = await boss_run(pg, 'l', {'heat': 0, 'tab': {'ueda': 'lost', 'saito': 'lost'}, 'n': 0, 'sirens': 2})
     Ls = await J(pg, LINES)
     base = await J(pg, "(function(){try{return (window.FFF_UI&&FFF_UI.ST&&FFF_UI.ST.b&&FFF_UI.ST.b.grp[0].max)}catch(e){return null}})()")
     ok('boss:lockdown_3_total', B and B['tier'] == 'lockdown' and B['n'] == 1 and B['jn'] == 2 and B['jr'] == 2 and B['jh'] == 18, B)
+    ok('boss:lockdown_deck_+3_free_open', B and B.get('dk') == 3 and B.get('fo') == 1 and await J(pg, "!!(FFF_UI.ST&&FFF_UI.ST.b&&(FFF_UI.ST.b.foeOpen||FFF_UI.ST.b.foeOpenSpent))"), B)
     ok('boss:hp_plus_10_for_2_lost', B and '+10' in ' '.join(await J(pg, "(window.__evs||[]).filter(function(x){return /boss:hp/.test(x)})")), (B, base))
     ok('boss:lost_line_ueda', 'Ueda\u2019s shop is mine now' in Ls or "Ueda's shop is mine now" in Ls)
     await shot(pg, 'goda_fight_lockdown')
@@ -300,6 +326,7 @@ async def c_debrief(pg):
     await to_bath(pg, k='sento', extra="e.seal_depot=1;e.seal_sento=1;e.tk=e.tk||{};e.tk.b0=1;e.tk.d1=1;delete e.tk.d2;S.q.cq2_n_look=9;")
     await J(pg, "c2S().q.cq2_n_look=9;window.__lines=[];FFF_GB.d2Wire();c2Go('arcade',[900,1300,0])"); await pg.wait_for_timeout(1500); await settle(pg, 9000); await J(pg, HUSH)
     ok('d2:due_index_2', await J(pg, "FFF_TKQ.briefDue()") == 2, await J(pg, "FFF_TKQ.briefDue()"))
+    await J(pg, "(function(){var b=W.c2n&&W.c2n.boss;if(b){W.path=[];W.ryo.x=b.x+40;W.ryo.y=b.y+120;place(W.ryo,0);try{camera(true)}catch(e){}}return 1})()"); await pg.wait_for_timeout(500)
     await J(pg, "c2LmBoss('arcade')")
     d = False
     for i in range(80):
@@ -310,9 +337,9 @@ async def c_debrief(pg):
     ok('d2:medallion_into_box_slot2', d and await J(pg, "!!(c2S().e.nsShrine&&c2S().e.nsShrine.sento)") and 'Two slots full' in Ls, Ls[-700:])
     ok('d2:next_jin_game_center', 'Jin' in Ls, await J(pg, "(window.__evs||[]).filter(function(x){return /shrine|debrief/.test(x)})"))
     for i in range(30):
-        if 'Same purple as the medallions' in await J(pg, LINES): break
+        if 'went purple, same as Masa' in await J(pg, LINES): break
         await J(pg, "c2Go('town',[2560,3300,0])") if i == 2 else None; await drain(pg, 2); await pg.wait_for_timeout(250)
-    ok('d2:aoi_aside_purple', 'Same purple as the medallions' in await J(pg, LINES))
+    ok('d2:aoi_aside_purple', 'went purple, same as Masa' in await J(pg, LINES))
 async def main():
     cases = os.environ.get('CASES', 'rooms,steam,heat,tab,pincer,spots,lore,held,walk').split(',')
     async with async_playwright() as p:

@@ -282,13 +282,18 @@
   var fg0 = fight; fight = function (grp, boss, ctx) { try { if (ctx && ctx.c2lm === 'sento' && nailsRun() && !ctx.gbBoss) { var t = tier(); ctx.gbBoss = t; grp = (grp || []).slice(0, 1);
         if (t === 'normal') ctx.joinIn = { id: 'c2_hustler', round: 3, n: 1, nm: 'Boiler Hustler', line: 'The Hustler at the boiler steps in on round 3.' };
         else if (t === 'alerted') { grp.push('c2_hustler'); ctx.joinIn = { id: 'c2_hustler', round: 2, n: 1, nm: 'Hustler', line: 'You pulled his whistle. One more comes down the chute.' }; }
-        else { ctx.joinIn = { id: 'c2_hustler', round: 2, n: 2, nm: 'Veteran', line: 'Lockdown. Two of Kaneda\u2019s veterans step out of the steam.' }; ctx.gbJoinHp = 18; }
+        else { ctx.joinIn = { id: 'c2_hustler', round: 2, n: 2, nm: 'Veteran', line: 'Lockdown. Two of Kaneda\u2019s veterans step out of the steam.' }; ctx.gbJoinHp = 18; ctx.foeOpen = 1; }
         evb('boss:' + t + ':' + grp.length + '+' + ctx.joinIn.n); var H = root.FFF_HA, k0 = H && H._keepPosts; if (H) H._keepPosts = 1; try { return fg0.call(this, grp, boss, ctx); } finally { if (H) H._keepPosts = k0; } } } catch (e) { evb('err:boss:' + (e && e.message)); }
     return fg0.apply(this, arguments); };
   if (U0 && typeof U0.startMatch === 'function') { var sm1 = U0.startMatch; U0.startMatch = function (me, story) { var r = sm1.apply(this, arguments);
       try { var c = story && story.ctx, b = U0.ST && U0.ST.b; if (c && c.gbBoss && b && b.grp && b.grp[0]) { var g = b.grp[0], add = 5 * GB.lostN(); if (add) { g.max += add; g.hp += add; }
-          GB.lastBoss = { tier: c.gbBoss, hp: g.max, n: b.grp.length, jn: b.joinIn ? (b.joinIn.n || 1) : 0, jr: b.joinIn ? b.joinIn.round : 0, jh: b.joinIn ? b.joinIn.hp : 0 }; evb('boss:hp:' + g.max + ':+' + add); try { U0.render(false); } catch (e1) {} } } catch (e) { evb('err:bosshp:' + (e && e.message)); }
+          var dk = (c.gbBoss !== 'normal') ? deckAdd(g) : 0; GB.lastBoss = { dk: dk, fo: c.foeOpen ? 1 : 0, tier: c.gbBoss, hp: g.max, n: b.grp.length, jn: b.joinIn ? (b.joinIn.n || 1) : 0, jr: b.joinIn ? b.joinIn.round : 0, jh: b.joinIn ? b.joinIn.hp : 0 }; evb('boss:hp:' + g.max + ':+' + add); try { U0.render(false); } catch (e1) {} } } catch (e) { evb('err:bosshp:' + (e && e.message)); }
       return r; }; }
+  function deckAdd(g) { var all = (g.deck || []).concat(g.hand || []), bk = all.filter(function (c) { return c && c.id === 's_bucket'; })[0], sm = all.filter(function (c) { return c && c.id === 's_steam'; })[0], n = 0;
+    var cp = function (c, o) { var d = Object.assign({}, c, o || {}); d.u = (root.__g38U = (root.__g38U || 9000000) + 1); return d; };
+    if (!g.deck) g.deck = []; var put = function (d) { g.deck.splice(Math.floor(Math.random() * (g.deck.length + 1)), 0, d); n++; };
+    if (bk) { put(cp(bk)); put(cp(bk)); } if (sm) put(cp(sm, { n: 'Stoke the Boiler', v: 7, fl: 'He opens the firebox. The steam thickens around him.' }));
+    evb('boss:deck:+' + n); return n; }
   /* his lines: evil by choice, no excuse accepted, no friendly ending (Erik: all main bosses are simply bad) */
   function godaIn() { var t = tier(), lost = REG.filter(function (R) { return GB.lost(R.k); })[0];
     var L = [['mb2_sento', '{slow}Coal chute.{/slow}{p} Nobody\u2019s come down that since my father.'], ['mb2_sento', 'You read my mail. Then you know I signed it myself.']];
@@ -300,6 +305,24 @@
       ['', '<p class="dim">The last hit knocks the spirit out of him. Smoke lifts off his shoulders and thins to nothing. He doesn\u2019t get up.</p>'],
       ['ryo', 'The medallion. On the boiler door.'], ['aoi', 'Pry it off before he wakes.']]; }
   GB.godaIn = godaIn; GB.godaOut = godaOut;
+  if (typeof c2BossOut === 'function') { var bo2 = c2BossOut; c2BossOut = function (k) { if (k === 'sento' && nailsRun()) { try { var e = E(); e.ckNamed = 1; e.nq = e.nq && typeof e.nq === 'object' ? e.nq : {}; e.nq.named = 1; sv(); } catch (x) {} evb('boss:out:nofate'); return godaOut(); } return bo2.apply(this, arguments); }; }
+  /* the bond pick (M1 slot c2_goda), after the medallion: what to tell the regulars. No fate choice for Gōda. */
+  var GQ = { q: '<b>Aoi asks</b><p>The regulars are waiting on their buckets outside. Their shops aren\u2019t theirs anymore. What do we tell them?</p>',
+    o: { fierce: ['The bath is Flip\u2019s now. Touch their tab, answer to us', 'Fierce'], strategic: ['Get them out of the alley before the Punks move in', 'Strategic'], balanced: ['Sit them down in the warm', 'Compassionate'] } };
+  var GT = { fierce: [['ryo', 'Tell them the bath is Flip\u2019s now, and anyone touching their tab answers to us.'], ['aoi', 'Loud enough that the Hustlers hear it too.']],
+    strategic: [['ryo', 'Get them out of the alley before the Punks move in, so nobody counts them tonight.'], ['aoi', 'Back way. Through the laundry.']],
+    balanced: [['ryo', 'Sit them down in the warm. They\u2019ve waited long enough.'], ['aoi', 'I\u2019ll get the buckets.']] };
+  function pick(done) { var e = E(); try { if (typeof BOND_Q === 'object') BOND_Q.c2_goda = GQ; if (typeof BOND_TXT === 'object' && BOND_TXT.c2_goda) BOND_TXT.c2_goda._gb = 1; } catch (x) {}
+    if (typeof bondAsk !== 'function') { done(); return; }
+    bondAsk('c2_goda', function (rows) { var out = [], i; rows = rows || []; for (i = 0; i < rows.length; i++) { if (rows[i] && rows[i][0] === '@fn') break; }  /* the old c2_goda reactions talk to Gōda; on this run only the new lines play */
+      var ans = 'balanced'; try { ans = ((STORY.bond(SAVE) || {}).picks || {}).c2_goda || 'balanced'; } catch (x) {}
+      delete e.godaFate; delete e.godaSoak; delete e.ckTip; sv(); evb('pick:' + ans); talk(out.concat(GT[ans] || GT.balanced), done); }); }
+  GB.pick = pick;
+  /* the boss-intro Skip (.iskip) sits over the Menu button (both top right). Tapping Skip twice, or a tap right as the intro ends, fell through to Menu
+   * and opened it on top of the next line. Swallow Menu taps for 600ms after any Skip tap or while a Skip is still showing. */
+  (function () { var tSk = 0; var on = function (e) { try { var t = e.target; if (t && t.closest && t.closest('.iskip')) { tSk = Date.now(); return; }
+        if (t && t.closest && t.closest('#wMenu') && (Date.now() - tSk < 600 || document.querySelector('.iskip:not([hidden])') && document.querySelector('.iskip').offsetParent)) { e.stopPropagation(); e.preventDefault(); evb('menu:swallowed'); } } catch (x) {} };
+    ['pointerdown', 'pointerup', 'click', 'touchend'].forEach(function (k) { document.addEventListener(k, on, true); }); })();
   (function () { if (typeof C2SC !== 'object') return; ['lm_sento', 'lm_sento_out'].forEach(function (key) { var d = Object.getOwnPropertyDescriptor(C2SC, key), g0 = d && d.get, v0 = d && !d.get ? d.value : null;
       try { Object.defineProperty(C2SC, key, { configurable: true, get: function () { if (nailsRun()) return key === 'lm_sento' ? godaIn() : godaOut(); return g0 ? g0.call(C2SC) : v0; }, set: function (v) { if (d && d.set) d.set.call(C2SC, v); else v0 = v; } }); } catch (e) { evb('err:lines:' + key); } }); })();
   /* the medallion on the boiler door: Gouki's disc (night-shift NS.paintMedal, d11b91d): coin-sized black body warm like a coal, thin carved rings,
@@ -327,7 +350,7 @@
       ['', '<p class="dim">Upstairs the lanterns flicker from amber to white. Feet in the genkan: Flip\u2019s Punks, answering the red rag on the drying line.</p>'],
       ['n13flip', 'Bath\u2019s ours. Hustlers stay where they stand. Faces to the wall.'], ['aoi', 'Kaneda?'],
       ['n13flip', 'Gone. Took his coat off the hook upstairs and walked out the front. Didn\u2019t say a word.'], ['ryo', 'He\u2019ll turn up at another door.'],
-      ['aoi', 'G\u014dda?'], ['', '<p class="dim">The boiler-room floor is empty where he lay. Only the smoke is still there.</p>'], ['ryo', 'Gone too. Nails gets the medallion. We get the walk back.']], function () { evb('takeover:done'); }); }
+      ['aoi', 'G\u014dda?'], ['', '<p class="dim">The boiler-room floor is empty where he lay. Only the smoke is still there.</p>'], ['ryo', 'Gone too. Nails gets the medallion.']], function () { pick(function () { evb('takeover:done'); }); }); }
 
 
   /* ================= slice 4: debrief 2 with Nails (built against night-shift ns.js d11b91d; wired at merge on nm-arc-int) =================
@@ -341,7 +364,7 @@
   var D2R = { fierce: [['ryo', 'Next one comes faster.'], ['mb2_arcade', 'Good. Don\u2019t get loud about it.']],
     strategic: [['ryo', 'G\u014dda had a man in a hat writing him letters. Somebody else is counting too.'], ['mb2_arcade', 'Let them count. I hold the box.']],
     balanced: [['ryo', 'The old folks from the bath got home. Keep the Punks off their shops.'], ['mb2_arcade', 'Open shops pay. Nobody touches them.']] };
-  var A2 = [['ryo', '{quiet}Did you see his hand when he took it?{/quiet}'], ['aoi', 'Same purple as the medallions. Same as at the depot.'],
+  var A2 = [['ryo', '{quiet}Did you see his hand when he took it?{/quiet}'], ['aoi', 'G\u014dda\u2019s glowed teal on the boiler door. In his hand it went purple, same as Masa\u2019s.'], ['ryo', 'Teal next to purple in one box. And the purple is him.'],
     ['ryo', 'He\u2019s counting slots, not streets.'], ['aoi', 'Then we count with him. Smile. Walk.']];
   function d2Wire() { var TK = root.FFF_TKQ; if (!TK || !TK.NB || GB.d2Wired) return !!GB.d2Wired; var NB = TK.NB, NS = root.FFF_NS;
     try { NB.d2 = D2.slice(); NB.d2R = D2R; NB.a2 = A2.slice(); var nx = NS && NS.NEXT && NS.NEXT.game; if (nx && nx.E) NB.d2E = nx.E.slice(); GB.d2Wired = 1; evb('debrief2:wired' + (NS ? ':ns' : '')); return true; } catch (e) { evb('err:d2:' + (e && e.message)); return false; } }
