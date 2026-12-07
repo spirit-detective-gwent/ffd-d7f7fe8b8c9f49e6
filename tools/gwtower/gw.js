@@ -192,7 +192,7 @@
    * Floors are level 9 (FFF_HPC: 5 + four medallions). Beaten men stay beaten (G().down). ---------------- */
   var H_ = 'gw_hand', C_ = 'gw_chan', P_ = 'gw_port', T_ = 'gw_tsuge';
   var MEN = GW.MEN = {
-    lob: [{ ids: [H_], at: [300, 380], tr: 160 }, { ids: [H_], at: [1000, 700], tr: 160 }],
+    lob: [{ ids: [H_], at: [560, 400], tr: 90 }, { ids: [H_], at: [800, 740], tr: 90 }], /* in the entry camera's view (x ~405-875 from the street door), not off at the wings */
     sec: [{ ids: [P_, H_], at: [500, 650], tr: 140 }],
     mail: [{ ids: [H_], at: [250, 700], tr: 120 }, { ids: [H_, C_], at: [750, 380], tr: 120 }],
     dock: [{ ids: [P_, H_, C_], at: [800, 620], tr: 160 }],
@@ -256,6 +256,98 @@
       try { intFade(function () { W.dlg = false; c2Go('roof'); try { AU.play('door', { gain: 0.55 }); } catch (eA) {} }, function () { try { c2Arrive('roof'); } catch (e2) {} }); } catch (eE) { c2Go('roof'); } }); return true; }
   GW.liftUp = liftUp;
 
+  /* ---------------- 2e. battle stages: the Tower's own painted backdrops (FFF_C2BT engine: painted ONCE into its cached still, lights on
+   * the battle rAF only, nothing ticks outside a fight). gw_tower = an office floor (every floor patrol, Tsuge), gw_gate = the express-lift
+   * gate (Ban), gw_roof = the roof, the chained hokora and the oldest crack (Kagero). 720 x 1280 image space, wall seam H0 = 330. ---------------- */
+  var BI = '#1a1220', BH0 = 330, BVP = [360, -260];
+  function bR(x, X, Y, w, h, f, lw) { x.fillStyle = f; x.fillRect(X, Y, w, h); if (lw !== 0) { x.strokeStyle = BI; x.lineWidth = lw || 3; x.strokeRect(X, Y, w, h); } }
+  function bP(x, P, f, lw) { x.beginPath(); x.moveTo(P[0][0], P[0][1]); for (var i = 1; i < P.length; i++) x.lineTo(P[i][0], P[i][1]); x.closePath(); if (f) { x.fillStyle = f; x.fill(); } if (lw !== 0) { x.strokeStyle = BI; x.lineWidth = lw || 3; x.stroke(); } }
+  function bG(x, y0, y1, a, b) { var g = x.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; }
+  function bPool(x, X, Y, rx, ry, col, a) { x.save(); x.globalCompositeOperation = 'lighter'; x.translate(X, Y); x.scale(1, ry / rx); var g = x.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, 'rgba(' + col + ',' + a + ')'); g.addColorStop(1, 'rgba(' + col + ',0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, rx, 0, 6.2832); x.fill(); x.restore(); }
+  function bFx(u, y) { return BVP[0] + (u - BVP[0]) * (y - BVP[1]) / (1280 - BVP[1]); }
+  function bFloor(x, far, near, line, cols, rows) { x.fillStyle = bG(x, BH0, 1280, far, near); x.fillRect(0, BH0, 720, 950); x.strokeStyle = line; x.lineWidth = 2;
+    for (var i = -cols; i <= cols * 2; i++) { var u = -360 + i * (1440 / cols); x.beginPath(); x.moveTo(bFx(u, BH0), BH0); x.lineTo(bFx(u, 1280), 1280); x.stroke(); }
+    for (var j = 1; j < rows; j++) { var y = BH0 + 950 * Math.pow(j / rows, 1.55); x.beginPath(); x.moveTo(0, y); x.lineTo(720, y); x.stroke(); }
+    x.fillStyle = bG(x, BH0, BH0 + 70, 'rgba(10,6,16,.45)', 'rgba(10,6,16,0)'); x.fillRect(0, BH0, 720, 70); }
+  function bVign(x, a) { var g = x.createRadialGradient(360, 760, 300, 360, 760, 900); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(8,4,14,' + a + ')'); x.fillStyle = g; x.fillRect(0, 0, 720, 1280); }
+  function bCrack(x, P, col, w) { x.save(); x.lineJoin = 'round'; x.strokeStyle = 'rgba(' + col + ',.35)'; x.lineWidth = w * 4; x.beginPath(); P.forEach(function (p, i) { if (i) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); }); x.stroke();
+    x.strokeStyle = 'rgba(' + col + ',1)'; x.lineWidth = w; x.stroke(); x.restore(); }
+  function bText(x, s, X, Y, px, col) { x.font = '900 ' + px + 'px "Noto Sans CJK JP",system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = col; x.fillText(s, X, Y); }
+  function paintBtTower(x) { var i;
+    bR(x, 0, 0, 720, BH0, '#3b3f4b', 0); for (i = 0; i < 720; i += 90) bR(x, i, 60, 2, BH0 - 60, 'rgba(10,8,18,.35)', 0);
+    bR(x, 0, 0, 720, 58, '#2a2d37', 0); for (i = 0; i < 4; i++) { bR(x, 40 + i * 175, 18, 120, 16, '#e8f0f4', 2); } /* ceiling tubes */
+    bR(x, 0, 56, 720, 4, '#1c1e26', 0);
+    /* the frosted partition: three glass bays with half-down blinds, a dark office behind */
+    for (i = 0; i < 3; i++) { var gx = 150 + i * 145; bR(x, gx, 104, 130, 176, '#5c6b7c', 4); bR(x, gx + 6, 110, 118, 164, '#2b3442', 0); for (var b = 0; b < 9; b++) bR(x, gx + 6, 110 + b * 9, 118, 5, '#9aa8b6', 0); bR(x, gx + 6, 196, 118, 78, 'rgba(160,190,215,.18)', 0); }
+    /* the Wardens' notice board (left) + clock, filing cabinets and a water cooler at the wall foot */
+    bR(x, 26, 120, 100, 80, '#6a5a44', 3); bR(x, 34, 128, 84, 64, '#c8b892', 0); [[40, 134, '#f4f0e4'], [74, 140, '#e8e0f0'], [48, 164, '#f0e6c8'], [86, 168, '#f4f0e4']].forEach(function (n) { bR(x, n[0], n[1], 26, 20, n[2], 1.5); });
+    x.beginPath(); x.arc(636, 120, 24, 0, 6.2832); x.fillStyle = '#e8e4da'; x.fill(); x.strokeStyle = BI; x.lineWidth = 3; x.stroke(); x.beginPath(); x.moveTo(636, 120); x.lineTo(636, 104); x.moveTo(636, 120); x.lineTo(648, 126); x.stroke();
+    for (i = 0; i < 2; i++) { bR(x, 20 + i * 62, 226, 58, 110, '#5a6070', 3); for (var d = 0; d < 3; d++) { bR(x, 26 + i * 62, 234 + d * 33, 46, 27, '#6a7080', 2); bR(x, 42 + i * 62, 244 + d * 33, 14, 4, '#c8ccd4', 0); } }
+    bR(x, 618, 236, 56, 100, '#d8dce4', 3); bP(x, [[628, 236], [664, 236], [658, 196], [634, 196]], 'rgba(150,200,240,.7)', 3); bR(x, 630, 262, 32, 10, '#3a7ac0', 1.5);
+    /* the crack runs up the wall here too: a thin purple seam through the plaster */
+    bCrack(x, [[560, BH0], [552, 290], [566, 250], [548, 196], [560, 140], [552, 70]], '190,140,255', 2.5);
+    bR(x, 0, BH0 - 8, 720, 8, '#24262e', 0);
+    bFloor(x, '#4a4e5a', '#2c2f38', 'rgba(20,18,30,.35)', 8, 12); /* carpet tile */
+    for (i = 0; i < 4; i++) bPool(x, 100 + i * 175, BH0 + 40, 210, 60, '232,240,244', 0.1);
+    bPool(x, 556, BH0 + 10, 70, 22, '190,140,255', 0.25); bVign(x, 0.55); }
+  function paintBtGate(x) { var i;
+    bR(x, 0, 0, 720, BH0, '#2b2630', 0); for (i = 0; i < 720; i += 120) { bR(x, i, 0, 118, BH0, i % 240 ? '#332d38' : '#2e2934', 0); bR(x, i + 2, 0, 2, BH0, 'rgba(255,255,255,.05)', 0); } /* dark marble */
+    bR(x, 210, 34, 300, 50, '#7a6238', 3); x.beginPath(); x.arc(360, 84, 44, Math.PI, 0); x.fillStyle = '#c8a050'; x.fill(); x.strokeStyle = BI; x.lineWidth = 3; x.stroke(); /* the brass floor dial */
+    for (i = 0; i <= 8; i++) { var a = Math.PI + i * Math.PI / 8; x.beginPath(); x.moveTo(360 + Math.cos(a) * 34, 84 + Math.sin(a) * 34); x.lineTo(360 + Math.cos(a) * 42, 84 + Math.sin(a) * 42); x.strokeStyle = '#3a2a14'; x.lineWidth = 2; x.stroke(); }
+    x.beginPath(); x.moveTo(360, 84); x.lineTo(360 + Math.cos(-0.35) * 38, 84 + Math.sin(-0.35) * 38); x.strokeStyle = '#8a1a1a'; x.lineWidth = 4; x.stroke(); bText(x, 'EXPRESS', 360, 60, 16, '#f4e4b0');
+    bR(x, 230, 96, 260, 234, '#5a5e68', 4); bR(x, 240, 106, 118, 224, '#8a909c', 2); bR(x, 362, 106, 118, 224, '#8a909c', 2); bR(x, 357, 106, 6, 224, '#2a2c34', 0);
+    for (i = 0; i < 6; i++) bR(x, 248 + (i % 2) * 122, 120 + Math.floor(i / 2) * 70, 102, 1.5, 'rgba(255,255,255,.18)', 0);
+    /* the scissor gate, drawn across the doors (brass lattice) */
+    x.save(); x.beginPath(); x.rect(232, 98, 256, 232); x.clip(); x.strokeStyle = '#b8903c'; x.lineWidth = 4; for (i = -6; i < 14; i++) { x.beginPath(); x.moveTo(232 + i * 30, 98); x.lineTo(232 + i * 30 + 116, 330); x.moveTo(232 + i * 30 + 116, 98); x.lineTo(232 + i * 30, 330); x.stroke(); } x.restore();
+    for (i = 0; i < 9; i++) bR(x, 232 + i * 31, 96, 6, 236, '#a07a30', 1.5);
+    bR(x, 520, 196, 34, 64, '#c8a050', 3); x.beginPath(); x.arc(537, 216, 8, 0, 6.2832); x.fillStyle = '#f0e0b0'; x.fill(); x.stroke(); x.beginPath(); x.arc(537, 242, 8, 0, 6.2832); x.fillStyle = '#5a4020'; x.fill(); x.stroke();
+    [[90, 1], [630, -1]].forEach(function (L) { bR(x, L[0] - 16, 90, 32, 48, '#3a3036', 3); bP(x, [[L[0] - 22, 138], [L[0] + 22, 138], [L[0] + 14, 158], [L[0] - 14, 158]], '#e8c88a', 3); });
+    bR(x, 0, BH0 - 8, 720, 8, '#1a161e', 0);
+    bFloor(x, '#3a3440', '#1c1822', 'rgba(220,200,160,.12)', 6, 10); /* polished stone */
+    [[90, '255,200,130'], [630, '255,200,130'], [360, '255,220,160']].forEach(function (s) { x.save(); x.globalCompositeOperation = 'lighter'; var g = x.createLinearGradient(0, BH0, 0, 1000); g.addColorStop(0, 'rgba(' + s[1] + ',.12)'); g.addColorStop(1, 'rgba(' + s[1] + ',0)'); x.fillStyle = g; x.beginPath(); x.ellipse(s[0], 660, 40, 330, 0, 0, 6.2832); x.fill(); x.restore(); });
+    bPool(x, 360, 120, 220, 110, '255,210,140', 0.28); bVign(x, 0.65); }
+  var ROOF_CRACK = [[205, BH0 + 4], [184, 420], [200, 520], [152, 640], [170, 760], [112, 900], [128, 1040], [70, 1200], [82, 1280]]; /* out from under the shrine, down the left side, clear of the fighters' lane (x 250-470) */
+  function paintBtRoof(x) { var i, Rn = 7; function rnd() { Rn = (Rn * 16807) % 2147483647; return (Rn - 1) / 2147483646; }
+    x.fillStyle = bG(x, 0, BH0, '#0a0b1a', '#26203a'); x.fillRect(0, 0, 720, BH0);
+    for (i = 0; i < 70; i++) { x.fillStyle = 'rgba(255,255,255,' + (0.2 + rnd() * 0.6) + ')'; x.fillRect(rnd() * 720, rnd() * 200, 2, 2); }
+    /* the town's lamps far below, over the parapet */
+    for (i = 0; i < 14; i++) { var bx = i * 54 - 8, bh = 30 + rnd() * 70; bR(x, bx, 268 - bh, 50, bh + 20, ['#16142a', '#1c1a30', '#141224'][i % 3], 0); for (var w = 0; w < 4; w++) if (rnd() < 0.55) bR(x, bx + 8 + (w % 2) * 20, 278 - bh + Math.floor(w / 2) * 16, 9, 7, rnd() < 0.6 ? '#ffd88a' : '#ff9a6a', 0); }
+    for (i = 0; i < 26; i++) bPool(x, rnd() * 720, 262 + rnd() * 20, 18, 8, '255,200,120', 0.35);
+    /* parapet + the water tank (right) */
+    bR(x, 0, 276, 720, 28, '#4a4654', 3); bR(x, 0, 300, 720, 30, '#3a3644', 0);
+    bR(x, 572, 150, 120, 120, '#585462', 3); for (i = 0; i < 4; i++) bR(x, 572, 166 + i * 26, 120, 4, '#403c4a', 0); bR(x, 584, 270, 10, 34, '#2a2632', 2); bR(x, 670, 270, 10, 34, '#2a2632', 2);
+    /* the hokora: a small roof shrine, its doors chained and padlocked; the oldest crack runs out from under it */
+    bP(x, [[118, 168], [292, 168], [262, 132], [148, 132]], '#5a2a26', 3); bP(x, [[106, 172], [304, 172], [292, 160], [118, 160]], '#3a1a18', 3);
+    bR(x, 134, 172, 142, 128, '#7a5236', 3); bR(x, 150, 186, 52, 104, '#4a2c1c', 2); bR(x, 208, 186, 52, 104, '#4a2c1c', 2);
+    x.save(); x.strokeStyle = '#8c8c96'; x.lineWidth = 5; x.setLineDash([9, 5]); x.beginPath(); x.moveTo(146, 196); x.lineTo(264, 280); x.moveTo(264, 196); x.lineTo(146, 280); x.stroke(); x.restore();
+    bR(x, 196, 228, 18, 20, '#a8a8b0', 2); bR(x, 112, 300, 186, 12, '#2a2026', 2); bR(x, 132, 92, 6, 76, '#c8323a', 2); bR(x, 272, 92, 6, 76, '#c8323a', 2); bR(x, 118, 92, 174, 10, '#c8323a', 2); /* a little torii frame */
+    bR(x, 0, BH0 - 6, 720, 6, '#1a1620', 0);
+    bFloor(x, '#3e3a46', '#24212a', 'rgba(10,8,16,.4)', 6, 9); /* roof concrete slabs */
+    bCrack(x, ROOF_CRACK, '255,210,150', 4); bPool(x, 205, BH0 + 20, 120, 40, '255,200,140', 0.4);
+    [[60, 420], [660, 420]].forEach(function (p) { bR(x, p[0] - 5, 330, 10, 90, '#3a3640', 2); bPool(x, p[0], 330, 60, 30, '255,190,120', 0.3); }); /* two roof lamps */
+    bVign(x, 0.6); }
+  function ropesRoof(x, t) { /* the crack breathes (one stroke a frame, battle rAF only) */ x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = 0.25 + 0.2 * Math.sin(t * 1.7); bCrack(x, ROOF_CRACK, '255,200,140', 6); x.restore(); }
+  function btInit() { var BT = root.FFF_C2BT; if (!BT || !BT.ROOMS || BT._gw) return; BT._gw = 1;
+    BT.ROOMS.gw_tower = { name: 'Central Tower \u00b7 office floor', paint: paintBtTower, rain: 0, mood: 'room', feet: 52, motes: 8,
+      lights: [[100, 26, '232,240,244', 110, 0.22, 'flick'], [275, 26, '232,240,244', 110, 0.22, 'flick'], [450, 26, '232,240,244', 110, 0.22, 'flick'], [625, 26, '232,240,244', 110, 0.22, 'flick'], [556, 200, '190,140,255', 60, 0.18, 'lamp']] };
+    BT.ROOMS.gw_gate = { name: 'Central Tower \u00b7 express-lift gate (Ban)', paint: paintBtGate, rain: 0, mood: 'room', feet: 52, motes: 10,
+      lights: [[90, 148, '255,200,130', 80, 0.32, 'lantern'], [630, 148, '255,200,130', 80, 0.32, 'lantern'], [360, 84, '255,210,140', 90, 0.2, 'lamp']] };
+    BT.ROOMS.gw_roof = { name: 'Central Tower \u00b7 roof (Kager\u014d)', paint: paintBtRoof, rain: 0, mood: 'room', feet: 52, motes: 14, ropes: ropesRoof,
+      lights: [[60, 330, '255,190,120', 70, 0.3, 'lamp'], [660, 330, '255,190,120', 70, 0.3, 'lamp'], [205, 340, '255,210,150', 90, 0.3, 'lantern']] };
+    BT.KEY.c2_gw_tower = 'gw_tower'; BT.KEY.c2_gw_gate = 'gw_gate'; BT.KEY.c2_gw_roof = 'gw_roof';
+    var rm0 = BT.room; BT.room = function (story) { try { if (on()) { var c = (story && story.ctx) || {}, dm = String(c.dgm || ''), hk = here();
+          if (c.gwBan || dm === 'c2_gw_elev' || hk === 'elev') return 'c2_gw_gate';
+          if (/^c2_gw_/.test(dm) || hk) return 'c2_gw_tower';
+          if (c.c2boss || c.c2lm === 'roof' || /lm_roof/.test(String(c.dgk || '')) || c2Room() === 'roof') return 'c2_gw_roof'; } } catch (e) {} return rm0.apply(this, arguments); };
+    GW.BT = { tower: paintBtTower, gate: paintBtGate, roof: paintBtRoof }; }
+  /* ---------------- 2f. the roof (P4b): Kagero's added lines (plan, Lines); no remorse, no plea ---------------- */
+  function roofLines(L) { var out = [], a = { mood: 'calm' };
+    L.forEach(function (l) { out.push(l); if (!l || l[0] !== 'c2_boss') return; var t = String(l[1] || '');
+      if (/Four of my medallions/.test(t)) out.push(['c2_boss', '{slow}Thirty-six.{/slow}{p} You cost me four.', a]);
+      else if (/I only gave this city what it wanted/.test(t)) out.push(['c2_boss', 'Desire isn\u2019t a sin.{p} {slow}It\u2019s a shovel.{/slow}', a]);
+      else if (/one door is never enough/.test(t)) out.push(D('Behind him, light leaks between the chained doors of the roof shrine. A thin line, breathing.'), ['c2_boss', 'Look at that light.{p} That is a small crack.{p} {slow}Think what a wide one passes.{/slow}', a]); });
+    return out; }
+  GW.roofLines = roofLines;
   /* ---------------- 3. moving: the tower door, room to room, back out ---------------- */
   function go(k, land) { if (W.fading) return; W.path = []; W.dlg = true; evg('go:' + k);
     try { intFade(function () { W.dlg = false; c2Go('gw' + k, land); try { AU.play('door', { gain: 0.5 }); } catch (eA) {} }, function () { arrive(k); }); }
@@ -317,7 +409,7 @@
   if (typeof c2sPopBan === 'function') { var pb0 = c2sPopBan; c2sPopBan = function () { try { if (live() && !owed()) return; } catch (e) {} return pb0.apply(this, arguments); }; }
 
   /* ---------------- 5. hooks ---------------- */
-  function install() { if (GW.installed) return; GW.installed = 1; castInit();
+  function install() { if (GW.installed) return; GW.installed = 1; castInit(); try { btInit(); } catch (eB) { evg('err:bt:' + (eB && eB.message)); }
     if (typeof c2ActC === 'function') { var ac0 = c2ActC; c2ActC = function (k, a) { try {
           if (on() && k === 'town' && a === 'lk_tower' && live() && !owed()) { enterTower(); return true; }
           var rk = kOf(k); if (rk && on()) { if (a === 'exit') { if (!busy()) toTown(); return true; }
@@ -330,6 +422,7 @@
     if (typeof c2DoorOf === 'function') { var dr0 = c2DoorOf; c2DoorOf = function (k) { if (kOf(k)) return dr0('roof'); return dr0.apply(this, arguments); }; }
     if (typeof c2Vend === 'function') { var vd0 = c2Vend; c2Vend = function () { var L = vd0.apply(this, arguments); try { var k = here(); if (k && R[k].vend) { L = L.slice(); R[k].vend.forEach(function (v) { var id = v.id.slice(2); if (c2S().vm[id] == null) c2S().vm[id] = 3; L.push([id, v.vm, v.r[0], v.r[1]]); }); } } catch (e) {} return L; }; }
     if (root.CH2BAN && CH2BAN.towerWin) { var tw0 = CH2BAN.towerWin; CH2BAN.towerWin = function () { try { if (here() === 'elev') return gwBanWin(); } catch (e) {} return tw0.apply(this, arguments); }; }
+    if (typeof c2RoofLines === 'function') { var rf0 = c2RoofLines; c2RoofLines = function () { var L = rf0.apply(this, arguments); try { if (on()) return roofLines(L); } catch (e) { evg('err:roof:' + (e && e.message)); } return L; }; }
     if (typeof dgAfter === 'function') { var da0 = dgAfter; dgAfter = function (win, st) { var c = st && st.ctx, ks = c ? (c.dgks || [c.dgk]) : [], r = da0.apply(this, arguments);
         try { if (win && st && !st.escaped && c && /^c2_gw_/.test(String(c.dgm))) afterWin(ks); } catch (e) { evg('err:after:' + (e && e.message)); } return r; }; }
     if (typeof c2Surf === 'function') { var sf0 = c2Surf; c2Surf = function () { var k = here(); if (k) return R[k].surf || 'stone'; return sf0.apply(this, arguments); }; }
