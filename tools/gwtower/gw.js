@@ -98,7 +98,7 @@
         { id: 'clock', r: [450, 70, 550, 170], at: [500, 300], face: 3, lab: 'Look', L: [D('The clock on the wall reads 11:40. It isn\u2019t running. Someone stopped it there.')] }] },
     elev: { n: 'Central Tower \u00b7 Elevator Hall', fl: '4', w: 1000, h: 900, T: 250, surf: 'stone', block: [],
       doors: [{ id: 'chamb', side: 'S', p: 500, to: 'chamb', lab: '' }, { id: 'lift', side: 'N', p: 500, to: 'roof', kind: 'express', floor: 'R' }],
-      looks: [{ id: 'chalk', r: [130, 40, 360, 140], at: [250, 300], face: 3, lab: 'Look', L: [D('Chalk on the wall. Strokes in threes. Three groups of three. A fourth group, begun: one stroke.'), ['ryo', '{quiet}He counts.{/quiet}']] }] }
+      looks: [{ id: 'ban', r: [440, 260, 560, 400], at: [500, 450], face: 3, lab: 'Ban' }, { id: 'chalk', r: [130, 40, 360, 140], at: [250, 300], face: 3, lab: 'Look', L: [D('Chalk on the wall. Strokes in threes. Three groups of three. A fourth group, begun: one stroke.'), ['ryo', '{quiet}He counts.{/quiet}']] }] }
   };
   Object.keys(MORE).forEach(function (k) { R[k] = MORE[k]; });
   var ORDER = GW.ORDER = ['lob', 'sec', 'mail', 'dock', 'ledg', 'assay', 'brk', 'teth', 'gal', 'trade', 'chamb', 'meet', 'elev'];
@@ -223,6 +223,39 @@
     talk([D('Light breathes up through the crack in the floor. Across the railings, a heavy man in a long gray coat closes a ledger and takes off his specs to clean them.'), ['gw_tsuge', 'Tsuge. I keep this room.'], ['gw_tsuge', 'Four of them were meant to walk in here tonight with their medallions full. Two children walked in instead.'],
       ['aoi', 'The key to the lift.'], ['gw_tsuge', 'On my person. Where it stays.']].concat(pp({ fierce: [['ryo', 'Then we take it off your person.']], strategic: [['aoi', 'He\u2019s a Porter with a Channeler\u2019s chant. Break the guard, then him.']], balanced: [['ryo', 'We\u2019ll see.']] })), function () { lockIn(0); }); };
 
+  /* ---------------- 2d. Ban at the express-lift gate (room 13). CH2BAN's fight (fightBan 4, counters read, Cold Rain) with the plan's HP:
+   * 40 / 60 / 72 / 84 (Weaker / Normal / Stronger / Strongest, the level-10 lieutenant row). No adds. Win -> the canon reveal + the Tower
+   * additions (the lift takes his dark, Sota, no redemption); loss -> CH2BAN's towerLoss (he hasn't moved from the gate), then try again. ---------------- */
+  var BAN_HP = GW.BAN_HP = { weak: 40, normal: 60, strong: 72, max: 84 };
+  function banHp() { var d = 'normal'; try { d = FFF_HPC.diff(); } catch (e) {} return BAN_HP[d] || 60; }
+  GW.banHp = banHp;
+  function banUp() { var e = E(); return live() && !e.banRe; }
+  function popBan(k) { if (k !== 'elev' || !banUp()) return; try { var b = c2Npc('enforcer', 500, 352, D_); b.el.classList.add('foe', 'gwban'); W.c2n.ban = b; W.c2n.gwBan = b; } catch (e) { evg('err:ban:pop'); } }
+  function banTalk() { var e = E(); if (!banUp() || busy()) return true; var b = W.c2n && W.c2n.gwBan; if (b) try { c2Face(W.ryo, b.x, b.y); } catch (eF) {}
+    var L = e.gwBanMet ? [['enforcer', 'Again.'], ['ryo', '{quiet}Together.{/quiet}']]
+      : [D('The Elevator Hall. A brass express lift behind a folding gate. Chalk strokes on the wall in threes. Ban stands in front of the gate, hands low. The dark on him is the thickest yet.'), ['enforcer', 'You came.', { cam: 'bars+push', z: 1.5, ms: 2400 }], ['ryo', 'You told me to.'], ['enforcer', 'Count\u2019s at three.'], ['ryo', 'Then I finish it.'],
+        ['enforcer', 'Guard. Strike. Reset. You always reset.']].concat(pp({ fierce: [['ryo', '{quiet}Not tonight.{/quiet}']], strategic: [['aoi', 'Strings, then the double. Brace when he starts counting.']], balanced: [['aoi', 'Together.']] }));
+    lockIn(1); talk(L, function () { e.gwBanMet = 1; e.banMet = 1; sv(); lockIn(0); evg('ban:fight:' + banHp());
+      try { CH2BAN.fightBan(4, { c2ban: 1, banHp: banHp(), dgm: 'c2_gw_elev', gwBan: 1 }); } catch (eB) { evg('err:ban:fight:' + (eB && eB.message)); } }); return true; }
+  GW.banTalk = banTalk;
+  ARRIVE.elev = function (first) { if (banUp()) whenFree(banTalk); };
+  function gwBanWin() { var e = E(), b = W.c2n && W.c2n.gwBan; lockIn(1); evg('ban:won');
+    var L = [D('Ban goes to one knee. The dark on him thins and gutters out. It is the first time Ryo has seen him without it.'), D('Ryo stands over him, breathing. He does not hit him again.'), ['enforcer', '{slow}\u2026Four.{/slow}', { cam: 'bars+push', z: 1.5, ms: 2600 }], ['enforcer', 'No. That one\u2019s yours.'],
+      D('Behind the gate the express lift chimes. The last of the dark on Ban lifts off him like smoke and is drawn up through the ceiling.'), ['ryo', 'He\u2019s taking it back.'], ['enforcer', 'He always does. So do I.'], ['ryo', 'Like you took Gouki\u2019s off Sota.'], ['enforcer', 'Who?']]
+      .concat(pp({ fierce: [['ryo', '{shout}Say his name. Sota.{/shout}', { mood: 'rage' }], ['enforcer', 'I don\u2019t keep names. I keep counts.']], strategic: [['ryo', '{brisk}You stopped hearing me coming.{/brisk}'], ['enforcer', 'That\u2019s how I knew.']], balanced: [D('Ryo turns away from him.'), ['aoi', 'Nobody\u2019s coming back for you, Ban.']] }),
+      [['enforcer', 'It was never mine.'], ['enforcer', 'I carried it. He gave it.'], ['ryo', 'Who?'], ['enforcer', 'Look up.'], D('The ceiling. The roof above it.'), ['enforcer', '{slow}Kager\u014d.{/slow}', { cam: 'bars+push', z: 1.6, ms: 2800 }], ['aoi', '\u2026The roof shrine.'], ['enforcer', 'He\u2019s been waiting for you since the school.'],
+        ['ryo', 'Sota. The school. Every kid you handed one to. Would you do it again?'], D('Ban looks up at him from one knee. Then he starts counting, out loud, in time with Ryo\u2019s breathing.'), ['enforcer', '{slow}One. Two. Three.{/slow}'], ['enforcer', '{quiet}\u2026I\u2019m doing it right now.{/quiet}'], D('Cold to the end. The gate stands open.')]);
+    talk(L, function () { e.kgRevealed = 1; e.banRe = 1; sv(); try { CH2BAN.kgSync(); } catch (eK) {} evg('kagero:reveal');
+      if (b && b.el) { b.el.classList.add('out'); later(500, function () { try { b.el.remove(); } catch (eR) {} }); } W.c2n.ban = null; W.c2n.gwBan = null;
+      try { CXD.enforcer.b = 'Beaten at the Central Tower lift gate. He named the man on the roof, and counted to the end.'; } catch (eC) {} try { c2sLocksSync(); } catch (eL) {}
+      lockIn(0); paint(); try { toast('The express lift is open. Roof.'); } catch (eT) {} }); }
+  GW.banWin = gwBanWin;
+  function liftUp() { var e = E(); if (busy()) return true; if (!e.banRe) { if (banUp()) return banTalk(); return true; }
+    if (e.bossWon) { lockIn(1); talk([D('The express lift hums. The roof is quiet now.')], function () { lockIn(0); }); return true; }
+    lockIn(1); talk([D('The gate folds back. The express lift rises, slow, past the last floor.'), ['aoi', 'Roof.']], function () { lockIn(0); evg('lift:roof');
+      try { intFade(function () { W.dlg = false; c2Go('roof'); try { AU.play('door', { gain: 0.55 }); } catch (eA) {} }, function () { try { c2Arrive('roof'); } catch (e2) {} }); } catch (eE) { c2Go('roof'); } }); return true; }
+  GW.liftUp = liftUp;
+
   /* ---------------- 3. moving: the tower door, room to room, back out ---------------- */
   function go(k, land) { if (W.fading) return; W.path = []; W.dlg = true; evg('go:' + k);
     try { intFade(function () { W.dlg = false; c2Go('gw' + k, land); try { AU.play('door', { gain: 0.5 }); } catch (eA) {} }, function () { arrive(k); }); }
@@ -232,6 +265,8 @@
   function toTown() { var d = null; try { d = c2DoorOf('roof'); } catch (e) {} var o = (d && (d.out || [d.at[0], d.at[1] + 30])) || [3000, 3800]; W.dlg = true; evg('out');
     intFade(function () { W.dlg = false; c2Go('town', [o[0], o[1] + 20, 0]); try { AU.play('exit', { gain: 0.5 }); } catch (e) {} }); }
   function useDoor(k, id) { var r = R[k], d = r.doors.filter(function (q) { return q.id === id; })[0]; if (!d || busy()) return true;
+    if (k === 'elev' && id === 'lift') return liftUp();
+    if (k === 'lob' && id === 'lift' && E().banRe) { lockIn(1); talk([D('The OUT OF ORDER sign has been torn off. The call button glows. The lift runs straight up to the Elevator Hall.')], function () { lockIn(0); go('elev', R.elev.doors[0].q.land); }); return true; }
     if (d.dead) { lockIn(1); talk(d.deadL || [D('Dead.')], function () { lockIn(0); }); return true; }
     if (d.key && !G().keys[d.key]) { try { AU.play('tick'); } catch (e) {} lockIn(1); talk([D(d.lock || 'Locked.')], function () { lockIn(0); }); evg('locked:' + k + ':' + id); return true; }
     if (d.to === 'town') { toTown(); return true; }
@@ -239,6 +274,7 @@
     go(d.to, landFrom(d.to, k)); return true; }
   function look(k, id) { var l = (R[k].looks || []).filter(function (q) { return q.id === id; })[0]; if (!l || busy()) return true; G().look[k + ':' + id] = 1; sv(); evg('look:' + k + ':' + id);
     if (k === 'gal' && id === 'shaft') { shaft(); return true; }
+    if (k === 'elev' && id === 'ban') { if (banUp()) return banTalk(); lockIn(1); talk([D(E().banRe ? 'Where Ban knelt there is only a scuff in the chalk dust.' : 'The gate.')], function () { lockIn(0); }); return true; }
     var Ls = typeof l.L === 'function' ? l.L() : l.L; if (l.key && G().keys[l.key]) Ls = Ls.slice(0, 1).concat([D('Nothing else here.')]);
     lockIn(1); talk(Ls, function () { lockIn(0); if (l.key && !G().keys[l.key]) giveKey(l.key); if (l.after) l.after(); }); return true; }
   var KEYN = GW.KEYN = { cardA: 'Keycard A', freight: 'Freight lift key', cardB: 'Keycard B', gauge: 'Gauge key', express: 'Express lift key' };
@@ -289,10 +325,11 @@
             m = /^gw_l_([a-z]+)_([a-z0-9]+)$/.exec(a); if (m) return look(m[1], m[2]);
             if (a === 'gw_k_' + rk) return kit(rk);
             if (GW.ACT && GW.ACT[a]) return GW.ACT[a](rk) !== false; } } catch (e) { evg('err:act:' + (e && e.message)); } return ac0.apply(this, arguments); }; }
-    if (typeof c2Pop === 'function') { var pop0 = c2Pop; c2Pop = function () { var r = pop0.apply(this, arguments); try { if (on()) { paint(); if (here()) { popProps(here()); popMen(here()); if (GW.pop) GW.pop(here()); } winOff(); } } catch (e) { evg('err:pop:' + (e && e.message)); } return r; }; }
+    if (typeof c2Pop === 'function') { var pop0 = c2Pop; c2Pop = function () { var r = pop0.apply(this, arguments); try { if (on()) { paint(); if (here()) { popProps(here()); popMen(here()); popBan(here()); if (GW.pop) GW.pop(here()); } winOff(); } } catch (e) { evg('err:pop:' + (e && e.message)); } return r; }; }
     if (typeof c2Go === 'function') { var go0 = c2Go; c2Go = function () { var r = go0.apply(this, arguments); try { if (on()) later(0, paint); } catch (e) {} return r; }; }
     if (typeof c2DoorOf === 'function') { var dr0 = c2DoorOf; c2DoorOf = function (k) { if (kOf(k)) return dr0('roof'); return dr0.apply(this, arguments); }; }
     if (typeof c2Vend === 'function') { var vd0 = c2Vend; c2Vend = function () { var L = vd0.apply(this, arguments); try { var k = here(); if (k && R[k].vend) { L = L.slice(); R[k].vend.forEach(function (v) { var id = v.id.slice(2); if (c2S().vm[id] == null) c2S().vm[id] = 3; L.push([id, v.vm, v.r[0], v.r[1]]); }); } } catch (e) {} return L; }; }
+    if (root.CH2BAN && CH2BAN.towerWin) { var tw0 = CH2BAN.towerWin; CH2BAN.towerWin = function () { try { if (here() === 'elev') return gwBanWin(); } catch (e) {} return tw0.apply(this, arguments); }; }
     if (typeof dgAfter === 'function') { var da0 = dgAfter; dgAfter = function (win, st) { var c = st && st.ctx, ks = c ? (c.dgks || [c.dgk]) : [], r = da0.apply(this, arguments);
         try { if (win && st && !st.escaped && c && /^c2_gw_/.test(String(c.dgm))) afterWin(ks); } catch (e) { evg('err:after:' + (e && e.message)); } return r; }; }
     if (typeof c2Surf === 'function') { var sf0 = c2Surf; c2Surf = function () { var k = here(); if (k) return R[k].surf || 'stone'; return sf0.apply(this, arguments); }; }

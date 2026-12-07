@@ -6,7 +6,10 @@ import pathlib, base64, json
 root = pathlib.Path(__file__).resolve().parents[2]
 idx = root / 'index.html'; here = root / 'tools/gwtower'
 s = idx.read_text()
-PATCHES = []  # (old, new, count) text edits outside the block, applied once
+PATCHES = [  # (old, new, count) text edits outside the block, applied once
+    # CH2BAN towerLoss: Ban now fights at the Tower's lift gate (room 13), not at the street door
+    ("D('He hasn\\u2019t moved from the door.')", "D('He hasn\\u2019t moved from the gate.')", 1),
+]
 for a, b, n in PATCHES:
     if b in s: continue
     c = s.count(a); assert c == n, (a[:60], c); s = s.replace(a, b)
