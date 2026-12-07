@@ -12,7 +12,7 @@
   function poseEl(j, x, y, k, fr, row, z) { var m = SM[j], h = host(); if (!m || !h || !IMG['ch2s_' + j]) return null; var sc = SPH * (k || 1) / 256, e = document.createElement('div');
     e.className = 'wsp ch2s'; e.dataset.stg = j; e.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;background-repeat:no-repeat;width:' + (m.cw * sc).toFixed(1) + 'px;height:' + (m.ch * sc).toFixed(1) + 'px;background-image:url(' + IMG['ch2s_' + j] + ');background-size:' + (m.n * m.cw * sc).toFixed(1) + 'px ' + (m.rows * m.ch * sc).toFixed(1) + 'px';
     e.fr = function (f, r) { e.style.backgroundPosition = (-(f | 0) * m.cw * sc).toFixed(1) + 'px ' + (-(r | 0) * m.ch * sc).toFixed(1) + 'px'; e.dataset.fr = f | 0; };
-    e.at = function (x2, y2, z2) { e.style.transform = 'translate3d(' + (x2 - m.ax * sc).toFixed(1) + 'px,' + (y2 - m.gy * sc).toFixed(1) + 'px,0)'; e.style.zIndex = 100 + Math.round(z2 == null ? y2 : z2); e.wx = x2; e.wy = y2; };
+    e.at = function (x2, y2, z2) { e.style.transform = 'translate3d(' + (x2 - m.ax * sc).toFixed(1) + 'px,' + (y2 - m.gy * sc).toFixed(1) + 'px,0)' + (e.flipped ? ' scaleX(-1)' : ''); e.style.zIndex = 100 + Math.round(z2 == null ? y2 : z2); e.wx = x2; e.wy = y2; };
     e.fr(fr, row); e.at(x, y, z); h.appendChild(e); STG.els.push(e); return e; }
   function kOf(s) { if (!s) return 1; if (s === W.ryo || s === W.aoi) return s.k || 1; var id = s.el && s.el.dataset.who; return (typeof C2K !== 'undefined' && id && C2K[id]) || 1.15; }
   /* hold: the sprite is hidden and a pose sheet stands in its exact spot */
@@ -28,7 +28,7 @@
   function ins(L, rules) { var out = (L || []).slice(); rules.forEach(function (q) { for (var i = 0; i < out.length; i++) { var l = out[i]; if (l && typeof l[1] === 'string' && q[0].test(l[1])) { out.splice(q[2] ? i + 1 : i, 0, F(q[1])); return; } } sev('miss:' + q[0].source.slice(0, 24)); }); return out; }
   function stgClear() { STG.held.slice().forEach(function (s) { free(s); }); STG.held = []; STG.els.forEach(function (e) { try { e.remove(); } catch (x) {} }); STG.els = []; (STG.npcs || []).forEach(function (s) { try { s.el.remove(); } catch (x) {} }); STG.npcs = []; var n = document.getElementById('ch2sNight'); if (n) n.remove(); W.camFocus = null; try { if (window.FFF_SCAM && FFF_SCAM.st && FFF_SCAM.st.keep) FFF_SCAM.reset(500); } catch (e) {} }
   function darkFlash() { var d = document.createElement('div'); d.className = 'ch2sDk'; document.body.appendChild(d); setTimeout(function () { try { d.remove(); } catch (e) {} }, 700); }
-  function shot(L, z, ms) { try { if (window.FFF_SCAM) FFF_SCAM.shot(L.filter(Boolean), { z: z || 1.45, ms: ms || 800, f: 1, gy: 0.5 }); } catch (e) {} } /* a held push on the people the beat is about; the scene's end eases it out */
+  function shot(L, z, ms, gy) { try { if (window.FFF_SCAM) FFF_SCAM.shot(L.filter(Boolean), { z: z || 1.45, ms: ms || 800, f: 1, gy: gy || 0.5 }); } catch (e) {} } /* a held push on the people the beat is about; the scene's end eases it out */
   STG.shot = shot; STG.fxT = function (c, x, y, ms) { return fx(c, x, y, ms); };
   STG.clear = stgClear; STG.poseEl = poseEl; STG.hold = hold; STG.free = free; STG.ins = ins;
   (function () { if (document.getElementById('ch2scss')) return; var st = document.createElement('style'); st.id = 'ch2scss';
@@ -49,12 +49,12 @@
   function aoiShow() { var a = W.aoi; if (a && a.el) { a.el.style.visibility = ''; a.el.style.display = ''; a.el.style.opacity = ''; aoiPose(0); } return a; }
 
   /* ---------- 1. the Tetsu bump (Central Station Plaza) ---------- */
-  STG.bump = function (r, ch) { sev('bump'); var cx = (r.x + ch.x) / 2, cy = Math.min(r.y, ch.y) - SPH * 0.62; fx('ch2sFl', cx, cy, 700); try { flash(ch); } catch (e) {}
+  STG.bump = function (r, ch) { sev('bump'); var cx = (r.x + ch.x) / 2, cy = Math.min(r.y, ch.y) - SPH * 0.62; shot([r, ch], 2.1, 500, 0.45); darkFlash(); fx('ch2sFl', cx, cy, 800); fx('ch2sHit', cx, cy + 6, 300); sfx('hit', 0.9); try { flash(ch); } catch (e) {}
     hitReact(r, ch, function () { var e = hold(r, 'ryo_clench', 0, r.dir | 0); if (e) frames(e, [0, 1, 2, 3], 260); });
     var base = (C2SC.cine1 || []).filter(function (l) { return l && l[0] !== '@fn'; });
     C2SC.cine1 = base.concat([F(function (go) { /* Tetsu walks on past Ryo, then looks back over his shoulder at him, then the cinematic walks him off */
-      W.cut = true; walk(ch, r.x + 150, ch.y + 18, 120, function () { var row = r.x < ch.x ? 1 : 0; ch.dir = row ? 1 : 2; var e = hold(ch, 'tetsu_look', 0, row); if (!e) { go(); return; } sev('tetsu:look');
-        framesR(e, row, [0, 1, 2, 2, 3, 3], 220, function () { framesR(e, row, [2, 1, 0], 140, function () { free(ch); go(); }); }); }); })]); };
+      W.cut = true; later(1100, function () { walk(ch, r.x + 150, ch.y + 18, 120, function () { var row = r.x < ch.x ? 1 : 0; ch.dir = row ? 1 : 2; var e = hold(ch, 'tetsu_look', 0, row); if (!e) { go(); return; } sev('tetsu:look');
+        framesR(e, row, [0, 1, 2, 2, 3, 3], 220, function () { framesR(e, row, [2, 1, 0], 140, function () { free(ch); go(); }); }); }); }); })]); };
   /* arrival2: Ryo's hand (open, look, fist), the salaryman shouldered by the same man, papers on the plaza; balanced: Ryo kneels by him */
   STG.arrival2 = function (L) { var sal = null, papers = [];
     function salIn(go) { var r = W.ryo, ch = W.c2n && W.c2n.cinCh; var x = (ch && ch.el && ch.el.parentNode ? ch.x : r.x + 200) + 70, y = (ch ? ch.y : r.y + 60) + 6; sal = npc('c2_suit', x + 160, y, Math.PI); if (!sal) { go(); return; }
@@ -74,7 +74,7 @@
   /* ---------- 2. Genji's refusal: Ryo walks to the gym door, stops, the camera pushes in, then the per-path exit ---------- */
   var DOOR = [640, 872];
   STG.genjiOut = function (L) { var p = P(), out = L.slice();
-    var walkDoor = F(function (go) { var r = W.ryo, a = W.aoi, g = typeof g38G === 'function' ? g38G() : null; W.cut = true; W.dlg = true; sev('genji:door'); var n = both(2, function () { r.dir = 0; animWalk(r, 0); place(r, 0); if (a) c2Face(a, r.x, r.y); shot([r, a].filter(Boolean), 1.4, 900); later(1000, go); }); try { if (g && g.el) g.el.querySelectorAll('.qmark').forEach(function (q) { q.remove(); }); } catch (e) {}
+    var walkDoor = F(function (go) { var r = W.ryo, a = W.aoi, g = typeof g38G === 'function' ? g38G() : null; W.cut = true; W.dlg = true; sev('genji:door'); var n = both(2, function () { r.dir = 0; animWalk(r, 0); place(r, 0); if (a) c2Face(a, r.x, r.y); shot([r, a].filter(Boolean), 1.3, 900, 0.4); later(1100, go); }); try { if (g && g.el) g.el.querySelectorAll('.qmark').forEach(function (q) { q.remove(); }); } catch (e) {}
       walk(r, DOOR[0], DOOR[1] - 30, 140, n); if (a) walk(a, DOOR[0] + 70, DOOR[1] - 110, 110, n); else n(); });
     var exit = F(function (go) { var r = W.ryo, a = W.aoi; sev('genji:exit:' + p);
       function out1() { walk(r, DOOR[0], DOOR[1] + 70, 130, function () { r.el.style.visibility = 'hidden'; if (a) { c2Face(a, DOOR[0], DOOR[1] + 60); } later(250, go); }); }
@@ -122,22 +122,25 @@
   function kneelNpc(s) { var id = s.el && s.el.dataset.who; if (id && IMG[id + '_kn'] && typeof frameBg === 'function') { s.el.style.backgroundImage = 'url(' + IMG[id + '_kn'] + ')'; frameBg(s.el, id + '_kn', 2, 0, s.el.offsetWidth, s.el.offsetHeight); } }
 
   /* ---------- 5. the gym wakes: a cot, Ryo lies on it and sits up into the scene, Aoi sits with her sword across her knees, Genji in the doorway (backlit) / at the ropes ---------- */
-  var COT = [1060, 560], SEAT = [905, 590], BAG = [1000, 430];
+  var COT = [1060, 560], SEAT = [960, 590], BAG = [1000, 430];
   function cotOn() { var e = poseEl('cot', COT[0], COT[1], 1, 0, 0, COT[1] - 40); return e; }
   function ryoCot(fr) { var r = W.ryo; if (!r) return null; lieOff(); r.x = COT[0] - 10; r.y = COT[1] - 6; place(r, 0); var sc = SPH * (r.k || 1) / 256; var e = r._stg; if (!e) { e = poseEl('ryo_situp', COT[0] - 6, COT[1] - 62 * sc, r.k || 1, fr, 0, COT[1] - 20); if (e) { r.el.style.visibility = 'hidden'; r._stg = e; STG.held.push(r); } } else e.fr(fr, 0); return e; }
-  function aoiSit(j, fr) { var a = W.aoi; if (!a) return null; a.x = SEAT[0]; a.y = SEAT[1]; place(a, 0); return hold(a, j || 'aoi_seat', fr || 0, 0); }
+  function flipEl(e, j, k) { var m = SM[j]; if (!e || !m) return e; var sc = SPH * (k || 1) / 256; e.style.transformOrigin = (m.ax * sc).toFixed(1) + 'px 0'; e.flipped = 1; var z = (parseInt(e.style.zIndex, 10) || 100) - 100; e.at(e.wx, e.wy, z); return e; } /* mirror a pose about its anchor so she faces the cot */
+  function aoiSit(j, fr) { var a = W.aoi; if (!a) return null; a.x = SEAT[0]; a.y = SEAT[1]; place(a, 0); return flipEl(hold(a, j || 'aoi_seat', fr || 0, 0), j || 'aoi_seat', a.k || 1); }
   function sitUp(go, to) { var e = W.ryo && W.ryo._stg; if (!e) { go(); return; } var L2 = to === 1 ? [0, 1] : to === 0 ? [1, 0] : [0, 1, 2, 3]; frames(e, L2, 300, go); }
   function standFromCot(go) { var r = W.ryo; free(r); STG.held = STG.held.filter(function (s) { return s !== r; }); r.x = COT[0] - 90; r.y = COT[1] + 26; r.dir = 0; animWalk(r, 0); place(r, 0); go && go(); }
   function genjiTo(x, y, face, go) { var g = typeof g38G === 'function' ? g38G() : null; if (!g) { if (go) go(); return; } walk(g, x, y, 120, function () { if (face) c2Face(g, face[0], face[1]); if (go) go(); }); }
   function backlight(on1) { var g = typeof g38G === 'function' ? g38G() : null, old = document.getElementById('ch2sGl'); if (old) old.remove(); if (!on1 || !g) return; var h = host(); var o = document.createElement('i'); o.id = 'ch2sGl'; o.className = 'ch2sGlow'; var w = SPH * 1.6;
     o.style.width = w + 'px'; o.style.height = (w * 1.3) + 'px'; o.style.transform = 'translate3d(' + (g.x - w / 2) + 'px,' + (g.y - w * 1.15) + 'px,0)'; o.style.zIndex = 100 + Math.round(g.y) - 2; h.appendChild(o); STG.els.push(o); }
   function wakeSet(withSit) { stgClear(); cotOn(); ryoCot(0); if (withSit !== false) aoiSit('aoi_seat', 0); }
-  STG.wakeEnf = function (L) { return [F(function (go) { wakeSet(); genjiTo(COT[0] - 70, COT[1] + 34, [COT[0], COT[1]], go); })].concat(ins(L, [
+  STG.wakeEnf = function (L) { STG.pre = function () { wakeSet(); var g = typeof g38G === 'function' ? g38G() : null; if (g) { g.x = COT[0] + 95; g.y = COT[1] + 34; place(g, 0); c2Face(g, COT[0], COT[1]); } };
+    return [F(function (go) { if (STG.pre) { STG.pre(); STG.pre = null; } go(); })].concat(ins(L, [
       [/Ryo tries to sit up\. Genji presses/, function (go) { sitUp(function () { later(250, function () { sitUp(go, 0); }); }, 1); }],
       [/He finishes the tape and stands/, function (go) { genjiTo(DOOR[0], DOOR[1] - 26, [COT[0], COT[1]], function () { backlight(1); go(); }); }]])); };
-  STG.wakeBlk = function (L) { return [F(function (go) { wakeSet(false); aoiSit('aoi_wrap', 0); genjiTo(G38.ROPES.r[0], G38.ROPES.r[1] + 40, SEAT, go); })].concat(ins(L, [
+  STG.wakeBlk = function (L) { function pre() { wakeSet(false); aoiSit('aoi_wrap', 0); var g = typeof g38G === 'function' ? g38G() : null; if (g) { g.x = G38.ROPES.r[0]; g.y = G38.ROPES.r[1] + 40; place(g, 0); c2Face(g, SEAT[0], SEAT[1]); } } STG.pre = pre;
+    return [F(function (go) { if (STG.pre) { STG.pre(); STG.pre = null; } go(); })].concat(ins(L, [
       [/He looks at Aoi, who is wrapping her own hand/, function (go) { var a = W.aoi; if (a && a._stg) frames(a._stg, [0, 1, 2], 260); sitUp(go); }],
-      [/Genji picks up the tape/, function (go) { genjiTo(COT[0] - 80, COT[1] + 40, COT, function () { later(400, function () { genjiTo(G38.ROPES.r[0], G38.ROPES.r[1] + 40, null, go); }); }); }]])); };
+      [/Genji picks up the tape/, function (go) { genjiTo(COT[0] + 95, COT[1] + 34, COT, function () { later(400, function () { genjiTo(G38.ROPES.r[0], G38.ROPES.r[1] + 40, null, go); }); }); }]])); };
   /* the three-day wake (CH2BAN threeDays -> FFF_FC.wake): rows go into FC.wakeLines' two halves */
   STG.wake3 = function (P2) { var night = function (on1) { var n = document.getElementById('ch2sNight'); if (on1 && !n) { n = document.createElement('div'); n.id = 'ch2sNight'; document.body.appendChild(n); } else if (!on1 && n) { n.style.opacity = '0'; later(800, function () { try { n.remove(); } catch (e) {} }); } };
     var set = F(function (go) { wakeSet(); var b = poseEl('bowl', COT[0] - 120, COT[1] + 8, 1, 0, 0); STG.bowl = b; genjiTo(BAG[0], BAG[1], [BAG[0] + 40, BAG[1] - 60], go); });

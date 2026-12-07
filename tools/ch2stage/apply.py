@@ -19,6 +19,7 @@ edit("W.cut = true; W.dlg = true; sfx('door', 0.7);\n        if (r && r.el) r.el
      "W.cut = true; W.dlg = true; /* CH2STG v1: Ryo walks to the door on screen; the door sound + exit are in R.STG.genjiOut */\n        scene(null, R.STG.genjiOut(genjiOut()), function () { stgClear();", 'genji')
 edit("lock(1); kneel(1); sc([D('Ryo lands", "lock(1); /* CH2STG v1 */ sc(R.STG.enfLoss([D('Ryo lands", 'enf1')
 edit("['hb_enf', 'Go home.']], function () {", "['hb_enf', 'Go home.']]), function () { stgClear();", 'enf2')
+edit("function gymWake(lines, done) { fadeBlack(function () { stageGym(true); },", "function gymWake(lines, done) { fadeBlack(function () { stageGym(true); /* CH2STG: pose Ryo on the cot while the screen is still black, so no standing frame shows after the flash */ var pre = R.STG && R.STG.pre; if (pre) { R.STG.pre = null; try { pre(); } catch (e) {} } },", "gymWakePre")
 edit("gymWake(cat([D('Canvas and liniment. Genji\\u2019s gym. You are on the mat.'), ['kurogane', 'Hold still.']", "gymWake(R.STG.wakeEnf(cat([D('Canvas and liniment. Genji\\u2019s gym. You are on the mat.'), ['kurogane', 'Hold still.']", 'wakeEnf1')
 edit("['aoi', 'Don\\u2019t be sorry. Be careful.']] }))); }); return; }", "['aoi', 'Don\\u2019t be sorry. Be careful.']] })))); }); return; }", 'wakeEnf2')
 edit("lock(1); if (!bWon) kneel(1); sc(aoiDown(bWon), function () {", "lock(1); /* CH2STG v1 */ sc(R.STG.blockLoss(bWon, aoiDown(bWon)), function () { stgClear();", 'blk')
