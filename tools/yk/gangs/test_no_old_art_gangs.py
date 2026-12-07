@@ -10,7 +10,7 @@ import asyncio, sys, json, re, http.server, socketserver, threading, functools
 from pathlib import Path
 from playwright.async_api import async_playwright
 root = Path(sys.argv[1]); PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 52310; QUICK = len(sys.argv) > 3
-NEWBASE = r'(c2_suit[KN][12]|c2_bosoK[12]|mb2_gameK|mb2_depotK|bouncer[KN]|n13sbK|ck_hostessK|ck_dealer[KN]|ck_cashierK)'
+NEWBASE = r'(c2_suit[KN][12]|c2_bosoK[12]|mb2_gameKB?|mb2_depotK|bouncer[KN]|n13sbK|ck_hostessK|ck_dealer[KN]|ck_cashierK)'
 WHO = {'c2_suit', 'c2_boso', 'bouncer', 'mb2_game', 'mb2_depot', 'n13sb', 'ck_hostess', 'ck_dealer', 'ck_bartender', 'ck_cashier'}
 NEWLOOP = re.compile(r'^c2x_act_(suit|boso)(K2)?$')
 SHEETS = '(walk|run|hurt|kn|lie|map|fig|idle|fig_hurt|fig_down)'
@@ -68,8 +68,8 @@ async def collect(pg, tag):
     els = await pg.evaluate("(()=>{var o=[];window.__S.els.forEach(function(r){o.push(r)});return o})()"); n = analyse(tag, els); print(f'  {tag}: {n} tracked, bad so far {len(BAD)}', flush=True); return n
 AUDIT = r"""(function(){ var bad=[], n=0, re=/^(bouncer|jin|masa|mb2_game|mb2_depot|c2_suit|c2_suitR|c2_suitg|c2_boso|c2_bosoD|c2_bosog|n13sb|ck_hostess|ck_dealer|ck_bartender|ck_cashier)_/;
   Object.keys(IMG).forEach(function(k){ if(!re.test(k)&&!/^c2x_act_(suit|boso)/.test(k)) return; n++; var v=String(IMG[k]);
-    if(!/^world\/(c2_suit[KN][12]|c2_bosoK[12]|mb2_gameK|mb2_depotK|bouncer[KN]|n13sbK|ck_hostessK|ck_dealer[KN]|ck_cashierK)_[a-z_]+\.webp|^world\/c2x_act_(suit|boso)[KN][12]\.webp/.test(v)) bad.push(k+' -> '+v.slice(0,60)); });
-  ['mb2_game','mb2_depot','bouncer','n13sb','c2_suit','c2_boso','c2_suitR','c2_bosoD','ck_hostess','ck_dealer','ck_bartender','ck_cashier'].forEach(function(id){ var p=PT[id]; if(!p||!IMG[p]||!/^world\/[a-z0-9_]+[KN][12]?_fig\.webp/.test(IMG[p])) bad.push('PT.'+id+' -> '+p+' '+String(IMG[p]).slice(0,40)); });
+    if(!/^world\/(c2_suit[KN][12]|c2_bosoK[12]|mb2_gameKB?|mb2_depotK|bouncer[KN]|n13sbK|ck_hostessK|ck_dealer[KN]|ck_cashierK)_[a-z_]+\.webp|^world\/c2x_act_(suit|boso)[KN][12]\.webp/.test(v)) bad.push(k+' -> '+v.slice(0,60)); });
+  ['mb2_game','mb2_depot','bouncer','n13sb','c2_suit','c2_boso','c2_suitR','c2_bosoD','ck_hostess','ck_dealer','ck_bartender','ck_cashier'].forEach(function(id){ var p=PT[id]; if(!p||!IMG[p]||!/^world\/[a-z0-9_]+([KN][12]?|KB)_fig\.webp/.test(IMG[p])) bad.push('PT.'+id+' -> '+p+' '+String(IMG[p]).slice(0,40)); });
   var C=(window.CARD_DATA||{}).chars||{}; ['mb2_game','mb2_depot','bouncer','c2_suit','c2_suitg','c2_boso','c2_bosog'].forEach(function(id){ var c=C[id]; if(!c) return; var f=c.fig; if(!f||!IMG[f]||!/^world\//.test(IMG[f])) bad.push('card '+id+' fig '+f+' '+String(IMG[f]).slice(0,40)); ['_hurt','_down'].forEach(function(x){ if(IMG[f+x]&&!/^world\//.test(IMG[f+x])) bad.push('card '+id+' '+f+x); }); });
   if(typeof PC_FIG!=='undefined') PC_FIG.forEach(function(k){ if(/^(bouncer|c2_suit|c2_boso|mb2_game|mb2_depot)_fig$/.test(k)) bad.push('PC_FIG '+k); });
   ['c2x_act_suit-src','c2x_act_boso-src'].forEach(function(i){ if(document.getElementById(i)) bad.push('embedded '+i); });
