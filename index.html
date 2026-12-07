@@ -87207,7 +87207,25 @@ try { glintReg('gkbar', function () { if (typeof gymRoom !== 'function' || gymRo
     ev('world:sotar:ready');
   } catch (eSR) { try { ev('world:sotar:err:' + (eSR && eSR.message)); } catch (e2) {} }
 })();
-/* @@FFF_SOTAR_END */
+/* @@FFF_SOTAR_END */ /* @@FFF_RYOAOI_BEGIN (tools/ryoaoi, Erik t1698u / t1700u): Ryo v7 + Aoi v4 are the real ones. Every overworld sheet of the school uniform AND of
+ * every outfit (13 looks incl. the Ch2 gang-boss sets) is code-painted on the approved Flip-type rig (tools/ryoaoi/ra.js + wardrobe.js, bake.py),
+ * baked once to world/*.webp: walk, jog (Ryo 12 frames contacts 0/6, Aoi 8 frames contacts 0/4, taps + dust unchanged), ready, kneel, spar kneel,
+ * carry, heavy carry and the cap variants. Aoi is in her battle-sprite green. Portraits and battle figures are untouched. No loops. */
+(function () { try {
+  var TOK = 'ra1', WHO = ['ryo', 'aoi'], SH = ['walk', 'jog', 'rdy', 'kn', 'sparkn', 'carry', 'hcarry', 'walk_cap', 'jog_cap', 'rdy_cap'],
+    OFK = ['hoodie', 'rider', 'suit', 'sukajan', 'peacoat', 'oilskin', 'mariner', 'yankii', 'yankiil', 'yankiis', 'kitsune', 'yuhappi', 'nightrun'];
+  function u(k) { return 'world/' + k + '.webp?v=' + TOK; }
+  var UB = (window.FFF_UNISETS && FFF_UNISETS.base) || null;
+  WHO.forEach(function (w) { SH.forEach(function (s) { var key = w + '_' + s; IMG[key] = u(key);
+      if (typeof OF_BASE !== 'undefined' && (key in OF_BASE)) OF_BASE[key] = IMG[key]; if (UB && (key in UB)) UB[key] = IMG[key]; });
+    OFK.forEach(function (k) { SH.forEach(function (s) { IMG['of_' + w + '_' + k + '_' + s] = u('of_' + w + '_' + k + '_' + s); }); }); });
+  SHC.ryo_jog = 12; SHC.aoi_jog = 8; ['walk', 'carry', 'hcarry'].forEach(function (s) { SHC['ryo_' + s] = SHC['aoi_' + s] = 8; });
+  ['rdy', 'kn', 'sparkn'].forEach(function (s) { SHC['ryo_' + s] = SHC['aoi_' + s] = 4; }); SHR.ryo_sparkn = SHR.aoi_sparkn = 4;
+  OFK.forEach(function (k) { WHO.forEach(function (w) { SH.forEach(function (s) { var b = w + '_' + s.replace('_cap', ''); if (SHC[b]) SHC['of_' + w + '_' + k + '_' + s] = SHC[b]; if (SHR[b]) SHR['of_' + w + '_' + k + '_' + s] = SHR[b]; }); }); });
+  try { if (typeof ofApply === 'function' && typeof W !== 'undefined' && W && W.ryo) ofApply(); } catch (e1) {}
+  window.FFF_RYOAOI = { tok: TOK, sheets: SH, outfits: OFK };
+} catch (eRA) { try { ev('world:ryoaoi:err:' + (eRA && eRA.message)); } catch (e2) {} } })();
+/* @@FFF_RYOAOI_END */
 /* @@FFF_RBG_BEGIN roombg-fix: leftover room canvases.
  * Each Ch2 room painter (Minato-s\u014d / Hase s2P2Room_*, Funayado s2P3Room_boat, Quay garage s2P4Room_gar,
  * depot s2P5Room_*, Chiyo Wagashi s2Room, j6 rooms j6Room_*) only cleans up while its own room is painting,
