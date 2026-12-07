@@ -42,7 +42,8 @@
         { id: 'crack', r: [730, 30, 800, 240], at: [770, 300], face: 3, lab: 'Look', L: [D('A hairline crack runs up the back wall to the ceiling. Faint light breathes in it, purple-gray. A brass gauge is bolted beside it.'), ['aoi', 'Like the one under the main court.'], ['ryo', 'Smaller.'], ['aoi', 'Down here. Look up.']] }] },
     sec: { n: 'Central Tower \u00b7 Security Office', fl: 'G', w: 1000, h: 900, T: 250, surf: 'wood', block: [[200, 330, 580, 400], [700, 300, 870, 530], [140, 600, 250, 760]],
       doors: [{ id: 'lob', side: 'E', p: 470, to: 'lob', lab: 'LOBBY' }],
-      looks: [{ id: 'tapes', r: [700, 300, 870, 530], at: [660, 420], face: 2, lab: 'Read', L: [D('A shelf of tape reels, four on the middle row, labelled by hand: NAILS. MASA. G\u014cDA. JIN.'), D('Each one is a month of their best nights. Wins, mostly.'), ['ryo', 'They filmed them winning.'], ['aoi', 'Every win dug a little deeper. They were measuring it.']] },
+      looks: [{ id: 'locker', r: [140, 600, 250, 760], at: [290, 680], face: 1, lab: 'Open', key: 'cardA', L: [D('The key locker hangs open. One hook still has a keycard on it, stamped A.'), ['aoi', 'The stair door.']] },
+        { id: 'tapes', r: [700, 300, 870, 530], at: [660, 420], face: 2, lab: 'Read', L: [D('A shelf of tape reels, four on the middle row, labelled by hand: NAILS. MASA. G\u014cDA. JIN.'), D('Each one is a month of their best nights. Wins, mostly.'), ['ryo', 'They filmed them winning.'], ['aoi', 'Every win dug a little deeper. They were measuring it.']] },
         { id: 'screens', r: [150, 40, 520, 180], at: [340, 290], face: 3, lab: 'Look', L: [D('Eight screens. The arcade, the Game Center, the bathhouse, the depot. Chuo-dori. This lobby.'), ['ryo', 'They watched the whole town.'], ['aoi', 'And us, coming in.']] }] },
     mail: { n: 'Central Tower \u00b7 Mail & Sorting', fl: 'G', w: 1000, h: 900, T: 250, surf: 'concrete', block: [[300, 470, 700, 580], [160, 650, 280, 730], [780, 660, 900, 740]],
       doors: [{ id: 'lob', side: 'W', p: 470, to: 'lob', lab: 'LOBBY' }, { id: 'dock', side: 'E', p: 470, to: 'dock', lab: 'DOCK' }],
@@ -50,10 +51,56 @@
         { id: 'holes', r: [140, 36, 860, 200], at: [500, 290], face: 3, lab: 'Look', L: [D('Pigeonholes in four blocks, one per boss. Receipts in every slot. Dates. Serials. No names.')] }] },
     dock: { n: 'Central Tower \u00b7 Loading Dock', fl: 'G', w: 1280, h: 900, T: 250, surf: 'concrete', block: [[200, 380, 380, 540], [940, 400, 1150, 560], [560, 560, 730, 670], [420, 640, 520, 720]],
       doors: [{ id: 'mail', side: 'W', p: 470, to: 'mail', lab: 'MAIL' }, { id: 'freight', side: 'N', p: 760, to: 'ledg', kind: 'freight', floor: '2', key: 'freight', lock: 'The freight lift is powered down. A key switch on the panel. Someone upstairs holds it.' }],
-      looks: [{ id: 'manifest', r: [740, 380, 790, 420], at: [760, 470], face: 3, lab: 'Read', L: [D('A depot manifest on a clipboard: \u201cBlanks, 30 per crate. Freight lift. Roof.\u201d'), ['ryo', 'The depot crates. They came here.'], ['aoi', 'Blanks. Empty medallions, waiting for a crack.']] },
+      looks: [{ id: 'manifest', r: [740, 380, 790, 420], at: [760, 470], face: 3, lab: 'Read', key: 'freight', L: [D('A depot manifest on a clipboard: \u201cBlanks, 30 per crate. Freight lift. Roof.\u201d'), ['ryo', 'The depot crates. They came here.'], ['aoi', 'Blanks. Empty medallions, waiting for a crack.'], D('A lift key hangs off the clipboard on a string. Ryo takes it.')] },
         { id: 'blanks', r: [560, 560, 730, 670], at: [645, 720], face: 3, lab: 'Look', L: [D('An open crate of black discs in straw. Two rings. Ten marks. One cut backwards. No glow at all.'), ['aoi', 'Nothing in them yet.'], ['ryo', 'Yet.']] }] }
   };
-  var ORDER = GW.ORDER = ['lob', 'sec', 'mail', 'dock'];
+
+  var VS = function (id, x, y, food) { return { id: 'v_' + id, r: [x, y, x + 70, y + 110], at: [x + 35, y + 150], face: 3, vm: food ? 'food' : 'soda' }; };
+  var MORE = {
+    ledg: { n: 'Central Tower \u00b7 Ledger Hall', fl: '2', w: 1280, h: 900, T: 250, surf: 'wood', block: [[220, 380, 520, 450], [220, 560, 520, 630], [760, 380, 1060, 450], [760, 560, 1060, 630]],
+      doors: [{ id: 'stdn', side: 'S', p: 380, to: 'lob', lab: '' }, { id: 'frdn', side: 'S', p: 900, to: 'dock', lab: '' }, { id: 'assay', side: 'W', p: 500, to: 'assay', lab: 'ASSAY' }, { id: 'brk', side: 'E', p: 500, to: 'brk', lab: 'BREAK' },
+        { id: 'stup', side: 'N', p: 600, to: 'teth', kind: 'stair', key: 'cardB', lock: 'The stair up takes a second keycard. A small B on the reader.' }],
+      looks: [{ id: 'book', r: [240, 390, 320, 440], at: [370, 500], face: 3, lab: 'Read', L: [D('The master book. This batch, line by line: \u201cissued R / placed T\u201d. And beside each one a date to come back. Trade-up: CT, when full.'), ['ryo', 'R gave them out. Tetsu placed them.'], ['aoi', 'And every one of them was coming back here.']] },
+        { id: 'deals', r: [820, 30, 1120, 190], at: [970, 300], face: 3, lab: 'Read', L: [D('A wall board of every deal in town. Red lines through the ones that came back full. Four rows near the bottom with no line through them yet.'), ['aoi', 'Ours.']] }] },
+    assay: { n: 'Central Tower \u00b7 Assay Room', fl: '2', w: 1000, h: 900, T: 250, surf: 'stone', block: [[200, 380, 460, 460], [560, 380, 820, 460], [150, 620, 290, 720]],
+      doors: [{ id: 'ledg', side: 'E', p: 500, to: 'ledg', lab: 'HALL' }],
+      looks: [{ id: 'chart', r: [300, 30, 700, 190], at: [500, 300], face: 3, lab: 'Read', L: [D('A colour chart. Tint depth along the top, crack width down the side. The pale rows are filled in. The deepest rows say the same thing in neat print:'), ['', '<p class="dim"><b>none on file. Wider crack needed.</b></p>'], ['ryo', 'Deeper colour, wider crack.'], ['aoi', 'They\u2019re not making them stronger. They\u2019re digging deeper.']] },
+        { id: 'drawer', r: [150, 620, 290, 720], at: [220, 770], face: 3, lab: 'Open', key: 'cardB', L: [D('The card drawer. Index cards for every medallion that came back. Under them, a keycard stamped B.'), ['ryo', 'Upstairs.']] },
+        { id: 'cases', r: [560, 380, 820, 460], at: [690, 510], face: 3, lab: 'Look', L: [D('Four glass cases, empty, each with a tint card: amber, blue, pink, gold.'), ['aoi', 'Our four. Their places were ready.']] }] },
+    brk: { n: 'Central Tower \u00b7 Break Room', fl: '2', w: 1000, h: 900, T: 250, surf: 'wood', safe: 1, mus: 'c2night', block: [[120, 290, 280, 400], [400, 330, 600, 390], [360, 520, 640, 640], [830, 300, 890, 342]],
+      doors: [{ id: 'ledg', side: 'W', p: 500, to: 'ledg', lab: 'HALL' }], vend: [VS('gwa1', 120, 290, 0), VS('gwa2', 210, 290, 1)], kit: { id: 'kitA', r: [830, 300, 890, 342], at: [860, 400], face: 3 },
+      looks: [{ id: 'rota', r: [640, 40, 760, 190], at: [700, 300], face: 3, lab: 'Read', L: [D('The calendar. Tonight is circled twice in red. Under it, the night rota, pinned with a tack:'), ['', '<p class="dim">Eleven-forty. Four, full. <b>Elders\u2019 table: 40.</b></p>'], ['aoi', 'Forty what?'], ['ryo', 'Something he\u2019s counting.']] },
+        { id: 'coats', r: [130, 80, 230, 240], at: [330, 290], face: 3, lab: 'Look', L: [D('A coat rack. Four long gray coats on the hooks, damp from the rain. A plain black disc sewn at every collar.'), ['aoi', 'Blanks. The staff don\u2019t want anything. They just carry.']] }] },
+    teth: { n: 'Central Tower \u00b7 Tether Hall', fl: '3', w: 1280, h: 900, T: 250, surf: 'concrete', block: [[240, 340, 560, 430], [240, 570, 560, 660], [740, 570, 1060, 660], [820, 330, 1120, 410]],
+      doors: [{ id: 'stdn', side: 'S', p: 640, to: 'ledg', lab: '' }, { id: 'gal', side: 'E', p: 480, to: 'gal', lab: 'GALLERY' }, { id: 'stup', side: 'N', p: 600, to: 'chamb', kind: 'stair', key: 'gauge', lock: 'The stair up is chained. A brass padlock shaped like a gauge face.' }],
+      looks: [{ id: 'stands', r: [240, 340, 560, 440], at: [400, 490], face: 3, lab: 'Look', L: [D('Black iron stands. A dark thread runs from each one down into its own crack in the floor. Four carry the bosses\u2019 names. Those threads hang slack now, thin as hair.'), ['aoi', 'Our four. The threads went slack when we took them.'], ['ryo', 'And the rest?'], D('Older stands behind them. The names scratched off. Their threads still tight.')] },
+        { id: 'log', r: [820, 330, 1120, 410], at: [970, 460], face: 3, lab: 'Read', L: [D('The tether log. Beside each boss, column after column: + every use. The last mark on each line is a night they lost.'), ['ryo', 'The nights we took them.'], ['aoi', 'Every win dug. Every loss stopped it.']] }] },
+    gal: { n: 'Central Tower \u00b7 Crack Gallery', fl: '3', w: 1400, h: 900, T: 250, surf: 'wood', block: [[1120, 600, 1260, 710]],
+      doors: [{ id: 'teth', side: 'W', p: 480, to: 'teth', lab: 'TETHERS' }, { id: 'trade', side: 'E', p: 480, to: 'trade', lab: 'COUNTER' }],
+      looks: [{ id: 'marks', r: [380, 30, 920, 240], at: [650, 300], face: 3, lab: 'Read', L: [D('Two cracks climb the wall side by side, chalk names beside them: G\u014cDA. MASA. Chalk width marks every week, each dated. One mark per win.'), ['aoi', 'They measured them like children on a door frame.'], ['ryo', 'Growing.']] },
+        { id: 'gauges', r: [180, 400, 1060, 470], at: [700, 520], face: 3, lab: 'Look', key: 'gauge', L: [D('A row of brass gauges. One hangs crooked, its face loose. Behind it, on a nail, a brass key shaped like a gauge face.'), ['ryo', 'The chain on the stair.']] },
+        { id: 'shaft', r: [1120, 600, 1260, 710], at: [1190, 760], face: 3, lab: 'Look' }] },
+    trade: { n: 'Central Tower \u00b7 Trade Counter', fl: '3', w: 1000, h: 900, T: 250, surf: 'wood', block: [[200, 380, 800, 480], [470, 500, 530, 530]],
+      doors: [{ id: 'gal', side: 'W', p: 480, to: 'gal', lab: 'GALLERY' }],
+      looks: [{ id: 'card', r: [380, 60, 620, 180], at: [500, 300], face: 3, lab: 'Read', L: [D('The price card: BRING IT FULL. WALK OUT STRONGER.'), D('On the back, in small print: Each step up = a wider crack.'), ['aoi', 'A stronger one is tied to a wider hole.'], ['ryo', 'So trading up digs faster.']] },
+        { id: 'trays', r: [210, 386, 790, 426], at: [500, 530], face: 3, lab: 'Look', L: [D('Velvet trays of medallions in deep tints. Each one is tied by a thread that runs up the wall and out toward the gallery\u2019s widest crack.'), ['ryo', 'Bait.'], ['aoi', 'Don\u2019t touch them.']] }] },
+    chamb: { n: 'Central Tower \u00b7 Crack Chamber', fl: '4', w: 1280, h: 900, T: 250, surf: 'concrete', block: [[180, 300, 250, 350], [150, 455, 1130, 475], [150, 625, 1130, 645]],
+      open: [[90, 250, 1190, 455], [90, 475, 160, 625], [1120, 475, 1190, 625], [90, 645, 1190, 850]],
+      doors: [{ id: 'stdn', side: 'S', p: 640, to: 'teth', lab: '' }, { id: 'meet', side: 'E', p: 360, to: 'meet', lab: 'MEETING' }, { id: 'elev', side: 'N', p: 600, to: 'elev', lab: 'LIFT HALL', key: 'express', lock: 'The lift hall door has a brass lock. The key isn\u2019t on its hook.' }],
+      looks: [{ id: 'board', r: [860, 40, 1130, 180], at: [995, 300], face: 3, lab: 'Read', L: [D('The standing board. One line at the top, in gold: R \u00b7 36 / 40. Other cells listed below it. None above 39.'), ['ryo', 'Thirty-six.'], ['aoi', 'And forty is the Elders\u2019 table. Four short.'], ['ryo', 'Four medallions short.']] },
+        { id: 'crack', r: [180, 480, 1100, 620], at: [640, 420], face: 0, lab: 'Look', L: [D('The widest crack in the building splits the floor between the railings. Light breathes up through it, cold and slow.'), ['aoi', 'This one\u2019s old. It goes under the roof.'], ['ryo', 'Don\u2019t lean on the rail.']] },
+        { id: 'hook', r: [180, 300, 250, 350], at: [215, 400], face: 3, lab: 'Look', L: [D('A key hook marked EXPRESS. Empty.'), ['aoi', 'Someone carries it.']] }] },
+    meet: { n: 'Central Tower \u00b7 Meeting Room', fl: '4', w: 1000, h: 900, T: 250, surf: 'wood', safe: 1, mus: 'c2night', block: [[120, 290, 280, 400], [300, 400, 700, 560], [830, 300, 890, 342]],
+      doors: [{ id: 'chamb', side: 'W', p: 500, to: 'chamb', lab: 'CHAMBER' }], vend: [VS('gwb1', 120, 290, 0), VS('gwb2', 210, 290, 1)], kit: { id: 'kitB', r: [830, 300, 890, 342], at: [860, 400], face: 3 },
+      looks: [{ id: 'sched', r: [400, 450, 460, 500], at: [430, 610], face: 3, lab: 'Read', L: [D('The schedule, set at the head of the table: \u201cTrade-up: four, full. T to attend.\u201d'), ['aoi', 'Five chairs. Four bosses and Tetsu.'], ['ryo', 'Nobody\u2019s coming.']] },
+        { id: 'letter', r: [570, 450, 630, 500], at: [600, 610], face: 3, lab: 'Read', L: [D('A carbon copy of a letter. To \u201cH, Tide-Gate\u201d. One line underlined:'), ['', '<p class="dim">\u201cThe old blood has woken.\u201d</p>'], ['aoi', 'Old blood. He means the Wardens.'], ['ryo', 'He means you.']] },
+        { id: 'clock', r: [450, 70, 550, 170], at: [500, 300], face: 3, lab: 'Look', L: [D('The clock on the wall reads 11:40. It isn\u2019t running. Someone stopped it there.')] }] },
+    elev: { n: 'Central Tower \u00b7 Elevator Hall', fl: '4', w: 1000, h: 900, T: 250, surf: 'stone', block: [],
+      doors: [{ id: 'chamb', side: 'S', p: 500, to: 'chamb', lab: '' }, { id: 'lift', side: 'N', p: 500, to: 'roof', kind: 'express', floor: 'R' }],
+      looks: [{ id: 'chalk', r: [130, 40, 360, 140], at: [250, 300], face: 3, lab: 'Look', L: [D('Chalk on the wall. Strokes in threes. Three groups of three. A fourth group, begun: one stroke.'), ['ryo', '{quiet}He counts.{/quiet}']] }] }
+  };
+  Object.keys(MORE).forEach(function (k) { R[k] = MORE[k]; });
+  var ORDER = GW.ORDER = ['lob', 'sec', 'mail', 'dock', 'ledg', 'assay', 'brk', 'teth', 'gal', 'trade', 'chamb', 'meet', 'elev'];
   function rid(k) { return 'c2_gw_' + k; }
   function kOf(rk) { var m = /^gw([a-z]+)$/.exec(String(rk || '')); return m && R[m[1]] ? m[1] : null; }
   GW.kOf = kOf;
@@ -67,10 +114,11 @@
   function defs() { Object.keys(R).forEach(function (k) { var r = R[k], id = rid(k); if (INT[id]) return; C2R['gw' + k] = id;
       var spots = []; r.doors.forEach(function (d) { var q = doorSpot(r, d); d.q = q; if (d.to === 'town') { spots.push({ id: 'exit', r: q.r, at: q.at, face: 0 }); return; }
         spots.push({ id: 'gw_d_' + k + '_' + d.id, r: q.r, at: q.at, face: q.face, lab: d.dead ? 'Look' : 'Go' }); });
+      (r.vend || []).forEach(function (v) { spots.push(v); }); if (r.kit) spots.push({ id: 'gw_k_' + k, r: r.kit.r, at: r.kit.at, face: r.kit.face, lab: 'First aid' });
       (r.looks || []).forEach(function (l) { spots.push({ id: 'gw_l_' + k + '_' + l.id, r: l.r, at: l.at, face: l.face, lab: l.lab || 'Look' }); });
       var ent = r.doors[0].q.land;
-      INT[id] = { id: id, n: r.n, w: r.w, h: r.h, src: 'world/gw_' + k + '.paint', tiles: 1, cell: 15, dg: 'c2', c2: 'gw' + k, deep: 1, safe: r.safe ? 1 : 0, mus: r.mus || 'c2complex', gw: k,
-        open: [[90, r.T, r.w - 90, r.h - 50]], block: r.block.slice(), base: r.block.slice(), 'in': ent, back: ent, spots: spots };
+      INT[id] = { id: id, n: r.n, w: r.w, h: r.h, src: 'world/gw_' + k + '.paint', tiles: 1, cell: 15, dg: 'c2', c2: 'gw' + k, deep: 1, safe: r.safe ? 1 : 0, c2lm: r.safe ? 0 : 1, mus: r.mus || 'c2complex', gw: k,
+        open: r.open || [[90, r.T, r.w - 90, r.h - 50]], block: r.block.slice(), base: r.block.slice(), 'in': ent, back: ent, spots: spots };
       if (typeof TAGS_IN !== 'undefined') TAGS_IN[id] = {}; });
     var AMB = root.FFF_AMB_X = root.FFF_AMB_X || {};
     Object.keys(R).forEach(function (k) { AMB['gw' + k] = R[k].amb || { top: 'rgba(170,160,210,.16)', bot: 'rgba(20,14,34,.32)', rain: 0, motes: 6, lamps: [] }; });
@@ -86,6 +134,11 @@
     CV.id = 'gwRoom'; CV.style.cssText = 'position:absolute;left:0;top:0;width:' + r.w + 'px;height:' + r.h + 'px;pointer-events:none;z-index:1';
     document.querySelectorAll('#gwRoom').forEach(function (o) { if (o !== CV) o.remove(); }); if (CV.parentNode !== m) m.insertBefore(CV, m.firstChild); m.style.backgroundImage = 'none'; }
   GW.paint = paint; GW.freeCanvas = freeCanvas;
+  GW.PKEY = function (k) { return Object.keys(G().keys).sort().join(',') + (G().kit && G().kit[k] ? ':kit' : ''); };
+  /* the room's machines + the SAFE ROOM plaque are DOM (the same .wvend tiles as town) */
+  function popProps(k) { var r = R[k]; (r.vend || []).forEach(function (v) { var id = v.id.slice(2), e = document.createElement('i'), left = c2VmLeft(id) && c2S().vm[id] !== 0;
+      e.className = 'wvend in' + (v.vm === 'food' ? ' food' : '') + (left ? '' : ' empty'); e.dataset.lv = id; e.style.backgroundImage = 'url(' + IMG.vend + ')'; e.style.left = (v.r[0] + 35) + 'px'; e.style.top = (v.r[3] - 6) + 'px'; e.style.zIndex = 100 + Math.round(v.r[3]); layer.appendChild(e); W.ints.push({ el: e }); }); }
+  GW.popProps = popProps;
 
   /* ---------------- 3. moving: the tower door, room to room, back out ---------------- */
   function go(k, land) { if (W.fading) return; W.path = []; W.dlg = true; evg('go:' + k);
@@ -102,7 +155,18 @@
     if (!R[d.to]) { lockIn(1); talk([D('The way up is sealed for now.')], function () { lockIn(0); }); return true; }
     go(d.to, landFrom(d.to, k)); return true; }
   function look(k, id) { var l = (R[k].looks || []).filter(function (q) { return q.id === id; })[0]; if (!l || busy()) return true; G().look[k + ':' + id] = 1; sv(); evg('look:' + k + ':' + id);
-    lockIn(1); talk(typeof l.L === 'function' ? l.L() : l.L, function () { lockIn(0); if (l.after) l.after(); }); return true; }
+    if (k === 'gal' && id === 'shaft') { shaft(); return true; }
+    var Ls = typeof l.L === 'function' ? l.L() : l.L; if (l.key && G().keys[l.key]) Ls = Ls.slice(0, 1).concat([D('Nothing else here.')]);
+    lockIn(1); talk(Ls, function () { lockIn(0); if (l.key && !G().keys[l.key]) giveKey(l.key); if (l.after) l.after(); }); return true; }
+  var KEYN = GW.KEYN = { cardA: 'Keycard A', freight: 'Freight lift key', cardB: 'Keycard B', gauge: 'Gauge key', express: 'Express lift key' };
+  function giveKey(id) { G().keys[id] = 1; sv(); evg('key:' + id); try { AU.play('place'); } catch (e) {} try { toast('Got: \ud83d\udd11 ' + KEYN[id]); } catch (e) {} paint(); }
+  GW.giveKey = giveKey;
+  /* the gallery shaft: a one-way drop back to the loading dock (the shortcut down) */
+  function shaft() { lockIn(1); talk([D('A hatch over a shaft. A rope ladder goes straight down into the dark. Stencilled on the lid: DOCK.'), ['aoi', 'A way back down. Not up.']], function () { lockIn(0);
+      dialog('<b>The shaft</b><p>Climb down to the Loading Dock? It\u2019s one way: the freight lift brings you back up.</p>', [['Stay', null], ['Climb down', function () { evg('shaft'); go('dock', [900, 700, 3]); }, 'hot']]); }); }
+  function kit(k) { var r = R[k], g = G(); if (g.kit && g.kit[k]) { try { toast('The first-aid kit is empty.'); } catch (e) {} return true; }
+    g.kit = g.kit || {}; g.kit[k] = 1; var h0 = SAVE.hp | 0; SAVE.hp = Math.max(h0, MAXHP); sv(); try { hud(); } catch (e) {} try { AU.play('pl_heal', { gain: 0.5 }); } catch (e) {} evg('kit:' + k + ':' + h0);
+    try { toast('First-aid kit: patched up. Full HP.'); } catch (e) {} return true; }
   var ARRIVE = GW.ARRIVE = {};
   function arrive(k) { var g = G(); var first = !g.seen[k]; g.seen[k] = 1; sv(); evg('arrive:' + k + (first ? ':1' : ''));
     try { if (typeof qBanner === 'function' && first) qBanner(R[k].fl === 'G' ? 'GROUND FLOOR' : 'FLOOR ' + R[k].fl, R[k].n.split(' \u00b7 ')[1], ''); } catch (e) {}
@@ -140,10 +204,12 @@
           var rk = kOf(k); if (rk && on()) { if (a === 'exit') { if (!busy()) toTown(); return true; }
             var m = /^gw_d_([a-z]+)_([a-z0-9]+)$/.exec(a); if (m) return useDoor(m[1], m[2]);
             m = /^gw_l_([a-z]+)_([a-z0-9]+)$/.exec(a); if (m) return look(m[1], m[2]);
+            if (a === 'gw_k_' + rk) return kit(rk);
             if (GW.ACT && GW.ACT[a]) return GW.ACT[a](rk) !== false; } } catch (e) { evg('err:act:' + (e && e.message)); } return ac0.apply(this, arguments); }; }
-    if (typeof c2Pop === 'function') { var pop0 = c2Pop; c2Pop = function () { var r = pop0.apply(this, arguments); try { if (on()) { paint(); if (here() && GW.pop) GW.pop(here()); winOff(); } } catch (e) { evg('err:pop:' + (e && e.message)); } return r; }; }
+    if (typeof c2Pop === 'function') { var pop0 = c2Pop; c2Pop = function () { var r = pop0.apply(this, arguments); try { if (on()) { paint(); if (here()) { popProps(here()); if (GW.pop) GW.pop(here()); } winOff(); } } catch (e) { evg('err:pop:' + (e && e.message)); } return r; }; }
     if (typeof c2Go === 'function') { var go0 = c2Go; c2Go = function () { var r = go0.apply(this, arguments); try { if (on()) later(0, paint); } catch (e) {} return r; }; }
     if (typeof c2DoorOf === 'function') { var dr0 = c2DoorOf; c2DoorOf = function (k) { if (kOf(k)) return dr0('roof'); return dr0.apply(this, arguments); }; }
+    if (typeof c2Vend === 'function') { var vd0 = c2Vend; c2Vend = function () { var L = vd0.apply(this, arguments); try { var k = here(); if (k && R[k].vend) { L = L.slice(); R[k].vend.forEach(function (v) { var id = v.id.slice(2); if (c2S().vm[id] == null) c2S().vm[id] = 3; L.push([id, v.vm, v.r[0], v.r[1]]); }); } } catch (e) {} return L; }; }
     if (typeof c2Surf === 'function') { var sf0 = c2Surf; c2Surf = function () { var k = here(); if (k) return R[k].surf || 'stone'; return sf0.apply(this, arguments); }; }
     try { (INT.c2_town.spots || []).forEach(function (s) { if (s.id === 'lk_tower') { var l0 = s.lab; s.lab = function () { try { if (live() && !owed()) return 'Enter'; } catch (e) {} return typeof l0 === 'function' ? l0() : (l0 || 'Look'); }; } }); } catch (eL) {}
     if (typeof c2Sig === 'function') { var sg0 = c2Sig; c2Sig = function () { var r = sg0.apply(this, arguments); try { if (here()) r += ':gw' + JSON.stringify(G().keys).length; } catch (e) {} return r; }; }

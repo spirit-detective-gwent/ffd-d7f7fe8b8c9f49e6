@@ -91,3 +91,77 @@
     hb(g, 560, 560, 170, 110, '#a07a4a', 3, 2); g.fillStyle = '#d8c07a'; g.fillRect(566, 566, 158, 98); for (var i = 0; i < 12; i++) disc(g, 586 + (i % 6) * 26, 590 + ((i / 6) | 0) * 40, 10, 0);
     hb(g, 420, 690, 100, 30, '#c03028', 3, 4); g.strokeStyle = INK; g.lineWidth = 4; g.beginPath(); g.moveTo(470, 690); g.lineTo(470, 640); g.stroke(); he(g, 470, 636, 10, 6, '#c03028', 2);
     paper(g, 760, 400, 44, 30, -0.1); lamp(g, 640, 300, 260, 'rgba(255,220,150,.16)'); };
+  function scales(g, x, y) { hb(g, x - 4, y - 60, 8, 60, '#b08a36', 2, 1); hb(g, x - 50, y - 64, 100, 6, '#c9a54a', 2, 2); [x - 44, x + 44].forEach(function (px) { g.strokeStyle = '#7a5a20'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(px, y - 58); g.lineTo(px - 12, y - 30); g.moveTo(px, y - 58); g.lineTo(px + 12, y - 30); g.stroke(); he(g, px, y - 28, 16, 5, '#c9a54a', 2); }); hb(g, x - 30, y, 60, 10, '#7a5a20', 2, 2); }
+  function vend(g, x, y, food) { hb(g, x, y, 70, 110, food ? '#c8503a' : '#2a6ab0', 3, 4); hb(g, x + 8, y + 10, 54, 60, '#d8e4ee', 2, 2); for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) he(g, x + 18 + i * 17, y + 22 + j * 18, 5, 6, ['#e04040', '#40a0e0', '#f0c040'][(i + j) % 3], 1); hb(g, x + 22, y + 82, 26, 14, '#1a1a20', 1.5, 2); }
+  function kitBox(g, x, y) { hb(g, x, y, 60, 42, '#f2efe6', 3, 4); g.fillStyle = '#d02828'; g.fillRect(x + 25, y + 9, 10, 24); g.fillRect(x + 18, y + 16, 24, 10); }
+  function standRow(g, x, y, n, labs, slack) { for (var i = 0; i < n; i++) { var sx = x + i * 90; hb(g, sx - 6, y - 70, 12, 70, '#1c1a22', 2, 2); he(g, sx, y - 74, 16, 6, '#2a2630', 2); hb(g, sx - 20, y, 40, 10, '#1c1a22', 2, 2);
+      g.strokeStyle = slack && slack[i] ? 'rgba(170,150,210,.35)' : 'rgba(40,24,60,.9)'; g.lineWidth = slack && slack[i] ? 1.4 : 3; g.beginPath(); g.moveTo(sx, y - 74); g.quadraticCurveTo(sx + (slack && slack[i] ? 30 : 8), y + 30, sx + 4, y + 60); g.stroke();
+      crackFloor(g, sx - 10, y + 60, sx + 22, y + 80, slack && slack[i] ? 0.05 : 0.2, 60 + i);
+      if (labs && labs[i]) { hb(g, sx - 30, y + 14, 60, 16, labs[i] === '— — —' ? '#3a3640' : '#e8e0cc', 1.5, 2); ht(g, labs[i], sx, y + 22, 9, labs[i] === '— — —' ? '#8a8690' : '#2a1a1a', 900); } } }
+  /* 5. Ledger Hall: the clerks' room, the master books on two long desks, the wall board of every deal in town */
+  PAINT.ledg = function (g, D) { var w = D.w, h = D.h, T = D.T; planks(g, 90, T, w - 180, h - T - 50, '#5a4636', '#54402f', 36); wallBand(g, w, T, '#4a3a2e', '#3e3026', 120);
+    hb(g, 820, 30, 300, T - 60, '#2a3a2e', 4, 3); ht(g, 'DEALS · 取引', 970, 46, 11, '#e8e0cc', 900); for (var r = 0; r < 6; r++) for (var c = 0; c < 4; c++) { paper(g, 856 + c * 70, 76 + r * 24, 54, 16, 0); g.strokeStyle = 'rgba(220,60,60,.6)'; g.lineWidth = 1.2; if ((r + c) % 3 === 0) { g.beginPath(); g.moveTo(830 + c * 70, 84 + r * 24); g.lineTo(890 + c * 70, 70 + r * 24); g.stroke(); } }
+    crack(g, 300, 30, T - 18, 0.35, 71, 1);
+    [[220, 380], [220, 560], [760, 380], [760, 560]].forEach(function (p, i) { desk(g, p[0], p[1], 300, 70, '#6a5038'); for (var k = 0; k < 3; k++) { hb(g, p[0] + 20 + k * 90, p[1] + 14, 60, 40, k === 1 && i === 0 ? '#5a1a22' : '#3a2a20', 2, 2); g.fillStyle = '#e8e0cc'; g.fillRect(p[0] + 26 + k * 90, p[1] + 18, 48, 4); }
+      lamp(g, p[0] + 150, p[1] - 30, 120, 'rgba(160,230,170,.14)'); he(g, p[0] + 260, p[1] + 10, 12, 8, '#2a6a3a', 2); });
+    ht(g, 'MASTER', 310, 386, 8, '#f4e6c8', 900); lamp(g, 640, 300, 240); };
+  /* 6. Assay Room: brass scales, glass cases, the colour chart (tint depth vs crack width), the card drawer */
+  PAINT.assay = function (g, D) { var w = D.w, h = D.h, T = D.T; marble(g, 90, T, w - 180, h - T - 50, '#d8d4cc', '#ccc8c0', 70, 5); wallBand(g, w, T, '#e2dcd0', '#d0c8b8', 120);
+    hb(g, 300, 30, 400, T - 60, '#f4f0e6', 3, 2); ht(g, 'TINT · DEPTH  /  CRACK · WIDTH', 500, 46, 10, '#3a2a2a', 900);
+    var tints = ['#c8b0e8', '#a888d8', '#8a60c8', '#6a3aa8', '#4a1a88']; for (var r = 0; r < 5; r++) { for (var c = 0; c < 5; c++) { var on = r + c < 6; hb(g, 320 + c * 74, 62 + r * 28, 60, 20, on ? tints[c] : '#ece8de', 1.2, 2); if (!on) ht(g, 'none', 350 + c * 74, 72 + r * 28, 7, '#9a90a0', 800); } }
+    crack(g, 820, 40, T - 18, 0.4, 81, 1);
+    desk(g, 200, 380, 260, 80, '#8a6a46'); scales(g, 330, 420); desk(g, 560, 380, 260, 80, '#8a6a46'); for (var i = 0; i < 4; i++) { hb(g, 580 + i * 58, 392, 44, 44, 'rgba(210,230,240,.6)', 2, 3); disc(g, 602 + i * 58, 414, 12, ['rgba(232,170,80,.5)', 'rgba(110,200,255,.5)', 'rgba(255,80,160,.5)', 'rgba(255,176,64,.5)'][i]); }
+    hb(g, 150, 620, 140, 100, '#7a6a5a', 3, 3); for (var k = 0; k < 3; k++) { hb(g, 158, 630 + k * 30, 124, 24, '#8a7a6a', 1.5, 2); he(g, 220, 642 + k * 30, 6, 3, '#c9a54a', 1); } ht(g, 'CARDS', 220, 612, 9, '#3a2a2a', 900);
+    lamp(g, 500, 300, 240, 'rgba(255,250,230,.20)'); };
+  /* 7. Break Room (SAFE A): kettle, a coat rack of gray coats, the calendar with tonight circled, two machines, the first-aid kit */
+  PAINT.brk = function (g, D) { var w = D.w, h = D.h, T = D.T; planks(g, 90, T, w - 180, h - T - 50, '#8a7056', '#826a50', 34); wallBand(g, w, T, '#c8b894', '#b8a884', 100);
+    hb(g, 640, 40, 120, 150, '#f2efe6', 3, 2); ht(g, 'DECEMBER', 700, 54, 10, '#a02020', 900); for (var r = 0; r < 5; r++) for (var c = 0; c < 7; c++) { g.fillStyle = '#9a96a0'; g.fillRect(652 + c * 15, 70 + r * 22, 10, 10); } g.strokeStyle = '#d02020'; g.lineWidth = 3; g.beginPath(); g.ellipse(717, 96, 12, 10, 0, 0, 7); g.stroke();
+    hb(g, 180, 80, 16, 160, '#5a4030', 2, 2); for (var i = 0; i < 4; i++) { g.fillStyle = '#7a7c84'; g.beginPath(); g.moveTo(150 + i * 22, 100); g.lineTo(138 + i * 22, 232); g.lineTo(176 + i * 22, 232); g.lineTo(166 + i * 22, 100); g.closePath(); g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); }
+    desk(g, 400, 330, 200, 60, '#8a6a46'); hb(g, 430, 314, 40, 30, '#c0c4cc', 2, 8); hb(g, 500, 318, 24, 24, '#f2efe6', 1.5, 4); hb(g, 536, 318, 24, 24, '#f2efe6', 1.5, 4);
+    desk(g, 360, 520, 280, 120, '#a08060'); [[340, 500], [660, 500], [340, 640], [660, 640]].forEach(function (p) { hb(g, p[0] - 18, p[1] - 14, 36, 28, '#5a6a8a', 2, 6); });
+    kitBox(g, 830, 300);
+    g.fillStyle = 'rgba(80,200,120,.14)'; g.fillRect(90, T, w - 180, h - T - 50); hb(g, 380, T + 8, 240, 26, '#1e6a3a', 2, 4); ht(g, 'SAFE ROOM', 500, T + 21, 12, '#d8ffe6', 900);
+    lamp(g, 500, 300, 260, 'rgba(255,220,160,.22)'); };
+  /* 8. Tether Hall: rows of black stands, each thread running down into a floor crack; the four bosses' stands slack and thin */
+  PAINT.teth = function (g, D) { var w = D.w, h = D.h, T = D.T; concrete(g, 90, T, w - 180, h - T - 50, '#3e3a44', 23); wallBand(g, w, T, '#2a2632', '#221e2a', 120); crack(g, 980, 30, T - 18, 0.5, 91, 1);
+    standRow(g, 260, 420, 4, ['NAILS', 'MASA', 'GŌDA', 'JIN'], [1, 1, 1, 1]); standRow(g, 260, 650, 4, ['— — —', '— — —', '— — —', '— — —'], 0); standRow(g, 760, 650, 4, 0, 0);
+    hb(g, 820, 330, 300, 80, '#3a3040', 3, 3); paper(g, 900, 370, 70, 46, 0.04); ht(g, '+ every use', 1030, 360, 10, '#e8e0cc', 900); ht(g, 'TETHER LOG', 1030, 384, 9, '#c8b8e8', 900);
+    glow(g, 640, 560, 420, 'rgba(150,110,210,.10)'); };
+  /* 9. Crack Gallery: two cracks climb the wall side by side with chalk width marks and dates; brass gauges; the shaft hatch to the dock */
+  PAINT.gal = function (g, D) { var w = D.w, h = D.h, T = D.T; planks(g, 90, T, w - 180, h - T - 50, '#3a3440', '#362f3c', 40); wallBand(g, w, T, '#4a4652', '#403c48', 200);
+    [[420, 'GŌDA', 0.6, 101], [880, 'MASA', 0.55, 102]].forEach(function (c) { crack(g, c[0], 30, T - 18, c[2], c[3], 1); ht(g, c[1], c[0], 22, 11, '#f4f0e6', 900, 'center');
+      for (var i = 0; i < 7; i++) { g.strokeStyle = '#f4f0e6'; g.lineWidth = 2; g.beginPath(); g.moveTo(c[0] - 26 - i * 2, 50 + i * 26); g.lineTo(c[0] + 26 + i * 2, 50 + i * 26); g.stroke(); ht(g, (i + 1) + '/11', c[0] - 50 - i * 2, 50 + i * 26, 8, '#d8d2c4', 800, 'right'); } });
+    for (var gx = 200; gx < w - 160; gx += 170) { he(g, gx, 420, 18, 18, '#c9a54a', 3); he(g, gx, 420, 12, 12, '#f4ecd6', 1.5); g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(gx, 420); g.lineTo(gx + 9, 412); g.stroke(); hb(g, gx - 4, 438, 8, 30, '#7a5a20', 1.5, 1); }
+    hb(g, 1120, 600, 140, 110, '#2a2a30', 4, 4); hb(g, 1132, 612, 116, 86, '#121216', 2, 2); g.strokeStyle = '#d8b030'; g.lineWidth = 4; g.strokeRect(1128, 608, 124, 94); ht(g, 'SHAFT ↓ DOCK', 1190, 590, 10, '#e8d24a', 900);
+    lamp(g, 700, 300, 300, 'rgba(200,180,255,.12)'); };
+  /* 10. Trade Counter: a jeweller's counter, velvet trays of deep-tinted "stronger" medallions, each tied by a thread to the gallery wall */
+  PAINT.trade = function (g, D) { var w = D.w, h = D.h, T = D.T; carpet(g, 90, T, w - 180, h - T - 50, '#3a1a2a', '#4a2436'); wallBand(g, w, T, '#2a1620', '#22121a', 110);
+    hb(g, 380, 60, 240, 120, '#1a1220', 3, 3); hb(g, 392, 72, 216, 96, '#f4ecd6', 1.5, 2); ht(g, 'BRING IT FULL.', 500, 104, 14, '#5a1a22', 900); ht(g, 'WALK OUT STRONGER.', 500, 132, 12, '#5a1a22', 900);
+    crack(g, 160, 30, T - 18, 0.65, 111, 0);
+    hb(g, 200, 380, 600, 100, '#6a4a30', 4, 4); hb(g, 210, 386, 580, 40, 'rgba(210,230,240,.5)', 2, 3);
+    var tints = ['rgba(150,90,255,.55)', 'rgba(120,60,230,.6)', 'rgba(180,80,200,.55)', 'rgba(90,40,200,.6)', 'rgba(160,110,255,.55)'];
+    for (var i = 0; i < 5; i++) { hb(g, 226 + i * 112, 392, 96, 28, '#5a1030', 1.5, 3); for (var j = 0; j < 3; j++) disc(g, 246 + i * 112 + j * 28, 406, 9, tints[i]); g.strokeStyle = 'rgba(80,40,120,.7)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(274 + i * 112, 392); g.quadraticCurveTo(274 + i * 112 - 60, 300, 160, T - 20); g.stroke(); }
+    he(g, 500, 520, 22, 10, '#2a2a30', 2); hb(g, 480, 500, 40, 20, '#3a3640', 2, 3);
+    lamp(g, 500, 320, 260, 'rgba(255,200,150,.18)'); };
+  /* 11. Crack Chamber: the widest crack in the building splits the floor; railing, gauges, the standing board */
+  PAINT.chamb = function (g, D) { var w = D.w, h = D.h, T = D.T; concrete(g, 90, T, w - 180, h - T - 50, '#34303a', 29); wallBand(g, w, T, '#24202c', '#1e1a26', 150);
+    hb(g, 860, 40, 270, T - 70, '#1a1220', 3, 3); ht(g, 'STANDING', 995, 56, 11, '#c9a54a', 900); [['R', '36 / 40', '#ffd27a'], ['N-3', '31', '#d8d2c4'], ['W-7', '29', '#d8d2c4'], ['E-2', '27', '#d8d2c4'], ['S-5', '24', '#d8d2c4']].forEach(function (l, i) { ht(g, l[0], 890, 84 + i * 22, 11, l[2], 900, 'left'); ht(g, l[1], 1100, 84 + i * 22, 11, l[2], 900, 'right'); });
+    crackFloor(g, 180, 560, 1100, 520, 1.1, 121); crackFloor(g, 640, T, 640, 540, 0.7, 122); glow(g, 640, 540, 360, 'rgba(170,130,240,.18)');
+    g.strokeStyle = '#8a7a50'; g.lineWidth = 6; g.beginPath(); g.moveTo(160, 470); g.lineTo(1120, 440); g.moveTo(160, 640); g.lineTo(1120, 610); g.stroke(); for (var x = 180; x < 1120; x += 80) { hb(g, x - 3, 440, 6, 34, '#6a5a3a', 1.5, 1); hb(g, x - 3, 610, 6, 34, '#6a5a3a', 1.5, 1); }
+    [300, 980].forEach(function (x) { he(g, x, 380, 20, 20, '#c9a54a', 3); he(g, x, 380, 13, 13, '#f4ecd6', 1.5); g.strokeStyle = '#c02020'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 380); g.lineTo(x + 11, 372); g.stroke(); });
+    hb(g, 180, 300, 70, 50, '#3a3040', 2, 3); he(g, 215, 318, 6, 6, '#c9a54a', 1.5); ht(g, 'KEY', 215, 338, 8, '#c9a54a', 900); };
+  /* 12. Meeting Room (SAFE B): a table set for five, the brass tray, the clock at 11:40, two machines, the first-aid kit */
+  PAINT.meet = function (g, D) { var w = D.w, h = D.h, T = D.T; carpet(g, 90, T, w - 180, h - T - 50, '#2a2430', '#34303c'); wallBand(g, w, T, '#3a3040', '#322a38', 120);
+    he(g, 500, 120, 50, 50, '#f4f0e6', 4); g.strokeStyle = INK; g.lineWidth = 4; g.beginPath(); g.moveTo(500, 120); g.lineTo(500, 82); g.moveTo(500, 120); g.lineTo(530, 104); g.stroke(); ht(g, '11:40', 500, 190, 12, '#e8e0cc', 900);
+    hb(g, 300, 400, 400, 160, '#4a2e22', 4, 30); g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(320, 410, 360, 8); he(g, 500, 480, 50, 20, '#c9a54a', 3); for (var i = 0; i < 4; i++) he(g, 470 + i * 20, 478, 7, 4, 'rgba(0,0,0,.25)', 0);
+    [[360, 380], [500, 380], [640, 380], [360, 580], [640, 580]].forEach(function (p) { hb(g, p[0] - 22, p[1] - 16, 44, 32, '#5a2a30', 2, 6); }); paper(g, 420, 470, 34, 24, -0.1); paper(g, 590, 470, 34, 24, 0.12);
+    kitBox(g, 830, 300);
+    g.fillStyle = 'rgba(80,200,120,.12)'; g.fillRect(90, T, w - 180, h - T - 50); hb(g, 380, T + 8, 240, 26, '#1e6a3a', 2, 4); ht(g, 'SAFE ROOM', 500, T + 21, 12, '#d8ffe6', 900);
+    lamp(g, 500, 300, 260, 'rgba(255,220,160,.20)'); };
+  /* 13. Elevator Hall: the brass express lift and its gate; chalk strokes in threes on the west wall */
+  PAINT.elev = function (g, D) { var w = D.w, h = D.h, T = D.T; marble(g, 90, T, w - 180, h - T - 50, '#4a4650', '#423e48', 90, 13); wallBand(g, w, T, '#3a3430', '#322c28', 120);
+    for (var s = 0; s < 3; s++) { for (var k = 0; k < 3; k++) { g.strokeStyle = '#f4f0e6'; g.lineWidth = 4; g.beginPath(); g.moveTo(150 + s * 64 + k * 12, 60); g.lineTo(156 + s * 64 + k * 12, 130); g.stroke(); } }
+    g.strokeStyle = '#f4f0e6'; g.lineWidth = 4; g.beginPath(); g.moveTo(342, 60); g.lineTo(344, 92); g.stroke();
+    crack(g, 820, 30, T - 18, 0.8, 131, 0); crackFloor(g, 820, T, 760, 420, 0.4, 132);
+    g.strokeStyle = '#b08a36'; g.lineWidth = 4; for (var x = 380; x <= 620; x += 20) { g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + 30); g.stroke(); } g.beginPath(); g.moveTo(370, T + 30); g.lineTo(630, T + 30); g.stroke();
+    lamp(g, 500, 300, 240, 'rgba(255,214,140,.20)'); };
