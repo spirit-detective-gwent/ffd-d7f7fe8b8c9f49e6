@@ -13,7 +13,7 @@
     var s = Math.sin(p), s2 = Math.sin(2 * p);
     if (fem) { P.arm.L = { a: 0.18, b: 0.95, s: 0.18, s2: -0.45 };                       /* on the scabbard by the hilt */
                P.arm.R = { a: 0.34 - 0.04 * s, b: 1.15, s: 0.16, s2: -0.25 }; P.pony = 0.3 * s2 - 0.2; }
-    else { P.arm.L = { a: 0.36 - 0.05 * s, b: 1.15, s: 0.2, s2: -0.3 }; P.arm.R = { a: 0.3 + 0.05 * s, b: 1.2, s: 0.22, s2: -0.32 }; }
+    else { P.arm.L = { a: 0.02 - 0.05 * s, b: 0.95, s: 0.2, s2: -0.3 }; P.arm.R = { a: -0.04 + 0.05 * s, b: 1.0, s: 0.22, s2: -0.32 }; }
     P.lean = (fem ? 0.8 : 0.86) + 0.025 * s2; P.nodN = fem ? -0.72 : -0.78; P.turn = 0; P.breath = 0;
     P.coat = { dz: -5, dx: 1.5 * s, fl: 3 + 1.5 * Math.abs(Math.cos(p)), ph: p, hy: 0 }; P.px = 0.5 * s; return P; };
 })();
