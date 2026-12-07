@@ -104,16 +104,22 @@
     function setup() { var x0 = r.x; free(r); lieOff(); a = aoiShow(); if (a) { a.x = x0 - 250; a.y = r.y + 20; a.dir = 1; place(a, 0); }
       if (won) { if (g1) { g1.x = x0 + 46; g1.y = r.y; place(g1, 0); } c2Face(r, x0 + 60, r.y); }
       var ring = won ? [[-52, -6], [44, -10], [-6, 34]] : [[-50, 0]]; G = []; ring.forEach(function (o, i) { var s = i === 0 && g2 ? g2 : npc(i % 2 ? 'bouncer' : 'c2_hustler', a.x + o[0], a.y + o[1]); if (s) { s.x = a.x + o[0]; s.y = a.y + o[1]; place(s, 0); try { c2Face(s, a.x, a.y); } catch (e) {} G.push(s); } });
-      W.camFocus = [r, a].filter(Boolean); shot([r, a], 1.4); }
+      W.camFocus = [r, a].filter(Boolean); }
     function guardsHit(go) { var n = G.length; if (!a || !n) { go(); return; } G.forEach(function (s, i) { later(i * 220, function () { fx('ch2sHit', a.x + (s.x < a.x ? -10 : 10), a.y - SPH * 0.55, 240); sfx('hit', 0.55); }); });
       later(n * 220 + 120, function () { a.dir = 0; var e = hold(a, 'aoi_ribs', 0, a.dir | 0); if (!e) { go(); return; } framesR(e, a.dir | 0, [0, 1, 2, 3], 230, go); }); }
     if (won) return [F(function (go) { setup(); later(500, go); })].concat(ins(L, [[/The last guard on Ryo/, function (go) { if (!g1) { go(); return; } punches(r, g1, 1, function () { var e = hold(g1, 'aoi_ribs', 0, 0); if (e) { e.remove(); g1.el.style.visibility = ''; } try { kneelNpc(g1); } catch (x) {} later(300, go); }); }],
       [/Behind him, a sound/, function (go) { if (g1 && g1.el) { g1.el.style.transition = 'opacity .5s'; g1.el.style.opacity = '0'; } guardsHit(go); }],
       [/He was always ten steps away/, function (go) { if (!a) { go(); return; } c2Face(r, a.x, a.y); later(350, function () { G.forEach(function (s, i) { walk(s, s.x + (i - 1) * 260, s.y + 200 + i * 40, 230, function () { s.el.style.transition = 'opacity .4s'; s.el.style.opacity = '0'; }); });
         walk(r, a.x + 30, a.y + 2, 240, function () { free(a); var p = poseEl('pair_help', (r.x + a.x) / 2, a.y + 2, r.k || 1, 0, 0); if (p) { r.el.style.visibility = 'hidden'; a.el.style.visibility = 'hidden'; STG.held.push(r, a); frames(p, [0, 1, 0], 380); } later(800, go); }); }); }]]));
-    return [F(function (go) { setup(); var n = both(2, go); var gx = G.length ? G[0] : null; var pr = [npc('bouncer', r.x + 160, r.y - 10), npc('c2_hustler', r.x + 170, r.y + 30)].filter(Boolean);
-        pr.forEach(function (s, i) { walk(s, r.x + 44, r.y + (i ? 18 : -14), 170, both(pr.length, n)); }); if (!pr.length) n(); later(300, n); })].concat(ins(L, [[/A hard hit\. Ryo hits the ground/, function (go) { var s = STG.npcs[STG.npcs.length - 1] || g2; hitReact(r, s || r, function () { lie(1); try { wShake(); } catch (e) {} if (a) bark(a, 'Ryo!'); later(500, go); }); }, 1],
-      [/Then they turn on her/, function (go) { var pr = STG.npcs.slice(-2); if (!a) { go(); return; } var n = both(pr.length || 1, function () { G = G.concat(pr).slice(0, 3); guardsHit(go); }); if (!pr.length) n(); pr.forEach(function (s, i) { walk(s, a.x + (i ? 44 : -6), a.y + (i ? -10 : 34), 170, n); }); }]])); };
+    /* lost branch: Ryo is pinned on the right and goes down first; Aoi is ~250px away at the far end with one guard on her; then the pair walk over to her. Each beat starts as its line appears (the action plays under the text); the next row waits for it to finish. */
+    function once(fn) { var d = 0; return function () { if (d++) return; fn(); }; }
+    function pair(startFn, maxMs) { var S = { done: 0, w: null }; function fin() { if (S.done++) return; if (S.w) S.w(); }
+      return [function (go) { var f = once(fin); startFn(f); later(maxMs || 5000, f); go(); }, function (go) { if (S.done) go(); else S.w = once(go); }]; }
+    var P1 = pair(function (fin) { var s = STG.npcs[STG.npcs.length - 1] || g2; hitReact(r, s || r, function () { lie(1); try { wShake(); } catch (e) {} if (a) bark(a, 'Ryo!'); later(700, fin); }); }, 3500);
+    var P2 = pair(function (fin) { var pr = STG.npcs.slice(-2).filter(function (x) { return x && x.el; }); if (!a) { fin(); return; } var n = both(pr.length || 1, function () { G = G.concat(pr).slice(0, 3); guardsHit(function () { later(1400, fin); }); }); if (!pr.length) n(); pr.forEach(function (s, i) { walk(s, a.x + (i ? 44 : -6), a.y + (i ? -10 : 34), 170, n); }); }, 9000);
+    return [F(function (go) { setup(); var fin = once(function () { shot([r, a], 1.2, 700); later(800, go); }); var pr = [npc('bouncer', r.x + 100, r.y - 8), npc('c2_hustler', r.x + 112, r.y + 22)].filter(Boolean);
+        var n = both(pr.length || 1, fin); pr.forEach(function (s, i) { walk(s, r.x + 40, r.y + (i ? 18 : -14), 170, n); }); if (!pr.length) n(); later(4000, fin); })].concat(ins(L, [[/A hard hit\. Ryo hits the ground/, P1[0]], [/A hard hit\. Ryo hits the ground/, P1[1], 1],
+      [/Then they turn on her/, P2[0]], [/Then they turn on her/, P2[1], 1]])); };
   function kneelNpc(s) { var id = s.el && s.el.dataset.who; if (id && IMG[id + '_kn'] && typeof frameBg === 'function') { s.el.style.backgroundImage = 'url(' + IMG[id + '_kn'] + ')'; frameBg(s.el, id + '_kn', 2, 0, s.el.offsetWidth, s.el.offsetHeight); } }
 
   /* ---------- 5. the gym wakes: a cot, Ryo lies on it and sits up into the scene, Aoi sits with her sword across her knees, Genji in the doorway (backlit) / at the ropes ---------- */

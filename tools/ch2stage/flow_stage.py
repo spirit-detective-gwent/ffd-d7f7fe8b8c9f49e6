@@ -60,7 +60,7 @@ async def main():
                 ok_, seen = await run_beat(pg, "!!(c2Room()==='gym'&&!W.cut&&!W.dlg&&c2S().q.cq2_hunt>=2)", 300)
             elif BEAT.startswith('blk'):
                 await J(pg, "(function(){var e=c2S().e;e.hbB=0;save();return 1})()"); await J(pg, "CH2BAN.popHunt()"); await tp(pg, 3370, 2700, 3310, 2714); await pg.wait_for_timeout(900); await J(pg, "CH2BAN.STG.marks()"); await sh(pg, 'marker_blk')
-                MARK['s'] = time.time(); await J(pg, "(function(){CH2BAN.after('blk2',%s);return 1})()" % ('true' if BEAT == 'blk_won' else 'false'))
+                MARK['s'] = time.time(); await pg.evaluate(TIPX); await J(pg, "(function(){CH2BAN.after('blk2',%s);return 1})()" % ('true' if BEAT == 'blk_won' else 'false'))
                 ok_, seen = await run_beat(pg, "!!(c2Room()==='gym'&&!W.cut&&!W.dlg&&c2S().q.cq2_hunt>=3)", 300)
             else:
                 await J(pg, "(function(){var e=c2S().e;e.banL1=1;c2QStep('cq2_hunt',4);return 1})()"); MARK['s'] = time.time(); await J(pg, "CH2BAN.threeDays()")
