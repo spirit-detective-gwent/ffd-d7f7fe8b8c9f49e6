@@ -24411,7 +24411,7 @@ function easeDoorLanes(D, g, gw, gh) { var cell = D.cell, spots = D.spots || [],
     if (g[y * gw + x - 1] && g[y * gw + x + 1]) { if (furn(x - 1, y)) cut(x - 1, y); else cut(x + 1, y); }
     if (g[(y - 1) * gw + x] && g[(y + 1) * gw + x]) { if (furn(x, y - 1)) cut(x, y - 1); else cut(x, y + 1); } }
   if (n) ev('world:lane:ease:' + (D.id || '') + ':' + n); }
-function intClear() { (W.ints || []).forEach(function (s) { s.gone = 1; }); if (W.frT) { clearInterval(W.frT); W.frT = null; } patOff(); nurseAnimStop(true); (W.ints || []).forEach(function (s) { s.el.remove(); }); W.ints = []; W.intNurse = null; W.intBul = null; W.intStu = []; W.intDown = null; W.intOta = null; W.otaB = null; var b = $('#wiboard'); if (b) b.remove(); }
+function intClear() { (W.ints || []).forEach(function (s) { s.gone = 1; }); if (W.frT) { clearInterval(W.frT); W.frT = null; } patOff(); nurseAnimStop(true); (W.ints || []).forEach(function (s) { s.el.remove(); }); W.ints = []; W.intNurse = null; W.intBul = null; W.intStu = []; W.intDown = null; W.intOta = null; W.otaB = null; var b = $('#wiboard'); if (b) b.remove(); /* arai-nurse: drop raid refs */ if (W.raidW && W.raidW.remove) W.raidW.remove(); W.raidVic = null; W.raidLie = null; W.raidGk = null; W.raidW = null; W.rdBedNext = null; }
 function intSprite(img, h, cls) { var k = h / SPH, s = sprite(img, false, k); s.el.style.backgroundPosition = '50% 100%'; if (cls) s.el.classList.add(cls); W.ints.push(s); return s; }
 function intFade(mid, done) { var ms = root.FFF_HALL_MS != null ? Math.min(260, root.FFF_HALL_MS) : 260, f = $('#wifade');
   if (!f) { f = document.createElement('div'); f.id = 'wifade'; $('#world').appendChild(f); } f.style.transitionDuration = ms + 'ms'; W.fading = true; ev('world:int:fade');
