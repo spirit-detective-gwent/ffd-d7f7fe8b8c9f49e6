@@ -231,12 +231,12 @@
   GW.banHp = banHp;
   function banUp() { var e = E(); return live() && !e.banRe; }
   function popBan(k) { if (k !== 'elev' || !banUp()) return; try { var b = c2Npc('enforcer', 500, 352, D_); b.el.classList.add('foe', 'gwban'); W.c2n.ban = b; W.c2n.gwBan = b; } catch (e) { evg('err:ban:pop'); } }
-  function banTalk() { var e = E(); if (!banUp() || busy()) return true; var b = W.c2n && W.c2n.gwBan; if (b) try { c2Face(W.ryo, b.x, b.y); } catch (eF) {}
+  function banTalk() { var e = E(); if (!banUp() || busy()) return true; if (GW.banGo && (Date.now() - GW.banGo < 6000 || (root.FFF_UI && FFF_UI.ST && FFF_UI.ST.b))) return true; GW.banGo = Date.now(); /* one talk -> one fight (the arrival and a re-pop could both ask) */ var b = W.c2n && W.c2n.gwBan; if (b) try { c2Face(W.ryo, b.x, b.y); } catch (eF) {}
     var L = e.gwBanMet ? [['enforcer', 'Again.'], ['ryo', '{quiet}Together.{/quiet}']]
       : [D('The Elevator Hall. A brass express lift behind a folding gate. Chalk strokes on the wall in threes. Ban stands in front of the gate, hands low. The dark on him is the thickest yet.'), ['enforcer', 'You came.', { cam: 'bars+push', z: 1.5, ms: 2400 }], ['ryo', 'You told me to.'], ['enforcer', 'Count\u2019s at three.'], ['ryo', 'Then I finish it.'],
         ['enforcer', 'Guard. Strike. Reset. You always reset.']].concat(pp({ fierce: [['ryo', '{quiet}Not tonight.{/quiet}']], strategic: [['aoi', 'Strings, then the double. Brace when he starts counting.']], balanced: [['aoi', 'Together.']] }));
     lockIn(1); talk(L, function () { e.gwBanMet = 1; e.banMet = 1; sv(); lockIn(0); evg('ban:fight:' + banHp());
-      try { CH2BAN.fightBan(4, { c2ban: 1, banHp: banHp(), dgm: 'c2_gw_elev', gwBan: 1 }); } catch (eB) { evg('err:ban:fight:' + (eB && eB.message)); } }); return true; }
+      GW.banGo = Date.now(); try { CH2BAN.fightBan(4, { c2ban: 1, banHp: banHp(), dgm: 'c2_gw_elev', gwBan: 1 }); } catch (eB) { evg('err:ban:fight:' + (eB && eB.message)); } }); return true; }
   GW.banTalk = banTalk;
   ARRIVE.elev = function (first) { if (banUp()) whenFree(banTalk); };
   function gwBanWin() { var e = E(), b = W.c2n && W.c2n.gwBan; lockIn(1); evg('ban:won');
