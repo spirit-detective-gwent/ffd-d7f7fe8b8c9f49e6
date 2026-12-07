@@ -8,6 +8,7 @@ from pathlib import Path
 from playwright.async_api import async_playwright
 OUTD = Path(os.environ['OUT']); OUTD.mkdir(parents=True, exist_ok=True); wslib.OUTD = OUTD; pt_lib.OUT = OUTD
 ONLY = os.environ.get('ONLY', '')
+SPD1 = os.environ.get('PT_SPEED', '1') in ('1', '')
 ST = "(function(){var S=c2S(),e=S.e;e.genji=1;e.c2sRep=1;e.roam=1;e.called=1;e.c2lMap=1;e.hbDone=1;e.huntOn=1;S.q.cq2_arrive=9;S.q.cq2_hunt=9;S.q.cq2_scout=9;S.q.cq2_word=0;S.q.cq2_locks=0;S.qa='cq2_locks';delete e.solo;delete e.run_fac;delete e.jr;try{c2QSync();c2sLocksSync()}catch(x){};save();return 1})()"
 JEV = "(function(){if(window.__jrev)return 1;window.__jrev=1;window.__evs=[];var e0=FFF_UI.ev;FFF_UI.ev=function(k){try{if(/^world:jr/.test(String(k)))window.__evs.push(String(k))}catch(e){}return e0.apply(this,arguments)};return 1})()"
 async def jst(pg): return await J(pg, "FFF_JR.st()")
@@ -77,10 +78,17 @@ async def main():
             await pg.wait_for_timeout(500)
         ok('kabu:slip_seen', await J(pg, "!!FFF_JR.J().slip"))
         ok('kabu:five_hands', await J(pg, "(FFF_JR.J().kabu||{}).log&&FFF_JR.J().kabu.log.length===5"), await J(pg, "JSON.stringify(FFF_JR.J().kabu)"))
-        for i in range(200):
+        got = set()
+        for i in range(400):
             if await J(pg, "!!document.querySelector('#jrShadow .tap')"): break
-            if await J(pg, "!!document.getElementById('jrShadow')"): await pg.wait_for_timeout(300); continue
+            if await J(pg, "!!document.getElementById('jrShadow')"):
+                if 'drop' not in got and await J(pg, "!!document.querySelector('#jrShadow .fig.drop')"):
+                    await pg.wait_for_timeout(1100 if SPD1 else 500); await shot(pg, 'shadow_replay_arm_drop'); got.add('drop')
+                if 'up' not in got and await J(pg, "!!document.querySelector('#jrShadow .fig.up')"):
+                    await pg.wait_for_timeout(1000 if SPD1 else 500); await shot(pg, 'shadow_replay_glowing_7'); got.add('up')
+                await pg.wait_for_timeout(100); continue
             await drain(pg, 1); await pg.wait_for_timeout(200)
+        ok('shadow:frames', got == {'drop', 'up'}, sorted(got))
         await shot(pg, 'shadow_replay')
         for i in range(3):
             c = await J(pg, "(function(){var b=document.querySelector('#jrShadow .tap');if(!b)return null;var r=b.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()")
