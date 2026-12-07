@@ -36536,6 +36536,7 @@ function v630Cast() {
   add('warden1', 'Sora', 'Holds the shrine', foxed, 'Wardens');
   add('warden2', 'Kenji', 'Watches the stone', foxed, 'Wardens');
   add('warden3', 'Yuki', 'Keeps watch', foxed, 'Wardens');
+  /* arai-nurse: Ota in the cast */ if (SAVE.sc && SAVE.sc.otaIn) add('ota', 'Ota', SAVE.sc.rdDead === 'ota' ? 'Drained by Gouki' : 'Intro student', true, 'Students');
   var genji = !!(SAVE.ch1 || (SAVE.dg && SAVE.dg.c2 && SAVE.dg.c2.e && SAVE.dg.c2.e.genji));
   if (ch >= 2) add('genji', 'Genji Kurogane', 'Boxing coach', genji, 'Allies');
   var tsu = ch >= 2 && typeof c2S === 'function' && c2S().e && c2S().e.sumire;
@@ -36577,6 +36578,7 @@ function v630Article(cat, sel) {
     var taught = SAVE.craft && SAVE.craft.potion;
     return '<div class="cxart"><p>Herbalist in Lantern Alley. She keeps the big bowl for the Kampo Potion.</p>' + (taught ? '<p>She taught the Kampo Potion. Mugwort bundles go on sale after that lesson. Ginger grows wild at the water\u2019s edge.</p>' : '<p class="dim">She has not offered the kettle lesson yet.</p>') + '</div>';
   }
+  if (sel.id === 'ota') return '<div class="cxart"><p>Ota. The student you and Aoi pulled out of the hallway crowd on the first day and carried to the nurse\u2019s office.</p>' + ((SAVE.sc && SAVE.sc.rdDead === 'ota') ? '<p>He was getting better in the lower cot until Gouki walked in and drained him. He never woke.</p>' : '<p>Resting in the lower cot. Weak, but getting better.</p>') + '</div>';
   if (sel.id === 'warden1') return '<div class="cxart"><p>Sora. \u201cWe\u2019ll take care of the shrine\u2014you go.\u201d</p></div>';
   if (sel.id === 'warden2') return '<div class="cxart"><p>Kenji. \u201cDon\u2019t worry about the stone. We\u2019ve got it.\u201d</p></div>';
   if (sel.id === 'warden3') return '<div class="cxart"><p>Yuki. \u201cCome back when you\u2019re ready.\u201d</p></div>';
