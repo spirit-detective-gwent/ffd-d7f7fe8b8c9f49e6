@@ -671,7 +671,7 @@
     P.arm.L = { a: -0.6 * u, b: 0.9 * u, s: 0.5 * u + 0.1 }; P.arm.R = { a: 0.8 * u, b: 1.2 * u, s: 0.3 }; P.pz = -6 * u;
     P.coat = { dz: 9 * u, dx: 0, fl: 5 * u, ph: i }; return P; }
   function kneelPose(i) { var P = base(), b = [0, 1, 2, 1][i];
-    if (WHO === 'AOI') { /* Aoi's kneel (Erik t1712u): upright and composed, one knee down, small natural knee bend (no hunch, no bulked knee), hands light */
+    if (WHO === 'AOI' || V.knAoi) { /* Aoi's kneel (Erik t1712u): upright and composed, one knee down, small natural knee bend (no hunch, no bulked knee), hands light */
       P.leg.R = { t: 1.32, k: 1.38, s: 0.08 }; P.leg.L = { t: -0.04, k: 1.5, s: 0.08, f: -0.3 };
       P.lean = 0.05 + b * 0.01; P.nod = 0.04; P.mouth = 'pain'; P.breath = b * 0.4;
       P.arm.R = { a: 0.3, b: 0.55, s: 0.1 }; P.arm.L = { a: 0.04, b: 0.22, s: 0.14 };

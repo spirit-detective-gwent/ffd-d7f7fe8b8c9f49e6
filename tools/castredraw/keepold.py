@@ -13,18 +13,6 @@ USED={ # name: (orig png, cell w, h, set of used (c,r) or rows)
  'mai_hurt':(O+'cast/origF/mai_hurt.png',208,272,{(c,0) for c in range(4)}),
  'paint_kn':(O+'cast/origF/paint_kn.png',208,272,{(c,0) for c in range(4)}),
  'paint_hurt':(O+'cast/origF/paint_hurt.png',208,272,{(c,0) for c in range(4)}),
- 'bully1_kn':(O+'cast/origM/bully1_kn.png',208,272,{(c,0) for c in range(4)}),
- 'bully1_hurt':(O+'cast/origM/bully1_hurt.png',208,272,{(c,0) for c in range(4)}),
- 'bully2_kn':(O+'cast/origM/bully2_kn.png',208,272,{(c,0) for c in range(4)}),
- 'bully2_hurt':(O+'cast/origM/bully2_hurt.png',208,272,{(c,0) for c in range(4)}),
- 'bully3_kn':(O+'cast/origM/bully3_kn.png',208,272,{(c,0) for c in range(4)}),
- 'bully3_hurt':(O+'cast/origM/bully3_hurt.png',208,272,{(c,0) for c in range(4)}),
- 'bully4_kn':(O+'cast/origM/bully4_kn.png',208,272,{(c,0) for c in range(4)}),
- 'bully4_hurt':(O+'cast/origM/bully4_hurt.png',208,272,{(c,0) for c in range(4)}),
- 'hall_mon_kn':(O+'cast/origM/hall_mon_kn.png',208,272,{(c,0) for c in range(4)}),
- 'hall_mon_hurt':(O+'cast/origM/hall_mon_hurt.png',208,272,{(c,0) for c in range(4)}),
- 'kurata_kn':(O+'cast/origM/kurata_kn.png',208,272,{(c,0) for c in range(4)}),
- 'kurata_hurt':(O+'cast/origM/kurata_hurt.png',208,272,{(c,0) for c in range(4)}),
  'mizuno_walk':(O+'cast/orig/mizuno_walk.png',192,256,{(c,2) for c in range(4)}),
 }
 d=sys.argv[1]

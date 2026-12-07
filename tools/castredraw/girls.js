@@ -9,7 +9,7 @@
     COL: { coat: '#eceae6', coatIn: '#1e2648', trim: '#e8ecf0', shirt: '#eceae6', cuff: '#eceae6', collar: '#26305a', scarf: '#c8263a', tie: '#c8263a', boot: '#f2f0ec', shoe: '#1c1a1e',
       skin: '#f2caa8', hair: '#17151f', hairD: '#38364c', brow: '#17151f', belt: '#26305a' },
     coat: { len: 54, rT: 15, rM: 14.5, rB: 30, fl: 0.15, noEdge: 1, zT: 9.5, zM: 11, zB: 26, lining: 0, kanji: 0, gap: 0.0, closed: 1, pin: 0, back: 0, lowC: '#26305a', lowY: 6 },
-    hair: 'girl', gh: { len: 2.6 }, sword: 0, sock: 1, sockH: 0.5, fem: 1, bare: 1, nf: 1 };
+    hair: 'girl', gh: { len: 2.6 }, sword: 0, sock: 1, sockH: 0.5, fem: 1, bare: 1, nf: 1, knAoi: 1 };
   function deep(o) { return JSON.parse(JSON.stringify(o)); }
   function FSTU() { var G = deep(A); var B = deep(FBASE); for (var k in B) G[k] = (k === 'COL' || k === 'coat' || k === 'S') ? Object.assign({}, G[k] || {}, B[k]) : B[k]; return G; }
   function girl(o) { var G = FSTU(); o = deep(o); for (var k in o) G[k] = (k === 'COL' || k === 'coat' || k === 'gh') ? Object.assign({}, G[k] || {}, o[k]) : o[k]; return G; }
