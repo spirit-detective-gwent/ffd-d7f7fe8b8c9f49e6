@@ -44,6 +44,7 @@ async def main():
     async with async_playwright() as p:
         b, pg = await boot(p)
         await J(pg, JEV)
+        pg.on('response', lambda r: (r.status >= 400) and L('HTTP', r.status, r.url[-120:]))
         ok('ready', await J(pg, "!!(window.FFF_JR&&FFF_JR.installed)&&!root.__JR_ERR"), await J(pg, "String(root.__JR_ERR||'')"))
         await J(pg, ST); await J(pg, "c2sLock('neo')"); await pg.wait_for_timeout(1500)
         ok('lock:branch', await jst(pg) in ('chip', 'meet'), await jst(pg))
@@ -134,7 +135,7 @@ async def main():
         ok('goda:down', await J(pg, "!!FFF_JR.J().goda"))
         ok('medal:taken', await J(pg, "!!c2S().e.seal_sento"))
         ok('ace:still_held', not await J(pg, "FFF_OPN.has('ace')"))
-        ok('report:quest', await J(pg, "c2S().qa==='cq2_j_report'"), await J(pg, "c2S().qa"))
+        ok('report:quest', await until(pg, "c2S().qa==='cq2_j_report'", 40), await J(pg, "c2S().qa"))
         await until(pg, "c2Room()==='town'&&!W.dlg", 30); await pg.wait_for_timeout(1500); await shot(pg, 'stop_report_to_jin')
         ok('noerr', len(errs) == 0, errs[:6])
         await b.close()

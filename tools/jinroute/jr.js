@@ -35,19 +35,21 @@
 
   /* ---------------- 0. the cast: Chip (Jin's runner), Ogata (the door), Kanzaki (Jin's numbers man, the existing j6_kanzaki, promoted) ----------------
    * Sheets/portraits: tools/jinroute art (JR_ART) when baked in; otherwise the Syndicate Suit/Runner sheets they were promoted from. */
-  var ART = root.JR_ART || {};
+  var ART = root.JR_ART || {}, JR_PT = { jrchip: 1, jrogata: 1, jrkanzaki: 1 }; /* portraits/<id>_neutral.webp, generated in the Endo/Masa painterly style */
   function alias(id, base, k, nm, port) { try {
       ['walk', 'idle', 'map', 'fig', 'kn', 'hurt', 'run', 'sit', 'lie', 'smile'].forEach(function (s) { var own = ART[id + '_' + s]; if (own) IMG[id + '_' + s] = own; else if (IMG[base + '_' + s] && !IMG[id + '_' + s]) IMG[id + '_' + s] = IMG[base + '_' + s];
         if (typeof SHC !== 'undefined') { if (SHC[base + '_' + s] != null && SHC[id + '_' + s] == null) SHC[id + '_' + s] = SHC[base + '_' + s]; if (s === 'sit' && IMG[id + '_sit'] && SHC[id + '_sit'] == null) SHC[id + '_sit'] = 4; }
         if (typeof SHR !== 'undefined' && SHR[base + '_' + s] != null && SHR[id + '_' + s] == null) SHR[id + '_' + s] = SHR[base + '_' + s]; });
       if (typeof BW_IDS !== 'undefined') BW_IDS[id] = BW_IDS[base] || 1; if (typeof C2K !== 'undefined') C2K[id] = k || C2K[base] || 1.15; if (typeof NM !== 'undefined') NM[id] = nm;
       if (typeof PT !== 'undefined') PT[id] = IMG[id + '_fig'] ? id + '_fig' : (PT[base] || base + '_fig');
-      if (typeof PT_PAINT !== 'undefined') { if (ART['pt_' + id]) { PT_PAINT[id] = port; if (typeof PT_HAS !== 'undefined') PT_HAS[port + '_neutral'] = 1; } else if (PT_PAINT[base]) PT_PAINT[id] = PT_PAINT[base]; }
+      if (typeof PT_PAINT !== 'undefined') { if (port && JR_PT[port]) { PT_PAINT[id] = port; if (typeof PT_HAS !== 'undefined') PT_HAS[port + '_neutral'] = 1; } else if (PT_PAINT[base]) PT_PAINT[id] = PT_PAINT[base]; }
+      if (ART[id + '_walk'] && typeof SHC !== 'undefined') { var CO = { walk: 8, run: 8, idle: 4, kn: 4, hurt: 4, sit: 4 }; Object.keys(CO).forEach(function (q) { if (ART[id + '_' + q]) SHC[id + '_' + q] = CO[q]; }); }
     } catch (e) { evj('err:alias:' + id); } }
   alias('jr_chip', 'c2_suitR', 1.08, 'Chip', 'jrchip');
   alias('jr_ogata', 'c2_suit', 1.2, 'Ogata', 'jrogata');
   if (typeof NM !== 'undefined' && !NM.j6_kanzaki) NM.j6_kanzaki = 'Kanzaki';
-  try { if (ART.jr_kanzaki_map) alias('j6_kanzaki', 'c2_suitR', null, 'Kanzaki', 'jrkanzaki'); } catch (eK) {}
+  try { if (ART.j6_kanzaki_map) alias('j6_kanzaki', 'c2_suitR', null, 'Kanzaki', 'jrkanzaki'); } catch (eK) {}
+  try { if (ART.mb2_game_sit) { IMG.mb2_game_sit = ART.mb2_game_sit; if (typeof SHC !== 'undefined') SHC.mb2_game_sit = 4; } } catch (eJ) {}
   var JIN = 'mb2_game', GODA = 'mb2_sento', HUS = 'c2_hustler', KANEDA = 'c2_doorman';
   if (typeof NM !== 'undefined' && !NM.c2_doorman) NM.c2_doorman = 'Kaneda';
   JR.CAST = { chip: 'jr_chip', ogata: 'jr_ogata', kanzaki: 'j6_kanzaki', jin: JIN, goda: GODA };

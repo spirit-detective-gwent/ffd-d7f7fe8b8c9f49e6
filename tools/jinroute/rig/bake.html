@@ -1,0 +1,42 @@
+<!doctype html><body style="margin:0;background:#556"><script>document.write("<script src=boss.js?v="+Date.now()+"><\/script>")</script><script>
+/* every sheet in the exact layout of the old sheet it replaces (see NOTES.md). Scale is calibrated per boss against his OLD sheets:
+ * world K: the standing idle (front) is as tall as the old walk/idle frames; fig K: the battle stand is as tall as the old stand figure. */
+var F=BOSS, ROWS=['front','left','right','back'], CW=208, CH=272, GY=259;
+var CAL={ /* target alpha-box heights measured on the old sheets (tools/bossredraw/NOTES.md) */
+  NAILS:{world:236,fig:184,map:238,mapW:129}, TETSU:{world:232,fig:184,map:233,mapW:105}, JIN:{world:234,fig:184,map:236,mapW:99}, CHIP:{world:222,fig:178,map:226,mapW:99}, OGATA:{world:248,fig:190,map:250,mapW:120}, KANZAKI:{world:232,fig:184,map:236,mapW:104} };
+var K=1, FK=0.85, MK=0.9;
+function bbox(c){var d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,W=c.width,H=c.height,x0=W,y0=H,x1=-1,y1=-1;
+  for(var y=0;y<H;y++)for(var x=0;x<W;x++){if(d[(y*W+x)*4+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}return [x0,y0,x1,y1];}
+function hAt(P,A,k){var c=F.cellCanvas(400,500),g=c.getContext('2d');F.figure(g,P,{A:A,cx:200,gy:480,k:k});var b=bbox(c);return b[3]-b[1]+1;}
+function calibK(v){var C=CAL[v];K=C.world/hAt(F.bossIdle(0),0,1);FK=C.fig/hAt(F.bossReady(0),0.55,1);MK=C.map/hAt(F.bossIdle(0),0,1);return {K:K,FK:FK,MK:MK};}
+function sheet(cols,rows,poseFn,faceFn){var c=F.cellCanvas(cols*CW,rows*CH),g=c.getContext('2d');
+  for(var r=0;r<rows;r++)for(var i=0;i<cols;i++){g.save();g.beginPath();g.rect(i*CW,r*CH,CW,CH);g.clip();
+    F.figure(g,poseFn(i,cols,r),{A:faceFn?faceFn(r):F.FACE[ROWS[r]],cx:i*CW+CW/2,gy:r*CH+GY,k:K});g.restore();}
+  return c;}
+function single(w,h,P,o){var c=F.cellCanvas(w,h),g=c.getContext('2d');F.figure(g,P,o);return c;}
+function rot(src,dir){var c=F.cellCanvas(src.height,src.width),g=c.getContext('2d');
+  if(dir<0){g.translate(0,src.width);g.rotate(-Math.PI/2);}else{g.translate(src.height,0);g.rotate(Math.PI/2);}g.drawImage(src,0,0);return c;}
+function liePose(i){return {leg:{L:{t:0.04,k:0.06,s:0.08},R:{t:-0.04,k:0.1,s:0.06}},arm:{L:{a:0.1,b:0.3,s:0.35},R:{a:-0.05,b:0.4,s:0.3}},lean:0,nod:-0.1,tilt:0.15,mouth:'pain',breath:i*0.8,coat:{dz:0,dx:0,fl:6,ph:i}};}
+function sitPose(i){var S=F.VARS[CUR].S;return {leg:{L:{t:1.42,k:1.42,s:0.12},R:{t:1.42,k:1.42,s:0.12}},arm:{L:{a:0.62,b:0.95,s:0.18},R:{a:0.62,b:0.95,s:0.18}},lean:0.05+0.01*Math.sin(i*1.57),breath:Math.sin(i*1.57)*0.8,py:-(S.hipY-S.shin-10),coat:{dz:0,dx:0,fl:1,ph:i}};}
+var JOBS={
+  sit:function(){return sheet(4,4,function(i){return sitPose(i);});},
+  walk:function(){return sheet(8,4,function(i,n){return F.walkPose(i,n,0);});},
+  run:function(){return sheet(8,4,function(i,n){return F.walkPose(i,n,1);});},
+  swag:function(){return sheet(8,4,function(i,n){return F.swagPose(i,n);});},
+  idle:function(){return sheet(4,4,function(i){return F.bossIdle(i);});},
+  hurt:function(){return sheet(4,4,function(i){return F.hurtPose(i);});},
+  kn:function(){return sheet(4,4,function(i){return F.kneelPose(i);});},
+  map:function(){var w=CAL[CUR].mapW;return single(w,256,F.bossIdle(0),{A:0,cx:w/2,gy:246,k:MK});},
+  fig:function(){return single(124,192,F.bossReady(0),{A:0.55,cx:62,gy:186,k:FK});},
+  fig_hurt:function(){return single(124,192,F.hurtPose(1),{A:0.55,cx:66,gy:186,k:FK});},
+  fig_down:function(){return rot(single(224,248,liePose(0),{A:1.0,cx:64,gy:236,k:FK}),-1);},
+  bsp_w:function(){return single(124,192,F.bossStrike('w'),{A:0.55,cx:58,gy:186,k:FK});},
+  bsp_c:function(){return single(124,192,F.bossStrike('c'),{A:0.55,cx:52,gy:186,k:FK});},
+  lie:function(){var c=F.cellCanvas(672,128),g=c.getContext('2d');for(var i=0;i<2;i++){g.drawImage(rot(single(128,336,liePose(i),{A:1.0,cx:92,gy:326,k:K*0.94}),1),i*336,0);}return c;},
+  down:function(){var c=F.cellCanvas(4*CW,4*CH),g=c.getContext('2d');for(var r=0;r<4;r++)for(var i=0;i<4;i++){var im=rot(single(64,CW,liePose(i%2),{A:1.0,cx:40,gy:CW-6,k:K*0.86}),1);g.drawImage(im,i*CW,r*CH+GY-60);}return c;}
+};
+var CUR='NAILS';
+window.calib=function(v){F.use(v);CUR=v;return calibK(v);};
+window.bake=function(v,k){F.use(v);CUR=v;calibK(v);return JOBS[k]().toDataURL('image/webp',0.92);};
+window.READY=1;
+</script>
