@@ -3402,6 +3402,9 @@ html.pc-desk #wstat>#wbag{position:static;top:auto;right:auto;left:auto;margin-l
 #wpause.ph .ph-card svg{flex:0 0 auto;width:46px;height:46px;color:#1a3148}
 #wpause.ph .ph-card b{display:block;font:750 20px/1.1 Georgia,Palatino,serif}
 #wpause.ph .ph-card small{display:block;margin-top:2px;color:#5c6b7c;font:600 13px/1.2 system-ui}
+#wpause.ph .ph-q{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:12px 0 0;padding:10px 14px;border:0;border-radius:16px;background:#f6f1e4;color:#1a2740;text-align:left;box-shadow:0 8px 18px rgba(0,0,0,.18);font:700 17px/1.1 system-ui}
+#wpause.ph .ph-q span{display:flex;flex-direction:column;gap:3px}#wpause.ph .ph-q small{font:600 12px/1 system-ui;opacity:.62}#wpause.ph .ph-q svg{flex:none;color:#b8860b}
+#wpause.ph .ph-q:active{transform:scale(.98)}
 #wpause.ph .ph-more{display:flex;align-items:center;gap:10px;margin:18px 4px 10px;color:#efe6d4;font:700 18px/1 Georgia,serif}
 #wpause.ph .ph-more:before,#wpause.ph .ph-more:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#e7d7b0,transparent)}
 #wpause.ph .ph-more i{font-style:normal;color:#e7d7b0}
@@ -4593,30 +4596,53 @@ window.FFF_BUILD="v6582";</script>
 (function (root) {
 'use strict';
 /* A system gesture (app switcher, blur, page hide, freeze) holds the game until Resume is tapped. Timers and FFF_NOW stay frozen. Coming back into focus does not start them. */
+var _pn = root.performance ? root.performance.now.bind(root.performance) : function () { return Date.now(); }, _raf = root.requestAnimationFrame ? root.requestAnimationFrame.bind(root) : null; /* the native clocks; everything else in the game sees the game clock below */
 var _hidAcc = 0, _hidAt = 0, _to = root.setTimeout, _ci = root.clearTimeout, _si = root.setInterval, _cii = root.clearInterval, _pend = {}, _pid = 1e9, _frozen = false; /* v6.5.42: wrapper ids never overlap native timer ids (a stale clearTimeout killed the title's native end timer) */
-function _gnow() { var n = root.performance ? root.performance.now() : Date.now(); if (_frozen || (root.document && root.document.hidden) || root.FFF_HELD) return (_hidAt || n) - _hidAcc; return n - _hidAcc; }
+function _gnow() { var n = _pn(); if (_frozen || (root.document && root.document.hidden) || root.FFF_HELD) return (_hidAt || n) - _hidAcc; return n - _hidAcc; }
 root.FFF_NOW = _gnow;
-function _freezeTimers() {
-  if (_frozen) return; _frozen = true; root.FFF_HELD = 1;
-  var n = root.performance ? root.performance.now() : Date.now(); _hidAt = n;
-  Object.keys(_pend).forEach(function (id) { var rec = _pend[id]; if (!rec || !rec.tid) return; if (rec.iv) { try { _cii(rec.tid); } catch (e) {} rec.tid = 0; return; } rec.left = Math.max(0, rec.ms - (n - _hidAcc - rec.t)); try { _ci(rec.tid); } catch (e2) {} rec.tid = 0; });
+try { root.performance.now = function () { return _gnow(); }; } catch (ePn) {} /* TRUE PAUSE: performance.now() is the game clock: it stands still while the app is hidden or the Menu is open, and carries on without a jump */
+if (_raf) root.requestAnimationFrame = function (cb) { if (!_hidAcc && !_frozen && !(root.document && root.document.hidden)) return _raf(cb); return _raf(function (ts) { cb(_frozen || root.FFF_HELD || (root.document && root.document.hidden) ? (_hidAt || ts) - _hidAcc : ts - _hidAcc); }); }; /* the timestamp rAF passes to tweens is the game clock too: a scene tween cannot jump to its end after a hold */
+var _menuHold = false; /* save-solid: the Menu holds the clock + timers like an app switch does, but keeps the audio running (ducked) and shows no PAUSED card */
+function _holdAudioCard() {
   try { var A = root.AUDIO && root.AUDIO.st; if (A && A.ctx && A.ctx.state === 'running') A.ctx.suspend(); } catch (e3) {}
   try { if (root.FFF_UI && root.FFF_UI.holdShow) root.FFF_UI.holdShow(); } catch (e4) {}
 }
-function _thawTimers() {
-  if (!_frozen && !root.FFF_HELD) return; _frozen = false; root.FFF_HELD = 0;
-  var n = root.performance ? root.performance.now() : Date.now(); if (_hidAt) { _hidAcc += n - _hidAt; _hidAt = 0; }
-  Object.keys(_pend).forEach(function (id) { var rec = _pend[id]; if (!rec || rec.tid) return; if (rec.iv) { rec.tid = _si(rec.fn, rec.ms); return; } rec.t = _gnow(); rec.ms = rec.left; rec.tid = _to(function () { delete _pend[id]; try { rec.fn(); } catch (e) {} }, rec.left); });
+var _aHeld = [], _vHeld = [];
+function _animHold(on, menu) { /* true pause: CSS animations + transitions (WAAPI), videos and the silhouette intro's own audio stand still with the clock */
+  try { var d = root.document; if (!d) return;
+    if (on) { _aHeld = []; _vHeld = [];
+      (d.getAnimations ? d.getAnimations() : []).forEach(function (a) { try { if (a.playState !== 'running') return; var t = a.effect && a.effect.target; if (t && t.closest && t.closest('#holdPause,#wpause,#svInd,#svBoot')) return; a.pause(); _aHeld.push(a); } catch (e) {} });
+      [].forEach.call(d.querySelectorAll('video'), function (v) { try { if (!v.paused && !v.ended) { v.pause(); _vHeld.push(v); } } catch (e) {} });
+      if (!menu) { try { var IA = root.FFFSilIntro && root.FFFSilIntro.IntroAudio, a2 = IA && IA._warm; if (a2 && a2.ctx && a2.ctx.state === 'running') { a2.ctx.suspend(); a2._heldSus = 1; } } catch (e2) {} } }
+    else { _aHeld.forEach(function (a) { try { a.play(); } catch (e) {} }); _aHeld = []; _vHeld.forEach(function (v) { try { v.play(); } catch (e) {} }); _vHeld = [];
+      try { var IA2 = root.FFFSilIntro && root.FFFSilIntro.IntroAudio, a3 = IA2 && IA2._warm; if (a3 && a3._heldSus && a3.ctx) { a3._heldSus = 0; a3.ctx.resume(); } } catch (e3) {} }
+  } catch (e4) {} }
+function _freezeTimers(menu) {
+  menu = menu === true;
+  if (_frozen) { if (!menu && _menuHold) { _menuHold = false; _holdAudioCard(); _animHold(true, false);
+    var n2 = _pn(); /* the Menu's own live timers join the hold too */
+    Object.keys(_pend).forEach(function (id) { var rec = _pend[id]; if (!rec || !rec.mn || !rec.tid) return; rec.mn = 0; if (rec.iv) { try { _cii(rec.tid); } catch (e) {} rec.tid = 0; return; } rec.left = Math.max(0, rec.ms - (n2 - rec.rt)); try { _ci(rec.tid); } catch (e2) {} rec.tid = 0; }); } return; } /* an app switch while the Menu is open upgrades to the full hold */
+  _frozen = true; root.FFF_HELD = 1; _menuHold = menu; _animHold(true, menu);
+  var n = _pn(); _hidAt = n;
+  Object.keys(_pend).forEach(function (id) { var rec = _pend[id]; if (!rec || !rec.tid) return; if (rec.iv) { try { _cii(rec.tid); } catch (e) {} rec.tid = 0; return; } rec.left = Math.max(0, rec.ms - (n - _hidAcc - rec.t)); try { _ci(rec.tid); } catch (e2) {} rec.tid = 0; });
+  if (!menu) _holdAudioCard();
+}
+function _thawTimers(menu) {
+  if (menu === true && !_menuHold) return; /* the Menu closing must not thaw a real app hold */
+  if (!_frozen && !root.FFF_HELD) return; _frozen = false; root.FFF_HELD = 0; _menuHold = false; _animHold(false);
+  var n = _pn(); if (_hidAt) { _hidAcc += n - _hidAt; _hidAt = 0; }
+  Object.keys(_pend).forEach(function (id) { var rec = _pend[id]; if (!rec) return; rec.mn = 0; if (rec.tid) return; if (rec.iv) { rec.tid = _si(rec.fn, rec.ms); return; } rec.t = _gnow(); rec.ms = rec.left; rec.tid = _to(function () { delete _pend[id]; try { rec.fn(); } catch (e) {} }, rec.left); });
   try { var A = root.AUDIO && root.AUDIO.st; if (A && A.ctx && A.ctx.state === 'suspended') A.ctx.resume(); } catch (e3) {}
   try { if (root.FFF_UI && root.FFF_UI.holdHide) root.FFF_UI.holdHide(); } catch (e4) {}
   try { root.dispatchEvent(new Event('fff-resume')); } catch (e5) {}
+  if (menu !== true && root.FFF_MENU_OPEN) _freezeTimers(true); /* the app hold ended while the Menu is still open: hold again */
 }
 root.FFF_FREEZE = _freezeTimers; root.FFF_THAW = _thawTimers;
 root.FFF_NATIVE_TO = _to; root.FFF_NATIVE_CI = _ci; root.FFF_NATIVE_SI = _si; root.FFF_NATIVE_CII = _cii;
 if (root.document && _to) {
-  root.setTimeout = function (fn, ms) { var id = _pid++, rec = { fn: fn, ms: ms || 0, left: ms || 0, t: _gnow() }; if (_frozen || root.FFF_HELD) { rec.tid = 0; rec.left = rec.ms; } else rec.tid = _to(function () { delete _pend[id]; try { fn(); } catch (e) {} }, rec.ms); _pend[id] = rec; return id; };
+  root.setTimeout = function (fn, ms) { var id = _pid++, rec = { fn: fn, ms: ms || 0, left: ms || 0, t: _gnow() }; if (_frozen && _menuHold) { rec.mn = 1; rec.rt = _pn(); } if ((_frozen || root.FFF_HELD) && !_menuHold) { rec.tid = 0; rec.left = rec.ms; } else rec.tid = _to(function () { delete _pend[id]; try { fn(); } catch (e) {} }, rec.ms); _pend[id] = rec; return id; };
   root.clearTimeout = function (id) { var rec = _pend[id]; if (!rec) { try { _ci(id); } catch (e) {} return; } try { if (rec.tid) _ci(rec.tid); } catch (e2) {} delete _pend[id]; };
-  root.setInterval = function (fn, ms) { var id = _pid++, rec = { fn: fn, ms: ms || 0, iv: 1 }; rec.tid = (_frozen || root.FFF_HELD) ? 0 : _si(fn, rec.ms); _pend[id] = rec; return id; };
+  root.setInterval = function (fn, ms) { var id = _pid++, rec = { fn: fn, ms: ms || 0, iv: 1 }; if (_frozen && _menuHold) { rec.mn = 1; rec.rt = _pn(); } rec.tid = ((_frozen || root.FFF_HELD) && !_menuHold) ? 0 : _si(fn, rec.ms); _pend[id] = rec; return id; };
   root.clearInterval = function (id) { var rec = _pend[id]; if (!rec) { try { _cii(id); } catch (e) {} return; } try { if (rec.tid) rec.iv ? _cii(rec.tid) : _ci(rec.tid); } catch (e2) {} delete _pend[id]; };
   root.document.addEventListener('visibilitychange', function () { if (root.document.hidden) _freezeTimers(); });
   /* v6.5.25: do not freeze on window.blur. iOS home-screen web apps fire blur
@@ -12107,7 +12133,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
     var nh = s ? s.hits.length : 1, dur = board ? plan.dur : (kill ? T1 + 60 : T1 + after + 300); var impT = board ? plan.imp : (kill ? [T1 + 20] : s.hits.map(function (h, i) { return T1 + 30 + i * 120; }));
     if (root.P2_LIVE) root.P2_LIVE.pause(); fr0.style.visibility = 'hidden'; if (ring) ring.style.visibility = 'hidden'; var sfx = SFX; SFX = null; var cueAt = (board || !s || !s.hits || !s.hits.length) ? impT[0] : CUT + s.hits[0].t, cq = sfxPlan(sfx, cueAt), mute = cq.length > 0; var t0 = performance.now(), fired = {}, org = null, nF = 0, work = 0, worst = 0; ev('p2:in:' + kind); snd('whoosh', { gain: 0.6 });
     function clean(keep) { var gmC = document.getElementById('game'); if (gmC && gmC.style.visibility === 'hidden') gmC.style.visibility = ''; st0.style.transform = ''; st0.style.transformOrigin = ''; o.style.display = 'none'; fr1.style.visibility = ''; if (!keep) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); c.style.display = 'none'; /* v6.5.70 perf: no idle full-stage layer */ fr0.style.visibility = ''; if (ring) ring.style.visibility = ''; } if (root.P2_LIVE) root.P2_LIVE.resume(keep); }
-    var over = false, wd = setTimeout(function () { ev('p2:watchdog'); finish(true); }, dur + 2000); function onVis() { if (document.hidden) { ev('p2:hidden'); finish(true); } } document.addEventListener('visibilitychange', onVis);
+    var over = false, wd = setTimeout(function () { ev('p2:watchdog'); finish(true); }, dur + 2000); function onVis() { if (document.hidden) { ev('p2:hidden' + ':hold'); } /* true pause: the strike clock waits with the hold (FFF_HELD) instead of jumping to the end */ } document.addEventListener('visibilitychange', onVis);
     var lastNow = 0, fIv = [], fLast = 0; /* v6.5.70 perf: a device that can't hold ~40 fps steps the close-up canvas down (2 -> 1 -> 0.75 -> 0.5x pixels) and the board canvas to 1x, remembered for later strikes; fast devices keep full resolution */
     function adapt(nw) { if (fLast) { fIv.push(nw - fLast); if (fIv.length >= 4) { var m = fIv.slice().sort(function (x, y) { return x - y; })[2]; fIv = [];
       if (m > 24) { var showing = o.style.display === 'block'; if (showing && od > 0.5) { od = m > 40 ? 0.5 : od > 1 ? 1 : od > 0.75 ? 0.75 : 0.5; root.P2_OTSRES = od; o.width = Math.round(Wd * od); o.height = Math.round(Hd * od); ev('p2:lowres:ots:' + od); }
@@ -12869,7 +12895,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
     var perp = [-(runPlan || plan).u[1], (runPlan || plan).u[0]]; if (perp[0] > 0) perp = [-perp[0], -perp[1]]; var FIN = onK(pose(PS.BASE, { cr: 0.1, ln: 0.16, yh: 0.08, yc: 0.12, hy: -0.35, hp: 0.16, ftl: [-0.24, 0, 0.2], ftr: [0.2, 0, -0.16] }), 'grip', 'saya');
     if (root.P2A_LIVE) root.P2A_LIVE.pause(); fr0.style.visibility = 'hidden'; var sfx = SFX; SFX = null; var cueAt = (board || !s || !s.hits || !s.hits.length) ? impT[0] : CUT + unwarpA(s, s.hits[0].t), cq = sfxPlan(sfx, cueAt), mute = cq.length > 0; var t0 = performance.now(), fired = {}, org = null, nF = 0, work = 0, worst = 0; ev('p2a:in:' + kind); snd('whoosh', { gain: 0.6 });
     function clean(keep) { var gmC = document.getElementById('game'); if (gmC && gmC.style.visibility === 'hidden') gmC.style.visibility = ''; st0.style.transform = ''; st0.style.transformOrigin = ''; o.style.display = 'none'; fr1.style.visibility = ''; if (!keep) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); c.style.display = 'none'; /* v6.5.70 perf: no idle full-stage layer */ fr0.style.visibility = ''; } if (root.P2A_LIVE) root.P2A_LIVE.resume(keep); }
-    var over = false, wd = setTimeout(function () { ev('p2a:watchdog'); finish(true); }, dur + 2000); function onVis() { if (document.hidden) { ev('p2a:hidden'); finish(true); } } document.addEventListener('visibilitychange', onVis);
+    var over = false, wd = setTimeout(function () { ev('p2a:watchdog'); finish(true); }, dur + 2000); function onVis() { if (document.hidden) { ev('p2a:hidden' + ':hold'); } /* true pause: the strike clock waits with the hold (FFF_HELD) instead of jumping to the end */ } document.addEventListener('visibilitychange', onVis);
     var lastNow = 0, fIv = [], fLast = 0; /* v6.5.70 perf: a device that can't hold ~40 fps steps the close-up canvas down (2 -> 1 -> 0.75 -> 0.5x pixels) and the board canvas to 1x, remembered for later strikes; fast devices keep full resolution */
     function adapt(nw) { if (fLast) { fIv.push(nw - fLast); if (fIv.length >= 4) { var m = fIv.slice().sort(function (x, y) { return x - y; })[2]; fIv = [];
       if (m > 24) { var showing = o.style.display === 'block'; if (showing && od > 0.5) { od = m > 40 ? 0.5 : od > 1 ? 1 : od > 0.75 ? 0.75 : 0.5; root.P2_OTSRES = od; o.width = Math.round(Wd * od); o.height = Math.round(Hd * od); ev('p2:lowres:ots:' + od); }
@@ -13533,7 +13559,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
       ev('p2fff:perf:frames=' + nF + ':fps=' + (nF / Math.max(0.001, (performance.now() - t0) / 1000)).toFixed(1) + ':avgDrawMs=' + (work / Math.max(1, nF)).toFixed(2) + ':worstDrawMs=' + worst.toFixed(1) + ':res=' + X.od);
       ev('p2fff:out' + (sk ? ':skipped' : '')); res({ skipped: !!sk }); }
     var wd = setTimeout(function () { ev('p2fff:watchdog'); finish(true); }, DUR / spd + 2500);
-    function onVis() { if (document.hidden) { ev('p2fff:hidden'); finish(true); } } document.addEventListener('visibilitychange', onVis);
+    function onVis() { if (document.hidden) { ev('p2fff:hidden' + ':hold'); } /* true pause: the strike clock waits with the hold (FFF_HELD) instead of jumping to the end */ } document.addEventListener('visibilitychange', onVis);
     function adapt(nw) { if (fLast) { fIv.push(nw - fLast); if (fIv.length >= 6) { var m = fIv.slice().sort(function (a, b) { return a - b; })[3]; fIv = []; if (m > 24 && X.od > 0.5) { X.od = m > 40 ? 0.5 : X.od > 1 ? 1 : X.od > 0.75 ? 0.75 : 0.5; root.P2_OTSRES = X.od; X.cv.width = Math.round(X.W * X.od); X.cv.height = Math.round(X.H * X.od); ev('p2fff:lowres:' + X.od); } } } fLast = nw; }
     function frame() { if (done) return; var nw = performance.now(); if (root.FFF_HELD) { t0 += nw - (lastNow || nw); lastNow = nw; requestAnimationFrame(frame); return; } lastNow = nw; adapt(nw);
       var r = (nw - t0) * spd; nF++;
@@ -14094,7 +14120,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
       ev('p2ds:perf:frames=' + nF + ':fps=' + (nF / Math.max(0.001, (performance.now() - t0) / 1000)).toFixed(1) + ':avgDrawMs=' + (work / Math.max(1, nF)).toFixed(2) + ':worstDrawMs=' + worst.toFixed(1) + ':res=' + X.od);
       ev('p2ds:out' + (sk ? ':skipped' : '')); res({ skipped: !!sk }); }
     var wd = setTimeout(function () { ev('p2ds:watchdog'); finish(true); }, DUR / spd + 2500);
-    function onVis() { if (document.hidden) { ev('p2ds:hidden'); finish(true); } } document.addEventListener('visibilitychange', onVis);
+    function onVis() { if (document.hidden) { ev('p2ds:hidden' + ':hold'); } /* true pause: the strike clock waits with the hold (FFF_HELD) instead of jumping to the end */ } document.addEventListener('visibilitychange', onVis);
     function adapt(nw) { if (fLast) { fIv.push(nw - fLast); if (fIv.length >= 6) { var m = fIv.slice().sort(function (a, b) { return a - b; })[3]; fIv = []; if (m > 24 && X.od > 0.5) { X.od = m > 40 ? 0.5 : X.od > 1 ? 1 : X.od > 0.75 ? 0.75 : 0.5; root.P2_OTSRES = X.od; X.cv.width = Math.round(X.W * X.od); X.cv.height = Math.round(X.H * X.od); ev('p2ds:lowres:' + X.od); } } } fLast = nw; }
     function frame() { if (done) return; var nw = performance.now(); if (root.FFF_HELD) { t0 += nw - (lastNow || nw); lastNow = nw; requestAnimationFrame(frame); return; } lastNow = nw; adapt(nw);
       var r = (nw - t0) * spd; nF++;
@@ -14611,7 +14637,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
       ev('p2hfb:perf:frames=' + nF + ':fps=' + (nF / Math.max(0.001, (performance.now() - t0) / 1000)).toFixed(1) + ':avgDrawMs=' + (work / Math.max(1, nF)).toFixed(2) + ':worstDrawMs=' + worst.toFixed(1) + ':res=' + X.od);
       ev('p2hfb:out' + (sk ? ':skipped' : '')); res({ skipped: !!sk }); }
     var wd = setTimeout(function () { ev('p2hfb:watchdog'); finish(true); }, DUR / spd + 2500);
-    function onVis() { if (document.hidden) { ev('p2hfb:hidden'); finish(true); } } document.addEventListener('visibilitychange', onVis);
+    function onVis() { if (document.hidden) { ev('p2hfb:hidden' + ':hold'); } /* true pause: the strike clock waits with the hold (FFF_HELD) instead of jumping to the end */ } document.addEventListener('visibilitychange', onVis);
     function adapt(nw) { if (fLast) { fIv.push(nw - fLast); if (fIv.length >= 6) { var m = fIv.slice().sort(function (a, b) { return a - b; })[3]; fIv = []; if (m > 24 && X.od > 0.5) { X.od = m > 40 ? 0.5 : X.od > 1 ? 1 : X.od > 0.75 ? 0.75 : 0.5; root.P2_OTSRES = X.od; X.cv.width = Math.round(X.W * X.od); X.cv.height = Math.round(X.H * X.od); ev('p2hfb:lowres:' + X.od); } } } fLast = nw; }
     function frame() { if (done) return; var nw = performance.now(); if (root.FFF_HELD) { t0 += nw - (lastNow || nw); lastNow = nw; requestAnimationFrame(frame); return; } lastNow = nw; adapt(nw);
       var r = (nw - t0) * spd; nF++;
@@ -14937,7 +14963,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
         ev(tag + ':perf:frames=' + nF + ':fps=' + (nF / Math.max(0.001, (performance.now() - t0) / 1000)).toFixed(1) + ':avgDrawMs=' + (work / Math.max(1, nF)).toFixed(2) + ':worstDrawMs=' + worst.toFixed(1) + ':res=' + X.od);
         ev(tag + ':out' + (sk ? ':skipped' : '')); res({ skipped: !!sk }); }
       var wd = setTimeout(function () { ev(tag + ':watchdog'); finish(true); }, DUR / spd + 2500);
-      function onVis() { if (document.hidden) { ev(tag + ':hidden'); finish(true); } } document.addEventListener('visibilitychange', onVis);
+      function onVis() { if (document.hidden) { ev(tag + ':hidden' + ':hold'); } /* true pause: the strike clock waits with the hold (FFF_HELD) instead of jumping to the end */ } document.addEventListener('visibilitychange', onVis);
       function adapt(nw) { if (fLast) { fIv.push(nw - fLast); if (fIv.length >= 6) { var m = fIv.slice().sort(function (a, b) { return a - b; })[3]; fIv = []; if (m > 24 && X.od > 0.5) { X.od = m > 40 ? 0.5 : X.od > 1 ? 1 : X.od > 0.75 ? 0.75 : 0.5; root.P2_OTSRES = X.od; X.cv.width = Math.round(X.W * X.od); X.cv.height = Math.round(X.H * X.od); ev(tag + ':lowres:' + X.od); } } } fLast = nw; }
       function frame() { if (done) return; var nw = performance.now(); if (root.FFF_HELD) { t0 += nw - (lastNow || nw); lastNow = nw; requestAnimationFrame(frame); return; } lastNow = nw; adapt(nw);
         var r = (nw - t0) * spd; nF++;
@@ -15367,7 +15393,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
       try { C.g.setTransform(1, 0, 0, 1, 0, 0); C.g.clearRect(0, 0, cv.width, cv.height); } catch (e) {} if (root.P2_LIVE) root.P2_LIVE.resume(); if (root.P2A_LIVE) root.P2A_LIVE.resume(); try { root.P2_ENGX.idle(); root.P2A_ENGX.idle(); } catch (e2) {}
       CUR = null; ev(tag + ':perf:frames=' + nF + ':fps=' + (nF / Math.max(0.001, (performance.now() - t0) / 1000)).toFixed(1) + ':avgDrawMs=' + (work / Math.max(1, nF)).toFixed(2) + ':worstDrawMs=' + worst.toFixed(1) + ':res=' + A.od); ev(tag + ':out' + (sk ? ':skipped' : '')); res({ skipped: !!sk }); }
     var wd = setTimeout(function () { ev(tag + ':watchdog'); finish(true); }, DUR / spd + 2500);
-    function onVis() { if (document.hidden) { ev(tag + ':hidden'); finish(true); } } document.addEventListener('visibilitychange', onVis);
+    function onVis() { if (document.hidden) { ev(tag + ':hidden' + ':hold'); } /* true pause: the strike clock waits with the hold (FFF_HELD) instead of jumping to the end */ } document.addEventListener('visibilitychange', onVis);
     function adapt(nw) { if (fLast && nF > 8) { fIv.push(nw - fLast); if (fIv.length >= 6) { var m = fIv.slice().sort(function (a, b) { return a - b; })[3]; fIv = []; if (m > 24 && A.od > 0.5) { var od = m > 40 ? 0.5 : A.od > 1 ? 1 : A.od > 0.75 ? 0.75 : 0.5; root.P2_OTSRES = od; C.setOd(od); ev(tag + ':lowres:' + od); } } } fLast = nw; }
     function frame() { if (done) return; var nw = performance.now(); if (root.FFF_HELD) { t0 += nw - (lastNow || nw); lastNow = nw; requestAnimationFrame(frame); return; } lastNow = nw; adapt(nw);
       var R = (nw - t0) * spd; nF++;
@@ -15498,7 +15524,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
         try { C.g.setTransform(1, 0, 0, 1, 0, 0); C.g.clearRect(0, 0, cv.width, cv.height); } catch (e) {} if (root.P2_LIVE) root.P2_LIVE.resume(); if (root.P2A_LIVE) root.P2A_LIVE.resume(); try { root.P2_ENGX.idle(); root.P2A_ENGX.idle(); } catch (e2) {}
         CUR = null; ev(tag + ':perf:frames=' + nF + ':fps=' + (nF / Math.max(0.001, (performance.now() - t0) / 1000)).toFixed(1) + ':avgDrawMs=' + (work / Math.max(1, nF)).toFixed(2) + ':worstDrawMs=' + worst.toFixed(1) + ':res=' + C.od); ev(tag + ':out' + (sk ? ':skipped' : '')); res({ skipped: !!sk }); }
       var wd = setTimeout(function () { ev(tag + ':watchdog'); finish(true); }, DUR / spd + 2500);
-      function onVis() { if (document.hidden) { ev(tag + ':hidden'); finish(true); } } document.addEventListener('visibilitychange', onVis);
+      function onVis() { if (document.hidden) { ev(tag + ':hidden' + ':hold'); } /* true pause: the strike clock waits with the hold (FFF_HELD) instead of jumping to the end */ } document.addEventListener('visibilitychange', onVis);
       function adapt(nw) { if (fLast && nF > 8) { fIv.push(nw - fLast); if (fIv.length >= 6) { var m = fIv.slice().sort(function (a, b) { return a - b; })[3]; fIv = []; if (m > 24 && C.od > 0.5) { var od = m > 40 ? 0.5 : C.od > 1 ? 1 : C.od > 0.75 ? 0.75 : 0.5; root.P2_OTSRES = od; C.setOd(od); ev(tag + ':lowres:' + od); } } } fLast = nw; }
       function frame() { if (done) return; var nw = performance.now(); if (root.FFF_HELD) { t0 += nw - (lastNow || nw); lastNow = nw; requestAnimationFrame(frame); return; } lastNow = nw; adapt(nw);
         var R = (nw - t0) * spd; nF++;
@@ -23182,14 +23208,16 @@ function silFree() { /* sun3-memsafe: the intro's decoded beds (~77 MB PCM) are 
   (root.FFF_NATIVE_TO || setTimeout)(function () { try { var IA = root.FFFSilIntro && root.FFFSilIntro.IntroAudio, a = IA && IA._warm; if (!a || (a.alive && a.started)) return;
     a.buf = {}; a.raw = {}; a._dec = null; a.ready = false; IA._warm = null; ev('world:mem:silfree'); } catch (e) {} }, 900); }
 function silIntro(done) {
-  var gen = W.scGen | 0, fell = false; W.dlg = true; W.path = []; ev('world:silintro:start');
+  var gen = W.scGen | 0, fell = false, rs = root.FFF_OPEN_RES; root.FFF_OPEN_RES = null; /* true pause: after the page was evicted in the background, 'scene' = skip the silhouette intro (it already ran), 'sil' = pick it up at the saved second */
+  if (rs && rs.k === 'scene') { W.dlg = true; ev('world:silintro:resume:scene'); setTimeout(function () { if (scOk(gen)) done(); }, 60); return; }
+  W.dlg = true; W.path = []; ev('world:silintro:start');
   /* The Illusionist is played by silintro itself. Unlock the game AudioContext on this tap (iOS), stop any title bed,
    * and do not start Crypto until the silhouette intro finishes (it then carries the courtyard, as before). */
   try { if (AU.init) AU.init(); if (AU.music) AU.music(null); } catch (eSil) {}
   try { ['silintro/audio/illusionist.mp3', 'silintro/audio/sfx.mp3'].forEach(function (u) { fetch(u, { credentials: 'same-origin' }); }); } catch (ePf) {}
   function go() { var prevHook = root.INPUT ? root.INPUT.keyHook : null, prevP = W.paused; W.paused = true; /* the map does not draw under the opaque intro */ if (root.INPUT) root.INPUT.keyHook = function () { return true; }; /* keys belong to the intro while it plays */
-    root.FFFSilIntro.play({ onDone: function (why, st) { if (root.INPUT && root.INPUT.keyHook && root.INPUT.keyHook.__sil) root.INPUT.keyHook = prevHook; root.FFF_SIL_STATS = st; silFree(); ev('world:silintro:' + why); W.paused = prevP; try { AU.music('intro'); } catch (eMus) {} if (!scOk(gen)) return; done(); } });
-    if (root.INPUT) root.INPUT.keyHook.__sil = 1; }
+    root.FFF_SIL_CTL = root.FFFSilIntro.play({ onDone: function (why, st) { root.FFF_SIL_CTL = null; root.FFF_SIL_DONE = 1; if (root.INPUT && root.INPUT.keyHook && root.INPUT.keyHook.__sil) root.INPUT.keyHook = prevHook; root.FFF_SIL_STATS = st; silFree(); ev('world:silintro:' + why); W.paused = prevP; try { AU.music('intro'); } catch (eMus) {} if (!scOk(gen)) return; done(); } });
+    if (root.INPUT) root.INPUT.keyHook.__sil = 1; if (rs && rs.k === 'sil' && rs.sil > 1 && root.FFF_SIL_CTL && root.FFF_SIL_CTL.player) { try { root.FFF_SIL_CTL.player.seek(rs.sil); ev('world:silintro:resume:' + Math.round(rs.sil)); } catch (eSk) {} } }
   if (root.FFFSilIntro) { go(); return; }
   var s = document.createElement('script'); s.src = 'silintro/intro.js'; s.onload = function () { if (scOk(gen)) go(); };
   s.onerror = function () { if (fell) return; fell = true; ev('world:silintro:loadfail'); root.FFF_SIL_INTRO = 0; try { AU.music('intro'); } catch (eFail) {} crawl(done); }; document.head.appendChild(s);
@@ -23222,7 +23250,7 @@ function crawl(done) {
   if (root.INPUT) root.INPUT.keyHook = onKey;
   W.crawlNext = next; show(0);
 }
-function intro(i) { // v4.3: a short Ryo/Aoi scene first, then the how-to page (v4.5: after the opening crawl)
+function intro(i) { if (!i) root.FFF_SIL_DONE = 0; // v4.3: a short Ryo/Aoi scene first, then the how-to page (v4.5: after the opening crawl)
   // v4.6: crawl -> courtyard scene -> the three scripted tutorial fights (scenes between) -> aftermath -> how-to.
   // Only on a new story or after Reset story (SAVE.intro is 0); a reload mid-way starts the opening again.
   var gen = W.scGen | 0;
@@ -82354,7 +82382,17 @@ slotWrite = function (i) {
   catch (e4) { ev('world:slot:save:fail:' + i); SV.failT = Date.now(); try { toast('Could not save.'); } catch (e5) {} return false; }
   ev('world:slot:save:' + i); toast('Saved to slot ' + i + '.'); return true;
 };
+/* true pause: iOS can drop a backgrounded page and reload it on return. While the opening is running (silhouette intro, crawl, the gym scene, the tutorial fights) the hide stores a resume mark; the next boot skips the title and picks the opening up again (the intro at the same second, a scene from its start). */
+function svOpenMark() {
+  try { if (!built || !W.on || SAVE.intro || SAVE.ch1 || SAVE.gouki || (SAVE.chapter | 0) > 1 || !(W.cut || W.dlg || (UI.ST && UI.ST.inGame))) return;
+    if (typeof v6513PastOpen === 'function' && v6513PastOpen()) return;
+    var ex = localStorage.getItem(SVK.boot); if (ex && ex.indexOf('"open"') < 0) return; /* a load / Save Code reload already left its own flag */
+    var ctl = root.FFF_SIL_CTL, sil = ctl && ctl.player && ctl.player.running ? +ctl.player.t : 0;
+    svBootSet({ s: 'open', k: ctl ? 'sil' : (root.FFF_SIL_DONE ? 'scene' : 'sil'), sil: sil });
+    ev('world:open:mark:' + (ctl ? 'sil' : 'scene')); } catch (e) {} }
+function svOpenUnmark() { try { var b = JSON.parse(localStorage.getItem(SVK.boot) || 'null'); if (b && b.s === 'open') localStorage.removeItem(SVK.boot); } catch (e) {} }
 function svFlush(why) {
+  if (why === 'hide' || why === 'pagehide' || why === 'freeze') svOpenMark();
   if (SV.stale || !built || !W.placed || !W.ryo) return;
   if (svNewer()) { svStale(why); return; }
   try { if (UI.ST && UI.ST.inGame) return; } catch (e) {}
@@ -82363,8 +82401,9 @@ function svFlush(why) {
 }
 function svCheck(why) { if (!SV.stale && svNewer()) svStale(why); }
 try {
-  document.addEventListener('visibilitychange', function () { if (document.hidden) svFlush('hide'); else svCheck('show'); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) svFlush('hide'); else { svCheck('show'); svOpenUnmark(); } });
   root.addEventListener('pagehide', function () { svFlush('pagehide'); });
+  root.addEventListener('pageshow', function () { svOpenUnmark(); });
   document.addEventListener('freeze', function () { svFlush('freeze'); });
   root.addEventListener('pageshow', function () { svCheck('pageshow'); });
   root.addEventListener('focus', function () { svCheck('focus'); });
@@ -82386,6 +82425,7 @@ root.FFF_SV = { SV: SV, peek: svPeek, newer: svNewer, flush: svFlush, check: svC
  *    on the first tap, like any page open (iOS needs a tap for sound).
  * 4) SAVE CODE: copy the game as a text code, or paste one to load it (prefix + hash + parse checks).
  * 5) A small "Saving..." / "Saved" pill: always for slot saves, at most every 25 s for autosaves. No loops. */
+var NT = function (f, ms) { return (root.FFF_NATIVE_TO || setTimeout)(f, ms); }; /* the pill and the quick-save label ignore the Menu hold */
 var SVK = { tmp: '_tmp', prev: 'fff_world_prev', boot: 'fff_bootload' };
 SV.lastGood = null; SV.bakT = Date.now(); SV.pend = ''; SV.pendT = 0; SV.pendTo = 0; SV.indT = 0; SV.force = 0; SV.lastErr = ''; SV.reloading = 0; SV.recovered = ''; SV.defers = 0; SV.calmW = 0;
 function svHash(s) { var h = 0x811c9dc5; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ('0000000' + (h >>> 0).toString(16)).slice(-8); }
@@ -82414,7 +82454,7 @@ function svPut(key, s, bakNow) {
     return false;
   }
 }
-function svMsg(txt, cls, ms) { var n = document.getElementById('svInd'); if (!n) { n = document.createElement('div'); n.id = 'svInd'; n.setAttribute('role', 'status'); n.setAttribute('aria-live', 'polite'); n.innerHTML = '<i></i><span></span>'; document.body.appendChild(n); } clearTimeout(n._t1); clearTimeout(n._t2); n.querySelector('span').textContent = txt; n.className = 'on ' + (cls || 'saved'); n._t2 = setTimeout(function () { n.className = ''; }, ms || 2200); ev('world:save:msg:' + String(txt).slice(0, 40)); }
+function svMsg(txt, cls, ms) { var n = document.getElementById('svInd'); if (!n) { n = document.createElement('div'); n.id = 'svInd'; n.setAttribute('role', 'status'); n.setAttribute('aria-live', 'polite'); n.innerHTML = '<i></i><span></span>'; document.body.appendChild(n); } clearTimeout(n._t1); clearTimeout(n._t2); n.querySelector('span').textContent = txt; n.className = 'on ' + (cls || 'saved'); n._t2 = NT(function () { n.className = ''; }, ms || 2200); ev('world:save:msg:' + String(txt).slice(0, 40)); }
 function svFailMsg() { svMsg(SV.lastErr === 'quota' ? 'Could not save: storage is full. Your last save is safe. Delete an old slot to make room.' : 'Could not save: something went wrong. Your last save is safe.', 'bad', 4200); }
 svFail = function (why) { SV.fails++; ev('world:save:fail:' + why + (SV.lastErr ? ':' + SV.lastErr : '')); var t = Date.now(); if (t - SV.failT > 8000) { SV.failT = t; svFailMsg(); } };
 /* boot: a damaged save comes back from the backup (a missing save is a new game, so it is left alone) */
@@ -82430,7 +82470,7 @@ function svRecover(why) {
 svRecover('boot');
 try { var svLg = localStorage.getItem('fff_world'); if (svValid(svLg)) SV.lastGood = svLg; } catch (eLg) {}
 var load40 = load;
-load = function () { svRecover('load'); var r = load40.apply(this, arguments); try { var lg = localStorage.getItem('fff_world'); if (svValid(lg)) SV.lastGood = lg; } catch (e) {} if (SV.recovered && !SV.recToast) { SV.recToast = 1; setTimeout(function () { svMsg('Your last save was damaged, so the backup copy was loaded', 'saved', 4200); }, 1600); } return r; };
+load = function () { svRecover('load'); var r = load40.apply(this, arguments); try { if ((SAVE.svV | 0) < SAVE_V) { ev('world:save:migrate:' + (SAVE.svV | 0) + ':' + SAVE_V); SAVE.svV = SAVE_V; } } catch (eMg) {} try { var lg = localStorage.getItem('fff_world'); if (svValid(lg)) SV.lastGood = lg; } catch (e) {} if (SV.recovered && !SV.recToast) { SV.recToast = 1; setTimeout(function () { svMsg('Your last save was damaged, so the backup copy was loaded', 'saved', 4200); }, 1600); } return r; };
 /* calm: '' when nothing is playing out. soft = a manual save (a dialog box on top of the menu is fine there) */
 function svBusy(soft) {
   try { if (UI.ST && UI.ST.inGame) return 'battle'; } catch (e) {}
@@ -82464,7 +82504,7 @@ function svInd(manual, doneTxt) {
   if (!n) { n = document.createElement('div'); n.id = 'svInd'; n.setAttribute('role', 'status'); n.setAttribute('aria-live', 'polite'); n.innerHTML = '<i></i><span></span>'; document.body.appendChild(n); }
   clearTimeout(n._t1); clearTimeout(n._t2); var sp = n.querySelector('span');
   n.className = 'on saving'; sp.textContent = 'Saving\u2026'; ev('world:save:ind:' + (manual ? 'slot' : 'auto'));
-  n._t1 = setTimeout(function () { n.className = 'on saved'; sp.textContent = doneTxt || 'Saved'; n._t2 = setTimeout(function () { n.className = ''; }, doneTxt ? 1800 : 1200); }, 420);
+  n._t1 = NT(function () { n.className = 'on saved'; sp.textContent = doneTxt || 'Saved'; n._t2 = NT(function () { n.className = ''; }, doneTxt ? 1800 : 1200); }, 420);
 }
 /* manual slot save: refused mid-scene, written straight from the game in memory, checked like the autosave */
 slotWrite = function (i) {
@@ -82508,7 +82548,7 @@ slotLoad = function (i) {
 (function () { var A = root.WORLD_API; if (!A || !A.reloadEnter || A.reloadEnter._sv) return; var re0 = A.reloadEnter; A.reloadEnter = function () { if (built) { var o = svValid(localStorage.getItem('fff_world')) || {}; return svReload({ s: 'title', x: o.x, y: o.y, room: (o.int && o.int.id) || '', ch: o.chapter | 0 }); } return re0.apply(this, arguments); }; A.reloadEnter._sv = 1; })();
 /* boot with the flag: no title, straight into the game the way Continue does it, behind a fade */
 var SVB = null;
-try { var bf = localStorage.getItem(SVK.boot); if (bf) { localStorage.removeItem(SVK.boot); var bo = JSON.parse(bf); if (bo && typeof bo.t === 'number' && Math.abs(Date.now() - bo.t) < 60000 && svValid(localStorage.getItem('fff_world'))) SVB = bo; else ev('world:bootload:stale'); } } catch (eBf) {}
+try { var bf = localStorage.getItem(SVK.boot); if (bf) { localStorage.removeItem(SVK.boot); var bo = JSON.parse(bf); if (bo && typeof bo.t === 'number' && Math.abs(Date.now() - bo.t) < (bo.s === 'open' ? 1800000 : 60000) && svValid(localStorage.getItem('fff_world'))) SVB = bo; else ev('world:bootload:stale'); } } catch (eBf) {}
 function svBootGo(n) {
   var A = root.WORLD_API, U = root.FFF_UI && root.FFF_UI.ST;
   if (!(A && A.enter && U && U.ready && document.getElementById('btnStory') && document.readyState !== 'loading')) { if (n < 300) { setTimeout(function () { svBootGo(n + 1); }, 50); return; } svBootDone(false, 'timeout'); return; }
@@ -82521,20 +82561,70 @@ function svBootDone(ok, why) {
   if (ok) {
     var at = { x: Math.round(SAVE.x), y: Math.round(SAVE.y), room: (W.inside && W.inside.id) || '', rx: W.ryo ? Math.round(W.ryo.x) : null, ry: W.ryo ? Math.round(W.ryo.y) : null };
     root.FFF_SV_BOOTED = { flag: SVB, at: at }; ev('world:bootload:ok:' + SVB.s + ':' + (at.room || 'out'));
-    svMsg(SVB.s === 'code' ? 'Save code loaded' : SVB.s === 0 ? 'Back to the auto-save' : SVB.s === 'title' ? 'Game loaded' : 'Loaded slot ' + SVB.s, 'saved', 2200);
+    svMsg(SVB.s === 'open' ? 'Back where you left off' : SVB.s === 'code' ? 'Save code loaded' : SVB.s === 0 ? 'Back to the auto-save' : SVB.s === 'title' ? 'Game loaded' : 'Loaded slot ' + SVB.s, 'saved', 2200);
   } else ev('world:bootload:fail:' + why);
   if (v) { v.className = 'on out'; setTimeout(function () { if (v.parentNode) v.remove(); }, 650); }
 }
+if (SVB && SVB.s === 'open') root.FFF_OPEN_RES = SVB;
 if (SVB) { try { document.documentElement.classList.add('svboot'); svVeil(''); } catch (e) {} setTimeout(function () { svBootGo(0); }, 0); }
+/* ---------- the Menu holds the whole game; no Menu mid-scene; Quick Save ---------- */
+var MENU = { open: false, blk: null };
+function menuHold(on) {
+  if (MENU.open === on) return; MENU.open = on; root.FFF_MENU_OPEN = on;
+  try { on ? (root.FFF_FREEZE && root.FFF_FREEZE(true)) : (root.FFF_THAW && root.FFF_THAW(true)); } catch (e) {}
+  try { AU.duck(on); } catch (e2) {}
+  ev('world:menu:hold:' + (on ? 1 : 0));
+}
+(function menuWatch(n) {
+  var o = document.getElementById('wpause'); if (!o) { if (n < 100) setTimeout(function () { menuWatch(n + 1); }, 100); return; }
+  new MutationObserver(function () { menuHold(o.classList.contains('on')); }).observe(o, { attributes: true, attributeFilter: ['class'] });
+  menuHold(o.classList.contains('on'));
+})(0);
+function menuWhy() { /* why the Menu may not open right now ('' = it may). A scene that is stuck for 20 s lets it open anyway. */
+  var d = document.getElementById('wdlg'), why = svBusy(true);
+  if (!why && d && d.classList.contains('on')) why = 'dlg';
+  if (!why) { MENU.blk = null; return ''; }
+  var key = why + '|' + (W.scGen | 0) + '|' + (d ? d.textContent.slice(0, 40) : ''), now = Date.now();
+  if (!MENU.blk || MENU.blk.k !== key) { MENU.blk = { k: key, t: now }; return why; }
+  if (now - MENU.blk.t > 20000) { MENU.blk = null; ev('world:menu:escape:' + why); return ''; }
+  return why;
+}
+document.addEventListener('click', function (e) {
+  var b = e.target && e.target.closest && e.target.closest('#wMenu,#wMap'); if (!b || (document.getElementById('wpause') || {}).className === 'on') return;
+  var w = menuWhy(); if (!w) return;
+  e.stopImmediatePropagation(); e.preventDefault(); ev('world:menu:blocked:' + w); svMsg('Not during a scene', 'saved', 1300);
+}, true);
+function svQuick() {
+  var why = svBusy(true);
+  if (why) { ev('world:save:quick:blocked:' + why); svMsg('Could not save: a scene is playing. Try again in a moment.', 'bad', 3200); return false; }
+  if (SV.stale || svNewer()) { svStale('quick'); return false; }
+  SV.force = 1; var ok = false; try { ok = save(); } catch (e) {} SV.force = 0;
+  if (ok) { SV.quick = (SV.quick | 0) + 1; svInd(true, 'Saved'); ev('world:save:quick:ok'); } return ok;
+}
+var phHome50 = phHome;
+phHome = function () {
+  var h = phHome50.apply(this, arguments), q = '<button type="button" class="ph-q" data-a="qsave"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M5 4h11l3 3v13H5z"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M8 4v5h7V4M8 20v-6h8v6"/></svg><span><b>Quick Save</b><small>Updates your autosave</small></span></button>';
+  return h.indexOf('<div class="ph-more">') >= 0 ? h.replace('<div class="ph-more">', q + '<div class="ph-more">') : h;
+};
+var phShell50 = phShell;
+phShell = function (tab) {
+  var r = phShell50.apply(this, arguments);
+  if (tab === 'home') { var qb = document.querySelector('#wpause .ph-q'); if (qb) qb.onclick = function (e) { e.stopPropagation(); AU.play('ui_sel'); svQuick(); }; }
+  return r;
+};
 /* ---------- Save Code ---------- */
 function svCodeMake(raw) { var b = btoa(unescape(encodeURIComponent(raw))); return 'FFF1-' + b + '-' + svHash(raw); }
+var SV_MIN = 300; /* oldest save version a code may carry (svV); fresh() stamps SAVE_V */
 function svCodeRead(code) {
   var c = String(code || '').replace(/\s+/g, ''); var m = /^FFF1-([A-Za-z0-9+/=]+)-([0-9a-f]{8})$/.exec(c);
   if (!m) return { err: 'That isn\u2019t a save code. Codes start with FFF1-.' };
   var raw; try { raw = decodeURIComponent(escape(atob(m[1]))); } catch (e) { return { err: 'That code is incomplete. Copy the whole code and try again.' }; }
   if (svHash(raw) !== m[2]) return { err: 'That code is damaged or cut off. Copy the whole code and try again.' };
   var o = svValid(raw), s = o && slotSum(o); if (!o || !s || s.bad) return { err: 'That code doesn\u2019t hold a game save.' };
-  return { raw: raw, o: o, s: s };
+  var v = o.svV | 0; /* the same save-version rule as the slots: older codes are migrated by load() when the game boots with them; too old (before SV_MIN) or unstamped ones are refused with a plain message */
+  if (v < SV_MIN) return { err: 'This code is from an older version and can\u2019t be loaded.', tooOld: 1 };
+  if (v > SAVE_V) return { err: 'This code is from a newer version of the game. Update the game first.', tooNew: 1 };
+  return { raw: raw, o: o, s: s, migrate: v < SAVE_V };
 }
 function svCodeCard() {
   return '<article class="sv-card sv-code" data-slot="code"><div class="sv-face sv-codeic"><span></span></div><div class="sv-meta"><b>Save Code <span class="sv-tag">Backup</span></b>' +
@@ -82563,7 +82653,7 @@ function svCodeCopy() {
   var raw = null; try { raw = localStorage.getItem('fff_world'); } catch (e) {} if (!svValid(raw)) { try { raw = JSON.stringify(SAVE); } catch (e2) {} }
   var p = svCodePanel('copy'); if (!p) return; var ta = p.querySelector('textarea'), msg = p.querySelector('.svc-msg'); ta.value = svCodeMake(raw);
   p.querySelector('[data-c="copy"]').onclick = function () { AU.play('ui_sel'); svCopyText(ta, msg); };
-  p.querySelector('[data-c="close"]').onclick = function () { AU.play('ui_back'); svCodeClose(); };
+  p.querySelector('[data-c="close"]').onclick = function () { AU.play('ui_back'); svBackup(); };
   ev('world:code:show'); svCopyText(ta, msg);
 }
 function svCodePaste() {
@@ -82571,17 +82661,29 @@ function svCodePaste() {
   function bad(t) { msg.textContent = t; msg.className = 'svc-msg err'; got = null; btn.textContent = 'Load code'; ev('world:code:bad'); }
   ta.oninput = function () { got = null; btn.textContent = 'Load code'; msg.textContent = ''; msg.className = 'svc-msg'; };
   p.querySelector('[data-c="paste"]').onclick = function () { AU.play('ui_sel'); try { if (navigator.clipboard && navigator.clipboard.readText) { navigator.clipboard.readText().then(function (t) { ta.value = t || ''; ta.oninput(); }, function () { ta.focus(); msg.textContent = 'Tap and hold in the box, then Paste.'; }); return; } } catch (e) {} ta.focus(); msg.textContent = 'Tap and hold in the box, then Paste.'; };
-  p.querySelector('[data-c="close"]').onclick = function () { AU.play('ui_back'); svCodeClose(); };
+  p.querySelector('[data-c="close"]').onclick = function () { AU.play('ui_back'); svBackup(); };
   btn.onclick = function () {
     if (got) { AU.play('ui_sel'); ev('world:code:load'); if (!svLoadText(got.raw, 'code')) bad('Could not load this code. Your current game is untouched.'); return; }
     var r = svCodeRead(ta.value); if (r.err) { AU.play('ui_back'); bad(r.err); return; }
-    got = r; AU.play('ui_sel'); msg.className = 'svc-msg ok'; msg.textContent = 'Found: ' + slotLine(r.s) + '. Tap Load to play it. The game you are playing now is replaced.'; btn.textContent = 'Load'; ev('world:code:ok');
+    got = r; AU.play('ui_sel'); msg.className = 'svc-msg ok'; msg.textContent = 'Found: ' + slotLine(r.s) + '. ' + (r.migrate ? 'It is from an older version and will be updated as it loads. ' : '') + 'Tap Load to play it. The game you are playing now is replaced.'; btn.textContent = 'Load'; ev('world:code:ok');
   };
   setTimeout(function () { try { ta.focus(); } catch (e) {} }, 30);
 }
-function svCodeBind() { var o = document.getElementById('wpause'); if (!o) return; [].forEach.call(o.querySelectorAll('[data-a="scodecopy"],[data-a="scodepaste"]'), function (b) { b.onclick = function (e) { e.stopPropagation(); AU.play('ui_sel'); if (b.dataset.a === 'scodecopy') svCodeCopy(); else svCodePaste(); }; }); }
+function svCodeBind() { var o = document.getElementById('wpause'); if (!o) return; [].forEach.call(o.querySelectorAll('[data-a="sbackup"]'), function (b) { b.onclick = function (e) { e.stopPropagation(); AU.play('ui_sel'); svBackup(); }; }); }
 var savesPane40 = savesPane;
-savesPane = function () { var h = savesPane40.apply(this, arguments); setTimeout(svCodeBind, 0); return h.replace('<p class="sv-foot">', svCodeCard() + '<p class="sv-foot">'); };
+savesPane = function () { var h = savesPane40.apply(this, arguments); setTimeout(svCodeBind, 0); return h.replace('<span></span></h1></header>', '<span></span></h1><button type="button" class="sv-bk" data-a="sbackup">Backup</button></header>'); };
+function svBackup() { /* one tap in from Saves: Copy my code / Paste a code */
+  svCodeClose(); var host = document.getElementById('wpause'); if (!host) return null;
+  var p = document.createElement('div'); p.id = 'svCode'; p.className = 'backup';
+  p.innerHTML = '<div class="svc-box"><h2>Backup</h2><p class="svc-txt">A save code is your game as a line of text. Keep it somewhere safe, and paste it back here to get that game back.</p>' +
+    '<div class="svc-acts col"><button type="button" class="fff-btn primary" data-c="bcopy">Copy my code</button><button type="button" class="fff-btn sv-sec" data-c="bpaste">Paste a code</button></div>' +
+    '<div class="svc-acts"><button type="button" class="fff-btn sv-sec" data-c="close">Close</button></div></div>';
+  p.onclick = function (e) { e.stopPropagation(); }; host.appendChild(p);
+  p.querySelector('[data-c="bcopy"]').onclick = function () { AU.play('ui_sel'); svCodeCopy(); };
+  p.querySelector('[data-c="bpaste"]').onclick = function () { AU.play('ui_sel'); svCodePaste(); };
+  p.querySelector('[data-c="close"]').onclick = function () { AU.play('ui_back'); svCodeClose(); };
+  ev('world:backup:open'); return p;
+}
 var phSavesScreen40 = phSavesScreen;
 phSavesScreen = function () { var r = phSavesScreen40.apply(this, arguments); svCodeBind(); return r; };
 (function () { if (document.getElementById('svsolidcss')) return; var st = document.createElement('style'); st.id = 'svsolidcss'; st.textContent =
@@ -82599,9 +82701,9 @@ phSavesScreen = function () { var r = phSavesScreen40.apply(this, arguments); sv
   '#svCode h2{margin:0;font:800 18px/1.1 -apple-system,system-ui,sans-serif;color:#fff;}#svCode .svc-txt{margin:0;font:600 13px/1.35 -apple-system,system-ui,sans-serif;color:#b9b0e0;}' +
   '#svCode textarea{width:100%;height:120px;box-sizing:border-box;resize:none;border:0;border-radius:0;padding:8px;background:#0f0d22;color:#f4f1ea;box-shadow:inset 0 0 0 1px rgba(185,176,224,.35);font:600 11px/1.3 ui-monospace,Menlo,monospace;word-break:break-all;-webkit-user-select:text;user-select:text;}' +
   '#svCode .svc-msg{margin:0;min-height:16px;font:700 12px/1.35 -apple-system,system-ui,sans-serif;color:#b9b0e0;}#svCode .svc-msg.ok{color:#4fd1b5;}#svCode .svc-msg.err{color:#ff8a7a;}' +
-  '#svCode textarea:focus{outline:2px solid #ffcf40;outline-offset:0;}#svCode .svc-acts{display:flex;gap:8px;}#svCode .fff-btn{min-height:46px;padding:0 8px;white-space:nowrap;}';
+  '#svCode textarea:focus{outline:2px solid #ffcf40;outline-offset:0;}#svCode .svc-acts{display:flex;gap:8px;}#svCode .svc-acts.col{flex-direction:column;}#svCode .svc-acts.col .fff-btn{min-height:54px;font-size:16px;}#wpause.sv-on .sv-bk{margin-left:auto;min-height:34px;padding:0 14px;border:0;background:rgba(18,16,40,.6);box-shadow:inset 0 0 0 1px rgba(255,207,64,.45);clip-path:polygon(0 5px,5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%);color:#f4f1ea;font:800 12px/1 -apple-system,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;}#svCode .fff-btn{min-height:46px;padding:0 8px;white-space:nowrap;}';
   document.head.appendChild(st); })();
-root.FFF_SV.put = svPut; root.FFF_SV.valid = svValid; root.FFF_SV.busy = svBusy; root.FFF_SV.recover = svRecover; root.FFF_SV.codeMake = svCodeMake; root.FFF_SV.codeRead = svCodeRead; root.FFF_SV.loadText = svLoadText; root.FFF_SV.ind = svInd;
+root.FFF_SV.quick = svQuick; root.FFF_SV.menuWhy = menuWhy; root.FFF_SV.put = svPut; root.FFF_SV.valid = svValid; root.FFF_SV.busy = svBusy; root.FFF_SV.recover = svRecover; root.FFF_SV.codeMake = svCodeMake; root.FFF_SV.codeRead = svCodeRead; root.FFF_SV.loadText = svLoadText; root.FFF_SV.ind = svInd;
 /* @@FFF_SAVESOLID_END */
 
 /* v6.5.31 sit art (generated) */

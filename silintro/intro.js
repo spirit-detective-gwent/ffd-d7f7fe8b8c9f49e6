@@ -1486,7 +1486,7 @@ Player.prototype.draw = function (t) {
 Player.prototype.play = function (onEnd) {
   const P = this; P.running = true; P.onEnd = onEnd; let last = null; P.prefetch(0);
   if (P.opts.noAudio) P.audio = null; else { P.audio = (typeof IntroAudio !== 'undefined' && IntroAudio.warm) ? IntroAudio.warm() : null; if (P.audio) P.audio.unlock(); }
-  const tick = (now) => { if (!P.running) return; P.raf = requestAnimationFrame(tick); const dt = last == null ? 0 : Math.min(.1, (now - last) / 1000); if (last != null) { P.frames.push(now - last); P.adapt(now - last, now); } last = now;
+  const tick = (now) => { if (!P.running) return; P.raf = requestAnimationFrame(tick); if (root.FFF_HELD || document.hidden) { last = null; if (P.audio) P.audio._stall = 0; return; } /* true pause: the game's hold (app hidden, Menu) freezes the intro clock; the first frame after it adds no time */ const dt = last == null ? 0 : Math.min(.1, (now - last) / 1000); if (last != null) { P.frames.push(now - last); P.adapt(now - last, now); } last = now;
     if (P.wait) { if (!P.layers.ready(P.need(P.t))) { P.stall += dt; if (P.audio) P.audio.tick(P.t, true); return; } P.wait = false; }
     let nt = P.t + dt; if (!P.layers.ready(P.need(nt))) { P.stall += dt; P.wait = true; P.layers.want(P.need(nt)); if (P.t > 0) { if (P.audio) P.audio.tick(P.t, true); return; } }
     P.t = nt; P.prefetch(P.t); P.draw(P.t); if (P.audio) P.audio.tick(P.t, false);
