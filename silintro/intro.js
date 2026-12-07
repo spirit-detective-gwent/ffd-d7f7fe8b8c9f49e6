@@ -1497,7 +1497,7 @@ Player.prototype.play = function (onEnd) {
 };
 Player.prototype.seek = function (t) { this.t = clamp(t, 0, this.total); this.prefetch(this.t); if (this.audio) this.audio.seek(this.t); };
 Player.prototype.stop = function () { this.running = false; cancelAnimationFrame(this.raf); if (this.audio) this.audio.stop(0.2); };
-Player.prototype.destroy = function () { this.stop(); this.layers.destroy(); };
+Player.prototype.destroy = function () { this.stop(); this.layers.destroy(); var au = this.audio; this.audio = null; /* CRASHFIX v1: free the intro's decoded music + sfx (~78 MB) once it fades */ if (au && IntroAudio._warm === au) { IntroAudio._warm = null; setTimeout(function () { au.buf = {}; au.raw = {}; }, 700); } };
 // deterministic still (used for review video / contact sheet)
 Player.prototype.renderAt = function (t) { const P = this; P.prefetch(t); P.layers.want(P.need(t));
   return new Promise(res => { const go = () => { if (P.layers.ready(P.need(t))) { try { P.draw(t); } catch (e) { console.error('[silintro] draw', t, e && e.stack || e); } res(t); } else setTimeout(go, 15); }; go(); }); };
