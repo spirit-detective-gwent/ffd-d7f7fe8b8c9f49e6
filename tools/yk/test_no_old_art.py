@@ -8,7 +8,7 @@ import asyncio, sys, json, re, os, http.server, socketserver, threading, functoo
 from pathlib import Path
 from playwright.async_api import async_playwright
 root = Path(sys.argv[1]); PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 52300; QUICK = len(sys.argv) > 3
-NEWBASE = r'(c2_punkY[123]|c2_hustlerY|c2_doormanY|mb2_sentoY|n13flipY|c2_gray|c2_boss|kuroda|mb2_arcade|n13hus)'
+NEWBASE = r'(c2_punkY[123]|c2_hustlerY|c2_doormanY|mb2_sentoY|n13flipY|n13flipR|c2_gray|c2_boss|kuroda|mb2_arcade|n13hus)'
 NEWWHO = {'c2_punk','c2_hustler','n13hus','c2_gray','c2_doorman','mb2_sento','n13flip','mb2_arcade','c2_boss'}
 OLDLOOP = re.compile(r'^c2x_act_(punk|hustler)$')
 NEWLOOP = re.compile(r'^c2x_act_(punkY[123]|hustlerY)$')

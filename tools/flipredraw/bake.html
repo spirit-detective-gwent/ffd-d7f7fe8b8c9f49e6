@@ -1,0 +1,36 @@
+<!doctype html><body style="margin:0;background:#556"><script>document.write("<script src=flip.js?v="+Date.now()+"><\/script>")</script><script>
+/* every sheet in the exact layout of the sheets it replaces (see README in NOTES.md) */
+var F=FLIP, ROWS=['front','left','right','back'], CW=208, CH=272, GY=259, K=0.97;
+function sheet(cols,rows,poseFn,opt){opt=opt||{};var c=F.cellCanvas(cols*CW,rows*CH),g=c.getContext('2d');
+  for(var r=0;r<rows;r++)for(var i=0;i<cols;i++){g.save();g.beginPath();g.rect(i*CW,r*CH,CW,CH);g.clip();
+    F.figure(g,poseFn(i,cols,r),{A:F.FACE[ROWS[r]],cx:i*CW+CW/2,gy:r*CH+GY,k:K});g.restore();}
+  return c;}
+function single(w,h,P,o){var c=F.cellCanvas(w,h),g=c.getContext('2d');F.figure(g,P,o);return c;}
+function rot(src,dir){/* dir -1 = CCW (head ends left), +1 = CW (head ends right) */var c=F.cellCanvas(src.height,src.width),g=c.getContext('2d');
+  if(dir<0){g.translate(0,src.width);g.rotate(-Math.PI/2);}else{g.translate(src.height,0);g.rotate(Math.PI/2);}g.drawImage(src,0,0);return c;}
+function liePose(i){var P={leg:{L:{t:0.04,k:0.06,s:0.08},R:{t:-0.04,k:0.1,s:0.06}},arm:{L:{a:0.1,b:0.3,s:0.35},R:{a:-0.05,b:0.4,s:0.3}},lean:0,nod:-0.1,tilt:0.15,mouth:'pain',breath:i*0.8,coat:{dz:0,dx:0,fl:9,ph:i}};return P;}
+var JOBS={
+  walk:function(){return sheet(8,4,function(i,n){return F.walkPose(i,n,0);});},
+  run:function(){return sheet(8,4,function(i,n){return F.walkPose(i,n,1);});},
+  idle:function(){return sheet(4,4,function(i){return F.idlePose(i);});},
+  hurt:function(){return sheet(4,4,function(i){return F.hurtPose(i);});},
+  kn:function(){return sheet(4,4,function(i){return F.kneelPose(i);});},
+  map:function(){return single(99,256,F.idlePose(0),{A:0,cx:49.5,gy:252,k:0.8});},
+  fig:function(){return single(124,192,F.readyPose(0),{A:0.55,cx:62,gy:187,k:0.82});},
+  fig_hurt:function(){return single(124,192,F.hurtPose(1),{A:0.55,cx:66,gy:187,k:0.82});},
+  fig_down:function(){return rot(single(224,248,liePose(0),{A:1.0,cx:64,gy:236,k:0.84}),-1);},
+  lie:function(){var c=F.cellCanvas(672,128),g=c.getContext('2d');for(var i=0;i<2;i++){g.drawImage(rot(single(128,336,liePose(i),{A:1.0,cx:92,gy:326,k:0.97}),1),i*336,0);}return c;}
+};
+window.bake=function(k){return JOBS[k]().toDataURL('image/webp',0.92);};
+/* battle clips: one row of frames each, at the battle figure's scale (124x192 units, feet row 187, centre x 62) so the board clip and the
+ * standing figure share one floor and one size (clip: w 170, h 192, cx 62, feet 192, sh 192) */
+var CLIPW=170, CLIPH=192;
+function clipRow(poses){var c=F.cellCanvas(CLIPW*poses.length,CLIPH),g=c.getContext('2d');poses.forEach(function(P,i){g.save();g.beginPath();g.rect(i*CLIPW,0,CLIPW,CLIPH);g.clip();F.figure(g,P,{A:0.55,cx:i*CLIPW+62,gy:187,k:0.82});g.restore();});return c;}
+window.CLIPJOBS={
+  clip_punch:function(){return clipRow([F.readyPose(0),F.punchPose(0),F.punchPose(1),F.punchPose(2),F.readyPose(1)]);},
+  clip_flare:function(){return clipRow([F.readyPose(0),F.ragPose(0),F.ragPose(1),F.ragPose(0)]);},
+  clip_rag:function(){return clipRow([F.ragPose(1),F.ragPose(2),F.ragPose(3),F.ragPose(3),F.punchPose(2)]);}
+};
+window.bakeClip=function(k){return CLIPJOBS[k]().toDataURL('image/webp',0.92);};
+window.READY=1;
+</script>
