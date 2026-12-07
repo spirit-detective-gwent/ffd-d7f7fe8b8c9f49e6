@@ -100,7 +100,7 @@ async def main():
         cur = await J(pg, "(function(){var C=FFF_JR.cur();if(!C)return null;var L=C.crews.filter(function(c){return c.el}).map(function(c){var m=c.men.filter(function(s){return s.el.isConnected});return m.length?[c.id,c.rule,m[0].x,m[0].y]:null}).filter(Boolean);return JSON.stringify(L)})()")
         L('CREWS', cur)
         if cur:
-            c = json.loads(cur)[0]; await put(pg, c[2], c[3] + 30)
+            c = (json.loads(cur) if isinstance(cur, str) else cur)[0]; await put(pg, c[2], c[3] + 30)
             for i in range(60):
                 if await J(pg, GK.INB): await hold(pg, 'street_crew_fight', 7000); break
                 await pg.wait_for_timeout(250)
@@ -112,7 +112,7 @@ async def main():
         cur = await J(pg, "(function(){var C=FFF_JR.cur();if(!C)return null;var L=C.crews.filter(function(c){return c.el}).map(function(c){var m=c.men.filter(function(s){return s.el.isConnected});return m.length?[c.id,c.rule,m[0].x,m[0].y]:null}).filter(Boolean);return JSON.stringify(L)})()")
         L('BCREWS', cur)
         if cur:
-            c = json.loads(cur)[0]; await put(pg, c[2], c[3] + 30)
+            c = (json.loads(cur) if isinstance(cur, str) else cur)[0]; await put(pg, c[2], c[3] + 30)
             for i in range(60):
                 if await J(pg, GK.INB): await hold(pg, 'bath_crew_fight', 7000); break
                 await pg.wait_for_timeout(250)
