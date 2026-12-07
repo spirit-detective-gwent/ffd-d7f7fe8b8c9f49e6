@@ -55,7 +55,7 @@ async def main():
             elif BEAT == 'enf':
                 await J(pg, "(function(){var e=c2S().e;e.hbE=0;save();return 1})()"); await J(pg, "CH2BAN.popHunt()"); await tp(pg, 3170, 2700, 3110, 2714); await pg.wait_for_timeout(900); await J(pg, "retag()") if False else None
                 await J(pg, "CH2BAN.STG.marks()"); await sh(pg, 'marker_enf')
-                MARK['s'] = time.time()
+                MARK['s'] = time.time(); await pg.evaluate(TIPX)
                 await J(pg, "(function(){CH2BAN.after('enf',false);return 1})()")
                 ok_, seen = await run_beat(pg, "!!(c2Room()==='gym'&&!W.cut&&!W.dlg&&c2S().q.cq2_hunt>=2)", 300)
             elif BEAT.startswith('blk'):

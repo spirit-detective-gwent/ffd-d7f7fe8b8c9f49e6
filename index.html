@@ -81413,19 +81413,20 @@ root.JR_ART = {"j6_kanzaki_fig":"data:image/webp;base64,UklGRigUAABXRUJQVlA4WAoA
   function free(s) { if (!s) return; if (s._stg) { try { s._stg.remove(); } catch (e) {} s._stg = null; } if (s.el && !(s === W.ryo && W.chbLie)) s.el.style.visibility = ''; }
   function frames(e, L, ms, done) { var i = 0; (function nx() { if (!e || !e.parentNode) { if (done) done(); return; } var q = L[i]; e.fr(q, e.dataset.row | 0); if (++i >= L.length) { if (done) later(ms, done); return; } later(ms, nx); })(); }
   function framesR(e, row, L, ms, done) { e.dataset.row = row; frames(e, L, ms, done); }
-  function fx(cls, x, y, ms) { var h = host(); if (!h) return null; var i = document.createElement('i'); i.className = cls; i.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)'; i.style.zIndex = 100 + Math.round(y) + 60; h.appendChild(i); later(ms || 700, function () { try { i.remove(); } catch (e) {} }); return i; }
+  function fx(cls, x, y, ms) { var h = host(); if (!h) return null; var i = document.createElement('i'); i.className = cls; i.style.left = x.toFixed(1) + 'px'; i.style.top = y.toFixed(1) + 'px'; /* left/top, not transform: the keyframes own transform */ i.style.zIndex = 100 + Math.round(y) + 60; h.appendChild(i); later(ms || 700, function () { try { i.remove(); } catch (e) {} }); return i; }
   function bark(s, t, ms) { var el = s && (s._stg || s.el); if (!el) return; var vis = s._stg ? s._stg : s.el; var o = document.createElement('div'); o.className = 'chbBark'; o.textContent = t; vis.appendChild(o); later(ms || 1500, function () { o.classList.add('out'); }); later((ms || 1500) + 500, function () { try { o.remove(); } catch (e) {} }); }
   function F(fn) { return ['@fn', function (next) { var n = 0, go = function () { if (n++) return; next(); }; try { fn(go); } catch (e) { sev('err:' + (e && e.message)); go(); } }]; }
   /* insert staged rows before the first line whose text matches (dialog rows are never changed) */
   function ins(L, rules) { var out = (L || []).slice(); rules.forEach(function (q) { for (var i = 0; i < out.length; i++) { var l = out[i]; if (l && typeof l[1] === 'string' && q[0].test(l[1])) { out.splice(q[2] ? i + 1 : i, 0, F(q[1])); return; } } sev('miss:' + q[0].source.slice(0, 24)); }); return out; }
   function stgClear() { STG.held.slice().forEach(function (s) { free(s); }); STG.held = []; STG.els.forEach(function (e) { try { e.remove(); } catch (x) {} }); STG.els = []; (STG.npcs || []).forEach(function (s) { try { s.el.remove(); } catch (x) {} }); STG.npcs = []; var n = document.getElementById('ch2sNight'); if (n) n.remove(); W.camFocus = null; try { if (window.FFF_SCAM && FFF_SCAM.st && FFF_SCAM.st.keep) FFF_SCAM.reset(500); } catch (e) {} }
-  function shot(L, z, ms) { try { if (window.FFF_SCAM) FFF_SCAM.shot(L.filter(Boolean), { z: z || 1.45, ms: ms || 800 }); } catch (e) {} } /* a held push on the people the beat is about; the scene's end eases it out */
-  STG.shot = shot;
+  function darkFlash() { var d = document.createElement('div'); d.className = 'ch2sDk'; document.body.appendChild(d); setTimeout(function () { try { d.remove(); } catch (e) {} }, 700); }
+  function shot(L, z, ms) { try { if (window.FFF_SCAM) FFF_SCAM.shot(L.filter(Boolean), { z: z || 1.45, ms: ms || 800, f: 1, gy: 0.5 }); } catch (e) {} } /* a held push on the people the beat is about; the scene's end eases it out */
+  STG.shot = shot; STG.fxT = function (c, x, y, ms) { return fx(c, x, y, ms); };
   STG.clear = stgClear; STG.poseEl = poseEl; STG.hold = hold; STG.free = free; STG.ins = ins;
   (function () { if (document.getElementById('ch2scss')) return; var st = document.createElement('style'); st.id = 'ch2scss';
-    st.textContent = '.ch2sFl{position:absolute;left:0;top:0;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgba(6,0,14,.95),rgba(48,10,72,.55) 45%,rgba(120,40,170,.18) 70%,rgba(40,10,60,0));animation:ch2sFl .6s ease-out 1}' +
+    st.textContent = '.ch2sDk{position:fixed;inset:0;z-index:60;pointer-events:none;background:radial-gradient(closest-side,rgba(70,10,110,.35),rgba(6,0,14,.8));opacity:0;animation:ch2sDk .55s ease-out 1}@keyframes ch2sDk{0%{opacity:0}18%{opacity:1}100%{opacity:0}}.ch2sFl{position:absolute;left:0;top:0;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgba(6,0,14,.95),rgba(48,10,72,.55) 45%,rgba(120,40,170,.18) 70%,rgba(40,10,60,0));animation:ch2sFl .6s ease-out 1}' +
       '@keyframes ch2sFl{0%{opacity:0;transform:scale(.3)}22%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}' +
-      '.ch2sHit{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;border-radius:50%;opacity:0;background:radial-gradient(closest-side,rgba(255,250,230,.95),rgba(255,220,140,.4) 55%,rgba(255,220,140,0));animation:ch2sHit .22s ease-out 1}' +
+      '.ch2sHit{position:absolute;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;pointer-events:none;border-radius:50%;opacity:0;background:radial-gradient(closest-side,rgba(255,255,240,1),rgba(255,230,150,.6) 50%,rgba(255,220,140,0));animation:ch2sHit .3s ease-out 1}' +
       '@keyframes ch2sHit{0%{opacity:0;transform:scale(.4)}30%{opacity:1}100%{opacity:0;transform:scale(1.3)}}' +
       '.ch2sGlow{position:absolute;left:0;top:0;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,rgba(255,226,170,.55),rgba(255,200,120,.22) 55%,rgba(255,200,120,0))}' +
       '.ch2sProp{position:absolute;left:0;top:0;pointer-events:none}' +
@@ -81434,8 +81435,9 @@ root.JR_ART = {"j6_kanzaki_fig":"data:image/webp;base64,UklGRigUAABXRUJQVlA4WAoA
   function npc(id, x, y, fa) { if (typeof c2Npc !== 'function' || !IMG[id + '_map']) return null; var s = c2Npc(id, x, y, fa == null ? Math.PI / 2 : fa); s.el.classList.add('chbN'); (STG.npcs = STG.npcs || []).push(s); return s; }
   function walk(s, x, y, sp, done) { c2Walk(s, x, y, sp, done || function () {}); }
   function both(n, done) { return function () { if (--n === 0 && done) done(); }; }
-  function punches(r, foe, n, done) { var fl = foe.x < r.x; var i = 0; (function one() { if (i++ >= n) { if (done) done(); return; }
-      if (typeof g5Strip === 'function' && g5Strip(r, 0, [3, i % 2 ? 4 : 6, 3], 140, null, { flip: fl })) {} later(150, function () { sfx('fist', 0.8); sfx('hit', 0.5); fx('ch2sHit', foe.x + (fl ? 14 : -14), foe.y - SPH * 0.62, 260); }); later(560, one); })(); }
+  function punches(r, foe, n, done, onHit) { var fl = foe.x < r.x; var i = 0; (function one() { if (i++ >= n) { if (done) done(); return; }
+      var k = i; try { g5Strip(r, 0, [3, 3, i % 2 ? 4 : 6, i % 2 ? 4 : 6, 3], 90, null, { flip: fl }); } catch (e) {}
+      later(190, function () { var dx = fl ? -12 : 12; r.x += dx; place(r, 0); later(150, function () { r.x -= dx; place(r, 0); }); sfx('fist', 0.8); sfx('hit', 0.5); fx('ch2sHit', foe.x + (fl ? 16 : -16), foe.y - SPH * 0.62, 300); if (onHit) onHit(k); }); later(700, one); })(); }
   function aoiShow() { var a = W.aoi; if (a && a.el) { a.el.style.visibility = ''; a.el.style.display = ''; a.el.style.opacity = ''; aoiPose(0); } return a; }
 
   /* ---------- 1. the Tetsu bump (Central Station Plaza) ---------- */
@@ -81475,11 +81477,19 @@ root.JR_ART = {"j6_kanzaki_fig":"data:image/webp;base64,UklGRigUAABXRUJQVlA4WAoA
     return [walkDoor, exit].concat(out); };
 
   /* ---------- 3. the Alley Enforcer: Ryo's hits land, the man does not move, the dark flash, Ryo to one knee, then down; Aoi calls out ---------- */
-  STG.enfLoss = function (L) { var s = spr('hbEnf');
-    return ins(L, [[/Ryo lands a clean one/, function (go) { var r = W.ryo, a = aoiShow(); if (!s) { go(); return; } kneel(0); if (a) { a.x = r.x + (s.x > r.x ? -90 : 90); a.y = r.y + 30; place(a, 0); c2Face(a, s.x, s.y); }
-        W.camFocus = [r, s, a].filter(Boolean); shot([r, s, a], 1.5); walk(r, s.x + (s.x > r.x ? -44 : 44), s.y + 2, 150, function () { c2Face(r, s.x, s.y); punches(r, s, 2, function () { later(250, go); }); }); }],
-      [/A dark flash, a heavy thud/, function (go) { var r = W.ryo, a = W.aoi; if (!s) { kneel(1); go(); return; } fx('ch2sFl', (r.x + s.x) / 2, r.y - SPH * 0.6, 700); try { flash(s); } catch (e) {} sfx('hit', 1);
-        hitReact(r, s, function () { kneel(1); later(600, function () { kneel(0); lie(1); try { wShake(); } catch (e) {} if (a) { walk(a, r.x + (s.x > r.x ? -60 : 60), r.y + 26, 230, function () { c2Face(a, r.x, r.y); bark(a, 'Ryo!'); later(700, go); }); } else go(); }); }); }]]); };
+  STG.enfLoss = function (L) { var s = spr('hbEnf'), ST = { punched: 0, done: 0, wait: null };
+    function moveS(dx) { if (!s) return; s.x += dx; place(s, 0); }
+    return ins(L, [[/Ryo lands a clean one/, function (go) { var r = W.ryo, a = aoiShow(); if (!s) { ST.punched = 1; go(); return; } kneel(0); lieOff();
+        var ex = s.x + 80, rx = ex - 40; /* the enforcer steps off the wall, clear of the lamp post; Ryo squares up on him */
+        W.camFocus = [r, s, a].filter(Boolean); if (a) { a.x = r.x - 70; a.y = r.y + 24; place(a, 0); c2Face(a, ex, s.y); }
+        var n = both(a ? 3 : 2, function () { c2Face(r, s.x, s.y); c2Face(s, r.x, r.y); shot([r, s, a], 1.45, 700); later(800, function () { punches(r, s, 2, function () { ST.punched = 1; if (ST.wait) ST.wait(); }); go(); }); });
+        walk(s, ex, s.y + 4, 110, n); walk(r, rx, s.y + 6, 150, n); if (a) walk(a, rx - 56, s.y + 26, 150, n); }],
+      [/A dark flash, a heavy thud/, function (go) { var r = W.ryo, a = W.aoi; if (!s) { kneel(1); ST.done = 1; go(); return; }
+        function fire() { /* third punch lands: dark flare + thud, the enforcer gives one step and Ryo goes down */
+          punches(r, s, 1, null, function () { darkFlash(); fx('ch2sFl', (r.x + s.x) / 2, r.y - SPH * 0.6, 800); try { flash(s); } catch (e) {} sfx('hit', 1); moveS(s.x > r.x ? -14 : 14); later(90, function () { moveS(s.x > r.x ? 14 : -14); });
+            later(260, function () { hitReact(r, s, function () { kneel(1); later(650, function () { kneel(0); lie(1); try { wShake(); } catch (e) {} if (a) { walk(a, r.x + (s.x > r.x ? -64 : 64), r.y + 26, 240, function () { c2Face(a, r.x, r.y); bark(a, 'Ryo!'); later(900, function () { ST.done = 1; if (ST.wait2) ST.wait2(); }); }); } else { ST.done = 1; if (ST.wait2) ST.wait2(); } }); }); }); }); }
+        if (ST.punched) fire(); else ST.wait = fire; go(); }],
+      [/A dark flash, a heavy thud/, function (go) { if (ST.done) go(); else ST.wait2 = go; }, 2]]); };
 
   /* ---------- 4. Clear the Block: Ryo fights ahead alone; Aoi surrounded (3 max), down on one knee holding her ribs, ten steps back ---------- */
   STG.blockLoss = function (won, L) { var r = W.ryo, a = aoiShow(), G = [], g1 = spr('hbG1'), g2 = spr('hbG2');

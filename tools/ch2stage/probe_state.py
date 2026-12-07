@@ -11,7 +11,6 @@ async def main():
         await J(pg, "(function(){var e=c2S().e;e.hbE=0;e.hbB=0;save();return 1})()")
         await J(pg, "CH2BAN.popHunt()"); await tp(pg, 3170, 2700, 3110, 2714); await pg.wait_for_timeout(1200)
         await J(pg, "CH2BAN.STG.marks()"); await pg.wait_for_timeout(300)
-        L(await J(pg, Q)); await sh(pg, 'probe')
-        L(await J(pg, "(function(){var e=W.c2n.hbEnf.el;var q=e.querySelector('.qmark');return JSON.stringify({cut:W.cut,busy:W.chbBusy,html:e.innerHTML.slice(0,300),ov:getComputedStyle(e).overflow,q:q?[q.className,getComputedStyle(q).display,getComputedStyle(q).visibility,q.getBoundingClientRect().top]:null,hb:c2S().e.hbE,st:c2S().q.cq2_hunt})})()"))
+        L(await J(pg, "(function(){var r=W.ryo;var e=CH2BAN.STG.fxT('ch2sFl',r.x+60,r.y-50,3000);CH2BAN.STG.fxT('ch2sHit',r.x+30,r.y-50,3000);return e?e.parentNode.id+'.'+e.parentNode.className+' z='+e.style.zIndex+' '+e.style.transform:'null'})()")); await pg.wait_for_timeout(150); L(await J(pg, "(function(){var e=document.querySelector('.ch2sFl');if(!e)return 'gone';var c=getComputedStyle(e),r=e.getBoundingClientRect();return JSON.stringify({op:c.opacity,pos:c.position,w:c.width,an:c.animationName,bg:c.backgroundImage.slice(0,40),r:[r.left|0,r.top|0,r.width|0,r.height|0],par:e.parentNode.id,css:!!document.getElementById('ch2scss')})})()")); await sh(pg, 'fx_a'); await pg.wait_for_timeout(100); await sh(pg, 'fx_b')
         await b.close()
 asyncio.run(main())
