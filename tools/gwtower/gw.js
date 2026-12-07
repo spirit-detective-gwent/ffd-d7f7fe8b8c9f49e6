@@ -127,18 +127,64 @@
 
   /* ---------------- 2. paint: one canvas, the current room only (freed on the way out) ---------------- */
   var CV = null;
-  function freeCanvas() { if (CV) { try { CV.remove(); CV.width = CV.height = 1; } catch (e) {} CV = null; evg('free:canvas'); } }
+  /* the battle wipe snapshots INT[..].src through SWC: point it at the live room canvas, and at a 1px stub when it's freed (no 404) */
+  function swc(k, cv) { try { if (typeof SWC !== 'object' || typeof BUILD === 'undefined') return; var src = 'world/gw_' + k + '.paint?v=' + BUILD;
+      if (!cv) { cv = document.createElement('canvas'); cv.width = cv.height = 1; cv.naturalWidth = R[k].w; cv.naturalHeight = R[k].h; } cv.complete = true; if (!cv.naturalWidth) { cv.naturalWidth = R[k].w; cv.naturalHeight = R[k].h; } SWC[src] = cv; } catch (e) {} }
+  function freeCanvas() { if (CV) { try { CV.remove(); CV.width = CV.height = 1; } catch (e) {} var k0 = String(CV._gw || '').split(':')[0]; CV = null; if (R[k0]) swc(k0, null); evg('free:canvas'); } }
   function paint() { var k = here(); if (!k) { freeCanvas(); return; } var m = document.getElementById('wimap') || document.getElementById('world'); if (!m) return; var r = R[k], key = k + ':' + (GW.PKEY ? GW.PKEY(k) : '');
     if (!CV || CV._gw !== key) { freeCanvas(); CV = document.createElement('canvas'); CV.width = r.w; CV.height = r.h; CV._gw = key; var g = CV.getContext('2d');
       try { g.save(); (PAINT[k] || function () {})(g, r); g.restore(); sideWalls(g, r.w, r.h, r.T, r.doors.map(function (d) { return { side: d.side, p: d.p, lab: d.lab, kind: d.kind, dead: d.dead, floor: d.floor, reader: d.key ? (G().keys[d.key] ? '#40e070' : '#ff4040') : null }; })); } catch (e) { evg('err:paint:' + k + ':' + (e && e.message)); } }
     CV.id = 'gwRoom'; CV.style.cssText = 'position:absolute;left:0;top:0;width:' + r.w + 'px;height:' + r.h + 'px;pointer-events:none;z-index:1';
-    document.querySelectorAll('#gwRoom').forEach(function (o) { if (o !== CV) o.remove(); }); if (CV.parentNode !== m) m.insertBefore(CV, m.firstChild); m.style.backgroundImage = 'none'; }
-  GW.paint = paint; GW.freeCanvas = freeCanvas;
+    document.querySelectorAll('#gwRoom').forEach(function (o) { if (o !== CV) o.remove(); }); if (CV.parentNode !== m) m.insertBefore(CV, m.firstChild); m.style.backgroundImage = 'none'; swc(k, CV); }
+  GW.paint = paint; GW.freeCanvas = freeCanvas; later(0, function () { Object.keys(R).forEach(function (k) { if (!CV || String(CV._gw).split(':')[0] !== k) swc(k, null); }); });
   GW.PKEY = function (k) { return Object.keys(G().keys).sort().join(',') + (G().kit && G().kit[k] ? ':kit' : ''); };
   /* the room's machines + the SAFE ROOM plaque are DOM (the same .wvend tiles as town) */
   function popProps(k) { var r = R[k]; (r.vend || []).forEach(function (v) { var id = v.id.slice(2), e = document.createElement('i'), left = c2VmLeft(id) && c2S().vm[id] !== 0;
       e.className = 'wvend in' + (v.vm === 'food' ? ' food' : '') + (left ? '' : ' empty'); e.dataset.lv = id; e.style.backgroundImage = 'url(' + IMG.vend + ')'; e.style.left = (v.r[0] + 35) + 'px'; e.style.top = (v.r[3] - 6) + 'px'; e.style.zIndex = 100 + Math.round(v.r[3]); layer.appendChild(e); W.ints.push({ el: e }); }); }
   GW.popProps = popProps;
+
+
+  /* ---------------- 2b. the staff: Gray Coat Hand / Channeler / Porter, Keeper Tsuge (code-painted rig sheets, tools/gwtower/rig) ---------------- */
+  var CAST = GW.CAST = { hand: 'gw_hand', chan: 'gw_chan', port: 'gw_port', tsuge: 'gw_tsuge' };
+  var CASTN = { gw_hand: 'Gray Coat Hand', gw_chan: 'Gray Coat Channeler', gw_port: 'Gray Coat Porter', gw_tsuge: 'Keeper Tsuge' };
+  function alias(id, base, nm, port) { try {
+      ['walk', 'idle', 'map', 'fig', 'kn', 'hurt', 'run', 'sit', 'lie', 'smile', 'fig_hurt'].forEach(function (s) { var own = ART[id + '_' + s]; if (own) IMG[id + '_' + s] = own; else if (IMG[base + '_' + s] && !IMG[id + '_' + s]) IMG[id + '_' + s] = IMG[base + '_' + s];
+        if (typeof SHR !== 'undefined' && SHR[base + '_' + s] != null && SHR[id + '_' + s] == null) SHR[id + '_' + s] = SHR[base + '_' + s]; });
+      if (typeof SHC !== 'undefined') { var CO = { walk: 8, run: 8, idle: 4, kn: 4, hurt: 4 }; Object.keys(CO).forEach(function (q) { if (ART[id + '_' + q]) SHC[id + '_' + q] = CO[q]; }); }
+      if (typeof BW_IDS !== 'undefined') BW_IDS[id] = BW_IDS[base] || 1; if (typeof C2K !== 'undefined') C2K[id] = C2K.mb2_game || 1.15; if (typeof NM !== 'undefined') NM[id] = nm;
+      if (typeof PT !== 'undefined') PT[id] = IMG[id + '_fig'] ? id + '_fig' : (PT[base] || base + '_fig');
+      if (typeof PT_PAINT !== 'undefined') { if (port) { PT_PAINT[id] = port; PT_PAINT[id + '_fig'] = port; if (typeof PT_HAS !== 'undefined') PT_HAS[port + '_neutral'] = 1; } else if (PT_PAINT[base]) PT_PAINT[id] = PT_PAINT[base]; }
+      if (typeof NOTICE !== 'undefined' && NOTICE[base] && !NOTICE[id]) NOTICE[id] = NOTICE[base];
+      if (typeof SB_TYPE !== 'undefined') SB_TYPE[id] = id === 'gw_hand' || id === 'gw_chan' ? 'A' : 'G';
+    } catch (e) { evg('err:alias:' + id); } }
+  /* their cards (ch 'gw': never in Ryo's or Aoi's drop pool) and battle records; HP is the FFF_HPC table by group size, the record value is the solo fallback */
+  var CARDS = [
+    { id: 'gw_cuff', n: 'Coat Cuff', mv: 'punch', fl: 'Two short hits off the sleeve. No wasted motion.', t: 'atk', v: 4, hits: 2, art: 'gw_hand' },
+    { id: 'gw_qstep', n: 'Quiet Step', mv: 'parry', fl: 'Half a step aside, and the hand comes back.', t: 'guard', v: 3, ctr: 2, art: 'gw_hand' },
+    { id: 'gw_plain', n: 'Plain Punch', mv: 'punch', fl: 'Straight. Tidy. Nothing to read.', t: 'atk', v: 3, art: 'gw_hand' },
+    { id: 'gw_thread', n: 'Draw Thread', mv: 'punch', fl: 'A dark thread pulled through your guard.', t: 'atk', v: 5, pierce: 1, art: 'gw_chan' },
+    { id: 'gw_chant', n: 'Gray Chant', mv: 'aura', fl: 'A low murmur. The collar disc warms.', t: 'charge', buff: 2, art: 'gw_chan' },
+    { id: 'gw_mend', n: 'Mend Thread', mv: 'heal', fl: 'The thread knits the cut shut.', t: 'heal', v: 4, art: 'gw_chan' },
+    { id: 'gw_shell', n: 'Iron Shell', mv: 'aura', fl: 'Forearms up like a shutter.', t: 'guard', v: 5, art: 'gw_port' },
+    { id: 'gw_crate', n: 'Crate Swing', mv: 'punch', fl: 'The whole weight of a freight crate, swung.', t: 'atk', v: 8, art: 'gw_port' },
+    { id: 'gw_door', n: 'Hold the Door', mv: 'aura', fl: 'He fills the doorway. Nothing gets past.', t: 'guard', v: 6, art: 'gw_port' }];
+  var CHR = {
+    gw_hand: { title: 'Counter-fighter \u00b7 Central Tower', color: '#8a8d96', color2: '#18181e', hp: 32, tag: 'Counter-fighter: Quiet Step guards that hit back, then Coat Cuff doubles. Cold and tidy. Bait the counter, then hit hard.', quote: 'Floor\u2019s closed.', deck: { gw_cuff: 3, gw_qstep: 2, gw_plain: 2 } },
+    gw_chan: { title: 'Caster \u00b7 Central Tower', color: '#9a9ca4', color2: '#1a1a20', hp: 32, gcap: 3, tag: 'Caster: Draw Thread pierces Guard, Gray Chant charges, Mend Thread heals. Low Guard. Take him first.', quote: '\u2026', deck: { gw_thread: 3, gw_chant: 2, gw_mend: 2, b_punch: 1 } },
+    gw_port: { title: 'Heavy-Guard Bruiser \u00b7 Central Tower', color: '#7c7f88', color2: '#16161a', hp: 32, gcap: 6, tag: 'Heavy-Guard Bruiser: Iron Shell 5 and Hold the Door 6, then an 8-damage Crate Swing. Pierce breaks the shell.', quote: 'Nobody goes up.', deck: { gw_shell: 2, gw_door: 2, gw_crate: 2, b_punch: 1 } },
+    gw_tsuge: { title: 'Lieutenant \u00b7 Crack Chamber', color: '#4e5058', color2: '#121216', hp: 56, gcap: 6, combo: true, tag: 'The Keeper. A Porter\u2019s frame with a Channeler\u2019s chant: Hold the Door 6, Crate Swing 8, one Gray Chant. He keeps the express-lift key.', quote: 'The key stays with me.', deck: { gw_door: 2, gw_crate: 2, gw_shell: 1, gw_chant: 1 } } };
+  function castInit() { try {
+      var CA = root.ENGINE && ENGINE.cards && ENGINE.cards(), CH = root.ENGINE && ENGINE.chars && ENGINE.chars();
+      if (CA) CARDS.forEach(function (c) { if (CA[c.id]) return; var o = Object.assign({ ch: 'gw', rarity: 'common' }, c); o.art = [c.art + '_fig', 50, 26, 1.5]; CA[c.id] = o; });
+      if (CH) Object.keys(CHR).forEach(function (id) { if (CH[id]) return; var f = id + '_fig'; CH[id] = Object.assign({ story: 1, voice: 'm', school: 'Central Tower', name: CASTN[id], fig: f, art: f, alt: f }, CHR[id]); });
+      alias('gw_hand', 'c2_suit', CASTN.gw_hand); alias('gw_chan', 'c2_suit', CASTN.gw_chan); alias('gw_port', 'c2_suit', CASTN.gw_port); alias('gw_tsuge', 'c2_suit', CASTN.gw_tsuge, 'gwtsuge');
+      if (root.FFF_HPC && FFF_HPC.LT) FFF_HPC.LT.gw_tsuge = 1;
+      if (typeof CXD !== 'undefined') { CXD.gw_hand = { n: CASTN.gw_hand, k: 'Central Tower', img: 'gw_hand_fig', a: 'Long gray coat, a plain black disc at the collar. A Tower Hand: counters, then doubles.', b: 'Bait Quiet Step, then hit.' };
+        CXD.gw_chan = { n: CASTN.gw_chan, k: 'Central Tower', img: 'gw_chan_fig', a: 'Shaved head, palms together. Draw Thread pierces Guard; Mend Thread heals.', b: 'Take him first.' };
+        CXD.gw_port = { n: CASTN.gw_port, k: 'Central Tower', img: 'gw_port_fig', a: 'Huge, shaved, arms folded. Iron Shell and Hold the Door.', b: 'Pierce breaks the shell.' };
+        CXD.gw_tsuge = { n: CASTN.gw_tsuge, k: 'Central Tower', img: 'gw_tsuge_fig', a: 'The Keeper of the Crack Chamber. Round specs, a scar through the brow, the express-lift key.', b: 'Break the door, then the chant.' }; }
+      GW.castOk = 1; evg('cast:ok'); } catch (e) { evg('err:cast:' + (e && e.message)); } }
+  GW.castInit = castInit;
 
   /* ---------------- 3. moving: the tower door, room to room, back out ---------------- */
   function go(k, land) { if (W.fading) return; W.path = []; W.dlg = true; evg('go:' + k);
@@ -191,14 +237,15 @@
     if (!g.in) { g.in = 1; sv(); lockIn(1); try { if (W.c2n && W.c2n.ban && W.c2n.ban.el) { W.c2n.ban.el.remove(); W.c2n.ban = null; } } catch (eB) {}
       var L = e.banRe ? [D('Central Tower. The door Ban kept is unlocked now.'), ['aoi', 'Up. All the way.']]
         : [D('Central Tower. Night. The door is unlocked. Nobody on it.'), ['aoi', 'Ryo. Up there.'], D('High on the Tower\u2019s face, one lit window. A tall man in a long gray coat stands in it, looking down at them. He doesn\u2019t move.'), ['ryo', 'Ban.'], ['aoi', 'He\u2019s not keeping the door tonight.'], ['ryo', '{quiet}No. He\u2019s keeping the top of it.{/quiet}'], D('The figure turns away from the glass. The window goes dark.')];
-      if (!e.banRe) winShow(); talk(L, function () { winOff(); lockIn(0); go('lob', R.lob.doors[0].q.land); }); return; }
+      var fin = function () { winOff(); lockIn(0); go('lob', R.lob.doors[0].q.land); };
+      if (e.banRe) talk(L, fin); else talk(L.slice(0, 2), function () { winShow(); talk(L.slice(2), fin); }); return; }
     go('lob', R.lob.doors[0].q.land); }
   GW.enterTower = enterTower;
   /* the door Ban only pops while CH2BAN still owes the street lesson there */
   if (typeof c2sPopBan === 'function') { var pb0 = c2sPopBan; c2sPopBan = function () { try { if (live() && !owed()) return; } catch (e) {} return pb0.apply(this, arguments); }; }
 
   /* ---------------- 5. hooks ---------------- */
-  function install() { if (GW.installed) return; GW.installed = 1;
+  function install() { if (GW.installed) return; GW.installed = 1; castInit();
     if (typeof c2ActC === 'function') { var ac0 = c2ActC; c2ActC = function (k, a) { try {
           if (on() && k === 'town' && a === 'lk_tower' && live() && !owed()) { enterTower(); return true; }
           var rk = kOf(k); if (rk && on()) { if (a === 'exit') { if (!busy()) toTown(); return true; }
