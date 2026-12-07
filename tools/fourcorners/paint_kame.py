@@ -106,6 +106,10 @@ def jacket(d, ox, sh_y, hem_y, facing, hunch):
     elif facing == 3:
         poly(d, [(ox - 26, sh_y + 6), (ox - 12, sh_y - 1 + hunch), (ox + 12, sh_y - 1 + hunch), (ox + 26, sh_y + 6), (ox + 27, hem_y), (ox - 27, hem_y)], JKT, INK, 2.4)
         ln(d, [(ox, sh_y + 2 + hunch), (ox, hem_y - 2)], JKT_S, 1.8)
+        # CH2ARR v1: a pale round crest (a noodle bowl) between the shoulder blades: unmistakably the back
+        ell(d, [ox - 13, sh_y + 12 + hunch, ox + 13, sh_y + 38 + hunch], TOWEL, INK, 1.8)
+        poly(d, [(ox - 8, sh_y + 27 + hunch), (ox + 8, sh_y + 27 + hunch), (ox + 5, sh_y + 33 + hunch), (ox - 5, sh_y + 33 + hunch)], (60, 52, 56, 255), INK, 1.2)
+        ln(d, [(ox - 3, sh_y + 17 + hunch), (ox - 2, sh_y + 26 + hunch)], INK, 1.2); ln(d, [(ox + 3, sh_y + 17 + hunch), (ox + 2, sh_y + 26 + hunch)], INK, 1.2)
         poly(d, [(ox + 18, sh_y + 6), (ox + 26, sh_y + 6), (ox + 27, hem_y), (ox + 20, hem_y)], JKT_S, None, 0)
     else:
         sg = -1 if facing == 1 else 1
@@ -161,17 +165,22 @@ def arm(d, sx, sy, mode, side, swing, facing):
 def head(d, hx, hy, facing, eyes='norm', bow=0):
     hy += bow
     if facing == 3:
-        ell(d, [hx - 17, hy - 14, hx + 17, hy + 20], SKIN, INK, 2.3)
-        ell(d, [hx - 8, hy - 11, hx + 2, hy - 5], SKIN_H, None, 0)
-        # white hair round the back, low
-        poly(d, [(hx - 16, hy + 10), (hx - 6, hy + 12), (hx + 6, hy + 12), (hx + 16, hy + 10), (hx + 12, hy + 17), (hx, hy + 19.5), (hx - 12, hy + 17)], HAIR, INK, 1.8)
-        ln(d, [(hx - 8, hy + 8), (hx - 6, hy + 15)], HAIR_S, 1.2); ln(d, [(hx + 6, hy + 8), (hx + 7, hy + 15)], HAIR_S, 1.2)
-        ell(d, [hx - 18, hy + 2, hx - 13, hy + 12], SKIN, INK, 1.6); ell(d, [hx + 13, hy + 2, hx + 18, hy + 12], SKIN, INK, 1.6)
-        # hachimaki band + knot + tails
-        rr(d, [hx - 18, hy - 5, hx + 18, hy + 2], 3, TOWEL, INK, 1.8)
-        ell(d, [hx + 5, hy - 6, hx + 12, hy + 1], TOWEL, INK, 1.4)
-        poly(d, [(hx + 9, hy - 1), (hx + 19, hy + 5), (hx + 17, hy + 8), (hx + 8, hy + 2)], TOWEL_S, INK, 1.3)
-        poly(d, [(hx + 9, hy), (hx + 15, hy + 10), (hx + 12, hy + 11), (hx + 7, hy + 2)], TOWEL_S, INK, 1.3)
+        # CH2ARR v1: a back view that reads as BACK at 70px (Erik: 'he's facing me'): no pale blob under the band (it read as a beard),
+        # a bald crown + white hair only over the ears, a long nape, a big knot with two long towel tails hanging down the neck.
+        ell(d, [hx - 17, hy - 14, hx + 17, hy + 18], SKIN, INK, 2.3)
+        ell(d, [hx - 9, hy - 12, hx - 1, hy - 6], SKIN_H, None, 0)
+        # ears + white hair tufts above them (sides only)
+        ell(d, [hx - 20, hy + 1, hx - 14, hy + 12], SKIN, INK, 1.6); ell(d, [hx + 14, hy + 1, hx + 20, hy + 12], SKIN, INK, 1.6)
+        poly(d, [(hx - 17, hy + 2), (hx - 11, hy + 3), (hx - 11, hy + 12), (hx - 16, hy + 11)], HAIR, INK, 1.4)
+        poly(d, [(hx + 17, hy + 2), (hx + 11, hy + 3), (hx + 11, hy + 12), (hx + 16, hy + 11)], HAIR, INK, 1.4)
+        # nape shadow + two creases so the bottom of the head is clearly skin, not a face
+        ell(d, [hx - 11, hy + 10, hx + 11, hy + 19], SKIN_S, None, 0)
+        ln(d, [(hx - 5, hy + 13), (hx - 5, hy + 18)], INK, 1.0); ln(d, [(hx + 5, hy + 13), (hx + 5, hy + 18)], INK, 1.0)
+        # hachimaki band all round + a big knot at the centre of the back with two long tails
+        rr(d, [hx - 18, hy - 6, hx + 18, hy + 1], 3, TOWEL, INK, 1.8)
+        ell(d, [hx - 5, hy - 8, hx + 5, hy + 3], TOWEL, INK, 1.6)
+        poly(d, [(hx - 2, hy + 1), (hx - 10, hy + 22), (hx - 5, hy + 24), (hx + 1, hy + 4)], TOWEL_S, INK, 1.4)
+        poly(d, [(hx + 2, hy + 1), (hx + 9, hy + 20), (hx + 14, hy + 21), (hx + 5, hy + 4)], TOWEL, INK, 1.4)
         return
     if facing == 0:
         ell(d, [hx - 20, hy + 2, hx - 12, hy + 13], SKIN, INK, 1.6); ell(d, [hx + 12, hy + 2, hx + 20, hy + 13], SKIN, INK, 1.6)
