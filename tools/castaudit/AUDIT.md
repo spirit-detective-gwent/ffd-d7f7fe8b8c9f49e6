@@ -114,3 +114,16 @@ Slim reference = Ryo v7 (shX 21, legR 10.4/9.2/7.4, armR 6.8/6.1). Thick referen
   gouki_hurt row 0 (hurtPlay dir 0), gouki_map, gouki_lie (gkFloorPose). Never: gouki_down, gouki_kneel, gouki_fig (card / KO art).
 - Bando: bando_walk / bando_run / bando_cw all directions (BW_IDS), bando_kn row 0 (front kneel, fldKneelMid dir 0), bando_hurt, bando_map, bando_lie.
 - Mizuno: mizuno_cw col 2 row 0 (front stand), mizuno_kn row 0 (front kneel), mizuno_walk row 2 only (nurse memory scene), mizuno_map.
+
+## Shared bases (Erik t1746u-t1748u)
+- **Female-student base FSTU** (tools/castredraw/girls.js, derived from Mai only; edit FBASE to re-derive): Aoi's female body re-proportioned, white sailor top + navy skirt (lowC),
+  socks, Aoi's cap + bangs + girlBack hair. Overlays per girl:
+  - Mai (mai_*): long black hair, pink headband, mid-calf skirt, aura. Used: mai_cw all dirs, mai_run, mai_kn row 0, mai_hurt row 0, mai_lie.
+  - Art Club Girl (paint_*): orange bob, red bandana, beige smock, yellow scarf, ankle socks, aura.
+  - Hina: long black hair, red clip, dark tights. Mio: brown side braid, glasses, beige cardigan. Kaede (kaedef): auburn bun, glasses, brown apron.
+    Aya (ayaf): black twin tails with pink ties, lavender cardigan, dark tights. Used for these walkers: _walk / _run / _idle all directions, _map.
+  - Still to map: rin, owv_girl, female rc_* / rs_* / hc_* background students.
+  - EXCLUDED: Nurse Shiraishi (adult, own body).
+- **Male-student base**: the slim cast build (Bando / Mizuno proportions, tools/castredraw/cast.js) for every male student except Sota (keeps his own smaller build, t1748u).
+  **Thick variant**: Gouki's build (tools/goukiredraw/gouki.js) for genuinely big characters only: Gouki, Kurata Tetsu (cafeteria boss), Bruiser (bully), Coach Tatsumi / Genji if confirmed.
+- Enemy builds for the takedowns: THUG_S (slim) / THUG_T (thick) in tools/takedown/enemy.js.
