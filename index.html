@@ -87245,7 +87245,7 @@ try { glintReg('gkbar', function () { if (typeof gymRoom !== 'function' || gymRo
    * forward, careful heel-to-toe steps, hands ready; Aoi keeps the scabbard back), 8 frames x 4 facings like the walk, uniform + every outfit; it replaces the
    * runtime squash of the walk sheet. ryo_opn = Ryo's painted takedown sheet in opnRyoSheet's layout (row 0: set / grab / long lead / the big stomach
    * straight on OPN.FIST / held follow-through; row 1: the finisher's straights), replacing the cut-and-stretch of ryo_amb. Timings untouched. */
-  var AC = 'ra4', ACP = {}; function u3(k) { return 'world/' + k + '.webp?v=' + AC; }
+  var AC = 'ra5', ACP = {}; function u3(k) { return 'world/' + k + '.webp?v=' + AC; }
   function pre(src) { if (src && !ACP[src]) { ACP[src] = 1; var im = new Image(); im.src = src; } return src; }
   WHO.forEach(function (w) { ['snk', 'snk_cap'].forEach(function (s) { IMG[w + '_' + s] = u3(w + '_' + s); SHC[w + '_' + s] = 8;
       OFK.forEach(function (k) { var kk = 'of_' + w + '_' + k + '_' + s; IMG[kk] = u3(kk); SHC[kk] = 8; }); }); });
