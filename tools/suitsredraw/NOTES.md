@@ -48,3 +48,9 @@ Runner: kept as the same costume (crimson bomber, black rib, gold fox back, blac
 - Suit fedora: the stage-3 refactor switched branches to COL.fam but the suit/runner looks had no fam, so the stage-3 rebake dropped the Suit's pork-pie hat, shades, double-breasted front and oxfords on every sheet. fam added; rebaked; hat checked on walk, run, idle, hurt, kn, act, figs, clips and map.
 - Stills: shots/old_vs_new_bouncer_dealer.png, shots/old_vs_new.png (retaken, Suit has the hat again), shots/scale_check_bouncer_dealer.png (+ 4x crop shots/scale_bouncer_dealer.png), 0 console errors.
 - Harness: a duplicate run.sh instance had been launched at ~20:56 and was interleaving entries in summary.txt; killed at ~21:17 (its rounds START has no EXIT). depot failed on a missing MD_TREE env in run.sh (harness, not the game); rerun_1x.sh sets it.
+
+## 1x reruns (test/rerun_1x.sh, summary_1x.txt ALL DONE; Dec 6 2026 ~6:35 PM ET, SITE=$T)
+- Full 4x run (summary.txt ALL DONE): every suite EXIT 0 except gb_all (4x) and no_old_art_gangs; door_1x + depot rerun for harness reasons.
+- suit_battle 17/17, 0 console errors. door_1x 9/9, 0 page/console errors. depot (MD_TREE=$T) played through, errs 0 / console 0. gb_all 118/118.
+- no_old_art_gangs: 6 findings, all mb2_depotM_* (Masa depot boss, not touched by this branch; known); every Suit / Bouncer / Dealer entry passes.
+- Verdict: no regression from the Suits redraw. Ready for the release merge (nm-arc-int: rerun tools/suitsredraw/apply.py).
