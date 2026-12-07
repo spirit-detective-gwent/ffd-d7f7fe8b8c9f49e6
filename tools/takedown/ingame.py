@@ -10,14 +10,14 @@ hd = functools.partial(http.server.SimpleHTTPRequestHandler, directory=tree); hd
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', port), hd); threading.Thread(target=srv.serve_forever, daemon=True).start()
 SPAWN = r"""(function(who,id,d,mode,mates,grant){ if(who==='aoi'&&SAVE.act!=='aoi') switchChar('aoi'); SAVE.gsk=grant?{alley:1}:{}; SAVE.intro=1; SAVE.ngp=1; W.tut=false;
  function mk(key,id,X,Y,fa){ var s=intSprite(IMG[id+'_map']?id+'_map':id, SPH, 'dgfoe'); s.el.classList.add('foe'); s.x=X; s.y=Y; place(s,0); waddle(s,0,fa);
-  var q={key:key,id:id,s:s,hx:X,hy:Y,tx:null,ty:null,wait:999,st:'walk',stun:0,fa:fa,lv:(mode==='ko'?1:playerLv()+4)}; W.dgF.push(q); return q; }
+  var q={crew:(mates?'tdc':undefined),key:key,id:id,s:s,hx:X,hy:Y,tx:null,ty:null,wait:999,st:'walk',stun:0,fa:fa,lv:(mode==='ko'?1:playerLv()+4)}; W.dgF.push(q); return q; }
  var X=420, Y=520, fa = d==='left'?0 : d==='right'?Math.PI : d==='down'?-Math.PI/2 : Math.PI/2;
  var o0={left:[-46,0],right:[46,0],up:[0,-46],down:[0,46]}[d]; var q=mk('td0',id,X,Y,fa); for(var i=0;i<mates;i++) mk('td'+(i+1),id,X-o0[0]*1.6+(o0[0]?0:60+i*40),Y-o0[1]*1.6-(o0[1]?0:10)+i*30,fa);
  var r=W.ryo, o={left:[-46,0],right:[46,0],up:[0,-46],down:[0,46]}[d]; r.x=X+o[0]; r.y=Y+o[1]+2; r.dir = d==='left'?2:d==='right'?1:d==='up'?0:3; place(r,0);
  W.aoi.x=r.x+(o[0]?o[0]*2:30); W.aoi.y=r.y+(o[1]?o[1]*2:0); place(W.aoi,0); W.cam.x=X-195/(W.S||1); W.cam.y=Y-422/(W.S||1); return JSON.stringify({ctx:ambCtxOk(),who:opnWho(),vic:root.FFF_TD3&&FFF_TD3.vicOf(id)}); })"""
 async def main():
     async with async_playwright() as p:
-        errs = []; vd = f'/tmp/td3v_{tag}'; shutil.rmtree(vd, ignore_errors=True)
+        import time; TV = time.time(); errs = []; vd = f'/tmp/td3v_{tag}'; shutil.rmtree(vd, ignore_errors=True)
         b, ctx, pg = await newpage(p, port, tree, errs, save=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../alleycat/save_c1.json'))), video=vd)
         pg.on('console', lambda m: m.type == 'error' and errs.append('console:' + m.text)); pg.on('response', lambda r: r.status >= 400 and errs.append('http%d:%s' % (r.status, r.url)))
         await pg.reload(); await pg.wait_for_timeout(2500); await boot(pg, cont=True)
@@ -26,6 +26,7 @@ async def main():
         await ev(pg, "intGo('dl_hall');1"); await pg.wait_for_timeout(2500); await ev(pg, HUSH)
         print('SPAWN', await ev(pg, "(%s)('%s','%s','%s','%s',%d,%d)" % (SPAWN, who, eid, d, mode, mates, grant)))
         await pg.wait_for_timeout(400)
+        errs.append('MARK:strike'); TS = time.time() - TV
         print('DIAG', await ev(pg, "(function(){var q=W.dgF.filter(function(q){return q.key==='td0'})[0]; var r=W.ryo; q.fa=Math.atan2(q.s.y-r.y,q.s.x-r.x); q.st='walk'; q.wait=999; q.sus=0; q.qm=0; var dg=JSON.stringify({g:gskLive(),h:opnHas('alley'),f:opnSnkFoe(q),tap:ambOkTap(q),ch:opnCheapFoe(q),fv:!!q.v2fix,n:opnSnkNoticed(q),c:opnSnkCtx(),side:ambSide(q)}); ambStrike(q,'tap','back'); return dg})()"))
         import time; T0 = time.time(); fr = []
         while time.time() - T0 < 5.0:
@@ -41,8 +42,8 @@ async def main():
         log = await ev(pg, "JSON.stringify(window.__all)"); print('LOG', log)
         await ctx.close(); await b.close()
         v = glob.glob(vd + '/*.webm')
-        if v: subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', v[0], '-r', '30', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '24', f'{out}/{tag}.mp4']); shutil.rmtree(vd, ignore_errors=True)
-        print('ERR', len(errs), errs[:5]); print('CLIP', f'{out}/{tag}.mp4')
+        if v: subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', '%.2f' % max(0, TS - 1.0), '-t', '8', '-i', v[0], '-r', '30', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '24', f'{out}/{tag}.mp4']); shutil.rmtree(vd, ignore_errors=True)
+        print('ERR', len([e for e in errs if not e.startswith('MARK')]), errs[:6]); print('CLIP', f'{out}/{tag}.mp4')
         lg = json.loads(log); td3 = any('td3:start' in x[1] for x in lg)
         print('ROUTE', 'alley_td3' if td3 else 'regular', 'OK' if (td3 == bool(grant)) else 'FAIL')
     srv.shutdown()

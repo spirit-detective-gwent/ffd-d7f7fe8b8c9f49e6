@@ -20,18 +20,23 @@
   function play(r, T, who, flip, impact, done, vdir) {
     var F = rig(), q = T.q, s = q.s, ryo = who !== 'aoi', P = F && F.TD2 && F.TD2[ryo ? 'RYO' : 'AOI'];
     if (!P || !s || !s.el) { ev('world:td3:nofig'); impact(); done(); return; }
-    var A = W.ambOn, demo = !A, ko = demo || !!(A.fx && A.fx.ko), /* no ambOn = the Nails-gang shadow demo (n13 GGD-27): plays through like a lone KO, no sting */ vic = vicOf(q.id), mir = T.x0 > s.x; /* attacker on his right: mirror */
+    var A = W.ambOn, demo = !A, crew = !demo && typeof opnMates === 'function' ? opnMates(q).filter(function (o) { return o.s && o.s.el && !o.off && !o.downed && !o.ambd; }).length : 0;
+    /* Erik t1770u/t1771u: a LONE enemy stays down (KO), a GROUP goes to battle from the hit freeze (free first turn / downed opening still apply).
+     * Replaces the level-gap rule for Alley Cat only: fx is the same object ambStrike's done() reads, so it is set in place. */
+    if (A && A.fx) { if (!crew) { A.fx.ko = 1; } else if (A.fx.ko) { delete A.fx.ko; var f2 = ambFx('back', 0); for (var kf in f2) A.fx[kf] = f2[kf]; } }
+    var ko = demo || !!(A.fx && A.fx.ko), /* no ambOn = the Nails-gang shadow demo (n13 GGD-27): plays through like a lone KO, no sting */ vic = vicOf(q.id), mir = T.x0 > s.x; /* attacker on his right: mirror */
     var ofk = typeof ofEq === 'function' ? ofEq(who) : null, ME = ryo ? 'RYO' : 'AOI', keepV = F.VARS[ME]; if (ofk && F.VARS[ME + '_' + ofk]) F.VARS[ME] = F.VARS[ME + '_' + ofk];
     var K = SPH * (s.k || 1) * (235 / 272) / hOf(ME), CW = 300, CH = 200, vxC = 210, gyC = CH - 14, RS = Math.min(4, 2 * Math.max(1, W.S || 1));
     var cv = document.createElement('canvas'); cv.className = 'td3'; cv.width = CW * RS; cv.height = CH * RS; var g = cv.getContext('2d');
     cv.style.cssText = 'position:absolute;left:0;top:0;width:' + CW + 'px;height:' + CH + 'px;pointer-events:none;transform:translate3d(' + (s.x - (mir ? CW - vxC : vxC)).toFixed(1) + 'px,' + (s.y - gyC).toFixed(1) + 'px,0)' + (mir ? ' scaleX(-1)' : '') + ';transform-origin:50% 50%;z-index:' + (102 + Math.round(s.y));
+    var wv0 = document.getElementById('wv') || document.body, qms = [].slice.call(wv0.querySelectorAll('.qmark,.wemo,[class*="ntc"],[class*="sus"],[class*="qm"]')).concat([].slice.call(wv0.querySelectorAll('i,b,span,div')).filter(function (e) { return !e.childElementCount && /^[!?\u2757\u2753]$/.test((e.textContent || '').trim()); })).filter(function (e) { return e !== cv && e.style.visibility !== 'hidden'; }); qms.forEach(function (e) { e.style.visibility = 'hidden'; }); /* no ! / ? bubble over the takedown */
     layer.appendChild(cv); var vis0 = [r.el.style.visibility, s.el.style.visibility]; r.el.style.visibility = 'hidden'; s.el.style.visibility = 'hidden';
     var imp0 = impact; impact = function () { var p0 = AU.play; AU.play = function (n) { if (n === 'hit' || n === 'hit_b') return null; return p0.apply(this, arguments); }; try { imp0(); } finally { AU.play = p0; } }; /* the takedown's own hit sound only */
     var paint = ryo ? F.TD2.paint : F.TD2.paintAoi, f = START[who] || 0, last = opnNow(), fz = 0, hitDone = false, ended = false, tok = W.td3Tok = (W.td3Tok || 0) + 1;
     ev('world:td3:start:' + who + ':' + q.id + ':' + vic + ':' + (ko ? 'ko' : 'fight') + ':' + (vdir || (mir ? 'left' : 'right')));
     if (!demo) { try { ambStingZ1(s, r); } catch (eZ) {} } else cv.style.filter = 'drop-shadow(0 0 5px rgba(150,205,255,.85))';
     function draw() { g.setTransform(RS, 0, 0, RS, 0, 0); g.clearRect(0, 0, CW, CH); var S = P.state(f, vic, { vx: vxC, gy: gyC }, K); paint(g, S, K); return S; }
-    function restore() { F.VARS[ME] = keepV; }
+    function restore() { F.VARS[ME] = keepV; qms.forEach(function (e) { e.style.visibility = ''; }); }
     function finish(S) { if (ended) return; ended = true; restore(); var a = S && S.list[0];
       if (a) { var wx = mir ? s.x + (vxC - a.o.cx) : s.x - (vxC - a.o.cx); if (typeof okAt !== 'function' || okAt(wx, s.y)) r.x = wx; r.y = s.y; r.dir = mir ? 1 : 2; }
       r.el.style.visibility = vis0[0]; r.sheet = null; place(r, 0); T.gone = 1;
