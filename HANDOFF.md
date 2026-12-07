@@ -153,6 +153,10 @@ Stations (patrol posts + routines) live on the street: `FFF_WST.STREET.stations[
 
 ## Log (newest first)
 
+### 2026-12-07 2:45 PM ET — executor (Grok Bot) — ch1-redraw: takedown animation method guide for the ambush handoff — STATUS: notes only, not published
+- How we build the paired takedown / ambush animations (rotoscope from Erik's reference videos only, MediaPipe + hand-marked joints, planted-foot lock, stride calibration, two-body grip IK, harness + side-by-side review): **tools/takedown/ANIMATION_HOWTO.md** (copy at /workspace/handoff/TAKEDOWN_ANIMATION_HOWTO.md).
+- Front/back ambush paired animations go to the second assistant (Erik, Dec 7). Ryo/Aoi rear takedowns v2 are in progress and awaiting Erik; nothing is wired into the game.
+
 ### 2026-12-05 4:57 PM ET — executor (Grok Bot) — v6.5.78 (rel-6578): Ch1 story/scene + gameplay/polish set, Ch2 roombg-fix + four-corners, no-foxfire — STATUS: PUBLISHED / LIVE Dec 5, 2026 4:57 PM ET as origin/main e11ad41
 
 **PUBLISH (Erik's OK t1424s7645 "Yes, publish v6.5.78"; set approved t1406u):** `git push origin e11ad41:main`, fast-forward from `1d68163` (v6.5.77), no force. Pushed SHA `e11ad41dbbbfa1227c225931b60ca9c875571407` (build commit e5c5785 + rebuild tools). index.html md5 `fa2862d07bc63f59a83f4a6fcf8f469e`, FFF_BUILD "v6578", title/#ver v6.5.78. Pages build `built` for e11ad41; cache-busted live index.html md5 identical; headless 390x844 live load through New Game + the opening to the first tutorial battle: 0 page / 0 console errors.
