@@ -1,0 +1,20 @@
+<!doctype html><body style="margin:0;background:#222"><script>document.write('<script src="../ryoaoi/ra.js?v='+Date.now()+'"><\/script><script src="enemy.js?v='+Date.now()+'"><\/script><script src="cwk.js?v='+Date.now()+'"><\/script><script src="pair.js?v='+Date.now()+'"><\/script>')</script><script>
+/* takedown harness: renders frames for render.py. MODE=cw: a 1x crouch-walk clip of one character crossing a plain set with the stance foot locked. */
+var F=RA;
+function setBg(g,W,H,gy){var gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#3a3f52');gr.addColorStop(1,'#232634');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.fillStyle='#4a4436';g.fillRect(0,gy,W,H-gy);g.strokeStyle='#2a261e';g.lineWidth=2;g.beginPath();g.moveTo(0,gy);g.lineTo(W,gy);g.stroke();}
+function ticks(g,W,gy,off){g.fillStyle='#5a5444';for(var x=-((off%80)+80)%80;x<W;x+=80)g.fillRect(x,gy+10,40,4);}
+function ankX(J,A,sd){var p=J['ank'+sd];return p[0]*Math.cos(A)+p[2]*Math.sin(A);}
+window.cwClip=function(who,nf,cyc,A,K){F.use(who);var W=960,H=540,gy=470,out=[],sc=F.cellCanvas(10,10).getContext('2d');
+  /* pass 1: per frame, joints for the foot lock */
+  var root=0,prev=null,xs=[];for(var f=0;f<nf;f++){var P=F.cwkPose(f%cyc,cyc,who);F.grounded(P);var J=F.joints(P),aL=J.ankL[1],aR=J.ankR[1],st=aL<aR?'L':'R',x={L:ankX(J,A,'L'),R:ankX(J,A,'R')};
+    if(prev){var d=x[st]-prev[st];root-=d;}prev=x;xs.push(root);}
+  var span=xs[nf-1]-xs[0];
+  for(var f=0;f<nf;f++){var c=F.cellCanvas(W,H),g=c.getContext('2d');var cam=xs[f]*K-W*0.45+120; /* camera follows smoothly (linear) */
+    var camL=(xs[0]+span*f/(nf-1))*K-W*0.5;setBg(g,W,H,gy);ticks(g,W,gy,camL);
+    var P=F.cwkPose(f%cyc,cyc,who);F.figure(g,P,{A:A,cx:xs[f]*K-camL,gy:gy,k:K,pitch:0});out.push(c.toDataURL('image/png'));}
+  return out;};
+window.cwKeys=function(who,cyc,A,K){F.use(who);var out=[];for(var i=0;i<8;i++){var f=Math.round(i*cyc/8),c=F.cellCanvas(200,300),g=c.getContext('2d');g.fillStyle='#3a3f52';g.fillRect(0,0,200,300);g.fillStyle='#4a4436';g.fillRect(0,270,200,30);
+  F.figure(g,F.cwkPose(f,cyc,who),{A:A,cx:100,gy:270,k:K,pitch:0});out.push(c.toDataURL('image/png'));}return out;};
+window.READY=1;
+</script>
