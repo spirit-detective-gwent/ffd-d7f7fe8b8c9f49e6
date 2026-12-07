@@ -81446,11 +81446,11 @@ root.JR_ART = {"j6_kanzaki_fig":"data:image/webp;base64,UklGRigUAABXRUJQVlA4WAoA
   function aoiShow() { var a = W.aoi; if (a && a.el) { a.el.style.visibility = ''; a.el.style.display = ''; a.el.style.opacity = ''; aoiPose(0); } return a; }
 
   /* ---------- 1. the Tetsu bump (Central Station Plaza) ---------- */
-  STG.bump = function (r, ch) { sev('bump'); var cx = (r.x + ch.x) / 2, cy = Math.min(r.y, ch.y) - SPH * 0.62; shot([r, ch], 2.1, 600, 0.45); later(900, function () { /* the push lands first, then the contact plays on screen */ darkFlash(); fx('ch2sFl', cx, cy, 800); fx('ch2sHit', cx, cy + 6, 300); sfx('hit', 0.9); try { flash(ch); } catch (e) {}
+  STG.bump = function (r, ch) { sev('bump'); STG.bumpT = Date.now(); var cx = (r.x + ch.x) / 2, cy = Math.min(r.y, ch.y) - SPH * 0.62; shot([r, ch], 2.1, 600, 0.45); later(900, function () { /* the push lands first, then the contact plays on screen */ darkFlash(); fx('ch2sFl', cx, cy, 800); fx('ch2sHit', cx, cy + 6, 300); sfx('hit', 0.9); try { flash(ch); } catch (e) {}
       hitReact(r, ch, function () { var e = hold(r, 'ryo_clench', 0, r.dir | 0); shot([r], 2.9, 600, 0.42); if (e) framesR(e, r.dir | 0, [0, 1, 2, 3, 2, 3, 2], 380, function () { shot([r, ch], 2.1, 700, 0.45); }); }); });
     var base = (C2SC.cine1 || []).filter(function (l) { return l && l[0] !== '@fn'; });
     C2SC.cine1 = base.concat([F(function (go) { /* Tetsu walks on past Ryo, then looks back over his shoulder at him, then the cinematic walks him off */
-      W.cut = true; later(5600, function () { walk(ch, r.x + 150, ch.y + 18, 120, function () { var row = r.x < ch.x ? 1 : 0; ch.dir = row ? 1 : 2; var e = hold(ch, 'tetsu_look', 0, row); if (!e) { go(); return; } sev('tetsu:look');
+      W.cut = true; later(Math.max(250, 5200 - (Date.now() - (STG.bumpT || 0)) / (typeof cinK === 'function' && cinK() ? cinK() : 1)), function () { walk(ch, r.x + 150, ch.y + 18, 120, function () { var row = r.x < ch.x ? 1 : 0; ch.dir = row ? 1 : 2; var e = hold(ch, 'tetsu_look', 0, row); if (!e) { go(); return; } sev('tetsu:look');
         framesR(e, row, [0, 1, 2, 2, 3, 3], 220, function () { framesR(e, row, [2, 1, 0], 140, function () { free(ch); go(); }); }); }); }); })]); };
   /* arrival2: Ryo's hand (open, look, fist), the salaryman shouldered by the same man, papers on the plaza; balanced: Ryo kneels by him */
   STG.arrival2 = function (L) { var sal = null, papers = [];
