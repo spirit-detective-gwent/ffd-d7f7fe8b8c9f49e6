@@ -3,20 +3,22 @@ Plays the beat, a still on every new dialog line and during each staged action (
 import sys, time, subprocess; sys.path.insert(0, '/workspace/ch2-arrival-582/tools/ch2arr')
 from lib2 import *
 BEAT = os.environ.get('BEAT', 'enf'); PATHK = os.environ.get('PATH_K', 'balanced'); VID = os.environ.get('VID', '')
-T0 = [0]; MARK = {}
+T0 = [0]; MARK = {}; SAME = [0]
 # harness only: the Ch2 help-index tip from c2Begin is long dismissed in real play by the time of these beats; hide it so it does not cover the staging
-TIPX = """(function(){var out='';document.querySelectorAll('div,section,aside').forEach(function(d){if(d.dataset.stgTip)return;var t=d.innerText||'';if(t.length<400&&/HELP INDEX/i.test(t)&&/Gold ping|Lantern Alley/.test(t)){var c=getComputedStyle(d);if(c.position==='fixed'||c.position==='absolute'){d.dataset.stgTip=1;d.style.display='none';out+=(d.id||'')+'.'+d.className+' ';}}});return out})()"""
+TIPX = """(function(){var e=document.elementFromPoint(120,130),n=0;while(e&&e!==document.body&&n++<8){var t=e.innerText||'';if(/HELP INDEX/i.test(t)&&t.length<300&&e.id!=='world'){var r=e.getBoundingClientRect();if(r.height<220&&r.width>200){e.style.display='none';return (e.id||'')+'.'+e.className}}e=e.parentElement}return ''})()"""
 async def run_beat(pg, stop, n=400):
     seen = []; gap = 0; k = 0
     for i in range(n):
         if await J(pg, stop): return True, seen
         HT = await pg.evaluate(TIPX)
-        if HT and i < 3: L('  tip hidden:', HT)
+        if HT: L('  tip hidden:', HT)
         if await J(pg, GK.INB):
+            L('  INB', await J(pg, "JSON.stringify({cut:W.cut,room:c2Room()})")); await sh(pg, 'inb')
             await pg.wait_for_timeout(1000); await pg.evaluate("(w)=>window.__ev('(' + " + json.dumps(GK.END) + " + ')(' + w + ')')", 'true'); await pg.wait_for_timeout(1500); continue
         t = await dlgtext(pg)
         if t:
-            gap = 0
+            gap = 0; SAME[0] = SAME[0] + 1 if seen and seen[-1] == t else 0
+            if SAME[0] == 12: L('  STALL', await J(pg, "JSON.stringify({cut:W.cut,room:c2Room(),busy:W.chbBusy,scam:!!(window.FFF_SCAM&&FFF_SCAM.st&&FFF_SCAM.st.on),cf:!!W.camFocus,rv:[W.ryo.el.style.visibility,W.aoi.el.style.visibility],v:(function(){var v=document.querySelector('#wview')||document.querySelector('.wview');return v?[v.style.transform,v.style.opacity,v.style.scale,v.style.translate]:null})(),bd:document.body.className,top:(function(){var o=[];[].slice.call(document.body.children).forEach(function(e){var c=getComputedStyle(e),r=e.getBoundingClientRect();if(r.width>300)o.push(e.tagName+'#'+e.id+' d='+c.display+' v='+c.visibility+' o='+c.opacity+' t='+c.transform.slice(0,60)+' r='+[r.left|0,r.top|0,r.width|0,r.height|0])});var wv=document.querySelector('#wv,#world,#wview,.wview');if(wv)o.push('WV '+wv.id+' '+wv.style.cssText.slice(0,200));document.elementsFromPoint(195,400).slice(0,6).forEach(function(e){o.push(e.tagName+'#'+e.id+'.'+String(e.className).slice(0,40))});return o})()})")); await sh(pg,'stall'); L('  HIDE', await J(pg, 'window.__worldHide||"none"')); return False, seen
             if not seen or seen[-1] != t:
                 seen.append(t); k += 1; L('  dlg:', t[:100]); await pg.wait_for_timeout(350); await sh(pg, 'd%02d' % k)
             c = await pg.evaluate(TAPS2)
@@ -24,6 +26,7 @@ async def run_beat(pg, stop, n=400):
             await pg.wait_for_timeout(450 if not VID else 1100)
         else:
             gap += 1
+            if gap == 25: L('  STALL', await J(pg, "JSON.stringify({cut:W.cut,dlg:!!W.dlg,room:c2Room(),busy:W.chbBusy,scam:!!(window.FFF_SCAM&&FFF_SCAM.st&&FFF_SCAM.st.on),wd:(document.querySelector('#wdlg')||{}).className,cf:!!W.camFocus,hide:[W.ryo.el.style.visibility,W.aoi.el.style.visibility]})")); await sh(pg,'stall')
             if gap % 3 == 1 and gap < 18: await sh(pg, 'a%02d_%d' % (k, gap))
             await pg.wait_for_timeout(300)
     return False, seen
@@ -52,7 +55,8 @@ async def main():
             elif BEAT == 'enf':
                 await J(pg, "(function(){var e=c2S().e;e.hbE=0;save();return 1})()"); await J(pg, "CH2BAN.popHunt()"); await tp(pg, 3170, 2700, 3110, 2714); await pg.wait_for_timeout(900); await J(pg, "retag()") if False else None
                 await J(pg, "CH2BAN.STG.marks()"); await sh(pg, 'marker_enf')
-                MARK['s'] = time.time(); await J(pg, "(function(){CH2BAN.after('enf',false);return 1})()")
+                MARK['s'] = time.time()
+                await J(pg, "(function(){CH2BAN.after('enf',false);return 1})()")
                 ok_, seen = await run_beat(pg, "!!(c2Room()==='gym'&&!W.cut&&!W.dlg&&c2S().q.cq2_hunt>=2)", 300)
             elif BEAT.startswith('blk'):
                 await J(pg, "(function(){var e=c2S().e;e.hbB=0;save();return 1})()"); await J(pg, "CH2BAN.popHunt()"); await tp(pg, 3370, 2700, 3310, 2714); await pg.wait_for_timeout(900); await J(pg, "CH2BAN.STG.marks()"); await sh(pg, 'marker_blk')

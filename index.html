@@ -81419,7 +81419,7 @@ root.JR_ART = {"j6_kanzaki_fig":"data:image/webp;base64,UklGRigUAABXRUJQVlA4WAoA
   /* insert staged rows before the first line whose text matches (dialog rows are never changed) */
   function ins(L, rules) { var out = (L || []).slice(); rules.forEach(function (q) { for (var i = 0; i < out.length; i++) { var l = out[i]; if (l && typeof l[1] === 'string' && q[0].test(l[1])) { out.splice(q[2] ? i + 1 : i, 0, F(q[1])); return; } } sev('miss:' + q[0].source.slice(0, 24)); }); return out; }
   function stgClear() { STG.held.slice().forEach(function (s) { free(s); }); STG.held = []; STG.els.forEach(function (e) { try { e.remove(); } catch (x) {} }); STG.els = []; (STG.npcs || []).forEach(function (s) { try { s.el.remove(); } catch (x) {} }); STG.npcs = []; var n = document.getElementById('ch2sNight'); if (n) n.remove(); W.camFocus = null; try { if (window.FFF_SCAM && FFF_SCAM.st && FFF_SCAM.st.keep) FFF_SCAM.reset(500); } catch (e) {} }
-  function shot(L, z, ms) { try { if (window.FFF_SCAM) FFF_SCAM.shot(L.filter(Boolean), { z: z || 1.45, ms: ms || 800, dy: -SPH * 0.5 }); } catch (e) {} } /* a held push on the people the beat is about; the scene's end eases it out */
+  function shot(L, z, ms) { try { if (window.FFF_SCAM) FFF_SCAM.shot(L.filter(Boolean), { z: z || 1.45, ms: ms || 800 }); } catch (e) {} } /* a held push on the people the beat is about; the scene's end eases it out */
   STG.shot = shot;
   STG.clear = stgClear; STG.poseEl = poseEl; STG.hold = hold; STG.free = free; STG.ins = ins;
   (function () { if (document.getElementById('ch2scss')) return; var st = document.createElement('style'); st.id = 'ch2scss';
