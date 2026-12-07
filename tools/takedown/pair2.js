@@ -75,7 +75,7 @@
       if (!this._xs) { var r = 0, prev = null, xs = []; for (var i = 0; i <= 18; i++) { var P = F.rotoCw(i / 12, 'RYO'), J = jts('RYO', P), st = P.stance, x = { L: J.ankL[0] * Math.cos(A) + J.ankL[2] * Math.sin(A), R: J.ankR[0] * Math.cos(A) + J.ankR[2] * Math.sin(A) }; if (prev) r -= x[st] - prev[st]; prev = x; xs.push(r); } this._xs = xs; }
       var xs = this._xs, endX = vx - dist - 18 * K;
       if (f < 18) { aP = F.rotoCw(f / 12, 'RYO'); ax = endX + (xs[Math.floor(f)] - xs[18]) * K; }
-      else { aP = track(RK, f); if (this._kx == null) { var Jk = jts(vic, track(VK, 48)), pe = scr(Jk.pel, { cx: vx, gy: o.gy, k: K }), ne = scr(Jk.neck, { cx: vx, gy: o.gy, k: K }); this._kx = (pe[0] + 0.35 * (ne[0] - pe[0]) - vx) / K; }
+      else { aP = track(RK, f); if (this._kxv !== vic) { this._kxv = vic; var Jk = jts(vic, track(VK, 48)), pe = scr(Jk.pel, { cx: vx, gy: o.gy, k: K }), ne = scr(Jk.neck, { cx: vx, gy: o.gy, k: K }); this._kx = (pe[0] + 0.35 * (ne[0] - pe[0]) - vx) / K; }
         var kx = vx + this._kx * K; /* kneels astride his back, behind the shoulders (ref f75-78) */
         ax = f < 21 ? lerp(endX, vx - dist, ez((f - 18) / 3)) : f < 30 ? vx - dist : f < 36 ? vx - dist + 10 * K * ez((f - 30) / 6) : f < 64 ? lerp(vx - dist + 10 * K, kx, ez((f - 36) / 6)) : lerp(kx, kx - 14 * K, ez((f - 64) / 12)); }
       aP.mouth = 'grit'; var vo = { cx: vx, gy: o.gy, k: K }, ao = { cx: ax, gy: o.gy, k: K };
