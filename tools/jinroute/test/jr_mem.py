@@ -121,6 +121,10 @@ async def main():
         await J(pg, "(function(){var e=FFF_JR.J();e.bq={key:1,hirata:1,pa:1,lamp:1};return 1})()"); await room_to(pg, 'sento', [430, 700, 0]); await pg.wait_for_timeout(1500)
         await J(pg, "(function(){var C=FFF_JR.cur();if(C&&C.crews)C.crews.forEach(function(c){c.men.forEach(function(s){try{s.el.remove()}catch(e){}});c.el=null});return 1})()")
         await put(pg, 430, 700); await hold(pg, 'goda_idle', 2500); await put(pg, 430, 590)
+        for i in range(40):
+            if await J(pg, GK.INB): break
+            await pg.wait_for_timeout(250)
+        if not await J(pg, GK.INB): L('goda: contact did not start the fight, calling godaFight()'); await J(pg, "FFF_JR.godaFight()")
         for i in range(60):
             if await J(pg, GK.INB): await hold(pg, 'goda_fight', 8000); break
             await pg.wait_for_timeout(250)
