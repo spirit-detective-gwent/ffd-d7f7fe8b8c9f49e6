@@ -43,7 +43,7 @@ assert 'arai-nurse' in B
 B = re.sub(r"IMG\.kaede_rest = 'data:image/webp;base64,[A-Za-z0-9+/=]+'; IMG\.kaede_drain = 'data:image/webp;base64,[A-Za-z0-9+/=]+'; IMG\.kaede_dead = 'data:image/webp;base64,[A-Za-z0-9+/=]+'; ", "", B, count=1)
 assert "IMG.kaede_rest" not in B and "IMG.kaede_sheet = 'data:image" in B
 brep("var RDY = { seat: [455, 272], stand: [392, 266], hand: [418, 268], land: [283, 172], deadTop: 150, deadX: 483, bedAt: [440, 290], sheet: [430, 156, 107, 189] };",
-     "/* the LOWER cot (the old top-cot numbers + 160); k scales the overlay up to the mattress */\nvar RDY = { seat: [455, 432], stand: [392, 426], hand: [418, 428], land: [283, 172], deadTop: 300, deadX: 483, k: 1.2, sheet: [440, 306, 86, 152], nurseAt: [394, 436] };")
+     "/* the LOWER cot (the old top-cot numbers + 160); k scales the overlay up to the mattress */\nvar RDY = { seat: [455, 432], stand: [392, 426], hand: [418, 428], land: [283, 172], deadTop: 362, deadX: 483, k: 1.2, sheet: [440, 366, 86, 150], nurseAt: [394, 436] };")
 brep("function rdPose(el, pose) { var s = SPH / 272 * 1.3, w = 130 * s, h = 275 * s;\n  el.style.backgroundImage = 'url(' + IMG['kaede_' + pose] + ')';",
      "function rdPose(el, pose) { var s = SPH / 272 * 1.3 * (RDY.k || 1), w = 130 * s, h = 275 * s;\n  el.style.backgroundImage = 'url(' + (pose === 'sheet' ? IMG.kaede_sheet : IMG['ota_bed_' + pose]) + ')';")
 brep("e.dataset.who = 'kaede';", "e.dataset.who = 'ota';")
