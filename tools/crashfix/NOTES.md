@@ -62,3 +62,21 @@ out of the tab on iOS; loop points become non-sample-accurate), lazy SFX decode,
 | Ch2 peak | 1842 / 1933 | 1677 / 1683 | 1667 / 1715 | 1598 / 1616 |
 (A gym = 2 runs; run 1 timed out loading.) The ~1.3 GB goal is not reached. The gym-mode 'title' row (~1.5 GB) is not the title screen: that label
 stays on while the probe enters the Ch2 world (samples climb 581 -> 1482 MB); d70877f reads the same (1528). Ch1-mode title: d70877f 757, A+B 649.
+
+## On v6.5.81 (d7ca008 = live, Jin's route + Ota): crash-fix-6582 branch, a1e07d2 (apply.py run last). WebKit iPhone 15, WPEWebProcess PSS MB, 3 runs, mean / max
+probe/run6582.sh; raw summaries in tools/crashfix/results/. jr_mem served without HTTP Range (music streams without seeking there).
+| moment | d7ca008 | a1e07d2 |
+|---|---|---|
+| Ch1 opening | 1651 / 1718 | 1537 / 1665 |
+| Ch1 blonde battle | 1820 / 1845 | 1606 / 1718 |
+| Ch1 peak | 1845 / 1869 | 1610 / 1718 |
+| Ch2 Ban battle | 1787 / 1871 | 1526 / 1601 |
+| gym before the ring | 1920 / 1980 | 1650 / 1657 |
+| ring battle | 1668 / 1674 | 1379 / 1408 |
+| post-lesson | 1828 / 1926 | 1539 / 1570 |
+| Jin: boot | 1722 / 1763 | 1505 / 1513 |
+| Jin: street crew fight | 1904 / 1914 | 1658 / 1687 |
+| Jin: bath crew fight | 2011 / 2033 | 1732 / 1807 |
+| Jin: Goda idle | 1938 / 1960 | 1713 / 1804 |
+| Jin: Goda fight | 1748 / 1878 | 1721 / 1803 |
+| Jin: after | 1714 / 1808 | 1319 / 1384 |
