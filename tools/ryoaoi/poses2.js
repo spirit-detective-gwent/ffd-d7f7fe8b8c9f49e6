@@ -96,18 +96,28 @@
       if (f === 2) { stance(P); P.lean = -0.08; P.nod = -0.12; kat(P, [0, 74, 2], [0, 0.55, -0.85]); P.py = 2; }
       if (f >= 3) { lunge(P, 1); P.lean = f === 3 ? 0.32 : 0.28; P.nod = 0.08; kat(P, [0, f === 3 ? 34 : 30, 30], [0, f === 3 ? -0.1 : -0.35, 1]); }
     } return { P: P, props: L }; }
+  /* Aoi's Alley Cat sheet (Erik t1715u): her own copy of the ambush layout so the side ambush keeps its thrust; aoiGo plays row 0 f1 (the draw: low crouch,
+   * blade held back = anticipation), row 0 f2 (the sweep: deep lunge, the back of the blade flat across his knees), row 0 f0 (the spin), row 1 f2 (the
+   * hilt raised high = anticipation) and row 1 f4 (the hilt driven down onto his head = impact, held). Everything else = her ambush frames. */
+  function opnA(row, f) { var P = F.base(), L = [];
+    if (row === 0 && f === 1) { lunge(P, 0.62); P.lean = 0.34; P.nod = -0.12; kat(P, [-3, 22, -6], [0, -0.18, -1]); return { P: P, props: L }; }
+    if (row === 0 && f === 2) { lunge(P, 1.1); P.py = 6; P.lean = 0.36; P.nod = -0.08; kat(P, [0, 22, 30], [0, -0.22, 1]); P.mouth = 'shout'; return { P: P, props: L }; }
+    if (row === 1 && f === 2) { stance(P); P.lean = -0.1; P.nod = -0.14; kat(P, [0, 80, 4], [0, 0.45, -0.9]); P.py = 1; return { P: P, props: L }; }
+    if (row === 1 && (f === 3 || f === 4)) { lunge(P, 0.85); P.lean = 0.3; P.nod = 0.1; kat(P, [0, 44, 24], [0, 0.62, -0.78]); P.mouth = 'shout'; return { P: P, props: L }; }
+    return aoiAmb(row, f); }
   /* Alley Cat takedown sheet for Ryo (Erik t1708u / t1709u): replaces the runtime cut-and-stretch of ryo_amb (opnRyoSheet). Same layout (5 x 2 cells of 384 x 320):
    * row 0 = the map takedown: 0 set (low guard, rear fist cocked = the anticipation), 1 the grab (lead hand out on his shoulder, pulls him round), 2 long lead
    * straight, 3 the big stomach straight (rear hand drives through, lead hand pulled back to the chest; the fist sits on OPN.FIST), 4 the held follow-through;
    * row 1 = the Kamikaze finish straights: 0 guard, 1 lead straight, 2 rear cross, 3 long lead straight, 4 guard leaning in. */
   function opn(row, f, aR) { var P = F.base(), L = [];
+    if (row === 1 && f !== 2 && f !== 4) return opn(0, f, aR); /* ryoGo plays ROW 1 of a painted sheet (tap = 1, turn / set = 0, the punch = 3): the wind-up, the grab and the big stomach straight live there too */
     var guard = function () { stance(P); P.leg.L = { t: 0.42, k: 0.5, s: 0.2 }; P.leg.R = { t: -0.34, k: 0.36, s: 0.2 }; P.lean = 0.2; P.nod = -0.12;
       P.arm.L = { a: 1.0, b: 1.35, s: 0.2, s2: -0.2 }; P.arm.R = { a: 0.35, b: 2.05, s: 0.24, s2: -0.4 }; };
     if (row === 0) {
-      if (f === 0) { guard(); P.py = 3; P.leg.L.k = 0.62; P.leg.R.k = 0.5; }
+      if (f === 0) { guard(); P.py = 3; P.leg.L.k = 0.62; P.leg.R.k = 0.5; P.lean = 0.02; P.turn = -0.22; P.arm.R = { a: -0.55, b: 1.95, s: 0.3, s2: -0.3 }; /* the wind-up: rear fist cocked back past the hip, shoulders turned away */ }
       if (f === 1) { guard(); P.lean = 0.26; P.arm.L = { a: 1.52, b: 0.28, s: 0.12 }; P.arm.R = { a: 0.2, b: 1.95, s: 0.24, s2: -0.4 }; P.leg.L = { t: 0.55, k: 0.55, s: 0.18 }; }
       if (f === 2) { lunge(P, 0.8); P.lean = 0.26; P.nod = -0.12; P.arm.L = { a: 1.48, b: 0.05, s: 0.1 }; P.arm.R = { a: 0.35, b: 2.0, s: 0.24, s2: -0.4 }; }
-      if (f >= 3) { lunge(P, f === 3 ? 1 : 0.94); P.lean = f === 3 ? 0.34 : 0.3; P.nod = -0.06; P.mouth = 'shout';
+      if (f >= 3) { lunge(P, f === 3 ? 1 : 0.94); P.lean = f === 3 ? 0.14 : 0.1; P.nod = -0.1; /* head kept back so the bodies never overlap on the hit */ P.mouth = 'shout';
         P.arm.R = { a: aR || 1.35, b: f === 3 ? 0.04 : 0.16, s: 0.06 }; P.arm.L = { a: 0.45, b: 2.1, s: 0.24, s2: -0.4 }; P.turn = 0.12; }
     } else {
       guard();
@@ -144,5 +154,5 @@
   function sitwrap() { var P = P0(); handsTo(P, [-4, 30, 14], [2, 26, 13]); P.nod = 0.12; P.tilt = 0.05; return { P: P, A: 0.15, props: [['wrap', { n: 5 }]] }; }
   function lie(who) { var P = P0(); P.leg.L = { t: -0.1, k: 0.15, s: 0.04, f: -0.8 }; P.leg.R = { t: -0.05, k: 0.1, s: 0.04, f: -0.8 }; P.arm.L = { a: -0.08, b: 0.25, s: 0.06 }; P.arm.R = { a: -0.05, b: 0.3, s: 0.06 };
     P.nod = 0.0; P.pony = 1; P.coat = { dz: -2, dx: 0, fl: 0, ph: 0, hy: 0 }; return { P: P, A: Math.PI / 2, props: [] }; }
-  root.RA2 = { opn: opn, sit: sit, sitwrap: sitwrap, lie: lie, amb: amb, ambv: ambv, P0: P0, squat: squat, handsTo: handsTo, pick: pick, pat: pat, cin: cin, cact: cact, gym: gym, guard: guard, props: props, prj: prj, PR: PR };
+  root.RA2 = { opnA: opnA, opn: opn, sit: sit, sitwrap: sitwrap, lie: lie, amb: amb, ambv: ambv, P0: P0, squat: squat, handsTo: handsTo, pick: pick, pat: pat, cin: cin, cact: cact, gym: gym, guard: guard, props: props, prj: prj, PR: PR };
 })(this);
