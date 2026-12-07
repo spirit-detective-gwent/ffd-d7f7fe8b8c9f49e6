@@ -12,7 +12,8 @@ async def main():
     async with async_playwright() as p:
         b, pg = await boot(p)
         pg.on('response', lambda r: (r.status >= 400) and errs.append('HTTP %d %s' % (r.status, r.url[-100:])))
-        await J(pg, ST); d = await J(pg, "c2DoorOf('roof').at")
+        await J(pg, ST); await J(pg, "(function(){var g=FFF_GW.G();g.down=g.down||{};Object.keys(FFF_GW.MEN).forEach(function(k){FFF_GW.MEN[k].forEach(function(gp,gi){gp.ids.forEach(function(id,i){g.down['gw_'+k+'_'+gi+'_'+i]=1})})});save();return 1})()")  # rooms/doors/keys only; tw_men covers the men
+        d = await J(pg, "c2DoorOf('roof').at")
         await J(pg, "c2Go('town',[%d,%d,3])" % (d[0], d[1] + 60)); await pg.wait_for_timeout(1500); await drain(pg, 6)
         await put(pg, d[0], d[1] + 20); await act(pg, 'lk_tower'); ok('lob', await at_room(pg, 'lob')); await until(pg, "!W.dlg&&!W.cut", 40)
         ok('stair:locked', not await door(pg, 'lob', 'stair', 'ledg') and await J(pg, "c2Room()") == 'gwlob'); await drain(pg, 8)

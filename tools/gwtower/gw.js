@@ -8,6 +8,7 @@
   var PI = Math.PI, U_ = -PI / 2, D_ = PI / 2;
   var GW = root.FFF_GW = { v: 1 };
   var ART = root.GW_ART || {};
+  var ARRIVE = GW.ARRIVE = {};
   function evg(k) { try { ev('world:gw:' + k); } catch (e) {} }
   function later(ms, fn) { return setTimeout(function () { try { fn(); } catch (e) { evg('err:later:' + (e && e.message)); } }, ms); }
   function S() { return c2S(); }
@@ -89,7 +90,7 @@
       doors: [{ id: 'stdn', side: 'S', p: 640, to: 'teth', lab: '' }, { id: 'meet', side: 'E', p: 360, to: 'meet', lab: 'MEETING' }, { id: 'elev', side: 'N', p: 600, to: 'elev', lab: 'LIFT HALL', key: 'express', lock: 'The lift hall door has a brass lock. The key isn\u2019t on its hook.' }],
       looks: [{ id: 'board', r: [860, 40, 1130, 180], at: [995, 300], face: 3, lab: 'Read', L: [D('The standing board. One line at the top, in gold: R \u00b7 36 / 40. Other cells listed below it. None above 39.'), ['ryo', 'Thirty-six.'], ['aoi', 'And forty is the Elders\u2019 table. Four short.'], ['ryo', 'Four medallions short.']] },
         { id: 'crack', r: [180, 480, 1100, 620], at: [640, 420], face: 0, lab: 'Look', L: [D('The widest crack in the building splits the floor between the railings. Light breathes up through it, cold and slow.'), ['aoi', 'This one\u2019s old. It goes under the roof.'], ['ryo', 'Don\u2019t lean on the rail.']] },
-        { id: 'hook', r: [180, 300, 250, 350], at: [215, 400], face: 3, lab: 'Look', L: [D('A key hook marked EXPRESS. Empty.'), ['aoi', 'Someone carries it.']] }] },
+        { id: 'hook', r: [180, 300, 250, 350], at: [215, 400], face: 3, lab: 'Look', L: function () { return G().keys.express ? [D('A key hook marked EXPRESS. Empty. The key is in Ryo\u2019s pocket now.')] : [D('A key hook marked EXPRESS. Empty.'), ['aoi', 'Someone carries it.'], ['ryo', 'The Keeper.']]; } }] },
     meet: { n: 'Central Tower \u00b7 Meeting Room', fl: '4', w: 1000, h: 900, T: 250, surf: 'wood', safe: 1, mus: 'c2night', block: [[120, 290, 280, 400], [300, 400, 700, 560], [830, 300, 890, 342]],
       doors: [{ id: 'chamb', side: 'W', p: 500, to: 'chamb', lab: 'CHAMBER' }], vend: [VS('gwb1', 120, 290, 0), VS('gwb2', 210, 290, 1)], kit: { id: 'kitB', r: [830, 300, 890, 342], at: [860, 400], face: 3 },
       looks: [{ id: 'sched', r: [400, 450, 460, 500], at: [430, 610], face: 3, lab: 'Read', L: [D('The schedule, set at the head of the table: \u201cTrade-up: four, full. T to attend.\u201d'), ['aoi', 'Five chairs. Four bosses and Tetsu.'], ['ryo', 'Nobody\u2019s coming.']] },
@@ -186,6 +187,42 @@
       GW.castOk = 1; evg('cast:ok'); } catch (e) { evg('err:cast:' + (e && e.message)); } }
   GW.castInit = castInit;
 
+  /* ---------------- 2c. the patrols: 24 men in 14 groups (the plan's room table: 7 solos, 4 pairs, 3 trios), never more than 3 a group.
+   * Each group has its own team id, so a touch fight takes exactly that group (the engine's f.team rule) and no one else joins.
+   * Floors are level 9 (FFF_HPC: 5 + four medallions). Beaten men stay beaten (G().down). ---------------- */
+  var H_ = 'gw_hand', C_ = 'gw_chan', P_ = 'gw_port', T_ = 'gw_tsuge';
+  var MEN = GW.MEN = {
+    lob: [{ ids: [H_], at: [300, 380], tr: 160 }, { ids: [H_], at: [1000, 700], tr: 160 }],
+    sec: [{ ids: [P_, H_], at: [500, 650], tr: 140 }],
+    mail: [{ ids: [H_], at: [250, 700], tr: 120 }, { ids: [H_, C_], at: [750, 380], tr: 120 }],
+    dock: [{ ids: [P_, H_, C_], at: [800, 620], tr: 160 }],
+    ledg: [{ ids: [H_], at: [900, 505], tr: 120 }, { ids: [C_, P_], at: [400, 505], tr: 120 }],
+    assay: [{ ids: [C_, P_], at: [500, 700], tr: 140 }],
+    teth: [{ ids: [C_, C_, H_], at: [650, 500], tr: 180 }],
+    gal: [{ ids: [C_], at: [450, 560], tr: 150 }, { ids: [H_], at: [900, 700], tr: 150 }],
+    trade: [{ ids: [P_], at: [500, 650], tr: 160 }],
+    chamb: [{ ids: [T_, P_, C_], at: [900, 350], tr: 160, keeper: 1 }] };
+  function down() { var g = G(); g.down = g.down || {}; return g.down; }
+  function free(x, y) { if (okAt(x, y)) return [x, y]; for (var r = 20; r < 200; r += 20) for (var a = 0; a < 6.28; a += 0.5) { var X = x + Math.cos(a) * r, Y = y + Math.sin(a) * r; if (okAt(X, Y)) return [X, Y]; } return [x, y]; }
+  function popMen(k) { var L = MEN[k]; if (!L || !live()) return; var Dn = down(), lv = 9; try { lv = FFF_HPC.lv(); } catch (e) {}
+    L.forEach(function (gp, gi) { var team = 'gw_' + k + '_' + gi;
+      gp.ids.forEach(function (id, i) { var key = team + '_' + i; if (Dn[key]) return; var p = free(gp.at[0] + (i - (gp.ids.length - 1) / 2) * 46, gp.at[1] + (i % 2) * 18);
+        var s = intSprite(id + '_map', SPH * (C2K[id] || 1.15), 'dgfoe'); s.el.classList.add('foe', 'c2foe', 'gwfoe'); s.el.dataset.cel = 1; s.x = p[0]; s.y = p[1]; place(s, 0);
+        W.dgF.push({ key: key, id: id, s: s, hx: s.x, hy: s.y, tx0: gp.at[0], ty0: gp.at[1], tr: gp.tr, c2: 1, grp: team, crew: team, team: team, gwK: gp.keeper ? 1 : 0, tx: null, ty: null, wait: 0.8 + Math.random() * 1.5, st: 'walk', stun: 0, lv: lv }); }); });
+    evg('men:' + k + ':' + W.dgF.length); }
+  GW.popMen = popMen;
+  function menLeft(k) { var Dn = down(), n = 0; (MEN[k] || []).forEach(function (gp, gi) { gp.ids.forEach(function (id, i) { if (!Dn['gw_' + k + '_' + gi + '_' + i]) n++; }); }); return n; }
+  GW.menLeft = menLeft;
+  GW.menTotal = function () { var n = 0, g = 0; Object.keys(MEN).forEach(function (k) { MEN[k].forEach(function (gp) { g++; n += gp.ids.length; }); }); return { men: n, groups: g }; };
+  function afterWin(ks) { var Dn = down(), keeper = false; ks.forEach(function (k) { if (/^gw_[a-z]+_\d+_\d+$/.test(k)) { Dn[k] = 1; if (/^gw_chamb_0_/.test(k)) keeper = true; } }); sv();
+    var rk = here(); if (rk && MEN[rk] && !menLeft(rk)) evg('clear:' + rk);
+    if (keeper && !menLeft('chamb') && !G().keys.express) whenFree(function () { lockIn(1);
+      talk([D('Tsuge sits down hard against the railing. His specs hang off one ear.'), ['gw_tsuge', 'The key\u2026 was never going to stop you. It was only meant to slow you.'], ['ryo', 'For who?'], ['gw_tsuge', 'He\u2019s counting. Go on. He\u2019s nearly done.'], D('A brass key on a ring slides out of his coat. EXPRESS.')],
+        function () { lockIn(0); giveKey('express'); }); }); }
+  ARRIVE.chamb = function (first) { if (!first || !live() || G().keys.express) return; lockIn(1);
+    talk([D('Light breathes up through the crack in the floor. Across the railings, a heavy man in a long gray coat closes a ledger and takes off his specs to clean them.'), ['gw_tsuge', 'Tsuge. I keep this room.'], ['gw_tsuge', 'Four of them were meant to walk in here tonight with their medallions full. Two children walked in instead.'],
+      ['aoi', 'The key to the lift.'], ['gw_tsuge', 'On my person. Where it stays.']].concat(pp({ fierce: [['ryo', 'Then we take it off your person.']], strategic: [['aoi', 'He\u2019s a Porter with a Channeler\u2019s chant. Break the guard, then him.']], balanced: [['ryo', 'We\u2019ll see.']] })), function () { lockIn(0); }); };
+
   /* ---------------- 3. moving: the tower door, room to room, back out ---------------- */
   function go(k, land) { if (W.fading) return; W.path = []; W.dlg = true; evg('go:' + k);
     try { intFade(function () { W.dlg = false; c2Go('gw' + k, land); try { AU.play('door', { gain: 0.5 }); } catch (eA) {} }, function () { arrive(k); }); }
@@ -213,7 +250,6 @@
   function kit(k) { var r = R[k], g = G(); if (g.kit && g.kit[k]) { try { toast('The first-aid kit is empty.'); } catch (e) {} return true; }
     g.kit = g.kit || {}; g.kit[k] = 1; var h0 = SAVE.hp | 0; SAVE.hp = Math.max(h0, MAXHP); sv(); try { hud(); } catch (e) {} try { AU.play('pl_heal', { gain: 0.5 }); } catch (e) {} evg('kit:' + k + ':' + h0);
     try { toast('First-aid kit: patched up. Full HP.'); } catch (e) {} return true; }
-  var ARRIVE = GW.ARRIVE = {};
   function arrive(k) { var g = G(); var first = !g.seen[k]; g.seen[k] = 1; sv(); evg('arrive:' + k + (first ? ':1' : ''));
     try { if (typeof qBanner === 'function' && first) qBanner(R[k].fl === 'G' ? 'GROUND FLOOR' : 'FLOOR ' + R[k].fl, R[k].n.split(' \u00b7 ')[1], ''); } catch (e) {}
     if (ARRIVE[k]) whenFree(function () { ARRIVE[k](first); }); }
@@ -253,10 +289,12 @@
             m = /^gw_l_([a-z]+)_([a-z0-9]+)$/.exec(a); if (m) return look(m[1], m[2]);
             if (a === 'gw_k_' + rk) return kit(rk);
             if (GW.ACT && GW.ACT[a]) return GW.ACT[a](rk) !== false; } } catch (e) { evg('err:act:' + (e && e.message)); } return ac0.apply(this, arguments); }; }
-    if (typeof c2Pop === 'function') { var pop0 = c2Pop; c2Pop = function () { var r = pop0.apply(this, arguments); try { if (on()) { paint(); if (here()) { popProps(here()); if (GW.pop) GW.pop(here()); } winOff(); } } catch (e) { evg('err:pop:' + (e && e.message)); } return r; }; }
+    if (typeof c2Pop === 'function') { var pop0 = c2Pop; c2Pop = function () { var r = pop0.apply(this, arguments); try { if (on()) { paint(); if (here()) { popProps(here()); popMen(here()); if (GW.pop) GW.pop(here()); } winOff(); } } catch (e) { evg('err:pop:' + (e && e.message)); } return r; }; }
     if (typeof c2Go === 'function') { var go0 = c2Go; c2Go = function () { var r = go0.apply(this, arguments); try { if (on()) later(0, paint); } catch (e) {} return r; }; }
     if (typeof c2DoorOf === 'function') { var dr0 = c2DoorOf; c2DoorOf = function (k) { if (kOf(k)) return dr0('roof'); return dr0.apply(this, arguments); }; }
     if (typeof c2Vend === 'function') { var vd0 = c2Vend; c2Vend = function () { var L = vd0.apply(this, arguments); try { var k = here(); if (k && R[k].vend) { L = L.slice(); R[k].vend.forEach(function (v) { var id = v.id.slice(2); if (c2S().vm[id] == null) c2S().vm[id] = 3; L.push([id, v.vm, v.r[0], v.r[1]]); }); } } catch (e) {} return L; }; }
+    if (typeof dgAfter === 'function') { var da0 = dgAfter; dgAfter = function (win, st) { var c = st && st.ctx, ks = c ? (c.dgks || [c.dgk]) : [], r = da0.apply(this, arguments);
+        try { if (win && st && !st.escaped && c && /^c2_gw_/.test(String(c.dgm))) afterWin(ks); } catch (e) { evg('err:after:' + (e && e.message)); } return r; }; }
     if (typeof c2Surf === 'function') { var sf0 = c2Surf; c2Surf = function () { var k = here(); if (k) return R[k].surf || 'stone'; return sf0.apply(this, arguments); }; }
     try { (INT.c2_town.spots || []).forEach(function (s) { if (s.id === 'lk_tower') { var l0 = s.lab; s.lab = function () { try { if (live() && !owed()) return 'Enter'; } catch (e) {} return typeof l0 === 'function' ? l0() : (l0 || 'Look'); }; } }); } catch (eL) {}
     if (typeof c2Sig === 'function') { var sg0 = c2Sig; c2Sig = function () { var r = sg0.apply(this, arguments); try { if (here()) r += ':gw' + JSON.stringify(G().keys).length; } catch (e) {} return r; }; }
