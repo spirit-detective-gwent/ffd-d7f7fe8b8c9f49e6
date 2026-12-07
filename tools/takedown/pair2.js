@@ -68,4 +68,62 @@
   F.TD2.paint = function (g, S, K) { var r = S.list[0], v = S.list[1]; F.VARS.RYO.scowl = 1;
     F.use(v.who); F.figure(g, cl(v.P), { A: A, cx: v.o.cx, gy: v.o.gy, k: K, pitch: 0 });
     F.use('RYO'); F.figure(g, cl(r.P), { A: A, cx: r.o.cx, gy: r.o.gy, k: K, pitch: 0 }); };
+
+  /* AOI, ref_a.mp4 (f28-f114, beats in mp/marks_aoi.json). Ghost-Recon rear takedown re-cast for Aoi's sword (t1763u): fast low approach,
+   * free hand grabs his collar, the sheathed sword HOOKS behind his knees (f62), she rips it back and his legs go out from under him (f66-70),
+   * he drops HARD onto his back (f74-78), she drops to a knee at his head (f86-94), raises the sword hilt-down and SLAMS the hilt butt onto
+   * his head (f102 = the KO, hit-stop), holds over him, fierce throughout. */
+  function sayaD(g, h, ang, k) { var c = Math.cos(ang), s = Math.sin(ang), tip = [h[0] + c * 92 * k, h[1] + s * 92 * k], hil = [h[0] - c * 20 * k, h[1] - s * 20 * k];
+    g.save(); g.lineCap = 'round'; g.beginPath(); g.moveTo(h[0] + c * 5 * k, h[1] + s * 5 * k); g.lineTo(tip[0], tip[1]); g.lineWidth = 6.4 * k; g.strokeStyle = '#0c0b10'; g.stroke(); g.lineWidth = 4.2 * k; g.strokeStyle = '#1a1822'; g.stroke();
+    g.beginPath(); g.arc(tip[0], tip[1], 2.6 * k, 0, 7); g.fillStyle = '#c9a24a'; g.fill();
+    g.beginPath(); g.moveTo(h[0], h[1]); g.lineTo(hil[0], hil[1]); g.lineWidth = 5.6 * k; g.strokeStyle = '#0c0b10'; g.stroke(); g.lineWidth = 3.6 * k; g.strokeStyle = '#2a2236'; g.stroke();
+    g.beginPath(); g.arc(hil[0], hil[1], 3 * k, 0, 7); g.fillStyle = '#c9a24a'; g.fill(); g.lineWidth = 1; g.strokeStyle = '#111'; g.stroke();
+    g.beginPath(); g.ellipse(h[0] + c * 4 * k, h[1] + s * 4 * k, 2 * k, 5.6 * k, ang, 0, 7); g.fillStyle = '#c9a24a'; g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(h[0], h[1], 4.4 * k, 4.2 * k, 0, 0, 7); g.fillStyle = '#f0c8a8'; g.fill(); g.lineWidth = 1.4; g.strokeStyle = '#111'; g.stroke(); g.restore(); }
+  var AK = [ /* Aoi (f = ref frame - 28) */
+    [30, mk({ leg: { L: { t: 0.75, k: 1.3 }, R: { t: -0.4, k: 0.7 } }, arm: { L: { a: 0.4, b: 0.6 }, R: { a: -0.4, b: 0.5 } }, lean: 0.85, nodN: -0.6 })],         /* f58 rising behind */
+    [34, mk({ leg: { L: { t: 0.6, k: 0.9 }, R: { t: -0.35, k: 0.5 } }, lean: 0.55, nodN: -0.35 })],                                                         /* f62 grab + hook set */
+    [38, mk({ leg: { L: { t: 0.45, k: 0.5 }, R: { t: -0.5, k: 0.35 } }, lean: -0.2, nodN: 0.05 })],                                                          /* f66 rips the sword back, leaning back */
+    [44, mk({ leg: { L: { t: 0.55, k: 0.8 }, R: { t: -0.4, k: 0.5 } }, lean: 0.35, nodN: -0.2 })],                                                           /* f72 follows him down */
+    [56, mk({ leg: { L: { t: 1.2, k: 1.5 }, R: { t: -0.15, k: 1.55, f: -0.3 } }, lean: 0.4, nodN: -0.25 })],                                                 /* f84 drops to a knee at his head */
+    [68, mk({ leg: { L: { t: 1.3, k: 1.45 }, R: { t: -0.05, k: 1.6, f: -0.3 } }, lean: -0.05, nodN: 0.1 })],                                                 /* f96 wind-up, tall on the knee */
+    [74, mk({ leg: { L: { t: 1.3, k: 1.5 }, R: { t: -0.05, k: 1.6, f: -0.3 } }, lean: 0.75, nodN: 0.25 })],                                                  /* f102 SLAM (KO) */
+    [86, mk({ leg: { L: { t: 1.25, k: 1.45 }, R: { t: -0.08, k: 1.6, f: -0.3 } }, lean: 0.45, nodN: 0.15 })]                                                 /* f114 holds over him */
+  ];
+  var AVK = [ /* the enemy */
+    [0, mk({ leg: { L: { t: 0.04, k: 0.06 }, R: { t: -0.06, k: 0.08 } }, arm: { L: { a: 0.05, b: 0.6 }, R: { a: 0.05, b: 0.55 } }, lean: 0.02, nodN: 0 })],
+    [34, mk({ leg: { L: { t: 0.04, k: 0.06 }, R: { t: -0.06, k: 0.08 } }, arm: { L: { a: 0.05, b: 0.6 }, R: { a: 0.05, b: 0.55 } }, lean: 0.02, nodN: -0.1, turn: -0.3 })],
+    [36, mk({ leg: { L: { t: -0.1, k: 0.5 }, R: { t: -0.15, k: 0.6 } }, arm: { L: { a: 1.2, b: 0.4, s: 0.4 }, R: { a: 0.6, b: 0.5 } }, lean: -0.15, nodN: -0.3, mouth: 'pain' })], /* f64 knees hooked, buckling */
+    [39, mk({ leg: { L: { t: 1.0, k: 0.2 }, R: { t: 0.85, k: 0.35 } }, arm: { L: { a: 2.4, b: 0.3, s: 0.5 }, R: { a: 1.6, b: 0.5, s: 0.4 } }, lean: -0.75, nodN: -0.4, air: 22, mouth: 'pain' })], /* f67 legs swept out, airborne */
+    [43, mk({ leg: { L: { t: 1.3, k: 0.15 }, R: { t: 1.15, k: 0.3 } }, arm: { L: { a: 2.0, b: 0.4, s: 0.5 }, R: { a: -0.6, b: 0.4, s: 0.4 } }, lean: -1.2, nodN: -0.2, air: 10, mouth: 'pain' })],
+    [46, mk({ leg: { L: { t: 1.48, k: 0.12 }, R: { t: 1.38, k: 0.35, s: 0.16 } }, arm: { L: { a: -1.3, b: 0.3, s: 0.5 }, R: { a: -1.0, b: 0.5, s: 0.35 } }, lean: -1.52, nodN: -0.05, tilt: -0.2, mouth: 'pain' })], /* f74 slammed flat on his back */
+    [48, mk({ leg: { L: { t: 1.4, k: 0.25 }, R: { t: 1.3, k: 0.45, s: 0.16 } }, arm: { L: { a: -1.2, b: 0.4, s: 0.5 }, R: { a: -0.9, b: 0.6, s: 0.35 } }, lean: -1.42, nodN: 0.1, tilt: -0.2, air: 3, mouth: 'pain' })], /* bounce */
+    [52, mk({ leg: { L: { t: 1.48, k: 0.2 }, R: { t: 1.3, k: 0.5, s: 0.16 } }, arm: { L: { a: -1.0, b: 0.8, s: 0.4 }, R: { a: -0.7, b: 0.9, s: 0.35 } }, lean: -1.52, nodN: 0.15, tilt: -0.1, mouth: 'pain' })], /* dazed */
+    [73, mk({ leg: { L: { t: 1.48, k: 0.2 }, R: { t: 1.3, k: 0.5, s: 0.16 } }, arm: { L: { a: -1.0, b: 0.8, s: 0.4 }, R: { a: -0.7, b: 0.9, s: 0.35 } }, lean: -1.52, nodN: 0.15, tilt: -0.1, mouth: 'pain' })],
+    [75, mk({ leg: { L: { t: 1.5, k: 0.1 }, R: { t: 1.35, k: 0.3, s: 0.16 } }, arm: { L: { a: -1.4, b: 0.2, s: 0.5 }, R: { a: -1.1, b: 0.3, s: 0.4 } }, lean: -1.55, nodN: -0.1, tilt: -0.45, eyes: 'shut', mouth: 'pain' })], /* KO: head snaps to the side, limp */
+    [86, mk({ leg: { L: { t: 1.5, k: 0.1 }, R: { t: 1.35, k: 0.3, s: 0.16 } }, arm: { L: { a: -1.4, b: 0.2, s: 0.5 }, R: { a: -1.1, b: 0.3, s: 0.4 } }, lean: -1.55, nodN: -0.1, tilt: -0.4, eyes: 'shut', mouth: 'pain' })]
+  ];
+  F.TD2.AOI = { N: 87, ko: 74, state: function (f, vic, o, K) {
+      var vx = o.vx, aP, ax, vP = track(AVK, f), dist = 30 * K, sw = null;
+      if (!this._xs) { var r = 0, prev = null, xs = []; for (var i = 0; i <= 30; i++) { var P = F.rotoCw(i / 14, 'AOI'), J = jts('AOI', P), st = P.stance, x = { L: J.ankL[0] * Math.cos(A) + J.ankL[2] * Math.sin(A), R: J.ankR[0] * Math.cos(A) + J.ankR[2] * Math.sin(A) }; if (prev) r -= x[st] - prev[st]; prev = x; xs.push(r); } this._xs = xs; }
+      var xs = this._xs, endX = vx - dist - 14 * K;
+      if (f < 30) { aP = F.rotoCw(f / 14, 'AOI'); ax = endX + (xs[Math.floor(f)] - xs[30]) * K; }
+      else { aP = track(AK, f); ax = f < 34 ? lerp(endX, vx - dist, ez((f - 30) / 4)) : f < 44 ? vx - dist : lerp(vx - dist, vx - 150 * K, ez((f - 44) / 12)); }
+      aP.mouth = 'grit'; F.VARS.AOI.scowl = 1;
+      var vo = { cx: vx, gy: o.gy, k: K }, ao = { cx: ax, gy: o.gy, k: K };
+      if (f >= 30) { var Jv = jts(vic, vP), aJ = jts('AOI', aP), shp = scr(aJ.shR, ao), hp, ang;
+        if (f < 44) { /* hook: hand drives the saya low behind his knees, then rips back */
+          var kn = scr(Jv.kneeL, vo), u = ez((f - 30) / 4), back = ez((f - 34) / 4);
+          hp = lerp([shp[0] - 20 * K, shp[1] + 40 * K], [kn[0] - 40 * K - 26 * K * back, kn[1] + 4 * K - 30 * K * back], u); ang = lerp(PI + 0.4, 0.05 - 0.5 * back, u);
+          if (f < 40) { var col = scr(Jv.neck, vo); reach('AOI', aP, 'L', [col[0] - 8 * K, col[1] + 6 * K], ao, -4); } }
+        else { /* to his head, hilt-down: wind-up high then the slam onto his head */
+          var hd = scr(Jv.head, vo), up = ez((f - 60) / 8), dn = ez((f - 70) / 4);
+          hp = [hd[0] + 4 * K, hd[1] - 30 * K - 70 * K * up + 70 * K * dn]; if (f < 60) hp = lerp([shp[0] + 10 * K, shp[1] + 30 * K], hp, ez((f - 44) / 16));
+          ang = lerp(0.4, -PI / 2 + 0.12, ez((f - 46) / 10)); reach('AOI', aP, 'L', [hp[0] - 2 * K, hp[1] + 6 * K], ao, -4); }
+        reach('AOI', aP, 'R', hp, ao, 4); sw = { ang: ang }; }
+      return { list: [{ who: 'AOI', P: aP, o: ao, sw: sw }, { who: vic, P: vP, o: vo }] }; } };
+  F.TD2.paintAoi = function (g, S, K) { var a = S.list[0], v = S.list[1];
+    F.use(v.who); F.figure(g, cl(v.P), { A: A, cx: v.o.cx, gy: v.o.gy, k: K, pitch: 0 });
+    var keep = F.VARS.AOI.sword; if (a.sw) F.VARS.AOI.sword = 0; F.use('AOI'); var J = F.figure(g, cl(a.P), { A: A, cx: a.o.cx, gy: a.o.gy, k: K, pitch: 0 });
+    if (a.sw) sayaD(g, scr(J.handR, a.o), a.sw.ang, K); F.VARS.AOI.sword = keep; };
 })();
