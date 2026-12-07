@@ -78946,12 +78946,15 @@ root.JR_ART = {"j6_kanzaki_fig":"data:image/webp;base64,UklGRiAUAABXRUJQVlA4WAoA
     if (rk === 'sentoK' && crewDownId('sentoK', 'dek') && !b.lamp) { b.lamp = 1; sv(); qStep(Q.bath, 4); evj('bq:lamp');
       talk([['jr_chip', '{quiet}(climbing over the rail){/quiet} Jin\u2019s lamp. Amber means move in.'], ['', '<p class="dim">Chip hangs an amber paper lamp on the drying line. Across the roofs, a car flashes its lights twice.</p>'], ['jr_chip', 'G\u014dda\u2019s in the boiler room. Down the laundry chute.']], function () { banner('STEAM HOURS', 'The chute is open', 'G\u014dda is in the boiler room'); }); } }
   function crewDownId(rk, id) { var c = BATH[rk].crews.filter(function (q) { return q.id === id; })[0]; return !!c && crewDown(rk, c); }
+  /* a static front-facing frame of a sheet shown uncropped (the world sprite window trims 8px gutters and clips broad coats): child div the size of the whole cell */
+  function wideSprite(sp, sheet) { if (!IMG[sheet]) return; var k = sp.k || 1, sc = SPW * k / 192, sv = SPH * k / 256, d = document.createElement('div'); sp.el.style.backgroundImage = 'none'; sp.el.dataset.loop = 'wide';
+    d.style.cssText = 'position:absolute;pointer-events:none;left:' + (-SHG * sc) + 'px;top:' + (-SHG * sv) + 'px;width:' + (208 * sc) + 'px;height:' + (272 * sv) + 'px;background:url(' + IMG[sheet] + ') 0 0/' + (4 * 208 * sc) + 'px ' + (4 * 272 * sv) + 'px no-repeat'; sp.el.appendChild(d); sp.wide = d; }
   var GOD = null;
   function bathPop(k) { if (!inBathRun()) return; var n = 0; W.dgF = (W.dgF || []).filter(function (f) { if (/^(lm_sento|hcp_|nq_)/.test(String(f.key || ''))) { try { f.s.el.remove(); } catch (e) {} n++; return false; } return true; });
     try { var B = W.c2n && W.c2n.boss; if (B && B.el) { B.el.remove(); W.c2n.boss = null; } } catch (e) {} evj('bath:clear:' + k + ':' + n);
     if (st() !== 'bath') return; popCrews(k);
     if (k === 'sentoU' && J().bq.hirata == null && crewDownId('sentoU', 'sto')) { try { c2Npc('gs_hirata', 1960, 860, D_); } catch (e) {} }
-    if (k === 'sento' && J().bq.lamp) { try { GOD = c2Npc(GODA, 430, 470, D_); GOD.el.classList.add('foe'); try { if (IMG[GODA + '_idle'] && typeof celLoop === 'function') celLoop(GOD, GODA + '_idle', 0, { ms: 900 }); } catch (eG) {} /* the map sprite is a 99px frame that clips his coat: use the full idle sheet, front row, facing the player */ } catch (e) { GOD = null; } } }
+    if (k === 'sento' && J().bq.lamp) { try { GOD = c2Npc(GODA, 430, 470, D_); GOD.el.classList.add('foe'); try { wideSprite(GOD, GODA + '_idle'); } catch (eG) {} /* the map sprite is a narrow 99px frame that clips his coat: show the full front idle cell instead (static, grounded, facing the player) */ } catch (e) { GOD = null; } } }
   var DOORS = { nq_w_staff: ['sento', 'Staff side', 'sentoU', [440, 1290, 3]], nq_w_back_sentoU: ['sentoU', 'Bath side', 'sento', [1500, 500, 3]], nq_w_up: ['sentoU', 'Upstairs', 'sentoK', [440, 1290, 3]],
     nq_w_back_sentoK: ['sentoK', 'Downstairs', 'sentoU', [180, 540, 3]], nq_w_chute: ['sentoK', 'Laundry chute', 'sento', [430, 640, 0]] };
   function bathDoor(a) { var D = DOORS[a]; if (!D) return false; if (a === 'nq_w_up' && !J().bq.key) { talk([['aoi', 'Locked. Tome-baa in the kitchen keeps the stair key.']]); return true; }
