@@ -50937,14 +50937,14 @@ var GINKO = (function () {
     SHC[id + '_walk'] = SHC[id + '_run'] = 8; SHC[id + '_idle'] = SHC[id + '_hurt'] = SHC[id + '_kn'] = 4; SHR[id + '_idle'] = 4;
     BW_IDS[id] = 1; if (k) C2K[id] = k; PT[id] = id + '_fig'; }
   /* bosses and named men: one look each */
-  wire('mb2_game', 'mb2_gameK', C2K.mb2_game); wire('mb2_depot', 'mb2_depotK', C2K.mb2_depot); wire('bouncer', 'bouncerK', C2K.bouncer); wire('n13sb', 'n13sbK', 1.15);
+  wire('mb2_game', 'mb2_gameK', C2K.mb2_game); wire('mb2_depot', 'mb2_depotK', C2K.mb2_depot); wire('bouncer', 'bouncerN', C2K.bouncer); wire('n13sb', 'n13sbK', 1.15);
   NM.n13sb = 'Sabu';
   /* the crews: look A under the plain id, look B under its own id */
-  var GV = { c2_suit: ['c2_suit', 'c2_suitR'], c2_boso: ['c2_boso', 'c2_bosoD'] }, GW = [2, 1], GPRE = { c2_suit: 'c2_suitK1', c2_suitR: 'c2_suitK2', c2_boso: 'c2_bosoK1', c2_bosoD: 'c2_bosoK2' };
+  var GV = { c2_suit: ['c2_suit', 'c2_suitR'], c2_boso: ['c2_boso', 'c2_bosoD'] }, GW = [2, 1], GPRE = { c2_suit: 'c2_suitN1', c2_suitR: 'c2_suitN2', c2_boso: 'c2_bosoK1', c2_bosoD: 'c2_bosoK2' };
   var GACT = { c2_suit: 'c2x_act_suit', c2_suitR: 'c2x_act_suitK2', c2_boso: 'c2x_act_boso', c2_bosoD: 'c2x_act_bosoK2' };
   var GNM = { c2_suitR: 'Kitsune Runner', c2_bosoD: 'Depot Dock Hand' };
   Object.keys(GPRE).forEach(function (v) { wire(v, GPRE[v], C2K.c2_suit && /suit/.test(v) ? C2K.c2_suit : C2K.c2_boso); if (GNM[v]) NM[v] = GNM[v]; });
-  IMG.c2x_act_suit = wUrl('c2x_act_suitK1'); IMG.c2x_act_suitK2 = wUrl('c2x_act_suitK2'); IMG.c2x_act_boso = wUrl('c2x_act_bosoK1'); IMG.c2x_act_bosoK2 = wUrl('c2x_act_bosoK2');
+  IMG.c2x_act_suit = wUrl('c2x_act_suitN1'); IMG.c2x_act_suitK2 = wUrl('c2x_act_suitN2'); IMG.c2x_act_boso = wUrl('c2x_act_bosoK1'); IMG.c2x_act_bosoK2 = wUrl('c2x_act_bosoK2');
   ['c2x_act_suit', 'c2x_act_suitK2', 'c2x_act_boso', 'c2x_act_bosoK2'].forEach(function (k) { SHC[k] = 4; SHR[k] = 5; });
   var BASE = {}; ['c2_suit', 'c2_boso'].forEach(function (g) { ['fig', 'fig_hurt', 'fig_down'].forEach(function (s) { BASE[g + '_' + s] = IMG[g + '_' + s]; }); });
   /* the PC arena's hi-res figures for these men were the old models: not loaded any more */
@@ -50972,14 +50972,14 @@ var GINKO = (function () {
   if (typeof scene === 'function') { var scn0 = scene; scene = function (bg, L) { var a = [].slice.call(arguments); try { if (Array.isArray(L) && W.ryo) { var pick2 = {};
       a[1] = L.map(function (ln) { if (!Array.isArray(ln)) return ln; var g = grpOf(ln[0]); if (!g) return ln; if (!(g in pick2)) { var q = near(g, W.ryo.x, W.ryo.y, 420); pick2[g] = q && q.gv !== g ? q.gv : null; } if (!pick2[g]) return ln; var c = ln.slice(); c[0] = pick2[g]; return c; }); } } catch (e) {} return scn0.apply(this, a); }; }
   /* idle-time warm-up of the crew looks (files, fetched once when the town is up; no loop) */
-  var warmed = 0; function warm() { if (warmed) return; warmed = 1; var L = []; Object.keys(GPRE).forEach(function (v) { L.push(GPRE[v] + '_map', GPRE[v] + '_walk', GPRE[v] + '_idle'); }); L.push('c2x_act_suitK1', 'c2x_act_suitK2', 'c2x_act_bosoK1', 'c2x_act_bosoK2'); var i = 0;
+  var warmed = 0; function warm() { if (warmed) return; warmed = 1; var L = []; Object.keys(GPRE).forEach(function (v) { L.push(GPRE[v] + '_map', GPRE[v] + '_walk', GPRE[v] + '_idle'); }); L.push('c2x_act_suitN1', 'c2x_act_suitN2', 'c2x_act_bosoK1', 'c2x_act_bosoK2'); var i = 0;
     (function next() { if (i >= L.length) { ev('world:gangs:warm'); return; } var im = new Image(); im.decoding = 'async'; im.onload = im.onerror = function () { (root.requestIdleCallback || setTimeout)(next, root.requestIdleCallback ? { timeout: 2000 } : 120); }; im.src = wUrl(L[i++]); })(); }
   setTimeout(function () { try { if (typeof c2On === 'function' && c2On()) (root.requestIdleCallback || setTimeout)(warm, root.requestIdleCallback ? { timeout: 4000 } : 600); } catch (e) {} }, 4000);
   /* Club Kitsune staff: the Hostess (back-office pair + the coat check) and the Dealer (back-office count table + the bartender), their own
    * looks instead of the Hustler / clerk / cook stand-ins */
-  wire('ck_dealer', 'ck_dealerK', C2K.c2_hustler || 1.15); NM.ck_dealer = NM.ck_dealer || 'Club Dealer';
+  wire('ck_dealer', 'ck_dealerN', C2K.c2_hustler || 1.15); NM.ck_dealer = NM.ck_dealer || 'Club Dealer';
   /* the bartender: his own figure behind the bar, drawn to the same portrait as the Dealer (ckdealer_neutral: vest, red bow tie, armband, fox pin) */
-  wire('ck_bartender', 'ck_dealerK', C2K.c2_hustler || 1.15); NM.ck_bartender = NM.ck_bartender || 'Club Bartender';
+  wire('ck_bartender', 'ck_dealerN', C2K.c2_hustler || 1.15); NM.ck_bartender = NM.ck_bartender || 'Club Bartender';
   /* the chip-cage cashier (ckcashier_neutral: black bob, gold hairpin, white shirt, black waistcoat, fox pin, dark red tie) */
   wire('ck_cashier', 'ck_cashierK', C2K.c2_hustler || 1.15); NM.ck_cashier = NM.ck_cashier || 'Cage Cashier';
   ['walk', 'map', 'fig', 'fig_hurt', 'fig_down', 'idle'].forEach(function (s) { IMG['ck_hostess_' + s] = wUrl('ck_hostessK_' + s); });
@@ -50990,6 +50990,34 @@ var GINKO = (function () {
   } catch (eG) { try { ev('world:gangs:err:init:' + (eG && eG.message)); } catch (e2) {} }
 })();
 /* FFF_GANGS end */
+/* @@FFF_SUITR_BEGIN (tools/suitsredraw: the Sinister Suits redrawn, code-painted by suits.js and baked to world/c2_suitN1_* / c2_suitN2_*)
+ * Look A (the Suit) and look B (the Kitsune Runner) are wired by the FFF_GANGS block above (file names switched by apply.py). This block adds the two
+ * battle board clips per look (Body Hook swing, Iron Shell guard) and puts them on the Suit's own cards only: Iron Shell / Bodyguard Brace /
+ * Body Hook / Kidney Shot / Cheap Shot are shared with other decks, so the clip is set on the card copies of c2_suit / c2_suitg sides when a fight is built.
+ * Known gap: a Suit that joins mid-fight (engine-built reinforcements) keeps the plain whoosh. */
+(function () {
+  try {
+    var CL = root.CLIPS || (root.CLIPS = {});
+    function clip(id, file, ms, impact, cues) { CL[id] = { w: 170, h: 192, sheet: wUrl(file), blend: 0, frames: ms.map(function (m) { return { ms: m }; }), impact: impact, char: 'c2_suit', feet: 192, cx: 62, sh: 192, cues: cues || [] }; }
+    [1, 2].forEach(function (n) {
+      clip('suit_hook' + n, 'c2_suitN' + n + '_clip_hook', [170, 150, 120, 150, 170], 0.32, [{ t: 0.16, snd: 'whoosh', gain: 0.6 }, { t: 0.32, snd: 'hit' }]);
+      clip('suit_shell' + n, 'c2_suitN' + n + '_clip_shell', [130, 130, 260, 220, 150], 0.26, [{ t: 0.14, snd: 'whoosh', gain: 0.4 }]);
+    });
+    var HOOK = { c_bhook: 1, c_kidney: 1, b_punch: 1 }, SHELL = { c_shell: 1, c_bguard: 1 };
+    function look() { return /suitN2/.test(String(IMG.c2_suit_fig || '')) ? 2 : 1; }
+    function tag(b) {
+      try { var n = look(); (b && b.grp ? b.grp : (b && b.s ? [b.s[1]] : [])).forEach(function (s) { if (!s || !/^c2_suitg?$/.test(s.ch)) return;
+        [s.deck, s.hand].forEach(function (L) { (L || []).forEach(function (c) { if (HOOK[c.id]) c.clip = 'suit_hook' + n; else if (SHELL[c.id]) c.clip = 'suit_shell' + n; }); }); }); } catch (e) {}
+      return b; }
+    var EN = root.ENGINE;
+    if (EN && !EN._suitR) { EN._suitR = 1; var ng = EN.newGroup, nb = EN.newBattle;
+      if (ng) EN.newGroup = function () { return tag(ng.apply(this, arguments)); };
+      if (nb) EN.newBattle = function () { return tag(nb.apply(this, arguments)); }; }
+    root.FFF_SUITR = { v: 1, clips: ['suit_hook1', 'suit_shell1', 'suit_hook2', 'suit_shell2'] };
+    ev('world:suitr:ready');
+  } catch (eSR) { try { ev('world:suitr:err:' + (eSR && eSR.message)); } catch (e2) {} }
+})();
+/* @@FFF_SUITR_END */
 
 /* v6.5.51 (t3039u–t3050u): Ch2 vendors, popups, ginger, recipe flow,
    early street events, Four Corners hear-talk, Flip walk, Nails lines, cam pans, guards. Wraps only. */
