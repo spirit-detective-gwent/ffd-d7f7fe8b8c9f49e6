@@ -1,4 +1,4 @@
-<!doctype html><body style="margin:0;background:#556"><script>document.write("<script src=sota.js?v="+Date.now()+"><\/script>")</script><script>
+<!doctype html><body style="margin:0;background:#556"><script>document.write("<script src=sota.js?v="+Date.now()+"><\/script><script src=sota_scenes.js?v="+Date.now()+"><\/script>")</script><script>
 /* every Sota sheet in the exact layout of the sheet it replaces. 1x sheets: 208x272 cells, ground y 259. 2x sheets (hurt/smile/kn): 416x544 cells. */
 var F=SOTA, ROWS=['front','left','right','back'], CW=208, CH=272, GY=259, K=window.SK||1.2;
 function sheet(cols,rows,poseFn,m){m=m||1;var c=F.cellCanvas(cols*CW*m,rows*CH*m),g=c.getContext('2d');
@@ -23,6 +23,13 @@ window.JOBS={
   fig:function(){return single(124,192,F.readyPose(0),{A:0.25,cx:62,gy:187,k:FK});},
   lie:function(){var c=F.cellCanvas(672,128),g=c.getContext('2d');for(var i=0;i<2;i++){g.drawImage(rot(single(128,336,liePose(i),{A:1.0,cx:92,gy:326,k:K*0.8}),1),i*336,0);}return c;}
 };
+JOBS.gf=function(){var c=F.cellCanvas(832,544),g=c.getContext('2d');for(var f=0;f<2;f++){g.drawImage(SOTAS.solo(416,544,SOTAS.gfPose(f),{A:0.18,cx:208,gy:518,k:K*2}),f*416,0);}return c;};
+JOBS.cuhd_raw=function(){var c=F.cellCanvas(2*1600,2400),g=c.getContext('2d');for(var f=0;f<2;f++){g.drawImage(SOTAS.solo(1600,2400,SOTAS.gfPose(f),{A:0.12,cx:800,gy:2380,k:K*9}),f*1600,0);}return c;};
+JOBS.piano_raw=function(){return SOTAS.solo(720,576,SOTAS.sitPose(0,'keys'),{A:F.FACE.back,cx:360,gy:560,k:K});};
+JOBS.boysit=function(){return SOTAS.sitSheet([0,1,2,3],K);};
+JOBS.lshpsit=function(){return SOTAS.sitSheet([2,3],K);};
+JOBS.dlsit_raw=function(){return SOTAS.solo(300,400,SOTAS.sitPose(0),{A:F.FACE.left,cx:150,gy:390,k:K*1.4},true);};
+JOBS.dlsitf_raw=function(){return SOTAS.solo(300,400,SOTAS.sitPose(0),{A:0.22,cx:150,gy:390,k:K*1.4},true);};
 window.bake=function(k){return JOBS[k]().toDataURL('image/webp',0.92);};
 window.READY=1;
 </script>

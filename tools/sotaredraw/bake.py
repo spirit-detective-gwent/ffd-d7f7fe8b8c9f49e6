@@ -4,7 +4,7 @@
 import asyncio, sys, os, base64, socket, threading, http.server, functools
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = {'walk': 's_boy_walk', 'idle': 's_boy_idle', 'map': 's_boy_map', 'hc_walk': 'hc_sota_walk', 'hc_idle': 'hc_sota_idle', 'hc_map': 'hc_sota_map', 'fig': 'hc_sota_fig',
-       'smile': 's_boy_smile', 'hurt': 's_boy_hurt', 'kn': 's_boy_kn', 'lie': 's_boy_lie'}
+       'smile': 's_boy_smile', 'hurt': 's_boy_hurt', 'kn': 's_boy_kn', 'lie': 's_boy_lie', 'gf': 's_boy_gf', 'cuhd_raw': 'raw_s_boy_cuhd', 'piano_raw': 'raw_sota_piano', 'boysit': 'boy_sit', 'lshpsit': 'lshp_boy_sit', 'dlsit_raw': 'raw_dl_boy_sit', 'dlsitf_raw': 'raw_dl_boy_sitf'}
 def serve():
     s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
     h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=HERE); h.log_message = lambda *a: None
