@@ -41,12 +41,12 @@
       COL: { coat: '#d89a2a', coatIn: '#7a4a10', trim: '#1c1a1e', shirt: '#1e1c22', spot: '#4a2a12', pants: '#2a2c3a', shoe: '#e8e2d6', sole: '#2a2a30',
         skin: '#d8a27a', hair: '#2a1e18', hairD: '#4a3628', cuff: '#1c1a1e', belt: '#121218', mouth: '#7a3a34', brow: '#1e1410' },
       coat: { len: 4, rT: 29, rM: 27, rB: 27, fl: 0.3, zT: 13, zM: 14, zB: 15, lining: 0, kanji: 0, zip: 1, gap: 0.14, rib: 1, back: 'vent' }, chest: 'tee', chain: 1,
-      hair: 'shag', pk: 1, shades: 0, band: 0, legR: [13, 11.5, 8], armR: [10.5, 9.5], collar: 3.4 },
+      hair: 'shag', cap: '#1a1a20', pk: 1, shades: 0, band: 0, legR: [13, 11.5, 8], armR: [10.5, 9.5], collar: 3.4 },
     OGATA: { S: { hipY: 94, hipX: 14, thigh: 48, shin: 45, foot: 21, torso: 66, shX: 37, uarm: 31, farm: 29, neck: 7, headR: 21 },
       COL: { coat: '#24222c', coatIn: '#14121a', trim: '#3a3846', shirt: '#6a1a22', spot: '#3a0e12', pants: '#24222c', shoe: '#14121a', sole: '#0a0a0e',
         skin: '#c98e66', hair: '#5a4434', hairD: '#6a5040', cuff: '#24222c', belt: '#0e0e12', mouth: '#6a2e26', brow: '#2a1c14' },
       coat: { len: 22, cut: 8, rT: 38, rM: 35, rB: 37, fl: 0.2, zT: 17, zM: 19, zB: 20, lining: 0, kanji: 0, gap: 0.1, back: 'vent' }, chest: 'tee', chain: 0, lapel: 1,
-      hair: 'perm', pk: 0, shades: 0, band: 0, legR: [17, 15, 10], armR: [13, 11.5], scar: 1, collar: 5 },
+      hair: 'bald', pk: 0, shades: 0, band: 0, legR: [17, 15, 10], armR: [13, 11.5], scar: 1, collar: 5 },
     KANZAKI: { S: { hipY: 91, hipX: 12, thigh: 47, shin: 44, foot: 19, torso: 60, shX: 30, uarm: 29, farm: 27, neck: 6, headR: 20.5 },
       COL: { coat: '#8e1e26', coatIn: '#4a0e14', trim: '#6e161c', shirt: '#16141a', spot: '#0e0c10', pants: '#1a1820', shoe: '#2a1a14', sole: '#0e0a08',
         skin: '#dca67e', hair: '#5a1622', hairD: '#7a2430', cuff: '#8e1e26', belt: '#121216', mouth: '#7a3a34', brow: '#3a1018' },
@@ -361,6 +361,9 @@
       cs.forEach(function (c) { g.beginPath(); g.arc(c[0], c[1], cr, 0, 7); g.fillStyle = H.b; g.fill(); });
       cs.forEach(function (c, i2) { g.beginPath(); g.arc(c[0] + cr * 0.25, c[1] + cr * 0.2, cr * 0.55, -0.5, 2.2); g.lineWidth = 1; g.strokeStyle = H.s; g.stroke(); if (i2 % 2) { g.beginPath(); g.arc(c[0] - cr * 0.3, c[1] - cr * 0.3, cr * 0.25, 0, 7); g.fillStyle = H.h; g.fill(); } });
       if (fz > -0.25 && !CU) { var by = -R * 0.36; g.beginPath(); g.moveTo(-HW * 0.9 + (fwd > 0.3 ? HW * 0.6 : 0), by); g.lineTo(HW * 0.9 - (fwd < -0.3 ? HW * 0.6 : 0), by); g.lineWidth = 1.3; g.strokeStyle = INK; g.stroke(); }
+    } else if (V.hair === 'bald') { /* shaved head: bare scalp with a soft highlight and a faint stubble shadow at the temples */
+      if (fz > -0.25) { g.beginPath(); g.ellipse(-fwd * R * 0.25, -R * 0.62, R * 0.42, R * 0.2, -0.3, 0, 7); g.fillStyle = 'rgba(255,238,210,.22)'; g.fill(); g.beginPath(); g.ellipse(0, -R * 0.1, HW * 1.0, R * 1.0, 0, PI * 1.08, PI * 1.92); g.lineWidth = R * 0.12; g.strokeStyle = 'rgba(40,24,18,.18)'; g.stroke(); }
+      else { g.beginPath(); g.ellipse(0, -R * 0.1, HW * 0.9, R * 0.9, 0, 0, 7); g.fillStyle = 'rgba(255,238,210,.10)'; g.fill(); }
     } else {
       g.save(); g.beginPath(); g.ellipse(0, 0, HW, R * 1.04, 0, 0, 7); g.clip();
       g.beginPath();
@@ -397,6 +400,16 @@
       if (fz < 0.6) { var kx = fz < -0.25 ? 0 : back * HW * 0.95, ky = (b0 + b1) / 2 + 2 * k, dir = fz < -0.25 ? 1 : back || 1;
         [[0.5, 1], [-0.3, 1.25]].forEach(function (t) { g.beginPath(); g.moveTo(kx, ky - 2 * k); g.quadraticCurveTo(kx + dir * 7 * k, ky + 3 * k + t[0] * 4 * k, kx + dir * (5 + t[0] * 6) * k, ky + 13 * k * t[1]); g.lineTo(kx + dir * (1 + t[0] * 6) * k, ky + 12 * k * t[1]); g.quadraticCurveTo(kx + dir * 2 * k, ky + 4 * k, kx - dir * 1 * k, ky + 1 * k); g.closePath(); fillInk(g, '#ecebe4', 1.3); });
         g.beginPath(); g.arc(kx, ky, 2.6 * k, 0, 7); fillInk(g, '#f4f2ec', 1.3); }
+    }
+    if (V.cap) { /* backwards ball cap: black crown over the top of the head, the brim pointing behind (Chip) */
+      var CC = V.cap, CD = 'rgba(255,255,255,.14)';
+      if (fz > -0.25) { g.beginPath(); g.ellipse(0, -R * 0.3, HW * 1.04, R * 0.92, 0, PI, 0); g.closePath(); fillInk(g, CC, 2);
+        g.beginPath(); g.moveTo(-HW * 1.02, -R * 0.3); g.lineTo(HW * 1.02, -R * 0.3); g.lineWidth = R * 0.22; g.strokeStyle = CC; g.stroke(); g.lineWidth = 1.2; g.strokeStyle = INK; g.beginPath(); g.moveTo(-HW * 1.04, -R * 0.2); g.lineTo(HW * 1.04, -R * 0.2); g.stroke();
+        g.beginPath(); g.moveTo(0, -R * 1.22); g.quadraticCurveTo(fwd * R * 0.25, -R * 0.7, fwd * R * 0.15, -R * 0.3); g.lineWidth = 1; g.strokeStyle = CD; g.stroke();
+        g.beginPath(); g.arc(0, -R * 1.2, R * 0.1, 0, 7); g.fillStyle = CD; g.fill();
+        if (Math.abs(sx) > 0.3) { var bx = back * R * 1.0; g.beginPath(); g.moveTo(back * HW * 0.9, -R * 0.45); g.quadraticCurveTo(back * R * 1.9, -R * 0.55, back * R * 1.85, -R * 0.12); g.quadraticCurveTo(back * R * 1.3, R * 0.02, back * HW * 0.85, -R * 0.15); g.closePath(); fillInk(g, CC, 1.8); }
+      } else { g.beginPath(); g.ellipse(0, -R * 0.15, HW * 1.04, R * 1.0, 0, PI, 0); g.closePath(); fillInk(g, CC, 2);
+        g.fillStyle = CD; g.fillRect(-HW * 0.55, -R * 0.12, HW * 1.1, R * 0.16); g.lineWidth = 1; g.strokeStyle = INK; g.strokeRect(-HW * 0.55, -R * 0.12, HW * 1.1, R * 0.16); }
     }
     g.restore();
   }

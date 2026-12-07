@@ -40,7 +40,7 @@
       ['walk', 'idle', 'map', 'fig', 'kn', 'hurt', 'run', 'sit', 'lie', 'smile'].forEach(function (s) { var own = ART[id + '_' + s]; if (own) IMG[id + '_' + s] = own; else if (IMG[base + '_' + s] && !IMG[id + '_' + s]) IMG[id + '_' + s] = IMG[base + '_' + s];
         if (typeof SHC !== 'undefined') { if (SHC[base + '_' + s] != null && SHC[id + '_' + s] == null) SHC[id + '_' + s] = SHC[base + '_' + s]; if (s === 'sit' && IMG[id + '_sit'] && SHC[id + '_sit'] == null) SHC[id + '_sit'] = 4; }
         if (typeof SHR !== 'undefined' && SHR[base + '_' + s] != null && SHR[id + '_' + s] == null) SHR[id + '_' + s] = SHR[base + '_' + s]; });
-      if (typeof BW_IDS !== 'undefined') BW_IDS[id] = BW_IDS[base] || 1; if (typeof C2K !== 'undefined') C2K[id] = k || C2K[base] || 1.15; if (typeof NM !== 'undefined') NM[id] = nm;
+      if (typeof BW_IDS !== 'undefined') BW_IDS[id] = BW_IDS[base] || 1; if (typeof C2K !== 'undefined') C2K[id] = ART[id + '_walk'] ? (C2K.mb2_game || k || 1.15) : (k || C2K[base] || 1.15); /* own rig sheets share Jin's cell size and scale */ if (typeof NM !== 'undefined') NM[id] = nm;
       if (typeof PT !== 'undefined') PT[id] = IMG[id + '_fig'] ? id + '_fig' : (PT[base] || base + '_fig');
       if (typeof PT_PAINT !== 'undefined') { if (port && JR_PT[port]) { PT_PAINT[id] = port; if (typeof PT_HAS !== 'undefined') PT_HAS[port + '_neutral'] = 1; } else if (PT_PAINT[base]) PT_PAINT[id] = PT_PAINT[base]; }
       if (ART[id + '_walk'] && typeof SHC !== 'undefined') { var CO = { walk: 8, run: 8, idle: 4, kn: 4, hurt: 4, sit: 4 }; Object.keys(CO).forEach(function (q) { if (ART[id + '_' + q]) SHC[id + '_' + q] = CO[q]; }); }
@@ -127,11 +127,13 @@
         function () { kabu(function (res) { J().kabu = res; sv(); afterKabu(); }); }); }); }
   JR.sitDown = sitDown;
   function standUp() { var r = W.ryo; try { if (r.jrSit) { r.jrSit = 0; if (typeof celStop === 'function') celStop(r); else if (r.loop) r.loop = null; waddle(r, 0, L_); } } catch (e) {} }
+  /* Aoi has no _map sheet, so c2Npc would request /undefined: use her walk sheet like the rest of the game does */
+  function aoiNpc(x, y, fa) { if (IMG.aoi_map) return c2Npc('aoi', x, y, fa); var q = intSprite('aoi_walk', SPH * (C2K.aoi || 1.15), 'c2npc'); q.el.dataset.cel = 1; q.el.dataset.who = 'aoi'; q.x = x; q.y = y; place(q, 0); waddle(q, 0, fa); return q; }
   function afterKabu() { var res = J().kabu || {}; standUp(); W.jrBusy = 1;
     talk([['mb2_game', res.purse > 60 ? 'You walk away up. Lucky hands.' : res.purse < 60 ? 'Down. The cup comes back to me. Don\u2019t sulk.' : 'Even. Boring. Safe.'], ['mb2_game', 'Ogata, walk him out. I\u2019ve got numbers with Kanzaki.'],
       ['', '<p class="dim">Hand three keeps playing behind Ryo\u2019s eyes. A one, a one. Then a seven that wasn\u2019t in the deal.</p>'], ['ryo', '{quiet}His sleeve.{/quiet}']], function () {
       qStep(Q.table, 2); go('learn'); lockIn(true);
-      var aoi = null; try { aoi = c2Npc('aoi', SEAT.door[0], SEAT.door[1], D_); } catch (e) {}
+      var aoi = null; try { aoi = aoiNpc(SEAT.door[0], SEAT.door[1], D_); } catch (e) {}
       talk([['aoi', 'You went quiet at the third hand.'], ['ryo', 'Jin had two ones. Then he had a nine.'], ['aoi', 'Show me. Slowly.']], function () {
         shadow(function () { try { if (aoi) aoi.el.remove(); } catch (e) {} J().learned = 1; sv(); var ok = false; try { ok = !!(root.FFF_OPN && FFF_OPN.grant('house', true)); } catch (e) {} evj('house:' + (ok ? 1 : 0));
           newMove(function () { qClose(Q.table); briefing(); }); }); }); }); }
@@ -147,8 +149,14 @@
     '#jrKabu .bt{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;justify-content:center}#jrKabu button{font:800 15px/1 system-ui;padding:12px 16px;border-radius:12px;border:0;background:#f2e2bc;color:#2a1a10;box-shadow:0 3px 0 #6a4a2a}#jrKabu button.hot{background:#ffb02a}',
     '#jrKabu .purse{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;font:800 13px/1 system-ui;background:rgba(0,0,0,.4);padding:7px 10px;border-radius:10px}#jrKabu .hn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:14px;font:800 13px/1 system-ui;background:rgba(0,0,0,.4);padding:7px 10px;border-radius:10px}',
     '#jrShadow{position:fixed;inset:0;z-index:4600;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(6,6,14,.9);color:#f4ead2;font:700 14px/1.35 system-ui,sans-serif}',
-    '#jrShadow .fig{width:120px;height:180px;border-radius:60px 60px 18px 18px;background:radial-gradient(circle at 50% 22%,#1a1a26 0 22%,transparent 23%),linear-gradient(#141420,#0a0a12);box-shadow:0 0 40px rgba(255,176,64,.25);position:relative;margin-bottom:10px}',
-    '#jrShadow .arm{position:absolute;left:84px;top:84px;width:70px;height:16px;border-radius:8px;background:#141420;transform-origin:0 50%;animation:jrArm 1.6s ease-in-out infinite alternate}@keyframes jrArm{0%{transform:rotate(30deg)}100%{transform:rotate(-12deg)}}',
+    '#jrShadow .fig{width:200px;height:214px;position:relative;margin-bottom:6px;overflow:hidden}',
+    '#jrShadow .jf{position:absolute;left:0;top:0;width:200px;height:214px;filter:brightness(.1) saturate(.4) contrast(1.2) drop-shadow(0 0 1.5px #ffb02a) drop-shadow(0 0 12px rgba(255,176,64,.35))}',
+    '#jrShadow .jf canvas{position:absolute;left:0;top:0;width:195px;height:218px}',
+    '#jrShadow .jarm{position:absolute;transform-origin:50% 8%;animation:jrIdle 2.2s ease-in-out infinite alternate}#jrShadow .jarm canvas{position:static!important;width:100%!important;height:100%!important}',
+    '#jrShadow .fig.drop .jarm{animation:none;transform:translate(-30px,30px) rotate(38deg);transition:transform .9s cubic-bezier(.4,0,.2,1)}',
+    '#jrShadow .fig.up .jarm{animation:none;transform:translate(10px,-14px) rotate(-20deg);transition:transform .55s cubic-bezier(.2,.8,.2,1)}@keyframes jrIdle{0%{transform:rotate(1deg)}100%{transform:rotate(-2deg)}}',
+    '#jrShadow .felt{position:absolute;left:0;right:0;top:172px;height:60px;background:linear-gradient(#0b2a1b,#040e08);border-top:2px solid #14502f;box-shadow:0 -6px 14px rgba(0,0,0,.6)}',
+    '#jrShadow .cuff7{position:absolute;left:150px;top:118px;width:28px;height:42px;font:900 24px/42px Georgia,serif;color:#1c1410;text-align:center;font-style:normal;border-radius:4px;background:linear-gradient(#fbf4e2,#e8dcc0);opacity:0;box-shadow:0 0 0 2px #ffb02a,0 0 16px #ffb02a;z-index:3}#jrShadow .fig.up .cuff7{opacity:1;transition:opacity .25s .35s}',
     '#jrShadow .cap{margin:10px 22px;text-align:center;min-height:40px;color:#ffe9b8}#jrShadow .row{display:flex;gap:10px}#jrShadow .tap{outline:3px dashed #ffb02a;outline-offset:3px;animation:jrPulse .7s ease-in-out infinite alternate}@keyframes jrPulse{100%{transform:translateY(-6px)}}',
     '#jrShadow .done{opacity:.35;outline:0;animation:none}',
     '#jrMove{position:fixed;inset:0;z-index:4700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(circle at 50% 42%,rgba(255,176,64,.55),rgba(4,4,10,.94) 62%);color:#f4ead2;text-align:center;font:700 14px/1.35 system-ui,sans-serif;opacity:0;transition:opacity .35s}#jrMove.on{opacity:1}',
@@ -189,13 +197,20 @@
     bets(); JR.kabuEl = o; }
   JR.kabu = kabu;
   /* the shadow replay (Option 1): the hand-3 cards replay slow with a shadow Jin, then a three-tap practice */
+  /* Jin's silhouette for the shadow replay: his own seated sheet (front frame), dark-tinted and rim-lit by CSS; his far arm is cut out of the sheet and moves on its own (hand drops under the felt, comes up with the seven) */
+  function jinSil(host) { var u = IMG.mb2_game_sit; if (!u) return; var im = new Image(); im.onload = function () { try {
+      var CW = 208, CH = 272, X0 = 40, Y0 = 70, SW = 130, SH = 145, AX = 122, AY = 124, AW = 36, AH = 56, K = 1.5;
+      var b = document.createElement('canvas'); b.width = SW; b.height = SH; var g = b.getContext('2d'); g.drawImage(im, X0, Y0, SW, SH, 0, 0, SW, SH); g.clearRect(AX - X0, AY - Y0, AW, AH);
+      var a = document.createElement('canvas'); a.width = AW; a.height = AH; a.getContext('2d').drawImage(im, AX, AY, AW, AH, 0, 0, AW, AH);
+      b.style.cssText = 'left:0;top:0;width:' + SW * K + 'px;height:' + SH * K + 'px'; host.appendChild(b);
+      var w = document.createElement('div'); w.className = 'jarm'; w.style.cssText = 'left:' + (AX - X0) * K + 'px;top:' + (AY - Y0) * K + 'px;width:' + AW * K + 'px;height:' + AH * K + 'px'; w.appendChild(a); host.appendChild(w); } catch (e) { evj('err:jinsil'); } }; im.src = u; }
   function shadow(done) { kcss(); W.dlg = true; var o = document.createElement('div'); o.id = 'jrShadow';
-    o.innerHTML = '<div class="fig"><i class="arm"></i></div><div class="row"></div><div class="cap"></div>'; document.body.appendChild(o); var row = o.querySelector('.row'), cap = o.querySelector('.cap');
+    o.innerHTML = '<div class="fig"><div class="jf"></div><div class="felt"></div><i class="cuff7">7</i></div><div class="row"></div><div class="cap"></div>'; document.body.appendChild(o); var row = o.querySelector('.row'), cap = o.querySelector('.cap'), fg = o.querySelector('.fig'); jinSil(o.querySelector('.jf'));
     var steps = [['A one.', 1], ['Another one. Two. Bad hand.', 1], ['His left hand drops under the felt\u2026', 0], ['\u2026and a seven comes up off his cuff. Nine.', 7]], i = 0;
-    function nx() { if (i >= steps.length) { practice(); return; } var s = steps[i++]; cap.textContent = s[0]; if (s[1]) row.appendChild(cardEl(s[1], false, s[1] === 7 ? 'slv glow' : '')); later(1300, nx); }
+    function nx() { if (i >= steps.length) { practice(); return; } var s = steps[i++]; cap.textContent = s[0]; if (i === 3) { fg.classList.remove('up'); fg.classList.add('drop'); } if (i === 4) { fg.classList.remove('drop'); fg.classList.add('up'); } if (s[1]) row.appendChild(cardEl(s[1], false, s[1] === 7 ? 'slv glow' : '')); later(1300, nx); }
     function practice() { cap.innerHTML = 'Aoi: <b>Your turn.</b> Tap the cards in his order: the one, the one, then the sleeve.'; row.innerHTML = ''; var vals = [1, 1, 7], n = 0;
       vals.forEach(function (v, k) { var c = cardEl(v); c.dataset.jrtap = k; if (k === 0) c.classList.add('tap'); c.onclick = function () { if (+c.dataset.jrtap !== n) return; try { sfx('tick'); } catch (e) {} c.classList.remove('tap'); c.classList.add('done'); n++;
-        var nxc = row.children[n]; if (nxc) nxc.classList.add('tap'); evj('shadow:tap:' + n); if (n === 3) { cap.innerHTML = 'Aoi: <b>That\u2019s a house rule.</b> The house always has one more card than you think.'; later(1500, function () { o.remove(); W.dlg = false; evj('shadow:done'); done(); }); } }; row.appendChild(c); }); }
+        var nxc = row.children[n]; if (nxc) nxc.classList.add('tap'); evj('shadow:tap:' + n); if (n === 3) { cap.innerHTML = 'Aoi: <b>That\u2019s a house rule.</b> The house always has one more card than you think.'; later(1500, function () { o.querySelectorAll('canvas').forEach(function (c) { c.width = c.height = 1; }); o.remove(); W.dlg = false; evj('shadow:done'); done(); }); } }; row.appendChild(c); }); }
     nx(); evj('shadow:start'); }
   JR.shadow = shadow;
   function newMove(done) { kcss(); var nm = 'House Rules'; try { nm = (root.FFF_OPN && FFF_OPN.name && FFF_OPN.name('house')) || nm; } catch (e) {}
@@ -356,7 +371,7 @@
     try { var B = W.c2n && W.c2n.boss; if (B && B.el) { B.el.remove(); W.c2n.boss = null; } } catch (e) {} evj('bath:clear:' + k + ':' + n);
     if (st() !== 'bath') return; popCrews(k);
     if (k === 'sentoU' && J().bq.hirata == null && crewDownId('sentoU', 'sto')) { try { c2Npc('gs_hirata', 1960, 860, D_); } catch (e) {} }
-    if (k === 'sento' && J().bq.lamp) { try { GOD = c2Npc(GODA, 430, 470, D_); GOD.el.classList.add('foe'); } catch (e) { GOD = null; } } }
+    if (k === 'sento' && J().bq.lamp) { try { GOD = c2Npc(GODA, 430, 470, D_); GOD.el.classList.add('foe'); try { if (IMG[GODA + '_idle'] && typeof celLoop === 'function') celLoop(GOD, GODA + '_idle', 0, { ms: 900 }); } catch (eG) {} /* the map sprite is a 99px frame that clips his coat: use the full idle sheet, front row, facing the player */ } catch (e) { GOD = null; } } }
   var DOORS = { nq_w_staff: ['sento', 'Staff side', 'sentoU', [440, 1290, 3]], nq_w_back_sentoU: ['sentoU', 'Bath side', 'sento', [1500, 500, 3]], nq_w_up: ['sentoU', 'Upstairs', 'sentoK', [440, 1290, 3]],
     nq_w_back_sentoK: ['sentoK', 'Downstairs', 'sentoU', [180, 540, 3]], nq_w_chute: ['sentoK', 'Laundry chute', 'sento', [430, 640, 0]] };
   function bathDoor(a) { var D = DOORS[a]; if (!D) return false; if (a === 'nq_w_up' && !J().bq.key) { talk([['aoi', 'Locked. Tome-baa in the kitchen keeps the stair key.']]); return true; }
