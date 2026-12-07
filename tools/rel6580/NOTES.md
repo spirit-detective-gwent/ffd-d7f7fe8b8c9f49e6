@@ -22,5 +22,17 @@ Base: nm-arc-int 5f04051 (e4b0582 ch2-xp + ledger). Box clock is UTC; times belo
 - Stills in release/shots/ (battle_*, bt_*, route_*, dialog_{flip,tetsu,genji}_portrait.png, ckback_overworld_suits_closeup.png).
 - Suites (release/test laneA/laneB, 4x, SITE=wt): see Results below.
 
+- bc89489: merge fix: casino Hold override (beats.js) now wraps flip-redraw's CFG.n13flip with a ctx.caHold getter (Rag and Bone 6x2, Guard 2+ in the Hold only).
+  Was the cause of ca_all 262/263 h:flip_red_rag. casino apply.py reproduces index.html; all 7 apply.py byte-identical. ca_hold_1x 87/87, flip_battle_1x 10/10, ns_t_a_1x 16/16.
+
+- 4x verdicts so far: jb_all / js_ne / gb_all exit 1 = Page.goto 30 s timeouts (box load), 0 CHECK FAIL before the timeout -> 1x reruns (test/rerun3_1x.sh, pid in rerun3.pid).
+  depot exit 0, errs 0, console 0. ca_all full rerun on bc89489 at 4x: test/laneC.sh (summary_C.txt).
+
+- pt4x_tk 25/26 + 1 finding = both known (Neon Game Center seal taken; Ch1 mb_art late-dialog flake); 'no page errors through the whole run'. door_1x 9/9.
+  route_1x 44/44. gs_hr 32/32, gs_ww 31/31.
+
+- ca_all_fix (4x, bc89489) 263/263. jb_all_1x 153/153. gs_bt 50/50. rounds/force/fin/bag3 0 errors. tk_staged P4 / tk_masa 15/20 / nt 37/47 = known.
+  land_ms_* 13/13 x4, land_gs_ud/wc/ww 28/28. land_ws 36/37 (exc:clean = Page.reload timeout), land_gs_hr 27/28 (orphan cone gsh_d2), land_gs_bt goto timeout -> 1x (test/rerun4_1x.sh).
+
 ## NEXT
 - lanes A/B to ALL DONE; 1x reruns of non-zero exits (rerun_1x.sh RERUN=...); compare unexpected vs e4b0582; record counts.
