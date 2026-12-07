@@ -8,7 +8,7 @@ SH = shots
 _src = open(__file__.rsplit('/', 1)[0] + '/test_savesolid.py').read()
 for _l in _src.split('\n'):
     if _l.startswith('PAST = ') or _l.startswith('FREE = '): exec(_l)
-SECT = os.environ.get('SECT', 'ABCDEFG')
+SECT = os.environ.get('SECT', 'ABCDEFGH')
 async def shot(pg, name):
     if SH:
         os.makedirs(SH, exist_ok=True); await pg.screenshot(path=os.path.join(SH, name)); print('shot', name, flush=True)
@@ -29,6 +29,10 @@ async def lose(pg):
         await pg.wait_for_timeout(400)
         r = await ev(pg, ST)
         if 'on' in r['res'].split() and (r['acts'] or i > 12): break
+    await pg.wait_for_timeout(300)
+    for i in range(4):  # the defeat moment has its own section (G); here tap through it to the menu
+        if not await ev(pg, "!!document.getElementById('dft')"): break
+        await ev(pg, "root.FFF_DFT && FFF_DFT.skip(); 1"); await pg.wait_for_timeout(250)
     await pg.wait_for_timeout(700); return await ev(pg, ST)
 async def reloaded(pg, ms=15000):
     for i in range(ms // 300):
@@ -135,5 +139,64 @@ async def main():
             g2 = await ev(pg, "(function(){ var t0=(JSON.parse(localStorage.getItem('fff_world'))||{}).svW||0; SV.force=0; save(); return [(JSON.parse(localStorage.getItem('fff_world'))||{}).svW||0, t0]; })()")
             ok('F4 once the fight is gone, the next save writes', g2[0] >= g2[1], g2)
             ok('F5 no page errors', not errs, errs); await b.close()
+        # ---------- G: the defeat moment (approved prototype) plays before the Game Over menu
+        if 'G' in SECT:
+            b, ctx, pg, errs = await boot(p); await past(pg)
+            await start(pg, BULLIES)
+            await ev(pg, "var b=FFF_UI.ST.b; b.s[0].hp=0; b.over=true; b.winner=1; FFF_UI.endMatch(); 1")
+            await pg.wait_for_timeout(1300); await shot(pg, 'defeat_regular_stamp.png')
+            d1 = await ev(pg, "(function(){ var d=document.getElementById('dft'); return d? [d.className, d.querySelector('#dStamp .k').textContent, document.getElementById('result').classList.contains('dft-on')] : null; })()")
+            ok('G1 a normal loss plays the defeat moment first (敗北 stamp over the battle, Game Over menu waiting underneath)', d1 and '\u6557\u5317' == d1[1] and d1[2] and 'reg' in d1[0], d1)
+            await pg.wait_for_timeout(3000); await shot(pg, 'defeat_regular_taunt.png')
+            d2 = await ev(pg, "(function(){ var d=document.getElementById('dft'), a=document.querySelector('#rArt u'); return d? [d.querySelector('#dImg').getAttribute('src')||'', d.querySelector('#dSay .t').textContent, a? a.textContent:'', d.querySelector('#dLoss b').textContent, d.querySelector('#dPlate b').textContent] : null; })()")
+            ok('G2 the winner\'s painted portrait, name and his existing taunt (the same line as the K.O. card)', d2 and len(d2[0]) > 20 and d2[1] and d2[1] in d2[2] and d2[3] == 'LOSS \u00d71', d2 and [d2[0][:40]] + d2[1:])
+            # true pause: the moment is frozen while the game is held
+            await ev(pg, "root.FFF_FREEZE && root.FFF_FREEZE(false); 1"); n0 = await ev(pg, "document.querySelectorAll('#dft #dSay .t span span.on').length+'/'+FFF_DFT.st.ph")
+            await pg.wait_for_timeout(2500); n1 = await ev(pg, "document.querySelectorAll('#dft #dSay .t span span.on').length+'/'+FFF_DFT.st.ph+'/'+!!document.getElementById('dft')")
+            await ev(pg, "root.FFF_THAW && root.FFF_THAW(false); 1")
+            ok('G3 the true pause holds it (nothing advances or closes while held)', n1.startswith(n0) and n1.endswith('true'), [n0, n1])
+            for i in range(30):
+                await pg.wait_for_timeout(300)
+                if not await ev(pg, "!!document.getElementById('dft')"): break
+            await pg.wait_for_timeout(500)
+            r = await ev(pg, ST)
+            ok('G4 then the Game Over menu (Retry focused); the defeat layer is gone, no timers left', r['acts'] and r['title'] == 'GAME OVER' and r['focus'] == 'retry' and await ev(pg, "!document.getElementById('dft') && FFF_DFT.st.t.length===0 && !document.getElementById('result').classList.contains('dft-on')"), r)
+            # repeat loss: short version, "LOSS x2", repeat line where the foe has one (Gouki's here, via the lead id)
+            await ev(pg, "document.querySelector('#goActs [data-g=retry]').click(); 1"); await pg.wait_for_timeout(2500)
+            await ev(pg, "FFF_UI.ST.story.koLead='gouki'; var b=FFF_UI.ST.b; b.s[0].hp=0; b.over=true; b.winner=1; FFF_UI.endMatch(); FFF_UI.ST.story.koLead='gouki'; 1")
+            t0 = await ev(pg, "performance.now()"); line = False
+            for i in range(40):
+                await pg.wait_for_timeout(150)
+                if await ev(pg, "!!(FFF_DFT.st.ph>=2)"): line = True; break
+            t1 = await ev(pg, "performance.now()"); await shot(pg, 'defeat_repeat.png')
+            d3 = await ev(pg, "(function(){ var d=document.getElementById('dft'); return d? [d.className, d.querySelector('#dLoss b').textContent, d.querySelector('#dLoss em').textContent, d.querySelector('#dSay .t').textContent] : null; })()")
+            ok('G5 a repeat loss is the short version (line done in ~2.5 s), LOSS ×2 · HE REMEMBERS, and the repeat line', line and t1 - t0 < 3200 and d3 and 'rep' in d3[0] and d3[1] == 'LOSS \u00d72' and d3[2] == 'HE REMEMBERS' and 'worth my time' in d3[3], [round(t1 - t0), d3])
+            for i in range(20):
+                await pg.wait_for_timeout(300)
+                if not await ev(pg, "!!document.getElementById('dft')"): break
+            # tap skips ahead: three taps reach the menu fast
+            await ev(pg, "document.querySelector('#goActs [data-g=retry]').click(); 1"); await pg.wait_for_timeout(2500)
+            await ev(pg, "FFF_GO.st.n={}; var b=FFF_UI.ST.b; b.s[0].hp=0; b.over=true; b.winner=1; FFF_UI.endMatch(); 1")
+            await pg.wait_for_timeout(250); t0 = await ev(pg, "performance.now()")
+            for i in range(3):
+                await pg.mouse.click(195, 420); await pg.wait_for_timeout(120)
+            for i in range(20):
+                await pg.wait_for_timeout(100)
+                if not await ev(pg, "!!document.getElementById('dft')"): break
+            t1 = await ev(pg, "performance.now()"); r = await ev(pg, ST)
+            ok('G6 tapping skips: stamp -> line -> Game Over menu in about a second', r['acts'] and t1 - t0 < 1800 and not await ev(pg, "!!document.getElementById('dft')"), [round(t1 - t0), r['acts']])
+            ok('G7 no page errors', not errs, errs); await b.close()
+            b, ctx, pg, errs = await boot(p); await past(pg)
+            await start(pg, "fight(['hall_mon','drum','paint'], false, {mini:'hall_mon', keepLead:1, _ru:1})")
+            await ev(pg, "var b=FFF_UI.ST.b; b.s[0].hp=0; b.over=true; b.winner=1; FFF_UI.endMatch(); 1")
+            await pg.wait_for_timeout(1300); await shot(pg, 'defeat_boss_stamp.png'); await pg.wait_for_timeout(3300); await shot(pg, 'defeat_boss_taunt.png')
+            d4 = await ev(pg, "(function(){ var d=document.getElementById('dft'); return d? [d.className, d.querySelector('#dLoss small').textContent, d.querySelector('#dPlate b').textContent, d.querySelector('#dSay .t').textContent] : null; })()")
+            ok('G8 a boss loss plays the boss version (BOSS FIGHT, his name and his own line)', d4 and 'boss' in d4[0] and d4[1] == 'BOSS FIGHT' and d4[2] == 'Saeki' and 'halls' in d4[3], d4)
+            await ev(pg, "window.__nk=SAVE.sc.nurse; SAVE.chapter=1; SAVE.sc.nurse=0; 1"); await b.close()
+            b, ctx, pg, errs2 = await boot(p); await past(pg)
+            await ev(pg, "SAVE.chapter=1; SAVE.sc.nurse=0; 1")
+            await start(pg, BULLIES); await ev(pg, "var b=FFF_UI.ST.b; b.s[0].hp=0; b.over=true; b.winner=1; FFF_UI.endMatch(); 1"); await pg.wait_for_timeout(1500)
+            ok('G9 a scripted loss (first nurse wake-up) gets no defeat moment', not await ev(pg, "!!document.getElementById('dft')") and not (await ev(pg, ST))['acts'])
+            ok('G10 no page errors', not errs and not errs2, [errs, errs2]); await b.close()
     print('\nRESULT %d/%d PASS' % (sum(1 for r in RES if r[0]), len(RES)) + ('' if all(r[0] for r in RES) else ' FAILS: ' + '; '.join(n for c, n in RES if not c)))
 asyncio.run(main())
