@@ -51,6 +51,25 @@ window.rotoKeys=function(who,n,A,K){F.use(who);var out=[];for(var i=0;i<n;i++){v
   F.figure(g,F.rotoCw(i/n,who),{A:A,cx:100,gy:270,k:K,pitch:0});out.push(c.toDataURL('image/png'));}return out;};
 window.td2Dbg2=function(sg){F.use("RYO");var r=0,prev=null,xs=[];for(var i=0;i<=28;i++){var P=F.rotoCw(sg*i/14,"RYO");F.grounded(P);var J=F.joints(P),st=P.stance,x={L:J.ankL[2],R:J.ankR[2]};if(prev)r-=x[st]-prev[st];prev=x;xs.push(Math.round(r)+st);}return xs.join(" ");};
 window.td2Dbg=function(){F.TD2.RYO.state(0,"THUG_S",{vx:400,gy:500},1.5);return [JSON.stringify(F.TD2.RYO._xs.map(function(v){return Math.round(v)}))];};
+/* traced takedown + cinematic layer (t1739u): medium close-up push-in 1.5x, story time eases to 0.35x into the KO, 330 ms hit-stop on the KO frame
+ * (flash + vignette; the game plays its existing hit SFX here). The KO frame is the branch point: lone = time back to 1x, the enemy stays down,
+ * the attacker recovers / stands while the camera eases out; group = the battle screen comes on straight from the freeze (stand-in intro flash + wipe). */
+window.td2Cine=function(att,vic,mode,K){var W=960,H=540,gy=480,T=F.TD2[att],out=[],f=0,fired=false,o={vx:W*(att==='AOI'?0.66:0.56),gy:gy},ko=T.ko,pt=(att==='AOI'?F.TD2.paintAoi:F.TD2.paint),guard=0;
+  while(f<T.N&&guard++<600){var ts=1;if(f>ko-12&&f<=ko)ts=1-0.65*ez2((f-(ko-12))/8);else if(f>ko&&f<ko+8)ts=0.35+0.65*ez2((f-ko)/8);
+    var zin=ez2((f-(ko-26))/16),zout=mode==='lone'?ez2((f-(ko+8))/18):0,z=1+0.5*zin*(1-zout),S=T.state(f,vic,o,K);
+    var fx=(S.list[0].o.cx+S.list[1].o.cx)/2,fy=gy-62*K,c=F.cellCanvas(W,H),g=c.getContext('2d'),u=zin*(1-zout);
+    g.save();g.translate(W/2,H/2);g.scale(z,z);g.translate(-(W/2+(fx-W/2)*u),-(H/2+(fy-H/2)*u));setBg(g,W,H,gy);ticks(g,W,gy,0);
+    if(mode==='group'){[[o.vx+190,'THUG_T'],[o.vx+290,'THUG_S']].forEach(function(q){F.use(q[1]);var P=F.base();P.leg.L={t:-0.04,k:0.08,s:0.07};P.leg.R={t:0.08,k:0.12,s:0.08};P.arm.L={a:0.1,b:0.9,s:0.25,s2:-0.3};P.arm.R={a:0.1,b:0.85,s:0.25,s2:-0.3};
+      F.figure(g,P,{A:f>ko-14?-Math.PI/2:Math.PI/2,cx:q[0],gy:gy,k:K*0.98,pitch:0});});}
+    pt(g,S,K);g.restore();
+    if(f>=ko&&!fired){fired=true;var base=c;for(var h=0;h<10;h++){var c2=F.cellCanvas(W,H),g2=c2.getContext('2d');g2.drawImage(base,0,0);
+        if(h<2){g2.fillStyle='rgba(255,255,255,'+(h?0.25:0.5)+')';g2.fillRect(0,0,W,H);}
+        var vg=g2.createRadialGradient(W/2,H/2,H*0.3,W/2,H/2,H*0.85);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,0.45)');g2.fillStyle=vg;g2.fillRect(0,0,W,H);out.push(c2.toDataURL('image/png'));}
+      if(mode==='group'){for(var h2=0;h2<14;h2++){var c3=F.cellCanvas(W,H),g3=c3.getContext('2d');g3.drawImage(base,0,0);var uu=h2/13;g3.fillStyle='rgba(255,255,255,'+Math.max(0,0.8-uu*1.6)+')';g3.fillRect(0,0,W,H);
+          g3.fillStyle='#0d0d14';g3.fillRect(0,0,W*Math.max(0,(uu-0.35)/0.65),H);out.push(c3.toDataURL('image/png'));}return out;}
+      f=ko+0.001;continue;}
+    out.push(c.toDataURL('image/png'));f+=ts;}
+  for(var e=0;e<12;e++)out.push(out[out.length-1]);return out;};
 window.td2Clip=function(att,vic,K,W,H){W=W||640;H=H||540;var T=F.TD2[att],out=[];for(var f=0;f<T.N;f++){var c=F.cellCanvas(W,H),g=c.getContext('2d'),gy=H-50;setBg(g,W,H,gy);ticks(g,W,gy,0);
   (att==='AOI'?F.TD2.paintAoi:F.TD2.paint)(g,T.state(f,vic,{vx:W*(att==='AOI'?0.7:0.62),gy:gy},K),K);out.push(c.toDataURL('image/png'));}return out;};
 window.strideStats=function(ext,amp){F.ROTO.ext=ext;F.ROTO.amp=amp;F.use('RYO');var best=0,fr=0,bk=0;for(var i=0;i<28;i++){var P=F.rotoCw(i/28,'RYO');F.grounded(P);var J=F.joints(P),leg=F.S.thigh+F.S.shin,a=J.ankL[2]-J.pel[2],b=J.ankR[2]-J.pel[2],sp=Math.abs(a-b)/leg;if(sp>best){best=sp;fr=Math.max(a,b)/leg;bk=Math.min(a,b)/leg;}}return [ext,amp,best.toFixed(2),fr.toFixed(2),bk.toFixed(2)].join(' ');};
