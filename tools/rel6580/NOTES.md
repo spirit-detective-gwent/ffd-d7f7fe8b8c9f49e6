@@ -34,5 +34,9 @@ Base: nm-arc-int 5f04051 (e4b0582 ch2-xp + ledger). Box clock is UTC; times belo
 - ca_all_fix (4x, bc89489) 263/263. jb_all_1x 153/153. gs_bt 50/50. rounds/force/fin/bag3 0 errors. tk_staged P4 / tk_masa 15/20 / nt 37/47 = known.
   land_ms_* 13/13 x4, land_gs_ud/wc/ww 28/28. land_ws 36/37 (exc:clean = Page.reload timeout), land_gs_hr 27/28 (orphan cone gsh_d2), land_gs_bt goto timeout -> 1x (test/rerun4_1x.sh).
 
-## NEXT
-- lanes A/B to ALL DONE; 1x reruns of non-zero exits (rerun_1x.sh RERUN=...); compare unexpected vs e4b0582; record counts.
+- FINAL (tree bc89489 + NOTES; code identical to bc89489): gb_all_1x 118/118, js_ne_1x 38/38, land_ws_1x 37/37, land_gs_hr_1x 28/28, land_gs_bt_1x 29/29.
+  ni_indoor 47/47, ni_tk 34/34, ni_place 58/58, doors_B/H 0 errors, no_old_art 0, punk/suit/flip battles 16/16, 17/17, 10/10.
+  Other 4x lane B suites all passed (ws_*, ms_*, ns_t_*, gs_*, land_ms_*); ws_walk_1x 3/3 earlier.
+  Known-stale only: tk_staged (P4 by design), tk_masa 15/20, nt 37/47, pt4x_tk 25/26 (Neon Game Center seal + Ch1 mb_art flake), no_old_art_gangs mb2_depotM_* only.
+- Final 4x Nails'-route play-through on the final tree (test/route_final.sh): 44/44, noerr:route [] (0 console errors).
+- VERDICT: GO (no regressions; the one real merge issue, caHold/n13flip, fixed in bc89489). NOT published.
