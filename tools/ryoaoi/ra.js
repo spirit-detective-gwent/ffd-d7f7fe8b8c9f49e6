@@ -301,14 +301,15 @@
     parts.sort(function (a, b) { return a.z - b.z; }).forEach(function (p) { p.fn(); });
     return J;
   }
+  var RA_FU = 0; /* per-pose fringe lift (P.fringeUp), e.g. the chair sit's three-quarter head (Erik t1713u) */
   function shag(g, R, HW, fz, sx, fwd, k) { /* Jin: shaggy black hair, a heavy fringe falling over the eyes, side locks to the jaw, lime tips */
     var H = tri(COL.hair), back = -fwd, sp = [];
     function spike(x0, y0, x1, y1, w) { sp.push([x0, y0, x1, y1, w]); }
     if (fz > -0.25) {
-      for (var i = 0; i < 6; i++) { var t = (i - 2.5) / 2.5, bx = t * HW * 0.85 + fwd * R * 0.35; spike(bx, -R * 0.75, bx + (fwd * 0.4 + t * 0.15) * R * 0.5 + (i % 2 ? 1 : -1) * R * 0.06, -R * ((i === 4 ? 0.14 : 0.3 + 0.1 * (i % 3)) + (V.fringeUp || 0)), R * 0.3); }
+      for (var i = 0; i < 6; i++) { var t = (i - 2.5) / 2.5, bx = t * HW * 0.85 + fwd * R * 0.35; spike(bx, -R * 0.75, bx + (fwd * 0.4 + t * 0.15) * R * 0.5 + (i % 2 ? 1 : -1) * R * 0.06, -R * ((i === 4 ? 0.14 : 0.3 + 0.1 * (i % 3)) + ((V.fringeUp || 0) + RA_FU)), R * 0.3); }
       if (fz > 0.35 || fwd < 0.3) spike(-HW * 0.92, -R * 0.5, -HW * 1.02 - R * 0.05, R * 0.55, R * 0.32);
       if (fz > 0.35 || fwd > -0.3) spike(HW * 0.92, -R * 0.5, HW * 1.02 + R * 0.05, R * 0.55, R * 0.32);
-      if (Math.abs(sx) > 0.3) { spike(back * HW * 0.7, -R * 0.4, back * HW * 1.35, R * 0.35, R * 0.45); spike(back * HW * 0.6, R * 0.0, back * HW * 1.1, R * 0.85, R * 0.4); }
+      if (Math.abs(sx) > 0.3) { var bs = Math.sign(back); /* the back locks sit at the far edge of the head at every turn (scaling by back slid them over the face at three-quarter angles) */ spike(bs * HW * 0.7, -R * 0.4, bs * HW * 1.35, R * 0.35, R * 0.45); spike(bs * HW * 0.6, R * 0.0, bs * HW * 1.1, R * 0.85, R * 0.4); }
     } else { for (var j = 0; j < 6; j++) { var u = (j - 2.5) / 2.5; spike(u * HW * 0.8, R * 0.1, u * HW * 0.95 + (j % 2 ? 1 : -1) * R * 0.08, R * 0.95, R * 0.34); } }
     for (var c = 0; c < 7; c++) { var v = (c - 3) / 3; spike(v * HW * 0.75 - fwd * R * 0.2, -R * 0.85, v * HW * 1.05 - fwd * R * 0.5 + back * R * 0.1, -R * 1.42 + Math.abs(v) * R * 0.35, R * 0.34); }
     function tpath(s2, sc) { var dx = s2[2] - s2[0], dy = s2[3] - s2[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L * s2[4], ny = dx / L * s2[4];
@@ -317,10 +318,10 @@
     var top = fz > -0.25 ? -R * 2.0 : R * 0.4;
     g.beginPath(); g.ellipse(-fwd * R * 0.05, -R * 0.42, HW * 1.04, R * 0.82, 0, PI, 0); g.lineTo(HW * 1.04, top * 0.2); g.lineTo(-HW * 1.04, top * 0.2); g.closePath(); g.lineWidth = 3.4; g.strokeStyle = INK; g.stroke();
     sp.forEach(function (s2) { tpath(s2, 0); g.lineWidth = 3; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke(); });
-    var bm = V.nf && Math.abs(sx) > 0.3 && fz > -0.25; if (bm) { g.beginPath(); g.ellipse(back * HW * 0.6, -R * 0.14, HW * 0.52, R * 0.9, 0, 0, 7); g.lineWidth = 3.4; g.strokeStyle = INK; g.stroke(); }
+    var bm = V.nf && Math.abs(sx) > 0.3 && fz > -0.25, bmx = Math.sign(back) * HW * (0.6 + 0.55 * (1 - Math.abs(sx))); /* back mass pushed behind the far cheek at three-quarter turns so it never covers the eyes */ if (bm) { g.beginPath(); g.ellipse(bmx, -R * 0.14, HW * 0.52, R * 0.9, 0, 0, 7); g.lineWidth = 3.4; g.strokeStyle = INK; g.stroke(); }
     g.beginPath(); g.ellipse(-fwd * R * 0.05, -R * 0.42, HW * 1.04, R * 0.82, 0, PI, 0); g.lineTo(HW * 1.04, top * 0.2); g.lineTo(-HW * 1.04, top * 0.2); g.closePath(); g.fillStyle = H.b; g.fill();
     if (fz <= -0.25) { g.beginPath(); g.ellipse(0, 0, HW * 1.0, R * 1.02, 0, 0, 7); g.fill(); }
-    if (bm) { g.beginPath(); g.ellipse(back * HW * 0.6, -R * 0.14, HW * 0.52, R * 0.9, 0, 0, 7); g.fillStyle = H.b; g.fill(); }
+    if (bm) { g.beginPath(); g.ellipse(bmx, -R * 0.14, HW * 0.52, R * 0.9, 0, 0, 7); g.fillStyle = H.b; g.fill(); }
     sp.forEach(function (s2) { tpath(s2, 0); g.fillStyle = H.b; g.fill(); });
     sp.forEach(function (s2) { var dx = s2[2] - s2[0], dy = s2[3] - s2[1]; g.save(); tpath(s2, 0); g.clip(); g.beginPath(); g.arc(s2[2], s2[3], Math.hypot(dx, dy) * 0.32, 0, 7); g.fillStyle = COL.tip; g.fill(); g.restore(); });
     g.lineWidth = 1; g.strokeStyle = COL.hairD; for (var hl = -2; hl <= 2; hl++) { g.beginPath(); g.moveTo(hl * R * 0.3 + fwd * R * 0.2, -R * 1.05); g.quadraticCurveTo(hl * R * 0.34 + fwd * R * 0.3, -R * 0.6, hl * R * 0.4 + fwd * R * 0.4, -R * 0.3); g.stroke(); }
@@ -424,7 +425,7 @@
         /* the brow: thick, high at the temple, driven down onto the eye at the nose side, with a short knot at the inner end */
         g.beginPath(); g.moveTo(cx - e * w * 1.1, cy - 6.0 * k); g.quadraticCurveTo(cx + e * w * 0.2, cy - 5.0 * k, cx + e * w * 1.25, cy - 1.6 * k); g.lineWidth = 2.5 * k; g.strokeStyle = COL.brow; g.stroke();
         g.beginPath(); g.moveTo(cx + e * w * 0.95, cy - 3.2 * k); g.lineTo(cx + e * w * 1.5, cy - 4.4 * k); g.lineWidth = 1.2 * k; g.stroke(); g.lineCap = 'butt'; }
-      function eyeRA(g, cx, cy, e, sq, sx, k) { if (V.scowl && Math.abs(sx) > 0.55) return scowlEye(g, cx, cy, e, sq, k); var fem = !!V.fem, w = (fem ? 4.3 : 4.2) * k * sq, h = (fem ? 2.95 : 2.0) * k, inn = cx - e * w, out = cx + e * w;
+      function eyeRA(g, cx, cy, e, sq, sx, k) { if (V.scowl && Math.abs(sx) > 0.55 && !RA_OE) return scowlEye(g, cx, cy, e, sq, k); var fem = !!V.fem, w = (fem ? 4.3 : 4.2) * k * sq, h = (fem ? 2.95 : 2.0) * k, inn = cx - e * w, out = cx + e * w;
     function shape() { g.beginPath(); if (fem) { g.moveTo(inn, cy + 0.4 * k); g.bezierCurveTo(cx - e * w * 0.45, cy - h * 1.3, cx + e * w * 0.55, cy - h * 1.3, out + e * 0.3 * k, cy - h * 0.3); g.quadraticCurveTo(cx + e * w * 0.25, cy + h * 1.1, inn, cy + 0.4 * k); }
       else { g.moveTo(inn, cy + 0.5 * k); g.bezierCurveTo(cx - e * w * 0.35, cy - h * 0.85, cx + e * w * 0.5, cy - h * 1.3, out, cy - h * 0.45); g.quadraticCurveTo(cx + e * w * 0.15, cy + h * 1.05, inn, cy + 0.5 * k); } }
     function upper() { g.beginPath(); if (fem) { g.moveTo(inn, cy + 0.4 * k); g.bezierCurveTo(cx - e * w * 0.45, cy - h * 1.3, cx + e * w * 0.55, cy - h * 1.3, out + e * 0.3 * k, cy - h * 0.3); }
@@ -445,7 +446,8 @@
     g.beginPath(); if (fem) { g.moveTo(cx - e * w * 0.85, cy - 4.0 * k); g.quadraticCurveTo(cx + e * w * 0.15, cy - 5.3 * k, cx + e * w * 1.15, cy - 4.5 * k); g.lineWidth = 1.05 * k; }
     else { var up = e > 0 ? 0.7 * k : 0; g.moveTo(cx - e * w * 0.95, cy - 2.6 * k); g.quadraticCurveTo(cx + e * w * 0.2, cy - 4.4 * k - up, cx + e * w * 1.2, cy - 4.2 * k - up); g.lineWidth = 2.1 * k; }
     g.strokeStyle = COL.brow; g.stroke(); }
-  function faceRA(g, R, fz, sx, k, P, T) { var fem = !!V.fem, HWf = R * ((fem ? 0.82 : 0.87) + 0.08 * Math.abs(sx)), cw = (fem ? 0.2 : 0.3) * R, chX = sx * R * 0.34, chY = R * (fem ? 1.0 : 1.03);
+  var RA_OE = 0; /* per-pose open near eye at three-quarter turns (P.openEye: the chair sit, Erik t1713u) instead of the profile scowl slit */
+  function faceRA(g, R, fz, sx, k, P, T) { RA_OE = (P && P.openEye) || 0; var fem = !!V.fem, HWf = R * ((fem ? 0.82 : 0.87) + 0.08 * Math.abs(sx)), cw = (fem ? 0.2 : 0.3) * R, chX = sx * R * 0.34, chY = R * (fem ? 1.0 : 1.03);
     var jR = HWf * (sx < 0 ? 1 - 0.55 * Math.abs(sx) : 1), jL = HWf * (sx > 0 ? 1 - 0.55 * Math.abs(sx) : 1), jy = R * (fem ? 0.6 : 0.62);
     function fpath() { g.beginPath(); g.moveTo(-HWf, -0.05 * R); g.ellipse(0, -0.05 * R, HWf, R * 0.98, 0, PI, 0); g.quadraticCurveTo(jR * (sx > 0 ? 1 - 0.12 * sx : 1), jy, chX + cw * (1 - 0.4 * Math.abs(sx)) + Math.max(0, sx) * R * 0.08, R * 0.86);
       g.quadraticCurveTo(chX, chY + 0.06 * R, chX - cw * (1 - 0.4 * Math.abs(sx)) + Math.min(0, sx) * R * 0.08, R * 0.86); g.quadraticCurveTo(-jL * (sx < 0 ? 1 + 0.12 * sx : 1), jy, -HWf, -0.05 * R); g.closePath(); }
@@ -468,13 +470,14 @@
         else { g.beginPath(); g.moveTo(mx - 2.6 * k * ms, my + 0.4 * k); g.quadraticCurveTo(mx, my + 1.0 * k, mx + 2.4 * k * ms, my - 0.5 * k); g.lineWidth = 1.3 * k; g.strokeStyle = COL.mouth; g.stroke();
       g.beginPath(); g.moveTo(mx + 2.4 * k * ms, my - 0.5 * k); g.lineTo(mx + 3.0 * k * ms, my - 1.2 * k); g.lineWidth = 1.0 * k; g.stroke(); }
   }
-  function earRA(g, R, fz, sx, k, T) { if (V.fem || Math.abs(sx) <= 0.3 || fz <= -0.6) return; var ex = -Math.sign(sx) * R * 0.14; g.beginPath(); g.ellipse(ex, R * 0.12, 2.4 * k, 3.6 * k, 0, 0, 7); fillInk(g, T.b, 1.4);
+  function earRA(g, R, fz, sx, k, T) { if (V.fem || Math.abs(sx) <= 0.75 || fz <= -0.6) return; /* Erik t1712u: at three-quarter turns the ear ring landed on the cheek under the eye; it only shows near profile now */ var ex = -Math.sign(sx) * R * 0.14; g.beginPath(); g.ellipse(ex, R * 0.12, 2.4 * k, 3.6 * k, 0, 0, 7); fillInk(g, T.b, 1.4);
     g.beginPath(); g.arc(ex, R * 0.12, 1.3 * k, -1.2, 1.6); g.lineWidth = 0.8; g.strokeStyle = 'rgba(120,60,40,.8)'; g.stroke(); }
   function head(g, hd, nk, A, k, tilt, P) {
     var fz = Math.cos(A), sx = Math.sin(A), R = S.headR * k, x = hd[0], y = hd[1];
     var T = tri(COL.skin), H = tri(COL.hair), HW = R * (0.88 + 0.1 * Math.abs(sx));
     capsule(g, [nk[0], nk[1] + 2 * k], [x, y + R * 0.6], 5 * k, 5 * k); fillInk(g, T.s, 1.6);
     g.save(); g.translate(x, y); g.rotate(tilt || 0);
+    if (V.fem && Math.abs(sx) > 0.3) { var hsA = Math.min(1, (Math.abs(sx) - 0.3) / 0.5); /* Aoi side views (Erik t1706u): the profile head read too big and too far forward for her narrow side-on body; scale it to the front-view proportion and sit it back over the neck */ g.translate(-sx * R * 0.12 * hsA, R * 0.05 * hsA); g.scale(1 - 0.11 * hsA, 1 - 0.11 * hsA); }
     if (V.hair === 'pony' && fz > -0.25) ponyTail(g, R, HW, fz, sx, k, P);
     if (fz < 0.2 && V.hair === 'pomp') { g.beginPath(); g.ellipse(-sx * 2 * k, -2 * k, R * 1.02, R * 1.05, 0, 0, 7); fillInk(g, H.s, 1.8); }
     if (V.nf) { faceRA(g, R, fz, sx, k, P, T); } else {
@@ -528,7 +531,7 @@
     } else if (V.hair === 'pomp') { g.beginPath(); g.ellipse(0, -1 * k, R * 0.9, R * 0.95, 0, 0, 7); fillInk(g, H.b, 1.8); }
     }
     var fwd = sx, back = -fwd;
-    if (V.hair === 'shag') { shag(g, R, HW, fz, sx, fwd, k); if (V.nf) earRA(g, R, fz, sx, k, T); }
+    if (V.hair === 'shag') { RA_FU = (P && P.fringeUp) || 0; shag(g, R, HW, fz, sx, fwd, k); if (V.nf) earRA(g, R, fz, sx, k, T); }
     else if (V.hair === 'pony') pony(g, R, HW, fz, sx, fwd, k, P);
     else if (V.hair === 'perm' || V.hair === 'curly') { /* punch perm: a tight cap of curls over the skull, cut square at the brow and above the ears; 'curly': Tetsu's looser, fuller curls */
       var CU = V.hair === 'curly', cs = [], n = CU ? 17 : 15, lo = fz > -0.25 ? (CU ? 0.3 : -0.08) : 0.55, AS = CU ? 0.9 : 0.95;
@@ -615,6 +618,17 @@
     P.arm.L = { a: -0.6 * u, b: 0.9 * u, s: 0.5 * u + 0.1 }; P.arm.R = { a: 0.8 * u, b: 1.2 * u, s: 0.3 }; P.pz = -6 * u;
     P.coat = { dz: 9 * u, dx: 0, fl: 5 * u, ph: i }; return P; }
   function kneelPose(i) { var P = base(), b = [0, 1, 2, 1][i];
+    if (WHO === 'AOI') { /* Aoi's kneel (Erik t1712u): upright and composed, one knee down, small natural knee bend (no hunch, no bulked knee), hands light */
+      P.leg.R = { t: 1.32, k: 1.38, s: 0.08 }; P.leg.L = { t: -0.04, k: 1.5, s: 0.08, f: -0.3 };
+      P.lean = 0.05 + b * 0.01; P.nod = 0.04; P.mouth = 'pain'; P.breath = b * 0.4;
+      P.arm.R = { a: 0.3, b: 0.55, s: 0.1 }; P.arm.L = { a: 0.04, b: 0.22, s: 0.14 };
+      P.coat = { dz: 2, dx: 0, fl: 2, ph: 1, hy: 0 }; P.pz = -1; return P; }
+    if (WHO === 'RYO') { /* Ryo's kneel (Erik t1706u): a real one-knee kneel at his v7 run proportions: front foot planted with the shin upright and the thigh level,
+       * back knee on the ground with the shin flat behind and the toes tucked, torso near upright with a small forward lean, forearm resting on the front knee */
+      P.leg.R = { t: 1.45, k: 1.45, s: 0.14 }; P.leg.L = { t: -0.12, k: 1.62, s: 0.12, f: -0.35 };
+      P.lean = 0.16 + b * 0.015; P.nod = 0.14; P.mouth = 'pain'; P.breath = b * 0.5;
+      P.arm.R = { a: 0.55, b: 0.95, s: 0.12 }; P.arm.L = { a: 0.08, b: 0.28, s: 0.18 };
+      P.coat = { dz: 3, dx: 0, fl: 3, ph: 1, hy: 0 }; P.pz = -2; return P; }
     P.leg.R = { t: 1.25, k: 1.55, s: 0.12 }; P.leg.L = { t: -0.25, k: 1.75, s: 0.1, f: -1.2 };
     P.lean = 0.42 + b * 0.02; P.nod = 0.3; P.mouth = 'pain'; P.breath = b * 0.5;
     P.arm.R = { a: 0.65, b: 0.55, s: 0.15 }; P.arm.L = { a: 0.15, b: 0.25, s: 0.25 };
@@ -760,7 +774,7 @@
     if (WHO === 'RYO') { /* street brawler's guard, Yusuke-style: wide base, lead fist up and out, rear fist cocked by the jaw, chin down, cocky lean */
       P.leg.L = { t: 0.44, k: 0.4, s: 0.3 }; P.leg.R = { t: -0.38, k: 0.3, s: 0.3 };
       P.arm.L = { a: 0.95, b: 0.9, s: 0.2, s2: -0.2 }; P.arm.R = { a: 0.5, b: 2.0, s: 0.26, s2: -0.45 };
-      P.lean = 0.13; P.nod = 0.06; P.turn = -0.32; P.breath = b * 0.6; P.coat = { dz: -4, dx: 0, fl: 3, ph: 0.5 }; return P; }
+      P.lean = 0.13; P.nod = 0.06; P.turn = 0; /* no head turn: the rig does not mirror turn by facing, so -0.32 showed the back of the hair over his face when facing left */ P.breath = b * 0.6; P.coat = { dz: -4, dx: 0, fl: 3, ph: 0.5 }; return P; }
     /* AOI: two-handed chudan stance, katana drawn and pointed at the foe's throat, long low stance, ponytail settled */
     P.leg.L = { t: 0.5, k: 0.42, s: 0.16 }; P.leg.R = { t: -0.42, k: 0.26, s: 0.2 };
     P.arm.R = { a: 0.95, b: 0.55, s: 0.0, s2: -0.3 }; P.arm.L = { a: 0.9, b: 0.75, s: 0.32, s2: -0.85 };
@@ -821,6 +835,15 @@
       ch.forEach(function (s, i) { if (E.o) { g.lineWidth = 2.2 * k; g.strokeStyle = E.o; g.strokeText(s, 0, y0 + i * step); } g.fillStyle = c; g.fillText(s, 0, y0 + i * step); }); }
     g.restore(); }
   root.RAEMB = RAEMB;
-  root.RA = { ryoRun: ryoRun, aoiRun: aoiRun, ryoWalk: ryoWalk, aoiWalk: aoiWalk, raIdle: raIdle, raReady: raReady, use: use, VARS: VARS, paint: paint, figure: figure, joints: joints, walkPose: walkPose, idlePose: idlePose, hurtPose: hurtPose, kneelPose: kneelPose, readyPose: readyPose,
+  /* Alley Cat sneak (Erik t1709u): a Snake-style crouch walk. Low, bent at the knees, torso leaning in with the head up, short careful heel-to-toe
+   * steps (front foot rolls heel -> toe as it plants), hands up and ready (Aoi: left hand on the scabbard by the hilt). 8 frames, same stride layout as the walk. */
+  function snkPose(i, n) { var p = i / n * PI * 2, P = base(), s = Math.sin(p), c = Math.cos(p), fem = WHO === 'AOI';
+    function lg(ph) { var sn = Math.sin(ph), cs = Math.cos(ph); return { t: 0.3 + 0.5 * sn, k: 0.95 + 0.45 * Math.pow(Math.max(0, cs), 1.4), s: fem ? 0.06 : 0.14, f: 0.28 * Math.max(0, sn) - 0.12 * Math.max(0, -sn) }; }
+    P.leg.L = lg(p); P.leg.R = lg(p + PI);
+    if (fem) { P.arm.L = { a: 0.3, b: 1.05, s: 0.12, s2: -0.4 }; P.arm.R = { a: 0.62 + 0.06 * s, b: 1.35, s: 0.16, s2: -0.3 }; P.pony = 0.25 * Math.sin(2 * p) - 0.15; }
+    else { P.arm.L = { a: 0.62 - 0.07 * s, b: 1.5, s: 0.18, s2: -0.3 }; P.arm.R = { a: 0.5 + 0.07 * s, b: 1.62, s: 0.2, s2: -0.35 }; }
+    P.lean = fem ? 0.36 : 0.42; P.nod = fem ? -0.26 : -0.3; P.turn = 0; P.breath = 0;
+    P.coat = { dz: -3, dx: 2 * s, fl: 2 + Math.abs(c), ph: p, hy: 0 }; P.px = 0.6 * s; return P; }
+  root.RA = { snkPose: snkPose, ryoRun: ryoRun, aoiRun: aoiRun, ryoWalk: ryoWalk, aoiWalk: aoiWalk, raIdle: raIdle, raReady: raReady, use: use, VARS: VARS, paint: paint, figure: figure, joints: joints, walkPose: walkPose, idlePose: idlePose, hurtPose: hurtPose, kneelPose: kneelPose, readyPose: readyPose,
     bladePose: bladePose, bossIdle: bossIdle, bossReady: bossReady, bossStrike: bossStrike, swagPose: swagPose, snapPose: snapPose, slouchPose: slouchPose, smokePose: smokePose, shovePose: shovePose, leanPose: leanPose, sprayPose: sprayPose, FACE: FACE, cellCanvas: cellCanvas, COL: COL, S: S, base: base, pocket: pocket, grounded: grounded };
 })(this);

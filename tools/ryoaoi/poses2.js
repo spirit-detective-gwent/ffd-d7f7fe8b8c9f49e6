@@ -96,6 +96,27 @@
       if (f === 2) { stance(P); P.lean = -0.08; P.nod = -0.12; kat(P, [0, 74, 2], [0, 0.55, -0.85]); P.py = 2; }
       if (f >= 3) { lunge(P, 1); P.lean = f === 3 ? 0.32 : 0.28; P.nod = 0.08; kat(P, [0, f === 3 ? 34 : 30, 30], [0, f === 3 ? -0.1 : -0.35, 1]); }
     } return { P: P, props: L }; }
+  /* Alley Cat takedown sheet for Ryo (Erik t1708u / t1709u): replaces the runtime cut-and-stretch of ryo_amb (opnRyoSheet). Same layout (5 x 2 cells of 384 x 320):
+   * row 0 = the map takedown: 0 set (low guard, rear fist cocked = the anticipation), 1 the grab (lead hand out on his shoulder, pulls him round), 2 long lead
+   * straight, 3 the big stomach straight (rear hand drives through, lead hand pulled back to the chest; the fist sits on OPN.FIST), 4 the held follow-through;
+   * row 1 = the Kamikaze finish straights: 0 guard, 1 lead straight, 2 rear cross, 3 long lead straight, 4 guard leaning in. */
+  function opn(row, f, aR) { var P = F.base(), L = [];
+    var guard = function () { stance(P); P.leg.L = { t: 0.42, k: 0.5, s: 0.2 }; P.leg.R = { t: -0.34, k: 0.36, s: 0.2 }; P.lean = 0.2; P.nod = -0.12;
+      P.arm.L = { a: 1.0, b: 1.35, s: 0.2, s2: -0.2 }; P.arm.R = { a: 0.35, b: 2.05, s: 0.24, s2: -0.4 }; };
+    if (row === 0) {
+      if (f === 0) { guard(); P.py = 3; P.leg.L.k = 0.62; P.leg.R.k = 0.5; }
+      if (f === 1) { guard(); P.lean = 0.26; P.arm.L = { a: 1.52, b: 0.28, s: 0.12 }; P.arm.R = { a: 0.2, b: 1.95, s: 0.24, s2: -0.4 }; P.leg.L = { t: 0.55, k: 0.55, s: 0.18 }; }
+      if (f === 2) { lunge(P, 0.8); P.lean = 0.26; P.nod = -0.12; P.arm.L = { a: 1.48, b: 0.05, s: 0.1 }; P.arm.R = { a: 0.35, b: 2.0, s: 0.24, s2: -0.4 }; }
+      if (f >= 3) { lunge(P, f === 3 ? 1 : 0.94); P.lean = f === 3 ? 0.34 : 0.3; P.nod = -0.06; P.mouth = 'shout';
+        P.arm.R = { a: aR || 1.35, b: f === 3 ? 0.04 : 0.16, s: 0.06 }; P.arm.L = { a: 0.45, b: 2.1, s: 0.24, s2: -0.4 }; P.turn = 0.12; }
+    } else {
+      guard();
+      if (f === 1) { P.lean = 0.24; P.arm.L = { a: 1.5, b: 0.05, s: 0.1 }; }
+      if (f === 2) { P.lean = 0.28; P.turn = 0.14; P.arm.R = { a: 1.45, b: 0.05, s: 0.08 }; P.arm.L = { a: 0.5, b: 2.0, s: 0.24, s2: -0.4 }; }
+      if (f === 3) { lunge(P, 0.85); P.lean = 0.3; P.arm.L = { a: 1.5, b: 0.0, s: 0.1 }; }
+      if (f === 4) { P.lean = 0.32; P.py = 2; }
+    }
+    return { P: P, props: L }; }
   function amb(who, row, f) { return who === 'aoi' ? aoiAmb(row, f) : ryoAmb(row, f); }
   function ambv(who, row, f) { var P = F.base(), L = [], up = row >= 2, back = row % 2 === 1; /* down rows face front, up rows face away */
     if (f === 0) { stance(P); P.arm.L = { a: 0.5, b: 1.6, s: 0.2, s2: -0.2 }; P.arm.R = { a: 0.5, b: 1.6, s: 0.2, s2: -0.2 }; P.leg.L.t = 0.35; P.leg.R.t = -0.3; return { P: P, props: L }; }
@@ -118,10 +139,10 @@
     /* on a bench / chair, facing front: thighs forward, shins down, one elbow out on the rest, the other hand on the belly */
     var h = kind === 'midsit' ? 1.42 : 1.5; P.leg.L = { t: h, k: h, s: 0.22 }; P.leg.R = { t: h, k: h, s: 0.22 }; P.lean = -0.08; P.pitch = 0.25; A = kind === 'midsit' ? 0.8 : 0.55; P.coat = { dz: 8, dx: 0, fl: 2, ph: 0, hy: 14 };
     if (who === 'aoi') { P.leg.L = { t: h, k: h, s: 0.08 }; P.leg.R = { t: h, k: h + 0.1, s: 0.06 }; handsTo(P, [3, 18, 16], [-3, 18, 16]); P.arm.R = { a: 0.9, b: 1.2, s: 0.3 }; P.mouth = 'o'; }
-    else { if (kind === 'midsit') handsTo(P, [1, 26, 12], [7, 6, 26]); else handsTo(P, [-6, 6, 28], [7, 6, 28]); }
+    else { if (kind === 'midsit') { handsTo(P, [1, 26, 12], [7, 6, 26]); P.turn = 0; P.fringeUp = 0.12; P.openEye = 1; /* t1713u: Erik's clear sideways head kept; the fringe lifted so the near eye and the angry brow show */ } else handsTo(P, [-6, 6, 28], [7, 6, 28]); }
     return { P: P, A: A, props: L }; }
   function sitwrap() { var P = P0(); handsTo(P, [-4, 30, 14], [2, 26, 13]); P.nod = 0.12; P.tilt = 0.05; return { P: P, A: 0.15, props: [['wrap', { n: 5 }]] }; }
   function lie(who) { var P = P0(); P.leg.L = { t: -0.1, k: 0.15, s: 0.04, f: -0.8 }; P.leg.R = { t: -0.05, k: 0.1, s: 0.04, f: -0.8 }; P.arm.L = { a: -0.08, b: 0.25, s: 0.06 }; P.arm.R = { a: -0.05, b: 0.3, s: 0.06 };
     P.nod = 0.0; P.pony = 1; P.coat = { dz: -2, dx: 0, fl: 0, ph: 0, hy: 0 }; return { P: P, A: Math.PI / 2, props: [] }; }
-  root.RA2 = { sit: sit, sitwrap: sitwrap, lie: lie, amb: amb, ambv: ambv, P0: P0, squat: squat, handsTo: handsTo, pick: pick, pat: pat, cin: cin, cact: cact, gym: gym, guard: guard, props: props, prj: prj, PR: PR };
+  root.RA2 = { opn: opn, sit: sit, sitwrap: sitwrap, lie: lie, amb: amb, ambv: ambv, P0: P0, squat: squat, handsTo: handsTo, pick: pick, pat: pat, cin: cin, cact: cact, gym: gym, guard: guard, props: props, prj: prj, PR: PR };
 })(this);
