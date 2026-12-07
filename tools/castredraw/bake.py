@@ -11,6 +11,16 @@ LAY = {  # per character: job -> world file name (the old sheet names, same layo
   'MIO': {'walk': 'mio_walk', 'run': 'mio_run', 'idle': 'mio_idle', 'map256': 'mio_map'},
   'KAEDEF': {'walk': 'kaedef_walk', 'run': 'kaedef_run', 'idle': 'kaedef_idle', 'map256': 'kaedef_map'},
   'AYAF': {'walk': 'ayaf_walk', 'run': 'ayaf_run', 'idle': 'ayaf_idle', 'map256': 'ayaf_map'},
+  'BULLY1': {'walk': 'bully1_walk', 'run': 'bully1_run', 'hurt': 'bully1_hurt', 'kn': 'bully1_kn', 'lie': 'bully1_lie', 'map128': 'bully1_map'},
+  'BULLY2': {'walk': 'bully2_walk', 'run': 'bully2_run', 'hurt': 'bully2_hurt', 'kn': 'bully2_kn', 'lie': 'bully2_lie', 'map128': 'bully2_map'},
+  'BULLY3': {'walk': 'bully3_walk', 'run': 'bully3_run', 'hurt': 'bully3_hurt', 'kn': 'bully3_kn', 'lie': 'bully3_lie', 'map128': 'bully3_map'},
+  'BULLY4': {'walk': 'bully4_walk', 'run': 'bully4_run', 'hurt': 'bully4_hurt', 'kn': 'bully4_kn', 'lie': 'bully4_lie', 'map128': 'bully4_map'},
+  'KENTA': {'walk': 'kenta_walk', 'run': 'kenta_run', 'idle': 'kenta_idle', 'map256': 'kenta_map'},
+  'YUTO': {'walk': 'yuto_walk', 'run': 'yuto_run', 'idle': 'yuto_idle', 'map256': 'yuto_map'},
+  'ART_STU': {'walk': 'art_stu_walk', 'run': 'art_stu_run', 'idle': 'art_stu_idle', 'map256': 'art_stu_map'},
+  'CAFE_STU': {'walk': 'cafe_stu_walk', 'run': 'cafe_stu_run', 'idle': 'cafe_stu_idle', 'map256': 'cafe_stu_map'},
+  'HALL_MON': {'walk': 'hall_mon_walk', 'run': 'hall_mon_run', 'hurt': 'hall_mon_hurt', 'kn': 'hall_mon_kn', 'lie': 'hall_mon_lie', 'map256': 'hall_mon_map'},
+  'KURATA': {'cw': 'kurata_cw', 'run': 'kurata_run', 'hurt': 'kurata_hurt', 'kn': 'kurata_kn', 'lie': 'kurata_lie', 'map': 'kurata_map'},
   'MIZUNO': {'cw': 'mizuno_cw', 'kn': 'mizuno_kn', 'walk4': 'mizuno_walk', 'mapn': 'mizuno_map'},
 }
 def serve():

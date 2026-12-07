@@ -30,4 +30,6 @@
   /* Aya: black twin tails with pink ties, lavender cardigan, dark tights */
   F.VARS.AYAF = girl({ mapW: 76, gh: { len: 0.6, twin: 2.0, tie: '#e0508a' }, sock: 1, sockH: 0.97, legC: '#2c2a36',
     COL: { boot: '#2c2a36', coat: '#c4b0dc', coatIn: '#1e2648', cuff: '#c4b0dc', collar: '#26305a' } });
+  /* Gouki's crew: the sukeban (bully3), long brown hair, ankle-length skirt, aura */
+  F.VARS.BULLY3 = girl({ mapW: 58, aura: 1, coat: { len: 76, rB: 34 }, gh: { len: 2.8 }, COL: { hair: '#5a3420', hairD: '#7a5034', brow: '#3a2010' } });
 })();
