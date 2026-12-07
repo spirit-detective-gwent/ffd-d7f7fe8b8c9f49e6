@@ -29880,7 +29880,10 @@ var CX_CAST = [
   { id: 'nurse', n: (typeof nurseLabel === 'function' ? nurseLabel() : 'Nurse'), img: 'nurse_fig', role: 'Infirmary Ally', lore: 'Heals, briefs, and houses rescued students. Campus intel hub.', need: function () { return nurseDone() || told('nurse'); } },
   { id: 'warden1', n: 'Sora', img: 'warden1_fig', role: 'Shrine Warden', lore: 'Family at the broken shrine.', need: function () { return !!(SAVE.ch1 || SAVE.sc && SAVE.sc.fox); } },
   { id: 'warden2', n: 'Kenji', img: 'warden2_fig', role: 'Shrine Warden', lore: 'Family at the broken shrine.', need: function () { return !!(SAVE.ch1 || SAVE.sc && SAVE.sc.fox); } },
-  { id: 'warden3', n: 'Yuki', img: 'warden3_fig', role: 'Shrine Warden', lore: 'Family at the broken shrine.', need: function () { return !!(SAVE.ch1 || SAVE.sc && SAVE.sc.fox); } }
+  { id: 'warden3', n: 'Yuki', img: 'warden3_fig', role: 'Shrine Warden', lore: 'Family at the broken shrine.', need: function () { return !!(SAVE.ch1 || SAVE.sc && SAVE.sc.fox); } },
+  { id: 'ota', n: 'Ota', img: 'ota_fig', get role() { return (SAVE.sc && SAVE.sc.rdDead === 'ota') ? 'Intro Student \u00b7 Drained' : 'Intro Student'; },
+    get lore() { return (SAVE.sc && SAVE.sc.rdDead === 'ota') ? 'The student you and Aoi pulled out of the hallway crowd on the first day and carried to the nurse\u2019s office. He was getting better in the lower cot until Gouki walked in and drained him. He never woke.' : 'The student you and Aoi pulled out of the hallway crowd on the first day and carried to the nurse\u2019s office. He is resting in the lower cot, weak but getting better.'; },
+    need: function () { return !!(SAVE.sc && SAVE.sc.otaIn); } } /* arai-nurse */
 ];
 var CX_STU = [ /* v4.72 #20: every student has a cel portrait (img) */
   { id: 'hina', n: 'Nishino Hina', img: 'hina_fig', where: 'Library', sq: null },
