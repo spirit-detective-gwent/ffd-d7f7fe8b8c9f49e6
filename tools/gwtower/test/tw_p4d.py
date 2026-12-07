@@ -49,7 +49,7 @@ async def main():
         # the lift heal
         await J(pg, "(function(){var e=c2S().e,g=FFF_GW.G();e.banRe=1;e.kgRevealed=1;['cardA','freight','cardB','gauge','express'].forEach(function(k){g.keys[k]=1});SAVE.hp=9;save();hud();try{CH2BAN.kgSync()}catch(x){};return 1})()")
         await J(pg, "FFF_GW.go('elev',[500,820,3])"); await until(pg, "c2Room()==='gwelev'&&!W.fading", 40, False); await until(pg, "!W.dlg&&!W.cut", 20)
-        await put(pg, 500, 330); await act(pg, 'gw_d_elev_lift'); await drain(pg, 6, win=False)
+        await lift(pg); await drain(pg, 6, win=False)
         ok('lift_roof', await until(pg, "c2Room()==='roof'", 40, False))
         ok('lift_line', 'Full tank. Roof.' in await J(pg, "(window.__lines||[]).join('|')"))
         ok('lift_heal', await J(pg, "SAVE.hp===MAXHP"), await J(pg, "[SAVE.hp,MAXHP]"))

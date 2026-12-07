@@ -21,7 +21,7 @@ async def main():
         ok('out_no_ash', 'ash' not in out.lower().replace('flash', ''), '')
         ok('out_slip', 'R 36. Table of 40: lowest seat, H (41). Tide-Gate.' in out)
         await J(pg, "FFF_GW.go('elev',[500,820,3])"); await until(pg, "c2Room()==='gwelev'&&!W.fading", 40, False); await until(pg, "!W.dlg&&!W.cut", 20)
-        await put(pg, 500, 330); await act(pg, 'gw_d_elev_lift')
+        await lift(pg)
         for i in range(40):  # the lift ride is three lines now (the heal)
             if await J(pg, "c2Room()==='roof'"): break
             await drain(pg, 1, win=False); await pg.wait_for_timeout(200)

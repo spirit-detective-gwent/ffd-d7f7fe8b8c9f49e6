@@ -88,10 +88,11 @@ async def main():
             if await J(pg, "!!c2S().e.banRe&&!!c2S().e.kgRevealed&&!W.dlg&&!W.cut&&!(FFF_UI.ST&&FFF_UI.ST.b)"): break
             await drain(pg, 8); await pg.wait_for_timeout(250)
         ok('ban_won', await J(pg, "!!c2S().e.banRe&&!!c2S().e.kgRevealed"), await J(pg, "JSON.stringify({e:(function(e){return {banRe:e.banRe,kg:e.kgRevealed,loss:e.c2loss,banF:e.banF}})(c2S().e),hp:SAVE.hp,rm:c2Room(),ban:!!(W.c2n&&W.c2n.gwBan),seen:FFF_GW.G().seen.elev,tail:(window.__lines||[]).slice(-3),gev:(window.__gev||[]).slice(-40)})"))
-        await put(pg, 500, 330); await act(pg, 'gw_d_elev_lift'); await drain(pg, 6, win=False)
-        ok('lift_roof', await until(pg, "c2Room()==='roof'", 40, False)); ok('lift_heal', await J(pg, "SAVE.hp===MAXHP"))
+        await lift(pg); await drain(pg, 6, win=False)
+        ok('lift_roof', await until(pg, "c2Room()==='roof'", 80, True)); ok('lift_heal', await J(pg, "SAVE.hp===MAXHP"))
         for i in range(200):
-            if await J(pg, "!!c2S().e.ch2done&&!!FFF_GW.G().epi&&!W.dlg&&!W.cut"): break
+            # the epilogue sets g.epi, fades to the gym (intGo clears W.cut) and starts its talk ~300 ms later: wait for its own end event
+            if await J(pg, "!!c2S().e.ch2done&&!!FFF_GW.G().epi&&(FFF_UI.ST.events||[]).indexOf('world:gw:epi:done')>=0&&!W.dlg&&!W.cut"): break
             await drain(pg, 4); await pg.wait_for_timeout(200)
         ok('ch2done', await J(pg, "!!c2S().e.ch2done&&!!SAVE.ch2"))
         ok('epilogue', await J(pg, "!!FFF_GW.G().epi&&c2Room()==='gym'"))

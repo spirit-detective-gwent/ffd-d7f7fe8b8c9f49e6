@@ -24,7 +24,7 @@ async def main():
         lines = await J(pg, "(window.__lines||[]).join('\\n')")
         ok('ending_lines', "I\u2019m doing it right now" in lines and 'Would you do it again?' in lines)
         ok('reveal_name', await J(pg, "NM.c2_boss") == 'Kager\u014d')
-        await put(pg, 500, 330); await act(pg, 'gw_d_elev_lift'); await drain(pg, 6, win=False)
+        await lift(pg); await drain(pg, 6, win=False)
         ok('lift_roof', await until(pg, "c2Room()==='roof'", 40, False), await J(pg, "c2Room()"))
         ok('no_errors', not errs, errs[:8])
         fails = [n for n, c in RES if not c]; L('RESULT', '%d/%d' % (len(RES) - len(fails), len(RES)), 'FAILS:', fails)

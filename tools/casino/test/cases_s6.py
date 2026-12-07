@@ -18,7 +18,7 @@ async def c_genji(pg):
         await J(pg, "(function(){var S=c2S();S.qa='cq2_locks';SAVE.qa='cq2_locks';c2Genji();return 1})()"); await pg.wait_for_timeout(1500)
         if await J(pg, "(window.__spy||[]).some(function(x){return /didn.t hand this one over/.test(x)})"): break
     await shot_line(pg, 'We took it at the door', 's6_genji_nails_medallion')
-    await shot_line(pg, 'Somebody else handed those', 's6_genji_decode', 60000)
+    await shot_line(pg, 'Four serials. They match something', 's6_genji_decode', 60000)  # gw-tower P4d: the decode is the serial-number beats (Fifth Line upgrade)
     await settle(pg, 30000)
     sp = await J(pg, "window.__spy||[]")
     print('SPY', await J(pg, "c2Room()"), sp[:12], await J(pg, "JSON.stringify({qa:c2S().qa,q:c2S().q.cq2_locks,on:typeof c2sOn==='function'&&c2sOn()})"))
@@ -28,7 +28,7 @@ async def c_genji(pg):
     ok('g6:four_in', r['inN'] == 4, r)
     ok('g6:fifth_told', r['told'], r)
     ok('g6:no_ban_collector', not any(('Ban keeps the door' in x) or x == 'aoi|Ban.' for x in sp), [x for x in sp if 'Ban' in x])
-    ok('g6:decode_lines', any('Somebody else handed those medallions out' in x for x in sp))
+    ok('g6:decode_lines', any('Four serials. They match something' in x for x in sp) and any('Same engraver' in x for x in sp), [x for x in sp if 'serial' in x.lower()][:6])
     ok('g6:no_join_crew', not any(('ryo|' in x and ('join' in x.lower())) for x in sp))
 async def c_tetsu_after(pg):
     await boot_ca(pg, extra=OPEN('alone', "e.ca.ledger=1;e.ckSlip=1;e.ckNamed=1;S.q.cq2_ca_casino=9;"))

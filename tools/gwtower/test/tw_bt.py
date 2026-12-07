@@ -41,15 +41,15 @@ async def main():
         ok('ban_stage', await J(pg, "FFF_C2BT.room(FFF_UI.ST.b)") == 'c2_gw_gate')
         await pg.wait_for_timeout(1500); await shot(pg, 'p4_battle_ban')
         for i in range(40):
-            if await J(pg, "!!c2S().e.banRe&&!W.dlg&&!W.cut&&!(FFF_UI.ST&&FFF_UI.ST.b)"): break
+            if await J(pg, "!!c2S().e.banRe&&!!c2S().e.kgRevealed&&!W.dlg&&!W.cut&&!(FFF_UI.ST&&FFF_UI.ST.b)"): break
             await drain(pg, 10); await pg.wait_for_timeout(300)
-        ok('ban_won', await J(pg, "!!c2S().e.banRe"), await J(pg, "JSON.stringify({re:!!c2S().e.banRe,dlg:!!W.dlg,cut:!!W.cut,b:!!(FFF_UI.ST&&FFF_UI.ST.b),rm:c2Room()})"))
+        ok('ban_won', await J(pg, "!!c2S().e.banRe&&!!c2S().e.kgRevealed"), await J(pg, "JSON.stringify({re:!!c2S().e.banRe,dlg:!!W.dlg,cut:!!W.cut,b:!!(FFF_UI.ST&&FFF_UI.ST.b),rm:c2Room()})"))
         # Kagero on the roof stage
-        await put(pg, 500, 330); await act(pg, 'gw_d_elev_lift')
+        await lift(pg)
         for i in range(40):  # the lift ride is three lines now (the heal)
             if await J(pg, "c2Room()==='roof'"): break
             await drain(pg, 1, win=False); await pg.wait_for_timeout(200)
-        ok('lift_roof', await until(pg, "c2Room()==='roof'", 40, False))
+        ok('lift_roof', await until(pg, "c2Room()==='roof'", 80, True), await J(pg, "JSON.stringify({rm:c2Room(),dlg:!!W.dlg,cut:!!W.cut,fade:!!W.fading,ev:(FFF_UI.ST.events||[]).filter(function(x){return /gw:/.test(x)}).slice(-8)})"))
         ok('kg_fight', await battle_up(pg, 120))
         ok('kg_stage', await J(pg, "FFF_C2BT.room(FFF_UI.ST.b)") == 'c2_gw_roof', await J(pg, "FFF_C2BT.room(FFF_UI.ST.b)"))
         hp = await J(pg, "FFF_UI.ST.b.s[1].max"); ok('kg_hp_74', hp == 74, hp)
