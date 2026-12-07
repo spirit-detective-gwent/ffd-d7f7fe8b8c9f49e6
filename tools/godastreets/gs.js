@@ -11,6 +11,7 @@
   var GS = root.FFF_GS = { v: 1, live: true, streets: {}, list: [] };
   var ART = /*@GSART@*/null;
   var MK = /*@ENGINE@*/null;
+  GS.MK = MK; /* jin-arc: Jin's streets (tools/jinstreets) reuse this engine factory, so no second engine copy ships */
   var NQ = root.FFF_NQ;
   function evg(k) { try { ev('world:gs:' + k); } catch (e) {} }
   function later(ms, fn) { return setTimeout(function () { try { fn(); } catch (e) { evg('err:later:' + (e && e.message)); } }, ms); }
