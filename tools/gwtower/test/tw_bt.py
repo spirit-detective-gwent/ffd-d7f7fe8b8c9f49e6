@@ -45,7 +45,10 @@ async def main():
             await drain(pg, 10); await pg.wait_for_timeout(300)
         ok('ban_won', await J(pg, "!!c2S().e.banRe"), await J(pg, "JSON.stringify({re:!!c2S().e.banRe,dlg:!!W.dlg,cut:!!W.cut,b:!!(FFF_UI.ST&&FFF_UI.ST.b),rm:c2Room()})"))
         # Kagero on the roof stage
-        await put(pg, 500, 330); await act(pg, 'gw_d_elev_lift'); await drain(pg, 4, win=False)
+        await put(pg, 500, 330); await act(pg, 'gw_d_elev_lift')
+        for i in range(40):  # the lift ride is three lines now (the heal)
+            if await J(pg, "c2Room()==='roof'"): break
+            await drain(pg, 1, win=False); await pg.wait_for_timeout(200)
         ok('lift_roof', await until(pg, "c2Room()==='roof'", 40, False))
         ok('kg_fight', await battle_up(pg, 120))
         ok('kg_stage', await J(pg, "FFF_C2BT.room(FFF_UI.ST.b)") == 'c2_gw_roof', await J(pg, "FFF_C2BT.room(FFF_UI.ST.b)"))

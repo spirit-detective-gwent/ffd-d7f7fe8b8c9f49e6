@@ -7,14 +7,15 @@ async def main():
         b, pg = await boot(p)
         pg.on('response', lambda r: (r.status >= 400) and errs.append('HTTP %d %s' % (r.status, r.url[-100:])))
         ok('ready', await J(pg, "!!(window.FFF_GW&&FFF_GW.installed)&&!root.__GW_ERR"), await J(pg, "String(root.__GW_ERR||'')"))
-        await J(pg, ST); d = await J(pg, "c2DoorOf('roof').at")
+        await J(pg, ST); await J(pg, "(function(){var g=FFF_GW.G();g.down=g.down||{};Object.keys(FFF_GW.MEN).forEach(function(k){FFF_GW.MEN[k].forEach(function(gp,gi){gp.ids.forEach(function(id,i){g.down['gw_'+k+'_'+gi+'_'+i]=1})})});save();return 1})()")  # smoke = rooms + doors; tw_men/tw_route cover the patrols
+        d = await J(pg, "c2DoorOf('roof').at")
         await J(pg, "c2Go('town',[%d,%d,3])" % (d[0], d[1] + 60)); await pg.wait_for_timeout(1500); await drain(pg, 6)
         ok('town:door_lab', await J(pg, "(INT.c2_town.spots.filter(function(s){return s.id==='lk_tower'})[0]||{}).lab()") == 'Enter')
         ok('town:no_door_ban', not await J(pg, "!!(W.c2n&&W.c2n.ban&&W.c2n.ban.el&&W.c2n.ban.el.isConnected)"))
         await put(pg, d[0], d[1] + 20); await act(pg, 'lk_tower')
-        for i in range(12):
+        for i in range(24):  # the inset comes up after the first two door lines (b42ecc0)
             if await J(pg, "!!document.getElementById('gwInset')"): break
-            await pg.wait_for_timeout(250)
+            await drain(pg, 1, win=False); await pg.wait_for_timeout(250)
         await pg.wait_for_timeout(500); ok('town:window', await J(pg, "!!document.getElementById('gwInset')")); await shot(pg, 'p1_town_window')
         ok('lobby', await at_room(pg, 'lob'), await J(pg, "c2Room()"))
         ok('lobby:canvas', await J(pg, "!!document.getElementById('gwRoom')"))
@@ -30,7 +31,8 @@ async def main():
         for lk in ['receipts', 'holes']: await act(pg, 'gw_l_mail_' + lk); await drain(pg, 10)
         ok('dock', await door(pg, 'mail', 'dock', 'dock')); await put(pg, 640, 780); await pg.wait_for_timeout(400); await shot(pg, 'p1_dock')
         for lk in ['manifest', 'blanks']: await act(pg, 'gw_l_dock_' + lk); await drain(pg, 10)
-        await act(pg, 'gw_d_dock_freight'); await drain(pg, 10); ok('dock:freight_locked', await J(pg, "c2Room()") == 'gwdock')
+        await act(pg, 'gw_d_dock_freight'); await drain(pg, 10); ok('dock:freight_opens_with_manifest_key', await J(pg, "!!FFF_GW.G().keys.freight&&c2Room()==='gwledg'"), await J(pg, "c2Room()"))
+        if await J(pg, "c2Room()") == 'gwledg': await door(pg, 'ledg', 'frdn', 'dock')
         ok('dock->mail', await door(pg, 'dock', 'mail', 'mail')); ok('mail->lob', await door(pg, 'mail', 'lob', 'lob'))
         # walk (pathing) in the lobby: from the south to the east door
         n = await J(pg, "WORLD_API.walkToX(1150,470)"); await pg.wait_for_timeout(5000)
