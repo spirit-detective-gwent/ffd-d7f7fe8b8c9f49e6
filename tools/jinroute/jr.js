@@ -97,7 +97,7 @@
 
   /* ---------------- 4. beat 3: "Short Cup" in the Izakaya Tanuki back room ---------------- */
   var CUPM = [];
-  function cupPop() { CUPM = []; if (st() !== 'cup' || J().cupWon) return; [[560, 330, D_], [640, 318, D_], [720, 330, D_]].forEach(function (p, i) { var s = foe(HUS, p[0], p[1], p[2], 'jr_cup_' + i); CUPM.push(s); });
+  function cupPop() { CUPM = []; if (st() !== 'cup' || J().cupWon) return; [[540, 600, D_], [640, 584, D_], [740, 600, D_]].forEach(function (p, i) { var s = foe(HUS, p[0], p[1], p[2], 'jr_cup_' + i); CUPM.push(s); });
     later(600, function () { whenFree(function () { if (room() !== 'izak' || J().cupIn) return; J().cupIn = 1; sv(); talk([['', '<p class="dim">The back-room curtain is tied open. Three Hustlers sit round a tin cup like it\u2019s a campfire.</p>'], ['aoi', 'That\u2019s the cup. Three of them.'], ['ryo', 'Walk up. Take it.']]); }); }); }
   function cupTick() { if (st() !== 'cup' || J().cupWon || busy()) return; var r = W.ryo, near = CUPM.some(function (s) { return s.el.isConnected && Math.hypot(s.x - r.x, s.y - r.y) < 70; }); if (!near) return;
     W.jrBusy = 1; talk([['c2_hustler', 'Jin\u2019s errand boy. G\u014dda says the cup stays.'], ['ryo', 'G\u014dda can come and get it.']], function () { W.jrBusy = 0;
@@ -270,6 +270,7 @@
   /* the room state */
   var CUR = null; /* { key, def, men: [], cards: {}, coll: null, k } */
   var CV = null, K0 = null;
+  JR.cur = function () { return CUR; };
   function pscale(k) { [W.ryo, W.aoi].forEach(function (s, i) { if (!s || !s.el) return; if (k) { K0 = K0 || {}; if (K0[i] == null) K0[i] = s.k || 1; s.k = k; s.el.style.width = (SPW * k) + 'px'; s.el.style.height = (SPH * k) + 'px'; place(s, 0); } else if (K0 && K0[i] != null) { s.k = K0[i]; s.el.style.width = (SPW * s.k) + 'px'; s.el.style.height = (SPH * s.k) + 'px'; place(s, 0); } }); if (!k) K0 = null; }
   function paint(id) { var m = document.getElementById('wimap') || document.getElementById('world'), ns = GSN(id); if (!m || !ns || !ns.paint) return; var src = INT[ridOf(id)];
     if (!CV || CV._jr !== id) { CV = ns.paint(false); CV._jr = id; } CV.id = 'jrRoom'; CV.style.cssText = 'position:absolute;left:0;top:0;width:' + src.w + 'px;height:' + src.h + 'px;pointer-events:none;z-index:0';
@@ -420,6 +421,7 @@
         if (c && c.jrk === 'goda' && c.jr && c.jr.hp && b && b.grp && b.grp[0] && !c._jrHp) { c._jrHp = 1; b.grp[0].hp += c.jr.hp; b.grp[0].max = (b.grp[0].max || b.grp[0].hp) + c.jr.hp; evj('goda:hp+' + c.jr.hp); }
       } catch (e) { evj('err:match:' + (e && e.message)); } return r; }; }
   function install() { if (JR.installed) return; JR.installed = 1; roomDefs(); hookOpn(); hookMatch();
+    try { if (root.FFF_FC) { FFF_FC.BRANCH = FFF_FC.BRANCH || {}; FFF_FC.BRANCH.neo = branch; } } catch (eB2) {}
     if (typeof c2Frame === 'function') { var fr0 = c2Frame; c2Frame = function (dt) { var r = fr0.apply(this, arguments); try { frame(dt); } catch (e) { if (!JR.ferr) { JR.ferr = String(e && e.message); evj('err:frame:' + JR.ferr); } } return r; }; }
     if (typeof c2Pop === 'function') { var pop0 = c2Pop; c2Pop = function () { var r = pop0.apply(this, arguments); try { popMine(); } catch (e) { evj('err:pop:' + (e && e.message)); } return r; }; }
     if (typeof c2Tags === 'function') { var tg0 = c2Tags; c2Tags = function (id, D) { var out = tg0.apply(this, arguments); try { if (jinRun()) out = tags(id, out); } catch (e) { evj('err:tags:' + (e && e.message)); } return out; }; }
