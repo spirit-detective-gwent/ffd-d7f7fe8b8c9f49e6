@@ -16,5 +16,30 @@ window.cwClip=function(who,nf,cyc,A,K){F.use(who);var W=960,H=540,gy=470,out=[],
   return out;};
 window.cwKeys=function(who,cyc,A,K){F.use(who);var out=[];for(var i=0;i<8;i++){var f=Math.round(i*cyc/8),c=F.cellCanvas(200,300),g=c.getContext('2d');g.fillStyle='#3a3f52';g.fillRect(0,0,200,300);g.fillStyle='#4a4436';g.fillRect(0,270,200,30);
   F.figure(g,F.cwkPose(f,cyc,who),{A:A,cx:100,gy:270,k:K,pitch:0});out.push(c.toDataURL('image/png'));}return out;};
+/* paired takedown clip: lone = back to 1x and ease out; group = the battle start fires straight from the freeze frame (stand-in: the existing
+ * battle intro flash, two more enemies in the scene). Real-time frames at 30 fps; story time advances at the cinematic time scale; hit-stop holds. */
+window.tdClip=function(att,vic,mode,K){var W=960,H=540,gy=455,T=F.TD[att],out=[],t=0,dt=1/30,frz=0,fired=false,o={vx:640,gy:gy},post=0;
+  while(t<T.T){var ts=1;if(t>T.slowA&&t<T.ko+0.15)ts=1-0.65*ez2((t-T.slowA)/(T.slowB-T.slowA));else if(t>=T.ko+0.15&&t<T.ko+0.45)ts=0.35+0.65*ez2((t-T.ko-0.15)/0.3);
+    var zin=ez2((t-T.zoomIn[0])/(T.zoomIn[1]-T.zoomIn[0])),zout=ez2((t-T.zoomOut[0])/(T.zoomOut[1]-T.zoomOut[0])),z=1+0.5*zin*(mode==='lone'?1-zout:1);
+    var S=T.state(t,vic,o,K),c=F.cellCanvas(W,H),g=c.getContext('2d');var fx=o.vx-90*K,fy=gy-120*K;
+    g.save();g.translate(W/2,H/2);g.scale(z,z);g.translate(-(W/2+(fx-W/2)*zin*(mode==='lone'?1-zout:1)),-(H/2+(fy-H/2)*zin*(mode==='lone'?1-zout:1)));
+    setBg(g,W,H,gy);ticks(g,W,gy,0);
+    if(mode==='group'){[[o.vx+150,'THUG_S'],[o.vx+250,'THUG_T']].forEach(function(q){var ww=q[1]===vic?(vic==='THUG_S'?'THUG_T':'THUG_S'):q[1];F.use(ww);var P=F.base();P.leg.L={t:-0.04,k:0.08,s:0.07};P.leg.R={t:0.08,k:0.12,s:0.08};P.arm.L={a:0.1,b:0.9,s:0.25,s2:-0.3};P.arm.R={a:0.1,b:0.85,s:0.25,s2:-0.3};
+      F.figure(g,P,{A:t>T.ko-0.1?-Math.PI/2:Math.PI/2,cx:q[0],gy:gy,k:K*0.98,pitch:0});});}
+    F.TD.paint(g,S,K);g.restore();
+    var atKO=t>=T.ko&&!fired;
+    if(atKO){fired=true;var base=c;for(var h=0;h<10;h++){var c2=F.cellCanvas(W,H),g2=c2.getContext('2d');g2.drawImage(base,0,0);
+        if(h<2){g2.fillStyle='rgba(255,255,255,'+(h?0.25:0.5)+')';g2.fillRect(0,0,W,H);}
+        var vg=g2.createRadialGradient(W/2,H/2,H*0.3,W/2,H/2,H*0.85);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,0.45)');g2.fillStyle=vg;g2.fillRect(0,0,W,H);out.push(c2.toDataURL('image/png'));}
+      if(mode==='group'){ /* battle start from the freeze frame: the existing intro flash + wipe (stand-in), then cut */
+        for(var h2=0;h2<14;h2++){var c3=F.cellCanvas(W,H),g3=c3.getContext('2d');g3.drawImage(base,0,0);var u=h2/13;g3.fillStyle='rgba(255,255,255,'+Math.max(0,0.8-u*1.6)+')';g3.fillRect(0,0,W,H);
+          g3.fillStyle='#0d0d14';g3.fillRect(0,0,W*Math.max(0,(u-0.35)/0.65),H);out.push(c3.toDataURL('image/png'));}
+        return out;}
+      continue;}
+    out.push(c.toDataURL('image/png'));t+=dt*ts;}
+  return out;};
+function ez2(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);}
+window.tdFrame=function(att,vic,t,K){var W=640,H=420,gy=400,T=F.TD[att],o={vx:420,gy:gy},S=T.state(t,vic,o,K),c=F.cellCanvas(W,H),g=c.getContext('2d');setBg(g,W,H,gy);F.TD.paint(g,S,K);return c.toDataURL('image/png');};
+window.tdKeys=function(att,vic,ts,K){return ts.map(function(t){return tdFrame(att,vic,t,K);});};
 window.READY=1;
 </script>
