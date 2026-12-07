@@ -88450,6 +88450,43 @@ root.GW_ART = {"gw_chan_fig":"data:image/webp;base64,UklGRjYPAABXRUJQVlA4WAoAAAA
       else if (/one door is never enough/.test(t)) out.push(D('Behind him, light leaks between the chained doors of the roof shrine. A thin line, breathing.'), ['c2_boss', 'Look at that light.{p} That is a small crack.{p} {slow}Think what a wide one passes.{/slow}', a]); });
     return out; }
   GW.roofLines = roofLines;
+  /* ---------------- 2g. the finale (P4c): stop the flow, close nothing. Kagero's fate stays open (no ash); the rank slip; Genji's strongbox
+   * (a seed, e.gwBox); a placeholder wrap card with no Chapter Three link of its own. ---------------- */
+  var SLIP = 'R 36. Table of 40: lowest seat, H (41). Tide-Gate.';
+  function towerOut() { var c = { mood: 'calm' }, n = { mood: 'neutral' };
+    return [D('The gray medallion splits in two. The chains fall off the hokora doors.'),
+      D('Behind them the line of light thins, and thins, down to a hairline. It doesn\u2019t close.'),
+      ['c2_boss', 'Hah\u2026 blade\u2026 and flame\u2026 still\u2026', c], ['c2_boss', 'This was one door.{p} {slow}My people hold deeper ones.{/slow}', c],
+      ['c2_boss', 'You\u2019ve stopped a flow, child.{p} You haven\u2019t shut a thing.{p} {slow}You can\u2019t. Only the table can.{/slow}', c],
+      D('Smoke rolls off the roof edge in one long breath. When it clears, the gray coat is gone. Something small and pale lies where he stood.'),
+      ['ryo', '\u2026Where did he go?', n], ['aoi', 'Not down the stairs.', n],
+      D('Aoi picks it up. A gray card, one line in brush ink: <b>' + SLIP + '</b>'),
+      ['aoi', 'Thirty-six. That\u2019s a seat, not a score.', n], ['ryo', 'So he wasn\u2019t the top either.', n], ['aoi', 'Forty seats. And an \u201cH\u201d at the Tide-Gate.', n],
+      D('Ryo looks back at the shrine. The hairline is still there, faint, breathing.'),
+      ['aoi', 'It\u2019s still there.', n], ['ryo', 'Like the one under the main court.', n],
+      ['aoi', '{quiet}Kazan\u2026{/quiet}{p} the city\u2019s lights. They\u2019re warmer.', n], ['ryo', 'Quieter.', n], ['aoi', 'Not finished.{p} Just\u2026 next.', n]]; }
+  GW.towerOut = towerOut; GW.SLIP = SLIP;
+  function epilogue() { var e = E(), g = G(); if (g.epi) return; g.epi = 1; e.gwSlip = 1; sv(); lockIn(1); evg('epi:start');
+    var L = [D('Kurogane Gym. Before dawn. The mat is still cold.'),
+      D('Genji sets an iron strongbox on the bench. Four medallions go in, one by one. Then the two halves of the gray one.'),
+      ['kurogane', '{slow}Nobody uses these again.{/slow}', { mood: 'neutral' }], ['kurogane', 'Nothing digs.', { mood: 'neutral' }],
+      D('He turns the key, threads it on a cord and hangs it round his own neck.'),
+      ['aoi', 'And the slip?', { mood: 'neutral' }], ['kurogane', 'Keep it. You read better than I do.', { mood: 'neutral' }],
+      D('Down in the town every crack in the Tower is a hairline now. Quiet. Not closed.')];
+    var fin = function () { lockIn(0); evg('epi:done'); try { qBanner('THE BLADE AND THE FLAME', 'To be continued', 'Chapter Two: the Gray Wardens\u2019 Tower'); } catch (eQ) {} };
+    var play = function () { talk(L, fin); };
+    try { intFade(function () { W.dlg = false; try { c2Go('gym'); } catch (eG) { evg('err:epi:go:' + (eG && eG.message)); } later(0, boxProp); }, function () { later(300, play); }); } catch (eF) { play(); } }
+  GW.epilogue = epilogue;
+  /* the strongbox on Genji's bench (a seed for later chapters): one small code-painted canvas, only in the gym, only after the epilogue */
+  function boxProp() { try { if (c2Room() !== 'gym' || !G().epi || document.getElementById('gwBox')) return; var g = W.c2n && W.c2n.genji, bx = g ? g.x + 46 : 760, by = g ? g.y + 2 : 720;
+      var c = document.createElement('canvas'); c.width = 48; c.height = 40; c.id = 'gwBox'; var x = c.getContext('2d');
+      x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.ellipse(24, 36, 22, 4, 0, 0, 6.2832); x.fill();
+      x.fillStyle = '#3c3f48'; x.fillRect(3, 14, 42, 22); x.fillStyle = '#4c505a'; x.fillRect(1, 8, 46, 9); x.strokeStyle = '#15121a'; x.lineWidth = 2; x.strokeRect(3, 14, 42, 22); x.strokeRect(1, 8, 46, 9);
+      x.fillStyle = '#2a2c33'; x.fillRect(9, 8, 4, 28); x.fillRect(35, 8, 4, 28); x.fillStyle = '#9a9ca6'; [[6, 20], [42, 20], [6, 31], [42, 31], [24, 11]].forEach(function (q) { x.fillRect(q[0] - 1, q[1] - 1, 2, 2); });
+      x.fillStyle = '#b8903c'; x.fillRect(20, 18, 8, 9); x.strokeStyle = '#b8903c'; x.beginPath(); x.arc(24, 18, 3, Math.PI, 0); x.stroke(); x.fillStyle = '#15121a'; x.fillRect(23, 21, 2, 3);
+      c.style.cssText = 'position:absolute;left:' + (bx - 24) + 'px;top:' + (by - 38) + 'px;width:48px;height:40px;pointer-events:none;z-index:' + (100 + Math.round(by));
+      layer.appendChild(c); W.ints.push({ el: c }); evg('box:up'); } catch (e) { evg('err:box:' + (e && e.message)); } }
+  GW.boxProp = boxProp;
   /* ---------------- 3. moving: the tower door, room to room, back out ---------------- */
   function go(k, land) { if (W.fading) return; W.path = []; W.dlg = true; evg('go:' + k);
     try { intFade(function () { W.dlg = false; c2Go('gw' + k, land); try { AU.play('door', { gain: 0.5 }); } catch (eA) {} }, function () { arrive(k); }); }
@@ -88519,12 +88556,14 @@ root.GW_ART = {"gw_chan_fig":"data:image/webp;base64,UklGRjYPAABXRUJQVlA4WAoAAAA
             m = /^gw_l_([a-z]+)_([a-z0-9]+)$/.exec(a); if (m) return look(m[1], m[2]);
             if (a === 'gw_k_' + rk) return kit(rk);
             if (GW.ACT && GW.ACT[a]) return GW.ACT[a](rk) !== false; } } catch (e) { evg('err:act:' + (e && e.message)); } return ac0.apply(this, arguments); }; }
-    if (typeof c2Pop === 'function') { var pop0 = c2Pop; c2Pop = function () { var r = pop0.apply(this, arguments); try { if (on()) { paint(); if (here()) { popProps(here()); popMen(here()); popBan(here()); if (GW.pop) GW.pop(here()); } winOff(); } } catch (e) { evg('err:pop:' + (e && e.message)); } return r; }; }
+    if (typeof c2Pop === 'function') { var pop0 = c2Pop; c2Pop = function () { var r = pop0.apply(this, arguments); try { if (on()) { paint(); if (here()) { popProps(here()); popMen(here()); popBan(here()); if (GW.pop) GW.pop(here()); } else if (G().epi) later(0, boxProp); winOff(); } } catch (e) { evg('err:pop:' + (e && e.message)); } return r; }; }
     if (typeof c2Go === 'function') { var go0 = c2Go; c2Go = function () { var r = go0.apply(this, arguments); try { if (on()) later(0, paint); } catch (e) {} return r; }; }
     if (typeof c2DoorOf === 'function') { var dr0 = c2DoorOf; c2DoorOf = function (k) { if (kOf(k)) return dr0('roof'); return dr0.apply(this, arguments); }; }
     if (typeof c2Vend === 'function') { var vd0 = c2Vend; c2Vend = function () { var L = vd0.apply(this, arguments); try { var k = here(); if (k && R[k].vend) { L = L.slice(); R[k].vend.forEach(function (v) { var id = v.id.slice(2); if (c2S().vm[id] == null) c2S().vm[id] = 3; L.push([id, v.vm, v.r[0], v.r[1]]); }); } } catch (e) {} return L; }; }
     if (root.CH2BAN && CH2BAN.towerWin) { var tw0 = CH2BAN.towerWin; CH2BAN.towerWin = function () { try { if (here() === 'elev') return gwBanWin(); } catch (e) {} return tw0.apply(this, arguments); }; }
     if (typeof c2RoofLines === 'function') { var rf0 = c2RoofLines; c2RoofLines = function () { var L = rf0.apply(this, arguments); try { if (on()) return roofLines(L); } catch (e) { evg('err:roof:' + (e && e.message)); } return L; }; }
+    if (typeof c2Final === 'function') { var fn0 = c2Final; c2Final = function () { var tw = false; try { tw = on() && !c2S().e.ch2done; if (tw) C2SC.roofOut = towerOut(); } catch (e) {}
+        var r = fn0.apply(this, arguments); if (tw) { var wd = function (k) { if (c2S().e.ch2done && !busy()) later(3200, function () { whenFree(epilogue); }); else if (k < 600) later(500, function () { wd(k + 1); }); }; later(800, function () { wd(0); }); } return r; }; }
     if (typeof dgAfter === 'function') { var da0 = dgAfter; dgAfter = function (win, st) { var c = st && st.ctx, ks = c ? (c.dgks || [c.dgk]) : [], r = da0.apply(this, arguments);
         try { if (win && st && !st.escaped && c && /^c2_gw_/.test(String(c.dgm))) afterWin(ks); } catch (e) { evg('err:after:' + (e && e.message)); } return r; }; }
     if (typeof c2Surf === 'function') { var sf0 = c2Surf; c2Surf = function () { var k = here(); if (k) return R[k].surf || 'stone'; return sf0.apply(this, arguments); }; }
