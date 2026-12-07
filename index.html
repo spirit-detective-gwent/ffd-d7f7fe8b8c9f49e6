@@ -87263,6 +87263,21 @@ try { glintReg('gkbar', function () { if (typeof gymRoom !== 'function' || gymRo
   window.FFF_RYOAOI = { tok: TOK, sheets: SH, outfits: OFK, clips: CL, stills: ST, tok2: T2 };
 } catch (eRA) { try { ev('world:ryoaoi:err:' + (eRA && eRA.message)); } catch (e2) {} } })();
 /* @@FFF_RYOAOI_END */
+/* @@FFF_GOUKIR_BEGIN (tools/goukiredraw, cast pass item 8): Gouki Daimon's overworld sheets re-painted on the shared code-painted rig (tools/ryoaoi/ra.js +
+ * gouki.js), slim: walk / cw / run / hurt / kneel / map / lie, same layouts as the old embedded sheets. Portraits, the kneeling dialog art, gouki_down (a card-battle KO pose) and every
+ * card-battle figure are untouched. No loops. */
+(function () { try {
+  var TOK = 'gk1'; ['walk', 'cw', 'run', 'hurt', 'kn', 'map', 'lie'].forEach(function (s) { IMG['gouki_' + s] = 'world/gouki_' + s + '.webp?v=' + TOK; });
+} catch (eG) { try { ev('world:goukir:err:' + (eG && eG.message)); } catch (e2) {} } })();
+/* @@FFF_GOUKIR_END */
+/* @@FFF_CASTR_BEGIN (tools/castredraw, cast pass item 8): Bando and Mizuno's overworld sheets re-painted on the shared code-painted rig (tools/ryoaoi/ra.js +
+ * cast.js), slim, same layouts as the old embedded sheets. Card-battle art (*_fig, *_down, *_kneel, mb_*) and portraits are untouched. No loops. */
+(function () { try {
+  var TOK = 'cr1';
+  ['walk', 'cw', 'run', 'hurt', 'kn', 'map', 'lie'].forEach(function (s) { IMG['bando_' + s] = 'world/bando_' + s + '.webp?v=' + TOK; });
+  ['cw', 'kn', 'walk', 'map'].forEach(function (s) { IMG['mizuno_' + s] = 'world/mizuno_' + s + '.webp?v=' + TOK; });
+} catch (eC) { try { ev('world:castr:err:' + (eC && eC.message)); } catch (e2) {} } })();
+/* @@FFF_CASTR_END */
 /* @@FFF_RBG_BEGIN roombg-fix: leftover room canvases.
  * Each Ch2 room painter (Minato-s\u014d / Hase s2P2Room_*, Funayado s2P3Room_boat, Quay garage s2P4Room_gar,
  * depot s2P5Room_*, Chiyo Wagashi s2Room, j6 rooms j6Room_*) only cleans up while its own room is painting,

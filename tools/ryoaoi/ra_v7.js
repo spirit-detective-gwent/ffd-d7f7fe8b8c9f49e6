@@ -129,7 +129,12 @@
           g.beginPath(); g.moveTo(bt0[0] - (LR[1] - 0.6) * k, bt0[1] + 1.6 * k); g.lineTo(bt0[0] + (LR[1] - 0.6) * k, bt0[1] + 1.6 * k); g.lineWidth = 1.6 * k; g.strokeStyle = '#3c3a46'; g.stroke();
           for (var lc = 1; lc < 5; lc++) { var lt = 0.12 + lc * 0.18, lx = bt0[0] + (an[0] - bt0[0]) * lt, ly = bt0[1] + (an[1] - bt0[1]) * lt; g.beginPath(); g.moveTo(lx - 2.6 * k, ly - 1.2 * k); g.lineTo(lx + 2.6 * k, ly + 1.2 * k); g.moveTo(lx + 2.6 * k, ly - 1.2 * k); g.lineTo(lx - 2.6 * k, ly + 1.2 * k); g.lineWidth = 0.9 * k; g.strokeStyle = '#8a8898'; g.stroke(); } }
         else { limbChain(g, [hip, kn, an], [LR[0] * k, LR[1] * k, LR[2] * k], COL.pants);
-        g.beginPath(); g.moveTo((hip[0] + kn[0]) / 2, (hip[1] + kn[1]) / 2 + 3); g.lineTo((kn[0] + an[0]) / 2, (kn[1] + an[1]) / 2); g.lineWidth = 1; g.strokeStyle = 'rgba(10,8,20,.5)'; g.stroke(); }
+        g.beginPath(); g.moveTo((hip[0] + kn[0]) / 2, (hip[1] + kn[1]) / 2 + 3); g.lineTo((kn[0] + an[0]) / 2, (kn[1] + an[1]) / 2); g.lineWidth = 1; g.strokeStyle = 'rgba(10,8,20,.5)'; g.stroke(); 
+        if (V.track) { /* track pants: a white stripe down the outer seam (front / back: the outer edge; side: the near leg's middle) */
+          var oL = pr(J.hipL), oR = pr(J.hipR), sdv = Math.abs(Math.sin(o.A)), nearL = (sd === 'L') === (oL[2] >= oR[2]);
+          if (sdv < 0.6 || nearL) { var mx = (oL[0] + oR[0]) / 2, sg = hip[0] >= mx ? 1 : -1, off = sdv < 0.6 ? sg * (1 - sdv) * 0.72 : 0;
+            g.beginPath(); g.moveTo(hip[0] + off * LR[0] * k, hip[1] + 2 * k); g.lineTo(kn[0] + off * LR[1] * k, kn[1]); g.lineTo(an[0] + off * LR[2] * k, an[1] - 2 * k);
+            g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 3.4 * k; g.strokeStyle = INK; g.stroke(); g.lineWidth = 2.0 * k; g.strokeStyle = V.trackC || '#ecebe6'; g.stroke(); } } }
         var ht = [an[0], an[1] + 3 * k];
         shoeRA(g, an, ht, [to[0], to[1] + 3 * k], k, o.A);
       });
@@ -247,6 +252,9 @@
           g.beginPath(); g.arc(wr[0] + (el[0] - wr[0]) * 0.05 + 3 * k, wr[1] - 1 * k, 1.4 * k, 0, 7); fillInk(g, '#f2c23a', 0.8); }
         else { limbChain(g, [sh, el, wr], [AR[0] * k, AR[1] * k, AR[1] * 0.95 * k], COL.coat);
           capsule(g, [wr[0] + (el[0] - wr[0]) * (CV.rib ? 0.22 : 0.16), wr[1] + (el[1] - wr[1]) * (CV.rib ? 0.22 : 0.16)], wr, AR[1] * 0.95 * k, AR[1] * 0.92 * k); fillInk(g, COL.cuff, 1.6); }
+        if (V.armband === sd) { var adx = el[0] - sh[0], ady = el[1] - sh[1], al = Math.hypot(adx, ady) || 1, ux = adx / al, uy = ady / al, nx = -uy, ny = ux, rr = AR[0] * 1.08 * k, hh = 3.6 * k,
+            bc = [sh[0] + adx * 0.42, sh[1] + ady * 0.42]; /* the red armband: a band across the upper arm */
+          g.beginPath(); g.moveTo(bc[0] + nx * rr - ux * hh, bc[1] + ny * rr - uy * hh); g.lineTo(bc[0] + nx * rr + ux * hh, bc[1] + ny * rr + uy * hh); g.lineTo(bc[0] - nx * rr + ux * hh, bc[1] - ny * rr + uy * hh); g.lineTo(bc[0] - nx * rr - ux * hh, bc[1] - ny * rr - uy * hh); g.closePath(); fillInk(g, V.armbandC || '#c8262e', 1.3); }
         if (P.pocket && P.pocket[sd]) return; /* hand in the pocket: the sleeve ends at the hip */
         var T = tri(COL.skin), ang = Math.atan2(hd[1] - wr[1], hd[0] - wr[0]);
         if (P.fist && P.fist[sd]) { fistRA(g, hd, ang, k, T, sd === 'L' ? -1 : 1, o.A); return; }
@@ -350,7 +358,7 @@
   /* ---------- v3 (PREVIEW): real shoes, shaped legs for Aoi, new faces ---------- */
   function shoeRA(g, an, ht, to, k, A) { /* profile shoe along heel->toe, or a front / back view when the foot points at the camera */
     var fem = !!V.bare, fz = Math.cos(A), dx = to[0] - ht[0], dy = to[1] - ht[1], L = Math.hypot(dx, dy), FL = S.foot * k;
-    var C = fem ? { up: '#1f1d23', upH: '#3c3a46', upS: '#121016', sole: '#3b2f2a', welt: '#6b5a4c', lace: '#8a8898' }
+    var C = V.loafer ? { up: '#1f1d23', upH: '#4a4858', upS: '#121016', sole: '#17151b', welt: '#33313b', lace: '#2a2832' } : (fem || V.shoeDark) ? { up: '#1f1d23', upH: '#3c3a46', upS: '#121016', sole: '#3b2f2a', welt: '#6b5a4c', lace: '#8a8898' }
                 : { up: '#eeedf2', upH: '#ffffff', upS: '#b9bac6', sole: '#9a9aa6', welt: '#d9d9e2', lace: '#5a5a66' };
     var SC = fem ? 1.05 : 1.32; g.save(); g.translate(ht[0], ht[1] - (fem ? 0 : 1.2 * k)); g.scale(SC, SC); g.lineJoin = 'round'; g.lineCap = 'round'; L = L / SC;
     if (L * SC > FL * 0.34) {
@@ -364,11 +372,12 @@
       upper(); g.fillStyle = C.up; g.fill(); g.lineWidth = 1.9; g.strokeStyle = INK; g.stroke();
       g.save(); upper(); g.clip(); g.beginPath(); g.rect(hx - 2 * k, 0.2 * k, tx - hx + 4 * k, 4 * k); g.fillStyle = C.upS; g.fill(); /* lower shade */
       g.beginPath(); g.moveTo(L * 0.62, -2.6 * k); g.quadraticCurveTo(L * 0.9, -2.4 * k, tx - 0.6 * k, -0.4 * k); g.lineWidth = 1.1 * k; g.strokeStyle = C.upH; g.stroke(); /* toe-box shine */
-      if (!fem) { g.beginPath(); g.moveTo(hx + 1 * k, -0.6 * k); g.quadraticCurveTo(L * 0.35, -1.6 * k, L * 0.7, 0.6 * k); g.lineWidth = 1.2 * k; g.strokeStyle = '#a8a9b6'; g.stroke(); } /* side stripe */
+      if (!fem && !V.loafer) { g.beginPath(); g.moveTo(hx + 1 * k, -0.6 * k); g.quadraticCurveTo(L * 0.35, -1.6 * k, L * 0.7, 0.6 * k); g.lineWidth = 1.2 * k; g.strokeStyle = '#a8a9b6'; g.stroke(); } /* side stripe */
+      if (V.loafer) { g.beginPath(); g.moveTo(L * 0.28, -4.5 * k); g.quadraticCurveTo(L * 0.4, -2.2 * k, L * 0.34, 0.2 * k); g.lineWidth = 1.1 * k; g.strokeStyle = 'rgba(0,0,0,.6)'; g.stroke(); } /* loafer saddle */
       g.restore();
-      for (var i = 0; i < 3; i++) { var lx = 2.6 * k + i * (L * 0.5 - 2.6 * k) / 2.4, ly = -4.5 * k + i * 0.9 * k; g.beginPath(); g.moveTo(lx - 1.1 * k, ly + 0.1 * k); g.lineTo(lx + 1.1 * k, ly + 0.9 * k); g.lineWidth = 0.9 * k; g.strokeStyle = C.lace; g.stroke(); }
+      if (!V.loafer) for (var i = 0; i < 3; i++) { var lx = 2.6 * k + i * (L * 0.5 - 2.6 * k) / 2.4, ly = -4.5 * k + i * 0.9 * k; g.beginPath(); g.moveTo(lx - 1.1 * k, ly + 0.1 * k); g.lineTo(lx + 1.1 * k, ly + 0.9 * k); g.lineWidth = 0.9 * k; g.strokeStyle = C.lace; g.stroke(); }
       g.beginPath(); g.moveTo(hx + 0.9 * k, -4.2 * k); g.lineTo(1.6 * k, -4.8 * k); g.lineWidth = 1.5 * k; g.strokeStyle = fem ? '#6a6672' : '#4a4a56'; g.stroke(); /* collar / ankle opening */
-      if (!fem) { g.beginPath(); g.moveTo(hx + 0.3 * k, -1.6 * k); g.lineTo(hx + 0.9 * k, -4 * k); g.lineWidth = 1.6 * k; g.strokeStyle = '#6a6a78'; g.stroke(); } /* heel tab */
+      if (!fem && !V.loafer) { g.beginPath(); g.moveTo(hx + 0.3 * k, -1.6 * k); g.lineTo(hx + 0.9 * k, -4 * k); g.lineWidth = 1.6 * k; g.strokeStyle = '#6a6a78'; g.stroke(); } /* heel tab */
       sole(); g.fillStyle = C.sole; g.fill(); g.lineWidth = 1.7; g.strokeStyle = INK; g.stroke();
       g.beginPath(); g.moveTo(hx + 0.2 * k, st + 0.5 * k); g.lineTo(tx + 0.4 * k, st + 0.5 * k); g.lineWidth = 0.9 * k; g.strokeStyle = C.welt; g.stroke(); /* sole line */
       if (fem) { g.beginPath(); g.moveTo(hx + 0.5 * k, sb + hh - 0.2 * k); g.lineTo(hx + 0.5 * k, st + 0.8 * k); g.moveTo(hx + 3.6 * k, sb - 0.1 * k); g.lineTo(hx + 3.6 * k, st + 0.8 * k); g.lineWidth = 0.8; g.strokeStyle = 'rgba(0,0,0,.55)'; g.stroke(); } /* heel block */
@@ -379,8 +388,8 @@
       g.save(); body(); g.clip(); g.beginPath(); g.rect(w * 0.25, -5 * k, w, 10 * k); g.fillStyle = C.upS; g.fill();
       if (toeFront) { g.beginPath(); g.ellipse(-w * 0.1, 1.6 * k, w * 0.62, 1.5 * k, 0, 0, 7); g.fillStyle = C.upH; g.globalAlpha = 0.55; g.fill(); g.globalAlpha = 1; }
       g.restore();
-      if (toeFront) { for (var j = 0; j < 3; j++) { var yy = -3 * k + j * 1.2 * k; g.beginPath(); g.moveTo(-1.3 * k, yy); g.lineTo(1.3 * k, yy + 0.4 * k); g.lineWidth = 0.9 * k; g.strokeStyle = C.lace; g.stroke(); } }
-      else { g.beginPath(); g.moveTo(0, -3.4 * k); g.lineTo(0, 0.6 * k); g.lineWidth = 1.6 * k; g.strokeStyle = fem ? '#0c0b0e' : '#6a6a78'; g.stroke(); }
+      if (toeFront && !V.loafer) { for (var j = 0; j < 3; j++) { var yy = -3 * k + j * 1.2 * k; g.beginPath(); g.moveTo(-1.3 * k, yy); g.lineTo(1.3 * k, yy + 0.4 * k); g.lineWidth = 0.9 * k; g.strokeStyle = C.lace; g.stroke(); } }
+      else { g.beginPath(); g.moveTo(0, -3.4 * k); g.lineTo(0, 0.6 * k); g.lineWidth = 1.6 * k; g.strokeStyle = fem ? '#0c0b0e' : (V.loafer ? '#2a2832' : '#6a6a78'); g.stroke(); }
       g.beginPath(); g.moveTo(-w * 1.04, 2.2 * k); g.quadraticCurveTo(0, 2.9 * k, w * 1.04, 2.2 * k); g.lineTo(w * 0.95, 4.6 * k + (fem && !toeFront ? 0.8 * k : 0)); g.quadraticCurveTo(0, 5.2 * k, -w * 0.95, 4.6 * k + (fem && !toeFront ? 0.8 * k : 0)); g.closePath();
       g.fillStyle = C.sole; g.fill(); g.lineWidth = 1.6; g.strokeStyle = INK; g.stroke();
       g.beginPath(); g.moveTo(-w * 0.9, 3.0 * k); g.quadraticCurveTo(0, 3.6 * k, w * 0.9, 3.0 * k); g.lineWidth = 0.8 * k; g.strokeStyle = C.welt; g.stroke();
@@ -454,6 +463,14 @@
     if (Math.abs(sx) > 0.55) { var ns = Math.sign(sx), nb = ns * HWf; g.beginPath(); g.moveTo(nb - ns * 0.5 * k, R * 0.08); g.lineTo(nb + ns * (fem ? 1.6 : 2.3) * k, R * 0.27); g.lineTo(nb - ns * 0.6 * k, R * 0.33); g.closePath(); g.fillStyle = T.b; g.fill();
       g.beginPath(); g.moveTo(nb, R * 0.08); g.lineTo(nb + ns * (fem ? 1.6 : 2.3) * k, R * 0.27); g.lineTo(nb - ns * 0.6 * k, R * 0.33); g.lineWidth = 1.5; g.strokeStyle = INK; g.stroke(); }
     [-1, 1].forEach(function (e) { if (!(fz > 0.35 || e === Math.sign(sx))) return; eyeRA(g, fx + e * ex - (Math.abs(sx) > 0.55 ? Math.sign(sx) * 1.6 * k : 0), cy, e, sq, sx, k); });
+    if (V.specs) { /* clear thin-rimmed glasses (Mizuno): a soft rectangle over each visible eye, the bridge, the arm back to the ear when turned */
+      var SC = V.specsC || '#1c1a24';
+      [-1, 1].forEach(function (e) { if (!(fz > 0.35 || e === Math.sign(sx))) return; var cx = fx + e * ex - (Math.abs(sx) > 0.55 ? Math.sign(sx) * 1.6 * k : 0), w2 = 4.4 * k * sq, y0 = cy - 4.2 * k, y1 = cy + 3.0 * k;
+        g.beginPath(); g.moveTo(cx - w2, y0); g.lineTo(cx + w2, y0); g.lineTo(cx + w2 * 0.9, y1); g.lineTo(cx - w2 * 0.9, y1); g.closePath(); g.fillStyle = 'rgba(205,225,245,.14)'; g.fill();
+        g.lineWidth = 1.5 * k; g.strokeStyle = SC; g.stroke();
+        g.beginPath(); g.moveTo(cx - w2 * 0.6, y0 + 1.3 * k); g.lineTo(cx - w2 * 0.1, y0 + 1.1 * k); g.lineWidth = 0.9 * k; g.strokeStyle = 'rgba(240,244,255,.85)'; g.stroke();
+        if (Math.abs(sx) > 0.35) { var bs = -Math.sign(sx); g.beginPath(); g.moveTo(cx + bs * w2, y0 + 0.8 * k); g.lineTo(cx + bs * (w2 + R * 0.55), y0 + 2 * k); g.lineWidth = 1.4 * k; g.strokeStyle = SC; g.stroke(); } });
+      if (fz > 0.35) { g.beginPath(); g.moveTo(fx - ex + 4.4 * k * sq, cy - 2.8 * k); g.lineTo(fx + ex - 4.4 * k * sq, cy - 2.8 * k); g.lineWidth = 1.3 * k; g.strokeStyle = SC; g.stroke(); } }
     if (fem) [-1, 1].forEach(function (e) { if (!(fz > 0.35 || e === Math.sign(sx))) return; g.beginPath(); g.ellipse(fx + e * ex * 1.1, cy + 3.2 * k, 2.2 * k * sq, 0.95 * k, 0, 0, 7); g.fillStyle = 'rgba(240,110,120,.2)'; g.fill(); });
     if (Math.abs(sx) <= 0.55) { g.beginPath(); if (fem) { g.moveTo(fx + 0.1 * k, R * 0.3); g.lineTo(fx + 0.8 * k, R * 0.34); g.lineWidth = 0.9 * k; }
       else { g.moveTo(fx + 0.4 * k, R * 0.16); g.lineTo(fx + 1.1 * k, R * 0.3); g.lineTo(fx - 0.2 * k, R * 0.33); g.lineWidth = 1.0 * k; } g.strokeStyle = 'rgba(130,60,45,.75)'; g.stroke(); }
@@ -528,6 +545,30 @@
     var fwd = sx, back = -fwd;
     if (V.hair === 'shag') { RA_FU = (P && P.fringeUp) || 0; shag(g, R, HW, fz, sx, fwd, k); if (V.nf) earRA(g, R, fz, sx, k, T); }
     else if (V.hair === 'pony') pony(g, R, HW, fz, sx, fwd, k, P);
+    else if (V.hair === 'crew') { /* Gouki (cast pass): short, spiky black crew cut, a straight hairline across the brow, short sides */
+      var cp = [], N = 9, sd2 = Math.abs(sx) > 0.3, bk = fz <= -0.25;
+      cp.push([-HW * 1.02 - (fwd > 0 ? R * 0.12 : 0), bk ? R * 0.25 : -R * (sd2 ? (fwd > 0 ? -0.1 : 0.45) : 0.05)]);
+      for (var gi = 0; gi < N; gi++) { var gt = gi / (N - 1), an = PI * (0.04 + 0.92 * gt), rr = gi % 2 ? 1.0 : 1.24;
+        cp.push([-Math.cos(an) * HW * rr * (gi % 2 ? 1 : 1.02) - fwd * R * 0.1, -Math.sin(an) * R * rr * 0.9 - R * 0.3]); }
+      cp.push([HW * 1.02 + (fwd < 0 ? R * 0.12 : 0), bk ? R * 0.25 : -R * (sd2 ? (fwd < 0 ? -0.1 : 0.45) : 0.05)]);
+      if (bk) cp.push([HW * 0.75, R * 0.5], [-HW * 0.75, R * 0.5]);
+      else if (sd2) { cp.push([fwd * HW * 0.7, -R * 0.42], [fwd * HW * 0.1, -R * 0.5], [-fwd * HW * 0.35, -R * 0.3], [-fwd * HW * 0.6, R * 0.25], [-fwd * HW * 0.95, R * 0.2]); }
+      else cp.push([HW * 0.86, -R * 0.2], [HW * 0.7, -R * 0.36], [HW * 0.35, -R * 0.5], [HW * 0.1, -R * 0.4], [-HW * 0.2, -R * 0.52], [-HW * 0.55, -R * 0.42], [-HW * 0.8, -R * 0.34], [-HW * 0.86, -R * 0.2]);
+      g.beginPath(); cp.forEach(function (p, i) { if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.closePath(); g.lineJoin = 'round'; fillInk(g, H.b, 2.4);
+      g.save(); g.clip(); g.lineWidth = 1.2; g.strokeStyle = 'rgba(120,125,160,.55)'; for (var hs = -2; hs <= 2; hs++) { g.beginPath(); g.moveTo(hs * HW * 0.3 - fwd * R * 0.1, -R * 0.42); g.lineTo(hs * HW * 0.38 - fwd * R * 0.15, -R * 1.05); g.stroke(); } g.restore();
+      if (V.nf && !bk) earRA(g, R, fz, sx, k, T); }
+    else if (V.hair === 'neat') { /* Mizuno (cast pass): a smooth, neatly combed cap, a side-swept fringe resting above the brows, trimmed sides at the ear */
+      var np = [], sd3 = Math.abs(sx) > 0.3, bk3 = fz <= -0.25;
+      np.push([-HW * 1.03 - (fwd > 0 ? R * 0.1 : 0), bk3 ? R * 0.3 : (sd3 ? (fwd > 0 ? R * 0.2 : -R * 0.2) : R * 0.02)]);
+      for (var ni = 0; ni <= 16; ni++) { var na = PI * ni / 16; np.push([-Math.cos(na) * HW * 1.05 - fwd * R * 0.08, -Math.sin(na) * R * (ni % 2 ? 1.0 : 1.1) - R * 0.1]); }
+      np.push([HW * 1.03 + (fwd < 0 ? R * 0.1 : 0), bk3 ? R * 0.3 : (sd3 ? (fwd < 0 ? R * 0.2 : -R * 0.2) : R * 0.02)]);
+      if (bk3) np.push([HW * 0.8, R * 0.48], [0, R * 0.55], [-HW * 0.8, R * 0.48]);
+      else if (sd3) np.push([fwd * HW * 0.98, -R * 0.36], [fwd * HW * 0.6, -R * 0.44], [fwd * HW * 0.15, -R * 0.34], [-fwd * HW * 0.1, -R * 0.12], [-fwd * HW * 0.3, R * 0.0], [-fwd * HW * 0.55, R * 0.12], [-fwd * HW * 0.75, R * 0.02], [-fwd * HW * 0.98, R * 0.16]);
+      else np.push([HW * 0.9, -R * 0.05], [HW * 0.78, -R * 0.32], [HW * 0.35, -R * 0.44], [-HW * 0.05, -R * 0.36], [-HW * 0.25, -R * 0.24], [-HW * 0.55, -R * 0.36], [-HW * 0.86, -R * 0.2], [-HW * 0.92, -R * 0.02]);
+      g.beginPath(); np.forEach(function (p, i) { if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.closePath(); g.lineJoin = 'round'; fillInk(g, H.b, 2.4);
+      g.save(); g.clip(); g.lineWidth = 1.1; g.strokeStyle = 'rgba(120,125,165,.5)';
+      for (var nh = 0; nh < 4; nh++) { var px = (bk3 ? 0 : -HW * 0.35) + nh * HW * 0.22 - fwd * R * 0.1; g.beginPath(); g.moveTo(px - HW * 0.25, -R * 1.0); g.quadraticCurveTo(px + HW * 0.1, -R * 0.75, px + HW * 0.3, -R * 0.38); g.stroke(); }
+      g.restore(); if (V.nf && !bk3) earRA(g, R, fz, sx, k, T); }
     else if (V.hair === 'perm' || V.hair === 'curly') { /* punch perm: a tight cap of curls over the skull, cut square at the brow and above the ears; 'curly': Tetsu's looser, fuller curls */
       var CU = V.hair === 'curly', cs = [], n = CU ? 17 : 15, lo = fz > -0.25 ? (CU ? 0.3 : -0.08) : 0.55, AS = CU ? 0.9 : 0.95;
       for (var ci = 0; ci <= n; ci++) { var an = PI + lo - (PI + 2 * lo) * ci / n; cs.push([Math.cos(an) * HW * AS - fwd * R * 0.06, -Math.sin(an) * R * AS * (!CU && fz <= -0.25 ? 0.86 : 1) - R * (CU ? 0.2 : (fz <= -0.25 ? 0.02 : 0.12))]); }
@@ -612,7 +653,7 @@
       P.lean = 0.05 + b * 0.01; P.nod = 0.04; P.mouth = 'pain'; P.breath = b * 0.4;
       P.arm.R = { a: 0.3, b: 0.55, s: 0.1 }; P.arm.L = { a: 0.04, b: 0.22, s: 0.14 };
       P.coat = { dz: 2, dx: 0, fl: 2, ph: 1, hy: 0 }; P.pz = -1; return P; }
-    if (WHO === 'RYO') { /* Ryo's kneel (Erik t1706u): a real one-knee kneel at his v7 run proportions: front foot planted with the shin upright and the thigh level,
+    if (WHO === 'RYO' || V.knRyo) { /* Ryo's kneel (Erik t1706u; cast pass t1732u: Bando / Mizuno / Gouki use the same grounded one-knee kneel): a real one-knee kneel at his v7 run proportions: front foot planted with the shin upright and the thigh level,
        * back knee on the ground with the shin flat behind and the toes tucked, torso near upright with a small forward lean, forearm resting on the front knee */
       P.leg.R = { t: 1.45, k: 1.45, s: 0.14 }; P.leg.L = { t: -0.12, k: 1.62, s: 0.12, f: -0.35 };
       P.lean = 0.16 + b * 0.015; P.nod = 0.14; P.mouth = 'pain'; P.breath = b * 0.5;
@@ -777,6 +818,12 @@
     g.lineCap = 'round';
     if (P.prop === 'cig' && !P.cig) { g.beginPath(); g.moveTo(h[0] - 2 * k, h[1] - 3 * k); g.lineTo(h[0] + 6 * k, h[1] - 6 * k); g.lineWidth = 2 * k; g.strokeStyle = INK; g.stroke(); g.lineWidth = 1.3 * k; g.strokeStyle = '#f4f2ea'; g.stroke();
       g.beginPath(); g.arc(h[0] + 6.5 * k, h[1] - 6.2 * k, 1.3 * k, 0, 7); g.fillStyle = '#ff7a2a'; g.fill(); }
+    if (P.prop === 'book') { /* Mizuno's hardback, held flat against the thigh (hidden when that hand is behind him) */
+      var hz = pr(J.handR)[2], lz = pr(J.handL)[2], sv = Math.abs(Math.sin(o.A));
+      if (!(sv > 0.6 && hz < lz)) { g.save(); g.translate(h[0], h[1] + 2 * k); g.rotate(Math.atan2(uy, ux) - PI / 2); var bw2 = (4 + 10 * sv) * k, bh2 = 19 * k;
+        g.beginPath(); g.rect(-bw2 / 2, -bh2 * 0.35, bw2, bh2); fillInk(g, '#26365e', 1.6); g.fillStyle = '#3a4c7c'; g.fillRect(-bw2 / 2 + 1, -bh2 * 0.35 + 1, Math.max(1.5 * k, bw2 * 0.25), bh2 - 2);
+        if (sv > 0.6) { g.fillStyle = '#e8e2cc'; g.fillRect(bw2 / 2 - 2.2 * k, -bh2 * 0.35 + 1.5 * k, 1.6 * k, bh2 - 3 * k); }
+        g.restore(); g.beginPath(); g.ellipse(h[0], h[1] - 0.5 * k, 3.3 * k, 3.0 * k, 0, 0, 7); fillInk(g, tri(COL.skin).b, 1.2); } }
     if (P.prop === 'can') { g.save(); g.translate(h[0], h[1]); g.rotate(Math.atan2(uy, ux) - PI / 2); g.beginPath(); g.rect(-3.6 * k, -4 * k, 7.2 * k, 14 * k); fillInk(g, '#d0242c', 1.4);
       g.beginPath(); g.rect(-2 * k, 10 * k, 4 * k, 3 * k); fillInk(g, '#e8e8ec', 1.2); g.restore(); }
     if (P.prop === 'knife') { var bx = h[0] + ux * 3 * k, by = h[1] + uy * 3 * k, ex = bx + ux * 15 * k, ey = by + uy * 15 * k, nx = -uy, ny = ux;

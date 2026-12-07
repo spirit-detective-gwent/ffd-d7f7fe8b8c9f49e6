@@ -89,9 +89,9 @@ Slim reference = Ryo v7 (shX 21, legR 10.4/9.2/7.4, armR 6.8/6.1). Thick referen
 | "Nails" Kuroda | mb2_arcadeB_* | thick ("heavy, broad, imposing") | unchanged |
 | Street Punk Tetsu | chinpira1B_* | thick (brawler, thick neck) | unchanged |
 | "High-Score" Jin | mb2_gameKB_* | slim ("lean and tall") | was thick: redone slim Dec 7 (overworld sheets only; bsp_jin_* untouched) |
-| Gouki Daimon | gouki (+ kneel, down, cw) | slim by default (gang leader, not described as heavy) | next (item 8) |
-| Bando / Kurata / Mai | bando, mb_field / mb_cafe / mb_art | slim | to do |
-| Mizuno Sho | mizuno | slim | to do |
+| Gouki Daimon | gouki (+ kneel, down, cw) | slim by default (gang leader, not described as heavy) | DONE (overworld sheets walk/cw/run/hurt/kn/map/lie on the shared rig, tools/goukiredraw; gouki_down / gouki_kneel / battle art untouched) |
+| Bando / Kurata / Mai | bando, mb_field / mb_cafe / mb_art | slim | Bando DONE (tools/castredraw, walk/cw/run/hurt/kn/map/lie); Kurata and Mai to do |
+| Mizuno Sho | mizuno | slim | DONE (tools/castredraw: cw/kn/walk/map; mb_lib battle art untouched) |
 | Gouki's crew | bully1-4 | slim, except Bruiser (bully, described as a blob / big) = thick | to do |
 | Intro students, Saeki, Drumline Boy, Art Club Girl, named + background students | see table above | slim | to do |
 | Nurse Shiraishi | nurse | slim | to do |
