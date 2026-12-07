@@ -108,3 +108,9 @@ Slim reference = Ryo v7 (shX 21, legR 10.4/9.2/7.4, armR 6.8/6.1). Thick referen
 - Handheld / race / side-quest: hc_haru, hc_kaito, hc_rin (challenger sprites: card-battle art, NOT redrawn), hc2_dashY, hc2_genY, hc2_hayamiY, hc2_kojiY, hc2_mayuY,
   rc_gen, rc_kota, rc_rei, rc_shin, rc_taichi, rc_yuma, rs_hoshi, rs_jun, rs_ren, rs_sho, rs_taro, s_pony, fc_kameY.
 - Night shift: ns_hire_hiro, ns_hire_jun, ns_hire_taki, ns_kenta. Ch2 extras: c2_bosoK2, c2_suitK1, c2_suitK2, ck_hostessK, n13flipY.
+
+## Used cells (Erik t1743u: only these are repainted; every other cell keeps the old art)
+- Gouki (THICK build, t1742u): gouki_cw / gouki_walk / gouki_run all 4 directions (BW_IDS walker; gkStepTo animates cw row 0), gouki_kn row 0 cols 0-3 (front kneel, knf breathing),
+  gouki_hurt row 0 (hurtPlay dir 0), gouki_map, gouki_lie (gkFloorPose). Never: gouki_down, gouki_kneel, gouki_fig (card / KO art).
+- Bando: bando_walk / bando_run / bando_cw all directions (BW_IDS), bando_kn row 0 (front kneel, fldKneelMid dir 0), bando_hurt, bando_map, bando_lie.
+- Mizuno: mizuno_cw col 2 row 0 (front stand), mizuno_kn row 0 (front kneel), mizuno_walk row 2 only (nurse memory scene), mizuno_map.
