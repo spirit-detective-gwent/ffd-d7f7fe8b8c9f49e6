@@ -32,4 +32,14 @@
     COL: { boot: '#2c2a36', coat: '#c4b0dc', coatIn: '#1e2648', cuff: '#c4b0dc', collar: '#26305a' } });
   /* Gouki's crew: the sukeban (bully3), long brown hair, ankle-length skirt, aura */
   F.VARS.BULLY3 = girl({ mapW: 58, aura: 1, coat: { len: 76, rB: 34 }, gh: { len: 2.8 }, COL: { hair: '#5a3420', hairD: '#7a5034', brow: '#3a2010' } });
+  /* distinct faces (t1747u: named girls get their own face, not just hair): eye shape / tilt / spacing, iris colour, face width and chin, mouth, freckles or a beauty mark */
+  var FACES = {
+    MAI:    { eyeH: 0.8, eyeTilt: 1.0, faceW: 0.96, chinL: 1.03, mole: -1, mouthW: 0.9, mouthC: 0.35, COL: { iris: '#3a1820', irisL: '#8a3a4a' } },
+    PAINT:  { eyeH: 1.15, eyeW: 1.02, freck: 1, mouthW: 1.2, mouthC: 1.3, faceW: 1.01, COL: { iris: '#1f3a24', irisL: '#4f8a5a' } },
+    HINA:   { eyeH: 1.22, eyeW: 1.06, faceW: 1.03, chinL: 0.95, mouthW: 0.95, mouthC: 0.9, COL: { iris: '#3a2416', irisL: '#8a5a32' } },
+    MIO:    { eyeH: 1.0, eyeTilt: -0.8, eyeSp: 0.94, mouthW: 0.78, mouthC: 0.5, COL: { iris: '#26303e', irisL: '#5a7090' } },
+    KAEDEF: { eyeH: 0.86, faceW: 0.94, chinL: 1.06, mole: 1, mouthW: 0.9, mouthC: 0.4, COL: { iris: '#3a3016', irisL: '#8a7a3a' } },
+    AYAF:   { eyeH: 0.95, eyeTilt: 1.4, eyeSp: 1.04, mouthC: 1.0, COL: { iris: '#30244a', irisL: '#7a5aa8' } },
+    BULLY3: { eyeH: 0.7, eyeTilt: 0.6, mouthW: 1.05, mouthC: 0.1, chinW: 0.9, COL: { iris: '#20140e', irisL: '#5a3a26' } } };
+  Object.keys(FACES).forEach(function (id) { var f = FACES[id], G = F.VARS[id]; for (var k in f) { if (k === 'COL') G.COL = Object.assign({}, G.COL, f.COL); else G[k] = f[k]; } });
 })();

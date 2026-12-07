@@ -445,15 +445,15 @@
         /* the brow: thick, high at the temple, driven down onto the eye at the nose side, with a short knot at the inner end */
         g.beginPath(); g.moveTo(cx - e * w * 1.1, cy - 6.0 * k); g.quadraticCurveTo(cx + e * w * 0.2, cy - 5.0 * k, cx + e * w * 1.25, cy - 1.6 * k); g.lineWidth = 2.5 * k; g.strokeStyle = COL.brow; g.stroke();
         g.beginPath(); g.moveTo(cx + e * w * 0.95, cy - 3.2 * k); g.lineTo(cx + e * w * 1.5, cy - 4.4 * k); g.lineWidth = 1.2 * k; g.stroke(); g.lineCap = 'butt'; }
-      function eyeRA(g, cx, cy, e, sq, sx, k) { if (V.scowl && Math.abs(sx) > 0.55 && !RA_OE) return scowlEye(g, cx, cy, e, sq, k); var fem = !!V.fem, w = (fem ? 4.3 : 4.2) * k * sq, h = (fem ? 2.95 : 2.0) * k, inn = cx - e * w, out = cx + e * w;
-    function shape() { g.beginPath(); if (fem) { g.moveTo(inn, cy + 0.4 * k); g.bezierCurveTo(cx - e * w * 0.45, cy - h * 1.3, cx + e * w * 0.55, cy - h * 1.3, out + e * 0.3 * k, cy - h * 0.3); g.quadraticCurveTo(cx + e * w * 0.25, cy + h * 1.1, inn, cy + 0.4 * k); }
+      function eyeRA(g, cx, cy, e, sq, sx, k) { if (V.scowl && Math.abs(sx) > 0.55 && !RA_OE) return scowlEye(g, cx, cy, e, sq, k); var fem = !!V.fem, w = (fem ? 4.3 : 4.2) * k * sq * (V.eyeW || 1), h = (fem ? 2.95 : 2.0) * k * (V.eyeH || 1), inn = cx - e * w, out = cx + e * w, et = (V.eyeTilt || 0) * k; /* cast pass: eye shape per character */
+    function shape() { g.beginPath(); if (fem) { g.moveTo(inn, cy + 0.4 * k); g.bezierCurveTo(cx - e * w * 0.45, cy - h * 1.3, cx + e * w * 0.55, cy - h * 1.3 - et, out + e * 0.3 * k, cy - h * 0.3 - et); g.quadraticCurveTo(cx + e * w * 0.25, cy + h * 1.1, inn, cy + 0.4 * k); }
       else { g.moveTo(inn, cy + 0.5 * k); g.bezierCurveTo(cx - e * w * 0.35, cy - h * 0.85, cx + e * w * 0.5, cy - h * 1.3, out, cy - h * 0.45); g.quadraticCurveTo(cx + e * w * 0.15, cy + h * 1.05, inn, cy + 0.5 * k); } }
-    function upper() { g.beginPath(); if (fem) { g.moveTo(inn, cy + 0.4 * k); g.bezierCurveTo(cx - e * w * 0.45, cy - h * 1.3, cx + e * w * 0.55, cy - h * 1.3, out + e * 0.3 * k, cy - h * 0.3); }
+    function upper() { g.beginPath(); if (fem) { g.moveTo(inn, cy + 0.4 * k); g.bezierCurveTo(cx - e * w * 0.45, cy - h * 1.3, cx + e * w * 0.55, cy - h * 1.3 - et, out + e * 0.3 * k, cy - h * 0.3 - et); }
       else { g.moveTo(inn, cy + 0.5 * k); g.bezierCurveTo(cx - e * w * 0.35, cy - h * 0.85, cx + e * w * 0.5, cy - h * 1.3, out, cy - h * 0.45); } }
     shape(); g.fillStyle = '#f7f5f2'; g.fill();
     g.save(); shape(); g.clip(); var ix = cx + sx * w * 0.35, iy = cy + (fem ? 0.25 : 0.35) * k, irx = (fem ? 2.2 : 1.9) * k * Math.max(0.7, sq), iry = (fem ? 2.8 : 2.0) * k;
-    g.beginPath(); g.ellipse(ix, iy, irx, iry, 0, 0, 7); g.fillStyle = fem ? '#3b3350' : '#3a2416'; g.fill();
-    g.beginPath(); g.ellipse(ix, iy + iry * 0.45, irx * 0.85, iry * 0.5, 0, 0, 7); g.fillStyle = fem ? '#6c60a2' : '#6e4a2c'; g.fill();
+    g.beginPath(); g.ellipse(ix, iy, irx, iry, 0, 0, 7); g.fillStyle = COL.iris || (fem ? '#3b3350' : '#3a2416'); g.fill();
+    g.beginPath(); g.ellipse(ix, iy + iry * 0.45, irx * 0.85, iry * 0.5, 0, 0, 7); g.fillStyle = COL.irisL || (fem ? '#6c60a2' : '#6e4a2c'); g.fill();
     g.beginPath(); g.ellipse(ix, iy, irx * 0.45, iry * 0.5, 0, 0, 7); g.fillStyle = '#120f18'; g.fill();
     g.beginPath(); g.rect(cx - w * 2, cy - h * 2, w * 4, h * 0.95); g.fillStyle = 'rgba(70,40,50,.2)'; g.fill(); /* lid shadow */
     g.beginPath(); g.arc(ix - irx * 0.35, iy - iry * 0.4, (fem ? 0.8 : 0.6) * k, 0, 7); g.fillStyle = '#fff'; g.fill();
@@ -467,7 +467,7 @@
     else { var up = e > 0 ? 0.7 * k : 0; g.moveTo(cx - e * w * 0.95, cy - 2.6 * k); g.quadraticCurveTo(cx + e * w * 0.2, cy - 4.4 * k - up, cx + e * w * 1.2, cy - 4.2 * k - up); g.lineWidth = 2.1 * k; }
     g.strokeStyle = COL.brow; g.stroke(); }
   var RA_OE = 0; /* per-pose open near eye at three-quarter turns (P.openEye: the chair sit, Erik t1713u) instead of the profile scowl slit */
-  function faceRA(g, R, fz, sx, k, P, T) { RA_OE = (P && P.openEye) || 0; var fem = !!V.fem, HWf = R * ((fem ? 0.82 : 0.87) + 0.08 * Math.abs(sx)), cw = (fem ? 0.2 : 0.3) * R, chX = sx * R * 0.34, chY = R * (fem ? 1.0 : 1.03);
+  function faceRA(g, R, fz, sx, k, P, T) { RA_OE = (P && P.openEye) || 0; var fem = !!V.fem, HWf = R * ((fem ? 0.82 : 0.87) + 0.08 * Math.abs(sx)) * (V.faceW || 1), cw = (fem ? 0.2 : 0.3) * R * (V.chinW || 1), chX = sx * R * 0.34, chY = R * (fem ? 1.0 : 1.03) * (V.chinL || 1); /* cast pass: per-character face shape */
     var jR = HWf * (sx < 0 ? 1 - 0.55 * Math.abs(sx) : 1), jL = HWf * (sx > 0 ? 1 - 0.55 * Math.abs(sx) : 1), jy = R * (fem ? 0.6 : 0.62);
     function fpath() { g.beginPath(); g.moveTo(-HWf, -0.05 * R); g.ellipse(0, -0.05 * R, HWf, R * 0.98, 0, PI, 0); g.quadraticCurveTo(jR * (sx > 0 ? 1 - 0.12 * sx : 1), jy, chX + cw * (1 - 0.4 * Math.abs(sx)) + Math.max(0, sx) * R * 0.08, R * 0.86);
       g.quadraticCurveTo(chX, chY + 0.06 * R, chX - cw * (1 - 0.4 * Math.abs(sx)) + Math.min(0, sx) * R * 0.08, R * 0.86); g.quadraticCurveTo(-jL * (sx < 0 ? 1 + 0.12 * sx : 1), jy, -HWf, -0.05 * R); g.closePath(); }
@@ -475,7 +475,7 @@
     g.save(); fpath(); g.clip(); g.beginPath(); g.ellipse(HWf * 1.38 + sx * R * 0.25, R * 0.12, R * 0.6, R * 1.25, 0, 0, 7); g.fillStyle = T.s; g.globalAlpha = 0.85; g.fill();
     g.globalAlpha = 0.3; g.beginPath(); g.ellipse(0, -R * 0.4, HWf * 1.1, R * 0.17, 0, 0, 7); g.fill(); g.globalAlpha = 1; g.restore();
     if (fz <= -0.25) return;
-    var fx = sx * R * 0.5, sq = Math.max(0.55, Math.abs(fz)), ex = R * (fem ? 0.33 : 0.31) * Math.abs(fz), cy = fem ? 1.2 * k : -0.2 * k;
+    var fx = sx * R * 0.5, sq = Math.max(0.55, Math.abs(fz)), ex = R * (fem ? 0.33 : 0.31) * Math.abs(fz) * (V.eyeSp || 1), cy = (fem ? 1.2 * k : -0.2 * k) + (V.eyeY || 0) * k;
     if (Math.abs(sx) > 0.55) { var ns = Math.sign(sx), nb = ns * HWf; g.beginPath(); g.moveTo(nb - ns * 0.5 * k, R * 0.08); g.lineTo(nb + ns * (fem ? 1.6 : 2.3) * k, R * 0.27); g.lineTo(nb - ns * 0.6 * k, R * 0.33); g.closePath(); g.fillStyle = T.b; g.fill();
       g.beginPath(); g.moveTo(nb, R * 0.08); g.lineTo(nb + ns * (fem ? 1.6 : 2.3) * k, R * 0.27); g.lineTo(nb - ns * 0.6 * k, R * 0.33); g.lineWidth = 1.5; g.strokeStyle = INK; g.stroke(); }
     [-1, 1].forEach(function (e) { if (!(fz > 0.35 || e === Math.sign(sx))) return; eyeRA(g, fx + e * ex - (Math.abs(sx) > 0.55 ? Math.sign(sx) * 1.6 * k : 0), cy, e, sq, sx, k); });
@@ -488,11 +488,13 @@
         if (Math.abs(sx) > 0.35) { var bs = -Math.sign(sx); g.beginPath(); g.moveTo(cx + bs * w2, y0 + 0.8 * k); g.lineTo(cx + bs * (w2 + R * 0.55), y0 + 2 * k); g.lineWidth = 1.4 * k; g.strokeStyle = SC; g.stroke(); } });
       if (fz > 0.35) { g.beginPath(); g.moveTo(fx - ex + 4.4 * k * sq, cy - 2.8 * k); g.lineTo(fx + ex - 4.4 * k * sq, cy - 2.8 * k); g.lineWidth = 1.3 * k; g.strokeStyle = SC; g.stroke(); } }
     if (fem) [-1, 1].forEach(function (e) { if (!(fz > 0.35 || e === Math.sign(sx))) return; g.beginPath(); g.ellipse(fx + e * ex * 1.1, cy + 3.2 * k, 2.2 * k * sq, 0.95 * k, 0, 0, 7); g.fillStyle = 'rgba(240,110,120,.2)'; g.fill(); });
+    if (V.freck) [-1, 1].forEach(function (e) { if (!(fz > 0.35 || e === Math.sign(sx))) return; [[-1.6, 3.6], [0, 4.4], [1.6, 3.6], [0.8, 5.4]].forEach(function (d) { g.beginPath(); g.arc(fx + e * ex * 1.05 + d[0] * k, cy + d[1] * k, 0.45 * k, 0, 7); g.fillStyle = 'rgba(150,80,50,.55)'; g.fill(); }); });
+    if (V.mole && fz > 0.2) { var me = V.mole; g.beginPath(); g.arc(fx + me * ex * 1.15, cy + 5.2 * k, 0.6 * k, 0, 7); g.fillStyle = 'rgba(60,30,25,.8)'; g.fill(); }
     if (Math.abs(sx) <= 0.55) { g.beginPath(); if (fem) { g.moveTo(fx + 0.1 * k, R * 0.3); g.lineTo(fx + 0.8 * k, R * 0.34); g.lineWidth = 0.9 * k; }
       else { g.moveTo(fx + 0.4 * k, R * 0.16); g.lineTo(fx + 1.1 * k, R * 0.3); g.lineTo(fx - 0.2 * k, R * 0.33); g.lineWidth = 1.0 * k; } g.strokeStyle = 'rgba(130,60,45,.75)'; g.stroke(); }
     var mx = fx + Math.sign(sx) * Math.abs(sx) * 0.6 * k, my = R * (fem ? 0.55 : 0.52), ms = Math.max(0.5, Math.abs(fz)), mo = P && P.mouth;
     if (mo === 'pain' || mo === 'shout') { g.beginPath(); g.ellipse(mx, my + 0.4 * k, 2.4 * k * ms, 1.8 * k, 0, 0, 7); g.fillStyle = COL.mouth; g.fill(); g.lineWidth = 1; g.strokeStyle = INK; g.stroke(); }
-    else if (fem) { g.beginPath(); g.moveTo(mx - 1.7 * k * ms, my); g.quadraticCurveTo(mx, my + 0.7 * k, mx + 1.7 * k * ms, my); g.lineWidth = 1.1 * k; g.strokeStyle = COL.mouth; g.stroke();
+    else if (fem) { var mw = V.mouthW || 1, mc = V.mouthC != null ? V.mouthC : 0.7; g.beginPath(); g.moveTo(mx - 1.7 * k * ms * mw, my); g.quadraticCurveTo(mx, my + mc * k, mx + 1.7 * k * ms * mw, my); g.lineWidth = 1.1 * k; g.strokeStyle = COL.mouth; g.stroke();
       g.beginPath(); g.moveTo(mx - 0.8 * k * ms, my + 1.5 * k); g.quadraticCurveTo(mx, my + 1.9 * k, mx + 0.8 * k * ms, my + 1.5 * k); g.lineWidth = 0.7 * k; g.strokeStyle = 'rgba(170,80,80,.4)'; g.stroke(); }
     else if (V.scowl && Math.abs(sx) > 0.55) { var es = Math.sign(sx); g.beginPath(); g.moveTo(mx - es * 2.2 * k, my - 0.1 * k); g.quadraticCurveTo(mx, my - 0.3 * k, mx + es * 1.7 * k, my + 0.7 * k); g.lineWidth = 1.5 * k; g.strokeStyle = COL.mouth; g.lineCap = 'round'; g.stroke(); g.lineCap = 'butt'; } /* set mouth, the front corner pulled down */
         else { g.beginPath(); g.moveTo(mx - 2.6 * k * ms, my + 0.4 * k); g.quadraticCurveTo(mx, my + 1.0 * k, mx + 2.4 * k * ms, my - 0.5 * k); g.lineWidth = 1.3 * k; g.strokeStyle = COL.mouth; g.stroke();
