@@ -9,6 +9,10 @@ USED={ # name: (orig png, cell w, h, set of used (c,r) or rows)
  'bando_kn':(O+'cast/orig/bando_kn.png',208,272,{(c,0) for c in range(4)}),
  'mizuno_kn':(O+'cast/orig/mizuno_kn.png',208,272,{(c,0) for c in range(4)}),
  'mizuno_cw':(O+'cast/orig/mizuno_cw.png',208,272,{(2,0)}),
+ 'mai_kn':(O+'cast/origF/mai_kn.png',208,272,{(c,0) for c in range(4)}),
+ 'mai_hurt':(O+'cast/origF/mai_hurt.png',208,272,{(c,0) for c in range(4)}),
+ 'paint_kn':(O+'cast/origF/paint_kn.png',208,272,{(c,0) for c in range(4)}),
+ 'paint_hurt':(O+'cast/origF/paint_hurt.png',208,272,{(c,0) for c in range(4)}),
  'mizuno_walk':(O+'cast/orig/mizuno_walk.png',192,256,{(c,2) for c in range(4)}),
 }
 d=sys.argv[1]

@@ -8,19 +8,19 @@
     S: { hipY: 86, hipX: 8.0, thigh: 44, shin: 42, foot: 15.5, torso: 53, shX: 15, uarm: 25, farm: 23, neck: 6, headR: 18.5 },
     COL: { coat: '#eceae6', coatIn: '#1e2648', trim: '#e8ecf0', shirt: '#eceae6', cuff: '#eceae6', collar: '#26305a', scarf: '#c8263a', tie: '#c8263a', boot: '#f2f0ec', shoe: '#1c1a1e',
       skin: '#f2caa8', hair: '#17151f', hairD: '#38364c', brow: '#17151f', belt: '#26305a' },
-    coat: { len: 50, rT: 15, rM: 14.5, rB: 30, fl: 0.15, noEdge: 1, zT: 9.5, zM: 11, zB: 26, lining: 0, kanji: 0, gap: 0.0, closed: 1, pin: 0, back: 0, lowC: '#26305a', lowY: 6 },
+    coat: { len: 54, rT: 15, rM: 14.5, rB: 30, fl: 0.15, noEdge: 1, zT: 9.5, zM: 11, zB: 26, lining: 0, kanji: 0, gap: 0.0, closed: 1, pin: 0, back: 0, lowC: '#26305a', lowY: 6 },
     hair: 'girl', gh: { len: 2.6 }, sword: 0, sock: 1, sockH: 0.5, fem: 1, bare: 1, nf: 1 };
   function deep(o) { return JSON.parse(JSON.stringify(o)); }
   function FSTU() { var G = deep(A); var B = deep(FBASE); for (var k in B) G[k] = (k === 'COL' || k === 'coat' || k === 'S') ? Object.assign({}, G[k] || {}, B[k]) : B[k]; return G; }
   function girl(o) { var G = FSTU(); o = deep(o); for (var k in o) G[k] = (k === 'COL' || k === 'coat' || k === 'gh') ? Object.assign({}, G[k] || {}, o[k]) : o[k]; return G; }
   F.FSTU = FSTU; F.girl = girl;
   /* Mai (drum-line captain): the base itself + long black hair, pink headband, aura */
-  F.VARS.MAI = girl({ aura: 1, coat: { len: 62, rB: 33 }, gh: { len: 3.0 }, band: 1, bandC: '#e0508a', bandSun: 0 });
+  F.VARS.MAI = girl({ aura: 1, coat: { len: 72, rB: 34 }, gh: { len: 3.0 }, band: 1, bandC: '#e0508a', bandSun: 0 });
   /* Art Club Girl (paint): orange bob under a red bandana, beige smock over a yellow tee, ankle socks */
   F.VARS.PAINT = girl({ mapW: 98, aura: 1, gh: { len: 0.9 }, band: 1, bandC: '#c8302e', bandSun: 0, sockH: 0.72,
     COL: { coat: '#e2d6b8', coatIn: '#1e2648', cuff: '#e2d6b8', hair: '#c8642a', hairD: '#e08a4a', brow: '#a04a1e', collar: '#e2d6b8', scarf: '#e8c040', tie: '#e8c040' } });
   /* Hina: long straight black hair with a red clip, white sailor top, navy skirt, black tights */
-  F.VARS.HINA = girl({ mapW: 72, gh: { len: 2.8, clip: '#d0242c' }, sock: 0, legC: '#2a2834' });
+  F.VARS.HINA = girl({ mapW: 72, gh: { len: 2.8, clip: '#d0242c' }, sock: 1, sockH: 0.97, legC: '#2a2834', COL: { boot: '#2a2834' } });
   /* Mio: brown side braid, glasses, beige cardigan */
   F.VARS.MIO = girl({ mapW: 73, gh: { len: 0.7, braid: 1, tie: '#4a6ab0' }, specs: 1,
     COL: { coat: '#cdb48a', coatIn: '#1e2648', cuff: '#cdb48a', hair: '#7a4a2a', hairD: '#9a6a44', brow: '#5a321a', collar: '#26305a', scarf: '#26305a' } });
@@ -28,6 +28,6 @@
   F.VARS.KAEDEF = girl({ mapW: 72, gh: { len: 0.3, bun: 1 }, specs: 1,
     COL: { hair: '#9a4a2a', hairD: '#b8683e', brow: '#6a2e18' }, coat: { lowC: '#8a5a34', lowY: 22 } });
   /* Aya: black twin tails with pink ties, lavender cardigan, dark tights */
-  F.VARS.AYAF = girl({ mapW: 76, gh: { len: 0.6, twin: 2.0, tie: '#e0508a' }, sock: 0, legC: '#2c2a36',
-    COL: { coat: '#c4b0dc', coatIn: '#1e2648', cuff: '#c4b0dc', collar: '#26305a' } });
+  F.VARS.AYAF = girl({ mapW: 76, gh: { len: 0.6, twin: 2.0, tie: '#e0508a' }, sock: 1, sockH: 0.97, legC: '#2c2a36',
+    COL: { boot: '#2c2a36', coat: '#c4b0dc', coatIn: '#1e2648', cuff: '#c4b0dc', collar: '#26305a' } });
 })();

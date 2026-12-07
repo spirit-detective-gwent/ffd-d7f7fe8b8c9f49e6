@@ -183,7 +183,7 @@
           if (CV.buttons && front > -0.2) [0.12, 0.36, 0.6, 0.84].forEach(function (u) { var bx = (1 - u) * (1 - u) * e0[0] + 2 * u * (1 - u) * e1[0] + u * u * e2[0], by = (1 - u) * (1 - u) * e0[1] + 2 * u * (1 - u) * e1[1] + u * u * e2[1];
             g.beginPath(); g.arc(bx + (q === 0 ? -2.6 : 2.6) * k * Math.max(0.3, Math.abs(fz)), by, 1.9 * k, 0, 7); g.fillStyle = '#d8b04a'; g.fill(); g.lineWidth = 0.9; g.strokeStyle = '#5a3e10'; g.stroke(); }); }
         if (!inside) { g.beginPath(); g.moveTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.lineWidth = 2 * k; g.strokeStyle = INK; g.stroke();
-          if (CV.len > 20) { g.beginPath(); g.moveTo(c[0], c[1] - 2.5 * k); g.lineTo(d[0], d[1] - 2.5 * k); g.lineWidth = 1.4 * k; g.strokeStyle = COL.trim; g.stroke(); }
+          if (CV.len > 20 && !CV.noEdge) { g.beginPath(); g.moveTo(c[0], c[1] - 2.5 * k); g.lineTo(d[0], d[1] - 2.5 * k); g.lineWidth = 1.4 * k; g.strokeStyle = COL.trim; g.stroke(); }
           else if (CV.rib) { g.beginPath(); g.moveTo(c[0], c[1] - 3.2 * k); g.lineTo(d[0], d[1] - 3.2 * k); g.lineWidth = 6 * k; g.strokeStyle = COL.trim; g.stroke(); }
           else { g.beginPath(); g.moveTo(c[0], c[1] - 3 * k); g.lineTo(d[0], d[1] - 3 * k); g.lineWidth = 3.2 * k; g.strokeStyle = tri(COL.coat).s; g.stroke(); } }
         if (!inside && CV.kanji && (q === 1 || q === N - 2) && front > 0.2) glyphTen(g, (m1[0] + m2[0] + c[0] + d[0]) / 4, (m1[1] + c[1]) / 2 + 4 * k, 4.6 * k, front);
