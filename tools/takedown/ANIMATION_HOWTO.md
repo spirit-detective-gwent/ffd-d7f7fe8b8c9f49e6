@@ -131,16 +131,16 @@ python3 mp/sbs.py "fixed:440,130,820,560:ref/rb_td" 36 78 td/r2 shots/takedown/s
 - Contact sheets of the reference crops and of ours at the same frame indices (see the strip snippets in the git log). Look for: foot split at contact, planted foot staying put, the trailing foot not floating, hands actually on the contact points, the KO frame lining up with the reference beat.
 - Measure, don't eyeball, when you can. Use `strideStats`, the lock check, and pixel marks for heights and lean.
 
-## 4. Status (2026-12-07)
+## 4. Status (2026-12-07, 3:50 PM EST)
 
 | Item | State |
 |---|---|
-| Crouch-run (Ryo, Aoi) traced from ref_b f33–61 | Erik: "generally looks good". Stride fix + trailing-foot fix done (commit 3c50d7a), **awaiting his re-check** |
-| Ryo rear takedown (front headlock, two pulls, KO on the 2nd, shove down), traced from ref_b f36–78 | **[IN PROGRESS]** v2 rendered (`sbs_ryo_takedown_thug_s.mp4`), awaiting Erik |
-| Aoi rear takedown (hook, sweep, hard drop, hilt slam), from ref_a f28–114 beats | **[IN PROGRESS]** v2 rendered (`sbs_aoi_takedown_thug_s.mp4`), coarser marks, awaiting Erik |
-| THUG_T versions of the v2 takedowns | not rendered yet |
-| Cinematic layer in game (camera, slow-mo, hit-stop + SFX, lone ease-out, group battle start, interrupt restore) | **NOT STARTED in game**. Only simulated in the rejected v1 harness clips |
-| Front / back ambush | yours. Same method |
+| Crouch-run (Ryo, Aoi) traced from ref_b f33-61 | **Approved by Erik** ("absolutely beautiful"). In game as the Alley Cat sneak sheets `*_snk(_cap)`, uniform + 13 outfits (commit 474d1aa, token ra5) |
+| Ryo v3 (grab, throw-down, kneel, kneeling headlock, neck pull-up KO), ref_b f36-111 hand marks | **Approved**. In game (`@@FFF_TD3`, commits 1779c28, fb4fc48, 1315169) |
+| Aoi v3 (sheathed hook behind the knees, hard drop, hilt slam KO), ref_a beats | **Approved**. In game (same commits) |
+| Cinematic | In game: Alley Cat sting 1.42x approach / 1.55x hit, 0.35x ease into the KO, 330 ms hit-stop + opn_punch / opn_blunt |
+| Outcome rule | **Changed (Erik t1770u/t1771u)**: lone enemy = KO (stays down, attacker stands, camera eases out); crew = battle from the hit freeze (free first turn / downed opening still apply). Replaces the level-gap rule for Alley Cat only |
+| Front / back regular ambush | the other bot's job; see section 7 |
 
 ## 5. Lessons learned
 - **v1 was rejected ("Scooby-Doo walk")** because it was built from a few stills plus the game's old motion style: exaggerated knee pumping, feet staying under the body, made-up timing. Trace the real clip at native fps instead.
@@ -150,11 +150,43 @@ python3 mp/sbs.py "fixed:440,130,820,560:ref/rb_td" 36 78 td/r2 shots/takedown/s
 - MediaPipe needs a single, clearly visible body. Expect to hand-mark anything with two people touching.
 - A rear camera can't show side-view angles. Say so in reports, and calibrate on the most side-on frames.
 
-## 6. Wiring into the game (ONLY after Erik approves the motion) [NOT DONE YET]
-- Bake the approved motion into sprite sheets with the same code-painted pipeline (`tools/castredraw` / `tools/goukiredraw` show the bake / block / apply pattern: bake.html -> bake.py -> block.js between markers -> apply.py into `index.html`). Card-battle art stays untouched.
-- Implement the cinematic layer in the overworld only, restore everything on end/interrupt, and use the true-pause clock from save-solid.
-- Testing rules: run the play-throughs at 4x (sped up in the harness only); rerun any failure at 1x to confirm it's real; 0 console errors.
-  - Every suite exports `SITE`, `FFD` and `FFD_INDEX` for the tree under test, and uses free ports.
-  - Wait while the load average is above 6, and kill only your own PIDs.
-  - Our suite runner is `/workspace/ch1-redraw/test/run17.sh` (unisets, no_old_art, portrait_identity, challengers, hhplace, kboy, ptfix4x). Known baseline failures: unisets 1, challengers 1, hhplace 9.
-- Merge into the unpublished build only. Going live needs Erik's explicit OK. The scooter chase runs at normal speed.
+## 6. Wiring into the game (DONE for Alley Cat, Dec 7)
+How the approved v3 pair is wired, so you can copy the pattern:
+- **Live code-painted, not baked**: `tools/takedown/wire.py` embeds the rig sources (`ryoaoi/ra.js`, `wardrobe.js`, `castredraw/{cast,girls,males}.js`, `takedown/{roto_data,roto,enemy,pair2}.js`) into `tools/takedown/td3_block.js` and inserts it between `/* @@FFF_TD3_BEGIN` and `/* @@FFF_TD3_END */` right after `@@FFF_RYOAOI_END`. Rerun `python3 tools/takedown/wire.py .` after any change to those files (idempotent).
+- The old `opnTDPlay` body is replaced by a one-line route (`@@TD3 route`) to `FFF_TD3.play(r, T, who, flip, impact, done, vdir)`. `play` hides both sprites, draws the pair on a world-space canvas (`canvas.td3`, mirrored when the attacker is on the enemy's right), starts at f18 (Ryo) / f30 (Aoi) because the sneak already did the approach, and drives story time from rAF only while it plays.
+- Victim build: `FFF_TD3.vicOf(id)`: the enemy's own rig if `RA.VARS[ID]` exists, else THUG_T (bouncer / doorman / c2_boso / ck_dealer), the BULLY3 female build (c3_mari, ck_hostess, hc2_mayu, tn_emi, tn_kyoko, tn_nene, nami, s_pony), else THUG_S. Table in AUDIT.md.
+- The sneak sheets are baked: `tools/ryoaoi/bake.html` job `snk` = `RA.rotoCw(i/8, WHO)`; `./bake.py <out> who=ryo,aoi of=all jobs=snk,snk_cap`, copy to `world/`, bump `AC` in `tools/ryoaoi/block.js`, `apply.py .`.
+- The Nails-gang shadow demo (n13, ~line 49098) also calls `opnTDPlay` with no `W.ambOn`: it plays through like a lone KO, no sting, blue glow.
+- Shared-code fix: `ambStingRelease` fired `done` twice (onfinish + timeout), so `ambKO` ran twice; now guarded.
+- Tests: `tools/takedown/test_td3_route.sh [tree]` (routing guard, see 7.4); `tools/takedown/ingame.py tree out who enemy ko|fight dir [mates] [grant]` records a trimmed 8 s 1x clip + frame sheet. Suites: run the 4x suites (sped up in the harness only) with `SITE`, `FFD`, `FFD_INDEX` set to the tree, rerun failures at 1x, 0 console errors, wait while load > 6, free ports, kill only your own PIDs. Runner `/workspace/ch1-redraw/test/run17.sh`. Unpublished build only; going live needs Erik's OK.
+
+## 7. Regular ambush (front/back), keeping Alley Cat separate
+Line numbers are from the ch1-redraw tree on Dec 7 and will drift; search for the names / tags.
+
+### 7.1 What the current regular front/back ambush uses
+| Thing | Where (approx line, search tag) | Safe to delete when you replace the regular ambush? |
+|---|---|---|
+| `ambStrike(q, via, sd)` | 18946 | **No** (rewrite the animation part only). Its first lines hold the Alley Cat route (see 7.2), the outcome (`ambFx`) and `done()` -> `ambKO` / `ambFight` |
+| `ambSide(q)`, `ambFx(side,d)`, `ambTap(p)`, `ambushAct()`, `ambCtxOk`, `ambOkTap`, `ambSees` | 18915-18945 | No: targeting / rules shared with Alley Cat |
+| `ambAnim(s, who, side, flip, impact, done, vdir)` + `AMBA` timing table | 19125-19127 | Yes, the body (the regular strike drawing). Keep the name and signature: the Alley Cat wrapper (`ambAnim = function ... W.opnTD ...`, ~42807) and the Genji lesson (`amb:` hook ~49981), and the scenes at ~22321 / ~26853 call it |
+| `ambHold` | 18969 | Yes if you drop `AMBA` (it only reads AMBA timings) |
+| `ambVdir`, `FFF_AMBV`, `ambvPre`, `<who>_ambv` sheets (`world/ryo_ambv.webp`, `aoi_ambv.webp`, v6.5.65) | 18963, 31444 | Yes, they are now only the regular above/below strike. Remove the `FFF_AMBV`/`ambvPre` lines in `opnTD` (~42804) at the same time; Alley Cat ignores `vdir` |
+| `AMBS.front` / `AMBS.back`, `ambSting`, `ambStingEnd`, `ambStingHandoff` | 19011-19045 | Keep `ambSting*` (Alley Cat uses `ambSting('alley')`, `ambStingZ1`, `ambStingRelease`). You may retune `AMBS.front/back`; **don't touch `AMBS.alley`** (set by @@FFF_TD3) |
+| `ryo_amb.webp` / `aoi_amb.webp` strike sheets | IMG keys | **No**: Genji's lesson (~22488) mirrors them for the student, and `opnRyoSheet` / `opnHbSheet` / `opnPose` (~42385-42411, RYOAOI override ~87186) use them |
+| `ryo_opn.webp` / `aoi_opn.webp` | RYOAOI block ~87186 | **No**: feed `opnPose`, which Genji's lesson uses |
+
+### 7.2 Where Alley Cat splits off (do not change)
+- Before the grant (`SAVE.gsk.alley` unset, or no `gskLive()`), a tap from behind goes `ambTap` -> walk in -> `ambStrike(q,'tap','back')` -> regular back ambush.
+- After it: `acTapUp(q)` (~42747: gskLive + opnHas('alley') + opnSnkFoe + not noticed + opnSnkCtx) is checked in `ambTap` (~18940, starts the crouch-run sneak `opnSnkStart`) and at the top of `ambStrike` (`world:amb2:alley:`), which calls `opnTD(q)` -> `ambAnim` wrapper -> `opnTDPlay` -> `FFF_TD3.play`.
+- **Never touch**: `acTapUp`, `opnSnkFoe`, `opnSnkNoticed`, `opnSnkCtx`, `opnSnkStart`, `opnSnkPose`/`opnSnkSheet` and `*_snk(_cap).webp`, `opnTD`, the `ambAnim` wrapper at ~42807, the `@@TD3 route` `opnTDPlay`, the `@@FFF_TD3` block, `AMBS.alley`, `ambStingZ1`, `ambStingRelease`, `tools/takedown/{td3_block.js,wire.py,pair2.js,roto*.js,enemy.js}`.
+- Guard: `tools/takedown/test_td3_route.sh` must still print `ROUTE_SUITE PASS` after your change.
+
+### 7.3 Recipe for the new front/back ambush
+1. Trace Erik's reference clips only (sections 3.1-3.6): frames at native fps, MediaPipe or hand marks, joint JSON, foot locking. Never start from `ambAnim`'s old poses.
+2. Put the poses in a new file next to `pair2.js` (for example `tools/takedown/amb2.js`) using `RA.figure` / `enemy.js` builds and the same `state(f, vic, o, K)` + `paint(g, S, K)` shape, and check them in `td.html` + `render.py` side by side against the reference.
+3. Add it to `SRC` in `wire.py` (or a second block) and replace the **body** of `ambAnim` for the regular case only, keeping the signature and calling `impact()` at the hit and `done()` at the end exactly once. Leave the `W.opnTD` wrapper alone so Alley Cat keeps winning.
+4. Delete the regular-only items marked "Yes" in 7.1 in the same commit; keep everything marked "No".
+5. Test: `test_td3_route.sh` (PASS), `ingame.py ... grant=0` clips for your new back/front strike, the 4x suites + play-through with SITE, 1x reruns, 0 console errors. Commit specific files, no push.
+
+### 7.4 The routing test
+`test_td3_route.sh` runs six in-game cases: before the grant Ryo from the left and Aoi from above must be the regular ambush (no `world:td3:start`); after the grant Ryo right/above, Aoi below, and Aoi with a crewmate must all play the v3 takedown; 0 console errors.

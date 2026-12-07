@@ -153,6 +153,8 @@ Stations (patrol posts + routines) live on the street: `FFF_WST.STREET.stations[
 
 ## Log (newest first)
 
+- **2026-12-07 3:50 PM EST, Alley Cat v3 wired (ch1-redraw, unpublished)**: the approved crouch-run and Ryo/Aoi v3 takedowns are the Alley Cat move now (`@@FFF_TD3`, `tools/takedown/wire.py`). Lone = KO, crew = battle from the hit freeze. Front/back regular ambush handoff: see `tools/takedown/ANIMATION_HOWTO.md` section 7 "Regular ambush (front/back), keeping Alley Cat separate" (copy at `/workspace/handoff/TAKEDOWN_ANIMATION_HOWTO.md`). Guard test: `tools/takedown/test_td3_route.sh`.
+
 ### 2026-12-07 2:45 PM ET — executor (Grok Bot) — ch1-redraw: takedown animation method guide for the ambush handoff — STATUS: notes only, not published
 - How we build the paired takedown / ambush animations (rotoscope from Erik's reference videos only, MediaPipe + hand-marked joints, planted-foot lock, stride calibration, two-body grip IK, harness + side-by-side review): **tools/takedown/ANIMATION_HOWTO.md** (copy at /workspace/handoff/TAKEDOWN_ANIMATION_HOWTO.md).
 - Front/back ambush paired animations go to the second assistant (Erik, Dec 7). Ryo/Aoi rear takedowns v2 are in progress and awaiting Erik; nothing is wired into the game.
