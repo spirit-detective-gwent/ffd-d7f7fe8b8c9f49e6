@@ -1,4 +1,4 @@
-<!doctype html><body style="margin:0;background:#222"><script>document.write('<script src="../ryoaoi/ra.js?v='+Date.now()+'"><\/script><script src="enemy.js?v='+Date.now()+'"><\/script><script src="cwk.js?v='+Date.now()+'"><\/script><script src="pair.js?v='+Date.now()+'"><\/script><script src="roto_data.js?v='+Date.now()+'"><\/script><script src="roto.js?v='+Date.now()+'"><\/script>')</script><script>
+<!doctype html><body style="margin:0;background:#222"><script>document.write('<script src="../ryoaoi/ra.js?v='+Date.now()+'"><\/script><script src="enemy.js?v='+Date.now()+'"><\/script><script src="cwk.js?v='+Date.now()+'"><\/script><script src="pair.js?v='+Date.now()+'"><\/script><script src="roto_data.js?v='+Date.now()+'"><\/script><script src="roto.js?v='+Date.now()+'"><\/script><script src="pair2.js?v='+Date.now()+'"><\/script>')</script><script>
 /* takedown harness: renders frames for render.py. MODE=cw: a 1x crouch-walk clip of one character crossing a plain set with the stance foot locked. */
 var F=RA;
 function setBg(g,W,H,gy){var gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#3a3f52');gr.addColorStop(1,'#232634');g.fillStyle=gr;g.fillRect(0,0,W,H);
@@ -43,11 +43,16 @@ window.tdFrame=function(att,vic,t,K){var W=640,H=420,gy=400,T=F.TD[att],o={vx:42
 window.tdKeys=function(att,vic,ts,K){return ts.map(function(t){return tdFrame(att,vic,t,K);});};
 /* rotoscoped crouch-run, synced to the reference: frame j of the ref segment <-> stride phase (j - j0) / period; stance foot locked */
 window.rotoClip=function(who,nf,j0,per,A,K,W,H){F.use(who);W=W||640;H=H||540;var gy=H-50,out=[],xs=[],r=0,prev=null;
-  for(var f=0;f<nf;f++){var P=F.rotoCw((f-j0)/per,who);F.grounded(P);var J=F.joints(P),st=J.ankL[1]<J.ankR[1]?'L':'R',x={L:J.ankL[0]*Math.cos(A)+J.ankL[2]*Math.sin(A),R:J.ankR[0]*Math.cos(A)+J.ankR[2]*Math.sin(A)};if(prev)r-=x[st]-prev[st];prev=x;xs.push(r);}
+  for(var f=0;f<nf;f++){var P=F.rotoCw((f-j0)/per,who);F.grounded(P);var J=F.joints(P),st=P.stance,x={L:J.ankL[0]*Math.cos(A)+J.ankL[2]*Math.sin(A),R:J.ankR[0]*Math.cos(A)+J.ankR[2]*Math.sin(A)};if(prev)r-=x[st]-prev[st];prev=x;xs.push(r);}
   var sp=(xs[nf-1]-xs[0])/(nf-1);
   for(var f=0;f<nf;f++){var c=F.cellCanvas(W,H),g=c.getContext('2d'),cam=(xs[0]+sp*f)*K-W*0.5;setBg(g,W,H,gy);ticks(g,W,gy,cam);
     F.figure(g,F.rotoCw((f-j0)/per,who),{A:A,cx:xs[f]*K-cam,gy:gy,k:K,pitch:0});out.push(c.toDataURL('image/png'));}return out;};
 window.rotoKeys=function(who,n,A,K){F.use(who);var out=[];for(var i=0;i<n;i++){var c=F.cellCanvas(200,300),g=c.getContext('2d');g.fillStyle='#3a3f52';g.fillRect(0,0,200,300);g.fillStyle='#4a4436';g.fillRect(0,270,200,30);
   F.figure(g,F.rotoCw(i/n,who),{A:A,cx:100,gy:270,k:K,pitch:0});out.push(c.toDataURL('image/png'));}return out;};
+window.td2Dbg2=function(sg){F.use("RYO");var r=0,prev=null,xs=[];for(var i=0;i<=28;i++){var P=F.rotoCw(sg*i/14,"RYO");F.grounded(P);var J=F.joints(P),st=P.stance,x={L:J.ankL[2],R:J.ankR[2]};if(prev)r-=x[st]-prev[st];prev=x;xs.push(Math.round(r)+st);}return xs.join(" ");};
+window.td2Dbg=function(){F.TD2.RYO.state(0,"THUG_S",{vx:400,gy:500},1.5);return [JSON.stringify(F.TD2.RYO._xs.map(function(v){return Math.round(v)}))];};
+window.td2Clip=function(att,vic,K,W,H){W=W||640;H=H||540;var T=F.TD2[att],out=[];for(var f=0;f<T.N;f++){var c=F.cellCanvas(W,H),g=c.getContext('2d'),gy=H-50;setBg(g,W,H,gy);ticks(g,W,gy,0);
+  F.TD2.paint(g,T.state(f,vic,{vx:W*0.62,gy:gy},K),K);out.push(c.toDataURL('image/png'));}return out;};
+window.strideStats=function(ext,amp){F.ROTO.ext=ext;F.ROTO.amp=amp;F.use('RYO');var best=0,fr=0,bk=0;for(var i=0;i<28;i++){var P=F.rotoCw(i/28,'RYO');F.grounded(P);var J=F.joints(P),leg=F.S.thigh+F.S.shin,a=J.ankL[2]-J.pel[2],b=J.ankR[2]-J.pel[2],sp=Math.abs(a-b)/leg;if(sp>best){best=sp;fr=Math.max(a,b)/leg;bk=Math.min(a,b)/leg;}}return [ext,amp,best.toFixed(2),fr.toFixed(2),bk.toFixed(2)].join(' ');};
 window.READY=1;
 </script>
