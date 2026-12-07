@@ -178,7 +178,7 @@
       var CA = root.ENGINE && ENGINE.cards && ENGINE.cards(), CH = root.ENGINE && ENGINE.chars && ENGINE.chars();
       if (CA) CARDS.forEach(function (c) { if (CA[c.id]) return; var o = Object.assign({ ch: 'gw', rarity: 'common' }, c); o.art = [c.art + '_fig', 50, 26, 1.5]; CA[c.id] = o; });
       if (CH) Object.keys(CHR).forEach(function (id) { if (CH[id]) return; var f = id + '_fig'; CH[id] = Object.assign({ story: 1, voice: 'm', school: 'Central Tower', name: CASTN[id], fig: f, art: f, alt: f }, CHR[id]); });
-      alias('gw_hand', 'c2_suit', CASTN.gw_hand); alias('gw_chan', 'c2_suit', CASTN.gw_chan); alias('gw_port', 'c2_suit', CASTN.gw_port); alias('gw_tsuge', 'c2_suit', CASTN.gw_tsuge, 'gwtsuge');
+      alias('gw_hand', 'c2_suit', CASTN.gw_hand, 'gwhand'); alias('gw_chan', 'c2_suit', CASTN.gw_chan, 'gwchan'); alias('gw_port', 'c2_suit', CASTN.gw_port, 'gwport'); /* their own painted portraits (portraits/gw*_neutral.webp), never the c2_suit one */ alias('gw_tsuge', 'c2_suit', CASTN.gw_tsuge, 'gwtsuge');
       if (root.FFF_HPC && FFF_HPC.LT) FFF_HPC.LT.gw_tsuge = 1;
       if (typeof CXD !== 'undefined') { CXD.gw_hand = { n: CASTN.gw_hand, k: 'Central Tower', img: 'gw_hand_fig', a: 'Long gray coat, a plain black disc at the collar. A Tower Hand: counters, then doubles.', b: 'Bait Quiet Step, then hit.' };
         CXD.gw_chan = { n: CASTN.gw_chan, k: 'Central Tower', img: 'gw_chan_fig', a: 'Shaved head, palms together. Draw Thread pierces Guard; Mend Thread heals.', b: 'Take him first.' };
@@ -250,9 +250,12 @@
       try { CXD.enforcer.b = 'Beaten at the Central Tower lift gate. He named the man on the roof, and counted to the end.'; } catch (eC) {} try { c2sLocksSync(); } catch (eL) {}
       lockIn(0); paint(); try { toast('The express lift is open. Roof.'); } catch (eT) {} }); }
   GW.banWin = gwBanWin;
+  /* Erik (P4 call 1): the lift ride restores Ryo and Aoi to full before Kagero (Aoi's battle HP is per fight; SAVE.hp is the carried one) */
+  function liftHeal() { try { var h0 = SAVE.hp; SAVE.hp = MAXHP; save(); hud(); if (typeof vitFlo === 'function' && MAXHP > h0) vitFlo('hp', MAXHP - h0); try { AU.play('pl_heal', { gain: 0.5 }); } catch (eA) {} evg('lift:heal:' + h0 + '>' + MAXHP); } catch (e) { evg('err:heal:' + (e && e.message)); } }
+  GW.liftHeal = liftHeal;
   function liftUp() { var e = E(); if (busy()) return true; if (!e.banRe) { if (banUp()) return banTalk(); return true; }
     if (e.bossWon) { lockIn(1); talk([D('The express lift hums. The roof is quiet now.')], function () { lockIn(0); }); return true; }
-    lockIn(1); talk([D('The gate folds back. The express lift rises, slow, past the last floor.'), ['aoi', 'Roof.']], function () { lockIn(0); evg('lift:roof');
+    lockIn(1); talk([D('The gate folds back. The express lift rises, slow, past the last floor.'), D('Thirteen floors of quiet. Aoi re-tapes Ryo\u2019s knuckles, then her own. Breath comes back. Hands stop shaking.'), ['aoi', 'Full tank. Roof.']], function () { lockIn(0); evg('lift:roof'); liftHeal();
       try { intFade(function () { W.dlg = false; c2Go('roof'); try { AU.play('door', { gain: 0.55 }); } catch (eA) {} }, function () { try { c2Arrive('roof'); } catch (e2) {} }); } catch (eE) { c2Go('roof'); } }); return true; }
   GW.liftUp = liftUp;
 
@@ -364,6 +367,12 @@
       ['aoi', 'It\u2019s still there.', n], ['ryo', 'Like the one under the main court.', n],
       ['aoi', '{quiet}Kazan\u2026{/quiet}{p} the city\u2019s lights. They\u2019re warmer.', n], ['ryo', 'Quieter.', n], ['aoi', 'Not finished.{p} Just\u2026 next.', n]]; }
   GW.towerOut = towerOut; GW.SLIP = SLIP;
+  /* Erik (P4 call 2): the two "Men in the Dark" (c2_gray) flank Kagero on the roof (a live night-quest pop that only skips them on the NEXT visit,
+   * once ch2done). With him gone they no longer fit: they go with his smoke (the smoke line, or ch2done at the latest). */
+  function grayOut() { try { if (c2Room() !== 'roof') return; var d = document.getElementById('wdlg'), smoke = d && /Smoke rolls off the roof edge/.test(d.textContent || '');
+      if (!smoke && !c2S().e.ch2done) return; var L = document.querySelectorAll('[data-npc="c2_gray"]'); if (!L.length) return;
+      Array.prototype.forEach.call(L, function (e) { e.style.transition = 'opacity .6s'; e.style.opacity = '0'; setTimeout(function () { e.remove(); }, 650); }); evg('grays:out:' + L.length); } catch (e) {} }
+  GW.grayOut = grayOut;
   function epilogue() { var e = E(), g = G(); if (g.epi) return; g.epi = 1; e.gwSlip = 1; sv(); lockIn(1); evg('epi:start');
     var L = [D('Kurogane Gym. Before dawn. The mat is still cold.'),
       D('Genji sets an iron strongbox on the bench. Four medallions go in, one by one. Then the two halves of the gray one.'),
@@ -385,6 +394,34 @@
       c.style.cssText = 'position:absolute;left:' + (bx - 24) + 'px;top:' + (by - 38) + 'px;width:48px;height:40px;pointer-events:none;z-index:' + (100 + Math.round(by));
       layer.appendChild(c); W.ints.push({ el: c }); evg('box:up'); } catch (e) { evg('err:box:' + (e && e.message)); } }
   GW.boxProp = boxProp;
+  /* ---------------- 2h. the Fifth Line (P4d, plan 1b): the decoding beats replace the middle of c2sFifth (from "Genji lays the four tokens"
+   * up to Genji's photo); the photo (canon) stays, then the closing beats, then the canon "Go. Both of you. Come back." No markers -> untouched. ---------------- */
+  function K(t) { return ['kurogane', t, { mood: 'neutral' }]; }
+  function fifthMid() { var n = { mood: 'neutral' };
+    return [D('Ryo sets the four medallions on the mat. Genji doesn\u2019t touch them.'), K('Four. Nails\u2019 own too.'), K('A crew that only takes is just another coat.'),
+      D('He lays them on Tetsu\u2019s slip. Serials meet lines, one at a time; each tint glows against its row.'), K('Nails. Masa. G\u014dda. Jin.'),
+      ['aoi', 'Every row has the same columns. Date lent. Terms. \u201cTrade-up: CT, when full.\u201d', n], K('This isn\u2019t a payoff book. It\u2019s a sales book.'),
+      ['aoi', '{slow}\u201cStarter.\u201d{/slow}', n], ['ryo', '\u201cMedallions out, spirit in.\u201d Tetsu said that.', n],
+      K('Each of them was told: fill it, bring it to the Tower, trade it in for a stronger one.'), K('Nobody had to drag them up there. They\u2019d have run.'), ['ryo', 'Greed does the walking.', n],
+      ['aoi', 'Full of what?', n], K('{slow}Spirit. A little, every win.{/slow}'), K('I\u2019ve seen this before. Every time they used it for what they wanted, something came through from the other side to pay for it.'),
+      K('Something has to come through a hole.'), ['aoi', 'Like the crack under the school\u2019s main court.', n], K('They weren\u2019t being armed. {slow}Their wanting was the shovel.{/slow}'), K('The more they want, the wider it gets.'),
+      K('All four rows fall due the same night. Tonight. Eleven-forty. CT-R.'), ['aoi', '\u201cFour, full, trade-up. T to attend.\u201d', n], ['ryo', 'CT. Central Tower?', n],
+      K('{slow}R is the roof.{/slow} There\u2019s an old shrine up there. The Wardens chained it shut long before your grandfather.'),
+      K('You took them off the men before they were full. And Nails never traded his in. He kept them in a box for himself.'), ['ryo', 'He was going to trade all of them at once.', n],
+      K('For something big. Two thieves wrecked the same deal for opposite reasons. One of them was you.'),
+      ['aoi', 'There\u2019s a fifth line. No serial.', n], K('And its \u201clent by\u201d is R. Same as the other four.'), ['ryo', 'Ban handed them out.', n],
+      K('Ban collected the book. Tetsu handed them out. {slow}And R gave Tetsu the batch.{/slow}'), ['aoi', 'Then Ban isn\u2019t the top.', n], K('Ban works for him. R. The roof.')]
+      .concat(pp({ fierce: [['ryo', 'Then I go through Ban to get to him.', n]], strategic: [['aoi', 'Ban reads crews. This time we read him.', n]], balanced: [['ryo', 'Then we end it up there.', n]] })); }
+  function fifthEnd() { var n = { mood: 'neutral' };
+    return [K('Whatever R gave Ban, it isn\u2019t in this book. R gave it to him by hand. A year ago.'), ['ryo', 'That\u2019s why the dark on him was always thicker.', n],
+      K('Ban doesn\u2019t serve R for money. R made \u201cnever go down again\u201d true. And Ban\u2019s paid for it in other people.'), ['ryo', 'He took Gouki\u2019s back. Off Sota.', n],
+      K('Then he\u2019s done it before. He\u2019ll come for these.'), D('Next to the fifth line, where a name should be, there\u2019s a number: 36.'), K('A score. I don\u2019t know for what.'),
+      K('They know you\u2019re coming. They\u2019ve known since the first crew fell. R is four short tonight. He\u2019ll lock his house.')]; }
+  function fifthSwap(L) { if (!Array.isArray(L)) return L; var a = -1, p = -1, z = -1;
+    L.forEach(function (l, i) { var t = l && String(l[1] || ''); if (a < 0 && /Genji lays the four tokens/.test(t)) a = i; if (p < 0 && /Genji takes a photo down/.test(t)) p = i; if (/Go\. Both of you\. Come back\./.test(t)) z = i; });
+    if (a < 0 || p < a || z < p) { evg('fifth:miss'); return L; } evg('fifth:on');
+    return L.slice(0, a).concat(fifthMid(), L.slice(p, z), fifthEnd(), L.slice(z)); }
+  GW.fifthSwap = fifthSwap;
   /* ---------------- 3. moving: the tower door, room to room, back out ---------------- */
   function go(k, land) { if (W.fading) return; W.path = []; W.dlg = true; evg('go:' + k);
     try { intFade(function () { W.dlg = false; c2Go('gw' + k, land); try { AU.play('door', { gain: 0.5 }); } catch (eA) {} }, function () { arrive(k); }); }
@@ -461,7 +498,10 @@
     if (root.CH2BAN && CH2BAN.towerWin) { var tw0 = CH2BAN.towerWin; CH2BAN.towerWin = function () { try { if (here() === 'elev') return gwBanWin(); } catch (e) {} return tw0.apply(this, arguments); }; }
     if (typeof c2RoofLines === 'function') { var rf0 = c2RoofLines; c2RoofLines = function () { var L = rf0.apply(this, arguments); try { if (on()) return roofLines(L); } catch (e) { evg('err:roof:' + (e && e.message)); } return L; }; }
     if (typeof c2Final === 'function') { var fn0 = c2Final; c2Final = function () { var tw = false; try { tw = on() && !c2S().e.ch2done; if (tw) C2SC.roofOut = towerOut(); } catch (e) {}
-        var r = fn0.apply(this, arguments); if (tw) { var wd = function (k) { if (c2S().e.ch2done && !busy()) later(3200, function () { whenFree(epilogue); }); else if (k < 600) later(500, function () { wd(k + 1); }); }; later(800, function () { wd(0); }); } return r; }; }
+        var r = fn0.apply(this, arguments); if (tw) { var wd = function (k) { grayOut(); if (c2S().e.ch2done && !busy()) later(3200, function () { whenFree(epilogue); }); else if (k < 600) later(500, function () { wd(k + 1); }); }; later(0, function () { wd(0); }); } return r; }; }
+    if (typeof c2sFifth === 'function') { var ff0 = c2sFifth; c2sFifth = function () { if (!on()) return ff0.apply(this, arguments); var sc0 = scene;
+        scene = function (a, L, cb) { scene = sc0; var L2 = L; try { L2 = fifthSwap(L); } catch (e) { evg('err:fifth:' + (e && e.message)); } return sc0.call(this, a, L2, cb); };
+        try { return ff0.apply(this, arguments); } finally { if (scene !== sc0) scene = sc0; } }; ['__ca', 'fc'].forEach(function (q) { if (ff0[q]) c2sFifth[q] = ff0[q]; }); }
     if (typeof dgAfter === 'function') { var da0 = dgAfter; dgAfter = function (win, st) { var c = st && st.ctx, ks = c ? (c.dgks || [c.dgk]) : [], r = da0.apply(this, arguments);
         try { if (win && st && !st.escaped && c && /^c2_gw_/.test(String(c.dgm))) afterWin(ks); } catch (e) { evg('err:after:' + (e && e.message)); } return r; }; }
     if (typeof c2Surf === 'function') { var sf0 = c2Surf; c2Surf = function () { var k = here(); if (k) return R[k].surf || 'stone'; return sf0.apply(this, arguments); }; }

@@ -3,7 +3,7 @@
 # writes tools/gwtower/art/gw_<who>_<key>.webp. Usage: bake.py [outdir|-] [HAND,CHAN,PORT,TSUGE] [only,keys]
 import asyncio, sys, os, base64, socket, threading, http.server, functools, json
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEYS = ['walk', 'run', 'idle', 'hurt', 'kn', 'map', 'fig', 'fig_hurt']
+KEYS = ['walk', 'run', 'idle', 'hurt', 'kn', 'map', 'fig', 'fig_hurt', 'lie']
 PRE = {'HAND': 'gw_hand_', 'CHAN': 'gw_chan_', 'PORT': 'gw_port_', 'TSUGE': 'gw_tsuge_'}
 def serve():
     s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
