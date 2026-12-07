@@ -39,8 +39,8 @@ JOBS.pat=function(){return clip(10,1,function(r,i){return RA2.pat(i);},RT);};
 JOBS.cin=function(){return clip(6,1,function(r,i){return RA2.cin(i);},RT);};
 JOBS.cact=function(){return clip(6,5,function(r,i){return RA2.cact(r,i);},0);};
 JOBS.gym=function(){return clip(8,3,function(r,i){return RA2.gym(r,i);},RT);};
-JOBS.amb=function(){var w=WHO==='AOI'?'aoi':'ryo';return clip(5,2,function(r,i){return RA2.amb(w,r,i);},RT,{cw:416,ch:340,gy:327,dx:-52});};
-JOBS.ambv=function(){var w=WHO==='AOI'?'aoi':'ryo';return clip(5,4,function(r,i){return RA2.ambv(w,r,i);},function(r){return r>=2?Math.PI:0;},{cw:416,ch:476,gy:361});};
+JOBS.amb=function(){var w=WHO==='AOI'?'aoi':'ryo';return clip(5,2,function(r,i){return RA2.amb(w,r,i);},RT,{cw:384,ch:320,gy:308,dx:-48,ks:0.923});};
+JOBS.ambv=function(){var w=WHO==='AOI'?'aoi':'ryo';return clip(5,4,function(r,i){return RA2.ambv(w,r,i);},function(r){return r>=2?Math.PI:0;},{cw:384,ch:448,gy:340,ks:0.923});};
 function solo(q,rot){var c=F.cellCanvas(600,600),g=c.getContext('2d'),o={A:q.A,cx:300,gy:520,k:K,pitch:q.P.pitch||0};g.save();if(rot){g.translate(300,300);g.rotate(Math.PI/2);g.translate(-300,-300);}var J=F.figure(g,q.P,o);RA2.props(g,J,o,q.props);g.restore();var pj=function(p){return p?RA2.prj(p,o):null;};window.SOLOJ=window.SOLOJ||{};window.SOLOJ[WHO+':'+(window.CURJOB||'')]={head:pj(J.head),pel:pj(J.pel),handL:pj(J.handL),handR:pj(J.handR),chest:pj(J.chest),lean:q.P.lean||0};if(window.MARK){[J.head,J.pel,J.handL,J.handR].forEach(function(p){if(!p)return;var x=pj(p);g.fillStyle='#0f0';g.fillRect(x[0]-3,x[1]-3,6,6);});}return c;}
 JOBS.sit=function(){return solo(RA2.sit(WHO==='AOI'?'aoi':'ryo','sit'));};
 JOBS.midsit=function(){return solo(RA2.sit(WHO==='AOI'?'aoi':'ryo','midsit'));};
