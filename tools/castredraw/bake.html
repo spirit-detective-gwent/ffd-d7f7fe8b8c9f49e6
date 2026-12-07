@@ -1,4 +1,4 @@
-<!doctype html><body style="margin:0;background:#556"><script>document.write('<script src="../ryoaoi/ra.js?v='+Date.now()+'"><\/script><script src="cast.js?v='+Date.now()+'"><\/script>')</script><script>
+<!doctype html><body style="margin:0;background:#556"><script>document.write('<script src="../ryoaoi/ra.js?v='+Date.now()+'"><\/script><script src="cast.js?v='+Date.now()+'"><\/script><script src="girls.js?v='+Date.now()+'"><\/script>')</script><script>
 /* castredraw: a character's overworld sheets in the exact layout of the sheets they replace (208x272 cells, ground 259, rows front / left /
  * right / back): walk / cw (8), run (8), hurt (4), kn (4), map (still), lie (672x128). ?who=BANDO picks the VARS entry. Card-battle art
  * (<id>_fig, _down, _kneel, mb_*) is never baked here. */
@@ -32,6 +32,10 @@ window.JOBS={
   lie:function(){var c=F.cellCanvas(672,128),g=c.getContext('2d');for(var i=0;i<2;i++)g.drawImage(rot(single(128,336,liePose(i),{A:Math.PI/2,cx:78,gy:290,k:K*1.05})),i*336,0);return c;}
 };
 JOBS.cw=JOBS.walk;
+JOBS.idle=function(){return sheet(4,4,function(i){return idle0i(i);});};
+function idle0i(i){var P=F.raIdle(i);if(F.VARS[WHO].prop)P.prop=F.VARS[WHO].prop;return P;}
+/* a tall narrow front still (the girls' <id>_map, W x 256) */
+JOBS.map256=function(){var Wd=F.VARS[WHO].mapW||72,s=single(208,272,idle0(),{A:0,cx:104,gy:262,k:K}),b=bbox(s),h=b[1]-b[0]+1,sc=255/h,c=F.cellCanvas(Wd,256),g=c.getContext('2d');g.drawImage(s,0,b[0],208,h,Wd/2-104*sc,0.5,208*sc,h*sc);return c;};
 /* a 4x4 walk at 192x256 cells, ground 251 (mizuno_walk) */
 JOBS.walk4=function(){var c=F.cellCanvas(768,1024),g=c.getContext('2d');for(var r=0;r<4;r++)for(var i=0;i<4;i++){var A=F.FACE[ROWS[r]];F.figure(g,rotPose(walk,4,1)(i,4,r),{A:A,cx:i*192+96,gy:r*256+251,k:K,pitch:0});}return c;};
 /* a narrow front still that fills its box (mizuno_map 43x128) */

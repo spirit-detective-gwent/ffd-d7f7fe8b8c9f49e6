@@ -123,11 +123,11 @@
       var hip = pr(J['hip' + sd]), kn = pr(J['knee' + sd]), an = pr(J['ank' + sd]), to = pr(J['toe' + sd]);
       add(-5 + ((hip[2] + kn[2] + an[2]) / 3) * 0.1, function () {
         if (V.bare) { var lrf = legRA(g, hip, kn, an, k, o.A);
-          var bt0 = [kn[0] + (an[0] - kn[0]) * 0.46, kn[1] + (an[1] - kn[1]) * 0.46]; /* lace-up boot from just under the knee */
+          var bt0 = [kn[0] + (an[0] - kn[0]) * (V.sockH != null ? V.sockH : 0.46), kn[1] + (an[1] - kn[1]) * (V.sockH != null ? V.sockH : 0.46)]; /* lace-up boot from just under the knee (V.sock: plain socks, girls' base) */
           capsule(g, bt0, an, lrf(0.46) + 0.9 * k, lrf(0.98) + 0.9 * k); fillInk(g, COL.boot, 1.8);
           g.save(); capsule(g, bt0, an, lrf(0.46) + 0.9 * k, lrf(0.98) + 0.9 * k); g.clip(); capsule(g, [bt0[0] + 4 * k, bt0[1]], [an[0] + 4 * k, an[1]], lrf(0.46) + 0.9 * k, lrf(0.98) + 0.9 * k); g.fillStyle = tri(COL.boot).s; g.fill(); g.restore();
-          g.beginPath(); g.moveTo(bt0[0] - (LR[1] - 0.6) * k, bt0[1] + 1.6 * k); g.lineTo(bt0[0] + (LR[1] - 0.6) * k, bt0[1] + 1.6 * k); g.lineWidth = 1.6 * k; g.strokeStyle = '#3c3a46'; g.stroke();
-          for (var lc = 1; lc < 5; lc++) { var lt = 0.12 + lc * 0.18, lx = bt0[0] + (an[0] - bt0[0]) * lt, ly = bt0[1] + (an[1] - bt0[1]) * lt; g.beginPath(); g.moveTo(lx - 2.6 * k, ly - 1.2 * k); g.lineTo(lx + 2.6 * k, ly + 1.2 * k); g.moveTo(lx + 2.6 * k, ly - 1.2 * k); g.lineTo(lx - 2.6 * k, ly + 1.2 * k); g.lineWidth = 0.9 * k; g.strokeStyle = '#8a8898'; g.stroke(); } }
+          g.beginPath(); g.moveTo(bt0[0] - (LR[1] - 0.6) * k, bt0[1] + 1.6 * k); g.lineTo(bt0[0] + (LR[1] - 0.6) * k, bt0[1] + 1.6 * k); g.lineWidth = 1.6 * k; g.strokeStyle = V.sock ? 'rgba(0,0,0,.25)' : '#3c3a46'; g.stroke();
+          if (!V.sock) for (var lc = 1; lc < 5; lc++) { var lt = 0.12 + lc * 0.18, lx = bt0[0] + (an[0] - bt0[0]) * lt, ly = bt0[1] + (an[1] - bt0[1]) * lt; g.beginPath(); g.moveTo(lx - 2.6 * k, ly - 1.2 * k); g.lineTo(lx + 2.6 * k, ly + 1.2 * k); g.moveTo(lx + 2.6 * k, ly - 1.2 * k); g.lineTo(lx - 2.6 * k, ly + 1.2 * k); g.lineWidth = 0.9 * k; g.strokeStyle = '#8a8898'; g.stroke(); } }
         else { limbChain(g, [hip, kn, an], [LR[0] * k, LR[1] * k, LR[2] * k], COL.pants);
         g.beginPath(); g.moveTo((hip[0] + kn[0]) / 2, (hip[1] + kn[1]) / 2 + 3); g.lineTo((kn[0] + an[0]) / 2, (kn[1] + an[1]) / 2); g.lineWidth = 1; g.strokeStyle = 'rgba(10,8,20,.5)'; g.stroke(); 
         if (V.track) { /* track pants: a white stripe down the outer seam (front / back: the outer edge; side: the near leg's middle) */
@@ -175,7 +175,7 @@
         var fc = inside ? T.s : (lx < -0.45 ? T.h : lx > 0.8 ? T.s : T.b); g.fillStyle = fc; g.fill(); g.lineWidth = 1.2; g.strokeStyle = fc; g.stroke();
         if (!inside && CV.pat === 'floral') { g.save(); path(); g.clip(); floral(g, Math.min(a[0], d[0]) - 6, Math.min(a[1], b[1]) - 4, Math.abs(b[0] - a[0]) + Math.abs(c[0] - d[0]) + 12, Math.max(c[1], d[1]) - Math.min(a[1], b[1]) + 8, k, 17 + q * 7, 2); g.restore(); }
         if (inside && CV.lining === 'leopard') { g.save(); path(); g.clip(); leopard(g, Math.min(a[0], d[0]) - 4, Math.min(a[1], b[1]), Math.abs(b[0] - a[0]) + Math.abs(c[0] - d[0]) + 12, Math.max(c[1], d[1]) - Math.min(a[1], b[1]) + 4, k * 0.9, 31 + q, 7, 0.7); g.restore(); }
-        var edge = CV.zip ? '#d6d6de' : COL.trim;
+        var edge = CV.noEdge ? 'rgba(0,0,0,0)' : CV.zip ? '#d6d6de' : COL.trim;
         if (!inside && CV.pin) { g.save(); path(); g.clip(); g.beginPath(); [0.33, 0.66].forEach(function (u) { g.moveTo(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u); g.quadraticCurveTo(m1[0] + (m2[0] - m1[0]) * u, m1[1] + (m2[1] - m1[1]) * u, d[0] + (c[0] - d[0]) * u, d[1] + (c[1] - d[1]) * u); });
           g.lineWidth = 0.7 * k; g.strokeStyle = 'rgba(150,200,170,.2)'; g.stroke(); g.restore();
           var sk = (m1[1] + m2[1]) / 2 + 4 * k; if (front > 0) { g.beginPath(); g.moveTo(m1[0], Math.max(m1[1], sk)); g.lineTo(d[0], d[1]); g.lineWidth = 1.1 * k; g.strokeStyle = 'rgba(10,12,30,.55)'; g.stroke(); } }
@@ -330,6 +330,17 @@
     g.lineWidth = 1; g.strokeStyle = COL.hairD; for (var hl = -2; hl <= 2; hl++) { g.beginPath(); g.moveTo(hl * R * 0.3 + fwd * R * 0.2, -R * 1.05); g.quadraticCurveTo(hl * R * 0.34 + fwd * R * 0.3, -R * 0.6, hl * R * 0.4 + fwd * R * 0.4, -R * 0.3); g.stroke(); }
     g.beginPath(); g.moveTo(-HW * 0.5 + fwd * R * 0.3, -R * 0.95); g.quadraticCurveTo(fwd * R * 0.3, -R * 1.15, HW * 0.4 + fwd * R * 0.3, -R * 0.98); g.lineWidth = 1.4; g.strokeStyle = V.sheen || 'rgba(160,240,90,.45)'; g.stroke();
   }
+  function girlBack(g, R, HW, fz, sx, k, P) { /* the shared girls' base (cast pass t1746u): back hair mass by length (bob .. long), optional bun / braid / twin tails; Aoi's cap + bangs go on top */
+    var GH = V.gh || {}, H = tri(COL.hair), L = GH.len != null ? GH.len : 1.0, bk = fz <= -0.25, cx = bk ? 0 : -sx * R * 0.32, hw = HW * (1.1 - 0.28 * Math.abs(sx)) + (L > 1.4 ? R * 0.06 : 0), sw = (P && P.pony || 0) * R * 0.3;
+    if (L > 0.2) { g.beginPath(); g.moveTo(cx - hw, -R * 0.2); g.quadraticCurveTo(cx - hw * 1.04, R * L * 0.6, cx - hw * 0.94 + sw, R * L); g.quadraticCurveTo(cx + sw, R * (L + 0.12), cx + hw * 0.94 + sw, R * L);
+      g.quadraticCurveTo(cx + hw * 1.04, R * L * 0.6, cx + hw, -R * 0.2); g.ellipse(cx, -R * 0.1, hw, R * 1.0, 0, 0, PI, true); g.closePath(); fillInk(g, H.b, 2);
+      g.save(); g.clip(); g.lineWidth = 1; g.strokeStyle = COL.hairD; for (var i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(cx + i * hw * 0.3, R * 0.1); g.lineTo(cx + i * hw * 0.34 + sw, R * L); g.stroke(); } g.restore(); }
+    if (GH.bun) { g.beginPath(); g.ellipse(cx - sx * R * 0.25, -R * 1.02, R * 0.36, R * 0.32, 0, 0, 7); fillInk(g, H.b, 1.8); g.beginPath(); g.ellipse(cx - sx * R * 0.25 - R * 0.08, -R * 1.08, R * 0.12, R * 0.08, 0, 0, 7); g.fillStyle = H.h; g.fill(); }
+    if (GH.twin) [-1, 1].forEach(function (e) { if (!bk && Math.abs(sx) > 0.5 && e === Math.sign(sx)) return; var x0 = cx + e * hw * 0.95, a = [x0, -R * 0.25], b = [x0 + e * R * 0.25 + sw, R * (GH.twin)];
+      g.beginPath(); g.ellipse(a[0], a[1], R * 0.14, R * 0.12, 0, 0, 7); fillInk(g, GH.tie || '#c8264a', 1.2); capsule(g, [a[0], a[1] + R * 0.1], b, R * 0.26, R * 0.12); fillInk(g, H.b, 1.8); });
+    if (GH.braid) { var bs = bk ? 0 : (Math.abs(sx) > 0.4 ? -Math.sign(sx) * 0.4 : 1), bx0 = cx + hw * 0.85 * bs; for (var j = 0; j < 6; j++) { var by = R * (0.2 + j * 0.36); g.beginPath(); g.ellipse(bx0 + (j % 2 ? 1 : -1) * R * 0.05 + sw * j / 6, by, R * (0.22 - j * 0.015), R * 0.22, 0, 0, 7); fillInk(g, H.b, 1.4); }
+      g.beginPath(); g.ellipse(bx0 + sw, R * 2.35, R * 0.1, R * 0.08, 0, 0, 7); fillInk(g, GH.tie || '#c8264a', 1); }
+  }
   function ponyTail(g, R, HW, fz, sx, k, P) { /* Aoi: high ponytail tied at the crown, long, swinging with the step */
     var H = tri(COL.hair), sw = (P && P.pony || 0), ax = -sx * R * 0.72, ay = -R * 0.78, dir = Math.abs(sx) > 0.2 ? -Math.sign(sx) : 1, sd = fz <= -0.25 ? 0 : 1;
     var c1 = [ax + dir * R * (0.5 + 0.2 * Math.abs(sx)) * sd + sw * R * 0.6, ay - R * 0.35], c2 = [ax + dir * R * (0.9 * Math.abs(sx)) + sw * R * 1.1, ay + R * 1.4], e = [ax + dir * R * (0.45 * Math.abs(sx)) + sw * R * 1.6, ay + R * 2.9], pb = (P && P.ponyB || 0) * (Math.abs(sx) > 0.2 ? 1 : 0.4);
@@ -343,7 +354,7 @@
     var H = tri(COL.hair);
     if (fz <= -0.25) { g.beginPath(); g.ellipse(0, -R * 0.04, HW * 1.04, R * 1.06, 0, 0, 7); fillInk(g, H.b, 2);
       g.lineWidth = 1; g.strokeStyle = COL.hairD; for (var i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(i * R * 0.12, -R * 0.78); g.quadraticCurveTo(i * R * 0.34, -R * 0.1, i * R * 0.38, R * 0.7); g.stroke(); }
-      ponyTail(g, R, HW, fz, sx, k, P); return; }
+      if (V.hair === 'girl') girlBack(g, R, HW, fz, sx, k, P); else ponyTail(g, R, HW, fz, sx, k, P); return; }
     var bx = fwd * R * 0.28;
     g.beginPath(); g.moveTo(-HW * 1.05, R * 0.05); g.ellipse(-fwd * R * 0.04, -R * 0.12, HW * 1.06, R * 0.98, 0, PI, 0); g.lineTo(HW * 1.05, R * 0.05);
     var pts = 10; for (var j = pts; j >= 0; j--) { var t = j / pts, x = -HW * 0.98 + t * HW * 1.96 + bx * (1 - Math.abs(t * 2 - 1)), y = -R * (j % 2 ? 0.17 : 0.43) + (j === 0 || j === pts ? R * 0.2 : 0) + (j === 5 ? R * 0.1 : 0) + (j === 1 || j === pts - 1 ? R * 0.12 : 0); g.lineTo(x, y); }
@@ -396,7 +407,7 @@
     }
     g.restore(); }
   function legRA(g, hip, kn, an, k, A, boot0) { /* Aoi: one smooth leg outline, thigh tapering to a slim knee, a soft calf, a slim ankle */
-    var post = Math.sin(A) > 0.3 ? -1 : Math.sin(A) < -0.3 ? 1 : 0, T = tri(COL.skin), Lp = [], Rp = [], C = [];
+    var post = Math.sin(A) > 0.3 ? -1 : Math.sin(A) < -0.3 ? 1 : 0, T = tri(V.legC || COL.skin), Lp = [], Rp = [], C = [];
     function seg(a, b, n, rf, s0) { var dx = b[0] - a[0], dy = b[1] - a[1], Ls = Math.hypot(dx, dy) || 1, nx = -dy / Ls, ny = dx / Ls;
       for (var i = s0; i <= n; i++) { var s = i / n, r = rf(s), px = a[0] + dx * s, py = a[1] + dy * s; C.push([px, py, nx, ny, r[0], r[1]]); } }
     seg(hip, kn, 9, function (s) { var r = (8.1 - 2.7 * s + 0.4 * Math.sin(PI * s)) * k; return [r, r]; }, 0);
@@ -491,6 +502,7 @@
     g.save(); g.translate(x, y); g.rotate(tilt || 0);
     if (V.fem && Math.abs(sx) > 0.3) { var hsA = Math.min(1, (Math.abs(sx) - 0.3) / 0.5); /* Aoi side views (Erik t1706u): the profile head read too big and too far forward for her narrow side-on body; scale it to the front-view proportion and sit it back over the neck */ g.translate(-sx * R * 0.12 * hsA, R * 0.05 * hsA); g.scale(1 - 0.11 * hsA, 1 - 0.11 * hsA); }
     if (V.hair === 'pony' && fz > -0.25) ponyTail(g, R, HW, fz, sx, k, P);
+    if (V.hair === 'girl' && fz > -0.25) girlBack(g, R, HW, fz, sx, k, P);
     if (fz < 0.2 && V.hair === 'pomp') { g.beginPath(); g.ellipse(-sx * 2 * k, -2 * k, R * 1.02, R * 1.05, 0, 0, 7); fillInk(g, H.s, 1.8); }
     if (V.nf) { faceRA(g, R, fz, sx, k, P, T); } else {
     g.beginPath(); g.ellipse(0, 0, R * (0.86 + 0.1 * Math.abs(sx)), R * 1.04, 0, 0, 7); fillInk(g, T.b, 2);
@@ -544,7 +556,7 @@
     }
     var fwd = sx, back = -fwd;
     if (V.hair === 'shag') { RA_FU = (P && P.fringeUp) || 0; shag(g, R, HW, fz, sx, fwd, k); if (V.nf) earRA(g, R, fz, sx, k, T); }
-    else if (V.hair === 'pony') pony(g, R, HW, fz, sx, fwd, k, P);
+    else if (V.hair === 'pony' || V.hair === 'girl') { pony(g, R, HW, fz, sx, fwd, k, P); if (V.hair === 'girl' && V.gh && V.gh.clip && fz > -0.25) { g.beginPath(); g.rect(HW * 0.45 - sx * R * 0.2, -R * 0.72, R * 0.34, R * 0.16); fillInk(g, V.gh.clip, 1.2); } }
     else if (V.hair === 'crew') { /* Gouki (cast pass): short, spiky black crew cut, a straight hairline across the brow, short sides */
       var cp = [], N = 9, sd2 = Math.abs(sx) > 0.3, bk = fz <= -0.25;
       cp.push([-HW * 1.02 - (fwd > 0 ? R * 0.12 : 0), bk ? R * 0.25 : -R * (sd2 ? (fwd > 0 ? -0.1 : 0.45) : 0.05)]);

@@ -5,6 +5,12 @@ import asyncio, sys, os, base64, socket, threading, http.server, functools
 HERE = os.path.dirname(os.path.abspath(__file__))
 LAY = {  # per character: job -> world file name (the old sheet names, same layouts)
   'BANDO': {'walk': 'bando_walk', 'cw': 'bando_cw', 'run': 'bando_run', 'hurt': 'bando_hurt', 'kn': 'bando_kn', 'map': 'bando_map', 'lie': 'bando_lie'},
+  'MAI': {'cw': 'mai_cw', 'run': 'mai_run', 'hurt': 'mai_hurt', 'kn': 'mai_kn', 'lie': 'mai_lie'},
+  'PAINT': {'walk': 'paint_walk', 'run': 'paint_run', 'hurt': 'paint_hurt', 'kn': 'paint_kn', 'lie': 'paint_lie', 'map256': 'paint_map'},
+  'HINA': {'walk': 'hina_walk', 'run': 'hina_run', 'idle': 'hina_idle', 'map256': 'hina_map'},
+  'MIO': {'walk': 'mio_walk', 'run': 'mio_run', 'idle': 'mio_idle', 'map256': 'mio_map'},
+  'KAEDEF': {'walk': 'kaedef_walk', 'run': 'kaedef_run', 'idle': 'kaedef_idle', 'map256': 'kaedef_map'},
+  'AYAF': {'walk': 'ayaf_walk', 'run': 'ayaf_run', 'idle': 'ayaf_idle', 'map256': 'ayaf_map'},
   'MIZUNO': {'cw': 'mizuno_cw', 'kn': 'mizuno_kn', 'walk4': 'mizuno_walk', 'mapn': 'mizuno_map'},
 }
 def serve():
