@@ -4,7 +4,7 @@ Shared slim base (tools/castredraw/males.js MSLIM = Bando/Mizuno build): bully1,
 Thick base (MTHICK = Gouki build): bully2 (Bruiser), kurata (Kurata Tetsu, cafeteria boss). Sota keeps his own smaller build (untouched).
 bully3 (sukeban) is on the female base (girls.js BULLY3).
 Used cells redrawn: bullies/hall_mon walk/run/lie/map + ALL kn/hurt rows (grep: bully cutscenes use celLoop(sh, rowOf(a.fa)) for kneel/hurt in any facing; hurtPlay(dir) and the act kneel (row 3) are generic); kenta/yuto/art_stu/cafe_stu walk/run/idle/map (sit/cower sheets keep old art); kurata cw/run/lie/map + all kn/hurt rows. Girls' kneel now uses Aoi's composed one-knee kneel (V.knAoi).
-Not yet done: drum (marching band uniform), stu_tanaka/mori/kimura, daichi, iori, owv_boy, rc_/rs_ background boys.
+Not yet done: drum (marching band uniform). [STALE LINE FIXED Dec 7: stu_tanaka/mori/kimura, daichi, iori, owv_boy, rc_/rs_ background boys were done in 81f00f0.] Also open: art_gen, s_pony, nurse, Genji/Tatsumi. See /workspace/handoff/START_HERE.md and /workspace/handoff/CAST_REDRAW_HOWTO.md.
 
 
 ## Alley Cat takedown builds (Dec 7, @@FFF_TD3 `vicOf`)

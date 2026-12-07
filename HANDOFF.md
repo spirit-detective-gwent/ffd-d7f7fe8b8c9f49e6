@@ -1,5 +1,7 @@
 # Fox Fire Fist — HANDOFF notes
 
+> **START HERE: `/workspace/handoff/START_HERE.md` (same file at the repo root `START_HERE.md`).** It lists what's done, where to pick up (worktree `/workspace/ch1-redraw/wt`, branch `ch1-redraw`) and every notes file with its absolute path.
+
 Shared notes between the assistants who take turns on this game. Only one assistant works at a time.
 **Start of every turn:** `git pull`, read this file top to bottom.
 **End of every turn / every publish:** add a new entry at the TOP of the log below.
@@ -152,6 +154,8 @@ FFF_WST.routes.<id> = {
 Stations (patrol posts + routines) live on the street: `FFF_WST.STREET.stations[id] = { x, y, fa, rng, ang, pose ('shove'|'smoke'|'look'|'kneel'|'pace'|'chat'|'chat2'|'bike'|'idle'), pace?, scout?, bike?, extra? }`. The posted list is decided once per street visit from the route's counts + Alert extras and saved (`e.<save>.posted`).
 
 ## Log (newest first)
+
+- **2026-12-07 4:50 PM EST, handoff entry point**: added START_HERE.md (root + /workspace/handoff) and /workspace/handoff/CAST_REDRAW_HOWTO.md for the remaining cast redraw (drum, art_gen, s_pony, nurse, Genji/Tatsumi). AUDIT.md line 7 marked stale.
 
 - **2026-12-07 3:50 PM EST, Alley Cat v3 wired (ch1-redraw, unpublished)**: the approved crouch-run and Ryo/Aoi v3 takedowns are the Alley Cat move now (`@@FFF_TD3`, `tools/takedown/wire.py`). Lone = KO, crew = battle from the hit freeze. Front/back regular ambush handoff: see `tools/takedown/ANIMATION_HOWTO.md` section 7 "Regular ambush (front/back), keeping Alley Cat separate" (copy at `/workspace/handoff/TAKEDOWN_ANIMATION_HOWTO.md`). Guard test: `tools/takedown/test_td3_route.sh`.
 

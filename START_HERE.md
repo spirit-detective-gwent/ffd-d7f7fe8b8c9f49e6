@@ -1,0 +1,43 @@
+# START HERE (handoff entry point, Dec 7 2026, 4:50 PM EST)
+
+**What's done:** On branch `ch1-redraw` the approved Alley Cat v3 is in the game: the rotoscoped crouch-walk sneak (Ryo + Aoi, uniform + 13 outfits) and the v3 paired takedowns (Ryo kneeling-headlock pull-up KO, Aoi sheathed-sword hook + hilt slam KO), with the cinematic sting (1.42x approach / 1.55x hit, 0.35x slow-mo, 330 ms hit-stop + hit sound). A lone enemy stays down (KO); a crew goes to battle from the hit freeze. The cast redraw is done for the Ch1 leads' cast on the shared bases (Bando, Mizuno, Gouki thick, the girls Mai/Paint/Hina/Mio/Kaede/Aya, bullies 1-4, Kenta, Yuto, art/cafe students, hall monitor, Kurata) and the cast tail of 18 background walkers + stu_mori/tanaka/kimura (commit 81f00f0). Nothing is pushed or published.
+
+**Where to pick up:** worktree **`/workspace/ch1-redraw/wt`**, branch **`ch1-redraw`** (latest code; commit 9f167d0 + the handoff commit that adds this file). Next job for the other bot: **the remaining cast redraw** (guide: CAST_REDRAW_HOWTO.md). Second job for the ambush bot: new regular front/back ambush (guide: TAKEDOWN_ANIMATION_HOWTO.md section 7).
+
+**Remaining cast redraw list (not started):**
+- drum (marching band uniform). Overworld sheets are embedded in index.html (`drum_map`, `drum_walk`, `drum_hurt`, `drum_kn`, `drum_lie`, `drum_run`); the cel-foe files are `/workspace/ch1-redraw/wt/world/celfoe_drum.webp`, `celfoe_drum_face.webp`, `celfoe_drum_pain.webp`.
+- art_gen: `/workspace/ch1-redraw/wt/world/art_gen_{walk,idle,map,cower}.webp`
+- s_pony: `/workspace/ch1-redraw/wt/world/s_pony_{walk,idle,map}.webp`
+- nurse (Nurse Shiraishi: NOT on the female-student base, own adult body): `/workspace/ch1-redraw/wt/world/nurse_{walk,idle,kn,map}.webp` (+ embedded nurse_tend)
+- Genji / Tatsumi: Tatsumi overworld `/workspace/ch1-redraw/wt/world/tatsumi_{walk,idle,map}.webp` (tatsumi_fig = card battle art, do not touch); Genji appears in his lesson scene through the `opnPose` / `ryo_amb` / `ryo_opn` sheets, which are shared with Alley Cat, so leave those sheets alone unless Erik says otherwise.
+
+**Stale note:** `AUDIT.md` line 7 ("Not yet done: drum ..., stu_tanaka/mori/kimura, daichi, iori, owv_boy, rc_/rs_ background boys") is out of date. Commit **81f00f0** already redrew daichi, iori, owv_boy, owv_girl, hc_haru, hc_kaito, hc_rin, the rc_* and rs_* background boys, and stu_mori/tanaka/kimura. Only **drum** on that line is still open (plus art_gen, s_pony, nurse, Genji/Tatsumi).
+
+## Every notes file and tool (absolute paths)
+| What | Path |
+|---|---|
+| This entry point | `/workspace/handoff/START_HERE.md` and `/workspace/ch1-redraw/wt/START_HERE.md` (identical) |
+| Cast redraw how-to (remaining cast) | `/workspace/handoff/CAST_REDRAW_HOWTO.md` |
+| Takedown / ambush animation how-to (front/back regular ambush: section 7) | `/workspace/handoff/TAKEDOWN_ANIMATION_HOWTO.md` (copy of `/workspace/ch1-redraw/wt/tools/takedown/ANIMATION_HOWTO.md`) |
+| Cast audit / base mapping | `/workspace/ch1-redraw/wt/AUDIT.md` |
+| Shared handoff log | `/workspace/ch1-redraw/wt/HANDOFF.md` |
+| Merge notes (commits per milestone) | `/workspace/ch1-redraw/wt/MERGES.md` |
+| 4x suite runner (logs `r18_<suite>.log`, summary `summary18.txt`) | `/workspace/ch1-redraw/test/run18.sh` |
+| Alley Cat routing guard test (must stay PASS) | `/workspace/ch1-redraw/wt/tools/takedown/test_td3_route.sh` |
+| 1x in-game Alley Cat clip harness | `/workspace/ch1-redraw/wt/tools/takedown/ingame.py` |
+| In-game cast lineup | `/workspace/ch1-redraw/cast/lineup_game.py`. **It puts Ryo at the left of the row; hide him** (`W.ryo.el.style.display='none'`) so only the cast shows |
+| Cast bake / wire | `/workspace/ch1-redraw/wt/tools/castredraw/{bake.html,bake.py,block.js,apply.py,cast.js,girls.js,males.js,keepold.py,sheets.py}` |
+| Shared rig | `/workspace/ch1-redraw/wt/tools/ryoaoi/ra.js` (+ wardrobe.js) |
+| Alley Cat v3 wiring | `/workspace/ch1-redraw/wt/tools/takedown/{td3_block.js,wire.py,pair2.js,roto.js,roto_data.js,enemy.js}` |
+
+## Rules (Erik)
+- Sprites are **code-painted** on the shared rig, full body, real poses. **Never generated.** Never use `/workspace/cardanim/art/_unused_generated_DO_NOT_USE`.
+- Generated images are allowed only as **painterly dialog portraits** for new named characters (matched to Endo / Masa style), one per new character.
+- Card battle art (`*_fig`, `*_down`, `*_kneel`, `mb_*`) must NOT change.
+- Only redraw cells the game actually uses; unused cells keep the old art (keepold.py).
+- Sota keeps his own smaller build. Nurse is not on the female-student base.
+- 60fps, no always-on loops. Max 3 enemies in a group.
+- Tests: 4x play-throughs (sped up in the harness only), rerun any failure at 1x, 0 console errors, `SITE`/`FFD`/`FFD_INDEX` on the tree under test, free ports, wait while load > 6, kill only your own PIDs.
+- Commit as you go (`git add` specific files). **Never push and never publish without Erik's explicit OK.**
+- Never write "fox fire"; say "medallion".
+- Don't touch `index_fffonly.html`, `page.canvas.tsx.txt`, the scooter scene, House Rules UI, `gw-towermem`.
