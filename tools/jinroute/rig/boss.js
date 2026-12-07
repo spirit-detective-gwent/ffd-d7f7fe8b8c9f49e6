@@ -51,7 +51,7 @@
       COL: { coat: '#8e1e26', coatIn: '#4a0e14', trim: '#6e161c', shirt: '#16141a', spot: '#0e0c10', pants: '#1a1820', shoe: '#2a1a14', sole: '#0e0a08',
         skin: '#dca67e', hair: '#5a1622', hairD: '#7a2430', cuff: '#8e1e26', belt: '#121216', mouth: '#7a3a34', brow: '#3a1018' },
       coat: { len: 18, cut: 8, rT: 31, rM: 28, rB: 30, fl: 0.25, zT: 14, zM: 16, zB: 17, lining: 0, kanji: 0, gap: 0.1, back: 'vent' }, chest: 'tee', chain: 0, lapel: 1,
-      hair: 'pomp', pk: 1, shades: 0, band: 0, legR: [14, 12.5, 8.5], armR: [11, 10], collar: 4 }
+      hair: 'pomp', specs: 1, pk: 1, shades: 0, band: 0, legR: [14, 12.5, 8.5], armR: [11, 10], collar: 4 }
   };
   var V = VARS.NAILS, COL = {}, S = {}, WHO = 'NAILS';
   function use(id) { V = VARS[id]; WHO = id; Object.keys(COL).forEach(function (k) { delete COL[k]; }); Object.assign(COL, V.COL); Object.keys(S).forEach(function (k) { delete S[k]; }); Object.assign(S, V.S); return V; }
@@ -317,6 +317,11 @@
         g.beginPath(); g.ellipse(cx, cy, 2.8 * k * sq, (P && P.mouth === 'pain' ? 0.9 : 1.8) * k, 0, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 1; g.strokeStyle = INK; g.stroke();
         g.beginPath(); g.arc(cx + sx * 0.9 * k, cy + 0.2 * k, 1.4 * k, 0, 7); g.fillStyle = '#2a1a10'; g.fill();
         g.beginPath(); g.moveTo(cx - 2.8 * k * sq, cy - 1.6 * k); g.lineTo(cx + 2.8 * k * sq, cy - 1.9 * k); g.lineWidth = 1.4; g.strokeStyle = INK; g.stroke(); });
+      if (V.specs) [-1, 1].forEach(function (e) { var vis = fz > 0.35 || (e === Math.sign(sx)); if (!vis) return; var cx = fx + e * ex; /* thin rimless glasses: pale lens, fine metal rim, bridge and arm */
+        g.beginPath(); g.ellipse(cx, -0.5 * k, 4.6 * k * sq, 3.6 * k, 0, 0, 7); g.fillStyle = 'rgba(210,225,240,.28)'; g.fill(); g.lineWidth = 1.2; g.strokeStyle = '#8a8f9a'; g.stroke();
+        g.beginPath(); g.moveTo(cx - 2.4 * k * sq, -2.4 * k); g.lineTo(cx - 0.8 * k * sq, -2.8 * k); g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,.8)'; g.stroke();
+        if (fz < 0.5) { g.beginPath(); g.moveTo(cx + e * 4.6 * k * sq, -1 * k); g.lineTo(cx + e * 4.6 * k * sq + Math.sign(sx) * -8 * k, -0.4 * k); g.lineWidth = 1; g.strokeStyle = '#8a8f9a'; g.stroke(); } });
+      if (V.specs && fz > 0.35) { g.beginPath(); g.moveTo(fx - ex + 4.6 * k * sq, -1.2 * k); g.lineTo(fx + ex - 4.6 * k * sq, -1.2 * k); g.lineWidth = 1; g.strokeStyle = '#8a8f9a'; g.stroke(); }
       if (V.shades === 'round') [-1, 1].forEach(function (e) { var vis = fz > 0.35 || (e === Math.sign(sx)); if (!vis) return; var cx = fx + e * ex;
         g.beginPath(); g.ellipse(cx, -0.6 * k, 4.3 * k * sq, 3.7 * k, 0, 0, 7); g.fillStyle = 'rgba(70,20,40,.9)'; g.fill(); g.lineWidth = 1.3; g.strokeStyle = '#d8c070'; g.stroke();
         g.beginPath(); g.moveTo(cx - 2.2 * k * sq, -2.2 * k); g.lineTo(cx - 0.6 * k * sq, -2.6 * k); g.lineWidth = 1; g.strokeStyle = 'rgba(255,220,220,.8)'; g.stroke(); });

@@ -47,6 +47,9 @@ async def clear_room(pg, rk, tag):
 async def wk_newpage(p, port, site, errs):
     b = await p.webkit.launch(); dev = p.devices.get('iPhone 15') or p.devices['iPhone 14']; kw = dict(dev); kw.pop('default_browser_type', None)
     ctx = await b.new_context(**kw); pg = await ctx.new_page()
+    html = open(os.path.join(site, 'index.html'), encoding='utf-8').read().replace('root.FFF_13U = { CONTEST', 'root.__ev=function(s){return eval(s)};root.FFF_13U = { CONTEST', 1)
+    async def rt(route): await route.fulfill(body=html, content_type='text/html')
+    await pg.route('**/index.html', rt)
     pg.on('pageerror', lambda e: errs.append('pageerror:' + str(e)[:200])); pg.on('console', lambda m: (m.type == 'error') and errs.append('console:' + m.text[:200]))
     await pg.goto(f'http://127.0.0.1:{port}/index.html'); await pg.wait_for_timeout(3000)
     return b, ctx, pg
