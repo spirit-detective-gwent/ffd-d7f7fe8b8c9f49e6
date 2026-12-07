@@ -1,0 +1,22 @@
+<!doctype html><body style="margin:0;background:#556"><script>document.write("<script src=ota.js?v="+Date.now()+"><\/script>")</script><script>
+/* every Ota sheet in the layout of the art_stu sheets it replaces for him: 1x sheets 208x272 cells (ground y 259); overlays 130x275 at 2x. */
+var F=OTA, ROWS=['front','left','right','back'], CW=208, CH=272, GY=259, K=window.SK||1.2;
+function sheet(cols,rows,poseFn,m,o){m=m||1;var c=F.cellCanvas(cols*CW*m,rows*CH*m),g=c.getContext('2d');
+  for(var r=0;r<rows;r++)for(var i=0;i<cols;i++){g.save();g.beginPath();g.rect(i*CW*m,r*CH*m,CW*m,CH*m);g.clip();
+    F.figure(g,poseFn(i,cols,r),Object.assign({A:F.FACE[ROWS[r]],cx:(i*CW+CW/2)*m,gy:(r*CH+GY)*m,k:K*m},o||{}));g.restore();}
+  return c;}
+function single(w,h,P,o){var c=F.cellCanvas(w,h),g=c.getContext('2d');F.figure(g,P,o);return c;}
+function bed(pose){var c=F.cellCanvas(260,550),g=c.getContext('2d');F.bedBust(g,{m:2,pose:pose});return c;}
+var FK=window.FK||0.96;
+window.JOBS={
+  walk:function(){return sheet(8,4,function(i,n){return F.walkPose(i,n,0);});},
+  run:function(){return sheet(8,4,function(i,n){return F.runPose(i,n);});},
+  idle:function(){return sheet(4,4,function(i){return F.idlePose(i,0);});},
+  sit:function(){return sheet(4,4,function(i){return F.sitPose(i);});},
+  map:function(){return single(84,256,F.idlePose(0,0),{A:0,cx:42,gy:252,k:K*0.97});},
+  fig:function(){return single(124,192,F.idlePose(0,0),{A:0.25,cx:62,gy:187,k:FK});},
+  rest:function(){return bed('rest');}, drain:function(){return bed('drain');}, dead:function(){return bed('dead');}
+};
+window.bake=function(k){return JOBS[k]().toDataURL('image/webp',0.92);};
+window.READY=1;
+</script>
