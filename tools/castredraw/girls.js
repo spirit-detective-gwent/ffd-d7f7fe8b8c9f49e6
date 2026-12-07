@@ -42,4 +42,7 @@
     AYAF:   { eyeH: 0.95, eyeTilt: 1.4, eyeSp: 1.04, mouthC: 1.0, COL: { iris: '#30244a', irisL: '#7a5aa8' } },
     BULLY3: { eyeH: 0.7, eyeTilt: 0.6, mouthW: 1.05, mouthC: 0.1, chinW: 0.9, COL: { iris: '#20140e', irisL: '#5a3a26' } } };
   Object.keys(FACES).forEach(function (id) { var f = FACES[id], G = F.VARS[id]; for (var k in f) { if (k === 'COL') G.COL = Object.assign({}, G.COL, f.COL); else G[k] = f[k]; } });
+  /* background girls (cast tail) */
+  F.VARS.HC_RIN = girl({ mapW: 72, gh: { len: 2.9 }, COL: { hair: '#8a4a2a', hairD: '#a8663e', brow: '#5a2a14', iris: '#3a2416', irisL: '#8a5a32' }, eyeH: 1.08, mouthC: 0.9 });
+  F.VARS.OWV_GIRL = girl({ mapW: 72, gh: { len: 2.6 }, COL: { hair: '#2a1c18', hairD: '#4a3428', iris: '#2a2a3a', irisL: '#5a5a7a' }, eyeH: 0.92, eyeTilt: 0.5, mole: 1, sock: 1, sockH: 0.62 });
 })();

@@ -23,4 +23,28 @@
   F.VARS.HALL_MON = F.MSLIM({ mapW: 102, COL: Object.assign({}, GAK, { shirt: '#1e1d25', hair: '#151418', skin: '#ecc4a0' }), coat: { gap: 0.0, len: 30 }, chest: 'plain', hair: 'neat', armband: 'R', armbandC: '#c8262e', collar: 4.2, loafer: 1, shoeDark: 1 });
   /* thick: Kurata Tetsu, the cafeteria boss (cream work shirt under an open dark coat, buzz cut) */
   F.VARS.KURATA = F.MTHICK({ mapW: 80, COL: Object.assign({}, GAK, { shirt: '#ece2c8', hair: '#151418', skin: '#d39a74' }), coat: { gap: 0.3 }, chest: 'tee', hair: 'crew', aura: 1 });
+  /* background / walker boys (cast tail): slim base; sweater-vest boys = vest body over white shirt sleeves (COL.sleeve), blazer boys = navy blazer */
+  var WS = '#eeece6';
+  function vest(c, hair, hairD, o) { return F.MSLIM(Object.assign({ mapW: 83, COL: { coat: c, coatIn: c, trim: c, cuff: WS, sleeve: WS, pants: '#24232c', shirt: WS, hair: hair, hairD: hairD || hair }, coat: { gap: 0.02, len: 16, buttons: 0 }, chest: 'tee', loafer: 1, shoeDark: 1, hair: 'crew' }, o || {})); }
+  function blazer(hair, hairD, o) { return F.MSLIM(Object.assign({ mapW: 83, COL: { coat: '#262a3e', coatIn: '#30354c', trim: '#3a3f58', cuff: '#262a3e', pants: '#24232c', shirt: WS, hair: hair, hairD: hairD || hair }, coat: { gap: 0.18, buttons: 1 }, chest: 'tee', loafer: 1, shoeDark: 1, hair: 'neat' }, o || {})); }
+  F.VARS.DAICHI = vest('#7fb8a8', '#6a4426', '#8a6040');
+  F.VARS.HC_HARU = vest('#5aa894', '#2a2420', '#4a4038', { band: 1, bandC: '#f0eee8', bandSun: 0 });
+  F.VARS.HC_KAITO = blazer('#5a3a22', '#7a5636');
+  F.VARS.IORI = blazer('#1c2230', '#323a50');
+  F.VARS.OWV_BOY = vest('#d8c8a8', '#2a2026', '#4a3a40', { H: 214 });
+  F.VARS.RC_GEN = vest('#d8caa0', '#241c18', '#40342c');
+  F.VARS.RC_KOTA = blazer('#5a3a22', '#7a5636');
+  F.VARS.RC_REI = blazer('#6a4426', '#8a6040', { hair: 'crew' });
+  F.VARS.RC_SHIN = vest('#9cb4d8', '#20283a', '#3a4660');
+  F.VARS.RC_TAICHI = blazer('#a08050', '#c0a070');
+  F.VARS.RC_YUMA = vest('#e0b0b4', '#2a2420', '#4a4038', { band: 1, bandC: '#f0eee8', bandSun: 0 });
+  F.VARS.RS_HOSHI = vest('#ece0c0', '#5a3a22', '#7a5636');
+  F.VARS.RS_JUN = vest('#a8c0e0', '#d8c070', '#f0dc98');
+  F.VARS.RS_REN = blazer('#141418', '#2a2a34', { hair: 'crew' });
+  F.VARS.RS_SHO = vest('#a8d0a0', '#6a4426', '#8a6040');
+  F.VARS.RS_TARO = blazer('#7a4a28', '#9a6a40');
+  /* the three gakuran fighters (aura): Mori and Tanaka slim, Kimura thick */
+  F.VARS.STU_MORI = F.MSLIM({ aura: 1, mapW: 61, COL: Object.assign({}, GAK, { shirt: '#1e1d25', hair: '#4a3220', hairD: '#6a4a30' }), coat: { gap: 0.0, len: 30 }, chest: 'plain', hair: 'neat', collar: 4.2, loafer: 1, shoeDark: 1 });
+  F.VARS.STU_TANAKA = F.MSLIM({ aura: 1, mapW: 61, COL: Object.assign({}, GAK, { shirt: '#1e1d25', hair: '#141418', hairD: '#2a2a34' }), coat: { gap: 0.0, len: 30 }, chest: 'plain', hair: 'crew', collar: 4.2, scowl: 1, loafer: 1, shoeDark: 1 });
+  F.VARS.STU_KIMURA = F.MTHICK({ aura: 1, mapW: 65, COL: Object.assign({}, GAK, { shirt: '#1e1d25', hair: '#2a2a30' }), coat: { gap: 0.0, len: 30 }, chest: 'plain', hair: 'crew', collar: 4.2, loafer: 1, shoeDark: 1 });
 })();

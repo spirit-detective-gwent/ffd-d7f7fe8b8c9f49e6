@@ -255,7 +255,7 @@
         else if (V.nails) { limbChain(g, [sh, el, wr], [AR[0] * k, AR[1] * 0.92 * k, AR[1] * 0.74 * k], COL.coat);
           capsule(g, [wr[0] + (el[0] - wr[0]) * 0.1, wr[1] + (el[1] - wr[1]) * 0.1], wr, AR[1] * 0.66 * k, AR[1] * 0.64 * k); fillInk(g, '#f4f0e4', 1.4);
           g.beginPath(); g.arc(wr[0] + (el[0] - wr[0]) * 0.05 + 3 * k, wr[1] - 1 * k, 1.4 * k, 0, 7); fillInk(g, '#f2c23a', 0.8); }
-        else { limbChain(g, [sh, el, wr], [AR[0] * k, AR[1] * k, AR[1] * 0.95 * k], COL.coat);
+        else { limbChain(g, [sh, el, wr], [AR[0] * k, AR[1] * k, AR[1] * 0.95 * k], COL.sleeve || COL.coat); /* COL.sleeve: shirt sleeves under a vest (cast pass) */
           capsule(g, [wr[0] + (el[0] - wr[0]) * (CV.rib ? 0.22 : 0.16), wr[1] + (el[1] - wr[1]) * (CV.rib ? 0.22 : 0.16)], wr, AR[1] * 0.95 * k, AR[1] * 0.92 * k); fillInk(g, COL.cuff, 1.6); }
         if (V.armband === sd) { var adx = el[0] - sh[0], ady = el[1] - sh[1], al = Math.hypot(adx, ady) || 1, ux = adx / al, uy = ady / al, nx = -uy, ny = ux, rr = AR[0] * 1.08 * k, hh = 3.6 * k,
             bc = [sh[0] + adx * 0.42, sh[1] + ady * 0.42]; /* the red armband: a band across the upper arm */
