@@ -74,14 +74,13 @@
   /* ---------- 2. Genji's refusal: Ryo walks to the gym door, stops, the camera pushes in, then the per-path exit ---------- */
   var DOOR = [640, 872];
   STG.genjiOut = function (L) { var p = P(), out = L.slice();
-    var walkDoor = F(function (go) { var r = W.ryo, a = W.aoi, g = typeof g38G === 'function' ? g38G() : null; W.cut = true; W.dlg = true; sev('genji:door'); var n = both(2, function () { r.dir = 0; animWalk(r, 0); place(r, 0); if (a) c2Face(a, r.x, r.y); go(); });
+    var walkDoor = F(function (go) { var r = W.ryo, a = W.aoi, g = typeof g38G === 'function' ? g38G() : null; W.cut = true; W.dlg = true; sev('genji:door'); var n = both(2, function () { r.dir = 0; animWalk(r, 0); place(r, 0); if (a) c2Face(a, r.x, r.y); shot([r, a].filter(Boolean), 1.4, 900); later(1000, go); }); try { if (g && g.el) g.el.querySelectorAll('.qmark').forEach(function (q) { q.remove(); }); } catch (e) {}
       walk(r, DOOR[0], DOOR[1] - 30, 140, n); if (a) walk(a, DOOR[0] + 70, DOOR[1] - 110, 110, n); else n(); });
     var exit = F(function (go) { var r = W.ryo, a = W.aoi; sev('genji:exit:' + p);
       function out1() { walk(r, DOOR[0], DOOR[1] + 70, 130, function () { r.el.style.visibility = 'hidden'; if (a) { c2Face(a, DOOR[0], DOOR[1] + 60); } later(250, go); }); }
       if (p === 'fierce') { walk(r, DOOR[0], DOOR[1] + 40, 220, function () { sfx('door', 1); try { wShake(); } catch (e) {} r.el.style.visibility = 'hidden'; if (a) c2Face(a, DOOR[0], DOOR[1] + 60); later(400, go); }); }
       else if (p === 'strategic') { walk(r, DOOR[0], DOOR[1] + 60, 110, function () { sfx('door', 0.35); r.el.style.visibility = 'hidden'; if (a) c2Face(a, DOOR[0], DOOR[1] + 60); later(500, go); }); }
       else { var g = typeof g38G === 'function' ? g38G() : null; if (g) c2Face(r, g.x, g.y); r.lean = 9; place(r, 0); later(380, function () { r.lean = 0; place(r, 0); later(200, function () { sfx('door', 0.25); out1(); }); }); } });
-    if (out[0] && out[0][0] === '') out[0] = [out[0][0], out[0][1], Object.assign({}, out[0][2] || {}, { cam: 'bars+push', z: 1.45, ms: 1800 })];
     return [walkDoor, exit].concat(out); };
 
   /* ---------- 3. the Alley Enforcer: Ryo's hits land, the man does not move, the dark flash, Ryo to one knee, then down; Aoi calls out ---------- */
