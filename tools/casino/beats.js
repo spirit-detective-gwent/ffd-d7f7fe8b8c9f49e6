@@ -329,7 +329,15 @@
       tellCard: { from: ['c_slouch'], id: 'bs_flip_t', n: 'Red Rag', t: 'charge', v: 0, ctr: 0 },
       spec: { from: ['c_snap'], id: 'bs_flip', n: 'Rag and Bone', t: 'atk', v: 6, hits: 2 },
       line: '\u201cWatch the rag, kid.\u201d', hint: 'It\u2019s a feint. End the turn with Guard 2+.', read: 'guardup', rn: 2,
-      logTell: 'flicks the red rag in your face. It\u2019s a feint: end your turn with Guard 2 or more.', logRead: 'swings through the rag into your Guard.', broke: 'RAG TORN' }; } catch (eB) { evc('err:bsflip:' + (eB && eB.message)); }
+      logTell: 'flicks the red rag in your face. It\u2019s a feint: end your turn with Guard 2 or more.', logRead: 'swings through the rag into your Guard.', broke: 'RAG TORN' };
+    /* rel-6580 merge: flip-redraw (FFF_FLIPR) already set CFG.n13flip (his own f_* deck + clips, Red Rag Strike 5x2, Guard 3+), so the line above
+       does not run. In the Hold only (ctx.caHold) Flip uses the approved Hold numbers on top of the redraw's cards/clips: Rag and Bone 6x2, Guard 2+. */
+    else if (BSC && BSC.n13flip && !BSC.__caHold) { var FBASE = BSC.n13flip;
+      var hold = function () { return Object.assign({}, FBASE, { spec: Object.assign({}, FBASE.spec, { n: 'Rag and Bone', v: 6, hits: 2 }), rn: 2,
+        hint: 'It\u2019s a feint. End the turn with Guard 2+.', logTell: 'flicks the red rag in your face. It\u2019s a feint: end your turn with Guard 2 or more.', logRead: 'swings through the rag into your Guard.', broke: 'RAG TORN' }); };
+      var FHOLD = hold();
+      Object.defineProperty(BSC, 'n13flip', { configurable: true, enumerable: true, get: function () { try { var U = root.FFF_UI, c = U && U.ST && U.ST.story && U.ST.story.ctx; if (c && c.caHold) return FHOLD; } catch (e) {} return FBASE; }, set: function (v) { FBASE = v; FHOLD = hold(); } });
+      BSC.__caHold = 1; } } catch (eB) { evc('err:bsflip:' + (eB && eB.message)); }
   /* the door fight: Nails' special swaps to Cheap Shot only in this fight (the lesson's drill, turned on Ryo) */
   try { var BSD = root.BOSSSPEC && BOSSSPEC.CFG; if (BSD && BSD.mb2_arcade && !BSD.__caDoor) { var NBASE = BSD.mb2_arcade;
       var NDOOR = CA.NDOOR = Object.assign({}, NBASE, { tellCard: { from: ['k_lean', 'c_slouch'], id: 'bs_nails_t', n: 'Not Looking', t: 'charge', v: 0, ctr: 0 },
