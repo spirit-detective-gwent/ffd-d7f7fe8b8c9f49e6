@@ -11,10 +11,11 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', port), hd); threading.Thread
 SPAWN = r"""(function(who,id,d,mode,mates,grant){ if(who==='aoi'&&SAVE.act!=='aoi') switchChar('aoi'); SAVE.gsk=grant?{alley:1}:{}; SAVE.intro=1; SAVE.ngp=1; W.tut=false;
  function mk(key,id,X,Y,fa){ var s=intSprite(IMG[id+'_map']?id+'_map':id, SPH, 'dgfoe'); s.el.classList.add('foe'); s.x=X; s.y=Y; place(s,0); waddle(s,0,fa);
   var q={crew:(mates?'tdc':undefined),key:key,id:id,s:s,hx:X,hy:Y,tx:null,ty:null,wait:999,st:'walk',stun:0,fa:fa,lv:(mode==='ko'?1:playerLv()+4)}; W.dgF.push(q); return q; }
- var X=420, Y=520, fa = d==='left'?0 : d==='right'?Math.PI : d==='down'?-Math.PI/2 : Math.PI/2;
+ var X=window.__X||420, Y=window.__Y||520, fa = d==='left'?0 : d==='right'?Math.PI : d==='down'?-Math.PI/2 : Math.PI/2;
  var o0={left:[-46,0],right:[46,0],up:[0,-46],down:[0,46]}[d]; var q=mk('td0',id,X,Y,fa); for(var i=0;i<mates;i++) mk('td'+(i+1),id,X-o0[0]*1.6+(o0[0]?0:60+i*40),Y-o0[1]*1.6-(o0[1]?0:10)+i*30,fa);
  var r=W.ryo, o={left:[-46,0],right:[46,0],up:[0,-46],down:[0,46]}[d]; r.x=X+o[0]; r.y=Y+o[1]+2; r.dir = d==='left'?2:d==='right'?1:d==='up'?0:3; place(r,0);
- W.aoi.x=r.x+(o[0]?o[0]*2:30); W.aoi.y=r.y+(o[1]?o[1]*2:0); place(W.aoi,0); if(window.__ZOOM){W.Sbase=window.__ZOOM;W.S=window.__ZOOM;W.camRest=0;} W.cam.x=X-195/(W.S||1); W.cam.y=Y-422/(W.S||1); return JSON.stringify({ctx:ambCtxOk(),who:opnWho(),vic:root.FFF_TD3&&FFF_TD3.vicOf(id)}); })"""
+ W.aoi.x=-999; place(W.aoi,0); if(W.aoi.el) W.aoi.el.style.visibility='hidden'; W.cam.x=X-195/(W.S||1); W.cam.y=Y-422/(W.S||1);
+ if(window.__ZOOM){ W.Sbase=window.__ZOOM; W.S=window.__ZOOM; W.camRest=0; var cwv=W.vw/W.S, chv=W.vh/W.S, ccx=(X+r.x)/2, ccy=(Y+r.y)/2-40; W.cam.x=ccx-cwv/2; W.cam.y=ccy-chv/2; window.__CF={el:1,x:ccx,y:ccy}; W.camFocus=[window.__CF]; W.c2lesBusy=1; for(var it=0;it<4;it++){ var tl=camAt(window.__CF.x, window.__CF.y+chv*0.12); window.__CF.x-=(tl[0]+cwv/2-ccx); window.__CF.y-=(tl[1]+chv/2-ccy); } var tl2=camAt(window.__CF.x, window.__CF.y+chv*0.12); W.cam.x=tl2[0]; W.cam.y=tl2[1]; W.camRest=0; AMBS.amb2f.Z=1.0; } return JSON.stringify({ctx:ambCtxOk(),who:opnWho(),vic:root.FFF_TD3&&FFF_TD3.vicOf(id)}); })"""
 async def main():
     async with async_playwright() as p:
         import time; TV = time.time(); errs = []; vd = f'/tmp/amb2v_{tag}'; shutil.rmtree(vd, ignore_errors=True)
@@ -24,9 +25,10 @@ async def main():
         await ev(pg, "(function(){window.__all=[];var e0=ev;ev=function(s){try{if(/td3|amb2|opn|match:|battle|world:ko|sting/.test(s))window.__all.push([Math.round(performance.now()),s])}catch(e){};return e0.apply(this,arguments)};return 1})()")
         await ev(pg, "SAVE.intro=1;SAVE.ngp=1;W.tut=false;clearRoam();W.spawnT=1e12;1")
         await ev(pg, "intGo('dl_hall');1"); await pg.wait_for_timeout(2500); await ev(pg, HUSH)
-        zm = float(os.environ.get('ZOOM', 0)); await ev(pg, "window.__ZOOM=%s;1" % (zm or 'null'))
+        zm = float(os.environ.get('ZOOM', 0)); await ev(pg, "window.__ZOOM=%s;window.__X=%s;window.__Y=%s;1" % (zm or 'null', os.environ.get('SX', 'null'), os.environ.get('SY', 'null')))
         print('SPAWN', await ev(pg, "(%s)('%s','%s','%s','%s',%d,%d)" % (SPAWN, who, eid, d, mode, mates, grant)))
         await pg.wait_for_timeout(400)
+        if os.environ.get('SHOT_ONLY'): await pg.screenshot(path=os.environ['SHOT_ONLY']); await ctx.close(); await b.close(); srv.shutdown(); return
         errs.append('MARK:strike'); TS = time.time() - TV
         print('DIAG', await ev(pg, "(function(){var q=W.dgF.filter(function(q){return q.key==='td0'})[0]; var r=W.ryo; q.fa=('%s'==='front'?Math.atan2(r.y-q.s.y,r.x-q.s.x):Math.atan2(q.s.y-r.y,q.s.x-r.x));" % side + " q.st='walk'; q.wait=999; q.sus=0; q.qm=0; var dg=JSON.stringify({g:gskLive(),h:opnHas('alley'),f:opnSnkFoe(q),tap:ambOkTap(q),ch:opnCheapFoe(q),fv:!!q.v2fix,n:opnSnkNoticed(q),c:opnSnkCtx(),side:ambSide(q)}); ambStrike(q,'tap','" + side + "'); return dg})()"))
         import time; T0 = time.time(); fr = []
