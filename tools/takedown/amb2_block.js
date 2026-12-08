@@ -38,7 +38,7 @@
       var v = S.list[1], gc = document.createElement('canvas'); gc.width = cv.width; gc.height = cv.height; var gx = gc.getContext('2d'); gx.setTransform(RS, 0, 0, RS, 0, 0); F.use(v.who); F.figure(gx, JSON.parse(JSON.stringify(v.P)), { A: v.o.A, cx: v.o.cx, gy: v.o.gy, k: K, pitch: v.o.pitch || 0 });
       gx.setTransform(1, 0, 0, 1, 0, 0); gx.globalCompositeOperation = 'source-atop'; gx.fillStyle = 'rgba(170,225,255,.62)'; gx.fillRect(0, 0, gc.width, gc.height);
       var p0 = F.AMB2.vicPt(S), S2 = M.state(f + 0.8, vic, { vx: vxC, gy: gyC, view: view }, K, stKo), p1 = F.AMB2.vicPt(S2), n = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1, sp = Math.min(1, 9 / n); S = M.state(f, vic, { vx: vxC, gy: gyC, view: view }, K, stKo);
-      ghosts.push({ c: gc, t0: bu, vx: (p1[0] - p0[0]) * sp, vy: (p1[1] - p0[1]) * sp, a: [0.6, 0.5, 0.4, 0.3][ghosts.length] || 0.25 }); }
+      ghosts.push({ c: gc, t0: bu, vx: (p1[0] - p0[0]) * sp, vy: (p1[1] - p0[1]) * sp, a: ([0.6, 0.5, 0.4, 0.3][ghosts.length] || 0.25) * (M.ghostA != null ? M.ghostA : 1) }); }
     function ghostDraw() { for (var i = 0; i < ghosts.length; i++) { var q = ghosts[i], age = bu - q.t0, al = q.a * (1 - age / 0.62); if (al <= 0.01) continue; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = al; g.drawImage(q.c, -q.vx * age * 9 * RS, -q.vy * age * 9 * RS); g.restore(); } }
     function fxIn() { /* the camera: one push-in on the world view (WAAPI, compositor), held into the battle transition (the game's own ambStingHandoff eases it out under the swirl) */
       try { var wv = document.getElementById('wv'), wd = document.getElementById('world'); if (!wv || !wd || !wv.animate || typeof ambStingOK !== 'function' || !ambStingOK()) return;
