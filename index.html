@@ -34723,19 +34723,20 @@ function rkCutSnd() { var AU = root.AUDIO, ok = 0; try { ok = !!(AU && AU.st && 
 /* the downstroke + spark blast at the lock: a small canvas over the cable (world px, drawn at 4x for the 2.6x close shot). Frame 0-17 ms: the upper
  * half of the blade smear; 17 ms: the strike cel + the full smear; 50 ms: contact = a white-yellow flash and 13 sparks spraying out and down (gravity),
  * all gone by ~240 ms. Own rAF while it plays, element removed at the end. Code-painted, rated T (sparks only). */
-function rkSpark(x, y, ao, onStrike, onHit) { var SZ = 96, K = 4, cv = document.createElement('canvas'), g, t0 = performance.now(), st = 0, hit = 0, sp = [], i;
+function rkSpark(x, y, ao, onStrike, onHit) { var SZ = 128, K = 3, cv = document.createElement('canvas'), g, t0 = performance.now(), st = 0, hit = 0, sp = [], i;
   cv.id = 'rkfx'; cv.width = SZ * K; cv.height = SZ * K; cv.style.cssText = 'position:absolute;pointer-events:none;width:' + SZ + 'px;height:' + SZ + 'px;left:' + (x - SZ / 2).toFixed(1) + 'px;top:' + (y - SZ / 2).toFixed(1) + 'px;z-index:' + (100 + Math.round(y) + 30);
   layer.appendChild(cv); g = cv.getContext('2d'); g.scale(K, K); g.lineCap = 'round';
-  for (i = 0; i < 13; i++) { var a = -Math.PI * 0.95 + Math.random() * Math.PI * 1.1 + (i % 3 === 0 ? Math.PI * 0.5 : 0), v = 70 + Math.random() * 120; sp.push({ vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, l: 150 + Math.random() * 90, w: 0.6 + Math.random() * 0.7, c: i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#fff3a0' : '#ffcf3a' }); }
+  for (i = 0; i < 16; i++) { var a = -Math.PI * 0.95 + Math.random() * Math.PI * 1.1 + (i % 3 === 0 ? Math.PI * 0.5 : 0), v = 150 + Math.random() * 170; sp.push({ vx: Math.cos(a) * v, vy: Math.sin(a) * v - 30, l: 150 + Math.random() * 90, w: 1.1 + Math.random() * 0.9, c: i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#fff3a0' : '#ffcf3a' }); }
   var C = SZ / 2, ax = (ao ? ao[0] - x : 30), sx0 = C + Math.max(10, Math.min(40, ax)), sy0 = C - 38;
   function smear(k, al) { g.save(); g.globalAlpha = al; g.strokeStyle = '#eaf6ff'; g.lineWidth = 2.4; g.shadowColor = 'rgba(200,230,255,0.9)'; g.shadowBlur = 0; g.beginPath(); g.moveTo(sx0, sy0); g.quadraticCurveTo(C + 12, C - 14, sx0 + (C - 2 - sx0) * k, sy0 + (C + 4 - sy0) * k); g.stroke();
     g.strokeStyle = 'rgba(160,200,255,0.55)'; g.lineWidth = 5; g.stroke(); g.restore(); }
   (function f() { var e = (performance.now() - t0) / cinK(); g.clearRect(0, 0, SZ, SZ); cv._f = (cv._f | 0) + 1;
     if (e < 17) smear(0.5, 1); else { if (!st) { st = 1; if (onStrike) onStrike(); } if (e < 50) smear(1, 1); else if (e < 110) smear(1, 1 - (e - 50) / 60); }
     if (e >= 50) { if (!hit) { hit = 1; if (onHit) onHit(); } var h = (e - 50) / 1000;
-      if (e < 150) { var fa = 1 - (e - 50) / 100, rg = g.createRadialGradient(C, C, 0, C, C, 16 + 10 * (1 - fa)); rg.addColorStop(0, 'rgba(255,255,255,' + fa + ')'); rg.addColorStop(0.35, 'rgba(255,240,150,' + (0.8 * fa) + ')'); rg.addColorStop(1, 'rgba(255,200,60,0)'); g.fillStyle = rg; g.fillRect(0, 0, SZ, SZ); }
-      sp.forEach(function (p) { var tl = e - 50; if (tl > p.l) return; var al = 1 - tl / p.l, px = C + p.vx * h, py = C + p.vy * h + 260 * h * h, tx = px - p.vx * 0.022, ty = py - (p.vy + 520 * h) * 0.022;
-        g.globalAlpha = al; g.strokeStyle = p.c; g.lineWidth = p.w; g.beginPath(); g.moveTo(tx, ty); g.lineTo(px, py); g.stroke(); }); g.globalAlpha = 1; }
+      g.globalCompositeOperation = 'lighter'; if (e < 150) { var fa = 1 - (e - 50) / 100, rg = g.createRadialGradient(C, C, 0, C, C, 22 + 12 * (1 - fa)); rg.addColorStop(0, 'rgba(255,255,255,' + fa + ')'); rg.addColorStop(0.3, 'rgba(255,244,170,' + (0.9 * fa) + ')'); rg.addColorStop(1, 'rgba(255,200,60,0)'); g.fillStyle = rg; g.fillRect(0, 0, SZ, SZ);
+        if (e < 100) { var cl = (14 + 10 * (1 - fa)) * fa; g.strokeStyle = 'rgba(255,255,255,' + fa + ')'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(C - cl, C); g.lineTo(C + cl, C); g.moveTo(C, C - cl * 0.8); g.lineTo(C, C + cl * 0.8); g.stroke(); } }
+      sp.forEach(function (p) { var tl = e - 50; if (tl > p.l) return; var al = 1 - tl / p.l, px = C + p.vx * h, py = C + p.vy * h + 260 * h * h, tx = px - p.vx * 0.03, ty = py - (p.vy + 520 * h) * 0.03;
+        g.globalAlpha = al; g.strokeStyle = p.c; g.lineWidth = p.w; g.beginPath(); g.moveTo(tx, ty); g.lineTo(px, py); g.stroke(); }); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
     if (e < 250) requestAnimationFrame(f); else cv.remove(); })(); }
 function sotaRackHandoff(nx) { var k = cinK(), T = function (ms) { return Math.round(ms * k); }, ry = W.ryo, ao = W.aoi, F = RKT.f, camOn = 1, camSnap = 0, sh = [], i;
   ev('world:sota:rack:start'); RKS.busy = 1; try { if (root.AUDIO && AUDIO.ensure) AUDIO.ensure('lock_chainsnap'); } catch (eA) {} try { mbPreload(); } catch (e0) {} sotaCamEnd(); sotaDusk(2); W.cut = true; W.path = []; W.cutRun = null; if (!RKS.ok) rkBuild(); rkTiles();
