@@ -1,0 +1,87 @@
+<!doctype html><body style="margin:0;background:#556"><script src="ra.js"></script><script src="wardrobe.js"></script><script src="poses2.js"></script><script src="boss.js"></script><script>
+/* tools/ch2stage/rig/stage.html (CH2STG v1): the new staging poses for the Chapter Two arrival -> Hunting Ban beats (Erik t1723u).
+ * Code-painted only, on the approved Ryo v7 / Aoi v4 rig (ra.js / wardrobe.js / poses2.js copied read-only from /workspace/ch1-redraw/wt/tools/ryoaoi)
+ * and Tetsu on his own thick build (boss.js from tools/bossredraw). Same world scale as the walk sheets (Ryo 235 / Aoi 234 / Tetsu 232 px in a 272 px cell).
+ * Every sheet: one row of cells, each cell CW x CH with the ground point at (AX, GY); the game draws it with poseEl() at SPH*k/256 px per cell px. */
+var F=RA, B=BOSS, A2=RA2, PI=Math.PI, CAL={RYO:235,AOI:234}, K=1, KT=1;
+function bbox(c){var d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,W=c.width,H=c.height,y0=H,y1=-1;
+  for(var y=0;y<H;y++)for(var x=0;x<W;x++){if(d[(y*W+x)*4+3]>40){if(y<y0)y0=y;if(y>y1)y1=y;}}return [y0,y1];}
+function calib(who){F.use(who);var c=F.cellCanvas(500,600),g=c.getContext('2d');F.figure(g,F.raIdle(0),{A:0,cx:250,gy:560,k:1});var b=bbox(c);K=CAL[who]/(b[1]-b[0]+1);return K;}
+function calibT(){B.use('TETSU');var c=B.cellCanvas(500,600),g=c.getContext('2d');B.figure(g,B.bossIdle(0),{A:0,cx:250,gy:560,k:1});var b=bbox(c);KT=232/(b[1]-b[0]+1);return KT;}
+function strip(n,cw,ch,draw){var c=F.cellCanvas(n*cw,ch),g=c.getContext('2d');for(var i=0;i<n;i++){g.save();g.beginPath();g.rect(i*cw,0,cw,ch);g.clip();g.translate(i*cw,0);draw(g,i);g.restore();}return c;}
+function fig(g,q,o){var J=F.figure(g,q.P,o);if(q.props&&q.props.length)A2.props(g,J,o,q.props);return J;}
+/* draw a pose rotated about its pelvis, the pelvis landing on (px,py) */
+function figRot(g,q,A,ang,px,py){var t=F.cellCanvas(700,700),tg=t.getContext('2d'),o={A:A,cx:350,gy:560,k:K,pitch:q.P.pitch||0};var J=fig(tg,q,o),p=A2.prj(J.pel,o);
+  g.save();g.translate(px,py);g.rotate(ang);g.drawImage(t,-p[0],-p[1]);g.restore();}
+var KAT={ /* a sheathed katana held across the knees (black saya, cord-wrapped hilt, small round guard) */
+  draw:function(g,a,b,k){var dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,s0=[a[0]-ux*22*k,a[1]-uy*22*k],s1=[b[0]+ux*30*k,b[1]+uy*30*k];
+    g.lineCap='round';g.strokeStyle='#16121c';g.lineWidth=7.4*k;g.beginPath();g.moveTo(s0[0],s0[1]);g.lineTo(s1[0],s1[1]);g.stroke();
+    var hc=[s0[0]+ux*20*k,s0[1]+uy*20*k];g.strokeStyle='#2a2430';g.lineWidth=5*k;g.beginPath();g.moveTo(hc[0],hc[1]);g.lineTo(s1[0],s1[1]);g.stroke();
+    g.strokeStyle='#4a3a2c';g.lineWidth=4.6*k;g.beginPath();g.moveTo(s0[0],s0[1]);g.lineTo(hc[0],hc[1]);g.stroke();
+    g.fillStyle='#16121c';g.beginPath();g.ellipse(hc[0],hc[1],3.2*k,6.4*k,Math.atan2(uy,ux),0,7);g.fill();g.fillStyle='#b89a4a';g.beginPath();g.ellipse(hc[0],hc[1],2*k,4.6*k,Math.atan2(uy,ux),0,7);g.fill();}};
+var JOBS={};
+/* RYO: the hand-clench idle (arrival). Arms out of the pockets, the right hand comes up a little, opens, then closes hard. f0 open / f1 looks at it / f2 fist / f3 fist pressed down. Rows = front, left, right, back. */
+function clenchP(i){var P=F.base(),f=[0,1,2,3][i];P.leg.L={t:-0.06,k:0.12,s:0.15};P.leg.R={t:0.1,k:0.18,s:0.18};P.lean=0.04;P.tilt=-0.04;P.breath=f*0.5;P.coat={dz:0,dx:0,fl:1,ph:f*0.4};
+  P.arm.L={a:0.06,b:0.22,s:0.14};
+  if(f===0){P.arm.R={a:0.12,b:0.5,s:0.14};P.nod=0.12;}
+  if(f===1){A2.handsTo(P,null,[6,30,14]);P.nod=0.32;P.tilt=-0.08;}
+  if(f===2){A2.handsTo(P,null,[6,30,14]);P.fist={R:1};P.nod=0.28;P.mouth='pain';}
+  if(f===3){P.arm.R={a:0.1,b:0.42,s:0.16};P.fist={R:1};P.nod=0.06;P.lean=0.07;}
+  return P;}
+JOBS.ryo_clench=function(){calib('RYO');var R=['front','left','right','back'],CW=208,CH=272,c=F.cellCanvas(4*CW,4*CH),g=c.getContext('2d');
+  for(var r=0;r<4;r++)for(var i=0;i<4;i++){g.save();g.beginPath();g.rect(i*CW,r*CH,CW,CH);g.clip();F.figure(g,clenchP(i),{A:F.FACE[R[r]],cx:i*CW+CW/2,gy:r*CH+259,k:K,pitch:0});g.restore();}return {c:c,cw:CW,ch:CH,ax:104,gy:259,n:4,rows:4};};
+/* RYO: sit-up on the cot, side view facing right. f0 flat on his back, f1 up on the elbows, f2 half up, knees coming in, f3 sitting on the cot edge. Pelvis fixed on the cot. */
+JOBS.ryo_situp=function(){calib('RYO');var CW=420,CH=300,PX=200,PY=236,A=PI/2;
+  var c=strip(4,CW,CH,function(g,i){var q;
+    if(i===3){q=A2.sit('ryo','sit');q.P.pitch=0;fig(g,{P:q.P,props:[]},{A:A,cx:PX+2,gy:PY+62,k:K});return;}
+    var P=A2.P0();P.leg.L={t:i===2?0.35:0.1,k:i===2?0.3:0.12,s:0.04};P.leg.R={t:i===2?0.25:0.05,k:i===2?0.25:0.1,s:0.04};
+    if(i===0){P.arm.L={a:-0.08,b:0.25,s:0.06};P.arm.R={a:-0.05,b:0.3,s:0.06};P.nod=0;}
+    if(i===1){P.arm.L={a:-0.9,b:1.6,s:0.1};P.arm.R={a:-0.9,b:1.6,s:0.1};P.nod=-0.4;}
+    if(i===2){P.arm.L={a:-0.5,b:0.6,s:0.12};P.arm.R={a:0.6,b:1.4,s:0.12};P.nod=-0.15;P.mouth='pain';}
+    P.coat={dz:-2,dx:0,fl:0,ph:0,hy:0};figRot(g,{P:P,props:[]},A,[-PI/2,-PI/2+0.42,-PI/2+0.95][i],PX,PY);});
+  return {c:c,cw:CW,ch:CH,ax:PX,gy:PY+8,n:4,rows:1};};
+/* AOI: seated on the floor beside the cot, knees up, her sheathed sword across her knees, both hands resting on it. 2 breathing frames. Three-quarter to screen left. */
+function aoiSeatP(b){var q=A2.sit('aoi','sit'),P=q.P;P.leg.L={t:2.35,k:2.25,s:0.1,f:0.5};P.leg.R={t:2.25,k:2.15,s:0.16,f:0.5};A2.handsTo(P,[-9,36,22],[9,34,24]);P.nod=0.1+b*0.02;P.tilt=-0.03;P.mouth=null;P.breath=b*0.5;return q;}
+JOBS.aoi_seat=function(){calib('AOI');var CW=300,CH=272,AX=150,GY=259,A=-0.75;var V=F.VARS.AOI,sw=V.sword;
+  var c=strip(2,CW,CH,function(g,i){V.sword=0;var q=aoiSeatP(i),o={A:A,cx:AX,gy:GY,k:K,pitch:0},J=fig(g,{P:q.P,props:[]},o);V.sword=sw;KAT.draw(g,A2.prj(J.handL,o),A2.prj(J.handR,o),K);});
+  V.sword=sw;return {c:c,cw:CW,ch:CH,ax:AX,gy:GY,n:2,rows:1};};
+/* AOI: seated, wrapping her own hand (block wake). Frames: the wrap goes round 1..3 times */
+JOBS.aoi_wrap=function(){calib('AOI');var CW=300,CH=272,AX=150,GY=259,A=-0.75;
+  var c=strip(3,CW,CH,function(g,i){var q=A2.sit('aoi','sit'),P=q.P;A2.handsTo(P,[-2,34,24],[4,35+i*1.5,23]);P.nod=0.22;P.mouth=null;fig(g,{P:P,props:[['wrap',{n:2+i}]]},{A:A,cx:AX,gy:GY,k:K,pitch:0});});
+  return {c:c,cw:CW,ch:CH,ax:AX,gy:GY,n:3,rows:1};};
+/* AOI: dropping to one knee holding her ribs (Clear the Block). f0 hit, f1 buckling, f2 down on one knee, left arm clamped on the ribs, f3 same, head lower. Rows = front, left, right, back. */
+function ribsP(i){var P=F.kneelPose(0);if(i<=1){P=F.base();P.leg.L={t:-0.1-0.25*i,k:0.2+0.6*i,s:0.1};P.leg.R={t:0.2+0.5*i,k:0.2+0.7*i,s:0.1};P.lean=0.1+0.15*i;}
+  A2.handsTo(P,[-7,46,6],null);P.arm.R={a:0.5,b:0.5,s:0.3};P.nod=0.2+0.06*i;P.tilt=0.08;P.mouth='pain';P.fist=null;return P;}
+JOBS.aoi_ribs=function(){calib('AOI');var R=['front','left','right','back'],CW=208,CH=272,c=F.cellCanvas(4*CW,4*CH),g=c.getContext('2d');
+  for(var r=0;r<4;r++)for(var i=0;i<4;i++){g.save();g.beginPath();g.rect(i*CW,r*CH,CW,CH);g.clip();F.figure(g,ribsP(i),{A:F.FACE[R[r]],cx:i*CW+CW/2,gy:r*CH+259,k:K,pitch:0});g.restore();}return {c:c,cw:CW,ch:CH,ax:104,gy:259,n:4,rows:4};};
+/* RYO + AOI: her arm over his shoulder, his arm round her back, she leans her weight on him (after the Block). Two frames (a limping step). Ryo on the left, front three-quarter. */
+JOBS.pair_help=function(){var CW=300,CH=272,GY=259;
+  var c=strip(2,CW,CH,function(g,i){calib('AOI');var Pa=F.base();Pa.leg.L={t:0.1,k:0.3+0.2*i,s:0.1};Pa.leg.R={t:-0.08,k:0.15,s:0.1};Pa.lean=0.12;Pa.tilt=0.16;Pa.nod=0.2;Pa.mouth='pain';
+      A2.handsTo(Pa,[-24,62,0],[-6,46,8]);fig(g,{P:Pa,props:[]},{A:-0.35,cx:168,gy:GY,k:K,pitch:0});
+    calib('RYO');var Pr=F.base();Pr.leg.L={t:0.06,k:0.12,s:0.15};Pr.leg.R={t:-0.04+0.08*i,k:0.15,s:0.15};Pr.lean=0.05;Pr.tilt=0.06;Pr.nod=0.08;A2.handsTo(Pr,[-4,40,10],[22,44,-4]);
+      fig(g,{P:Pr,props:[]},{A:0.3,cx:124,gy:GY,k:K,pitch:0});});
+  return {c:c,cw:CW,ch:CH,ax:146,gy:GY,n:2,rows:1};};
+/* TETSU: walking off, he looks back over his shoulder. Rows: 0 walking screen right, 1 walking screen left. f0 walk, f1 head half round, f2 over the shoulder at Ryo, f3 same with the chin up (sneer) */
+JOBS.tetsu_look=function(){calibT();var CW=208,CH=272,c=B.cellCanvas(4*CW,2*CH),g=c.getContext('2d');
+  for(var r=0;r<2;r++)for(var i=0;i<4;i++){var P=B.walkPose(0,8,0),sg=r===0?-1:1;P.turn=sg*[0,0.7,1.35,1.4][i];P.tilt=[0,0,0.05,-0.06][i]*sg;P.nod=i===3?-0.1:0;if(i>=2)P.mouth='sneer';
+    g.save();g.beginPath();g.rect(i*CW,r*CH,CW,CH);g.clip();B.figure(g,P,{A:r===0?B.FACE.right:B.FACE.left,cx:i*CW+CW/2,gy:r*CH+259,k:KT});g.restore();}
+  return {c:c,cw:CW,ch:CH,ax:104,gy:259,n:4,rows:2};};
+/* PROPS (code-painted, same ink + 3-tone cel fills): a gym cot (steel frame, canvas mattress, folded gray blanket) and a rice bowl. One cell each; anchor = floor centre. */
+function ink(g,w){g.lineWidth=w;g.strokeStyle='#16121c';g.lineJoin='round';g.lineCap='round';}
+JOBS.cot=function(){var CW=360,CH=150,c=F.cellCanvas(CW,CH),g=c.getContext('2d'),x0=30,x1=330,top=74,leg=46;
+  ink(g,5);g.fillStyle='#6c7280';[[x0+10,top+12],[x1-14,top+12],[x0+30,top+20],[x1-34,top+20]].forEach(function(q){g.fillRect(q[0]-3,q[1],6,leg);g.strokeRect(q[0]-3,q[1],6,leg);});
+  g.fillStyle='#8a909c';g.beginPath();g.rect(x0,top+8,x1-x0,12);g.fill();g.stroke();
+  g.fillStyle='#b9a88a';g.beginPath();g.moveTo(x0+4,top+8);g.quadraticCurveTo(x0,top-10,x0+18,top-14);g.lineTo(x1-16,top-14);g.quadraticCurveTo(x1,top-10,x1-4,top+8);g.closePath();g.fill();g.stroke();
+  g.fillStyle='#d3c4a5';g.fillRect(x0+18,top-10,x1-x0-40,6);
+  g.fillStyle='#7d8590';g.beginPath();g.moveTo(x1-110,top-16);g.lineTo(x1-30,top-16);g.quadraticCurveTo(x1-18,top-4,x1-30,top+8);g.lineTo(x1-110,top+8);g.closePath();g.fill();g.stroke();
+  g.strokeStyle='#5f6672';g.lineWidth=2;g.beginPath();g.moveTo(x1-104,top-6);g.lineTo(x1-36,top-6);g.stroke();
+  return {c:c,cw:CW,ch:CH,ax:180,gy:top+leg+12,n:1,rows:1};};
+JOBS.bowl=function(){var CW=60,CH=44,c=F.cellCanvas(CW,CH),g=c.getContext('2d');ink(g,3.5);
+  g.fillStyle='#f4f0e6';g.beginPath();g.ellipse(30,18,20,7,0,0,7);g.fill();g.stroke();
+  g.fillStyle='#ffffff';g.beginPath();g.ellipse(30,16,15,6,0,PI,0);g.fill();
+  g.fillStyle='#3d5a8a';g.beginPath();g.moveTo(10,18);g.quadraticCurveTo(12,38,30,38);g.quadraticCurveTo(48,38,50,18);g.closePath();g.fill();g.stroke();
+  g.fillStyle='#2a3f63';g.fillRect(22,36,16,4);g.strokeRect(22,36,16,4);return {c:c,cw:CW,ch:CH,ax:30,gy:40,n:1,rows:1};};
+window.bake=function(j){var r=JOBS[j]();return {url:r.c.toDataURL('image/webp',0.95),cw:r.cw,ch:r.ch,ax:r.ax,gy:r.gy,n:r.n,rows:r.rows};};
+window.LIST=function(){return Object.keys(JOBS);};
+window.READY=1;
+</script>
