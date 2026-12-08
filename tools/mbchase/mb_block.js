@@ -3,7 +3,7 @@
  * (world/mb_atlas.webp, tools/mbike); bikeChase() then rides them out east along the plaza and down Gate Avenue (scripted, the map camera follows),
  * the Alley Cat push-in (AMBS.alley: 1.42x on the approach, 1.55x as they pull up to the Front Gate, a 330 ms freeze, a quick fade to black) and
  * the chase itself runs in chase/index.html (tools/mbchase/pack.py: the standalone proto7 chase, art + sounds as files, loaded in an iframe that is
- * preloaded during the take-out and warmed under a black screen). It plays on the game's own AudioContext (sfx bus + sfx volume). Its lot arrival,
+ * preloaded and warmed while the shrine scene reads, or at the pickup on a resume). It plays on the game's own AudioContext (sfx bus + sfx volume). Its lot arrival,
  * dissolve and station card play inside the frame; at END_T.HAND the game's station scene (FFF_DISTRICT.station.play, from the ticket machines)
  * starts under the frame and the frame fades out. LOST + retry, the spirit meters and every sound stay the chase's own.
  * Saves: __chPrep's pickup checkpoint (SAVE.chk) is written at the ride-out, so a reload anywhere from there to the station resumes at the pickup

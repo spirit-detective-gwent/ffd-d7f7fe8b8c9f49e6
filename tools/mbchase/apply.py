@@ -68,7 +68,8 @@ sub("'No scooters in the arcade!'", "'No bikes in the arcade!'", n=3, tag='arcad
 sub("The scooters are out of the rack. Ban\\u2019s motorcycle is long gone down Gate Avenue, and the train leaves in eight minutes.",
     "The scooters are out of the lot. Ban\\u2019s motorcycle is long gone down Gate Avenue, and the train leaves in eight minutes.", tag='ready')
 sub("place(ry, 0); place(ao, 0); try { sotaDusk(2); } catch (e1) {} camera(true); ev('world:chase:pickup'); }, then); }",
-    "place(ry, 0); place(ao, 0); try { sotaDusk(2); } catch (e1) {} try { mbSeat(); } catch (e2) {} camera(true); ev('world:chase:pickup'); }, then); }", tag='pick')
+    "place(ry, 0); place(ao, 0); try { sotaDusk(2); } catch (e1) {} try { mbSeat(); mbPreload(); mbQuiet(1); } catch (e2) {} camera(true); ev('world:chase:pickup'); }, then); }", tag='pick')
+sub("(function () { if (typeof sotaShrine !== 'function' || sotaShrine._bk) return; var base = sotaShrine; sotaShrine = function (done) { base(function () {", "(function () { if (typeof sotaShrine !== 'function' || sotaShrine._bk) return; var base = sotaShrine; sotaShrine = function (done) { if (!root.FFF_BIKE_OFF) { try { mbPreload(); mbQuiet(1); } catch (e0) {} } /* bike-merge: the chase frame loads and warms while the shrine scene reads (a static dialog), so no transition carries the load */ base(function () {", tag='shrinepre')
 sub("chase Ban to the station on two folding kick scooters (1999: aluminium deck, T-bar, small wheels; Ernest t3570u-t3581u)",
     "chase Ban to the station on two folding kick scooters (1999: aluminium deck, T-bar, small wheels; Ernest t3570u-t3581u) [bike-merge: superseded by the motor-scooter chase, MB_BEGIN; this district chase is kept as bikeChaseOld, unused]", tag='oldhdr')
 open(P, 'w', encoding='utf-8').write(s)

@@ -35596,7 +35596,7 @@ function bkClose(B) { if (B.closed) return; sotaChaseCut('close'); B.closed = 1;
   [W.ryo, W.aoi].forEach(function (s, i) { bkUnmount(s.el); s.x = B.home[i][0]; s.y = B.home[i][1]; s.dir = B.home[i][2]; place(s, 0); });
   document.body.classList.remove('bktown'); bkDlgDown(B); if (B.el) B.el.remove(); W.bike = null; sLock(0, 'bike'); W.cut = false; W.pan = B.pan; camera(true); ev('world:bike:close'); }
 /* the chase runs after the shrine scene and before the Chapter 1 card (the card's Continue -> Chapter Two's train arrival) */
-(function () { if (typeof sotaShrine !== 'function' || sotaShrine._bk) return; var base = sotaShrine; sotaShrine = function (done) { base(function () { if (root.FFF_BIKE_OFF) { sotaKbKeyItem(); if (done) done(); return; } bikeChase(function () { sotaKbKeyItem(); if (done) done(); }, { handoff: 1 }); }); }; sotaShrine._bk = 1; })();
+(function () { if (typeof sotaShrine !== 'function' || sotaShrine._bk) return; var base = sotaShrine; sotaShrine = function (done) { if (!root.FFF_BIKE_OFF) { try { mbPreload(); mbQuiet(1); } catch (e0) {} } /* bike-merge: the chase frame loads and warms while the shrine scene reads (a static dialog), so no transition carries the load */ base(function () { if (root.FFF_BIKE_OFF) { sotaKbKeyItem(); if (done) done(); return; } bikeChase(function () { sotaKbKeyItem(); if (done) done(); }, { handoff: 1 }); }); }; sotaShrine._bk = 1; })();
 /* W2B: Sota's broken Kitsune BOY, a key item in Ryo's bag from the end of the chase on */
 function sotaKbKeyItem() { var o = sotaS(); if (o.kbKey) return; o.kbKey = 1; save(); ev('world:sota:keyitem:kb'); try { toast('Got: \ud83c\udfae Sota\u2019s Kitsune BOY (broken)'); } catch (e) {} }
 (function () { if (document.getElementById('bkcss')) return; var st = document.createElement('style'); st.id = 'bkcss'; st.textContent =
@@ -35617,7 +35617,7 @@ function sotaKbKeyItem() { var o = sotaS(); if (o.kbKey) return; o.kbKey = 1; sa
  * (world/mb_atlas.webp, tools/mbike); bikeChase() then rides them out east along the plaza and down Gate Avenue (scripted, the map camera follows),
  * the Alley Cat push-in (AMBS.alley: 1.42x on the approach, 1.55x as they pull up to the Front Gate, a 330 ms freeze, a quick fade to black) and
  * the chase itself runs in chase/index.html (tools/mbchase/pack.py: the standalone proto7 chase, art + sounds as files, loaded in an iframe that is
- * preloaded during the take-out and warmed under a black screen). It plays on the game's own AudioContext (sfx bus + sfx volume). Its lot arrival,
+ * preloaded and warmed while the shrine scene reads, or at the pickup on a resume). It plays on the game's own AudioContext (sfx bus + sfx volume). Its lot arrival,
  * dissolve and station card play inside the frame; at END_T.HAND the game's station scene (FFF_DISTRICT.station.play, from the ticket machines)
  * starts under the frame and the frame fades out. LOST + retry, the spirit meters and every sound stay the chase's own.
  * Saves: __chPrep's pickup checkpoint (SAVE.chk) is written at the ride-out, so a reload anywhere from there to the station resumes at the pickup
@@ -35791,7 +35791,7 @@ root.FFF_BIKE = { start: bikeChase, bot: bkBot, K: BK, CFG: BK_CFG, OBS: BK_OBS,
     fadeBlack(function () { if (W.inside) intExit(true); var P = pickPos(), ry = W.ryo, ao = W.aoi;
       try { RKS.out = 1; RKS.busy = 0; rkBuild(); } catch (e0) {}
       ry.x = P[0][0]; ry.y = P[0][1]; ao.x = P[1][0]; ao.y = P[1][1]; if (Math.hypot(ao.x - ry.x, ao.y - ry.y) < 30) { ao.x = ry.x + 36; ao.y = ry.y; } /* side by side on the plaza, east of Ryo (clear of the rack), never stacked */ ry.dir = 2; ao.dir = 2; resetTrail(ry.x, ry.y, 2); W.path = []; W.arrive = null; W.cut = true; W.cutRun = null; /* held like the live take-out: follow() would walk her onto Ryo's trail point */
-      place(ry, 0); place(ao, 0); try { sotaDusk(2); } catch (e1) {} try { mbSeat(); } catch (e2) {} camera(true); ev('world:chase:pickup'); }, then); }
+      place(ry, 0); place(ao, 0); try { sotaDusk(2); } catch (e1) {} try { mbSeat(); mbPreload(); mbQuiet(1); } catch (e2) {} camera(true); ev('world:chase:pickup'); }, then); }
   function ride(done) { W.chGo = 1; W.dlg = true; bikeChase(function () { W.chGo = 0; done(); }, { handoff: 1, pickup: 1 }); }
   function readyPrompt(done) { W.dlg = true; ev('world:chase:ready');
     dialog('<b>The 5:00 Express</b><p>The scooters are out of the lot. Ban\u2019s motorcycle is long gone down Gate Avenue, and the train leaves in eight minutes.</p>',
