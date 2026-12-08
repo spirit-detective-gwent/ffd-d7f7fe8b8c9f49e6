@@ -194,6 +194,8 @@
   /* ---------- 6. in-world '!' over the person to talk to: the game's own white side-quest marker (<i class="qmark sqw">!</i>, as on Genji at lesson time) ---------- */
   function mk(s, on1) { if (!s || !s.el) return; var m = s.el.querySelector('.qmark[data-stg]'); if (!on1) { if (m) m.remove(); return; } if (s.el.querySelector('.qmark:not([data-stg])')) return; if (!m) { m = document.createElement('i'); m.className = 'qmark sqw'; m.dataset.stg = 1; m.textContent = '!'; m.style.color = '#fff'; s.el.appendChild(m); } }
   function stgMarks() { if (!on()) return; var S = c2S(), e = S.e || {}, st = step(), busy = !!(W.cut || W.chbBusy);
+    /* a refresh that lands mid-cutscene (the noodle-cart plant, a street clash) clears the marks; re-check once the scene ends (one short timer while busy, nothing when idle) */
+    if (busy) { if (!STG.mkT) STG.mkT = setTimeout(function () { STG.mkT = 0; try { stgMarks(); } catch (eR) {} }, 500); } else if (STG.mkT) { clearTimeout(STG.mkT); STG.mkT = 0; }
     mk(spr('hbVend'), !busy && st === 0 && !e.hbV); mk(spr('hbLook'), !busy && st === 0 && !e.hbL); mk(spr('hbEnf'), !busy && st === 1 && !e.hbE); mk(spr('hbG1'), !busy && st === 2 && !e.hbB); mk(spr('hbBan'), !busy && st === 3 && !e.banL1);
     var g = typeof g38G === 'function' ? g38G() : null; if (g) mk(g, !busy && typeof CQ !== 'undefined' && S.qa === CQ.arrive && !e.genji && c2Room() === 'gym'); }
   STG.marks = stgMarks;
