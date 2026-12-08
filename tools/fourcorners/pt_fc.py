@@ -153,11 +153,14 @@ async def main():
             await J(pg, "W.jq=null")
             jd = await J(pg, "(function(){var d=questDetail('cq2_locks');return (d.rich||d.steps||[]).map(function(s){return typeof s==='string'?s:(s.state+':'+s.lab)})})()"); L('  journal', json.dumps(jd, ensure_ascii=False))
             await close_menu(pg); await J(pg, "(function(){try{pause()}catch(e){};return 1})()"); await close_menu(pg)
+            for _i in range(4):  # the toggle above can leave the Menu open (Menu hold freezes the game clock, so the Fifth Line scene never advances): close it until W.paused is off
+                if not await J(pg, "!!(W.paused||window.FFF_MENU_OPEN)"): break
+                await close_menu(pg); await pg.wait_for_timeout(500)
             # c2sFifth, solo run
             for fac, nm in (('', 'solo'), ('bat', 'crew')):
                 await J(pg, ST + "('%s')" % fac)
                 await J(pg, "(function(){var e=c2S().e;C2LMK.forEach(function(k){e['seal_'+k]=1;e['sealIn_'+k]=1});e.ckSlip=1;c2sLocksSync();window.__lines=[];c2sFifth([]);return 1})()")
-                await tap_until(pg, "!document.querySelector('#wdlg.on')&&!W.dlg", 80)
+                await tap_until(pg, "!!c2S().e.roofTold&&!document.querySelector('#wdlg.on')&&!W.dlg", 200)  # wait for the scene's done callback (roofTold), not just a gap between cards
                 q = await J(pg, "(function(){var S=c2S();return {w:S.q.cq2_word,l:S.q.cq2_locks,f:S.q.cq2_fifth,qa:S.qa,solo:!!S.e.solo,roof:!!S.e.roofTold}})()"); L('  fifth', nm, json.dumps(q))
                 ok('fifth (%s): A Word for Genji closed' % nm, q['w'] == 9); ok('fifth (%s): Four Corners closed (ready for the Tower)' % nm, q['l'] == 9)
                 ok('fifth (%s): The Fifth Line open + tracked' % nm, q['f'] == 0 and q['qa'] == 'cq2_fifth')

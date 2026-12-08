@@ -5,5 +5,5 @@ __file__ = _REAL
 exec(compile(open(_REAL, encoding='utf-8').read(), _REAL, 'exec'), globals())
 async def close_menu(pg):
     """harness shim (the original helper is gone): close an open pause menu / shop so dialog taps are not swallowed; True if one was closed"""
-    r = await J(pg, "(function(){var o=!!(window.W&&W.paused)||!!document.querySelector('#wshop.on');if(!o)return 0;try{if(window.FFF_S2MENUS&&FFF_S2MENUS.close)FFF_S2MENUS.close()}catch(e){}try{phClose()}catch(e){}return 1})()")
+    r = await J(pg, "(function(){var o=!!(typeof W!=='undefined'&&W.paused)||!!document.querySelector('#wshop.on');if(!o)return 0;try{if(window.FFF_S2MENUS&&FFF_S2MENUS.close)FFF_S2MENUS.close()}catch(e){}try{phClose()}catch(e){}return 1})()")
     return bool(r)
