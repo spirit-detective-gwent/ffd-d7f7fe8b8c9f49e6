@@ -94,8 +94,7 @@ async def main():
            'Win their streets', 'Throw in with a crew',
            'So we get inside. One of the four.']))
     ok('new balanced Ryo line present',
-       "Let's check out the gangs, see if someone knows anything." in src
-       or "Let\\u2019s check out the gangs, see if someone knows anything." in src)
+       "Then we go to the gangs. Someone knows something. Fast." in src)  # current Four Corners balanced line (the old "check out the gangs" line was rewritten before 98031ec1)
 
     srv = serve(PORT, str(INDEX.parent))
     errs = []
@@ -191,7 +190,7 @@ async def main():
             return str(obj).lower()
         h = hay(lines)
         ok('live talk has the new balanced Ryo line',
-           'check out the gangs, see if someone knows anything' in h, lines)
+           'we go to the gangs. someone knows something' in h, lines)
         banned = ['join something', 'get a crew first', 'win some streets', 'win their streets', 'get inside. one of the four', 'throw in with a crew']
         ok('live Four Corners talk has no join-crew / win-streets wording',
            not any(b in h for b in banned), lines)
