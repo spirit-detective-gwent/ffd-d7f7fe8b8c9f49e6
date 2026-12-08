@@ -312,3 +312,7 @@ Shots /workspace/sun1/shots/faculty/. Tools tools/faculty/.
   Ch1: bully1 = normal, bully2 = heavy (shX 27), bully3 = female (BULLY3 build, shX 15), bully4 = normal.
 - Ryo front: enemy curls forward around/under the fist, legs tucked, tilted face-first (RVK keys, fEnd 17, snap 9).
 - Feet in up/down views of Ryo back: RA.FBSHOE makes shoeRA draw front/back blocks (down = front-facing, up = back-facing) for both figures. Aoi back up/down: SL() puts her on the enemy's line so the kick lands on him.
+- v4 final (06:50): Ryo front fight snap moved to f11.5 (curl keys 11/12.5/15.5/19, air 20/44/48/30) so the battle starts with him airborne in the curl under the fist; contact keeps a 100 ms hit-stop at f9. Re-wired index.html (wire_amb2.py) - NOTE: amb2*.js edits only reach the game after wire_amb2.py.
+- Grunt probe in game: all 3 buffers decoded at boot (normal 0.43 s, heavy 0.55 s, female 0.31 s), bully1/4 normal, bully2 heavy, bully3 female.
+- review/v4/: 12 x _1x (fight-start versions) + grunt_echo_preview.m4a (normal, heavy, female); 30 fps move sheets review/v4/chk/*_move30_{a,b}.png. All recordings ERR 0.
+- Route suite: 5/6 OK first pass, "aoi fight left 1 1" flaked, passed on retry (alley_td3 OK, err 0).
