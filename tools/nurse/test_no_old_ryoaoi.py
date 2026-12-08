@@ -59,10 +59,15 @@ async def main():
         # sheet key mapping: nothing Ryo / Aoi may resolve to data:
         r = await ev(pg, """(function(){var o=[];Object.keys(IMG).forEach(function(k){ if(/^(of_)?(ryo|aoi)_/.test(k) && /(_walk|_jog|_rdy|_kn|_sparkn|_carry|_hcarry|_cap|_snk|_opn|_amb|_ambv|_gym|_cact|_pat|_gpick|_gplant|_ppick|_cin|_sit|_midsit|_lie|_kit|_craft|_csit|_sitwrap)$/.test(k) && !/^world\\//.test(IMG[k]||'')) o.push(k+'='+String(IMG[k]).slice(0,24)); }); return o;})()""")
         if r: bad('IMG keys not served from world/: %s' % r[:8])
+        # Ryo's standing action clips are the longer-leg rebakes (?v=ns2), base and every outfit key
+        r = await ev(pg, """(function(){var o=[];Object.keys(IMG).forEach(function(k){ if(/^(of_)?ryo_(\\w+_)?(cact|pat|gpick|gplant|ppick|cin)$/.test(k) && !/\\?v=ns2$/.test(IMG[k]||'')) o.push(k+'='+String(IMG[k]).slice(-30)); }); return o;})()""")
+        if r: bad('standing clips not the ns2 rebake: %s' % r[:8])
         for who in RUN:
             await ev(pg, "var g=gearS();g.of=g.of||{};%s;ofApply();1" % ("g.of['%s']=1;ofWear('ryo','%s')" % (who, who) if who else "ofWear('ryo',null)"))
             await ev(pg, "W.dlg=false;1"); await pg.wait_for_timeout(300)
             pref = ('of_ryo_%s_' % who) if who else 'ryo_'
+            r = await ev(pg, "(function(){var o=[];['cact','pat','gpick','gplant','ppick','cin'].forEach(function(s){var u=String(IMG['ryo_'+s]||'');if(u.indexOf('%s'+s+'.webp?v=ns2')<0)o.push(s+'='+u.slice(-34));});return o;})()" % pref)
+            if r: bad('[%s] standing clips not swapped to %s*: %s' % (who or 'uniform', pref, r))
             await pg.evaluate(SAMPLER)
             seq = await ev(pg, """(function(){var o=[];['left','right','back'].forEach(function(f,fi){['stand','open','reach','pocket','lift','pull'].forEach(function(p){ wkitSetReachPose(fi==0?1:fi==1?2:3,p); var e=W.ryo.el.style; o.push([e.backgroundImage,e.backgroundSize,e.backgroundPosition,e.height]); }); });
               for(var i=1;i<=8;i++){ wkitApplyPoseImg(W.ryo,'wkitcraft_'+i); o.push([W.ryo.el.style.backgroundImage,W.ryo.el.style.backgroundPosition]); wkitApplyPoseImg(W.ryo,'wkitcraft_pot_'+i); o.push([W.ryo.el.style.backgroundImage,W.ryo.el.style.backgroundPosition]); }
