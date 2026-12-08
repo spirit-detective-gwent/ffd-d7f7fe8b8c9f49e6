@@ -1,0 +1,1 @@
+38 allowed count of FFF_NATIVE_* uses in index.html (each reviewed as a deliberate wall-clock timer: hold card, save/reload, audio resume; the 4 definitions in the hold block count)
