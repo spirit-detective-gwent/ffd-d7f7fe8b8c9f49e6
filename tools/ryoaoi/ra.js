@@ -26,7 +26,7 @@
     RYO: { S: { hipY: 90, hipX: 10, thigh: 47, shin: 44, foot: 19, torso: 60, shX: 21, uarm: 29, farm: 27, neck: 5, headR: 20.5 },
       COL: { coat: '#211f2b', coatIn: '#4a1c24', trim: '#3c3a4a', shirt: '#c42a32', spot: '#4a2a12', pants: '#201e28', shoe: '#ecebf0', sole: '#8a8a94',
         skin: '#ebb894', hair: '#17151d', hairD: '#3a3a4c', cuff: '#211f2b', belt: '#141218', mouth: '#7a3a34', brow: '#17151d', tip: '#2c2a3a' }, triOv: { '#211f2b': { h: 'rgb(52,50,66)', s: 'rgb(16,15,22)' }, '#201e28': { h: 'rgb(50,48,62)', s: 'rgb(15,14,20)' } },
-      coat: { len: 29, rT: 19.5, rM: 18.5, rB: 21.5, fl: 0.3, zT: 11.5, zM: 12, zB: 13, lining: 0, kanji: 0, gap: 0.15, buttons: 1, back: 0 }, chest: 'tee', chain: 0,
+      coat: { len: 29, rT: 19.5, rM: 18.5, rB: 21.5, fl: 0.3, zT: 11.5, zM: 12, zB: 13, lining: 0, kanji: 0, gap: 0.15, buttons: 1, back: 0, plain: 1 }, chest: 'tee', chain: 0,
       fringeUp: 0.05, nf: 1, scowl: 1, hair: 'shag', sheen: 'rgba(150,160,230,.4)', pk: 1, shades: 0, band: 0, chestW: 11.5, legR: [10.4, 9.2, 7.4], armR: [6.8, 6.1], collar: 3.6 },
     AOI: { S: { hipY: 89, hipX: 8.2, thigh: 46, shin: 44, foot: 16, torso: 54, shX: 15.5, uarm: 26, farm: 24, neck: 6, headR: 18.5 },
       COL: { coat: '#3a5443', coatIn: '#1e2c25', trim: '#e2e8e4', shirt: '#3a5443', spot: '#4a2a12', pants: '#3a5443', shoe: '#1c1a1e', sole: '#3a3842',
@@ -189,7 +189,7 @@
           else { g.beginPath(); g.moveTo(c[0], c[1] - 3 * k); g.lineTo(d[0], d[1] - 3 * k); g.lineWidth = 3.2 * k; g.strokeStyle = tri(COL.coat).s; g.stroke(); } }
         if (!inside && CV.kanji && (q === 1 || q === N - 2) && front > 0.2) glyphTen(g, (m1[0] + m2[0] + c[0] + d[0]) / 4, (m1[1] + c[1]) / 2 + 4 * k, 4.6 * k, front);
         if (!inside && CV.zip && (q === 1 || q === N - 2) && front > 0.3) { /* leather jacket: chest pocket zip + a seam */ g.beginPath(); g.moveTo(a[0] * 0.5 + d[0] * 0.5, a[1] * 0.6 + d[1] * 0.4); g.lineTo(m1[0] * 0.4 + m2[0] * 0.6, m1[1] - 2 * k); g.lineWidth = 1.4 * k; g.strokeStyle = '#c8c8d2'; g.stroke(); }
-        if (!inside && front > 0.1) { g.beginPath(); g.moveTo((m1[0] + m2[0]) / 2, (m1[1] + m2[1]) / 2 - 6 * k); g.lineTo((c[0] + d[0]) / 2 + 1, (c[1] + d[1]) / 2 - 4 * k); g.lineWidth = 1.2 * k; g.strokeStyle = (q % 2) ? 'rgba(20,10,30,.4)' : 'rgba(255,255,255,.28)'; g.stroke(); }
+        if (!inside && front > 0.1 && !(CV.plain && Math.cos(o.A) < 0.7)) { g.beginPath(); g.moveTo((m1[0] + m2[0]) / 2, (m1[1] + m2[1]) / 2 - 6 * k); g.lineTo((c[0] + d[0]) / 2 + 1, (c[1] + d[1]) / 2 - 4 * k); g.lineWidth = 1.2 * k; g.strokeStyle = (q % 2) ? 'rgba(20,10,30,.4)' : 'rgba(255,255,255,.28)'; g.stroke(); }
         if (CV.zip && !inside) { g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo((m1[0] + m2[0]) / 2, (m1[1] + m2[1]) / 2 - 3 * k, b[0], b[1]); g.lineWidth = 0.8; g.strokeStyle = 'rgba(255,255,255,.18)'; g.stroke(); }
       });
     })(q);

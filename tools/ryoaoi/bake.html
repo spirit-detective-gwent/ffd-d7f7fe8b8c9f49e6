@@ -1,4 +1,4 @@
-<!doctype html><body style="margin:0;background:#556"><script>document.write('<script src="ra.js?v='+Date.now()+'"><\/script><script src="wardrobe.js?v='+Date.now()+'"><\/script><script src="poses2.js?v='+Date.now()+'"><\/script><script src="../takedown/roto_data.js?v='+Date.now()+'"><\/script><script src="../takedown/roto.js?v='+Date.now()+'"><\/script>')</script><script>
+<!doctype html><body style="margin:0;background:#556"><script>document.write('<script src="ra.js?v='+Date.now()+'"><\/script><script src="wardrobe.js?v='+Date.now()+'"><\/script><script src="poses2.js?v='+Date.now()+'"><\/script><script src="poses3.js?v='+Date.now()+'"><\/script><script src="../takedown/roto_data.js?v='+Date.now()+'"><\/script><script src="../takedown/roto.js?v='+Date.now()+'"><\/script>')</script><script>
 /* tools/ryoaoi bake: every Ryo / Aoi overworld sheet (school uniform + every outfit) from the approved rig, in the layout of the game's sheets
  * (208x272 cells, ground 259, rows front / left / right / back). Scale is calibrated on the school uniform (rabake.html: idle 235 / 234 px) and
  * kept for every outfit, so caps, coats and hair never change his size. */
@@ -53,6 +53,18 @@ JOBS.sit=function(){return solo(RA2.sit(WHO==='AOI'?'aoi':'ryo','sit'));};
 JOBS.midsit=function(){return solo(RA2.sit(WHO==='AOI'?'aoi':'ryo','midsit'));};
 JOBS.sitwrap=function(){return solo(RA2.sitwrap());};
 JOBS.lie=function(){return solo(RA2.lie(WHO==='AOI'?'aoi':'ryo'),1);};
+
+/* nurse-fix (Erik t3897u): kit (cabinet / box / wall-kit search poses), craft (bandage + potion), csit (club chair) -- see poses3.js */
+var KITP=['stand','open','reach','pocket','lift','pull'], KITF=['left','right','back'], KCH=368, KGY=355;
+function standOpt(r,o){return Object.assign({pitch:(F.FACE[r]===0||F.FACE[r]===Math.PI)&&WHO==='RYO'?0.14:0},o||{});}
+JOBS.kit=function(){var c=F.cellCanvas(KITP.length*CW,KITF.length*KCH),g=c.getContext('2d');
+  KITF.forEach(function(fc,r){KITP.forEach(function(ps,i){var q=RA2.kit(fc,ps),gyo=WHO==='RYO'?-4:0;g.save();g.beginPath();g.rect(i*CW,r*KCH,CW,KCH);g.clip();
+    var o={A:F.FACE[fc],cx:i*CW+CW/2,gy:r*KCH+KGY+gyo,k:K,pitch:(fc==='back'&&WHO==='RYO')?0.14:0};var J=F.figure(g,q.P,o);RA2.props(g,J,o,q.props);g.restore();});});return c;};
+JOBS.craft=function(){return clip(16,1,function(r,i){return RA2.craft(i);},0,{gy:GY-(WHO==='RYO'?4:0)});};
+JOBS.csit=function(){var c=F.cellCanvas(4*CW,4*CH),g=c.getContext('2d');
+  ROWS.forEach(function(fc,r){for(var i=0;i<4;i++){g.save();g.beginPath();g.rect(i*CW,r*CH,CW,CH);g.clip();var P=RA2.csitPose(i),A=F.FACE[fc],o={A:A,cx:i*CW+CW/2,gy:r*CH+GY,k:K,pitch:0};
+    var tmp=F.cellCanvas(CW,CH);F.figure(tmp.getContext('2d'),RA2.csitPose(i),o);F.grounded(P);var J=F.joints(P),C=RA2.chairParts(J,o);
+    RA2.paintChair(g,C,o,'under');if(fc!=='back')RA2.paintChair(g,C,o,'post');F.figure(g,P,o);if(fc==='back')RA2.paintChair(g,C,o,'post');g.restore();}});return c;};
 var CAPS={snk_cap:'snk',opn_cap:'opn',walk_cap:'walk',jog_cap:'jog',rdy_cap:'rdy',sit_cap:'sit',midsit_cap:'midsit'};
 window.bake=function(who,of,job){window.CURJOB=job;WHO=who;calib(who);var id=of?who+'_'+of:who;F.use(id);var cap=CAPS[job],V=F.VARS[id],old=V.cap;
   if(cap){V.cap=V.cap||'#2c2a38';V.capBand=V.capBand||'#c4262e';}
