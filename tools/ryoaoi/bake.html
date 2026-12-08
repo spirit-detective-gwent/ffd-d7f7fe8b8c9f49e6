@@ -59,6 +59,7 @@ var CAPS={snk_cap:'snk',opn_cap:'opn',walk_cap:'walk',jog_cap:'jog',rdy_cap:'rdy
 var LEGX={RYO:{thigh:6,shin:4}}, FPITCH=0.14, FGYO=1, LONGJOBS={walk:1,jog:1,carry:1,hcarry:1,rdy:1};
 window.bake=function(who,of,job){window.CURJOB=job;WHO=who;calib(who);var id=of?who+'_'+of:who,base=CAPS[job]||job,VS=F.VARS[id].S,X=!window.RA_OLDLEGS&&LEGX[who]&&LONGJOBS[base]?LEGX[who]:null;
   if(X)F.VARS[id].S=Object.assign({},VS,{thigh:VS.thigh+X.thigh,shin:VS.shin+X.shin,hipY:VS.hipY+X.thigh+X.shin});
+  window.RA_RYOHAIR=who==='RYO'&&LONGJOBS[base]&&!window.RA_OLDHAIR?1:0; /* Erik (Dec 7): front / back hair shaped like the previous model's */
   window.RA_PLAIN_BACK=who==='RYO'&&LONGJOBS[base]&&!window.RA_OLDLEGS?1:0; /* Erik (Dec 7): no stray stripes on the back / sides of Ryo's jacket */
   try{F.use(id);var cap=CAPS[job],V=F.VARS[id],old=V.cap;
   if(cap){V.cap=V.cap||'#2c2a38';V.capBand=V.capBand||'#c4262e';}

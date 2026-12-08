@@ -315,6 +315,31 @@
     parts.sort(function (a, b) { return a.z - b.z; }).forEach(function (p) { p.fn(); });
     return J;
   }
+  /* Ryo's FRONT / BACK hair (Erik, Dec 7 2026): shaped like the PREVIOUS model's: one big rounded, fluffy mass with small ragged tufts all round the outline, a short
+   * fringe cut in a few notches just over the brow, the sides ending in tufts at the ears (ears showing), and from behind a round ball of hair down to the nape.
+   * Same colours / sheen as the current hair. Side views keep the current `shag` (root.RA_RYOHAIR is set by the Ryo bake only). */
+  var RH_J = [1, 0.2, 0.6, 0.0, 0.9, 0.3, 0.7, 0.1, 1, 0.4, 0.5, 0.0, 0.8, 0.3, 1, 0.1, 0.6, 0.5, 0.9, 0.0, 0.7, 0.2, 1, 0.4, 0.5, 0.1, 0.95, 0.3, 0.6, 0.0, 0.85];
+  function ryoHair(g, R, HW, fz, sx, k) {
+    var H = tri(COL.hair), back = fz <= -0.25, cx = 0, cy = back ? -R * 0.1 : -R * 0.36, rx = HW * 1.2, ry = back ? R * 1.12 : R * 1.0, N = 30, pts = [], i, th, f, a;
+    for (i = 0; i <= N; i++) { th = PI - i / N * PI; f = 1 + (i % 2 ? 0.07 + 0.15 * RH_J[i % RH_J.length] : -0.05 * (1 - RH_J[(i + 3) % RH_J.length])); /* ragged tufts: every other point pushed out by a varying amount, leaning along the outline */
+      pts.push([cx + rx * f * Math.cos(th + (i % 2 ? 0.07 : 0)), cy - ry * f * Math.sin(th + (i % 2 ? 0.07 : 0))]); }
+    function path() { g.beginPath();
+      if (back) { /* round ball: the sides run down past the ears to the nape, ragged along the bottom */
+        g.moveTo(pts[0][0], pts[0][1] + R * 0.15); for (i = 0; i <= N; i++) g.lineTo(pts[i][0], pts[i][1]);
+        g.lineTo(pts[N][0], pts[N][1] + R * 0.15); var nb = 9; for (i = 0; i <= nb; i++) { a = i / nb; g.lineTo(rx * 0.98 - a * rx * 1.96 + (i % 2 ? 0 : -R * 0.03), R * (i % 2 ? 0.86 : 0.7) - Math.abs(a - 0.5) * R * 0.5 + R * 0.08); }
+      } else { /* front: the same mass, open at the face: the temples tuft out at the ears, the fringe tufts hang to the brow */
+        g.moveTo(rx * 1.0, R * 0.12); for (i = N; i >= 0; i--) g.lineTo(pts[i][0], pts[i][1]);
+        g.lineTo(-rx * 1.0, R * 0.12); g.lineTo(-rx * 0.86, -R * 0.12); g.lineTo(-rx * 0.82, R * 0.1); g.lineTo(-HW * 0.8, -R * 0.3);
+        var fr = [[-0.66, 0.1], [-0.52, -0.3], [-0.38, 0.12], [-0.2, -0.3], [-0.02, 0.14], [0.16, -0.3], [0.34, 0.1], [0.5, -0.3], [0.68, 0.1]];
+        fr.forEach(function (q) { g.lineTo(q[0] * HW * 1.1, -R * 0.3 + q[1] * R * 0.9); });
+        g.lineTo(HW * 0.8, -R * 0.3); g.lineTo(rx * 0.82, R * 0.1); g.lineTo(rx * 0.86, -R * 0.12); }
+      g.closePath(); }
+    if (!back) { /* ears */ [-1, 1].forEach(function (e) { g.beginPath(); g.ellipse(e * HW * 0.97, R * 0.1, R * 0.12, R * 0.2, 0, 0, 7); fillInk(g, COL.skin, 1.4); }); }
+    path(); g.lineWidth = 3.4; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke(); path(); g.fillStyle = H.b; g.fill();
+    g.save(); path(); g.clip(); g.lineWidth = 1; g.strokeStyle = COL.hairD; g.lineCap = 'round';
+    [-2, -1, 1, 2].forEach(function (c) { g.beginPath(); g.moveTo(c * R * 0.22, -R * 1.28); g.quadraticCurveTo(c * R * 0.3, -R * 0.8, c * R * 0.34, -R * 0.45); g.stroke(); });
+    if (back) { g.beginPath(); g.moveTo(-HW * 1.0, R * 0.12); g.quadraticCurveTo(0, R * 0.26, HW * 1.0, R * 0.12); g.lineWidth = 1.2; g.strokeStyle = COL.hairD; g.stroke(); }
+    g.beginPath(); g.moveTo(-HW * 0.5, -R * 0.98); g.quadraticCurveTo(0, -R * 1.18, HW * 0.45, -R * 1.0); g.lineWidth = 1.4; g.strokeStyle = V.sheen || 'rgba(160,240,90,.45)'; g.stroke(); g.restore(); }
   var RA_FU = 0; /* per-pose fringe lift (P.fringeUp), e.g. the chair sit's three-quarter head (Erik t1713u) */
   function shag(g, R, HW, fz, sx, fwd, k) { /* Jin: shaggy black hair, a heavy fringe falling over the eyes, side locks to the jaw, lime tips */
     var H = tri(COL.hair), back = -fwd, sp = [];
@@ -568,7 +593,7 @@
     } else if (V.hair === 'pomp') { g.beginPath(); g.ellipse(0, -1 * k, R * 0.9, R * 0.95, 0, 0, 7); fillInk(g, H.b, 1.8); }
     }
     var fwd = sx, back = -fwd;
-    if (V.hair === 'shag') { RA_FU = (P && P.fringeUp) || 0; shag(g, R, HW, fz, sx, fwd, k); if (V.nf) earRA(g, R, fz, sx, k, T); }
+    if (V.hair === 'shag') { RA_FU = (P && P.fringeUp) || 0; if (root.RA_RYOHAIR && Math.abs(sx) < 0.3) ryoHair(g, R, HW, fz, sx, k); else shag(g, R, HW, fz, sx, fwd, k); if (V.nf) earRA(g, R, fz, sx, k, T); }
     else if (V.hair === 'pony' || V.hair === 'girl') { pony(g, R, HW, fz, sx, fwd, k, P); if (V.hair === 'girl' && V.gh && V.gh.clip && fz > -0.25) { g.beginPath(); g.rect(HW * 0.45 - sx * R * 0.2, -R * 0.72, R * 0.34, R * 0.16); fillInk(g, V.gh.clip, 1.2); } }
     else if (V.hair === 'crew') { /* Gouki (cast pass): short, spiky black crew cut, a straight hairline across the brow, short sides */
       var cp = [], N = 9, sd2 = Math.abs(sx) > 0.3, bk = fz <= -0.25;
