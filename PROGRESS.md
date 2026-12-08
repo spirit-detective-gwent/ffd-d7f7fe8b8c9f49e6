@@ -316,3 +316,4 @@ Shots /workspace/sun1/shots/faculty/. Tools tools/faculty/.
 - Grunt probe in game: all 3 buffers decoded at boot (normal 0.43 s, heavy 0.55 s, female 0.31 s), bully1/4 normal, bully2 heavy, bully3 female.
 - review/v4/: 12 x _1x (fight-start versions) + grunt_echo_preview.m4a (normal, heavy, female); 30 fps move sheets review/v4/chk/*_move30_{a,b}.png. All recordings ERR 0.
 - Route suite: 5/6 OK first pass, "aoi fight left 1 1" flaked, passed on retry (alley_td3 OK, err 0).
+- v4b (07:05): Ryo front: enemy much higher at the snap (air keys 10/38/64/68/42, snap f12) + a soft floor shadow under him (airShadow); up/down views: the curl angles off 84 units to one side and draws on top of Ryo (S.vicTop) so he is visible beside him. KO clip review/v4/ryo_back_side_KO_1x.mp4 (enemy fades lying on the floor, no standing ghost). Getup sheets review/v4/chk/*_getup30.png: all clips are ~6.2 s, the getup starts ~3.1 s in and a 2.5 s hold follows, so no extension was needed.
