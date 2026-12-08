@@ -190,3 +190,17 @@ Line numbers are from the ch1-redraw tree on Dec 7 and will drift; search for th
 
 ### 7.4 The routing test
 `test_td3_route.sh` runs six in-game cases: before the grant Ryo from the left and Aoi from above must be the regular ambush (no `world:td3:start`); after the grant Ryo right/above, Aoi below, and Aoi with a crewmate must all play the v3 takedown; 0 console errors.
+
+## 8. New regular front / back ambushes (branch `aoi-front`, Dec 7 2026, NOT merged or published)
+- Files: `tools/takedown/amb2.js` (poses: `RA.AMB2.AOIF` Aoi front, `AOIB` Aoi back, `RYOF` Ryo front, `RYOB` Ryo back, `RA.AMB2.paint`),
+  `amb2_block.js` (the `@@FFF_AMB2` in-game player), `wire_amb2.py` (inserts the block after `@@FFF_TD3_END` + a one-line hook at the top of
+  `ambAnim`; idempotent; does NOT touch the TD3 block, `wire.py` or `td3_block.js`), `ingame_amb2.py` (1x phone clip of a regular strike:
+  `tree out who enemy ko|fight dir front|back`), harness `amb2Clip(vic, K, ko, W, H, step, 'AOIF'|'AOIB'|'RYOF'|'RYOB')` in `td.html`.
+- Routing: Alley Cat still wins first inside `ambStrike` (tap / Ambush key from behind, unseen, with `SAVE.gsk.alley` + `gskLive()`; one flag for
+  both characters). Everything else that reaches the regular `ambAnim` with `W.ambOn` set (front, and back before the unlock / run-ins /
+  noticed) plays the new move. Genji's lesson and the scripted `ambAnim(r,'ryo','front')` scenes have no `W.ambOn` and keep the old cels.
+- Outcome unchanged (`ambFx`): front = fight with the usual opening; back = fight, or KO when he is far weaker (existing level-gap rule).
+- Freezes under Alley Cat (330 ms hit-stop, sting 1.55x / 140 ms / 850 ms): 280 ms on the main hit, 70 ms Aoi's first thrust, 60 ms Aoi's kick,
+  sting tier `AMBS.amb2f` (1.45x, 120 ms, 650 ms). No slow-mo. The 7.1 "Yes" items (AMBA, `<who>_ambv`, ...) are still in the file (the old cels
+  remain the fallback if the rig fails to load); delete them only once Erik approves these moves.
+- Poses are built from beat sheets of Erik's clips (limb angles inferred, not traced); Ryo's lariat is grounded standard mechanics.
