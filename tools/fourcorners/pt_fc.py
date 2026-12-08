@@ -51,7 +51,7 @@ async def boot(p, port):
     pg.on('console', lambda m: (m.type == 'error') and errs.append('console:' + m.text[:200]))
     await pg.touchscreen.tap(195, 420)
     await pg.evaluate("WORLD_API.enter(true)"); await pg.wait_for_timeout(1500); await skipall(pg); await J(pg, HUSH); await J(pg, "root.FFF_NO_TUT=1")
-    await pg.evaluate("WORLD_API.c2Begin(true)"); await pg.wait_for_timeout(2500); await skipall(pg, 12); await close_menu(pg)
+    await pg.evaluate("WORLD_API.c2Begin(true)"); await pg.wait_for_timeout(2500); await skipall(pg, 12); await tap_until(pg, "!!c2S().e.arrive&&!W.cut&&!W.dlg&&!document.querySelector('#wdlg.on')", 300); await close_menu(pg)  # tap the whole Ch2 arrival cinematic through (its cards have no Skip button) so it can't start mid-test
     await J(pg, LINES); await J(pg, EVS)
     return b, pg
 async def quiet(pg):
