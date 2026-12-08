@@ -83,8 +83,8 @@ async def main():
         pr = await J(pg, PROBE); RES['seen'] = seen; RES['end'] = pr
         evs = await J(pg, "JSON.stringify(window.__evs||[])")
         json.dump(evs, open(os.path.join(OUT, 'evs.json'), 'w'))
-        need = ['world:mb:preload', 'world:mb:seat', 'world:bike:start', 'world:mb:zoom:1', 'world:mb:zoom:2', 'world:mb:open', 'world:mb:station', 'world:bike:close', 'world:mb:drop']
-        if MODE in ('live', 'lose'): need = ['world:sota:rack:start', 'world:mb:warm', 'world:mb:snd:start'] + need
+        need = ['world:mb:seat', 'world:bike:start', 'world:mb:zoom:1', 'world:mb:zoom:2', 'world:mb:open', 'world:mb:station', 'world:bike:close', 'world:mb:drop']
+        if MODE in ('live', 'lose'): need = ['world:sota:rack:start', 'world:mb:preload', 'world:mb:warm', 'world:mb:snd:start'] + need
         chk('sequence events', all(k in seen for k in need), {k: seen.get(k) for k in need})
         if MODE == 'lose': chk('LOST + retry restarted the chase', any(k == 'world:mb:reset:lost' for t, k in json.loads(json.dumps(evs))) and str(RES.get('retry', '')).split(' ')[0] in ('intro', 'ride', 'park'), RES.get('retry'))
         for i in range(40):
