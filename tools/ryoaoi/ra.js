@@ -48,7 +48,7 @@
     var J = {}, pel = v3(P.px || 0, S.hipY + (P.py || 0), P.pz || 0);
     J.pel = pel;
     ['L', 'R'].forEach(function (sd) { var sg = sd === 'L' ? -1 : 1, L = P.leg[sd];
-      var hip = addv(pel, v3(sg * S.hipX * (P.hipK || 1) + (P.hx || 0), 0, 0)), knee = addv(hip, sc(dn(L.t, sg * (L.s || 0.04)), S.thigh)), ank = addv(knee, sc(dn(L.t - L.k, sg * (L.s || 0.04) * 0.5), S.shin));
+      var hip = addv(pel, v3(sg * S.hipX * (P.hipK || 1) + (P.hx || 0), 0, 0)), LS = (L.s || 0.04) + (L.sw || 0), knee = addv(hip, sc(dn(L.t, sg * LS), S.thigh)), ank = addv(knee, sc(dn(L.t - L.k, sg * LS * 0.5), S.shin));
       var fa = (L.f != null ? L.f : 0) + (L.t - L.k) * 0.25, toe = addv(ank, v3(0, -Math.sin(fa) * S.foot * 0.3, Math.cos(fa) * S.foot));
       J['hip' + sd] = hip; J['knee' + sd] = knee; J['ank' + sd] = ank; J['toe' + sd] = toe; });
     if (P.legPitch) { /* front / back walk v2: the stride's depth drawn as height on screen, measured from the planted foot (it stays on the ground line):
@@ -57,11 +57,11 @@
       var lo = function (sd) { return Math.min(J['ank' + sd][1], J['toe' + sd][1]); }, y0 = Math.min(lo('L'), lo('R')), lift = Math.max(0, y0 - Math.min(lo('L') - lp * (J.ankL[2] - zs), lo('R') - lp * (J.ankR[2] - zs))); /* never below the line: in the back view the near (rear) foot is the one on it */
       ['L', 'R'].forEach(function (sd) { var da = lp * (J['ank' + sd][2] - zs) - lift, kn = J['knee' + sd]; J['knee' + sd] = [kn[0], kn[1] - lp * (kn[2] - zs) * 0.6 + lift, kn[2]];
         J['ank' + sd] = [J['ank' + sd][0], J['ank' + sd][1] - da, J['ank' + sd][2]]; J['toe' + sd] = [J['toe' + sd][0], J['toe' + sd][1] - da, J['toe' + sd][2]]; }); }
-    var lean = P.lean || 0, neckB = addv(pel, v3(0, S.torso, 0));
-    var sh0 = addv(pel, v3(0, S.torso - 4, 0));
-    J.chest = rotX(addv(pel, v3(0, S.torso * 0.62 + (P.breath || 0), 0)), lean, pel);
+    var lean = P.lean || 0, UX = P.ux || 0, neckB = addv(pel, v3(UX, S.torso, 0)); /* P.ux: upper-body side sway over planted legs (Ryo's front / back walk, Erik t3930u) */
+    var sh0 = addv(pel, v3(UX, S.torso - 4, 0));
+    J.chest = rotX(addv(pel, v3(UX * 0.8, S.torso * 0.62 + (P.breath || 0), 0)), lean, pel);
     J.neck = rotX(addv(neckB, v3(0, (P.breath || 0), 0)), lean, pel);
-    J.head = P.nodN != null ? rotX(rotX(addv(neckB, v3(0, S.neck + S.headR + (P.breath || 0), 1)), lean, pel), P.nodN, J.neck) : rotX(addv(neckB, v3(0, S.neck + S.headR + (P.breath || 0), 1)), lean + (P.nod || 0), pel);
+    J.head = P.nodN != null ? rotX(rotX(addv(neckB, v3(P.hux || 0, S.neck + S.headR + (P.breath || 0), 1)), lean, pel), P.nodN, J.neck) : rotX(addv(neckB, v3(P.hux || 0, S.neck + S.headR + (P.breath || 0), 1)), lean + (P.nod || 0), pel);
     J.headTilt = P.tilt || 0; J.headTurn = P.turn || 0;
     ['L', 'R'].forEach(function (sd) { var sg = sd === 'L' ? -1 : 1, A = P.arm[sd];
       var sh = rotX(addv(sh0, v3(sg * S.shX, (P.breath || 0) + (A.sy || 0), 0)), lean, pel);
@@ -835,12 +835,21 @@
    * The longer legs only show more trouser. RWF3 = [t, k, f] of the left leg on sheet frames 0..7 (the right leg is 4 frames later); root.RWF3 overrides it for fitting. */
   var RWF3 = [[0.18, 0.38, 0], [0.07, 0.1, 0], [0.05, 0.5, 0], [0.05, 0.4, 0], [0.18, 0.38, 0], [0.07, 0.1, 0], [0.05, 0.05, 0], [0.05, 0.05, 0]];
   var RWF3B = [[0.18, 0.38, 0], [0.07, 0.1, 0], [0.3, 0.12, 0], [0.26, 0.12, 0], [0.18, 0.38, 0], [0.07, 0.1, 0], [0.05, 0.05, 0], [0.05, 0.05, 0]]; /* the back row: the bent knee draws less lift from behind, so it gets its own table */
-  function ryoWalkFront3(i, n, row) { var j = (i + 6) % 8, p = i / n * PI * 2, P = walkPose(i, n, 0), s = -Math.cos(p), T = row === 3 ? (root.RWF3B || RWF3B) : (root.RWF3 || RWF3);
+  /* v3c bob: the planted knee softens one step before / after contact too (frames 1, 3, 5, 7 half the contact dip), like the previous model's gradual 3-frame bob */
+  var RWF3C = RWF3.map(function (a, f) { return (f === 1 || f === 5 || f === 7) ? [0.12, 0.24, 0] : a.slice(); }), RWF3BC = RWF3B.map(function (a, f) { return (f === 1 || f === 5 || f === 7) ? [0.12, 0.24, 0] : a.slice(); });
+  function ryoWalkFront3(i, n, row) { var j = (i + 6) % 8, p = i / n * PI * 2, P = walkPose(i, n, 0), s = -Math.cos(p), T = row === 3 ? (root.RWF3B || RWF3B) : (root.RWF3 || RWF3); if (root.RA_SWAY) T = row === 3 ? (root.RWF3BC || RWF3BC) : (root.RWF3C || RWF3C); /* v3c: gentler, gradual bob */
     function lg(q) { var a = T[q % 8]; return { t: a[0], k: a[1], s: 0.1, f: a[2] }; }
     P.leg.L = lg(j); P.leg.R = lg(j + 4);
     rpocket(P, 'L'); rpocket(P, 'R'); P.arm.L.a += 0.05 * s; P.arm.R.a -= 0.05 * s; P.arm.L.sy = 1.5 * s; P.arm.R.sy = -1.5 * s;
     P.lean = -0.03; P.nod = 0.07; P.tilt = 0.025 * s; P.px = 1.0 * s; P.hx = 1.0 * s; P.turn = 0.03 * s;
+    var SW = root.RA_SWAY; if (SW) { /* v3c (Erik t3930u): the previous model's weight shift: hips / chest / head move sideways over the planted feet (legs lean, feet
+       * stay put), in the measured amounts and phase of the 8a761a3a sheet (sheet px, the rig maps them through the bake scale). The step lifts are unchanged. */
+      var a = SW.amp == null ? 1 : SW.amp, kx = SW.kx || 1, f = j; P.hx = 0; P.px = RSW.hip[f] * a * kx; P.ux = (RSW.chest[f] - RSW.hip[f]) * a * kx; P.hux = (RSW.head[f] - RSW.chest[f]) * a * kx;
+      P.tilt = 0.012 * RSW.head[f] * a; P.turn = 0.02 * RSW.hip[f] * a;
+      ['L', 'R'].forEach(function (sd) { var sg = sd === 'L' ? -1 : 1; P.leg[sd].sw = -sg * P.px / (S.thigh + 0.5 * S.shin); }); /* keep each ankle where it was: the legs lean */ }
     P.coat = { dz: -6, dx: 1.2 * s, fl: 3 + 2 * Math.cos(2 * p), ph: p }; return P; }
+  /* the 8a761a3a sheet's side sway (front row, sheet px about the mean, + = screen right; the back row is the mirror, which the rig's back view gives) */
+  var RSW = { hip: [0.2, 0.9, 1.1, 0.5, -0.2, -0.9, -1.1, -0.5], chest: [-0.1, 0.8, 1.2, 0.9, 0.1, -0.8, -1.2, -0.9], head: [-0.7, 0.3, 1.4, 1.5, 0.9, -0.3, -1.2, -1.5] };
   var RWF_LP = 0.22;
   function ryoWalkFront2(i, n, row) { var j = (i + 6) % 8, p = i / n * PI * 2, P = walkPose(i, n, 0), s = Math.sin(p);
     function lg(q) { var a = RWF[q % 8]; return { t: a[0] + 0.03, k: a[1], s: 0.14, f: a[2] }; }
