@@ -89704,7 +89704,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
     src.connect(dry); dry.connect(bus); src.connect(dl); dl.connect(lp); lp.connect(wet); wet.connect(bus); lp.connect(fb); fb.connect(dl); /* the feedback loop: delay -> lowpass -> feedback -> delay */
     var end = t + (o.delay || GR.delay) * 4.4 + (buf.duration || 0.3); wet.gain.setValueAtTime(peak * 0.85, end - 0.12); wet.gain.linearRampToValueAtTime(0, end); src.start(t);
     setTimeout(function () { try { src.disconnect(); dry.disconnect(); dl.disconnect(); lp.disconnect(); wet.disconnect(); fb.disconnect(); } catch (eD) {} }, Math.round((end - c.currentTime) * 1000) + 120); ev('world:amb2f:grunt'); return true; }
-  root.FFF_AMB2 = { play: play, rig: rig, grunt: ambGrunt, gruntBuf: gruntBuf };
+  root.FFF_AMB2 = { play: play, rig: rig, grunt: ambGrunt, gruntBuf: gruntBuf, gruntKind: gruntKind, gruntBufs: GRUNT_BUF };
   ev('world:amb2f:ready');
 } catch (eT) { try { ev('world:amb2f:err:' + (eT && eT.message)); } catch (e2) {} } })();
 /* @@FFF_AMB2_END */
