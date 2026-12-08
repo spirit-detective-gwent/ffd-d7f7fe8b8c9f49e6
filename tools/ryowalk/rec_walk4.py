@@ -9,7 +9,7 @@ var raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=f
 var st=window.setTimeout,si=window.setInterval;window.setTimeout=function(f,ms){var a=[].slice.call(arguments,2);return st.apply(window,[f,(ms||0)/K].concat(a))};window.setInterval=function(f,ms){var a=[].slice.call(arguments,2);return si.apply(window,[f,(ms||0)/K].concat(a))};})()""" % K
 CLR = "(function(){root.FFF_NO_TUT=1;root.FFF_SKIP_INTRO=1;W.scGen=(W.scGen|0)+1;root.FFF_ESC_ROLL=0;try{unstage&&unstage()}catch(e){};SAVE.intro=1;SAVE.sc=SAVE.sc||{};SAVE.sc.nurse=1;SAVE.sc.after=1;SAVE.sc.why=1;W.dlg=false;W.busy=false;W.scr=0;W.cut=false;W.path=[];var d=document.getElementById('wdlg');if(d){d.className='';d.innerHTML=''};return 1})()"
 TREE = Path(sys.argv[1]); OUT = Path(sys.argv[2])
-PLAN = [(None, 600), ('ArrowDown', 2000), ('ArrowUp', 2000), ('ArrowDown', 2000), ('ArrowLeft', 2000), ('ArrowRight', 2000), (None, 500), ('Shift+ArrowLeft', 1700), ('Shift+ArrowRight', 1700), (None, 800)]  # game ms: each leg ~2 s, no hard cuts (the 2nd down brings him to the clear lawn row for left / right)
+PLAN = [(None, 600), ('ArrowDown', 2000), ('ArrowUp', 2000), ('ArrowDown', 2000), ('ArrowLeft', 2000), ('ArrowRight', 2000), (None, 500), ('Shift+ArrowLeft', 1150), ('Shift+ArrowRight', 1700), (None, 800)]  # game ms: each leg ~2 s, no hard cuts (the 2nd down brings him to the clear lawn row for left / right)
 SIDEROW = int(os.environ.get('SIDEROW', '1770')); START = os.environ.get('START', '1840,1560').split(',')
 async def main():
     errs = []; shots = []

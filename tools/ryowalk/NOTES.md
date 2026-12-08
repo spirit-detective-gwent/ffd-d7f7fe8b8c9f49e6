@@ -33,3 +33,11 @@
 - `RSW` table (ra.js, old sheet's hip / chest / head x per frame) -> P.px + P.ux (upper body) + P.hux (head); each leg's splay gets `sw` so its ankle stays put (the legs lean).
   RWF3C / RWF3BC: the planted knee softens on frames 1/3/5/7 too -> gradual 2 px bob (old: 3 px gradual). Walk front / back rows only (jog / carry / rdy unchanged).
 - `SWAY_DEFAULT={amp:1}` in bake.html; off: `SWAY=0 tools/ryowalk/apply.sh` (bake.py sway=0 -> window.SWAY_OFF).
+
+## v3d (Erik t3932u): serious face, side walk and side run copied from the previous model (8a761a3a)
+Three settings, each with an off switch (bake.py arg / apply.sh env), all Ryo-only and applied to every walk / jog / carry / hcarry / rdy sheet (+ _cap, uniform + 13 outfits):
+- **SERIOUS** (`bake.html SERIOUS_DEFAULT={w:2.7,low:1}`, off: `SERIOUS=0 tools/ryowalk/apply.sh`): `ra.js serBrows` (thick dark brows angled down and in, drawn OVER the fringe, front faces), eyeRA slanted lids / heavier lid shadow / 0.8 eye height, flat mouth with the corners a hair down, profile scowl mouth pulled down. Hair untouched.
+- **SIDEWALK** (`SIDE_DEFAULT={stride:1}`, off: `SIDEWALK=0`): `ra.js ryoWalkSide` = ankle swing +-10 sheet px about hip (+6 px back offset for the bigger shoe), swing-foot lift 3.5/5/8/6 px, hip bob 5 px (low at contacts, high at passing), hands in pockets, no lateral sway; each leg solved by 2-bone IK (ik2) with the longer legs. `SIDE.stride` scales the swing (1 = old).
+- **Side run**: `ra.js RFIT2` (used when RA_SIDE is on) = per-frame fit of the rig to the old jog sheet (tools/ryowalk/fit/sidefit.*: silhouette IoU + old shoe-blob landmarks + head-level term, 6-frame half cycle, 2nd half mirrored L/R), jog `dx` +14 (was -14) so the figure sits where the old one did.
+- Review: `rec_walk4.py` (route + Shift-held runs left / right), `zoom3.py` (labelled follow-cam), `fit/mkside_v.py` (old vs new side video), `fit/facecmp.py`.
+- NOTE: the old side walk skated (stance foot sweeps ~31 sheet px per step while the game moves ~130 sheet px per step: STRIDE 22 world px / 2 frames); the copy has the same sweep, so it skates the same. `SIDE={stride:2}`-style scaling (not default) gives bigger steps.
