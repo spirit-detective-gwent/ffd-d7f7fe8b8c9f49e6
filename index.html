@@ -22499,7 +22499,7 @@ function matRun(steps, done, partner, opt) { opt = opt || {}; var tok = (W.matTo
   el.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); finish(true); }, true);
   matStage(partner); var t = 0, beat = 0; steps.forEach(function (st) { var at = t; t += st.ms; setTimeout(function () { if (!alive()) return; W.matBeat = ++beat; st.go(); }, at); }); setTimeout(function () { if (alive()) finish(false); }, t); ev('world:mat:run:' + t); }
 /* --- spar cels and tiny motion helpers (all guarded by W.matTok) --- */
-var MG = { st: [[0, 0], [1, 0], [2, 0], [3, 0]], jab: [4, 0], cross: [6, 0], jab2: [2, 1], hook: [5, 1], kick: [2, 2], hik: [5, 2], chm: [4, 2] };
+var MG = { st: [[0, 0], [1, 0], [2, 0], [3, 0]], jab: [4, 0], cross: [6, 0], jab2: [2, 1], hook: [6, 0] /* the strip's own hook cel [5, 1] turns the head past profile (back of the hair over the face), so the hook is the cross cel thrown with a wider lean */, kick: [2, 2], hik: [5, 2], chm: [4, 2] };
 function mR() { return W.matR || W.aoi; }
 function mL() { return W.matL || W.ryo; }
 function mFlip(s) { return s === mR() ? 1 : 0; }
