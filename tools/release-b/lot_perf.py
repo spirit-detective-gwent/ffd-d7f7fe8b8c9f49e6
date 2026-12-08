@@ -47,6 +47,19 @@ async def main():
         W_ = [('run-in+zoom', ks[0], ks[1]), ('lock cut', ks[1], ks[3]), ('take-out', ks[3], ks[4]), ('hand-off', ks[4], ks[5]), ('ride-off + push-in', ks[5], ks[6])]
         R = {'rate': RATE, 'T': {k: T.get(k) for k in ks}, 'win': {n: st(T.get(a, 0), T.get(b2, 0)) for n, a, b2 in W_},
              'longtasks': [x for x in M['lt'] if x[0] >= T.get(ks[0], 0) - 100 and x[0] < T.get(ks[6], 1e12)][:30], 'errs': errs[:5], 'cons': [c for c in cons if '404' not in c][:5]}
+        def runs(a, b2):  # motion runs inside a window: changed frames no more than 40 ms apart; a run's fps = changed frames / run time. Holds = still stretches > 100 ms (deliberate poses)
+            ch = [x[0] for x in M['g'] if a <= x[0] < b2 and (x[2] or x[3])]; out = []; holds = []
+            if ch:
+                s0 = p0 = ch[0]; n = 1
+                for t in ch[1:]:
+                    if t - p0 <= 40: n += 1
+                    else:
+                        out.append([s0 - a, p0 - s0, n]); holds.append([p0 - a, t - p0]) if t - p0 > 100 else None; s0 = t; n = 1
+                    p0 = t
+                out.append([s0 - a, p0 - s0, n])
+            return {'runs': [[o[0], o[1], o[2], round(1000 * (o[2] - 1) / o[1], 1) if o[1] > 0 else None] for o in out], 'holds_ms': holds,
+                    'ev': [[t - a, k] for t, k in E if a <= t < b2]}
+        R['cut_detail'] = runs(T.get(ks[1], 0), T.get(ks[3], 0))
         print(json.dumps(R, indent=1)); json.dump(R, open('/workspace/release-b/logs/lot_perf_%s_%s.json' % (os.environ.get('TAG', 'x'), RATE), 'w'), indent=1)
         await b.close()
 asyncio.run(main())
