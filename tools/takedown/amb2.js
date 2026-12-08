@@ -106,7 +106,7 @@
   var AXS = null;
   function aoiX() { return AXS || (AXS = rootTrack('AOI', function (f) { return track(AK, f); }, 46, function (f) { return f < 9 ? 'R' : f < 18 ? null : 'L'; }, AA, 18, function (f) { return DSPIN * ez((f - 9) / 9); })); }
   function enemyO(view, o, K, P, A, back) { var rx = P.rx || 0; return place(view, o.vx, o.gy, K, A, (back ? 1 : -1) * rx, back && view !== 'side' ? Math.min(34, 2 * Math.max(0, rx)) : 0); } /* up/down back KOs: the fall drifts off the striker's line so his body is not hidden behind her */
-  F.AMB2.AOIF = { N: 46, hit1: 21, ko: 26, nFight: 44,
+  F.AMB2.AOIF = { N: 46, hit1: 21, ko: 26, nFight: 44, fEnd: 33, snap: 26, /* fight: the 2nd hit's snap, then his jolt-back reaction plays out and the battle starts */
     state: function (f, vic, o, K, ko) { if (ko == null) ko = true; var view = o.view || 'side';
       var vP = track(ko ? VKO : VFT, f), vo = enemyO(view, o, K, vP, AV, false), aP = track(AK, f), A = aoiA(f), ao = place(view, o.vx, o.gy, K, A, aoiX() && rootAt(aoiX(), f) - DLAND, aoiLat(f) + SL(view)), flash = null, smear = null;
       aP.mouth = 'grit'; F.VARS.AOI.scowl = 1;
@@ -136,26 +136,25 @@
     [0, mk({ leg: { L: { t: 0.04, k: 0.06 }, R: { t: -0.05, k: 0.08 } }, arm: { L: { a: 0.08, b: 0.5 }, R: { a: 0.06, b: 0.55 } }, lean: 0.02 })],
     [7, mk({ leg: { L: { t: 0.02, k: 0.1 }, R: { t: -0.1, k: 0.12 } }, arm: { L: { a: 0.4, b: 1.1, s: 0.2 }, R: { a: 0.35, b: 1.15, s: 0.2 } }, lean: -0.1, nodN: -0.1, mouth: 'shout' })],
     [9, mk({ leg: { L: { t: 0.05, k: 0.1 }, R: { t: -0.1, k: 0.12 } }, arm: { L: { a: 0.45, b: 1.2, s: 0.2 }, R: { a: 0.4, b: 1.2, s: 0.2 } }, lean: -0.1, nodN: -0.1, mouth: 'shout' })],
-    [10, mk({ leg: { L: { t: 0.4, k: 0.2, s: 0.1 }, R: { t: 0.3, k: 0.25, s: 0.1 } }, arm: { L: { a: 0.7, b: 0.7, s: 0.25 }, R: { a: 0.65, b: 0.75, s: 0.25 } }, lean: 0.8, nodN: 0.3, mouth: 'pain', air: 6, rx: 0 }), 'o'], /* the fist sinks in: he bends over it */
-    [12, mk({ leg: { L: { t: 1.15, k: 0.3, s: 0.1 }, R: { t: 1.05, k: 0.35, s: 0.1 } }, arm: { L: { a: 0.9, b: 0.2, s: 0.25 }, R: { a: 0.8, b: 0.25, s: 0.25 } }, lean: 1.45, nodN: 0.6, mouth: 'pain', air: 20, rx: -2 }), 'o'], /* HAIRPIN (a V round the fist): head and feet both forward over it, feet off the ground */
-    [15, mk({ leg: { L: { t: 1.15, k: 0.45, s: 0.1 }, R: { t: 1.05, k: 0.5, s: 0.1 } }, arm: { L: { a: 0.8, b: 0.3, s: 0.3 }, R: { a: 0.7, b: 0.35, s: 0.3 } }, lean: 1.4, nodN: 0.55, mouth: 'pain', air: 60, rx: -6 }), 'o'], /* the V held while he lifts off */
-    [18, mk({ leg: { L: { t: 1.0, k: 1.1, s: 0.1 }, R: { t: 0.9, k: 1.2, s: 0.1 } }, arm: { L: { a: -0.3, b: 0.5, s: 0.5 }, R: { a: -0.4, b: 0.55, s: 0.5 } }, lean: 1.0, nodN: 0.4, mouth: 'pain', air: 98, rx: -14 })], /* thrown up, curled */
-    [22, mk({ leg: { L: { t: 0.6, k: 1.2, s: 0.1 }, R: { t: 0.5, k: 1.3, s: 0.1 } }, arm: { L: { a: -0.9, b: 0.4, s: 0.55 }, R: { a: -1.0, b: 0.45, s: 0.55 } }, lean: 0.25, nodN: 0.1, mouth: 'pain', air: 136, rx: -28 })], /* PEAK: far above Ryo's head, limbs trailing */
-    [27, mk({ leg: { L: { t: 0.25, k: 0.7, s: 0.1 }, R: { t: 0.15, k: 0.8, s: 0.1 } }, arm: { L: { a: -1.1, b: 0.3, s: 0.55 }, R: { a: -1.2, b: 0.35, s: 0.55 } }, lean: -0.9, nodN: -0.3, mouth: 'pain', air: 60, rx: -42 })] /* coming down behind the fist point */
+    [10, mk({ leg: { L: { t: 0.4, k: 0.5, s: 0.1 }, R: { t: 0.3, k: 0.55, s: 0.1 } }, arm: { L: { a: 0.7, b: 0.9, s: 0.25 }, R: { a: 0.65, b: 0.95, s: 0.25 } }, lean: 0.8, nodN: 0.3, mouth: 'pain', air: 6, rx: 0 }), 'o'], /* the fist sinks in: he bends over it */
+    [12, mk({ leg: { L: { t: 0.5, k: 1.5, s: 0.1 }, R: { t: 0.4, k: 1.55, s: 0.1 } }, arm: { L: { a: 1.0, b: 0.9, s: 0.25 }, R: { a: 0.95, b: 0.95, s: 0.25 } }, lean: 1.05, nodN: 0.5, mouth: 'pain', air: 12, rx: -1 }), 'o'], /* folds at the waist round the fist, knees pulled up UNDER him */
+    [15, mk({ leg: { L: { t: 0.32, k: 1.7, s: 0.1 }, R: { t: 0.22, k: 1.75, s: 0.1 } }, arm: { L: { a: 1.25, b: 0.7, s: 0.3 }, R: { a: 1.2, b: 0.75, s: 0.3 } }, lean: 1.3, nodN: 0.5, mouth: 'pain', air: 30, rx: -4 }), 'o'], /* curled under the fist, tilting face-first */
+    [18, mk({ leg: { L: { t: 0.2, k: 1.65, s: 0.1 }, R: { t: 0.1, k: 1.7, s: 0.1 } }, arm: { L: { a: 1.4, b: 0.6, s: 0.3 }, R: { a: 1.35, b: 0.65, s: 0.3 } }, lean: 1.45, nodN: 0.45, mouth: 'pain', air: 34, rx: -8 })], /* the held curl: body angled forward, legs tucked beneath */
+    [22, mk({ leg: { L: { t: 0.05, k: 1.3, s: 0.1 }, R: { t: -0.05, k: 1.35, s: 0.1 } }, arm: { L: { a: 1.6, b: 0.5, s: 0.35 }, R: { a: 1.55, b: 0.55, s: 0.35 } }, lean: 1.52, nodN: 0.35, mouth: 'pain', air: 22, rx: -12 })] /* about to land face-first */
   ];
   var RVKO = RVK.concat([
-    [31, mk({ leg: { L: { t: 1.35, k: 0.25, s: 0.12 }, R: { t: 1.2, k: 0.4, s: 0.16 } }, arm: { L: { a: -1.2, b: 0.4, s: 0.5 }, R: { a: -0.9, b: 0.5, s: 0.35 } }, lean: -1.5, nodN: -0.05, tilt: -0.2, mouth: 'pain', air: 3, rx: -52 })], /* lands crumpled on his back */
-    [33, mk({ leg: { L: { t: 1.3, k: 0.3, s: 0.12 }, R: { t: 1.15, k: 0.45, s: 0.16 } }, arm: { L: { a: -1.2, b: 0.4, s: 0.5 }, R: { a: -0.9, b: 0.6, s: 0.35 } }, lean: -1.44, nodN: 0.1, tilt: -0.2, air: 2, mouth: 'pain', rx: -52 })],
-    [36, mk({ leg: { L: { t: 1.35, k: 0.25, s: 0.12 }, R: { t: 1.2, k: 0.4, s: 0.16 } }, arm: { L: { a: -1.4, b: 0.2, s: 0.5 }, R: { a: -1.1, b: 0.3, s: 0.4 } }, lean: -1.55, nodN: -0.1, tilt: -0.42, rx: -52 })]
+    [25, mk({ leg: { L: { t: -1.35, k: 0.25, s: 0.12 }, R: { t: -1.3, k: 0.3, s: 0.14 } }, arm: { L: { a: 2.0, b: 0.4, s: 0.45 }, R: { a: 1.9, b: 0.45, s: 0.4 } }, lean: 1.57, nodN: 0.2, mouth: 'pain', air: 3, rx: -15 }), 'o'], /* lands face-first, flat */
+    [27, mk({ leg: { L: { t: -1.4, k: 0.2, s: 0.12 }, R: { t: -1.35, k: 0.25, s: 0.14 } }, arm: { L: { a: 2.05, b: 0.4, s: 0.45 }, R: { a: 1.95, b: 0.45, s: 0.4 } }, lean: 1.5, nodN: 0.2, air: 2, rx: -16 })], /* small bounce */
+    [30, mk({ leg: { L: { t: -1.45, k: 0.1, s: 0.12 }, R: { t: -1.4, k: 0.15, s: 0.14 } }, arm: { L: { a: 2.1, b: 0.35, s: 0.45 }, R: { a: 2.0, b: 0.4, s: 0.4 } }, lean: 1.56, nodN: 0.2, tilt: 0.25, rx: -17 })]
   ]);
-  var RVFT = RVK.concat([ /* fight: lands on his feet, doubled over, then straightens into a guard that matches his standing sprite */
-    [31, mk({ leg: { L: { t: 0.5, k: 0.9 }, R: { t: 0.1, k: 0.5 } }, arm: { L: { a: 0.6, b: 1.7, s: 0.1 }, R: { a: 0.55, b: 1.75, s: 0.1 } }, lean: 0.7, nodN: 0.4, mouth: 'pain', rx: -40 })],
-    [35, mk({ leg: { L: { t: 0.3, k: 0.5 }, R: { t: -0.2, k: 0.3 } }, arm: { L: { a: 0.8, b: 1.6, s: 0.2 }, R: { a: 0.7, b: 1.7, s: 0.2 } }, lean: 0.25, nodN: 0.1, mouth: 'pain', rx: -40 })],
-    [39, mk({ leg: { L: { t: 0.04, k: 0.06 }, R: { t: -0.05, k: 0.08 } }, arm: { L: { a: 0.08, b: 0.5 }, R: { a: 0.06, b: 0.55 } }, lean: 0.02, rx: -40 })]
+  var RVFT = RVK.concat([ /* fight (not reached in game: the battle starts in the air): lands on his feet, doubled over, then a guard */
+    [26, mk({ leg: { L: { t: 0.5, k: 0.9 }, R: { t: 0.1, k: 0.5 } }, arm: { L: { a: 0.6, b: 1.7, s: 0.1 }, R: { a: 0.55, b: 1.75, s: 0.1 } }, lean: 0.7, nodN: 0.4, mouth: 'pain', rx: -14 })],
+    [30, mk({ leg: { L: { t: 0.3, k: 0.5 }, R: { t: -0.2, k: 0.3 } }, arm: { L: { a: 0.8, b: 1.6, s: 0.2 }, R: { a: 0.7, b: 1.7, s: 0.2 } }, lean: 0.25, nodN: 0.1, mouth: 'pain', rx: -14 })],
+    [34, mk({ leg: { L: { t: 0.04, k: 0.06 }, R: { t: -0.05, k: 0.08 } }, arm: { L: { a: 0.08, b: 0.5 }, R: { a: 0.06, b: 0.55 } }, lean: 0.02, rx: -14 })]
   ]);
   var RXS = null, RLAND = 70, FIST = {};
   function ryoX() { return RXS || (RXS = rootTrack('RYO', function (f) { return track(RK, f); }, 46, function (f) { return f < 9 ? 'R' : 'L'; }, AA, 9)); }
-  F.AMB2.RYOF = { N: 46, hit1: -1, ko: 9, nFight: 42,
+  F.AMB2.RYOF = { N: 46, hit1: -1, ko: 9, nFight: 42, fEnd: 17, snap: 9, /* fight: the snap at the fist, the battle starts while he is airborne in the curl */
     state: function (f, vic, o, K, ko) { if (ko == null) ko = true; var view = o.view || 'side';
       var rP = track(RK, f), ro = place(view, o.vx, o.gy, K, AA, rootAt(ryoX(), f) - RLAND, 0), flash = null;
       rP.mouth = f >= 6 && f < 18 ? 'shout' : 'grit'; F.VARS.RYO.scowl = 1;
@@ -206,7 +205,7 @@
   ]);
   var BLAND = 54, BXS = null;
   function aobX() { return BXS || (BXS = rootTrack('AOI', function (f) { return track(BK, f); }, 36, function (f) { return f < 3 ? 'R' : f < 6 ? 'L' : 'R'; }, AA, 6)); }
-  F.AMB2.AOIB = { N: 36, hit1: -1, ko: 9, hit2: 19, nFight: 34,
+  F.AMB2.AOIB = { N: 36, hit1: -1, ko: 9, hit2: 19, nFight: 34, fightFall: 1, snap: 30, fEnd: 33, /* fight: the snap when he hits the floor; he opens the battle getting up */
     state: function (f, vic, o, K, ko) { if (ko == null) ko = true; var view = o.view || 'side';
       var vP = track(ko ? BVKO : BVFT, f), vo = enemyO(view, o, K, vP, AA, true), aP = track(BK, f), ao = place(view, o.vx, o.gy, K, AA, rootAt(aobX(), f) - BLAND, SL(view)), flash = null;
       aP.mouth = 'grit'; F.VARS.AOI.scowl = 1;
@@ -244,10 +243,10 @@
   ];
   var LVKO = LVK.concat([
     [14, mk({ leg: { L: { t: 0.3, k: 0.6 }, R: { t: 0.15, k: 0.65 } }, arm: { L: { a: 0.9, b: 0.5, s: 0.3 }, R: { a: 0.85, b: 0.55, s: 0.3 } }, lean: 1.15, nodN: 0.4, mouth: 'pain', rx: 5 })], /* doubles over, knees buckle */
-    [17, mk({ leg: { L: { t: -0.9, k: 0.2 }, R: { t: -0.95, k: 0.25 } }, arm: { L: { a: 1.6, b: 0.4, s: 0.4 }, R: { a: 1.7, b: 0.45, s: 0.4 } }, lean: 1.45, nodN: 0.25, mouth: 'pain', air: 6, rx: 11 })],
-    [19, mk({ leg: { L: { t: -1.5, k: 0.05 }, R: { t: -1.5, k: 0.08 } }, arm: { L: { a: 2.0, b: 0.3, s: 0.4 }, R: { a: 2.15, b: 0.35, s: 0.4 } }, lean: 1.57, nodN: 0.2, tilt: 0.25, air: 0, rx: 15 }), 'o'], /* flat, face-down */
-    [20.5, mk({ leg: { L: { t: -1.5, k: 0.05 }, R: { t: -1.5, k: 0.08 } }, arm: { L: { a: 2.0, b: 0.3, s: 0.4 }, R: { a: 2.15, b: 0.35, s: 0.4 } }, lean: 1.5, nodN: 0.2, tilt: 0.25, air: 2, rx: 16 })], /* small bounce */
-    [23, mk({ leg: { L: { t: -1.5, k: 0.05 }, R: { t: -1.5, k: 0.08 } }, arm: { L: { a: 2.0, b: 0.3, s: 0.4 }, R: { a: 2.15, b: 0.35, s: 0.4 } }, lean: 1.57, nodN: 0.2, tilt: 0.25, air: 0, rx: 17 })]
+    [17, mk({ leg: { L: { t: -0.9, k: 0.2 }, R: { t: -0.95, k: 0.25 } }, arm: { L: { a: 1.6, b: 0.4, s: 0.4 }, R: { a: 1.7, b: 0.45, s: 0.4 } }, lean: 1.45, nodN: 0.25, mouth: 'pain', air: 6, rx: 14 })],
+    [19, mk({ leg: { L: { t: -1.5, k: 0.05 }, R: { t: -1.5, k: 0.08 } }, arm: { L: { a: 2.0, b: 0.3, s: 0.4 }, R: { a: 2.15, b: 0.35, s: 0.4 } }, lean: 1.57, nodN: 0.2, tilt: 0.25, air: 0, rx: 26 }), 'o'], /* flat, face-down */
+    [20.5, mk({ leg: { L: { t: -1.5, k: 0.05 }, R: { t: -1.5, k: 0.08 } }, arm: { L: { a: 2.0, b: 0.3, s: 0.4 }, R: { a: 2.15, b: 0.35, s: 0.4 } }, lean: 1.5, nodN: 0.2, tilt: 0.25, air: 2, rx: 27 })], /* small bounce */
+    [23, mk({ leg: { L: { t: -1.5, k: 0.05 }, R: { t: -1.5, k: 0.08 } }, arm: { L: { a: 2.0, b: 0.3, s: 0.4 }, R: { a: 2.15, b: 0.35, s: 0.4 } }, lean: 1.57, nodN: 0.2, tilt: 0.25, air: 0, rx: 28 })]
   ]);
   var LVFT = LVK.concat([
     [14, mk({ leg: { L: { t: 0.3, k: 0.6 }, R: { t: 0.15, k: 0.65 } }, arm: { L: { a: 0.9, b: 0.5, s: 0.3 }, R: { a: 0.85, b: 0.55, s: 0.3 } }, lean: 1.15, nodN: 0.4, mouth: 'pain', rx: 6 })],
@@ -263,7 +262,7 @@
     if (f < 9.3) return [up(-0.28, 0.93)[0] + (f > 8 ? (f % 0.5 < 0.25 ? 0.6 : -0.6) : 0), up(-0.28, 0.93)[1]]; /* the hold, a tiny tremble */
     if (f < 10.2) return lerp(up(-0.28, 0.93), up(0.5, 0.85), (f - 9.3) / 0.9); /* the downswing: over the top ... */
     return null; }
-  F.AMB2.RYOB = { N: 25, hit1: -1, ko: 13.2, nFight: 25, stop: 120,
+  F.AMB2.RYOB = { N: 25, hit1: -1, ko: 13.2, nFight: 25, stop: 120, fightFall: 1, snap: 21.2, fEnd: 24.2, /* fight: the snap when he hits the floor; he opens the battle getting up */
     state: function (f, vic, o, K, ko) { if (ko == null) ko = true; var view = o.view || 'side'; f = f < 5.5 ? f : f < 11.5 ? 5.5 + (f - 5.5) * 0.6333 : f - 2.2; /* the clasped-hands cock is held ~6 frames (200 ms) so it reads */
       var vP = track(ko ? LVKO : LVFT, f), vo = enemyO(view, o, K, vP, AA, true), rP = track(LK, f), ro = place(view, o.vx, o.gy, K, AA - 0.32 * ez((f - 3.5) / 2) * (1 - ez((f - 9.1) / 1.2)), rootAt(larX(), f) - LLAND, (view === "side" ? 0 : -36)), flash = null, dust = null, arc = null;
       F.VARS.RYO.scowl = 1;
@@ -303,6 +302,7 @@
   function arcFx(g, c, k) { var u = c.u, a = Math.sin(Math.min(1, u) * PI) * 0.9; if (a <= 0.03) return; g.save(); g.globalAlpha = a; g.lineCap = 'round';
     for (var i = 0; i < 3; i++) { g.beginPath(); g.moveTo(c.a[0], c.a[1] + i * 3 * k); g.quadraticCurveTo(c.b[0] + i * 2 * k, c.b[1] - (4 - i) * k, c.c[0], c.c[1] - i * 2 * k); g.lineWidth = (6 - i * 2) * k; g.strokeStyle = i === 0 ? 'rgba(235,245,255,.9)' : 'rgba(170,205,245,.7)'; g.stroke(); } g.restore(); }
   function order(S) { var a = S.list[0], v = S.list[1]; if (S.view === 'side') return null; return v.o.gy < a.o.gy ? 'vfirst' : 'afirst'; }
+  F.AMB2.vicPt = function (S) { var v = S.list[1], J = jts(v.who, v.P); return scr(J.pel || J.hipL, v.o); };
   function fistsFx(g, q, K) { /* two clenched fists pressed together: Ryo's skin tone, ink outline, a knuckle line and a small highlight */
     var sk = (F.VARS.RYO && F.VARS.RYO.COL && F.VARS.RYO.COL.skin) || '#ebb894', m = [(q.a[0] + q.b[0]) / 2, (q.a[1] + q.b[1]) / 2], dx = q.b[0] - q.a[0], dy = q.b[1] - q.a[1], d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, sp = Math.max(2.9 * K, 1.8), fr = Math.max(3.5 * K, 2.1);
     g.save(); g.globalAlpha = Math.min(1, q.u * 1.4);
@@ -310,6 +310,7 @@
       g.beginPath(); g.moveTo(x - fr * 0.55, y - fr * 0.15); g.lineTo(x + fr * 0.55, y - fr * 0.15); g.lineWidth = Math.min(0.7 * K, 0.35); g.strokeStyle = 'rgba(120,70,50,.8)'; g.stroke();
       g.beginPath(); g.ellipse(x - fr * 0.3, y - fr * 0.42, fr * 0.32, fr * 0.2, 0, 0, 7); g.fillStyle = 'rgba(255,240,225,.85)'; g.fill(); });
     g.restore(); }
+  F.AMB2.burst = function (g, q, K) { burst(g, q, K); };
   F.AMB2.paint0 = function (g, S, K) { var a = S.list[0], v = S.list[1], ord = order(S), vicFirst = ord ? ord === 'vfirst' : true; if (S.streak) streakFx(g, S.streak, K); if (S.dust) dustFx(g, S.dust, K);
     function drawV() { F.use(v.who); F.figure(g, cl(v.P), { A: v.o.A, cx: v.o.cx, gy: v.o.gy, k: K, pitch: v.o.pitch || 0 }); }
     if (a.who === 'RYO' && a.top) { if (vicFirst) drawV(); F.use('RYO'); F.figure(g, cl(a.P), { A: a.o.A, cx: a.o.cx, gy: a.o.gy, k: K, pitch: a.o.pitch || 0 }); if (!vicFirst) drawV(); if (a.fists) fistsFx(g, a.fists, K); if (a.arc) arcFx(g, a.arc, K); if (a.flash) burst(g, a.flash, K); return; }

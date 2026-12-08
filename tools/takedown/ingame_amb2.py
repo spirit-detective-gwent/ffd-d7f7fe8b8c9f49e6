@@ -25,13 +25,19 @@ async def main():
         await ev(pg, "(function(){window.__all=[];var e0=ev;ev=function(s){try{if(/td3|amb2|opn|match:|battle|world:ko|sting/.test(s))window.__all.push([Math.round(performance.now()),s])}catch(e){};return e0.apply(this,arguments)};return 1})()")
         await ev(pg, "SAVE.intro=1;SAVE.ngp=1;W.tut=false;clearRoam();W.spawnT=1e12;1")
         await ev(pg, "intGo('dl_hall');1"); await pg.wait_for_timeout(2500); await ev(pg, HUSH)
-        zm = float(os.environ.get('ZOOM', 0)); await ev(pg, "window.__ZOOM=%s;window.__X=%s;window.__Y=%s;window.__PAN=%s;1" % (zm or 'null', os.environ.get('SX', 'null'), os.environ.get('SY', 'null'), os.environ.get('PANU', '0')))
+        zm = float(os.environ.get('ZOOM', 0)); await ev(pg, "window.__ZOOM=%s;window.__X=%s;window.__Y=%s;window.__PAN=%s;window.__GUDBG=%s;1" % (zm or 'null', os.environ.get('SX', 'null'), os.environ.get('SY', 'null'), os.environ.get('PANU', '0'), '1' if os.environ.get('GU') else '0'))
         print('SPAWN', await ev(pg, "(%s)('%s','%s','%s','%s',%d,%d)" % (SPAWN, who, eid, d, mode, mates, grant)))
         await pg.wait_for_timeout(400)
         if os.environ.get('SHOT_ONLY'): await pg.screenshot(path=os.environ['SHOT_ONLY']); await ctx.close(); await b.close(); srv.shutdown(); return
         await ev(pg, "(function(){var m=document.createElement('div');m.id='__mk';m.style.cssText='position:fixed;left:0;top:0;width:8px;height:8px;background:#f0f;z-index:99999;pointer-events:none';document.body.appendChild(m); var PU=window.__PAN||0, cf=window.__CF; if(PU&&cf){ var q=W.dgF.filter(function(q){return q.key==='td0'})[0], r=W.ryo, dx=q.s.x-r.x, dy=q.s.y-r.y, dl=Math.hypot(dx,dy)||1, x0=cf.x, y0=cf.y, t0=performance.now(); (function pan(){ var u=Math.min(1,(performance.now()-t0)/1500), e=u*u*(3-2*u); cf.x=x0+dx/dl*PU*e; cf.y=y0+dy/dl*PU*e; if(u<1) requestAnimationFrame(pan); })(); } return 1})()"); errs.append('MARK:strike'); TS = time.time() - TV
         print('DIAG', await ev(pg, "(function(){var q=W.dgF.filter(function(q){return q.key==='td0'})[0]; var r=W.ryo; q.fa=('%s'==='front'?Math.atan2(r.y-q.s.y,r.x-q.s.x):Math.atan2(q.s.y-r.y,q.s.x-r.x));" % side + " q.st='walk'; q.wait=999; q.sus=0; q.qm=0; var dg=JSON.stringify({g:gskLive(),h:opnHas('alley'),f:opnSnkFoe(q),tap:ambOkTap(q),ch:opnCheapFoe(q),fv:!!q.v2fix,n:opnSnkNoticed(q),c:opnSnkCtx(),side:ambSide(q)}); ambStrike(q,'tap','" + side + "'); return dg})()"))
         import time; T0 = time.time(); fr = []
+        if os.environ.get('PROBE'):
+            t1 = time.time(); last = None
+            while time.time() - t1 < float(os.environ['PROBE']):
+                r_ = await pg.evaluate("(()=>{var o=[];document.querySelectorAll('#world .wsp, #world .lie, #world canvas').forEach(function(e){var cs=getComputedStyle(e);o.push((e.className||'').toString().slice(0,40)+'|'+cs.visibility+'|'+(+cs.opacity).toFixed(2)+'|'+(cs.filter||'').slice(0,24))});return o.filter(function(x){return /wsp|lie|amb2f|td3/.test(x)}).join(' ## ')})()")
+                if r_ != last: print('PROBE', round(time.time() - t1, 2), r_); last = r_
+                await pg.wait_for_timeout(120)
         while time.time() - T0 < 5.0 and shots:
             bb = await pg.evaluate("(()=>{var c=document.querySelector('canvas.amb2f,canvas.td3');if(!c)return null;var r=c.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})()")
             if bb: fn = f'/tmp/td3s_{tag}_{len(fr):03d}.png'; await pg.screenshot(path=fn, clip={'x': max(0, bb[0]), 'y': max(0, bb[1]), 'width': min(390, bb[2]), 'height': min(844, bb[3])}); fr.append(fn)
@@ -44,6 +50,7 @@ async def main():
             sh.save(f'{out}/{tag}_frames.png'); [os.remove(f) for f in fr]
         await pg.screenshot(path=f'{out}/{tag}_end.png')
         log = await ev(pg, "JSON.stringify(window.__all)"); print('LOG', log)
+        if os.environ.get('GU'): print('GU', await ev(pg, "JSON.stringify(window.__gu||null)"))
         await ctx.close(); await b.close()
         v = glob.glob(vd + '/*.webm')
         if v:
