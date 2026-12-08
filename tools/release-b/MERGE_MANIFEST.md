@@ -1,6 +1,6 @@
 # release-b merge manifest (combined release, tentative v6.5.84; NOT pushed, NOT published)
 Base: origin/main 98031ec1 (v6.5.83). Worktree /workspace/release-b/wt, branch release-b.
-Merge order: arrival-fix, bike-merge, ryo-walk, nurse-fix, mat-spar (fixes, features, then the Ryo-art branches with ryo-walk first so its later walk sheets win).
+Merge order: arrival-fix, bike-merge, ryo-walk, nurse-fix, mat-spar, then aoi-front (fixes, features, then the Ryo-art branches with ryo-walk first so its later walk sheets win).
 Legend: M = merged into release-b, V = verified present in the final build (marker/file check).
 
 | # | Branch (worktree) | Head | What | M | V |
@@ -10,7 +10,7 @@ Legend: M = merged into release-b, V = verified present in the final build (mark
 | 3 | ryo-walk (/workspace/ryo-walk/wt) | a7e661d1 | Ryo's longer legs, new front/back walk + sway, side walk/run from old model, serious face (Ernest APPROVED t3937u/t3938u) | [x] | [x] |
 | 4 | nurse-fix (/workspace/nurse-fix/wt) | 4ed70a4c | Nurse bugs (Ota cot scale), old-art cleanup (kit/craft/csit), sparkn/carry fixes, standing poses ns2 rebake, img.decode gate | [x] | [x] |
 | 5 | mat-spar (/workspace/mat-spar/wt) | ac75c666 | Mat spar animations (gym-strip stance/jab/cross/hook/kick, kneel, bow) + gym/kn longer-leg rebake | [x] | [x] |
-| 6 | aoi-front (/workspace/aoi-front/wt) | (in progress) | New regular front/back ambushes (Ryo + Aoi). NOT merged yet: still being worked on | [ ] | [ ] |
+| 6 | aoi-front (/workspace/aoi-front/wt) | dcbfddce | New regular front/back ambushes v4 (Ryo + Aoi; snap/echo fight start, ambGrunt with 3 embedded CC0 grunts, Ryo front curl). Ernest approved all four (Dec 8 ~7:30 AM EST); merged 345f83ab | [x] | [x] |
 | 7 | post-merge: LONGJOBS union + full Ryo rebake with final bake.html; outfit-change walk-sheet decode gate; HANDOFF/START_HERE | release-b | | [x] | [x] |
 
 ## Every commit per branch (oldest first)
@@ -77,8 +77,34 @@ Legend: M = merged into release-b, V = verified present in the final build (mark
 - [x] M [x] V d8e397bd mat-spar: hook uses the cross cel (the strip's hook cel shows the back of the head)
 - [x] M [x] V ac75c666 mat-spar: HANDOFF follow-up (ryo-walk legs on gym/kn, hook cel, bow pivot)
 
-### aoi-front (NOT merged; to be added later)
-- [ ] pending
+### aoi-front (merged 345f83ab)
+- [x] M [x] V eba548bf aoi-front: new regular front/back ambushes for Ryo and Aoi (amb2.js, @@FFF_AMB2 block, ambAnim hook); Aoi front stance+spin+double hilt thrust, Aoi back hilt+push-kick, Ry
+- [x] M [x] V f0bf8392 aoi-front: ANIMATION_HOWTO section 8 (new regular ambushes)
+- [x] M [x] V 71c2bab1 aoi-front: fight ending keeps both sprites visible into the battle swirl (no vanishing enemy)
+- [x] M [x] V 9c0968d5 aoi-front WIP: v2 ambushes (Sekiro counter, push-kick back, deep-lunge Ryo front, up/down views, lariat stand-in held)
+- [x] M [x] V c0656762 aoi-front: Ryo back = double axe handle (side/up/down), IK iterations, notes
+- [x] M [x] V 3cce539f aoi-front v3 WIP: Ryo front hairpin + big airborne arc, Ryo shading lift, axe handle clasp hold (yaw, FK arms), bolder Aoi smear, zoomed fixed review camera
+- [x] M [x] V fc14753f aoi-front v3: axe chop upright, bolder two-tone spin smear, review recorder (marker sync, pan, fixed camera)
+- [x] M [x] V c6d30683 aoi-front v3 WIP: RYOB wider lateral offset in vertical views
+- [x] M [x] V dae208f3 aoi-front v3 WIP: back-KO falls drift off the striker's line in up/down views
+- [x] M [x] V 1fb1f850 aoi-front v3 WIP: axe handle hold - arms straight up, fists joined above the head
+- [x] M [x] V 747516dd aoi-front v3: PROGRESS notes
+- [x] M [x] V 0b68cef4 aoi-front v3 WIP: axe-handle hold locked overhead with shrug (fists clear the hair), KO end fades the last pose over ~6 frames
+- [x] M [x] V 3dd84a0a aoi-front v3 WIP: axe-handle hold arms forward of the head, joined fists painted bright on top
+- [x] M [x] V 663afa7f aoi-front v3 WIP: axe-handle hold - more profile, higher shrug, bigger bright fists for small scale
+- [x] M [x] V a5781ab3 aoi-front v3: PROGRESS note for Ryo back hold/end-fade
+- [x] M [x] V 7a7cee39 aoi-front v4 WIP: fight starts at impact (snap: hit-stop, burst, slow-mo ramp), floor-start + getting-up for back moves, Ryo front curl under the fist, no KO ghost
+- [x] M [x] V e67eccd8 WIP: ambush fight-start snap/echo, grunt slots by build (normal/heavy/female) with Web Audio echo
+- [x] M [x] V e958be78 WIP: grunt slots (female), Ryo back feet up/down, Aoi back lateral, body-mid snap anchor
+- [x] M [x] V 864e6338 WIP: re-wire amb2 block (grunts, vicMid, Aoi back lateral) + shoe front/back in embedded ra
+- [x] M [x] V ba198e81 WIP: Ryo front fight snap later (11.5) so the battle starts with him airborne in the curl; higher air keys
+- [x] M [x] V be1e4ea9 WIP: export gruntKind/gruntBufs for checks
+- [x] M [x] V 7ad75508 WIP: v4 progress notes
+- [x] M [x] V 689e1394 WIP: Ryo front: higher air, floor shadow, up/down curl angles off to the side
+- [x] M [x] V ce24156d WIP: Ryo front up/down: enemy drifts well clear of Ryo and draws on top while airborne
+- [x] M [x] V f4301979 WIP: v4b notes
+- [x] M [x] V 170910dd WIP: Ryo front: enemy knocked clear of Ryo, pale rim, thinner afterimages, tumble in up/down
+- [x] M [x] V dcbfddce WIP: v4c notes
 
 ## Verification method
 - M: `git merge-base --is-ancestor <commit> release-b` passes for all 52 listed commits (5 --no-ff merges: 763372b0 arrival-fix, 78d7f151 bike-merge, 6ec0f80c ryo-walk, 218c90ea nurse-fix, 32417164 mat-spar).
@@ -98,5 +124,5 @@ Legend: M = merged into release-b, V = verified present in the final build (mark
 - Cache keys: the RYOAOI block's TOK 'ra3' overrode ryo-walk's rw1 and mat-spar's ms1 at runtime (their rebakes never busted caches); now u()/u2()/kit TOK use RB='rb1' for every Ryo sheet.
 
 ## Not merged / open
-- aoi-front: in progress (ambushes), row 6 left unticked on purpose.
+- aoi-front: merged after Ernest's approval (345f83ab). Only PROGRESS.md conflicted (kept both sides). V: all 483 added index.html lines present; the merged index.html is byte-identical to a fresh `tools/takedown/wire_amb2.py` run (amb2.js / amb2_block.js fully wired); markers snapStart, ambGrunt, gruntKind/gruntBufs, 3 embedded grunt clips, RVK curl keys, airShadow, vicTop present. ra.js change (RA.FBSHOE) is off unless the ambush sets it, so baked sheets are unaffected.
 - cast-rest (46f9cca8, f6fb8d96: drummer, art_gen, s_pony, nurse, Tatsumi; touches ra.js + index.html) is NOT on main and NOT in the brief -> not merged; needs a decision.
