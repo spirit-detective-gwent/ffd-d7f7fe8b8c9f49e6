@@ -16,6 +16,7 @@ async def main():
         await pg.goto(f'http://127.0.0.1:{port}/ryoaoi/bake.html'); await pg.wait_for_function('window.READY')
         if arg('sway', '') == '0': await pg.evaluate('window.SWAY_OFF=1')
         if arg('sidewalk', '') == '0': await pg.evaluate('window.SIDE_OFF=1')
+        if arg('serious', '') == '0': await pg.evaluate('window.SERIOUS_OFF=1')
         if arg('foottrim', ''): await pg.evaluate('t=>{window.FOOT_TRIM=t}', float(arg('foottrim', '')))
         if arg('mark', ''): await pg.evaluate('window.MARK=1')
         L = await pg.evaluate('LIST()'); ofs = arg('of', 'all'); ofs = [''] + L['wardrobe'] if ofs == 'all' else [('' if o == 'uniform' else o) for o in ofs.split(',')]

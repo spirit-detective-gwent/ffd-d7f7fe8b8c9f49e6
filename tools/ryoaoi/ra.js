@@ -477,24 +477,27 @@
         /* the brow: thick, high at the temple, driven down onto the eye at the nose side, with a short knot at the inner end */
         g.beginPath(); g.moveTo(cx - e * w * 1.1, cy - 6.0 * k); g.quadraticCurveTo(cx + e * w * 0.2, cy - 5.0 * k, cx + e * w * 1.25, cy - 1.6 * k); g.lineWidth = 2.5 * k; g.strokeStyle = COL.brow; g.stroke();
         g.beginPath(); g.moveTo(cx + e * w * 0.95, cy - 3.2 * k); g.lineTo(cx + e * w * 1.5, cy - 4.4 * k); g.lineWidth = 1.2 * k; g.stroke(); g.lineCap = 'butt'; }
-      function eyeRA(g, cx, cy, e, sq, sx, k) { if (V.scowl && Math.abs(sx) > 0.55 && !RA_OE) return scowlEye(g, cx, cy, e, sq, k); var fem = !!V.fem, w = (fem ? 4.3 : 4.2) * k * sq * (V.eyeW || 1), h = (fem ? 2.95 : 2.0) * k * (V.eyeH || 1), inn = cx - e * w, out = cx + e * w, et = (V.eyeTilt || 0) * k; /* cast pass: eye shape per character */
+      function eyeRA(g, cx, cy, e, sq, sx, k) { if (V.scowl && Math.abs(sx) > 0.55 && !RA_OE) return scowlEye(g, cx, cy, e, sq, k); var SER = root.RA_SERIOUS && WHO === 'RYO' && !V.fem, fem = !!V.fem, w = (fem ? 4.3 : 4.2) * k * sq * (V.eyeW || 1), h = (fem ? 2.95 : 2.0) * k * (V.eyeH || 1) * (SER ? 0.8 : 1), inn = cx - e * w, out = cx + e * w, et = (V.eyeTilt || 0) * k; /* cast pass: eye shape per character */
     function shape() { g.beginPath(); if (fem) { g.moveTo(inn, cy + 0.4 * k); g.bezierCurveTo(cx - e * w * 0.45, cy - h * 1.3, cx + e * w * 0.55, cy - h * 1.3 - et, out + e * 0.3 * k, cy - h * 0.3 - et); g.quadraticCurveTo(cx + e * w * 0.25, cy + h * 1.1, inn, cy + 0.4 * k); }
       else { g.moveTo(inn, cy + 0.5 * k); g.bezierCurveTo(cx - e * w * 0.35, cy - h * 0.85, cx + e * w * 0.5, cy - h * 1.3, out, cy - h * 0.45); g.quadraticCurveTo(cx + e * w * 0.15, cy + h * 1.05, inn, cy + 0.5 * k); } }
     function upper() { g.beginPath(); if (fem) { g.moveTo(inn, cy + 0.4 * k); g.bezierCurveTo(cx - e * w * 0.45, cy - h * 1.3, cx + e * w * 0.55, cy - h * 1.3 - et, out + e * 0.3 * k, cy - h * 0.3 - et); }
       else { g.moveTo(inn, cy + 0.5 * k); g.bezierCurveTo(cx - e * w * 0.35, cy - h * 0.85, cx + e * w * 0.5, cy - h * 1.3, out, cy - h * 0.45); } }
+    if (SER) { g.save(); g.translate(cx, cy); g.rotate(-e * 0.17); g.translate(-cx, -cy); } /* v3d serious: eye slanted, inner corner low */
     shape(); g.fillStyle = '#f7f5f2'; g.fill();
     g.save(); shape(); g.clip(); var ix = cx + sx * w * 0.35, iy = cy + (fem ? 0.25 : 0.35) * k, irx = (fem ? 2.2 : 1.9) * k * Math.max(0.7, sq), iry = (fem ? 2.8 : 2.0) * k;
     g.beginPath(); g.ellipse(ix, iy, irx, iry, 0, 0, 7); g.fillStyle = COL.iris || (fem ? '#3b3350' : '#3a2416'); g.fill();
     g.beginPath(); g.ellipse(ix, iy + iry * 0.45, irx * 0.85, iry * 0.5, 0, 0, 7); g.fillStyle = COL.irisL || (fem ? '#6c60a2' : '#6e4a2c'); g.fill();
     g.beginPath(); g.ellipse(ix, iy, irx * 0.45, iry * 0.5, 0, 0, 7); g.fillStyle = '#120f18'; g.fill();
-    g.beginPath(); g.rect(cx - w * 2, cy - h * 2, w * 4, h * 0.95); g.fillStyle = 'rgba(70,40,50,.2)'; g.fill(); /* lid shadow */
+    g.beginPath(); g.rect(cx - w * 2, cy - h * 2, w * 4, h * (SER ? 1.5 : 0.95)); g.fillStyle = SER ? 'rgba(40,24,34,.5)' : 'rgba(70,40,50,.2)'; g.fill(); /* lid shadow */
     g.beginPath(); g.arc(ix - irx * 0.35, iy - iry * 0.4, (fem ? 0.8 : 0.6) * k, 0, 7); g.fillStyle = '#fff'; g.fill();
     g.beginPath(); g.arc(ix + irx * 0.35, iy + iry * 0.35, 0.35 * k, 0, 7); g.fill(); g.restore();
     upper(); g.lineWidth = (fem ? 1.9 : 1.8) * k; g.strokeStyle = INK; g.stroke();
     if (fem) { g.beginPath(); g.moveTo(out - e * 0.6 * k, cy - h * 0.55); g.lineTo(out + e * 1.7 * k, cy - h * 1.05); g.lineWidth = 1.1 * k; g.stroke();
       g.beginPath(); g.moveTo(out - e * 1.4 * k, cy - h * 0.95); g.lineTo(out + e * 0.4 * k, cy - h * 1.55); g.lineWidth = 0.7 * k; g.stroke(); }
     g.beginPath(); g.moveTo(out - e * 0.2 * k, cy + (fem ? 0.2 : 0.3) * k); g.quadraticCurveTo(cx + e * w * 0.2, cy + h * (fem ? 1.08 : 1.0), cx - e * w * 0.3, cy + h * 0.85); g.lineWidth = 0.6 * k; g.strokeStyle = 'rgba(60,30,40,.75)'; g.stroke();
+    if (SER) g.restore();
     /* brows */
+    if (SER) return; /* serious: the brow is drawn over the fringe by serBrows */
     g.beginPath(); if (fem) { g.moveTo(cx - e * w * 0.85, cy - 4.0 * k); g.quadraticCurveTo(cx + e * w * 0.15, cy - 5.3 * k, cx + e * w * 1.15, cy - 4.5 * k); g.lineWidth = 1.05 * k; }
     else { var up = e > 0 ? 0.7 * k : 0; g.moveTo(cx - e * w * 0.95, cy - 2.6 * k); g.quadraticCurveTo(cx + e * w * 0.2, cy - 4.4 * k - up, cx + e * w * 1.2, cy - 4.2 * k - up); g.lineWidth = 2.1 * k; }
     g.strokeStyle = COL.brow; g.stroke(); }
@@ -528,10 +531,16 @@
     if (mo === 'pain' || mo === 'shout') { g.beginPath(); g.ellipse(mx, my + 0.4 * k, 2.4 * k * ms, 1.8 * k, 0, 0, 7); g.fillStyle = COL.mouth; g.fill(); g.lineWidth = 1; g.strokeStyle = INK; g.stroke(); }
     else if (fem) { var mw = V.mouthW || 1, mc = V.mouthC != null ? V.mouthC : 0.7; g.beginPath(); g.moveTo(mx - 1.7 * k * ms * mw, my); g.quadraticCurveTo(mx, my + mc * k, mx + 1.7 * k * ms * mw, my); g.lineWidth = 1.1 * k; g.strokeStyle = COL.mouth; g.stroke();
       g.beginPath(); g.moveTo(mx - 0.8 * k * ms, my + 1.5 * k); g.quadraticCurveTo(mx, my + 1.9 * k, mx + 0.8 * k * ms, my + 1.5 * k); g.lineWidth = 0.7 * k; g.strokeStyle = 'rgba(170,80,80,.4)'; g.stroke(); }
-    else if (V.scowl && Math.abs(sx) > 0.55) { var es = Math.sign(sx); g.beginPath(); g.moveTo(mx - es * 2.2 * k, my - 0.1 * k); g.quadraticCurveTo(mx, my - 0.3 * k, mx + es * 1.7 * k, my + 0.7 * k); g.lineWidth = 1.5 * k; g.strokeStyle = COL.mouth; g.lineCap = 'round'; g.stroke(); g.lineCap = 'butt'; } /* set mouth, the front corner pulled down */
+    else if (V.scowl && Math.abs(sx) > 0.55) { var es = Math.sign(sx), SM = root.RA_SERIOUS && WHO === 'RYO'; g.beginPath(); g.moveTo(mx - es * 2.2 * k, my - 0.1 * k); g.quadraticCurveTo(mx, my - 0.3 * k - (SM ? 0.5 * k : 0), mx + es * 1.7 * k, my + (SM ? 1.2 : 0.7) * k); g.lineWidth = (SM ? 1.8 : 1.5) * k; g.strokeStyle = SM ? '#6a3030' : COL.mouth; g.lineCap = 'round'; g.stroke(); g.lineCap = 'butt'; } /* set mouth, the front corner pulled down */
+        else if (root.RA_SERIOUS && WHO === 'RYO') { g.beginPath(); g.moveTo(mx - 2.7 * k * ms, my + 0.35 * k); g.quadraticCurveTo(mx, my - 0.5 * k, mx + 2.7 * k * ms, my + 0.45 * k); g.lineWidth = 1.5 * k; g.strokeStyle = COL.mouth; g.lineCap = 'round'; g.stroke(); g.lineCap = 'butt'; } /* v3d serious: flat, the corners a hair down */
         else { g.beginPath(); g.moveTo(mx - 2.6 * k * ms, my + 0.4 * k); g.quadraticCurveTo(mx, my + 1.0 * k, mx + 2.4 * k * ms, my - 0.5 * k); g.lineWidth = 1.3 * k; g.strokeStyle = COL.mouth; g.stroke();
       g.beginPath(); g.moveTo(mx + 2.4 * k * ms, my - 0.5 * k); g.lineTo(mx + 3.0 * k * ms, my - 1.2 * k); g.lineWidth = 1.0 * k; g.stroke(); }
   }
+  /* v3d (Erik t3932u): Ryo's serious, defiant brows (the previous model's, 8a761a3a): thick, dark, angled down and in, drawn over the fringe. Front / three-quarter faces; profile keeps scowlEye's brow. window.RA_SERIOUS (bake.html SERIOUS_DEFAULT, off: bake.py serious=0 / apply.sh SERIOUS=0) */
+  function serBrows(g, R, fz, sx, k, P) { if (!root.RA_SERIOUS || WHO !== 'RYO' || V.fem || fz <= 0.2 || Math.abs(sx) > 0.55) return; var Q = root.RA_SERIOUS, fx = sx * R * 0.5, sq = Math.max(0.55, Math.abs(fz)), ex = R * 0.31 * Math.abs(fz) * (V.eyeSp || 1), cy = -0.2 * k + (V.eyeY || 0) * k, w = 4.2 * k * sq * (V.eyeW || 1);
+    [-1, 1].forEach(function (e) { if (!(fz > 0.35 || e === Math.sign(sx))) return; var cx = fx + e * ex, ix = cx - e * w * 0.85, iy = cy - 1.5 * k * (Q.low || 1), ox = cx + e * w * 1.45, oy = cy - 5.1 * k * (Q.low || 1);
+      g.beginPath(); g.moveTo(ix, iy); g.quadraticCurveTo(cx + e * w * 0.3, cy - 3.9 * k, ox, oy); g.lineWidth = (Q.w || 2.7) * k; g.strokeStyle = '#0f0b14'; g.lineCap = 'round'; g.stroke();
+      g.beginPath(); g.moveTo(ix, iy - 0.2 * k); g.quadraticCurveTo(cx + e * w * 0.3, cy - 4.2 * k, ox - e * 0.6 * k, oy - 0.1 * k); g.lineWidth = 0.7 * k; g.strokeStyle = 'rgba(190,175,215,.35)'; g.stroke(); g.lineCap = 'butt'; }); }
   function earRA(g, R, fz, sx, k, T) { if (V.fem || Math.abs(sx) <= 0.75 || fz <= -0.6) return; /* Erik t1712u: at three-quarter turns the ear ring landed on the cheek under the eye; it only shows near profile now */ var ex = -Math.sign(sx) * R * 0.14; g.beginPath(); g.ellipse(ex, R * 0.12, 2.4 * k, 3.6 * k, 0, 0, 7); fillInk(g, T.b, 1.4);
     g.beginPath(); g.arc(ex, R * 0.12, 1.3 * k, -1.2, 1.6); g.lineWidth = 0.8; g.strokeStyle = 'rgba(120,60,40,.8)'; g.stroke(); }
   function head(g, hd, nk, A, k, tilt, P) {
@@ -594,7 +603,7 @@
     } else if (V.hair === 'pomp') { g.beginPath(); g.ellipse(0, -1 * k, R * 0.9, R * 0.95, 0, 0, 7); fillInk(g, H.b, 1.8); }
     }
     var fwd = sx, back = -fwd;
-    if (V.hair === 'shag') { RA_FU = (P && P.fringeUp) || 0; if (root.RA_RYOHAIR && Math.abs(sx) < 0.3) ryoHair(g, R, HW, fz, sx, k); else shag(g, R, HW, fz, sx, fwd, k); if (V.nf) earRA(g, R, fz, sx, k, T); }
+    if (V.hair === 'shag') { RA_FU = (P && P.fringeUp) || 0; if (root.RA_RYOHAIR && Math.abs(sx) < 0.3) ryoHair(g, R, HW, fz, sx, k); else shag(g, R, HW, fz, sx, fwd, k); if (V.nf) earRA(g, R, fz, sx, k, T); if (root.RA_SERIOUS) serBrows(g, R, fz, sx, k, P); }
     else if (V.hair === 'pony' || V.hair === 'girl') { pony(g, R, HW, fz, sx, fwd, k, P); if (V.hair === 'girl' && V.gh && V.gh.clip && fz > -0.25) { g.beginPath(); g.rect(HW * 0.45 - sx * R * 0.2, -R * 0.72, R * 0.34, R * 0.16); fillInk(g, V.gh.clip, 1.2); } }
     else if (V.hair === 'crew') { /* Gouki (cast pass): short, spiky black crew cut, a straight hairline across the brow, short sides */
       var cp = [], N = 9, sd2 = Math.abs(sx) > 0.3, bk = fz <= -0.25;

@@ -7,7 +7,7 @@ set -e
 T=$(cd "${1:-$(dirname "$0")/../..}" && pwd); H=$(cd "$(dirname "$0")" && pwd); TMP=$(mktemp -d)
 mkdir -p "$TMP/old" "$TMP/bake"
 for f in ryo_walk ryo_jog ryo_rdy gov_{phones,lampglass,ofuda,spork}_ryo_{walk,jog,rdy}; do git -C "$T" show "${BASE:-origin/main}:world/$f.webp" > "$TMP/old/$f.webp" 2>/dev/null || rm -f "$TMP/old/$f.webp"; done
-(cd "$T/tools" && /workspace/pwenv/bin/python3 ryoaoi/bake.py "$TMP/bake" who=ryo of=all jobs=walk,walk_cap,jog,jog_cap,carry,hcarry,rdy,rdy_cap foottrim=${FOOT_TRIM:-0.2} sway=${SWAY:-1} | tail -1)
+(cd "$T/tools" && /workspace/pwenv/bin/python3 ryoaoi/bake.py "$TMP/bake" who=ryo of=all jobs=walk,walk_cap,jog,jog_cap,carry,hcarry,rdy,rdy_cap foottrim=${FOOT_TRIM:-0.2} sway=${SWAY:-1} sidewalk=${SIDEWALK:-1} serious=${SERIOUS:-1} | tail -1)
 cp "$TMP"/bake/*.webp "$T/world/"
 git -C "$T" show "${BASE:-origin/main}:index.html" | python3 -c "import sys,re; s=sys.stdin.read(); m=re.search(r'var LAMP_EAR = \{.*?\};', s); open('$TMP/lamp.txt','w').write(m.group(0))"
 python3 - "$T" "$TMP/lamp.txt" <<'PY'

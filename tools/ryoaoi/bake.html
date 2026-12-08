@@ -60,6 +60,7 @@ var CAPS={snk_cap:'snk',opn_cap:'opn',walk_cap:'walk',jog_cap:'jog',rdy_cap:'rdy
 var STANCE_DEFAULT={hipK:0.85,s:0.02}; /* Ryo's front / back rows: hip spacing x hipK, leg splay s (was hipX 10, s 0.1-0.14): feet as close as the previous model's (8a761a3a) */
 var SWAY_DEFAULT={amp:1}; /* v3c (Erik t3930u): Ryo's front / back walk sways his upper body over planted feet like the previous model (8a761a3a); amp scales it; off: bake.py sway=0 / apply.sh SWAY=0 (window.SWAY_OFF) */
 var SIDE_DEFAULT={stride:1}; /* v3d (Erik t3932u): Ryo's side walk / run copy the previous model's (8a761a3a) motion; off: bake.py sidewalk=0 / apply.sh SIDEWALK=0 (window.SIDE_OFF); SIDE.stride scales the swing */
+var SERIOUS_DEFAULT={w:2.7,low:1}; /* v3d (Erik t3932u): Ryo's serious, defiant face (brows angled down and in, flat mouth); off: bake.py serious=0 / apply.sh SERIOUS=0 (window.SERIOUS_OFF) */
 var FOOT_TRIM_DEFAULT=0.2; /* <- the one tunable: side-view feet 20% smaller (0.125 = 1/8, 0.25 = 1/4, 0 = original) */
 var LEGX={RYO:{thigh:6,shin:4}}, FPITCH=0.14, FGYO=1, LONGJOBS={walk:1,jog:1,carry:1,hcarry:1,rdy:1};
 window.bake=function(who,of,job){window.CURJOB=job;WHO=who;calib(who);var id=of?who+'_'+of:who,base=CAPS[job]||job,VS=F.VARS[id].S,X=!window.RA_OLDLEGS&&LEGX[who]&&LONGJOBS[base]?LEGX[who]:null;
@@ -68,6 +69,7 @@ window.bake=function(who,of,job){window.CURJOB=job;WHO=who;calib(who);var id=of?
   window.RA_STANCE=who==='RYO'&&LONGJOBS[base]&&!window.RA_OLDSTANCE?(window.STANCE||STANCE_DEFAULT):null;
   window.RA_SWAY=who==='RYO'&&LONGJOBS[base]&&!window.SWAY_OFF?Object.assign({},SWAY_DEFAULT,window.SWAY||{},{kx:1/K}):null;
   window.RA_SIDE=who==='RYO'&&LONGJOBS[base]&&!window.SIDE_OFF?Object.assign({},SIDE_DEFAULT,window.SIDE||{},{kx:1/K}):null;
+  window.RA_SERIOUS=who==='RYO'&&LONGJOBS[base]&&!window.SERIOUS_OFF?Object.assign({},SERIOUS_DEFAULT,window.SERIOUS||{}):null;
   window.RA_RYOHAIR=who==='RYO'&&LONGJOBS[base]&&!window.RA_OLDHAIR?1:0; /* Erik (Dec 7): front / back hair shaped like the previous model's */
   window.RA_PLAIN_BACK=who==='RYO'&&LONGJOBS[base]&&!window.RA_OLDLEGS?1:0; /* Erik (Dec 7): no stray stripes on the back / sides of Ryo's jacket */
   try{F.use(id);var cap=CAPS[job],V=F.VARS[id],old=V.cap;
