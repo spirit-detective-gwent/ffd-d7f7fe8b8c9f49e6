@@ -408,7 +408,8 @@
     var C = V.loafer ? { up: '#1f1d23', upH: '#4a4858', upS: '#121016', sole: '#17151b', welt: '#33313b', lace: '#2a2832' } : (fem || V.shoeDark) ? { up: '#1f1d23', upH: '#3c3a46', upS: '#121016', sole: '#3b2f2a', welt: '#6b5a4c', lace: '#8a8898' }
                 : { up: '#eeedf2', upH: '#ffffff', upS: '#b9bac6', sole: '#9a9aa6', welt: '#d9d9e2', lace: '#5a5a66' };
     var SC = fem ? 1.05 : 1.32; g.save(); g.translate(ht[0], ht[1] - (fem ? 0 : 1.2 * k)); g.scale(SC, SC); g.lineJoin = 'round'; g.lineCap = 'round'; L = L / SC;
-    if (L * SC > FL * 0.34) {
+    var FBS = root.RA && root.RA.FBSHOE, fbv = !!(FBS && curPitch); /* up / down views of a figure facing along the view axis (Ryo's axe handle): the foot is a front / back block at the ankle, not a long diagonal profile shoe */
+    if (L * SC > FL * 0.34 && !fbv) {
       var ux = dx / L, uy = dy / L, nx = -uy, ny = ux; if (ny < 0) { nx = -nx; ny = -ny; }
       g.transform(ux, uy, nx, ny, 0, 0);
       var hx = -4.0 * k, tx = L + (fem ? 2.6 : 3.4) * k, st = 2.4 * k, sb = (fem ? 4.8 : 4.6) * k, hh = fem ? 0.8 * k : 0;
@@ -430,7 +431,7 @@
       g.beginPath(); g.moveTo(hx + 0.2 * k, st + 0.5 * k); g.lineTo(tx + 0.4 * k, st + 0.5 * k); g.lineWidth = 0.9 * k; g.strokeStyle = C.welt; g.stroke(); /* sole line */
       if (fem) { g.beginPath(); g.moveTo(hx + 0.5 * k, sb + hh - 0.2 * k); g.lineTo(hx + 0.5 * k, st + 0.8 * k); g.moveTo(hx + 3.6 * k, sb - 0.1 * k); g.lineTo(hx + 3.6 * k, st + 0.8 * k); g.lineWidth = 0.8; g.strokeStyle = 'rgba(0,0,0,.55)'; g.stroke(); } /* heel block */
     } else {
-      var w = (fem ? 4.6 : 5.6) * k, toeFront = fz > -0.1;
+      var w = (fem ? 4.6 : 5.6) * k, toeFront = fbv ? FBS === 'front' : fz > -0.1;
       function body() { g.beginPath(); g.moveTo(-w * 0.72, -5.2 * k); g.lineTo(-w, 1.2 * k); g.quadraticCurveTo(-w * 1.02, 3.6 * k, 0, 3.8 * k); g.quadraticCurveTo(w * 1.02, 3.6 * k, w, 1.2 * k); g.lineTo(w * 0.72, -5.2 * k); g.quadraticCurveTo(0, -4.0 * k, -w * 0.72, -5.2 * k); g.closePath(); }
       body(); g.fillStyle = C.up; g.fill(); g.lineWidth = 1.9; g.strokeStyle = INK; g.stroke();
       g.save(); body(); g.clip(); g.beginPath(); g.rect(w * 0.25, -5 * k, w, 10 * k); g.fillStyle = C.upS; g.fill();
@@ -978,7 +979,7 @@
     P.grip.forEach(function (sd) { var el = pr(J['el' + sd]), wr = pr(J['wr' + sd]), hd = pr(J['hand' + sd]), ang = Math.atan2(hd[1] - wr[1], hd[0] - wr[0]);
       capsule(g, el, wr, AR[1] * k, AR[1] * 0.95 * k); fillInk(g, COL.coat, 1.8); capsule(g, [wr[0] + (el[0] - wr[0]) * 0.2, wr[1] + (el[1] - wr[1]) * 0.2], wr, AR[1] * 0.95 * k, AR[1] * 0.92 * k); fillInk(g, COL.cuff, 1.6);
       fistRA(g, hd, ang, k, T, sd === 'L' ? -1 : 1, o.A); }); }
-  function figure(g, P, o) { grounded(P); if (P.air) P.py += P.air; var J = paint(g, P, o); props(g, J, o, P); katana(g, J, o, P); gripRA(g, J, o, P); return J; }
+  var curPitch = 0; function figure(g, P, o) { curPitch = o.pitch || 0; grounded(P); if (P.air) P.py += P.air; var J = paint(g, P, o); props(g, J, o, P); katana(g, J, o, P); gripRA(g, J, o, P); return J; }
   function RAEMB(g, E, x, y, k, sq, ht) { /* back emblems, all painted: E = {t: text, v: vertical, c: colour, o: outline, disc: disc colour, fox: colour, sz: em size} */
     g.save(); g.translate(x, y); g.scale(sq, 1); var c = E.c || '#e8a83a', sz = (E.sz || 9) * k;
     if (E.disc) { var r = (E.r || 10) * k; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fillStyle = E.disc; g.fill(); g.lineWidth = 1.4 * k; g.strokeStyle = 'rgba(20,18,28,.85)'; g.stroke(); }
