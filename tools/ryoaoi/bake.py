@@ -14,6 +14,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await b.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
         await pg.goto(f'http://127.0.0.1:{port}/ryoaoi/bake.html'); await pg.wait_for_function('window.READY')
+        if arg('foottrim', ''): await pg.evaluate('t=>{window.FOOT_TRIM=t}', float(arg('foottrim', '')))
         if arg('mark', ''): await pg.evaluate('window.MARK=1')
         L = await pg.evaluate('LIST()'); ofs = arg('of', 'all'); ofs = [''] + L['wardrobe'] if ofs == 'all' else [('' if o == 'uniform' else o) for o in ofs.split(',')]
         jobs = arg('jobs', ','.join(L['jobs'])).split(',')

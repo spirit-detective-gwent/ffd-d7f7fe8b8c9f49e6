@@ -412,6 +412,7 @@
       var ux = dx / L, uy = dy / L, nx = -uy, ny = ux; if (ny < 0) { nx = -nx; ny = -ny; }
       g.transform(ux, uy, nx, ny, 0, 0);
       var hx = -4.0 * k, tx = L + (fem ? 2.6 : 3.4) * k, st = 2.4 * k, sb = (fem ? 4.8 : 4.6) * k, hh = fem ? 0.8 * k : 0;
+      var FT = root.RA_FOOTTRIM || 0; if (FT) { /* Ryo's side-view shoes trimmed by FT (Erik, Dec 7 2026: 'feet too big'): length about the heel, a touch of height about the sole line, so the shoe stays planted */ g.translate(hx, sb); g.scale(1 - FT, 1 - 0.3 * FT); g.translate(-hx, -sb); }
       function upper() { g.beginPath(); g.moveTo(hx + 0.5 * k, st); g.quadraticCurveTo(hx - 0.8 * k, -0.6 * k, hx + 0.9 * k, -4.2 * k); g.lineTo(1.6 * k, -4.8 * k);
         g.quadraticCurveTo(L * 0.45, -4.3 * k, L * 0.78, -1.9 * k); g.quadraticCurveTo(tx + 0.8 * k, -1.5 * k, tx, st); g.closePath(); }
       function sole() { g.beginPath(); g.moveTo(hx - 0.3 * k, st - 0.3 * k); g.lineTo(tx + 0.3 * k, st - 0.3 * k); g.quadraticCurveTo(tx + 1.5 * k, st, tx + 0.6 * k, sb - 0.6 * k);
