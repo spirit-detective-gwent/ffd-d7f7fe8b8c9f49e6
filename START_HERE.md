@@ -13,6 +13,9 @@
 
 **Stale note:** `AUDIT.md` line 7 ("Not yet done: drum ..., stu_tanaka/mori/kimura, daichi, iori, owv_boy, rc_/rs_ background boys") is out of date. Commit **81f00f0** already redrew daichi, iori, owv_boy, owv_girl, hc_haru, hc_kaito, hc_rin, the rc_* and rs_* background boys, and stu_mori/tanaka/kimura. Only **drum** on that line is still open (plus art_gen, s_pony, nurse, Genji/Tatsumi).
 
+## Open item: gray block in group Alley Cat clips (Erik: skip for now)
+In the 1x clips of the GROUP takedown (e.g. `/workspace/ch1-redraw/wt/shots/td3c/aoi_bully1_fight_left.mp4`) a few frames show a flat gray (126,127,130) block over the lower ~60% of the screen (with a zoomed strip on top), and a few dark slate (49,54,64) frames before the battle appears. Findings so far: page screenshots of the same run (4 runs, 150+ shots) never show it, the DOM stack is the normal one (the dark slate frames are the standard `canvas#wswirl` battle swirl), so it is **probably a recording artifact of the Playwright video capture, but unproven**. No game code was changed for it. **Only look into it if Erik reports a gray/flat flash in the real game.** Notes: `/workspace/ch1-redraw/test/grayflash_notes.md` (copy in the repo: `tools/takedown/grayflash_notes.md`); probe tool: `/workspace/ch1-redraw/wt/tools/takedown/domprobe.py` (screenshots + element stacks after the back tap).
+
 ## Every notes file and tool (absolute paths)
 | What | Path |
 |---|---|
