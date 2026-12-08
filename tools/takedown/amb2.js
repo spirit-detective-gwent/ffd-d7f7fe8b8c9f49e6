@@ -163,10 +163,10 @@
       if (!FX) { var P9 = track(RK, 9); P9.arm.R = { a: 1.72, b: 0.03, s: 0.06 }; var R9 = place(view, o.vx, o.gy, K, AA, rootAt(ryoX(), 9) - RLAND, 0), H = scr(jts('RYO', P9).handR, R9),
           vo0 = place(view, o.vx, o.gy, K, AV, 0, 0), B0 = onBody(jts(vic, track(RVK, 9)), vo0, 0.2, 8), ex = H[0] - B0[0], ey = B0[1] - H[1];
         FX = FIST[key] = { H: H, ax: view === 'side' ? ex / K : view === 'down' ? -ey / (K * PF) : ey / (K * PF), lat: view === 'side' ? 0 : (view === 'down' ? ex / K : -ex / K), air: view === 'side' ? ey / K : 0 }; }
-      var vP = track(ko ? RVKO : RVFT, f), vo = place(view, o.vx, o.gy, K, AV, FX.ax - (vP.rx || 0), FX.lat + (view === 'side' ? 0 : (view === 'down' ? 1 : -1) * 34 * ez((f - 9.5) / 4))); /* up / down: the curl angles off to one side as he leaves the ground, so he is not hidden behind Ryo */ vP.air = (vP.air || 0) + FX.air * (1 - ez((f - 9) / 4));
+      var vP = track(ko ? RVKO : RVFT, f), vo = place(view, o.vx, o.gy, K, AV, FX.ax - (vP.rx || 0), FX.lat + (view === 'side' ? 0 : (view === 'down' ? 1 : -1) * 84 * ez((f - 9.5) / 4))); /* up / down: the curl angles off to one side as he leaves the ground, so he is not hidden behind Ryo */ vP.air = (vP.air || 0) + FX.air * (1 - ez((f - 9) / 4));
       var w = f < 6 ? 0 : f < 9 ? eo((f - 6) / 3) : f < 31 ? 1 : 1 - ez((f - 31) / 5);
       if (w > 0) { var h0 = scr(jts('RYO', rP).handR, ro), T = FX.H; reach('RYO', rP, 'R', lerp(h0, T, w), ro); if (f >= 9 && f < 13) flash = { x: T[0], y: T[1], u: (f - 9) / 4, big: true }; }
-      return { f: f, view: view, list: [{ who: 'RYO', P: rP, o: ro, flash: flash }, { who: vic, P: vP, o: vo }] }; } };
+      return { f: f, view: view, vicTop: view !== 'side' && f >= 10.5, list: [{ who: 'RYO', P: rP, o: ro, flash: flash }, { who: vic, P: vP, o: vo }] }; } };
 
   /* ================= AOI BACK: hilt + push-kick (Onimusha) ================= */
   var BK = [
@@ -301,7 +301,7 @@
   /* the downswing smear: one white arc from behind his head, over the top, down onto the enemy's back (no energy, a smear) */
   function arcFx(g, c, k) { var u = c.u, a = Math.sin(Math.min(1, u) * PI) * 0.9; if (a <= 0.03) return; g.save(); g.globalAlpha = a; g.lineCap = 'round';
     for (var i = 0; i < 3; i++) { g.beginPath(); g.moveTo(c.a[0], c.a[1] + i * 3 * k); g.quadraticCurveTo(c.b[0] + i * 2 * k, c.b[1] - (4 - i) * k, c.c[0], c.c[1] - i * 2 * k); g.lineWidth = (6 - i * 2) * k; g.strokeStyle = i === 0 ? 'rgba(235,245,255,.9)' : 'rgba(170,205,245,.7)'; g.stroke(); } g.restore(); }
-  function order(S) { var a = S.list[0], v = S.list[1]; if (S.view === 'side') return null; return v.o.gy < a.o.gy ? 'vfirst' : 'afirst'; }
+  function order(S) { var a = S.list[0], v = S.list[1]; if (S.view === 'side') return null; if (S.vicTop) return 'vfirst'; return v.o.gy < a.o.gy ? 'vfirst' : 'afirst'; }
   function airShadow(g, S, K) { /* Ryo front: a soft floor shadow under the airborne enemy, so the gap under his feet reads (it shrinks and fades as he rises) */
     var a = S.list[0], v = S.list[1]; if (a.who !== 'RYO' || a.top || !v.P || (v.P.air || 0) < 3) return; var ar = v.P.air, al = 0.34 * (1 - Math.min(1, ar / 110)), rx = (20 - ar * 0.06) * K, ry = (S.view === 'side' ? 4.5 : 8) * K;
     g.save(); g.globalAlpha = al; g.fillStyle = '#2a2a3c'; g.beginPath(); g.ellipse(v.o.cx, v.o.gy, rx, ry, 0, 0, 7); g.fill(); g.restore(); }
