@@ -17405,8 +17405,18 @@ function patOn(s) { s = s || actLead(); var sh = s && s.el && actWho(s) + '_pat'
   s.act = { pat: 1, row: 0, fr: 0, n: 10, sh: sh, x: s.x, y: s.y, t: null, bi: s.el.style.backgroundImage, bs: s.el.style.backgroundSize, dir: s.dir }; s.dir = 2; s.el.classList.add('acting'); ev('world:pat:on'); actPaint(s); return s; }
 function patFrame(i) { var s = actLead(); if (s && s.act && s.act.pat && i != null) { s.act.fr = i; actPaint(s); } }
 function patOff() { var s = actLead(); if (s && s.act && s.act.pat) actStop(s, true); }
+/* nurse-fix: a clip sheet (cact / pat / gpick / gplant / ppick / cin ...) goes on the walker only once it is decoded; until then he keeps the frame he
+ * already shows, so the first play of a sheet never paints a blank frame. One decode() per sheet switch (cheap when already decoded), no loop. */
+var ACT_IM = {};
+function actSheetOn(s, sh, a, redo) { var u = IMG[sh], el = s.el; if (el.getAttribute('data-act') === sh) return true; if (!u) return false;
+  var wt = el._actW; if (wt && wt.u === u) { wt.a = a; wt.redo = redo; return false; }
+  var im = ACT_IM[u]; if (!im) { im = ACT_IM[u] = new Image(); im.decoding = 'async'; im.src = u; }
+  wt = el._actW = { u: u, sh: sh, a: a, redo: redo };
+  var gone = 0, fin = function () { if (gone) return; gone = 1; if (el._actW !== wt) return; el._actW = null;
+    if (s.act === wt.a && IMG[wt.sh] === u) { el.style.backgroundImage = 'url(' + u + ')'; el.dataset.act = wt.sh; if (wt.redo) wt.redo(); } };
+  if (im.decode) im.decode().then(fin, fin); else { im.onload = im.onerror = fin; if (im.complete) fin(); } setTimeout(fin, 1200); return false; }
 function actPaint(s) { var a = s.act, w = parseFloat(s.el.style.width) || SPW, h = parseFloat(s.el.style.height) || SPH, sh = actWho(s) + '_act';
-  if (a.sh) { if (s.el.getAttribute('data-act') !== a.sh) { s.el.style.backgroundImage = 'url(' + IMG[a.sh] + ')'; s.el.dataset.act = a.sh; } frameBg(s.el, a.sh, a.fr, a.row, w, h); s.el.dataset.afr = a.row + ':' + a.fr; return; }
+  if (a.sh) { if (!actSheetOn(s, a.sh, a, function () { if (s.act === a) actPaint(s); })) return; frameBg(s.el, a.sh, a.fr, a.row, w, h); s.el.dataset.afr = a.row + ':' + a.fr; return; }
   if (s.el.getAttribute('data-act') !== sh) { s.el.style.backgroundImage = 'url(' + IMG[sh] + ')'; s.el.style.backgroundSize = (w * 4) + 'px ' + (h * 3) + 'px'; s.el.dataset.act = sh; }
   s.el.style.backgroundPosition = (-a.fr * w) + 'px ' + (-a.row * h) + 'px'; s.el.dataset.afr = a.row + ':' + a.fr; }
 function pcK() { var v = (document.documentElement.dataset.pcscale || '150'); return v === '100' ? 1 : v === '125' ? 1.25 : 1.5; }
@@ -22479,8 +22489,9 @@ function trainMat() { ev('world:train:mat'); ev('world:room:train'); W.dlg = tru
  * and her "point" is the patient-sheet arm held out while she steps in. */
 function matPath() { var p = SAVE.bond && SAVE.bond.path; return p === 'fierce' || p === 'strategic' || p === 'balanced' ? p : ''; }
 function matStage(partner) { var r = W.ryo, a = partner || W.aoi; if (!r || !a) return; r.x = 206; r.y = 368; a.x = 330; a.y = 368; r.dir = 2; a.dir = 1; r.v = a.v = 0; r.moving = a.moving = false; W.path = []; place(r, 0); place(a, 0); camera(true); }
-function matPose(s, sh, fr, row, flip, bob) { if (!s || !s.el || !IMG[sh]) return; if (!s.act || !s.act.mat || s.act.sh !== sh) { actStop(s, true); s.act = { mat: 1, sh: sh, fr: fr, row: row || 0, n: 1, x: s.x, y: s.y, bi: s.el.style.backgroundImage, bs: s.el.style.backgroundSize, dir: s.dir }; s.el.classList.add('acting'); s.el.style.backgroundImage = 'url(' + IMG[sh] + ')'; s.el.dataset.act = sh; }
-  s.act.fr = fr; s.act.row = row || 0; s.act.bob = bob || 0; s.el.classList.toggle('cinL', !!flip); frameBg(s.el, sh, fr, row || 0, SPW * (s.k || 1), SPH * (s.k || 1)); place(s, bob || 0); }
+function matPose(s, sh, fr, row, flip, bob) { if (!s || !s.el || !IMG[sh]) return; if (!s.act || !s.act.mat || s.act.sh !== sh) { actStop(s, true); s.act = { mat: 1, sh: sh, fr: fr, row: row || 0, n: 1, x: s.x, y: s.y, bi: s.el.style.backgroundImage, bs: s.el.style.backgroundSize, dir: s.dir }; s.el.classList.add('acting'); }
+  s.act.fr = fr; s.act.row = row || 0; s.act.bob = bob || 0; s.el.classList.toggle('cinL', !!flip); var a = s.act; /* nurse-fix: sheet goes on once decoded */
+  if (actSheetOn(s, sh, a, function () { if (s.act === a) frameBg(s.el, sh, a.fr, a.row, SPW * (s.k || 1), SPH * (s.k || 1)); })) frameBg(s.el, sh, fr, row || 0, SPW * (s.k || 1), SPH * (s.k || 1)); place(s, bob || 0); }
 function matClear(s) { if (s && s.act && s.act.mat) actStop(s, true); if (s && s.el) s.el.classList.remove('cinL'); }
 function matRun(steps, done, partner) { var tok = (W.matTok = (W.matTok | 0) + 1), r = W.ryo, a = partner || W.aoi; if (!r || !a) { if (done) done(); return; }
   var home = { rx: r.x, ry: r.y, rd: r.dir, ax: a.x, ay: a.y, ad: a.dir }, dead = false; W.cut = 1; W.path = []; r.v = a.v = 0;
