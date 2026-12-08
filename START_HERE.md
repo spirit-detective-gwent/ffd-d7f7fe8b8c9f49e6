@@ -49,6 +49,13 @@ Where the current scene lives in `index.html` (line numbers are approximate, so 
 - The banter mentions folding scooters ("Folding scooters? Those are imported."), the station curb dumps `scooter_f`, and the arcade passers-by say "No scooters in the arcade!". Update any line or prop that no longer fits motor scooters.
 Keep 60fps, use no always-on loops, run 4x play-throughs (1x reruns for failures) with 0 console errors, and never push without Erik's OK.
 
+## bike-merge (Dec 7-8, branch `bike-merge`, worktree /workspace/bike-merge/wt; NOT pushed)
+The job above is built. The two scooters in the Gate Plaza lot are code-painted step-through motor scooters (red Ryo, mint Aoi, open-face helmets hung on the grips), cable-locked in a painted pad for all of Ch1 (`world/mb_atlas.webp`, `world/map_r4c1.webp`). The take-out wheels them out. Then `bikeChase` (MB_BEGIN..MB_END in index.html) runs the ride-out, the Alley Cat push-in (1.42x then 1.55x, a 330 ms freeze, a fade to black) and the standalone proto7 chase in an iframe (`chase/`, packed by `tools/mbchase/pack.py`: art and sounds are files, nothing is base64). The chase's lot dissolve and station card come next, then the existing station scene from the ticket machines (no scooter_f curb dump).
+- Rebuild: `tools/mbike/frames.py` -> `atlas.py` (sprites + RKT timelines), `pad.py` (map tile), `tools/mbchase/pack.py` (chase/), `tools/mbchase/apply.py` (patches a clean origin/main index.html; verified byte-identical).
+- Tests: `tools/mbchase/test/t_mb.py live|resume|reload|c2|lose` (PT_SPEED=4; needs h.py/srv.py beside it). Test switches: FFF_MB_DEMO (bot chase), FFF_BIKE_BOT (station bot), FFF_MB_TEST (exposes __P7 in the frame to force a LOST).
+- Saves: the pickup checkpoint (SAVE.chk) is force-written under the black before the chase. SAVE.chase / SAVE.bike are force-written at the result. A reload mid-chase resumes at the pickup (Ride prompt). LOST -> RETRY restarts the chase inside the frame.
+- The old kick-scooter district chase is kept as `bikeChaseOld` (unused).
+
 ## Every notes file and tool (absolute paths)
 | What | Path |
 |---|---|
