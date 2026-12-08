@@ -48,7 +48,7 @@
     var J = {}, pel = v3(P.px || 0, S.hipY + (P.py || 0), P.pz || 0);
     J.pel = pel;
     ['L', 'R'].forEach(function (sd) { var sg = sd === 'L' ? -1 : 1, L = P.leg[sd];
-      var hip = addv(pel, v3(sg * S.hipX + (P.hx || 0), 0, 0)), knee = addv(hip, sc(dn(L.t, sg * (L.s || 0.04)), S.thigh)), ank = addv(knee, sc(dn(L.t - L.k, sg * (L.s || 0.04) * 0.5), S.shin));
+      var hip = addv(pel, v3(sg * S.hipX * (P.hipK || 1) + (P.hx || 0), 0, 0)), knee = addv(hip, sc(dn(L.t, sg * (L.s || 0.04)), S.thigh)), ank = addv(knee, sc(dn(L.t - L.k, sg * (L.s || 0.04) * 0.5), S.shin));
       var fa = (L.f != null ? L.f : 0) + (L.t - L.k) * 0.25, toe = addv(ank, v3(0, -Math.sin(fa) * S.foot * 0.3, Math.cos(fa) * S.foot));
       J['hip' + sd] = hip; J['knee' + sd] = knee; J['ank' + sd] = ank; J['toe' + sd] = toe; });
     if (P.legPitch) { /* front / back walk v2: the stride's depth drawn as height on screen, measured from the planted foot (it stays on the ground line):
