@@ -89356,7 +89356,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
   ]);
   var AXS = null;
   function aoiX() { return AXS || (AXS = rootTrack('AOI', function (f) { return track(AK, f); }, 46, function (f) { return f < 9 ? 'R' : f < 18 ? null : 'L'; }, AA, 18, function (f) { return DSPIN * ez((f - 9) / 9); })); }
-  function enemyO(view, o, K, P, A, back) { return place(view, o.vx, o.gy, K, A, (back ? 1 : -1) * (P.rx || 0), 0); }
+  function enemyO(view, o, K, P, A, back) { var rx = P.rx || 0; return place(view, o.vx, o.gy, K, A, (back ? 1 : -1) * rx, back && view !== 'side' ? Math.min(34, 2 * Math.max(0, rx)) : 0); } /* up/down back KOs: the fall drifts off the striker's line so his body is not hidden behind her */
   F.AMB2.AOIF = { N: 46, hit1: 21, ko: 26, nFight: 44,
     state: function (f, vic, o, K, ko) { if (ko == null) ko = true; var view = o.view || 'side';
       var vP = track(ko ? VKO : VFT, f), vo = enemyO(view, o, K, vP, AV, false), aP = track(AK, f), A = aoiA(f), ao = place(view, o.vx, o.gy, K, A, aoiX() && rootAt(aoiX(), f) - DLAND, aoiLat(f) + SL(view)), flash = null, smear = null;
