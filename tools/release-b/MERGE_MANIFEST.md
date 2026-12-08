@@ -12,6 +12,8 @@ Legend: M = merged into release-b, V = verified present in the final build (mark
 | 5 | mat-spar (/workspace/mat-spar/wt) | ac75c666 | Mat spar animations (gym-strip stance/jab/cross/hook/kick, kneel, bow) + gym/kn longer-leg rebake | [x] | [x] |
 | 6 | aoi-front (/workspace/aoi-front/wt) | dcbfddce | New regular front/back ambushes v4 (Ryo + Aoi; snap/echo fight start, ambGrunt with 3 embedded CC0 grunts, Ryo front curl). Ernest approved all four (Dec 8 ~7:30 AM EST); merged 345f83ab | [x] | [x] |
 | 7 | post-merge: LONGJOBS union + full Ryo rebake with final bake.html; outfit-change walk-sheet decode gate; HANDOFF/START_HERE | release-b | | [x] | [x] |
+| 8 | post-merge (Ernest, Dec 8): TEST-ONLY "Bike chase (test)" Menu button (BKTEST_BEGIN..BKTEST_END; remove before the real launch with `tools/release-b/bktest_apply.py <tree> --remove`) | release-b d3fded1b | plays the chase frame over the paused map; SAVE + fff* storage snapshotted and put back; Exit test at the top | [x] | [x] (t_bktest.py 19/19, SAVE/localStorage byte-identical, 0 console errors) |
+| 9 | post-merge: test-harness fixes only (no game code): pt_fc arrival-cine tap-through + roofTold wait, close_menu shim, ch2ov stale line, td3 crew-mate/context settle, 120 s page loads, summ.sh blanks, lot_perf cut_detail | release-b 3f800f64..63bb46d4 | | [x] | [x] |
 
 ## Every commit per branch (oldest first)
 
