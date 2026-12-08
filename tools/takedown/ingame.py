@@ -27,7 +27,7 @@ async def main():
         print('SPAWN', await ev(pg, "(%s)('%s','%s','%s','%s',%d,%d)" % (SPAWN, who, eid, d, mode, mates, grant)))
         await pg.wait_for_timeout(400)
         errs.append('MARK:strike'); TS = time.time() - TV
-        print('DIAG', await ev(pg, "(function(){var q=W.dgF.filter(function(q){return q.key==='td0'})[0]; var r=W.ryo; q.fa=Math.atan2(q.s.y-r.y,q.s.x-r.x); q.st='walk'; q.wait=999; q.sus=0; q.qm=0; var dg=JSON.stringify({g:gskLive(),h:opnHas('alley'),f:opnSnkFoe(q),tap:ambOkTap(q),ch:opnCheapFoe(q),fv:!!q.v2fix,n:opnSnkNoticed(q),c:opnSnkCtx(),side:ambSide(q)}); ambStrike(q,'tap','back'); return dg})()"))
+        print('DIAG', await ev(pg, "(function(){var q=W.dgF.filter(function(q){return q.key==='td0'})[0]; var r=W.ryo; q.fa=Math.atan2(q.s.y-r.y,q.s.x-r.x); q.st='walk'; q.wait=999; q.sus=0; q.qm=0; W.dgF.forEach(function(m){ if(m!==q&&/^td\d/.test(m.key||'')){ m.st='walk'; m.wait=999; m.sus=0; m.qm=0; } }); /* crew mates unaware at the strike too (the 400 ms settle let a mate turn and spot her under load: the known 'fight left' flake) */ var dg=JSON.stringify({g:gskLive(),h:opnHas('alley'),f:opnSnkFoe(q),tap:ambOkTap(q),ch:opnCheapFoe(q),fv:!!q.v2fix,n:opnSnkNoticed(q),c:opnSnkCtx(),side:ambSide(q)}); ambStrike(q,'tap','back'); return dg})()"))
         import time; T0 = time.time(); fr = []
         while time.time() - T0 < 5.0:
             bb = await pg.evaluate("(()=>{var c=document.querySelector('canvas.td3');if(!c)return null;var r=c.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})()")

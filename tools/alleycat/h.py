@@ -33,6 +33,7 @@ async def newpage(p, port, root, errs, save=None, video=None, gl=True, clock=Fal
     html = body(os.path.join(root, 'index.html'))
     async def rt(route): await route.fulfill(body=html, content_type='text/html')
     await pg.route('**/index.html', rt)
+    pg.set_default_navigation_timeout(120000)  # 30 s page loads/reloads timed out under box load
     await pg.goto(f'http://127.0.0.1:{port}/index.html'); await pg.wait_for_timeout(2500)
     if save is not None: await pg.evaluate("(c)=>localStorage.setItem('fff_world',c)", json.dumps(save))
     return b, ctx, pg
