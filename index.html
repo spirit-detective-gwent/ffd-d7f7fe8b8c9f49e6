@@ -24803,6 +24803,8 @@ function otaBedLook(o) { try { if (o && o.el) o.el.style.visibility = 'hidden'; 
 /* @@FFF_OTAR_END */
 function raidTail(next) { if (typeof nurseGoHome === 'function') nurseGoHome(); /* W2-RAIDHOME: safety net (no-op when she is already home): the nurse never stands mid-room after the raid */ scene(null, RAID_TAIL[bondPathKey()] || RAID_TAIL.balanced, next); }
 function roomNurse(at, scared) { var D = INT.room, use = IMG.nurse_map && IMG.nurse_walk && !root.FFF_NO_BW, n = W.intNurse = intSprite(use ? 'nurse_map' : 'nurse', 90, 'rn-nurse'); n.x = at[0]; n.y = at[1]; if (scared) n.el.classList.add('scared'); if (use) { n.el.dataset.cel = 1; waddle(n, 0, Math.PI / 2); } else place(n, 0); return n; }
+/* nurse-fix: the patient clip (<who>_pat) was fetched only when the bandaging starts, so he blinked out for its load; fetch it with the nurse */
+var roomNurse0 = roomNurse; roomNurse = function () { var r = roomNurse0.apply(this, arguments); try { ['ryo', 'aoi'].forEach(function (w) { var u = IMG[w + '_pat']; if (u) { var im = new Image(); im.src = u; } }); } catch (e) {} return r; };
 function roomBullies() { var D = INT.room; W.intBul = D.bullies.map(function (b) { if (IMG[b[0] + '_walk'] && IMG[b[0] + '_map'] && !root.FFF_NO_BW) { var c = intSprite(b[0] + '_map', SPH, 'rbully'); c.x = b[1][0]; c.y = b[1][1]; waddle(c, 0, b[2] ? Math.PI : 0); c.el.dataset.cel = 1; return c; } /* v4.28: the opening's three bullies, cel everywhere (their walk model's stand frame) */
   var s = intSprite(IMG[b[0]] ? b[0] : b[0] + '_map', SPH, 'rbully'); s.x = b[1][0]; s.y = b[1][1]; s.flip = !!b[2]; place(s, 0, s.flip ? ' scaleX(-1)' : ''); return s; }); }
 function roomBoard() { var D = INT.room, b = $('#wiboard') || document.createElement('i'); b.id = 'wiboard'; b.className = ''; b.textContent = ''; /* v4.36: no quest marker on the tips board */ var r = D.spots.find(function (s) { return s.id === 'board'; }).r; b.style.left = ((r[0] + r[2]) / 2) + 'px'; b.style.top = (r[1] - 6) + 'px'; map.appendChild(b); }
@@ -65120,14 +65122,17 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     var a = s.act = { row: 0, fr: 0, n: 6, sh: sh, x: s.x, y: s.y, t: null, done: done, bi: s.el.style.backgroundImage, bs: s.el.style.backgroundSize, dir: s.dir, g50: 1 };
     s.dir = 0; ev('world:act:' + (typeof actWho === 'function' ? actWho(s) : 'ryo') + ':' + sh);
     s.el.classList.add('acting');
-    (function step() {
+    function step() {
       if (s.act !== a) return;
       if (Math.hypot(s.x - a.x, s.y - a.y) > 2 || a.fr >= a.n) { if (typeof actStop === 'function') actStop(s); return; }
       if (typeof actPaint === 'function') actPaint(s);
       if (a.fr >= 2 && onLift) onLift();
       var ms = (typeof ACT6_MS !== 'undefined' ? ACT6_MS : [300, 340, 380, 400, 400, 440]);
       a.t = setTimeout(function () { a.fr++; step(); }, Math.round(ms[a.fr] * (root.FFF_ACT_K != null ? root.FFF_ACT_K : 1)));
-    })();
+    }
+    /* nurse-fix: the garden sheets load lazily; start on the first decoded frame (max 800 ms) so he never blinks out on the first plant / pick */
+    var im0 = new Image(); im0.src = IMG[sh];
+    if (im0.complete || !im0.decode) step(); else { var gone = 0, g1 = function () { if (!gone) { gone = 1; step(); } }; im0.decode().then(g1, g1); setTimeout(g1, 800); }
     return true;
   }
 
@@ -65746,6 +65751,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   root.FFF_S2GARDEN = {
     G: G,
     doPot: doPot, /* v6564-healstyle: tests */
+    act: gardenAct, /* nurse-fix: tests (plant / pot-pick clip on a sprite) */
     hit: potHit, /* v6567-outline: tests; same generous pot hit as live v6.5.66 (t608) */
     potsS: potsS,
     potSt: potSt,
