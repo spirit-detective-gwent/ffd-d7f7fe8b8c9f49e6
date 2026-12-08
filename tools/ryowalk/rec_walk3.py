@@ -22,6 +22,7 @@ async def main():
         await pg.evaluate("WORLD_API.enter(true)"); await pg.wait_for_timeout(1800); await skipall(pg)
         await ev(pg, CLR); await pg.wait_for_timeout(800); await skipall(pg); await ev(pg, CLR)
         await ev(pg, "(function(){W.ryo.x=%s;W.ryo.y=%s;W.aoi.actMove=1;W.aoi.x=W.ryo.x-85;W.aoi.y=W.ryo.y+120;W.aoi.dir=0;W.aoi.moving=false;place(W.ryo,0);place(W.aoi,0);return 1})()" % (START[0], START[1])); await pg.wait_for_timeout(1500)
+        if os.environ.get('BRIGHT'): await pg.evaluate("()=>{var st=document.createElement('style');st.textContent='#wsky,#wrain{display:none!important}';document.head.appendChild(st)}")  # review only: hide the rain + sky-tint overlays so the steps read
         await pg.evaluate(SLOW)  # from here the page clock runs at K
         await pg.wait_for_timeout(300)
         GET = "(function(){var r=W.ryo.el.getBoundingClientRect();return [performance.now(),r.x,r.y,r.width,r.height,W.ryo.dir,W.ryo.fr,Math.round(W.ryo.x),Math.round(W.ryo.y)]})()"
