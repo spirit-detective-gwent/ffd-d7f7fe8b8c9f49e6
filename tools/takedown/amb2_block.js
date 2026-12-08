@@ -39,7 +39,9 @@
       if (typeof okAt !== 'function' || okAt(wx, s.y)) { r.x = wx; r.y = view === 'side' ? s.y : wy; } r.dir = view === 'down' ? 0 : view === 'up' ? 3 : (mir ? 1 : 2); r.el.style.visibility = vis0[0]; r.sheet = null; place(r, 0);
       if (typeof okAt !== 'function' || okAt(ex, s.y)) { s.x = ex; if (view !== 'side') s.y = ey; place(s, 0); }
       ev('world:amb2f:end:' + (ko ? 'ko' : 'fight') + ':' + Math.round(opnNow() - t0));
-      if (ko) { drawVic(); restore(); /* he stays down on the painted canvas until the usual knockout takes over (its lying cel), then it goes */
+      if (ko) { var cx2 = document.createElement('canvas'); cx2.width = cv.width; cx2.height = cv.height; cx2.className = cv.className; cx2.getContext('2d').drawImage(cv, 0, 0); cx2.style.cssText = cv.style.cssText; cx2.style.zIndex = String((+cv.style.zIndex || 0) + 1); layer.appendChild(cx2); /* no one-frame swap: the last painted pose fades out over ~6 frames above his real standing sprite */
+        root.requestAnimationFrame(function () { root.requestAnimationFrame(function () { cx2.style.transition = 'opacity .2s'; cx2.style.opacity = '0'; setTimeout(function () { cx2.remove(); }, 240); }); });
+        drawVic(); restore(); /* he stays down on the painted canvas until the usual knockout takes over (its lying cel), then it goes */
         var n = 0; (function off() { var gone = !s.el.isConnected || W.ambOn !== A; if (++n < 50 && !gone) { setTimeout(off, 100); return; }
           if (s.el.isConnected) s.el.style.visibility = vis0[1]; if (s.el.isConnected && W.inside) { cv.style.transition = 'opacity .6s'; cv.style.opacity = '0'; setTimeout(function () { cv.remove(); }, 650); } else cv.remove(); })();
         done(); return; }
