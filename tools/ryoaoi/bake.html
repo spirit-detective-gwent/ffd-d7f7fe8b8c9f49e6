@@ -10,7 +10,8 @@ function rotPose(fn,n,k){return function(i,nn,r){return fn((i+k)%n,n,r);};}
 function sheet(cols,rows,poseFn,o){o=o||{};var c=F.cellCanvas(cols*CW,rows*CH),g=c.getContext('2d');
   for(var r=0;r<rows;r++)for(var i=0;i<cols;i++){g.save();g.beginPath();g.rect(i*CW,r*CH,CW,CH);g.clip();
     var A=o.angles?o.angles[r]:F.FACE[ROWS[r]];
-    F.figure(g,poseFn(i,cols,r),{A:A,cx:i*CW+CW/2+(r===2?(o.dx||0):r===1?-(o.dx||0):0),gy:r*CH+GY+(o.gyo||0),k:K,pitch:(o.pitch&&(r===0||r===3))?o.pitch:0});g.restore();}
+    var PP=poseFn(i,cols,r);if(window.RA_STANCE&&(r===0||r===3)){var ST=window.RA_STANCE;PP.hipK=ST.hipK;['L','R'].forEach(function(sd){if(PP.leg&&PP.leg[sd])PP.leg[sd].s=ST.s;});} /* Erik t3927u: front / back stance narrowed to the previous model's foot spacing */
+    F.figure(g,PP,{A:A,cx:i*CW+CW/2+(r===2?(o.dx||0):r===1?-(o.dx||0):0),gy:r*CH+GY+(o.gyo||0)+((r===0||r===3)?(o.gyoF||0):0),k:K,pitch:(o.pitch&&(r===0||r===3))?o.pitch:0});g.restore();}
   return c;}
 function carryPose(i,n,r,heavy){var P=WHO==='RYO'?F.walkPose(i,n,0):F.walkPose(i,n,0),s=Math.sin(i/n*Math.PI*2);
   var AR={a:heavy?0.32:0.5,b:heavy?1.25:1.55,s:0.34,s2:-0.6};P.arm.L=Object.assign({},AR);P.arm.R=Object.assign({},AR);
@@ -18,8 +19,8 @@ function carryPose(i,n,r,heavy){var P=WHO==='RYO'?F.walkPose(i,n,0):F.walkPose(i
 function walkFn(){return WHO==='RYO'?F.ryoWalk:F.aoiWalk;}
 function runFn(){return WHO==='RYO'?F.ryoRun:F.aoiRun;}
 var JOBS={
-  walk:function(){return sheet(8,4,rotPose(walkFn(),8,2),{pitch:WHO==='RYO'?0.14:0,gyo:WHO==='RYO'?-4:0});},
-  jog:function(){var N=WHO==='RYO'?12:8;return sheet(N,4,runFn(),{pitch:0.3,gyo:-5,dx:WHO==='RYO'?-14:0});},
+  walk:function(){return sheet(8,4,rotPose(walkFn(),8,2),{pitch:WHO==='RYO'?(window.RA_OLDFRONT?0.14:FPITCH):0,gyo:WHO==='RYO'?-4:0,gyoF:WHO==='RYO'&&!window.RA_OLDFRONT?FGYO:0});},
+  jog:function(){var N=WHO==='RYO'?12:8;return sheet(N,4,runFn(),{pitch:0.3,gyo:-5,dx:WHO==='RYO'?(window.RA_SIDE?14:-14):0,gyoF:WHO==='RYO'&&!window.RA_OLDLEGS?-2:0});}, /* -2: the longer legs' front-row sprint foot would reach 2 px further below the frame window */
   idle:function(){return sheet(4,4,function(i){return F.raIdle(i);});},
   rdy:function(){return sheet(4,4,function(i){return F.raReady(i);});},
   kn:function(){return sheet(4,4,function(i){return F.kneelPose(i);});},
@@ -54,9 +55,26 @@ JOBS.midsit=function(){return solo(RA2.sit(WHO==='AOI'?'aoi':'ryo','midsit'));};
 JOBS.sitwrap=function(){return solo(RA2.sitwrap());};
 JOBS.lie=function(){return solo(RA2.lie(WHO==='AOI'?'aoi':'ryo'),1);};
 var CAPS={snk_cap:'snk',opn_cap:'opn',walk_cap:'walk',jog_cap:'jog',rdy_cap:'rdy',sit_cap:'sit',midsit_cap:'midsit'};
-window.bake=function(who,of,job){window.CURJOB=job;WHO=who;calib(who);var id=of?who+'_'+of:who;F.use(id);var cap=CAPS[job],V=F.VARS[id],old=V.cap;
+/* Erik t3898u (Dec 7 2026): Ryo's legs a little longer so they show under his big torso. Same K (calibrated on the old idle), so his head and
+ * torso keep their pixel size and he grows by the extra leg. Applied to every sheet he walks, runs, carries or squares up in. */
+var STANCE_DEFAULT={hipK:0.85,s:0.02}; /* Ryo's front / back rows: hip spacing x hipK, leg splay s (was hipX 10, s 0.1-0.14): feet as close as the previous model's (8a761a3a) */
+var SWAY_DEFAULT={amp:1}; /* v3c (Erik t3930u): Ryo's front / back walk sways his upper body over planted feet like the previous model (8a761a3a); amp scales it; off: bake.py sway=0 / apply.sh SWAY=0 (window.SWAY_OFF) */
+var SIDE_DEFAULT={stride:1}; /* v3d (Erik t3932u): Ryo's side walk / run copy the previous model's (8a761a3a) motion; off: bake.py sidewalk=0 / apply.sh SIDEWALK=0 (window.SIDE_OFF); SIDE.stride scales the swing */
+var SERIOUS_DEFAULT={w:2.7,low:1}; /* v3d (Erik t3932u): Ryo's serious, defiant face (brows angled down and in, flat mouth); off: bake.py serious=0 / apply.sh SERIOUS=0 (window.SERIOUS_OFF) */
+var FOOT_TRIM_DEFAULT=0.2; /* <- the one tunable: side-view feet 20% smaller (0.125 = 1/8, 0.25 = 1/4, 0 = original) */
+var LEGX={RYO:{thigh:6,shin:4}}, FPITCH=0.14, FGYO=1, LONGJOBS={walk:1,jog:1,carry:1,hcarry:1,rdy:1};
+window.bake=function(who,of,job){window.CURJOB=job;WHO=who;calib(who);var id=of?who+'_'+of:who,base=CAPS[job]||job,VS=F.VARS[id].S,X=!window.RA_OLDLEGS&&LEGX[who]&&LONGJOBS[base]?LEGX[who]:null;
+  if(X)F.VARS[id].S=Object.assign({},VS,{thigh:VS.thigh+X.thigh,shin:VS.shin+X.shin,hipY:VS.hipY+X.thigh+X.shin});
+  window.RA_FOOTTRIM=who==='RYO'&&LONGJOBS[base]?(window.FOOT_TRIM!=null?window.FOOT_TRIM:FOOT_TRIM_DEFAULT):0; /* side-view shoes smaller by this fraction (bake.py foottrim=0.2 / apply.sh FOOT_TRIM=...) */
+  window.RA_STANCE=who==='RYO'&&LONGJOBS[base]&&!window.RA_OLDSTANCE?(window.STANCE||STANCE_DEFAULT):null;
+  window.RA_SWAY=who==='RYO'&&LONGJOBS[base]&&!window.SWAY_OFF?Object.assign({},SWAY_DEFAULT,window.SWAY||{},{kx:1/K}):null;
+  window.RA_SIDE=who==='RYO'&&LONGJOBS[base]&&!window.SIDE_OFF?Object.assign({},SIDE_DEFAULT,window.SIDE||{},{kx:1/K}):null;
+  window.RA_SERIOUS=who==='RYO'&&LONGJOBS[base]&&!window.SERIOUS_OFF?Object.assign({},SERIOUS_DEFAULT,window.SERIOUS||{}):null;
+  window.RA_RYOHAIR=who==='RYO'&&LONGJOBS[base]&&!window.RA_OLDHAIR?1:0; /* Erik (Dec 7): front / back hair shaped like the previous model's */
+  window.RA_PLAIN_BACK=who==='RYO'&&LONGJOBS[base]&&!window.RA_OLDLEGS?1:0; /* Erik (Dec 7): no stray stripes on the back / sides of Ryo's jacket */
+  try{F.use(id);var cap=CAPS[job],V=F.VARS[id],old=V.cap;
   if(cap){V.cap=V.cap||'#2c2a38';V.capBand=V.capBand||'#c4262e';}
-  var c=JOBS[cap||job]();if(cap){V.cap=old;}return c.toDataURL('image/webp',0.95);};
+  var c=JOBS[cap||job]();if(cap){V.cap=old;}return c.toDataURL('image/webp',0.95);}finally{F.VARS[id].S=VS;}};
 window.LIST=function(){return {wardrobe:WARDROBE,jobs:Object.keys(JOBS).concat(Object.keys(CAPS))};};
 window.READY=1;
 </script>

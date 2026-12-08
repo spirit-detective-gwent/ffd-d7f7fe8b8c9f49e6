@@ -48,14 +48,20 @@
     var J = {}, pel = v3(P.px || 0, S.hipY + (P.py || 0), P.pz || 0);
     J.pel = pel;
     ['L', 'R'].forEach(function (sd) { var sg = sd === 'L' ? -1 : 1, L = P.leg[sd];
-      var hip = addv(pel, v3(sg * S.hipX + (P.hx || 0), 0, 0)), knee = addv(hip, sc(dn(L.t, sg * (L.s || 0.04)), S.thigh)), ank = addv(knee, sc(dn(L.t - L.k, sg * (L.s || 0.04) * 0.5), S.shin));
+      var hip = addv(pel, v3(sg * S.hipX * (P.hipK || 1) + (P.hx || 0), 0, 0)), LS = (L.s || 0.04) + (L.sw || 0), knee = addv(hip, sc(dn(L.t, sg * LS), S.thigh)), ank = addv(knee, sc(dn(L.t - L.k, sg * LS * 0.5), S.shin));
       var fa = (L.f != null ? L.f : 0) + (L.t - L.k) * 0.25, toe = addv(ank, v3(0, -Math.sin(fa) * S.foot * 0.3, Math.cos(fa) * S.foot));
       J['hip' + sd] = hip; J['knee' + sd] = knee; J['ank' + sd] = ank; J['toe' + sd] = toe; });
-    var lean = P.lean || 0, neckB = addv(pel, v3(0, S.torso, 0));
-    var sh0 = addv(pel, v3(0, S.torso - 4, 0));
-    J.chest = rotX(addv(pel, v3(0, S.torso * 0.62 + (P.breath || 0), 0)), lean, pel);
+    if (P.legPitch) { /* front / back walk v2: the stride's depth drawn as height on screen, measured from the planted foot (it stays on the ground line):
+       * the other foot sits higher when it is behind (front view) and the shoe keeps its shape */
+      var lp = P.legPitch, zs = Math.min(J.ankL[1], J.toeL[1]) <= Math.min(J.ankR[1], J.toeR[1]) ? J.ankL[2] : J.ankR[2];
+      var lo = function (sd) { return Math.min(J['ank' + sd][1], J['toe' + sd][1]); }, y0 = Math.min(lo('L'), lo('R')), lift = Math.max(0, y0 - Math.min(lo('L') - lp * (J.ankL[2] - zs), lo('R') - lp * (J.ankR[2] - zs))); /* never below the line: in the back view the near (rear) foot is the one on it */
+      ['L', 'R'].forEach(function (sd) { var da = lp * (J['ank' + sd][2] - zs) - lift, kn = J['knee' + sd]; J['knee' + sd] = [kn[0], kn[1] - lp * (kn[2] - zs) * 0.6 + lift, kn[2]];
+        J['ank' + sd] = [J['ank' + sd][0], J['ank' + sd][1] - da, J['ank' + sd][2]]; J['toe' + sd] = [J['toe' + sd][0], J['toe' + sd][1] - da, J['toe' + sd][2]]; }); }
+    var lean = P.lean || 0, UX = P.ux || 0, neckB = addv(pel, v3(UX, S.torso, 0)); /* P.ux: upper-body side sway over planted legs (Ryo's front / back walk, Erik t3930u) */
+    var sh0 = addv(pel, v3(UX, S.torso - 4, 0));
+    J.chest = rotX(addv(pel, v3(UX * 0.8, S.torso * 0.62 + (P.breath || 0), 0)), lean, pel);
     J.neck = rotX(addv(neckB, v3(0, (P.breath || 0), 0)), lean, pel);
-    J.head = P.nodN != null ? rotX(rotX(addv(neckB, v3(0, S.neck + S.headR + (P.breath || 0), 1)), lean, pel), P.nodN, J.neck) : rotX(addv(neckB, v3(0, S.neck + S.headR + (P.breath || 0), 1)), lean + (P.nod || 0), pel);
+    J.head = P.nodN != null ? rotX(rotX(addv(neckB, v3(P.hux || 0, S.neck + S.headR + (P.breath || 0), 1)), lean, pel), P.nodN, J.neck) : rotX(addv(neckB, v3(P.hux || 0, S.neck + S.headR + (P.breath || 0), 1)), lean + (P.nod || 0), pel);
     J.headTilt = P.tilt || 0; J.headTurn = P.turn || 0;
     ['L', 'R'].forEach(function (sd) { var sg = sd === 'L' ? -1 : 1, A = P.arm[sd];
       var sh = rotX(addv(sh0, v3(sg * S.shX, (P.breath || 0) + (A.sy || 0), 0)), lean, pel);
@@ -189,7 +195,7 @@
           else { g.beginPath(); g.moveTo(c[0], c[1] - 3 * k); g.lineTo(d[0], d[1] - 3 * k); g.lineWidth = 3.2 * k; g.strokeStyle = tri(COL.coat).s; g.stroke(); } }
         if (!inside && CV.kanji && (q === 1 || q === N - 2) && front > 0.2) glyphTen(g, (m1[0] + m2[0] + c[0] + d[0]) / 4, (m1[1] + c[1]) / 2 + 4 * k, 4.6 * k, front);
         if (!inside && CV.zip && (q === 1 || q === N - 2) && front > 0.3) { /* leather jacket: chest pocket zip + a seam */ g.beginPath(); g.moveTo(a[0] * 0.5 + d[0] * 0.5, a[1] * 0.6 + d[1] * 0.4); g.lineTo(m1[0] * 0.4 + m2[0] * 0.6, m1[1] - 2 * k); g.lineWidth = 1.4 * k; g.strokeStyle = '#c8c8d2'; g.stroke(); }
-        if (!inside && front > 0.1) { g.beginPath(); g.moveTo((m1[0] + m2[0]) / 2, (m1[1] + m2[1]) / 2 - 6 * k); g.lineTo((c[0] + d[0]) / 2 + 1, (c[1] + d[1]) / 2 - 4 * k); g.lineWidth = 1.2 * k; g.strokeStyle = (q % 2) ? 'rgba(20,10,30,.4)' : 'rgba(255,255,255,.28)'; g.stroke(); }
+        if (!inside && front > 0.1 && !(root.RA_PLAIN_BACK && Math.cos(th) < 0.55)) { /* fold lines; RA_PLAIN_BACK (Ryo's bake, Erik Dec 7): only on the front panels, the back and sides stay plain */ g.beginPath(); g.moveTo((m1[0] + m2[0]) / 2, (m1[1] + m2[1]) / 2 - 6 * k); g.lineTo((c[0] + d[0]) / 2 + 1, (c[1] + d[1]) / 2 - 4 * k); g.lineWidth = 1.2 * k; g.strokeStyle = (q % 2) ? 'rgba(20,10,30,.4)' : 'rgba(255,255,255,.28)'; g.stroke(); }
         if (CV.zip && !inside) { g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo((m1[0] + m2[0]) / 2, (m1[1] + m2[1]) / 2 - 3 * k, b[0], b[1]); g.lineWidth = 0.8; g.strokeStyle = 'rgba(255,255,255,.18)'; g.stroke(); }
       });
     })(q);
@@ -309,6 +315,31 @@
     parts.sort(function (a, b) { return a.z - b.z; }).forEach(function (p) { p.fn(); });
     return J;
   }
+  /* Ryo's FRONT / BACK hair (Erik, Dec 7 2026): shaped like the PREVIOUS model's: one big rounded, fluffy mass with small ragged tufts all round the outline, a short
+   * fringe cut in a few notches just over the brow, the sides ending in tufts at the ears (ears showing), and from behind a round ball of hair down to the nape.
+   * Same colours / sheen as the current hair. Side views keep the current `shag` (root.RA_RYOHAIR is set by the Ryo bake only). */
+  var RH_J = [1, 0.2, 0.6, 0.0, 0.9, 0.3, 0.7, 0.1, 1, 0.4, 0.5, 0.0, 0.8, 0.3, 1, 0.1, 0.6, 0.5, 0.9, 0.0, 0.7, 0.2, 1, 0.4, 0.5, 0.1, 0.95, 0.3, 0.6, 0.0, 0.85];
+  function ryoHair(g, R, HW, fz, sx, k) {
+    var H = tri(COL.hair), back = fz <= -0.25, cx = 0, cy = back ? -R * 0.1 : -R * 0.36, rx = HW * 1.2, ry = back ? R * 1.12 : R * 1.0, N = 30, pts = [], i, th, f, a;
+    for (i = 0; i <= N; i++) { th = PI - i / N * PI; f = 1 + (i % 2 ? 0.07 + 0.15 * RH_J[i % RH_J.length] : -0.05 * (1 - RH_J[(i + 3) % RH_J.length])); /* ragged tufts: every other point pushed out by a varying amount, leaning along the outline */
+      pts.push([cx + rx * f * Math.cos(th + (i % 2 ? 0.07 : 0)), cy - ry * f * Math.sin(th + (i % 2 ? 0.07 : 0))]); }
+    function path() { g.beginPath();
+      if (back) { /* round ball: the sides run down past the ears to the nape, ragged along the bottom */
+        g.moveTo(pts[0][0], pts[0][1] + R * 0.15); for (i = 0; i <= N; i++) g.lineTo(pts[i][0], pts[i][1]);
+        g.lineTo(pts[N][0], pts[N][1] + R * 0.15); var nb = 9; for (i = 0; i <= nb; i++) { a = i / nb; g.lineTo(rx * 0.98 - a * rx * 1.96 + (i % 2 ? 0 : -R * 0.03), R * (i % 2 ? 0.86 : 0.7) - Math.abs(a - 0.5) * R * 0.5 + R * 0.08); }
+      } else { /* front: the same mass, open at the face: the temples tuft out at the ears, the fringe tufts hang to the brow */
+        g.moveTo(rx * 1.0, R * 0.12); for (i = N; i >= 0; i--) g.lineTo(pts[i][0], pts[i][1]);
+        g.lineTo(-rx * 1.0, R * 0.12); g.lineTo(-rx * 0.86, -R * 0.12); g.lineTo(-rx * 0.82, R * 0.1); g.lineTo(-HW * 0.8, -R * 0.3);
+        var fr = [[-0.66, 0.1], [-0.52, -0.3], [-0.38, 0.12], [-0.2, -0.3], [-0.02, 0.14], [0.16, -0.3], [0.34, 0.1], [0.5, -0.3], [0.68, 0.1]];
+        fr.forEach(function (q) { g.lineTo(q[0] * HW * 1.1, -R * 0.3 + q[1] * R * 0.9); });
+        g.lineTo(HW * 0.8, -R * 0.3); g.lineTo(rx * 0.82, R * 0.1); g.lineTo(rx * 0.86, -R * 0.12); }
+      g.closePath(); }
+    if (!back) { /* ears */ [-1, 1].forEach(function (e) { g.beginPath(); g.ellipse(e * HW * 0.97, R * 0.1, R * 0.12, R * 0.2, 0, 0, 7); fillInk(g, COL.skin, 1.4); }); }
+    path(); g.lineWidth = 3.4; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke(); path(); g.fillStyle = H.b; g.fill();
+    g.save(); path(); g.clip(); g.lineWidth = 1; g.strokeStyle = COL.hairD; g.lineCap = 'round';
+    [-2, -1, 1, 2].forEach(function (c) { g.beginPath(); g.moveTo(c * R * 0.22, -R * 1.28); g.quadraticCurveTo(c * R * 0.3, -R * 0.8, c * R * 0.34, -R * 0.45); g.stroke(); });
+    if (back) { g.beginPath(); g.moveTo(-HW * 1.0, R * 0.12); g.quadraticCurveTo(0, R * 0.26, HW * 1.0, R * 0.12); g.lineWidth = 1.2; g.strokeStyle = COL.hairD; g.stroke(); }
+    g.beginPath(); g.moveTo(-HW * 0.5, -R * 0.98); g.quadraticCurveTo(0, -R * 1.18, HW * 0.45, -R * 1.0); g.lineWidth = 1.4; g.strokeStyle = V.sheen || 'rgba(160,240,90,.45)'; g.stroke(); g.restore(); }
   var RA_FU = 0; /* per-pose fringe lift (P.fringeUp), e.g. the chair sit's three-quarter head (Erik t1713u) */
   function shag(g, R, HW, fz, sx, fwd, k) { /* Jin: shaggy black hair, a heavy fringe falling over the eyes, side locks to the jaw, lime tips */
     var H = tri(COL.hair), back = -fwd, sp = [];
@@ -381,6 +412,7 @@
       var ux = dx / L, uy = dy / L, nx = -uy, ny = ux; if (ny < 0) { nx = -nx; ny = -ny; }
       g.transform(ux, uy, nx, ny, 0, 0);
       var hx = -4.0 * k, tx = L + (fem ? 2.6 : 3.4) * k, st = 2.4 * k, sb = (fem ? 4.8 : 4.6) * k, hh = fem ? 0.8 * k : 0;
+      var FT = root.RA_FOOTTRIM || 0; if (FT) { /* Ryo's side-view shoes trimmed by FT (Erik, Dec 7 2026: 'feet too big'): length about the heel, a touch of height about the sole line, so the shoe stays planted */ g.translate(hx, sb); g.scale(1 - FT, 1 - 0.3 * FT); g.translate(-hx, -sb); }
       function upper() { g.beginPath(); g.moveTo(hx + 0.5 * k, st); g.quadraticCurveTo(hx - 0.8 * k, -0.6 * k, hx + 0.9 * k, -4.2 * k); g.lineTo(1.6 * k, -4.8 * k);
         g.quadraticCurveTo(L * 0.45, -4.3 * k, L * 0.78, -1.9 * k); g.quadraticCurveTo(tx + 0.8 * k, -1.5 * k, tx, st); g.closePath(); }
       function sole() { g.beginPath(); g.moveTo(hx - 0.3 * k, st - 0.3 * k); g.lineTo(tx + 0.3 * k, st - 0.3 * k); g.quadraticCurveTo(tx + 1.5 * k, st, tx + 0.6 * k, sb - 0.6 * k);
@@ -445,24 +477,27 @@
         /* the brow: thick, high at the temple, driven down onto the eye at the nose side, with a short knot at the inner end */
         g.beginPath(); g.moveTo(cx - e * w * 1.1, cy - 6.0 * k); g.quadraticCurveTo(cx + e * w * 0.2, cy - 5.0 * k, cx + e * w * 1.25, cy - 1.6 * k); g.lineWidth = 2.5 * k; g.strokeStyle = COL.brow; g.stroke();
         g.beginPath(); g.moveTo(cx + e * w * 0.95, cy - 3.2 * k); g.lineTo(cx + e * w * 1.5, cy - 4.4 * k); g.lineWidth = 1.2 * k; g.stroke(); g.lineCap = 'butt'; }
-      function eyeRA(g, cx, cy, e, sq, sx, k) { if (V.scowl && Math.abs(sx) > 0.55 && !RA_OE) return scowlEye(g, cx, cy, e, sq, k); var fem = !!V.fem, w = (fem ? 4.3 : 4.2) * k * sq * (V.eyeW || 1), h = (fem ? 2.95 : 2.0) * k * (V.eyeH || 1), inn = cx - e * w, out = cx + e * w, et = (V.eyeTilt || 0) * k; /* cast pass: eye shape per character */
+      function eyeRA(g, cx, cy, e, sq, sx, k) { if (V.scowl && Math.abs(sx) > 0.55 && !RA_OE) return scowlEye(g, cx, cy, e, sq, k); var SER = root.RA_SERIOUS && WHO === 'RYO' && !V.fem, fem = !!V.fem, w = (fem ? 4.3 : 4.2) * k * sq * (V.eyeW || 1), h = (fem ? 2.95 : 2.0) * k * (V.eyeH || 1) * (SER ? 0.8 : 1), inn = cx - e * w, out = cx + e * w, et = (V.eyeTilt || 0) * k; /* cast pass: eye shape per character */
     function shape() { g.beginPath(); if (fem) { g.moveTo(inn, cy + 0.4 * k); g.bezierCurveTo(cx - e * w * 0.45, cy - h * 1.3, cx + e * w * 0.55, cy - h * 1.3 - et, out + e * 0.3 * k, cy - h * 0.3 - et); g.quadraticCurveTo(cx + e * w * 0.25, cy + h * 1.1, inn, cy + 0.4 * k); }
       else { g.moveTo(inn, cy + 0.5 * k); g.bezierCurveTo(cx - e * w * 0.35, cy - h * 0.85, cx + e * w * 0.5, cy - h * 1.3, out, cy - h * 0.45); g.quadraticCurveTo(cx + e * w * 0.15, cy + h * 1.05, inn, cy + 0.5 * k); } }
     function upper() { g.beginPath(); if (fem) { g.moveTo(inn, cy + 0.4 * k); g.bezierCurveTo(cx - e * w * 0.45, cy - h * 1.3, cx + e * w * 0.55, cy - h * 1.3 - et, out + e * 0.3 * k, cy - h * 0.3 - et); }
       else { g.moveTo(inn, cy + 0.5 * k); g.bezierCurveTo(cx - e * w * 0.35, cy - h * 0.85, cx + e * w * 0.5, cy - h * 1.3, out, cy - h * 0.45); } }
+    if (SER) { g.save(); g.translate(cx, cy); g.rotate(-e * 0.17); g.translate(-cx, -cy); } /* v3d serious: eye slanted, inner corner low */
     shape(); g.fillStyle = '#f7f5f2'; g.fill();
     g.save(); shape(); g.clip(); var ix = cx + sx * w * 0.35, iy = cy + (fem ? 0.25 : 0.35) * k, irx = (fem ? 2.2 : 1.9) * k * Math.max(0.7, sq), iry = (fem ? 2.8 : 2.0) * k;
     g.beginPath(); g.ellipse(ix, iy, irx, iry, 0, 0, 7); g.fillStyle = COL.iris || (fem ? '#3b3350' : '#3a2416'); g.fill();
     g.beginPath(); g.ellipse(ix, iy + iry * 0.45, irx * 0.85, iry * 0.5, 0, 0, 7); g.fillStyle = COL.irisL || (fem ? '#6c60a2' : '#6e4a2c'); g.fill();
     g.beginPath(); g.ellipse(ix, iy, irx * 0.45, iry * 0.5, 0, 0, 7); g.fillStyle = '#120f18'; g.fill();
-    g.beginPath(); g.rect(cx - w * 2, cy - h * 2, w * 4, h * 0.95); g.fillStyle = 'rgba(70,40,50,.2)'; g.fill(); /* lid shadow */
+    g.beginPath(); g.rect(cx - w * 2, cy - h * 2, w * 4, h * (SER ? 1.5 : 0.95)); g.fillStyle = SER ? 'rgba(40,24,34,.5)' : 'rgba(70,40,50,.2)'; g.fill(); /* lid shadow */
     g.beginPath(); g.arc(ix - irx * 0.35, iy - iry * 0.4, (fem ? 0.8 : 0.6) * k, 0, 7); g.fillStyle = '#fff'; g.fill();
     g.beginPath(); g.arc(ix + irx * 0.35, iy + iry * 0.35, 0.35 * k, 0, 7); g.fill(); g.restore();
     upper(); g.lineWidth = (fem ? 1.9 : 1.8) * k; g.strokeStyle = INK; g.stroke();
     if (fem) { g.beginPath(); g.moveTo(out - e * 0.6 * k, cy - h * 0.55); g.lineTo(out + e * 1.7 * k, cy - h * 1.05); g.lineWidth = 1.1 * k; g.stroke();
       g.beginPath(); g.moveTo(out - e * 1.4 * k, cy - h * 0.95); g.lineTo(out + e * 0.4 * k, cy - h * 1.55); g.lineWidth = 0.7 * k; g.stroke(); }
     g.beginPath(); g.moveTo(out - e * 0.2 * k, cy + (fem ? 0.2 : 0.3) * k); g.quadraticCurveTo(cx + e * w * 0.2, cy + h * (fem ? 1.08 : 1.0), cx - e * w * 0.3, cy + h * 0.85); g.lineWidth = 0.6 * k; g.strokeStyle = 'rgba(60,30,40,.75)'; g.stroke();
+    if (SER) g.restore();
     /* brows */
+    if (SER) return; /* serious: the brow is drawn over the fringe by serBrows */
     g.beginPath(); if (fem) { g.moveTo(cx - e * w * 0.85, cy - 4.0 * k); g.quadraticCurveTo(cx + e * w * 0.15, cy - 5.3 * k, cx + e * w * 1.15, cy - 4.5 * k); g.lineWidth = 1.05 * k; }
     else { var up = e > 0 ? 0.7 * k : 0; g.moveTo(cx - e * w * 0.95, cy - 2.6 * k); g.quadraticCurveTo(cx + e * w * 0.2, cy - 4.4 * k - up, cx + e * w * 1.2, cy - 4.2 * k - up); g.lineWidth = 2.1 * k; }
     g.strokeStyle = COL.brow; g.stroke(); }
@@ -496,10 +531,16 @@
     if (mo === 'pain' || mo === 'shout') { g.beginPath(); g.ellipse(mx, my + 0.4 * k, 2.4 * k * ms, 1.8 * k, 0, 0, 7); g.fillStyle = COL.mouth; g.fill(); g.lineWidth = 1; g.strokeStyle = INK; g.stroke(); }
     else if (fem) { var mw = V.mouthW || 1, mc = V.mouthC != null ? V.mouthC : 0.7; g.beginPath(); g.moveTo(mx - 1.7 * k * ms * mw, my); g.quadraticCurveTo(mx, my + mc * k, mx + 1.7 * k * ms * mw, my); g.lineWidth = 1.1 * k; g.strokeStyle = COL.mouth; g.stroke();
       g.beginPath(); g.moveTo(mx - 0.8 * k * ms, my + 1.5 * k); g.quadraticCurveTo(mx, my + 1.9 * k, mx + 0.8 * k * ms, my + 1.5 * k); g.lineWidth = 0.7 * k; g.strokeStyle = 'rgba(170,80,80,.4)'; g.stroke(); }
-    else if (V.scowl && Math.abs(sx) > 0.55) { var es = Math.sign(sx); g.beginPath(); g.moveTo(mx - es * 2.2 * k, my - 0.1 * k); g.quadraticCurveTo(mx, my - 0.3 * k, mx + es * 1.7 * k, my + 0.7 * k); g.lineWidth = 1.5 * k; g.strokeStyle = COL.mouth; g.lineCap = 'round'; g.stroke(); g.lineCap = 'butt'; } /* set mouth, the front corner pulled down */
+    else if (V.scowl && Math.abs(sx) > 0.55) { var es = Math.sign(sx), SM = root.RA_SERIOUS && WHO === 'RYO'; g.beginPath(); g.moveTo(mx - es * 2.2 * k, my - 0.1 * k); g.quadraticCurveTo(mx, my - 0.3 * k - (SM ? 0.5 * k : 0), mx + es * 1.7 * k, my + (SM ? 1.2 : 0.7) * k); g.lineWidth = (SM ? 1.8 : 1.5) * k; g.strokeStyle = SM ? '#6a3030' : COL.mouth; g.lineCap = 'round'; g.stroke(); g.lineCap = 'butt'; } /* set mouth, the front corner pulled down */
+        else if (root.RA_SERIOUS && WHO === 'RYO') { g.beginPath(); g.moveTo(mx - 2.7 * k * ms, my + 0.35 * k); g.quadraticCurveTo(mx, my - 0.5 * k, mx + 2.7 * k * ms, my + 0.45 * k); g.lineWidth = 1.5 * k; g.strokeStyle = COL.mouth; g.lineCap = 'round'; g.stroke(); g.lineCap = 'butt'; } /* v3d serious: flat, the corners a hair down */
         else { g.beginPath(); g.moveTo(mx - 2.6 * k * ms, my + 0.4 * k); g.quadraticCurveTo(mx, my + 1.0 * k, mx + 2.4 * k * ms, my - 0.5 * k); g.lineWidth = 1.3 * k; g.strokeStyle = COL.mouth; g.stroke();
       g.beginPath(); g.moveTo(mx + 2.4 * k * ms, my - 0.5 * k); g.lineTo(mx + 3.0 * k * ms, my - 1.2 * k); g.lineWidth = 1.0 * k; g.stroke(); }
   }
+  /* v3d (Erik t3932u): Ryo's serious, defiant brows (the previous model's, 8a761a3a): thick, dark, angled down and in, drawn over the fringe. Front / three-quarter faces; profile keeps scowlEye's brow. window.RA_SERIOUS (bake.html SERIOUS_DEFAULT, off: bake.py serious=0 / apply.sh SERIOUS=0) */
+  function serBrows(g, R, fz, sx, k, P) { if (!root.RA_SERIOUS || WHO !== 'RYO' || V.fem || fz <= 0.2 || Math.abs(sx) > 0.55) return; var Q = root.RA_SERIOUS, fx = sx * R * 0.5, sq = Math.max(0.55, Math.abs(fz)), ex = R * 0.31 * Math.abs(fz) * (V.eyeSp || 1), cy = -0.2 * k + (V.eyeY || 0) * k, w = 4.2 * k * sq * (V.eyeW || 1);
+    [-1, 1].forEach(function (e) { if (!(fz > 0.35 || e === Math.sign(sx))) return; var cx = fx + e * ex, ix = cx - e * w * 0.85, iy = cy - 1.5 * k * (Q.low || 1), ox = cx + e * w * 1.45, oy = cy - 5.1 * k * (Q.low || 1);
+      g.beginPath(); g.moveTo(ix, iy); g.quadraticCurveTo(cx + e * w * 0.3, cy - 3.9 * k, ox, oy); g.lineWidth = (Q.w || 2.7) * k; g.strokeStyle = '#0f0b14'; g.lineCap = 'round'; g.stroke();
+      g.beginPath(); g.moveTo(ix, iy - 0.2 * k); g.quadraticCurveTo(cx + e * w * 0.3, cy - 4.2 * k, ox - e * 0.6 * k, oy - 0.1 * k); g.lineWidth = 0.7 * k; g.strokeStyle = 'rgba(190,175,215,.35)'; g.stroke(); g.lineCap = 'butt'; }); }
   function earRA(g, R, fz, sx, k, T) { if (V.fem || Math.abs(sx) <= 0.75 || fz <= -0.6) return; /* Erik t1712u: at three-quarter turns the ear ring landed on the cheek under the eye; it only shows near profile now */ var ex = -Math.sign(sx) * R * 0.14; g.beginPath(); g.ellipse(ex, R * 0.12, 2.4 * k, 3.6 * k, 0, 0, 7); fillInk(g, T.b, 1.4);
     g.beginPath(); g.arc(ex, R * 0.12, 1.3 * k, -1.2, 1.6); g.lineWidth = 0.8; g.strokeStyle = 'rgba(120,60,40,.8)'; g.stroke(); }
   function head(g, hd, nk, A, k, tilt, P) {
@@ -562,7 +603,7 @@
     } else if (V.hair === 'pomp') { g.beginPath(); g.ellipse(0, -1 * k, R * 0.9, R * 0.95, 0, 0, 7); fillInk(g, H.b, 1.8); }
     }
     var fwd = sx, back = -fwd;
-    if (V.hair === 'shag') { RA_FU = (P && P.fringeUp) || 0; shag(g, R, HW, fz, sx, fwd, k); if (V.nf) earRA(g, R, fz, sx, k, T); }
+    if (V.hair === 'shag') { RA_FU = (P && P.fringeUp) || 0; if (root.RA_RYOHAIR && Math.abs(sx) < 0.3) ryoHair(g, R, HW, fz, sx, k); else shag(g, R, HW, fz, sx, fwd, k); if (V.nf) earRA(g, R, fz, sx, k, T); if (root.RA_SERIOUS) serBrows(g, R, fz, sx, k, P); }
     else if (V.hair === 'pony' || V.hair === 'girl') { pony(g, R, HW, fz, sx, fwd, k, P); if (V.hair === 'girl' && V.gh && V.gh.clip && fz > -0.25) { g.beginPath(); g.rect(HW * 0.45 - sx * R * 0.2, -R * 0.72, R * 0.34, R * 0.16); fillInk(g, V.gh.clip, 1.2); } }
     else if (V.hair === 'crew') { /* Gouki (cast pass): short, spiky black crew cut, a straight hairline across the brow, short sides */
       var cp = [], N = 9, sd2 = Math.abs(sx) > 0.3, bk = fz <= -0.25;
@@ -764,7 +805,20 @@
   /* Ryo's walk (Yusuke Urameshi's slouched swagger): both hands jammed in his pockets, shoulders hunched and rolling with each step,
    * head forward, loose hips swinging side to side, an easy medium stride with a little bounce */
   function rpocket(P, sd) { P.arm[sd] = { a: -0.06, b: 0.38, s: 0.13, s2: -0.2 }; P.pocket = P.pocket || {}; P.pocket[sd] = 1; }
-  function ryoWalk(i, n, row) { var p = i / n * PI * 2, P = walkPose(i, n, 0), s = Math.sin(p); if (row === 0 || row === 3) return ryoWalkFront(i, n);
+  /* v3d (Erik t3932u): Ryo's SIDE walk copied from the previous model (8a761a3a), measured on its sheet: a short, upright, almost straight-legged shuffle. Ankle swing +-15 sheet px about the hip
+   * (sinusoidal, 4 frames per step), swing-foot lift 5 / 5.5 / 8 / 6 px (peak at the passing frame), hip bob 3 px (low at the contacts, high at passing), hands in the pockets, no lateral sway.
+   * Each leg is solved by two-bone IK from those ankle targets with the (longer) new leg lengths. RA_SIDE = {amp, kx(rig units per sheet px), stride(scale of the swing)}; off: window.SIDE_OFF / apply.sh SIDEWALK=0 (RA_OLDSIDE). */
+  var RSD = { lift: [3.5, 5, 8, 6, 0, 0, 0, 1.5], bob: [0, 2.5, 5, 2.5, 0, 2.5, 5, 2.5], fa: [0.35, 0.2, 0.08, -0.12, -0.15, 0, 0, 0.3], amp: 10, zoff: 6, H0: 0.955 };
+  function ik2(dz, dd, a, b) { var d = Math.min(a + b - 0.01, Math.max(Math.abs(a - b) + 0.01, Math.hypot(dz, dd))), be = Math.acos(Math.max(-1, Math.min(1, (a * a + d * d - b * b) / (2 * a * d)))), ga = Math.acos(Math.max(-1, Math.min(1, (a * a + b * b - d * d) / (2 * a * b))));
+    return { t: Math.atan2(dz, dd) + be, k: PI - ga }; }
+  function ryoWalkSide(i, n, row) { var f = (i + 6) % 8, p = i / n * PI * 2, P = walkPose(i, n, 0), s = Math.sin(p), R = root.RA_SIDE, kx = R.kx || 1, am = RSD.amp * kx * (R.stride != null ? R.stride : 1), Lg = S.thigh + S.shin, H = RSD.H0 * Lg;
+    function lg(ff) { var ph = ff % 8, z = -am * Math.cos(ph / 8 * PI * 2) - RSD.zoff * kx, lift = RSD.lift[ph] * kx * (R.lift != null ? R.lift : 1), D = H + RSD.bob[ff % 8] * kx - lift, q = ik2(z, D, S.thigh, S.shin); return { t: q.t, k: q.k, s: 0.1, f: RSD.fa[ph] }; }
+    P.leg.L = lg(f); P.leg.R = lg(f + 4);
+    var bobL = RSD.bob[f] * kx; P.py = bobL - 0; /* grounded() puts the lowest foot back on the line */
+    rpocket(P, 'L'); rpocket(P, 'R'); P.arm.L.a += 0.04 * s; P.arm.R.a -= 0.04 * s; P.arm.L.sy = 1.2 * s; P.arm.R.sy = -1.2 * s;
+    P.lean = -0.03; P.nod = 0.09; P.tilt = 0.03 * s; P.px = 0; P.turn = 0.03 * s;
+    P.coat = { dz: -6, dx: 2 * s, fl: 3 + 2 * Math.cos(2 * p), ph: p }; return P; }
+  function ryoWalk(i, n, row) { var p = i / n * PI * 2, P = walkPose(i, n, 0), s = Math.sin(p); if (row === 0 || row === 3) return n === 8 && !root.RA_OLDFRONT ? ryoWalkFront3(i, n, row) : ryoWalkFront(i, n); if (n === 8 && root.RA_SIDE) return ryoWalkSide(i, n, row);
     function lg(ph) { var t = 0.36 * Math.sin(ph) + 0.05, kk = 0.24 + 0.66 * Math.pow(Math.max(0, Math.cos(ph)), 1.4) + 0.08 * Math.max(0, Math.sin(ph)); return { t: t, k: kk, s: 0.1, f: 0.12 * Math.max(0, Math.sin(ph)) }; }
     P.leg.L = lg(p); P.leg.R = lg(p + PI);
     rpocket(P, 'L'); rpocket(P, 'R'); P.arm.L.a += 0.1 * s; P.arm.R.a -= 0.1 * s; P.arm.L.sy = 3.2 * s; P.arm.R.sy = -3.2 * s;
@@ -789,6 +843,42 @@
     rpocket(P, 'L'); rpocket(P, 'R'); P.arm.L.a += 0.05 * s; P.arm.R.a -= 0.05 * s; P.arm.L.sy = 1.5 * s; P.arm.R.sy = -1.5 * s;
     P.lean = -0.03; P.nod = 0.07; P.tilt = 0.025 * s; P.px = 0.5 * s; P.hx = 1.5 * s; P.turn = 0.03 * s;
     P.coat = { dz: -6, dx: 1.2 * s, fl: 3 + 2 * Math.cos(2 * p), ph: p }; return P; }
+  /* Ryo's FRONT / BACK walk v2 (Erik t3898u, Dec 7 2026: "I can't see his legs moving" from the front and back): a keyframed 8-frame stride
+   * that reads at phone size. Sheet frame j (the game: 0 / 4 = contact + footstep, 2 / 6 = passing = the stand). Per leg: heel strike ahead,
+   * stance, toe-off with the heel up, the foot kicked up behind (clear lift), then the knee driven forward and the foot reaching. The bake
+   * draws these rows with a stronger pitch so the forward foot sits lower on screen than the back one. Upper body: the Yusuke swagger of the old
+   * front walk (hands in the pockets, steady head, shoulder roll), a touch more roll and hip sway. */
+  var RWF = [ /* t (thigh fwd), k (knee bend), f (toe down) for the left leg on sheet frames 0..7; the right leg is 4 frames later */
+    [0.32, 0.05, -0.15], [0.19, 0.16, 0], [0.03, 0.1, 0], [-0.16, 0.1, 0.04], [-0.36, 0.28, 0.15], [-0.12, 1.15, 0.2], [0.12, 0.4, 0.15], [0.55, 1.2, -0.05]];
+  /* Ryo's FRONT / BACK walk v3 (Erik t3913u, Dec 7 2026: "make the front / back walk like the old sprite, the old one had the perfect front and back walk"):
+   * copied from the PREVIOUS model's sheet (index.html before ad259ab3 = v6.5.82 ryo_walk, measured frame by frame): the legs stay straight and apart, each foot
+   * is lifted in a short step at the passing frames (left on sheet frames 2-3, right on 6-7, back view mirrored), 8 frames, head bob 3 px twice a cycle (low on the
+   * contact frames 0 / 4), hands in the pockets, the torso / head sway one px / two px side to side (peak at frames 2 / 3, opposite phase on the back row).
+   * The longer legs only show more trouser. RWF3 = [t, k, f] of the left leg on sheet frames 0..7 (the right leg is 4 frames later); root.RWF3 overrides it for fitting. */
+  var RWF3 = [[0.18, 0.38, 0], [0.07, 0.1, 0], [0.05, 0.5, 0], [0.05, 0.4, 0], [0.18, 0.38, 0], [0.07, 0.1, 0], [0.05, 0.05, 0], [0.05, 0.05, 0]];
+  var RWF3B = [[0.18, 0.38, 0], [0.07, 0.1, 0], [0.3, 0.12, 0], [0.26, 0.12, 0], [0.18, 0.38, 0], [0.07, 0.1, 0], [0.05, 0.05, 0], [0.05, 0.05, 0]]; /* the back row: the bent knee draws less lift from behind, so it gets its own table */
+  /* v3c bob: the planted knee softens one step before / after contact too (frames 1, 3, 5, 7 half the contact dip), like the previous model's gradual 3-frame bob */
+  var RWF3C = RWF3.map(function (a, f) { return (f === 1 || f === 5 || f === 7) ? [0.12, 0.24, 0] : a.slice(); }), RWF3BC = RWF3B.map(function (a, f) { return (f === 1 || f === 5 || f === 7) ? [0.12, 0.24, 0] : a.slice(); });
+  function ryoWalkFront3(i, n, row) { var j = (i + 6) % 8, p = i / n * PI * 2, P = walkPose(i, n, 0), s = -Math.cos(p), T = row === 3 ? (root.RWF3B || RWF3B) : (root.RWF3 || RWF3); if (root.RA_SWAY) T = row === 3 ? (root.RWF3BC || RWF3BC) : (root.RWF3C || RWF3C); /* v3c: gentler, gradual bob */
+    function lg(q) { var a = T[q % 8]; return { t: a[0], k: a[1], s: 0.1, f: a[2] }; }
+    P.leg.L = lg(j); P.leg.R = lg(j + 4);
+    rpocket(P, 'L'); rpocket(P, 'R'); P.arm.L.a += 0.05 * s; P.arm.R.a -= 0.05 * s; P.arm.L.sy = 1.5 * s; P.arm.R.sy = -1.5 * s;
+    P.lean = -0.03; P.nod = 0.07; P.tilt = 0.025 * s; P.px = 1.0 * s; P.hx = 1.0 * s; P.turn = 0.03 * s;
+    var SW = root.RA_SWAY; if (SW) { /* v3c (Erik t3930u): the previous model's weight shift: hips / chest / head move sideways over the planted feet (legs lean, feet
+       * stay put), in the measured amounts and phase of the 8a761a3a sheet (sheet px, the rig maps them through the bake scale). The step lifts are unchanged. */
+      var a = SW.amp == null ? 1 : SW.amp, kx = SW.kx || 1, f = j; P.hx = 0; P.px = RSW.hip[f] * a * kx; P.ux = (RSW.chest[f] - RSW.hip[f]) * a * kx; P.hux = (RSW.head[f] - RSW.chest[f]) * a * kx;
+      P.tilt = 0.012 * RSW.head[f] * a; P.turn = 0.02 * RSW.hip[f] * a;
+      ['L', 'R'].forEach(function (sd) { var sg = sd === 'L' ? -1 : 1; P.leg[sd].sw = -sg * P.px / (S.thigh + 0.5 * S.shin); }); /* keep each ankle where it was: the legs lean */ }
+    P.coat = { dz: -6, dx: 1.2 * s, fl: 3 + 2 * Math.cos(2 * p), ph: p }; return P; }
+  /* the 8a761a3a sheet's side sway (front row, sheet px about the mean, + = screen right; the back row is the mirror, which the rig's back view gives) */
+  var RSW = { hip: [0.2, 0.9, 1.1, 0.5, -0.2, -0.9, -1.1, -0.5], chest: [-0.1, 0.8, 1.2, 0.9, 0.1, -0.8, -1.2, -0.9], head: [-0.7, 0.3, 1.4, 1.5, 0.9, -0.3, -1.2, -1.5] };
+  var RWF_LP = 0.22;
+  function ryoWalkFront2(i, n, row) { var j = (i + 6) % 8, p = i / n * PI * 2, P = walkPose(i, n, 0), s = Math.sin(p);
+    function lg(q) { var a = RWF[q % 8]; return { t: a[0] + 0.03, k: a[1], s: 0.14, f: a[2] }; }
+    P.leg.L = lg(j); P.leg.R = lg(j + 4); P.legPitch = row === 3 ? -RWF_LP : RWF_LP;
+    rpocket(P, 'L'); rpocket(P, 'R'); P.arm.L.a += 0.06 * s; P.arm.R.a -= 0.06 * s; P.arm.L.sy = 2.2 * s; P.arm.R.sy = -2.2 * s;
+    P.lean = -0.03; P.nod = 0.07; P.tilt = 0.035 * s; P.px = 1.4 * s; P.hx = 1.8 * s; P.turn = 0.04 * s;
+    P.coat = { dz: -6, dx: 1.6 * s, fl: 3 + 2 * Math.cos(2 * p), ph: p }; return P; }
   /* one leg of a running stride. u: 0 = touchdown (foot planted ahead), stance to D, then the swing: heel kicks up, knee drives forward, shin reaches */
   function runLeg(u, Q) { u = ((u % 1) + 1) % 1; var D = Q.D, t, k, fa, w;
     if (u < D) { var s = u / D; t = Q.t0 - (Q.t0 - Q.t1) * s; k = Q.k0 + Q.kc * Math.sin(PI * Math.min(1, s * 0.95)) + (Q.k1 - Q.k0) * s * s * s; fa = -0.1 + 0.62 * s * s * s; }
@@ -802,7 +892,9 @@
    * lean, head nod (about the neck), upper-arm a / forearm b (left, right), thigh t / knee k / foot f (left, right), air (flight lift, from the sheet's bottom edge), tail dz, head tilt */
   var TAILK = 1.4, TAILHY = 14;
   var RFIT = [[0.465, -0.525, -0.574, 1.016, 0.072, 1.602, 0.764, 0.724, -0.781, -0.032, 2.27, 0.492, 0.919, -69.15, -0.034], [0.518, -0.311, -0.091, 1.645, -0.268, 1.856, 0.702, 1.081, -0.787, 1.131, 1.669, -0.8, 0.919, -44.05, -0.049], [0.466, -0.208, 0.566, 1.351, -0.117, 2.045, 0.192, 0.802, -0.8, 1.33, 2.299, 0.9, 0.919, -45.255, 0.165], [0.392, -0.189, 0.859, 1.481, -0.648, 1.502, -0.095, 0.898, 0.601, 1.272, 2.069, -0.186, 9.191, -33.735, 0.049], [0.37, -0.305, 0.866, 1.593, -1.556, 1.008, -0.495, 1.062, 0.692, 1.123, 1.251, -0.8, 17.463, -23.8, 0.158], [0.262, -0.22, 0.836, 2.575, -1.136, 1.49, -0.545, 1.643, 0.898, 0.83, 0.925, -0.8, 5.515, -33.775, 0.043], [0.465, -0.525, 0.072, 1.602, -0.574, 1.016, -0.032, 2.27, 0.492, 0.764, 0.724, -0.781, 0.0, -69.15, 0.034], [0.518, -0.311, -0.268, 1.856, -0.091, 1.645, 1.131, 1.669, -0.8, 0.702, 1.081, -0.787, 0.0, -44.05, 0.049], [0.466, -0.208, -0.117, 2.045, 0.566, 1.351, 1.33, 2.299, 0.9, 0.192, 0.802, -0.8, 0.0, -45.255, -0.165], [0.392, -0.189, -0.648, 1.502, 0.859, 1.481, 1.272, 2.069, -0.186, -0.095, 0.898, 0.601, 7.353, -33.735, -0.049], [0.37, -0.305, -1.556, 1.008, 0.866, 1.593, 1.123, 1.251, -0.8, -0.495, 1.062, 0.692, 19.301, -23.8, -0.158], [0.262, -0.22, -1.136, 1.49, 0.836, 2.575, 0.83, 0.925, -0.8, -0.545, 1.643, 0.898, 6.434, -33.775, -0.043]];
-  function ryoRun(i, n, row) { var q = RFIT[i % 12], P = base(), p = i / n * PI * 2;
+  /* v3d (Erik t3932u): RFIT2 = Ryo's SIDE run re-fitted to the previous model's (8a761a3a) jog sheet: silhouette IoU + shoe-position landmarks per frame (6-frame half cycle, mirrored legs / arms for the second half) */
+  var RFIT2 = [[0.3, -0.525, -0.289, 1.276, -0.493, 1.302, 0.414, 0.774, -0.215, -0.337, 1.935, 0.5, 0, -42.9, 0.0], [0.3, -0.35, -0.551, 1.495, -0.418, 1.291, 0.152, 0.736, 0.183, 0.161, 2.254, 0.5, 0, -42.9, 0.0], [0.3, -0.35, -0.014, 1.501, 0.373, 1.305, -0.113, 0.602, -0.8, 0.565, 2.169, 0.9, 3.719, -42.9, 0.0], [0.292, -0.35, 0.709, 1.551, -1.198, 0.382, -0.285, 0.673, 0.601, 0.837, 1.984, 0.415, 11.991, -42.9, 0.0], [0.3, -0.35, 0.566, 1.558, -1.191, 0.453, -0.41, 1.067, 0.5, 0.823, 1.466, 0.36, 17.463, -42.9, 0.0], [0.262, -0.35, 0.456, 2.575, -0.846, 0.03, -0.445, 1.388, 0.898, 0.475, 0.79, -0.5, 0, -42.9, 0.0], [0.3, -0.525, -0.493, 1.302, -0.289, 1.276, -0.337, 1.935, 0.5, 0.414, 0.774, -0.215, 0, -42.9, 0.0], [0.3, -0.35, -0.418, 1.291, -0.551, 1.495, 0.161, 2.254, 0.5, 0.152, 0.736, 0.183, 0, -42.9, 0.0], [0.3, -0.35, 0.373, 1.305, -0.014, 1.501, 0.565, 2.169, 0.9, -0.113, 0.602, -0.8, 3.719, -42.9, 0.0], [0.292, -0.35, -1.198, 0.382, 0.709, 1.551, 0.837, 1.984, 0.415, -0.285, 0.673, 0.601, 11.991, -42.9, 0.0], [0.3, -0.35, -1.191, 0.453, 0.566, 1.558, 0.823, 1.466, 0.36, -0.41, 1.067, 0.5, 17.463, -42.9, 0.0], [0.262, -0.35, -0.846, 0.03, 0.456, 2.575, 0.475, 0.79, -0.5, -0.445, 1.388, 0.898, 0, -42.9, 0.0]];
+  function ryoRun(i, n, row) { var q = (root.RA_SIDE ? RFIT2 : RFIT)[i % 12], P = base(), p = i / n * PI * 2;
     P.lean = q[0]; P.nodN = q[1]; P.arm.L = { a: q[2], b: q[3], s: 0.1, s2: -0.18 }; P.arm.R = { a: q[4], b: q[5], s: 0.1, s2: -0.18 }; P.fist = { L: 1, R: 1 };
     P.leg.L = { t: q[6], k: q[7], s: 0.07, f: q[8] }; P.leg.R = { t: q[9], k: q[10], s: 0.07, f: q[11] }; P.air = q[12]; P.tilt = q[14]; P.turn = 0.04 * Math.sin(p);
     P.coat = { dz: q[13] * TAILK, dx: 5 * Math.sin(p), fl: 16 + 4 * Math.cos(2 * p), ph: p * 2, hy: TAILHY }; return P; }
@@ -835,7 +927,7 @@
     P.arm.R = { a: 0.95, b: 0.55, s: 0.0, s2: -0.3 }; P.arm.L = { a: 0.9, b: 0.75, s: 0.32, s2: -0.85 };
     P.lean = 0.08; P.nod = 0.02; P.breath = b * 0.5; P.pony = 0.3; P.prop = 'katana'; P.coat = { dz: -6, dx: -3, fl: 4, ph: 0.6 }; return P; }
   /* ground the pose: put the lowest sole on the floor */
-  function grounded(P) { var J = joints(P), lo = Math.min(J.ankL[1], J.ankR[1], J.toeL[1], J.toeR[1]), kn = Math.min(J.kneeL[1], J.kneeR[1]) - 3; P.py = (P.py || 0) - (Math.min(lo - 5, kn)); return P; }
+  function grounded(P) { var J = joints(P.legPitch ? Object.assign({}, P, { legPitch: 0 }) : P), lo = Math.min(J.ankL[1], J.ankR[1], J.toeL[1], J.toeR[1]), kn = Math.min(J.kneeL[1], J.kneeR[1]) - 3; P.py = (P.py || 0) - (Math.min(lo - 5, kn)); return P; }
   var FACE = { front: 0, right: PI / 2, back: PI, left: -PI / 2 };
   function cellCanvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
   function props(g, J, o, P) { if (!P.prop) return; var pr = function (p) { return proj({ A: o.A, cx: o.cx, gy: o.gy, k: o.k }, p); }, k = o.k, h = pr(J.handR), w = pr(J.wrR), e = pr(J.elR);
