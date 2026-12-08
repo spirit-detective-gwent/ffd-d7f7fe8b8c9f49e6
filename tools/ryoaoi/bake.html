@@ -68,10 +68,10 @@ JOBS.csit=function(){var c=F.cellCanvas(4*CW,4*CH),g=c.getContext('2d');
 var CAPS={snk_cap:'snk',opn_cap:'opn',walk_cap:'walk',jog_cap:'jog',rdy_cap:'rdy',sit_cap:'sit',midsit_cap:'midsit'};
 /* Erik t3898u (Dec 7 2026): Ryo's legs a little longer so they show under his big torso. Same K (calibrated on the old idle), so his head and
  * torso keep their pixel size and he grows by the extra leg. Applied to every sheet he walks, runs, carries or squares up in. */
-var LEGX={RYO:{thigh:6,shin:4}}, FPITCH=0.14, FGYO=-3, LONGJOBS={walk:1,jog:1,carry:1,hcarry:1,rdy:1,kit:1,craft:1,csit:1,sparkn:1};
+var LEGX={RYO:{thigh:6,shin:4}}, FPITCH=0.14, FGYO=-3, LONGJOBS={walk:1,jog:1,carry:1,hcarry:1,rdy:1,kit:1,craft:1,csit:1,sparkn:1,cact:1,pat:1,gpick:1,gplant:1,ppick:1,cin:1};
 window.bake=function(who,of,job){window.CURJOB=job;WHO=who;calib(who);var id=of?who+'_'+of:who,base=CAPS[job]||job,VS=F.VARS[id].S,X=!window.RA_OLDLEGS&&LEGX[who]&&LONGJOBS[base]?LEGX[who]:null;
   if(X)F.VARS[id].S=Object.assign({},VS,{thigh:VS.thigh+X.thigh,shin:VS.shin+X.shin,hipY:VS.hipY+X.thigh+X.shin});
-  window.RA_PLAIN_BACK=who==='RYO'&&LONGJOBS[base]&&!window.RA_OLDLEGS?1:0; /* Erik (Dec 7): no stray stripes on the back / sides of Ryo's jacket */
+  window.RA_PLAIN_BACK=who==='RYO'&&LONGJOBS[base]&&!window.RA_OLDLEGS?1:0;window.RA_GDY=X?1:0; /* Erik (Dec 7): no stray stripes on the back / sides of Ryo's jacket */
   try{F.use(id);var cap=CAPS[job],V=F.VARS[id],old=V.cap;
   if(cap){V.cap=V.cap||'#2c2a38';V.capBand=V.capBand||'#c4262e';}
   var c=JOBS[cap||job]();if(cap){V.cap=old;}return c.toDataURL('image/webp',0.95);}finally{F.VARS[id].S=VS;}};

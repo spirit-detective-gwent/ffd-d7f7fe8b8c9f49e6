@@ -30,13 +30,16 @@
   };
   function props(g, J, o, L) { (L || []).forEach(function (q) { PR[q[0]](g, J, o, q[1] || {}); }); }
   /* ---------- poses ---------- */
+  /* nurse-fix: with Ryo's longer legs (bake.html sets RA_GDY) his body rides ~10 units higher, so the hands that touch something in the WORLD
+   * (the ground, the vending tray, the nurse's hands on his arm) are pulled back to the old height; body-relative hands (mouth, chest) ride along. */
+  var PAT_LO = 0.16, PAT_LO2 = 0; function G(v) { return root.RA_GDY ? v : 0; }
   function squat(d) { /* d 0 stand .. 1 deep: knees out, back fairly upright, hands toward the ground in front */ var P = P0();
     P.leg.L = { t: 1.2 * d, k: 2.1 * d + 0.1, s: 0.1 + 0.3 * d, f: 0 }; P.leg.R = { t: 1.2 * d, k: 2.1 * d + 0.1, s: 0.1 + 0.3 * d, f: 0 }; P.lean = 0.42 * d; P.nod = 0.25 * d; P.coat = { dz: 10 * d, dx: 0, fl: 6 * d, ph: 0, hy: 30 * d }; return P; }
   function handsTo(P, L, R) { if (L) P.arm.L = { ik: L, a: 0, b: 0, pole: [-0.6, -0.3, -1] }; if (R) P.arm.R = { ik: R, a: 0, b: 0, pole: [0.6, -0.3, -1] }; return P; }
   function pick(f, kind) { /* gpick / gplant / ppick, front view: stand, crouch, at the ground, rising with it, show it, done */
     var d = [0, 0.55, 1, 0.55, 0, 0][f], P = squat(d), held = kind !== 'gplant' ? (f >= 3 && f <= 4) : (f <= 2), L = [];
     if (f === 1) handsTo(P, [-6, -38, 18], [6, -38, 18]);
-    if (f === 2) handsTo(P, [-5, -60, 24], [5, -60, 24]);
+    if (f === 2) handsTo(P, [-5, -60 - G(4.1), 24], [5, -60 - G(4.1), 24]);
     if (f === 3) handsTo(P, [-4, -10, 18], [5, -12, 18]);
     if (f === 4) handsTo(P, [-3, 28, 15], [6, 22, 13]);
     if (f === 0 && kind === 'gplant') handsTo(P, [-3, 26, 14], null);
@@ -44,7 +47,7 @@
     if (kind === 'gplant' && f >= 3) L.push(['sprout', { ground: 1, dx: 0 }]);
     return { P: P, props: L }; }
   function pat(f) { /* clinic: holds the left forearm out to be bandaged, wraps appear from frame 3 */ var P = P0(); P.lean = 0.0;
-    if (f >= 2) { var t = Math.min(1, (f - 1) / 2); P.arm.L = { a: lerp(0.1, 1.0, t), b: lerp(0.2, 0.4, t), s: 0.08, s2: 0.0 }; }
+    if (f >= 2) { var t = Math.min(1, (f - 1) / 2); P.arm.L = { a: lerp(0.1, 1.0 - G(PAT_LO), t), b: lerp(0.2, 0.4 + G(PAT_LO2), t), s: 0.08, s2: 0.0 }; }
     return { P: P, props: [['wrap', { n: f < 3 ? 0 : Math.min(4, f - 2) }]] }; }
   function cin(f) { /* the medallion flame charge: left hand comes up in front, the flame grows in it */ var P = P0(); var t = Math.min(1, f / 2);
     P.arm.L = { a: lerp(0.3, 1.2, t), b: lerp(0.4, 0.95, t), s: 0.08 }; P.lean = 0.02; P.nod = 0.06;
@@ -54,9 +57,9 @@
     if (row === 0) { var u = [0, 0.6, 1, 1, 0.7, 0][f]; handsTo(P, null, [6 - 4 * u, lerp(-8, 70, u), lerp(14, 17, u)]); if (f < 5) L.push(['onigiri', { s: f < 4 ? 1 : 0.6 }]); P.nod = -0.08 * u; }
     if (row === 1) { var u = [0.2, 0.6, 1, 1, 0.6, 0.2][f]; handsTo(P, null, [5 - 3 * u, lerp(-4, 70, u), lerp(14, 15, u)]); L.push(['can', { tilt: -1.2 * Math.max(0, u - 0.5) * 2 }]); P.nod = -0.18 * Math.max(0, u - 0.6) * 2.5; }
     if (row === 2) { handsTo(P, [-2, 10 + (f % 2) * 3, 18], [8 - (f % 3) * 4, 14 + (f % 2) * 3, 20]); L.push(['wrap', { n: Math.min(4, f) }]); P.nod = 0.2; }
-    if (row === 3) { var d = [0, 0.5, 0.8, 0.4, 0, 0][f]; P = squat(d); if (f === 1) handsTo(P, null, [6, -34, 18]); if (f === 2) handsTo(P, null, [5, -52, 22]); if (f === 3) handsTo(P, null, [5, -18, 16]); if (f === 4) handsTo(P, null, [3, 70, 16]); if (f === 5) handsTo(P, null, [6, 12, 14]); if (f >= 2) L.push(['pill', {}]); }
+    if (row === 3) { var d = [0, 0.5, 0.8, 0.4, 0, 0][f]; P = squat(d); if (f === 1) handsTo(P, null, [6, -34, 18]); if (f === 2) handsTo(P, null, [5, -52 - G(5.9), 22]); if (f === 3) handsTo(P, null, [5, -18, 16]); if (f === 4) handsTo(P, null, [3, 70, 16]); if (f === 5) handsTo(P, null, [6, 12, 14]); if (f >= 2) L.push(['pill', {}]); }
     if (row === 4) { var d = [0, 0.7, 1, 0.4, 0, 0][f]; P = squat(d); if (f === 0) L.push(['lantern', { ground: 1, dx: 4, glow: 0.8 }]); if (f === 1) { handsTo(P, null, [6, -40, 18]); L.push(['lantern', { ground: 1, dx: 4, glow: 0.8 }]); }
-      if (f === 2) { handsTo(P, null, [5, -58, 22]); L.push(['lantern', { glow: 1 }]); } if (f === 3) { handsTo(P, null, [6, -6, 18]); L.push(['lantern', { glow: 1 }]); } if (f === 4) { handsTo(P, null, [10, 56, 18]); L.push(['lantern', { glow: 1.4 }]); } if (f === 5) { handsTo(P, null, [6, 46, 14]); L.push(['lantern', { glow: 1.2 }]); } }
+      if (f === 2) { handsTo(P, null, [5, -58 - G(4.1), 22]); L.push(['lantern', { glow: 1 }]); } if (f === 3) { handsTo(P, null, [6, -6, 18]); L.push(['lantern', { glow: 1 }]); } if (f === 4) { handsTo(P, null, [10, 56, 18]); L.push(['lantern', { glow: 1.4 }]); } if (f === 5) { handsTo(P, null, [6, 46, 14]); L.push(['lantern', { glow: 1.2 }]); } }
     return { P: P, props: L }; }
   /* gym (side view, facing right, 8 x 3): row 0 jab / cross combos on the bag, row 1 hooks, row 2 knee + front kick + roundhouse */
   function guard(P, b) { P.arm.L = { a: 0.95, b: 1.5, s: 0.2, s2: -0.25 }; P.arm.R = { a: 0.5, b: 1.95, s: 0.22, s2: -0.35 }; P.leg.L = { t: 0.3, k: 0.22, s: 0.2 }; P.leg.R = { t: -0.28, k: 0.18, s: 0.2 }; P.lean = 0.08; P.breath = (b || 0) * 0.5; return P; }

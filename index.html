@@ -87774,7 +87774,7 @@ try { glintReg('gkbar', function () { if (typeof gymRoom !== 'function' || gymRo
    * medallion flame charge), the seated stills (+ caps, annex), the clinic stand with the wrapped arm and the lying-down pair, all on the same rig;
    * the worn-gear overlays moved onto the new heads / hips (tools/ryoaoi/govfix.py), SIT_ART points + LAMP_EAR follow. */
   var CL = ['amb', 'ambv', 'gym', 'cact', 'pat', 'gpick', 'gplant', 'ppick', 'cin'], ST = ['sit', 'sit_cap', 'midsit', 'midsit_cap', 'lie'], T2 = 'ra3';
-  function u2(k) { return 'world/' + k + '.webp?v=' + T2; }
+  function u2(k) { return 'world/' + k + '.webp?v=' + (/^(of_)?ryo_(\w+_)?(cact|pat|gpick|gplant|ppick|cin)$/.test(k) ? 'ns2' : T2); } /* ns2: Ryo's standing action clips rebaked on the longer legs + plain jacket (nurse-fix) */
   WHO.forEach(function (w) { CL.forEach(function (s) { if (w === 'aoi' && s === 'cin') return; var key = w + '_' + s; IMG[key] = u2(key);
       if (typeof OF_BASE !== 'undefined' && (key in OF_BASE)) OF_BASE[key] = IMG[key]; if (UB && (key in UB)) UB[key] = IMG[key];
       OFK.forEach(function (k) { IMG['of_' + w + '_' + k + '_' + s] = u2('of_' + w + '_' + k + '_' + s); }); });
