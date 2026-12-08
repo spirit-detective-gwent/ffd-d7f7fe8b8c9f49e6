@@ -114,7 +114,7 @@ async def main():
             # ---- the three-day wake-up
             await J(pg, "window.__lines=[];try{window.__setSpeed&&window.__setSpeed(1)}catch(e){};CH2BAN.threeDays()"); speed.WF[0] = 1  # the wake-up + flashback card at 1x (CSS fades are real-time)
             fl = False; f2 = False
-            for i in range(260):
+            for i in range(700):  # the staged wake (ch2-arrival) has extra rows; 260 polls ran out mid-scene
                 ph = await J(pg, "FFF_FC.phase||''")
                 if ph == 'flash':
                     if not fl: fl = True; await pg.wait_for_timeout(420); await shot(pg, 'flashback_f1')

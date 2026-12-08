@@ -1,8 +1,20 @@
-# START HERE (handoff entry point, Dec 7 2026, 4:50 PM EST)
+# START HERE (handoff entry point, Dec 7 2026, 4:50 PM EST; release update Dec 8 2026, ~1 AM EST)
+
+**RELEASE v6.5.83 (Dec 8 2026, ~1 AM EST):** `ch1-redraw` (23de133), `save-solid` (f4d6f8c) and `ch2-arrival-582` (7fe342a) are merged onto main 15bc4e1 and published as **v6.5.83** (FFF_BUILD v6583; version-bump commit a219de8 on branch `rel-6583`; the published main commit is the one that adds this line, see `git log -1 origin/main`). Release worktree: `/workspace/rel-6583/wt`. **Branch new work off `origin/main`**, not off the three old worktrees. Erik is doing tonight's play-through himself, and the slow-phone check was skipped for this release, so if he reports anything from either, it's yours to fix.
+
+## Arrival scenes: open fix list (Erik accepted them as-is for this release; fixing was stopped)
+Full list: **`/workspace/ch2-arrival-582/ARRIVAL_FIXES_FOR_OTHER_BOT.md`** (copy in the repo root: `ARRIVAL_FIXES_FOR_OTHER_BOT.md`; its relative paths are relative to `/workspace/ch2-arrival-582`). Summary:
+- Genji's door exit on the fierce and strategic paths was checked only by frames in 3x clips (balanced is confirmed).
+- Bump: no visible camera push or clench close-up at game scale; Tetsu's look-back (timing changed in 190b7c5) was never reviewed; a STALL log line is probably a harness false alarm.
+- Block won: the run-back and help pose read small and the lanterns cover them; the three guards closing on Aoi aren't clear.
+- Three-day wake (wake3) and the Block-loss wake: Ryo/Aoi/Genji can show STANDING for a moment before the cot is set (likely STG.pre is missing or wiped by stgClear()).
+- Vending, lookout and Ban "!" markers were never checked; the clearer wake_enf sit-up is committed but never recorded.
+- pt_fc 'lesson follows' failed once at 4x on the arrival branch and was never rerun at 1x (see the release suite results below).
+- "x30" in the HUD is just the ¥30 money counter. No fix needed.
 
 **What's done:** On branch `ch1-redraw` the approved Alley Cat v3 is in the game: the rotoscoped crouch-walk sneak (Ryo + Aoi, uniform + 13 outfits) and the v3 paired takedowns (Ryo kneeling-headlock pull-up KO, Aoi sheathed-sword hook + hilt slam KO), with the cinematic sting (1.42x approach / 1.55x hit, 0.35x slow-mo, 330 ms hit-stop + hit sound). A lone enemy stays down (KO); a crew goes to battle from the hit freeze. The cast redraw is done for the Ch1 leads' cast on the shared bases (Bando, Mizuno, Gouki thick, the girls Mai/Paint/Hina/Mio/Kaede/Aya, bullies 1-4, Kenta, Yuto, art/cafe students, hall monitor, Kurata) and the cast tail of 18 background walkers + stu_mori/tanaka/kimura (commit 81f00f0). Nothing is pushed or published.
 
-**Where to pick up:** worktree **`/workspace/ch1-redraw/wt`**, branch **`ch1-redraw`** (latest code; commit 9f167d0 + the handoff commit that adds this file). Next job for the other bot: **the remaining cast redraw** (guide: CAST_REDRAW_HOWTO.md). Second job for the ambush bot: new regular front/back ambush (guide: TAKEDOWN_ANIMATION_HOWTO.md section 7).
+**Where to pick up (before the release; the code is now on main):** worktree **`/workspace/ch1-redraw/wt`**, branch **`ch1-redraw`** (latest code; commit 9f167d0 + the handoff commit that adds this file). Next job for the other bot: **the remaining cast redraw** (guide: CAST_REDRAW_HOWTO.md). Second job for the ambush bot: new regular front/back ambush (guide: TAKEDOWN_ANIMATION_HOWTO.md section 7).
 
 **Remaining cast redraw list (not started):**
 - drum (marching band uniform). Overworld sheets are embedded in index.html (`drum_map`, `drum_walk`, `drum_hurt`, `drum_kn`, `drum_lie`, `drum_run`); the cel-foe files are `/workspace/ch1-redraw/wt/world/celfoe_drum.webp`, `celfoe_drum_face.webp`, `celfoe_drum_pain.webp`.
@@ -12,6 +24,13 @@
 - Genji / Tatsumi: Tatsumi overworld `/workspace/ch1-redraw/wt/world/tatsumi_{walk,idle,map}.webp` (tatsumi_fig = card battle art, do not touch); Genji appears in his lesson scene through the `opnPose` / `ryo_amb` / `ryo_opn` sheets, which are shared with Alley Cat, so leave those sheets alone unless Erik says otherwise.
 
 **Stale note:** `AUDIT.md` line 7 ("Not yet done: drum ..., stu_tanaka/mori/kimura, daichi, iori, owv_boy, rc_/rs_ background boys") is out of date. Commit **81f00f0** already redrew daichi, iori, owv_boy, owv_girl, hc_haru, hc_kaito, hc_rin, the rc_* and rs_* background boys, and stu_mori/tanaka/kimura. Only **drum** on that line is still open (plus art_gen, s_pony, nurse, Genji/Tatsumi).
+
+## Release suites (v6.5.83, see the release report) and the kboy menu-hold fix
+- **Kboy regression from save-solid, fixed in this release.** Opening the Kitsune Boy handheld from the Menu (mini screen / VS CPU practice) left it stuck on a blank boot screen: save-solid's Menu hold (`menuHold` -> `FFF_FREEZE(true)`) froze the game clock while the Menu stayed open under the console. Fix in `index.html`: `hhPlay` calls `FFF_THAW(true)` when it opens while `FFF_MENU_OPEN` is set, and `kill` / `hhWarmDrop` call `FFF_FREEZE(true)` again if the Menu is still open when the console closes. Everywhere else the pause/Menu freeze is unchanged.
+- **Kboy (menu-hold fix, summary):** `FFF_THAW(true)` when the handheld opens from the pause Menu; `FFF_FREEZE(true)` again on close (kill / warm drop) if the Menu is still open. kboy 53/53 after the fix (49/53 before).
+- **td3route flake:** one release run had `aoi bully1 fight left 1 1` route as the regular ambush (the crew mate showed as "noticed" at the strike, `n:true` in the DIAG line). A single 1x rerun of that case and three full suite reruns all PASS, so it's treated as a timing flake under load. If it shows up again, look at `opnSnkNoticed` for crew mates. `tools/takedown/test_td3_route.sh` also had a bug: fails in its backgrounded `run` calls never reached the final verdict (now written to a temp flag file).
+- **Release suites (4x, SITE = release tree):** kboy 53/53, savesolid 60/60, pause 28/28, menu 15/15, gameover 36/36, td3route PASS, flow2 reached the end with 0 errors, stuck PASS, no_old_art pass, portrait_identity 217/217; baselines same as main: unisets 23/24, challengers 29/30, hhplace 158 pass / 9 fail, ch2ov 24/26, pt_fc 63/65 (roofTold x2), baseexp 75/80 (main 75 pass / 7 fail, same known fails). Not run (Erik's call for this release): the full play-through and the slow-phone check.
+- pt_fc 'lesson follows': not a game bug. The restaged three-day wake is longer than the test's 260-poll loop; the loop is now 700 polls (`tools/fourcorners/pt_fc.py` ~line 117).
 
 ## Open item: gray block in group Alley Cat clips (Erik: skip for now)
 In the 1x clips of the GROUP takedown (e.g. `/workspace/ch1-redraw/wt/shots/td3c/aoi_bully1_fight_left.mp4`) a few frames show a flat gray (126,127,130) block over the lower ~60% of the screen (with a zoomed strip on top), and a few dark slate (49,54,64) frames before the battle appears. Findings so far: page screenshots of the same run (4 runs, 150+ shots) never show it, the DOM stack is the normal one (the dark slate frames are the standard `canvas#wswirl` battle swirl), so it is **probably a recording artifact of the Playwright video capture, but unproven**. No game code was changed for it. **Only look into it if Erik reports a gray/flat flash in the real game.** Notes: `/workspace/ch1-redraw/test/grayflash_notes.md` (copy in the repo: `tools/takedown/grayflash_notes.md`); probe tool: `/workspace/ch1-redraw/wt/tools/takedown/domprobe.py` (screenshots + element stacks after the back tap).
@@ -33,7 +52,11 @@ Keep 60fps, use no always-on loops, run 4x play-throughs (1x reruns for failures
 ## Every notes file and tool (absolute paths)
 | What | Path |
 |---|---|
-| This entry point | `/workspace/handoff/START_HERE.md` and `/workspace/ch1-redraw/wt/START_HERE.md` (identical) |
+| This entry point | `/workspace/handoff/START_HERE.md` and `START_HERE.md` at the repo root (`/workspace/rel-6583/wt/START_HERE.md`) (identical; the copy in `/workspace/ch1-redraw/wt` is the older pre-release one) |
+| Arrival scenes fix list | `/workspace/ch2-arrival-582/ARRIVAL_FIXES_FOR_OTHER_BOT.md` (repo copy: `/workspace/rel-6583/wt/ARRIVAL_FIXES_FOR_OTHER_BOT.md`) |
+| Arrival suite runner (4x) | `/workspace/ch2-arrival-582/tools/ch2stage/run_suites_final.sh` |
+| Save-solid suite runner | `/workspace/save-solid/tests/run4.sh` |
+| v6.5.83 release suite runner + logs | `/workspace/rel-6583/run.sh`, `/workspace/rel-6583/test/` |
 | Cast redraw how-to (remaining cast) | `/workspace/handoff/CAST_REDRAW_HOWTO.md` |
 | Takedown / ambush animation how-to (front/back regular ambush: section 7) | `/workspace/handoff/TAKEDOWN_ANIMATION_HOWTO.md` (copy of `/workspace/ch1-redraw/wt/tools/takedown/ANIMATION_HOWTO.md`) |
 | Cast audit / base mapping | `/workspace/ch1-redraw/wt/AUDIT.md` |
@@ -56,5 +79,5 @@ Keep 60fps, use no always-on loops, run 4x play-throughs (1x reruns for failures
 - 60fps, no always-on loops. Max 3 enemies in a group.
 - Tests: 4x play-throughs (sped up in the harness only), rerun any failure at 1x, 0 console errors, `SITE`/`FFD`/`FFD_INDEX` on the tree under test, free ports, wait while load > 6, kill only your own PIDs.
 - Commit as you go (`git add` specific files). **Never push and never publish without Erik's explicit OK.**
-- Never write "fox fire"; say "medallion".
+- The old two-word game title is retired; say "medallion", not "seal".
 - Don't touch `index_fffonly.html`, `page.canvas.tsx.txt`, the scooter scene, House Rules UI, `gw-towermem`.

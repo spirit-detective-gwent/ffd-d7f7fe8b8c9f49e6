@@ -86368,6 +86368,8 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
     var G = A.GAMES.fighter(KH, C); G.in = G.in || {};
     var el = document.createElement('div'); el.id = 'j6hh'; if (desk) el.className = 'desk'; (document.body || document.documentElement).appendChild(el);
     var hid = warm ? warm.hid : hhFreeze(true); W.paused = true; W.dlg = true; W.path = []; if (W.ryo) W.ryo.v = 0;
+    /* save-solid: opened from the Menu (the Menu holds the game clock), the console needs a live clock to boot; the hold goes back on when it closes */
+    try { if (root.FFF_MENU_OPEN && root.FFF_THAW) root.FFF_THAW(true); } catch (eMH) {}
     if (!warm) { try { if (root.AUDIO && root.AUDIO.music) root.AUDIO.music(null); } catch (e1) {} }
     try { var ac = A.actx && A.actx(); if (ac && ac.state !== 'running' && ac.resume) ac.resume(); } catch (e2) {}
     hhSpeaker(true); hhEv(warm ? 'warm' : 'switch:on');
@@ -86536,7 +86538,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
     function kill(quit, warmOut) { if (done) return; var played = fought && !res; done = true; cancelAnimationFrame(raf); if (panel) { panel.remove(); panel = null; }
       try { if (G.dispose) G.dispose(); } catch (eD) {} if (!warmOut) plate.width = plate.height = 0; scr.width = scr.height = 0; cv.width = cv.height = 0; if (lastFr) lastFr.width = lastFr.height = 0; if (el.parentNode) el.parentNode.removeChild(el); HHP = null;
       if (warmOut) { hhEv('close:warm'); return; }
-      hhUnfreeze(hid); hid = null; hhSpeaker(false);
+      hhUnfreeze(hid); hid = null; hhSpeaker(false); try { if (root.FFF_MENU_OPEN && root.FFF_FREEZE) root.FFF_FREEZE(true); } catch (eMF) {} /* the Menu is still open: hold the game again */
       W.paused = prev.paused; W.dlg = prev.dlg; if (W.ryo) W.ryo.v = 0; W.path = []; try { if (A.fgMusOff) A.fgMusOff(); } catch (eF) {} try { wMus(); } catch (eM) {} try { yenSync(); } catch (eY) {} hhEv('close:' + (quit ? 'quit' : 'done'));
       if (quit && o.onEnd) o.onEnd(false, true, false, played); }
     HHP = { key: key, kill: kill, st: function () { return st; }, G: G, cfg: cfg, go: go, end: end, res: function () { return res; },
@@ -86544,7 +86546,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
       power: function () { return { led: led, knob: knob, offT: offT, pinged: pinged, lower: el.classList.contains('lower'), logo: logo, spk: !!HH_SPK }; } };
     hhEv('open:' + (o.ch || 'cpu') + ':' + me + ':' + o.foe); if (warm) { G.start(); go('intro'); try { if (A.fgMus) A.fgMus(me); } catch (eW) {} } raf = requestAnimationFrame(tick); return true; }
   /* an Again hand-off nobody picked up: give the world back */
-  function hhWarmDrop() { var w = HH_WARM; HH_WARM = null; if (!w) return; hhUnfreeze(w.hid); hhSpeaker(false); try { w.plate.width = w.plate.height = 0; } catch (e) {} W.paused = w.prev.paused; W.dlg = w.prev.dlg; try { var A = HHA(); if (A && A.fgMusOff) A.fgMusOff(); } catch (e2) {} try { wMus(); } catch (e3) {} hhEv('warm:drop'); }
+  function hhWarmDrop() { var w = HH_WARM; HH_WARM = null; if (!w) return; hhUnfreeze(w.hid); hhSpeaker(false); try { if (root.FFF_MENU_OPEN && root.FFF_FREEZE) root.FFF_FREEZE(true); } catch (eMF) {} try { w.plate.width = w.plate.height = 0; } catch (e) {} W.paused = w.prev.paused; W.dlg = w.prev.dlg; try { var A = HHA(); if (A && A.fgMusOff) A.fgMusOff(); } catch (e2) {} try { wMus(); } catch (e3) {} hhEv('warm:drop'); }
 
   /* ======================= challengers in the world ======================= */
   function hhSpawnable(id) { var C = HH_CH[id], h = hhS(); if (id === 'sota' && typeof sotaGone === 'function' && sotaGone()) return false; /* sun3-sota: Ban, at the shrine */ if (C.ch === 2) { if (!h.own) return false; try { return !!C.cond(); } catch (e) { return false; } }
