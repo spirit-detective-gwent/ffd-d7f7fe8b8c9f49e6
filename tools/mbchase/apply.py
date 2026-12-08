@@ -64,7 +64,6 @@ sub("    /* scooters dumped in a rush at the curb, they run for the doors */ pc(
     "    /* they run from the curb for the doors (the scooters are in the station lot) */\n", tag='st5')
 sub("DZ.reset = function () { DZ.init(DZ.opt); };", "DZ.reset = function () { DZ.init(DZ.opt); };\n/* bike-merge: what the station scene alone needs (the atlases, the station name, the sound bed's audio), without building the old chase district */\nDZ.stationPrep = function (opt) { opt = opt || {}; load(opt.base || DZ.base || 'world/'); if (opt.station) DZ.name = opt.station; if (opt.audio) snd.init(opt.audio); };", tag='prep')
 # --- lines that named kick scooters ---
-sub("'No scooters in the arcade!'", "'No bikes in the arcade!'", n=3, tag='arcade')
 sub("The scooters are out of the rack. Ban\\u2019s motorcycle is long gone down Gate Avenue, and the train leaves in eight minutes.",
     "The scooters are out of the lot. Ban\\u2019s motorcycle is long gone down Gate Avenue, and the train leaves in eight minutes.", tag='ready')
 sub("place(ry, 0); place(ao, 0); try { sotaDusk(2); } catch (e1) {} camera(true); ev('world:chase:pickup'); }, then); }",
@@ -72,5 +71,11 @@ sub("place(ry, 0); place(ao, 0); try { sotaDusk(2); } catch (e1) {} camera(true)
 sub("(function () { if (typeof sotaShrine !== 'function' || sotaShrine._bk) return; var base = sotaShrine; sotaShrine = function (done) { base(function () {", "(function () { if (typeof sotaShrine !== 'function' || sotaShrine._bk) return; var base = sotaShrine; sotaShrine = function (done) { if (!root.FFF_BIKE_OFF) { try { mbPreload(); } catch (e0) {} } /* bike-merge: the chase frame loads while the shrine scene reads (a static dialog); its warm-up waits for the black at the rack cut */ base(function () {", tag='shrinepre')
 sub("chase Ban to the station on two folding kick scooters (1999: aluminium deck, T-bar, small wheels; Ernest t3570u-t3581u)",
     "chase Ban to the station on two folding kick scooters (1999: aluminium deck, T-bar, small wheels; Ernest t3570u-t3581u) [bike-merge: superseded by the motor-scooter chase, MB_BEGIN; this district chase is kept as bikeChaseOld, unused]", tag='oldhdr')
+# --- round 3: no kick-scooter art or wording left in Chapter 1 (Ernest: the locked-up vehicles are motor scooters) ---
+sub("function sotaWarm() { try { new Image().src = 'world/rk_atlas.webp?v=' + RKV; } catch (e) {}", "function sotaWarm() { try { new Image().src = 'world/mb_atlas.webp?v=' + RKV; } catch (e) {}", tag='warm')
+sub("'<p class=\"dim\">Two folding kick scooters are chained to the shrine fence. Aoi breaks the old lock with one strike.</p>'",
+    "'<p class=\"dim\">Two motor scooters stand chained together in the Gate Plaza lot, keys in. Aoi cuts the cable with one strike.</p>'", tag='oldtxt')
+sub("<p><b>Push ahead</b> to kick along, <b>tilt</b> to steer, <b>let go</b> to coast, <b>pull back</b> to brake.</p><p><b>Tap ahead</b> for a harder push-off. <b>Swipe up</b> to hop.</p>",
+    "<p><b>Push ahead</b> to open the throttle, <b>tilt</b> to steer, <b>let go</b> to coast, <b>pull back</b> to brake.</p><p><b>Tap ahead</b> for a burst of speed. <b>Swipe up</b> to hop.</p>", n=2, tag='oldhelp')
 open(P, 'w', encoding='utf-8').write(s)
 print('applied; index.html', len(s.encode('utf-8')), 'bytes')

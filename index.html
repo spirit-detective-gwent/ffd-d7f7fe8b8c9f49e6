@@ -34239,7 +34239,7 @@ var SOTA2 = { kS: 0.88, kB: 1.08, fist: [177.2, 126.0], stom: 132, eye: 58, hd: 
 IMG.s_boy_gf = 'world/s_boy_gf.webp?v=' + SOTA2.v; SHC.s_boy_gf = 2; SHR.s_boy_gf = 1; IMG.enforcer_punch2 = 'world/enforcer_punch2.webp?v=' + SOTA2.v; SHC.enforcer_punch2 = 2; SHR.enforcer_punch2 = 1;
 IMG.enforcer_punchb = 'world/enforcer_punchb.webp?v=' + SOTA2.v; SHC.enforcer_punchb = 2; SHR.enforcer_punchb = 1; IMG.sota_insert = 'world/sota_insert.webp?v=' + SOTA2.v; IMG.ryo_cuhd = 'world/ryo_cuhd.webp?v=' + SOTA2.v; /* v4: Ban's back-view punch (mk_punch_back.py), the one approved insert (t3613u), Ryo's shock close-up (render_ryo4.py) */
 IMG.s_boy_cuhd = 'world/s_boy_cuhd.webp?v=' + SOTA2.v; IMG.s_boy_lie = 'world/s_boy_lie.webp?v=' + SOTA2.v; /* gf = the impact frames (0 gasp, 1 fading), cuhd = the same two frames' head + shoulders at 12x for the face close-up */
-function sotaWarm() { try { new Image().src = 'world/rk_atlas.webp?v=' + RKV; } catch (e) {} ['s_boy_hurt', 's_boy_smile', 's_boy_kn', 's_boy_gf', 's_boy_cuhd', 's_boy_lie', 'enforcer_punchb', 'sota_insert', 'ryo_cuhd', 's_boy_idle', 'enforcer_idle', 'enforcer_walk'].forEach(function (k) { var u = IMG[k]; if (!u) return; var im = new Image(); im.src = u; if (im.decode) im.decode().catch(function () {}); (W.sotaWarm = W.sotaWarm || []).push(im); }); }
+function sotaWarm() { try { new Image().src = 'world/mb_atlas.webp?v=' + RKV; } catch (e) {} ['s_boy_hurt', 's_boy_smile', 's_boy_kn', 's_boy_gf', 's_boy_cuhd', 's_boy_lie', 'enforcer_punchb', 'sota_insert', 'ryo_cuhd', 's_boy_idle', 'enforcer_idle', 'enforcer_walk'].forEach(function (k) { var u = IMG[k]; if (!u) return; var im = new Image(); im.src = u; if (im.decode) im.decode().catch(function () {}); (W.sotaWarm = W.sotaWarm || []).push(im); }); }
 /* hold a sprite on one frame of a sheet (the hurt-frame lock: waddle / celLoop leave it alone while s.hurtA is set) */
 function sotaPose(s, sh, fr, row) { if (!s || !s.el || !IMG[sh]) return; if (s.loop) celLoopOff(s); s.hurtA = s.hurtA || { sota: 1 }; var k = s.k || 1, w = SPW * k, h = SPH * k, st = s.el.style;
   st.backgroundImage = 'url(' + IMG[sh] + ')'; if (SHC[sh]) frameBg(s.el, sh, fr, row, w, h); else { st.backgroundSize = w.toFixed(1) + 'px ' + h.toFixed(1) + 'px'; st.backgroundPosition = '0px 0px'; }
@@ -34606,7 +34606,7 @@ var DEF = { lane: [0, 4200], arcade: [4200, 11400], viaduct: [11400, 16000], pla
 var HALF = { lane: 92, arcade: 132, viaduct: 104, plaza: 236, shrine: 250, lot: 300 };
 var LINES = {
   lane: ['Careful!', 'Abunai yo!', 'Slow down, you two!', 'Oi, oi!', 'Goodness!', 'Not so fast!', 'Mind the water!'],
-  arcade: ['Hey, slow down!', 'Kids these days...', 'Watch it!', 'No bikes in the arcade!', 'My groceries!', 'Dangerous!', 'Is that a race?', 'Hey\u2014!', 'Mind the cart!'],
+  arcade: ['Hey, slow down!', 'Kids these days...', 'Watch it!', 'No scooters in the arcade!', 'My groceries!', 'Dangerous!', 'Is that a race?', 'Hey\u2014!', 'Mind the cart!'],
   viaduct: ['Whoa!', 'Oi! Watch it!', 'Crazy kids...', 'Hey!', 'Where\u2019s the fire?'],
   plaza: ['No running!', 'Careful!', 'Whoa, whoa!', 'Your train\u2019s going!'] };
 function build(opt) { var B = {}, r = rng(opt.seed || 1999); Object.keys(DEF).forEach(function (k) { B[k] = (opt.beats && opt.beats[k]) || DEF[k]; });
@@ -34694,7 +34694,7 @@ function build(opt) { var B = {}, r = rng(opt.seed || 1999); Object.keys(DEF).fo
   /* telegraphing pedestrians: already on the curb, then they step out when the riders are ~2 s out; one side stays open */
   npc({ id: 'step_lane', sp: 'nq_mori', s: 2500, d: half.lane - 16, face: 1, mode: 'walk', v: 0, beat: 'lane', solid: 1, crossD: { from: half.lane - 16, to: -half.lane + 28, speed: 30, goAt: 500 }, lines: ['Abunai yo!', 'Careful!'] });
   npc({ id: 'step_arc', sp: 'hc2_mayuY', s: 7200, d: half.arcade - 20, face: 1, mode: 'walk', v: 0, beat: 'arcade', solid: 1, prop: 'bag', crossD: { from: half.arcade - 20, to: 16, speed: 28, goAt: 520 }, lines: ['Watch it!', 'Hey\u2014!'] });
-  npc({ id: 'cart_arc', sp: 'nq_tomeY', s: 8800, d: -44, face: 3, mode: 'walk', v: -10, beat: 'arcade', solid: 1, prop: 'cart', lines: ['My groceries!', 'No bikes in the arcade!'] });
+  npc({ id: 'cart_arc', sp: 'nq_tomeY', s: 8800, d: -44, face: 3, mode: 'walk', v: -10, beat: 'arcade', solid: 1, prop: 'cart', lines: ['My groceries!', 'No scooters in the arcade!'] });
   npc({ id: 'step_via', sp: 'nq_hase', s: 12400, d: -half.viaduct + 18, face: 2, mode: 'walk', v: 0, beat: 'viaduct', solid: 1, crossD: { from: -half.viaduct + 18, to: 56, speed: 26, goAt: 500 }, lines: ['Oi! Watch it!'] });
   DZ.side.sort(function (a, b) { return a.s - b.s; }); DZ.up.sort(function (a, b) { return a.s - b.s; }); DZ.lives = DZ.up.filter(function (u) { return u.k === 'crates'; }); DZ.lives.forEach(function (u) { u.live = 1; }); /* crate stacks are drawn live (not baked into the ground chunks) so a crash can jolt and topple them */ DZ.npcs.sort(function (a, b) { return a.s - b.s; }); }
 /* ------------------------------------------------------------------ people ------------------------------------------------------------------ */
@@ -34717,7 +34717,7 @@ function people(r, B, half) { var L = B.lane, A = B.arcade, V = B.viaduct, P = B
   DZ.up.filter(function (u) { return u.gacha; }).forEach(function (u) { npc({ id: 'gacha1', sp: 'nq_gachaY', s: u.s - 30, d: u.d - 14, face: 3, mode: 'gacha', beat: 'arcade', lines: ['Whoa!'] }); npc({ id: 'gacha2', sp: 'npc3_kid', s: u.s - 34, d: u.d + 18, face: 3, mode: 'gacha', beat: 'arcade', lines: ['So cool...'] }); });
   DZ.side.filter(function (p) { return p.beat === 'arcade'; }).forEach(function (p, i) { var dd = p.sd * (ha - 20);
     if (p.k === 'ramen' && !DZ.npcs.some(function (n) { return n.sp === 'nq_udonY'; })) npc({ id: 'cook', sp: 'nq_udonY', s: p.s + 80, d: dd, face: 0, mode: 'shop', beat: 'arcade', lines: ['Hey! Not through here!'] });
-    if (p.k === 'yaoya' && i < 8) npc({ id: 'sweep_a', sp: 'nq_bandaiY', s: p.s + 100, d: dd - p.sd * 14, face: 0, mode: 'sweep', prop: 'broom', beat: 'arcade', lines: ['No bikes in the arcade!'] }); });
+    if (p.k === 'yaoya' && i < 8) npc({ id: 'sweep_a', sp: 'nq_bandaiY', s: p.s + 100, d: dd - p.sd * 14, face: 0, mode: 'sweep', prop: 'broom', beat: 'arcade', lines: ['No scooters in the arcade!'] }); });
   npc({ id: 'cyc_a', sp: 'npc_fence2', s: f(A, 0.62), d: 40, face: 3, mode: 'cycle', v: 70, beat: 'arcade', back: 1, lines: ['Hey\u2014!'] });
   /* under the viaduct: a drinker at the yakitori, a worker, a tipsy salaryman; the plaza: the payphone caller, a taxi driver, commuters */
   npc({ id: 'drink', sp: 'npc_fence', s: f(V, 0.2), d: hv - 30, face: 2, mode: 'shop', beat: 'viaduct', lines: ['Oi! Watch it!'] });
@@ -35346,10 +35346,10 @@ function bikeChaseOld(done, opt) { opt = opt || {}; if (W.bike) return; ev('worl
   var go = function () { if (typeof sotaRackEnd === 'function') sotaRackEnd(); /* t3641u: the rack's overlay riders hand over to the chase */ bkBuild(B); bkInput(B); bkPlace(B, 0); B.last = performance.now(); B.raf = requestAnimationFrame(function f(now) { if (W.bike !== B) return; bkTick(B, now); if (W.bike === B && !B.end) B.raf = requestAnimationFrame(f); }); };
   if (opt.quick) { go(); return B; }
   if (opt.handoff) { /* t3641u: the sota ending already played the lines + the take-out ('The 5:00 to Ch\u016b\u014d. Eight minutes.' / 'Then we ride.'): straight to the tip and the ride */
-    W.dlg = true; helpTip('bike', { t: bkTod().title, h: '<p><b>Push ahead</b> to kick along, <b>tilt</b> to steer, <b>let go</b> to coast, <b>pull back</b> to brake.</p><p><b>Tap ahead</b> for a harder push-off. <b>Swipe up</b> to hop.</p>' }); go(); return B; }
-  scene(null, [['', '<p class="dim">Two folding kick scooters are chained to the shrine fence. Aoi breaks the old lock with one strike.</p>'],
+    W.dlg = true; helpTip('bike', { t: bkTod().title, h: '<p><b>Push ahead</b> to open the throttle, <b>tilt</b> to steer, <b>let go</b> to coast, <b>pull back</b> to brake.</p><p><b>Tap ahead</b> for a burst of speed. <b>Swipe up</b> to hop.</p>' }); go(); return B; }
+  scene(null, [['', '<p class="dim">Two motor scooters stand chained together in the Gate Plaza lot, keys in. Aoi cuts the cable with one strike.</p>'],
     ['aoi', 'The station\u2019s past the Front Gate. Eight minutes.'], ['ryo', 'Then we go.']], function () {
-    W.dlg = true; helpTip('bike', { t: bkTod().title, h: '<p><b>Push ahead</b> to kick along, <b>tilt</b> to steer, <b>let go</b> to coast, <b>pull back</b> to brake.</p><p><b>Tap ahead</b> for a harder push-off. <b>Swipe up</b> to hop.</p>' });
+    W.dlg = true; helpTip('bike', { t: bkTod().title, h: '<p><b>Push ahead</b> to open the throttle, <b>tilt</b> to steer, <b>let go</b> to coast, <b>pull back</b> to brake.</p><p><b>Tap ahead</b> for a burst of speed. <b>Swipe up</b> to hop.</p>' });
     go(); });
   return B; }
 function bkBuild(B) { var e = B.el = document.createElement('div'); e.id = 'bkui'; e.innerHTML = '<canvas class="town"></canvas><div class="riders"></div><canvas class="over"></canvas><div class="hud"><b class="clk">' + bkClock({ t: 0 }) + '</b><em>' + bkTod().tag + '</em><div class="bar"><i class="me"></i><u style="left:' + (BK.A.length && (100 * B.sA / (B.sA + BK.plat))).toFixed(1) + '%"></u><u style="left:' + (100 * (B.sA + 4200) / (B.sA + BK.plat)).toFixed(1) + '%"></u><u class="g" style="left:' + (100 * (B.sA + BK.gate) / (B.sA + BK.plat)).toFixed(1) + '%"></u></div></div><div class="tip"></div><div class="ring"><i></i></div>';
