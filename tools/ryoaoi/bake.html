@@ -1,4 +1,4 @@
-<!doctype html><body style="margin:0;background:#556"><script>document.write('<script src="ra.js?v='+Date.now()+'"><\/script><script src="wardrobe.js?v='+Date.now()+'"><\/script><script src="poses2.js?v='+Date.now()+'"><\/script><script src="../takedown/roto_data.js?v='+Date.now()+'"><\/script><script src="../takedown/roto.js?v='+Date.now()+'"><\/script>')</script><script>
+<!doctype html><body style="margin:0;background:#556"><script>document.write('<script src="ra.js?v='+Date.now()+'"><\/script><script src="wardrobe.js?v='+Date.now()+'"><\/script><script src="poses2.js?v='+Date.now()+'"><\/script><script src="poses3.js?v='+Date.now()+'"><\/script><script src="../takedown/roto_data.js?v='+Date.now()+'"><\/script><script src="../takedown/roto.js?v='+Date.now()+'"><\/script>')</script><script>
 /* tools/ryoaoi bake: every Ryo / Aoi overworld sheet (school uniform + every outfit) from the approved rig, in the layout of the game's sheets
  * (208x272 cells, ground 259, rows front / left / right / back). Scale is calibrated on the school uniform (rabake.html: idle 235 / 234 px) and
  * kept for every outfit, so caps, coats and hair never change his size. */
@@ -54,6 +54,18 @@ JOBS.sit=function(){return solo(RA2.sit(WHO==='AOI'?'aoi':'ryo','sit'));};
 JOBS.midsit=function(){return solo(RA2.sit(WHO==='AOI'?'aoi':'ryo','midsit'));};
 JOBS.sitwrap=function(){return solo(RA2.sitwrap());};
 JOBS.lie=function(){return solo(RA2.lie(WHO==='AOI'?'aoi':'ryo'),1);};
+
+/* nurse-fix (Erik t3897u): kit (cabinet / box / wall-kit search poses), craft (bandage + potion), csit (club chair) -- see poses3.js */
+var KITP=['stand','open','reach','pocket','lift','pull'], KITF=['left','right','back'], KCH=368, KGY=355;
+function standOpt(r,o){return Object.assign({pitch:(F.FACE[r]===0||F.FACE[r]===Math.PI)&&WHO==='RYO'?0.14:0},o||{});}
+JOBS.kit=function(){var c=F.cellCanvas(KITP.length*CW,KITF.length*KCH),g=c.getContext('2d');
+  KITF.forEach(function(fc,r){KITP.forEach(function(ps,i){var q=RA2.kit(fc,ps),gyo=WHO==='RYO'?-4:0;g.save();g.beginPath();g.rect(i*CW,r*KCH,CW,KCH);g.clip();
+    var o={A:F.FACE[fc],cx:i*CW+CW/2,gy:r*KCH+KGY+gyo+(fc==='back'?3:0),k:K,pitch:(fc==='back'&&WHO==='RYO')?0.14:0};var J=F.figure(g,q.P,o);RA2.props(g,J,o,q.props);g.restore();});});return c;};
+JOBS.craft=function(){return clip(8,2,function(r,i){return RA2.craft(r*8+i);},0,{gy:GY-(WHO==='RYO'?2:0)});};
+JOBS.csit=function(){var c=F.cellCanvas(4*CW,4*CH),g=c.getContext('2d');
+  ROWS.forEach(function(fc,r){for(var i=0;i<4;i++){g.save();g.beginPath();g.rect(i*CW,r*CH,CW,CH);g.clip();var P=RA2.csitPose(i),A=F.FACE[fc],o={A:A,cx:i*CW+CW/2,gy:r*CH+GY,k:K,pitch:0};
+    var tmp=F.cellCanvas(CW,CH);F.figure(tmp.getContext('2d'),RA2.csitPose(i),o);F.grounded(P);var J=F.joints(P),C=RA2.chairParts(J,o);
+    RA2.paintChair(g,C,o,'under');if(fc!=='back')RA2.paintChair(g,C,o,'post');F.figure(g,P,o);if(fc==='back')RA2.paintChair(g,C,o,'post');g.restore();}});return c;};
 var CAPS={snk_cap:'snk',opn_cap:'opn',walk_cap:'walk',jog_cap:'jog',rdy_cap:'rdy',sit_cap:'sit',midsit_cap:'midsit'};
 /* Erik t3898u (Dec 7 2026): Ryo's legs a little longer so they show under his big torso. Same K (calibrated on the old idle), so his head and
  * torso keep their pixel size and he grows by the extra leg. Applied to every sheet he walks, runs, carries or squares up in. */
@@ -62,16 +74,19 @@ var SWAY_DEFAULT={amp:1}; /* v3c (Erik t3930u): Ryo's front / back walk sways hi
 var SIDE_DEFAULT={stride:1}; /* v3d (Erik t3932u): Ryo's side walk / run copy the previous model's (8a761a3a) motion; off: bake.py sidewalk=0 / apply.sh SIDEWALK=0 (window.SIDE_OFF); SIDE.stride scales the swing */
 var SERIOUS_DEFAULT={w:2.7,low:1}; /* v3d (Erik t3932u): Ryo's serious, defiant face (brows angled down and in, flat mouth); off: bake.py serious=0 / apply.sh SERIOUS=0 (window.SERIOUS_OFF) */
 var FOOT_TRIM_DEFAULT=0.2; /* <- the one tunable: side-view feet 20% smaller (0.125 = 1/8, 0.25 = 1/4, 0 = original) */
-var LEGX={RYO:{thigh:6,shin:4}}, FPITCH=0.14, FGYO=1, LONGJOBS={walk:1,jog:1,carry:1,hcarry:1,rdy:1};
+/* release-b merge (Dec 8 2026): LONGJOBS = union of ryo-walk (walk/jog/carry/hcarry/rdy), nurse-fix (kit/craft/csit/sparkn + standing clips cact/pat/gpick/gplant/ppick/cin)
+ * and mat-spar (gym/kn): the longer legs, plain jacket back, serious face, front/back hair and side-view foot trim reach every Ryo sheet. The walk-cycle-only settings
+ * (STANCE / SWAY / SIDE) stay on WALKJOBS, the jobs ryo-walk tuned them on; SWAY/SIDE only act inside the walk / run cycles anyway, STANCE would also narrow the kneel rows. */
+var LEGX={RYO:{thigh:6,shin:4}}, FPITCH=0.14, FGYO=1, WALKJOBS={walk:1,jog:1,carry:1,hcarry:1,rdy:1}, LONGJOBS={walk:1,jog:1,carry:1,hcarry:1,rdy:1,kit:1,craft:1,csit:1,sparkn:1,cact:1,pat:1,gpick:1,gplant:1,ppick:1,cin:1,gym:1,kn:1};
 window.bake=function(who,of,job){window.CURJOB=job;WHO=who;calib(who);var id=of?who+'_'+of:who,base=CAPS[job]||job,VS=F.VARS[id].S,X=!window.RA_OLDLEGS&&LEGX[who]&&LONGJOBS[base]?LEGX[who]:null;
   if(X)F.VARS[id].S=Object.assign({},VS,{thigh:VS.thigh+X.thigh,shin:VS.shin+X.shin,hipY:VS.hipY+X.thigh+X.shin});
   window.RA_FOOTTRIM=who==='RYO'&&LONGJOBS[base]?(window.FOOT_TRIM!=null?window.FOOT_TRIM:FOOT_TRIM_DEFAULT):0; /* side-view shoes smaller by this fraction (bake.py foottrim=0.2 / apply.sh FOOT_TRIM=...) */
-  window.RA_STANCE=who==='RYO'&&LONGJOBS[base]&&!window.RA_OLDSTANCE?(window.STANCE||STANCE_DEFAULT):null;
-  window.RA_SWAY=who==='RYO'&&LONGJOBS[base]&&!window.SWAY_OFF?Object.assign({},SWAY_DEFAULT,window.SWAY||{},{kx:1/K}):null;
-  window.RA_SIDE=who==='RYO'&&LONGJOBS[base]&&!window.SIDE_OFF?Object.assign({},SIDE_DEFAULT,window.SIDE||{},{kx:1/K}):null;
+  window.RA_STANCE=who==='RYO'&&WALKJOBS[base]&&!window.RA_OLDSTANCE?(window.STANCE||STANCE_DEFAULT):null;
+  window.RA_SWAY=who==='RYO'&&WALKJOBS[base]&&!window.SWAY_OFF?Object.assign({},SWAY_DEFAULT,window.SWAY||{},{kx:1/K}):null;
+  window.RA_SIDE=who==='RYO'&&WALKJOBS[base]&&!window.SIDE_OFF?Object.assign({},SIDE_DEFAULT,window.SIDE||{},{kx:1/K}):null;
   window.RA_SERIOUS=who==='RYO'&&LONGJOBS[base]&&!window.SERIOUS_OFF?Object.assign({},SERIOUS_DEFAULT,window.SERIOUS||{}):null;
   window.RA_RYOHAIR=who==='RYO'&&LONGJOBS[base]&&!window.RA_OLDHAIR?1:0; /* Erik (Dec 7): front / back hair shaped like the previous model's */
-  window.RA_PLAIN_BACK=who==='RYO'&&LONGJOBS[base]&&!window.RA_OLDLEGS?1:0; /* Erik (Dec 7): no stray stripes on the back / sides of Ryo's jacket */
+  window.RA_PLAIN_BACK=who==='RYO'&&LONGJOBS[base]&&!window.RA_OLDLEGS?1:0;window.RA_GDY=X?1:0; /* nurse-fix: world-touching hands (poses2.js G()) pulled back to the old world height */ /* Erik (Dec 7): no stray stripes on the back / sides of Ryo's jacket */
   try{F.use(id);var cap=CAPS[job],V=F.VARS[id],old=V.cap;
   if(cap){V.cap=V.cap||'#2c2a38';V.capBand=V.capBand||'#c4262e';}
   var c=JOBS[cap||job]();if(cap){V.cap=old;}return c.toDataURL('image/webp',0.95);}finally{F.VARS[id].S=VS;}};
