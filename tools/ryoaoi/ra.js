@@ -51,6 +51,12 @@
       var hip = addv(pel, v3(sg * S.hipX + (P.hx || 0), 0, 0)), knee = addv(hip, sc(dn(L.t, sg * (L.s || 0.04)), S.thigh)), ank = addv(knee, sc(dn(L.t - L.k, sg * (L.s || 0.04) * 0.5), S.shin));
       var fa = (L.f != null ? L.f : 0) + (L.t - L.k) * 0.25, toe = addv(ank, v3(0, -Math.sin(fa) * S.foot * 0.3, Math.cos(fa) * S.foot));
       J['hip' + sd] = hip; J['knee' + sd] = knee; J['ank' + sd] = ank; J['toe' + sd] = toe; });
+    if (P.legPitch) { /* front / back walk v2: the stride's depth drawn as height on screen, measured from the planted foot (it stays on the ground line):
+       * the other foot sits higher when it is behind (front view) and the shoe keeps its shape */
+      var lp = P.legPitch, zs = Math.min(J.ankL[1], J.toeL[1]) <= Math.min(J.ankR[1], J.toeR[1]) ? J.ankL[2] : J.ankR[2];
+      var lo = function (sd) { return Math.min(J['ank' + sd][1], J['toe' + sd][1]); }, y0 = Math.min(lo('L'), lo('R')), lift = Math.max(0, y0 - Math.min(lo('L') - lp * (J.ankL[2] - zs), lo('R') - lp * (J.ankR[2] - zs))); /* never below the line: in the back view the near (rear) foot is the one on it */
+      ['L', 'R'].forEach(function (sd) { var da = lp * (J['ank' + sd][2] - zs) - lift, kn = J['knee' + sd]; J['knee' + sd] = [kn[0], kn[1] - lp * (kn[2] - zs) * 0.6 + lift, kn[2]];
+        J['ank' + sd] = [J['ank' + sd][0], J['ank' + sd][1] - da, J['ank' + sd][2]]; J['toe' + sd] = [J['toe' + sd][0], J['toe' + sd][1] - da, J['toe' + sd][2]]; }); }
     var lean = P.lean || 0, neckB = addv(pel, v3(0, S.torso, 0));
     var sh0 = addv(pel, v3(0, S.torso - 4, 0));
     J.chest = rotX(addv(pel, v3(0, S.torso * 0.62 + (P.breath || 0), 0)), lean, pel);
@@ -189,7 +195,7 @@
           else { g.beginPath(); g.moveTo(c[0], c[1] - 3 * k); g.lineTo(d[0], d[1] - 3 * k); g.lineWidth = 3.2 * k; g.strokeStyle = tri(COL.coat).s; g.stroke(); } }
         if (!inside && CV.kanji && (q === 1 || q === N - 2) && front > 0.2) glyphTen(g, (m1[0] + m2[0] + c[0] + d[0]) / 4, (m1[1] + c[1]) / 2 + 4 * k, 4.6 * k, front);
         if (!inside && CV.zip && (q === 1 || q === N - 2) && front > 0.3) { /* leather jacket: chest pocket zip + a seam */ g.beginPath(); g.moveTo(a[0] * 0.5 + d[0] * 0.5, a[1] * 0.6 + d[1] * 0.4); g.lineTo(m1[0] * 0.4 + m2[0] * 0.6, m1[1] - 2 * k); g.lineWidth = 1.4 * k; g.strokeStyle = '#c8c8d2'; g.stroke(); }
-        if (!inside && front > 0.1) { g.beginPath(); g.moveTo((m1[0] + m2[0]) / 2, (m1[1] + m2[1]) / 2 - 6 * k); g.lineTo((c[0] + d[0]) / 2 + 1, (c[1] + d[1]) / 2 - 4 * k); g.lineWidth = 1.2 * k; g.strokeStyle = (q % 2) ? 'rgba(20,10,30,.4)' : 'rgba(255,255,255,.28)'; g.stroke(); }
+        if (!inside && front > 0.1 && !(root.RA_PLAIN_BACK && Math.cos(th) < 0.55)) { /* fold lines; RA_PLAIN_BACK (Ryo's bake, Erik Dec 7): only on the front panels, the back and sides stay plain */ g.beginPath(); g.moveTo((m1[0] + m2[0]) / 2, (m1[1] + m2[1]) / 2 - 6 * k); g.lineTo((c[0] + d[0]) / 2 + 1, (c[1] + d[1]) / 2 - 4 * k); g.lineWidth = 1.2 * k; g.strokeStyle = (q % 2) ? 'rgba(20,10,30,.4)' : 'rgba(255,255,255,.28)'; g.stroke(); }
         if (CV.zip && !inside) { g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo((m1[0] + m2[0]) / 2, (m1[1] + m2[1]) / 2 - 3 * k, b[0], b[1]); g.lineWidth = 0.8; g.strokeStyle = 'rgba(255,255,255,.18)'; g.stroke(); }
       });
     })(q);
@@ -764,7 +770,7 @@
   /* Ryo's walk (Yusuke Urameshi's slouched swagger): both hands jammed in his pockets, shoulders hunched and rolling with each step,
    * head forward, loose hips swinging side to side, an easy medium stride with a little bounce */
   function rpocket(P, sd) { P.arm[sd] = { a: -0.06, b: 0.38, s: 0.13, s2: -0.2 }; P.pocket = P.pocket || {}; P.pocket[sd] = 1; }
-  function ryoWalk(i, n, row) { var p = i / n * PI * 2, P = walkPose(i, n, 0), s = Math.sin(p); if (row === 0 || row === 3) return ryoWalkFront(i, n);
+  function ryoWalk(i, n, row) { var p = i / n * PI * 2, P = walkPose(i, n, 0), s = Math.sin(p); if (row === 0 || row === 3) return n === 8 && !root.RA_OLDFRONT ? ryoWalkFront2(i, n, row) : ryoWalkFront(i, n);
     function lg(ph) { var t = 0.36 * Math.sin(ph) + 0.05, kk = 0.24 + 0.66 * Math.pow(Math.max(0, Math.cos(ph)), 1.4) + 0.08 * Math.max(0, Math.sin(ph)); return { t: t, k: kk, s: 0.1, f: 0.12 * Math.max(0, Math.sin(ph)) }; }
     P.leg.L = lg(p); P.leg.R = lg(p + PI);
     rpocket(P, 'L'); rpocket(P, 'R'); P.arm.L.a += 0.1 * s; P.arm.R.a -= 0.1 * s; P.arm.L.sy = 3.2 * s; P.arm.R.sy = -3.2 * s;
@@ -789,6 +795,20 @@
     rpocket(P, 'L'); rpocket(P, 'R'); P.arm.L.a += 0.05 * s; P.arm.R.a -= 0.05 * s; P.arm.L.sy = 1.5 * s; P.arm.R.sy = -1.5 * s;
     P.lean = -0.03; P.nod = 0.07; P.tilt = 0.025 * s; P.px = 0.5 * s; P.hx = 1.5 * s; P.turn = 0.03 * s;
     P.coat = { dz: -6, dx: 1.2 * s, fl: 3 + 2 * Math.cos(2 * p), ph: p }; return P; }
+  /* Ryo's FRONT / BACK walk v2 (Erik t3898u, Dec 7 2026: "I can't see his legs moving" from the front and back): a keyframed 8-frame stride
+   * that reads at phone size. Sheet frame j (the game: 0 / 4 = contact + footstep, 2 / 6 = passing = the stand). Per leg: heel strike ahead,
+   * stance, toe-off with the heel up, the foot kicked up behind (clear lift), then the knee driven forward and the foot reaching. The bake
+   * draws these rows with a stronger pitch so the forward foot sits lower on screen than the back one. Upper body: the Yusuke swagger of the old
+   * front walk (hands in the pockets, steady head, shoulder roll), a touch more roll and hip sway. */
+  var RWF = [ /* t (thigh fwd), k (knee bend), f (toe down) for the left leg on sheet frames 0..7; the right leg is 4 frames later */
+    [0.32, 0.05, -0.15], [0.19, 0.16, 0], [0.03, 0.1, 0], [-0.16, 0.1, 0.04], [-0.36, 0.28, 0.15], [-0.12, 1.15, 0.2], [0.12, 0.4, 0.15], [0.55, 1.2, -0.05]];
+  var RWF_LP = 0.22;
+  function ryoWalkFront2(i, n, row) { var j = (i + 6) % 8, p = i / n * PI * 2, P = walkPose(i, n, 0), s = Math.sin(p);
+    function lg(q) { var a = RWF[q % 8]; return { t: a[0] + 0.03, k: a[1], s: 0.14, f: a[2] }; }
+    P.leg.L = lg(j); P.leg.R = lg(j + 4); P.legPitch = row === 3 ? -RWF_LP : RWF_LP;
+    rpocket(P, 'L'); rpocket(P, 'R'); P.arm.L.a += 0.06 * s; P.arm.R.a -= 0.06 * s; P.arm.L.sy = 2.2 * s; P.arm.R.sy = -2.2 * s;
+    P.lean = -0.03; P.nod = 0.07; P.tilt = 0.035 * s; P.px = 1.4 * s; P.hx = 1.8 * s; P.turn = 0.04 * s;
+    P.coat = { dz: -6, dx: 1.6 * s, fl: 3 + 2 * Math.cos(2 * p), ph: p }; return P; }
   /* one leg of a running stride. u: 0 = touchdown (foot planted ahead), stance to D, then the swing: heel kicks up, knee drives forward, shin reaches */
   function runLeg(u, Q) { u = ((u % 1) + 1) % 1; var D = Q.D, t, k, fa, w;
     if (u < D) { var s = u / D; t = Q.t0 - (Q.t0 - Q.t1) * s; k = Q.k0 + Q.kc * Math.sin(PI * Math.min(1, s * 0.95)) + (Q.k1 - Q.k0) * s * s * s; fa = -0.1 + 0.62 * s * s * s; }
@@ -835,7 +855,7 @@
     P.arm.R = { a: 0.95, b: 0.55, s: 0.0, s2: -0.3 }; P.arm.L = { a: 0.9, b: 0.75, s: 0.32, s2: -0.85 };
     P.lean = 0.08; P.nod = 0.02; P.breath = b * 0.5; P.pony = 0.3; P.prop = 'katana'; P.coat = { dz: -6, dx: -3, fl: 4, ph: 0.6 }; return P; }
   /* ground the pose: put the lowest sole on the floor */
-  function grounded(P) { var J = joints(P), lo = Math.min(J.ankL[1], J.ankR[1], J.toeL[1], J.toeR[1]), kn = Math.min(J.kneeL[1], J.kneeR[1]) - 3; P.py = (P.py || 0) - (Math.min(lo - 5, kn)); return P; }
+  function grounded(P) { var J = joints(P.legPitch ? Object.assign({}, P, { legPitch: 0 }) : P), lo = Math.min(J.ankL[1], J.ankR[1], J.toeL[1], J.toeR[1]), kn = Math.min(J.kneeL[1], J.kneeR[1]) - 3; P.py = (P.py || 0) - (Math.min(lo - 5, kn)); return P; }
   var FACE = { front: 0, right: PI / 2, back: PI, left: -PI / 2 };
   function cellCanvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
   function props(g, J, o, P) { if (!P.prop) return; var pr = function (p) { return proj({ A: o.A, cx: o.cx, gy: o.gy, k: o.k }, p); }, k = o.k, h = pr(J.handR), w = pr(J.wrR), e = pr(J.elR);
