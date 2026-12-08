@@ -50,6 +50,12 @@ function mbCue(f, prev) { if (f === prev) return; var m = /_(hel1|grip|bp1|turn1
 function mbSeat(P) { var ry = W.ryo, ao = W.aoi; P = P || [[ry.x, ry.y], [ao.x, ao.y]]; RKS.busy = 1;
   if (!RKS.el.R) rkPut('R', 'ryo_sit', P[0][0], P[0][1]); if (!RKS.el.A) rkPut('A', 'aoi_sit', P[1][0], P[1][1]);
   ry.el.style.visibility = 'hidden'; ao.el.style.visibility = 'hidden'; ev('world:mb:seat'); }
+/* the take-out's close shot (a held map animation) hands over to the live camera where it stands: no jump at the ride start */
+function mbCamHand() { if (typeof sotaCamNow !== 'function' || !W._sotaAn) return; var c = sotaCamNow();
+  if (Math.abs(c.S - W.S) < 0.01) { W.cam.x = c.x; W.cam.y = c.y; sotaCamEnd(); camera(true); return; }
+  sotaCamGo([{ S: W.S, x: c.x, y: c.y }], 260, 'ease-out', function () { W.cam.x = c.x; W.cam.y = c.y; sotaCamEnd(); camera(true); }); W.cam.x = c.x; W.cam.y = c.y; }
+/* the riders' midpoint on the (unzoomed) screen, from their map spots */
+function mbMid(B) { var mx = 0, my = 0; B.ride.forEach(function (q) { var p = mbAt(q.P, q.s); mx += p[0]; my += p[1]; }); return [mx / 2, my / 2 - 10]; }
 /* a rounded-corner route east then south: dense points with headings (deg: 0 east, 90 south) */
 function mbRoute(x0, y0, lane, y1, rad) { var P = [], i, a; for (var x = x0; x < lane - rad; x += 2) P.push([x, y0, 0]);
   for (i = 0; i <= 16; i++) { a = -Math.PI / 2 + Math.PI / 2 * i / 16; P.push([lane - rad + Math.cos(a) * rad, y0 + rad + Math.sin(a) * rad, 90 * i / 16]); }
@@ -58,7 +64,7 @@ function mbAt(P, s) { var lo = 0, hi = P.length - 1; if (s <= 0) return P[0]; if
 function mbFrame(who, h, t, mv) { var b = mv && (Math.floor(t * 9) % 2); if (h < 24) return who + (b ? '_rideE1' : '_sit'); if (h < 66) return who + '_rideSE'; return who + (b ? '_rideS1' : '_rideS0'); }
 function mbScr(els) { var wv = document.getElementById('wv'), vr = wv.getBoundingClientRect(), x = 0, y = 0, n = 0; els.forEach(function (e) { if (!e) return; var r = e.getBoundingClientRect(); x += r.left + r.width / 2; y += r.top + r.height * 0.45; n++; }); return n ? [x / n - vr.left, y / n - vr.top] : [vr.width / 2, vr.height / 2]; }
 function mbZoom(B, st) { var wv = document.getElementById('wv'), wd = document.getElementById('world'), P = AMBS.alley, k = cinK(); if (!wv || !wd || !wv.animate || !ambStingOK()) return;
-  try { if (st === 1) { var o = mbScr([RKS.el.R, RKS.el.A]); B.zo = o; wv.style.transformOrigin = o[0] + 'px ' + o[1] + 'px';
+  try { if (st === 1) { var m0 = mbMid(B), o = [(m0[0] - W.cam.x) * W.S, (m0[1] - W.cam.y) * W.S]; B.zo = o; wv.style.transformOrigin = o[0] + 'px ' + o[1] + 'px';
       B.zan = wv.animate([{ scale: 1 }, { scale: P.Z1 }], { duration: Math.round(720 * Math.max(k, 0.3)), easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' });
       var ov = B.zov = document.createElement('div'); ov.id = 'ambFx'; ov.style.cssText = 'position:absolute;inset:0;z-index:6;pointer-events:none;background:radial-gradient(ellipse at ' + o[0] + 'px ' + o[1] + 'px,rgba(0,0,0,0) 30%,rgba(14,8,0,.5) 100%)';
       ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: 'both' }); wd.appendChild(ov); ev('world:mb:zoom:1'); return; }
@@ -73,7 +79,11 @@ function mbDuck(k) { var A = root.AUDIO && root.AUDIO.st; try { if (A && A.ctx &
 function mbRide(B) { var ry = W.ryo, ao = W.aoi, k = Math.max(0.05, cinK()); mbSeat(); ev('world:mb:ride');
   var R = [{ n: 'R', who: 'ryo', P: mbRoute(ry.x, ry.y, 1424, 3990, 34), s: 0, v: 0, d: 0.32 }, { n: 'A', who: 'aoi', P: mbRoute(ao.x, ao.y, 1458, 3990, 40), s: 0, v: 0, d: 0.06 }];
   B.ride = R; B.rt = 0; B.freeze = 0; if (!MBE) mbEngine('start'); B.engT = 0;
-  W.pan = { mb: 1, run: function (dt) { if (B.freeze) return; var mx = 0, my = 0; R.forEach(function (q) { var p = mbAt(q.P, q.s); mx += p[0]; my += p[1]; }); var c = camAt(mx / 2, my / 2 - 10), f = Math.min(1, dt * (B.z1 ? 9 : 5)); W.cam.x += (c[0] - W.cam.x) * f; W.cam.y += (c[1] - W.cam.y) * f; } };
+  W.pan = { mb: 1, run: function (dt) { if (B.freeze || (W._sotaAn && !B.z1)) return; var m = mbMid(B), c = camAt(m[0], m[1] + 26), f = Math.min(1, dt * (B.z1 ? 9 : 5)); W.cam.x += (c[0] - W.cam.x) * f; W.cam.y += (c[1] - W.cam.y) * f;
+    /* the push-in keeps the pair where it found them on screen: the map camera stops at the map's south edge, so the rest is a translate inside the zoom's margin */
+    if (B.z1 && B.zo) { var wv = document.getElementById('wv'); if (!wv) return; var s = 1; try { s = parseFloat(getComputedStyle(wv).scale) || 1; } catch (e) {} var o = B.zo, px = (m[0] - W.cam.x) * W.S, py = (m[1] - W.cam.y) * W.S,
+      dx = o[0] - (o[0] + s * (px - o[0])), dy = o[1] - (o[1] + s * (py - o[1])), vw = wv.clientWidth || W.vw, vh = wv.clientHeight || W.vh;
+      dx = Math.max(-(s - 1) * (vw - o[0]), Math.min((s - 1) * o[0], dx)); dy = Math.max(-(s - 1) * (vh - o[1]), Math.min((s - 1) * o[1], dy)); wv.style.translate = dx.toFixed(1) + 'px ' + dy.toFixed(1) + 'px'; } } };
   W.cutRun = function (dt) { if (B.freeze || B.out) return; dt = dt / k; B.rt += dt; var lead = 0, vm = 0;
     R.forEach(function (q, i) { if (B.rt < q.d) { rkPut(q.n, q.who + '_sit', q.P[0][0], q.P[0][1]); return; } var o = R[1 - i], ahead = o.s - q.s;
       var vmax = MB.vmax * (q.who === 'ryo' ? (ahead > 30 ? 1.12 : ahead < 18 ? 0.96 : 1) : 1); q.v = Math.min(vmax, q.v + MB.acc * dt); q.s += q.v * dt;
@@ -127,7 +137,7 @@ function mbClose(B) { if (B.closed) return; B.closed = 1; sotaChaseCut('close');
   W.bike = null; sLock(0, 'bike'); W.cut = false; W.cutRun = null; W.pan = null; camera(true); ev('world:bike:close'); }
 function bikeChase(done, opt) { opt = opt || {}; if (W.bike) return; ev('world:bike:start'); if (root.__chPrep) root.__chPrep(opt); /* CHH: the pickup checkpoint */
   var B = W.bike = { mb: 1, t: 0, done: done, log: [], botMode: typeof opt.bot === 'string' ? opt.bot : (root.FFF_BIKE_BOT || '') }, r = W.ryo, a = W.aoi;
-  B.home = [[r.x, r.y, r.dir], [a.x, a.y, a.dir]]; W.dlg = true; W.cut = true; sLock(1, 'bike'); W.path = []; W.arrive = null; W.camFocus = null; if (typeof sotaCamEnd === 'function') sotaCamEnd();
+  B.home = [[r.x, r.y, r.dir], [a.x, a.y, a.dir]]; W.dlg = true; W.cut = true; sLock(1, 'bike'); W.path = []; W.arrive = null; W.camFocus = null; mbCamHand();
   mbPreload(); if (root.FFF_DISTRICT && root.FFF_DISTRICT.preload) root.FFF_DISTRICT.preload('world/');
   var go = function () { sotaChaseMusic(); mbRide(B); };
   if (opt.handoff || opt.pickup || opt.quick) { go(); return B; }
