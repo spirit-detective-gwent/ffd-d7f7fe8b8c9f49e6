@@ -87762,7 +87762,7 @@ try { glintReg('gkbar', function () { if (typeof gymRoom !== 'function' || gymRo
 (function () { try {
   var TOK = 'ra3', WHO = ['ryo', 'aoi'], SH = ['walk', 'jog', 'rdy', 'kn', 'sparkn', 'carry', 'hcarry', 'walk_cap', 'jog_cap', 'rdy_cap'],
     OFK = ['hoodie', 'rider', 'suit', 'sukajan', 'peacoat', 'oilskin', 'mariner', 'yankii', 'yankiil', 'yankiis', 'kitsune', 'yuhappi', 'nightrun'];
-  function u(k) { return 'world/' + k + '.webp?v=' + (/^(of_)?ryo_(\w+_)?sparkn$/.test(k) ? 'ns1' : TOK); } /* ns1: Ryo's ring-fight knockdown rebaked on the longer legs + plain jacket */
+  function u(k) { return 'world/' + k + '.webp?v=' + (/^(of_)?ryo_(\w+_)?(sparkn|carry|hcarry)$/.test(k) ? 'ns1' : TOK); } /* ns1: Ryo's ring-fight knockdown rebaked on the longer legs + plain jacket; carry / hcarry rebaked with the box hidden behind his back */
   var UB = (window.FFF_UNISETS && FFF_UNISETS.base) || null;
   WHO.forEach(function (w) { SH.forEach(function (s) { var key = w + '_' + s; IMG[key] = u(key);
       if (typeof OF_BASE !== 'undefined' && (key in OF_BASE)) OF_BASE[key] = IMG[key]; if (UB && (key in UB)) UB[key] = IMG[key]; });

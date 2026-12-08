@@ -864,9 +864,11 @@
     if (P.prop === 'cig' && !P.cig) { g.beginPath(); g.moveTo(h[0] - 2 * k, h[1] - 3 * k); g.lineTo(h[0] + 6 * k, h[1] - 6 * k); g.lineWidth = 2 * k; g.strokeStyle = INK; g.stroke(); g.lineWidth = 1.3 * k; g.strokeStyle = '#f4f2ea'; g.stroke();
       g.beginPath(); g.arc(h[0] + 6.5 * k, h[1] - 6.2 * k, 1.3 * k, 0, 7); g.fillStyle = '#ff7a2a'; g.fill(); }
     if (P.prop === 'box') { var hl = pr(J.handL), bxc = (h[0] + hl[0]) / 2, byc = (h[1] + hl[1]) / 2, bw = Math.max((P.boxW || 26) * k * Math.max(0.8, Math.abs(Math.cos(o.A))), Math.abs(h[0] - hl[0]) + 4 * k), bh = (P.boxH || 18) * k;
+      var bkv = Math.cos(o.A) < -0.5; /* seen from behind the box is in FRONT of him: it must not show through his back, only the edges beside the torso (drawn under what is already painted) */
+      if (bkv) g.globalCompositeOperation = 'destination-over';
       g.beginPath(); g.rect(bxc - bw / 2, byc - bh * 0.62, bw, bh); fillInk(g, '#b98a52', 1.8); g.fillStyle = '#d2a56c'; g.fillRect(bxc - bw / 2 + 1, byc - bh * 0.62 + 1, bw - 2, 3 * k);
       g.fillStyle = '#8e6436'; g.fillRect(bxc - bw / 2 + 1, byc + bh * 0.38 - 4 * k, bw - 2, 3 * k); g.fillStyle = 'rgba(240,230,200,.85)'; g.fillRect(bxc - 1.6 * k, byc - bh * 0.62 + 1, 3.2 * k, bh - 2);
-      [h, hl].forEach(function (q) { g.beginPath(); g.ellipse(q[0], q[1] - 1 * k, 3.4 * k, 3.0 * k, 0, 0, 7); fillInk(g, tri(COL.skin).b, 1.2); }); }
+      [h, hl].forEach(function (q) { g.beginPath(); g.ellipse(q[0], q[1] - 1 * k, 3.4 * k, 3.0 * k, 0, 0, 7); fillInk(g, tri(COL.skin).b, 1.2); }); g.globalCompositeOperation = 'source-over'; }
     if (P.prop === 'book') { /* Mizuno's hardback, held flat against the thigh (hidden when that hand is behind him) */
       var hz = pr(J.handR)[2], lz = pr(J.handL)[2], sv = Math.abs(Math.sin(o.A));
       if (!(sv > 0.6 && hz < lz)) { g.save(); g.translate(h[0], h[1] + 2 * k); g.rotate(Math.atan2(uy, ux) - PI / 2); var bw2 = (4 + 10 * sv) * k, bh2 = 19 * k;
