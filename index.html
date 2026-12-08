@@ -89584,8 +89584,9 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
         var n = 0; (function off() { var gone = !s.el.isConnected || W.ambOn !== A; if (++n < 50 && !gone) { setTimeout(off, 100); return; }
           if (s.el.isConnected) s.el.style.visibility = vis0[1]; if (s.el.isConnected && W.inside) { cv.style.transition = 'opacity .6s'; cv.style.opacity = '0'; setTimeout(function () { cv.remove(); }, 650); } else cv.remove(); })();
         done(); return; }
-      F.VARS[ME] = keepV; done(); /* fight: the frozen pair stays until the battle screen covers it (the ! / ? bubbles come back with it, not before) */
-      var m = 0; (function off2() { var gm = document.getElementById('game'); if (++m < 60 && !(gm && gm.classList.contains('on'))) { setTimeout(off2, 100); return; } setTimeout(function () { cv.remove(); restore(); if (s.el) s.el.style.visibility = vis0[1]; }, 400); })(); }
+      F.VARS[ME] = keepV; restore(); /* fight: no vanishing frames (Erik, Dec 7): both real sprites come back under the canvas at the final spots, then the canvas goes two frames later; the battle swirl then sees the pair, not Aoi alone */
+      if (s.el) s.el.style.visibility = vis0[1]; place(r, 0); place(s, 0);
+      root.requestAnimationFrame(function () { root.requestAnimationFrame(function () { cv.remove(); }); }); done(); }
     (function tick() { if (W.amb2fTok !== tok) { if (!ended) { restore(); cv.remove(); r.el.style.visibility = vis0[0]; s.el.style.visibility = vis0[1]; } return; }
       var now = opnNow(), dt = Math.min(0.05, (now - last) / 1000); last = now;
       if (W.paused || root.FFF_MENU_OPEN) { root.requestAnimationFrame(tick); return; } /* holds under the pause / Menu */
