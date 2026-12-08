@@ -265,7 +265,7 @@
     return null; }
   F.AMB2.RYOB = { N: 25, hit1: -1, ko: 13.2, nFight: 25, stop: 120,
     state: function (f, vic, o, K, ko) { if (ko == null) ko = true; var view = o.view || 'side'; f = f < 5.5 ? f : f < 11.5 ? 5.5 + (f - 5.5) * 0.6333 : f - 2.2; /* the clasped-hands cock is held ~6 frames (200 ms) so it reads */
-      var vP = track(ko ? LVKO : LVFT, f), vo = enemyO(view, o, K, vP, AA, true), rP = track(LK, f), ro = place(view, o.vx, o.gy, K, AA - 0.75 * ez((f - 3.5) / 2) * (1 - ez((f - 9.1) / 1.2)), rootAt(larX(), f) - LLAND, SL(view)), flash = null, dust = null, arc = null;
+      var vP = track(ko ? LVKO : LVFT, f), vo = enemyO(view, o, K, vP, AA, true), rP = track(LK, f), ro = place(view, o.vx, o.gy, K, AA - 0.75 * ez((f - 3.5) / 2) * (1 - ez((f - 9.1) / 1.2)), rootAt(larX(), f) - LLAND, (view === "side" ? 0 : -36)), flash = null, dust = null, arc = null;
       F.VARS.RYO.scowl = 1;
       var L = larmLen() * K, dS = view === 'side' ? [1, 0] : view === 'down' ? [0, PF] : [0, -PF], Jr = jts('RYO', rP), SH = [(scr(Jr.shL, ro)[0] + scr(Jr.shR, ro)[0]) / 2, (scr(Jr.shL, ro)[1] + scr(Jr.shR, ro)[1]) / 2],
         wT = cl01((f - 0.5) / 2) * (1 - ez((f - 15.5) / 3.5)) * (1 - (f < 7 ? ez((f - 4.4) / 1.0) : 1 - ez((f - 9.0) / 0.5))), Vc = track(ko ? LVKO : LVFT, 11), oc = enemyO(view, o, K, Vc, AA, true), nk = scr(jts(vic, Vc).neck, oc), Tc = [nk[0] - dS[0] * 4 * K, nk[1] - dS[1] * 4 * K + 9 * K];
