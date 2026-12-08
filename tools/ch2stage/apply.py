@@ -30,6 +30,7 @@ edit("var fin3 = function () { lieOff();", "var fin3 = function () { stgClear();
 edit("function release() { aoiUp(); lock(0);", "function release() { stgClear(); aoiUp(); lock(0);", 'release')
 edit("function retag() { W.tagSig = ''; }", "function retag() { W.tagSig = ''; try { stgMarks(); } catch (e) {} /* CH2STG v1 */ }", 'retag')
 edit("c2Pop = function () { var r = pop0.apply(this, arguments); try { if (on()) { guSoon(); kgSync();", "c2Pop = function () { var r = pop0.apply(this, arguments); try { if (on()) { guSoon(); try { stgMarks(); } catch (eM) {} kgSync();", 'c2Pop')
+edit("fadeBlack(function () { stageGym(false); setTimeout(function () { lie(1); try {", "fadeBlack(function () { stageGym(false); /* CH2STG: the staged cot scene is posed here, under the black (no lying-on-the-floor / standing frame before the cot) */ var s3 = R.STG && R.STG.wake3Pre && R.STG.wake3Pre(); if (!s3) setTimeout(function () { lie(1); try {", 'wake3pre')
 n = 0
 for old, new, tag in E:
     if tag != 'block' and new in t: print('skip (already)', tag); continue

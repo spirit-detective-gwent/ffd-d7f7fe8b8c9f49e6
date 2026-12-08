@@ -1,11 +1,11 @@
 """ch2-arrival harness: Ch2 arrival quest play-through helpers. SITE (tree dir), PT_SPEED, OUT from env."""
 import asyncio, json, os, sys, time
-sys.path.insert(0, '/workspace/ch1build/run/pt'); sys.path.insert(0, '/workspace/ch1build/run')
+_T = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(_T, 'sun1int')); sys.path.insert(0, os.path.join(_T, 'ch2stage', 'harness'))  # harness shim (h, srv, speed) lives in the repo
 import speed
 import pt_lib
 from pt_lib import *
 from playwright.async_api import async_playwright
-SITE = os.environ.get('SITE', '/workspace/ch2-arrival'); OUTD = Path(os.environ.get('OUT', '/workspace/ch2-arrival/shots/run')); OUTD.mkdir(parents=True, exist_ok=True)
+SITE = os.environ.get('SITE', os.path.dirname(_T)); OUTD = Path(os.environ.get('OUT', '/tmp/ch2arr_run')); OUTD.mkdir(parents=True, exist_ok=True)
 errs = []; RES = []
 def L(*a): print(time.strftime('%H:%M:%S ') + ' '.join(str(x) for x in a), flush=True)
 def ok(name, cond, info=''): RES.append((name, bool(cond))); L('CHECK', 'PASS' if cond else 'FAIL', name, info)
@@ -18,6 +18,10 @@ async def boot2(p, port):
     await pg.touchscreen.tap(195, 420)
     await pg.evaluate("WORLD_API.enter(true)"); await pg.wait_for_timeout(1500); await skipall(pg); await J(pg, HUSH); await J(pg, "root.FFF_NO_TUT=1")
     return b, pg
+async def close_menu(pg):
+    """harness shim (the original helper is gone): close an open pause menu / shop so dialog taps are not swallowed; True if one was closed"""
+    r = await J(pg, "(function(){var o=!!(window.W&&W.paused)||!!document.querySelector('#wshop.on');if(!o)return 0;try{if(window.FFF_S2MENUS&&FFF_S2MENUS.close)FFF_S2MENUS.close()}catch(e){}try{phClose()}catch(e){}return 1})()")
+    return bool(r)
 async def dlgtext(pg): return await J(pg, "(function(){var d=document.querySelector('#wdlg.on');return d?d.innerText.replace(/\\s+/g,' ').slice(0,200):''})()")
 async def tapdlg(pg):
     c = await pg.evaluate(GK.TAPS)

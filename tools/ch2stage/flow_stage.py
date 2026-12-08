@@ -1,6 +1,6 @@
 """CH2STG v1 beat runner: BEAT=bump|genji|enf|blk_won|blk_lost|wake3 [PATH=balanced|fierce|strategic] [VID=dir] SITE OUT PT_SPEED.
 Plays the beat, a still on every new dialog line and during each staged action (no dialog up), optional video, 0-console-error check."""
-import sys, time, subprocess; sys.path.insert(0, '/workspace/ch2-arrival-582/tools/ch2arr')
+import sys, os, time, subprocess; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'ch2arr'))
 from lib2 import *
 BEAT = os.environ.get('BEAT', 'enf'); PATHK = os.environ.get('PATH_K', 'balanced'); VID = os.environ.get('VID', '')
 T0 = [0]; MARK = {}; SAME = [0]
@@ -47,28 +47,28 @@ async def main():
         if BEAT == 'bump':
             b, pg = await boot2(p, port)
             await J(pg, "(function(){SAVE.bond=SAVE.bond||{};SAVE.bond.path='%s';SAVE.bond.lock=1;return 1})()" % PATHK)
-            MARK['s'] = time.time(); await pg.evaluate("WORLD_API.c2Begin(true)")
+            MARK['s'] = time.time(); await pg.evaluate('window.__STG_DBG=1'); MARK['p0'] = await pg.evaluate('performance.now()'); await pg.evaluate("WORLD_API.c2Begin(true)")
             ok_, seen = await run_beat(pg, "!!(c2S().e.arrive&&!W.cut&&!W.dlg&&c2S().qa&&!document.querySelector('#wdlg.on'))", 260)
         else:
             b, pg = await boot_hunt(p, port, {'enf': 1, 'blk_won': 2, 'blk_lost': 2, 'wake3': 3, 'genji': 0}[BEAT], PATHK)
             if BEAT == 'genji':
                 await J(pg, "(function(){var S=c2S();S.e.genji=0;S.e.chbGenji=0;S.qa=CQ.arrive;S.q[CQ.arrive]=0;c2QSync();c2Go('gym',[640,780,3]);return 1})()"); await pg.wait_for_timeout(1500)
-                await sh(pg, 'marker_genji'); MARK['s'] = time.time(); await J(pg, "c2GenjiFirst()")
+                await sh(pg, 'marker_genji'); MARK['s'] = time.time(); await pg.evaluate('window.__STG_DBG=1'); MARK['p0'] = await pg.evaluate('performance.now()'); await J(pg, "c2GenjiFirst()")
                 ok_, seen = await run_beat(pg, "!!(c2S().qa==='cq2_onestop'&&!W.cut&&!W.dlg)", 300)
             elif BEAT == 'enf':
                 await J(pg, "(function(){var e=c2S().e;e.hbE=0;save();return 1})()"); await J(pg, "CH2BAN.popHunt()"); await tp(pg, 3170, 2700, 3110, 2714); await pg.wait_for_timeout(900); await J(pg, "retag()") if False else None
                 await J(pg, "CH2BAN.STG.marks()"); await sh(pg, 'marker_enf')
-                MARK['s'] = time.time(); await pg.evaluate(TIPX)
+                MARK['s'] = time.time(); await pg.evaluate('window.__STG_DBG=1'); MARK['p0'] = await pg.evaluate('performance.now()'); await pg.evaluate(TIPX)
                 await J(pg, "(function(){CH2BAN.after('enf',false);return 1})()")
                 ok_, seen = await run_beat(pg, "!!(c2Room()==='gym'&&!W.cut&&!W.dlg&&c2S().q.cq2_hunt>=2)", 300)
             elif BEAT.startswith('blk'):
                 await J(pg, "(function(){var e=c2S().e;e.hbB=0;save();return 1})()"); await J(pg, "CH2BAN.popHunt()"); await tp(pg, 3370, 2700, 3310, 2714); await pg.wait_for_timeout(900); await J(pg, "CH2BAN.STG.marks()"); await sh(pg, 'marker_blk')
-                MARK['s'] = time.time(); await pg.evaluate(TIPX); await J(pg, "(function(){CH2BAN.after('blk2',%s);return 1})()" % ('true' if BEAT == 'blk_won' else 'false'))
+                MARK['s'] = time.time(); await pg.evaluate('window.__STG_DBG=1'); MARK['p0'] = await pg.evaluate('performance.now()'); await pg.evaluate(TIPX); await J(pg, "(function(){CH2BAN.after('blk2',%s);return 1})()" % ('true' if BEAT == 'blk_won' else 'false'))
                 ok_, seen = await run_beat(pg, "!!(c2Room()==='gym'&&!W.cut&&!W.dlg&&c2S().q.cq2_hunt>=3)", 300)
             else:
-                await J(pg, "(function(){var e=c2S().e;e.banL1=1;c2QStep('cq2_hunt',4);return 1})()"); MARK['s'] = time.time(); await J(pg, "CH2BAN.threeDays()")
+                await J(pg, "(function(){var e=c2S().e;e.banL1=1;c2QStep('cq2_hunt',4);return 1})()"); MARK['s'] = time.time(); await pg.evaluate('window.__STG_DBG=1'); MARK['p0'] = await pg.evaluate('performance.now()'); await J(pg, "CH2BAN.threeDays()")
                 ok_, seen = await run_beat(pg, "!!(FFF_UI&&FFF_UI.ST&&FFF_UI.ST.b)||/Lesson one/.test(document.querySelector('#wdlg.on')?document.querySelector('#wdlg.on').innerText:'')", 400)
-        MARK['e'] = time.time(); L('beat done', ok_, len(seen))
+        MARK['e'] = time.time(); L('beat done', ok_, len(seen)); L('stgT', json.dumps(await J(pg, 'window.__stgT||[]')), 'perf0', MARK.get('p0'))
         L('stg', json.dumps([e for e in (await J(pg, "window.__fev||[]")) if 'stg' in e][-40:]))
         L('errs', errs[:5]); ok('0 console errors', not errs, errs[:3])
         vp = pg.video; await b.close()
