@@ -42,7 +42,7 @@
     function ghostDraw() { for (var i = 0; i < ghosts.length; i++) { var q = ghosts[i], age = bu - q.t0, al = q.a * (1 - age / 0.62); if (al <= 0.01) continue; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = al; g.drawImage(q.c, -q.vx * age * 9 * RS, -q.vy * age * 9 * RS); g.restore(); } }
     function fxIn() { /* the camera: one push-in on the world view (WAAPI, compositor), held into the battle transition (the game's own ambStingHandoff eases it out under the swirl) */
       try { var wv = document.getElementById('wv'), wd = document.getElementById('world'); if (!wv || !wd || !wv.animate || typeof ambStingOK !== 'function' || !ambStingOK()) return;
-        var pt = F.AMB2.vicPt(S), vr = wv.getBoundingClientRect(), rc = cv.getBoundingClientRect(), x = rc.left + (mir ? CW - pt[0] : pt[0]) * rc.width / CW - vr.left, y = rc.top + pt[1] * rc.height / CH - vr.top;
+        var pt = (M.fightFall && F.AMB2.vicMid) ? F.AMB2.vicMid(S) : F.AMB2.vicPt(S), vr = wv.getBoundingClientRect(), rc = cv.getBoundingClientRect(), x = rc.left + (mir ? CW - pt[0] : pt[0]) * rc.width / CW - vr.left, y = rc.top + pt[1] * rc.height / CH - vr.top;
         ambStingEnd(true); wv.style.transformOrigin = x + 'px ' + y + 'px'; var an = wv.animate([{ scale: 1 }, { scale: ZS }], { duration: 150, easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'forwards' });
         var ov = document.createElement('div'); ov.id = 'ambFx'; ov.style.cssText = 'position:absolute;inset:0;z-index:60;pointer-events:none;overflow:hidden'; wd.appendChild(ov);
         W.ambSg = { an: an, ov: ov, wv: wv, music: false, end: performance.now(), hold: 1, t: null }; FXo = { ov: ov, x: x, y: y };

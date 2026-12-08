@@ -57,7 +57,7 @@
   function rootAt(T, f) { var i = Math.max(0, Math.min(T.N * STEP, f * STEP)), i0 = Math.floor(i), i1 = Math.min(T.N * STEP, i0 + 1); return lerp(T.xs[i0], T.xs[i1], i - i0) - T.land; }
   /* contact points on the enemy: a point between pelvis and neck, pushed out along his own front (z) */
   function onBody(J, o, t, dz, dy) { var p = J.pel, n = J.neck; return scr([p[0] + (n[0] - p[0]) * t, p[1] + (n[1] - p[1]) * t + (dy || 0), p[2] + (n[2] - p[2]) * t + dz], o); }
-  function SL(view) { return view === 'side' ? 0 : -18; } /* up / down: the striker stands a little to one side of the line so she is not hidden behind him */
+  function SL(view) { return view === 'side' ? 0 : view === 'up' ? 8 : 4; } /* up / down (Aoi back push kick only): the striker stands almost on the enemy's line - just enough to one side that the kick leg and the contact read - so the foot visibly lands on his back */
   F.AMB2 = F.AMB2 || {};
 
   /* ================= AOI FRONT: Sekiro spinning counter ================= */
@@ -303,6 +303,7 @@
     for (var i = 0; i < 3; i++) { g.beginPath(); g.moveTo(c.a[0], c.a[1] + i * 3 * k); g.quadraticCurveTo(c.b[0] + i * 2 * k, c.b[1] - (4 - i) * k, c.c[0], c.c[1] - i * 2 * k); g.lineWidth = (6 - i * 2) * k; g.strokeStyle = i === 0 ? 'rgba(235,245,255,.9)' : 'rgba(170,205,245,.7)'; g.stroke(); } g.restore(); }
   function order(S) { var a = S.list[0], v = S.list[1]; if (S.view === 'side') return null; return v.o.gy < a.o.gy ? 'vfirst' : 'afirst'; }
   F.AMB2.vicPt = function (S) { var v = S.list[1], J = jts(v.who, v.P); return scr(J.pel || J.hipL, v.o); };
+  F.AMB2.vicMid = function (S) { var v = S.list[1], J = jts(v.who, v.P), a = scr(J.pel || J.hipL, v.o), h = scr(J.head || J.neck || J.pel, v.o); return [(a[0] + h[0]) / 2, (a[1] + h[1]) / 2]; }; /* the whole body's middle: the push-in anchors here when he lies on the floor so his head stays in frame */
   function fistsFx(g, q, K) { /* two clenched fists pressed together: Ryo's skin tone, ink outline, a knuckle line and a small highlight */
     var sk = (F.VARS.RYO && F.VARS.RYO.COL && F.VARS.RYO.COL.skin) || '#ebb894', m = [(q.a[0] + q.b[0]) / 2, (q.a[1] + q.b[1]) / 2], dx = q.b[0] - q.a[0], dy = q.b[1] - q.a[1], d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, sp = Math.max(2.9 * K, 1.8), fr = Math.max(3.5 * K, 2.1);
     g.save(); g.globalAlpha = Math.min(1, q.u * 1.4);
@@ -337,5 +338,6 @@
   var LIFT = { '#211f2b': { h: '#66648e', s: '#0e0d14' }, '#201e28': { h: '#58567e', s: '#0e0d14' }, '#3c3a4a': { h: '#8886a8', s: '#1c1b26' } };
   F.AMB2.paint = function (g, S, K) { var V = F.VARS.RYO, has = S.list[0].who === 'RYO', old = V && V.triOv;
     if (has && V) { V.triOv = Object.assign({}, old || {}, LIFT); }
-    try { F.AMB2.paint0(g, S, K); } finally { if (has && V) { var rs = {}; Object.keys(LIFT).forEach(function (c) { rs[c] = triDef(c); }); V.triOv = Object.assign({}, old || {}, rs); F.use('RYO'); V.triOv = old; } } };
+    F.FBSHOE = (S.list[0].top && S.view !== 'side') ? (S.view === 'down' ? 'front' : 'back') : false;
+    try { F.AMB2.paint0(g, S, K); } finally { F.FBSHOE = false; if (has && V) { var rs = {}; Object.keys(LIFT).forEach(function (c) { rs[c] = triDef(c); }); V.triOv = Object.assign({}, old || {}, rs); F.use('RYO'); V.triOv = old; } } };
 })();

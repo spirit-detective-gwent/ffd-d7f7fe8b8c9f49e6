@@ -305,3 +305,10 @@ Shots /workspace/sun1/shots/faculty/. Tools tools/faculty/.
 - Route cases: 5/6 OK first pass; "aoi fight left 1 1" flaked (regular) then passed on retry (alley_td3) - same pre-existing flake.
 
 - v3b (02:10): Ryo back hold reworked for in-game scale (arms locked up a touch forward, shrug sy 40, yaw 0.32, bright painted fists 7 frames), KO end fades the last painted pose over ~6 frames (amb2_block.js), side PANU 30.
+
+### aoi-front v4 (2026-12-08)
+- Fight-start = impact: amb2_block.js snapStart() at M.snap (Aoi front: 2nd-hit jolt-back, no floor; Ryo front: fist contact in the air; Aoi/Ryo back: floor hit + getUp() of the battle sprite). 80 ms hit-stop, WAAPI push-in (ZS 1.3, ~150 ms, anchored at the victim; whole-body middle when he lies on the floor), time 0.2x easing back, enemy afterimages (ghostSpawn/ghostDraw), shockwave rings every PUL=0.24 s, battle transition fires on the last pulse (~1.0 s after contact). No B/W kill effect.
+- Grunt: ambGrunt(buf) = Web Audio delay 0.24 s, feedback 0.45, lowpass 2600 Hz, ~4 repeats, honours AU sfxOn/sfxVol. Sounds embedded (base64) and decoded ahead (gruntLoad polls until the audio context exists): normal male = grunts/2_ugh-punched, heavy male = grunts/6_heavy-hit-grunt, female = grunts_f/4_strained-grunt. Build from the enemy rig (gruntKind: vicOf -> VARS.S.shX; FEM id list -> female; THICK ids / shX>=24 -> heavy).
+  Ch1: bully1 = normal, bully2 = heavy (shX 27), bully3 = female (BULLY3 build, shX 15), bully4 = normal.
+- Ryo front: enemy curls forward around/under the fist, legs tucked, tilted face-first (RVK keys, fEnd 17, snap 9).
+- Feet in up/down views of Ryo back: RA.FBSHOE makes shoeRA draw front/back blocks (down = front-facing, up = back-facing) for both figures. Aoi back up/down: SL() puts her on the enemy's line so the kick lands on him.
