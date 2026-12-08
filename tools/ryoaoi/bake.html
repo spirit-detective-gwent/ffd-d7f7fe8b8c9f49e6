@@ -59,8 +59,8 @@ var KITP=['stand','open','reach','pocket','lift','pull'], KITF=['left','right','
 function standOpt(r,o){return Object.assign({pitch:(F.FACE[r]===0||F.FACE[r]===Math.PI)&&WHO==='RYO'?0.14:0},o||{});}
 JOBS.kit=function(){var c=F.cellCanvas(KITP.length*CW,KITF.length*KCH),g=c.getContext('2d');
   KITF.forEach(function(fc,r){KITP.forEach(function(ps,i){var q=RA2.kit(fc,ps),gyo=WHO==='RYO'?-4:0;g.save();g.beginPath();g.rect(i*CW,r*KCH,CW,KCH);g.clip();
-    var o={A:F.FACE[fc],cx:i*CW+CW/2,gy:r*KCH+KGY+gyo,k:K,pitch:(fc==='back'&&WHO==='RYO')?0.14:0};var J=F.figure(g,q.P,o);RA2.props(g,J,o,q.props);g.restore();});});return c;};
-JOBS.craft=function(){return clip(16,1,function(r,i){return RA2.craft(i);},0,{gy:GY-(WHO==='RYO'?4:0)});};
+    var o={A:F.FACE[fc],cx:i*CW+CW/2,gy:r*KCH+KGY+gyo+(fc==='back'?3:0),k:K,pitch:(fc==='back'&&WHO==='RYO')?0.14:0};var J=F.figure(g,q.P,o);RA2.props(g,J,o,q.props);g.restore();});});return c;};
+JOBS.craft=function(){return clip(16,1,function(r,i){return RA2.craft(i);},0,{gy:GY-(WHO==='RYO'?2:0)});};
 JOBS.csit=function(){var c=F.cellCanvas(4*CW,4*CH),g=c.getContext('2d');
   ROWS.forEach(function(fc,r){for(var i=0;i<4;i++){g.save();g.beginPath();g.rect(i*CW,r*CH,CW,CH);g.clip();var P=RA2.csitPose(i),A=F.FACE[fc],o={A:A,cx:i*CW+CW/2,gy:r*CH+GY,k:K,pitch:0};
     var tmp=F.cellCanvas(CW,CH);F.figure(tmp.getContext('2d'),RA2.csitPose(i),o);F.grounded(P);var J=F.joints(P),C=RA2.chairParts(J,o);

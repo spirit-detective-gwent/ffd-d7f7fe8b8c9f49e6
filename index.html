@@ -87803,7 +87803,7 @@ try { glintReg('gkbar', function () { if (typeof gymRoom !== 'function' || gymRo
  *   ryo_craft 16 cols x 1 row, cell 208x272: 1-8 bandage, 9-16 potion        ryo_csit 4 x 4 (front left right back), 208x272
  * Re-bake after a rig change:  python3 tools/ryoaoi/bake.py OUT who=ryo of=all jobs=kit,craft,csit ; copy OUT/*.webp to world/ ; bump TOK below. No loops. */
 (function () { try {
-  var TOK = 'nk2', SHS = ['kit', 'craft', 'csit'],
+  var TOK = 'nk3', SHS = ['kit', 'craft', 'csit'],
     OFK = ['hoodie', 'rider', 'suit', 'sukajan', 'peacoat', 'oilskin', 'mariner', 'yankii', 'yankiil', 'yankiis', 'kitsune', 'yuhappi', 'nightrun'];
   function u(k) { return 'world/' + k + '.webp?v=' + TOK; }
   SHS.forEach(function (s) { IMG['ryo_' + s] = u('ryo_' + s); OFK.forEach(function (k) { IMG['of_ryo_' + k + '_' + s] = u('of_ryo_' + k + '_' + s); });
