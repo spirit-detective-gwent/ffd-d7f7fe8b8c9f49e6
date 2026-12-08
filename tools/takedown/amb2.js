@@ -225,9 +225,9 @@
   var LK = [
     [0, mk({ leg: { L: { t: 0.5, k: 0.25, s: 0.1 }, R: { t: -0.5, k: 0.35, s: 0.1 } }, arm: { L: { a: 0.7, b: 1.5 }, R: { a: -0.2, b: 1.4 } }, lean: 0.2, nodN: -0.1, mouth: 'grit' })],
     [3, mk({ leg: { L: { t: 0.28, k: 0.28, s: 0.1 }, R: { t: -0.3, k: 0.22, s: 0.1 } }, arm: { L: { a: 0.7, b: 1.5 }, R: { a: 0.3, b: 1.4 } }, lean: 0.06, nodN: -0.05, mouth: 'grit' })],
-    [5.5, mk({ leg: { L: { t: 0.27, k: 0.2, s: 0.1 }, R: { t: -0.29, k: 0.17, s: 0.1 } }, arm: { L: { a: 3.0, b: 0.2, s: -0.3 }, R: { a: 3.0, b: 0.2, s: -0.3 } }, lean: -0.1, nodN: 0.1, mouth: 'grit' })],
-    [6.5, mk({ leg: { L: { t: 0.26, k: 0.2, s: 0.1 }, R: { t: -0.28, k: 0.16, s: 0.1 } }, arm: { L: { a: 3.35, b: 0.12, s: -0.3 }, R: { a: 3.35, b: 0.12, s: -0.3 } }, lean: -0.17, nodN: 0.1, mouth: 'grit' })], /* BOTH arms straight up, cocked back behind the head, hands joined overhead */
-    [9.2, mk({ leg: { L: { t: 0.27, k: 0.22, s: 0.1 }, R: { t: -0.29, k: 0.18, s: 0.1 } }, arm: { L: { a: 3.4, b: 0.1, s: -0.3 }, R: { a: 3.4, b: 0.1, s: -0.3 } }, lean: -0.2, nodN: 0.1, mouth: 'shout' })],
+    [5.5, mk({ leg: { L: { t: 0.27, k: 0.2, s: 0.1 }, R: { t: -0.29, k: 0.17, s: 0.1 } }, arm: { L: { a: 3.0, b: 0.2, s: -0.47 }, R: { a: 3.0, b: 0.2, s: -0.47 } }, lean: -0.1, nodN: 0.1, mouth: 'grit' })],
+    [6.5, mk({ leg: { L: { t: 0.26, k: 0.2, s: 0.1 }, R: { t: -0.28, k: 0.16, s: 0.1 } }, arm: { L: { a: 3.2, b: 0.05, s: -0.47 }, R: { a: 3.2, b: 0.05, s: -0.47 } }, lean: -0.17, nodN: 0.1, mouth: 'grit' })], /* BOTH arms straight up, cocked back behind the head, hands joined overhead */
+    [9.2, mk({ leg: { L: { t: 0.27, k: 0.22, s: 0.1 }, R: { t: -0.29, k: 0.18, s: 0.1 } }, arm: { L: { a: 3.24, b: 0.05, s: -0.47 }, R: { a: 3.24, b: 0.05, s: -0.47 } }, lean: -0.2, nodN: 0.1, mouth: 'shout' })],
     [11, mk({ leg: { L: { t: 0.5, k: 0.5, s: 0.1 }, R: { t: -0.34, k: 0.3, s: 0.1 } }, lean: 0.3, nodN: -0.2, mouth: 'shout' }), 'o'],
     [15, mk({ leg: { L: { t: 0.48, k: 0.5, s: 0.1 }, R: { t: -0.33, k: 0.3, s: 0.1 } }, lean: 0.34, nodN: -0.15, mouth: 'grit' })],
     [19, mk({ leg: { L: { t: 0.4, k: 0.45, s: 0.12 }, R: { t: -0.4, k: 0.3, s: 0.12 } }, arm: { L: { a: 0.7, b: 1.3, s: 0.3 }, R: { a: 0.4, b: 1.3, s: 0.3 } }, lean: 0.12, nodN: 0 })],
