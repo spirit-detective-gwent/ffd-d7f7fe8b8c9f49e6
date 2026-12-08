@@ -11,3 +11,11 @@
 - **Cache key:** uniform sheets + gov overlays `?v=ra2` -> `?v=rw1` (outfits / carry use `?v=BUILD`).
 - Rebuild everything from origin/main art: `tools/ryowalk/apply.sh`. Review clip: `rec_walk2.py <tree> <out.mp4>` (harness clock x0.25 for dense 2x screenshots,
   retimed to real speed; Aoi held still beside the route), `zoom2.py`.
+
+## v3 (Erik t3913u, same night): front / back walk = the PREVIOUS model's cycle
+- Source: the previous Ryo sheet = `index.html` ryo_walk (embedded) at commit **8a761a3a** (the commit before ad259ab3 "Ryo v7 on the new rig"). Extracted to /workspace/ryo-walk/old/.
+  Measured frame by frame: legs straight and apart, each foot lifts in a short step at the passing frames (left on sheet frames 2-3 ~8/6 px, right on 6-7), head bob ~3 px (low on 0 / 4), torso 1 px / head 2 px sway.
+- `ryoWalkFront3` (ra.js) replaces ryoWalkFront2 (RWF3 front table, RWF3B back table: from behind the lift comes from the thigh, not the knee); bake FGYO=1, front/back pitch 0.14. Old v1 front walk: `RA_OLDFRONT=1`.
+- **Hair:** `ryoHair` (ra.js, flag `RA_RYOHAIR`, Ryo's bake only): front / back (|sx| < 0.3) = one fluffy ragged mass like the previous model; side views keep the current `shag`. `RA_OLDHAIR=1` turns it off.
+- **Feet:** `FOOT_TRIM_DEFAULT` in tools/ryoaoi/bake.html (0.2 = side-view shoes 20% smaller: length about the heel, height x(1-0.3t) about the sole line). Switch: `FOOT_TRIM=0.125 tools/ryowalk/apply.sh` (1/8), `0.25` (1/4), `0` (original), or `bake.py ... foottrim=0.2`.
+- Review: `rec_walk3.py` (down, up, down, left, right; 2 s each, no hard cuts; START=1980,1550), `zoom2.py`.
