@@ -24789,7 +24789,7 @@ function rdFallbackLines(out) { W.rdBedNext = null; W.rdNoVic = !(SAVE.sc && SAV
 (function () {
   try {
     var V = 'ota1';
-    ['ota_walk', 'ota_run', 'ota_idle', 'ota_sit', 'ota_map', 'ota_fig', 'ota_bed_rest', 'ota_bed_drain', 'ota_bed_dead'].forEach(function (k) { IMG[k] = 'world/' + k + '.webp?v=' + V; });
+    ['ota_walk', 'ota_run', 'ota_idle', 'ota_sit', 'ota_map', 'ota_fig', 'ota_bed_rest', 'ota_bed_drain', 'ota_bed_dead'].forEach(function (k) { IMG[k] = 'world/' + k + '.webp?v=' + (/^ota_bed_/.test(k) ? 'ota2' : V); }); /* v6.5.84 (Erik t3897u): the bed art was repainted at Ota's walking-sprite scale (tools/arainurse/ota.js bedBust), so it gets its own cache key */
     SHC.ota_idle = 4; SHC.ota_walk = 8; SHC.ota_run = 8; SHC.ota_sit = 4; BW_IDS.ota = 1;
     OGM.ota = 'ota'; PT.ota = 'ota_fig'; PT.ota_fig = 'ota_fig'; NM.ota = 'Ota';
     if (typeof PT_PAINT === 'object') { PT_PAINT.ota = 'ota'; PT_PAINT.ota_fig = 'ota'; }
