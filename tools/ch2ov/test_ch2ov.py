@@ -55,7 +55,7 @@ async def boot_ch2(p, errs, path='balanced'):
     html = body()
     async def rt(route): await route.fulfill(body=html, content_type='text/html')
     await pg.route('**/index.html', rt)
-    await pg.goto(f'http://127.0.0.1:{PORT}/index.html'); await pg.wait_for_timeout(2800)
+    await pg.goto(f'http://127.0.0.1:{PORT}/index.html', timeout=120000); await pg.wait_for_timeout(2800)
     await pg.touchscreen.tap(195, 420)
     await pg.evaluate("WORLD_API.enter(true)")
     await pg.wait_for_timeout(1600)

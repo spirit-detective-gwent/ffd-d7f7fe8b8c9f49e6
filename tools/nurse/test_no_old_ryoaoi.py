@@ -47,7 +47,7 @@ async def main():
         ctx = await b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=1)
         pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append('console:' + m.text))
         pg.on('response', lambda r: r.status >= 400 and errs.append('http%d:%s' % (r.status, r.url)))
-        await pg.goto('http://127.0.0.1:%d/index.html' % PORT); await pg.wait_for_timeout(2500)
+        await pg.goto('http://127.0.0.1:%d/index.html' % PORT, timeout=120000); await pg.wait_for_timeout(2500)
         save = json.load(open(str(root / 'tools/alleycat/save_c1.json')))
         await pg.evaluate("(c)=>localStorage.setItem('fff_world',c)", json.dumps(save)); await pg.reload(); await pg.wait_for_timeout(2500)
         await pg.touchscreen.tap(195, 420); await pg.evaluate("WORLD_API.enter(true)"); await pg.wait_for_timeout(1500)

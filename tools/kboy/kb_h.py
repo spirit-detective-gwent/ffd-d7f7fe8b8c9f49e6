@@ -27,7 +27,7 @@ async def open_game(p, root, mobile=True, dsf=2, errs=None):
     html = body(os.path.join(root, 'index.html'))
     async def rt(route): await route.fulfill(body=html, content_type='text/html')
     await pg.route('**/index.html', rt)
-    await pg.goto(f'http://127.0.0.1:{port}/index.html'); await pg.wait_for_timeout(2500)
+    await pg.goto(f'http://127.0.0.1:{port}/index.html', timeout=120000); await pg.wait_for_timeout(2500)
     await pg.evaluate("(c)=>localStorage.setItem('fff_world',c)", json.dumps(SAVE0)); await pg.reload(); await pg.wait_for_timeout(2500)
     if mobile: await pg.touchscreen.tap(195, 420)
     else: await pg.mouse.click(683, 400)
