@@ -995,6 +995,7 @@ body.wshake #world{animation:wshk .3s steps(2) 2}
 .kopose.on{opacity:1}.kopose.on.out{opacity:0}
 /* v4.10.1 map poses (Gouki kneeling / lying in the ending), Wardens, spirit rematches */
 .wsp.posed{background-image:none!important}
+.wsp.mbow{background-image:none!important}.wsp .mbh{position:absolute;left:0;top:0;width:100%;height:100%;background-repeat:no-repeat;pointer-events:none} /* v6.5.84 mat-spar: the hinge bow (legs stay, the upper half of the same cel folds at the hips) */
 .wsp .wpose{position:absolute;left:50%;bottom:0;transform:translateX(-50%);background-size:contain;background-repeat:no-repeat;background-position:50% 100%;pointer-events:none}
 .wsp.warden{filter:drop-shadow(0 0 5px rgba(150,200,210,.7))}
 .wsp.spirit,.wsp.boss.mini.spirit{background-size:auto 80%!important;background-position:50% 100%!important;opacity:.72;filter:brightness(0) invert(1) sepia(1) hue-rotate(160deg) saturate(3.5) brightness(.95) drop-shadow(0 0 8px rgba(110,220,255,.95));animation:wspirit 2.6s ease-in-out infinite}
@@ -19608,7 +19609,7 @@ function back(win, st) { rdyOff(W.ryo); rdyOff(W.aoi); var bb = $('#wbub'); if (
   if (win) { bumpItems(); ev('world:reward:quiet:' + (st.drop | 0) + ':' + (res.ess | 0)); }
   else { var pn = W.pen || {}, matLoss = st.ctx && st.ctx.matspar; ev('world:wake:quiet:' + SAVE.hp + ':' + (pn.coins | 0)); if (cxu.length && !matLoss) setTimeout(function () { cxNote(cxu); }, 2600); }
   ev('world:back:' + (win ? 'win' : 'lose'));
-  if (st && st.ctx && st.ctx.matspar) { ev('world:back:matspar:' + (win ? 'win' : 'lose')); setTimeout(function () { matEnd(); }, 400); return; }
+  if (st && st.ctx && st.ctx.matspar) { ev('world:back:matspar:' + (win ? 'win' : 'lose')); W.matOut = win ? 'win' : 'lose'; setTimeout(function () { matEnd(); }, 400); return; }
   var rn = function (id) { var c = CARDS[id]; return '<b>' + c.n + '</b> (' + c.rarity.charAt(0).toUpperCase() + c.rarity.slice(1) + (c.t === 'atk' ? ', ' + c.v + ' damage' + (c.pierce ? ', breaks Guard' : '') : c.t === 'guard' ? ', Guard ' + c.v + (c.ctr ? ', counter ' + c.ctr : '') : '') + ')'; };
   var mb = win && st.mini && !(st.ctx && st.ctx.rematch) ? miniOf(st.mini) : null, after = null; // v4.3: story scenes after a beaten mini-boss / the first Gouki win
   if (win && st.boss && !SAVE.sc.ending) W.cxEnd = cxu; else if (win && !mb && cxu.length) setTimeout(function () { cxNote(cxu); }, 1800); // v4.10.1 encyclopedia notice (mini-bosses: after their lines)
@@ -22461,7 +22462,7 @@ function sparFoe(id) { var CH = root.ENGINE.chars(), base = CH[id] || {}, P = id
   var sid = id + '_spar';
   CH[sid] = Object.assign({}, base, { name: base.name || id, title: 'Sparring on the mat', tag: 'A practice round. The same deck, no one else in the ring.', quote: id === 'aoi' ? 'Guard up. I won\u2019t go easy.' : 'Don\u2019t cry when I win, okay?', hp: base.hp || 40, deck: deck, story: 1, fig: base.fig, art: base.art });
   delete CH[sid].sig; delete CH[sid].sig2; NM[sid] = (base.name || id).split(' ')[0]; PT[sid] = id === 'aoi' ? 'aoi_blade_fig' : 'ryo_plain_fig'; return sid; }
-function trainSpar() { W.dlg = false; var foe = (SAVE.act === 'aoi') ? 'ryo' : 'aoi', id = sparFoe(foe); ev('world:train:spar:' + id); fight([id], false, { matspar: 1, flv: 1 }); }
+function trainSpar() { W.dlg = false; W.matOut = ''; var foe = (SAVE.act === 'aoi') ? 'ryo' : 'aoi', id = sparFoe(foe); ev('world:train:spar:' + id); matSparIn(function () { fight([id], false, { matspar: 1, flv: 1 }); }); } /* v6.5.84: square up in the path's own way, then the practice fight */
 var TRAIN_INTRO = [
   ['aoi', 'The ones you beat let something go. In the office. And out in the courtyard.', { mood: 'neutral' }],
   ['aoi', 'That essence is still on you. We can use it.', { mood: 'neutral' }],
@@ -22473,32 +22474,142 @@ function trainBegin() { if (W.matSeen) { trainOpen(); return; } W.matSeen = 1; m
 function trainMat() { ev('world:train:mat'); ev('world:room:train'); W.dlg = true; W.path = [];
   if (!SAVE.enhIntro) { SAVE.enhIntro = 1; save(); scene(null, TRAIN_INTRO, function () { W.dlg = false; trainBegin(); }); return; }
   trainBegin(); }
-/* Short mat beats. Same cel the whole beat (walk / ready / kneel / the side-view arm pose). No new art.
- * The gym punch strip is not in this page, so a strike is two steps of the walk cycle plus the existing hit flash.
- * Aoi has no mitt, thumbs-up, towel, or shoulder-pat frame: she holds her ready guard, a bow is the one-knee pose,
- * and her "point" is the patient-sheet arm held out while she steps in. */
+/* v6.5.84 mat-spar (Ernest t3900u): Ryo and Aoi spar with real spar poses on the training mat, one script per bond path
+ * (Fierce, Strategic, Compassionate = 'balanced'). Same art the whole scene, no *_pat / *_cin sheets: the fists-up bounce stance, jab,
+ * cross, hook and kicks are the gym strip (<who>_gym, the cels of the heavy bag and Genji's ring spar: row 0 = spar stance + jab / cross,
+ * row 1 = alt jab / hook, row 2 = kicks), the knee is <who>_kn, the arms-down stand is <who>_walk idle. All four are outfit-aware sheets
+ * (the wardrobe repoints IMG[...]), so nobody changes art mid-scene. Hits, slips, recoils, the knee, the helping lean and the bow are the same
+ * cels moved by code (x, lean, hop, squash), and the camera pushes in on the pair (teachPush). Never a cut-in picture. Every timer / tween
+ * is finite and guarded by W.matTok; a tap skips and restores everything. Rated T: no blood, no Flame.
+ * Beats: matIntro (before the training menu), matDrill (after a card is trained), matSparIn (before the practice fight),
+ * matEnding (menu closed / fight over; W.matOut = 'win' | 'lose' when the practice fight ended it, '' when it was only training). */
 function matPath() { var p = SAVE.bond && SAVE.bond.path; return p === 'fierce' || p === 'strategic' || p === 'balanced' ? p : ''; }
-function matStage(partner) { var r = W.ryo, a = partner || W.aoi; if (!r || !a) return; r.x = 206; r.y = 368; a.x = 330; a.y = 368; r.dir = 2; a.dir = 1; r.v = a.v = 0; r.moving = a.moving = false; W.path = []; place(r, 0); place(a, 0); camera(true); }
+var MAT_BX = { L: 240, R: 304 }; /* stance marks (64 apart); a lunge closes to ~36, a fist bump to ~54 */
+function matStage(partner) { var r = W.ryo, a = partner || W.aoi; if (!r || !a) return; r.x = MAT_BX.L; r.y = 368; a.x = MAT_BX.R; a.y = 368; r.dir = 2; a.dir = 1; r.v = a.v = 0; r.moving = a.moving = false; W.matL = r; W.matR = a; W.path = []; place(r, 0); place(a, 0); camera(true); }
 function matPose(s, sh, fr, row, flip, bob) { if (!s || !s.el || !IMG[sh]) return; if (!s.act || !s.act.mat || s.act.sh !== sh) { actStop(s, true); s.act = { mat: 1, sh: sh, fr: fr, row: row || 0, n: 1, x: s.x, y: s.y, bi: s.el.style.backgroundImage, bs: s.el.style.backgroundSize, dir: s.dir }; s.el.classList.add('acting'); s.el.style.backgroundImage = 'url(' + IMG[sh] + ')'; s.el.dataset.act = sh; }
   s.act.fr = fr; s.act.row = row || 0; s.act.bob = bob || 0; s.el.classList.toggle('cinL', !!flip); frameBg(s.el, sh, fr, row || 0, SPW * (s.k || 1), SPH * (s.k || 1)); place(s, bob || 0); }
-function matClear(s) { if (s && s.act && s.act.mat) actStop(s, true); if (s && s.el) s.el.classList.remove('cinL'); }
-function matRun(steps, done, partner) { var tok = (W.matTok = (W.matTok | 0) + 1), r = W.ryo, a = partner || W.aoi; if (!r || !a) { if (done) done(); return; }
-  var home = { rx: r.x, ry: r.y, rd: r.dir, ax: a.x, ay: a.y, ad: a.dir }, dead = false; W.cut = 1; W.path = []; r.v = a.v = 0;
+function matClear(s) { if (s && s.act && s.act.mat) actStop(s, true); if (s && s.el) s.el.classList.remove('cinL'); if (s) { s._mst = 0; s.lean = 0; s._ml = 0; s.sq = ''; mFoldSet(s, 0); } }
+function matRun(steps, done, partner, opt) { opt = opt || {}; var tok = (W.matTok = (W.matTok | 0) + 1), r = W.ryo, a = partner || W.aoi; if (!r || !a) { if (done) done(); return; }
+  var home = { rx: r.x, ry: r.y, rd: r.dir, ax: a.x, ay: a.y, ad: a.dir }, dead = false; W.cut = 1; W.path = []; r.v = a.v = 0; W.matPre = W.matPre || {};
+  ['gym', 'kn', 'walk'].forEach(function (k) { [r, a].forEach(function (s) { var key = actWho(s) + '_' + k; if (IMG[key] && !W.matPre[key + IMG[key]]) { var im = new Image(); im.src = IMG[key]; W.matPre[key + IMG[key]] = im; } }); }); /* the sheets are warm before the first cel swap */
   var prev = document.getElementById('matskip'); if (prev) prev.remove();
   var el = document.createElement('div'); el.id = 'matskip'; el.style.cssText = 'position:fixed;inset:0;z-index:75;background:transparent'; document.body.appendChild(el);
   function alive() { return !dead && W.matTok === tok; }
-  function finish(skipped) { if (!alive()) return; dead = true; W.matTok++; matClear(r); if (a === W.aoi) matClear(a); else if (typeof g5GenjiOff === 'function') g5GenjiOff(a); r.x = home.rx; r.y = home.ry; r.dir = home.rd; a.x = home.ax; a.y = home.ay; a.dir = home.ad; place(r, 0); place(a, 0); W.cut = 0; if (el.parentNode) el.remove(); if (!skipped) AU.play('pl_heal', { gain: 0.32 }); ev('world:mat:end:' + (skipped ? 'skip' : 'play')); if (done) done(); }
+  function finish(skipped) { if (!alive()) return; dead = true; W.matTok++; matClear(r); if (a === W.aoi) matClear(a); else { matClear(a); if (typeof g5GenjiOff === 'function') g5GenjiOff(a); } if (W.matZ) { W.matZ = 0; teachZoomOff(); } r.x = home.rx; r.y = home.ry; r.dir = home.rd; a.x = home.ax; a.y = home.ay; a.dir = home.ad; place(r, 0); place(a, 0); W.cut = 0; if (el.parentNode) el.remove(); if (!skipped && !opt.quiet) AU.play('pl_heal', { gain: 0.32 }); ev('world:mat:end:' + (skipped ? 'skip' : 'play')); if (done) done(); }
   el.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); finish(true); }, true);
   matStage(partner); var t = 0, beat = 0; steps.forEach(function (st) { var at = t; t += st.ms; setTimeout(function () { if (!alive()) return; W.matBeat = ++beat; st.go(); }, at); }); setTimeout(function () { if (alive()) finish(false); }, t); ev('world:mat:run:' + t); }
-function matGuard() { matPose(W.ryo, 'ryo_rdy', 0, 2, 0, 0); matPose(W.aoi, 'aoi_rdy', 0, 1, 0, 0); }
-function matBump() { matPose(W.ryo, 'ryo_pat', 4, 0, 0, 0); matPose(W.aoi, 'aoi_pat', 4, 0, 1, 0); AU.play('hit', { gain: 0.45, rate: 1.35 }); if (typeof g5Spark === 'function') g5Spark(268, 300, 0); }
-function matBow() { matPose(W.ryo, 'ryo_walk', 2, 2, 0, 0); matPose(W.aoi, 'aoi_walk', 2, 1, 0, 0); }
-function matNod() { var tok = W.matTok, beat = W.matBeat, t0 = performance.now(); matGuard(); (function tick() { if (W.matTok !== tok || W.matBeat !== beat) return; var u = Math.min(1, (performance.now() - t0) / 800), b = -Math.sin(u * Math.PI) * 14; matPose(W.ryo, 'ryo_rdy', 0, 2, 0, b); matPose(W.aoi, 'aoi_rdy', 0, 1, 0, b); if (u < 1) requestAnimationFrame(tick); })(); }
-function matPoint() { matPose(W.ryo, 'ryo_rdy', 0, 2, 0, 0); W.aoi.x = 294; matPose(W.aoi, 'aoi_pat', 4, 0, 1, 0); AU.play('whoosh', { gain: 0.3 }); }
-function matPump() { matPose(W.ryo, 'ryo_cin', 2, 0, 0, 0); matPose(W.aoi, 'aoi_rdy', 0, 1, 0, 0); AU.play('whoosh', { gain: 0.28 }); }
-function matHits() { var frames = [2, 0, 2, 4, 2], i = 0, tok = W.matTok; matGuard(); (function step() { if (W.matTok !== tok) return; var f = frames[i]; matPose(W.ryo, 'ryo_walk', f, 2, 0, 0); matPose(W.aoi, 'aoi_rdy', (i % 4), 1, 0, 0); if (f === 2 && i < frames.length - 1) AU.play('whoosh', { gain: 0.32 }); if (f === 0 || f === 4) { AU.play('hit', { gain: 0.55, rate: 1.15 }); if (typeof g5Spark === 'function') g5Spark(300, 292, 0); } if (++i < frames.length) setTimeout(step, 280); })(); }
-function matIntro(done) { var p = matPath(), steps = p === 'fierce' ? [{ ms: 1600, go: matBump }, { ms: 1100, go: matGuard }] : p === 'strategic' ? [{ ms: 900, go: matNod }, { ms: 1000, go: matPoint }, { ms: 800, go: matGuard }] : p === 'balanced' ? [{ ms: 1600, go: matBow }, { ms: 1000, go: matGuard }] : [{ ms: 1000, go: function () { matPose(W.ryo, 'ryo_walk', 2, 2, 0, 0); matPose(W.aoi, 'aoi_walk', 2, 1, 0, 0); W.ryo.x = 220; W.aoi.x = 316; place(W.ryo, 0); place(W.aoi, 0); } }, { ms: 900, go: matGuard }]; ev('world:mat:intro:' + (p || 'neutral')); matRun(steps, done); }
-function matDrill(done) { ev('world:mat:drill'); matRun([{ ms: 700, go: matGuard }, { ms: 1500, go: matHits }, { ms: 500, go: matGuard }], done); }
+/* --- spar cels and tiny motion helpers (all guarded by W.matTok) --- */
+var MG = { st: [[0, 0], [1, 0], [2, 0], [3, 0]], jab: [4, 0], cross: [6, 0], jab2: [2, 1], hook: [5, 1], kick: [2, 2], hik: [5, 2], chm: [4, 2] };
+function mR() { return W.matR || W.aoi; }
+function mL() { return W.matL || W.ryo; }
+function mFlip(s) { return s === mR() ? 1 : 0; }
+function mAway(s) { return s === mR() ? 1 : -1; } /* +x is away from the other fighter for the right-hand one */
+function mSfx(n, g, r) { try { AU.play(n, { gain: g, rate: r || 1 }); } catch (e) {} }
+function mLater(ms, fn) { var tok = W.matTok; setTimeout(function () { if (W.matTok === tok) fn(); }, ms); }
+function mTw(ms, fn, done, ease) { var tok = W.matTok, t0 = performance.now(); (function tick() { if (W.matTok !== tok) return; var u = Math.min(1, (performance.now() - t0) / Math.max(1, ms)); fn(ease ? ease(u) : u, u); if (u < 1) requestAnimationFrame(tick); else if (done) done(); })(); }
+function mEO(u) { return 1 - Math.pow(1 - u, 3); }
+function mPoseRaw(s, c) { var sh = actWho(s) + '_gym'; if (!IMG[sh]) return; matPose(s, sh, c[0], c[1], mFlip(s), 0); }
+function mP(s, k) { s._mst = 0; mPoseRaw(s, MG[k] || k); } /* a gym cel (facing the other fighter) */
+function mS(s, sh, fr) { var key = actWho(s) + '_' + sh; if (!IMG[key]) return; s._mst = 0; matPose(s, key, fr, mFlip(s) ? 1 : 2, 0, 0); } /* walk / kn: row 2 faces right, row 1 faces left */
+function mStance(s, ms) { var tok = W.matTok, id = (W.matSid = (W.matSid | 0) + 1), i = 0; s._mst = id; (function step() { if (W.matTok !== tok || s._mst !== id) return; mPoseRaw(s, MG.st[i++ % 4]); setTimeout(step, ms || 150); })(); }
+function mGo(s, x, ms, done) { var x0 = s.x; mTw(ms, function (e) { s.x = x0 + (x - x0) * e; place(s, 0); }, done, mEO); }
+function mHop(s, h, ms) { mTw(ms, function (e, u) { if (s.act) { s.act.bob = Math.sin(u * Math.PI) * h; place(s, 0); } }, function () { if (s.act) { s.act.bob = 0; place(s, 0); } }); }
+function mTilt(s, d, ms, sq) { var l0 = s._ml || 0, sg = mFlip(s) ? -1 : 1; s.sq = sq || ''; mTw(ms, function (e) { s._ml = l0 + (d - l0) * e; s.lean = sg * s._ml; place(s, 0); }, function () { s._ml = d; s.lean = sg * d; place(s, 0); }, mEO); } /* + leans back, - leans in (feet stay put); the skew is in screen space, so the flipped fighter takes the opposite sign */
+function mWalkTo(s, x, ms, done) { var tok = W.matTok, id = (W.matSid = (W.matSid | 0) + 1), i = 0; s._mst = id; (function step() { if (W.matTok !== tok || s._mst !== id) return; matPose(s, actWho(s) + '_walk', i++ % 8, mFlip(s) ? 1 : 2, 0, 0); setTimeout(step, 85); })(); mGo(s, x, ms, function () { if (s._mst === id) mS(s, 'walk', 2); if (done) done(); }); }
+function mSpark(big, dy) { try { if (typeof g5Spark === 'function') g5Spark((mL().x + mR().x) / 2, mL().y - (dy || 60), big ? 1 : 0); } catch (e) {} }
+function mPush(z, ms) { var q = teachPush(mL(), mR(), z > 1 ? z * 1.2 : z, ms || 600, teachEase, 0.46); if (q) W.matZ = 1; } /* the pair is small on the map: push in about 1.8x (the room edges stay clamped) */
+function mUnzoom(ms) { if (W.matZ) teachZoom(1, ms || 380, teachEase); } /* back to the plain map view (never re-measure while pushed in) */
+function mPulse(z, ms) { var wv = document.getElementById('wv'); if (!wv || !W.matZ) return; var tr = [0, 0], m = (wv.style.translate || '').split(' '); tr = [parseFloat(m[0]) || 0, parseFloat(m[1]) || 0]; teachZoom(z, ms, teachEase, null, tr); } /* a bigger push on the same framing (the bounds only get looser as the scale grows) */
+function mHome(s, ms) { mTilt(s, 0, ms || 140); mGo(s, s === mR() ? MAT_BX.R : MAT_BX.L, ms || 140); }
+/* strike: lunge in with the cel; the hit lands after `hit` ms and the other fighter reacts (take = knocked back, block = braced, slip = ducked out, none = whiff) */
+function mAtk(a, d, k, o) { o = o || {}; mP(a, k); mGo(a, (d || a).x + (d ? mAway(d) * -(o.gap || 45) : 0), o.ms || 90); mSfx('whoosh', o.wg || 0.3, o.wr || 1.25);
+  mLater(o.hit || 85, function () { if (!d) return; var res = o.res || 'take';
+    if (res === 'take') { mSfx('hit', o.g || 0.5, o.r || 1.05); mSpark(!!o.big); mP(d, 'st0'); mTilt(d, o.lean || 12, 110); mGo(d, d.x + mAway(d) * (o.back || 10), 120); mHop(d, o.hop || 5, 170); }
+    else if (res === 'block') { mSfx('hit', 0.28, 0.8); mSpark(0, 52); mP(d, 'st1'); mTilt(d, 4, 80); mGo(d, d.x + mAway(d) * 4, 90); }
+    else if (res === 'touch') { mSfx('hit', 0.2, 1.5); mP(d, 'st0'); mTilt(d, 5, 120); mGo(d, d.x + mAway(d) * 5, 140); }
+    else if (res === 'slip') { mP(d, 'st2'); mTilt(d, 15, 90); mGo(d, d.x + mAway(d) * 12, 100); mHop(d, 4, 150); } }); }
+MG.st0 = [0, 0]; MG.st1 = [1, 0]; MG.st2 = [2, 0];
+function mBump(big) { var L = mL(), R = mR(); mP(L, 'jab'); mP(R, 'jab'); mGo(L, MAT_BX.L + 8, 80); mGo(R, MAT_BX.R - 6, 80); mSfx('whoosh', 0.3, 1.2); mLater(80, function () { mSfx('hit', big ? 0.5 : 0.35, 1.35); mSpark(!!big, 62); }); }
+function mFoldSet(s, deg) { var el = s && s.el; if (!el) return; var top = el._mbT, bot = el._mbB;
+  if (!deg) { if (top) { top.remove(); bot.remove(); el._mbT = el._mbB = null; } el.classList.remove('mbow'); el._mbd = 0; return; }
+  if (!top) { top = document.createElement('i'); bot = document.createElement('i'); top.className = bot.className = 'mbh'; var pv = actWho(s) === 'aoi' ? 0.49 : 0.54; bot.style.clipPath = 'inset(' + ((pv - 0.01) * 100).toFixed(0) + '% 0 0 0)'; top.style.clipPath = 'inset(0 0 ' + ((1 - pv - 0.03) * 100).toFixed(0) + '% 0)'; top.style.transformOrigin = '47% ' + (pv * 100).toFixed(0) + '%'; el.appendChild(bot); el.appendChild(top); el._mbT = top; el._mbB = bot; el.classList.add('mbow'); }
+  var st = el.style; [top, bot].forEach(function (h) { h.style.backgroundImage = st.backgroundImage; h.style.backgroundSize = st.backgroundSize; h.style.backgroundPosition = st.backgroundPosition; }); top.style.transform = 'rotate(' + deg.toFixed(1) + 'deg)'; el._mbd = deg; }
+function mFold(s, deg, ms, done) { var d0 = (s.el && s.el._mbd) || 0; mTw(ms, function (e) { mFoldSet(s, d0 + (deg - d0) * e); }, function () { mFoldSet(s, deg); if (done) done(); }, mEO); } /* forward fold at the hips: the bow, the nod, leaning in to help */
+function mBow(ms) { var L = mL(), R = mR(); mS(L, 'walk', 2); mS(R, 'walk', 2); mTw(ms, function (e, u) { var d = u < 0.4 ? 28 * mEO(u / 0.4) : u < 0.6 ? 28 : 28 * (1 - mEO((u - 0.6) / 0.4)); mFoldSet(L, d); mFoldSet(R, d); }, function () { mFoldSet(L, 0); mFoldSet(R, 0); }); }
+function mNod(s, ms) { ms = ms || 260; mFold(s, 14, ms * 0.45, function () { mFold(s, 0, ms * 0.45); }); }
+function mSteps(list, total) { list.sort(function (a, b) { return a[0] - b[0]; }); if (!list.length || list[0][0] > 0) list.unshift([0, function () {}]); var steps = [];
+  list.forEach(function (e, i) { var nx = i + 1 < list.length ? list[i + 1][0] : total; steps.push({ ms: Math.max(0, nx - e[0]), go: e[1] }); }); return steps; }
+function mBoth(f) { f(mL()); f(mR()); }
+function mReady() { mBoth(function (s) { mStance(s); }); }
+/* who is the player (in the ring) and who won: roles = { win, lose } or null (no result: a draw) */
+function matRoles() { var act = SAVE.act || 'ryo', out = W.matOut || '', A = actWho(mL()) === act ? mL() : mR(), P = A === mL() ? mR() : mL(); return out === 'win' ? { win: A, lose: P, act: A, par: P } : out === 'lose' ? { win: P, lose: A, act: A, par: P } : { win: null, lose: null, act: A, par: P }; }
+/* --- the intro (before the training menu) --- */
+function matIntro(done) { var p = matPath(), k = p || 'strategic', L = mL(), R = mR(), S = [], T;
+  if (k === 'fierce') { T = 3300;
+    S.push([0, function () { mReady(); mPush(1.55, 650); }]);
+    S.push([700, function () { mAtk(mL(), mR(), 'jab', { res: 'take', big: 0, back: 8 }); }]);
+    S.push([1000, function () { mHome(mL()); mHome(mR()); mReady(); }]);
+    S.push([1150, function () { mAtk(mR(), mL(), 'cross', { res: 'slip', gap: 49 }); }]);
+    S.push([1500, function () { mHome(mL()); mHome(mR()); mReady(); }]);
+    S.push([1650, function () { mAtk(mL(), mR(), 'hook', { res: 'block' }); }]);
+    S.push([1950, function () { mHome(mL(), 120); mHome(mR(), 120); mReady(); }]);
+    S.push([2050, function () { mAtk(mR(), mL(), 'kick', { res: 'slip', gap: 51, wr: 0.95 }); }]);
+    S.push([2400, function () { mHome(mL(), 120); mHome(mR(), 120); mReady(); }]);
+    S.push([2550, function () { mBump(1); }]);
+    S.push([2900, function () { mHome(mL(), 160); mHome(mR(), 160); mReady(); mUnzoom(380); }]);
+  } else if (k === 'strategic') { T = p ? 3300 : 2200;
+    S.push([0, function () { mReady(); mPush(1.5, 650); }]);
+    S.push([650, function () { mNod(mR(), 260); }]);
+    S.push([1050, function () { mAtk(mR(), mL(), 'jab', { res: 'block', gap: 52, ms: 150, wg: 0.15 }); }]);
+    S.push([1350, function () { mHome(mR(), 150); mHome(mL(), 150); mReady(); }]);
+    S.push([1600, function () { mAtk(mL(), mR(), 'jab', { res: 'slip', gap: 49, ms: 100 }); }]);
+    S.push([1950, function () { mAtk(mR(), mL(), 'cross', { res: 'touch', gap: 45, ms: 100 }); }]);
+    S.push([2300, function () { mNod(mL(), 260); }]);
+    S.push([2650, function () { mHome(mL(), 200); mHome(mR(), 200); mReady(); mUnzoom(380); }]);
+    if (!p) { S.length = 0; S.push([0, function () { mReady(); mPush(1.4, 500); }], [600, function () { mNod(mR(), 240); }], [1100, function () { mNod(mL(), 240); }], [1700, function () { mUnzoom(360); }]); }
+  } else { T = 3300;
+    S.push([0, function () { mBow(1200); mPush(1.45, 650); }]);
+    S.push([1350, function () { mHome(mL(), 120); mHome(mR(), 120); mReady(); }]);
+    S.push([1700, function () { mAtk(mL(), mR(), 'jab', { res: 'block', gap: 45, ms: 150, wg: 0.15 }); }]);
+    S.push([2050, function () { mHome(mL(), 150); mHome(mR(), 150); mReady(); }]);
+    S.push([2250, function () { mAtk(mR(), mL(), 'jab2', { res: 'block', gap: 45, ms: 150, wg: 0.15 }); }]);
+    S.push([2600, function () { mHome(mL(), 150); mHome(mR(), 150); mReady(); mUnzoom(380); }]);
+  }
+  ev('world:mat:intro:' + (p || 'neutral')); matRun(mSteps(S, T), done); }
+/* --- the drill (a card was trained): the player's fighter works a combo on a partner who braces --- */
+function matDrill(done) { var p = matPath(), k = p || 'strategic', S = [], T, rl = matRoles(), A = rl.act, P = rl.par;
+  if (k === 'fierce') { T = 2700;
+    S.push([0, function () { mReady(); mPush(1.5, 450); }]);
+    S.push([450, function () { mAtk(A, P, 'jab', { res: 'take', back: 6 }); }]);
+    S.push([800, function () { mAtk(A, P, 'cross', { res: 'take', back: 8, r: 1.15 }); }]);
+    S.push([1150, function () { mAtk(A, P, 'hook', { res: 'take', back: 8, r: 1.2 }); }]);
+    S.push([1550, function () { mAtk(A, P, 'kick', { res: 'take', back: 18, lean: 16, big: 1, g: 0.6, r: 0.95, gap: 51, hit: 120, wr: 0.95 }); }]);
+    S.push([2150, function () { mHome(A, 180); mHome(P, 180); mReady(); mUnzoom(380); }]);
+  } else if (k === 'strategic') { T = 2700;
+    S.push([0, function () { mReady(); mPush(1.5, 450); }]);
+    S.push([500, function () { mAtk(A, P, 'jab', { res: 'block', gap: 54, ms: 130, wg: 0.15 }); }]);
+    S.push([900, function () { mHome(A, 130); mHome(P, 130); mReady(); }]);
+    S.push([1150, function () { mAtk(A, P, 'jab2', { res: 'block', gap: 45 }); }]);
+    S.push([1550, function () { mHome(A, 140); mHome(P, 140); mReady(); }]);
+    S.push([1750, function () { mAtk(A, P, 'cross', { res: 'take', back: 8, gap: 45 }); }]);
+    S.push([2100, function () { mNod(P, 220); }]);
+    S.push([2400, function () { mHome(A, 150); mHome(P, 150); mReady(); mUnzoom(280); }]);
+  } else { T = 2700;
+    S.push([0, function () { mReady(); mPush(1.45, 450); }]);
+    S.push([550, function () { mAtk(A, P, 'jab', { res: 'block', gap: 45, ms: 150, wg: 0.15 }); }]);
+    S.push([1000, function () { mHome(A, 150); mHome(P, 150); mReady(); }]);
+    S.push([1250, function () { mAtk(A, P, 'jab2', { res: 'touch', gap: 45, ms: 150, wg: 0.15 }); }]);
+    S.push([1700, function () { mHome(A, 150); mHome(P, 150); mReady(); }]);
+    S.push([1950, function () { mNod(P, 240); mNod(A, 240); }]);
+    S.push([2350, function () { mUnzoom(320); }]);
+  }
+  ev('world:mat:drill:' + (p || 'neutral')); matRun(mSteps(S, T), done); }
+/* --- before the practice fight: square up in the path's own way, then the card battle starts --- */
+function matSparIn(done) { var p = matPath(), S, T; if (!(W.inside && W.inside.id === 'train') || !mL() || !mR()) { if (done) done(); return; }
+  if (p === 'fierce') { T = 1500; S = [[0, function () { mReady(); mPush(1.45, 500); }], [650, function () { mBump(0); }], [1050, function () { mHome(mL(), 120); mHome(mR(), 120); mReady(); }]]; }
+  else if (p === 'balanced') { T = 1700; S = [[0, function () { mBow(950); mPush(1.4, 500); }], [1050, function () { mHome(mL(), 100); mHome(mR(), 100); mReady(); }]]; }
+  else { T = 1500; S = [[0, function () { mReady(); mPush(1.4, 500); }], [550, function () { mNod(mR(), 220); }], [950, function () { mNod(mL(), 220); }]]; }
+  ev('world:mat:sparin:' + (p || 'neutral')); matRun(mSteps(S, T), done, null, { quiet: true }); }
 /* v6563 genji-teach v2. First time: "Genji's shadow lesson" in front of the ring. The room dims, a glowing shadow of Genji steps out of him
  * (the Alley Cat shadow-form look from the Nails lesson), throws the move, the student mirrors it face to face, and on the last hit the
  * shadow shatters and the REAL card (UI.cardEl: the card's own art and frame) bursts out of it, is burned in by a flame brushstroke with
@@ -22708,7 +22819,63 @@ function matGenjiDrill(move, done, opt) {
   }
   ev('world:mat:run:' + (first ? 7000 : 2480) + ':' + (first ? 'first' : 'rep'));
 }
-function matEnding(done) { var p = matPath(), steps = p === 'fierce' ? [{ ms: 1400, go: matBump }, { ms: 1200, go: matPump }] : p === 'strategic' ? [{ ms: 900, go: matNod }, { ms: 1000, go: matPoint }, { ms: 700, go: matGuard }] : p === 'balanced' ? [{ ms: 1600, go: matBow }, { ms: 900, go: matGuard }] : [{ ms: 900, go: matNod }, { ms: 800, go: matGuard }]; ev('world:mat:ending:' + (p || 'neutral')); matRun(steps, done); }
+function mTrade(big) { var L = mL(), R = mR(); mP(L, 'cross'); mP(R, 'cross'); mGo(L, MAT_BX.L + 8, 90); mGo(R, MAT_BX.R - 8, 90); mSfx('whoosh', 0.3, 1.2);
+  mLater(85, function () { mSfx('hit', 0.55, 1.0); mSpark(!!big, 62); mTilt(L, 10, 110); mTilt(R, 10, 110); mGo(L, MAT_BX.L - 6, 130); mGo(R, MAT_BX.R + 6, 130); mHop(L, 4, 170); mHop(R, 4, 170); }); }
+/* the ending beat: matOut 'win' = the player's fighter won the practice fight, 'lose' = the partner did, '' = no fight (training only: a draw) */
+function matEnding(done) { var p = matPath(), k = p || 'strategic', rl = matRoles(), Wn = rl.win, Ls = rl.lose, S = [], T, L = mL(), R = mR(); W.matOut = '';
+  var res = Wn ? (Wn === W.matL ? 'L' : 'R') : 'draw';
+  if (k === 'fierce') {
+    if (!Wn) { T = 2700;
+      S.push([0, function () { mReady(); mPush(1.55, 500); }]);
+      S.push([500, function () { mTrade(1); }]);
+      S.push([1150, function () { mHome(L, 150); mHome(R, 150); mReady(); }]);
+      S.push([1450, function () { mBump(1); }]);
+      S.push([1950, function () { mHome(L, 160); mHome(R, 160); mReady(); mUnzoom(380); }]);
+    } else { T = 3200;
+      S.push([0, function () { mReady(); mPush(1.55, 500); }]);
+      S.push([500, function () { mAtk(Wn, Ls, 'cross', { res: 'take', big: 1, back: 22, lean: 16, hop: 8, gap: 45, g: 0.6, r: 0.9 }); mPulse(2.1, 200); }]);
+      S.push([950, function () { mHome(Wn, 160); mStance(Wn); mS(Ls, 'kn', 0); mTilt(Ls, 0, 80); mGo(Ls, Ls.x + mAway(Ls) * 8, 200); }]);
+      S.push([1750, function () { mHome(Ls, 220); mHop(Ls, 8, 260); mStance(Ls); mPulse(1.86, 250); }]);
+      S.push([2050, function () { mBump(1); }]);
+      S.push([2550, function () { mHome(L, 160); mHome(R, 160); mReady(); mUnzoom(380); }]);
+    }
+  } else if (k === 'strategic') {
+    if (!Wn) { T = 3300;
+      S.push([0, function () { mReady(); mPush(1.5, 500); }]);
+      S.push([500, function () { mP(L, 'cross'); mP(R, 'cross'); mGo(L, MAT_BX.L + 8, 110); mGo(R, MAT_BX.R - 8, 110); mSfx('whoosh', 0.2, 1.3); mLater(110, function () { mSfx('hit', 0.2, 1.5); }); }]);
+      S.push([1350, function () { mHome(L, 160); mHome(R, 160); mReady(); }]);
+      S.push([1700, function () { mNod(R, 240); }]);
+      S.push([2100, function () { mNod(L, 240); }]);
+      S.push([2500, function () { mS(L, 'walk', 2); mS(R, 'walk', 2); mUnzoom(380); }]);
+    } else { T = 3500;
+      S.push([0, function () { mReady(); mPush(1.5, 500); }]);
+      S.push([500, function () { mAtk(Ls, Wn, 'jab', { res: 'slip', gap: 49, ms: 110 }); }]);
+      S.push([900, function () { mAtk(Wn, Ls, 'cross', { res: 'touch', gap: 45, ms: 100 }); }]);
+      S.push([1700, function () { mHome(L, 170); mHome(R, 170); mReady(); }]);
+      S.push([2000, function () { mNod(Wn, 260); }]);
+      S.push([2450, function () { mNod(Ls, 260); }]);
+      S.push([2900, function () { mS(L, 'walk', 2); mS(R, 'walk', 2); mUnzoom(380); }]);
+    }
+  } else {
+    if (!Wn) { T = 3000;
+      S.push([0, function () { mReady(); mPush(1.45, 500); }]);
+      S.push([450, function () { mBump(0); }]);
+      S.push([900, function () { mHome(L, 120); mHome(R, 120); mReady(); }]);
+      S.push([1250, function () { mBow(1000); }]);
+      S.push([2400, function () { mUnzoom(380); }]);
+    } else { T = 3500;
+      S.push([0, function () { mReady(); mPush(1.45, 500); }]);
+      S.push([500, function () { mAtk(Wn, Ls, 'jab', { res: 'take', back: 12, lean: 10, g: 0.3, r: 1.2, gap: 45, ms: 140, wg: 0.15 }); }]);
+      S.push([900, function () { mS(Ls, 'kn', 0); mTilt(Ls, 0, 80); mHome(Wn, 150); mS(Wn, 'walk', 2); }]);
+      S.push([1250, function () { mWalkTo(Wn, Ls.x - mAway(Ls) * 30, 400); }]);
+      S.push([1750, function () { mFold(Wn, 18, 250); }]);
+      S.push([1950, function () { mS(Ls, 'walk', 2); mHop(Ls, 8, 260); mFold(Wn, 0, 250); mSfx('place', 0.3, 1.1); }]);
+      S.push([2400, function () { mGo(Wn, MAT_BX[res], 260); mGo(Ls, MAT_BX[res === 'L' ? 'R' : 'L'], 260); }]);
+      S.push([2750, function () { mBow(950); }]);
+      S.push([3400, function () { mUnzoom(300); }]);
+    }
+  }
+  ev('world:mat:ending:' + (p || 'neutral') + ':' + (Wn ? (Wn === rl.act ? 'win' : 'lose') : 'draw')); matRun(mSteps(S, T), done); }
 function matEnd(done) { if (!W.matSeen) { if (done) done(); return; } W.matSeen = 0; if (!(W.inside && W.inside.id === 'train')) { if (done) done(); return; } matEnding(done); }
 root.MAT = { drill: matDrill, genji: matGenjiDrill, teach: matGenjiDrill, path: matPath, reset: function () { W.matSeen = 0; } };
 function hall(tab) { ev('world:hall'); if (!STORY) return; W.dlg = true; W.path = []; STORY.open(SAVE, { canSpend: true, tab: 'deck', save: function () { save(); hud(); }, onSwitch: function () { switchChar(); }, onClose: function () { setTimeout(function () { W.dlg = false; }, 50); hud(); } }); }
