@@ -15,7 +15,7 @@ SPAWN = r"""(function(who,id,d,mode,mates,grant){ if(who==='aoi'&&SAVE.act!=='ao
  var o0={left:[-46,0],right:[46,0],up:[0,-46],down:[0,46]}[d]; var q=mk('td0',id,X,Y,fa); for(var i=0;i<mates;i++) mk('td'+(i+1),id,X-o0[0]*1.6+(o0[0]?0:60+i*40),Y-o0[1]*1.6-(o0[1]?0:10)+i*30,fa);
  var r=W.ryo, o={left:[-46,0],right:[46,0],up:[0,-46],down:[0,46]}[d]; r.x=X+o[0]; r.y=Y+o[1]+2; r.dir = d==='left'?2:d==='right'?1:d==='up'?0:3; place(r,0);
  W.aoi.x=-999; place(W.aoi,0); if(W.aoi.el) W.aoi.el.style.visibility='hidden'; W.cam.x=X-195/(W.S||1); W.cam.y=Y-422/(W.S||1);
- if(window.__ZOOM){ W.Sbase=window.__ZOOM; W.S=window.__ZOOM; W.camRest=0; var cwv=W.vw/W.S, chv=W.vh/W.S, ccx=(X+r.x)/2, ccy=(Y+r.y)/2-40; W.cam.x=ccx-cwv/2; W.cam.y=ccy-chv/2; window.__CF={el:1,x:ccx,y:ccy}; W.camFocus=[window.__CF]; W.c2lesBusy=1; for(var it=0;it<4;it++){ var tl=camAt(window.__CF.x, window.__CF.y+chv*0.12); window.__CF.x-=(tl[0]+cwv/2-ccx); window.__CF.y-=(tl[1]+chv/2-ccy); } var tl2=camAt(window.__CF.x, window.__CF.y+chv*0.12); W.cam.x=tl2[0]; W.cam.y=tl2[1]; W.camRest=0; AMBS.amb2f.Z=1.0; } return JSON.stringify({ctx:ambCtxOk(),who:opnWho(),vic:root.FFF_TD3&&FFF_TD3.vicOf(id)}); })"""
+ if(window.__ZOOM){ W.Sbase=window.__ZOOM; W.S=window.__ZOOM; W.camRest=0; var cwv=W.vw/W.S, chv=W.vh/W.S, ccx=(X+r.x)/2, ccy=(Y+r.y)/2-40; W.cam.x=ccx-cwv/2; W.cam.y=ccy-chv/2; window.__CF={el:1,x:ccx,y:ccy}; W.camFocus=[window.__CF]; W.c2lesBusy=1; for(var it=0;it<4;it++){ var tl=camAt(window.__CF.x, window.__CF.y+chv*0.12); window.__CF.x-=(tl[0]+cwv/2-ccx); window.__CF.y-=(tl[1]+chv/2-ccy); } var tl2=camAt(window.__CF.x, window.__CF.y+chv*0.12); W.cam.x=tl2[0]; W.cam.y=tl2[1]; W.camRest=0; AMBS.amb2f.Z=1.0; if(window.__SNAPZ) window.FFF_AMB2_ZS=window.__SNAPZ; } return JSON.stringify({ctx:ambCtxOk(),who:opnWho(),vic:root.FFF_TD3&&FFF_TD3.vicOf(id)}); })"""
 async def main():
     async with async_playwright() as p:
         import time; TV = time.time(); errs = []; vd = f'/tmp/amb2v_{tag}'; shutil.rmtree(vd, ignore_errors=True)
@@ -25,7 +25,7 @@ async def main():
         await ev(pg, "(function(){window.__all=[];var e0=ev;ev=function(s){try{if(/td3|amb2|opn|match:|battle|world:ko|sting/.test(s))window.__all.push([Math.round(performance.now()),s])}catch(e){};return e0.apply(this,arguments)};return 1})()")
         await ev(pg, "SAVE.intro=1;SAVE.ngp=1;W.tut=false;clearRoam();W.spawnT=1e12;1")
         await ev(pg, "intGo('dl_hall');1"); await pg.wait_for_timeout(2500); await ev(pg, HUSH)
-        zm = float(os.environ.get('ZOOM', 0)); await ev(pg, "window.__ZOOM=%s;window.__X=%s;window.__Y=%s;window.__PAN=%s;window.__GUDBG=%s;1" % (zm or 'null', os.environ.get('SX', 'null'), os.environ.get('SY', 'null'), os.environ.get('PANU', '0'), '1' if os.environ.get('GU') else '0'))
+        zm = float(os.environ.get('ZOOM', 0)); await ev(pg, "window.__ZOOM=%s;window.__X=%s;window.__Y=%s;window.__PAN=%s;window.__GUDBG=%s;window.__SNAPZ=%s;1" % (zm or 'null', os.environ.get('SX', 'null'), os.environ.get('SY', 'null'), os.environ.get('PANU', '0'), '1' if os.environ.get('GU') else '0', os.environ.get('SNAPZ', 'null')))
         print('SPAWN', await ev(pg, "(%s)('%s','%s','%s','%s',%d,%d)" % (SPAWN, who, eid, d, mode, mates, grant)))
         await pg.wait_for_timeout(400)
         if os.environ.get('SHOT_ONLY'): await pg.screenshot(path=os.environ['SHOT_ONLY']); await ctx.close(); await b.close(); srv.shutdown(); return
@@ -63,6 +63,11 @@ async def main():
                     if r_ > 190 and b_ > 190 and g_ < 90: t0 = max(0, i / 30.0 - 0.2); break
             except Exception as e: print('MARKERR', e)
             print('T0', t0)
+            try:
+                lgx = json.loads(log); tst = [x[0] for x in lgx if 'amb2:strike' in x[1]][0]; tms = [x[0] for x in lgx if x[1].startswith('match:start')]; tgu = [x[0] for x in lgx if 'amb2f:getup' in x[1]]
+                tnow = [x[0] for x in lgx if 'amb2:now' in x[1]]; tend = (tgu[0] if tgu else (tnow[0] + 900 if tnow else tst + 3000)) - tst
+                print('ENDREL', round(tend / 1000.0 + 0.2 + (1.0 if tgu else 0.9), 2), 'SNAP', [round((x[0] - tst) / 1000.0, 2) for x in lgx if 'amb2f:snap' in x[1]])
+            except Exception as e: print('ENDERR', e)
             for ss in ([t0] if t0 is not None else []) + [max(0, TS - 1.0), 0]:
                 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', '%.2f' % ss, '-t', '8', '-i', v[0], '-vf', 'delogo=x=1:y=1:w=10:h=10', '-r', '30', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', f'{out}/{tag}.mp4'])
                 if os.path.exists(f'{out}/{tag}.mp4') and os.path.getsize(f'{out}/{tag}.mp4') > 5000: break

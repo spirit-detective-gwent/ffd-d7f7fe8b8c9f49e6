@@ -89611,12 +89611,27 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
     /* the blow is blunt: her old front strike's slash sound and slash arc are skipped, this move plays its own hit */
     var imp = function () { var p0 = AU.play, sf = ambSlashFx; AU.play = function (n) { if (/^(slash|hit|hit_b|fist)$/.test(n)) return null; return p0.apply(this, arguments); };
       ambSlashFx = function () { ev('world:amb2f:noslash'); }; try { impact(); } finally { AU.play = p0; ambSlashFx = sf; } };
-    s.x0 = s.x; s.y0 = s.y; var f = 0, last = opnNow(), fz = 0, h1 = false, h2 = false, h3 = false, wh = false, ended = false, tok = W.amb2fTok = (W.amb2fTok || 0) + 1, t0 = last, S = null;
+    s.x0 = s.x; s.y0 = s.y; if (!ko) { try { if (AU.ensure) AU.ensure('grunt_m_a', function () {}); } catch (eW) {} } var f = 0, last = opnNow(), fz = 0, h1 = false, h2 = false, h3 = false, wh = false, ended = false, tok = W.amb2fTok = (W.amb2fTok || 0) + 1, t0 = last, S = null;
     ev('world:amb2f:start:' + who + ':' + side + ':' + q.id + ':' + vic + ':' + (ko ? 'ko' : 'fight') + ':' + view + ':' + (mir ? 'left' : 'right'));
-    var snapOn = false, bu = 9, sl = 9; /* the fight-start snap: freeze + burst ring + flash, then a short slow-mo ramp (real time) */
-    function draw() { g.setTransform(RS, 0, 0, RS, 0, 0); g.clearRect(0, 0, CW, CH); S = M.state(f, vic, { vx: vxC, gy: gyC, view: view }, K, stKo); F.AMB2.paint(g, S, K);
+    var snapOn = false, bu = 9, sl = 9, FXo = null, ghosts = [], gsp = 0, pk = [], ZS = root.FFF_AMB2_ZS != null ? root.FFF_AMB2_ZS : (AMBS.alley && AMBS.alley.Z ? AMBS.alley.Z * 0.92 : 2.3), SNAPEND = PUL * 4; /* contact: camera snaps in (about the Alley Cat close-up), time crawls at 0.2x, the enemy leaves afterimages, rings pulse with the grunt echo; the battle fires on the last pulse */ /* the fight-start snap: freeze + burst ring + flash, then a short slow-mo ramp (real time) */
+    function draw() { g.setTransform(RS, 0, 0, RS, 0, 0); g.clearRect(0, 0, CW, CH); S = M.state(f, vic, { vx: vxC, gy: gyC, view: view }, K, stKo); ghostDraw(); F.AMB2.paint(g, S, K);
       if (snapOn && bu < 0.34) { var pt = F.AMB2.vicPt(S); F.AMB2.burst(g, { x: pt[0], y: pt[1] - 6 * K, u: bu / 0.34, big: true }, K); } return S; }
-    function snapStart(stopMs) { if (snapOn || ko) return; snapOn = true; bu = 0; sl = -1; fz = Math.max(fz, stopMs / 1000); try { cv.animate([{ filter: 'brightness(1.9) saturate(1.2)' }, { filter: 'none' }], { duration: 190 }); } catch (eF) {} ev('world:amb2f:snap:' + who + ':' + side + ':' + f.toFixed(1)); }
+    function ghostSpawn() { /* an afterimage of the enemy: ONE offscreen render, tinted, then only drawImage while it fades; it drifts back along his motion path */
+      var v = S.list[1], gc = document.createElement('canvas'); gc.width = cv.width; gc.height = cv.height; var gx = gc.getContext('2d'); gx.setTransform(RS, 0, 0, RS, 0, 0); F.use(v.who); F.figure(gx, JSON.parse(JSON.stringify(v.P)), { A: v.o.A, cx: v.o.cx, gy: v.o.gy, k: K, pitch: v.o.pitch || 0 });
+      gx.setTransform(1, 0, 0, 1, 0, 0); gx.globalCompositeOperation = 'source-atop'; gx.fillStyle = 'rgba(170,225,255,.62)'; gx.fillRect(0, 0, gc.width, gc.height);
+      var p0 = F.AMB2.vicPt(S), S2 = M.state(f + 0.8, vic, { vx: vxC, gy: gyC, view: view }, K, stKo), p1 = F.AMB2.vicPt(S2), n = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1, sp = Math.min(1, 9 / n); S = M.state(f, vic, { vx: vxC, gy: gyC, view: view }, K, stKo);
+      ghosts.push({ c: gc, t0: bu, vx: (p1[0] - p0[0]) * sp, vy: (p1[1] - p0[1]) * sp, a: [0.6, 0.5, 0.4, 0.3][ghosts.length] || 0.25 }); }
+    function ghostDraw() { for (var i = 0; i < ghosts.length; i++) { var q = ghosts[i], age = bu - q.t0, al = q.a * (1 - age / 0.62); if (al <= 0.01) continue; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = al; g.drawImage(q.c, -q.vx * age * 9 * RS, -q.vy * age * 9 * RS); g.restore(); } }
+    function fxIn() { /* the camera: one push-in on the world view (WAAPI, compositor), held into the battle transition (the game's own ambStingHandoff eases it out under the swirl) */
+      try { var wv = document.getElementById('wv'), wd = document.getElementById('world'); if (!wv || !wd || !wv.animate || typeof ambStingOK !== 'function' || !ambStingOK()) return;
+        var pt = F.AMB2.vicPt(S), vr = wv.getBoundingClientRect(), rc = cv.getBoundingClientRect(), x = rc.left + (mir ? CW - pt[0] : pt[0]) * rc.width / CW - vr.left, y = rc.top + pt[1] * rc.height / CH - vr.top;
+        ambStingEnd(true); wv.style.transformOrigin = x + 'px ' + y + 'px'; var an = wv.animate([{ scale: 1 }, { scale: ZS }], { duration: 150, easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'forwards' });
+        var ov = document.createElement('div'); ov.id = 'ambFx'; ov.style.cssText = 'position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden'; wd.appendChild(ov);
+        W.ambSg = { an: an, ov: ov, wv: wv, music: false, end: performance.now(), hold: 1, t: null }; FXo = { ov: ov, x: x, y: y };
+        var fl = document.createElement('i'); fl.style.cssText = 'position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at ' + x + 'px ' + y + 'px,rgba(255,244,220,.9),rgba(255,244,220,0) 48%)'; ov.appendChild(fl); fl.animate([{ opacity: 0.6 }, { opacity: 0 }], { duration: 200, easing: 'ease-out', fill: 'both' }); ringFx(0); ev('world:amb2f:zoom:' + ZS.toFixed(2)); } catch (eZ) { ev('world:amb2f:zoomerr'); } }
+    function ringFx(k) { if (!FXo || !FXo.ov.isConnected) return; var e = document.createElement('i'); e.style.cssText = 'position:absolute;pointer-events:none;left:' + (FXo.x - 30) + 'px;top:' + (FXo.y - 30) + 'px;width:60px;height:60px;border-radius:50%;box-sizing:border-box;border:' + (k ? 2 : 3) + 'px solid rgba(255,244,220,.95);box-shadow:0 0 12px rgba(255,214,150,.8)';
+      FXo.ov.appendChild(e); e.animate([{ opacity: [1, 0.6, 0.36, 0.2, 0.12][k] || 0.1, transform: 'scale(.35)' }, { opacity: 0, transform: 'scale(' + (3.2 + 0.3 * k) + ')' }], { duration: 480, easing: 'ease-out', fill: 'both' }); }
+    function snapStart(stopMs) { if (snapOn || ko) return; snapOn = true; bu = 0; sl = -1; fz = Math.max(fz, 0.08); ghostSpawn(); gsp = 1; try { cv.animate([{ filter: 'brightness(1.9) saturate(1.2)' }, { filter: 'none' }], { duration: 190 }); } catch (eF) {} ev('world:amb2f:snap:' + who + ':' + side + ':' + f.toFixed(1)); try { ambGrunt(gruntBuf()); } catch (eG) {} fxIn(); }
     function drawVic() { g.setTransform(RS, 0, 0, RS, 0, 0); g.clearRect(0, 0, CW, CH); var v = S.list[1]; F.use(v.who); F.figure(g, JSON.parse(JSON.stringify(v.P)), { A: v.o.A, cx: v.o.cx, gy: v.o.gy, k: K, pitch: v.o.pitch || 0 }); }
     function restore() { F.VARS[ME] = keepV; qms.forEach(function (e) { e.style.visibility = ''; }); }
     function finish() { if (ended) return; ended = true; var a = S.list[0], v = S.list[1];
@@ -89648,20 +89663,34 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
       var now = opnNow(), dt = Math.min(0.05, (now - last) / 1000); last = now;
       if (W.paused || root.FFF_MENU_OPEN) { root.requestAnimationFrame(tick); return; } /* holds under the pause / Menu */
       if (snapOn) bu += dt;
-      if (fz > 0) { fz -= dt; if (snapOn && bu < 0.34) draw(); root.requestAnimationFrame(tick); return; }
-      var ts = 1; if (snapOn) { if (sl < 0) sl = 0; sl += dt; ts = 0.28 + 0.72 * Math.min(1, sl / 0.3) * Math.min(1, sl / 0.3); }
+      if (fz > 0) { fz -= dt; if (snapOn) draw(); root.requestAnimationFrame(tick); return; }
+      var ts = 1; if (snapOn) { if (bu >= SNAPEND) { draw(); finish(); return; } for (var pi = 1; pi <= 4; pi++) if (!pk[pi] && bu >= pi * PUL) { pk[pi] = 1; ringFx(pi); } if (gsp < 4 && bu >= gsp * 0.14) { ghostSpawn(); gsp++; } var u2 = Math.max(0, Math.min(1, (bu - 0.65) / 0.25)); ts = 0.2 + 0.8 * u2 * u2 * (3 - 2 * u2); }
       f += dt * 30 * ts;
       if (!ko && !snapOn && M.snap > 0 && M.snap !== M.ko && f >= M.snap) { f = M.snap; try { AU.play(aoi ? 'opn_blunt' : 'opn_punch', { gain: 0.8 }); } catch (eS2) {} snapStart(Math.min(M.stop || 280, 120)); draw(); root.requestAnimationFrame(tick); return; }
       if (!wh && f >= (aoi ? (side === 'back' ? 6 : 9) : side === 'back' ? 9 : 8)) { wh = true; try { AU.play(aoi ? 'whoosh_b' : 'whoosh', { gain: 0.6 }); } catch (eW) {} }
       if (!h1 && M.hit1 > 0 && f >= M.hit1) { f = M.hit1; h1 = true; fz = 0.07; draw(); try { AU.play('opn_punch', { gain: 0.7 }); } catch (e1) {} try { opnRumble('ambAoiFront'); } catch (eR) {} ev('world:amb2f:hit1'); root.requestAnimationFrame(tick); return; }
-      if (!h2 && f >= M.ko) { f = M.ko; h2 = true; fz = (ko ? (M.stop || 280) : Math.min(M.stop || 280, 120)) / 1000; if (!ko && M.snap === M.ko) snapStart(110); draw();
-        if (A && !A.stung) { try { if (ambSting('amb2f', s, r)) A.stung = 1; } catch (eS) {} } /* our own lighter sting for KO and fight (impact then skips the old front / back sting) */
+      if (!h2 && f >= M.ko) { f = M.ko; h2 = true; fz = (ko ? (M.stop || 280) : (M.snap === M.ko ? 0.08 : Math.min(M.stop || 280, 100))) / 1000; if (!ko && M.snap === M.ko) snapStart(110); draw();
+        if (A && !A.stung) { if (ko) { try { if (ambSting('amb2f', s, r)) A.stung = 1; } catch (eS) {} } else A.stung = 1; /* fight: our own contact camera (fxIn) replaces the sting */ } /* our own lighter sting for KO and fight (impact then skips the old front / back sting) */
         try { AU.play(aoi ? 'opn_blunt' : 'opn_punch', { gain: 0.95 }); } catch (e2) {} imp(); ev('world:amb2f:hit2:' + who + ':' + side); root.requestAnimationFrame(tick); return; }
       if (!h3 && M.hit2 > 0 && f >= M.hit2) { f = M.hit2; h3 = true; fz = 0.06; draw(); try { AU.play('opn_punch', { gain: 0.7 }); } catch (e3) {} ev('world:amb2f:kick'); root.requestAnimationFrame(tick); return; } /* Aoi back: the push-kick */
-      if (f >= N) { f = N; draw(); finish(); return; }
+      if (f >= N) { f = N; if (snapOn && bu < SNAPEND) { draw(); root.requestAnimationFrame(tick); return; } draw(); finish(); return; }
       draw(); root.requestAnimationFrame(tick); })();
     return true; }
-  root.FFF_AMB2 = { play: play, rig: rig };
+  /* ---- the enemy grunt with a delay-feedback echo (Web Audio). ambGrunt(buf): buf = a DECODED AudioBuffer (the final grunt sound is picked separately). Delay ~180 ms, feedback .45 (about 4 repeats), a light lowpass inside the loop so each repeat is duller. Respects the game's sfx switch + volume. */
+  var PUL = 0.24, GR = { delay: PUL, fb: 0.45, lp: 2600, tail: 0.95 } /* PUL: the echo beat - audio repeats, ring pulses and afterimages all land on multiples of it */, SYN = null;
+  function gruntSynth(c) { if (SYN && SYN.sampleRate === c.sampleRate) return SYN; var sr = c.sampleRate, n = Math.round(sr * 0.3), b = c.createBuffer(1, n, sr), d = b.getChannelData(0), ph = 0, seed = 7; /* placeholder: a short low "uhh" - a falling glottal buzz through two formants, a little breath noise */
+    for (var i = 0; i < n; i++) { var t = i / sr, f0 = 120 - 45 * t / 0.3, env = Math.min(1, t / 0.02) * Math.pow(Math.max(0, 1 - t / 0.3), 1.6); ph += f0 / sr; var saw = (ph % 1) * 2 - 1; seed = (seed * 16807) % 2147483647; var nz = (seed / 2147483647) * 2 - 1;
+      d[i] = env * (0.55 * saw + 0.12 * Math.sin(2 * Math.PI * 520 * t) + 0.08 * Math.sin(2 * Math.PI * 1150 * t) + 0.18 * nz) * 0.8; }
+    var lp = 0; for (var j = 0; j < n; j++) { lp += (d[j] - lp) * 0.35; d[j] = lp; } return SYN = b; }
+  function gruntBuf() { var A = AU && AU.st; if (!A || !A.ctx) return null; var b = A.buf && A.buf.grunt_m_a; return b || gruntSynth(A.ctx); }
+  function ambGrunt(buf, o) { var A = AU && AU.st; if (!A || !A.ctx || !A.sfxOn || !buf) return false; o = o || {}; var c = A.ctx, t = c.currentTime + 0.005, peak = (o.gain != null ? o.gain : 0.9) * (A.sfxVol == null ? 1 : A.sfxVol), bus = A.vox || A.fx || A.master;
+    if (!bus) return false; if (c.state === 'suspended') { try { c.resume(); } catch (eR) {} }
+    var src = c.createBufferSource(); src.buffer = buf; src.playbackRate.value = o.rate || 0.92; var dry = c.createGain(); dry.gain.value = peak; var dl = c.createDelay(1), fb = c.createGain(), lp = c.createBiquadFilter(), wet = c.createGain();
+    dl.delayTime.value = o.delay || GR.delay; fb.gain.value = o.fb != null ? o.fb : GR.fb; lp.type = 'lowpass'; lp.frequency.value = o.lp || GR.lp; wet.gain.value = peak * 0.85;
+    src.connect(dry); dry.connect(bus); src.connect(dl); dl.connect(lp); lp.connect(wet); wet.connect(bus); lp.connect(fb); fb.connect(dl); /* the feedback loop: delay -> lowpass -> feedback -> delay */
+    var end = t + (o.delay || GR.delay) * 4.4 + (buf.duration || 0.3); wet.gain.setValueAtTime(peak * 0.85, end - 0.12); wet.gain.linearRampToValueAtTime(0, end); src.start(t);
+    setTimeout(function () { try { src.disconnect(); dry.disconnect(); dl.disconnect(); lp.disconnect(); wet.disconnect(); fb.disconnect(); } catch (eD) {} }, Math.round((end - c.currentTime) * 1000) + 120); ev('world:amb2f:grunt'); return true; }
+  root.FFF_AMB2 = { play: play, rig: rig, grunt: ambGrunt, gruntBuf: gruntBuf };
   ev('world:amb2f:ready');
 } catch (eT) { try { ev('world:amb2f:err:' + (eT && eT.message)); } catch (e2) {} } })();
 /* @@FFF_AMB2_END */
