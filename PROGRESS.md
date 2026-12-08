@@ -303,3 +303,5 @@ Shots /workspace/sun1/shots/faculty/. Tools tools/faculty/.
 - Recorder (tools/takedown/ingame_amb2.py): in-game zoom (ZOOM=3.0, chars ~30% of height), fixed camera on the pair (W.camFocus + c2lesBusy), PANU env eases the camera toward the fall after the strike, magenta strike marker for trimming. Clips trimmed in post (drop notice-bubble pre-roll, end before the fight-transition wipe).
 - amb2.js: Ryo shading lift (limbs/outline readable), Ryo front V-fold + airborne arc above Ryo's head, Aoi front two-tone spin smear, Ryo back = double axe handle (arms straight up, fists joined over the head, ~8-frame hold, upright chop), back-KO falls drift off the striker's line in up/down views, RYOB lateral offset -36 in up/down.
 - Route cases: 5/6 OK first pass; "aoi fight left 1 1" flaked (regular) then passed on retry (alley_td3) - same pre-existing flake.
+
+- v3b (02:10): Ryo back hold reworked for in-game scale (arms locked up a touch forward, shrug sy 40, yaw 0.32, bright painted fists 7 frames), KO end fades the last painted pose over ~6 frames (amb2_block.js), side PANU 30.
