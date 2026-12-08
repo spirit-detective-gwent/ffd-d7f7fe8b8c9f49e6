@@ -1,7 +1,7 @@
 /* tools/ryoaoi/poses3.js (nurse-fix, Erik t3897u): the last Ryo / Aoi interaction sheets on the approved rig, replacing the old embedded pixel Ryo
  * (wkitryo_* cabinet / box search poses, wkitcraft_* bandage craft, wkitcraft_pot_* potion craft, CK2_ART.ryoSit club chair). Load after poses2.js.
  *   kit    6 poses x 3 faces (cols stand open reach pocket lift pull; rows left right back), cell 208x368 (frame 192x352, ground 13 px above the cell bottom)
- *   craft  16 frames x 1 row, front, cell 208x272: 1-8 bandage wrap, 9-16 potion stir
+ *   craft  8 frames x 2 rows, front, cell 208x272: row 0 bandage wrap, row 1 potion stir
  *   csit   4 frames x 4 faces on a wooden chair (front left right back), cell 208x272, same grid as the walk sheets
  * Same scale / pitch / ground as the walk sheet of each wardrobe (bake.html calibrates K), so switching to a pose never changes his size. */
 (function (root) {
