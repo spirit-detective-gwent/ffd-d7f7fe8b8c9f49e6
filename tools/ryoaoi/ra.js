@@ -770,7 +770,7 @@
   /* Ryo's walk (Yusuke Urameshi's slouched swagger): both hands jammed in his pockets, shoulders hunched and rolling with each step,
    * head forward, loose hips swinging side to side, an easy medium stride with a little bounce */
   function rpocket(P, sd) { P.arm[sd] = { a: -0.06, b: 0.38, s: 0.13, s2: -0.2 }; P.pocket = P.pocket || {}; P.pocket[sd] = 1; }
-  function ryoWalk(i, n, row) { var p = i / n * PI * 2, P = walkPose(i, n, 0), s = Math.sin(p); if (row === 0 || row === 3) return n === 8 && !root.RA_OLDFRONT ? ryoWalkFront2(i, n, row) : ryoWalkFront(i, n);
+  function ryoWalk(i, n, row) { var p = i / n * PI * 2, P = walkPose(i, n, 0), s = Math.sin(p); if (row === 0 || row === 3) return n === 8 && !root.RA_OLDFRONT ? ryoWalkFront3(i, n, row) : ryoWalkFront(i, n);
     function lg(ph) { var t = 0.36 * Math.sin(ph) + 0.05, kk = 0.24 + 0.66 * Math.pow(Math.max(0, Math.cos(ph)), 1.4) + 0.08 * Math.max(0, Math.sin(ph)); return { t: t, k: kk, s: 0.1, f: 0.12 * Math.max(0, Math.sin(ph)) }; }
     P.leg.L = lg(p); P.leg.R = lg(p + PI);
     rpocket(P, 'L'); rpocket(P, 'R'); P.arm.L.a += 0.1 * s; P.arm.R.a -= 0.1 * s; P.arm.L.sy = 3.2 * s; P.arm.R.sy = -3.2 * s;
@@ -802,6 +802,19 @@
    * front walk (hands in the pockets, steady head, shoulder roll), a touch more roll and hip sway. */
   var RWF = [ /* t (thigh fwd), k (knee bend), f (toe down) for the left leg on sheet frames 0..7; the right leg is 4 frames later */
     [0.32, 0.05, -0.15], [0.19, 0.16, 0], [0.03, 0.1, 0], [-0.16, 0.1, 0.04], [-0.36, 0.28, 0.15], [-0.12, 1.15, 0.2], [0.12, 0.4, 0.15], [0.55, 1.2, -0.05]];
+  /* Ryo's FRONT / BACK walk v3 (Erik t3913u, Dec 7 2026: "make the front / back walk like the old sprite, the old one had the perfect front and back walk"):
+   * copied from the PREVIOUS model's sheet (index.html before ad259ab3 = v6.5.82 ryo_walk, measured frame by frame): the legs stay straight and apart, each foot
+   * is lifted in a short step at the passing frames (left on sheet frames 2-3, right on 6-7, back view mirrored), 8 frames, head bob 3 px twice a cycle (low on the
+   * contact frames 0 / 4), hands in the pockets, the torso / head sway one px / two px side to side (peak at frames 2 / 3, opposite phase on the back row).
+   * The longer legs only show more trouser. RWF3 = [t, k, f] of the left leg on sheet frames 0..7 (the right leg is 4 frames later); root.RWF3 overrides it for fitting. */
+  var RWF3 = [[0.18, 0.38, 0], [0.07, 0.1, 0], [0.05, 0.5, 0], [0.05, 0.4, 0], [0.18, 0.38, 0], [0.07, 0.1, 0], [0.05, 0.05, 0], [0.05, 0.05, 0]];
+  var RWF3B = [[0.18, 0.38, 0], [0.07, 0.1, 0], [0.3, 0.12, 0], [0.26, 0.12, 0], [0.18, 0.38, 0], [0.07, 0.1, 0], [0.05, 0.05, 0], [0.05, 0.05, 0]]; /* the back row: the bent knee draws less lift from behind, so it gets its own table */
+  function ryoWalkFront3(i, n, row) { var j = (i + 6) % 8, p = i / n * PI * 2, P = walkPose(i, n, 0), s = -Math.cos(p), T = row === 3 ? (root.RWF3B || RWF3B) : (root.RWF3 || RWF3);
+    function lg(q) { var a = T[q % 8]; return { t: a[0], k: a[1], s: 0.1, f: a[2] }; }
+    P.leg.L = lg(j); P.leg.R = lg(j + 4);
+    rpocket(P, 'L'); rpocket(P, 'R'); P.arm.L.a += 0.05 * s; P.arm.R.a -= 0.05 * s; P.arm.L.sy = 1.5 * s; P.arm.R.sy = -1.5 * s;
+    P.lean = -0.03; P.nod = 0.07; P.tilt = 0.025 * s; P.px = 1.0 * s; P.hx = 1.0 * s; P.turn = 0.03 * s;
+    P.coat = { dz: -6, dx: 1.2 * s, fl: 3 + 2 * Math.cos(2 * p), ph: p }; return P; }
   var RWF_LP = 0.22;
   function ryoWalkFront2(i, n, row) { var j = (i + 6) % 8, p = i / n * PI * 2, P = walkPose(i, n, 0), s = Math.sin(p);
     function lg(q) { var a = RWF[q % 8]; return { t: a[0] + 0.03, k: a[1], s: 0.14, f: a[2] }; }
