@@ -1,11 +1,11 @@
 #!/bin/bash
 # release-b full suites (harness 4x where the suite has a speed knob), one browser job at a time, waits while load > 6. usage: suites.sh <round>
 R=${1:-1}; T=/workspace/release-b/wt; D=/workspace/release-b/logs/r$R; mkdir -p $D; cd $T
-export PATH=/workspace/pwenv/bin:$PATH SITE=$T FFD=$T FFD_INDEX=$T/index.html PYTHONPATH=$T/tools/ch2stage/harness:$T/tools/sun1int
+export SITE=$T FFD=$T FFD_INDEX=$T/index.html PYTHONPATH=$T/tools/ch2stage/harness:$T/tools/sun1int
 w(){ while [ "$(cut -d' ' -f1 /proc/loadavg | cut -d. -f1)" -ge 6 ]; do sleep 15; done; }
 st(){ echo "$(date +%H:%M:%S) $1" >> $D/status; }
 w; st noold; timeout 900 /workspace/pwenv/bin/python3 tools/nurse/test_no_old_ryoaoi.py $T 52$((410+R)) > $D/noold_ryoaoi.log 2>&1; echo "exit $?" >> $D/noold_ryoaoi.log
-w; st td3; timeout 900 bash tools/takedown/test_td3_route.sh $T $D/td3 > $D/td3route.log 2>&1; echo "exit $?" >> $D/td3route.log
+w; st td3; PYTHONPATH=$PYTHONPATH:/workspace/pwenv/lib/python3.13/site-packages timeout 900 bash tools/takedown/test_td3_route.sh $T $D/td3 > $D/td3route.log 2>&1; echo "exit $?" >> $D/td3route.log
 w; st noart; timeout 900 /workspace/pwenv/bin/python3 tools/yk/test_no_old_art.py $T 53$((410+R)) quick > $D/no_old_art.log 2>&1; echo "exit $?" >> $D/no_old_art.log
 for m in live resume reload lose c2; do w; st mb_$m; PT_SPEED=4 timeout 900 /workspace/release-b/tests/t_mb.py $m $D/mb_$m > $D/mb_$m.log 2>&1; echo "exit $?" >> $D/mb_$m.log; done
 w; st pt_fc; OUT=$D/pt_fc PT_SPEED=4 timeout 1500 /workspace/pwenv/bin/python3 tools/fourcorners/pt_fc.py > $D/pt_fc.log 2>&1; echo "exit $?" >> $D/pt_fc.log
