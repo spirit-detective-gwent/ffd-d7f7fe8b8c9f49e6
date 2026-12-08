@@ -50,6 +50,8 @@ function mbCue(f, prev) { if (f === prev) return; var m = /_(hel1|grip|bp1|turn1
 function mbSeat(P) { var ry = W.ryo, ao = W.aoi; P = P || [[ry.x, ry.y], [ao.x, ao.y]]; RKS.busy = 1;
   if (!RKS.el.R) rkPut('R', 'ryo_sit', P[0][0], P[0][1]); if (!RKS.el.A) rkPut('A', 'aoi_sit', P[1][0], P[1][1]);
   ry.el.style.visibility = 'hidden'; ao.el.style.visibility = 'hidden'; ev('world:mb:seat'); }
+/* the take-out's pull-back lands where the ride's camera starts (centred on the two scooters, leading south), so the ride never swings back */
+function mbCamOut(ms) { var c = camAt((RKT.L[0] + RKT.L[1]) / 2 + 16, RKT.AY + 41 + 16); W.cam.x = c[0]; W.cam.y = c[1]; sotaCamBase(ms, null); }
 /* the take-out's close shot (a held map animation) hands over to the live camera where it stands: no jump at the ride start */
 function mbCamHand() { if (typeof sotaCamNow !== 'function' || !W._sotaAn) return; var c = sotaCamNow();
   if (Math.abs(c.S - W.S) < 0.01) { W.cam.x = c.x; W.cam.y = c.y; sotaCamEnd(); camera(true); return; }

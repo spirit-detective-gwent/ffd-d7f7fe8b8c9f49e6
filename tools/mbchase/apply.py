@@ -41,7 +41,7 @@ sub("""  /* the take-out: Aoi grips her teal scooter and swings it out of its sl
 sub("ry.x = RY[0] + (RKT.L[0] - RY[0]) * f; ry.y = RY[1] + (RKT.AY + 3 - RY[1]) * f;", "ry.x = RY[0] + (RKT.L[0] + RKT.SX - RY[0]) * f; ry.y = RY[1] + (RKT.AY + 1 - RY[1]) * f;", tag='rywalk')
 sub("if (i === 5 || (i > 5 && i < 19 && i % 5 === 3)) sotaSndRack('roll'); if (/kick[1-3]$/.test(a[0]) && a[0] !== last.a) sotaSndRack('kick'); last.a = a[0]; last.r = r[0];",
     "mbCue(a[0], last.a); if (ir >= 0) mbCue(r[0], last.r); last.a = a[0]; last.r = ir >= 0 ? r[0] : '';", tag='cues')
-sub("if (i === 30) { sotaCamBase(T(1500), null); } }]); })(i);", "if (i === 28) { sotaCamBase(T(1500), null); } }]); })(i);", tag='cambase')
+sub("if (i === 30) { sotaCamBase(T(1500), null); } }]); })(i);", "if (i === 28) { mbCamOut(T(1500)); } }]); })(i);", tag='cambase')
 # preload the chase frame at the start of the run to the lot; its warm-up waits for the leg-A black
 sub("ev('world:sota:rack:start'); RKS.busy = 1; sotaCamEnd();", "ev('world:sota:rack:start'); RKS.busy = 1; try { mbPreload(); } catch (e0) {} sotaCamEnd();", tag='pre')
 sub("ry.x = 1440; ry.y = 3190; ao.x = 1470; ao.y = 3156; camSnap = 1; ev('world:sota:rack:cut');", "ry.x = 1440; ry.y = 3190; ao.x = 1470; ao.y = 3156; camSnap = 1; ev('world:sota:rack:cut'); try { mbQuiet(); } catch (e0) {}", tag='quiet')

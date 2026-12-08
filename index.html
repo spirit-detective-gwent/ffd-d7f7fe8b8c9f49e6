@@ -34562,7 +34562,7 @@ function sotaRackHandoff(nx) { var k = cinK(), T = function (ms) { return Math.r
         if (ir < 0) { var q = i - (DELAY - 3); if (q >= 0) { if (q < 2) { var f = (q + 1) / 2; ry.x = RY[0] + (RKT.L[0] + RKT.SX - RY[0]) * f; ry.y = RY[1] + (RKT.AY + 1 - RY[1]) * f; ry.dir = 2; animWalk(ry, 3); } else { ry.dir = 3; animWalk(ry, 0); } } }
         else { if (ir === 0) { ry.el.style.visibility = 'hidden'; rkDrop('pr'); } rkPut('R', r[0], RKT.L[0] + r[1], RKT.AY + r[2]); }
         mbCue(a[0], last.a); if (ir >= 0) mbCue(r[0], last.r); last.a = a[0]; last.r = ir >= 0 ? r[0] : '';
-        if (i === 28) { sotaCamBase(T(1500), null); } }]); })(i);
+        if (i === 28) { mbCamOut(T(1500)); } }]); })(i);
     seq(st, function () { var a = TA[TA.length - 1], r = TR[TR.length - 1]; /* control returns at ride start: the live pair stands where they pulled out, facing east, the riders stay drawn until sotaRackEnd */
       ry.x = RKT.L[0] + r[1]; ry.y = RKT.AY + r[2]; ao.x = RKT.L[1] + a[1]; ao.y = RKT.AY + a[2]; ry.dir = 2; ao.dir = 2; resetTrail(ry.x, ry.y, 2); RKS.out = 1; ev('world:sota:rack:ride'); W.rackRide = { ryo: [ry.x, ry.y], aoi: [ao.x, ao.y] };
       setTimeout(function () { camOn = 1; nx(); }, T(300)); }); } }
@@ -35664,6 +35664,8 @@ function mbCue(f, prev) { if (f === prev) return; var m = /_(hel1|grip|bp1|turn1
 function mbSeat(P) { var ry = W.ryo, ao = W.aoi; P = P || [[ry.x, ry.y], [ao.x, ao.y]]; RKS.busy = 1;
   if (!RKS.el.R) rkPut('R', 'ryo_sit', P[0][0], P[0][1]); if (!RKS.el.A) rkPut('A', 'aoi_sit', P[1][0], P[1][1]);
   ry.el.style.visibility = 'hidden'; ao.el.style.visibility = 'hidden'; ev('world:mb:seat'); }
+/* the take-out's pull-back lands where the ride's camera starts (centred on the two scooters, leading south), so the ride never swings back */
+function mbCamOut(ms) { var c = camAt((RKT.L[0] + RKT.L[1]) / 2 + 16, RKT.AY + 41 + 16); W.cam.x = c[0]; W.cam.y = c[1]; sotaCamBase(ms, null); }
 /* the take-out's close shot (a held map animation) hands over to the live camera where it stands: no jump at the ride start */
 function mbCamHand() { if (typeof sotaCamNow !== 'function' || !W._sotaAn) return; var c = sotaCamNow();
   if (Math.abs(c.S - W.S) < 0.01) { W.cam.x = c.x; W.cam.y = c.y; sotaCamEnd(); camera(true); return; }
