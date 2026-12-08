@@ -297,3 +297,9 @@ Shots /workspace/sun1/shots/faculty/. Tools tools/faculty/.
 - Hit-stops: 280 ms (Aoi front, Ryo front, Aoi back hilt hit), 120 ms (Ryo back), 70/60 ms small ones; sting 'amb2f' 120 ms / 650 ms. All under Alley Cat's 330.
 - Limb angles are inferred from the beat notes, not traced. Front ambushes only ever give the fight outcome in game (ambFx KOs only from behind); the KO fall versions of Aoi/Ryo front exist in the animation but are not reachable by the current level-gap rule.
 - Review videos: review/v2/ (zoomed camera, 1x + 0.5x side). Route cases run one at a time, all 6 OK.
+
+### aoi-front v3 (2026-12-08)
+- Review videos: /workspace/aoi-front/review/v3/ (12 x _1x + 4 side _0.5x, 390x844), contact sheets at 15 fps in review/v3/chk/ (+ 30 fps move sheets for Ryo back).
+- Recorder (tools/takedown/ingame_amb2.py): in-game zoom (ZOOM=3.0, chars ~30% of height), fixed camera on the pair (W.camFocus + c2lesBusy), PANU env eases the camera toward the fall after the strike, magenta strike marker for trimming. Clips trimmed in post (drop notice-bubble pre-roll, end before the fight-transition wipe).
+- amb2.js: Ryo shading lift (limbs/outline readable), Ryo front V-fold + airborne arc above Ryo's head, Aoi front two-tone spin smear, Ryo back = double axe handle (arms straight up, fists joined over the head, ~8-frame hold, upright chop), back-KO falls drift off the striker's line in up/down views, RYOB lateral offset -36 in up/down.
+- Route cases: 5/6 OK first pass; "aoi fight left 1 1" flaked (regular) then passed on retry (alley_td3) - same pre-existing flake.
