@@ -16,6 +16,20 @@
 ## Open item: gray block in group Alley Cat clips (Erik: skip for now)
 In the 1x clips of the GROUP takedown (e.g. `/workspace/ch1-redraw/wt/shots/td3c/aoi_bully1_fight_left.mp4`) a few frames show a flat gray (126,127,130) block over the lower ~60% of the screen (with a zoomed strip on top), and a few dark slate (49,54,64) frames before the battle appears. Findings so far: page screenshots of the same run (4 runs, 150+ shots) never show it, the DOM stack is the normal one (the dark slate frames are the standard `canvas#wswirl` battle swirl), so it is **probably a recording artifact of the Playwright video capture, but unproven**. No game code was changed for it. **Only look into it if Erik reports a gray/flat flash in the real game.** Notes: `/workspace/ch1-redraw/test/grayflash_notes.md` (copy in the repo: `tools/takedown/grayflash_notes.md`); probe tool: `/workspace/ch1-redraw/wt/tools/takedown/domprobe.py` (screenshots + element stacks after the back tap).
 
+## NEW job from Erik (Dec 7, t1808u): motor scooters into your motorbike chase
+Erik saw the bike route you built from his pictures. He wants the Chapter 1 hand-off changed so it leads into it:
+1. **Swap the push scooters for motor scooters.** Right now Ryo and Aoi take two folding kick scooters out of the Gate Plaza rack. Change the machines parked there in Chapter 1 into **motor scooters** (code-painted sprites on the overworld pixel scale, never generated). They are the bikes parked for the whole chapter.
+2. **Ryo and Aoi wheel the motor scooters out** of the parking spot (instead of pulling kick scooters from the rack), then **ride them down the map**.
+3. **Transition into your motorbike chase** the same way the alley transitions work: the camera zooms in and pushes forward (see the Alley Cat zoom in `/workspace/ch1-redraw/wt/tools/takedown/td3_block.js`, 1.42x approach then 1.55x at the hit, plus the brief freeze), then a quick fade to black into the chase. Section 4 of `/workspace/handoff/TAKEDOWN_ANIMATION_HOWTO.md` explains the zoom.
+4. **After the chase**, go to the subway the way you already planned.
+Erik assigns this to you, so the old "don't touch the scooter scene" rule is lifted for this job only.
+Where the current scene lives in `index.html` (line numbers are approximate, so search for the names):
+- The Gate Plaza racks and scooter hand-off: comment `the Gate Plaza racks + the scooter handoff` (~line 34441), `RK_BANTER`, the rack sprites `world/rk_atlas.webp`, and `sotaRackTick`.
+- The current kick-scooter chase: `function bikeChase(` (~35310), the atlas `BKS` = `world/bike_scooters.webp` (tools: `/workspace/ch1-redraw/wt/tools/bike/scooter_gen.py`, `scooter_atlas.py`), the district `sun3-district` (~34550), and the station ditch-the-scooters beat (~35019, `scooter_f` props).
+- The fade under black that later stages hook into: around ~34150/34411 (`hooks queued by a later stage ... run here, under the black of the fade`).
+- The banter mentions folding scooters ("Folding scooters? Those are imported."), the station curb dumps `scooter_f`, and the arcade passers-by say "No scooters in the arcade!". Update any line or prop that no longer fits motor scooters.
+Keep 60fps, use no always-on loops, run 4x play-throughs (1x reruns for failures) with 0 console errors, and never push without Erik's OK.
+
 ## Every notes file and tool (absolute paths)
 | What | Path |
 |---|---|
