@@ -89476,9 +89476,9 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
   var LK = [
     [0, mk({ leg: { L: { t: 0.5, k: 0.25, s: 0.1 }, R: { t: -0.5, k: 0.35, s: 0.1 } }, arm: { L: { a: 0.7, b: 1.5 }, R: { a: -0.2, b: 1.4 } }, lean: 0.2, nodN: -0.1, mouth: 'grit' })],
     [3, mk({ leg: { L: { t: 0.28, k: 0.28, s: 0.1 }, R: { t: -0.3, k: 0.22, s: 0.1 } }, arm: { L: { a: 0.7, b: 1.5 }, R: { a: 0.3, b: 1.4 } }, lean: 0.06, nodN: -0.05, mouth: 'grit' })],
-    [5.5, mk({ leg: { L: { t: 0.27, k: 0.2, s: 0.1 }, R: { t: -0.29, k: 0.17, s: 0.1 } }, arm: { L: { a: 3.0, b: 0.12, s: -0.47, sy: 9 }, R: { a: 3.0, b: 0.12, s: -0.47, sy: 9 } }, lean: -0.1, nodN: 0.1, mouth: 'grit' })],
-    [6.5, mk({ leg: { L: { t: 0.26, k: 0.2, s: 0.1 }, R: { t: -0.28, k: 0.16, s: 0.1 } }, arm: { L: { a: 2.86, b: 0, s: -0.47, sy: 17 }, R: { a: 2.86, b: 0, s: -0.47, sy: 17 } }, lean: -0.17, nodN: 0.1, mouth: 'grit' })], /* BOTH arms locked nearly straight up, a touch forward of the head, shoulders shrugged so the joined fists clear the hair (was: cocked back behind the head, hands joined overhead */
-    [9.2, mk({ leg: { L: { t: 0.27, k: 0.22, s: 0.1 }, R: { t: -0.29, k: 0.18, s: 0.1 } }, arm: { L: { a: 2.88, b: 0, s: -0.47, sy: 17 }, R: { a: 2.88, b: 0, s: -0.47, sy: 17 } }, lean: -0.2, nodN: 0.1, mouth: 'shout' })],
+    [5.5, mk({ leg: { L: { t: 0.27, k: 0.2, s: 0.1 }, R: { t: -0.29, k: 0.17, s: 0.1 } }, arm: { L: { a: 3.0, b: 0.12, s: -0.47, sy: 14 }, R: { a: 3.0, b: 0.12, s: -0.47, sy: 14 } }, lean: -0.1, nodN: 0.1, mouth: 'grit' })],
+    [6.5, mk({ leg: { L: { t: 0.26, k: 0.2, s: 0.1 }, R: { t: -0.28, k: 0.16, s: 0.1 } }, arm: { L: { a: 2.72, b: -0.05, s: -0.47, sy: 40 }, R: { a: 2.72, b: -0.05, s: -0.47, sy: 40 } }, lean: -0.17, nodN: 0.1, mouth: 'grit' })], /* BOTH arms locked nearly straight up, a touch forward of the head, shoulders shrugged so the joined fists clear the hair (was: cocked back behind the head, hands joined overhead */
+    [9.2, mk({ leg: { L: { t: 0.27, k: 0.22, s: 0.1 }, R: { t: -0.29, k: 0.18, s: 0.1 } }, arm: { L: { a: 2.72, b: -0.05, s: -0.47, sy: 40 }, R: { a: 2.72, b: -0.05, s: -0.47, sy: 40 } }, lean: -0.2, nodN: 0.1, mouth: 'shout' })],
     [11, mk({ leg: { L: { t: 0.5, k: 0.5, s: 0.1 }, R: { t: -0.34, k: 0.3, s: 0.1 } }, lean: 0.3, nodN: -0.2, mouth: 'shout' }), 'o'],
     [15, mk({ leg: { L: { t: 0.48, k: 0.5, s: 0.1 }, R: { t: -0.33, k: 0.3, s: 0.1 } }, lean: 0.34, nodN: -0.15, mouth: 'grit' })],
     [19, mk({ leg: { L: { t: 0.4, k: 0.45, s: 0.12 }, R: { t: -0.4, k: 0.3, s: 0.12 } }, arm: { L: { a: 0.7, b: 1.3, s: 0.3 }, R: { a: 0.4, b: 1.3, s: 0.3 } }, lean: 0.12, nodN: 0 })],
@@ -89516,7 +89516,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
     return null; }
   F.AMB2.RYOB = { N: 25, hit1: -1, ko: 13.2, nFight: 25, stop: 120,
     state: function (f, vic, o, K, ko) { if (ko == null) ko = true; var view = o.view || 'side'; f = f < 5.5 ? f : f < 11.5 ? 5.5 + (f - 5.5) * 0.6333 : f - 2.2; /* the clasped-hands cock is held ~6 frames (200 ms) so it reads */
-      var vP = track(ko ? LVKO : LVFT, f), vo = enemyO(view, o, K, vP, AA, true), rP = track(LK, f), ro = place(view, o.vx, o.gy, K, AA - 0.75 * ez((f - 3.5) / 2) * (1 - ez((f - 9.1) / 1.2)), rootAt(larX(), f) - LLAND, (view === "side" ? 0 : -36)), flash = null, dust = null, arc = null;
+      var vP = track(ko ? LVKO : LVFT, f), vo = enemyO(view, o, K, vP, AA, true), rP = track(LK, f), ro = place(view, o.vx, o.gy, K, AA - 0.32 * ez((f - 3.5) / 2) * (1 - ez((f - 9.1) / 1.2)), rootAt(larX(), f) - LLAND, (view === "side" ? 0 : -36)), flash = null, dust = null, arc = null;
       F.VARS.RYO.scowl = 1;
       if (view === 'up') { var wu = ez((f - 4.6) / 0.9) * (1 - ez((f - 9.2) / 0.5)); if (wu > 0) ['L', 'R'].forEach(function (sd) { rP.arm[sd] = Object.assign({}, rP.arm[sd], { a: rP.arm[sd].a - 0.15 * wu }); }); } /* up view: the camera is behind him; tipping the locked arms a touch forward puts the joined fists up-screen, clear above his head instead of over his back */
       var L = larmLen() * K, dS = view === 'side' ? [1, 0] : view === 'down' ? [0, PF] : [0, -PF], Jr = jts('RYO', rP), SH = [(scr(Jr.shL, ro)[0] + scr(Jr.shR, ro)[0]) / 2, (scr(Jr.shL, ro)[1] + scr(Jr.shR, ro)[1]) / 2],
@@ -89555,11 +89555,11 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
     for (var i = 0; i < 3; i++) { g.beginPath(); g.moveTo(c.a[0], c.a[1] + i * 3 * k); g.quadraticCurveTo(c.b[0] + i * 2 * k, c.b[1] - (4 - i) * k, c.c[0], c.c[1] - i * 2 * k); g.lineWidth = (6 - i * 2) * k; g.strokeStyle = i === 0 ? 'rgba(235,245,255,.9)' : 'rgba(170,205,245,.7)'; g.stroke(); } g.restore(); }
   function order(S) { var a = S.list[0], v = S.list[1]; if (S.view === 'side') return null; return v.o.gy < a.o.gy ? 'vfirst' : 'afirst'; }
   function fistsFx(g, q, K) { /* two clenched fists pressed together: Ryo's skin tone, ink outline, a knuckle line and a small highlight */
-    var sk = (F.VARS.RYO && F.VARS.RYO.COL && F.VARS.RYO.COL.skin) || '#ebb894', m = [(q.a[0] + q.b[0]) / 2, (q.a[1] + q.b[1]) / 2], dx = q.b[0] - q.a[0], dy = q.b[1] - q.a[1], d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, sp = 2.9 * K;
+    var sk = (F.VARS.RYO && F.VARS.RYO.COL && F.VARS.RYO.COL.skin) || '#ebb894', m = [(q.a[0] + q.b[0]) / 2, (q.a[1] + q.b[1]) / 2], dx = q.b[0] - q.a[0], dy = q.b[1] - q.a[1], d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, sp = Math.max(2.9 * K, 1.8), fr = Math.max(3.5 * K, 2.1);
     g.save(); g.globalAlpha = Math.min(1, q.u * 1.4);
-    [-1, 1].forEach(function (sd) { var x = m[0] + ux * sp * sd, y = m[1] + uy * sp * sd; g.beginPath(); g.ellipse(x, y, 3.5 * K, 3.1 * K, 0, 0, 7); g.fillStyle = sk; g.fill(); g.lineWidth = 1.3 * K; g.strokeStyle = '#141218'; g.stroke();
-      g.beginPath(); g.moveTo(x - 2 * K, y - 0.6 * K); g.lineTo(x + 2 * K, y - 0.6 * K); g.lineWidth = 0.7 * K; g.strokeStyle = 'rgba(120,70,50,.8)'; g.stroke();
-      g.beginPath(); g.ellipse(x - 1.1 * K, y - 1.5 * K, 1.1 * K, 0.7 * K, 0, 0, 7); g.fillStyle = 'rgba(255,240,225,.85)'; g.fill(); });
+    [-1, 1].forEach(function (sd) { var x = m[0] + ux * sp * sd, y = m[1] + uy * sp * sd; g.beginPath(); g.ellipse(x, y, fr, fr * 0.9, 0, 0, 7); g.fillStyle = sk; g.fill(); g.lineWidth = Math.min(1.3 * K, 0.6); g.strokeStyle = '#141218'; g.stroke();
+      g.beginPath(); g.moveTo(x - fr * 0.55, y - fr * 0.15); g.lineTo(x + fr * 0.55, y - fr * 0.15); g.lineWidth = Math.min(0.7 * K, 0.35); g.strokeStyle = 'rgba(120,70,50,.8)'; g.stroke();
+      g.beginPath(); g.ellipse(x - fr * 0.3, y - fr * 0.42, fr * 0.32, fr * 0.2, 0, 0, 7); g.fillStyle = 'rgba(255,240,225,.85)'; g.fill(); });
     g.restore(); }
   F.AMB2.paint0 = function (g, S, K) { var a = S.list[0], v = S.list[1], ord = order(S), vicFirst = ord ? ord === 'vfirst' : true; if (S.streak) streakFx(g, S.streak, K); if (S.dust) dustFx(g, S.dust, K);
     function drawV() { F.use(v.who); F.figure(g, cl(v.P), { A: v.o.A, cx: v.o.cx, gy: v.o.gy, k: K, pitch: v.o.pitch || 0 }); }
