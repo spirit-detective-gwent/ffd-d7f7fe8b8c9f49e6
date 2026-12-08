@@ -31663,7 +31663,7 @@ function ofApply(ch) { (ch ? [ch] : ['ryo', 'aoi']).forEach(function (w) { var k
 /* v6.5.84 release-b (nurse-fix leftover): on an outfit change the walker keeps the sheet it shows until the new outfit's sheet is decoded, then swaps,
  * so switching (e.g. Yankii -> hoodie) never paints a blank frame. Same gate as actSheetOn: one decode() per change (timeout 1200 ms), no loop. */
 function ofSheetSwap(sp, w) { var cur = sp._shk || (w + '_walk'), u = IMG[cur], tok = sp._ofTok = (sp._ofTok | 0) + 1, gone = 0;
-  var fin = function () { if (gone) return; gone = 1; if (sp._ofTok !== tok || !sp.el) return; sp.sheet = null; place(sp, 0); ev('world:outfit:swap:' + w); };
+  var fin = function () { if (gone) return; gone = 1; if (sp._ofTok !== tok || !sp.el) return; sp.sheet = null; if (!sp.act && !sp.amb) place(sp, 0); ev('world:outfit:swap:' + w); }; /* a clip / ambush on the walker: its own end re-picks the sheet (sheet cleared) */
   if (!u || /^data:/.test(u)) { fin(); return; } var im = new Image(); im.decoding = 'async'; im.src = u; /* not kept: the decoded sheet lives in the image cache, no extra copy held */
   if (im.decode) im.decode().then(fin, fin); else { im.onload = im.onerror = fin; if (im.complete) fin(); } setTimeout(fin, 1200); }
 /* FFF_CBSETS_BEGIN v6568-cardsets */
@@ -50455,7 +50455,7 @@ var GINKO = (function () {
     try { ['ryo', 'aoi'].forEach(function (w) { /* both, always: FFF_YK's cact hook resets both on every call */ var k = ofEq(w), on = !!(k && HAS[k]);
       FULL.forEach(function (s) { if (!owns(w, s)) return; var key = w + '_' + s, src = on ? IMG['of_' + w + '_' + k + '_' + s] : UB[key];
         if (src && IMG[key] !== src) { IMG[key] = src; if (on && s !== 'gplant' && s !== 'ppick' && s !== 'pat') { var im = new Image(); im.decoding = 'async'; im.src = src; } } });
-      var sp = w === 'ryo' ? W.ryo : W.aoi; if (sp && sp.el && !sp.act && !sp.amb) { sp.sheet = null; sp._shk = null; place(sp, 0); } });
+      var sp = w === 'ryo' ? W.ryo : W.aoi; if (sp && sp.el && !sp.act && !sp.amb) { if (typeof ofSheetSwap === 'function') ofSheetSwap(sp, w); else { sp.sheet = null; sp._shk = null; place(sp, 0); } } }); /* v6.5.84 release-b: swap only once the new sheet is decoded (was an immediate reset: one blank frame on suit/kitsune/... changes) */
       ev('world:unisets:apply:' + (ch || 'both')); } catch (e) { try { ev('world:unisets:err:' + (e && e.message)); } catch (e2) {} }
     return r; };
   window.FFF_UNISETS = { SETS: SETS, NEW: NEW, FULL: FULL, STRIP: STRIP, HAS: HAS, base: UB, sheets: function (w) { return STRIP.concat(FULL).filter(function (s) { return owns(w, s); }); } };

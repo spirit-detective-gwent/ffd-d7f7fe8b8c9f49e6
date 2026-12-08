@@ -45,17 +45,21 @@ async def main():
         T.setdefault(k, t)
     t0 = T['world:sota:rack:cut'] + 300  # the fade back from black
     keep = [(j, t) for j, t in enumerate(shots) if t >= t0]
-    lines = []
-    for n, (j, t) in enumerate(keep):
-        nxt = keep[n + 1][1] if n + 1 < len(keep) else t + 16.7
-        lines.append("file '%05d.jpg'" % j); lines.append('duration %.5f' % max(0.0005, (nxt - t) / 1000))
-    lines.append("file '%05d.jpg'" % keep[-1][0]); open(os.path.join(D, 'list.txt'), 'w').write('\n'.join(lines) + '\n')
+    # true 60 fps: output frame n shows the newest shot taken at or before game time n/60 s (the concat demuxer
+    # rounds image timestamps to 1/25 s, which doubled frames, so frames are resampled here and piped in at exactly 60 fps)
+    seqd = os.path.join(D, 'seq60'); os.makedirs(seqd, exist_ok=True)
+    for f in os.listdir(seqd): os.remove(os.path.join(seqd, f))
+    nf = int((keep[-1][1] - t0) / (1000 / 60)) + 1; j = 0
+    for n in range(nf):
+        tn = t0 + n * 1000 / 60
+        while j + 1 < len(keep) and keep[j + 1][1] <= tn: j += 1
+        os.symlink(os.path.join(D, '%05d.jpg' % keep[j][0]), os.path.join(seqd, '%05d.jpg' % n))
     snd = [t for t, k in E if k.startswith('world:sota:snd:rack:chainsnap')]
     gaps = sorted(keep[n + 1][1] - keep[n][1] for n in range(len(keep) - 1))
     meta = {'K': K, 'shots': len(keep), 'gap_game_ms_median': gaps[len(gaps) // 2], 'gap_game_ms_max': gaps[-1], 'T': {k: round(v - t0) for k, v in T.items() if k.startswith(('world:sota:rack', 'world:mb', 'world:bike', 'world:sota:snd'))}, 'errs': errs[:5], 'cons': cons[:5]}
     json.dump(meta, open(os.path.join(D, 'meta.json'), 'w'), indent=1)
     vid = OUT[:-4] + '_v.mp4'
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', 'list.txt', '-vf', 'fps=60,format=yuv420p', '-c:v', 'libx264', '-crf', '16', '-r', '60', vid], check=True, cwd=D)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '60', '-i', 'seq60/%05d.jpg', '-vf', 'format=yuv420p', '-c:v', 'libx264', '-crf', '16', '-r', '60', vid], check=True, cwd=D)
     if snd:
         ms = max(0, round(snd[0] - t0))
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', vid, '-i', '/workspace/sfx/chainsnap/1_blade-slash-chain.mp3', '-filter_complex', '[1:a]adelay=%d|%d,apad[a]' % (ms, ms), '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', OUT], check=True)
