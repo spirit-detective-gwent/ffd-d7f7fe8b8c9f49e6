@@ -228,8 +228,8 @@
     [5.5, mk({ leg: { L: { t: 0.27, k: 0.2, s: 0.1 }, R: { t: -0.29, k: 0.17, s: 0.1 } }, arm: { L: { a: 3.0, b: 0.2, s: -0.3 }, R: { a: 3.0, b: 0.2, s: -0.3 } }, lean: -0.1, nodN: 0.1, mouth: 'grit' })],
     [6.5, mk({ leg: { L: { t: 0.26, k: 0.2, s: 0.1 }, R: { t: -0.28, k: 0.16, s: 0.1 } }, arm: { L: { a: 3.35, b: 0.12, s: -0.3 }, R: { a: 3.35, b: 0.12, s: -0.3 } }, lean: -0.17, nodN: 0.1, mouth: 'grit' })], /* BOTH arms straight up, cocked back behind the head, hands joined overhead */
     [9.2, mk({ leg: { L: { t: 0.27, k: 0.22, s: 0.1 }, R: { t: -0.29, k: 0.18, s: 0.1 } }, arm: { L: { a: 3.4, b: 0.1, s: -0.3 }, R: { a: 3.4, b: 0.1, s: -0.3 } }, lean: -0.2, nodN: 0.1, mouth: 'shout' })],
-    [11, mk({ leg: { L: { t: 0.55, k: 0.85, s: 0.1 }, R: { t: -0.38, k: 0.6, s: 0.1 } }, lean: 0.46, nodN: -0.2, mouth: 'shout' }), 'o'],
-    [15, mk({ leg: { L: { t: 0.5, k: 0.8, s: 0.1 }, R: { t: -0.35, k: 0.55, s: 0.1 } }, lean: 0.4, nodN: -0.15, mouth: 'grit' })],
+    [11, mk({ leg: { L: { t: 0.5, k: 0.5, s: 0.1 }, R: { t: -0.34, k: 0.3, s: 0.1 } }, lean: 0.3, nodN: -0.2, mouth: 'shout' }), 'o'],
+    [15, mk({ leg: { L: { t: 0.48, k: 0.5, s: 0.1 }, R: { t: -0.33, k: 0.3, s: 0.1 } }, lean: 0.34, nodN: -0.15, mouth: 'grit' })],
     [19, mk({ leg: { L: { t: 0.4, k: 0.45, s: 0.12 }, R: { t: -0.4, k: 0.3, s: 0.12 } }, arm: { L: { a: 0.7, b: 1.3, s: 0.3 }, R: { a: 0.4, b: 1.3, s: 0.3 } }, lean: 0.12, nodN: 0 })],
     [23, mk({ leg: { L: { t: 0.32, k: 0.3, s: 0.12 }, R: { t: -0.34, k: 0.22, s: 0.12 } }, arm: { L: { a: 0.35, b: 1.3, s: 0.35 }, R: { a: 0.3, b: 1.2, s: 0.3 } }, lean: -0.04, nodN: 0.12, tilt: 0.1 })]
   ];
@@ -291,8 +291,10 @@
     for (var i = 0; i < 8; i++) { var an = i * PI / 4 + 0.2, r0 = R * 0.45; g.beginPath(); g.moveTo(fl.x + Math.cos(an) * r0, fl.y + Math.sin(an) * r0); g.lineTo(fl.x + Math.cos(an) * R, fl.y + Math.sin(an) * R); g.lineWidth = (fl.big ? 3.2 : 2.4) * k; g.stroke(); }
     g.beginPath(); g.arc(fl.x, fl.y, R * 0.32, 0, 7); g.fillStyle = 'rgba(255,250,230,' + (0.9 * a) + ')'; g.fill(); g.restore(); }
   /* the spin: two trailing white-blue arcs round her, turning with the spin (a smear, not a body) */
-  function smear(g, s) { var u = s.u, k = s.k, a = Math.min(1, Math.sin(Math.min(1, u) * PI) * 1.6) * 0.95, sq = s.v ? 0.6 : 0.95; if (a <= 0.02) return; g.save(); g.globalAlpha = a; g.lineCap = 'round';
-    for (var i = 0; i < 4; i++) { var r = (32 + i * 9) * k, st = u * 9 + i * 1.7; g.beginPath(); g.ellipse(s.x, s.y + 4 * k, r, r * sq, 0, st, st + 2.3 - i * 0.3); g.lineWidth = (7 - i * 1.4) * k; g.strokeStyle = i === 0 ? 'rgba(245,250,255,.98)' : i === 1 ? 'rgba(200,225,255,.85)' : 'rgba(150,195,255,.65)'; g.stroke(); } g.restore(); }
+  function smear(g, s) { var u = s.u, k = s.k, a = Math.min(1, Math.sin(Math.min(1, u) * PI) * 1.8), sq = s.v ? 0.6 : 0.95; if (a <= 0.02) return; g.save(); g.globalAlpha = a; g.lineCap = 'round';
+    /* each arc = a dark blue under-stroke + a white core, so it reads on pale floors and dark ones alike */
+    for (var i = 0; i < 4; i++) { var r = (40 + i * 10) * k, st = u * 9 + i * 1.7, en = st + 2.5 - i * 0.3; g.beginPath(); g.ellipse(s.x, s.y + 4 * k, r, r * sq, 0, st, en); g.lineWidth = (10 - i * 1.6) * k; g.strokeStyle = 'rgba(40,70,140,.85)'; g.stroke();
+      g.beginPath(); g.ellipse(s.x, s.y + 4 * k, r, r * sq, 0, st, en); g.lineWidth = (6 - i * 1.2) * k; g.strokeStyle = i === 0 ? 'rgba(250,252,255,1)' : i === 1 ? 'rgba(205,228,255,.95)' : 'rgba(160,200,255,.85)'; g.stroke(); } g.restore(); }
   function dustFx(g, d, k) { var u = Math.min(1, d.u), a = (1 - u) * 0.7; g.save(); g.globalAlpha = a; for (var i = 0; i < 5; i++) { var r = (5 + i * 2.2) * k * (0.6 + u * 1.2); g.beginPath(); g.ellipse(d.x - 14 * k * u * (i + 1) * 0.5 + i * 3 * k, d.y - (3 + i) * k * u, r, r * 0.6, 0, 0, 7); g.fillStyle = i % 2 ? 'rgba(190,180,165,1)' : 'rgba(150,142,130,1)'; g.fill(); } g.restore(); }
   function streakFx(g, s, k) { var a = Math.sin(Math.min(1, s.u) * PI) * 0.6; g.save(); g.globalAlpha = a; g.lineCap = 'round'; for (var i = 0; i < 4; i++) { var y = s.y + (i - 1.5) * 9 * k; g.beginPath(); g.moveTo(s.x - s.d[0] * 20 * k - s.d[1] * 0, y - s.d[1] * 20 * k); g.lineTo(s.x - s.d[0] * (70 + i * 8) * k, y - s.d[1] * (70 + i * 8) * k); g.lineWidth = 5 * k; g.strokeStyle = 'rgba(15,12,25,.8)'; g.stroke(); } g.restore(); }
   /* the downswing smear: one white arc from behind his head, over the top, down onto the enemy's back (no energy, a smear) */

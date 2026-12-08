@@ -25,11 +25,11 @@ async def main():
         await ev(pg, "(function(){window.__all=[];var e0=ev;ev=function(s){try{if(/td3|amb2|opn|match:|battle|world:ko|sting/.test(s))window.__all.push([Math.round(performance.now()),s])}catch(e){};return e0.apply(this,arguments)};return 1})()")
         await ev(pg, "SAVE.intro=1;SAVE.ngp=1;W.tut=false;clearRoam();W.spawnT=1e12;1")
         await ev(pg, "intGo('dl_hall');1"); await pg.wait_for_timeout(2500); await ev(pg, HUSH)
-        zm = float(os.environ.get('ZOOM', 0)); await ev(pg, "window.__ZOOM=%s;window.__X=%s;window.__Y=%s;1" % (zm or 'null', os.environ.get('SX', 'null'), os.environ.get('SY', 'null')))
+        zm = float(os.environ.get('ZOOM', 0)); await ev(pg, "window.__ZOOM=%s;window.__X=%s;window.__Y=%s;window.__PAN=%s;1" % (zm or 'null', os.environ.get('SX', 'null'), os.environ.get('SY', 'null'), os.environ.get('PANU', '0')))
         print('SPAWN', await ev(pg, "(%s)('%s','%s','%s','%s',%d,%d)" % (SPAWN, who, eid, d, mode, mates, grant)))
         await pg.wait_for_timeout(400)
         if os.environ.get('SHOT_ONLY'): await pg.screenshot(path=os.environ['SHOT_ONLY']); await ctx.close(); await b.close(); srv.shutdown(); return
-        errs.append('MARK:strike'); TS = time.time() - TV
+        await ev(pg, "(function(){var m=document.createElement('div');m.id='__mk';m.style.cssText='position:fixed;left:0;top:0;width:8px;height:8px;background:#f0f;z-index:99999;pointer-events:none';document.body.appendChild(m); var PU=window.__PAN||0, cf=window.__CF; if(PU&&cf){ var q=W.dgF.filter(function(q){return q.key==='td0'})[0], r=W.ryo, dx=q.s.x-r.x, dy=q.s.y-r.y, dl=Math.hypot(dx,dy)||1, x0=cf.x, y0=cf.y, t0=performance.now(); (function pan(){ var u=Math.min(1,(performance.now()-t0)/1500), e=u*u*(3-2*u); cf.x=x0+dx/dl*PU*e; cf.y=y0+dy/dl*PU*e; if(u<1) requestAnimationFrame(pan); })(); } return 1})()"); errs.append('MARK:strike'); TS = time.time() - TV
         print('DIAG', await ev(pg, "(function(){var q=W.dgF.filter(function(q){return q.key==='td0'})[0]; var r=W.ryo; q.fa=('%s'==='front'?Math.atan2(r.y-q.s.y,r.x-q.s.x):Math.atan2(q.s.y-r.y,q.s.x-r.x));" % side + " q.st='walk'; q.wait=999; q.sus=0; q.qm=0; var dg=JSON.stringify({g:gskLive(),h:opnHas('alley'),f:opnSnkFoe(q),tap:ambOkTap(q),ch:opnCheapFoe(q),fv:!!q.v2fix,n:opnSnkNoticed(q),c:opnSnkCtx(),side:ambSide(q)}); ambStrike(q,'tap','" + side + "'); return dg})()"))
         import time; T0 = time.time(); fr = []
         while time.time() - T0 < 5.0 and shots:
@@ -46,7 +46,20 @@ async def main():
         log = await ev(pg, "JSON.stringify(window.__all)"); print('LOG', log)
         await ctx.close(); await b.close()
         v = glob.glob(vd + '/*.webm')
-        if v: subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', '%.2f' % max(0, TS - 1.0), '-t', '8', '-i', v[0], '-r', '30', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '24', f'{out}/{tag}.mp4']); shutil.rmtree(vd, ignore_errors=True)
+        if v:
+            dur = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', v[0]], capture_output=True, text=True).stdout.strip(); print('WEBM', v[0], dur, 'TS', round(TS, 2))
+            t0 = None
+            try:
+                raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', v[0], '-vf', 'fps=30,crop=8:8:0:0,scale=1:1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
+                for i in range(len(raw) // 3):
+                    r_, g_, b_ = raw[i * 3], raw[i * 3 + 1], raw[i * 3 + 2]
+                    if r_ > 190 and b_ > 190 and g_ < 90: t0 = max(0, i / 30.0 - 0.2); break
+            except Exception as e: print('MARKERR', e)
+            print('T0', t0)
+            for ss in ([t0] if t0 is not None else []) + [max(0, TS - 1.0), 0]:
+                subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', '%.2f' % ss, '-t', '8', '-i', v[0], '-vf', 'delogo=x=1:y=1:w=10:h=10', '-r', '30', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', f'{out}/{tag}.mp4'])
+                if os.path.exists(f'{out}/{tag}.mp4') and os.path.getsize(f'{out}/{tag}.mp4') > 5000: break
+            shutil.copy(v[0], f'{out}/{tag}.webm'); shutil.rmtree(vd, ignore_errors=True)
         print('ERR', len([e for e in errs if not e.startswith('MARK')]), errs[:6]); print('CLIP', f'{out}/{tag}.mp4')
         lg = json.loads(log); td3 = any('td3:start' in x[1] for x in lg)
         a2 = any('amb2f:start' in x[1] for x in lg); print('ROUTE', 'alley_td3' if td3 else ('amb2f' if a2 else 'regular_cel'), 'OK' if (not td3 and a2) else 'FAIL')
