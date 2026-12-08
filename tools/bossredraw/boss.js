@@ -31,11 +31,11 @@
         skin: '#d9a075', hair: '#2a1c16', hairD: '#4a3428', cuff: '#cc3a2c', belt: '#3a2618', mouth: '#6a2e26', brow: '#1e1410' },
       coat: { len: 20, cut: 3, rT: 32, rM: 30, rB: 35, fl: 0.9, zT: 14, zM: 15, zB: 17, lining: 0, kanji: 0, gap: 0.2, pat: 'floral', back: 'floral' }, chest: 'tee', chain: 1,
       hair: 'curly', pk: 1, shades: 0, band: 0, legR: [15.5, 13.5, 9], armR: [11.5, 10.5], sleeve: 'short', stubble: 1, goatee: 1, scar: 1, collar: 4 },
-    JIN: { S: { hipY: 94, hipX: 12, thigh: 49, shin: 46, foot: 19, torso: 60, shX: 31, uarm: 30, farm: 28, neck: 6, headR: 20.5 },
+    JIN: { S: { hipY: 94, hipX: 10, thigh: 49, shin: 46, foot: 19, torso: 60, shX: 22.5, uarm: 30, farm: 28, neck: 6, headR: 20.5 },
       COL: { coat: '#8ed422', coatIn: '#3a5a10', trim: '#1c1c22', shirt: '#24222a', spot: '#4a2a12', pants: '#1e1e26', shoe: '#2a2a30', sole: '#9ae03a',
         skin: '#e8b892', hair: '#16141c', hairD: '#3a3846', cuff: '#1c1c22', belt: '#121218', mouth: '#7a3a34', brow: '#16141c', tip: '#a6ec2a' },
-      coat: { len: 4, rT: 31, rM: 29, rB: 28, fl: 0.3, zT: 13, zM: 14, zB: 15, lining: 0, kanji: 0, zip: 1, gap: 0.12, rib: 1, back: 'hood' }, chest: 'tee', chain: 0,
-      hair: 'shag', pk: 1, shades: 0, band: 0, legR: [13.5, 12, 8.5], armR: [11.5, 10.5], phones: 1, collar: 3.6 }
+      coat: { len: 4, rT: 21, rM: 19.5, rB: 19.5, fl: 0.3, zT: 11.5, zM: 12, zB: 12.5, lining: 0, kanji: 0, zip: 1, gap: 0.12, rib: 1, back: 'hood' }, chest: 'tee', chain: 0,
+      hair: 'shag', pk: 1, shades: 0, band: 0, legR: [10.6, 9.4, 7.5], armR: [6.6, 5.9], phones: 1, collar: 3.6 }
   };
   var V = VARS.NAILS, COL = {}, S = {}, WHO = 'NAILS';
   function use(id) { V = VARS[id]; WHO = id; Object.keys(COL).forEach(function (k) { delete COL[k]; }); Object.assign(COL, V.COL); Object.keys(S).forEach(function (k) { delete S[k]; }); Object.assign(S, V.S); return V; }

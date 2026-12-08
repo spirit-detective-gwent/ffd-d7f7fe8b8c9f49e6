@@ -15,18 +15,18 @@
    * brown punch perm, round tinted shades, stocky. Y3 Hachimaki: calf-length purple coat, leopard lining, black bontan, bleached
    * pompadour under a white hachimaki with the red sun, middleweight. */
   var VARS = {
-    Y1: { S: { hipY: 91, hipX: 11, thigh: 47, shin: 44, foot: 18, torso: 60, shX: 29, uarm: 28, farm: 26, neck: 5, headR: 20.5 },
+    Y1: { S: { hipY: 91, hipX: 9.5, thigh: 47, shin: 44, foot: 18, torso: 60, shX: 21.5, uarm: 28, farm: 26, neck: 5, headR: 20.5 },
       COL: { coat: '#6b3c9e', coatIn: '#d9a43a', trim: '#e2b53e', shirt: '#f1eee4', spot: '#4a2a12', pants: '#ecebe4', shoe: '#232029', sole: '#5a5660',
         skin: '#e6b08a', hair: '#2a2632', hairD: '#56506a', cuff: '#4a2472', belt: '#2a2030', mouth: '#7a3a34', brow: '#1e1a24' },
-      coat: { len: 82, rT: 31, rM: 34, rB: 46, fl: 0.8, zT: 13, zM: 17, zB: 22, lining: 'leopard', kanji: 1 }, chest: 'sarashi', hair: 'pomp', regent: 1, pk: 1.15, shades: 0, band: 0, legR: [13.5, 12, 8.5], armR: [11, 10] },
+      coat: { len: 82, rT: 21.5, rM: 24, rB: 34, fl: 0.8, zT: 11, zM: 13, zB: 17, lining: 'leopard', kanji: 1 }, chest: 'sarashi', hair: 'pomp', regent: 1, pk: 1.15, shades: 0, band: 0, legR: [10.6, 9.4, 7.6], armR: [7, 6.3] },
     Y2: { S: { hipY: 85, hipX: 12.5, thigh: 43, shin: 41, foot: 18, torso: 58, shX: 32, uarm: 27, farm: 25, neck: 4, headR: 21.5 },
       COL: { coat: '#2b2832', coatIn: '#4a4454', trim: '#9a98a6', shirt: '#d9a43a', spot: '#4a2a12', pants: '#5e3c90', shoe: '#cbb998', sole: '#7a6a52',
         skin: '#e2a982', hair: '#6e4426', hairD: '#3e2412', cuff: '#1c1a22', belt: '#1c1a22', mouth: '#7a3a34', brow: '#3e2412' },
       coat: { len: 2, rT: 31, rM: 30, rB: 29, fl: 0, zT: 14, zM: 15, zB: 16, lining: 0, kanji: 0, zip: 1 }, chest: 'leopard', chain: 1, hair: 'perm', pk: 1, shades: 'round', band: 0, legR: [16, 14, 9], armR: [11.5, 10.5] },
-    Y3: { S: { hipY: 88, hipX: 11.5, thigh: 45, shin: 43, foot: 18, torso: 59, shX: 30, uarm: 27, farm: 26, neck: 4.5, headR: 21 },
+    Y3: { S: { hipY: 88, hipX: 10, thigh: 45, shin: 43, foot: 18, torso: 59, shX: 23, uarm: 27, farm: 26, neck: 4.5, headR: 21 },
       COL: { coat: '#7a40ae', coatIn: '#d9a43a', trim: '#e2b53e', shirt: '#f1eee4', spot: '#4a2a12', pants: '#25232c', shoe: '#e8e8ec', sole: '#77757c',
         skin: '#e8b48c', hair: '#f2d878', hairD: '#c9a23a', cuff: '#4a2472', belt: '#3a2a20', mouth: '#7a3a34', brow: '#8a6a2a' },
-      coat: { len: 60, rT: 31, rM: 35, rB: 50, fl: 1, zT: 13, zM: 17, zB: 24, lining: 'leopard', kanji: 1 }, chest: 'sarashi', hair: 'pomp', pk: 0.72, shades: 0, band: 1, legR: [13, 11.5, 8.5], armR: [11, 10] }
+      coat: { len: 60, rT: 22.5, rM: 25.5, rB: 38, fl: 1, zT: 11.5, zM: 13.5, zB: 18.5, lining: 'leopard', kanji: 1 }, chest: 'sarashi', hair: 'pomp', pk: 0.72, shades: 0, band: 1, legR: [11.2, 10, 7.8], armR: [7.4, 6.6] }
   };
   var V = VARS.Y1, COL = {}, S = {};
   function use(id) { V = VARS[id]; Object.keys(COL).forEach(function (k) { delete COL[k]; }); Object.assign(COL, V.COL); Object.keys(S).forEach(function (k) { delete S[k]; }); Object.assign(S, V.S); return V; }

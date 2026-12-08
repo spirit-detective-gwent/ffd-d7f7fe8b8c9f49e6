@@ -1,0 +1,62 @@
+<!doctype html><body style="margin:0;background:#556"><script>document.write('<script src="ra.js?v='+Date.now()+'"><\/script><script src="wardrobe.js?v='+Date.now()+'"><\/script><script src="poses2.js?v='+Date.now()+'"><\/script><script src="../takedown/roto_data.js?v='+Date.now()+'"><\/script><script src="../takedown/roto.js?v='+Date.now()+'"><\/script>')</script><script>
+/* tools/ryoaoi bake: every Ryo / Aoi overworld sheet (school uniform + every outfit) from the approved rig, in the layout of the game's sheets
+ * (208x272 cells, ground 259, rows front / left / right / back). Scale is calibrated on the school uniform (rabake.html: idle 235 / 234 px) and
+ * kept for every outfit, so caps, coats and hair never change his size. */
+var F=RA, ROWS=['front','left','right','back'], CW=208, CH=272, GY=259, CAL={RYO:235, AOI:234}, K=1, WHO='RYO';
+function bbox(c){var d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,W=c.width,H=c.height,y0=H,y1=-1;
+  for(var y=0;y<H;y++)for(var x=0;x<W;x++){if(d[(y*W+x)*4+3]>40){if(y<y0)y0=y;if(y>y1)y1=y;}}return [y0,y1];}
+function calib(who){F.use(who);var c=F.cellCanvas(500,600),g=c.getContext('2d');F.figure(g,F.raIdle(0),{A:0,cx:250,gy:560,k:1});var b=bbox(c);K=CAL[who]/(b[1]-b[0]+1);return K;}
+function rotPose(fn,n,k){return function(i,nn,r){return fn((i+k)%n,n,r);};}
+function sheet(cols,rows,poseFn,o){o=o||{};var c=F.cellCanvas(cols*CW,rows*CH),g=c.getContext('2d');
+  for(var r=0;r<rows;r++)for(var i=0;i<cols;i++){g.save();g.beginPath();g.rect(i*CW,r*CH,CW,CH);g.clip();
+    var A=o.angles?o.angles[r]:F.FACE[ROWS[r]];
+    F.figure(g,poseFn(i,cols,r),{A:A,cx:i*CW+CW/2+(r===2?(o.dx||0):r===1?-(o.dx||0):0),gy:r*CH+GY+(o.gyo||0),k:K,pitch:(o.pitch&&(r===0||r===3))?o.pitch:0});g.restore();}
+  return c;}
+function carryPose(i,n,r,heavy){var P=WHO==='RYO'?F.walkPose(i,n,0):F.walkPose(i,n,0),s=Math.sin(i/n*Math.PI*2);
+  var AR={a:heavy?0.32:0.5,b:heavy?1.25:1.55,s:0.34,s2:-0.6};P.arm.L=Object.assign({},AR);P.arm.R=Object.assign({},AR);
+  P.prop='box';P.boxW=heavy?38:30;P.boxH=heavy?30:22;P.lean=heavy?-0.04:0.03;P.breath=0;if(heavy){P.leg.L.t*=0.75;P.leg.R.t*=0.75;}P.coat.fl*=0.7;return P;}
+function walkFn(){return WHO==='RYO'?F.ryoWalk:F.aoiWalk;}
+function runFn(){return WHO==='RYO'?F.ryoRun:F.aoiRun;}
+var JOBS={
+  walk:function(){return sheet(8,4,rotPose(walkFn(),8,2),{pitch:WHO==='RYO'?0.14:0,gyo:WHO==='RYO'?-4:0});},
+  jog:function(){var N=WHO==='RYO'?12:8;return sheet(N,4,runFn(),{pitch:0.3,gyo:-5,dx:WHO==='RYO'?-14:0});},
+  idle:function(){return sheet(4,4,function(i){return F.raIdle(i);});},
+  rdy:function(){return sheet(4,4,function(i){return F.raReady(i);});},
+  kn:function(){return sheet(4,4,function(i){return F.kneelPose(i);});},
+  sparkn:function(){return sheet(4,4,function(i){var P=F.kneelPose(i);P.mouth=null;return P;});},
+  carry:function(){return sheet(8,4,rotPose(function(i,n,r){return carryPose(i,n,r,0);},8,2));},
+  /* Alley Cat crouch-walk = the rotoscoped crouch-run (tools/takedown/roto.js, traced from ref_b f33-61; Erik approved Dec 7), 8 phases of the 14-frame stride */
+  snk:function(){return sheet(8,4,function(i,n){var P=F.rotoCw(i/n,WHO);delete P.stance;return P;},{gyo:-2});},
+  hcarry:function(){return sheet(8,4,rotPose(function(i,n,r){return carryPose(i,n,r,1);},8,2));}
+};
+function clip(cols,rows,fn,A,o){o=o||{};var cw=o.cw||CW,ch=o.ch||CH,gy=o.gy||GY,c=F.cellCanvas(cols*cw,rows*ch),g=c.getContext('2d');
+  for(var r=0;r<rows;r++)for(var i=0;i<cols;i++){var q=fn(r,i),oo={A:typeof A==='function'?A(r,i):A,cx:i*cw+cw/2+(o.dx||0),gy:r*ch+gy,k:K*(o.ks||1),pitch:0};g.save();g.beginPath();g.rect(i*cw,r*ch,cw,ch);g.clip();
+    var J=F.figure(g,q.P,oo);RA2.props(g,J,oo,q.props);g.restore();}
+  return c;}
+var RT=Math.PI/2;
+JOBS.gpick=function(){return clip(6,1,function(r,i){return RA2.pick(i,'gpick');},0);};
+JOBS.gplant=function(){return clip(6,1,function(r,i){return RA2.pick(i,'gplant');},0);};
+JOBS.ppick=function(){return clip(6,1,function(r,i){return RA2.pick(i,'ppick');},0);};
+JOBS.pat=function(){return clip(10,1,function(r,i){return RA2.pat(i);},RT);};
+JOBS.cin=function(){return clip(6,1,function(r,i){return RA2.cin(i);},RT);};
+JOBS.cact=function(){return clip(6,5,function(r,i){return RA2.cact(r,i);},0);};
+JOBS.gym=function(){return clip(8,3,function(r,i){return RA2.gym(r,i);},RT);};
+JOBS.amb=function(){var w=WHO==='AOI'?'aoi':'ryo';return clip(5,2,function(r,i){return RA2.amb(w,r,i);},RT,{cw:384,ch:320,gy:308,dx:-48,ks:0.923});};
+JOBS.opn=function(){ if(WHO==='AOI') return clip(5,2,function(r,i){return RA2.opnA(r,i);},RT,{cw:384,ch:320,gy:308,dx:-48,ks:0.923}); /* the Alley Cat sheet: frame 0/3 fist calibrated onto OPN.FIST.ryo = [226, 157] in the 384 x 320 cell */
+  var o={A:RT,cx:144,gy:308,k:K*0.923,pitch:0}, sc=F.cellCanvas(384,320), best=null;
+  for(var a=0.9;a<=1.9;a+=0.02){var q=RA2.opn(0,3,a),J=F.figure(sc.getContext('2d'),q.P,o),h=RA2.prj(J.handR,o);var d=Math.abs(h[1]-157);if(!best||d<best.d)best={d:d,a:a,hx:h[0]};}
+  var dx=226-best.hx; window.OPNCAL={a:best.a,dx:dx,dy:best.d};
+  return clip(5,2,function(r,i){return RA2.opn(r,i,best.a);},RT,{cw:384,ch:320,gy:308,dx:-48+dx,ks:0.923});};
+JOBS.ambv=function(){var w=WHO==='AOI'?'aoi':'ryo';return clip(5,4,function(r,i){return RA2.ambv(w,r,i);},function(r){return r>=2?Math.PI:0;},{cw:384,ch:448,gy:340,ks:0.923});};
+function solo(q,rot){var c=F.cellCanvas(600,600),g=c.getContext('2d'),o={A:q.A,cx:300,gy:520,k:K,pitch:q.P.pitch||0};g.save();if(rot){g.translate(300,300);g.rotate(Math.PI/2);g.translate(-300,-300);}var J=F.figure(g,q.P,o);RA2.props(g,J,o,q.props);g.restore();var pj=function(p){return p?RA2.prj(p,o):null;};window.SOLOJ=window.SOLOJ||{};window.SOLOJ[WHO+':'+(window.CURJOB||'')]={head:pj(J.head),pel:pj(J.pel),handL:pj(J.handL),handR:pj(J.handR),chest:pj(J.chest),lean:q.P.lean||0};if(window.MARK){[J.head,J.pel,J.handL,J.handR].forEach(function(p){if(!p)return;var x=pj(p);g.fillStyle='#0f0';g.fillRect(x[0]-3,x[1]-3,6,6);});}return c;}
+JOBS.sit=function(){return solo(RA2.sit(WHO==='AOI'?'aoi':'ryo','sit'));};
+JOBS.midsit=function(){return solo(RA2.sit(WHO==='AOI'?'aoi':'ryo','midsit'));};
+JOBS.sitwrap=function(){return solo(RA2.sitwrap());};
+JOBS.lie=function(){return solo(RA2.lie(WHO==='AOI'?'aoi':'ryo'),1);};
+var CAPS={snk_cap:'snk',opn_cap:'opn',walk_cap:'walk',jog_cap:'jog',rdy_cap:'rdy',sit_cap:'sit',midsit_cap:'midsit'};
+window.bake=function(who,of,job){window.CURJOB=job;WHO=who;calib(who);var id=of?who+'_'+of:who;F.use(id);var cap=CAPS[job],V=F.VARS[id],old=V.cap;
+  if(cap){V.cap=V.cap||'#2c2a38';V.capBand=V.capBand||'#c4262e';}
+  var c=JOBS[cap||job]();if(cap){V.cap=old;}return c.toDataURL('image/webp',0.95);};
+window.LIST=function(){return {wardrobe:WARDROBE,jobs:Object.keys(JOBS).concat(Object.keys(CAPS))};};
+window.READY=1;
+</script>

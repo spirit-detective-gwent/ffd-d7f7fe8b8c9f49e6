@@ -1,0 +1,54 @@
+/* @@FFF_RYOAOI_BEGIN (tools/ryoaoi, Erik t1698u / t1700u): Ryo v7 + Aoi v4 are the real ones. Every overworld sheet of the school uniform AND of
+ * every outfit (13 looks incl. the Ch2 gang-boss sets) is code-painted on the approved Flip-type rig (tools/ryoaoi/ra.js + wardrobe.js, bake.py),
+ * baked once to world/*.webp: walk, jog (Ryo 12 frames contacts 0/6, Aoi 8 frames contacts 0/4, taps + dust unchanged), ready, kneel, spar kneel,
+ * carry, heavy carry and the cap variants. Aoi is in her battle-sprite green. Portraits and battle figures are untouched. No loops. */
+(function () { try {
+  var TOK = 'ra3', WHO = ['ryo', 'aoi'], SH = ['walk', 'jog', 'rdy', 'kn', 'sparkn', 'carry', 'hcarry', 'walk_cap', 'jog_cap', 'rdy_cap'],
+    OFK = ['hoodie', 'rider', 'suit', 'sukajan', 'peacoat', 'oilskin', 'mariner', 'yankii', 'yankiil', 'yankiis', 'kitsune', 'yuhappi', 'nightrun'];
+  function u(k) { return 'world/' + k + '.webp?v=' + TOK; }
+  var UB = (window.FFF_UNISETS && FFF_UNISETS.base) || null;
+  WHO.forEach(function (w) { SH.forEach(function (s) { var key = w + '_' + s; IMG[key] = u(key);
+      if (typeof OF_BASE !== 'undefined' && (key in OF_BASE)) OF_BASE[key] = IMG[key]; if (UB && (key in UB)) UB[key] = IMG[key]; });
+    OFK.forEach(function (k) { SH.forEach(function (s) { IMG['of_' + w + '_' + k + '_' + s] = u('of_' + w + '_' + k + '_' + s); }); }); });
+  SHC.ryo_jog = 12; SHC.aoi_jog = 8; ['walk', 'carry', 'hcarry'].forEach(function (s) { SHC['ryo_' + s] = SHC['aoi_' + s] = 8; });
+  ['rdy', 'kn', 'sparkn'].forEach(function (s) { SHC['ryo_' + s] = SHC['aoi_' + s] = 4; }); SHR.ryo_sparkn = SHR.aoi_sparkn = 4;
+  OFK.forEach(function (k) { WHO.forEach(function (w) { SH.forEach(function (s) { var b = w + '_' + s.replace('_cap', ''); if (SHC[b]) SHC['of_' + w + '_' + k + '_' + s] = SHC[b]; if (SHR[b]) SHR['of_' + w + '_' + k + '_' + s] = SHR[b]; }); }); });
+  /* ra2 (Dec 7): the action clips of the uniform and every outfit (ambush side / vertical, gym, item use, clinic, herb pick / plant / plant-pick,
+   * medallion flame charge), the seated stills (+ caps, annex), the clinic stand with the wrapped arm and the lying-down pair, all on the same rig;
+   * the worn-gear overlays moved onto the new heads / hips (tools/ryoaoi/govfix.py), SIT_ART points + LAMP_EAR follow. */
+  var CL = ['amb', 'ambv', 'gym', 'cact', 'pat', 'gpick', 'gplant', 'ppick', 'cin'], ST = ['sit', 'sit_cap', 'midsit', 'midsit_cap', 'lie'], T2 = 'ra3';
+  function u2(k) { return 'world/' + k + '.webp?v=' + T2; }
+  WHO.forEach(function (w) { CL.forEach(function (s) { if (w === 'aoi' && s === 'cin') return; var key = w + '_' + s; IMG[key] = u2(key);
+      if (typeof OF_BASE !== 'undefined' && (key in OF_BASE)) OF_BASE[key] = IMG[key]; if (UB && (key in UB)) UB[key] = IMG[key];
+      OFK.forEach(function (k) { IMG['of_' + w + '_' + k + '_' + s] = u2('of_' + w + '_' + k + '_' + s); }); });
+    ST.forEach(function (s) { IMG[w + '_' + s] = u2(w + '_' + s); }); });
+  IMG.aoi_sit_annex = u2('aoi_sit_annex'); IMG.aoi_sit_annex_cap = u2('aoi_sit_annex_cap'); IMG.ryo_sitwrap = u2('ryo_sitwrap');
+  ['phones', 'lampglass', 'spork', 'ofuda'].forEach(function (it) { WHO.forEach(function (w) { ['walk', 'jog', 'rdy', 'sit', 'sit_cap', 'midsit', 'midsit_cap', 'sit_annex', 'sit_annex_cap'].forEach(function (s) {
+    var k = 'gov_' + it + '_' + w + '_' + s; if (IMG[k]) IMG[k] = u2(k); }); }); });
+  var SM = {"ryo_sit":{"ear":[38.1,16.64],"ofuda":[22.73,58.23],"spork":[47.42,58.23],"cap":{"ear":[38.1,22.91],"ofuda":[22.73,61.37],"spork":[47.42,61.37]}},"ryo_midsit":{"ear":[35.2,16.62],"ofuda":[21.87,57.7],"spork":[44.8,57.7],"cap":{"ear":[35.2,23.32],"ofuda":[21.87,61.1],"spork":[44.8,61.1]}},"aoi_sit":{"ear":[81.33,20.7],"ofuda":[51.75,83.62],"spork":[75.87,83.62],"cap":{"ear":[81.33,27.71],"ofuda":[51.75,84.85],"spork":[75.87,84.85]}},"aoi_midsit":{"ear":[80.67,19.41],"ofuda":[50.33,83.82],"spork":[76.9,83.82],"cap":{"ear":[80.67,26.53],"ofuda":[50.33,85.41],"spork":[76.9,85.41]}},"aoi_sit_annex":{"ear":[81.33,20.7],"ofuda":[51.75,83.62],"spork":[75.87,83.62],"cap":{"ear":[81.33,27.71],"ofuda":[51.75,84.85],"spork":[75.87,84.85]}}};
+  if (typeof SIT_ART !== 'undefined') Object.keys(SM).forEach(function (k) { var a = SIT_ART[k], m = SM[k]; if (!a) return; ['ear', 'ofuda', 'spork'].forEach(function (n) { a[n] = m[n]; if (a.cap && m.cap) a.cap[n] = m.cap[n]; }); });
+  var LS = {"aoi_jog":{"0,0":[10.0,33.0],"0,1":[8.0,12.0],"0,2":[0.5,25.0],"0,3":[-5.0,37.0],"0,4":[-5.0,33.0],"0,5":[-3.0,12.0],"0,6":[1.5,25.0],"0,7":[6.0,37.0],"1,0":[17.0,27.0],"1,1":[20.0,6.0],"1,2":[15.5,19.0],"1,3":[13.0,30.0],"1,4":[17.0,26.0],"1,5":[20.0,5.0],"1,6":[16.0,19.0],"1,7":[13.5,31.0],"2,0":[-17.0,26.0],"2,1":[-20.0,5.0],"2,2":[-16.0,19.0],"2,3":[-13.0,31.0],"2,4":[-17.0,27.0],"2,5":[-20.0,6.0],"2,6":[-15.0,19.0],"2,7":[-13.0,30.0],"3,0":[-7.0,12.0],"3,1":[-4.0,-8.0],"3,2":[0.5,7.0],"3,3":[5.5,17.0],"3,4":[8.0,12.0],"3,5":[6.0,-8.0],"3,6":[-0.5,7.0],"3,7":[-5.5,17.0]},"aoi_rdy":{"0,0":[-4.5,1.0],"0,1":[-4.5,0.0],"0,2":[-4.5,0.0],"0,3":[-4.5,0.0],"1,0":[12.5,3.0],"1,1":[12.5,2.0],"1,2":[12.0,2.0],"1,3":[12.5,2.0],"2,0":[-7.5,4.0],"2,1":[-7.5,3.0],"2,2":[-7.0,3.0],"2,3":[-7.5,3.0],"3,0":[4.5,0.0],"3,1":[4.5,-1.0],"3,2":[4.5,-1.0],"3,3":[4.5,-1.0]},"aoi_walk":{"0,0":[1.0,18.0],"0,1":[0.0,12.0],"0,2":[-1.0,8.0],"0,3":[-1.5,10.0],"0,4":[-1.0,18.0],"0,5":[0.0,12.0],"0,6":[1.0,8.0],"0,7":[1.5,10.0],"1,0":[6.5,20.0],"1,1":[7.0,15.0],"1,2":[10.0,10.0],"1,3":[10.5,13.0],"1,4":[6.5,20.0],"1,5":[7.0,15.0],"1,6":[10.0,11.0],"1,7":[10.5,13.0],"2,0":[-12.0,20.0],"2,1":[-12.0,15.0],"2,2":[-7.5,11.0],"2,3":[-8.0,13.0],"2,4":[-12.0,20.0],"2,5":[-12.0,15.0],"2,6":[-7.5,10.0],"2,7":[-8.0,13.0],"3,0":[-1.0,16.0],"3,1":[0.0,11.0],"3,2":[1.5,6.0],"3,3":[1.5,9.0],"3,4":[1.0,16.0],"3,5":[0.0,11.0],"3,6":[-1.5,6.0],"3,7":[-1.5,9.0]},"ryo_jog":{"0,0":[-3.0,7.0],"0,1":[1.0,13.0],"0,2":[5.0,6.0],"0,3":[5.0,4.0],"0,4":[6.0,2.0],"0,5":[4.5,-3.0],"0,6":[1.0,8.0],"0,7":[-1.0,15.0],"0,8":[-5.5,8.0],"0,9":[-5.0,7.0],"0,10":[-6.0,1.0],"0,11":[-5.0,-3.0],"1,0":[7.5,-5.0],"1,1":[-3.5,-2.0],"1,2":[0.5,-5.0],"1,3":[6.0,-7.0],"1,4":[14.0,-6.0],"1,5":[19.5,-10.0],"1,6":[9.0,-3.0],"1,7":[-2.0,0.0],"1,8":[-4.0,-10.0],"1,9":[5.5,-7.0],"1,10":[9.5,-13.0],"1,11":[19.0,-13.0],"2,0":[-7.0,-4.0],"2,1":[4.0,-1.0],"2,2":[5.0,-10.0],"2,3":[-3.5,-10.0],"2,4":[-8.0,-11.0],"2,5":[-17.0,-12.0],"2,6":[-6.0,-5.0],"2,7":[5.5,-1.0],"2,8":[-2.0,-5.0],"2,9":[-7.0,-6.0],"2,10":[-15.5,-8.0],"2,11":[-18.5,-12.0],"3,0":[0.0,-8.0],"3,1":[-0.5,-8.0],"3,2":[0.0,-15.0],"3,3":[-3.0,-13.0],"3,4":[-2.0,-12.0],"3,5":[-2.5,-11.0],"3,6":[-2.0,-7.0],"3,7":[1.0,-6.0],"3,8":[0.0,-12.0],"3,9":[3.5,-10.0],"3,10":[2.0,-13.0],"3,11":[2.0,-12.0]},"ryo_rdy":{"0,0":[2.0,4.0],"0,1":[3.5,3.0],"0,2":[2.0,2.0],"0,3":[3.0,4.0],"1,0":[-8.0,0.0],"1,1":[-8.5,0.0],"1,2":[-8.5,-2.0],"1,3":[-7.5,-1.0],"2,0":[10.0,0.0],"2,1":[10.0,-1.0],"2,2":[10.0,-2.0],"2,3":[8.0,-1.0],"3,0":[-4.5,5.0],"3,1":[-3.0,3.0],"3,2":[-4.5,3.0],"3,3":[-3.5,4.0]},"ryo_walk":{"0,0":[0.0,3.0],"0,1":[0.5,2.0],"0,2":[-1.0,3.0],"0,3":[-1.5,3.0],"0,4":[-3.0,3.0],"0,5":[-1.0,3.0],"0,6":[1.0,4.0],"0,7":[1.5,4.0],"1,0":[-1.0,4.0],"1,1":[-2.0,3.0],"1,2":[-2.0,3.0],"1,3":[-3.5,6.0],"1,4":[-3.5,2.0],"1,5":[-2.5,1.0],"1,6":[-1.0,3.0],"1,7":[-1.0,6.0],"2,0":[5.0,2.0],"2,1":[4.0,1.0],"2,2":[3.0,3.0],"2,3":[2.5,6.0],"2,4":[2.5,4.0],"2,5":[2.5,3.0],"2,6":[1.5,3.0],"2,7":[3.5,5.0],"3,0":[-1.5,2.0],"3,1":[0.5,2.0],"3,2":[1.5,2.0],"3,3":[2.0,2.0],"3,4":[-1.0,3.0],"3,5":[-0.5,2.0],"3,6":[-1.5,3.0],"3,7":[-1.5,2.0]}};
+  if (typeof LAMP_EAR !== 'undefined') Object.keys(LS).forEach(function (k) { var t = LAMP_EAR[k]; if (!t) return; Object.keys(LS[k]).forEach(function (rc) { var p = rc.split(','), r = +p[0], c = +p[1], d = LS[k][rc];
+    if (t[r] && t[r][c]) t[r][c] = [+(t[r][c][0] + d[0] / 2.08).toFixed(1), +(t[r][c][1] + d[1] / 2.72).toFixed(1)]; }); });
+  /* ra4 Alley Cat (Erik t1708u / t1709u): the takedown on the same rig. who_snk(_cap) = the real crouch sneak walk (Snake-style: low, knees bent, torso
+   * forward, careful heel-to-toe steps, hands ready; Aoi keeps the scabbard back), 8 frames x 4 facings like the walk, uniform + every outfit; it replaces the
+   * runtime squash of the walk sheet. ryo_opn = Ryo's painted takedown sheet in opnRyoSheet's layout (row 0: set / grab / long lead / the big stomach
+   * straight on OPN.FIST / held follow-through; row 1: the finisher's straights), replacing the cut-and-stretch of ryo_amb. Timings untouched. */
+  var AC = 'ra5', ACP = {}; function u3(k) { return 'world/' + k + '.webp?v=' + AC; }
+  function pre(src) { if (src && !ACP[src]) { ACP[src] = 1; var im = new Image(); im.src = src; } return src; }
+  WHO.forEach(function (w) { ['snk', 'snk_cap'].forEach(function (s) { IMG[w + '_' + s] = u3(w + '_' + s); SHC[w + '_' + s] = 8;
+      OFK.forEach(function (k) { var kk = 'of_' + w + '_' + k + '_' + s; IMG[kk] = u3(kk); SHC[kk] = 8; }); }); });
+  IMG.ryo_opn = u3('ryo_opn'); OFK.forEach(function (k) { IMG['of_ryo_' + k + '_opn'] = u3('of_ryo_' + k + '_opn'); });
+  if (typeof OF_SH !== 'undefined') ['snk', 'snk_cap', 'opn'].forEach(function (s) { if (OF_SH.indexOf(s) < 0) OF_SH.push(s); });
+  if (typeof opnSnkSheet === 'function') { var snk0 = opnSnkSheet;
+    opnSnkSheet = function (key) { var k2 = String(key).replace(/_walk(_cap)?$/, function (m, c) { return '_snk' + (c || ''); }); return (k2 !== key && IMG[k2]) ? pre(IMG[k2]) : snk0(key); }; }
+  if (typeof opnRyoSheet === 'function' && typeof OPN_SH !== 'undefined') { var ryo0 = opnRyoSheet;
+    opnRyoSheet = function () { var a = IMG.ryo_amb, o = IMG.ryo_opn; if (a && o) { OPN_SH.src = a; OPN_SH.url = pre(o); OPN_SH.busy = null; return o; } return ryo0(); };
+    if (typeof ofApply === 'function') { var ofa0 = ofApply; ofApply = function (ch) { var r = ofa0.apply(this, arguments); try { if (OPN_SH.url) opnRyoSheet(); } catch (e3) {} return r; }; } }
+  IMG.aoi_opn = u3('aoi_opn'); OFK.forEach(function (k) { IMG['of_aoi_' + k + '_opn'] = u3('of_aoi_' + k + '_opn'); }); /* Aoi's painted Alley Cat (draw, knee sweep, spin, hilt up, hilt down) on her own sheet, so her side ambush keeps its thrust */
+  if (typeof opnPose === 'function') { var op0 = opnPose; opnPose = function (s, who, flip, hb) { var a = op0.apply(this, arguments); if (a && a.el && who === 'aoi' && !hb && IMG.aoi_opn) a.el.style.backgroundImage = 'url(' + pre(IMG.aoi_opn) + ')'; return a; }; }
+  try { ev('world:ryoaoi:ac:' + (typeof opnSnkSheet) + ':' + (typeof OPN_SH)); } catch (e4) {}
+  try { if (typeof ofApply === 'function' && typeof W !== 'undefined' && W && W.ryo) ofApply(); } catch (e1) {}
+  window.FFF_RYOAOI = { tok: TOK, sheets: SH, outfits: OFK, clips: CL, stills: ST, tok2: T2 };
+} catch (eRA) { try { ev('world:ryoaoi:err:' + (eRA && eRA.message)); } catch (e2) {} } })();
+/* @@FFF_RYOAOI_END */

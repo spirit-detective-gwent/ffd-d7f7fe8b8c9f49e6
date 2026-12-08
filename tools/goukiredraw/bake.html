@@ -1,0 +1,34 @@
+<!doctype html><body style="margin:0;background:#556"><script>document.write('<script src="../ryoaoi/ra.js?v='+Date.now()+'"><\/script><script src="gouki.js?v='+Date.now()+'"><\/script>')</script><script>
+/* Gouki's overworld sheets in the exact layout of the sheets they replace (208x272 cells, ground 259, rows front / left / right / back):
+ * walk / cw (8), run (8), hurt (4), kn (4), map (80x128 still), lie (672x128). gouki_down is card-battle KO art: never baked here. */
+var F=RA, ROWS=['front','left','right','back'], CW=208, CH=272, GY=259, K=1;
+function bbox(c){var d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,W=c.width,H=c.height,y0=H,y1=-1;for(var y=0;y<H;y++)for(var x=0;x<W;x++){if(d[(y*W+x)*4+3]>40){if(y<y0)y0=y;if(y>y1)y1=y;}}return [y0,y1];}
+function calib(){F.use('GOUKI');var c=F.cellCanvas(500,600),g=c.getContext('2d');F.figure(g,F.raIdle(0),{A:0,cx:250,gy:560,k:1});var b=bbox(c);K=250/(b[1]-b[0]+1);return K;}
+function aura(g,cx,gy,k,ph,A){ /* the purple wisps rising off his shoulders and arms (thin, cel-inked) */
+  var sx=Math.abs(Math.sin(A)), w=(1-0.55*sx)*34*k, top=gy-205*k; g.save(); g.lineCap='round';
+  [[-1,0],[1,0.6],[-1,1.4],[1,2.1]].forEach(function(q,j){var x=cx+q[0]*(w+(j>1?6:0)*k), y=top+(j>1?60:0)*k, s=Math.sin(ph+q[1]);
+    g.beginPath(); g.moveTo(x,y+40*k); g.bezierCurveTo(x+q[0]*8*k*s,y+24*k,x-q[0]*6*k,y+12*k,x+q[0]*3*k*s,y-6*k);
+    g.lineWidth=3.2*k; g.strokeStyle='rgba(120,70,190,.55)'; g.stroke(); g.lineWidth=1.4*k; g.strokeStyle='rgba(200,170,250,.9)'; g.stroke();}); g.restore();}
+function rotPose(fn,n,k){return function(i,nn,r){return fn((i+k)%n,n,r);};}
+function sheet(cols,rows,poseFn,o){o=o||{};var c=F.cellCanvas(cols*CW,rows*CH),g=c.getContext('2d');
+  for(var r=0;r<rows;r++)for(var i=0;i<cols;i++){g.save();g.beginPath();g.rect(i*CW,r*CH,CW,CH);g.clip();var A=(r===0&&o.A0!=null)?o.A0:F.FACE[ROWS[r]],cx=i*CW+CW/2,gy=r*CH+GY;
+    if(o.aura!==false)aura(g,cx,gy,K,i/cols*Math.PI*2,A);
+    F.figure(g,poseFn(i,cols,r),{A:A,cx:cx,gy:gy+(o.gyo||0),k:K,pitch:0});g.restore();}
+  return c;}
+function single(w,h,P,o){var c=F.cellCanvas(w,h),g=c.getContext('2d');F.figure(g,P,o);return c;}
+function rot(src){var c=F.cellCanvas(src.height,src.width),g=c.getContext('2d');g.translate(src.height,0);g.rotate(Math.PI/2);g.drawImage(src,0,0);return c;}
+function walk(i,n){var P=F.walkPose(i,n,0);P.lean=0.04;return P;}
+function run(i,n){var P=F.walkPose(i,n,1);return P;}
+function liePose(i){var P=F.base();P.leg.L={t:0.04,k:0.06,s:0.08};P.leg.R={t:-0.04,k:0.1,s:0.06};P.arm.L={a:0.1,b:0.3,s:0.35};P.arm.R={a:-0.05,b:0.4,s:0.3};P.nod=-0.1;P.tilt=0.15;P.mouth='pain';P.breath=i*0.8;return P;}
+window.JOBS={
+  walk:function(){return sheet(8,4,rotPose(walk,8,2));},
+  run:function(){return sheet(8,4,rotPose(run,8,2),{gyo:-3});},
+  hurt:function(){return sheet(4,4,function(i){return F.hurtPose(i);},{aura:false});},
+  kn:function(){return sheet(4,4,function(i){return F.kneelPose(i);},{aura:false,A0:0.6});},
+  map:function(){var c=F.cellCanvas(80,128),g=c.getContext('2d');g.drawImage(single(208,272,F.raIdle(0),{A:0,cx:104,gy:262,k:K}),0,0,208,272,-13.3,-9.3,106.6,139.4);return c;},
+  lie:function(){var c=F.cellCanvas(672,128),g=c.getContext('2d');for(var i=0;i<2;i++)g.drawImage(rot(single(128,336,liePose(i),{A:Math.PI/2,cx:78,gy:290,k:K*1.05})),i*336,0);return c;}
+};
+JOBS.cw=JOBS.walk;
+window.bake=function(k){calib();return JOBS[k]().toDataURL('image/webp',0.92);};
+window.READY=1;
+</script>
