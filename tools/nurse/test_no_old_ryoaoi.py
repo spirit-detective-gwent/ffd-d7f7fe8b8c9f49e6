@@ -68,6 +68,7 @@ async def main():
               for(var i=1;i<=8;i++){ wkitApplyPoseImg(W.ryo,'wkitcraft_'+i); o.push([W.ryo.el.style.backgroundImage,W.ryo.el.style.backgroundPosition]); wkitApplyPoseImg(W.ryo,'wkitcraft_pot_'+i); o.push([W.ryo.el.style.backgroundImage,W.ryo.el.style.backgroundPosition]); }
               wkitClearPose(); return o;})()""")
             for e in seq:
+                if pref + 'kit.webp' in e[0] and len(e) > 3 and abs(float(e[3][:-2]) - 86 * 352 / 256) > 0.6: bad('[%s] kit pose not drawn at the walk scale: %s' % (who or 'uniform', e[3]))
                 if pref + 'kit.webp' not in e[0] and pref + 'craft.webp' not in e[0]: bad('[%s] pose cell not from %s sheet: %s' % (who or 'uniform', pref, e[0][:80]))
             # club chair art follows the outfit
             ck = await ev(pg, "(function(){ck2Art('ck2_ryo_sit','ryoSit');return [IMG.ck2_ryo_sit,IMG.ryo_csit,ck2SitOk()]})()")

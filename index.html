@@ -84280,21 +84280,28 @@ function wkitReachKey(dir, pose) { return 'wkitryo_' + wkitFaceName(dir) + '_' +
 var WKIT_KIT_COL = { stand: 0, open: 1, reach: 2, pocket: 3, lift: 4, pull: 5 }, WKIT_KIT_ROW = { left: 0, right: 1, back: 2 };
 function wkitSpr(key) {
   var m = /^wkitryo_(left|right|back)_(\w+)$/.exec(key || '');
-  if (m) { if (!IMG.ryo_kit || WKIT_KIT_COL[m[2]] == null) return null; return { src: IMG.ryo_kit, cols: 6, rows: 3, col: WKIT_KIT_COL[m[2]], row: WKIT_KIT_ROW[m[1]], h: 115 }; }
+  if (m) { if (!IMG.ryo_kit || WKIT_KIT_COL[m[2]] == null) return null; return { src: IMG.ryo_kit, cols: 6, rows: 3, col: WKIT_KIT_COL[m[2]], row: WKIT_KIT_ROW[m[1]], ch: 368, fh: 352 }; }
   m = /^wkitcraft_(pot_)?([1-8])$/.exec(key || '');
-  if (m) { if (!IMG.ryo_craft) return null; return { src: IMG.ryo_craft, cols: 8, rows: 2, col: +m[2] - 1, row: m[1] ? 1 : 0, h: 0 }; }
+  if (m) { if (!IMG.ryo_craft) return null; return { src: IMG.ryo_craft, cols: 8, rows: 2, col: +m[2] - 1, row: m[1] ? 1 : 0, ch: 272, fh: 256 }; }
   return null;
+}
+/* element size of a sheet pose at scale k: the 192 x fh frame inside the 208 x ch cell is drawn at the walker's own scale (SPW x SPH for 192 x 256), like frameBg */
+function wkitSprBox(sp, k) { var kk = k || 1, w = (typeof SPW !== 'undefined' ? SPW : 65) * kk, h = (typeof SPH !== 'undefined' ? SPH : 86) * kk * sp.fh / 256; return [w, h]; }
+function wkitSprPaint(el, sp, w, h) {
+  var sc = w / 192, sv = h / sp.fh, st = el.style, bs = (sp.cols * 208 * sc) + 'px ' + (sp.rows * sp.ch * sv) + 'px', bp = (typeof dpx === 'function' ? dpx(-(sp.col * 208 + 8) * sc) : -(sp.col * 208 + 8) * sc) + 'px ' + (typeof dpx === 'function' ? dpx(-(sp.row * sp.ch + 8) * sv) : -(sp.row * sp.ch + 8) * sv) + 'px';
+  if (st.backgroundSize !== bs) st.backgroundSize = bs;
+  if (st.backgroundPosition !== bp) st.backgroundPosition = bp;
 }
 function wkitApplyPoseImg(s, key) {
   var sp = wkitSpr(key);
   if (!s || !s.el || !sp) return false;
-  var st = s.el.style;
+  var st = s.el.style, bx = wkitSprBox(sp, s.k);
+  if (s.el.getAttribute('data-act')) s.el.removeAttribute('data-act'); /* actPaint keys its image on data-act: let it put its own sheet back if an action is still running */
   st.backgroundImage = 'url(' + sp.src + ')';
-  st.backgroundSize = (sp.cols * 100) + '% ' + (sp.rows * 100) + '%';
-  st.backgroundPosition = (sp.cols > 1 ? sp.col / (sp.cols - 1) * 100 : 0) + '% ' + (sp.rows > 1 ? sp.row / (sp.rows - 1) * 100 : 0) + '%';
   st.backgroundRepeat = 'no-repeat';
-  st.width = (typeof SPW !== 'undefined' ? SPW : 65) + 'px';
-  st.height = (sp.h || (typeof SPH !== 'undefined' ? SPH : 86)) + 'px';
+  st.width = bx[0] + 'px';
+  st.height = bx[1] + 'px';
+  wkitSprPaint(s.el, sp, bx[0], bx[1]);
   return true;
 }
 
@@ -84320,6 +84327,8 @@ function wkitClearPose() {
   if (s._wkitPose) {
     delete s._wkitPose;
     s.sheet = null; s._shk = null; s._tf = null;
+    /* the pose boxes are taller than the walker (kit 352 px frames): give the walker its own box back, else the shadow and the sheet sit off the feet */
+    var kk = s.k || 1; s.el.style.width = (typeof SPW !== 'undefined' ? SPW : 65) * kk + 'px'; s.el.style.height = (typeof SPH !== 'undefined' ? SPH : 86) * kk + 'px';
     if (typeof place === 'function') place(s, 0);
   }
 }
@@ -84869,17 +84878,20 @@ place = function (s, bob, extra) {
   if (s && s.sitKey && typeof sitPlace === 'function') { sitPlace(s); return; }
   if (s && s._wkitPose && (IMG[s._wkitPose] || wkitSpr(s._wkitPose)) && s.el) {
     var k = s.k || 1, spr = wkitSpr(s._wkitPose);
-    var sz = spr ? [65, spr.h || null] : (typeof WKIT_POSE_SIZE !== 'undefined' && WKIT_POSE_SIZE[s._wkitPose]) || null;
+    var sz = spr ? wkitSprBox(spr, 1) : (typeof WKIT_POSE_SIZE !== 'undefined' && WKIT_POSE_SIZE[s._wkitPose]) || null;
     var ww = ((sz && sz[0]) || (typeof SPW !== 'undefined' ? SPW : 65)) * k;
     var hh = ((sz && sz[1]) || (typeof SPH !== 'undefined' ? SPH : 86)) * k;
     var y = s.y - hh + 4 - (bob || 0);
     var tf = 'translate3d(' + (s.x - ww / 2).toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
     s.el.style.width = ww + 'px';
     s.el.style.height = hh + 'px';
+    if (spr) wkitSprPaint(s.el, spr, ww, hh);
+    s.el._wkitBox = 1;
     s.el.style.zIndex = 100 + Math.round(s.y);
     if (s._tf !== tf) { s._tf = tf; s.el.style.transform = tf; }
     return;
   }
+  if (s && s.el && s.el._wkitBox) { s.el._wkitBox = 0; var k2 = s.k || 1; s.el.style.width = (typeof SPW !== 'undefined' ? SPW : 65) * k2 + 'px'; s.el.style.height = (typeof SPH !== 'undefined' ? SPH : 86) * k2 + 'px'; s._tf = null; }
   return placeCore(s, bob, extra);
 };
 if (typeof sitHookPlace === 'function') {
