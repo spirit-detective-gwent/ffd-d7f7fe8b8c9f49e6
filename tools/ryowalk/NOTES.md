@@ -26,3 +26,10 @@
 - `STANCE_DEFAULT={hipK:0.85,s:0.02}` in tools/ryoaoi/bake.html: on Ryo's front / back rows only (walk, jog, carry, hcarry, rdy + caps, all outfits) the hip spacing is
   scaled by hipK (`P.hipK` in ra.js joints) and the leg splay set to s. Side rows untouched. `RA_OLDSTANCE=1` turns it off.
 - Review: `BRIGHT=1 START=1980,1550 rec_walk3.py` hides the rain / sky-tint overlays in the harness only (game files untouched).
+
+## v3c (Erik t3930u): side sway like the previous model
+- Measured: 8a761a3a keeps the shoes fixed (+-0.2 px) and shifts hips / chest / head sideways over them (2.2 / 2.5 / 3.0 px, peak on the planted-foot side at the passing frame);
+  v3b shifted the WHOLE figure incl. feet (shoes slid +-2.2 px, knees 4.4 px), with a sharp 1-frame 2 px dip. Numbers: /workspace/ryo-walk/PROGRESS.md.
+- `RSW` table (ra.js, old sheet's hip / chest / head x per frame) -> P.px + P.ux (upper body) + P.hux (head); each leg's splay gets `sw` so its ankle stays put (the legs lean).
+  RWF3C / RWF3BC: the planted knee softens on frames 1/3/5/7 too -> gradual 2 px bob (old: 3 px gradual). Walk front / back rows only (jog / carry / rdy unchanged).
+- `SWAY_DEFAULT={amp:1}` in bake.html; off: `SWAY=0 tools/ryowalk/apply.sh` (bake.py sway=0 -> window.SWAY_OFF).
