@@ -226,8 +226,8 @@
     [0, mk({ leg: { L: { t: 0.5, k: 0.25, s: 0.1 }, R: { t: -0.5, k: 0.35, s: 0.1 } }, arm: { L: { a: 0.7, b: 1.5 }, R: { a: -0.2, b: 1.4 } }, lean: 0.2, nodN: -0.1, mouth: 'grit' })],
     [3, mk({ leg: { L: { t: 0.28, k: 0.28, s: 0.1 }, R: { t: -0.3, k: 0.22, s: 0.1 } }, arm: { L: { a: 0.7, b: 1.5 }, R: { a: 0.3, b: 1.4 } }, lean: 0.06, nodN: -0.05, mouth: 'grit' })],
     [5.5, mk({ leg: { L: { t: 0.27, k: 0.2, s: 0.1 }, R: { t: -0.29, k: 0.17, s: 0.1 } }, arm: { L: { a: 3.0, b: 0.12, s: -0.47, sy: 9 }, R: { a: 3.0, b: 0.12, s: -0.47, sy: 9 } }, lean: -0.1, nodN: 0.1, mouth: 'grit' })],
-    [6.5, mk({ leg: { L: { t: 0.26, k: 0.2, s: 0.1 }, R: { t: -0.28, k: 0.16, s: 0.1 } }, arm: { L: { a: 2.98, b: 0, s: -0.47, sy: 17 }, R: { a: 2.98, b: 0, s: -0.47, sy: 17 } }, lean: -0.17, nodN: 0.1, mouth: 'grit' })], /* BOTH arms locked nearly straight up, a touch forward of the head, shoulders shrugged so the joined fists clear the hair (was: cocked back behind the head, hands joined overhead */
-    [9.2, mk({ leg: { L: { t: 0.27, k: 0.22, s: 0.1 }, R: { t: -0.29, k: 0.18, s: 0.1 } }, arm: { L: { a: 3.0, b: 0, s: -0.47, sy: 17 }, R: { a: 3.0, b: 0, s: -0.47, sy: 17 } }, lean: -0.2, nodN: 0.1, mouth: 'shout' })],
+    [6.5, mk({ leg: { L: { t: 0.26, k: 0.2, s: 0.1 }, R: { t: -0.28, k: 0.16, s: 0.1 } }, arm: { L: { a: 2.86, b: 0, s: -0.47, sy: 17 }, R: { a: 2.86, b: 0, s: -0.47, sy: 17 } }, lean: -0.17, nodN: 0.1, mouth: 'grit' })], /* BOTH arms locked nearly straight up, a touch forward of the head, shoulders shrugged so the joined fists clear the hair (was: cocked back behind the head, hands joined overhead */
+    [9.2, mk({ leg: { L: { t: 0.27, k: 0.22, s: 0.1 }, R: { t: -0.29, k: 0.18, s: 0.1 } }, arm: { L: { a: 2.88, b: 0, s: -0.47, sy: 17 }, R: { a: 2.88, b: 0, s: -0.47, sy: 17 } }, lean: -0.2, nodN: 0.1, mouth: 'shout' })],
     [11, mk({ leg: { L: { t: 0.5, k: 0.5, s: 0.1 }, R: { t: -0.34, k: 0.3, s: 0.1 } }, lean: 0.3, nodN: -0.2, mouth: 'shout' }), 'o'],
     [15, mk({ leg: { L: { t: 0.48, k: 0.5, s: 0.1 }, R: { t: -0.33, k: 0.3, s: 0.1 } }, lean: 0.34, nodN: -0.15, mouth: 'grit' })],
     [19, mk({ leg: { L: { t: 0.4, k: 0.45, s: 0.12 }, R: { t: -0.4, k: 0.3, s: 0.12 } }, arm: { L: { a: 0.7, b: 1.3, s: 0.3 }, R: { a: 0.4, b: 1.3, s: 0.3 } }, lean: 0.12, nodN: 0 })],
@@ -278,7 +278,8 @@
       if (f >= 9.3 && f < 12) { var p0 = [SH[0] - dS[0] * 0.28 * L, SH[1] - dS[1] * 0.28 * L - 0.93 * L], p1 = [SH[0] + dS[0] * 0.75 * L, SH[1] + dS[1] * 0.75 * L - 0.55 * L]; arc = { a: p0, b: p1, c: Tc, u: (f - 9.3) / 2.7 }; }
       if (f >= 11 && f < 14) flash = { x: Tc[0], y: Tc[1], u: (f - 11) / 3, big: true };
       if (f >= 17.5 && f < 23 && ko) { var Jv = jts(vic, track(LVKO, f)), bp = scr(Jv.pel, vo); dust = { x: bp[0] + 4 * K, y: vo.gy, u: (f - 17.5) / 5.5 }; }
-      return { f: f, view: view, dust: dust, list: [{ who: 'RYO', P: rP, o: ro, flash: flash, top: 1, arc: arc }, { who: vic, P: vP, o: vo }] }; } };
+      var fw = ez((f - 4.8) / 0.7) * (1 - ez((f - 9.4) / 0.5)), fists = null; if (fw > 0) { var Jh = jts('RYO', rP); fists = { a: scr(Jh.handL, ro), b: scr(Jh.handR, ro), u: fw }; } /* the joined fists painted bright skin on top, so they never sink into his black hair */
+      return { f: f, view: view, dust: dust, list: [{ who: 'RYO', P: rP, o: ro, flash: flash, top: 1, arc: arc, fists: fists }, { who: vic, P: vP, o: vo }] }; } };
 
   /* ---- drawing ---- */
   function saya(g, h, v, k) { var tip = [h[0] + v[0] * 92 * k, h[1] + v[1] * 92 * k], hil = [h[0] - v[0] * 20 * k, h[1] - v[1] * 20 * k], ang = Math.atan2(v[1], v[0]);
@@ -302,9 +303,16 @@
   function arcFx(g, c, k) { var u = c.u, a = Math.sin(Math.min(1, u) * PI) * 0.9; if (a <= 0.03) return; g.save(); g.globalAlpha = a; g.lineCap = 'round';
     for (var i = 0; i < 3; i++) { g.beginPath(); g.moveTo(c.a[0], c.a[1] + i * 3 * k); g.quadraticCurveTo(c.b[0] + i * 2 * k, c.b[1] - (4 - i) * k, c.c[0], c.c[1] - i * 2 * k); g.lineWidth = (6 - i * 2) * k; g.strokeStyle = i === 0 ? 'rgba(235,245,255,.9)' : 'rgba(170,205,245,.7)'; g.stroke(); } g.restore(); }
   function order(S) { var a = S.list[0], v = S.list[1]; if (S.view === 'side') return null; return v.o.gy < a.o.gy ? 'vfirst' : 'afirst'; }
+  function fistsFx(g, q, K) { /* two clenched fists pressed together: Ryo's skin tone, ink outline, a knuckle line and a small highlight */
+    var sk = (F.VARS.RYO && F.VARS.RYO.COL && F.VARS.RYO.COL.skin) || '#ebb894', m = [(q.a[0] + q.b[0]) / 2, (q.a[1] + q.b[1]) / 2], dx = q.b[0] - q.a[0], dy = q.b[1] - q.a[1], d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, sp = 2.9 * K;
+    g.save(); g.globalAlpha = Math.min(1, q.u * 1.4);
+    [-1, 1].forEach(function (sd) { var x = m[0] + ux * sp * sd, y = m[1] + uy * sp * sd; g.beginPath(); g.ellipse(x, y, 3.5 * K, 3.1 * K, 0, 0, 7); g.fillStyle = sk; g.fill(); g.lineWidth = 1.3 * K; g.strokeStyle = '#141218'; g.stroke();
+      g.beginPath(); g.moveTo(x - 2 * K, y - 0.6 * K); g.lineTo(x + 2 * K, y - 0.6 * K); g.lineWidth = 0.7 * K; g.strokeStyle = 'rgba(120,70,50,.8)'; g.stroke();
+      g.beginPath(); g.ellipse(x - 1.1 * K, y - 1.5 * K, 1.1 * K, 0.7 * K, 0, 0, 7); g.fillStyle = 'rgba(255,240,225,.85)'; g.fill(); });
+    g.restore(); }
   F.AMB2.paint0 = function (g, S, K) { var a = S.list[0], v = S.list[1], ord = order(S), vicFirst = ord ? ord === 'vfirst' : true; if (S.streak) streakFx(g, S.streak, K); if (S.dust) dustFx(g, S.dust, K);
     function drawV() { F.use(v.who); F.figure(g, cl(v.P), { A: v.o.A, cx: v.o.cx, gy: v.o.gy, k: K, pitch: v.o.pitch || 0 }); }
-    if (a.who === 'RYO' && a.top) { if (vicFirst) drawV(); F.use('RYO'); F.figure(g, cl(a.P), { A: a.o.A, cx: a.o.cx, gy: a.o.gy, k: K, pitch: a.o.pitch || 0 }); if (!vicFirst) drawV(); if (a.arc) arcFx(g, a.arc, K); if (a.flash) burst(g, a.flash, K); return; }
+    if (a.who === 'RYO' && a.top) { if (vicFirst) drawV(); F.use('RYO'); F.figure(g, cl(a.P), { A: a.o.A, cx: a.o.cx, gy: a.o.gy, k: K, pitch: a.o.pitch || 0 }); if (!vicFirst) drawV(); if (a.fists) fistsFx(g, a.fists, K); if (a.arc) arcFx(g, a.arc, K); if (a.flash) burst(g, a.flash, K); return; }
     if (a.who === 'RYO') { var ryoFirst = !vicFirst && ord; if (ord === 'afirst') { /* Ryo nearer the camera: the enemy first */ drawV(); F.use('RYO'); F.figure(g, cl(a.P), { A: a.o.A, cx: a.o.cx, gy: a.o.gy, k: K, pitch: a.o.pitch || 0 }); if (a.flash) burst(g, a.flash, K); return; }
       F.use('RYO'); F.figure(g, cl(a.P), { A: a.o.A, cx: a.o.cx, gy: a.o.gy, k: K, pitch: a.o.pitch || 0 }); drawV();
       /* his head back over the folded enemy, so Ryo's face always reads */
