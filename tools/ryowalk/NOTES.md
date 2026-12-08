@@ -19,3 +19,10 @@
 - **Hair:** `ryoHair` (ra.js, flag `RA_RYOHAIR`, Ryo's bake only): front / back (|sx| < 0.3) = one fluffy ragged mass like the previous model; side views keep the current `shag`. `RA_OLDHAIR=1` turns it off.
 - **Feet:** `FOOT_TRIM_DEFAULT` in tools/ryoaoi/bake.html (0.2 = side-view shoes 20% smaller: length about the heel, height x(1-0.3t) about the sole line). Switch: `FOOT_TRIM=0.125 tools/ryowalk/apply.sh` (1/8), `0.25` (1/4), `0` (original), or `bake.py ... foottrim=0.2`.
 - Review: `rec_walk3.py` (down, up, down, left, right; 2 s each, no hard cuts; START=1980,1550), `zoom2.py`.
+
+## v3b (Erik t3927u): front / back feet closer, like the previous model
+- Measured on the walk stand frames (feet planted): previous model shoe-centre spacing 20.7 px at 234 px body height (0.088 of height), lower-leg width 43;
+  v3 had 38.5 px at 245 (0.157), lower legs 57. Now 21.9 px at 245 (0.089), lower legs 43-45, inner shoe gap 8 px (two legs still read).
+- `STANCE_DEFAULT={hipK:0.85,s:0.02}` in tools/ryoaoi/bake.html: on Ryo's front / back rows only (walk, jog, carry, hcarry, rdy + caps, all outfits) the hip spacing is
+  scaled by hipK (`P.hipK` in ra.js joints) and the leg splay set to s. Side rows untouched. `RA_OLDSTANCE=1` turns it off.
+- Review: `BRIGHT=1 START=1980,1550 rec_walk3.py` hides the rain / sky-tint overlays in the harness only (game files untouched).
