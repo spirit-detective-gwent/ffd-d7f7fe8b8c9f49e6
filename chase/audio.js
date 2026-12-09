@@ -104,6 +104,8 @@
   // crunch (wood+metal smash) replaced by winBarrel (Ernest)
   thud(t){osc('sine',70,35,t,0.3,0.6,0.003);noise(t,0.2,0.2,'lowpass',500,100,0.7,0.002);[[0.05,0.3,0.12],[0.22,0.22,0.1],[0.38,0.12,0.12],[0.56,0.05,0.16]].forEach(([dt,k,len],i)=>engineRev(t+dt,[[0,k],[len*0.5,k*0.8],[len,k*0.5,0.5]],0.75-i*0.12,len));noise(t+0.62,0.05,0.12,'bandpass',900,null,2,0.002)},   // loss: Ernest's pick, engine stall (picker 3, loss option 3)
   wobble(t){engineRev(t,[[0,0.4],[0.08,0.7],[0.16,0.35,0.8],[0.24,0.66],[0.32,0.38,0.8],[0.4,0.6],[0.52,0.4,0.5]],0.75,0.6);for(let i=0;i<8;i++)samp('tink',t+0.03+i*0.06,0.9+rnd()*0.5,0,0.12,['highpass',2000]);fm(1661,1,0.5,t+0.05,0.5,0.05,0.04);fm(1760,1,0.5,t+0.05,0.5,0.05,0.04)},   // tie: Ernest's pick, unstable rev (picker 3, wobble option 3)
+  barrelPulse(t){samp('pulse',t,1,1,0.85,null)},   // B1: clean high A6 beep (Ernest's pick)
+  banTell(t){samp('ban_tell',t,1,1,0.8,null)},   // F6 double rev + gear click, then E2 'Yo!' from 0.7 s (F6 -4 dB under the voice), one pre-mixed 1.6 s file   // B1: clean high A6 beep (Ernest's pick) on each red barrel pulse
   horn(t){samp('horn',t,1.04,0.98,0.95,null);samp('horn',t+0.24,0.99,0.93,0.85,null)},
   hit(t){noise(t,0.32,0.28,'bandpass',2800,2200,9,0.012);tone('sawtooth',[[0,1500],[0.3,1180]],t,0.3,0.03,0.012,null,[3000,1800,4]);
    samp('metalA',t,0.92,0,0.9);samp('hit',t,0.82,0,0.8);samp('slam',t,0.72,0,0.7,['lowpass',700]);samp('debris',t+0.07,0.95,0,0.5);samp('tink',t+0.2,1.1,0,0.3);osc('sine',92,34,t,0.4,0.8,0.002)}
@@ -169,6 +171,7 @@
   if(MONO[name]){const p=LAST[name];if(p&&p.ctx===ctx){p.g.gain.cancelScheduledValues(t);p.g.gain.setValueAtTime(p.v,t);p.g.gain.linearRampToValueAtTime(0.0001,t+MONO[name])}LAST[name]={g,ctx,v:g.gain.value}}
   if(name==='whum')slowTo(t,600,0.15);if(RELEASE[name])slowOff(t);if(DUCK[name])duckAt(t,DUCK[name][0],DUCK[name][1]);
   f(t,a||0)}
+ const LZ={};function lazy(name,url){if(!ctx||(BUF[name]&&bufCtx===ctx)||LZ[name]===ctx)return;const c=ctx;LZ[name]=c;try{fetch(url).then(r=>r.arrayBuffer()).then(ab=>{const ok=b=>{if(b&&ctx===c)BUF[name]=b},no=()=>{if(LZ[name]===c)LZ[name]=null};const p=c.decodeAudioData(ab,ok,no);if(p&&p.then)p.then(ok,no)}).catch(()=>{if(LZ[name]===c)LZ[name]=null})}catch(e){LZ[name]=null}}   // lazy sounds: fetched + decoded the first time a barrel is coming, not at page load
  function play(name,delay=0,arg=0){if(!AC)return;ensure();if(!ctx||muted)return;if(ctx.state!=='running')return;voice(name,now()+0.005+delay,arg)}
  function engine(v,on){if(!AC)return;if(!ctx||ctx.state!=='running')return;startRoad();setRoad(v,on,now())}
  function setMuted(m){muted=m;try{localStorage.setItem('bf_mute',m?'1':'0')}catch(e){}if(masterIn)masterIn.gain.setTargetAtTime(m?0:0.9,ctx.currentTime,0.02)}
@@ -184,5 +187,5 @@
  // one-shot test hook (tools/measure.mjs)
  function renderOne(c,name,arg){return offlineAsync(c,[[0.05,name,0,arg||0]],1)}
  function dispose(){try{if(eng){const t=ctx.currentTime;eng.E.stop(t+0.06);try{eng.ws.stop(t+0.06)}catch(e){}try{eng.hs.stop(t+0.06)}catch(e){}eng=null}if(masterIn){masterIn.gain.setTargetAtTime(0,ctx.currentTime,0.015);const m=masterIn,k=clip;setTimeout(()=>{try{k.disconnect();m.disconnect()}catch(e){}},120)}}catch(e){}}
- window.SFX={dispose,offline,offlineAsync,renderOne,unlock,play,engine,trim,TR,toggle(){setMuted(!muted);if(!muted)play('select');return muted},get muted(){return muted},get ready(){return !!ctx&&ctx.state==='running'},names:Object.keys(S)}
+ window.SFX={lazy,dispose,offline,offlineAsync,renderOne,unlock,play,engine,trim,TR,toggle(){setMuted(!muted);if(!muted)play('select');return muted},get muted(){return muted},get ready(){return !!ctx&&ctx.state==='running'},names:Object.keys(S)}
 })();

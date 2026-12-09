@@ -1107,32 +1107,48 @@ const SHOTS = [
   { id: 'found', lines: ['And it found the worst student Kitsune Ridge ever had.'], tail: .5, beat: 0.7, xf: .1, acc: ACC.fire, L: Object.assign({ stu: sp('f6students', {}), ryo: sp('ryo') }, L6),
     render(R, u, t) { const dark = ease(seg(u, .3, .85)); R.camera(lerp(1.12, 1.26, ease(u)), 175, 580); R.shake(4 * Math.exp(-t * 4));
       ['bg', 'claws', 'flood', 'stu', 'front'].forEach(k => R.img(k, { a: 1 - dark })); R.fx(null, (c, A) => streak(c, BEZ6, 1, lerp(.55, 0, seg(t, 0, .25)), A * (1 - seg(t, 0, .3)), { w0: 64, head: 100 })); R.img('ryo', { par: 1.2, a: 1 - .85 * dark });
-      R.fx(null, (c, A) => { const p = RYO_EMBER, k = Math.exp(-t * 2.2); fillAll(c, '#ff9a40', .75 * Math.exp(-t * 4), A, 'lighter'); fillAll(c, '#fff0d8', .6 * Math.exp(-t * 9), A, 'lighter');
-        glow(c, p[0], p[1], 90 + 300 * k, '255,150,60', .9 * k + .3, A); glow(c, p[0], p[1], 20 + 20 * k, '255,240,210', .9, A); }, 1.2); } },
-  { id: 'title', lines: [], lead: .2, tail: 3.8, xf: .8, title: 1, acc: ACC.fire, L: {},
-    render(R, u, t) { R.screen((c, A) => { fillAll(c, '#000', 1, A); const k = ease(seg(t, .3, 1.8)), k2 = ease(seg(t, 2.1, 3.0));
-      motes(c, t, 40, [0, 300, 390, 560], '255,150,60', { a: .5 * k, A, vy: -24, r: 1.3 }); glow(c, 195, 420, 220, '255,110,30', .18 * k, A);
-      /* ch1-script #1 (option 2): the Blade is cut in by Aoi's slash, the Flame climbs up through the second line */
-      c.textAlign = 'center'; c.letterSpacing = '4px';
-      let fs = 40; c.font = `bold ${fs}px Georgia, "Palatino Linotype", Palatino, serif`; const wmax = c.measureText('AND THE FLAME').width; if (wmax > 330) { fs = Math.floor(fs * 330 / wmax); c.font = `bold ${fs}px Georgia, "Palatino Linotype", Palatino, serif`; }
-      const y1 = 418, y2 = 418 + fs * 1.18, w1 = c.measureText('THE BLADE').width, w2 = c.measureText('AND THE FLAME').width, xa = 197 - w1 / 2 - 16, xb = 197 + w1 / 2 + 16;
-      { const sl = seg(t, .35, .72), sx = lerp(xa, xb, easeOut(sl));
-        if (sl > 0) { c.save(); c.beginPath(); c.rect(0, y1 - fs - 14, sx, fs + 30); c.clip(); const sg = c.createLinearGradient(0, y1 - fs * .82, 0, y1 + 4);
-          sg.addColorStop(0, '#ffffff'); sg.addColorStop(.42, '#e2e9f3'); sg.addColorStop(.52, '#97a7bb'); sg.addColorStop(.62, '#dfe6ef'); sg.addColorStop(1, '#f6f9fd');
-          c.globalAlpha = A; c.shadowColor = 'rgba(140,205,255,.6)'; c.shadowBlur = 3; c.fillStyle = sg; c.fillText('THE BLADE', 197, y1); c.shadowBlur = 0;
-          const sh = seg(t, 1.0, 1.5); if (sh > 0 && sh < 1) { const hx = lerp(xa - 40, xb + 40, sh); c.globalCompositeOperation = 'source-atop'; const hg = c.createLinearGradient(hx - 26, 0, hx + 26, 0); hg.addColorStop(0, 'rgba(255,255,255,0)'); hg.addColorStop(.5, 'rgba(255,255,255,.85)'); hg.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = hg; c.fillRect(hx - 26, y1 - fs - 10, 52, fs + 24); }
-          c.restore(); }
-        if (sl > 0 && t < 1.1) { const fa = sl < 1 ? 1 : Math.exp(-(t - .72) * 9), o = c.globalCompositeOperation; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = A * fa;
-          const tg = c.createLinearGradient(xa, 0, sx, 0); tg.addColorStop(0, 'rgba(150,215,255,0)'); tg.addColorStop(1, 'rgba(225,245,255,.95)'); c.strokeStyle = tg; c.lineWidth = 2.2; c.beginPath(); c.moveTo(xa, y1 - fs * .30 + 5); c.lineTo(sx, y1 - fs * .30 - 5); c.stroke();
-          c.strokeStyle = 'rgba(240,250,255,.95)'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(sx - 12, y1 + 12); c.lineTo(sx + 12, y1 - fs - 8); c.stroke(); c.restore(); c.globalCompositeOperation = o;
-          glow(c, sx, y1 - fs * .32, 34 * fa, '170,220,255', .8 * fa, A); } }
-      { const fl = easeOut(seg(t, 1.05, 1.85)), top = y2 - fs - 10, H = fs + 26, edge = top + (1 - fl) * H, sett = Math.exp(-Math.max(0, t - 1.85) * 3.2), fk = t < 1.05 ? 0 : 1 - .38 * sett * Math.abs(Math.sin(t * 23 + Math.sin(t * 7.3) * 2));
-        if (fl > 0) { c.save(); c.beginPath(); c.rect(0, edge, 390, top + H - edge + 2); c.clip(); c.globalAlpha = A * fk; c.shadowColor = 'rgba(255,120,30,.85)'; c.shadowBlur = 10 + 6 * sett; c.fillStyle = TITLE_GRAD(c); c.fillText('AND THE FLAME', 197, y2); c.shadowBlur = 0; c.restore();
-          if (fl < 1 || sett > .05) for (let i = 0; i < 14; i++) { const ex = 197 - w2 / 2 + w2 * (i + .5) / 14, j = Math.sin(t * 19 + i * 1.7) * 3, ey = (fl < 1 ? edge : top + 6) + j - hash(i, 4) * 6; glow(c, ex, ey, 7 + hash(i, 5) * 7, '255,150,50', (fl < 1 ? .75 : .5 * sett) * (.6 + .4 * Math.sin(t * 13 + i)), A); } } }
-      { const sy = 418 + fs * 1.18 + 40, sg = c.createLinearGradient(0, sy - 14, 0, sy + 2); sg.addColorStop(0, '#fff0d0'); sg.addColorStop(.6, '#ffc070'); sg.addColorStop(1, '#ff8a3a');
-        c.globalAlpha = A * k2; c.font = '600 15px Georgia, "Palatino Linotype", Palatino, serif'; c.letterSpacing = '7px'; c.shadowColor = 'rgba(255,110,30,.95)'; c.shadowBlur = 10; c.fillStyle = sg; c.fillText('DRAW YOUR FATE', 199, sy);
-        c.shadowBlur = 0; for (let i = 0; i < 9; i++) { const ex = 120 + hash(i, 7) * 150, ey = sy - 4 - ((t * (14 + hash(i, 8) * 10) + hash(i, 9) * 40) % 40); glow(c, ex, ey, 2.2, '255,170,80', .7 * k2 * (1 - ((sy - 4 - ey) / 40)), A); } }
-c.strokeStyle = `rgba(234,223,196,${.35 * k2})`; c.lineWidth = .7; c.beginPath(); c.moveTo(195 - 60, 540); c.lineTo(195 - 8, 540); c.moveTo(195 + 8, 540); c.lineTo(195 + 60, 540); c.stroke(); glow(c, 195, 540, 8, '255,170,80', .9 * k2, A); }); } },
+      R.fx(null, (c, A) => { const p = RYO_EMBER, k = Math.exp(-t * 2.2); /* FFF_TITLE2: no full-screen flash; the ember swells locally */
+        glow(c, p[0], p[1], 90 + 150 * k, '255,150,60', .5 * k + .3, A); glow(c, p[0], p[1], 20 + 20 * k, '255,240,210', .9, A); }, 1.2); } },
+  { id: 'title', lines: [], lead: .2, tail: 4.3, xf: .8, title: 1, acc: ACC.fire, L: {},
+    /* FFF_TITLE2 intro card (pt4038u): the same film as the title screen, out of the dark that 'found' leaves: a steel slash, the words ignite
+       (THE BLADE AND in steel, THE FLAME in fire), one heavy hit with a ring and embers, the tag line rises. Local glows only, nothing full-screen. */
+    render(R, u, t) { R.screen((c, A) => { fillAll(c, '#000', 1, A);
+      const SL = .55, SL1 = .78, LK = 2.55, WI = [[1.05, 1.3], [1.18, 1.62], [1.56, 1.82], [1.76, 2.02], [1.9, 2.5]];
+      const k = ease(seg(t, .2, 1.6)), lk = t - LK, kick = lk > 0 ? 1 + .05 * (1 - easeOut(lk / .36)) : 1, cam = lerp(.955, 1, ease(seg(t, .4, 4.2)));
+      const sh = lk > 0 ? 3 * Math.exp(-lk * 7) : 0, CX = 195, CY = 412;
+      motes(c, t, 40, [0, 470, 390, 374], '255,150,60', { a: .45 * k, A, vy: -22, r: 1.3 });
+      glow(c, CX, 440, 230, '255,110,30', .13 * k, A);
+      c.save(); c.translate(CX + sh * Math.sin(t * 61), CY + sh * Math.cos(t * 47)); c.scale(cam * kick, cam * kick); c.translate(-CX, -CY);
+      c.font = 'italic 900 42px "Arial Black", Impact, system-ui'; c.textAlign = 'left'; c.letterSpacing = '0px';
+      const L = [['THE ', 'BLADE ', 'AND'], ['THE ', 'FLAME']], Y = [393, 431], WD = [];
+      L.forEach((ws, li) => { const full = ws.join(''), x0 = CX - c.measureText(full).width / 2; let pre = '';
+        ws.forEach(w => { const x = x0 + c.measureText(pre).width, wd = c.measureText(w.trim()).width; WD.push({ w: w.trim(), x, wd, y: Y[li] }); pre += w; }); });
+      WD.forEach((d, i) => { const [a, b] = WI[i], q = seg(t, a, b); if (q <= 0) return; const fire = i >= 2, band = fire ? 90 : 52, f = lerp(d.x - 8, d.x + d.wd + band + 6, q);
+        c.globalAlpha = A;
+        if (q >= 1) c.fillStyle = '#d5dbe3';
+        else { const g = c.createLinearGradient(f - band, 0, f + 6, 0);
+          (fire ? [[0, '#d5dbe3'], [.2, '#e8cba6'], [.4, '#ffc87c'], [.55, '#ffe3a6'], [.66, '#fff4d2'], [.8, '#ff9638'], [.9, '#e8501a'], [1, 'rgba(232,80,26,0)']]
+                : [[0, '#d5dbe3'], [.55, '#eaf3ff'], [.7, '#ffffff'], [.82, '#9fcfff'], [1, 'rgba(159,207,255,0)']]).forEach(s => g.addColorStop(s[0], s[1]));
+          c.fillStyle = g; }
+        c.fillText(d.w, d.x, d.y);
+        if (q < 1) { const fx = Math.min(f - band * .3, d.x + d.wd), fo = 1 - seg(f - band * .3, d.x + d.wd, d.x + d.wd + band * .7), rgb = fire ? '255,140,50' : '170,215,255';
+          glow(c, fx, d.y - 15, fire ? 26 : 18, rgb, (fire ? .5 : .4) * fo, A);
+          if (fire) for (let j = 0; j < 5; j++) { const r = hash(i * 7 + j, 3), up = ((t * 60 + r * 30) % 30); glow(c, fx - r * 18, d.y - 28 - up, 2 + r * 2.5, '255,170,80', .85 * fo * (1 - up / 30), A); } } });
+      c.restore(); c.globalAlpha = A;
+      if (t > SL && t < SL1 + .7) { const p = easeOut(seg(t, SL, SL1)), ax = -24, ay = 452, bx = 414, by = 356, hx = lerp(ax, bx, p), hy = lerp(ay, by, p), fade = t < SL1 ? 1 : Math.exp(-(t - SL1) * 6);
+        c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+        const g = c.createLinearGradient(ax, ay, hx, hy); g.addColorStop(0, 'rgba(255,120,50,0)'); g.addColorStop(.7, `rgba(255,170,110,${.5 * fade})`); g.addColorStop(1, `rgba(235,245,255,${.95 * fade})`);
+        c.strokeStyle = g; c.lineWidth = 2.4; c.beginPath(); c.moveTo(ax, ay); c.lineTo(hx, hy); c.stroke(); c.restore();
+        if (t < SL1 + .05) glow(c, hx, hy, 30, '190,225,255', .7, A);
+        for (let i = 0; i < 18; i++) { const s0 = SL + (SL1 - SL) * hash(i, 1), age = t - s0; if (age < 0 || age > .6) continue; const px = lerp(ax, bx, easeOut(seg(s0, SL, SL1))), py = lerp(ay, by, easeOut(seg(s0, SL, SL1)));
+          const an = -Math.PI * (.2 + .6 * hash(i, 2)), v = 60 + 120 * hash(i, 3); glow(c, px + Math.cos(an) * v * age, py + Math.sin(an) * v * age + 90 * age * age, 1.6 + hash(i, 4) * 1.6, '255,200,130', .85 * (1 - age / .6), A); } }
+      if (lk > 0 && lk < 1.2) { const p = easeOut(seg(lk, 0, .7)), fa = 1 - seg(lk, 0, .9);
+        c.save(); c.globalAlpha = A * .5 * fa; c.strokeStyle = '#ff9a50'; c.lineWidth = 3 - 2.4 * p; c.beginPath(); c.ellipse(CX, CY, 60 + 170 * p, 22 + 60 * p, -.12, 0, Math.PI * 2); c.stroke(); c.restore();
+        glow(c, CX, CY, 150, '255,130,50', .22 * Math.exp(-lk * 3.2), A);
+        for (let i = 0; i < 32; i++) { const an = Math.PI * 2 * hash(i, 5), v = 70 + 160 * hash(i, 6), age = lk; if (age > .9) break; glow(c, CX + Math.cos(an) * v * age * 1.6, CY + Math.sin(an) * v * age * .7 + 60 * age * age, 1.5 + hash(i, 7) * 2, '255,180,90', .9 * (1 - age / .9), A); } }
+      { const tq = easeOut(seg(t, LK + .15, LK + .6)); if (tq > 0) { c.save(); c.globalAlpha = A * tq; c.font = '600 13px system-ui, sans-serif'; c.letterSpacing = '4px'; c.textAlign = 'center'; c.fillStyle = '#8fa1b3';
+        c.fillText('DRAW YOUR FATE', CX + 2, 466 + 12 * (1 - tq)); c.restore(); } }
+      c.globalAlpha = A; }); } },
 ];
 const TITLE_GRAD = c => { const g = c.createLinearGradient(0, 384, 0, 470); g.addColorStop(0, '#fff1cf'); g.addColorStop(.5, '#ffb24a'); g.addColorStop(1, '#e0561a'); return g; };
 const CREST_HEADS = (() => { const pts = LM.ridgePts(LM.CREST); return LM.CREST_W.map(([x, h]) => { const y = LM.yAt(pts, x) + 3; return [x, y - .915 * h, h]; }); })();
@@ -1314,8 +1330,9 @@ IntroAudio.prototype._oneshots = function () {
     { id: 'found', t: found, name: 'flame', db: -6 },
     { id: 'foundB', t: found, name: 'boom', db: -8, duck: 4, hold: 0.35, rel: 0.7 },
     // title slam
-    { id: 'title', t: 127.00, name: 'synth', db: -3 },
-    { id: 'titleCr', t: 127.00, name: 'crackle', db: -16, until: 2.2, fadeOut: 1.6 }
+    { id: 'titleSw', t: TL.titleAt + 0.53, name: 'sword', db: -8, rate: 0.9 },
+    { id: 'titleCr', t: TL.titleAt + 1.05, name: 'crackle', db: -16, until: 1.9, fadeOut: 1.3 },
+    { id: 'title', t: TL.titleAt + 2.55, name: 'synth', db: -3 }
   ];
 };
 IntroAudio.prototype._bedSpecs = function () {
@@ -1515,7 +1532,7 @@ function play(o = {}) {
   const fit = () => { const r = Math.min(innerWidth / W, innerHeight / H); cv.style.width = (W * r) + 'px'; cv.style.height = (H * r) + 'px'; }; fit(); addEventListener('resize', fit);
   const P = new Player(cv, o); let done = false;
   if (typeof IntroAudio !== 'undefined') { try { const a = IntroAudio.warm(); a.unlock(); } catch (e) {} }
-  const finish = (why) => { if (done) return; done = true; if (P.audio) P.audio.stop(0.35); P.destroy(); removeEventListener('resize', fit); removeEventListener('keydown', key, true); wrap.style.transition = 'opacity .4s'; wrap.style.opacity = '0'; setTimeout(() => wrap.remove(), 420); o.onDone && o.onDone(why, P.stats()); };
+  const finish = (why) => { if (done) return; done = true; if (P.audio) P.audio.stop(0.35); P.destroy(); removeEventListener('resize', fit); removeEventListener('keydown', key, true); /* FFF_TITLE2: the card lifts away (a slow reveal, no quick fade to the bright courtyard) */ wrap.style.boxShadow = '0 70px 70px 10px rgba(0,0,0,.85)'; wrap.style.transition = 'transform 1.3s cubic-bezier(.42,0,.58,1)'; wrap.style.transform = 'translateY(calc(-100% - 150px))'; setTimeout(() => wrap.remove(), 1340); o.onDone && o.onDone(why, P.stats()); };
   const toTitle = () => { if (P.t < TL.titleAt) { P.seek(TL.titleAt); } else finish('tap'); };
   wrap.addEventListener('pointerdown', e => { if (e.target === sk) return; e.preventDefault(); e.stopPropagation(); toTitle(); });
   sk.addEventListener('pointerdown', e => e.stopPropagation()); sk.addEventListener('click', e => { e.stopPropagation(); finish('skip'); });

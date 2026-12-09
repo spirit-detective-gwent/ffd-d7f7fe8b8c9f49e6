@@ -19,30 +19,31 @@
 window.ROUTE = {
   startX: 215,
   parts: [
-    // COMMAND-BOX TEST ROUTE: ride -> hill (Barrel Roll special) -> corner (glint, intercept) -> straight (road-tap boost)
+    // ONE STRAIGHT ROAD (no bends, no corner events). Pop-ups: BARREL stops (static hazards), ONCOMING-CAR events (dynamic, game.js carEvents) and the road-tap BOOST. A hazard only opens its pop-up if it is still on your line at the commit point (dodge in time = nothing happens). Chase length and traffic unchanged.
+    // Corners may return on a FUTURE map only as a sharp, unmistakable turn that clearly calls for a skill.
     // FIRST HALF: the Band chase (hairpins, barrel hills, traffic stretch, straights).  ~7000 px = about 65-75 s with the pop-ups.
     { id:'cmdtest', title:'THE CHASE - FIRST HALF', segments:[
       { id:'start',   len:420, w:170, road:'two', theme:'town', speed:1, traffic:[{car:'sedan_blue',at:150,speed:150},{car:'kei_mint',at:330,speed:140}] },
-      { id:'corner',  len:520, w:170, road:'two', theme:'town', speed:1, hz:{key:'corner',at:300}, traffic:[{car:'kei_yellow',at:40,speed:150},{car:'sedan_white',at:330,speed:140}], shifts:[[0.22,0.70,76]], signs:{at:[200,250,300],side:'R'} },
-      { id:'hill',    len:900, w:170, road:'two', theme:'hill', speed:0.9, hz:{key:'barrel',at:520}, traffic:[{car:'truck_white',at:60,speed:120},{car:'sedan_red',at:200,speed:150}], shifts:[[0.10,0.50,-84]], chevrons:true, crest:0.7 },
+      { id:'run1',  len:520, w:170, road:'two', theme:'town', speed:1, hz:{key:'barrel',at:300}, traffic:[{car:'kei_yellow',at:40,speed:150},{car:'sedan_white',at:330,speed:140}] },
+      { id:'hill',    len:900, w:170, road:'two', theme:'hill', speed:0.9, hz:{key:'barrel',at:840}, traffic:[{car:'truck_white',at:60,speed:120},{car:'sedan_red',at:200,speed:150}],  chevrons:true, crest:0.7 },
       { id:'town',    len:640, w:170, road:'two', theme:'town', speed:1, sprint:{at:300}, traffic:[{car:'sedan_white',at:40,speed:150},{car:'kei_silver',at:150,speed:145},{car:'truck_green',at:260,speed:125},{car:'sedan_blue',at:360,speed:150},{car:'kei_mint',at:470,speed:145},{car:'sedan_red',at:580,speed:150}] },
-      { id:'corner2', len:520, w:170, road:'two', theme:'town', speed:1, hz:{key:'corner',at:300}, traffic:[{car:'sedan_white',at:30,speed:150},{car:'kei_silver',at:330,speed:140}], shifts:[[0.22,0.70,-76]], signs:{at:[200,250,300],side:'R'} },
-      { id:'hill2',   len:900, w:170, road:'two', theme:'hill', speed:0.9, hz:{key:'barrel',at:520}, traffic:[{car:'truck_green',at:60,speed:120},{car:'kei_yellow',at:200,speed:150}], shifts:[[0.10,0.50,84]], chevrons:true, crest:0.7 },
-      { id:'corner3', len:520, w:170, road:'two', theme:'town', speed:1, hz:{key:'corner',at:300}, traffic:[{car:'kei_mint',at:60,speed:150},{car:'sedan_blue',at:350,speed:140}], shifts:[[0.22,0.70,70]], signs:{at:[200,250,300],side:'R'} },
-      { id:'straight',len:560, w:170, road:'two', theme:'town', speed:1, boostZone:true, sprint:{at:250}, traffic:[{car:'sedan_red',at:60,speed:130},{car:'kei_silver',at:240,speed:150},{car:'truck_white',at:420,speed:125}] },
-      { id:'hill3',   len:900, w:170, road:'two', theme:'hill', speed:0.9, hz:{key:'barrel',at:520}, traffic:[{car:'sedan_white',at:50,speed:150},{car:'truck_white',at:200,speed:120}], shifts:[[0.10,0.50,-80]], chevrons:true, crest:0.7 },
-      { id:'corner4', len:520, w:170, road:'two', theme:'town', speed:1, hz:{key:'corner',at:300}, traffic:[{car:'kei_yellow',at:40,speed:150},{car:'sedan_red',at:330,speed:140}], shifts:[[0.22,0.70,-80]], signs:{at:[200,250,300],side:'R'} },
-      { id:'straight2',len:640, w:170, road:'two', theme:'town', speed:1, boostZone:true, half:true, traffic:[{car:'sedan_blue',at:60,speed:130},{car:'truck_green',at:250,speed:125},{car:'kei_mint',at:430,speed:150}] }
+      { id:'run2', len:520, w:170, road:'two', theme:'town', speed:1,  traffic:[{car:'sedan_white',at:30,speed:150},{car:'kei_silver',at:330,speed:140}] },
+      { id:'hill2', oncoming:{at:770},   len:900, w:170, road:'two', theme:'hill', speed:0.9, hz:{key:'barrel',at:498}, traffic:[{car:'truck_green',at:60,speed:120},{car:'kei_yellow',at:200,speed:150}],  chevrons:true, crest:0.7 },
+      { id:'run3', len:520, w:170, road:'two', theme:'town', speed:1,  traffic:[{car:'kei_mint',at:60,speed:150},{car:'sedan_blue',at:350,speed:140}] },
+      { id:'straight',len:560, w:170, road:'two', theme:'town', speed:1, boostZone:true,  sprint:{at:250}, traffic:[{car:'sedan_red',at:60,speed:130},{car:'kei_silver',at:240,speed:150},{car:'truck_white',at:420,speed:125}] },
+      { id:'hill3',   len:900, w:170, road:'two', theme:'hill', speed:0.9, hz:{key:'barrel',at:100}, traffic:[{car:'sedan_white',at:50,speed:150},{car:'truck_white',at:200,speed:120}],  chevrons:true, crest:0.7 },
+      { id:'run4', len:520, w:170, road:'two', theme:'town', speed:1, hz:{key:'barrel',at:395}, traffic:[{car:'kei_yellow',at:40,speed:150},{car:'sedan_red',at:330,speed:140}] },
+      { id:'straight2',len:640, w:170, road:'two', theme:'town', speed:1, boostZone:true,  half:true, traffic:[{car:'sedan_blue',at:60,speed:130},{car:'truck_green',at:250,speed:125},{car:'kei_mint',at:430,speed:150}] }
     ]},
     // proto7 SECOND HALF: on to Kitsunegaoka station (roadwork, a hairpin, the rail crossing, a flooded dip, a straight, the shopping street, Band's shoulder check, the station plaza)
     { id:'second', title:'THE CHASE - TO THE STATION', segments:[
-      { id:'roadwork', len:760, w:170, road:'two', theme:'town', speed:1, hz:{key:'cones',at:430}, roadwork:{at:430}, shifts:[[0.08,0.36,40]] },   // one lane closed: no oncoming traffic here
-      { id:'corner5',  len:520, w:170, road:'two', theme:'town', speed:1, hz:{key:'corner',at:300}, shifts:[[0.22,0.70,76]], signs:{at:[200,250,300],side:'R'}, traffic:[{car:'sedan_red',at:420,speed:150}] },
-      { id:'rail',     len:780, w:170, road:'two', theme:'residential', speed:1, hz:{key:'rail',at:470}, crossing:{at:470}, traffic:[{car:'kei_yellow',at:700,speed:120}] },
-      { id:'dip',      len:700, w:170, road:'two', theme:'residential', speed:1, hz:{key:'puddle',at:400}, puddle:{at:400,len:70}, shifts:[[0.55,0.92,-60]], traffic:[{car:'sedan_blue',at:620,speed:140}] },
-      { id:'straight3',len:600, w:170, road:'two', theme:'town', speed:1, boostZone:true, sprint:{at:260}, traffic:[{car:'kei_mint',at:60,speed:140},{car:'truck_white',at:260,speed:125},{car:'sedan_white',at:470,speed:150}] },
-      { id:'shopst',   len:1000,w:112, road:'market', theme:'market', speed:0.95, wT:200, hz:{key:'shop',at:560}, stalls:{at:560} },
-      { id:'shove',    len:680, w:170, road:'two', theme:'town', speed:1, wT:200, hz:{key:'shove',at:430}, shifts:[[0.15,0.55,14]] },   // no oncoming traffic: Band swings across the centre line here
+      { id:'run0', len:760, w:170, road:'two', theme:'town', speed:1, hz:{key:'barrel',at:624},   },   // one lane closed: no oncoming traffic here
+      { id:'run5',  len:520, w:170, road:'two', theme:'town', speed:1,   traffic:[{car:'sedan_red',at:420,speed:150}] },
+      { id:'run6',     len:780, w:170, road:'two', theme:'residential', speed:1, hz:{key:'barrel',at:720},  traffic:[{car:'kei_yellow',at:700,speed:120}] },
+      { id:'run7',      len:700, w:170, road:'two', theme:'residential', speed:1,    traffic:[{car:'sedan_blue',at:620,speed:140}] },
+      { id:'straight3',len:600, w:170, road:'two', theme:'town', speed:1, boostZone:true,  sprint:{at:260}, traffic:[{car:'kei_mint',at:60,speed:140},{car:'truck_white',at:260,speed:125},{car:'sedan_white',at:470,speed:150}] },
+      { id:'shopst',   len:1000,w:112, road:'market', theme:'market', speed:0.95, wT:200, hz:{key:'barrel',at:100}, stalls:{at:560} },
+      { id:'run8',    len:680, w:170, road:'two', theme:'town', speed:1, wT:200, hz:{key:'barrel',at:430},  },   // no oncoming traffic: Band swings across the centre line here
       { id:'approach', len:560, w:170, road:'two', theme:'town', speed:1, bandBreak:{at:60} },
       { id:'plaza',    len:900, w:330, road:'plaza', theme:'plaza', speed:1, wT:240, lot:{row:280}, station:{at:640}, end:'station' }
     ]}
@@ -89,7 +90,8 @@ window.CMD = {
          FLOW_MAX:3, FLOW_DISCOUNT:[0,5,10,10], FLOW_POW:[0,0,0,3],
          LONG_BOOST_WOBBLE:0.3,     // chance a landed Long Boost still wobbles after (the risk of the bigger boost)
          LUCK:0,                    // 0 = off.  0.10 = each side's number gets a random +-10% window in the clash
-         BAND_SPRINT:70, BOOST_COOL:3,              // seconds before the road can be tapped for another boost
+         BAND_SPRINT:45, BOOST_COOL:3, BOOST_GAIN:4.5,   // a landed road-tap boost closes 4.5x the normal win gap (it is now the only speed-up)
+                      // seconds before the road can be tapped for another boost
          WIN_GAP:3, WIN_GAP_PER_POINT:0.3, LOSE_GAP:2, LOSE_GAP_PER_POINT:0.15 },   // gap metres from the margin
   // SPECIAL EFFECTS (proto5): imp = impact time after the pick (s, real time), dur = effect length, hz = how the hazard reacts at impact
   //   split = barrels cut in two | scatter = barrels thrown aside | bounce = barrels knocked back | ring = shockwave at the bend | rock = Band is shoved
@@ -103,7 +105,16 @@ window.CMD = {
        'STORM SKIM':{imp:0.55,dur:1.1,hz:'spray'}, 'STEAM BURST':{imp:0.50,dur:1.2,hz:'steam'},
        'NEEDLE THREAD':{imp:0.66,dur:1.1,hz:'slice'}, 'FLAME VAULT':{imp:0.70,dur:1.2,hz:'blast'},
        'THUNDER GUARD':{imp:0.52,dur:1.1,hz:'rock'}, 'FLAME SHOULDER':{imp:0.50,dur:1.1,hz:'rock'}, TS:0.5 },
-  barrel: { name:'BARREL ROLL', short:'BARREL', special:true, hz:30, declare:'BARREL ROLL!',
+  // ONCOMING CAR (left lane): SWERVE (left button) always clears it; HOLD LINE (the timeout default) is a hit. Only called if the car is still on your line at the commit point.
+  car: { name:'ONCOMING CAR', short:'CAR', special:false, hz:8, declare:'CAR AHEAD!', noGlint:true,
+    counter:{
+      aoi:{ n:[ {name:'SWERVE',    pow:10},
+                {name:'HOLD LINE', pow:4} ],
+            s:[ {name:'SLIP PAST', pow:20, el:'blade'} ] },
+      ryo:{ n:[ {name:'SWERVE',    pow:10},
+                {name:'HOLD LINE', pow:4} ],
+            s:[ {name:'HARD SWERVE', pow:20, el:'flame'} ] } } },
+  barrel: { name:'BARREL ROLL', short:'BARREL', special:true, hz:30, declare:'BARREL ROLL!', noGlint:true,
     counter:{
       aoi:{ n:[ {name:'FEATHER LINE', pow:10},
                 {name:'HARD BRAKE',   pow:10} ],
