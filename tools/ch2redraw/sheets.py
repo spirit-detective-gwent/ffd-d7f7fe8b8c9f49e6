@@ -1,0 +1,40 @@
+#!/workspace/pwenv/bin/python3
+# sheets.py <old_dir> <new_dir> <out_dir>: before/after contact sheets per character (old on top, new below; overworld + battle/key poses)
+import sys, os
+from PIL import Image, ImageDraw
+O, N, OUT = sys.argv[1:4]; os.makedirs(OUT, exist_ok=True)
+CH = [('c2_bosoK1', 'Masa Rider (c2_boso, look K1)', 'c2x_act_bosoK1', 'c2_bosoK1', 'c2_bosoK1'), ('c2_bosoK2', 'Dock Hand (c2_bosoD, look K2)', 'c2x_act_bosoK2', 'c2_bosoK2', 'c2_bosoK2'),
+      ('c2_hustlerY', 'Hustler Runner (c2_hustler / n13hus)', 'c2x_act_hustlerY', 'c2_hustlerY', 'c2_hustlerY'), ('mb2_depotK', 'Foreman Masa (mb2_depot)', None, 'mb2_depotM', 'mb2_depotM'),
+      ('mb2_sentoY', 'Goda (mb2_sento)', None, 'mb2_sentoY', 'mb2_sentoY'), ('n13sbK', 'Sabu (n13sb)', None, 'n13sbK', None)]
+CW, CHH = 208, 272
+def fit(im, w=CW, h=CHH, s=0.95):
+    k = min(w * s / im.width, h * s / im.height); im = im.resize((max(1, int(im.width * k)), max(1, int(im.height * k)))); c = Image.new('RGBA', (w, h)); c.alpha_composite(im, ((w - im.width) // 2, h - im.height - 4)); return c
+def cells(D, p, act, fig, zhi):
+    L = []; ld = lambda f: Image.open(f'{D}/{f}.webp').convert('RGBA')
+    w = ld(p + '_walk')
+    for r, nm in enumerate(['walk F', 'walk L', 'walk R', 'walk B']):
+        for c in (0, 3): L.append((nm + str(c), w.crop((c * CW, r * CHH, c * CW + CW, r * CHH + CHH))))
+    for sh, nm in [('idle', 'idle'), ('run', 'run L'), ('hurt', 'hurt'), ('kn', 'kneel')]:
+        im = ld(p + '_' + sh); r = 1 if sh == 'run' else 0; c = 2 if sh == 'run' else 1; L.append((nm, im.crop((c * CW, r * CHH, c * CW + CW, r * CHH + CHH))))
+    L.append(('map', fit(ld(p + '_map')))); L.append(('lie', fit(ld(p + '_lie').crop((0, 0, 336, 128)), s=0.98)))
+    for sh in ['fig', 'fig_hurt']: L.append(('battle ' + sh[4:] if sh != 'fig' else 'battle', fit(ld(fig + '_' + sh))))
+    L.append(('battle down', fit(ld(p + '_fig_down'))))
+    if zhi and os.path.exists(f'{D}/zhi/{zhi}_hi.webp'): L.append(('zoom', fit(Image.open(f'{D}/zhi/{zhi}_hi.webp').convert('RGBA')))); L.append(('zoom hurt', fit(Image.open(f'{D}/zhi/{zhi}_hurt_hi.webp').convert('RGBA'))))
+    if act:
+        a = ld(act)
+        for r, nm in enumerate(['act smoke', 'act shove L', 'act shove R', 'act lean', 'act spray']): L.append((nm, a.crop((CW, r * CHH, 2 * CW, r * CHH + CHH))))
+    return L
+for p, title, act, fig, zhi in CH:
+    A, B = cells(O, p, act, fig, zhi), cells(N, p, act, fig, zhi); n = len(A); per = 12; rows = (n + per - 1) // per
+    img = Image.new('RGBA', (per * CW, 40 + rows * (2 * CHH + 30)), (92, 92, 112, 255)); d = ImageDraw.Draw(img); d.text((10, 10), title + '   (each block: OLD top / NEW bottom)', fill=(255, 255, 210))
+    for i in range(n):
+        x = (i % per) * CW; y = 40 + (i // per) * (2 * CHH + 30)
+        d.text((x + 6, y), A[i][0], fill=(230, 230, 240)); img.alpha_composite(A[i][1], (x, y + 14)); img.alpha_composite(B[i][1], (x, y + 14 + CHH))
+        d.line((x, y + 14 + CHH, x + CW, y + 14 + CHH), fill=(140, 140, 160))
+    img.convert('RGB').save(f'{OUT}/before_after_{p}.png'); print('wrote', f'{OUT}/before_after_{p}.png')
+# lineup: front walk frame + battle figure of all six, old row / new row
+img = Image.new('RGBA', (12 * CW, 2 * CHH + 40), (92, 92, 112, 255)); d = ImageDraw.Draw(img); d.text((10, 8), 'Batch 1 lineup: OLD (top) / NEW (bottom), overworld front + battle figure', fill=(255, 255, 210))
+for i, (p, title, act, fig, zhi) in enumerate(CH):
+    for j, D in enumerate((O, N)):
+        img.alpha_composite(Image.open(f'{D}/{p}_walk.webp').convert('RGBA').crop((0, 0, CW, CHH)), (i * 2 * CW, 30 + j * CHH)); img.alpha_composite(fit(Image.open(f'{D}/{fig}_fig.webp').convert('RGBA')), (i * 2 * CW + CW, 30 + j * CHH))
+img.convert('RGB').save(f'{OUT}/lineup_batch1.png'); print('wrote lineup')
