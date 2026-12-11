@@ -66549,7 +66549,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     GINGER_INTRO: [
       ['tsukikage', 'Top rows are mugwort. Bottom rows are ginger. Don\'t mix them.', { mood: 'neutral' }],
       ['tsukikage', 'Mugwort wants lean, dry soil and sun. Ginger wants rich, wet soil and shade. One watering can\'t serve both.', { mood: 'neutral' }],
-      ['tsukikage', 'So mugwort seed goes up top, ginger seed down here. Ono sells the ginger seed now. I keep these damp while you\'re out.', { mood: 'neutral' }]
+      ['tsukikage', 'So mugwort seed goes up top, ginger seed down here. I sell both seeds here. Ono carries ginger seed too. I keep these damp while you\'re out.', { mood: 'neutral' }]
     ],
     /* aisle stand: east of the pot, feet on the boards */
     stand: function (p) { return [p.at[0] + 24, p.at[1] + 1]; },
@@ -66558,7 +66558,8 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       ['tsukikage', 'Buy seeds, plant them, and I\'ll water and tend them while you\'re out.', { mood: 'neutral' }],
       ['tsukikage', 'Finish whatever job you\'re on, then come back. They\'ll be ready to pick.', { mood: 'neutral' }]
     ],
-    BUY_LINE: 'Seeds are ¥1 a packet',
+    BUY_LINE: 'Mugwort seed ¥1 a packet, ginger seed ¥2',
+    GS_COST: 2,
     GINGER_TIP: 'Ginger grows at the water\'s edge \u2014 the canal beds, the flower boat, and the pier.',
     MULT_P2: 0.06,
     MULT_P3: 0.01,
@@ -66853,7 +66854,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     var pk = o.p.kind === 'ginger' ? 'gseed' : 'seed', other = pk === 'seed' ? 'gseed' : 'seed';
     if (kind === 'plant' && (typeof herbN === 'function' ? herbN(pk) : herbSeed()[pk] | 0) <= 0) {
       var hasOther = (typeof herbN === 'function' ? herbN(other) : herbSeed()[other] | 0) > 0;
-      try { if (typeof toast === 'function') toast(hasOther ? (pk === 'gseed' ? 'Ginger pots. Mugwort seed goes in the top rows.' : 'Mugwort pots. Ginger seed goes in the bottom rows.') : (pk === 'gseed' ? 'Need ginger seeds. Ono Drugstore sells them.' : 'Need mugwort seeds.')); } catch (e) {}
+      try { if (typeof toast === 'function') toast(hasOther ? (pk === 'gseed' ? 'Ginger pots. Mugwort seed goes in the top rows.' : 'Mugwort pots. Ginger seed goes in the bottom rows.') : (pk === 'gseed' ? 'Need ginger seeds. Dr. Tsukikage and Ono Drugstore sell them.' : 'Need mugwort seeds.')); } catch (e) {}
       ev('world:garden:wrongseed:' + o.p.id + ':' + (hasOther ? 1 : 0));
       return false;
     }
@@ -66965,6 +66966,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   }
 
   /* ---------- Tsukikage lines (first scene untouched) ---------- */
+  function gsLeft() { var S = cyc(), full = typeof C2_MUG !== 'undefined' ? C2_MUG : 3; return S.gsCyc === (S.cyc | 0) ? Math.max(0, S.gsLeft | 0) : full; }
   function wrapMugShop() {
     if (G.mug) return; G.mug = 1;
     if (typeof c2MugShop === 'function') {
@@ -66980,6 +66982,10 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
         ev('world:c2:mug:buy:' + n + ':' + S.mugLeft);
         setTimeout(c2MugShop, 0);
       };
+      window.c2GsBuy = function () { var S = cyc(); if (!gsLeft() || (SAVE.items | 0) < G.GS_COST) return; S.gsCyc = S.cyc | 0; S.gsLeft = gsLeft() - 1; SAVE.items -= G.GS_COST;
+        if (typeof herbAdd === 'function') herbAdd('gseed', typeof C2_HERB_PER !== 'undefined' ? C2_HERB_PER : 3); else { var h = herbSeed(); h.gseed = (h.gseed | 0) + 3; }
+        try { if (typeof hud === 'function') hud(); if (typeof bumpItems === 'function') bumpItems(); AU.play('place'); } catch (e) {}
+        ev('world:c2:gseed:buy:' + S.gsLeft); setTimeout(c2MugShop, 0); };
       c2MugShop = function () {
         maybeIntro(function () {
           var S = cyc(), m = S.mugLeft | 0, y = SAVE.items | 0, all = Math.min(m, y);
@@ -66990,8 +66996,9 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
           dialog(ptFace('tsukikage', 'Seeds', IMG.tsukikage_fig) +
             '<div class="tw"><p class="kmug">' + ic + '<span>' + line + ' · ' + per + ' seeds each. <b>' + m + '/' + (typeof C2_MUG !== 'undefined' ? C2_MUG : 3) + '</b> left until the next restock (after a finished quest or side quest).</span></p></div>',
             [['Back', function () { setTimeout(c2SumireMenu, 0); }],
-             ['Buy 1 · ¥1', function () { c2MugBuy(1); }, '', !m || y < 1],
-             ['Buy ' + (all || m) + ' · ¥' + (all || m), function () { c2MugBuy(all); }, 'hot', all < 2]]);
+             ['Mugwort seeds · ¥1', function () { c2MugBuy(1); }, '', !m || y < 1],
+             ['Mugwort ×' + (all || m) + ' · ¥' + (all || m), function () { c2MugBuy(all); }, 'hot', all < 2],
+             ['Ginger seeds · ¥' + G.GS_COST + ' (' + gsLeft() + ' left)', function () { window.c2GsBuy(); }, '', !gsLeft() || y < G.GS_COST]]); /* Erik t1858u: ginger seed sold here too */
           try { $('#wdlg').classList.add('scene'); if (typeof ptLift === 'function') ptLift(); } catch (e) {}
           ev('world:c2:mug:open:' + m);
         });
@@ -67195,7 +67202,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   function patchCopy() {
     try {
       if (typeof HERB !== 'undefined') {
-        HERB.gseed = HERB.gseed || { n: 'Ginger Seeds', d: 'Plant one per ginger pot (bottom rows) at the clinic. They sprout after the next quest.', w: 'Ono Drugstore sells them after Dr. Tsukikage teaches Kampo.' }; /* v6564-healstyle */
+        HERB.gseed = HERB.gseed || { n: 'Ginger Seeds', d: 'Plant one per ginger pot (bottom rows) at the clinic. They sprout after the next quest.', w: 'Dr. Tsukikage sells them at the clinic, and Ono Drugstore after she teaches Kampo.' }; /* v6564-healstyle */
         HERB.seed = HERB.seed || { n: 'Mugwort Seeds', d: 'Plant one seed per pot at the clinic. The doctor waters them. They bloom after the next quest.', w: 'Dr. Tsukikage sells packets of 3 for ¥1, up to 3 packets per quest cycle.' };
         if (HERB.leaf) {
           HERB.leaf.d = 'Leaf + Ginger = Kampo Potion (+35% HP). Grown in the clinic garden, or found as a first gift.';
@@ -82720,11 +82727,12 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       balanced: [['ryo', 'I get it. But nobody at school scared me, and some street crew won\u2019t either.']] }),
     [['ryo', 'Somebody here knows where he went.'], ['aoi', 'Ryo, wait\u2014'], D('A big man in a black suit holds the corner by the taxi rank, arms folded, watching the street.'),
       ['ryo', 'You. A tall guy in a gray coat came out of that station. Where\u2019d he go?'], D('The man barely looks at him. One flat hand to Ryo\u2019s chest. A lazy shove.'),
-      ['bouncer', 'Wrong street, schoolboy. Keep walking.'], D('He turns back to his post like Ryo was never there.'), D('Ryo looks down at his own hand. It is trembling.'), ['aoi', 'Ryo? What was that?']],
+      ['bouncer', 'Wrong street, schoolboy. Keep walking.'], D('He turns back to his post like Ryo was never there.'), D('Ryo\u2019s jaw sets. He wheels round, three fast steps to the shopfront wall, and drives his fist into it.'), D('Crack. The tape over his knuckles splits.'),
+      D('Ryo looks down at his own hand. It is trembling.'), ['aoi', 'Ryo! What was that?']],
     pp({ fierce: [['ryo', '{fast}Nothing. He got lucky.{/fast}'], ['aoi', 'Your hand doesn\u2019t think so.'], ['ryo', '\u2026It hit like a wall. Cold. The same dark as the school.'], ['ryo', 'Heavier. Way heavier.']],
       strategic: [['ryo', '{brisk}One shove. And my footing just went.{/brisk}'], ['ryo', 'That wasn\u2019t his weight. That was the same hum as the school.'], ['aoi', 'Only here it isn\u2019t one boy. It\u2019s on every corner.'], ['ryo', '\u2026Then I need to know who\u2019s wearing it.']],
       balanced: [['ryo', '{quiet}That was the dark. The same hum as the school.{/quiet}'], ['aoi', 'And it isn\u2019t only him. It\u2019s stamped on every corner here.'], ['ryo', '{quiet}Like the whole town is holding its breath.{/quiet}']] }),
-    [D('Ryo clenches the fist hard to stop the shaking. The tape over his knuckles splits.'), ['aoi', 'We can\u2019t do this blind.'], ['aoi', 'My family knows someone here. Genji Kurogane. A boxing gym.'], ['aoi', 'He watches this district for the Wardens.'],
+    [D('Ryo clenches the fist hard to stop the shaking. The split tape sticks to his knuckles.'), ['aoi', 'And hitting walls won\u2019t find him.'], ['aoi', 'We can\u2019t do this blind.'], ['aoi', 'My family knows someone here. Genji Kurogane. A boxing gym.'], ['aoi', 'He watches this district for the Wardens.'],
       ['ryo', '\u2026How far?'], ['aoi', 'West, down Gym Lane. Walk with me.'], ['ryo', 'Then we go. Now.']]); }
   R.arrival0 = arrival0;
   if (typeof c2Cine === 'function') { var cine0 = c2Cine; c2Cine = function () { var S = c2S();
@@ -82749,14 +82757,14 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
         ['kurogane', 'That\u2019s what I\u2019m telling you.'], ['kurogane', 'Hear me. Ban is not Gouki.'], ['kurogane', 'It\u2019s the same dark you fought at that school\u2014fresh here too, only weeks old.'], ['kurogane', 'Difference is who\u2019s wearing it. Gouki was a kid with a grudge. These are grown gangsters who\u2019ve spent their whole lives wanting the whole street.'],
         ['kurogane', 'A medallion hits as hard as the greed behind it. On men like these, it\u2019s heavy as iron.'], ['kurogane', 'And your Flame is young. It doesn\u2019t know its own weight yet.'], ['kurogane', 'Ban carries more of it than any of them. And he hits twice. Always twice.'], ['kurogane', 'Left, then the right before you reset. I taught him that.'],
         ['kurogane', 'If you want to beat him, you need training.'], ['kurogane', 'Stay. Learn. Then go.'], ['ryo', 'I beat Gouki.'], ['kurogane', 'Gouki was a kid with a toy.']],
-      pp({ fierce: [['ryo', 'No.'], ['ryo', 'I\u2019ve got the Flame. It burned the dark out of Gouki.'], ['ryo', 'They can\u2019t touch me.'], ['aoi', 'A man touched you in the plaza.'], ['ryo', '{shout}That was nothing!{/shout}', { mood: 'rage' }], ['aoi', 'Then why is your hand still shaking?'], D('Ryo\u2019s hand goes behind his back. He doesn\u2019t answer.'), ['kurogane', 'The Flame is young, kid.'], ['ryo', '{fast}Young and enough.{/fast}'], ['ryo', 'I don\u2019t need training. I need him.'], ['aoi', 'Ryo.'], ['ryo', 'I\u2019m strong as I am.']],
+      pp({ fierce: [['ryo', 'No.'], ['ryo', 'I\u2019ve got the Flame. It burned the dark out of Gouki.'], ['ryo', 'They can\u2019t touch me.'], ['aoi', 'A man touched you in the plaza.'], ['ryo', '{shout}That was nothing!{/shout}', { mood: 'rage' }], ['aoi', 'Then why did you put your fist into a wall?'], D('Ryo\u2019s split hand goes behind his back. He doesn\u2019t answer.'), ['kurogane', 'The Flame is young, kid.'], ['ryo', '{fast}Young and enough.{/fast}'], ['ryo', 'I don\u2019t need training. I need him.'], ['aoi', 'Ryo.'], ['ryo', 'I\u2019m strong as I am.']],
         strategic: [['ryo', '{brisk}No. I read the dark at school, and it broke.{/brisk}'], ['ryo', 'Same dark. I know how it moves.'], ['kurogane', 'A grown fighter\u2019s dark doesn\u2019t move the same.'], ['ryo', 'Then I read it again. I\u2019ve got the Flame.'], ['ryo', 'They can\u2019t touch me.'], ['aoi', 'You counted wrong tonight.'], ['ryo', '\u2026Once.'], ['ryo', 'I won\u2019t again.']],
         balanced: [['ryo', '{slow}I can\u2019t wait here.{/slow}'], ['ryo', 'Sota\u2019s gone, and the one who did it is walking around.'], ['kurogane', 'Training is waiting. It\u2019s not forgetting him.'], ['ryo', '{quiet}I know what you mean.{/quiet}'], ['ryo', 'But the Flame carried everyone out of that school.'], ['ryo', 'It can carry me through this. They can\u2019t touch me.'], ['aoi', 'Ryo, please.'], ['ryo', '{quiet}I\u2019m sorry, Aoi.{/quiet}']] })); }
   function genjiOut() { return cat(pp({ fierce: [D('Ryo turns and shoulders the gym door open. It slams. It is still swinging.')], strategic: [D('Ryo walks out, steady, shoulders square. He doesn\u2019t slam the door. It clicks. That\u2019s worse.')], balanced: [D('Ryo bows to Genji, a short stiff bow. Then he walks out. The door closes softly. Aoi stares at it.')] }),
-    [['aoi', 'He\u2019ll go anyway.'], ['kurogane', 'I know.'], ['kurogane', 'Take him to Tsukikage. West end of Lantern Alley. The herbal clinic.'], ['kurogane', 'That wrap on his hand is already split, and that hand is still shaking. And he hasn\u2019t slept since the train.'], ['kurogane', 'She\u2019ll put him right before he goes out there.'],
+    [['aoi', 'He\u2019ll go anyway.'], ['kurogane', 'I know.'], ['kurogane', 'Take him to Tsukikage. West end of Lantern Alley. The herbal clinic.'], ['kurogane', 'He put that fist into a wall out there. Split the wrap clean through.'], ['kurogane', 'And he hasn\u2019t slept or eaten since the train.'], ['kurogane', 'She\u2019ll put him right before he goes out there.'],
       ['aoi', 'He won\u2019t want to go.'], ['kurogane', 'Then you make him.'], ['kurogane', 'Hayase.'], ['aoi', 'Yes?'], ['kurogane', 'Don\u2019t leave him alone out there.'], ['aoi', 'I won\u2019t.']]); }
-  function laneLines() { return cat([D('Lantern Alley. Ryo is walking fast. Aoi catches up and steps in front of him.'), ['aoi', 'Stop.'], ['ryo', 'Move, Hayase.'], ['aoi', 'Look at your hand.'], D('The tape on his knuckles is split. The hand under it is still trembling.'), ['ryo', 'It\u2019s nothing.'],
-      ['aoi', 'You clenched that fist so hard you split the wrap.'], ['aoi', 'And your hand hasn\u2019t stopped shaking since the plaza.'], ['ryo', 'It\u2019s the cold.'], ['aoi', 'And you haven\u2019t slept since the chase. You haven\u2019t eaten either.'], ['ryo', 'I\u2019m fine.'],
+  function laneLines() { return cat([D('Lantern Alley. Ryo is walking fast. Aoi catches up and steps in front of him.'), ['aoi', 'Stop.'], ['ryo', 'Move, Hayase.'], ['aoi', 'Look at your hand.'], D('The tape on his knuckles is split from the wall. The hand under it is still trembling.'), ['ryo', 'It\u2019s nothing.'],
+      ['aoi', 'You punched a wall, Ryo. You split the wrap clean through.'], ['aoi', 'And that hand hasn\u2019t stopped shaking since.'], ['ryo', 'It\u2019s the cold.'], ['aoi', 'And you haven\u2019t slept since the chase. You haven\u2019t eaten either.'], ['ryo', 'I\u2019m fine.'],
       ['aoi', 'You\u2019re not walking into this city like that.'], ['aoi', 'Genji sent us to the herbalist. We go. One stop. Then you do what you want.'], ['aoi', 'I\u2019ll follow you wherever you go. But not on an empty stomach and a shaking hand.']],
     pp({ fierce: [['ryo', '{fast}One stop.{/fast}'], ['aoi', 'One.'], ['ryo', 'And then I go.'], ['aoi', 'And then I go with you.']],
       strategic: [['ryo', '{brisk}A short stop. Ten minutes.{/brisk}'], ['aoi', 'Fine.'], ['ryo', 'She might know where he sits. Herbalists hear things.'], ['aoi', 'That is not why we\u2019re going.'], ['ryo', 'It\u2019s why I\u2019m going.']],
@@ -82775,12 +82783,28 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   }
 
   /* ---------------- SCENE 3: the clinic ---------------- */
+  /* Erik t1857u/t1858u: the split wrap is from Ryo punching the plaza wall; Tsukikage has no fire spirit, so she senses nothing dark: she is a practical doctor.
+   * She teaches Kampo on the spot (her own mugwort + ginger, the hsLesson brew), then gives Ryo one of each for his own next brew,
+   * points out the clinic pots and sells both seeds. No fetch errand. */
   function clinicLines() { return [D('Dr. Tsukikage\u2019s clinic. Lantern light. Herbs. A kettle that never stops.'), ['tsukikage', 'Genji sent you? He sends me everyone he can\u2019t fix.'], ['tsukikage', 'Sit. Drink. Heal.'], ['aoi', 'We\u2019ll be back often, Doctor.'], ['tsukikage', 'I know. Your kind always is.'],
-    D('She looks at Ryo. His fist is closed on his knee. He looks like he hasn\u2019t slept.'), ['tsukikage', 'Open that hand.'], ['ryo', 'It\u2019s fine.'], ['tsukikage', 'Open it.'], D('Ryo opens it. The tape over the knuckles has split. She starts to rewrap it.'),
-    ['tsukikage', 'I can teach you the bitter one. Kampo.'], ['tsukikage', 'Mugwort leaf and ginger. Brew it in the big bowl.'], ['tsukikage', 'Thirty-five percent of your strength back in one cup.'], D('She presses a sprig of mugwort into Ryo\u2019s palm.'),
-    ['tsukikage', 'The first leaf is yours. After this, a yen a bundle.'], ['tsukikage', 'The ginger grows wild at the water\u2019s edge. Bring me one root.'], ['aoi', 'We will.'],
-    D('She pours a cup. Ryo drinks. His face goes flat.'), ['ryo', '\u2026It tastes like a swamp boiled a boot.'], ['tsukikage', 'Bitter means it\u2019s working. Next.'], D('Aoi holds back a smile. Ryo doesn\u2019t. The moment ends.'),
+    D('She looks at Ryo. His fist is closed on his knee. He looks like he hasn\u2019t slept.'), ['tsukikage', 'Open that hand.'], ['ryo', 'It\u2019s fine.'], ['tsukikage', 'Open it.'], D('Ryo opens it. The tape over the knuckles is split through. The skin under it is scraped raw.'),
+    ['tsukikage', 'You hit a wall.'], ['ryo', '\u2026It was in the way.'], ['tsukikage', 'Walls win. Every time.'], D('She cleans the knuckles, rewraps them tight and neat, and ties it off with one hard tug. Ryo winces.'),
+    ['aoi', 'He hasn\u2019t slept since the chase. He hasn\u2019t eaten either.'], ['tsukikage', 'Then that\u2019s your shaking. No sleep, no food, and a fist into brick.'],
+    D('She pours a cup. Ryo drinks. His face goes flat.'), ['ryo', '\u2026It tastes like a swamp boiled a boot.'], ['tsukikage', 'Bitter means it\u2019s working.'], D('Aoi holds back a smile. Ryo doesn\u2019t.'),
+    ['tsukikage', 'You\u2019ll get hurt again. So I\u2019ll teach you the bitter one now, while you\u2019re sitting still. Kampo.'], ['tsukikage', 'Mugwort leaf and ginger root. One of each, in the big bowl.'], ['tsukikage', 'Thirty-five percent of your strength back in one bottle.'],
+    D('She takes a sprig of mugwort and a ginger root from her own shelf.')]; }
+  function clinicAfter() { return [D('She presses a sprig of mugwort and a ginger root into Ryo\u2019s good hand.'), ['tsukikage', 'One mugwort, one ginger. The next one, you brew yourself at that bowl.'],
+    ['tsukikage', 'See the pots in the corner? Top rows are mugwort. Bottom rows are ginger. Don\u2019t mix them.'], ['tsukikage', 'I sell both seeds right here. Plant them, and I\u2019ll water them while you\u2019re out on jobs. Come back and pick.'],
+    ['tsukikage', 'Ginger still grows wild down at the waterfront, if you\u2019re passing. Free for the picking.'], ['aoi', 'We\u2019ll keep the pots full.'],
     ['tsukikage', 'You\u2019re going after someone. I can see it on you.'], ['ryo', 'Yes.'], ['tsukikage', 'Come back to me in one piece or don\u2019t come back.'], ['ryo', 'I\u2019ll be back.']]; }
+  R.clinicAfter = clinicAfter;
+  /* the immediate lesson: the existing Kampo grant (hsLesson: recipe flag, first potion, vendors, remedy swap); fallback = v630PotCine */
+  function clinicTeach(done) { SAVE.sc = SAVE.sc || {}; SAVE.sc.pot = 'ready'; SAVE.sc.potHand = 1; SAVE.sc.potGift = 1; SAVE.sc.potLeaf = 1; SAVE.sc.potGinger = 1; save(); evx('clinic:teach');
+    var fin = function () { SAVE.craft = SAVE.craft || {}; SAVE.craft.potion = 1; SAVE.sc.pot = 'learned'; try { if (typeof herbAdd === 'function') { herbAdd('leaf', 1); herbAdd('ginger', 1); } } catch (eH) {}
+      var S = c2S(); S.e.gardenIntro = 1; S.e.gingerIntro = 1; save(); try { hud(); } catch (eU) {} ev('world:pot:clinic:taught'); if (done) done(); };
+    if (typeof hsLesson === 'function') return hsLesson(fin);
+    if (typeof v630PotCine === 'function') { v630PotCine(); var t = setInterval(function () { if (SAVE.craft && SAVE.craft.potion && !W.dlg) { clearInterval(t); fin(); } }, 300); return; }
+    fin(); }
   R.clinicLines = clinicLines;
   C2Q[HQ] = { n: 'Hunting Ban', steps: ['Word on the Lane: ask the street vendor and the lookout about Ban', 'Find the man on the Lucky 7 corner', 'Clear the Block: get through the men outside the lane', 'Find Ban in the lane past Lucky 7', 'Get up'] };
   function huntStart() { var e = E(); if (e.huntOn) return; e.huntOn = 1; e.lossArc = 1; e.c2loss = Math.max(3, e.c2loss | 0); e.hbLoss = 0; save(); c2QStart(HQ); retag(); evx('hunt:start'); }
@@ -82788,7 +82812,8 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   if (typeof c2SumireD === 'function') { var sum0 = c2SumireD;
     c2SumireD = function (wake) { if (!on() || c2Room() !== 'clinic') return sum0.apply(this, arguments); var S = c2S(), e = S.e;
       if (!e.sumire && (S.qa === OQ || e.chbGenji)) { evx('clinic:first'); scene(null, clinicLines(), function () { e.sumire = 1; SAVE.craft = SAVE.craft || {}; save(); ev('world:craft:potion:pending');
-          if (S.qa === OQ) c2QDone(OQ); W.dlg = false; setTimeout(function () { huntStart(); setTimeout(function () { if (typeof v630PotOffer === 'function') c2Now(function () { v630PotOffer(); }); }, 1800); }, 1400); }); return; }
+          W.dlg = true; clinicTeach(function () { W.dlg = true; scene(null, clinicAfter(), function () { /* Erik t1858u: taught on the spot, no 'You fetch, I brew' gate after */
+            if (S.qa === OQ) c2QDone(OQ); W.dlg = false; setTimeout(function () { huntStart(); }, 1400); }); }); }); return; }
       if (e.huntOn && !e.hbDone) { if (typeof c2SumireMenu === 'function') return c2SumireMenu(); return; }
       return sum0.apply(this, arguments); };
   }
@@ -83347,14 +83372,22 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
         hitReact(r, bo, function () { sev('arv:clench'); var e = hold(r, 'ryo_clench', 0, r.dir | 0); shot([r, bo, a], 1.6, 600, 0.5); /* both of them (and Aoi) stay in frame */
           if (e) framesR(e, r.dir | 0, [0, 1, 2, 3, 2, 3], 300, go); else go(); }); }); }
     function backToPost(go) { sev('arv:post'); free(r); if (bo) c2Face(bo, bo.x + 100, bo.y); later(400, go); }
-    function hand(go) { sev('arv:hand'); free(r); var n = both(a ? 2 : 1, function () { c2Face(r, r.x, r.y + 100); if (a) c2Face(a, r.x, r.y); var e = hold(r, 'ryo_clench', 1, r.dir | 0); shot([r, a].filter(Boolean), 2.0, 800, 0.45); /* a few steps off the corner: just the two of them */
+    /* Erik t1857u: after the brush-off Ryo punches the shopfront wall north of the corner (walkable to ~248 px up); that is what splits the wrap */
+    function wallPunch(go) { sev('arv:wall'); free(r); var tx = r.x + 100, wy = r.y; /* east of the plaza tree, so the canopy never hides him */ for (var d = 8; d < 300; d += 4) { if (typeof walkableAt === 'function' && !walkableAt(tx, r.y - d)) { wy = r.y - d + 22; break; } }
+      if (wy === r.y) wy = r.y - 200; var n = both(a ? 2 : 1, function () { c2Face(r, r.x, r.y - 100); place(r, 0); if (a) c2Face(a, r.x, r.y); shot([r, a].filter(Boolean), 1.7, 600, 0.55);
+        later(260, function () { var y0 = r.y; r.y -= 12; place(r, 0); sfx('fist', 0.8); sfx('hit', 1); fx('ch2sHit', r.x, r.y - SPH * 0.72, 320); try { wShake(); } catch (eS) {} W.arvWall = 1;
+          later(140, function () { r.y = y0; place(r, 0); var e = hold(r, 'ryo_clench', 0, r.dir | 0); if (e) framesR(e, r.dir | 0, [0, 1, 2, 3], 200, go); else later(500, go); }); }); });
+      walk(r, tx, wy, 210, n); if (a) walk(a, tx - 64, wy + 58, 170, n); }
+    function hand(go) { sev('arv:hand'); if (W.arvWall) { c2Face(r, r.x, r.y + 100); if (a) c2Face(a, r.x, r.y); var e0 = r._stg || hold(r, 'ryo_clench', 1, r.dir | 0); shot([r, a].filter(Boolean), 2.0, 800, 0.45); /* at the wall: just the two of them */
+        if (e0) framesR(e0, r.dir | 0, [1, 0, 1, 0, 1], 160, go); else go(); return; }
+      free(r); var n = both(a ? 2 : 1, function () { c2Face(r, r.x, r.y + 100); if (a) c2Face(a, r.x, r.y); var e = hold(r, 'ryo_clench', 1, r.dir | 0); shot([r, a].filter(Boolean), 2.0, 800, 0.45); /* a few steps off the corner: just the two of them */
         if (e) framesR(e, r.dir | 0, [1, 0, 1, 0, 1], 160, go); else go(); });
       walk(r, r.x - 130, r.y + 40, 110, n); if (a) walk(a, r.x - 186, r.y + 48, 110, n); }
     function fist(go) { var e = r._stg || hold(r, 'ryo_clench', 1, r.dir | 0); if (!e) { go(); return; } framesR(e, r.dir | 0, [1, 2, 3], 220, go); }
-    function fin() { sev('arv:end'); stgClear(); W.arv = null; if (a && a.el) a.el.style.visibility = aVis; W.cut = false; sLock(0, 'c2cine'); try { rdyOff(W.ryo); } catch (e) {} ev('world:c2:cine:end'); c2QStart(CQ.arrive);
+    function fin() { sev('arv:end'); stgClear(); W.arv = null; W.arvWall = 0; if (a && a.el) a.el.style.visibility = aVis; W.cut = false; sLock(0, 'c2cine'); try { rdyOff(W.ryo); } catch (e) {} ev('world:c2:cine:end'); c2QStart(CQ.arrive);
       setTimeout(function () { helpTip('c2map', { t: 'Kitsune-Ch\u016b\u014d', h: '<p><b>Chapter Two.</b> Gold ping = Main quest, cyan = Side. Check <b>Menu \u203a Map</b>.</p><p>Genji\u2019s gym is <b>west</b> on Gym Lane. The apothecary is <b>east</b> in Lantern Alley.</p>' }); }, 1700); }
     var rules = [[/Gray coat\. Tall\. He came|Gates, underpass|He was on that train/, walkOut], [/turns a full circle|eyes go gate|searches the faces/, scan], [/A woman stands outside the hotel shopfront/, toCit], [/Her eyes flick to the glowing post/, glance],
-      [/She turns her back on them/, turnAway], [/A big man in a black suit holds the corner/, seeBo], [/A tall guy in a gray coat came out of that station/, stride], [/One flat hand to Ryo/, shove, 1], [/He turns back to his post/, backToPost],
+      [/She turns her back on them/, turnAway], [/A big man in a black suit holds the corner/, seeBo], [/A tall guy in a gray coat came out of that station/, stride], [/One flat hand to Ryo/, shove, 1], [/He turns back to his post/, backToPost], [/drives his fist into it/, wallPunch],
       [/Ryo looks down at his own hand/, hand], [/clenches the fist hard/, fist]];
     var out = ins(L, rules); scene(null, out, fin); return true; };
 
@@ -87800,7 +87833,7 @@ function hsCxArt(k) {
   var ring = pot ? 'bottle' : 'wrap', verb = S.verb, sta = pot ? 'the big bowl in Dr. Tsukikage\u2019s clinic' : 'the cart in the nurse\u2019s office';
   var recipe = pot ? '1 Mugwort Leaf + 1 Ginger Root' : '1 Clean Gauze + 1 Medical Tape';
   var ing = pot
-    ? '<p><b>Mugwort.</b> The clinic\u2019s top-row pots. Dr. Tsukikage sells the seed after the lesson.</p><p><b>Ginger.</b> The clinic\u2019s bottom-row pots, grown from ginger seed at Ono Drugstore. It also grows wild at the docks, and after the lesson it comes back when you take a turf. Street drops and quests pay herbs after the lesson.</p>'
+    ? '<p><b>Mugwort.</b> The clinic\u2019s top-row pots. Dr. Tsukikage sells the seed after the lesson.</p><p><b>Ginger.</b> The clinic\u2019s bottom-row pots, grown from ginger seed (Dr. Tsukikage\u2019s shop or Ono Drugstore). It also grows wild at the docks, and after the lesson it comes back when you take a turf. Street drops and quests pay herbs after the lesson.</p>'
     : '<p><b>Gauze and tape.</b> Chapter One only: street drops, kits around the school, and the nurse\u2019s first lesson. Chapter Two has none.</p>';
   return '<div class="cxart hscx">' + hsSvg(k, 'hsbig') + '<b class="nm">' + R.n + '</b><p class="lead dim">' + R.who + ' taught this.</p>'
     + '<h4>HEALS</h4><div class="cxbox"><p>A regular one restores <b>' + n + '% max HP</b> (+' + nh + '). A Fine one restores <b>' + f + '%</b> (+' + fh + ').</p></div>'
