@@ -41612,7 +41612,7 @@ var G38_READY_LINE = [['aoi', 'Genji will want to hear about this. He said he ha
 /* ---------- ring: walk to the east ropes, fade in, Genji ringside as referee; and back out the same way ---------- */
 function g38IntoRing(done) { var r = W.ryo, a = W.aoi, g = g38G(), n = 2; W.cut = true; W.path = []; W.g38Ring = 1; ev('world:g38:ring:walk');
   function both() { if (--n) return; fadeBlack(function () {
-      g38Put(r, G38.RING.r[0], G38.RING.r[1], 2); g38Put(a, G38.RING.a[0], G38.RING.a[1], 1); if (typeof resetTrail === 'function') resetTrail(r.x, r.y, 2);
+      g38Put(r, G38.RING.r[0], G38.RING.r[1], 2); g38Put(a, G38.RING.a[0], G38.RING.a[1], 1); if (typeof resetTrail === 'function') resetTrail(r.x, r.y, 2); try { g38MatClamp(); } catch (eM) {}
       if (g) { g.actMove = 0; g.x = G38.REF[0]; g.y = G38.REF[1]; g.fa = Math.PI; waddle(g, 0, g.fa); place(g, 0); }
       rdyOn(r, 2); rdyOn(a, 1); W.camFocus = [r, a, g].filter(Boolean); camera(true); ev('world:g38:ring:in'); } /* the referee stays in frame */, function () { if (done) done(); }); }
   g38WalkTo(r, G38.ROPES.r[0], G38.ROPES.r[1], G38.WSP, function () { c2Face(r, G38.ROPES.r[0] - 50, G38.ROPES.r[1]); both(); }, g);
@@ -41622,6 +41622,11 @@ function g38OutOfRing(done) { var r = W.ryo, a = W.aoi, g = g38G(); W.cut = true
     g38Put(r, G38.OUT.r[0], G38.OUT.r[1], G38.OUT.r[2]); if (a) g38Put(a, G38.OUT.a[0], G38.OUT.a[1], G38.OUT.a[2]); g38Trail();
     if (g) { if (!g38Near(g, G38.REF, 30)) { g.x = G38.REF[0]; g.y = G38.REF[1]; } g38FaceNpc(g, r.x, r.y + 40); }
     W.camFocus = [r, a, g].filter(Boolean); camera(true); W.g38Ring = 0; ev('world:g38:ring:out'); }, function () { if (done) done(); }); }
+/* HBX: the ring mat inside the ropes (world px; posts ~345-794 x 281-578). While Ryo is in the ring, partner-follow can never pull Aoi through or over the ropes */
+var G38MAT = [384, 330, 760, 552];
+function g38MatClamp() { var a = W.aoi, r = W.ryo, M = G38MAT; if (!a || !r || !a.el || !g38Gym() || !(W.g38Ring || g38InRing(r))) return false; if (r.x < M[0] || r.x > M[2] || r.y < M[1] || r.y > M[3]) return false;
+  var nx = Math.max(M[0], Math.min(M[2], a.x)), ny = Math.max(M[1], Math.min(M[3], a.y)); if (nx === a.x && ny === a.y) return false; a.x = nx; a.y = ny; place(a, 0); return true; }
+(function () { if (typeof follow !== 'function' || follow.g38m) return; var f0 = follow; follow = function (dt) { f0.apply(this, arguments); try { g38MatClamp(); } catch (e) {} }; follow.g38m = 1; })();
 /* Back from the free ring menu: out the same way */
 function g38RingBack() { if (!g38Gym() || !g38InRing()) return false; W.g5busy = 1; g38OutOfRing(function () { W.g5busy = 0; g38Release(true); }); return true; }
 
@@ -50362,7 +50367,7 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
       : p === 'strategic' ? [['aoi', 'We picked a side. Yours.'], ['ryo', 'We can do a job.']]
       : [['aoi', 'We were there. We backed your crew.']];
     return [['mb2_arcade', 'Who\u2019s this?'], ['n13flip', vouch]].concat(us).concat([
-      ['mb2_arcade', 'If you\u2019re with us, prove it. Gekko owes me a tin. Collect it.'],
+      ['mb2_arcade', 'If you\u2019re with us, prove it. Gekko owes me the cash envelope. Collect it.'],
       ['aoi', 'And after one job?'],
       ['mb2_arcade', '{slow}Then I decide what you are.{/slow}'],
       ['n13flip', 'Kissa Gekko. Don\u2019t count it.']
@@ -50518,7 +50523,7 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
   var PANG = {
     balanced: [['ryo', '{slow}His whole morning crowd walked out.{/slow}'], ['aoi', 'We\u2019re not here for Nails. Remember that.']],
     fierce: [['ryo', 'Felt like the wrong side of the counter.'], ['aoi', 'Keep walking. We know why we\u2019re here.']],
-    strategic: [['aoi', 'We collect for him. We don\u2019t work for him.'], ['ryo', 'Same tin. Different reason.']]
+    strategic: [['aoi', 'We collect for him. We don\u2019t work for him.'], ['ryo', 'Same cash. Different reason.']]
   };
   function cafeBack(win) {
     W.dgFight = null; cam(null);
@@ -51211,7 +51216,7 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
 
 /* ===== v6560-ginko (t89u + scope note): Nails' Ginko Shotengai rebuilt as a big covered shopping street.
  * Room grows from 1280x960 to 3600x960: the old room is now the front entrance hall (every Nails story coordinate is unchanged:
- * the meet, the tin turn-in, Sabu), then a long walk east past 24 shuttered stalls to the toll booth, the medallion and the boss spot.
+ * the meet, the cash envelope turn-in, Sabu), then a long walk east past 24 shuttered stalls to the toll booth, the medallion and the boss spot.
  * The picture is drawn in-engine (GINKO.paint) once on entry into one offscreen-sized canvas, no per-frame cost, freed on exit.
  * Stall hook: FFF_GINKO.stalls (id/row/kind/label/x/w), FFF_GINKO.isOpen(id), FFF_GINKO.setOpen(id, on), FFF_GINKO.slot("Q2"/"Q3"/"Q4"/"Q6") = the reserved dagashi / drugstore / used books / gacha stalls (n1-n4); saved in c2S().ginko,
  * the art repaints with that shutter rolled up. No shops yet. */
@@ -82848,10 +82853,10 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function enfScene() { var s = spr('hbEnf'), r = W.ryo, a = aoiShow(); if (!s) return; lock(1); W.chbKeepEnf = 1; evx('enf:meet');
     /* HBX: a cold standoff, no shove: they stop square in front of him, both in idle stances, and it goes straight to the fight */
     /* the standoff is framed on the open pavement south of the lantern string (nothing hangs in front of them): he steps off the shutter, they stop square in front of him */
-    var ex = AT.enf[0] + 8, ey = AT.enf[1] + 32, spots = [[r, ex - 92, ey + 36], [a, ex - 150, ey + 50]];
+    var ex = AT.enf[0] + 8, ey = AT.enf[1] + 14, spots = [[r, ex - 96, ey + 18], [a, ex - 156, ey + 32]]; /* HBX t1878u: all on the walkable pavement (y 2610-2750), never the roof below */
     function idle(x) { if (!x) return; try { x.v = 0; x.run = 0; x.actMove = 0; x.ph = 0; if (typeof v640MapStand === 'function') v640MapStand(x, x.dir); c2Face(x, s.x, s.y); x.ph = 0; animWalk(x, 0); place(x, 0); } catch (eS) {} }
     W.path = []; spots.forEach(function (q) { var x = q[0]; if (!x) return; x.x = q[1]; x.y = q[2]; place(x, 0); }); try { resetTrail(r.x, r.y, 0); } catch (eT) {}
-    s.x = ex; s.y = ey; place(s, 0); idle(r); idle(a); try { aoiPose(0); } catch (eA) {} c2Face(s, r.x, r.y); try { s.ph = 0; animWalk(s, 0); place(s, 0); } catch (eE) {} W.camFocus = [r, a, s].filter(Boolean);
+    s.x = ex; s.y = ey; place(s, 0); idle(r); idle(a); try { aoiPose(0); } catch (eA) {} c2Face(s, r.x, r.y); try { s.ph = 0; animWalk(s, 0); place(s, 0); } catch (eE) {} try { s.fa = Math.PI; s.bwd = null; waddle(s, 0, Math.PI); place(s, 0); } catch (eW) {} W.camFocus = [r, a, s].filter(Boolean);
     scene(null, cat([D('A big man leans on the shutter at the Lucky 7 corner, arms folded. He watches them the whole way in.'), ['hb_enf', 'You\u2019re the kid asking after Ban.'], ['hb_enf', 'He told me to keep strays off this lane.'], ['ryo', 'Where is he?'], ['hb_enf', 'Past me. That\u2019s as close as you get.'],
       D('Aoi goes very still. The air around the man sits heavy, like wet wool.'), ['aoi', 'Ryo. The dark on him is far thicker than the plaza.'], ['ryo', 'I see it.']],
       pp({ fierce: [['ryo', '{fast}Move.{/fast}'], ['hb_enf', 'Make me.']], strategic: [['ryo', '{brisk}Step aside. Last time I ask.{/brisk}'], ['hb_enf', 'No.']], balanced: [['ryo', '{quiet}We\u2019re not here for you.{/quiet}'], ['hb_enf', 'Then you picked the wrong lane.']] })), function () {
@@ -82983,7 +82988,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function reFloor(m) { return Math.max(1, Math.min(m.hp | 0, Math.ceil((m.max || m.hp || 2) * 0.5))); }
   /* ch2-ban v6.5.77: Q2 ends with Aoi down, whether or not Ryo won his side */
   function aoiDown(won) { return won ? [D('The last guard on Ryo\u2019s side drops. Not a mark on him.'), ['ryo', '{shout}Is that it?!{/shout}'], D('Behind him, a sound. Aoi is down on one knee, holding her ribs. Three of them got to her while he was busy winning.'), ['aoi', '{quiet}Ryo\u2026{/quiet}'], D('He was always ten steps away. The rest of them scatter. Ryo gets her arm over his shoulder.')]
-      : [D('Ryo lunges at the nearest one. The two in front give ground, drawing him east. The other two cut in behind him and peel Aoi off to the west.'), D('A fist to the ribs. Another to the jaw. A hard hit. Ryo hits the ground.'), ['aoi', '{shout}Ryo!{/shout}'], D('Then they turn on her. All of them, together.'), ['hb_guard', 'Nowhere to run, girl.'], D('The street goes black.')]; }
+      : [D('Ryo lunges at the nearest one. The two in front give ground, drawing him east. The other two cut in behind him and peel Aoi off to the west.'), D('A fist to the ribs. Another to the jaw. A hard hit. Ryo hits the ground.'), ['aoi', '{shout}Ryo!{/shout}'], D('Then they turn on her. All of them, together.'), ['hb_guard', 'Nowhere to run, girl.'], D('Aoi gets her sword up, one knee on the wet stone. All four close in.'), D('Footsteps at the end of the lane. A big man steps into the lantern light.'), ['hb_guard', 'Kurogane\u2019s here. Leave \u2019em.'], D('They back off down the lane and are gone. Genji doesn\u2019t chase them. He looks at Aoi.'), ['kurogane', 'Can you walk?'], ['aoi', '{quiet}\u2026Yes.{/quiet}'], D('Between them, Genji and Aoi haul Ryo up off the stone. He doesn\u2019t wake.'), D('The street goes black.')]; }
   R.aoiDown = aoiDown;
   R.after = function (k, win) { var e = E(); W.chbKeepEnf = W.chbKeepBlk = W.chbKeepBan = 1;
     if (k === 'enf') { win = false; e.hbE = win ? 1 : 2; if (!win) noteLoss(); save(); c2QStep(HQ, 2); evx('enf:' + (win ? 'win' : 'lose'));
@@ -82998,8 +83003,9 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     if (k === 'blk1' || k === 'blk2') { var bWon = win; win = false; e.hbB = 2; if (!bWon) noteLoss(); save(); c2QStep(HQ, 3); evx('blk:' + (win ? 'win' : 'lose'));
       if (win) { lock(1); sc([D('The last guard drops. Ryo stands in the middle of the street, breathing hard. Aoi walks up, sword hand loose.'), ['aoi', 'That\u2019s all of them.'], ['ryo', 'Then the lane is open.'], ['aoi', 'Ryo, look at me.'], ['ryo', 'What?'], ['aoi', 'You did most of that alone. I was ten steps away.'], ['ryo', 'I know.'], ['aoi', 'I\u2019d rather be five.']], function () { W.chbKeepBlk = 0; drop('hbG1'); drop('hbG2'); release(); }); return; }
       lock(1); /* CH2STG v1 */ sc(R.STG.blockLoss(bWon, aoiDown(bWon)), function () { stgClear(); W.chbKeepBlk = 0; drop('hbG1'); drop('hbG2'); kneel(0);
-        gymWake(R.STG.wakeBlk(cat([D('Canvas and liniment. Genji\u2019s gym. You are on the mat.'), D('Genji is at the ropes. He looks at Aoi, who is wrapping her own hand. Ryo sits up.'), ['kurogane', 'Easy.'], ['kurogane', 'Your partner hauled you in.'], D('Ryo looks at Aoi. She doesn\u2019t look up.'),
-          ['aoi', 'You took the bait and left me behind.'], ['aoi', 'Every time you go ahead alone, I\u2019m too far to help.'], ['aoi', 'And every time you fall, I\u2019m the one who carries you back.']], bWon ? [['ryo', 'I won. I didn\u2019t get hit once.'], ['aoi', 'I did.'], D('Ryo looks at her hand. Then away.')] : [], [['kurogane', 'Hayase. Enough for now.'], ['kurogane', 'Eat. Rest. Both of you.']],
+        gymWake(R.STG.wakeBlk(cat(bWon ? [D('Canvas and liniment. Genji\u2019s gym. You are on the mat.'), D('Genji is at the ropes. He looks at Aoi, who is wrapping her own hand. Ryo sits up.'), ['kurogane', 'Easy.'], ['kurogane', 'Your partner hauled you in.'], D('Ryo looks at Aoi. She doesn\u2019t look up.'),
+          ['aoi', 'You took the bait and left me behind.']] : [D('Canvas and liniment. Genji\u2019s gym.'), D('Ryo is out cold on the cot. Aoi sits in the chair beside him, bruised, wrapping her own hand. Genji is at the ropes.'), D('A long while later, Ryo\u2019s eyes open. He sits up.'),
+          ['kurogane', 'Easy.'], ['kurogane', 'Hayase carried half of you back here.'], D('Ryo looks at Aoi. She doesn\u2019t look up.'), ['aoi', 'You took the bait and left me behind.'], ['aoi', 'If Genji hadn\u2019t walked around that corner\u2026'], ['aoi', '{quiet}They were four. I was one.{/quiet}']], bWon ? [['ryo', 'I won. I didn\u2019t get hit once.'], ['aoi', 'I did.'], D('Ryo looks at her hand. Then away.')] : [], [['kurogane', 'Hayase. Enough for now.'], ['kurogane', 'Eat. Rest. Both of you.']],
           pp({ fierce: [['ryo', '{quiet}\u2026She\u2019s right.{/quiet}'], ['ryo', '{fast}But I\u2019m not stopping.{/fast}'], ['aoi', 'I didn\u2019t ask you to stop.'], ['aoi', 'I asked you to look back.']], strategic: [['ryo', '{brisk}I split us. I made the first move and left her the rest.{/brisk}'], ['aoi', 'Yes.'], ['ryo', 'I\u2019ll fix it.'], ['aoi', 'Then fix it.']],
             balanced: [['ryo', '{slow}I know. I\u2019m sorry.{/slow}'], ['ryo', '{quiet}I keep thinking he\u2019s getting away.{/quiet}'], ['aoi', 'He will if you hurt yourself first.']] }),
           [D('Genji picks up the tape. Puts it down again.'), ['kurogane', '\u2026The door is open. When you want it.'], ['ryo', '{quiet}It\u2019s Sota. Every time I close my eyes. I keep thinking if I\u2019m fast enough\u2026{/quiet}'], ['aoi', 'And now it\u2019s hurting me too.'], D('Ryo has nothing to say to that. He looks at her wrapped hand for a long time.'),
@@ -83012,8 +83018,8 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
 
   /* SCENE 5 end + SCENES 6-8: the Lucky 7 loss, three days, Sync Break, the sendoff */
   function lucky(win) { var e = E(); lock(1);
-    function lossBeat(eg) { var b = spr('hbBan'); kneel(0); lie(1); try { wShake(); } catch (e0) {} aoiSet(W.ryo); /* CH2ARR v1 */
-    if (b && W.ryo) { b.x = W.ryo.x + 96; b.y = W.ryo.y - 4; place(b, 0); c2Face(b, W.ryo.x, W.ryo.y); W.camFocus = [W.ryo, W.aoi, b].filter(Boolean); try { camera(true); } catch (eC) {} } /* HBX: Ban, Ryo and Aoi framed together in the lane */
+    function lossBeat(eg) { var b = spr('hbBan'); kneel(0); var r0 = W.ryo; if (r0 && r0.y < 2765) { r0.y = 2775; place(r0, 0); try { resetTrail(r0.x, r0.y, 0); } catch (eT) {} } /* HBX: down on the open street below the lantern string, not hidden under it */ lie(1); try { wShake(); } catch (e0) {} aoiSet(W.ryo); /* CH2ARR v1 */
+    if (b && W.ryo) { b.x = W.ryo.x + 96; b.y = W.ryo.y - 4; place(b, 0); c2Face(b, W.ryo.x, W.ryo.y); W.camFocus = [W.ryo, W.aoi, b].filter(Boolean); try { camera(true); } catch (eC) {} try { if (R.STG && R.STG.shot) R.STG.shot([W.ryo, W.aoi, b], 1.45, 700); } catch (eS) {} } /* HBX: Ban, Ryo and Aoi framed together in the lane (a held push in, so the two of them read on the ground) */
       var L = eg ? [D('Ban stands over him. He isn\u2019t breathing hard.'), ['enforcer', 'That\u2019s the first.', { cam: 'bars+push', z: 1.5, ms: 2400 }], ['enforcer', 'Count it, Kazan.']]
         : [D('Ban\u2019s double. Left, then the right before Ryo resets. Ryo\u2019s knee goes. He falls on his back. Rain. The lamp.'), D('Aoi runs in. Ban turns his shoulder into her without looking. She goes down hard on the wet asphalt beside Ryo.'), ['enforcer', 'Stay.'], D('Ban stands over the two of them. Looks down.'),
           ['enforcer', 'That\u2019s the first.', { cam: 'bars+push', z: 1.5, ms: 2400 }], ['enforcer', 'Count it, Kazan.'], ['enforcer', 'You swing like I did at fifteen.'], ['enforcer', 'I stopped.'], ['enforcer', 'Not yet.']];
@@ -83025,12 +83031,12 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     if (win) egg(1, function () { lossBeat(true); }); else lossBeat(false); }
   function threeDays() {
     fadeBlack(function () { stageGym(false); /* CH2STG: the staged cot scene is posed here, under the black (no lying-on-the-floor / standing frame before the cot) */ var s3 = R.STG && R.STG.wake3Pre && R.STG.wake3Pre(); if (!s3) setTimeout(function () { lie(1); try { var ra = W.ryo, aa = W.aoi; if (aa && aa.el && ra) { aa.x = ra.x - 34; aa.y = ra.y + 4; aa.dir = 2; place(aa, 0); aoiPose(1); } } catch (eA) {} /* CH2ARR v1: Aoi sits beside him (was: standing stiffly) */ }, 60); SAVE.hp = MAXHP; save(); }, function () {
-      var L = cat([D('Black. The gym radio. A heavy bag being hit, slow and steady. Genji working alone.'), D('Canvas and liniment. Genji\u2019s gym. You are on the mat.'), D('Ryo lies on the cot, face to the wall. A bowl of rice beside him, untouched. Aoi sits beside him, her sword across her knees.'),
-        ['aoi', 'Ryo.'], D('No answer.'), ['aoi', 'It\u2019s the second morning.'], ['aoi', 'Genji says you can stay as long as you want.'],
-        D('Night. Ryo is at the gym door with his shoes on. His hand is on the handle. It doesn\u2019t turn.'), D('Aoi finds him there.'),
-        ['ryo', '{quiet}Sota had a rematch. Tomorrow.{/quiet}'], ['ryo', '{quiet}He was gonna make me buy the soda.{/quiet}'], ['ryo', '{quiet}\u2026And I can\u2019t even open a door.{/quiet}'],
-        ['aoi', 'You opened it. You just didn\u2019t go.'], D('She walks him back to the cot.'),
-        D('A day passes. The light changes. The bowl is still full. The sound of the bag.'), D('{slow}Three days.{/slow}'), D('Ryo hasn\u2019t moved. His hand is closed. It opens.')],
+      var L = cat([D('Black. The gym radio. A heavy bag being hit, slow and steady. Genji working alone.'), D('Canvas and liniment. Genji\u2019s gym. You are on the mat.'), D('Ryo lies on the cot, face to the wall. Aoi sits beside him, her sword across her knees.'),
+        D('{slow}Night One.{/slow}'), D('Genji switches off the ring lights. He walks out the gym door without a word.'),
+        ['aoi', 'Ryo.'], D('No answer.'), ['ryo', '{quiet}Sota had a rematch. Tomorrow.{/quiet}'], ['ryo', '{quiet}He was gonna make me buy the soda.{/quiet}'], ['aoi', 'Genji says you can stay as long as you want.'],
+        D('{slow}Day Two.{/slow}'), D('Morning light through the high windows. A tray beside the cot: rice and tea, untouched. Sota\u2019s Kitsune Boy sits next to it, cracked.'), D('Genji is back at the heavy bag. Slow and steady.'),
+        ['aoi', 'It\u2019s the second morning.'], ['ryo', '{quiet}\u2026I can\u2019t even get up.{/quiet}'], ['aoi', 'Then don\u2019t. Not yet. I\u2019m here.'],
+        D('{slow}Day Three.{/slow}'), D('Dusk. The light through the windows goes amber. Ryo pushes himself up and sits on the edge of the cot.'), D('His hand is closed. It opens.')],
         pp({ fierce: [['ryo', '{quiet}Three times.{/quiet}'], ['ryo', 'I went at him three times in my head.'], ['ryo', 'I never got past the first punch.'], ['ryo', 'It was on him like a wall. I couldn\u2019t push through.'], ['ryo', '{fast}I\u2019m strong. I\u2019m STRONG.{/fast}'], ['ryo', 'Then why am I on a cot?'], D('Aoi puts a hand on the blanket. Not on him. Near.')],
           strategic: [['ryo', '{brisk}I read him.{/brisk}'], ['ryo', 'I read every move. I knew where each hit was going.'], ['ryo', '{slow}The dark was heavier than I counted. I still couldn\u2019t stop one.{/slow}'], ['ryo', 'Reading isn\u2019t enough.'], ['aoi', 'No.'], ['ryo', 'Genji said that.'], ['aoi', 'He did.']],
           balanced: [['ryo', '{slow}He stopped you with one hand.{/slow}'], ['ryo', 'I couldn\u2019t even reach him.'], ['ryo', '{quiet}I couldn\u2019t protect Sota.{/quiet}'], ['ryo', '{quiet}I couldn\u2019t protect you.{/quiet}'], ['ryo', 'I couldn\u2019t stop him. Not once.'], ['aoi', 'I\u2019m here.'], ['ryo', 'I know. I\u2019m sorry.']] }),
@@ -83039,13 +83045,13 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
           strategic: [['ryo', '{brisk}Teach me.{/brisk}'], ['kurogane', 'You said you could read him.'], ['ryo', 'I can. I can\u2019t hit back through his rhythm.'], ['ryo', 'That\u2019s the part I\u2019m missing.'], ['kurogane', 'Correct.']],
           balanced: [['ryo', '{quiet}Genji. Please teach me.{/quiet}'], ['kurogane', 'You said you didn\u2019t need it.'], ['ryo', 'I was wrong.'], ['ryo', 'I can\u2019t do it alone. I need to know how.'], ['kurogane', '\u2026That\u2019s the first honest thing you\u2019ve said in this room.']] }),
         [D('Genji turns around at last. He looks at Ryo a long moment. Then at Aoi.'), ['kurogane', 'I won\u2019t pretend I can undo what Ban is.'], ['kurogane', 'He was mine. I stood him on that mat.'], ['kurogane', 'I can\u2019t fix that. I can teach you not to land where he did.'], ['kurogane', 'And hear this. It just started.'], ['kurogane', 'Shopkeepers. Cab drivers. Kids on the arcade steps. Ordinary people all over Kitsune-Ch\u016b\u014d are getting turned by Ban\u2019s dark medallions. A few more every night.'], ['kurogane', 'You ran right past them, chasing him.'], D('Ryo looks down. Sota\u2019s Kitsune Boy sits beside the cot, cracked. He picks it up.'), ['ryo', '{quiet}Not just for Sota. For all of them.{/quiet}'], ['kurogane', 'Then we teach you to carry that.'], ['kurogane', 'Get up.'],
-          D('Ryo stands. He wobbles. Aoi catches his arm. He lets her. That is new.')]);
+          D('Ryo straightens. He wobbles. Aoi catches his arm. He lets her. That is new.')]);
       if (E().banEgg) { /* Ryo won the first round at the Lucky 7: his cot lines own that, then the second round */
         var WIN = { 'I went at him three times in my head.': 'I put him down. He got up and rolled his neck.', 'I never got past the first punch.': 'The second round, I never got past the first punch.',
           'I couldn\u2019t stop him. Not once.': 'I put him down once. It didn\u2019t matter.', '{slow}The dark was heavier than I counted. I still couldn\u2019t stop one.{/slow}': '{slow}I beat him once. Then he got up and the dark was heavier than I counted.{/slow}' };
         L = L.map(function (l) { return l && l[0] === 'ryo' && WIN[l[1]] ? ['ryo', WIN[l[1]]] : l; }); }
       var g = typeof g38G === 'function' ? g38G() : null; W.camFocus = [W.ryo, W.aoi, g].filter(Boolean);
-      var fin3 = function () { stgClear(); lieOff(); W.dlg = false; lesson('assist'); }; if (root.FFF_FC && FFF_FC.wake) { var wl0 = FFF_FC.wakeLines; if (R.STG && wl0) FFF_FC.wakeLines = function () { FFF_FC.wakeLines = wl0; return R.STG.wake3(wl0.apply(this, arguments)); }; /* CH2STG v1 */ FFF_FC.wake(L, fin3); } else scene(null, L, fin3); }); } /* FC */
+      var fin3 = function () { stgClear(); lieOff(); try { var gg = typeof g38G === 'function' ? g38G() : null; if (gg && gg.el) gg.el.style.visibility = ''; } catch (eG) {} W.dlg = false; lesson('assist'); }; if (root.FFF_FC && FFF_FC.wake) { var wl0 = FFF_FC.wakeLines; if (R.STG && wl0) FFF_FC.wakeLines = function () { FFF_FC.wakeLines = wl0; return R.STG.wake3(wl0.apply(this, arguments)); }; /* CH2STG v1 */ FFF_FC.wake(L, fin3); } else scene(null, L, fin3); }); } /* FC */
   R.threeDays = threeDays;
 
   /* lessons: Sync Break (after Loss 1) > Cover Up (Loss 2) > Sneak Attack (Loss 3) */
@@ -83406,15 +83412,18 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       else { var g = typeof g38G === 'function' ? g38G() : null; if (g) c2Face(r, g.x, g.y); r.lean = 9; place(r, 0); later(380, function () { r.lean = 0; place(r, 0); later(200, function () { sfx('door', 0.25); out1(); }); }); } });
     return [walkDoor, exit].concat(out); };
 
+  /* HBX t1878u: a laid-flat sheet (head drawn to the east) turned to a ~40 deg diagonal with the head pointing west, away from whoever stands east of it */
+  function diag(e, deg) { if (!e) return; e.style.transformOrigin = '50% 70%'; e.style.transform = e.style.transform.replace(/ ?scaleX\(-1\)/, '') + ' rotate(' + deg + 'deg) scaleX(-1)'; }
+  STG.diag = diag;
   /* ---------- 3. the Alley Enforcer: Ryo's hits land, the man does not move, the dark flash, Ryo to one knee, then down; Aoi calls out ---------- */
   /* HBX: no back-punch replay: the first frame after the fight is the aftermath, Ryo and Aoi knocked flat outside Lucky 7, the enforcer standing over them, facing left toward them */
   STG.enfLoss = function (L) { var s = null;
     return [F(function (go) { var r = W.ryo, a = aoiShow(); kneel(0); lieOff(); free(r); if (a) free(a);
-      var A0 = (root.CH2BAN && CH2BAN.AT && CH2BAN.AT.enf) || [3372, 2690], bx = A0[0] + 8, by = A0[1] + 32; s = spr('hbEnf'); if (!s || !s.el || !s.el.isConnected) s = npc('bouncer', bx, by); /* after a lost card battle the world is rebuilt; he is staged back in standing over them */ if (s) { s.x = bx; s.y = by; place(s, 0); }
-      r.x = bx - 112; r.y = by + 40; r.dir = 1; place(r, 0); try { resetTrail(r.x, r.y, 0); } catch (e) {} lie(1);
-      if (a) { a.x = r.x - 100; a.y = r.y + 18; place(a, 0); var le = typeof lieEl === 'function' ? lieEl('aoi', a.x, a.y + 10, a.k || 1, 0, 0) : null;
-        if (le) { a.el.style.visibility = 'hidden'; a.el.parentNode.appendChild(le); a._stg = le; STG.held.push(a); later(200, function () { if (le.lieFr) le.lieFr(1); }); } else aoiPose(1); }
-      if (s) { c2Face(s, r.x, r.y); s.ph = 0; try { animWalk(s, 0); } catch (e) {} place(s, 0); }
+      var A0 = (root.CH2BAN && CH2BAN.AT && CH2BAN.AT.enf) || [3372, 2690], bx = A0[0] - 34, by = A0[1] + 16; /* HBX t1878u: a step west, in front of the lantern pole, on the pavement */ s = spr('hbEnf'); if (!s || !s.el || !s.el.isConnected) s = npc('bouncer', bx, by); /* after a lost card battle the world is rebuilt; he is staged back in standing over them */ if (s) { s.x = bx; s.y = by; place(s, 0); }
+      r.x = bx - 72; r.y = by - 40; r.dir = 1; place(r, 0); try { resetTrail(r.x, r.y, 0); } catch (e) {} lie(1); diag(W.chbLie, 38); /* at his feet, head away up-left */
+      if (a) { a.x = bx - 76; a.y = by + 22; place(a, 0); var le = typeof lieEl === 'function' ? lieEl('aoi', a.x, a.y + 10, a.k || 1, 0, 0) : null;
+        if (le) { diag(le, -38); a.el.style.visibility = 'hidden'; a.el.parentNode.appendChild(le); a._stg = le; STG.held.push(a); later(200, function () { if (le.lieFr) le.lieFr(1); }); } else aoiPose(1); } /* at his feet, head away down-left */
+      if (s) { c2Face(s, r.x, r.y); s.fa = Math.PI; try { waddle(s, 0, Math.PI); } catch (e) {} place(s, 0); } /* NPC sheet: face west (row by angle), toward the pair on the pavement */
       W.camFocus = [r, a, s].filter(Boolean); try { camera(true); } catch (e) {} shot([r, a, s].filter(Boolean), 1.5, 600); later(800, go); })].concat(L); };
 
   /* ---------- 4. Clear the Block: Ryo fights ahead alone; Aoi surrounded (3 max), down on one knee holding her ribs, ten steps back ---------- */
@@ -83448,8 +83457,9 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     if (won) return wonBranch();
     /* HBX lost branch (the choreographed brawl): staged on the open pavement south of the lantern string. All four guards are bouncers: the east pair draws Ryo east,
      * the west pair cuts Aoi off; Ryo is hammered down (hit flashes + shake), then all four turn together and corner her (left / right / behind, none in front of her) */
-    var BR = { r: [3586, 2770], a: [3330, 2782] }, E2 = [];
+    var BR = { r: [3586, 2702], a: [3330, 2694] }, E2 = []; /* HBX t1878u: pavement / crosswalk only (walkable y 2610-2750) */
     function idle(x) { if (!x) return; try { x.v = 0; x.run = 0; x.actMove = 0; x.ph = 0; animWalk(x, 0); place(x, 0); } catch (e) {} }
+    function faceIn(s) { if (!s || !a) return; var fa = s.x < a.x ? 0 : Math.PI; s.fa = fa; try { s.bwd = null; waddle(s, 0, fa); } catch (e) {} place(s, 0); } /* NPC sheet: row by angle, square on to her (left pair face right, right pair face left) */
     function stage(go) { free(r); lieOff(); a = aoiShow(); r.x = BR.r[0] - 120; r.y = BR.r[1]; r.dir = 1; place(r, 0); try { resetTrail(r.x, r.y, 0); } catch (e) {}
       if (a) { a.x = BR.a[0] + 40; a.y = BR.a[1]; place(a, 0); }
       var e1 = g1 || npc('bouncer', 0, 0), e2 = g2 || npc('bouncer', 0, 0), w1 = npc('bouncer', 0, 0), w2 = npc('bouncer', 0, 0);
@@ -83466,10 +83476,19 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     /* the corner: all four turn together and close on her; ends on her down on one knee, holding her ribs */
     var END = [[-66, -4], [66, -4], [-38, -44], [38, -44]];
     var P2 = pair(function (fin) { if (!a) { fin(); return; } G.forEach(function (s) { c2Face(s, a.x, a.y); }); shot([a].concat(G), 1.5, 600);
-      var n = both(G.length || 1, function () { G.forEach(function (s) { c2Face(s, a.x, a.y); idle(s); }); shot([a].concat(G), 2.1, 600); guardsHit(function () { later(1200, fin); }); }); if (!G.length) n();
-      later(300, function () { G.forEach(function (s, i) { walk(s, a.x + END[i][0], a.y + END[i][1], 150, n); }); }); }, 9000);
+      var n = both(G.length || 1, function () { G.forEach(function (s) { idle(s); faceIn(s); }); shot([a].concat(G), 2.1, 600); guardsHit(function () { G.forEach(faceIn); later(1200, fin); }); }); if (!G.length) n();
+      later(300, function () { G.forEach(function (s, i) { walk(s, a.x + END[i][0], a.y + END[i][1], 150, function () { faceIn(s); n(); }); }); }); }, 9000);
+    /* HBX t1878u (Erik's call): right as they close on her, Genji steps into the lantern light at the west end of the lane; the guards know him and back off east */
+    var GJ = null;
+    var P3 = pair(function (fin) { if (!a) { fin(); return; } G.forEach(faceIn); GJ = npc('kurogane', a.x - 300, a.y - 14, 0); if (!GJ) { fin(); return; } GJ.el.style.pointerEvents = 'none';
+      var h = host(), o = document.createElement('i'); o.className = 'ch2sGlow'; var w = SPH * 1.7; o.style.width = w + 'px'; o.style.height = (w * 1.2) + 'px'; o.style.zIndex = 100 + Math.round(a.y) - 30; if (h) { h.appendChild(o); STG.els.push(o); }
+      var gx = a.x - 128, gy = a.y - 8; o.style.transform = 'translate3d(' + (gx - w / 2) + 'px,' + (gy - w * 1.0) + 'px,0)';
+      shot([GJ, a].concat(G), 1.3, 700); walk(GJ, gx, gy, 110, function () { try { GJ.fa = 0; GJ.bwd = null; waddle(GJ, 0, 0); place(GJ, 0); } catch (e) {} G.forEach(function (s) { try { s.fa = Math.PI; s.bwd = null; waddle(s, 0, Math.PI); place(s, 0); } catch (e) {} }); later(500, fin); }); }, 6000);
+    var P4 = pair(function (fin) { if (GJ && a) { W.camFocus = [GJ, a]; try { camera(true); } catch (eC0) {} } G.forEach(function (s, i) { walk(s, s.x + 260 + i * 40, Math.max(2622, Math.min(2740, s.y - 20 + (i % 2) * 30)), 170, function () { s.el.style.transition = 'opacity .5s'; s.el.style.opacity = '0'; }); });
+      later(900, function () { if (GJ && a) walk(GJ, a.x - 44, a.y + 2, 100, function () { c2Face(GJ, a.x, a.y); try { GJ.fa = 0; GJ.bwd = null; waddle(GJ, 0, 0); place(GJ, 0); } catch (e) {} }); W.camFocus = [GJ, a].filter(Boolean); try { camera(true); } catch (eC) {} shot([GJ, a].filter(Boolean), 1.7, 800); });
+      later(2200, fin); }, 5000);
     return [F(stage)].concat(ins(L, [[/Ryo lunges at the nearest one/, P0[0]], [/Ryo lunges at the nearest one/, P0[1], 1], [/A hard hit\. Ryo hits the ground/, P1[0]], [/A hard hit\. Ryo hits the ground/, P1[1], 1],
-      [/Then they turn on her/, P2[0]], [/Then they turn on her/, P2[1], 1]])); };
+      [/Then they turn on her/, P2[0]], [/Then they turn on her/, P2[1], 1], [/A big man steps into the lantern light/, P3[0]], [/A big man steps into the lantern light/, P3[1], 1], [/They back off down the lane/, P4[0]], [/They back off down the lane/, P4[1], 1]])); };
   function kneelNpc(s) { var id = s.el && s.el.dataset.who; if (id && IMG[id + '_kn'] && typeof frameBg === 'function') { s.el.style.backgroundImage = 'url(' + IMG[id + '_kn'] + ')'; frameBg(s.el, id + '_kn', 2, 0, s.el.offsetWidth, s.el.offsetHeight); } }
 
   /* ---------- 5. the gym wakes: a cot, Ryo lies on it and sits up into the scene, Aoi sits with her sword across her knees, Genji in the doorway (backlit) / at the ropes ---------- */
@@ -83488,7 +83507,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   /* the first visible frame after the black must already be the cot scene: the world camera is snapped onto the cast (no slide while the fade lifts) */
   function snapCam() { var g = typeof g38G === 'function' ? g38G() : null; W.camFocus = [W.ryo, W.aoi, g].filter(Boolean); try { camera(true); } catch (e) {} }
   /* STG.wake3Pre runs in threeDays' fadeBlack mid (under the black), so the cot, Ryo, Aoi, the bowl and Genji at his bag are all there from the first visible frame */
-    STG.wake3Pre = function () { wakeSet(); STG.bowl = poseEl('bowl', COT[0] - 120, COT[1] + 8, 1, 0, 0); var g = typeof g38G === 'function' ? g38G() : null; if (g) { g.x = BAG[0]; g.y = BAG[1]; place(g, 0); c2Face(g, BAG[0] + 40, BAG[1] - 60); } snapCam(); STG.w3pre = 1; return true; };
+    STG.wake3Pre = function () { wakeSet(); var g = typeof g38G === 'function' ? g38G() : null; if (g) { g.x = BAG[0]; g.y = BAG[1]; place(g, 0); c2Face(g, BAG[0] + 40, BAG[1] - 60); } snapCam(); STG.w3pre = 1; return true; };
   STG.wakeEnf = function (L) { STG.pre = function () { wakeSet(); var g = typeof g38G === 'function' ? g38G() : null; if (g) { g.x = COT[0] + 95; g.y = COT[1] + 34; place(g, 0); c2Face(g, COT[0], COT[1]); } snapCam(); };
     return [F(function (go) { if (STG.pre) { STG.pre(); STG.pre = null; } go(); })].concat(ins(L, [
       [/Ryo tries to sit up\. Genji presses/, function (go) { var g = typeof g38G === 'function' ? g38G() : null, gx = g ? g.x : 0, gy = g ? g.y : 0;
@@ -83500,18 +83519,29 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   STG.wakeBlk = function (L) { function pre() { wakeSet(false); aoiSit('aoi_wrap', 0); var g = typeof g38G === 'function' ? g38G() : null; if (g) { g.x = G38.ROPES.r[0]; g.y = G38.ROPES.r[1] + 40; place(g, 0); c2Face(g, SEAT[0], SEAT[1]); } snapCam(); } STG.pre = pre;
     return [F(function (go) { if (STG.pre) { STG.pre(); STG.pre = null; } go(); })].concat(ins(L, [
       [/He looks at Aoi, who is wrapping her own hand/, function (go) { var a = W.aoi; if (a && a._stg) frames(a._stg, [0, 1, 2], 260); sitUp(go); }],
+      [/Aoi sits in the chair beside him, bruised, wrapping/, function (go) { var a = W.aoi; if (a && a._stg) frames(a._stg, [0, 1, 2], 300); later(400, go); }],
+      [/Ryo\u2019s eyes open\. He sits up/, function (go) { sitUp(go); }],
       [/Genji picks up the tape/, function (go) { genjiTo(COT[0] + 95, COT[1] + 34, COT, function () { later(400, function () { genjiTo(G38.ROPES.r[0], G38.ROPES.r[1] + 40, null, go); }); }); }]])); };
   /* the three-day wake (CH2BAN threeDays -> FFF_FC.wake): rows go into FC.wakeLines' two halves */
-  STG.wake3 = function (P2) { var night = function (on1) { var n = document.getElementById('ch2sNight'); if (on1 && !n) { n = document.createElement('div'); n.id = 'ch2sNight'; document.body.appendChild(n); } else if (!on1 && n) { n.style.opacity = '0'; later(800, function () { try { n.remove(); } catch (e) {} }); } };
-    var set = F(function (go) { if (STG.w3pre) { STG.w3pre = 0; go(); return; } wakeSet(); var b = poseEl('bowl', COT[0] - 120, COT[1] + 8, 1, 0, 0); STG.bowl = b; genjiTo(BAG[0], BAG[1], [BAG[0] + 40, BAG[1] - 60], go); });
-    var A = ins(P2.a, [[/Night\. Ryo is at the gym door/, function (go) { night(1); var r = W.ryo; sitUp(function () { standFromCot(); walk(r, DOOR[0], DOOR[1] - 24, 90, function () { r.dir = 0; animWalk(r, 0); place(r, 0); go(); }); }); }],
-      [/^<p class="dim">Aoi finds him there/, function (go) { var a = W.aoi; free(a); walk(a, DOOR[0] + 46, DOOR[1] - 54, 110, function () { c2Face(a, W.ryo.x, W.ryo.y); go(); }); }],
-      [/She walks him back to the cot/, function (go) { var r = W.ryo, a = W.aoi, n = both(2, function () { ryoCot(0); aoiSit('aoi_seat', 0); go(); }); walk(r, COT[0] - 60, COT[1] + 20, 80, n); walk(a, SEAT[0] + 30, SEAT[1] + 10, 80, n); }],
-      [/A day passes\. The light changes/, function (go) { night(0); later(500, go); }],
-      [/Ryo throws the blanket off/, function (go) { sitUp(go); }],
+  STG.wake3 = function (P2) { /* HBX: the three days are SEEN: a night tint (Genji leaves by the door), Day Two warm (the tray + Sota's Kitsune Boy by the cot, Genji at the bag), Day Three amber dusk (Ryo sits up) */
+    var TINT = { night: 'rgba(8,12,52,.55)', day: 'rgba(255,214,150,.16)', dusk: 'rgba(255,128,34,.26)' };
+    var tint = function (k) { var n = document.getElementById('ch2sNight'); if (!k) { if (n) { n.style.opacity = '0'; later(800, function () { try { n.remove(); } catch (e) {} }); } return; }
+      if (!n) { n = document.createElement('div'); n.id = 'ch2sNight'; n.style.opacity = '0'; document.body.appendChild(n); void n.offsetWidth; } n.style.transition = 'opacity .8s, background-color 1.2s'; n.style.backgroundColor = TINT[k]; n.style.opacity = '1'; n.dataset.t = k; };
+    var prop = function (css, x, y) { var h = host(); if (!h) return null; var e = document.createElement('i'); e.className = 'ch2sProp'; e.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;' + css; e.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)'; e.style.zIndex = 100 + Math.round(y + 10); h.appendChild(e); STG.els.push(e); return e; };
+    var tray = function () { var tx = COT[0] + 70, ty = COT[1] + 34; /* the foot of the cot, clear of Aoi's seat */ prop('width:64px;height:13px;border-radius:3px;background:#7a5534;box-shadow:inset 0 0 0 2px #3a2614,0 2px 0 rgba(0,0,0,.3)', tx, ty);
+      STG.bowl = poseEl('bowl', tx + 22, ty + 7, 1, 0, 0, ty + 30); prop('width:10px;height:10px;border-radius:2px 2px 4px 4px;background:#e8e2d4;box-shadow:inset 0 0 0 1.5px #3a2c24', tx + 46, ty - 5);
+      var kb = document.createElement('i'); kb.className = 'sotagb map'; kb.style.position = 'absolute'; kb.style.left = (COT[0] + 34) + 'px'; kb.style.top = (COT[1] + 26) + 'px'; kb.style.transform = 'rotate(14deg) scale(1.5)'; kb.style.zIndex = 100 + COT[1] + 30; kb.style.pointerEvents = 'none'; var h = host(); if (h) { h.appendChild(kb); STG.els.push(kb); STG.kb = kb; } };
+    var set = F(function (go) { if (STG.w3pre) { STG.w3pre = 0; go(); return; } wakeSet(); genjiTo(BAG[0], BAG[1], [BAG[0] + 40, BAG[1] - 60], go); });
+    var A = ins(P2.a, [[/Night One\./, function (go) { tint('night'); later(700, go); }],
+      [/Genji switches off the ring lights/, function (go) { var g = typeof g38G === 'function' ? g38G() : null; if (g) { var P = [[880, 700], [DOOR[0], DOOR[1] - 26], [DOOR[0], DOOR[1] + 40]], i = 0; (function nx() { if (i >= P.length) { sfx('door', 0.3); g.el.style.visibility = 'hidden'; return; } var q = P[i++]; walk(g, q[0], q[1], 120, nx); })(); } go(); }],
+      [/Day Two\./, function (go) { tint('day'); tray(); var g = typeof g38G === 'function' ? g38G() : null; if (g) { g.x = BAG[0]; g.y = BAG[1]; place(g, 0); g.el.style.visibility = ''; c2Face(g, BAG[0] + 40, BAG[1] - 60); try { g.fa = -Math.PI / 4; waddle(g, 0, g.fa); place(g, 0); } catch (e) {} } snapCam(); later(700, go); }],
+      [/Day Three\./, function (go) { tint('dusk'); later(700, go); }],
+      [/Ryo pushes himself up and sits on the edge/, function (go) { sitUp(go); }],
+      [/Ryo throws the blanket off/, function (go) { var e = W.ryo && W.ryo._stg; if (e && (e.dataset.fr | 0) !== 3) e.fr(3, 0); go(); }],
       [/The sound of the bag stops/, function (go) { genjiTo(G38.ROPES.r[0], G38.ROPES.r[1], null, function () { var g = g38G(); if (g) { g.dir = 1; try { animWalk(g, 0); } catch (e) { waddle(g, 0, Math.PI); } place(g, 0); } go(); }); }]]);
     var B = ins(P2.b, [[/^<p class="dim">Genji turns around at last/, function (go) { var g = typeof g38G === 'function' ? g38G() : null; if (g) c2Face(g, COT[0], COT[1]); later(300, go); }],
-      [/Ryo stands\. He wobbles/, function (go) { var r = W.ryo, a = W.aoi; standFromCot(); var x0 = r.x; [6, -5, 3, 0].forEach(function (d, i) { later(140 * (i + 1), function () { r.x = x0 + d; place(r, 0); }); }); free(a); walk(a, r.x - 40, r.y + 4, 150, function () { c2Face(a, r.x, r.y); c2Face(r, a.x, a.y); go(); }); }]]);
+      [/Sota.s Kitsune Boy sits beside the cot, cracked\. He picks it up/, function (go) { var r = W.ryo; standFromCot(); r.x = COT[0] + 40; r.y = COT[1] + 52; place(r, 0); if (STG.kb) { try { STG.kb.remove(); } catch (e) {} STG.kb = null; } r.dir = 0; animWalk(r, 0); place(r, 0); later(400, go); }],
+      [/Ryo straightens\. He wobbles/, function (go) { var r = W.ryo, a = W.aoi; var x0 = r.x; [6, -5, 3, 0].forEach(function (d, i) { later(140 * (i + 1), function () { r.x = x0 + d; place(r, 0); }); }); free(a); walk(a, r.x - 40, r.y + 4, 150, function () { c2Face(a, r.x, r.y); c2Face(r, a.x, a.y); go(); }); }]]);
     return { a: [set].concat(A), b: B, fb: P2.fb }; };
   /* ---------- 6. in-world '!' over the person to talk to: the game's own white side-quest marker (<i class="qmark sqw">!</i>, as on Genji at lesson time) ---------- */
   function mk(s, on1, hi) { /* hi: the NPC also wears a 'Talk' tag bubble at head height, so the '!' sits above it instead of under it */ if (!s || !s.el) return; var m = s.el.querySelector('.qmark[data-stg]'); if (!on1) { if (m) m.remove(); return; } if (s.el.querySelector('.qmark:not([data-stg])')) return; if (!m) { m = document.createElement('i'); m.className = 'qmark sqw'; m.dataset.stg = 1; m.textContent = '!'; m.style.color = '#fff'; if (hi) m.style.top = '-56px'; s.el.appendChild(m); } }
@@ -83544,7 +83574,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   try {
   if (typeof c2S !== 'function' || typeof c2Npc !== 'function' || typeof scene !== 'function') { try { ev('world:fc:skip'); } catch (e0) {} return; }
   var FC = root.FFF_FC = { v: 1, log: [] };
-  var KX = 2150, KY = 2750, CX = 2072, CY = 2754, TRIP = 2180, LANE = [2688, 2748];
+  var KX = 2150, KY = 2628, CX = 2072, CY = 2640, /* HBX t1878u: against the Kissa wall under the sign (walkable 2610-2750), cart beside him */ TRIP = 2180, LANE = [2688, 2748];
   function evx(t) { try { ev('world:fc:' + t); } catch (e) {} FC.log.push(t); }
   function on() { return (typeof c2On !== 'function' || c2On()) && (typeof chN !== 'function' || chN() === 2); }
   function E() { var S = c2S(); S.e = S.e || {}; return S.e; }
@@ -83574,7 +83604,38 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       if (typeof PT !== 'undefined') PT[id] = id + '_fig'; });
     try { if (typeof PT_PAINT !== 'undefined') { PT_PAINT.fc_kame = 'fc_kame'; PT_PAINT.fc_kameP = 'fc_kameP'; } if (typeof PT_HAS !== 'undefined') { PT_HAS.fc_kame_neutral = 1; PT_HAS.fc_kameP_neutral = 1; } } catch (eP) {} /* painted busts: portraits/fc_kame(P)_neutral.webp */
     IMG.fc_kame_cart_off = wUrl('fc_kame_cart_off'); IMG.fc_kame_cart_on = wUrl('fc_kame_cart_on');
+    backFix();
   }
+  /* HBX: the turned-to-the-wall row (row 3) of fc_kamePY_idle read as a face at game scale (a pale oval across the head looked like a beard/mask).
+   * Code-painted repaint of just that row's head, once, at load: bald crown, ears, white side tufts, nape creases, hachimaki band with the knot and two tails down the neck. */
+  function backFix() { try { var u = IMG.fc_kameP_idle; if (!u || typeof Image === 'undefined' || typeof document === 'undefined') return; var im = new Image();
+    im.onload = function () { try { var cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; var x = cv.getContext('2d'); x.drawImage(im, 0, 0);
+      var CW = Math.round(im.width / 4), CH = Math.round(im.height / 4), INK = '#28201e', SK = '#e2ba98', SKS = '#c69876', SKH = '#f0d0b2', HR = '#eeece6', TW = '#f8f6f0', TWS = '#cecac2';
+      function el(cx, cy, rx, ry, f, lw) { x.beginPath(); x.ellipse(cx, cy, Math.max(0.5, rx), Math.max(0.5, ry), 0, 0, Math.PI * 2); if (f) { x.fillStyle = f; x.fill(); } if (lw) { x.lineWidth = lw; x.strokeStyle = INK; x.stroke(); } }
+      function pg(pts, f, lw) { x.beginPath(); x.moveTo(pts[0][0], pts[0][1]); for (var i = 1; i < pts.length; i++) x.lineTo(pts[i][0], pts[i][1]); x.closePath(); if (f) { x.fillStyle = f; x.fill(); } if (lw) { x.lineWidth = lw; x.strokeStyle = INK; x.stroke(); } }
+      for (var c = 0; c < 4; c++) { var ox = c * CW, oy = 3 * CH, d = x.getImageData(ox, oy, CW, CH).data, y0 = -1, sy = -1, x0 = CW, x1 = 0;
+        for (var yy = 0; yy < CH * 0.6; yy++) { var l = -1, rr = -1; for (var xx = 0; xx < CW; xx++) if (d[(yy * CW + xx) * 4 + 3] > 60) { if (l < 0) l = xx; rr = xx; }
+          if (l < 0) continue; if (y0 < 0) y0 = yy; if (rr - l > CW * 0.3) { sy = yy; break; } if (l < x0) x0 = l; if (rr > x1) x1 = rr; }
+        if (y0 < 0 || sy < 0 || x1 <= x0) continue;
+        x.clearRect(ox + x0 - 2, oy + y0 - 2, x1 - x0 + 5, sy - y0 + 2);
+        var cx = ox + (x0 + x1) / 2, rx = (x1 - x0) / 2 * 0.86, top = oy + y0, bot = oy + sy + 3, cy = (top + bot) / 2, ry = (bot - top) / 2;
+        x.save(); x.beginPath(); x.rect(ox, top - 3, CW, sy - y0 + 4); x.clip();
+        el(cx - rx * 0.97, cy + ry * 0.12, rx * 0.2, ry * 0.25, SK, 1.2); el(cx + rx * 0.97, cy + ry * 0.12, rx * 0.2, ry * 0.25, SK, 1.2);
+        el(cx, cy, rx, ry, SK, 0);
+        x.save(); x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); x.clip();
+        x.fillStyle = SKS; x.fillRect(cx + rx * 0.38, top - 2, rx, ry * 2 + 4); el(cx, cy + ry * 0.78, rx * 0.75, ry * 0.32, SKS, 0); el(cx - rx * 0.38, cy - ry * 0.55, rx * 0.26, ry * 0.15, SKH, 0);
+        pg([[cx - rx * 1.02, cy - ry * 0.02], [cx - rx * 0.66, cy + ry * 0.02], [cx - rx * 0.7, cy + ry * 0.48], [cx - rx * 1.02, cy + ry * 0.42]], HR, 0.9);
+        pg([[cx + rx * 1.02, cy - ry * 0.02], [cx + rx * 0.66, cy + ry * 0.02], [cx + rx * 0.7, cy + ry * 0.48], [cx + rx * 1.02, cy + ry * 0.42]], HR, 0.9);
+        x.fillStyle = TW; x.fillRect(cx - rx * 1.05, cy - ry * 0.42, rx * 2.1, ry * 0.24); x.lineWidth = 1; x.strokeStyle = INK; x.strokeRect(cx - rx * 1.05, cy - ry * 0.42, rx * 2.1, ry * 0.24);
+        x.beginPath(); x.moveTo(cx - rx * 0.2, cy + ry * 0.62); x.lineTo(cx - rx * 0.2, cy + ry * 0.9); x.moveTo(cx + rx * 0.2, cy + ry * 0.62); x.lineTo(cx + rx * 0.2, cy + ry * 0.9); x.lineWidth = 0.8; x.stroke();
+        x.restore(); el(cx, cy, rx, ry, null, 1.6); x.restore();
+        x.save(); x.beginPath(); x.rect(ox, top - 3, CW, sy - y0 + 14); x.clip();
+        pg([[cx - rx * 0.08, cy - ry * 0.25], [cx - rx * 0.5, cy + ry * 1.25], [cx - rx * 0.26, cy + ry * 1.32], [cx + rx * 0.06, cy - ry * 0.1]], TWS, 0.9);
+        pg([[cx + rx * 0.08, cy - ry * 0.25], [cx + rx * 0.44, cy + ry * 1.15], [cx + rx * 0.66, cy + ry * 1.18], [cx + rx * 0.24, cy - ry * 0.1]], TW, 0.9);
+        el(cx, cy - ry * 0.3, rx * 0.28, ry * 0.2, TW, 1); x.restore(); }
+      var done = function (nu) { IMG.fc_kameP_idle = nu; IMG.fc_kameP_walk = nu; IMG.fc_kameP_run = nu; var k = FC.K && FC.K.s; if (k && k.el && k.loop && /fc_kameP/.test(k.loop.sh)) k.el.style.backgroundImage = 'url(' + nu + ')'; evx('kame:backfix'); };
+      if (cv.toBlob) cv.toBlob(function (b) { if (b) done(URL.createObjectURL(b)); }, 'image/png'); else done(cv.toDataURL('image/png')); } catch (e) { evx('kame:backfix:err'); } };
+    im.src = u; } catch (e0) {} }
   reg();
   (function css() { if (document.getElementById('fc-css')) return; var s = document.createElement('style'); s.id = 'fc-css';
     s.textContent = [
@@ -83636,7 +83697,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function walkTo(x, tx, ty, done) { var d = 0, fin = function () { if (d++) return; done(); }; if (!x || typeof c2Walk !== 'function') { if (x) { x.x = tx; x.y = ty; } fin(); return; } c2Walk(x, tx, ty, 120, fin); later(3200, function () { if (!d) { x.x = tx; x.y = ty; } fin(); }); }
   /* HBX: Hunting Ban Step 0 is this talk (Ryo walks up and asks after the man in the gray coat); the old walk-by plant is gone */
   function plant(dir) { var e = E(), r = W.ryo, a = W.aoi, s = spawn(); if (!s) return; e.hbNoodle = 1; sv(); evx('plant:start'); lock(1);
-    var rx = KX + 150, ry = 2756, aVis = a && a.el ? a.el.style.visibility : ''; if (a && a.el) a.el.style.visibility = '';
+    var rx = KX + 250, ry = 2700, /* east of the crates, clear of them */ aVis = a && a.el ? a.el.style.visibility : ''; if (a && a.el) a.el.style.visibility = '';
     var n = a ? 2 : 1, go = function () { if (--n) return; stand(r, s.x, s.y); stand(a, s.x, s.y); try { if (typeof resetTrail === 'function') resetTrail(r.x, r.y, 0); } catch (e3) {} beat(); };
     W.camFocus = [r, a, s].filter(Boolean); hi([r, a], true); lamp(true, (KX + rx) / 2, ry);
     walkTo(r, rx, ry, go); if (a) walkTo(a, KX + 75, ry + 2, go);
@@ -83703,7 +83764,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     var k1 = sp(f1, IMG.fc_kameP_idle, 4, 0, 3, 150, 112, 112, 'fcTurn');   /* him: back to the street, purple (colour kept) */
     if (R) sp(b1, R.url, R.cols, 2, 2, 132, 222, 138);                         /* Ryo walking away down the lane */
     var b2 = f2.querySelector('.bw');
-    if (R) sp(b2, R.url, R.cols, 2, 2, 84, 268, 166);                          /* Ryo small, further off */
+    if (R) sp(b2, R.url, R.cols, 6, 2, 132, 240, 118);                         /* HBX: Ryo further down the lane, next stride, SAME size (was 84px: he read as shrinking) */
     sp(f2, IMG.fc_kameP_idle, 4, 0, 2, 236, 20, 46, 'fcTurn');                /* him mid-spin, finger out, purple pouring off him */
     void o.offsetWidth; o.classList.add('on'); f1.classList.add('on');
     later(1100, function () { f2.classList.add('on'); f1.classList.remove('on'); evx('flash:f2'); FC.flashF2 = 1;
