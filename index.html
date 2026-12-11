@@ -50951,12 +50951,12 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
           function done2() { if (fin) return; fin = 1; ndZoomOff(function () { later(300, function () { try { var rr = ryoSp(); if (rr && a) c2Face(rr, a.x, a.y); if (a) c2Face(a, rr.x, rr.y); } catch (eF) {} cam([r, a, lk].filter(Boolean), function () { talk(ND_CLEAN, function () { beat('clean'); wrapUp(); }); }, 0.8); }); }); }
           cam([r, a, lk].filter(Boolean), function () {
             talk(ND_LOW, function () {
+            try { if (a && a.el) a.el.style.visibility = ''; } catch (eAv) {}
             if (a) c2Walk(a, 318, 462, 62, function () { try { c2Face(a, lk.x, lk.y); } catch (e1) {} });
-            try { opnSnkPose(r, 1); } catch (eK) {}
             c2Walk(r, st1[0], st1[1], 58, function () {
               beat('ryo:td'); W.ambOn = null;
               var T2 = { q: q2, x0: r.x, y0: r.y, who: 'ryo', cine: 1, z1: 1.2, zp: 1.5 };
-              try { opnSnkPose(r, 0); opnTDPlay(r, T2, 'ryo', false, function () {}, function () { AR._lookLie = T2.lie || null; beat('ryo:down'); done2(); }); }
+              try { opnTDPlay(r, T2, 'ryo', false, function () {}, function () { AR._lookLie = T2.lie || null; beat('ryo:down'); done2(); }); }
               catch (eR) { ev('world:13u:err:ryotd:' + (eR && eR.message)); done2(); }
             });
             });
@@ -50978,7 +50978,7 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
         try { move(sb, [[640, 410]], 62, function () { try { waddle(sb, 0, -Math.PI / 2); } catch (eS) {} }); } catch (eM) {}
         c2Walk(r, 158, 430, RUN_SP, function () { hid++; maybeWatch(); });
         if (a) c2Walk(a, 178, 458, RUN_SP, function () { hid++; maybeWatch(); });
-        cam([n, sb, lk].filter(Boolean), function () { panDone = 1; maybeWatch(); }, 1.35);
+        cam([n, sb, lk, lk].filter(Boolean), function () { panDone = 1; maybeWatch(); }, 1.35);
       });
     });
   }
