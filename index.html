@@ -49950,10 +49950,10 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
  *  1) Handshake with the Punks: friendly at once (13t), no Alley Cat yet, rivals wait until after the Nails scene.
  *  2) Flip's walk-up + "Meet Nails": Flip leads at normal walk speed (SPEED, not FAST_WALK 178).
  *     Lag/wait scaled to match. Approach is a short cinematic pan, then he walks up, then his line.
- *  3) Nails sizes them up in the Ginko arcade -> "Behind on the Tin" (t3049u: Who's this? / Flip vouches / the tin test).
+ *  3) Nails sizes them up in the Ginko arcade -> "Behind on the Envelope" (t3049u: Who's this? / Flip vouches / the cash envelope test).
  *  4) Kissa Gekko: a handmade cafe interior (nails13u/make_cafe.py), customers leave, 3 Hustlers, fight with the cafe backdrop.
  *  5) Turn-in (t3051u\u2013t3054u): enter, whisper, run-hide, pan, the strike, private realization + fox-flame,
- *     a short Alley Cat demo and a New Move card (grant once, no banner). Nails takes the tin and gives the rival lead.
+ *     a short Alley Cat demo and a New Move card (grant once, no banner). Nails takes the cash envelope and gives the rival lead.
  *  6) Leaving the apron does not re-grant or replay the realization. First lookout pair: unseen back strike = free first turn.
  * Only wraps; every hook falls through when the Nails slice is not running. */
 (function () {
@@ -49990,8 +49990,8 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
 
   /* ---------------- quests (13t style) ---------------- */
   var QM = 'cq2_n_meet', QT = 'cq2_n_tin', QL = 'cq2_n_look', MINE = [QM, QT, QL];
-  var QN = {}; QN[QM] = 'Meet Nails'; QN[QT] = 'Behind on the Tin'; QN[QL] = 'Lookout Corner';
-  if (typeof C2Q !== 'undefined') { C2Q[QM] = { n: QN[QM], steps: ['Follow Flip to the Ginko Arcade'] }; C2Q[QT] = { n: QN[QT], steps: ['Collect the tin at Kissa Gekko', 'Take the tin to Nails'] }; C2Q[QL] = { n: QN[QL], steps: ['Get behind the lookouts'] }; }
+  var QN = {}; QN[QM] = 'Meet Nails'; QN[QT] = 'Behind on the Envelope'; QN[QL] = 'Lookout Corner';
+  if (typeof C2Q !== 'undefined') { C2Q[QM] = { n: QN[QM], steps: ['Follow Flip to the Ginko Arcade'] }; C2Q[QT] = { n: QN[QT], steps: ['Collect the cash envelope at Kissa Gekko', 'Take the cash envelope to Nails'] }; C2Q[QL] = { n: QN[QL], steps: ['Get behind the lookouts'] }; }
   if (typeof C2QLOC !== 'undefined') { C2QLOC[QM] = ['town', 'Kitsune-Ch\u016b\u014d \u00b7 the Ginko Arcade']; C2QLOC[QT] = ['town', 'Kitsune-Ch\u016b\u014d \u00b7 Kissa Gekko']; C2QLOC[QL] = ['town', 'Kitsune-Ch\u016b\u014d \u00b7 a lookout corner']; }
   var QLOCK = (typeof CQ !== 'undefined' && CQ.locks) || 'cq2_locks';
   function qOpen(id) { var s = S(); if (s.q[id] == null) s.q[id] = 0; SAVE.qs = SAVE.qs || {}; SAVE.qs[id] = s.q[id] | 0; s.qa = id; SAVE.qa = id; SAVE.qTrack = ''; SAVE.qTrackPick = 0; sv(); ev('world:13u:quest:open:' + id); pinKey = ''; }
@@ -50316,7 +50316,7 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
           /* our own base: no guards, Nails sits in the shut toll booth (half in shadow) */
           for (var i = (W.dgF || []).length - 1; i >= 0; i--) { var g = W.dgF[i]; if (g && /^lm_arcade/.test(String(g.crew || ''))) { if (g.s && g.s.el) g.s.el.remove(); W.dgF.splice(i, 1); } }
           var b = W.c2n && W.c2n.boss; if (b) { b.el.classList.remove('foe', 'c2lmboss'); b.x = 640; b.y = 282; place(b, 0); waddle(b, 0, Math.PI / 2); b.el.style.filter = 'brightness(.62) saturate(.85)'; AR.nails = b; }
-          /* v6.5.64 GGD-27: a reload (or Continue) that lands you inside the arcade with the tin already paid has no scene running and
+          /* v6.5.64 GGD-27: a reload (or Continue) that lands you inside the arcade with the cash envelope already paid has no scene running and
            * Nails will not take it until the turn-in has played. Resume the scene; it is safe to replay (flags are idempotent). */
           if (st() === 'paid' && !W.n13arc && !W.n13sabu && !W.n13resume) {
             W.n13resume = 1;
@@ -50388,7 +50388,7 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
         later(2300, function () {
           talk(NAILS_AFTER[path()], function () {
             go('tin'); qClose(QM, QT); qOpen(QT); provokeNow();
-            try { qBanner('NEW QUEST', QN[QT], 'Collect the tin at Kissa Gekko'); } catch (eB) {}
+            try { qBanner('NEW QUEST', QN[QT], 'Collect the cash envelope at Kissa Gekko'); } catch (eB) {}
             lockIn(0); W.n13tinEsc = 1; c2Out('arcade');
           });
         });
@@ -50532,9 +50532,9 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
       later(1900, function () {
         c2Face(r, 575, 200);
         cam([gk, r], function () {
-        talk([['', '<p class="dim">Mr. Gekko slides a dented tin across the counter.</p>'], ['n13gk', 'Tell Nails\u2026 it won\u2019t happen again.'], ['n13flip', 'Not bad. Back to the arcade.']], function () {
+        talk([['', '<p class="dim">Mr. Gekko slides a fat cash envelope across the counter.</p>'], ['n13gk', 'Tell Nails\u2026 it won\u2019t happen again.'], ['n13flip', 'Not bad. Back to the arcade.']], function () {
           cam(null); delete E().n13loss; go('paid'); qStep(QT, 1);
-          try { qBanner('BEHIND ON THE TIN', 'Take the tin to Nails', 'Flip walks you back.'); } catch (eB) {}
+          try { qBanner('BEHIND ON THE ENVELOPE', 'Take the cash envelope to Nails', 'Flip walks you back.'); } catch (eB) {}
           lockIn(0); W.n13pang = 1; c2Out('gekko');
         });
         });
@@ -50795,9 +50795,9 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
     ev('world:13u:sabu:nails');
     var n = AR.nails || (W.c2n && W.c2n.boss), r = W.ryo, a = W.aoi;
     if (n && r) { face(n, r.x, r.y); try { c2Face(r, n.x, n.y); if (a) c2Face(a, n.x, n.y); } catch (eF) {} }
-    talk([['mb2_arcade', 'You didn\u2019t see that. Nobody sees that.'], ['aoi', 'See what?'], ['', '<p class="dim">Ryo holds up the tin.</p>'], ['mb2_arcade', '{slow}Heavy.{/slow} Good.']].concat(NAILS_NEXT[rivalA()] || NAILS_NEXT.bat), function () {
+    talk([['mb2_arcade', 'You didn\u2019t see that. Nobody sees that.'], ['aoi', 'See what?'], ['', '<p class="dim">Ryo holds up the cash envelope.</p>'], ['mb2_arcade', '{slow}Heavy.{/slow} Good.']].concat(NAILS_NEXT[rivalA()] || NAILS_NEXT.bat), function () {
       W.c2busy = 0; W.n13closing = 0;
-      try { ['_sabuLie', '_lookLie'].forEach(function (k) { if (AR[k]) { AR[k].remove(); AR[k] = null; } }); ['sabu', 'look'].forEach(function (k) { if (AR[k]) kill(AR[k]); }); } catch (eL) {} /* @@NAILSDEMO: the two men out cold are gone once the tin is in */
+      try { ['_sabuLie', '_lookLie'].forEach(function (k) { if (AR[k]) { AR[k].remove(); AR[k] = null; } }); ['sabu', 'look'].forEach(function (k) { if (AR[k]) kill(AR[k]); }); } catch (eL) {} /* @@NAILSDEMO: the two men out cold are gone once the cash envelope is in */
       dim(0); qClose(QT); qOpen(QL); go('exch'); lockIn(0); W.cut = false; W.n13exch = 0; W.n13saw = 1; ev('world:13u:sabu:out');
       lookSkip();
       try { qBanner('QUEST COMPLETE', QN[QT], ''); } catch (eB) {}
@@ -51071,7 +51071,7 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
   /* ---- t3015u: the Kissa Gekko block is CONTESTED Punk / Hustler ground (Gekko sided with Goda against Nails) ----
    * Turf data, same shape as the GG-46 c2x pack (v6544-idle-src c2x/world.js CONTEST, id 'kissa', rects [x0,y0,x1,y1] in town px).
    * Ours also covers the cafe's front alley down to the Punk quarter (y 2600-2760), where the door, Flip's curb and the
-   * lantern row are. Until the tin is collected both gangs count there (Hustlers inside fit the turf rule);
+   * lantern row are. Until the cash envelope is collected both gangs count there (Hustlers inside fit the turf rule);
    * once Gekko pays, the block goes back to the Punks (design beat 4: "Gekko's block stays Punk"). */
   var CONTEST = { id: 'kissa', n: 'Kissa Gekko', r: [1940, 1980, 2420, 2760], g: ['P', 'H'] };
   /* Ernest is deciding: true = the block turns Punk-only once Gekko pays (current behaviour); false = stays contested P/H */
@@ -51108,11 +51108,11 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
   function tgt() {
     var s = st(); if (!on() || !s) return null;
     if (s === 'cut' || s === 'meet') return { qid: QM, kind: 'main', lab: 'Ginko Arcade', x: ARC_AT[0], y: ARC_AT[1] - 70, dg: 'c2', c2: 'town', rooms: [], loc: 'Ginko Arcade \u00b7 follow Flip', n: QN[QM], n13: 'arc' };
-    if (s === 'tin') return { qid: QT, kind: 'main', lab: 'Kissa Gekko', x: GK_DOOR.at[0], y: GK_DOOR.at[1] - 80, dg: 'c2', c2: 'town', rooms: [], loc: 'Kissa Gekko \u00b7 collect the tin', n: QN[QT], n13: 'gk' };
-    if (s === 'paid') return { qid: QT, kind: 'main', lab: 'Ginko Arcade', x: ARC_AT[0], y: ARC_AT[1] - 70, dg: 'c2', c2: 'town', rooms: [], loc: 'Ginko Arcade \u00b7 take the tin to Nails', n: QN[QT], n13: 'arc' };
+    if (s === 'tin') return { qid: QT, kind: 'main', lab: 'Kissa Gekko', x: GK_DOOR.at[0], y: GK_DOOR.at[1] - 80, dg: 'c2', c2: 'town', rooms: [], loc: 'Kissa Gekko \u00b7 collect the cash envelope', n: QN[QT], n13: 'gk' };
+    if (s === 'paid') return { qid: QT, kind: 'main', lab: 'Ginko Arcade', x: ARC_AT[0], y: ARC_AT[1] - 70, dg: 'c2', c2: 'town', rooms: [], loc: 'Ginko Arcade \u00b7 take the cash envelope to Nails', n: QN[QT], n13: 'arc' };
     if (s === 'turn') return room() === 'arcade'
-      ? { qid: QT, kind: 'main', lab: 'Nails', x: 640, y: 180, dg: 'c2', c2: 'arcade', rooms: ['arcade'], loc: 'Ginko Arcade \u00b7 take the tin to Nails', n: QN[QT], n13: 'nails' }
-      : { qid: QT, kind: 'main', lab: 'Ginko Arcade', x: ARC_AT[0], y: ARC_AT[1] - 70, dg: 'c2', c2: 'town', rooms: [], loc: 'Ginko Arcade \u00b7 take the tin to Nails', n: QN[QT], n13: 'arc' };
+      ? { qid: QT, kind: 'main', lab: 'Nails', x: 640, y: 180, dg: 'c2', c2: 'arcade', rooms: ['arcade'], loc: 'Ginko Arcade \u00b7 take the cash envelope to Nails', n: QN[QT], n13: 'nails' }
+      : { qid: QT, kind: 'main', lab: 'Ginko Arcade', x: ARC_AT[0], y: ARC_AT[1] - 70, dg: 'c2', c2: 'town', rooms: [], loc: 'Ginko Arcade \u00b7 take the cash envelope to Nails', n: QN[QT], n13: 'arc' };
     if (s === 'exch' || s === 'look') { var L = look(); return { qid: QL, kind: 'main', lab: 'Lookouts', x: L.at[0], y: L.at[1] - 70, dg: 'c2', c2: 'town', rooms: [], loc: L.lab + ' \u00b7 get behind them', n: QN[QL], n13: 'look' }; }
     return null;
   }
@@ -51130,13 +51130,13 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
   function rich(id) {
     var s = st(), q = S().q[id], done = q === 9, out = [];
     if (id === QM) { out.push({ lab: 'Follow Flip to the Ginko Arcade', state: done ? 'ok' : 'cur', sec: 'Now', hint: 'Follow him. He\u2019ll wait if you drop behind.' }); }
-    if (id === QT) { out.push({ lab: 'Collect the tin at Kissa Gekko', state: (q | 0) >= 1 || done ? 'ok' : 'cur', sec: 'The job', hint: 'Flip walks you there. He watches.' }); out.push({ lab: 'Take the tin to Nails', state: done ? 'ok' : (q | 0) >= 1 || s === 'turn' || s === 'paid' ? 'cur' : 'pend', hint: s === 'turn' ? 'Nails is at his desk by the entrance.' : ((q | 0) >= 1 || s === 'paid' ? 'Back to the Ginko Arcade.' : '') }); }
+    if (id === QT) { out.push({ lab: 'Collect the cash envelope at Kissa Gekko', state: (q | 0) >= 1 || done ? 'ok' : 'cur', sec: 'The job', hint: 'Flip walks you there. He watches.' }); out.push({ lab: 'Take the cash envelope to Nails', state: done ? 'ok' : (q | 0) >= 1 || s === 'turn' || s === 'paid' ? 'cur' : 'pend', hint: s === 'turn' ? 'Nails is at his desk by the entrance.' : ((q | 0) >= 1 || s === 'paid' ? 'Back to the Ginko Arcade.' : '') }); }
     if (id === QL) { var L = look(); out.push({ lab: 'Get behind the lookouts', state: done ? 'ok' : 'cur', sec: L.lab, hint: 'Walk, don\u2019t run. Come up behind them.' }); }
     return out;
   }
   function detail(id, o) {
     o = o || {}; var q = S().q[id]; o.id = id; o.kind = 'main'; o.n = QN[id]; o.giver = id === QL ? 'Flip, for Nails' : id === QT ? 'Nails, through Flip' : 'Flip';
-    o.quote = id === QM ? 'Nails\u2019ll want to see who swung for us.' : id === QT ? 'Gekko\u2019s behind on the tin. Go get it.' : 'His lookouts. Go.';
+    o.quote = id === QM ? 'Nails\u2019ll want to see who swung for us.' : id === QT ? 'Gekko\u2019s behind on the cash envelope. Go get it.' : 'His lookouts. Go.';
     o.rich = rich(id); o.steps = o.rich.map(function (x) { return [x.lab, x.state === 'ok']; }); o.status = q === 9 ? 'done' : q != null ? 'on' : 'lock'; o.prog = o.quote; o.canTrack = q != null && q !== 9; o.loc = (C2QLOC[id] || ['', ''])[1]; return o;
   }
   function esc(x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
@@ -54603,7 +54603,7 @@ var GINKO = (function () {
      the banner but use the existing 'select' cue. The original qBanner
      ternary is patched by pack_batchz_t3100.py to call FFF_QDONE_SFX(title). */
   var SIDE_TITLES = {
-    'Behind on the Tin': 1,
+    'Behind on the Tin': 1, 'Behind on the Envelope': 1,
     'Lookout Corner': 1
   };
   function sideName(D) { return D && (D.n || D.name || D.title) || ''; }
@@ -82740,13 +82740,13 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       [['aoi', 'He smirked at us from the train window.'], ['aoi', 'We chased him. He made the train. We made the next one.'], ['aoi', 'The medallion carried Gouki\u2019s dark. He took it back like it was his.'], ['ryo', 'So it was his.'],
         D('Genji\u2019s hands stop on the tape roll. He reaches over and turns the radio off. The room goes quiet.'), ['kurogane', '\u2026A boy.'], ['ryo', 'Yes.'], ['kurogane', 'Say how he looked. The man.'],
         ['ryo', 'Tall. A long gray coat. He walked like nothing could touch him.'], ['kurogane', 'Hands low. Chin up.'], D('Genji closes his eyes.'), ['kurogane', '{slow}\u2026Ban.{/slow}', { cam: 'bars+push', z: 1.5, ms: 2400 }], ['aoi', 'You know him?'],
-        ['kurogane', 'Ban Shigure.'], ['kurogane', 'I taught him. Six years on that mat.'], D('Genji looks at the ring. He holds there.'), ['kurogane', 'I showed him to keep his hands up.'], ['kurogane', 'He kept them up. He kept them up for the wrong people.'],
+        ['kurogane', 'Ban Shigure.'], ['kurogane', 'I taught him. On that mat.'], D('Genji looks at the ring. He holds there.'), ['kurogane', 'I showed him to keep his hands up.'], ['kurogane', 'He kept them up. He kept them up for the wrong people.'],
         ['ryo', 'Where is he?'], ['kurogane', 'Slow down.'], ['ryo', '{shout}Where is he?{/shout}', { mood: 'rage' }], ['kurogane', 'I don\u2019t know. He left the gym a year ago for alley money. Thought that was the worst of it.'], ['kurogane', 'Then a few weeks back, the gang bosses here started showing up with those same medallions. Same dark you saw at your school\u2014hit this whole district overnight.'],
         ['aoi', 'Genji-san. Something happened in the plaza tonight.'], ['aoi', 'A man shoved Ryo. A dark flash came off him.'], ['aoi', 'Ryo went back a step.'], D('Genji looks at Ryo\u2019s hand. Ryo flexes it and puts it behind his back. Aoi sees. Genji sees her see.'),
         ['kurogane', 'That\u2019s what I\u2019m telling you.'], ['kurogane', 'Hear me. Ban is not Gouki.'], ['kurogane', 'It\u2019s the same dark you fought at that school\u2014fresh here too, only weeks old.'], ['kurogane', 'Difference is who\u2019s wearing it. Gouki was a kid with a grudge. These are grown gangsters who\u2019ve spent their whole lives wanting the whole street.'],
-        ['kurogane', 'A medallion hits as hard as the greed behind it. On men like these, it\u2019s heavy as iron.'], ['kurogane', 'And your Flame is young. It doesn\u2019t know its own weight yet.'], ['kurogane', 'Ban carries more of it than any of them. And he hits twice. Always twice.'], ['kurogane', 'Left, then the right before you reset. I taught him that.'],
+        ['kurogane', 'A medallion hits as hard as the greed behind it. On men like these, it\u2019s heavy as iron.'], ['kurogane', 'And this just started. A few weeks, and it\u2019s already in the gang bosses. Next it\u2019s the people on this street.'], ['kurogane', 'Ban carries more of it than any of them. And he hits twice. Always twice.'], ['kurogane', 'Left, then the right before you reset. I taught him that.'],
         ['kurogane', 'If you want to beat him, you need training.'], ['kurogane', 'Stay. Learn. Then go.'], ['ryo', 'I beat Gouki.'], ['kurogane', 'Gouki was a kid with a toy.']],
-      pp({ fierce: [['ryo', 'No.'], ['ryo', 'I\u2019ve got the Flame. It burned the dark out of Gouki.'], ['ryo', 'They can\u2019t touch me.'], ['aoi', 'A man touched you in the plaza.'], ['ryo', '{shout}That was nothing!{/shout}', { mood: 'rage' }], ['aoi', 'Then why did you put your fist into a wall?'], D('Ryo\u2019s split hand goes behind his back. He doesn\u2019t answer.'), ['kurogane', 'The Flame is young, kid.'], ['ryo', '{fast}Young and enough.{/fast}'], ['ryo', 'I don\u2019t need training. I need him.'], ['aoi', 'Ryo.'], ['ryo', 'I\u2019m strong as I am.']],
+      pp({ fierce: [['ryo', 'No.'], ['ryo', 'I\u2019ve got the Flame. It burned the dark out of Gouki.'], ['ryo', 'They can\u2019t touch me.'], ['aoi', 'A man touched you in the plaza.'], ['ryo', '{shout}That was nothing!{/shout}', { mood: 'rage' }], ['aoi', 'Then why did you put your fist into a wall?'], D('Ryo\u2019s split hand goes behind his back. He doesn\u2019t answer.'), ['kurogane', 'It\u2019s spreading, kid. You can\u2019t outrun it alone.'], ['ryo', '{fast}Watch me.{/fast}'], ['ryo', 'I don\u2019t need training. I need him.'], ['aoi', 'Ryo.'], ['ryo', 'I\u2019m strong as I am.']],
         strategic: [['ryo', '{brisk}No. I read the dark at school, and it broke.{/brisk}'], ['ryo', 'Same dark. I know how it moves.'], ['kurogane', 'A grown fighter\u2019s dark doesn\u2019t move the same.'], ['ryo', 'Then I read it again. I\u2019ve got the Flame.'], ['ryo', 'They can\u2019t touch me.'], ['aoi', 'You counted wrong tonight.'], ['ryo', '\u2026Once.'], ['ryo', 'I won\u2019t again.']],
         balanced: [['ryo', '{slow}I can\u2019t wait here.{/slow}'], ['ryo', 'Sota\u2019s gone, and the one who did it is walking around.'], ['kurogane', 'Training is waiting. It\u2019s not forgetting him.'], ['ryo', '{quiet}I know what you mean.{/quiet}'], ['ryo', 'But the Flame carried everyone out of that school.'], ['ryo', 'It can carry me through this. They can\u2019t touch me.'], ['aoi', 'Ryo, please.'], ['ryo', '{quiet}I\u2019m sorry, Aoi.{/quiet}']] })); }
   function genjiOut() { return cat(pp({ fierce: [D('Ryo turns and shoulders the gym door open. It slams. It is still swinging.')], strategic: [D('Ryo walks out, steady, shoulders square. He doesn\u2019t slam the door. It clicks. That\u2019s worse.')], balanced: [D('Ryo bows to Genji, a short stiff bow. Then he walks out. The door closes softly. Aoi stares at it.')] }),
@@ -82795,7 +82795,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     if (typeof v630PotCine === 'function') { v630PotCine(); var t = setInterval(function () { if (SAVE.craft && SAVE.craft.potion && !W.dlg) { clearInterval(t); fin(); } }, 300); return; }
     fin(); }
   R.clinicLines = clinicLines;
-  C2Q[HQ] = { n: 'Hunting Ban', steps: ['Word on the Lane: ask the street vendor and the lookout about Ban', 'Find the man on the Lucky 7 corner', 'Clear the Block: get through the men outside the lane', 'Find Ban in the lane past Lucky 7', 'Get up'] };
+  C2Q[HQ] = { n: 'Hunting Ban', steps: ['Word on the Lane: ask the old noodle man on Lantern Alley about Ban', 'Find the man on the Lucky 7 corner', 'Clear the Block: get through the men outside the lane', 'Find Ban in the lane past Lucky 7', 'Get up'] };
   function huntStart() { var e = E(); if (e.huntOn) return; e.huntOn = 1; e.lossArc = 1; e.c2loss = Math.max(3, e.c2loss | 0); e.hbLoss = 0; save(); c2QStart(HQ); retag(); evx('hunt:start'); }
   R.huntStart = huntStart;
   if (typeof c2SumireD === 'function') { var sum0 = c2SumireD;
@@ -82815,16 +82815,17 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     s = c2Npc(img, at[0], at[1], fa == null ? Math.PI / 2 : fa); s.el.dataset.npc = npc; s.el.classList.add('chbN'); W.c2n[key] = s; if (k2 != null) aura(s, k2); return s; }
   R.spr = spr; R.drop = drop;
   function popHunt() { if (!town()) return; var e = E(), st = step();
-    if (st === 0 && !e.hbV) put('hbVend', 'nq_udon', AT.vend, 'hb_vend', null); else drop('hbVend');
-    if (st === 0 && !e.hbL) put('hbLook', 'c2_punkY1', AT.look, 'hb_look', null); else drop('hbLook');
+    drop('hbVend'); drop('hbLook'); /* HBX: the street vendor and the lookout are cut; Kame-jii at the dark noodle cart is the Step 0 scene (FFF_FC.talk) */
     if (st === 1 && !e.hbE) put('hbEnf', 'bouncer', AT.enf, 'hb_enf', 0); else if (!W.chbKeepEnf) drop('hbEnf');
     if (st === 2 && !e.hbB) { put('hbG1', 'bouncer', AT.g1, 'hb_guard', 0); put('hbG2', 'bouncer', AT.g2, 'hb_guard2', 0); } else if (!W.chbKeepBlk) { drop('hbG1'); drop('hbG2'); }
     if (st === 3 && !e.banL1 && !W.chbBanOff /* CH2ARR v1: he walked off; the camera zoom re-ran popHunt and put him back */) put('hbBan', 'enforcer', AT.ban1, 'enforcer', 1); else if (!W.chbKeepBan) drop('hbBan');
     if (!W.chbTrack && !W.chbKeepBan) drop('chbBan'); }
   R.popHunt = popHunt;
-  /* Talk tags on the vendor and the lookout */
+  /* HBX: one Talk tag at Step 0, on Kame-jii at the dark noodle cart */
   if (typeof c2TagsX === 'function') { var tx0 = c2TagsX; c2TagsX = function (out) { tx0.apply(this, arguments); try { if (!town() || step() !== 0) return; var e = E();
-      [['hbVend', AT.vend, vendor, !e.hbV], ['hbLook', AT.look, lookout, !e.hbL]].forEach(function (q) { if (!q[3]) return; out.push({ key: 'c2_town:chb:' + q[0], lab: 'Talk', x: q[1][0], y: q[1][1] - SPH * 1.15 - 8, below: false, ax: q[1][0], ay: q[1][1] + 40, R: 96, fn: q[2] }); }); } catch (eT) {} }; }
+      var K = root.FFF_FC; if (!K || !K.talkable || !K.talkable()) return; var ks = (K.cur && K.cur()) || (K.spawn && K.spawn()); var at = ks ? [ks.x, ks.y] : K.at;
+      out.push({ key: 'c2_town:chb:kame', lab: 'Talk', x: at[0], y: at[1] - SPH * 1.15 - 8, below: false, ax: at[0], ay: at[1] + 40, R: 110, fn: function () { if (W.dlg || W.busy || W.cut) return; K.talk(); } }); } catch (eT) {} }; }
+  R.kameDone = function () { var e = E(); e.hbV = 1; e.hbL = 1; save(); if (step() === 0) c2QStep(HQ, 1); retag(); popHunt(); evx('hunt:kame'); };
   function clueCheck() { var e = E(); if (e.hbV && e.hbL && step() === 0) { c2QStep(HQ, 1); retag(); popHunt(); evx('hunt:clues'); } }
   function vendor() { if (W.dlg || W.busy) return; var s = spr('hbVend'); if (s) c2Face(W.ryo, s.x, s.y); evx('vendor');
     scene(null, [D('A street vendor with a hand grill. He fans the smoke.'), ['ryo', 'You. Have you seen a tall man? Gray coat?'], ['hb_vend', 'Buy something or move.']], function () {
@@ -82844,26 +82845,32 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   R.vendor = vendor; R.lookout = lookout;
 
   /* the Alley Enforcer (a real fight; the first hit lands before Ryo's guard is up) */
-  function enfScene() { var s = spr('hbEnf'), r = W.ryo; if (!s) return; lock(1); W.chbKeepEnf = 1; c2Face(r, s.x, s.y); evx('enf:meet');
-    scene(null, [D('A big man leans on the wall by the shutter, arms folded. The air around him is heavier than the plaza.'), ['hb_enf', 'You\u2019re the school brat looking for Ban.'], ['ryo', 'Where is he?'], ['hb_enf', 'Word travels.'], ['hb_enf', 'I could tell you. I could also break your arm.'],
-      D('Ryo goes quiet. His eyes go over the man, then the dark around him. His hand opens and closes. He steadies it. Aoi sees.'), ['aoi', 'Ryo. You see it too.'], ['ryo', 'I see it.'], ['hb_enf', 'See what? Kid\u2019s staring.'], ['ryo', 'Where is Ban?'], ['hb_enf', 'Big talk.']], function () {
-      W.cut = true; W.dlg = true; c2Walk(s, r.x + (s.x > r.x ? 46 : -46), s.y, 160, function () { hitReact(r, s, function () {
-        scene(null, cat([['aoi', 'That wasn\u2019t a fluke, Ryo.']], pp({ fierce: [['ryo', '{fast}Again. Same as the plaza.{/fast}']], strategic: [['ryo', '{brisk}Two for two. It\u2019s the dark, not the man.{/brisk}']], balanced: [['ryo', '{quiet}It\u2019s in all of them.{/quiet}']] })), function () {
-          lock(0); SAVE.hp = Math.max(1, (SAVE.hp | 0) - 3); castFoes(); fight(['hb_enf'], false, { dg: 'c2', dgk: 'alley_enf', flv: 6, hbF: 'enf', enfDoom: 1, enfThr: 0.6, enfX: 4, enfTry: 1 }); }); }); }); }); }
-  function blockScene(wave) { var r = W.ryo; lock(1); W.chbKeepBlk = 1; evx('blk:' + wave); castFoes();
-    var L = wave === 1 ? [D('The block outside the Lucky 7 lane. Men stand guard in pairs, each one carrying the same weight.{p} Ryo stops, goes quiet and steadies his hands. Aoi is at his side.'), ['aoi', 'That\u2019s a lot.'], ['ryo', 'We go through them.'], ['aoi', 'Together.'], ['ryo', '\u2026Together.'],
-        ['hb_guard', 'Kids don\u2019t go past here.'], ['hb_guard2', 'Not tonight.'], D('The guards fan out. Two peel off toward Ryo. Two more go for Aoi. Ten steps open up between them.'), ['aoi', 'Ryo!'], ['ryo', 'Finish yours!'], ['aoi', 'Don\u2019t look back at me!']]
-      : [['aoi', 'Left side! Two coming!'], ['ryo', 'I see them.'], ['hb_guard', 'Your partner\u2019s busy. Watch yourself.'], ['ryo', '{quiet}Quiet.{/quiet}']];
-    var g = spr('hbG1'); if (g) c2Face(r, g.x, g.y);
-    scene(null, L, function () { lock(0); fight(['hb_guard', 'hb_guard2'], false, { dg: 'c2', dgk: 'alley_blk' + wave, flv: 4, hbF: 'blk' + wave }); }); }
+  function enfScene() { var s = spr('hbEnf'), r = W.ryo, a = aoiShow(); if (!s) return; lock(1); W.chbKeepEnf = 1; evx('enf:meet');
+    /* HBX: a cold standoff, no shove: they stop square in front of him, both in idle stances, and it goes straight to the fight */
+    /* the standoff is framed on the open pavement south of the lantern string (nothing hangs in front of them): he steps off the shutter, they stop square in front of him */
+    var ex = AT.enf[0] + 8, ey = AT.enf[1] + 32, spots = [[r, ex - 92, ey + 36], [a, ex - 150, ey + 50]];
+    function idle(x) { if (!x) return; try { x.v = 0; x.run = 0; x.actMove = 0; x.ph = 0; if (typeof v640MapStand === 'function') v640MapStand(x, x.dir); c2Face(x, s.x, s.y); x.ph = 0; animWalk(x, 0); place(x, 0); } catch (eS) {} }
+    W.path = []; spots.forEach(function (q) { var x = q[0]; if (!x) return; x.x = q[1]; x.y = q[2]; place(x, 0); }); try { resetTrail(r.x, r.y, 0); } catch (eT) {}
+    s.x = ex; s.y = ey; place(s, 0); idle(r); idle(a); try { aoiPose(0); } catch (eA) {} c2Face(s, r.x, r.y); try { s.ph = 0; animWalk(s, 0); place(s, 0); } catch (eE) {} W.camFocus = [r, a, s].filter(Boolean);
+    scene(null, cat([D('A big man leans on the shutter at the Lucky 7 corner, arms folded. He watches them the whole way in.'), ['hb_enf', 'You\u2019re the kid asking after Ban.'], ['hb_enf', 'He told me to keep strays off this lane.'], ['ryo', 'Where is he?'], ['hb_enf', 'Past me. That\u2019s as close as you get.'],
+      D('Aoi goes very still. The air around the man sits heavy, like wet wool.'), ['aoi', 'Ryo. The dark on him is far thicker than the plaza.'], ['ryo', 'I see it.']],
+      pp({ fierce: [['ryo', '{fast}Move.{/fast}'], ['hb_enf', 'Make me.']], strategic: [['ryo', '{brisk}Step aside. Last time I ask.{/brisk}'], ['hb_enf', 'No.']], balanced: [['ryo', '{quiet}We\u2019re not here for you.{/quiet}'], ['hb_enf', 'Then you picked the wrong lane.']] })), function () {
+      lock(0); castFoes(); fight(['hb_enf'], false, { dg: 'c2', dgk: 'alley_enf', flv: 6, hbF: 'enf', enfDoom: 1, enfThr: 0.6, enfX: 4, enfTry: 1 }); }); }
+  /* HBX: Clear the Block is a choreographed overworld brawl, not a card battle: the guards bait Ryo, split the pair, drop him, corner Aoi, blackout to Gym Wake 2 (R.after('blk1', false) -> STG.blockLoss lost branch) */
+  function blockScene(wave) { var r = W.ryo, a = W.aoi; lock(1); W.chbKeepBlk = 1; evx('blk:' + wave + ':brawl');
+    var g = spr('hbG1'); [r, a].forEach(function (x) { if (!x) return; try { x.v = 0; x.run = 0; x.actMove = 0; x.ph = 0; if (typeof v640MapStand === 'function') v640MapStand(x, x.dir); if (g) c2Face(x, g.x, g.y); x.ph = 0; animWalk(x, 0); place(x, 0); } catch (eS) {} });
+    var L = cat([D('The block outside the Lucky 7 lane. Four men loose across the street, all carrying the same weight.'), ['hb_guard', 'Look who\u2019s back. The kid we dropped on this corner.'], ['hb_guard2', 'Didn\u2019t learn the first time?'], ['hb_guard', 'Come on, then. Show us that temper.']],
+      pp({ fierce: [['ryo', '{shout}Say that again!{/shout}', { mood: 'rage' }]], strategic: [['ryo', '{brisk}They want me angry.{/brisk}'], ['hb_guard2', 'Is it working?']], balanced: [['ryo', '{quiet}\u2026Get out of the way.{/quiet}'], ['hb_guard', 'Or what?']] }),
+      [['aoi', 'Ryo, don\u2019t. They want you to chase.']]);
+    scene(null, L, function () { R.after('blk1', false); }); }
   function luckyScene() { var r = W.ryo, b = spr('hbBan'); if (!b) return; lock(1); W.chbKeepBan = 1; evx('lucky:meet'); c2Face(r, b.x, b.y);
     scene(null, cat([D('Night. The lane past Lucky 7. Red lanterns, rain, a cold lamp.{p} Ban stands under the last lamp, facing them. He has been facing them since they turned the corner.'),
-      ['enforcer', 'Kazan.', { cam: 'bars+push', z: 1.5, ms: 2400 }], ['enforcer', 'You walked the whole lane. I heard you at the corner.'], D('The dark on him is the thickest yet. The lamp seems to dim around him. Ryo\u2019s hands open and close once, then steady. Aoi sees it.')],
+      ['enforcer', 'Kazan.', { cam: 'bars+push', z: 1.5, ms: 2400 }], ['enforcer', 'The corner dogs cleared out the second I walked through. You wanted me\u2014here I am.'], D('The dark on him is the thickest yet. The lamp seems to dim around him. Ryo\u2019s hands open and close once, then steady. Aoi sees it.')],
       pp({ fierce: [['ryo', '{shout}Ban Shigure.{/shout}', { mood: 'rage' }], ['enforcer', 'Genji told you.'], ['ryo', '{fast}Sota Arai.{/fast} Say his name.']],
-        strategic: [['ryo', '{brisk}Ban Shigure. Kurogane Gym. Six years.{/brisk}'], ['enforcer', 'Genji talks.'], ['ryo', 'Sota Arai. A boy at the school. You remember.']],
+        strategic: [['ryo', '{brisk}Ban Shigure. Genji\u2019s old student.{/brisk}'], ['enforcer', 'Genji talks.'], ['ryo', 'Sota Arai. A boy at the school. You remember.']],
         balanced: [['ryo', '{slow}Ban Shigure.{/slow}'], ['enforcer', 'Genji told you.'], ['ryo', '{quiet}Sota Arai. He was talking about his brother.{/quiet}']] }),
-      [['enforcer', '\u2026', { cam: 'hold' }], D('Nothing. Not a blink.'), ['ryo', '{shout}The boy at the school! You hit him from behind!{/shout}', { mood: 'rage' }], ['enforcer', 'I hit a lot of people.'],
-        ['ryo', 'Gouki\u2019s dark. His medallion. That was yours.'], ['enforcer', 'It\u2019s mine to take back.'], ['enforcer', 'It was fast.'], ['enforcer', 'You won\u2019t get that.'],
+      [['enforcer', '\u2026', { cam: 'hold' }], D('Nothing. Not a blink.'), ['ryo', '{shout}The boy at the school! You hit him from behind!{/shout}', { mood: 'rage' }], ['enforcer', 'The kid at the school? He was in the way.'],
+        ['ryo', 'Gouki\u2019s dark. His medallion. That was yours.'], ['enforcer', 'It\u2019s mine to take back.'], ['enforcer', 'Gouki was a test run.'], ['enforcer', 'This town is the real thing.'],
         D('Ryo takes the stance. Aoi draws.'), ['aoi', 'Together.'], ['enforcer', 'Both. Fine.'], ['enforcer', 'I\u2019ll count.']]), function () { lock(0); fightBan(1); }); }
   R.enfScene = enfScene; R.blockScene = blockScene; R.luckyScene = luckyScene;
 
@@ -82902,15 +82909,19 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       if (n >= 7) return [b.x + ds[j][0] * 40 * n, b.y + ds[j][1] * 40 * n]; if (n > bn) { bn = n; best = [b.x + ds[j][0] * 40 * n, b.y + ds[j][1] * 40 * n]; } }
     return best; }
   function scAoi(L, eg, cb) { var r = W.ryo, a = W.aoi; if (eg || !a || !a.el || L.length < 2) { sc(L, cb); return; }
-    sc(L.slice(0, 1), function () { W.cut = true; W.dlg = true; aoiTo(r.x + 40, r.y + 84, 230, function () { var bb = spr('hbBan'); c2Face(a, bb ? bb.x : r.x + 80, r.y); sc(L.slice(1), cb); }); }); } /* her run-in happens on 'Aoi runs in', then she stands still (idle, facing Ban) */
+    sc(L.slice(0, 1), function () { W.cut = true; W.dlg = true; aoiTo(r.x - 70, r.y + 30, 230, function () { var bb = spr('hbBan'); c2Face(a, bb ? bb.x : r.x + 80, r.y); aoiLie(); W.camFocus = [r, a, bb].filter(Boolean); try { wShake(); } catch (eW) {} sc(L.slice(1), cb); }); }); }
+  /* HBX: Aoi is taken down too (no untouched Aoi standing around): her lying pose, held by CH2STG so the next stgClear / gym wake restores her */
+  function aoiLie() { var a = W.aoi; if (!a || !a.el || typeof lieEl !== 'function') { aoiPose(1); return; } var le = lieEl('aoi', a.x, a.y + 10, a.k || 1, 1, 0); if (!le) { aoiPose(1); return; } a.el.style.visibility = 'hidden'; a.el.parentNode.appendChild(le); a._stg = le; try { R.STG.held.push(a); } catch (eH) {} setTimeout(function () { if (le.lieFr) le.lieFr(1); }, 200); } /* her run-in happens on 'Aoi runs in', then she stands still (idle, facing Ban) */
   R.exitTo = exitTo; R.aoiPose = aoiPose;
   /* CH2ARR v1: Ban leaves along a walkable stretch of the street (was: 240px 'up' straight through the building facade); the camera stays on Ryo + Aoi; popHunt will not put him back */
   function banWalkOff(b, done) { if (!b) { if (done) done(); return; } W.chbBanOff = 1; var cf = W.camFocus; W.camFocus = [W.ryo, W.aoi].filter(Boolean); var ex = exitTo(b, W.ryo);
     function fin() { try { b.el.style.transition = 'opacity .6s'; b.el.style.opacity = '0'; } catch (e) {} setTimeout(function () { drop('hbBan'); drop('chbBan'); W.camFocus = cf || null; if (done) done(); }, 650); }
     if (!ex) { fin(); return; } c2Walk(b, ex[0], ex[1], 90, fin); }
   /* ch2-ban v6.5.77: loss 1 ends with Ban walking off while Ryo shouts Sota's name, then Sota's broken Kitsune BOY (Ryo's key item since the Ch1 chase) falls out of his pocket and cracks, in the scene, exactly like Ch1's sotaFall (same 'sotagb map' look, 1100ms fall, crack + broken tune, shake, 800ms glitch). No close-up, no zoom. */
-  function l1Walk(b, cb) { sc([D('Ban turns and walks away into the rain.'), ['ryo', '{shout}SOTA ARAI!{/shout}', { mood: 'rage' }], D('Ban doesn\u2019t stop. He doesn\u2019t look back.')], function () {
-      W.cut = true; W.dlg = true; var nn = 2, rr = W.ryo; function jn() { if (--nn === 0) { W.cut = true; W.dlg = true; hhDrop(cb); } } /* CH2ARR v1: Aoi runs to Ryo and kneels while Ban walks off */ banWalkOff(b, jn); aoiTo(rr.x + 40, rr.y + 84, 230, function () { aoiPose(1); jn(); }); }); }
+  /* HBX: Sota's Kitsune Boy slips out of Ryo's pocket and skids on the asphalt (hhDrop), Ban glances down, steps past it, and only then walks off into the dark; Aoi stays down */
+  function l1Walk(b, cb) { W.cut = true; W.dlg = true; hhDrop(function () {
+      sc([D('Ban glances down at it. He steps past it.'), ['enforcer', 'Keep your toy. Stay down.']], function () { W.cut = true; W.dlg = true;
+        banWalkOff(b, function () { sc([['ryo', '{shout}SOTA ARAI!{/shout}', { mood: 'rage' }], D('Ban doesn\u2019t stop. He doesn\u2019t look back. The dark takes him.')], cb); }); }); }); }
   /* Ch2's town background is the c2bake canvas (outside #wmap), so Ch1's map-layer camera alone zooms the sprites but NOT the buildings (Ryo read as a giant against the shopfront, Erik t1223u).
      Give the bake canvas the very same easing + view, so the whole scene zooms uniformly. Two Web Animations, no loop; cancelled with sotaCamEnd. */
   function bakeAn(v0, v1, ms) { var B = W.c2bake, cv = B && B.cv, S0 = B && B.S; if (!cv || !cv.animate || !S0) return; if (R._bakeAn) { try { R._bakeAn.cancel(); } catch (e) {} }
@@ -82972,25 +82983,27 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function reFloor(m) { return Math.max(1, Math.min(m.hp | 0, Math.ceil((m.max || m.hp || 2) * 0.5))); }
   /* ch2-ban v6.5.77: Q2 ends with Aoi down, whether or not Ryo won his side */
   function aoiDown(won) { return won ? [D('The last guard on Ryo\u2019s side drops. Not a mark on him.'), ['ryo', '{shout}Is that it?!{/shout}'], D('Behind him, a sound. Aoi is down on one knee, holding her ribs. Three of them got to her while he was busy winning.'), ['aoi', '{quiet}Ryo\u2026{/quiet}'], D('He was always ten steps away. The rest of them scatter. Ryo gets her arm over his shoulder.')]
-      : [D('A pair closes on Ryo while Aoi is pinned at the far end. A hard hit. Ryo hits the ground. Aoi cries out.'), D('Then they turn on her.')]; }
+      : [D('Ryo lunges at the nearest one. The two in front give ground, drawing him east. The other two cut in behind him and peel Aoi off to the west.'), D('A fist to the ribs. Another to the jaw. A hard hit. Ryo hits the ground.'), ['aoi', '{shout}Ryo!{/shout}'], D('Then they turn on her. All of them, together.'), ['hb_guard', 'Nowhere to run, girl.'], D('The street goes black.')]; }
   R.aoiDown = aoiDown;
   R.after = function (k, win) { var e = E(); W.chbKeepEnf = W.chbKeepBlk = W.chbKeepBan = 1;
     if (k === 'enf') { win = false; e.hbE = win ? 1 : 2; if (!win) noteLoss(); save(); c2QStep(HQ, 2); evx('enf:' + (win ? 'win' : 'lose'));
       if (win) { lock(1); sc(cat([D('The enforcer leans back against the wall, breathing.'), ['hb_enf', '\u2026Kid hits like a wrecking ball.'], ['hb_enf', 'Fine. Past the shutter. The lane past Lucky 7.'], ['hb_enf', 'He stands under the last lamp. Late. Don\u2019t say I told you.']],
           pp({ fierce: [['ryo', '{shout}See? I don\u2019t need training.{/shout}'], ['aoi', 'You were lucky.']], strategic: [['ryo', '{brisk}Eleven moves. I read the first nine.{/brisk}'], ['aoi', 'And the last two?']], balanced: [['ryo', '{quiet}\u2026Thank you for telling me.{/quiet}']] })), function () { W.chbKeepEnf = 0; drop('hbEnf'); release(); }); return; }
-      lock(1); /* CH2STG v1 */ sc(R.STG.enfLoss([D('Ryo lands a clean one. Then another. The man doesn\u2019t move. It\u2019s like hitting a wall.'), D('A dark flash, a heavy thud. Ryo goes to one knee, then down. Aoi calls his name.'), ['hb_enf', 'That\u2019s the dark, kid. Ban carries ten of me.'], ['hb_enf', 'Go home.']]), function () { stgClear(); W.chbKeepEnf = 0; drop('hbEnf'); kneel(0);
+      lock(1); /* CH2STG v1 */ sc(R.STG.enfLoss([D('Ryo and Aoi are down on the pavement outside Lucky 7. Neither of them saw the last hit coming.'), ['hb_enf', 'That\u2019s the dark, kid. Ban carries ten of me.'], ['hb_enf', 'Go home.'], D('He stands over them a moment longer. Then the street goes dark.')]), function () { stgClear(); W.chbKeepEnf = 0; drop('hbEnf'); kneel(0);
         gymWake(R.STG.wakeEnf(cat([D('Canvas and liniment. Genji\u2019s gym. You are on the mat.'), ['kurogane', 'Hold still.'], ['kurogane', 'One roll of tape. Don\u2019t make me regret it.'], D('Ryo tries to sit up. Genji presses his shoulder down.'), ['kurogane', 'Rest.'], ['kurogane', 'Eat when you wake. That\u2019s all.'],
           D('Genji says nothing else. He finishes the tape and stands.'), ['ryo', '{quiet}Fluke.{/quiet}'], ['aoi', 'Ryo.'], ['ryo', '{quiet}\u2026It was a fluke.{/quiet}'], ['aoi', 'He said where while you were down.'], ['aoi', 'The lane past Lucky 7. The last lamp.'], ['aoi', 'There\u2019s a block of men in the way first.']],
-          pp({ fierce: [['ryo', '{fast}I\u2019m going back.{/fast}'], ['kurogane', 'Not tonight.'], ['ryo', '{quiet}\u2026He didn\u2019t even sweat.{/quiet}']], strategic: [['ryo', '{brisk}He opened with a feint. I bit.{/brisk}'], ['kurogane', 'You noticed.'], ['ryo', 'I noticed too late.']], balanced: [['ryo', '{slow}I\u2019m sorry, Aoi. You had to carry me.{/slow}'], ['aoi', 'Don\u2019t be sorry. Be careful.']] })))); }); return; }
+          pp({ fierce: [['ryo', '{fast}I\u2019m going back.{/fast}'], ['kurogane', 'Not tonight.'], ['ryo', '{quiet}\u2026He didn\u2019t even sweat.{/quiet}']], strategic: [['ryo', '{brisk}He opened with a feint. I bit.{/brisk}'], ['kurogane', 'You noticed.'], ['ryo', 'I noticed too late.']], balanced: [['ryo', '{slow}I\u2019m sorry, Aoi. You had to carry me.{/slow}'], ['aoi', 'Don\u2019t be sorry. Be careful.']] }),
+          [['aoi', 'We just got dropped at that corner\u2014don\u2019t rush straight back in.'], ['ryo', 'That dark was thick enough to choke on. Ban\u2019s past that corner.'], ['ryo', 'We\u2019re going back.']]))); }); return; }
     if (k === 'blk1' && win) { W.chbKeepBlk = 1; setTimeout(function () { blockScene(2); }, 200); return; }
     if (k === 'blk1' || k === 'blk2') { var bWon = win; win = false; e.hbB = 2; if (!bWon) noteLoss(); save(); c2QStep(HQ, 3); evx('blk:' + (win ? 'win' : 'lose'));
       if (win) { lock(1); sc([D('The last guard drops. Ryo stands in the middle of the street, breathing hard. Aoi walks up, sword hand loose.'), ['aoi', 'That\u2019s all of them.'], ['ryo', 'Then the lane is open.'], ['aoi', 'Ryo, look at me.'], ['ryo', 'What?'], ['aoi', 'You did most of that alone. I was ten steps away.'], ['ryo', 'I know.'], ['aoi', 'I\u2019d rather be five.']], function () { W.chbKeepBlk = 0; drop('hbG1'); drop('hbG2'); release(); }); return; }
       lock(1); /* CH2STG v1 */ sc(R.STG.blockLoss(bWon, aoiDown(bWon)), function () { stgClear(); W.chbKeepBlk = 0; drop('hbG1'); drop('hbG2'); kneel(0);
         gymWake(R.STG.wakeBlk(cat([D('Canvas and liniment. Genji\u2019s gym. You are on the mat.'), D('Genji is at the ropes. He looks at Aoi, who is wrapping her own hand. Ryo sits up.'), ['kurogane', 'Easy.'], ['kurogane', 'Your partner hauled you in.'], D('Ryo looks at Aoi. She doesn\u2019t look up.'),
-          ['aoi', 'You keep leaving me behind.'], ['aoi', 'Every time you go ahead alone, I\u2019m too far to help.'], ['aoi', 'And every time you fall, I\u2019m the one who carries you back.']], bWon ? [['ryo', 'I won. I didn\u2019t get hit once.'], ['aoi', 'I did.'], D('Ryo looks at her hand. Then away.')] : [], [['kurogane', 'Hayase. Enough for now.'], ['kurogane', 'Eat. Rest. Both of you.']],
+          ['aoi', 'You took the bait and left me behind.'], ['aoi', 'Every time you go ahead alone, I\u2019m too far to help.'], ['aoi', 'And every time you fall, I\u2019m the one who carries you back.']], bWon ? [['ryo', 'I won. I didn\u2019t get hit once.'], ['aoi', 'I did.'], D('Ryo looks at her hand. Then away.')] : [], [['kurogane', 'Hayase. Enough for now.'], ['kurogane', 'Eat. Rest. Both of you.']],
           pp({ fierce: [['ryo', '{quiet}\u2026She\u2019s right.{/quiet}'], ['ryo', '{fast}But I\u2019m not stopping.{/fast}'], ['aoi', 'I didn\u2019t ask you to stop.'], ['aoi', 'I asked you to look back.']], strategic: [['ryo', '{brisk}I split us. I made the first move and left her the rest.{/brisk}'], ['aoi', 'Yes.'], ['ryo', 'I\u2019ll fix it.'], ['aoi', 'Then fix it.']],
             balanced: [['ryo', '{slow}I know. I\u2019m sorry.{/slow}'], ['ryo', '{quiet}I keep thinking he\u2019s getting away.{/quiet}'], ['aoi', 'He will if you hurt yourself first.']] }),
-          [D('Genji picks up the tape. Puts it down again.'), ['kurogane', '\u2026The door is open. When you want it.'], ['ryo', '{quiet}\u2026Not yet.{/quiet}'], D('They both look at the ring.')]))); }); return; }
+          [D('Genji picks up the tape. Puts it down again.'), ['kurogane', '\u2026The door is open. When you want it.'], ['ryo', '{quiet}It\u2019s Sota. Every time I close my eyes. I keep thinking if I\u2019m fast enough\u2026{/quiet}'], ['aoi', 'And now it\u2019s hurting me too.'], D('Ryo has nothing to say to that. He looks at her wrapped hand for a long time.'),
+            ['ryo', '{quiet}Whatever\u2019s past Lucky 7, we face it together.{/quiet}'], ['aoi', '{quiet}Together. Not ten steps apart.{/quiet}'], D('They both look at the ring.')]))); }); return; }
     if (k.indexOf('banre') === 0) { var rd = R.reDone; R.reDone = null; evx('re:done:' + k + ':' + (win ? 'win' : 'lose')); if (rd) rd(); else release(); return; }
     if (k === 'ban1') { lucky(win); return; }
     if (k === 'ban2' || k === 'ban3') { track(+k.slice(3), win); return; }
@@ -83000,8 +83013,9 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   /* SCENE 5 end + SCENES 6-8: the Lucky 7 loss, three days, Sync Break, the sendoff */
   function lucky(win) { var e = E(); lock(1);
     function lossBeat(eg) { var b = spr('hbBan'); kneel(0); lie(1); try { wShake(); } catch (e0) {} aoiSet(W.ryo); /* CH2ARR v1 */
+    if (b && W.ryo) { b.x = W.ryo.x + 96; b.y = W.ryo.y - 4; place(b, 0); c2Face(b, W.ryo.x, W.ryo.y); W.camFocus = [W.ryo, W.aoi, b].filter(Boolean); try { camera(true); } catch (eC) {} } /* HBX: Ban, Ryo and Aoi framed together in the lane */
       var L = eg ? [D('Ban stands over him. He isn\u2019t breathing hard.'), ['enforcer', 'That\u2019s the first.', { cam: 'bars+push', z: 1.5, ms: 2400 }], ['enforcer', 'Count it, Kazan.']]
-        : [D('Ban\u2019s double. Left, then the right before Ryo resets. Ryo\u2019s knee goes. He falls on his back. Rain. The lamp.'), D('Aoi runs in. Ban\u2019s open hand stops her mid-step without touching her. She freezes.'), ['enforcer', 'Stay.'], D('Ban walks to Ryo. Looks down.'),
+        : [D('Ban\u2019s double. Left, then the right before Ryo resets. Ryo\u2019s knee goes. He falls on his back. Rain. The lamp.'), D('Aoi runs in. Ban turns his shoulder into her without looking. She goes down hard on the wet asphalt beside Ryo.'), ['enforcer', 'Stay.'], D('Ban stands over the two of them. Looks down.'),
           ['enforcer', 'That\u2019s the first.', { cam: 'bars+push', z: 1.5, ms: 2400 }], ['enforcer', 'Count it, Kazan.'], ['enforcer', 'You swing like I did at fifteen.'], ['enforcer', 'I stopped.'], ['enforcer', 'Not yet.']];
       L.push(['enforcer', 'Don\u2019t follow me onto another train.']);
       scAoi(L, eg, function () { W.cut = true; W.dlg = true; l1Walk(b, function () {
@@ -83024,7 +83038,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
         pp({ fierce: [['ryo', 'Teach me.'], ['kurogane', 'Say it again.'], ['ryo', '{shout}Teach me!{/shout}'], ['kurogane', 'Why?'], ['ryo', 'Because I want to beat him.'], ['ryo', 'No. Because I NEED to.'], ['kurogane', '\u2026Better.']],
           strategic: [['ryo', '{brisk}Teach me.{/brisk}'], ['kurogane', 'You said you could read him.'], ['ryo', 'I can. I can\u2019t hit back through his rhythm.'], ['ryo', 'That\u2019s the part I\u2019m missing.'], ['kurogane', 'Correct.']],
           balanced: [['ryo', '{quiet}Genji. Please teach me.{/quiet}'], ['kurogane', 'You said you didn\u2019t need it.'], ['ryo', 'I was wrong.'], ['ryo', 'I can\u2019t do it alone. I need to know how.'], ['kurogane', '\u2026That\u2019s the first honest thing you\u2019ve said in this room.']] }),
-        [D('Genji turns around at last. He looks at Ryo a long moment. Then at Aoi.'), ['kurogane', 'I won\u2019t pretend I can undo what Ban is.'], ['kurogane', 'He was mine. I stood him on that mat.'], ['kurogane', 'I can\u2019t fix that. I can teach you not to land where he did.'], ['kurogane', 'Your Flame is young. It doesn\u2019t know how to carry that weight yet.'], ['kurogane', 'We teach it.'], ['kurogane', 'Get up.'],
+        [D('Genji turns around at last. He looks at Ryo a long moment. Then at Aoi.'), ['kurogane', 'I won\u2019t pretend I can undo what Ban is.'], ['kurogane', 'He was mine. I stood him on that mat.'], ['kurogane', 'I can\u2019t fix that. I can teach you not to land where he did.'], ['kurogane', 'And hear this. It just started.'], ['kurogane', 'Shopkeepers. Cab drivers. Kids on the arcade steps. Ordinary people all over Kitsune-Ch\u016b\u014d are getting turned by Ban\u2019s dark medallions. A few more every night.'], ['kurogane', 'You ran right past them, chasing him.'], D('Ryo looks down. Sota\u2019s Kitsune Boy sits beside the cot, cracked. He picks it up.'), ['ryo', '{quiet}Not just for Sota. For all of them.{/quiet}'], ['kurogane', 'Then we teach you to carry that.'], ['kurogane', 'Get up.'],
           D('Ryo stands. He wobbles. Aoi catches his arm. He lets her. That is new.')]);
       if (E().banEgg) { /* Ryo won the first round at the Lucky 7: his cot lines own that, then the second round */
         var WIN = { 'I went at him three times in my head.': 'I put him down. He got up and rolled his neck.', 'I never got past the first punch.': 'The second round, I never got past the first punch.',
@@ -83226,7 +83240,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     try { ['cq2_locks', 'cq2_fifth'].forEach(function (q) { var d = C2Q[q]; if (d && d.steps) for (var i = 0; i < d.steps.length; i++) if (d.steps[i] !== fx(d.steps[i])) d.steps[i] = fx(d.steps[i]); }); } catch (e) {}
     try { if (typeof CHAR_INTRO !== 'undefined' && CHAR_INTRO.c2_boss) { CHAR_INTRO.c2_boss.name = nm; CHAR_INTRO.c2_boss.sub = 'The Man on the Roof'; } if (typeof CHAR_INTRO !== 'undefined' && CHAR_INTRO.enforcer) CHAR_INTRO.enforcer.sub = 'Alley Enforcer'; } catch (e) {} }
   R.kgSync = kgSync;
-  if (CXD.enforcer) { CXD.enforcer.a = 'Ban Shigure. Six years on Genji\u2019s mat. Left the gym a year ago for the alley money. Holds the lane past Lucky 7.'; CXD.enforcer.b = 'Strings, then the double before you reset. He counts.'; }
+  if (CXD.enforcer) { CXD.enforcer.a = 'Ban Shigure. Trained on Genji\u2019s mat. Left the gym a year ago for the alley money. Holds the lane past Lucky 7.'; CXD.enforcer.b = 'Strings, then the double before you reset. He counts.'; }
   try { if (typeof C2LM !== 'undefined' && C2LM.roof) C2LM.roof.note = 'Night meeting. The man on the roof.'; } catch (e) {}
   try { C2SC.roofOut = (C2SC.roofOut || []).map(function (l) { if (!l) return l; if (/Chapter Two\u2019s done/.test(l[1] || '')) return ['ryo', 'It\u2019s quiet. For tonight.', l[2] || { mood: 'neutral' }]; return l; }); } catch (e) {}
   if (typeof c2RoofLines === 'function') { var rl0 = c2RoofLines; c2RoofLines = function () { var L = rl0.apply(this, arguments); if (!on()) return L; return L.map(function (l) { if (!l) return l;
@@ -83257,7 +83271,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   R.staleCam = staleCam;
   if (typeof c2QT === 'function') { var qt0 = c2QT; c2QT = function () { try { if (on()) { var S = c2S(), e = S.e;
           if (S.qa === OQ) { var c = C2W.doors.clinic.at; return { room: 'town', x: c[0], y: c[1], lab: 'Tsukikage', loc: 'Lantern Alley \u00b7 Tsukikage Herbal Apothecary (west end)' }; }
-          if (S.qa === HQ) { var st = S.q[HQ] | 0, t = st === 0 ? (!e.hbV ? [AT.vend, 'Vendor'] : [AT.look, 'Lookout']) : st === 1 ? [AT.enf, 'Lucky 7 corner'] : st === 2 ? [AT.blk, 'The block'] : st === 3 ? [AT.ban1, 'Ban'] : null;
+          if (S.qa === HQ) { var st = S.q[HQ] | 0, t = st === 0 ? [(root.FFF_FC && FFF_FC.at) || [2150, 2750], 'Noodle cart'] : st === 1 ? [AT.enf, 'Lucky 7 corner'] : st === 2 ? [AT.blk, 'The block'] : st === 3 ? [AT.ban1, 'Ban'] : null;
             if (t) return { room: 'town', x: t[0][0], y: t[0][1], lab: t[1], loc: 'Lantern Alley \u00b7 ' + t[1] }; return { room: 'gym', x: 740, y: 700, lab: 'Genji', loc: 'Kurogane Boxing Gym \u00b7 Genji' }; } } } catch (e2) {} return qt0.apply(this, arguments); }; }
   /* CH2ARR v1 (Erik's save on v6.5.80 was stuck): 'Get up' only ticked at the very end of sendoff('assist'), AFTER lesson, lesPend and c2les had already been
      committed, so a reload / app switch / skipped scene in those last seconds left the move learned, Hunting Ban open at step 5 and no next quest.
@@ -83393,19 +83407,15 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     return [walkDoor, exit].concat(out); };
 
   /* ---------- 3. the Alley Enforcer: Ryo's hits land, the man does not move, the dark flash, Ryo to one knee, then down; Aoi calls out ---------- */
-  STG.enfLoss = function (L) { var s = spr('hbEnf'), ST = { punched: 0, done: 0, wait: null };
-    function moveS(dx) { if (!s) return; s.x += dx; place(s, 0); }
-    return ins(L, [[/Ryo lands a clean one/, function (go) { var r = W.ryo, a = aoiShow(); if (!s) { ST.punched = 1; go(); return; } kneel(0); lieOff();
-        var ex = s.x + 80, rx = ex - 40; /* the enforcer steps off the wall, clear of the lamp post; Ryo squares up on him */
-        W.camFocus = [r, s, a].filter(Boolean); if (a) { a.x = r.x - 70; a.y = r.y + 24; place(a, 0); c2Face(a, ex, s.y); }
-        var n = both(a ? 3 : 2, function () { c2Face(r, s.x, s.y); c2Face(s, r.x, r.y); shot([r, s, a], 1.45, 700); later(800, function () { punches(r, s, 2, function () { ST.punched = 1; if (ST.wait) ST.wait(); }); go(); }); });
-        walk(s, ex, s.y + 4, 110, n); walk(r, rx, s.y + 6, 150, n); if (a) walk(a, rx - 56, s.y + 26, 150, n); }],
-      [/A dark flash, a heavy thud/, function (go) { var r = W.ryo, a = W.aoi; if (!s) { kneel(1); ST.done = 1; go(); return; }
-        function fire() { /* third punch lands: dark flare + thud, the enforcer gives one step and Ryo goes down */
-          punches(r, s, 1, null, function () { darkFlash(); fx('ch2sFl', (r.x + s.x) / 2, r.y - SPH * 0.6, 800); try { flash(s); } catch (e) {} sfx('hit', 1); moveS(s.x > r.x ? -14 : 14); later(90, function () { moveS(s.x > r.x ? 14 : -14); });
-            later(260, function () { hitReact(r, s, function () { kneel(1); later(650, function () { kneel(0); lie(1); try { wShake(); } catch (e) {} if (a) { walk(a, r.x + (s.x > r.x ? -64 : 64), r.y + 26, 240, function () { c2Face(a, r.x, r.y); bark(a, 'Ryo!'); later(900, function () { ST.done = 1; if (ST.wait2) ST.wait2(); }); }); } else { ST.done = 1; if (ST.wait2) ST.wait2(); } }); }); }); }); }
-        if (ST.punched) fire(); else ST.wait = fire; go(); }],
-      [/A dark flash, a heavy thud/, function (go) { if (ST.done) go(); else ST.wait2 = go; }, 2]]); };
+  /* HBX: no back-punch replay: the first frame after the fight is the aftermath, Ryo and Aoi knocked flat outside Lucky 7, the enforcer standing over them, facing left toward them */
+  STG.enfLoss = function (L) { var s = null;
+    return [F(function (go) { var r = W.ryo, a = aoiShow(); kneel(0); lieOff(); free(r); if (a) free(a);
+      var A0 = (root.CH2BAN && CH2BAN.AT && CH2BAN.AT.enf) || [3372, 2690], bx = A0[0] + 8, by = A0[1] + 32; s = spr('hbEnf'); if (!s || !s.el || !s.el.isConnected) s = npc('bouncer', bx, by); /* after a lost card battle the world is rebuilt; he is staged back in standing over them */ if (s) { s.x = bx; s.y = by; place(s, 0); }
+      r.x = bx - 112; r.y = by + 40; r.dir = 1; place(r, 0); try { resetTrail(r.x, r.y, 0); } catch (e) {} lie(1);
+      if (a) { a.x = r.x - 100; a.y = r.y + 18; place(a, 0); var le = typeof lieEl === 'function' ? lieEl('aoi', a.x, a.y + 10, a.k || 1, 0, 0) : null;
+        if (le) { a.el.style.visibility = 'hidden'; a.el.parentNode.appendChild(le); a._stg = le; STG.held.push(a); later(200, function () { if (le.lieFr) le.lieFr(1); }); } else aoiPose(1); }
+      if (s) { c2Face(s, r.x, r.y); s.ph = 0; try { animWalk(s, 0); } catch (e) {} place(s, 0); }
+      W.camFocus = [r, a, s].filter(Boolean); try { camera(true); } catch (e) {} shot([r, a, s].filter(Boolean), 1.5, 600); later(800, go); })].concat(L); };
 
   /* ---------- 4. Clear the Block: Ryo fights ahead alone; Aoi surrounded (3 max), down on one knee holding her ribs, ten steps back ---------- */
   STG.blockLoss = function (won, L) { var r = W.ryo, a = aoiShow(), G = [], g1 = spr('hbG1'), g2 = spr('hbG2');
@@ -83436,11 +83446,29 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
         walk(r, a.x - 34, a.y + 8, 260, function () { free(a); var p = poseEl('pair_help', (r.x + a.x) / 2, a.y + 8, r.k || 1, 0, 0); if (p) { r.el.style.visibility = 'hidden'; a.el.style.visibility = 'hidden'; STG.held.push(r, a); frames(p, [0, 1, 0, 1], 380); shot([r, a], 2.1, 800, 0.36); } later(1000, fin); }); }); }, 9000);
       return [F(function (go) { setup(); var fin = once(function () { shot([r, a], 1.3, 700, 0.4); later(800, go); }); later(900, fin); })].concat(ins(L, [[/The last guard on Ryo/, A[0]], [/The last guard on Ryo/, A[1], 1], [/Behind him, a sound/, B[0]], [/Behind him, a sound/, B[1], 1], [/He was always ten steps away/, C[0]], [/He was always ten steps away/, C[1], 1]])); }
     if (won) return wonBranch();
-    /* lost branch: Ryo is pinned on the right and goes down first; Aoi is ~250px away at the far end with one guard on her; then the pair walk over to her. Each beat starts as its line appears (the action plays under the text); the next row waits for it to finish. */
-    var P1 = pair(function (fin) { var s = STG.npcs[STG.npcs.length - 1] || g2; hitReact(r, s || r, function () { lie(1); try { wShake(); } catch (e) {} if (a) bark(a, 'Ryo!'); later(700, fin); }); }, 3500);
-    var P2 = pair(function (fin) { var pr = STG.npcs.slice(-2).filter(function (x) { return x && x.el; }); if (!a) { fin(); return; } var n = both(pr.length || 1, function () { G = G.concat(pr).slice(0, 3); guardsHit(function () { later(1400, fin); }); }); if (!pr.length) n(); pr.forEach(function (s, i) { walk(s, a.x + (i ? 44 : -6), a.y + (i ? -10 : 34), 170, n); }); }, 9000);
-    return [F(function (go) { setup(); var fin = once(function () { shot([r, a], 1.2, 700); later(800, go); }); var pr = [npc('bouncer', r.x + 100, r.y - 8), npc('c2_hustler', r.x + 112, r.y + 22)].filter(Boolean);
-        var n = both(pr.length || 1, fin); pr.forEach(function (s, i) { walk(s, r.x + 40, r.y + (i ? 18 : -14), 170, n); }); if (!pr.length) n(); later(4000, fin); })].concat(ins(L, [[/A hard hit\. Ryo hits the ground/, P1[0]], [/A hard hit\. Ryo hits the ground/, P1[1], 1],
+    /* HBX lost branch (the choreographed brawl): staged on the open pavement south of the lantern string. All four guards are bouncers: the east pair draws Ryo east,
+     * the west pair cuts Aoi off; Ryo is hammered down (hit flashes + shake), then all four turn together and corner her (left / right / behind, none in front of her) */
+    var BR = { r: [3586, 2770], a: [3330, 2782] }, E2 = [];
+    function idle(x) { if (!x) return; try { x.v = 0; x.run = 0; x.actMove = 0; x.ph = 0; animWalk(x, 0); place(x, 0); } catch (e) {} }
+    function stage(go) { free(r); lieOff(); a = aoiShow(); r.x = BR.r[0] - 120; r.y = BR.r[1]; r.dir = 1; place(r, 0); try { resetTrail(r.x, r.y, 0); } catch (e) {}
+      if (a) { a.x = BR.a[0] + 40; a.y = BR.a[1]; place(a, 0); }
+      var e1 = g1 || npc('bouncer', 0, 0), e2 = g2 || npc('bouncer', 0, 0), w1 = npc('bouncer', 0, 0), w2 = npc('bouncer', 0, 0);
+      [[e1, BR.r[0] + 40, BR.r[1] - 18], [e2, BR.r[0] + 56, BR.r[1] + 20], [w1, BR.a[0] + 170, BR.a[1] - 70], [w2, BR.a[0] + 190, BR.a[1] + 40]].forEach(function (q) { if (!q[0]) return; q[0].x = q[1]; q[0].y = q[2]; place(q[0], 0); c2Face(q[0], r.x, r.y); idle(q[0]); });
+      G = [e1, e2, w1, w2].filter(Boolean); E2 = [e1, e2].filter(Boolean); c2Face(r, BR.r[0], BR.r[1]); if (a) c2Face(a, r.x, r.y); idle(r); idle(a);
+      W.camFocus = [r, a].concat(G).filter(Boolean); try { camera(true); } catch (e) {} quiet(); later(500, go); }
+    /* the split: Ryo lunges east into the pair (they give ground), the west pair slides in between him and Aoi and turns on her */
+    var P0 = pair(function (fin) { var n = both(2 + (G.length > 2 ? 2 : 0), function () { [r].concat(G).forEach(idle); later(400, fin); });
+      walk(r, BR.r[0], BR.r[1], 200, function () { c2Face(r, BR.r[0] + 60, BR.r[1]); n(); }); E2.forEach(function (s, i) { s && walk(s, s.x + 46, s.y, 120, function () { c2Face(s, r.x, r.y); }); }); n();
+      if (G[2]) walk(G[2], BR.a[0] + 92, BR.a[1] - 22, 160, function () { c2Face(G[2], a.x, a.y); n(); }); if (G[3]) walk(G[3], BR.a[0] + 96, BR.a[1] + 22, 160, function () { c2Face(G[3], a.x, a.y); n(); });
+      if (a) walk(a, BR.a[0], BR.a[1], 100, function () { c2Face(a, BR.a[0] + 90, BR.a[1]); }); shot([r, a].concat(G), 1.2, 700); }, 6000);
+    var P1 = pair(function (fin) { var s = E2[0] || r; shot([r].concat(E2), 1.6, 500); [0, 1, 2, 3].forEach(function (i) { later(i * 190, function () { fx('ch2sHit', r.x + (i % 2 ? -14 : 14), r.y - SPH * (0.45 + 0.08 * (i % 2)), 240); sfx('hit', 0.75); try { wShake(); } catch (e) {} }); });
+      later(800, function () { hitReact(r, s, function () { lie(1); try { wShake(); } catch (e) {} later(700, fin); }); }); }, 4500);
+    /* the corner: all four turn together and close on her; ends on her down on one knee, holding her ribs */
+    var END = [[-66, -4], [66, -4], [-38, -44], [38, -44]];
+    var P2 = pair(function (fin) { if (!a) { fin(); return; } G.forEach(function (s) { c2Face(s, a.x, a.y); }); shot([a].concat(G), 1.5, 600);
+      var n = both(G.length || 1, function () { G.forEach(function (s) { c2Face(s, a.x, a.y); idle(s); }); shot([a].concat(G), 2.1, 600); guardsHit(function () { later(1200, fin); }); }); if (!G.length) n();
+      later(300, function () { G.forEach(function (s, i) { walk(s, a.x + END[i][0], a.y + END[i][1], 150, n); }); }); }, 9000);
+    return [F(stage)].concat(ins(L, [[/Ryo lunges at the nearest one/, P0[0]], [/Ryo lunges at the nearest one/, P0[1], 1], [/A hard hit\. Ryo hits the ground/, P1[0]], [/A hard hit\. Ryo hits the ground/, P1[1], 1],
       [/Then they turn on her/, P2[0]], [/Then they turn on her/, P2[1], 1]])); };
   function kneelNpc(s) { var id = s.el && s.el.dataset.who; if (id && IMG[id + '_kn'] && typeof frameBg === 'function') { s.el.style.backgroundImage = 'url(' + IMG[id + '_kn'] + ')'; frameBg(s.el, id + '_kn', 2, 0, s.el.offsetWidth, s.el.offsetHeight); } }
 
@@ -83467,7 +83495,8 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
         /* plays under the narration line (go() at once): Ryo lifts, Genji steps in and presses him back down as the line is read */
         sitUp2(function () { later(350, function () { sitUp2(function () { if (g) walk(g, gx, gy, 70, function () { c2Face(g, COT[0], COT[1]); }); }, 0); }); }, 1);
         if (g) { later(200, function () { walk(g, gx - 30, gy - 12, 90, function () { c2Face(g, COT[0], COT[1]); }); }); } go(); }],
-      [/He finishes the tape and stands/, function (go) { genjiTo(DOOR[0], DOOR[1] - 26, [COT[0], COT[1]], function () { backlight(1); go(); }); }]])); };
+      [/He finishes the tape and stands/, function (go) { /* HBX: round the east end of the card table (world ~966-1128 x 630-705), never through it */ var g = typeof g38G === 'function' ? g38G() : null;
+        if (!g) { go(); return; } var P = [[1172, 640], [1166, 748], [900, 790], [DOOR[0], DOOR[1] - 26]], i = 0; (function nx() { if (i >= P.length) { c2Face(g, COT[0], COT[1]); backlight(1); go(); return; } var q = P[i++]; walk(g, q[0], q[1], 120, nx); })(); }]])); };
   STG.wakeBlk = function (L) { function pre() { wakeSet(false); aoiSit('aoi_wrap', 0); var g = typeof g38G === 'function' ? g38G() : null; if (g) { g.x = G38.ROPES.r[0]; g.y = G38.ROPES.r[1] + 40; place(g, 0); c2Face(g, SEAT[0], SEAT[1]); } snapCam(); } STG.pre = pre;
     return [F(function (go) { if (STG.pre) { STG.pre(); STG.pre = null; } go(); })].concat(ins(L, [
       [/He looks at Aoi, who is wrapping her own hand/, function (go) { var a = W.aoi; if (a && a._stg) frames(a._stg, [0, 1, 2], 260); sitUp(go); }],
@@ -83489,7 +83518,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function stgMarks() { if (!on()) return; var S = c2S(), e = S.e || {}, st = step(), busy = !!(W.cut || W.chbBusy);
     /* a refresh that lands mid-cutscene (the noodle-cart plant, a street clash) clears the marks; re-check once the scene ends (one short timer while busy, nothing when idle) */
     if (busy) { if (!STG.mkT) STG.mkT = setTimeout(function () { STG.mkT = 0; try { stgMarks(); } catch (eR) {} }, 500); } else if (STG.mkT) { clearTimeout(STG.mkT); STG.mkT = 0; }
-    mk(spr('hbVend'), !busy && st === 0 && !e.hbV, 1); mk(spr('hbLook'), !busy && st === 0 && !e.hbL, 1); mk(spr('hbEnf'), !busy && st === 1 && !e.hbE); mk(spr('hbG1'), !busy && st === 2 && !e.hbB); mk(spr('hbBan'), !busy && st === 3 && !e.banL1);
+    mk(root.FFF_FC && FFF_FC.cur && FFF_FC.cur(), !busy && st === 0 && !e.hbNoodle, 1); mk(spr('hbEnf'), !busy && st === 1 && !e.hbE); mk(spr('hbG1'), !busy && st === 2 && !e.hbB); mk(spr('hbBan'), !busy && st === 3 && !e.banL1);
     var g = typeof g38G === 'function' ? g38G() : null; if (g) mk(g, !busy && typeof CQ !== 'undefined' && S.qa === CQ.arrive && !e.genji && c2Room() === 'gym'); }
   STG.marks = stgMarks;
   /* CH2STG_END */
@@ -83595,31 +83624,36 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   /* ---------- the Hunting Ban plant (CH2BAN step 0 / 1, once) ---------- */
   function huntStep() { var S = c2S(); return S.qa === 'cq2_hunt' ? (S.q.cq2_hunt | 0) : -1; }
   var lastX = null;
-  function trip() { var r = W.ryo; if (!r) return false; var e = E(); if (e.hbNoodle || cleared()) { lastX = null; return false; }
+  function trip() { return false; /* HBX: Kame-jii is a Talk scene now (Hunting Ban Step 0); the walk-by tripwire is retired so it can never double-fire */ }
+  function tripOld() { var r = W.ryo; if (!r) return false; var e = E(); if (e.hbNoodle || cleared()) { lastX = null; return false; }
     var st = huntStep(); if (st !== 0 && st !== 1) { lastX = null; return false; }
     if (busy()) { lastX = r.x; return false; }
     var x0 = lastX; lastX = r.x; if (x0 == null) return false;
     if ((x0 < TRIP && r.x >= TRIP) || (x0 > TRIP && r.x <= TRIP)) { plant(x0 < TRIP ? 1 : -1); return true; } return false; }
   function lock(onn) { W.cut = !!onn; W.dlg = !!onn; W.fcBusy = onn ? 1 : 0; if (W.ryo) W.ryo.v = 0; W.path = []; }
+  function stand(x, fx, fy) { if (!x) return; try { x.v = 0; x.run = 0; x.actMove = 0; x.ph = 0; if (typeof v640MapStand === 'function') v640MapStand(x, x.dir); } catch (e) {}
+    try { if (fx != null && typeof c2Face === 'function') c2Face(x, fx, fy); } catch (e) {} try { x.ph = 0; if (typeof animWalk === 'function') animWalk(x, 0); } catch (e) {} try { place(x, 0); } catch (e) {} } /* idle standing frame, never a frozen mid-stride */
+  function walkTo(x, tx, ty, done) { var d = 0, fin = function () { if (d++) return; done(); }; if (!x || typeof c2Walk !== 'function') { if (x) { x.x = tx; x.y = ty; } fin(); return; } c2Walk(x, tx, ty, 120, fin); later(3200, function () { if (!d) { x.x = tx; x.y = ty; } fin(); }); }
+  /* HBX: Hunting Ban Step 0 is this talk (Ryo walks up and asks after the man in the gray coat); the old walk-by plant is gone */
   function plant(dir) { var e = E(), r = W.ryo, a = W.aoi, s = spawn(); if (!s) return; e.hbNoodle = 1; sv(); evx('plant:start'); lock(1);
-    /* walk-back: a crossing off the lane (any y) puts them on the lane just past the cart, like laneGate */
-    /* the group, out of the crate shadow: Ryo a step past him on the kerb in front of the crates, Aoi between them; a warm pool of light under them */
-    /* always the east kerb (the cart is west): Aoi and Ryo stand in the gaps between the hanging lanterns so nothing covers them */
-    var rx = KX + 150, ry = 2756; r.x = rx; r.y = ry; try { place(r, 0); } catch (e1) {} try { if (a) { a.x = KX + 75; a.y = ry + 2; place(a, 0); } } catch (e2) {}
-    /* she speaks in this beat, so she is on screen for it (prior visibility restored after) */
-    var aVis = a && a.el ? a.el.style.visibility : ''; if (a && a.el) a.el.style.visibility = '';
-    hi([r, a], true);
-    try { if (typeof c2Face === 'function') { c2Face(r, s.x, s.y); if (a) c2Face(a, s.x, s.y); } } catch (eF) {}
-    lamp(true, (KX + rx) / 2, ry);
-    try { if (typeof resetTrail === 'function') resetTrail(r.x, r.y, 0); } catch (e3) {}
-    W.camFocus = [r, a, s].filter(Boolean); /* camera pans (no snap) to the group's centre; restored after the beat */
-    var pre = [D('A noodle cart at the mouth of a side street. The lantern on it is out. The old man who runs it stands with his back to the street, face to the wall.'),
+    var rx = KX + 150, ry = 2756, aVis = a && a.el ? a.el.style.visibility : ''; if (a && a.el) a.el.style.visibility = '';
+    var n = a ? 2 : 1, go = function () { if (--n) return; stand(r, s.x, s.y); stand(a, s.x, s.y); try { if (typeof resetTrail === 'function') resetTrail(r.x, r.y, 0); } catch (e3) {} beat(); };
+    W.camFocus = [r, a, s].filter(Boolean); hi([r, a], true); lamp(true, (KX + rx) / 2, ry);
+    walkTo(r, rx, ry, go); if (a) walkTo(a, KX + 75, ry + 2, go);
+    function beat() { var pre = [['ryo', 'Hey. Old man. Tall guy, long gray coat. He come through here?'], D('No answer. The lantern on the noodle cart is out. The old man stands with his back to the street, face to the wall.'),
       D('Purple is coming off him like heat off a road. He\u2019s muttering at the bricks.'), ['fc_kameP', '{quiet}\u2026watching\u2026 always watching\u2026{/quiet}']];
     scene(null, pre, function () { W.dlg = true; spin(s, dir, function () {
       var L = [['fc_kameP', '{slow}I see you\u2026{/slow}'], ['fc_kameP', '{slow}I\u2019m watching\u2026{/slow}'], ['aoi', 'Ryo. Look at him. The dark\u2019s all over him.']]
-        .concat(pp({ fierce: [['ryo', '{fast}Crazy old man. Ban\u2019s this way.{/fast}']], strategic: [['ryo', '{brisk}Street crazy. Not our target. East.{/brisk}']], balanced: [['ryo', '{quiet}\u2026He\u2019s just a crazy old man, Aoi. Come on. We\u2019ll lose him.{/quiet}']] }))
-        .concat([D('Aoi looks back once. The old man has already turned back to the wall.')]);
-      scene(null, L, function () { FC.phase = 'back'; face(s, UP); glow(s, true); W.camFocus = null; lamp(false); hi([r, a], false); if (a && a.el && aVis === 'hidden') a.el.style.visibility = 'hidden'; lock(0); W.dlg = false; FC.phase = ''; evx('plant:done'); }); }); }); }
+        .concat(pp({ fierce: [['ryo', '{fast}Crazy old man. Ban\u2019s this way.{/fast}']], strategic: [['ryo', '{brisk}Street crazy. Not our target. East.{/brisk}']], balanced: [['ryo', '{quiet}\u2026He\u2019s just a crazy old man, Aoi. Come on. We\u2019ll lose him.{/quiet}']] }));
+      scene(null, L, function () { W.dlg = true; FC.phase = 'back'; face(s, UP); glow(s, true); stand(r, r.x + 200, r.y); stand(a, s.x, s.y); evx('plant:back');
+        scene(null, [D('Aoi looks back once. The old man has already turned back to the wall.')], function () { W.dlg = true; stand(a, a.x + 300, a.y - 30); W.camFocus = [r, a].filter(Boolean);
+          var L3 = [['aoi', 'Wait\u2014down the lane. Same dark as the station, only heavier.'], D('She is looking east, past the hanging lanterns, toward the Lucky 7 corner.')]
+            .concat(pp({ fierce: [['ryo', '{fast}Then that\u2019s where Ban is.{/fast}']], strategic: [['ryo', '{brisk}The Lucky 7 corner. Ban\u2019s people.{/brisk}']], balanced: [['ryo', '{quiet}The Lucky 7 corner. Stay close.{/quiet}']] }));
+          scene(null, L3, function () { W.camFocus = null; lamp(false); hi([r, a], false); if (a && a.el && aVis === 'hidden') a.el.style.visibility = 'hidden'; lock(0); W.dlg = false; FC.phase = ''; evx('plant:done');
+            try { if (root.CH2BAN && CH2BAN.kameDone) CH2BAN.kameDone(); } catch (eK) {} }); }); }); }); }); } }
+  FC.talkable = function () { var e = E(); return !e.hbNoodle && !cleared() && huntStep() === 0; };
+  FC.talk = function () { if (busy() || !FC.talkable()) return; var r = W.ryo, s = spawn(); plant(r && s && r.x < s.x ? 1 : -1); };
+  FC.cur = function () { return alive(K.s) ? K.s : null; }; FC.at = [KX, KY];
   /* the spin: wall -> street -> finger on Ryo (finite timers) */
   function spin(s, dir, done) { FC.phase = 'spin'; var toRyo = W.ryo && W.ryo.x > s.x ? RIGHT : LEFT, side = toRyo === RIGHT ? LEFT : RIGHT;
     face(s, side); later(110, function () { face(s, DOWN); later(110, function () { face(s, toRyo); FC.phase = 'point'; evx('plant:point');
