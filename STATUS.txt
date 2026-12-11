@@ -5,3 +5,4 @@ Step2 done: before capture probe OK (scratch/probe), Nails art compared (RA rig 
 5) Full clip -> review/nails_demo.mp4 (1797f, 59.9s, 390x844 h264 yuv420p, no audio); contact sheet; before_scene.mp4 + before_contact.png; closeup sheets. DONE (preview only, not pushed).
 6) v2 restage: secret Nails takedown (mirrored, lookout call), Nails/lookout talk, Aoi+Ryo whispers, Ryo AC2 on lookout w/ Aoi visible, GLOW restored. Final capture d6 -> review/nails_demo_v2.mp4
 7) v2 DONE: review/nails_demo_v2.mp4 (3363f, 112.1s), nails_demo_v2_contact.png, v2_handoff_closeup/laydown_closeup/ryo_aoi_sequence. Preview only; not pushed.
+8) v3: back to v1 structure + lookout call, Nails->booth facing front, v1 Ryo approach. review/nails_demo_v3.mp4 (2921f, 97.4s). Preview only; not pushed.
