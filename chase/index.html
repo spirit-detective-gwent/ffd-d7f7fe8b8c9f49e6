@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>The Blade and the Flame - the chase</title>
+<style>
+ html,body{margin:0;height:100%;background:#0b0810;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+ #wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+ canvas{touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+</style></head>
+<body><div id="wrap"><canvas id="c" width="390" height="844"></canvas></div>
+<script>/* the game (parent) hands over its audio, the end hook and test switches before the chase scripts run */
+try{var P=window.parent;if(P&&P!==window&&P.FFF_MB&&P.FFF_MB.host){window.FFF_HOST=P.FFF_MB.host(window);window.CHASE_END=window.FFF_HOST.end;if(window.FFF_HOST.lose)window.P7_LOSE=true;}}catch(e){}
+window.SAMPLE_URLS={"horn":"snd/horn.wav?v=mb1","metalA":"snd/metalA.wav?v=mb1","metalB":"snd/metalB.wav?v=mb1","slam":"snd/slam.wav?v=mb1","hit":"snd/hit.wav?v=mb1","wood":"snd/wood.wav?v=mb1","thud":"snd/thud.wav?v=mb1","clinkA":"snd/clinkA.wav?v=mb1","clinkB":"snd/clinkB.wav?v=mb1","debris":"snd/debris.wav?v=mb1","boom":"snd/boom.wav?v=mb1","tink":"snd/tink.wav?v=mb1","wqimp":"snd/wqimp.wav?v=mb1","wimp25":"snd/wimp25.wav?v=mb1","wbreak3":"snd/wbreak3.wav?v=mb1","rmeat1":"snd/rmeat1.wav?v=mb1","rmeat2":"snd/rmeat2.wav?v=mb1","rhit7":"snd/rhit7.wav?v=mb1","wsp1":"snd/wsp1.wav?v=mb1","spl7":"snd/spl7.wav?v=mb1","msheet3":"snd/msheet3.wav?v=mb1","msheet6":"snd/msheet6.wav?v=mb1","mbfall1":"snd/mbfall1.wav?v=mb1","mslam":"snd/mslam.wav?v=mb1","mclose":"snd/mclose.wav?v=mb1","chood":"snd/chood.wav?v=mb1","cmh2":"snd/cmh2.wav?v=mb1","wallaB":"snd/wallaB.wav?v=mb1"};</script>
+<script src="assets.js?v=mb10"></script>
+<script src="route.js?v=mb10"></script>
+<script src="audio.js?v=mb10"></script>
+<script src="restyle.js?v=mb10"></script>
+<script src="ui.js?v=mb10"></script>
+<script src="game.js?v=mb10"></script>
+</body></html>
