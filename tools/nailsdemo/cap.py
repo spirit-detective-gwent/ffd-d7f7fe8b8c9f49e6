@@ -11,7 +11,7 @@ OUT = sys.argv[1]; MODE = sys.argv[2] if len(sys.argv) > 2 else 'probe'; os.make
 m.PORT = int(os.environ.get('PORT', '8987')); FPS = 30.0; PATHK = os.environ.get('PATHK', 'balanced'); MAXS = float(os.environ.get('MAXS', '150'))
 VCLK = re.search(r'VCLK = r"""(.*?)"""', open(HERE / 'vclk.js.txt').read(), re.S).group(1)
 ev, skipall, HUSH = m.ev, m.skipall, m.HUSH
-NEXT = "(function(){var b=[...document.querySelectorAll('button')].filter(function(x){return /^(Next|OK|Continue|Take|Got)/.test((x.textContent||'').trim())&&x.offsetParent!==null})[0];if(b){b.click();return (b.textContent||'').trim()}var d=document.getElementById('wdlg');if(d&&d.classList.contains('on')){d.click();return 'dlg'}return null})()"
+NEXT = "(function(){var b=[...document.querySelectorAll('button')].filter(function(x){return /^(Next|OK|Continue|Take|Got|Nice)/.test((x.textContent||'').trim())&&x.offsetParent!==null})[0];if(b){b.click();return (b.textContent||'').trim()}var d=document.getElementById('wdlg');if(d&&d.classList.contains('on')){d.click();return 'dlg'}return null})()"
 DLG = "(function(){var d=document.getElementById('wdlg');if(d&&d.classList.contains('on'))return (d.innerText||'').replace(/\\s+/g,' ').trim().slice(0,200);var c=document.getElementById('wnmove');if(c&&c.classList.contains('on'))return 'CARD:'+(c.innerText||'').replace(/\\s+/g,' ').trim().slice(0,80);return ''})()"
 async def boot(p, errs):
     b = await p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage'])
@@ -40,24 +40,28 @@ async def main():
         r = await ev(pg, "(function(){try{W.n13arc='paid';c2Enter('arcade');return 'ok'}catch(e){return 'err '+e.message}})()"); print('enter', r, flush=True)
         await pg.wait_for_timeout(200)
         await pg.evaluate("window.__vfreeze()"); dt = 1000.0 / FPS
-        n = 0; hold = 0; last = ''; seq = []; started = False
+        n = 0; seq = []; prev = ''; stable = 0; hold = None; SKIP = int(os.environ.get('SKIPF', '0'))
+        def core(t): return re.split(r' (Next|OK|Nice)', t)[0]
         while n < FPS * MAXS:
             await pg.evaluate("window.__vadv(%f)" % dt)
-            d = await ev(pg, DLG)
-            if not started:
-                if await ev(pg, "(function(){try{return c2Room()==='arcade'&&!!document.getElementById('wdlg')}catch(e){return false}})()") or n > 300: started = True
-                else: n += 0; 
-            if MODE == 'clip' or n % 15 == 0: await pg.screenshot(path=f'{OUT}/f{n:04d}.png')
+            d = await ev(pg, DLG); c = core(d) if d else ''
+            if (MODE == 'clip' and n >= SKIP) or n % 15 == 0: await pg.screenshot(path=f'{OUT}/f{n:04d}.png')
             seq.append({'f': n, 'dlg': d})
-            if d:
-                if d != last: last = d; hold = int(FPS * (1.4 + 0.045 * len(d))) if not d.startswith('CARD') else int(FPS * 3.0)
-                hold -= 1
-                if hold <= 0: c = await ev(pg, NEXT); seq[-1]['next'] = c; last = ''
-            else: last = ''
+            if c:
+                if c != prev: stable = 0; prev = c
+                else: stable += 1
+                if stable == 3 and hold is None: hold = int(FPS * (3.2 if c.startswith('CARD') else (0.9 + 0.032 * len(c))))
+                if hold is not None:
+                    hold -= 1
+                    if hold <= 0: seq[-1]['next'] = await ev(pg, NEXT); hold = None; stable = -99
+            else: prev = ''; stable = 0; hold = None
             n += 1
-            st = await ev(pg, "(function(){try{return c2S().e.n13}catch(e){return null}})()")
-            if st == 'turn' and not d:
-                for i in range(int(FPS * 1.5)): await pg.evaluate("window.__vadv(%f)" % dt); await pg.screenshot(path=f'{OUT}/f{n:04d}.png') if MODE == 'clip' else None; n += 1
+            stt = await ev(pg, "(function(){try{return c2S().e.n13}catch(e){return null}})()")
+            if stt == 'turn' and not d:
+                for i in range(int(FPS * 1.5)):
+                    await pg.evaluate("window.__vadv(%f)" % dt)
+                    if MODE == 'clip': await pg.screenshot(path=f'{OUT}/f{n:04d}.png')
+                    n += 1
                 break
         log = await ev(pg, "JSON.stringify(window.__all)"); au = await ev(pg, "JSON.stringify(window.__au||[])")
         json.dump({'frames': n, 'seq': seq, 'log': json.loads(log), 'au': json.loads(au), 'errors': errs}, open(f'{OUT}/log.json', 'w'), indent=1)

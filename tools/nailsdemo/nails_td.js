@@ -30,12 +30,12 @@
   var VN = [ /* Sabu, facing away (right) */
     [0, UP], [17.4, UP],
     [18, vm({ leg: { L: { t: 0.1, k: 0.15 }, R: { t: -0.05, k: 0.1 } }, arm: { L: { a: 1.2, b: 1.3 }, R: { a: 1.1, b: 1.4 } }, lean: -0.16, nodN: -0.3, air: 2 }), 'lin'],        /* the arm takes his neck */
-    [21, vm({ leg: { L: { t: 0.35, k: 0.5 }, R: { t: 0.05, k: 0.2 } }, arm: { L: { a: 2.0, b: 1.5 }, R: { a: 1.9, b: 1.6 } }, lean: -0.36, nodN: -0.45, air: 9 }), 'out'],        /* hauled back, up on his toes */
-    [24, vm({ leg: { L: { t: 0.95, k: 1.3 }, R: { t: 0.15, k: 0.3 } }, arm: { L: { a: 2.1, b: 1.4 }, R: { a: 1.8, b: 1.6 } }, lean: -0.42, nodN: -0.35, air: 14 })],             /* kicks */
-    [27, vm({ leg: { L: { t: 0.2, k: 0.35 }, R: { t: 1.05, k: 1.4 } }, arm: { L: { a: 1.9, b: 1.6 }, R: { a: 2.1, b: 1.3 } }, lean: -0.34, nodN: -0.5, air: 12 })],
-    [30, vm({ leg: { L: { t: 0.85, k: 1.1 }, R: { t: 0.3, k: 0.5 } }, arm: { L: { a: 2.0, b: 1.5 }, R: { a: 1.8, b: 1.5 } }, lean: -0.44, nodN: -0.3, air: 13 })],
-    [33, vm({ leg: { L: { t: 0.35, k: 0.6 }, R: { t: 0.55, k: 0.85 } }, arm: { L: { a: 1.5, b: 1.2 }, R: { a: 1.4, b: 1.3 } }, lean: -0.4, nodN: -0.15, air: 12 })],           /* weaker */
-    [36, vlimp(11)], [40, vlimp(10)],                                                                                                                                          /* goes limp: arms drop, head lolls */
+    [21, vm({ leg: { L: { t: 0.35, k: 0.5 }, R: { t: 0.05, k: 0.2 } }, arm: { L: { a: 2.0, b: 1.5 }, R: { a: 1.9, b: 1.6 } }, lean: -0.36, nodN: -0.45, air: 6 }), 'out'],        /* hauled back, up on his toes */
+    [24, vm({ leg: { L: { t: 0.95, k: 1.3 }, R: { t: 0.15, k: 0.3 } }, arm: { L: { a: 2.1, b: 1.4 }, R: { a: 1.8, b: 1.6 } }, lean: -0.42, nodN: -0.35, air: 9 })],             /* kicks */
+    [27, vm({ leg: { L: { t: 0.2, k: 0.35 }, R: { t: 1.05, k: 1.4 } }, arm: { L: { a: 1.9, b: 1.6 }, R: { a: 2.1, b: 1.3 } }, lean: -0.34, nodN: -0.5, air: 7 })],
+    [30, vm({ leg: { L: { t: 0.85, k: 1.1 }, R: { t: 0.3, k: 0.5 } }, arm: { L: { a: 2.0, b: 1.5 }, R: { a: 1.8, b: 1.5 } }, lean: -0.44, nodN: -0.3, air: 9 })],
+    [33, vm({ leg: { L: { t: 0.35, k: 0.6 }, R: { t: 0.55, k: 0.85 } }, arm: { L: { a: 1.5, b: 1.2 }, R: { a: 1.4, b: 1.3 } }, lean: -0.4, nodN: -0.15, air: 7 })],           /* weaker */
+    [36, vlimp(6)], [40, vlimp(5)],                                                                                                                                          /* goes limp: arms drop, head lolls */
     [43, mk({ leg: { L: { t: 1.25, k: 0.7 }, R: { t: 1.15, k: 0.9 } }, arm: { L: { a: 0.5, b: 0.3 }, R: { a: 0.4, b: 0.3 } }, lean: -0.85, nodN: 0.25, air: 12, eyes: 'shut', mouth: 'pain' })], /* lowered, legs fold out */
     [45.5, mk({ leg: { L: { t: 1.5, k: 0.35 }, R: { t: 1.4, k: 0.5 } }, arm: { L: { a: 1.0, b: 0.3, s: 0.4 }, R: { a: 0.9, b: 0.3, s: 0.4 } }, lean: -1.12, nodN: -0.1, air: 16, eyes: 'shut', mouth: 'pain' })],
     [46.6, mk({ leg: { L: { t: 1.7, k: 0.5 }, R: { t: 1.6, k: 0.6 } }, arm: { L: { a: 1.6, b: 0.3, s: 0.5 }, R: { a: 1.4, b: 0.4, s: 0.5 } }, lean: -1.4, nodN: -0.2, air: 7, eyes: 'shut', mouth: 'pain' }), 'lin'], /* the last inches (slow motion) */
@@ -52,9 +52,9 @@
       if (!C || C.vic !== vic || C.K !== K) { C = this._c = { vic: vic, K: K, xs: [] }; var r = 0, prev = null;
         for (var i = 0; i <= 12; i++) { var P = F.rotoCw(i / 12, 'NAILS'), J = jts('NAILS', P), st = P.stance, x = { L: J.ankL[0] * Math.cos(A) + J.ankL[2] * Math.sin(A), R: J.ankR[0] * Math.cos(A) + J.ankR[2] * Math.sin(A) }; if (prev) r -= x[st] - prev[st]; prev = x; C.xs.push(r); }
         var vo21 = { cx: vx - 7 * K, gy: o.gy, k: K }, Jv = jts(vic, VN[3][1]), vch = scr(Jv.pel, vo21), Jn = jts('NAILS', NK[3][1]), nch = scr(Jn.pel, z0);
-        C.xC = vch[0] - nch[0] - 22 * K; /* his hips tight behind Sabu's */
-        var Jf = jts(vic, mk(FLAT)), vh = scr(Jf.head, vo21), Jk = jts('NAILS', NK[7][1]), kk = scr(Jk.kneeL, z0); C.xK = vh[0] - kk[0] - 9 * K; /* kneels at his head */
-        C.x12 = C.xC - 26 * K; }
+        C.xC = vch[0] - nch[0] - 26 * K; /* his hips tight behind Sabu's */
+        var Jf = jts(vic, mk(FLAT)), vh = scr(Jf.head, vo21), Jk = jts('NAILS', NK[7][1]), kk = scr(Jk.kneeL, z0); C.xK = vh[0] - kk[0] - 20 * K; /* kneels at his head */
+        C.x12 = C.xC - 40 * K; }
       if (f < 12) { aP = F.rotoCw(f / 12, 'NAILS'); ax = C.x12 + (C.xs[Math.floor(f)] - C.xs[12]) * K; }
       else { aP = trk(NK, f); ax = f < 18 ? lerp(C.x12, C.xC, ez((f - 12) / 6)) : f < 38 ? C.xC + 2 * K * Math.sin((f - 18) * 0.9) * (1 - ez((f - 34) / 4)) : f < 46.5 ? lerp(C.xC, C.xK, ez((f - 38) / 8.5)) : f < 60 ? C.xK : lerp(C.xK, C.xK - 18 * K, ez((f - 60) / 12)); }
       aP.mouth = 'grit'; var ao = { cx: ax, gy: o.gy, k: K };
