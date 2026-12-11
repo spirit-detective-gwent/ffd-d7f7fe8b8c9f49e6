@@ -55970,7 +55970,7 @@ function camPan(to, o, done) {
     try { lockIn(false); } catch (e2) {} }
   /* and the chain itself is re-derived on each town visit, so an interrupted hand-off (quest closed, next one not yet opened) heals */
   function chainRepair() { var n = NS(), w = won(), ch = 0;
-    if (n.udon && (n.udonFin || (n.udonTry | 0) >= 3) && !qOn('west') && !qDone('west') && !((root.FFF_GS && FFF_GS.live && nailsRun()) && !(FFF_GS.took && FFF_GS.took('ud')))) { w.udon = 1; /* v6.5.66: a beat cut short replays (udonResume) before this fallback */ setStg('west', stg('west') || 'w1'); qOpen('west'); ch = 1; }
+    if (n.udon && (n.udonFin || (n.udonTry | 0) >= 3) && !qOn('west') && !qDone('west') && !(root.FFF_GS && FFF_GS.live && nailsRun())) { w.udon = 1; /* ch2-unblock: on the Nails run Goda's jobs open with his ground (FFF_GS godaJobs), not off Udon Corner */ /* v6.5.66: a beat cut short replays (udonResume) before this fallback */ setStg('west', stg('west') || 'w1'); qOpen('west'); ch = 1; }
     if (qDone('west')) { w.west = 1; if (!E().vend_x2st) { E().vend_x2st = 1; ch = 1; } ginko('Q2', 'dagashi'); if (!qOn('cold') && !qDone('cold')) { setStg('cold', 0); qOpen('cold'); ch = 1; } }
     if (qOn('cold') && (stg('cold') | 0) < 3 && crewsDown('nq_c') === 3) { setStg('cold', 3); qStep('cold', 1); ch = 1; }
     if (qOn('paint') && crewsDown('nq_p') === 3 && !NS().paintFin) { setStg('paint', 3); whenFree(paintFin); ch = 1; }
@@ -74863,9 +74863,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function briefDue() { if (!nailsRun() || !introDone()) return -1; for (var i = 0; i < 4; i++) { if (briefed(i)) continue; if (i === 0 || seal(ORDER[i - 1])) return i; return -1; } return -1; }
   TK.briefDue = briefDue;
   /* ch2-unblock: the first briefing straight after the Alley Cat talk; Flip (Nails' lieutenant) walks in from the door first */
-  TK.briefNow = function (pre) { if (briefDue() !== 0 || room() !== 'arcade') return false; var L = C2LM.arcade, b = W.c2n && W.c2n.boss, bx = b ? b.x : L.bat[0], by = b ? b.y : L.bat[1], tx = bx - 110, ty = by + 80;
-    if (!alive(BFLIP)) BFLIP = npc('n13flip', tx, ty + 220, -Math.PI / 2); BFLIP.el.style.display = ''; W.c2busy = 1; W.dlg = true; ev('world:tk:flip:in');
-    var n = 0, go2 = function () { if (n++) return; W.c2busy = 0; W.dlg = false; try { BFLIP.x = tx; BFLIP.y = ty; place(BFLIP, 0); BFLIP.el.style.display = ''; c2Face(BFLIP, W.ryo.x, W.ryo.y); } catch (e) {} if (pre && pre.length) talk(pre, function () { briefScene(0); }); else briefScene(0); };
+  TK.briefNow = function (pre) { if (briefDue() !== 0 || room() !== 'arcade') return false; var L = C2LM.arcade, b = W.c2n && W.c2n.boss, bx = b ? b.x : L.bat[0], by = b ? b.y : L.bat[1], rx = W.ryo ? W.ryo.x : bx, ry = W.ryo ? W.ryo.y : by + 200, tx = rx + 58, ty = ry - 34, sx = rx + 40, sy = ry + 120;
+    /* ch2-unblock: Flip walks in from the door behind Ryo to stand at his shoulder, all inside the camera, so the walk is seen */
+    if (!alive(BFLIP)) BFLIP = npc('n13flip', sx, sy, -Math.PI / 2); else { BFLIP.x = sx; BFLIP.y = sy; try { place(BFLIP, 0); } catch (e) {} } BFLIP._off = false; BFLIP.el.style.visibility = ''; BFLIP.el.style.display = ''; W.c2busy = 1; W.path = []; if (W.ryo) W.ryo.v = 0; ev('world:tk:flip:in');
+    var n = 0, go2 = function () { if (n++) return; W.c2busy = 0; try { BFLIP.x = tx; BFLIP.y = ty; place(BFLIP, 0); BFLIP.el.style.display = ''; c2Face(BFLIP, W.ryo.x, W.ryo.y); } catch (e) {} if (pre && pre.length) talk(pre, function () { briefScene(0); }); else briefScene(0); };
     (W.c2a = W.c2a || []).push({ s: BFLIP, tx: tx, ty: ty, sp: 110, fa: -Math.PI / 2, done: go2 }); setTimeout(go2, 4500); return true; };
   var NB = TK.NB = {
     b0: [['mb2_arcade', 'Sit down. Not on the crate. That\u2019s Flip\u2019s.'], ['mb2_arcade', 'Here\u2019s the job. When we\u2019re done, every street on that map is Punk red.'], ['aoi', 'Every street. Four crews.'],
@@ -74877,7 +74878,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     d1: [['', '<p class="dim">Nails turns Masa\u2019s medallion over in his fingers. For a moment the light on it goes purple.</p>'], ['mb2_arcade', 'Masa\u2019s token. Clean work.'], ['mb2_arcade', 'Keep it. I don\u2019t carry other men\u2019s medals.'],
       ['aoi', 'You could have taken the depot yourself.'], ['mb2_arcade', '{slow}Could have.{/slow} I wanted to see if you would.']],
     d1R: { fierce: [['ryo', 'Now you\u2019ve seen.']], strategic: [['ryo', 'And now you know we can.']], balanced: [['ryo', 'Nobody on the quay got hurt. That matters to us.']] },
-    d1E: [['mb2_arcade', 'G\u014dda next. The Hustlers hold the west. The udon corner, the side street, the hotel row, the wall.'], ['mb2_arcade', 'Start at Kitsune Udon. Take the corner and the west follows. Then his bathhouse.'], ['n13flip', 'Udon corner. I\u2019ll text when the shutter goes up.']],
+    d1E: [['mb2_arcade', 'G\u014dda next. The Hustlers hold the west. The side street, the hotel row, the wall.'], ['mb2_arcade', 'Side street and the hotel first. Then the wall. Then his bathhouse.'], ['n13flip', 'I\u2019ll text when the shutters go up.']],
     a1: [['ryo', '{quiet}Did you see his hands when he held it?{/quiet}'], ['aoi', 'Purple. Same as the seals.'], ['ryo', 'Whatever is in those medallions has him too.'], ['aoi', 'Then we keep them away from him. Smile. Walk.']],
     d2: [['mb2_arcade', 'The big man. Heard he hit the tiles hard.'], ['aoi', 'He fought for his crew.'], ['mb2_arcade', 'Funny thing. Two medallions, and neither one is on my counter.'], ['mb2_arcade', '{slow}Why is that, kid?{/slow}']],
     d2R: { fierce: [['ryo', 'Because I took them. You want them, come and get them.'], ['mb2_arcade', 'Ha. That\u2019s the right answer.']], strategic: [['ryo', 'Because the coat counts them. If they sit on your counter, he comes here first.'], ['mb2_arcade', '\u2026Good. Keep thinking like that.']], balanced: [['ryo', 'You told me to keep them. Your words.'], ['mb2_arcade', 'So I did. Don\u2019t make me regret it.']] },
@@ -74900,7 +74901,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (i === 1 || i === 3) setTimeout(bossPulse, 300);
     talk(L, function () { T()[k] = 1; ASIDE = 'a' + i; sv(); ev('world:tk:briefed:' + k);
       var nx = ['Masa\u2019s Riders', 'G\u014dda\u2019s Hustlers', 'Jin\u2019s Syndicate', 'The toll'][i];
-      try { qBanner('NAILS\u2019 ORDERS', nx, i === 3 ? 'Walk the row.' : i === 0 ? 'Wagashi Row first.' : i === 1 ? 'Kitsune Udon first.' : 'Chuo-d\u014dri first.'); } catch (eQ) {} });
+      try { qBanner('NAILS\u2019 ORDERS', nx, i === 3 ? 'Walk the row.' : i === 0 ? 'Wagashi Row first.' : i === 1 ? 'West Side first.' : 'Chuo-d\u014dri first.'); } catch (eQ) {} });
   }
   function briefPop() { var due = briefDue(); if (room() !== 'arcade' || due < 0) { if (BFLIP) { kill(BFLIP); BFLIP = null; } return; }
     if (!alive(BFLIP)) { var L = C2LM.arcade; BFLIP = npc('n13flip', L.bat[0] - 110, L.bat[1] + 80, -Math.PI / 4); } }
@@ -78643,9 +78644,13 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function n13done() { return (E().n13 || '') === 'done'; }
   function preSento() { try { return typeof root.FFF_TK_PRE === 'function' ? !!root.FFF_TK_PRE('sento') : true; } catch (e) { return true; } }
   function sealed() { return !!E().seal_sento; }
-  function active(id) { if (!nailsRun() || sealed() || did(id)) return false; if (!n13done() || !preSento()) return false;
-    if (id === 'ud') return true;
-    if (id === 'wc' || id === 'hr') return took('ud');
+  function udOpen() { try { var TK = root.FFF_TKQ; return !(TK && TK.briefDue && TK.briefDue() === 0); } catch (e) { return true; } }
+  /* ch2-unblock (Erik, Dec 11): Udon Corner is one of Masa's streets (open from Nails' first briefing, alongside Wagashi Row);
+     Goda's ground is four streets: West Side Street + Hotel Row first, then the West Wall, then Bath Row. Nothing of Goda's waits on Udon. */
+  function active(id) { if (!nailsRun() || did(id)) return false;
+    if (id === 'ud') return n13done() && udOpen();
+    if (sealed() || !n13done() || !preSento()) return false;
+    if (id === 'wc' || id === 'hr') return true;
     if (id === 'ww') return took('wc') && took('hr');
     if (id === 'bt') return took('ww');
     return false; }
@@ -78655,9 +78660,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   GS.next = function () { return GS.list.filter(function (D) { return active(D.id); }).map(function (D) { return D.id; }); };
   function banner(a, b, c) { try { qBanner(a, b, c); } catch (e) {} }
   var TAKE = {
-    ud: function () { var n = NQ.h.E().nq || (E().nq = {}); n.udon = 1; n.udonFin = 1; n.udonTry = 3; (n.won || (n.won = {})).udon = 1; sv(); try { NQ.openFront(); } catch (e) {}
-      NQ.setStg('west', 'gs'); NQ.qOpen('west'); NQ.setStg('cold', 'gs'); NQ.qOpen('cold');
-      talk([['n13flip', '{quiet}(on the phone){/quiet} Corner\u2019s Nails\u2019 now. Oda-san\u2019s shutter is up.'], ['n13flip', 'G\u014dda\u2019s still got the west side street and the hotel front. Take them in any order.']], function () { banner('NEW JOB', NQ.Q.west.n + ' \u00b7 ' + NQ.Q.cold.n, 'Flip, for Nails'); }); },
+    ud: function () { var n = NQ.h.E().nq || (E().nq = {}); n.udon = 1; n.udonFin = 1; n.udonTry = 3; (n.won || (n.won = {})).udon = 1; if (!E().n13corner) E().n13corner = 'dep'; sv(); try { NQ.openFront(); } catch (e) {}
+      talk([['n13flip', '{quiet}(on the phone){/quiet} Corner\u2019s Nails\u2019 now. Masa\u2019s Riders are off the udon block.'], ['n13flip', 'Oda-san\u2019s shutter is up.']], function () { banner('TAKEN', 'Udon Corner', 'Masa\u2019s ground is Nails\u2019 now'); }); },
     wc: function () { var n = E().nq; (n.won || (n.won = {})).west = 1; E().vend_x2st = 1; NQ.setStg('west', 'done'); NQ.qClose('west', took('hr') ? null : 'cold'); try { NQ.ginko('Q2', 'dagashi'); } catch (e) {} afterPair(); },
     hr: function () { var n = E().nq; (n.won || (n.won = {})).hotel = 1; NQ.setStg('cold', 3); NQ.qClose('cold', took('wc') ? null : 'west'); try { NQ.ginko('Q3', 'drugstore'); } catch (e) {} afterPair(); },
     ww: function () { var n = E().nq; (n.won || (n.won = {})).wall = 1; n.paintFin = 1; NQ.setStg('paint', 3); NQ.qClose('paint', 'door'); try { NQ.ginko('Q4', 'used-book'); } catch (e) {} NQ.qOpen('door');
@@ -78667,8 +78671,13 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function afterPair() { var t = T(); if (!(t.tk.wc && t.tk.hr) || t.pairDone) return; t.pairDone = 1; sv(); NQ.setStg('paint', 'gs'); NQ.qOpen('paint');
     talk([['n13flip', 'West street and the hotel. G\u014dda\u2019s boys are down to the wall. They tag it every night, right across the plaza.']], function () { banner('NEW JOB', NQ.Q.paint.n, 'Flip, for Nails'); }); }
   var FL = 0;
+  function godaJobs() { var t = T(); if (t.gjob) return false; if (took('ud') && E().nq && E().nq.udonFin && (NQ.Q.west && (S().q[NQ.Q.west.id] != null))) { t.gjob = 1; sv(); return false; } /* an old save: Udon already opened them */
+    if (sealed() || !n13done() || !preSento()) return false; t.gjob = 1; sv(); evg('goda:open');
+    try { NQ.setStg('west', 'gs'); NQ.qOpen('west'); NQ.setStg('cold', 'gs'); NQ.qOpen('cold'); } catch (e) { evg('err:goda:' + (e && e.message)); }
+    talk([['n13flip', '{quiet}(on the phone){/quiet} G\u014dda\u2019s next. He\u2019s got the west side street and the hotel front.'], ['n13flip', 'Take them in any order.']], function () { banner('NEW JOB', NQ.Q.west.n + ' \u00b7 ' + NQ.Q.cold.n, 'Flip, for Nails'); }); return true; }
   function flush() { /* back on the town map: a street won in its own room moves the Nails chain on (quietly; the street already played its exit + Map paint) */
     if (FL || room() !== 'town' || gbusy() || anySeq() || !nailsRun()) return;
+    if (godaJobs()) return; /* ch2-unblock: Goda's jobs open with his ground, not off Udon Corner */
     for (var i = 0; i < GS.list.length; i++) { var D = GS.list[i]; if (!did(D.id) || took(D.id)) continue;
       FL = 1; T().tk[D.id] = Date.now(); sv(); evg('take:' + D.id);
       (function (D) { later(400, function () { try { TAKE[D.id](); } catch (e) { evg('err:take:' + D.id + ':' + (e && e.message)); } FL = 0; }); })(D); return; } }
@@ -78677,7 +78686,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function marker() { if (!nailsRun() || room() !== 'town') return null; var L = GS.list.filter(function (D) { return active(D.id); }); if (!L.length) return null;
     var r = W.ryo, D = L.slice().sort(function (a, b) { return r ? Math.hypot(a.street.gate.at[0] - r.x, a.street.gate.at[1] - r.y) - Math.hypot(b.street.gate.at[0] - r.x, b.street.gate.at[1] - r.y) : 0; })[0];
     var qk = { ud: null, wc: 'west', hr: 'cold', ww: 'paint', bt: 'door' }[D.id], Q = qk && NQ.Q[qk];
-    return { qid: Q ? Q.id : 'nq_udon', kind: 'main', lab: D.street.name, x: D.street.gate.at[0], y: D.street.gate.at[1] - 70, dg: 'c2', c2: 'town', rooms: [], loc: D.street.name, n: Q ? Q.n : 'Lookout Corner' }; }
+    return { qid: Q ? Q.id : 'nq_udon', kind: 'main', lab: D.street.name, x: D.street.gate.at[0], y: D.street.gate.at[1] - 70, dg: 'c2', c2: 'town', rooms: [], loc: D.street.name, n: Q ? Q.n : 'Udon Corner' }; }
   GS.marker = marker;
   later(0, function () { if (typeof c2QT === 'function') { var qt0 = c2QT; c2QT = function () { try { var m = marker(); if (m) return m; } catch (e) {} return qt0.apply(this, arguments); }; } });
   /* ---------------- ambient owners: "It's not mine anymore" once as Ryo passes (scenery, no tag, no talk) ---------------- */
@@ -78867,7 +78876,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function cnt(base) { return { 1: base, 2: base, 3: base }; }
   function routeOf(D) { return { id: 'nails', live: true, save: 'gs_' + D.id, pre: D.pre, turf: D.id,
     quest: { active: function () { return active(D.id); }, campaign: function () { return false; }, take: function () { evg('took:' + D.id); } },
-    defenders: { crew: 'goda', name: 'G\u014dda\u2019s Hustlers', sprite: 'c2_hustler', ground: 'G\u014dda\u2019s ground', alertLabel: 'G\u014dda\u2019s alert',
+    defenders: D.id === 'ud' ? { crew: 'masa', name: 'Masa\u2019s Riders', sprite: 'c2_boso', ground: 'Masa\u2019s ground', alertLabel: 'Masa\u2019s alert', /* ch2-unblock (Erik, Dec 11): Udon Corner is Masa's street now */
+      groups: D.groups.map(function (g) { var o = Object.assign({}, g); o.count = cnt(g.n); return o; }) } : { crew: 'goda', name: 'G\u014dda\u2019s Hustlers', sprite: 'c2_hustler', ground: 'G\u014dda\u2019s ground', alertLabel: 'G\u014dda\u2019s alert',
       groups: D.groups.map(function (g) { var o = Object.assign({}, g); o.count = cnt(g.n); return o; }) },
     attacker: { side: 'nails', introChar: 'n13flip', whistleChar: 'n13flip', endCrew: [], ground: 'Nails\u2019 ground', color: '214,36,58', banner: BAN, shopkeeperRecolor: 'nails_purple',
       intro: D.intro, fin: D.fin, finClean: [['n13flip', 'Nobody saw a thing.']], finSeen: [['n13flip', 'Loud. But it\u2019s ours.']], debrief: {} } }; }
@@ -78912,7 +78922,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       { z: 1, name: 'the shutter pair', stations: ['r1', 'r2', 'x1'], n: 2, throwable: { at: [370, 1117], kind: 'bottle' } },
       { z: 2, name: 'the corner lookout', stations: ['r3', 'x2', 'x3'], n: 1 } ],
     twist: { type: 'fryer', roar: 6, quiet: 6, tell: 0.8, k: 0.4, vent: [466, 606] },
-    intro: function (I) { return [['n13flip', I.total + ' of G\u014dda\u2019s lookouts on the udon corner. ' + I.groups + '.'], ['n13flip', 'Oda-san\u2019s fryer vent roars on and off. While it roars they can\u2019t hear a thing. Walk then.'], ['n13flip', 'When it goes quiet, they hear every step. I whistle once if you need it.']]; },
+    intro: function (I) { return [['n13flip', I.total + ' of Masa\u2019s Riders on the udon corner. ' + I.groups + '.'], ['n13flip', 'Oda-san\u2019s fryer vent roars on and off. While it roars they can\u2019t hear a thing. Walk then.'], ['n13flip', 'When it goes quiet, they hear every step. I whistle once if you need it.']]; },
     fin: [['n13flip', 'Corner\u2019s Nails\u2019 now.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'night', rain: 0, lights: [[600, 250, '255,200,130', 140, 0.32, 'lantern'], [140, 120, '255,180,110', 90, 0.22, 'flick']] } };
   GS.STREETS.push(UDON);
@@ -80461,6 +80471,14 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     if (typeof c2ActC === 'function' && !c2ActC._jrgc) { var gA0 = c2ActC; c2ActC = function (k, a) { try { if (a === 'lm_game' && gcOpen() && room() === 'town' && root.FFF_S2P6 && FFF_S2P6.enterRoom) { evj('gc:door'); whenFree(function () { if (room() === 'town' && gcOpen()) FFF_S2P6.enterRoom('gc'); }); return true; } } catch (e) { evj('err:gcdoor:' + (e && e.message)); } return gA0.apply(this, arguments); }; c2ActC._jrgc = 1; }
     if (typeof window.c2DoorGuardOpen === 'function' && !window.c2DoorGuardOpen._jr) { var gO0 = window.c2DoorGuardOpen; window.c2DoorGuardOpen = function (lm) { try { if (lm === 'game' && gcOpen()) return true; } catch (e) {} return gO0.apply(this, arguments); }; window.c2DoorGuardOpen._jr = 1; }
   });
+  /* ch2-unblock (Erik, Dec 11): no generic roaming street crews on the Ch2 town map. The four gang patrols (p_*_street) and the held-street
+     caller pairs (cx_*) never post; the gang-choice border standoffs, quest crews, base-door guards, phase-in streets and base interiors are untouched. */
+  var ROAM = /^(p_(hus|pnk|rid|syn)_street|cx_[a-z]+)$/;
+  setTimeout(function () { if (typeof c2Crews !== 'function' || c2Crews._noRoam) return; var cr0 = c2Crews;
+    c2Crews = function () { if (typeof C2CREW === 'undefined' || !on()) return cr0.apply(this, arguments); var held = [];
+      for (var i = C2CREW.length - 1; i >= 0; i--) if (ROAM.test(String(C2CREW[i].k || ''))) { held.unshift(C2CREW[i]); C2CREW.splice(i, 1); }
+      try { return cr0.apply(this, arguments); } finally { held.forEach(function (c) { C2CREW.push(c); }); if (held.length) evj('noroam:' + held.length); } };
+    c2Crews._noRoam = 1; JR.ROAM = ROAM; }, 0);
   /* ---------------- 5. beats 4-6: the card room, Oicho-Kabu, the shadow replay ---------------- */
   var P6 = root.FFF_S2P6;
   try { if (P6 && P6.OPEN) { var op0 = P6.OPEN.gccard; P6.OPEN.gccard = function () { if (jinRun()) return ['gc', 'table', 'learn', 'b0'].indexOf(st()) >= 0 || !!J().learned; return op0 ? op0.apply(this, arguments) : false; }; } } catch (eO) {}
@@ -80601,9 +80619,9 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       { id: 'A', rule: 'FM', men: [[210, 1250], [250, 1230]], doors: [[300, 1480], [300, 130], [412, 765]] },
       { id: 'B', rule: 'TC', men: [[385, 930], [400, 905]], doors: [[300, 1480], [300, 130], [412, 765]] },
       { id: 'C', rule: 'FM', men: [[220, 560], [260, 540]], doors: [[300, 1480], [300, 130], [412, 765]] }] },
-    ud: { name: 'Udon Corner', stage: 2, crews: [
-      { id: 'A', rule: 'DH', men: [[330, 840], [375, 820]], doors: [[300, 1160], [300, 140]] },
-      { id: 'B', rule: 'HR', men: [[300, 330]], lead: 1, doors: [[300, 1160], [300, 140]] }] },
+    ud: { name: 'Udon Corner', stage: 'masa', crews: [ /* ch2-unblock (Erik, Dec 11): Masa's Riders hold Udon Corner; it is not part of Goda's chain */
+      { id: 'A', rule: 'DH', men: [[330, 840, 'c2_boso'], [375, 820, 'c2_boso']], doors: [[300, 1160], [300, 140]], noColl: 1 },
+      { id: 'B', rule: 'HR', men: [[300, 330, 'c2_boso']], lead: 1, doors: [[300, 1160], [300, 140]], noColl: 1 }] },
     ww: { name: 'The West Wall', stage: 2, crews: [
       { id: 'A', rule: 'DH', men: [[170, 1210], [205, 1180]], doors: [[320, 1460], [320, 240], [490, 1250]] },
       { id: 'B', rule: 'FM', men: [[170, 880], [215, 850], [180, 820]], doors: [[320, 1460], [320, 240], [490, 1250]] },
@@ -80660,7 +80678,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function popCrews(rk) { kcss(); var d = defOf(rk); if (!d) return; var sid = streetOf(rk), ns = sid && GSN(sid), k = (ns && ns.api && ns.api.CFG && ns.api.CFG.chK) || 1;
     CUR = { key: rk, def: d, crews: [], coll: null, k: sid ? k : 1, grace: 1.2 };
     d.crews.forEach(function (c) { if (crewDown(rk, c)) return; var men = []; c.men.forEach(function (m, i) { var kk = dkey(rk, c, i); if (down(kk)) return; var id = m[2] || HUS;
-        var s = foe(id, m[0], m[1], D_, kk, sid ? CUR.k : null); men.push(s); });
+        root.FFF_LOOK = id === 'c2_boso' ? { c2_boso: 'c2_bosoD' } : null; var s; try { s = foe(id, m[0], m[1], D_, kk, sid ? CUR.k : null); } finally { root.FFF_LOOK = null; } men.push(s); }); /* ch2-unblock: Masa's Riders wear the orange look */
       if (!men.length) return; var cr = { c: c, men: men, el: crewOpen(rk, c) ? card(c, men) : null, cool: 0 }; CUR.crews.push(cr); });
     d.crews.forEach(function (c) { if (collOwed(rk, c)) later(900, function () { spawnColl(rk, c); }); });
     evj('pop:' + rk + ':' + CUR.crews.length); }
@@ -80699,14 +80717,14 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function roomCheck(rk) { if (streetOf(rk)) { if (roomClear(rk) && !J().tk[streetOf(rk)]) streetTaken(streetOf(rk)); } else bathStep(rk); }
   /* the street taken: banner + stamp (Jin's amber), the town map brushes it in on the way out */
   function streetTaken(id) { var T = J().tk; T[id] = Date.now(); J().paint = id; sv(); evj('taken:' + id);
-    var line = { hr: 'Hotel Row\u2019s ours. Jin\u2019s men will be in the lobby by morning.', wc: 'West Side. The shutters stay down. They\u2019ll go up under new names.', ud: 'Udon Corner. The lookout\u2019s gone home.', ww: 'The West Wall. They can paint over it now.', bt: 'Bath Row. Kaneda\u2019s down. The bath door\u2019s open.' }[id];
+    var line = { hr: 'Hotel Row\u2019s ours. Jin\u2019s men will be in the lobby by morning.', wc: 'West Side. The shutters stay down. They\u2019ll go up under new names.', ud: 'Udon Corner. Masa\u2019s Riders are off the block.', ww: 'The West Wall. They can paint over it now.', bt: 'Bath Row. Kaneda\u2019s down. The bath door\u2019s open.' }[id];
     talk([['jr_chip', '{quiet}(on the phone){/quiet} ' + line]], function () { banner('TAKEN', STREETS[id].name, 'Jin\u2019s ground now');
       try { var st0 = root.FFF_STAMP && FFF_STAMP.show({ name: STREETS[id].name, ground: 'Jin\u2019s ground', color: '255,176,64', glyph: '\u4ec1' }); if (st0) later(1900, function () { st0.style.opacity = '0'; later(320, function () { try { st0.remove(); } catch (e) {} }); }); } catch (e) {}
       stageCheck(); }); }
-  function active(id) { if (st() !== 'gs') return false; var T = J().tk; if (T[id]) return false; var s = STREETS[id].stage; if (s === 1) return true; if (s === 2) return !!(T.hr && T.wc); return !!(T.ud && T.ww); }
+  function active(id) { if (st() !== 'gs') return false; var T = J().tk; if (T[id]) return false; var s = STREETS[id].stage; if (s === 'masa' || s === 1) return true; if (s === 2) return !!(T.hr && T.wc); return !!T.ww; } /* ch2-unblock: Goda = hr + wc, then ww, then bt; Udon Corner (Masa's) is open alongside */
   JR.active = active;
-  function stageCheck() { var T = J().tk; if (T.hr && T.wc && !J().s2) { J().s2 = 1; qStep(Q.goda, 1); sv(); later(600, function () { whenFree(function () { talk([['mb2_game', '{quiet}(Chip\u2019s phone, on speaker){/quiet} Two streets. Now the far ones: Udon Corner and the West Wall. They\u2019ll be reading their cards by now.']]); }); }); }
-    if (T.ud && T.ww && !J().s3) { J().s3 = 1; qStep(Q.goda, 2); sv(); later(600, function () { whenFree(function () { talk([['jr_chip', 'Bath Row\u2019s last. Kaneda stands on G\u014dda\u2019s door. High stakes from here.']]); }); }); }
+  function stageCheck() { var T = J().tk; if (T.hr && T.wc && !J().s2) { J().s2 = 1; qStep(Q.goda, 1); sv(); later(600, function () { whenFree(function () { talk([['mb2_game', '{quiet}(Chip\u2019s phone, on speaker){/quiet} Two streets. Now the far one: the West Wall. They\u2019ll be reading their cards by now.']]); }); }); }
+    if (T.ww && !J().s3) { J().s3 = 1; qStep(Q.goda, 2); sv(); later(600, function () { whenFree(function () { talk([['jr_chip', 'Bath Row\u2019s last. Kaneda stands on G\u014dda\u2019s door. High stakes from here.']]); }); }); }
     if (T.bt && st() === 'gs') { qClose(Q.goda); go('bath'); later(900, function () { whenFree(function () { qOpen(Q.bath); }); }); } }
   function enterStreet(id) { if (W.fading || busy()) return; evj('enter:' + id); W.path = []; try { AU.play('door', { gain: 0.35 }); } catch (e) {} c2Go(keyOf(id)); try { camera(true); } catch (e) {} banner(STREETS[id].name, 'G\u014dda\u2019s ground', 'Read the card before you walk in.'); }
   JR.enterStreet = enterStreet;
