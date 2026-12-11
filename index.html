@@ -46882,6 +46882,8 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
   function spawnEvent(E, opt) {
     opt = opt || {};
     if (!E) return { ok: 0, why: 'noev' };
+    /* ch2-unblock (Erik t1839u): no stationary gang street events (wall tags, door shakedowns, scraps) on the Chapter 2 streets; the town stays about its citizens. force() (tests / API) still spawns. */
+    if (!opt.force && !root.FFF_C2EV_KEEP && SAVE && SAVE.chapter === 2) { ev('world:c2ev:clean:' + E.id); return { ok: 0, why: 'ch2clean' }; }
     if (exclusionAt(E.x, E.y) && !opt.ignoreEx) return { ok: 0, why: 'exclusion:' + exclusionAt(E.x, E.y) };
     if (!opt.ignoreRoam && !roamOn() && !earlyKind(E)) return { ok: 0, why: 'roam' };
     if (!opt.ignoreCap && enemyCount() + evSize(E) > CAP) return { ok: 0, why: 'cap' };
@@ -62709,11 +62711,10 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   S2.chiyoToCounter = chiyoToCounter;
   S2.chiyoPop = chiyoPop;
   S2.paintRoom = paintRoom;
-  function flipPop() {
-    if (!on() || !inTown() || !qOn() || stg() !== 'open') return;
-    if (FL && FL.el && FL.el.parentNode) return;
-    FL = npc('n13flip', FLIP_AT[0], FLIP_AT[1], 0);
-    face(FL, FLIP_AT[0] + 80, FLIP_AT[1]);
+  function flipPop() { /* ch2-unblock: Flip no longer stands at the row; Nails' briefing already gave the job, so the quest steps on by itself */
+    if (!on() || !inTown() || !qOn() || stg() !== 'open' || busy() || !W.ryo) return;
+    if (path() === 'balanced') { setStg('sawshop'); qStep(1); } else { setStg('w1'); qStep(1); crewSync(); }
+    ev('world:s2:auto:brief'); try { qBanner('WAGASHI ROW', Q.n, 'Nails'); } catch (e) {}
   }
   function flipTalk() {
     if (stg() !== 'open' && stg() !== '') return false;
@@ -62820,7 +62821,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     /* quest/side work only \u2014 official idle and off-row streets stay cheap */
     if (!qOn() && !qDone() && !punkAfterSeal()) return;
     chainRepair(); flipPop(); crewSync(); suppressX3Loop();
-    if (qOn() && stg() === 'clash' && !busy() && !CL && W.ryo && Math.hypot(W.ryo.x - X3C[0], W.ryo.y - X3C[1]) < 90) clashBeat();
+    if (qOn() && stg() === 'clash') setStg('wst'); /* ch2-unblock: no Flip clash at the mouth of the row */
     if (room() === 'waga') paintRoom();
     /* Flip talk if walking up */
     if (qOn() && stg() === 'open' && FL && W.ryo && !busy() && Math.hypot(W.ryo.x - FL.x, W.ryo.y - FL.y) < 70) { /* tag handles talk */ }
@@ -63304,7 +63305,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   ];
   function s2Tgt() {
     if (!punkAfterSeal() || !wagaDone()) return null;
-    if (qOn() && (stg() === '' || stg() === 'open')) return { x: FLIP_AT[0], y: FLIP_AT[1], lab: 'Flip', loc: 'Night Runs \u00b7 Flip' };
+    if (qOn() && (stg() === '' || stg() === 'open')) return { x: FLIP_AT[0], y: FLIP_AT[1], lab: 'Wagashi row', loc: 'Night Runs \u00b7 Wagashi row' };
     if (qOn() && stg() === 'r1') return { x: RUNS[0].at[0], y: RUNS[0].at[1], lab: 'Night run', loc: RUNS[0].lab };
     if (qOn() && stg() === 'r2') return { x: RUNS[1].at[0], y: RUNS[1].at[1], lab: 'Night run', loc: RUNS[1].lab };
     if (qOn() && stg() === 'r3') return { x: RUNS[2].at[0], y: RUNS[2].at[1], lab: 'Night run', loc: RUNS[2].lab };
@@ -63323,6 +63324,8 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   function chainRepair() {
     if (!punkAfterSeal() || !wagaDone()) return;
     if (!qOn() && !qDone()) { qOpen(); if (!stg()) setStg('open'); }
+    /* ch2-unblock: Flip no longer waits at the row; the first run opens on its own */
+    if (qOn() && (stg() === '' || stg() === 'open') && room() === 'town' && !busy() && W.ryo) { setStg('r1'); qStep(1); ev('world:s2p2:auto:r1'); }
   }
   P2.chainRepair = chainRepair;
 
@@ -63447,7 +63450,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
         if (out && on()) out = out.filter(function (t) {
           if (!t || !t.key) return true;
           if (t.key.indexOf(':s2_e_mshop') >= 0 || t.key.indexOf(':s2_e_mina') >= 0) return false; /* v6.5.66: no floating tag; the shopfront is the tap target */
-          if (t.key.indexOf(':s2_p2_flip') >= 0) return wagaDone() && qOn() && (stg() === '' || stg() === 'open');
+          if (t.key.indexOf(':s2_p2_flip') >= 0) return false; /* ch2-unblock: no Flip talk spot at the row */
           if (t.key.indexOf(':s2_hase_shop') >= 0) return room() === 'mshop';
           if (t.key.indexOf(':s2_stair') >= 0 || (t.key.indexOf(':s2_talk_') >= 0 && !/:s2_talk_(kaji|sada)$/.test(t.key)) || t.key.indexOf(':s2_to_') >= 0) return room() === 'mina' || room() === 'mshop'; /* TKQ: the Minato filter hid Kaji's and Sada's Talk tags in their own rooms (soft-lock); their phase modules gate them */
           return true;
@@ -75173,10 +75176,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
         { z: 1, name: 'the pair on the mochi shop', stations: ['r1', 'r2', 'x1'], count: { 1: 2, 2: 2, 3: 2 }, throwable: { at: [366, 1708], kind: 'bottle' } },
         { z: 2, name: 'the yard crew', stations: ['r3', 'r4', 'r5', 'x2'], count: { 1: 3, 2: 3, 3: 3 }, throwable: { at: [196, 1054], kind: 'can' } },
         { z: 3, name: 'the canal end', stations: ['r6', 'r7', 'r8', 'x3'], count: { 1: 3, 2: 3, 3: 3 }, scout: 'r8', throwable: { at: [170, 470], kind: 'tile' } } ] },
-      attacker: { side: 'nails', introChar: 'n13flip', whistleChar: 'n13flip', endCrew: ['c2_punk', 'c2_punk'], ground: 'Nails\u2019 ground', color: '214,36,58',
+      attacker: { side: 'nails', introChar: 'c2_punk', whistleChar: 'c2_punk', endCrew: ['c2_punk', 'c2_punk'], ground: 'Nails\u2019 ground', color: '214,36,58',
         banner: { cloth: '#d6243a', glyph: '\u7d05', slip: '#8a5ad8', lan: '255,60,60', lanFill: '#e0303e' }, shopkeeperRecolor: 'nails_purple',
-        intro: function (I) { return [['n13flip', I.total + ' of Masa\u2019s on the row tonight. ' + I.groups + '. The one on the bike is a scout.'], ['n13flip', 'Drop every one of them. Quiet. If the scout sees you, he rides for the quay.'], ['n13flip', 'Need heads turned, call me. I whistle once. Then I\u2019m gone.']]; },
-        fin: [['n13flip', 'That\u2019s the row.'], ['c2_punk', 'Red\u2019s up!']], finClean: [['n13flip', 'Nobody saw a thing.']], finSeen: [['n13flip', 'Loud. But it\u2019s ours.']],
+        intro: function (I) { return [['c2_punk', I.total + ' of Masa\u2019s on the row tonight. ' + I.groups + '. The one on the bike is a scout.'], ['c2_punk', 'Drop every one of them. Quiet. If the scout sees you, he rides for the quay.'], ['c2_punk', 'Need heads turned, call me. I whistle once. Then I\u2019m gone.']]; },
+        fin: [['c2_punk', 'That\u2019s the row.'], ['c2_punk', 'Red\u2019s up!']], finClean: [['c2_punk', 'Nobody saw a thing.']], finSeen: [['c2_punk', 'Loud. But it\u2019s ours.']],
         debrief: { unseen: ['mb2_arcade', 'And Wagashi Row. Nobody saw a thing. Good.'] } } },
     /* PLACEHOLDER ONLY (never reachable, not shipped as content): proves the street swaps sides from config. Masa's route taking the row back from Nails' Punks. */
     stub: { id: 'stub', live: false, save: 'wsz', pre: 'wz_',
@@ -76027,7 +76030,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       for (var j = C2CREW.length - 1; j >= 0; j--) if (/^s2_/.test(C2CREW[j].k)) C2CREW.splice(j, 1);
       W.dgF = (W.dgF || []).filter(function (o) { if (o.s2 || /^s2_[wx]/.test(String(o.key || ''))) { try { o.s.el.remove(); } catch (e) {} return false; } return true; }); W.tagSig = ''; t = 'wst'; }
     if (!DEF && t === 'wst' && ST().st !== 'done' && ST().posted && allDone() && !SEQ && !inRoom()) { var s3 = ST(); s3.st = 'done'; s3.t = Date.now(); sv(); try { route().quest.take(); } catch (eR) { evw('err:recover:' + (eR && eR.message)); } try { if (TNPC) { TNPC.el.remove(); TNPC = null; } } catch (eN) {} evw('recover:town'); t = ''; } /* ch2-unblock: a stuck 8/8 save is credited from the town map */
-    if (t === 'wst' && ST().st !== 'done') { if (!TNPC || !TNPC.el.isConnected) { try { TNPC = c2Npc(route().attacker.introChar, STREET.townNpcAt[0], STREET.townNpcAt[1], 0); TNPC.el.classList.add('s2'); waddle(TNPC, 0, 0); } catch (e2) { TNPC = null; } } }
+    if (t === 'wst' && ST().st !== 'done') { if (!TNPC || !TNPC.el.isConnected) { /* ch2-unblock: no Flip at the gate; the turf marker (FFF_TURF) stands there instead */ TNPC = null; } }
     else if (TNPC) { try { TNPC.el.remove(); } catch (e3) {} TNPC = null; } }
   /* ---------------- the frame ---------------- */
   var lastK = null;
@@ -76183,10 +76186,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
         { z: 1, name: 'the pair on the mochi shop', stations: ['r1', 'r2', 'x1'], count: { 1: 2, 2: 2, 3: 2 }, throwable: { at: [366, 1708], kind: 'bottle' } },
         { z: 2, name: 'the yard crew', stations: ['r3', 'r4', 'r5', 'x2'], count: { 1: 3, 2: 3, 3: 3 }, throwable: { at: [196, 1054], kind: 'can' } },
         { z: 3, name: 'the canal end', stations: ['r6', 'r7', 'r8', 'x3'], count: { 1: 3, 2: 3, 3: 3 }, scout: 'r8', throwable: { at: [170, 470], kind: 'tile' } } ] },
-      attacker: { side: 'nails', introChar: 'n13flip', whistleChar: 'n13flip', endCrew: ['c2_punk', 'c2_punk'], ground: 'Nails\u2019 ground', color: '214,36,58',
+      attacker: { side: 'nails', introChar: 'c2_punk', whistleChar: 'c2_punk', endCrew: ['c2_punk', 'c2_punk'], ground: 'Nails\u2019 ground', color: '214,36,58',
         banner: { cloth: '#d6243a', glyph: '\u7d05', slip: '#8a5ad8', lan: '255,60,60', lanFill: '#e0303e' }, shopkeeperRecolor: 'nails_purple',
-        intro: function (I) { return [['n13flip', I.total + ' of Masa\u2019s on the row tonight. ' + I.groups + '. The one on the bike is a scout.'], ['n13flip', 'Drop every one of them. Quiet. If the scout sees you, he rides for the quay.'], ['n13flip', 'Need heads turned, call me. I whistle once. Then I\u2019m gone.']]; },
-        fin: [['n13flip', 'That\u2019s the row.'], ['c2_punk', 'Red\u2019s up!']], finClean: [['n13flip', 'Nobody saw a thing.']], finSeen: [['n13flip', 'Loud. But it\u2019s ours.']],
+        intro: function (I) { return [['c2_punk', I.total + ' of Masa\u2019s on the row tonight. ' + I.groups + '. The one on the bike is a scout.'], ['c2_punk', 'Drop every one of them. Quiet. If the scout sees you, he rides for the quay.'], ['c2_punk', 'Need heads turned, call me. I whistle once. Then I\u2019m gone.']]; },
+        fin: [['c2_punk', 'That\u2019s the row.'], ['c2_punk', 'Red\u2019s up!']], finClean: [['c2_punk', 'Nobody saw a thing.']], finSeen: [['c2_punk', 'Loud. But it\u2019s ours.']],
         debrief: { unseen: ['mb2_arcade', 'And Wagashi Row. Nobody saw a thing. Good.'] } } },
     /* PLACEHOLDER ONLY (never reachable, not shipped as content): proves the street swaps sides from config. Masa's route taking the row back from Nails' Punks. */
     stub: { id: 'stub', live: false, save: 'wsz', pre: 'wz_',
@@ -77033,7 +77036,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (t === 'w1' || t === 'w2' || t === 'clash') { S2.setStg('wst'); evw('stage:' + t + '>wst');
       for (var j = C2CREW.length - 1; j >= 0; j--) if (/^s2_/.test(C2CREW[j].k)) C2CREW.splice(j, 1);
       W.dgF = (W.dgF || []).filter(function (o) { if (o.s2 || /^s2_[wx]/.test(String(o.key || ''))) { try { o.s.el.remove(); } catch (e) {} return false; } return true; }); W.tagSig = ''; t = 'wst'; }
-    if (t === 'wst' && ST().st !== 'done') { if (!TNPC || !TNPC.el.isConnected) { try { TNPC = c2Npc(route().attacker.introChar, STREET.townNpcAt[0], STREET.townNpcAt[1], 0); TNPC.el.classList.add('s2'); waddle(TNPC, 0, 0); } catch (e2) { TNPC = null; } } }
+    if (t === 'wst' && ST().st !== 'done') { if (!TNPC || !TNPC.el.isConnected) { /* ch2-unblock: no Flip at the gate; the turf marker (FFF_TURF) stands there instead */ TNPC = null; } }
     else if (TNPC) { try { TNPC.el.remove(); } catch (e3) {} TNPC = null; } }
   /* ---------------- the frame ---------------- */
   var lastK = null;
@@ -77450,8 +77453,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     quest: { active: function () { return tkActive(D.tk); }, campaign: function () { return true; }, take: function () { evm('took:' + D.id); } },
     defenders: { crew: 'masa', name: 'Masa\u2019s Riders', sprite: 'c2_boso', ground: 'Masa\u2019s ground', alertLabel: 'Masa\u2019s alert',
       groups: D.groups.map(function (g) { var o = Object.assign({}, g); o.count = cnt(g.n, g.fewer ? fewerOf(D.id) : null); return o; }) },
-    attacker: { side: 'nails', introChar: 'n13flip', whistleChar: 'n13flip', endCrew: ['c2_punk', 'c2_punk'], ground: 'Nails\u2019 ground', color: '214,36,58', banner: BAN, shopkeeperRecolor: 'nails_purple',
-      intro: D.intro, fin: D.fin, finClean: [['n13flip', 'Nobody saw a thing.']], finSeen: [['n13flip', 'Loud. But it\u2019s ours.']], debrief: {} } }; }
+    attacker: { side: 'nails', introChar: 'c2_punk', whistleChar: 'c2_punk', endCrew: ['c2_punk', 'c2_punk'], ground: 'Nails\u2019 ground', color: '214,36,58', banner: BAN, shopkeeperRecolor: 'nails_purple',
+      intro: D.intro, fin: D.fin, finClean: [['c2_punk', 'Nobody saw a thing.']], finSeen: [['c2_punk', 'Loud. But it\u2019s ours.']], debrief: {} } }; }
   function btHookFor(D) { return function () { var BT = root.FFF_C2BT; if (!BT || !BT.ROOMS || !BT.KEY) return false; if (BT.ROOMS[D.street.key]) return true; var im = img(D.id, 'bt'), B = D.bt || {};
     BT.ROOMS[D.street.key] = { name: D.street.name + ' (street)', paint: function (x) { try { x.drawImage(im, 0, 0, 720, 1280); } catch (e) {} }, mood: B.mood || 'night', rain: B.rain || 0, ropes: B.ropes, lights: B.lights || [] };
     BT.KEY[D.street.rid] = D.street.key; var rm0 = BT.room; BT.room = function (story) { var c = (story && story.ctx) || {}; if (c.dgm === D.street.rid) return D.street.rid; return rm0.apply(this, arguments); }; return true; }; }
@@ -77497,8 +77500,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     twist: { type: 'sweeps', period: 8, tell: 1.6, pass: 1.4, pattern: ['W', 'E', 'W', 'W', 'E'],
       lanes: { W: { x: [130, 290], from: 150, to: 1500 }, E: { x: [310, 470], from: 1500, to: 150 } }, len: 190, tail: 90, glare: 1.2,
       lamps: [[150, 1356], [150, 786], [150, 246], [450, 1086], [450, 506]] },
-    intro: function (I) { return [['n13flip', I.total + ' of Masa\u2019s on the bridge. ' + I.groups + '.'], ['n13flip', 'Scooters run the lanes. Get caught in a headlight and they all know.'], ['n13flip', 'Duck behind something or hang off the rail till it passes. I whistle once if you need it.']]; },
-    fin: [['n13flip', 'That\u2019s the bridge.'], ['c2_punk', 'Red\u2019s up!']],
+    intro: function (I) { return [['c2_punk', I.total + ' of Masa\u2019s on the bridge. ' + I.groups + '.'], ['c2_punk', 'Scooters run the lanes. Get caught in a headlight and they all know.'], ['c2_punk', 'Duck behind something or hang off the rail till it passes. I whistle once if you need it.']]; },
+    fin: [['c2_punk', 'That\u2019s the bridge.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'rain', rain: 60, ropes: ropesSweep('255,200,130'), lights: [[144, 92, '255,180,90', 130, 0.36, 'flick'], [576, 92, '255,180,90', 130, 0.36, 'flick'], [70, 300, '255,220,170', 80, 0.2, 'lantern']] } };
   MS.STREETS = [BRIDGE];
   var MINATO = { scale: 0.8, id: 'minato', tk: 'mi', pre: 'msm_', legacy: ['tk_mi_0', 'tk_mi_1', 'tk_mi_2'],
@@ -77526,8 +77529,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       stairs: [{ id: 's1', door: [150, 1446, 194, 1494], ground: [208, 1470], node: 'u1' }, { id: 's2', door: [406, 1040, 450, 1088], ground: [392, 1064], node: 'm1' }, { id: 's3', door: [450, 212, 476, 262], ground: [446, 236], node: 'm4' }],
       nodes: [{ id: 'u1', at: [172, 1470], links: ['u2'] }, { id: 'u2', at: [172, 1150], links: ['u1', 'u3'] }, { id: 'u3', at: [172, 880], links: ['u2', 'u4', 'm2'] }, { id: 'u4', at: [172, 560], links: ['u3', 'u5'] }, { id: 'u5', at: [172, 300], links: ['u4'] },
         { id: 'm1', at: [428, 1010], links: ['m2'] }, { id: 'm2', at: [428, 880], links: ['m1', 'm3', 'u3'] }, { id: 'm3', at: [428, 640], links: ['m2', 'm4'] }, { id: 'm4', at: [428, 400], links: ['m3'] }] },
-    intro: function (I) { return [['n13flip', I.total + ' of Masa\u2019s in Minato-s\u014d. ' + I.groups + '.'], ['n13flip', 'The green stairwells take you up to the balconies. Nobody down there looks up.'], ['n13flip', 'Drop on one from above. The scout at the top rides for the quay if he sees a thing.']]; },
-    fin: [['n13flip', 'Minato-s\u014d\u2019s red. Two of four.'], ['c2_punk', 'Red\u2019s up!']],
+    intro: function (I) { return [['c2_punk', I.total + ' of Masa\u2019s in Minato-s\u014d. ' + I.groups + '.'], ['c2_punk', 'The green stairwells take you up to the balconies. Nobody down there looks up.'], ['c2_punk', 'Drop on one from above. The scout at the top rides for the quay if he sees a thing.']]; },
+    fin: [['c2_punk', 'Minato-s\u014d\u2019s red. Two of four.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'night', rain: 30, lights: [[110, 140, '255,200,130', 110, 0.3, 'lantern'], [610, 160, '140,255,190', 100, 0.28, 'flick'], [360, 70, '255,110,200', 120, 0.3, 'lantern']] } };
   MS.STREETS.push(MINATO);
   var QUAY = { scale: 0.7, id: 'quay', tk: 'qy', pre: 'msq_', legacy: ['tk_qy_0', 'tk_qy_1', 'tk_qy_2'],
@@ -77552,8 +77555,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       { z: 3, name: 'the garage street', stations: ['r6', 'r7', 'x3'], n: 2, fewer: 1, throwable: { at: [150, 690], kind: 'tile' } } ],
     twist: { type: 'fog', cycle: 24, start: 2, thick: 8, easeIn: 3, thin: 20, easeOut: 4,
       levels: { clear: { sight: 1.25, hear: 0.8, veil: 0 }, fog: { sight: 0.55, hear: 1.5, veil: 0.45 } }, horn: { lead: 1.5, light: [330, 1010] } },
-    intro: function (I) { return [['n13flip', I.total + ' of Masa\u2019s on the quay. ' + I.groups + '.'], ['n13flip', 'Fog rolls in off the water. Clear, they see far. Fog, they hear everything.'], ['n13flip', 'The horn tells you it\u2019s coming. Walk in the fog, run when it\u2019s clear.']]; },
-    fin: [['n13flip', 'Garage street\u2019s ours. Three of four.'], ['c2_punk', 'Red\u2019s up!']],
+    intro: function (I) { return [['c2_punk', I.total + ' of Masa\u2019s on the quay. ' + I.groups + '.'], ['c2_punk', 'Fog rolls in off the water. Clear, they see far. Fog, they hear everything.'], ['c2_punk', 'The horn tells you it\u2019s coming. Walk in the fog, run when it\u2019s clear.']]; },
+    fin: [['c2_punk', 'Garage street\u2019s ours. Three of four.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'night', rain: 0, lights: [[120, 120, '255,170,90', 120, 0.3, 'flick'], [600, 140, '255,120,200', 100, 0.3, 'lantern']] } };
   MS.STREETS.push(QUAY);
   var APCR = [[100, 1360, 160, 1420], [420, 1580, 480, 1650], [260, 1660, 320, 1720], [96, 1600, 150, 1660], [470, 1700, 540, 1760], [100, 1140, 170, 1200], [470, 1080, 540, 1150], [100, 810, 170, 880], [410, 830, 480, 890], [200, 1130, 250, 1180], [100, 500, 160, 560], [300, 470, 350, 520], [200, 650, 260, 700], [410, 600, 470, 660], [356, 1330, 416, 1400]];
@@ -77581,8 +77584,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     twist: { type: 'wire', wires: APWIRE,
       shuttle: { y: 1010, x: [150, 450], size: [50, 50], legs: [['E', 4], ['pause', 1.5], ['W', 4], ['pause', 0.5]], beep: { r: 150, hearMul: 0.5 } },
       towers: [{ at: [120, 1170], on: 0 }, { at: [560, 830], on: 1 }, { at: [300, 560], on: 2 }], siren: [300, 138] },
-    intro: function (I) { return [['n13flip', I.total + ' of Masa\u2019s on the approach. ' + I.groups + '.'], ['n13flip', 'The wire stops your feet, not their eyes. Only crates and the forklift\u2019s load are cover.'], ['n13flip', 'Throw something over a fence and he walks the long way round through the gate.']]; },
-    fin: [['n13flip', 'That\u2019s the whole of Riders\u2019 Ground. Four streets, all Nails\u2019 red.'], ['c2_punk', 'Red\u2019s up!']],
+    intro: function (I) { return [['c2_punk', I.total + ' of Masa\u2019s on the approach. ' + I.groups + '.'], ['c2_punk', 'The wire stops your feet, not their eyes. Only crates and the forklift\u2019s load are cover.'], ['c2_punk', 'Throw something over a fence and he walks the long way round through the gate.']]; },
+    fin: [['c2_punk', 'That\u2019s the whole of Riders\u2019 Ground. Four streets, all Nails\u2019 red.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'night', rain: 0, lights: [[120, 110, '255,200,120', 140, 0.36, 'flick'], [620, 110, '255,170,60', 90, 0.3, 'lantern']] } };
   MS.STREETS.push(APPROACH);
   MS.STREETS.forEach(build);
@@ -77664,10 +77667,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
         { z: 1, name: 'the pair on the mochi shop', stations: ['r1', 'r2', 'x1'], count: { 1: 2, 2: 2, 3: 2 }, throwable: { at: [366, 1708], kind: 'bottle' } },
         { z: 2, name: 'the yard crew', stations: ['r3', 'r4', 'r5', 'x2'], count: { 1: 3, 2: 3, 3: 3 }, throwable: { at: [196, 1054], kind: 'can' } },
         { z: 3, name: 'the canal end', stations: ['r6', 'r7', 'r8', 'x3'], count: { 1: 3, 2: 3, 3: 3 }, scout: 'r8', throwable: { at: [170, 470], kind: 'tile' } } ] },
-      attacker: { side: 'nails', introChar: 'n13flip', whistleChar: 'n13flip', endCrew: ['c2_punk', 'c2_punk'], ground: 'Nails\u2019 ground', color: '214,36,58',
+      attacker: { side: 'nails', introChar: 'c2_punk', whistleChar: 'c2_punk', endCrew: ['c2_punk', 'c2_punk'], ground: 'Nails\u2019 ground', color: '214,36,58',
         banner: { cloth: '#d6243a', glyph: '\u7d05', slip: '#8a5ad8', lan: '255,60,60', lanFill: '#e0303e' }, shopkeeperRecolor: 'nails_purple',
-        intro: function (I) { return [['n13flip', I.total + ' of Masa\u2019s on the row tonight. ' + I.groups + '. The one on the bike is a scout.'], ['n13flip', 'Drop every one of them. Quiet. If the scout sees you, he rides for the quay.'], ['n13flip', 'Need heads turned, call me. I whistle once. Then I\u2019m gone.']]; },
-        fin: [['n13flip', 'That\u2019s the row.'], ['c2_punk', 'Red\u2019s up!']], finClean: [['n13flip', 'Nobody saw a thing.']], finSeen: [['n13flip', 'Loud. But it\u2019s ours.']],
+        intro: function (I) { return [['c2_punk', I.total + ' of Masa\u2019s on the row tonight. ' + I.groups + '. The one on the bike is a scout.'], ['c2_punk', 'Drop every one of them. Quiet. If the scout sees you, he rides for the quay.'], ['c2_punk', 'Need heads turned, call me. I whistle once. Then I\u2019m gone.']]; },
+        fin: [['c2_punk', 'That\u2019s the row.'], ['c2_punk', 'Red\u2019s up!']], finClean: [['c2_punk', 'Nobody saw a thing.']], finSeen: [['c2_punk', 'Loud. But it\u2019s ours.']],
         debrief: { unseen: ['mb2_arcade', 'And Wagashi Row. Nobody saw a thing. Good.'] } } },
     /* PLACEHOLDER ONLY (never reachable, not shipped as content): proves the street swaps sides from config. Masa's route taking the row back from Nails' Punks. */
     stub: { id: 'stub', live: false, save: 'wsz', pre: 'wz_',
@@ -78514,7 +78517,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (t === 'w1' || t === 'w2' || t === 'clash') { S2.setStg('wst'); evw('stage:' + t + '>wst');
       for (var j = C2CREW.length - 1; j >= 0; j--) if (/^s2_/.test(C2CREW[j].k)) C2CREW.splice(j, 1);
       W.dgF = (W.dgF || []).filter(function (o) { if (o.s2 || /^s2_[wx]/.test(String(o.key || ''))) { try { o.s.el.remove(); } catch (e) {} return false; } return true; }); W.tagSig = ''; t = 'wst'; }
-    if (t === 'wst' && ST().st !== 'done') { if (!TNPC || !TNPC.el.isConnected) { try { TNPC = c2Npc(route().attacker.introChar, STREET.townNpcAt[0], STREET.townNpcAt[1], 0); TNPC.el.classList.add('s2'); waddle(TNPC, 0, 0); } catch (e2) { TNPC = null; } } }
+    if (t === 'wst' && ST().st !== 'done') { if (!TNPC || !TNPC.el.isConnected) { /* ch2-unblock: no Flip at the gate; the turf marker (FFF_TURF) stands there instead */ TNPC = null; } }
     else if (TNPC) { try { TNPC.el.remove(); } catch (e3) {} TNPC = null; } }
   /* ---------------- the frame ---------------- */
   var lastK = null;
@@ -78661,20 +78664,20 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function banner(a, b, c) { try { qBanner(a, b, c); } catch (e) {} }
   var TAKE = {
     ud: function () { var n = NQ.h.E().nq || (E().nq = {}); n.udon = 1; n.udonFin = 1; n.udonTry = 3; (n.won || (n.won = {})).udon = 1; if (!E().n13corner) E().n13corner = 'dep'; sv(); try { NQ.openFront(); } catch (e) {}
-      talk([['n13flip', '{quiet}(on the phone){/quiet} Corner\u2019s Nails\u2019 now. Masa\u2019s Riders are off the udon block.'], ['n13flip', 'Oda-san\u2019s shutter is up.']], function () { banner('TAKEN', 'Udon Corner', 'Masa\u2019s ground is Nails\u2019 now'); }); },
+      talk([['c2_punk', '{quiet}(on the phone){/quiet} Corner\u2019s Nails\u2019 now. Masa\u2019s Riders are off the udon block.'], ['c2_punk', 'Oda-san\u2019s shutter is up.']], function () { banner('TAKEN', 'Udon Corner', 'Masa\u2019s ground is Nails\u2019 now'); }); },
     wc: function () { var n = E().nq; (n.won || (n.won = {})).west = 1; E().vend_x2st = 1; NQ.setStg('west', 'done'); NQ.qClose('west', took('hr') ? null : 'cold'); try { NQ.ginko('Q2', 'dagashi'); } catch (e) {} afterPair(); },
     hr: function () { var n = E().nq; (n.won || (n.won = {})).hotel = 1; NQ.setStg('cold', 3); NQ.qClose('cold', took('wc') ? null : 'west'); try { NQ.ginko('Q3', 'drugstore'); } catch (e) {} afterPair(); },
     ww: function () { var n = E().nq; (n.won || (n.won = {})).wall = 1; n.paintFin = 1; NQ.setStg('paint', 3); NQ.qClose('paint', 'door'); try { NQ.ginko('Q4', 'used-book'); } catch (e) {} NQ.qOpen('door');
-      talk([['n13flip', 'Wall\u2019s pink and it\u2019s ours. One left. The bath\u2019s front, and Kaneda on the door.']], function () { banner('NEW JOB', NQ.Q.door.n, 'Flip, for Nails'); }); },
+      talk([['c2_punk', 'Wall\u2019s pink and it\u2019s ours. One left. The bath\u2019s front, and Kaneda on the door.']], function () { banner('NEW JOB', NQ.Q.door.n, 'Flip, for Nails'); }); },
     bt: function () { var e = E(); e.baseOpen_bat = 1; e.guardGone_sento = 1; NQ.qClose('door', 'seal'); NQ.setStg('seal', 'open'); NQ.qOpen('seal'); banner('KITSUNE-NO-YU', 'The door is open.', NQ.Q.seal.n); }
   };
   function afterPair() { var t = T(); if (!(t.tk.wc && t.tk.hr) || t.pairDone) return; t.pairDone = 1; sv(); NQ.setStg('paint', 'gs'); NQ.qOpen('paint');
-    talk([['n13flip', 'West street and the hotel. G\u014dda\u2019s boys are down to the wall. They tag it every night, right across the plaza.']], function () { banner('NEW JOB', NQ.Q.paint.n, 'Flip, for Nails'); }); }
+    talk([['c2_punk', 'West street and the hotel. G\u014dda\u2019s boys are down to the wall. They tag it every night, right across the plaza.']], function () { banner('NEW JOB', NQ.Q.paint.n, 'Flip, for Nails'); }); }
   var FL = 0;
   function godaJobs() { var t = T(); if (t.gjob) return false; if (took('ud') && E().nq && E().nq.udonFin && (NQ.Q.west && (S().q[NQ.Q.west.id] != null))) { t.gjob = 1; sv(); return false; } /* an old save: Udon already opened them */
     if (sealed() || !n13done() || !preSento()) return false; t.gjob = 1; sv(); evg('goda:open');
     try { NQ.setStg('west', 'gs'); NQ.qOpen('west'); NQ.setStg('cold', 'gs'); NQ.qOpen('cold'); } catch (e) { evg('err:goda:' + (e && e.message)); }
-    talk([['n13flip', '{quiet}(on the phone){/quiet} G\u014dda\u2019s next. He\u2019s got the west side street and the hotel front.'], ['n13flip', 'Take them in any order.']], function () { banner('NEW JOB', NQ.Q.west.n + ' \u00b7 ' + NQ.Q.cold.n, 'Flip, for Nails'); }); return true; }
+    talk([['c2_punk', '{quiet}(on the phone){/quiet} G\u014dda\u2019s next. He\u2019s got the west side street and the hotel front.'], ['c2_punk', 'Take them in any order.']], function () { banner('NEW JOB', NQ.Q.west.n + ' \u00b7 ' + NQ.Q.cold.n, 'Flip, for Nails'); }); return true; }
   function flush() { /* back on the town map: a street won in its own room moves the Nails chain on (quietly; the street already played its exit + Map paint) */
     if (FL || room() !== 'town' || gbusy() || anySeq() || !nailsRun()) return;
     if (godaJobs()) return; /* ch2-unblock: Goda's jobs open with his ground, not off Udon Corner */
@@ -78879,8 +78882,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     defenders: D.id === 'ud' ? { crew: 'masa', name: 'Masa\u2019s Riders', sprite: 'c2_boso', ground: 'Masa\u2019s ground', alertLabel: 'Masa\u2019s alert', /* ch2-unblock (Erik, Dec 11): Udon Corner is Masa's street now */
       groups: D.groups.map(function (g) { var o = Object.assign({}, g); o.count = cnt(g.n); return o; }) } : { crew: 'goda', name: 'G\u014dda\u2019s Hustlers', sprite: 'c2_hustler', ground: 'G\u014dda\u2019s ground', alertLabel: 'G\u014dda\u2019s alert',
       groups: D.groups.map(function (g) { var o = Object.assign({}, g); o.count = cnt(g.n); return o; }) },
-    attacker: { side: 'nails', introChar: 'n13flip', whistleChar: 'n13flip', endCrew: [], ground: 'Nails\u2019 ground', color: '214,36,58', banner: BAN, shopkeeperRecolor: 'nails_purple',
-      intro: D.intro, fin: D.fin, finClean: [['n13flip', 'Nobody saw a thing.']], finSeen: [['n13flip', 'Loud. But it\u2019s ours.']], debrief: {} } }; }
+    attacker: { side: 'nails', introChar: 'c2_punk', whistleChar: 'c2_punk', endCrew: [], ground: 'Nails\u2019 ground', color: '214,36,58', banner: BAN, shopkeeperRecolor: 'nails_purple',
+      intro: D.intro, fin: D.fin, finClean: [['c2_punk', 'Nobody saw a thing.']], finSeen: [['c2_punk', 'Loud. But it\u2019s ours.']], debrief: {} } }; }
   function btHookFor(D) { return function () { var BT = root.FFF_C2BT; if (!BT || !BT.ROOMS || !BT.KEY) return false; if (BT.ROOMS[D.street.key]) return true; var im = img(D.art || D.id, 'bt'), B = D.bt || {};
     BT.ROOMS[D.street.key] = { name: D.street.name + ' (street)', paint: function (x) { try { x.drawImage(im, 0, 0, 720, 1280); } catch (e) {} }, mood: B.mood || 'night', rain: B.rain || 0, ropes: B.ropes, lights: B.lights || [] };
     BT.KEY[D.street.rid] = D.street.key; var rm0 = BT.room; BT.room = function (story) { var c = (story && story.ctx) || {}; if (c.dgm === D.street.rid) return D.street.rid; return rm0.apply(this, arguments); }; return true; }; }
@@ -78922,8 +78925,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       { z: 1, name: 'the shutter pair', stations: ['r1', 'r2', 'x1'], n: 2, throwable: { at: [370, 1117], kind: 'bottle' } },
       { z: 2, name: 'the corner lookout', stations: ['r3', 'x2', 'x3'], n: 1 } ],
     twist: { type: 'fryer', roar: 6, quiet: 6, tell: 0.8, k: 0.4, vent: [466, 606] },
-    intro: function (I) { return [['n13flip', I.total + ' of Masa\u2019s Riders on the udon corner. ' + I.groups + '.'], ['n13flip', 'Oda-san\u2019s fryer vent roars on and off. While it roars they can\u2019t hear a thing. Walk then.'], ['n13flip', 'When it goes quiet, they hear every step. I whistle once if you need it.']]; },
-    fin: [['n13flip', 'Corner\u2019s Nails\u2019 now.'], ['c2_punk', 'Red\u2019s up!']],
+    intro: function (I) { return [['c2_punk', I.total + ' of Masa\u2019s Riders on the udon corner. ' + I.groups + '.'], ['c2_punk', 'Oda-san\u2019s fryer vent roars on and off. While it roars they can\u2019t hear a thing. Walk then.'], ['c2_punk', 'When it goes quiet, they hear every step. I whistle once if you need it.']]; },
+    fin: [['c2_punk', 'Corner\u2019s Nails\u2019 now.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'night', rain: 0, lights: [[600, 250, '255,200,130', 140, 0.32, 'lantern'], [140, 120, '255,180,110', 90, 0.22, 'flick']] } };
   GS.STREETS.push(UDON);
   /* WEST SIDE STREET (Hold the West Street): 600 x 1500, 3 men. z1 the crosswalk pacer; z2 two watchers in the shutter shops (Shutter Sale). Owners on stools. */
@@ -78949,8 +78952,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     twist: { type: 'shutter', period: 4.5, tell: 1.0, open: 2.6, order: [1, 2, 0, 1, 3, 2],
       banks: [{ id: 'W1', r: [152, 1132, 168, 1318], lamp: [180, 1144], man: null }, { id: 'E1', r: [432, 872, 448, 1098], lamp: [420, 884], man: [420, 985] },
               { id: 'W2', r: [152, 612, 168, 848], lamp: [180, 624], man: [180, 730] }, { id: 'E2', r: [432, 342, 448, 578], lamp: [420, 354], man: null }] },
-    intro: function (I) { return [['n13flip', 'West Side Street. ' + I.total + ' of G\u014dda\u2019s Hustlers. ' + I.groups + '.'], ['n13flip', 'Hear a bell, see a yellow lamp: a shutter\u2019s going up. Two of them watch the lane from inside the shops.'], ['n13flip', 'Shutter down, they\u2019re blind. Cross then. The owners outside won\u2019t say a word.']]; },
-    fin: [['n13flip', 'West street\u2019s Nails\u2019. Anyone leaving a shutter shut answers to us.'], ['c2_punk', 'Red\u2019s up!']],
+    intro: function (I) { return [['c2_punk', 'West Side Street. ' + I.total + ' of G\u014dda\u2019s Hustlers. ' + I.groups + '.'], ['c2_punk', 'Hear a bell, see a yellow lamp: a shutter\u2019s going up. Two of them watch the lane from inside the shops.'], ['c2_punk', 'Shutter down, they\u2019re blind. Cross then. The owners outside won\u2019t say a word.']]; },
+    fin: [['c2_punk', 'West street\u2019s Nails\u2019. Anyone leaving a shutter shut answers to us.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'night', rain: 0, lights: [[360, 240, '255,200,130', 150, 0.3, 'lantern'], [120, 120, '255,80,200', 90, 0.22, 'flick']] } };
   GS.STREETS.push(WEST);
   /* HOTEL ROW (Cold Water): 600 x 1300, 3 men. z1 the taxi-rank pacer; z2 the door pair (Mirror Glass + the revolving door). */
@@ -78972,8 +78975,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       { z: 1, name: 'the taxi rank', stations: ['t1', 'x1'], n: 1, throwable: { at: [419, 1175], kind: 'can' } },
       { z: 2, name: 'the door pair', stations: ['d1', 'd2', 'x2', 'x3'], n: 2 } ],
     twist: { type: 'mirror', period: 5, turn: 1.5, see: 0.7, glass: [{ y: 250, x0: 110, x1: 490 }], door: { r: [268, 224, 332, 288] } },
-    intro: function (I) { return [['n13flip', 'Hotel Row. ' + I.total + ' Hustlers leaning on the Kitsune\u2019s door. ' + I.groups + '.'], ['n13flip', 'All that glass throws their eyes back at you. The one staring at the door can see behind himself.'], ['n13flip', 'The revolving door turns every few seconds. While it\u2019s turning, nobody sees through it.']]; },
-    fin: [['n13flip', 'Hotel\u2019s Nails\u2019. Guests walk in, nobody walks them out.'], ['c2_punk', 'Red\u2019s up!']],
+    intro: function (I) { return [['c2_punk', 'Hotel Row. ' + I.total + ' Hustlers leaning on the Kitsune\u2019s door. ' + I.groups + '.'], ['c2_punk', 'All that glass throws their eyes back at you. The one staring at the door can see behind himself.'], ['c2_punk', 'The revolving door turns every few seconds. While it\u2019s turning, nobody sees through it.']]; },
+    fin: [['c2_punk', 'Hotel\u2019s Nails\u2019. Guests walk in, nobody walks them out.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'night', rain: 0, lights: [[360, 260, '255,236,200', 200, 0.32, 'lantern']] } };
   GS.STREETS.push(HOTEL);
   /* THE WEST WALL (Wet Paint): 600 x 1500, 3 men. Three taggers face the wall (west edge): z1 the first crew, z2 the two up the wall. Spray Beats + the train. */
@@ -78995,8 +78998,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       { z: 1, name: 'the first crew', stations: ['m1', 'x1'], n: 1, throwable: { at: [470, 1420], kind: 'can' } },
       { z: 2, name: 'the crews up the wall', stations: ['m2', 'm3', 'x2', 'x3'], n: 2 } ],
     twist: { type: 'spray', beat: 0.9, look: 1.5, off: { 1200: 0, 960: 1.4, 720: 2.5 }, train: 25, quiet: 4, k: 0.15, rail: 120 },
-    intro: function (I) { return [['n13flip', 'The west wall. ' + I.total + ' taggers on G\u014dda\u2019s paint. ' + I.groups + '.'], ['n13flip', 'Spray, spray, rattle, look round. Move on the spray. Freeze when the can rattles. Hide when he turns.'], ['n13flip', 'When the train goes over, nobody hears a thing. Run then.']]; },
-    fin: [['n13flip', 'Wall\u2019s Nails\u2019 now. Paint something nice.'], ['c2_punk', 'Red\u2019s up!']],
+    intro: function (I) { return [['c2_punk', 'The west wall. ' + I.total + ' taggers on G\u014dda\u2019s paint. ' + I.groups + '.'], ['c2_punk', 'Spray, spray, rattle, look round. Move on the spray. Freeze when the can rattles. Hide when he turns.'], ['c2_punk', 'When the train goes over, nobody hears a thing. Run then.']]; },
+    fin: [['c2_punk', 'Wall\u2019s Nails\u2019 now. Paint something nice.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'night', rain: 0, lights: [[200, 200, '255,120,200', 140, 0.28, 'flick'], [560, 160, '255,170,80', 120, 0.3, 'lantern']] } };
   GS.STREETS.push(WALLST);
   /* BATH ROW (The Door Man): 600 x 1400 in front of Kitsune-no-Yu, 3 men: the two door guards (Alley Cat-able) and Kaneda alone in his own zone
@@ -79019,10 +79022,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       { z: 2, name: 'the door guards', stations: ['h1', 'h2', 'x2'], n: 2, throwable: { at: [440, 1300], kind: 'bucket' } },
       { z: 4, name: 'Kaneda', stations: ['k1'], n: 1, sprite: 'c2_doorman' } ],
     twist: { type: 'steam', period: 6, step: 1, puff: 3, r: 62, grates: [[240, 920], [360, 720], [240, 540]] },
-    intro: function (I) { return [['n13flip', 'Kitsune-no-Yu. G\u014dda\u2019s two door guards. And Kaneda.'], ['n13flip', 'The grates puff one, two, three. Steam\u2019s cover for three seconds. Walk it up to the door.'], ['n13flip', 'Kaneda\u2019s got a lantern. Steam doesn\u2019t hide you from him. And you don\u2019t jump a lieutenant: you face him.']]; },
+    intro: function (I) { return [['c2_punk', 'Kitsune-no-Yu. G\u014dda\u2019s two door guards. And Kaneda.'], ['c2_punk', 'The grates puff one, two, three. Steam\u2019s cover for three seconds. Walk it up to the door.'], ['c2_punk', 'Kaneda\u2019s got a lantern. Steam doesn\u2019t hide you from him. And you don\u2019t jump a lieutenant: you face him.']]; },
     /* Kaneda's exit: a short dialog scene with painted portraits, before the takeover finale */
-    exitScene: [['c2_doorman', 'Enough.{p} You hit like Nails means it.'], ['ryo', 'Then stand aside.'], ['c2_doorman', 'Bath\u2019s yours.{p} I\u2019ve got a door to watch.'], ['n13flip', 'Let him walk. He\u2019s not the one we came for.']],
-    fin: [['n13flip', 'Bath\u2019s closed to Hustlers. Walk in.'], ['c2_punk', 'Red\u2019s up!']],
+    exitScene: [['c2_doorman', 'Enough.{p} You hit like Nails means it.'], ['ryo', 'Then stand aside.'], ['c2_doorman', 'Bath\u2019s yours.{p} I\u2019ve got a door to watch.'], ['c2_punk', 'Let him walk. He\u2019s not the one we came for.']],
+    fin: [['c2_punk', 'Bath\u2019s closed to Hustlers. Walk in.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'night', rain: 0, lights: [[360, 220, '255,190,110', 200, 0.34, 'lantern']] } };
   GS.STREETS.push(BATH);
   GS.STREETS.forEach(build);
@@ -79082,7 +79085,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   JS.active = active;
   JS.nearGate = function (x, y, r) { try { return JS.list.some(function (D) { if (!active(D.id)) return false; var g = D.street.gate.at; return Math.hypot(g[0] - x, g[1] - y) < (r || 320); }); } catch (e) { return false; } };
   JS.next = function () { return JS.list.filter(function (D) { return active(D.id); }).map(function (D) { return D.id; }); };
-  JS.VO = { ne: [['n13flip', 'North-east\u2019s ours. The Suits fell back to the strip.'], ['aoi', 'The line outside Club Kitsune. That\u2019s the last street in front of his floor.'], ['ryo', 'Then the strip.']] };
+  JS.VO = { ne: [['c2_punk', 'North-east\u2019s ours. The Suits fell back to the strip.'], ['aoi', 'The line outside Club Kitsune. That\u2019s the last street in front of his floor.'], ['ryo', 'Then the strip.']] };
   var FL = 0;
   function flush() { /* back on the town map: a street won in its own room moves the old chain on (quietly; the street already played its exit + Map paint) */
     if (FL || room() !== 'town' || gbusy() || anySeq() || !nailsRun() || !qOn()) return; var TK = root.FFF_TKQ; if (!TK || !TK.advance) return;
@@ -79287,8 +79290,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     quest: { active: function () { return active(D.id); }, campaign: function () { return false; }, take: function () { evg('took:' + D.id); } },
     defenders: { crew: 'jin', name: 'Jin\u2019s Suits', sprite: 'c2_suit', ground: 'Jin\u2019s ground', alertLabel: 'Jin\u2019s alert',
       groups: D.groups.map(function (g) { var o = Object.assign({}, g); o.count = cnt(g.n); return o; }) },
-    attacker: { side: 'nails', introChar: 'n13flip', whistleChar: 'n13flip', endCrew: [], ground: 'Nails\u2019 ground', color: '214,36,58', banner: BAN, shopkeeperRecolor: 'nails_purple',
-      intro: D.intro, fin: D.fin, finClean: [['n13flip', 'Nobody saw a thing.']], finSeen: [['n13flip', 'Loud. But it\u2019s ours.']], debrief: {} } }; }
+    attacker: { side: 'nails', introChar: 'c2_punk', whistleChar: 'c2_punk', endCrew: [], ground: 'Nails\u2019 ground', color: '214,36,58', banner: BAN, shopkeeperRecolor: 'nails_purple',
+      intro: D.intro, fin: D.fin, finClean: [['c2_punk', 'Nobody saw a thing.']], finSeen: [['c2_punk', 'Loud. But it\u2019s ours.']], debrief: {} } }; }
   function btHookFor(D) { return function () { var BT = root.FFF_C2BT; if (!BT || !BT.ROOMS || !BT.KEY) return false; if (BT.ROOMS[D.street.key]) return true; var im = img(D.art, 'bt'), B = D.bt || {};
     BT.ROOMS[D.street.key] = { name: D.street.name + ' (street)', paint: function (x) { try { x.drawImage(im, 0, 0, 720, 1280); } catch (e) {} }, mood: B.mood || 'night', rain: B.rain || 0, ropes: B.ropes, lights: B.lights || [] };
     BT.KEY[D.street.rid] = D.street.key; var rm0 = BT.room; BT.room = function (story) { var c = (story && story.ctx) || {}; if (c.dgm === D.street.rid) return D.street.rid; return rm0.apply(this, arguments); }; return true; }; }
@@ -79338,8 +79341,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       sched: [{ t: 0.5, lane: 1, kind: 'bus' }, { t: 6, lane: 0, kind: 'van' }, { t: 10.5, lane: 1, kind: 'van' }, { t: 13.5, lane: 0, kind: 'bus' }],
       kinds: { bus: { len: 300, w: 84, col: '#2f7a5a', roof: '#e9eef0' }, van: { len: 160, w: 76, col: '#e8e2d2', roof: '#c9c2b0' } },
       walks: [[240, 1250, 460, 1310], [240, 560, 460, 620]], lights: [[236, 1240], [464, 1320], [236, 550], [464, 630]] },
-    intro: function (I) { return [['n13flip', 'Chuo-d\u014dri. ' + I.total + ' of Jin\u2019s Suits. ' + I.groups + '.'], ['n13flip', 'The two on the far side watch your sidewalk across four lanes. Rush hour, though.'], ['n13flip', 'Buses and vans every few seconds. While one\u2019s between you and them, they see a bus. Walk with it.']]; },
-    fin: [['n13flip', 'Chuo-d\u014dri\u2019s Nails\u2019. Every light on the boulevard is ours.'], ['c2_punk', 'Red\u2019s up!']],
+    intro: function (I) { return [['c2_punk', 'Chuo-d\u014dri. ' + I.total + ' of Jin\u2019s Suits. ' + I.groups + '.'], ['c2_punk', 'The two on the far side watch your sidewalk across four lanes. Rush hour, though.'], ['c2_punk', 'Buses and vans every few seconds. While one\u2019s between you and them, they see a bus. Walk with it.']]; },
+    fin: [['c2_punk', 'Chuo-d\u014dri\u2019s Nails\u2019. Every light on the boulevard is ours.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'night', rain: 0, lights: [[180, 220, '255,200,130', 140, 0.3, 'lantern'], [560, 200, '120,220,255', 120, 0.22, 'flick']] } };
   JS.STREETS.push(CHUO);
   /* EAST SIDE STREET (Neon Flicker): 600 x 1300, 2 Suits (canon). A neon alley under a pachinko sign. The signs cut out for 1 s on a pattern
@@ -79363,8 +79366,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       { z: 2, name: 'the pachinko door', stations: ['s2', 'x2'], n: 1 } ],
     twist: { type: 'flicker', cycle: 9, tell: 0.5, k: 0.6, veil: 0.62, dark: [[2.4, 3.4], [5.1, 6.1], [7.6, 8.6]],
       signs: [[150, 300, 'PACHINKO', '255,80,200', 'v'], [450, 760, '\u81ea\u8ca9\u6a5f', '120,220,255', 'v'], [150, 900, 'BAR', '255,180,80', 'v'], [300, 120, 'PACHINKO \u30d1\u30c1\u30f3\u30b3', '255,90,210', 'h']] },
-    intro: function (I) { return [['n13flip', 'East side street. Two Suits under the pachinko sign. ' + I.groups + '.'], ['n13flip', 'The neon\u2019s on its last legs. It buzzes, then the whole alley cuts out for a second.'], ['n13flip', 'Dark, they can\u2019t see past their noses. Move in the dark, stop when it buzzes back.']]; },
-    fin: [['n13flip', 'East side\u2019s Nails\u2019. Somebody fix that sign. In red.'], ['c2_punk', 'Red\u2019s up!']],
+    intro: function (I) { return [['c2_punk', 'East side street. Two Suits under the pachinko sign. ' + I.groups + '.'], ['c2_punk', 'The neon\u2019s on its last legs. It buzzes, then the whole alley cuts out for a second.'], ['c2_punk', 'Dark, they can\u2019t see past their noses. Move in the dark, stop when it buzzes back.']]; },
+    fin: [['c2_punk', 'East side\u2019s Nails\u2019. Somebody fix that sign. In red.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'night', rain: 0, lights: [[200, 200, '255,80,200', 150, 0.3, 'flick'], [560, 180, '120,220,255', 120, 0.26, 'flick']] } };
   JS.STREETS.push(ESIDE);
   /* NORTH-EAST BLOCKS (Camera Rounds): 600 x 1400, 3 Suits; Izakaya Tanuki on the west, Hotel Chuo's brass front on the east. Rooftop cameras pan
@@ -79389,8 +79392,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     twist: { type: 'cams', see: 0.55,
       cams: [{ at: [474, 1190], a0: PI * 0.94, a1: PI * 1.26, rng: 270, ang: 18, per: 5.0, off: 0 }, { at: [136, 850], a0: -0.42, a1: 0.42, rng: 290, ang: 18, per: 6.0, off: 1.5 },
              { at: [474, 640], a0: PI * 0.78, a1: PI * 1.16, rng: 270, ang: 18, per: 5.5, off: 3.0 }, { at: [300, 146], a0: PI * 0.30, a1: PI * 0.70, rng: 300, ang: 18, per: 7.0, off: 0.8 }] },
-    intro: function (I) { return [['n13flip', 'North-east blocks. ' + I.total + ' Suits between the izakaya and Hotel Chuo. ' + I.groups + '.'], ['n13flip', 'Jin\u2019s got cameras on the rooftops. They pan on a clock. One holds you, a Suit comes running.'], ['n13flip', 'Watch where they point. The gaps between the sweeps are the way through.']]; },
-    fin: [['n13flip', 'North-east\u2019s Nails\u2019. Somebody unplug the cameras.'], ['c2_punk', 'Red\u2019s up!']],
+    intro: function (I) { return [['c2_punk', 'North-east blocks. ' + I.total + ' Suits between the izakaya and Hotel Chuo. ' + I.groups + '.'], ['c2_punk', 'Jin\u2019s got cameras on the rooftops. They pan on a clock. One holds you, a Suit comes running.'], ['c2_punk', 'Watch where they point. The gaps between the sweeps are the way through.']]; },
+    fin: [['c2_punk', 'North-east\u2019s Nails\u2019. Somebody unplug the cameras.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'night', rain: 0, lights: [[180, 220, '255,170,90', 150, 0.3, 'lantern'], [560, 200, '232,200,120', 140, 0.28, 'lantern']] } };
   JS.STREETS.push(NEBLK);
   /* THE NEON STRIP (The Queue): 600 x 1400 in front of Club Kitsune (west) and the Neon Game Center (east), 3 Suits on the club walkway.
@@ -79414,8 +79417,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       { z: 2, name: 'the club door', stations: ['q2', 'q3', 'x2'], n: 2 } ],
     twist: { type: 'queue', x: 236, y0: 420, gap: 50, slots: 15, n: 12, step: 5, walk: 0.6, r: 17,
       folk: ['j6_gamer', 'npc_courier', 'npc3_kid', 'npc_clerk', 'npc_fence2', 'npc_attendant', 'npc_stall', 'npc_fence3', 'npc_ramen', 'npc_fence'], door: [200, 400] },
-    intro: function (I) { return [['n13flip', 'The Neon Strip. ' + I.total + ' Suits on the club walkway. ' + I.groups + '.'], ['n13flip', 'See the line outside the club? Gamers waiting on a table. Every few seconds it shuffles up one.'], ['n13flip', 'Keep a body between you and a Suit. When the line moves, you move.']]; },
-    fin: [['n13flip', 'The strip\u2019s Nails\u2019. The club can keep its line. The street\u2019s ours.'], ['c2_punk', 'Red\u2019s up!']],
+    intro: function (I) { return [['c2_punk', 'The Neon Strip. ' + I.total + ' Suits on the club walkway. ' + I.groups + '.'], ['c2_punk', 'See the line outside the club? Gamers waiting on a table. Every few seconds it shuffles up one.'], ['c2_punk', 'Keep a body between you and a Suit. When the line moves, you move.']]; },
+    fin: [['c2_punk', 'The strip\u2019s Nails\u2019. The club can keep its line. The street\u2019s ours.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'night', rain: 0, lights: [[160, 200, '200,80,255', 160, 0.3, 'flick'], [560, 200, '255,90,210', 150, 0.3, 'flick']] } };
   JS.STREETS.push(STRIP);
   JS.STREETS.forEach(build);
@@ -80828,6 +80831,117 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   } catch (eAll) { try { root.__JR_ERR = (eAll && eAll.stack) || String(eAll); ev('world:jr:err:init:' + (eAll && eAll.message)); } catch (e2) {} }
 })();
 /* JR_END */
+/* TURF_BEGIN */
+/* FFF_TURF (ch2-unblock, Erik t1839u): an in-world gang turf marker at the mouth of every takeover street and every border standoff in the Chapter 2 town.
+ * A concrete bollard with a spray-painted band, a stencilled tag and a paper lantern on top. No label, no prompt text. It glows and pulses in the RIVAL gang's colour while the street
+ * (or border) is live, and flips to the ally's colour (and calms right down) once taken. Tapping it runs the street's own gate action (walk up + enter), a border marker starts the standoff.
+ * The streets' old floating gate labels are silenced (the tags stay, so the OK key and the walk-up still work); Flip no longer stands at any gate. Wraps only; one throttled c2Frame tick. */
+(function () {
+  try {
+  if (typeof c2S !== 'function' || typeof c2Frame !== 'function' || typeof C2W === 'undefined' || !C2W) { try { ev('world:turf:skip'); } catch (e0) {} return; }
+  var TF = root.FFF_TURF = { v: 1 }, MK = {}, LAST = {}, SEQN = 0;
+  var COL = { H: '244,178,40', P: '240,58,74', R: '34,196,174', S: '86,142,255' }; /* the map legend's gangs: Hustlers gold, Punks red, Riders teal, Syndicate blue (a touch brighter so they glow) */
+  var NAME = { H: 'Hustlers', P: 'Punks', R: 'Riders', S: 'Syndicate' };
+  function evt(k) { try { ev('world:turf:' + k); } catch (e) {} }
+  function E() { return c2S().e; }
+  function room() { try { return c2Room(); } catch (e) { return null; } }
+  function on() { return (typeof c2On !== 'function' || c2On()) && (typeof chN !== 'function' || chN() === 2); }
+  function run() { try { return E().run_fac === 'arc' ? 'nails' : E().run_fac === 'neo' ? 'jin' : ''; } catch (e) { return ''; } }
+  function busy() { return !!(W.dgFight || W.dlg || W.busy || W.cut || W.fading || W.paused); } /* tagTap/tagsLive does the rest of the gating */
+  function nearOf(g) { return g.townNpcAt || [g.at[0] - 44, g.at[1]]; }
+  /* ---------- what is live / taken, per engine ---------- */
+  function streets() { var out = [], R = run(), ally = R === 'jin' ? 'S' : 'P';
+    function add(id, g, st, rival, act) { if (!g || !g.at || !st) return; out.push({ key: 'st:' + id, kind: 'street', st: st, rival: rival, ally: ally, at: nearOf(g), gate: g.r || null, act: act }); }
+    try {
+      if (R === 'nails') {
+        var W0 = root.FFF_WST, S2 = root.FFF_S2, wg = { at: [2560, 3236], r: [2500, 3150, 2620, 3262], townNpcAt: [2468, 3238] };
+        if (W0 && W0.did && S2 && S2.qOn) { var wd = W0.did() || (S2.qDone && S2.qDone()); add('wagashi', wg, wd ? 'taken' : (S2.qOn() && S2.stg() === 'wst' ? 'active' : ''), 'R', 'ws_gate'); }
+        (root.FFF_MS && FFF_MS.list || []).forEach(function (D) { var g = (D.street || D).gate, t = E().tk || {}, ms = E()['ms_' + D.id], dn = (ms && ms.st === 'done') || t['w_' + D.tk];
+          add('ms_' + D.id, g, dn ? 'taken' : (FFF_MS.active && FFF_MS.active(D.tk) ? 'active' : ''), 'R', 'ms_gate_' + D.id); });
+        (root.FFF_GS && FFF_GS.list || []).forEach(function (D) { var g = (D.street || D).gate; add('gs_' + D.id, g, (FFF_GS.did(D.id) || FFF_GS.took(D.id)) ? 'taken' : (FFF_GS.active(D.id) ? 'active' : ''), D.id === 'ud' ? 'R' : 'H', 'gs_gate_' + D.id); });
+        (root.FFF_JS && FFF_JS.list || []).forEach(function (D) { var g = (D.street || D).gate; add('js_' + D.id, g, (FFF_JS.did(D.id) || FFF_JS.took(D.id)) ? 'taken' : (FFF_JS.active(D.id) ? 'active' : ''), 'S', 'js_gate_' + D.id); });
+      } else if (R === 'jin' && root.FFF_JR && FFF_JR.STREETS) {
+        var J = (E().jr && E().jr.tk) || {};
+        Object.keys(FFF_JR.STREETS).forEach(function (sid) { var g = FFF_JR.STREETS[sid].gate; add('jr_' + sid, g, J[sid] ? 'taken' : (FFF_JR.active(sid) ? 'active' : ''), sid === 'ud' ? 'R' : 'H', 'jr_gate_' + sid); });
+      }
+    } catch (e) { evt('err:streets:' + (e && e.message)); }
+    return out; }
+  var LET = { hus: 'H', syn: 'S', pnk: 'P', rid: 'R' };
+  function borders() { var out = []; try { var B = G38T.BORDER, got = E().turf_bd || {};
+      Object.keys(B).forEach(function (b) { var o = B[b], a = LET[String(o.a).split('_')[2]], z = LET[String(o.b).split('_')[2]]; if (!a || !z) return;
+        out.push({ key: 'bd:' + b, kind: 'border', st: got[b] ? 'taken' : 'active', rival: a, rival2: z, ally: run() === 'jin' ? 'S' : 'P', at: [o.at[0], o.at[1] + 40], b: b }); }); } catch (e) { evt('err:borders:' + (e && e.message)); }
+    return out; }
+  TF.list = function () { return streets().concat(borders()).filter(function (m) { return m.st; }); };
+  /* ---------- the object ---------- */
+  var CSS = '.fftm{position:absolute;width:98px;height:168px;margin:-161px 0 0 -49px;pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:opacity .4s}' +
+    '.fftm::before{content:"";position:absolute;left:-16px;right:-16px;top:-12px;bottom:-4px}' +
+    '.fftm svg{width:100%;height:100%;overflow:visible;display:block;pointer-events:none;filter:drop-shadow(0 0 5px rgba(var(--c),.95)) drop-shadow(0 0 12px rgba(var(--c),.55))}.fftm.taken svg{filter:drop-shadow(0 0 4px rgba(var(--c),.7))}' +
+    '.fftm .ri{transform-origin:28px 88px;animation:fftmR 1.9s ease-in-out infinite}.fftm .ha{transform-origin:28px 28px;animation:fftmH 1.9s ease-in-out infinite}.fftm .po{transform-origin:28px 88px;animation:fftmP 1.9s ease-in-out infinite}' +
+    '.fftm .la{animation:fftmL 1.9s ease-in-out infinite}' +
+    '.fftm.taken .ha,.fftm.taken .po,.fftm.taken .ri{animation-duration:6.5s;opacity:.5}.fftm.taken .la{animation:none;filter:brightness(.88)}' +
+    '.fftm.flash{animation:fftmF 1.1s ease-out 1}' +
+    '@keyframes fftmR{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.07)}}@keyframes fftmH{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.1)}}@keyframes fftmP{0%,100%{opacity:.5;transform:scale(.92)}50%{opacity:.95;transform:scale(1.06)}}' +
+    '@keyframes fftmL{0%,100%{filter:brightness(.92)}50%{filter:brightness(1.22)}}@keyframes fftmF{0%{filter:brightness(2.4) saturate(1.5)}100%{filter:none}}';
+  function css() { if (document.getElementById('fftmCss')) return; var s = document.createElement('style'); s.id = 'fftmCss'; s.textContent = CSS; document.head.appendChild(s); }
+  function svg(n) { var i = function (x) { return 'fm' + n + x; };
+    return '<svg viewBox="0 0 56 96" aria-hidden="true"><defs>' +
+      '<radialGradient id="' + i('pl') + '"><stop offset="0" stop-color="rgb(var(--c))" stop-opacity=".62"/><stop offset="1" stop-color="rgb(var(--c))" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="' + i('pr') + '"><stop offset="0" stop-color="rgb(var(--d))" stop-opacity=".62"/><stop offset="1" stop-color="rgb(var(--d))" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="' + i('hl') + '"><stop offset="0" stop-color="rgb(var(--c))" stop-opacity=".85"/><stop offset=".5" stop-color="rgb(var(--c))" stop-opacity=".32"/><stop offset="1" stop-color="rgb(var(--c))" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="' + i('hr') + '"><stop offset="0" stop-color="rgb(var(--d))" stop-opacity=".85"/><stop offset=".5" stop-color="rgb(var(--d))" stop-opacity=".32"/><stop offset="1" stop-color="rgb(var(--d))" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="' + i('bo') + '" x1="0" x2="1"><stop offset="0" stop-color="#6a6f7c"/><stop offset=".45" stop-color="#3a3d47"/><stop offset="1" stop-color="#15161b"/></linearGradient>' +
+      '<radialGradient id="' + i('lc') + '" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#fffbe8"/><stop offset=".3" stop-color="rgb(var(--c))"/><stop offset="1" stop-color="rgb(var(--c))" stop-opacity=".62"/></radialGradient>' +
+      '<radialGradient id="' + i('ld') + '" cx=".58" cy=".38" r=".7"><stop offset="0" stop-color="#fffbe8"/><stop offset=".3" stop-color="rgb(var(--d))"/><stop offset="1" stop-color="rgb(var(--d))" stop-opacity=".62"/></radialGradient>' +
+      '<clipPath id="' + i('cr') + '"><rect x="28" y="-30" width="40" height="140"/></clipPath><clipPath id="' + i('cl') + '"><rect x="-12" y="-30" width="40" height="140"/></clipPath>' +
+      '<clipPath id="' + i('bb') + '"><rect x="19" y="44" width="18" height="46" rx="4"/></clipPath></defs>' +
+      '<g class="ri"><g clip-path="url(#' + i('cl') + ')"><ellipse cx="28" cy="88" rx="37" ry="11.5" fill="rgb(var(--c))" fill-opacity=".14" stroke="rgb(var(--c))" stroke-width="2.4" stroke-dasharray="8 5" stroke-linecap="round"/></g><g clip-path="url(#' + i('cr') + ')"><ellipse cx="28" cy="88" rx="37" ry="11.5" fill="rgb(var(--d))" fill-opacity=".14" stroke="rgb(var(--d))" stroke-width="2.4" stroke-dasharray="8 5" stroke-linecap="round"/></g></g>' +
+      '<g class="po"><ellipse cx="28" cy="88" rx="27" ry="8" fill="url(#' + i('pl') + ')" clip-path="url(#' + i('cl') + ')"/><ellipse cx="28" cy="88" rx="27" ry="8" fill="url(#' + i('pr') + ')" clip-path="url(#' + i('cr') + ')"/></g>' +
+      '<g class="ha"><circle cx="28" cy="27" r="40" fill="url(#' + i('hl') + ')" clip-path="url(#' + i('cl') + ')"/><circle cx="28" cy="27" r="40" fill="url(#' + i('hr') + ')" clip-path="url(#' + i('cr') + ')"/></g>' +
+      '<ellipse cx="28" cy="90" rx="12" ry="3.4" fill="#000" opacity=".5"/>' +
+      '<rect x="19" y="44" width="18" height="46" rx="4" fill="url(#' + i('bo') + ')"/>' +
+      '<g clip-path="url(#' + i('bb') + ')"><rect x="19" y="58" width="9" height="10" fill="rgb(var(--c))"/><rect x="28" y="58" width="9" height="10" fill="rgb(var(--d))"/><rect x="19" y="58" width="18" height="2" fill="#fff" opacity=".28"/>' +
+      '<rect x="22" y="68" width="2" height="7" rx="1" fill="rgb(var(--c))" opacity=".85"/><rect x="31" y="68" width="2" height="4.5" rx="1" fill="rgb(var(--d))" opacity=".85"/>' +
+      '<path d="M22.5 87 L27 75 M29 87 L33.5 75" stroke="rgb(var(--c))" stroke-width="2" stroke-linecap="round" opacity=".9" fill="none"/>' +
+      '<rect x="19" y="44" width="4" height="46" fill="#fff" opacity=".07"/></g>' +
+      '<ellipse cx="28" cy="44" rx="9" ry="3" fill="#7b808d"/><ellipse cx="28" cy="43.4" rx="7" ry="2" fill="#2a2c34"/>' +
+      '<rect x="26" y="33" width="4" height="11" fill="#202128"/>' +
+      '<g class="la"><rect x="19" y="11" width="18" height="4" rx="1.6" fill="#1b1c21"/><ellipse cx="28" cy="25" rx="12" ry="13" fill="url(#' + i('lc') + ')" clip-path="url(#' + i('cl') + ')"/><ellipse cx="28" cy="25" rx="12" ry="13" fill="url(#' + i('ld') + ')" clip-path="url(#' + i('cr') + ')"/>' +
+      '<path d="M16.4 20 Q28 15 39.6 20 M16 25 Q28 20.5 40 25 M16.4 30 Q28 26 39.6 30" stroke="#000" stroke-opacity=".3" stroke-width="1" fill="none"/>' +
+      '<rect x="21" y="36" width="14" height="3.4" rx="1.4" fill="#1b1c21"/><path d="M28 11 V8" stroke="#1b1c21" stroke-width="1.6"/></g></svg>'; }
+  function rgb(g) { return COL[g] || '255,255,255'; }
+  function paint(m, d) { var c = d.st === 'taken' ? d.ally : d.rival, c2 = d.st === 'taken' ? d.ally : (d.rival2 || d.rival), cl = d.st === 'taken' ? 'taken' : 'live';
+    if (m.s !== d.st || m.k0 !== c + c2) { var was = m.s || LAST[d.key]; if (was === d.st) was = ''; m.s = d.st; LAST[d.key] = d.st; m.k0 = c + c2; m.el.style.setProperty('--c', rgb(c)); m.el.style.setProperty('--d', rgb(c2)); m.el.dataset.gang = c; m.el.dataset.state = d.st; m.el.classList.toggle('taken', d.st === 'taken');
+      if (was) { m.el.classList.remove('flash'); void m.el.offsetWidth; m.el.classList.add('flash'); evt('flip:' + d.key + ':' + d.st); } } }
+  function make(d) { css(); var e = document.createElement('div'); e.className = 'fftm'; e.dataset.turf = d.key; e.dataset.kind = d.kind; e.innerHTML = svg(++SEQN);
+    e.style.left = Math.round(d.at[0]) + 'px'; e.style.top = Math.round(d.at[1]) + 'px'; e.style.zIndex = 100 + Math.round(d.at[1]);
+    e.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); }); e.addEventListener('click', function (ev) { ev.stopPropagation(); use(d.key); });
+    layer.appendChild(e); W.ints.push({ el: e }); var m = { el: e, d: d, s: '' }; paint(m, d); evt('made:' + d.key); return m; }
+  function clearAll() { Object.keys(MK).forEach(function (k) { try { MK[k].el.remove(); } catch (e) {} delete MK[k]; }); }
+  function sync() { if (!on() || room() !== 'town' || !W.ryo) { clearAll(); return; }
+    var want = {}; TF.list().forEach(function (d) { want[d.key] = d; var m = MK[d.key];
+      if (m && !m.el.isConnected) { delete MK[d.key]; m = null; }
+      if (!m) MK[d.key] = make(d); else { m.d = d; paint(m, d); } });
+    Object.keys(MK).forEach(function (k) { if (!want[k]) { try { MK[k].el.remove(); } catch (e) {} delete MK[k]; } }); }
+  /* ---------- using it ---------- */
+  function use(key) { var m = MK[key]; if (!m || busy() || room() !== 'town') return false; var d = m.d;
+    if (d.kind === 'street') { if (d.st !== 'active') return false; var t = (W.tagL || []).filter(function (q) { return q.key === 'c2_town:' + d.act; })[0];
+      if (t && typeof tagTap === 'function') { evt('use:' + key); return tagTap(t); } try { evt('use:' + key); c2Act(d.act); return true; } catch (e) { return false; } }
+    if (d.kind === 'border') { if (d.st !== 'active' || W.g38c) return false; var dist = Math.hypot(W.ryo.x - d.at[0], W.ryo.y - d.at[1]);
+      if (dist > 190) { try { walkTo(d.at[0], d.at[1] + 50, true); } catch (e2) {} evt('walk:' + key); return true; }
+      try { if (typeof g38tStart === 'function') { var o = G38T.BORDER[d.b]; if (typeof g38tCalm === 'function' && (!g38tCalm(g38tFoe(o.a)) || !g38tCalm(g38tFoe(o.b)))) return false; evt('use:' + key); return g38tStart(d.b, 'marker'); } } catch (e3) { evt('err:use:' + (e3 && e3.message)); } }
+    return false; }
+  TF.use = use; TF.sync = sync; TF.els = function () { return Object.keys(MK).map(function (k) { return MK[k].el; }); };
+  /* ---------- wraps ---------- */
+  var GATE_RE = /^c2_town:(ws_gate|ms_gate_|gs_gate_|js_gate_|jr_gate_)/;
+  function install() { if (TF.installed) return; TF.installed = 1;
+    if (typeof c2Tags === 'function') { var tg0 = c2Tags; c2Tags = function (id, D) { var out = tg0.apply(this, arguments); try { if (on() && id === 'c2_town') out.forEach(function (t) { if (t && GATE_RE.test(String(t.key))) t.silent = true; }); } catch (e) {} return out; }; } /* the street gate keeps its tag (OK key + walk-up) but loses its floating label */
+    if (typeof c2Frame === 'function') { var fr0 = c2Frame; c2Frame = function (dt) { var r = fr0.apply(this, arguments); try { var n = performance.now(); if (!TF._t || n - TF._t > 250) { TF._t = n; sync(); } } catch (e) { evt('err:frame:' + (e && e.message)); } return r; }; }
+    if (typeof c2BackX === 'function') { var bx0 = c2BackX; c2BackX = function (win, st) { var r = bx0.apply(this, arguments); try { var j = st && st.ctx && st.ctx.g38clash; if (j && win && !st.escaped) { var e = E(); e.turf_bd = e.turf_bd || {}; e.turf_bd[j.b] = 1; try { save(); } catch (e2) {} evt('border:won:' + j.b); } } catch (e3) {} return r; }; }
+    evt('installed'); }
+  TF.install = install; setTimeout(install, 220);
+  } catch (eAll) { try { root.__TURF_ERR = (eAll && eAll.stack) || String(eAll); ev('world:turf:err:init:' + (eAll && eAll.message)); } catch (e2) {} }
+})();
+/* TURF_END */
 /* GB_BEGIN */
 /* FFF_GB (godabath, goda-arc): Kitsune-no-Yu "Steam Hours" on Nails' route (design /workspace/goda-plan/GODA_BASE_REDESIGN_DRAFT.md + Erik decisions).
  * Rides the existing bath (FFF_NQ's three maps: bath side c2_sento, staff side sentoU, upstairs sentoK) and FFF_HPC's posted men (cones, turns, Alley Cat
