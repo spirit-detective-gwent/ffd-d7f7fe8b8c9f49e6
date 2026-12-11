@@ -80981,6 +80981,8 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       if (dist > 190) { try { walkTo(d.at[0], d.at[1] + 50, true); } catch (e2) {} evt('walk:' + key); return true; }
       try { if (typeof g38tStart === 'function') { var o = G38T.BORDER[d.b]; if (typeof g38tCalm === 'function' && (!g38tCalm(g38tFoe(o.a)) || !g38tCalm(g38tFoe(o.b)))) return false; evt('use:' + key); return g38tStart(d.b, 'marker'); } } catch (e3) { evt('err:use:' + (e3 && e3.message)); } }
     return false; }
+  TF.prop = function (key, at, g, host) { css(); var e = document.createElement('div'); e.className = 'fftm'; e.dataset.turf = key; e.dataset.stg = 'turf'; e.style.pointerEvents = 'none'; e.innerHTML = '<i class="pl"></i><i class="pl pr"></i><i class="ha"></i><i class="ha hr"></i><canvas></canvas>';
+    e.style.left = Math.round(at[0]) + 'px'; e.style.top = Math.round(at[1]) + 'px'; e.style.zIndex = 100 + Math.round(at[1]); e.style.setProperty('--c', rgb(g)); e.style.setProperty('--d', rgb(g)); (host || layer).appendChild(e); try { art(e.querySelector('canvas'), rgb(g), rgb(g), false, key); } catch (eA) {} return e; }; /* cutscene prop: same art, no tap, removed by its scene */
   TF.use = use; TF.sync = sync; TF.els = function () { return Object.keys(MK).map(function (k) { return MK[k].el; }); };
   /* ---------- wraps ---------- */
   var GATE_RE = /^c2_town:(ws_gate|ms_gate_|gs_gate_|js_gate_|jr_gate_)/;
@@ -82618,7 +82620,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function sc(L, done) { scene(null, L, function () { W.dlg = false; if (done) done(); }); }
 
   /* ---------------- names / cast ---------------- */
-  NM.hb_vend = 'Street Vendor'; NM.hb_look = 'Lookout'; NM.hb_enf = 'Alley Enforcer'; NM.hb_guard = 'Lane Guard'; NM.hb_guard2 = 'Lane Guard'; NM.hb_sal = 'Salaryman';
+  NM.hb_vend = 'Street Vendor'; NM.hb_look = 'Lookout'; NM.hb_enf = 'Alley Enforcer'; NM.hb_guard = 'Lane Guard'; NM.hb_guard2 = 'Lane Guard'; NM.hb_sal = 'Salaryman'; NM.arv_cit = 'Shopkeeper'; try { if (typeof PT_PAINT !== 'undefined' && PT_PAINT.nq_nao) PT_PAINT.arv_cit = PT_PAINT.nq_nao; } catch (ePt) {} /* the arrival's plaza citizen: Nao's code-painted sheet + face, unnamed */
   try { PT.hb_enf = PT.bouncer; PT.hb_guard = PT.bouncer; PT.hb_guard2 = PT.bouncer; PT.hb_vend = PT.nq_udon || PT.npc_ramen; PT.hb_look = PT.c2_punkY1 || PT.c2_punk; } catch (e) {}
   function chars() { try { return root.ENGINE.chars(); } catch (e) { return null; } }
   function castFoes() { var CH = chars(); if (!CH) return; var bo = CH.bouncer, hu = CH.c2_hustler || bo; /* GGD-289: Clear the Block guards are all bouncers, like the loss-1 Enforcer */
@@ -82680,25 +82682,34 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   R.hitReact = hitReact;
 
   /* ---------------- SCENE 1: the arrival ---------------- */
-  function arrival0() { return cat([D('Kitsune-Ch\u016b\u014d. Central Station Plaza. Evening. The last light is going.{p} {slow}Neon hums. Nobody looks up.{/slow}')],
-    [['ryo', 'He got off here.', { mood: 'rage' }], ['aoi', 'Ryo.'], ['ryo', 'He got off {shout}HERE{/shout}.', { mood: 'rage' }]],
-    pp({ fierce: [['ryo', '{shout}Where is he?!{/shout}', { mood: 'rage' }], D('Ryo shoulders through the crowd. People turn.'), ['ryo', 'Gray coat. Tall. Somebody saw him.'], ['aoi', 'Ryo, they\u2019re staring at you.'], ['ryo', 'Good. Let them.'], D('He checks the ticket gate. Nothing.'), ['ryo', 'He\u2019s not here.']],
-      strategic: [['ryo', '{brisk}Exits. Three of them.{/brisk}'], ['ryo', 'He had a head start. He\u2019d take the busiest one.'], D('Ryo walks the east gate, then the underpass mouth. He reads the timetable board.'), ['ryo', 'Nothing here. He didn\u2019t want to be seen.'], ['aoi', 'Or he\u2019s already gone.'], ['ryo', 'He\u2019s not gone. I just can\u2019t see him.']],
-      balanced: [['ryo', '{slow}Excuse me. A tall man, a long gray coat. Did you see him?{/slow}'], D('A station worker shakes his head. Ryo bows. He tries a second person. Same.'), ['ryo', '{quiet}Nobody saw him.{/quiet}'], ['ryo', 'He walked off a train and left a boy on the grass.'], ['aoi', 'And nobody here knows.'], ['ryo', 'He\u2019s not here.']] }),
-    [D('Ryo hits the nearest pillar with his open hand. The tape on his knuckles splits. He shakes the hand once and doesn\u2019t look at it.'),
-      D('Two men cross the plaza toward them. Both a full head over Ryo.{p} Ryo goes quiet. His hand opens. Closes. Aoi glances at it and says nothing.')]); }
-  C2SC.cine1 = [['chinpira1', 'Outta the way, schoolboy.'], ['bouncer', 'Leave him. Boss is waiting.']];
-  function arrival2() { return cat([D('The man never turns around. Ryo looks down at his own hand. It is trembling.'), ['aoi', 'Ryo? What was that?'],
-      D('A few steps on, the same man shoulders a salaryman without breaking stride. The briefcase hits the plaza. Papers spill.{p} No flash this time.')],
-    pp({ fierce: [['ryo', '{shout}Hey!{/shout}', { mood: 'rage' }], D('He takes a step after them. Stops. Aoi\u2019s hand is on his sleeve. He doesn\u2019t pull away.'), ['ryo', '\u2026It went right through my arm.'], ['ryo', 'Like a wall. Like Gouki\u2019s guards. Heavier.'], ['aoi', 'You felt it too. The dark.'], ['ryo', '{fast}I\u2019m fine.{/fast}'], ['aoi', 'Your hand isn\u2019t.'], D('Ryo closes the fist hard to stop it.')],
-      strategic: [['ryo', '{brisk}Contact. A flash. Then my footing went.{/brisk}'], ['ryo', 'That wasn\u2019t his weight.'], ['aoi', 'No. It was on him.'], ['ryo', 'The same hum as the school. {slow}Deeper.{/slow}'], D('Ryo flexes his hand twice, slowly, until it holds.'), ['aoi', 'Heavier.'], ['ryo', '\u2026Heavier. I\u2019ll plan for it.']],
-      balanced: [D('Ryo is already kneeling by the salaryman, picking up the papers.'), ['hb_sal', 'Thanks, kid. Watch yourself here.'], ['ryo', '{quiet}I\u2019m trying.{/quiet}'], D('Ryo stands. He watches the two men go.'), ['ryo', '{slow}That was the dark. The same hum as the school.{/slow}'], ['ryo', '{quiet}Does he even know it\u2019s in him?{/quiet}'], ['aoi', 'I don\u2019t think so.'], D('Ryo flexes his hand and steadies it. Aoi is watching him.')] }),
-    [['aoi', 'Listen to me.'], ['aoi', 'That was the dark. I saw it come off him.'], ['aoi', 'We don\u2019t know how deep it goes.'], ['ryo', 'I don\u2019t care.'], ['aoi', 'I do.'], ['aoi', 'We can\u2019t do this blind.'],
-      ['aoi', 'My family knows someone here. Genji Kurogane. A boxing gym.'], ['aoi', 'He watches this district for the Wardens.'], ['ryo', '\u2026How far?'], ['aoi', 'West, down Lantern Alley. Walk with me.'], ['ryo', 'Then we go. Now.']]); }
-  R.arrival0 = arrival0; R.arrival2 = arrival2;
-  if (typeof c2Cine === 'function') { var cine0 = c2Cine; c2Cine = function () { if (on()) C2SC.cine0 = arrival0(); return cine0.apply(this, arguments); }; }
-  if (typeof c2ByBond === 'function') { var bb0 = c2ByBond; c2ByBond = function (k) { if (on() && k === 'cine2') return R.STG && R.STG.arrival2 ? R.STG.arrival2(arrival2()) : arrival2(); /* CH2STG v1 */ return bb0.apply(this, arguments); }; }
-  R.bump = function (r, ch) { if (R.STG && R.STG.bump) return R.STG.bump(r, ch); /* CH2STG v1 */ evx('bump'); hitReact(r, ch); };
+  /* SCENE 1 rewrite (Erik t1850u-t1853u): off the train frantic + urgent (no rage / shout opener), the hushed plaza, a citizen by a glowing gang turf marker,
+   * Ryo's school swagger meets a corner heavy (one shove, the dark jolt), the hook on his shaking hand. No Tetsu walk-by, no salaryman.
+   * Dialog only here; R.STG.arrive() stages it (walks, the marker, the shove) and plays it. */
+  function arrival0() { return cat([D('Kitsune-Ch\u016b\u014d. Central Station Plaza. Dusk. The train doors hiss shut behind them.')],
+    pp({ fierce: [['ryo', '{fast}Gray coat. Tall. He came out this way. Come on\u2026{/fast}'], D('Ryo turns a full circle, scanning every coat on the plaza.'), ['ryo', 'Where are you\u2026']],
+      strategic: [['ryo', '{brisk}Gates, underpass, taxi rank. He had a twelve-minute head start.{/brisk}'], D('Ryo\u2019s eyes go gate, underpass, taxi rank. Then all of it again.'), ['ryo', '{brisk}He didn\u2019t take a cab. Too easy to trace.{/brisk}']],
+      balanced: [['ryo', 'He was on that train. He has to be close.'], D('Ryo searches the faces on the plaza, fast, one after another.'), ['ryo', 'Gray coat. Tall. Come on\u2026']] }),
+    [['aoi', 'Ryo. Listen.'], ['aoi', 'It\u2019s barely evening. Where is everyone?'], D('No music from the shops. No one talking. The few people out walk with their heads down.'), ['ryo', 'Doesn\u2019t matter. Somebody saw him.'],
+      D('A woman stands outside the hotel shopfront. A lantern post glows gold at the mouth of the street beside her.')],
+    pp({ fierce: [['ryo', 'Hey. Tall guy, long gray coat. Did he come past here?']], strategic: [['ryo', '{brisk}Excuse me. A tall man, long gray coat, ten minutes ago. Which way did he go?{/brisk}']], balanced: [['ryo', 'Excuse me. A tall man in a long gray coat. Did he come through here?']] }),
+    [D('Her eyes flick to the glowing post at the street mouth. Then back.'), ['arv_cit', '{quiet}Keep your voice down. Don\u2019t bring trouble to this block.{/quiet}'], D('She turns her back on them.'),
+      ['aoi', 'Did you see that? She looked at the post before she answered.'], ['aoi', 'Gold paint. A lantern. A mark sprayed on the ground. Somebody owns this street.'], ['aoi', 'The whole district is keeping its head down.']],
+    pp({ fierce: [['ryo', 'So? I tore through every tough guy at school.'], ['ryo', 'Some street crew doesn\u2019t scare me.']],
+      strategic: [['ryo', '{brisk}Then somebody gets paid to watch this street. Watchers see things.{/brisk}'], ['ryo', 'I ran through the toughest guys at school. A street crew is just more of them.']],
+      balanced: [['ryo', 'I get it. But nobody at school scared me, and some street crew won\u2019t either.']] }),
+    [['ryo', 'Somebody here knows where he went.'], ['aoi', 'Ryo, wait\u2014'], D('A big man in a black suit holds the corner by the taxi rank, arms folded, watching the street.'),
+      ['ryo', 'You. A tall guy in a gray coat came out of that station. Where\u2019d he go?'], D('The man barely looks at him. One flat hand to Ryo\u2019s chest. A lazy shove.'),
+      ['bouncer', 'Wrong street, schoolboy. Keep walking.'], D('He turns back to his post like Ryo was never there.'), D('Ryo looks down at his own hand. It is trembling.'), ['aoi', 'Ryo? What was that?']],
+    pp({ fierce: [['ryo', '{fast}Nothing. He got lucky.{/fast}'], ['aoi', 'Your hand doesn\u2019t think so.'], ['ryo', '\u2026It hit like a wall. Cold. The same dark as the school.'], ['ryo', 'Heavier. Way heavier.']],
+      strategic: [['ryo', '{brisk}One shove. And my footing just went.{/brisk}'], ['ryo', 'That wasn\u2019t his weight. That was the same hum as the school.'], ['aoi', 'Only here it isn\u2019t one boy. It\u2019s on every corner.'], ['ryo', '\u2026Then I need to know who\u2019s wearing it.']],
+      balanced: [['ryo', '{quiet}That was the dark. The same hum as the school.{/quiet}'], ['aoi', 'And it isn\u2019t only him. It\u2019s stamped on every corner here.'], ['ryo', '{quiet}Like the whole town is holding its breath.{/quiet}']] }),
+    [D('Ryo clenches the fist hard to stop the shaking. The tape over his knuckles splits.'), ['aoi', 'We can\u2019t do this blind.'], ['aoi', 'My family knows someone here. Genji Kurogane. A boxing gym.'], ['aoi', 'He watches this district for the Wardens.'],
+      ['ryo', '\u2026How far?'], ['aoi', 'West, down Gym Lane. Walk with me.'], ['ryo', 'Then we go. Now.']]); }
+  R.arrival0 = arrival0;
+  if (typeof c2Cine === 'function') { var cine0 = c2Cine; c2Cine = function () { var S = c2S();
+      if (on() && R.STG && R.STG.arrive && !(root.FFF_SKIP_C2_CINE || W._c2SkipCine) && !S.e.arrive && c2Room() === 'town') return R.STG.arrive(arrival0()); /* Ch2: the staged arrival; skip / replay / other chapters keep the original */
+      return cine0.apply(this, arguments); }; }
+  R.bump = function (r, ch) { evx('bump'); hitReact(r, ch); };
 
   /* ---------------- SCENE 2: Genji ---------------- */
   function genjiLines() { var g0 = (C2SC.genjiMeet || []).slice(0, 4);
@@ -82713,7 +82724,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
         ['ryo', 'Tall. A long gray coat. He walked like nothing could touch him.'], ['kurogane', 'Hands low. Chin up.'], D('Genji closes his eyes.'), ['kurogane', '{slow}\u2026Ban.{/slow}', { cam: 'bars+push', z: 1.5, ms: 2400 }], ['aoi', 'You know him?'],
         ['kurogane', 'Ban Shigure.'], ['kurogane', 'I taught him. Six years on that mat.'], D('Genji looks at the ring. He holds there.'), ['kurogane', 'I showed him to keep his hands up.'], ['kurogane', 'He kept them up. He kept them up for the wrong people.'],
         ['ryo', 'Where is he?'], ['kurogane', 'Slow down.'], ['ryo', '{shout}Where is he?{/shout}', { mood: 'rage' }], ['kurogane', 'I don\u2019t know. He left the gym a year ago for alley money. Thought that was the worst of it.'], ['kurogane', 'Then a few weeks back, the gang bosses here started showing up with those same medallions. Same dark you saw at your school\u2014hit this whole district overnight.'],
-        ['aoi', 'Genji-san. Something happened in the plaza tonight.'], ['aoi', 'A man shouldered Ryo. A dark flash came off him.'], ['aoi', 'Ryo went back a step.'], D('Genji looks at Ryo\u2019s hand. Ryo flexes it and puts it behind his back. Aoi sees. Genji sees her see.'),
+        ['aoi', 'Genji-san. Something happened in the plaza tonight.'], ['aoi', 'A man shoved Ryo. A dark flash came off him.'], ['aoi', 'Ryo went back a step.'], D('Genji looks at Ryo\u2019s hand. Ryo flexes it and puts it behind his back. Aoi sees. Genji sees her see.'),
         ['kurogane', 'That\u2019s what I\u2019m telling you.'], ['kurogane', 'Hear me. Ban is not Gouki.'], ['kurogane', 'It\u2019s the same dark you fought at that school\u2014fresh here too, only weeks old.'], ['kurogane', 'Difference is who\u2019s wearing it. Gouki was a kid with a grudge. These are grown gangsters who\u2019ve spent their whole lives wanting the whole street.'],
         ['kurogane', 'A medallion hits as hard as the greed behind it. On men like these, it\u2019s heavy as iron.'], ['kurogane', 'And your Flame is young. It doesn\u2019t know its own weight yet.'], ['kurogane', 'Ban carries more of it than any of them. And he hits twice. Always twice.'], ['kurogane', 'Left, then the right before you reset. I taught him that.'],
         ['kurogane', 'If you want to beat him, you need training.'], ['kurogane', 'Stay. Learn. Then go.'], ['ryo', 'I beat Gouki.'], ['kurogane', 'Gouki was a kid with a toy.']],
@@ -82721,11 +82732,11 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
         strategic: [['ryo', '{brisk}No. I read the dark at school, and it broke.{/brisk}'], ['ryo', 'Same dark. I know how it moves.'], ['kurogane', 'A grown fighter\u2019s dark doesn\u2019t move the same.'], ['ryo', 'Then I read it again. I\u2019ve got the Flame.'], ['ryo', 'They can\u2019t touch me.'], ['aoi', 'You counted wrong tonight.'], ['ryo', '\u2026Once.'], ['ryo', 'I won\u2019t again.']],
         balanced: [['ryo', '{slow}I can\u2019t wait here.{/slow}'], ['ryo', 'Sota\u2019s gone, and the one who did it is walking around.'], ['kurogane', 'Training is waiting. It\u2019s not forgetting him.'], ['ryo', '{quiet}I know what you mean.{/quiet}'], ['ryo', 'But the Flame carried everyone out of that school.'], ['ryo', 'It can carry me through this. They can\u2019t touch me.'], ['aoi', 'Ryo, please.'], ['ryo', '{quiet}I\u2019m sorry, Aoi.{/quiet}']] })); }
   function genjiOut() { return cat(pp({ fierce: [D('Ryo turns and shoulders the gym door open. It slams. It is still swinging.')], strategic: [D('Ryo walks out, steady, shoulders square. He doesn\u2019t slam the door. It clicks. That\u2019s worse.')], balanced: [D('Ryo bows to Genji, a short stiff bow. Then he walks out. The door closes softly. Aoi stares at it.')] }),
-    [['aoi', 'He\u2019ll go anyway.'], ['kurogane', 'I know.'], ['kurogane', 'Take him to Tsukikage. West end of Lantern Alley. The herbal clinic.'], ['kurogane', 'That wrap on his hand is already split. And he hasn\u2019t slept since the train.'], ['kurogane', 'She\u2019ll put him right before he goes out there.'],
+    [['aoi', 'He\u2019ll go anyway.'], ['kurogane', 'I know.'], ['kurogane', 'Take him to Tsukikage. West end of Lantern Alley. The herbal clinic.'], ['kurogane', 'That wrap on his hand is already split, and that hand is still shaking. And he hasn\u2019t slept since the train.'], ['kurogane', 'She\u2019ll put him right before he goes out there.'],
       ['aoi', 'He won\u2019t want to go.'], ['kurogane', 'Then you make him.'], ['kurogane', 'Hayase.'], ['aoi', 'Yes?'], ['kurogane', 'Don\u2019t leave him alone out there.'], ['aoi', 'I won\u2019t.']]); }
-  function laneLines() { return cat([D('Lantern Alley. Ryo is walking fast. Aoi catches up and steps in front of him.'), ['aoi', 'Stop.'], ['ryo', 'Move, Hayase.'], ['aoi', 'Look at your hand.'], D('The tape on his knuckles is split from the pillar.'), ['ryo', 'It\u2019s nothing.'],
-      ['aoi', 'You hit a pillar and split the wrap.'], ['aoi', 'And your hand hasn\u2019t stopped shaking since the plaza.'], ['ryo', 'That\u2019s the pillar.'], ['aoi', 'And you haven\u2019t slept since the chase. You haven\u2019t eaten either.'], ['ryo', 'I\u2019m fine.'],
-      ['aoi', 'You\u2019re not walking into this city like that.'], ['aoi', 'Genji sent us to the herbalist. We go. One stop. Then you do what you want.'], ['aoi', 'I\u2019ll follow you wherever you go. But not on an empty stomach and a split wrap.']],
+  function laneLines() { return cat([D('Lantern Alley. Ryo is walking fast. Aoi catches up and steps in front of him.'), ['aoi', 'Stop.'], ['ryo', 'Move, Hayase.'], ['aoi', 'Look at your hand.'], D('The tape on his knuckles is split. The hand under it is still trembling.'), ['ryo', 'It\u2019s nothing.'],
+      ['aoi', 'You clenched that fist so hard you split the wrap.'], ['aoi', 'And your hand hasn\u2019t stopped shaking since the plaza.'], ['ryo', 'It\u2019s the cold.'], ['aoi', 'And you haven\u2019t slept since the chase. You haven\u2019t eaten either.'], ['ryo', 'I\u2019m fine.'],
+      ['aoi', 'You\u2019re not walking into this city like that.'], ['aoi', 'Genji sent us to the herbalist. We go. One stop. Then you do what you want.'], ['aoi', 'I\u2019ll follow you wherever you go. But not on an empty stomach and a shaking hand.']],
     pp({ fierce: [['ryo', '{fast}One stop.{/fast}'], ['aoi', 'One.'], ['ryo', 'And then I go.'], ['aoi', 'And then I go with you.']],
       strategic: [['ryo', '{brisk}A short stop. Ten minutes.{/brisk}'], ['aoi', 'Fine.'], ['ryo', 'She might know where he sits. Herbalists hear things.'], ['aoi', 'That is not why we\u2019re going.'], ['ryo', 'It\u2019s why I\u2019m going.']],
       balanced: [['ryo', '{quiet}\u2026All right.{/quiet}'], ['ryo', 'You\u2019re right. I can\u2019t help anyone like this.'], ['aoi', 'Thank you.'], ['ryo', 'Don\u2019t thank me. I\u2019m just tired.']] })); }
@@ -82734,6 +82745,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   if (typeof C2QLOC !== 'undefined') { C2QLOC[OQ] = ['clinic', 'Lantern Alley \u00b7 Tsukikage Herbal Apothecary (west end)']; C2QLOC[HQ] = ['gym', 'Lantern Alley \u00b7 the Lucky 7 lane']; }
   if (typeof c2GenjiFirst === 'function') { var gf0 = c2GenjiFirst;
     c2GenjiFirst = function () { if (!on()) return gf0.apply(this, arguments); var S = c2S(); evx('genji:first:' + P());
+      if (R.STG && R.STG.dlgTop) R.STG.dlgTop(1); /* the whole Genji scene (talk + exit) keeps the box pinned top, above Genji and Aoi (Erik t1854u) */
       scene(null, genjiLines(), function () { var r = W.ryo; W.cut = true; W.dlg = true; /* CH2STG v1: Ryo walks to the door on screen; the door sound + exit are in R.STG.genjiOut */
         scene(null, R.STG.genjiOut(genjiOut()), function () { stgClear(); S.e.genji = 1; S.e.chbGenji = 1; save();
           if (typeof c2QA === 'function' && c2QA() === CQ.arrive) c2QDone(CQ.arrive);
@@ -83261,7 +83273,10 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function dlgTop(on1) { var d = document.getElementById('wdlg'); clearInterval(STG.dlgT); STG.dlgT = null; if (!d) return;
     function up() { if (typeof dlgDockTop === 'function') dlgDockTop(d); else { d.classList.add('dock-top'); d.style.top = '112px'; d.style.bottom = 'auto'; } }
     function dn() { if (typeof dlgDockBottom === 'function') dlgDockBottom(d); else { d.classList.remove('dock-top'); d.style.top = ''; d.style.bottom = ''; } }
-    if (on1) { up(); STG.dlgT = setInterval(up, 250); } else dn(); } /* the gym door sits at the bottom of the room: dock the box at the top (the game's own dock-top) while the door walk/exit plays; re-applied because dlgPlace re-docks on each line */
+    STG.pin = on1 ? 1 : 0; if (on1) up(); else dn(); } /* pinned: the dlgPlace wrap below keeps every new line on top (no per-line bottom dock, no snap) */
+  if (typeof dlgPlace === 'function' && !STG.dp0) { var dp0 = STG.dp0 = dlgPlace; dlgPlace = function (d, lock, who) { if (!STG.pin || !on()) return dp0.apply(this, arguments);
+      d = d || document.getElementById('wdlg'); if (!d || !d.classList.contains('on')) return; if (d.classList.contains('d2') || d.classList.contains('d3') || (typeof dlgCardUp === 'function' && dlgCardUp())) return dp0.apply(this, arguments);
+      if (typeof dlgDockTop === 'function') dlgDockTop(d); else { d.classList.add('dock-top'); d.style.top = '112px'; d.style.bottom = 'auto'; } W.dlgDock = { who: who || '', side: 'top', gen: W.scGen | 0 }; if (lock) d._dlgDockLock = 1; }; } /* the gym door sits at the bottom of the room: dock the box at the top (the game's own dock-top) while the door walk/exit plays; re-applied because dlgPlace re-docks on each line */
   STG.dlgTop = dlgTop;
   function shot(L, z, ms, gy) { try { if (window.FFF_SCAM) { var ok = FFF_SCAM.shot(L.filter(Boolean), { z: z || 1.45, ms: ms || 800, f: 1, gy: gy || 0.5 }); sev('shot:' + ok + ':' + L.filter(Boolean).length); return ok; } } catch (e) { sev('shot:err:' + e.message); } return false; } /* a held push on the people the beat is about; the scene's end eases it out */
   STG.shot = shot; STG.fxT = function (c, x, y, ms) { return fx(c, x, y, ms); };
@@ -83283,39 +83298,44 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       later(190, function () { var dx = fl ? -12 : 12; r.x += dx; place(r, 0); later(150, function () { r.x -= dx; place(r, 0); }); sfx('fist', 0.8); sfx('hit', 0.5); fx('ch2sHit', foe.x + (fl ? 16 : -16), foe.y - SPH * 0.62, 300); if (onHit) onHit(k); }); later(700, one); })(); }
   function aoiShow() { var a = W.aoi; if (a && a.el) { a.el.style.visibility = ''; a.el.style.display = ''; a.el.style.opacity = ''; aoiPose(0); } return a; }
 
-  /* ---------- 1. the Tetsu bump (Central Station Plaza) ---------- */
-  STG.bump = function (r, ch) { sev('bump'); STG.bumpT = Date.now(); STG.bumpOK = 0; STG.bumpW = null; STG.lookSeen = 0; var cx = (r.x + ch.x) / 2, cy = Math.min(r.y, ch.y) - SPH * 0.62; shot([r, ch], 2.1, 600, 0.45);
-    later(900, function () { /* the push lands first, then the contact plays on screen */ darkFlash(); fx('ch2sFl', cx, cy, 800); fx('ch2sHit', cx, cy + 6, 300); sfx('hit', 0.9); try { flash(ch); } catch (e) {}
-      hitReact(r, ch, function () { sev('bump:clench'); var e = hold(r, 'ryo_clench', 0, r.dir | 0); shot([r], 2.9, 600, 0.42); /* the clench close-up on Ryo */
-        function settled() { sev('bump:settled'); shot([r, ch], 2.2, 800, 0.42); STG.bumpOK = 1; var w = STG.bumpW; STG.bumpW = null; if (w) w(); } /* then back out to a wide frame that still holds the man walking away */
-        if (e) framesR(e, r.dir | 0, [0, 1, 2, 3, 2, 3, 2], 380, settled); else settled(); }); });
-    /* After the contact Tetsu walks on past Ryo and glances back over his shoulder, still walking. It starts when the bouncer's line ("Leave him.") comes up and plays under it;
-     * the row after that line waits for it to finish, so a quick tapper never skips it and a slow reader never waits. */
-    var base = (C2SC.cine1 || []).filter(function (l) { return l && l[0] !== '@fn'; }), look = { done: 0, w: null };
-    function lookDone() { if (look.done++) return; var w = look.w; look.w = null; if (w) w(); }
-    function startLook() { sev('look:start'); var gx = r.x + 80, gy = ch.y + 14; later(500, function () { shot([r, ch], 2.2, 1500, 0.42); });
-      walk(ch, gx, gy, 95, function () { var row = r.x < ch.x ? 1 : 0; ch.dir = row ? 1 : 2; var e = hold(ch, 'tetsu_look', 0, row); if (!e) { lookDone(); return; } sev('tetsu:look'); STG.lookSeen = 1; shot([r, ch], 2.2, 1000, 0.42);
-        var t0 = performance.now(), x0 = ch.x, sc = cinMs(1); /* keeps walking on while his head turns: 45 px over the 1.6 s glance */
-        (function mv() { if (!e.parentNode) return; var k = Math.min(1, (performance.now() - t0) / (1600 * (typeof cinK === 'function' ? cinK() : 1))); ch.x = x0 + 45 * k; e.at(ch.x, ch.y); if (k < 1) requestAnimationFrame(mv); })();
-        framesR(e, row, [0, 1, 2, 2, 3, 3, 3, 2], 200, function () { framesR(e, row, [2, 1, 0], 130, function () { place(ch, 0); free(ch); lookDone(); }); }); }); }
-    C2SC.cine1 = base.slice(0, 1).concat([F(function (go) { if (STG.bumpOK) { startLook(); go(); } else { STG.bumpW = function () { startLook(); }; go(); } })], base.slice(1), [F(function (go) { if (look.done) go(); else look.w = go; })]); };
-  /* arrival2: Ryo's hand (open, look, fist), the salaryman shouldered by the same man, papers on the plaza; balanced: Ryo kneels by him */
-  STG.arrival2 = function (L) { var sal = null, papers = [];
-    /* the staged bump now shows Tetsu glancing back once as he walks on: the narration says so instead of "never turns around" (only when the glance really played) */
-    if (STG.lookSeen) L = (L || []).map(function (l) { return l && typeof l[1] === 'string' && /^<p class="dim">The man never turns around\. /.test(l[1]) ? [l[0], l[1].replace('The man never turns around. ', 'The man glances back once, then walks on. ')].concat(l.slice(2)) : l; });
-    function salIn(go) { var r = W.ryo, ch = W.c2n && W.c2n.cinCh; var x = (ch && ch.el && ch.el.parentNode ? ch.x : r.x + 200) + 70, y = (ch ? ch.y : r.y + 60) + 6; sal = npc('c2_suit', x + 160, y, Math.PI); if (!sal) { go(); return; }
-      walk(sal, x + 20, y, 150, function () { if (ch && ch.el && ch.el.parentNode) { fx('ch2sHit', sal.x - 8, sal.y - SPH * 0.6, 260); } sfx('hit', 0.45); try { hitReact(sal, ch || r); } catch (e) {}
-        for (var i = 0; i < 5; i++) { var p = document.createElement('i'); p.className = 'ch2sProp'; p.style.cssText += ';width:' + (9 + i % 2 * 3) + 'px;height:' + (12 - i % 2 * 2) + 'px;background:#f4f2ea;border:1px solid #16121c;box-shadow:0 1px 0 rgba(0,0,0,.3)'; var px = sal.x - 34 + i * 15, py = sal.y + 6 + (i % 3) * 6;
-          p.style.transform = 'translate3d(' + px + 'px,' + py + 'px,0) rotate(' + (i * 37 - 50) + 'deg)'; p.style.zIndex = 100 + Math.round(py); host().appendChild(p); STG.els.push(p); papers.push(p); }
-        var bc = document.createElement('i'); bc.className = 'ch2sProp'; bc.style.cssText += ';width:22px;height:15px;background:#5a3b22;border:2px solid #16121c;border-radius:3px'; bc.style.transform = 'translate3d(' + (sal.x + 16) + 'px,' + (sal.y - 4) + 'px,0) rotate(-12deg)'; bc.style.zIndex = 100 + Math.round(sal.y); host().appendChild(bc); STG.els.push(bc);
-        sfx('drop', 0.5); go(); }); }
-    function trem(go) { var r = W.ryo, e = r._stg || hold(r, 'ryo_clench', 1, r.dir | 0); if (!e) { go(); return; } framesR(e, r.dir | 0, [1, 0, 1, 0, 1], 160, go); }
-    function fist(go) { var r = W.ryo, e = r._stg || hold(r, 'ryo_clench', 1, r.dir | 0); if (!e) { go(); return; } framesR(e, r.dir | 0, [1, 2, 3], 220, go); }
-    function kneelBy(go) { var r = W.ryo; free(r); if (!sal) { go(); return; } walk(r, sal.x - 40, sal.y + 4, 220, function () { c2Face(r, sal.x, sal.y); kneel(1); papers.forEach(function (p, i) { later(300 + i * 120, function () { try { p.remove(); } catch (e) {} }); }); later(900, go); }); }
-    function standUp(go) { var r = W.ryo; kneel(0); var ch = W.c2n && W.c2n.cinCh; if (ch && ch.el && ch.el.parentNode) c2Face(r, ch.x, ch.y); else { r.dir = 2; animWalk(r, 0); } if (sal) walk(sal, sal.x + 400, sal.y + 20, 120, function () { try { sal.el.remove(); } catch (e) {} }); later(300, go); }
-    function end(go) { stgClear(); go(); }
-    var rules = [[/It is trembling/, trem], [/shoulders a salaryman/, salIn], [/closes the fist hard/, fist], [/flexes his hand twice/, fist], [/already kneeling by the salaryman/, kneelBy], [/He watches the two men go/, standUp], [/flexes his hand and steadies it/, fist]];
-    var out = ins(L, rules.filter(function (q) { return L.some(function (l) { return l && typeof l[1] === 'string' && q[0].test(l[1]); }); })); out.push(F(end)); return out; };
+  /* ---------- 1. the arrival (Central Station Plaza), rewrite Erik t1850u-t1853u ----------
+   * Off the train, frantic + urgent; the hushed plaza; a citizen outside the Kitsune Hotel shopfront glances at the gold Hustler lantern post
+   * (the hotel row's own turf-marker spot, FFF_TURF art via FFF_TURF.prop, cutscene-only); Ryo presses a corner heavy (bouncer) by the taxi rank,
+   * one shove = the dark flash + hitReact + clench, everyone in frame; then the hook on Ryo's hand. Everything staged is removed by stgClear(). */
+  var ARV = { cit: [1720, 915], mk: [1846, 966], bo: [1622, 1082] };
+  STG.arrive = function (L) { var S = c2S(), r = W.ryo, a = W.aoi; try { c2MaskTetsu(); } catch (e0) {}
+    S.e.arrive = 1; save(); ev('world:c2:cine:start'); sev('arrive');
+    r.x = C2W.start[0]; r.y = C2W.start[1]; r.dir = 0; if (a) { a.x = r.x + 56; a.y = r.y + 6; a.dir = 0; } resetTrail(r.x, r.y, 0); place(r); if (a) place(a); camera(true); sLock(1, 'c2cine'); W.cut = true;
+    var aVis = a && a.el ? a.el.style.visibility : ''; aoiShow(); if (a) place(a, 0);
+    var cit = npc('nq_nao', ARV.cit[0], ARV.cit[1], Math.PI / 2), bo = npc('bouncer', ARV.bo[0], ARV.bo[1], 0), mkE = null;
+    try { if (root.FFF_TURF && FFF_TURF.prop) { mkE = FFF_TURF.prop('arv:hr', ARV.mk, 'H', host()); if (mkE) STG.els.push(mkE); } } catch (eM) { sev('err:mk:' + eM.message); }
+    var MK = mkE ? { el: mkE, x: ARV.mk[0], y: ARV.mk[1] } : null;
+    if (cit) { cit.el.style.pointerEvents = 'none'; cit.el.dataset.npc = 'arv_cit'; c2Face(cit, cit.x, cit.y + 100); } if (bo) { bo.el.style.pointerEvents = 'none'; c2Face(bo, bo.x + 100, bo.y); }
+    W.arv = { cit: cit, bo: bo, mk: mkE };
+    function pair(rx, ry, ax, ay, sp, done) { var n = both(a ? 2 : 1, done); walk(r, rx, ry, sp, n); if (a) walk(a, ax, ay, sp * 0.95, n); }
+    function walkOut(go) { sev('arv:out'); pair(r.x, r.y + 110, r.x + 58, r.y + 120, 120, function () { r.dir = 0; animWalk(r, 0); place(r, 0); if (a) c2Face(a, a.x + 100, a.y); shot([r, a], 1.35, 700, 0.45); later(300, go); }); }
+    function scan(go) { sev('arv:scan'); var seq = [1, 2, 1, 0], i = 0; (function nx() { if (i >= seq.length) { go(); return; } r.dir = seq[i++]; animWalk(r, 0); place(r, 0); later(330, nx); })(); }
+    function toCit(go) { sev('arv:cit'); if (!cit) { go(); return; } pair(cit.x - 62, cit.y + 10, cit.x - 128, cit.y + 26, 170, function () { c2Face(r, cit.x, cit.y); if (a) c2Face(a, cit.x, cit.y); c2Face(cit, r.x, r.y); shot([r, cit, MK].filter(Boolean), 1.3, 800, 0.5); later(500, go); }); }
+    function glance(go) { sev('arv:glance'); if (!cit) { go(); return; } c2Face(cit, ARV.mk[0], ARV.mk[1]); if (mkE) { mkE.classList.remove('flash'); void mkE.offsetWidth; mkE.classList.add('flash'); }
+      later(900, function () { c2Face(cit, r.x, r.y); go(); }); }
+    function turnAway(go) { sev('arv:away'); if (cit) { c2Face(cit, cit.x, cit.y - 100); walk(cit, cit.x + 8, cit.y - 12, 60, function () { c2Face(cit, cit.x, cit.y - 100); }); } if (a) c2Face(a, r.x, r.y); later(500, go); }
+    function seeBo(go) { sev('arv:bo'); if (!bo) { go(); return; } c2Face(r, bo.x, bo.y); if (a) c2Face(a, bo.x, bo.y); shot([r, a, bo], 1.2, 800, 0.5); later(500, go); }
+    function stride(go) { sev('arv:stride'); if (!bo) { go(); return; } pair(bo.x - 58, bo.y + 2, bo.x - 150, bo.y - 6, 190, function () { c2Face(r, bo.x, bo.y); if (a) c2Face(a, bo.x, bo.y); c2Face(bo, r.x, r.y); shot([r, bo, a], 1.5, 700, 0.5); later(400, go); }); }
+    function shove(go) { sev('arv:shove'); if (!bo) { go(); return; } var cx = (r.x + bo.x) / 2, cy = Math.min(r.y, bo.y) - SPH * 0.62; c2Face(bo, r.x, r.y); bo.x -= 10; place(bo, 0);
+      later(160, function () { darkFlash(); fx('ch2sFl', cx, cy, 800); fx('ch2sHit', cx, cy + 6, 300); try { flash(bo); } catch (e) {} bo.x += 10; place(bo, 0);
+        hitReact(r, bo, function () { sev('arv:clench'); var e = hold(r, 'ryo_clench', 0, r.dir | 0); shot([r, bo, a], 1.6, 600, 0.5); /* both of them (and Aoi) stay in frame */
+          if (e) framesR(e, r.dir | 0, [0, 1, 2, 3, 2, 3], 300, go); else go(); }); }); }
+    function backToPost(go) { sev('arv:post'); free(r); if (bo) c2Face(bo, bo.x + 100, bo.y); later(400, go); }
+    function hand(go) { sev('arv:hand'); free(r); var n = both(a ? 2 : 1, function () { c2Face(r, r.x, r.y + 100); if (a) c2Face(a, r.x, r.y); var e = hold(r, 'ryo_clench', 1, r.dir | 0); shot([r, a].filter(Boolean), 2.0, 800, 0.45); /* a few steps off the corner: just the two of them */
+        if (e) framesR(e, r.dir | 0, [1, 0, 1, 0, 1], 160, go); else go(); });
+      walk(r, r.x - 130, r.y + 40, 110, n); if (a) walk(a, r.x - 186, r.y + 48, 110, n); }
+    function fist(go) { var e = r._stg || hold(r, 'ryo_clench', 1, r.dir | 0); if (!e) { go(); return; } framesR(e, r.dir | 0, [1, 2, 3], 220, go); }
+    function fin() { sev('arv:end'); stgClear(); W.arv = null; if (a && a.el) a.el.style.visibility = aVis; W.cut = false; sLock(0, 'c2cine'); try { rdyOff(W.ryo); } catch (e) {} ev('world:c2:cine:end'); c2QStart(CQ.arrive);
+      setTimeout(function () { helpTip('c2map', { t: 'Kitsune-Ch\u016b\u014d', h: '<p><b>Chapter Two.</b> Gold ping = Main quest, cyan = Side. Check <b>Menu \u203a Map</b>.</p><p>Genji\u2019s gym is <b>west</b> on Gym Lane. The apothecary is <b>east</b> in Lantern Alley.</p>' }); }, 1700); }
+    var rules = [[/Gray coat\. Tall\. He came|Gates, underpass|He was on that train/, walkOut], [/turns a full circle|eyes go gate|searches the faces/, scan], [/A woman stands outside the hotel shopfront/, toCit], [/Her eyes flick to the glowing post/, glance],
+      [/She turns her back on them/, turnAway], [/A big man in a black suit holds the corner/, seeBo], [/A tall guy in a gray coat came out of that station/, stride], [/One flat hand to Ryo/, shove, 1], [/He turns back to his post/, backToPost],
+      [/Ryo looks down at his own hand/, hand], [/clenches the fist hard/, fist]];
+    var out = ins(L, rules); scene(null, out, fin); return true; };
 
   /* ---------- 2. Genji's refusal: Ryo walks to the gym door, stops, the camera pushes in, then the per-path exit ---------- */
   var DOOR = [640, 872];
