@@ -26,6 +26,8 @@ B = one(B, "var A = W.ambOn, demo = !A, crew = !demo && typeof opnMates", "var A
 B = one(B, "var ko = demo || !!(A.fx && A.fx.ko),", "var ko = demo || cine || !!(A.fx && A.fx.ko),")
 B = one(B, "var ofk = typeof ofEq === 'function' ? ofEq(who) : null, ME = ryo ? 'RYO' : 'AOI',", "var ofk = !nl && typeof ofEq === 'function' ? ofEq(who) : null, ME = nl ? 'NAILS' : ryo ? 'RYO' : 'AOI',")
 B = one(B, "RS = Math.min(4, 2 * Math.max(1, W.S || 1));", "RS = cine ? 4 : Math.min(4, 2 * Math.max(1, W.S || 1));")
+B = B.replace("{ vx: vxC, gy: gyC }", "SO") if B.count("{ vx: vxC, gy: gyC }") == 2 else sys.exit('SO anchor')
+B = one(B, "var cv = document.createElement('canvas'); cv.className = 'td3';", "var SO = { vx: vxC, gy: gyC, ak: nl ? (r.k || 1) / (s.k || 1) * 1.076 : 1 }; /* 1.076: his sheet's figure fills 238 of 256 px (Ryo's 235/272 basis) */ /* @@NAILSDEMO: Nails is drawn at his own sprite scale */ var cv = document.createElement('canvas'); cv.className = 'td3';")
 B = one(B, "var paint = ryo ? F.TD2.paint : F.TD2.paintAoi,", "var paint = nl ? F.TD2.paintNails : ryo ? F.TD2.paint : F.TD2.paintAoi,")
 B = one(B, "    if (!demo) { try { ambStingZ1(s, r); } catch (eZ) {} } else",
            "    var zp0 = ACX.ZP, z10 = AMBS.alley.Z1; if (cine && T.zp) ACX.ZP = T.zp; /* @@NAILSDEMO: a scene can ask for a closer camera */\n    if (!demo) { if (cine && T.z1) AMBS.alley.Z1 = T.z1; try { ambStingZ1(s, r); } catch (eZ) {} AMBS.alley.Z1 = z10; } else")
@@ -36,7 +38,7 @@ B = one(B, "if (!demo && D && D.dg && typeof lieEl === 'function') { var lk = li
 # 5) where a takedown's creep starts (so a scene can walk the attacker's sprite there first: no pop)
 B = one(B, "  root.FFF_TD3 = { play: play, vicOf: vicOf, rig: rig };",
            "  function startDX(who, q) { var F = rig(), nl = who === 'nails', P = F.TD2[nl ? 'NAILS' : who === 'aoi' ? 'AOI' : 'RYO'], s = q.s, K = SPH * (s.k || 1) * (235 / 272) / hOf(nl ? 'NAILS' : who === 'aoi' ? 'AOI' : 'RYO');\n"
-           "    var S0 = P.state(START[who] || 0, vicOf(q.id), { vx: 210, gy: 186 }, K); return 210 - S0.list[0].o.cx; }\n"
+           "    var S0 = P.state(START[who] || 0, vicOf(q.id), { vx: 210, gy: 186, ak: nl ? ((root.W && W.c2n && W.c2n.boss && W.c2n.boss.k) || 1.17) / (s.k || 1) * 1.076 : 1 }, K); return 210 - S0.list[0].o.cx; }\n"
            "  root.FFF_TD3 = { play: play, vicOf: vicOf, rig: rig, startDX: startDX };")
 s = s[:i0] + B + s[i1:]
 # ---- the scene (13u block): sabuScene() replaced; the turn-in / rescue clear the two men left lying

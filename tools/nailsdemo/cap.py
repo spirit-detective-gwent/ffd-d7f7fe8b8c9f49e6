@@ -46,7 +46,7 @@ async def main():
             await pg.evaluate("window.__vadv(%f)" % dt)
             d = await ev(pg, DLG); c = core(d) if d else ''
             if (MODE == 'clip' and n >= SKIP) or n % 15 == 0: await pg.screenshot(path=f'{OUT}/f{n:04d}.png')
-            seq.append({'f': n, 'dlg': d})
+            seq.append({'f': n, 'dlg': d, 'vt': await pg.evaluate('performance.now()')})
             if c:
                 if c != prev: stable = 0; prev = c
                 else: stable += 1
@@ -55,6 +55,7 @@ async def main():
                     hold -= 1
                     if hold <= 0: seq[-1]['next'] = await ev(pg, NEXT); hold = None; stable = -99
             else: prev = ''; stable = 0; hold = None
+            if n == int(os.environ.get('PROBEF', '-1')): print('PROBE', await ev(pg, os.environ['PROBEJS']), flush=True)
             n += 1
             stt = await ev(pg, "(function(){try{return c2S().e.n13}catch(e){return null}})()")
             if stt == 'turn' and not d:

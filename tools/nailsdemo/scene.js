@@ -31,7 +31,7 @@
           beat('hidden');
           talk([['n13sb', 'Nails, come on. Shops are slow, everybody knows that\u2014'], ['mb2_arcade', 'Gekko\u2019s street. Weeks of nothing. And you said \u2018slow.\u2019']], function () {
             /* the lights drop once */
-            try { AU.play('tick'); } catch (eT2) {} dim(1, '.55'); beat('lights');
+            try { AU.play('tick'); } catch (eT2) {} dim(1, '.5'); beat('lights');
             later(300, function () { try { waddle(sb, 0, 0); bubbleOn(sb, '?'); } catch (eB) {} }); /* Sabu turns toward the sign that went out */
             later(700, function () {
               var q = { id: 'c2_punk', s: sb, fa: 0, st: 'idle', sus: 0, key: 'n13sabu' }, st0 = ndStart('nails', q);
