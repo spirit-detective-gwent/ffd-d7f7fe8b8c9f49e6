@@ -11,6 +11,34 @@ Full rules, story and process: see the handoff doc Ernest shared (FoxFireFist_Ha
 
 ---
 
+## PENDING (not shipped), handed to the other Gwent bot: Nails teaches Alley Cat scene plus new Alley Cat rules (Dec 11 2026)
+Ernest put this on hold for this bot. The other Gwent bot takes the lead on it with Ernest. Nothing here is in the live game.
+
+**New Alley Cat rules (Ernest approved, Dec 11):**
+- Once Alley Cat is learned and gang skills are on (`gskLive` = !W.tut && (SAVE.ngp || c2On())), EVERY back ambush is Alley Cat, with no fallback rules. The normal back ambush stays only before learning, in tutorials and in first-run Ch1.
+- Bosses (gouki), sub-bosses (mb_field, mb_cafe, mb_art, mb_lib, hall_mon) and stunned, downed, joining or emerging enemies already can't be ambushed (opnCheapFoe returns false). Keep that.
+- Facing at arrival decides front vs back. No "?" or "!" state blocks it. Commit point about 0.25 s before contact.
+- The paw-icon cue is DROPPED. The `pawcue` branch (/workspace/pawcue/wt) is preview-only and must NOT ship.
+
+**Nails scene (sabuScene(), ~line 50855, Ch2 arcade):** Instead of a paw cue, Nails demonstrates a grounded rear choke-out on Sabu (c2_punk). Ryo then does the new Alley Cat (the AC2 takedown) on the lookout. It's a knockout, not a kill.
+- Latest preview: v3, branch `nailsdemo` commit 651e015b, worktree /workspace/nailsdemo/wt. Review files are in /workspace/nailsdemo/review/: nails_demo_v3.mp4, nails_demo_v3_contact.png, v3_handoff_closeup.png. Patch: tools/nailsdemo/patch.py plus nails_td.js and scene.js. v1 is 4afc21bb and v2 is 97defb26 (REJECTED as too complicated).
+- v3 beats (Ernest's t4343u direction):
+  1. Aoi and Ryo hide by the cart.
+  2. Sabu and Nails talk.
+  3. The lights drop.
+  4. The lookout (already standing by the cart) calls "Hey, Sabu!"
+  5. Sabu turns toward him, and Nails sneaks behind and chokes him out (slowdown, hit-stop, push-in, bent-knee lay-down, slam).
+  6. Nails: "Good job distracting him." Lookout: "Told you he would. He trusts me." (Possible alternative: "Told you he'd turn around.")
+  7. Nails walks back to his same spot, facing forward.
+  8. Aoi: "Did you see that?" Ryo: "A silent attack from behind… that's a good idea. I think I can pull that off too."
+  9. Ryo comes from behind the cart (never walking past the lookout) and does the Alley Cat on the lookout, with Aoi watching and coaching ("Low and slow…", "…Okay. That was clean.").
+  10. The seal lines, "I learned it, Aoi", then the Alley Cat card.
+- Nails NEVER addresses or looks at Ryo and Aoi; he does it in secret. Keep it simple. Ernest disliked v2's extra staging.
+- Known nits in v3: camera weighted slightly left, a visible look change at Nails's sprite handoff (the takedown art vs his chunkier mb2_arcadeB body), Sabu's pelvis slightly high before the slam. Not yet gated or perf-checked.
+- Ernest has NOT approved v3 yet. Show him the clip and get approval before building it in, then run the full gate, perf and memory checks before asking to publish.
+
+---
+
 ## How releases are run (Grok Bot workflow, added 2026-11-30 at Erik's request)
 
 Erik asked (2026-11-30) that every assistant working on this game run releases this way.
@@ -169,6 +197,14 @@ FFF_WST.routes.<id> = {
 Stations (patrol posts + routines) live on the street: `FFF_WST.STREET.stations[id] = { x, y, fa, rng, ang, pose ('shove'|'smoke'|'look'|'kneel'|'pace'|'chat'|'chat2'|'bike'|'idle'), pace?, scout?, bike?, extra? }`. The posted list is decided once per street visit from the route's counts + Alert extras and saved (`e.<save>.posted`).
 
 ## Log (newest first)
+### 2026-12-11 ET - Grok Bot (Gwent Game) - Pages now serves the slim `gh-pages` branch (Ernest t4347u)
+- **Why:** the classic "pages build and deployment" from `main` kept failing in its deploy step with "Timeout reached, aborting!" (3 tries on Dec 11, no GitHub incident open), so v6.5.89 (0297a19c) never went live. The Pages artifact was ~493 MB because `main` carries every dev folder too.
+- **Why not an Actions workflow:** tried `.github/workflows/pages.yml` first, but the box's GitHub login has no `workflow` scope, so the push was refused. deploy-pages also caps its timeout at 10 min (same as classic), so the real lever is a smaller site either way.
+- **What changed:** Pages source is now branch `gh-pages`, path `/` (still the classic build, `build_type` legacy). `gh-pages` holds only runtime files and is built from `main` HEAD by `tools/pagesite/publish_site.sh` (temp index + commit-tree, no worktree; each site commit's parent is the previous `gh-pages`, and blobs are shared with main so the repo doesn't grow).
+- **NEW RELEASE STEP:** after `git push origin main` in /workspace/pub, run `bash tools/pagesite/publish_site.sh` (it pushes `gh-pages`, which triggers the deploy). Pushing `main` alone no longer changes the live game. `--dry` prints the site size without pushing.
+- **Left off the site (verified: index.html never loads anything from them at runtime; `tools/` only appears inside code comments):** `.github/`, `tools/`, `preview/`, `review/`, `shots/`, `docs/`, `fire-fist/`, `audition*/`, every `*_preview/` folder, the old builds `v1/` and `v2/`, root `*.md` notes, `club-kitsune-test.html`, `fire-fist-tuner.html`, `v640-review.html`. Everything else ships (assets, world, music, roster, portraits, ck, cbsets, chase, eat, fire, gfx, pcfig, pose, silintro, title, index.html, .nojekyll): 3560 files, ~375 MB vs ~543 MB on main.
+- **Rule for later:** a new top-level folder ships automatically. If the game ever loads something from one of the excluded folders, take it out of `EXCL` in the script or it will 404 live.
+
 ### 2026-12-11 ET - Grok Bot (Gwent Game) - oldamb-rm: old Alley Cat leftovers and dead ambush code removed (Ernest t4313u) - STATUS: local branch `rel89b` (squash-ready, game file index.html + HANDOFF.md only), NOT pushed; version stays v6.5.89
 - **Correction to the 7:45 AM entry below:** v6.5.89 was published to main (ff5d56d4), but GitHub's Pages deploy timed out twice on GitHub's side (the site artifact was the same size as the day before), so live stayed on v6.5.88. Nobody has run v6.5.89 live yet; this build keeps the number v6.5.89 and replaces ff5d56d4 as the thing to deploy. The "published" wording below means pushed to main, not live.
 - **Removed from index.html only (no asset files):** `ambAnimCut`; `opnSnkHit` (the live one is `opnSnkHitAny`); `opnPop` (old Alley Cat gold pop); `OPN_VFOOT` and the `a.vert` foot-offset branch in `opnFr` (Aoi's old above/below Alley Cat cels); the `fold`, `foldv` and `kneelv` enemy reaction poses in `opnFoePose` (old Alley Cat, plus `opnFoePrep` pre-building them and the `fold` constant; `kneel` stays for Senko); the `FFF_ACV` kill-switch flag; `ryoWalkFront2` (CQC), two unused `shadeSide` copies (TD3 / AMB2 rigs), dead locals `MI` and `ryoFirst`; stale comments. 30 lines out, 8 changed.
