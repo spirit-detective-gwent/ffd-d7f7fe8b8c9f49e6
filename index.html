@@ -50604,10 +50604,18 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
     fierce: [['ryo', 'I learned it, Aoi.'], ['ryo', 'I\u2019ve got it. I can do it again.'], ['aoi', 'Do it when it counts.']],
     strategic: [['ryo', 'I learned it, Aoi.'], ['ryo', 'I\u2019ve got it. I can do it again.'], ['aoi', 'Walk soft. Behind them. Like that.']]
   };
+  /* ch2-unblock (Erik, Dec 11): the outdoor Lookout Corner warm-up is gone. Nails calls Flip in and gives the first briefing in this same conversation. */
   var NAILS_NEXT = {
-    bat: [['mb2_arcade', 'G\u014dda wants our streets. Start at the udon corner. His lookouts. Go.'], ['n13flip', 'Rookies. Before you go.'], ['n13flip', 'Nails doesn\u2019t do loud. That\u2019s how we work.'], ['n13flip', 'Catch them from behind. Drop them one at a time. Be gone before the next one turns around.'], ['aoi', 'Like he did with Sabu.']] /* v6.5.68 stealth: Flip's tip (Erik t797u) */,
-    dep: [['mb2_arcade', 'G\u014dda can wait. Masa\u2019s lookouts took the udon corner. Go.'], ['aoi', 'And the Hustlers?'], ['mb2_arcade', 'Next. The bikers first. They\u2019re closer.'], ['n13flip', 'Rookies. Before you go.'], ['n13flip', 'Nails doesn\u2019t do loud. That\u2019s how we work.'], ['n13flip', 'Catch them from behind. Drop them one at a time. Be gone before the next one turns around.'], ['aoi', 'Like he did with Sabu.']]
+    bat: [['mb2_arcade', 'Good. Now you\u2019re worth something to me.'], ['mb2_arcade', 'Flip. In here.']],
+    dep: [['mb2_arcade', 'Good. Now you\u2019re worth something to me.'], ['mb2_arcade', 'Flip. In here.']]
   };
+  var FLIPTIP = [['n13flip', 'Rookies.'], ['n13flip', 'Nails doesn\u2019t do loud. That\u2019s how we work.'], ['n13flip', 'Catch them from behind. Drop them one at a time. Be gone before the next one turns around.'], ['aoi', 'Like he did with Sabu.']];
+  function lookSkip() { if (!on() || (st() !== 'exch' && st() !== 'look')) return false; var s = S(); E().n13alley = 1;
+    [0, 1, 2].forEach(function (i) { s.f[LK + '_' + i] = 1; }); go('done'); try { qOpen(QL); } catch (e1) {} try { qClose(QL); } catch (e2) {}
+    for (var j = C2CREW.length - 1; j >= 0; j--) if (C2CREW[j].k === LK) C2CREW.splice(j, 1);
+    (W.dgF || []).forEach(function (o) { if (o && /^n13_look_/.test(String(o.key || ''))) { try { o.s.el.remove(); } catch (e3) {} o.gone = 1; } }); W.dgF = (W.dgF || []).filter(function (o) { return !(o && /^n13_look_/.test(String(o.key || ''))); });
+    save(); ev('world:13u:look:skip'); return true; }
+
   /* t3088u: hide the dialogue box, keep Aoi as Aoi, and play Ryo's real
      Alley Cat press-and-hold Stealth Takedown (sneak.js), not the tap ambush. */
   function hideDlg() {
@@ -50795,6 +50803,7 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
     talk([['mb2_arcade', 'You didn\u2019t see that. Nobody sees that.'], ['aoi', 'See what?'], ['', '<p class="dim">Ryo holds up the tin.</p>'], ['mb2_arcade', '{slow}Heavy.{/slow} Good.']].concat(NAILS_NEXT[rivalA()] || NAILS_NEXT.bat), function () {
       W.c2busy = 0; W.n13closing = 0;
       dim(0); qClose(QT); qOpen(QL); go('exch'); lockIn(0); W.cut = false; W.n13exch = 0; W.n13saw = 1; ev('world:13u:sabu:out');
+      lookSkip(); setTimeout(function () { try { if (root.FFF_TKQ && FFF_TKQ.briefNow && FFF_TKQ.briefNow(FLIPTIP)) return; } catch (eB) {} }, 350); /* ch2-unblock: straight into Nails' first briefing, Flip walks in */
       try { qBanner('QUEST COMPLETE', QN[QT], ''); } catch (eB) {}
       c2Out('arcade');
     });
@@ -50963,6 +50972,7 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
     }
   }
   function alleyOn() {
+    if (lookSkip()) return; /* ch2-unblock: no outdoor lookouts */
     if (E().n13alley && st() !== 'exch') return; /* v6.5.88: a flag left over from a half-finished start must not stop the quest from opening */
     E().n13alley = 1; save();
     var ok = false; try { ok = !!(root.FFF_OPN && root.FFF_OPN.has && root.FFF_OPN.has('alley')); } catch (e) {}
@@ -51028,6 +51038,7 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
   /* v6.5.65 chain repair: an ambush KO in town (ambKO -> dgAfter) flags the man down but never reaches lookBack, so the last ambushed lookout left the quest stuck at 'look' with nobody to fight.
      Re-derive it from the flags, on every town visit and after every ambush KO. */
   function chainRepair() {
+    if (lookSkip()) return true; /* ch2-unblock: old saves at 'exch' / 'look' close Lookout Corner; Nails' briefing is due in the arcade */
     if (!on() || st() !== 'look') return false; var s = S();
     if (![0, 1, 2].every(function (i) { return s.f[LK + '_' + i]; })) return false;
     if ((W.dgF || []).some(function (o) { return o.key && o.key.indexOf(LK + '_') === 0 && o.s && o.s.el && o.s.el.parentNode && !o.gone; })) return false;
@@ -74851,6 +74862,11 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   TK.briefed = briefed;
   function briefDue() { if (!nailsRun() || !introDone()) return -1; for (var i = 0; i < 4; i++) { if (briefed(i)) continue; if (i === 0 || seal(ORDER[i - 1])) return i; return -1; } return -1; }
   TK.briefDue = briefDue;
+  /* ch2-unblock: the first briefing straight after the Alley Cat talk; Flip (Nails' lieutenant) walks in from the door first */
+  TK.briefNow = function (pre) { if (briefDue() !== 0 || room() !== 'arcade') return false; var L = C2LM.arcade, b = W.c2n && W.c2n.boss, bx = b ? b.x : L.bat[0], by = b ? b.y : L.bat[1], tx = bx - 110, ty = by + 80;
+    if (!alive(BFLIP)) BFLIP = npc('n13flip', tx, ty + 220, -Math.PI / 2); BFLIP.el.style.display = ''; W.c2busy = 1; W.dlg = true; ev('world:tk:flip:in');
+    var n = 0, go2 = function () { if (n++) return; W.c2busy = 0; W.dlg = false; try { BFLIP.x = tx; BFLIP.y = ty; place(BFLIP, 0); BFLIP.el.style.display = ''; c2Face(BFLIP, W.ryo.x, W.ryo.y); } catch (e) {} if (pre && pre.length) talk(pre, function () { briefScene(0); }); else briefScene(0); };
+    (W.c2a = W.c2a || []).push({ s: BFLIP, tx: tx, ty: ty, sp: 110, fa: -Math.PI / 2, done: go2 }); setTimeout(go2, 4500); return true; };
   var NB = TK.NB = {
     b0: [['mb2_arcade', 'Sit down. Not on the crate. That\u2019s Flip\u2019s.'], ['mb2_arcade', 'Here\u2019s the job. When we\u2019re done, every street on that map is Punk red.'], ['aoi', 'Every street. Four crews.'],
       ['mb2_arcade', 'One at a time. Masa first. His Riders run on a schedule, and schedules break.'], ['mb2_arcade', 'Hit Wagashi Row hard. His scouts will run to the quay to warn him.'],
@@ -75643,6 +75659,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (s.st === 'done') { try { var ec = rt.attacker.endCrew || []; ec.slice(0, 2).forEach(function (id, i) { var p = npc(id, i ? 360 : 240, i ? 1040 : 640, i ? Math.PI : 0); waddle(p, 0, i ? Math.PI : 0); }); } catch (eP) {} }
     if (DEF && DEF.pop) { try { DEF.pop(); } catch (eD) { evw('err:mspop:' + (eD && eD.message)); } } /* MS_HOOK */
     hud(); letterbox(s.st !== 'done'); evw('pop:' + MEN.length + ':' + rt.id);
+    if (s.st !== 'done' && s.posted && allDone()) { if (!SEQ) FINON = 0; evw('recover:8of8'); later(900, finaleWhenFree); } /* ch2-unblock: a save already at 8/8 runs the takeover on entry */
   }
   WS.men = function () { return MEN.map(function (f) { return { k: f.key, id: f.id, x: Math.round(f.s.x), y: Math.round(f.s.y), fa: +f.fa.toFixed(2), st: f.st, q: +(f.wsQ || 0).toFixed(2), lock: +(f.hrLock || 0).toFixed(2), pz: f.pz, lure: f.lure ? f.lure.ph : null, alive: alive(f), h: Math.round(f.s.el.getBoundingClientRect().height) }; }); };
   /* ---------------- sight + hearing ---------------- */
@@ -75836,7 +75853,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* the soft takeover vignette: red only at the screen edges, max 25% (Erik: no full-screen flood), removed at the exit swap */
   function vignette(col) { var w = $('#world'); if (!w) return; var d = document.createElement('div'); d.className = 'wsvig'; d.style.cssText = 'position:absolute;inset:0;z-index:90;pointer-events:none;opacity:0;transition:opacity .6s ease-out;background:radial-gradient(ellipse 75% 62% at 50% 50%,rgba(' + col + ',0) 58%,rgba(' + col + ',.16) 82%,rgba(' + col + ',.25) 100%)'; w.appendChild(d); void d.offsetWidth; d.style.opacity = '1'; evw('vignette'); }
   function vigOff() { document.querySelectorAll('.wsvig').forEach(function (d) { d.style.transition = 'opacity .45s'; d.style.opacity = '0'; later(480, function () { d.remove(); }); }); }
-  function finaleWhenFree(n) { n = n || 0; if (!inRoom()) return; if ((busy() && !SEQ) || document.getElementById('nqsting')) { if (n < 200) later(250, function () { finaleWhenFree(n + 1); }); return; } finale(); }
+  function finaleWhenFree(n) { n = n || 0; if (!inRoom()) return; if ((busy() && !SEQ) || document.getElementById('nqsting')) { later(n < 200 ? 250 : 1000, function () { finaleWhenFree(n + 1); }); return; } finale(); } /* ch2-unblock: never gives up while Ryo is on the street */
   /* ================= TRANSITIONS ================= */
   function wv() { return document.getElementById('wv') || document.getElementById('world'); }
   function scr(x, y) { /* screen px (relative to the world view) of a world point, read off Ryo's own sprite so it holds in every room / camera mode */
@@ -75877,7 +75894,9 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
         if (!ch) return; var A = STREET.alley; (W.c2a = W.c2a || []).push({ s: ch, tx: A[0], ty: A[1], sp: 230, fa: Math.PI, done: function () { ch.el.style.transition = 'opacity .35s'; ch.el.style.opacity = '0'; later(400, function () { try { ch.el.remove(); } catch (e2) {} evw('intro:gone'); }); } }); }); }); } }
   /* TAKEOVER: hit-freeze + silence, the end crew walks in, the banner unfurls, cloth + lanterns flip one by one rolling toward the camera,
      shopkeepers peek out, letterbox away, pull up + out into the town view of the same street (already taken), the stamp, control back. */
-  function finale() { var s = ST(), rt = route(), A = rt.attacker; if (s.st === 'done' || s.fin) return; s.fin = 1; sv(); evw('finale:' + (s.seen ? 'seen' : 'unseen') + ':' + (s.rode ? 'rode' : 'clean'));
+  var FINON = 0; /* ch2-unblock: in-memory guard (the saved s.fin used to block every retry after an interrupted finale, Erik 8/8 soft-lock) */
+  function finale() { var s = ST(), rt = route(), A = rt.attacker; if (s.st === 'done' || FINON) return; FINON = 1; s.fin = 1; sv();
+    later(20000, function () { if (ST().st === 'done') return; evw('fin:watchdog'); try { exitOut(); } catch (eW) { var s2 = ST(); s2.st = 'done'; s2.t = Date.now(); sv(); try { route().quest.take(); } catch (eT) {} SEQ = 0; lockIn(false); W.dlg = false; } }); /* ch2-unblock: a stalled finale still credits the row */ evw('finale:' + (s.seen ? 'seen' : 'unseen') + ':' + (s.rode ? 'rode' : 'clean'));
     SEQ = 1; lockIn(true); W.tagSig = ''; musDuck(0); rain(false); hud(); hitFreeze();
     later(Math.round(CFG.freeze * 1000) + 350, function () { var r = W.ryo, y0 = Math.min(RH - 60, r.y + 210), cast = [];
       var Rs = scr(r.x, r.y), xL = r.x - Rs[0] - 44; /* the world x just off the screen's left edge */
@@ -75912,7 +75931,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     later(600, function () { STREET.peeks.forEach(function (p, i) { later(i * 260, function () { try { var id = has(p.id) ? p.id : p.alt, k = npc(id, p.x - p.d * 14, p.y, p.d > 0 ? 0 : Math.PI); k.el.classList.add('wspeek'); waddle(k, 0, p.d > 0 ? 0 : Math.PI); k.x = p.x; later(40, function () { place(k, 0); try { bubbleOn(k, '\u2026'); } catch (e) {} }); } catch (e2) {} }); }); });
     /* 4 the full taken street under it, then out */
     later(tEnd + 150, function () { vignette(A.color); var red = paintStreet(T); red.className = 'wsrise'; red.style.cssText = 'position:absolute;left:0;top:0;width:' + RW + 'px;height:' + RH + 'px;pointer-events:none;z-index:1'; m.insertBefore(red, CV ? CV.nextSibling : m.firstChild); W.ints.push({ el: red }); void red.offsetWidth; red.classList.add('on'); snd('place', 0.5); evw('red');
-      later(1000, function () { CV = red; CV._k = 'red:' + rt.id; exitOut(); }); }); }
+      later(1000, function () { CV = red; CV._k = 'red:' + rt.id; if (ST().st !== 'done') exitOut(); }); }); }
   WS.wave = function () { return WAVE ? WAVE.on + '/' + WAVE.n : ''; };
   (function () { /* shared with the Masa streets (masa-streets 9a810f8): whichever module loads first defines show(); seal()/sealCanvas() are added if missing */
   /* ---------------- the takeover stamp (Erik t1451u): one shared, code-painted hanko treatment for every street ----------------
@@ -76006,6 +76025,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (t === 'w1' || t === 'w2' || t === 'clash') { S2.setStg('wst'); evw('stage:' + t + '>wst');
       for (var j = C2CREW.length - 1; j >= 0; j--) if (/^s2_/.test(C2CREW[j].k)) C2CREW.splice(j, 1);
       W.dgF = (W.dgF || []).filter(function (o) { if (o.s2 || /^s2_[wx]/.test(String(o.key || ''))) { try { o.s.el.remove(); } catch (e) {} return false; } return true; }); W.tagSig = ''; t = 'wst'; }
+    if (!DEF && t === 'wst' && ST().st !== 'done' && ST().posted && allDone() && !SEQ && !inRoom()) { var s3 = ST(); s3.st = 'done'; s3.t = Date.now(); sv(); try { route().quest.take(); } catch (eR) { evw('err:recover:' + (eR && eR.message)); } try { if (TNPC) { TNPC.el.remove(); TNPC = null; } } catch (eN) {} evw('recover:town'); t = ''; } /* ch2-unblock: a stuck 8/8 save is credited from the town map */
     if (t === 'wst' && ST().st !== 'done') { if (!TNPC || !TNPC.el.isConnected) { try { TNPC = c2Npc(route().attacker.introChar, STREET.townNpcAt[0], STREET.townNpcAt[1], 0); TNPC.el.classList.add('s2'); waddle(TNPC, 0, 0); } catch (e2) { TNPC = null; } } }
     else if (TNPC) { try { TNPC.el.remove(); } catch (e3) {} TNPC = null; } }
   /* ---------------- the frame ---------------- */
@@ -76047,7 +76067,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (typeof c2Tags === 'function') { var tg0 = c2Tags; c2Tags = function (id, D) { var out = tg0.apply(this, arguments);
       try { if (id === RID) out = out.concat(myTags(id)); else if (id === 'c2_town' && !(questOn() && ST().st !== 'done')) out = out.filter(function (t) { return t.key !== 'c2_town:' + GID; }); } catch (e) { evw('err:tags:' + (e && e.message)); } return out; }; }
     if (typeof c2Sig === 'function') { var sg0 = c2Sig; c2Sig = function () { var r = sg0.apply(this, arguments); try { r += sig() + (room() === 'town' ? (questOn() && ST().st !== 'done' ? ':wsg' : '') : ''); } catch (e) {} return r; }; }
-    if (typeof c2ActC === 'function') { var ac0 = c2ActC; c2ActC = function (k, a) { if (k === 'town' && a === GID) { if (questOn() && ST().st !== 'done') { enter(); return true; } } return ac0.apply(this, arguments); }; }
+    if (typeof c2ActC === 'function') { var ac0 = c2ActC; c2ActC = function (k, a) { if (k === KEY && a === 'exit' && ST().st !== 'done' && ST().posted && allDone()) { evw('recover:exit'); finaleWhenFree(); return true; } /* ch2-unblock */ if (k === 'town' && a === GID) { if (questOn() && ST().st !== 'done') { enter(); return true; } } return ac0.apply(this, arguments); }; }
     if (typeof c2DoorOf === 'function') { var dr0 = c2DoorOf; c2DoorOf = function (k) { if (k === KEY) return GATE; return dr0.apply(this, arguments); }; }
     if (typeof c2HideAt === 'function') { var hd0 = c2HideAt; c2HideAt = function (x, y) { if (inRoom()) { for (var i = 0; i < HIDES.length; i++) { var h = HIDES[i]; if (inR(h.r, x, y) && (!h.timed || VENT.on)) return { id: 'ws_' + h.id, r: h.r }; } return null; } return hd0.apply(this, arguments); }; }
     if (typeof inSafe === 'function') { var sf0 = inSafe; inSafe = function () { if (inRoom()) return false; return sf0.apply(this, arguments); }; }
@@ -80434,6 +80454,13 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     whenFree(function () { talk([['', '<p class="dim">Ryo lifts the cup off the table. Six ten-yen coins rattle in it.</p>'], ['aoi', 'Sixty yen. Jin sent us across town for sixty yen.'], ['ryo', 'He sent us to see if we\u2019d come back with it.']],
       function () { qStep(Q.cup, 1); banner('SHORT CUP', 'Bring the cup to the Neon Game Center', 'Jin is waiting'); go('gc'); }); }); }
 
+  /* ch2-unblock (Erik t1816u): the cup opens the Neon Game Center door on Jin's run (nothing in FFF_JR opened it; the door gave 'Jin says not yet' / 'The floor's closed.') */
+  function gcOpen() { return jinRun() && (['gc', 'table', 'learn', 'b0'].indexOf(st()) >= 0 || !!J().learned || (!!J().cupWon && st() === 'cup')); }
+  JR.gcOpen = gcOpen;
+  later(0, function () {
+    if (typeof c2ActC === 'function' && !c2ActC._jrgc) { var gA0 = c2ActC; c2ActC = function (k, a) { try { if (a === 'lm_game' && gcOpen() && room() === 'town' && root.FFF_S2P6 && FFF_S2P6.enterRoom) { evj('gc:door'); whenFree(function () { if (room() === 'town' && gcOpen()) FFF_S2P6.enterRoom('gc'); }); return true; } } catch (e) { evj('err:gcdoor:' + (e && e.message)); } return gA0.apply(this, arguments); }; c2ActC._jrgc = 1; }
+    if (typeof window.c2DoorGuardOpen === 'function' && !window.c2DoorGuardOpen._jr) { var gO0 = window.c2DoorGuardOpen; window.c2DoorGuardOpen = function (lm) { try { if (lm === 'game' && gcOpen()) return true; } catch (e) {} return gO0.apply(this, arguments); }; window.c2DoorGuardOpen._jr = 1; }
+  });
   /* ---------------- 5. beats 4-6: the card room, Oicho-Kabu, the shadow replay ---------------- */
   var P6 = root.FFF_S2P6;
   try { if (P6 && P6.OPEN) { var op0 = P6.OPEN.gccard; P6.OPEN.gccard = function () { if (jinRun()) return ['gc', 'table', 'learn', 'b0'].indexOf(st()) >= 0 || !!J().learned; return op0 ? op0.apply(this, arguments) : false; }; } } catch (eO) {}
@@ -82493,7 +82520,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   /* ---------------- SCENE 2: Genji ---------------- */
   function genjiLines() { var g0 = (C2SC.genjiMeet || []).slice(0, 4);
     return cat(g0, [['aoi', 'Genji-san. This is Ryo Kazan.'], ['aoi', 'The stone\u2019s Flame went to him.'], ['kurogane', 'Gouki\u2019s school. The Wardens sent word.'], ['kurogane', 'Stone broken. The dark loose in the school.'], ['kurogane', 'That\u2019s all I have. Outline.'], ['kurogane', 'Fill it in.'],
-      ['aoi', 'Gouki took a gift. The dark.'], ['aoi', 'He broke the school\u2019s seal for it.'], ['aoi', 'It took both of us to put him down.'], ['kurogane', 'A student shouldn\u2019t have been able to break a Warden seal. Not unless someone who remembered the old ways showed him the weak point.'], ['kurogane', 'And after?'],
+      ['aoi', 'Gouki took a gift. The dark.'], ['aoi', 'He broke the school\u2019s seal for it.'], ['aoi', 'It took both of us to put him down.'], ['kurogane', 'A student shouldn\u2019t have been able to break a Warden seal. Not unless someone who remembered the old ways showed him the weak point.'], ['kurogane', 'A medallion like that drinks up the dark spirits when a shrine cracks. Lets whoever holds it turn their own greed into power.'], ['aoi', 'Gouki wanted to never lose\u2014so it gave him the school. That\u2019s how he had the other students under his thumb.'], ['kurogane', 'And it couldn\u2019t swallow the Flame. Aoi\u2019s family keeps the Blade, kid\u2014the Flame was the warrior who helped seal that stone. It chose you instead.'], ['kurogane', 'And after?'],
       D('Aoi looks at Ryo. Ryo doesn\u2019t speak. She waits one beat, then goes on, quietly.'), ['aoi', 'There was a boy at the school. Sota Arai.'], ['aoi', 'He lost a handheld game to Ryo at the library.'], ['aoi', 'He wanted to play him again. He was finally smiling.', { cam: 'bars+push', z: 1.45, ms: 2400 }]],
       pp({ fierce: [['ryo', 'A man walked up behind him.'], ['ryo', 'Sota turned round, smiling. {fast}One punch.{/fast}'], ['ryo', 'He didn\u2019t get up.'], ['ryo', 'Then the guy took the medallion off him. Like picking up a coin.']],
         strategic: [['ryo', '{brisk}Tall. Long gray coat. Calm. He walked up from behind.{/brisk}'], ['ryo', 'One punch. Sota didn\u2019t get up.'], ['ryo', 'He took Gouki\u2019s medallion. Then he told us a train time.'], ['ryo', 'He wanted us to follow.']],
@@ -82502,13 +82529,13 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
         D('Genji\u2019s hands stop on the tape roll. He reaches over and turns the radio off. The room goes quiet.'), ['kurogane', '\u2026A boy.'], ['ryo', 'Yes.'], ['kurogane', 'Say how he looked. The man.'],
         ['ryo', 'Tall. A long gray coat. He walked like nothing could touch him.'], ['kurogane', 'Hands low. Chin up.'], D('Genji closes his eyes.'), ['kurogane', '{slow}\u2026Ban.{/slow}', { cam: 'bars+push', z: 1.5, ms: 2400 }], ['aoi', 'You know him?'],
         ['kurogane', 'Ban Shigure.'], ['kurogane', 'I taught him. Six years on that mat.'], D('Genji looks at the ring. He holds there.'), ['kurogane', 'I showed him to keep his hands up.'], ['kurogane', 'He kept them up. He kept them up for the wrong people.'],
-        ['ryo', 'Where is he?'], ['kurogane', 'Slow down.'], ['ryo', '{shout}Where is he?{/shout}', { mood: 'rage' }], ['kurogane', 'I don\u2019t know. He left the gym a year ago.'], ['kurogane', 'He left for the alley money.'], ['kurogane', 'The men in this district started carrying the dark about then.'], ['kurogane', 'I won\u2019t swear it\u2019s him. But that\u2019s the year he walked out.'],
+        ['ryo', 'Where is he?'], ['kurogane', 'Slow down.'], ['ryo', '{shout}Where is he?{/shout}', { mood: 'rage' }], ['kurogane', 'I don\u2019t know. He left the gym a year ago for alley money. Thought that was the worst of it.'], ['kurogane', 'Then a few weeks back, the gang bosses here started showing up with those same medallions. Same dark you saw at your school\u2014hit this whole district overnight.'],
         ['aoi', 'Genji-san. Something happened in the plaza tonight.'], ['aoi', 'A man shouldered Ryo. A dark flash came off him.'], ['aoi', 'Ryo went back a step.'], D('Genji looks at Ryo\u2019s hand. Ryo flexes it and puts it behind his back. Aoi sees. Genji sees her see.'),
-        ['kurogane', 'That\u2019s what I\u2019m telling you.'], ['kurogane', 'Hear me. Ban is not Gouki.'], ['kurogane', 'The dark you fought at that school. The men here carry the same.'], ['kurogane', 'But it\u2019s settled in them. Years deep.'], ['kurogane', 'A student carried it for weeks. These men have carried it for years.'],
-        ['kurogane', 'It\u2019s had time to set. It\u2019s heavy as iron.'], ['kurogane', 'And your Flame is young. It doesn\u2019t know its own weight yet.'], ['kurogane', 'Ban carries more of it than any of them. And he hits twice. Always twice.'], ['kurogane', 'Left, then the right before you reset. I taught him that.'],
+        ['kurogane', 'That\u2019s what I\u2019m telling you.'], ['kurogane', 'Hear me. Ban is not Gouki.'], ['kurogane', 'It\u2019s the same dark you fought at that school\u2014fresh here too, only weeks old.'], ['kurogane', 'Difference is who\u2019s wearing it. Gouki was a kid with a grudge. These are grown gangsters who\u2019ve spent their whole lives wanting the whole street.'],
+        ['kurogane', 'A medallion hits as hard as the greed behind it. On men like these, it\u2019s heavy as iron.'], ['kurogane', 'And your Flame is young. It doesn\u2019t know its own weight yet.'], ['kurogane', 'Ban carries more of it than any of them. And he hits twice. Always twice.'], ['kurogane', 'Left, then the right before you reset. I taught him that.'],
         ['kurogane', 'If you want to beat him, you need training.'], ['kurogane', 'Stay. Learn. Then go.'], ['ryo', 'I beat Gouki.'], ['kurogane', 'Gouki was a kid with a toy.']],
       pp({ fierce: [['ryo', 'No.'], ['ryo', 'I\u2019ve got the Flame. It burned the dark out of Gouki.'], ['ryo', 'They can\u2019t touch me.'], ['aoi', 'A man touched you in the plaza.'], ['ryo', '{shout}That was nothing!{/shout}', { mood: 'rage' }], ['aoi', 'Then why is your hand still shaking?'], D('Ryo\u2019s hand goes behind his back. He doesn\u2019t answer.'), ['kurogane', 'The Flame is young, kid.'], ['ryo', '{fast}Young and enough.{/fast}'], ['ryo', 'I don\u2019t need training. I need him.'], ['aoi', 'Ryo.'], ['ryo', 'I\u2019m strong as I am.']],
-        strategic: [['ryo', '{brisk}No. I read the dark at school, and it broke.{/brisk}'], ['ryo', 'Same dark. I know how it moves.'], ['kurogane', 'Settled dark doesn\u2019t move the same.'], ['ryo', 'Then I read it again. I\u2019ve got the Flame.'], ['ryo', 'They can\u2019t touch me.'], ['aoi', 'You counted wrong tonight.'], ['ryo', '\u2026Once.'], ['ryo', 'I won\u2019t again.']],
+        strategic: [['ryo', '{brisk}No. I read the dark at school, and it broke.{/brisk}'], ['ryo', 'Same dark. I know how it moves.'], ['kurogane', 'A grown fighter\u2019s dark doesn\u2019t move the same.'], ['ryo', 'Then I read it again. I\u2019ve got the Flame.'], ['ryo', 'They can\u2019t touch me.'], ['aoi', 'You counted wrong tonight.'], ['ryo', '\u2026Once.'], ['ryo', 'I won\u2019t again.']],
         balanced: [['ryo', '{slow}I can\u2019t wait here.{/slow}'], ['ryo', 'Sota\u2019s gone, and the one who did it is walking around.'], ['kurogane', 'Training is waiting. It\u2019s not forgetting him.'], ['ryo', '{quiet}I know what you mean.{/quiet}'], ['ryo', 'But the Flame carried everyone out of that school.'], ['ryo', 'It can carry me through this. They can\u2019t touch me.'], ['aoi', 'Ryo, please.'], ['ryo', '{quiet}I\u2019m sorry, Aoi.{/quiet}']] })); }
   function genjiOut() { return cat(pp({ fierce: [D('Ryo turns and shoulders the gym door open. It slams. It is still swinging.')], strategic: [D('Ryo walks out, steady, shoulders square. He doesn\u2019t slam the door. It clicks. That\u2019s worse.')], balanced: [D('Ryo bows to Genji, a short stiff bow. Then he walks out. The door closes softly. Aoi stares at it.')] }),
     [['aoi', 'He\u2019ll go anyway.'], ['kurogane', 'I know.'], ['kurogane', 'Take him to Tsukikage. West end of Lantern Alley. The herbal clinic.'], ['kurogane', 'That wrap on his hand is already split. And he hasn\u2019t slept since the train.'], ['kurogane', 'She\u2019ll put him right before he goes out there.'],
