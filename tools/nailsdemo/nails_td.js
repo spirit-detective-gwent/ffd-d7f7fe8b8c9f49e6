@@ -12,6 +12,7 @@
     loafer: 1, shoeC: { up: '#5a3420', upH: '#7e5236', upS: '#3a2012', sole: '#2a1a12', welt: '#4a2c1a', lace: '#2a1a12' } }; /* tools/bossredraw/boss.js VARS.NAILS + his brown loafers */
   var AN = PI / 2 - 0.7; /* camera for this pair: more frontal than Ryo's (his face, behind the shades, reads instead of the shaded side) */
   function r0k(S, K) { return S.list[0].o.k || K; }
+  function nAng(f) { return AN + (PI / 2 - 0.06 - AN) * ez((f - 61) / 10); } /* at the end he turns square to us, as his overworld sprite stands (the hand-off to the sprite is seamless) */
   var NKN = { L: { t: 1.3, k: 2.5, f: -0.6 }, R: { t: 0.25, k: 1.75, f: -0.3 } }; /* one knee down, the other foot planted */
   function nh(l, o) { return mk(Object.assign({ leg: { L: { t: 0.4, k: 0.45 }, R: { t: -0.45, k: 0.25 } }, lean: l, nodN: 0.2 }, o || {})); } /* the standing hold: wide base, hips in */
   var NK = [ /* Nails, facing right, behind him */
@@ -73,7 +74,8 @@
       [48.2, function (X) { X.thud(); }], /* the bounce */ [60, function (X) { X.unduck(0.4); }] /* he lets go: the music comes back up */] };
   /* paint: Nails behind (drawn first), Sabu over him, then Nails's choking forearm + the hand behind the head laid back over Sabu (clip of the same figure) */
   F.TD2.paintNails = function (g, S, K) { A = AN; var KA = r0k(S, K); var r = S.list[0], v = S.list[1];
-    var ro = { A: A, cx: r.o.cx, gy: r.o.gy, k: KA, pitch: 0 }, vo2 = { A: A, cx: v.o.cx, gy: v.o.gy, k: K, pitch: 0 };
+    var ro = { A: nAng(S.f), cx: r.o.cx, gy: r.o.gy, k: KA, pitch: 0 }, vo2 = { A: A, cx: v.o.cx, gy: v.o.gy, k: K, pitch: 0 };
+    g.save(); g.fillStyle = 'rgba(8,10,22,.34)'; g.beginPath(); g.ellipse(r.o.cx, r.o.gy + 1, 22 * KA, 6 * KA, 0, 0, 7); g.fill(); g.restore(); /* the contact shadow his sprite has */
     F.use('NAILS'); F.figure(g, cl(r.P), ro); F.use(v.who); F.figure(g, cl(v.P), vo2); if (!r.hk) return;
     var J = jts('NAILS', r.P), P = function (k) { return scr(J[k], ro); }, M = function (a, b, u) { return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; };
     g.save(); g.beginPath(); var R0 = 6.8 * KA, ci = function (p, rr) { g.moveTo(p[0] + rr, p[1]); g.arc(p[0], p[1], rr, 0, 7); };
