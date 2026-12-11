@@ -1,0 +1,2 @@
+nailsdemo: started Fri Dec 11 09:03:00 EST 2026. Step1: explore scene
+Step1 done: scene = sabuScene() in 13u block (~line 50855); Nails art = mb2_arcadeB (boss.js cel rig). Step2: art compare + before capture

@@ -1,0 +1,11 @@
+VCLK = r"""(()=>{ const P0=performance.now.bind(performance), raf0=window.requestAnimationFrame.bind(window), st0=window.setTimeout.bind(window), ct0=window.clearTimeout.bind(window);
+ let fz=false, VT=0, Q=[], TQ=[], tid=1e7; const AS=new Map();
+ performance.now=function(){ return fz?VT:P0(); };
+ window.requestAnimationFrame=function(cb){ if(!fz) return raf0(cb); Q.push(cb); return Q.length; };
+ window.setTimeout=function(fn,ms){ var a=[].slice.call(arguments,2); if(!fz) return st0.apply(window,arguments); var id=++tid; TQ.push({id:id,t:VT+(+ms||0),fn:fn,a:a}); return id; };
+ window.clearTimeout=function(id){ if(id>1e7){ TQ=TQ.filter(function(o){return o.id!==id}); return; } return ct0(id); };
+ function anims(){ document.getAnimations().forEach(function(an){ if(!AS.has(an)){ var ct=an.currentTime||0; AS.set(an, VT-ct); try{an.pause()}catch(e){} } var t0=AS.get(an); try{ an.currentTime=Math.max(0,VT-t0); }catch(e){} }); }
+ window.__vfreeze=function(){ VT=P0(); fz=true; anims(); return VT; };
+ window.__vadv=function(ms){ var end=VT+ms; for(;;){ TQ.sort(function(a,b){return a.t-b.t}); if(!TQ.length||TQ[0].t>end) break; var o=TQ.shift(); VT=Math.max(VT,o.t); anims(); try{ typeof o.fn==='function'?o.fn.apply(null,o.a):eval(o.fn); }catch(e){ console.error('vto',e&&e.message); } }
+   VT=end; anims(); var q=Q; Q=[]; q.forEach(function(cb){ try{cb(VT)}catch(e){ console.error('vraf',e&&e.message); } }); anims(); return VT; };
+})()"""
