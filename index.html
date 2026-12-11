@@ -19796,7 +19796,6 @@ var AMB_HOLD = 500;
 function ambHold(a, who, side) { var A = (AMBA[who] || AMBA.ryo)[side], K = root.FFF_AMB_K != null ? root.FFF_AMB_K : 1, rem = 0; for (var i = A.hit; i < A.ms.length; i++) rem += A.ms[i] * K;
   var hold = Math.min(AMB_HOLD, rem), hs = 0; HURT_MS.forEach(function (m) { hs += m; }); if (a) { a.k2 = hold / rem; a.nostep = true; }
   return { ms: Math.round(hold), hurtK: Math.min(1, hold / hs) }; }
-function ambAnimCut(s) { var a = s.amb; if (!a) return; s.amb = null; s.el.classList.remove('ambing'); delete s.el.dataset.amb; delete s.el.dataset.ambv; if (a.el) { a.el.remove(); s.el.style.backgroundImage = a.bi; } s.sheet = null; place(s, 0); }
 /* knocked out: a win without a fight (rewards as a one-bully win: items, Bond XP, card / heal drops) */
 function ambKO(q) { var s = q.s, I = W.inside, D = I ? INT[I.id] : null, ctx = D && D.dg ? { dg: D.dg, dgk: q.key, dgks: [q.key], dgm: I.id, amb: { ko: 1 } } : { amb: { ko: 1 } }; ctx.flv = foeLv(q); /* v4.24: the XP falloff applies to knockouts too */
   var st = { foes: [q.id], grp: [q.id], drop: yenRoll(1), soda: 0, ctx: ctx, partner: CNAME[other(SAVE.act)], amb: 1 };
@@ -44046,8 +44045,7 @@ function opnPose(s, who, flip, hb) { var url = hb ? (who === 'ryo' && OPN_HB.src
   var c = document.createElement('i'); c.className = 'wamb opnp'; c.style.backgroundImage = 'url(' + sh + ')'; if (url) c.style.backgroundSize = hb ? '500% 100%' : '500% 200%';
   var a = s.amb = { row: 0, fr: 0, flip: flip, n: 5, sh: 'opn', el: c, vert: false, hit: 9, opn: 1, map: url ? null : (who === 'ryo' ? [0, 2, 3, 3, 4] : null), bi: s.el.style.backgroundImage };
   s.el.appendChild(c); s.el.style.backgroundImage = 'none'; s.el.classList.add('ambing'); s.el.dataset.amb = who + ':opn'; return a; }
-var OPN_VFOOT = {aoi: [[0, 0, 0, 10.5, 9.2], [0, 0, 0, 18.8, 16.5]]}; /* v6.5.65 (Erik t497u/t523): Aoi's <who>_ambv crouch/strike cels (front-facing rows 0/1) are drawn higher in the cell than the stand; % of the cel to drop so her feet stay on his shadow in her Alley Cat. Ryo's standing straight needs none. */
-function opnFr(s, i) { var a = s.amb; if (!a || !a.opn) return; a.fr = a.map ? a.map[i] : i; if (a.vert && a.el) { var t = OPN_VFOOT[a.who], d = t && t[a.row] && t[a.row][a.fr] || 0; a.el.style.translate = d ? '0px ' + d + '%' : ''; } place(s, 0); s.el.dataset.afr = 'opn:' + i; }
+function opnFr(s, i) { var a = s.amb; if (!a || !a.opn) return; a.fr = a.map ? a.map[i] : i; place(s, 0); s.el.dataset.afr = 'opn:' + i; }
 function opnPoseEnd(s) { var a = s.amb; if (!a || !a.opn) return; s.amb = null; s.el.classList.remove('ambing'); delete s.el.dataset.amb; delete s.el.dataset.afr; if (a.el) a.el.remove(); s.el.style.backgroundImage = a.bi; s.sheet = null; place(s, 0); }
 /* frame px -> world px (the .wamb box: 200 % x 125 % of the walk box, left -25 %, feet on the walk box floor) */
 function opnFramePt(s, fx, fy, flip) { var k = s.k || 1, w = SPW * k, h = SPH * k, x = s.x - 0.75 * w + fx * (2 * w / 384), y = s.y + 4 - (320 - fy) / 320 * 1.25 * h; if (flip) x = 2 * (s.x + 0.25 * w) - x; /* .wamb is mirrored about its own centre (left -25 %, width 200 %), not about s.x */ return [x, y]; }
@@ -44383,8 +44381,6 @@ function opnHoldKind(q) { if (root.FFF_AC_TAP === false && typeof gskLive === 'f
 function opnHoldAny() { return (root.FFF_AC_TAP === false && opnHas('alley')) || opnHas('kamikaze') || opnHas('hanabi'); }
 function opnSnkHitAny(e) { var p = toWorld(e), hit = null, bd = 1e9, px = SNK.tapPx / (W.S || 1);
   ambList().forEach(function (q) { var s = q.s; if (!q || !s || !s.el || q.off || !opnHoldKind(q)) return; var hw = Math.max(30, px), dx = Math.abs(p.x - s.x); if (dx < hw && p.y < s.y + Math.max(10, px * 0.6) && p.y > s.y - SPH - px * 0.4) { var dd = dx + Math.abs(p.y - (s.y - SPH / 2)) * 0.5; if (dd < bd) { bd = dd; hit = q; } } }); return hit; }
-function opnSnkHit(e) { var p = toWorld(e), hit = null, bd = 1e9, px = SNK.tapPx / (W.S || 1);
-  ambList().forEach(function (q) { var s = q.s; if (!opnSnkFoe(q)) return; var hw = Math.max(30, px), dx = Math.abs(p.x - s.x); if (dx < hw && p.y < s.y + Math.max(10, px * 0.6) && p.y > s.y - SPH - px * 0.4) { var dd = dx + Math.abs(p.y - (s.y - SPH / 2)) * 0.5; if (dd < bd) { bd = dd; hit = q; } } }); return hit; }
 
 /* ---------- the hold ring (gold, the tag edge colour) ---------- */
 function opnRing(q, cls) { var e = W.opnRingEl; if (!e) { e = W.opnRingEl = document.createElement('div'); e.className = 'opnring'; e.innerHTML = '<svg viewBox="0 0 40 16"><ellipse cx="20" cy="8" rx="18" ry="6.5" pathLength="100"/></svg>'; }
@@ -44435,30 +44431,22 @@ function opnTD(q) { var r = W.ryo, who = opnWho(), x0 = r.x, y0 = r.y; opnSnkEnd
   var mates = opnMates(q).length, cheap = opnHas('cheap') && (!(W.opnCheapUsed && W.opnCheapUsed[opnCrewKey(q)]) || !mates); if (cheap) W.opnCheapQ = q;
   W.opnTD = { q: q, x0: x0, y0: y0, who: who, cheap: cheap ? 1 : 0 };
   ev('world:opn:td:' + who + ':' + q.id + ':' + (q.crew || q.grp || '') + ':mates' + mates + (cheap ? ':cheap' : ''));
-  var fv = root.FFF_AMBV; if (root.FFF_ACV === false || !IMG[who + '_ambv']) root.FFF_AMBV = false; else { root.FFF_AMBV = true; try { ambvPre(who); } catch (eV) {} } /* v6.5.65 (Erik t497u): from above / below = the front / back Alley Cat */ try { ambStrike(q, 'sneak', 'back'); } finally { root.FFF_AMBV = fv; W.opnTD = null; W.opnCheapQ = null; } }
-function opnPop(x, y, big) { var F = opnFxStart(); if (!F) return; F.rings.push({ x: x, y: y, t: 0, dur: big ? 0.2 : 0.14, r0: 3, r1: big ? 17 : 11, glow: 1 }); opnSpark(F, x, y, big ? 7 : 4, big ? 150 : 110, 0.2, null, 0); clearTimeout(W.opnPopT); W.opnPopT = setTimeout(function () { if (!W.opnOn) opnFxStop(); }, 650); }
+  var fv = root.FFF_AMBV; if (!IMG[who + '_ambv']) root.FFF_AMBV = false; else { root.FFF_AMBV = true; try { ambvPre(who); } catch (eV) {} } /* v6.5.65 (Erik t497u): from above / below = the front / back Alley Cat */ try { ambStrike(q, 'sneak', 'back'); } finally { root.FFF_AMBV = fv; W.opnTD = null; W.opnCheapQ = null; } }
 var opnAmbAnim0 = ambAnim;
 ambAnim = function (s, who, side, flip, impact, done, vdir) { var T = W.opnTD; if (!T || s !== W.ryo || !T.q || !T.q.s) return opnAmbAnim0.apply(this, arguments); W.opnTD = null; opnTDPlay(s, T, who, flip, impact, done, vdir); };
 /* ---------- v6.5.41 (Ernest 10:25/10:26) foe reaction poses for the takedown, cut from each regular foe's OWN hurt (or walk) frame ----------
-   fold: doubled over the fist - torso bent further forward from the hip, head down, arms in (his hurt frame 1 already has them in), lifted a few px off the ground by the caller.
    kneel: dropped to his knees - everything above the knee lowered by the shin length, the shins folded flat behind him (pivot at the knee). Side rows only; bosses never get here. */
-var OPN_FP = {}, OPN_FPC = { H: 152, K: 205, F: 262, fold: 30 };
+var OPN_FP = {}, OPN_FPC = { H: 152, K: 205, F: 262 };
 function opnFoeSrc(id) { return IMG[id + '_hurt'] ? { key: id + '_hurt', col: 1, kcol: 0 } : IMG[id + '_walk'] ? { key: id + '_walk', col: 2, kcol: 0 } : null; }
 function opnFoePose(id, kind, row) { var k0 = id + ':' + kind + ':' + row, C = OPN_FP[k0]; if (C) return C.u || null; var S = opnFoeSrc(id); if (!S) return null; OPN_FP[k0] = C = { u: null };
-  var im = new Image(); im.onload = function () { try { var ch = im.height / 4, cw = ch * 208 / 272, k = ch / 272, P = OPN_FPC, f = row === 2 ? 1 : -1, col = kind === 'fold' ? S.col : S.kcol, sx = Math.min(col, Math.round(im.width / cw) - 1) * cw, sy = row * ch;
+  var im = new Image(); im.onload = function () { try { var ch = im.height / 4, cw = ch * 208 / 272, k = ch / 272, P = OPN_FPC, f = row === 2 ? 1 : -1, col = S.kcol, sx = Math.min(col, Math.round(im.width / cw) - 1) * cw, sy = row * ch;
       var c = document.createElement('canvas'); c.width = Math.round(cw); c.height = Math.round(ch); var g = c.getContext('2d'); g.imageSmoothingEnabled = false;
       var pr = document.createElement('canvas'); pr.width = c.width; pr.height = 1; var pg = pr.getContext('2d'); pg.drawImage(im, sx, sy + P.H * k, cw, k, 0, 0, cw, 1); var d = pg.getImageData(0, 0, pr.width, 1).data, lo = -1, hi = -1, x; for (x = 0; x < pr.width; x++) if (d[x * 4 + 3] > 40) { if (lo < 0) lo = x; hi = x; } var pvx = lo >= 0 ? (lo + hi) / 2 : cw / 2; pr.width = 0;
-      if (kind === 'foldv' || kind === 'kneelv') { if (kind === 'foldv') { var sq = 0.68, uh = (P.H + 4) * k; g.drawImage(im, sx, sy + (P.H - 4) * k, cw, ch - (P.H - 4) * k, 0, (P.H - 4) * k, cw, ch - (P.H - 4) * k); g.drawImage(im, sx, sy, cw, uh, 0, uh * (1 - sq), cw, uh * sq); } /* v6.5.65: doubled over toward / away from you: torso foreshortened from the hip, head dropped */
-        else { var bh = row === 3 ? (P.F - P.K) * k * 0.34 : 0, kn = P.F * k - bh, th = (P.K - P.H) * k * 0.62, uh2 = P.H * k * 0.93; if (bh) g.drawImage(im, sx, sy + P.K * k, cw, (P.F - P.K) * k, 0, kn, cw, bh); g.drawImage(im, sx, sy + P.H * k, cw, (P.K - P.H) * k, 0, kn - th, cw, th); g.drawImage(im, sx, sy, cw, P.H * k, 0, kn - th - uh2, cw, uh2); } } /* on his knees: front = shins folded away behind him, back = shins and soles toward you */
-      else if (kind === 'fold') { g.drawImage(im, sx, sy + (P.H - 4) * k, cw, ch - (P.H - 4) * k, 0, (P.H - 4) * k, cw, ch - (P.H - 4) * k); /* legs as they are */
-        g.save(); g.translate(pvx, P.H * k); g.rotate(f * P.fold * Math.PI / 180); g.drawImage(im, sx, sy, cw, (P.H + 4) * k, -pvx, -P.H * k, cw, (P.H + 4) * k); g.restore(); } /* torso folded forward over the fist: back arches out, head down */
-      else { var sh = (P.F - P.K) * k; g.drawImage(im, sx, sy, cw, P.K * k, 0, sh, cw, P.K * k); /* above the knee, lowered */
+      { var sh = (P.F - P.K) * k; g.drawImage(im, sx, sy, cw, P.K * k, 0, sh, cw, P.K * k); /* above the knee, lowered */
         var kx = pvx + f * 6 * k; g.save(); g.translate(kx, P.F * k - 2 * k); g.rotate(f * Math.PI / 2); g.drawImage(im, sx, sy + P.K * k, cw, sh, -kx, -2 * k, cw, sh); g.restore(); } /* shins folded flat behind him */
       C.u = c.toDataURL('image/png'); c.width = c.height = 0; ev('world:opn:fp:' + k0); } catch (e) { ev('world:opn:fp:err:' + (e && e.message)); } };
   im.src = IMG[S.key]; return null; }
-function opnFoePrep(q) { if (!q || !q.id) return; ['fold', 'kneel'].forEach(function (k) { opnFoePose(q.id, k, 1); opnFoePose(q.id, k, 2); }); if (root.FFF_ACV !== false) ['foldv', 'kneelv'].forEach(function (k) { opnFoePose(q.id, k, 0); opnFoePose(q.id, k, 3); }); }
-/* v6.5.65: the lead's vertical strike cel (<who>_ambv: rows 0 down_front, 1 down_back, 2 up_front, 3 up_back; 5 frames) as a takedown pose */
-/* opnPoseV (old Alley Cat above/below takedown cels) removed with the v3 wiring: @@TD3 */
+function opnFoePrep(q) { if (!q || !q.id) return; opnFoePose(q.id, 'kneel', 1); opnFoePose(q.id, 'kneel', 2); }
 function opnFoeShow(q, kind, row, lift) { var s = q.s, u = opnFoePose(q.id, kind, row); if (!u || !s || !s.el) return false; var key = 'opnfp_' + q.id + '_' + kind + '_' + row; IMG[key] = u;
   if (!s._fp) s._fp = { bi: s.el.style.backgroundImage, bs: s.el.style.backgroundSize, bp: s.el.style.backgroundPosition }; s.hurtA = { fp: 1 }; s._wkitPose = key;
   s.el.style.backgroundImage = 'url(' + u + ')'; s.el.style.backgroundSize = '100% 100%'; s.el.style.backgroundPosition = '0 0'; s.el.style.translate = lift ? '0px ' + (-lift) + 'px' : ''; place(s, 0); ev('world:opn:fp:show:' + q.id + ':' + kind); return true; }
@@ -89997,8 +89985,6 @@ function lkTapAt(x, y) { if (!W.inside || typeof glintCh1 !== 'function' || !gli
     g.beginPath(); g.moveTo(a[0] + nx * ra, a[1] + ny * ra); g.lineTo(b[0] + nx * rb, b[1] + ny * rb);
     g.arc(b[0], b[1], rb, an + PI / 2, an - PI / 2, true); g.lineTo(a[0] - nx * ra, a[1] - ny * ra); g.arc(a[0], a[1], ra, an - PI / 2, an + PI / 2, true); g.closePath(); }
   function fillInk(g, fill, lw) { g.fillStyle = fill; g.fill(); g.lineWidth = lw || 2; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke(); }
-  function shadeSide(g, pathFn, col, dx) { g.save(); pathFn(); g.clip(); g.translate(dx, 0); pathFn(); g.fillStyle = col; g.globalCompositeOperation = 'source-atop'; g.restore();
-    g.save(); pathFn(); g.clip(); g.beginPath(); g.rect(-9999, -9999, 19998, 19998); pathFn(); g.restore(); }
   /* cel limb: base fill, shade on the far-from-light side (light from upper left), ink */
   function limb(g, a, b, ra, rb, base) { var T = tri(base);
     capsule(g, a, b, ra, rb); g.fillStyle = T.b; g.fill();
@@ -91889,8 +91875,6 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
     g.beginPath(); g.moveTo(a[0] + nx * ra, a[1] + ny * ra); g.lineTo(b[0] + nx * rb, b[1] + ny * rb);
     g.arc(b[0], b[1], rb, an + PI / 2, an - PI / 2, true); g.lineTo(a[0] - nx * ra, a[1] - ny * ra); g.arc(a[0], a[1], ra, an - PI / 2, an + PI / 2, true); g.closePath(); }
   function fillInk(g, fill, lw) { g.fillStyle = fill; g.fill(); g.lineWidth = lw || 2; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke(); }
-  function shadeSide(g, pathFn, col, dx) { g.save(); pathFn(); g.clip(); g.translate(dx, 0); pathFn(); g.fillStyle = col; g.globalCompositeOperation = 'source-atop'; g.restore();
-    g.save(); pathFn(); g.clip(); g.beginPath(); g.rect(-9999, -9999, 19998, 19998); pathFn(); g.restore(); }
   /* cel limb: base fill, shade on the far-from-light side (light from upper left), ink */
   function limb(g, a, b, ra, rb, base) { var T = tri(base);
     capsule(g, a, b, ra, rb); g.fillStyle = T.b; g.fill();
@@ -92495,7 +92479,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
         g.fillStyle = COL.beard || H.b; g.globalAlpha = 0.86; g.fill(); g.globalAlpha = 1;
         g.beginPath(); g.moveTo(fxb - HW * 0.36, R * 0.42); g.quadraticCurveTo(fxb, R * 0.3, fxb + HW * 0.36, R * 0.42); g.quadraticCurveTo(fxb, R * 0.38, fxb - HW * 0.36, R * 0.42); g.lineWidth = 2.2 * k; g.strokeStyle = COL.beard || H.b; g.stroke(); }
       if (V.mask) { /* art-c shun (Ernest): the portrait's pleated off-white surgical mask: nose-bridge peak, three folds, shaded lower third, ear loops. Surprise: jaw-drop bulge, hem dips; pain: the mask slips (tilts) and creases */
-        var mw = HW * (0.62 + 0.25 * (1 - Math.abs(sx))), fr = RA_FEAR, pn = RA_PAIN, yT = R * (0.25 + 0.07 * fr + 0.05 * pn), yP = yT - R * 0.1, yB = R * (0.8 + 0.06 * fr), sd = sx >= 0 ? 1 : -1, lw = 1.4 * k, MI = HI() ? 3 : 1;
+        var mw = HW * (0.62 + 0.25 * (1 - Math.abs(sx))), fr = RA_FEAR, pn = RA_PAIN, yT = R * (0.25 + 0.07 * fr + 0.05 * pn), yP = yT - R * 0.1, yB = R * (0.8 + 0.06 * fr), sd = sx >= 0 ? 1 : -1, lw = 1.4 * k;
         g.save(); g.translate(fxb, R * 0.55); g.rotate(pn * 0.1 * sd); g.translate(-fxb, -R * 0.55);
         [-1, 1].forEach(function (e) { if (Math.abs(sx) > 0.3 && e !== -Math.sign(sx)) return; g.beginPath(); g.moveTo(fxb + e * mw * 0.97, yT + R * 0.02); g.quadraticCurveTo(e * HW * 1.02, R * 0.16, e * HW * 0.99, R * (0.0 + 0.1 * pn)); g.lineCap = 'round'; g.lineWidth = 2.6 * k; g.strokeStyle = INK; g.stroke(); g.lineWidth = 1.2 * k; g.strokeStyle = '#f1efeb'; g.stroke(); });
         function mpath() { g.beginPath(); g.moveTo(fxb - mw, yT); g.quadraticCurveTo(fxb - mw * 0.4, yP - R * 0.02, fxb, yP); g.quadraticCurveTo(fxb + mw * 0.4, yP - R * 0.02, fxb + mw, yT); g.lineTo(fxb + mw * 0.9, R * 0.68); g.quadraticCurveTo(fxb + mw * 0.55, yB + R * 0.05, fxb, yB + R * 0.06); g.quadraticCurveTo(fxb - mw * 0.55, yB + R * 0.05, fxb - mw * 0.9, R * 0.68); g.closePath(); }
@@ -92828,12 +92812,6 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
   /* the 8a761a3a sheet's side sway (front row, sheet px about the mean, + = screen right; the back row is the mirror, which the rig's back view gives) */
   var RSW = { hip: [0.2, 0.9, 1.1, 0.5, -0.2, -0.9, -1.1, -0.5], chest: [-0.1, 0.8, 1.2, 0.9, 0.1, -0.8, -1.2, -0.9], head: [-0.7, 0.3, 1.4, 1.5, 0.9, -0.3, -1.2, -1.5] };
   var RWF_LP = 0.22;
-  function ryoWalkFront2(i, n, row) { var j = (i + 6) % 8, p = i / n * PI * 2, P = walkPose(i, n, 0), s = Math.sin(p);
-    function lg(q) { var a = RWF[q % 8]; return { t: a[0] + 0.03, k: a[1], s: 0.14, f: a[2] }; }
-    P.leg.L = lg(j); P.leg.R = lg(j + 4); P.legPitch = row === 3 ? -RWF_LP : RWF_LP;
-    rpocket(P, 'L'); rpocket(P, 'R'); P.arm.L.a += 0.06 * s; P.arm.R.a -= 0.06 * s; P.arm.L.sy = 2.2 * s; P.arm.R.sy = -2.2 * s;
-    P.lean = -0.03; P.nod = 0.07; P.tilt = 0.035 * s; P.px = 1.4 * s; P.hx = 1.8 * s; P.turn = 0.04 * s;
-    P.coat = { dz: -6, dx: 1.6 * s, fl: 3 + 2 * Math.cos(2 * p), ph: p }; return P; }
   /* one leg of a running stride. u: 0 = touchdown (foot planted ahead), stance to D, then the swing: heel kicks up, knee drives forward, shin reaches */
   function runLeg(u, Q) { u = ((u % 1) + 1) % 1; var D = Q.D, t, k, fa, w;
     if (u < D) { var s = u / D; t = Q.t0 - (Q.t0 - Q.t1) * s; k = Q.k0 + Q.kc * Math.sin(PI * Math.min(1, s * 0.95)) + (Q.k1 - Q.k0) * s * s * s; fa = -0.1 + 0.62 * s * s * s; }
@@ -93099,7 +93077,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
         g.save(); g.setTransform(1, 0, 0, 1, 0, 0); var d = Math.max(1.5, 1.7 * tr.a); for (var hi = 0; hi < 8; hi++) g.drawImage(c1, Math.cos(hi * PI / 4) * d, Math.sin(hi * PI / 4) * d); g.restore(); }
       F.figure(g, cl(v.P), { A: v.o.A, cx: v.o.cx, gy: v.o.gy, k: K, pitch: v.o.pitch || 0 }); }
     if (a.who === 'RYO' && a.top) { if (vicFirst) drawV(); F.use('RYO'); F.figure(g, cl(a.P), { A: a.o.A, cx: a.o.cx, gy: a.o.gy, k: K, pitch: a.o.pitch || 0 }); if (!vicFirst) drawV(); if (a.fists) fistsFx(g, a.fists, K); if (a.arc) arcFx(g, a.arc, K); if (a.flash) burst(g, a.flash, K); return; }
-    if (a.who === 'RYO') { var ryoFirst = !vicFirst && ord; if (ord === 'afirst') { /* Ryo nearer the camera: the enemy first */ drawV(); F.use('RYO'); F.figure(g, cl(a.P), { A: a.o.A, cx: a.o.cx, gy: a.o.gy, k: K, pitch: a.o.pitch || 0 }); if (a.flash) burst(g, a.flash, K); return; }
+    if (a.who === 'RYO') { if (ord === 'afirst') { /* Ryo nearer the camera: the enemy first */ drawV(); F.use('RYO'); F.figure(g, cl(a.P), { A: a.o.A, cx: a.o.cx, gy: a.o.gy, k: K, pitch: a.o.pitch || 0 }); if (a.flash) burst(g, a.flash, K); return; }
       F.use('RYO'); F.figure(g, cl(a.P), { A: a.o.A, cx: a.o.cx, gy: a.o.gy, k: K, pitch: a.o.pitch || 0 }); drawV();
       /* his head back over the folded enemy, so Ryo's face always reads */
       var J = jts('RYO', a.P), hd = scr(J.head, a.o), tr = g.getTransform(), cv = document.createElement('canvas'); cv.width = g.canvas.width; cv.height = g.canvas.height; var c2 = cv.getContext('2d');
