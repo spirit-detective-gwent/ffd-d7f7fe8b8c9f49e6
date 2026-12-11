@@ -45,10 +45,10 @@
     [48.2, mk(Object.assign({}, FLAT, { air: 3.5, leg: { L: { t: 1.45, k: 0.4 }, R: { t: 1.4, k: 0.5, s: 0.16 } }, nodN: 0.25 })), 'out'],                                  /* the bounce */
     [49.6, mk(FLAT)], [72, mk(FLAT)]
   ];
-  function pupN(f) { return f < 17.4 || f >= 45.4 ? null : f >= 36 ? 2 : [2, 0, 3, 0][Math.floor((f - 17.4) / 2.6) % 4]; } /* flailing hurt frames while he fights the hold; limp after */
+  function pupN(f) { return f < 17.4 || f >= 47 ? null : f >= 36 ? 2 : [2, 0, 3, 0][Math.floor((f - 17.4) / 2.6) % 4]; } /* flailing hurt frames while he fights the hold; limp after */
   F.TD2.NAILS = { N: 73, ko: 47, slo: 46.2, hs: 0.12, hitSnd: 'opn_blunt',
     mood: function (f) { return f >= 13.6 && f < 16.6 ? 'startle' : f >= 16.6 && f < 19.5 ? 'surp' : f >= 19.5 && f < 36 ? 'pain' : null; },
-    rate: function (f) { return f < 12 ? 0.85 : f < 16.4 ? 1.05 : f < 18 ? 0.32 : f < 18.14 ? 0.03 : f < 21 ? 1.25 : f < 36 ? 0.55 : f < 42 ? 0.8 : f < 46.2 ? 1.35 : f < 47 ? 0.08 : f < 58 ? 0.9 : 1.2; },
+    rate: function (f) { return f < 12 ? 0.85 : f < 16.4 ? 1.05 : f < 18 ? 0.32 : f < 18.14 ? 0.03 : f < 21 ? 1.25 : f < 36 ? 0.55 : f < 40 ? 0.8 : f < 46.2 ? 0.95 : f < 47 ? 0.08 : f < 58 ? 0.9 : 1.2; },
     state: function (f, vic, o, K) { A = AN; var KA = K * (o.ak || 1);
       var vx = o.vx, pull = -7 * K * ez((f - 18) / 3), vo = { cx: vx + pull, gy: o.gy, k: K }, z0 = { cx: 0, gy: 0, k: KA }, vP = trk(VN, f), aP, ax, C = this._c, pf = pupN(f); if (pf != null) { vP.pup = 1; vP.pupF = pf; }
       if (!C || C.vic !== vic || C.K !== K || C.KA !== KA) { C = this._c = { vic: vic, K: K, KA: KA, xs: [] }; var r = 0, prev = null;
