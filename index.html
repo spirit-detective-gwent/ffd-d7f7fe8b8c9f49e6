@@ -33069,7 +33069,7 @@ intAct = function (a) { var I = W.inside; if (I && I.id === 'train' && (a === 't
 /* ---------- 3. the apothecary economy ---------- */
 var C2_MUG = 3, C2_HERB_PER = 3;
 var HERB = { leaf: { n: 'Mugwort Leaf', d: 'The base of every kettle recipe.', w: 'Dr. Tsukikage sells bundles (\u00a51 = 3 leaves, 3 bundles per restock). She gives you the first one for the Kampo lesson.' },
-  ginger: { n: 'Ginger Root', d: 'Leaf + Ginger = Kampo Potion (+35% HP).', w: 'Ginger grows wild at the water\u2019s edge: small sprigs in the flower beds on the canal boardwalk, in the flower boat moored at the east end of the pier, and on the south quay. Tap one to pull it. They grow back after a finished quest or side quest.' },
+  ginger: { n: 'Ginger Root', d: 'Leaf + Ginger = Kampo Potion (+25% HP, a Fine drink 35%).', w: 'Grown in the clinic\u2019s bottom-row pots from ginger seed (Dr. Tsukikage sells it). Street drops pay some too.' },
   gauze: { n: 'Clean Gauze', d: 'Dressing ingredient, with medical tape.', w: 'A Chapter 1 find: safe-room kits, wall kits and the nurse\u2019s cabinet. Chapter 2 has none; its remedies come from plants.' },
   tape: { n: 'Medical Tape', d: 'Gauze + tape = a 20% dressing, once the nurse has taught it.', w: 'A Chapter 1 find: safe-room kits, wall kits and the nurse\u2019s cabinet. Chapter 2 has none; its remedies come from plants.' } };
 function herbS() { var h = SAVE.herbs && typeof SAVE.herbs === 'object' ? SAVE.herbs : (SAVE.herbs = {}); ['leaf', 'ginger', 'gauze', 'tape'].forEach(function (k) { h[k] = h[k] | 0; }); return h; }
@@ -33101,17 +33101,8 @@ function c2MugBuy(n) { var S = c2Cyc(); n = Math.min(n | 0, S.mugLeft | 0, SAVE.
   ev('world:c2:mug:buy:' + n + ':' + S.mugLeft); setTimeout(c2MugShop, 0); }
 /* glowing pickups: one per spot per stock cycle */
 /* v6.5.28: nine pier/waterfront ginger walk-overs (ids hb_p1..p9). Stale S.hb[hb_g*] / S.hb[hb_l*] keys from older saves are left in place and ignored. */
-var C2HERBS = [
-  { id: 'hb_p1', k: 'ginger', at: [410, 3360] },
-  { id: 'hb_p2', k: 'ginger', at: [1560, 3400] },
-  { id: 'hb_p3', k: 'ginger', at: [1810, 3360] },
-  { id: 'hb_p4', k: 'ginger', at: [2810, 3360] },
-  { id: 'hb_p5', k: 'ginger', at: [3660, 3400] },
-  { id: 'hb_p6', k: 'ginger', at: [4260, 3740] },
-  { id: 'hb_p7', k: 'ginger', at: [1110, 3360] },
-  { id: 'hb_p8', k: 'ginger', at: [3360, 3380] },
-  { id: 'hb_p9', k: 'ginger', at: [1860, 3740] }
-];
+/* Erik t1864u: Chapter 2 wild waterfront ginger is cut (the nine sprigs hb_p1..p9 and their dug-hole overlays); ginger now comes from the clinic pots, Tsukikage's seeds, street drops and her first gift. The painted green backgrounds stay. */
+var C2HERBS = [];
 function g5Near(x, y) { if (okAt(x, y)) return [x, y]; for (var r = 15; r < 120; r += 15) for (var a = 0; a < 8; a++) { var px = x + Math.cos(a * Math.PI / 4) * r, py = y + Math.sin(a * Math.PI / 4) * r; if (okAt(px, py)) return [px, py]; } return null; }
 /* v6564-healstyle (Erik t418): after the Kampo lesson wild ginger regrows on a territory takeover (medallion), not every quest. Before it: every quest, as before. */
 function hsHerbMark(S) { return SAVE.craft && SAVE.craft.potion ? 's' + c2Seals() : S.cyc; }
@@ -34162,8 +34153,8 @@ var PH_MAT = { gauze: 'Clean Gauze', tape: 'Medical Tape', leaf: 'Mugwort Leaf',
 var PH_MAT_D = {
   gauze: 'A dressing ingredient. A Chapter 1 find: safe-room kits, wall kits and the nurse\u2019s cabinet. Chapter 2 has none; its remedies come from plants.',
   tape: 'A dressing ingredient. A Chapter 1 find: safe-room kits, wall kits and the nurse\u2019s cabinet. Chapter 2 has none; its remedies come from plants.',
-  leaf: 'Chapter 2 potion ingredient. Dr. Tsukikage sells a bundle of 3 leaves for \u00a51 (3 bundles per restock). She gives you the first one for the Kampo lesson.',
-  ginger: 'Chapter 2 potion ingredient. Grows wild at the water\u2019s edge: pull it from the flower beds on the canal boardwalk, the moored flower boat and the south quay.'
+  leaf: 'Chapter 2 potion ingredient. Grown in the clinic\u2019s top-row pots from mugwort seed (Dr. Tsukikage sells it). She gives you the first one for the Kampo lesson.',
+  ginger: 'Chapter 2 potion ingredient. Grown in the clinic\u2019s bottom-row pots from ginger seed (Dr. Tsukikage sells it). She gives you the first one for the Kampo lesson.'
 };
 function phEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 function phMatN(k) { var h = (typeof herbS === 'function') ? herbS() : (SAVE.herbs = SAVE.herbs || {}); if (h[k] == null) h[k] = 0; return h[k] | 0; }
@@ -34314,7 +34305,7 @@ function phQuick() {
   var st = phStacks();
   var slots = [
     { k: 'dress', pct: '20%', n: st.dress | 0, label: '20% Healing Dressing' },
-    { k: 'potion', pct: '35%', n: st.potion | 0, label: '35% Kampo Potion' },
+    { k: 'potion', pct: '25%', n: st.potion | 0, label: '25% Kampo Potion' },
     { k: 'later', lock: 1, label: 'Third recipe not defined' }
   ];
   bg.className = 'has phquick';
@@ -34572,7 +34563,7 @@ function phItems() {
   if (!heals.length && !sodaN()) h += '<p class="dim">No items yet.</p>';
   heals.forEach(function (k) {
     var H = HITEM[k];
-    h += '<button type="button" class="item' + (W.phSel === k ? ' on' : '') + '" data-a="isel" data-k="' + k + '"><span><b>' + H.ic + ' ' + phEsc(H.n) + '</b><small>Restores ' + Math.round(H.pct * 100) + '% max HP' + (k === 'candy' ? ', full HP on a mini-game win' : '') + '. Used from the bag.</small></span><em class="ct">x' + st[k] + '</em></button>'; /* v6.5.63-eat */
+    h += '<button type="button" class="item' + (W.phSel === k ? ' on' : '') + '" data-a="isel" data-k="' + k + '"><span><b>' + H.ic + ' ' + phEsc(H.n) + '</b><small>Restores ' + Math.round(H.pct * 100) + '% max HP' + (k === 'potion' && (SAVE.chapter | 0) >= 2 ? ' (35% on a Fine drink)' : '') + (k === 'candy' ? ', full HP on a mini-game win' : '') + '. Used from the bag.</small></span><em class="ct">x' + st[k] + '</em></button>'; /* v6.5.63-eat */
   });
   Object.keys(SODAS).forEach(function (k) {
     if (!(SAVE.soda[k] > 0)) return;
@@ -34614,7 +34605,7 @@ function phCraft() {
   var ch2 = typeof c2On === 'function' && c2On();
   var recs = [
     { id: 'dress', n: '20% Healing Dressing', pct: 20, need: [['gauze', 1], ['tape', 1]], out: 'dress', ok: !!(SAVE.craft && SAVE.craft.dress), note: (SAVE.craft && SAVE.craft.dress) ? 'Nurse Shiraishi taught this. 1 Clean Gauze + 1 Medical Tape.' : 'No recipe yet. The nurse teaches this from her cabinet.' },
-    { id: 'potion', n: '35% Kampo Potion', pct: 35, need: [['leaf', 1], ['ginger', 1]], out: 'potion', ok: !!(SAVE.craft && SAVE.craft.potion), note: (SAVE.craft && SAVE.craft.potion) ? 'Dr. Tsukikage taught this. 1 Mugwort Leaf + 1 Ginger Root.' : 'No recipe yet. Dr. Tsukikage teaches it in Chapter 2.' }
+    { id: 'potion', n: 'Kampo Potion', pct: 25, need: [['leaf', 1], ['ginger', 1]], out: 'potion', ok: !!(SAVE.craft && SAVE.craft.potion), note: (SAVE.craft && SAVE.craft.potion) ? 'Dr. Tsukikage taught this. 1 Mugwort Leaf + 1 Ginger Root.' : 'No recipe yet. Dr. Tsukikage teaches it in Chapter 2.' }
   ];
   var h = '<div class="ph-sheet">';
   recs.forEach(function (R) {
@@ -37915,7 +37906,7 @@ phQuick = function () {
   var st = phStacks(), craft = SAVE.craft || {};
   var slots = [
     { k: 'dress', on: !!craft.dress, pct: '20%', n: st.dress | 0, label: '20% Healing Dressing' },
-    { k: 'potion', on: !!craft.potion, pct: '35%', n: st.potion | 0, label: '35% Kampo Potion' },
+    { k: 'potion', on: !!craft.potion, pct: '25%', n: st.potion | 0, label: '25% Kampo Potion' },
     { k: 'later', lock: 1, label: 'Third recipe not defined' }
   ];
   bg.className = 'has phquick';
@@ -37937,7 +37928,7 @@ phCraft = function () {
   var craft = SAVE.craft || {};
   var recs = [
     { id: 'dress', n: '20% Healing Dressing', pct: 20, need: [['gauze', 1], ['tape', 1]], out: 'dress', ok: !!craft.dress, note: 'Nurse Shiraishi taught this. 1 Clean Gauze + 1 Medical Tape.' },
-    { id: 'potion', n: '35% Kampo Potion', pct: 35, need: [['leaf', 1], ['ginger', 1]], out: 'potion', ok: !!craft.potion, note: 'Dr. Tsukikage taught this. 1 Mugwort Leaf + 1 Ginger Root. Ginger is foraged.' }
+    { id: 'potion', n: 'Kampo Potion', pct: 25, need: [['leaf', 1], ['ginger', 1]], out: 'potion', ok: !!craft.potion, note: 'Dr. Tsukikage taught this. 1 Mugwort Leaf + 1 Ginger Root. A Fine drink heals 35%.' }
   ].filter(function (R) { return R.ok || W.v630Lesson === R.id; });
   var h = '<div class="ph-sheet">';
   if (!recs.length) h += '<p class="dim">No recipes yet. Nurse Shiraishi teaches the first one.</p>';
@@ -37977,7 +37968,7 @@ phDoCraft = function (id) {
 };
 function v630Learned(id) {
   var potion = id === 'potion';
-  var title = potion ? 'Learned recipe: Kampo Potion (35%)' : 'Learned recipe: Healing Dressing (20%)';
+  var title = potion ? 'Learned recipe: Kampo Potion (25%, Fine 35%)' : 'Learned recipe: Healing Dressing (20%)';
   var o = $('#wpause'); if (o) o.className = '';
   W.paused = false;
   dialog(hxHtml('Recipe', '<p><b>' + title + '</b></p>'), [['OK', function () {
@@ -38304,7 +38295,7 @@ function v630Article(cat, sel) {
   if (cat === 'bond' || sel.id === 'bond') return n9BondArticle();
   if (sel.id === 'soda') return '<div class="cxart"><h4>SODA</h4><p>Every flavour is \u00a53 and restores 5 Spirit on the map. No next-fight buff. Most machines stock 2. The training-room machine does not run out.</p></div>';
   if (sel.id === 'heal_dress') return '<div class="cxart"><p>A 20% heal. Nurse Shiraishi teaches it: 1 Clean Gauze + 1 Medical Tape.</p></div>';
-  if (sel.id === 'heal_potion') return '<div class="cxart"><p>A 25% heal, 35% for a Fine brew. Dr. Tsukikage teaches it. Brew mugwort and ginger at the big bowl in her clinic. Ginger grows wild at the docks, or from Ono\u2019s seeds.</p></div>';
+  if (sel.id === 'heal_potion') return '<div class="cxart"><p>A 25% heal, 35% for a Fine brew. Dr. Tsukikage teaches it. Brew mugwort and ginger at the big bowl in her clinic. Ginger grows in the clinic\u2019s bottom-row pots, from the seed she sells.</p></div>';
   if (sel.id === 'nurse' && CXD.nurse) return '<div class="cxart"><p>' + CXD.nurse.a + '</p><p>When you are hurt she bandages for about +12 HP. There is no paid full heal in that talk. After the lesson she has taught the dressing.</p></div>';
   if (sel.id === 'genji') {
     var L = SAVE.c2les || {}, names = [];
@@ -38313,7 +38304,7 @@ function v630Article(cat, sel) {
   }
   if (sel.id === 'tsukikage') {
     var taught = SAVE.craft && SAVE.craft.potion;
-    return '<div class="cxart"><p>Herbalist in Lantern Alley. She keeps the big bowl for the Kampo Potion.</p>' + (taught ? '<p>She taught the Kampo Potion. Mugwort bundles go on sale after that lesson. Ginger grows wild at the water\u2019s edge.</p>' : '<p class="dim">She has not offered the kettle lesson yet.</p>') + '</div>';
+    return '<div class="cxart"><p>Herbalist in Lantern Alley. She keeps the big bowl for the Kampo Potion.</p>' + (taught ? '<p>She taught the Kampo Potion. Her shelf sells mugwort and ginger seed for the clinic pots.</p>' : '<p class="dim">She has not offered the kettle lesson yet.</p>') + '</div>';
   }
   if (sel.id === 'ota') return '<div class="cxart"><p>Ota. The student you and Aoi pulled out of the hallway crowd on the first day and carried to the nurse\u2019s office.</p>' + ((SAVE.sc && SAVE.sc.rdDead === 'ota') ? '<p>He was getting better in the lower cot until Gouki walked in and drained him. He never woke.</p>' : '<p>Resting in the lower cot. Weak, but getting better.</p>') + '</div>';
   if (sel.id === 'warden1') return '<div class="cxart"><p>Sora. \u201cWe\u2019ll take care of the shrine\u2014you go.\u201d</p></div>';
@@ -38635,7 +38626,7 @@ function v630Search(sp) {
   if (s.kind === 'gauze') line = 'Dressing ingredient, with medical tape.';
   if (s.kind === 'tape') line = 'Gauze + tape = a 20% dressing, once the nurse has taught it.';
   if (s.kind === 'leaf') line = 'The base of every kettle recipe.';
-  if (s.kind === 'ginger') line = 'Leaf + ginger = Kampo Potion (+35% HP).';
+  if (s.kind === 'ginger') line = 'Leaf + ginger = Kampo Potion (+25% HP, a Fine drink 35%).';
   SAVE.sc = SAVE.sc || {};
   if (SAVE.sc.pot === 'gather' && s.flag.indexOf('quest') >= 0) {
     if (s.kind === 'leaf') SAVE.sc.potLeaf = 1;
@@ -42051,7 +42042,7 @@ function g38gPick(o) { var r = W.ryo;
 
 /* ---- 4) herbalist: she gives the first mugwort leaf ---- */
 var G38G_GIFT_LINE = '<p class="dim">She presses a sprig of mugwort into Ryo\u2019s palm.</p>';
-var G38G_FETCH = 'Mugwort I keep out back. That one is yours. Ginger grows wild at the water\u2019s edge, along the canal boardwalk and the south quay. Pull one root and bring it here. It is not for sale.';
+var G38G_FETCH = 'Mugwort I keep out back. That one is yours. I will give you ginger too. Plant seeds in my pots for more.';
 function g38gGift() { SAVE.sc = SAVE.sc || {}; if (SAVE.sc.potGift) return false; SAVE.sc.potGift = 1; SAVE.sc.potLeaf = 1; herbAdd('leaf', 1); save(); ev('world:pot:gift:leaf'); return true; }
 function g38gTeach() { /* "Teach me" */
   var gave = g38gGift(), hasG = (typeof herbN === 'function' ? herbN('ginger') : 0) > 0;
@@ -42063,7 +42054,7 @@ v630PotGatherTalk = function () {
   var held = v630PotHeld();
   if (held.leaf && held.ginger) { SAVE.sc.pot = 'ready'; save(); return v630PotCine(); }
   if (!held.leaf && g38gGift()) { ev('world:pot:gather:gift'); scene(null, [['', G38G_GIFT_LINE], ['tsukikage', G38G_FETCH]]); return; } /* a save from before batch 3 that was already gathering */
-  dialog('<b>Dr. Tsukikage</b><p class="q">\u201cGinger. It grows wild at the water\u2019s edge. One root.\u201d</p>', [['I\u2019ll look', null]]);
+  dialog('<b>Dr. Tsukikage</b><p class="q">\u201cGinger. I will give you one root, and sell you the seed.\u201d</p>', [['I\u2019ll look', null]]);
   ev('world:pot:gather:remind');
 };
 
@@ -53066,7 +53057,7 @@ var GINKO = (function () {
   function potGiftLine(h) {
     return h && h.ginger
       ? 'The first mugwort is yours. After this, a yen a bundle from my shop. You already have ginger. Hand them over and we brew.'
-      : 'The first mugwort is yours. After this, a yen a bundle from my shop. Ginger still grows wild at the water\u2019s edge. It is not for sale. Bring ginger when you are ready.';
+      : 'The first mugwort is yours. After this, a yen a bundle from my shop. Ginger seed is on my shelf too. Plant it in the bottom rows.';
   }
 
   function potHandIn() {
@@ -53086,9 +53077,9 @@ var GINKO = (function () {
 
   function potAskLines(h) {
     if (h.leaf && h.ginger) return 'You have mugwort and ginger. Hand them over when you are ready.';
-    if (h.leaf) return 'You already have mugwort. I still need ginger. It grows wild at the water\u2019s edge. It is not for sale.';
+    if (h.leaf) return 'You already have mugwort. I still need ginger. Buy the seed from my shelf and plant it in the bottom rows.';
     if (h.ginger) return 'You already have ginger. I still need mugwort from the canal bank, or a leaf from my shop after we start \u2014 bring one of each.';
-    return 'Mugwort from the canal bank. Ginger at the water\u2019s edge, along the canal boardwalk and the south quay. Bring me one of each. Ginger is not for sale.';
+    return 'Mugwort and ginger both grow in my pots. Buy seed from my shelf, plant it, and bring me one of each.';
   }
 
   if (typeof v630PotOffer === 'function') {
@@ -53220,7 +53211,7 @@ var GINKO = (function () {
     W.dlg = false;
     ev('world:pot:brew:done');
     if (typeof v630Learned === 'function') v630Learned('potion');
-    else toast('Learned recipe: Kampo Potion (35%)');
+    else toast('Learned recipe: Kampo Potion (25%, Fine 35%)');
   }
 
   if (typeof v630PotCine === 'function' && !v630PotCine._v6554) {
@@ -66078,9 +66069,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     { id: 'onigiri', n: 'Onigiri', jp: '\u304a\u306b\u304e\u308a', icon: 'onigiri', hp: 10, base: 6, cost: 5, eat: 'onigiri', prov: 1,
       eff: '+10 HP  ·  eat now', flavor: 'From the break-room rice cooker. Still a little warm.' },
     { id: 'cancoffee', n: 'Canned coffee', jp: '\u7f36\u30b3\u30fc\u30d2\u30fc', icon: 'cancoffee', sp: 6, base: 4, cost: 3, drink: 1, prov: 1,
-      eff: '+6 SP  ·  drink now', flavor: 'Night-shift blend, stenciled can.' },
-    { id: 'yardmap', n: 'Yard map', jp: '\u5ead\u5730\u56f3', icon: 'map', base: 5, cost: 4, stock: 1,
-      eff: 'Marks live ginger this cycle', flavor: 'End\u014d\u2019s sketch of the waterfront beds. One sheet, this cycle only. No heal.' }
+      eff: '+6 SP  ·  drink now', flavor: 'Night-shift blend, stenciled can.' }
   ];
 
   var SHOPS_M = M.SHOPS = {
@@ -66549,7 +66538,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     GINGER_INTRO: [
       ['tsukikage', 'Top rows are mugwort. Bottom rows are ginger. Don\'t mix them.', { mood: 'neutral' }],
       ['tsukikage', 'Mugwort wants lean, dry soil and sun. Ginger wants rich, wet soil and shade. One watering can\'t serve both.', { mood: 'neutral' }],
-      ['tsukikage', 'So mugwort seed goes up top, ginger seed down here. I sell both seeds here. Ono carries ginger seed too. I keep these damp while you\'re out.', { mood: 'neutral' }]
+      ['tsukikage', 'So mugwort seed goes up top, ginger seed down here. I sell both seeds here. I keep these damp while you\'re out.', { mood: 'neutral' }]
     ],
     /* aisle stand: east of the pot, feet on the boards */
     stand: function (p) { return [p.at[0] + 24, p.at[1] + 1]; },
@@ -66560,7 +66549,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     ],
     BUY_LINE: 'Mugwort seed ¥1 a packet, ginger seed ¥2',
     GS_COST: 2,
-    GINGER_TIP: 'Ginger grows at the water\'s edge \u2014 the canal beds, the flower boat, and the pier.',
+    GINGER_TIP: 'Ginger seed goes in the bottom rows. It takes a quest or two to come up.',
     MULT_P2: 0.06,
     MULT_P3: 0.01,
     RARE_P: 0.005
@@ -66854,7 +66843,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     var pk = o.p.kind === 'ginger' ? 'gseed' : 'seed', other = pk === 'seed' ? 'gseed' : 'seed';
     if (kind === 'plant' && (typeof herbN === 'function' ? herbN(pk) : herbSeed()[pk] | 0) <= 0) {
       var hasOther = (typeof herbN === 'function' ? herbN(other) : herbSeed()[other] | 0) > 0;
-      try { if (typeof toast === 'function') toast(hasOther ? (pk === 'gseed' ? 'Ginger pots. Mugwort seed goes in the top rows.' : 'Mugwort pots. Ginger seed goes in the bottom rows.') : (pk === 'gseed' ? 'Need ginger seeds. Dr. Tsukikage and Ono Drugstore sell them.' : 'Need mugwort seeds.')); } catch (e) {}
+      try { if (typeof toast === 'function') toast(hasOther ? (pk === 'gseed' ? 'Ginger pots. Mugwort seed goes in the top rows.' : 'Mugwort pots. Ginger seed goes in the bottom rows.') : (pk === 'gseed' ? 'Need ginger seeds. Dr. Tsukikage sells them.' : 'Need mugwort seeds.')); } catch (e) {}
       ev('world:garden:wrongseed:' + o.p.id + ':' + (hasOther ? 1 : 0));
       return false;
     }
@@ -67202,20 +67191,20 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   function patchCopy() {
     try {
       if (typeof HERB !== 'undefined') {
-        HERB.gseed = HERB.gseed || { n: 'Ginger Seeds', d: 'Plant one per ginger pot (bottom rows) at the clinic. They sprout after the next quest.', w: 'Dr. Tsukikage sells them at the clinic, and Ono Drugstore after she teaches Kampo.' }; /* v6564-healstyle */
+        HERB.gseed = HERB.gseed || { n: 'Ginger Seeds', d: 'Plant one per ginger pot (bottom rows) at the clinic. They sprout after the next quest.', w: 'Dr. Tsukikage sells packets of 3 for ¥2, up to 3 packets per quest cycle.' }; /* v6564-healstyle */
         HERB.seed = HERB.seed || { n: 'Mugwort Seeds', d: 'Plant one seed per pot at the clinic. The doctor waters them. They bloom after the next quest.', w: 'Dr. Tsukikage sells packets of 3 for ¥1, up to 3 packets per quest cycle.' };
         if (HERB.leaf) {
-          HERB.leaf.d = 'Leaf + Ginger = Kampo Potion (+35% HP). Grown in the clinic garden, or found as a first gift.';
+          HERB.leaf.d = 'Leaf + Ginger = Kampo Potion (+25% HP, a Fine drink 35%). Grown in the clinic garden, or found as a first gift.';
           HERB.leaf.w = 'Buy seeds from Dr. Tsukikage, plant them in her pots, and pick a leaf after the next main or side quest.';
         }
         if (HERB.ginger) {
-          HERB.ginger.w = 'Ginger grows wild at the water\'s edge: canal flower beds, the flower boat at the east pier, and other waterfront sprigs. Some ginger comes back every two streets you take. End\u014d\'s Yard map marks the live spots.';
+          HERB.ginger.w = 'Grown in the clinic\u2019s bottom-row pots from ginger seed (Dr. Tsukikage sells it). Street drops pay some too.';
         }
       }
       if (typeof C2_HERB_NOTE !== 'undefined') {
         /* assigned as a var; reassign on the root if needed */
       }
-      try { C2_HERB_NOTE = 'Buy mugwort seeds at the clinic (¥1 a packet of 3), plant them, and pick leaves after the next quest. Ginger grows at the waterfront, and from Ono Drugstore\u2019s seeds in the bottom rows. Brew Kampo at the big bowl: 1 Mugwort + 1 Ginger.'; } catch (eN) {}
+      try { C2_HERB_NOTE = 'Buy mugwort seeds at the clinic (¥1 a packet of 3), plant them, and pick leaves after the next quest. Buy ginger seeds there too (¥2 a packet of 3) for the bottom rows. Brew Kampo at the big bowl: 1 Mugwort + 1 Ginger.'; } catch (eN) {}
       if (typeof herbSvg === 'function' && !G.svg) {
         G.svg = 1;
         var svg0 = herbSvg;
@@ -82791,11 +82780,11 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     ['tsukikage', 'You hit a wall.'], ['ryo', '\u2026It was in the way.'], ['tsukikage', 'Walls win. Every time.'], D('She cleans the knuckles, rewraps them tight and neat, and ties it off with one hard tug. Ryo winces.'),
     ['aoi', 'He hasn\u2019t slept since the chase. He hasn\u2019t eaten either.'], ['tsukikage', 'Then that\u2019s your shaking. No sleep, no food, and a fist into brick.'],
     D('She pours a cup. Ryo drinks. His face goes flat.'), ['ryo', '\u2026It tastes like a swamp boiled a boot.'], ['tsukikage', 'Bitter means it\u2019s working.'], D('Aoi holds back a smile. Ryo doesn\u2019t.'),
-    ['tsukikage', 'You\u2019ll get hurt again. So I\u2019ll teach you the bitter one now, while you\u2019re sitting still. Kampo.'], ['tsukikage', 'Mugwort leaf and ginger root. One of each, in the big bowl.'], ['tsukikage', 'Thirty-five percent of your strength back in one bottle.'],
+    ['tsukikage', 'You\u2019ll get hurt again. So I\u2019ll teach you the bitter one now, while you\u2019re sitting still. Kampo.'], ['tsukikage', 'Mugwort leaf and ginger root. One of each, in the big bowl.'], ['tsukikage', 'A quarter of your strength back in one bottle. A third and a bit, if you drink it right on the beat.'],
     D('She takes a sprig of mugwort and a ginger root from her own shelf.')]; }
   function clinicAfter() { return [D('She presses a sprig of mugwort and a ginger root into Ryo\u2019s good hand.'), ['tsukikage', 'One mugwort, one ginger. The next one, you brew yourself at that bowl.'],
     ['tsukikage', 'See the pots in the corner? Top rows are mugwort. Bottom rows are ginger. Don\u2019t mix them.'], ['tsukikage', 'I sell both seeds right here. Plant them, and I\u2019ll water them while you\u2019re out on jobs. Come back and pick.'],
-    ['tsukikage', 'Ginger still grows wild down at the waterfront, if you\u2019re passing. Free for the picking.'], ['aoi', 'We\u2019ll keep the pots full.'],
+    ['tsukikage', 'Ginger takes a while to come up, so plant it early. Street drops will pay some, too.'], ['aoi', 'We\u2019ll keep the pots full.'],
     ['tsukikage', 'You\u2019re going after someone. I can see it on you.'], ['ryo', 'Yes.'], ['tsukikage', 'Come back to me in one piece or don\u2019t come back.'], ['ryo', 'I\u2019ll be back.']]; }
   R.clinicAfter = clinicAfter;
   /* the immediate lesson: the existing Kampo grant (hsLesson: recipe flag, first potion, vendors, remedy swap); fallback = v630PotCine */
@@ -84042,7 +84031,7 @@ root.WORLD_API.reloadEnter = function () { if (typeof wvZoomClear === 'function'
       var craft = (typeof SAVE !== 'undefined' && SAVE.craft) || {};
       var recs = [
         { id: 'dress', n: '20% Healing Dressing', pct: 20, need: [['gauze', 1], ['tape', 1]], out: 'dress', ok: !!craft.dress, note: 'Nurse Shiraishi taught this. 1 Clean Gauze + 1 Medical Tape.' },
-        { id: 'potion', n: '35% Kampo Potion', pct: 35, need: [['leaf', 1], ['ginger', 1]], out: 'potion', ok: !!craft.potion, note: 'Dr. Tsukikage taught this. 1 Mugwort Leaf + 1 Ginger Root. Ginger is foraged.' }
+        { id: 'potion', n: 'Kampo Potion', pct: 25, need: [['leaf', 1], ['ginger', 1]], out: 'potion', ok: !!craft.potion, note: 'Dr. Tsukikage taught this. 1 Mugwort Leaf + 1 Ginger Root. A Fine drink heals 35%.' }
       ];
       var h = '<div class="ph-sheet">';
       recs.forEach(function (R) {
@@ -87755,6 +87744,7 @@ function hsSwapCard(o, then) {
   var rows = '';
   rows += '<div><span>' + o.dress + ' Healing Dressing' + (o.dress === 1 ? '' : 's') + '</span><span><i>\u2192</i> ' + o.kampo + ' Kampo Potion' + (o.kampo === 1 ? '' : 's') + '</span></div>';
   rows += '<div><span>' + o.pairs + ' Gauze + Tape set' + (o.pairs === 1 ? '' : 's') + '</span><span><i>\u2192</i> ' + o.pairs + ' Mugwort + ' + o.pairs + ' Ginger</span></div>';
+  if (o.free) rows += '<div><span>First bottle</span><span><i>\u2192</i> 1 Kampo Potion, free</span></div>';
   if (o.yen) rows += '<div><span>' + o.yen + ' loose roll' + (o.yen === 1 ? '' : 's') + '</span><span><i>\u2192</i> \u00a5' + o.yen + '</span></div>';
   dialog('<div class="hscard"><h4>Old supplies traded in</h4><p>Dr. Tsukikage takes your dressings and gauze for the clinic.</p><div class="hsl">' + rows + '</div><p style="font-size:12px;color:#b9c8d6">Nothing was lost. Your remedy slot now holds Kampo.</p></div>', [['OK', then, 'hot']]);
 }
@@ -87764,7 +87754,7 @@ function hsLesson(done) {
     hsCmpCard('off'); hsCineEnd();
     SAVE.craft = SAVE.craft || {}; SAVE.craft.potion = 1; SAVE.sc = SAVE.sc || {};
     var o = hsConvert();
-    if (!SAVE.sc.potGranted) { if (phCount('potion') < HS_CAP) SAVE.heal.push('potion'); SAVE.sc.potGranted = 1; }
+    if (!SAVE.sc.potGranted) { if (phCount('potion') < HS_CAP) { SAVE.heal.push('potion'); o.free = 1; } SAVE.sc.potGranted = 1; }
     SAVE.sc.pot = 'learned'; W.v630Lesson = ''; save(); hud(); try { hsVendors(); } catch (eV) {}
     hsLearnedCard(function () { hsSwapCard(o, function () { W.dlg = false; ev('world:hs:lesson:done'); if (done) done(); }); });
   });
@@ -87779,14 +87769,14 @@ function hsLearned() { return (SAVE.chapter | 0) === 2 && !!(SAVE.craft && SAVE.
 /* c2gauze (Ernest t4231u/t4235u): Chapter 2 has no gauze or tape at all, before or after the Kampo lesson. Its healing materials come from the plants. */
 function c2NoMed() { return typeof SAVE !== 'undefined' && !!SAVE && (SAVE.chapter | 0) === 2; }
 var HS_ONO_PRE = 'Nothing on the shelves today. Try me later.';
-var HS_ONO = [{ id: 'gseed', k: 'herb', hb: 'gseed', n: 'Ginger Seeds', base: 3, cost: 2, stock: 6, d: 'One per ginger pot, bottom rows at the clinic. Grows by the next quest.' }];
+var HS_ONO = []; /* Erik t1864u: Ono sells no seeds; Dr. Tsukikage's clinic is the one home for mugwort + ginger seed and pots */
 var HS_V0 = null;
 function hsVendors() {
   var ono = SHOPS.nq_gk2, mot = SHOPS.nq_motors, hase = SHOPS.s2_hase, P2M = (root.FFF_S2P2 && FFF_S2P2.MENU) || (hase && hase.items);
   if (!HS_V0) HS_V0 = { ono: ono ? ono.items.slice() : null, onoHi: ono && ono.hi, mot: mot ? mot.items.slice() : null, motHi: mot && mot.hi, hase: P2M ? P2M.slice() : null, haseHi: hase && hase.hi };
   var on = hsLearned(), nm = c2NoMed(), med = function (it) { return !(it.k === 'herb' && (it.hb === 'gauze' || it.hb === 'tape')); };
   function put(arr, list) { if (!arr || !list) return; arr.length = 0; list.forEach(function (x) { arr.push(x); }); }
-  if (ono && HS_V0.ono) { put(ono.items, on ? HS_ONO : nm ? HS_V0.ono.filter(med) : HS_V0.ono); ono.hi = on ? 'Ginger seed came in. The doctor said you\u2019d come.' : nm ? HS_ONO_PRE : HS_V0.onoHi; }
+  if (ono && HS_V0.ono) { put(ono.items, on ? HS_ONO : nm ? HS_V0.ono.filter(med) : HS_V0.ono); ono.hi = on ? 'Nothing here for you now. The doctor at the clinic has your herbs.' : nm ? HS_ONO_PRE : HS_V0.onoHi; }
   if (mot && HS_V0.mot) { put(mot.items, on || nm ? HS_V0.mot.filter(med) : HS_V0.mot); mot.hi = on || nm ? 'Cold cans. The bike stuff\u2019s not for kids.' : HS_V0.motHi; }
   if (P2M && HS_V0.hase) { put(P2M, on || nm ? HS_V0.hase.filter(med) : HS_V0.hase); if (hase) hase.hi = on || nm ? 'I fix bikes. Nothing on the shelf for you.' : HS_V0.haseHi; }
   try { if (root.FFF_S2MENUS && FFF_S2MENUS.syncShops) FFF_S2MENUS.syncShops(); } catch (eS) {}
@@ -87833,7 +87823,7 @@ function hsCxArt(k) {
   var ring = pot ? 'bottle' : 'wrap', verb = S.verb, sta = pot ? 'the big bowl in Dr. Tsukikage\u2019s clinic' : 'the cart in the nurse\u2019s office';
   var recipe = pot ? '1 Mugwort Leaf + 1 Ginger Root' : '1 Clean Gauze + 1 Medical Tape';
   var ing = pot
-    ? '<p><b>Mugwort.</b> The clinic\u2019s top-row pots. Dr. Tsukikage sells the seed after the lesson.</p><p><b>Ginger.</b> The clinic\u2019s bottom-row pots, grown from ginger seed (Dr. Tsukikage\u2019s shop or Ono Drugstore). It also grows wild at the docks, and after the lesson it comes back when you take a turf. Street drops and quests pay herbs after the lesson.</p>'
+    ? '<p><b>Mugwort.</b> The clinic\u2019s top-row pots. Dr. Tsukikage sells the seed after the lesson.</p><p><b>Ginger.</b> The clinic\u2019s bottom-row pots, grown from ginger seed (Dr. Tsukikage\u2019s shop, \u00a52 a packet). Street drops and quests pay herbs after the lesson.</p>'
     : '<p><b>Gauze and tape.</b> Chapter One only: street drops, kits around the school, and the nurse\u2019s first lesson. Chapter Two has none.</p>';
   return '<div class="cxart hscx">' + hsSvg(k, 'hsbig') + '<b class="nm">' + R.n + '</b><p class="lead dim">' + R.who + ' taught this.</p>'
     + '<h4>HEALS</h4><div class="cxbox"><p>A regular one restores <b>' + n + '% max HP</b> (+' + nh + '). A Fine one restores <b>' + f + '%</b> (+' + fh + ').</p></div>'
