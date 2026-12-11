@@ -3,3 +3,4 @@ Step1 done: scene = sabuScene() in 13u block (~line 50855); Nails art = mb2_arca
 Step2 done: before capture probe OK (scratch/probe), Nails art compared (RA rig draws NAILS ~identical except shoes). Step3: writing tools/nailsdemo/nails_td.js + patch.py (rig + play cine + scene). Plan: Nails rear choke on Sabu (c2_punk SPV), Nails line to cart, Ryo reply, Ryo Alley Cat on Sabu's lookout (new beat), dialogue per Ernest t-steer.
 4) Dec 11: tune 2/3 verified (scale match at handoff, face reads, visible slow-mo lay-down, flat KO w/ shadow).
 5) Full clip -> review/nails_demo.mp4 (1797f, 59.9s, 390x844 h264 yuv420p, no audio); contact sheet; before_scene.mp4 + before_contact.png; closeup sheets. DONE (preview only, not pushed).
+6) v2 restage: secret Nails takedown (mirrored, lookout call), Nails/lookout talk, Aoi+Ryo whispers, Ryo AC2 on lookout w/ Aoi visible, GLOW restored. Final capture d6 -> review/nails_demo_v2.mp4

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/nailsdemo/patch.py [index.html] : the reworked Ch2 Alley Cat lesson (Nails's rear-choke takedown on Sabu, then Ryo's new Alley Cat on Sabu's
+"""tools/nailsdemo/patch.py [index.html] : the reworked Ch2 Alley Cat lesson v2 (Nails secretly rear-chokes Sabu while Ryo and Aoi hide; then Ryo runs the new Alley Cat on the lookout, Aoi watching; Ernest Dec 11 2026) -- was: (Nails rear-choke takedown on Sabu, then Ryo new Alley Cat on Sabu
 lookout; Ernest Dec 11 2026). Exact-anchor patch, idempotent guard (@@NAILSDEMO). Inserts tools/nailsdemo/nails_td.js into the takedown rig
 (FFF_TD3 pair2 scope) and replaces sabuScene() with tools/nailsdemo/scene.js; small FFF_TD3.play() hooks for 'nails' + cine (scene) takedowns."""
 import sys, os
