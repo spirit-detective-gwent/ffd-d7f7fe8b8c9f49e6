@@ -50808,9 +50808,11 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
       W.c2busy = 0; W.n13closing = 0;
       try { ['_sabuLie', '_lookLie'].forEach(function (k) { if (AR[k]) { AR[k].remove(); AR[k] = null; } }); ['sabu', 'look'].forEach(function (k) { if (AR[k]) kill(AR[k]); }); } catch (eL) {} /* @@NAILSDEMO: the two men out cold are gone once the tin is in */
       dim(0); qClose(QT); qOpen(QL); go('exch'); lockIn(0); W.cut = false; W.n13exch = 0; W.n13saw = 1; ev('world:13u:sabu:out');
-      lookSkip(); setTimeout(function () { try { if (root.FFF_TKQ && FFF_TKQ.briefNow && FFF_TKQ.briefNow(FLIPTIP)) return; } catch (eB) {} }, 350); /* ch2-unblock: straight into Nails' first briefing, Flip walks in */
+      lookSkip();
       try { qBanner('QUEST COMPLETE', QN[QT], ''); } catch (eB) {}
-      c2Out('arcade');
+      /* ch2-unblock: straight into Nails' first briefing in his arcade, Flip walks in. The old walk-out (c2Out) used to run first and took Ryo to the street, so the briefing never opened; only leave when no briefing is due. */
+      setTimeout(function () { var ok = false; try { ok = !!(root.FFF_TKQ && FFF_TKQ.briefNow && FFF_TKQ.briefNow(FLIPTIP)); } catch (eB) { ev('world:13u:brief:err:' + (eB && eB.message)); }
+        ev('world:13u:brief:' + (ok ? 'now' : 'out')); if (!ok) c2Out('arcade'); }, 350);
     });
   }
   if (typeof c2LmBoss === 'function' && !c2LmBoss._v6553turn) {
