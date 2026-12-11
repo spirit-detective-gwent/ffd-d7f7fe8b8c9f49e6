@@ -8,7 +8,11 @@ CH = [('c2_bosoK1', 'Masa Rider (c2_boso, look K1)', 'c2x_act_bosoK1', 'c2_bosoK
       ('mb2_sentoY', 'Goda (mb2_sento)', None, 'mb2_sentoY', 'mb2_sentoY'), ('n13sbK', 'Sabu (n13sb)', None, 'n13sbK', None)]
 CH2 = [('c2_doormanY', 'Kaneda (c2_doorman)', None, 'c2_doormanY', 'c2_doormanY'), ('ck_cashierK', 'Cage Cashier (ck_cashier)', None, 'ck_cashierK', None),
        ('c2_boss', 'Kagero (c2_boss; hurt/down = bf_c2_boss)', None, 'c2_boss', 'c2_boss'), ('c2_gray', 'Gray coat (c2_gray)', None, 'c2_gray', None)]
+CH3 = [(p, n, None, p, None) for p, n in [('gs_hirata', 'Hirata (bath-house regular)'), ('gs_naka', 'Naka (bath-house regular)'), ('gs_saito', 'Saito (bath-house regular)'), ('gs_ueda', 'Ueda (bath-house regular)'),
+       ('nq_udonY', 'Oda (udon)'), ('nq_bandaiY', 'Kanda (bath-house bandai)'), ('nq_tomeY', 'Tome-baa'), ('nq_dagashiY', 'Fumi (dagashi)'), ('nq_gachaY', 'Gacha Kid'), ('nq_booksY', 'Hon (books)'),
+       ('nq_clerkY', 'Clerk'), ('nq_drugY', 'Ono (pharmacy)'), ('npc_fence', 'Fence Hachi'), ('npc_fence2', 'Fence Moku'), ('npc_fence3', 'Fence Sora'), ('npc_stall', 'Rei (stall)')]]
 if BATCH == '2': CH = CH2
+if BATCH == '3': CH = CH3
 CW, CHH = 208, 272
 def fit(im, w=CW, h=CHH, s=0.95):
     if im is None: return Image.new('RGBA', (w, h))
@@ -23,9 +27,11 @@ def cells(D, p, act, fig, zhi):
     w = ld(p + '_walk')
     for r, nm in enumerate(['walk F', 'walk L', 'walk R', 'walk B']):
         for c in (0, 3): L.append((nm + str(c), w.crop((c * CW, r * CHH, c * CW + CW, r * CHH + CHH))))
-    for sh, nm in [('idle', 'idle'), ('run', 'run L'), ('hurt', 'hurt'), ('kn', 'kneel')]:
-        im = ld(p + '_' + sh); r = 1 if sh == 'run' else 0; c = 2 if sh == 'run' else 1; L.append((nm, crop(im, (c * CW, r * CHH, c * CW + CW, r * CHH + CHH))))
-    L.append(('map', fit(ld(p + '_map')))); L.append(('lie', fit(crop(ld(p + '_lie'), (0, 0, 336, 128)), s=0.98)))
+    SH = [('idle', 'idle'), ('run', 'run L'), ('hurt', 'hurt'), ('kn', 'kneel')] if BATCH != '3' else [('idle', 'idle')] + ([('sit', 'sit F'), ('sit3', 'sit B')] if ld(p + '_sit') is not None else [])
+    for sh, nm in SH:
+        im = ld(p + '_' + sh.rstrip('3')); r = 3 if sh == 'sit3' else 1 if sh == 'run' else 0; c = 2 if sh == 'run' else 1; L.append((nm, crop(im, (c * CW, r * CHH, c * CW + CW, r * CHH + CHH))))
+    L.append(('map', fit(ld(p + '_map'))))
+    if ld(p + '_lie') is not None: L.append(('lie', fit(crop(ld(p + '_lie'), (0, 0, 336, 128)), s=0.98)))
     for sh in ['fig', 'fig_hurt', 'fig_down']:
         im = ld(fig + '_' + sh)
         if im is not None: L.append(('battle ' + (sh[4:] or 'stand'), fit(im)))
@@ -43,8 +49,9 @@ for p, title, act, fig, zhi in CH:
         d.line((x, y + 14 + CHH, x + CW, y + 14 + CHH), fill=(140, 140, 160))
     img.convert('RGB').save(f'{OUT}/before_after_{p}.png'); print('wrote', f'{OUT}/before_after_{p}.png')
 # lineup: front walk frame + battle figure of all six, old row / new row
-img = Image.new('RGBA', (2 * len(CH) * CW, 2 * CHH + 40), (92, 92, 112, 255)); d = ImageDraw.Draw(img); d.text((10, 8), 'Batch ' + BATCH + ' lineup: OLD (top) / NEW (bottom), overworld front + battle figure', fill=(255, 255, 210))
+img = Image.new('RGBA', (2 * min(len(CH), 8) * CW, ((len(CH) + 7) // 8) * (2 * CHH + 20) + 30), (92, 92, 112, 255)); d = ImageDraw.Draw(img); d.text((10, 8), 'Batch ' + BATCH + ' lineup: OLD (top) / NEW (bottom), overworld front + battle figure', fill=(255, 255, 210))
 for i, (p, title, act, fig, zhi) in enumerate(CH):
     for j, D in enumerate((O, N)):
-        img.alpha_composite(Image.open(f'{D}/{p}_walk.webp').convert('RGBA').crop((0, 0, CW, CHH)), (i * 2 * CW, 30 + j * CHH)); img.alpha_composite(fit(Image.open(f'{D}/{fig}_fig.webp').convert('RGBA')), (i * 2 * CW + CW, 30 + j * CHH))
+        X = (i % 8) * 2 * CW; Y = 30 + (i // 8) * (2 * CHH + 20) + j * CHH
+        img.alpha_composite(Image.open(f'{D}/{p}_walk.webp').convert('RGBA').crop((0, 0, CW, CHH)), (X, Y)); img.alpha_composite(fit(Image.open(f'{D}/{fig}_fig.webp').convert('RGBA')), (X + CW, Y))
 img.convert('RGB').save(f'{OUT}/lineup_batch{BATCH}.png'); print('wrote lineup')

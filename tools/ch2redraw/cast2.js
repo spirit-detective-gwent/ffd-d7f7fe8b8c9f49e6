@@ -70,6 +70,55 @@
       COL: { coat: '#1c1a22', coatIn: '#2a2830', trim: '#e2b53e', shirt: '#f1eee6', spot: '#4a2a12', pants: '#1c1b24', shoe: '#121116', sole: '#3a3840',
         skin: '#eebd9a', hair: '#141218', hairD: '#3a3644', cuff: '#f1eee6', belt: '#141218', mouth: '#a04a4a', brow: '#141218' },
       coat: { len: 2, rT: 19, rM: 17.5, rB: 18.5, fl: 0, zT: 10.5, zM: 10.5, zB: 11, lining: 0, kanji: 0, vest: 1 }, chest: 'tie', hair: 'bob', pk: 0.3, lash: 1, sleeve: '#f1eee6', legR: [8.6, 7.8, 6.4], armR: [6, 5.4] },
+    /* ---- batch 3: Goda's bath-house regulars (gs_*), the sukajan shopkeepers (nq_*Y), the fences and Rei's stall (npc_*) ---- */
+    HI: { S: { hipY: 74, hipX: 9, thigh: 38, shin: 36, foot: 16, torso: 52, shX: 20, uarm: 23, farm: 22, neck: 3.5, headR: 20 },
+      COL: { coat: '#5a6a3a', coatIn: '#3a4626', trim: '#3a4626', shirt: '#e8e0cc', spot: '#4a2a12', pants: '#3a3632', shoe: '#2a2420', sole: '#5a5246', skin: '#dca07a', hair: '#e8e4da', hairD: '#6a6470', cuff: '#3a4626', belt: '#2a2420', mouth: '#7a3a34', brow: '#e8e4da', hat: '#ecebe4', apronC: '#7a4a26' },
+      coat: { len: 4, rT: 21, rM: 20.5, rB: 21, fl: 0, zT: 11.1, zM: 11.8, zB: 12.2, lining: 0, kanji: 0 }, chest: 'tee', hair: 'pomp', pk: 0.2, hat: 'beanie', apron: 1, stubble: 1, legR: [8.6, 7.8, 6.6], armR: [6.6, 6] },
+    NA: { S: { hipY: 74, hipX: 9, thigh: 38, shin: 36, foot: 16, torso: 52, shX: 20, uarm: 23, farm: 22, neck: 3.5, headR: 20 },
+      COL: { coat: '#7a5232', coatIn: '#4e3420', trim: '#4e3420', shirt: '#e8e0cc', spot: '#4a2a12', pants: '#7a7a80', shoe: '#4a3424', sole: '#5a5246', skin: '#dca07a', hair: '#d8d4cc', hairD: '#6a6470', cuff: '#4e3420', belt: '#2a2420', mouth: '#7a3a34', brow: '#d8d4cc' },
+      coat: { len: 4, rT: 21, rM: 20.5, rB: 21, fl: 0, zT: 11.1, zM: 11.8, zB: 12.2, lining: 0, kanji: 0 }, chest: 'tee', hair: 'bald', glasses: 1, legR: [8.6, 7.8, 6.6], armR: [6.6, 6] },
+    SA: { S: { hipY: 74, hipX: 9, thigh: 38, shin: 36, foot: 16, torso: 52, shX: 20, uarm: 23, farm: 22, neck: 3.5, headR: 20 },
+      COL: { coat: '#2c3a62', coatIn: '#1c2644', trim: '#1c2644', shirt: '#e8e0cc', spot: '#4a2a12', pants: '#2a2830', shoe: '#ecebe4', sole: '#5a5246', skin: '#dca07a', hair: '#3a3438', hairD: '#6a6470', cuff: '#1c2644', belt: '#2a2420', mouth: '#7a3a34', brow: '#3a3438', apronC: '#d8ccaa' },
+      coat: { len: 4, rT: 21, rM: 20.5, rB: 21, fl: 0, zT: 11.1, zM: 11.8, zB: 12.2, lining: 0, kanji: 0 }, chest: 'tee', hair: 'pomp', pk: 0.3, band: 1, bandPlain: 1, apron: 1, legR: [8.6, 7.8, 6.6], armR: [6.6, 6] },
+    UE: { S: { hipY: 74, hipX: 9, thigh: 38, shin: 36, foot: 16, torso: 52, shX: 20, uarm: 23, farm: 22, neck: 3.5, headR: 20 },
+      COL: { coat: '#ece4cc', coatIn: '#c8bea2', trim: '#c8bea2', shirt: '#ece4cc', spot: '#4a2a12', pants: '#5a4a3a', shoe: '#6a4a2a', sole: '#5a5246', skin: '#dca07a', hair: '#a8a49c', hairD: '#6a6470', cuff: '#c8bea2', belt: '#2a2420', mouth: '#7a3a34', brow: '#a8a49c', apronC: '#3a7a4a' },
+      coat: { len: 4, rT: 20, rM: 19.5, rB: 20, fl: 0, zT: 10.6, zM: 11.2, zB: 11.6, lining: 0, kanji: 0 }, chest: 'tee', hair: 'perm', apron: 1, legR: [8.6, 7.8, 6.6], armR: [6.4, 5.8] },
+    OD: { S: { hipY: 88, hipX: 12, thigh: 45, shin: 43, foot: 18, torso: 60, shX: 30, uarm: 27, farm: 26, neck: 4, headR: 21 },
+      COL: { coat: '#f1eee6', coatIn: '#c8c4b8', trim: '#c8c4b8', shirt: '#f1eee6', spot: '#4a2a12', pants: '#3a3a40', shoe: '#2a2420', sole: '#5a5246', skin: '#e0a882', hair: '#1e1c22', hairD: '#6a6470', cuff: '#c8c4b8', belt: '#2a2420', mouth: '#7a3a34', brow: '#1e1c22', apronC: '#2a3c78' },
+      coat: { len: 4, rT: 28, rM: 27.5, rB: 28, fl: 0, zT: 14.8, zM: 15.7, zB: 16.2, lining: 0, kanji: 0 }, chest: 'tee', hair: 'pomp', pk: 0.3, band: 1, bandPlain: 1, apron: 1, apronLong: 1, legR: [11.5, 10.5, 8.2], armR: [9, 8] },
+    KN: { S: { hipY: 88, hipX: 12, thigh: 45, shin: 43, foot: 18, torso: 60, shX: 30, uarm: 27, farm: 26, neck: 4, headR: 21 },
+      COL: { coat: '#2a3c78', coatIn: '#1c2850', trim: '#1c2850', shirt: '#f1eee6', spot: '#4a2a12', pants: '#3a3a40', shoe: '#2a2420', sole: '#5a5246', skin: '#dca07a', hair: '#c8c8cc', hairD: '#6a6470', cuff: '#1c2850', belt: '#2a2420', mouth: '#7a3a34', brow: '#c8c8cc', apronC: '#2a3c78' },
+      coat: { len: 4, rT: 28, rM: 27.5, rB: 28, fl: 0, zT: 14.8, zM: 15.7, zB: 16.2, lining: 0, kanji: 0 }, chest: 'tee', hair: 'pomp', pk: 0.3, band: 1, bandPlain: 1, apron: 1, apronLong: 1, glasses: 1, legR: [11.5, 10.5, 8.2], armR: [9, 8] },
+    TO: { S: { hipY: 72, hipX: 8.5, thigh: 37, shin: 35, foot: 15, torso: 50, shX: 18, uarm: 22, farm: 21, neck: 3.5, headR: 19.5 },
+      COL: { coat: '#a890c8', coatIn: '#7a6498', trim: '#7a6498', shirt: '#ece4f0', spot: '#4a2a12', pants: '#6a4a86', shoe: '#e8dcc0', sole: '#5a5246', skin: '#eec4a6', hair: '#f2f0ec', hairD: '#6a6470', cuff: '#7a6498', belt: '#2a2420', mouth: '#7a3a34', brow: '#f2f0ec' },
+      coat: { len: 4, rT: 19, rM: 18.5, rB: 19, fl: 0, zT: 10.1, zM: 10.6, zB: 11.0, lining: 0, kanji: 0 }, chest: 'tee', hair: 'perm', skirt: 1, skirtC: '#6a4a86', skirtLen: 58, legR: [6.6, 6, 5.4], armR: [6, 5.4] },
+    DG: { S: { hipY: 86, hipX: 8.5, thigh: 44, shin: 42, foot: 15, torso: 54, shX: 18.5, uarm: 25, farm: 24, neck: 5, headR: 19.5 },
+      COL: { coat: '#f2e8c8', coatIn: '#cabe9a', trim: '#cabe9a', shirt: '#f2e8c8', spot: '#4a2a12', pants: '#4a5a2a', shoe: '#ecebe4', sole: '#5a5246', skin: '#eec4a6', hair: '#3a7a3a', hairD: '#6a6470', cuff: '#cabe9a', belt: '#2a2420', mouth: '#7a3a34', brow: '#3a7a3a', apronC: '#3a8a46' },
+      coat: { len: 4, rT: 19.5, rM: 19.0, rB: 19.5, fl: 0, zT: 10.3, zM: 10.9, zB: 11.3, lining: 0, kanji: 0 }, chest: 'tee', hair: 'pomp', pk: 0.4, topknot: 1, knotCord: '#3a7a3a', apron: 1, skirt: 1, skirtC: '#5a6a30', skirtLen: 70, legR: [6.8, 6.2, 5.4], armR: [6, 5.4] },
+    GK: { S: { hipY: 74, hipX: 8.5, thigh: 38, shin: 36, foot: 15, torso: 48, shX: 18, uarm: 22, farm: 21, neck: 4, headR: 21 },
+      COL: { coat: '#f08a24', coatIn: '#c26814', trim: '#c26814', shirt: '#f08a24', spot: '#4a2a12', pants: '#2c4a86', shoe: '#ecebe4', sole: '#5a5246', skin: '#e6b08a', hair: '#16141a', hairD: '#6a6470', cuff: '#c26814', belt: '#2a2420', mouth: '#7a3a34', brow: '#16141a' },
+      coat: { len: 4, rT: 19, rM: 18.5, rB: 19, fl: 0, zT: 10.1, zM: 10.6, zB: 11.0, lining: 0, kanji: 0 }, chest: 'tee', hair: 'perm', legR: [8, 7.2, 6.2], armR: [6, 5.4] },
+    BK: { S: { hipY: 88, hipX: 10, thigh: 45, shin: 43, foot: 17, torso: 58, shX: 23, uarm: 27, farm: 26, neck: 4.5, headR: 20.5 },
+      COL: { coat: '#6e4a2c', coatIn: '#4a301c', trim: '#4a301c', shirt: '#e8e0cc', spot: '#4a2a12', pants: '#2e2a26', shoe: '#2a2420', sole: '#5a5246', skin: '#dca07a', hair: '#b8b8bc', hairD: '#6a6470', cuff: '#4a301c', belt: '#2a2420', mouth: '#7a3a34', brow: '#b8b8bc' },
+      coat: { len: 8, rT: 23, rM: 22.5, rB: 23, fl: 0, zT: 12.2, zM: 12.9, zB: 13.3, lining: 0, kanji: 0 }, chest: 'tee', hair: 'pomp', pk: 0.35, glasses: 1, legR: [9.6, 8.8, 7.2], armR: [7.4, 6.6] },
+    CL: { S: { hipY: 86, hipX: 8.5, thigh: 44, shin: 42, foot: 15, torso: 54, shX: 18.5, uarm: 25, farm: 24, neck: 5, headR: 19.5 },
+      COL: { coat: '#2e7a62', coatIn: '#1e5444', trim: '#1e5444', shirt: '#f1eee6', spot: '#4a2a12', pants: '#2e7a62', shoe: '#2a2420', sole: '#5a5246', skin: '#eebd9a', hair: '#141218', hairD: '#6a6470', cuff: '#1e5444', belt: '#2a2420', mouth: '#7a3a34', brow: '#141218' },
+      coat: { len: 4, rT: 18.5, rM: 18.0, rB: 18.5, fl: 0, zT: 9.8, zM: 10.4, zB: 10.7, lining: 0, kanji: 0 }, chest: 'tee', hair: 'bob', lash: 1, skirt: 1, skirtC: '#2e7a62', skirtLen: 66, legR: [6.6, 6, 5.2], armR: [5.8, 5.2] },
+    DR: { S: { hipY: 88, hipX: 10, thigh: 45, shin: 43, foot: 17, torso: 58, shX: 23, uarm: 27, farm: 26, neck: 4.5, headR: 20.5 },
+      COL: { coat: '#f4f2ee', coatIn: '#cfccc4', trim: '#cfccc4', shirt: '#3a3a46', spot: '#4a2a12', pants: '#24222a', shoe: '#18161c', sole: '#5a5246', skin: '#e4b08a', hair: '#16141a', hairD: '#6a6470', cuff: '#cfccc4', belt: '#2a2420', mouth: '#7a3a34', brow: '#16141a' },
+      coat: { len: 34, rT: 23, rM: 22.5, rB: 23, fl: 0, zT: 12.2, zM: 12.9, zB: 13.3, lining: 0, kanji: 0 }, chest: 'tee', hair: 'perm', glasses: 1, legR: [9.4, 8.6, 7], armR: [7.2, 6.4] },
+    F1: { S: { hipY: 88, hipX: 12, thigh: 45, shin: 43, foot: 18, torso: 60, shX: 30, uarm: 27, farm: 26, neck: 4, headR: 21 },
+      COL: { coat: '#5a6a3a', coatIn: '#24222a', trim: '#24222a', shirt: '#2a2830', spot: '#4a2a12', pants: '#33313a', shoe: '#ecebe4', sole: '#5a5246', skin: '#dca07a', hair: '#3a2a20', hairD: '#6a6470', cuff: '#24222a', belt: '#2a2420', mouth: '#7a3a34', brow: '#3a2a20', hat: '#b8902a' },
+      coat: { len: 4, rT: 29, rM: 28.5, rB: 29, fl: 0, zT: 15.4, zM: 16.2, zB: 16.8, lining: 0, kanji: 0 }, chest: 'tee', hair: 'pomp', pk: 0.3, hat: 'beanie', beard: 1, bag: 1, legR: [11, 10, 8], armR: [9, 8] },
+    F2: { S: { hipY: 88, hipX: 12, thigh: 45, shin: 43, foot: 18, torso: 60, shX: 30, uarm: 27, farm: 26, neck: 4, headR: 21 },
+      COL: { coat: '#7a2a34', coatIn: '#24222a', trim: '#24222a', shirt: '#2a2830', spot: '#4a2a12', pants: '#33313a', shoe: '#ecebe4', sole: '#5a5246', skin: '#dca07a', hair: '#3a2a20', hairD: '#6a6470', cuff: '#24222a', belt: '#2a2420', mouth: '#7a3a34', brow: '#3a2a20', hat: '#b8902a' },
+      coat: { len: 4, rT: 29, rM: 28.5, rB: 29, fl: 0, zT: 15.4, zM: 16.2, zB: 16.8, lining: 0, kanji: 0 }, chest: 'tee', hair: 'pomp', pk: 0.3, hat: 'beanie', beard: 1, bag: 1, legR: [11, 10, 8], armR: [9, 8] },
+    F3: { S: { hipY: 88, hipX: 12, thigh: 45, shin: 43, foot: 18, torso: 60, shX: 30, uarm: 27, farm: 26, neck: 4, headR: 21 },
+      COL: { coat: '#2c3e6a', coatIn: '#24222a', trim: '#24222a', shirt: '#2a2830', spot: '#4a2a12', pants: '#33313a', shoe: '#ecebe4', sole: '#5a5246', skin: '#dca07a', hair: '#3a2a20', hairD: '#6a6470', cuff: '#24222a', belt: '#2a2420', mouth: '#7a3a34', brow: '#3a2a20', hat: '#b8902a' },
+      coat: { len: 4, rT: 29, rM: 28.5, rB: 29, fl: 0, zT: 15.4, zM: 16.2, zB: 16.8, lining: 0, kanji: 0 }, chest: 'tee', hair: 'pomp', pk: 0.3, hat: 'beanie', beard: 1, bag: 1, legR: [11, 10, 8], armR: [9, 8] },
+    RE: { S: { hipY: 86, hipX: 8.5, thigh: 44, shin: 42, foot: 15, torso: 54, shX: 18.5, uarm: 25, farm: 24, neck: 5, headR: 19.5 },
+      COL: { coat: '#f1eee6', coatIn: '#cfccc4', trim: '#cfccc4', shirt: '#f1eee6', spot: '#4a2a12', pants: '#2a3a6a', shoe: '#ecebe4', sole: '#5a5246', skin: '#eec4a6', hair: '#3a2418', hairD: '#6a6470', cuff: '#cfccc4', belt: '#2a2420', mouth: '#7a3a34', brow: '#3a2418', hat: '#2aa89a' },
+      coat: { len: 4, rT: 18.5, rM: 18.0, rB: 18.5, fl: 0, zT: 9.8, zM: 10.4, zB: 10.7, lining: 0, kanji: 0 }, chest: 'tee', hair: 'pomp', pk: 0.5, hat: 'bucket', print: 1, skirt: 1, skirtC: '#2a3a6a', skirtLen: 76, pleats: 1, legR: [6.6, 6, 5.2], armR: [5.8, 5.2] },
     /* carry helpers (only in Goda's mb2_sentoY_carry sheet): Sato (old bath-house hand: navy cap with a gold band, rust work jacket, navy slacks)
      * and Tome-baa (pink-dyed bun, red top, wide indigo hakama-style trousers) */
     ST: { S: { hipY: 84, hipX: 10, thigh: 44, shin: 42, foot: 17, torso: 56, shX: 23, uarm: 26, farm: 25, neck: 4, headR: 20.5 },
@@ -182,6 +231,13 @@
         g.fillStyle = tri(COL.pants).s; g.fillRect(pr(pel)[0] + 6 * k, t0[1] - 80 * k, 40 * k, 80 * k); g.restore();
         g.beginPath(); g.moveTo(t0[0], t0[1] - 10 * k); g.lineTo(t0[0], t0[1] + 2 * k); g.lineWidth = 1; g.strokeStyle = 'rgba(10,8,20,.5)'; g.stroke(); poly(g, H); g.save(); g.clip(); g.restore(); });
     })();
+    /* skirt / long apron skirt (batch 3): one rounded cone from the waist to the hem, over the legs, under the torso */
+    if (V.skirt) (function () { var pts = [], pel = J.pel, hw = S.hipX + LR[0] * 0.95, hy = pel[1] - (V.skirtLen || 60);
+      for (var a = 0; a < 16; a++) { var t = a / 16 * PI * 2, cx = Math.cos(t), sz = Math.sin(t); pts.push(pr([pel[0] + cx * (hw + 1), pel[1] + 10, pel[2] + sz * 9])); pts.push(pr([pel[0] + cx * hw * 1.55, hy, pel[2] + sz * 14])); }
+      var H = hull(pts.map(function (p) { return [p[0], p[1]]; })), SC = tri(COL.skirtC || COL.pants);
+      add(0.5, function () { poly(g, H); g.lineWidth = 3.4 * k; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke(); g.fillStyle = SC.b; g.fill();
+        g.save(); poly(g, H); g.clip(); var p0 = pr(pel); g.fillStyle = SC.s; g.fillRect(p0[0] + 5 * k, p0[1] - 20 * k, 60 * k, 140 * k); g.fillStyle = SC.h; g.fillRect(p0[0] - 60 * k, p0[1] - 20 * k, 52 * k, 140 * k);
+          var hb = pr([pel[0], hy, pel[2]]); for (var f = -3; f <= 3; f++) { g.beginPath(); g.moveTo(p0[0] + f * 3 * k, p0[1] + 2 * k); g.lineTo(hb[0] + f * (V.pleats ? 6 : 7) * k, hb[1]); g.lineWidth = V.pleats ? 1.2 : 0.8; g.strokeStyle = 'rgba(10,8,20,.35)'; g.stroke(); } g.restore(); }); })();
     /* coat / jacket: a draped cone of panels from a shoulder ring to a hem ring, open at the front */
     var C = J.coat, shY = (J.shL[1] + J.shR[1]) / 2, hemY = Math.max(5, J.pel[1] - CV.len + (C.hy || 0) * (CV.len > 20 ? 1 : 0.2)), PX = J.pel[0], N = 16, top = [], bot = [], mid = [];
     var shZ = (J.shL[2] + J.shR[2]) / 2, flK = CV.fl, gap = CV.zip ? 0.07 : 0.13;
@@ -244,6 +300,13 @@
       if (V.chest !== 'sarashi') { g.beginPath(); g.moveTo(cx - 5 * k, nk[1] + 4 * k); g.lineTo(cx, nk[1] + 12 * k); g.lineTo(cx + 5 * k, nk[1] + 4 * k); g.fillStyle = COL.skin; g.fill(); g.stroke(); }
       if (V.chain) { g.beginPath(); g.moveTo(cx - 7 * k, nk[1] + 5 * k); g.quadraticCurveTo(cx, nk[1] + 18 * k, cx + 7 * k, nk[1] + 5 * k); g.lineWidth = 1.7 * k; g.strokeStyle = '#f2c94a'; g.stroke(); }
       g.fillStyle = COL.belt; g.fillRect(pl[0] - w * 0.85, pl[1] - 1 * k, w * 1.7, 4 * k); g.fillStyle = V.chest === 'sarashi' ? '#c9a23a' : '#c8c8d2'; g.fillRect(pl[0] - 2 * k, pl[1] - 1 * k, 4 * k, 4 * k);
+      if (V.print && fz > 0.3) { g.beginPath(); g.ellipse(cx, nk[1] + (pl[1] - nk[1]) * 0.42, 5 * k * fz, 4 * k, 0, 0, 7); g.fillStyle = '#c86a2a'; g.fill(); g.lineWidth = 1; g.strokeStyle = INK; g.stroke(); }
+      if (V.apron && fz > 0.15) { var ay0 = nk[1] + (pl[1] - nk[1]) * (V.apronLong ? 0.18 : 0.38), ay1 = pl[1] + (V.apronLong ? 52 : 34) * k, aw = w * 0.95, AC = tri(COL.apronC);
+        g.beginPath(); g.moveTo(cx - aw * 0.75, ay0); g.lineTo(cx + aw * 0.75, ay0); g.lineTo(cx + aw * 1.05, ay1); g.quadraticCurveTo(cx, ay1 + 3 * k, cx - aw * 1.05, ay1); g.closePath(); g.fillStyle = AC.b; g.fill(); g.lineWidth = 1.6; g.strokeStyle = INK; g.stroke();
+        g.save(); g.clip(); g.fillStyle = AC.s; g.fillRect(cx + aw * 0.4, ay0, aw, ay1 - ay0 + 4 * k); g.restore();
+        g.beginPath(); g.moveTo(cx - aw * 0.75, ay0); g.lineTo(cx - w * 0.5, nk[1] + 3 * k); g.moveTo(cx + aw * 0.75, ay0); g.lineTo(cx + w * 0.5, nk[1] + 3 * k); g.lineWidth = 1.6 * k; g.strokeStyle = AC.s; g.stroke();
+        g.beginPath(); g.rect(cx - aw * 0.35, ay0 + (ay1 - ay0) * 0.45, aw * 0.7, (ay1 - ay0) * 0.18); g.lineWidth = 1; g.strokeStyle = AC.s; g.stroke(); }
+      if (V.bag) { g.beginPath(); g.moveTo(cx - w * 0.9, nk[1] + 4 * k); g.lineTo(cx + w * 0.95, pl[1] - 6 * k); g.lineWidth = 2.2 * k; g.strokeStyle = '#4a3220'; g.stroke(); }
     });
     /* arms: coat sleeves, cuff, real hands */
     ['L', 'R'].forEach(function (sd) {
@@ -303,13 +366,20 @@
       else { g.moveTo(fx - 3.2 * k * sq, 7.6 * k); g.quadraticCurveTo(fx - 0.5 * k, 9 * k, fx + 3 * k * sq, 8.6 * k); g.lineWidth = 1.5; g.strokeStyle = COL.mouth; g.stroke(); g.beginPath(); g.moveTo(fx + 3 * k * sq, 8.6 * k); g.lineTo(fx + 3.8 * k * sq, 7.4 * k); g.stroke(); }
       if (P && P.cig) { /* a cigarette at the lips */ g.beginPath(); g.moveTo(fx + 1.5 * k * sq, 8.4 * k); g.lineTo(fx + 1.5 * k * sq + 7 * k * (sx >= 0 ? 1 : -1) * Math.max(0.5, Math.abs(sx)), 9.6 * k); g.lineWidth = 1.8 * k; g.strokeStyle = '#f4f2ea'; g.stroke(); }
       if (V.stubble) { g.save(); g.beginPath(); g.ellipse(fx, 9 * k, 9 * k * sq, 6.5 * k, 0, 0, 7); g.clip(); for (var si = 0; si < 26; si++) { var a1 = si * 2.39, rr = 6 * k * Math.sqrt((si + 0.5) / 26); g.fillStyle = 'rgba(60,40,40,.45)'; g.fillRect(fx + Math.cos(a1) * rr * 1.3 * sq, 9 * k + Math.sin(a1) * rr * 0.9, 1.1, 1.1); } g.restore(); }
+      if (V.glasses) [-1, 1].forEach(function (e) { var vis = fz > 0.35 || (e === Math.sign(sx)); if (!vis) return; var cx = fx + e * ex; g.beginPath(); g.ellipse(cx, -0.8 * k, 3.9 * k * sq, 3.4 * k, 0, 0, 7); g.fillStyle = 'rgba(220,235,245,.25)'; g.fill(); g.lineWidth = 1.3; g.strokeStyle = '#2a2430'; g.stroke(); });
+      if (V.beard) { g.beginPath(); g.moveTo(fx - 8.5 * k * sq - (sx < -0.3 ? 4 * k : 0), 0); g.quadraticCurveTo(fx - 8 * k * sq, 14 * k, fx, 15.5 * k); g.quadraticCurveTo(fx + 8 * k * sq, 14 * k, fx + 8.5 * k * sq + (sx > 0.3 ? 4 * k : 0), 0); g.lineTo(fx + 6 * k * sq, 6 * k); g.quadraticCurveTo(fx, 4.5 * k, fx - 6 * k * sq, 6 * k); g.closePath(); fillInk(g, H.b, 1.2);
+        g.beginPath(); g.ellipse(fx, 8.8 * k, 2.6 * k * sq, 1.2 * k, 0, 0, 7); g.fillStyle = COL.mouth; g.fill(); }
       if (V.mask) { var mw = 8.2 * k * sq; g.beginPath(); g.moveTo(fx - mw, 3 * k); g.quadraticCurveTo(fx, 1 * k, fx + mw, 3 * k); g.lineTo(fx + mw * 0.85, 11 * k); g.quadraticCurveTo(fx, 14.5 * k, fx - mw * 0.85, 11 * k); g.closePath(); fillInk(g, '#f4f4f0', 1.5);
         g.beginPath(); g.moveTo(fx - mw * 0.7, 6.5 * k); g.lineTo(fx + mw * 0.7, 6.5 * k); g.moveTo(fx - mw * 0.7, 9.5 * k); g.lineTo(fx + mw * 0.7, 9.5 * k); g.lineWidth = 0.8; g.strokeStyle = 'rgba(120,120,130,.8)'; g.stroke();
         [-1, 1].forEach(function (e) { if (fz < 0.35 && e !== -Math.sign(sx) * -1 && e !== Math.sign(sx)) return; g.beginPath(); g.moveTo(fx + e * mw, 4 * k); g.lineTo(fx + e * mw + e * 4 * k * sq + (-sx) * 6 * k, 1 * k); g.lineWidth = 1; g.strokeStyle = '#d8d8d4'; g.stroke(); }); }
       if (Math.abs(sx) > 0.3) { g.beginPath(); g.ellipse(-sx * R * 0.55, 1 * k, 2.3 * k, 3.4 * k, 0, 0, 7); fillInk(g, T.b, 1.3); }
     } else if (V.hair === 'pomp') { g.beginPath(); g.ellipse(0, -1 * k, R * 0.9, R * 0.95, 0, 0, 7); fillInk(g, H.b, 1.8); }
     var fwd = sx, back = -fwd;
-    if (V.hair === 'perm') { /* punch perm: a tight cap of curls over the skull, cut square at the brow and above the ears */
+    if (V.hair === 'bald') { /* bald crown, a grey horseshoe fringe round the back and over the ears */
+      g.beginPath(); g.ellipse(-fwd * R * 0.25, -R * 0.45, HW * 0.55, R * 0.3, 0, 0, 7); g.fillStyle = 'rgba(255,255,255,.35)'; g.fill();
+      [-1, 1].forEach(function (e) { if (fz > -0.25 && Math.abs(sx) > 0.3 && e === Math.sign(sx)) return; g.beginPath(); g.ellipse(e * HW * 0.86, R * 0.0, HW * 0.2, R * 0.38, 0, 0, 7); fillInk(g, H.b, 1.2); });
+      if (fz <= -0.25) { g.beginPath(); g.ellipse(0, R * 0.15, HW * 0.85, R * 0.32, 0, 0, 7); fillInk(g, H.b, 1.2); } }
+    else if (V.hair === 'perm') { /* punch perm: a tight cap of curls over the skull, cut square at the brow and above the ears */
       var cs = [], n = 15, lo = fz > -0.25 ? -0.08 : 0.55;
       for (var ci = 0; ci <= n; ci++) { var an = PI + lo - (PI + 2 * lo) * ci / n; cs.push([Math.cos(an) * HW * 0.98 - fwd * R * 0.06, -Math.sin(an) * R * 0.98 - R * 0.12]); }
       if (fz <= -0.25) for (var cj = 0; cj < 8; cj++) cs.push([(cj % 4 - 1.5) * R * 0.42, (cj < 4 ? -R * 0.45 : R * 0.15)]);
@@ -366,10 +436,11 @@
       else { g.beginPath(); g.ellipse(0, 0, HW * 1.06, R * 0.95, 0, 0, 7); fillInk(g, H.b, 1.6); }
       g.beginPath(); g.moveTo(HW * 0.35, -R * 0.62); g.lineTo(HW * 0.8, -R * 0.5); g.lineWidth = 2 * k; g.strokeStyle = '#e2b53e'; g.stroke(); }
     if (V.hat) { var HC = tri(COL.hat), hw2 = HW * 1.1, hy = -R * 0.38;
-      if (V.hat === 'hard' || V.hat === 'fedora') { g.beginPath(); g.ellipse(fwd * R * 0.12, hy + 1 * k, HW * (V.hat === 'fedora' ? 1.45 : 1.34), R * 0.2, 0, 0, 7); fillInk(g, HC.s, 1.6); }
+      if (V.hat === 'hard' || V.hat === 'fedora' || V.hat === 'bucket') { g.beginPath(); g.ellipse(fwd * R * 0.12, hy + 1 * k, HW * (V.hat === 'fedora' ? 1.45 : 1.34), R * 0.2, 0, 0, 7); fillInk(g, HC.s, 1.6); }
       g.beginPath(); g.ellipse(0, hy, hw2, R * (V.hat === 'hard' ? 0.88 : 0.8), 0, PI, 0); g.closePath(); fillInk(g, HC.b, 2);
       g.save(); g.beginPath(); g.ellipse(0, hy, hw2, R * 0.88, 0, PI, 0); g.clip(); g.beginPath(); g.ellipse(hw2 * 0.55, hy, hw2 * 0.55, R, 0, 0, 7); g.fillStyle = HC.s; g.fill(); g.beginPath(); g.ellipse(-hw2 * 0.35, hy - R * 0.55, hw2 * 0.28, R * 0.14, -0.3, 0, 7); g.fillStyle = HC.h; g.fill(); g.restore();
-      if (V.hat === 'fedora') { g.beginPath(); g.moveTo(-hw2 * 0.98, hy - 3 * k); g.quadraticCurveTo(0, hy - 1 * k, hw2 * 0.98, hy - 3 * k); g.lineWidth = 3.4 * k; g.strokeStyle = '#1c1a20'; g.stroke(); g.beginPath(); g.moveTo(-hw2 * 0.3, hy - R * 0.8); g.quadraticCurveTo(0, hy - R * 0.55, hw2 * 0.3, hy - R * 0.8); g.lineWidth = 1.2; g.strokeStyle = HC.s; g.stroke(); }
+      if (V.hat === 'bucket') { g.beginPath(); g.moveTo(-hw2, hy - 1 * k); g.quadraticCurveTo(0, hy + 2 * k, hw2, hy - 1 * k); g.lineWidth = 1.2; g.strokeStyle = HC.s; g.stroke(); }
+      else if (V.hat === 'fedora') { g.beginPath(); g.moveTo(-hw2 * 0.98, hy - 3 * k); g.quadraticCurveTo(0, hy - 1 * k, hw2 * 0.98, hy - 3 * k); g.lineWidth = 3.4 * k; g.strokeStyle = '#1c1a20'; g.stroke(); g.beginPath(); g.moveTo(-hw2 * 0.3, hy - R * 0.8); g.quadraticCurveTo(0, hy - R * 0.55, hw2 * 0.3, hy - R * 0.8); g.lineWidth = 1.2; g.strokeStyle = HC.s; g.stroke(); }
       else       if (V.hat === 'hard') { g.beginPath(); g.moveTo(0, hy - R * 0.86); g.lineTo(0, hy); g.lineWidth = 3 * k; g.strokeStyle = HC.h; g.stroke(); g.lineWidth = 1; g.strokeStyle = INK; g.stroke(); }
       else { g.beginPath(); g.moveTo(-hw2, hy - 1 * k); g.quadraticCurveTo(0, hy + (fz > 0 ? 3 : -3) * k, hw2, hy - 1 * k); g.lineWidth = 3.2 * k; g.strokeStyle = HC.s; g.stroke(); g.lineWidth = 1.2; g.strokeStyle = INK; g.stroke(); } }
     g.restore();
@@ -436,6 +507,8 @@
   function sprayPose(f) { var P = idlePose(0); pocket(P, 'L'); P.pocket.R = 0; P.prop = 'can';
     P.arm.R = { a: 2.0 + [0, 0.1, 0.2, 0.1][f], b: 0.15, s: [-0.25, -0.05, 0.15, -0.05][f] + 0.12, s2: [-0.25, -0.05, 0.15, -0.05][f] }; P.nod = -0.12; P.lean = 0.05; return P; }
   /* ground the pose: put the lowest sole on the floor */
+  function sitPose(i) { var P = base(), b = [0, 1, 2, 1][i || 0]; /* sat on a bench: thighs level, shins down, hands on the knees, slow breath */
+    P.leg.L = { t: 1.5, k: 1.5, s: 0.14 }; P.leg.R = { t: 1.5, k: 1.5, s: 0.1 }; P.arm.L = { a: 0.75, b: 0.55, s: 0.18 }; P.arm.R = { a: 0.75, b: 0.55, s: 0.18 }; P.lean = 0.06; P.breath = b * 0.5; P.mouth = 'sneer'; return P; }
   function grounded(P) { var J = joints(P), lo = Math.min(J.ankL[1], J.ankR[1], J.toeL[1], J.toeR[1]), kn = Math.min(J.kneeL[1], J.kneeR[1]) - 3; P.py = (P.py || 0) - (Math.min(lo - 5, kn)); return P; }
   var FACE = { front: 0, right: PI / 2, back: PI, left: -PI / 2 };
   function cellCanvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
@@ -457,6 +530,6 @@
       if (f === 2) { g.beginPath(); for (var s2 = 0; s2 < 3; s2++) { g.moveTo(h[0] + dir[0] * len * 0.3, h[1] - (6 + s2 * 5) * k); g.lineTo(h[0] + dir[0] * len * 0.9, h[1] - (4 + s2 * 5) * k); } g.lineWidth = 1.2; g.strokeStyle = 'rgba(255,255,255,.8)'; g.stroke(); } }
   }
   function figure(g, P, o) { grounded(P); var J = paint(g, P, o); props(g, J, o, P); return J; }
-  root.PUNK = { use: use, VARS: VARS, paint: paint, figure: figure, joints: joints, walkPose: walkPose, idlePose: idlePose, hurtPose: hurtPose, kneelPose: kneelPose, readyPose: readyPose,
+  root.PUNK = { sitPose: sitPose, use: use, VARS: VARS, paint: paint, figure: figure, joints: joints, walkPose: walkPose, idlePose: idlePose, hurtPose: hurtPose, kneelPose: kneelPose, readyPose: readyPose,
     bladePose: bladePose, snapPose: snapPose, slouchPose: slouchPose, smokePose: smokePose, shovePose: shovePose, leanPose: leanPose, sprayPose: sprayPose, FACE: FACE, cellCanvas: cellCanvas, COL: COL, S: S };
 })(this);
