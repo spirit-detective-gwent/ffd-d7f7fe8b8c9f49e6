@@ -50806,6 +50806,7 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
     if (n && r) { face(n, r.x, r.y); try { c2Face(r, n.x, n.y); if (a) c2Face(a, n.x, n.y); } catch (eF) {} }
     talk([['mb2_arcade', 'You didn\u2019t see that. Nobody sees that.'], ['aoi', 'See what?'], ['', '<p class="dim">Ryo holds up the tin.</p>'], ['mb2_arcade', '{slow}Heavy.{/slow} Good.']].concat(NAILS_NEXT[rivalA()] || NAILS_NEXT.bat), function () {
       W.c2busy = 0; W.n13closing = 0;
+      try { ['_sabuLie', '_lookLie'].forEach(function (k) { if (AR[k]) { AR[k].remove(); AR[k] = null; } }); ['sabu', 'look'].forEach(function (k) { if (AR[k]) kill(AR[k]); }); } catch (eL) {} /* @@NAILSDEMO: the two men out cold are gone once the tin is in */
       dim(0); qClose(QT); qOpen(QL); go('exch'); lockIn(0); W.cut = false; W.n13exch = 0; W.n13saw = 1; ev('world:13u:sabu:out');
       try { qBanner('QUEST COMPLETE', QN[QT], ''); } catch (eB) {}
       c2Out('arcade');
@@ -50838,7 +50839,7 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
     sabuGuardOff(); ev('world:13u:sabu:rescue:' + why);
     try { shClean('rescue'); } catch (e0) {}
     try { glowAt(0, 0, 0); setFire(0, 'n13'); } catch (e1) {}
-    try { if (AR._sabuLie) { AR._sabuLie.remove(); AR._sabuLie = null; } if (AR.sabu) kill(AR.sabu); } catch (e2) {}
+    try { ['_sabuLie', '_lookLie'].forEach(function (k) { if (AR[k]) { AR[k].remove(); AR[k] = null; } }); ['sabu', 'look'].forEach(function (k) { if (AR[k]) kill(AR[k]); }); } catch (e2) {}
     try { var rr = ryoSp(); if (rr) { opnPoseEnd(rr); rr.snk = 0; } W.ambOn = null; } catch (e3) {}
     try { if (root.FFF_OPN && typeof FFF_OPN.grant === 'function') FFF_OPN.grant('alley', true); } catch (e4) {}
     try { var n = AR.nails || (W.c2n && W.c2n.boss); if (n) { n.x = 640; n.y = 282; place(n, 0); waddle(n, 0, Math.PI / 2); n.el.style.filter = 'brightness(.62) saturate(.85)'; } } catch (e5) {}
@@ -50851,11 +50852,20 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
     try { camera(true); } catch (e10) {}
   }
 
+  /* @@NAILSDEMO scene (Ernest, Dec 11 2026): Nails shows the move for real. The lights drop once (no strobe, no flash), Sabu turns toward the dead
+   * sign, Nails comes out of the booth and round behind him and chokes him out (FFF_TD3 'nails', cine: the AC2 feel, a KO, he stays down on the floor).
+   * Nails turns to the cart: he knew they were watching. Ryo answers, then runs the new Alley Cat (the AC2 sweep + elbow) on Sabu's lookout, who is
+   * frozen watching Nails. Both men stay down (lying flat, their own lie art) until the turn-in. No shadow form, no glow, no fox fire. */
+  var ND_SEE = [['mb2_arcade', 'See that? He never knew I was there. Get behind \u2019em and they\u2019re done.']];
+  var ND_RYO = [['ryo', 'A silent attack from behind\u2026 that\u2019s a good idea. I think I can pull that off too.']];
+  function ndZoomOff(done) { try { if (typeof ambStingRelease === 'function') { ambStingRelease(900, done); return; } if (typeof ambStingEnd === 'function') ambStingEnd(); } catch (eZ) {} if (done) done(); }
+  function ndStart(who, q) { var dx = 120; try { dx = root.FFF_TD3.startDX(who, q); } catch (e) {} return [q.s.x - dx, q.s.y]; } /* where the takedown's own creep starts (attacker on his left) */
   function sabuScene() {
-    var r = ryoSp(), a = aoiSp(), n = AR.nails || (W.c2n && W.c2n.boss); if (!n) { ev('world:13u:err:nonails'); } /* v6.5.64 GGD-27: Ryo is always Ryo's own sprite here, even when you play Aoi */
+    var r = ryoSp(), a = aoiSp(), n = AR.nails || (W.c2n && W.c2n.boss); if (!n) { ev('world:13u:err:nonails'); }
     lockIn(1); sabuGuardOn(); beat('in');
-    if (n) { n.n13still = 1; n.n13fa = null; } /* v6.5.64: Nails faces straight the whole scene; he never tracks Ryo and Aoi */
-    var sb = AR.sabu = npc(IMG.n13sb_walk ? 'n13sb' : 'c2_punk', 640, 530, -Math.PI / 2); /* v6.5.64: Sabu starts further out and steps up in front of Nails while the pair run for cover */
+    if (n) { n.n13still = 1; n.n13fa = null; }
+    var sb = AR.sabu = npc(IMG.n13sb_walk ? 'n13sb' : 'c2_punk', 640, 530, -Math.PI / 2);
+    var lk = AR.look = npc('c2_hustler', 330, 572, -0.6); /* Sabu's lookout: hangs back by the cart, watching the booth */
     if (n) { n.x = 640; n.y = 300; place(n, 0); waddle(n, 0, Math.PI / 2); n.el.style.filter = 'brightness(.75)'; }
     dim(1, '.42');
     r.x = 612; r.y = 820; place(r); if (a) { a.x = 668; a.y = 836; place(a); }
@@ -50874,85 +50884,56 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
           c2Face(r, 640, 400); if (a) c2Face(a, 640, 400);
           beat('hidden');
           talk([['n13sb', 'Nails, come on. Shops are slow, everybody knows that\u2014'], ['mb2_arcade', 'Gekko\u2019s street. Weeks of nothing. And you said \u2018slow.\u2019']], function () {
-            var k = 0, flick = function () { dim(1, k % 2 ? '.42' : '.93'); if (++k < 5) later(140, flick); else after(); };
-            AU.play('tick'); flick();
-            function after() {
-              dim(1, '.93');
-              later(260, function () {
-                if (n) { n.x = 640; n.y = 470; place(n, 0); waddle(n, 0, -Math.PI / 2); n.el.style.filter = ''; }
-                dim(1, '.5'); glowAt(n ? n.x + 18 : 660, n ? n.y - 52 : 420, 1);
-                later(650, function () {
-                  try { AU.play('hit'); } catch (eH) {} pulse(); glowAt(0, 0, 0);
-                  sb.y = 400; sb.el.style.transform += ' rotate(-12deg)'; sb.el.style.filter = 'brightness(1.6)';
-                  later(180, function () {
-                    /* t3120u: he stays down in the KO pose, then fades. He does not get up and run. */
-                    sb.el.style.filter = '';
-                    try {
-                      if (typeof lieEl === 'function') {
-                        var le = lieEl('n13sb', sb.x, sb.y, sb.k, n && sb.x < n.x, 0);
-                        if (le) {
-                          layer.appendChild(le); W.ints.push({ el: le });
-                          if (sb.el) sb.el.style.visibility = 'hidden';
-                          setTimeout(function () { if (le.lieFr) le.lieFr(1); }, 80);
-                          AR._sabuLie = le;
-                        } else { sb.el.classList.add('lying'); place(sb, 0); }
-                      } else { sb.el.classList.add('lying'); place(sb, 0); }
-                    } catch (eL) { try { sb.el.classList.add('lying'); place(sb, 0); } catch (eL2) {} }
-                    beat('down');
-                    later(900, function () {
-                      var fadeEl = (AR._sabuLie) || (sb && sb.el);
-                      try {
-                        if (fadeEl && fadeEl.style) {
-                          fadeEl.style.transition = 'opacity .45s linear';
-                          fadeEl.style.opacity = '0';
-                        }
-                      } catch (eF) {}
-                      later(500, function () {
-                        try { if (AR._sabuLie) { AR._sabuLie.remove(); AR._sabuLie = null; } } catch (eR) {}
-                        try { kill(sb); } catch (eK) {}
-                        beat('fade');
-                        talk([['mb2_arcade', 'Tell the street what skimming costs.']], function () {
-                          beat('costs');
-                          function afterNailsHome() {
-                            dim(1, '.3');
-                            camHigh([r, a], function () {
-                              beat('see');
-                              talk(SABU_SEE[path()] || SABU_SEE.balanced, function () {
-                                setFire(1, 'n13'); pulse();
-                                talk(SABU_GLOW[path()] || SABU_GLOW.balanced, function () {
-                                  setFire(0, 'n13');
-                                  sabuDemo(function () {
-                                    /* v6.5.64 r2.4: no 'There it is' and no glance \u2014 Nails must not know Ryo is learning the move */
-                                    talk(SABU_DEMO[path()] || SABU_DEMO.balanced, function () {
-                                      alleyCard(function () {
-                                        /* t3089u: Nails stays at the booth; player walks up to turn in the tin */
-                                        if (n) {
-                                          n.x = 640; n.y = 282; place(n, 0); waddle(n, 0, Math.PI / 2);
-                                          n.el.style.filter = 'brightness(.62) saturate(.85)';
-                                        }
-                                        if (st() === 'paid') go('turn'); sabuGuardOff(); /* v6.5.64: idempotent, and the failsafe stands down */
-                                        try { W.camFocus = null; cam(null); } catch (eC) { W.camFocus = null; }
-                                        lockIn(0); W.cut = false; W.busy = false; W.dlg = false; W.c2busy = 0;
-                                        beat('walkup');
-                                      });
-                                    });
-                                  });
-                                });
-                              });
-                            }, 1.0);
-                          }
-                          if (n) { n.n13fa = null; move(n, [[640, 282]], 90, function () { n.bwd = null; waddle(n, 0, Math.PI / 2); n.el.style.filter = 'brightness(.62) saturate(.85)'; beat('nailsback'); afterNailsHome(); }); } /* r2.4: he walks facing the booth, then turns to face straight */
-                          else afterNailsHome();
-                        });
-                      });
-                    });
-                  });
-                });
+            /* the lights drop once */
+            try { AU.play('tick'); } catch (eT2) {} dim(1, '.55'); beat('lights');
+            later(300, function () { try { waddle(sb, 0, 0); bubbleOn(sb, '?'); } catch (eB) {} }); /* Sabu turns toward the sign that went out */
+            later(700, function () {
+              var q = { id: 'c2_punk', s: sb, fa: 0, st: 'idle', sus: 0, key: 'n13sabu' }, st0 = ndStart('nails', q);
+              if (!n) { afterDown(); return; }
+              n.el.style.filter = ''; n.n13fa = null;
+              move(n, [[560, 330], [st0[0] - 10, st0[1] - 50], [st0[0], st0[1]]], 92, function () { /* out of the booth, round behind him, soft */
+                beat('nails:td'); W.ambOn = null;
+                var T = { q: q, x0: n.x, y0: n.y, who: 'nails', cine: 1, z1: 1.9, zp: 2.5 };
+                try {
+                  opnTDPlay(n, T, 'nails', false, function () {}, function () { AR._sabuLie = T.lie || null; beat('down'); ndZoomOff(function () { later(250, afterDown); }); });
+                } catch (eN) { ev('world:13u:err:ndtd:' + (eN && eN.message)); afterDown(); }
               });
-            }
+            });
           });
         }
-        /* t3120u: further up/left, hidden behind the red takoyaki cart (cart ~182-337, 359-470). */
+        function afterDown() {
+          if (n) { face(n, r.x, r.y); n.el.style.filter = ''; }
+          dim(1, '.42');
+          talk(ND_SEE, function () {
+            beat('see');
+            camHigh([r, a], function () {
+              talk(ND_RYO, function () { beat('ryo:too'); ryoTry(); });
+            }, 1.0);
+          });
+        }
+        function ryoTry() {
+          var q2 = { id: 'c2_hustler', s: lk, fa: 0, st: 'idle', sus: 0, key: 'n13look' }, st1 = ndStart('ryo', q2), fin = 0;
+          try { waddle(lk, 0, 0); } catch (eW) {}
+          function done2() { if (fin) return; fin = 1; ndZoomOff(function () { later(300, function () { try { var rr = ryoSp(); if (rr && a) c2Face(rr, a.x, a.y); if (a) c2Face(a, rr.x, rr.y); } catch (eF) {} wrapUp(); }); }); }
+          c2Walk(r, st1[0], st1[1], 110, function () {
+            beat('ryo:td'); W.ambOn = null;
+            var T2 = { q: q2, x0: r.x, y0: r.y, who: 'ryo', cine: 1, z1: 1.9, zp: 2.5 };
+            try { r.snk = 0; opnTDPlay(r, T2, 'ryo', false, function () {}, function () { AR._lookLie = T2.lie || null; beat('ryo:down'); done2(); }); }
+            catch (eR) { ev('world:13u:err:ryotd:' + (eR && eR.message)); done2(); }
+          });
+          if (a) c2Walk(a, st1[0] - 70, st1[1] - 30, 100, function () { try { c2Face(a, lk.x, lk.y); } catch (e1) {} });
+        }
+        function wrapUp() {
+          talk(SABU_DEMO[path()] || SABU_DEMO.balanced, function () {
+            alleyCard(function () {
+              if (n) { n.n13fa = null; move(n, [[640, 282]], 90, function () { n.bwd = null; waddle(n, 0, Math.PI / 2); n.el.style.filter = 'brightness(.62) saturate(.85)'; beat('nailsback'); }); }
+              if (st() === 'paid') go('turn'); sabuGuardOff();
+              try { W.camFocus = null; cam(null); } catch (eC) { W.camFocus = null; }
+              lockIn(0); W.cut = false; W.busy = false; W.dlg = false; W.c2busy = 0;
+              beat('walkup');
+            });
+          });
+        }
         try { move(sb, [[640, 410]], 62, function () { try { waddle(sb, 0, -Math.PI / 2); } catch (eS) {} }); } catch (eM) {}
         c2Walk(r, 158, 430, RUN_SP, function () { hid++; maybeWatch(); });
         if (a) c2Walk(a, 178, 458, RUN_SP, function () { hid++; maybeWatch(); });
@@ -90294,7 +90275,7 @@ function lkTapAt(x, y) { if (!W.inside || typeof glintCh1 !== 'function' || !gli
   /* ---------- v3 (PREVIEW): real shoes, shaped legs for Aoi, new faces ---------- */
   function shoeRA(g, an, ht, to, k, A) { /* profile shoe along heel->toe, or a front / back view when the foot points at the camera */
     var fem = !!V.bare, fz = Math.cos(A), dx = to[0] - ht[0], dy = to[1] - ht[1], L = Math.hypot(dx, dy), FL = S.foot * k;
-    var C = V.loafer ? { up: '#1f1d23', upH: '#4a4858', upS: '#121016', sole: '#17151b', welt: '#33313b', lace: '#2a2832' } : (fem || V.shoeDark) ? { up: '#1f1d23', upH: '#3c3a46', upS: '#121016', sole: '#3b2f2a', welt: '#6b5a4c', lace: '#8a8898' }
+    var C = V.shoeC ? V.shoeC : V.loafer ? { up: '#1f1d23', upH: '#4a4858', upS: '#121016', sole: '#17151b', welt: '#33313b', lace: '#2a2832' } : (fem || V.shoeDark) ? { up: '#1f1d23', upH: '#3c3a46', upS: '#121016', sole: '#3b2f2a', welt: '#6b5a4c', lace: '#8a8898' }
                 : { up: '#eeedf2', upH: '#ffffff', upS: '#b9bac6', sole: '#9a9aa6', welt: '#d9d9e2', lace: '#5a5a66' };
     var SC = fem ? 1.05 : 1.32; g.save(); g.translate(ht[0], ht[1] - (fem ? 0 : 1.2 * k)); g.scale(SC, SC); g.lineJoin = 'round'; g.lineCap = 'round'; L = L / SC;
     var FBS = root.RA && root.RA.FBSHOE, fbv = !!(FBS && curPitch); /* up / down views of a figure facing along the view axis (Ryo's axe handle): the foot is a front / back block at the ankle, not a long diagonal profile shoe */
@@ -91151,6 +91132,86 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
   /* paint: during the run + sweep Ryo is behind him; from the catch on Ryo is in front (his arm across the chest, the elbow over him) */
   /* paint (v2): Ryo is drawn behind the enemy (his face and body stay in view as he falls toward Ryo); the arm that is ON him (the right hand hooked
    * across his chest, the left elbow driving down) is laid over him from the same paint of Ryo, so the contact reads and nothing passes through */
+  /* @@NAILSDEMO (Ernest, Dec 11 2026): the Ch2 Alley Cat lesson. Nails's own takedown on Sabu, shown to Ryo: he slips up behind him, a REAR CHOKE
+   * (right forearm across the throat, left hand behind the head), hauls him back onto his chest and up on his toes, Sabu kicks and claws, goes limp,
+   * then Nails sinks to one knee and drives him down flat on his back (KO; non-lethal, out cold). Same rig, shading and ink as every sprite (Nails's
+   * overworld sheets were baked from this rig's VARS by tools/bossredraw/boss.js); Sabu is his own sprite on the skeleton (FFF_SPV), so he reacts
+   * (startle half-turn, surprise, pain face, flailing frames) and lies flat on the floor at his own scale. Grounded: a brief slowdown + a hit-stop on
+   * the grab, push-in + small shake, then slow motion over the last inches of the drive into the floor, hit-stop, shake, dust (AC2 fx). No decorations. */
+  F.VARS.NAILS = F.VARS.NAILS || { S: { hipY: 90, hipX: 12.5, thigh: 46, shin: 43, foot: 19, torso: 62, shX: 31, uarm: 29, farm: 27, neck: 4, headR: 21 },
+    COL: { coat: '#e8dcb8', coatIn: '#b8a67a', trim: '#cbbd94', shirt: '#d9a03a', spot: '#6a3a10', pants: '#e2d6b2', shoe: '#5a3420', sole: '#2a1a12',
+      skin: '#e0a882', hair: '#1e1a1c', hairD: '#3a3236', cuff: '#cbbd94', belt: '#3a2a1c', mouth: '#7a3a34', brow: '#1a1416' },
+    coat: { len: 24, cut: 9, rT: 32, rM: 28, rB: 33, fl: 0.25, zT: 15, zM: 17, zB: 18, lining: 0, kanji: 0, gap: 0.1, back: 'vent' }, chest: 'leopard', chain: 1, lapel: 1,
+    hair: 'perm', pk: 1, shades: 'rect', band: 0, legR: [15.5, 13.5, 9], armR: [11.5, 10], nails: 1, collar: 4.6, scowl: 1,
+    loafer: 1, shoeC: { up: '#5a3420', upH: '#7e5236', upS: '#3a2012', sole: '#2a1a12', welt: '#4a2c1a', lace: '#2a1a12' } }; /* tools/bossredraw/boss.js VARS.NAILS + his brown loafers */
+  var NKN = { L: { t: 1.3, k: 2.5, f: -0.6 }, R: { t: 0.25, k: 1.75, f: -0.3 } }; /* one knee down, the other foot planted */
+  function nh(l, o) { return mk(Object.assign({ leg: { L: { t: 0.4, k: 0.45 }, R: { t: -0.45, k: 0.25 } }, lean: l, nodN: 0.2 }, o || {})); } /* the standing hold: wide base, hips in */
+  var NK = [ /* Nails, facing right, behind him */
+    [12, mk({ leg: { L: { t: 0.55, k: 0.95 }, R: { t: -0.25, k: 0.5 } }, arm: { L: { a: 0.45, b: 0.9 }, R: { a: 0.35, b: 0.9 } }, lean: 0.45, nodN: -0.25 })],    /* last soft step, low */
+    [15.5, mk({ leg: { L: { t: 0.45, k: 0.6 }, R: { t: -0.3, k: 0.35 } }, arm: { L: { a: 1.75, b: 1.1, s: 0.35 }, R: { a: 1.85, b: 1.0, s: 0.35 } }, lean: 0.22, nodN: -0.1 })], /* rises behind him, arms open */
+    [18, mk({ leg: { L: { t: 0.38, k: 0.38 }, R: { t: -0.38, k: 0.22 } }, lean: -0.02, nodN: 0.1 }), 'lin'],                                                    /* the arm snaps round the neck */
+    [21, nh(-0.34)], [25, nh(-0.22)], [28, nh(-0.38)], [31, nh(-0.26)], [34, nh(-0.34)], [38, nh(-0.3)],                                                          /* hauls him back; rides the kicks */
+    [42, mk({ leg: { L: { t: 0.95, k: 1.55 }, R: { t: -0.1, k: 1.05 } }, lean: 0.15, nodN: 0.1 })],                                                                  /* sinks, lowering him */
+    [45.5, mk({ leg: NKN, lean: 0.5, nodN: -0.1 })],
+    [47, mk({ leg: NKN, lean: 0.92, nodN: -0.35 }), 'lin'],                                                                                                           /* drives him into the floor = KO */
+    [49, mk({ leg: NKN, lean: 0.74, nodN: -0.25 })], [57, mk({ leg: NKN, lean: 0.66, nodN: -0.3 })],                                                                   /* holds a beat */
+    [60, mk({ leg: NKN, arm: { L: { a: 0.6, b: 0.6 }, R: { a: 0.55, b: 0.6 } }, lean: 0.6, nodN: -0.3 })],                                                             /* lets go */
+    [65, mk({ leg: { L: { t: 0.6, k: 1.0 }, R: { t: -0.15, k: 0.6 } }, arm: { L: { a: 0.3, b: 0.9 }, R: { a: 0.3, b: 0.9 } }, lean: 0.35, nodN: -0.15 })],          /* rising */
+    [72, mk({ leg: { L: { t: 0.06, k: 0.1 }, R: { t: -0.08, k: 0.08 } }, arm: { L: { a: 0.12, b: 0.5 }, R: { a: 0.1, b: 0.45 } }, lean: 0.04, nodN: -0.05 })]          /* stands over him */
+  ];
+  function vm(o) { return mk(Object.assign({ mouth: 'pain' }, o)); }
+  function vlimp(air) { return mk({ leg: { L: { t: 0.22, k: 0.5 }, R: { t: 0.3, k: 0.6 } }, arm: { L: { a: 0.3, b: 0.25 }, R: { a: 0.25, b: 0.3 } }, lean: -0.4, nodN: 0.45, air: air, eyes: 'shut', mouth: 'pain' }); }
+  var VN = [ /* Sabu, facing away (right) */
+    [0, UP], [17.4, UP],
+    [18, vm({ leg: { L: { t: 0.1, k: 0.15 }, R: { t: -0.05, k: 0.1 } }, arm: { L: { a: 1.2, b: 1.3 }, R: { a: 1.1, b: 1.4 } }, lean: -0.16, nodN: -0.3, air: 2 }), 'lin'],        /* the arm takes his neck */
+    [21, vm({ leg: { L: { t: 0.35, k: 0.5 }, R: { t: 0.05, k: 0.2 } }, arm: { L: { a: 2.0, b: 1.5 }, R: { a: 1.9, b: 1.6 } }, lean: -0.36, nodN: -0.45, air: 9 }), 'out'],        /* hauled back, up on his toes */
+    [24, vm({ leg: { L: { t: 0.95, k: 1.3 }, R: { t: 0.15, k: 0.3 } }, arm: { L: { a: 2.1, b: 1.4 }, R: { a: 1.8, b: 1.6 } }, lean: -0.42, nodN: -0.35, air: 14 })],             /* kicks */
+    [27, vm({ leg: { L: { t: 0.2, k: 0.35 }, R: { t: 1.05, k: 1.4 } }, arm: { L: { a: 1.9, b: 1.6 }, R: { a: 2.1, b: 1.3 } }, lean: -0.34, nodN: -0.5, air: 12 })],
+    [30, vm({ leg: { L: { t: 0.85, k: 1.1 }, R: { t: 0.3, k: 0.5 } }, arm: { L: { a: 2.0, b: 1.5 }, R: { a: 1.8, b: 1.5 } }, lean: -0.44, nodN: -0.3, air: 13 })],
+    [33, vm({ leg: { L: { t: 0.35, k: 0.6 }, R: { t: 0.55, k: 0.85 } }, arm: { L: { a: 1.5, b: 1.2 }, R: { a: 1.4, b: 1.3 } }, lean: -0.4, nodN: -0.15, air: 12 })],           /* weaker */
+    [36, vlimp(11)], [40, vlimp(10)],                                                                                                                                          /* goes limp: arms drop, head lolls */
+    [43, mk({ leg: { L: { t: 1.25, k: 0.7 }, R: { t: 1.15, k: 0.9 } }, arm: { L: { a: 0.5, b: 0.3 }, R: { a: 0.4, b: 0.3 } }, lean: -0.85, nodN: 0.25, air: 12, eyes: 'shut', mouth: 'pain' })], /* lowered, legs fold out */
+    [45.5, mk({ leg: { L: { t: 1.5, k: 0.35 }, R: { t: 1.4, k: 0.5 } }, arm: { L: { a: 1.0, b: 0.3, s: 0.4 }, R: { a: 0.9, b: 0.3, s: 0.4 } }, lean: -1.12, nodN: -0.1, air: 16, eyes: 'shut', mouth: 'pain' })],
+    [46.6, mk({ leg: { L: { t: 1.7, k: 0.5 }, R: { t: 1.6, k: 0.6 } }, arm: { L: { a: 1.6, b: 0.3, s: 0.5 }, R: { a: 1.4, b: 0.4, s: 0.5 } }, lean: -1.4, nodN: -0.2, air: 7, eyes: 'shut', mouth: 'pain' }), 'lin'], /* the last inches (slow motion) */
+    [47, mk(Object.assign({}, FLAT, { leg: { L: { t: 1.9, k: 1.1 }, R: { t: 1.8, k: 1.0 } }, arm: { L: { a: 2.2, b: 0.3, s: 0.6 }, R: { a: 2.0, b: 0.4, s: 0.6 } }, nodN: -0.6, air: 0 })), 'lin'], /* slammed flat: knees jerk up, head snaps */
+    [48.2, mk(Object.assign({}, FLAT, { air: 3.5, leg: { L: { t: 1.45, k: 0.4 }, R: { t: 1.4, k: 0.5, s: 0.16 } }, nodN: 0.25 })), 'out'],                                  /* the bounce */
+    [49.6, mk(FLAT)], [72, mk(FLAT)]
+  ];
+  function pupN(f) { return f < 17.4 || f >= 49.6 ? null : f >= 36 ? 2 : [2, 0, 3, 0][Math.floor((f - 17.4) / 2.6) % 4]; } /* flailing hurt frames while he fights the hold; limp after */
+  F.TD2.NAILS = { N: 73, ko: 47, slo: 46.2, hs: 0.12, hitSnd: 'opn_blunt',
+    mood: function (f) { return f >= 13.6 && f < 16.6 ? 'startle' : f >= 16.6 && f < 19.5 ? 'surp' : f >= 19.5 && f < 36 ? 'pain' : null; },
+    rate: function (f) { return f < 12 ? 0.85 : f < 16.4 ? 1.05 : f < 18 ? 0.32 : f < 18.14 ? 0.03 : f < 21 ? 1.25 : f < 36 ? 0.55 : f < 42 ? 0.8 : f < 46.2 ? 1.35 : f < 47 ? 0.08 : f < 58 ? 0.9 : 1.2; },
+    state: function (f, vic, o, K) { A = AR;
+      var vx = o.vx, pull = -7 * K * ez((f - 18) / 3), vo = { cx: vx + pull, gy: o.gy, k: K }, z0 = { cx: 0, gy: 0, k: K }, vP = trk(VN, f), aP, ax, C = this._c, pf = pupN(f); if (pf != null) { vP.pup = 1; vP.pupF = pf; }
+      if (!C || C.vic !== vic || C.K !== K) { C = this._c = { vic: vic, K: K, xs: [] }; var r = 0, prev = null;
+        for (var i = 0; i <= 12; i++) { var P = F.rotoCw(i / 12, 'NAILS'), J = jts('NAILS', P), st = P.stance, x = { L: J.ankL[0] * Math.cos(A) + J.ankL[2] * Math.sin(A), R: J.ankR[0] * Math.cos(A) + J.ankR[2] * Math.sin(A) }; if (prev) r -= x[st] - prev[st]; prev = x; C.xs.push(r); }
+        var vo21 = { cx: vx - 7 * K, gy: o.gy, k: K }, Jv = jts(vic, VN[3][1]), vch = scr(Jv.pel, vo21), Jn = jts('NAILS', NK[3][1]), nch = scr(Jn.pel, z0);
+        C.xC = vch[0] - nch[0] - 22 * K; /* his hips tight behind Sabu's */
+        var Jf = jts(vic, mk(FLAT)), vh = scr(Jf.head, vo21), Jk = jts('NAILS', NK[7][1]), kk = scr(Jk.kneeL, z0); C.xK = vh[0] - kk[0] - 9 * K; /* kneels at his head */
+        C.x12 = C.xC - 26 * K; }
+      if (f < 12) { aP = F.rotoCw(f / 12, 'NAILS'); ax = C.x12 + (C.xs[Math.floor(f)] - C.xs[12]) * K; }
+      else { aP = trk(NK, f); ax = f < 18 ? lerp(C.x12, C.xC, ez((f - 12) / 6)) : f < 38 ? C.xC + 2 * K * Math.sin((f - 18) * 0.9) * (1 - ez((f - 34) / 4)) : f < 46.5 ? lerp(C.xC, C.xK, ez((f - 38) / 8.5)) : f < 60 ? C.xK : lerp(C.xK, C.xK - 18 * K, ez((f - 60) / 12)); }
+      aP.mouth = 'grit'; var ao = { cx: ax, gy: o.gy, k: K };
+      /* the choke: right forearm across the front of his throat, left hand cupping the back of his head (f16.6 -> lets go f60) */
+      var w = ez((f - 16.6) / 1.4) * (1 - ez((f - 57) / 3)), hk = w > 0.01;
+      if (hk) { var Jv2 = jts(vic, vP), nk = scr(Jv2.neck, vo), hd = scr(Jv2.head, vo), aJ = jts('NAILS', aP), r0 = scr(aJ.handR, ao), l0 = scr(aJ.handL, ao);
+        reach('NAILS', aP, 'R', lerp(r0, [nk[0] + 11 * K, nk[1] + 2 * K], w), ao, 6);
+        reach('NAILS', aP, 'L', lerp(l0, [hd[0] - 9 * K, hd[1] + 1 * K], w), ao, -6); }
+      var Jv3 = jts(vic, vP);
+      return { f: f, list: [{ who: 'NAILS', P: aP, o: ao, hk: hk }, { who: vic, P: vP, o: vo }], fxPt: scr(Jv3.chest, vo), floorX: scr(Jv3.chest, vo)[0], slamX: scr(Jv3.pel, vo)[0], drift: 0 }; },
+    cues: [[13.6, function (X) { X.snd('whoosh_c', 0.22, 0.9); }], /* the soft last step: he hears it */ [16.4, function (X) { X.snd('whoosh_b', 0.3, 0.7); X.duck(); }], /* the grab coming: music ducks */
+      [18, function (X) { X.thump(0.46); X.snd('hit_c', 0.3, 0.6); X.shake(2.4, 180); X.push(260); }], /* the forearm takes his throat: hit-stop (rate), push-in, shake */
+      [21.5, function (X) { X.snd('kick', 0.16, 0.7); }], [26.5, function (X) { X.snd('kick', 0.14, 0.65); }], [31, function (X) { X.snd('kick', 0.1, 0.6); }], /* heels scuffing the floor */
+      [48.2, function (X) { X.thud(); }], /* the bounce */ [60, function (X) { X.unduck(0.4); }] /* he lets go: the music comes back up */] };
+  /* paint: Nails behind (drawn first), Sabu over him, then Nails's choking forearm + the hand behind the head laid back over Sabu (clip of the same figure) */
+  F.TD2.paintNails = function (g, S, K) { A = AR; var r = S.list[0], v = S.list[1];
+    var ro = { A: A, cx: r.o.cx, gy: r.o.gy, k: K, pitch: 0 }, vo2 = { A: A, cx: v.o.cx, gy: v.o.gy, k: K, pitch: 0 };
+    F.use('NAILS'); F.figure(g, cl(r.P), ro); F.use(v.who); F.figure(g, cl(v.P), vo2); if (!r.hk) return;
+    var J = jts('NAILS', r.P), P = function (k) { return scr(J[k], ro); }, M = function (a, b, u) { return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; };
+    g.save(); g.beginPath(); var R0 = 6.8 * K, ci = function (p, rr) { g.moveTo(p[0] + rr, p[1]); g.arc(p[0], p[1], rr, 0, 7); };
+    var h = P('handR'), e = P('elR'); ci(h, R0); ci(M(h, e, 0.33), R0 * 0.9); ci(M(h, e, 0.66), R0 * 0.85); ci(e, R0 * 0.8);
+    var h2 = P('handL'); ci(h2, R0 * 0.95);
+    g.clip(); F.use('NAILS'); F.figure(g, cl(r.P), ro); g.restore(); };
   var SC2 = null;
   F.TD2.paint = function (g, S, K) { A = AR; var r = S.list[0], v = S.list[1], f = S.f; F.VARS.RYO.scowl = 1;
     var ro = { A: A, cx: r.o.cx, gy: r.o.gy, k: K, pitch: 0 }, vo2 = { A: A, cx: v.o.cx, gy: v.o.gy, k: K, pitch: 0 }, hk = f >= 13.5 && f < 40, eb = f >= 20.5 && f < 31;
@@ -91275,7 +91336,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
     obj[name] = function (g, S) { var was = LW.on, R0 = LW.rig, v = S && S.list && S.list[1], V = v && R0 && R0.VARS && R0.VARS[v.who], pl = V && v.who !== 'RYO' && v.who !== 'AOI' ? palOf(LW.look) : null, c0 = V && V.COL;
       LW.on = 1; if (pl) { var C = {}; for (var k in c0) C[k] = c0[k]; for (var k2 in pl) C[k2] = pl[k2]; V.COL = C; }
       try { return p0.apply(this, arguments); } finally { LW.on = was; if (pl) V.COL = c0; } }; obj[name].lwP = 1; };
-  var R = null; function rig() { if (R) return R; try { RIGSRC.call(window); R = window.RA; LW.wrap(R); LW.rig = R; if (R && R.TD2) { LW.paintOn(R.TD2, 'paint'); LW.paintOn(R.TD2, 'paintAoi'); } } catch (e) { ev('world:td3:err:rig:' + (e && e.message)); } return R; }
+  var R = null; function rig() { if (R) return R; try { RIGSRC.call(window); R = window.RA; LW.wrap(R); LW.rig = R; if (R && R.TD2) { LW.paintOn(R.TD2, 'paint'); LW.paintOn(R.TD2, 'paintAoi'); LW.paintOn(R.TD2, 'paintNails'); } } catch (e) { ev('world:td3:err:rig:' + (e && e.message)); } return R; }
   AMBS.alley.Z = 1.55; AMBS.alley.Z1 = 1.42; /* Erik: medium close-up 1.4-1.6x (was 2.5 / 1.8) */
   /* victim build: the enemy's own painted rig when the cast pass made one, else the nearest generic build (THUG_S slim / THUG_T thick) */
   /* Enemies without their own rig yet (listed in AUDIT.md "Alley Cat takedown builds"): thick = bouncers / doormen / bosozoku; female = the shared
@@ -91327,32 +91388,33 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
     return X; };
   var START = { ryo: 0, aoi: 30 };
   function play(r, T, who, flip, impact, done, vdir) {
-    var F = rig(), q = T.q, s = q.s, ryo = who !== 'aoi', P = F && F.TD2 && F.TD2[ryo ? 'RYO' : 'AOI'];
+    var F = rig(), q = T.q, s = q.s, nl = who === 'nails', ryo = who !== 'aoi', P = F && F.TD2 && F.TD2[nl ? 'NAILS' : ryo ? 'RYO' : 'AOI'];
     if (!P || !s || !s.el) { ev('world:td3:nofig'); impact(); done(); return; }
-    var A = W.ambOn, demo = !A, crew = !demo && typeof opnMates === 'function' ? opnMates(q).filter(function (o) { return o.s && o.s.el && !o.off && !o.downed && !o.ambd; }).length : 0;
+    var A = W.ambOn, cine = !!T.cine, demo = !A && !cine, crew = !demo && !cine && typeof opnMates === 'function' ? opnMates(q).filter(function (o) { return o.s && o.s.el && !o.off && !o.downed && !o.ambd; }).length : 0;
     /* Erik t1770u/t1771u: a LONE enemy stays down (KO), a GROUP goes to battle from the hit freeze (free first turn / downed opening still apply).
      * Replaces the level-gap rule for Alley Cat only: fx is the same object ambStrike's done() reads, so it is set in place. */
     if (A && A.fx) { if (!crew) { A.fx.ko = 1; } else if (A.fx.ko) { delete A.fx.ko; var f2 = ambFx('back', 0); for (var kf in f2) A.fx[kf] = f2[kf]; } }
-    var ko = demo || !!(A.fx && A.fx.ko), /* no ambOn = the Nails-gang shadow demo (n13 GGD-27): plays through like a lone KO, no sting */ vic = vicOf(q.id), mir = T.x0 > s.x; /* attacker on his right: mirror */ if (root.FFF_SPV) vic = root.FFF_SPV.begin(F, q, vic, 'back', 'side', mir); /* @@SPVIC */
-    var ofk = typeof ofEq === 'function' ? ofEq(who) : null, ME = ryo ? 'RYO' : 'AOI', keepV = F.VARS[ME]; if (ofk && F.VARS[ME + '_' + ofk]) F.VARS[ME] = F.VARS[ME + '_' + ofk];
-    var K = SPH * (s.k || 1) * (235 / 272) / hOf(ME), CW = 300, CH = 200, vxC = 210, gyC = CH - 14, RS = Math.min(4, 2 * Math.max(1, W.S || 1)); if (root.FFF_AMBLW) { root.FFF_AMBLW.f = SPH * (s.k || 1) / 256; root.FFF_AMBLW.look = root.FFF_AMBLW.lookOf(q); } /* GG ambushsoft: sprite line weight + his sprite's colours */
+    var ko = demo || cine || !!(A.fx && A.fx.ko), /* no ambOn = the Nails-gang shadow demo (n13 GGD-27): plays through like a lone KO, no sting */ vic = vicOf(q.id), mir = T.x0 > s.x; /* attacker on his right: mirror */ if (root.FFF_SPV) vic = root.FFF_SPV.begin(F, q, vic, 'back', 'side', mir); /* @@SPVIC */
+    var ofk = !nl && typeof ofEq === 'function' ? ofEq(who) : null, ME = nl ? 'NAILS' : ryo ? 'RYO' : 'AOI', keepV = F.VARS[ME]; if (ofk && F.VARS[ME + '_' + ofk]) F.VARS[ME] = F.VARS[ME + '_' + ofk];
+    var K = SPH * (s.k || 1) * (235 / 272) / hOf(ME), CW = 300, CH = 200, vxC = 210, gyC = CH - 14, RS = cine ? 4 : Math.min(4, 2 * Math.max(1, W.S || 1)); if (root.FFF_AMBLW) { root.FFF_AMBLW.f = SPH * (s.k || 1) / 256; root.FFF_AMBLW.look = root.FFF_AMBLW.lookOf(q); } /* GG ambushsoft: sprite line weight + his sprite's colours */
     var cv = document.createElement('canvas'); cv.className = 'td3'; cv.width = CW * RS; cv.height = CH * RS; var g = cv.getContext('2d');
     cv.style.cssText = 'position:absolute;left:0;top:0;width:' + CW + 'px;height:' + CH + 'px;pointer-events:none;transform:translate3d(' + (s.x - (mir ? CW - vxC : vxC)).toFixed(1) + 'px,' + (s.y - gyC).toFixed(1) + 'px,0)' + (mir ? ' scaleX(-1)' : '') + ';transform-origin:50% 50%;z-index:' + (102 + Math.round(s.y));
     var wv0 = document.getElementById('wv') || document.body, qms = [].slice.call(wv0.querySelectorAll('.qmark,.wemo,[class*="ntc"],[class*="sus"],[class*="qm"]')).concat([].slice.call(wv0.querySelectorAll('i,b,span,div')).filter(function (e) { return !e.childElementCount && /^[!?\u2757\u2753]$/.test((e.textContent || '').trim()); })).filter(function (e) { return e !== cv && e.style.visibility !== 'hidden'; }); qms.forEach(function (e) { e.style.visibility = 'hidden'; }); /* no ! / ? bubble over the takedown */
     layer.appendChild(cv); var vis0 = [r.el.style.visibility, s.el.style.visibility]; r.el.style.visibility = 'hidden'; s.el.style.visibility = 'hidden';
     var imp0 = impact; impact = function () { var p0 = AU.play; AU.play = function (n) { if (n === 'hit' || n === 'hit_b') return null; return p0.apply(this, arguments); }; try { imp0(); } finally { AU.play = p0; } }; /* the takedown's own hit sound only */
-    var paint = ryo ? F.TD2.paint : F.TD2.paintAoi, f = START[who] || 0, last = opnNow(), fz = 0, hitDone = false, ended = false, tok = W.td3Tok = (W.td3Tok || 0) + 1;
+    var paint = nl ? F.TD2.paintNails : ryo ? F.TD2.paint : F.TD2.paintAoi, f = START[who] || 0, last = opnNow(), fz = 0, hitDone = false, ended = false, tok = W.td3Tok = (W.td3Tok || 0) + 1;
     var AX = ACX.ctx(cv, mir, CW, CH, gyC, demo), cuF = {}, sloOn = false, dtL = 0;
     ev('world:td3:start:' + who + ':' + q.id + ':' + vic + ':' + (ko ? 'ko' : 'fight') + ':' + (vdir || (mir ? 'left' : 'right')));
-    if (!demo) { try { ambStingZ1(s, r); } catch (eZ) {} } else cv.style.filter = 'drop-shadow(0 0 5px rgba(150,205,255,.85))';
+    var zp0 = ACX.ZP, z10 = AMBS.alley.Z1; if (cine && T.zp) ACX.ZP = T.zp; /* @@NAILSDEMO: a scene can ask for a closer camera */
+    if (!demo) { if (cine && T.z1) AMBS.alley.Z1 = T.z1; try { ambStingZ1(s, r); } catch (eZ) {} AMBS.alley.Z1 = z10; } else cv.style.filter = 'drop-shadow(0 0 5px rgba(150,205,255,.85))';
     function draw() { g.setTransform(RS, 0, 0, RS, 0, 0); g.clearRect(0, 0, CW, CH); var S = P.state(f, vic, { vx: vxC, gy: gyC }, K); if (root.FFF_SPV) root.FFF_SPV.tick(f, S, P.mood ? P.mood(f) : null); paint(g, S, K); AX.draw(g, dtL); dtL = 0; return S; }
-    function restore() { try { if (AX) AX.unduck(0.4); } catch (eU) {} F.VARS[ME] = keepV; qms.forEach(function (e) { e.style.visibility = ''; }); if (F.TD2 && F.TD2._lk) { F.TD2._lk.forEach(function (c) { c.width = c.height = 0; }); F.TD2._lk = null; } } /* GG alleysoft: the headlock overlay canvases are let go when the takedown ends (no memory held between takedowns) */
+    function restore() { try { if (AX) AX.unduck(0.4); } catch (eU) {} if (cine) ACX.ZP = zp0; F.VARS[ME] = keepV; qms.forEach(function (e) { e.style.visibility = ''; }); if (F.TD2 && F.TD2._lk) { F.TD2._lk.forEach(function (c) { c.width = c.height = 0; }); F.TD2._lk = null; } } /* GG alleysoft: the headlock overlay canvases are let go when the takedown ends (no memory held between takedowns) */
     function finish(S) { if (ended) return; ended = true; restore(); var a = S && S.list[0];
       if (a) { var wx = mir ? s.x + (vxC - a.o.cx) : s.x - (vxC - a.o.cx); if (typeof okAt !== 'function' || okAt(wx, s.y)) r.x = wx; r.y = s.y; r.dir = mir ? 1 : 2; }
       r.el.style.visibility = vis0[0]; r.sheet = null; place(r, 0); T.gone = 1;
       ev('world:td3:end:' + (ko ? 'ko' : 'fight') + ':' + Math.round(opnNow() - t0));
       if (ko) { if (S && S.drift) { s.x += (mir ? -1 : 1) * S.drift; place(s, 0); } /* @@AC2: he was swept forward as he fell */ var I = W.inside, D = I && typeof INT !== 'undefined' ? INT[I.id] : null; s.el.style.visibility = vis0[1];
-        if (!demo && D && D.dg && typeof lieEl === 'function') { var lk = lieEl(q.id, s.x, s.y, s.k, !mir, 0); if (lk) { layer.appendChild(lk); s.el.style.visibility = 'hidden'; lk.lieFr(1); setTimeout(function () { lk.classList.add('out'); setTimeout(function () { lk.remove(); }, 700); }, 1600); } }
+        if (!demo && (cine || (D && D.dg)) && typeof lieEl === 'function') { var lk = lieEl(q.id, s.x, s.y, s.k, !mir, 0); if (lk) { layer.appendChild(lk); s.el.style.visibility = 'hidden'; lk.lieFr(1); if (cine) { T.lie = lk; try { W.ints.push({ el: lk }); } catch (eI) {} } else setTimeout(function () { lk.classList.add('out'); setTimeout(function () { lk.remove(); }, 700); }, 1600); } }
         cv.remove(); done(); return; }
       /* crew: the battle comes on from the freeze frame; the frozen pair stays on the map until the fight screen covers it */
       done(); var n = 0; (function off() { var gm = document.getElementById('game'); if (++n < 60 && !(gm && gm.classList.contains('on'))) { setTimeout(off, 100); return; } setTimeout(function () { cv.remove(); if (s.el) s.el.style.visibility = vis0[1]; }, 400); })(); }
@@ -91364,10 +91426,12 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
       if (P.slo != null && !sloOn && f >= P.slo && !hitDone) { sloOn = true; AX.slo(); AX.push(Math.round((P.ko - P.slo) / (30 * P.rate(P.slo)) * 1000)); ev('world:td3:slo:' + who); } /* @@AC2: slow motion + push-in toward the hit */
       if (P.rate) { var rem = dt; while (rem > 1e-6) { var sd = Math.min(rem, 0.004); rem -= sd; f += sd * 30 * P.rate(f); if (!hitDone && f >= P.ko) { f = P.ko; break; } if (P.slo != null && !sloOn && f >= P.slo) { sloOn = true; AX.slo(); AX.push(Math.round((P.ko - f) / (30 * P.rate(f)) * 1000)); ev('world:td3:slo:' + who); } } } else f += dt * 30 * ts; if (P.cues) P.cues.forEach(function (c, ci) { if (!cuF[ci] && f >= c[0] && (!hitDone || c[0] > P.ko)) { cuF[ci] = 1; try { c[1](AX, P.state(f, vic, { vx: vxC, gy: gyC }, K), K); } catch (eC) { ev('world:ac2:err:cue:' + (eC && eC.message)); } } });
       if (!hitDone && f >= P.ko) { f = P.ko; hitDone = true; fz = P.hs || 0.33; var S0 = draw();
-        try { AU.play(ryo ? 'opn_punch' : 'opn_blunt', { gain: 0.9 }); } catch (eA) {} var AL = AMBS.alley, al0 = [AL.sh, AL.lite, AL.Z]; AL.sh = 0; AL.lite = 1; if (sloOn) AL.Z = Math.max(AL.Z, ACX.ZP + 0.05); try { impact(); } finally { AL.sh = al0[0]; AL.lite = al0[1]; AL.Z = al0[2]; } try { AX.hit(S0, K); } catch (eH) { ev('world:ac2:err:' + (eH && eH.message)); } try { opnRumble('ambRyoBack'); } catch (eR) {} ev('world:td3:hit:' + who); root.requestAnimationFrame(tick); return; }
+        try { AU.play(P.hitSnd || (ryo ? 'opn_punch' : 'opn_blunt'), { gain: 0.9 }); } catch (eA) {} var AL = AMBS.alley, al0 = [AL.sh, AL.lite, AL.Z]; AL.sh = 0; AL.lite = 1; if (sloOn) AL.Z = Math.max(AL.Z, ACX.ZP + 0.05); try { impact(); } finally { AL.sh = al0[0]; AL.lite = al0[1]; AL.Z = al0[2]; } try { AX.hit(S0, K); } catch (eH) { ev('world:ac2:err:' + (eH && eH.message)); } try { opnRumble('ambRyoBack'); } catch (eR) {} ev('world:td3:hit:' + who); root.requestAnimationFrame(tick); return; }
       if (f >= P.N - 1) { f = P.N - 1; finish(draw()); return; }
       draw(); root.requestAnimationFrame(tick); })(); }
-  root.FFF_TD3 = { play: play, vicOf: vicOf, rig: rig };
+  function startDX(who, q) { var F = rig(), nl = who === 'nails', P = F.TD2[nl ? 'NAILS' : who === 'aoi' ? 'AOI' : 'RYO'], s = q.s, K = SPH * (s.k || 1) * (235 / 272) / hOf(nl ? 'NAILS' : who === 'aoi' ? 'AOI' : 'RYO');
+    var S0 = P.state(START[who] || 0, vicOf(q.id), { vx: 210, gy: 186 }, K); return 210 - S0.list[0].o.cx; }
+  root.FFF_TD3 = { play: play, vicOf: vicOf, rig: rig, startDX: startDX };
   try { opnTDPlay = play; } catch (eW) {}
   ev('world:td3:ready');
 } catch (eT) { try { ev('world:td3:err:' + (eT && eT.message)); } catch (e2) {} } })();
