@@ -63336,7 +63336,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
       { id: 's2_stair', r: [880, 248, 1090, 548], at: [860, 580], face: 0, lab: 'Stair' },
       { id: 's2_to_shop', r: [1088, 560, 1190, 770], at: [1040, 700], face: 1, lab: 'Workshop' },
       { id: 's2_talk_mori', r: [600, 280, 800, 400], at: [700, 430], face: 0, lab: 'Talk' },
-      { id: 's2_talk_nao', r: [370, 540, 490, 660], at: [430, 700], face: 0, lab: 'Talk' },
+      { id: 's2_talk_nao', r: [410, 660, 530, 780], at: [470, 810], face: 0, lab: 'Talk' },
       { id: 's2_talk_haru', r: [190, 400, 310, 500], at: [250, 545], face: 0, lab: 'Talk' }] });
   C2W.doors.nq_mshop = SHOP_DOOR; C2W.doors.nq_mina = LOB_DOOR;
   if (typeof c2DoorOf === 'function') {
@@ -63541,7 +63541,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
       MORI = NAO = HARU = null; return;
     }
     if (!(MORI && MORI.el && MORI.el.parentNode)) { MORI = npc('nq_mori', 700, 326, Math.PI / 2); try { MORI.el.style.clipPath = 'inset(0 0 36% 0)'; } catch (eC) {} } /* GGD-326 review: Mori-san stands BEHIND the reception counter (block 620-820 x 300-388), legs hidden below the desktop line; was at y 360, on top of the desk */
-    if (!(NAO && NAO.el && NAO.el.parentNode)) NAO = npc('nq_nao', 430, 620, Math.PI / 2); /* GGD-326: beside the sofa, not standing in it */
+    if (!(NAO && NAO.el && NAO.el.parentNode)) NAO = npc('nq_nao', 470, 740, Math.PI / 2); /* GGD-326: on open floor in front of the sofa, clear of the sofa and the potted plant */
     if (!(HARU && HARU.el && HARU.el.parentNode)) HARU = npc('nq_haru', 250, 482, Math.PI / 2); /* GGD-326: in front of the mailboxes, not inside them */
   }
 
