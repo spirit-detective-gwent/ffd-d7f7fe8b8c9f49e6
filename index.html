@@ -22026,7 +22026,7 @@ function ptPaintUrl(who, mood) {
 }
 /* bosseye (Ernest t4209u): the same _hi twins for the Ch1 bosses (Gouki, Mizuno, Kurata, Bando, Saeki). maiq (Ernest t4191u): Kurosawa Mai's intro card + boss splash cards (reveal, versus) use a 720x960 portrait (same design as the 360x480 one);
    dialogue lines keep the normal 360x480 file. ptHi() maps portraits/<id>_<mood>.webp to its _hi twin when one exists. */
-var PT_HI = { mai_calm: 1, mai_angry: 1, gouki_calm: 1, gouki_angry: 1, mizuno_calm: 1, mizuno_angry: 1, kurata_calm: 1, kurata_angry: 1, bando_calm: 1, bando_angry: 1, saeki_calm: 1, saeki_angry: 1 };
+var PT_HI = { mai_calm: 1, mai_angry: 1, gouki_calm: 1, gouki_angry: 1, mizuno_calm: 1, mizuno_angry: 1, kurata_calm: 1, kurata_angry: 1, bando_calm: 1, bando_angry: 1, saeki_calm: 1, saeki_angry: 1, /* ch2hq: the Ch2 bosses' 720x960 _hi twins */ shigure_calm: 1, shigure_angry: 1, nails_calm: 1, nails_angry: 1, jin_calm: 1, jin_angry: 1, goda_calm: 1, goda_angry: 1, masa_calm: 1, masa_angry: 1, kaneda_calm: 1, kaneda_angry: 1, kagero_calm: 1, kagero_angry: 1, flip_neutral: 1, flip_angry: 1, jrkanzaki_neutral: 1, jrogata_neutral: 1 };
 function ptHi(u) { var m = /^portraits\/([a-z0-9]+_[a-z0-9]+)\.webp$/.exec(String(u || '')); return (m && PT_HI[m[1]]) ? 'portraits/' + m[1] + '_hi.webp' : u; }
 /* v6568-studentpics: the opening students (tut1/2/3) only ever talk after Ryo's fire has knocked the spirit out ("The purple is gone
    from their eyes"), so their scene lines show the freed (_beaten) bust. The possessed neutral/angry busts stay for versus boxes, the K.O. screen and the Codex. */
@@ -22347,7 +22347,7 @@ function bossEnt(id, lines, done, opt) { opt = opt || {}; var C = CHAR_INTRO[id]
 var SPL = {
   gouki_reveal: { kind: 'reveal', p: ['gouki', 'angry'], c1: '#b98cff', c2: '#ff2d4d', bg: '#0d0618', word: 'UNBEATABLE.', sub: 'GOUKI DAIMON', crop: [180, 232, 316], box: [0.10, 0.76], tilt: 4, dir: -1 },
   gouki_eyes: { kind: 'beat', eye: 'gouki_eye', p: ['gouki', 'calm'], c1: '#b98cff', c2: '#ff2d4d', bg: '#0a0610', band: [36, 126, 288, 94], ms: 700 },
-  jin_eyes: { kind: 'beat', p: ['jin', 'angry'], c1: '#b6ff3c', c2: '#ff3fa4', bg: '#07140a', band: [18, 118, 324, 92], ms: 680 },
+  jin_eyes: { kind: 'beat', eye: 'jin_eye', p: ['jin', 'angry'], c1: '#b6ff3c', c2: '#ff3fa4', bg: '#07140a', band: [18, 118, 324, 92], ms: 680 },
   vs_gouki: { kind: 'vs', vs: 'full', team: [['ryo', 'angry', '#ff9a3c', 196, 182], ['aoi', 'angry', '#6ec8ff', 188, 176]], p: ['gouki', 'angry', '#b98cff', 178, 168], c1: '#ffd23c', c2: '#ff2d4d', bg: '#0b0610', names: ['RYO', 'AOI', 'GOUKI'], ms: 1500 },
   vs_jin: { kind: 'vs', vs: 'lite', team: [['ryo', 'angry', '#ff9a3c', 196, 182], ['aoi', 'angry', '#6ec8ff', 188, 176]], p: ['jin', 'angry', '#b6ff3c', 175, 168], c1: '#b6ff3c', c2: '#ff3fa4', bg: '#07100c', names: ['RYO', 'AOI', 'JIN'], ms: 820 },
   mizuno_reveal: { kind: 'reveal', p: ['mizuno', 'angry'], c1: '#e0c56e', c2: '#7a3cff', bg: '#0a0c14', word: 'LIBRARIAN.', sub: 'MIZUNO SHO', crop: [180, 228, 316], box: [0.10, 0.76], tilt: 3, dir: 1 },
@@ -22363,29 +22363,33 @@ var SPL = {
   bando_eyes: { kind: 'beat', eye: 'bando_eye', p: ['bando', 'angry'], c1: '#ff4d55', c2: '#9b6bff', bg: '#0c0812', band: [18, 106, 324, 92], ms: 700 },
   vs_bando: { kind: 'vs', vs: 'lite', team: [['ryo', 'angry', '#ff9a3c', 196, 182], ['aoi', 'angry', '#6ec8ff', 188, 176]], p: ['bando', 'angry', '#ff4d55', 176, 168], c1: '#ff4d55', c2: '#9b6bff', bg: '#0c0812', names: ['RYO', 'AOI', 'BANDO'], ms: 820 },
   masa_reveal: { kind: 'reveal', p: ['masa', 'angry'], c1: '#ffcc22', c2: '#ff6a18', bg: '#120a04', word: 'FOREMAN.', sub: 'MASA', crop: [180, 240, 320], box: [0.10, 0.76], tilt: 3, dir: 1 },
-  masa_eyes: { kind: 'beat', p: ['masa', 'angry'], c1: '#ffcc22', c2: '#ff6a18', bg: '#120a04', band: [18, 83, 324, 92], ms: 700 },
+  masa_eyes: { kind: 'beat', eye: 'masa_eye', p: ['masa', 'angry'], c1: '#ffcc22', c2: '#ff6a18', bg: '#120a04', band: [18, 83, 324, 92], ms: 700 },
   vs_masa: { kind: 'vs', vs: 'lite', team: [['ryo', 'angry', '#ff9a3c', 196, 182], ['aoi', 'angry', '#6ec8ff', 188, 176]], p: ['masa', 'angry', '#ffcc22', 180, 175], c1: '#ffcc22', c2: '#ff6a18', bg: '#120a04', names: ['RYO', 'AOI', 'MASA'], ms: 820 },
   saeki_reveal: { kind: 'reveal', p: ['saeki', 'angry'], c1: '#e8c24a', c2: '#e31c2a', bg: '#0c0a10', word: 'HALL MONITOR.', sub: 'SAEKI', crop: [180, 226, 316], box: [0.10, 0.76], tilt: -3, dir: -1 },
   vs_saeki: { kind: 'vs', vs: 'lite', team: [['ryo', 'angry', '#ff9a3c', 196, 182], ['aoi', 'angry', '#6ec8ff', 188, 176]], p: ['saeki', 'angry', '#e8c24a', 178, 168], c1: '#e8c24a', c2: '#e31c2a', bg: '#0c0a10', names: ['RYO', 'AOI', 'SAEKI'], ms: 820 },
   shigure_reveal: { kind: 'reveal', p: ['shigure', 'angry'], c1: '#c5d0dc', c2: '#4a7cff', bg: '#0a0c12', word: 'ENFORCER.', sub: 'BAN SHIGURE', crop: [180, 232, 316], box: [0.10, 0.76], tilt: 4, dir: 1 },
   vs_shigure: { kind: 'vs', vs: 'lite', team: [['ryo', 'angry', '#ff9a3c', 196, 182], ['aoi', 'angry', '#6ec8ff', 188, 176]], p: ['shigure', 'angry', '#c5d0dc', 175, 168], c1: '#c5d0dc', c2: '#4a7cff', bg: '#0a0c12', names: ['RYO', 'AOI', 'SHIGURE'], ms: 820 },
   kaneda_reveal: { kind: 'reveal', p: ['kaneda', 'angry'], c1: '#ff2d2d', c2: '#3c5ad0', bg: '#10080c', word: 'DOORMAN.', sub: 'KANEDA', crop: [180, 220, 316], box: [0.10, 0.76], tilt: -5, dir: -1 },
-  kaneda_eyes: { kind: 'beat', p: ['kaneda', 'angry'], c1: '#ff2d2d', c2: '#3c5ad0', bg: '#10080c', band: [18, 66, 324, 92], ms: 700 },
+  kaneda_eyes: { kind: 'beat', eye: 'kaneda_eye', p: ['kaneda', 'angry'], c1: '#ff2d2d', c2: '#3c5ad0', bg: '#10080c', band: [18, 66, 324, 92], ms: 700 },
   vs_kaneda: { kind: 'vs', vs: 'lite', team: [['ryo', 'angry', '#ff9a3c', 196, 182], ['aoi', 'angry', '#6ec8ff', 188, 176]], p: ['kaneda', 'angry', '#ff2d2d', 178, 160], c1: '#ff2d2d', c2: '#3c5ad0', bg: '#10080c', names: ['RYO', 'AOI', 'KANEDA'], ms: 820 },
   saeki_eyes: { kind: 'beat', eye: 'saeki_eye', p: ['saeki', 'angry'], c1: '#e8c24a', c2: '#e31c2a', bg: '#0c0a10', band: [18, 120, 324, 92], ms: 700 },
-  shigure_eyes: { kind: 'beat', p: ['shigure', 'angry'], c1: '#c5d0dc', c2: '#4a7cff', bg: '#0a0c12', band: [18, 125, 324, 92], ms: 700 },
+  shigure_eyes: { kind: 'beat', eye: 'shigure_eye', p: ['shigure', 'angry'], c1: '#c5d0dc', c2: '#4a7cff', bg: '#0a0c12', band: [18, 125, 324, 92], ms: 700 },
   nails_reveal: { kind: 'reveal', p: ['nails', 'angry'], c1: '#e8c050', c2: '#7b3cff', bg: '#0a0814', word: 'TURF BOSS.', sub: 'NAILS KURODA', crop: [180, 228, 316], box: [0.10, 0.76], tilt: 3, dir: 1 },
-  nails_eyes: { kind: 'beat', p: ['nails', 'angry'], c1: '#e8c050', c2: '#7b3cff', bg: '#0a0814', band: [18, 108, 324, 92], ms: 700 },
+  nails_eyes: { kind: 'beat', eye: 'nails_eye', p: ['nails', 'angry'], c1: '#e8c050', c2: '#7b3cff', bg: '#0a0814', band: [18, 108, 324, 92], ms: 700 },
   vs_nails: { kind: 'vs', vs: 'lite', team: [['ryo', 'angry', '#ff9a3c', 196, 182], ['aoi', 'angry', '#6ec8ff', 188, 176]], p: ['nails', 'angry', '#e8c050', 178, 168], c1: '#e8c050', c2: '#7b3cff', bg: '#0a0814', names: ['RYO', 'AOI', 'NAILS'], ms: 820 },
   goda_reveal: { kind: 'reveal', p: ['goda', 'angry'], c1: '#e8b86a', c2: '#7a3220', bg: '#12080a', word: '\u014cZEKI.', sub: 'G\u014cDA DAIZ\u014c', crop: [180, 236, 320], box: [0.10, 0.76], tilt: 4, dir: -1 },
-  goda_eyes: { kind: 'beat', p: ['goda', 'angry'], c1: '#e8b86a', c2: '#7a3220', bg: '#12080a', band: [18, 105, 324, 92], ms: 700 },
-  vs_goda: { kind: 'vs', vs: 'lite', team: [['ryo', 'angry', '#ff9a3c', 196, 182], ['aoi', 'angry', '#6ec8ff', 188, 176]], p: ['goda', 'angry', '#e8b86a', 180, 175], oy: -10, c1: '#e8b86a', c2: '#7a3220', bg: '#12080a', names: ['RYO', 'AOI', 'GODA'], ms: 820 }
+  goda_eyes: { kind: 'beat', eye: 'goda_eye', p: ['goda', 'angry'], c1: '#e8b86a', c2: '#7a3220', bg: '#12080a', band: [18, 105, 324, 92], ms: 700 },
+  vs_goda: { kind: 'vs', vs: 'lite', team: [['ryo', 'angry', '#ff9a3c', 196, 182], ['aoi', 'angry', '#6ec8ff', 188, 176]], p: ['goda', 'angry', '#e8b86a', 180, 175], oy: -10, c1: '#e8b86a', c2: '#7a3220', bg: '#12080a', names: ['RYO', 'AOI', 'GODA'], ms: 820 },
+  kagero_reveal: { kind: 'reveal', p: ['kagero', 'angry'], c1: '#c9c4e8', c2: '#7a5cff', bg: '#0b0a14', word: 'THE MAN ON THE ROOF.', sub: 'KAGER\u014c', crop: [180, 228, 316], box: [0.10, 0.76], tilt: -3, dir: 1 },
+  kagero_eyes: { kind: 'beat', eye: 'kagero_eye', p: ['kagero', 'angry'], c1: '#c9c4e8', c2: '#7a5cff', bg: '#0b0a14', band: [18, 108, 324, 92], ms: 700 },
+  vs_kagero: { kind: 'vs', vs: 'lite', team: [['ryo', 'angry', '#ff9a3c', 196, 182], ['aoi', 'angry', '#6ec8ff', 188, 176]], p: ['kagero', 'angry', '#c9c4e8', 178, 168], c1: '#c9c4e8', c2: '#7a5cff', bg: '#0b0a14', names: ['RYO', 'AOI', 'KAGER\u014c'], ms: 820 },
+  flip_eyes: { kind: 'beat', eye: 'flip_eye', p: ['flip', 'angry'], c1: '#d8c24a', c2: '#2fbf9a', bg: '#08120e', band: [18, 108, 324, 92], ms: 700 }
 };
 var SPL_ON = null;
 var BENT_EASE = { mb_lib: 1, mb_art: 1, mb_cafe: 1, mb_field: 1 };
-var BENT_REVEAL = { gouki: 'gouki_reveal', mb_lib: 'mizuno_reveal', mb_art: 'mai_reveal', mb_cafe: 'kurata_reveal', mb_field: 'bando_reveal', mb2_depot: 'masa_reveal', hall_mon: 'saeki_reveal', enforcer: 'shigure_reveal', c2_doorman: 'kaneda_reveal', mb2_arcade: 'nails_reveal', mb2_sento: 'goda_reveal' };
-var BENT_BEAT = { gouki: 'gouki_eyes', mb2_game: 'jin_eyes', mb_lib: 'mizuno_eyes', mb_art: 'mai_eyes', mb_cafe: 'kurata_eyes', mb_field: 'bando_eyes', mb2_depot: 'masa_eyes', c2_doorman: 'kaneda_eyes', mb2_arcade: 'nails_eyes', mb2_sento: 'goda_eyes', hall_mon: 'saeki_eyes', enforcer: 'shigure_eyes' };
-var BENT_VS = { gouki: 'vs_gouki', mb2_game: 'vs_jin', mb_lib: 'vs_mizuno', mb_art: 'vs_mai', mb_cafe: 'vs_kurata', mb_field: 'vs_bando', mb2_depot: 'vs_masa', hall_mon: 'vs_saeki', enforcer: 'vs_shigure', c2_doorman: 'vs_kaneda', mb2_arcade: 'vs_nails', mb2_sento: 'vs_goda' };
+var BENT_REVEAL = { gouki: 'gouki_reveal', mb_lib: 'mizuno_reveal', mb_art: 'mai_reveal', mb_cafe: 'kurata_reveal', mb_field: 'bando_reveal', mb2_depot: 'masa_reveal', hall_mon: 'saeki_reveal', enforcer: 'shigure_reveal', c2_doorman: 'kaneda_reveal', mb2_arcade: 'nails_reveal', mb2_sento: 'goda_reveal', c2_boss: 'kagero_reveal' };
+var BENT_BEAT = { gouki: 'gouki_eyes', mb2_game: 'jin_eyes', mb_lib: 'mizuno_eyes', mb_art: 'mai_eyes', mb_cafe: 'kurata_eyes', mb_field: 'bando_eyes', mb2_depot: 'masa_eyes', c2_doorman: 'kaneda_eyes', mb2_arcade: 'nails_eyes', mb2_sento: 'goda_eyes', hall_mon: 'saeki_eyes', enforcer: 'shigure_eyes', c2_boss: 'kagero_eyes', n13flip: 'flip_eyes' };
+var BENT_VS = { gouki: 'vs_gouki', mb2_game: 'vs_jin', mb_lib: 'vs_mizuno', mb_art: 'vs_mai', mb_cafe: 'vs_kurata', mb_field: 'vs_bando', mb2_depot: 'vs_masa', hall_mon: 'vs_saeki', enforcer: 'vs_shigure', c2_doorman: 'vs_kaneda', mb2_arcade: 'vs_nails', mb2_sento: 'vs_goda', c2_boss: 'vs_kagero' };
 function splRng(s) { var h = 1779033703 ^ s.length; for (var i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); } return function () { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
 function splUrls(S) {
   if (S.eye) return ['world/cu/' + S.eye + '.webp?v=cr15']; /* art-c r3: the v3 eye strip, drawn as is */
@@ -67929,7 +67933,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     alias('j6_sayo', 'ck_hostess', (C2K && C2K.ck_hostess) || 1.08, 'Sayo (front desk)'); /* t3490u: was the Ch1 front-desk alias; Ch1 students do not appear in Ch2 */
     alias('j6_kanzaki', 'c2_suitR', (C2K && C2K.c2_suitR) || 1.15, 'Kanzaki', 'c2runner');
     alias('j6_ksuit', 'c2_suit', (C2K && C2K.c2_suit) || 1.15, 'Syndicate Enforcer', 'c2suit');
-    if (typeof CHAR_INTRO !== 'undefined' && !CHAR_INTRO.j6_kanzaki) CHAR_INTRO.j6_kanzaki = { kind: 'mgs', name: 'Kanzaki', sub: 'Syndicate Lieutenant', tag: 'He keeps Jin\u2019s numbers.', who: 'c2runner', mood: 'calm' };
+    if (typeof CHAR_INTRO !== 'undefined' && !CHAR_INTRO.j6_kanzaki) CHAR_INTRO.j6_kanzaki = { kind: 'mgs', name: 'Kanzaki', sub: 'Syndicate Lieutenant', tag: 'He keeps Jin\u2019s numbers.', who: 'jrkanzaki', mood: 'neutral' };
   } catch (eK) { ev('world:s2p6:err:alias2:' + (eK && eK.message)); }
   var KARA_PRICE = P6.KARA_PRICE = 8;
   roomDef('kara', 'Karaoke Kitsune \u00b7 \u30ab\u30e9\u30aa\u30b1\u72d0', 'ck_surf', {
@@ -68100,7 +68104,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   try {
     alias('j6_dealer', 'c2_suit', ((C2K && C2K.c2_suit) || 1.15) * 1.1, 'Ogata', 'c2suit');
     alias('j6_hsuit', 'c2_suit', (C2K && C2K.c2_suit) || 1.15, 'Syndicate Enforcer', 'c2suit');
-    if (typeof CHAR_INTRO !== 'undefined' && !CHAR_INTRO.j6_dealer) CHAR_INTRO.j6_dealer = { kind: 'mgs', name: 'Ogata', sub: 'Syndicate Closer', tag: 'He signs the strip over to Jin.', who: 'c2suit', mood: 'calm' };
+    if (typeof CHAR_INTRO !== 'undefined' && !CHAR_INTRO.j6_dealer) CHAR_INTRO.j6_dealer = { kind: 'mgs', name: 'Ogata', sub: 'Syndicate Closer', tag: 'He signs the strip over to Jin.', who: 'jrogata', mood: 'neutral' };
   } catch (eH) { ev('world:s2p6:err:alias3:' + (eH && eH.message)); }
   var REST_PRICE = P6.REST_PRICE = 40;
   roomDef('hchuo', 'Hotel Chuo \u00b7 \u30db\u30c6\u30eb\u4e2d\u592e', 'ck_surf', {
@@ -80546,6 +80550,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   alias('jr_ogata', 'c2_suit', 1.2, 'Ogata', 'jrogata');
   if (typeof NM !== 'undefined' && !NM.j6_kanzaki) NM.j6_kanzaki = 'Kanzaki';
   try { if (ART.j6_kanzaki_map) alias('j6_kanzaki', 'c2_suitR', null, 'Kanzaki', 'jrkanzaki'); } catch (eK) {}
+  try { Object.keys(JR_PT).forEach(function (q) { if (typeof PT_PAINT !== 'undefined' && !PT_PAINT[q]) PT_PAINT[q] = q; if (typeof PT_HAS !== 'undefined') PT_HAS[q + '_neutral'] = 1; }); } catch (eQ) {} /* ch2hq: CHAR_INTRO.j6_kanzaki / j6_dealer use who:'jrkanzaki' / 'jrogata' directly (their own HQ intro-card portraits) */
   try { if (ART.mb2_game_sit) { IMG.mb2_game_sit = ART.mb2_game_sit; if (typeof SHC !== 'undefined') SHC.mb2_game_sit = 4; } } catch (eJ) {}
   var JIN = 'mb2_game', GODA = 'mb2_sento', HUS = 'c2_hustler', KANEDA = 'c2_doorman';
   if (typeof NM !== 'undefined' && !NM.c2_doorman) NM.c2_doorman = 'Kaneda';
