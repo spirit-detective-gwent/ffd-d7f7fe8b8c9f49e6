@@ -63173,7 +63173,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   /* ---------------- state ---------------- */
   function NS() { var e = E(); if (!e.nq || typeof e.nq !== 'object') e.nq = {}; return e.nq; }
   function stg() { return NS().runs || ''; }
-  function setStg(v) { NS().runs = v; sv(); ev('world:s2p2:st:' + v); }
+  function setStg(v) { NS().runs = v; sv(); ev('world:s2p2:st:' + v); try { W.tagSig = ''; } catch (eT) {} /* GGD-321: rebuild the tap tags so the NEXT run's drop shows (they were cached from stop 1) */ }
   function talked() { var n = NS(); if (!n.runTalk) n.runTalk = {}; return n.runTalk; }
   var QID = 'cq2_s2_runs';
   var Q = { id: QID, n: 'Night Runs', giver: 'Flip, for Nails',
@@ -63582,6 +63582,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   function startRun(i) {
     if (fighting || busy()) return;
     fighting = 1;
+    try { delete talked()['w' + i]; } catch (eW) {}
     lockIn(1);
     talk(pv(VO.run[i]), function () {
       lockIn(0);
@@ -63621,18 +63622,18 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   }
   function runWon(i) {
     fighting = 0;
-    whenFree(function () {
-      talk(pv(VO.wonRun[i]), function () {
-        if (i === 0) { setStg('r2'); qStep(2); }
-        else if (i === 1) { setStg('r3'); qStep(3); }
-        else {
-          /* last runner pointed at the boat house in VO.wonRun[2]. Compassionate talks to the tenants; the others can close. */
-          takeEastTurf();
-          if (path() === 'balanced') { setStg('talk'); qStep(4); }
-          else finishQuest();
-        }
-      });
-    });
+    /* GGD-321: advance the run FIRST. The old code advanced only in the after-talk callback, and the base's own post-fight beats (reward toast /
+       first-fight talk) took the dialog over that talk, so its callback never ran and the quest stayed on stop 1 for good. */
+    var key = 'w' + i, t = talked(); if (t[key]) return; t[key] = 1;
+    if (i === 0) { setStg('r2'); qStep(2); }
+    else if (i === 1) { setStg('r3'); qStep(3); }
+    else {
+      /* last runner pointed at the boat house in VO.wonRun[2]. Compassionate talks to the tenants; the others can close. */
+      takeEastTurf();
+      if (path() === 'balanced') { setStg('talk'); qStep(4); }
+      else finishQuest();
+    }
+    later(1200, function () { whenFree(function () { talk(pv(VO.wonRun[i]), function () {}); }); });
   }
   if (typeof onFightEnd === 'function') {
     var of0 = onFightEnd;
@@ -73826,6 +73827,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
               lamps: [[400, 240, '255,214,140', 60, 0.32, 'lamp']] }
   };
   GRADE.arcade = GRADE.arcade; GRADE.game = GRADE.game;
+  var INDOOR_G = { top: 'rgba(255,200,150,.22)', bot: 'rgba(50,50,90,.26)', rain: 0, motes: 8 }; /* GGD-322 default interior grade: dust motes, never rain */
 
   function hide() { if (cv) cv.style.display = 'none'; }
 
@@ -73953,7 +73955,11 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     var rm = 'town';
     try { rm = (typeof c2Room === 'function' && c2Room()) || 'town'; } catch (e2) {}
     if (rm === 'roof') { hide(); return; }
-    var g = GRADE[rm] || (root.FFF_AMB_X && root.FFF_AMB_X[rm]) || GRADE.town; /* GGD-51 amb */
+    /* GGD-322: an interior with no grade of its own (Minato-so lobby, Funayado lookout, shop backs...) used to fall back to the TOWN grade,
+       which carries rain: 32, so streaks fell indoors. Only the town and the outdoor stealth streets (WST #wsRoom / Wagashi street) keep rain. */
+    var outdoorRm = rm === 'town' || /^wagast/.test(rm) || !!document.getElementById('wsRoom');
+    var g = GRADE[rm] || (root.FFF_AMB_X && root.FFF_AMB_X[rm]) || (outdoorRm ? GRADE.town : INDOOR_G); /* GGD-51 amb */
+    if (!outdoorRm && g.rain) g = INDOOR_G;
     if (cv.style.display === 'none') cv.style.display = '';
     var key = rm + 'x' + vw + 'x' + vh;
     if (stillKey !== key) { stillKey = key; bakeStill(g); resetParts(g, rm); }
@@ -74025,7 +74031,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     }
   }
   hook();
-  root.FFF_C2AMB = { tick: tick, hook: hook };
+  root.FFF_C2AMB = { tick: tick, hook: hook, rainN: function () { return st && st.r ? st.r.length : 0; } };
 })(window);
 /* @@FFF_HPC_BEGIN */
 /* v6.5.68 FFF_HPC: the Chapter 2 HP curve + the solo "posts" in the bathhouse and the one-room bases (Erik t807u).
@@ -96566,7 +96572,11 @@ root.c2TerrOwner = c2TerrOwner;
     if (!STREET_RX.test(k)) document.querySelectorAll('#wsRoom, .wsrise, .wswv, .wssnap').forEach(function (e) { try { e.remove(); n++; } catch (x) {} });
     if (k !== 'town' && !STREET_RX.test(k)) {
       ['wrain', 'wfxs'].forEach(function (id) { var e = document.getElementById(id); if (e && e.style.display !== 'none') { e.style.display = 'none'; n++; } });
-      if (!KNOWN[k]) { var a = document.getElementById('c2amb'); if (a && a.style.display !== 'none') { a.style.display = 'none'; try { a.getContext('2d').clearRect(0, 0, a.width, a.height); } catch (x) {} n++; } }
+      /* c2amb: C2AMB now picks a rain-free interior grade itself (GGD-322 INDOOR_G) */
+      /* GGD-322: the town-only boardwalk / quay / run-drop overlays outlived the room switch (Minato-so south boardwalk showed in every interior) */
+      ['s2MinaSouth', 's2BoatSouth', 's2GarSouth', 's2RunDrop'].forEach(function (id) { var e = document.getElementById(id); if (e && e.style.visibility !== 'hidden') { e.style.visibility = 'hidden'; e.dataset.p1h = '1'; n++; } });
+    } else if (k === 'town') {
+      document.querySelectorAll('[data-p1h]').forEach(function (e) { e.style.visibility = ''; e.removeAttribute('data-p1h'); });
     }
     if (n) { P1.n += n; evp('sweep:' + k + ':' + n); }
     return n;
