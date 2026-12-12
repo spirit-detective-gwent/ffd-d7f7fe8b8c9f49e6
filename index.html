@@ -96709,6 +96709,20 @@ root.c2TerrOwner = c2TerrOwner;
   try { if (R.FFF_TKQ && R.FFF_TKQ.VO) R.FFF_TKQ.VO.depOpen = [['n13flip', 'Masa\u2019s yard door is four streets deep. The East Canal Bridge, Minato-s\u014d Street, the South Quay, the Depot Approach.'], ['n13flip', 'Riders on all of them. Take the four and the door\u2019s ours to knock on.'], ['aoi', 'Bridge first.']]; } catch (eV) {}
   /* Sada's garage is a normal shopfront now: a tap target (like Minato-so / Hase), never a walk-in trigger on the quay -> approach path */
   try { if (typeof TRANS !== 'undefined') delete TRANS.s2_e_gar; } catch (eT) {}
+  /* Kaji (Funayado) and Sada (the quay garage) stay on as locals: with their scrapped quests never opening, their Talk tag used to do nothing.
+     They now say a short local line that follows Masa's ground (Riders still on the quay / the four streets taken), and nothing else happens. */
+  var LOC = {
+    s2_talk_kaji: { who: 'nq_kaji', pre: [['nq_kaji', 'Tide’s turning. The Riders run their bikes up the quay at this hour.'], ['nq_kaji', 'Old Funayado’s only good for watching the water now. Mind the boardwalk, it’s slick.']],
+      post: [['nq_kaji', 'Quiet on the quay since the Riders lost their streets. Haven’t heard an engine all night.'], ['nq_kaji', 'Sit a while if you like. The water doesn’t care whose name’s on the street.']] },
+    s2_talk_sada: { who: 'nq_sada', pre: [['nq_sada', 'Garage is closed to Riders’ business tonight. I just fix what rolls in.'], ['nq_sada', 'Masa’s boys still own the quay outside. Keep your head down out there.']],
+      post: [['nq_sada', 'No more Rider bikes in my bay. Funny how fast the oil stains dry.'], ['nq_sada', 'If your scooter coughs, bring it here. Cash, no questions.']] } };
+  function fillerOn(id) { var v = S().q[id]; return v != null && v !== 9; }
+  if (typeof c2ActC === 'function') { var act0 = c2ActC; c2ActC = function (k, a) {
+    try { var L = LOC[a]; if (L && QM.on() && !fillerOn(a === 's2_talk_kaji' ? 'cq2_s2_boat' : 'cq2_s2_gar') && !(W.dlg || W.dgFight || W.cut)) {
+      var post = QM.depotOpen() || !!E().seal_depot || QM.progress('masa').n >= 3; W.dlg = true; W.path = [];
+      scene(null, post ? L.post : L.pre, function () { W.dlg = false; }); evq('local:' + a + ':' + (post ? 'post' : 'pre')); return true; } } catch (e) { evq('err:local:' + (e && e.message)); W.dlg = false; }
+    return act0.apply(this, arguments); }; }
+  QM.LOC = LOC;
   evq('ready');
   } catch (eQ) { try { ev('world:quad:err:init:' + (eQ && eQ.message)); } catch (e2) {} }
 })();
