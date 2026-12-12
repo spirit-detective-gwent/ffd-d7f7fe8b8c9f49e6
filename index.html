@@ -44998,7 +44998,7 @@ var c2sBackX0 = c2BackX;
 c2BackX = function (win, st) { c2sBackX0(win, st); var c = st && st.ctx || {};
   if (!c2sOn() || !c.g38clash || !win || (st && st.escaped)) return; var S = c2S(), f = c.g38clash.backed;
   if (!f || !C2S_SET[f] || S.e.run_fac || S.e.solo || !S.e.c2sRep || c2Seals() > 0) return;
-  var tries = 0, go = function () { if (W.dlg || W.busy || W.cut || W.dgFight) { if (++tries < 12) setTimeout(go, 700); return; } c2sLockAsk(f); };
+  var tries = 0, go = function () { if (W.dlg || W.busy || W.cut || W.dgFight) { if (++tries < 40) setTimeout(go, 700); return; } c2sLockAsk(f); };
   setTimeout(go, 1800); };
 function c2sLockAsk(f) { var m = C2S_MAN[f], S = c2S(); if (S.e.run_fac) return; ev('world:c2:lock:ask:' + f);
   var hi = { arc: 'You hit like a Punk. Nails likes people who pay back.', neo: 'Clean work. Jin keeps a seat for people who earn.', bat: 'Ha! G\u014dda would feed you for that.', dep: 'You showed up on time. Masa notices that.' }[f];
@@ -47841,11 +47841,11 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
   };
   function facOf(f) { return G38T.FAC[f.id]; }
   function join(C, side) {
-    if (W.g38c !== C || W.dgFight) return false;
+    if (W.g38c !== C || W.dgFight) { ev('world:fc13s:join:refuse:state:' + (W.g38c === C ? 'fight' : 'clash')); return false; }
     var foes = g38tMen(C).filter(function (f) { return g38tSide(C, f) !== side && W.dgF.indexOf(f) >= 0; });
-    if (!foes.length) return false;
+    if (!foes.length) { ev('world:fc13s:join:refuse:nofoes'); return false; }
     var backed = side === 'A' ? C.A : C.Z, bf = facOf(backed), ff = facOf(foes[0]);
-    if (c2S().e.run_fac && ff === c2S().e.run_fac) return false; /* GGD-289 */
+    if (c2S().e.run_fac && ff === c2S().e.run_fac) { ev('world:fc13s:join:refuse:ownfac'); return false; } /* GGD-289 */
     C.fc13sJoin = 1; W.dgFight = foes[0]; W.path = []; ev('world:g38t:join:' + C.b + ':' + bf); ev('world:fc13s:join:' + C.b + ':' + bf);
     g38tMen(C).forEach(function (f) { f.clashTo = null; f.clashFa = null; });
     fight(foes.map(function (f) { return f.id; }), false, { dg: 'c2', dgk: foes[0].key, dgks: foes.map(function (f) { return f.key; }), c2pos: foes.map(function (f) { return [f.id, f.s.x, f.s.y]; }), freeOpen: 0 /* v6.5.41 (Ernest): only Alley Cat gives a free first turn; same as official g38tBack */, toughHp: foes.length === 3 ? (typeof c2v2One3Hp === 'function' ? c2v2One3Hp() : (typeof C2HP3 !== 'undefined' ? C2HP3 : undefined)) : undefined, g38clash: { b: C.b, backed: bf, fought: ff } });
@@ -47853,6 +47853,19 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     return true;
   }
   function offerable(C, side) { var m = side === 'A' ? C.A : C.Z, o = side === 'A' ? C.Z : C.A, rf = c2S().e.run_fac; if (rf && o && facOf(o) === rf) return false; /* GGD-289: never a fight against Ryo's own gang */ return !!m && !g38tHot(facOf(m)); }
+  /* Erik t1900u/t1901u: the commitment is made here, before the fight. Yes = Ryo and Aoi step in and the pledge stays until the brawl is won (a loss clears it);
+     the post-fight "Join or walk away" question is gone, the winners' lieutenant walks straight in (13u / nalley). */
+  function confirmBack(C, side, only, fig) {
+    if (!C || W.g38c !== C || W.dgFight) return;
+    var f = facOf(side === 'A' ? C.A : C.Z), e = c2S().e;
+    if (e.run_fac === f) { join(C, side); return; } /* already riding with this crew */
+    var nm = ({ arc: 'Nails\u2019 Punks', dep: 'Masa\u2019s Riders', bat: 'G\u014dda\u2019s Hustlers', neo: 'Jin\u2019s Syndicate' })[f] || GNAME[f];
+    ev('world:fc13s:confirm:' + C.b + ':' + f);
+    dialog('<b>Side with ' + nm + '?</b><p class="q">This commits you to their crew for the rest of Chapter 2.</p>',
+      [['No', function () { ev('world:fc13s:confirm:no:' + C.b + ':' + f); setTimeout(function () { if (W.g38c === C && !W.dgFight) ask(C, only); }, 60); }],
+       ['Yes', function () { ev('world:fc13s:confirm:yes:' + C.b + ':' + f); e.pledge = { fac: f, b: C.b }; try { save(); } catch (eS) {} if (!join(C, side)) { delete e.pledge; } }, 'hot']],
+      fig, { versus: 1, name: nm });
+  }
   function ask(C, only) {
     if (!C || W.dgFight || W.busy || W.dlg) return;
     var sides = (only ? [only] : ['A', 'Z']).filter(function (s) { return offerable(C, s); });
@@ -47861,7 +47874,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     if (only) near = only === 'A' ? C.A : C.Z;
     var nA = GNAME[facOf(C.A)], nZ = GNAME[facOf(C.Z)];
     var btn = [['Walk away', function () { ev('world:fc13s:walk:' + C.b); }]];
-    sides.forEach(function (s) { var nm = GNAME[facOf(s === 'A' ? C.A : C.Z)]; btn.push(['Back the ' + nm, function () { join(C, s); }, 'hot']); });
+    sides.forEach(function (s) { var nm = GNAME[facOf(s === 'A' ? C.A : C.Z)]; btn.push(['Back the ' + nm, function () { confirmBack(C, s, only, near.id + '_fig'); }, 'hot']); });
     C.fc13sAsked = 1; ev('world:fc13s:ask:' + C.b + ':' + sides.join(''));
     dialog('<b>' + nA + ' vs ' + nZ + '</b><p class="q">\u201c' + (ASK[near.id] || 'Clear off.') + '\u201d</p>', btn, near.id + '_fig', { versus: 1, name: nA + ' vs ' + nZ });
   }
@@ -50384,27 +50397,20 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
       return actC0.apply(this, arguments);
     };
   }
+  /* ch2 (Erik, Dec 11): Nails trusts nobody. He assumes the two who stepped in are plants and sets a trap; the test is the cash envelope at Kissa Gekko. */
   function nailsMeetLines() {
-    var toll = E().n13b === 'X3';
-    var vouch = toll
-      ? 'They swung for us on the toll street. Handshake and all.'
-      : 'They swung for us on the west side. Handshake and all.';
-    var p = path();
-    var us = p === 'fierce' ? [['ryo', 'We backed your crew. That\u2019s who.']]
-      : p === 'strategic' ? [['aoi', 'We picked a side. Yours.'], ['ryo', 'We can do a job.']]
-      : [['aoi', 'We were there. We backed your crew.']];
-    return [['mb2_arcade', 'Who\u2019s this?'], ['n13flip', vouch]].concat(us).concat([
-      ['mb2_arcade', 'If you\u2019re with us, prove it. Gekko owes me a cash envelope. Collect it.'],
-      ['aoi', 'And after one job?'],
-      ['mb2_arcade', '{slow}Then I decide what you are.{/slow}'],
-      ['n13flip', 'Kissa Gekko. Don\u2019t count it.']
-    ]);
+    return [['mb2_arcade', 'Who\u2019s this?'], ['n13flip', 'The two from the street brawl. Stepped in for our guys.'],
+      ['mb2_arcade', 'Stepped in. Just like that. Nobody swings for free in this town\u2014so who sent you? Masa? Jin?'],
+      ['ryo', 'Nobody sent us. We picked your side.'],
+      ['mb2_arcade', 'Everybody says that right before they sell me out. You want in? Go to Kissa Gekko. Old man owes me a cash envelope. Bring it back unopened\u2014and Flip\u2019s watching the door.'],
+      ['aoi', 'And if we pass?'],
+      ['mb2_arcade', '{slow}Then maybe I stop assuming you\u2019re a plant. Maybe. Now get out of my sight.{/slow}'],
+      ['n13flip', 'Kissa Gekko. Don\u2019t count it.']];
   }
-  var NAILS_AFTER = {
-    balanced: [['ryo', 'He didn\u2019t even look at us.'], ['aoi', 'He looked. Just not with his face.']],
-    fierce: [['ryo', 'Errand boys. Great.'], ['aoi', 'Errand boys who get in the door.']],
-    strategic: [['aoi', 'He tests before he trusts.'], ['ryo', 'Then we pass. And keep looking.']]
-  };
+  var NAILS_WALK = [['ryo', 'Guy thinks everyone in the room\u2019s got a knife behind their back\u2026 and now he wants us shaking down a coffee shop.'],
+    ['aoi', 'He\u2019s paranoid\u2014which means he only lets people inside once they clear his traps. Bring back that envelope, and we\u2019re in.'],
+    ['ryo', 'Fine. Just don\u2019t expect me to lean on an old man.']];
+  var NAILS_AFTER = { balanced: NAILS_WALK, fierce: NAILS_WALK, strategic: NAILS_WALK };
   function nailsScene() {
     var r = W.ryo, a = W.aoi, n = AR.nails || (W.c2n && W.c2n.boss);
     lockIn(1); ev('world:13u:nails:in');
@@ -50632,10 +50638,10 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
     strategic: [['ryo', 'I learned it, Aoi.'], ['ryo', 'I\u2019ve got it. I can do it again.'], ['aoi', 'Walk soft. Behind them. Like that.']]
   };
   /* ch2-unblock (Erik, Dec 11): the outdoor Lookout Corner warm-up is gone. Nails calls Flip in and gives the first briefing in this same conversation. */
-  var NAILS_NEXT = {
-    bat: [['mb2_arcade', 'Good. Now you\u2019re worth something to me.'], ['mb2_arcade', 'Flip. In here.']],
-    dep: [['mb2_arcade', 'Good. Now you\u2019re worth something to me.'], ['mb2_arcade', 'Flip. In here.']]
-  };
+  var NAILS_PARA = [['mb2_arcade', 'Seal\u2019s intact. Didn\u2019t skim a yen. And you didn\u2019t run when the Hustlers showed.'],
+    ['mb2_arcade', 'Means you\u2019re either clean\u2026 or you\u2019re patient. Either way, you\u2019re useful to me\u2014as long as I can see both your hands.'],
+    ['mb2_arcade', 'Flip. In here.']];
+  var NAILS_NEXT = { bat: NAILS_PARA, dep: NAILS_PARA };
   var FLIPTIP = [['n13flip', 'Rookies.'], ['n13flip', 'Nails doesn\u2019t do loud. That\u2019s how we work.'], ['n13flip', 'Catch them from behind. Drop them one at a time. Be gone before the next one turns around.'], ['aoi', 'Like he did with Sabu.']];
   function lookSkip() { if (!on() || (st() !== 'exch' && st() !== 'look')) return false; var s = S(); E().n13alley = 1;
     [0, 1, 2].forEach(function (i) { s.f[LK + '_' + i] = 1; }); go('done'); try { qOpen(QL); } catch (e1) {} try { qClose(QL); } catch (e2) {}
@@ -50827,7 +50833,7 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
     ev('world:13u:sabu:nails');
     var n = AR.nails || (W.c2n && W.c2n.boss), r = W.ryo, a = W.aoi;
     if (n && r) { face(n, r.x, r.y); try { c2Face(r, n.x, n.y); if (a) c2Face(a, n.x, n.y); } catch (eF) {} }
-    talk([['mb2_arcade', 'You didn\u2019t see that. Nobody sees that.'], ['aoi', 'See what?'], ['', '<p class="dim">Ryo holds up the cash envelope.</p>'], ['mb2_arcade', '{slow}Heavy.{/slow} Good.']].concat(NAILS_NEXT[rivalA()] || NAILS_NEXT.bat), function () {
+    talk([['mb2_arcade', 'You didn\u2019t see that. Nobody sees that.'], ['aoi', 'See what?'], ['', '<p class="dim">Ryo holds up the cash envelope.</p>']].concat(NAILS_NEXT[rivalA()] || NAILS_NEXT.bat), function () {
       W.c2busy = 0; W.n13closing = 0;
       try { ['_sabuLie', '_lookLie'].forEach(function (k) { if (AR[k]) { AR[k].remove(); AR[k] = null; } }); ['sabu', 'look'].forEach(function (k) { if (AR[k]) kill(AR[k]); }); } catch (eL) {} /* @@NAILSDEMO: the two men out cold are gone once the cash envelope is in */
       dim(0); qClose(QT); qOpen(QL); go('exch'); lockIn(0); W.cut = false; W.n13exch = 0; W.n13saw = 1; ev('world:13u:sabu:out');
@@ -72662,7 +72668,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
           sv();
           /* do not set W.cut here: c2sLockAsk waits until W.cut is clear (1.8s retry). holdClashes() already blocks other borders via lockAsk. */
           ev('world:nalley:arm:' + c.g38clash.backed + ':' + c.g38clash.b);
-        }
+        } else if (c.g38clash && s && s.e && s.e.pledge) { delete s.e.pledge; sv(); ev('world:nalley:pledge:cleared'); } /* lost or ran: nothing was committed */
       } catch (eB) { ev('world:nalley:err:arm:' + (eB && eB.message)); }
       return r;
     };
@@ -72820,8 +72826,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     return s;
   }
 
+  function pledged(f) { var p = E().pledge; return !!(p && p.fac === f); } /* set by the Yes on the pre-fight confirm */
   function askDialog(f) {
     var s = S(); if (!s || s.e.run_fac) { stopCine('already'); return; }
+    if (pledged(f)) { ev('world:nalley:pledged:' + f); doJoin(f); return; } /* already committed before the fight: no second question */
     var m = MAN[f], nm = (typeof c2sFacName === 'function' ? c2sFacName(f) : f);
     ev('world:nalley:ask:' + f);
     try {
@@ -72844,7 +72852,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function walkOff(f) {
     ev('world:c2:lock:no:' + f);
     ev('world:nalley:walkoff:' + f);
-    var s = S(); if (s && s.e) { delete s.e.lockAsk; sv(); }
+    var s = S(); if (s && s.e) { delete s.e.lockAsk; delete s.e.pledge; sv(); }
     var man = keptMan() || W.nalleyMan;
     hsClear();
     stopCine('no');
@@ -72859,7 +72867,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     var r = W.ryo, man = keptMan() || W.nalleyMan;
     lockIn(1); hsClear();
     if (r && man) { var mp = sprOf(man) || man; face(r, mp.x, mp.y); face(mp, r.x, r.y); }
-    if (s.e) { delete s.e.lockAsk; sv(); }
+    if (s.e) { delete s.e.lockAsk; delete s.e.pledge; sv(); }
     try { c2sLock(f); } catch (eL) { ev('world:nalley:err:lock:' + (eL && eL.message)); }
     lockIn(1); /* c2sLock's safe mode clears talk locks; Ryo stays held */
     var pend = false; try { pend = E().n13 === 'cut'; } catch (eP) {}
@@ -72893,6 +72901,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     lockIn(1);
     try { if (W.g38c && typeof g38tEnd === 'function' && W.g38c.b !== ((E().lockAsk && E().lockAsk.b) || '')) g38tEnd(W.g38c, 'nalley'); } catch (eE) {}
     ev('world:nalley:cine:start:' + f + ':' + (from || 'ask'));
+    if (pledged(f) && f === 'arc') { skipBtn(0); ev('world:nalley:pledged:flip'); doJoin(f); return; } /* the Punks: straight to Flip coming down the street */
     var r = W.ryo, man = ensureMan(f);
     if (!r || !man) { askDialog(f); return; }
     var to = offerSpot(r, man);
@@ -74946,17 +74955,24 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     var n = 0, go2 = function () { if (n++) return; W.c2busy = 0; try { BFLIP.x = tx; BFLIP.y = ty; place(BFLIP, 0); BFLIP.el.style.display = ''; c2Face(BFLIP, W.ryo.x, W.ryo.y); } catch (e) {} if (pre && pre.length) talk(pre, function () { briefScene(0); }); else briefScene(0); };
     (W.c2a = W.c2a || []).push({ s: BFLIP, tx: tx, ty: ty, sp: 110, fa: -Math.PI / 2, done: go2 }); setTimeout(go2, 4500); return true; };
   var NB = TK.NB = {
-    b0: [['mb2_arcade', 'Sit down. Not on the crate. That\u2019s Flip\u2019s.'], ['mb2_arcade', 'Here\u2019s the job. When we\u2019re done, every street on that map is Punk red.'], ['aoi', 'Every street. Four crews.'],
+    b0: [['mb2_arcade', 'Sit down. Not on the crate. That\u2019s Flip\u2019s.'],
+      ['mb2_arcade', 'Everybody on this strip\u2019s circling my door. G\u014dda\u2019s sniffing around, and now Masa\u2019s got bikers posted on Wagashi row watching my arcade.'],
+      ['aoi', 'What about the Hustlers?'], ['n13flip', 'Next. Bikers first\u2014they\u2019re closer.'],
+      ['mb2_arcade', 'Here\u2019s the job. When we\u2019re done, every street on that map is Punk red.'], ['aoi', 'Every street. Four crews.'],
       ['mb2_arcade', 'One at a time. Masa first. His Riders run on a schedule, and schedules break.'], ['mb2_arcade', 'Hit Wagashi Row hard. His scouts will run to the quay to warn him.'],
-      ['mb2_arcade', 'Follow the runners. The bridge, Minato-s\u014d, the south quay, the approach. Street by street, up to his yard door.'], ['n13flip', 'I\u2019ll be on the row. Two of ours when it counts.']],
+      ['mb2_arcade', 'Follow the runners. The bridge, Minato-s\u014d, the south quay, the approach. Street by street, up to his yard door.'],
+      ['mb2_arcade', 'Take out their eyes quiet. Nobody watches my house and walks away. And you two\u2014come straight back when it\u2019s done. No detours.']],
     b0R: { fierce: [['ryo', 'Then we start tonight.']], strategic: [['ryo', 'Cut the schedule, then the man.']], balanced: [['ryo', 'And the people who live on those streets?'], ['mb2_arcade', 'Keep them out of it. Red streets pay better with the shops open.']] },
-    b0E: [['mb2_arcade', 'Go. Flip, the row.']],
+    b0E: [['mb2_arcade', 'Go. Flip, walk them out.']],
     a0: [['aoi', '{quiet}He wants the map. We want what\u2019s on Masa\u2019s door.{/quiet}'], ['ryo', 'The medallion. And whatever it\u2019s been taking out of the people around it.'], ['aoi', 'Then we smile at Nails until we have all four.']],
-    d1: [['', '<p class="dim">Nails turns Masa\u2019s medallion over in his fingers. For a moment the light on it goes purple.</p>'], ['mb2_arcade', 'Masa\u2019s token. Clean work.'], ['mb2_arcade', 'Keep it. I don\u2019t carry other men\u2019s medals.'],
-      ['aoi', 'You could have taken the depot yourself.'], ['mb2_arcade', '{slow}Could have.{/slow} I wanted to see if you would.']],
-    d1R: { fierce: [['ryo', 'Now you\u2019ve seen.']], strategic: [['ryo', 'And now you know we can.']], balanced: [['ryo', 'Nobody on the quay got hurt. That matters to us.']] },
-    d1E: [['mb2_arcade', 'G\u014dda next. The Hustlers hold the west. The side street, the hotel row, the wall.'], ['mb2_arcade', 'Side street and the hotel first. Then the wall. Then his bathhouse.'], ['n13flip', 'I\u2019ll text when the shutters go up.']],
-    a1: [['ryo', '{quiet}Did you see his hands when he held it?{/quiet}'], ['aoi', 'Purple. Same as the seals.'], ['ryo', 'Whatever is in those medallions has him too.'], ['aoi', 'Then we keep them away from him. Smile. Walk.']],
+    d1: [['', '<p class="dim">Nails turns Masa\u2019s medallion over in his fingers. For a moment the light on it goes purple.</p>'], ['mb2_arcade', 'Masa\u2019s token. Keep it. I don\u2019t carry other men\u2019s medals.'],
+      ['n13flip', 'All wrapped up, boss. Just like I drew it up\u2014I broke Masa\u2019s line on Wagashi row and locked down the depot. Brought the kids along to mop up the stragglers.'],
+      ['ryo', 'What?! You weren\u2019t even\u2014'], ['aoi', '{quiet}Drop it, Ryo.{/quiet}'],
+      ['', '<p class="dim">Nails\u2019 eyes flick from Flip\u2019s spotless jacket to Ryo\u2019s scraped knuckles.</p>'],
+      ['mb2_arcade', 'Funny. Your sleeves aren\u2019t even wrinkled, Flip. Somebody in this room is lying to me\u2026 and I like watching rats chew on each other. Keep earning. Next corner\u2019s waiting.']],
+    d1R: { fierce: [['ryo', '{quiet}Next corner. And somebody remembers who bled on that row.{/quiet}']], strategic: [['ryo', '{quiet}Next corner. We\u2019ll be the ones who finish it.{/quiet}']], balanced: [['ryo', 'Nobody on the quay got hurt. That matters to us.']] },
+    d1E: [['mb2_arcade', 'G\u014dda next. The Hustlers hold the west. The side street, the hotel row, the wall.'], ['mb2_arcade', 'Side street and the hotel first. Then the wall. Then his bathhouse.'], ['mb2_arcade', 'And anyone I don\u2019t know near my door, you come tell me. Me. Not Flip.'], ['n13flip', '{flat}Leave the west to me, boss. I\u2019ll text when the shutters go up.{/flat}']],
+    a1: [['aoi', 'Let him hog the spotlight. While Nails is busy watching Flip\u2019s hands, we stay in the crew and keep moving on the bases.'], ['ryo', '{quiet}\u2026Fine. But did you see Nails\u2019 hands when he held it?{/quiet}'], ['aoi', 'Purple. Same as the seals.'], ['ryo', 'Whatever is in those medallions has him too.'], ['aoi', 'Then we keep them away from him. Smile. Walk.']],
     d2: [['mb2_arcade', 'The big man. Heard he hit the tiles hard.'], ['aoi', 'He fought for his crew.'], ['mb2_arcade', 'Funny thing. Two medallions, and neither one is on my counter.'], ['mb2_arcade', '{slow}Why is that, kid?{/slow}']],
     d2R: { fierce: [['ryo', 'Because I took them. You want them, come and get them.'], ['mb2_arcade', 'Ha. That\u2019s the right answer.']], strategic: [['ryo', 'Because the coat counts them. If they sit on your counter, he comes here first.'], ['mb2_arcade', '\u2026Good. Keep thinking like that.']], balanced: [['ryo', 'You told me to keep them. Your words.'], ['mb2_arcade', 'So I did. Don\u2019t make me regret it.']] },
     d2E: [['mb2_arcade', 'Jin. He thinks he\u2019s the house. Every table on the strip is his.'], ['mb2_arcade', 'So we don\u2019t play his tables. Chuo-d\u014dri, the east side street, the north-east blocks first. Then his places on the strip, until someone tells you where he sits.'], ['n13flip', 'He watches the floor on cameras. Walk soft.']],
@@ -74982,7 +74998,22 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   }
   function briefPop() { var due = briefDue(); if (room() !== 'arcade' || due < 0) { if (BFLIP) { kill(BFLIP); BFLIP = null; } return; }
     if (!alive(BFLIP)) { var L = C2LM.arcade; BFLIP = npc('n13flip', L.bat[0] - 110, L.bat[1] + 80, -Math.PI / 4); } }
-  function asideTick() { if (!ASIDE || !inTown() || busy()) return; var k = ASIDE; ASIDE = null; talk(NB[k] || []); ev('world:tk:aside:' + k); }
+  /* Erik t1907u: Flip is Nails' two-faced runner. Right outside the arcade after the first briefing (once only, T().flipOut) he sweet-talks Ryo and Aoi toward Wagashi row. */
+  var FLIPOUT = [['n13flip', 'Hey\u2014don\u2019t sweat Nails, he\u2019s always like that. Start over on Wagashi row where Masa\u2019s riders are posted. If it gets hairy, just holler\u2014I\u2019ll be right around the corner to back you up. Gotta look out for my recruits, right?'], ['ryo', '\u2026Sure. See you there.']];
+  function flipSend(done) {
+    var r = W.ryo, sx = ARC_DOOR[0], sy = ARC_DOOR[1] - 30, tx = r.x + 62, ty = r.y + 6;
+    try { if (typeof okAt === 'function' && !okAt(tx, ty)) { tx = r.x - 62; if (!okAt(tx, ty)) { tx = r.x; ty = r.y + 60; } } } catch (e0) {}
+    var f = npc('n13flip', sx, sy, Math.PI / 2); TK.flipOutS = f; W.c2busy = 1; W.path = []; if (r) r.v = 0; ev('world:tk:flipout:in');
+    var n = 0, go2 = function () { if (n++) return; W.c2busy = 0;
+      try { f.x = tx; f.y = ty; place(f, 0); c2Face(f, W.ryo.x, W.ryo.y); c2Face(W.ryo, f.x, f.y); if (W.aoi) c2Face(W.aoi, f.x, f.y); } catch (e) {}
+      talk(FLIPOUT, function () { ev('world:tk:flipout:done');
+        var m = 0, bye = function () { if (m++) return; kill(f); TK.flipOutS = null; if (done) done(); };
+        try { (W.c2a = W.c2a || []).push({ s: f, tx: sx, ty: sy, sp: 120, fa: Math.PI / 2, done: bye }); } catch (eM) { bye(); } setTimeout(bye, 3500); }); };
+    try { (W.c2a = W.c2a || []).push({ s: f, tx: tx, ty: ty, sp: 120, fa: -Math.PI / 2, done: go2 }); } catch (eA) { go2(); } setTimeout(go2, 4000);
+  }
+  function asideTick() { if (!ASIDE || !inTown() || busy()) return; var k = ASIDE; ASIDE = null;
+    if (k === 'a0' && !T().flipOut) { T().flipOut = 1; sv(); ev('world:tk:aside:' + k); flipSend(function () { talk(NB[k] || []); }); return; }
+    talk(NB[k] || []); ev('world:tk:aside:' + k); }
   function nailsAt() { /* the marker goes where Nails actually stands (the Nails intro module places him away from C2LM.arcade.bat) */ var b = W.c2n && W.c2n.boss; return b && alive(b) ? { bat: [b.x, b.y] } : C2LM.arcade; }
   function briefT() { var i = briefDue(); if (i < 0) return null; var q = { qid: LOCKS, kind: 'main', dg: 'c2', rooms: [], n: 'Nails\u2019 Orders' };
     if (room() === 'arcade') { var L = nailsAt(); return Object.assign(q, { lab: 'Nails', x: L.bat[0], y: L.bat[1] - 90, c2: 'arcade', loc: 'Ginko Sh\u014dtengai Arcade \u00b7 Nails\u2019 orders' }); }
