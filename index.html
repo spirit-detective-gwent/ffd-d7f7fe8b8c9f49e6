@@ -51151,7 +51151,8 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
     if ((W.dgF || []).some(function (o) { return o.key && o.key.indexOf(LK + '_') === 0 && o.s && o.s.el && o.s.el.parentNode && !o.gone; })) return false;
     ev('world:13u:repair'); lookFin(); return true;
   }
-  function cornerOn() {
+  function cornerOn() { /* GGD-316 (Erik): no Nails' gang roamers wandering the Ch2 streets; the Lookout Corner patrol pair is gone */
+    if (T.corner.length) { T.corner.forEach(function (q) { kill(q); }); T.corner = []; } return;
     if (!inTown() || T.corner.length) return; var L = look();
     T.corner = [npc('c2_punk', L.at[0] - 30, L.at[1], Math.PI / 2), npc('c2_punk', L.at[0] + 30, L.at[1] + 6, Math.PI / 2)];
     T.corner.forEach(function (q, i) { q.n13pat = { a: [L.at[0] - 60 + i * 20, L.at[1] + i * 6], b: [L.at[0] + 40 + i * 20, L.at[1] + i * 6], t: i * 2 }; });
@@ -72267,7 +72268,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       QS.hint[f.qsCrew] = 1; var n = (W.dgF || []).filter(function (o) { return o.qsHold && o.qsCrew === f.qsCrew && !o.gone; }).length;
       try { comment([['aoi', (n > 1 ? n + ' of them' : 'One of them') + ', holding the corner. They won\u2019t move until we do. Walk up to take it.']]); } catch (e) {} return true; });
   }
-  function sweep() { if (!on() || !inTown()) return; try { exSync(); purgeHeld(); if (root.FFF_NT && FFF_NT.owns && FFF_NT.owns()) FFF_NT.qsSweep(QS); else { posts(); autoHoldPosts(); postIdle(); } /* NT: no idle Punk posts on the Nails run */ if (!act()) return; purge(); slam(); hint(); if (now() - (QS.rt || 0) > 3000) { QS.rt = now(); repair(); } } catch (e) { ev('world:qs:err:sweep:' + (e && e.message)); } }
+  function sweep() { if (!on() || !inTown()) return; try { exSync(); purgeHeld(); if (root.FFF_NT && FFF_NT.owns && FFF_NT.owns()) FFF_NT.qsSweep(QS); else { Object.keys(QS.NP || {}).forEach(function (id) { (QS.NP[id] || []).forEach(function (q) { if (alive(q)) { try { q.el.remove(); } catch (eR) {} q.gone = 1; } }); delete QS.NP[id]; if (QS.HOLD) delete QS.HOLD[id]; }); } /* GGD-316 (Erik): no idle Nails' gang (Punk) posts or hold-posts on the Ch2 streets at all */ if (!act()) return; purge(); slam(); hint(); if (now() - (QS.rt || 0) > 3000) { QS.rt = now(); repair(); } } catch (e) { ev('world:qs:err:sweep:' + (e && e.message)); } }
   QS.sweep = sweep; QS.postXY = postXY; QS.postFa = postFa; QS.postPose = postPose; QS.dressPost = dressPost; QS.postIdle = postIdle; QS.autoHoldPosts = autoHoldPosts;
   /* ---- chain repair for every quest that a town ambush KO (ambKO -> dgAfter, no c2Back) can skip ---- */
   function allFlags(p, n) { var f = S().f || {}; for (var i = 0; i < n; i++) if (!f[p + '_' + i]) return false; return true; }
@@ -81815,7 +81816,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     document.head.appendChild(st); })();
 
   /* ---- who lives on each street (existing full-body townsfolk sheets; adults only) ---- */
-  var POOL = ['nq_hase', 'nq_mori', 'nq_nao', 'nq_kaji', 'nq_sada', 'nq_dagashi', 'nq_books', 'nq_drug', 'npc_stall', 'nq_mech', 'nq_clerk', 'nq_udon'];
+  var POOL = ['nq_hase', 'nq_mori', 'nq_nao', 'nq_kaji', 'nq_sada', 'nq_dagashi', 'nq_books', 'nq_drug', 'npc_stall', 'nq_mech', 'nq_clerk']; /* GGD-316: Oda-san (nq_udon) lives inside Kitsune Udon only, never on the street */
   var CAST = { udon: ['nq_udon', 'nq_mori'], waga: ['nq_dagashi', 'nq_sada'], west: ['nq_hase', 'nq_drug'], hotel: ['nq_nao', 'nq_kaji'], wall: ['nq_books', 'npc_stall'], door: ['nq_mech', 'nq_clerk'] };
   /* the Udon corner had no posts (13u kept its own pair): two spots on the Kitsune Udon front, either side of the door */
   var EXTRA = { udon: [{ x: 862, y: 3326, wall: 'N' }, { x: 1046, y: 3326, wall: 'N' }] };
@@ -81843,7 +81844,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   /* waga-stealth (Erik t1496u/t1497u/t1498u): on a street Ryo takes for Nails, the townsfolk who ALREADY stand outdoors on that block turn in place
      (no extras, even if it is just one). Only a block with nobody outdoors gets two added standing townsfolk. Interiors are never touched (town only).
      Nails' own home strip (Machi Motors .. Ginko Arcade, south road) never turns, except the story noodle man at the Kitsune Udon corner (kept as-is). */
-  var HOME = [140, 3100, 2380, 3460], HOMEKEEP = { udon: 1 };
+  var HOME = [140, 3100, 2380, 3460], HOMEKEEP = {}; /* GGD-316 (Erik): no turned Oda-san outside Kitsune Udon; he is only behind his counter */
   NT.ZR = NT.ZR || {}; NT.ZS = NT.ZS || {}; NT.HOME = HOME;
   function inHome(x, y) { return x >= HOME[0] && x < HOME[2] && y >= HOME[1] && y < HOME[3]; }
   function residents() { var out = [], seen = []; function add(s) { if (!alive(s) || seen.indexOf(s) >= 0 || s.ntnpcAdded || s.c2terr || s.el.classList.contains('ntnpc') || s.el.classList.contains('foe') || s.el.classList.contains('ntpunk')) return; seen.push(s); out.push(s); }
@@ -84267,7 +84268,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   try {
   if (typeof c2S !== 'function' || typeof c2Npc !== 'function' || typeof scene !== 'function') { try { ev('world:fc:skip'); } catch (e0) {} return; }
   var FC = root.FFF_FC = { v: 1, log: [] };
-  var KX = 2375, KY = 2622, CX = 2297, CY = 2634, /* HBX t1878u: against the Kissa wall under the sign (walkable 2610-2750), cart beside him */ TRIP = 2180, LANE = [2688, 2748];
+  var KX0 = 2375, KY0 = 2622, CX0 = 2297, CY0 = 2634, DKX = 4852, DKY = 3392, /* GGD-316 (Erik): the quiet east boardwalk in front of the warehouse shutters, east of Minato-so */ KX = KX0, KY = KY0, CX = CX0, CY = CY0, /* HBX t1878u: against the Kissa wall under the sign (walkable 2610-2750), cart beside him */ TRIP = 2180, LANE = [2688, 2748];
   function evx(t) { try { ev('world:fc:' + t); } catch (e) {} FC.log.push(t); }
   function on() { return (typeof c2On !== 'function' || c2On()) && (typeof chN !== 'function' || chN() === 2); }
   function E() { var S = c2S(); S.e = S.e || {}; return S.e; }
@@ -84367,8 +84368,9 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     if (!c || !c.parentNode) { c = K.cart = document.createElement('div'); c.className = 'fcCart'; host.appendChild(c); }
     c.style.width = w.toFixed(1) + 'px'; c.style.height = h.toFixed(1) + 'px'; c.style.transform = 'translate3d(' + (CX - w / 2).toFixed(1) + 'px,' + (CY - h + 6).toFixed(1) + 'px,0)'; c.style.zIndex = 100 + CY;
     var u = 'url(' + IMG[lit ? 'fc_kame_cart_on' : 'fc_kame_cart_off'] + ')'; if (c.style.backgroundImage !== u) c.style.backgroundImage = u; return c; }
-  function spawn() { var want = cleared() ? 'ok' : 'turned';
-    if (alive(K.s) && K.mode === want) return K.s;
+  function kSpot() { var d = !FC.talkable(); KX = d ? DKX : KX0; KY = d ? DKY : KY0; CX = d ? DKX - 78 : CX0; CY = d ? DKY + 12 : CY0; FC.at = [KX, KY]; return d; } /* GGD-316: Hunting Ban Step 0 keeps the Kissa-wall noodle cart; otherwise he is on the east boardwalk (one place at a time) */
+  function spawn() { var want = cleared() ? 'ok' : 'turned'; if (alive(K.s) && K.mode === want && (FC.phase || W.fcBusy || W.cut)) return K.s; /* never relocate him mid-scene */ kSpot();
+    if (alive(K.s) && K.mode === want && Math.abs(K.s.x - KX) < 2 && Math.abs(K.s.y - KY) < 2) return K.s;
     drop(); var id = want === 'ok' ? 'fc_kame' : 'fc_kameP';
     var s = c2Npc(id, KX, KY, want === 'ok' ? DOWN : UP); s.el.dataset.npc = 'fc_kame'; s.el.classList.add('fcK'); s.fcK = 1; K.s = s; K.mode = want;
     if (want === 'turned') glow(s, true); cartEl(want === 'ok'); evx('spawn:' + want); return s; }
@@ -84390,7 +84392,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function walkTo(x, tx, ty, done) { var d = 0, fin = function () { if (d++) return; done(); }; if (!x || typeof c2Walk !== 'function') { if (x) { x.x = tx; x.y = ty; } fin(); return; } c2Walk(x, tx, ty, 120, fin); later(3200, function () { if (!d) { x.x = tx; x.y = ty; } fin(); }); }
   /* HBX: Hunting Ban Step 0 is this talk (Ryo walks up and asks after the man in the gray coat); the old walk-by plant is gone */
   function plant(dir) { var e = E(), r = W.ryo, a = W.aoi, s = spawn(); if (!s) return; e.hbNoodle = 1; sv(); evx('plant:start'); lock(1);
-    var rx = KX + 170, ry = 2700, /* east of the crates, clear of them */ aVis = a && a.el ? a.el.style.visibility : ''; if (a && a.el) a.el.style.visibility = '';
+    var rx = KX + 170, ry = KY + 78, /* east of the crates, clear of them */ aVis = a && a.el ? a.el.style.visibility : ''; if (a && a.el) a.el.style.visibility = '';
     var n = a ? 2 : 1, go = function () { if (--n) return; stand(r, s.x, s.y); stand(a, s.x, s.y); try { if (typeof resetTrail === 'function') resetTrail(r.x, r.y, 0); } catch (e3) {} beat(); };
     W.camFocus = [r, a, s].filter(Boolean); lamp(true, (KX + rx) / 2, ry); lampLit([r, a], (KX + rx) / 2, ry);
     walkTo(r, rx, ry, go); if (a) walkTo(a, KX + 75, ry + 2, go);
@@ -84407,7 +84409,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
             try { if (root.CH2BAN && CH2BAN.kameDone) CH2BAN.kameDone(); } catch (eK) {} }); }); }); }); }); } }
   FC.talkable = function () { var e = E(); return !e.hbNoodle && !cleared() && huntStep() === 0; };
   FC.talk = function () { if (busy() || !FC.talkable()) return; var r = W.ryo, s = spawn(); plant(r && s && r.x < s.x ? 1 : -1); };
-  FC.cur = function () { return alive(K.s) ? K.s : null; }; FC.at = [KX, KY];
+  FC.cur = function () { return alive(K.s) ? K.s : null; }; FC.at = [KX, KY]; FC.spinPoint = function (s, done) { spin(s, 1, done); }; FC.faceWall = function (s) { face(s, UP); glow(s, true); };
   /* the spin: wall -> street -> finger on Ryo (finite timers) */
   function spin(s, dir, done) { FC.phase = 'spin'; var toRyo = W.ryo && W.ryo.x > s.x ? RIGHT : LEFT, side = toRyo === RIGHT ? LEFT : RIGHT;
     face(s, side); later(110, function () { face(s, DOWN); later(110, function () { face(s, toRyo); FC.phase = 'point'; evx('plant:point');
@@ -96360,14 +96362,24 @@ root.c2TerrOwner = c2TerrOwner;
   V.sync = sync;
   if (typeof tagsBuild === 'function') { var tb0 = tagsBuild; tagsBuild = function () { var r = tb0.apply(this, arguments); try { sync(); } catch (e) {} return r; }; }
   var acc = 0, fr0 = c2Frame;
-  c2Frame = function (dt) { var r = fr0.apply(this, arguments); try { acc += dt || 0.016; if (acc >= 0.35) { acc = 0; sync(); } } catch (e) {} return r; };
+  c2Frame = function (dt) { var r = fr0.apply(this, arguments); try { kRoomTick(); acc += dt || 0.016; if (acc >= 0.35) { acc = 0; sync(); } } catch (e) {} return r; };
 
   /* ---- Kame-jii: a Talk bubble whenever he has no open quest ---- */
   var KP = ['Don\u2019t stand behind me. Somebody is counting my bowls.', 'I see you\u2026 I\u2019m watching\u2026 every bowl, every coin, every face on this street.', 'The bricks listen. The bricks tell him everything. Nails keeps the street.', 'The lantern\u2019s out. Better dark. The dark can\u2019t see me watching.'];
   var KC = ['The lantern\u2019s lit again\u2026 funny. I don\u2019t remember putting it out.', 'My head feels like a rinsed bowl. Sit, eat. The broth is hot.', 'Someone was watching this street. Not me. Not anymore.'];
-  var kn = 0, kseen = 0;
-  function kameTalk() { var K = root.FFF_FC, s = K && K.cur && K.cur(); if (!s || W.dlg || W.busy || W.cut || W.dgFight) return; var cl = K.cleared && K.cleared();
+  var kn = 0, kseen = 0, kRoom = '';
+  /* GGD-316 (Erik): Kame-jii is talk-only. The first Talk on each street visit plays his eerie beat (breath on cold glass -> spin -> finger on Ryo, 'I see you... I'm watching...');
+     leaving the street (any shop / room) and coming back resets it. Later talks in the same visit get his muttered lines. */
+  V.kBeat = 0;
+  function kRoomTick() { try { var k = c2Room() || ''; if (k !== kRoom) { if (kRoom && kRoom !== 'town' && k === 'town') { V.kBeat = 0; try { ev('world:v6590:kame:beat:reset'); } catch (eR) {} } kRoom = k; } } catch (e) {} }
+  V.kRoomTick = kRoomTick;
+  function kameBeat(K, s) { V.kBeat = 1; W.dlg = true; W.fcBusy = 1; if (W.ryo) W.ryo.v = 0; W.path = []; try { ev('world:v6590:kame:beat'); } catch (e) {}
+    scene(null, [['', '<p class="dim">The old man doesn’t turn from the wall. A faint purple glow sits on him, like breath on cold glass.</p>'], ['fc_kameP', '{quiet}…watching… always watching…{/quiet}']], function () {
+      W.dlg = true; var fin = function () { scene(null, [['fc_kameP', '{slow}I see you…{/slow}'], ['fc_kameP', '{slow}I’m watching…{/slow}']], function () { try { K.faceWall(s); } catch (eW) {} W.fcBusy = 0; W.dlg = false; try { ev('world:v6590:kame:beat:done'); } catch (e2) {} }); };
+      try { K.spinPoint(s, function () { try { ev('world:v6590:kame:point'); } catch (e3) {} fin(); }); } catch (eS) { fin(); } }); }
+  function kameTalk() { var K = root.FFF_FC, s = K && K.cur && K.cur(); if (!s || W.dlg || W.busy || W.cut || W.dgFight || W.fcBusy) return; var cl = K.cleared && K.cleared();
     try { if (W.ryo && typeof c2Face === 'function') { c2Face(W.ryo, s.x, s.y); if (W.aoi) c2Face(W.aoi, s.x, s.y); } } catch (eF) {}
+    if (!cl && !V.kBeat && K.spinPoint) { kseen = 1; kameBeat(K, s); return; }
     var set = cl ? KC : KP, out = [];
     if (!cl && !kseen) { kseen = 1; out.push(['', '<p class="dim">The old man doesn\u2019t turn from the wall. Purple comes off him like heat off a road.</p>']); }
     out.push([cl ? 'fc_kame' : 'fc_kameP', set[kn++ % set.length]]); try { ev('world:v6590:kame:' + (cl ? 'ok' : 'turned')); } catch (e) {} scene(null, out); }
