@@ -1,0 +1,17 @@
+Fox Fire Fist / The Blade and the Flame - Chapter Two: Genji's gym defeat/recovery music (c2heartbreak.mp3)
+
+"Heartbreaking" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+Source: https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100208
+Direct MP3: https://incompetech.com/music/royalty-free/mp3-royaltyfree/Heartbreaking.mp3
+Album: Heartfelt Melodies (2007). Solo piano, 1:36.
+
+Changes made for the game: the full track is used unedited in length and content; it was only
+raised by +8.2 dB (to about -23 LUFS, matching The Complex, because the original is very quiet) with a
+peak limiter and re-encoded as a 256 kbps stereo 44.1 kHz mp3. The game loops 0:00.9 - 1:34.0.
+
+Used in the game:
+- After the first loss (the Lucky 7 enforcer, Gym Wake 1) the gym and streets keep "The Complex"; this track starts at Gym Wake 2.
+- From Gym Wake 2 (after the block brawl), through the walk to Ban, and again over the three-day cot recovery
+  (Gym Wake 3) until Ryo says "Not just for Sota", where "The Descent" (c2descent.mp3) takes over.

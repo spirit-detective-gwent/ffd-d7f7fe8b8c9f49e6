@@ -507,7 +507,7 @@ body.cuc .sparks{z-index:19}
 #fE.bt-feet-c2{transform:translateY(var(--bt-feet, 52px))}
 /* v6.5.64 GGD-25 r2: Genji's spar ring — lift the sprites (not the HUD plates) so Ryo's feet clear the near ropes and Aoi sits a little higher, both still inside the ropes. top/margin, not transform, so attack animations keep working. */
 #game[data-bfx="c2_gym"] #fP .fbody{top:-42px}
-#game[data-bfx="c2_gym"] #fE .fbody{top:-54px} /* v6.5.64 rc: the C2BT ground offset (GROUND.gym 60) now also moves the foe down; -60 keeps the approved GGD-25 r2 spot (feet on the canvas just inside the far ropes) */
+#game[data-bfx="c2_gym"] #fE .fbody{top:72px} /* Erik t1934u (v6.5.90): Aoi stands down on the white canvas, upper middle of the ring, across from Ryo and clear of the top ropes and her HP card (was -54px, feet on the top ropes). v6.5.64 rc: the C2BT ground offset (GROUND.gym 60) now also moves the foe down; -60 keeps the approved GGD-25 r2 spot (feet on the canvas just inside the far ropes) */
 
 .fchip{position:relative;width:44px;height:52px;padding:0;border:0;border-radius:10px;background:#1a1530;box-shadow:inset 0 0 0 2px rgba(200,160,255,.35);overflow:hidden}
 .fchip i{position:absolute;inset:2px 2px 9px;background-size:auto 150%;background-position:50% 8%;background-repeat:no-repeat}
@@ -4667,7 +4667,8 @@ html.pagehid #title.tenter *{animation-play-state:paused}
 <li>Chapter One, the scooter chase to the station (<code>ch1_chase.mp3</code>): "Movement Proposition" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a> Source: <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100778" target="_blank" rel="noopener">https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100778</a></li>
 <li>Chapter One grounds once all four relay bosses are down and the path to Gouki is open (<code>map_post.mp3</code>): "Undaunted" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a> Source: <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400025" target="_blank" rel="noopener">https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400025</a> Edited: 3:17 excerpt on bar lines (95 bpm), the head crossfaded with what follows the cut so it loops as a whole file; level-matched to the other grounds music.</li>
 <li>Chapter Two streets (<code>c2complex.mp3</code>, the Kitsune-Chūō overworld and the landmark rooms that share that street track): "The Complex" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a> Source: <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300025" target="_blank" rel="noopener">https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300025</a> The street file is the phone stream. The end is crossfaded into the opening so the whole piece loops. The file name is not <code>c2night.mp3</code>: that name on the live host is the older street loop.</li>
-<li>Genji's gym after the boxing lesson (<code>c2descent.mp3</code>): "The Descent" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a> Source: <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200094" target="_blank" rel="noopener">https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200094</a> The file is the original 320 kbps mp3. Before that lesson the gym keeps "The Complex".</li>
+<li>Genji's gym after the boxing lesson (<code>c2descent.mp3</code>): "The Descent" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a> Source: <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200094" target="_blank" rel="noopener">https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200094</a> The file is the original 320 kbps mp3. Until Ryo commits to training (and after the first loss to the enforcer) the gym keeps "The Complex" or "Heartbreaking".</li>
+<li>Genji's gym after the block brawl, the walk to Ban, and the three-day recovery until "Not just for Sota" (<code>c2heartbreak.mp3</code>): "Heartbreaking" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a> Source: <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100208" target="_blank" rel="noopener">https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100208</a> The file is the full track, raised 8.2 dB (peak-limited) and re-encoded as a 256 kbps mp3.</li>
 <li>Chapter Two, Nails’ arcade while he is a target (<code>base_arcade.mp3</code>): "Griphop" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a></li>
 <li>Chapter Two, Jin’s Game Center while he is a target (<code>base_game.mp3</code>): "Ethernight Club" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a></li>
 <li>Chapter Two, Kitsune-no-Yu (Gōda’s bathhouse) while he is a target (<code>base_sento.mp3</code>): "Ghost Story" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a></li>
@@ -5831,11 +5832,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = E; else ro
 'use strict';
 var A = { ctx: null, master: null, fx: null, mus: null, vox: null, buf: {}, sfxOn: true, musicOn: true, musVol: 1, sfxVol: 1, ready: false, live: [], mono: {},
   track: null, want: null, src: null, sg: null, mbuf: {}, loading: {}, ducked: false };
-var MUSIC_DIR = 'music/', TRACKS = { ch1_shrine: 1, ch1_chase: 1, c3harbor: 1, battle_hakuen: 1, title: 1, battle_ryo: 1, battle_aoi: 1, victory: 1, defeat: 1, map: 1, map_post: 1, intro: 1, lib: 1, battle_mizuno: 1, art: 1, battle_mai: 1, cafe: 1, battle_kurata: 1, field: 1, battle_bando: 1, gym: 1, battle_gouki: 1, ck_surf: 1, ck_covert: 1, ck_backroom: 1, base_arcade: 1, base_game: 1, base_sento: 1, base_depot: 1, base_roof: 1, battle_nails: 1, battle_jin: 1, battle_goda: 1, battle_masa: 1, battle_kagero: 1, battle_kaneda: 1, battle_shigure: 1, amb_ryo: 1, amb_aoi: 1, safe_room: 1, fg_ryo: 1, fg_aoi: 1, fg_masa: 1, fg_nails: 1, fg_goda: 1, fg_jin: 1 }; // v6.5.64: back-ambush battle music (amb_ryo / amb_aoi) + Ch1 safe rooms (safe_room). Ch2 boss buildings (base_*) + Ch2 boss fights (battle_* below). v6.5.12: ck_backroom = tension and distress (back room + its fights). v4.62: gym=Island of Dr. Sinister (looping), battle_gouki=Time Running Out_Looping\u2192mp3 (Safari). v4.60 Bando; v4.58 Kurata; v4.55 Mai. c2night is not warmed: that URL is the old street loop on the live host.
+var MUSIC_DIR = 'music/', TRACKS = { ch1_shrine: 1, ch1_chase: 1, c3harbor: 1, battle_hakuen: 1, title: 1, battle_ryo: 1, battle_aoi: 1, victory: 1, defeat: 1, map: 1, map_post: 1, intro: 1, lib: 1, battle_mizuno: 1, art: 1, battle_mai: 1, cafe: 1, battle_kurata: 1, field: 1, battle_bando: 1, gym: 1, battle_gouki: 1, ck_surf: 1, ck_covert: 1, ck_backroom: 1, base_arcade: 1, base_game: 1, base_sento: 1, base_depot: 1, base_roof: 1, battle_nails: 1, battle_jin: 1, battle_goda: 1, battle_masa: 1, battle_kagero: 1, battle_kaneda: 1, battle_shigure: 1, amb_ryo: 1, amb_aoi: 1, safe_room: 1, fg_ryo: 1, fg_aoi: 1, fg_masa: 1, fg_nails: 1, fg_goda: 1, fg_jin: 1, c2heartbreak: 1 }; // v6.5.64: back-ambush battle music (amb_ryo / amb_aoi) + Ch1 safe rooms (safe_room). Ch2 boss buildings (base_*) + Ch2 boss fights (battle_* below). v6.5.12: ck_backroom = tension and distress (back room + its fights). v4.62: gym=Island of Dr. Sinister (looping), battle_gouki=Time Running Out_Looping\u2192mp3 (Safari). v4.60 Bando; v4.58 Kurata; v4.55 Mai. c2night is not warmed: that URL is the old street loop on the live host.
 /* loop: 1 = whole file, [start, end] = seamless loop region in seconds (bar boundaries, see tools/make_loop.py) */
-var LOOP = { ch1_shrine: [2.514354, 200.344694], ch1_chase: [2.549728, 138.044717], c3harbor: [3.1, 44.8391], battle_hakuen: [0.5, 27.1667], c2complex: [2.6, 264.536349], c2descent: [3.093946, 189.420091], title: [2.513583, 55.172268], map: [80.6968, 181.7094], map_post: [2.6, 199.65263], intro: [44.4724, 152.4725], battle_ryo: [11.9397, 121.6556], battle_aoi: [43.7136, 217.4279], lib: [5.9853, 22.4237], battle_mizuno: [0.9412, 32.9412], art: [3.0, 274.4], battle_mai: [2.623021, 84.91375], battle_kurata: [2.625057, 66.625057], field: [2.623021, 55.169], battle_bando: [2.625057, 88.986939], gym: [2.623021, 66.623688], battle_gouki: [2.5, 71.589365], ck_surf: [2.5, 199.508685], ck_covert: [2.514014, 192.241088], ck_backroom: [2.6, 124.088027], base_arcade: [2.6, 119.933333], base_game: [2.6, 92.856417], base_sento: [2.6, 98.1], base_depot: [2.6, 98.6], base_roof: [2.6, 120.956168], battle_nails: [2.6, 83.955941], battle_jin: [2.6, 79.121746], battle_goda: [2.6, 82.6], battle_masa: [2.6, 80.822222], battle_kagero: [2.6, 81.658821], battle_kaneda: [2.6, 86.6], battle_shigure: [2.6, 89.309683], amb_ryo: [2.6, 69.576735], amb_aoi: [2.6, 82.6], safe_room: [2.6, 130.6], fg_ryo: [2.6, 51.0], fg_aoi: [2.6, 59.47059], fg_masa: [2.6, 53.526327], fg_nails: [2.6, 63.100658], fg_goda: [2.6, 48.714286], fg_jin: [2.6, 57.857143], cafe: [2.507098, 62.962721] }; // v6.5.64: amb_ryo / amb_aoi / safe_room are bar-cut, crossfaded whole-file loops. Ch2 boss tracks are bar-cut, crossfaded whole-file loops. v6.5.12: ck_backroom whole-file loop. c2complex: whole-file loop of The Complex. c2descent: whole-file loop of The Descent (Genji's gym after the boxing lesson). Safari must get a real loopEnd (0 is an empty loop). cafe soft-replay. gym/battle_gouki Matyas looping. v4.62 Gouki; v4.60 Bando; v4.55 Mai; v4.30 find_loop.py
+var LOOP = { ch1_shrine: [2.514354, 200.344694], ch1_chase: [2.549728, 138.044717], c3harbor: [3.1, 44.8391], battle_hakuen: [0.5, 27.1667], c2complex: [2.6, 264.536349], c2descent: [3.093946, 189.420091], c2heartbreak: [0.9, 94.0], title: [2.513583, 55.172268], map: [80.6968, 181.7094], map_post: [2.6, 199.65263], intro: [44.4724, 152.4725], battle_ryo: [11.9397, 121.6556], battle_aoi: [43.7136, 217.4279], lib: [5.9853, 22.4237], battle_mizuno: [0.9412, 32.9412], art: [3.0, 274.4], battle_mai: [2.623021, 84.91375], battle_kurata: [2.625057, 66.625057], field: [2.623021, 55.169], battle_bando: [2.625057, 88.986939], gym: [2.623021, 66.623688], battle_gouki: [2.5, 71.589365], ck_surf: [2.5, 199.508685], ck_covert: [2.514014, 192.241088], ck_backroom: [2.6, 124.088027], base_arcade: [2.6, 119.933333], base_game: [2.6, 92.856417], base_sento: [2.6, 98.1], base_depot: [2.6, 98.6], base_roof: [2.6, 120.956168], battle_nails: [2.6, 83.955941], battle_jin: [2.6, 79.121746], battle_goda: [2.6, 82.6], battle_masa: [2.6, 80.822222], battle_kagero: [2.6, 81.658821], battle_kaneda: [2.6, 86.6], battle_shigure: [2.6, 89.309683], amb_ryo: [2.6, 69.576735], amb_aoi: [2.6, 82.6], safe_room: [2.6, 130.6], fg_ryo: [2.6, 51.0], fg_aoi: [2.6, 59.47059], fg_masa: [2.6, 53.526327], fg_nails: [2.6, 63.100658], fg_goda: [2.6, 48.714286], fg_jin: [2.6, 57.857143], cafe: [2.507098, 62.962721] }; // v6.5.64: amb_ryo / amb_aoi / safe_room are bar-cut, crossfaded whole-file loops. Ch2 boss tracks are bar-cut, crossfaded whole-file loops. v6.5.12: ck_backroom whole-file loop. c2complex: whole-file loop of The Complex. c2descent: whole-file loop of The Descent (Genji's gym after the boxing lesson). Safari must get a real loopEnd (0 is an empty loop). cafe soft-replay. gym/battle_gouki Matyas looping. v4.62 Gouki; v4.60 Bando; v4.55 Mai; v4.30 find_loop.py
 var REPLAY = {}; /* MUSICFULL t4211u: cafe is a crossfaded run-on loop now (was: play to the end, restart from 0:00) */
-/*MUSICLOOP*/ var MDUR = {ch1_shrine: 203.545, ch1_chase: 141.245, c3harbor: 83.513, battle_hakuen: 53.368, c2complex: 266.436, c2descent: 192.62, title: 58.372, map: 181.838, map_post: 201.553, intro: 152.581, battle_ryo: 121.783, battle_aoi: 217.548, lib: 22.544, battle_mizuno: 33.071, art: 277.4, battle_mai: 86.814, battle_kurata: 68.525, field: 57.069, battle_bando: 90.887, gym: 68.524, battle_gouki: 74.789, ck_surf: 202.709, ck_covert: 195.441, ck_backroom: 125.988, base_arcade: 121.833, base_game: 94.756, base_sento: 100.0, base_depot: 100.5, base_roof: 122.856, battle_nails: 85.856, battle_jin: 81.022, battle_goda: 84.5, battle_masa: 82.722, battle_kagero: 83.559, battle_kaneda: 88.5, battle_shigure: 91.21, amb_ryo: 71.477, amb_aoi: 84.5, safe_room: 132.5, fg_ryo: 52.9, fg_aoi: 61.371, fg_masa: 55.426, fg_nails: 65.001, fg_goda: 50.614, fg_jin: 59.757, cafe: 66.163}; /* file lengths (s), from ffprobe: a streamed voice whose duration is not known yet (NaN / Infinity / a short early estimate) never seams mid-song */
+/*MUSICLOOP*/ var MDUR = {ch1_shrine: 203.545, ch1_chase: 141.245, c3harbor: 83.513, battle_hakuen: 53.368, c2complex: 266.436, c2descent: 192.62, c2heartbreak: 96.078, title: 58.372, map: 181.838, map_post: 201.553, intro: 152.581, battle_ryo: 121.783, battle_aoi: 217.548, lib: 22.544, battle_mizuno: 33.071, art: 277.4, battle_mai: 86.814, battle_kurata: 68.525, field: 57.069, battle_bando: 90.887, gym: 68.524, battle_gouki: 74.789, ck_surf: 202.709, ck_covert: 195.441, ck_backroom: 125.988, base_arcade: 121.833, base_game: 94.756, base_sento: 100.0, base_depot: 100.5, base_roof: 122.856, battle_nails: 85.856, battle_jin: 81.022, battle_goda: 84.5, battle_masa: 82.722, battle_kagero: 83.559, battle_kaneda: 88.5, battle_shigure: 91.21, amb_ryo: 71.477, amb_aoi: 84.5, safe_room: 132.5, fg_ryo: 52.9, fg_aoi: 61.371, fg_masa: 55.426, fg_nails: 65.001, fg_goda: 50.614, fg_jin: 59.757, cafe: 66.163}; /* file lengths (s), from ffprobe: a streamed voice whose duration is not known yet (NaN / Infinity / a short early estimate) never seams mid-song */
 /*MUSFIX*/ var BUFMUS = { lib: 1, battle_mizuno: 1, battle_hakuen: 1 }; /* ch1music (Ernest t4301u): the Library is back on its own short loop (Hunted by the Evil, 16.4 s), a decoded buffer as before v6.5.87 (sample-exact seam, ~8.7 MB PCM, only while the Library plays) */ /* MUSICFULL (Ernest t4196u/t4211u): only the two short Ch3 boss loops stay decoded (mizuno 33 s = 12.7 MB, hakuen 53 s = 20.5 MB of PCM at 48 kHz). Every other loop streams: its file carries a run-on past loopEnd (tools/musicfull/runon.py) and the seam is a muted run-up from 0:00, synced, then a 90 ms crossfade (stRunup) - no decoded PCM, no cold start at the file end. field/gym went back to streaming (saves 44.8 MB of PCM). */
 /*MUSICFULL*/ var LOOPON = {}; /* where the music starts in the ffmpeg decode (first sample over 0.01); LOOP field/gym = one whole musical period after the mp3 priming (1105 samples). A decoder that trims differently shifts both points together, so the loop length stays exact. */
 function bufLoop(name, b) { var lp = LOOP[name]; if (!lp || !lp.length) return null; var ls = lp[0] || 0, le = lp[1], on = LOOPON[name], sh = 0;
@@ -6221,7 +6222,7 @@ function trimMusic() {
 function loadTrack(name, cb) {
   if (!bufMus(name)) return loadTrackS(name, cb); /* CRASHFIX v2; MUSFIX: short loops take the buffer path */
   if (A.mbuf[name]) { if (cb) cb(A.mbuf[name]); return; }
-  if (!canFetch() || !(TRACKS[name] || name === 'c2complex' || name === 'c2descent')) return;
+  if (!canFetch() || !(TRACKS[name] || name === 'c2complex' || name === 'c2descent' || name === 'c2heartbreak')) return;
   if (!A.loadCbs) A.loadCbs = {};
   if (cb) (A.loadCbs[name] = A.loadCbs[name] || []).push(cb);
   if (A.loading[name]) return; A.loading[name] = 1;
@@ -6368,7 +6369,7 @@ function stSeam(T, nx) { if (T.dead) return; var r = stLoop(T), cur = T.cur, el 
     cur.g.gain.cancelScheduledValues(0); cur.g.gain.setValueAtTime(1, c.currentTime); cur.g.gain.setValueCurveAtTime(dn, Math.max(c.currentTime, t), SEAM); } catch (e2) { nx.g.gain.value = 1; cur.g.gain.value = 0; }
   T.cur = nx; T.seams = (T.seams | 0) + 1;
   setTimeout(function () { if (T.dead || T.cur === cur) return; try { cur.el.pause(); } catch (e3) {} stArm(T); }, (Math.max(0, left) + SEAM / 2 + 0.15) * 1000); }
-function loadTrackS(name, cb) { if (!canFetch() || !(TRACKS[name] || name === 'c2complex' || name === 'c2descent')) return; if (cb) setTimeout(function () { cb(true); }, 0); }
+function loadTrackS(name, cb) { if (!canFetch() || !(TRACKS[name] || name === 'c2complex' || name === 'c2descent' || name === 'c2heartbreak')) return; if (cb) setTimeout(function () { cb(true); }, 0); }
 /* MUSDROP: a wanted streamed song must be heard. If the playing voice sits paused / stalled / at zero gain for 6 s (a hand-over into a voice that never started,
  * an iOS pause, a lost play()), start the song again where it was (resume position), at most 3 times a minute. It used to stay silent until the next fight. */
 function stWatchOn() { if (A._wd || !root.setInterval) return; A._wd = setInterval(stWatch, 1000); }
@@ -32944,7 +32945,7 @@ function c2FrameC(dt, k) { if (C2LM[k]) { c2Tense(dt); var b = W.c2n && W.c2n.bo
     else if (d <= reach && !W.dlg && !W.busy && !W.cut && !W.fading && (W.cool || 0) <= 0 && tagsLive() && (k !== 'roof' || c2S().e.roofMet)) { b.confHit = 1; if (k === 'roof') c2RoofCine(); else c2LmBoss(k); } } } }
 
 /* ---------- music credit data (shown on the Credits screen only; nothing is drawn in game) ---------- */
-var MUS_CRED = { ch1_shrine: '\u201cBittersweet\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', ch1_chase: '\u201cMovement Proposition\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', c2complex: '\u201cThe Complex\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', c2night: '\u201cThe Complex\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', c2descent: '\u201cThe Descent\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', map: '\u201cHitman\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', map_post: '\u201cUndaunted\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', intro: '\u201cCrypto\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0',
+var MUS_CRED = { ch1_shrine: '\u201cBittersweet\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', ch1_chase: '\u201cMovement Proposition\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', c2complex: '\u201cThe Complex\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', c2night: '\u201cThe Complex\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', c2descent: '\u201cThe Descent\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', c2heartbreak: '\u201cHeartbreaking\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', map: '\u201cHitman\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', map_post: '\u201cUndaunted\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', intro: '\u201cCrypto\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0',
   title: '\u201cFunk Game Loop\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', lib: '\u201cHunted by the Evil\u201d Umplix \u00b7 CC0', art: '\u201cMetaphysik\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', cafe: '\u201cMonster Stake Out\u201d Eric Matyas (soundimage.org)',
   field: '\u201cWicked Dreams\u201d Eric Matyas (soundimage.org)', gym: '\u201cThe Island of Dr. Sinister\u201d Eric Matyas (soundimage.org)', ck_backroom: '\u201ctension and distress\u201d allen yatsura \u00b7 CC0',
   base_arcade: '\u201cGriphop\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', base_game: '\u201cEthernight Club\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', base_sento: '\u201cGhost Story\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', base_depot: '\u201cIndustrial Cinematic\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', base_roof: '\u201cDarkness is Coming\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', battle_nails: '\u201cBet You Can ver 2\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', battle_jin: '\u201cShiny Tech II\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', battle_goda: '\u201cMountain Emperor\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', battle_masa: '\u201cHarmful or Fatal\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', battle_kagero: '\u201cClash Defiant\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', battle_kaneda: '\u201cStompDance\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', battle_shigure: '\u201cVolatile Reaction\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0',
@@ -38866,7 +38867,7 @@ function v640Repair() {
     var s = c2Sq('sq_c2_bat_2'), S = c2S();
     if (s && (s.st | 0) === 2 && S.f && S.f.t_alley_0 && S.f.t_alley_1) c2FacWin('sq_c2_bat_2');
     if (S.ck && S.ck.f && S.ck.f.ck6) { S.f.punk1 = 1; S.e.punkGone = 1; if (typeof c2QA === 'function' && c2QA() === CQ.scout && (c2QSt(CQ.scout) | 0) < 3) c2QStep(CQ.scout, 3); }
-    if (!S.e.gymDescent && (S.e.lossArc || S.e.trained || (SAVE.c2les && SAVE.c2les.sneak))) { S.e.gymDescent = 1; save(); }
+    if (!S.e.gymDescent && !v6590HuntArc() && (S.e.lossArc || S.e.trained || (SAVE.c2les && SAVE.c2les.sneak))) { S.e.gymDescent = 1; save(); } /* GGD-300: in the Hunting Ban arc lossArc is set at the clinic; the descent flag is set at "Not just for Sota" */
     if (SAVE.crewRep && (S.stand || ['arc', 'neo', 'bat', 'dep'].some(function (k) { return SAVE.crewRep[k] | 0; }))) { S.stand = S.stand || {}; ['arc', 'neo', 'bat', 'dep'].forEach(function (k) { if (!S.stand[k]) S.stand[k] = SAVE.crewRep[k] | 0; }); } /* NG+ Crew rep: Keep. A new Ch2 run has no standing yet, so seed it from the last run (it was only filled in when a standing already existed, i.e. never at the start) */
   } catch (e) {}
 }
@@ -38877,15 +38878,21 @@ function v640LessonPast() {
   var S; try { S = c2S(); } catch (e) { return false; }
   if (!S || !S.e) return false;
   if (S.e.gymDescent) return true;
+  if (v6590HuntArc()) return false; /* GGD-300 (Erik t1928u): the comeback track must not play before Ryo asks to train; the hunt arc sets gymDescent itself at "Not just for Sota" */
   return !!(S.e.lossArc || S.e.trained || (SAVE.c2les && SAVE.c2les.sneak));
 }
+/* GGD-300 (Erik t1928u-t1937u): the Hunting Ban arc, music. Wake 1 (Enforcer) = The Complex. From Gym Wake 2 (the block brawl) through the walk to Ban,
+ * and again over Wake 3 (the three-day cot) = Heartbreaking (gym + the Kitsune-Ch\u016b\u014d streets). Ban's own fight keeps his boss theme (the battle engine).
+ * "Not just for Sota" sets e.gymDescent and The Descent takes the gym from then on (v640LessonPast). */
+function v6590HuntArc() { try { var e = c2S().e; return !!(e && e.huntOn && !e.hbDone && !e.gymDescent && !(SAVE.c2les && (SAVE.c2les.assist || SAVE.c2les.sneak))); } catch (x) { return false; } }
+function v6590Sad() { try { if (!v6590HuntArc()) return false; var e = c2S().e; return !!(e.banL1 || (e.hbB | 0) === 2); } catch (x) { return false; } }
 function v640MarkDescent() {
   var S = c2S();
   if (!S || !S.e || S.e.gymDescent || !v640LessonPast()) return !!(S && S.e && S.e.gymDescent);
   S.e.gymDescent = 1; save(); ev('world:music:gym:descent');
   return true;
 }
-function v640GymTrack() { return v640LessonPast() ? 'c2descent' : 'c2complex'; }
+function v640GymTrack() { return v640LessonPast() ? 'c2descent' : (v6590Sad() ? 'c2heartbreak' : 'c2complex'); }
 var c2LessonOfferMus = c2LessonOffer;
 c2LessonOffer = function (which) {
   if (which === 'sneak') { v640MarkDescent(); if (c2Room() === 'gym' && AU && AU.music) AU.music('c2descent'); }
@@ -38897,7 +38904,7 @@ c2Go = function (k, at) {
   var D = W.inside && INT[W.inside.id];
   if (D && D.c2 === 'gym' && AU && AU.music) { if (v640LessonPast()) v640MarkDescent(); var g = v640GymTrack(); AU.music(g); ev('world:music:' + g + ':gym'); return; }
   var bb = c2BossBase(); if (bb && AU && AU.music) { AU.music(bb); ev('world:music:' + bb + ':boss'); return; } /* v6.5.64: a rival boss's building plays his theme */
-  if (D && (D.mus === 'c2complex' || D.mus === 'c2night') && AU && AU.music) { AU.music('c2complex'); ev('world:music:c2complex:force'); }
+  if (D && (D.mus === 'c2complex' || D.mus === 'c2night') && AU && AU.music) { var ct = v6590Sad() ? 'c2heartbreak' : 'c2complex'; AU.music(ct); ev('world:music:' + ct + ':force'); }
 };
 /* v6.5.64: Ch2 boss building music. A building plays its boss's theme while he is a target: not your own gang's building,
    medallion not taken yet (solo = every building). Kager\u014d's roof always plays his. Shops and own-gang/sealed buildings keep the street track. */
@@ -38911,7 +38918,8 @@ wTrack = function () {
   var D = W.inside && INT[W.inside.id];
   if (D && D.c2 === 'gym') return v640GymTrack();
   var bb = c2BossBase(); if (bb) return bb; /* v6.5.64 */
-  return wTrackV640();
+  var wt = wTrackV640(); if ((wt === 'c2complex' || wt === 'c2night') && v6590Sad()) return 'c2heartbreak'; /* GGD-300: the walk out of the gym to Ban */
+  return wt;
 };
 /* v6.5.64: prying the medallion ends the boss theme on the spot (both medallion paths call c2sLocksSync right after setting it) */
 var c2sLocksSyncMus = c2sLocksSync;
@@ -83098,7 +83106,10 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       pp({ fierce: [['ryo', '{shout}Say that again!{/shout}', { mood: 'rage' }]], strategic: [['ryo', '{brisk}They want me angry.{/brisk}'], ['hb_guard2', 'Is it working?']], balanced: [['ryo', '{quiet}\u2026Get out of the way.{/quiet}'], ['hb_guard', 'Or what?']] }),
       [['aoi', 'Ryo, don\u2019t. They want you to chase.']]);
     scene(null, L, function () { R.after('blk1', false); }); }
-  function luckyScene() { var r = W.ryo, b = spr('hbBan'); if (!b) return; lock(1); W.chbKeepBan = 1; evx('lucky:meet'); c2Face(r, b.x, b.y);
+  function luckyScene() { var r = W.ryo, b = spr('hbBan'); if (!b) return; lock(1); W.chbKeepBan = 1; evx('lucky:meet'); var a = W.aoi, aVis = a && a.el ? a.el.style.visibility : '', r0x = r.x;
+    /* Erik t1930u: Ryo runs up on Ban alone; Aoi stays back at the mouth of the lane and the fight starts with just Ryo. She only runs in after he goes down (lucky -> aoiSet / scAoi). */
+    if (a && a.el) { try { a.el.style.visibility = ''; aoiPose(0); a.v = 0; a.run = 0; a.actMove = 0; a.x = Math.min(a.x, r0x - 70); if (typeof v640MapStand === 'function') v640MapStand(a, 0); c2Face(a, b.x, b.y); place(a, 0); } catch (eA) {} }
+    function begin() { c2Face(r, b.x, b.y); if (a && a.el) c2Face(a, b.x, b.y); evx('lucky:solo');
     scene(null, cat([D('Night. The lane past Lucky 7. Red lanterns, rain, a cold lamp.{p} Ban stands under the last lamp, facing them. He has been facing them since they turned the corner.'),
       ['enforcer', 'Kazan.', { cam: 'bars+push', z: 1.5, ms: 2400 }], ['enforcer', 'The corner dogs cleared out the second I walked through. You wanted me\u2014here I am.'], D('The dark on him is the thickest yet. The lamp seems to dim around him. Ryo\u2019s hands open and close once, then steady. Aoi sees it.')],
       pp({ fierce: [['ryo', '{shout}Ban Shigure.{/shout}', { mood: 'rage' }], ['enforcer', 'Genji told you.'], ['ryo', '{fast}Sota Arai.{/fast} Say his name.']],
@@ -83106,7 +83117,9 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
         balanced: [['ryo', '{slow}Ban Shigure.{/slow}'], ['enforcer', 'Genji told you.'], ['ryo', '{quiet}Sota Arai. He was talking about his brother.{/quiet}']] }),
       [['enforcer', '\u2026', { cam: 'hold' }], D('Nothing. Not a blink.'), ['ryo', '{shout}The boy at the school! You hit him from behind!{/shout}', { mood: 'rage' }], ['enforcer', 'The kid at the school? He was in the way.'],
         ['ryo', 'Gouki\u2019s dark. His medallion. That was yours.'], ['enforcer', 'It\u2019s mine to take back.'], ['enforcer', 'Gouki was a test run.'], ['enforcer', 'This town is the real thing.'],
-        D('Ryo takes the stance. Aoi draws.'), ['aoi', 'Together.'], ['enforcer', 'Both. Fine.'], ['enforcer', 'I\u2019ll count.']]), function () { lock(0); fightBan(1); }); }
+        D('Ryo takes the stance, out in front, alone. Aoi is still back at the mouth of the lane.'), ['aoi', '{shout}Ryo, wait!{/shout}'], ['enforcer', 'Just you. Fine.'], ['enforcer', 'I\u2019ll count.']]), function () { lock(0); if (a && a.el && aVis === 'hidden') a.el.style.visibility = 'hidden'; fightBan(1); }); }
+    var tx = b.x - 150, ty = b.y + 4;
+    if (r0x < tx - 10) { W.camFocus = [r, b].filter(Boolean); c2Walk(r, tx, ty, 240, function () { W.camFocus = null; try { r.run = 0; r.actMove = 0; } catch (eR) {} begin(); }); } else begin(); }
   R.enfScene = enfScene; R.blockScene = blockScene; R.luckyScene = luckyScene;
 
   /* ---------------- after a fight ---------------- */
@@ -83330,7 +83343,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   R.fcLines = fcLines;
   function fcLaunch() { try { if (root.FFF_C2LFC && FFF_C2LFC.launch) return FFF_C2LFC.launch(); } catch (e) { evx('err:fc:' + (e && e.message)); } return false; }
   R.fcLaunch = fcLaunch;
-  function sendoff(which) { var e = E(); lock(1); evx('sendoff:' + which); var L;
+  function sendoff(which) { var e = E(); lock(1); evx('sendoff:' + which); var L; try { if (R.STG && R.STG.dlgTop) R.STG.dlgTop(1); } catch (eTop) {} /* Erik t1938u: the box sits at the top from the first line so Genji's sprite is never covered (stgClear in release() puts it back) */
     if (which === 'assist') { var n = Math.max(1, Math.min(3, (e.hbLossN | 0) || 1));
       L = n === 1 ? [['kurogane', 'You beat the men I\u2019d have sent you against.'], ['kurogane', 'Then one man put you down.'], ['kurogane', 'That\u2019s the gap. We close it.'], ['kurogane', 'Keep her within reach.'], ['ryo', 'Five steps.'], ['aoi', 'Five.']]
         : n === 2 ? [['kurogane', 'You went down twice.'], ['kurogane', 'And you got up twice.'], ['kurogane', 'That\u2019s not nothing.'], ['kurogane', 'Stay together.'], ['ryo', 'Together.']]
@@ -83786,7 +83799,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       [/Ryo pushes himself up and sits on the edge/, function (go) { var e = W.ryo && W.ryo._stg; if (!e) { go(); return; } frames(e, [0, 3], 380, go); }], /* HBX: flat on the cot straight to sitting upright (no half-raised diagonal frame) */
       [/Ryo throws the blanket off/, function (go) { var e = W.ryo && W.ryo._stg; if (e && (e.dataset.fr | 0) !== 3) e.fr(3, 0); go(); }],
       [/The sound of the bag stops/, function (go) { mus(0, 1.4); /* dead silence through Teach me + the medallions speech */ genjiTo(G38.ROPES.r[0], G38.ROPES.r[1], null, function () { var g = g38G(); if (g) { g.dir = 1; try { animWalk(g, 0); } catch (e) { waddle(g, 0, Math.PI); } place(g, 0); } go(); }); }]]);
-    var B = ins(P2.b, [[/Not just for Sota/, function (go) { mus(1, 2.6); go(); }], /* HBX t1892u: the gym music swells back as he stands */
+    var B = ins(P2.b, [[/Not just for Sota/, function (go) { try { var e0 = E(); if (e0 && !e0.gymDescent) { e0.gymDescent = 1; save(); evx('music:descent'); } if (c2Room() === 'gym' && root.AUDIO && root.AUDIO.music) root.AUDIO.music('c2descent'); } catch (eM) {} mus(1, 2.6); go(); }], /* HBX t1892u: the gym music swells back as he stands; GGD-300: Heartbreaking ends, The Descent starts here for the first time (from now on the gym track) */
       [/^<p class="dim">Genji turns around at last/, function (go) { var g = typeof g38G === 'function' ? g38G() : null; if (g) c2Face(g, COT[0], COT[1]); later(300, go); }],
       [/Sota.s Kitsune Boy sits beside the cot, cracked\. He picks it up/, function (go) { var r = W.ryo; standFromCot(); r.x = COT[0] + 40; r.y = COT[1] + 52; place(r, 0); if (STG.kb) { try { STG.kb.remove(); } catch (e) {} STG.kb = null; } r.dir = 0; animWalk(r, 0); place(r, 0); later(400, go); }],
       [/Ryo straightens\. He wobbles/, function (go) { var r = W.ryo, a = W.aoi; var x0 = r.x; [6, -5, 3, 0].forEach(function (d, i) { later(140 * (i + 1), function () { r.x = x0 + d; place(r, 0); }); }); free(a); walk(a, r.x - 40, r.y + 4, 150, function () { c2Face(a, r.x, r.y); c2Face(r, a.x, a.y); go(); }); }]]);
@@ -83796,7 +83809,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function stgMarks() { if (!on()) return; var S = c2S(), e = S.e || {}, st = step(), busy = !!(W.cut || W.chbBusy);
     /* a refresh that lands mid-cutscene (the noodle-cart plant, a street clash) clears the marks; re-check once the scene ends (one short timer while busy, nothing when idle) */
     if (busy) { if (!STG.mkT) STG.mkT = setTimeout(function () { STG.mkT = 0; try { stgMarks(); } catch (eR) {} }, 500); } else if (STG.mkT) { clearTimeout(STG.mkT); STG.mkT = 0; }
-    mk(root.FFF_FC && FFF_FC.cur && FFF_FC.cur(), !busy && st === 0 && !e.hbNoodle, 1); mk(spr('hbEnf'), !busy && st === 1 && !e.hbE); mk(spr('hbG1'), !busy && st === 2 && !e.hbB); mk(spr('hbBan'), !busy && st === 3 && !e.banL1);
+    mk(root.FFF_FC && FFF_FC.cur && FFF_FC.cur(), !busy && st === 0 && !e.hbNoodle, 0); mk(spr('hbEnf'), !busy && st === 1 && !e.hbE); mk(spr('hbG1'), !busy && st === 2 && !e.hbB); mk(spr('hbBan'), !busy && st === 3 && !e.banL1);
     var g = typeof g38G === 'function' ? g38G() : null; if (g) mk(g, !busy && typeof CQ !== 'undefined' && S.qa === CQ.arrive && !e.genji && c2Room() === 'gym'); }
   STG.marks = stgMarks;
   /* CH2STG_END */
@@ -95810,6 +95823,51 @@ root.c2TerrOwner = c2TerrOwner;
   } catch (eAll) { try { root.__TERR_ERR = (eAll && eAll.stack) || String(eAll); ev('world:terr:err:init:' + (eAll && eAll.message)); } catch (e2) {} }
 })();
 /* TERR_END */
+
+/* V6590_BEGIN (Erik v6.5.90 playtest, t1923u-t1925u): the Chapter Two rule for talk bubbles. A person who wears a '!' / '?' quest marker shows NO '...' chat bubble; with no open quest
+ * marker the '...' bubble shows (every Ch2 Talk tag; the sprite's own marker is the signal, so every quest giver, story marker and territory person follows it).
+ * Kame-jii (the old noodle man) gets his own Talk bubble outside Hunting Ban Step 0 and answers in the voice of the desire he is under (Nails: watching, counting, the wall). */
+(function () {
+  try {
+  if (typeof c2S !== 'function' || typeof c2Tags !== 'function' || typeof c2Frame !== 'function' || typeof c2TagsX !== 'function' || typeof scene !== 'function') { try { ev('world:v6590:skip'); } catch (e0) {} return; }
+  function on() { try { return (typeof c2On !== 'function' || c2On()) && (typeof chN !== 'function' || chN() === 2); } catch (e) { return false; } }
+  function inTown() { try { return c2Room() === 'town'; } catch (e) { return false; } }
+  function alive(s) { return !!(s && s.el && s.el.parentNode); }
+  function markOf(s) { var m = s.el.querySelector('.qmark'); if (!m) return ''; var t = (m.textContent || '').replace(/\s+/g, ''); return t === '!' || t === '?' ? t : ''; }
+  (function css() { if (document.getElementById('v6590css')) return; var st = document.createElement('style'); st.id = 'v6590css';
+    st.textContent = '#wtags .wtag.talk.qmhide span.tb{opacity:0}'; document.head.appendChild(st); })();
+  function sprites() { var out = [], seen = []; function add(s) { if (alive(s) && s.x != null && seen.indexOf(s) < 0) { seen.push(s); out.push(s); } }
+    [W.c2cit, W.c2n].forEach(function (o) { if (o) Object.keys(o).forEach(function (k) { add(o[k]); }); });
+    try { var K = root.FFF_FC; if (K && K.cur) add(K.cur()); } catch (e) {}
+    (W.ints || []).forEach(add); return out; }
+  var V = root.FFF_V6590 = { v: 1, hidden: 0 };
+  function sync() { if (!on() || !W.tagL) return; var sp = sprites().filter(markOf), n = 0;
+    W.tagL.forEach(function (t) { if (!t || !t.el || t.lab !== 'Talk' || t.qm) return; var hit = false;
+      for (var i = 0; i < sp.length; i++) { var s = sp[i]; if (Math.abs(t.x - s.x) < 40 && t.y <= s.y && s.y - t.y < 230) { hit = true; break; } }
+      if (hit) n++; if (t.el.classList.contains('qmhide') !== hit) t.el.classList.toggle('qmhide', hit); }); V.hidden = n; }
+  V.sync = sync;
+  if (typeof tagsBuild === 'function') { var tb0 = tagsBuild; tagsBuild = function () { var r = tb0.apply(this, arguments); try { sync(); } catch (e) {} return r; }; }
+  var acc = 0, fr0 = c2Frame;
+  c2Frame = function (dt) { var r = fr0.apply(this, arguments); try { acc += dt || 0.016; if (acc >= 0.35) { acc = 0; sync(); } } catch (e) {} return r; };
+
+  /* ---- Kame-jii: a Talk bubble whenever he has no open quest ---- */
+  var KP = ['Don\u2019t stand behind me. Somebody is counting my bowls.', 'I see you\u2026 I\u2019m watching\u2026 every bowl, every coin, every face on this street.', 'The bricks listen. The bricks tell him everything. Nails keeps the street.', 'The lantern\u2019s out. Better dark. The dark can\u2019t see me watching.'];
+  var KC = ['The lantern\u2019s lit again\u2026 funny. I don\u2019t remember putting it out.', 'My head feels like a rinsed bowl. Sit, eat. The broth is hot.', 'Someone was watching this street. Not me. Not anymore.'];
+  var kn = 0, kseen = 0;
+  function kameTalk() { var K = root.FFF_FC, s = K && K.cur && K.cur(); if (!s || W.dlg || W.busy || W.cut || W.dgFight) return; var cl = K.cleared && K.cleared();
+    try { if (W.ryo && typeof c2Face === 'function') { c2Face(W.ryo, s.x, s.y); if (W.aoi) c2Face(W.aoi, s.x, s.y); } } catch (eF) {}
+    var set = cl ? KC : KP, out = [];
+    if (!cl && !kseen) { kseen = 1; out.push(['', '<p class="dim">The old man doesn\u2019t turn from the wall. Purple comes off him like heat off a road.</p>']); }
+    out.push([cl ? 'fc_kame' : 'fc_kameP', set[kn++ % set.length]]); try { ev('world:v6590:kame:' + (cl ? 'ok' : 'turned')); } catch (e) {} scene(null, out); }
+  V.kameTalk = kameTalk;
+  var tx0 = c2TagsX;
+  c2TagsX = function (out) { var r = tx0.apply(this, arguments); try { if (on() && inTown()) { var K = root.FFF_FC, s = K && K.cur && K.cur();
+        if (s && !(K.talkable && K.talkable())) out.push({ key: 'c2_town:kame:talk', lab: 'Talk', x: s.x, y: s.y - SPH * 1.15 - 8, below: false, ax: s.x, ay: s.y + 40, R: 110, fn: function () { kameTalk(); } }); } } catch (e) {} return r; };
+  if (typeof c2Sig === 'function') { var sg0 = c2Sig; c2Sig = function () { var r = sg0.apply(this, arguments); try { if (on() && inTown()) { var K = root.FFF_FC; r += ':kt' + (K && K.cur && K.cur() ? 1 : 0) + (K && K.talkable && K.talkable() ? 1 : 0) + (K && K.cleared && K.cleared() ? 1 : 0); } } catch (e) {} return r; }; }
+  try { ev('world:v6590:ready'); } catch (e1) {}
+  } catch (eAll) { try { root.__V6590_ERR = (eAll && eAll.stack) || String(eAll); ev('world:v6590:err:init:' + (eAll && eAll.message)); } catch (e2) {} }
+})();
+/* V6590_END */
 
 })(this);
 
