@@ -507,7 +507,7 @@ body.cuc .sparks{z-index:19}
 #fE.bt-feet-c2{transform:translateY(var(--bt-feet, 52px))}
 /* v6.5.64 GGD-25 r2: Genji's spar ring — lift the sprites (not the HUD plates) so Ryo's feet clear the near ropes and Aoi sits a little higher, both still inside the ropes. top/margin, not transform, so attack animations keep working. */
 #game[data-bfx="c2_gym"] #fP .fbody{top:-42px}
-#game[data-bfx="c2_gym"] #fE .fbody{top:72px} /* Erik t1934u (v6.5.90): Aoi stands down on the white canvas, upper middle of the ring, across from Ryo and clear of the top ropes and her HP card (was -54px, feet on the top ropes). v6.5.64 rc: the C2BT ground offset (GROUND.gym 60) now also moves the foe down; -60 keeps the approved GGD-25 r2 spot (feet on the canvas just inside the far ropes) */
+#game[data-bfx="c2_gym"] #fE .fbody{top:20px} /* Erik t1942u (batch 3): Aoi stands further back up the ring, near the top ropes but inside the white mat, clear of her HP card and with plenty of space to Ryo (was 72px, too close to Ryo mid-mat; t1934u had -54px, feet on the top ropes). v6.5.64 rc: the C2BT ground offset (GROUND.gym 60) now also moves the foe down; -60 keeps the approved GGD-25 r2 spot (feet on the canvas just inside the far ropes) */
 
 .fchip{position:relative;width:44px;height:52px;padding:0;border:0;border-radius:10px;background:#1a1530;box-shadow:inset 0 0 0 2px rgba(200,160,255,.35);overflow:hidden}
 .fchip i{position:absolute;inset:2px 2px 9px;background-size:auto 150%;background-position:50% 8%;background-repeat:no-repeat}
@@ -32101,7 +32101,7 @@ function c2Leave() { ev('world:c2:leave'); SAVE.chapter = 1; SAVE.qa = ''; W.dlg
 var C2Q = {
   cq2_arrive: { n: 'Downtown Arrival', steps: ['Find Kurogane Boxing Gym (west, down Gym Lane)', 'Meet Genji Kurogane'] },
   cq2_hq: { n: 'Two Doors, Two Jobs', steps: ['Visit Tsukikage Herbal Apothecary (west end of Lantern Alley)', 'Meet Dr. Sumire Tsukikage'] },
-  cq2_scout: { n: 'Find out who\u2019s shaking down the shops', steps: ['Talk to the informant in Lantern Alley', 'Get the informant to talk', 'Follow what the informant knows', 'Report back to Genji Kurogane'] } };
+  cq2_scout: { n: 'Find out who\u2019s shaking down the shops', steps: ['Talk to Taro on the Lantern Alley boardwalk', 'Get Taro to talk', 'Follow what Taro knows', 'Report back to Genji Kurogane'] } };
 function c2TetsuKnown() { try { var e = c2S().e; return !!(e && (e.informant || e.ckNamed)); } catch (err) { return false; } }
 function c2PunkDealt() { var S = c2S(); if (!S) return false; if (S.f && S.f.punk1) return true; if (S.e && S.e.ckSlip) return true; if (S.ck && S.ck.f && S.ck.f.ck6) return true; return false; }
 function c2InformantLines() { return [['informant', 'Tsukikage\'s kids, right? Word travels. Make it quick.', { mood: 'neutral' }], ['aoi', 'Someone\'s squeezing the shops on her lane. Who?', { mood: 'neutral' }], ['informant', 'Loud guy. Aloha shirt. Calls himself Punk Tetsu.', { mood: 'neutral' }], ['informant', 'Runs Club Kitsune. Neon fox sign, two streets up from here.', { mood: 'neutral' }], ['informant', 'He sits in the back office, past the dance floor.', { mood: 'neutral' }], ['ryo', 'That\'s it? He\'s just sitting there?', { mood: 'neutral' }], ['informant', 'Behind a lot of muscle. Now walk off like you never met me.', { mood: 'neutral' }]]; }
@@ -32121,8 +32121,8 @@ function c2RecoverScout() { var S = c2S(); if (!S || c2PunkDealt()) return false
   S.e.informant = 1; S.e.ckNamed = 1; S.e.ckGo = 1; S.e.scoutFix = 1; S.qa = 'cq2_scout'; S.q.cq2_scout = 2; delete S.q.cq2_dig;
   var started = false; if (S.sq) Object.keys(S.sq).forEach(function (id) { if (S.sq[id] && (S.sq[id].st | 0) >= 2) started = true; }); if (!started) S.e.roam = 0;
   c2QSync(); if (SAVE.qs) delete SAVE.qs.cq2_dig; ev('world:c2:scout:recover'); try { if (typeof sayKey === 'function') sayKey('c2', 'kitsune_lead'); else toast('The lead is Club Kitsune. Punk is still in the back office.'); } catch (e) {} return true; }
-var C2_SCOUT_AFTER = { n: 'Stop Punk Tetsu', steps: ['Talk to the informant in Lantern Alley', 'Tell Genji about Punk Tetsu', 'Find Punk Tetsu in Club Kitsune\u2019s back office', 'Report back to Genji Kurogane'] };
-var C2_SCOUT_BEFORE = { n: 'Find out who\u2019s shaking down the shops', steps: ['Talk to the informant in Lantern Alley', 'Get the informant to talk', 'Follow what the informant knows', 'Report back to Genji Kurogane'] };
+var C2_SCOUT_AFTER = { n: 'Stop Punk Tetsu', steps: ['Talk to Taro on the Lantern Alley boardwalk', 'Tell Genji about Punk Tetsu', 'Find Punk Tetsu in Club Kitsune\u2019s back office', 'Report back to Genji Kurogane'] };
+var C2_SCOUT_BEFORE = { n: 'Find out who\u2019s shaking down the shops', steps: ['Talk to Taro on the Lantern Alley boardwalk', 'Get Taro to talk', 'Follow what Taro knows', 'Report back to Genji Kurogane'] };
 function c2ScoutMigrate() { var S = c2S(); if (!S || S.qa !== 'cq2_scout') return; var id = 'cq2_scout', st = S.q[id] | 0; if (st >= 9) return; var named = c2TetsuKnown(), club = !!(S.e.ckSlip || (S.f && S.f.punk1)), next = st;
   if (!named) { if (st > 0 && !club) next = 0; }
   else if (club) { S.e.ckGo = 1; if (st < 3) next = 3; }
@@ -32131,7 +32131,7 @@ function c2ScoutMigrate() { var S = c2S(); if (!S || S.qa !== 'cq2_scout') retur
   if (next !== st) { S.q[id] = next; c2QSync(); } }
 function c2ScoutSync() { if (typeof chN === 'function' && chN() !== 2) return; c2RecoverScout(); c2ScoutMigrate(); var d = C2Q.cq2_scout; if (!d) return; var src = c2TetsuKnown() ? C2_SCOUT_AFTER : C2_SCOUT_BEFORE; d.n = src.n; var i; for (i = 0; i < src.steps.length; i++) d.steps[i] = src.steps[i]; }
 function c2MaskTetsu() { if (typeof chN === 'function' && chN() !== 2) return; var nm = c2TetsuKnown() ? 'Street Punk Tetsu' : 'Stranger'; NM.chinpira1 = nm; try { var CH = root.ENGINE && root.ENGINE.chars && root.ENGINE.chars(); if (CH && CH.chinpira1) CH.chinpira1.name = nm; if (CH && CH.chinpira1g) CH.chinpira1g.name = nm; } catch (err) {} }
-var C2QLOC = { cq2_arrive: ['gym', 'Kurogane Boxing Gym \u00b7 Gym Lane (west)'], cq2_hq: ['clinic', 'Lantern Alley \u00b7 Tsukikage Herbal Apothecary (west end)'], cq2_scout: ['informant', 'Lantern Alley \u00b7 the informant at the east wall', { mood: 'neutral' }] };
+var C2QLOC = { cq2_arrive: ['gym', 'Kurogane Boxing Gym \u00b7 Gym Lane (west)'], cq2_hq: ['clinic', 'Lantern Alley \u00b7 Tsukikage Herbal Apothecary (west end)'], cq2_scout: ['informant', 'Lantern Alley \u00b7 Taro on the canal boardwalk', { mood: 'neutral' }] };
 function c2QA() { return c2S().qa || ''; }
 function c2QSt(id) { return c2S().q[id] | 0; }
 function c2QSync() { SAVE.qs = SAVE.qs || {}; CHAIN.forEach(function (id) { SAVE.qs['q_' + id] = 9; }); SAVE.qs.q_gouki = 9; var S = c2S(); Object.keys(S.q).forEach(function (k) { SAVE.qs[k] = S.q[k]; }); SAVE.qa = S.qa || ''; SAVE.saved = SAVE.saved || []; }
@@ -32148,7 +32148,7 @@ function c2QT() { var S = c2S(), id = S.qa; if (!id) return null; var st = S.q[i
     if (st >= 3) tgt = { room: 'gym', x: 740, y: 700, lab: 'Genji', loc: 'Kurogane Boxing Gym \u00b7 Genji' };
     else if (known && S.e.ckGo && st >= 2) tgt = { room: 'town', x: C2BOUNCER[0], y: C2BOUNCER[1] + 70, lab: 'Punk Tetsu', loc: 'Club Kitsune \u00b7 Punk Tetsu\u2019s back office' };
     else if (known) tgt = { room: 'gym', x: 740, y: 700, lab: 'Genji', loc: 'Kurogane Boxing Gym \u00b7 tell Genji' };
-    else tgt = { room: 'town', x: 4850, y: 2616, lab: 'Informant', loc: 'Lantern Alley \u00b7 the informant at the east wall' };
+    else tgt = { room: 'town', x: 4385, y: 3272, lab: 'Taro', loc: 'Lantern Alley \u00b7 Taro on the canal boardwalk' };
   }
   else if (L[0] === 'punk') tgt = { room: 'town', x: C2W.punk[0], y: C2W.punk[1] - 70, lab: 'Punk', loc: L[1] };
   else if (L[0] === 'gym') tgt = st >= 1 ? { room: 'gym', x: 740, y: 700, lab: 'Genji', loc: 'Kurogane Boxing Gym \u00b7 Genji' } : { room: 'town', x: C2W.doors.gym.at[0], y: C2W.doors.gym.at[1] - 80, lab: 'Gym', loc: L[1] };
@@ -32323,7 +32323,7 @@ function c2VmPaint() { document.querySelectorAll('#wisp .wvend[data-lv]').forEac
 /* ================= v5.1 CHAPTER TWO, PART B: street crews, citizens, side quests, street mark turf ================= */
 var C2FOES = ['c2_punk', 'c2_suit', 'c2_boso', 'c2_hustler'], C2CIT = ['npc_ramen', 'npc_clerk', 'npc_attendant', 'npc_courier'];
 NM.c2_punk = 'Punk Brawler'; NM.c2_suit = 'Syndicate Enforcer'; NM.c2_boso = 'B\u014ds\u014dzoku Raider'; NM.c2_hustler = 'Hustler Runner';
-NM.npc_ramen = 'Old Man Tetsuo'; NM.npc_clerk = 'Mina'; NM.npc_attendant = 'Station Attendant'; NM.npc_courier = 'Kampo Courier';
+NM.npc_ramen = 'Old Man Tetsuo'; NM.npc_clerk = 'Mina'; NM.npc_attendant = 'Station Attendant'; NM.npc_courier = 'Stallkeep Hana';
 C2FOES.concat(C2CIT).forEach(function (k) { PT[k] = k + '_fig'; SHC[k + '_walk'] = 8; BW_IDS[k] = 1; });
 C2FOES.forEach(function (k) { SHC[k + '_run'] = 8; SHC[k + '_kn'] = 4; SHC[k + '_hurt'] = 4; }); C2CIT.forEach(function (k) { SHC[k + '_idle'] = 4; });
 /* heights vs the 17-year-olds (Ryo = 86 px): punk 1.15x, suit 1.18x, rider 1.20x, hustler 1.14x */
@@ -38940,8 +38940,8 @@ c2GenjiMenu = function () {
 var V640_IDLE = {
   npc_clerk: 'The arcade is open. The claw machines are mine. Talk to me when you want a job.',
   npc_attendant: 'Gate 3. The trains are running. I will say so when a job is actually here.',
-  npc_courier: 'Deliveries are moving. The alley is cold. Ask me when there is something to carry.',
-  npc_ramen: 'Noodles are hot. Sit down if you are hungry.'
+  npc_courier: 'Oden\u2019s hot, tea\u2019s hotter. Stand by the stall a minute. Ask me when there is something to carry.',
+  npc_ramen: 'Lanterns are lit at Tanuki. The strip is loud tonight. Mind your wallet.'
 };
 var V640_LINES = {
   sq_c2_arc_1: { offer: [['npc_clerk', 'Nails has my name on a fake debt slip. A blank one is in the back crate. Swap them.']], accept: [['aoi', 'The blank is in. Your name is off the list.']], turn: [['npc_clerk', 'He will not see my name tonight. Thank you.']] },
@@ -39318,7 +39318,7 @@ c2Begin = function (freshStart) { c2Begin640(freshStart); try { v640Repair(); } 
   });
   if (IMG.enforcer_rdy) SHC.enforcer_rdy = 4;
   if (IMG.enforcer_fig) { PT.enforcer = 'enforcer_fig'; NM.enforcer = 'Alley Enforcer'; }
-  if (IMG.informant_fig) { PT.informant = 'informant_fig'; NM.informant = 'Alley Informant'; }
+  if (IMG.informant_fig) { PT.informant = 'informant_fig'; NM.informant = 'Taro'; }
   if (IMG.ryo_sparkn) { SHC.ryo_sparkn = 4; SHR.ryo_sparkn = 4; }
   if (IMG.ryo_sitwrap) { SHC.ryo_sitwrap = 1; SHR.ryo_sitwrap = 1; }
   if (IMG.aoi_sparkn) { SHC.aoi_sparkn = 4; SHR.aoi_sparkn = 4; }
@@ -39616,7 +39616,7 @@ c2Pop = function () {
   if (c2Room() !== 'town' || !IMG.enforcer_map) return;
   try {
     if (v640ScoutLive()) { var enf = c2Npc('enforcer', V640_POLE[0] + 34, V640_POLE[1] + 52, 0); enf.el.dataset.npc = 'enforcer'; W.c2n.enforcer = enf; }
-    if (IMG.informant_map) { var inf = c2Npc('informant', 4850, 2690, Math.PI); inf.el.dataset.npc = 'informant'; W.c2n.informant = inf; }
+    if (IMG.informant_map) { var inf = c2Npc('informant', 4385, 3346, Math.PI / 2); inf.el.dataset.npc = 'informant'; W.c2n.informant = inf; }
     v640Dress();
   } catch (e) {}
 };
@@ -45117,7 +45117,7 @@ var c2sGenji0 = c2Genji;
 c2Genji = function () { if (!c2sOn() || (typeof c2Room === 'function' && c2Room() !== 'gym')) return c2sGenji0.apply(this, arguments); var S = c2S(); c2sMigrate();
   try { if (typeof g38Gym === 'function' && g38Gym() && typeof g38LesReady === 'function' && g38LesReady() && !W.c2lesBusy) return c2sGenji0.apply(this, arguments); } catch (eL) {}
   if (S.e.genji && S.qa === CQ.scout) { if (S.e.informant) { c2sReport(); return; }
-    if ((S.e.c2loss | 0) >= 3 && S.e.lossArc) { scene(null, [['kurogane', 'Lantern Alley, east wall. Tsukikage\u2019s man. Go listen.']], function () { W.dlg = false; }); return; } }
+    if ((S.e.c2loss | 0) >= 3 && S.e.lossArc) { scene(null, [['kurogane', 'Lantern Alley boardwalk, between the bench and the streetlight. Tsukikage\u2019s man, Taro. Go listen.']], function () { W.dlg = false; }); return; } }
   var T = c2sGenjiTurn(); if (T) { save(); ev('world:c2:turnin:' + C2LMK.filter(function (k) { return S.e['sealIn_' + k]; }).length + ':' + (T.fin ? 'fin' : 'part'));
     if (T.fin) { c2sFifth(T.lines); return; } scene(null, T.lines, function () { W.dlg = false; c2sLocksSync(); }); return; }
   c2sGenji0.apply(this, arguments); };
@@ -45174,7 +45174,7 @@ c2LocksT = function () { if (!c2sOn()) return c2sLocksT0(); var S = c2S(), e = S
 var c2sQT0 = c2QT;
 c2QT = function () { if (!c2sOn()) return c2sQT0(); var S = c2S(); if (S.qa !== CQ.scout) return c2sQT0();
   var e = S.e, d = C2Q[CQ.scout], tgt = e.informant ? { room: 'gym', x: 740, y: 700, lab: 'Genji', loc: 'Kurogane Boxing Gym \u00b7 Genji' }
-    : (e.c2loss | 0) >= 3 ? { room: 'town', x: 4850, y: 2616, lab: 'Informant', loc: 'Lantern Alley \u00b7 the informant at the east wall' }
+    : (e.c2loss | 0) >= 3 ? { room: 'town', x: 4385, y: 3272, lab: 'Taro', loc: 'Lantern Alley \u00b7 Taro on the canal boardwalk' }
     : { room: 'town', x: (typeof V640_POLE !== 'undefined' ? V640_POLE[0] : 3300), y: (typeof V640_POLE !== 'undefined' ? V640_POLE[1] : 2668) - 40, lab: 'Lucky 7 lane', loc: 'Lantern Alley \u00b7 the man past Lucky 7' };
   return { qid: CQ.scout, kind: 'main', lab: tgt.lab, x: tgt.x, y: tgt.y, dg: 'c2', c2: tgt.room, rooms: [], loc: tgt.loc, n: d ? d.n : C2S_SCOUT.n }; };
 var c2sQD0 = c2QDetail;
@@ -45548,7 +45548,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     var st = S();
     if (st && (st.e.ckNamed || st.e.infLeft) && !(W.c2n && W.c2n.informant)) {
       out = out.filter(function (t) { return t.key !== 'c2_town:informant'; });
-      out.push({ key: 'c2_town:informant:gone', lab: 'Look', x: 4850, y: 2690 - 96, ax: 4850, ay: 2690 + 36, R: 96, fn: function () { scene(null, [['', '<p class="dim">The man is gone. Just the last lantern and the smell of oden.</p>']]); } });
+      out.push({ key: 'c2_town:informant:gone', lab: 'Look', x: 4385, y: 3346 - 96, ax: 4385, ay: 3346 + 36, R: 96, fn: function () { scene(null, [['', '<p class="dim">The man is gone. Just the last lantern and the smell of oden.</p>']]); } });
     }
     return out;
   };
@@ -45593,7 +45593,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     if (st.qa === CQ.scout) {
       var E = st.e, d = C2Q[CQ.scout], tgt;
       if (E.informant || heardPunk()) tgt = { room: 'gym', x: 740, y: 700, lab: 'Genji', loc: 'Kurogane Boxing Gym \u00b7 Genji' };
-      else if ((E.c2loss | 0) >= 3) tgt = { room: 'town', x: 4850, y: 2616, lab: 'Informant', loc: 'Lantern Alley \u00b7 the informant at the east wall' };
+      else if ((E.c2loss | 0) >= 3) tgt = { room: 'town', x: 4385, y: 3272, lab: 'Taro', loc: 'Lantern Alley \u00b7 Taro on the canal boardwalk' };
       else if (E.herbBrief || E.sumire) tgt = { room: 'town', x: (typeof V640_POLE !== 'undefined' ? V640_POLE[0] : 3300), y: (typeof V640_POLE !== 'undefined' ? V640_POLE[1] : 2668) - 40, lab: 'Lucky 7 lane', loc: 'Lantern Alley \u00b7 the man past Lucky 7' };
       else tgt = { room: 'clinic', x: 640, y: 520, lab: 'Tsukikage', loc: 'Lantern Alley \u00b7 Tsukikage Herbal Apothecary' };
       return { qid: CQ.scout, kind: 'main', lab: tgt.lab, x: tgt.x, y: tgt.y, dg: 'c2', c2: tgt.room, rooms: [], loc: tgt.loc, n: d ? d.n : C2S_SCOUT.n };
@@ -46060,7 +46060,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     if (st.e.genji && (st.qa === CQ.scout || st.qa === CQ.hq)) {
       if (st.e.informant || heardPunk()) { if (!st.e.c2sRep || !st.e.c2lMap) { c2lReport(); return; } }
       if (!st.e.herbBrief) { scene(null, [['kurogane', 'Tsukikage\u2019s shop is being leaned on. Talk to her first.']], function () { W.dlg = false; }); return; }
-      if ((st.e.c2loss | 0) >= 3 && st.e.lossArc) { scene(null, [['kurogane', 'Lantern Alley, east wall. The man she told you about. Go listen.']], function () { W.dlg = false; }); return; }
+      if ((st.e.c2loss | 0) >= 3 && st.e.lossArc) { scene(null, [['kurogane', 'Lantern Alley boardwalk, between the bench and the streetlight. Taro, the man she told you about. Go listen.']], function () { W.dlg = false; }); return; }
     }
     return c2lGenji0 && c2lGenji0.apply(this, arguments);
   };
@@ -46577,7 +46577,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     ['club_south', 3070, 1580, 140],
     ['tower_door', 3000, 3770, 160],
     ['ban_lamp', 3300, 2690, 180],
-    ['informant', 4850, 2690, 180],
+    ['informant', 4385, 3346, 180],
     ['arcade_door', 2180, 3352, 70], /* 13t: 120 covered the whole Punk apron (their only walkable turf) */
     ['gamectr_door', 3680, 1630, 120],
     ['X1', 1900, 1800, 280],
@@ -47990,8 +47990,8 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
   var C2Q_IDLE = {
     npc_clerk: 'Claw machines are mine. Tokens on the counter if you want a try.',
     npc_attendant: 'Gate 3. Last train isn\u2019t for an hour. Watch your bag on the stairs.',
-    npc_courier: 'Roots are packed. Alley\u2019s cold tonight. I\u2019ll wait out the wind.',
-    npc_ramen: 'Noodles are hot. Sit down if you are hungry.',
+    npc_courier: 'Oden\u2019s hot, tea\u2019s hotter. Cold night. Stand by the stall a minute.',
+    npc_ramen: 'Lanterns are lit at Tanuki. The strip is loud tonight. Mind your wallet.',
     _: 'Keep walking. Street\u2019s long tonight.'
   };
 
@@ -48331,7 +48331,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
    This pack applies last and wraps the 13l hooks. It does not rewrite the first
    Punk Tetsu lead, and it does not touch /workspace/pub or official index.html. */
 (function () {
-  var INF_X = 4850, INF_Y = 2690; /* v6.5.60: Lantern Alley dead end at the east wall (was the dock, 4760,3374) */
+  var INF_X = 4385, INF_Y = 3346; /* Erik t1942u: Taro stands on the canal boardwalk between the bench and the streetlight (Hase Repair / Minato-s\u014d); v6.5.60 had him at the east wall 4850,2690 */
   var POST = [['informant', 'Already told you.']];
   function on() { return typeof chN !== 'function' || chN() === 2; }
   function inTown() { return typeof c2Room !== 'function' || c2Room() === 'town'; }
@@ -48378,7 +48378,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
           if (t && t.el && t.el.dataset && t.el.dataset.npc === 'informant') W.ints.splice(j, 1);
         }
       }
-      var inf = c2Npc('informant', INF_X, INF_Y, Math.PI);
+      var inf = c2Npc('informant', INF_X, INF_Y, Math.PI / 2);
       inf.el.dataset.npc = 'informant';
       W.c2n.informant = inf;
       if (typeof v641InfStand === 'function') v641InfStand(inf);
@@ -48513,10 +48513,10 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
   /* c2terr (Erik t1918u / t1919u): Mina, the Kampo Courier and Old Man Tetsuo each stand in one boss's ground now (the Alley Informant is the fourth, Masa's); FFF_TERR (end of the script) dresses them */
   (function terrSpots() {
     var T = root.C2TERR_SPOTS = {
-      nails: { who: 'npc_clerk', at: [2292, 3350], wall: 'N', loc: 'Ginko Sh\u014dtengai \u00b7 by the arcade' },
-      masa: { who: 'informant', at: [4850, 2690], wall: 'E', loc: 'Lantern Alley \u00b7 east wall' }, /* the informant's own post (INF_X/INF_Y); never moved: he is not in PEOPLE */
-      goda: { who: 'npc_courier', at: [466, 940], wall: 'N', loc: 'Bath Row \u00b7 Kitsune-no-Yu' },
-      jin: { who: 'npc_ramen', at: [3560, 1650], wall: 'N', loc: 'Neon Strip \u00b7 Game Center' } };
+      nails: { who: 'npc_clerk', at: [2575, 2238], wall: 'N', loc: 'Ch\u016b\u014d Sh\u014dtengai \u00b7 the STREET stall by the north arch' }, /* Erik t1942u: Mina tends the STREET stall (moved to the north arch, right wall); she faces its counter (wall N) */
+      masa: { who: 'informant', at: [4385, 3346], wall: 'N', loc: 'Lantern Alley \u00b7 canal boardwalk' }, /* Taro: the informant's own post (INF_X/INF_Y) on the boardwalk between Hase Repair and Minato-s\u014d; he is not in PEOPLE */
+      goda: { who: 'npc_courier', at: [505, 1226], wall: 'S', loc: 'Bath Row \u00b7 the food stall by Kitsune-no-Yu' }, /* Stallkeep Hana: in front of the food stall (was the NEWS kiosk), facing its counter (wall S = she faces north) */
+      jin: { who: 'npc_ramen', at: [4132, 1640], wall: 'N', loc: 'Neon Strip \u00b7 Izakaya Tanuki' } }; /* Old Man Tetsuo: under the Izakaya Tanuki banner, clear of the Game Center door */
     ['nails', 'goda', 'jin'].forEach(function (k) { var t = T[k], P = PBY[t.who]; if (P) { P.at = t.at.slice(); P.loc = t.loc; } });
   })();
   function myId(id) { return !ch3() && /^sq_c2_/.test(String(id || '')); }
@@ -48596,12 +48596,12 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     npc_attendant: ['Last train to the Ridge leaves at twelve forty. Somebody always runs for it.',
       'Gate 3 sticks when it rains. I give it a kick. It opens.',
       'I punch tickets. I don\u2019t look at jackets. That\u2019s how I keep my post.'],
-    npc_courier: ['Ginger for the bathhouse, bitter roots for the clinic. Same route every night.',
-      'Rain gets into the paper bags. I wrap the roots twice now.',
-      'I don\u2019t cut through the alleys anymore. Too many crews standing around.'],
-    npc_ramen: ['Broth\u2019s been going since four. Bones, kelp, and patience.',
-      'Students come at midnight, order the biggest bowl, then fall asleep on my counter.',
-      'Crews eat here too. I don\u2019t ask whose. I keep the pot hot and my head down.']
+    npc_courier: ['Hot oden and ginger tea for the bathhouse crowd. Same stall every night.',
+      'Rain gets into the paper trays. I cover the pot twice now.',
+      'I don\u2019t carry trays down the alleys anymore. Too many crews standing around, so I stay at the stall.'],
+    npc_ramen: ['The lanterns have been lit at Tanuki since five. Sake, skewers, and patience.',
+      'Salarymen drift over from the Game Center at midnight, lose a little, and drink the rest back.',
+      'Crews drink here too. I don\u2019t ask whose. I keep my head down and my cup full.']
   };
   var dailyN = {};
   function daily(who) { var L = DAILY[who] || ['Evening.']; var i = dailyN[who] | 0; dailyN[who] = i + 1; return L[i % L.length]; }
@@ -50428,7 +50428,20 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
   var NAILS_WALK = [['ryo', 'Guy thinks everyone in the room\u2019s got a knife behind their back\u2026 and now he wants us shaking down a coffee shop.'],
     ['aoi', 'He\u2019s paranoid\u2014which means he only lets people inside once they clear his traps. Bring back that envelope, and we\u2019re in.'],
     ['ryo', 'Fine. Just don\u2019t expect me to lean on an old man.']];
+  /* Erik t1942u: Flip has been standing right there the whole time. He turns, steps in and chimes in with the greasy two-faced advice, then slides out of it. */
+  var NAILS_FLIP = [['n13flip', 'Don\u2019t stop on my account\u2014I love hearing new blood gripe. Free tip: the old man folds the second you say Nails\u2019 name. Easy money\u2026 for whoever\u2019s holding the envelope.'],
+    ['aoi', 'You were listening the whole time.'],
+    ['n13flip', 'Walls have ears, sweetheart\u2014I\u2019m just the one that smiles. And if Nails asks, I never told you a thing.']];
   var NAILS_AFTER = { balanced: NAILS_WALK, fierce: NAILS_WALK, strategic: NAILS_WALK };
+  function flipChime(f, r, a, done) { /* Flip overhears the short walk-out chat (once: it lives inside the one-time Nails meet scene) */
+    if (!f || !f.el || !f.el.parentNode || !r) { done(); return; }
+    ev('world:13u:nails:flipchime');
+    face(f, r.x, r.y); try { c2Face(r, f.x, f.y); if (a) c2Face(a, f.x, f.y); } catch (eF) {}
+    move(f, [[596, 704]], SP, function () {
+      face(f, r.x, r.y);
+      later(280, function () { talk(NAILS_FLIP, function () { done(); }); });
+    });
+  }
   function nailsScene() {
     var r = W.ryo, a = W.aoi, n = AR.nails || (W.c2n && W.c2n.boss);
     lockIn(1); ev('world:13u:nails:in');
@@ -50443,9 +50456,11 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
         move(f, [[580, 700]], SP);
         later(2300, function () {
           talk(NAILS_AFTER[path()], function () {
+            flipChime(f, r, a, function () {
             go('tin'); qClose(QM, QT); qOpen(QT); provokeNow();
             try { qBanner('NEW QUEST', QN[QT], 'Collect the cash envelope at Kissa Gekko'); } catch (eB) {}
             lockIn(0); W.n13tinEsc = 1; c2Out('arcade');
+            });
           });
         });
       });
@@ -55499,7 +55514,7 @@ function camPan(to, o, done) {
   function facades2() { facades(); if (on() && inTown()) propSwap(); }
   NQ.facades = facades2;
   /* ================= Lantern Alley (Ban's lantern post, the one way east). Gray-coat men stand beside Kager\u014d in the rooftop shrine. ================= */
-  var INF = [4850, 2690], POLE = (typeof V640_POLE !== 'undefined' && V640_POLE) || [3300, 2668];
+  var INF = [4385, 3346], POLE = (typeof V640_POLE !== 'undefined' && V640_POLE) || [3300, 2668];
   /* placeholder: two of Kager\u014d's men (not a gang) flank Kager\u014d in the Central Tower rooftop shrine. The informant stays in Lantern Alley. Interior path + Ban comes later. */
   var KR = (C2LM.roof && C2LM.roof.bat) || [640, 380];
   var GRAYS = [[KR[0] - 90, KR[1] + 40, Math.PI / 2], [KR[0] + 90, KR[1] + 40, Math.PI / 2]];
@@ -82698,10 +82713,10 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     'Get up': 'Step into the boxing ring at Kurogane Gym to learn Sync Break from Genji',
     'Talk to Dr. Tsukikage about her shop': 'Ask Dr. Tsukikage at her apothecary (west end of Lantern Alley) who is squeezing her shop',
     'Walk the alley east, past Lucky 7': 'Walk east along Lantern Alley, past Lucky 7',
-    'Hear out the Lantern Alley informant': 'Talk to the informant at the east wall of Lantern Alley',
-    'Talk to the informant in Lantern Alley': 'Talk to the informant at the east wall of Lantern Alley',
-    'Get the informant to talk': 'Get the informant at the east wall of Lantern Alley to talk',
-    'Follow what the informant knows': 'Follow the informant\u2019s lead (the map ping shows where)',
+    'Hear out the Lantern Alley informant': 'Talk to Taro on the Lantern Alley boardwalk, between the bench and the streetlight',
+    'Talk to Taro on the Lantern Alley boardwalk': 'Talk to Taro on the Lantern Alley boardwalk, between the bench and the streetlight',
+    'Get Taro to talk': 'Get Taro (Lantern Alley boardwalk) to talk',
+    'Follow what Taro knows': 'Follow Taro\u2019s lead (the map ping shows where)',
     'Report back to Genji Kurogane': 'Report back to Genji at Kurogane Boxing Gym',
     'Tell Genji about Punk Tetsu': 'Tell Genji about Punk Tetsu at Kurogane Boxing Gym',
     'Find Punk Tetsu in Club Kitsune\u2019s back office': 'Find Punk Tetsu in the back office of Club Kitsune (neon fox sign)',
@@ -95725,8 +95740,8 @@ root.c2TerrOwner = c2TerrOwner;
       '.c2tspd{left:-26px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,190,110,0),rgba(255,200,130,.95));box-shadow:0 0 5px 1px rgba(190,100,255,.9);animation:c2tspd .3s linear infinite}' +
       '@keyframes c2tspd{0%{transform:translateX(10px);opacity:0}30%{opacity:1}100%{transform:translateX(-14px);opacity:0}}' +
       /* Goda: the basket of roots held to the chest + steam */
-      '.c2tbk{left:50%;margin-left:-15px;bottom:27%;width:30px;height:16px;border-radius:3px 3px 10px 10px;background:repeating-linear-gradient(90deg,#b98445 0 4px,#8a5a2c 4px 6px);box-shadow:0 0 0 1.5px #2a1810,0 0 8px 2px rgba(190,100,255,.75);z-index:3}' +
-      '.c2tbk:before{content:"";position:absolute;left:2px;right:2px;top:-7px;height:9px;border-radius:5px 5px 2px 2px;background:radial-gradient(circle at 25% 60%,#e8c58a 0 3px,transparent 3.5px),radial-gradient(circle at 55% 40%,#d9a95f 0 3.5px,transparent 4px),radial-gradient(circle at 82% 62%,#e8c58a 0 3px,transparent 3.5px);filter:drop-shadow(0 0 1px #2a1810)}' +
+      '.c2tbk{left:50%;margin-left:-15px;bottom:27%;width:30px;height:16px;border-radius:3px 3px 10px 10px;background:repeating-linear-gradient(90deg,#7a4a28 0 4px,#5a3520 4px 6px);box-shadow:0 0 0 1.5px #2a1810,0 0 8px 2px rgba(190,100,255,.75);z-index:3}' +
+      '.c2tbk:before{content:"";position:absolute;left:2px;right:2px;top:-7px;height:9px;border-radius:5px 5px 2px 2px;background:radial-gradient(circle at 25% 60%,#f4f0e6 0 3.2px,transparent 3.7px),radial-gradient(circle at 55% 40%,#e8e2d2 0 3.8px,transparent 4.2px),radial-gradient(circle at 82% 62%,#f4f0e6 0 3.2px,transparent 3.7px);filter:drop-shadow(0 0 1px #2a1810)}' +
       '.c2tst{left:50%;bottom:44%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:rgba(255,246,255,.7);filter:blur(1.4px);z-index:4;animation:c2tst 1.9s ease-out infinite}' +
       '@keyframes c2tst{0%{transform:translate(0,0) scale(.6);opacity:0}25%{opacity:.8}100%{transform:translate(var(--sx,6px),-46px) scale(1.9);opacity:0}}' +
       /* Jin: yen floating up off him */
@@ -95785,17 +95800,17 @@ root.c2TerrOwner = c2TerrOwner;
   var NARR = {
     nails: 'They don\u2019t turn from the wall. A faint purple glow sits on them, like breath on cold glass.',
     masa: 'They can\u2019t stand still: heels bouncing, fists opening and closing. A purple glow flickers on them like engine heat.',
-    goda: 'They hug the basket to their chest and sway, steam curling off it. A purple glow sits on them, warm as a bath.',
+    goda: 'They hug a tray of steaming bowls to their chest and sway, steam curling off it. A purple glow sits on them, warm as a bath.',
     jin: 'Their fingers tick over coins that aren\u2019t there. A purple glow pulses on them like a neon sign.' };
   var L = {
     'npc_clerk:nails': ['Don\u2019t stand behind me. Who sent you\u2014did they tell you to watch my register? Keep your hands where I can see them.', 'Someone\u2019s been counting the coins twice. Everybody on this strip is wearing a wire or a lie.', 'Don\u2019t look at the till. Don\u2019t look at me. I\u2019m watching you both. I always am.'],
     'informant:masa': ['Too slow\u2014everybody on this street walks like they\u2019re asleep! Need engines, need noise, need somebody to throw the first punch already.', 'Quit standing there talking\u2014if you\u2019re not moving fast or swinging, get off the strip!', 'Redline or nothing. Slow is how you get left behind. Hit something or get out of my lane!'],
-    'npc_courier:goda': ['More ginger, hotter steam, pile the trays higher\u2014it\u2019s never warm enough, never full enough!', 'Don\u2019t touch my basket! Every root, every hot towel, every bowl on this block belongs in the bathhouse\u2014mine, all of it.', 'One more helping. One more soak. Nobody leaves this street hungry, and nobody leaves this street.'],
-    'npc_ramen:jin': ['Triple the price on every bowl\u2014quadruple it! Every yen walking past the neon belongs to the house.', 'Odds are stacked, chips are piled, and I\u2019m still not taking enough. Pay up or step off the strip!', 'Every step on this strip is a bet, kid. The house doesn\u2019t lose. The house only collects.'],
+    'npc_courier:goda': ['More ginger, hotter steam, pile the trays higher\u2014it\u2019s never warm enough, never full enough!', 'Don\u2019t touch my trays! Every ladle, every hot towel, every bowl on this block belongs to the bathhouse\u2014mine, all of it.', 'One more helping. One more soak. Nobody leaves this street hungry, and nobody leaves this street.'],
+    'npc_ramen:jin': ['Double the stakes on every table\u2014triple them! Every yen crossing the neon belongs to the house.', 'Jackpot\u2019s stacked, chips are piled, and the house is still not taking enough. Raise the bet or step off the strip!', 'Every step on this strip is a bet, kid. The house doesn\u2019t lose. The house only collects.'],
     nails: ['Don\u2019t stand behind me. Who sent you? Who\u2019s been asking about me?', 'Everybody on this street is wearing a wire or a lie. I\u2019m watching all of them.', 'I see everything. I tell him everything. Nails keeps the street.'],
     masa: ['Too slow\u2014everybody on this street walks like they\u2019re asleep! Need engines, need noise, need somebody to throw the first punch already.', 'Quit standing there talking\u2014if you\u2019re not moving fast or swinging, get off the strip!', 'Redline or nothing. Masa says the schedule never stops, and neither do I!'],
-    goda: ['More ginger, hotter steam, pile the trays higher\u2014it\u2019s never warm enough, never full enough!', 'Don\u2019t touch my basket! Every root, every hot towel, every bowl on this block belongs in the bathhouse\u2014mine, all of it.', 'One more helping. One more soak. G\u014dda says nobody leaves this street hungry.'],
-    jin: ['Triple the price on every bowl\u2014quadruple it! Every yen walking past the neon belongs to the house.', 'Odds are stacked, chips are piled, and I\u2019m still not taking enough. Pay up or step off the strip!', 'Every step on this strip is a bet. Jin\u2019s house never loses.'] };
+    goda: ['More ginger, hotter steam, pile the trays higher\u2014it\u2019s never warm enough, never full enough!', 'Don\u2019t touch my trays! Every ladle, every hot towel, every bowl on this block belongs to the bathhouse\u2014mine, all of it.', 'One more helping. One more soak. G\u014dda says nobody leaves this street hungry.'],
+    jin: ['Double the stakes on every table\u2014triple them! Every yen crossing the neon belongs to the house.', 'Jackpot\u2019s stacked, chips are piled, and the house is still not taking enough. Raise the bet or step off the strip!', 'Every step on this strip is a bet. Jin\u2019s house never loses.'] };
   var QUIET = ['Quiet night. Keep it that way.', 'I only watch the street. Nothing more.'];
   var cnt = {}, seen = {};
   function lines(slot, o) {
@@ -95823,6 +95838,86 @@ root.c2TerrOwner = c2TerrOwner;
   } catch (eAll) { try { root.__TERR_ERR = (eAll && eAll.stack) || String(eAll); ev('world:terr:err:init:' + (eAll && eAll.message)); } catch (e2) {} }
 })();
 /* TERR_END */
+/* B3_BEGIN */
+/* Erik t1942u (Ch2 playtest batch 3): the territory townsfolk sit where their lines make sense.
+ *   - the NEWS kiosk outside Kitsune-no-Yu becomes a steaming FOOD stall (a code-painted stall + CSS steam over the old kiosk's footprint; Stallkeep Hana tends it)
+ *   - the striped STREET stall moves out of the lane by Kame-jii / KISSA to the north Ch\u016b\u014d Sh\u014dtengai arch (right wall); Mina tends it
+ * Data edits only (props place + pblock), idempotent, applied before every c2Pop builds the town props. */
+(function () {
+  try {
+  if (typeof c2Pop !== 'function' || typeof c2Room !== 'function') { try { ev('world:b3:skip'); } catch (e0) {} return; }
+  var KIOSK = [440, 1180], S_OLD = [2490, 2540], S_NEW = [2630, 2200], FS = { wrap: null, on: 0 };
+  function stage() {
+    try {
+      var P = C2W && C2W.props && C2W.props.place, changed = 0; if (!P) return;
+      P.forEach(function (q) {
+        if (q[0] === 'kiosk' && q[1] === KIOSK[0] && q[2] === KIOSK[1]) { q[1] = -4000; q[2] = -4000; changed = 1; FS.on = 1; }
+        else if (q[0] === 'stall' && q[1] === S_OLD[0] && q[2] === S_OLD[1]) { q[1] = S_NEW[0]; q[2] = S_NEW[1]; changed = 1; }
+      });
+      (C2W.pblocks || []).forEach(function (b) { if (b[0] === 2430 && b[1] === 2504 && b[2] === 2550 && b[3] === 2544) { b[0] = S_NEW[0] - 60; b[1] = S_NEW[1] - 36; b[2] = S_NEW[0] + 60; b[3] = S_NEW[1] + 4; changed = 1; } });
+      if (changed) { try { delete INT.c2_town.G; } catch (eG) {} }
+    } catch (eS) {}
+  }
+  stage();
+  function css() { if (document.getElementById('c2foodcss')) return; var st = document.createElement('style'); st.id = 'c2foodcss';
+    st.textContent = '.c2food{position:absolute;width:180px;height:190px;pointer-events:none}.c2food canvas{display:block;width:180px;height:190px}' +
+      '.c2fs{position:absolute;width:15px;height:22px;margin-left:-7px;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,rgba(255,255,255,.8),rgba(255,248,236,.32) 55%,rgba(255,255,255,0) 74%);filter:blur(1.5px);opacity:0;animation:c2fs 2.7s ease-out infinite}' +
+      '@keyframes c2fs{0%{transform:translate(0,0) scale(.55);opacity:0}20%{opacity:.85}60%{opacity:.5}100%{transform:translate(var(--sx,6px),-64px) scale(1.5,1.9);opacity:0}}';
+    document.head.appendChild(st); }
+  function paint() {
+    var K = 2, c = document.createElement('canvas'); c.width = 180 * K; c.height = 190 * K; var g = c.getContext('2d'); g.scale(K, K); g.lineJoin = 'round'; g.lineCap = 'round';
+    var INK = '#2a211c';
+    function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+    function box(x, y, w, h, f, r, lw) { rr(x, y, w, h, r == null ? 3 : r); g.fillStyle = f; g.fill(); g.lineWidth = lw || 3; g.strokeStyle = INK; g.stroke(); }
+    function bowl(x, y, w, soup) { g.beginPath(); g.moveTo(x - w, y - 4); g.quadraticCurveTo(x - w, y + 9, x, y + 9); g.quadraticCurveTo(x + w, y + 9, x + w, y - 4); g.closePath(); g.fillStyle = '#f4f0e6'; g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
+      g.strokeStyle = '#3b6fb0'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x - w + 1.5, y + 1); g.quadraticCurveTo(x, y + 6, x + w - 1.5, y + 1); g.stroke();
+      g.beginPath(); g.ellipse(x, y - 4, w, 3.2, 0, 0, 7); g.fillStyle = soup; g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke(); }
+    /* ground shadow */
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(90, 184, 82, 6, 0, 0, 7); g.fill();
+    /* sign board on two posts */
+    box(52, 40, 6, 34, '#3b2a22', 2, 2); box(122, 40, 6, 34, '#3b2a22', 2, 2);
+    box(34, 2, 112, 42, '#2a1810', 5, 3); g.strokeStyle = '#a8742f'; g.lineWidth = 1.6; rr(39, 7, 102, 32, 3); g.stroke();
+    g.save(); g.font = "900 27px system-ui,-apple-system,'Segoe UI',sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = 'rgba(255,170,60,.95)'; g.shadowBlur = 9; g.fillStyle = '#ffd36b'; g.fillText('FOOD', 90, 24); g.restore();
+    /* counter body + warm window */
+    box(12, 92, 156, 92, '#5a3822', 5, 3);
+    var wg = g.createLinearGradient(0, 100, 0, 146); wg.addColorStop(0, '#ffe7ad'); wg.addColorStop(1, '#f0a24b'); rr(22, 100, 136, 44, 4); g.fillStyle = wg; g.fill(); g.lineWidth = 2.5; g.strokeStyle = INK; g.stroke();
+    g.fillStyle = '#8a5a2c'; g.fillRect(24, 124, 132, 3); g.strokeStyle = INK; g.lineWidth = 1.5; g.strokeRect(24, 124, 132, 3);
+    /* oden pot (steel, brown broth, daikon / egg / fishcake) */
+    box(32, 112, 62, 32, '#9aa3ad', 9, 2.5); g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(38, 118, 5, 22);
+    g.beginPath(); g.ellipse(63, 113, 29, 6.5, 0, 0, 7); g.fillStyle = '#b5732f'; g.fill(); g.lineWidth = 2.2; g.strokeStyle = INK; g.stroke();
+    [[50, 113, 6, 3.6, '#f4e9c8'], [64, 112, 4.5, 3.4, '#d9b27a'], [76, 114, 6.5, 3.6, '#e8d3b0'], [58, 115, 4, 2.6, '#f4e9c8']].forEach(function (a) { g.beginPath(); g.ellipse(a[0], a[1], a[2], a[3], 0, 0, 7); g.fillStyle = a[4]; g.fill(); g.lineWidth = 1.3; g.strokeStyle = INK; g.stroke(); });
+    g.fillStyle = '#6a737d'; g.beginPath(); g.arc(31, 124, 3.4, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.arc(95, 124, 3.4, 0, 7); g.fill(); g.stroke();
+    /* stack of bowls + a tray of skewers behind the counter */
+    [[116, 140, 14], [117, 133, 12], [118, 126, 10]].forEach(function (b) { rr(b[0] - b[2], b[1] - 5, b[2] * 2, 7, 3); g.fillStyle = '#f4f0e6'; g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke(); g.fillStyle = '#3b6fb0'; g.fillRect(b[0] - b[2] + 3, b[1] - 1, b[2] * 2 - 6, 1.6); });
+    box(136, 132, 20, 8, '#c98a3c', 2, 2);
+    [140, 146, 152].forEach(function (x, i) { g.strokeStyle = '#8a5a2c'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, 134); g.lineTo(x + 1, 112 + i * 2); g.stroke(); [0, 7, 14].forEach(function (d) { g.beginPath(); g.arc(x + 0.4, 118 + i * 2 + d, 3.3, 0, 7); g.fillStyle = i === 1 ? '#e8a14a' : '#f2d9a0'; g.fill(); g.lineWidth = 1.4; g.strokeStyle = INK; g.stroke(); }); });
+    /* counter ledge with two filled bowls */
+    box(8, 140, 164, 12, '#8e5c2d', 3, 3); g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(12, 142, 156, 2);
+    bowl(40, 138, 11, '#b5732f'); bowl(72, 138, 11, '#d9a95f'); bowl(150, 138, 10, '#b5732f');
+    /* front panel with a cream plate */
+    box(12, 152, 156, 32, '#6b4226', 4, 3); g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 1.4; for (var px = 32; px < 168; px += 20) { g.beginPath(); g.moveTo(px, 155); g.lineTo(px, 182); g.stroke(); }
+    box(46, 157, 88, 22, '#f4ecd6', 3, 2.5); g.font = "800 12px system-ui,-apple-system,'Segoe UI',sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#8a3a1f'; g.fillText('HOT SNACKS', 90, 168.5);
+    /* red-and-cream awning over the window */
+    for (var i = 0; i < 8; i++) { var xt = 18 + i * 18, xb = 6 + i * 21.75; g.beginPath(); g.moveTo(xt, 60); g.lineTo(xt + 18, 60); g.lineTo(xb + 21.75, 94); g.quadraticCurveTo(xb + 10.9, 104, xb, 94); g.closePath(); g.fillStyle = i % 2 ? '#f3e8cd' : '#c8402f'; g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke(); }
+    g.lineWidth = 3; g.beginPath(); g.moveTo(18, 60); g.lineTo(162, 60); g.stroke();
+    /* two little red lanterns under the awning corners */
+    [[9, 112], [171, 112]].forEach(function (p) { g.strokeStyle = INK; g.lineWidth = 1.6; g.beginPath(); g.moveTo(p[0], 96); g.lineTo(p[0], 102); g.stroke(); g.beginPath(); g.ellipse(p[0], p[1], 6.5, 8.5, 0, 0, 7); var lg = g.createRadialGradient(p[0], p[1], 1, p[0], p[1], 9); lg.addColorStop(0, '#ffd69a'); lg.addColorStop(1, '#d2382c'); g.fillStyle = lg; g.fill(); g.lineWidth = 2; g.stroke(); });
+    return c;
+  }
+  function build() {
+    css(); var w = document.createElement('div'); w.className = 'c2food'; w.id = 'c2food'; w.appendChild(paint());
+    [[56, 106, 0, '-5px'], [70, 104, -.9, '4px'], [40, 128, -1.7, '-3px'], [72, 128, -.4, '5px'], [118, 120, -1.3, '3px']].forEach(function (a) { var i = document.createElement('i'); i.className = 'c2fs'; i.style.cssText = 'left:' + a[0] + 'px;top:' + a[1] + 'px;animation-delay:' + a[2] + 's;--sx:' + a[3]; w.appendChild(i); });
+    w.style.cssText = 'left:' + (KIOSK[0] - 90) + 'px;top:' + (KIOSK[1] - 184) + 'px;z-index:' + (100 + KIOSK[1]); return w; }
+  function mount() {
+    if (!FS.on || c2Room() !== 'town' || (typeof chN === 'function' && chN() !== 2) || typeof layer === 'undefined' || !layer) return;
+    if (!FS.wrap) FS.wrap = build();
+    if (FS.wrap.parentNode !== layer) { layer.appendChild(FS.wrap); try { W.ints.push({ el: FS.wrap }); } catch (eI) {} try { ev('world:b3:foodstall'); } catch (eE) {} }
+  }
+  root.FFF_B3 = { stage: stage, mount: mount, food: FS };
+  var pop0 = c2Pop; c2Pop = function () { stage(); var r = pop0.apply(this, arguments); try { mount(); } catch (eM) { try { ev('world:b3:err:' + (eM && eM.message)); } catch (e2) {} } return r; };
+  } catch (eAll) { try { root.__B3_ERR = (eAll && eAll.stack) || String(eAll); ev('world:b3:err:init:' + (eAll && eAll.message)); } catch (e3) {} }
+})();
+/* B3_END */
 
 /* V6590_BEGIN (Erik v6.5.90 playtest, t1923u-t1925u): the Chapter Two rule for talk bubbles. A person who wears a '!' / '?' quest marker shows NO '...' chat bubble; with no open quest
  * marker the '...' bubble shows (every Ch2 Talk tag; the sprite's own marker is the signal, so every quest giver, story marker and territory person follows it).
