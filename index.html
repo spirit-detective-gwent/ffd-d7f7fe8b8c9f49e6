@@ -82612,6 +82612,163 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   ev('world:ln:ready');
   } catch (eLN) { try { ev('world:ln:err:init:' + (eLN && eLN.message)); console.warn('LN init', eLN); } catch (e2) {} }
 })(window);
+/* @@FFF_BG3J_BEGIN  BG3-style compact Ch2 journal (Erik t1888u / t1889u): one bold current objective (Place + Action),
+ * cleared steps tucked into a collapsed History (N), map/tracker loc shown under the objective. Labels are rewritten at RENDER time only
+ * (journal cards, questDetail, the tracker) so quest ids, step indexes and every label compare in the quest code stay unchanged. Ch2 only. */
+(function (root) {
+  var G = {
+    'Word on the Lane: ask the old noodle man on Lantern Alley about Ban': 'Ask the old noodle man under the Kissa sign on Lantern Alley about Ban',
+    'Find the man on the Lucky 7 corner': 'Confront the Alley Enforcer on the Lucky 7 corner of Lantern Alley',
+    'Clear the Block: get through the men outside the lane': 'Fight through the bouncers blocking the lane east of Lucky 7',
+    'Find Ban in the lane past Lucky 7': 'Find Ban Shigure by the bikes outside Sato Liquor, in the lane past Lucky 7',
+    'Get up': 'Step into the boxing ring at Kurogane Gym to learn Sync Break from Genji',
+    'Talk to Dr. Tsukikage about her shop': 'Ask Dr. Tsukikage at her apothecary (west end of Lantern Alley) who is squeezing her shop',
+    'Walk the alley east, past Lucky 7': 'Walk east along Lantern Alley, past Lucky 7',
+    'Hear out the Lantern Alley informant': 'Talk to the informant at the east wall of Lantern Alley',
+    'Talk to the informant in Lantern Alley': 'Talk to the informant at the east wall of Lantern Alley',
+    'Get the informant to talk': 'Get the informant at the east wall of Lantern Alley to talk',
+    'Follow what the informant knows': 'Follow the informant\u2019s lead (the map ping shows where)',
+    'Report back to Genji Kurogane': 'Report back to Genji at Kurogane Boxing Gym',
+    'Tell Genji about Punk Tetsu': 'Tell Genji about Punk Tetsu at Kurogane Boxing Gym',
+    'Find Punk Tetsu in Club Kitsune\u2019s back office': 'Find Punk Tetsu in the back office of Club Kitsune (neon fox sign)',
+    'Step out of the gym': 'Step out of Kurogane Boxing Gym onto Gym Lane',
+    'Check out the gangs at a border': 'Walk to a crew border (map ping) and watch the gangs square off',
+    'Back Nails\u2019 Punks at Wagashi row': 'Go to Wagashi row and back Nails\u2019 Punks against the Riders',
+    'Hear out Punk Tetsu at Club Kitsune': 'Hear out Punk Tetsu at Club Kitsune (neon fox sign)',
+    'Bring Genji something solid from the streets.': 'Work the crews out on the streets, then bring what you learn to Genji at Kurogane Boxing Gym',
+    'Get past Ban Shigure at Central Tower': 'Go to Central Tower and get past Ban Shigure at the door',
+    'Face the man on the roof of Central Tower': 'Reach the roof of Central Tower and face the man waiting there',
+    'Ask around about the crews': 'Ask any one of these people about the crews',
+    'Back a crew in a border fight': 'Walk up to a crew border (map ping) and back one crew in the fight',
+    'Work the crews. He calls after three jobs.': 'Finish three crew jobs. Genji calls you when the trail is hot',
+    'Follow Flip to the Ginko Arcade': 'Follow Flip to Nails at the Ginko Arcade',
+    'Collect the cash envelope at Kissa Gekko': 'Go to Kissa Gekko, the coffee shop on Lantern Alley, and collect Gekko\u2019s cash envelope for Nails',
+    'Take the cash envelope to Nails': 'Bring the cash envelope to Nails at his desk in the Ginko Arcade',
+    'Get behind the lookouts': 'Sneak up behind the lookouts on the Kitsune Udon corner',
+    'Hear out the front desk': 'Talk to the front desk inside Kitsune Hotel',
+    'Get past G\u014dda\u2019s door man': 'Get past G\u014dda\u2019s door man at Kitsune-no-Yu, the bathhouse by the station',
+    'Walk the bathhouse': 'Head through Kitsune-no-Yu to the boiler room at the back',
+    'Beat G\u014dda': 'Beat G\u014dda in the Kitsune-no-Yu boiler room',
+    'Hear Flip\u2019s job on Wagashi row': 'Meet Flip on the Punk side of Wagashi row and hear the job',
+    'Check on the sweet shop': 'Check on Chiyo at the sweet shop on Wagashi row',
+    'Break the first Rider push': 'Break the first Rider push at the west end of Wagashi row',
+    'Break the first Hustler push': 'Break the first Hustler push on the west side street',
+    'The Riders still run freight over the east canal bridge at night. Cut the runs.': 'Cut the Riders\u2019 night freight runs on the east canal bridge',
+    'Masa still has lookouts in the boat house above the flower boat. Clear them.': 'Clear Masa\u2019s lookouts out of the boat house above the flower boat',
+    'Masa\u2019s dispatcher still holds the depot door. Take the garage.': 'Take the garage from Masa\u2019s dispatcher at the depot door',
+    'The depot door is open. Masa is in the yard. The medallion is on the lift shutter.': 'Beat Masa in the depot yard and take the medallion off the lift shutter',
+    'Eat at Ramen Kitsuneya. Tetsuo hears everything on the strip.': 'Eat at Ramen Kitsuneya and hear what Tetsuo knows about the strip',
+    'The yard door is Masa\u2019s': 'Beat Masa at the depot yard door',
+    'Jin, on the Game Center floor': 'Beat Jin on the Neon Game Center floor',
+    'Hear out the shopkeepers at the arcade': 'Hear out the shopkeepers at the Ginko Arcade',
+    'Get past the toll booth crew': 'Get past the crew at the Ginko Arcade toll booth',
+    'Nails, at the toll booth': 'Beat Nails at the Ginko Arcade toll booth',
+    'Ginko arcade, after closing': 'Meet Nails at the Ginko Arcade after closing',
+    'Watch Nails drill it (three times)': 'Watch Nails drill the move three times',
+    'Who backs us?': 'Decide with Aoi which crew backs you',
+    'Get past the back-door guard': 'Get past the back-door guard at Club Kitsune',
+    'Through the back rooms': 'Fight through Club Kitsune\u2019s back rooms',
+    'Punk Tetsu, in his office': 'Beat Punk Tetsu in his back office',
+    'Take his ledger': 'Take Punk Tetsu\u2019s ledger',
+    'Into Nails\u2019 back rooms': 'Slip into Nails\u2019 back rooms at the Ginko Arcade',
+    'Open the box': 'Open Nails\u2019 box in the back rooms',
+    'Out through the Hold': 'Get out through the Hold',
+    'Nails, at the door': 'Face Nails at the Ginko Arcade door',
+    'Bring the cup to the Neon Game Center': 'Bring the cup to Jin at the Neon Game Center',
+    'Take the staff door to the card room': 'Take the staff door to the card room at the Neon Game Center',
+    'Sit at Jin\u2019s table': 'Sit down at Jin\u2019s card table',
+    'Get the stair key from Tome-baa': 'Get the stair key from Tome-baa at Kitsune-no-Yu',
+    'Free Mr. Hirata': 'Free Mr. Hirata inside Kitsune-no-Yu',
+    'Cut the PA': 'Cut the bathhouse PA system'
+  };
+  var PER = { /* labels shared by two quests: the place depends on the quest */
+    cq2_nq_west: { 'Break the second push': 'Break the second Hustler push on the west side street', 'Clash with Flip\u2019s crew at your back': 'Clash on the west side street with Flip\u2019s crew at your back' },
+    cq2_s2_waga: { 'Break the second push': 'Break the second Rider push on Wagashi row', 'Clash with Flip\u2019s crew at your back': 'Clash on Wagashi row with Flip\u2019s crew at your back' },
+    cq2_tk_toll: { 'Take his medallion': 'Take Nails\u2019 medallion' }
+  };
+  var RX = [[/^Break the shakedowns at the hotel door( \(\d+\/\d+\))?$/, 'Break the three shakedowns at the Kitsune Hotel front door$1'],
+            [/^Catch the tag crews at the west wall( \(\d+\/\d+\))?$/, 'Catch the tag crews at the west wall of the station plaza$1']];
+  var LOC = { 'Lantern Alley \u00b7 Noodle cart': 'Lantern Alley \u00b7 the noodle cart under the Kissa sign', 'Lantern Alley \u00b7 Lucky 7 corner': 'Lantern Alley \u00b7 the Lucky 7 corner',
+    'Lantern Alley \u00b7 The block': 'Lantern Alley \u00b7 the lane east of Lucky 7', 'Lantern Alley \u00b7 Ban': 'Lantern Alley \u00b7 Sato Liquor, past Lucky 7', 'Kitsune-Ch\u016b\u014d \u00b7 Kissa Gekko': 'Lantern Alley \u00b7 Kissa Gekko (the coffee shop)' };
+  function ch2() { try { return typeof chN === 'function' ? chN() === 2 : (SAVE.chapter | 0) === 2; } catch (e) { return false; } }
+  function lab(s, id) { s = String(s == null ? '' : s); var t = s.replace(/\s+/g, ' ').trim(), tail = '';
+    var m = /^(.*?)(\s+CLOSED)$/.exec(t); if (m) { t = m[1]; tail = m[2]; }
+    if (id && PER[id] && PER[id][t]) return PER[id][t] + tail; if (G[t]) return G[t] + tail;
+    for (var i = 0; i < RX.length; i++) if (RX[i][0].test(t)) return t.replace(RX[i][0], RX[i][1]) + tail; return s; }
+  function hq() { try { var S = c2S(); return S && S.qa === 'cq2_hunt' ? S.q.cq2_hunt | 0 : -1; } catch (e) { return -1; } }
+  /* the tracker / map ping: Hunting Ban's last step points at the ring, not just "Genji"; the loc strings name the real spot */
+  function wrapQT() { if (typeof c2QT !== 'function' || c2QT._bg3) return; var q0 = c2QT; c2QT = function () { var t = q0.apply(this, arguments);
+      try { if (t && ch2()) { if (t.qid === 'cq2_hunt' && hq() === 4) { t.x = 570; t.y = 600; t.c2 = 'gym'; t.room = 'gym'; t.lab = 'Boxing ring'; t.loc = 'Kurogane Boxing Gym \u00b7 the boxing ring'; }
+        if (t.qid === 'cq2_scout') { var S2 = c2S(), e2 = S2.e || {}; /* step 1 says ask Dr. Tsukikage: the ping goes to her door, not the informant */
+          if (S2.qa === 'cq2_scout' && (S2.q.cq2_scout | 0) === 0 && e2.huntOn && !e2.herbBrief && !e2.informant && typeof C2W !== 'undefined' && C2W.doors && C2W.doors.clinic) { var cd = C2W.doors.clinic.at; t.x = cd[0]; t.y = cd[1] - 80; t.c2 = 'town'; t.room = 'town'; t.lab = 'Dr. Tsukikage'; t.loc = 'Lantern Alley \u00b7 Tsukikage Herbal Apothecary (west end)'; } }
+        if (LOC[t.loc]) t.loc = LOC[t.loc]; } } catch (e) {} return t; }; c2QT._bg3 = 1; }
+  function wrapQD() { if (typeof questDetail !== 'function' || questDetail._bg3) return; var d0 = questDetail; questDetail = function (id) { var o = d0.apply(this, arguments);
+      try { if (o && ch2() && /^cq2_/.test(id)) { o = Object.assign({}, o);
+        if (o.steps) o.steps = o.steps.map(function (s) { return [lab(s[0], id), s[1]]; });
+        if (o.rich) o.rich = o.rich.map(function (x) { return Object.assign({}, x, { lab: lab(x.lab, id) }); });
+        if (o.prog) o.prog = String(o.prog).replace(/(Step \d+ \/ \d+ \u2014 )(.*)$/, function (m, a, b) { return a + lab(b, id); });
+        if (id === 'cq2_hunt' && hq() === 4) o.loc = 'Kurogane Boxing Gym \u00b7 the boxing ring'; if (LOC[o.loc]) o.loc = LOC[o.loc]; } } catch (e) {} return o; }; questDetail._bg3 = 1; }
+  var PAR = { cq2_ask: 1, cq2_clash: 1, cq2_locks: 1 }; /* pick-one quests: the people / streets / crews are choices, not later steps */
+  function idOf(art) { var q = art.getAttribute('data-q'); if (q) return q; var h = art.querySelector('h2'); if (!h || typeof C2Q === 'undefined') return '';
+    var n = h.textContent.trim(), hit = ''; Object.keys(C2Q).forEach(function (k) { if (C2Q[k] && C2Q[k].n === n) hit = k; }); return hit; }
+  function esc(x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function locFor(id) { try { var S = c2S(); if (S && S.qa === id && typeof c2QT === 'function') { var t = c2QT(); if (t && t.loc) return t.loc; } var o = questDetail(id); return o && o.loc || ''; } catch (e) { return ''; } }
+  function card(art) {
+    if (/\bdone\b/.test(art.className) || /Completed/.test((art.querySelector('.badges') || {}).textContent || '')) return;
+    var id = idOf(art), items = [], lastLi = null, hadSec = false;
+    art.querySelectorAll('ul.chk, p.jhint, p.jsec').forEach(function (n) {
+      if (n.tagName === 'UL') { n.querySelectorAll('li').forEach(function (li) { if (li.classList.contains('jrule')) return; var cl = li.className, tx = li.textContent.replace(/\s*CLOSED\s*$/, '').trim();
+          lastLi = { t: lab(tx, id), st: /\bok\b/.test(cl) ? 'ok' : /\bclosed\b/.test(cl) || li.querySelector('.jcl') ? 'closed' : /\bcur\b/.test(cl) ? 'cur' : 'now', h: '' }; items.push(lastLi); }); }
+      else if (n.classList.contains('jhint') && lastLi) lastLi.h = n.textContent.trim(); else if (n.classList.contains('jsec')) hadSec = true;
+      n.parentNode.removeChild(n); });
+    var objP = art.querySelector('p.obj'), objK = null;
+    if (objP) { art.querySelectorAll('p.dim').forEach(function (p) { if (/NEXT OBJECTIVE/i.test(p.textContent)) objK = p; }); items.push({ t: lab(objP.textContent.trim(), id), st: 'cur', h: '' }); objP.remove(); if (objK) objK.remove(); }
+    if (!items.length) return;
+    var hasCur = items.some(function (x) { return x.st === 'cur'; }), cur = [], also = [], hist = [];
+    items.forEach(function (x) { if (x.st === 'ok' || x.st === 'closed') hist.push(x); else if (x.st === 'cur') cur.push(x); else if (!cur.length && !hasCur) cur.push(x); else if (PAR[id]) also.push(x); /* only the pick-one quests list their open options; every other quest keeps later steps hidden (BG3) */ });
+    if (PAR[id] && !hasCur && cur.length) { also = cur.concat(also); cur = [{ t: 'Pick any one of the open leads below and go there', st: 'cur', h: '' }]; }
+    var h = '';
+    if (cur.length) { h += '<div class="bg3now"><p class="bg3k">\u25b6 Current objective</p>';
+      cur.forEach(function (x) { h += '<p class="bg3t">' + esc(x.t) + '</p>' + (x.h ? '<p class="bg3h">' + esc(x.h) + '</p>' : ''); });
+      var L = id ? locFor(id) : ''; if (L) h += '<p class="bg3loc"><b>\ud83d\udccd</b> ' + esc(L) + '</p>'; h += '</div>'; }
+    else h += '<div class="bg3now"><p class="bg3k">\u2713 All steps done</p><p class="bg3t">Report back to whoever gave you this job.</p></div>';
+    if (also.length) h += '<p class="bg3ak">Also open</p><ul class="bg3also">' + also.map(function (x) { return '<li>' + esc(x.t) + '</li>'; }).join('') + '</ul>';
+    if (hist.length) h += '<details class="bg3hist"><summary>History (' + hist.length + ')</summary><ul>' + hist.map(function (x) { return '<li class="' + x.st + '">' + esc(x.t) + (x.st === 'closed' ? ' <span class="jcl">CLOSED</span>' : '') + '</li>'; }).join('') + '</ul></details>';
+    var wrap = document.createElement('div'); wrap.className = 'bg3'; wrap.innerHTML = h;
+    var anchor = art.querySelector('.jquote') || art.querySelector('.from') || art.querySelector('h2') || art.querySelector('.badges');
+    if (anchor && anchor.nextSibling) art.insertBefore(wrap, anchor.nextSibling); else art.appendChild(wrap);
+    art.classList.add('bg3card');
+  }
+  function wrapPJ() { if (typeof phJournal !== 'function' || phJournal._bg3) return; var p0 = phJournal;
+    phJournal = function () { var h = p0.apply(this, arguments);
+      try { if (typeof h !== 'string' || !ch2() || W.jtab === 'done') return h; var tp = document.createElement('template'); tp.innerHTML = h;
+        tp.content.querySelectorAll('article.jcard').forEach(card); return tp.innerHTML; } catch (e) { try { ev('world:bg3j:err:' + (e && e.message)); } catch (e2) {} return h; } };
+    phJournal._bg3 = 1; Object.keys(p0).forEach(function (k) { if (k !== '_bg3') phJournal[k] = p0[k]; }); }
+  function all() { try { wrapQT(); wrapQD(); wrapPJ(); } catch (e) {} }
+  var css = document.createElement('style'); css.id = 'bg3jcss';
+  css.textContent = '#wpause .bg3now{margin:8px 0 10px;padding:10px 12px;border-radius:12px;background:#1a3148;color:#f6f1e4;box-shadow:inset 3px 0 0 #e7c35a}' +
+    '#wpause .bg3now .bg3k{margin:0 0 4px;color:#e7c35a;font:800 11px/1.2 system-ui;letter-spacing:.08em;text-transform:uppercase}' +
+    '#wpause .bg3now .bg3t{margin:2px 0;color:#fffaf0;font:800 17px/1.3 system-ui}' +
+    '#wpause .bg3now .bg3t+.bg3t{margin-top:8px}' +
+    '#wpause .bg3now .bg3h{margin:2px 0 4px;color:#c9d6e3;font:600 13px/1.35 system-ui}' +
+    '#wpause .bg3now .bg3loc{margin:8px 0 0;padding-top:6px;border-top:1px solid rgba(246,241,228,.18);color:#d5e4f2;font:700 13px/1.3 system-ui}' +
+    '#wpause .bg3 .bg3ak{margin:6px 0 2px;color:#5c6b7c;font:800 11px/1.2 system-ui;letter-spacing:.08em;text-transform:uppercase}' +
+    '#wpause .bg3 .bg3also{list-style:none;margin:0 0 8px;padding:0}' +
+    '#wpause .bg3 .bg3also li{position:relative;padding:3px 0 3px 18px;color:#1a3148;font:600 14px/1.3 system-ui}' +
+    '#wpause .bg3 .bg3also li:before{content:"\u25cb";position:absolute;left:0;color:#31556e}' +
+    '#wpause .bg3 details.bg3hist{margin:4px 0 8px;border-top:1px solid rgba(26,39,64,.14)}' +
+    '#wpause .bg3 details.bg3hist summary{min-height:40px;display:flex;align-items:center;color:#31556e;font:800 14px system-ui;cursor:pointer}' +
+    '#wpause .bg3 details.bg3hist summary::-webkit-details-marker{display:none}#wpause .bg3 details.bg3hist summary{list-style:none}#wpause .bg3 details.bg3hist summary:after{content:"\u25be";margin-left:auto;padding:0 4px;font-size:16px}#wpause .bg3 details.bg3hist[open] summary:after{content:"\u25b4"}' +
+    '#wpause .bg3 details.bg3hist ul{list-style:none;margin:0 0 4px;padding:0}' +
+    '#wpause .bg3 details.bg3hist li{position:relative;padding:3px 0 3px 20px;color:#5c6b7c;font:600 13px/1.3 system-ui;text-decoration:line-through;text-decoration-color:rgba(92,107,124,.45)}' +
+    '#wpause .bg3 details.bg3hist li:before{content:"\u2713";position:absolute;left:0;color:#1f7a72;text-decoration:none}' +
+    '#wpause .bg3 details.bg3hist li.closed{text-decoration:none}' +
+    '#wpause .bg3card .jquote{margin:2px 0 4px;font-size:13px}';
+  (document.head || document.documentElement).appendChild(css);
+  all(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', all); setTimeout(all, 0); setTimeout(all, 2500); setTimeout(all, 8000);
+  root.FFF_BG3J = { v: 1, lab: lab, all: all, G: G, PER: PER };
+})(window);
+/* @@FFF_BG3J_END */
 /* LAUNDRY_END */
 /*CH2BAN_BEGIN*/
 /* CH2BAN_BEGIN sun3-ch2-ban (t3728u-t3734u): the Chapter Two opening + Ban arc. Source: tools/ch2ban/parts/*.js (joined to ban.js), injected by tools/ch1final/ch2ban_edits.py
