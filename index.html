@@ -48519,7 +48519,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     var T = root.C2TERR_SPOTS = {
       nails: { who: 'npc_clerk', at: [2575, 2238], wall: 'N', loc: 'Ch\u016b\u014d Sh\u014dtengai \u00b7 the STREET stall by the north arch' }, /* Erik t1942u: Mina tends the STREET stall (moved to the north arch, right wall); she faces its counter (wall N) */
       masa: { who: 'informant', at: [4385, 3346], wall: 'N', loc: 'Lantern Alley \u00b7 canal boardwalk' }, /* Taro: the informant's own post (INF_X/INF_Y) on the boardwalk between Hase Repair and Minato-s\u014d; he is not in PEOPLE */
-      goda: { who: 'npc_courier', at: [505, 1226], wall: 'S', loc: 'Bath Row \u00b7 the food stall by Kitsune-no-Yu' }, /* Stallkeep Hana: in front of the food stall (was the NEWS kiosk), facing its counter (wall S = she faces north) */
+      goda: { who: 'npc_courier', at: [505, 1205], wall: 'S', loc: 'Bath Row \u00b7 the food stall by Kitsune-no-Yu' }, /* Stallkeep Hana: in front of the food stall (was the NEWS kiosk), facing its counter (wall S = she faces north) */
       jin: { who: 'npc_ramen', at: [4132, 1640], wall: 'N', loc: 'Neon Strip \u00b7 Izakaya Tanuki' } }; /* Old Man Tetsuo: under the Izakaya Tanuki banner, clear of the Game Center door */
     ['nails', 'goda', 'jin'].forEach(function (k) { var t = T[k], P = PBY[t.who]; if (P) { P.at = t.at.slice(); P.loc = t.loc; } });
   })();
@@ -53977,6 +53977,14 @@ var GINKO = (function () {
     } catch (eM) { ev('world:v6551:err:guardwalk:' + (eM && eM.message)); guardDrop(lm); }
   }
   window.c2GuardLeave = function (lm, why) { guardAside(lm, why || 'leave'); };
+  /* batch4 (Erik t1945u): a door guard only exists on the town map. W.c2baseGuards keeps his record (x/y in TOWN coordinates, a detached el) while Ryo is in
+     a stealth street, and every proximity check below used to read it in street coordinates: Udon Corner's Riders stand at (404,912)/(262,860), right on
+     the sento guard's (330,905), so tapping one popped "Boss isn't taking visitors." and c2v2Go refused their fights. On duty = town map + sprite on the page. */
+  function guardOnMap(g) {
+    try { if (typeof c2Room === 'function' && c2Room() !== 'town') return false; } catch (eR) { return false; }
+    return !!(g && g.el && g.el.isConnected && !g.gone && g.el.style.visibility !== 'hidden');
+  }
+  window.c2GuardOnMap = guardOnMap;
   function isBaseGuard(q) {
     var s = q && (q.s || q);
     return !!(q && (q.c2baseGuard || (s && s.c2baseGuard) || (s && s.c2guardLm) || (q.c2guardLm)));
@@ -54077,7 +54085,7 @@ var GINKO = (function () {
         var hit = null, bd = 1e9;
         Object.keys(W.c2baseGuards || {}).forEach(function (lm) {
           var g = W.c2baseGuards[lm];
-          if (!g || g.c2guardAside || !g.el) return;
+          if (!g || g.c2guardAside || !guardOnMap(g)) return;
           var d = Math.hypot((p.x || 0) - g.x, (p.y || 0) - g.y);
           if (d < 70 && d < bd) { bd = d; hit = lm; }
         });
@@ -54094,7 +54102,7 @@ var GINKO = (function () {
     var hit = null, bd = 1e9, sph = (typeof SPH !== 'undefined' ? SPH : 80);
     Object.keys(W.c2baseGuards || {}).forEach(function (lm) {
       var g = W.c2baseGuards[lm];
-      if (!g || !g.el || g.c2guardAside || guardOpen(lm)) return;
+      if (!g || !guardOnMap(g) || g.c2guardAside || guardOpen(lm)) return;
       var gx = g.x, gy = g.y;
       if (x > gx - 44 && x < gx + 44 && y < gy + 16 && y > gy - sph - 16) {
         var d = Math.hypot(x - gx, y - (gy - sph * 0.45));
@@ -54107,7 +54115,7 @@ var GINKO = (function () {
     var hit = null, bd = r || 160;
     Object.keys(W.c2baseGuards || {}).forEach(function (lm) {
       var g = W.c2baseGuards[lm];
-      if (!g || !g.el || g.c2guardAside || guardOpen(lm)) return;
+      if (!g || !guardOnMap(g) || g.c2guardAside || guardOpen(lm)) return;
       var d = Math.hypot(x - g.x, y - g.y);
       if (d < bd) { bd = d; hit = lm; }
     });
@@ -76187,7 +76195,13 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       var f = acTarget(); if (f && dRyo(f) < CFG.acAuto && GRACE <= 0) strike(f); }
     MEN.slice().forEach(function (o) { if (!alive(o)) return; try { tickMan(o, dt); } catch (e) { evw('err:man:' + (e && e.message)); } });
     coneSweep();
-    if (!frame._h || performance.now() - frame._h > 300) { frame._h = performance.now(); hud(); } }
+    if (!frame._h || performance.now() - frame._h > 300) { frame._h = performance.now(); hud(); clearWatch(); } }
+  /* batch4 (Erik t1952u): the takeover used to be checked only inside the c2Back hook (the end of a fight). A man who went down any other way (the escape-then-ambush
+     repro, a knockout that never came back through a street fight ctx, a finale cut short) left the chip at N/N with no finale and Ryo locked in the street.
+     Every 300 ms in the street: all posted men down and no finale running -> lay the last man down and run the finale (finaleWhenFree waits out any scene). */
+  var CLRW = 0;
+  function clearWatch() { try { if (!inRoom() || SEQ || ST().st === 'done' || !allDone()) { CLRW = 0; return; } if (busy() || W.scr) return; if (++CLRW < 3) return; CLRW = -40; evw('clear:watch:' + nDown()); MEN.slice().forEach(function (o) { if (!alive(o)) { try { o.cone.remove(); o.ring.remove(); } catch (e) {} var i = MEN.indexOf(o); if (i >= 0) MEN.splice(i, 1); } }); finaleWhenFree(); } catch (e) { evw('err:clearwatch:' + (e && e.message)); } }
+  WS.clearWatch = clearWatch;
   WS.frame = frame;
   /* v6.5.79 (Erik t1528u): a cone never outlives its man. A man whose sprite left the page (taken down, ridden off, cleared by a scene) loses his cone and ring;
      one still on the page but out of play (not live, or his sprite hidden for the down frame) has them hidden until he is back. Runs inside frame(), <= 10 men. */
@@ -77008,7 +77022,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* the soft takeover vignette: red only at the screen edges, max 25% (Erik: no full-screen flood), removed at the exit swap */
   function vignette(col) { var w = $('#world'); if (!w) return; var d = document.createElement('div'); d.className = 'wsvig'; d.style.cssText = 'position:absolute;inset:0;z-index:90;pointer-events:none;opacity:0;transition:opacity .6s ease-out;background:radial-gradient(ellipse 75% 62% at 50% 50%,rgba(' + col + ',0) 58%,rgba(' + col + ',.16) 82%,rgba(' + col + ',.25) 100%)'; w.appendChild(d); void d.offsetWidth; d.style.opacity = '1'; evw('vignette'); }
   function vigOff() { document.querySelectorAll('.wsvig').forEach(function (d) { d.style.transition = 'opacity .45s'; d.style.opacity = '0'; later(480, function () { d.remove(); }); }); }
-  function finaleWhenFree(n) { n = n || 0; if (!inRoom()) return; if ((busy() && !SEQ) || document.getElementById('nqsting')) { if (n < 200) later(250, function () { finaleWhenFree(n + 1); }); return; } finale(); }
+  function finaleWhenFree(n) { n = n || 0; if (!inRoom()) return; if ((busy() && !SEQ) || document.getElementById('nqsting')) { later(n < 200 ? 250 : 1000, function () { finaleWhenFree(n + 1); }); return; } finale(); } /* batch4: never gives up while Ryo is on the street */
   /* ================= TRANSITIONS ================= */
   function wv() { return document.getElementById('wv') || document.getElementById('world'); }
   function scr(x, y) { /* screen px (relative to the world view) of a world point, read off Ryo's own sprite so it holds in every room / camera mode */
@@ -77049,7 +77063,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
         if (!ch) return; var A = STREET.alley; (W.c2a = W.c2a || []).push({ s: ch, tx: A[0], ty: A[1], sp: 230, fa: Math.PI, done: function () { ch.el.style.transition = 'opacity .35s'; ch.el.style.opacity = '0'; later(400, function () { try { ch.el.remove(); } catch (e2) {} evw('intro:gone'); }); } }); }); }); } }
   /* TAKEOVER: hit-freeze + silence, the end crew walks in, the banner unfurls, cloth + lanterns flip one by one rolling toward the camera,
      shopkeepers peek out, letterbox away, pull up + out into the town view of the same street (already taken), the stamp, control back. */
-  function finale() { var s = ST(), rt = route(), A = rt.attacker; if (s.st === 'done' || s.fin) return; s.fin = 1; sv(); evw('finale:' + (s.seen ? 'seen' : 'unseen') + ':' + (s.rode ? 'rode' : 'clean'));
+  var FINON = 0; /* batch4: in-memory guard; the saved s.fin blocked every retry after an interrupted finale (the N/N soft-lock) */
+  function finale() { var s = ST(), rt = route(), A = rt.attacker; if (s.st === 'done' || FINON) return; FINON = 1; later(20000, function () { if (ST().st === 'done') return; evw('fin:watchdog'); try { exitOut(); } catch (eW) { var s2 = ST(); s2.st = 'done'; s2.t = Date.now(); sv(); try { route().quest.take(); } catch (eT) {} SEQ = 0; lockIn(false); W.dlg = false; } }); s.fin = 1; sv(); evw('finale:' + (s.seen ? 'seen' : 'unseen') + ':' + (s.rode ? 'rode' : 'clean'));
     SEQ = 1; lockIn(true); W.tagSig = ''; musDuck(0); rain(false); hud(); hitFreeze();
     later(Math.round(CFG.freeze * 1000) + 350, function () { var r = W.ryo, y0 = Math.min(RH - 60, r.y + 210), cast = [];
       var Rs = scr(r.x, r.y), xL = r.x - Rs[0] - 44; /* the world x just off the screen's left edge */
@@ -77193,7 +77208,13 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       var f = acTarget(); if (f && dRyo(f) < CFG.acAuto && GRACE <= 0) strike(f); }
     MEN.slice().forEach(function (o) { if (!alive(o)) return; try { tickMan(o, dt); } catch (e) { evw('err:man:' + (e && e.message)); } });
     coneSweep();
-    if (!frame._h || performance.now() - frame._h > 300) { frame._h = performance.now(); hud(); } }
+    if (!frame._h || performance.now() - frame._h > 300) { frame._h = performance.now(); hud(); clearWatch(); } }
+  /* batch4 (Erik t1952u): the takeover used to be checked only inside the c2Back hook (the end of a fight). A man who went down any other way (the escape-then-ambush
+     repro, a knockout that never came back through a street fight ctx, a finale cut short) left the chip at N/N with no finale and Ryo locked in the street.
+     Every 300 ms in the street: all posted men down and no finale running -> lay the last man down and run the finale (finaleWhenFree waits out any scene). */
+  var CLRW = 0;
+  function clearWatch() { try { if (!inRoom() || SEQ || ST().st === 'done' || !allDone()) { CLRW = 0; return; } if (busy() || W.scr) return; if (++CLRW < 3) return; CLRW = -40; evw('clear:watch:' + nDown()); MEN.slice().forEach(function (o) { if (!alive(o)) { try { o.cone.remove(); o.ring.remove(); } catch (e) {} var i = MEN.indexOf(o); if (i >= 0) MEN.splice(i, 1); } }); finaleWhenFree(); } catch (e) { evw('err:clearwatch:' + (e && e.message)); } }
+  WS.clearWatch = clearWatch;
   WS.frame = frame;
   /* v6.5.79 (Erik t1528u): a cone never outlives its man. A man whose sprite left the page (taken down, ridden off, cleared by a scene) loses his cone and ring;
      one still on the page but out of play (not live, or his sprite hidden for the down frame) has them hidden until he is back. Runs inside frame(), <= 10 men. */
@@ -78489,7 +78510,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* the soft takeover vignette: red only at the screen edges, max 25% (Erik: no full-screen flood), removed at the exit swap */
   function vignette(col) { var w = $('#world'); if (!w) return; var d = document.createElement('div'); d.className = 'wsvig'; d.style.cssText = 'position:absolute;inset:0;z-index:90;pointer-events:none;opacity:0;transition:opacity .6s ease-out;background:radial-gradient(ellipse 75% 62% at 50% 50%,rgba(' + col + ',0) 58%,rgba(' + col + ',.16) 82%,rgba(' + col + ',.25) 100%)'; w.appendChild(d); void d.offsetWidth; d.style.opacity = '1'; evw('vignette'); }
   function vigOff() { document.querySelectorAll('.wsvig').forEach(function (d) { d.style.transition = 'opacity .45s'; d.style.opacity = '0'; later(480, function () { d.remove(); }); }); }
-  function finaleWhenFree(n) { n = n || 0; if (!inRoom()) return; if ((busy() && !SEQ) || document.getElementById('nqsting')) { if (n < 200) later(250, function () { finaleWhenFree(n + 1); }); return; } finale(); }
+  function finaleWhenFree(n) { n = n || 0; if (!inRoom()) return; if ((busy() && !SEQ) || document.getElementById('nqsting')) { later(n < 200 ? 250 : 1000, function () { finaleWhenFree(n + 1); }); return; } finale(); } /* batch4: never gives up while Ryo is on the street */
   /* ================= TRANSITIONS ================= */
   function wv() { return document.getElementById('wv') || document.getElementById('world'); }
   function scr(x, y) { /* screen px (relative to the world view) of a world point, read off Ryo's own sprite so it holds in every room / camera mode */
@@ -78530,7 +78551,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
         if (!ch) return; var A = STREET.alley; (W.c2a = W.c2a || []).push({ s: ch, tx: A[0], ty: A[1], sp: 230, fa: Math.PI, done: function () { ch.el.style.transition = 'opacity .35s'; ch.el.style.opacity = '0'; later(400, function () { try { ch.el.remove(); } catch (e2) {} evw('intro:gone'); }); } }); }); }); } }
   /* TAKEOVER: hit-freeze + silence, the end crew walks in, the banner unfurls, cloth + lanterns flip one by one rolling toward the camera,
      shopkeepers peek out, letterbox away, pull up + out into the town view of the same street (already taken), the stamp, control back. */
-  function finale() { var s = ST(), rt = route(), A = rt.attacker; if (s.st === 'done' || s.fin) return; if (DEF && DEF.preFinale && !s.pre) { s.pre = 1; sv(); if (DEF.preFinale(function () { finale(); })) return; } /* GS_HOOK: pre-finale scene */ s.fin = 1; sv(); evw('finale:' + (s.seen ? 'seen' : 'unseen') + ':' + (s.rode ? 'rode' : 'clean'));
+  var FINON = 0; /* batch4: in-memory guard; the saved s.fin blocked every retry after an interrupted finale (the N/N soft-lock) */
+  function finale() { var s = ST(), rt = route(), A = rt.attacker; if (s.st === 'done' || FINON) return; if (DEF && DEF.preFinale && !s.pre) { s.pre = 1; sv(); if (DEF.preFinale(function () { finale(); })) return; } /* GS_HOOK: pre-finale scene */ FINON = 1; later(20000, function () { if (ST().st === 'done') return; evw('fin:watchdog'); try { exitOut(); } catch (eW) { var s2 = ST(); s2.st = 'done'; s2.t = Date.now(); sv(); try { route().quest.take(); } catch (eT) {} SEQ = 0; lockIn(false); W.dlg = false; } }); s.fin = 1; sv(); evw('finale:' + (s.seen ? 'seen' : 'unseen') + ':' + (s.rode ? 'rode' : 'clean'));
     SEQ = 1; lockIn(true); W.tagSig = ''; musDuck(0); rain(false); hud(); hitFreeze();
     later(Math.round(CFG.freeze * 1000) + 350, function () { var r = W.ryo, y0 = Math.min(RH - 60, r.y + 210), cast = [];
       var Rs = scr(r.x, r.y), xL = r.x - Rs[0] - 44; /* the world x just off the screen's left edge */
@@ -78674,7 +78696,13 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       var f = acTarget(); if (f && dRyo(f) < CFG.acAuto && GRACE <= 0) strike(f); }
     MEN.slice().forEach(function (o) { if (!alive(o)) return; try { tickMan(o, dt); } catch (e) { evw('err:man:' + (e && e.message)); } });
     coneSweep();
-    if (!frame._h || performance.now() - frame._h > 300) { frame._h = performance.now(); hud(); } }
+    if (!frame._h || performance.now() - frame._h > 300) { frame._h = performance.now(); hud(); clearWatch(); } }
+  /* batch4 (Erik t1952u): the takeover used to be checked only inside the c2Back hook (the end of a fight). A man who went down any other way (the escape-then-ambush
+     repro, a knockout that never came back through a street fight ctx, a finale cut short) left the chip at N/N with no finale and Ryo locked in the street.
+     Every 300 ms in the street: all posted men down and no finale running -> lay the last man down and run the finale (finaleWhenFree waits out any scene). */
+  var CLRW = 0;
+  function clearWatch() { try { if (!inRoom() || SEQ || ST().st === 'done' || !allDone()) { CLRW = 0; return; } if (busy() || W.scr) return; if (++CLRW < 3) return; CLRW = -40; evw('clear:watch:' + nDown()); MEN.slice().forEach(function (o) { if (!alive(o)) { try { o.cone.remove(); o.ring.remove(); } catch (e) {} var i = MEN.indexOf(o); if (i >= 0) MEN.splice(i, 1); } }); finaleWhenFree(); } catch (e) { evw('err:clearwatch:' + (e && e.message)); } }
+  WS.clearWatch = clearWatch;
   WS.frame = frame;
   /* v6.5.79 (Erik t1528u): a cone never outlives its man. A man whose sprite left the page (taken down, ridden off, cleared by a scene) loses his cone and ring;
      one still on the page but out of play (not live, or his sprite hidden for the down frame) has them hidden until he is back. Runs inside frame(), <= 10 men. */
@@ -79176,6 +79204,63 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
 })();
 /* GS_END */
 /* JS_BEGIN */
+/* batch4 (Erik t1953u / t1954u): takeover targets on the Map and in the Journal. Every open stealth street of the running takeover (Goda's / Masa's streets,
+   Jin's streets, the depot streets) gets a pin at its gate on the Map screen (Menu > Map) and is listed in the tracked quest's Journal page as done / still to
+   take, in any order. Nothing is drawn in the overworld. A street's pin goes as soon as it is taken (it is no longer active). */
+(function () {
+  try {
+  function gate(D) { var s = D && (D.street || D); return s && s.gate && s.gate.at; }
+  function grp(E, isDone, isOn) { var out = []; if (!E || !E.list) return out; var any = false;
+    E.list.forEach(function (D) { var on = false, dn = false; try { on = !!isOn(D.id); } catch (e) {} try { dn = !!isDone(D.id); } catch (e2) {} if (on) any = true; var at = gate(D); if ((on || dn) && at) out.push({ id: D.id, name: (D.street && D.street.name) || D.name || D.id, at: at, done: dn && !on }); });
+    return any ? out : []; }
+  function targets() { var L = [];
+    try { if (typeof chN === 'function' && chN() !== 2) return L; } catch (e) { return L; }
+    var GS = root.FFF_GS, JS = root.FFF_JS, MS = root.FFF_MS, TM = root.FFF_TURFMAP;
+    if (GS && GS.active) L = L.concat(grp(GS, function (id) { return GS.took(id) || GS.did(id); }, GS.active));
+    if (JS && JS.active) L = L.concat(grp(JS, function (id) { return JS.took(id) || JS.did(id); }, JS.active));
+    if (MS && MS.active) L = L.concat(grp(MS, function (id) { return TM && TM.isCaptured && TM.isCaptured(id); }, MS.active));
+    return L; }
+  root.FFF_TKTGT = { targets: targets };
+  function css() { if (document.getElementById('tktgtcss')) return; var s = document.createElement('style'); s.id = 'tktgtcss'; s.textContent =
+    '.c2map .tktgt{position:absolute;z-index:6;width:0;height:0;pointer-events:none}' +
+    '.c2map .tktgt b{position:absolute;left:-9px;top:-25px;width:18px;height:18px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#e8453c;box-shadow:0 0 0 2px #fff3e6,0 2px 5px rgba(0,0,0,.55);animation:tktgtP 1.4s ease-in-out infinite}' +
+    '.c2map .tktgt b:after{content:"";position:absolute;left:5px;top:5px;width:8px;height:8px;border-radius:50%;background:#fff3e6}' +
+    '.c2map .tktgt span{position:absolute;left:50%;top:-50px;transform:translateX(-50%);white-space:nowrap;font:800 10.5px/1 system-ui,sans-serif;color:#fff;background:rgba(150,24,24,.92);padding:3px 6px;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.5)}' +
+    '@keyframes tktgtP{0%,100%{transform:rotate(-45deg) translate(0,0)}50%{transform:rotate(-45deg) translate(2px,-2px)}}' +
+    '#wpause .tktgtnote{margin:6px 0 0;font:700 12px/1.35 system-ui,sans-serif;color:#ffcf9a}'; document.head.appendChild(s); }
+  function pins(h) { if (typeof h !== 'string' || !/class="pmap c2map"/.test(h) || typeof C2W === 'undefined') return h; var L = targets().filter(function (t) { return !t.done; }); if (!L.length) return h; css();
+    var add = L.map(function (t) { return '<i class="tktgt" data-tk="' + t.id + '" style="left:' + (t.at[0] / C2W.w * 100).toFixed(2) + '%;top:' + (t.at[1] / C2W.h * 100).toFixed(2) + '%"><b></b><span>Take: ' + t.name + '</span></i>'; }).join('');
+    try { ev('world:tktgt:map:' + L.map(function (t) { return t.id; }).join(',')); } catch (e) {}
+    h = h.replace(/(<div class="pmap c2map"><img[^>]*>)/, '$1' + add);
+    return h.replace(/(<p class="c2leg">)/, '$1<i class="tkleg" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#e8453c;margin:0 4px 0 0;vertical-align:middle"></i>Streets to take &nbsp;'); }
+  function detail(id, o) { if (!o || !o.steps) return o; var S = c2S(); if (S.qa !== id || o.status === 'done') return o; var L = targets(); if (!L.length) return o;
+    var left = L.filter(function (t) { return !t.done; }).length;
+    L.forEach(function (t) { o.steps.push([(t.done ? 'Taken: ' : 'Take: ') + t.name, t.done]); });
+    o.prog = (L.length - left) + ' / ' + L.length + ' streets taken \u2014 still to take, any order: ' + L.filter(function (t) { return !t.done; }).map(function (t) { return t.name; }).join(', ') + '. Pinned on the Map.';
+    try { ev('world:tktgt:journal:' + id + ':' + left); } catch (e) {} return o; }
+  function install() {
+    if (typeof c2Map === 'function' && !c2Map._tktgt) { var m0 = c2Map; c2Map = function () { var h = m0.apply(this, arguments); try { h = pins(h); } catch (e) { try { ev('world:tktgt:err:map:' + (e && e.message)); } catch (e2) {} } return h; }; c2Map._tktgt = 1; }
+    if (typeof c2QDetail === 'function' && !c2QDetail._tktgt) { var d0 = c2QDetail; c2QDetail = function (id, o) { var r = d0.apply(this, arguments); try { r = detail(id, r); } catch (e) { try { ev('world:tktgt:err:jr:' + (e && e.message)); } catch (e2) {} } return r; }; c2QDetail._tktgt = 1; }
+  }
+  /* the Journal screen (BG3 cards, phJournal): a "Streets to take" checklist inside the tracked quest's card (first in-progress card if none is tracked) */
+  function jBlock() { var L = targets(); if (!L.length) return ''; css(); var left = L.filter(function (t) { return !t.done; }).length;
+    return '<div class="tkjl" style="margin:8px 0 10px;padding:9px 12px;border-radius:12px;background:#3a1618;color:#fbeee4;box-shadow:inset 3px 0 0 #e8453c">' +
+      '<p style="margin:0 0 4px;color:#ffb39a;font:800 11px/1.2 system-ui;letter-spacing:.08em;text-transform:uppercase">Streets to take \u00b7 ' + (L.length - left) + ' / ' + L.length + ' \u00b7 any order</p>' +
+      L.map(function (t) { return '<p style="margin:3px 0;font:' + (t.done ? '600 14px/1.3 system-ui;opacity:.6;text-decoration:line-through' : '800 15px/1.3 system-ui') + '">' + (t.done ? '\u2713 ' : '\ud83d\udccd ') + t.name + '</p>'; }).join('') +
+      '<p style="margin:5px 0 0;color:#e9c8bd;font:600 12px/1.3 system-ui">Each one is pinned on the Map until it is taken.</p></div>'; }
+  function wrapJ() { if (typeof phJournal !== 'function' || phJournal._tktgt) return; var p0 = phJournal;
+    phJournal = function () { var h = p0.apply(this, arguments);
+      try { if (typeof h !== 'string' || W.jtab === 'done') return h; var B = jBlock(); if (!B) return h; var tp = document.createElement('template'); tp.innerHTML = h;
+        var arts = [].slice.call(tp.content.querySelectorAll('article.jcard')).filter(function (a) { return !/\bdone\b/.test(a.className); }); if (!arts.length) return h;
+        var S = c2S(), nm = S.qa && typeof C2Q !== 'undefined' && C2Q[S.qa] ? C2Q[S.qa].n : '', a = arts.filter(function (x) { var hh = x.querySelector('h2'); return x.getAttribute('data-q') === S.qa || (nm && hh && hh.textContent.trim() === nm); })[0] || arts[0];
+        var w = document.createElement('div'); w.innerHTML = B; var at = a.querySelector('.bg3now') || a.querySelector('h2');
+        if (at && at.parentNode) at.parentNode.insertBefore(w.firstChild, at.nextSibling); else a.appendChild(w.firstChild);
+        try { ev('world:tktgt:journal'); } catch (e) {} return tp.innerHTML; } catch (e) { try { ev('world:tktgt:err:pj:' + (e && e.message)); } catch (e2) {} return h; } };
+    phJournal._tktgt = 1; Object.keys(p0).forEach(function (k) { if (k !== '_tktgt') phJournal[k] = p0[k]; }); }
+  setTimeout(install, 50);
+  (function jTry(n) { try { if (typeof phJournal === 'function' && phJournal._bg3) { wrapJ(); return; } } catch (e) {} if (n < 120) setTimeout(function () { jTry(n + 1); }, 250); else try { wrapJ(); } catch (e3) {} })(0);
+  } catch (eAll) { try { root.__TKTGT_ERR = String(eAll && eAll.stack || eAll); } catch (e3) {} }
+})();
 /* FFF_JS (jinstreets, jin-arc): Jin's four streets on Nails' route as stealth street maps (design /workspace/goda-plan/NAILS_ROUTE_FULL_DRAFT.md section 3).
  * Each street is one more instance of the Wagashi street engine, made by G\u014dda's engine factory (FFF_GS.MK: the masa-streets MS_HOOK registry plus
  * G\u014dda's GS_HOOK edits: own Alert key, caught = spotter + zone-mates up to 3, no Alert extras), so no second engine copy ships. Streets: Chuo-d\u014dri
