@@ -50240,10 +50240,11 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
     ev('world:13u:flip:rib');
   }
   var CUT = {
-    X2: [['n13flip', 'You two. Nails wants a look at whoever saved our west side.']],
-    X3: [['n13flip', 'You two. Nails wants a look at whoever saved our toll street.']]
+    X2: [['n13flip', 'Well, well\u2026 look who just did our dirty work for free.']],
+    X3: [['n13flip', 'Well, well\u2026 look who just did our dirty work for free.']]
   };
-  function cutTail() { return [['n13flip', 'Nails\u2019ll want to see who swung for us. Come on.'], ['aoi', 'Saved it for a minute, anyway.'], ['n13flip', 'Arcade. Follow me. Keep up.']]; }
+  /* Erik GGD-314: slimier approach. Flip -> Ryo 'Hold on. Who are you?' -> intro card -> Flip's intro + Ginko Arcade summons -> Aoi -> Flip */
+  function cutTail() { return [['n13flip', 'Flip. I keep the streets running for Nails\u2014and I know fresh muscle when I see it.'], ['n13flip', 'Word travels fast around here. Boss wants to meet you two at the Ginko Arcade\u2014and trust me, you don\u2019t keep Nails waiting.'], ['aoi', 'Something tells me we\u2019re not going to like him.'], ['n13flip', 'Relax, princess. Stick with me and you\u2019ll go far. Now come on\u2014try to keep up.']]; }
   /* v6.5.67 (Erik t772u / t773u) alley join, cinematic 2 (after YES). The cut goes through black; the crew spokesman is removed
    * while the screen is black, the camera starts up the street on Flip and follows him down to Ryo. Ryo asks who he is, Flip's
    * intro card (charIntro, same Metal Gear style card as the bosses) shows once, then the scene runs as before and releases the
@@ -50282,9 +50283,9 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
         later(280, function () {
           try {
             var seen = (typeof icSeen === 'function' && icSeen('n13flip')) || typeof charIntro !== 'function' || !CHAR_INTRO || !CHAR_INTRO.n13flip;
-            if (seen) { talk(CUT[area].concat(cutTail()), function () { finish(); }); return; }
+            if (seen) { talk(CUT[area].concat([['ryo', 'Hold on. Who are you?']], cutTail()), function () { finish(); }); return; }
             talk(CUT[area].concat([['ryo', 'Hold on. Who are you?']]), function () {
-              try { ev('world:nalley:join:card'); charIntro('n13flip', function () { talk([['n13flip', 'Flip. Nails\u2019 right hand out here.']].concat(cutTail()), function () { finish(); }); }, { keepBars: true }); }
+              try { ev('world:nalley:join:card'); charIntro('n13flip', function () { talk(cutTail(), function () { finish(); }); }, { keepBars: true }); }
               catch (eI) { ev('world:nalley:err:card:' + (eI && eI.message)); talk(cutTail(), function () { finish(); }); }
             });
           } catch (eT) { ev('world:nalley:err:talk:' + (eT && eT.message)); cutEnd('err'); }
@@ -50587,11 +50588,13 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
   }
   /* the battle backdrop: the cafe (portrait only, like the Ch1 rooms) */
   function btHook() { var f0 = root.FFF_BTROOM; if (!f0 || f0.n13) return; var f1 = function (story) { try { if (story && story.ctx && story.ctx.n13cafe && ART.bt_gekko) return 'gekko_cafe'; } catch (e) {} return f0.apply(this, arguments); }; f1.n13 = 1; root.FFF_BTROOM = f1; }
+  /* Erik GGD-314 (t2002u): the exchange happens OUT on the sidewalk, and Aoi stays guarded -- she never says the Nails plan out loud with Flip three feet away */
   var PANG = {
-    balanced: [['ryo', '{slow}His whole morning crowd walked out.{/slow}'], ['aoi', 'We\u2019re not here for Nails. Remember that.']],
-    fierce: [['ryo', 'Felt like the wrong side of the counter.'], ['aoi', 'Keep walking. We know why we\u2019re here.']],
-    strategic: [['aoi', 'We collect for him. We don\u2019t work for him.'], ['ryo', 'Same cash. Different reason.']]
+    balanced: [['ryo', 'His whole morning crowd walked out. He was terrified.'], ['aoi', 'I know. Just keep your eyes on what we came here to finish.']],
+    fierce: [['ryo', 'He\u2019s just an old guy running a caf\u00e9. Felt like we were shaking down the wrong guy.'], ['aoi', 'I know. Don\u2019t let it rattle you\u2014stay focused.']],
+    strategic: [['ryo', 'He wasn\u2019t stalling\u2014he was trapped between two crews. Paying us just puts a target on his door.'], ['aoi', 'We don\u2019t have a choice yet. Stay sharp.']]
   };
+  var PANG_FLIP = [['n13flip', 'Aw, listen to you two\u2026 don\u2019t go getting soft on me now. Better him shaking for us than the Hustlers.'], ['aoi', 'Nobody asked you. Just take us back to Nails.'], ['n13flip', 'Ooh, touchy. I like it. Come on\u2014follow me.']];
   function cafeBack(win) {
     W.dgFight = null; cam(null);
     if (!win) { var e = E(); e.n13loss = 1; e.n13flipRib = 0; save(); ev('world:13u:cafe:lost'); return; }
@@ -50626,9 +50629,20 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
 
   /* ---------------- the walk back + 5) Sabu ---------------- */
   function pangAndBack() {
-    var f = T.flip, r = W.ryo; if (!f) return;
-    lockIn(1); face(f, r.x, r.y); c2Face(r, f.x, f.y);
-    later(500, function () { talk(PANG[path()], function () { lockIn(0); escortStart('back'); }); });
+    var f = T.flip, r = W.ryo, a = W.aoi; if (!f) return;
+    lockIn(1); face(f, r.x, r.y);
+    /* walk out of the doorframe onto the sidewalk (clear of the shop door, Flip's curb is just right of it), then face each other and talk */
+    var rp = c2Ok(GK_DOOR.at[0] + 22, GK_DOOR.at[1] + 92, GK_DOOR.at[0], GK_DOOR.at[1] + 70), ap = c2Ok(GK_DOOR.at[0] - 28, GK_DOOR.at[1] + 96, GK_DOOR.at[0] - 40, GK_DOOR.at[1] + 70);
+    var left = a ? 2 : 1, started = 0;
+    function begin() {
+      if (started) return; started = 1;
+      c2Face(r, a ? a.x : f.x, a ? a.y : f.y); if (a) c2Face(a, r.x, r.y); face(f, r.x, r.y);
+      later(350, function () { talk(PANG[path()].concat(PANG_FLIP), function () { lockIn(0); escortStart('back'); }); });
+    }
+    function one() { if (--left <= 0) begin(); }
+    later(250, function () {
+      c2Walk(r, rp[0], rp[1], 90, one); if (a) c2Walk(a, ap[0], ap[1], 90, one);
+    });
   }
   function arcadeDoorBack() {
     var f = T.flip, r = W.ryo;
@@ -50681,6 +50695,9 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
     [0, 1, 2].forEach(function (i) { s.f[LK + '_' + i] = 1; }); go('done'); try { qOpen(QL); } catch (e1) {} try { qClose(QL); } catch (e2) {}
     for (var j = C2CREW.length - 1; j >= 0; j--) if (C2CREW[j].k === LK) C2CREW.splice(j, 1);
     (W.dgF || []).forEach(function (o) { if (o && /^n13_look_/.test(String(o.key || ''))) { try { o.s.el.remove(); } catch (e3) {} o.gone = 1; } }); W.dgF = (W.dgF || []).filter(function (o) { return !(o && /^n13_look_/.test(String(o.key || ''))); });
+    /* Erik GGD-314 (t2004u): the skipped Lookout Corner flags all 3 lookouts at once inside the arcade; FFF_QS.slam() then saw 0 -> 3 on the
+     * first town sweep and fired n9Slam: the big red italic '3/3' whooshing across the screen as Ryo, Aoi and Flip walk out. Never fought, so no slam. */
+    try { var QS9 = root.FFF_QS; if (QS9) { QS9.last = QS9.last || {}; QS9.last[QL] = 3; } } catch (e4) {}
     save(); ev('world:13u:look:skip'); return true; }
 
   /* t3088u: hide the dialogue box, keep Aoi as Aoi, and play Ryo's real
@@ -75036,9 +75053,23 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (i === 1 || i === 3) setTimeout(bossPulse, 300);
     talk(L, function () { T()[k] = 1; ASIDE = 'a' + i; sv(); ev('world:tk:briefed:' + k);
       var nx = ['Masa\u2019s Riders', 'G\u014dda\u2019s Hustlers', 'Jin\u2019s Syndicate', 'The toll'][i];
-      try { qBanner('NAILS\u2019 ORDERS', nx, i === 3 ? 'Walk the row.' : i === 0 ? 'Wagashi Row first.' : i === 1 ? 'West Side first.' : 'Chuo-d\u014dri first.'); } catch (eQ) {} });
+      try { qBanner('NAILS\u2019 ORDERS', nx, i === 3 ? 'Walk the row.' : i === 0 ? 'Wagashi Row first.' : i === 1 ? 'West Side first.' : 'Chuo-d\u014dri first.'); } catch (eQ) {}
+      if (i === 0) { try { walkOut(); } catch (eW) { TK.walking = 0; ev('world:tk:walkout:err:' + (eW && eW.message)); } } });
   }
-  function briefPop() { var due = briefDue(); if (room() !== 'arcade' || due < 0) { if (BFLIP) { kill(BFLIP); BFLIP = null; } return; }
+  /* Erik GGD-314 (t2004u): 'Flip, walk them out.' Flip no longer vanishes after the first briefing: he walks to the arcade door WITH Ryo and Aoi,
+   * then the room exits, so flipSend (Flip stepping out of ARC_DOOR in town) reads as the same walk. briefPop leaves Flip alone while TK.walking. */
+  function walkOut() {
+    var f = BFLIP, r = W.ryo, a = W.aoi; if (!alive(f) || !r || room() !== 'arcade') return;
+    var I = INT.c2_arcade || {}, ex = (I.spots || []).filter(function (q) { return q && q.id === 'exit'; })[0], d = ex && ex.at ? ex.at : I['in'];
+    if (!d) return;
+    TK.walking = 1; W.c2busy = 1; W.cut = true; W.path = []; r.v = 0; try { stickEnd(); } catch (e0) {} ev('world:tk:walkout');
+    var n = 0, out = function () { if (n++) return; TK.walking = 0; W.c2busy = 0; W.cut = false; ev('world:tk:walkout:door'); if (room() === 'arcade') c2Out('arcade'); };
+    /* they stand on the welcome mat after the briefing: walk all three down through the doorway together (at least ~120 px, so it reads as a walk) */
+    var ty = Math.max(d[1] + 50, r.y + 120);
+    c2Walk(f, d[0] + 40, ty - 6, 92); c2Walk(r, d[0], ty, 92, function () { setTimeout(out, 200); }); if (a) c2Walk(a, d[0] - 40, ty - 4, 92);
+    setTimeout(out, 6000);
+  }
+  function briefPop() { var due = briefDue(); if (TK.walking && room() === 'arcade') return; if (room() !== 'arcade' || due < 0) { if (BFLIP) { kill(BFLIP); BFLIP = null; } return; }
     if (!alive(BFLIP)) { var L = C2LM.arcade; BFLIP = npc('n13flip', L.bat[0] - 110, L.bat[1] + 80, -Math.PI / 4); } }
   /* Erik t1907u: Flip is Nails' two-faced runner. Right outside the arcade after the first briefing (once only, T().flipOut) he sweet-talks Ryo and Aoi toward Wagashi row. */
   var FLIPOUT = [['n13flip', 'Hey\u2014don\u2019t sweat Nails, he\u2019s always like that. Start over on Wagashi row where Masa\u2019s riders are posted. If it gets hairy, just holler\u2014I\u2019ll be right around the corner to back you up. Gotta look out for my recruits, right?'], ['ryo', '\u2026Sure. See you there.']];
