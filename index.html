@@ -62743,7 +62743,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   }
   hookBattle();
   try { later(0, hookBattle); } catch (eB) { try { setTimeout(hookBattle, 0); } catch (eB2) {} }
-  function roomOpen() { return on() && qDone(); }
+  function roomOpen() { return on() && (qDone() || (root.FFF_C2QUAD && root.FFF_C2QUAD.on())); }
   S2.roomOpen = roomOpen; S2.DOOR = WAGA_DOOR; S2.FAC_BOX = [2880, 2440, 3280, 2600]; S2.inWagaDoor = inWagaDoor; S2.doorTalk = doorTalk;
 
   function paintPlaceholder(g) {
@@ -63000,6 +63000,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     try { lockIn(false); } catch (e2) {}
   }
   function chainRepair() {
+    if (root.FFF_C2QUAD && root.FFF_C2QUAD.on()) return; /* C2QUAD: no filler quest before Masa's streets */
     if (!punkAfterSeal()) return;
     var ch = 0;
     if (!qOn() && !qDone()) { qOpen(); if (!stg()) setStg('open'); ch = 1; }
@@ -63517,6 +63518,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   }
 
   function chainRepair() {
+    if (root.FFF_C2QUAD && root.FFF_C2QUAD.on()) return; /* C2QUAD: no filler quest before Masa's streets */
     if (!punkAfterSeal() || !wagaDone()) return;
     if (!qOn() && !qDone()) { qOpen(); if (!stg()) setStg('open'); }
     /* ch2-unblock: Flip no longer waits at the row; the first run opens on its own */
@@ -63801,7 +63803,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     if (typeof window.c2QuestYen === 'function') window.c2QuestYen(QID, Q.n); }
   function qOn() { var q = S().q[QID]; return q != null && q !== 9; }
   function qDone() { return S().q[QID] === 9; }
-  function roomOpen() { return on() && punkAfterSeal() && (runsDone() || qOn() || qDone()); }
+  function roomOpen() { return on() && ((punkAfterSeal() && (runsDone() || qOn() || qDone())) || (root.FFF_C2QUAD && root.FFF_C2QUAD.on())); }
   function cleared() { return qDone() || stg() === 'gone' || stg() === 'done' || (alreadyClear() && (stg() === 'skip' || stg() === 'done')); }
   P3.Q = Q; P3.stg = stg; P3.setStg = setStg; P3.qOpen = qOpen; P3.qClose = qClose; P3.qOn = qOn; P3.qDone = qDone;
   P3.roomOpen = roomOpen; P3.cleared = cleared; P3.alreadyClear = alreadyClear;
@@ -64005,6 +64007,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   }
 
   function chainRepair() {
+    if (root.FFF_C2QUAD && root.FFF_C2QUAD.on()) return; /* C2QUAD: no filler quest before Masa's streets */
     if (!punkAfterSeal() || !runsDone()) return;
     if (!qOn() && !qDone()) { qOpen(); if (!stg()) setStg('open'); }
   }
@@ -64262,7 +64265,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     if (typeof window.c2QuestYen === 'function') window.c2QuestYen(QID, Q.n); }
   function qOn() { var q = S().q[QID]; return q != null && q !== 9; }
   function qDone() { return S().q[QID] === 9; }
-  function roomOpen() { return on() && punkAfterSeal() && (boatDone() || qOn() || qDone()); }
+  function roomOpen() { return on() && ((punkAfterSeal() && (boatDone() || qOn() || qDone())) || (root.FFF_C2QUAD && root.FFF_C2QUAD.on())); }
   function cleared() { return qDone() || stg() === 'done'; }
   P4.Q = Q; P4.stg = stg; P4.setStg = setStg; P4.qOpen = qOpen; P4.qClose = qClose; P4.qOn = qOn; P4.qDone = qDone;
   P4.roomOpen = roomOpen; P4.cleared = cleared;
@@ -64457,6 +64460,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     } catch (e1) {}
   }
   function chainRepair() {
+    if (root.FFF_C2QUAD && root.FFF_C2QUAD.on()) return; /* C2QUAD: no filler quest before Masa's streets */
     if (!punkAfterSeal() || !boatDone()) return;
     var ch = 0;
     if (!qOn() && !qDone()) { qOpen(); if (!stg()) setStg('open'); ch = 1; }
@@ -64682,7 +64686,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   function whenFree(fn, tries) { tries = tries || 0; if (!busy() && !document.getElementById('nqsting') && !(typeof W.c2busy !== 'undefined' && W.c2busy)) { try { fn(); } catch (e) { ev('world:s2p5:err:free:' + (e && e.message)); } return; } later(tries < 120 ? 250 : 1000, function () { whenFree(fn, tries + 1); }); }
   function V3(pre, mid, post) { var o = {}, PP = ['fierce', 'strategic', 'balanced']; PP.forEach(function (p) { o[p] = (pre || []).concat(mid[p] || [], post || []); }); return o; }
   function pv(x) { try { return typeof pathLines === 'function' ? pathLines(x) : (x[path()] || x.balanced || x); } catch (e) { return x.balanced || []; } }
-  function p4Done() { return P4 && typeof P4.qDone === 'function' && P4.qDone(); }
+  function p4Done() { return (P4 && typeof P4.qDone === 'function' && P4.qDone()) || !!(root.FFF_C2QUAD && root.FFF_C2QUAD.depotOpen && root.FFF_C2QUAD.depotOpen()); }
   function punkAfterSeal() { return on() && nailsRun() && (typeof root.FFF_TK_PRE === 'function' ? root.FFF_TK_PRE('depot') : !!E().seal_sento); } /* TKQ order */
 
   /* ---------------- state ---------------- */
@@ -74700,8 +74704,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ---------------- quests (generic C2Q journal: steps done = index < step) ---------------- */
   var QD = 'cq2_tk_dep', QJ = 'cq2_tk_syn', QT = 'cq2_tk_toll';
   var QM = {};
-  QM[QD] = { n: 'Riders\u2019 Ground', loc: 'Kitsune-Ch\u016b\u014d \u00b7 the canal and the south quay', steps: ['Take the east canal bridge and Minato-s\u014d street', 'Take the south quay and the garage street', 'Take the depot approach', 'The yard door is Masa\u2019s'] };
-  QM[QJ] = { n: 'Syndicate Streets', loc: 'Kitsune-Ch\u016b\u014d \u00b7 Chuo-d\u014dri and the north-east', steps: ['Take Chuo-d\u014dri', 'Take the east side street', 'Take the north-east blocks', 'Jin, on the Game Center floor'] };
+  QM[QD] = { n: 'Riders\u2019 Ground', loc: 'Kitsune-Ch\u016b\u014d \u00b7 the canal and the south quay', steps: ['Take the East Canal Bridge', 'Take Minato-s\u014d Street', 'Take the South Quay', 'Take the Depot Approach', 'The yard door is Masa\u2019s'] }; /* C2QUAD: Masa's four SE streets, one per step */
+  QM[QJ] = { n: 'Syndicate Streets', loc: 'Kitsune-Ch\u016b\u014d \u00b7 Chuo-d\u014dri and the north-east', steps: ['Take Ch\u016b\u014d-d\u014dri East', 'Take East Side Street', 'Take the North-East Blocks', 'Take the Neon Strip', 'Jin, on the Game Center floor'] }; /* C2QUAD: Jin's four NE streets */
   QM[QT] = { n: 'Nails\u2019 Toll', loc: 'Ginko Sh\u014dtengai Arcade \u00b7 the toll booth', steps: ['Hear out the shopkeepers at the arcade', 'Get past the toll booth crew', 'Nails, at the toll booth', 'Take his medallion'] };
   Object.keys(QM).forEach(function (id) { if (typeof C2Q !== 'undefined') C2Q[id] = { n: QM[id].n, steps: QM[id].steps.slice() }; if (typeof C2QLOC !== 'undefined') C2QLOC[id] = ['town', QM[id].loc]; });
   function qOpen(id) { var s = S(); if (s.q[id] == null) s.q[id] = 0; SAVE.qs = SAVE.qs || {}; SAVE.qs[id] = s.q[id] | 0; s.qa = id; SAVE.qa = id; SAVE.qTrack = ''; SAVE.qTrackPick = 0; sv(); ev('world:tk:quest:open:' + id); try { qBanner('NEW QUEST', QM[id].n, id === QT ? 'Nails\u2019 Punks' : 'Flip, for Nails'); } catch (e) {} }
@@ -74741,11 +74745,11 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
 
   /* ---------------- street crews (the S2 / Wagashi pattern) ---------------- */
   var ST = {
-    br: { k: 'tk_br', ids: [R, R], at: [3620, 3540], route: [[3596, 3470], [3626, 3470], [3626, 3610], [3596, 3610]], tr: 30, z: 'East canal bridge', n: 'the Rider bridge crew', fac: 'R' },
-    mi: { k: 'tk_mi', ids: [R, R, R], at: [4520, 3360], route: [[4440, 3345], [4560, 3345], [4560, 3380], [4440, 3380]], tr: 30, z: 'Minato-s\u014d street', n: 'the Minato-s\u014d crew', fac: 'R' },
-    qy: { k: 'tk_qy', ids: [R, R, R], at: [3950, 3705], route: [[3880, 3690], [4020, 3690], [4020, 3722], [3880, 3722]], tr: 30, z: 'South quay', n: 'the garage street crew', fac: 'R' },
-    ap: { k: 'tk_ap', ids: [R, R, R], at: [4560, 3705], route: [[4480, 3690], [4620, 3690], [4620, 3722], [4480, 3722]], tr: 30, z: 'Depot approach', n: 'the depot approach crew', fac: 'R' },
-    ch: { k: 'tk_ch', ids: [SY, SY, SY], at: [1900, 1770], route: [[1840, 1745], [1960, 1745], [1960, 1795], [1840, 1795]], tr: 30, z: 'Chuo-d\u014dri', n: 'the Syndicate line', fac: 'S' },
+    br: { k: 'tk_br', ids: [R, R], at: [3620, 3540], route: [[3596, 3470], [3626, 3470], [3626, 3610], [3596, 3610]], tr: 30, z: 'East Canal Bridge', n: 'the Rider bridge crew', fac: 'R' },
+    mi: { k: 'tk_mi', ids: [R, R, R], at: [4520, 3360], route: [[4440, 3345], [4560, 3345], [4560, 3380], [4440, 3380]], tr: 30, z: 'Minato-s\u014d Street', n: 'the Minato-s\u014d crew', fac: 'R' },
+    qy: { k: 'tk_qy', ids: [R, R, R], at: [3950, 3705], route: [[3880, 3690], [4020, 3690], [4020, 3722], [3880, 3722]], tr: 30, z: 'South Quay', n: 'the garage street crew', fac: 'R' },
+    ap: { k: 'tk_ap', ids: [R, R, R], at: [4560, 3705], route: [[4480, 3690], [4620, 3690], [4620, 3722], [4480, 3722]], tr: 30, z: 'Depot Approach', n: 'the depot approach crew', fac: 'R' },
+    ch: { k: 'tk_ch', ids: [SY, SY, SY], at: [1900, 1770], route: [[1840, 1745], [1960, 1745], [1960, 1795], [1840, 1795]], tr: 30, z: 'Ch\u016b\u014d-d\u014dri East', n: 'the Syndicate line', fac: 'S' },
     es: { k: 'tk_es', ids: [SY, SY], at: [3610, 2300], route: [[3590, 2220], [3620, 2220], [3620, 2380], [3590, 2380]], tr: 30, z: 'East side street', n: 'the side-street suits', fac: 'S' },
     ne: { k: 'tk_ne', ids: [SY, SY, SY], at: [4400, 1780], route: [[4320, 1745], [4480, 1745], [4480, 1815], [4320, 1815]], tr: 30, z: 'North-east blocks', n: 'the north-east suits', fac: 'S' }
   };
@@ -74915,16 +74919,16 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     var t = T();
     if (qOn(QD) && SHOP[id] && !t['r_' + id]) { react(id, function () { advance(id); }); return; }
     if (qOn(QD)) {
-      if (t.dep === 'br' && stWon('br') && stWon('mi')) { t.dep = 'qy'; qStep(QD, 1); sv(); crewSync(); talk([['n13flip', 'South quay next. The garage street.']], function () { if (!t.sc) scoutRide(); }); return; }
-      if (t.dep === 'br') { talk(id === 'br' ? [['aoi', 'Bridge is ours. Minato-s\u014d street next.']] : [['aoi', 'Minato-s\u014d street is red.']]); return; }
-      if (t.dep === 'qy' && stWon('qy')) { t.dep = 'ap'; qStep(QD, 2); sv(); crewSync(); talk([['aoi', 'Right up to Masa\u2019s door. The approach.']]); return; }
-      if (t.dep === 'ap' && stWon('ap')) { t.dep = 'done'; qStep(QD, 3); sv(); crewSync(); talk([['aoi', '{quiet}Four streets for Nails. And one step closer to Masa\u2019s medallion.{/quiet}'], ['ryo', 'Then we knock.'], ['aoi', 'The yard door. Bottom right of the quay.']], function () { qClose(QD); }); return; }
+      if (t.dep === 'br' && stWon('br') && stWon('mi')) { t.dep = 'qy'; qStep(QD, 2); sv(); crewSync(); talk([['n13flip', 'South quay next. The garage street.']], function () { if (!t.sc) scoutRide(); }); return; }
+      if (t.dep === 'br') { if (stWon('br')) qStep(QD, 1); crewSync(); talk(id === 'br' ? [['aoi', 'Bridge is ours. Minato-s\u014d street next.']] : [['aoi', 'Minato-s\u014d street is red.']]); return; }
+      if (t.dep === 'qy' && stWon('qy')) { t.dep = 'ap'; qStep(QD, 3); sv(); crewSync(); talk([['aoi', 'Right up to Masa\u2019s door. The approach.']]); return; }
+      if (t.dep === 'ap' && stWon('ap')) { t.dep = 'done'; qStep(QD, 4); sv(); crewSync(); talk([['aoi', '{quiet}Four streets for Nails. And one step closer to Masa\u2019s medallion.{/quiet}'], ['ryo', 'Then we knock.'], ['aoi', 'The yard door. Bottom right of the quay.']], function () { qClose(QD); try { if (root.FFF_S2P4 && root.FFF_S2P4.openDepot) root.FFF_S2P4.openDepot(); } catch (eO) {} }); return; }
     }
     if (qOn(QJ)) {
       if (t.syn === 'ch' && stWon('ch')) { t.syn = 'es'; qStep(QJ, 1); sv(); crewSync(); talk(VO.ch); return; }
       if (t.syn === 'es' && stWon('es')) { t.syn = 'ne'; qStep(QJ, 2); sv(); crewSync(); talk(VO.es); return; }
-      if (t.syn === 'ne' && stWon('ne') && (root.FFF_JS && root.FFF_JS.live)) { t.syn = 'st'; sv(); crewSync(); talk(root.FFF_JS.VO.ne); return; } /* JS */
-      if (t.syn === 'st' && stWon('st')) { t.syn = 'done'; qStep(QJ, 3); sv(); crewSync(); talk(VO.ne, function () { qClose(QJ); }); return; } /* JS */
+      if (t.syn === 'ne' && stWon('ne') && (root.FFF_JS && root.FFF_JS.live)) { t.syn = 'st'; qStep(QJ, 3); sv(); crewSync(); talk(root.FFF_JS.VO.ne); return; } /* JS */
+      if (t.syn === 'st' && stWon('st')) { t.syn = 'done'; qStep(QJ, 4); sv(); crewSync(); talk(VO.ne, function () { qClose(QJ); }); return; } /* JS */
       if (t.syn === 'ne' && stWon('ne')) { t.syn = 'done'; qStep(QJ, 3); sv(); crewSync(); talk(VO.ne, function () { qClose(QJ); }); return; }
     }
   }
@@ -74938,7 +74942,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   }
 
   /* ---------------- Masa: the yard door stays shut until his streets fall ---------------- */
-  function p4Done0() { return S().q.cq2_s2_gar === 9; }
+  function p4Done0() { return S().q.cq2_s2_gar === 9 || ((root.FFF_C2QUAD && root.FFF_C2QUAD.on()) && pre('depot')); } /* C2QUAD: Riders' Ground opens straight off Nails' briefing */
   function depGate() { return nailsRun() && p4Done0() && !seal('depot') && !q9(QD) && !T().depSkip; }
   TK.depGate = depGate;
   var P4 = root.FFF_S2P4;
@@ -75191,7 +75195,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (onb() && (qa === LOCKS || qa === 'cq2_clash')) return { qid: qa, kind: 'main', lab: 'Wagashi row', x: X3[0], y: X3[1] - 70, dg: 'c2', c2: 'town', rooms: [], loc: 'Wagashi row \u00b7 Nails\u2019 Punks against Masa\u2019s Riders', n: qa === LOCKS ? 'Four Corners' : (C2Q[qa] && C2Q[qa].n) || '' };
     if (!nailsRun()) return null;
     var bT = briefT(); if (bT && (qa === LOCKS || !qa || qa === QD || qa === QJ)) return bT;
-    function streetT(id, qid) { var c = ST[id]; return { qid: qid, kind: 'main', lab: c.z, x: c.at[0], y: c.at[1] - 70, dg: 'c2', c2: 'town', rooms: [], loc: c.z + ' \u00b7 ' + c.n, n: QM[qid].n }; }
+    function streetT(id, qid) { var c = ST[id], at = c.at; try { var MSk = { br: 'bridge', mi: 'minato', qy: 'quay', ap: 'approach' }[id], M = MSk && root.FFF_MS && root.FFF_MS.streets[MSk]; if (M && M.STREET && M.STREET.gate) at = M.STREET.gate.at; } catch (eG) {} /* C2QUAD: the pin sits on the street's own gate lantern */ return { qid: qid, kind: 'main', lab: c.z, x: at[0], y: at[1] - 70, dg: 'c2', c2: 'town', rooms: [], loc: c.z + ' \u00b7 ' + c.n, n: QM[qid].n }; }
     if (qa === QD && qOn(QD)) { var d = depSt(); if (d === 'br') return streetT(stWon('br') ? 'mi' : 'br', QD); if (d === 'qy') return streetT('qy', QD); if (d === 'ap') return streetT('ap', QD); }
     if (qa === QJ && qOn(QJ)) { var j = synSt(); if (j === 'ch' || j === 'es' || j === 'ne') return streetT(j, QJ); }
     if (tollLive() && (qa === QT || qa === LOCKS)) {
@@ -75217,7 +75221,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function depotStale(t) { try { return nailsRun() && seal('depot') && t && /depot|yard/i.test((t.lab || '') + ' ' + (t.loc || '')) && S().qa === LOCKS; } catch (e) { return false; } }
   TK.tgt = tgt;
   if (typeof c2QT === 'function') { var qt0 = c2QT; c2QT = function () { try { var t = tgt(); if (t) return t; } catch (e) { ev('world:tk:err:qt:' + (e && e.message)); }
-    var r = qt0.apply(this, arguments); try { if (nailsRun() && depotStale(r) && c2Seals() < 4) { var bT2 = briefT(); if (bT2) return bT2;  if (nextBoss() === 'sento' && !NS().udon) return { qid: LOCKS, kind: 'main', lab: 'Kitsune Udon', x: 950, y: 3300, dg: 'c2', c2: 'town', rooms: [], loc: 'Kitsune Udon \u00b7 the udon corner, G\u014dda\u2019s west', n: 'Four Corners' }; var oT2 = orderT(); if (oT2) return oT2; } if (outOfOrder(r)) { ev('world:tk:qt:order'); var oT = orderT(); if (oT) return oT; } if (depotStale(r)) { ev('world:tk:qt:nodepot'); var e2 = E(); if (e2.roofTold) { var dT = c2DoorOf('roof'); return { qid: LOCKS, kind: 'main', lab: 'Tower', x: dT.at[0], y: dT.at[1] - 80, dg: 'c2', c2: 'town', rooms: [], loc: 'Central Tower \u00b7 the door', n: 'Four Corners' }; } } } catch (e3) {} return r; }; }
+    var r = qt0.apply(this, arguments); try { if (nailsRun() && depotStale(r) && c2Seals() < 4) { var bT2 = briefT(); if (bT2) return bT2;  if (false && nextBoss() === 'sento' && !NS().udon) return { qid: LOCKS, kind: 'main', lab: 'Kitsune Udon', x: 950, y: 3300, dg: 'c2', c2: 'town', rooms: [], loc: 'Kitsune Udon \u00b7 the udon corner, G\u014dda\u2019s west', n: 'Four Corners' }; var oT2 = orderT(); if (oT2) return oT2; } if (outOfOrder(r)) { ev('world:tk:qt:order'); var oT = orderT(); if (oT) return oT; } if (depotStale(r)) { ev('world:tk:qt:nodepot'); var e2 = E(); if (e2.roofTold) { var dT = c2DoorOf('roof'); return { qid: LOCKS, kind: 'main', lab: 'Tower', x: dT.at[0], y: dT.at[1] - 80, dg: 'c2', c2: 'town', rooms: [], loc: 'Central Tower \u00b7 the door', n: 'Four Corners' }; } } } catch (e3) {} return r; }; }
   if (typeof c2LocksT === 'function') { var lt0 = c2LocksT; c2LocksT = function () { try { if (S().qa === LOCKS) { var t = tgt(); if (t) return t; } } catch (e) {} return lt0.apply(this, arguments); }; }
   if (typeof c2QDetail === 'function') {
     var qd0 = c2QDetail;
@@ -75304,7 +75308,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       /* Wagashi Row has no outdoor residents, so its two added standing townsfolk (Erik t1497u), on the open lane (FFF_NT's old post spots sit under the arch sign) */
       empty: [{ x: 2462, y: 2964, wall: 'W', who: 'nq_dagashi' }, { x: 2688, y: 3040, wall: 'E', who: 'nq_sada' }] },
     br: { nt: 'tk_br', name: 'East Canal Bridge', r: [3540, 3420, 3720, 3660], from: 'n', glyph: '\u7d05', color: '214,36,58' },
-    mi: { nt: 'tk_mi', name: 'Minato-s\u014d Alley', r: [3760, 3300, 4900, 3420], from: 'w', glyph: '\u7d05', color: '214,36,58' },
+    mi: { nt: 'tk_mi', name: 'Minato-s\u014d Street', r: [3760, 3300, 4900, 3420], from: 'w', glyph: '\u7d05', color: '214,36,58' },
     qy: { nt: 'tk_qy', name: 'South Quay', r: [3720, 3640, 4180, 3780], from: 'w', glyph: '\u7d05', color: '214,36,58' },
     ap: { nt: 'tk_ap', name: 'Depot Approach', r: [4180, 3640, 4900, 3780], from: 'w', glyph: '\u7d05', color: '214,36,58' } };
   Object.keys(D0).forEach(function (k) { if (!DEF[k]) DEF[k] = D0[k]; });
@@ -77568,7 +77572,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ---------------- the takeover quest (tk.js cq2_tk_dep) ---------------- */
   function tkOn() { var s = S(); return s.e.run_fac === 'arc' && s.q.cq2_tk_dep != null && s.q.cq2_tk_dep !== 9; }
   function tkT() { var e = E(); if (!e.tk || typeof e.tk !== 'object') e.tk = {}; return e.tk; }
-  function tkActive(id) { if (!tkOn()) return false; var t = tkT(); if (t['w_' + id]) return false; return (id === 'br' || id === 'mi') ? t.dep === 'br' : t.dep === id; }
+  function tkActive(id) { if (!tkOn()) return false; var t = tkT(); if (t['w_' + id]) return false; if (id === 'br') return t.dep === 'br'; if (id === 'mi') return t.dep === 'mi' || (t.dep === 'br' && !!t.w_br); return t.dep === id; } /* C2QUAD: bridge, then Minato-so Street */
   MS.active = tkActive;
   var FL = 0;
   function flush() { /* back on the town map: a street taken in its own room moves the old chain on (vendor beat, journal, next stage) */
@@ -77872,7 +77876,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     bt: { mood: 'rain', rain: 60, ropes: ropesSweep('255,200,130'), lights: [[144, 92, '255,180,90', 130, 0.36, 'flick'], [576, 92, '255,180,90', 130, 0.36, 'flick'], [70, 300, '255,220,170', 80, 0.2, 'lantern']] } };
   MS.STREETS = [BRIDGE];
   var MINATO = { scale: 0.8, id: 'minato', tk: 'mi', pre: 'msm_', legacy: ['tk_mi_0', 'tk_mi_1', 'tk_mi_2'],
-    street: { key: 'msminato', rid: 'c2_ms_minato', name: 'Minato-s\u014d Alley', w: 600, h: 1800,
+    street: { key: 'msminato', rid: 'c2_ms_minato', name: 'Minato-s\u014d Street', w: 600, h: 1800,
       gate: { r: [4650, 3330, 4750, 3420], at: [4700, 3372], out: [4700, 3406] }, townNpcAt: [4660, 3372], /* GGD-323: off the Minato-so lobby door (4396-4566) */ entry: [300, 1770], alley: [214, 1700], roofX: 92,
       lamps: [{ x: 300, y: 1690, r: 90 }, { x: 300, y: 1180, r: 70 }, { x: 300, y: 890, r: 80 }, { x: 300, y: 560, r: 70 }],
       stations: {
@@ -79068,7 +79072,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ch2-unblock (Erik, Dec 11): Udon Corner is one of Masa's streets (open from Nails' first briefing, alongside Wagashi Row);
      Goda's ground is four streets: West Side Street + Hotel Row first, then the West Wall, then Bath Row. Nothing of Goda's waits on Udon. */
   function active(id) { if (!nailsRun() || did(id)) return false;
-    if (id === 'ud') return n13done() && udOpen();
+    if (id === 'ud') return !(root.FFF_C2QUAD && root.FFF_C2QUAD.on()) && n13done() && udOpen(); /* C2QUAD: Udon Corner is Nails' own SW ground on his run */
     if (sealed() || !n13done() || !preSento()) return false;
     if (id === 'wc' || id === 'hr') return true;
     if (id === 'ww') return took('wc') && took('hr');
@@ -80894,7 +80898,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   QD[Q.meet] = { n: 'A Seat for Earners', steps: ['Meet Jin outside Club Kitsune'], loc: 'Kitsune-Ch\u016b\u014d \u00b7 Club Kitsune' };
   QD[Q.cup] = { n: 'Short Cup', steps: ['Collect the \u00a560 cup at Izakaya Tanuki', 'Bring the cup to the Neon Game Center'], loc: 'Kitsune-Ch\u016b\u014d \u00b7 Izakaya Tanuki' };
   QD[Q.table] = { n: 'Jin\u2019s Table', steps: ['Take the staff door to the card room', 'Sit at Jin\u2019s table', 'Tell Aoi what you saw'], loc: 'Neon Game Center \u00b7 card room' };
-  QD[Q.goda] = { n: 'G\u014dda First', steps: ['Take Hotel Row and West Side Street', 'Take Udon Corner and the West Wall', 'Take Bath Row'], loc: 'G\u014dda\u2019s streets' };
+  QD[Q.goda] = { n: 'G\u014dda First', steps: ['Take Hotel Row and West Side Street', 'Take The West Wall', 'Take Bath Row'], loc: 'G\u014dda\u2019s streets' };
   QD[Q.bath] = { n: 'Steam Hours', steps: ['Get the stair key from Tome-baa', 'Free Mr. Hirata', 'Cut the PA', 'Hang Jin\u2019s amber lamp', 'Beat G\u014dda in the boiler room'], loc: 'Kitsune-no-Yu' };
   QD[Q.report] = { n: 'Report to Jin', steps: ['Take G\u014dda\u2019s medallion back to Jin at the Neon Game Center'], loc: 'Neon Game Center' };
   try { Object.keys(QD).forEach(function (id) { if (typeof C2Q !== 'undefined') C2Q[id] = { n: QD[id].n, steps: QD[id].steps }; if (typeof C2QLOC !== 'undefined') C2QLOC[id] = ['town', QD[id].loc]; }); } catch (eQ) {}
@@ -81199,7 +81203,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     talk([['jr_chip', '{quiet}(on the phone){/quiet} ' + line]], function () { banner('TAKEN', STREETS[id].name, 'Jin\u2019s ground now');
       try { var st0 = root.FFF_STAMP && FFF_STAMP.show({ name: STREETS[id].name, ground: 'Jin\u2019s ground', color: '255,176,64', glyph: '\u4ec1' }); if (st0) later(1900, function () { st0.style.opacity = '0'; later(320, function () { try { st0.remove(); } catch (e) {} }); }); } catch (e) {}
       stageCheck(); }); }
-  function active(id) { if (st() !== 'gs') return false; var T = J().tk; if (T[id]) return false; var s = STREETS[id].stage; if (s === 'masa' || s === 1) return true; if (s === 2) return !!(T.hr && T.wc); return !!T.ww; } /* ch2-unblock: Goda = hr + wc, then ww, then bt; Udon Corner (Masa's) is open alongside */
+  function active(id) { if (st() !== 'gs') return false; var T = J().tk; if (T[id]) return false; var s = STREETS[id].stage; if (s === 'masa') return false; if (s === 1) return true; /* C2QUAD: Udon Corner is Nails' SW ground */ if (s === 2) return !!(T.hr && T.wc); return !!T.ww; } /* ch2-unblock: Goda = hr + wc, then ww, then bt; Udon Corner (Masa's) is open alongside */
   JR.active = active;
   function stageCheck() { var T = J().tk; if (T.hr && T.wc && !J().s2) { J().s2 = 1; qStep(Q.goda, 1); sv(); later(600, function () { whenFree(function () { talk([['mb2_game', '{quiet}(Chip\u2019s phone, on speaker){/quiet} Two streets. Now the far one: the West Wall. They\u2019ll be reading their cards by now.']]); }); }); }
     if (T.ww && !J().s3) { J().s3 = 1; qStep(Q.goda, 2); sv(); later(600, function () { whenFree(function () { talk([['jr_chip', 'Bath Row\u2019s last. Kaneda stands on G\u014dda\u2019s door. High stakes from here.']]); }); }); }
@@ -96584,6 +96588,7 @@ root.c2TerrOwner = c2TerrOwner;
   P1.sweep = sweep;
   /* Night Runs -> Riders' Ground: bridge + Minato-so already taken */
   function nrCarry() {
+    if (R.FFF_C2QUAD && R.FFF_C2QUAD.on()) return; /* C2QUAD: Night Runs are out of the takeover flow */
     var TK = R.FFF_TKQ, S = c2S(); if (!TK || S.q.cq2_s2_runs !== 9) return; var t = TT(), ch = 0;
     [['br', 'bridge'], ['mi', 'minato']].forEach(function (p) { if (!t['w_' + p[0]]) { try { TK.quietTake(p[0]); } catch (e) {} ch = 1; }
       var k = 'ms_' + p[1], ms = E()[k]; if (!ms || ms.st !== 'done') { E()[k] = Object.assign(ms && typeof ms === 'object' ? ms : {}, { st: 'done', p1: 1 }); ch = 1; } });
@@ -96591,7 +96596,7 @@ root.c2TerrOwner = c2TerrOwner;
     if (ch) { try { if (typeof c2QSync === 'function') c2QSync(); } catch (e) {} try { save(); } catch (e) {} }
   }
   P1.nrCarry = nrCarry;
-  try { if (R.FFF_TKQ && R.FFF_TKQ.VO) R.FFF_TKQ.VO.depOpen = [['n13flip', 'Masa\u2019s yard door is two streets deep now. The south quay, then the depot approach.'], ['n13flip', 'The bridge and Minato-s\u014d went red on the night runs. Take the quay and the approach and the door\u2019s ours to knock on.'], ['aoi', 'South quay first. The garage street.']]; } catch (eV) {}
+  try { if (false && R.FFF_TKQ && R.FFF_TKQ.VO) R.FFF_TKQ.VO.depOpen = [['n13flip', 'Masa\u2019s yard door is two streets deep now. The south quay, then the depot approach.'], ['n13flip', 'The bridge and Minato-s\u014d went red on the night runs. Take the quay and the approach and the door\u2019s ours to knock on.'], ['aoi', 'South quay first. The garage street.']]; } catch (eV) {}
   /* movement watchdog */
   var cutT = 0;
   function watchdog(dt) {
@@ -96619,6 +96624,92 @@ root.c2TerrOwner = c2TerrOwner;
   } catch (eP) { try { ev('world:p1:err:init:' + (eP && eP.message)); } catch (e2) {} }
 })();
 /* P1FIX_END */
+/* C2QUAD_BEGIN (GGD-326 / GGD-322 / GGD-323, Erik t2069u-t2071u): Chapter 2's clean 4-streets-per-boss quadrant table.
+ * ONE data-driven table (FFF_C2QUAD.BOSS) names every boss's four streets inside his own quadrant and the base they unlock:
+ *   Goda  NW -> Kitsune-no-Yu:            Hotel Row, West Side Street, The West Wall, Bath Row       (no Udon Corner)
+ *   Masa  SE -> Subway Freight Depot:     East Canal Bridge, Minato-so Street, South Quay, Depot Approach
+ *   Jin   NE -> Neon Game Center:         Chuo-dori East, East Side Street, North-East Blocks, The Neon Strip
+ *   Nails SW -> Ginko Shotengai Arcade:   Kitsune Udon Corner, Lantern Alley, Kissa Gekko Block, Ginko Shotengai Approach
+ * No filler quests between the streets: Wagashi Row, Night Runs, the Funayado lookout and Sada's garage never open on Nails' run (their buildings
+ * stay visitable); the four SE streets open the yard door directly. Old saves mid Wagashi / Night Runs / Funayado / Sada are migrated onto
+ * Masa's br -> mi -> qy -> ap -> depot progression (stale quest rows dropped, stage rebuilt from the streets already won).
+ * Street mechanics stay in the existing engines (FFF_MS / FFF_GS / FFF_JS / FFF_JR stealth streets, interactable gates, turned townsfolk,
+ * shared room-switch reset P1FIX). Wraps only, outermost; no new loops (rides c2Frame at 2 Hz and c2Pop). */
+(function () {
+  try {
+  var R = root;
+  function on0() { try { return (typeof c2On !== 'function' || c2On()) && (typeof chN !== 'function' || chN() === 2); } catch (e) { return false; } }
+  function E() { return c2S().e; }
+  function S() { return c2S(); }
+  function TT() { var e = E(); if (!e.tk || typeof e.tk !== 'object') e.tk = {}; return e.tk; }
+  function QS() { var e = E(); if (!e.c2quad || typeof e.c2quad !== 'object') e.c2quad = {}; return e.c2quad; }
+  function evq(k) { try { ev('world:quad:' + k); } catch (e) {} }
+  function sv() { try { if (typeof c2QSync === 'function') c2QSync(); } catch (e) {} try { save(); } catch (e) {} }
+  function nailsRun() { try { return on0() && E().run_fac === 'arc'; } catch (e) { return false; } }
+  function jinRun() { try { return on0() && E().run_fac === 'neo'; } catch (e) { return false; } }
+  function gsTook(id) { try { if (R.FFF_GS && (R.FFF_GS.took(id) || R.FFF_GS.did(id))) return true; } catch (e) {} try { var j = E().jr; if (j && j.tk && j.tk[id]) return true; } catch (e2) {} return false; }
+  function tkW(id) { return !!TT()['w_' + id]; }
+  function own(id) { return !!QS()['w_' + id]; }
+  var BOSS = {
+    goda: { n: 'G\u014dda', quad: 'NW', base: 'sento', baseName: 'Kitsune-no-Yu', crew: 'Hustlers', streets: [
+      { id: 'hr', name: 'Hotel Row', won: function () { return gsTook('hr'); } },
+      { id: 'wc', name: 'West Side Street', won: function () { return gsTook('wc'); } },
+      { id: 'ww', name: 'The West Wall', won: function () { return gsTook('ww'); } },
+      { id: 'bt', name: 'Bath Row', won: function () { return gsTook('bt'); } } ] },
+    masa: { n: 'Masa', quad: 'SE', base: 'depot', baseName: 'Subway Freight Depot', crew: 'Riders', streets: [
+      { id: 'br', name: 'East Canal Bridge', won: function () { return tkW('br'); } },
+      { id: 'mi', name: 'Minato-s\u014d Street', won: function () { return tkW('mi'); } },
+      { id: 'qy', name: 'South Quay', won: function () { return tkW('qy'); } },
+      { id: 'ap', name: 'Depot Approach', won: function () { return tkW('ap'); } } ] },
+    jin: { n: 'Jin', quad: 'NE', base: 'game', baseName: 'Neon Game Center', crew: 'Suits', streets: [
+      { id: 'ch', name: 'Ch\u016b\u014d-d\u014dri East', won: function () { return tkW('ch'); } },
+      { id: 'es', name: 'East Side Street', won: function () { return tkW('es'); } },
+      { id: 'ne', name: 'North-East Blocks', won: function () { return tkW('ne'); } },
+      { id: 'st', name: 'The Neon Strip', won: function () { return tkW('st'); } } ] },
+    nails: { n: 'Nails', quad: 'SW', base: 'arcade', baseName: 'Ginko Sh\u014dtengai Arcade', crew: 'Punks', streets: [
+      { id: 'ud', name: 'Kitsune Udon Corner', won: function () { return own('ud'); } },
+      { id: 'la', name: 'Lantern Alley', won: function () { return own('la'); } },
+      { id: 'kg', name: 'Kissa Gekko Block', won: function () { return own('kg'); } },
+      { id: 'ga', name: 'Ginko Sh\u014dtengai Approach', won: function () { return own('ga'); } } ] }
+  };
+  /* Nails' SW four (routes against Nails): Udon Corner's stealth street already exists (gsudon); the other three are registered here for the
+   * map tally / journal / unlock gate; their stealth streets are not built yet, and no current route runs against Nails' streets. */
+  var QD = 'cq2_tk_dep', FILLER = ['cq2_s2_waga', 'cq2_s2_runs', 'cq2_s2_boat', 'cq2_s2_gar'];
+  var QM = R.FFF_C2QUAD = { v: 1, BOSS: BOSS, FILLER: FILLER };
+  QM.on = function () { return nailsRun() || jinRun(); };
+  QM.streets = function (b) { return (BOSS[b] ? BOSS[b].streets : []).map(function (s) { return s.name; }); };
+  QM.progress = function (b) { var B = BOSS[b]; if (!B) return null; var w = B.streets.filter(function (s) { try { return s.won(); } catch (e) { return false; } }); return { boss: b, base: B.base, baseName: B.baseName, won: w.map(function (s) { return s.id; }), n: w.length, total: B.streets.length, open: w.length === B.streets.length }; };
+  QM.baseOpen = function (b) { var p = QM.progress(b); return !!(p && p.open); };
+  QM.depotOpen = function () { try { return nailsRun() && (S().q[QD] === 9 || QM.baseOpen('masa')); } catch (e) { return false; } };
+  QM.table = function () { var o = {}; Object.keys(BOSS).forEach(function (k) { var B = BOSS[k]; o[k] = { quad: B.quad, base: B.baseName, streets: QM.streets(k), progress: QM.progress(k) }; }); return o; };
+  /* old-save migration + flow repair (idempotent) */
+  function migrate() {
+    if (!nailsRun()) return 0; var s = S(), e = E(), t = TT(), q = QS(), ch = 0;
+    FILLER.forEach(function (id) { if (s.q[id] != null && s.q[id] !== 9) { delete s.q[id]; if (SAVE.qs) delete SAVE.qs[id]; if (s.qa === id) { s.qa = ''; SAVE.qa = ''; } q.mig = (q.mig || '') + id.replace('cq2_s2_', '') + ','; ch = 1; evq('mig:' + id); } });
+    /* Kitsune Udon is a normal visitable interior on Nails' run (his own SW ground) */
+    var n = e.nq || (e.nq = {}); if (!n.udon) { n.udon = 1; n.udonFin = 1; q.udonOpen = 1; ch = 1; }
+    var MSN = { br: 'bridge', mi: 'minato', qy: 'quay', ap: 'approach' };
+    Object.keys(MSN).forEach(function (i) { var k = 'ms_' + MSN[i], m = e[k]; if (t['w_' + i] && !(m && m.st === 'done')) { e[k] = Object.assign(m && typeof m === 'object' ? m : {}, { st: 'done', quad: 1 }); ch = 1; } }); /* streets won on an old save count for the yard gate */
+    if (!e.seal_depot && s.q[QD] != null && s.q[QD] !== 9 && (!s.qa || FILLER.indexOf(s.qa) >= 0 || s.q[s.qa] === 9 || s.q[s.qa] == null)) { s.qa = QD; SAVE.qa = QD; SAVE.qTrack = ''; ch = 1; }
+    if (!e.seal_depot && s.q[QD] != null && s.q[QD] !== 9) {
+      var ids = ['br', 'mi', 'qy', 'ap'], nx = ids.filter(function (i) { return !t['w_' + i]; })[0];
+      var want = !nx ? 'done' : (nx === 'mi' || nx === 'br') ? 'br' : nx;
+      if (t.dep !== want) { t.dep = want; ch = 1; evq('dep:' + want); try { R.FFF_TKQ.crewSync(); } catch (x) {} }
+      var step = ids.filter(function (i) { return t['w_' + i]; }).length; if ((s.q[QD] | 0) < step && step < 4) { s.q[QD] = step; SAVE.qs = SAVE.qs || {}; SAVE.qs[QD] = step; ch = 1; }
+      if (!nx) { s.q[QD] = 9; SAVE.qs = SAVE.qs || {}; SAVE.qs[QD] = 9; if (s.qa === QD) { s.qa = (typeof CQ !== 'undefined' && CQ.locks) || 'cq2_locks'; SAVE.qa = s.qa; } ch = 1; evq('dep:closed'); }
+    }
+    if ((s.q[QD] === 9 || e.seal_depot) && !(e.baseOpen_dep && e.guardGone_depot)) { try { R.FFF_S2P4.openDepot(); ch = 1; evq('depot:open'); } catch (x) {} }
+    if (ch) sv(); return ch;
+  }
+  QM.migrate = migrate;
+  var acc = 0;
+  if (typeof c2Frame === 'function') { var f0 = c2Frame; c2Frame = function (dt) { f0.apply(this, arguments); try { acc += dt || 0.016; if (acc < 0.5) return; acc = 0; if (nailsRun()) migrate(); } catch (e) { if (!QM.ferr) { QM.ferr = 1; evq('err:frame:' + (e && e.message)); } } }; }
+  if (typeof c2Pop === 'function') { var p0 = c2Pop; c2Pop = function () { try { if (nailsRun()) migrate(); } catch (e) { evq('err:pop:' + (e && e.message)); } return p0.apply(this, arguments); }; }
+  try { if (R.FFF_TKQ && R.FFF_TKQ.VO) R.FFF_TKQ.VO.depOpen = [['n13flip', 'Masa\u2019s yard door is four streets deep. The East Canal Bridge, Minato-s\u014d Street, the South Quay, the Depot Approach.'], ['n13flip', 'Riders on all of them. Take the four and the door\u2019s ours to knock on.'], ['aoi', 'Bridge first.']]; } catch (eV) {}
+  evq('ready');
+  } catch (eQ) { try { ev('world:quad:err:init:' + (eQ && eQ.message)); } catch (e2) {} }
+})();
+/* C2QUAD_END */
 
 })(this);
 
