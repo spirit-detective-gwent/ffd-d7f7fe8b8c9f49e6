@@ -63335,9 +63335,9 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     spots: [{ id: 'exit', r: [575, 850, 705, 900], at: [640, 870], face: 0 },
       { id: 's2_stair', r: [880, 248, 1090, 548], at: [860, 580], face: 0, lab: 'Stair' },
       { id: 's2_to_shop', r: [1088, 560, 1190, 770], at: [1040, 700], face: 1, lab: 'Workshop' },
-      { id: 's2_talk_mori', r: [620, 280, 820, 400], at: [720, 430], face: 0, lab: 'Talk' },
-      { id: 's2_talk_nao', r: [140, 560, 380, 700], at: [260, 730], face: 0, lab: 'Talk' },
-      { id: 's2_talk_haru', r: [120, 250, 380, 470], at: [250, 490], face: 0, lab: 'Talk' }] });
+      { id: 's2_talk_mori', r: [600, 280, 800, 400], at: [700, 430], face: 0, lab: 'Talk' },
+      { id: 's2_talk_nao', r: [370, 540, 490, 660], at: [430, 700], face: 0, lab: 'Talk' },
+      { id: 's2_talk_haru', r: [190, 400, 310, 500], at: [250, 545], face: 0, lab: 'Talk' }] });
   C2W.doors.nq_mshop = SHOP_DOOR; C2W.doors.nq_mina = LOB_DOOR;
   if (typeof c2DoorOf === 'function') {
     var door0 = c2DoorOf;
@@ -63540,9 +63540,9 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
       [MORI, NAO, HARU].forEach(function (s) { if (s) try { kill(s); } catch (eK) {} });
       MORI = NAO = HARU = null; return;
     }
-    if (!(MORI && MORI.el && MORI.el.parentNode)) MORI = npc('nq_mori', 720, 360, Math.PI / 2);
-    if (!(NAO && NAO.el && NAO.el.parentNode)) NAO = npc('nq_nao', 260, 620, Math.PI / 2);
-    if (!(HARU && HARU.el && HARU.el.parentNode)) HARU = npc('nq_haru', 250, 400, Math.PI / 2);
+    if (!(MORI && MORI.el && MORI.el.parentNode)) { MORI = npc('nq_mori', 700, 326, Math.PI / 2); try { MORI.el.style.clipPath = 'inset(0 0 36% 0)'; } catch (eC) {} } /* GGD-326 review: Mori-san stands BEHIND the reception counter (block 620-820 x 300-388), legs hidden below the desktop line; was at y 360, on top of the desk */
+    if (!(NAO && NAO.el && NAO.el.parentNode)) NAO = npc('nq_nao', 430, 620, Math.PI / 2); /* GGD-326: beside the sofa, not standing in it */
+    if (!(HARU && HARU.el && HARU.el.parentNode)) HARU = npc('nq_haru', 250, 482, Math.PI / 2); /* GGD-326: in front of the mailboxes, not inside them */
   }
 
   /* ---------------- talks + fights ---------------- */
@@ -96705,11 +96705,19 @@ root.c2TerrOwner = c2TerrOwner;
   QM.migrate = migrate;
   var acc = 0;
   /* Erik t2069u review: the NPC '...' talk bubble sat on Ch2 NPC heads (Minato lobby, Funayado, Kissa Gekko, Kitsune Udon). Ch2-scoped lift so it floats clear above the head. */
-  try { if (!document.getElementById('c2qBubCss')) { var bs = document.createElement('style'); bs.id = 'c2qBubCss'; bs.textContent = '#wtags.c2q .wtag.talk span{bottom:44px}'; document.head.appendChild(bs); } } catch (eB) {}
+  try { if (!document.getElementById('c2qBubCss')) { var bs = document.createElement('style'); bs.id = 'c2qBubCss'; bs.textContent = '#wtags.c2q .wtag.talk span{bottom:44px}#wtags.c2q .wtag.talk kbd{display:none!important}'; document.head.appendChild(bs); } } catch (eB) {}
   /* GGD-326: on Nails' run Goda's pin is his NW street gate (Hotel Row / West Side Street, then The West Wall, Bath Row), named by street, never an old job name like Cold Water. Kept outermost. */
-  function qtWrap() { try { if (typeof c2QT !== 'function' || c2QT._c2q) return; var qtq = c2QT; c2QT = function () { try { if (QM.on() && nailsRun() && R.FFF_GS && R.FFF_GS.marker) { var m = R.FFF_GS.marker(); if (m) { m.n = m.lab; m.loc = m.lab + ' \u00b7 G\u014dda\u2019s ground'; return m; } } } catch (e) {} return qtq.apply(this, arguments); }; c2QT._c2q = 1; } catch (e) {} }
+  function qtWrap() { try { if (typeof c2QT !== 'function' || c2QT._c2q) return; var qtq = c2QT; c2QT = function () { try { if (QM.on() && nailsRun() && R.FFF_GS && R.FFF_GS.marker) { var m = R.FFF_GS.marker(); if (m) { var GN = { cq2_nq_cold: 'Hotel Row', cq2_nq_west: 'West Side Street', cq2_nq_paint: 'The West Wall', cq2_nq_door: 'Bath Row' }; if (GN[m.qid]) m.lab = GN[m.qid]; m.n = m.lab; m.loc = m.lab + ' \u00b7 G\u014dda\u2019s ground'; return m; } } } catch (e) {} return qtq.apply(this, arguments); }; c2QT._c2q = 1; } catch (e) {} }
   QM.qtWrap = qtWrap;
-  function bubSync() { qtWrap(); try { var wt = document.getElementById('wtags'); if (wt) wt.classList.toggle('c2q', typeof chN === 'function' && chN() === 2); } catch (e) {} }
+  /* Erik t2086u-t2090u: scrapped filler architecture leaves the Ch2 overworld on the clean 4-street flow: Funayado (boathouse + its small boat + door), Sada's south-quay garage,
+     the Night Runs drop boxes and the Wagashi Row front. Hase Repair, Minato-so, the real district buildings and the boss bases stay. */
+  var GONE_SP = /^(s2_e_boat|s2_e_gar|s2_e_waga|s2_run\d+)$/;
+  try { if (!document.getElementById('c2qGoneCss')) { var gs = document.createElement('style'); gs.id = 'c2qGoneCss'; gs.textContent = 'body.c2quad #s2BoatSouth,body.c2quad #s2GarSouth,body.c2quad #s2RunDrop,body.c2quad #s2WagaDoor,body.c2quad #s2WagaSouth{display:none!important}'; document.head.appendChild(gs); } } catch (eGs) {}
+  function goneSync() { try { var on2 = typeof chN === 'function' && chN() === 2 && QM.on(); document.body.classList.toggle('c2quad', !!on2); if (!on2) return;
+    var sp = INT.c2_town.spots; for (var i = sp.length - 1; i >= 0; i--) if (GONE_SP.test(sp[i].id)) sp.splice(i, 1);
+    if (typeof TRANS !== 'undefined') ['s2_e_boat', 's2_e_gar', 's2_e_waga'].forEach(function (k) { delete TRANS[k]; }); } catch (e) {} }
+  QM.goneSync = goneSync; QM.GONE = ['s2BoatSouth', 's2GarSouth', 's2RunDrop', 's2WagaDoor', 's2WagaSouth'];
+  function bubSync() { qtWrap(); goneSync(); try { var wt = document.getElementById('wtags'); if (wt) wt.classList.toggle('c2q', typeof chN === 'function' && chN() === 2); } catch (e) {} }
   QM.bubSync = bubSync; bubSync();
   if (typeof c2Pop === 'function') { var pb0 = c2Pop; c2Pop = function () { var r = pb0.apply(this, arguments); bubSync(); return r; }; }
   if (typeof c2Frame === 'function') { var fb0 = c2Frame; c2Frame = function (dt) { fb0.apply(this, arguments); bubSync(); }; }
@@ -96731,10 +96739,20 @@ root.c2TerrOwner = c2TerrOwner;
       var post = QM.depotOpen() || !!E().seal_depot || QM.progress('masa').n >= 3; W.dlg = true; W.path = [];
       scene(null, post ? L.post : L.pre, function () { W.dlg = false; }); evq('local:' + a + ':' + (post ? 'post' : 'pre')); return true; } } catch (e) { evq('err:local:' + (e && e.message)); W.dlg = false; }
     return act0.apply(this, arguments); }; }
+  /* GGD-326 run10: Kaji / Sada Talk tags had no walk-up (Talk tags carry no obj rect), so a tap from the doorway only toasted 'Move closer'. They walk up and talk now.
+     Sada's bubble sat on the spot-rect centre (off his sprite, clipped at the left edge): it sits over Sada. The quay garage shopfront is a named tap target ('Garage'), reachable from the quay boardwalk. */
+  try { (INT.c2_town.spots || []).forEach(function (s) { if (s.id === 's2_e_gar') { s.lab = 'Garage'; s.r = [s.r[0], Math.min(s.r[1], 3740), s.r[2], s.r[3]]; } }); } catch (eG) {}
+  if (typeof c2Tags === 'function' && !c2Tags._c2q) { var tg0 = c2Tags; c2Tags = function (id, D) { var out = tg0.apply(this, arguments) || [];
+    try { if (QM.on()) out.forEach(function (t) { var k = String(t.key || ''); if (/:s2_talk_(kaji|sada)$/.test(k)) { t.walkUp = 1; if (/sada$/.test(k)) { t.x = 462; } } }); } catch (e) {} return out; }; c2Tags._c2q = 1; }
+  /* geometry checks: a Ch2 NPC sprite keeps a handle to its world sprite (x, y) */
+  if (typeof c2Npc === 'function' && !c2Npc._c2q) { var np0 = c2Npc; c2Npc = function () { var s = np0.apply(this, arguments); try { if (s && s.el) s.el._s = s; } catch (e) {} return s; }; c2Npc._c2q = 1; }
   QM.LOC = LOC;
   evq('ready');
   } catch (eQ) { try { ev('world:quad:err:init:' + (eQ && eQ.message)); } catch (e2) {} }
 })();
+/* C2QUAD_END */
+/* C2QUAD_END */
+/* C2QUAD_END */
 /* C2QUAD_END */
 /* C2QUAD_END */
 /* C2QUAD_END */
