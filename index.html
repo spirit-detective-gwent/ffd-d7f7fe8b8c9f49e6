@@ -96578,9 +96578,9 @@ root.c2TerrOwner = c2TerrOwner;
       ['wrain', 'wfxs'].forEach(function (id) { var e = document.getElementById(id); if (e && e.style.display !== 'none') { e.style.display = 'none'; n++; } });
       /* c2amb: C2AMB now picks a rain-free interior grade itself (GGD-322 INDOOR_G) */
       /* GGD-322: the town-only boardwalk / quay / run-drop overlays outlived the room switch (Minato-so south boardwalk showed in every interior) */
-      ['s2MinaSouth', 's2BoatSouth', 's2GarSouth', 's2RunDrop'].forEach(function (id) { var e = document.getElementById(id); if (e && e.style.visibility !== 'hidden') { e.style.visibility = 'hidden'; e.dataset.p1h = '1'; n++; } });
+      ['s2MinaSouth', 's2BoatSouth', 's2GarSouth', 's2RunDrop'].forEach(function (id) { var e = document.getElementById(id); if (e && (e.style.visibility !== 'hidden' || e.style.display !== 'none')) { if (!e.dataset.p1h) e.dataset.p1d = e.style.display || ''; e.style.visibility = 'hidden'; e.style.display = 'none'; e.dataset.p1h = '1'; n++; } }); /* C2QUAD: fully out of the interior layout, not just invisible */
     } else if (k === 'town') {
-      document.querySelectorAll('[data-p1h]').forEach(function (e) { e.style.visibility = ''; e.removeAttribute('data-p1h'); });
+      document.querySelectorAll('[data-p1h]').forEach(function (e) { e.style.visibility = ''; e.style.display = e.dataset.p1d || ''; e.removeAttribute('data-p1h'); e.removeAttribute('data-p1d'); });
     }
     if (n) { P1.n += n; evp('sweep:' + k + ':' + n); }
     return n;
@@ -96685,12 +96685,13 @@ root.c2TerrOwner = c2TerrOwner;
   /* old-save migration + flow repair (idempotent) */
   function migrate() {
     if (!nailsRun()) return 0; var s = S(), e = E(), t = TT(), q = QS(), ch = 0;
-    FILLER.forEach(function (id) { if (s.q[id] != null && s.q[id] !== 9) { delete s.q[id]; if (SAVE.qs) delete SAVE.qs[id]; if (s.qa === id) { s.qa = ''; SAVE.qa = ''; } q.mig = (q.mig || '') + id.replace('cq2_s2_', '') + ','; ch = 1; evq('mig:' + id); } });
+    FILLER.forEach(function (id) { if (s.q[id] != null && s.q[id] !== 9) { delete s.q[id]; if (SAVE.qs) delete SAVE.qs[id]; if (s.qa === id) { s.qa = ''; SAVE.qa = ''; } q.mig = (q.mig || '') + id.replace('cq2_s2_', '') + ','; q.wantQa = 1; ch = 1; evq('mig:' + id); } });
     /* Kitsune Udon is a normal visitable interior on Nails' run (his own SW ground) */
     var n = e.nq || (e.nq = {}); if (!n.udon) { n.udon = 1; n.udonFin = 1; q.udonOpen = 1; ch = 1; }
     var MSN = { br: 'bridge', mi: 'minato', qy: 'quay', ap: 'approach' };
     Object.keys(MSN).forEach(function (i) { var k = 'ms_' + MSN[i], m = e[k]; if (t['w_' + i] && !(m && m.st === 'done')) { e[k] = Object.assign(m && typeof m === 'object' ? m : {}, { st: 'done', quad: 1 }); ch = 1; } }); /* streets won on an old save count for the yard gate */
-    if (!e.seal_depot && s.q[QD] != null && s.q[QD] !== 9 && (!s.qa || FILLER.indexOf(s.qa) >= 0 || s.q[s.qa] === 9 || s.q[s.qa] == null)) { s.qa = QD; SAVE.qa = QD; SAVE.qTrack = ''; ch = 1; }
+    if (!e.seal_depot && s.q[QD] != null && s.q[QD] !== 9 && (q.wantQa || !s.qa || FILLER.indexOf(s.qa) >= 0 || s.q[s.qa] === 9 || s.q[s.qa] == null)) { delete q.wantQa; s.qa = QD; SAVE.qa = QD; SAVE.qTrack = ''; ch = 1; }
+    if (false) { s.qa = QD; SAVE.qa = QD; SAVE.qTrack = ''; ch = 1; }
     if (!e.seal_depot && s.q[QD] != null && s.q[QD] !== 9) {
       var ids = ['br', 'mi', 'qy', 'ap'], nx = ids.filter(function (i) { return !t['w_' + i]; })[0];
       var want = !nx ? 'done' : (nx === 'mi' || nx === 'br') ? 'br' : nx;
@@ -96706,6 +96707,8 @@ root.c2TerrOwner = c2TerrOwner;
   if (typeof c2Frame === 'function') { var f0 = c2Frame; c2Frame = function (dt) { f0.apply(this, arguments); try { acc += dt || 0.016; if (acc < 0.5) return; acc = 0; if (nailsRun()) migrate(); } catch (e) { if (!QM.ferr) { QM.ferr = 1; evq('err:frame:' + (e && e.message)); } } }; }
   if (typeof c2Pop === 'function') { var p0 = c2Pop; c2Pop = function () { try { if (nailsRun()) migrate(); } catch (e) { evq('err:pop:' + (e && e.message)); } return p0.apply(this, arguments); }; }
   try { if (R.FFF_TKQ && R.FFF_TKQ.VO) R.FFF_TKQ.VO.depOpen = [['n13flip', 'Masa\u2019s yard door is four streets deep. The East Canal Bridge, Minato-s\u014d Street, the South Quay, the Depot Approach.'], ['n13flip', 'Riders on all of them. Take the four and the door\u2019s ours to knock on.'], ['aoi', 'Bridge first.']]; } catch (eV) {}
+  /* Sada's garage is a normal shopfront now: a tap target (like Minato-so / Hase), never a walk-in trigger on the quay -> approach path */
+  try { if (typeof TRANS !== 'undefined') delete TRANS.s2_e_gar; } catch (eT) {}
   evq('ready');
   } catch (eQ) { try { ev('world:quad:err:init:' + (eQ && eQ.message)); } catch (e2) {} }
 })();
