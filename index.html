@@ -83800,12 +83800,16 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     var MK = mkE ? { el: mkE, x: ARV.mk[0], y: ARV.mk[1] } : null;
     if (cit) { cit.el.style.pointerEvents = 'none'; cit.el.dataset.npc = 'arv_cit'; c2Face(cit, cit.x, cit.y + 100); } if (bo) { bo.el.style.pointerEvents = 'none'; c2Face(bo, bo.x + 100, bo.y); }
     W.arv = { cit: cit, bo: bo, mk: mkE };
-    function pair(rx, ry, ax, ay, sp, done) { var n = both(a ? 2 : 1, done); walk(r, rx, ry, sp, n); if (a) walk(a, ax, ay, sp * 0.95, n); }
+    function aWalk(x, y, sp, done) { walk(a, x, y, sp, done); a.run = false; } /* Erik t1963u: Aoi keeps her walk cycle beside Ryo (c2Walk flips any >160 px/s move to her jog sheet) */
+    function pair(rx, ry, ax, ay, sp, done) { var n = both(a ? 2 : 1, done); walk(r, rx, ry, sp, n); if (a) aWalk(ax, ay, sp * 0.95, n); }
     function walkOut(go) { sev('arv:out'); pair(r.x, r.y + 110, r.x + 58, r.y + 120, 120, function () { r.dir = 0; animWalk(r, 0); place(r, 0); if (a) c2Face(a, a.x + 100, a.y); shot([r, a], 1.35, 700, 0.45); later(300, go); }); }
     function scan(go) { sev('arv:scan'); var seq = [1, 2, 1, 0], i = 0; (function nx() { if (i >= seq.length) { go(); return; } r.dir = seq[i++]; animWalk(r, 0); place(r, 0); later(330, nx); })(); }
-    function toCit(go) { sev('arv:cit'); if (!cit) { go(); return; } pair(cit.x - 62, cit.y + 10, cit.x - 128, cit.y + 26, 170, function () { c2Face(r, cit.x, cit.y); if (a) c2Face(a, cit.x, cit.y); c2Face(cit, r.x, r.y); shot([r, cit, MK].filter(Boolean), 1.3, 800, 0.5); later(500, go); }); }
-    function glance(go) { sev('arv:glance'); if (!cit) { go(); return; } c2Face(cit, ARV.mk[0], ARV.mk[1]); if (mkE) { mkE.classList.remove('flash'); void mkE.offsetWidth; mkE.classList.add('flash'); }
-      later(900, function () { c2Face(cit, r.x, r.y); go(); }); }
+    function citFace(x, y) { if (!cit) return; cit.fa = Math.atan2(y - cit.y, x - cit.x); try { waddle(cit, 0, cit.fa); } catch (e) {} place(cit, 0); cit.el.dataset.look = x === ARV.mk[0] ? 'post' : 'pair'; } /* NPC sheets turn by angle (waddle), not c2Face */
+    function toCit(go) { sev('arv:cit'); if (!cit) { go(); return; } pair(cit.x - 62, cit.y + 10, cit.x - 128, cit.y + 26, 170, function () { c2Face(r, cit.x, cit.y); if (a) c2Face(a, cit.x, cit.y); citFace(r.x, r.y); shot([r, cit, MK].filter(Boolean), 1.3, 800, 0.5); later(500, go); }); }
+    /* Erik t1963u: she turns to the glowing post and holds on it through the narration beat, then turns back to Ryo & Aoi for her line (lookBack) */
+    function glance(go) { sev('arv:glance'); if (!cit) { go(); return; } citFace(ARV.mk[0], ARV.mk[1]); if (mkE) { mkE.classList.remove('flash'); void mkE.offsetWidth; mkE.classList.add('flash'); }
+      later(1100, go); }
+    function lookBack(go) { sev('arv:lookback'); if (!cit) { go(); return; } citFace(r.x, r.y); later(350, go); }
     function turnAway(go) { sev('arv:away'); if (cit) { c2Face(cit, cit.x, cit.y - 100); walk(cit, cit.x + 8, cit.y - 12, 60, function () { c2Face(cit, cit.x, cit.y - 100); }); } if (a) c2Face(a, r.x, r.y); later(500, go); }
     function seeBo(go) { sev('arv:bo'); if (!bo) { go(); return; } c2Face(r, bo.x, bo.y); if (a) c2Face(a, bo.x, bo.y); shot([r, a, bo], 1.2, 800, 0.5); later(500, go); }
     function stride(go) { sev('arv:stride'); if (!bo) { go(); return; } pair(bo.x - 58, bo.y + 2, bo.x - 150, bo.y - 6, 190, function () { c2Face(r, bo.x, bo.y); if (a) c2Face(a, bo.x, bo.y); c2Face(bo, r.x, r.y); shot([r, bo, a], 1.5, 700, 0.5); later(400, go); }); }
@@ -83816,10 +83820,13 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     function backToPost(go) { sev('arv:post'); free(r); if (bo) c2Face(bo, bo.x + 100, bo.y); later(400, go); }
     /* Erik t1857u: after the brush-off Ryo punches the shopfront wall north of the corner (walkable to ~248 px up); that is what splits the wrap */
     function wallPunch(go) { sev('arv:wall'); free(r); var tx = r.x + 100, wy = r.y; /* east of the plaza tree, so the canopy never hides him */ for (var d = 8; d < 300; d += 4) { if (typeof walkableAt === 'function' && !walkableAt(tx, r.y - d)) { wy = r.y - d + 22; break; } }
-      if (wy === r.y) wy = r.y - 200; var n = both(a ? 2 : 1, function () { c2Face(r, r.x, r.y - 100); place(r, 0); if (a) c2Face(a, r.x, r.y); shot([r, a].filter(Boolean), 1.7, 600, 0.55);
-        later(260, function () { var y0 = r.y; r.y -= 12; place(r, 0); sfx('fist', 0.8); sfx('hit', 1); fx('ch2sHit', r.x, r.y - SPH * 0.72, 320); try { wShake(); } catch (eS) {} W.arvWall = 1;
-          later(140, function () { r.y = y0; place(r, 0); var e = hold(r, 'ryo_clench', 0, r.dir | 0); if (e) framesR(e, r.dir | 0, [0, 1, 2, 3], 200, go); else later(500, go); }); }); });
-      walk(r, tx, wy, 210, n); if (a) walk(a, tx - 64, wy + 58, 170, n); }
+      if (wy === r.y) wy = r.y - 200; var n = both(a ? 2 : 1, function () { r.dir = 2; animWalk(r, 0); place(r, 0); if (a) c2Face(a, r.x, r.y); shot([r, a].filter(Boolean), 1.7, 600, 0.55);
+        /* Erik t1964u: side-on to the shopfront, the drawn jab (ryo_gym row 0: guard 3, full extension 4) drives the fist forward into the wall; the impact lands on the fist */
+        var x0 = r.x, sc = SPH * (r.k || 1) / 256, hit = 0;
+        function impact() { if (hit++) return; r.x = x0 + 6; place(r, 0); sfx('fist', 0.8); sfx('hit', 1); fx('ch2sHit', r.x + 84 * sc, r.y - 172 * sc, 320); try { wShake(); } catch (eS) {} W.arvWall = 1; sev('arv:wallhit'); }
+        function after() { r.x = x0; place(r, 0); var e = hold(r, 'ryo_clench', 0, 2); if (e) framesR(e, 2, [0, 1, 2, 3], 200, go); else later(500, go); }
+        later(260, function () { if (!g5Strip(r, 0, [3, 3, 4, 4, 4, 4, 3], 110, after, { on: function (f) { if (f === 4) impact(); } })) { impact(); later(400, after); } }); });
+      walk(r, tx, wy, 210, n); if (a) aWalk(tx - 64, wy + 58, 170, n); }
     function hand(go) { sev('arv:hand'); if (W.arvWall) { c2Face(r, r.x, r.y + 100); if (a) c2Face(a, r.x, r.y); var e0 = r._stg || hold(r, 'ryo_clench', 1, r.dir | 0); shot([r, a].filter(Boolean), 2.0, 800, 0.45); /* at the wall: just the two of them */
         if (e0) framesR(e0, r.dir | 0, [1, 0, 1, 0, 1], 160, go); else go(); return; }
       free(r); var n = both(a ? 2 : 1, function () { c2Face(r, r.x, r.y + 100); if (a) c2Face(a, r.x, r.y); var e = hold(r, 'ryo_clench', 1, r.dir | 0); shot([r, a].filter(Boolean), 2.0, 800, 0.45); /* a few steps off the corner: just the two of them */
@@ -83828,7 +83835,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     function fist(go) { var e = r._stg || hold(r, 'ryo_clench', 1, r.dir | 0); if (!e) { go(); return; } framesR(e, r.dir | 0, [1, 2, 3], 220, go); }
     function fin() { sev('arv:end'); stgClear(); W.arv = null; W.arvWall = 0; if (a && a.el) a.el.style.visibility = aVis; W.cut = false; sLock(0, 'c2cine'); try { rdyOff(W.ryo); } catch (e) {} ev('world:c2:cine:end'); c2QStart(CQ.arrive);
       setTimeout(function () { helpTip('c2map', { t: 'Kitsune-Ch\u016b\u014d', h: '<p><b>Chapter Two.</b> Gold ping = Main quest, cyan = Side. Check <b>Menu \u203a Map</b>.</p><p>Genji\u2019s gym is <b>west</b> on Gym Lane. The apothecary is <b>east</b> in Lantern Alley.</p>' }); }, 1700); }
-    var rules = [[/Gray coat\. Tall\. He came|Gates, underpass|He was on that train/, walkOut], [/turns a full circle|eyes go gate|searches the faces/, scan], [/A woman stands outside the hotel shopfront/, toCit], [/Her eyes flick to the glowing post/, glance],
+    var rules = [[/Gray coat\. Tall\. He came|Gates, underpass|He was on that train/, walkOut], [/turns a full circle|eyes go gate|searches the faces/, scan], [/A woman stands outside the hotel shopfront/, toCit], [/Her eyes flick to the glowing post/, glance], [/Keep your voice down\. Don/, lookBack],
       [/She turns her back on them/, turnAway], [/A big man in a black suit holds the corner/, seeBo], [/A tall guy in a gray coat came out of that station/, stride], [/One flat hand to Ryo/, shove, 1], [/He turns back to his post/, backToPost], [/drives his fist into it/, wallPunch],
       [/Ryo looks down at his own hand/, hand], [/clenches the fist hard/, fist]];
     var out = ins(L, rules); scene(null, out, fin); return true; };
