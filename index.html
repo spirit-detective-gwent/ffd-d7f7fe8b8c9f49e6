@@ -40255,7 +40255,7 @@ function ckDoorStep(dt) {
 function ckLeave() { ckClose(); ckSt().playing = 0; var p = ckTownPoint([[C2BOUNCER[0], C2BOUNCER[1] + 160], [C2BOUNCER[0] + 80, C2BOUNCER[1] + 150], [C2BOUNCER[0], C2BOUNCER[1] + 140]]); W.ckQuietGo = 1; W.ckDoorCool = 1.6; W.ckEntering = 0; intFade(function () { c2Go('town', [p[0], p[1], 0]); AU.play('exit', { gain: 0.5 }); /* EXIT-SFX ckLeave */ }); }
 function ckStaff() {
   var S = c2S();
-  if (!S.e.informant) { scene(null, [['bouncer', 'Staff only, sir. Restrooms are by the coat check.']]); return; }
+  if (!S.e.informant && !S.e.tetsuHeard) { scene(null, [['bouncer', 'Staff only, sir. Restrooms are by the coat check.']]); return; } /* CH2FC: Genji naming Tetsu opens the door too */
   if (ckSt().step > 0 || ckSt().f.ck1) { ckBackEnter(); return; }
   scene(null, [['ryo', 'I\'m here to see the manager.'], ['bouncer', '...Not out here. Step through.'], ['ryo', 'Door shuts. Music goes dull.{p} Here we go.']], function () { ckBackEnter(); });
 }
@@ -45320,7 +45320,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
   function S() { return typeof c2S === 'function' ? c2S() : null; }
   var QWORD = 'cq2_word', QFIFTH = 'cq2_fifth';
   var FACN = { arc: 'Nails of the Punks', neo: 'Jin of the Syndicate', bat: 'G\u014dda of the Hustlers', dep: 'Masa of the Riders' };
-  var FACL = { arc: 'Nails of the Punks \u2014 the Sh\u014dtengai', neo: 'Jin of the Syndicate \u2014 the Neon Game Center', bat: 'G\u014dda of the Hustlers \u2014 Lantern Alley', dep: 'Masa of the Riders \u2014 the freight yards' };
+  var FACL = { arc: 'Nails of the Punks \u2014 the Sh\u014dtengai', neo: 'Jin of the Syndicate \u2014 the Neon Game Center', bat: 'G\u014dda of the Hustlers \u2014 the station bathhouse', dep: 'Masa of the Riders \u2014 the freight yards' };
   var FACO = ['arc', 'neo', 'bat', 'dep'];
 
   /* ---------- CSS: journal states + map overlay (game palette, no strikethrough on CLOSED) ---------- */
@@ -45390,7 +45390,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
   function wordOpen() { var st = S(); return st && st.q[QWORD] != null && st.q[QWORD] !== 9; }
   function cornersOpen() { var st = S(); return st && st.q[CQ.locks] != null && st.q[CQ.locks] !== 9; }
 
-  function c2lOpen(id, track) {
+  function c2lOpen(id, track, quiet, sub) {
     ensureDefs();
     var st = S(); if (!st) return;
     if (st.q[id] == null) st.q[id] = 0;
@@ -45398,7 +45398,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     SAVE.qs = SAVE.qs || {}; SAVE.qs[id] = st.q[id] | 0;
     if (track || !st.qa) { st.qa = id; SAVE.qa = id; }
     var d = C2Q[id];
-    if (d && typeof qBanner === 'function') qBanner('NEW QUEST', d.n, (d.steps && d.steps[0]) || '');
+    if (!quiet && d && typeof qBanner === 'function') qBanner('NEW QUEST', d.n, sub || (d.steps && d.steps[0]) || '');
     ev('world:c2:quest:open:' + id);
   }
   function c2lDone(id) {
@@ -45463,7 +45463,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
       scene(null, C2SC.scoutBrief, function () {
         st.e.herbBrief = 1; save(); ev('world:c2:scout:brief');
         if (st.qa === CQ.hq) { try { c2QDone(CQ.hq); } catch (eH) {} }
-        if (st.q[CQ.scout] == null) c2QStart(CQ.scout);
+        if (st.q[CQ.scout] == null && !st.e.fcOn && st.q[CQ.locks] == null) c2QStart(CQ.scout); /* CH2FC: Genji launches Four Corners after Sync Break; Tsukikage's brief is optional now and never reopens the old errand */
         c2lScoutSync();
         if (fn) fn();
       });
@@ -45632,6 +45632,30 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     try { c2SqUnlock(); } catch (eU) {}
     ev('world:c2:locks:start'); ev('world:c2:word:start');
   }
+  /* CH2FC (Erik t1898u): Genji launches Four Corners himself at the end of the Sync Break lesson. Same flags the old report + map talk set
+   * (c2sRep / roam / called / c2lMap -> medallions, gang side quests, free roam, laundry line later), Four Corners tracked, A Word for Genji open
+   * behind it, no Word on the Street errand. Tetsu is named by Genji (tetsuHeard), so the Club Kitsune staff door works without the informant;
+   * the informant stays a plain optional contact (his own full talk still plays until he's been heard). */
+  function c2lFcLaunch() {
+    var st = S(); if (!st || !st.e) return false; var E0 = st.e;
+    if (E0.fcOn && st.q[CQ.locks] != null) return false;
+    E0.fcOn = 1; E0.c2sRep = 1; E0.roam = 1; E0.called = 1; E0.c2lMap = 1; E0.tetsuHeard = 1;
+    if (st.q[CQ.scout] != null && st.q[CQ.scout] !== 9) { delete st.q[CQ.scout]; try { if (SAVE.qs) delete SAVE.qs[CQ.scout]; } catch (eD) {} }
+    if (st.qa === CQ.scout || st.qa === CQ.hq) st.qa = '';
+    c2lOpen(CQ.locks, true, false, 'Four crews, four medallions, and Club Kitsune.');
+    c2lOpen(QWORD, false, true);
+    c2lWordSync(); c2lCornersSync();
+    try { c2SqUnlock(); } catch (eU) {}
+    try { c2sLocksSync(); } catch (eL) {}
+    try { if (typeof c2MaskTetsu === 'function') c2MaskTetsu(); } catch (eM) {}
+    save();
+    ev('world:c2:locks:start'); ev('world:c2:word:start'); ev('world:c2:fc:handoff');
+    return true;
+  }
+  try { window.FFF_C2LFC = { launch: c2lFcLaunch }; } catch (eX) {}
+  /* Genji named Punk Tetsu: the name mask drops "Stranger" without the informant's talk */
+  var c2lKnown0 = typeof c2TetsuKnown === 'function' ? c2TetsuKnown : null;
+  c2TetsuKnown = function () { try { if (on() && e().tetsuHeard) return true; } catch (eT) {} return c2lKnown0 ? c2lKnown0.apply(this, arguments) : false; };
   function c2lReport() {
     var st = S();
     if (st.e.c2sRep && st.e.c2lMap) { c2lOpenSplit(); return; }
@@ -46153,7 +46177,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
   var C2L_TAKE = {
     arcade: { place: 'the Sh\u014dtengai arcade', crew: 'the Punks', who: 'Nails', short: 'Sh\u014dtengai' },
     game: { place: 'the Neon Game Center', crew: 'the Syndicate', who: 'Jin', short: 'Neon Game Center' },
-    sento: { place: 'Lantern Alley', crew: 'the Hustlers', who: 'G\u014dda', short: 'Lantern Alley' },
+    sento: { place: 'the station bathhouse', crew: 'the Hustlers', who: 'G\u014dda', short: 'Station bathhouse' },
     depot: { place: 'the freight yards', crew: 'the Riders', who: 'Masa', short: 'freight yards' }
   };
   function c2lOwnLm() {
@@ -46186,6 +46210,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     if (f && nR && nR < riv.length) return (nR === 1 ? 'One medallion from rival ground.' : nR + ' medallions from rival ground.') + ' Next door: ' + (C2L_TAKE[riv[nR]] ? C2L_TAKE[riv[nR]].short : 'the next corner') + '.';
     if (f && nR >= riv.length && !E['seal_' + c2lOwnLm()]) return 'Three medallions. ' + (FACN[f] || 'Our boss') + ' will settle up.';
     if (E.solo) return 'We went it alone. The four doors are still out there.';
+    if (E.tetsuHeard) return 'Four crews hold the medallions. Whatever is poisoning this town, they have the answers.';
     return 'Who we hear it from is our call.';
   }
   function c2lCornersSteps() {
@@ -46231,7 +46256,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     }
     var tetsuState = E.ckSlip || done ? 'ok' : (sided || E.solo ? 'pend' : 'pend');
     var tetsuLab = (E.ckSlip || known) ? (E.ckSlip ? 'Got Punk Tetsu\u2019s handbook' : 'Get Punk Tetsu\u2019s handbook') : 'Hear out Punk Tetsu at Club Kitsune';
-    var tetsuHint = E.ckSlip ? null : (known ? 'One of the pieces Genji needs. Still out.' : (sided ? 'A single job: get what he\u2019s holding. The crew have our back.' : 'Ask around first. See if someone knows anything.'));
+    var tetsuHint = E.ckSlip ? null : (known ? 'One of the pieces Genji needs. Still out.' : (sided ? 'A single job: get what he\u2019s holding. The crew have our back.' : (E.tetsuHeard ? 'Genji: a new guy runs Club Kitsune for Jin. Things got weird once he showed up.' : 'Ask around first. See if someone knows anything.')));
     steps.push({ lab: tetsuLab, state: tetsuState, hint: tetsuHint, rule: 'the club' });
     return steps;
   }
@@ -46271,7 +46296,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
   }
   function decorate(o, id) {
     if (id === QWORD) { o.n = 'A Word for Genji'; o.giver = 'Genji Kurogane \u2014 Kurogane Boxing Gym'; o.quote = c2lWordQuote(); o.rich = c2lWordSteps(); o.kind = 'main'; }
-    else if (id === CQ.locks) { o.n = 'Four Corners'; o.giver = 'Ryo and Aoi \u2014 after Genji\u2019s map talk'; o.quote = c2lCornersQuote(); o.rich = c2lCornersSteps(); o.kind = 'main'; o.section = 'From our talk'; }
+    else if (id === CQ.locks) { o.n = 'Four Corners'; o.giver = 'Genji Kurogane \u2014 Kurogane Boxing Gym'; o.quote = c2lCornersQuote(); o.rich = c2lCornersSteps(); o.kind = 'main'; o.section = 'From our talk'; }
     else if (id === QFIFTH) { o.n = 'The Fifth Line'; o.giver = 'Genji Kurogane \u2014 Kurogane Boxing Gym'; o.quote = 'Tonight, late. The roof shrine. Ban keeps the door.'; o.rich = c2lFifthSteps(); o.kind = 'main'; }
     else return o;
     o.steps = o.rich.map(function (s) { return [s.lab + (s.state === 'closed' ? '  CLOSED' : ''), s.state === 'ok']; });
@@ -79740,7 +79765,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
         balanced: [['ryo', 'That man has a family.'], ['j6_jin', 'Had. His wife sold their flat to cover his tab. I bought it.']] }),
       [['j6_jin', 'My room\u2019s past the staff door. My cameras will watch you try.'], ['', '<p class="dim">He walks off through the staff door. On the walls, two cameras turn to follow you. Suits step away from the cabinets.</p>']]); },
     gcBack: function () { return jinIn(); },
-    gcWon: function () { return [['j6_jin', '\u2026Continue\u2026 I always\u2026 continue\u2026'], ['', '<p class="dim">A thin wisp of amber smoke tears out of him and breaks apart against the ceiling. He drops to the carpet and doesn\u2019t get up.</p>'],
+    gcWon: function () { return [['j6_jin', '\u2026Continue\u2026 I always\u2026 continue\u2026'], ['j6_jin', 'That loudmouth at the club swore this medallion would hold the whole strip. Should\u2019ve never let Tetsu talk me into it.'], ['', '<p class="dim">A thin wisp of amber smoke tears out of him and breaks apart against the ceiling. He drops to the carpet and doesn\u2019t get up.</p>'],
       ['aoi', 'The medallion let go of him.'], ['ryo', 'It\u2019s on the safe. Get it before he wakes.']]; },
     jinCab: function () { return [['', '<p class="dim">The gold cabinet: one game, one name. 999,990. Under the glass, taped face-up, the initials of everyone who ever came close. Each one crossed out.</p>']]; },
     medal: function () { return [['', '<p class="dim">The medal pusher shoves a wall of tin to the edge and never over. Jin had the edge raised a millimetre. The sticker says \u201cJin\u2019s favourite machine.\u201d</p>']]; },
@@ -79861,7 +79886,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function patchDsp() { try { var D = root.FFF_DSP, Bg = D && D.B && D.B.game; if (!Bg || Bg._jb) return false; Bg._jb = 1;
     { Bg.w = ['', '<p class="dim">A thin amber wisp tears out of Jin and breaks against the neon. He drops to the carpet.</p>'];
       Bg.reg = [['mb2_game', 'Doesn\u2019t matter\u2026 my floor keeps paying with or without me.']];
-      Bg.mem = [['mb2_game', 'He offered me a win streak that never ends. I asked for something better.'], ['mb2_game', '{slow}Everybody else\u2019s losing streak.{/slow}']]; evj('dsp:game'); } return true; } catch (e) { evj('err:dsp:' + (e && e.message)); return false; } }
+      Bg.mem = [['mb2_game', 'He offered me a win streak that never ends. I asked for something better.'], ['mb2_game', '{slow}Everybody else\u2019s losing streak.{/slow}'], ['mb2_game', 'That loudmouth at the club swore this medallion would hold the whole strip. Should\u2019ve never let Tetsu talk me into it.']]; evj('dsp:game'); } return true; } catch (e) { evj('err:dsp:' + (e && e.message)); return false; } }
   if (!patchDsp()) later(0, patchDsp);
   function landMedal() { var se = W.c2n && W.c2n.seal; if (!se || !se.classList || se.classList.contains('jbamb') || room() !== 'game') return; MEDL = 1; css(); se.classList.add('jbamb'); se.classList.add('gbmed');
     var cv = document.createElement('canvas'); cv.width = 128; cv.height = 128; cv.className = 'jbmedc'; var NSx = root.FFF_NS; if (NSx && NSx.paintMedal) NSx.paintMedal(cv.getContext('2d'), 64, 64, 4, JIN_RGB.join(','), 7); se.appendChild(cv); evj('medal:land'); }
@@ -82635,7 +82660,12 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     'Check out the gangs at a border': 'Walk to a crew border (map ping) and watch the gangs square off',
     'Back Nails\u2019 Punks at Wagashi row': 'Go to Wagashi row and back Nails\u2019 Punks against the Riders',
     'Hear out Punk Tetsu at Club Kitsune': 'Hear out Punk Tetsu at Club Kitsune (neon fox sign)',
-    'Bring Genji something solid from the streets.': 'Work the crews out on the streets, then bring what you learn to Genji at Kurogane Boxing Gym',
+    'Bring Genji something solid from the streets.': 'Work your way into the four crews and Club Kitsune, then bring what you learn to Genji at Kurogane Boxing Gym',
+    'Nails of the Punks \u2014 the Sh\u014dtengai': 'Go to the Sh\u014dtengai Arcade and check out Nails and the Punks',
+    'Jin of the Syndicate \u2014 the Neon Game Center': 'Go to the Neon Game Center and check out Jin and the Syndicate',
+    'G\u014dda of the Hustlers \u2014 the station bathhouse': 'Go to Kitsune-no-Yu, the station bathhouse, and check out G\u014dda and the Hustlers',
+    'Masa of the Riders \u2014 the freight yards': 'Go to the freight yards and check out Masa and the Riders',
+    'Get Punk Tetsu\u2019s handbook': 'Get Punk Tetsu\u2019s handbook from his back office at Club Kitsune (neon fox sign)',
     'Get past Ban Shigure at Central Tower': 'Go to Central Tower and get past Ban Shigure at the door',
     'Face the man on the roof of Central Tower': 'Reach the roof of Central Tower and face the man waiting there',
     'Ask around about the crews': 'Ask any one of these people about the crews',
@@ -83244,18 +83274,33 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   if (typeof g38LessonDone === 'function') { var ld0 = g38LessonDone;
     g38LessonDone = function (which, after) { var mine = on() && (E().lesPend === which || (which === 'assist' && E().huntOn && !E().hbDone /* CH2ARR v1: the move learned without lesPend still sends him off + ticks Get up */)); return ld0.call(this, which, function () { if (after) after(); if (mine) { W.chbSend = ''; E().lesPend = ''; save(); setTimeout(function () { c2Now(function () { sendoff(which); }); }, 400); } }); };
   }
+  /* CH2FC (Erik t1898u): Genji's handoff right after Sync Break. Four Corners starts the moment it ends (no Tsukikage -> informant errand). Erik's approved words. */
+  function fcLines() { return [
+    ['kurogane', 'That\u2019s the rhythm. Hold on to it\u2014you\u2019re gonna need it out there.'],
+    ['ryo', '\u2026I\u2019ve been chasing Ban this whole time, and I wasn\u2019t even looking at what\u2019s happening out there. People are scared. Half this town isn\u2019t even acting like itself.'],
+    ['aoi', 'So we don\u2019t just hunt one guy. We set the whole district right.'],
+    ['ryo', 'Yeah. Where do we start?'],
+    ['kurogane', 'With the four crews running the streets. Sh\u014dtengai Arcade. Neon Game Center. Station bathhouse. Freight depot. Each boss is holding a medallion\u2014and whatever\u2019s poisoning this place, they\u2019ve got the answers.'],
+    ['kurogane', 'And keep an eye on Club Kitsune. Some new guy\u2014Punk Tetsu\u2014is running it for Jin over at the Game Center.'],
+    ['ryo', 'Jin\u2019s man?'],
+    ['kurogane', 'That\u2019s what he tells everybody. Funny thing is, this town used to keep to itself. Things didn\u2019t start getting weird until Tetsu showed up.'],
+    ['aoi', 'Then we\u2019ll pay him a visit too.'],
+    ['kurogane', 'Four corners, plus the club. Work your way into the street crews to see what\u2019s really going on\u2014or hit \u2019em head-on. Door\u2019s open.']]; }
+  R.fcLines = fcLines;
+  function fcLaunch() { try { if (root.FFF_C2LFC && FFF_C2LFC.launch) return FFF_C2LFC.launch(); } catch (e) { evx('err:fc:' + (e && e.message)); } return false; }
+  R.fcLaunch = fcLaunch;
   function sendoff(which) { var e = E(); lock(1); evx('sendoff:' + which); var L;
     if (which === 'assist') { var n = Math.max(1, Math.min(3, (e.hbLossN | 0) || 1));
-      L = n === 1 ? [['kurogane', 'You beat the men I\u2019d have sent you against.'], ['kurogane', 'Then one man put you down.'], ['kurogane', 'That\u2019s the gap. We close it.'], ['kurogane', 'Go. Keep her within reach.'], ['ryo', 'Five steps.'], ['aoi', 'Five.']]
-        : n === 2 ? [['kurogane', 'You went down twice.'], ['kurogane', 'And you got up twice.'], ['kurogane', 'That\u2019s not nothing.'], ['kurogane', 'Go. Together.'], ['ryo', 'Together.']]
+      L = n === 1 ? [['kurogane', 'You beat the men I\u2019d have sent you against.'], ['kurogane', 'Then one man put you down.'], ['kurogane', 'That\u2019s the gap. We close it.'], ['kurogane', 'Keep her within reach.'], ['ryo', 'Five steps.'], ['aoi', 'Five.']]
+        : n === 2 ? [['kurogane', 'You went down twice.'], ['kurogane', 'And you got up twice.'], ['kurogane', 'That\u2019s not nothing.'], ['kurogane', 'Stay together.'], ['ryo', 'Together.']]
         : [['kurogane', 'You went down three times.'], ['kurogane', 'Each time you got up.'], ['kurogane', 'Ban stopped getting up. A long time ago.'], ['kurogane', 'That\u2019s what you have that he doesn\u2019t.'], ['kurogane', 'Don\u2019t throw it away.']];
       L = L.concat(pp({ fierce: [['ryo', '{quiet}I\u2019ll come back stronger.{/quiet}'], ['ryo', '{fast}And I\u2019m going back out there. For this town.{/fast}'] /* FC */], strategic: [['ryo', '{brisk}I\u2019ll read the town first. Then him.{/brisk}'] /* FC */], balanced: [['ryo', '{slow}Thank you, Genji. For not giving up on me.{/slow}'], ['ryo', '{quiet}And I\u2019m not walking past anyone again.{/quiet}'] /* FC */] }),
-        [['kurogane', 'One more thing. Tsukikage asked after you. See her before you go back out.']]);
+        fcLines());
     } else if (which === 'cover') L = [['kurogane', 'He played with you. Next time he won\u2019t be able to.'], ['aoi', 'You stayed in reach that time.'], ['ryo', 'Five steps.']];
     else L = [['kurogane', 'You don\u2019t need me to tell you where he\u2019ll be.']];
     var g = typeof g38G === 'function' ? g38G() : null; W.camFocus = [W.ryo, W.aoi, g].filter(Boolean);
     sc(L, function () { e['les_' + which + '_sent'] = 1; save();
-      if (which === 'assist') { e.hbDone = 1; save(); var S = c2S(); if (S.qa === HQ) c2QDone(HQ); setTimeout(function () { var S2 = c2S(); if (S2.q[CQ.scout] == null) c2QStart(CQ.scout); else if (!S2.qa) S2.qa = CQ.scout; try { c2ScoutSync(); } catch (e2) {} armBan(); retag(); }, 1700); }
+      if (which === 'assist') { e.hbDone = 1; e.fcTold = 1; e.fcPend = 0; save(); var S = c2S(); if (S.qa === HQ) c2QDone(HQ); setTimeout(function () { fcLaunch(); armBan(); retag(); }, 1700); }
       release(); }); }
   R.sendoff = sendoff;
   /* lesson rows + checks follow the Ban losses only (once the hunt has started) */
@@ -83266,6 +83311,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   if (typeof g38NextLesson === 'function') { var nl0 = g38NextLesson; g38NextLesson = function () { if (!on() || !E().huntOn) return nl0.apply(this, arguments); return ''; }; }
   if (typeof c2Genji === 'function') { var cg0 = c2Genji; c2Genji = function () { if (!on() || c2Room() !== 'gym') return cg0.apply(this, arguments); var e = E();
       if (e.huntOn && !e.banL1 && !W.c2lesBusy) { sc([['kurogane', '\u2026The door is open. When you want it.']]); return; }
+      if (e.fcPend && !e.fcTold && !W.c2lesBusy && !W.dlg) { lock(1); sc(fcLines(), function () { e.fcPend = 0; e.fcTold = 1; save(); release(); }); return; }
       return cg0.apply(this, arguments); }; }
 
   /* ---------------- the global hook: gang bosses beaten -> Ban tracks Ryo down ---------------- */
@@ -83445,8 +83491,8 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       return !!(L.assist || e.hbDone || e.les_assist_sent || S.q.cq2_scout != null || S.q.cq2_locks != null); } catch (e) { return false; } }
   function getUpRepair() { if (R._gu || !guNeed()) return false; R._gu = 1; var S = c2S(), e = S.e;
     try { e.hbDone = 1; e.banL1 = e.banL1 || 1; if (S.qa === HQ) c2QDone(HQ); else { S.q[HQ] = 9; c2QSync(); }
-      var S2 = c2S(); if (S2.q.cq2_scout == null) c2QStart('cq2_scout'); else if (!S2.qa && (S2.q.cq2_scout | 0) !== 9) { S2.qa = 'cq2_scout'; c2QSync(); }
-      try { c2ScoutSync(); } catch (e2) {} try { armBan(); } catch (e3) {} retag(); save(); evx('getup:repair'); } catch (e4) { evx('err:getup:' + (e4 && e4.message)); }
+      var S2 = c2S(); if (S2.q.cq2_locks == null) { if (!e.fcTold) e.fcPend = 1; /* CH2FC: Genji says the handoff the next time you talk to him */ fcLaunch(); }
+      try { armBan(); } catch (e3) {} retag(); save(); evx('getup:repair'); } catch (e4) { evx('err:getup:' + (e4 && e4.message)); }
     R._gu = 0; return true; }
   R.getUpRepair = getUpRepair; R.guNeed = guNeed;
   function guSoon() { if (R._gup || R._gu || !guNeed()) return; R._gup = 1; setTimeout(function () { R._gup = 0; try { getUpRepair(); } catch (e) {} }, 60); }
@@ -83860,7 +83906,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function plant(dir) { var e = E(), r = W.ryo, a = W.aoi, s = spawn(); if (!s) return; e.hbNoodle = 1; sv(); evx('plant:start'); lock(1);
     var rx = KX + 170, ry = 2700, /* east of the crates, clear of them */ aVis = a && a.el ? a.el.style.visibility : ''; if (a && a.el) a.el.style.visibility = '';
     var n = a ? 2 : 1, go = function () { if (--n) return; stand(r, s.x, s.y); stand(a, s.x, s.y); try { if (typeof resetTrail === 'function') resetTrail(r.x, r.y, 0); } catch (e3) {} beat(); };
-    W.camFocus = [r, a, s].filter(Boolean); hi([r, a], true); lamp(true, (KX + rx) / 2, ry);
+    W.camFocus = [r, a, s].filter(Boolean); lamp(true, (KX + rx) / 2, ry); lampLit([r, a], (KX + rx) / 2, ry);
     walkTo(r, rx, ry, go); if (a) walkTo(a, KX + 75, ry + 2, go);
     function beat() { var pre = [['ryo', 'Hey. Old man. Tall guy, long gray coat. He come through here?'], D('No answer. The lantern on the noodle cart is out. The old man stands with his back to the street, face to the wall.'),
       D('Purple is coming off him like heat off a road. He\u2019s muttering at the bricks.'), ['fc_kameP', '{quiet}\u2026watching\u2026 always watching\u2026{/quiet}']];
@@ -83871,7 +83917,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
         scene(null, [D('Aoi looks back once. The old man has already turned back to the wall.')], function () { W.dlg = true; stand(a, a.x + 300, a.y - 30); W.camFocus = [r, a].filter(Boolean);
           var L3 = [['aoi', 'Wait\u2014down the lane. Same dark as the station, only heavier.'], D('She is looking east, past the hanging lanterns, toward the Lucky 7 corner.')]
             .concat(pp({ fierce: [['ryo', '{fast}Then that\u2019s where Ban is.{/fast}']], strategic: [['ryo', '{brisk}The Lucky 7 corner. Ban\u2019s people.{/brisk}']], balanced: [['ryo', '{quiet}The Lucky 7 corner. Stay close.{/quiet}']] }));
-          scene(null, L3, function () { W.camFocus = null; lamp(false); hi([r, a], false); if (a && a.el && aVis === 'hidden') a.el.style.visibility = 'hidden'; lock(0); W.dlg = false; FC.phase = ''; evx('plant:done');
+          scene(null, L3, function () { W.camFocus = null; lampRelease(); if (a && a.el && aVis === 'hidden') a.el.style.visibility = 'hidden'; lock(0); W.dlg = false; FC.phase = ''; evx('plant:done');
             try { if (root.CH2BAN && CH2BAN.kameDone) CH2BAN.kameDone(); } catch (eK) {} }); }); }); }); }); } }
   FC.talkable = function () { var e = E(); return !e.hbNoodle && !cleared() && huntStep() === 0; };
   FC.talk = function () { if (busy() || !FC.talkable()) return; var r = W.ryo, s = spawn(); plant(r && s && r.x < s.x ? 1 : -1); };
@@ -83881,7 +83927,21 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     face(s, side); later(110, function () { face(s, DOWN); later(110, function () { face(s, toRyo); FC.phase = 'point'; evx('plant:point');
       try { s.el.style.transition = 'transform .12s'; } catch (e) {} later(380, done); }); }); }
   FC.plant = plant;
-  /* lift Ryo and Aoi out of the night for the beat (inline filter, cleared after) */
+  /* HBX t1898u: a real lamp pool. The warm lift on Ryo and Aoi is computed from each one's distance to the pool's centre (ellipse = the painted pool),
+   * so it is strongest in the middle, fades smoothly toward the rim and is gone ("" filter) once they walk out of the light. A finite 90 ms timer runs
+   * only while somebody is still in the pool (or the beat is playing); it stops itself, clears the filters and fades the pool away. */
+  var LP = { x: 0, y: 0, rx: 150, ry: 100, who: [], t: 0, free: 0, t0: 0 };
+  function lampF(s) { if (!s || s.x == null) return 0; var dx = (s.x - LP.x) / LP.rx, dy = ((s.y - 55) - (LP.y - 44)) / LP.ry, n2 = dx * dx + dy * dy; if (n2 >= 1) return 0; var t = 1 - n2; return Math.pow(t, 1.5); }
+  function lampApply(s, f) { if (!s || !s.el) return; var q = Math.round(f * 25) / 25; if (s._lq === q) return; s._lq = q; try { s.el.style.filter = q ? 'brightness(' + (1 + 0.24 * q).toFixed(3) + ') sepia(' + (0.18 * q).toFixed(3) + ')' : ''; } catch (e) {} }
+  function lampStop() { if (LP.t) clearInterval(LP.t); LP.t = 0; LP.who.forEach(function (s) { lampApply(s, 0); }); LP.who = []; LP.free = 0; lamp(false); }
+  function lampTick() { try { var now = performance.now();
+      if (!LP.who.length || !K.lamp || !K.lamp.isConnected || c2Room() !== 'town' || now - LP.t0 > 240000) { lampStop(); return; }
+      var any = 0; LP.who.forEach(function (s) { var f = lampF(s); if (f > 0.02) any = 1; lampApply(s, f); });
+      if (LP.free && !any) lampStop(); } catch (e) { lampStop(); } }
+  function lampLit(L, x, y) { if (LP.t) clearInterval(LP.t); LP.x = x; LP.y = y; LP.who = L.filter(Boolean); LP.free = 0; LP.t0 = performance.now(); lampTick(); LP.t = setInterval(lampTick, 90); }
+  function lampRelease() { LP.free = 1; lampTick(); }
+  FC.lampState = function () { return { on: !!LP.t, free: LP.free, f: LP.who.map(lampF), x: LP.x, y: LP.y, flt: LP.who.map(function (s) { return s && s.el ? s.el.style.filter : null; }) }; };
+  /* (old static lift, kept for reference; no longer called) */
   function hi(L, onn) { L.forEach(function (x) { try { if (x && x.el) x.el.style.filter = onn ? 'brightness(1.12)' : ''; /* HBX t1889u: was brightness(1.4) + a warm 2px drop-shadow: read as a white glow/outline. A gentle lift only; the lamp pool does the lighting */ } catch (e) {} }); }
   /* a warm lamp pool for the beat (one element, CSS fade, removed after; no loop) */
   function lamp(onn, x, y) { var host = K.s && K.s.el && K.s.el.parentNode;
