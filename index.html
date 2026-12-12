@@ -22013,6 +22013,7 @@ function ptMoodOf(who, opt, txt) {
 }
 function ptPaintUrl(who, mood) {
   var id = ptPaintId(who); if (!id) return '';
+  if (mood === 'possessed') { if (PT_POSS[id]) return PT_POSS[id]; mood = 'neutral'; } /* GGD-304: the territory townsfolk's 720x960 possessed busts (FFF_TERR talk lines carry {mood:'possessed'}); any other id just gets its regular bust */
   var tryM = [], add = function (m) { if (m && tryM.indexOf(m) < 0) tryM.push(m); };
   add(mood);
   if (mood === 'rage') { add('angry'); add('calm'); add('neutral'); }
@@ -22026,6 +22027,7 @@ function ptPaintUrl(who, mood) {
 }
 /* bosseye (Ernest t4209u): the same _hi twins for the Ch1 bosses (Gouki, Mizuno, Kurata, Bando, Saeki). maiq (Ernest t4191u): Kurosawa Mai's intro card + boss splash cards (reveal, versus) use a 720x960 portrait (same design as the 360x480 one);
    dialogue lines keep the normal 360x480 file. ptHi() maps portraits/<id>_<mood>.webp to its _hi twin when one exists. */
+var PT_POSS = { mina: 'portraits/mina_possessed_hi.webp', informant: 'portraits/taro_possessed_hi.webp', courier: 'portraits/hana_possessed_hi.webp', tetsuo: 'portraits/tetsuo_possessed_hi.webp' }; /* GGD-304: paint id -> possessed bust (Mina / Taro / Stallkeep Hana / Old Man Tetsuo) */
 var PT_HI = { mai_calm: 1, mai_angry: 1, gouki_calm: 1, gouki_angry: 1, mizuno_calm: 1, mizuno_angry: 1, kurata_calm: 1, kurata_angry: 1, bando_calm: 1, bando_angry: 1, saeki_calm: 1, saeki_angry: 1, /* ch2hq: the Ch2 bosses' 720x960 _hi twins */ shigure_calm: 1, shigure_angry: 1, nails_calm: 1, nails_angry: 1, jin_calm: 1, jin_angry: 1, goda_calm: 1, goda_angry: 1, masa_calm: 1, masa_angry: 1, kaneda_calm: 1, kaneda_angry: 1, kagero_calm: 1, kagero_angry: 1, flip_neutral: 1, flip_angry: 1, jrkanzaki_neutral: 1, jrogata_neutral: 1 };
 function ptHi(u) { var m = /^portraits\/([a-z0-9]+_[a-z0-9]+)\.webp$/.exec(String(u || '')); return (m && PT_HI[m[1]]) ? 'portraits/' + m[1] + '_hi.webp' : u; }
 /* v6568-studentpics: the opening students (tut1/2/3) only ever talk after Ryo's fire has knocked the spirit out ("The purple is gone
@@ -96071,19 +96073,19 @@ root.c2TerrOwner = c2TerrOwner;
   function lines(slot, o) {
     var who = (SP[slot] || {}).who, set = (o && L[who + ':' + o]) || (o && L[o]) || QUIET, k = slot + ':' + o, i = cnt[k] | 0; cnt[k] = i + 1;
     var out = []; if (o && !seen[who + ':' + o]) { seen[who + ':' + o] = 1; out.push(['', '<p class="dim">' + NARR[o] + '</p>']); }
-    out.push([who, set[i % set.length]]); return out; }
+    out.push(o && PT_POSS[ptPaintId(who)] ? [who, set[i % set.length], { mood: 'possessed' }] : [who, set[i % set.length]]); return out; } /* GGD-304: while a boss holds the ground the townsperson's possessed 720x960 bust shows; freed = the plain talk (regular bust) */
   TR.lines = lines;
   function talk(slot) {
     var s = spriteOf(slot); if (!s || W.dgFight || W.busy || W.dlg) return; var o = c2TerrOwner(slot), sp = SP[slot];
     try { if (W.ryo && typeof c2Face === 'function') { c2Face(W.ryo, s.x, s.y); if (W.aoi) c2Face(W.aoi, s.x, s.y); } } catch (eF) {}
-    evx('talk:' + slot + ':' + o); scene(null, lines(slot, o)); }
+    evx('talk:' + slot + ':' + o); try { if (o && typeof ptPreload === 'function') ptPreload(PT_POSS[ptPaintId(sp.who)]); } catch (eP) {} scene(null, lines(slot, o)); }
   TR.talk = talk;
   var tg0 = c2Tags;
   c2Tags = function (id, D) {
     var out = tg0.apply(this, arguments);
     try { if (!out || !on() || !inTown()) return out;
       SLOTS.forEach(function (slot) { var sp = SP[slot]; if (!sp) return;
-        if (slot === 'masa') { out.forEach(function (t) { if (t && t.key === 'c2_town:informant') { var f1 = t.fn; t.fn = function () { var e = E(); if (c2TerrOwner('masa') && spriteOf('masa') && (e.informant || e.infPunk || e.ckNamed || e.infLeft)) return talk('masa'); return f1.apply(this, arguments); }; } }); return; } /* his errand scene stays first; once he has told his story he talks like his boss's man */
+        if (slot === 'masa') { out.forEach(function (t) { if (t && t.key === 'c2_town:informant') { var f1 = t.fn; t.fn = function () { var e = E(); var legacy = !e.fcOn && !(e.informant || e.infPunk || e.ckNamed || e.infLeft) && typeof c2QA === 'function' && typeof CQ !== 'undefined' && c2QA() === CQ.scout; /* GGD-303: only the pre-Four-Corners 'Word on the Street' errand (cq2_scout live, no fcOn) still needs his first-talk scene: it sets e.informant, which opens that errand's report and the roam */ if (c2TerrOwner('masa') && spriteOf('masa') && !legacy) return talk('masa'); return f1.apply(this, arguments); }; } }); return; } /* GGD-303: while a boss holds Riders' Row Taro goes straight to his compulsion lines on the first tap (Four Corners makes the errand optional: his first-talk scene plays once the street is freed) */
         out.forEach(function (t) { if (t && t.key === 'c2_town:cit:' + sp.who) { var f0 = t.fn; t.fn = function () { if (c2TerrOwner(slot) && spriteOf(slot)) return talk(slot); return f0.apply(this, arguments); }; } }); });
     } catch (eT) { evx('err:tags:' + (eT && eT.message)); }
     return out; };
