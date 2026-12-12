@@ -82101,7 +82101,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
  * - Rei (npc_stall) works the counter inside; she is no longer on West Street.
  * - Opens when Genji, after the Four Corners talk, tells Ryo and Aoi the laundry next door needs help (e.ln.open).
  * - Work = baskets on Rei's counter shelf (0-3): 1 at opening, +1 per 2 streets taken after that, capped at 3. Saved in c2S().e.ln.
- * - One basket = one ~90 s laundry shift (sort / wash / dry / fold, three washers and two dryers to juggle). Pay ~3/order + tip, cap 25.
+ * - One basket = one ~12 s Spin Cycle shift (Like a Dragon-style 3-step timing game: soap / wash / dry). Pay 2 per step + 3 per Perfect + 6 Spotless, cap 25. Work Again takes the next basket (empty shelf = tiny overtime pay).
  *   With an empty shelf: one short pocket-change fold (a few yen) until the next basket comes in.
  * - Washer hum + thunks: one looped buffer on the game's own audio graph (AUDIO.st.ctx -> fx bus), only while Ryo is in the room.
  * Wraps only. The shift has its own rAF only while its overlay is open (world paused); no new always-running loop. */
@@ -82375,9 +82375,9 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     ['npc_stall', 'Genji sent you? Good. I\u2019m Rei. I run the counter.'],
     ['npc_stall', 'People drop a basket and go. While you\u2019re off doing whatever it is you two do, orders come back and pile up.'],
     ['npc_stall', 'This counter shelf holds three baskets. Past three, I turn people away. So a full shelf is all the work there is.'],
-    ['npc_stall', 'One basket, one shift. Sort, wash, dry, fold, ring the bell. Pay\u2019s by the order. Perfect work gets a tip.'],
+    ['npc_stall', 'One basket, one shift: soap, wash, dry. Catch the needle in the green and I pay extra. Three perfect steps and it\u2019s a spotless shift.'],
     ['ryo', 'Laundry. Fine. Money\u2019s money.'],
-    ['aoi', 'Whites and colours. I\u2019m watching you, Ryo.']
+    ['aoi', 'Soap, wash, dry. I\u2019m watching you, Ryo.']
   ];
   var REI_AFTER = [
     'Not bad. The Tanakas will never know whose hands were on their towels.',
@@ -82386,8 +82386,9 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     'I used to stitch long coats. Now I fold other people\u2019s shirts. Pays about the same.',
     'Fold like that again and I\u2019ll start charging the customers extra.'
   ];
+  var REI_SPOTLESS = 'Spotless. Not a crease anywhere. The Tanakas are going to think the machines got an upgrade.';
   var REI_BAD = 'Rough one. The machines don\u2019t care, and the customers forget by Thursday.';
-  var REI_POCKET = 'Shelf\u2019s empty. There\u2019s a lost-and-found pile if you want pocket change. A few yen, no more.';
+  var REI_POCKET = 'Shelf\u2019s empty. There\u2019s a lost-and-found load if you want pocket change. A few yen, no more.';
   var REI_POCKET_DONE = 'That\u2019s all the lost-and-found I\u2019ve got. More baskets come in while you\u2019re out and about.';
   var REI_POCKET_PAID = 'There. Coins from the change tray. Don\u2019t tell the owner.';
   LN.LINES = { intro: REI_INTRO, after: REI_AFTER, bad: REI_BAD, pocket: REI_POCKET, pocketDone: REI_POCKET_DONE, pocketPaid: REI_POCKET_PAID };
@@ -82396,15 +82397,15 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     var L = st(), n = sync();
     if (n > 0) {
       W.dlg = true;
-      dialog(reiFace() + '<div class="tw"><p class="q">\u201c' + (n === 1 ? 'One basket on the shelf.' : n + ' baskets on the shelf.') + ' Take a shift?\u201d</p><p class="vst"><span>Baskets <b>' + n + '/3</b></span><span>About 90 seconds \u00b7 \u00a5 per order</span></p></div>',
+      dialog(reiFace() + '<div class="tw"><p class="q">\u201c' + (n === 1 ? 'One basket on the shelf.' : n + ' baskets on the shelf.') + ' Take a shift?\u201d</p><p class="vst"><span>Baskets <b>' + n + '/3</b></span><span>About 12 seconds \u00b7 3 quick steps</span></p></div>',
         [['Not now', function () { W.dlg = false; }], ['Take a shift', function () { W.dlg = false; startShift('shift'); }, 'hot']]);
       try { $('#wdlg').classList.add('scene'); ptLift(); } catch (e) {}
       return;
     }
     if (!L.pk) {
       W.dlg = true;
-      dialog(reiFace() + '<div class="tw"><p class="q">\u201c' + REI_POCKET + '\u201d</p><p class="vst"><span>Baskets <b>0/3</b></span><span>Fold three things \u00b7 a few yen</span></p></div>',
-        [['Not now', function () { W.dlg = false; }], ['Fold a few', function () { W.dlg = false; startShift('pocket'); }, 'hot']]);
+      dialog(reiFace() + '<div class="tw"><p class="q">\u201c' + REI_POCKET + '\u201d</p><p class="vst"><span>Baskets <b>0/3</b></span><span>One quick cycle \u00b7 a few yen</span></p></div>',
+        [['Not now', function () { W.dlg = false; }], ['Run a cycle', function () { W.dlg = false; startShift('pocket'); }, 'hot']]);
       try { $('#wdlg').classList.add('scene'); ptLift(); } catch (e) {}
       return;
     }
@@ -82422,6 +82423,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     var L = st();
     if (res.mode === 'pocket') return res.pay > 0 ? REI_POCKET_PAID : REI_BAD;
     if (res.done === 0) return REI_BAD;
+    if (res.spotless) return REI_SPOTLESS;
     var s = REI_AFTER[(L.li | 0) % REI_AFTER.length]; L.li = ((L.li | 0) + 1) % REI_AFTER.length; sv(); return s;
   }
   LN.afterLine = afterLine;
@@ -82447,8 +82449,9 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     else { if (L.pk || (L.b | 0) > 0) return false; L.pk = 1; sv(); }
     try { ev('world:ln:shift:start:' + mode); } catch (e) {}
     shift(mode, function (res) {
-      var Lx = st(); Lx.shifts = (Lx.shifts | 0) + (mode === 'shift' ? 1 : 0); Lx.earned = (Lx.earned | 0) + res.pay; sv();
       setTimeout(function () { talk([['npc_stall', afterLine(res)]]); }, 260);
+    }, function (res) {
+      var Lx = st(); if (Lx) { Lx.shifts = (Lx.shifts | 0) + (res.mode === 'pocket' ? 0 : 1); Lx.earned = (Lx.earned | 0) + res.pay; sv(); }
     });
     return true;
   }
@@ -82462,295 +82465,361 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   var ARW = ['L', 'R', 'U', 'D'];
   function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
-  function shift(mode, onDone) {
-    var POCKET = mode === 'pocket', R = rng(LN.seed != null ? LN.seed : (Date.now() & 0x7fffffff));
-    var T_END = POCKET ? 22 : 90, ARR = POCKET ? [] : [0, 4, 22, 40, 56], PAT = 62, WASH = 9, DRY = 7, GW = [0.62, 0.82];
-    var S = { t: 0, warp: 0, orders: [], next: 0, wash: [null, null, null], dry: [null, null], ready: [], sortO: null, sortI: 0, foldQ: [], foldO: null, foldI: 0, foldA: 0, pat: [], fb: [], pick: null, over: false, res: null, pocketClean: 0, pocketN: 0, pay: 0, left: 0 };
-    function pick(arr) { return arr[Math.floor(R() * arr.length)]; }
-    function newOrder(n) {
-      var load = R() < 0.5 ? 'W' : 'C', items = [], k;
-      for (k = 0; k < 3; k++) { var p = pick(load === 'W' ? PW : PC); items.push({ k: p[0], col: p[1], white: load === 'W' }); }
-      if (load === 'W' && R() < 0.6) items.splice(1 + Math.floor(R() * 3), 0, { k: 'sock', col: '#d23a2e', white: false, red: 1 });
-      else if (load === 'C' && R() < 0.35) items.splice(1 + Math.floor(R() * 3), 0, { k: 'shirt', col: '#f4f1e8', white: true });
-      var soap = load === 'W' ? (R() < 0.6 ? 0 : 1) : (R() < 0.5 ? 1 : R() < 0.6 ? 2 : 0), cyc = load === 'W' ? (R() < 0.6 ? 0 : 1) : (R() < 0.6 ? 2 : 1);
-      return { n: n, who: WHO[(n * 3 + Math.floor(R() * 8)) % WHO.length], load: load, soap: soap, cyc: cyc, items: items, keep: [], pat: PAT, left: PAT, stage: 'wait', q: { wrinkle: 0 } };
-    }
-    if (POCKET) { S.foldO = { n: 0, who: 'Lost & found', items: [{ k: 'towel', col: '#f4f1e8' }, { k: 'tee', col: '#2f8a6a' }, { k: 'shirt', col: '#f4f1e8' }], q: { wrinkle: 0 }, stage: 'fold', pocket: 1 }; S.foldO.keep = S.foldO.items.slice(); S.pocketN = 3; newPat(); }
-    function active() { return S.orders.filter(function (o) { return o.stage !== 'done' && o.stage !== 'gone'; }); }
-    function fb(s, c, x, y) { S.fb.push({ s: s, c: c || '#fff', x: x, y: y, t: 0 }); }
-    function newPat() { S.pat = []; for (var i = 0; i < 2; i++) { var a = pick(ARW); if (i && a === S.pat[0]) a = ARW[(ARW.indexOf(a) + 1 + Math.floor(R() * 3)) % 4]; S.pat.push(a); } S.foldA = 0; }
-    /* ---- actions (also the test API) ---- */
-    function flick(dir) {
-      var o = S.sortO; if (!o || S.over) return false; var it = o.items[S.sortI]; if (!it) return false;
-      var toWhite = dir === 'L', ok = toWhite === !!it.white;
-      if (o.load === 'W' && toWhite && it.red) { o.q.pink = 1; fb('PINK LOAD!', '#ff7ab8', 195, 520); blip('bad'); }
-      else if (!ok) { o.q.sort = 1; fb('Wrong pile', '#ffb08a', toWhite ? 60 : 330, 540); blip('bad'); }
-      else blip('ok');
-      if ((o.load === 'W') === toWhite) o.keep.push(it); /* goes in the load */
-      it.bin = dir; S.sortI++;
-      if (S.sortI >= o.items.length) { o.stage = 'ready'; S.ready.push(o); S.sortO = null; S.sortI = 0; fb('Load #' + o.n + ' sorted', '#bfffd0', 195, 600); }
-      return true;
-    }
-    function washer(i) {
-      if (S.over || S.pick) return false; var w = S.wash[i];
-      if (!w) { var o = S.ready.shift(); if (!o) { fb('Sort a load first', '#ffe08a', 70 + i * 127, 250); blip('bad'); return false; } S.wash[i] = { o: o, t: -1 }; o.stage = 'load'; S.pick = { wi: i, step: 0, o: o }; blip('ok'); return true; }
-      if (w.t >= 0 && w.t >= WASH) {
-        var di = S.dry[0] ? (S.dry[1] ? -1 : 1) : 0; if (di < 0) { fb('Dryers full', '#ffe08a', 70 + i * 127, 250); blip('bad'); return false; }
-        S.dry[di] = { o: w.o, k: 0 }; w.o.stage = 'dry'; S.wash[i] = null; blip('thunk'); return true;
-      }
-      return false;
-    }
-    function choose(n) {
-      var P = S.pick; if (!P || S.over) return false; var o = P.o;
-      if (P.step === 0) { P.soap = n; if (n !== o.soap) o.q.soap = 1; P.step = 1; blip(n === o.soap ? 'ok' : 'bad'); return true; }
-      if (n !== o.cyc) o.q.cyc = 1; blip(n === o.cyc ? 'ok' : 'bad');
-      var w = S.wash[P.wi]; if (w) { w.t = 0; o.stage = 'wash'; } S.pick = null; return true;
-    }
-    function pull(i, auto) {
-      var d = S.dry[i]; if (!d || S.over) return false; var o = d.o, k = d.k;
-      if (k < GW[0]) { o.q.damp = 1; fb('Damp!', '#9fd8ff', 70 + i * 127, 400); blip('bad'); }
-      else if (k > GW[1]) { o.q.shrunk = 1; fb(auto ? 'Shrunk! (left in)' : 'Shrunk!', '#ffb08a', 70 + i * 127, 400); blip('bad'); }
-      else { fb('Just right', '#bfffd0', 70 + i * 127, 400); blip('ok'); }
-      o.stage = 'dried'; S.foldQ.push(o); S.dry[i] = null; return true;
-    }
-    function dryer(i) { return pull(i, false); }
-    function swipe(dir) {
-      var o = S.foldO; if (!o || S.over || o.stage !== 'fold') return false;
-      var want = S.pat[S.foldA];
-      if (dir !== want) { o.q.wrinkle = (o.q.wrinkle | 0) + 1; o.wr = (o.wr | 0) + 1; fb('Wrinkled', '#ffb08a', 120, 700); blip('bad'); } else blip('ok');
-      S.foldA++;
-      if (S.foldA >= S.pat.length) {
-        if (o.pocket) { if (!o.wr) S.pocketClean++; o.wr = 0; }
-        o.wr = 0; S.foldI++;
-        if (S.foldI >= o.keep.length) { o.stage = o.pocket ? 'ring' : 'bag'; S.pat = []; }
-        else newPat();
-      }
-      return true;
-    }
-    function bag() { var o = S.foldO; if (!o || o.stage !== 'bag' || S.over) return false; o.stage = 'ring'; blip('ok'); return true; }
-    function ring() {
-      var o = S.foldO; if (!o || o.stage !== 'ring' || S.over) return false; blip('bell');
-      if (o.pocket) { S.foldO = null; end(); return true; }
-      o.stage = 'done'; var p = orderPay(o); o.paid = p.total; S.pay = shiftPay(S.orders.filter(function (q) { return q.stage === 'done'; }));
-      fb('+\u00a5' + p.base + (p.tip ? '  tip +\u00a5' + p.tip : ''), '#ffe08a', 195, 690); S.foldO = null; S.foldI = 0; return true;
-    }
-    function warp(sec) { S.warp += sec; tick(); }
-    function quit() { end(); }
-    /* ---- clock: real time capped at 0.5 s a frame (a hidden tab does not fast-forward the shift), stepped in 0.2 s slices ---- */
-    var lastF = performance.now();
-    function tick() {
-      var nowP = performance.now(), dt = Math.max(0, Math.min(0.5, (nowP - lastF) / 1000)) + S.warp; lastF = nowP; S.warp = 0;
-      while (dt > 1e-6 && !S.over) { var hh = Math.min(0.2, dt); step(hh); dt -= hh; }
-    }
-    function step(dt) {
-      S.t += dt;
-      if (S.over) return;
-      /* arrivals (max three tickets live) */
-      while (S.next < ARR.length && S.t >= ARR[S.next] && active().length < 3) { var o = newOrder(S.next + 1); S.orders.push(o); S.next++; blip('tap'); }
-      /* patience */
-      S.orders.forEach(function (o) {
-        if (o.stage === 'done' || o.stage === 'gone') return; o.left -= dt;
-        if (o.left <= 0) { o.stage = 'gone'; S.left++; fb(o.who + ' left', '#ff9a9a', 195, 120);
-          if (S.sortO === o) { S.sortO = null; S.sortI = 0; } S.ready = S.ready.filter(function (q) { return q !== o; }); S.foldQ = S.foldQ.filter(function (q) { return q !== o; });
-          S.wash.forEach(function (w, i) { if (w && w.o === o) { S.wash[i] = null; if (S.pick && S.pick.o === o) S.pick = null; } }); S.dry.forEach(function (d, i) { if (d && d.o === o) S.dry[i] = null; });
-          if (S.foldO === o) { S.foldO = null; S.foldI = 0; S.pat = []; } }
-      });
-      /* sort tray takes the oldest waiting basket */
-      if (!S.sortO) { var w0 = S.orders.filter(function (o) { return o.stage === 'wait'; })[0]; if (w0) { S.sortO = w0; S.sortI = 0; w0.stage = 'sort'; } }
-      /* machines */
-      S.wash.forEach(function (w) { if (w && w.t >= 0 && w.t < WASH) { w.t += dt; if (w.t >= WASH) { blip('thunk'); fb('Washer done', '#bfe8ff', 195, 250); } } });
-      S.dry.forEach(function (d, i) { if (d) { d.k += dt / DRY; if (d.k >= 1.08) pull(i, true); } });
-      /* fold table takes the oldest dried load */
-      if (!S.foldO && S.foldQ.length) { S.foldO = S.foldQ.shift(); S.foldO.stage = 'fold'; S.foldI = 0; if (!S.foldO.keep.length) S.foldO.keep = [{ k: 'towel', col: '#f4f1e8' }]; newPat(); }
-      if (S.t >= T_END) { end(); return; }
-      if (!POCKET && S.next >= ARR.length && !active().length) end();
-    }
-    function end() {
-      if (S.over) return; S.over = true;
-      var done = S.orders.filter(function (o) { return o.stage === 'done'; }), pay, res;
-      if (POCKET) { pay = pocketPay(S.pocketClean, S.pocketN); res = { mode: 'pocket', pay: pay, clean: S.pocketClean, n: S.pocketN, done: S.pocketClean }; }
-      else {
-        pay = shiftPay(done); var tips = 0; done.forEach(function (o) { tips += orderPay(o).tip; });
-        res = { mode: 'shift', pay: pay, done: done.length, total: S.orders.length, tips: tips, left: S.left, pink: S.orders.filter(function (o) { return o.q.pink; }).length, shrunk: S.orders.filter(function (o) { return o.q.shrunk; }).length, damp: S.orders.filter(function (o) { return o.q.damp; }).length, cap: PAY_CAP };
-      }
-      SAVE.items = (SAVE.items | 0) + pay; try { bumpItems(); } catch (e) {} try { hud(); } catch (e2) {} sv();
-      if (pay) { try { AU.play('coins', { gain: 0.6 }); } catch (e3) {} }
-      S.res = res; try { ev('world:ln:shift:end:' + res.mode + ':' + pay); } catch (e4) {}
-      showResult();
-    }
-    /* ---- overlay ---- */
-    var ov = document.createElement('div'); ov.id = 'lnShift'; ov.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:9500;background:#120c10;touch-action:none;-webkit-user-select:none;user-select:none';
+  /* ---------- the shift: SPIN CYCLE (Like a Dragon-style 3-step timing game, Erik) ----------
+   * Step 1 Add Soap -> Step 2 Spin Wash -> Step 3 Hot Dry (~12 s). One needle on one wide bar, a bright green PERFECT zone in the centre with
+   * yellow GOOD zones either side, and one big button (tap / click / Space). The room art is untouched; the close-up reuses its own washer/dryer painters.
+   * Pay: yen 2 per step that is Perfect or Good, +3 per Perfect, +6 "Spotless Shift!" for 3-for-3 Perfect (max 21; cap 25). SAVE.items is the yen.
+   * Work Again takes the next basket from Rei's shelf; with an empty shelf it is overtime (tiny pay) so the shelf still limits the real money.
+   * Own rAF only while the overlay is open (world paused); nothing runs afterwards. */
+  var STEPS = [
+    { key: 'soap', name: 'Add Soap', btn: 'POUR SOAP', col: '#2f86e0', dk: '#17508f', T: 1.3, ph: 0.07 },
+    { key: 'wash', name: 'Spin Wash', btn: 'RUN WASH', col: '#12a4b5', dk: '#0a6470', T: 1.05, ph: 0.065 },
+    { key: 'dry', name: 'Hot Dry', btn: 'SPIN DRY', col: '#e8702a', dk: '#9c4210', T: 0.8, ph: 0.06 }
+  ];
+  var GOOD_W = 0.14, BASE_STEP = 2, PERF_BONUS = 3, SPOT_BONUS = 6, RUN_TIMEOUT = 4.5, BARW = 350, FX_T = 1.3, OVERTIME_CAP = 1;
+  var RLAB = { perfect: 'PERFECT!', good: 'GOOD!', miss: 'OOPS!' }, RCOL = { perfect: '#3df08a', good: '#ffd23f', miss: '#ff6a5a' };
+  var INSTR = 'Tap when the needle hits the green zone!';
+  LN.STEPS = STEPS; LN.timeScale = 1; LN.INSTR = INSTR;
+  function rate(n, i) { var d = Math.abs(n - 0.5), s = STEPS[i]; return d <= s.ph ? 'perfect' : d <= s.ph + GOOD_W ? 'good' : 'miss'; }
+  LN.rate = rate;
+  function spinPay(rat, cap) {
+    var rows = [], sum = 0, perf = 0, i;
+    for (i = 0; i < 3; i++) { var r = rat[i], b = (r === 'perfect' || r === 'good') ? BASE_STEP : 0, x = r === 'perfect' ? PERF_BONUS : 0; if (r === 'perfect') perf++; rows.push({ r: r || null, base: b, bonus: x, pay: b + x }); sum += b + x; }
+    var spot = perf === 3; if (spot) sum += SPOT_BONUS;
+    var total = Math.max(0, Math.min(cap, sum));
+    return { rows: rows, spot: spot, perfect: perf, sum: sum, total: total, capped: total < sum };
+  }
+  LN.spinPay = spinPay;
+  function tri(p) { var m = p % 2; return m < 1 ? m : 2 - m; }
+  function snd(nm, o) { try { var AU = root.AUDIO; if (AU && AU.play && (typeof AU.has !== 'function' || AU.has(nm))) AU.play(nm, o || {}); } catch (e) {} }
+  function tones(L) {
+    var A = root.AUDIO && root.AUDIO.st; if (!A || !A.ctx || A.sfxOn === false) return;
+    try {
+      var c = A.ctx, t = c.currentTime, v = (A.sfxVol == null ? 1 : A.sfxVol), bus = A.fx || A.master; if (!bus) return;
+      L.forEach(function (p) { var o = c.createOscillator(), gn = c.createGain(), t0 = t + (p[4] || 0); o.type = p[1]; o.frequency.value = p[0]; gn.gain.setValueAtTime(0.0001, t0); gn.gain.exponentialRampToValueAtTime(Math.max(0.0002, p[2] * v), t0 + 0.012); gn.gain.exponentialRampToValueAtTime(0.0001, t0 + p[3]); o.connect(gn); gn.connect(bus); o.start(t0); o.stop(t0 + p[3] + 0.03); });
+    } catch (e) {}
+  }
+  var TONE = {
+    perfect: [[1047, 'triangle', 0.2, 0.14, 0], [1319, 'triangle', 0.2, 0.14, 0.07], [1568, 'triangle', 0.22, 0.32, 0.14]],
+    good: [[784, 'triangle', 0.18, 0.16, 0], [988, 'triangle', 0.14, 0.22, 0.08]],
+    miss: [[190, 'square', 0.07, 0.16, 0], [120, 'square', 0.07, 0.3, 0.12]],
+    ready: [[660, 'triangle', 0.07, 0.08, 0]],
+    spot: [[784, 'triangle', 0.2, 0.15, 0], [988, 'triangle', 0.2, 0.15, 0.1], [1175, 'triangle', 0.2, 0.15, 0.2], [1568, 'triangle', 0.24, 0.5, 0.3]]
+  };
+  function againMode() { var L = st(); if (L && L.open && sync() > 0) { L.b = Math.max(0, (L.b | 0) - 1); sv(); paintBaskets(); return 'shift'; } return 'overtime'; }
+
+  function shift(mode, onDone, onRun) {
+    var CAPS = { shift: PAY_CAP, pocket: POCKET_CAP, overtime: OVERTIME_CAP };
+    var S = { mode: mode, step: 0, ph: 'intro', pt: 0, nt: 0, rt: 0, n: 0, rat: [], over: false, res: null, runs: 1, clock: 0, ang: 0, wob: 0, puddle: 0, gush: 0, slide: 1, pour: 0, emit: 0, stack: null, pile: null, boot: 0 };
+    var P = [], FL = [];
+    var ov = document.createElement('div'); ov.id = 'lnShift'; ov.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:9500;background:#120c10;touch-action:none;-webkit-user-select:none;user-select:none;overflow:hidden';
     (document.body || document.documentElement).appendChild(ov); W.paused = true; W.dlg = true;
     /* the paused world is fully covered: stop painting it (visibility keeps layout) */
     var WV = document.getElementById('wv'), wvVis = WV ? WV.style.visibility : ''; if (WV) WV.style.visibility = 'hidden';
-    var cv = document.createElement('canvas'); ov.appendChild(cv);
     var vw = innerWidth, vh = innerHeight, dpr = Math.min(2, root.devicePixelRatio || 1), sc = Math.min(vw / 390, vh / 844), ox = (vw - 390 * sc) / 2, oy = (vh - 844 * sc) / 2;
-    cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); cv.style.cssText = 'position:absolute;left:0;top:0;width:' + vw + 'px;height:' + vh + 'px';
-    var g = cv.getContext('2d');
-    function mkBtn(label, x, y, w, h, fn, id2) { var b = document.createElement('button'); b.textContent = label; if (id2) b.id = id2; b.style.cssText = 'position:absolute;left:' + (ox + x * sc) + 'px;top:' + (oy + y * sc) + 'px;width:' + Math.max(44, w * sc) + 'px;height:' + Math.max(44, h * sc) + 'px;border-radius:12px;border:3px solid #2a211c;background:#fdf8ea;color:#2a211c;font:900 ' + Math.round(15 * sc) + 'px system-ui,sans-serif;z-index:2'; b.addEventListener('click', function (e) { e.stopPropagation(); fn(); }); ov.appendChild(b); return b; }
-    var stopB = mkBtn('Stop', 316, 6, 68, 44, function () { quit(); }, 'lnStop');
-    /* static plate */
-    var plate = document.createElement('canvas'); plate.width = cv.width; plate.height = cv.height; var p = plate.getContext('2d');
-    p.fillStyle = '#1a1418'; p.fillRect(0, 0, plate.width, plate.height); p.setTransform(dpr * sc, 0, 0, dpr * sc, ox * dpr, oy * dpr);
-    for (var yy = 0; yy < 844; yy += 30) for (var xx = 0, a = 0; xx < 390; xx += 30, a++) { p.fillStyle = ((xx / 30 + yy / 30) | 0) % 2 ? '#d9d3bd' : '#a9bfa4'; p.fillRect(xx, yy, 30, 30); }
-    p.fillStyle = 'rgba(20,14,18,.55)'; p.fillRect(0, 0, 390, 844);
-    box(p, 4, 4, 382, 48, '#fdf8ea', 3, 10); jp(p, POCKET ? 'POCKET CHANGE' : '\u30b3\u30a4\u30f3\u30e9\u30f3\u30c9\u30ea\u30fc \u00b7 SHIFT', 12, 18, 13, '#c0392b', 'left');
-    if (!POCKET) {
-      box(p, 4, 58, 382, 116, 'rgba(60,40,30,.75)', 3, 10); jp(p, 'TICKETS', 12, 66, 9, '#f6e6a0', 'left');
-      box(p, 4, 180, 382, 144, 'rgba(70,90,100,.65)', 3, 10); jp(p, 'WASHERS \u00b7 tap empty to load', 12, 188, 9, '#dff4ff', 'left');
-      box(p, 4, 330, 382, 134, 'rgba(100,70,50,.65)', 3, 10); jp(p, 'DRYERS \u00b7 pull in the green', 12, 338, 9, '#ffe7c8', 'left');
-      box(p, 262, 352, 118, 104, 'rgba(0,0,0,.25)', 2, 8); jp(p, 'SORTED', 321, 362, 9, '#bfffd0');
-      box(p, 4, 470, 382, 182, 'rgba(50,70,60,.65)', 3, 10); jp(p, 'SORT \u00b7 flick \u2190 whites  colours \u2192', 12, 478, 9, '#d8ffe8', 'left');
-      box(p, 10, 492, 98, 152, '#f2efe6', 3, 10); jp(p, 'WHITES', 59, 506, 12, INK); box(p, 282, 492, 98, 152, '#4a6a9a', 3, 10); jp(p, 'COLOURS', 331, 506, 12, '#fdf8ea');
-      basketArt(p, 59, 610, 0.9, '#e8e2d2'); basketArt(p, 331, 610, 0.9, '#d0609a');
+    function el(tag, css, parent, txt) { var e = document.createElement(tag); if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; if (parent) parent.appendChild(e); return e; }
+    var FONT = 'system-ui,-apple-system,"Hiragino Sans","Noto Sans CJK JP",sans-serif', FONTH = 'system-ui,-apple-system,sans-serif' /* no double quotes: it goes inside style="" */;
+    var stage = el('div', 'position:absolute;left:' + ox + 'px;top:' + oy + 'px;width:390px;height:844px;transform:scale(' + sc + ');transform-origin:0 0;overflow:hidden;box-sizing:border-box;font-family:' + FONT, ov);
+    stage.id = 'lnStage';
+    var cv = el('canvas', 'position:absolute;left:0;top:0;width:390px;height:844px;z-index:1', stage);
+    cv.width = Math.round(390 * sc * dpr); cv.height = Math.round(844 * sc * dpr);
+    var g = cv.getContext('2d'), CK = cv.width / 390, CKY = cv.height / 844;
+
+    /* ---- UI: step header + the one-line instruction (always visible), progress chips ---- */
+    var head = el('div', 'position:absolute;left:0;top:0;width:390px;height:116px;background:linear-gradient(#120c10 0%,rgba(18,12,16,.93) 78%,rgba(18,12,16,0));z-index:3;pointer-events:none;box-sizing:border-box', stage); head.id = 'lnHead';
+    var stepEl = el('div', 'position:absolute;left:10px;top:8px;width:370px;height:36px;border-radius:18px;background:#fdf8ea;border:3px solid #2a211c;box-sizing:border-box;color:#2a211c;text-align:center;font:900 20px/30px ' + FONT, head); stepEl.id = 'lnStep';
+    var instEl = el('div', 'position:absolute;left:6px;top:49px;width:378px;height:26px;text-align:center;color:#fff;white-space:nowrap;font:900 16px/26px ' + FONT + ';text-shadow:0 2px 0 #000,0 0 6px #000', head, INSTR); instEl.id = 'lnInstr';
+    var chips = [0, 1, 2].map(function (k) { var c = el('div', 'position:absolute;top:80px;left:' + (10 + k * 129) + 'px;width:112px;height:28px;border-radius:14px;border:3px solid #2a211c;box-sizing:border-box;text-align:center;font:900 12px/22px ' + FONT + ';color:#fdf8ea;background:rgba(253,248,234,.18)', head); c.id = 'lnC' + k; return c; });
+    /* ---- the bar ---- */
+    var barBox = el('div', 'position:absolute;left:0;top:0;width:390px;height:0;z-index:3', stage); barBox.id = 'lnBarBox';
+    var labL = el('div', 'position:absolute;top:575px;width:90px;margin-left:-45px;text-align:center;font:900 12px/16px ' + FONT + ';color:#ffd23f;text-shadow:0 1px 0 #000', barBox, 'GOOD');
+    var labP = el('div', 'position:absolute;top:575px;width:90px;margin-left:-45px;text-align:center;font:900 13px/16px ' + FONT + ';color:#3df08a;text-shadow:0 1px 0 #000', barBox, 'PERFECT');
+    var labR = el('div', 'position:absolute;top:575px;width:90px;margin-left:-45px;text-align:center;font:900 12px/16px ' + FONT + ';color:#ffd23f;text-shadow:0 1px 0 #000', barBox, 'GOOD');
+    var bar = el('div', 'position:absolute;left:20px;top:608px;width:' + BARW + 'px;height:50px;border-radius:12px;background:#5a2f3f;box-shadow:0 0 0 4px #2a211c;overflow:hidden', barBox); bar.id = 'lnBar';
+    var zL = el('div', 'position:absolute;top:0;height:50px;background:repeating-linear-gradient(135deg,#ffd23f 0 10px,#f0b820 10px 20px)', bar); zL.id = 'lnGoodL';
+    var zR = el('div', 'position:absolute;top:0;height:50px;background:repeating-linear-gradient(135deg,#ffd23f 0 10px,#f0b820 10px 20px)', bar); zR.id = 'lnGoodR';
+    var zP = el('div', 'position:absolute;top:0;height:50px;background:linear-gradient(#7dffb0,#1fd36a);box-shadow:0 0 14px 3px #6dffaa,inset 0 0 0 2px #e6fff0', bar); zP.id = 'lnPerfect';
+    var needle = el('div', 'position:absolute;left:0;top:599px;width:12px;height:68px;border-radius:6px;background:#fff;border:3px solid #2a211c;box-sizing:border-box;box-shadow:0 0 10px 2px rgba(255,255,255,.85);will-change:transform', barBox); needle.id = 'lnNeedle';
+    /* ---- the one big button ---- */
+    var go = el('button', 'position:absolute;left:20px;top:690px;width:350px;height:100px;border-radius:22px;border:5px solid #2a211c;color:#fff;z-index:4;font:900 34px/1 ' + FONT + ';letter-spacing:1px;text-shadow:0 3px 0 rgba(0,0,0,.45);touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none', stage, 'POUR SOAP'); go.id = 'lnGo'; go.type = 'button';
+    var hint = el('div', 'position:absolute;left:0;top:800px;width:390px;text-align:center;font:700 12px/16px ' + FONT + ';color:rgba(255,255,255,.55);z-index:3;pointer-events:none', stage, 'Tap the button \u00b7 or press Space'); hint.id = 'lnHint';
+    var card = el('div', 'position:absolute;left:0;top:0;width:390px;height:844px;z-index:6;background:rgba(10,6,12,.72);display:none', stage); card.id = 'lnCard';
+
+    function setStepUI() {
+      var i = S.step, s = STEPS[i];
+      stepEl.textContent = 'Step ' + (i + 1) + '/3 \u00b7 ' + s.name; go.textContent = s.btn;
+      go.style.background = 'linear-gradient(' + s.col + ',' + s.dk + ')';
+      var gw = GOOD_W * BARW, pw = s.ph * 2 * BARW, c0 = BARW / 2;
+      zP.style.left = (c0 - pw / 2) + 'px'; zP.style.width = pw + 'px';
+      zL.style.left = (c0 - pw / 2 - gw) + 'px'; zL.style.width = gw + 'px';
+      zR.style.left = (c0 + pw / 2) + 'px'; zR.style.width = gw + 'px';
+      labL.style.left = (20 + c0 - pw / 2 - gw / 2) + 'px'; labR.style.left = (20 + c0 + pw / 2 + gw / 2) + 'px'; labP.style.left = (20 + c0) + 'px';
+      chips.forEach(function (c, k) {
+        var r = S.rat[k], nm = STEPS[k].name.split(' ')[1];
+        c.textContent = r ? (k + 1) + ' \u00b7 ' + RLAB[r].replace('!', '') : (k + 1) + ' \u00b7 ' + nm;
+        c.style.background = r ? RCOL[r] : (k === i ? '#fdf8ea' : 'rgba(253,248,234,.18)'); c.style.color = r ? '#2a211c' : (k === i ? '#2a211c' : '#fdf8ea');
+      });
+      setNeedle(S.n); setBtn(S.ph === 'run');
     }
-    var FY = POCKET ? 300 : 658;
-    box(p, 4, FY, 382, POCKET ? 420 : 182, 'rgba(120,100,70,.7)', 3, 10); jp(p, 'FOLD \u00b7 swipe the arrows', 12, FY + 8, 9, '#fff2d0', 'left');
-    box(p, 12, FY + 22, 228, POCKET ? 300 : 152, '#e8e2d2', 3, 8);
-    if (POCKET) { jp(p, 'Rei: \u201cThree from the lost-and-found. Fold them neat.\u201d', 195, 220, 12, '#fdf8ea'); }
-    p.setTransform(1, 0, 0, 1, 0, 0);
-    /* buttons on canvas: bag + ring (drawn, hit-tested; 116x56 and 116x60 logical) */
-    var BAG = POCKET ? null : [250, FY + 26, 128, 62], RING = POCKET ? [250, FY + 230, 128, 80] : [250, FY + 100, 128, 68];
-    function inR(r, x, y) { return r && x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; }
-    var WR = [[10, 198, 118, 122], [137, 198, 118, 122], [264, 198, 118, 122]], DR = [[10, 348, 118, 110], [137, 348, 118, 110]];
-    var PK = [[14, 196, 118, 58], [136, 196, 118, 58], [258, 196, 118, 58]], PK2 = [[14, 262, 118, 58], [136, 262, 118, 58], [258, 262, 118, 58]];
-    /* ---- input ---- */
-    var down = null;
-    function lp(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left - ox) / sc, (e.clientY - r.top - oy) / sc]; }
-    function onDown(e) { if (S.over) return; e.preventDefault(); down = lp(e); down.t = performance.now(); }
-    function onUp(e) {
-      if (!down || S.over) { down = null; return; } var q = lp(e), dx = q[0] - down[0], dy = q[1] - down[1], d0 = down; down = null;
-      if (Math.hypot(dx, dy) > 26) {
-        var dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'L' : 'R') : (dy < 0 ? 'U' : 'D');
-        if (!POCKET && d0[1] >= 470 && d0[1] < 652) { if (dir === 'L' || dir === 'R') flick(dir); return; }
-        if (d0[1] >= FY) { swipe(dir); return; }
-        return;
+    function setNeedle(n) { needle.style.transform = 'translateX(' + (20 + n * BARW - 6) + 'px)'; }
+    function setBtn(on) { go.style.opacity = on ? '1' : '0.5'; go.style.filter = on ? '' : 'saturate(.5)'; go.setAttribute('aria-disabled', on ? 'false' : 'true'); }
+
+    /* ---- static plate: the laundromat's own wall + checker floor + neighbouring washers, painted with the room's helpers ---- */
+    var plate = document.createElement('canvas'); plate.width = cv.width; plate.height = cv.height; var p = plate.getContext('2d'); p.setTransform(CK, 0, 0, CKY, 0, 0);
+    p.fillStyle = '#efe6cf'; p.fillRect(0, 0, 390, 300); p.fillStyle = '#9cc7b4'; p.fillRect(0, 150, 390, 150);
+    p.strokeStyle = 'rgba(40,70,60,.25)'; p.lineWidth = 1; for (var tx = 0; tx < 390; tx += 22) { p.beginPath(); p.moveTo(tx, 150); p.lineTo(tx, 300); p.stroke(); } for (var ty = 150; ty < 300; ty += 22) { p.beginPath(); p.moveTo(0, ty); p.lineTo(390, ty); p.stroke(); }
+    p.fillStyle = '#6f9a88'; p.fillRect(0, 146, 390, 6);
+    for (var fj = 300, fb = 0; fj < 844; fj += 40, fb++) for (var fi = 0, fa = 0; fi < 390; fi += 40, fa++) { p.fillStyle = (fa + fb) % 2 ? '#d9d3bd' : '#a9bfa4'; p.fillRect(fi, fj, 40, 40); }
+    p.fillStyle = 'rgba(0,0,0,.22)'; p.fillRect(0, 300, 390, 12);
+    box(p, 95, 6, 200, 12, '#f8fbff', 2, 6); glow(p, 195, 70, 240, 'rgba(230,250,255,.24)');
+    p.save(); p.translate(-50, 196); p.scale(1.25, 1.25); washer(p, 0, 0, 86, 150, 2, true); p.restore();
+    p.save(); p.translate(332, 196); p.scale(1.25, 1.25); washer(p, 0, 0, 86, 150, 3, false); p.restore();
+    p.fillStyle = 'rgba(14,9,18,.66)'; p.fillRect(0, 566, 390, 278);
+    var vg = p.createRadialGradient(195, 330, 160, 195, 400, 620); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,6,14,.38)'); p.fillStyle = vg; p.fillRect(0, 0, 390, 844);
+
+    /* ---- the machines: the room's own painters scaled up ---- */
+    var MS = 2.1, WX = 195 - 43 * MS, WY = 160, DX = 195 - 46 * MS, DY = 160, BASE = 160 + 150 * MS;
+    var WC = [195, WY + 92 * MS, 31 * MS], DC = [195, DY + 84.5 * MS, 35 * MS];
+    var CLO = ['#f2efe6', '#3a6ea0', '#c0392b', '#e070a8'];
+    function ease(u) { u = Math.max(0, Math.min(1, u)); return 1 - Math.pow(1 - u, 3); }
+    function drum(c, water, ang, foam, warm) {
+      var cx = c[0], cy = c[1], R = c[2] - 3;
+      g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip();
+      g.fillStyle = warm ? '#e8a050' : water ? '#3f7fb8' : '#26303c'; g.fillRect(cx - R, cy - R, R * 2, R * 2);
+      if (warm) glow(g, cx, cy, R, 'rgba(255,230,160,.9)');
+      if (water || warm) {
+        for (var k = 0; k < 4; k++) { var a = ang + k * 1.57, x = cx + Math.cos(a) * R * 0.52, y = cy + Math.sin(a) * R * 0.52; g.save(); g.translate(x, y); g.rotate(a * 1.3); g.fillStyle = CLO[k]; g.fillRect(-15, -10, 30, 20); g.lineWidth = 2.5; g.strokeStyle = INK; g.strokeRect(-15, -10, 30, 20); g.restore(); }
+        g.strokeStyle = water ? 'rgba(255,255,255,.4)' : 'rgba(255,240,200,.45)'; g.lineWidth = 3; for (var q = 0; q < 3; q++) { g.beginPath(); g.arc(cx, cy, R * (0.3 + q * 0.22), ang * 1.5 + q, ang * 1.5 + q + 1.6); g.stroke(); }
       }
-      tap(d0[0], d0[1]);
+      if (foam > 0) { for (var f = 0; f < 9; f++) { var fa = f * 2.4, fr = R * (0.2 + (f % 4) * 0.2), fx = cx + Math.cos(fa) * fr, fy = cy + Math.sin(fa) * fr * 0.9, rr = (9 + (f % 3) * 6) * Math.min(1, foam); g.beginPath(); g.arc(fx, fy, rr, 0, 7); g.fillStyle = 'rgba(255,255,255,.92)'; g.fill(); g.lineWidth = 2; g.strokeStyle = 'rgba(120,170,210,.8)'; g.stroke(); } }
+      g.restore();
+      g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 6; g.beginPath(); g.arc(cx, cy, R - 10, Math.PI * 1.1, Math.PI * 1.5); g.stroke();
     }
-    function tap(x, y) {
-      if (S.pick) { var row = S.pick.step === 0 ? PK : PK2; for (var i = 0; i < 3; i++) if (inR(row[i], x, y)) { choose(i); return; } return; }
-      if (!POCKET) { for (var w = 0; w < 3; w++) if (inR(WR[w], x, y)) { washer(w); return; } for (var d = 0; d < 2; d++) if (inR(DR[d], x, y)) { dryer(d); return; } }
-      if (inR(BAG, x, y)) { bag(); return; } if (inR(RING, x, y)) { ring(); return; }
+    function foamBlob(x, y, r, a) { g.globalAlpha = a == null ? 1 : a; g.fillStyle = '#fff'; g.strokeStyle = 'rgba(70,110,150,.85)'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.arc(x - r * 0.3, y - r * 0.3, r * 0.28, 0, 7); g.fillStyle = 'rgba(200,230,255,.9)'; g.fill(); g.globalAlpha = 1; }
+    function star(x, y, r, col, a) { g.save(); g.globalAlpha = a; g.translate(x, y); g.fillStyle = col; g.beginPath(); for (var k = 0; k < 8; k++) { var rr = k % 2 ? r * 0.28 : r, an = k * Math.PI / 4; g.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } g.closePath(); g.fill(); g.restore(); }
+    function bottle(cx, cy, ang) {
+      g.save(); g.translate(cx, cy); g.rotate(ang);
+      box(g, -18, -20, 36, 54, '#2f86e0', 3, 9); box(g, -9, -32, 18, 14, '#fdf8ea', 3, 3); box(g, -12, -4, 24, 24, '#fdf8ea', 2, 4); jp(g, 'SOAP', 0, 8, 9, '#2f86e0');
+      g.restore();
     }
-    function key(e) { var k = e.key, m = { ArrowLeft: 'L', ArrowRight: 'R', ArrowUp: 'U', ArrowDown: 'D' }; if (S.over) return; if (m[k]) { e.preventDefault(); if (S.sortO && (k === 'ArrowLeft' || k === 'ArrowRight') && !(S.foldO && S.foldO.stage === 'fold' && e.shiftKey)) flick(m[k]); else swipe(m[k]); } if (k === 'Escape') quit(); }
-    cv.addEventListener('pointerdown', onDown); cv.addEventListener('pointerup', onUp); cv.addEventListener('pointercancel', function () { down = null; }); document.addEventListener('keydown', key);
-    /* ---- drawing ---- */
-    function L(x) { return x; }
-    function piece(g2, it, x, y, s) {
-      g2.save(); g2.translate(x, y); g2.scale(s, s); g2.fillStyle = it.col; g2.strokeStyle = INK; g2.lineWidth = 3; g2.beginPath();
-      var k = it.k;
-      if (k === 'shirt' || k === 'tee' || k === 'sweater') { g2.moveTo(-34, -22); g2.lineTo(-14, -28); g2.lineTo(-6, -20); g2.lineTo(6, -20); g2.lineTo(14, -28); g2.lineTo(34, -22); g2.lineTo(44, -2); g2.lineTo(28, 4); g2.lineTo(28, 30); g2.lineTo(-28, 30); g2.lineTo(-28, 4); g2.lineTo(-44, -2); g2.closePath(); }
-      else if (k === 'vest') { g2.moveTo(-14, -30); g2.lineTo(-8, -30); g2.quadraticCurveTo(0, -16, 8, -30); g2.lineTo(14, -30); g2.lineTo(26, -8); g2.lineTo(26, 30); g2.lineTo(-26, 30); g2.lineTo(-26, -8); g2.closePath(); }
-      else if (k === 'towel' || k === 'sheet') { g2.rect(k === 'sheet' ? -44 : -36, -26, k === 'sheet' ? 88 : 72, 52); }
-      else if (k === 'jeans') { g2.moveTo(-26, -30); g2.lineTo(26, -30); g2.lineTo(30, 32); g2.lineTo(8, 32); g2.lineTo(0, -2); g2.lineTo(-8, 32); g2.lineTo(-30, 32); g2.closePath(); }
-      else if (k === 'skirt') { g2.moveTo(-18, -24); g2.lineTo(18, -24); g2.lineTo(34, 26); g2.lineTo(-34, 26); g2.closePath(); }
-      else if (k === 'sock') { g2.moveTo(-10, -30); g2.lineTo(8, -30); g2.lineTo(8, 8); g2.lineTo(26, 14); g2.lineTo(24, 30); g2.lineTo(-10, 26); g2.closePath(); }
-      g2.fill(); g2.stroke();
-      if (k === 'towel') { g2.fillStyle = 'rgba(80,140,200,.5)'; g2.fillRect(-36, -18, 72, 6); g2.fillRect(-36, 12, 72, 6); }
-      if (k === 'sweater') { g2.strokeStyle = 'rgba(0,0,0,.25)'; for (var r = -12; r < 30; r += 8) { g2.beginPath(); g2.moveTo(-26, r); g2.lineTo(26, r); g2.stroke(); } }
-      if (k === 'shirt') { g2.fillStyle = INK; for (var bt = 0; bt < 3; bt++) { g2.beginPath(); g2.arc(0, -10 + bt * 12, 2, 0, 7); g2.fill(); } }
-      if (k === 'jeans') { g2.strokeStyle = 'rgba(255,220,140,.6)'; g2.lineWidth = 2; g2.beginPath(); g2.moveTo(-22, -22); g2.lineTo(22, -22); g2.stroke(); }
-      g2.restore();
+    function pile(x, y, t) {
+      var k = 1 + Math.sin(t * 6) * 0.015;
+      g.save(); g.translate(x, y); g.scale(k, k);
+      g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(0, 18, 86, 14, 0, 0, 7); g.fill();
+      var B = [[-48, 0, 40, 24, -0.3, '#3a6ea0'], [30, -4, 44, 24, 0.35, '#e070a8'], [-8, -16, 46, 26, 0.1, '#f2efe6'], [-30, -30, 32, 20, -0.5, '#c0392b'], [24, -28, 34, 20, 0.6, '#f2efe6'], [0, -42, 26, 16, 0.2, '#3a6ea0']];
+      B.forEach(function (b) { g.save(); g.translate(b[0], b[1]); g.rotate(b[4]); g.beginPath(); g.ellipse(0, 0, b[2], b[3], 0, 0, 7); g.fillStyle = b[5]; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); g.restore(); });
+      g.lineWidth = 11; g.strokeStyle = INK; g.lineCap = 'round'; g.beginPath(); g.moveTo(52, -6); g.bezierCurveTo(96, -20, 84, 20, 60, 14); g.stroke(); g.lineWidth = 6; g.strokeStyle = '#e070a8'; g.stroke();
+      g.lineWidth = 9; g.strokeStyle = INK; g.beginPath(); g.moveTo(-46, 10); g.bezierCurveTo(-82, 26, -90, -6, -70, -22); g.stroke(); g.lineWidth = 5; g.strokeStyle = '#3a6ea0'; g.stroke();
+      g.beginPath(); g.ellipse(-8, -52, 11, 6, 0.3, 0, 7); g.fillStyle = '#c0392b'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = INK; g.stroke();
+      g.restore(); g.lineCap = 'butt';
     }
-    function arrow(g2, dir, x, y, on1, done1) {
-      g2.save(); g2.translate(x, y); g2.rotate({ R: 0, D: Math.PI / 2, L: Math.PI, U: -Math.PI / 2 }[dir]);
-      g2.beginPath(); g2.moveTo(-18, -8); g2.lineTo(4, -8); g2.lineTo(4, -18); g2.lineTo(22, 0); g2.lineTo(4, 18); g2.lineTo(4, 8); g2.lineTo(-18, 8); g2.closePath();
-      g2.fillStyle = done1 ? '#7ad890' : on1 ? '#ffd860' : 'rgba(255,255,255,.45)'; g2.fill(); g2.lineWidth = 3; g2.strokeStyle = INK; g2.stroke(); g2.restore();
+    function stack(x, y, layers, sq) {
+      g.save(); g.translate(x, y); g.scale(1 + sq * 0.12, 1 - sq * 0.12);
+      g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(0, 4, 72, 11, 0, 0, 7); g.fill();
+      var C = ['#f2efe6', '#3a6ea0', '#e070a8', '#f7f4ea'];
+      for (var k = 0; k < layers; k++) { var yy = -(k + 1) * 24, w = 118 - (k % 2) * 6; box(g, -w / 2, yy, w, 24, C[k % 4], 3, 6); g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-w / 2 + 12, yy + 8); g.lineTo(w / 2 - 12, yy + 8); g.stroke(); }
+      g.restore();
     }
-    function draw() {
-      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(plate, 0, 0);
-      g.setTransform(dpr * sc, 0, 0, dpr * sc, ox * dpr, oy * dpr);
-      var left = Math.max(0, T_END - S.t);
-      jp(g, Math.ceil(left) + 's', 200, 30, 18, left < 15 ? '#c0392b' : INK); if (!POCKET) jp(g, '\u00a5' + S.pay, 270, 30, 18, '#2a7a3a');
-      if (!POCKET) {
-        /* tickets */
-        var tk = active().slice(0, 3);
-        for (var i = 0; i < 3; i++) {
-          var x = 10 + i * 126, y = 76, o = tk[i];
-          if (!o) { box(g, x, y, 118, 92, 'rgba(255,255,255,.08)', 0, 6); continue; }
-          box(g, x, y, 118, 92, '#fdf8ea', 3, 6); jp(g, '#' + o.n + ' ' + o.who, x + 6, y + 12, 10, INK, 'left');
-          box(g, x + 6, y + 22, 50, 18, o.load === 'W' ? '#f2efe6' : '#4a6a9a', 2, 4); jp(g, o.load === 'W' ? 'WHITES' : 'COLOURS', x + 31, y + 31, 8, o.load === 'W' ? INK : '#fff');
-          box(g, x + 60, y + 22, 52, 18, SOAP[o.soap][1], 2, 4); jp(g, SOAP[o.soap][0], x + 86, y + 31, 8, '#fff');
-          box(g, x + 6, y + 44, 50, 18, CYC[o.cyc][1], 2, 4); jp(g, CYC[o.cyc][0], x + 31, y + 53, 9, '#fff');
-          jp(g, ({ wait: 'waiting', sort: 'sorting', ready: 'to wash', load: 'loading', wash: 'washing', dry: 'drying', dried: 'to fold', fold: 'folding', bag: 'folding', ring: 'ring!' })[o.stage] || o.stage, x + 86, y + 53, 9, '#5a4a3a');
-          var f = Math.max(0, o.left / o.pat); box(g, x + 6, y + 70, 106, 12, '#e0d8c8', 2, 6); box(g, x + 6, y + 70, 106 * f, 12, f > 0.5 ? '#5ab86a' : f > 0.25 ? '#e0b23a' : '#d8553a', 0, 6);
-        }
-        if (S.next < ARR.length) jp(g, (ARR.length - S.next) + ' more today', 380, 66, 9, '#f6e6a0', 'right');
-        /* washers */
-        for (var w = 0; w < 3; w++) {
-          var r = WR[w], m = S.wash[w], cx = r[0] + r[2] / 2, cy = r[1] + 64;
-          box(g, r[0], r[1], r[2], r[3], '#ece8dc', 3, 8); box(g, r[0] + 4, r[1] + 4, r[2] - 8, 18, '#d4cfc0', 2, 4); jp(g, 'No.' + (w + 1), r[0] + 10, r[1] + 13, 9, INK, 'left');
-          var run = m && m.t >= 0 && m.t < WASH, dn = m && m.t >= WASH;
-          circ(g, cx, cy, 38, '#b9bcc2', 3); circ(g, cx, cy, 31, run ? '#3f6f9a' : dn ? '#6aa0c8' : '#26303c', 3);
-          if (run) { var an = S.t * 5; for (var b = 0; b < 4; b++) circ(g, cx + Math.cos(an + b * 1.6) * 16, cy + Math.sin(an + b * 1.6) * 12, 6, 'rgba(240,248,255,.75)'); g.strokeStyle = '#7fe08a'; g.lineWidth = 5; g.beginPath(); g.arc(cx, cy, 43, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (m.t / WASH)); g.stroke(); }
-          if (m) jp(g, '#' + m.o.n, r[0] + r[2] - 10, r[1] + 13, 10, INK, 'right');
-          if (dn) { if (((S.t * 3) | 0) % 2) box(g, r[0] + 6, r[1] + 102, r[2] - 12, 16, '#ffd860', 2, 6); jp(g, 'DONE \u2192 dryer', cx, r[1] + 110, 9, INK); }
-          else if (m && m.t < 0) jp(g, 'soap + cycle', cx, r[1] + 110, 9, '#c0392b');
-          else if (!m) jp(g, S.ready.length ? 'tap to load' : 'empty', cx, r[1] + 110, 9, S.ready.length ? '#2a7a3a' : '#8a8478');
-        }
-        /* dryers + gauge */
-        for (var d = 0; d < 2; d++) {
-          var q = DR[d], dd = S.dry[d], dx = q[0] + q[2] / 2, dy = q[1] + 46;
-          box(g, q[0], q[1], q[2], q[3], '#d9d2c2', 3, 8); circ(g, dx, dy, 34, '#a8abb2', 3); circ(g, dx, dy, 27, dd ? '#e8a050' : '#3a2e2a', 3);
-          if (dd) { var rot = S.t * 4; g.fillStyle = '#c0392b'; g.fillRect(dx + Math.cos(rot) * 10 - 6, dy + Math.sin(rot) * 10 - 4, 12, 8); g.fillStyle = '#f4f1e8'; g.fillRect(dx - Math.cos(rot) * 10 - 6, dy - Math.sin(rot) * 10 - 4, 12, 8); jp(g, '#' + dd.o.n, q[0] + q[2] - 8, q[1] + 10, 10, INK, 'right'); }
-          var gx = q[0] + 8, gy = q[1] + 88, gw = q[2] - 16;
-          box(g, gx, gy, gw, 14, '#3a2e2a', 2, 6); box(g, gx + gw * GW[0], gy + 1, gw * (GW[1] - GW[0]), 12, '#5ad86a', 0, 3);
-          if (dd) { var nx = gx + gw * Math.min(1, dd.k); g.fillStyle = '#fff'; g.fillRect(nx - 2, gy - 4, 4, 22); jp(g, 'PULL', dx, q[1] + 10, 10, dd.k >= GW[0] && dd.k <= GW[1] ? '#2a7a3a' : '#8a5a3a'); }
-          else jp(g, 'free', dx, q[1] + 10, 9, '#8a8478');
-        }
-        /* sorted loads waiting */
-        S.ready.slice(0, 3).forEach(function (o, k) { var bx = 280 + k * 6, by = 376 + k * 22; box(g, bx, by, 82, 22, o.load === 'W' ? '#f2efe6' : '#4a6a9a', 2, 6); jp(g, '#' + o.n + ' ' + (o.load === 'W' ? 'whites' : 'colours'), bx + 41, by + 11, 9, o.load === 'W' ? INK : '#fff'); });
-        /* sort tray */
-        if (S.sortO) { var it = S.sortO.items[S.sortI]; jp(g, '#' + S.sortO.n + ' \u00b7 ' + (S.sortI + 1) + '/' + S.sortO.items.length, 195, 500, 11, '#fff'); if (it) { piece(g, it, 195, 566, 1.35); if (it.red) jp(g, 'red sock', 195, 628, 10, '#ffd0d0'); } jp(g, '\u2190  flick  \u2192', 195, 640, 10, 'rgba(255,255,255,.7)'); }
-        else jp(g, active().length ? 'next basket\u2026' : 'no baskets waiting', 195, 566, 12, 'rgba(255,255,255,.7)');
+
+    /* ---- particles + floaters ---- */
+    function bub(x, y, r, dl) { P.push({ k: 'bub', x: x, y: y, r: r, vx: (Math.random() - 0.5) * 36, vy: -(50 + Math.random() * 90), life: -(dl || 0), max: 1.5 + Math.random() * 0.9, w: Math.random() * 6 }); }
+    function foamP(x, y, vx, vy, r) { P.push({ k: 'foam', x: x, y: y, r: r, vx: vx, vy: vy, life: 0, max: 1.3 + Math.random() * 0.5 }); }
+    function dropP(x, y, vx, vy, col) { P.push({ k: 'drop', x: x, y: y, vx: vx, vy: vy, life: 0, max: 0.9, col: col || '#8fd0ff' }); }
+    function sparkP(x, y, r, col, dl) { P.push({ k: 'spark', x: x, y: y, r: r, col: col || '#fff7b0', life: -(dl || 0), max: 0.55 + Math.random() * 0.3 }); }
+    function steamP(x, y, col, r) { P.push({ k: 'steam', x: x, y: y, r: r || 24, vx: (Math.random() - 0.5) * 24, vy: -(40 + Math.random() * 40), life: 0, max: 1.4 + Math.random() * 0.6, col: col }); }
+    function textP(s, x, y, col, px) { P.push({ k: 'text', s: s, x: x, y: y, col: col, px: px || 20, life: 0, max: 1.1 }); }
+    function pushFl(s, c, x, y, sz) { FL.push({ s: s, c: c, x: x, y: y, t: 0, sz: sz || 60 }); }
+    function drawParts(dt) {
+      for (var i = P.length - 1; i >= 0; i--) {
+        var q = P[i]; q.life += dt; if (q.life < 0) continue; if (q.life > q.max) { P.splice(i, 1); continue; }
+        var u = q.life / q.max, al = u > 0.7 ? Math.max(0, 1 - (u - 0.7) / 0.3) : Math.min(1, q.life * 6);
+        if (q.k === 'bub') { q.x += (q.vx + Math.sin(q.life * 4 + q.w) * 22) * dt; q.y += q.vy * dt; g.globalAlpha = al; g.beginPath(); g.arc(q.x, q.y, q.r, 0, 7); g.fillStyle = 'rgba(255,255,255,.4)'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = 'rgba(150,205,255,.95)'; g.stroke(); g.beginPath(); g.arc(q.x - q.r * 0.35, q.y - q.r * 0.35, q.r * 0.25, 0, 7); g.fillStyle = '#fff'; g.fill(); g.globalAlpha = 1; }
+        else if (q.k === 'foam') { q.vy += 260 * dt; q.x += q.vx * dt; q.y += q.vy * dt; foamBlob(q.x, q.y, q.r * (0.8 + u * 0.4), al); }
+        else if (q.k === 'drop') { q.vy += 700 * dt; q.x += q.vx * dt; q.y += q.vy * dt; g.globalAlpha = al; g.beginPath(); g.ellipse(q.x, q.y, 4, 6, 0, 0, 7); g.fillStyle = q.col; g.fill(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(30,60,100,.7)'; g.stroke(); g.globalAlpha = 1; }
+        else if (q.k === 'spark') { star(q.x, q.y, q.r * Math.sin(Math.min(1, u) * Math.PI), q.col, 1); }
+        else if (q.k === 'steam') { q.x += q.vx * dt; q.y += q.vy * dt; var rr = q.r * (1 + u * 1.6); g.globalAlpha = 0.5 * al; g.beginPath(); g.arc(q.x, q.y, rr, 0, 7); g.fillStyle = q.col; g.fill(); g.globalAlpha = 1; }
+        else if (q.k === 'text') { q.y -= 30 * dt; g.globalAlpha = al; g.font = '900 ' + q.px + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 5; g.strokeStyle = INK; g.strokeText(q.s, q.x, q.y); g.fillStyle = q.col; g.fillText(q.s, q.x, q.y); g.globalAlpha = 1; }
       }
-      /* fold */
-      var fo = S.foldO, py = FY + 22 + (POCKET ? 150 : 76);
-      if (fo) {
-        var cur = fo.keep[S.foldI];
-        jp(g, (fo.pocket ? 'Lost & found' : '#' + fo.n + ' ' + fo.who) + ' \u00b7 ' + Math.min(fo.keep.length, S.foldI + 1) + '/' + fo.keep.length, 126, FY + 34, 10, INK);
-        if (fo.stage === 'fold' && cur) { piece(g, cur, 126, py + 6, POCKET ? 1.6 : 1.05); for (var a2 = 0; a2 < S.pat.length; a2++) arrow(g, S.pat[a2], 126 + (a2 - (S.pat.length - 1) / 2) * 58, POCKET ? py - 100 : py - 30, a2 === S.foldA, a2 < S.foldA); }
-        else { box(g, 70, py - 24, 112, 56, '#c9a06a', 3, 8); jp(g, fo.stage === 'bag' ? 'folded \u2192 bag' : 'bagged \u2192 ring', 126, py + 4, 11, INK); }
-        if (fo.q) { if (fo.q.pink) jp(g, 'pink load', 60, FY + 166, 9, '#d0609a'); if (fo.q.shrunk) jp(g, 'shrunk', 120, FY + 166, 9, '#c0392b'); if (fo.q.damp) jp(g, 'damp', 176, FY + 166, 9, '#3f8fc8'); }
-      } else if (!POCKET) jp(g, S.foldQ.length ? '\u2026' : 'nothing dry yet', 126, py, 11, '#8a8478');
-      if (BAG) { var bOn = fo && fo.stage === 'bag'; box(g, BAG[0], BAG[1], BAG[2], BAG[3], bOn ? '#ffd860' : '#9a9080', 3, 10); jp(g, '\u888b BAG', BAG[0] + BAG[2] / 2, BAG[1] + BAG[3] / 2, 15, INK); }
-      var rOn = fo && fo.stage === 'ring'; box(g, RING[0], RING[1], RING[2], RING[3], rOn ? '#ffd860' : '#9a9080', 3, 10);
-      circ(g, RING[0] + 34, RING[1] + RING[3] / 2, 16, rOn ? '#e0b23a' : '#7a7468', 3); jp(g, 'RING', RING[0] + 84, RING[1] + RING[3] / 2, 15, INK);
-      /* soap / cycle picker */
-      if (S.pick) {
-        var o2 = S.pick.o; box(g, 8, 184, 374, 142, 'rgba(253,248,234,.97)', 3, 10);
-        jp(g, 'No.' + (S.pick.wi + 1) + ' \u00b7 #' + o2.n + ' ' + (o2.load === 'W' ? 'whites' : 'colours') + ' \u00b7 ' + (S.pick.step === 0 ? 'which soap?' : 'which cycle?'), 195, 190, 11, INK);
-        var row = S.pick.step === 0 ? PK : PK2, src = S.pick.step === 0 ? SOAP : CYC;
-        for (var k2 = 0; k2 < 3; k2++) { var rb = row[k2]; box(g, rb[0], rb[1], rb[2], rb[3], src[k2][1], 3, 10); jp(g, src[k2][0], rb[0] + rb[2] / 2, rb[1] + rb[3] / 2, 15, '#fff'); }
-        if (S.pick.step === 1) { var rs = PK[S.pick.soap]; box(g, rs[0], rs[1], rs[2], rs[3], SOAP[S.pick.soap][1], 3, 10); jp(g, SOAP[S.pick.soap][0] + ' \u2713', rs[0] + rs[2] / 2, rs[1] + rs[3] / 2, 14, '#fff'); }
+    }
+    function drawFl(dt) {
+      for (var i = FL.length - 1; i >= 0; i--) {
+        var f = FL[i]; f.t += dt; if (f.t > 1.25) { FL.splice(i, 1); continue; }
+        var pop = 1 + 0.35 * Math.max(0, 1 - f.t * 5), al = f.t < 0.95 ? 1 : Math.max(0, 1 - (f.t - 0.95) / 0.3);
+        g.save(); g.globalAlpha = al; g.translate(f.x, f.y - Math.min(f.t, 0.6) * 46); g.scale(pop, pop); g.font = '900 ' + f.sz + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = f.sz * 0.17; g.strokeStyle = INK; g.strokeText(f.s, 0, 0); g.fillStyle = f.c; g.fillText(f.s, 0, 0); g.restore();
       }
-      /* floaters */
-      for (var f2 = S.fb.length - 1; f2 >= 0; f2--) { var F = S.fb[f2]; F.t += 1 / 60; if (F.t > 0.9) { S.fb.splice(f2, 1); continue; } g.globalAlpha = 1 - F.t / 0.9; g.lineWidth = 4; g.strokeStyle = INK; g.font = '900 15px system-ui,sans-serif'; g.textAlign = 'center'; g.strokeText(F.s, F.x, F.y - F.t * 30); g.fillStyle = F.c; g.fillText(F.s, F.x, F.y - F.t * 30); g.globalAlpha = 1; }
     }
-    function showResult() {
-      if (stopB.parentNode) stopB.remove(); draw();
-      var r = S.res; g.setTransform(dpr * sc, 0, 0, dpr * sc, ox * dpr, oy * dpr);
-      g.fillStyle = 'rgba(10,6,12,.72)'; g.fillRect(-ox / sc, -oy / sc, vw / sc, vh / sc);
-      box(g, 30, 190, 330, 420, '#fdf8ea', 4, 18); box(g, 30, 190, 330, 64, '#2b5f8a', 4, 18);
-      jp(g, r.mode === 'pocket' ? 'POCKET CHANGE' : 'SHIFT DONE', 195, 222, 22, '#fdf8ea');
-      var rows = r.mode === 'pocket' ? [['Folded neat', r.clean + ' / ' + r.n]] : [['Orders finished', r.done + ' / ' + r.total], ['Tips', '\u00a5' + r.tips], ['Walked out', String(r.left)], ['Pink loads', String(r.pink)], ['Shrunk / damp', r.shrunk + ' / ' + r.damp]];
-      rows.forEach(function (q, i) { jp(g, q[0], 60, 286 + i * 34, 15, INK, 'left'); jp(g, q[1], 330, 286 + i * 34, 15, INK, 'right'); });
-      g.fillStyle = 'rgba(0,0,0,.15)'; g.fillRect(56, 470, 278, 3);
-      jp(g, 'PAY', 60, 500, 18, INK, 'left'); jp(g, '\u00a5' + r.pay, 330, 500, 28, '#2a7a3a', 'right');
-      if (r.mode !== 'pocket') jp(g, 'cap \u00a5' + PAY_CAP + ' a shift', 195, 534, 11, '#8a8478');
-      mkBtn('Done', 120, 548, 150, 52, close, 'lnDone');
+
+    /* ---- the step result: animations + sound ---- */
+    function fxStart(i, r) {
+      var ok = r !== 'miss', pay = r === 'perfect' ? BASE_STEP + PERF_BONUS : r === 'good' ? BASE_STEP : 0;
+      pushFl(RLAB[r], RCOL[r], 195, 262, 60); if (ok) pushFl('+\u00a5' + pay, '#ffe08a', 195, 322, 30);
+      tones(TONE[r]);
+      var k;
+      if (i === 0) {
+        S.pour = 0.0001; snd('swirl', { gain: 0.35 });
+        if (ok) { var nb = r === 'perfect' ? 30 : 15; for (k = 0; k < nb; k++) bub(WC[0] + (Math.random() - 0.5) * 150, WC[1] + 30 + Math.random() * 40, 7 + Math.random() * 12, 0.25 + k * 0.03); for (k = 0; k < 6; k++) sparkP(WC[0] + (Math.random() - 0.5) * 170, WC[1] - 70 + Math.random() * 120, 12 + Math.random() * 8, '#dff4ff', 0.2 + k * 0.1); S.foamKeep = r === 'perfect' ? 1 : 0.6; }
+        else { S.gush = 1.0; S.puddle = 0.0001; snd('rumble', { gain: 0.3 }); textP('BLORP!', 92, 180, '#fff', 26); }
+      } else if (i === 1) {
+        snd('swirl', { gain: 0.5 });
+        if (ok) { S.spinFx = 1; for (k = 0; k < 8; k++) sparkP(WC[0] + Math.cos(k * 0.8) * (WC[2] + 6), WC[1] + Math.sin(k * 0.8) * (WC[2] + 6), 14, '#fff', k * 0.05); }
+        else { S.wob = 1.1; P.push({ k: 'sock', x: WC[0], y: WC[1] + 10, vx: 70, vy: -420, fy: BASE + 36, life: 0, max: 1.5, rot: 0 }); textP('CLUNK!', 120, 200, '#ffd23f', 28); for (k = 0; k < 6; k++) dropP(WC[0] + (Math.random() - 0.5) * 120, WC[1] + 40, (Math.random() - 0.5) * 220, -160 - Math.random() * 120, '#9bb7c9'); }
+      } else {
+        snd('whoosh', { gain: 0.5 });
+        if (ok) { S.stack = { t: 0, layers: r === 'perfect' ? 4 : 3 }; S.steamCol = 'rgba(255,236,200,1)'; }
+        else { S.pile = { t: 0 }; S.steamCol = 'rgba(190,186,196,1)'; textP('TANGLED!', 195, 440, '#ffd0b0', 30); }
+        S.steamOn = 1.2;
+      }
     }
+    function fxEmit(dt) {
+      var i = S.step, r = S.rat[i]; if (!r) return; var ok = r !== 'miss', t = S.pt;
+      if (i === 0 && S.gush > 0) { S.gush -= dt; S.emit += dt; while (S.emit > 0.045) { S.emit -= 0.045; foamP(WC[0] + (Math.random() - 0.5) * 140, WY - 4, (Math.random() - 0.5) * 220, -90 - Math.random() * 120, 14 + Math.random() * 20); } S.puddle = Math.min(1, S.puddle + dt * 1.2); }
+      if (i === 1 && ok && S.spinFx) { S.emit += dt; while (S.emit > 0.05) { S.emit -= 0.05; var a = Math.random() * 6.28; dropP(WC[0] + Math.cos(a) * WC[2], WC[1] + Math.sin(a) * WC[2], Math.cos(a) * 140, Math.sin(a) * 140 - 120); if (Math.random() < 0.5) sparkP(WC[0] + Math.cos(a) * (WC[2] + 12), WC[1] + Math.sin(a) * (WC[2] + 12), 10 + Math.random() * 8, '#c8f4ff'); } }
+      if (i === 2 && S.steamOn > 0) { S.steamOn -= dt; S.emit += dt; while (S.emit > 0.06) { S.emit -= 0.06; var col = S.steamCol.replace(',1)', ',1)'); steamP(DC[0] + (Math.random() - 0.5) * 150, DY - 6 + Math.random() * 20, col, 20 + Math.random() * 14); steamP(DC[0] + (Math.random() - 0.5) * 60, DC[1] + 20, col, 16); } }
+      if (i === 2 && ok && S.stack && !S.stack.sp && S.stack.t > 0.52) { S.stack.sp = 1; for (var k = 0; k < 9; k++) sparkP(195 + (Math.random() - 0.5) * 170, 440 + Math.random() * 90, 12 + Math.random() * 9, k % 2 ? '#fff7b0' : '#bfffd0', k * 0.04); snd('pickup', { gain: 0.45 }); }
+    }
+    /* ---- flow ---- */
+    function press() {
+      if (S.over || S.ph !== 'run') return false; return judge(rate(S.n, S.step));
+    }
+    function judge(r) {
+      var i = S.step; S.rat[i] = r; S.ph = 'fx'; S.pt = 0; S.emit = 0; setBtn(false); setStepUI(); fxStart(i, r);
+      try { ev('world:ln:spin:' + (i + 1) + ':' + r); } catch (e) {}
+      return r;
+    }
+    function nextStep() {
+      if (S.step < 2) { S.step++; S.ph = 'intro'; S.pt = 0; S.n = 0; S.nt = 0; S.rt = 0; S.wob = 0; S.gush = 0; S.spinFx = 0; S.steamOn = 0; S.foamKeep = 0; if (S.step === 2) S.slide = 0; setStepUI(); tones(TONE.ready); }
+      else finish();
+    }
+    function startRun(md) {
+      S.mode = md || S.mode; S.step = 0; S.ph = 'intro'; S.pt = 0; S.n = 0; S.nt = 0; S.rt = 0; S.rat = []; S.over = false; S.res = null; S.wob = 0; S.puddle = 0; S.gush = 0; S.slide = 1; S.pour = 0; S.stack = null; S.pile = null; S.spinFx = 0; S.steamOn = 0; S.foamKeep = 0; S.emit = 0;
+      P.length = 0; FL.length = 0; card.style.display = 'none'; card.innerHTML = '';
+      [head, barBox, go, hint].forEach(function (e) { e.style.display = ''; });
+      setStepUI(); tones(TONE.ready);
+      try { ev('world:ln:spin:run:' + S.mode); } catch (e) {}
+    }
+    function finish() {
+      if (S.over) return; S.over = true; S.ph = 'card';
+      var pr = spinPay(S.rat, CAPS[S.mode] || PAY_CAP), pay = pr.total, done = S.rat.filter(function (r) { return r && r !== 'miss'; }).length;
+      SAVE.items = (SAVE.items | 0) + pay; try { bumpItems(); } catch (e) {} try { hud(); } catch (e2) {} sv();
+      if (pay) snd('coins', { gain: 0.6 });
+      if (pr.spot) { tones(TONE.spot); snd('roundwin', { gain: 0.4 }); }
+      var res = { mode: S.mode, pay: pay, done: done, total: 3, perfect: pr.perfect, spotless: pr.spot, ratings: S.rat.slice(), rows: pr.rows, sum: pr.sum, capped: pr.capped, cap: CAPS[S.mode], runs: S.runs };
+      S.res = res; try { ev('world:ln:shift:end:' + res.mode + ':' + pay); } catch (e4) {}
+      try { if (onRun) onRun(res); } catch (e5) {}
+      showCard(res);
+    }
+    function showCard(res) {
+      [head, barBox, go, hint].forEach(function (e) { e.style.display = 'none'; });
+      var spot = res.spotless, title = res.mode === 'pocket' ? 'POCKET CHANGE' : res.mode === 'overtime' ? 'OVERTIME' : spot ? 'SPOTLESS SHIFT!' : 'SHIFT DONE';
+      var left = LN.baskets(), h = '';
+      h += '<div id="lnPanel" style="position:absolute;left:30px;top:150px;width:330px;height:520px;border-radius:20px;background:#fdf8ea;border:5px solid #2a211c;box-sizing:border-box;overflow:hidden;color:#2a211c">';
+      h += '<div style="height:64px;background:' + (spot ? 'linear-gradient(#ffd23f,#f0a818)' : '#2b5f8a') + ';border-bottom:4px solid #2a211c;text-align:center;font:900 24px/60px ' + FONTH + ';color:' + (spot ? '#2a211c' : '#fdf8ea') + '" id="lnTitle">' + title + '</div>';
+      res.rows.forEach(function (rw, k) {
+        h += '<div class="lnRow" style="position:absolute;left:16px;right:16px;top:' + (80 + k * 46) + 'px;height:38px;border-radius:10px;background:' + (rw.r ? RCOL[rw.r] : '#ddd') + ';border:3px solid #2a211c;box-sizing:border-box;font:900 14px/32px ' + FONTH + ';padding:0 10px;white-space:nowrap">';
+        h += '<span style="float:left">' + (k + 1) + ' \u00b7 ' + STEPS[k].name + '</span><span style="float:right">' + (rw.r ? RLAB[rw.r] : '\u2014') + '&nbsp; +\u00a5' + rw.pay + '</span></div>';
+      });
+      h += '<div id="lnSpotRow" style="position:absolute;left:16px;right:16px;top:218px;height:36px;border-radius:10px;border:3px dashed ' + (spot ? '#c08a10' : '#b8b0a0') + ';box-sizing:border-box;font:900 14px/30px ' + FONTH + ';padding:0 10px;color:' + (spot ? '#a56a00' : '#a8a090') + ';background:' + (spot ? '#fff1b8' : 'transparent') + '"><span style="float:left">' + (spot ? '\u2728 Spotless Shift! 3 for 3' : 'Spotless Shift: 3 Perfects') + '</span><span style="float:right">' + (spot ? '+\u00a5' + SPOT_BONUS : '\u2014') + '</span></div>';
+      if (res.capped) h += '<div id="lnCapNote" style="position:absolute;left:16px;right:16px;top:262px;text-align:center;font:700 12px/16px ' + FONTH + ';color:#8a6a40">' + (res.mode === 'overtime' ? 'Shelf is empty \u00b7 overtime pays \u00a5' + res.cap + ' max' : res.mode === 'pocket' ? 'Pocket change pays \u00a5' + res.cap + ' max' : 'Shift pay is capped at \u00a5' + res.cap) + '</div>';
+      h += '<div style="position:absolute;left:16px;right:16px;top:290px;height:3px;background:rgba(0,0,0,.15)"></div>';
+      h += '<div style="position:absolute;left:20px;top:302px;font:900 20px/40px ' + FONTH + '">TOTAL</div><div id="lnTotal" style="position:absolute;right:20px;top:296px;font:900 40px/48px ' + FONTH + ';color:#2a7a3a">\u00a5' + res.pay + '</div>';
+      h += '<div id="lnBaskets" style="position:absolute;left:0;right:0;top:352px;text-align:center;font:700 13px/18px ' + FONTH + ';color:#8a8478">Baskets on the shelf: ' + left + '/3</div>';
+      h += '</div>';
+      card.innerHTML = h; card.style.display = 'block';
+      var panel = document.getElementById('lnPanel');
+      var again = el('button', 'position:absolute;left:14px;top:404px;width:140px;height:76px;border-radius:16px;border:4px solid #2a211c;background:linear-gradient(#3df08a,#17a85a);color:#103a20;font:900 20px/1.1 ' + FONTH + ';touch-action:manipulation;cursor:pointer', panel, 'Work Again'); again.id = 'lnAgain'; again.type = 'button';
+      var leave = el('button', 'position:absolute;right:14px;top:404px;width:140px;height:76px;border-radius:16px;border:4px solid #2a211c;background:linear-gradient(#fdf8ea,#d9d0b8);color:#2a211c;font:900 20px/1.1 ' + FONTH + ';touch-action:manipulation;cursor:pointer', panel, 'Leave'); leave.id = 'lnLeave'; leave.type = 'button';
+      again.addEventListener('click', function (e) { e.stopPropagation(); workAgain(); }); leave.addEventListener('click', function (e) { e.stopPropagation(); close(); });
+      try { again.focus({ preventScroll: true }); } catch (e6) {}
+    }
+    function workAgain() {
+      if (!S.over || S.ph !== 'card' || !RUN) return false;
+      var md = againMode(); S.runs++; startRun(md); return true;
+    }
+    function quit() { if (S.ph === 'card') close(); else finish(); }
+
+    /* ---- per-frame ---- */
+    function update(dt) {
+      S.clock += dt;
+      if (S.slide < 1) S.slide = Math.min(1, S.slide + dt / 0.55);
+      if (S.pour > 0) S.pour += dt;
+      var i = S.step;
+      if (S.ph === 'intro') { S.pt += dt; if (S.pt >= 0.5) { S.ph = 'run'; S.nt = 0; S.rt = 0; setBtn(true); } }
+      else if (S.ph === 'run') { var d2 = dt * LN.timeScale; S.nt += d2; S.rt += d2; S.n = tri(S.nt / STEPS[i].T); if (S.rt >= RUN_TIMEOUT) judge('miss'); }
+      else if (S.ph === 'fx') { S.pt += dt; fxEmit(dt); if (S.pt >= FX_T) nextStep(); }
+      var r = S.rat[i], ok = r && r !== 'miss';
+      S.ang += dt * (i === 0 ? 1 : i === 1 ? (S.ph === 'fx' ? (ok ? 17 : 4) : 3) : (S.ph === 'fx' ? (ok ? 13 : 2) : 3.5));
+      if (S.stack) S.stack.t += dt; if (S.pile) S.pile.t += dt;
+      if (S.puddle > 0 && S.puddle < 1 && S.gush <= 0) S.puddle = Math.min(1, S.puddle + dt * 0.5);
+    }
+    function draw(dt) {
+      g.setTransform(CK, 0, 0, CKY, 0, 0); g.clearRect(0, 0, 390, 844); g.drawImage(plate, 0, 0, 390, 844);
+      var i = S.step, r = S.rat[i], ok = r && r !== 'miss', fxT = S.ph === 'fx' ? S.pt : 0;
+      var wx = 0, wr = 0; if (S.wob > 0) { S.wob = Math.max(0, S.wob - dt); var kk = S.wob / 1.1; wx = Math.sin(S.wob * 55) * 12 * kk; wr = Math.sin(S.wob * 41) * 0.04 * kk; }
+      var off = i === 2 ? (1 - ease(S.slide)) * 380 : 0;
+      /* floor puddle (soap overflow) */
+      if (i < 2 && S.puddle > 0) { g.fillStyle = 'rgba(170,215,245,.8)'; g.strokeStyle = 'rgba(70,110,150,.8)'; g.lineWidth = 3; g.beginPath(); g.ellipse(195, BASE + 22, 40 + S.puddle * 120, 8 + S.puddle * 14, 0, 0, 7); g.fill(); g.stroke(); }
+      g.save(); g.translate(195 + wx + off, BASE); g.rotate(wr); g.translate(-195, -BASE);
+      g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(195, BASE + 6, 108, 15, 0, 0, 7); g.fill();
+      if (i < 2) {
+        g.save(); g.translate(WX, WY); g.scale(MS, MS); washer(g, 0, 0, 86, 150, 1, false); g.restore();
+        var water = i === 1, foam = i === 0 ? (S.foamKeep || 0) * Math.min(1, fxT * 2.5) : 0;
+        drum(WC, water, S.ang, foam, false);
+        if (i === 0 && S.gush > 0 || (i === 0 && r === 'miss')) { var gk = Math.min(1, fxT * 3); [[-70, 0, 26], [-36, -10, 32], [0, -14, 36], [38, -8, 30], [72, 0, 26], [-92, 36, 20], [94, 44, 22], [-96, 90, 18], [98, 100, 20]].forEach(function (b, q) { foamBlob(WC[0] + b[0], WY + 6 + b[1] + (q > 4 ? (q - 4) * 14 * gk : 0), b[2] * gk); }); }
+      } else {
+        g.save(); g.translate(DX, DY); g.scale(MS, MS); dryer(g, 0, 0, 92, 148, true); g.restore();
+        drum(DC, false, S.ang, 0, true);
+        if (ok) { g.globalAlpha = 0.25 + 0.15 * Math.sin(S.clock * 12); glow(g, DC[0], DC[1], 130, 'rgba(255,200,120,.9)'); g.globalAlpha = 1; }
+      }
+      g.restore();
+      /* soap bottle (step 1): hovers while you wait, tips and pours on the press */
+      if (i === 0) {
+        var tip = S.pour > 0 ? Math.min(1, S.pour / 0.2) : 0, back = S.pour > 1.0 ? Math.min(1, (S.pour - 1.0) / 0.25) : 0, an = -0.35 - (2.0 * tip) * (1 - back) + Math.sin(S.clock * 3) * (S.pour > 0 ? 0 : 0.05);
+        bottle(292, 150 + (S.ph === 'run' ? Math.sin(S.clock * 4) * 3 : 0), an);
+        if (S.pour > 0.15 && S.pour < 1.05) { var sx = 255, sy = 183; g.strokeStyle = '#fff'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx - 8, sy + 24 + Math.sin(S.clock * 30) * 2); g.stroke(); g.strokeStyle = '#7cc0ff'; g.lineWidth = 3; g.stroke(); g.lineCap = 'butt'; if (Math.random() < 0.5) bub(sx - 8, sy + 26, 4 + Math.random() * 4, 0); }
+      }
+      if (S.stack) {
+        var u = Math.min(1, S.stack.t / 0.55), e = ease(u), yy = DC[1] + (505 - DC[1]) * e - Math.sin(u * Math.PI) * 90, sq = u >= 1 ? Math.max(0, 1 - (S.stack.t - 0.55) * 5) * Math.sin(Math.min(1, (S.stack.t - 0.55) * 14) * Math.PI) : 0, scl = 0.35 + 0.65 * e;
+        g.save(); g.translate(195, yy); g.scale(scl, scl); g.translate(-195, -yy); stack(195, yy, S.stack.layers, sq); g.restore();
+      }
+      if (S.pile) { var u2 = Math.min(1, S.pile.t / 0.45), e2 = ease(u2); g.save(); g.globalAlpha = Math.min(1, u2 * 2); pile(195, 470 + (1 - e2) * -80 + 40, S.pile.t); g.restore(); }
+      /* sock from the rattling washer */
+      for (var q = P.length - 1; q >= 0; q--) { var s = P[q]; if (s.k !== 'sock') continue; s.life += dt; if (s.life > s.max) { P.splice(q, 1); continue; } s.vy += 1100 * dt; s.x += s.vx * dt; s.y += s.vy * dt; if (s.y > s.fy) { s.y = s.fy; s.vy *= -0.4; s.vx *= 0.6; } s.rot += dt * 8; g.save(); g.translate(s.x, s.y); g.rotate(s.rot); g.fillStyle = '#c0392b'; g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.ellipse(0, 0, 20, 9, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#fdf8ea'; g.fillRect(-23, -7, 8, 14); g.strokeRect(-23, -7, 8, 14); g.restore(); }
+      drawParts(dt); drawFl(dt);
+      setNeedle(S.n);
+    }
+
+    /* ---- input: the one big button (pointerdown for snap), Space / Enter ---- */
+    var lastP = -1e9;
+    function hit() { var t = performance.now(); if (t - lastP < 300) return; lastP = t; press(); try { go.blur(); } catch (eB) {} }
+    go.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); hit(); });
+    go.addEventListener('click', function (e) { e.stopPropagation(); hit(); });
+    function key(e) {
+      var k = e.key;
+      if (k === ' ' || k === 'Spacebar' || k === 'Enter') { if (S.ph === 'card') return; e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) hit(); }
+      else if (k === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); quit(); }
+    }
+    function keyUp(e) { if ((e.key === ' ' || e.key === 'Spacebar') && S.ph !== 'card') { e.preventDefault(); e.stopImmediatePropagation(); } }
+    /* the game's INPUT layer swallows keydown (stopImmediatePropagation) before a plain listener runs: take keys through its keyHook (restored on close) */
+    var hookPrev = root.INPUT ? root.INPUT.keyHook : null;
+    function kHook(e) { var k = e.key; if (k === 'Escape') { quit(); return true; } if (k === ' ' || k === 'Spacebar' || k === 'Enter') { if (S.ph === 'card') return false; if (!e.repeat) hit(); return true; } return S.ph !== 'card'; }
+    if (root.INPUT) root.INPUT.keyHook = kHook;
+    document.addEventListener('keydown', key, true); document.addEventListener('keyup', keyUp, true);
+    ov.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+
     function close() {
       if (RUN && RUN.raf) cancelAnimationFrame(RUN.raf); RUN = null; LN.run = null;
-      document.removeEventListener('keydown', key); if (ov.parentNode) ov.parentNode.removeChild(ov);
+      if (root.INPUT && root.INPUT.keyHook === kHook) root.INPUT.keyHook = hookPrev || null;
+      document.removeEventListener('keydown', key, true); document.removeEventListener('keyup', keyUp, true); if (ov.parentNode) ov.parentNode.removeChild(ov);
       plate.width = plate.height = 0; cv.width = cv.height = 0; if (WV) WV.style.visibility = wvVis; W.paused = false; W.dlg = false;
       if (onDone) onDone(S.res);
     }
-    function frame() { if (!RUN) return; tick(); if (!S.over) { draw(); RUN.raf = requestAnimationFrame(frame); } }
+    var lastT = performance.now();
+    function tick(dt) { if (!RUN) return; if (dt == null) { var nowT = performance.now(); dt = Math.min(0.1, Math.max(0, (nowT - lastT) / 1000)); lastT = nowT; } update(dt); if (RUN) draw(dt); }
+    function frame() { if (!RUN) return; tick(); if (RUN) RUN.raf = requestAnimationFrame(frame); }
+    function warp(sec) { var left = sec; while (left > 1e-6 && RUN) { var h2 = Math.min(0.05, left); update(h2); left -= h2; } if (RUN) draw(0.001); }
     RUN = { raf: 0 };
-    LN.run = { S: S, flick: flick, washer: washer, choose: choose, dryer: dryer, swipe: swipe, bag: bag, ring: ring, warp: warp, quit: quit, close: close, tick: tick, GW: GW, WASH: WASH, DRY: DRY };
-    tick(); draw(); RUN.raf = requestAnimationFrame(frame);
+    LN.run = { S: S, press: press, again: workAgain, leave: close, quit: quit, close: close, tick: tick, warp: warp, rate: rate, hit: hit };
+    startRun(mode); draw(0.001); lastT = performance.now(); RUN.raf = requestAnimationFrame(frame);
   }
   LN.shift = shift;
 
