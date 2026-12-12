@@ -75740,6 +75740,11 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     '#wsHud .nm{color:#f4ead2}#wsHud .row{display:contents}#wsHud .ct{color:#aeb6e6;font-variant-numeric:tabular-nums}#wsHud .ct b{font-weight:800}#wsHud .ey{display:inline-flex;align-items:center}#wsHud .ey.sp{animation:wsEyeP .28s ease-out 4}@keyframes wsEyeP{0%{transform:scale(1)}40%{transform:scale(1.55);filter:drop-shadow(0 0 5px #ff3b2e)}100%{transform:scale(1)}}#wsHud .cy{display:inline-flex;width:20px;height:16px;align-items:center;justify-content:center;border-left:1px solid rgba(255,214,140,.4);padding-left:6px}',
     '#wsWh{position:absolute;right:8px;top:calc(env(safe-area-inset-top,0px) + 98px);z-index:420;font:800 11.5px/1.1 system-ui,sans-serif;color:#f4ead2;background:linear-gradient(#2a2f55,#181b33);border:0;border-radius:13px;padding:6px 10px;box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(160,170,230,.45)}',
     '#wsWh[disabled]{opacity:.45;filter:grayscale(1)}',
+    /* GGD-315: the Throw button (carried item icon + label), the small offset throwable glint */
+    '#wsThr{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);z-index:421;width:64px;height:64px;border:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px 3px;font:800 11px/1 system-ui,sans-serif;letter-spacing:.05em;color:#f4ead2;background:linear-gradient(#2a2f55,#181b33);box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(160,170,230,.45);touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}',
+    '#wsThr .ic{display:flex;width:32px;height:32px;align-items:center;justify-content:center;pointer-events:none}#wsThr .ic svg{width:30px;height:30px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}#wsThr .lb{pointer-events:none}',
+    '#wsThr.on{color:#2a1a08;background:linear-gradient(#ffe29a,#f0a93e);box-shadow:0 0 0 2px #fff2c0,0 0 14px rgba(255,200,90,.75),0 2px 6px rgba(0,0,0,.55)}#wsThr:active{transform:scale(.96)}',
+    '.wsgl{position:absolute;left:0;top:0;pointer-events:none;width:7px;height:7px;margin:-3px 0 0 -3px;background:#ffeab0;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:.2;animation:wsGl 2.8s ease-in-out infinite}@keyframes wsGl{0%,100%{opacity:.14}50%{opacity:.55}}@media (prefers-reduced-motion:reduce){.wsgl{animation:none;opacity:.4}}',
     /* cinematic letterbox: the sneaking cue (stays while the street is open; under the game HUD so nothing is covered) */
     '.wslb{position:absolute;left:0;right:0;height:40px;background:#000;z-index:410;pointer-events:none;transition:transform .6s cubic-bezier(.3,0,.2,1)}',
     '.wslb.t{top:0;transform:translateY(-100%)}.wslb.b{bottom:0;transform:translateY(100%)}.wslb.on{transform:none}',
@@ -75813,11 +75818,12 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var ICON = {
     bottle: '<svg width="14" height="16" viewBox="0 0 14 16"><path d="M5 1h4v3l2 3v8H3V7l2-3z" fill="#6fbf8a" stroke="#17141a" stroke-width="1.4" stroke-linejoin="round"/><rect x="4.5" y="8" width="5" height="3" fill="#f4ead2"/></svg>',
     can: '<svg width="14" height="16" viewBox="0 0 14 16"><rect x="2.5" y="2" width="9" height="12" rx="2" fill="#c8323a" stroke="#17141a" stroke-width="1.4"/><rect x="2.5" y="6" width="9" height="3" fill="#f4ead2"/></svg>',
-    tile: '<svg width="16" height="14" viewBox="0 0 16 14"><path d="M1 10 Q8 1 15 10 L13 13 Q8 6 3 13 Z" fill="#5a6270" stroke="#17141a" stroke-width="1.4" stroke-linejoin="round"/></svg>'
+    tile: '<svg width="16" height="14" viewBox="0 0 16 14"><path d="M1 10 Q8 1 15 10 L13 13 Q8 6 3 13 Z" fill="#5a6270" stroke="#17141a" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+    bucket: '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M3.2 5.5 Q8 -0.5 12.8 5.5" fill="none" stroke="#17141a" stroke-width="1.3" stroke-linecap="round"/><path d="M2.5 5.5h11l-1.7 9h-7.6z" fill="#7f93aa" stroke="#17141a" stroke-width="1.4" stroke-linejoin="round"/><path d="M3.1 8.4h9.8" stroke="#4b5b70" stroke-width="1.8"/></svg>'
   };
   var EYE_SLASH = '<svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 7 Q10 -1 19 7 Q10 15 1 7 Z" fill="none" stroke="#9fe6c0" stroke-width="1.7"/><circle cx="10" cy="7" r="2.4" fill="#9fe6c0"/><path d="M2 12.5 L18 1.5" stroke="#9fe6c0" stroke-width="2.2" stroke-linecap="round"/></svg>',
     EYE_OPEN = '<svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 7 Q10 -1 19 7 Q10 15 1 7 Z" fill="rgba(255,60,50,.25)" stroke="#ff5a4a" stroke-width="1.9"/><circle cx="10" cy="7" r="3" fill="#ff4638"/><circle cx="11" cy="6" r=".9" fill="#fff"/></svg>';
-  function hud() { if (!inRoom()) return; if (!HUD) { HUD = document.createElement('div'); HUD.id = 'wsHud'; $('#world').appendChild(HUD); W.ints.push({ el: HUD }); }
+  function hud() { if (!inRoom()) return; try { thrSync(); } catch (eT) {} if (!HUD) { HUD = document.createElement('div'); HUD.id = 'wsHud'; $('#world').appendChild(HUD); W.ints.push({ el: HUD }); }
     var s = ST(); if (s.st === 'done') { HUD.style.display = 'none'; if (WH) WH.style.display = 'none'; return; } HUD.style.display = ''; if (WH) WH.style.display = ''; var P = posted(), nd = P.filter(gone).length, h = '<span class="row"><span class="ey ' + (s.seen ? 'sp' : 'un') + '">' + (s.seen ? EYE_OPEN : EYE_SLASH) + '</span><span class="nm">' + STREET.name + '</span><span class="ct"><b>' + nd + '</b>/' + P.length + '</span>' + (CARRY ? '<span class="cy">' + ICON[CARRY.kind] + '</span>' : '') + '</span>';
     if (HUD._h !== h) { HUD._h = h; HUD.innerHTML = h; }
     if (!WH) { WH = document.createElement('button'); WH.id = 'wsWh'; WH.addEventListener('click', function (e) { e.stopPropagation(); whistle(); }); WH.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); $('#world').appendChild(WH); W.ints.push({ el: WH }); if (DEF) WH.className = 'ms'; /* MS_HOOK: whistle stacks top-right */ }
@@ -75830,7 +75836,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ---------------- pop the room ---------------- */
   var POPPED = null, PICK = [];
   function popRoom() { if (POPPED === W.inside && MEN.length && MEN[0].s.el.isConnected) return; POPPED = W.inside;
-    css(); paintRoom(); MEN.length = 0; HUD = null; WH = null; PICK = []; var s = ST(), rt = route();
+    css(); paintRoom(); MEN.length = 0; HUD = null; WH = null; PICK = []; AIMSVG = null; THR = null; if (!POPVISIT) { resetThrowables(); POPVISIT = true; } /* GGD-315: a fresh visit always starts with every throwable back on the ground and nothing carried */ var s = ST(), rt = route();
     partyScale(true);
     if (s.st !== 'done') posted().forEach(function (p) { if (gone(p)) return; mkMan(p); });
     if (!DEF) STEAM = document.createElement('div'); if (STEAM) { STEAM.className = 'wssteam'; STEAM.innerHTML = '<i></i><i></i><i></i>'; STEAM.style.left = '196px'; STEAM.style.top = '808px'; layer.appendChild(STEAM); W.ints.push({ el: STEAM }); } /* MS_HOOK: Wagashi's vent only */
@@ -75945,10 +75951,11 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     else if (k === 'scooter') { var A = ax(); if (!A) return; var c = A.ctx, o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter(), t = c.currentTime, v = 0.06 * (A.sfxVol == null ? 1 : A.sfxVol);
       o.type = 'sawtooth'; o.frequency.setValueAtTime(70, t); o.frequency.linearRampToValueAtTime(120, t + 1.6); o.frequency.linearRampToValueAtTime(90, t + 2.6); lp.type = 'lowpass'; lp.frequency.value = 600;
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 1.2); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.8); o.connect(lp); lp.connect(g); g.connect(A.master || c.destination); o.start(t); o.stop(t + 2.9); } }
-  function rain(on) { if (on && STREET.dry) return; /* MS_HOOK */ var A = ax(); if (on) { if (RAIN || !A) return; var c = A.ctx, s = c.createBufferSource(), hp = c.createBiquadFilter(), g = c.createGain(), v = 0.05 * (A.sfxVol == null ? 1 : A.sfxVol);
-      s.buffer = noise(A, 2); s.loop = true; hp.type = 'highpass'; hp.frequency.value = 2600; g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(v, c.currentTime + 1.2);
-      s.connect(hp); hp.connect(g); g.connect(A.master || c.destination); s.start(); RAIN = { s: s, g: g }; }
+  function rain(on) { if (on && STREET.dry) return; /* MS_HOOK */ var A = ax(); if (on) { if (RAIN || !A) return; var c = A.ctx, s = c.createBufferSource(), hp = c.createBiquadFilter(), g = c.createGain(), v = 0.010 * (A.sfxVol == null ? 1 : A.sfxVol); /* GGD-315: warm muffled drizzle (was a 2600 Hz high-pass hiss at 0.05) */
+      s.buffer = noise(A, 2); s.loop = true; hp.type = 'lowpass'; hp.frequency.value = 900; hp.Q.value = 0.5; g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(v, c.currentTime + 1.2);
+      s.connect(hp); hp.connect(g); g.connect(A.master || c.destination); s.start(); RAIN = { s: s, g: g, f: hp, v: v }; }
     else if (RAIN) { try { var cc = RAIN.s.context; RAIN.g.gain.setTargetAtTime(0.0001, cc.currentTime, 0.25); var r = RAIN; later(1200, function () { try { r.s.stop(); } catch (e) {} }); } catch (e2) {} RAIN = null; } }
+  WS.rainInfo = function () { return RAIN ? { type: RAIN.f.type, freq: RAIN.f.frequency.value, q: RAIN.f.Q.value, gain: RAIN.v } : null; }; /* GGD-315: test hook */
   function musDuck(level) { try { var A = AU.st; if (!A || !A.ctx || !A.mus) return; if (level == null) { AU.duck(!!A.ducked); return; } A.mus.gain.setTargetAtTime(level, A.ctx.currentTime, 0.25); } catch (e) {} }
   /* ---------------- the whistle: the route's character on the roof ledge, heads in zones 2 + 3 turn up to him ---------------- */
   var ROOFER = null;
@@ -75961,12 +75968,12 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   WS.whistle = whistle; WS.roofer = function () { return ROOFER ? [Math.round(ROOFER.x), Math.round(ROOFER.y)] : null; };
   /* ---------------- throwables ---------------- */
   var CARRY = null;
-  function pickUp(P) { if (CARRY || !inRoom()) return false; var s = ST(); s.took = s.took || {}; s.took[P.i] = 1; sv(); PICK = PICK.filter(function (q) { return q !== P; }); CARRY = { kind: P.kind, i: P.i }; snd('pickup', 0.45); evw('pick:' + P.kind); W.tagSig = ''; hud(); return true; }
+  function pickUp(P) { if (CARRY || !inRoom()) return false; var s = ST(); s.took = s.took || {}; s.took[P.i] = 1; sv(); PICK = PICK.filter(function (q) { return q !== P; }); CARRY = { kind: P.kind, i: P.i }; try { if (P.el) P.el.remove(); if (P.gl) P.gl.remove(); } catch (eR) {} snd('pickup', 0.45); evw('pick:' + P.kind); W.tagSig = ''; hud(); return true; }
   function nearestTo(x, y) { var b = null, bd = 1e9; live().forEach(function (f) { if (f.p.scout || f.hrLock > 0 || f.wsX) return; var d = Math.hypot(f.s.x - x, f.s.y - y); if (d < bd) { bd = d; b = f; } }); return bd <= CFG.lureR ? b : null; }
   function throwAt(x, y) { if (!CARRY || !inRoom() || busy()) return false; var r = W.ryo, d = Math.hypot(x - r.x, y - r.y);
     if (d > CFG.throwR) { var u = CFG.throwR * 0.85 / d, tx = x + (r.x - x) * u, ty = y + (r.y - y) * u; /* walk closer first, then throw */
       if (walkTo(tx, ty, true)) { W.arrive = { tagFn: function () { throwAt(x, y); }, id: 'ws:throw' }; evw('throw:walk'); return true; } return false; }
-    var kind = CARRY.kind; CARRY = null; hud(); W.path = []; W.ryo.v = 0; evw('throw:' + kind + ':' + Math.round(x) + ',' + Math.round(y)); snd('whoosh', 0.35);
+    var kind = CARRY.kind; CARRY = null; aimHide(); AIM = null; hud(); W.path = []; W.ryo.v = 0; evw('throw:' + kind + ':' + Math.round(x) + ',' + Math.round(y)); snd('whoosh', 0.35);
     var el = document.createElement('div'); el.className = 'wsfly'; el.innerHTML = ICON[kind]; layer.appendChild(el); W.ints.push({ el: el });
     var x0 = r.x, y0 = r.y - SPH * 0.6, hgt = Math.min(90, 30 + d * 0.3), N = 10, kf = [];
     for (var i = 0; i <= N; i++) { var t = i / N, px = x0 + (x - x0) * t, py = y0 + (y - y0) * t - Math.sin(t * Math.PI) * hgt; kf.push({ transform: 'translate3d(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px,0) rotate(' + (t * 540).toFixed(0) + 'deg)' }); }
@@ -75976,6 +75983,44 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     try { var an = el.animate(kf, { duration: 460, easing: 'linear', fill: 'forwards' }); an.onfinish = land; } catch (eA) { land(); }
     return true; }
   WS.pick = function (i) { var P = PICK.filter(function (q) { return q.i === i; })[0]; return P ? pickUp(P) : false; };
+
+  /* ---------------- GGD-315: the Throw button + Aim Mode ---------------- */
+  var AIM = null, AIMSVG = null, THR = null, AIML = 0, POPVISIT = false;
+  function aimClamp(x, y) { var r = W.ryo, dx = x - r.x, dy = y - r.y, d = Math.hypot(dx, dy) || 1, m = CFG.throwR * 0.97; if (d > m) { x = r.x + dx / d * m; y = r.y + dy / d * m; } return [Math.round(x), Math.round(y)]; }
+  function aimDefault() { var r = W.ryo, b = null, bd = 1e9; live().forEach(function (f) { if (f.p.scout || f.hrLock > 0 || f.wsX) return; var d = Math.hypot(f.s.x - r.x, f.s.y - r.y); if (d < bd) { bd = d; b = f; } });
+    if (!b) return aimClamp(r.x, r.y - 120); var dd = Math.min(CFG.throwR * 0.78, Math.max(80, bd * 0.6)); return aimClamp(r.x + (b.s.x - r.x) / bd * dd, r.y + (b.s.y - r.y) / bd * dd); }
+  function aimMk() { if (AIMSVG && AIMSVG.isConnected) return AIMSVG; var NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'); s.setAttribute('class', 'wsaim'); s.setAttribute('width', RW); s.setAttribute('height', RH); s.setAttribute('viewBox', '0 0 ' + RW + ' ' + RH);
+    s.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;z-index:2650;overflow:visible;display:none';
+    s.innerHTML = '<circle class="rg" fill="rgba(255,236,190,.05)" stroke="rgba(255,236,190,.5)" stroke-width="2" stroke-dasharray="10 8"/>'
+      + '<circle class="hr" fill="rgba(255,200,110,.05)" stroke="rgba(255,200,110,.3)" stroke-width="1.5" stroke-dasharray="3 7"/>'
+      + '<line class="ln" stroke="rgba(255,214,120,.55)" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round"/>'
+      + '<path class="ar" fill="none" stroke="#fff3cf" stroke-width="3.6" stroke-dasharray="0.1 9" stroke-linecap="round"/>'
+      + '<circle class="ld" fill="rgba(255,226,150,.22)" stroke="#ffe29a" stroke-width="3"/><circle class="ld2" r="2.6" fill="#ffe29a"/>'
+      + '<circle class="gd" r="27" fill="rgba(255,190,80,.16)" stroke="#ffc65a" stroke-width="2.6"/>';
+    layer.appendChild(s); W.ints.push({ el: s }); AIMSVG = s; return s; }
+  function aimDraw() { if (!AIM || !AIMSVG || !AIMSVG.isConnected) return; var r = W.ryo, x = AIM[0], y = AIM[1], f = nearestTo(x, y), key = Math.round(r.x) + ',' + Math.round(r.y) + ',' + x + ',' + y + ',' + (f ? f.key + Math.round(f.s.x) + ',' + Math.round(f.s.y) : '-'); if (AIMSVG._k === key) return; AIMSVG._k = key;
+    var q = function (c) { return AIMSVG.querySelector(c); }, d = Math.hypot(x - r.x, y - r.y), x0 = r.x, y0 = r.y - SPH * 0.6, hgt = Math.min(90, 30 + d * 0.3), N = 26, p = '';
+    q('.rg').setAttribute('cx', r.x); q('.rg').setAttribute('cy', r.y); q('.rg').setAttribute('r', CFG.throwR);
+    for (var i = 0; i <= N; i++) { var u = i / N; p += (i ? 'L' : 'M') + (x0 + (x - x0) * u).toFixed(1) + ' ' + (y0 + (y - y0) * u - Math.sin(u * Math.PI) * hgt).toFixed(1); }
+    q('.ar').setAttribute('d', p);
+    q('.hr').setAttribute('cx', x); q('.hr').setAttribute('cy', y); q('.hr').setAttribute('r', CFG.lureR);
+    q('.ld').setAttribute('cx', x); q('.ld').setAttribute('cy', y); q('.ld').setAttribute('r', 15); q('.ld2').setAttribute('cx', x); q('.ld2').setAttribute('cy', y);
+    var gd = q('.gd'), ln = q('.ln'); if (f) { gd.style.display = ''; gd.setAttribute('cx', f.s.x); gd.setAttribute('cy', f.s.y - 4); ln.style.display = ''; ln.setAttribute('x1', x); ln.setAttribute('y1', y); ln.setAttribute('x2', f.s.x); ln.setAttribute('y2', f.s.y - 4); } else { gd.style.display = 'none'; ln.style.display = 'none'; } }
+  function aimHide() { if (AIMSVG) { AIMSVG.style.display = 'none'; AIMSVG._k = ''; } }
+  function aimOn() { if (!CARRY || !inRoom() || busy() || AIM) return false; if (!AIML && typeof view !== 'undefined' && view) { AIML = 1; var mv = function (e) { if (!AIM) return; try { var p = toWorld(e); AIM = aimClamp(p.x, p.y); aimDraw(); } catch (eP) {} }; view.addEventListener('pointermove', mv, { passive: true }); view.addEventListener('pointerdown', mv, { passive: true }); }
+    AIM = aimDefault(); aimMk().style.display = ''; AIMSVG._k = ''; aimDraw(); thrSync(); evw('aim:on'); return true; }
+  function aimOff() { if (!AIM) return false; AIM = null; aimHide(); thrSync(); evw('aim:off'); return true; }
+  function aimToggle() { if (AIM) aimOff(); else aimOn(); }
+  function aimTick() { if (AIM) { if (!CARRY || busy()) aimOff(); else aimDraw(); } }
+  function thrSync() { var show = !!(CARRY && inRoom() && !SEQ && ST().st !== 'done');
+    if (!show) { if (AIM) { AIM = null; aimHide(); } if (THR) { THR.style.display = 'none'; THR.classList.remove('on'); } return; }
+    if (!THR || !THR.isConnected) { THR = document.createElement('button'); THR.id = 'wsThr'; THR.type = 'button'; THR.setAttribute('aria-label', 'Throw'); THR.innerHTML = '<span class="ic"></span><span class="lb">Throw</span>';
+      THR.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); THR.addEventListener('click', function (e) { e.stopPropagation(); aimToggle(); }); $('#world').appendChild(THR); W.ints.push({ el: THR }); THR._k = ''; }
+    THR.style.display = ''; if (THR._k !== CARRY.kind) { THR._k = CARRY.kind; THR.firstChild.innerHTML = ICON[CARRY.kind] || ''; THR.setAttribute('data-kind', CARRY.kind); }
+    THR.classList.toggle('on', !!AIM); THR.setAttribute('aria-pressed', AIM ? 'true' : 'false'); }
+  function resetThrowables() { try { CARRY = null; AIM = null; aimHide(); var s0 = ST(); if (s0 && s0.took && Object.keys(s0.took).length) { s0.took = {}; sv(); } } catch (eT) {} }
+  WS.aim = function () { return { on: !!AIM, at: AIM ? AIM.slice() : null, thr: !!(THR && THR.isConnected && THR.style.display !== 'none'), kind: THR ? THR._k : null, on2: !!(THR && THR.classList.contains('on')) }; }; WS.aimOn = aimOn; WS.aimOff = aimOff; WS.aimToggle = aimToggle; WS.aimSet = function (x, y) { if (!AIM) return false; AIM = aimClamp(x, y); aimDraw(); return AIM.slice(); };
+  WS.thrBtn = function () { return THR; }; WS.picksEl = function () { return PICK.map(function (q) { return { i: q.i, kind: q.kind, at: q.at.slice(), el: !!(q.el && q.el.isConnected), svg: !!(q.el && q.el.querySelector('svg')), gl: !!(q.gl && q.gl.isConnected) }; }); }; WS.nearestTo = nearestTo;
   WS.throwAt = throwAt; WS.carry = function () { return CARRY && CARRY.kind; }; WS.picks = function () { return PICK.map(function (q) { return q.kind + '@' + q.at.join(','); }); };
   /* ---------------- steam vent timing (hides only while it puffs) ---------------- */
   var VENT = { t: 0, on: false }; function ventTick(dt) { VENT.t = (VENT.t + dt) % 6; var on = VENT.t < 3.2; if (on !== VENT.on) { VENT.on = on; if (STEAM) STEAM.classList.toggle('on', on); } }
@@ -75996,23 +76041,21 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   WS.acNow = function () { var f = acTarget(); return f ? f.key + ':' + acLab(f) : ''; };
   function glints() { if (!inRoom() || SEQ || ST().st === 'done') return; var G = root.FFF_GLINT; if (!G) return; if (DEF && DEF.glints && DEF.glints(G)) return; /* MS_HOOK */
     HIDES.forEach(function (h) { if (inR(h.r, W.ryo.x, W.ryo.y) || (h.timed && !VENT.on)) return; G.at(h.r[2] - 4, h.r[1] + 6, 'bond', 'ws:h:' + h.id); G.at(h.r[0] + 4, (h.r[1] + h.r[3]) / 2, 'bond', 'ws:h2:' + h.id); });
-    PICK.forEach(function (P) { G.at(P.at[0] + 6, P.at[1] - 8, 'gear', 'ws:p:' + P.i); G.at(P.at[0] - 7, P.at[1] + 2, 'gear', 'ws:p2:' + P.i); G.at(P.at[0] + 2, P.at[1] - 18, 'gear', 'ws:p3:' + P.i); }); }
+    /* GGD-315: the throwables no longer get the big shared gear glint sparkling over them; each has its own small soft glint off its upper corner (pickSprites) */ }
   function pickSprites() { /* the throwables lying on the ground: tiny painted DOM props (built per visit) */
-    PICK.forEach(function (P) { if (P.el && P.el.isConnected) return; var e = document.createElement('div'); e.className = 'wsfly'; e.innerHTML = ICON[P.kind]; e.style.transform = 'translate3d(' + P.at[0] + 'px,' + P.at[1] + 'px,0) rotate(' + (P.kind === 'tile' ? 0 : 80) + 'deg)'; e.style.zIndex = 100 + P.at[1]; layer.appendChild(e); W.ints.push({ el: e }); P.el = e; }); }
+    PICK.forEach(function (P) { if (P.el && P.el.isConnected) return; var e = document.createElement('div'); e.className = 'wsfly'; e.innerHTML = ICON[P.kind]; e.style.transform = 'translate3d(' + P.at[0] + 'px,' + P.at[1] + 'px,0) rotate(' + (P.kind === 'tile' ? 0 : 80) + 'deg)'; e.style.zIndex = 100 + P.at[1]; layer.appendChild(e); W.ints.push({ el: e }); P.el = e;
+      var gl = document.createElement('i'); gl.className = 'wsgl'; gl.style.transform = 'translate3d(' + (P.at[0] + 11) + 'px,' + (P.at[1] - 12) + 'px,0)'; gl.style.zIndex = 101 + P.at[1]; layer.appendChild(gl); W.ints.push({ el: gl }); P.gl = gl; }); }
   function sig() { if (!inRoom()) return ''; var f = acTarget(), s = ST(), h = HIDES.filter(function (q) { return inR(q.r, W.ryo.x, W.ryo.y); })[0];
     return ':ws' + (f ? f.key + Math.round(f.s.x / 12) + ',' + Math.round(f.s.y / 12) : '-') + (CARRY ? 'c' : '') + PICK.length + (h ? h.id : '') + (s.st || '') + (SEQ ? 'q' : '') + Math.round(W.ryo.x / 100) + ',' + Math.round(W.ryo.y / 100); }
   function sideOf(f) { if (f.hrLock > 0 || f.wsQ > 0 || f.wsX) return 'front'; if (running() && dRyo(f) < CFG.hearR) return 'front'; var A = f.p.ang * Math.PI / 180 * 1.15; return Math.abs(angD(toRyo(f), f.fa)) > A ? 'back' : 'front'; }
   /* taps on the street: an object (hide / pickup) uses it; while carrying, any other tap in reach throws (taps on Ryo, a hide or a man stay normal) */
   var INTAP = 0;
   function tapStreet(x, y) { if (INTAP || !inRoom() || busy()) return null;
+    if (AIM) { var lp = aimClamp(x, y); if (Math.hypot(lp[0] - W.ryo.x, lp[1] - W.ryo.y) < 40) { AIM = lp; aimDraw(); return true; } INTAP = 1; try { return throwAt(lp[0], lp[1]); } finally { INTAP = 0; } } /* GGD-315: Aim Mode: a tap throws to that spot (clamped to range) */
     if (DEF && DEF.tap) { var rq = DEF.tap(x, y); if (rq != null) return rq; } /* MS_HOOK: the upper level owns taps */
     var L = (W.tagL || []).filter(function (t) { return t.silent && t.obj && /:(ws_[hp]|ms_s)_/.test(t.key) && x >= t.obj[0] - 14 && x <= t.obj[2] + 14 && y >= t.obj[1] - 30 && y <= t.obj[3] + 14; })[0];
     if (L) { INTAP = 1; try { evw('tap:obj:' + L.key.split(':')[1]); tagTap(L); } finally { INTAP = 0; } return true; }
-    if (!CARRY) return null;
-    if (Math.hypot(x - W.ryo.x, y - (W.ryo.y - SPH * 0.4)) < 46) return null;
-    if (HIDES.some(function (h) { return inR(h.r, x, y); })) return null;
-    if (live().some(function (f) { return Math.abs(x - f.s.x) < 30 && y > f.s.y - SPH && y < f.s.y + 12; })) return null;
-    INTAP = 1; try { return throwAt(x, y); } finally { INTAP = 0; } }
+    return null; } /* GGD-315: a normal tap always walks Ryo, carrying or not; throwing is the Throw button's Aim Mode (aimOn) */
   WS.tap = tapStreet;
   /* ---------------- after each fight ---------------- */
   /* the Alley Cat turnaround leaves Ryo standing in front of the man; back on the street he is returned to the spot he struck from (hidden behind the post) so a mate's cone doesn't catch him the instant the fight ends */
@@ -76213,10 +76256,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ---------------- the frame ---------------- */
   var lastK = null;
   function frame(dt) { var k = room();
-    if (k !== lastK) { var was = lastK; lastK = k; if (k === KEY) { if (POPPED !== W.inside) popRoom(); } else { if (was === KEY) { if (DEF && DEF.leave) try { DEF.leave(); } catch (eL) {} /* MS_HOOK */ MEN.length = 0; HUD = null; WH = null; BIKE = null; CARRY = null; partyScale(false); rain(false); if (!SEQ) musDuck(null); if (LB) { LB.forEach(function (d) { d.remove(); }); LB = null; } } if (k === 'town' && was === KEY) alertSync(); } }
+    if (k !== lastK) { var was = lastK; lastK = k; if (k === KEY) { if (POPPED !== W.inside) popRoom(); } else { if (was === KEY) { if (DEF && DEF.leave) try { DEF.leave(); } catch (eL) {} /* MS_HOOK */ MEN.length = 0; HUD = null; WH = null; BIKE = null; resetThrowables(); AIMSVG = null; THR = null; POPVISIT = false; partyScale(false); rain(false); if (!SEQ) musDuck(null); if (LB) { LB.forEach(function (d) { d.remove(); }); LB = null; } } if (k === 'town' && was === KEY) alertSync(); } }
     if (k === 'town') { if (!frame._t || performance.now() - frame._t > 250) { frame._t = performance.now(); try { townTick(); } catch (e) { evw('err:town:' + (e && e.message)); } } return; }
     if (ALB && ALB.classList.contains('on')) ALB.classList.remove('on');
-    if (k !== KEY) return; dt = Math.min(0.1, dt || 0.016); if (DEF && DEF.tick) DEF.tick(dt); /* MS_HOOK: the twist clock */ ventTick(dt); if (GRACE > 0) GRACE -= dt; pickSprites();
+    if (k !== KEY) return; dt = Math.min(0.1, dt || 0.016); if (DEF && DEF.tick) DEF.tick(dt); /* MS_HOOK: the twist clock */ ventTick(dt); if (GRACE > 0) GRACE -= dt; pickSprites(); aimTick();
     if (W.ryo) { var h = hidden(), sq = h ? ' translateY(5px) scaleY(.88)' : ''; if ((W.ryo.sq || '') !== sq) { W.ryo.sq = sq || null; place(W.ryo, 0); } hidRead(h); }
     /* walking over a throwable picks it up; walking up to an unaware man's back is the Alley Cat (no label) */
     if (!busy() && W.ryo) { if (!CARRY) { var P = PICK.filter(function (q) { return Math.hypot(q.at[0] - W.ryo.x, q.at[1] - W.ryo.y) < 18; })[0]; if (P) pickUp(P); }
@@ -76756,6 +76799,11 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     '#wsHud .nm{color:#f4ead2}#wsHud .row{display:contents}#wsHud .ct{color:#aeb6e6;font-variant-numeric:tabular-nums}#wsHud .ct b{font-weight:800}#wsHud .ey{display:inline-flex;align-items:center}#wsHud .ey.sp{animation:wsEyeP .28s ease-out 4}@keyframes wsEyeP{0%{transform:scale(1)}40%{transform:scale(1.55);filter:drop-shadow(0 0 5px #ff3b2e)}100%{transform:scale(1)}}#wsHud .cy{display:inline-flex;width:20px;height:16px;align-items:center;justify-content:center;border-left:1px solid rgba(255,214,140,.4);padding-left:6px}',
     '#wsWh{position:absolute;right:8px;top:calc(env(safe-area-inset-top,0px) + 98px);z-index:420;font:800 11.5px/1.1 system-ui,sans-serif;color:#f4ead2;background:linear-gradient(#2a2f55,#181b33);border:0;border-radius:13px;padding:6px 10px;box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(160,170,230,.45)}',
     '#wsWh[disabled]{opacity:.45;filter:grayscale(1)}',
+    /* GGD-315: the Throw button (carried item icon + label), the small offset throwable glint */
+    '#wsThr{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);z-index:421;width:64px;height:64px;border:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px 3px;font:800 11px/1 system-ui,sans-serif;letter-spacing:.05em;color:#f4ead2;background:linear-gradient(#2a2f55,#181b33);box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(160,170,230,.45);touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}',
+    '#wsThr .ic{display:flex;width:32px;height:32px;align-items:center;justify-content:center;pointer-events:none}#wsThr .ic svg{width:30px;height:30px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}#wsThr .lb{pointer-events:none}',
+    '#wsThr.on{color:#2a1a08;background:linear-gradient(#ffe29a,#f0a93e);box-shadow:0 0 0 2px #fff2c0,0 0 14px rgba(255,200,90,.75),0 2px 6px rgba(0,0,0,.55)}#wsThr:active{transform:scale(.96)}',
+    '.wsgl{position:absolute;left:0;top:0;pointer-events:none;width:7px;height:7px;margin:-3px 0 0 -3px;background:#ffeab0;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:.2;animation:wsGl 2.8s ease-in-out infinite}@keyframes wsGl{0%,100%{opacity:.14}50%{opacity:.55}}@media (prefers-reduced-motion:reduce){.wsgl{animation:none;opacity:.4}}',
     /* cinematic letterbox: the sneaking cue (stays while the street is open; under the game HUD so nothing is covered) */
     '.wslb{position:absolute;left:0;right:0;height:40px;background:#000;z-index:410;pointer-events:none;transition:transform .6s cubic-bezier(.3,0,.2,1)}',
     '.wslb.t{top:0;transform:translateY(-100%)}.wslb.b{bottom:0;transform:translateY(100%)}.wslb.on{transform:none}',
@@ -76829,11 +76877,12 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var ICON = {
     bottle: '<svg width="14" height="16" viewBox="0 0 14 16"><path d="M5 1h4v3l2 3v8H3V7l2-3z" fill="#6fbf8a" stroke="#17141a" stroke-width="1.4" stroke-linejoin="round"/><rect x="4.5" y="8" width="5" height="3" fill="#f4ead2"/></svg>',
     can: '<svg width="14" height="16" viewBox="0 0 14 16"><rect x="2.5" y="2" width="9" height="12" rx="2" fill="#c8323a" stroke="#17141a" stroke-width="1.4"/><rect x="2.5" y="6" width="9" height="3" fill="#f4ead2"/></svg>',
-    tile: '<svg width="16" height="14" viewBox="0 0 16 14"><path d="M1 10 Q8 1 15 10 L13 13 Q8 6 3 13 Z" fill="#5a6270" stroke="#17141a" stroke-width="1.4" stroke-linejoin="round"/></svg>'
+    tile: '<svg width="16" height="14" viewBox="0 0 16 14"><path d="M1 10 Q8 1 15 10 L13 13 Q8 6 3 13 Z" fill="#5a6270" stroke="#17141a" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+    bucket: '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M3.2 5.5 Q8 -0.5 12.8 5.5" fill="none" stroke="#17141a" stroke-width="1.3" stroke-linecap="round"/><path d="M2.5 5.5h11l-1.7 9h-7.6z" fill="#7f93aa" stroke="#17141a" stroke-width="1.4" stroke-linejoin="round"/><path d="M3.1 8.4h9.8" stroke="#4b5b70" stroke-width="1.8"/></svg>'
   };
   var EYE_SLASH = '<svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 7 Q10 -1 19 7 Q10 15 1 7 Z" fill="none" stroke="#9fe6c0" stroke-width="1.7"/><circle cx="10" cy="7" r="2.4" fill="#9fe6c0"/><path d="M2 12.5 L18 1.5" stroke="#9fe6c0" stroke-width="2.2" stroke-linecap="round"/></svg>',
     EYE_OPEN = '<svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 7 Q10 -1 19 7 Q10 15 1 7 Z" fill="rgba(255,60,50,.25)" stroke="#ff5a4a" stroke-width="1.9"/><circle cx="10" cy="7" r="3" fill="#ff4638"/><circle cx="11" cy="6" r=".9" fill="#fff"/></svg>';
-  function hud() { if (!inRoom()) return; if (!HUD) { HUD = document.createElement('div'); HUD.id = 'wsHud'; $('#world').appendChild(HUD); W.ints.push({ el: HUD }); }
+  function hud() { if (!inRoom()) return; try { thrSync(); } catch (eT) {} if (!HUD) { HUD = document.createElement('div'); HUD.id = 'wsHud'; $('#world').appendChild(HUD); W.ints.push({ el: HUD }); }
     var s = ST(); if (s.st === 'done') { HUD.style.display = 'none'; if (WH) WH.style.display = 'none'; return; } HUD.style.display = ''; if (WH) WH.style.display = ''; var P = posted(), nd = P.filter(gone).length, h = '<span class="row"><span class="ey ' + (s.seen ? 'sp' : 'un') + '">' + (s.seen ? EYE_OPEN : EYE_SLASH) + '</span><span class="nm">' + STREET.name + '</span><span class="ct"><b>' + nd + '</b>/' + P.length + '</span>' + (CARRY ? '<span class="cy">' + ICON[CARRY.kind] + '</span>' : '') + '</span>';
     if (HUD._h !== h) { HUD._h = h; HUD.innerHTML = h; }
     if (!WH) { WH = document.createElement('button'); WH.id = 'wsWh'; WH.addEventListener('click', function (e) { e.stopPropagation(); whistle(); }); WH.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); $('#world').appendChild(WH); W.ints.push({ el: WH }); if (DEF) WH.className = 'ms'; /* MS_HOOK: whistle stacks top-right */ }
@@ -76846,7 +76895,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ---------------- pop the room ---------------- */
   var POPPED = null, PICK = [];
   function popRoom() { if (POPPED === W.inside && MEN.length && MEN[0].s.el.isConnected) return; POPPED = W.inside;
-    css(); paintRoom(); MEN.length = 0; HUD = null; WH = null; PICK = []; var s = ST(), rt = route();
+    css(); paintRoom(); MEN.length = 0; HUD = null; WH = null; PICK = []; AIMSVG = null; THR = null; if (!POPVISIT) { resetThrowables(); POPVISIT = true; } /* GGD-315: a fresh visit always starts with every throwable back on the ground and nothing carried */ var s = ST(), rt = route();
     partyScale(true);
     if (s.st !== 'done') posted().forEach(function (p) { if (gone(p)) return; mkMan(p); });
     if (!DEF) STEAM = document.createElement('div'); if (STEAM) { STEAM.className = 'wssteam'; STEAM.innerHTML = '<i></i><i></i><i></i>'; STEAM.style.left = '196px'; STEAM.style.top = '808px'; layer.appendChild(STEAM); W.ints.push({ el: STEAM }); } /* MS_HOOK: Wagashi's vent only */
@@ -76960,10 +77009,11 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     else if (k === 'scooter') { var A = ax(); if (!A) return; var c = A.ctx, o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter(), t = c.currentTime, v = 0.06 * (A.sfxVol == null ? 1 : A.sfxVol);
       o.type = 'sawtooth'; o.frequency.setValueAtTime(70, t); o.frequency.linearRampToValueAtTime(120, t + 1.6); o.frequency.linearRampToValueAtTime(90, t + 2.6); lp.type = 'lowpass'; lp.frequency.value = 600;
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 1.2); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.8); o.connect(lp); lp.connect(g); g.connect(A.master || c.destination); o.start(t); o.stop(t + 2.9); } }
-  function rain(on) { if (on && STREET.dry) return; /* MS_HOOK */ var A = ax(); if (on) { if (RAIN || !A) return; var c = A.ctx, s = c.createBufferSource(), hp = c.createBiquadFilter(), g = c.createGain(), v = 0.05 * (A.sfxVol == null ? 1 : A.sfxVol);
-      s.buffer = noise(A, 2); s.loop = true; hp.type = 'highpass'; hp.frequency.value = 2600; g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(v, c.currentTime + 1.2);
-      s.connect(hp); hp.connect(g); g.connect(A.master || c.destination); s.start(); RAIN = { s: s, g: g }; }
+  function rain(on) { if (on && STREET.dry) return; /* MS_HOOK */ var A = ax(); if (on) { if (RAIN || !A) return; var c = A.ctx, s = c.createBufferSource(), hp = c.createBiquadFilter(), g = c.createGain(), v = 0.010 * (A.sfxVol == null ? 1 : A.sfxVol); /* GGD-315: warm muffled drizzle (was a 2600 Hz high-pass hiss at 0.05) */
+      s.buffer = noise(A, 2); s.loop = true; hp.type = 'lowpass'; hp.frequency.value = 900; hp.Q.value = 0.5; g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(v, c.currentTime + 1.2);
+      s.connect(hp); hp.connect(g); g.connect(A.master || c.destination); s.start(); RAIN = { s: s, g: g, f: hp, v: v }; }
     else if (RAIN) { try { var cc = RAIN.s.context; RAIN.g.gain.setTargetAtTime(0.0001, cc.currentTime, 0.25); var r = RAIN; later(1200, function () { try { r.s.stop(); } catch (e) {} }); } catch (e2) {} RAIN = null; } }
+  WS.rainInfo = function () { return RAIN ? { type: RAIN.f.type, freq: RAIN.f.frequency.value, q: RAIN.f.Q.value, gain: RAIN.v } : null; }; /* GGD-315: test hook */
   function musDuck(level) { try { var A = AU.st; if (!A || !A.ctx || !A.mus) return; if (level == null) { AU.duck(!!A.ducked); return; } A.mus.gain.setTargetAtTime(level, A.ctx.currentTime, 0.25); } catch (e) {} }
   /* ---------------- the whistle: the route's character on the roof ledge, heads in zones 2 + 3 turn up to him ---------------- */
   var ROOFER = null;
@@ -76976,12 +77026,12 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   WS.whistle = whistle; WS.roofer = function () { return ROOFER ? [Math.round(ROOFER.x), Math.round(ROOFER.y)] : null; };
   /* ---------------- throwables ---------------- */
   var CARRY = null;
-  function pickUp(P) { if (CARRY || !inRoom()) return false; var s = ST(); s.took = s.took || {}; s.took[P.i] = 1; sv(); PICK = PICK.filter(function (q) { return q !== P; }); CARRY = { kind: P.kind, i: P.i }; snd('pickup', 0.45); evw('pick:' + P.kind); W.tagSig = ''; hud(); return true; }
+  function pickUp(P) { if (CARRY || !inRoom()) return false; var s = ST(); s.took = s.took || {}; s.took[P.i] = 1; sv(); PICK = PICK.filter(function (q) { return q !== P; }); CARRY = { kind: P.kind, i: P.i }; try { if (P.el) P.el.remove(); if (P.gl) P.gl.remove(); } catch (eR) {} snd('pickup', 0.45); evw('pick:' + P.kind); W.tagSig = ''; hud(); return true; }
   function nearestTo(x, y) { var b = null, bd = 1e9; live().forEach(function (f) { if (f.p.scout || f.hrLock > 0 || f.wsX) return; var d = Math.hypot(f.s.x - x, f.s.y - y); if (d < bd) { bd = d; b = f; } }); return bd <= CFG.lureR ? b : null; }
   function throwAt(x, y) { if (!CARRY || !inRoom() || busy()) return false; var r = W.ryo, d = Math.hypot(x - r.x, y - r.y);
     if (d > CFG.throwR) { var u = CFG.throwR * 0.85 / d, tx = x + (r.x - x) * u, ty = y + (r.y - y) * u; /* walk closer first, then throw */
       if (walkTo(tx, ty, true)) { W.arrive = { tagFn: function () { throwAt(x, y); }, id: 'ws:throw' }; evw('throw:walk'); return true; } return false; }
-    var kind = CARRY.kind; CARRY = null; hud(); W.path = []; W.ryo.v = 0; evw('throw:' + kind + ':' + Math.round(x) + ',' + Math.round(y)); snd('whoosh', 0.35);
+    var kind = CARRY.kind; CARRY = null; aimHide(); AIM = null; hud(); W.path = []; W.ryo.v = 0; evw('throw:' + kind + ':' + Math.round(x) + ',' + Math.round(y)); snd('whoosh', 0.35);
     var el = document.createElement('div'); el.className = 'wsfly'; el.innerHTML = ICON[kind]; layer.appendChild(el); W.ints.push({ el: el });
     var x0 = r.x, y0 = r.y - SPH * 0.6, hgt = Math.min(90, 30 + d * 0.3), N = 10, kf = [];
     for (var i = 0; i <= N; i++) { var t = i / N, px = x0 + (x - x0) * t, py = y0 + (y - y0) * t - Math.sin(t * Math.PI) * hgt; kf.push({ transform: 'translate3d(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px,0) rotate(' + (t * 540).toFixed(0) + 'deg)' }); }
@@ -76991,6 +77041,44 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     try { var an = el.animate(kf, { duration: 460, easing: 'linear', fill: 'forwards' }); an.onfinish = land; } catch (eA) { land(); }
     return true; }
   WS.pick = function (i) { var P = PICK.filter(function (q) { return q.i === i; })[0]; return P ? pickUp(P) : false; };
+
+  /* ---------------- GGD-315: the Throw button + Aim Mode ---------------- */
+  var AIM = null, AIMSVG = null, THR = null, AIML = 0, POPVISIT = false;
+  function aimClamp(x, y) { var r = W.ryo, dx = x - r.x, dy = y - r.y, d = Math.hypot(dx, dy) || 1, m = CFG.throwR * 0.97; if (d > m) { x = r.x + dx / d * m; y = r.y + dy / d * m; } return [Math.round(x), Math.round(y)]; }
+  function aimDefault() { var r = W.ryo, b = null, bd = 1e9; live().forEach(function (f) { if (f.p.scout || f.hrLock > 0 || f.wsX) return; var d = Math.hypot(f.s.x - r.x, f.s.y - r.y); if (d < bd) { bd = d; b = f; } });
+    if (!b) return aimClamp(r.x, r.y - 120); var dd = Math.min(CFG.throwR * 0.78, Math.max(80, bd * 0.6)); return aimClamp(r.x + (b.s.x - r.x) / bd * dd, r.y + (b.s.y - r.y) / bd * dd); }
+  function aimMk() { if (AIMSVG && AIMSVG.isConnected) return AIMSVG; var NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'); s.setAttribute('class', 'wsaim'); s.setAttribute('width', RW); s.setAttribute('height', RH); s.setAttribute('viewBox', '0 0 ' + RW + ' ' + RH);
+    s.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;z-index:2650;overflow:visible;display:none';
+    s.innerHTML = '<circle class="rg" fill="rgba(255,236,190,.05)" stroke="rgba(255,236,190,.5)" stroke-width="2" stroke-dasharray="10 8"/>'
+      + '<circle class="hr" fill="rgba(255,200,110,.05)" stroke="rgba(255,200,110,.3)" stroke-width="1.5" stroke-dasharray="3 7"/>'
+      + '<line class="ln" stroke="rgba(255,214,120,.55)" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round"/>'
+      + '<path class="ar" fill="none" stroke="#fff3cf" stroke-width="3.6" stroke-dasharray="0.1 9" stroke-linecap="round"/>'
+      + '<circle class="ld" fill="rgba(255,226,150,.22)" stroke="#ffe29a" stroke-width="3"/><circle class="ld2" r="2.6" fill="#ffe29a"/>'
+      + '<circle class="gd" r="27" fill="rgba(255,190,80,.16)" stroke="#ffc65a" stroke-width="2.6"/>';
+    layer.appendChild(s); W.ints.push({ el: s }); AIMSVG = s; return s; }
+  function aimDraw() { if (!AIM || !AIMSVG || !AIMSVG.isConnected) return; var r = W.ryo, x = AIM[0], y = AIM[1], f = nearestTo(x, y), key = Math.round(r.x) + ',' + Math.round(r.y) + ',' + x + ',' + y + ',' + (f ? f.key + Math.round(f.s.x) + ',' + Math.round(f.s.y) : '-'); if (AIMSVG._k === key) return; AIMSVG._k = key;
+    var q = function (c) { return AIMSVG.querySelector(c); }, d = Math.hypot(x - r.x, y - r.y), x0 = r.x, y0 = r.y - SPH * 0.6, hgt = Math.min(90, 30 + d * 0.3), N = 26, p = '';
+    q('.rg').setAttribute('cx', r.x); q('.rg').setAttribute('cy', r.y); q('.rg').setAttribute('r', CFG.throwR);
+    for (var i = 0; i <= N; i++) { var u = i / N; p += (i ? 'L' : 'M') + (x0 + (x - x0) * u).toFixed(1) + ' ' + (y0 + (y - y0) * u - Math.sin(u * Math.PI) * hgt).toFixed(1); }
+    q('.ar').setAttribute('d', p);
+    q('.hr').setAttribute('cx', x); q('.hr').setAttribute('cy', y); q('.hr').setAttribute('r', CFG.lureR);
+    q('.ld').setAttribute('cx', x); q('.ld').setAttribute('cy', y); q('.ld').setAttribute('r', 15); q('.ld2').setAttribute('cx', x); q('.ld2').setAttribute('cy', y);
+    var gd = q('.gd'), ln = q('.ln'); if (f) { gd.style.display = ''; gd.setAttribute('cx', f.s.x); gd.setAttribute('cy', f.s.y - 4); ln.style.display = ''; ln.setAttribute('x1', x); ln.setAttribute('y1', y); ln.setAttribute('x2', f.s.x); ln.setAttribute('y2', f.s.y - 4); } else { gd.style.display = 'none'; ln.style.display = 'none'; } }
+  function aimHide() { if (AIMSVG) { AIMSVG.style.display = 'none'; AIMSVG._k = ''; } }
+  function aimOn() { if (!CARRY || !inRoom() || busy() || AIM) return false; if (!AIML && typeof view !== 'undefined' && view) { AIML = 1; var mv = function (e) { if (!AIM) return; try { var p = toWorld(e); AIM = aimClamp(p.x, p.y); aimDraw(); } catch (eP) {} }; view.addEventListener('pointermove', mv, { passive: true }); view.addEventListener('pointerdown', mv, { passive: true }); }
+    AIM = aimDefault(); aimMk().style.display = ''; AIMSVG._k = ''; aimDraw(); thrSync(); evw('aim:on'); return true; }
+  function aimOff() { if (!AIM) return false; AIM = null; aimHide(); thrSync(); evw('aim:off'); return true; }
+  function aimToggle() { if (AIM) aimOff(); else aimOn(); }
+  function aimTick() { if (AIM) { if (!CARRY || busy()) aimOff(); else aimDraw(); } }
+  function thrSync() { var show = !!(CARRY && inRoom() && !SEQ && ST().st !== 'done');
+    if (!show) { if (AIM) { AIM = null; aimHide(); } if (THR) { THR.style.display = 'none'; THR.classList.remove('on'); } return; }
+    if (!THR || !THR.isConnected) { THR = document.createElement('button'); THR.id = 'wsThr'; THR.type = 'button'; THR.setAttribute('aria-label', 'Throw'); THR.innerHTML = '<span class="ic"></span><span class="lb">Throw</span>';
+      THR.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); THR.addEventListener('click', function (e) { e.stopPropagation(); aimToggle(); }); $('#world').appendChild(THR); W.ints.push({ el: THR }); THR._k = ''; }
+    THR.style.display = ''; if (THR._k !== CARRY.kind) { THR._k = CARRY.kind; THR.firstChild.innerHTML = ICON[CARRY.kind] || ''; THR.setAttribute('data-kind', CARRY.kind); }
+    THR.classList.toggle('on', !!AIM); THR.setAttribute('aria-pressed', AIM ? 'true' : 'false'); }
+  function resetThrowables() { try { CARRY = null; AIM = null; aimHide(); var s0 = ST(); if (s0 && s0.took && Object.keys(s0.took).length) { s0.took = {}; sv(); } } catch (eT) {} }
+  WS.aim = function () { return { on: !!AIM, at: AIM ? AIM.slice() : null, thr: !!(THR && THR.isConnected && THR.style.display !== 'none'), kind: THR ? THR._k : null, on2: !!(THR && THR.classList.contains('on')) }; }; WS.aimOn = aimOn; WS.aimOff = aimOff; WS.aimToggle = aimToggle; WS.aimSet = function (x, y) { if (!AIM) return false; AIM = aimClamp(x, y); aimDraw(); return AIM.slice(); };
+  WS.thrBtn = function () { return THR; }; WS.picksEl = function () { return PICK.map(function (q) { return { i: q.i, kind: q.kind, at: q.at.slice(), el: !!(q.el && q.el.isConnected), svg: !!(q.el && q.el.querySelector('svg')), gl: !!(q.gl && q.gl.isConnected) }; }); }; WS.nearestTo = nearestTo;
   WS.throwAt = throwAt; WS.carry = function () { return CARRY && CARRY.kind; }; WS.picks = function () { return PICK.map(function (q) { return q.kind + '@' + q.at.join(','); }); };
   /* ---------------- steam vent timing (hides only while it puffs) ---------------- */
   var VENT = { t: 0, on: false }; function ventTick(dt) { VENT.t = (VENT.t + dt) % 6; var on = VENT.t < 3.2; if (on !== VENT.on) { VENT.on = on; if (STEAM) STEAM.classList.toggle('on', on); } }
@@ -77011,23 +77099,21 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   WS.acNow = function () { var f = acTarget(); return f ? f.key + ':' + acLab(f) : ''; };
   function glints() { if (!inRoom() || SEQ || ST().st === 'done') return; var G = root.FFF_GLINT; if (!G) return; if (DEF && DEF.glints && DEF.glints(G)) return; /* MS_HOOK */
     HIDES.forEach(function (h) { if (inR(h.r, W.ryo.x, W.ryo.y) || (h.timed && !VENT.on)) return; G.at(h.r[2] - 4, h.r[1] + 6, 'bond', 'ws:h:' + h.id); G.at(h.r[0] + 4, (h.r[1] + h.r[3]) / 2, 'bond', 'ws:h2:' + h.id); });
-    PICK.forEach(function (P) { G.at(P.at[0] + 6, P.at[1] - 8, 'gear', 'ws:p:' + P.i); G.at(P.at[0] - 7, P.at[1] + 2, 'gear', 'ws:p2:' + P.i); G.at(P.at[0] + 2, P.at[1] - 18, 'gear', 'ws:p3:' + P.i); }); }
+    /* GGD-315: the throwables no longer get the big shared gear glint sparkling over them; each has its own small soft glint off its upper corner (pickSprites) */ }
   function pickSprites() { /* the throwables lying on the ground: tiny painted DOM props (built per visit) */
-    PICK.forEach(function (P) { if (P.el && P.el.isConnected) return; var e = document.createElement('div'); e.className = 'wsfly'; e.innerHTML = ICON[P.kind]; e.style.transform = 'translate3d(' + P.at[0] + 'px,' + P.at[1] + 'px,0) rotate(' + (P.kind === 'tile' ? 0 : 80) + 'deg)'; e.style.zIndex = 100 + P.at[1]; layer.appendChild(e); W.ints.push({ el: e }); P.el = e; }); }
+    PICK.forEach(function (P) { if (P.el && P.el.isConnected) return; var e = document.createElement('div'); e.className = 'wsfly'; e.innerHTML = ICON[P.kind]; e.style.transform = 'translate3d(' + P.at[0] + 'px,' + P.at[1] + 'px,0) rotate(' + (P.kind === 'tile' ? 0 : 80) + 'deg)'; e.style.zIndex = 100 + P.at[1]; layer.appendChild(e); W.ints.push({ el: e }); P.el = e;
+      var gl = document.createElement('i'); gl.className = 'wsgl'; gl.style.transform = 'translate3d(' + (P.at[0] + 11) + 'px,' + (P.at[1] - 12) + 'px,0)'; gl.style.zIndex = 101 + P.at[1]; layer.appendChild(gl); W.ints.push({ el: gl }); P.gl = gl; }); }
   function sig() { if (!inRoom()) return ''; var f = acTarget(), s = ST(), h = HIDES.filter(function (q) { return inR(q.r, W.ryo.x, W.ryo.y); })[0];
     return ':ws' + (f ? f.key + Math.round(f.s.x / 12) + ',' + Math.round(f.s.y / 12) : '-') + (CARRY ? 'c' : '') + PICK.length + (h ? h.id : '') + (s.st || '') + (SEQ ? 'q' : '') + Math.round(W.ryo.x / 100) + ',' + Math.round(W.ryo.y / 100); }
   function sideOf(f) { if (f.hrLock > 0 || f.wsQ > 0 || f.wsX) return 'front'; if (running() && dRyo(f) < CFG.hearR) return 'front'; var A = f.p.ang * Math.PI / 180 * 1.15; return Math.abs(angD(toRyo(f), f.fa)) > A ? 'back' : 'front'; }
   /* taps on the street: an object (hide / pickup) uses it; while carrying, any other tap in reach throws (taps on Ryo, a hide or a man stay normal) */
   var INTAP = 0;
   function tapStreet(x, y) { if (INTAP || !inRoom() || busy()) return null;
+    if (AIM) { var lp = aimClamp(x, y); if (Math.hypot(lp[0] - W.ryo.x, lp[1] - W.ryo.y) < 40) { AIM = lp; aimDraw(); return true; } INTAP = 1; try { return throwAt(lp[0], lp[1]); } finally { INTAP = 0; } } /* GGD-315: Aim Mode: a tap throws to that spot (clamped to range) */
     if (DEF && DEF.tap) { var rq = DEF.tap(x, y); if (rq != null) return rq; } /* MS_HOOK: the upper level owns taps */
     var L = (W.tagL || []).filter(function (t) { return t.silent && t.obj && /:(ws_[hp]|ms_s)_/.test(t.key) && x >= t.obj[0] - 14 && x <= t.obj[2] + 14 && y >= t.obj[1] - 30 && y <= t.obj[3] + 14; })[0];
     if (L) { INTAP = 1; try { evw('tap:obj:' + L.key.split(':')[1]); tagTap(L); } finally { INTAP = 0; } return true; }
-    if (!CARRY) return null;
-    if (Math.hypot(x - W.ryo.x, y - (W.ryo.y - SPH * 0.4)) < 46) return null;
-    if (HIDES.some(function (h) { return inR(h.r, x, y); })) return null;
-    if (live().some(function (f) { return Math.abs(x - f.s.x) < 30 && y > f.s.y - SPH && y < f.s.y + 12; })) return null;
-    INTAP = 1; try { return throwAt(x, y); } finally { INTAP = 0; } }
+    return null; } /* GGD-315: a normal tap always walks Ryo, carrying or not; throwing is the Throw button's Aim Mode (aimOn) */
   WS.tap = tapStreet;
   /* ---------------- after each fight ---------------- */
   /* the Alley Cat turnaround leaves Ryo standing in front of the man; back on the street he is returned to the spot he struck from (hidden behind the post) so a mate's cone doesn't catch him the instant the fight ends */
@@ -77226,10 +77312,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ---------------- the frame ---------------- */
   var lastK = null;
   function frame(dt) { var k = room();
-    if (k !== lastK) { var was = lastK; lastK = k; if (k === KEY) { if (POPPED !== W.inside) popRoom(); } else { if (was === KEY) { if (DEF && DEF.leave) try { DEF.leave(); } catch (eL) {} /* MS_HOOK */ MEN.length = 0; HUD = null; WH = null; BIKE = null; CARRY = null; partyScale(false); rain(false); if (!SEQ) musDuck(null); if (LB) { LB.forEach(function (d) { d.remove(); }); LB = null; } } if (k === 'town' && was === KEY) alertSync(); } }
+    if (k !== lastK) { var was = lastK; lastK = k; if (k === KEY) { if (POPPED !== W.inside) popRoom(); } else { if (was === KEY) { if (DEF && DEF.leave) try { DEF.leave(); } catch (eL) {} /* MS_HOOK */ MEN.length = 0; HUD = null; WH = null; BIKE = null; resetThrowables(); AIMSVG = null; THR = null; POPVISIT = false; partyScale(false); rain(false); if (!SEQ) musDuck(null); if (LB) { LB.forEach(function (d) { d.remove(); }); LB = null; } } if (k === 'town' && was === KEY) alertSync(); } }
     if (k === 'town') { if (!frame._t || performance.now() - frame._t > 250) { frame._t = performance.now(); try { townTick(); } catch (e) { evw('err:town:' + (e && e.message)); } } return; }
     if (ALB && ALB.classList.contains('on')) ALB.classList.remove('on');
-    if (k !== KEY) return; dt = Math.min(0.1, dt || 0.016); if (DEF && DEF.tick) DEF.tick(dt); /* MS_HOOK: the twist clock */ ventTick(dt); if (GRACE > 0) GRACE -= dt; pickSprites();
+    if (k !== KEY) return; dt = Math.min(0.1, dt || 0.016); if (DEF && DEF.tick) DEF.tick(dt); /* MS_HOOK: the twist clock */ ventTick(dt); if (GRACE > 0) GRACE -= dt; pickSprites(); aimTick();
     if (W.ryo) { var h = hidden(), sq = h ? ' translateY(5px) scaleY(.88)' : ''; if ((W.ryo.sq || '') !== sq) { W.ryo.sq = sq || null; place(W.ryo, 0); } hidRead(h); }
     /* walking over a throwable picks it up; walking up to an unaware man's back is the Alley Cat (no label) */
     if (!busy() && W.ryo) { if (!CARRY) { var P = PICK.filter(function (q) { return Math.hypot(q.at[0] - W.ryo.x, q.at[1] - W.ryo.y) < 18; })[0]; if (P) pickUp(P); }
@@ -78244,6 +78330,11 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     '#wsHud .nm{color:#f4ead2}#wsHud .row{display:contents}#wsHud .ct{color:#aeb6e6;font-variant-numeric:tabular-nums}#wsHud .ct b{font-weight:800}#wsHud .ey{display:inline-flex;align-items:center}#wsHud .ey.sp{animation:wsEyeP .28s ease-out 4}@keyframes wsEyeP{0%{transform:scale(1)}40%{transform:scale(1.55);filter:drop-shadow(0 0 5px #ff3b2e)}100%{transform:scale(1)}}#wsHud .cy{display:inline-flex;width:20px;height:16px;align-items:center;justify-content:center;border-left:1px solid rgba(255,214,140,.4);padding-left:6px}',
     '#wsWh{position:absolute;right:8px;top:calc(env(safe-area-inset-top,0px) + 98px);z-index:420;font:800 11.5px/1.1 system-ui,sans-serif;color:#f4ead2;background:linear-gradient(#2a2f55,#181b33);border:0;border-radius:13px;padding:6px 10px;box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(160,170,230,.45)}',
     '#wsWh[disabled]{opacity:.45;filter:grayscale(1)}',
+    /* GGD-315: the Throw button (carried item icon + label), the small offset throwable glint */
+    '#wsThr{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);z-index:421;width:64px;height:64px;border:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px 3px;font:800 11px/1 system-ui,sans-serif;letter-spacing:.05em;color:#f4ead2;background:linear-gradient(#2a2f55,#181b33);box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(160,170,230,.45);touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}',
+    '#wsThr .ic{display:flex;width:32px;height:32px;align-items:center;justify-content:center;pointer-events:none}#wsThr .ic svg{width:30px;height:30px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}#wsThr .lb{pointer-events:none}',
+    '#wsThr.on{color:#2a1a08;background:linear-gradient(#ffe29a,#f0a93e);box-shadow:0 0 0 2px #fff2c0,0 0 14px rgba(255,200,90,.75),0 2px 6px rgba(0,0,0,.55)}#wsThr:active{transform:scale(.96)}',
+    '.wsgl{position:absolute;left:0;top:0;pointer-events:none;width:7px;height:7px;margin:-3px 0 0 -3px;background:#ffeab0;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:.2;animation:wsGl 2.8s ease-in-out infinite}@keyframes wsGl{0%,100%{opacity:.14}50%{opacity:.55}}@media (prefers-reduced-motion:reduce){.wsgl{animation:none;opacity:.4}}',
     /* cinematic letterbox: the sneaking cue (stays while the street is open; under the game HUD so nothing is covered) */
     '.wslb{position:absolute;left:0;right:0;height:40px;background:#000;z-index:410;pointer-events:none;transition:transform .6s cubic-bezier(.3,0,.2,1)}',
     '.wslb.t{top:0;transform:translateY(-100%)}.wslb.b{bottom:0;transform:translateY(100%)}.wslb.on{transform:none}',
@@ -78317,11 +78408,12 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var ICON = {
     bottle: '<svg width="14" height="16" viewBox="0 0 14 16"><path d="M5 1h4v3l2 3v8H3V7l2-3z" fill="#6fbf8a" stroke="#17141a" stroke-width="1.4" stroke-linejoin="round"/><rect x="4.5" y="8" width="5" height="3" fill="#f4ead2"/></svg>',
     can: '<svg width="14" height="16" viewBox="0 0 14 16"><rect x="2.5" y="2" width="9" height="12" rx="2" fill="#c8323a" stroke="#17141a" stroke-width="1.4"/><rect x="2.5" y="6" width="9" height="3" fill="#f4ead2"/></svg>',
-    tile: '<svg width="16" height="14" viewBox="0 0 16 14"><path d="M1 10 Q8 1 15 10 L13 13 Q8 6 3 13 Z" fill="#5a6270" stroke="#17141a" stroke-width="1.4" stroke-linejoin="round"/></svg>'
+    tile: '<svg width="16" height="14" viewBox="0 0 16 14"><path d="M1 10 Q8 1 15 10 L13 13 Q8 6 3 13 Z" fill="#5a6270" stroke="#17141a" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+    bucket: '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M3.2 5.5 Q8 -0.5 12.8 5.5" fill="none" stroke="#17141a" stroke-width="1.3" stroke-linecap="round"/><path d="M2.5 5.5h11l-1.7 9h-7.6z" fill="#7f93aa" stroke="#17141a" stroke-width="1.4" stroke-linejoin="round"/><path d="M3.1 8.4h9.8" stroke="#4b5b70" stroke-width="1.8"/></svg>'
   };
   var EYE_SLASH = '<svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 7 Q10 -1 19 7 Q10 15 1 7 Z" fill="none" stroke="#9fe6c0" stroke-width="1.7"/><circle cx="10" cy="7" r="2.4" fill="#9fe6c0"/><path d="M2 12.5 L18 1.5" stroke="#9fe6c0" stroke-width="2.2" stroke-linecap="round"/></svg>',
     EYE_OPEN = '<svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 7 Q10 -1 19 7 Q10 15 1 7 Z" fill="rgba(255,60,50,.25)" stroke="#ff5a4a" stroke-width="1.9"/><circle cx="10" cy="7" r="3" fill="#ff4638"/><circle cx="11" cy="6" r=".9" fill="#fff"/></svg>';
-  function hud() { if (!inRoom()) return; if (!HUD) { HUD = document.createElement('div'); HUD.id = 'wsHud'; $('#world').appendChild(HUD); W.ints.push({ el: HUD }); }
+  function hud() { if (!inRoom()) return; try { thrSync(); } catch (eT) {} if (!HUD) { HUD = document.createElement('div'); HUD.id = 'wsHud'; $('#world').appendChild(HUD); W.ints.push({ el: HUD }); }
     var s = ST(); if (s.st === 'done') { HUD.style.display = 'none'; if (WH) WH.style.display = 'none'; return; } HUD.style.display = ''; if (WH) WH.style.display = ''; var P = posted(), nd = P.filter(gone).length, h = '<span class="row"><span class="ey ' + (s.seen ? 'sp' : 'un') + '">' + (s.seen ? EYE_OPEN : EYE_SLASH) + '</span><span class="nm">' + STREET.name + '</span><span class="ct"><b>' + nd + '</b>/' + P.length + '</span>' + (CARRY ? '<span class="cy">' + ICON[CARRY.kind] + '</span>' : '') + '</span>';
     if (HUD._h !== h) { HUD._h = h; HUD.innerHTML = h; }
     if (!WH) { WH = document.createElement('button'); WH.id = 'wsWh'; WH.addEventListener('click', function (e) { e.stopPropagation(); whistle(); }); WH.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); $('#world').appendChild(WH); W.ints.push({ el: WH }); if (DEF) WH.className = 'ms'; /* MS_HOOK: whistle stacks top-right */ }
@@ -78334,7 +78426,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ---------------- pop the room ---------------- */
   var POPPED = null, PICK = [];
   function popRoom() { if (POPPED === W.inside && MEN.length && MEN[0].s.el.isConnected) return; POPPED = W.inside;
-    css(); paintRoom(); MEN.length = 0; HUD = null; WH = null; PICK = []; var s = ST(), rt = route();
+    css(); paintRoom(); MEN.length = 0; HUD = null; WH = null; PICK = []; AIMSVG = null; THR = null; if (!POPVISIT) { resetThrowables(); POPVISIT = true; } /* GGD-315: a fresh visit always starts with every throwable back on the ground and nothing carried */ var s = ST(), rt = route();
     partyScale(true);
     if (s.st !== 'done') posted().forEach(function (p) { if (gone(p)) return; mkMan(p); });
     if (!DEF) STEAM = document.createElement('div'); if (STEAM) { STEAM.className = 'wssteam'; STEAM.innerHTML = '<i></i><i></i><i></i>'; STEAM.style.left = '196px'; STEAM.style.top = '808px'; layer.appendChild(STEAM); W.ints.push({ el: STEAM }); } /* MS_HOOK: Wagashi's vent only */
@@ -78448,10 +78540,11 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     else if (k === 'scooter') { var A = ax(); if (!A) return; var c = A.ctx, o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter(), t = c.currentTime, v = 0.06 * (A.sfxVol == null ? 1 : A.sfxVol);
       o.type = 'sawtooth'; o.frequency.setValueAtTime(70, t); o.frequency.linearRampToValueAtTime(120, t + 1.6); o.frequency.linearRampToValueAtTime(90, t + 2.6); lp.type = 'lowpass'; lp.frequency.value = 600;
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 1.2); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.8); o.connect(lp); lp.connect(g); g.connect(A.master || c.destination); o.start(t); o.stop(t + 2.9); } }
-  function rain(on) { if (on && STREET.dry) return; /* MS_HOOK */ var A = ax(); if (on) { if (RAIN || !A) return; var c = A.ctx, s = c.createBufferSource(), hp = c.createBiquadFilter(), g = c.createGain(), v = 0.05 * (A.sfxVol == null ? 1 : A.sfxVol);
-      s.buffer = noise(A, 2); s.loop = true; hp.type = 'highpass'; hp.frequency.value = 2600; g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(v, c.currentTime + 1.2);
-      s.connect(hp); hp.connect(g); g.connect(A.master || c.destination); s.start(); RAIN = { s: s, g: g }; }
+  function rain(on) { if (on && STREET.dry) return; /* MS_HOOK */ var A = ax(); if (on) { if (RAIN || !A) return; var c = A.ctx, s = c.createBufferSource(), hp = c.createBiquadFilter(), g = c.createGain(), v = 0.010 * (A.sfxVol == null ? 1 : A.sfxVol); /* GGD-315: warm muffled drizzle (was a 2600 Hz high-pass hiss at 0.05) */
+      s.buffer = noise(A, 2); s.loop = true; hp.type = 'lowpass'; hp.frequency.value = 900; hp.Q.value = 0.5; g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(v, c.currentTime + 1.2);
+      s.connect(hp); hp.connect(g); g.connect(A.master || c.destination); s.start(); RAIN = { s: s, g: g, f: hp, v: v }; }
     else if (RAIN) { try { var cc = RAIN.s.context; RAIN.g.gain.setTargetAtTime(0.0001, cc.currentTime, 0.25); var r = RAIN; later(1200, function () { try { r.s.stop(); } catch (e) {} }); } catch (e2) {} RAIN = null; } }
+  WS.rainInfo = function () { return RAIN ? { type: RAIN.f.type, freq: RAIN.f.frequency.value, q: RAIN.f.Q.value, gain: RAIN.v } : null; }; /* GGD-315: test hook */
   function musDuck(level) { try { var A = AU.st; if (!A || !A.ctx || !A.mus) return; if (level == null) { AU.duck(!!A.ducked); return; } A.mus.gain.setTargetAtTime(level, A.ctx.currentTime, 0.25); } catch (e) {} }
   /* ---------------- the whistle: the route's character on the roof ledge, heads in zones 2 + 3 turn up to him ---------------- */
   var ROOFER = null;
@@ -78464,12 +78557,12 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   WS.whistle = whistle; WS.roofer = function () { return ROOFER ? [Math.round(ROOFER.x), Math.round(ROOFER.y)] : null; };
   /* ---------------- throwables ---------------- */
   var CARRY = null;
-  function pickUp(P) { if (CARRY || !inRoom()) return false; var s = ST(); s.took = s.took || {}; s.took[P.i] = 1; sv(); PICK = PICK.filter(function (q) { return q !== P; }); CARRY = { kind: P.kind, i: P.i }; snd('pickup', 0.45); evw('pick:' + P.kind); W.tagSig = ''; hud(); return true; }
+  function pickUp(P) { if (CARRY || !inRoom()) return false; var s = ST(); s.took = s.took || {}; s.took[P.i] = 1; sv(); PICK = PICK.filter(function (q) { return q !== P; }); CARRY = { kind: P.kind, i: P.i }; try { if (P.el) P.el.remove(); if (P.gl) P.gl.remove(); } catch (eR) {} snd('pickup', 0.45); evw('pick:' + P.kind); W.tagSig = ''; hud(); return true; }
   function nearestTo(x, y) { var b = null, bd = 1e9; live().forEach(function (f) { if (f.p.scout || f.hrLock > 0 || f.wsX) return; var d = Math.hypot(f.s.x - x, f.s.y - y); if (d < bd) { bd = d; b = f; } }); return bd <= CFG.lureR ? b : null; }
   function throwAt(x, y) { if (!CARRY || !inRoom() || busy()) return false; var r = W.ryo, d = Math.hypot(x - r.x, y - r.y);
     if (d > CFG.throwR) { var u = CFG.throwR * 0.85 / d, tx = x + (r.x - x) * u, ty = y + (r.y - y) * u; /* walk closer first, then throw */
       if (walkTo(tx, ty, true)) { W.arrive = { tagFn: function () { throwAt(x, y); }, id: 'ws:throw' }; evw('throw:walk'); return true; } return false; }
-    var kind = CARRY.kind; CARRY = null; hud(); W.path = []; W.ryo.v = 0; evw('throw:' + kind + ':' + Math.round(x) + ',' + Math.round(y)); snd('whoosh', 0.35);
+    var kind = CARRY.kind; CARRY = null; aimHide(); AIM = null; hud(); W.path = []; W.ryo.v = 0; evw('throw:' + kind + ':' + Math.round(x) + ',' + Math.round(y)); snd('whoosh', 0.35);
     var el = document.createElement('div'); el.className = 'wsfly'; el.innerHTML = ICON[kind]; layer.appendChild(el); W.ints.push({ el: el });
     var x0 = r.x, y0 = r.y - SPH * 0.6, hgt = Math.min(90, 30 + d * 0.3), N = 10, kf = [];
     for (var i = 0; i <= N; i++) { var t = i / N, px = x0 + (x - x0) * t, py = y0 + (y - y0) * t - Math.sin(t * Math.PI) * hgt; kf.push({ transform: 'translate3d(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px,0) rotate(' + (t * 540).toFixed(0) + 'deg)' }); }
@@ -78479,6 +78572,44 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     try { var an = el.animate(kf, { duration: 460, easing: 'linear', fill: 'forwards' }); an.onfinish = land; } catch (eA) { land(); }
     return true; }
   WS.pick = function (i) { var P = PICK.filter(function (q) { return q.i === i; })[0]; return P ? pickUp(P) : false; };
+
+  /* ---------------- GGD-315: the Throw button + Aim Mode ---------------- */
+  var AIM = null, AIMSVG = null, THR = null, AIML = 0, POPVISIT = false;
+  function aimClamp(x, y) { var r = W.ryo, dx = x - r.x, dy = y - r.y, d = Math.hypot(dx, dy) || 1, m = CFG.throwR * 0.97; if (d > m) { x = r.x + dx / d * m; y = r.y + dy / d * m; } return [Math.round(x), Math.round(y)]; }
+  function aimDefault() { var r = W.ryo, b = null, bd = 1e9; live().forEach(function (f) { if (f.p.scout || f.hrLock > 0 || f.wsX) return; var d = Math.hypot(f.s.x - r.x, f.s.y - r.y); if (d < bd) { bd = d; b = f; } });
+    if (!b) return aimClamp(r.x, r.y - 120); var dd = Math.min(CFG.throwR * 0.78, Math.max(80, bd * 0.6)); return aimClamp(r.x + (b.s.x - r.x) / bd * dd, r.y + (b.s.y - r.y) / bd * dd); }
+  function aimMk() { if (AIMSVG && AIMSVG.isConnected) return AIMSVG; var NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'); s.setAttribute('class', 'wsaim'); s.setAttribute('width', RW); s.setAttribute('height', RH); s.setAttribute('viewBox', '0 0 ' + RW + ' ' + RH);
+    s.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none;z-index:2650;overflow:visible;display:none';
+    s.innerHTML = '<circle class="rg" fill="rgba(255,236,190,.05)" stroke="rgba(255,236,190,.5)" stroke-width="2" stroke-dasharray="10 8"/>'
+      + '<circle class="hr" fill="rgba(255,200,110,.05)" stroke="rgba(255,200,110,.3)" stroke-width="1.5" stroke-dasharray="3 7"/>'
+      + '<line class="ln" stroke="rgba(255,214,120,.55)" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round"/>'
+      + '<path class="ar" fill="none" stroke="#fff3cf" stroke-width="3.6" stroke-dasharray="0.1 9" stroke-linecap="round"/>'
+      + '<circle class="ld" fill="rgba(255,226,150,.22)" stroke="#ffe29a" stroke-width="3"/><circle class="ld2" r="2.6" fill="#ffe29a"/>'
+      + '<circle class="gd" r="27" fill="rgba(255,190,80,.16)" stroke="#ffc65a" stroke-width="2.6"/>';
+    layer.appendChild(s); W.ints.push({ el: s }); AIMSVG = s; return s; }
+  function aimDraw() { if (!AIM || !AIMSVG || !AIMSVG.isConnected) return; var r = W.ryo, x = AIM[0], y = AIM[1], f = nearestTo(x, y), key = Math.round(r.x) + ',' + Math.round(r.y) + ',' + x + ',' + y + ',' + (f ? f.key + Math.round(f.s.x) + ',' + Math.round(f.s.y) : '-'); if (AIMSVG._k === key) return; AIMSVG._k = key;
+    var q = function (c) { return AIMSVG.querySelector(c); }, d = Math.hypot(x - r.x, y - r.y), x0 = r.x, y0 = r.y - SPH * 0.6, hgt = Math.min(90, 30 + d * 0.3), N = 26, p = '';
+    q('.rg').setAttribute('cx', r.x); q('.rg').setAttribute('cy', r.y); q('.rg').setAttribute('r', CFG.throwR);
+    for (var i = 0; i <= N; i++) { var u = i / N; p += (i ? 'L' : 'M') + (x0 + (x - x0) * u).toFixed(1) + ' ' + (y0 + (y - y0) * u - Math.sin(u * Math.PI) * hgt).toFixed(1); }
+    q('.ar').setAttribute('d', p);
+    q('.hr').setAttribute('cx', x); q('.hr').setAttribute('cy', y); q('.hr').setAttribute('r', CFG.lureR);
+    q('.ld').setAttribute('cx', x); q('.ld').setAttribute('cy', y); q('.ld').setAttribute('r', 15); q('.ld2').setAttribute('cx', x); q('.ld2').setAttribute('cy', y);
+    var gd = q('.gd'), ln = q('.ln'); if (f) { gd.style.display = ''; gd.setAttribute('cx', f.s.x); gd.setAttribute('cy', f.s.y - 4); ln.style.display = ''; ln.setAttribute('x1', x); ln.setAttribute('y1', y); ln.setAttribute('x2', f.s.x); ln.setAttribute('y2', f.s.y - 4); } else { gd.style.display = 'none'; ln.style.display = 'none'; } }
+  function aimHide() { if (AIMSVG) { AIMSVG.style.display = 'none'; AIMSVG._k = ''; } }
+  function aimOn() { if (!CARRY || !inRoom() || busy() || AIM) return false; if (!AIML && typeof view !== 'undefined' && view) { AIML = 1; var mv = function (e) { if (!AIM) return; try { var p = toWorld(e); AIM = aimClamp(p.x, p.y); aimDraw(); } catch (eP) {} }; view.addEventListener('pointermove', mv, { passive: true }); view.addEventListener('pointerdown', mv, { passive: true }); }
+    AIM = aimDefault(); aimMk().style.display = ''; AIMSVG._k = ''; aimDraw(); thrSync(); evw('aim:on'); return true; }
+  function aimOff() { if (!AIM) return false; AIM = null; aimHide(); thrSync(); evw('aim:off'); return true; }
+  function aimToggle() { if (AIM) aimOff(); else aimOn(); }
+  function aimTick() { if (AIM) { if (!CARRY || busy()) aimOff(); else aimDraw(); } }
+  function thrSync() { var show = !!(CARRY && inRoom() && !SEQ && ST().st !== 'done');
+    if (!show) { if (AIM) { AIM = null; aimHide(); } if (THR) { THR.style.display = 'none'; THR.classList.remove('on'); } return; }
+    if (!THR || !THR.isConnected) { THR = document.createElement('button'); THR.id = 'wsThr'; THR.type = 'button'; THR.setAttribute('aria-label', 'Throw'); THR.innerHTML = '<span class="ic"></span><span class="lb">Throw</span>';
+      THR.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); THR.addEventListener('click', function (e) { e.stopPropagation(); aimToggle(); }); $('#world').appendChild(THR); W.ints.push({ el: THR }); THR._k = ''; }
+    THR.style.display = ''; if (THR._k !== CARRY.kind) { THR._k = CARRY.kind; THR.firstChild.innerHTML = ICON[CARRY.kind] || ''; THR.setAttribute('data-kind', CARRY.kind); }
+    THR.classList.toggle('on', !!AIM); THR.setAttribute('aria-pressed', AIM ? 'true' : 'false'); }
+  function resetThrowables() { try { CARRY = null; AIM = null; aimHide(); var s0 = ST(); if (s0 && s0.took && Object.keys(s0.took).length) { s0.took = {}; sv(); } } catch (eT) {} }
+  WS.aim = function () { return { on: !!AIM, at: AIM ? AIM.slice() : null, thr: !!(THR && THR.isConnected && THR.style.display !== 'none'), kind: THR ? THR._k : null, on2: !!(THR && THR.classList.contains('on')) }; }; WS.aimOn = aimOn; WS.aimOff = aimOff; WS.aimToggle = aimToggle; WS.aimSet = function (x, y) { if (!AIM) return false; AIM = aimClamp(x, y); aimDraw(); return AIM.slice(); };
+  WS.thrBtn = function () { return THR; }; WS.picksEl = function () { return PICK.map(function (q) { return { i: q.i, kind: q.kind, at: q.at.slice(), el: !!(q.el && q.el.isConnected), svg: !!(q.el && q.el.querySelector('svg')), gl: !!(q.gl && q.gl.isConnected) }; }); }; WS.nearestTo = nearestTo;
   WS.throwAt = throwAt; WS.carry = function () { return CARRY && CARRY.kind; }; WS.picks = function () { return PICK.map(function (q) { return q.kind + '@' + q.at.join(','); }); };
   /* ---------------- steam vent timing (hides only while it puffs) ---------------- */
   var VENT = { t: 0, on: false }; function ventTick(dt) { VENT.t = (VENT.t + dt) % 6; var on = VENT.t < 3.2; if (on !== VENT.on) { VENT.on = on; if (STEAM) STEAM.classList.toggle('on', on); } }
@@ -78499,23 +78630,21 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   WS.acNow = function () { var f = acTarget(); return f ? f.key + ':' + acLab(f) : ''; };
   function glints() { if (!inRoom() || SEQ || ST().st === 'done') return; var G = root.FFF_GLINT; if (!G) return; if (DEF && DEF.glints && DEF.glints(G)) return; /* MS_HOOK */
     HIDES.forEach(function (h) { if (inR(h.r, W.ryo.x, W.ryo.y) || (h.timed && !VENT.on)) return; G.at(h.r[2] - 4, h.r[1] + 6, 'bond', 'ws:h:' + h.id); G.at(h.r[0] + 4, (h.r[1] + h.r[3]) / 2, 'bond', 'ws:h2:' + h.id); });
-    PICK.forEach(function (P) { G.at(P.at[0] + 6, P.at[1] - 8, 'gear', 'ws:p:' + P.i); G.at(P.at[0] - 7, P.at[1] + 2, 'gear', 'ws:p2:' + P.i); G.at(P.at[0] + 2, P.at[1] - 18, 'gear', 'ws:p3:' + P.i); }); }
+    /* GGD-315: the throwables no longer get the big shared gear glint sparkling over them; each has its own small soft glint off its upper corner (pickSprites) */ }
   function pickSprites() { /* the throwables lying on the ground: tiny painted DOM props (built per visit) */
-    PICK.forEach(function (P) { if (P.el && P.el.isConnected) return; var e = document.createElement('div'); e.className = 'wsfly'; e.innerHTML = ICON[P.kind]; e.style.transform = 'translate3d(' + P.at[0] + 'px,' + P.at[1] + 'px,0) rotate(' + (P.kind === 'tile' ? 0 : 80) + 'deg)'; e.style.zIndex = 100 + P.at[1]; layer.appendChild(e); W.ints.push({ el: e }); P.el = e; }); }
+    PICK.forEach(function (P) { if (P.el && P.el.isConnected) return; var e = document.createElement('div'); e.className = 'wsfly'; e.innerHTML = ICON[P.kind]; e.style.transform = 'translate3d(' + P.at[0] + 'px,' + P.at[1] + 'px,0) rotate(' + (P.kind === 'tile' ? 0 : 80) + 'deg)'; e.style.zIndex = 100 + P.at[1]; layer.appendChild(e); W.ints.push({ el: e }); P.el = e;
+      var gl = document.createElement('i'); gl.className = 'wsgl'; gl.style.transform = 'translate3d(' + (P.at[0] + 11) + 'px,' + (P.at[1] - 12) + 'px,0)'; gl.style.zIndex = 101 + P.at[1]; layer.appendChild(gl); W.ints.push({ el: gl }); P.gl = gl; }); }
   function sig() { if (!inRoom()) return ''; var f = acTarget(), s = ST(), h = HIDES.filter(function (q) { return inR(q.r, W.ryo.x, W.ryo.y); })[0];
     return ':ws' + (f ? f.key + Math.round(f.s.x / 12) + ',' + Math.round(f.s.y / 12) : '-') + (CARRY ? 'c' : '') + PICK.length + (h ? h.id : '') + (s.st || '') + (SEQ ? 'q' : '') + Math.round(W.ryo.x / 100) + ',' + Math.round(W.ryo.y / 100); }
   function sideOf(f) { if (f.hrLock > 0 || f.wsQ > 0 || f.wsX) return 'front'; if (running() && dRyo(f) < CFG.hearR) return 'front'; var A = f.p.ang * Math.PI / 180 * 1.15; return Math.abs(angD(toRyo(f), f.fa)) > A ? 'back' : 'front'; }
   /* taps on the street: an object (hide / pickup) uses it; while carrying, any other tap in reach throws (taps on Ryo, a hide or a man stay normal) */
   var INTAP = 0;
   function tapStreet(x, y) { if (INTAP || !inRoom() || busy()) return null;
+    if (AIM) { var lp = aimClamp(x, y); if (Math.hypot(lp[0] - W.ryo.x, lp[1] - W.ryo.y) < 40) { AIM = lp; aimDraw(); return true; } INTAP = 1; try { return throwAt(lp[0], lp[1]); } finally { INTAP = 0; } } /* GGD-315: Aim Mode: a tap throws to that spot (clamped to range) */
     if (DEF && DEF.tap) { var rq = DEF.tap(x, y); if (rq != null) return rq; } /* MS_HOOK: the upper level owns taps */
     var L = (W.tagL || []).filter(function (t) { return t.silent && t.obj && /:(ws_[hp]|ms_s)_/.test(t.key) && x >= t.obj[0] - 14 && x <= t.obj[2] + 14 && y >= t.obj[1] - 30 && y <= t.obj[3] + 14; })[0];
     if (L) { INTAP = 1; try { evw('tap:obj:' + L.key.split(':')[1]); tagTap(L); } finally { INTAP = 0; } return true; }
-    if (!CARRY) return null;
-    if (Math.hypot(x - W.ryo.x, y - (W.ryo.y - SPH * 0.4)) < 46) return null;
-    if (HIDES.some(function (h) { return inR(h.r, x, y); })) return null;
-    if (live().some(function (f) { return Math.abs(x - f.s.x) < 30 && y > f.s.y - SPH && y < f.s.y + 12; })) return null;
-    INTAP = 1; try { return throwAt(x, y); } finally { INTAP = 0; } }
+    return null; } /* GGD-315: a normal tap always walks Ryo, carrying or not; throwing is the Throw button's Aim Mode (aimOn) */
   WS.tap = tapStreet;
   /* ---------------- after each fight ---------------- */
   /* the Alley Cat turnaround leaves Ryo standing in front of the man; back on the street he is returned to the spot he struck from (hidden behind the post) so a mate's cone doesn't catch him the instant the fight ends */
@@ -78714,10 +78843,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ---------------- the frame ---------------- */
   var lastK = null;
   function frame(dt) { var k = room();
-    if (k !== lastK) { var was = lastK; lastK = k; if (k === KEY) { if (POPPED !== W.inside) popRoom(); } else { if (was === KEY) { if (DEF && DEF.leave) try { DEF.leave(); } catch (eL) {} /* MS_HOOK */ MEN.length = 0; HUD = null; WH = null; BIKE = null; CARRY = null; partyScale(false); rain(false); if (!SEQ) musDuck(null); if (LB) { LB.forEach(function (d) { d.remove(); }); LB = null; } } if (k === 'town' && was === KEY) alertSync(); } }
+    if (k !== lastK) { var was = lastK; lastK = k; if (k === KEY) { if (POPPED !== W.inside) popRoom(); } else { if (was === KEY) { if (DEF && DEF.leave) try { DEF.leave(); } catch (eL) {} /* MS_HOOK */ MEN.length = 0; HUD = null; WH = null; BIKE = null; resetThrowables(); AIMSVG = null; THR = null; POPVISIT = false; partyScale(false); rain(false); if (!SEQ) musDuck(null); if (LB) { LB.forEach(function (d) { d.remove(); }); LB = null; } } if (k === 'town' && was === KEY) alertSync(); } }
     if (k === 'town') { if (!frame._t || performance.now() - frame._t > 250) { frame._t = performance.now(); try { townTick(); } catch (e) { evw('err:town:' + (e && e.message)); } } return; }
     if (ALB && ALB.classList.contains('on')) ALB.classList.remove('on');
-    if (k !== KEY) return; dt = Math.min(0.1, dt || 0.016); if (DEF && DEF.tick) DEF.tick(dt); /* MS_HOOK: the twist clock */ ventTick(dt); if (GRACE > 0) GRACE -= dt; pickSprites();
+    if (k !== KEY) return; dt = Math.min(0.1, dt || 0.016); if (DEF && DEF.tick) DEF.tick(dt); /* MS_HOOK: the twist clock */ ventTick(dt); if (GRACE > 0) GRACE -= dt; pickSprites(); aimTick();
     if (W.ryo) { var h = hidden(), sq = h ? ' translateY(5px) scaleY(.88)' : ''; if ((W.ryo.sq || '') !== sq) { W.ryo.sq = sq || null; place(W.ryo, 0); } hidRead(h); }
     /* walking over a throwable picks it up; walking up to an unaware man's back is the Alley Cat (no label) */
     if (!busy() && W.ryo) { if (!CARRY) { var P = PICK.filter(function (q) { return Math.hypot(q.at[0] - W.ryo.x, q.at[1] - W.ryo.y) < 18; })[0]; if (P) pickUp(P); }
@@ -83984,10 +84113,10 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function b6sip() { var A = b6A(); if (!A) return; try { var c = A.ctx, t = c.currentTime, s = c.createBufferSource(), f = c.createBiquadFilter(), v = c.createGain(); s.buffer = b6noise(c, 0.5); f.type = 'bandpass'; f.frequency.setValueAtTime(900, t); f.frequency.linearRampToValueAtTime(1500, t + 0.4); f.Q.value = 3;
       v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(0.12, t + 0.08); v.gain.exponentialRampToValueAtTime(0.0001, t + 0.45); s.connect(f); f.connect(v); v.connect(A.master || c.destination); s.start(t); } catch (e) {} }
   var B6R = null;
-  function b6rain(on1) { if (on1) { if (B6R) return; var A = b6A(); if (!A) return; try { var c = A.ctx, s = c.createBufferSource(), hp = c.createBiquadFilter(), v = c.createGain(); s.buffer = b6noise(c, 2); s.loop = true; hp.type = 'highpass'; hp.frequency.value = 1400;
-        v.gain.setValueAtTime(0.0001, c.currentTime); v.gain.exponentialRampToValueAtTime(0.09, c.currentTime + 0.9); s.connect(hp); hp.connect(v); v.connect(A.master || c.destination); s.start(); B6R = { s: s, g: v }; setTimeout(function () { b6rain(0); }, 25000); } catch (e) {} return; }
+  function b6rain(on1) { if (on1) { if (B6R) return; var A = b6A(); if (!A) return; try { var c = A.ctx, s = c.createBufferSource(), hp = c.createBiquadFilter(), v = c.createGain(); s.buffer = b6noise(c, 2); s.loop = true; hp.type = 'lowpass'; hp.frequency.value = 900; hp.Q.value = 0.5; /* GGD-315: warm muffled drizzle, barely audible */
+        v.gain.setValueAtTime(0.0001, c.currentTime); v.gain.exponentialRampToValueAtTime(0.010, c.currentTime + 0.9); s.connect(hp); hp.connect(v); v.connect(A.master || c.destination); s.start(); B6R = { s: s, g: v, f: hp, v: 0.010 }; setTimeout(function () { b6rain(0); }, 25000); } catch (e) {} return; }
     if (!B6R) return; var R0 = B6R; B6R = null; try { var cc = R0.s.context; R0.g.gain.setTargetAtTime(0.0001, cc.currentTime, 0.25); setTimeout(function () { try { R0.s.stop(); } catch (e) {} }, 1300); } catch (e) {} }
-  var stgClear0 = stgClear; stgClear = function () { b6rain(0); return stgClear0.apply(this, arguments); }; STG.clear = stgClear;
+  var stgClear0 = stgClear; stgClear = function () { b6rain(0); return stgClear0.apply(this, arguments); }; STG.clear = stgClear; STG.b6RainInfo = function () { return B6R ? { type: B6R.f.type, freq: B6R.f.frequency.value, q: B6R.f.Q.value, gain: B6R.v } : null; };
   /* a code-painted lunging fist (knuckles + cuff), from the thug's shoulder to the target */
   var B6FIST = '<svg width="22" height="16" viewBox="0 0 22 16"><rect x="0" y="4" width="8" height="8" rx="2" fill="#2a2d3a" stroke="#0c0d12" stroke-width="1.2"/><rect x="7" y="1.5" width="13" height="13" rx="4" fill="#e3ad86" stroke="#4a2a1a" stroke-width="1.4"/><path d="M12 2.5v11M15.5 2.5v11" stroke="#a8724f" stroke-width="1"/></svg>';
   function lunge(s, t, ms, onHit) { if (!s || !t) { if (onHit) onHit(); return; } var dir = t.x >= s.x ? 1 : -1, x0 = s.x, k = b6K();
