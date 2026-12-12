@@ -48501,6 +48501,16 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     try { if (typeof CH2SNAP !== 'undefined' && CH2SNAP) CH2SNAP.C2SQ_IDS = ids; } catch (eS) {}
     ev('world:13t:jobs:dropped:' + n);
   })();
+
+  /* c2terr (Erik t1918u / t1919u): Mina, the Kampo Courier and Old Man Tetsuo each stand in one boss's ground now (the Alley Informant is the fourth, Masa's); FFF_TERR (end of the script) dresses them */
+  (function terrSpots() {
+    var T = root.C2TERR_SPOTS = {
+      nails: { who: 'npc_clerk', at: [2292, 3350], wall: 'N', loc: 'Ginko Sh\u014dtengai \u00b7 by the arcade' },
+      masa: { who: 'informant', at: [4850, 2690], wall: 'E', loc: 'Lantern Alley \u00b7 east wall' }, /* the informant's own post (INF_X/INF_Y); never moved: he is not in PEOPLE */
+      goda: { who: 'npc_courier', at: [466, 940], wall: 'N', loc: 'Bath Row \u00b7 Kitsune-no-Yu' },
+      jin: { who: 'npc_ramen', at: [3560, 1650], wall: 'N', loc: 'Neon Strip \u00b7 Game Center' } };
+    ['nails', 'goda', 'jin'].forEach(function (k) { var t = T[k], P = PBY[t.who]; if (P) { P.at = t.at.slice(); P.loc = t.loc; } });
+  })();
   function myId(id) { return !ch3() && /^sq_c2_/.test(String(id || '')); }
   var c2Sq0 = c2Sq;
   c2Sq = function (id) { if (myId(id) || (!ch3() && !C2SQ[id])) return { st: 0, k: 0, item: 0 }; return c2Sq0.apply(this, arguments); };
@@ -81566,7 +81576,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   var HOME = [140, 3100, 2380, 3460], HOMEKEEP = { udon: 1 };
   NT.ZR = NT.ZR || {}; NT.ZS = NT.ZS || {}; NT.HOME = HOME;
   function inHome(x, y) { return x >= HOME[0] && x < HOME[2] && y >= HOME[1] && y < HOME[3]; }
-  function residents() { var out = [], seen = []; function add(s) { if (!alive(s) || seen.indexOf(s) >= 0 || s.ntnpcAdded || s.el.classList.contains('ntnpc') || s.el.classList.contains('foe') || s.el.classList.contains('ntpunk')) return; seen.push(s); out.push(s); }
+  function residents() { var out = [], seen = []; function add(s) { if (!alive(s) || seen.indexOf(s) >= 0 || s.ntnpcAdded || s.c2terr || s.el.classList.contains('ntnpc') || s.el.classList.contains('foe') || s.el.classList.contains('ntpunk')) return; seen.push(s); out.push(s); }
     var C = W.c2cit || {}; Object.keys(C).forEach(function (k) { add(C[k]); });
     (W.ints || []).forEach(function (s) { if (s && s.el && s.el.classList && s.el.classList.contains('tk') && s.el.classList.contains('c2npc') && /^npc_/.test(s.el.dataset.npc || s.el.dataset.who || '')) add(s); }); /* takeover-quest shop vendors only (townsfolk sheets), never its story cast or crew */
     return out; }
@@ -95654,6 +95664,152 @@ root.GW_ART = {"gw_chan_fig":"assets/img/483b99386dc0c87e.webp","gw_chan_fig_hur
   } catch (eAll) { try { root.__GW_ERR = (eAll && eAll.stack) || String(eAll); ev('world:gw:err:init:' + (eAll && eAll.message)); } catch (e2) {} }
 })();
 /* GW_END */
+/* TERR_BEGIN */
+/* FFF_TERR (Erik t1918u / t1919u): the four everyday townsfolk (Mina, Alley Informant, Kampo Courier, Old Man Tetsuo) are each one boss's person.
+ * One stands in each boss's ground (Nails' Shotengai, Masa's Riders' Row, Goda's Bath Row, Jin's Neon Strip), glows medallion-purple (same look as the
+ * Nails-turned townsfolk: dark purple outline, purple pool at the feet, faint aura) and acts out the CONTROLLING boss's compulsion:
+ *   Nails: back to the room, facing the wall, paranoid.   Masa: wired and itching for a brawl (jitter, speed streaks).
+ *   Goda: hunched over a basket of roots, steam.            Jin: counting yen, floating coins.
+ * c2TerrOwner(slot) says who controls each ground right now: the default boss until that ground is taken (its medallion broken, or every street
+ * on it taken for the run's boss), then the run's boss; null once it is freed (or the run boss's own medallion is broken / the Four Corners clear).
+ * The look + the talk flip by themselves when the owner changes; owner null = no glow, back to the everyday DAILY lines.
+ * Wraps only: sync rides c2Frame throttled (0.4 s), the stance animation 0.06 s and only for a sprite within 700 px of Ryo. Existing sprites only. */
+function c2TerrOwner(slot) {
+  try {
+    var KEY = { nails: 'arcade', masa: 'depot', goda: 'sento', jin: 'game' }, BOSS = { arc: 'nails', dep: 'masa', bat: 'goda', neo: 'jin' };
+    var STREETS = { nails: [], masa: ['x3', 'br', 'mi', 'qy', 'ap'], goda: ['ud', 'wc', 'hr', 'ww', 'bt'], jin: ['ch', 'es', 'ne', 'st'] };
+    if (!KEY[slot]) return null;
+    var S = c2S(); if (!S || !S.e) return slot; var e = S.e;
+    try { if (root.FFF_FC && typeof root.FFF_FC.cleared === 'function' && root.FFF_FC.cleared()) return null; } catch (e1) {} /* the helped boss fell: the whole town is freed */
+    if (root.FFF_FC_CLEAR || (root.FFF_NT && root.FFF_NT.free)) return null;
+    var run = BOSS[e.run_fac] || null, taken = !!e['seal_' + KEY[slot]];
+    if (!taken && STREETS[slot].length && root.FFF_TURFMAP && typeof root.FFF_TURFMAP.isCaptured === 'function') taken = STREETS[slot].every(function (id) { return root.FFF_TURFMAP.isCaptured(id); });
+    if (!taken) return slot; /* nobody has taken it: its own boss */
+    return (run && run !== slot) ? run : null; /* taken for the run's boss; with no run boss (or his own ground) it is simply freed */
+  } catch (eO) { return slot; }
+}
+root.c2TerrOwner = c2TerrOwner;
+(function () {
+  try {
+  if (typeof c2S !== 'function' || typeof c2Npc !== 'function' || typeof scene !== 'function' || typeof place !== 'function' || typeof c2Tags !== 'function' || typeof c2Frame !== 'function') { try { ev('world:terr:skip'); } catch (e0) {} return; }
+  var TR = root.FFF_TERR = { v: 1, log: [], owner: c2TerrOwner }, PI = Math.PI, SLOTS = ['nails', 'masa', 'goda', 'jin'], SP = root.C2TERR_SPOTS || {};
+  function evx(t) { try { ev('world:terr:' + t); } catch (e) {} TR.log.push(t); if (TR.log.length > 60) TR.log.shift(); }
+  function on() { return (typeof c2On !== 'function' || c2On()) && (typeof chN !== 'function' || chN() === 2); }
+  function inTown() { try { return c2Room() === 'town'; } catch (e) { return false; } }
+  function E() { return c2S().e; }
+  function alive(s) { return !!(s && s.el && s.el.parentNode && !s.gone); }
+  function wallFa(w) { return w === 'W' ? PI : (w === 'E' ? 0 : (w === 'S' ? PI / 2 : -PI / 2)); }
+  function outFa(w) { return w === 'W' ? 0 : (w === 'E' ? PI : (w === 'S' ? -PI / 2 : PI / 2)); }
+  function wallXf(w) { return w === 'W' ? 'translateX(-7px)' : (w === 'E' ? 'translateX(7px)' : (w === 'S' ? 'translateY(5px)' : 'translateY(-7px)')); }
+
+  /* ---- the look (static CSS, once). .c2tw = the Nails-turned purple (same drop-shadow stack, pool and aura as FFF_NT's .ntw) ---- */
+  (function css() { if (document.getElementById('c2tcss')) return; var st = document.createElement('style'); st.id = 'c2tcss';
+    st.textContent = '.c2tw{filter:drop-shadow(0 0 1px #f0d2ff) drop-shadow(0 0 2px #c27bff) drop-shadow(0 0 5px rgba(170,70,255,1)) drop-shadow(0 0 12px rgba(140,40,255,.95)) saturate(.55) brightness(.8)!important}' +
+      '.c2tpool{position:absolute;left:50%;bottom:-10px;width:92px;height:30px;margin-left:-46px;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(200,120,255,.95) 0,rgba(150,60,240,.7) 40%,rgba(100,30,190,0) 72%);z-index:-1}' +
+      '.c2taura{position:absolute;left:50%;bottom:0;width:84px;height:118%;margin-left:-42px;border-radius:50% 50% 40% 40%;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,rgba(170,80,255,.42) 0,rgba(130,50,230,.22) 45%,rgba(90,20,170,0) 70%);z-index:-1}' +
+      '.c2tx{position:absolute;pointer-events:none;display:block}' +
+      /* Masa: speed streaks behind him */
+      '.c2tspd{left:-26px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,190,110,0),rgba(255,200,130,.95));box-shadow:0 0 5px 1px rgba(190,100,255,.9);animation:c2tspd .3s linear infinite}' +
+      '@keyframes c2tspd{0%{transform:translateX(10px);opacity:0}30%{opacity:1}100%{transform:translateX(-14px);opacity:0}}' +
+      /* Goda: the basket of roots held to the chest + steam */
+      '.c2tbk{left:50%;margin-left:-15px;bottom:27%;width:30px;height:16px;border-radius:3px 3px 10px 10px;background:repeating-linear-gradient(90deg,#b98445 0 4px,#8a5a2c 4px 6px);box-shadow:0 0 0 1.5px #2a1810,0 0 8px 2px rgba(190,100,255,.75);z-index:3}' +
+      '.c2tbk:before{content:"";position:absolute;left:2px;right:2px;top:-7px;height:9px;border-radius:5px 5px 2px 2px;background:radial-gradient(circle at 25% 60%,#e8c58a 0 3px,transparent 3.5px),radial-gradient(circle at 55% 40%,#d9a95f 0 3.5px,transparent 4px),radial-gradient(circle at 82% 62%,#e8c58a 0 3px,transparent 3.5px);filter:drop-shadow(0 0 1px #2a1810)}' +
+      '.c2tst{left:50%;bottom:44%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:rgba(255,246,255,.7);filter:blur(1.4px);z-index:4;animation:c2tst 1.9s ease-out infinite}' +
+      '@keyframes c2tst{0%{transform:translate(0,0) scale(.6);opacity:0}25%{opacity:.8}100%{transform:translate(var(--sx,6px),-46px) scale(1.9);opacity:0}}' +
+      /* Jin: yen floating up off him */
+      '.c2tyen{left:50%;top:-4px;margin-left:-5px;font:900 15px/1 system-ui,sans-serif;color:#ffd860;text-shadow:0 0 3px #7a4a00,0 0 8px rgba(255,200,60,.95),0 0 12px rgba(170,70,255,.9);z-index:4;animation:c2tyen 1.7s ease-out infinite}' +
+      '@keyframes c2tyen{0%{transform:translate(var(--yx,0px),8px) scale(.7);opacity:0}25%{opacity:1}100%{transform:translate(var(--yx,0px),-28px) scale(1.15);opacity:0}}';
+    document.head.appendChild(st); })();
+
+  /* ---- who is where ---- */
+  function qInf() { var q = W.c2n && W.c2n.informant; return alive(q) ? q : null; }
+  function spriteOf(slot) {
+    if (slot === 'masa') return qInf(); /* the errand's Alley Informant (the v6.5.60 pack keeps him on the boards at the Lantern Alley east wall for good) */
+    var sp = SP[slot], c = sp && W.c2cit && W.c2cit[sp.who]; if (alive(c)) { c.c2terr = slot; return c; } return null;
+  }
+  TR.spriteOf = spriteOf;
+  /* ---- dressing ---- */
+  function kid(s, cls, css) { var i = document.createElement('i'); i.className = 'c2tx ' + cls; if (css) i.style.cssText = css; s.el.appendChild(i); return i; }
+  function clearKids(s) { ['.c2tpool', '.c2taura', '.c2tx'].forEach(function (q) { var xs = s.el.querySelectorAll(q); for (var i = 0; i < xs.length; i++) xs[i].remove(); }); }
+  function dress(s, slot, o) {
+    var sp = SP[slot] || {}, wl = sp.wall || 'N'; clearKids(s); s.c2terr = slot; s.terrO = o; s.terrFa = null; s.terrT = performance.now();
+    s.el.classList.add('c2tw'); s.el.dataset.terr = o; s.el.style.transformOrigin = '50% 100%';
+    var au = document.createElement('i'); au.className = 'c2taura'; s.el.insertBefore(au, s.el.firstChild); var pl = document.createElement('i'); pl.className = 'c2tpool'; s.el.appendChild(pl);
+    if (o === 'masa') { [38, 50, 62].forEach(function (t, i) { kid(s, 'c2tspd', 'top:' + t + '%;width:' + (24 + i * 4) + 'px;animation-delay:-' + (i * 0.1) + 's'); }); }
+    else if (o === 'goda') { kid(s, 'c2tbk'); [['-6px', '0s'], ['5px', '-.6s'], ['-1px', '-1.2s']].forEach(function (a) { kid(s, 'c2tst', '--sx:' + a[0] + ';animation-delay:' + a[1]); }); }
+    else if (o === 'jin') { [['-9px', '0s'], ['11px', '-.85s']].forEach(function (a) { var y = kid(s, 'c2tyen', '--yx:' + a[0] + ';animation-delay:' + a[1]); y.textContent = '\u00a5'; }); }
+    var fa = o === 'nails' ? wallFa(wl) : outFa(wl); s.terrFaBase = fa; s.sq = o === 'nails' ? wallXf(wl) : ''; try { waddle(s, 0, fa); place(s, 0); } catch (e) {}
+    evx('dress:' + slot + ':' + o);
+  }
+  function undress(s, slot) { /* freed: no glow, back to a plain standing townsperson */
+    s.terrO = null; s.el.classList.remove('c2tw'); delete s.el.dataset.terr; clearKids(s); s.sq = ''; s.el.style.transformOrigin = ''; s.terrFa = null;
+    try { waddle(s, 0, PI / 2); place(s, 0); } catch (e) {} evx('undress:' + slot);
+  }
+  function sync() {
+    if (!on() || !inTown()) return;
+    SLOTS.forEach(function (slot) { var s = spriteOf(slot); if (!s) return; var o = c2TerrOwner(slot);
+      if (s.terrSet && s.terrO === o && s.c2terr === slot) return; s.terrSet = 1; s.c2terr = slot; if (o) dress(s, slot, o); else undress(s, slot); });
+  }
+  TR.sync = sync;
+
+  /* ---- the stance animation (JS-driven through s.sq, because the game's place() owns the sprite transform) ---- */
+  var jt = 0, acc = 0;
+  function anim() {
+    var r = W.ryo, t = performance.now() / 1000; if (!r) return;
+    SLOTS.forEach(function (slot) { var s = spriteOf(slot); if (!s || !s.terrO || s.hurtA) return; if (Math.hypot(r.x - s.x, r.y - s.y) > 700) return; var o = s.terrO, sq = s.sq, sp = SP[slot] || {};
+      if (o === 'masa') { var j = Math.floor(t * 14); sq = 'translate(' + (((j * 7) % 5) - 2) * 0.8 + 'px,' + (((j * 3) % 4) - 1.5) * 0.7 + 'px)'; }
+      else if (o === 'goda') sq = 'scale(1,' + (0.925 + 0.012 * Math.sin(t * 2.2)).toFixed(3) + ') rotate(2.5deg)';
+      else if (o === 'jin') sq = 'translateY(' + (-1.6 * Math.abs(Math.sin(t * 5))).toFixed(2) + 'px) rotate(-2deg)';
+      if (o === 'masa' || o === 'jin') { /* wired / greedy eyes: turn to Ryo when he is close, otherwise square to the lane */
+        var d = Math.hypot(r.x - s.x, r.y - s.y), fa = d < 230 ? Math.atan2(r.y - s.y, r.x - s.x) : s.terrFaBase, b = Math.round(fa / (PI / 2));
+        if (s.terrFa !== b) { s.terrFa = b; try { waddle(s, 0, d < 230 ? fa : s.terrFaBase); } catch (e) {} } }
+      if (sq !== s.sq) { s.sq = sq; try { place(s, 0); } catch (e) {} } });
+  }
+  var fr0 = c2Frame;
+  c2Frame = function (dt) { var rv = fr0.apply(this, arguments); try { if (on() && inTown()) { dt = dt || 0.016; acc += dt; jt += dt; if (acc >= 0.4) { acc = 0; sync(); } if (jt >= 0.06) { jt = 0; anim(); } } } catch (eF) { if (!TR.ferr) { TR.ferr = String(eF && eF.message); evx('err:frame:' + TR.ferr); } } return rv; };
+
+  /* ---- talk ---- */
+  var NARR = {
+    nails: 'They don\u2019t turn from the wall. A faint purple glow sits on them, like breath on cold glass.',
+    masa: 'They can\u2019t stand still: heels bouncing, fists opening and closing. A purple glow flickers on them like engine heat.',
+    goda: 'They hug the basket to their chest and sway, steam curling off it. A purple glow sits on them, warm as a bath.',
+    jin: 'Their fingers tick over coins that aren\u2019t there. A purple glow pulses on them like a neon sign.' };
+  var L = {
+    'npc_clerk:nails': ['Don\u2019t stand behind me. Who sent you\u2014did they tell you to watch my register? Keep your hands where I can see them.', 'Someone\u2019s been counting the coins twice. Everybody on this strip is wearing a wire or a lie.', 'Don\u2019t look at the till. Don\u2019t look at me. I\u2019m watching you both. I always am.'],
+    'informant:masa': ['Too slow\u2014everybody on this street walks like they\u2019re asleep! Need engines, need noise, need somebody to throw the first punch already.', 'Quit standing there talking\u2014if you\u2019re not moving fast or swinging, get off the strip!', 'Redline or nothing. Slow is how you get left behind. Hit something or get out of my lane!'],
+    'npc_courier:goda': ['More ginger, hotter steam, pile the trays higher\u2014it\u2019s never warm enough, never full enough!', 'Don\u2019t touch my basket! Every root, every hot towel, every bowl on this block belongs in the bathhouse\u2014mine, all of it.', 'One more helping. One more soak. Nobody leaves this street hungry, and nobody leaves this street.'],
+    'npc_ramen:jin': ['Triple the price on every bowl\u2014quadruple it! Every yen walking past the neon belongs to the house.', 'Odds are stacked, chips are piled, and I\u2019m still not taking enough. Pay up or step off the strip!', 'Every step on this strip is a bet, kid. The house doesn\u2019t lose. The house only collects.'],
+    nails: ['Don\u2019t stand behind me. Who sent you? Who\u2019s been asking about me?', 'Everybody on this street is wearing a wire or a lie. I\u2019m watching all of them.', 'I see everything. I tell him everything. Nails keeps the street.'],
+    masa: ['Too slow\u2014everybody on this street walks like they\u2019re asleep! Need engines, need noise, need somebody to throw the first punch already.', 'Quit standing there talking\u2014if you\u2019re not moving fast or swinging, get off the strip!', 'Redline or nothing. Masa says the schedule never stops, and neither do I!'],
+    goda: ['More ginger, hotter steam, pile the trays higher\u2014it\u2019s never warm enough, never full enough!', 'Don\u2019t touch my basket! Every root, every hot towel, every bowl on this block belongs in the bathhouse\u2014mine, all of it.', 'One more helping. One more soak. G\u014dda says nobody leaves this street hungry.'],
+    jin: ['Triple the price on every bowl\u2014quadruple it! Every yen walking past the neon belongs to the house.', 'Odds are stacked, chips are piled, and I\u2019m still not taking enough. Pay up or step off the strip!', 'Every step on this strip is a bet. Jin\u2019s house never loses.'] };
+  var QUIET = ['Quiet night. Keep it that way.', 'I only watch the street. Nothing more.'];
+  var cnt = {}, seen = {};
+  function lines(slot, o) {
+    var who = (SP[slot] || {}).who, set = (o && L[who + ':' + o]) || (o && L[o]) || QUIET, k = slot + ':' + o, i = cnt[k] | 0; cnt[k] = i + 1;
+    var out = []; if (o && !seen[who + ':' + o]) { seen[who + ':' + o] = 1; out.push(['', '<p class="dim">' + NARR[o] + '</p>']); }
+    out.push([who, set[i % set.length]]); return out; }
+  TR.lines = lines;
+  function talk(slot) {
+    var s = spriteOf(slot); if (!s || W.dgFight || W.busy || W.dlg) return; var o = c2TerrOwner(slot), sp = SP[slot];
+    try { if (W.ryo && typeof c2Face === 'function') { c2Face(W.ryo, s.x, s.y); if (W.aoi) c2Face(W.aoi, s.x, s.y); } } catch (eF) {}
+    evx('talk:' + slot + ':' + o); scene(null, lines(slot, o)); }
+  TR.talk = talk;
+  var tg0 = c2Tags;
+  c2Tags = function (id, D) {
+    var out = tg0.apply(this, arguments);
+    try { if (!out || !on() || !inTown()) return out;
+      SLOTS.forEach(function (slot) { var sp = SP[slot]; if (!sp) return;
+        if (slot === 'masa') { out.forEach(function (t) { if (t && t.key === 'c2_town:informant') { var f1 = t.fn; t.fn = function () { var e = E(); if (c2TerrOwner('masa') && spriteOf('masa') && (e.informant || e.infPunk || e.ckNamed || e.infLeft)) return talk('masa'); return f1.apply(this, arguments); }; } }); return; } /* his errand scene stays first; once he has told his story he talks like his boss's man */
+        out.forEach(function (t) { if (t && t.key === 'c2_town:cit:' + sp.who) { var f0 = t.fn; t.fn = function () { if (c2TerrOwner(slot) && spriteOf(slot)) return talk(slot); return f0.apply(this, arguments); }; } }); });
+    } catch (eT) { evx('err:tags:' + (eT && eT.message)); }
+    return out; };
+  if (typeof c2Sig === 'function') { var sg0 = c2Sig; c2Sig = function () { var r = sg0.apply(this, arguments); try { if (on() && inTown()) r += ':terr' + (E().informant || E().ckNamed ? 1 : 0) + SLOTS.map(function (k) { return (c2TerrOwner(k) || 'x').charAt(0); }).join(''); } catch (e) {} return r; }; }
+  TR.state = function () { return SLOTS.map(function (k) { var s = spriteOf(k); return { slot: k, who: (SP[k] || {}).who, owner: c2TerrOwner(k), x: s ? Math.round(s.x) : null, y: s ? Math.round(s.y) : null, glow: !!(s && s.el.classList.contains('c2tw')), look: s ? s.terrO || null : null }; }); };
+  evx('ready');
+  } catch (eAll) { try { root.__TERR_ERR = (eAll && eAll.stack) || String(eAll); ev('world:terr:err:init:' + (eAll && eAll.message)); } catch (e2) {} }
+})();
+/* TERR_END */
 
 })(this);
 
