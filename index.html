@@ -83217,7 +83217,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   R.huntStart = huntStart;
   if (typeof c2SumireD === 'function') { var sum0 = c2SumireD;
     c2SumireD = function (wake) { if (!on() || c2Room() !== 'clinic') return sum0.apply(this, arguments); var S = c2S(), e = S.e;
-      if (!e.sumire && (S.qa === OQ || e.chbGenji)) { evx('clinic:first'); scene(null, clinicLines(), function () { e.sumire = 1; SAVE.craft = SAVE.craft || {}; save(); ev('world:craft:potion:pending');
+      if (!e.sumire && (S.qa === OQ || e.chbGenji)) { evx('clinic:first'); scene(null, R.STG && R.STG.clinic ? R.STG.clinic(clinicLines()) : clinicLines(), function () { try { if (R.STG && R.STG.clinicEnd) R.STG.clinicEnd(); } catch (eB6) {} e.sumire = 1; SAVE.craft = SAVE.craft || {}; save(); ev('world:craft:potion:pending');
           W.dlg = true; clinicTeach(function () { W.dlg = true; scene(null, clinicAfter(), function () { /* Erik t1858u: taught on the spot, no 'You fetch, I brew' gate after */
             if (S.qa === OQ) c2QDone(OQ); W.dlg = false; setTimeout(function () { huntStart(); }, 1400); }); }); }); return; }
       if (e.huntOn && !e.hbDone) { if (typeof c2SumireMenu === 'function') return c2SumireMenu(); return; }
@@ -83904,26 +83904,115 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       walk(r, BR.r[0], BR.r[1], 200, function () { c2Face(r, BR.r[0] + 60, BR.r[1]); n(); }); E2.forEach(function (s, i) { s && walk(s, s.x + 46, s.y, 120, function () { c2Face(s, r.x, r.y); }); }); n();
       if (G[2]) walk(G[2], BR.a[0] + 92, BR.a[1] - 22, 160, function () { c2Face(G[2], a.x, a.y); n(); }); if (G[3]) walk(G[3], BR.a[0] + 96, BR.a[1] + 22, 160, function () { c2Face(G[3], a.x, a.y); n(); });
       if (a) walk(a, BR.a[0], BR.a[1], 100, function () { c2Face(a, BR.a[0] + 90, BR.a[1]); }); shot([r, a].concat(G), 1.2, 700); }, 6000);
-    var P1 = pair(function (fin) { var s = E2[0] || r; shot([r].concat(E2), 1.6, 500); [0, 1, 2, 3].forEach(function (i) { later(i * 190, function () { fx('ch2sHit', r.x + (i % 2 ? -14 : 14), r.y - SPH * (0.45 + 0.08 * (i % 2)), 240); sfx('hit', 0.75); try { wShake(); } catch (e) {} }); });
-      later(800, function () { hitReact(r, s, function () { lie(1); try { wShake(); } catch (e) {} later(700, fin); }); }); }, 4500);
+    var P1 = pair(function (fin) { STG.b6RyoDown(r, E2.length ? E2 : G, function () { later(300, fin); }); }, 7000); /* CH2B6: wind-ups, one knee, then flat */
+    var PR = pair(function (fin) { if (!a) { fin(); return; } var f = function () { c2Face(a, r.x, r.y); idle(a); fin(); }; walk(a, r.x - 64, r.y - 2, 260, f); later(3000, f); }, 3500); /* CH2B6: Aoi runs to him */
+    var PG = pair(function (fin) { STG.b6Guard(a, G[1] || G[0], fin); }, 3000); /* CH2B6: the sword snaps into guard */
     /* the corner: all four turn together and close on her; ends on her down on one knee, holding her ribs */
-    var END = [[-66, -4], [66, -4], [-38, -44], [38, -44]];
+    var END = [[-70, -6], [96, -42], [-40, -48], [52, -64]]; /* CH2B6: clear of Ryo, flat on the stone just east of her */
     var P2 = pair(function (fin) { if (!a) { fin(); return; } G.forEach(function (s) { c2Face(s, a.x, a.y); }); shot([a].concat(G), 1.5, 600);
-      var n = both(G.length || 1, function () { G.forEach(function (s) { idle(s); faceIn(s); }); shot([a].concat(G), 2.1, 600); guardsHit(function () { G.forEach(faceIn); later(1200, fin); }); }); if (!G.length) n();
+      var n = both(G.length || 1, function () { G.forEach(function (s) { idle(s); faceIn(s); }); shot([a].concat(G), 2.1, 600); STG.b6AoiDown(a, G, function () { G.forEach(faceIn); later(900, fin); }); }); if (!G.length) n();
       later(300, function () { G.forEach(function (s, i) { walk(s, a.x + END[i][0], a.y + END[i][1], 150, function () { faceIn(s); n(); }); }); }); }, 9000);
     /* HBX t1878u (Erik's call): right as they close on her, Genji steps into the lantern light at the west end of the lane; the guards know him and back off east */
     var GJ = null;
-    var P3 = pair(function (fin) { if (!a) { fin(); return; } G.forEach(faceIn); GJ = npc('kurogane', a.x - 300, a.y - 14, 0); if (!GJ) { fin(); return; } GJ.el.style.pointerEvents = 'none';
+    var P3 = pair(function (fin) { if (!a) { fin(); return; } G.forEach(faceIn); GJ = npc('kurogane', a.x - 250, a.y - 14, 0); if (!GJ) { fin(); return; } GJ.el.style.pointerEvents = 'none';
       var h = host(), o = document.createElement('i'); o.className = 'ch2sGlow'; var w = SPH * 1.7; o.style.width = w + 'px'; o.style.height = (w * 1.2) + 'px'; o.style.zIndex = 100 + Math.round(a.y) - 30; if (h) { h.appendChild(o); STG.els.push(o); }
-      var gx = a.x - 128, gy = a.y - 8; o.style.transform = 'translate3d(' + (gx - w / 2) + 'px,' + (gy - w * 1.0) + 'px,0)';
-      shot([GJ, a].concat(G), 1.3, 700); walk(GJ, gx, gy, 110, function () { try { GJ.fa = 0; GJ.bwd = null; waddle(GJ, 0, 0); place(GJ, 0); } catch (e) {} G.forEach(function (s) { try { s.fa = Math.PI; s.bwd = null; waddle(s, 0, Math.PI); place(s, 0); } catch (e) {} }); later(500, fin); }); }, 6000);
+      var gx = a.x - 84, gy = a.y - 8; /* CH2B6: the pool sits nearer her so he walks into frame */ o.style.transform = 'translate3d(' + (gx - w / 2) + 'px,' + (gy - w * 1.0) + 'px,0)';
+      shot([GJ, a].concat(G), 1.3, 700); STG.b6Lantern(gx, gy, GJ, function () { try { GJ.fa = 0; GJ.bwd = null; waddle(GJ, 0, 0); place(GJ, 0); } catch (e) {} G.forEach(function (s) { try { s.fa = Math.PI; s.bwd = null; waddle(s, 0, Math.PI); place(s, 0); } catch (e) {} }); later(500, fin); }); }, 6000);
     var P4 = pair(function (fin) { if (GJ && a) { W.camFocus = [GJ, a]; try { camera(true); } catch (eC0) {} } G.forEach(function (s, i) { walk(s, s.x + 260 + i * 40, Math.max(2622, Math.min(2740, s.y - 20 + (i % 2) * 30)), 170, function () { s.el.style.transition = 'opacity .5s'; s.el.style.opacity = '0'; }); });
       later(900, function () { if (GJ && a) walk(GJ, a.x - 44, a.y + 2, 100, function () { c2Face(GJ, a.x, a.y); try { GJ.fa = 0; GJ.bwd = null; waddle(GJ, 0, 0); place(GJ, 0); } catch (e) {} }); W.camFocus = [GJ, a].filter(Boolean); try { camera(true); } catch (eC) {} shot([GJ, a].filter(Boolean), 1.7, 800); });
       later(2200, fin); }, 5000);
-    return [F(stage)].concat(ins(L, [[/Ryo lunges at the nearest one/, P0[0]], [/Ryo lunges at the nearest one/, P0[1], 1], [/A hard hit\. Ryo hits the ground/, P1[0]], [/A hard hit\. Ryo hits the ground/, P1[1], 1],
+    return [F(stage)].concat(ins(L, [[/Ryo lunges at the nearest one/, P0[0]], [/Ryo lunges at the nearest one/, P0[1], 1], [/A hard hit\. Ryo hits the ground/, P1[0]], [/A hard hit\. Ryo hits the ground/, P1[1], 1], [/\{shout\}Ryo!/, PR[0]], [/\{shout\}Ryo!/, PR[1], 1], [/Aoi gets her sword up/, PG[0]], [/Aoi gets her sword up/, PG[1], 1],
       [/Then they turn on her/, P2[0]], [/Then they turn on her/, P2[1], 1], [/A big man steps into the lantern light/, P3[0]], [/A big man steps into the lantern light/, P3[1], 1], [/They back off down the lane/, P4[0]], [/They back off down the lane/, P4[1], 1]])); };
   function kneelNpc(s) { var id = s.el && s.el.dataset.who; if (id && IMG[id + '_kn'] && typeof frameBg === 'function') { s.el.style.backgroundImage = 'url(' + IMG[id + '_kn'] + ')'; frameBg(s.el, id + '_kn', 2, 0, s.el.offsetWidth, s.el.offsetHeight); } }
 
+  /* ---------- CH2B6 (Erik, batch 6): the clinic hand-wrap + tonic cup, the Block-loss beatdown wind-ups, Aoi's guard, Genji's lantern entrance ----------
+   * Code-painted overlays only (SVG / CSS on the world layer), finite timers, everything goes in STG.els and is removed by stgClear(). Dialog rows never change.
+   * Sound: AU.play through sfx(), plus short WebAudio one-shots on the game's own context that stay silent while sound effects are off. */
+  (function () { if (document.getElementById('b6css')) return; var st = document.createElement('style'); st.id = 'b6css';
+    st.textContent = '.b6o{position:absolute;left:0;top:0;pointer-events:none}.b6o svg{display:block;overflow:visible}' +
+      '.b6wrap .b6band{stroke-dasharray:60;stroke-dashoffset:60;animation:b6band .42s ease-out forwards}.b6wrap .b6b2{animation-delay:.42s}.b6wrap .b6b3{animation-delay:.84s}.b6wrap .b6b4{animation-delay:1.26s}' +
+      '@keyframes b6band{to{stroke-dashoffset:0}}.b6roll{transform-box:fill-box;transform-origin:50% 50%;animation:b6roll .42s linear 4}@keyframes b6roll{0%{transform:translate(-9px,4px) scale(1)}25%{transform:translate(0,9px) scale(.85)}50%{transform:translate(9px,0) scale(.7)}75%{transform:translate(0,-8px) scale(.85)}100%{transform:translate(-9px,4px) scale(1)}}' +
+      '.b6cue{position:absolute;left:0;top:0;font:700 11px/1 system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000;letter-spacing:.06em;pointer-events:none;opacity:0;animation:b6cue 1.1s ease-out forwards}@keyframes b6cue{0%{opacity:0;transform:translateY(4px)}25%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}' +
+      '.b6steam b{position:absolute;bottom:0;width:6px;height:16px;border-radius:50%;background:rgba(255,236,200,.55);filter:blur(1.5px);opacity:0;animation:b6st 1.3s ease-out 5}.b6steam b:nth-child(2){left:7px;animation-delay:.4s}.b6steam b:nth-child(3){left:13px;animation-delay:.8s}' +
+      '@keyframes b6st{0%{opacity:0;transform:translateY(0) scaleX(1)}30%{opacity:.9}100%{opacity:0;transform:translateY(-22px) scaleX(1.8)}}' +
+      '.b6fist{transition:transform .14s cubic-bezier(.2,.9,.3,1.2),opacity .2s}.b6splash{position:absolute;left:0;top:0;width:44px;height:12px;margin:-6px 0 0 -22px;border:2px solid rgba(200,225,255,.8);border-radius:50%;pointer-events:none;opacity:0;animation:b6sp .5s ease-out 1}@keyframes b6sp{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.5)}}' +
+      '.b6blade{transform-box:fill-box;transform-origin:0% 50%;transition:transform .16s cubic-bezier(.2,1.4,.4,1)}.b6glint{opacity:0;animation:b6gl .5s ease-out 1 .16s}@keyframes b6gl{0%{opacity:0;transform:scale(.2)}35%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(.6)}}';
+    document.head.appendChild(st); })();
+  function b6el(cls, html, x, y, z) { var h = host(); if (!h) return null; var e = document.createElement('div'); e.className = 'b6o ' + (cls || ''); e.innerHTML = html || ''; e.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)'; e.style.zIndex = 100 + Math.round(z == null ? y : z); h.appendChild(e); STG.els.push(e); return e; }
+  function b6at(e, x, y, z) { if (!e) return; e.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)'; if (z != null) e.style.zIndex = 100 + Math.round(z); }
+  function b6K() { return Math.max(0.6, SPH / 100); }
+  /* sound: the game's own WebAudio context and master bus; nothing plays while sound effects are off */
+  function b6A() { try { var A = root.AU && AU.st; if (!A || !A.ctx || A.sfxOn === false || A.ctx.state !== 'running') return null; return A; } catch (e) { return null; } }
+  function b6noise(c, sec) { var n = Math.max(1, Math.floor(c.sampleRate * sec)), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return b; }
+  function b6thud(g, at) { var A = b6A(); if (!A) return; try { var c = A.ctx, t = c.currentTime + (at || 0), o = c.createOscillator(), v = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(92, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.22);
+      v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(Math.max(0.0002, g), t + 0.012); v.gain.exponentialRampToValueAtTime(0.0001, t + 0.34); o.connect(v); v.connect(A.master || c.destination); o.start(t); o.stop(t + 0.4); } catch (e) {} }
+  function b6boot(g) { b6thud(g, 0); b6thud(g * 0.45, 0.19); b6thud(g * 0.2, 0.38); try { AU.play('step_concrete', { gain: 0.32 * g / 0.7, rate: 0.62 }); } catch (e) {} } /* one heavy step + two echoes off the alley walls */
+  function b6shing() { var A = b6A(); if (!A) return; try { var c = A.ctx, t = c.currentTime, s = c.createBufferSource(), f = c.createBiquadFilter(), v = c.createGain(); s.buffer = b6noise(c, 0.35); f.type = 'bandpass'; f.frequency.setValueAtTime(3800, t); f.frequency.exponentialRampToValueAtTime(7600, t + 0.25); f.Q.value = 6;
+      v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(0.32, t + 0.02); v.gain.exponentialRampToValueAtTime(0.0001, t + 0.33); s.connect(f); f.connect(v); v.connect(A.master || c.destination); s.start(t); } catch (e) {} }
+  function b6sip() { var A = b6A(); if (!A) return; try { var c = A.ctx, t = c.currentTime, s = c.createBufferSource(), f = c.createBiquadFilter(), v = c.createGain(); s.buffer = b6noise(c, 0.5); f.type = 'bandpass'; f.frequency.setValueAtTime(900, t); f.frequency.linearRampToValueAtTime(1500, t + 0.4); f.Q.value = 3;
+      v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(0.12, t + 0.08); v.gain.exponentialRampToValueAtTime(0.0001, t + 0.45); s.connect(f); f.connect(v); v.connect(A.master || c.destination); s.start(t); } catch (e) {} }
+  var B6R = null;
+  function b6rain(on1) { if (on1) { if (B6R) return; var A = b6A(); if (!A) return; try { var c = A.ctx, s = c.createBufferSource(), hp = c.createBiquadFilter(), v = c.createGain(); s.buffer = b6noise(c, 2); s.loop = true; hp.type = 'highpass'; hp.frequency.value = 1400;
+        v.gain.setValueAtTime(0.0001, c.currentTime); v.gain.exponentialRampToValueAtTime(0.09, c.currentTime + 0.9); s.connect(hp); hp.connect(v); v.connect(A.master || c.destination); s.start(); B6R = { s: s, g: v }; setTimeout(function () { b6rain(0); }, 25000); } catch (e) {} return; }
+    if (!B6R) return; var R0 = B6R; B6R = null; try { var cc = R0.s.context; R0.g.gain.setTargetAtTime(0.0001, cc.currentTime, 0.25); setTimeout(function () { try { R0.s.stop(); } catch (e) {} }, 1300); } catch (e) {} }
+  var stgClear0 = stgClear; stgClear = function () { b6rain(0); return stgClear0.apply(this, arguments); }; STG.clear = stgClear;
+  /* a code-painted lunging fist (knuckles + cuff), from the thug's shoulder to the target */
+  var B6FIST = '<svg width="22" height="16" viewBox="0 0 22 16"><rect x="0" y="4" width="8" height="8" rx="2" fill="#2a2d3a" stroke="#0c0d12" stroke-width="1.2"/><rect x="7" y="1.5" width="13" height="13" rx="4" fill="#e3ad86" stroke="#4a2a1a" stroke-width="1.4"/><path d="M12 2.5v11M15.5 2.5v11" stroke="#a8724f" stroke-width="1"/></svg>';
+  function lunge(s, t, ms, onHit) { if (!s || !t) { if (onHit) onHit(); return; } var dir = t.x >= s.x ? 1 : -1, x0 = s.x, k = b6K();
+    s.x = x0 - dir * 9; place(s, 0); /* wind-up: lean back */
+    var fe = b6el('b6fist', B6FIST, s.x + dir * 10 * k, s.y - SPH * 0.6, s.y + 2); if (fe) { fe.style.opacity = '.95'; if (dir < 0) fe.firstChild.style.transform = 'scaleX(-1)'; }
+    later(ms || 260, function () { s.x = x0 + dir * 16; place(s, 0); if (fe) b6at(fe, t.x - dir * 12 * k - (dir < 0 ? 0 : 22), t.y - SPH * 0.55, t.y + 4);
+      later(140, function () { fx('ch2sHit', t.x - dir * 8, t.y - SPH * 0.55, 300); sfx('fist', 0.8); sfx('hit', 0.6); try { wShake(); } catch (e) {} if (onHit) onHit();
+        later(160, function () { if (fe) { fe.style.opacity = '0'; later(220, function () { try { fe.remove(); } catch (e) {} }); } s.x = x0; place(s, 0); }); }); }); }
+  function splash(x, y) { fx('b6splash', x, y, 520); }
+  /* the beatdown on Ryo: wind-up, lunge, he drops to one knee on the wet stone; a second wind-up, lunge, he goes flat */
+  STG.b6RyoDown = function (r, E, done) { var e1 = E[0], e2 = E[1] || E[0]; shot([r].concat(E), 1.7, 500);
+    lunge(e1, r, 300, function () { try { hitReact(r, e1); } catch (e) {} later(420, function () { kneel(1); splash(r.x, r.y + 2); sfx('fist', 0.4); bark(r, '!', 700); });
+      later(1300, function () { lunge(e2, r, 320, function () { kneel(0); lie(1); splash(r.x + 18, r.y + 6); try { wShake(); } catch (e) {} later(800, done); }); }); }); };
+  /* the guards on Aoi: each winds up and lunges in turn, the hits land, she folds onto one knee (her ribs pose) */
+  STG.b6AoiDown = function (a, G, done) { if (!a || !G.length) { done(); return; } var n = G.length;
+    G.forEach(function (s, i) { later(i * 420, function () { lunge(s, a, 220); }); });
+    later(n * 420 + 380, function () { var e = hold(a, 'aoi_ribs', 0, a.dir | 0); splash(a.x, a.y + 2); if (!e) { done(); return; } framesR(e, a.dir | 0, [0, 1, 2, 3], 230, done); }); };
+  /* Aoi snaps her sword into guard on one knee, blade up between the four of them and Ryo */
+  var B6BLADE = '<svg width="70" height="20" viewBox="0 0 70 20"><g class="b6blade" style="transform:rotate(80deg)"><rect x="0" y="7" width="13" height="6" rx="2" fill="#2b2b31" stroke="#0b0b0e" stroke-width="1"/><path d="M12 6h3v8h-3z" fill="#8c7b4e"/>' +
+    '<path d="M15 8.4L66 6.2Q69 8 66 9.6L15 11.6Z" fill="#eefcff" stroke="#62e6ff" stroke-width=".9"/><path d="M17 9.2L64 7.6" stroke="#ffffff" stroke-width=".7"/></g><circle class="b6glint" cx="62" cy="8" r="6" fill="rgba(220,250,255,.9)"/></svg>';
+  STG.b6Guard = function (a, toward, done) { if (!a) { done(); return; } var kn = !!a._stg; if (kn) { try { a._stg.fr(1, a._stg.dataset.row | 0); } catch (e) {} } else aoiPose(1); var k = b6K(), dir = toward && toward.x < a.x ? -1 : 1; /* stays on one knee (her ribs pose) */
+    var be = b6el('', B6BLADE, a.x + dir * 4 * k - (dir < 0 ? 70 : 0), a.y - SPH * (kn ? 0.36 : 0.5), a.y + 6); if (be) { be.firstChild.style.transform = 'scale(' + (k * 0.9).toFixed(2) + ')' + (dir < 0 ? ' scaleX(-1)' : ''); be.firstChild.style.transformOrigin = dir < 0 ? '100% 50%' : '0 50%'; }
+    later(60, function () { var g = be && be.querySelector('.b6blade'); if (g) g.style.transform = 'rotate(-38deg)'; b6shing(); sfx('fist', 0.25); splash(a.x, a.y + 2); fx('ch2sHit', a.x + dir * 30 * k, a.y - SPH * 0.7, 300); });
+    shot([a], 2.3, 500, 0.45); later(900, done); };
+  /* Genji: the music cuts to rain, the alley dims around the lantern pool, heavy boot steps echo, he walks out of the dark into the light */
+  STG.b6Lantern = function (gx, gy, GJ, done) { var h = host(); try { if (root.AUDIO && AUDIO.sceneMus) AUDIO.sceneMus(0, 0.35); } catch (e) {} b6rain(1);
+    var d = document.createElement('div'); d.className = 'b6o'; d.id = 'b6Dim'; var R = 1600; d.style.cssText += ';width:' + 2 * R + 'px;height:' + 2 * R + 'px;opacity:0;transition:opacity .9s;background:radial-gradient(circle at 50% 50%,rgba(255,200,120,.10) 0,rgba(255,190,110,.05) ' + Math.round(SPH * 0.9) + 'px,rgba(6,8,22,.72) ' + Math.round(SPH * 1.9) + 'px,rgba(3,4,14,.88) ' + Math.round(SPH * 3.2) + 'px)';
+    d.style.transform = 'translate3d(' + (gx - R) + 'px,' + (gy - SPH * 0.6 - R) + 'px,0)'; d.style.zIndex = 100 + Math.round(gy) + 600; if (h) { h.appendChild(d); STG.els.push(d); } later(30, function () { d.style.opacity = '1'; });
+    var step = 0, steps = function () { if (step++ >= 6) return; b6boot(0.7); later(470, steps); }; later(700, steps);
+    later(1400, function () { if (!GJ) { done(); return; } walk(GJ, gx, gy, 95, function () { b6boot(0.8); try { GJ.fa = 0; GJ.bwd = null; waddle(GJ, 0, 0); place(GJ, 0); } catch (e) {} W.camFocus = [GJ, W.aoi].filter(Boolean); shot([GJ, W.aoi], 1.6, 500, 0.45); later(700, done); }); }); };
+  /* ---- the clinic: Tsukikage walks over, wraps the hand, fetches the tonic, Ryo drinks ---- */
+  var B6WRAP = '<svg width="34" height="28" viewBox="0 0 34 28"><ellipse cx="17" cy="15" rx="11" ry="9" fill="#e7b08b" stroke="#5a3523" stroke-width="1.2"/><path d="M9 12q6-5 14-3" stroke="#c0392b" stroke-width="2" fill="none" opacity=".75"/>' +
+    '<path class="b6band" d="M5 9 Q17 3 29 11" stroke="#fbfbf6" stroke-width="5" fill="none" stroke-linecap="round"/><path class="b6band b6b2" d="M5 15 Q17 9 29 17" stroke="#f3f3ec" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+    '<path class="b6band b6b3" d="M6 20 Q17 14 28 22" stroke="#fbfbf6" stroke-width="5" fill="none" stroke-linecap="round"/><path class="b6band b6b4" d="M8 6 L26 24" stroke="#e9e9e0" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+    '<circle class="b6roll" cx="17" cy="15" r="4.5" fill="#ffffff" stroke="#c9c9bd" stroke-width="1.2"/></svg>';
+  var B6CUP = '<svg width="20" height="18" viewBox="0 0 20 18"><path d="M2 4h14l-2 12H4z" fill="#6b4a2e" stroke="#2a1a0e" stroke-width="1.2"/><path d="M3 5h12" stroke="#3e7a3a" stroke-width="2.4"/><path d="M15.5 7q4 1 0 5" stroke="#2a1a0e" stroke-width="1.4" fill="none"/></svg>';
+  function b6steam(x, y, z) { return b6el('b6steam', '<div style="position:relative;width:20px;height:24px"><b></b><b></b><b></b></div>', x, y, z); }
+  function follow(e, s, dx, dy, ms) { var t0 = performance.now(); (function f() { if (!e || !e.parentNode || e._stopF) return; b6at(e, s.x + dx, s.y + dy, s.y + 4); if (performance.now() - t0 < ms) requestAnimationFrame(f); })(); }
+  STG.clinic = function (L) { var r = W.ryo, s = W.c2n && W.c2n.sumire, C = { x0: s ? s.x : 0, y0: s ? s.y : 0 }; STG.b6C = C; if (!r || !s || !s.el) { sev('b6:clinic:nosprite'); return L; }
+    var k = b6K(), side = function () { return s.x >= r.x ? 1 : -1; }, hand = function () { return [r.x + side() * 12 * k, r.y - SPH * 0.42]; };
+    function toRyo(go) { var sd = C.x0 >= r.x ? 1 : -1, tx = r.x + sd * 48 * k, ty = r.y - 2; var fin = once1(function () { c2Face(s, r.x, r.y); c2Face(r, s.x, s.y); go(); }); walk(s, tx, ty, 120, fin); later(5000, fin); }
+    function once1(fn) { var d = 0; return function () { if (d++) return; fn(); }; }
+    return ins(L, [
+      [/She looks at Ryo\. His fist/, function (go) { sev('b6:clinic'); c2Face(r, s.x, s.y); c2Face(s, r.x, r.y); W.camFocus = [r, s]; shot([r, s], 1.6, 700, 0.45); later(300, go); }],
+      [/Open that hand\./, function (go) { toRyo(function () { shot([r, s], 2.1, 600, 0.45); go(); }); }],
+      [/She cleans the knuckles/, function (go) { var p = hand(); var e = b6el('b6wrap', B6WRAP, p[0] - 17 * k, p[1] - 14 * k, r.y + 30); if (e) { e.firstChild.style.transform = 'scale(' + (k * 1.35).toFixed(2) + ')'; e.firstChild.style.transformOrigin = '50% 50%'; C.wrap = e; }
+        sev('b6:wrap'); [0, 420, 840, 1260].forEach(function (t) { later(t, function () { sfx('walktap', 0.3); }); }); var cue = b6el('', '<span class="b6cue">wrap\u2026</span>', p[0] - 14, p[1] - 30 * k, r.y + 40); later(1300, function () { try { cue && cue.remove(); } catch (x) {} }); later(1700, go); }],
+      [/She cleans the knuckles/, function (go) { var x0 = r.x; r.x += 4; place(r, 0); fx('ch2sHit', hand()[0], hand()[1], 260); sfx('hit', 0.3); later(120, function () { r.x = x0; place(r, 0); bark(r, '\u2026!', 800); }); later(300, go); }, 1],
+      [/She pours a cup/, function (go) { sev('b6:tonic'); var fin = once1(function () { var cup = b6el('', B6CUP, s.x - 10, s.y - SPH * 0.55, s.y + 4); var stm = b6steam(s.x - 10, s.y - SPH * 0.55 - 22, s.y + 4); C.cup = cup; C.stm = stm; sfx('place', 0.4);
+          follow(cup, s, -10, -SPH * 0.55, 6000); follow(stm, s, -10, -SPH * 0.55 - 22, 6000);
+          later(400, function () { var back = once1(function () { c2Face(s, r.x, r.y); c2Face(r, s.x, s.y); var p = hand(); C.cupDone = 1; if (cup) cup._stopF = 1; if (stm) stm._stopF = 1; b6at(cup, p[0] - 10, p[1] - 6, r.y + 30); b6at(stm, p[0] - 10, p[1] - 28, r.y + 30); /* handed over */
+              later(500, function () { var m = [r.x + side() * 4 * k - 10, r.y - SPH * 0.72]; if (cup) { cup.style.transition = 'transform .45s ease-out'; b6at(cup, m[0], m[1], r.y + 30); cup.firstChild.style.transition = 'transform .45s'; cup.firstChild.style.transform = 'rotate(' + (side() > 0 ? 35 : -35) + 'deg)'; }
+                if (stm) { stm.style.transition = 'transform .45s ease-out'; b6at(stm, m[0], m[1] - 22, r.y + 30); } shot([r], 2.6, 600, 0.42); later(450, function () { b6sip(); later(700, b6sip); }); later(800, go); }); });
+            var sd = C.x0 >= r.x ? 1 : -1; walk(s, r.x + sd * 48 * k, r.y - 2, 120, back); later(5000, back); }); });
+        walk(s, C.x0, C.y0, 130, fin); later(5000, fin); shot([r, s], 1.4, 700, 0.45); }],
+      [/Aoi holds back a smile/, function (go) { if (C.cup) { C.cup.style.opacity = '0'; C.cup.style.transition = 'opacity .4s'; } if (C.stm) C.stm.style.opacity = '0'; shot([r, s], 1.6, 600, 0.45); later(300, go); }]]); };
+  STG.clinicEnd = function () { var C = STG.b6C, s = W.c2n && W.c2n.sumire; try { stgClear(); } catch (e) {} if (C && s && s.el) { try { s.x = C.x0; s.y = C.y0; place(s, 0); } catch (e) {} } STG.b6C = null; W.camFocus = null; };
   /* ---------- 5. the gym wakes: a cot, Ryo lies on it and sits up into the scene, Aoi sits with her sword across her knees, Genji in the doorway (backlit) / at the ropes ---------- */
   var COT = [1060, 560], SEAT = [960, 590], BAG = [1000, 430];
   function cotOn() { var e = poseEl('cot', COT[0], COT[1], 1, 0, 0, COT[1] - 40); return e; }
