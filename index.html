@@ -63336,7 +63336,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
       { id: 's2_stair', r: [880, 248, 1090, 548], at: [860, 580], face: 0, lab: 'Stair' },
       { id: 's2_to_shop', r: [1088, 560, 1190, 770], at: [1040, 700], face: 1, lab: 'Workshop' },
       { id: 's2_talk_mori', r: [600, 280, 800, 400], at: [700, 430], face: 0, lab: 'Talk' },
-      { id: 's2_talk_nao', r: [448, 668, 568, 788], at: [508, 818], face: 0, lab: 'Talk' },
+      { id: 's2_talk_nao', r: [506, 668, 626, 788], at: [566, 818], face: 0, lab: 'Talk' },
       { id: 's2_talk_haru', r: [190, 418, 310, 518], at: [250, 565], face: 0, lab: 'Talk' }] });
   C2W.doors.nq_mshop = SHOP_DOOR; C2W.doors.nq_mina = LOB_DOOR;
   if (typeof c2DoorOf === 'function') {
@@ -63531,7 +63531,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   function popShop() {
     if (room() !== 'mshop') { if (HASE) { try { kill(HASE); } catch (eK) {} HASE = null; } return; }
     if (HASE && HASE.el && HASE.el.parentNode) return;
-    HASE = npc('nq_hase', 860, 400, Math.PI / 2); try { HASE.el.style.clipPath = 'inset(0 0 36% 0)'; HASE.el.dataset.behind = '1'; } catch (eC) {} /* GGD-326 review: Hase works BEHIND his counter (block 500-1000 x 350-500), legs hidden below the counter top; was at y 520, plastered across the counter face */
+    HASE = npc('nq_hase', 860, 400, Math.PI / 2); try { HASE.el.style.clipPath = 'inset(-60px -60px 36% -60px)'; HASE.el.dataset.behind = '1'; } catch (eC) {} /* GGD-326 review: Hase works BEHIND his counter (block 500-1000 x 350-500), legs hidden below the counter top; was at y 520, plastered across the counter face */
     try { if (typeof waddle === 'function') waddle(HASE, 0, Math.PI / 2); } catch (eW) {}
     try { if (W.c2n) W.c2n.s2h = HASE; } catch (eN) {}
   }
@@ -63540,8 +63540,8 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
       [MORI, NAO, HARU].forEach(function (s) { if (s) try { kill(s); } catch (eK) {} });
       MORI = NAO = HARU = null; return;
     }
-    if (!(MORI && MORI.el && MORI.el.parentNode)) { MORI = npc('nq_mori', 700, 326, Math.PI / 2); try { MORI.el.style.clipPath = 'inset(0 0 36% 0)'; MORI.el.dataset.behind = '1'; } catch (eC) {} } /* GGD-326 review: Mori-san stands BEHIND the reception counter (block 620-820 x 300-388), legs hidden below the desktop line; was at y 360, on top of the desk */
-    if (!(NAO && NAO.el && NAO.el.parentNode)) NAO = npc('nq_nao', 508, 748, Math.PI / 2); /* GGD-326: on open floor in front of the sofa, clear of the sofa and the potted plant */
+    if (!(MORI && MORI.el && MORI.el.parentNode)) { MORI = npc('nq_mori', 700, 326, Math.PI / 2); try { MORI.el.style.clipPath = 'inset(-60px -60px 36% -60px)'; MORI.el.dataset.behind = '1'; } catch (eC) {} } /* GGD-326 review: Mori-san stands BEHIND the reception counter (block 620-820 x 300-388), legs hidden below the desktop line; was at y 360, on top of the desk */
+    if (!(NAO && NAO.el && NAO.el.parentNode)) NAO = npc('nq_nao', 566, 748, Math.PI / 2); /* GGD-326: on open floor in front of the sofa, clear of the sofa and the potted plant */
     if (!(HARU && HARU.el && HARU.el.parentNode)) HARU = npc('nq_haru', 250, 500, Math.PI / 2); /* GGD-326: in front of the mailboxes, not inside them */
   }
 
