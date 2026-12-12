@@ -32563,7 +32563,7 @@ function c2LmOpen(k) { var S = c2S(); if (k === 'roof') return c2Seals() >= C2LM
 /* the town: landmark doors + the vendors */
 if (C2W) {
   ['arcade', 'gamectr', 'sento'].forEach(function (d) { var D = C2W.doors[d]; if (D) c2Sp.push({ id: 'lm_' + D.to, r: D.r, at: D.at, face: 3, lab: 'Enter' }); });
-  c2Sp.forEach(function (s) { if (s.id === 'lk_depot') s.lab = function () { return c2LmOpen('depot') ? 'Enter' : 'Look'; }; if (s.id === 'lk_tower') s.lab = function () { return c2LmOpen('roof') ? 'Elevator' : 'Look'; }; });
+  c2Sp.forEach(function (s) { if (s.id === 'lk_depot') s.lab = function () { return c2LmOpen('depot') ? 'Yard gate' : 'Look'; }; /* GGD-326: the open yard gate is a named tap target, never a floating Enter word */ if (s.id === 'lk_tower') s.lab = function () { return c2LmOpen('roof') ? 'Elevator' : 'Look'; }; });
 }
 C2_PLAN_N.exit = 'Exit';
 
@@ -74748,7 +74748,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     br: { k: 'tk_br', ids: [R, R], at: [3620, 3540], route: [[3596, 3470], [3626, 3470], [3626, 3610], [3596, 3610]], tr: 30, z: 'East Canal Bridge', n: 'the Rider bridge crew', fac: 'R' },
     mi: { k: 'tk_mi', ids: [R, R, R], at: [4520, 3360], route: [[4440, 3345], [4560, 3345], [4560, 3380], [4440, 3380]], tr: 30, z: 'Minato-s\u014d Street', n: 'the Minato-s\u014d crew', fac: 'R' },
     qy: { k: 'tk_qy', ids: [R, R, R], at: [3950, 3705], route: [[3880, 3690], [4020, 3690], [4020, 3722], [3880, 3722]], tr: 30, z: 'South Quay', n: 'the garage street crew', fac: 'R' },
-    ap: { k: 'tk_ap', ids: [R, R, R], at: [4560, 3705], route: [[4480, 3690], [4620, 3690], [4620, 3722], [4480, 3722]], tr: 30, z: 'Depot Approach', n: 'the depot approach crew', fac: 'R' },
+    ap: { k: 'tk_ap', ids: [R, R, R], at: [4470, 3705], route: [[4380, 3690], [4510, 3690], [4510, 3722], [4380, 3722]], tr: 30, z: 'Depot Approach', n: 'the depot approach crew', fac: 'R' },
     ch: { k: 'tk_ch', ids: [SY, SY, SY], at: [1900, 1770], route: [[1840, 1745], [1960, 1745], [1960, 1795], [1840, 1795]], tr: 30, z: 'Ch\u016b\u014d-d\u014dri East', n: 'the Syndicate line', fac: 'S' },
     es: { k: 'tk_es', ids: [SY, SY], at: [3610, 2300], route: [[3590, 2220], [3620, 2220], [3620, 2380], [3590, 2380]], tr: 30, z: 'East side street', n: 'the side-street suits', fac: 'S' },
     ne: { k: 'tk_ne', ids: [SY, SY, SY], at: [4400, 1780], route: [[4320, 1745], [4480, 1745], [4480, 1815], [4320, 1815]], tr: 30, z: 'North-east blocks', n: 'the north-east suits', fac: 'S' }
@@ -77936,7 +77936,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function wireRects() { var out = []; APWIRE.forEach(function (w) { var x = 70; w.gaps.forEach(function (g) { out.push([x, w.y - 9, g[0], w.y + 9]); x = g[1]; }); out.push([x, w.y - 9, 500, w.y + 9]); }); return out; }
   var APPROACH = { scale: 0.75, id: 'approach', tk: 'ap', pre: 'msa_', legacy: ['tk_ap_0', 'tk_ap_1', 'tk_ap_2'],
     street: { key: 'msapproach', rid: 'c2_ms_approach', name: 'Depot Approach', w: 600, h: 1800, dry: 1,
-      gate: { r: [4510, 3655, 4610, 3755], at: [4560, 3705], out: [4560, 3745] }, townNpcAt: [4520, 3705], entry: [300, 1770], alley: [110, 1700], roofX: 92,
+      gate: { r: [4420, 3655, 4520, 3755], at: [4470, 3705], out: [4470, 3745] }, townNpcAt: [4400, 3705] /* GGD-326: lantern moved west onto the quay boardwalk, clear of Funayado's dock edge (was 4560) */, entry: [300, 1770], alley: [110, 1700], roofX: 92,
       lamps: [{ x: 300, y: 1010, r: 70 }, { x: 300, y: 330, r: 90 }, { x: 300, y: 1640, r: 100 }, { x: 120, y: 1170, r: 110 }],
       stations: {
         r1: { x: 190, y: 1496, fa: -1.40, rng: 250, ang: 28, pose: 'idle' }, r2: { x: 300, y: 1478, fa: -1.92, rng: 230, ang: 28, pose: 'idle' }, r3: { x: 372, y: 1416, fa: 3.14, rng: 190, ang: 30, pose: 'look' },
@@ -96569,7 +96569,7 @@ root.c2TerrOwner = c2TerrOwner;
   function TT() { var e = E(); if (!e.tk || typeof e.tk !== 'object') e.tk = {}; return e.tk; }
   function evp(k) { try { ev('world:p1:' + k); } catch (e) {} }
   var P1 = R.FFF_P1 = { v: 1, n: 0 };
-  var STREET_RX = /^(wagast|ms[a-z]|gs[a-z]|js[a-z]|jr[a-z])/;
+  var STREET_RX = /^(wagast|ms(?!hop)[a-z]|gs[a-z]|js[a-z]|jr[a-z])/; /* GGD-326: 'mshop' (Hase Repair) is an interior, not a Masa stealth street */
   var KNOWN = { gym: 1, clinic: 1, sento: 1, sentoU: 1, sentoK: 1, arcade: 1, game: 1, depot: 1, hotel: 1, udon: 1, club: 1, ckback: 1, gekko: 1, motors: 1, town: 1, roof: 1 };
   function sweep() {
     var k = room(); if (!k) return 0; var n = 0;
@@ -96704,6 +96704,15 @@ root.c2TerrOwner = c2TerrOwner;
   }
   QM.migrate = migrate;
   var acc = 0;
+  /* Erik t2069u review: the NPC '...' talk bubble sat on Ch2 NPC heads (Minato lobby, Funayado, Kissa Gekko, Kitsune Udon). Ch2-scoped lift so it floats clear above the head. */
+  try { if (!document.getElementById('c2qBubCss')) { var bs = document.createElement('style'); bs.id = 'c2qBubCss'; bs.textContent = '#wtags.c2q .wtag.talk span{bottom:44px}'; document.head.appendChild(bs); } } catch (eB) {}
+  /* GGD-326: on Nails' run Goda's pin is his NW street gate (Hotel Row / West Side Street, then The West Wall, Bath Row), named by street, never an old job name like Cold Water. Kept outermost. */
+  function qtWrap() { try { if (typeof c2QT !== 'function' || c2QT._c2q) return; var qtq = c2QT; c2QT = function () { try { if (QM.on() && nailsRun() && R.FFF_GS && R.FFF_GS.marker) { var m = R.FFF_GS.marker(); if (m) { m.n = m.lab; m.loc = m.lab + ' \u00b7 G\u014dda\u2019s ground'; return m; } } } catch (e) {} return qtq.apply(this, arguments); }; c2QT._c2q = 1; } catch (e) {} }
+  QM.qtWrap = qtWrap;
+  function bubSync() { qtWrap(); try { var wt = document.getElementById('wtags'); if (wt) wt.classList.toggle('c2q', typeof chN === 'function' && chN() === 2); } catch (e) {} }
+  QM.bubSync = bubSync; bubSync();
+  if (typeof c2Pop === 'function') { var pb0 = c2Pop; c2Pop = function () { var r = pb0.apply(this, arguments); bubSync(); return r; }; }
+  if (typeof c2Frame === 'function') { var fb0 = c2Frame; c2Frame = function (dt) { fb0.apply(this, arguments); bubSync(); }; }
   if (typeof c2Frame === 'function') { var f0 = c2Frame; c2Frame = function (dt) { f0.apply(this, arguments); try { acc += dt || 0.016; if (acc < 0.5) return; acc = 0; if (nailsRun()) migrate(); } catch (e) { if (!QM.ferr) { QM.ferr = 1; evq('err:frame:' + (e && e.message)); } } }; }
   if (typeof c2Pop === 'function') { var p0 = c2Pop; c2Pop = function () { try { if (nailsRun()) migrate(); } catch (e) { evq('err:pop:' + (e && e.message)); } return p0.apply(this, arguments); }; }
   try { if (R.FFF_TKQ && R.FFF_TKQ.VO) R.FFF_TKQ.VO.depOpen = [['n13flip', 'Masa\u2019s yard door is four streets deep. The East Canal Bridge, Minato-s\u014d Street, the South Quay, the Depot Approach.'], ['n13flip', 'Riders on all of them. Take the four and the door\u2019s ours to knock on.'], ['aoi', 'Bridge first.']]; } catch (eV) {}
@@ -96726,6 +96735,9 @@ root.c2TerrOwner = c2TerrOwner;
   evq('ready');
   } catch (eQ) { try { ev('world:quad:err:init:' + (eQ && eQ.message)); } catch (e2) {} }
 })();
+/* C2QUAD_END */
+/* C2QUAD_END */
+/* C2QUAD_END */
 /* C2QUAD_END */
 
 })(this);
