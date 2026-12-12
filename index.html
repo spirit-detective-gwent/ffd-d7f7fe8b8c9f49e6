@@ -18196,7 +18196,7 @@ function camera(force) {
  * to 1 and never saved, so no leftover zoom can come back. Cutscene, boss,
  * Archive and encounter zooms are untouched (they drive #wv or W.S directly). */
 function applyCamS() {
-  if (W.libCamHold || W.bossCamHold || W.ambCamHold) return; /* v6.5.xx cqc: the CQC finisher's follow-cam pulls the world out a little (eased back after) */
+  if (W.libCamHold || W.bossCamHold || W.ambCamHold || W.udonCamHold) return; /* v6.5.xx cqc: the CQC finisher's follow-cam pulls the world out a little (eased back after) */
   if (W.Sbase == null) return;
   W.zoom = 1; W.zoomShow = 1;
   var S = W.Sbase;
@@ -55870,7 +55870,10 @@ function camPan(to, o, done) {
     for (var y = 4; y < 104; y += 7) { g.fillStyle = y % 14 ? '#a2a7b0' : '#7f848d'; g.fillRect(0, y, 220, 3); }
     g.strokeStyle = INK; g.lineWidth = 3; g.strokeRect(1.5, 1.5, 217, 101);
     g.lineCap = 'round'; g.strokeStyle = '#2a211c'; g.lineWidth = 8; g.beginPath(); g.moveTo(40, 70); g.lineTo(70, 40); g.lineTo(96, 66); g.lineTo(130, 34); g.lineTo(160, 62); g.stroke(); g.strokeStyle = '#ff9a28'; g.lineWidth = 5; g.stroke();
-    tx(g, '\u4f11\u696d\u4e2d', 186, 88, 13, '#2a211c', 900, 'center', JPF); return c; }
+    tx(g, '\u4f11\u696d\u4e2d', 186, 88, 13, '#2a211c', 900, 'center', JPF);
+    /* GGD-317: the bottom rail + pull handle that lead the shutter up, so the rise reads as a real roll door */
+    g.fillStyle = '#4b4f58'; g.fillRect(0, 96, 220, 8); g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(0, 96, 220, 2); g.fillStyle = '#2a211c'; g.fillRect(96, 98, 28, 4); g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 96); g.lineTo(220, 96); g.stroke();
+    g.strokeStyle = INK; g.lineWidth = 3; g.strokeRect(1.5, 1.5, 217, 101); return c; }
   /* v6.5.66 (t612u): the open shopfront behind the shutter, painted once: the warm lit counter, Oda-san's pots, the menu tags.
    * It sits exactly where the shutter was (the UDON facade under the blue noren), so the roll-up reveals a real shop, and stays there once open. */
   var OPENF = null;
@@ -55897,10 +55900,35 @@ function camPan(to, o, done) {
     [40, 92, 144, 196].forEach(function (x2) { g.fillStyle = '#2a211c'; g.fillRect(x2 - 2, 84, 4, 20); g.beginPath(); g.ellipse(x2, 84, 13, 5, 0, 0, 7); g.fillStyle = '#c0392b'; g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke(); });
     /* the open plate on the post, and the frame */
     box(g, 4, 66, 30, 16, '#f4ead2', 2, 2); jp(g, '\u55b6\u696d\u4e2d', 19, 74, 8, '#b8332a');
+    /* GGD-317: the shutter box the door rolls up into */
+    g.fillStyle = '#5b5e66'; g.fillRect(0, 0, 220, 8); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(0, 1, 220, 2); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, 8, 220, 3); g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 8); g.lineTo(220, 8); g.stroke();
     g.strokeStyle = INK; g.lineWidth = 3; g.strokeRect(1.5, 1.5, 217, 101); return c; }
-  function openFront() { if (!inTown() || !NS().udon) return; OPENF = OPENF || openFrontCanvas(); propEl(OPENF, 852, 3180, 3199); }
-  function shutterOn() { if (!inTown()) return; if (NS().udon && !UDB) { openFront(); return; } if (NS().udon) return; OPENF = OPENF || openFrontCanvas(); propEl(OPENF, 852, 3180, 3199); SHUT = SHUT || shutterCanvas(); propEl(SHUT, 852, 3180, 3200); SHUT.style.transformOrigin = '50% 0'; SHUT.style.transition = ''; SHUT.style.transform = 'scaleY(1)'; }
-  function shutterUp() { if (!SHUT || !SHUT.parentNode) { openFront(); return; } if (!OPENF || !OPENF.parentNode) openFront(); SHUT.style.transition = 'transform 1.1s cubic-bezier(.5,.0,.3,1)'; SHUT.style.transform = 'scaleY(0.06)'; sfx('rumble'); later(1200, function () { if (SHUT && SHUT.parentNode) SHUT.remove(); }); }
+  /* GGD-317: the warm light the open shopfront throws onto the pavement */
+  var SPILL = null;
+  function spillEl() { if (!SPILL) { SPILL = document.createElement('div'); SPILL.className = 'nqprop'; SPILL.style.cssText = 'position:absolute;left:772px;top:3228px;width:380px;height:200px;z-index:' + (100 + 3290) + ';pointer-events:none;background:radial-gradient(ellipse 50% 50% at 50% 22%,rgba(255,200,120,.66),rgba(255,160,70,.28) 46%,rgba(255,140,60,0) 74%);mix-blend-mode:screen;opacity:0'; }
+    if (!SPILL.parentNode) { layer.appendChild(SPILL); W.ints.push({ el: SPILL }); } return SPILL; }
+  function spillShow(ms) { var s = spillEl(); if (!ms) { s.style.transition = 'none'; s.style.opacity = '0.85'; return; } s.style.transition = 'none'; s.style.opacity = '0'; void s.offsetWidth; s.style.transition = 'opacity ' + ms + 'ms ease-out'; s.style.opacity = '0.85'; }
+  function openFront() { if (!inTown() || !NS().udon) return; OPENF = OPENF || openFrontCanvas(); propEl(OPENF, 852, 3180, 3199); spillShow(0); }
+  /* GGD-317: the shutter is a clipped window (SHUT) with the slatted door (SHUT._c) inside; the door slides UP out of the frame in 2.4 s with a clunk and two catches,
+   * so the rise is visible and unmistakable (it used to squash toward the top in 1.1 s while Oda-san stood in front of it). */
+  function shutterWrap() { var w = document.createElement('div'), c = shutterCanvas(); c.style.cssText = 'position:absolute;left:0;top:0;display:block;will-change:transform'; w.appendChild(c); w._c = c; return w; }
+  function shutterMount(w) { w.className = 'nqprop'; w.style.cssText = 'position:absolute;left:852px;top:3180px;width:220px;height:104px;overflow:hidden;z-index:' + (100 + 3200) + ';pointer-events:none'; layer.appendChild(w); W.ints.push({ el: w }); return w; }
+  function shutterOn() { if (!inTown()) return; if (NS().udon && !UDB) { openFront(); return; } if (NS().udon) return; OPENF = OPENF || openFrontCanvas(); propEl(OPENF, 852, 3180, 3199); SHUT = SHUT || shutterWrap(); shutterMount(SHUT); try { SHUT.getAnimations && SHUT._c.getAnimations().forEach(function (a) { a.cancel(); }); } catch (eA) {} SHUT._c.style.transition = ''; SHUT._c.style.transform = 'translateY(0)'; }
+  function shutterUp(cb) { var done = false; function fin() { if (done) return; done = true; if (SHUT && SHUT.parentNode) SHUT.remove(); if (cb) cb(); }
+    if (!SHUT || !SHUT.parentNode) { openFront(); if (cb) cb(); return; } if (!OPENF || !OPENF.parentNode) { OPENF = OPENF || openFrontCanvas(); propEl(OPENF, 852, 3180, 3199); }
+    var c = SHUT._c, T = 2400; sfx('rumble'); try { spillShow(T); } catch (eP) {} ev('world:nq:udon:shutter:rise');
+    try { c.animate([{ transform: 'translateY(0)', offset: 0, easing: 'ease-out' }, { transform: 'translateY(5px)', offset: 0.07, easing: 'cubic-bezier(.4,.1,.35,1)' }, { transform: 'translateY(-46px)', offset: 0.42, easing: 'ease-in-out' }, { transform: 'translateY(-48px)', offset: 0.5, easing: 'cubic-bezier(.4,.1,.3,1)' }, { transform: 'translateY(-108px)', offset: 1 }], { duration: T, fill: 'forwards' }); }
+    catch (eN) { c.style.transition = 'transform ' + T + 'ms cubic-bezier(.4,.1,.3,1)'; c.style.transform = 'translateY(-108px)'; }
+    later(T + 120, function () { try { sfx('place'); } catch (eS) {} ev('world:nq:udon:shutter:open'); }); later(T + 260, fin); }
+  /* GGD-317: the story camera: ease in on the Kitsune Udon front (zoomed 1.5x, the shop at 40% of the screen height, under the HUD), hold it for the rise, ease back to Ryo */
+  var UC_F = [962, 3232];
+  function udonCamTo(S1, fx, fy, dy, ms, done) { if (typeof camAtS !== 'function') { if (done) done(); return; }
+    var S0 = W.S, a0 = [W.cam.x, W.cam.y], t = 0, k = root.FFF_PAN_K || 1, tot = Math.max(0.05, ms / 1000 * k), chh1 = W.vh / S1, c1 = camAtS(fx, fy + chh1 * (0.55 - dy), S1);
+    W.udonCamHold = true; W.pan = { udon: 1, run: function (dt) { t += dt; var u = Math.min(1, t / tot), e = u * u * (3 - 2 * u); W.S = S0 + (S1 - S0) * e; W.camRest = 0; W.cam.x = a0[0] + (c1[0] - a0[0]) * e; W.cam.y = a0[1] + (c1[1] - a0[1]) * e; if (u >= 1 && done) { var d = done; done = null; d(); } } }; }
+  function udonCamIn(done) { var S1 = (W.Sbase || W.S) * 1.5; ev('world:nq:udon:cam:in'); udonCamTo(S1, UC_F[0], UC_F[1], 0.40, 900, done); }
+  function udonCamOut(done) { var Sb = W.Sbase || W.S, r = W.ryo; ev('world:nq:udon:cam:out'); var fin = function () { udonCamRelease(); if (done) done(); };
+    if (typeof camAtS !== 'function' || !r) { fin(); return; } udonCamTo(Sb, r.x, r.y, 0.55, 850, fin); }
+  function udonCamRelease() { if (W.pan && W.pan.udon) W.pan = null; if (W.udonCamHold) { W.udonCamHold = false; if (W.Sbase != null) W.S = W.Sbase; W.camRest = 0; } }
   /* Q1 \u2192 the udon owner rolls the shutter up; Machi Motors opens; Flip sends the next job.
    * v6.5.66 (t612u): every step is guarded so the beat can never strand the player: a failed spawn / walk still goes on, the
    * walk has its own timeout, NQ.UDB tracks the step for the unstick watchdog (frame, below), and a reload mid-beat replays the
@@ -55909,19 +55937,23 @@ function camPan(to, o, done) {
   function udonBeat() {
     var e = NS(); if (e.udon) return; e.udon = 1; e.udonTry = 1; sv(); lockIn(true); ev('world:nq:udon:open');
     UDB = { t0: performance.now(), step: 'walk', own: null }; NQ.UDB = UDB;
-    var own = null, r = W.ryo, a = W.aoi, went = false;
-    try { own = UDB.own = npc('nq_udon', 960, 3306, Math.PI / 2); } catch (eN) { ev('world:nq:err:udon:npc:' + (eN && eN.message)); }
+    var r = W.ryo, a = W.aoi, went = false;
+    /* GGD-317: Ryo and Aoi step to either side of the shopfront (clear of the shutter), the camera frames the front, the shutter rolls up, THEN Oda-san steps out of the lit doorway */
+    try { udonCamIn(); } catch (eC) { ev('world:nq:err:udon:cam:' + (eC && eC.message)); }
+    function out() { if (!UDB) return; var own = null;
+      try { own = UDB.own = npc('nq_udon', 960, 3306, Math.PI / 2); if (own && r) { face(own, r.x, r.y); } } catch (eN) { ev('world:nq:err:udon:npc:' + (eN && eN.message)); }
+      later(700, function () { try { udonCamOut(function () { udonFree(); }); } catch (eO) { udonCamRelease(); udonFree(); } }); }
     function go() { if (went || !UDB) return; went = true;
-      try { if (own) { c2Face(r, own.x, own.y); if (a && a.el) c2Face(a, own.x, own.y); } } catch (eF) {}
-      try { shutterUp(); } catch (eS) { ev('world:nq:err:udon:shut:' + (eS && eS.message)); }
-      later(450, udonFree); }
-    try { c2WalkAll([[r, 930, 3372, 230], [a, 990, 3378, 230]].filter(function (q) { return q[0] && q[0].el; }), go); } catch (e1) { go(); }
-    later(2500, go); /* the walk never holds the beat */
+      try { c2Face(r, UC_F[0], UC_F[1]); if (a && a.el) c2Face(a, UC_F[0], UC_F[1]); } catch (eF) {}
+      later(600, function () { try { shutterUp(function () { later(1000, out); }); } catch (eS) { ev('world:nq:err:udon:shut:' + (eS && eS.message)); out(); } }); }
+    try { c2WalkAll([[r, 826, 3366, 230], [a, 1100, 3372, 230]].filter(function (q) { return q[0] && q[0].el; }), go); } catch (e1) { go(); }
+    later(3200, go); /* the walk never holds the beat */
+    later(16000, function () { if (UDB && UDB.step === 'walk') { udonCamRelease(); udonFree(); } }); /* hard stop: the camera and the door are the player's again */
   }
   /* v6.5.68 (Erik t777u): after the corner banner the beat held the player for about 12 s (walk, shutter, Oda-san's talk, the 4.3 s block sting, Flip's text) before the
    * shop could be entered (roomOpen is true from the start of the beat). Now only the walk and the shutter hold him (about 1.5 s); then the door is his. Oda-san stays on
    * the step and the hand-off (talk, sting, Flip) starts after a 6 s grace while he is free in town; if he walks into the shop first it waits until he is back out. */
-  function udonFree() { if (!UDB || UDB.step !== 'walk') return; UDB.step = 'stand'; UDB.tf = performance.now(); lockIn(false); ev('world:nq:udon:free'); }
+  function udonFree() { if (!UDB || UDB.step !== 'walk') return; udonCamRelease(); UDB.step = 'stand'; UDB.tf = performance.now(); lockIn(false); ev('world:nq:udon:free'); }
   /* the grace check rides flowTick (no timer of its own) */
   function udonStandTick() { if (!UDB || UDB.step !== 'stand' || performance.now() - UDB.tf < 6000) return false;
     if (!UDB.own || !UDB.own.el || !UDB.own.el.parentNode) { try { UDB.own = npc('nq_udon', 960, 3306, Math.PI / 2); } catch (eN2) {} }
@@ -55944,7 +55976,7 @@ function camPan(to, o, done) {
    * centre and the dialogue band), for 3.5 s during an NQ beat or 12 s at any other time, it hands control back. */
   var UST = { at: 0, since: 0 };
   function heldUp() {
-    if (W.dgFight || W.fading || W.paused || document.getElementById('nqsting')) return true;
+    if (W.dgFight || W.fading || W.paused || W.udonCamHold || document.getElementById('nqsting')) return true;
     var d = document.getElementById('wdlg'); if (d && /(^|\s)on(\s|$)/.test(d.className)) return true;
     if ((W.ryo && W.ryo.actMove) || (W.aoi && W.aoi.actMove)) return true;
     var wv = document.getElementById('wv'), vw = root.innerWidth || 390, vh = root.innerHeight || 844, pts = [[vw / 2, vh * 0.45], [vw / 2, vh - 140]];
@@ -56166,7 +56198,7 @@ function camPan(to, o, done) {
   var DOORS = { udon: UDON_DOOR, motors: MOTORS_DOOR, hotel: HOTEL_DOOR };
   Object.keys(DOORS).forEach(function (k) { DOORS[k].to = k; DOORS[k].out = [DOORS[k].at[0], DOORS[k].at[1] + 10]; C2W.doors['nq_' + k] = DOORS[k]; });
   roomDef('udon', 'Kitsune Udon', 'c2night', { block: [[190, 230, 1090, 415], [100, 250, 200, 420], [1100, 250, 1190, 330], [930, 560, 1110, 650], [930, 720, 1110, 810], [110, 560, 210, 640]],
-    spots: [{ id: 'exit', r: [575, 850, 705, 900], at: [640, 870], face: 0 }, { id: 'nq_udon_order', r: [560, 300, 720, 415], at: [640, 455], face: 0, lab: 'Order' }] });
+    spots: [{ id: 'exit', r: [575, 850, 705, 900], at: [640, 870], face: 0 }, { id: 'nq_udon_order', r: [580, 196, 700, 415], at: [640, 455], face: 0, lab: 'Talk' }] });
   roomDef('motors', 'Machi Motors', 'c2night', { block: [[120, 300, 440, 540], [480, 380, 600, 470], [110, 660, 280, 780], [820, 250, 1160, 395], [1110, 430, 1190, 560], [300, 250, 760, 300]],
     spots: [{ id: 'exit', r: [575, 850, 705, 900], at: [640, 870], face: 0 }, { id: 'nq_motors_shop', r: [900, 290, 1060, 395], at: [980, 430], face: 0, lab: 'Shop' }] });
   roomDef('hotel', 'Kitsune Hotel \u00b7 Lobby', 'c2night', { block: [[440, 250, 840, 362], [960, 250, 1190, 300], [130, 600, 330, 680], [350, 610, 450, 668], [880, 580, 1010, 690], [95, 250, 170, 340], [1120, 760, 1190, 850]],
@@ -56193,6 +56225,34 @@ function camPan(to, o, done) {
     ['#2f6b3a', '#3f8a4a', '#2a5a33'].forEach(function (c, i) { for (var k = 0; k < 5; k++) { var a = -Math.PI / 2 + (k - 2) * 0.45 + i * 0.12; g.beginPath(); g.ellipse(x + Math.cos(a) * 26 * s, y - 40 * s + Math.sin(a) * 30 * s, 9 * s, 22 * s, a + Math.PI / 2, 0, 7); g.fillStyle = c; g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke(); } }); }
   function chair(g, x, y, c) { box(g, x - 22, y - 30, 44, 18, c, 4); box(g, x - 22, y - 14, 44, 28, shadeHex(c, -0.2), 4); }
   function shadeHex(hex, k) { var n = parseInt(hex.slice(1), 16), r = n >> 16, gg = (n >> 8) & 255, b = n & 255, f = function (c) { return Math.max(0, Math.min(255, Math.round(k < 0 ? c * (1 + k) : c + (255 - c) * k))); }; return 'rgb(' + f(r) + ',' + f(gg) + ',' + f(b) + ')'; }
+  /* GGD-317: Oda-san's cashier corner on the counter top (y 298-342): the order-slip stand, the cash register, the coin tray. Hand-drawn in the counter's own palette. */
+  function udonCash(g) {
+    function sh(x, y, rx) { g.fillStyle = 'rgba(40,20,10,.30)'; g.beginPath(); g.ellipse(x, y, rx, 4, 0, 0, 7); g.fill(); }
+    /* the order-slip stand (denpyo-sashi): a wooden foot, a steel spike with the pad of slips on it, a loose slip, a pencil */
+    sh(578, 334, 24);
+    box(g, 560, 322, 36, 11, '#8a5a36', 3, 2.5); g.fillStyle = 'rgba(255,230,180,.28)'; g.fillRect(564, 324, 28, 2); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(564, 329, 28, 2);
+    g.lineCap = 'round'; g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.moveTo(574, 322); g.lineTo(574, 301); g.stroke(); g.strokeStyle = '#c9ccd2'; g.lineWidth = 2; g.stroke();
+    g.beginPath(); g.arc(574, 300, 3.2, 0, 7); g.fillStyle = '#e8eaee'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = INK; g.stroke();
+    box(g, 563, 316, 24, 6, '#f6eed8', 1.5, 2); box(g, 563, 312, 24, 5, '#efe4c8', 1.5, 2); g.fillStyle = '#b8332a'; g.fillRect(566, 314, 18, 1.4); g.fillStyle = '#2b3f73'; g.fillRect(566, 318, 12, 1.2);
+    g.save(); g.translate(588, 311); g.rotate(0.28); box(g, -5, -9, 12, 17, '#fbf6e8', 1.5, 2); g.fillStyle = '#b8332a'; g.fillRect(-3, -6, 8, 1.2); g.fillStyle = '#6b6f78'; g.fillRect(-3, -2, 8, 1); g.fillRect(-3, 1, 6, 1); g.restore();
+    g.strokeStyle = INK; g.lineWidth = 4.5; g.beginPath(); g.moveTo(592, 332); g.lineTo(597, 319); g.stroke(); g.strokeStyle = '#e0b23a'; g.lineWidth = 2.4; g.stroke();
+    /* the cash register (rejistaa): cream steel body, slanted key deck, green display, the drawer with its pull */
+    sh(639, 337, 40);
+    box(g, 608, 311, 64, 24, '#dccda6', 4, 2.5); g.fillStyle = '#bda97c'; g.fillRect(612, 323, 56, 9); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(612, 322, 56, 1.6);
+    box(g, 630, 326, 20, 4, '#6e4428', 2, 1.8); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(611, 313, 58, 2);
+    g.beginPath(); g.moveTo(612, 311); g.lineTo(668, 311); g.lineTo(663, 300); g.lineTo(617, 300); g.closePath(); g.fillStyle = '#cdbb8e'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = INK; g.stroke();
+    for (var kr = 0; kr < 2; kr++) for (var kc = 0; kc < 7; kc++) { var kx = 620 + kc * 6.2 - kr * 1.2, ky = 302.5 + kr * 4.6; g.fillStyle = kc === 6 ? '#b8332a' : (kc === 5 && kr === 1 ? '#e0b23a' : '#f6f0e2'); g.fillRect(kx, ky, 4.4, 3); }
+    box(g, 623, 282, 40, 19, '#3b2a22', 3, 2.5); box(g, 627, 286, 32, 11, '#9be3a8', 2, 1.5); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(629, 287, 28, 2);
+    tx(g, '\u00a5480', 644, 292.5, 9, '#14402a', 900);
+    glowAt(g, 643, 292, 34, 'rgba(155,227,168,.20)');
+    g.fillStyle = INK; g.fillRect(639, 301, 8, 2); /* the display stalk */
+    /* the coin tray (karuton): dark lacquer with a brass rim, coins lying in it, a little stack at the corner */
+    sh(701, 335, 28);
+    box(g, 679, 313, 44, 21, '#3b2a22', 6, 2.5); g.strokeStyle = '#c9a06a'; g.lineWidth = 1.6; g.beginPath(); g.roundRect ? g.roundRect(681.5, 315.5, 39, 16, 4) : g.rect(681.5, 315.5, 39, 16); g.stroke();
+    g.fillStyle = '#4e3322'; g.fillRect(685, 319, 31, 9);
+    [[690, 323, '#d9ae48', 1], [699, 326, '#c9ccd2', 0], [706, 322, '#b8632e', 0], [713, 326, '#d9ae48', 1], [695, 321, '#e1e3e8', 0], [710, 321, '#c9ccd2', 0]].forEach(function (cn) { g.beginPath(); g.arc(cn[0], cn[1], 3.5, 0, 7); g.fillStyle = cn[2]; g.fill(); g.lineWidth = 1.3; g.strokeStyle = INK; g.stroke(); if (cn[3]) { g.beginPath(); g.arc(cn[0], cn[1], 1, 0, 7); g.fillStyle = '#3b2a22'; g.fill(); } });
+    for (var cs = 0; cs < 4; cs++) { g.beginPath(); g.ellipse(716, 312 - cs * 2.4, 4.6, 1.9, 0, 0, 7); g.fillStyle = cs % 2 ? '#c9ccd2' : '#d9ae48'; g.fill(); g.lineWidth = 1.2; g.strokeStyle = INK; g.stroke(); }
+  }
   var PAINT = {};
   PAINT.udon = function (g) {
     boards(g, 90, 230, RW - 180, 620, '#6b4a33', '#74513a', 46);
@@ -56212,8 +56272,7 @@ function camPan(to, o, done) {
     box(g, 240, 236, 90, 60, '#6c6f76', 6); g.fillStyle = '#2a2b31'; g.fillRect(246, 236, 78, 10); g.strokeStyle = 'rgba(240,240,245,.45)'; g.lineWidth = 5; g.lineCap = 'round'; [[262, 228], [285, 222], [308, 230]].forEach(function (p) { g.beginPath(); g.moveTo(p[0], p[1]); g.bezierCurveTo(p[0] - 8, p[1] - 16, p[0] + 8, p[1] - 26, p[0], p[1] - 42); g.stroke(); });
     /* the counter */
     box(g, 190, 298, 900, 44, '#c9a06a', 4); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(196, 302, 888, 6); box(g, 196, 338, 888, 76, '#6e4428', 3); for (var v = 214; v < 1080; v += 36) { g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(v, 342, 3, 70); }
-    [330, 470, 820, 960].forEach(function (x, i) { bowl(g, x, 318, 0.9, ['#b8332a', '#2b3f73'][i % 2]); }); box(g, 610, 304, 22, 26, '#d6243a', 3); box(g, 640, 304, 22, 26, '#e0b23a', 3); box(g, 680, 306, 30, 24, '#7a5236', 3);
-    for (var c = 0; c < 6; c++) { g.strokeStyle = '#d8c39a'; g.lineWidth = 2; g.beginPath(); g.moveTo(686 + c * 4, 300); g.lineTo(688 + c * 4, 312); g.stroke(); }
+    [330, 470, 820, 960].forEach(function (x, i) { bowl(g, x, 318, 0.9, ['#b8332a', '#2b3f73'][i % 2]); }); udonCash(g); /* GGD-317: Oda-san's slip stand, register and coin tray (was three abstract blocks) */
     for (var t = 260; t <= 1020; t += 110) stool(g, t, 452, '#c0392b');
     /* tables on the right, the water urn on the left */
     [[1020, 590], [1020, 750]].forEach(function (p) { chair(g, p[0] - 70, p[1] + 10, '#8a5a36'); chair(g, p[0] + 70, p[1] + 10, '#8a5a36'); box(g, p[0] - 52, p[1] - 30, 104, 62, '#c9a06a', 6); bowl(g, p[0] - 14, p[1] - 6, 0.7); });
@@ -56521,7 +56580,8 @@ function camPan(to, o, done) {
     if (a === 'nq_e_udon' || a === 'nq_e_motors') return false; /* v6.5.66: tapped on the shopfront, no floating tag */ if (a === 'nq_e_hotel') return roomOpen('hotel');
     var gm = /^nq_gs_(n\d)$/.exec(a); if (gm) { try { return root.FFF_GINKO.isOpen(gm[1]); } catch (e) { return false; } }
     if (a === 'nq_bandai') return !!E().seal_sento; if (/^nq_lore_/.test(a)) return nailsRun() || true; return true; }
-  if (typeof c2Tags === 'function') { var tags0N = c2Tags; c2Tags = function (id, D) { var out = tags0N.apply(this, arguments); try { if (out && on()) out = out.filter(function (t) { return !t || !t.key || t.key.indexOf(':nq_') < 0 || tagOk(id, t.key); }); } catch (e) {} return out; }; }
+  if (typeof c2Tags === 'function') { var tags0N = c2Tags; c2Tags = function (id, D) { var out = tags0N.apply(this, arguments); try { if (out && on()) { out = out.filter(function (t) { return !t || !t.key || t.key.indexOf(':nq_') < 0 || tagOk(id, t.key); });
+      out.forEach(function (t) { if (t && t.key && /:nq_udon_order$/.test(t.key)) { t.obj = null; t.walkUp = true; } }); /* GGD-317: no cyan highlight box over Oda-san's counter; he is a plain Talk tag (tap him or the pill) */ } } catch (e) {} return out; }; }
   if (typeof c2Sig === 'function') { var sig0 = c2Sig; c2Sig = function () { var s = sig0.apply(this, arguments); try { if (on()) { var n = NS(); s += ':nq' + (n.udon ? 1 : 0) + (stg('cold') | 0) + (qDone('cold') ? 1 : 0) + (E().seal_sento ? 1 : 0) + (root.FFF_GINKO ? ['n1', 'n2', 'n3', 'n4'].map(function (q) { return root.FFF_GINKO.isOpen(q) ? 1 : 0; }).join('') : ''); } } catch (e) {} return s; }; }
   /* no ambush openers on contested ground before Four Corners (nobody's crew yet) */
   function noAmb(q) { try { if (!on() || E().run_fac || !inTown()) return false; var T = root.FFF_C2TURF, s = q && (q.s || q); if (!T || !s) return false; return !!((T.borderAt && T.borderAt(s.x, s.y)) || (T.contestAt && T.contestAt(s.x, s.y))); } catch (e) { return false; } }
