@@ -96713,7 +96713,9 @@ root.c2TerrOwner = c2TerrOwner;
      the Night Runs drop boxes and the Wagashi Row front. Hase Repair, Minato-so, the real district buildings and the boss bases stay. */
   var GONE_SP = /^(s2_e_boat|s2_e_gar|s2_e_waga|s2_run\d+)$/;
   try { if (!document.getElementById('c2qGoneCss')) { var gs = document.createElement('style'); gs.id = 'c2qGoneCss'; gs.textContent = 'body.c2quad #s2BoatSouth,body.c2quad #s2GarSouth,body.c2quad #s2RunDrop,body.c2quad #s2WagaDoor,body.c2quad #s2WagaSouth{display:none!important}'; document.head.appendChild(gs); } } catch (eGs) {}
-  function goneSync() { try { var on2 = typeof chN === 'function' && chN() === 2 && QM.on(); document.body.classList.toggle('c2quad', !!on2); if (!on2) return;
+  /* Erik t2094u-t2096u: no glowing proximity border on any Chapter 2 door or object (the tap still works; Chapter 1 keeps its glow) */
+  try { if (!document.getElementById('c2qNoGlowCss')) { var ng = document.createElement('style'); ng.id = 'c2qNoGlowCss'; ng.textContent = 'body.c2ch #wtags .wtag.obj.near,body.c2ch #wtags .wtag.obj.vm.near,body.c2ch #wtags .wtag.obj{opacity:0!important;border-color:transparent!important;box-shadow:none!important;animation:none!important}'; document.head.appendChild(ng); } } catch (eNg) {}
+  function goneSync() { try { var ch2 = typeof chN === 'function' && chN() === 2; document.body.classList.toggle('c2ch', !!ch2); var on2 = ch2 && QM.on(); document.body.classList.toggle('c2quad', !!on2); if (!on2) return;
     var sp = INT.c2_town.spots; for (var i = sp.length - 1; i >= 0; i--) if (GONE_SP.test(sp[i].id)) sp.splice(i, 1);
     if (typeof TRANS !== 'undefined') ['s2_e_boat', 's2_e_gar', 's2_e_waga'].forEach(function (k) { delete TRANS[k]; }); } catch (e) {} }
   QM.goneSync = goneSync; QM.GONE = ['s2BoatSouth', 's2GarSouth', 's2RunDrop', 's2WagaDoor', 's2WagaSouth'];
@@ -96753,6 +96755,7 @@ root.c2TerrOwner = c2TerrOwner;
   evq('ready');
   } catch (eQ) { try { ev('world:quad:err:init:' + (eQ && eQ.message)); } catch (e2) {} }
 })();
+/* C2QUAD_END */
 /* C2QUAD_END */
 /* C2QUAD_END */
 /* C2QUAD_END */
