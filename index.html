@@ -89349,7 +89349,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
       [['hc2_gen', 'Don\u2019t tell my wife about the second box. Or the handheld.'], ['aoi', 'Our lips are sealed.']]],
     first: [['hc2_gen', 'Ha! You threw ME around. Good hands, kid.']], rem: [['hc2_gen', 'Again! Ha. My knees are done.']], loss: [['hc2_gen', 'Got you! That\u2019s a site lift. Bend the knees next time.']] };
   HH_CH.koji = { ch: 2, n: 'Nakamura K\u014dji', npc: 'hc2_koji', pre: 'hc2_kojiY', base: 'kenta', k: 1.31, id: 'c2_nq_udon', where: 'Kitsune Udon \u00b7 the counter', f: 'masa', st: 2.5, ai: 'turtle', style: 'Turtle: blocks, waits, punishes',
-    at: [810, 454], fa: 0, sit: 1, sitClip: '31%', sitM: 30, talk: [810, 540], th: -1, /* GGD-336: seated ON the fifth counter stool (was the booth bench: only a tiny head showed behind the table, the bubble floated over an empty stool) */
+    at: [810, 478], fa: 0, sitSheet: 'hc2_kojiY_sit', sitRow: 2, talk: [810, 540], th: 44, /* GGD-348 v3 (Erik t2279u): a real seated pose, not a clipped half-body. hc2_kojiY_sit.webp is baked from his own CKO rig (tools/ch2redraw bake.py, sitPose: thighs level, shins down, hands on the knees; same 208x272 cells as his idle, side view row 2) so palette, proportions and scale match his standing sheet; legs fully drawn, feet at at[1], hips over the fifth counter stool cushion (y~451). No CSS clip / inset / squash. GGD-336 history: seated ON the fifth counter stool */ /* GGD-336: seated ON the fifth counter stool (was the booth bench: only a tiny head showed behind the table, the bubble floated over an empty stool) */
     cond: function () { return true; },
     q: 'My lunch break got moved to nine p.m. One match. The Ronin waits. You\u2019ll get bored first.',
     walk: [['hc2_koji', 'Spreadsheets all day, then this. Blocking is the only thing I\u2019m good at.'], ['aoi', 'He turtles. Let him swing, then punish.']],
@@ -89962,13 +89962,13 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
   function hhBkSeat(C) { var k = 'hhb_' + String(C.seat[0]).replace(/^lshp_/, ''); if (!IMG[k]) { IMG[k] = 'world/' + k + '.webp?v=' + HHB_V; SHC[k] = 4; } return k; }
   var hhCI0 = celIdleOf; celIdleOf = function (s) { if (s && s.hhB) { var id = String(s.src || '').replace(/_map$/, '').replace(/_cw$/, ''); if (IMG[id + '_idleb']) return id + '_idleb'; } return hhCI0.apply(this, arguments); };
   function hhBrokeSync() { (W.hhS || []).forEach(function (q) { if (!q || !q.s || !q.s.el) return; var want = hhBroke(q.id) ? 1 : 0, s = q.s;
-    if ((s.hhB | 0) === want && s.hhBd) return; if (!s.hhBd && !want) { s.hhBd = 1; s.hhB = 0; return; } var C = HH_CH[q.id]; s.hhBd = 1; s.hhB = want; s.el.classList.toggle('hhbroke', !!want);
+    if ((s.hhB | 0) === want && s.hhBd) return; if (!s.hhBd && !want) { s.hhBd = 1; s.hhB = 0; return; } var C = HH_CH[q.id]; s.hhBd = 1; s.hhB = want; s.el.classList.toggle('hhbroke', !!want); if (C.sitSheet) return; /* GGD-348 v3: a seated sheet sprite keeps its sit loop */
     try { if (want && !C.seat) hhBkReg(q.id);
       if (C.seat) { if (s.loop) celLoop(s, want ? hhBkSeat(C) : C.seat[0], C.seat[1], { ms: 420 }); }
       else { var d = W.ryo ? Math.atan2(W.ryo.y - s.y, W.ryo.x - s.x) : (C.fa || 0); if (s.loop) celLoopOff(s); waddle(s, 0, C.sit ? (C.fa || 0) : d); } } catch (e) { hhEv('err:broke:' + q.id + ':' + (e && e.message)); }
     hhEv('broke:' + q.id + ':' + want); }); }
   function hhSig() { var h = SAVE.hh, n = (W.hhS || []).length; return ':hh' + (h && h.own ? 1 : 0) + (h && h.tip ? 1 : 0) + (h && h.taught ? 't' : '') + Object.keys((h && h.beat) || {}).join('') + n + (W.cut || W.intBul ? 'c' : '') + hhBkSig(); }
-  function hhFace(q) { if (!q || !q.s || HH_CH[q.id].seat || HH_CH[q.id].sit) return; try { waddle(q.s, 0, Math.atan2(W.ryo.y - q.s.y, W.ryo.x - q.s.x)); } catch (e) {} }
+  function hhFace(q) { if (!q || !q.s || HH_CH[q.id].seat || HH_CH[q.id].sit || HH_CH[q.id].sitSheet) return; try { waddle(q.s, 0, Math.atan2(W.ryo.y - q.s.y, W.ryo.x - q.s.x)); } catch (e) {} }
   function hhTalk(id, q) { try { hhGfindStash('talk'); } catch (eT) {} var h = hhS(), C = HH_CH[id]; hhEv('talk:' + id); hhFace(q);
     if (id === 'yuto' && yutoQuestOpen()) { var fq = { pause: 0, el: q && q.s && q.s.el }; try { if (sqTalk('yuto', fq)) { if (typeof sqPaintMarks === 'function') sqPaintMarks(); hhPaintMarks(); return; } } catch (eQ) {} } /* kbspread: his side quest travels with him */ if (!h.met) h.met = {}; if (!h.met[id]) { h.met[id] = 1; save(); } /* v6568-challengers: met = talked to (Codex Challengers tab unlocks the entry) */
     if (id === 'sota' && !h.taught) { if (typeof sotaGiftPre === 'function' && sotaGiftPre(function () { hhSota(q); })) return; hhSota(q); return; } /* sodagift a0 */
@@ -90186,7 +90186,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
   function hhC2Sprite(id) { var C = HH_CH[id]; hhC2Look(id); var s;
     try { s = c2Npc(C.npc, C.at[0], C.at[1], C.fa || 0); } catch (e) { hhEv('err:c2spr:' + id + ':' + (e && e.message)); return null; }
     if (!s || !s.el) return null; s.el.classList.add('hhstu', 'hhc2'); s.el.dataset.hh = id;
-    if (C.sit) { s.el.style.marginTop = (C.sitM != null ? C.sitM : 30) + 'px'; s.el.style.clipPath = 'inset(0 0 ' + (C.sitClip || '52%') + ' 0)'; } /* seated, like the Kissa Gekko customers (GGD-336: a sheet can set its own hip cut, sitClip / sitM: Koji's map sprite has ~30% empty headroom, so 52% cut everything but a tiny head) */
+    if (C.sitSheet) { var sn = C.npc + '_sit'; try { IMG[sn] = wUrl(C.sitSheet); SHC[sn] = 4; SHR[sn] = 4; celLoop(s, sn, C.sitRow || 0, { ms: 520 }); s.el.dataset.seated = '1'; } catch (eSit) { hhEv('err:sit:' + id + ':' + (eSit && eSit.message)); } } /* GGD-348 v3: seated = a drawn sit sheet (legs on the seat), never a clipped stand sprite */ /* seated, like the Kissa Gekko customers (GGD-336: a sheet can set its own hip cut, sitClip / sitM: Koji's map sprite has ~30% empty headroom, so 52% cut everything but a tiny head) */
     return s; }
   function hhC2Rum() { var h = hhS(); return HH_ORDER2.filter(function (k) { return h.beat[k]; }).length; }
   function hhRumor(id, out) { var h = hhS(); if (h.rum[id]) return; var n = hhC2Rum(); h.rum[id] = n; out.push('RUMOR ' + n + ' / 5');
