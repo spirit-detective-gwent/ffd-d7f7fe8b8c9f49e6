@@ -32013,13 +32013,17 @@ function c2Enter(k) { if (W.fading) return; var S = c2S(); W.path = []; W.dlg = 
   intFade(function () { W.dlg = false; c2Go(k); AU.play('door', { gain: 0.55 }); }, function () { c2Arrive(k); }); }
 function c2Out(k) { var d = c2DoorOf(k), o = d.out || [d.at[0], d.at[1] + 30]; W.dlg = true; ev('world:c2:out:' + k);
   intFade(function () { W.dlg = false; c2Go('town', [o[0], o[1], 0]); AU.play('exit', { gain: 0.5 }); /* EXIT-SFX c2Out */ c2StepOut(d, o); }); }
+/* GGD-347: Aoi's trail runs from where SHE stands to Ryo (never the stock resetTrail column north of Ryo, which pointed back into the door and walked her into the doorway). */
+function c2SideTrail() { var r = W.ryo, a = W.aoi; if (!r || !a) return; W.trail = []; for (var i = 0; i <= 20; i++) W.trail.push([a.x + (r.x - a.x) * i / 20, a.y + (r.y - a.y) * i / 20]); }
+/* GGD-347: a quest banner earned inside a building (Nails' orders) is held until the leads stand on the street, so the doorway fade cannot swallow it. */
+function c2PendBanner() { var b = window.__c2PendBanner; if (!b || W.fading || c2Room() !== 'town') return; window.__c2PendBanner = null; try { qBanner(b[0], b[1], b[2]); ev('world:c2:banner:street'); } catch (e) {} }
 /* GGD-335: both leads step cleanly off the doorway threshold onto the street, then control returns at once (cut held < 0.8 s, hard failsafe).
  * intGo parks Aoi 54 px BEHIND Ryo (back toward the door arch), which left her standing in the doorway and let Ryo re-trigger it. */
 function c2StepOut(d, o) { try { var r = W.ryo, a = W.aoi; if (!r || !a || c2Room() !== 'town') return; var R = d && d.r, sg = !R || o[1] >= (R[1] + R[3]) / 2 ? 1 : -1, ex = !R ? o[1] : (sg > 0 ? R[3] : R[1]); /* which side of the door the street is on */
     var st = R ? Math.max(24, 44 - sg * (o[1] - ex)) : 40, ty = o[1] + sg * st, tx = o[0]; var ax = tx - 48, ay = ty; /* >= 44 px clear of the door rect, and always a visible 24 px+ step */
     if (typeof okAt === 'function') { for (var i = 0; i < 5 && !okAt(tx, ty); i++) ty -= sg * 10; var fa = function () { for (var j = 0; j < 5; j++) if (okAt(ax, ay - sg * j * 8)) { ay -= sg * j * 8; return true; } return false; }; if (!fa()) { ax = tx + 48; ay = ty; if (!fa()) { ax = tx - 48; ay = ty - sg * 26; if (!fa()) { ax = tx - 48; ay = ty; } } } }
-    r.x = o[0]; r.y = o[1]; r.dir = sg > 0 ? 0 : 3; a.x = o[0] - 30; a.y = o[1]; a.dir = r.dir; resetTrail(r.x, r.y, r.dir); place(r, 0); place(a, 0); W.path = []; W.arrive = null; r.v = 0; W.cut = true; W.stepOut = 1;
-    var n = 2, fin = function () { if (--n > 0) return; if (!W.stepOut) return; W.stepOut = 0; W.cut = false; r.actMove = 0; a.actMove = 0; resetTrail(r.x, r.y, r.dir); window.__c2ExitAt = [r.x, r.y, performance.now()]; ev('world:c2:stepout:done'); };
+    r.x = o[0]; r.y = o[1]; r.dir = sg > 0 ? 0 : 3; a.x = o[0] - 30; a.y = o[1]; a.dir = r.dir; c2SideTrail(); place(r, 0); place(a, 0); W.path = []; W.arrive = null; r.v = 0; W.cut = true; W.stepOut = 1;
+    var n = 2, fin = function () { if (--n > 0) return; if (!W.stepOut) return; W.stepOut = 0; W.cut = false; r.actMove = 0; a.actMove = 0; c2SideTrail(); window.__c2ExitAt = [r.x, r.y, performance.now()]; ev('world:c2:stepout:done'); c2PendBanner(); };
     c2Walk(r, tx, ty, 260, fin); c2Walk(a, ax, ay, 260, fin);
     setTimeout(function () { if (W.stepOut) { n = 1; r.actMove = 0; a.actMove = 0; fin(); } }, 600); } catch (e) { W.stepOut = 0; W.cut = false; } }
 function c2Arrive(k) { var S = c2S(); if (k === 'gym' && !S.e.gymIn) { S.e.gymIn = 1; save(); if (c2QA() === CQ.arrive) c2QStep(CQ.arrive, 1);
@@ -40273,7 +40277,7 @@ function ckDoorStep(dt) {
   var r = W.ryo, x0 = C2BOUNCER[0] - 80, x1 = C2BOUNCER[0] + 80;
   if (r.x >= x0 && r.x <= x1 && r.y >= 1588 && r.y <= 1720) ckEnter();
 }
-function ckLeave() { ckClose(); ckSt().playing = 0; var p = ckTownPoint([[C2BOUNCER[0], C2BOUNCER[1] + 160], [C2BOUNCER[0] + 80, C2BOUNCER[1] + 150], [C2BOUNCER[0], C2BOUNCER[1] + 140]]); W.ckQuietGo = 1; W.ckDoorCool = 1.6; W.ckEntering = 0; intFade(function () { c2Go('town', [p[0], p[1], 0]); AU.play('exit', { gain: 0.5 }); /* EXIT-SFX ckLeave */ }); }
+function ckLeave() { ckClose(); ckSt().playing = 0; var p = ckTownPoint([[C2BOUNCER[0], C2BOUNCER[1] + 160], [C2BOUNCER[0] + 80, C2BOUNCER[1] + 150], [C2BOUNCER[0], C2BOUNCER[1] + 140]]); W.ckQuietGo = 1; W.ckDoorCool = 1.6; W.ckEntering = 0; intFade(function () { c2Go('town', [p[0], p[1], 0]); AU.play('exit', { gain: 0.5 }); /* EXIT-SFX ckLeave */ try { c2StepOut(null, [p[0], p[1]]); } catch (eS) {} /* GGD-347 */ }); }
 function ckStaff() {
   var S = c2S();
   if (!S.e.informant && !S.e.tetsuHeard) { scene(null, [['bouncer', 'Staff only, sir. Restrooms are by the coat check.']]); return; } /* CH2FC: Genji naming Tetsu opens the door too */
@@ -75363,7 +75367,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (i === 1 || i === 3) setTimeout(bossPulse, 300);
     talk(L, function () { T()[k] = 1; ASIDE = 'a' + i; sv(); ev('world:tk:briefed:' + k);
       var nx = ['Masa\u2019s Riders', 'G\u014dda\u2019s Hustlers', 'Jin\u2019s Syndicate', 'The toll'][i];
-      try { qBanner('NAILS\u2019 ORDERS', nx, i === 3 ? 'Walk the row.' : i === 0 ? 'Wagashi Row first.' : i === 1 ? 'West Side first.' : 'Chuo-d\u014dri first.'); } catch (eQ) {}
+      var qb = ['NAILS\u2019 ORDERS', nx, i === 3 ? 'Walk the row.' : i === 0 ? 'Wagashi Row first.' : i === 1 ? 'West Side first.' : 'Chuo-d\u014dri first.']; /* GGD-347: the first briefing walks straight out the door, so its banner waits for the street */
+      if (i === 0) window.__c2PendBanner = qb; else { try { qBanner(qb[0], qb[1], qb[2]); } catch (eQ) {} }
       if (i === 0) { try { walkOut(); } catch (eW) { TK.walking = 0; ev('world:tk:walkout:err:' + (eW && eW.message)); } } });
   }
   /* Erik GGD-314 (t2004u): 'Flip, walk them out.' Flip no longer vanishes after the first briefing: he walks to the arcade door WITH Ryo and Aoi,
@@ -75373,7 +75378,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     var I = INT.c2_arcade || {}, ex = (I.spots || []).filter(function (q) { return q && q.id === 'exit'; })[0], d = ex && ex.at ? ex.at : I['in'];
     if (!d) return;
     TK.walking = 1; W.c2busy = 1; W.cut = true; W.path = []; r.v = 0; try { stickEnd(); } catch (e0) {} ev('world:tk:walkout');
-    var n = 0, out = function () { if (n++) return; TK.walking = 0; W.c2busy = 0; W.cut = false; ev('world:tk:walkout:door'); if (room() === 'arcade') c2Out('arcade'); };
+    var n = 0, out = function () { if (n++) return; TK.walking = 0; W.c2busy = 0; W.cut = false; ev('world:tk:walkout:door'); if (room() === 'arcade') c2Out('arcade'); setTimeout(function () { try { c2PendBanner(); } catch (eB) {} }, 1400); /* failsafe if the step-out was skipped */ };
     /* they stand on the welcome mat after the briefing: walk all three down through the doorway together (at least ~120 px, so it reads as a walk) */
     var ty = Math.max(d[1] + 50, r.y + 120);
     c2Walk(f, d[0] + 40, ty - 6, 92); c2Walk(r, d[0], ty, 92, function () { setTimeout(out, 200); }); if (a) c2Walk(a, d[0] - 40, ty - 4, 92);
@@ -75390,8 +75395,9 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     var n = 0, go2 = function () { if (n++) return; W.c2busy = 0;
       try { r = W.ryo; tx = r.x + 62; ty = r.y + 6; if (typeof okAt === 'function' && !okAt(tx, ty)) { tx = r.x - 62; if (!okAt(tx, ty)) { tx = r.x; ty = r.y + 60; } } f.x = tx; f.y = ty; place(f, 0); c2Face(f, W.ryo.x, W.ryo.y); c2Face(W.ryo, f.x, f.y); if (W.aoi) c2Face(W.aoi, f.x, f.y); } catch (e) {}
       talk(FLIPOUT, function () { ev('world:tk:flipout:done');
-        var m = 0, bye = function () { if (m++) return; kill(f); TK.flipOutS = null; if (done) done(); };
-        try { (W.c2a = W.c2a || []).push({ s: f, tx: sx, ty: sy, sp: 120, fa: Math.PI / 2, done: bye }); } catch (eM) { bye(); } setTimeout(bye, 3500); }); };
+        var m = 0, bye = function () { if (m++) return; try { W.c2a = (W.c2a || []).filter(function (q) { return q.s !== f; }); } catch (eF) {} kill(f); TK.flipOutS = null; ev('world:tk:flipout:gone'); };
+        /* GGD-347: control (and Ryo/Aoi's aside) returns the moment Flip's line closes; he strolls back into the arcade on his own (no 3.5 s freeze waiting on him) */
+        try { (W.c2a = W.c2a || []).push({ s: f, tx: sx, ty: sy, sp: 150, fa: Math.PI / 2, done: bye }); } catch (eM) { bye(); } setTimeout(bye, 3000); W.c2busy = 0; W.cut = false; ev('world:tk:flipout:ctl'); if (done) done(); }); };
     try { (W.c2a = W.c2a || []).push({ s: f, tx: tx, ty: ty, sp: 170, fa: -Math.PI / 2, done: go2 }); } catch (eA) { go2(); } setTimeout(go2, 2500);
   }
   function asideTick() { if (!ASIDE || !inTown() || busy()) return; var xa = window.__c2ExitAt; /* GGD-335: no forced aside dialogue until the player has walked off the doorway (or ~6 s), so movement answers straight after the exit */ if (xa && performance.now() - xa[2] < 6000 && W.ryo && Math.hypot(W.ryo.x - xa[0], W.ryo.y - xa[1]) < 200) return; var k = ASIDE; ASIDE = null;
@@ -97081,7 +97087,7 @@ root.GW_ART = {"gw_chan_fig":"assets/img/483b99386dc0c87e.webp","gw_chan_fig_hur
   GW.go = go;
   function landFrom(k, from) { var r = R[k], d = r.doors.filter(function (q) { return q.to === from; })[0] || r.doors[0]; return d.q.land.slice(); }
   function toTown() { var d = null; try { d = c2DoorOf('roof'); } catch (e) {} var o = (d && (d.out || [d.at[0], d.at[1] + 30])) || [3000, 3800]; W.dlg = true; evg('out');
-    intFade(function () { W.dlg = false; c2Go('town', [o[0], o[1] + 20, 0]); try { AU.play('exit', { gain: 0.5 }); } catch (e) {} }); }
+    intFade(function () { W.dlg = false; c2Go('town', [o[0], o[1] + 20, 0]); try { AU.play('exit', { gain: 0.5 }); } catch (e) {} try { c2StepOut(d, [o[0], o[1] + 20]); } catch (eS) {} /* GGD-347 */ }); }
   function useDoor(k, id) { var r = R[k], d = r.doors.filter(function (q) { return q.id === id; })[0]; if (!d || busy()) return true;
     if (k === 'elev' && id === 'lift') return liftUp();
     if (k === 'lob' && id === 'lift' && E().banRe) { lockIn(1); talk([D('The OUT OF ORDER sign has been torn off. The call button glows. The lift runs straight up to the Elevator Hall.')], function () { lockIn(0); go('elev', R.elev.doors[0].q.land); }); return true; }
