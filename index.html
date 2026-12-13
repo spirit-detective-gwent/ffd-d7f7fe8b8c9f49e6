@@ -53939,6 +53939,8 @@ var GINKO = (function () {
     } catch (e) {}
     /* v6566-rc: High Score (cq2_s2_jin) sends you onto the Game Center floor through lm_game; this guard intercepted the tap first ("The floor's closed.") so Jin was unreachable. Once the strip is open he lets you by. */
     try { if (lm === 'game' && window.FFF_S2P6 && typeof window.FFF_S2P6.stripOpen === 'function' && window.FFF_S2P6.stripOpen()) return true; } catch (eS6) {}
+    /* GGD-328: Jin's "Short Cup" opens the Game Center door on his run; the guard steps aside (c2DoorGuardOpen is only the exported wrapper, this local check is what placeGuards / the tap refusals use) */
+    try { if (lm === 'game' && window.FFF_JR && typeof window.FFF_JR.gcOpen === 'function' && window.FFF_JR.gcOpen()) return true; } catch (eJ) {}
     var e = guardFlags();
     if (e['baseOpen_' + (GUARD_GANG[lm] || '')]) return true;
     if (e['guardGone_' + lm]) return true;
@@ -67802,7 +67804,9 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   AMB.ramen = { top: 'rgba(255,170,110,.30)', bot: 'rgba(70,30,40,.28)', rain: 0, motes: 8, steamN: 2, lamps: [[200, 214, '255,140,80', 60, 0.34, 'lantern'], [1080, 214, '255,140,80', 60, 0.34, 'lantern'], [640, 170, '255,200,130', 80, 0.36, 'lamp']] };
   function inJ6() { return KEYS.indexOf(room()) >= 0; }
   P6.inJ6 = inJ6;
-  function roomOpen(k) { if (!stripOpen()) return false; var f = P6.OPEN && P6.OPEN[k]; return f ? !!f() : true; }
+  /* GGD-328: on Jin's run (run_fac 'neo') the strip is not gated on Nails' takeover order: Izakaya Tanuki opens from Jin's "Short Cup" onward (FFF_JR stage cup+) */
+  function jrIzak(k) { try { var JR = root.FFF_JR; if (k !== 'izak' || !JR || !JR.jinRun || !JR.jinRun()) return false; var s = JR.st(); return !!s && ['chip', 'meet'].indexOf(s) < 0; } catch (e) { return false; } }
+  function roomOpen(k) { if (jrIzak(k)) return true; if (!stripOpen()) return false; var f = P6.OPEN && P6.OPEN[k]; return f ? !!f() : true; }
   P6.OPEN = {};
   P6.roomOpen = roomOpen;
 
@@ -80953,7 +80957,9 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function gcOpen() { return jinRun() && (['gc', 'table', 'learn', 'b0'].indexOf(st()) >= 0 || !!J().learned || (!!J().cupWon && st() === 'cup')); }
   JR.gcOpen = gcOpen;
   later(0, function () {
-    if (typeof c2ActC === 'function' && !c2ActC._jrgc) { var gA0 = c2ActC; c2ActC = function (k, a) { try { if (a === 'lm_game' && gcOpen() && room() === 'town' && root.FFF_S2P6 && FFF_S2P6.enterRoom) { evj('gc:door'); whenFree(function () { if (room() === 'town' && gcOpen()) FFF_S2P6.enterRoom('gc'); }); return true; } } catch (e) { evj('err:gcdoor:' + (e && e.message)); } return gA0.apply(this, arguments); }; c2ActC._jrgc = 1; }
+    if (typeof c2ActC === 'function' && !c2ActC._jrgc) { var gA0 = c2ActC; c2ActC = function (k, a) { try { if (a === 'lm_game' && gcOpen() && room() === 'town' && root.FFF_S2P6 && FFF_S2P6.enterRoom) { evj('gc:door'); whenFree(function () { if (room() === 'town' && gcOpen()) FFF_S2P6.enterRoom('gc'); }); return true; }
+        /* GGD-328: the Staff door on Jin's route (the Nails-run handler needs stage 'met'; nothing here opened it, so a real tap only gave the closed-door line) */
+        if (a === 'j6_gc_staff' && jinRun() && room() === 'gc' && (['table', 'learn', 'b0'].indexOf(st()) >= 0 || !!J().learned) && root.FFF_S2P6 && FFF_S2P6.enterRoom) { evj('gc:staff'); if (!busy()) FFF_S2P6.enterRoom('gccard', [500, 820, 3]); return true; } } catch (e) { evj('err:gcdoor:' + (e && e.message)); } return gA0.apply(this, arguments); }; c2ActC._jrgc = 1; }
     if (typeof window.c2DoorGuardOpen === 'function' && !window.c2DoorGuardOpen._jr) { var gO0 = window.c2DoorGuardOpen; window.c2DoorGuardOpen = function (lm) { try { if (lm === 'game' && gcOpen()) return true; } catch (e) {} return gO0.apply(this, arguments); }; window.c2DoorGuardOpen._jr = 1; }
   });
   /* ch2-unblock (Erik, Dec 11): no generic roaming street crews on the Ch2 town map. The four gang patrols (p_*_street) and the held-street
@@ -80971,7 +80977,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   var SEAT = { W: [330, 520], E: [670, 520], S: [500, 650], door: [440, 300] };
   try { var GCC = INT[C2R.gccard]; if (GCC && !GCC._jr) { GCC._jr = 1; GCC.spots.push({ id: 'jr_sit', r: [600, 470, 700, 580], at: [670, 600], face: 3, lab: 'Sit' }); } } catch (eSp) {}
   function gcPop() { var k = room(); if (k === 'gc' && st() === 'gc') { try { var o = c2Npc('jr_ogata', 1110, 260, D_); o.el.classList.add('jrnpc'); } catch (e) {}
-      later(500, function () { whenFree(function () { if (room() !== 'gc' || J().gcIn) return; J().gcIn = 1; sv(); talk([['jr_ogata', 'Ogata. I keep the door.'], ['jr_ogata', 'That the cup? Then you\u2019re expected. Staff door. Don\u2019t touch the cabinets on the way.']], function () { qClose(Q.cup); go('table'); qOpen(Q.table); }); }); }); }
+      later(500, function () { whenFree(function () { if (room() !== 'gc' || J().gcIn) return; J().gcIn = 1; sv(); talk([['jr_ogata', 'Ogata. I keep the door.'], ['jr_ogata', 'That the cup? Then you\u2019re expected. Staff door. Don\u2019t touch the cabinets on the way.']], function () { qClose(Q.cup); go('table'); qOpen(Q.table); try { if (o && o.el && o.el.isConnected) c2Walk(o, 870, 330, 120, function () { try { waddle(o, 0, D_); } catch (e) {} }); } /* GGD-328: Ogata steps off the staff door (it was a 70 px corridor he filled) so Ryo can walk up to it */ catch (eO) {} }); }); }); }
     if (k === 'gccard' && (st() === 'table' || st() === 'learn' || st() === 'b0')) { CARD = {};
       try { CARD.jin = sitNpc(JIN, SEAT.W[0], SEAT.W[1], R_); CARD.og = c2Npc('jr_ogata', SEAT.S[0] + 40, SEAT.S[1] + 50, U_); CARD.kz = c2Npc('j6_kanzaki', 790, 380, L_); } catch (e) { evj('err:cardpop:' + (e && e.message)); }
       if (st() === 'table') qStep(Q.table, 1); } }
