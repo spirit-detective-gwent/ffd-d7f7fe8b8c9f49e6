@@ -1867,14 +1867,25 @@ span.ashine::before{display:none}
 @keyframes ashsweep{0%,55%{background-position:150% 0}85%,100%{background-position:-60% 0}}
 @keyframes ashtw{0%,60%{opacity:0;transform:scale(.4) rotate(0)}75%{opacity:1;transform:scale(1.1) rotate(45deg)}90%,100%{opacity:0;transform:scale(.4) rotate(90deg)}}
 /* v4.35 quests: the banner, the nurse's "?" mark, the Map tab log, and the played-out nurse's-office beats */
-#wquest { position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 92px); transform: translate(-50%, -14px); opacity: 0; pointer-events: none; z-index: 60; min-width: 220px; max-width: 86vw; text-align: center;
-  padding: 8px 18px 10px; border-radius: 12px; background: linear-gradient(180deg, rgba(30, 24, 48, .92), rgba(18, 14, 30, .92)); border: 1px solid rgba(255, 214, 120, .55); box-shadow: 0 6px 24px rgba(0, 0, 0, .45); color: #fff3d6; }
+/* GGD-345: quest banner as a gold ribbon (BG3-style): obsidian smoke strip with faded ends, tapered gold hairlines + diamond crest, serif gold title, parchment subtitle. Sits under the HUD (HUD ends ~112px). Hide is still the 'wquest' animation (3.4s). */
+#wquest { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 120px); opacity: 0; pointer-events: none; z-index: 60; text-align: center; padding: 17px 0 12px; color: #efe3c4;
+  background: radial-gradient(ellipse 58% 140% at 50% 50%, rgba(13, 10, 16, .86) 0%, rgba(13, 10, 16, .74) 48%, rgba(13, 10, 16, 0) 100%), linear-gradient(90deg, rgba(10, 8, 12, 0) 0%, rgba(10, 8, 12, .5) 26%, rgba(10, 8, 12, .5) 74%, rgba(10, 8, 12, 0) 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%); }
+#wquest::before, #wquest::after { content: ''; position: absolute; left: 13%; right: 13%; height: 1px; background: linear-gradient(90deg, rgba(216, 176, 96, 0) 0%, rgba(216, 176, 96, .75) 30%, #f3d58c 50%, rgba(216, 176, 96, .75) 70%, rgba(216, 176, 96, 0) 100%); box-shadow: 0 0 6px rgba(240, 200, 110, .35); transform: scaleX(0); }
+#wquest::before { top: 5px; } #wquest::after { bottom: 0; left: 22%; right: 22%; }
+#wquest > .qx { position: absolute; left: 50%; top: 0.5px; width: 9px; height: 9px; margin-left: -5.5px; transform: rotate(45deg); background: linear-gradient(135deg, #fff1bf 0%, #e7bd62 45%, #9a6a22 100%); border: 1px solid #2a1d0c; box-shadow: 0 0 0 2px rgba(13, 10, 16, .9), 0 0 0 3px rgba(216, 176, 96, .55), 0 0 10px rgba(255, 210, 120, .55); }
+#wquest > .qx::after { content: ''; position: absolute; left: 2.5px; top: 2.5px; width: 2px; height: 2px; background: #2a1d0c; }
+#wquest small { display: block; font: 700 10px/1.2 Georgia, 'Times New Roman', serif; letter-spacing: .34em; text-indent: .34em; color: #c9a45c; text-transform: uppercase; }
+#wquest b { display: inline-block; max-width: 300px; font: 700 19px/1.2 Georgia, 'Times New Roman', serif; letter-spacing: .03em; margin-top: 3px; color: #f0cf7e;
+  background: linear-gradient(100deg, #e2b85e 0%, #f6dc98 38%, #fff6d8 50%, #f6dc98 62%, #e2b85e 100%); background-size: 260% 100%; background-position: 100% 0; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .85)); }
+#wquest span { display: block; max-width: 290px; margin: 3px auto 0; font: italic 400 13px/1.3 Georgia, 'Times New Roman', serif; color: #e6d9b8; text-shadow: 0 1px 2px rgba(0, 0, 0, .9); }
 #wquest.go { animation: wquest 3.4s both; }
-@keyframes wquest { 0% { opacity: 0; transform: translate(-50%, -14px); } 8%, 74% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -8px); } }
-#wquest small { display: block; font-size: 11px; letter-spacing: .18em; color: #ffd36e; font-weight: 800; }
-#wquest b { display: block; font-size: 17px; margin-top: 2px; }
-#wquest span { display: block; font-size: 12px; opacity: .85; margin-top: 3px; }
-#wquest.quest-complete { border-color: #8fe08a; } #wquest.quest-complete small { color: #9ff09a; }
+#wquest.go::before, #wquest.go::after { animation: wqline .7s cubic-bezier(.2, .7, .2, 1) .05s both; }
+#wquest.go b { animation: wqshine 1.6s ease-out .25s both; }
+@keyframes wquest { 0% { opacity: 0; transform: translateY(-6px); filter: blur(2px); } 10% { opacity: 1; transform: translateY(0); filter: blur(0); } 80% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-3px); } }
+@keyframes wqline { 0% { transform: scaleX(0); opacity: 0; } 100% { transform: scaleX(1); opacity: 1; } }
+@keyframes wqshine { 0% { background-position: 100% 0; } 100% { background-position: 0% 0; } }
+#wquest.quest-complete small { color: #b9d48e; }
 .qmark { position: absolute; left: 50%; top: -30px; transform: translateX(-50%); font: 900 20px/1 system-ui, sans-serif; font-style: normal; color: #fff; text-shadow: 0 0 5px #000; animation: qbob 1s ease-in-out infinite; pointer-events: none; }
 @keyframes qbob { 50% { transform: translate(-50%, -6px); } }
 .qlog { margin: 0 0 10px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 214, 120, .08); border: 1px solid rgba(255, 214, 120, .25); }
@@ -20539,7 +20550,7 @@ function qBanner(kind, title, sub) { var o = $('#wquest'); if (!o) { o = documen
   /* Hide is the animation itself (same as #wtoast). The old path waited on setTimeout to strip .go, then a CSS transition was supposed to fade it. That timer is cleared whenever a later clearTimeout hits a recycled id, and on iPhone the transition layer stays painted until the next app switch even after the class is gone. Same text does not restart while this one is still up, so a room entry cannot keep the banner on screen. */
   var key = kind + '\n' + (title || '') + '\n' + (sub || ''); if (o.dataset.k === key && (o.dataset.done === '1' || (o.classList.contains('go') && o.style.visibility !== 'hidden'))) return;
   o.dataset.k = key; o.dataset.done = ''; o.hidden = false; o.style.visibility = '';
-  o.innerHTML = '<small>' + kind + '</small><b>' + title + '</b>' + (sub ? '<span>' + sub + '</span>' : ''); o.className = ''; void o.offsetWidth; o.className = 'go ' + kind.toLowerCase().replace(/\s+/g, '-');
+  o.innerHTML = '<i class="qx"></i><small>' + kind + '</small><b>' + title + '</b>' + (sub ? '<span>' + sub + '</span>' : ''); /* GGD-345: .qx = the gold crest on the top hairline */ o.className = ''; void o.offsetWidth; o.className = 'go ' + kind.toLowerCase().replace(/\s+/g, '-');
   try { AU.play(kind === 'QUEST COMPLETE' && typeof root.FFF_QDONE_SFX === 'function' && root.FFF_QDONE_SFX(title) ? 'roundwin' : 'select', { gain: 0.6 }); } catch (e) {}
   var gen = (o._qgen = (o._qgen | 0) + 1), t0 = root.performance ? root.performance.now() : Date.now();
   var hide = function () { if (o._qgen !== gen) return; o.dataset.done = '1'; o.classList.remove('go'); o.style.visibility = 'hidden'; void o.offsetHeight; };
@@ -32021,7 +32032,7 @@ function c2Out(k) { var d = c2DoorOf(k), o = d.out || [d.at[0], d.at[1] + 30]; W
 /* GGD-347: Aoi's trail runs from where SHE stands to Ryo (never the stock resetTrail column north of Ryo, which pointed back into the door and walked her into the doorway). */
 function c2SideTrail() { var r = W.ryo, a = W.aoi; if (!r || !a) return; W.trail = []; for (var i = 0; i <= 20; i++) W.trail.push([a.x + (r.x - a.x) * i / 20, a.y + (r.y - a.y) * i / 20]); }
 /* GGD-347: a quest banner earned inside a building (Nails' orders) is held until the leads stand on the street, so the doorway fade cannot swallow it. */
-function c2PendBanner() { var b = window.__c2PendBanner; if (!b || W.fading || c2Room() !== 'town') return; window.__c2PendBanner = null; try { qBanner(b[0], b[1], b[2]); ev('world:c2:banner:street'); } catch (e) {} }
+function c2PendBanner(why) { var b = window.__c2PendBanner; if (!b || W.fading || c2Room() !== 'town') return; if (b.flip && why !== 'flip') return; /* GGD-345: Nails' first orders land when Flip heads back in, not at the step-out */ window.__c2PendBanner = null; if (b.flip) setTimeout(function () { try { window.FFF_POPQ && window.FFF_POPQ.front(b[0]); } catch (eF) {} }, 0); /* ahead of any banner still waiting */ try { qBanner(b[0], b[1], b[2]); ev('world:c2:banner:street'); } catch (e) {} }
 /* GGD-335: both leads step cleanly off the doorway threshold onto the street, then control returns at once (cut held < 0.8 s, hard failsafe).
  * intGo parks Aoi 54 px BEHIND Ryo (back toward the door arch), which left her standing in the doorway and let Ryo re-trigger it. */
 /* GGD-347: Aoi is in the party whenever the leads step out onto the street; any cutscene that left her sprite hidden/faded (arcade briefing -> Flip walk-out) must not carry onto the street. */
@@ -53635,8 +53646,49 @@ var GINKO = (function () {
     if (wdlgO && root.MutationObserver) new MutationObserver(function () { if (wdlgO.classList.contains('on')) popHelpYield(); }).observe(wdlgO, { attributes: true, attributeFilter: ['class'] });
   } catch (eO) {}
   root.FFF_HELPQ = { busy: popHelpBusy, held: popHelpHeld };
+  /* GGD-345: a quest banner never shows under the Menu / Map / Bag (#wpause), a dialogue box or a modal overlay; it waits and shows once the overlay closes.
+     Chapter 2+ only (Ch1 keeps its old timing). Hard holds wait as long as the overlay is up; a cutscene/step-out lock holds for at most 12 s. */
+  var QB_SETTLE = 350, qbFreeAt = 1, qbSoft0 = 0;
+  var QB_MODAL = '#wdlg.on,#wpause.on,#hsst,#hsmg,#hsbw,#hspanel,#wspot.on,#wlvc.on,#wcards.on,#wcrawl.on,#wchap.on,#game.on,#result.on,#title.on,#clog.on,#holdPause.on,#wrest.on,#settings.on,#raidDim.on,#wnmove.on';
+  function popQuestBusy() {
+    try {
+      if (typeof chN === 'function' && chN() < 2) return '';
+      if (document.querySelector(QB_MODAL)) return 'modal';
+      if (document.body && document.body.classList.contains('fff-dlg-on')) return 'prompt';
+      if (W && (W.dlg || W.paused)) return 'world';
+      if (W && W.fading) return 'fade';
+      var c = document.getElementById('c2trans'); if (c && !c.classList.contains('out')) return 'trans';
+      var f = document.getElementById('wifade'); if (f && f.classList.contains('on')) return 'fade';
+      if (W && (W.cut || W.stepOut)) { if (!qbSoft0) qbSoft0 = performance.now(); if (performance.now() - qbSoft0 < 12000) return 'cut'; return ''; }
+      qbSoft0 = 0;
+    } catch (eQ) {}
+    return '';
+  }
+  function popQuestHeld() { if (popQuestBusy()) { qbFreeAt = 0; return true; } if (!qbFreeAt) qbFreeAt = performance.now(); return performance.now() - qbFreeAt < QB_SETTLE; }
+  /* an overlay opening while a banner is up: it is taken off at once (never left under the overlay) and goes back to the front of the line if it was barely read */
+  function popQuestOver() { /* an overlay actually on screen (the yield test: a bare W.dlg / cutscene flag with no box up does not pull a banner already showing) */
+    try { if (typeof chN === 'function' && chN() < 2) return false; if (document.querySelector(QB_MODAL)) return true; if (document.body && document.body.classList.contains('fff-dlg-on')) return true; if (W && W.paused) return true; } catch (eV) {}
+    return false;
+  }
+  function popQuestYield() {
+    if (!popOn || popOn.k !== 'quest' || !popQuestOver()) return;
+    var it = popOn, shown = performance.now() - (it.at || 0);
+    clearTimeout(popT); popT = 0; popOn = null; qbFreeAt = 0;
+    if (it.hide) try { it.hide(); } catch (eH) {}
+    try { var qx = document.getElementById('wquest'); if (qx) { qx._qgen = (qx._qgen | 0) + 1; qx.className = ''; qx.style.visibility = 'hidden'; qx.dataset.k = ''; qx.dataset.done = ''; } } catch (eX) {}
+    if (shown < (it.ms || QUEST_MS) * 0.7 && (it.again | 0) < 2) { it.again = (it.again | 0) + 1; POPQ.unshift(it); }
+    ev('world:quest:yield' + (it.again ? ':requeue' : ''));
+    if (POPQ.length) popT = setTimeout(popPump, HELP_POLL);
+  }
+  try {
+    var qbObs = function () { try { popQuestYield(); } catch (eY) {} };
+    ['wdlg', 'wpause'].forEach(function (id) { var n = document.getElementById(id); if (n && root.MutationObserver) new MutationObserver(qbObs).observe(n, { attributes: true, attributeFilter: ['class'] }); });
+    if (root.MutationObserver && document.body) new MutationObserver(qbObs).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  } catch (eO2) {}
+  root.FFF_QBQ = { busy: popQuestBusy, held: popQuestHeld };
   function popBusy() { return !!popOn; }
-  root.FFF_POPQ = { busy: popBusy, list: function () { return POPQ.slice(); }, on: function () { return popOn; } };
+  root.FFF_POPQ = { busy: popBusy, list: function () { return POPQ.slice(); }, on: function () { return popOn; },
+    front: function (kind) { /* GGD-345: move a waiting quest banner (by its kind line) to the front of the line */ for (var i = 1; i < POPQ.length; i++) if (POPQ[i].k === 'quest' && String(POPQ[i].title || '').indexOf(kind + '|') === 0) { POPQ.unshift(POPQ.splice(i, 1)[0]); return true; } return false; } };
 
   function popHide(skipGap) {
     clearTimeout(popT); popT = 0;
@@ -53654,7 +53706,8 @@ var GINKO = (function () {
     try { if (document.getElementById('wnmove') && document.getElementById('wnmove').classList.contains('on')) { popT = setTimeout(popPump, 240); return; } } catch (eN) {}
     /* v6.5.86 helpq (Ernest t4122u): a Help Index card waits its turn behind dialogue, story scenes, the chapter title and transitions; anything else in line may go first */
     var it, hj = -1, hi;
-    if (popHelpHeld()) { for (hi = 0; hi < POPQ.length; hi++) if (POPQ[hi].k !== 'help') { hj = hi; break; } if (hj < 0) { if (POPQ.length) popT = setTimeout(popPump, HELP_POLL); return; } it = POPQ.splice(hj, 1)[0]; }
+    var hH = popHelpHeld(), qH = popQuestHeld(); /* GGD-345: quest banners also wait behind overlays */
+    if (hH || qH) { for (hi = 0; hi < POPQ.length; hi++) if (!(hH && POPQ[hi].k === 'help') && !(qH && POPQ[hi].k === 'quest')) { hj = hi; break; } if (hj < 0) { if (POPQ.length) popT = setTimeout(popPump, HELP_POLL); return; } it = POPQ.splice(hj, 1)[0]; }
     else it = POPQ.shift();
     if (!it) return;
     popOn = it; it.at = performance.now();
@@ -75375,7 +75428,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     talk(L, function () { T()[k] = 1; ASIDE = 'a' + i; sv(); ev('world:tk:briefed:' + k);
       var nx = ['Masa\u2019s Riders', 'G\u014dda\u2019s Hustlers', 'Jin\u2019s Syndicate', 'The toll'][i];
       var qb = ['NAILS\u2019 ORDERS', nx, i === 3 ? 'Walk the row.' : i === 0 ? 'Wagashi Row first.' : i === 1 ? 'West Side first.' : 'Chuo-d\u014dri first.']; /* GGD-347: the first briefing walks straight out the door, so its banner waits for the street */
-      if (i === 0) window.__c2PendBanner = qb; else { try { qBanner(qb[0], qb[1], qb[2]); } catch (eQ) {} }
+      if (i === 0) { qb.flip = 1; window.__c2PendBanner = qb; } /* GGD-345: held until Flip's send-off on the street closes (flipSend) */ else { try { qBanner(qb[0], qb[1], qb[2]); } catch (eQ) {} }
       if (i === 0) { try { walkOut(); } catch (eW) { TK.walking = 0; ev('world:tk:walkout:err:' + (eW && eW.message)); } } });
   }
   /* Erik GGD-314 (t2004u): 'Flip, walk them out.' Flip no longer vanishes after the first briefing: he walks to the arcade door WITH Ryo and Aoi,
@@ -75405,12 +75458,12 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       talk(FLIPOUT, function () { ev('world:tk:flipout:done'); try { c2AoiShow(); } catch (eV2) {}
         var m = 0, bye = function () { if (m++) return; try { W.c2a = (W.c2a || []).filter(function (q) { return q.s !== f; }); } catch (eF) {} kill(f); TK.flipOutS = null; ev('world:tk:flipout:gone'); };
         /* GGD-347: control (and Ryo/Aoi's aside) returns the moment Flip's line closes; he strolls back into the arcade on his own (no 3.5 s freeze waiting on him) */
-        try { (W.c2a = W.c2a || []).push({ s: f, tx: sx, ty: sy, sp: 150, fa: Math.PI / 2, done: bye }); } catch (eM) { bye(); } setTimeout(bye, 3000); W.c2busy = 0; W.cut = false; ev('world:tk:flipout:ctl'); if (done) done(); }); };
+        try { (W.c2a = W.c2a || []).push({ s: f, tx: sx, ty: sy, sp: 150, fa: Math.PI / 2, done: bye }); } catch (eM) { bye(); } setTimeout(bye, 3000); W.c2busy = 0; W.cut = false; ev('world:tk:flipout:ctl'); if (done) done(); try { c2PendBanner('flip'); } catch (eQ) {} /* GGD-345: queued now; the popup queue holds it until the dialogue box closes and movement is back */ }); };
     try { (W.c2a = W.c2a || []).push({ s: f, tx: tx, ty: ty, sp: 170, fa: -Math.PI / 2, done: go2 }); } catch (eA) { go2(); } setTimeout(go2, 2500);
   }
   function asideTick() { if (!ASIDE || !inTown() || busy()) return; var xa = window.__c2ExitAt; /* GGD-335: no forced aside dialogue until the player has walked off the doorway (or ~6 s), so movement answers straight after the exit */ if (xa && performance.now() - xa[2] < 6000 && W.ryo && Math.hypot(W.ryo.x - xa[0], W.ryo.y - xa[1]) < 200) return; var k = ASIDE; ASIDE = null;
     if (k === 'a0' && !T().flipOut) { T().flipOut = 1; sv(); ev('world:tk:aside:' + k); flipSend(function () { talk(NB[k] || []); }); return; }
-    talk(NB[k] || []); ev('world:tk:aside:' + k); }
+    talk(NB[k] || []); ev('world:tk:aside:' + k); if (k === 'a0') { try { c2PendBanner('flip'); } catch (eQ) {} } }
   function nailsAt() { /* the marker goes where Nails actually stands (the Nails intro module places him away from C2LM.arcade.bat) */ var b = W.c2n && W.c2n.boss; return b && alive(b) ? { bat: [b.x, b.y] } : C2LM.arcade; }
   function briefT() { var i = briefDue(); if (i < 0) return null; var q = { qid: LOCKS, kind: 'main', dg: 'c2', rooms: [], n: 'Nails\u2019 Orders' };
     if (room() === 'arcade') { var L = nailsAt(); return Object.assign(q, { lab: 'Nails', x: L.bat[0], y: L.bat[1] - 90, c2: 'arcade', loc: 'Ginko Sh\u014dtengai Arcade \u00b7 Nails\u2019 orders' }); }
