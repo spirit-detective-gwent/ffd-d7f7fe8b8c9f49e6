@@ -3163,7 +3163,7 @@ html.pc-desk #wstat>#wbag{position:static;top:auto;right:auto;left:auto;margin-l
 #wenh.evo .ego{border-radius:16px;background:#1f7a72;min-height:52px;font:800 18px/1.2 system-ui}
 #wenh.evo .eneed{margin:-2px 0 8px;text-align:center;color:#1a3148;font:700 14px/1.2 system-ui}
 #wenh.evo .ekept{font-size:13px}
-/* v6563 Learn a basic: one big card (+1 copy ribbon), six mini slots, one line. Same chrome as Evolve; not an upgrade view. */
+/* v6563 Switch up your style (formerly Learn a basic): one big card (+1 copy ribbon), six mini slots, one line. Same chrome as Evolve; not an upgrade view. */
 #wenh.evo.learn .lstage{position:relative;flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;margin:2px 0}
 #wenh.evo.learn .lhero{position:relative;display:flex;justify-content:center;margin:2px 0 4px}
 #wenh.evo.learn .ego:disabled{background:#c9c3b4;color:#5c584e}
@@ -17801,7 +17801,7 @@ function evoBindChips(body, onPick) {
 function evoBindOpt(S, opt) {
   if (opt !== V) { V.save = opt.save || V.save; V.onClose = opt.onClose || null; V.onSwitch = opt.onSwitch || null; V.fromTrain = !!opt.fromTrain; V.onBack = opt.onBack || null; }
 }
-/* Learn a basic: 5 Essence, own cap 6. Ryo and Aoi each have five basics; Ground Crack and Riposte stay out. */
+/* Switch up your style: 5 Essence, own cap 6. Ryo and Aoi each have five basics; Ground Crack and Riposte stay out. */
 var LEARN = { cost: 5, cap: 6, ryo: ['r_jab', 'r_crack', 'r_hook', 'r_ouen', 'r_tape'], aoi: ['a_kata', 'a_kote', 'a_wind', 'a_readln', 'a_step'] };
 function learnSpec() { return root.GENJI_LEARN || LEARN; }
 function learnRows(S) {
@@ -17826,11 +17826,11 @@ function openLearn(S, opt) {
   var busy = false;
   var back = function () { if (busy) return; if (AU) AU.play('ui_back'); if (V.onBack) { var go = V.onBack; V.onBack = null; close(); setTimeout(go, 0); return; } if (V.fromTrain) openTrain(V.S, V); else close(); };
   var Lrn = learnSpec(), gem = (ST.ESSENCE && ST.ESSENCE.icon) || '\u2726';
-  var body = evoOpenShell('Learn a basic', '<span class="eseal" title="Spirit Essence">' + gem + ' ' + ess() + '</span>');
+  var body = evoOpenShell('Switch up your style', '<span class="eseal" title="Spirit Essence">' + gem + ' ' + ess() + '</span>');
   var panel = document.getElementById('wenh'); if (panel) panel.classList.add('learn');
   var rows = learnRows(S);
   if (!rows.length) {
-    body.innerHTML = evoQuoteHtml('\u201cNothing of yours I can start from.\u201d') + '<p class="eempty">I teach the five basics. Come back when you have a fighter in the room.</p>';
+    body.innerHTML = evoQuoteHtml('\u201cNothing of yours I can start from.\u201d') + '<p class="eempty">Your style starts with the five basics. Come back when you have a fighter in the room.</p>';
     document.getElementById('ehBack').onclick = back; UI.ev('enh:learn:open'); return;
   }
   if (!rows.some(function (r) { return r.id === M.learnId; })) M.learnId = rows[0].id;
@@ -17839,7 +17839,7 @@ function openLearn(S, opt) {
   var chips = evoChipsHtml(rows.map(function (x) { return { id: x.id, label: x.n + ' \u00d7' + x.own, on: x.id === g.id }; }));
   var slots = '', i;
   for (i = 0; i < cap; i++) slots += '<i class="lslot' + (i < g.own ? ' has' : (i === g.own && g.own < cap ? ' next' : '')) + '" data-i="' + i + '"></i>';
-  body.innerHTML = evoQuoteHtml('\u201cPick a basic. I\u2019ll add a copy to your hand.\u201d') + chips +
+  body.innerHTML = evoQuoteHtml('\u201cWant a different rhythm in the ring? Pick a move and we\u2019ll lean harder into it.\u201d') + chips +
     '<div class="lstage"><div class="lhero" id="lhero"><span class="lrib">+1 copy</span></div>' +
     '<div class="lslots" id="lslots" role="img" aria-label="' + g.own + ' of ' + cap + ' copies owned">' + slots + '</div>' +
     '<p class="lcount">' + g.own + ' / ' + cap + ' copies</p>' +
@@ -23439,7 +23439,7 @@ function matSparIn(done) { var p = matPath(), S, T; if (!(W.inside && W.inside.i
  * (the Alley Cat shadow-form look from the Nails lesson), throws the move, the student mirrors it face to face, and on the last hit the
  * shadow shatters and the REAL card (UI.cardEl: the card's own art and frame) bursts out of it, is burned in by a flame brushstroke with
  * embers, then settles down toward the hand. Gentle push-in on the pair, slow ease back. Repeat: same marks, a two-hit exchange (Genji's
- * combo, then the student's), a small real card with a gold (evolve) or teal (Learn a basic) glow, ~2.3 s. Tap skips. Every animation is
+ * combo, then the student's), a small real card with a gold (evolve) or teal (Switch up your style) glow, ~2.3 s. Tap skips. Every animation is
  * finite (WAAPI / rAF guarded by a token); nothing keeps running after the beat. */
 function teachMarks() { return { sx: 522, sy: 728, gx: 650, gy: 728, hx: 596, cx: 586, cy: 700 }; }
 function teachWho(opt) { var w = (opt && opt.who) || (SAVE && SAVE.act) || 'ryo'; return w === 'aoi' ? 'aoi' : 'ryo'; }
@@ -33216,7 +33216,7 @@ function c2LessonRows() {
 }
 function c2GenjiFace() { return ptFace('kurogane', 'Genji', IMG.kurogane_fig) + '<div class="tw"><p class="gess">\u2726 Spirit Essence <b>' + (SAVE.ess | 0) + '</b></p><p class="q">\u201cI show a move once. After that, you train it.\u201d</p></div>'; }
 function c2PatchLabel() { var left = c2PatchLeft(), hp = c2PatchAmt(); return left ? ('Patching in ' + left + ' s') : ('Patch me up (+' + hp + ' HP)'); }
-/* v6563 Genji's "Learn a basic": 5 Spirit Essence buys one more copy of one of the active fighter's five basics (own cap 6 per card).
+/* v6563 Genji's "Switch up your style": 5 Spirit Essence buys one more copy of one of the active fighter's five basics (own cap 6 per card).
  * Ryo and Aoi each have their own list; Ryo's Ground Crack and Aoi's Riposte stay out. The copy goes through the same teach scene as an evolve
  * (the shadow lesson the first time, the two-hit exchange after that). The flag SAVE.genjiTeach is set when the scene ends. */
 var GENJI_LEARN = root.GENJI_LEARN || { cost: 5, cap: 6, ryo: ['r_jab', 'r_crack', 'r_hook', 'r_ouen', 'r_tape'], aoi: ['a_kata', 'a_kote', 'a_wind', 'a_readln', 'a_step'] };
@@ -33232,7 +33232,7 @@ function c2GenjiLearnBuy(id) {
 function c2GenjiMenu() { var S = c2Cyc(), patch = c2PatchLabel(), ch3 = typeof chN === 'function' && chN() === 3;
   if (ch3) {
     var b3 = [['Street Intel', function () { setTimeout(function () { c2Intel(); }, 0); }],
-      ['Learn a basic', function () { setTimeout(c2GenjiLearn, 0); }],
+      ['Switch up your style', function () { setTimeout(c2GenjiLearn, 0); }],
       [patch, function () { setTimeout(c2Patch, 0); }],
       ['Conditioning (+2\u20134 max HP)', function () { setTimeout(function () { if (typeof c2CondAsk === 'function') c2CondAsk(); }, 0); }],
       ['Later', null]];
@@ -33241,11 +33241,11 @@ function c2GenjiMenu() { var S = c2Cyc(), patch = c2PatchLabel(), ch3 = typeof c
   }
   var open = c2LessonRows().filter(function (r) { return r.avail; });
   var btns = [['Evolve moves', function () { setTimeout(function () { if (root.ENH) { var o = trainOpt(); o.onBack = c2GenjiMenu; root.ENH.openEvo(SAVE, o); } }, 0); }, 'gmain'],
-    ['Learn a basic', function () { setTimeout(c2GenjiLearn, 0); }, 'gmain']];
+    ['Switch up your style', function () { setTimeout(c2GenjiLearn, 0); }, 'gmain']];
   btns.push([patch, function () { setTimeout(c2Patch, 0); }, 'gmain']);
   open.forEach(function (r) { btns.push([r.n + ' \u00b7 Start', function () { setTimeout(function () { if (typeof c2LessonOffer === 'function') c2LessonOffer(r.id); }, 0); }, 'gmain']); });
   btns.push(['Later', null, 'glater']);
-  dialog(c2GenjiFace() + '<p class="gnote">Evolve a move you own, or learn a basic from me. Signature moves stay as they are.</p>', btns);
+  dialog(c2GenjiFace() + '<p class="gnote">Evolve a move you own, or switch up your style with extra copies. Signature moves stay as they are.</p>', btns);
   $('#wdlg').classList.add('scene', 'c2hq', 'gtrain'); ptLift(); ev('world:c2:genji:menu'); }
 function c2Patch() { var S = c2Cyc(), add = c2PatchAmt(), left = c2PatchLeft();
   if (SAVE.hp >= MAXHP) { scene(null, [['kurogane', 'You\u2019re not bleeding. Save my tape for when you are.', { mood: 'neutral' }]]); ev('world:c2:patch:full'); return; }
