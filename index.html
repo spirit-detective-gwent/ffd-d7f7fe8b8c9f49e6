@@ -65039,7 +65039,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     var spots = [{ id: 'exit', r: [719, 1062, 881, 1125], at: [800, 1088], face: 0 }];
     if (extra && extra.spots) spots = spots.concat(extra.spots);
     INT[id] = Object.assign({ id: id, n: NAMES[k], w: RW, h: RH, src: 'world/nq_' + k + '.paint', tiles: 1, cell: 15, dg: 'c2', c2: k, deep: 1, safe: 1, mus: 'c2night', nq: 1, s2: 1, s2dep: 1,
-      open: [[112, 312, 1488, 1062], [725, 1062, 875, 1125]], 'in': [800, 1025, 3], back: [800, 1025, 3],
+      open: [[112, 312, 1488, 1062], [725, 1062, 875, 1125]], 'in': [800, 960, 3], back: [800, 960, 3], /* GGD-339: was [800,1025] (Aoi spawned inside the exit rect) */
       block: BLOCKS[k] || [], spots: spots }, extra || {});
     INT[id].spots = spots;
     INT[id].base = INT[id].block;
@@ -65129,17 +65129,83 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     dman: { s2_d_tun: ['dtun', [1381, 400, 0]] },
     dant: { s2_d_man: ['dman', [1331, 400, 0]] }
   };
+  /* GGD-339 (Erik: the depot felt badly built next to Kitsune-no-Yu, especially the doors).
+   * Root causes: (a) every forward door dropped Ryo at [800,1025] with Aoi parked 54 px behind him INSIDE the south exit rect; (b) the hand-typed
+   * return points (BACK_AT / GO_FROM) put Ryo on or inside the door he had just used (dbay crate/bike doors, dbike loft door, dcage->dcold) or
+   * inside a crate stack (dcrate [1369,400]), and Aoi was always parked 54 px behind him, i.e. back inside the door arch; (c) the way back ignored
+   * where you came from: the Time clock entered from the Loading bay dumped you in the Yard, and the Parts cage's south exit landed at the Cold
+   * store's CRATE door, not the cage door. Now every move remembers the door it came through (ORIGIN), returns through that same door, and lands
+   * Ryo + Aoi side by side, stepping away from the door on the live walk grid, clear of every door / prop rect (like the Kitsune-no-Yu wings). */
+  var ORIGIN = P5.ORIGIN = {};
+  function dSpot(k, id) { var D = INT[C2R[k]]; return D ? (D.spots || []).filter(function (s) { return s.id === id; })[0] : null; }
+  function destOf(k, a) { if (a === 'exit') return k === 'dyard' ? 'town' : ((ORIGIN[k] && ORIGIN[k].k) || BACK[k]); var p = (GO_FROM[k] && GO_FROM[k][a]) || GO[a]; return p ? p[0] : null; }
+  function linkIn(dest, from) {
+    var o = ORIGIN[from]; if (o && o.k === dest && dSpot(dest, o.a)) return o.a;
+    var D = INT[C2R[dest]]; if (!D) return null;
+    var f = (D.spots || []).filter(function (s) { return s.id.indexOf('s2_d_') === 0 && destOf(dest, s.id) === from; })[0];
+    return f ? f.id : 'exit';
+  }
+  function inRm(r, x, y, m) { return x > r[0] - m && x < r[2] + m && y > r[1] - m && y < r[3] + m; }
+  function freeAt(D, x, y) {
+    if (x < 40 || y < 40 || x > RW - 40 || y > RH - 40) return false;
+    try { if (typeof okAt === 'function' && (!okAt(x, y) || !okAt(x - 14, y) || !okAt(x + 14, y))) return false; } catch (e) {}
+    var i, B = D.block || [], S = D.spots || [];
+    for (i = 0; i < B.length; i++) if (inRm(B[i], x, y, 8)) return false;
+    for (i = 0; i < S.length; i++) if (S[i].r && inRm(S[i].r, x, y, /^(exit|s2_d_)/.test(S[i].id) ? 44 : 6)) return false;
+    return true;
+  }
+  var AWAY = { 3: [0, 1, 0], 0: [0, -1, 3], 1: [-1, 0, 2], 2: [1, 0, 1] }; /* door face -> step direction + the facing away from the door */
+  function landAt(k, id) {
+    var D = INT[C2R[k]], s = dSpot(k, id); if (!D || !s || !s.r) return null;
+    var r = s.r, A = AWAY[s.face == null ? 3 : s.face] || AWAY[3], vx = A[0], vy = A[1];
+    var cx = vy ? Math.max(r[0] + 20, Math.min(r[2] - 20, s.at[0])) : (r[1] + r[3]) / 2, cy = vy ? (r[1] + r[3]) / 2 : 0;
+    var edge = vy ? (vy > 0 ? r[3] : r[1]) : (vx > 0 ? r[2] : r[0]);
+    var CR = [0, -30, 30, -60, 60, -100, 100, -150, 150];
+    for (var d = 70; d <= 330; d += 10) for (var c = 0; c < CR.length; c++) {
+      var x = vy ? cx + CR[c] : edge + vx * d, y = vy ? edge + vy * d : cy + CR[c];
+      if (!freeAt(D, x, y)) continue;
+      var opts = vy ? [[x - 54, y], [x + 54, y], [x, y + vy * 56]] : [[x, y - 50], [x, y + 50], [x + vx * 56, y]];
+      for (var o = 0; o < opts.length; o++) if (freeAt(D, opts[o][0], opts[o][1])) return { r: [Math.round(x), Math.round(y), A[2]], a: opts[o], door: id };
+    }
+    /* a door tucked behind a prop (Cold store cage door): nearest free ring around its walk-up point */
+    for (var rad = 60; rad <= 300; rad += 20) for (var ang = 0; ang < 16; ang++) {
+      var t = ang * Math.PI / 8, x2 = s.at[0] + Math.cos(t) * rad, y2 = s.at[1] + Math.sin(t) * rad; if (!freeAt(D, x2, y2)) continue;
+      var o2 = [[x2 - 54, y2], [x2 + 54, y2], [x2, y2 + 56], [x2, y2 - 56]];
+      for (var q = 0; q < o2.length; q++) if (freeAt(D, o2[q][0], o2[q][1])) return { r: [Math.round(x2), Math.round(y2), A[2]], a: o2[q], door: id };
+    }
+    return null;
+  }
+  function settleParty(k, id) {
+    try {
+      if (room() !== k) return false; var L = landAt(k, id), r = W.ryo, a = W.aoi; if (!L || !r || !a) { ev('world:s2p5:land:miss:' + k + ':' + id); return false; }
+      r.x = L.r[0]; r.y = L.r[1]; r.dir = L.r[2]; a.x = L.a[0]; a.y = L.a[1]; a.dir = L.r[2];
+      try { if (typeof resetTrail === 'function') resetTrail(r.x, r.y, r.dir); W.trail = W.trail.map(function () { return [a.x, a.y]; }).concat([[r.x, r.y]]); } catch (eT) {} /* Aoi holds her side-by-side spot (the stock trail parks her behind Ryo, back in the door) */
+      place(r, 0); place(a, 0); W.path = []; W.arrive = null; r.v = 0; r.actMove = 0; a.actMove = 0;
+      try { if (typeof camera === 'function') camera(true); } catch (eC) {}
+      P5.lastLand = { k: k, door: id, ryo: L.r, aoi: L.a }; ev('world:s2p5:land:' + k + ':' + id);
+      return true;
+    } catch (e) { ev('world:s2p5:err:land:' + (e && e.message)); return false; }
+  }
+  P5.landAt = landAt; P5.settleParty = settleParty; P5.linkIn = linkIn;
+  function moveTo(k, to, via) {
+    var back = to === ((ORIGIN[k] && ORIGIN[k].k) || BACK[k]) && via !== 'fwd';
+    var land = back ? linkIn(to, k) : 'exit';
+    if (!back) ORIGIN[to] = { k: k, a: via };
+    var L0 = null; try { L0 = null; } catch (e0) {}
+    try { if (typeof c2Go === 'function') c2Go(to, [800, 960, 3]); } catch (eG) { ev('world:s2p5:err:go:' + (eG && eG.message)); return false; }
+    settleParty(to, land);
+    later(60, function () { if (room() === to) settleParty(to, land); });
+    return true;
+  }
   function goDoor(a) {
     var k = room(), pair = (GO_FROM[k] && GO_FROM[k][a]) || GO[a];
     if (!pair) return false;
-    try { if (typeof c2Go === 'function') c2Go(pair[0], pair[1]); } catch (eG) { ev('world:s2p5:err:go:' + (eG && eG.message)); }
-    return true;
+    return moveTo(k, pair[0], a);
   }
   function goBack() {
-    var k = room(), to = BACK[k];
+    var k = room(), to = (ORIGIN[k] && ORIGIN[k].k) || BACK[k];
     if (!to) return false;
-    try { if (typeof c2Go === 'function') c2Go(to, BACK_AT[k] || [640, 820, 3]); } catch (eG) { ev('world:s2p5:err:back:' + (eG && eG.message)); }
-    return true;
+    return moveTo(k, to, 'exit');
   }
   function inDepot() { return KEYS.indexOf(room()) >= 0; }
 
@@ -65206,6 +65272,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     BT.room = function (story) {
       var ctx = (story && story.ctx) || {}, dgk = String(ctx.dgk || '');
       if (P5.ART && (ctx.s2sh || ctx.s2k === 's2_sh' || /^s2_sh/.test(dgk))) return 'c2_sh';
+      try { if (KEYS.indexOf(room()) >= 0 && BT.KEY.c2_depot && BT.ROOMS.depot) return 'c2_depot'; } catch (eR) {} /* GGD-339: depot rooms fought on the rainy street backdrop */
       return roomB0.apply(this, arguments);
     };
     return true;
@@ -65258,7 +65325,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     try {
       intFade(function () {
         W.dlg = false;
-        c2Go('dyard');
+        c2Go('dyard'); settleParty('dyard', 'exit'); /* GGD-339 */
         try { AU.play('door', { gain: 0.55 }); } catch (eA) {}
       }, function () {});
     } catch (eE) {
@@ -97266,7 +97333,7 @@ root.c2TerrOwner = c2TerrOwner;
   function evp(k) { try { ev('world:p1:' + k); } catch (e) {} }
   var P1 = R.FFF_P1 = { v: 1, n: 0 };
   var STREET_RX = /^(wagast|ms(?!hop)[a-z]|gs[a-z]|js[a-z]|jr[a-z])/; /* GGD-326: 'mshop' (Hase Repair) is an interior, not a Masa stealth street */
-  var KNOWN = { gym: 1, clinic: 1, sento: 1, sentoU: 1, sentoK: 1, arcade: 1, game: 1, depot: 1, hotel: 1, udon: 1, club: 1, ckback: 1, gekko: 1, motors: 1, town: 1, roof: 1 };
+  var KNOWN = { gym: 1, clinic: 1, sento: 1, sentoU: 1, sentoK: 1, arcade: 1, game: 1, depot: 1, dyard: 1, dclock: 1, dbay: 1, dcrate: 1, dcold: 1, dcage: 1, dbike: 1, dloft: 1, dbreak: 1, dtun: 1, dman: 1, dant: 1, dshut: 1, hotel: 1, udon: 1, club: 1, ckback: 1, gekko: 1, motors: 1, town: 1, roof: 1 };
   function sweep() {
     var k = room(); if (!k) return 0; var n = 0;
     if (!STREET_RX.test(k)) document.querySelectorAll('#wsRoom, .wsrise, .wswv, .wssnap').forEach(function (e) { try { e.remove(); n++; } catch (x) {} });
