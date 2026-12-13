@@ -32012,7 +32012,16 @@ function c2Npc(id, x, y, fa) { var s = intSprite(id + '_map', SPH * (C2K[id] || 
 function c2Enter(k) { if (W.fading) return; var S = c2S(); W.path = []; W.dlg = true; ev('world:c2:enter:' + k);
   intFade(function () { W.dlg = false; c2Go(k); AU.play('door', { gain: 0.55 }); }, function () { c2Arrive(k); }); }
 function c2Out(k) { var d = c2DoorOf(k), o = d.out || [d.at[0], d.at[1] + 30]; W.dlg = true; ev('world:c2:out:' + k);
-  intFade(function () { W.dlg = false; c2Go('town', [o[0], o[1], 0]); AU.play('exit', { gain: 0.5 }); /* EXIT-SFX c2Out */ }); }
+  intFade(function () { W.dlg = false; c2Go('town', [o[0], o[1], 0]); AU.play('exit', { gain: 0.5 }); /* EXIT-SFX c2Out */ c2StepOut(d, o); }); }
+/* GGD-335: both leads step cleanly off the doorway threshold onto the street, then control returns at once (cut held < 0.8 s, hard failsafe).
+ * intGo parks Aoi 54 px BEHIND Ryo (back toward the door arch), which left her standing in the doorway and let Ryo re-trigger it. */
+function c2StepOut(d, o) { try { var r = W.ryo, a = W.aoi; if (!r || !a || c2Room() !== 'town') return; var R = d && d.r, sg = !R || o[1] >= (R[1] + R[3]) / 2 ? 1 : -1, ex = !R ? o[1] : (sg > 0 ? R[3] : R[1]); /* which side of the door the street is on */
+    var st = R ? Math.max(24, 44 - sg * (o[1] - ex)) : 40, ty = o[1] + sg * st, tx = o[0]; var ax = tx - 48, ay = ty; /* >= 44 px clear of the door rect, and always a visible 24 px+ step */
+    if (typeof okAt === 'function') { for (var i = 0; i < 5 && !okAt(tx, ty); i++) ty -= sg * 10; var fa = function () { for (var j = 0; j < 5; j++) if (okAt(ax, ay - sg * j * 8)) { ay -= sg * j * 8; return true; } return false; }; if (!fa()) { ax = tx + 48; ay = ty; if (!fa()) { ax = tx - 48; ay = ty - sg * 26; if (!fa()) { ax = tx - 48; ay = ty; } } } }
+    r.x = o[0]; r.y = o[1]; r.dir = sg > 0 ? 0 : 3; a.x = o[0] - 30; a.y = o[1]; a.dir = r.dir; resetTrail(r.x, r.y, r.dir); place(r, 0); place(a, 0); W.path = []; W.arrive = null; r.v = 0; W.cut = true; W.stepOut = 1;
+    var n = 2, fin = function () { if (--n > 0) return; if (!W.stepOut) return; W.stepOut = 0; W.cut = false; r.actMove = 0; a.actMove = 0; resetTrail(r.x, r.y, r.dir); window.__c2ExitAt = [r.x, r.y, performance.now()]; ev('world:c2:stepout:done'); };
+    c2Walk(r, tx, ty, 260, fin); c2Walk(a, ax, ay, 260, fin);
+    setTimeout(function () { if (W.stepOut) { n = 1; r.actMove = 0; a.actMove = 0; fin(); } }, 600); } catch (e) { W.stepOut = 0; W.cut = false; } }
 function c2Arrive(k) { var S = c2S(); if (k === 'gym' && !S.e.gymIn) { S.e.gymIn = 1; save(); if (c2QA() === CQ.arrive) c2QStep(CQ.arrive, 1);
     c2Now(function () { scene(null, C2SC.gymIn, function () { setTimeout(c2GenjiReveal, 250); }); }); } /* v5.3: Genji's sparring reveal flows into genjiMeet */
   if (k === 'clinic' && !S.e.cliIn) { S.e.cliIn = 1; save(); c2Now(function () { c2Sumire(); }); }
@@ -75179,15 +75188,15 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function flipSend(done) {
     var r = W.ryo, sx = ARC_DOOR[0], sy = ARC_DOOR[1] - 30, tx = r.x + 62, ty = r.y + 6;
     try { if (typeof okAt === 'function' && !okAt(tx, ty)) { tx = r.x - 62; if (!okAt(tx, ty)) { tx = r.x; ty = r.y + 60; } } } catch (e0) {}
-    var f = npc('n13flip', sx, sy, Math.PI / 2); TK.flipOutS = f; W.c2busy = 1; W.path = []; if (r) r.v = 0; ev('world:tk:flipout:in');
+    var f = npc('n13flip', sx, sy, Math.PI / 2); TK.flipOutS = f; ev('world:tk:flipout:in'); /* GGD-335: Flip walks up WITHOUT locking the player (no c2busy during his approach) */
     var n = 0, go2 = function () { if (n++) return; W.c2busy = 0;
-      try { f.x = tx; f.y = ty; place(f, 0); c2Face(f, W.ryo.x, W.ryo.y); c2Face(W.ryo, f.x, f.y); if (W.aoi) c2Face(W.aoi, f.x, f.y); } catch (e) {}
+      try { r = W.ryo; tx = r.x + 62; ty = r.y + 6; if (typeof okAt === 'function' && !okAt(tx, ty)) { tx = r.x - 62; if (!okAt(tx, ty)) { tx = r.x; ty = r.y + 60; } } f.x = tx; f.y = ty; place(f, 0); c2Face(f, W.ryo.x, W.ryo.y); c2Face(W.ryo, f.x, f.y); if (W.aoi) c2Face(W.aoi, f.x, f.y); } catch (e) {}
       talk(FLIPOUT, function () { ev('world:tk:flipout:done');
         var m = 0, bye = function () { if (m++) return; kill(f); TK.flipOutS = null; if (done) done(); };
         try { (W.c2a = W.c2a || []).push({ s: f, tx: sx, ty: sy, sp: 120, fa: Math.PI / 2, done: bye }); } catch (eM) { bye(); } setTimeout(bye, 3500); }); };
-    try { (W.c2a = W.c2a || []).push({ s: f, tx: tx, ty: ty, sp: 120, fa: -Math.PI / 2, done: go2 }); } catch (eA) { go2(); } setTimeout(go2, 4000);
+    try { (W.c2a = W.c2a || []).push({ s: f, tx: tx, ty: ty, sp: 170, fa: -Math.PI / 2, done: go2 }); } catch (eA) { go2(); } setTimeout(go2, 2500);
   }
-  function asideTick() { if (!ASIDE || !inTown() || busy()) return; var k = ASIDE; ASIDE = null;
+  function asideTick() { if (!ASIDE || !inTown() || busy()) return; var xa = window.__c2ExitAt; /* GGD-335: no forced aside dialogue until the player has walked off the doorway (or ~6 s), so movement answers straight after the exit */ if (xa && performance.now() - xa[2] < 6000 && W.ryo && Math.hypot(W.ryo.x - xa[0], W.ryo.y - xa[1]) < 200) return; var k = ASIDE; ASIDE = null;
     if (k === 'a0' && !T().flipOut) { T().flipOut = 1; sv(); ev('world:tk:aside:' + k); flipSend(function () { talk(NB[k] || []); }); return; }
     talk(NB[k] || []); ev('world:tk:aside:' + k); }
   function nailsAt() { /* the marker goes where Nails actually stands (the Nails intro module places him away from C2LM.arcade.bat) */ var b = W.c2n && W.c2n.boss; return b && alive(b) ? { bat: [b.x, b.y] } : C2LM.arcade; }
@@ -75272,6 +75281,9 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   }
   function stamps() {
     if (!nailsRun() || busy() || !inTown()) return; var w = won(), t = T();
+    /* GGD-335: the 4.3 s block-win sting (lockIn + map zoom) used to start the instant Ryo stepped out of a building (the multi-second post-exit freeze). It now waits until he has
+     * walked off the doorway and stands still (or 20 s have passed), so movement answers right after every exit. */
+    var xa = window.__c2ExitAt, nw = performance.now(); if (W.ryo && (W.ryo.moving || (W.path && W.path.length) || W.ryo.v)) window.__c2Mv = nw; if (xa && nw - xa[2] < 20000 && W.ryo && (Math.hypot(W.ryo.x - xa[0], W.ryo.y - xa[1]) < 200 || nw - (window.__c2Mv || 0) < 1500)) return;
     if (seal('sento') && !t.hSt && !w.hblk) { t.hSt = 1; sv(); sting(['hblk', 'motors']); return; }
     if (seal('depot') && !t.ySt && !w.yards) { t.ySt = 1; sv(); sting(['yards']); return; }
     if (seal('game') && !t.sSt) { t.sSt = 1; sv(); sting(['strip', 'synq']); return; }
