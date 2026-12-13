@@ -1,0 +1,14 @@
+Fox Fire Fist: Delinquent Duel — Chapter 2 Alley Cat back ambushes (Nails' route)
+
+Title: Long Time Coming
+Artist: Kevin MacLeod (incompetech.com)
+Source: https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100173
+License: Creative Commons Attribution 4.0 (CC BY 4.0) http://creativecommons.org/licenses/by/4.0/
+In-game file: music/ac_amb.mp3 (Chapter 2, Nails' route, once Alley Cat is learned: back ambushes and Alley Cat strikes; front fights and bosses keep their usual music)
+
+Required in-game credit:
+"Long Time Coming" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+Edit: 1:10 excerpt. 0:28.58-0:56.58 of the original (the build into the 0:40 hit), cut on a bar line (120 bpm) into 3:49.58-4:29.58 (the heavy last section), which loops (20 bars), plus a 1.9 s run-on; 1-bar equal-power crossfades at both joins; level-matched (-20.7 LUFS). Stereo MP3 at 192 kbps, 44.1 kHz.

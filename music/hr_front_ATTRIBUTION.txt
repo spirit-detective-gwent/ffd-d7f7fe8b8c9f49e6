@@ -1,0 +1,14 @@
+Fox Fire Fist: Delinquent Duel — Chapter 2 House Rules front fights (Jin's route)
+
+Title: Exit the Premises
+Artist: Kevin MacLeod (incompetech.com)
+Source: https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500029
+License: Creative Commons Attribution 4.0 (CC BY 4.0) http://creativecommons.org/licenses/by/4.0/
+In-game file: music/hr_front.mp3 (Chapter 2, Jin's route, once House Rules is learned: front fights for Ryo and Aoi; back ambushes and bosses keep their usual music)
+
+Required in-game credit:
+"Exit the Premises" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+Edit: 3:24 file = the original from 0:00 to 3:22.1, then a 1.9 s run-on; loops 1:29.6-3:22.1 (60 bars at 128 bpm), 1-bar equal-power crossfade into the loop start; level-matched (-20.7 LUFS). Stereo MP3 at 192 kbps, 44.1 kHz.
