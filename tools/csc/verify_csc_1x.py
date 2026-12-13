@@ -1,11 +1,11 @@
-"""GGD-332 Cheap Shot combo verification, 390x844 mobile, real touch taps (PT_SPEED=1 so the clips are real time).
+"""GGD-332/333 Cheap Shot combo verification (LEAD=ryo|aoi), 390x844 mobile, real touch taps (PT_SPEED=1 so the clips are real time).
 Path A back Sweep Slam, Path B front Flying Knee, Path C window expiry. Records video + keyframes into review/cheapshot_combo/."""
 import asyncio, json, os, sys, time, subprocess
 os.environ['PT_SPEED'] = '1'
 src = open('/workspace/ch2-combined/reorg_verify/verify_4streets.py').read(); src = src[:src.rindex('asyncio.run(main())')]
 G = {'__name__': 'v'}; exec(compile(src, 'v', 'exec'), G)
 J = G['J']; jl = G['jl']; ok = G['ok']; drain = G['drain']; clear_dlg = G['clear_dlg']; settle = G['settle']
-OUT = '/workspace/ch2-combined/ggd332/r3/'; os.makedirs(OUT, exist_ok=True); VID = '/workspace/ch2-combined/ggd332/vid3/'; os.makedirs(VID, exist_ok=True)
+LEAD = os.environ.get('LEAD', 'ryo'); OUT = '/workspace/ch2-combined/ggd333/r_%s/' % LEAD; os.makedirs(OUT, exist_ok=True); VID = '/workspace/ch2-combined/ggd333/vid_%s/' % LEAD; os.makedirs(VID, exist_ok=True)
 from playwright.async_api import Browser
 _nc = Browser.new_context; T0 = {}
 async def nc(self, *a, **k):
@@ -36,6 +36,8 @@ async def moved(pg):
 async def run_path(p, path):
     R = {}
     b, pg = await boot_room(p)
+    if LEAD == 'aoi':
+        sw = jl(await J(pg, "(function(){W.busy=false;var o=switchChar('aoi');SAVE.gsk=SAVE.gsk||{};SAVE.gsk.alley=1;return JSON.stringify({o:o,act:SAVE.act,who:opnWho(),al:opnHas('alley')})})()")); G['L']('LEAD', sw); ok('%s:aoi_lead' % path, sw.get('who') == 'aoi' and sw.get('al'), sw); await pg.wait_for_timeout(800)
     s = jl(await J(pg, SETUP + "('%s')" % path)); G['L']('SETUP', path, s); ok('%s:setup' % path, s.get('n', 0) >= 2, s)
     await pg.wait_for_timeout(400); tA = time.time() - T0['t']
     c = await rect(pg, "window.__pin&&window.__pin.q1.s.el"); await pg.touchscreen.tap(c[0], c[1])
@@ -62,14 +64,15 @@ async def run_path(p, path):
     await pg.touchscreen.tap(tg[0]['x'], tg[0]['y'])
     g = await wait_ev(pg, 'csc:go', 2000); e = [x[1] for x in await ce(pg)]; ok('%s:real_tap_go' % path, g, e[-4:])
     ok('%s:phase_sfx' % path, any(x.startswith('world:csc:sfx:phase') for x in e), [x for x in e if 'sfx' in x])
-    await pg.wait_for_timeout(110); await pg.screenshot(path=OUT + ('kf_%s_shadow_dash.png' % path))
-    mv_name = 'RYOSS' if path == 'A' else 'RYOFK'
-    st2 = await wait_ev(pg, 'amb2f:start:ryo:' + want, 3000); ok('%s:move_%s_started' % (path, mv_name), st2, [x[1] for x in await ce(pg)][-5:])
+    await pg.wait_for_timeout(90); await pg.screenshot(path=OUT + ('kf_%s_shadow_dash.png' % path)); await pg.wait_for_timeout(60); await pg.screenshot(path=OUT + ('kf_%s_shadow_dash2.png' % path))
+    tr = jl(await J(pg, "JSON.stringify({c:document.querySelectorAll('canvas.amb2f').length})")); ok('%s:rig_canvas_live' % path, tr['c'] >= 1, tr)
+    mv_name = ('AOIHK' if path == 'A' else 'AOILH') if LEAD == 'aoi' else ('RYOSS' if path == 'A' else 'RYOFK')
+    st2 = await wait_ev(pg, 'amb2f:start:%s:' % LEAD + want, 3000); ok('%s:move_%s_started' % (path, mv_name), st2, [x[1] for x in await ce(pg)][-5:])
     hit = await wait_ev(pg, 'amb2f:hit2', 4000)
     if path == 'A': await pg.wait_for_timeout(10)
     await pg.screenshot(path=OUT + ('kf_%s_impact.png' % path)); ok('%s:impact' % path, hit)
     if path == 'A':
-        await wait_ev(pg, 'csc:thud', 3000)
+        await wait_ev(pg, 'csc:crack' if LEAD == 'aoi' else 'csc:sweep', 3000)
     out = await wait_ev(pg, 'amb2:ko:|amb2:fight:', 8000); e = [x[1] for x in await ce(pg)]; ok('%s:handoff' % path, out, e[-6:]); R['ev'] = e
     tB = time.time() - T0['t'] + 1.6
     await pg.wait_for_timeout(1700)
@@ -78,12 +81,12 @@ async def run_path(p, path):
     fr = jl(await J(pg, "JSON.stringify({busy:!!W.busy,amb:!!W.ambOn,ts:W.cscTS||0,csc:!!FFF_CSC.on,on:W.on})")); ok('%s:no_lock_state' % path, not fr['busy'] and not fr['amb'] and not fr['ts'] and not fr['csc'], fr)
     mv = await moved(pg); ok('%s:movement_after_combo' % path, mv[0], mv)
     v = pg.video; await b.close(); vp = await v.path()
-    name = '01_back_sweep_slam.mp4' if path == 'A' else '02_front_flying_knee.mp4'
+    name = (('03_aoi_back_hammerlock_crack.mp4' if path == 'A' else '04_aoi_front_leg_hook_slam.mp4') if LEAD == 'aoi' else ('01_back_sweep_slam.mp4' if path == 'A' else '02_front_flying_knee.mp4'))
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', '%.2f' % max(0, tA - 0.3), '-to', '%.2f' % tB, '-i', vp, '-vf', 'scale=780:1688:flags=lanczos', '-r', '30', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', OUT + name], check=False)
     ok('%s:clip_written' % path, os.path.exists(OUT + name) and os.path.getsize(OUT + name) > 20000, name)
 async def main():
     from playwright.async_api import async_playwright
-    paths = os.environ.get('PATHS', 'A,B,C').split(',')
+    paths = os.environ.get('PATHS', 'A,B').split(',')
     async with async_playwright() as p:
         for pa in paths:
             try: await run_path(p, pa)
