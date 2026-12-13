@@ -64989,7 +64989,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   /* ---------------- rooms ---------------- */
   var RW = 1600, RH = 1125; /* masa-depot: x1.25 */
   var DEPOT_AT = [4300, 3840];
-  var DEPOT_DOOR = { r: [4180, 3770, 4420, 3800], at: DEPOT_AT, to: 'dyard', out: [4300, 3880] };
+  var DEPOT_DOOR = { r: [4180, 3770, 4420, 3800], at: DEPOT_AT, to: 'dyard', out: [4300, 3712] }; /* GGD-327: out on the open street north of the yard gate (everything south of y 3755 is rail track, off the walk grid) */
   var KEYS = ['dyard', 'dclock', 'dbay', 'dcrate', 'dcold', 'dcage', 'dbike', 'dloft', 'dbreak', 'dtun', 'dman', 'dant', 'dshut'];
   var PAINT = {
     dyard: 'depYard', dclock: 'depClock', dbay: 'depBay', dcrate: 'depCrates',
@@ -75031,7 +75031,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
      (finite, one rAF run); the quay crew holds him and two parked bikes, the approach crew a bike roadblock. All sprites are the existing full-body sheets; the
      bikes are code-painted SVG props. Nothing runs unless Ryo is in town near a Masa street. */
   var SHOP = {
-    br: { who: 'nq_books', at: [3702, 3452], fa: Math.PI, c: [3611, 3540] } /* GGD-337: Old Man Tetsuo (npc_ramen) lives only on the Neon Strip; the bridge vendor is Mr. Hon the bookseller, off the red gate lantern and the post-alley exit */, mi: { who: null, use: function () { var q = W.c2n && W.c2n.informant; return q && q.el && q.el.parentNode ? q : null; }, at: [4352, 3346], fa: Math.PI / 2, c: [4500, 3362] } /* GGD-324: Mina stays only at her Nails post; Minato-so's resident is Taro (no extra sprite) */,
+    br: { who: 'nq_books', at: [3665, 3395], fa: Math.PI, c: [3611, 3540] } /* GGD-337: Old Man Tetsuo (npc_ramen) lives only on the Neon Strip; the bridge vendor is Mr. Hon the bookseller, off the red gate lantern and the post-alley exit */, mi: { who: null, use: function () { var q = W.c2n && W.c2n.informant; return q && q.el && q.el.parentNode ? q : null; }, at: [4352, 3346], fa: Math.PI / 2, c: [4500, 3362] } /* GGD-324: Mina stays only at her Nails post; Minato-so's resident is Taro (no extra sprite) */,
     qy: { who: 'npc_courier', at: [3838, 3692], fa: 0, c: [3950, 3706] }, ap: { who: null, use: function () { var d = root.FFF_DKW; return d && d.s && d.s.el && d.s.el.parentNode ? d.s : null; }, at: [4600, 3686], fa: Math.PI / 2, c: [4550, 3706] } /* GGD-324: Bunta the yard hand (FFF_DKW); the train attendant stays at the north station */
   };
   var BIKES = { qy: [[3930, 3738], [4040, 3742]], ap: [[4470, 3742], [4560, 3746], [4660, 3738]] };
@@ -82139,7 +82139,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     tk_br: [{ x: 3572, y: 3470, wall: 'W' }], tk_mi: [{ x: 4620, y: 3316, wall: 'N' }], tk_qy: [{ x: 4060, y: 3676, wall: 'N' }], tk_ap: [{ x: 4640, y: 3676, wall: 'N' }],
     tk_ch: [{ x: 1800, y: 1660, wall: 'N' }, { x: 1990, y: 1664, wall: 'N' }], tk_es: [{ x: 3520, y: 2240, wall: 'W' }, { x: 3700, y: 2360, wall: 'E' }], tk_ne: [{ x: 4300, y: 1664, wall: 'N' }, { x: 4470, y: 1668, wall: 'N' }]
   };
-  var TKV = { tk_br: { who: 'nq_books', at: [3702, 3452], wall: 'E' }, tk_mi: { who: 'informant', at: [4352, 3346], wall: 'N' }, tk_qy: { who: 'npc_courier', at: [3838, 3692], wall: 'W' }, tk_ap: { who: 'nq_bunta', at: [4600, 3686], wall: 'N' } };
+  var TKV = { tk_br: { who: 'nq_books', at: [3665, 3395], wall: 'E' }, tk_mi: { who: 'informant', at: [4352, 3346], wall: 'N' }, tk_qy: { who: 'npc_courier', at: [3838, 3692], wall: 'W' }, tk_ap: { who: 'nq_bunta', at: [4600, 3686], wall: 'N' } };
   /* the crew that lost each street (for FFF_NAILS_RETAKE) */
   var LOST = { udon: 'c2_boso', waga: 'c2_boso', west: 'c2_hustler', hotel: 'c2_hustler', wall: 'c2_hustler', door: 'c2_hustler', tk_br: 'c2_boso', tk_mi: 'c2_boso', tk_qy: 'c2_boso', tk_ap: 'c2_boso', tk_ch: 'c2_suit', tk_es: 'c2_suit', tk_ne: 'c2_suit' };
   var GANGID = { H: 'c2_hustler', R: 'c2_boso', S: 'c2_suit', P: 'c2_punk' };
