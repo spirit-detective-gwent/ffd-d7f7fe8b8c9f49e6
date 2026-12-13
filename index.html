@@ -18358,7 +18358,7 @@ function frame(ts) {
   if ((root.document && root.document.hidden) || root.FFF_HELD) { W._hidR = 1; return; } /* v6.5.37: do not keep rAFing while hidden; resumeLoops restarts */
   /* v6.5.18: map loop back at the display rate */
   if (typeof ckBarEl === 'function') ckBarEl(typeof ckRoom === 'function' && !!ckRoom());
-  if (!W.on) { try { if (WFX) { WFX.g.style.display = WFX.s.style.display = 'none'; } var _wd = document.getElementById('world'); if (_wd) _wd.classList.remove('wfx1'); } catch (eW) {} return; } var dt = Math.min(0.05, Math.max(0, (ts - (last || ts)) / 1000)); last = ts; /* frz: never a negative step */ W._fAt = Date.now();
+  if (!W.on) { try { if (WFX) { WFX.g.style.display = WFX.s.style.display = 'none'; } var _wd = document.getElementById('world'); if (_wd) _wd.classList.remove('wfx1'); } catch (eW) {} return; } var dt = Math.min(0.05, Math.max(0, (ts - (last || ts)) / 1000)); last = ts; if (W.cscTS) dt *= W.cscTS; /* GGD-332: the Cheap Shot slow-down */ /* frz: never a negative step */ W._fAt = Date.now();
   if (W.paused) { setTimeout(function () { root.requestAnimationFrame(frame); }, 100); return; } W.t += dt;
   if (bossHoldStill()) { /* v6.5.63 GGD-22: hold the world still through a boss arrival; the CSS push-in keeps the look, and roamers / indoor ticks would only add heat. No zoom-out. */
     if (W.pan) W.pan.run(dt); dlgGuard(dt); padUse(); root.requestAnimationFrame(frame); return; }
@@ -19808,7 +19808,7 @@ function ambKO(q) { var s = q.s, I = W.inside, D = I ? INT[I.id] : null, ctx = D
   var gi = yenRoll(gearFx('it')); if (gi) { SAVE.items += gi; st.drop += gi; } var gw = gearFx('hw'); if (gw && SAVE.hp < MAXHP) SAVE.hp = Math.min(MAXHP, SAVE.hp + Math.ceil(MAXHP * gw));
   save(); hud(); bumpItems(); ev('world:amb2:ko:' + q.id + ':' + st.drop + (res.bond ? ':bond' + res.bond.n : ''));
   if (st.drop) try { bumpItems(); } catch (eKo) {}
-  var fin = function () { W.ambOn = null; W.busy = false; if (cxu.length) setTimeout(function () { cxNote(cxu); }, 600); };
+  var fin = function () { if (!W.ambOn || W.ambOn.q === q) { W.ambOn = null; if (!(root.FFF_CSC && root.FFF_CSC.on)) W.busy = false; } /* GGD-332: never clears a combo strike that started meanwhile */ if (cxu.length) setTimeout(function () { cxNote(cxu); }, 600); };
   if (res.cards && res.cards.length) dropSpot(res.cards, dropFrom(st), fin); else fin(); }
 /* v4.27 cel kneel (<bully>_kn: not _kneel, that key is the card-battle KO still in ui.js koPose), hurt / knocked-down frames from the same models as the walk sheets (tools/v426: <bully>_hurt 4 frames x 4 facings,
  * <bully>_lie 2 frames of 320x112 in 336x128 cells, the side view laid flat at the walk sheet's scale: lying length = standing height). */
@@ -76410,9 +76410,9 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (typeof ambSide === 'function') { var sd0 = ambSide; ambSide = function (q) { if (q && q.ws && inRoom()) return sideOf(q); return sd0.apply(this, arguments); }; }
     if (typeof ambFx === 'function') { var af0 = ambFx; ambFx = function (side, d) { return af0.call(this, side, W.wsNoKO ? Math.max(d, -1) : d); }; } /* Erik rule: sneaking up on a stealth-street man ALWAYS opens the Alley Cat fight (he starts on the floor, Ryo gets the free first turn), never a silent knockout */
     if (typeof ambStrike === 'function') { var st0 = ambStrike; ambStrike = function (q, via, sd) {
-      if (q && q.ws && inRoom()) { var side = via === 'sneak' ? 'back' : sideOf(q); if (sd === 'front') side = 'front';
+      if (q && q.ws && inRoom()) { var side = via === 'sneak' ? 'back' : sideOf(q); if (sd === 'front') side = 'front'; if (via === 'csc' && sd) side = sd; /* GGD-332 */
         LASTQ = q; if (side === 'front') { W.wsHeardQ = q; W.wsHeardT = performance.now(); W.hid = null; W.hidT = -9; evw('strike:front:' + q.key + ':' + via); W.wsNoKO = 1; try { return st0.call(this, q, via, 'front'); } finally { W.wsNoKO = 0; } } /* no-KO */
-        LASTQ = q; if (via !== 'sneak') PRE = [W.ryo.x, W.ryo.y]; if (via !== 'sneak' && typeof opnTD === 'function' && !W.opnTD) { evw('ac:path:opnTD:' + q.key + ':' + via); W.wsNoKO = 1; try { return opnTD(q); } finally { W.wsNoKO = 0; } } /* Erik t1460u: every stealth back strike is the REAL Alley Cat (opnTD: turnaround, plant-and-punch to the gut, sting + two zooms); opnTD re-enters here with via 'sneak' for the hit itself */
+        LASTQ = q; if (via !== 'sneak') PRE = [W.ryo.x, W.ryo.y]; if (via !== 'sneak' && via !== 'csc' && typeof opnTD === 'function' && !W.opnTD) { evw('ac:path:opnTD:' + q.key + ':' + via); W.wsNoKO = 1; try { return opnTD(q); } finally { W.wsNoKO = 0; } } /* Erik t1460u: every stealth back strike is the REAL Alley Cat (opnTD: turnaround, plant-and-punch to the gut, sting + two zooms); opnTD re-enters here with via 'sneak' for the hit itself */
         evw('strike:back:' + q.key + ':' + via); W.wsNoKO = 1; try { return st0.call(this, q, via, 'back'); } finally { W.wsNoKO = 0; } } /* no-KO */
       return st0.apply(this, arguments); }; }
     if (typeof noticedPack === 'function') { var np0 = noticedPack; noticedPack = function (primary, list) { var g = np0.apply(this, arguments);
@@ -77466,9 +77466,9 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (typeof ambSide === 'function') { var sd0 = ambSide; ambSide = function (q) { if (q && q.ws && inRoom()) return sideOf(q); return sd0.apply(this, arguments); }; }
     if (typeof ambFx === 'function') { var af0 = ambFx; ambFx = function (side, d) { return af0.call(this, side, W.wsNoKO ? Math.max(d, -1) : d); }; } /* Erik rule: sneaking up on a stealth-street man ALWAYS opens the Alley Cat fight (he starts on the floor, Ryo gets the free first turn), never a silent knockout */
     if (typeof ambStrike === 'function') { var st0 = ambStrike; ambStrike = function (q, via, sd) {
-      if (q && q.ws && inRoom()) { var side = via === 'sneak' ? 'back' : sideOf(q); if (sd === 'front') side = 'front';
+      if (q && q.ws && inRoom()) { var side = via === 'sneak' ? 'back' : sideOf(q); if (sd === 'front') side = 'front'; if (via === 'csc' && sd) side = sd; /* GGD-332 */
         LASTQ = q; if (side === 'front') { W.wsHeardQ = q; W.wsHeardT = performance.now(); W.hid = null; W.hidT = -9; evw('strike:front:' + q.key + ':' + via); W.wsNoKO = 1; try { return st0.call(this, q, via, 'front'); } finally { W.wsNoKO = 0; } } /* no-KO */
-        LASTQ = q; if (via !== 'sneak') PRE = [W.ryo.x, W.ryo.y]; if (via !== 'sneak' && typeof opnTD === 'function' && !W.opnTD) { evw('ac:path:opnTD:' + q.key + ':' + via); W.wsNoKO = 1; try { return opnTD(q); } finally { W.wsNoKO = 0; } } /* Erik t1460u: every stealth back strike is the REAL Alley Cat (opnTD: turnaround, plant-and-punch to the gut, sting + two zooms); opnTD re-enters here with via 'sneak' for the hit itself */
+        LASTQ = q; if (via !== 'sneak') PRE = [W.ryo.x, W.ryo.y]; if (via !== 'sneak' && via !== 'csc' && typeof opnTD === 'function' && !W.opnTD) { evw('ac:path:opnTD:' + q.key + ':' + via); W.wsNoKO = 1; try { return opnTD(q); } finally { W.wsNoKO = 0; } } /* Erik t1460u: every stealth back strike is the REAL Alley Cat (opnTD: turnaround, plant-and-punch to the gut, sting + two zooms); opnTD re-enters here with via 'sneak' for the hit itself */
         evw('strike:back:' + q.key + ':' + via); W.wsNoKO = 1; try { return st0.call(this, q, via, 'back'); } finally { W.wsNoKO = 0; } } /* no-KO */
       return st0.apply(this, arguments); }; }
     if (typeof noticedPack === 'function') { var np0 = noticedPack; noticedPack = function (primary, list) { var g = np0.apply(this, arguments);
@@ -78997,9 +78997,9 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (typeof ambSide === 'function') { var sd0 = ambSide; ambSide = function (q) { if (q && q.ws && inRoom()) return sideOf(q); return sd0.apply(this, arguments); }; }
     if (typeof ambFx === 'function') { var af0 = ambFx; ambFx = function (side, d) { return af0.call(this, side, W.wsNoKO ? Math.max(d, -1) : d); }; } /* Erik rule: sneaking up on a stealth-street man ALWAYS opens the Alley Cat fight (he starts on the floor, Ryo gets the free first turn), never a silent knockout */
     if (typeof ambStrike === 'function') { var st0 = ambStrike; ambStrike = function (q, via, sd) {
-      if (q && q.ws && inRoom()) { var side = via === 'sneak' ? 'back' : sideOf(q); if (sd === 'front') side = 'front';
+      if (q && q.ws && inRoom()) { var side = via === 'sneak' ? 'back' : sideOf(q); if (sd === 'front') side = 'front'; if (via === 'csc' && sd) side = sd; /* GGD-332 */
         LASTQ = q; if (side === 'front') { W.wsHeardQ = q; W.wsHeardT = performance.now(); W.hid = null; W.hidT = -9; evw('strike:front:' + q.key + ':' + via); W.wsNoKO = 1; try { return st0.call(this, q, via, 'front'); } finally { W.wsNoKO = 0; } } /* no-KO */
-        LASTQ = q; if (via !== 'sneak') PRE = [W.ryo.x, W.ryo.y]; if (via !== 'sneak' && typeof opnTD === 'function' && !W.opnTD) { evw('ac:path:opnTD:' + q.key + ':' + via); W.wsNoKO = 1; try { return opnTD(q); } finally { W.wsNoKO = 0; } } /* Erik t1460u: every stealth back strike is the REAL Alley Cat (opnTD: turnaround, plant-and-punch to the gut, sting + two zooms); opnTD re-enters here with via 'sneak' for the hit itself */
+        LASTQ = q; if (via !== 'sneak') PRE = [W.ryo.x, W.ryo.y]; if (via !== 'sneak' && via !== 'csc' && typeof opnTD === 'function' && !W.opnTD) { evw('ac:path:opnTD:' + q.key + ':' + via); W.wsNoKO = 1; try { return opnTD(q); } finally { W.wsNoKO = 0; } } /* Erik t1460u: every stealth back strike is the REAL Alley Cat (opnTD: turnaround, plant-and-punch to the gut, sting + two zooms); opnTD re-enters here with via 'sneak' for the hit itself */
         evw('strike:back:' + q.key + ':' + via); W.wsNoKO = 1; try { return st0.call(this, q, via, 'back'); } finally { W.wsNoKO = 0; } } /* no-KO */
       return st0.apply(this, arguments); }; }
     if (typeof noticedPack === 'function') { var np0 = noticedPack; noticedPack = function (primary, list) { var g = np0.apply(this, arguments);
@@ -92583,7 +92583,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
     var A = W.ambOn, cine = !!T.cine, demo = !A && !cine, crew = !demo && !cine && typeof opnMates === 'function' ? opnMates(q).filter(function (o) { return o.s && o.s.el && !o.off && !o.downed && !o.ambd; }).length : 0;
     /* Erik t1770u/t1771u: a LONE enemy stays down (KO), a GROUP goes to battle from the hit freeze (free first turn / downed opening still apply).
      * Replaces the level-gap rule for Alley Cat only: fx is the same object ambStrike's done() reads, so it is set in place. */
-    if (A && A.fx) { if (!crew) { A.fx.ko = 1; } else if (A.fx.ko) { delete A.fx.ko; var f2 = ambFx('back', 0); for (var kf in f2) A.fx[kf] = f2[kf]; } }
+    var cscA = !demo && !cine && ryo && !nl && root.FFF_CSC && root.FFF_CSC.armed(q); /* GGD-332: a man in reach for the combo = man 1 stays down */ if (A && A.fx) { if (!crew || cscA) { A.fx.ko = 1; } else if (A.fx.ko) { delete A.fx.ko; var f2 = ambFx('back', 0); for (var kf in f2) A.fx[kf] = f2[kf]; } }
     var ko = demo || cine || !!(A.fx && A.fx.ko), /* no ambOn = the Nails-gang shadow demo (n13 GGD-27): plays through like a lone KO, no sting */ vic = vicOf(q.id), mir = T.x0 > s.x; /* attacker on his right: mirror */ if (root.FFF_SPV) vic = root.FFF_SPV.begin(F, q, vic, 'back', 'side', mir); /* @@SPVIC */
     var ofk = !nl && typeof ofEq === 'function' ? ofEq(who) : null, ME = nl ? 'NAILS' : ryo ? 'RYO' : 'AOI', keepV = F.VARS[ME]; if (ofk && F.VARS[ME + '_' + ofk]) F.VARS[ME] = F.VARS[ME + '_' + ofk];
     var K = SPH * (s.k || 1) * (235 / 272) / hOf(ME), CW = 300, CH = 200, vxC = 210, gyC = CH - 14, RS = cine ? 4 : Math.min(4, 2 * Math.max(1, W.S || 1)); if (root.FFF_AMBLW) { root.FFF_AMBLW.f = SPH * (s.k || 1) / 256; root.FFF_AMBLW.look = root.FFF_AMBLW.lookOf(q); } /* GG ambushsoft: sprite line weight + his sprite's colours */
@@ -94322,6 +94322,83 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
   /* the downswing smear: one white arc from behind his head, over the top, down onto the enemy's back (no energy, a smear) */
   function arcFx(g, c, k) { var u = c.u, a = Math.sin(Math.min(1, u) * PI) * 0.9; if (a <= 0.03) return; g.save(); g.globalAlpha = a; g.lineCap = 'round';
     for (var i = 0; i < 3; i++) { g.beginPath(); g.moveTo(c.a[0], c.a[1] + i * 3 * k); g.quadraticCurveTo(c.b[0] + i * 2 * k, c.b[1] - (4 - i) * k, c.c[0], c.c[1] - i * 2 * k); g.lineWidth = (6 - i * 2) * k; g.strokeStyle = i === 0 ? 'rgba(235,245,255,.9)' : 'rgba(170,205,245,.7)'; g.stroke(); } g.restore(); }
+
+  /* ================= GGD-332 (Erik t2135u-t2138u): the Cheap Shot combo follow-ups, after Ryo's Alley Cat (kept as is) drops man 1 and the player taps
+     man 2 inside the MGS slow-down. Painted live on the same rig as every ambush (no props, no overlays). Frames 0-6 = the shadow-dash (crouched dash
+     on Ryo's own model, indigo afterimages from the same rig), then:
+     RYOSS  BACK: Collar-and-Arm Sweep Slam - right hand to his collar, left to his arm, reap his ankles out, drive him face-first into the pavement.
+     RYOFK  FRONT: Flying Knee - takes off the end of the dash, knee into the chest, he is knocked flat on his back. ================= */
+  var CSC_CR = mk({ leg: { L: { t: 0.75, k: 1.25, s: 0.1 }, R: { t: -0.6, k: 0.95, s: 0.1 } }, arm: { L: { a: -0.55, b: 1.3 }, R: { a: 0.55, b: 1.5 } }, lean: 0.72, nodN: -0.38, mouth: 'grit' });
+  function cscDash(f, K) { var C = root.FFF_CSC || {}, G = Math.max(46, Math.min(176 / K, (C.dx || 46 * K) / K)), dy = Math.max(-60, Math.min(10, C.dy || 0)), u = eo(f / 6); return { G: G, ax: -G + (G - 46) * u, lat: 2 * dy / K * (1 - u) }; }
+  function cscTrail(f, K, view, o, AX) { if (f >= 6.5) return null; var n = (root.FFF_LOFX && root.FFF_LOFX('acdust')) ? 1 : 3, T = [];
+    for (var i = 1; i <= n; i++) { var fb = f - i * 1.1; if (fb < 0) break; var d = cscDash(fb, K); T.push({ P: CSC_CR, o: place(view, o.vx, o.gy, K, AA, AX(fb, d), d.lat), a: [0.5, 0.32, 0.18][i - 1] * (1 - Math.max(0, (f - 5) / 1.5)) }); } return T.length ? T : null; }
+  var SSK = [ [0, CSC_CR], [5, CSC_CR],
+    [7, mk({ leg: { L: { t: 0.55, k: 0.65, s: 0.1 }, R: { t: -0.45, k: 0.45, s: 0.1 } }, arm: { L: { a: 0.9, b: 0.8 }, R: { a: 1.0, b: 0.7 } }, lean: 0.3, nodN: -0.12, mouth: 'grit' }), 'o'],
+    [8.5, mk({ leg: { L: { t: 0.9, k: 0.22, s: 0.1 }, R: { t: -0.3, k: 0.5, s: 0.1 } }, arm: { L: { a: 0.9, b: 0.8 }, R: { a: 1.0, b: 0.7 } }, lean: 0.12, nodN: -0.05, mouth: 'shout' })],
+    [10.5, mk({ leg: { L: { t: -0.15, k: 0.4, s: 0.1 }, R: { t: -0.2, k: 0.55, s: 0.1 } }, arm: { L: { a: 0.9, b: 0.8 }, R: { a: 1.0, b: 0.7 } }, lean: 0.5, nodN: -0.1, mouth: 'shout' }), 'o'],
+    [12.5, mk({ leg: { L: { t: 0.7, k: 1.2, s: 0.1 }, R: { t: -0.3, k: 1.0, s: 0.1 } }, lean: 0.88, nodN: -0.2, mouth: 'grit' })],
+    [15, mk({ leg: { L: { t: 1.0, k: 1.7, s: 0.1 }, R: { t: -0.2, k: 1.6, s: 0.1 } }, lean: 1.0, nodN: -0.25, mouth: 'grit' }), 'o'],
+    [20, mk({ leg: { L: { t: 0.95, k: 1.6, s: 0.1 }, R: { t: -0.2, k: 1.55, s: 0.1 } }, arm: { L: { a: 0.7, b: 1.2 }, R: { a: 0.6, b: 1.2 } }, lean: 0.8, nodN: -0.15, mouth: 'grit' })],
+    [26, mk({ leg: { L: { t: 0.35, k: 0.35, s: 0.1 }, R: { t: -0.3, k: 0.25, s: 0.1 } }, arm: { L: { a: 0.6, b: 1.4 }, R: { a: 0.35, b: 1.3 } }, lean: 0.22, nodN: 0, mouth: 'grit' })],
+    [30, mk({ leg: { L: { t: 0.2, k: 0.18, s: 0.1 }, R: { t: -0.22, k: 0.14, s: 0.1 } }, arm: { L: { a: 0.55, b: 1.5 }, R: { a: 0.3, b: 1.35 } }, lean: 0.06, nodN: 0.05, mouth: 'grit' })] ];
+  var SSV0 = mk({ leg: { L: { t: 0.04, k: 0.06 }, R: { t: -0.05, k: 0.08 } }, arm: { L: { a: 0.08, b: 0.5 }, R: { a: 0.06, b: 0.55 } }, lean: 0.02 }),
+    SSFLAT = { leg: { L: { t: -1.5, k: 0.05 }, R: { t: -1.5, k: 0.08 } }, arm: { L: { a: 1.7, b: 0.35, s: 0.4 }, R: { a: 1.85, b: 0.3, s: 0.4 } }, lean: 1.57, nodN: 0.2, tilt: 0.25, mouth: 'pain' };
+  var SSV = [ [0, SSV0], [6, SSV0],
+    [7.5, mk({ leg: { L: { t: 0.04, k: 0.1 }, R: { t: -0.05, k: 0.12 } }, arm: { L: { a: 2.4, b: 1.2, s: 0.3 }, R: { a: 0.35, b: 0.3, s: 0.3 } }, lean: -0.2, nodN: -0.35, tilt: 0.1, mouth: 'pain' }), 'o'],
+    [10, mk({ leg: { L: { t: -0.6, k: 0.2 }, R: { t: -0.85, k: 0.3 } }, arm: { L: { a: 1.2, b: 0.6, s: 0.4 }, R: { a: 1.1, b: 0.6, s: 0.4 } }, lean: 0.5, nodN: -0.2, air: 10, rx: 4, mouth: 'pain' })],
+    [12.5, mk({ leg: { L: { t: -1.15, k: 0.1 }, R: { t: -1.2, k: 0.15 } }, arm: { L: { a: 2.0, b: 0.4, s: 0.4 }, R: { a: 2.1, b: 0.4, s: 0.4 } }, lean: 1.15, nodN: 0.1, air: 14, rx: 10, mouth: 'pain' })],
+    [15, mk(Object.assign({}, SSFLAT, { air: 0, rx: 16 })), 'o'],
+    [17, mk(Object.assign({}, SSFLAT, { air: 3, lean: 1.5, rx: 17 }))],
+    [19, mk(Object.assign({}, SSFLAT, { air: 0, rx: 17 }))],
+    [30, mk(Object.assign({}, SSFLAT, { air: 0, rx: 17, eyes: 'shut', tilt: 0.4 }))] ];
+  function ssAx(f, d) { return f < 6 ? d.ax : f < 9 ? -46 + 6 * ez((f - 6) / 3) : f < 15 ? -40 + 14 * ez((f - 9) / 6) : -26; }
+  F.AMB2.RYOSS = { N: 30, ko: 15, snap: 15, fightFall: 1, fEnd: 18, nFight: 18, wh: 6.5, stop: 320, csc: 1,
+    hits: [{ f: 7.2, fz: 40, snd: 'hit_c', gain: 0.55, ev: 'csc:grab' }, { f: 9.4, fz: 60, snd: 'kick', gain: 0.75, ev: 'csc:sweep' }, { f: 14.96, fz: 0, snd: 'hit_b', gain: 0.95, ev: 'csc:thud' }],
+    state: function (f, vic, o, K) { var view = o.view || 'side', d = cscDash(Math.min(f, 6), K); F.VARS.RYO.scowl = 1;
+      var vP = track(SSV, f), vo = enemyO(view, o, K, vP, AA, true), rP = track(SSK, f), ro = place(view, o.vx, o.gy, K, AA, ssAx(f, d), f < 6 ? d.lat : 0), Jv = jts(vic, vP), flash = null, dust = null;
+      var w = f < 5.5 ? 0 : f < 7 ? ez((f - 5.5) / 1.5) : f < 15.5 ? 1 : 1 - ez((f - 15.5) / 3);
+      if (w > 0) { var Jr = jts('RYO', rP), nk = scr(f < 13 ? Jv.neck : Jv.neck, vo), el = scr(Jv.elR || Jv.shR, vo), pl = scr(Jv.pel, vo);
+        var tR = f < 13 ? [nk[0] - 2 * K, nk[1] + 3 * K] : lerp([nk[0], nk[1] + 3 * K], [(nk[0] + pl[0]) / 2, (nk[1] + pl[1]) / 2 - 2 * K], ez((f - 13) / 2)), tL = f < 13 ? el : pl;
+        reach('RYO', rP, 'R', lerp(scr(Jr.handR, ro), tR, w), ro); reach('RYO', rP, 'L', lerp(scr(Jr.handL, ro), tL, w), ro); }
+      if (f >= 7 && f < 9.5) { var gp = scr(Jv.neck, vo); flash = { x: gp[0], y: gp[1], u: (f - 7) / 2.5 }; }
+      if (f >= 15 && f < 18) { var hp = scr(Jv.head, vo); flash = { x: hp[0], y: vo.gy - 3 * K, u: (f - 15) / 3, big: true }; }
+      if (f >= 15 && f < 22) { var bp = scr(Jv.pel, vo); dust = { x: bp[0] + 6 * K, y: vo.gy, u: (f - 15) / 7 }; }
+      return { f: f, view: view, dust: dust, trail: cscTrail(f, K, view, o, ssAx), list: [{ who: 'RYO', P: rP, o: ro, flash: flash, top: 1 }, { who: vic, P: vP, o: vo }] }; } };
+  var FKK = [ [0, CSC_CR], [2.5, CSC_CR],
+    [4, mk({ leg: { L: { t: -0.35, k: 0.35, s: 0.1 }, R: { t: 0.9, k: 1.6, s: 0.1 } }, arm: { L: { a: 0.9, b: 1.3 }, R: { a: -0.5, b: 1.0 } }, lean: 0.25, air: 18, nodN: -0.15, mouth: 'grit' })],
+    [6.5, mk({ leg: { L: { t: -0.5, k: 1.0, s: 0.1 }, R: { t: 1.4, k: 2.1, s: 0.1 } }, arm: { L: { a: 1.4, b: 0.9 }, R: { a: 1.3, b: 0.9 } }, lean: -0.05, air: 74, nodN: 0.05, mouth: 'shout' })],
+    [8, mk({ leg: { L: { t: -0.4, k: 1.5, s: 0.1 }, R: { t: 1.62, k: 2.3, s: 0.1 } }, arm: { L: { a: 1.7, b: 0.7 }, R: { a: 1.6, b: 0.8 } }, lean: -0.2, air: 96, nodN: 0.15, mouth: 'shout' }), 'o'],
+    [11, mk({ leg: { L: { t: 0.1, k: 1.2, s: 0.1 }, R: { t: 1.1, k: 1.6, s: 0.1 } }, arm: { L: { a: 0.8, b: 1.6 }, R: { a: 0.5, b: 1.8 } }, lean: 0.1, air: 44, mouth: 'grit' })],
+    [13, mk({ leg: { L: { t: 0.55, k: 1.0, s: 0.1 }, R: { t: -0.35, k: 0.8, s: 0.1 } }, arm: { L: { a: 0.6, b: 1.9 }, R: { a: 0.3, b: 2.0 } }, lean: 0.4, air: 0, mouth: 'grit' }), 'o'],
+    [20, mk({ leg: { L: { t: 0.5, k: 0.9, s: 0.1 }, R: { t: -0.35, k: 0.75, s: 0.1 } }, arm: { L: { a: 0.55, b: 2.1 }, R: { a: 0.25, b: 2.2 } }, lean: 0.32, mouth: 'grit' })],
+    [30, mk({ leg: { L: { t: 0.22, k: 0.2, s: 0.1 }, R: { t: -0.24, k: 0.15, s: 0.1 } }, arm: { L: { a: 0.5, b: 2.2 }, R: { a: 0.2, b: 2.3 } }, lean: 0.06, mouth: 'grit' })] ];
+  var FKFLAT = { leg: { L: { t: 1.48, k: 0.2 }, R: { t: 1.3, k: 0.5, s: 0.16 } }, arm: { L: { a: -1.3, b: 0.3, s: 0.5 }, R: { a: -1.0, b: 0.5, s: 0.35 } }, lean: -1.52, nodN: 0.1, tilt: -0.2, mouth: 'pain' };
+  var FKV = [ [0, SSV0], [4, SSV0],
+    [6.5, mk({ leg: { L: { t: 0.04, k: 0.12 }, R: { t: -0.08, k: 0.14 } }, arm: { L: { a: 0.75, b: 1.4, s: 0.3 }, R: { a: 0.6, b: 1.5, s: 0.3 } }, lean: -0.12, nodN: -0.15, mouth: 'pain' })],
+    [8, mk({ leg: { L: { t: 0.1, k: 0.2 }, R: { t: -0.1, k: 0.25 } }, arm: { L: { a: 1.0, b: 0.5, s: 0.3 }, R: { a: 0.9, b: 0.6, s: 0.3 } }, lean: 0.55, nodN: 0.4, air: 4, rx: 3, mouth: 'pain' }), 'o'],
+    [10, mk({ leg: { L: { t: 0.7, k: 0.4 }, R: { t: 0.9, k: 0.3 } }, arm: { L: { a: 2.2, b: 0.3, s: 0.5 }, R: { a: 2.0, b: 0.4, s: 0.4 } }, lean: -0.6, nodN: -0.3, air: 22, rx: 20, mouth: 'pain' })],
+    [12, mk({ leg: { L: { t: 1.2, k: 0.2 }, R: { t: 1.15, k: 0.3 } }, arm: { L: { a: 1.6, b: 0.4, s: 0.5 }, R: { a: -0.4, b: 0.4, s: 0.4 } }, lean: -1.2, nodN: -0.2, air: 13, rx: 32, mouth: 'pain' })],
+    [14, mk(Object.assign({}, FKFLAT, { air: 0, rx: 38 })), 'o'],
+    [16, mk(Object.assign({}, FKFLAT, { air: 3, lean: -1.42, rx: 39 }))],
+    [18, mk(Object.assign({}, FKFLAT, { air: 0, rx: 39 }))],
+    [30, mk(Object.assign({}, FKFLAT, { air: 0, rx: 39, eyes: 'shut', tilt: -0.45 }))] ];
+  function fkAx(f, d) { return f < 6 ? d.ax - 34 * ez((f - 2.5) / 3.5) : f < 8 ? -80 - 4 * ez((f - 6) / 2) : f < 13 ? -84 + 40 * ez((f - 8) / 5) : -44; }
+  F.AMB2.RYOFK = { N: 30, ko: 8, snap: 14, fightFall: 1, fEnd: 17, nFight: 17, wh: 3.5, stop: 300, csc: 1,
+    hits: [{ f: 13.96, fz: 40, snd: 'hit_b', gain: 0.7, ev: 'csc:floor' }],
+    state: function (f, vic, o, K) { var view = o.view || 'side', d = cscDash(Math.min(f, 6), K); F.VARS.RYO.scowl = 1;
+      var vP = track(FKV, f), vo = place(view, o.vx, o.gy, K, AV, vP.rx || 0, 0), rP = track(FKK, f), ro = place(view, o.vx, o.gy, K, AA, fkAx(f, d), f < 6 ? d.lat : 0), Jv = jts(vic, vP), flash = null, dust = null;
+      var w = f < 6 ? 0 : f < 7.5 ? ez((f - 6) / 1.5) : f < 9 ? 1 : 1 - ez((f - 9) / 2);
+      if (w > 0) { var Jr = jts('RYO', rP), hd = scr(Jv.head, vo), nk = scr(Jv.neck, vo); reach('RYO', rP, 'R', lerp(scr(Jr.handR, ro), [hd[0] - 3 * K, (hd[1] + nk[1]) / 2], w), ro); reach('RYO', rP, 'L', lerp(scr(Jr.handL, ro), [nk[0] - 5 * K, nk[1] + 2 * K], w), ro); }
+      if (f >= 8 && f < 11) { var kn = scr(jts('RYO', rP).kneeR, ro); flash = { x: kn[0] + 4 * K, y: kn[1] - 2 * K, u: (f - 8) / 3, big: true }; }
+      if (f >= 14 && f < 20) { var bp = scr(Jv.pel, vo); dust = { x: bp[0], y: vo.gy, u: (f - 14) / 6 }; }
+      return { f: f, view: view, dust: dust, trail: cscTrail(f, K, view, o, fkAx), list: [{ who: 'RYO', P: rP, o: ro, flash: flash, top: 1 }, { who: vic, P: vP, o: vo }] }; } };
+  /* the dash afterimages: Ryo's own figure painted once per ghost into one reused scratch canvas, tinted indigo, laid down faded (2-3 ghosts, the first ~200 ms only) */
+  var CSC_SC = null;
+  function cscTrailFx(g, S, K) { var T = S.trail; if (!T) return; var c = g.canvas; if (!CSC_SC) CSC_SC = document.createElement('canvas'); if (CSC_SC.width !== c.width || CSC_SC.height !== c.height) { CSC_SC.width = c.width; CSC_SC.height = c.height; } var x = CSC_SC.getContext('2d'), tr = g.getTransform();
+    for (var i = T.length - 1; i >= 0; i--) { var q = T[i]; if (!(q.a > 0.02)) continue; x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, c.width, c.height); x.setTransform(tr); F.use('RYO'); F.figure(x, cl(q.P), { A: q.o.A, cx: q.o.cx, gy: q.o.gy, k: K, pitch: q.o.pitch || 0 });
+      x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(52,38,120,.88)'; x.fillRect(0, 0, c.width, c.height);
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = q.a; g.drawImage(CSC_SC, 0, 0); g.restore(); } }
+
   function order(S) { var a = S.list[0], v = S.list[1]; if (S.view === 'side') return null; if (S.vicTop) return 'vfirst'; return v.o.gy < a.o.gy ? 'vfirst' : 'afirst'; }
   function airShadow(g, S, K) { /* Ryo front: a soft floor shadow under the airborne enemy, so the gap under his feet reads (it shrinks and fades as he rises) */
     var a = S.list[0], v = S.list[1]; if (a.who !== 'RYO' || a.top || !v.P || (v.P.air || 0) < 3) return; var ar = v.P.air, al = 0.34 * (1 - Math.min(1, ar / 110)), rx = (20 - ar * 0.06) * K, ry = (S.view === 'side' ? 4.5 : 8) * K;
@@ -94337,7 +94414,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
     g.restore(); }
   F.AMB2.burst = function (g, q, K) { burst(g, q, K); };
   var HALO = false;
-  F.AMB2.paint0 = function (g, S, K) { if (S.cqc) return F.AMB2.paintCqc(g, S, K); var a = S.list[0], v = S.list[1], ord = order(S), vicFirst = ord ? ord === 'vfirst' : true; airShadow(g, S, K); if (S.streak) streakFx(g, S.streak, K); if (S.dust) dustFx(g, S.dust, K);
+  F.AMB2.paint0 = function (g, S, K) { if (S.cqc) return F.AMB2.paintCqc(g, S, K); if (S.trail) cscTrailFx(g, S, K); /* GGD-332 dash afterimages */ var a = S.list[0], v = S.list[1], ord = order(S), vicFirst = ord ? ord === 'vfirst' : true; airShadow(g, S, K); if (S.streak) streakFx(g, S.streak, K); if (S.dust) dustFx(g, S.dust, K);
     function drawV() { F.use(v.who); var halo = HALO && a.who === 'RYO' && !a.top && (v.P.air || 0) > 4; /* GG ambushsoft: off (a pale cut-out rim round him) */
       if (halo) { /* Ryo front: a thin pale rim round the airborne enemy (one offscreen silhouette, drawn offset 8 ways under him) so his dark suit never merges into Ryo's */
         var tr = g.getTransform(), c1 = document.createElement('canvas'); c1.width = g.canvas.width; c1.height = g.canvas.height; var x1 = c1.getContext('2d'); x1.setTransform(tr); F.figure(x1, cl(v.P), { A: v.o.A, cx: v.o.cx, gy: v.o.gy, k: K, pitch: v.o.pitch || 0 });
@@ -94384,7 +94461,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
   var HK = {}; function hOf(F, who) { if (HK[who]) return HK[who]; F.use(who); var c = F.cellCanvas(400, 520), g = c.getContext('2d'); F.figure(g, F.raIdle(0), { A: 0, cx: 200, gy: 500, k: 1, pitch: 0 });
     var d = g.getImageData(0, 0, 400, 520).data, y0 = 520, y1 = 0; for (var y = 0; y < 520; y++) for (var x = 0; x < 400; x += 2) if (d[(y * 400 + x) * 4 + 3] > 40) { if (y < y0) y0 = y; if (y > y1) y1 = y; } c.width = c.height = 0; return HK[who] = Math.max(60, y1 - y0); }
   function play(r, q, who, side, flip, impact, done, vdir) {
-    var F = rig(), s = q && q.s, mk = MV[who + '_' + side]; if (!F || !mk || !F.AMB2[mk] || !s || !s.el || !r || !r.el) return false;
+    var F = rig(), s = q && q.s, mk = (W.ambOn && W.ambOn.via === 'csc' && who === 'ryo') ? (side === 'back' ? 'RYOSS' : 'RYOFK') : MV[who + '_' + side]; /* GGD-332: the Cheap Shot combo follow-ups */ if (!F || !mk || !F.AMB2[mk] || !s || !s.el || !r || !r.el) return false;
     var M = F.AMB2[mk]; if (M.alt && !(vdir !== 'up' && vdir !== 'down') && F.AMB2[M.alt]) M = F.AMB2[M.alt]; var ME = ME0[who], aoi = who === 'aoi', A = W.ambOn, ko = !!(A && A.fx && A.fx.ko), vic = root.FFF_TD3.vicOf(q.id), view = vdir === 'up' || vdir === 'down' ? vdir : 'side', mir = view !== 'side' ? false : !!flip, sx = mir ? -1 : 1, N = ko ? M.N : (M.fEnd || M.nFight), stKo = ko || !!M.fightFall; /* fight-start: the fall moves (Aoi / Ryo back) use the knockout fall up to the floor, the battle starts at the moment of impact */
     if (M.cqc) { var VM = { tut1: 'STU_TANAKA', tut2: 'STU_MORI', tut3: 'STU_KIMURA' }, vk = VM[String(q.id).replace(/_.*$/, '')]; if (vk && F.VARS[vk]) vic = vk; } /* RYOF CQC: the named Ch1 students keep their own look (vicOf only knows the generic builds for them) */ if (root.FFF_SPV) vic = root.FFF_SPV.begin(F, q, vic, side, view, mir); /* @@SPVIC: painted with his own overworld sheets */
     var ofk = typeof ofEq === 'function' ? ofEq(who) : null, keepV = F.VARS[ME]; if (ofk && F.VARS[ME + '_' + ofk]) F.VARS[ME] = F.VARS[ME + '_' + ofk];
@@ -94503,6 +94580,67 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
   ev('world:amb2f:ready');
 } catch (eT) { try { ev('world:amb2f:err:' + (eT && eT.message)); } catch (e2) {} } })();
 /* @@FFF_AMB2_END */
+
+/* @@FFF_CSC_BEGIN GGD-332 (Erik t2135u-t2138u): the Cheap Shot combo. Ryo's Alley Cat (unchanged) drops man 1; if another regular foe (Alley Cat's own
+ * acAlways test: no bosses / sub-bosses / fixed story foes) stands within ~5 ft of Ryo, the world drops into an MGS-style slow-down (~2 s real time:
+ * world dt x0.12, vignette, muted colour, a pulsing ring + glow on each man in reach). A tap / click on a highlighted man (or E / Space / Enter = the
+ * nearest) plays the phase-in sound and Ryo shadow-dashes into the follow-up painted on his rig (FFF_AMB2 RYOSS from behind / RYOFK from the front);
+ * the usual back / front ambush outcome follows (koGap knockout, else the card battle at the back / front HP cut). No tap, a tap elsewhere or Esc:
+ * the slow-down ends and control comes straight back. Ch2 + Ryo only; Ch1 untouched. Scale: SPH 86 px = Ryo's 5'8" (~13 px / ft), so 5 ft of clear
+ * ground between the two bodies is ~65 px + a body width (~27 px) = CSC.R 92 px centre to centre. */
+(function () { try {
+  var CSC = root.FFF_CSC = { R: 92, WIN: 2000, TS: 0.12, dx: 0, dy: 0, on: null, log: [] };
+  function regular(q) { try { return !!(q && q.s && q.s.el && q.s.el.isConnected && !q.off && !q.downed && !q.ambd && !(q.stun > 0) && q.st !== 'emerge' && typeof acAlways === 'function' && acAlways(q) && (W.inside || !bossQuiet(q.s.x, q.s.y))); } catch (e) { return false; } }
+  function live() { return typeof chN === 'function' && chN() === 2 && typeof opnWho === 'function' && opnWho() === 'ryo' && typeof opnHas === 'function' && opnHas('alley') && root.FFF_CSC_OFF !== true; }
+  function near(x, y, q1, R) { var out = []; (ambList() || []).forEach(function (o) { if (o === q1 || !regular(o)) return; var d = Math.hypot(o.s.x - x, o.s.y - y); if (d <= R) out.push([d, o]); }); out.sort(function (a, b) { return a[0] - b[0]; }); return out.map(function (e) { return e[1]; }); }
+  /* asked by the Alley Cat takedown at its start: a man in reach of the takedown spot = man 1 stays down (KO) so the combo can follow */
+  CSC.armed = function (q) { try { if (!live() || !q || !q.s) return false; var n = near(q.s.x, q.s.y, q, CSC.R * 1.3).length; if (n) { CSC.arm = q; ev('world:csc:armed:' + q.id + ':' + n); } return n > 0; } catch (e) { return false; } };
+  /* the phase-in: a tight sub whoosh + a high metallic / air zip, synthesized on the game's own WebAudio graph (sfx switch + volume respected) */
+  CSC.phase = function () { var A = root.AUDIO && root.AUDIO.st; if (!A || !A.ctx || !A.sfxOn) { ev('world:csc:sfx:phase:off'); return false; } try { var c = A.ctx, t = c.currentTime + 0.005, vol = A.sfxVol == null ? 1 : A.sfxVol, bus = A.fx || A.master; if (!bus) return false; if (c.state === 'suspended') c.resume();
+      var n = Math.round(c.sampleRate * 0.42), b = CSC.nb && CSC.nb.sampleRate === c.sampleRate ? CSC.nb : (CSC.nb = c.createBuffer(1, n, c.sampleRate)); if (!b._f) { var d = b.getChannelData(0), s = 9; for (var i = 0; i < n; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823.5 - 1; } b._f = 1; }
+      var out = c.createGain(); out.gain.value = 0.9 * vol; out.connect(bus); var nodes = [out];
+      var sub = c.createOscillator(), sg = c.createGain(); sub.type = 'sine'; sub.frequency.setValueAtTime(48, t); sub.frequency.exponentialRampToValueAtTime(150, t + 0.16); sub.frequency.exponentialRampToValueAtTime(60, t + 0.32); sg.gain.setValueAtTime(0.0001, t); sg.gain.exponentialRampToValueAtTime(0.75, t + 0.05); sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.34); sub.connect(sg); sg.connect(out); sub.start(t); sub.stop(t + 0.36); nodes.push(sub, sg);
+      var wn = c.createBufferSource(), wf = c.createBiquadFilter(), wg = c.createGain(); wn.buffer = b; wf.type = 'lowpass'; wf.Q.value = 6; wf.frequency.setValueAtTime(180, t); wf.frequency.exponentialRampToValueAtTime(1400, t + 0.14); wf.frequency.exponentialRampToValueAtTime(250, t + 0.34); wg.gain.setValueAtTime(0.0001, t); wg.gain.exponentialRampToValueAtTime(0.5, t + 0.06); wg.gain.exponentialRampToValueAtTime(0.0001, t + 0.36); wn.connect(wf); wf.connect(wg); wg.connect(out); wn.start(t); wn.stop(t + 0.4); nodes.push(wn, wf, wg);
+      var zn = c.createBufferSource(), zf = c.createBiquadFilter(), zg = c.createGain(); zn.buffer = b; zf.type = 'bandpass'; zf.Q.value = 9; zf.frequency.setValueAtTime(1800, t); zf.frequency.exponentialRampToValueAtTime(9500, t + 0.12); zg.gain.setValueAtTime(0.0001, t); zg.gain.exponentialRampToValueAtTime(0.42, t + 0.03); zg.gain.exponentialRampToValueAtTime(0.0001, t + 0.18); zn.connect(zf); zf.connect(zg); zg.connect(out); zn.start(t); zn.stop(t + 0.2); nodes.push(zn, zf, zg);
+      var ml = c.createOscillator(), mg = c.createGain(); ml.type = 'triangle'; ml.frequency.setValueAtTime(2400, t + 0.01); ml.frequency.exponentialRampToValueAtTime(5200, t + 0.11); mg.gain.setValueAtTime(0.0001, t); mg.gain.exponentialRampToValueAtTime(0.16, t + 0.02); mg.gain.exponentialRampToValueAtTime(0.0001, t + 0.22); ml.connect(mg); mg.connect(out); ml.start(t); ml.stop(t + 0.24); nodes.push(ml, mg);
+      setTimeout(function () { nodes.forEach(function (x) { try { x.disconnect(); } catch (e) {} }); }, 700); ev('world:csc:sfx:phase'); return true; } catch (e) { ev('world:csc:sfx:err'); return false; } };
+  (function () { try { var st = document.createElement('style'); st.id = 'cscCss';
+    st.textContent = '#world .cscring{position:absolute;left:0;top:0;pointer-events:none;border-radius:50%;box-sizing:border-box;border:2px solid rgba(255,214,90,.95);box-shadow:0 0 6px rgba(255,190,60,.9),inset 0 0 4px rgba(255,214,90,.6);animation:cscP .5s ease-in-out infinite alternate}' +
+      '@keyframes cscP{from{opacity:.55;transform:var(--t) scale(.86)}to{opacity:1;transform:var(--t) scale(1.12)}}#world .wsp.cschi{filter:drop-shadow(0 0 2px rgba(255,220,110,1)) drop-shadow(0 0 5px rgba(255,170,40,.85)) brightness(1.18)}' +
+      '#cscFx{position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,rgba(0,0,0,0) 34%,rgba(6,4,18,.78) 100%);opacity:0;transition:opacity .16s}#cscFx.on{opacity:1}#wv.cscslo{filter:saturate(.42) contrast(1.12) brightness(.9)}';
+    document.head.appendChild(st); } catch (e) {} })();
+  function ringPos(T) { var s = T.q.s, k = s.k || 1, w = 40 * k, h = 14 * k; T.el.style.width = w + 'px'; T.el.style.height = h + 'px'; T.el.style.setProperty('--t', 'translate3d(' + (s.x - w / 2).toFixed(1) + 'px,' + (s.y - h / 2 - 1).toFixed(1) + 'px,0)'); T.el.style.transform = 'var(--t)'; T.el.style.zIndex = 99 + Math.round(s.y); }
+  function close(why, keepBusy) { var O = CSC.on; if (!O) return; CSC.on = null; W.cscTS = 0; clearTimeout(O.tm); cancelAnimationFrame(O.raf);
+    document.removeEventListener('pointerdown', O.pd, true); document.removeEventListener('keydown', O.kd, true); document.removeEventListener('touchstart', O.ts, true);
+    O.T.forEach(function (T) { T.el.remove(); if (T.q.s && T.q.s.el) T.q.s.el.classList.remove('cschi'); }); if (O.fx) O.fx.remove(); var wv = document.getElementById('wv'); if (wv) wv.classList.remove('cscslo');
+    try { AU.duckK && AU.duckK(1, 0.25); } catch (e) {} if (!keepBusy && W.busy && !W.ambOn && !W.dlg && !W.cut) W.busy = false; ev('world:csc:close:' + why); }
+  function hitQ(e) { var O = CSC.on, best = null, bd = 1e9; if (!O) return null; O.T.forEach(function (T) { var r = T.q.s.el.getBoundingClientRect(), cx = r.left + r.width / 2, w = Math.max(64, r.width + 24), top = r.top - 14, bot = Math.max(r.bottom + 14, r.top + 96);
+      if (Math.abs(e.clientX - cx) < w / 2 && e.clientY > top && e.clientY < bot) { var d = Math.abs(e.clientX - cx); if (d < bd) { bd = d; best = T.q; } } }); return best; }
+  CSC.open = function (q1) { if (CSC.on || !live() || !W.ryo) return false; var r = W.ryo, L = near(r.x, r.y, q1, CSC.R).slice(0, 3); if (!L.length) { ev('world:csc:none'); return false; }
+    var wd = document.getElementById('world'), wv = document.getElementById('wv'), O = CSC.on = { q1: q1, T: [], t0: performance.now(), fx: null };
+    W.busy = true; W.path = []; W.arrive = null; W.ambT = null; r.v = 0; W.run = false; try { stickEnd(); } catch (e) {} W.cscTS = CSC.TS;
+    if (wd) { O.fx = document.createElement('div'); O.fx.id = 'cscFx'; wd.appendChild(O.fx); root.requestAnimationFrame(function () { if (O.fx) O.fx.classList.add('on'); }); } if (wv) wv.classList.add('cscslo');
+    L.forEach(function (q) { var el = document.createElement('i'); el.className = 'cscring'; layer.appendChild(el); var T = { q: q, el: el }; ringPos(T); q.s.el.classList.add('cschi'); O.T.push(T); });
+    try { AU.play('whoosh_b', { gain: 0.3, rate: 0.55 }); AU.duckK && AU.duckK(0.35, 0.1, 2600); } catch (e) {}
+    (function loop() { if (CSC.on !== O) return; O.T = O.T.filter(function (T) { if (!regular(T.q) && T.q.ambd !== 2) { T.el.remove(); T.q.s.el.classList.remove('cschi'); return false; } ringPos(T); return true; }); if (!O.T.length) { close('gone'); return; } O.raf = root.requestAnimationFrame(loop); })();
+    O.pd = function (e) { if (CSC.on !== O) return; if (e.target && e.target.closest && e.target.closest('#menu,#wmenu,.menu,#pause,#wpause,button')) return; e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); var q = hitQ(e); if (q) go(q, e.pointerType || 'tap'); else close('away'); };
+    O.ts = function (e) { if (CSC.on === O && !(e.target && e.target.closest && e.target.closest('button'))) { e.stopPropagation(); } };
+    O.kd = function (e) { if (CSC.on !== O) return; var k = e.key; if (k === 'e' || k === 'E' || k === ' ' || k === 'Enter') { e.preventDefault(); e.stopPropagation(); go(O.T[0].q, 'key'); } else if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close('esc'); } };
+    document.addEventListener('pointerdown', O.pd, true); document.addEventListener('touchstart', O.ts, true); document.addEventListener('keydown', O.kd, true);
+    O.tm = setTimeout(function () { close('expire'); }, CSC.WIN); ev('world:csc:open:' + L.map(function (q) { return q.id + '@' + Math.round(Math.hypot(q.s.x - r.x, q.s.y - r.y)); }).join(',')); return true; };
+  function go(q, via) { var O = CSC.on; if (!O || !regular(q)) { close('bad'); return; } var r = W.ryo, s = q.s, side = ambSide(q);
+    CSC.phase(); close('tap:' + via, true); if (W.ambOn && W.ambOn.q === O.q1) W.ambOn = null; W.busy = false;
+    CSC.dx = Math.abs(r.x - s.x); CSC.dy = r.y - s.y; ev('world:csc:go:' + q.id + ':' + side + ':' + via + ':d' + Math.round(Math.hypot(r.x - s.x, r.y - s.y)));
+    var t0 = root.FFF_AC_TAP, v0 = root.FFF_AMBV; root.FFF_AC_TAP = false; root.FFF_AMBV = false; try { ambStrike(q, 'csc', side); } catch (e) { ev('world:csc:err:' + (e && e.message)); W.busy = false; W.ambOn = null; } finally { root.FFF_AC_TAP = t0; root.FFF_AMBV = v0; } }
+  CSC.close = close; CSC.go = function (id) { var O = CSC.on; if (!O) return false; var T = O.T.filter(function (t) { return t.q.id === id; })[0] || O.T[0]; go(T.q, 'api'); return true; };
+  CSC.targets = function () { var O = CSC.on; return O ? O.T.map(function (T) { var b = T.q.s.el.getBoundingClientRect(); return { id: T.q.id, x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height * 0.55), side: ambSide(T.q) }; }) : []; };
+  /* the hook: Alley Cat's knockout normally eases its camera out over 1.8 s before ambKO; an armed combo drops man 1 at once (rewards as usual), a short 0.45 s ease, and opens the window */
+  var rel0 = ambStingRelease;
+  ambStingRelease = function (ms, done) { var A = W.ambOn, q1 = CSC.arm; if (!q1 || !A || A.q !== q1 || A.via !== 'sneak' || !live()) return rel0.apply(this, arguments); CSC.arm = null;
+    rel0.call(this, 450, function () {}); try { if (done) done(); } catch (e) { ev('world:csc:err:ko:' + (e && e.message)); } if (!CSC.open(q1)) ev('world:csc:skip'); };
+  ev('world:csc:ready');
+} catch (eC) { try { ev('world:csc:err:' + (eC && eC.message)); } catch (e2) {} } })();
+/* @@FFF_CSC_END */
 /* @@SPVIC_BEGIN (GG ambush, Ernest t4140u: "I did a back ambush on the Bruiser, and then a different body type came up in the animation").
  * The rig ambushes (FFF_AMB2: Aoi / Ryo front + back, incl. Ryo's CQC; FFF_TD3: the Alley Cat takedown) painted the struck enemy as a code rig build
  * (vicOf: BULLY1-4 / PAINT, else the generic THUG_S / THUG_T / BULLY3), never his own art: the Bruiser came out a slim schoolboy, the whole Ch2 gang a stock thug.
