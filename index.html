@@ -49778,7 +49778,7 @@ if (q && G38T.BORDER[q]) return brawlGangs(q).indexOf(g) >= 0;
 return true;
 }
 function sizeFor(E) {
-var need = brawlNeed(), tot = men().length + need.n, g = gangN(E.g) + (P.BRAWL_IN_GCAP ? (need.g[E.g] | 0) : 0), n = E.n || 2;
+var need = brawlNeed(), tot = capN() + need.n, g = gangN(E.g) + (P.BRAWL_IN_GCAP ? (need.g[E.g] | 0) : 0), n = E.n || 2;
 while (n >= 2 && (tot + n > P.CAP || g + n > P.GCAP[E.g])) n--;
 return n >= 2 ? n : 0;
 }
@@ -49812,6 +49812,7 @@ C.splice(j, 1);
 function brawlGangs(b) { var B = G38T.BORDER[b], a = c2Crew(B.a), z = c2Crew(B.b); return [a && LET[a.ids[0]], z && LET[z.ids[0]]]; }
 var brawlHold = {};
 function yieldBrawl(g) {
+if (fcPhase()) return false; /* GGD-334: the Four Corners brawls are permanent until a crew is chosen */
 var C = W.g38c, nb = nearBorder(), b = C ? C.b : (nb && nb.b); if (!b || brawlGangs(b).indexOf(g) < 0) return false;
 if (W.dlg || W.dgFight || W.busy || (C && C.fc13sJoin)) return false;
 var B = G38T.BORDER[b]; if (hitR([B.at[0] - 140, B.at[1] - 160, B.at[0] + 140, B.at[1] + 80], camR([P.OFFCAM_MARGIN, P.OFFCAM_MARGIN]))) return false;
@@ -49840,7 +49841,7 @@ var r = W.ryo; if (!r) return;
 var C = W.g38c, nb = nearBorder(), act = C ? C.b : (nb && nb.b);
 Object.keys(G38T.BORDER).forEach(function (b) {
 if (b === act) return; var B = G38T.BORDER[b];
-[B.a, B.b].forEach(function (k) { var f = postFoe(k); if (f && freeMan(f)) { g38tDrop(f); evx('unpost:' + k); } });
+[B.a, B.b].forEach(function (k) { var f = postFoe(k); if (f && freeMan(f) && !(f.fc4s && fcPhase())) { g38tDrop(f); evx('unpost:' + k); } });
 });
 if (C) {
 if (C.ph === 'call' && !C.x2) C.x2 = 1; 
@@ -49857,7 +49858,7 @@ brT -= dt; if (brT > 0) return; brT = 0.5;
 var B = G38T.BORDER[nb.b], A = postFoe(B.a), Z = postFoe(B.b);
 var miss = (A ? 0 : 1) + (Z ? 0 : 1);
 if (brawlHold[nb.b]) { if (sectionAt(r.x, r.y) === brawlHold[nb.b]) return; delete brawlHold[nb.b]; }
-if (men().length + miss + 2 > P.CAP) { evx('brawl:cap'); return; }
+if (capN() + miss + 2 > P.CAP) { evx('brawl:cap'); return; }
 var bg = brawlGangs(nb.b), gOk = bg.every(function (g, i) { var have = (i ? Z : A) ? 1 : 0; return !g || !P.BRAWL_IN_GCAP || gangN(g) - have + 2 <= P.GCAP[g]; });
 if (!gOk) { if (!brT0) evx('brawl:gcap:' + nb.b); brT0 = 1; return; } brT0 = 0;
 A = A || spawnPost(B.a); Z = Z || spawnPost(B.b);
@@ -49867,6 +49868,134 @@ brawlSeen[nb.b] = 1;
 if (g38tStart(nb.b, 'c2x')) { W.g38c.x2 = 1; W.g38c.c2x = 1; evx('brawl:start:' + nb.b); }
 }
 var brawlSeen = {};
+/* GGD-334: the Four Corners street brawls are PERMANENT until a crew is chosen.
+   Root cause of the "sometimes never phases in until a restart": a brawl only existed for the ONE border nearest Ryo inside BRAWL_R (1000 px), spawned by
+   a 0.5 s brawlTick that also dropped every other border's men ("unpost"), held the other crews out of c2Crews (withoutPosts), counted the 4 brawl men
+   against the ambient-event cap (men().length + 2 > CAP -> 'brawl:cap' blocked the start), and yieldBrawl() dropped the posts again whenever an ambient event wanted
+   the room. Any of those left the border empty or standing idle until the next fresh town build.
+   Fix: while the Four Corners job is open and no crew is chosen, every live border (X1-X4) always has its 4 men (2 posts + 2 extras) posed in the brawl loop at the lane
+   spots, rebuilt on every town entry (room switch, save/reload) and re-checked 4x a second; the singleton clash (Back-a-crew prompt) simply adopts those men when Ryo walks
+   up. The moment run_fac / solo is set every border man is dropped and e.fc4Gone permanently blocks any respawn (see v6552 blockedCrewKeys). */
+var SCN = {}, fcT = 0;
+function capN() { return men().filter(function (f) { return !f.fc4s && !brawlMan(f); }).length; }
+function fcSided() { var e = E2(); return !!(e.run_fac || e.solo); }
+function fcPhase() {
+try {
+var e = E2(), s = c2S(), QL = (typeof CQ !== 'undefined' && CQ.locks) || 'cq2_locks';
+return town() && !e.fc4Gone && !fcSided() && !!e.roam && !!e.c2lMap && !e.ch2done && !!(s.q && s.q[QL] != null && s.q[QL] !== 9) && (typeof c2Seals !== 'function' || c2Seals() === 0);
+} catch (eP) { return false; }
+}
+/* lane centre nudges (walkable, >= 44 px clear of every gate spot / alley exit, >= 40 px of every gate lantern: measured against okAt + the check #16 point list) */
+var FC_OFF = { X1: [90, 0], X2: [0, -10], X3: [0, -30], X4: [0, -10] };
+function fcPos(b) { var B = G38T.BORDER[b], o = FC_OFF[b] || [0, 0], cx = B.at[0] + o[0], cy = B.at[1] + o[1]; return { A: [cx - 30, cy - 22], xa: [cx - 30, cy + 24], Z: [cx + 30, cy - 22], xz: [cx + 30, cy + 24] }; }
+function fcPost(k, at) {
+var f = postFoe(k); if (f) return f;
+var c = c2Crew(k); if (!c || (c2S().f || {})[k + '_0']) return null;
+f = g38tSpawn(c, c.ids[0], 0, k + '_0', at.slice()); if (f) { f.c2xPost = 1; evx('fc4:post:' + k); } return f;
+}
+function fcExtra(b, side, crewKey, post, at, home) {
+var key = 'p_g38x_' + b + '_' + side, f = (W.dgF || []).find(function (q) { return q.key === key && q.s && q.s.el; });
+if (f) return f;
+var c = c2Crew(crewKey); if (!c || !post) return null;
+f = g38tSpawn(c, post.id, 9, key, at.slice()); if (!f) return null;
+f.g38x = { home: home.slice() }; f.grp = post.grp; f.g38sh = 1; f.st = 'g38'; f.face = null; evx('fc4:extra:' + key); return f;
+}
+function fcEnsure(force) {
+var t = performance.now(); if (!force && t - fcT < 250) return; fcT = t;
+if (!fcPhase() || W.dgFight || W.n13esc) return;
+Object.keys(G38T.BORDER).forEach(function (b) {
+var B = G38T.BORDER[b];
+if (!borderLive(b) || E2()['g38win_' + b]) { delete SCN[b]; return; }
+if (W.g38c && W.g38c.b === b) return;
+var pos = fcPos(b), C = SCN[b] || (SCN[b] = { b: b, ph: 'brawl', pos: pos, c2xSay: 1.5 + rnd() * 3, ht: 0.5 });
+var A = fcPost(B.a, pos.A), Z = fcPost(B.b, pos.Z); if (!A || !Z) return;
+var xa = fcExtra(b, 'a', B.a, A, pos.xa, B.sa), xz = fcExtra(b, 'b', B.b, Z, pos.xz, B.sb);
+C.A = A; C.Z = Z; C.xa = xa; C.xz = xz; C.pos = pos;
+[[A, pos.A, 0], [xa, pos.xa, 0], [Z, pos.Z, Math.PI], [xz, pos.xz, Math.PI]].forEach(function (m) {
+var f = m[0]; if (!f || !f.s) return;
+f.fc4s = 1; f.hx = m[1][0]; f.hy = m[1][1]; f.face = null;
+if (f.st !== 'g38' || f.downed) return;
+f.clashTo = m[1]; f.clashFa = m[2];
+if (Math.hypot(f.s.x - m[1][0], f.s.y - m[1][1]) > 8 && !sprCull(f.s, 160)) { f.s.x = m[1][0]; f.s.y = m[1][1]; place(f.s, 0); }
+});
+});
+}
+/* the pending Four Corners men go the moment a crew is chosen and never come back (v6552 blockedCrewKeys + c2Crews/g38tSpawn holds read e.fc4Gone) */
+function fcGoneTick() {
+var e = E2(); if (!ch2()) return;
+if (!e.fc4Gone) { if (!fcSided()) return; if (W.nalleyCine && W.nalleyCine.st && W.nalleyCine.st !== 'done') return; e.fc4Gone = 1; try { save(); } catch (eS) {} evx('fc4:gone'); }
+if (W.dgFight) return;
+var ks = []; Object.keys(G38T.BORDER).forEach(function (b) { ks.push(G38T.BORDER[b].a, G38T.BORDER[b].b); });
+var C = W.g38c; if (C && typeof g38tEnd === 'function') { try { g38tEnd(C, 'fc4gone'); } catch (eE) {} }
+(W.dgF || []).slice().forEach(function (f) {
+if (!f || W.dgFight === f) return;
+if (ks.indexOf(f.crew) < 0 && !f.fc4s) return;
+f.nalleyKeep = 0; f.fc4s = 0;
+try { if (f.s && f.s.loop) celLoopOff(f.s); g38tDrop(f); } catch (eD) {}
+});
+SCN = {};
+}
+function fcTick(dt) {
+if (!town()) return;
+fcGoneTick();
+if (!fcPhase()) { SCN = {}; return; }
+fcEnsure(false);
+Object.keys(SCN).forEach(function (b) {
+var C = SCN[b]; if (!C || (W.g38c && W.g38c.b === b) || !C.A || !C.Z) return;
+if (W.dgFight || W.dlg) { return; }
+actBrawl(C, dt);
+C.ht -= dt;
+if (C.ht <= 0) {
+C.ht = 0.55 + rnd() * 0.35;
+var M = g38tMen(C), f = M[Math.floor(rnd() * M.length)];
+if (f && f.st === 'g38' && f.s && f.s.el && typeof hurtPlay === 'function' && sprCull(f.s, 160)) { hurtPlay(f.s, f.id); if (rnd() < 0.35) bubbleOn(f.s, '!'); try { AU.play('fist', { gain: 0.12 }); } catch (eA) {} }
+}
+});
+}
+if (typeof g38tSpawn === 'function') {
+var gsp0 = g38tSpawn;
+g38tSpawn = function (c, id, i, key, at) {
+if (key && /^p_g38x_X\d_[ab]$/.test(String(key))) { var ex = (W.dgF || []).find(function (q) { return q.key === key && q.s && q.s.el; }); if (ex) return ex; }
+return gsp0.apply(this, arguments);
+};
+}
+if (typeof g38tStart === 'function') {
+var gst0 = g38tStart;
+g38tStart = function (b) {
+var ok = gst0.apply(this, arguments);
+try {
+var C = W.g38c, S = SCN[b];
+if (ok && C && C.b === b && S && S.A === C.A && S.Z === C.Z && S.xa && S.xz && W.dgF.indexOf(S.xa) >= 0 && W.dgF.indexOf(S.xz) >= 0) {
+C.xa = S.xa; C.xz = S.xz; C.pos = S.pos; C.c2xLane = 1; C.faA = 0; C.faZ = Math.PI; C.said = 1; C.t = 2; C.ph = 'brawl'; C.bt = 0; C.ht = 0;
+C.A.clashTo = S.pos.A; C.xa.clashTo = S.pos.xa; C.Z.clashTo = S.pos.Z; C.xz.clashTo = S.pos.xz; C.A.clashFa = C.xa.clashFa = 0; C.Z.clashFa = C.xz.clashFa = Math.PI;
+if (typeof g38tHot === 'function' && g38tHot(G38T.FAC[C.A.id]) && g38tHot(G38T.FAC[C.Z.id])) { C.A.grp = C.Z.grp = 'g38c_' + b + '_1'; C.xa.grp = C.xz.grp = 'g38c_' + b + '_2'; }
+evx('fc4:adopt:' + b);
+}
+} catch (eA) { evx('err:fc4:adopt:' + (eA && eA.message)); }
+return ok;
+};
+}
+if (typeof c2Tags === 'function') {
+var ct0 = c2Tags;
+c2Tags = function () {
+var out = ct0.apply(this, arguments);
+try {
+if (Object.keys(SCN).length && c2Room() === 'town') {
+var ks = []; Object.keys(SCN).forEach(function (b) { if (W.g38c && W.g38c.b === b) return; ['A', 'Z', 'xa', 'xz'].forEach(function (s) { var f = SCN[b][s]; if (f) ks.push('c2_town:gf:' + f.key); }); });
+if (ks.length) out = out.filter(function (tg) { return ks.indexOf(tg.key) < 0; });
+}
+} catch (eT) {}
+return out;
+};
+}
+if (typeof gangPeace === 'function') {
+var gpc0 = gangPeace;
+gangPeace = function (f) { try { if (f && typeof f === 'object' && f.fc4s && fcPhase()) return true; } catch (eG) {} return gpc0.apply(this, arguments); };
+}
+if (typeof c2Crews === 'function') {
+var c2c0 = c2Crews;
+c2Crews = function () { var r = c2c0.apply(this, arguments); try { fcEnsure(true); } catch (eC) { evx('err:fc4:crews:' + (eC && eC.message)); } return r; };
+}
 function activeB() { return W.g38c ? W.g38c.b : ((nearBorder() || {}).b || ''); }
 function withoutPosts(fn) {
 return function () {
@@ -49922,6 +50051,7 @@ X.sayT -= dt;
 if (X.sayT <= 0 && L.men.length) { var pool = poolOf(L.def); say(L.men[Math.floor(rnd() * L.men.length)], pool[Math.floor(rnd() * pool.length)]); X.sayT = 3.5 + rnd() * 3; }
 if (L.civ && L.civ.el) { X.civT -= dt; if (X.civT <= 0) { say({ s: L.civ, id: L.civ.c2xId }, SAY.civ[Math.floor(rnd() * SAY.civ.length)]); X.civT = 5 + rnd() * 4; } }
 });
+try { fcTick(dt); } catch (eF4) { evx('err:fc4:' + (eF4 && eF4.message)); }
 if (IN.roamOn()) {
 try { brawlTick(dt); } catch (eB) { evx('err:brawl:' + (eB && eB.message)); }
 try { cinTick(); } catch (eC) {}
@@ -54522,9 +54652,10 @@ var GINKO = (function () {
   }
   function wonCrewKeys() {
     if (typeof G38T === 'undefined' || !G38T.BORDER) return [];
-    var ks = [];
+    var ks = [], gone = false;
+    try { gone = !!((typeof c2S === 'function' && c2S() && c2S().e) || {}).fc4Gone; } catch (eGn) {}
     Object.keys(G38T.BORDER).forEach(function (b) {
-      if (!clashWinOn(b)) return;
+      if (!gone && !clashWinOn(b)) return; /* GGD-334: crew chosen = every Four Corners crew is gone for the rest of Chapter 2 */
       var B = G38T.BORDER[b];
       if (B && B.a) ks.push(B.a);
       if (B && B.b) ks.push(B.b);
