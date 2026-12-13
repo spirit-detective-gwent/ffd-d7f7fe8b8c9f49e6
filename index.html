@@ -82015,7 +82015,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   NT.clearPosts = clearPosts;
   NT.qsSweep = function (Q) { try { clearPosts(Q); } catch (e) {} };
   function sync() {
-    var on = owns() && inTown(), w = on ? want() : {}, L = NT.L;
+    var on = owns() && inTown(), w = on ? want() : {}, L = NT.L; try { homeSync(on); } catch (eH) { ev('world:nt:err:hc:' + (eH && eH.message)); }
     Object.keys(L).forEach(function (id) { if (!w[id]) { (L[id].sp || []).forEach(function (s) { if (s && s.ntVend) restore(s); else kill(s); }); delete L[id]; } });
     if (!on) return;
     Object.keys(w).forEach(function (id) { var d = w[id], o = L[id] || (L[id] = { sp: [], d: d }); o.d = d;
@@ -82025,6 +82025,17 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
         if (!alive(s)) { var near = W.ryo && Math.hypot(W.ryo.x - p.x, W.ryo.y - p.y) < 1400; if (!near) return; s = c2Npc(p.who, p.x, p.y, wallFa(p.wall)); s.el.classList.add('ntnpc'); s.el.dataset.npc = p.who; s.ntZ = id; s.ntI = i; o.sp[i] = s; dress(s, p); }
         else if (!s.ntBusy && W.ryo && Math.hypot(W.ryo.x - p.x, W.ryo.y - p.y) > 1700) { kill(s); o.sp[i] = null; } });
       o.sp.slice(d.spots.length).forEach(function (s) { if (s && s.ntVend) restore(s); else kill(s); }); o.sp.length = Math.min(o.sp.length, d.spots.length); });
+  }
+  /* GGD-336: the man on the Kitsune Udon corner. Kitsune Udon is Nails' starting turf, so once the shop is open (e.nq.udon) one purple-glowing townsman stands on the east end of the block from the start
+   * (clear of the door at 950,3330, the bench, the lamp, the west alley gate and the crates); he is NOT in NT.L (no walk-up shout, no retake fight): a plain Talk tag (mind lines). */
+  var HC = { who: 'nq_kaji', x: 1190, y: 3382, wall: 'E', s: null };
+  NT.HC = HC;
+  function homeSync(on) {
+    var e = E(), want = !!(on && !freed() && e.nq && e.nq.udon);
+    if (!want) { if (HC.s) { kill(HC.s); HC.s = null; } return; }
+    if (!alive(HC.s)) { if (!W.ryo || Math.hypot(W.ryo.x - HC.x, W.ryo.y - HC.y) > 1400) return;
+      var s = c2Npc(HC.who, HC.x, HC.y, wallFa(HC.wall)); if (!s) return; s.el.classList.add('ntnpc'); s.el.dataset.npc = HC.who; s.ntHC = 1; HC.s = s; dress(s, { wall: HC.wall }); ev('world:nt:hc:spawn'); }
+    else if (!HC.s.ntBusy && W.ryo && Math.hypot(W.ryo.x - HC.x, W.ryo.y - HC.y) > 1700) { kill(HC.s); HC.s = null; }
   }
   NT.sync = sync;
   /* FC hook: free every turned townsperson now (the four-corners payoff calls this); idempotent */
@@ -82169,9 +82180,10 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     try { c2Face(W.ryo, s.x, s.y); } catch (e) {} ev('world:nt:mind:' + i);
     talk([['', MINDN], [s.el.dataset.npc || s.el.dataset.who || 'nq_hase', MIND[i]]], function () {}); }
   NT.mind = mind;
-  if (typeof c2TagsX === 'function') { var tx0 = c2TagsX; c2TagsX = function (out) { var r = tx0.apply(this, arguments); try { if (owns() && !freed() && inTown()) Object.keys(NT.L).forEach(function (id) { (NT.L[id].sp || []).forEach(function (s, i) { if (!alive(s) || s.ntBusy || !W.ryo || Math.hypot(W.ryo.x - s.x, W.ryo.y - s.y) > 150) return;
+  if (typeof c2TagsX === 'function') { var tx0 = c2TagsX; c2TagsX = function (out) { var r = tx0.apply(this, arguments); try { if (owns() && !freed() && inTown() && alive(HC.s) && !HC.s.ntBusy && W.ryo && Math.hypot(W.ryo.x - HC.s.x, W.ryo.y - HC.s.y) <= 150) out.push({ key: 'c2_town:nt:hc', lab: 'Talk', x: HC.s.x, y: HC.s.y - hgt(HC.s) - 8, below: false, ax: HC.s.x, ay: HC.s.y + 40, R: 90, fn: function () { mind(HC.s); } });
+      if (owns() && !freed() && inTown()) Object.keys(NT.L).forEach(function (id) { (NT.L[id].sp || []).forEach(function (s, i) { if (!alive(s) || s.ntBusy || !W.ryo || Math.hypot(W.ryo.x - s.x, W.ryo.y - s.y) > 150) return;
       out.push({ key: 'c2_town:nt:' + id + ':' + i, lab: 'Talk', x: s.x, y: s.y - hgt(s) - 8, below: false, ax: s.x, ay: s.y + 40, R: 90, fn: function () { mind(s); } }); }); }); } catch (e) { ev('world:nt:err:tags:' + (e && e.message)); } return r; }; }
-  if (typeof c2SigX === 'function') { var sg0 = c2SigX; c2SigX = function () { var h = sg0.apply(this, arguments); try { if (owns()) { var n = 0; Object.keys(NT.L).forEach(function (id) { (NT.L[id].sp || []).forEach(function (s) { if (alive(s) && !s.ntBusy && W.ryo && Math.hypot(W.ryo.x - s.x, W.ryo.y - s.y) <= 150) n++; }); }); h += ':nt' + n; } } catch (e) {} return h; }; }
+  if (typeof c2SigX === 'function') { var sg0 = c2SigX; c2SigX = function () { var h = sg0.apply(this, arguments); try { if (owns()) { var n = (alive(HC.s) && W.ryo && Math.hypot(W.ryo.x - HC.s.x, W.ryo.y - HC.s.y) <= 150) ? 1 : 0; Object.keys(NT.L).forEach(function (id) { (NT.L[id].sp || []).forEach(function (s) { if (alive(s) && !s.ntBusy && W.ryo && Math.hypot(W.ryo.x - s.x, W.ryo.y - s.y) <= 150) n++; }); }); h += ':nt' + n; } } catch (e) {} return h; }; }
   var acc = 0, accS = 0, lastRoom = null;
   if (typeof c2Frame === 'function') { var fr0 = c2Frame; c2Frame = function (dt) { fr0.apply(this, arguments);
     try { if (!owns()) { if (Object.keys(NT.L).length) sync(); return; } var k = room(); if (k !== lastRoom) { lastRoom = k; acc = accS = 1; }
@@ -82215,7 +82227,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
    * clear of the door (bottom middle), the counter and the walk line. wall = the wall they face. */
   var CW = function (who, x, y, wall) { return { who: who, x: x, y: y, wall: wall }; };
   var SHOPS_IN = {
-    udon: { act: 'nq_udon_order', keeper: 'nq_udon', who: 'Oda-san', street: ['udon'], kind: 'nq', cust: [CW('nq_sada', 130, 760, 'W'), CW('nq_kaji', 1150, 640, 'E')] },
+    udon: { act: 'nq_udon_order', keeper: 'nq_udon', who: 'Oda-san', street: ['udon'], kind: 'nq', cust: [CW('nq_sada', 130, 760, 'W')] }, /* GGD-336: the man leaning on the wall (Kaji is the corner man outside; Koji, the card player, has his stool at the counter) */
     motors: { act: 'nq_motors_shop', keeper: 'nq_mech', who: 'Mechanic', street: ['udon'], kind: 'gen', gid: 'nq_motors', cust: [CW('nq_drug', 1150, 720, 'E')] },
     waga: { act: 's2_waga_order', keeper: 'nq_chiyo', who: 'Chiyo', street: ['waga'], kind: 's2m', sid: 's2_chiyo', cust: [CW('nq_books', 130, 640, 'W'), CW('nq_mori', 1150, 560, 'E')] },
     mshop: { act: 's2_hase_shop', keeper: 'nq_hase', who: 'Hase', street: ['tk_mi', 'tk_br'], kind: 's2m', sid: 's2_hase', cust: [CW('nq_dagashi', 1150, 680, 'E')] },
@@ -82226,11 +82238,11 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   var IMMUNE_RE = /^(hc2_|s_boy|j6_gamer|kb_|kboy|hhch)/;
   function immune(s) { try { var id = s && s.el && (s.el.dataset.npc || s.el.dataset.who) || ''; if (IMMUNE_RE.test(id) || (s.el && s.el.dataset && (s.el.dataset.hh || s.el.dataset.kb))) return true; } catch (e) {} return false; }
   NT.immune = immune;
-  function streetTurned(k) { var d = SHOPS_IN[k]; if (!d) return false; var w = {}; try { w = want(); } catch (e) {} return d.street.some(function (id) { return !!w[id]; }); }
+  function streetTurned(k) { var d = SHOPS_IN[k]; if (!d) return false; if (k === 'udon') return true; /* GGD-336: Kitsune Udon is inside Nails' starting turf (red on the map): Oda-san, his patrons and the crew price are Nails-held from the first visit, no takeover needed */ var w = {}; try { w = want(); } catch (e) {} return d.street.some(function (id) { return !!w[id]; }); }
   function crewOn(k) { return !!(SHOPS_IN[k] && crew() && owns() && !freed() && streetTurned(k)); }
   NT.crewOn = crewOn;
   function pmap() { if (typeof SAVE === 'undefined') return {}; if (!SAVE.ntCrew || typeof SAVE.ntCrew !== 'object') SAVE.ntCrew = {}; return SAVE.ntCrew; }
-  function passed(k) { return !!(typeof SAVE !== 'undefined' && SAVE.ntCrew && SAVE.ntCrew[k]); }
+  function passed(k) { return k === 'udon' || !!(typeof SAVE !== 'undefined' && SAVE.ntCrew && SAVE.ntCrew[k]); } /* GGD-336: Oda-san already gave the crew price in the shutter beat; no Who-keeps-the-street quiz for the starting turf */
   NT.passed = passed;
   NT.fail = {}; /* this visit's fails: { room: W.inside } - W.inside is a fresh object per entry, so a fail only lasts until you walk out */
   function esc2(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
@@ -88906,12 +88918,12 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
       [['hc2_gen', 'Thirty years pouring concrete. Grabbing is honest work.']],
       [['hc2_gen', 'Don\u2019t tell my wife about the second box. Or the handheld.'], ['aoi', 'Our lips are sealed.']]],
     first: [['hc2_gen', 'Ha! You threw ME around. Good hands, kid.']], rem: [['hc2_gen', 'Again! Ha. My knees are done.']], loss: [['hc2_gen', 'Got you! That\u2019s a site lift. Bend the knees next time.']] };
-  HH_CH.koji = { ch: 2, n: 'Nakamura K\u014dji', npc: 'hc2_koji', pre: 'hc2_kojiY', base: 'kenta', k: 1.08, id: 'c2_nq_udon', where: 'Kitsune Udon \u00b7 the booth', f: 'masa', st: 2.5, ai: 'turtle', style: 'Turtle: blocks, waits, punishes',
-    at: [954, 610], fa: 0, sit: 1, talk: [880, 640], th: 92,
+  HH_CH.koji = { ch: 2, n: 'Nakamura K\u014dji', npc: 'hc2_koji', pre: 'hc2_kojiY', base: 'kenta', k: 1.08, id: 'c2_nq_udon', where: 'Kitsune Udon \u00b7 the counter', f: 'masa', st: 2.5, ai: 'turtle', style: 'Turtle: blocks, waits, punishes',
+    at: [810, 454], fa: 0, sit: 1, sitClip: '31%', sitM: 30, talk: [810, 540], th: -22, /* GGD-336: seated ON the fifth counter stool (was the booth bench: only a tiny head showed behind the table, the bubble floated over an empty stool) */
     cond: function () { return true; },
     q: 'My lunch break got moved to nine p.m. One match. The Ronin waits. You\u2019ll get bored first.',
     walk: [['hc2_koji', 'Spreadsheets all day, then this. Blocking is the only thing I\u2019m good at.'], ['aoi', 'He turtles. Let him swing, then punish.']],
-    chat: [[['hc2_koji', 'Oda-san keeps this booth for me. Same kitsune udon since the day I was hired.']],
+    chat: [[['hc2_koji', 'Oda-san keeps this stool for me. Same kitsune udon since the day I was hired.']],
       [['hc2_koji', 'My boss plays too. I let him win. Not you, though.']],
       [['hc2_koji', 'Patience is free. Mistakes cost. That\u2019s the job, and it\u2019s the game.']]],
     first: [['hc2_koji', 'You waited me out. Nobody waits me out.']], rem: [['hc2_koji', 'I\u2019ll file that under lessons learned.']], loss: [['hc2_koji', 'You swung first. Everybody swings first.']] };
@@ -89744,7 +89756,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
   function hhC2Sprite(id) { var C = HH_CH[id]; hhC2Look(id); var s;
     try { s = c2Npc(C.npc, C.at[0], C.at[1], C.fa || 0); } catch (e) { hhEv('err:c2spr:' + id + ':' + (e && e.message)); return null; }
     if (!s || !s.el) return null; s.el.classList.add('hhstu', 'hhc2'); s.el.dataset.hh = id;
-    if (C.sit) { s.el.style.marginTop = '30px'; s.el.style.clipPath = 'inset(0 0 52% 0)'; } /* seated, like the Kissa Gekko customers */
+    if (C.sit) { s.el.style.marginTop = (C.sitM != null ? C.sitM : 30) + 'px'; s.el.style.clipPath = 'inset(0 0 ' + (C.sitClip || '52%') + ' 0)'; } /* seated, like the Kissa Gekko customers (GGD-336: a sheet can set its own hip cut, sitClip / sitM: Koji's map sprite has ~30% empty headroom, so 52% cut everything but a tiny head) */
     return s; }
   function hhC2Rum() { var h = hhS(); return HH_ORDER2.filter(function (k) { return h.beat[k]; }).length; }
   function hhRumor(id, out) { var h = hhS(); if (h.rum[id]) return; var n = hhC2Rum(); h.rum[id] = n; out.push('RUMOR ' + n + ' / 5');
