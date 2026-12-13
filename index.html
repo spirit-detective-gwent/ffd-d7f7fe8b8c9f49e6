@@ -74824,14 +74824,14 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
      (finite, one rAF run); the quay crew holds him and two parked bikes, the approach crew a bike roadblock. All sprites are the existing full-body sheets; the
      bikes are code-painted SVG props. Nothing runs unless Ryo is in town near a Masa street. */
   var SHOP = {
-    br: { who: 'npc_ramen', at: [3566, 3498], fa: 0, c: [3611, 3540] }, mi: { who: null, use: function () { var q = W.c2n && W.c2n.informant; return q && q.el && q.el.parentNode ? q : null; }, at: [4352, 3346], fa: Math.PI / 2, c: [4500, 3362] } /* GGD-324: Mina stays only at her Nails post; Minato-so's resident is Taro (no extra sprite) */,
+    br: { who: 'nq_books', at: [3702, 3452], fa: Math.PI, c: [3611, 3540] } /* GGD-337: Old Man Tetsuo (npc_ramen) lives only on the Neon Strip; the bridge vendor is Mr. Hon the bookseller, off the red gate lantern and the post-alley exit */, mi: { who: null, use: function () { var q = W.c2n && W.c2n.informant; return q && q.el && q.el.parentNode ? q : null; }, at: [4352, 3346], fa: Math.PI / 2, c: [4500, 3362] } /* GGD-324: Mina stays only at her Nails post; Minato-so's resident is Taro (no extra sprite) */,
     qy: { who: 'npc_courier', at: [3838, 3692], fa: 0, c: [3950, 3706] }, ap: { who: null, use: function () { var d = root.FFF_DKW; return d && d.s && d.s.el && d.s.el.parentNode ? d.s : null; }, at: [4600, 3686], fa: Math.PI / 2, c: [4550, 3706] } /* GGD-324: Bunta the yard hand (FFF_DKW); the train attendant stays at the north station */
   };
   var BIKES = { qy: [[3930, 3738], [4040, 3742]], ap: [[4470, 3742], [4560, 3746], [4660, 3738]] };
   var VM = TK.VM = {
-    pre_br: [['npc_ramen', 'Punks? On Masa\u2019s bridge?'], ['npc_ramen', 'Oi! Riders! Nails\u2019 kids are on the bridge!'], ['aoi', 'So much for walking in quietly.']],
-    pre_brR: { fierce: [['ryo', 'Good. Saves us looking for them.']], strategic: [['ryo', 'He told them we\u2019re two. Fine. The bridge is too narrow for more.']], balanced: [['ryo', 'Stay out of it, old man. This isn\u2019t about you.']] },
-    re_br: [['', '<p class="dim">The old man drags his stall sign round. Someone has already sprayed a red nail on the back of it.</p>'], ['npc_ramen', '\u2026Masa paid for this stall. Now I suppose your boss does.'], ['n13flip', 'Bridge is Nails\u2019 now. Anyone crossing answers to us.']],
+    pre_br: [['nq_books', 'Punks? On Masa\u2019s bridge?'], ['nq_books', 'Oi! Riders! Nails\u2019 kids are on the bridge!'], ['aoi', 'So much for walking in quietly.']],
+    pre_brR: { fierce: [['ryo', 'Good. Saves us looking for them.']], strategic: [['ryo', 'He told them we\u2019re two. Fine. The bridge is too narrow for more.']], balanced: [['ryo', 'Stay out of it, old-timer. This isn\u2019t about you.']] },
+    re_br: [['', '<p class="dim">The bookseller drags his stall sign round. Someone has already sprayed a red nail on the back of it.</p>'], ['nq_books', '\u2026Masa paid for this stall. Now I suppose your boss does.'], ['n13flip', 'Bridge is Nails\u2019 now. Anyone crossing answers to us.']],
     pre_mi: [['', '<p class="dim">Taro sees the Punk colours, steps off the boardwalk and whistles twice. Three Riders come off the wall.</p>'], ['informant', 'Not on these boards. Masa looks after Minato-s\u014d.'], ['aoi', 'He called them on us.']],
     pre_miR: { fierce: [['ryo', 'Then they came to the right place.']], strategic: [['ryo', 'Three, spread out. She bought them time. Nothing else.']], balanced: [['ryo', 'We\u2019re not here for your shop.']] },
     re_mi: [['', '<p class="dim">Taro scrapes the Riders\u2019 sticker off the lamp post with a thumbnail and does not look up.</p>'], ['informant', 'Fine. Punk boards now. I still sweep them.'], ['n13flip', 'Minato-s\u014d\u2019s red. Two of four. Nails will want to hear that.']],
@@ -74866,11 +74866,13 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   }
   function bikeProp(x, y, flip, rider) { var k = 96 / (typeof SPW === 'number' ? SPW : 64), s = sprite('c2_boso_map', false, k); s.el.style.backgroundImage = 'none'; s.el.innerHTML = bikeSvg(flip, rider); s.x = x; s.y = y; s.k = k; s.el.classList.add('tk', 'tkbike'); s.el.style.pointerEvents = 'none'; try { place(s, 0); } catch (e) {} return s; }
   function wantIds() { return want().map(function (c) { return stOf(c.k); }); }
+  /* GGD-337: a vendor is never spawned twice on the overworld: skip when another live townsperson with the same id already stands out there (Check #16: unique NPCs) */
+  function dupWho(who, self) { try { var n = 0, seen = []; function chk(t) { if (t && t !== self && t.el && t.el.isConnected && seen.indexOf(t) < 0) { seen.push(t); if ((t.el.dataset.npc || t.el.dataset.who) === who) n++; } } (W.ints || []).forEach(chk); Object.keys(W.c2cit || {}).forEach(function (k) { chk(W.c2cit[k]); }); Object.keys(W.c2n || {}).forEach(function (k) { chk(W.c2n[k]); }); return n > 0; } catch (e) { return false; } }
   function popStreets() {
     var act = nailsRun() && inTown() && (qOn(QD) || q9(QD)), cur = act ? wantIds() : [];
     ['br', 'mi', 'qy', 'ap'].forEach(function (id) {
       var C = SHOP[id], show = act && (stWon(id) || cur.indexOf(id) >= 0) && near(C.c[0], C.c[1], 1100);
-      if (C.use) { SHP[id] = show ? C.use() : null; } else { if (show && !alive(SHP[id])) { SHP[id] = npc(C.who, C.at[0], C.at[1], C.fa); } if (!show && SHP[id]) { kill(SHP[id]); SHP[id] = null; } }
+      if (C.use) { SHP[id] = show ? C.use() : null; } else { if (show && !alive(SHP[id]) && !dupWho(C.who, SHP[id])) { SHP[id] = npc(C.who, C.at[0], C.at[1], C.fa); } if (!show && SHP[id]) { kill(SHP[id]); SHP[id] = null; } }
       var bs = BIKES[id], showB = act && bs && cur.indexOf(id) >= 0 && !stWon(id) && near(C.c[0], C.c[1], 1100);
       if (bs) { if (showB && !(BKP[id] && BKP[id].length && alive(BKP[id][0]))) BKP[id] = bs.map(function (b, i) { return bikeProp(b[0], b[1], i % 2); }); if (!showB && BKP[id]) { BKP[id].forEach(kill); BKP[id] = null; } }
     });
@@ -81927,7 +81929,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     tk_br: [{ x: 3572, y: 3470, wall: 'W' }], tk_mi: [{ x: 4620, y: 3316, wall: 'N' }], tk_qy: [{ x: 4060, y: 3676, wall: 'N' }], tk_ap: [{ x: 4640, y: 3676, wall: 'N' }],
     tk_ch: [{ x: 1800, y: 1660, wall: 'N' }, { x: 1990, y: 1664, wall: 'N' }], tk_es: [{ x: 3520, y: 2240, wall: 'W' }, { x: 3700, y: 2360, wall: 'E' }], tk_ne: [{ x: 4300, y: 1664, wall: 'N' }, { x: 4470, y: 1668, wall: 'N' }]
   };
-  var TKV = { tk_br: { who: 'npc_ramen', at: [3566, 3498], wall: 'W' }, tk_mi: { who: 'informant', at: [4352, 3346], wall: 'N' }, tk_qy: { who: 'npc_courier', at: [3838, 3692], wall: 'W' }, tk_ap: { who: 'nq_bunta', at: [4600, 3686], wall: 'N' } };
+  var TKV = { tk_br: { who: 'nq_books', at: [3702, 3452], wall: 'E' }, tk_mi: { who: 'informant', at: [4352, 3346], wall: 'N' }, tk_qy: { who: 'npc_courier', at: [3838, 3692], wall: 'W' }, tk_ap: { who: 'nq_bunta', at: [4600, 3686], wall: 'N' } };
   /* the crew that lost each street (for FFF_NAILS_RETAKE) */
   var LOST = { udon: 'c2_boso', waga: 'c2_boso', west: 'c2_hustler', hotel: 'c2_hustler', wall: 'c2_hustler', door: 'c2_hustler', tk_br: 'c2_boso', tk_mi: 'c2_boso', tk_qy: 'c2_boso', tk_ap: 'c2_boso', tk_ch: 'c2_suit', tk_es: 'c2_suit', tk_ne: 'c2_suit' };
   var GANGID = { H: 'c2_hustler', R: 'c2_boso', S: 'c2_suit', P: 'c2_punk' };
