@@ -85517,6 +85517,7 @@ function svInd(manual, doneTxt) {
   var n = document.getElementById('svInd');
   if (!n) { n = document.createElement('div'); n.id = 'svInd'; n.setAttribute('role', 'status'); n.setAttribute('aria-live', 'polite'); n.innerHTML = '<i></i><span></span>'; document.body.appendChild(n); }
   clearTimeout(n._t1); clearTimeout(n._t2); var sp = n.querySelector('span');
+  try { var tp = 64, vw = innerWidth, me = n; [].slice.call(document.querySelectorAll('#whud *, #wquest, #wquest *, [id^="wtk"], [class*="track"], [class*="tkpill"], [id*="track"]')).forEach(function (e) { if (e === me || me.contains(e)) return; var r = e.getBoundingClientRect(); if (!r.width || !r.height || r.height > 70 || r.top > 150 || r.right < vw * 0.55) return; var cs = getComputedStyle(e); if (cs.visibility === 'hidden' || +cs.opacity === 0) return; if (r.bottom + 6 > tp) tp = r.bottom + 6; }); n.style.top = Math.round(Math.min(tp, 190)) + 'px'; } catch (eT) {} /* GGD-334: below the street tracker pill, never over it */
   n.className = 'on saving'; sp.textContent = 'Saving\u2026'; ev('world:save:ind:' + (manual ? 'slot' : 'auto'));
   n._t1 = NT(function () { n.className = 'on saved'; sp.textContent = doneTxt || 'Saved'; n._t2 = NT(function () { n.className = ''; }, doneTxt ? 1800 : 1200); }, 420);
 }
@@ -92494,6 +92495,212 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
     F.use(v.who); F.figure(g, cl(v.P), { A: A, cx: v.o.cx, gy: v.o.gy, k: K, pitch: 0 });
     var keep = F.VARS.AOI.sword; if (a.sw) F.VARS.AOI.sword = 0; F.use('AOI'); var J = F.figure(g, cl(a.P), { A: A, cx: a.o.cx, gy: a.o.gy, k: K, pitch: 0 });
     if (a.sw) sayaD(g, scr(J.handR, a.o), a.sw.ang, K); F.VARS.AOI.sword = keep; };
+
+  /* @@CSC3 (GGD-334, Erik t2168u): the four Cheap Shot follow-ups now run on THIS takedown engine (FFF_TD3), exactly like the Alley Cats:
+   * the attacker is the cel rig (F.use / F.figure / F.joints) with 7-step IK (reach) gluing hands / knee / foot onto the enemy's joints; the enemy
+   * is his own sprite cut onto a skeleton track keyed on the same story frames (FFF_SPV pupPaint, @@AC2PUP) with his face reacting (@@AC2FACE
+   * startle -> surp -> pain); Alley Cat timing (rate curve, slow motion over the last inches = ko - 0.8, 0.12 s hit-stop, push-in, warm flash,
+   * shake, dust). Frames 0-6 = the shadow-dash (crouch-run on the lead's own rig, indigo afterimages + streak, same for Ryo and Aoi).
+   * CSRB Ryo BACK (Batman, 03 @0:08-0:10): collar + back of the head seized, his right foot REAPS the ankle, the man pitches forward off his feet
+   *      and is driven FACE-FIRST into the pavement, Ryo dropping a knee onto his back (never the Alley Cat's sweep-onto-his-back + elbow).
+   * CSRF Ryo FRONT (Batman, 03 @0:16-0:17): coil, leap, chambered knee, the flying kick lands on his HEAD; the head snaps back, the body whips
+   *      back off its feet and crashes flat on its back (bounce, dust).
+   * CSAB Aoi BACK (Sifu back): hammerlock on his right wrist, right knee into the lower back (he arches, buckles to his knees), sheathed sword
+   *      raised high (held wind-up), 12-to-6 smash onto his head / shoulders, face-down on the floor.
+   * CSAF Aoi FRONT (Sifu front): bare hands, low step in, left hand on the collar, right hand hooked behind his knee (both glued by IK), hoisted
+   *      over her thigh (he tips back, legs kick up), driven down onto his back. No fox fire, no name cards, no blood, no crack visual. */
+  (function () {
+    function sA(p, o, ang) { return [o.cx + (p[0] * Math.cos(ang) + p[2] * Math.sin(ang)) * o.k, o.gy - p[1] * o.k]; }
+    function vpt(Jv, vP, vo, ang, u) { var hp = sA(Jv.pel, vo, ang), c = vP.pup && root.FFF_SPV && root.FFF_SPV.pupChest ? root.FFF_SPV.pupChest(Jv, { A: ang, cx: vo.cx, gy: vo.gy, k: vo.k, pitch: 0 }, vP) : null;
+      if (!c) { var nk = sA(Jv.neck || Jv.chest, vo, ang); return [hp[0] + (nk[0] - hp[0]) * u, hp[1] + (nk[1] - hp[1]) * u]; }
+      return [hp[0] + (c[0] - hp[0]) * u / 0.62, hp[1] + (c[1] - hp[1]) * u / 0.62]; }
+    function dashX(f, C) { var u = 1 - Math.pow(1 - Math.max(0, Math.min(1, f / 6)), 2.2); return C.x0 + (C.xc - C.x0) * u; }
+    function mkMove(D) {
+      var M = { N: D.N, ko: D.ko, slo: D.slo, hs: 0.12, side: D.side, hitSnd: D.hitSnd, rate: D.rate, mood: D.mood, cues: D.cues, cs: 1 };
+      M.state = function (f, vic, o, K) { var ang = D.who === 'AOI' ? AA : AR; A = ang; var va = D.side === 'front' ? -ang : ang, CS = root.FFF_CSC || {};
+        var C = this._c; if (!C || C.vic !== vic || C.K !== K || C.vx !== o.vx || C.dxs !== CS.dx || C.dys !== CS.dy) { C = this._c = { vic: vic, K: K, vx: o.vx, dxs: CS.dx, dys: CS.dy };
+          C.dx = Math.max(36, Math.min(130, Math.abs(CS.dx || 70))); C.dy = Math.max(-60, Math.min(10, CS.dy || 0)); D.solve(C, vic, o, K, va); C.x0 = Math.min(o.vx - C.dx, C.xc - 10 * K); }
+        var dr = D.drift ? D.drift(f, K) : 0, vo = { cx: o.vx + dr, gy: o.gy, k: K }, vP = trk(D.vk, f), pf = D.pup(f); if (pf != null) { vP.pup = 1; vP.pupF = pf; }
+        var aP, ax, gy = o.gy + C.dy * (1 - ez(Math.min(1, f / 6)));
+        if (f < 6) { aP = F.rotoCw(f / 7, D.who); ax = dashX(f, C); if (f > 4) aP = lerp(aP, trk(D.ak, 6), ez((f - 4) / 2)); } else { aP = trk(D.ak, f); ax = D.ax ? D.ax(f, C, K) : C.xc; }
+        aP.mouth = 'grit'; F.VARS[D.who].scowl = 1; if (D.air) D.air(aP, f, C);
+        var ao = { cx: ax, gy: gy, k: K }, out = { sw: null, ov: [] }; D.hands(f, aP, ao, vic, vP, vo, va, K, C, out);
+        var Jv = jts(vic, vP), hd = sA(Jv.head, vo, va), pel = sA(Jv.pel, vo, va), gh = [];
+        if (f < 13) { var fade = f < 6 ? 1 : 1 - (f - 6) / 7; for (var i = 1; i <= 4; i++) { var fb = Math.min(f, 6) - i * 1.15; if (fb < 0) break; gh.push({ P: F.rotoCw(fb / 7, D.who), o: { cx: dashX(fb, C), gy: o.gy + C.dy * (1 - ez(fb / 6)), k: K }, a: (0.66 - 0.11 * i) * fade }); } }
+        return { f: f, A: ang, list: [{ who: D.who, P: aP, o: ao, sw: out.sw, ov: out.ov, hk: out.ov.length > 0 }, { who: vic, P: vP, o: { cx: vo.cx, gy: vo.gy, k: K, A: va } }], ghost: gh,
+          fxPt: D.fxPt ? D.fxPt(Jv, vP, vo, va, K) : hd, floorX: D.floorX ? D.floorX(Jv, vo, va) : pel[0], slamX: pel[0], drift: dr }; };
+      return M; }
+    function ankX(J, vo, va) { return Math.min(sA(J.ankL, vo, va)[0], sA(J.ankR, vo, va)[0]); }
+    var UPg = { leg: { L: { t: 0.04, k: 0.06 }, R: { t: -0.06, k: 0.08 } } };
+    function V(o) { return mk(Object.assign({ mouth: 'pain' }, o)); }
+    var FDOWN = mk({ leg: { L: { t: -1.52, k: 0.1 }, R: { t: -1.45, k: 0.16, s: 0.14 } }, arm: { L: { a: 1.25, b: 0.3, s: 0.6 }, R: { a: 0.45, b: 0.2, s: 0.3 } }, lean: 1.56, nodN: 0.05, tilt: 0.3, eyes: 'shut', mouth: 'pain' }); /* face down, limp */
+    var STAND = mk({ leg: { L: { t: 0.08, k: 0.14 }, R: { t: -0.1, k: 0.1 } }, arm: { L: { a: 0.15, b: 1.3, s2: -0.3 }, R: { a: 0.12, b: 1.4, s2: -0.3 } }, lean: 0.12, nodN: -0.12 });
+    var RISE = mk({ leg: { L: { t: 0.6, k: 1.0 }, R: { t: -0.15, k: 0.6 } }, arm: { L: { a: 0.3, b: 0.9 }, R: { a: 0.3, b: 0.9 } }, lean: 0.4, nodN: -0.2 });
+
+    /* ---------- CSRB: Ryo back, ankle reap + face-first plant ---------- */
+    var RBK = [
+      [6, mk({ leg: { L: { t: 0.7, k: 1.2 }, R: { t: -0.5, k: 0.9 } }, lean: 0.55, nodN: -0.35 })],
+      [8.5, mk({ leg: { L: { t: 0.35, k: 0.6 }, R: { t: -0.4, k: 0.4 } }, lean: 0.2, nodN: -0.1 })],                 /* seizes collar + arm */
+      [10, mk({ leg: { L: { t: 0.25, k: 0.5 }, R: { t: 0.2, k: 0.6 } }, lean: 0.05, nodN: 0 })],                       /* the reaping leg swings */
+      [11, mk({ leg: { L: { t: 0.3, k: 0.55 }, R: { t: 0.95, k: 0.05, f: 0.25 } }, lean: 0.12, nodN: 0 }), 'lin'],     /* REAP: the instep takes his ankle */
+      [14, mk({ leg: { L: { t: 0.6, k: 0.9 }, R: { t: 0.45, k: 0.6 } }, lean: 0.55, nodN: -0.2 })],                    /* drives forward over him */
+      [17, mk({ leg: { L: { t: 0.95, k: 1.7 }, R: { t: -0.1, k: 1.0 } }, lean: 0.85, nodN: -0.35 })],                  /* hand on the back of his head: the held beat */
+      [19.2, mk({ leg: { L: { t: 1.05, k: 1.95 }, R: { t: 0.0, k: 1.4, f: -0.2 } }, lean: 0.95, nodN: -0.4 })],
+      [20, mk({ leg: KN, lean: 1.1, nodN: -0.5 }), 'lin'],                                                               /* KO: face into the pavement, knee on his back */
+      [22, mk({ leg: KN, lean: 0.9, nodN: -0.4 })], [38, mk({ leg: KN, lean: 0.8, nodN: -0.35 })], [44, RISE], [50, STAND] ];
+    var RBV = [ [0, UP], [7, UP],
+      [8.5, V({ leg: UPg.leg, arm: { L: { a: 0.4, b: 0.8 }, R: { a: 0.5, b: 0.9 } }, lean: -0.14, nodN: -0.4, air: 1 })],                           /* yanked by the collar, head back */
+      [11, V({ leg: { L: { t: 0.1, k: 0.15 }, R: { t: -0.25, k: 0.2 } }, arm: { L: { a: 0.8, b: 0.6 }, R: { a: 0.9, b: 0.5 } }, lean: 0.0, nodN: -0.2 })],
+      [12.2, V({ leg: { L: { t: -0.45, k: 0.5 }, R: { t: -0.75, k: 0.3 } }, arm: { L: { a: 1.4, b: 0.5, s: 0.4 }, R: { a: 1.2, b: 0.4, s: 0.4 } }, lean: 0.45, nodN: 0.25, air: 10 }), 'out'], /* feet reaped out behind him */
+      [14.5, V({ leg: { L: { t: -0.9, k: 0.4 }, R: { t: -1.15, k: 0.25 } }, arm: { L: { a: 2.2, b: 0.4, s: 0.5 }, R: { a: 1.9, b: 0.5, s: 0.5 } }, lean: 0.8, nodN: -0.3, air: 26 })], /* off his feet, arms flailing forward */
+      [17, V({ leg: { L: { t: -1.0, k: 0.5 }, R: { t: -1.2, k: 0.3 } }, arm: { L: { a: 2.0, b: 0.6, s: 0.5 }, R: { a: 1.7, b: 0.7, s: 0.5 } }, lean: 1.0, nodN: -0.35, air: 22 })],
+      [19.2, V({ leg: { L: { t: -1.15, k: 0.4 }, R: { t: -1.3, k: 0.3 } }, arm: { L: { a: 1.8, b: 0.9, s: 0.5 }, R: { a: 1.6, b: 1.0, s: 0.5 } }, lean: 1.2, nodN: 0.1, air: 14 })],
+      [19.75, V({ leg: { L: { t: -1.25, k: 0.35 }, R: { t: -1.35, k: 0.3 } }, arm: { L: { a: 1.75, b: 0.6, s: 0.6 }, R: { a: 1.55, b: 0.6, s: 0.6 } }, lean: 1.4, nodN: 0.2, air: 6 }), 'lin'],
+      [20, V({ leg: { L: { t: -1.45, k: 0.2 }, R: { t: -1.25, k: 0.45 } }, arm: { L: { a: 1.7, b: 0.3, s: 0.6 }, R: { a: 1.5, b: 0.4, s: 0.6 } }, lean: 1.55, nodN: 0.3, air: 0, eyes: 'shut' }), 'lin'], /* face-first */
+      [21.2, V({ leg: { L: { t: -1.1, k: 1.0 }, R: { t: -1.0, k: 1.1 } }, arm: { L: { a: 1.5, b: 0.4, s: 0.6 }, R: { a: 1.2, b: 0.5, s: 0.6 } }, lean: 1.5, nodN: -0.2, air: 4, eyes: 'shut' }), 'out'], /* heels flip up, head bounces */
+      [22.6, FDOWN], [50, FDOWN] ];
+    F.TD2.CSRB = mkMove({ who: 'RYO', side: 'back', N: 50, ko: 20, slo: 19.2, hitSnd: 'opn_blunt', ak: RBK, vk: RBV,
+      pup: function (f) { return f < 8.5 ? null : f < 12.2 ? 2 : f < 14.5 ? 0 : f < 17 ? 3 : f < 20 ? 0 : 2; },
+      mood: function (f) { return f >= 6 && f < 8.5 ? 'startle' : f >= 8.5 && f < 20 ? 'surp' : f >= 20 && f < 32 ? 'pain' : null; },
+      rate: function (f) { return f < 6 ? 1.1 : f < 11 ? 1.0 : f < 14.5 ? 0.8 : f < 17 ? 0.95 : f < 18.6 ? 0.45 : f < 19.2 ? 1.6 : f < 20 ? 0.08 : f < 26 ? 0.8 : f < 40 ? 1.1 : 1.4; },
+      drift: function (f, K) { return 40 * K * ez((f - 11) / 9); },
+      solve: function (C, vic, o, K, va) { var z0 = { cx: 0, gy: 0, k: K }, Jv = jts(vic, RBV[3][1]), Ja = jts('RYO', RBK[3][1]); C.xc = ankX(Jv, { cx: o.vx, gy: o.gy, k: K }, va) + 3 * K - scr(Ja.toeR, z0)[0];
+        var Jd = jts(vic, FDOWN), pd = sA(Jd.pel, { cx: o.vx + 40 * K, gy: o.gy, k: K }, va), Jk = jts('RYO', RBK[7][1]); C.xk = pd[0] - scr(Jk.kneeL, z0)[0] - 6 * K; },
+      ax: function (f, C, K) { return f < 11 ? C.xc : f < 20 ? lerp(C.xc, C.xk, ez((f - 11) / 9)) : f < 40 ? C.xk : lerp(C.xk, C.xk - 24 * K, ez((f - 40) / 10)); },
+      hands: function (f, aP, ao, vic, vP, vo, va, K, C, out) { var w = ez((f - 6) / 2) * (1 - ez((f - 36) / 4)); if (w <= 0.01) return; var Jv = jts(vic, vP), aJ = jts('RYO', aP), r0 = scr(aJ.handR, ao), l0 = scr(aJ.handL, ao);
+        var nk = vpt(Jv, vP, vo, va, 1.0), hd = vpt(Jv, vP, vo, va, 1.3), bk = vpt(Jv, vP, vo, va, 0.5), tR = lerp([nk[0] - 3 * K, nk[1] + 1 * K], [hd[0] - 1 * K, hd[1] - 7 * K], ez((f - 13) / 3)), tL = [bk[0] - 4 * K, bk[1] - 7 * K];
+        reach('RYO', aP, 'R', lerp(r0, tR, w), ao, 6); reach('RYO', aP, 'L', lerp(l0, tL, w), ao, -6); out.ov = [['handR', 'elR'], ['handL', 'elL']]; if (f >= 10.3 && f < 12.6) out.ov.push(['ankR', 'toeR', 7.5]); },
+      fxPt: function (Jv, vP, vo, va, K) { var h = sA(Jv.head, vo, va); return [h[0], h[1] - 2 * K]; }, floorX: function (Jv, vo, va) { return sA(Jv.head, vo, va)[0]; },
+      cues: [[6.5, function (X) { X.snd('whoosh_c', 0.3, 1.2); }], [8.5, function (X) { X.thump(0.4); X.shake(1.4, 140); }], [11, function (X) { X.snd('kick', 0.55, 0.85); X.shake(2, 160); }],
+        [14.5, function (X) { X.snd('whoosh_b', 0.26, 1.1); }], [21.2, function (X) { X.thud(); }], [40, function (X) { X.unduck(0.4); }]] });
+
+    /* ---------- CSRF: Ryo front, flying kick to the head ---------- */
+    var RFK = [
+      [6, mk({ leg: { L: { t: 0.6, k: 1.1 }, R: { t: -0.4, k: 0.8 } }, arm: { L: { a: 0.6, b: 1.4 }, R: { a: -0.4, b: 1.2 } }, lean: 0.5, nodN: -0.3 })],
+      [8.5, mk({ leg: { L: { t: 0.95, k: 2.0 }, R: { t: 0.2, k: 1.8 } }, arm: { L: { a: 0.9, b: 1.6 }, R: { a: -0.7, b: 1.4 } }, lean: 0.5, nodN: -0.3 })],           /* coiled */
+      [10.5, mk({ leg: { L: { t: 0.15, k: 0.2 }, R: { t: 1.45, k: 2.35 } }, arm: { L: { a: 1.4, b: 1.2 }, R: { a: -0.8, b: 0.9 } }, lean: 0.0, nodN: -0.1, air: 40 })], /* leap, knee chambered */
+      [13.2, mk({ leg: { L: { t: -0.5, k: 1.6 }, R: { t: 1.95, k: 0.5 } }, arm: { L: { a: 1.6, b: 1.4 }, R: { a: -1.0, b: 0.6 } }, lean: -0.6, nodN: 0.2, air: 58 })],
+      [14, mk({ leg: { L: { t: -0.6, k: 1.8 }, R: { t: 2.0, k: 0.0, f: 0.4 } }, arm: { L: { a: 1.7, b: 1.3 }, R: { a: -1.1, b: 0.5 } }, lean: -0.7, nodN: 0.25, air: 60 }), 'lin'], /* KICK: the foot on his head */
+      [16, mk({ leg: { L: { t: -0.2, k: 1.4 }, R: { t: 1.3, k: 0.8 } }, arm: { L: { a: 1.2, b: 1.2 }, R: { a: -0.6, b: 0.7 } }, lean: -0.3, nodN: 0.1, air: 36 })],
+      [18.5, mk({ leg: { L: { t: 0.95, k: 1.95 }, R: { t: -0.1, k: 1.5 } }, arm: { L: { a: 0.8, b: 1.1 }, R: { a: -0.3, b: 1.0 } }, lean: 0.45, nodN: -0.25, air: 0 })], /* lands low */
+      [22, mk({ leg: { L: { t: 0.6, k: 1.2 }, R: { t: -0.2, k: 0.9 } }, arm: { L: { a: 0.5, b: 1.4 }, R: { a: 0.2, b: 1.3 } }, lean: 0.35, nodN: -0.2 })],
+      [34, mk({ leg: { L: { t: 0.5, k: 1.0 }, R: { t: -0.2, k: 0.8 } }, arm: { L: { a: 0.5, b: 1.4 }, R: { a: 0.2, b: 1.3 } }, lean: 0.3, nodN: -0.2 })], [44, STAND] ];
+    var IMPF = mk(Object.assign({}, FLAT, { leg: { L: { t: 1.9, k: 1.1 }, R: { t: 1.8, k: 1.0 } }, arm: { L: { a: 2.2, b: 0.3, s: 0.6 }, R: { a: 2.0, b: 0.4, s: 0.6 } }, nodN: -0.6, air: 0 }));
+    var RFV = [ [0, UP], [8, UP],
+      [10.5, V({ leg: UPg.leg, arm: { L: { a: 0.9, b: 1.2 }, R: { a: 0.8, b: 1.3 } }, lean: -0.05, nodN: -0.1 })],                                   /* sees it coming, hands up */
+      [14, V({ leg: UPg.leg, arm: { L: { a: 1.0, b: 1.4 }, R: { a: 0.9, b: 1.4 } }, lean: -0.1, nodN: -0.05 })],
+      [14.8, V({ leg: { L: { t: 0.15, k: 0.2 }, R: { t: 0.05, k: 0.15 } }, arm: { L: { a: 1.8, b: 0.4, s: 0.5 }, R: { a: 1.6, b: 0.5, s: 0.5 } }, lean: -0.45, nodN: -0.95, air: 4 }), 'out'], /* HEAD SNAPS BACK */
+      [16.5, V({ leg: { L: { t: 0.8, k: 0.3 }, R: { t: 0.6, k: 0.5 } }, arm: { L: { a: 2.5, b: 0.3, s: 0.6 }, R: { a: 2.2, b: 0.4, s: 0.6 } }, lean: -0.85, nodN: -0.6, air: 24 })], /* torso whips back, feet leave the floor */
+      [19, V({ leg: { L: { t: 1.3, k: 0.3 }, R: { t: 1.1, k: 0.5 } }, arm: { L: { a: 2.6, b: 0.3, s: 0.6 }, R: { a: 2.4, b: 0.4, s: 0.6 } }, lean: -1.25, nodN: -0.4, air: 22 })],
+      [21, IMPF, 'lin'], [22.3, mk(Object.assign({}, FLAT, { air: 4, leg: { L: { t: 1.45, k: 0.4 }, R: { t: 1.4, k: 0.5, s: 0.16 } }, nodN: 0.25 })), 'out'], [23.8, mk(FLAT)], [44, mk(FLAT)] ];
+    F.TD2.CSRF = mkMove({ who: 'RYO', side: 'front', N: 44, ko: 14, slo: 13.2, hitSnd: 'opn_punch', ak: RFK, vk: RFV,
+      pup: function (f) { return f < 14 || f >= 23.8 ? null : f < 16 ? 0 : f < 18 ? 3 : f < 20 ? 0 : 2; },
+      mood: function (f) { return f >= 8 && f < 10.5 ? 'startle' : f >= 10.5 && f < 14 ? 'surp' : f >= 14 && f < 30 ? 'pain' : null; },
+      rate: function (f) { return f < 6 ? 1.1 : f < 8.5 ? 0.9 : f < 10.5 ? 0.55 : f < 13.2 ? 1.2 : f < 14 ? 0.075 : f < 22 ? 0.9 : f < 34 ? 1 : 1.4; },
+      drift: function (f, K) { return 120 * K * ez((f - 14) / 8); },
+      solve: function (C, vic, o, K, va) { var z0 = { cx: 0, gy: 0, k: K }, Jv = jts(vic, RFV[3][1]), hv = sA(Jv.head, { cx: o.vx, gy: o.gy, k: K }, va), P14 = cl(RFK[4][1]); P14.air = 0;
+        var Ja = jts('RYO', P14), tp = scr(Ja.toeR, z0); C.airK = Math.max(0.6, Math.min(2.4, ((o.gy - hv[1]) / K - (-tp[1] / K) + 16) / 60)); C.dbg = [Math.round((o.gy - hv[1]) / K), Math.round(-tp[1] / K)]; C.xk = hv[0] - tp[0] - 3 * K; C.xc = C.xk - 46 * K; },
+      air: function (aP, f, C) { if (aP.air) aP.air *= C.airK; },
+      ax: function (f, C, K) { return f < 8.5 ? C.xc : f < 14 ? lerp(C.xc, C.xk, ez((f - 8.5) / 5.5)) : f < 18.5 ? lerp(C.xk, C.xk - 10 * K, ez((f - 14) / 4.5)) : C.xk - 10 * K; },
+      hands: function (f, aP, ao, vic, vP, vo, va, K, C, out) { if (f >= 13 && f < 15.6) out.ov = [['kneeR', 'ankR', 8], ['ankR', 'toeR', 8]]; },
+      fxPt: function (Jv, vP, vo, va, K) { return sA(Jv.head, vo, va); }, floorX: function (Jv, vo, va) { return ankX(Jv, vo, va); },
+      cues: [[8.5, function (X) { X.snd('whoosh_c', 0.3, 1.1); }], [10.5, function (X) { X.snd('whoosh_b', 0.38, 1.3); }], [21, function (X, S, K) { X.slam(S, K); }], [40, function (X) { X.unduck(0.4); }]] });
+
+    /* ---------- CSAB: Aoi back, hammerlock knee + 12-to-6 sheathed sword ---------- */
+    var KNEEL = V({ leg: { L: { t: 0.15, k: 1.65 }, R: { t: 0.05, k: 1.7 } }, arm: { L: { a: 0.7, b: 0.6 }, R: { a: 0.4, b: 0.9 } }, lean: 0.45, nodN: 0.25 });
+    var ABK = [
+      [6, mk({ leg: { L: { t: 0.6, k: 1.0 }, R: { t: -0.4, k: 0.7 } }, lean: 0.5, nodN: -0.3 })],
+      [8.5, mk({ leg: { L: { t: 0.35, k: 0.5 }, R: { t: -0.35, k: 0.4 } }, lean: 0.15, nodN: -0.05 })],              /* the lock */
+      [10, mk({ leg: { L: { t: 0.2, k: 0.3 }, R: { t: -0.4, k: 1.3 } }, lean: -0.05, nodN: 0 })],                     /* knee loads */
+      [11, mk({ leg: { L: { t: 0.1, k: 0.25 }, R: { t: 1.35, k: 1.95 } }, lean: -0.15, nodN: 0.05 }), 'lin'],         /* KNEE into the lower back */
+      [13, mk({ leg: { L: { t: 0.2, k: 0.4 }, R: { t: 0.6, k: 1.6 } }, lean: 0.05 })],
+      [15, mk({ leg: { L: { t: 0.4, k: 0.6 }, R: { t: -0.4, k: 0.4 } }, lean: 0.1 })],
+      [20, mk({ leg: { L: { t: 0.45, k: 0.55 }, R: { t: -0.45, k: 0.45 } }, lean: -0.2, nodN: 0.15 })],             /* sword up overhead */
+      [22.6, mk({ leg: { L: { t: 0.5, k: 0.7 }, R: { t: -0.45, k: 0.5 } }, lean: -0.22, nodN: 0.15 })],             /* held at the top */
+      [24.6, mk({ leg: { L: { t: 0.85, k: 1.4 }, R: { t: -0.4, k: 0.8 } }, lean: 0.7, nodN: -0.25 }), 'lin'],        /* SMASH */
+      [27, mk({ leg: { L: { t: 0.9, k: 1.5 }, R: { t: -0.4, k: 0.85 } }, lean: 0.55, nodN: -0.2 })], [42, mk({ leg: { L: { t: 0.9, k: 1.5 }, R: { t: -0.4, k: 0.85 } }, lean: 0.5, nodN: -0.2 })],
+      [48, mk({ leg: { L: { t: 0.3, k: 0.5 }, R: { t: -0.2, k: 0.4 } }, lean: 0.25 })], [56, mk({ leg: { L: { t: 0.06, k: 0.1 }, R: { t: -0.08, k: 0.12 } }, lean: 0.06, nodN: -0.08 })] ];
+    var HML = { L: { a: 0.3, b: 0.6 }, R: { a: -0.85, b: 1.95 } };
+    var ABV = [ [0, UP], [7, UP],
+      [8.5, V({ leg: UPg.leg, arm: HML, lean: 0.06, nodN: -0.2 })], [10.6, V({ leg: UPg.leg, arm: HML, lean: 0.1, nodN: -0.1 })],                        /* arm wrenched up his back */
+      [11.6, V({ leg: { L: { t: -0.15, k: 0.35 }, R: { t: -0.25, k: 0.4 } }, arm: { L: { a: 1.0, b: 0.4, s: 0.4 }, R: HML.R }, lean: -0.42, nodN: -0.6, air: 3 }), 'out'], /* ARCHES on the knee */
+      [13.5, V({ leg: { L: { t: 0.35, k: 1.5 }, R: { t: 0.2, k: 1.6 } }, arm: { L: { a: 0.9, b: 0.5 }, R: { a: -0.7, b: 1.6 } }, lean: 0.2, nodN: 0.15 })],                 /* buckles */
+      [16, KNEEL], [23.8, V({ leg: KNEEL.leg, arm: KNEEL.arm, lean: 0.5, nodN: 0.05 })],
+      [24.6, V({ leg: { L: { t: -0.3, k: 1.3 }, R: { t: -0.4, k: 1.2 } }, arm: { L: { a: 1.6, b: 0.4, s: 0.6 }, R: { a: 1.4, b: 0.5, s: 0.6 } }, lean: 1.45, nodN: 0.4, eyes: 'shut' }), 'lin'], /* smashed down */
+      [25.8, V({ leg: { L: { t: -1.2, k: 0.9 }, R: { t: -1.1, k: 1.0 } }, arm: { L: { a: 1.5, b: 0.4, s: 0.6 }, R: { a: 1.2, b: 0.5, s: 0.6 } }, lean: 1.52, nodN: -0.15, air: 3, eyes: 'shut' }), 'out'],
+      [27, FDOWN], [56, FDOWN] ];
+    F.TD2.CSAB = mkMove({ who: 'AOI', side: 'back', N: 56, ko: 24.6, slo: 23.8, hitSnd: 'opn_blunt', ak: ABK, vk: ABV,
+      pup: function (f) { return f < 8.5 ? null : f < 11.6 ? 0 : f < 13.5 ? 3 : f < 24.6 ? 0 : 2; },
+      mood: function (f) { return f >= 6 && f < 8.5 ? 'startle' : f >= 8.5 && f < 24.6 ? 'surp' : f >= 24.6 && f < 36 ? 'pain' : null; },
+      rate: function (f) { return f < 6 ? 1.1 : f < 11 ? 1.0 : f < 13.5 ? 0.7 : f < 20 ? 1.25 : f < 22.6 ? 0.5 : f < 23.8 ? 1.6 : f < 24.6 ? 0.07 : f < 30 ? 0.85 : f < 44 ? 1.1 : 1.4; },
+      drift: function (f, K) { return 8 * K * ez((f - 11) / 2); },
+      solve: function (C, vic, o, K, va) { var z0 = { cx: 0, gy: 0, k: K }, vo = { cx: o.vx, gy: o.gy, k: K }, Jv = jts(vic, ABV[4][1]), Ja = jts('AOI', ABK[3][1]); C.xc = sA(Jv.pel, vo, va)[0] - scr(Ja.kneeR, z0)[0] - 7 * K; C.xb = C.xc - 12 * K;
+        var vo2 = { cx: o.vx + 8 * K, gy: o.gy, k: K }, Jk = jts(vic, ABV[9][1]), nk = sA(Jk.neck, vo2, va), hk = sA(Jk.head, vo2, va), tip = [(nk[0] + hk[0]) / 2, (nk[1] + hk[1]) / 2 - 4 * K], an = 0.5;
+        C.hit = [tip[0] - Math.cos(an) * 84 * K, tip[1] - Math.sin(an) * 84 * K]; var Js = jts('AOI', ABK[8][1]); C.xs = C.hit[0] - scr(Js.shR, z0)[0] - 22 * K; },
+      ax: function (f, C, K) { return f < 11 ? C.xc : f < 15 ? lerp(C.xc, C.xb, ez((f - 11) / 4)) : f < 22.6 ? C.xb : f < 24.6 ? lerp(C.xb, C.xs, ez((f - 22.6) / 2)) : f < 44 ? C.xs : lerp(C.xs, C.xs - 16 * K, ez((f - 44) / 10)); },
+      hands: function (f, aP, ao, vic, vP, vo, va, K, C, out) { var Jv = jts(vic, vP), aJ = jts('AOI', aP), r0 = scr(aJ.handR, ao), l0 = scr(aJ.handL, ao), sh = scr(aJ.shR, ao);
+        var wl = ez((f - 6) / 2) * (1 - ez((f - 14) / 2)), wr = ez((f - 6) / 2) * (1 - ez((f - 12) / 1.5));
+        if (wl > 0.01) { var wr2 = sA(Jv.handR, vo, va); reach('AOI', aP, 'L', lerp(l0, [wr2[0] - 1 * K, wr2[1]], wl), ao, -4); }
+        if (f < 13.5 && wr > 0.01) { var shv = vpt(Jv, vP, vo, va, 0.95); reach('AOI', aP, 'R', lerp(r0, [shv[0] - 4 * K, shv[1] + 2 * K], wr), ao, 4); }
+        if (f >= 12) { var hip = [sh[0] + 4 * K, sh[1] + 46 * K], top = [sh[0] - 14 * K, sh[1] - 60 * K], hp, an;
+          if (f < 15) { hp = lerp(r0, hip, ez((f - 12) / 3)); an = Math.PI / 2 + 0.4; }
+          else if (f < 22.6) { var u = ez((f - 15) / 5); hp = lerp(hip, top, u); hp[1] -= 3 * K * ez((f - 20) / 2.6); an = lerp(Math.PI / 2 + 0.4, -Math.PI / 2 - 0.55, u); }
+          else if (f < 24.6) { var d = Math.pow(Math.min(1, (f - 22.6) / 2), 1.4); hp = lerp([top[0], top[1] - 3 * K], C.hit, d); an = lerp(-Math.PI / 2 - 0.55, 0.5, d); }
+          else if (f < 42) { hp = [C.hit[0], C.hit[1] + 3 * K * Math.sin(Math.min(1, (f - 24.6) / 2) * Math.PI)]; an = 0.5; }
+          else { var r = ez((f - 42) / 10); hp = lerp(C.hit, hip, r); an = lerp(0.5, Math.PI / 2 + 0.4, r); }
+          reach('AOI', aP, 'R', hp, ao, 4); if (f >= 15 && f < 46) reach('AOI', aP, 'L', [hp[0] - Math.cos(an) * 9 * K, hp[1] - Math.sin(an) * 9 * K + 2 * K], ao, -4); out.sw = { ang: an }; }
+        out.ov = f < 15 ? [['handL', 'elL'], ['handR', 'elR']] : f >= 23.5 && f < 44 ? [['handR', 'elR'], ['handL', 'elL']] : []; if (f >= 10 && f < 13) out.ov.push(['kneeR', 'ankR', 8.5]); },
+      fxPt: function (Jv, vP, vo, va, K) { var n = sA(Jv.neck, vo, va); return [n[0], n[1] - 3 * K]; }, floorX: function (Jv, vo, va) { return sA(Jv.head, vo, va)[0]; },
+      cues: [[8.5, function (X) { X.thump(0.4); }], [11, function (X) { X.snd('kick', 0.6, 0.9); X.thump(0.42); X.shake(2.4, 180); }], [14.2, function (X) { X.thud(); }],
+        [16, function (X) { X.snd('whoosh_c', 0.26, 0.9); }], [22.6, function (X) { X.snd('whoosh_b', 0.32, 1.25); }], [25.8, function (X) { X.thud(); }], [44, function (X) { X.unduck(0.4); }]] });
+
+    /* ---------- CSAF: Aoi front, over-the-thigh leg-hook slam ---------- */
+    var AFK = [
+      [6, mk({ leg: { L: { t: 0.7, k: 1.2 }, R: { t: -0.45, k: 0.8 } }, lean: 0.5, nodN: -0.3 })],
+      [8.5, mk({ leg: { L: { t: 0.9, k: 1.5 }, R: { t: -0.5, k: 0.9 } }, lean: 0.45, nodN: -0.25 })],               /* low step in */
+      [11, mk({ leg: { L: { t: 0.7, k: 1.3 }, R: { t: -0.4, k: 0.7 } }, lean: 0.3, nodN: -0.15 })],                  /* collar + knee locked */
+      [14, mk({ leg: { L: { t: 0.5, k: 0.9 }, R: { t: 0.6, k: 1.1 } }, lean: 0.05, nodN: 0.05 })],                   /* hoist: her thigh is the fulcrum */
+      [17, mk({ leg: { L: { t: 0.4, k: 0.6 }, R: { t: 0.8, k: 1.2 } }, lean: -0.15, nodN: 0.1 })],                   /* peak (held) */
+      [19.4, mk({ leg: { L: { t: 0.8, k: 1.4 }, R: { t: 0.2, k: 1.2 } }, lean: 0.45, nodN: -0.2 })],
+      [20.2, mk({ leg: { L: { t: 1.1, k: 2.0 }, R: { t: 0.0, k: 1.6, f: -0.3 } }, lean: 0.85, nodN: -0.35 }), 'lin'], /* KO: drives him into the floor */
+      [22, mk({ leg: { L: { t: 1.1, k: 2.0 }, R: { t: 0.0, k: 1.6, f: -0.3 } }, lean: 0.7, nodN: -0.3 })], [36, mk({ leg: { L: { t: 1.05, k: 1.9 }, R: { t: 0.0, k: 1.5, f: -0.3 } }, lean: 0.62, nodN: -0.3 })],
+      [42, RISE], [48, mk({ leg: { L: { t: 0.06, k: 0.1 }, R: { t: -0.08, k: 0.12 } }, lean: 0.06, nodN: -0.08 })] ];
+    var AFV = [ [0, UP], [7, UP],
+      [9, V({ leg: { L: { t: 0.1, k: 0.15 }, R: { t: -0.05, k: 0.1 } }, arm: { L: { a: 0.7, b: 1.0 }, R: { a: 0.6, b: 1.1 } }, lean: 0.12, nodN: 0.15 })],   /* jerked in by the collar */
+      [11, V({ leg: { L: { t: 0.55, k: 0.7 }, R: { t: -0.1, k: 0.15 } }, arm: { L: { a: 1.2, b: 0.7, s: 0.3 }, R: { a: 0.9, b: 0.9 } }, lean: -0.1, nodN: 0.0, air: 2 })], /* his leg is hooked up */
+      [14, V({ leg: { L: { t: 1.1, k: 0.5 }, R: { t: 0.4, k: 0.4 } }, arm: { L: { a: 1.9, b: 0.4, s: 0.5 }, R: { a: 1.6, b: 0.5, s: 0.5 } }, lean: -0.65, nodN: -0.3, air: 22 })], /* tipped over her thigh */
+      [17, V({ leg: { L: { t: 1.6, k: 0.4 }, R: { t: 1.2, k: 0.7 } }, arm: { L: { a: 2.4, b: 0.3, s: 0.6 }, R: { a: 2.1, b: 0.4, s: 0.6 } }, lean: -1.05, nodN: -0.45, air: 34 })], /* legs kicking up */
+      [19.4, V({ leg: { L: { t: 1.7, k: 0.5 }, R: { t: 1.4, k: 0.6 } }, arm: { L: { a: 2.5, b: 0.4, s: 0.6 }, R: { a: 2.3, b: 0.4, s: 0.6 } }, lean: -1.3, nodN: -0.3, air: 14 })],
+      [19.8, V({ leg: { L: { t: 1.8, k: 0.5 }, R: { t: 1.55, k: 0.6 } }, arm: { L: { a: 2.5, b: 0.4, s: 0.6 }, R: { a: 2.3, b: 0.4, s: 0.6 } }, lean: -1.42, nodN: -0.2, air: 6 }), 'lin'],
+      [20.2, IMPF, 'lin'], [21.4, mk(Object.assign({}, FLAT, { air: 4, leg: { L: { t: 1.38, k: 0.3 }, R: { t: 1.32, k: 0.42, s: 0.16 } }, nodN: 0.1 })), 'out'], [22.8, mk(FLAT)], [48, mk(FLAT)] ];
+    F.TD2.CSAF = mkMove({ who: 'AOI', side: 'front', N: 48, ko: 20.2, slo: 19.4, hitSnd: 'opn_blunt', ak: AFK, vk: AFV,
+      pup: function (f) { return f < 9 || f >= 22.8 ? null : f < 11 ? 2 : f < 14 ? 0 : f < 17 ? 3 : f < 20.2 ? 0 : 2; },
+      mood: function (f) { return f >= 6 && f < 9 ? 'startle' : f >= 9 && f < 20.2 ? 'surp' : f >= 20.2 && f < 32 ? 'pain' : null; },
+      rate: function (f) { return f < 6 ? 1.1 : f < 11 ? 0.9 : f < 17 ? 0.9 : f < 18.6 ? 0.5 : f < 19.4 ? 1.5 : f < 20.2 ? 0.075 : f < 26 ? 0.85 : f < 38 ? 1.1 : 1.4; },
+      drift: function (f, K) { return 34 * K * ez((f - 11) / 9); },
+      solve: function (C, vic, o, K, va) { var Jv = jts(vic, AFV[3][1]); C.xc = sA(Jv.pel, { cx: o.vx, gy: o.gy, k: K }, va)[0] - 58 * K; },
+      ax: function (f, C, K) { return f < 14 ? C.xc : f < 20.2 ? lerp(C.xc, C.xc + 18 * K, ez((f - 14) / 6.2)) : f < 36 ? C.xc + 18 * K : lerp(C.xc + 18 * K, C.xc + 6 * K, ez((f - 36) / 12)); },
+      hands: function (f, aP, ao, vic, vP, vo, va, K, C, out) { var w = ez((f - 7) / 2) * (1 - ez((f - 23) / 3)); if (w <= 0.01) return; var Jv = jts(vic, vP), aJ = jts('AOI', aP), r0 = scr(aJ.handR, ao), l0 = scr(aJ.handL, ao);
+        var nk = vpt(Jv, vP, vo, va, 0.97), kn = sA(Jv.kneeL, vo, va); reach('AOI', aP, 'L', lerp(l0, [nk[0] - 4 * K, nk[1] + 3 * K], w), ao, -4); reach('AOI', aP, 'R', lerp(r0, [kn[0] + 2 * K, kn[1] + 2 * K], w), ao, 4);
+        out.ov = [['handL', 'elL'], ['handR', 'elR']]; },
+      fxPt: function (Jv, vP, vo, va, K) { return sA(Jv.chest, vo, va); },
+      cues: [[8.5, function (X) { X.thump(0.4); X.shake(1.2, 130); }], [11, function (X) { X.snd('kick', 0.4, 1.0); }], [14, function (X) { X.snd('whoosh_b', 0.3, 1.0); }], [21.4, function (X) { X.thud(); }], [38, function (X) { X.unduck(0.4); }]] });
+
+    var GC = null;
+    F.TD2.paintCS = function (g, S, K) { var a = S.list[0], v = S.list[1], ang = S.A; A = ang;
+      var ro = { A: ang, cx: a.o.cx, gy: a.o.gy, k: K, pitch: 0 }, vo2 = { A: v.o.A, cx: v.o.cx, gy: v.o.gy, k: K, pitch: 0 }, keep = F.VARS.AOI.sword;
+      if (S.ghost && S.ghost.length) { var cw = g.canvas.width, ch = g.canvas.height, tr = g.getTransform(); if (!GC) GC = document.createElement('canvas'); if (GC.width !== cw || GC.height !== ch) { GC.width = cw; GC.height = ch; } var x = GC.getContext('2d');
+        var g0 = S.ghost[S.ghost.length - 1], yS = a.o.gy - 62 * K; g.save(); var lg = g.createLinearGradient(g0.o.cx - 20 * K, 0, a.o.cx, 0); lg.addColorStop(0, 'rgba(90,50,220,0)'); lg.addColorStop(1, 'rgba(150,110,255,' + Math.min(0.6, S.ghost[0].a).toFixed(3) + ')');
+        g.fillStyle = lg; g.beginPath(); g.ellipse((g0.o.cx + a.o.cx) / 2, yS, Math.abs(a.o.cx - g0.o.cx) / 2 + 14 * K, 30 * K, 0, 0, 7); g.fill(); g.restore(); /* the dash streak */
+        for (var i = S.ghost.length - 1; i >= 0; i--) { var gq = S.ghost[i]; if (gq.a <= 0.02) continue; x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, cw, ch); x.setTransform(tr);
+          F.use(a.who); F.figure(x, cl(gq.P), { A: ang, cx: gq.o.cx, gy: gq.o.gy, k: K, pitch: 0 }); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(98,60,222,.84)'; x.fillRect(0, 0, cw, ch); x.globalCompositeOperation = 'source-over';
+          g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = gq.a; g.drawImage(GC, 0, 0); g.restore(); } }
+      if (a.sw) F.VARS.AOI.sword = 0;
+      try { F.use(a.who); F.figure(g, cl(a.P), ro); F.use(v.who); F.figure(g, cl(v.P), vo2);
+        if (a.ov && a.ov.length) { var J = jts(a.who, a.P); g.save(); g.beginPath(); a.ov.forEach(function (pr) { var p = scr(J[pr[0]], ro), q = scr(J[pr[1]], ro), r0 = (pr[2] || 6.5) * K; for (var t = 0; t <= 1.001; t += 0.25) { var c0 = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; g.moveTo(c0[0] + r0, c0[1]); g.arc(c0[0], c0[1], r0, 0, 7); } });
+          g.clip(); F.use(a.who); F.figure(g, cl(a.P), ro); g.restore(); }
+        if (a.sw) { var J2 = jts(a.who, a.P); sayaD(g, scr(J2.handR, ro), a.sw.ang, K); } } finally { F.VARS.AOI.sword = keep; } };
+  })();
 })();
 
 };
@@ -92526,7 +92733,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
     obj[name] = function (g, S) { var was = LW.on, R0 = LW.rig, v = S && S.list && S.list[1], V = v && R0 && R0.VARS && R0.VARS[v.who], pl = V && v.who !== 'RYO' && v.who !== 'AOI' ? palOf(LW.look) : null, c0 = V && V.COL;
       LW.on = 1; if (pl) { var C = {}; for (var k in c0) C[k] = c0[k]; for (var k2 in pl) C[k2] = pl[k2]; V.COL = C; }
       try { return p0.apply(this, arguments); } finally { LW.on = was; if (pl) V.COL = c0; } }; obj[name].lwP = 1; };
-  var R = null; function rig() { if (R) return R; try { RIGSRC.call(window); R = window.RA; LW.wrap(R); LW.rig = R; if (R && R.TD2) { LW.paintOn(R.TD2, 'paint'); LW.paintOn(R.TD2, 'paintAoi'); LW.paintOn(R.TD2, 'paintNails'); } } catch (e) { ev('world:td3:err:rig:' + (e && e.message)); } return R; }
+  var R = null; function rig() { if (R) return R; try { RIGSRC.call(window); R = window.RA; LW.wrap(R); LW.rig = R; if (R && R.TD2) { LW.paintOn(R.TD2, 'paint'); LW.paintOn(R.TD2, 'paintAoi'); LW.paintOn(R.TD2, 'paintNails'); LW.paintOn(R.TD2, 'paintCS'); } } catch (e) { ev('world:td3:err:rig:' + (e && e.message)); } return R; }
   AMBS.alley.Z = 1.55; AMBS.alley.Z1 = 1.42; /* Erik: medium close-up 1.4-1.6x (was 2.5 / 1.8) */
   /* victim build: the enemy's own painted rig when the cast pass made one, else the nearest generic build (THUG_S slim / THUG_T thick) */
   /* Enemies without their own rig yet (listed in AUDIT.md "Alley Cat takedown builds"): thick = bouncers / doormen / bosozoku; female = the shared
@@ -92578,23 +92785,23 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
     return X; };
   var START = { ryo: 0, aoi: 30 };
   function play(r, T, who, flip, impact, done, vdir) {
-    var F = rig(), q = T.q, s = q.s, nl = who === 'nails', ryo = who !== 'aoi', P = F && F.TD2 && F.TD2[nl ? 'NAILS' : ryo ? 'RYO' : 'AOI'];
+    var F = rig(), q = T.q, s = q.s, nl = who === 'nails', ryo = who !== 'aoi', P = F && F.TD2 && (T.mv ? F.TD2[T.mv] : F.TD2[nl ? 'NAILS' : ryo ? 'RYO' : 'AOI']); /* @@CSC3: a Cheap Shot follow-up names its move */
     if (!P || !s || !s.el) { ev('world:td3:nofig'); impact(); done(); return; }
     var A = W.ambOn, cine = !!T.cine, demo = !A && !cine, crew = !demo && !cine && typeof opnMates === 'function' ? opnMates(q).filter(function (o) { return o.s && o.s.el && !o.off && !o.downed && !o.ambd; }).length : 0;
     /* Erik t1770u/t1771u: a LONE enemy stays down (KO), a GROUP goes to battle from the hit freeze (free first turn / downed opening still apply).
      * Replaces the level-gap rule for Alley Cat only: fx is the same object ambStrike's done() reads, so it is set in place. */
-    var cscA = !demo && !cine && !nl && root.FFF_CSC && root.FFF_CSC.armed(q); /* GGD-332: a man in reach for the combo = man 1 stays down */ if (A && A.fx) { if (!crew || cscA) { A.fx.ko = 1; } else if (A.fx.ko) { delete A.fx.ko; var f2 = ambFx('back', 0); for (var kf in f2) A.fx[kf] = f2[kf]; } }
-    var ko = demo || cine || !!(A.fx && A.fx.ko), /* no ambOn = the Nails-gang shadow demo (n13 GGD-27): plays through like a lone KO, no sting */ vic = vicOf(q.id), mir = T.x0 > s.x; /* attacker on his right: mirror */ if (root.FFF_SPV) vic = root.FFF_SPV.begin(F, q, vic, 'back', 'side', mir); /* @@SPVIC */
+    var cscA = !T.mv && !demo && !cine && !nl && root.FFF_CSC && root.FFF_CSC.armed(q); /* GGD-332: a man in reach for the combo = man 1 stays down */ if (A && A.fx && !T.mv) { if (!crew || cscA) { A.fx.ko = 1; } else if (A.fx.ko) { delete A.fx.ko; var f2 = ambFx('back', 0); for (var kf in f2) A.fx[kf] = f2[kf]; } }
+    var ko = demo || cine || !!(A.fx && A.fx.ko), /* no ambOn = the Nails-gang shadow demo (n13 GGD-27): plays through like a lone KO, no sting */ vic = vicOf(q.id), mir = T.x0 > s.x; /* attacker on his right: mirror */ if (root.FFF_SPV) vic = root.FFF_SPV.begin(F, q, vic, T.mv ? (P.side || 'back') : 'back', 'side', mir); /* @@SPVIC (@@CSC3: front follow-ups face the attacker) */
     var ofk = !nl && typeof ofEq === 'function' ? ofEq(who) : null, ME = nl ? 'NAILS' : ryo ? 'RYO' : 'AOI', keepV = F.VARS[ME]; if (ofk && F.VARS[ME + '_' + ofk]) F.VARS[ME] = F.VARS[ME + '_' + ofk];
     var K = SPH * (s.k || 1) * (235 / 272) / hOf(ME), CW = 300, CH = 200, vxC = 210, gyC = CH - 14, RS = cine ? 4 : Math.min(4, 2 * Math.max(1, W.S || 1)); if (root.FFF_AMBLW) { root.FFF_AMBLW.f = SPH * (s.k || 1) / 256; root.FFF_AMBLW.look = root.FFF_AMBLW.lookOf(q); } /* GG ambushsoft: sprite line weight + his sprite's colours */
-    var SO = { vx: vxC, gy: gyC, ak: nl ? (r.k || 1) / (s.k || 1) * 1.076 : 1 }; /* 1.076: his sheet's figure fills 238 of 256 px (Ryo's 235/272 basis) */ /* @@NAILSDEMO: Nails is drawn at his own sprite scale */ var cv = document.createElement('canvas'); cv.className = 'td3'; cv.width = CW * RS; cv.height = CH * RS; var g = cv.getContext('2d');
+    var SO = { vx: vxC, gy: gyC, ak: nl ? (r.k || 1) / (s.k || 1) * 1.076 : 1 }; /* 1.076: his sheet's figure fills 238 of 256 px (Ryo's 235/272 basis) */ /* @@NAILSDEMO: Nails is drawn at his own sprite scale */ var cv = document.createElement('canvas'); cv.className = T.mv ? 'td3 cs3' : 'td3'; cv.width = CW * RS; cv.height = CH * RS; var g = cv.getContext('2d');
     cv.style.cssText = 'position:absolute;left:0;top:0;width:' + CW + 'px;height:' + CH + 'px;pointer-events:none;transform:translate3d(' + (s.x - (mir ? CW - vxC : vxC)).toFixed(1) + 'px,' + (s.y - gyC).toFixed(1) + 'px,0)' + (mir ? ' scaleX(-1)' : '') + ';transform-origin:50% 50%;z-index:' + (102 + Math.round(s.y));
     var wv0 = document.getElementById('wv') || document.body, qms = [].slice.call(wv0.querySelectorAll('.qmark,.wemo,[class*="ntc"],[class*="sus"],[class*="qm"]')).concat([].slice.call(wv0.querySelectorAll('i,b,span,div')).filter(function (e) { return !e.childElementCount && /^[!?\u2757\u2753]$/.test((e.textContent || '').trim()); })).filter(function (e) { return e !== cv && e.style.visibility !== 'hidden'; }); qms.forEach(function (e) { e.style.visibility = 'hidden'; }); /* no ! / ? bubble over the takedown */
     layer.appendChild(cv); var vis0 = [r.el.style.visibility, s.el.style.visibility]; r.el.style.visibility = 'hidden'; s.el.style.visibility = 'hidden';
     var imp0 = impact; impact = function () { var p0 = AU.play; AU.play = function (n) { if (n === 'hit' || n === 'hit_b') return null; return p0.apply(this, arguments); }; try { imp0(); } finally { AU.play = p0; } }; /* the takedown's own hit sound only */
-    var paint = nl ? F.TD2.paintNails : ryo ? F.TD2.paint : F.TD2.paintAoi, f = START[who] || 0, last = opnNow(), fz = 0, hitDone = false, ended = false, tok = W.td3Tok = (W.td3Tok || 0) + 1;
+    var paint = T.mv ? F.TD2.paintCS : nl ? F.TD2.paintNails : ryo ? F.TD2.paint : F.TD2.paintAoi, f = T.mv ? 0 : (START[who] || 0), last = opnNow(), fz = 0, hitDone = false, ended = false, tok = W.td3Tok = (W.td3Tok || 0) + 1;
     var AX = ACX.ctx(cv, mir, CW, CH, gyC, demo), cuF = {}, sloOn = false, dtL = 0;
-    ev('world:td3:start:' + who + ':' + q.id + ':' + vic + ':' + (ko ? 'ko' : 'fight') + ':' + (vdir || (mir ? 'left' : 'right')));
+    ev('world:td3:start:' + who + ':' + q.id + ':' + vic + ':' + (ko ? 'ko' : 'fight') + ':' + (vdir || (mir ? 'left' : 'right'))); if (T.mv) ev('world:td3:cs:start:' + who + ':' + P.side + ':' + T.mv + ':' + (ko ? 'ko' : 'fight'));
     var zp0 = ACX.ZP, z10 = AMBS.alley.Z1; if (cine && T.zp) ACX.ZP = T.zp; /* @@NAILSDEMO: a scene can ask for a closer camera */
     if (!demo) { if (cine && T.z1) AMBS.alley.Z1 = T.z1; try { ambStingZ1(s, r); } catch (eZ) {} AMBS.alley.Z1 = z10; } else cv.style.filter = 'drop-shadow(0 0 5px rgba(150,205,255,.85))';
     function draw() { g.setTransform(RS, 0, 0, RS, 0, 0); g.clearRect(0, 0, CW, CH); var S = P.state(f, vic, SO, K); if (root.FFF_SPV) root.FFF_SPV.tick(f, S, P.mood ? P.mood(f) : null); paint(g, S, K); AX.draw(g, dtL); dtL = 0; return S; }
@@ -92621,7 +92828,12 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
       draw(); root.requestAnimationFrame(tick); })(); }
   function startDX(who, q) { var F = rig(), nl = who === 'nails', P = F.TD2[nl ? 'NAILS' : who === 'aoi' ? 'AOI' : 'RYO'], s = q.s, K = SPH * (s.k || 1) * (235 / 272) / hOf(nl ? 'NAILS' : who === 'aoi' ? 'AOI' : 'RYO');
     var S0 = P.state(START[who] || 0, vicOf(q.id), { vx: 210, gy: 186, ak: nl ? ((root.W && W.c2n && W.c2n.boss && W.c2n.boss.k) || 1.17) / (s.k || 1) * 1.076 : 1 }, K); return 210 - S0.list[0].o.cx; }
-  root.FFF_TD3 = { play: play, vicOf: vicOf, rig: rig, startDX: startDX };
+  /* @@CSC3: the Cheap Shot follow-ups (FFF_CSC -> ambStrike 'csc' -> ambAnim -> here): same player as the Alley Cat, the move picked by lead + side */
+  function playCS(r, q, who, side, flip, impact, done, vdir) { var F = rig(), mv = who === 'aoi' ? (side === 'back' ? 'CSAB' : 'CSAF') : (side === 'back' ? 'CSRB' : 'CSRF');
+    if (!F || !F.TD2 || !F.TD2[mv] || !q || !q.s || !q.s.el || !r || !r.el) return false;
+    var imp = function () { var p0 = AU.play, sf = typeof ambSlashFx === 'function' ? ambSlashFx : null; AU.play = function (n) { if (/^(slash|hit|hit_b|fist)$/.test(n)) return null; return p0.apply(this, arguments); }; if (sf) ambSlashFx = function () {}; try { impact(); } finally { AU.play = p0; if (sf) ambSlashFx = sf; } };
+    play(r, { q: q, x0: r.x, mv: mv }, who, flip, imp, done, vdir); return true; }
+  root.FFF_TD3 = { play: play, playCS: playCS, vicOf: vicOf, rig: rig, startDX: startDX };
   try { opnTDPlay = play; } catch (eW) {}
   ev('world:td3:ready');
 } catch (eT) { try { ev('world:td3:err:' + (eT && eT.message)); } catch (e2) {} } })();
@@ -94631,6 +94843,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
     var d = g.getImageData(0, 0, 400, 520).data, y0 = 520, y1 = 0; for (var y = 0; y < 520; y++) for (var x = 0; x < 400; x += 2) if (d[(y * 400 + x) * 4 + 3] > 40) { if (y < y0) y0 = y; if (y > y1) y1 = y; } c.width = c.height = 0; return HK[who] = Math.max(60, y1 - y0); }
   function cscShake(amp, ms) { try { if (typeof ambStingOK === 'function' && !ambStingOK()) return; var m = document.getElementById('wmap'); if (!m || !m.animate) return; var fr = []; [[0, 0], [1, -0.6], [-0.85, 0.5], [0.6, -0.4], [-0.35, 0.25], [0.15, -0.1], [0, 0]].forEach(function (p) { fr.push({ translate: (p[0] * amp).toFixed(2) + 'px ' + (p[1] * amp).toFixed(2) + 'px' }); }); var an = m.animate(fr, { duration: ms || 260, easing: 'linear' }); an.onfinish = function () { try { an.cancel(); } catch (e) {} }; ev('world:amb2f:shake:' + amp); } catch (e) {} } /* GGD-333: the camera jolt on the Cheap Shot contacts (the world map shakes, the camera never drifts) */
   function play(r, q, who, side, flip, impact, done, vdir) {
+    if (W.ambOn && W.ambOn.via === 'csc' && (who === 'ryo' || who === 'aoi') && root.FFF_TD3 && root.FFF_TD3.playCS && root.FFF_TD3.playCS(r, q, who, side, flip, impact, done, vdir)) return true; /* @@CSC3 (GGD-334): the Cheap Shot follow-ups run on the Alley Cat engine (FFF_TD3 + AC2PUP + AC2FACE); the old AMB2 RYOSS / RYOFK / AOIHK / AOILH below are only the fallback */
     var F = rig(), s = q && q.s, mk = (W.ambOn && W.ambOn.via === 'csc' && (who === 'ryo' || who === 'aoi')) ? (who === 'aoi' ? (side === 'back' ? 'AOIHK' : 'AOILH') : (side === 'back' ? 'RYOSS' : 'RYOFK')) : MV[who + '_' + side]; /* GGD-332: the Cheap Shot combo follow-ups */ if (!F || !mk || !F.AMB2[mk] || !s || !s.el || !r || !r.el) return false;
     var M = F.AMB2[mk]; if (M.alt && !(vdir !== 'up' && vdir !== 'down') && F.AMB2[M.alt]) M = F.AMB2[M.alt]; var ME = ME0[who], aoi = who === 'aoi', A = W.ambOn, ko = !!(A && A.fx && A.fx.ko), vic = root.FFF_TD3.vicOf(q.id), view = vdir === 'up' || vdir === 'down' ? vdir : 'side', mir = view !== 'side' ? false : !!flip, sx = mir ? -1 : 1, N = ko ? M.N : (M.fEnd || M.nFight), stKo = ko || !!M.fightFall; /* fight-start: the fall moves (Aoi / Ryo back) use the knockout fall up to the floor, the battle starts at the moment of impact */
     if (M.cqc) { var VM = { tut1: 'STU_TANAKA', tut2: 'STU_MORI', tut3: 'STU_KIMURA' }, vk = VM[String(q.id).replace(/_.*$/, '')]; if (vk && F.VARS[vk]) vic = vk; } /* RYOF CQC: the named Ch1 students keep their own look (vicOf only knows the generic builds for them) */ if (root.FFF_SPV) vic = root.FFF_SPV.begin(F, q, vic, side, view, mir); /* @@SPVIC: painted with his own overworld sheets */
@@ -94775,14 +94988,18 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
       var ml = c.createOscillator(), mg = c.createGain(); ml.type = 'triangle'; ml.frequency.setValueAtTime(2400, t + 0.01); ml.frequency.exponentialRampToValueAtTime(5200, t + 0.11); mg.gain.setValueAtTime(0.0001, t); mg.gain.exponentialRampToValueAtTime(0.16, t + 0.02); mg.gain.exponentialRampToValueAtTime(0.0001, t + 0.22); ml.connect(mg); mg.connect(out); ml.start(t); ml.stop(t + 0.24); nodes.push(ml, mg);
       setTimeout(function () { nodes.forEach(function (x) { try { x.disconnect(); } catch (e) {} }); }, 700); ev('world:csc:sfx:phase'); return true; } catch (e) { ev('world:csc:sfx:err'); return false; } };
   (function () { try { var st = document.createElement('style'); st.id = 'cscCss';
-    st.textContent = '#world .cscring{position:absolute;left:0;top:0;pointer-events:none;border-radius:50%;box-sizing:border-box;border:3px solid #ffd24c;background:radial-gradient(ellipse,rgba(255,210,76,.28) 0,rgba(245,184,0,.12) 55%,rgba(245,184,0,0) 72%);box-shadow:0 0 8px 2px rgba(245,184,0,.95),0 0 18px 4px rgba(255,200,40,.55),inset 0 0 6px rgba(255,226,120,.9);animation:cscP .5s ease-in-out infinite alternate}' +
-      '@keyframes cscP{from{opacity:.55;transform:var(--t) scale(.86)}to{opacity:1;transform:var(--t) scale(1.12)}}#world .wsp.cschi{filter:drop-shadow(0 0 2px rgba(255,220,110,1)) drop-shadow(0 0 5px rgba(255,170,40,.85)) brightness(1.18)}' +
+    st.textContent = '#world .cscring{position:absolute;left:0;top:0;pointer-events:none;border-radius:50%;box-sizing:border-box;border:4px solid #ffd24c;background:radial-gradient(ellipse,rgba(255,210,76,.28) 0,rgba(245,184,0,.12) 55%,rgba(245,184,0,0) 72%);box-shadow:0 0 8px 2px rgba(245,184,0,.95),0 0 18px 4px rgba(255,200,40,.55),inset 0 0 6px rgba(255,226,120,.9);animation:cscP .5s ease-in-out infinite alternate}' +
+      '#world .cscring.cschalo{border:3px solid rgba(255,210,76,.95);background:radial-gradient(ellipse,rgba(255,210,76,0) 52%,rgba(255,200,40,.22) 72%,rgba(245,184,0,0) 100%);box-shadow:0 0 10px 3px rgba(245,184,0,.85),inset 0 0 10px 2px rgba(255,210,76,.7)}@keyframes cscP{from{opacity:.55;transform:var(--t) scale(.86)}to{opacity:1;transform:var(--t) scale(1.12)}}#world .wsp.cschi{filter:drop-shadow(0 0 2px rgba(255,220,110,1)) drop-shadow(0 0 5px rgba(255,170,40,.85)) brightness(1.18)}' +
       '#cscFx{position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 26%,rgba(8,5,22,.55) 58%,rgba(4,2,12,.92) 100%);box-shadow:inset 0 0 70px 24px rgba(0,0,0,.85);opacity:0;transition:opacity .16s}#cscFx.on{opacity:1}#wv.cscslo{filter:saturate(.3) contrast(1.15) brightness(.82)}';
     document.head.appendChild(st); } catch (e) {} })();
-  function ringPos(T) { var s = T.q.s, k = s.k || 1, w = 40 * k, h = 14 * k; T.el.style.width = w + 'px'; T.el.style.height = h + 'px'; T.el.style.setProperty('--t', 'translate3d(' + (s.x - w / 2).toFixed(1) + 'px,' + (s.y - h / 2 - 1).toFixed(1) + 'px,0)'); T.el.style.transform = 'var(--t)'; T.el.style.zIndex = 99 + Math.round(s.y); }
+  function ringPos(T) { /* GGD-334: drawn on #world over the slow-mo vignette in screen space (inside #wv the saturate(.3) slow-mo filter turned the gold grey): a gold foot ring + a gold halo round his body */
+    var wd = document.getElementById('world'), b = T.q.s.el.getBoundingClientRect(), w0 = wd ? wd.getBoundingClientRect() : { left: 0, top: 0 }, sc = wd && wd.offsetWidth ? w0.width / wd.offsetWidth : 1; sc = sc > 0 ? sc : 1;
+    var bw = b.width / sc, bh = b.height / sc, cx = (b.left + b.width / 2 - w0.left) / sc, by = (b.bottom - w0.top) / sc, w = Math.max(50, bw * 0.95), h = Math.max(17, w * 0.34);
+    T.el.style.width = w + 'px'; T.el.style.height = h + 'px'; T.el.style.setProperty('--t', 'translate3d(' + (cx - w / 2).toFixed(1) + 'px,' + (by - h * 0.62).toFixed(1) + 'px,0)'); T.el.style.transform = 'var(--t)'; T.el.style.zIndex = 9;
+    if (T.el2) { var hw = Math.max(40, bw * 0.62), hh = Math.max(70, bh * 0.86); T.el2.style.width = hw + 'px'; T.el2.style.height = hh + 'px'; T.el2.style.setProperty('--t', 'translate3d(' + (cx - hw / 2).toFixed(1) + 'px,' + (by - hh - 2).toFixed(1) + 'px,0)'); T.el2.style.transform = 'var(--t)'; T.el2.style.zIndex = 8; } }
   function close(why, keepBusy) { var O = CSC.on; if (!O) return; CSC.on = null; W.cscTS = 0; clearTimeout(O.tm); cancelAnimationFrame(O.raf);
     document.removeEventListener('pointerdown', O.pd, true); document.removeEventListener('keydown', O.kd, true); document.removeEventListener('touchstart', O.ts, true);
-    O.T.forEach(function (T) { T.el.remove(); if (T.q.s && T.q.s.el) T.q.s.el.classList.remove('cschi'); }); if (O.fx) O.fx.remove(); var wv = document.getElementById('wv'); if (wv) wv.classList.remove('cscslo');
+    O.T.forEach(function (T) { T.el.remove(); if (T.el2) T.el2.remove(); if (T.q.s && T.q.s.el) T.q.s.el.classList.remove('cschi'); }); if (O.fx) O.fx.remove(); var wv = document.getElementById('wv'); if (wv) wv.classList.remove('cscslo');
     try { AU.duckK && AU.duckK(1, 0.25); } catch (e) {} if (!keepBusy && W.busy && !W.ambOn && !W.dlg && !W.cut) W.busy = false; ev('world:csc:close:' + why); }
   function hitQ(e) { var O = CSC.on, best = null, bd = 1e9; if (!O) return null; O.T.forEach(function (T) { var r = T.q.s.el.getBoundingClientRect(), cx = r.left + r.width / 2, w = Math.max(64, r.width + 24), top = r.top - 14, bot = Math.max(r.bottom + 14, r.top + 96);
       if (Math.abs(e.clientX - cx) < w / 2 && e.clientY > top && e.clientY < bot) { var d = Math.abs(e.clientX - cx); if (d < bd) { bd = d; best = T.q; } } }); return best; }
@@ -94790,9 +95007,9 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
     var wd = document.getElementById('world'), wv = document.getElementById('wv'), O = CSC.on = { q1: q1, T: [], t0: performance.now(), fx: null };
     W.busy = true; W.path = []; W.arrive = null; W.ambT = null; r.v = 0; W.run = false; try { stickEnd(); } catch (e) {} W.cscTS = CSC.TS;
     if (wd) { O.fx = document.createElement('div'); O.fx.id = 'cscFx'; wd.appendChild(O.fx); root.requestAnimationFrame(function () { if (O.fx) O.fx.classList.add('on'); }); } if (wv) wv.classList.add('cscslo');
-    L.forEach(function (q) { var el = document.createElement('i'); el.className = 'cscring'; layer.appendChild(el); var T = { q: q, el: el }; ringPos(T); q.s.el.classList.add('cschi'); O.T.push(T); });
+    L.forEach(function (q) { var el = document.createElement('i'); el.className = 'cscring'; (wd || layer).appendChild(el); var e2 = document.createElement('i'); e2.className = 'cscring cschalo'; (wd || layer).appendChild(e2); var T = { q: q, el: el, el2: e2 }; ringPos(T); q.s.el.classList.add('cschi'); O.T.push(T); });
     try { AU.play('whoosh_b', { gain: 0.3, rate: 0.55 }); AU.duckK && AU.duckK(0.35, 0.1, 2600); } catch (e) {}
-    (function loop() { if (CSC.on !== O) return; O.T = O.T.filter(function (T) { if (!regular(T.q) && T.q.ambd !== 2) { T.el.remove(); T.q.s.el.classList.remove('cschi'); return false; } ringPos(T); return true; }); if (!O.T.length) { close('gone'); return; } O.raf = root.requestAnimationFrame(loop); })();
+    (function loop() { if (CSC.on !== O) return; O.T = O.T.filter(function (T) { if (!regular(T.q) && T.q.ambd !== 2) { T.el.remove(); if (T.el2) T.el2.remove(); T.q.s.el.classList.remove('cschi'); return false; } ringPos(T); return true; }); if (!O.T.length) { close('gone'); return; } O.raf = root.requestAnimationFrame(loop); })();
     O.pd = function (e) { if (CSC.on !== O) return; if (e.target && e.target.closest && e.target.closest('#menu,#wmenu,.menu,#pause,#wpause,button')) return; e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); var q = hitQ(e); if (q) go(q, e.pointerType || 'tap'); else close('away'); };
     O.ts = function (e) { if (CSC.on === O && !(e.target && e.target.closest && e.target.closest('button'))) { e.stopPropagation(); } };
     O.kd = function (e) { if (CSC.on !== O) return; var k = e.key; if (k === 'e' || k === 'E' || k === ' ' || k === 'Enter') { e.preventDefault(); e.stopPropagation(); go(O.T[0].q, 'key'); } else if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close('esc'); } };

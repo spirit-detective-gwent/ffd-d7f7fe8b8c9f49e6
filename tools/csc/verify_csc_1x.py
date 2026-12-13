@@ -5,7 +5,7 @@ os.environ['PT_SPEED'] = '1'
 src = open('/workspace/ch2-combined/reorg_verify/verify_4streets.py').read(); src = src[:src.rindex('asyncio.run(main())')]
 G = {'__name__': 'v'}; exec(compile(src, 'v', 'exec'), G)
 J = G['J']; jl = G['jl']; ok = G['ok']; drain = G['drain']; clear_dlg = G['clear_dlg']; settle = G['settle']
-LEAD = os.environ.get('LEAD', 'ryo'); OUT = '/workspace/ch2-combined/ggd333/r_%s/' % LEAD; os.makedirs(OUT, exist_ok=True); VID = '/workspace/ch2-combined/ggd333/vid_%s/' % LEAD; os.makedirs(VID, exist_ok=True)
+LEAD = os.environ.get('LEAD', 'ryo'); OUT = '/workspace/ch2-combined/ggd334/r_%s/' % LEAD; os.makedirs(OUT, exist_ok=True); VID = '/workspace/ch2-combined/ggd334/vid_%s/' % LEAD; os.makedirs(VID, exist_ok=True)
 from playwright.async_api import Browser
 _nc = Browser.new_context; T0 = {}
 async def nc(self, *a, **k):
@@ -65,18 +65,18 @@ async def run_path(p, path):
     g = await wait_ev(pg, 'csc:go', 2000); e = [x[1] for x in await ce(pg)]; ok('%s:real_tap_go' % path, g, e[-4:])
     ok('%s:phase_sfx' % path, any(x.startswith('world:csc:sfx:phase') for x in e), [x for x in e if 'sfx' in x])
     await pg.wait_for_timeout(90); await pg.screenshot(path=OUT + ('kf_%s_shadow_dash.png' % path)); await pg.wait_for_timeout(60); await pg.screenshot(path=OUT + ('kf_%s_shadow_dash2.png' % path))
-    tr = jl(await J(pg, "JSON.stringify({c:document.querySelectorAll('canvas.amb2f').length})")); ok('%s:rig_canvas_live' % path, tr['c'] >= 1, tr)
-    mv_name = ('AOIHK' if path == 'A' else 'AOILH') if LEAD == 'aoi' else ('RYOSS' if path == 'A' else 'RYOFK')
-    st2 = await wait_ev(pg, 'amb2f:start:%s:' % LEAD + want, 3000); ok('%s:move_%s_started' % (path, mv_name), st2, [x[1] for x in await ce(pg)][-5:])
-    hit = await wait_ev(pg, 'amb2f:hit2', 4000)
+    tr = jl(await J(pg, "JSON.stringify({c:document.querySelectorAll('canvas.td3.cs3').length})")); ok('%s:rig_canvas_live' % path, tr['c'] >= 1, tr)
+    mv_name = ('CSAB' if path == 'A' else 'CSAF') if LEAD == 'aoi' else ('CSRB' if path == 'A' else 'CSRF')
+    st2 = await wait_ev(pg, 'td3:cs:start:%s:' % LEAD + want, 3000); ok('%s:move_%s_started' % (path, mv_name), st2, [x[1] for x in await ce(pg)][-5:])
+    hit = await wait_ev(pg, 'td3:hit:', 4000)
     if path == 'A': await pg.wait_for_timeout(10)
     await pg.screenshot(path=OUT + ('kf_%s_impact.png' % path)); ok('%s:impact' % path, hit)
     if path == 'A':
-        await wait_ev(pg, 'csc:crack' if LEAD == 'aoi' else 'csc:sweep', 3000)
+        await pg.wait_for_timeout(300)
     out = await wait_ev(pg, 'amb2:ko:|amb2:fight:', 8000); e = [x[1] for x in await ce(pg)]; ok('%s:handoff' % path, out, e[-6:]); R['ev'] = e
     tB = time.time() - T0['t'] + 1.6
     await pg.wait_for_timeout(1700)
-    fought = any('amb2:fight' in x for x in e); G['L']('OUTCOME', path, 'fight' if fought else 'ko')
+    e = [x[1] for x in await ce(pg)]; fought = any('amb2:fight' in x for x in e); G['L']('OUTCOME', path, 'fight' if fought else 'ko', e[-6:], await J(pg, "JSON.stringify({busy:!!W.busy,amb:!!W.ambOn,game:!!(document.getElementById('game')||{}).classList&&document.getElementById('game').classList.contains('on'),cs3:document.querySelectorAll('canvas.cs3').length})"), G.get('errs', [])[-4:])
     await drain(pg, 40); await clear_dlg(pg, 30); await settle(pg, 8000)
     fr = jl(await J(pg, "JSON.stringify({busy:!!W.busy,amb:!!W.ambOn,ts:W.cscTS||0,csc:!!FFF_CSC.on,on:W.on})")); ok('%s:no_lock_state' % path, not fr['busy'] and not fr['amb'] and not fr['ts'] and not fr['csc'], fr)
     mv = await moved(pg); ok('%s:movement_after_combo' % path, mv[0], mv)
