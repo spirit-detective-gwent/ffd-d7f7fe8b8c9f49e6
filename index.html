@@ -56970,7 +56970,7 @@ function camPan(to, o, done) {
   /* the altar gives the hatch key; the deck lets you take the chute */
   var lore0 = loreLook; loreLook = function (k) { var w = E().nqW = E().nqW || {}; if (k === 'altar' && !w.kKey) { w.kKey = 1; sv(); later(400, function () { toast('Brass key: the deck door is open.'); }); } if (k === 'deck') { w.deck = 1; sv(); } return lore0.apply(this, arguments); };
   NQ.loreLook = loreLook;
-  alias('nq_tome', 'npc_clerk', 0.88, 'Tome-baa'); try { nqOwnLook('nq_tome', 'nq_tomeY', 'nami'); IMG.nq_tome_sit = wUrl('nq_tomeY_sit'); if (typeof SHC !== 'undefined') SHC.nq_tome_sit = 4; if (typeof SHR !== 'undefined') SHR.nq_tome_sit = 4; if (typeof BW_IDS !== 'undefined') BW_IDS.nq_tome = 1; } catch (eOwn) {}
+  alias('nq_tome', 'npc_clerk', 1.0, 'Tome-baa'); /* GGD-348 #19: was 0.88 (seated scale below Sota's 1.0) */ try { nqOwnLook('nq_tome', 'nq_tomeY', 'nami'); IMG.nq_tome_sit = wUrl('nq_tomeY_sit'); if (typeof SHC !== 'undefined') SHC.nq_tome_sit = 4; if (typeof SHR !== 'undefined') SHR.nq_tome_sit = 4; if (typeof BW_IDS !== 'undefined') BW_IDS.nq_tome = 1; } catch (eOwn) {}
   /* v6568-oldwoman: Tome sits in the kitchen; her idle is slower than the default 260ms breath. Reuses celTick. */
   (function () {
     var cio0 = celIdleOf;
@@ -63459,7 +63459,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   wireWho('nq_hase', 'nq_hase', 1.04, 'hase');
   wireWho('nq_mori', 'nq_mori', 1.04, 'mori');
   wireWho('nq_nao', 'nq_nao', 1.04, 'nao');
-  wireWho('nq_haru', 'nq_haru', 0.88, 'haru');
+  wireWho('nq_haru', 'nq_haru', 1.0, 'haru'); /* GGD-348 #19: was 0.88 (painted 62 world px < Sota 69.5) */
 
   /* ---------------- doors + rooms ---------------- */
   /* v6.5.66 (t612u): Minato-s\u014d is the ground floor of the east block (eastS, bottom wall y=3300), not a second building drawn over
@@ -89325,8 +89325,8 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
   Object.assign(HH_BETQ, { mayu: 'Coffee money. Small stakes, clean lines.', gen: 'Dango money on it. Loser buys the box.', koji: 'Expense it. I mean\u2026 a small bet. Very small.',
     dash: 'Tip money, fast. Name it.', hayami: 'A drink\u2019s worth. Ponta keeps the tab honest.', emi: 'Booth money. Loser buys the next song.' });
   /* at = feet (room px), talk = where Ryo stands, th = tag height, sit = seated (legs clipped like the Kissa customers), k = sprite scale */
-  HH_CH.mayu = { ch: 2, n: 'Hoshino Mayu', npc: 'hc2_mayu', pre: 'hc2_mayuY', base: 'npc_clerk', k: 1.04, id: 'c2_gekko', where: 'Kissa Gekko \u00b7 corner table', f: 'aoi', st: 2.25, ai: 'zoner', style: 'Zoner: keeps away, fires from range',
-    at: [472, 708], fa: Math.PI / 2, talk: [472, 780], th: 56, /* GGD-348: was seated INSIDE the t3 table footprint (feet y676 < table z700, legs clipped 52%), so the table plate painted over her whole body and only the ... bubble showed. She now stands full-body on open floor just right of the corner table */
+  HH_CH.mayu = { ch: 2, n: 'Hoshino Mayu', npc: 'hc2_mayu', pre: 'hc2_mayuY', base: 'npc_clerk', k: 1.39, id: 'c2_gekko', where: 'Kissa Gekko \u00b7 corner table', f: 'aoi', st: 2.25, ai: 'zoner', style: 'Zoner: keeps away, fires from range',
+    at: [472, 708], fa: Math.PI / 2, talk: [472, 780], th: 29, /* GGD-348: was seated INSIDE the t3 table footprint (feet y676 < table z700, legs clipped 52%), so the table plate painted over her whole body and only the ... bubble showed. She now stands full-body on open floor just right of the corner table */
     cond: function () { var S = hhC2st(), n = (S.e || {}).n13; return ['paid', 'exch', 'look', 'done'].indexOf(n) >= 0 || (S.q || {}).cq2_n_tin === 9; },
     q: 'You keep looking at my handheld. Blue Lotus, keep-away. Want to get drawn into a corner?',
     walk: [['hc2_mayu', 'I sketch everyone who sits in here. You two make a good silhouette. Ready?'], ['aoi', 'She plays keep-away. Close the gap, don\u2019t chase.']],
@@ -89343,8 +89343,8 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
       [['hc2_gen', 'Thirty years pouring concrete. Grabbing is honest work.']],
       [['hc2_gen', 'Don\u2019t tell my wife about the second box. Or the handheld.'], ['aoi', 'Our lips are sealed.']]],
     first: [['hc2_gen', 'Ha! You threw ME around. Good hands, kid.']], rem: [['hc2_gen', 'Again! Ha. My knees are done.']], loss: [['hc2_gen', 'Got you! That\u2019s a site lift. Bend the knees next time.']] };
-  HH_CH.koji = { ch: 2, n: 'Nakamura K\u014dji', npc: 'hc2_koji', pre: 'hc2_kojiY', base: 'kenta', k: 1.08, id: 'c2_nq_udon', where: 'Kitsune Udon \u00b7 the counter', f: 'masa', st: 2.5, ai: 'turtle', style: 'Turtle: blocks, waits, punishes',
-    at: [810, 454], fa: 0, sit: 1, sitClip: '31%', sitM: 30, talk: [810, 540], th: -22, /* GGD-336: seated ON the fifth counter stool (was the booth bench: only a tiny head showed behind the table, the bubble floated over an empty stool) */
+  HH_CH.koji = { ch: 2, n: 'Nakamura K\u014dji', npc: 'hc2_koji', pre: 'hc2_kojiY', base: 'kenta', k: 1.31, id: 'c2_nq_udon', where: 'Kitsune Udon \u00b7 the counter', f: 'masa', st: 2.5, ai: 'turtle', style: 'Turtle: blocks, waits, punishes',
+    at: [810, 454], fa: 0, sit: 1, sitClip: '31%', sitM: 30, talk: [810, 540], th: -1, /* GGD-336: seated ON the fifth counter stool (was the booth bench: only a tiny head showed behind the table, the bubble floated over an empty stool) */
     cond: function () { return true; },
     q: 'My lunch break got moved to nine p.m. One match. The Ronin waits. You\u2019ll get bored first.',
     walk: [['hc2_koji', 'Spreadsheets all day, then this. Blocking is the only thing I\u2019m good at.'], ['aoi', 'He turtles. Let him swing, then punish.']],
@@ -89361,8 +89361,8 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
       [['hc2_dash', 'I deliver to every arcade on the strip. I hear everything.']],
       [['hc2_dash', 'Long Fang\u2019s like the bike. Lean in and don\u2019t look back.']]],
     first: [['hc2_dash', 'Whoa. You actually blocked that? Nobody blocks that.']], rem: [['hc2_dash', 'Okay, okay. I\u2019m late anyway.']], loss: [['hc2_dash', 'Too slow! Gotta go, gotta go.']] };
-  HH_CH.hayami = { ch: 2, n: 'Hayami Sh\u016bz\u014d', npc: 'hc2_hayami', pre: 'hc2_hayamiY', base: 'npc3_net', k: 1.08, id: 'c2_j6_izak', where: 'Izakaya Tanuki \u00b7 his table', f: 'ryo', st: 3, ai: 'counter', style: 'Counter-puncher: blocks, then answers',
-    at: [1075, 640], fa: Math.PI / 2, sit: 1, talk: [1075, 742], th: 92,
+  HH_CH.hayami = { ch: 2, n: 'Hayami Sh\u016bz\u014d', npc: 'hc2_hayami', pre: 'hc2_hayamiY', base: 'npc3_net', k: 1.36, id: 'c2_j6_izak', where: 'Izakaya Tanuki \u00b7 his table', f: 'ryo', st: 3, ai: 'counter', style: 'Counter-puncher: blocks, then answers',
+    at: [1075, 730], fa: Math.PI / 2, talk: [1075, 800], th: 30, /* GGD-348 v2: was seated behind his table with the lower 52% clipped, so only a tiny head showed over the tabletop and the bubble floated ~73px above it over another NPC; now stands full-body just south of his table */
     cond: function () { return true; },
     pre1: [['j6_ponta', 'Hayami-san. I keep telling you, my regulars are dead.'], ['hc2_hayami', 'Not dead. Pacing myself.'], ['j6_ponta', 'Twenty years of pacing. He used to own the Neon Game Center boards. Go on, kids, he bites.']],
     q: 'Kaze Tenma. I played him when the cabinet was new. Sit. Show me what kids do now.',
@@ -89372,8 +89372,8 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
       [['hc2_hayami', 'Don\u2019t press buttons. Answer them.']]],
     first: [['hc2_hayami', 'Heh. You answered. Been a long time since anyone answered.']], rem: [['hc2_hayami', 'You again. Good. Keeps me awake.']], loss: [['hc2_hayami', 'Patience, kid. The old men always wait.']] };
 
-  HH_CH.emi = { ch: 2, n: 'Sakuraba Emi', npc: 'tn_emi', pre: 'tn_emiY', base: 'npc_clerk', k: 1.04, id: 'c2_j6_kara', where: 'Karaoke Kitsune \u00b7 between sets', f: 'aoi', st: 2.75, ai: 'rush', style: 'Showboat: struts, taunts, then lunges in',
-    at: [960, 680], fa: Math.PI / 2, sit: 1, talk: [960, 762], th: 92,
+  HH_CH.emi = { ch: 2, n: 'Sakuraba Emi', npc: 'tn_emi', pre: 'tn_emiY', base: 'npc_clerk', k: 1.39, id: 'c2_j6_kara', where: 'Karaoke Kitsune \u00b7 between sets', f: 'aoi', st: 2.75, ai: 'rush', style: 'Showboat: struts, taunts, then lunges in',
+    at: [960, 680], fa: Math.PI / 2, talk: [960, 762], th: 30, /* GGD-348 v2: was a floating head (lower 52% clipped, no booth or table in front of her); now stands full-body in the lobby */
     cond: function () { return true; },
     q: 'Booth 2 is mine after this drink. Blue Lotus, showboat rules. You singing or playing?',
     walk: [['tn_emi', 'Idol practice is a long break between songs. One match. I lunge, you panic.'], ['aoi', 'She telegraphs. Don\u2019t buy the taunt, punish the lunge.']],
