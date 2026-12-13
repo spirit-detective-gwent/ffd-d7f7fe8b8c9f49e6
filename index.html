@@ -89315,7 +89315,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
     dash: 'Tip money, fast. Name it.', hayami: 'A drink\u2019s worth. Ponta keeps the tab honest.', emi: 'Booth money. Loser buys the next song.' });
   /* at = feet (room px), talk = where Ryo stands, th = tag height, sit = seated (legs clipped like the Kissa customers), k = sprite scale */
   HH_CH.mayu = { ch: 2, n: 'Hoshino Mayu', npc: 'hc2_mayu', pre: 'hc2_mayuY', base: 'npc_clerk', k: 1.04, id: 'c2_gekko', where: 'Kissa Gekko \u00b7 corner table', f: 'aoi', st: 2.25, ai: 'zoner', style: 'Zoner: keeps away, fires from range',
-    at: [350, 676], fa: Math.PI / 2, sit: 1, talk: [350, 752], th: 92,
+    at: [472, 708], fa: Math.PI / 2, talk: [472, 780], th: 56, /* GGD-348: was seated INSIDE the t3 table footprint (feet y676 < table z700, legs clipped 52%), so the table plate painted over her whole body and only the ... bubble showed. She now stands full-body on open floor just right of the corner table */
     cond: function () { var S = hhC2st(), n = (S.e || {}).n13; return ['paid', 'exch', 'look', 'done'].indexOf(n) >= 0 || (S.q || {}).cq2_n_tin === 9; },
     q: 'You keep looking at my handheld. Blue Lotus, keep-away. Want to get drawn into a corner?',
     walk: [['hc2_mayu', 'I sketch everyone who sits in here. You two make a good silhouette. Ready?'], ['aoi', 'She plays keep-away. Close the gap, don\u2019t chase.']],
