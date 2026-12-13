@@ -32019,11 +32019,13 @@ function c2SideTrail() { var r = W.ryo, a = W.aoi; if (!r || !a) return; W.trail
 function c2PendBanner() { var b = window.__c2PendBanner; if (!b || W.fading || c2Room() !== 'town') return; window.__c2PendBanner = null; try { qBanner(b[0], b[1], b[2]); ev('world:c2:banner:street'); } catch (e) {} }
 /* GGD-335: both leads step cleanly off the doorway threshold onto the street, then control returns at once (cut held < 0.8 s, hard failsafe).
  * intGo parks Aoi 54 px BEHIND Ryo (back toward the door arch), which left her standing in the doorway and let Ryo re-trigger it. */
-function c2StepOut(d, o) { try { var r = W.ryo, a = W.aoi; if (!r || !a || c2Room() !== 'town') return; var R = d && d.r, sg = !R || o[1] >= (R[1] + R[3]) / 2 ? 1 : -1, ex = !R ? o[1] : (sg > 0 ? R[3] : R[1]); /* which side of the door the street is on */
+/* GGD-347: Aoi is in the party whenever the leads step out onto the street; any cutscene that left her sprite hidden/faded (arcade briefing -> Flip walk-out) must not carry onto the street. */
+function c2AoiShow() { try { var a = W.aoi, e = a && a.el; if (!e || a._stg) return; e.style.visibility = ''; e.style.display = ''; e.style.opacity = '1'; if (getComputedStyle(e).visibility === 'hidden') e.style.visibility = 'visible'; } catch (x) {} }
+function c2StepOut(d, o) { try { var r = W.ryo, a = W.aoi; if (!r || !a || c2Room() !== 'town') return; c2AoiShow(); var R = d && d.r, sg = !R || o[1] >= (R[1] + R[3]) / 2 ? 1 : -1, ex = !R ? o[1] : (sg > 0 ? R[3] : R[1]); /* which side of the door the street is on */
     var st = R ? Math.max(24, 44 - sg * (o[1] - ex)) : 40, ty = o[1] + sg * st, tx = o[0]; var ax = tx - 48, ay = ty; /* >= 44 px clear of the door rect, and always a visible 24 px+ step */
     if (typeof okAt === 'function') { for (var i = 0; i < 5 && !okAt(tx, ty); i++) ty -= sg * 10; var fa = function () { for (var j = 0; j < 5; j++) if (okAt(ax, ay - sg * j * 8)) { ay -= sg * j * 8; return true; } return false; }; if (!fa()) { ax = tx + 48; ay = ty; if (!fa()) { ax = tx - 48; ay = ty - sg * 26; if (!fa()) { ax = tx - 48; ay = ty; } } } }
     r.x = o[0]; r.y = o[1]; r.dir = sg > 0 ? 0 : 3; a.x = o[0] - 30; a.y = o[1]; a.dir = r.dir; c2SideTrail(); place(r, 0); place(a, 0); W.path = []; W.arrive = null; r.v = 0; W.cut = true; W.stepOut = 1;
-    var n = 2, fin = function () { if (--n > 0) return; if (!W.stepOut) return; W.stepOut = 0; W.cut = false; r.actMove = 0; a.actMove = 0; c2SideTrail(); window.__c2ExitAt = [r.x, r.y, performance.now()]; ev('world:c2:stepout:done'); c2PendBanner(); };
+    var n = 2, fin = function () { if (--n > 0) return; if (!W.stepOut) return; W.stepOut = 0; W.cut = false; r.actMove = 0; a.actMove = 0; c2SideTrail(); c2AoiShow(); window.__c2ExitAt = [r.x, r.y, performance.now()]; ev('world:c2:stepout:done'); c2PendBanner(); };
     c2Walk(r, tx, ty, 260, fin); c2Walk(a, ax, ay, 260, fin);
     setTimeout(function () { if (W.stepOut) { n = 1; r.actMove = 0; a.actMove = 0; fin(); } }, 600); } catch (e) { W.stepOut = 0; W.cut = false; } }
 function c2Arrive(k) { var S = c2S(); if (k === 'gym' && !S.e.gymIn) { S.e.gymIn = 1; save(); if (c2QA() === CQ.arrive) c2QStep(CQ.arrive, 1);
@@ -75393,8 +75395,9 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     try { if (typeof okAt === 'function' && !okAt(tx, ty)) { tx = r.x - 62; if (!okAt(tx, ty)) { tx = r.x; ty = r.y + 60; } } } catch (e0) {}
     var f = npc('n13flip', sx, sy, Math.PI / 2); TK.flipOutS = f; ev('world:tk:flipout:in'); /* GGD-335: Flip walks up WITHOUT locking the player (no c2busy during his approach) */
     var n = 0, go2 = function () { if (n++) return; W.c2busy = 0;
+      try { c2AoiShow(); } catch (eV) {}
       try { r = W.ryo; tx = r.x + 62; ty = r.y + 6; if (typeof okAt === 'function' && !okAt(tx, ty)) { tx = r.x - 62; if (!okAt(tx, ty)) { tx = r.x; ty = r.y + 60; } } f.x = tx; f.y = ty; place(f, 0); c2Face(f, W.ryo.x, W.ryo.y); c2Face(W.ryo, f.x, f.y); if (W.aoi) c2Face(W.aoi, f.x, f.y); } catch (e) {}
-      talk(FLIPOUT, function () { ev('world:tk:flipout:done');
+      talk(FLIPOUT, function () { ev('world:tk:flipout:done'); try { c2AoiShow(); } catch (eV2) {}
         var m = 0, bye = function () { if (m++) return; try { W.c2a = (W.c2a || []).filter(function (q) { return q.s !== f; }); } catch (eF) {} kill(f); TK.flipOutS = null; ev('world:tk:flipout:gone'); };
         /* GGD-347: control (and Ryo/Aoi's aside) returns the moment Flip's line closes; he strolls back into the arcade on his own (no 3.5 s freeze waiting on him) */
         try { (W.c2a = W.c2a || []).push({ s: f, tx: sx, ty: sy, sp: 150, fa: Math.PI / 2, done: bye }); } catch (eM) { bye(); } setTimeout(bye, 3000); W.c2busy = 0; W.cut = false; ev('world:tk:flipout:ctl'); if (done) done(); }); };
