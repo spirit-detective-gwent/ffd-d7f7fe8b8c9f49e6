@@ -32155,7 +32155,7 @@ function c2QT() { var S = c2S(), id = S.qa; if (!id) return null; var st = S.q[i
     if (st >= 3) tgt = { room: 'gym', x: 740, y: 700, lab: 'Genji', loc: 'Kurogane Boxing Gym \u00b7 Genji' };
     else if (known && S.e.ckGo && st >= 2) tgt = { room: 'town', x: C2BOUNCER[0], y: C2BOUNCER[1] + 70, lab: 'Punk Tetsu', loc: 'Club Kitsune \u00b7 Punk Tetsu\u2019s back office' };
     else if (known) tgt = { room: 'gym', x: 740, y: 700, lab: 'Genji', loc: 'Kurogane Boxing Gym \u00b7 tell Genji' };
-    else tgt = { room: 'town', x: 4385, y: 3272, lab: 'Taro', loc: 'Lantern Alley \u00b7 Taro on the canal boardwalk' };
+    else tgt = { room: 'town', x: 4352, y: 3272, lab: 'Taro', loc: 'Lantern Alley \u00b7 Taro on the canal boardwalk' };
   }
   else if (L[0] === 'punk') tgt = { room: 'town', x: C2W.punk[0], y: C2W.punk[1] - 70, lab: 'Punk', loc: L[1] };
   else if (L[0] === 'gym') tgt = st >= 1 ? { room: 'gym', x: 740, y: 700, lab: 'Genji', loc: 'Kurogane Boxing Gym \u00b7 Genji' } : { room: 'town', x: C2W.doors.gym.at[0], y: C2W.doors.gym.at[1] - 80, lab: 'Gym', loc: L[1] };
@@ -39620,7 +39620,7 @@ c2Pop = function () {
   if (c2Room() !== 'town' || !IMG.enforcer_map) return;
   try {
     if (v640ScoutLive()) { var enf = c2Npc('enforcer', V640_POLE[0] + 34, V640_POLE[1] + 52, 0); enf.el.dataset.npc = 'enforcer'; W.c2n.enforcer = enf; }
-    if (IMG.informant_map) { var inf = c2Npc('informant', 4385, 3346, Math.PI / 2); inf.el.dataset.npc = 'informant'; W.c2n.informant = inf; }
+    if (IMG.informant_map) { var inf = c2Npc('informant', 4352, 3346, Math.PI / 2); inf.el.dataset.npc = 'informant'; W.c2n.informant = inf; }
     v640Dress();
   } catch (e) {}
 };
@@ -45179,7 +45179,7 @@ c2LocksT = function () { if (!c2sOn()) return c2sLocksT0(); var S = c2S(), e = S
 var c2sQT0 = c2QT;
 c2QT = function () { if (!c2sOn()) return c2sQT0(); var S = c2S(); if (S.qa !== CQ.scout) return c2sQT0();
   var e = S.e, d = C2Q[CQ.scout], tgt = e.informant ? { room: 'gym', x: 740, y: 700, lab: 'Genji', loc: 'Kurogane Boxing Gym \u00b7 Genji' }
-    : (e.c2loss | 0) >= 3 ? { room: 'town', x: 4385, y: 3272, lab: 'Taro', loc: 'Lantern Alley \u00b7 Taro on the canal boardwalk' }
+    : (e.c2loss | 0) >= 3 ? { room: 'town', x: 4352, y: 3272, lab: 'Taro', loc: 'Lantern Alley \u00b7 Taro on the canal boardwalk' }
     : { room: 'town', x: (typeof V640_POLE !== 'undefined' ? V640_POLE[0] : 3300), y: (typeof V640_POLE !== 'undefined' ? V640_POLE[1] : 2668) - 40, lab: 'Lucky 7 lane', loc: 'Lantern Alley \u00b7 the man past Lucky 7' };
   return { qid: CQ.scout, kind: 'main', lab: tgt.lab, x: tgt.x, y: tgt.y, dg: 'c2', c2: tgt.room, rooms: [], loc: tgt.loc, n: d ? d.n : C2S_SCOUT.n }; };
 var c2sQD0 = c2QDetail;
@@ -45550,7 +45550,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     var st = S();
     if (st && (st.e.ckNamed || st.e.infLeft) && !(W.c2n && W.c2n.informant)) {
       out = out.filter(function (t) { return t.key !== 'c2_town:informant'; });
-      out.push({ key: 'c2_town:informant:gone', lab: 'Look', x: 4385, y: 3346 - 96, ax: 4385, ay: 3346 + 36, R: 96, fn: function () { scene(null, [['', '<p class="dim">The man is gone. Just the last lantern and the smell of oden.</p>']]); } });
+      out.push({ key: 'c2_town:informant:gone', lab: 'Look', x: 4352, y: 3346 - 96, ax: 4352, ay: 3346 + 36, R: 96, fn: function () { scene(null, [['', '<p class="dim">The man is gone. Just the last lantern and the smell of oden.</p>']]); } });
     }
     return out;
   };
@@ -45595,7 +45595,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     if (st.qa === CQ.scout) {
       var E = st.e, d = C2Q[CQ.scout], tgt;
       if (E.informant || heardPunk()) tgt = { room: 'gym', x: 740, y: 700, lab: 'Genji', loc: 'Kurogane Boxing Gym \u00b7 Genji' };
-      else if ((E.c2loss | 0) >= 3) tgt = { room: 'town', x: 4385, y: 3272, lab: 'Taro', loc: 'Lantern Alley \u00b7 Taro on the canal boardwalk' };
+      else if ((E.c2loss | 0) >= 3) tgt = { room: 'town', x: 4352, y: 3272, lab: 'Taro', loc: 'Lantern Alley \u00b7 Taro on the canal boardwalk' };
       else if (E.herbBrief || E.sumire) tgt = { room: 'town', x: (typeof V640_POLE !== 'undefined' ? V640_POLE[0] : 3300), y: (typeof V640_POLE !== 'undefined' ? V640_POLE[1] : 2668) - 40, lab: 'Lucky 7 lane', loc: 'Lantern Alley \u00b7 the man past Lucky 7' };
       else tgt = { room: 'clinic', x: 640, y: 520, lab: 'Tsukikage', loc: 'Lantern Alley \u00b7 Tsukikage Herbal Apothecary' };
       return { qid: CQ.scout, kind: 'main', lab: tgt.lab, x: tgt.x, y: tgt.y, dg: 'c2', c2: tgt.room, rooms: [], loc: tgt.loc, n: d ? d.n : C2S_SCOUT.n };
@@ -46579,7 +46579,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     ['club_south', 3070, 1580, 140],
     ['tower_door', 3000, 3770, 160],
     ['ban_lamp', 3300, 2690, 180],
-    ['informant', 4385, 3346, 180],
+    ['informant', 4352, 3346, 180],
     ['arcade_door', 2180, 3352, 70], /* 13t: 120 covered the whole Punk apron (their only walkable turf) */
     ['gamectr_door', 3680, 1630, 120],
     ['X1', 1900, 1800, 280],
@@ -48333,7 +48333,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
    This pack applies last and wraps the 13l hooks. It does not rewrite the first
    Punk Tetsu lead, and it does not touch /workspace/pub or official index.html. */
 (function () {
-  var INF_X = 4385, INF_Y = 3346; /* Erik t1942u: Taro stands on the canal boardwalk between the bench and the streetlight (Hase Repair / Minato-s\u014d); v6.5.60 had him at the east wall 4850,2690 */
+  var INF_X = 4352, INF_Y = 3346; /* Erik t1942u: Taro stands on the canal boardwalk between the bench and the streetlight (Hase Repair / Minato-s\u014d); v6.5.60 had him at the east wall 4850,2690 */
   var POST = [['informant', 'Already told you.']];
   function on() { return typeof chN !== 'function' || chN() === 2; }
   function inTown() { return typeof c2Room !== 'function' || c2Room() === 'town'; }
@@ -48516,7 +48516,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
   (function terrSpots() {
     var T = root.C2TERR_SPOTS = {
       nails: { who: 'npc_clerk', at: [2575, 2238], wall: 'N', loc: 'Ch\u016b\u014d Sh\u014dtengai \u00b7 the STREET stall by the north arch' }, /* Erik t1942u: Mina tends the STREET stall (moved to the north arch, right wall); she faces its counter (wall N) */
-      masa: { who: 'informant', at: [4385, 3346], wall: 'N', loc: 'Minato-s\u014d \u00b7 the boardwalk' }, /* Taro: the informant's own post (INF_X/INF_Y) on the boardwalk between Hase Repair and Minato-s\u014d; he is not in PEOPLE */
+      masa: { who: 'informant', at: [4352, 3346], wall: 'N', loc: 'Minato-s\u014d \u00b7 the boardwalk' }, /* Taro: the informant's own post (INF_X/INF_Y) on the boardwalk between Hase Repair and Minato-s\u014d; he is not in PEOPLE */
       goda: { who: 'npc_courier', at: [505, 1205], wall: 'S', loc: 'Bath Row \u00b7 the food stall by Kitsune-no-Yu' }, /* Stallkeep Hana: in front of the food stall (was the NEWS kiosk), facing its counter (wall S = she faces north) */
       jin: { who: 'npc_ramen', at: [4132, 1640], wall: 'N', loc: 'Neon Strip \u00b7 Izakaya Tanuki' } }; /* Old Man Tetsuo: under the Izakaya Tanuki banner, clear of the Game Center door */
     ['nails', 'goda', 'jin'].forEach(function (k) { var t = T[k], P = PBY[t.who]; if (P) { P.at = t.at.slice(); P.loc = t.loc; } });
@@ -55544,7 +55544,7 @@ function camPan(to, o, done) {
   function facades2() { facades(); if (on() && inTown()) propSwap(); }
   NQ.facades = facades2;
   /* ================= Lantern Alley (Ban's lantern post, the one way east). Gray-coat men stand beside Kager\u014d in the rooftop shrine. ================= */
-  var INF = [4385, 3346], POLE = (typeof V640_POLE !== 'undefined' && V640_POLE) || [3300, 2668];
+  var INF = [4352, 3346], POLE = (typeof V640_POLE !== 'undefined' && V640_POLE) || [3300, 2668];
   /* placeholder: two of Kager\u014d's men (not a gang) flank Kager\u014d in the Central Tower rooftop shrine. The informant stays in Lantern Alley. Interior path + Ban comes later. */
   var KR = (C2LM.roof && C2LM.roof.bat) || [640, 380];
   var GRAYS = [[KR[0] - 90, KR[1] + 40, Math.PI / 2], [KR[0] + 90, KR[1] + 40, Math.PI / 2]];
@@ -74824,7 +74824,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
      (finite, one rAF run); the quay crew holds him and two parked bikes, the approach crew a bike roadblock. All sprites are the existing full-body sheets; the
      bikes are code-painted SVG props. Nothing runs unless Ryo is in town near a Masa street. */
   var SHOP = {
-    br: { who: 'npc_ramen', at: [3566, 3498], fa: 0, c: [3611, 3540] }, mi: { who: null, use: function () { var q = W.c2n && W.c2n.informant; return q && q.el && q.el.parentNode ? q : null; }, at: [4385, 3346], fa: Math.PI / 2, c: [4500, 3362] } /* GGD-324: Mina stays only at her Nails post; Minato-so's resident is Taro (no extra sprite) */,
+    br: { who: 'npc_ramen', at: [3566, 3498], fa: 0, c: [3611, 3540] }, mi: { who: null, use: function () { var q = W.c2n && W.c2n.informant; return q && q.el && q.el.parentNode ? q : null; }, at: [4352, 3346], fa: Math.PI / 2, c: [4500, 3362] } /* GGD-324: Mina stays only at her Nails post; Minato-so's resident is Taro (no extra sprite) */,
     qy: { who: 'npc_courier', at: [3838, 3692], fa: 0, c: [3950, 3706] }, ap: { who: null, use: function () { var d = root.FFF_DKW; return d && d.s && d.s.el && d.s.el.parentNode ? d.s : null; }, at: [4600, 3686], fa: Math.PI / 2, c: [4550, 3706] } /* GGD-324: Bunta the yard hand (FFF_DKW); the train attendant stays at the north station */
   };
   var BIKES = { qy: [[3930, 3738], [4040, 3742]], ap: [[4470, 3742], [4560, 3746], [4660, 3738]] };
@@ -81082,7 +81082,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   /* beat 7: Jin's briefing b0 - "G\u014dda first" */
   function briefing() { go('b0'); lockIn(true);
     talk([['jr_ogata', 'Boss wants you back at the table.'], ['mb2_game', 'You watched my hands. Good. Everyone at this table watches my hands. Nobody says anything.'], ['mb2_game', '{slow}That\u2019s a house rule.{/slow}'],
-      ['mb2_game', 'G\u014dda first. The old man holds the west side. Five streets and a bathhouse full of shops he squeezed empty.'], ['mb2_game', 'Empty shops are rooms. Rooms take cabinets. You take his streets, I fill them.'],
+      ['mb2_game', 'G\u014dda first. The old man holds the west side. Four streets and a bathhouse full of shops he squeezed empty.'], ['mb2_game', 'Empty shops are rooms. Rooms take cabinets. You take his streets, I fill them.'],
       ['j6_kanzaki', 'His crews post a rule on every corner. Read the card over their heads before you walk in.'], ['mb2_game', 'Hotel Row and West Side Street first. Then the far ones. Then Bath Row and his door man.'],
       ['aoi', '{quiet}And the shopkeepers?{/quiet}'], ['mb2_game', 'They\u2019ll have a new landlord. Go.']], function () { lockIn(false); W.jrBusy = 0; go('gs'); qOpen(Q.goda); }); }
   JR.briefing = briefing;
@@ -81927,7 +81927,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     tk_br: [{ x: 3572, y: 3470, wall: 'W' }], tk_mi: [{ x: 4620, y: 3316, wall: 'N' }], tk_qy: [{ x: 4060, y: 3676, wall: 'N' }], tk_ap: [{ x: 4640, y: 3676, wall: 'N' }],
     tk_ch: [{ x: 1800, y: 1660, wall: 'N' }, { x: 1990, y: 1664, wall: 'N' }], tk_es: [{ x: 3520, y: 2240, wall: 'W' }, { x: 3700, y: 2360, wall: 'E' }], tk_ne: [{ x: 4300, y: 1664, wall: 'N' }, { x: 4470, y: 1668, wall: 'N' }]
   };
-  var TKV = { tk_br: { who: 'npc_ramen', at: [3566, 3498], wall: 'W' }, tk_mi: { who: 'informant', at: [4385, 3346], wall: 'N' }, tk_qy: { who: 'npc_courier', at: [3838, 3692], wall: 'W' }, tk_ap: { who: 'nq_bunta', at: [4600, 3686], wall: 'N' } };
+  var TKV = { tk_br: { who: 'npc_ramen', at: [3566, 3498], wall: 'W' }, tk_mi: { who: 'informant', at: [4352, 3346], wall: 'N' }, tk_qy: { who: 'npc_courier', at: [3838, 3692], wall: 'W' }, tk_ap: { who: 'nq_bunta', at: [4600, 3686], wall: 'N' } };
   /* the crew that lost each street (for FFF_NAILS_RETAKE) */
   var LOST = { udon: 'c2_boso', waga: 'c2_boso', west: 'c2_hustler', hotel: 'c2_hustler', wall: 'c2_hustler', door: 'c2_hustler', tk_br: 'c2_boso', tk_mi: 'c2_boso', tk_qy: 'c2_boso', tk_ap: 'c2_boso', tk_ch: 'c2_suit', tk_es: 'c2_suit', tk_ne: 'c2_suit' };
   var GANGID = { H: 'c2_hustler', R: 'c2_boso', S: 'c2_suit', P: 'c2_punk' };
@@ -81964,8 +81964,9 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     /* a resident with a live side quest (offered / active / ready to hand in) is never turned (a turned one un-turns when a quest opens), so the quest and its tag keep working;
        they still count as the block's residents (no extras added). They turn once no quest is live for them. */
     if (res.length) return res.filter(function (s) { return !sqOpen(s); }).map(function (s) { var v = TKV[id], who = s.el.dataset.npc || s.el.dataset.who; return { x: s.x, y: s.y, wall: (v && v.who === who) ? v.wall : wallFor(r, s.x, s.y), who: who, vend: 1 }; });
+    if (TKV[id]) return []; /* GGD-330 (Erik t2111u): a takeover street whose own local (Ramen man / Taro / Courier / Bunta) is not spawned yet or turns through its own module gets NO added bystanders (they stacked 29px from the vendor once he spawned) */
     var zs = NT.ZS && NT.ZS[id]; if (zs && zs.length) { extra = zs; cast = zs.map(function (p, i) { return p.who || (cast || [])[i]; }); } /* a street's own two empty-block spots (FFF_TURFMAP def.empty) */
-    var ps = (extra || []).slice(0, 2); if (ps.length === 1) { var q = ps[0], w = q.wall || 'N'; ps.push({ x: q.x + (w === 'N' || w === 'S' ? 48 : 0), y: q.y + (w === 'N' || w === 'S' ? 0 : 48), wall: w }); }
+    var ps = (extra || []).slice(0, 2); if (ps.length === 1) { var q = ps[0], w = q.wall || 'N'; ps.push({ x: q.x + (w === 'N' || w === 'S' ? 96 : 0), y: q.y + (w === 'N' || w === 'S' ? 0 : 96), wall: w }); }
     return ps.map(function (p, i) { return { x: p.x, y: p.y, wall: p.wall || 'N', who: (cast || [])[i] || POOL[(hash(id) + i) % POOL.length] }; }); }
   function want() {
     var W2 = {};
