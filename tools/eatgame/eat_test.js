@@ -56,6 +56,17 @@ for (const it of Object.keys(SODAS)) {
   ok(sk.w >= 0.25 && sk.w <= 0.72, it + ' skilled play wins about half the time (gold band + twist): ' + fmt(sk));
   ok(okay.w <= 0.35 && okay.w < sk.w, it + ' an average player rarely wins: ' + fmt(okay));
 }
+/* GGD-378 phase 2 step B: the seven prep games (udon trio + four drinks) each have their own twist, no primitive on more than two foods */
+const XT = { kake: 'slosh', tsukimi: 'pause', nabe: 'vent', hojicha: 'pause', mugi: 'gulp', oolong: 'cue', cancoffee: 'cue' };
+ok(Object.keys(XT).every(k => I[k] && I[k].xtw === XT[k]), 'kake / tsukimi / nabe / hojicha / mugi / oolong / cancoffee each have a twist: ' + JSON.stringify(XT));
+const xc = {}; Object.values(XT).forEach(v => { xc[v] = (xc[v] || 0) + 1; }); ok(Object.values(xc).every(n => n <= 2), 'no twist on more than two foods: ' + JSON.stringify(xc));
+for (const it of Object.keys(XT)) {
+  const m12 = run(it, 12), m6 = run(it, 6), m15 = run(it, 1.5), hd = run(it, 'hold'), okay = run(it, 'okay'), sk = run(it, 'skill');
+  ok(m12.w === 0 && m6.w === 0 && m15.w === 0, it + ' mashing 12/s, steady 6/s and careless 1.5/s never win: ' + fmt(m12) + ' / ' + fmt(m6));
+  ok(hd.w === 0, it + ' holding / steady slurping never wins: ' + fmt(hd));
+  ok(sk.w >= 0.25 && sk.w <= 0.72, it + ' skilled play wins about half the time: ' + fmt(sk));
+  ok(okay.w <= 0.35 && okay.w < sk.w, it + ' an average player rarely wins: ' + fmt(okay));
+}
 /* soda untouched */
 ok(I.ramune.chug === 0.20 && I.cola.chug === 0.22 && I.ramune.rec === 0.11, 'soda chug / recovery numbers unchanged (fizz rates retuned in GGD-378 phase 2)');
 ok(E._sim('ramune', 'skill', 1).res !== 'bad' && E._sim('ramune', 'fail', 1).cause === 'overflow', 'soda bots: skilled does not go bad, a holder overflows');

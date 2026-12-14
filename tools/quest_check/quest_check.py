@@ -83,12 +83,14 @@ def static_eatg(r, S):
     i = t.find('var ITEMS = {\n/* GGD-51 eatg */'); j = t.find('root.EATG = {', i)
     if i < 0 or j < 0: r.add('minigame', 'eatg_table_found', 'FAIL', 'EATG ITEMS table anchor missing', ''); return {}
     blk = t[i:j]; starts = [(m.group(1), m.group(2), m.start()) for m in re.finditer(r"\n  ([a-z0-9_]+): \{ game: '(\w+)'", blk)]
+    starts += [(m.group(1), m.group(2), m.start()) for m in re.finditer(r"\n\s*ITEMS\.([a-z0-9_]+) = \{ game: '(\w+)'", blk)]   # GGD-378 ph2: items defined inside the udon IIFE (kake, tsukimi, nabe) and the new drinks
+    starts.sort(key=lambda x: x[2])
     items = {}
     for k, (name, game, pos) in enumerate(starts):
         end = starts[k + 1][2] if k + 1 < len(starts) else len(blk); seg = blk[pos:end]; head = seg.split('rows:')[0]
         num = {a: float(b) for a, b in re.findall(r"\b(\w+): (-?\d+(?:\.\d+)?)(?=[,\s}])", head) if a not in ('base', 'startHp', 'startSp')}
         flags = sorted(f for f in ('pull', 'tofu', 'curry', 'ice', 'egg', 'prep') if re.search(r"\b%s: " % f, head))
-        tier = (re.search(r"tier: '(\w+)'", head) or [None, ''])[1]; kind = (re.search(r"kind: '(\w+)'", head) or [None, ''])[1]; tw = (re.search(r"\btw: '(\w+)'", head) or [None, ''])[1]   # GGD-378: the bite twist is part of the mechanic
+        tier = (re.search(r"tier: '(\w+)'", head) or [None, ''])[1]; kind = (re.search(r"kind: '(\w+)'", head) or [None, ''])[1]; tw = (re.search(r"\btw: '(\w+)'", head) or [None, ''])[1]; tw = tw or (re.search(r"\bxtw: '(\w+)'", head) or [None, ''])[1] or (re.search(r"\bxtw: '(\w+)'", seg) or [None, ''])[1]   # GGD-378: the bite twist is part of the mechanic
         win = (re.search(r"win: \['WIN', '([^']*)'", seg) or [None, ''])[1]; en = (re.search(r"\ben: '([^']*)'", head) or [None, ''])[1]; tag = (re.search(r"tag: '([^']*)'", head) or [None, ''])[1]
         items[name] = {'game': game, 'tier': tier, 'kind': kind, 'num': num, 'flags': flags, 'win': win, 'en': en, 'tag': tag, 'line': S.ln(i + pos + 1), 'tw': tw, 'sig': json.dumps([game, tier, num, flags, tw], sort_keys=True)}
     r.facts['eatg_items'] = {k: {x: v[x] for x in ('game', 'tier', 'kind', 'win', 'line')} for k, v in items.items()}
