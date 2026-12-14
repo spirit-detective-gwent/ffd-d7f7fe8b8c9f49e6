@@ -1,0 +1,78 @@
+{
+ "_doc": "Building registry for tools/building_check. Rooms and doors are DISCOVERED from the game data (INT / C2R / spots / tags) by walking every door; 'seed_rooms' only adds rooms that are not reachable through a plain door in the checked state. 'crew' = regex of the only enemy ids allowed inside (owning boss's crew). 'exempt' = NPC ids exempt from corruption. 'stage_floor' = declared battle-stage floor lines (screen px at 390x844) once a stage template declares them.",
+ "goda_bathhouse": {
+  "name": "Kitsune-no-Yu Bathhouse (Gōda's base)",
+  "type": "base",
+  "owner": "Gōda",
+  "entry": "sento",
+  "town_spot": "lm_sento",
+  "seed_rooms": [
+   "sento",
+   "sentoU",
+   "sentoK"
+  ],
+  "crew": "^(c2_hustler|c2_doorman|mb2_sento)",
+  "boss": "mb2_sento",
+  "state_keys": [
+   "gb"
+  ],
+  "zones_js": "(function(k,x,y){try{return FFF_GB.roomOf(k,x,y)}catch(e){return null}})"
+ },
+ "masa_depot": {
+  "name": "Subway Freight Depot (Masa's base)",
+  "type": "base",
+  "owner": "Masa",
+  "entry": "dyard",
+  "town_spot": "lk_depot",
+  "seed_rooms": [],
+  "crew": "^(c2_boso|c2_bosoD|mb2_depot)",
+  "boss": "mb2_depot",
+  "state_keys": [
+   "mdep"
+  ],
+  "setup_js": "(function(){var e=c2S().e;e.ns=e.ns||{};e.ns.cl=Object.assign(e.ns.cl||{},{key_cold:1,key_loft:1,key_lift:1,endo:1,kenta:'out',six:1,rag:1});save();return 1})()"
+ },
+ "casino_back": {
+  "name": "Club Kitsune back rooms (casino)",
+  "type": "base",
+  "owner": "Jin (Suits) / Tetsu",
+  "entry": "cadoor",
+  "seed_rooms": [
+   "cadoor",
+   "ckback",
+   "ckoff"
+  ],
+  "crew": "^(c2_suit|ck_dealer|ck_tetsu)",
+  "boss": "ck_tetsu",
+  "state_keys": [
+   "ca"
+  ]
+ },
+ "gc_back": {
+  "name": "Neon Game Center back rooms",
+  "type": "base",
+  "owner": "Jin",
+  "entry": "gcback",
+  "seed_rooms": [
+   "gcback",
+   "gccard",
+   "gccam"
+  ],
+  "crew": "^(c2_suit|j6_)",
+  "boss": "",
+  "state_keys": []
+ },
+ "kissa_gekko": {
+  "name": "Kissa Gekko (coffee house)",
+  "type": "shop",
+  "owner": "",
+  "entry": "gekko",
+  "town_spot": "",
+  "seed_rooms": [
+   "gekko"
+  ],
+  "crew": "^$",
+  "boss": "",
+  "state_keys": []
+ }
+}

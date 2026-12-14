@@ -1,0 +1,133 @@
+# People Standard: The Blade and the Flame
+
+The single reference for every person added to or changed in the game, from Chapter 2 on: citizens, shop staff and regulars, enemies, sub-bosses, bosses, Kitsune BOY players, Shōnen Showdown rivals, story characters and companions. Erik asked for it on Dec 14, 2026, next to the Building Standard.
+
+**Run the checker before showing Erik anything.** Run `tools/people_check` on every new or changed person before showing him, and again in the final audit before publishing. Send him the review sheets with the screenshots. See `tools/people_check/README.md`.
+
+Tags:
+- **[auto]**: `tools/people_check` verifies it and reports FAIL / WARN.
+- **[manual]**: needs eyes. The report lists it under "Manual items" and the review sheets give you what you need to judge it.
+
+This document is written in general terms so later chapters reuse it. A **faction** is whoever an enemy serves (a boss's crew, a gang, a cult, a monster type). A **controller** is whatever controls a person's area right now (a boss, a faction, a curse), or nobody once the area is freed. Chapter-specific facts live only in the Chapter sections at the end.
+
+---
+
+## Process
+
+1. **Registry entry and portrait first.** Before drawing a sprite, write the person's registry entry (see Core 8) and make the portrait. The sprite is drawn from the portrait.
+2. **Build on the standard**: sprite, placement, lines, corruption versions, art for their role.
+3. **Run `tools/people_check`** (report-only). Fix every FAIL. Explain every WARN in the message to Erik.
+4. **Review sheet.** Include the portrait | sprite | battle close-up sheet (and the boss eyes + portrait sheet) with whatever you show Erik. Look at them yourself first.
+5. When Erik catches a problem, add a dated rule to the Lessons log and, where possible, a check to the checker.
+
+---
+
+## Core: applies to everyone
+
+### 1. Permanent, named, placed
+- **[auto]** Every person has a name, a home (a street or a building), a job or role, and a fixed spot. Permanent by default: no random or temporary spawning. *Checks P1 (no registry entry), P3 (random spawn code).*
+- The only exceptions are enemies, and the enemy a resident's first talk calls in.
+- **[auto]** Each named person lives in exactly one place. A street resident is never also inside a shop, and nobody is drawn twice on a map. A scripted story move must remove the first copy. *Checks P2, P4.*
+
+### 2. Portrait first, sprite second
+- **[manual]** The sprite matches the portrait in hair, outfit, build and age. Full body, correct from every facing direction.
+- **[auto]** Never smaller than Sota, the smallest character (painted height, measured with the alpha method of regression check #19). Seated people are measured by sprite scale. *Check S1.*
+- **[manual]** Seated people are drawn with legs on the seat. A clipped or legless body is accepted only when a real counter, table or other object is drawn in front of it (regression check #17 covers clipping).
+- **[manual]** Hand-drawn or painted quality only: never crude canvas primitives (ovals, trapezoids, disconnected hands) or CSS scale/rotate squashes. No fox or "Fox Fire" branding on new art.
+
+### 3. Placement
+- **[auto]** Outdoors: against a building wall facing the street, never covering a door, alley entrance, lantern or exit spawn. *Checks O4, O5.*
+- **[auto]** Every street block has **2 to 3** fixed outdoor residents. 0 or 1 fails, and more than 3 fails. *Checks O1, O2.*
+- **[auto]** Outdoor residents stand at least **160 px** apart. *Check O3.*
+- Indoors: at their station (behind the counter, at their table). **[manual]**
+
+### 4. Shops have their own regulars
+- **[auto]** Each shop has its own fixed regulars besides the keeper, and they are the same people on every visit. They are not borrowed from the street (see Core 1). *Checks R1, R2.*
+- **[manual]** Regulars have their own lines and habits written for that shop.
+
+### 5. Talk
+- **[auto]** The talk bubble is centred just above the head (painted head top, not the sprite box). *Check B1.*
+- **[manual]** A first line and a repeat line, and lines that react to story state (takeover, after the boss, freed).
+
+### 6. Alive
+- **[manual]** An idle animation and one small habit (sweeping, checking a phone).
+
+### 7. Corruption: whatever controls the area controls the person
+- If a person can be controlled, their look (glow), lines, portrait and the faction they call in all follow whoever currently controls their area. A person freed shows the plain look and the plain portrait. **[auto]** *Checks C1, C3, C5.*
+- **[auto]** The lines name only the current controller, never another one. *Check C3.*
+- **[auto]** A takeover never adds, removes or swaps people. *Check C4.*
+- **[manual]** The possessed portrait looks controlled: blank or strained face, empty glowing eyes, a darker cast, never smiling. The neutral portrait may smile.
+- **[auto]** Exempt people are never turned, and the game's exempt list matches this document's. *Checks C2, C6.*
+- **[auto]** Every controllable person has a neutral and a possessed portrait file. *Checks A1, A2.*
+
+### 8. One registry entry per person
+Home, sprite, portraits, lines for each state (first, repeat, controlled by each controller, freed) and role, in one place. **[auto]** A person drawn in the world but missing from every registry is flagged (P1).
+
+---
+
+## Role: citizens and shop staff
+Core applies as written. Shop staff are the keeper of one building and follow that building's controller indoors.
+
+## Role: enemies
+- **[auto]** Belong to one faction, use its look, and appear only where that faction belongs (its ground, its base). *Check E1.*
+- **[manual]** The overworld sprite, battle close-up and portrait are the same person, with scared and hurt faces.
+- **[auto]** Bumping into one loads exactly that enemy, with feet planted on the place's battle stage (loading checked; feet are manual). *Check E2.*
+- **[auto]** Each has its own move, or an "Elite X" move if it has none. *Check E3.*
+- **[auto/manual]** Level and rewards come from `docs/GAME_BALANCE.md`. The checker only confirms the doc names them (E4). Matching the numbers is manual.
+- **[manual]** Spawn only in intentional groups, never stacked by accident. Patrols stay off doors.
+- **[manual]** Defeat lines and boss lines go only to the right character and are never repeated by minions.
+- **[auto]** Close-up model art exists for double and triple combo moves: the scared and hurt faces, and the battle figure. *Checks A5, A6.*
+
+## Role: sub-bosses and lieutenants
+- **[manual]** A briefing scene, their own turf or base, a signature move.
+- **[auto]** An eyes close-up for the cut-in, and a high-quality portrait. *Checks A3, A4.*
+- **[manual]** The portrait is sharp at 390x844: read `sheets/bosses_NN.png`.
+
+## Role: bosses
+Everything in the sub-boss section, plus **[manual]** an entrance scene, music, the boss door card, and a before/after world state once they are beaten.
+
+## Role: Kitsune BOY players and Showdown rivals
+- **[auto]** The challenger box is gold while they have money and gray only after they run out; they start with money. *Check H1.*
+- **[manual]** A purse and bet range, win and loss lines, a Records entry, and seated poses where seated.
+- They are exempt from corruption.
+
+## Role: story characters and companions
+- **[manual]** Lines that react to story beats, and consistent art across every scene.
+
+---
+
+## Chapter 2
+
+**Controllers (bosses):** Nails, Masa, Gōda, Jin. Each controls a ground of streets and the buildings tied to them.
+
+| Boss | Faction | Colour | Called-in enemy |
+|---|---|---|---|
+| Nails | Punks | #c42830 | c2_punk |
+| Gōda | Hustlers | #e8a828 | c2_hustler |
+| Jin | Syndicate | #4070dc | c2_suit |
+| Masa | Riders | #1f7a72 | c2_boso |
+
+**Exempt from corruption:** Shōnen Showdown players (Mayu, Gen, Kōji, Dash, Hayami, Emi), Genji, the Central Station attendant, Dr. Tsukikage (the herbalist), and Sada as a lieutenant.
+
+**Block rules (Erik, Dec 14, 2026):** 2 to 3 fixed outdoor residents per street block, 160 px apart. The fixed-resident table is `FFF_ROSTER.OUT`; shop regulars come from `FFF_NT`.
+
+**Showdown players** all start with money, so all six show the gold challenger box from a fresh Chapter 2 start. Several only appear after a story step; the checker triggers that step first (`hh_seed` in `chapters.json`).
+
+The rules for this chapter live in `tools/people_check/chapters.json`. A later chapter adds its own section here and its own entry there; the core never changes.
+
+---
+
+## Lessons
+
+Newest first. Add a dated rule here every time Erik catches a people problem.
+
+- **Dec 14, 2026: Shops have their own fixed regulars; a named person lives in exactly one place.** No street resident also appears inside a shop. Each shop's regulars belong to that shop. Core 1 and 4, checks P4, R1, R2.
+- **Dec 14, 2026: Every street block has 2 to 3 fixed outdoor residents, 160 px apart.** The old rule was "at most 3, 90 px apart", which allowed empty blocks. Core 3, checks O1 to O3.
+- **Dec 14, 2026: Possessed portraits must not smile.** Smiling possessed faces looked friendly. They now show slack or strained faces, empty glowing eyes and a darker purple cast. Core 7 (manual).
+- **Dec 14, 2026: A sprite must match its portrait.** Fumi's sprite did not match her portrait; it was redrawn with the green kerchief over grey hair. Core 2 (manual: the sheet puts them side by side).
+- **Dec 14, 2026: A takeover never adds, removes or swaps people.** The takeover used to add or swap townsfolk, and some streets filled spots from a random pool of turned citizens. Replaced by fixed residents whose look changes. Core 1 and 7, check C4.
+- **Dec 13, 2026: Controlled people follow the controller of their own area.** A citizen showed the wrong boss's corruption. Look, lines and portrait must come from the boss controlling that street or building. Core 7, checks C1 and C3.
+- **Dec 13, 2026: Nobody is smaller than Sota.** Undersized NPCs (about half Ryo's height) slipped through a visibility check. Core 2, check S1.
+- **Dec 13, 2026: Seated NPCs have legs on the seat.** Legless seated NPCs were hidden by a seated-pose exemption. A clipped body passes only when a real object is drawn in front of it. Core 2 (manual, plus regression check #17).
+- **Dec 12, 2026: No duplicate residents.** The same person appeared twice on a map. Regression check #16 flags duplicate ids and names; this standard's checks P2 and P4 extend it across maps. Core 1.
+- **(Undated) Minions repeated Kanata's defeat line.** Defeat and boss lines belong only to the character they were written for. Enemy role (manual).

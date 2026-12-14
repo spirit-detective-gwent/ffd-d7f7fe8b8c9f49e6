@@ -1,0 +1,79 @@
+{
+ "2": {
+  "_doc": "Chapter-level rules for people_check (the Chapter 2 section of docs/PEOPLE_STANDARD.md). People themselves are discovered from the game data, never listed here.",
+  "controllers": [
+   "nails",
+   "masa",
+   "goda",
+   "jin"
+  ],
+  "boss_names": {
+   "nails": "Nails",
+   "masa": "Masa",
+   "goda": "G(ō|o)da",
+   "jin": "\\bJin\\b"
+  },
+  "factions": {
+   "nails": {
+    "name": "Punks",
+    "enemy": "c2_punk",
+    "color": "#c42830",
+    "gcol": "P",
+    "name_re": "nails|arcade|^arc$"
+   },
+   "masa": {
+    "name": "Riders",
+    "enemy": "c2_boso",
+    "color": "#1f7a72",
+    "gcol": "R",
+    "name_re": "masa|depot|^dep$"
+   },
+   "goda": {
+    "name": "Hustlers",
+    "enemy": "c2_hustler",
+    "color": "#e8a828",
+    "gcol": "H",
+    "name_re": "goda|gōda|sento|^bat$"
+   },
+   "jin": {
+    "name": "Syndicate",
+    "enemy": "c2_suit",
+    "color": "#4070dc",
+    "gcol": "S",
+    "name_re": "jin|game|^neo$"
+   }
+  },
+  "exempt_re": "^(hc2_|tn_emi|genji|kurogane|npc_attendant|attendant|tsukikage|sumire|nq_sada)",
+  "exempt_doc": "Shōnen Showdown players, Genji, the Central Station attendant, Dr. Tsukikage, Sada (lieutenant)",
+  "generic_enemy_re": "^(c2_(punk|suit|boso|hustler)|chinpira|hb_|ns_hire)",
+  "chapter_char_re": "(^c2_|^mb2_|^n13|^j6_|^ns_|^hb_|Kitsune-Ch|Chūō|Kitsune-no-Yu|Club Kitsune|Lantern Alley|Canal|Neon|Hold)",
+  "lieutenant_title_re": "Lieutenant|Door Man",
+  "story_re": "^(genji|kurogane|sumire|tsukikage|s_boy|hc_sota|sota)",
+  "no_portrait_re": "^$",
+  "min_spacing": 160,
+  "bubble_gap_max": 26,
+  "bubble_dx_max": 12,
+  "fight_samples": 6,
+  "manual": [
+   "Portrait-to-sprite match (hair, outfit, build, age): read the sheets/people_*.png rows",
+   "Possessed portraits look controlled (blank/strained, empty glowing eyes, darker cast, never smiling); neutral may smile",
+   "Art quality: painted/hand-drawn, no canvas primitives or CSS squashes, no fox / Fox Fire branding",
+   "Correct in every facing direction; seated people drawn with legs on the seat (check #17 covers clipping)",
+   "Idle animation and a small habit for each person",
+   "Lines react to story state (first / repeat / takeover / after the boss); boss and defeat lines only on the right character",
+   "Sub-boss / boss briefing and entrance scenes, music, boss door card, before/after world state",
+   "Showdown: gray box only after a player actually runs out (play a player broke), win/loss lines, Records entry",
+   "Enemy level and rewards match docs/GAME_BALANCE.md numbers (E4 only checks the doc mentions them)",
+   "Boss eyes close-up and hi portrait are sharp at 390x844: read sheets/bosses_*.png",
+   "Each shop's regulars are written for that shop (own lines, own habits), not borrowed from the street (R1/R2 only check they exist and stay the same)"
+  ],
+  "hh_seed": {
+   "mayu": "c2S().e.n13='done'",
+   "gen": "c2S().q.cq2_s2_waga=9",
+   "dash": "FFF_S2P6.J().st='ramen'"
+  },
+  "_hh_seed_doc": "story conditions that spawn a Showdown player (from tools/hhch2/test_hhch2.py ON table); used only when the player is absent on a fresh start",
+  "block_min": 2,
+  "block_max": 3
+ }
+}

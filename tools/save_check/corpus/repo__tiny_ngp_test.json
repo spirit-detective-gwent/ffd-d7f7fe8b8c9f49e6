@@ -1,0 +1,20 @@
+{
+ "id": "repo__tiny_ngp_test",
+ "label": "Smallest save that still loads: {ch1,gouki,x,y,intro} as written by the NG+ test helper (index.html localStorage.setItem in the NG+ unlock path)",
+ "source": {
+  "kind": "repo-test-save",
+  "build": "unknown",
+  "path": "index.html (NG+ helper, setItem fff_world)",
+  "how": "literal object"
+ },
+ "point": "tiny",
+ "storage": {
+  "fff_world": {
+   "ch1": 1,
+   "gouki": 1,
+   "x": 10,
+   "y": 10,
+   "intro": 1
+  }
+ }
+}

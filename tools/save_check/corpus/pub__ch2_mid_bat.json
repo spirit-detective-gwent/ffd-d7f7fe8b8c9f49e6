@@ -1,0 +1,832 @@
+{
+ "id": "pub__ch2_mid_bat",
+ "label": "Mid Chapter 2, bathhouse route (run_fac bat), Sento sealed",
+ "source": {
+  "kind": "older-build",
+  "build": "d9460c55",
+  "date": "2026-12-13",
+  "commit_subject": "GGD-327: walkable-ground fixes. Masa's yard gate (DEPOT_DOOR.out) moved from [4300,3880] (rail track",
+  "svV": 413,
+  "how": "played on that build (tools/save_check/gen_fixtures.py), then read from its localStorage"
+ },
+ "point": "ch2_mid_bat",
+ "gen_console_errors": [],
+ "level_on_source_build": 8,
+ "storage": {
+  "fff_set": {
+   "sfx": true,
+   "music": true,
+   "fast": false,
+   "txt": "slow",
+   "tips": true,
+   "pcScale": "150",
+   "rumble": "normal",
+   "audioMode": "auto",
+   "txtSize": "md",
+   "musVol": 100,
+   "sfxVol": 100,
+   "shake": "normal",
+   "flash": "normal",
+   "deadz": "normal",
+   "cam": "on",
+   "padRev": 611,
+   "padBinds": {
+    "attack": [
+     "Pad2"
+    ],
+    "heal": [
+     "Pad3"
+    ],
+    "soda": [
+     "Pad6"
+    ]
+   }
+  },
+  "fff_world": {
+   "chase": 0,
+   "chk": null,
+   "bike": null,
+   "ch1end": null,
+   "arcTok": null,
+   "crewDown": {},
+   "binds": null,
+   "padBinds": {
+    "attack": [
+     "Pad2"
+    ],
+    "heal": [
+     "Pad3"
+    ],
+    "soda": [
+     "Pad6"
+    ]
+   },
+   "padRev": 611,
+   "rumble": "normal",
+   "autoRun": false,
+   "audioMode": "auto",
+   "pcScale": "150",
+   "txtSize": "md",
+   "musVol": 100,
+   "sfxVol": 100,
+   "shake": "normal",
+   "flash": "normal",
+   "deadz": "normal",
+   "c2pre": 1,
+   "ngp": 0,
+   "journalLog": null,
+   "crewRep": null,
+   "qTrack": "",
+   "qTrackPick": 0,
+   "mealEdge": null,
+   "bond": {
+    "picks": {
+     "first": "balanced"
+    },
+    "path": "balanced",
+    "px": 2970,
+    "lock": 1,
+    "ask": 1,
+    "lq": [
+     5,
+     6,
+     7,
+     8
+    ]
+   },
+   "x": 1440,
+   "y": 3880,
+   "items": 2000,
+   "wins": 0,
+   "losses": 0,
+   "intro": 1,
+   "gouki": 1,
+   "dbl": 1,
+   "gkPh": 0,
+   "gkRevives": 0,
+   "gkPhp": null,
+   "gkPsp": null,
+   "hp": 46,
+   "sp": 0,
+   "deck": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6",
+    "c7",
+    "c8",
+    "c9",
+    "c10",
+    "c11",
+    "c12",
+    "c13",
+    "c14",
+    "c15"
+   ],
+   "own": {
+    "r_jab": 4,
+    "r_crack": 3,
+    "r_hook": 2,
+    "r_ouen": 3,
+    "r_tape": 3
+   },
+   "cards": [
+    {
+     "k": "c1",
+     "id": "r_jab",
+     "lp": {},
+     "pt": null,
+     "enh": []
+    },
+    {
+     "k": "c2",
+     "id": "r_jab",
+     "lp": {},
+     "pt": null,
+     "enh": []
+    },
+    {
+     "k": "c3",
+     "id": "r_jab",
+     "lp": {},
+     "pt": null,
+     "enh": []
+    },
+    {
+     "k": "c4",
+     "id": "r_jab",
+     "lp": {},
+     "pt": null,
+     "enh": []
+    },
+    {
+     "k": "c5",
+     "id": "r_crack",
+     "lp": {},
+     "pt": null,
+     "enh": []
+    },
+    {
+     "k": "c6",
+     "id": "r_crack",
+     "lp": {},
+     "pt": null,
+     "enh": []
+    },
+    {
+     "k": "c7",
+     "id": "r_crack",
+     "lp": {},
+     "pt": null,
+     "enh": []
+    },
+    {
+     "k": "c8",
+     "id": "r_hook",
+     "lp": {},
+     "pt": null,
+     "enh": []
+    },
+    {
+     "k": "c9",
+     "id": "r_hook",
+     "lp": {},
+     "pt": null,
+     "enh": []
+    },
+    {
+     "k": "c10",
+     "id": "r_ouen",
+     "lp": {},
+     "pt": null,
+     "enh": []
+    },
+    {
+     "k": "c11",
+     "id": "r_ouen",
+     "lp": {},
+     "pt": null,
+     "enh": []
+    },
+    {
+     "k": "c12",
+     "id": "r_ouen",
+     "lp": {},
+     "pt": null,
+     "enh": []
+    },
+    {
+     "k": "c13",
+     "id": "r_tape",
+     "lp": {},
+     "pt": null,
+     "enh": []
+    },
+    {
+     "k": "c14",
+     "id": "r_tape",
+     "lp": {},
+     "pt": null,
+     "enh": []
+    },
+    {
+     "k": "c15",
+     "id": "r_tape",
+     "lp": {},
+     "pt": null,
+     "enh": []
+    }
+   ],
+   "nk": 15,
+   "lv": {},
+   "lp": {},
+   "sigLv": 0,
+   "chapter": 2,
+   "ch1": 1,
+   "ds": 0,
+   "sort": "rarity",
+   "freeT": 0,
+   "patchT": 0,
+   "patchMig": 1,
+   "autoAdv": 0,
+   "hint": 0,
+   "soda": {
+    "ramune": 2
+   },
+   "sodaOn": 0,
+   "sodaK": "",
+   "heal": [
+    "dress",
+    "dress"
+   ],
+   "fights": 0,
+   "vm": {
+    "vm_field": 2,
+    "vm_cafe": 2,
+    "vm_art": 2,
+    "vm_lib": 2
+   },
+   "act": "ryo",
+   "chars": {},
+   "mb": {
+    "mb_field": 1,
+    "mb_cafe": 1,
+    "mb_art": 1,
+    "mb_lib": 1
+   },
+   "sc": {
+    "nurse": 1,
+    "after": 1,
+    "intro": 1,
+    "dress": "learned"
+   },
+   "cx": {
+    "c2_station": 1
+   },
+   "int": {
+    "id": "c2_town",
+    "x": 1080,
+    "y": 1009,
+    "d": 0
+   },
+   "dg": {
+    "c2": {
+     "f": {},
+     "e": {
+      "nq": {
+       "won": {}
+      },
+      "tk": {},
+      "turfmap": {
+       "cap": {},
+       "order": [],
+       "pend": {},
+       "shown": {}
+      },
+      "ca": {
+       "h": {
+        "st": "",
+        "seen": 0
+       }
+      },
+      "hpWin": {},
+      "jb": {
+       "heat": 0,
+       "sirens": 0,
+       "took": 0,
+       "bq": 0,
+       "lore": {}
+      },
+      "ns": {
+       "cl": {},
+       "err": {}
+      },
+      "gw": {
+       "seen": {},
+       "keys": {},
+       "look": {}
+      },
+      "bossOrd": [
+       "sento"
+      ],
+      "wsAlert": {
+       "n": 0,
+       "st": {},
+       "shown": 0
+      },
+      "ws": {},
+      "ms_bridge": {},
+      "ms_minato": {},
+      "ms_quay": {},
+      "ms_approach": {},
+      "gsAlert": {
+       "n": 0,
+       "st": {},
+       "shown": 0
+      },
+      "gs_ud": {},
+      "gs_wc": {},
+      "gs_hr": {},
+      "gs_ww": {},
+      "gs_bt": {},
+      "jsAlert": {
+       "n": 0,
+       "st": {},
+       "shown": 0
+      },
+      "js_ch": {},
+      "js_es": {},
+      "js_ne": {},
+      "js_st": {},
+      "arrive": 1,
+      "gymIn": 1,
+      "genji": 1,
+      "c2sRep": 1,
+      "roam": 1,
+      "called": 1,
+      "c2lMap": 1,
+      "run_fac": "bat",
+      "seal_sento": 1,
+      "fc4Gone": 1
+     },
+     "vm": {},
+     "q": {},
+     "on": 1,
+     "ck": {
+      "meter": 0,
+      "look": 0,
+      "masks": 0,
+      "step": 0,
+      "f": {},
+      "v2": 1,
+      "cn": 0,
+      "sus": 0,
+      "guard": 0,
+      "fox": 0,
+      "rung": 0
+     },
+     "ginko": {},
+     "room": "town",
+     "mugLeft": 3,
+     "wrapLeft": 1,
+     "cyc": 0,
+     "hb": {},
+     "gardenMig": 1
+    },
+    "art": {
+     "f": {},
+     "e": {},
+     "v": {},
+     "vm": {},
+     "kit": {},
+     "mur": {},
+     "rp": {}
+    },
+    "cafe": {
+     "f": {},
+     "e": {},
+     "v": {},
+     "vm": {},
+     "kit": {},
+     "cr": {},
+     "sp": {}
+    },
+    "field": {
+     "f": {},
+     "e": {},
+     "v": {},
+     "vm": {},
+     "kit": {},
+     "hr": {},
+     "sl": {},
+     "kick": {}
+    }
+   },
+   "gear": {
+    "own": {},
+    "eq": {
+     "ryo": {
+      "head": null,
+      "acc": null
+     },
+     "aoi": {
+      "head": null,
+      "acc": null
+     }
+    },
+    "later": {},
+    "hide": {
+     "ryo": {},
+     "aoi": {}
+    },
+    "v": 418
+   },
+   "gseen": null,
+   "shops": {},
+   "ntCrew": {},
+   "ch2": 0,
+   "qs": {
+    "q_mb_lib": 9,
+    "q_mb_art": 9,
+    "q_mb_cafe": 9,
+    "q_mb_field": 9,
+    "q_gouki": 9
+   },
+   "qa": "",
+   "saved": [],
+   "sq": {
+    "sq_yuto": {
+     "st": 0,
+     "kills": 0,
+     "item": 0,
+     "ph": 0,
+     "fl": {}
+    }
+   },
+   "dgRf": null,
+   "qOff": null,
+   "stuT": null,
+   "books": {
+    "common": 0,
+    "uncommon": 0
+   },
+   "herbs": {
+    "leaf": 0,
+    "ginger": 0,
+    "gauze": 0,
+    "tape": 0,
+    "seed": 0,
+    "gseed": 0
+   },
+   "svV": 413,
+   "ess": 24,
+   "cur": 431,
+   "carry": "",
+   "seal": 0,
+   "evoLesson": 0,
+   "genjiTeach": 0,
+   "enhIntro": 0,
+   "c2hp": 0,
+   "c2acc": "",
+   "c2own": null,
+   "c2les": {},
+   "c2kos": 0,
+   "n9craft": 0,
+   "phBag": 0,
+   "foeStr": "normal",
+   "ambRate": "normal",
+   "xpMode": "normal",
+   "craft": {
+    "dress": 1
+   },
+   "find": {},
+   "cxNew": {
+    "c2_station": 1
+   },
+   "cxItem": {},
+   "cxFood": {},
+   "bx": {},
+   "sit": {},
+   "wkit": {},
+   "supLay": null,
+   "gsk": null,
+   "sota": {
+    "spot": {}
+   },
+   "hh": {
+    "unl": {
+     "ryo": 1,
+     "aoi": 1,
+     "masa": 1,
+     "nails": 1,
+     "goda": 1,
+     "jin": 1,
+     "allv": 1
+    },
+    "qs": {},
+    "beat": {},
+    "bn": [],
+    "cheats": {},
+    "bp": {},
+    "named": {},
+    "gl": {},
+    "sel": "ryo",
+    "kbm": 1,
+    "rum": {},
+    "c2": {}
+   },
+   "svI": "mxncdaurdtiia0",
+   "svW": 1797256935884,
+   "svT": 1797256935884,
+   "pm": 4401,
+   "c2entry": {
+    "chase": 0,
+    "chk": null,
+    "bike": null,
+    "ch1end": null,
+    "arcTok": null,
+    "crewDown": {},
+    "c2pre": 1,
+    "ngp": 0,
+    "journalLog": null,
+    "crewRep": null,
+    "qTrack": "",
+    "qTrackPick": 0,
+    "mealEdge": null,
+    "bond": {
+     "picks": {
+      "first": "balanced"
+     },
+     "path": "balanced",
+     "px": 470,
+     "lock": 1,
+     "ask": 1
+    },
+    "x": 1470,
+    "y": 1570,
+    "items": 30,
+    "wins": 0,
+    "losses": 0,
+    "intro": 1,
+    "gouki": 1,
+    "dbl": 1,
+    "gkPh": 0,
+    "gkRevives": 0,
+    "gkPhp": null,
+    "gkPsp": null,
+    "hp": 46,
+    "sp": 0,
+    "deck": [
+     "c1",
+     "c2",
+     "c3",
+     "c4",
+     "c5",
+     "c6",
+     "c7",
+     "c8",
+     "c9",
+     "c10",
+     "c11",
+     "c12",
+     "c13",
+     "c14",
+     "c15"
+    ],
+    "own": {
+     "r_jab": 4,
+     "r_crack": 3,
+     "r_hook": 2,
+     "r_ouen": 3,
+     "r_tape": 3
+    },
+    "cards": [
+     {
+      "k": "c1",
+      "id": "r_jab",
+      "lp": {},
+      "pt": null,
+      "enh": []
+     },
+     {
+      "k": "c2",
+      "id": "r_jab",
+      "lp": {},
+      "pt": null,
+      "enh": []
+     },
+     {
+      "k": "c3",
+      "id": "r_jab",
+      "lp": {},
+      "pt": null,
+      "enh": []
+     },
+     {
+      "k": "c4",
+      "id": "r_jab",
+      "lp": {},
+      "pt": null,
+      "enh": []
+     },
+     {
+      "k": "c5",
+      "id": "r_crack",
+      "lp": {},
+      "pt": null,
+      "enh": []
+     },
+     {
+      "k": "c6",
+      "id": "r_crack",
+      "lp": {},
+      "pt": null,
+      "enh": []
+     },
+     {
+      "k": "c7",
+      "id": "r_crack",
+      "lp": {},
+      "pt": null,
+      "enh": []
+     },
+     {
+      "k": "c8",
+      "id": "r_hook",
+      "lp": {},
+      "pt": null,
+      "enh": []
+     },
+     {
+      "k": "c9",
+      "id": "r_hook",
+      "lp": {},
+      "pt": null,
+      "enh": []
+     },
+     {
+      "k": "c10",
+      "id": "r_ouen",
+      "lp": {},
+      "pt": null,
+      "enh": []
+     },
+     {
+      "k": "c11",
+      "id": "r_ouen",
+      "lp": {},
+      "pt": null,
+      "enh": []
+     },
+     {
+      "k": "c12",
+      "id": "r_ouen",
+      "lp": {},
+      "pt": null,
+      "enh": []
+     },
+     {
+      "k": "c13",
+      "id": "r_tape",
+      "lp": {},
+      "pt": null,
+      "enh": []
+     },
+     {
+      "k": "c14",
+      "id": "r_tape",
+      "lp": {},
+      "pt": null,
+      "enh": []
+     },
+     {
+      "k": "c15",
+      "id": "r_tape",
+      "lp": {},
+      "pt": null,
+      "enh": []
+     }
+    ],
+    "nk": 15,
+    "lv": {},
+    "lp": {},
+    "sigLv": 0,
+    "chapter": 2,
+    "ch1": 1,
+    "ds": 0,
+    "sort": "rarity",
+    "freeT": 0,
+    "patchT": 0,
+    "patchMig": 0,
+    "autoAdv": 0,
+    "hint": 0,
+    "soda": {
+     "ramune": 2
+    },
+    "sodaOn": 0,
+    "sodaK": "",
+    "heal": [
+     "dress",
+     "dress"
+    ],
+    "fights": 0,
+    "vm": {
+     "vm_field": 2,
+     "vm_cafe": 2,
+     "vm_art": 2,
+     "vm_lib": 2
+    },
+    "act": "ryo",
+    "chars": {},
+    "mb": {
+     "mb_field": 1,
+     "mb_cafe": 1,
+     "mb_art": 1,
+     "mb_lib": 1
+    },
+    "sc": {
+     "nurse": 1,
+     "after": 1,
+     "intro": 1,
+     "dress": "learned"
+    },
+    "cx": {},
+    "int": null,
+    "dg": {
+     "c2": {
+      "f": {},
+      "e": {},
+      "vm": {},
+      "q": {},
+      "on": 1
+     }
+    },
+    "gear": null,
+    "gseen": null,
+    "shops": {},
+    "ntCrew": {},
+    "ch2": 0,
+    "qs": {
+     "q_mb_lib": 9,
+     "q_mb_art": 9,
+     "q_mb_cafe": 9,
+     "q_mb_field": 9,
+     "q_gouki": 9
+    },
+    "qa": "",
+    "saved": [],
+    "sq": null,
+    "dgRf": null,
+    "qOff": null,
+    "stuT": null,
+    "books": {
+     "common": 0,
+     "uncommon": 0
+    },
+    "herbs": {
+     "leaf": 0,
+     "ginger": 0,
+     "gauze": 0
+    },
+    "svV": 413,
+    "ess": 24,
+    "cur": 431,
+    "carry": "",
+    "seal": 0,
+    "evoLesson": 0,
+    "genjiTeach": 0,
+    "enhIntro": 0,
+    "c2hp": 0,
+    "c2acc": "",
+    "c2own": null,
+    "c2les": null,
+    "c2kos": 0,
+    "n9craft": 0,
+    "phBag": 0,
+    "foeStr": "normal",
+    "ambRate": "normal",
+    "xpMode": "normal",
+    "craft": {
+     "dress": 1
+    },
+    "find": {},
+    "cxNew": {},
+    "cxItem": {},
+    "cxFood": {},
+    "bx": {},
+    "sit": {},
+    "wkit": {},
+    "supLay": null,
+    "gsk": null,
+    "sota": null,
+    "hh": null,
+    "svI": "mxncdaurdtiia0",
+    "svW": 1797256931941,
+    "svT": 1797256931941,
+    "pm": 456
+   }
+  }
+ }
+}

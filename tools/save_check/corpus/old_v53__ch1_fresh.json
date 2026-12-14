@@ -1,0 +1,228 @@
+{
+ "id": "old_v53__ch1_fresh",
+ "label": "Fresh Chapter 1: New Game, courtyard, nothing done yet",
+ "source": {
+  "kind": "older-build",
+  "build": "9da5c6a2",
+  "date": "2026-11-06",
+  "commit_subject": "v5.3: Chapter Two Part D - Yokocho gauntlet + Tetsu, herb economy + Brass Kettle, Genji reveal / Ski",
+  "svV": 413,
+  "how": "played on that build (tools/save_check/gen_fixtures.py), then read from its localStorage"
+ },
+ "point": "ch1_fresh",
+ "gen_console_errors": [],
+ "level_on_source_build": 1,
+ "storage": {
+  "fff_world": {
+   "bond": {
+    "picks": {},
+    "path": null,
+    "px": 0
+   },
+   "x": 1440,
+   "y": 3820,
+   "items": 0,
+   "wins": 0,
+   "losses": 0,
+   "intro": 0,
+   "gouki": 0,
+   "dbl": 0,
+   "gkPh": 0,
+   "gkRevives": 0,
+   "gkPhp": null,
+   "gkPsp": null,
+   "hp": 46,
+   "sp": 0,
+   "deck": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6",
+    "c7",
+    "c8",
+    "c9",
+    "c10",
+    "c11",
+    "c12",
+    "c13",
+    "c14",
+    "c15"
+   ],
+   "own": {
+    "r_jab": 4,
+    "s_check": 4,
+    "r_crack": 1,
+    "r_ouen": 2,
+    "s_tape": 1,
+    "r_head": 1,
+    "r_crew": 1,
+    "r_bento": 1
+   },
+   "cards": [
+    {
+     "k": "c1",
+     "id": "r_jab",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c2",
+     "id": "r_jab",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c3",
+     "id": "r_jab",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c4",
+     "id": "r_jab",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c5",
+     "id": "s_check",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c6",
+     "id": "s_check",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c7",
+     "id": "s_check",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c8",
+     "id": "s_check",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c9",
+     "id": "r_crack",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c10",
+     "id": "r_ouen",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c11",
+     "id": "r_ouen",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c12",
+     "id": "s_tape",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c13",
+     "id": "r_head",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c14",
+     "id": "r_crew",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c15",
+     "id": "r_bento",
+     "lp": {},
+     "pt": null
+    }
+   ],
+   "nk": 15,
+   "lv": {},
+   "lp": {},
+   "sigLv": 0,
+   "chapter": 1,
+   "ch1": 0,
+   "ds": 0,
+   "sort": "rarity",
+   "freeT": 0,
+   "hint": 0,
+   "soda": {},
+   "sodaOn": 0,
+   "sodaK": "",
+   "heal": [],
+   "fights": 0,
+   "vm": {
+    "vm_field": 2,
+    "vm_cafe": 2,
+    "vm_art": 2,
+    "vm_lib": 2
+   },
+   "act": "ryo",
+   "chars": {},
+   "mb": {},
+   "sc": {
+    "intro": 1
+   },
+   "cx": {},
+   "int": null,
+   "dg": {},
+   "gear": {
+    "own": {},
+    "eq": {
+     "ryo": {
+      "head": null,
+      "acc": null
+     },
+     "aoi": {
+      "head": null,
+      "acc": null
+     }
+    },
+    "later": {},
+    "hide": {
+     "ryo": {},
+     "aoi": {}
+    },
+    "v": 418
+   },
+   "shops": {},
+   "ch2": 0,
+   "qs": null,
+   "saved": null,
+   "sq": null,
+   "dgRf": null,
+   "qOff": null,
+   "stuT": null,
+   "books": {
+    "common": 0,
+    "uncommon": 0
+   },
+   "herbs": {
+    "leaf": 0,
+    "ginger": 0,
+    "gauze": 0
+   },
+   "svV": 413,
+   "ess": 0,
+   "cur": 431,
+   "tipsV": 1,
+   "tips": {}
+  }
+ }
+}

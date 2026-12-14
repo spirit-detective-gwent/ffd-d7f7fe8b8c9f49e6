@@ -1,0 +1,194 @@
+# Building Standard: The Blade and the Flame
+
+The single reference for every new or changed building, base, shop or interior from Chapter 2 on. Erik asked for it on Dec 14, 2026, because Gōda's bathhouse and Masa's Subway Freight Depot both needed big revamps after their first builds. The goal is that a first build comes out right.
+
+**Run the checker before showing Erik anything.** Run `tools/building_check` in the right mode (`--type base` or `--type shop`) on every new or changed building before showing Erik, and again on every base and shop during the final audit before publishing. Send Erik the contact sheet along with the screenshots. See `tools/building_check/README.md`.
+
+How to read the tags:
+- **[auto]**: `tools/building_check` verifies it and reports PASS / FAIL / WARN.
+- **[manual]**: needs eyes. The checker lists it under "needs eyes" and the contact sheet gives you what you need to judge it.
+- **Applies to:** **B** = `--type base` (boss bases, dungeons, back rooms), **S** = `--type shop` (coffee house, shops, restaurants, ordinary interiors). **S\*** = a shop where any fight can start: those items switch on automatically (see "Shops with fights").
+
+The room count is always flexible. Nothing here fixes how many rooms a building has.
+
+---
+
+## Process (Erik approved, Dec 14, 2026)
+
+1. **Shared building kit (buildings as data).** A new building is described as data: rooms, doors, props, people and spawns. One reusable system handles doors, fades, the floor-plan Map, rest spots, sparkles and spawns. No one-off door or map code per building. *The kit itself is still to be built.* The intended data shape:
+
+   ```js
+   BUILDING('masa_depot', {
+     name: 'Subway Freight Depot', type: 'base',            // 'base' | 'shop'
+     owner: 'masa', crew: ['c2_boso', 'c2_bosoD'], boss: { id: 'mb2_depot', room: 'dshut' },
+     music: { ambient: 'base_depot', boss: 'boss_masa', after: 'depot_calm' },
+     entry: { town: 'lk_depot', room: 'dyard' },
+     rooms: {
+       dyard: { name: 'Yard gate', size: [1600, 1125], art: 'world/nq_dyard.paint',
+                floor: [[112, 345, 1488, 1062]],               // walkable floor rects
+                props: [{ id: 'truck', r: [1075, 600, 1475, 875], solid: 1,
+                          look: { line: '...', react: 'shake', sound: 'metal' } }],  // look = sparkle + line + reaction
+                doors: [{ id: 'd_clock', to: 'dclock', at: [1181, 400], land: [1181, 445] }],
+                people: [{ id: 'nq_depclk', at: [520, 718], lines: ['...'], idle: 'sweep' }],
+                spawns: [{ crew: 'c2_boso', at: [830, 953], group: 'pair_A', lv: 7 }],
+                safe: false, rest: null, plan: [0.1, 2.9, 1.3, 3.9] }, // plan = cell on the Map floor plan
+       dbreak: { ..., safe: true, rest: { at: [470, 880] } },
+     },
+     shortcut: { from: 'dshut', to: 'dyard', unlock: 'seal_depot' },
+     stage: { art: 'stage/depot_bay.webp', floor: { enemy: 228, player: 572 }, alive: ['lamp_flicker', 'steam'] },
+     shop: null,                                              // shops: { counter: 'gekko', menu: [{ id: 'blend', minigame: 'coffee_pour' }] }
+   });
+   ```
+
+2. **A one-page plan first.** Before any art or build, show Erik a one-page brief with a rough room map, using the template below. Don't start building until he has seen it (or hasn't replied, per the standing review flow).
+
+   ```
+   BUILDING PLAN: <name>                      type: base | shop          date:
+   Purpose (one line): why the player comes here, what changes when they leave.
+   Owner / controller: <boss or shop owner>, and whose crew holds it (corruption source).
+   Rooms (flexible count), with a rough room map:
+       [Entrance]--[Hall]--[Office]
+                      |
+                   [Safe room]--[Boss room]
+     For each room: purpose · 2-4 things to check · who is there · enemies (and any intentional group)
+   What it sells (shops): each food/drink item and its prep minigame idea (its own mechanic, not a reskin)
+   Fights: who, where, level range from docs/GAME_BALANCE.md, and the battle stage idea for this building
+   Story beats: arrival, key/gate, boss, after-boss state
+   Music: ambient loop · boss track · after-boss version
+   Saves: the test saves it will ship with (see 3)
+   ```
+
+3. **Test saves and a jump-to-room menu.** Every building ships with test saves for each state (before the boss, after the boss, each crew route that can hold it) and a debug jump-to-room entry. *Required. Not built yet.* Until then the checker runs from a fresh Chapter 2 start plus a `setup_js` state in `tools/building_check/buildings.json`.
+
+4. **Scale guides.** Use the Sota-to-Ryo height guide (Sota is the smallest character, and nobody may be drawn smaller) and the floor line in the sprite templates and the battle-stage template. Every battle stage declares its floor line (enemy and player feet rows at 390x844) so the checker can verify planted feet.
+
+5. **Lessons log.** The "Lessons" section at the bottom grows every time Erik catches a building problem: add a dated rule, and give the checker a check for it where possible.
+
+---
+
+## 1. Layout and doors (B, S)
+- [auto] Every door goes both ways, and you come back out through the door you went in. *(B; S for multi-room shops)*
+- [auto] Ryo and Aoi land side by side, clear of the doorway (at least 30 px outside the door rect), clear of prop blocks and on walkable ground. *(B, S)*
+- [auto] Every door uses the black fade plus a door sound, the Ch1 Library's `intFade` pattern. Never a hard cut. *(B, S)*
+- [auto] Every room, door and interactable can be reached on foot from where you land. *(B, S)*
+- [manual] No pointless dead ends. Every room has a reason to be there. *(B)*
+- [manual, checker WARN] Reused inner doors: two doors into the same neighbouring room, where coming back lands you at the other one, is flagged WARN, not FAIL. Decide by eye whether it is intended (a loop) or a mistake. *(B)*
+
+## 2. Walkable ground (B, S)
+- [auto] You can't walk through visible props, and you can't walk off the floor. The checker samples `okAt` every 30 px against the prop blocks and floor rects. *(B, S)*
+- [auto] No invisible walls. Blocked cells on the floor that are far from any prop get flagged (magenta on the contact sheet) for a look. *(B, S)*
+
+## 3. Map and safety (B)
+- [auto] The building has its own room-by-room floor plan on the Map (like the Ch1 Library and Masa's depot), with the player marker, the safe room and the boss door. *(B)*
+- [auto] One rest spot, and it heals. The checker sets HP to 1, taps the spot and checks that HP refills. *(B)*
+- [manual] A shortcut back that unlocks. The checker lists candidate doors only. *(B)*
+
+## 4. Enemies (B, S\*)
+- [auto] Only the owning boss's crew spawns inside (the `crew` pattern in buildings.json). *(B, S\*)*
+- [auto] The fight loads the exact enemy you bumped into (same id/type, name and board sprite). *(B, S\*)*
+- [auto] No enemy stands on or next to a door (within 70 px of a door point). *(B, S\*)*
+- [auto] No accidental stacking: two enemies less than 28 px apart fail. Intentional groups (a pack, a guard pair) are fine but must be spaced. *(B, S\*)*
+- [manual] Patrols never block doors over time or trap the player. *(B)*
+- [manual] Levels ramp from the entrance up to the boss. *(B)*
+
+## 5. Progress and saves (B; S for save/reload)
+- [manual] Keys and gates can be completed, can't be skipped by accident, and survive save and reload. *(B)*
+- [auto] Beaten enemies stay down when you leave and come back, and after a save and reload. *(B, S\*)*
+- [auto] Quitting and reloading in any room puts you somewhere safe: not in a prop, not in a doorway. *(B, S)*
+- [auto] An old save made before the building existed (its state keys removed) still loads the building with no errors. *(B, S)*
+
+## 6. Signposting (B)
+- [manual] The next step is always clear, through a lit door, an Aoi hint or the Map's next marker.
+
+## 7. Losing and leaving (B, S\*)
+- [manual, checker WARN] A loss inside a building puts you back at the safe room or the entrance, in control. Today a loss shows GAME OVER (Retry / Load / Return to Title). The checker takes Load, records a screenshot and reports WARN, not FAIL, unless the game is left stuck. Decide by eye whether that meets the rule. *(B, S\*)*
+- [auto] A front door leads out to the town. *(B, S)* [manual] You can always walk out the front door, except mid-boss.
+- [auto] A win returns you to the same room, free to move. *(B, S\*)*
+
+## 8. Before and after the boss (B)
+- [manual] Once the boss is beaten, enemies clear, the music softens and the residents inside recover. Run the checker with an after-boss test save as well.
+
+## 9. Sound (B, S)
+- [auto] Every room has an ambient loop (the current `wTrack()` is set). *(B, S)*
+- [auto] Door sounds on every transition and footstep sounds while walking. *(B, S)*
+- [manual] A separate boss track. The checker logs the music during the fights it starts. *(B)*
+
+## 10. People inside (B, S)
+- [auto] Talk bubbles sit centred just above the painted head (gap 1 to 16 px, centre within 16 px), the same band as suite check #10. *(B, S)*
+- [auto] Nobody is drawn smaller than Sota (painted height, as in suite check #19). *(B, S)*
+- [manual] Seated people are drawn with legs on the seat. A clipped body passes only with a real counter or table drawn in front of it. *(B, S)*
+- [manual, listed] Corruption matches whoever controls the building. The checker lists turned and untouched people per room. Exempt: the Shōnen Showdown players, Genji, the Central Station attendant, Dr. Tsukikage and Sada. *(B, S)*
+
+## 11. The Gōda standard (Erik, Dec 4, 2026) (B, S)
+- [auto] 2 to 4 checkable interactables per room. One-room shops need at least 1 per room, and each shop at least 2 in total. *(B, S)*
+- [auto] Each interactable sparkles (FFF_GLINT). No yellow text labels and no highlight borders. *(B, S)*
+- [auto] Each interactable has its own line (no duplicate lines in a room) and a visible reaction when checked (the checker looks for a new animation, a new element or a sound, then you confirm by eye). *(B, S)*
+- [manual] Lively staff who move and talk. *(B, S)*
+- [manual] Hand-painted full-pose art, never crude canvas primitives or CSS squashes. *(B, S)*
+- [manual] A play-through and polish pass at the end. *(B, S)*
+
+## 12. Battle stage (B, S\*)
+- [auto] A battle stage is captured for every enemy type, next to that enemy's in-building sprite, on the contact sheet. *(B, S\*)*
+- [auto] The stage is not reused from another building: a perceptual hash is compared with every stage the checker has seen (`out/stages_seen.json`). *(B, S\*)*
+- [auto once declared / manual until then] Ryo, Aoi and every enemy stand with their feet planted on the stage's declared floor line at the correct scale. The checker measures the feet rows by hiding the fighter layers and diffing the pixels. *(B, S\*)*
+- [manual] The stage is painted for this building and alive (light, steam, flicker, signage). Fighters overlap no props and stand where they'd plausibly be in that room. *(B, S\*)*
+
+## 13. Shops (S, and any B that sells something)
+- [auto] Every shop or menu opens and closes cleanly, with a real tap on its close control, leaving the player free to move. *(S)*
+- [auto] **Food and drink need a prep minigame.** If the building sells food or drink, every food or drink item on its menus must be linked to a minigame (like Kitsune Udon, where you prepare the noodles first). The checker verifies that each item is linked, that the minigame launches (`EATG.open`) and that it can be completed (a simulated run). *(S)*
+- [manual] The minigame **gives the item** at the end. *(S)*
+- **Requirement:** each item has a working minigame that **fits the item**, and it is **not a reskin of another shop's minigame**. The standard does not prescribe a template. Each shop's minigame is its own design, built around what it sells. *(S)*
+- [manual] Look for new mechanics that fit the place, such as pouring, timing, stacking, rhythm or balancing, instead of reusing an existing game type. *(S)*
+- [auto, flag for review] The checker WARNs when two shops use the identical minigame type (from the EATG item table), so a shared type gets looked at. *(S)*
+
+## 14. Shops with fights (S\*)
+If any fight can start in a shop (an enemy inside, an ambush or a story fight), the shop automatically gets the full enemy and battle-stage checks too:
+- its own painted battle stage made for that shop;
+- fighters with their feet planted at the correct scale, overlapping no props and plausibly placed;
+- the fight loads the exact enemy;
+- losing or winning returns you cleanly.
+
+[auto] The checker detects this from the building's own data (any enemy spawned in any room) and switches sections 4, 7 and 12 on in shop mode, so they can't be skipped. The report shows `shop / fight_detection` with the result.
+
+## 15. Balance (B, S)
+- [manual] Enemy levels, rewards and prices come from `docs/GAME_BALANCE.md`. Check it before setting any numbers, and update it (with its changelog) when numbers change.
+
+## 16. Performance (B, S)
+- [auto] 60 FPS at 390x844 in every room. The checker samples 4 s while walking: under 58 is WARN, under 45 is FAIL. The checker runs headless SwiftShader, so a full release still needs the real 390x844 60 FPS/CPU/memory check.
+
+## 17. Branding (B, S)
+- [auto] No fox or "Fox Fire" branding on new UI or assets. The checker scans room names, labels, lines and Map text. The existing Kitsune BOY and Kitsune place names are fine. *(B, S)*
+
+## 18. Boot health (B, S)
+- [auto] No console or page errors during the whole run.
+
+---
+
+## What the two modes run
+
+| Section | base | shop | shop with a fight |
+|---|---|---|---|
+| 1 Layout and doors | all | enter/exit, landing, fade, sound, reachability | same as shop |
+| 2 Walkable ground | yes | yes | yes |
+| 3 Map / rest / shortcut | yes | skipped | skipped |
+| 4 Enemies | yes | skipped | **on** |
+| 5 Progress and saves | all | save/reload, old save | + beaten enemies persist |
+| 6 Signposting, 8 After boss | yes (manual) | skipped | skipped |
+| 7 Losing and leaving | yes | front door | **+ win/loss return** |
+| 9 Sound | yes | ambient, door, footsteps | same as shop |
+| 10 People, 11 Gōda standard | yes | yes (lower minimum for one-room shops) | yes |
+| 12 Battle stage | yes | skipped | **on** |
+| 13 Shops and minigames | if it sells | yes | yes |
+| 15-18 | yes | yes | yes |
+
+---
+
+## Lessons (dated rules from Erik's catches; add one every time)
+
+Format: date · building · what Erik caught · the rule · checker coverage.
+
+- **Dec 4, 2026 · Gōda's bathhouse revamp.** Erik caught an empty-feeling first build: text-label "Look" pills, objects that did nothing, static staff. **Rule:** 2 to 4 interactables per room, each with a sparkle (no labels or borders), its own line and a visible reaction. Lively staff. Hand-painted full-pose art. Polish pass. **Checker:** `goda/*` checks (count, sparkle, labels/borders, line, reaction signal). Staff liveliness and art stay manual.
+- **Dec 13, 2026 · Masa's depot revamp.** Erik caught Ryo landing on the door he'd just used, Aoi spawning in doorways, hard cuts with no fade or door sound, walking through walls, no in-base Map, no rest spot, the wrong crew in rooms, and fights loading a different enemy from the one bumped. **Rule:** sections 1 to 4 of this standard. **Checker:** `layout/*`, `ground/*`, `map/*`, `enemies/only_owner_crew`, `enemies/fight_loads_bumped_enemy`.
+- **Dec 13, 2026 · Ch2 citizens (applies inside buildings too).** Erik caught undersized NPCs, legless seated sprites and citizens showing the wrong boss's corruption. **Rule:** nobody smaller than Sota; seated people have legs on the seat unless a real counter is drawn in front; corruption follows the controller. **Checker:** `people/nobody_smaller_than_sota`; corruption is listed for review.
+- **Dec 14, 2026 · Building standard.** Erik asked for battle stages made for each building with planted feet, food/drink prep minigames that aren't reskins, and full fight checks for any shop where a fight can happen. **Rule:** sections 12 to 14. **Checker:** `stage/*`, `shop/*`, `shop/fight_detection`.
+- **Dec 14, 2026 · Ch2 citizens (street rules).** Erik set the citizen layout: 2 to 3 fixed outdoor residents per street block, standing against building walls, at least 160 px apart, never covering doors, alley entrances, lanterns or exit spawns. Each named person lives in exactly one place (a street resident never also appears inside a shop). Each shop has its own fixed regulars. **Rule:** the same applies to the people you place inside a building: no duplicates, fixed regulars, not on doors. **Checker:** suite checks #12 and #16 cover the street; `building_check` covers doors and spacing inside buildings. Duplicate-person-across-places stays a suite check.

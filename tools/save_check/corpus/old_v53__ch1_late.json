@@ -1,0 +1,256 @@
+{
+ "id": "old_v53__ch1_late",
+ "label": "Late Chapter 1, Gouki not yet beaten: 22 wins, 900 yen, 12 essence, crews down",
+ "source": {
+  "kind": "older-build",
+  "build": "9da5c6a2",
+  "date": "2026-11-06",
+  "commit_subject": "v5.3: Chapter Two Part D - Yokocho gauntlet + Tetsu, herb economy + Brass Kettle, Genji reveal / Ski",
+  "svV": 413,
+  "how": "played on that build (tools/save_check/gen_fixtures.py), then read from its localStorage"
+ },
+ "point": "ch1_late",
+ "gen_console_errors": [],
+ "level_on_source_build": 8,
+ "storage": {
+  "fff_world": {
+   "bond": {
+    "picks": {
+     "first": "balanced"
+    },
+    "path": "balanced",
+    "px": 3220,
+    "lock": 1
+   },
+   "x": 1440,
+   "y": 3820,
+   "items": 900,
+   "wins": 22,
+   "losses": 0,
+   "intro": 1,
+   "gouki": 0,
+   "dbl": 0,
+   "gkPh": 0,
+   "gkRevives": 0,
+   "gkPhp": null,
+   "gkPsp": null,
+   "hp": 46,
+   "sp": 0,
+   "deck": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "c6",
+    "c7",
+    "c8",
+    "c9",
+    "c10",
+    "c11",
+    "c12",
+    "c13",
+    "c14",
+    "c15"
+   ],
+   "own": {
+    "r_jab": 4,
+    "s_check": 4,
+    "r_crack": 2,
+    "r_ouen": 3,
+    "s_tape": 1,
+    "r_head": 1,
+    "r_crew": 1,
+    "r_bento": 1
+   },
+   "cards": [
+    {
+     "k": "c1",
+     "id": "r_jab",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c2",
+     "id": "r_jab",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c3",
+     "id": "r_jab",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c4",
+     "id": "r_jab",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c5",
+     "id": "s_check",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c6",
+     "id": "s_check",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c7",
+     "id": "s_check",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c8",
+     "id": "s_check",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c9",
+     "id": "r_crack",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c10",
+     "id": "r_ouen",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c11",
+     "id": "r_ouen",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c12",
+     "id": "s_tape",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c13",
+     "id": "r_head",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c14",
+     "id": "r_crew",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c15",
+     "id": "r_bento",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c17",
+     "id": "r_crack",
+     "lp": {},
+     "pt": null
+    },
+    {
+     "k": "c18",
+     "id": "r_ouen",
+     "lp": {},
+     "pt": null
+    }
+   ],
+   "nk": 18,
+   "lv": {},
+   "lp": {},
+   "sigLv": 0,
+   "chapter": 1,
+   "ch1": 0,
+   "ds": 0,
+   "sort": "rarity",
+   "freeT": 0,
+   "hint": 0,
+   "soda": {},
+   "sodaOn": 0,
+   "sodaK": "",
+   "heal": [],
+   "fights": 25,
+   "vm": {
+    "vm_field": 2,
+    "vm_cafe": 2,
+    "vm_art": 2,
+    "vm_lib": 2
+   },
+   "act": "ryo",
+   "chars": {},
+   "mb": {},
+   "sc": {
+    "nurse": 1,
+    "after": 1,
+    "why": 1
+   },
+   "cx": {},
+   "int": null,
+   "dg": {},
+   "gear": {
+    "own": {},
+    "eq": {
+     "ryo": {
+      "head": null,
+      "acc": null
+     },
+     "aoi": {
+      "head": null,
+      "acc": null
+     }
+    },
+    "later": {},
+    "hide": {
+     "ryo": {},
+     "aoi": {}
+    },
+    "v": 418
+   },
+   "shops": {},
+   "ch2": 0,
+   "qs": null,
+   "saved": null,
+   "sq": null,
+   "dgRf": null,
+   "qOff": null,
+   "stuT": null,
+   "books": {
+    "common": 2,
+    "uncommon": 1
+   },
+   "herbs": {
+    "leaf": 3,
+    "ginger": 2,
+    "gauze": 4
+   },
+   "svV": 413,
+   "ess": 12,
+   "cur": 431,
+   "tipsV": 1,
+   "tips": {},
+   "crewDown": {
+    "P1": 1797257029199,
+    "P2": 1797257029199,
+    "GB1": 1797257029199,
+    "GB2": 1797257029199,
+    "P3": 1797257029199
+   }
+  }
+ },
+ "allow_change": [
+  "crew_down"
+ ],
+ "allow_change_why": "index.html crewSweep() ~42490: path-crew crewDown marks are cleared on purpose once Ryo is out of their respawn range (crewAwayR) or the crew has no PACK_DEF/GYM_BIAS_DEF entry ('nodef'); later builds already drop them before saving (the pub__ fixtures carry none)."
+}

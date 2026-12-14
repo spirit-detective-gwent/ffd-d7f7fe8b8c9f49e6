@@ -1,0 +1,23 @@
+{
+ "_doc": "Registry for NEW quests and minigames (docs/QUEST_MINIGAME_STANDARD.md, Process 3). A quest or minigame you add must be listed here with its reward and its balance source; the checker (--quest ID / --minigame NAME) FAILs when a listed entry is missing a field. Legacy quests that are not listed only WARN. Reward kinds: xp, yen, essence, item, bond, none (give a 'why'). 'source' must point at a section of docs/GAME_BALANCE.md.",
+ "thresholds": {
+  "tap_target_min_px": 44,
+  "text_min_px": 12,
+  "mash_rate_hz": 12,
+  "idle_may_win": false,
+  "mash_may_win": false,
+  "hold_forever_may_win": false,
+  "perfect_window_max_frac": 0.15,
+  "good_or_better_max_frac": 0.45,
+  "random_tap_pay_max_frac_of_best": 0.4,
+  "random_spotless_max": 0.01,
+  "assumed_laundry_cycle_sec": 20,
+  "assumed_showdown_match_sec": 90
+ },
+ "quests": {},
+ "minigames": {},
+ "not_food": [
+  "soak"
+ ],
+ "_not_food": "item ids that look like food to the scanner but are not (Hot soak is a bath)"
+}
