@@ -1,0 +1,419 @@
+# The Blade and the Flame: Game Balance Reference
+
+**Purpose.** This is the single home for all game-balance analysis: XP, bond XP and pay, Spirit, Essence, bond perks, difficulty, the level-gap decay, the sims and their conclusions.
+
+> **Check here before re-running any analysis.** When Erik asks to "check the numbers", read the relevant section first. Only re-run a sim when the code has changed since the section's date or when the question isn't answered here.
+>
+> **Update rule.** Whenever any balance number is retuned, or a sim is re-run, update the affected section and add a dated line to the changelog at the bottom. Mark anything unmeasured as **[unverified]**.
+
+Line refs point to `index.html` in this worktree as of Dec 13, 2026 (HEAD `a1ee0a43` plus uncommitted edits). Lines drift, so search for the quoted anchor (function or variable name) rather than trusting the number.
+
+---
+
+## 1. Current systems (pre-rebalance, as of Dec 13, 2026)
+
+### 1.1 Party level and XP
+- **One shared party level:** `playerLv()` (19745) returns `STORY.bondLv(SAVE)`. XP is stored in `SAVE.bond.px`.
+- **NEED:** `BOND.XP.NEED = [90,150,230,322]`, then ×1.4 per level (`GROW`, `bondNeed` ~17038). `bondTot(l)` gives the cumulative XP (17041).
+
+  | Lv | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | Cumulative XP | 90 | 240 | 470 | 792 | 1,243 | 1,874 | 2,758 | 3,995 | 5,727 | 8,152 |
+- **No hard cap.** `bondMax` and `bondCap` return Infinity.
+- **Ceilings (Normal XP mode only):**
+  - Ch1: `XP2.CEIL = 750` until Gouki's first win (`xpWin`, 20294).
+  - Ch2: `XP3.CEIL = 5035` until Kagerō falls (`xpWin2`, 20335).
+  - Above a ceiling, `CEIL_N = 5` applies: every 5th win pays 1 XP and the rest pay 0 (counters `B.cw` and `B.cw2`). The result's `kind` gets a `:ceil` suffix.
+  - Boss, bond and quest XP are not gated. NG+ (`SAVE.ngp`) has no ceiling.
+  - Ch1 and Ch2 behave the same way.
+- **Level-gap decay:** `xpFoe` (20293) and `xpFoe3` (20328) use d = party Lv − foe Lv.
+  - d ≤ 0: full BASE × grade × mult.
+  - d = 1: 50%.
+  - d ≥ 2: flat 1.
+  - Minimum 1 per foe. Grade multipliers `XP2.GM`: S 1, A 0.75, B 0.5, C 0.25.
+- **Ch1, `XP2` (20291):**
+  - `BASE = [1,1,1,2,2,3,3]`, indexed by foe level (L1..L5 pay 1, 1, 2, 2, 3).
+  - `SUB`: mb_lib 4, mb_art 5, mb_cafe 6, mb_field 8. `GOUKI` 50.
+  - `GXP` (quest guards) 6/8/10/12 × grade. `SQH` (side-quest hand-ins) 15/20/25/30. `BOND.XP.QUEST` 2.
+  - `G_HALF` 0.5, `G_REP` 2.25.
+- **Ch2, `XP3` (20317):**
+  - `BASE {5:4, 6:5, 7:6, 8:7, 9:8, 10:9, 11:10}`.
+  - `ARC`: masa 5, goda 6, jin 7, tetsu 8, nails 9, tower 9, kagero 10.
+  - `BOSS`: masa 25, goda 30, jin 35, tetsu 35, nails 40, ban 40, kagero 100.
+  - `LT`: kaneda 15, kanzaki 15, ogata 15, flip 20, tsuge 25.
+  - `CHAIN` 40. `G_HALF` 0.5, `G_REP` 2.25. `VARY` 0.4: grunts roll +1 level 40% of the time; lieutenants and bosses sit at arc +1.
+- **Calming (Normal only):** a beaten Ch1 zone drops to Lv1 (`dgLvNow` 19742, 19744; `c1eGroupLv` 42446).
+- **Tier marker:** `tierOf` (19750) shows weak / even / strong against the party.
+- **Scene XP:** `SIT_XP = 4` (86655), `ART_SKETCH_XP = 3` (28539), plus the `BX` table. About 3% of the total.
+
+### 1.2 Bond XP and pay
+- **First (path-locking) pick:** `BOND.XP.PICK = 20`, paid by `bondPick` (17079).
+- **Ch1 `BOND.PAY` (17033), best/mid/clash:**
+  - mini_mb_lib 90/45/18
+  - mini_mb_art 80/40/16
+  - mini_mb_cafe 90/45/18
+  - mini_mb_field 95/48/19
+  - dg_gouki and gk_stands 85/43/17
+  - `GKBC_PAY` (30253) overrides gk_stands at runtime (~30405).
+  - Fallback `BOND.XP.GRADE` is 118/59/24.
+- **Ch2 moments (effective values, CH2XP block B, ~71813–71819).** `P(b)` gives best b, mid round(b/2), clash round(b/5).
+  - c2nq_door 40
+  - c2_masa_after 300 (c2_cheap is an alias)
+  - c2_goda 300
+  - c2_jin_after 310
+  - c2_ledger 320 (Tetsu)
+  - c2_offer 320 (Nails)
+  - c2_eve 340 (Ban)
+  - c2_kagero 650
+  - c2lm_arcade, game, sento, depot, market, pier and dock 20 each. Market, pier and dock are Ch3 calls set by the same loop.
+- **Labels:** M1 = c2_goda, M2 = c2_masa_after, M3 = c2_offer, M4 = c2_ledger, M5 = c2_eve.
+- **Superseded definitions:** older definitions at ~68977, 32565, 33788 and 71656–71659 (700–935) are overridden. Don't quote them.
+- **`bondCallPay`** (23823) works out the number the bond tab shows.
+
+### 1.3 Essence (Spirit Essence, `SAVE.ess`)
+- **Enemy drops:** `essAdd` (20367) with the `LD` table (20366). The values come from `CARD_DATA.ladder.essDrop` {fight 1, fightP 0.5, mini 4, boss 8}, with code fallbacks sub 6 and kagero 10. Repeat fights pay 0.
+  - Normal fight: 1 Essence, with chance by grade S 100%, A 75%, B 50%, C 25% (`essFightP`, 20368).
+  - Mini-boss 4, sub-boss 6, Gouki 8, Kagerō 10.
+- **Bond choices pay NO Essence today.** Checked `bondPick`, `bondAsk` pick (~25564), the Ch2 PAY block, `bondCallPay` and every `essAdd` caller.
+- **Other sources:**
+  - tutorial wins +4 each (24812)
+  - Ch2 locker +5 (32737)
+  - books (17967, 33120)
+  - faction quests +5 (33553, 33597)
+  - bike chase (36963)
+  - gang-clash wins +2 (42330; a "back a side" street choice, not a bond answer)
+  - Ban egg +30 (84025)
+- **Spending:**
+  - Upgrade slots: Common 1, Uncommon 2, Rare 3, Epic 3, Legendary 4. Cost per slot 8/12/18/28/40.
+  - Genji evolution Common→Uncommon costs 10 (`evoPrice` 17724). Rare 25, Epic 50 and Legendary 100 exist as data only.
+- **Ch1 Essence income:** about 60 (≈37 from fights, 16 from mini-bosses, 8 from the boss), estimated from the XP sim's win count × the drop table. **[estimate, not a direct measurement]**
+- **Ch2 Essence income:** **[unmeasured]**.
+
+### 1.4 Spirit and specials
+- **Special:** needs `spiritMax` 40 (`sigReady`, 5185). Using it empties the bar (5236).
+- **Gains:**
+  - Cards by rarity: common 5, uncommon 10, rare 10, epic 15 (rules, 4843).
+  - Hand refresh +10 (~5511).
+  - Combos cost 10 or 20 (`combo.cost`); `comboMax` is 3 unless a chapter sets it (17096).
+- **Carry-over:** Spirit carries between fights (`SAVE.sp` from `st.endSpirit`, 20420). In Ch2, sneak attacks add +10 (side) or +20 (back) (20124).
+- **`pst.spPlus`** (5109) adds Spirit at fight start; it already exists as a bond-pick payoff. This is the lever used for the approved Lv2/Lv4 perks.
+- **Sync Double** needs both fighters at 40 (`dblReady`, 5139).
+
+### 1.5 Bond perks
+Text is in `BOND.PERK` (17036). Mechanics: `bondPerks` (5247), `bondFight` (17094), Bulwark (5251), Rebound (`rebAdd` 5171, release 5309).
+
+**Special damage:** `DMG = [12,14,15,17,18]` (17026), +1 per level after Lv5.
+
+| Lv | Fierce | Strategic | Compassionate (`balanced`) |
+|---|---|---|---|
+| 1–2 | Guard break +1 | Mark +2 · counters +1 | Bulwark 1 turn · Guard 2 |
+| 3–4 | Guard break +2 | Mark +3 · counters +2 | Bulwark 2 turns · Guard 3 |
+| 5 | + Burn 2 a turn (3 turns) | + Keep +10 · Bench +5 | Bulwark 3 · Guard 4 · Rebound ≤6 |
+| 6 | Burn 3 | Mark +4 · counters +3 · Keep +15 · Bench +10 | Bulwark 4 · Guard 5 · Rebound ≤10 |
+| 7–10 | Echo 20→35%, Sync Break II, In Sync, Awakening | same pattern | same pattern |
+
+- **Lv2 and Lv4** currently only raise special damage.
+- **Specials only.** Every perk trigger sits on the special, except:
+  - Strategic counters apply to Aoi's counter cards (`ctrPlus`, 5347/5354; Ryo never counters).
+  - Mark and Rebound are set by the special but pay out on the next attack card.
+
+### 1.6 Grinder XP mode (to be removed)
+Stored as `ST.set.xpMode` and mirrored into SAVE (17958, 34820). Checked by `xpGrind` (19739) and `c2v2Grind` (42613).
+
+| Effect | Where |
+|---|---|
+| Story picks, banter, quests and side-quest hand-ins ×0.5 (Ch1–2 only) | `bondGain` 17072 |
+| Ch1–2 bond calls ×0.5 (Ch3 calls exempt) | `bondCallPay` 23823 |
+| Boss, sub-boss and lieutenant first wins and quest guards ×`G_HALF` 0.5 | `xpWin` / `xpWin2` |
+| Repeat fights ×`G_REP` 2.25 | same |
+| No ceiling, no Calming | 19742, 19744, 42446; ceiling checks in `xpWin` / `xpWin2` |
+| Respawn 120 s (Normal: Ch1 outdoor 32 s / groups 300 s; Ch2 street 180 s / group 300 s) | `C1E.RESPAWN` 42436, 42443; `C2V2.RESPAWN` 42577, 42671 |
+| Settings row and handler; carried into NG+ | 34866, 34962; `NG_SETTINGS` 39106 |
+| Tests and tools | `tools/ch2xp/test_ch2xp.py` (11 refs), `tools/bond/bond_test.py` (9), `tools/ngp/ngp_test.py` (1), `ch1_sim.js` and `ch2_sim.js` (1 each) |
+
+### 1.7 Enemy strength (difficulty) and enemy levels
+- **Setting:** `ST.set.foeStr` = weak / normal / strong / max, shown as Weaker / Normal / Stronger / Strongest (settings row 34865).
+- **Damage:** `foeMul` (8702) is ×0.8 / ×1 / ×1 / ×1.2, applied to enemy attack values by `foeStrength` (8703).
+- **Ch2 HP:** `HPC.TD` (74342) holds one explicit table per setting. Normal is `HPC.T` (74339), columns [solo, pair, trio, lt, boss]:
+  - Lv5 [24,16,12,40,50]
+  - Lv6 [26,18,14,44,54]
+  - Lv7 [28,20,16,48,58]
+  - Lv8 [30,22,18,52,62]
+  - Lv9 [32,24,20,56,66]
+  - Lv10 [34,26,22,60,70]
+  - Kagerō 74, Ban rematch 72.
+- **Ch2 HP level:** `HPC.lv` (74352) = min(9, 5 + seals), or 10 for Kagerō and the roof. `C2STAGE` is effectively [5,5,6,7,8].
+- **Crew count:** 1 / 1 / 2 / 3 by setting (73729). Ban's plan reads both the setting and bond level, g = max(0, 10 − Lv) (`R.banPlan`, 83710).
+- **What a level changes:**
+  - **Ch1 outdoor gangs:** deck by level (`OUT_DECK` 18711: L1 poke/shove/block; L2 +punch; L3 +snack; L4 +kick; L5 +taunt and Gang Up). AI skill `OUT_SKILL` {.55,.7,.8,.88,.95} (18718, applied 8721). HP `G38B.HP` 8/8/9/9/10 (41793), trios 2 less.
+  - **Ch1 indoor bases:** fixed character decks. Level changes only XP, the marker and the ambush.
+  - **Ch2:** HP only. Decks are the same at every level (grunt attack cards average about 6.2, max 8; Kagerō averages 7.6). AI skill stays at the 0.8 default.
+  - **`c2dmg`** (8722) is a per-wave attack-card tweak. It is the hook for the Hard tiers.
+
+### 1.8 Shōnen Showdown and Spirit Conditioning
+- **Conditioning** (`FFF_COND`, 89446) is a combo-cost discount only, with `unlock [3,6,9]` pooled stars (89447).
+- **Stars:** pooled stars = 1 + floor(first-win quarters ÷ 4), capped at 10. Only first wins count (`hhReward`, 90343).
+- **Reachable now:** 12 challengers (`HH_ORDER` 89455 and `HH_ORDER2` 89511), so 4 stars max and only Conditioning I.
+- **Erik:** 3 stars in Ch2 is intended; more players come in Ch3–5.
+- **Tier III** only changes the 4-card combo cost, and 4-card combos aren't allowed yet (`comboMax` 3).
+
+---
+
+## 2. Analysis and sim results already done
+
+### 2.1 XP pacing sim (Dec 13, 2026)
+**Method:**
+- Headless chromium runs a copy of `index.html` and calls the game's own XP functions along scripted Ch1 and Ch2 routes.
+- Ch2 starts from the px at the end of Ch1.
+- Grade A, 4–8 seeds.
+- Scripts: `docs/balance_sims/xp/` (see §6).
+- The baseline matches `tools/ch2xp/CH2_BALANCE_DRAFT.md`, and a re-run on Dec 13 reproduced it exactly.
+
+**Profiles:**
+
+| Profile | What it does |
+|---|---|
+| normal | outdoor fights = 3 |
+| complete | side quests + scenes + linger 4 + outdoor 3 |
+| light | no outdoor fights, half the men |
+| mid_ans | mid answers |
+| heavy | side quests + scenes + outdoor 10 + farming |
+
+**Baseline (current build).** Level is shown as Lv + progress, so 4.32 means Lv4 and 32% of the way to Lv5.
+
+| Mode / profile | Gouki arrival (Lv / px) | Ch1 end | Kagerō roof | After Kagerō (px) |
+|---|---|---|---|---|
+| Normal / normal | 4.32 / 574 | 4.74 | 8.92 | 9.38 (4,644) |
+| Normal / complete | 4.85 / 744 | 5.20 | 9.66 | 10.07 (5,888) |
+| Normal / light | 3.93 / 455 | 4.37 | 8.46 | 9.05 |
+| Normal / mid_ans | 3.67 / 392 | 4.05 | 7.91 | 8.28 |
+| Normal / heavy | 5.0 / 790 | 5.29 | 9.83 | 10.19 |
+| Grinder / normal | 3.81 / 428 | 4.08 | 8.19 | 8.50 |
+| Grinder / complete | 4.31 / 569 | 4.52 | 8.77 | 9.05 |
+| Grinder / light | 3.06 / 253 | 3.35 | 7.31 | 7.73 |
+| Grinder / heavy | 5.2 / 883 | 5.35 | 9.40 | 9.62 |
+
+**Baseline source shares (completionist):**
+- Ch1: picks 52–55%, fights 22%, side quests 13–14%, bosses 8%.
+- Ch2: picks about 52–56%, fights about 18%, bosses about 8%, side quests about 18%.
+
+**With the approved rebalance (§3, config "D125"):**
+
+| Mode / profile | Gouki arrival | Ch1 end | Roof | After Kagerō |
+|---|---|---|---|---|
+| Normal / normal | 4.50 / 633 | 4.79 | 9.23 | 9.46 |
+| Normal / complete | 4.89 / 756 | 5.12 | 9.66 | 9.89 (5,532) |
+| Normal / light | 3.32 / 314 | 3.71 | 8.05 | 8.37 |
+| Normal / mid_ans | 4.29 / 562 | 4.52 | 9.01 | 9.17 |
+| Normal / heavy | 5.09 / 833 | n/a | 9.79 | 10.02 |
+
+- **Source shares after the rebalance (completionist):**
+  - Ch1 (846 XP): enemies 62%, bonds 22%, quests 15%.
+  - Ch2 (4,687 XP): enemies 63%, bonds 23%, quests 14%.
+  - A main-path player with no side quests gets about 76% enemies, 23% bonds and about 1% quests in Ch1.
+- **Grade sensitivity (Normal / normal, Gouki / roof):** S 4.89 / 9.63, A 4.50 / 9.23, B 4.02 / 8.53. That is wider than the baseline's 0.4 spread.
+- **Caveats:**
+  - Light players fall about 1.2 levels behind at Gouki (baseline gap 0.4) and miss the Lv5 perks.
+  - `banPlan` makes Ban harder for underlevelled players.
+- **Grinder-mode rows** were simmed but are moot now that Grinder is being removed. At `G_REP` 1.25: normal 4.33 / 9.02, light 2.90 / 7.48, heavy 5.99 / 9.99.
+- **Raw output:** `docs/balance_sims/results/xp/out*.json`.
+
+### 2.2 Specials per fight and perk value sim (Dec 13, 2026)
+**Method:**
+- Capture the real battle setup from a `fight(['c2_hustler'])` call (player deck, special with bond perks, bench) at each path and level.
+- Replay 500 fights per cell using the engine's own `aiMove` for both sides (player skill 0.85, foe 0.8).
+- Spirit carries between fights. HP resets each fight.
+- Compare perks on against the same special with perks stripped (brk, burn, mark, keepSp, benchSp, bulw, ctrPlus, rebCap removed).
+- Foes: Ch1 bully (18 HP, 46 max), Ch1 mb_lib (31), Ch2 hustler solo (24, 55 max), Ch2 pair (16+16), Ch2 Goda (50).
+- Script: `docs/balance_sims/perk/`.
+- Noise is about ±0.5 HP and ±3 win-rate points.
+
+**Specials per fight:**
+
+| Fight | Player turns | Specials per fight |
+|---|---|---|
+| Ch1 bully | ≈7.5 | 0.20–0.24 |
+| Ch1 mini-boss | ≈10 | ≈0.40 |
+| Ch2 solo, Lv5 | ≈8.5 | 0.25–0.30 |
+| Ch2 Goda | ≈13.8 | 0.65–0.75 |
+
+That is about one special every 4 regular fights.
+
+**Current perk value** (perks on vs stripped; HP saved per fight / win-rate points):
+
+| Path | Lv1–4 | Lv5, Goda | Lv6, Goda |
+|---|---|---|---|
+| Fierce | 0 to +1 HP (noise) | +1.0 HP, +10 pts | +2.0 HP, +16 pts |
+| Strategic | 0 to +1.6 HP, mini-boss only | +1.9 HP, +13 pts | +2.7 HP, +20 pts |
+| Compassionate | 0 to +1.1 HP (noise) | +0.6 HP, +5 pts (pair: +1.8 HP, +10) | +0.9 HP, +7 pts |
+
+**Conclusions:**
+- Lv1–4 perks are practically invisible because specials are rare.
+- Compassionate Lv5 is **not** over-tuned; it is the weakest path against bosses. An earlier paper estimate said otherwise and is withdrawn.
+
+**Start-of-fight Spirit (`spPlus`)** is the same for every path:
+- **+5:** specials go from 0.25 to 0.37 per fight in Ch2 solo; mini-boss +1.4–1.9 HP, +8–9 pts; pair +5–7 pts.
+- **+10:** 0.41–0.45 specials per fight; mini-boss +3.4–3.6 HP, +15–19 pts; pair +15–21 pts. This is bigger than the Lv5 perk step.
+
+**Path add-ons on top of Spirit:**
+- Lv2: Fierce Burn 1 and Strategic Bench +5 each add about +4 pts on the mini-boss. Bulwark 2 turns at Guard 2 is about equal to Spirit alone.
+- Lv4: Fierce Burn 1 + break 2 adds about +6 pts on Goda; Strategic Bench 5 + Keep 5 adds about +5 pts; Rebound cap 3 is about equal to Spirit alone.
+- All within noise of each other, so balanced.
+
+**Limits:**
+- The Sync Double never fired in the harness.
+- The player deck is the harness save's.
+- Ch2 sneak Spirit isn't modelled.
+- **Resolved (Erik, Dec 13, 2026):** Lv4 is cumulative (+5 at Lv2, another +5 at Lv4 = +10 total). This is the case simmed above. Note: at Lv4 this out-values the Lv5 perk step; Erik approved it anyway (more chances to use the special), and Lv5+ stays unchanged.
+
+**Raw output:** `docs/balance_sims/results/perk/` (A = levels 1–6, B/C = earlier Lv2/Lv4 candidates, D2/D4 = Spirit and add-on candidates).
+
+### 2.3 Other findings
+- **Ch2 enemy levels feel the same except for HP** (§1.7). Readable fix: the `c2dmg` +1/+2 tiers, which are now Hard and Hardest.
+- **Ch1 and Ch2 slowdown** work identically. Erik's "1–2 XP once maxed" is really 1 XP every 5th win, about 0.2 per win.
+- **Difficulty mapping:** the existing four-tier Enemy strength setting maps straight onto Story / Normal / Hard / Hardest.
+- **Tales of Arise comparison:** Tales of Arise scales enemy XP down by level gap (the model for our level-gap decay) and has no "area mastered" sign; our "Area mastered · XP slowing" ribbon is our own addition, approved by Erik if the UI is polished. Source: [GameFAQs combat guide](https://gamefaqs.gamespot.com/ps4/265989-tales-of-arise/faqs/80006/combat). Erik likes Arise's balancing as a reference..
+
+---
+
+## 3. APPROVED rebalance spec: GGD-362 (approved Dec 13, 2026, built Dec 13, 2026 on ch2-combined, unpublished)
+
+### 3.1 Ch1
+
+| Item | Old | New |
+|---|---|---|
+| `XP2.BASE` L1..L5 (array [idx0..6]) | 1,1,2,2,3 ([1,1,1,2,2,3,3]) | 3,3,5,7,9 ([1,3,3,5,7,9,9]) |
+| `XP2.SUB` lib/art/cafe/field | 4/5/6/8 | 6/8/10/12 |
+| `XP2.GOUKI` | 50 | 60 |
+| `XP2.G_REP` | 2.25 | 1.25 (moot once Grinder is removed) |
+| `BOND.XP.PICK` | 20 | 8 |
+| PAY best: lib/art/cafe/field/gym (dg_gouki, gk_stands and `GKBC_PAY`) | 90/80/90/95/85 | 32/28/32/34/30 |
+| PAY mid / clash | ≈ half / ≈ fifth | mid = round(best/2), clash = round(best/5) |
+
+### 3.2 Ch2
+
+| Item | Old | New |
+|---|---|---|
+| `XP3.BASE` Lv5..11 | 4,5,6,7,8,9,10 | 12,15,18,21,24,27,30 |
+| `XP3.BOSS` masa/goda/jin/tetsu/nails/ban/kagero | 25/30/35/35/40/40/100 | 35/40/45/45/50/50/150 |
+| `XP3.LT` kaneda/kanzaki/ogata/flip/tsuge | 15/15/15/20/25 | 20/20/20/25/30 |
+| `XP3.CHAIN` | 40 | 24 |
+| Moments: masa_after (and c2_cheap) / goda / jin_after / ledger / offer / eve / kagero | 300/300/310/320/320/340/650 | 100/100/105/110/110/115/250 |
+| `c2nq_door` | 40 | 14 |
+| `c2lm_` arcade/game/sento/depot | 20 | 6 |
+| Ch3 calls `c2lm_market`, `pier`, `dock` | 20 (same loop) | split out of the loop and kept at their own value |
+
+**Unchanged:** NEED, the ceilings 750 and 5,035, quest guard XP (`GXP`, `SQH`, `QUEST`), `CEIL_N`, `G_HALF`, and enemy Essence drops.
+
+### 3.3 Bond Essence (new)
+- **Ch1:** 4/2/0 per decision (best/mid/clash). Five decisions give at most +20.
+- **Ch2 big moments:** 8/4/0. Seven moments give at most +56.
+- Pay through `SAVE.ess`, using the `essAdd` pattern.
+
+### 3.4 Perks (Lv5+ unchanged)
+**All paths:** +5 start-of-fight Spirit (`spPlus`) at Lv2, and +5 more at Lv4. (Cumulative: +10 total at Lv4, confirmed by Erik Dec 13, 2026.)
+
+| Path | Lv2 | Lv4 |
+|---|---|---|
+| Fierce | Burn 1 a turn for 3 turns | Burn 1 + guard break +2 |
+| Strategic | Bench +5 | Bench +5 + Keep +5 |
+| Compassionate | Bulwark 2 turns at Guard 2 | Rebound cap 3 |
+
+### 3.5 Grinder removed
+- Saves in Grinder migrate to Normal XP rules. Banked XP is kept, since NEED doesn't change.
+- No Grinder multipliers carry over. Calming is kept.
+- Remove: `xpMode` from the settings apply list (34820), the settings row (34866) and handler (34962), and `NG_SETTINGS` (39106); the `.grind` respawn timers; and update the tests listed in §1.6.
+
+### 3.6 Difficulty
+Same XP and Essence on every tier. Bosses stay at their fixed level and never scale down.
+
+| Tier | Old setting | Changes |
+|---|---|---|
+| Story | Weaker | as Weaker today |
+| Normal | Normal | unchanged |
+| Hard | Stronger | `c2dmg` +1 at enemy Lv7–8 and +2 at Lv9–10; Ch1 bases L4–5 +1 |
+| Hardest | Strongest | Hard's steps, plus one elite signature card per lieutenant and boss |
+
+**Hardest elite card:** once per fight, below 50% HP, telegraphed a turn ahead, reusing the current signature animation.
+
+### 3.7 Essence UI
+- A results-screen row, plus on-map powder pickups that fly into a ✦ pill next to the yen.
+- Three tiers: 1–3, 4–9 and 10+.
+- Genji's "Learn · ✦ 5" stays.
+
+---
+
+## 4. Rejected options (and why)
+- **Card copies from enemies:** Erik wants extra copies to stay at the trainer and wasn't convinced they make the game A-level.
+- **Bosses scaling down to the party:** bosses stay at a fixed level, so being underlevelled has a cost and grinding has a purpose.
+- **Player stats (STR, DEF and similar):** they would duplicate the existing card upgrades, evolution and bond levels.
+- **Spirit boosting every card:** Erik said Spirit Conditioning should stay a combo-cost discount; making it affect every card isn't needed.
+- **Changing Spirit Conditioning thresholds:** 3 stars in Ch2 is intended, and more challengers arrive in Ch3–5.
+- **Grinder mode:** folded into regular play, with difficulty tiers instead.
+- **The elite card on Normal:** kept to Hardest so Normal pacing stays as measured.
+- **Orb pickups (Essence UI):** rejected in favour of powder pickups into the ✦ pill. Erik (Dec 13, 2026) wanted powder, not balls: powder reads as spirit dust and comes straight off the foe's purple corruption as it burns off and turns gold.
+
+---
+
+## 5. Post-build measurements and open items (GGD-362 build, Dec 13, 2026)
+
+### 5.1 XP pacing measured on the built index.html
+Run: `xp/run.py cfgBuilt.json ../results/xp/outBuilt.json` (no overrides, so it measures the build as shipped). Normal mode only (Grinder is gone). Values are party level at Gouki arrival (with px), at the Ch1 end, at the Kagerō roof and after Kagerō.
+
+| Grade / profile | Gouki arrival | Ch1 end | Roof | After Kagerō |
+|---|---|---|---|---|
+| A / normal | 4.50 / 633 | 4.79 | 9.23 | 9.46 |
+| A / complete | 4.89 / 756 | 5.12 | 9.66 | 9.89 (5,534) |
+| A / light | 3.32 / 314 | 3.71 | 8.05 | 8.37 |
+| A / mid_ans | 4.29 / 562 | 4.52 | 9.01 | 9.17 |
+| A / heavy | 5.09 / 833 | 5.29 | 9.79 | 10.02 |
+| S / normal | 4.90 / 758 | 5.12 | 9.63 | 9.86 |
+| B / normal | 4.01 / 475 | 4.29 | 8.53 | 8.86 |
+
+- The build matches the D125 sim (§2.1) to within 0.02 levels. The S/B spread at the roof is 9.63 / 8.53.
+- `XP2.BASE` is `[1,3,3,5,7,9,9]`, as §3.1 lists. Index 6 (the slot past L5) is 9, not the old 3. That matches the approved array and the D125 sim; it was a deliberate choice, not an accident.
+- `tools/ch2xp/test_ch2xp.py` (built): completionist 9.64 / 9.87, main path 9.25 / 9.48, halfway 9.06 / 9.22. Completionists no longer reach Lv 10 in Ch2 (9.89), as approved.
+
+### 5.2 Perks at Lv 1 / 2 / 4 (built)
+Run: `perk/sim.py fierce,strategic,balanced 1,2,4 200 '{}' ../results/perk/built_lv124.json`. N = 200, so ±5 points is noise. Win % with perks (vs. no perks), Ch1 mini-boss / Ch2 pair / Ch2 boss:
+- Fierce: Lv2 69 (63) / 28 (23) / 9 (6); Lv4 75 (78) / 36 (38) / 14 (9).
+- Strategic: Lv2 67 (56) / 26 (24) / 8 (2); Lv4 85 (73) / 40 (37) / 22 (12).
+- Compassionate: Lv2 66 (59) / 22 (24) / 10 (5); Lv4 74 (76) / 47 (37) / 14 (8). Guard is 2 through Lv 4 (an old Lv 3 bump to Guard 3 was dropped). Rebound cap 3 from Lv 4.
+- Caveat: the perk sim's loadout does not pass `spPlus`, so the +5 / +10 start Spirit is not in these numbers. Real fights get a little more than shown.
+
+### 5.3 Essence income
+- Bond Essence (new): Ch1 bond calls pay 4 / 2 / 0 (best / mid / clash), across 6 calls. Ch2 bond moments pay 8 / 4 / 0, across 7 moments a run meets. That is up to 24 Essence in Ch1 and 56 in Ch2 on all-best answers, or about 12 and 28 on mixed answers.
+- Ch2 enemy drops (unchanged `essDrop`: fight 1 at 50%, sub-boss 6, Kagerō 10, repeats 0). Taking about 130 first-clear fights from the sim's fight XP (2,623 / ≈20 per fight) gives about 65 from fights plus 34 from bosses. **[estimate]**
+- **Ch2 Essence income ≈ 100 without bond Essence, ≈ 128–156 with it** (mixed to all-best answers). **[estimate from the sim's win counts and the drop tables, not a playthrough count]**
+- In-browser check: a Ch2 street win shows "ESSENCE +1" on the results screen. With ≥10 Essence carried, the row also shows "Genji evolve ready ✓".
+
+### 5.4 Still open
+- [ ] Sim the Hard and Hardest damage tiers (win rate and HP cost per fight). Hard: Ch2 foes at Lv 7–8 hit +1, at Lv 9–10 +2, Ch1 bases at Lv 4–5 +1. Hardest: one telegraphed elite move per boss or lieutenant fight below 50% HP. A real Hardest fight with Foreman Masa (mb2_depot) logged elite ready → tell → fire.
+- [ ] Count Ch2 Essence over a real playthrough to replace the §5.3 estimate.
+- [ ] Add `spPlus` to `perk/sim.js` and re-run §5.2.
+
+---
+
+## 6. Sim scripts (`docs/balance_sims/`)
+All scripts run headless chromium through `/workspace/pwenv/bin/python3`. The game page doesn't need assets.
+
+**Which index.html to sim:** `GAME_INDEX` defaults to `../../../index.html` (the worktree). Point it at a snapshot copy while another worker is editing.
+
+- **`xp/run.py <cfg.json> <out.json>`** is the XP pacing runner (§2.1).
+  - It patches `XP2`, `XP3`, `PAY`, `PICK` and `QUEST` from the config, restoring the originals each time.
+  - It runs Ch1 then Ch2 for each profile, in Normal and Grinder mode.
+  - Configs: `cfg0.json` is the baseline; `cfgD.json` holds D125 (the approved spec) and the D100 and D150 variants. The `mk*.py` scripts build the configs.
+  - Uses `ch1_sim2.js`, `ch2_sim2.js` and `h.py`. About 10–60 s per config.
+  - Re-tested Dec 13: `cfg0` reproduces the baseline (4.32 / 574 at Gouki, 8.92 at the roof).
+- **`perk/sim.py <paths> <levels> <N> '<variants json>' <out.json>`** is the specials and perk sim (§2.2).
+  - Example: `perk/sim.py fierce,strategic,balanced 1,2,3,4,5,6 500 '{}' out.json`.
+  - A variant can set `sig` fields, `spPlus`, `ctrPlus` or `rebCap`, e.g. `{"fierce":{"c":{"spPlus":5,"sig":{"burn":1}}}}`.
+  - Uses `tools/rcfix/h.py` and `perk/sim.js`. About 20 s per path and level at N = 200.
+  - Smoke-tested Dec 13.
+- **Related existing tools:** `tools/ch2xp/` (`CH2_BALANCE_DRAFT.md`, `test_ch2xp.py`) and `tools/hpcurve/winsim.py` (Ch2 HP-curve winnability).
+
+---
+
+## Changelog
+- **2026-12-13:** File created (GGD-362 prep). Records the pre-rebalance systems, the XP pacing sims (baseline and D125), the specials and perk sims, the Grinder audit, the difficulty mapping, the approved GGD-362 spec and the rejected options. Sim scripts copied to `docs/balance_sims/`. Nothing committed yet.
+- **2026-12-13:** GGD-362 built on ch2-combined (not published). §3 is now marked built, and §5 holds the post-build measurements: XP pacing matches D125, the Lv 1/2/4 perk sim, and the Essence income estimate. Decisions: `XP2.BASE` stays `[1,3,3,5,7,9,9]` per §3.1 and the sim, so the slot past L5 is 9, not the old 3. Compassionate Guard is 2 through Lv 4. Bosses and lieutenants with no signature use their strongest card as the Hardest elite move. Tests updated: test_ch2xp.py, bond_test.py.

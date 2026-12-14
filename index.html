@@ -8720,6 +8720,8 @@ function startMatch(me, story) { ST._matchTok = (ST._matchTok | 0) + 1; ST._vcLe
   if (story && story.bench && ST.b.grp && !story.tut) { E.addBench(ST.b, story.bench.ch, story.bench.pst, story.boss || story.mini); ST.b.dblPath = story.bench.path || null; ev('match:bench:' + story.bench.ch + ':' + (ST.b.dblPath || 'none')); } // v4.24 tag-in partner
   if (story && ST.b.grp) { foeStrength(ST.b.grp); foeDoubles(ST.b.grp); if (story.ctx && story.ctx.outGang) { var _lv = story.ctx.flv || 1, _dk = (root.FFF_OUTDECK || {})[_lv]; ST.skill = (root.FFF_OUTSKILL || {})[_lv] || ST.skill; ST.b._outLv = _lv; if (_dk) { var _CD = E.cards(), _hn = (E.rules() || {}).hand || 5; ST.b.grp.forEach(function (s) { var pile = []; Object.keys(_dk).forEach(function (id) { if (_CD[id]) for (var n = 0; n < _dk[id]; n++) pile.push(id); }); if (pile.length) { s.deck = pile.map(function (id) { var c = Object.assign({ v: 0, hits: 1 }, _CD[id]); c.u = (root.__g38U = (root.__g38U || 9000000) + 1); if (c.id === 'b_snack') c.share = 1; return c; }); for (var _i = s.deck.length - 1; _i > 0; _i--) { var _j = Math.floor(Math.random() * (_i + 1)), _t = s.deck[_i]; s.deck[_i] = s.deck[_j]; s.deck[_j] = _t; } s.hand = s.deck.splice(0, _hn); } }); ev('match:outgang:deck:' + _lv); } /* v6.5.38: per-level gang decks actually apply */ ev('match:outgang:' + _lv); } }
   if (story && story.ctx && story.ctx.c2dmg && ST.b.grp) { var _c2d = story.ctx.c2dmg | 0; ST.b.grp.forEach(function (s) { if (!s) return; var f = function (c) { return c && c.t === 'atk' ? Object.assign({}, c, { v: Math.max(1, (c.v | 0) + _c2d), v0: c.v | 0 }) : c; }; if (s.deck) s.deck = s.deck.map(f); if (s.hand) s.hand = s.hand.map(f); }); ev('match:c2dmg:' + _c2d); } /* v6.5.40 CREWS_v2 */
+  try { var DF = root.FFF_DIFF; eliteOff(); if (ST.b) ST.b.elite = null; if (story && ST.b && ST.b.grp && DF) { var _hs = DF.steps(story, ST.b.grp.length); if (_hs.some(function (d) { return d > 0; })) { ST.b.grp.forEach(function (s, i) { var d = _hs[i] | 0; if (!s || !d) return; var f = function (c) { return c && c.t === 'atk' ? Object.assign({}, c, { v: Math.max(1, (c.v | 0) + d) }) : c; }; if (s.deck) s.deck = s.deck.map(f); if (s.hand) s.hand = s.hand.map(f); }); ev('match:hard:' + _hs.join(',')); }
+    if (DF.elite(story)) { var _ei = eliteIdx(ST.b.grp, story); if (_ei >= 0) { ST.b.elite = { i: _ei, armed: 0, used: 0 }; ev('match:elite:ready:' + ST.b.grp[_ei].ch); } else ev('match:elite:nosig'); } } } catch (eDf) { ev('match:diff:err:' + (eDf && eDf.message)); } /* GGD-362 Hard / Hardest */
   if (story && story.ctx && story.ctx.joinIn) ST.b.joinIn = story.ctx.joinIn;
   try { var gq = document.getElementById('game'); if (gq) gq.classList.toggle('opngray', !!(story && story.tut && story.tut.gray)); } catch (eG) {} /* sun3-ch1: Fight B, the three gone gray-eyed */
   if (story && story.tut && ST.b.grp) { if (story.tut.koEnd) ST.b.koEnd = 1; if (story.tut.ota) ST.b.ota = { n: 4, left: 4 }; ST.b.grp.forEach(function (s) { if (CH[s.ch] && CH[s.ch].idle) s.idle = 1; }); } /* sun3-ch1: opening fights */
@@ -9940,6 +9942,26 @@ async function dsCounterPre(fx) { /* the foe plays his card (the big card is up)
   att.classList.add('lunge'); R.on = true; ev('ds:counter:charge'); try { AU.play('whoosh', { gain: 0.5, rate: 0.9 }); } catch (e) {}
   R.an = body.animate([{ transform: 'none' }, { transform: TRA() + '(' + (-dir * 6) + 'px)', offset: 0.25 }, { transform: TRA() + '(' + dir * travel + 'px)' }], { duration: 300 / sp, easing: 'cubic-bezier(.45,0,.85,.55)', fill: 'forwards' });
   await wait(300); return R; }
+/* GGD-362 Hardest elite signature (UI side). eliteIdx: the boss / lieutenant fighter (must have a signature). eliteTell: the one-turn telegraph banner,
+ * then a small pinned tag until it fires. eliteMv: that fighter's CURRENT signature card (same clip / cut-in), +3 damage, free (Spirit restored after). */
+function eliteCard(f) { if (!f) return null; var best = null; (f.deck || []).concat(f.hand || []).forEach(function (c) { if (c && c.t === 'atk' && !c.elite && (!best || (c.v | 0) > (best.v | 0))) best = c; }); return best; } /* GGD-362: a boss / lieutenant with no signature uses its strongest card as the elite move (its normal card animation) */
+function eliteIdx(grp, st) { var c = (st && st.ctx) || {}, best = -1, bm = -1; for (var i = 0; i < grp.length; i++) { var s = grp[i]; if (!s || !(s.sig || eliteCard(s))) continue; if ((st.mini && s.ch === st.mini) || (st.boss && s.ch === 'gouki') || s.ch === 'enforcer') return i; if ((s.max | 0) > bm) { bm = s.max | 0; best = i; } } return best; }
+function eliteOff() { var e = document.getElementById('eliteTell'); if (e) e.remove(); }
+function eliteCss() { if (document.getElementById('eliteCss')) return; var st = document.createElement('style'); st.id = 'eliteCss';
+  st.textContent = '#eliteTell{position:absolute;left:50%;top:21%;z-index:90;pointer-events:none;opacity:0;transform:translate(-50%,-8px) scale(.96);transition:opacity .25s,transform .35s cubic-bezier(.2,.8,.2,1),top .45s;text-align:center;padding:9px 18px 10px;border-radius:10px;min-width:220px;background:linear-gradient(180deg,rgba(46,10,22,.94),rgba(20,6,14,.94));border:1px solid rgba(255,128,128,.6);box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 20px rgba(255,60,80,.42),inset 0 0 14px rgba(255,90,90,.18);font-family:system-ui,-apple-system,"Noto Sans",sans-serif}'
+   + '#eliteTell b{display:block;font:900 15px/1.1 system-ui,sans-serif;letter-spacing:.24em;color:#ff7a6e;text-shadow:0 0 10px rgba(255,80,60,.8),0 1px 0 #000}#eliteTell span{display:block;margin-top:4px;font:600 12px/1.25 system-ui,sans-serif;color:#f6e8e4}#eliteTell em{font-style:normal;color:#ffd2a0;font-weight:800}'
+   + '#eliteTell.on{opacity:1;transform:translate(-50%,0) scale(1)}#eliteTell.pin{top:12.5%;padding:5px 12px 6px;min-width:0;animation:elPulse 1.6s ease-in-out infinite}#eliteTell.pin span{display:none}#eliteTell.pin b{font-size:11px}'
+   + '@keyframes elPulse{0%,100%{box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 10px rgba(255,60,80,.3)}50%{box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 20px rgba(255,60,80,.7)}}';
+  document.head.appendChild(st); }
+function eliteTell(f) { try { eliteCss(); eliteOff(); var g = $('#game') || document.body, d = document.createElement('div'); d.id = 'eliteTell';
+    d.innerHTML = '<b>ELITE MOVE</b><span>' + foeName(f.ch).split(' \u00b7 ')[0] + ' is gathering power.<br><em>' + ((f.sig && f.sig.n) || ((eliteCard(f) || {}).n) || 'Signature') + '</em> next turn.</span>'; g.appendChild(d); void d.offsetWidth; d.classList.add('on');
+    try { floatAt(sideEl(1).querySelector('.fbody'), 'ELITE', 'sbecho', -60); } catch (eF) {} try { AU.play('buff', { gain: 0.6, rate: 0.7 }); } catch (eA) {}
+    setTimeout(function () { if (d.isConnected) d.classList.add('pin'); }, 2400); } catch (e) { ev('match:elite:tellerr'); } }
+function eliteMv(f) { var s0 = f.sig, sp0 = f.spirit | 0, mx = (E.rules && E.rules().spiritMax) || 40; eliteOff();
+  if (!s0) { var bc = eliteCard(f); if (!bc) return null; var cp = Object.assign({}, bc, { u: 'elite_' + (bc.u != null ? bc.u : bc.id), v: (bc.v | 0) + 3, n: 'Elite ' + bc.n, elite: 1 }); f.hand.push(cp);
+    return { u: cp.u, elite: 1, _rs: function () { ['hand', 'deck'].forEach(function (k) { var a = f[k]; if (!a) return; for (var j = a.length - 1; j >= 0; j--) if (a[j] && a[j].u === cp.u) a.splice(j, 1); }); } }; }
+  f.sig = Object.assign({}, s0, { v: (s0.v | 0) + 3, n: 'Elite ' + (s0.n || 'Signature'), elite: 1 }); f.spirit = mx;
+  return { sig: true, elite: 1, _rs: function () { f.sig = s0; f.spirit = sp0; } }; }
 async function doPlay(si, mv) {
   if (si === 0 && ST.acDown) { ST.busy = true; await acDownWait('play'); }
   var b = ST.b; ST.busy = true; ST.ff = false; ST.anim = true;
@@ -9950,7 +9972,7 @@ async function doPlay(si, mv) {
   var gpre = si === 0 && ST.gs ? E.gSnap(b, 0) : null;
   var useful = gpre ? E.gradeUseful(me, gpre.foe) : true;
   if (si === 0 && mv.sig && card && card.id === 'r_ds' && chId === 'ryo' && !root.DS_NOCOUNTER) mv.arm = 1; /* v3b: Detention Slip is a counter: it arms */
-  var fx = E.applyMove(b, si, mv); ST.lastFx = fx;
+  var fx = E.applyMove(b, si, mv); ST.lastFx = fx; if (mv && mv._rs) { try { mv._rs(); } catch (eRs) {} } /* GGD-362 elite: the boss's own signature and Spirit come back */
   if (gpre) E.gTrack(ST.gs, gpre, E.gSnap(b, 0), fx, useful); // v4.9 grade; a blank hand is not wasted
   var after = snap(b); if (fx.refresh) { after[si].spirit -= fx.rg; after[si].hand = 0; after[si].deck = RU.deck; if (si === 0) ST.handHold = true; }
   if (fx.sig) after[si].spirit = 0;
@@ -10205,8 +10227,13 @@ async function afterTurn() { if (typeof hlKoSnap === 'function') hlKoSnap();
   if (b.turn === 1) {
     ST.busy = true; render(false); await sleep(520); if (ST.b !== b) return;
     if (b.s[1].stun && E.stunSkip(b)) { addLog('<b class="e">' + foeName(b.s[1].ch).split(' ')[0] + ':</b> stunned. Loses the turn.'); floatAt(sideEl(1).querySelector('.fbody'), 'STUNNED', 'sbecho', -50); ev('awaken:stun:skip'); await sleep(600); if (ST.b !== b) return; ST.busy = false; afterTurn(); return; } /* v6.5.16 Bond Awakening */
-    var mv = E.aiMove(b, 1, ST.skill);
-    if (mv && mv.sig && b.s[1].sig2 && b.s[1].sigs >= 1) mv.alt = true; // enemy Ryo: Ember Breaker first, then Detention Slip
+    var EL = b.elite, eF = EL && !EL.used && b.grp ? b.grp[EL.i] : null, mv = null; /* GGD-362 Hardest: the elite signature, telegraphed one turn ahead */
+    if (eF && b.s[1] === eF && eF.hp > 0 && (eF.sig || eliteCard(eF))) {
+      if (EL.armed) { EL.used = 1; mv = eliteMv(eF); ev('match:elite:fire:' + eF.ch); }
+      else if (eF.hp < eF.max * 0.5) { EL.armed = 1; eliteTell(eF); ev('match:elite:tell:' + eF.ch); await sleep(1300); if (ST.b !== b) return; }
+    }
+    if (!mv) mv = E.aiMove(b, 1, ST.skill);
+    if (mv && mv.sig && !mv.elite && b.s[1].sig2 && b.s[1].sigs >= 1) mv.alt = true; // enemy Ryo: Ember Breaker first, then Detention Slip
     if (!mv.sig) CI.preload(b.s[1].hand.find(function (c) { return c.u === mv.u; })); else CI.preload(mv.alt ? b.s[1].sig2 : b.s[1].sig);
     await sleep(200); if (ST.b !== b) return;
     await doPlay(1, mv); return;
@@ -11391,11 +11418,17 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
         if ((m = /^NEW SIGNATURE: (.+)$/.exec(t))) rows.push({ k: 'txt', l: 'Signature', t: m[1], big: 1 });
         else if ((m = /^NEW CARD! (.+)$/.exec(t))) rows.push({ k: 'txt', l: 'New card', t: m[1], big: 1 });
         else if ((m = /^FOUND: (.+)$/.exec(t))) rows.push({ k: 'txt', l: 'Found', t: m[1] });
-        else if (/Spirit Essence$/.test(t)) rows.push({ k: 'txt', l: 'Essence', t: t.replace(/ Spirit Essence$/, ''), big: 1 });
+        else if (/Spirit Essence$/.test(t)) rows.push({ k: 'ess', n: parseInt(t.replace(/[^\d]/g, ''), 10) || 0 }); /* GGD-362 Essence row */
         else if (/^\+\d+ HP$/.test(t)) rows.push({ k: 'txt', l: 'Heal', t: t, big: 1 });
         else if ((m = /^BOND (.+)$/.exec(t))) rows.push({ k: 'txt', l: 'Bond', t: m[1] });
         else rows.push({ k: 'txt', l: 'Reward', t: t }); }); });
     return { lead: lead.filter(Boolean).join(' '), rows: rows }; };
+  /* GGD-362: the white / lilac Essence star, and the "Area mastered · XP slowing" ribbon (mock363b) under the Bond row */
+  var ESS362 = '<svg viewBox="0 0 40 40" class="es" aria-hidden="true"><path d="M20 2 C21.6 14 26 18.4 38 20 C26 21.6 21.6 26 20 38 C18.4 26 14 21.6 2 20 C14 18.4 18.4 14 20 2Z" fill="#fbf8ff"/></svg>';
+  function sv362() { return (root.FFF_SAVE && root.FFF_SAVE()) || root.SAVE || {}; }
+  function mast362(st) { var r = st && st.res, sl = r && r.bond && r.bond.slow; if (!sl) return ''; var ch2 = (sv362().chapter | 0) >= 2;
+    var sub = sl === 'ceil' ? 'Defeat <b>' + (ch2 ? 'KAGER\u014c' : 'GOUKI') + '</b> to keep growing' : 'Take on <b>stronger enemies</b> to keep growing';
+    return '<div class="smr-mast"><div class="rb"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1c1 3 5 5 5 9.5A5 5 0 0 1 3 10.5C3 8 4.5 6.6 5.6 5.4c.2 1.6.9 2.6 1.9 3C7.2 6 7.3 3.4 8 1z" fill="#7a3200"/></svg>AREA MASTERED <em>\u25c6</em> XP SLOWING</div><p>' + sub + '</p></div>'; }
   SM.resB = function (o, steps, out) { var R = o.R, k = o.k, st = ST.story || {}, c = st.ctx || {}, sub = $('#rSub'), gr = o.gr, spot = o.spot || [];
     var keep = steps.filter(function (s) { return s.k === 'pose' || s.k === 'grade'; }); steps.length = 0; keep.forEach(function (s) { steps.push(s); });
     steps.push({ k: 'gta', linger: 60, go: function (done) { ev('sm:resB'); capsOff(); var P = o.P; P.classList.add('out'); setTimeout(function () { P.className = ''; P.innerHTML = ''; }, 420 * k);
@@ -11406,8 +11439,9 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
           else if (r.k === 'grade') h += '<div class="smr-r" data-k="grade"><span>Grade</span><b class="smr-g g' + gr.k + '">' + gr.k + '</b><em>' + esc(gr.w) + (st.gskip ? '' : ' \u00b7 +' + (st.gbonus | 0) + ' yen') + '</em></div>';
           else if (r.k === 'bond') h += '<div class="smr-r smr-bond" data-k="bond" data-i="' + i + '"><span>Bond</span></div>';
           else if (r.k === 'card') h += '<div class="smr-r smr-card" data-k="card"><span>New card</span><b class="r-' + r.c.rarity + '">' + esc(r.c.n) + '</b><em>' + (RAR[r.c.rarity] || '') + '</em></div>';
+          else if (r.k === 'ess') { var eC = sv362().ess | 0, eG = (sv362().chapter | 0) >= 2 && eC >= 10; h += '<div class="smr-r smr-ess" data-k="ess"><span>Essence</span><b class="smr-esn">' + ESS362 + '+' + r.n + '</b><em>' + eC + ' carried' + (eG ? ' \u00b7 Genji evolve ready \u2713' : '') + '</em></div>'; }
           else h += '<div class="smr-r' + (r.ok ? ' smr-ok' : '') + '" data-k="' + (r.ok ? 'ok' : 'txt') + '"><span>' + r.l + '</span>' + (r.big ? '<b class="smr-sm">' + esc(r.t) + '</b>' : '<em>' + esc(r.t) + '</em>') + '</div>'; });
-        h += '</div><button type="button" class="smr-go">Continue \u25b8</button>';
+        h += '</div>' + mast362(st) + '<button type="button" class="smr-go">Continue \u25b8</button>';
         ov.innerHTML = h;
         /* the Bond row is the scorecard's own XP bar (level-up fill and all), moved over */
         [].slice.call(ov.querySelectorAll('.smr-bond')).forEach(function (d) { var src = R0.rows[+d.dataset.i].el, cl = src.cloneNode(true); cl.classList.add('in'); d.appendChild(cl); d._row = cl; });
@@ -11422,7 +11456,8 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
           var g = r0.querySelector('.smr-g'); if (g) g.classList.add('slam');
           if (r0._row) fills.push(bondFill(r0._row, k, function () {}));
           if (r0.classList.contains('smr-card')) AU.play('deal', { gain: 0.7 }); }, (350 + j * 260) * k)); });
-        function all() { if (over) return; over = true; ts.forEach(clearTimeout); fills.forEach(function (f) { try { f(); } catch (e) {} });
+        var mst = ov.querySelector('.smr-mast'); if (mst) ts.push(setTimeout(function () { if (!over) { mst.classList.add('in'); AU.play('buff', { gain: 0.4 }); } }, (350 + rows.length * 260 + 160) * k)); /* GGD-362 */
+        function all() { if (over) return; over = true; ts.forEach(clearTimeout); var mst2 = ov.querySelector('.smr-mast'); if (mst2) mst2.classList.add('in'); fills.forEach(function (f) { try { f(); } catch (e) {} });
           rows.forEach(function (r0) { r0.classList.add('in'); var y = r0.querySelector('.smr-yen'); if (y) y.textContent = '+\u00a5' + yen; var g = r0.querySelector('.smr-g'); if (g) g.classList.add('slam'); if (r0._row && !fills.length) bondFill(r0._row, 0.01, function () {})(); }); }
         var go = ov.querySelector('.smr-go');
         go.onclick = function (e) { e.stopPropagation(); if (ov.classList.contains('out')) return; all(); end(); ev('sm:resB:go');
@@ -17030,12 +17065,12 @@ var BOND = { P: ['fierce', 'strategic', 'balanced'], N: { fierce: 'Fierce', stra
    * WIN = XP for a win by fight kind (roam outdoors, patrol in a relay building, gym, relay = mini-boss, gouki), FOE = + per extra foe.
    * FALL = the share of a win's XP by how many levels the enemies are BELOW the party (index 0 = same level or higher). */
   /* v4.37 (Ernest): five XP decisions (one per sub-boss building, after the fight, plus Gouki at the gym doors) carry most of the bond XP: best 92 / mid 46 / clash 18; enemies about 1 XP each (WIN 1 + FOE 1 per extra foe). The opening pick (PICK 20) is unchanged. */
-  PAY: { mini_mb_lib: { best: 90, mid: 45, clash: 18 }, mini_mb_art: { best: 80, mid: 40, clash: 16 }, mini_mb_cafe: { best: 90, mid: 45, clash: 18 }, mini_mb_field: { best: 95, mid: 48, clash: 19 }, dg_gouki: { best: 85, mid: 43, clash: 17 }, gk_stands: { best: 85, mid: 43, clash: 17 } /* GKBOND: moved from dg_gouki */ }, /* v6.5.15 Ch1 XP v2 (Ernest): Mizuno 90, Mai 80, Kurata 90, Bando 95, gym doors 85; mid half, clash 0.2x */ /* v4.47 #15 Bando storehouse choice */ /* v4.40: the Staff Room choice pays 108/54/21 (chapter projection back to ~4.68) */ /* v4.37c (Ernest): the Wing's side-room decision pays 92/46/18 */
-  XP: { NEED: [90, 150, 230, 322], GROW: 1.4, PICK: 20, GRADE: { best: 118, mid: 59, clash: 24 }, WIN: { roam: 1, patrol: 1, gym: 1, relay: 2, gouki: 20 }, FOE: 1, FALL: [1, 0.5, 0.2, 0], QUEST: 2 }, /* v4.37b (Ernest): best answers alone ~Lv 4.5 of the ~4.68 boss level, so the five decisions carry the bond; relay 22->2, Gouki 70->20, quest 10->2 */ /* v4.35 relay 32 -> 22 so the 4 quest hand-ins (+10 each) keep the route total; QUEST = XP for handing a main-story quest in to the nurse */ // v4.33 retune (Ernest: too much bond XP): first (locking) pick 30 -> 20, later answers 30/15/5 -> 16/8/3, roam 8 -> 7, patrol + gym 12 -> 9, relay 40 -> 32 (tools/bond_projection.cjs FULL route)
+  PAY: { mini_mb_lib: { best: 32, mid: 16, clash: 6 }, mini_mb_art: { best: 28, mid: 14, clash: 6 }, mini_mb_cafe: { best: 32, mid: 16, clash: 6 }, mini_mb_field: { best: 34, mid: 17, clash: 7 }, dg_gouki: { best: 30, mid: 15, clash: 6 }, gk_stands: { best: 30, mid: 15, clash: 6 } /* GKBOND: moved from dg_gouki */ }, /* GGD-362 (Erik, Dec 13 2026): bond answers 32/28/32/34/30, mid round(best/2), clash round(best/5); enemies carry the XP now (docs/GAME_BALANCE.md) */ /* v6.5.15 Ch1 XP v2 (Ernest): Mizuno 90, Mai 80, Kurata 90, Bando 95, gym doors 85; mid half, clash 0.2x */ /* v4.47 #15 Bando storehouse choice */ /* v4.40: the Staff Room choice pays 108/54/21 (chapter projection back to ~4.68) */ /* v4.37c (Ernest): the Wing's side-room decision pays 92/46/18 */
+  XP: { NEED: [90, 150, 230, 322], GROW: 1.4, PICK: 8 /* GGD-362: 20 -> 8 */, GRADE: { best: 118, mid: 59, clash: 24 }, WIN: { roam: 1, patrol: 1, gym: 1, relay: 2, gouki: 20 }, FOE: 1, FALL: [1, 0.5, 0.2, 0], QUEST: 2 }, /* v4.37b (Ernest): best answers alone ~Lv 4.5 of the ~4.68 boss level, so the five decisions carry the bond; relay 22->2, Gouki 70->20, quest 10->2 */ /* v4.35 relay 32 -> 22 so the 4 quest hand-ins (+10 each) keep the route total; QUEST = XP for handing a main-story quest in to the nurse */ // v4.33 retune (Ernest: too much bond XP): first (locking) pick 30 -> 20, later answers 30/15/5 -> 16/8/3, roam 8 -> 7, patrol + gym 12 -> 9, relay 40 -> 32 (tools/bond_projection.cjs FULL route)
   TH0: [0, 3, 6, 10, 15], // the v4.13-v4.15 point thresholds (Lv 1-5); only used to convert old saves
-  PERK: { fierce: ['Guard break +1', 'Guard break +1', 'Guard break +2', 'Guard break +2', 'Guard break +2 · BURN 2 a turn (3 turns)', 'Guard break +2 · BURN 3 a turn (3 turns)', 'BURN 3 · Path Echo 20% (+1 guard break)', 'BURN 3 · Echo 20% · Sync Break II (+3)', 'BURN 3 · Echo 20% · Sync Break II · In Sync', 'BURN 3 · Echo 35% · Awakening: burns all foes'],
-    strategic: ['Mark: next attack +2 · counters +1', 'Mark +2 · counters +1', 'Mark +3 · counters +2', 'Mark +3 · counters +2', 'Mark +3 · counters +2 · Keep +10 · Bench +5', 'Mark +4 · counters +3 · Keep +15 · Bench +10', 'Mark +4 · counters +3 · Path Echo: 20% to add +1 Mark to the enemy', 'Mark +4 · counters +3 · Echo 20% (+1 Mark to the enemy) · Sync Break II (+3)', 'Mark +4 · counters +3 · Echo 20% (+1 Mark to the enemy) · Sync Break II · In Sync', 'Mark +4 · counters +3 · Echo 35% (+1 Mark to the enemy) · Awakening: stun'],
-    balanced: ['Bulwark 1 turn · Guard 2', 'Bulwark 1 turn · Guard 2', 'Bulwark 2 turns · Guard 3', 'Bulwark 2 turns · Guard 3', 'Bulwark 3 turns · Guard 4 · REBOUND (stored up to 6)', 'Bulwark 4 turns · Guard 5 · Rebound up to 10', 'Bulwark 4 · Guard 5 · Rebound 10 · Path Echo 20% (+1 Rebound)', 'Bulwark 4 · Guard 5 · Rebound 10 · Echo 20% (+1 Rebound) · Sync Break II (+3)', 'Bulwark 4 · Guard 5 · Rebound 10 · Echo 20% · Sync Break II · In Sync', 'Bulwark 4 · Guard 5 · Rebound 10 · Echo 35% (+1 Rebound) · Awakening: heal 3 + Guard 3'] } }; /* v6.5.63 Compassionate Bulwark / Rebound */
+  PERK: { fierce: ['Guard break +1', 'Guard break +1 · BURN 1 a turn (3 turns) · +5 start Spirit', 'Guard break +2 · BURN 1 (3 turns) · +5 start Spirit', 'Guard break +2 · BURN 1 (3 turns) · +10 start Spirit', 'Guard break +2 · BURN 2 a turn (3 turns)', 'Guard break +2 · BURN 3 a turn (3 turns)', 'BURN 3 · Path Echo 20% (+1 guard break)', 'BURN 3 · Echo 20% · Sync Break II (+3)', 'BURN 3 · Echo 20% · Sync Break II · In Sync', 'BURN 3 · Echo 35% · Awakening: burns all foes'],
+    strategic: ['Mark: next attack +2 · counters +1', 'Mark +2 · counters +1 · Bench +5 · +5 start Spirit', 'Mark +3 · counters +2 · Bench +5 · +5 start Spirit', 'Mark +3 · counters +2 · Bench +5 · Keep +5 · +10 start Spirit', 'Mark +3 · counters +2 · Keep +10 · Bench +5', 'Mark +4 · counters +3 · Keep +15 · Bench +10', 'Mark +4 · counters +3 · Path Echo: 20% to add +1 Mark to the enemy', 'Mark +4 · counters +3 · Echo 20% (+1 Mark to the enemy) · Sync Break II (+3)', 'Mark +4 · counters +3 · Echo 20% (+1 Mark to the enemy) · Sync Break II · In Sync', 'Mark +4 · counters +3 · Echo 35% (+1 Mark to the enemy) · Awakening: stun'],
+    balanced: ['Bulwark 1 turn · Guard 2', 'Bulwark 2 turns · Guard 2 · +5 start Spirit', 'Bulwark 2 turns · Guard 2 · +5 start Spirit', 'Bulwark 2 turns · Guard 2 · Rebound up to 3 · +10 start Spirit', 'Bulwark 3 turns · Guard 4 · REBOUND (stored up to 6)', 'Bulwark 4 turns · Guard 5 · Rebound up to 10', 'Bulwark 4 · Guard 5 · Rebound 10 · Path Echo 20% (+1 Rebound)', 'Bulwark 4 · Guard 5 · Rebound 10 · Echo 20% (+1 Rebound) · Sync Break II (+3)', 'Bulwark 4 · Guard 5 · Rebound 10 · Echo 20% · Sync Break II · In Sync', 'Bulwark 4 · Guard 5 · Rebound 10 · Echo 35% (+1 Rebound) · Awakening: heal 3 + Guard 3'] } }; /* v6.5.63 Compassionate Bulwark / Rebound */
 function bondNeed(l) { var N = BOND.XP.NEED; if (l - 1 < N.length) return N[l - 1]; return Math.round(N[N.length - 1] * Math.pow(BOND.XP.GROW, l - N.length)); } // XP from Lv l to l+1
 /* cumulative XP at the start of each level: bondTot(1) = 0 */
 function bondTot(l) { var t = 0; for (var i = 1; i < l; i++) t += bondNeed(i); return t; }
@@ -17069,7 +17104,7 @@ function bondFall(lv, pl) { var d = Math.round(pl - lv), F = BOND.XP.FALL; retur
 /* XP for a win: kind = roam / patrol / gym / relay / gouki, foes = how many enemies, lv = their level (null = full XP) */
 function bondWinXP(kind, foes, lv, pl) { var X = BOND.XP, n = (X.WIN[kind] != null ? X.WIN[kind] : X.WIN.roam) + X.FOE * Math.max(0, (foes | 0) - 1); return lv == null || pl == null ? n : Math.round(n * bondFall(lv, pl)); }
 /* XP to the party (no path yet: nothing). Returns { path, n, from, to (levels), up, before, after (bars) } or null */
-function bondGain(S, n, why) { var B = bond(S); if (!B.path || !n) return null; if (S.xpMode === 'grinder' && !((S.chapter | 0) > 2) && /^(pick|banter|quest|sqh)/.test(why || '')) n = Math.max(1, Math.round(n * 0.5)); /* v6.5.15 Grinder: story and quests x0.5 */ var p = B.path, a = bondLv(S), b0 = bondBar(S); B.px += n; var b = bondLv(S);
+function bondGain(S, n, why) { var B = bond(S); if (!B.path || !n) return null; /* GGD-362: Grinder XP mode removed (was: story and quests x0.5) */ var p = B.path, a = bondLv(S), b0 = bondBar(S); B.px += n; var b = bondLv(S);
   ev('bond:gain:' + p + ':' + n + ':' + (why || '')); if (b > a) { ev('bond:up:' + p + ':' + b); try { if (root.partyCheer) root.partyCheer(b, a); } catch (e) {} } try { var capFn = root.WORLD_API && root.WORLD_API.gearCapCheck; if (capFn) capFn(); } catch (eCap) {} return { path: p, n: n, from: a, to: b, up: b > a, before: b0, after: bondBar(S) }; }
 /* how an answer fits the locked path: 'best' (the path's own answer), 'mid' or 'clash'. Fierce and Strategic: Balanced is the
  * middle. Balanced: the question names its middle (mid: 'fierce' or 'strategic'; default strategic). */
@@ -17078,21 +17113,25 @@ function bondGrade(path, ans, mid) { if (ans === path) return 'best'; if (path !
  * Each decision counts once. Returns { path, ans, grade, n, gain, up, first } or null */
 function bondPick(S, id, p, mid) { var B = bond(S); if (BOND.P.indexOf(p) < 0 || B.picks[id]) return null; var first = !B.path; B.picks[id] = p;
   if (first) { B.path = p; B.lock = 1; ev('bond:lock:' + id + ':' + p); var g0 = bondGain(S, BOND.XP.PICK, 'pick'); return { path: p, ans: p, grade: 'best', n: g0 ? g0.n : BOND.XP.PICK, first: true, gain: g0, up: g0 && g0.up ? g0 : null }; }
-  var gr = bondGrade(B.path, p, mid), n = (BOND.PAY[id] || BOND.XP.GRADE)[gr]; ev('bond:pick:' + id + ':' + p + ':' + gr); var g = bondGain(S, n, 'pick:' + gr); return { path: B.path, ans: p, grade: gr, n: g ? g.n : n, gain: g, up: g && g.up ? g : null }; }
+  var gr = bondGrade(B.path, p, mid), n = (BOND.PAY[id] || BOND.XP.GRADE)[gr]; ev('bond:pick:' + id + ':' + p + ':' + gr); var g = bondGain(S, n, 'pick:' + gr), es = bondEss(id, gr); if (es) { S.ess = (S.ess | 0) + es; ev('bond:ess:' + id + ':' + gr + ':' + es); } return { path: B.path, ans: p, grade: gr, n: g ? g.n : n, gain: g, up: g && g.up ? g : null, ess: es }; }
+/* GGD-362 (Erik, Dec 13 2026): bond answers pay Spirit Essence too. Ch1's five decisions 4/2/0 (best/mid/clash), Ch2's seven big moments 8/4/0. The path-locking first pick, c2nq_door and the landmark calls pay none. */
+var BOND_ESS = { c1: [4, 2, 0], c2: [8, 4, 0], ids: { mini_mb_lib: 'c1', mini_mb_art: 'c1', mini_mb_cafe: 'c1', mini_mb_field: 'c1', dg_gouki: 'c1', gk_stands: 'c1', c2_masa_after: 'c2', c2_cheap: 'c2', c2_goda: 'c2', c2_jin_after: 'c2', c2_ledger: 'c2', c2_offer: 'c2', c2_eve: 'c2', c2_kagero: 'c2' } };
+function bondEss(id, gr) { var t = BOND_ESS[BOND_ESS.ids[id]]; if (!t) return 0; return t[gr === 'best' ? 0 : gr === 'mid' ? 1 : 2] | 0; }
 /* v4.24 old saves: the one-time confirm / change-once screen (world.js). to = a path: change to it (once, keeps the XP) */
 function bondRelock(S, to) { var B = bond(S); if (!B.ask) return false; if (to && BOND.P.indexOf(to) >= 0 && to !== B.path) { ev('bond:relock:' + B.path + '>' + to); B.path = to; } else ev('bond:confirm:' + B.path); delete B.ask; return true; }
 function bondSigId(p, ch) { return ch === 'aoi' ? (p ? BOND.ASIG[p] : BOND.ASIG.balanced) : (p ? BOND.SIG[p] : 'r_fff'); }
 function bondSig(S, ch) { var B = bond(S), who = ch || S.act || 'ryo', p = B.path, lv = bondLv(S), id = bondSigId(p, who);
   var c = E.upgraded(id, 0); c.v = bondDmg(lv); c.lv = lv; c.bond = p || ''; if (!p) return c;
-  if (p === 'fierce') { c.brk = lv >= 3 ? 2 : 1; if (lv >= 5) c.burn = lv >= 6 ? 3 : 2; } /* v6.5.16 Lv 6 Path Perk II: burn 3, Mark 4 */
-  else if (p === 'strategic') { c.mark = lv >= 6 ? 4 : lv >= 3 ? 3 : 2; if (lv >= 5) { c.keepSp = lv >= 6 ? 15 : 10; c.benchSp = lv >= 6 ? 10 : 5; } }
+  if (p === 'fierce') { c.brk = lv >= 3 ? 2 : 1; if (lv >= 5) c.burn = lv >= 6 ? 3 : 2; else if (lv >= 2) c.burn = 1; } /* v6.5.16 Lv 6 Path Perk II: burn 3, Mark 4. GGD-362: Lv 2-4 Burn 1 (3 turns) */
+  else if (p === 'strategic') { c.mark = lv >= 6 ? 4 : lv >= 3 ? 3 : 2; if (lv >= 5) { c.keepSp = lv >= 6 ? 15 : 10; c.benchSp = lv >= 6 ? 10 : 5; } else if (lv >= 2) { c.benchSp = 5; if (lv >= 4) c.keepSp = 5; } } /* GGD-362: Lv 2 Bench +5, Lv 4 Bench +5 + Keep +5 */
   else if (p === 'balanced') { /* v6.5.63 Compassionate: Bulwark on the special, Rebound from Lv 5. No dodge, no leftover brk/mark. */
-    c.bulw = lv >= 6 ? 4 : lv >= 5 ? 3 : lv >= 3 ? 2 : 1;
-    c.bulwG = lv >= 6 ? 5 : lv >= 5 ? 4 : lv >= 3 ? 3 : 2;
-    if (lv >= 5) c.bulwCap = lv >= 6 ? 10 : 6; }
+    c.bulw = lv >= 6 ? 4 : lv >= 5 ? 3 : lv >= 2 ? 2 : 1; /* GGD-362: Bulwark 2 turns from Lv 2 (Guard 2 at Lv 2) */
+    c.bulwG = lv >= 6 ? 5 : lv >= 5 ? 4 : 2; /* GGD-362: Guard 2 through Lv 4 (was Guard 3 from Lv 3) */
+    if (lv >= 5) c.bulwCap = lv >= 6 ? 10 : 6; else if (lv >= 4) c.bulwCap = 3; } /* GGD-362: Lv 4 Rebound cap 3 */
   return c; }
-function bondFight(S) { var B = bond(S), p = B.path, lv = bondLv(S); return { ctrPlus: p === 'strategic' ? (lv >= 6 ? 3 : lv >= 3 ? 2 : 1) : 0, dgPlus: 0, rebCap: p === 'balanced' ? (lv >= 6 ? 10 : lv >= 5 ? 6 : 0) : 0 }; } /* v6.5.63: Compassionate Rebound cap; dodge dropped */
-function loadout(S) { ensure(S); var bf = bondFight(S); return { deck: S.deck.map(function (k) { return card(S, k); }), sig: bondSig(S), sig2: null, cmax: comboMax(S), ctrPlus: bf.ctrPlus, dgPlus: bf.dgPlus, rebCap: bf.rebCap | 0 }; }
+function bondFight(S) { var B = bond(S), p = B.path, lv = bondLv(S); return { ctrPlus: p === 'strategic' ? (lv >= 6 ? 3 : lv >= 3 ? 2 : 1) : 0, dgPlus: 0, rebCap: p === 'balanced' ? (lv >= 6 ? 10 : lv >= 5 ? 6 : lv >= 4 ? 3 : 0) : 0, spPlus: bondSpPlus(S) }; } /* GGD-362: Lv 4 Rebound cap 3; start-of-fight Spirit */
+function bondSpPlus(S) { var B = bond(S), lv = bondLv(S); if (!B.path) return 0; return lv >= 4 ? 10 : lv >= 2 ? 5 : 0; } /* GGD-362 (Erik, Dec 13 2026): every path, +5 start Spirit at Lv 2 and +5 more at Lv 4 (cumulative +10, kept from then on) */ /* v6.5.63: Compassionate Rebound cap; dodge dropped */
+function loadout(S) { ensure(S); var bf = bondFight(S); return { deck: S.deck.map(function (k) { return card(S, k); }), sig: bondSig(S), sig2: null, cmax: comboMax(S), ctrPlus: bf.ctrPlus, dgPlus: bf.dgPlus, rebCap: bf.rebCap | 0, spPlus: bf.spPlus | 0 }; }
 function comboMax(S) { return (SD.comboMax && SD.comboMax[S.chapter || 1]) || 3; }
 function caps(S) { var c = Object.assign({}, SD.caps); c.sig = (SD.caps.sig || 5) * (S.chapter || 1); return c; } // v4.5 signature cap: 5 per chapter
 function rarOf(S, k) { if (k === 'sig') return 'sig'; var r = rec(S, k); return r ? C(r.id).rarity : 'common'; }
@@ -17955,7 +17994,7 @@ function freshBinds() { try { return ST.set.binds ? JSON.parse(JSON.stringify(ST
 function freshPad() { try { return ST.set.padBinds ? JSON.parse(JSON.stringify(ST.set.padBinds)) : null; } catch (e) { return null; } }
 function fresh() { return { chase: 0, chk: null /* CHH: chase-handoff, listed so load() keeps them */, bike: null /* scooter chase record (runs, paid, best, grade): was dropped on every reload */, ch1end: null /* the end-of-Ch1 snapshot for Settings > Reset game > Bike ride; listed so load() keeps it; not carried into NG+ */, arcTok: null /* v6568-tourney: arcade tokens, listed so load() keeps them; NG+ via ngKeep */, crewDown: {} /* fix: beaten Ch1 crews stay down */, binds: freshBinds() /* v5.3.1 mouse + keyboard layout, per save */, padBinds: freshPad() /* v5.3.1 controller layout, per save */, padRev: (ST.set && ST.set.padRev) || 611, rumble: (ST.set && ST.set.rumble) || 'normal', autoRun: !!(ST.set && ST.set.autoRun) /* v5.3.1 */, audioMode: (ST.set && ST.set.audioMode) || 'auto' /* v5.3.1 Hi-Fi on PC / iPad */, pcScale: (ST.set && ST.set.pcScale) || '150' /* v5.3.1 PC scale, per save */, txtSize: (ST.set && ST.set.txtSize) || 'md' /* v6.0.1 Text size, per save */, musVol: (ST.set && ST.set.musVol) || 100, sfxVol: (ST.set && ST.set.sfxVol) || 100, shake: (ST.set && ST.set.shake) || 'normal', flash: (ST.set && ST.set.flash) || 'normal', deadz: (ST.set && ST.set.deadz) || 'normal' /* v6.1 comfort */, c2pre: 0, ngp: 0, journalLog: null, crewRep: null, qTrack: '', qTrackPick: 0 /* v6.5.13: listed so load() keeps them. New Game Plus, its journal and crew rep, and the tracked quest were dropped on every reload */, mealEdge: null /* v6563 GGD-50: Clean plate / sip after a counter meal; listed so load() keeps it; fresh in NG+ */, bond: null /* v4.13 Bond (global, both fighters) */, x: WD.start[0], y: WD.start[1], items: 0, wins: 0, losses: 0, intro: 0, gouki: 0, dbl: 0, gkPh: 0, gkRevives: 0, gkPhp: null, gkPsp: null, hp: MAXHP, sp: 0,
   deck: null, own: null, cards: null, nk: 0, lv: {}, lp: {}, sigLv: 0, chapter: 1, ch1: 0, ds: 0, sort: 'rarity', freeT: 0, patchT: 0, patchMig: 0, autoAdv: 0, hint: 0, soda: {}, sodaOn: 0, sodaK: '', heal: [], fights: 0, vm: vmFull(),
-  act: 'ryo', chars: {}, mb: {}, sc: {}, cx: {}, int: null, dg: {}, gear: null, gseen: null, shops: {}, ntCrew: {} /* NTI */, ch2: 0 /* v5.2 vendors' stock, Chapter Two cleared */, qs: null, qa: undefined, saved: null, sq: null, dgRf: null, qOff: null, stuT: null /* v5.3 (t1179u / t1180u / t1185u): listed here so load() / slotLoad() keep them (null / undefined = same meaning as missing) */, books: { common: 0, uncommon: 0 }, herbs: { leaf: 0, ginger: 0, gauze: 0 } /* v5.3 Skill Books, the herb pouch */, svV: 413, ess: 0, cur: 431, carry: '', seal: 0, evoLesson: 0, genjiTeach: 0 /* v6563: Genji's shadow lesson has been shown once; listed here so load() / slotLoad() keep it */, enhIntro: 0, c2hp: 0, c2acc: '', c2own: null, c2les: null, c2kos: 0, n9craft: 0, phBag: 0, foeStr: (ST.set && (ST.set.foeStr === 'weak' || ST.set.foeStr === 'strong' || ST.set.foeStr === 'max')) ? ST.set.foeStr : 'normal', ambRate: (ST.set && (ST.set.ambRate === 'few' || ST.set.ambRate === 'more')) ? ST.set.ambRate : 'normal', xpMode: (ST.set && ST.set.xpMode === 'grinder') ? 'grinder' : 'normal' /* v6.5.15 */, craft: {}, find: {}, cxNew: {}, cxItem: {}, cxFood: {}, bx: {}, sit: {}, wkit: {}, supLay: null /* v6565-supplyrooms: Ch1 cabinet layout, rolled once per save */, gsk: null /* v6.5.40 gang opener moves (batch 9) */, sota: null /* sun3-sota: Sota's scenes, spots, and the shrine (tools/sota/sota.js) */, hh: null /* v6566-handheld: the Kitsune BOY (tools/hh/hh.js) */ }; } /* v6.5.32: wkit looted flags kept on load */ // v4.31 ess = Spirit Essence (save key stays ess); items = yen; seal = Gouki's Medallions held; evoLesson = Genji's Common\u2192Uncommon technique, unlocked once
+  act: 'ryo', chars: {}, mb: {}, sc: {}, cx: {}, int: null, dg: {}, gear: null, gseen: null, shops: {}, ntCrew: {} /* NTI */, ch2: 0 /* v5.2 vendors' stock, Chapter Two cleared */, qs: null, qa: undefined, saved: null, sq: null, dgRf: null, qOff: null, stuT: null /* v5.3 (t1179u / t1180u / t1185u): listed here so load() / slotLoad() keep them (null / undefined = same meaning as missing) */, books: { common: 0, uncommon: 0 }, herbs: { leaf: 0, ginger: 0, gauze: 0 } /* v5.3 Skill Books, the herb pouch */, svV: 413, ess: 0, cur: 431, carry: '', seal: 0, evoLesson: 0, genjiTeach: 0 /* v6563: Genji's shadow lesson has been shown once; listed here so load() / slotLoad() keep it */, enhIntro: 0, c2hp: 0, c2acc: '', c2own: null, c2les: null, c2kos: 0, n9craft: 0, phBag: 0, foeStr: (ST.set && (ST.set.foeStr === 'weak' || ST.set.foeStr === 'strong' || ST.set.foeStr === 'max')) ? ST.set.foeStr : 'normal', ambRate: (ST.set && (ST.set.ambRate === 'few' || ST.set.ambRate === 'more')) ? ST.set.ambRate : 'normal', xpMode: 'normal' /* v6.5.15; GGD-362: Grinder removed, always Normal */, craft: {}, find: {}, cxNew: {}, cxItem: {}, cxFood: {}, bx: {}, sit: {}, wkit: {}, supLay: null /* v6565-supplyrooms: Ch1 cabinet layout, rolled once per save */, gsk: null /* v6.5.40 gang opener moves (batch 9) */, sota: null /* sun3-sota: Sota's scenes, spots, and the shrine (tools/sota/sota.js) */, hh: null /* v6566-handheld: the Kitsune BOY (tools/hh/hh.js) */ }; } /* v6.5.32: wkit looted flags kept on load */ // v4.31 ess = Spirit Essence (save key stays ess); items = yen; seal = Gouki's Medallions held; evoLesson = Genji's Common\u2192Uncommon technique, unlocked once
 /* v4.3: per-character save fields. The top-level ones always belong to the ACTIVE fighter; switching parks them in SAVE.chars. */
 var PER = ['deck', 'own', 'cards', 'nk', 'lv', 'lp', 'sigLv', 'ds', 'sp', 'gouki']; // v4.24: 'hp' is gone, Ryo and Aoi share ONE health pool (SAVE.hp) // v4.5 cards/nk = per-copy records
 function freshChar() { return { deck: null, own: null, cards: null, nk: 0, lv: {}, lp: {}, sigLv: 0, ds: 0, hp: MAXHP, sp: 0, gouki: 0 }; }
@@ -17966,7 +18005,7 @@ function ev(s) { UI.ev(s); }
 function booksToEss() { var b = SAVE.books && typeof SAVE.books === 'object' ? SAVE.books : null, c = b ? Math.max(0, b.common | 0) : 0, u = b ? Math.max(0, b.uncommon | 0) : 0, n = c + u * 3;
   SAVE.books = { common: 0, uncommon: 0 }; if (!n) return 0; SAVE.ess = (SAVE.ess | 0) + n; ev('world:books:ess:' + c + ':' + u + ':' + n); return n; }
 var GK_RESUME = false;
-function load() { try { var o = JSON.parse(localStorage.getItem('fff_world') || 'null'); if (o && typeof o.x === 'number') { for (var k in SAVE) if (o[k] != null) SAVE[k] = o[k]; try { if (typeof gearSeenRestore === 'function') gearSeenRestore(); else if (o.gseen && typeof o.gseen === 'object') { SAVE.gseen = o.gseen; SAVE.gear = SAVE.gear && typeof SAVE.gear === 'object' ? SAVE.gear : {}; SAVE.gear.seen = SAVE.gear.seen || o.gseen; } } catch (eGs) {} if (o.xpMode == null) SAVE.xpMode = 'normal'; /* v6.5.15: older saves play Normal */
+function load() { try { var o = JSON.parse(localStorage.getItem('fff_world') || 'null'); if (o && typeof o.x === 'number') { for (var k in SAVE) if (o[k] != null) SAVE[k] = o[k]; try { if (typeof gearSeenRestore === 'function') gearSeenRestore(); else if (o.gseen && typeof o.gseen === 'object') { SAVE.gseen = o.gseen; SAVE.gear = SAVE.gear && typeof SAVE.gear === 'object' ? SAVE.gear : {}; SAVE.gear.seen = SAVE.gear.seen || o.gseen; } } catch (eGs) {} SAVE.xpMode = 'normal'; /* v6.5.15: older saves play Normal. GGD-362: Grinder removed; a Grinder save migrates to Normal and keeps its banked XP */
     if (o.cur == null) SAVE.cur = 0; /* v4.31: a save from before yen / Essence: items stay as yen 1:1, upgrades stay, a one-time note */
     if (o.drink != null && o.soda == null) { SAVE.soda = { ramune: Math.max(0, o.drink | 0) }; if (o.drinkOn) { SAVE.sodaOn = 1; SAVE.sodaK = 'ramune'; } }
     try { if (o.autoAdv != null) localStorage.setItem('fff_auto', o.autoAdv ? '1' : '0'); else { var av = localStorage.getItem('fff_auto'); if (av != null) SAVE.autoAdv = av === '1' ? 1 : 0; } } catch (eA) {} } /* v6.5.4: Auto follows the save on load, and an older save keeps the browser toggle */ } catch (e) {} if ((SAVE.x | 0) === 0 && (SAVE.y | 0) === 0) { var gx = 1800, gy = 2880; if (!walkableAt(gx, gy)) { var gc = nearestFree.apply(null, cellOf(gx, gy)); if (gc) { gx = gc[0] * CELL + CELL / 2; gy = gc[1] * CELL + CELL / 2; } else { gx = WD.start[0]; gy = WD.start[1]; } } SAVE.x = Math.round(gx); SAVE.y = Math.round(gy); }
@@ -18320,6 +18359,7 @@ var FLAVOR = {
   storehouse: 'Old Storehouse. Locked with a rusty padlock. Paper charms are peeling off the door.'
 };
 /* ---------- tap to walk ---------- */
+root.FFF_RYOSCR = function () { try { var r = view.getBoundingClientRect(); return { x: r.left + (W.ryo.x - W.cam.x) * W.S, y: r.top + (W.ryo.y - W.cam.y) * W.S - 34 * W.S }; } catch (e) { return null; } }; /* GGD-362 powder source */
 function toWorld(e) { var r = view.getBoundingClientRect(); return { x: W.cam.x + (e.clientX - r.left) / W.S, y: W.cam.y + (e.clientY - r.top) / W.S }; }
 function onTap(e) { if (W.runUp) { ev('world:runup:tapblocked'); return; } /* v4.34: input locked while Ryo runs up to a fight */
   if (!W.on || W.busy || W.dlg || W.pan) return; if (W.scr || W.cut) { ev2('world:input:ignored:tap'); return; } AU.init && UI.unlock();
@@ -19736,7 +19776,7 @@ var LV = { zone: { mid: 1, mb_lib: 1, mb_art: 2, mb_cafe: 3, mb_field: 4, gouki:
 var LV0 = { zone: { mid: 1, mb_cafe: 2, mb_lib: 2, mb_art: 3, mb_field: 3, gouki: 4 }, ring: 1, calm: -1, vary: 0.4, dg: { cafe: 2, lib: 2, art: 3, field: 3, gym: 4 } };
 var DG_MB = { lib: 'mb_lib', art: 'mb_art', cafe: 'mb_cafe', field: 'mb_field' };
 function xpCh1() { return !((SAVE.chapter | 0) > 1); }
-function xpGrind() { return SAVE.xpMode === 'grinder'; }
+function xpGrind() { return false; } /* GGD-362 (Erik, Dec 13 2026): Grinder XP mode removed; every save plays Normal XP rules (a Grinder save migrates on load, banked XP kept). Calming stays. */
 function lvSq(dg) { try { if (typeof SQ_IDS === 'undefined') return false; return SQ_IDS.some(function (id) { var D = SQDEF[id]; return D && D.dg === dg && sqState(id).st === 2; }); } catch (e) { return false; } }
 /* a building's level now: { b: base, calm: true when it is calmed (Lv 1, no rolls) } */
 function dgLvNow(dg) { if (!xpCh1()) return { b: LV0.dg[dg] || 2 }; var b = LV.dg[dg] || 2; if (lvSq(dg)) return { b: b + 1 }; if (!xpGrind() && DG_MB[dg] && beaten(DG_MB[dg])) return { b: LV.calm, calm: true }; return { b: b }; }
@@ -20126,7 +20166,7 @@ function fight(grp, boss, ctx) { if (ctx && ctx.dg && ctx.dgk && !boss && !ctx.g
   if (ctx.gkPhase === 2 && (ctx.gkFin || SAVE.dbl)) { SAVE.sp = SPMAX; var _o = other(SAVE.act), _pc = SAVE.chars[_o] || (SAVE.chars[_o] = {}); _pc.sp = SPMAX; save(); } /* v4.59: spirit refill after bond unlock / finish only */
 ST.inWorld = false; ev('world:fight:' + SAVE.act + ':' + foes.join(','));
   var foeNm = {}; foes.forEach(function (id) { var lab = heavyLabel(id, ctx); if (lab) foeNm[id] = lab; });
-  var pst0 = gearPst({ combo: true, hp: SAVE.hp, max: MAXHP > ((CD.rules && CD.rules.hp) || 46) ? MAXHP : 0 /* v6.5.16 Conditioning */, spirit: SAVE.sp, deck: lo.deck, sig: lo.sig, sig2: lo.sig2, disc: boss || ctx.mini ? 2 : 1 /* v4.4 discards this fight */, cmax: lo.cmax, ctrPlus: lo.ctrPlus | 0, dgPlus: lo.dgPlus | 0, rebCap: lo.rebCap | 0, soda: sodaFx }); if (ctx.mini === 'mb_lib' && typeof libMzPst === 'function') pst0 = libMzPst(pst0); /* stakes: Spirit / redraw from the Saved */ if (ctx.mini === 'mb_art' && typeof artMaiPst === 'function') pst0 = artMaiPst(pst0); /* sun3-dread-art */ if (ctx.mini === 'mb_cafe' && typeof cafKurPst === 'function') pst0 = cafKurPst(pst0); /* sun3-dread-cafe: Saved -> Spirit / redraw; the Staff Room pick */ if (ctx.mini === 'mb_field' && typeof raceBandoPst === 'function') pst0 = raceBandoPst(pst0); /* sun3-dread-race */
+  var pst0 = gearPst({ combo: true, hp: SAVE.hp, max: MAXHP > ((CD.rules && CD.rules.hp) || 46) ? MAXHP : 0 /* v6.5.16 Conditioning */, spirit: SAVE.sp, deck: lo.deck, sig: lo.sig, sig2: lo.sig2, disc: boss || ctx.mini ? 2 : 1 /* v4.4 discards this fight */, cmax: lo.cmax, ctrPlus: lo.ctrPlus | 0, dgPlus: lo.dgPlus | 0, rebCap: lo.rebCap | 0, spPlus: lo.spPlus | 0 /* GGD-362 bond Lv 2 / Lv 4 */, soda: sodaFx }); if (ctx.mini === 'mb_lib' && typeof libMzPst === 'function') pst0 = libMzPst(pst0); /* stakes: Spirit / redraw from the Saved */ if (ctx.mini === 'mb_art' && typeof artMaiPst === 'function') pst0 = artMaiPst(pst0); /* sun3-dread-art */ if (ctx.mini === 'mb_cafe' && typeof cafKurPst === 'function') pst0 = cafKurPst(pst0); /* sun3-dread-cafe: Saved -> Spirit / redraw; the Staff Room pick */ if (ctx.mini === 'mb_field' && typeof raceBandoPst === 'function') pst0 = raceBandoPst(pst0); /* sun3-dread-race */
   fightVsOpen(fightVsId(boss, ctx, grp), function () { swirl(function () { UI.startMatch(SAVE.act, { foes: foes, foeNm: foeNm, hp: ctx.toughHp || (n === 3 && !ctx.mini && !ctx.keepLead && ctx.artev !== 'hallb' ? GROUP3_HP : 0), boss: boss, drop: yb + ye, soda: ye, sodaLeft: SAVE.sodaOn, mini: ctx.mini || null, koLine: ctx.mini ? koLine(ctx.mini) : '', partner: CNAME[other(SAVE.act)], pst: pst0 /* v4.18 gear */,
     esc: (ctx.ckDoom || ctx.enfDoom || ctx.banF || ctx.hbF) ? 0 : ((ctx.c2spar || ctx.matspar) ? 1 : escChance(boss, ctx.mini)), grp: grp, ctx: ctx, bench: benchOf(boss, ctx), assist: typeof c2AssistOn === 'function' && c2AssistOn(ctx) ? 1 : 0, sbC1: typeof c2AssistOn === 'function' && c2AssistOn(ctx) && SAVE.ngp && (SAVE.chapter | 0) <= 1 && !c2On() ? 1 : 0 /* v6.5.65 Ch1 Sync Break types, NG+ only */, /* v4.24 tag-in; v4.56 dbl gated; v6.5.16: 'assist' = Sync Break learned (the save key stays c2les.assist). Every Ryo vs Aoi fight is a spar: Stop Sparring always ends it. */
     settle: function (win, st) { return settle(win, st); }, onEnd: function (win, st) { back(win, st); } }); }); });
@@ -20139,7 +20179,7 @@ function benchOf(boss, ctx) { if (!STORY || !STORY.bond || root.FFF_NO_BENCH || 
   if (ctx && (ctx.gkPhase === 1 || ctx.gkLoop) && !SAVE.gouki && !SAVE.ch1) allow = false; /* v6.5.66: NG+ Gouki finale locks the Double until the Bond moment, like a fresh run */
   var later = (SAVE.chapter | 0) >= 2; /* v6.3.3: after Chapter 1 the partner keeps their own Spirit. Chapter 1 still starts the bench full once the double is unlocked; the Gouki finish fight fills both either way. */
   var psp = (ctx && ctx.gkFin || (SAVE.dbl && !later)) ? SPMAX : (T.sp | 0);
-  return { ch: o, path: allow ? (B.path || 'fierce') : null, pst: gearPst({ combo: true, hp: SAVE.hp, spirit: psp, deck: lo.deck, sig: lo.sig, sig2: null, disc: 0, cmax: lo.cmax, ctrPlus: lo.ctrPlus | 0, dgPlus: lo.dgPlus | 0, rebCap: lo.rebCap | 0 }, o) }; }
+  return { ch: o, path: allow ? (B.path || 'fierce') : null, pst: gearPst({ combo: true, hp: SAVE.hp, spirit: psp, deck: lo.deck, sig: lo.sig, sig2: null, disc: 0, cmax: lo.cmax, ctrPlus: lo.ctrPlus | 0, dgPlus: lo.dgPlus | 0, rebCap: lo.rebCap | 0, spPlus: lo.spPlus | 0 }, o) }; }
 /* v4.6 battle-start transition (in the spirit of Final Fantasy III): the map freezes into a picture that ripples sideways in
  * growing sine waves while a recorded cymbal swell rises (CC0, see CREDITS.md); the fight board opens under it at the peak and
  * the rippling picture fades away. One full-screen canvas, ~1 s, drawn as horizontal bands (cheap enough for iPad). */
@@ -20288,8 +20328,8 @@ function chance(k) { return root.FFF_DROP != null ? root.FFF_DROP : ((STORY && S
  * x grade once. Pre-Gouki ceiling (Normal): once party XP reaches 750, every 5th win pays 1 XP until Gouki's first win.
  * Grinder: boss first wins and guards x0.5; first clears x1; repeat enemies (outdoor roamers and crowds, base refills, side-quest
  * lingering bullies, boss rematches) x2.25; no calming, no ceiling. */
-var XP2 = { BASE: [1, 1, 1, 2, 2, 3, 3], GM: { S: 1, A: 0.75, B: 0.5, C: 0.25 }, SUB: { mb_lib: 4, mb_art: 5, mb_cafe: 6, mb_field: 8 }, GOUKI: 50,
-  GXP: { sq_kenta: 6, sq_aya: 8, sq_riku: 10, sq_yuto: 12 }, SQH: { sq_kenta: 15, sq_aya: 20, sq_riku: 25, sq_yuto: 30 }, CEIL: 750, CEIL_N: 5, G_HALF: 0.5, G_REP: 2.25 };
+var XP2 = { BASE: [1, 3, 3, 5, 7, 9, 9], GM: { S: 1, A: 0.75, B: 0.5, C: 0.25 }, SUB: { mb_lib: 6, mb_art: 8, mb_cafe: 10, mb_field: 12 }, GOUKI: 60, /* GGD-362 (Erik, Dec 13 2026): L1..L5 pay 3,3,5,7,9; sub-bosses 6/8/10/12; Gouki 60 */
+  GXP: { sq_kenta: 6, sq_aya: 8, sq_riku: 10, sq_yuto: 12 }, SQH: { sq_kenta: 15, sq_aya: 20, sq_riku: 25, sq_yuto: 30 }, CEIL: 750, CEIL_N: 5, G_HALF: 0.5, G_REP: 1.25 };
 function xpFoe(L, pl, g, mult) { var d = pl - L, b = XP2.BASE[Math.max(1, Math.min(6, L | 0))]; if (d >= 2) return 1; return Math.max(1, b * g * (d === 1 ? 0.5 : 1) * mult); }
 function xpWin(st, res) { var c = st.ctx || {}, gr = xpGrind(), pl = playerLv(), gk = st.grade && st.grade.k, g = XP2.GM[gk] != null ? XP2.GM[gk] : 0.75, half = gr ? XP2.G_HALF : 1, nf = (st.foes || []).length || 1, n = 0, kind = 'roam', rep = false, L = [];
   if (st.boss && res.first) { kind = 'gouki1'; n = XP2.GOUKI * half; }
@@ -20306,7 +20346,7 @@ function xpWin(st, res) { var c = st.ctx || {}, gr = xpGrind(), pl = playerLv(),
   var B = STORY.bond(SAVE);
   if (!gr && kind !== 'gouki1' && !SAVE.gouki && !SAVE.ngp && B.px >= XP2.CEIL) { B.cw = (B.cw | 0) + 1; n = B.cw % XP2.CEIL_N === 0 ? 1 : 0; kind += ':ceil'; }
   n = Math.round(n); ev('world:xp2:' + kind + ':' + n + (gr ? ':grind' : '') + (rep ? ':rep' : '') + ':g' + (gk || '-') + ':L' + L.join('/'));
-  return { n: n, kind: kind }; }
+  return { n: n, kind: kind, dec: L.length > 0 && L.every(function (l) { return pl - l >= 2; }) }; } /* GGD-362: dec = every foe 2+ levels under the party (Area mastered) */
 /* ==== CH2XP v1 BEGIN (Erik t1569u / t1575u): Chapter 2 XP mirrors Chapter 1 (tools/ch2xp, CH2_BALANCE_DRAFT v2).
  * Same win rules as xpWin: per foe XP3.BASE[level] x grade, 1 level under the party 50%, 2+ under a flat 1, at least 1 per foe.
  * Foe levels by arc (XP and the shown level only; HP keeps C2STAGE): Masa 5, Goda 6, Jin 7, Tetsu 8, Nails 9, Tower 9, Kagero 10;
@@ -20314,9 +20354,9 @@ function xpWin(st, res) { var c = st.ctx || {}, gr = xpGrind(), pl = playerLv(),
  * Bosses and lieutenants pay once, flat, on the first win. Normal ceiling: 5,035 XP (Lv 9.6) until Kagero falls, then every 5th win pays 1.
  * Grinder: boss / lieutenant first wins x0.5, repeats x2.25 (town crews, held-street callers 'cx_', garrison refills, any man won before), no ceiling.
  * Hooks for bases not built yet: ctx.c2arc ('tetsu' | 'nails' | 'tower' | 'kagero'), ctx.c2lt (lieutenant id), ctx.c2rep (a repeat), XP3.BOSS[miniId]. */
-var XP3 = { BASE: { 5: 4, 6: 5, 7: 6, 8: 7, 9: 8, 10: 9, 11: 10 }, ARC: { masa: 5, goda: 6, jin: 7, tetsu: 8, nails: 9, tower: 9, kagero: 10 },
-  BOSS: { mb2_depot: ['masa', 25], mb2_sento: ['goda', 30], mb2_game: ['jin', 35], mb2_casino: ['tetsu', 35], mb2_tetsu: ['tetsu', 35], mb2_arcade: ['nails', 40], mb2_nails: ['nails', 40], c2_ban: ['tower', 40], c2_boss: ['kagero', 100] },
-  LT: { kaneda: 15, kanzaki: 15, ogata: 15, flip: 20, tsuge: 25 }, CHAIN: 40, CEIL: 5035, CEIL_N: 5, G_HALF: 0.5, G_REP: 2.25, VARY: 0.4, REFILL_MAX: 12 };
+var XP3 = { BASE: { 5: 12, 6: 15, 7: 18, 8: 21, 9: 24, 10: 27, 11: 30 }, /* GGD-362 */ ARC: { masa: 5, goda: 6, jin: 7, tetsu: 8, nails: 9, tower: 9, kagero: 10 },
+  BOSS: { mb2_depot: ['masa', 35], mb2_sento: ['goda', 40], mb2_game: ['jin', 45], mb2_casino: ['tetsu', 45], mb2_tetsu: ['tetsu', 45], mb2_arcade: ['nails', 50], mb2_nails: ['nails', 50], c2_ban: ['tower', 50], c2_boss: ['kagero', 150] },
+  LT: { kaneda: 20, kanzaki: 20, ogata: 20, flip: 25, tsuge: 30 }, CHAIN: 24, CEIL: 5035, CEIL_N: 5, G_HALF: 0.5, G_REP: 1.25, VARY: 0.4, REFILL_MAX: 12 };
 function xp2Ch2() { return (SAVE.chapter | 0) === 2; }
 function c2xpS() { var S = SAVE.c2xp && typeof SAVE.c2xp === 'object' ? SAVE.c2xp : (SAVE.c2xp = {}); S.k = S.k || {}; S.lt = S.lt || {}; S.rf = S.rf || {}; return S; }
 function c2ArcOf(c) { c = c || {}; if (c.c2arc && XP3.ARC[c.c2arc] != null) return c.c2arc; if (c.c2boss) return 'kagero';
@@ -20346,13 +20386,36 @@ function xpWin2(st, res) { var c = st.ctx || {}, gr = xpGrind(), pl = playerLv()
   if (!gr && kind !== 'boss1' && !kd && !SAVE.ngp && B.px >= XP3.CEIL && n > 0) { B.cw2 = (B.cw2 | 0) + 1; n = B.cw2 % XP3.CEIL_N === 0 ? 1 : 0; kind += ':ceil'; }
   n = Math.round(n); var top = L.length ? Math.max.apply(null, L) : a;
   ev('world:xp3:' + kind + ':' + n + (gr ? ':grind' : '') + (rep ? ':rep' : '') + ':g' + (gk || '-') + ':a' + c2ArcOf(c) + ':L' + L.join('/'));
-  return { n: n, kind: kind, lv: top }; }
+  return { n: n, kind: kind, lv: top, dec: L.length > 0 && !/^boss1|^lt1/.test(kind) && L.every(function (l) { return pl - l >= 2; }) }; }
 /* garrison refill: men won in a cleared Ch2 base come back after you leave it (Ch1's dgRf pattern). The base's own pop code must read
  * c2S().f[key] for its men (the generic Ch2 rooms do). Bases not built yet: call FFF_C2XP.refill(baseId) on exit, or tag men 'grf_'. */
 function c2xpNote(c) { try { if (!xp2Ch2() || !c || !c.dgm || !c.dgk || c.c2fac || c.c2lm || c.mini || c.j6nm || c.c2lt || c.c2spar) return; var D = INT[c.dgm]; if (!D || !D.c2 || c2Room() === 'town') return;
   var base = String(c.dgm).split(/[_:]/)[0], S = c2xpS(), R = S.rf[base] = S.rf[base] || { k: [], on: {}, arc: c2ArcOf(c) }; (c.dgks && c.dgks.length ? c.dgks : [c.dgk]).forEach(function (k) { if (R.k.indexOf(k) < 0 && R.k.length < XP3.REFILL_MAX) R.k.push(k); }); } catch (eN) {} }
 function c2xpRefill(base) { var S = c2xpS(), R = S.rf[base], F = c2S().f || {}, n = 0; if (!R || R.arc === c2ArcOf({})) return 0; /* only once that arc's boss has fallen */ R.k.forEach(function (k) { if (F[k]) { delete F[k]; R.on[k] = 1; n++; } }); if (n) { save(); ev('world:xp3:refill:' + base + ':' + n); } return n; }
 root.FFF_C2XP = { XP3: XP3, arc: c2ArcOf, arcLv: c2ArcLv, manLv: c2ManLv, win: xpWin2, refill: c2xpRefill, note: c2xpNote };
+/* GGD-362 (Erik, Dec 13 2026): difficulty tiers on the Enemy strength setting. Story = Weaker, Normal = Normal (no steps, no elite),
+ * Hard = Stronger: enemy attack cards +1 at enemy Lv 7-8 and +2 at Lv 9+ (Ch2), +1 in the Ch1 bases at Lv 4-5 (field, gym, Bando, Gouki).
+ * Hardest = Strongest: Hard's steps plus one elite signature per lieutenant / boss fight (once, below 50% HP, telegraphed a turn ahead;
+ * the UI plays it with that fighter's own signature animation). XP and Essence are the same on every tier; bosses keep their fixed level.
+ * Enemy levels use the same rules as the XP (xpWin2 / xpWin), so the step matches the level the player sees. */
+root.FFF_SAVE = function () { return SAVE; }; /* GGD-362: the live save for the results screen (root.SAVE can be a stale copy) */
+root.FFF_DIFF = (function () {
+  function tier() { var u = root.FFF_UI, k = (u && u.ST && u.ST.set && u.ST.set.foeStr) || 'normal'; return k; }
+  function skip(st) { var c = (st && st.ctx) || {}; return !st || !!(st.tut || c.c2spar || c.matspar || c.tut); }
+  function lvls(st, n) { var c = st.ctx || {}, L = [], i, b = null;
+    if (xpCh1()) { if (st.boss) b = LV.dg.gym; else if (st.mini) { var md = Object.keys(DG_MB).filter(function (k) { return DG_MB[k] === st.mini; })[0]; b = md ? LV.dg[md] : null; } else if (c.dg && c.dg !== 'c2' && LV.dg[c.dg] != null) b = 'dg';
+      for (i = 0; i < n; i++) { var v = b === 'dg' ? (c.flvs && c.flvs[i] != null ? c.flvs[i] : c.flv != null ? c.flv : dgLvNow(c.dg).b) : b; L.push(v == null ? 0 : v | 0); } return { ch: 1, L: L }; }
+    if (!xp2Ch2()) return { ch: 0, L: [] };
+    if (c.banF || c.banRe || c.enfDoom) { for (i = 0; i < n; i++) L.push(10); return { ch: 2, L: L }; }
+    var a = c2ArcLv(c), bo = st.mini && XP3.BOSS[st.mini], lt = c2LtOf(c), K = c2xpKeys(c, n);
+    if (bo) a = (XP3.ARC[bo[0]] != null ? XP3.ARC[bo[0]] : a) + (bo[0] === 'kagero' ? 0 : 1);
+    for (i = 0; i < n; i++) L.push(bo ? a : lt ? a + 1 : c2ManLv(a, K[i])); return { ch: 2, L: L }; }
+  function steps(st, n) { var t = tier(); if ((t !== 'strong' && t !== 'max') || skip(st)) return []; var o = lvls(st, n);
+    return o.L.map(function (l) { return o.ch === 1 ? (l >= 4 ? 1 : 0) : o.ch === 2 ? (l >= 9 ? 2 : l >= 7 ? 1 : 0) : 0; }); }
+  function elite(st) { if (tier() !== 'max' || skip(st)) return false; var c = st.ctx || {}; if (c.enfDoom || c.ckDoom || c.banRe || c.gkLoop || c.hbF) return false;
+    return !!(st.boss || st.mini || c.c2boss || c.banF || c2LtOf(c)); }
+  return { tier: tier, lvls: lvls, steps: steps, elite: elite };
+})();
 /* ==== CH2XP v1 END (block A) ==== */
 function settle(win, st) {
   if (st.res) return st.res; var res = st.res = { win: !!win, cards: [], lines: [], sig2: null, first: false };
@@ -20385,8 +20448,8 @@ function settle(win, st) {
       essAdd(res.firstMini ? (sub ? (LD.sub != null ? LD.sub : 6) : LD.mini) : (sub ? (LD.subRepeat || 0) : LD.miniRepeat), 'mini'); ev('world:mini:essence:' + (res.ess || 0));
     } else if (st.ctx && (st.ctx.outGang || st.ctx.gangEss)) { essRollFight(); ev('world:ess:ganground'); } else if (st.foes && st.foes.length) st.foes.forEach(function () { essRollFight(); });
   }
-  if (STORY && STORY.bondGain && STORY.bond(SAVE).path) { var bk = st.boss ? 'gouki' : st.mini ? 'relay' : st.ctx && st.ctx.dg ? (st.ctx.dg === 'gym' ? 'gym' : 'patrol') : 'roam', bnf = (st.foes || []).length || 1, bfl = st.ctx && st.ctx.flv != null && !st.boss && !st.mini ? st.ctx.flv : null, bn; if (xpCh1()) { var xw = xpWin(st, res); bk = xw.kind; bn = xw.n; } else if (typeof xpWin2 === 'function' && xp2Ch2()) { /* CH2XP v1 */ var xw2 = xpWin2(st, res); bk = xw2.kind; bn = xw2.n; bfl = xw2.lv; c2xpNote(st.ctx); } else bn = STORY.bondWinXP(bk, bnf, bfl, bfl == null ? null : playerLv()); var bp = STORY.bond(SAVE).path, bg = bn ? STORY.bondGain(SAVE, bn, bk) : null; /* v6.5.15 Ch1 XP v2 (xpWin) */
-    res.bond = { n: bn, kind: bk, path: bp, flv: bfl, up: bg && bg.up ? { path: bp, from: bg.from, to: bg.to } : null, before: bg && bg.before, after: bg && bg.after }; // v4.13 Bond: wins feed the current path (v4.16: as XP, STORY.BOND.XP)
+  if (STORY && STORY.bondGain && STORY.bond(SAVE).path) { var bk = st.boss ? 'gouki' : st.mini ? 'relay' : st.ctx && st.ctx.dg ? (st.ctx.dg === 'gym' ? 'gym' : 'patrol') : 'roam', bnf = (st.foes || []).length || 1, bfl = st.ctx && st.ctx.flv != null && !st.boss && !st.mini ? st.ctx.flv : null, bn; var bslow = ''; if (xpCh1()) { var xw = xpWin(st, res); bk = xw.kind; bn = xw.n; bslow = /:ceil/.test(xw.kind) ? 'ceil' : xw.dec ? 'decay' : ''; } else if (typeof xpWin2 === 'function' && xp2Ch2()) { /* CH2XP v1 */ var xw2 = xpWin2(st, res); bk = xw2.kind; bn = xw2.n; bfl = xw2.lv; c2xpNote(st.ctx); bslow = /:ceil/.test(xw2.kind) ? 'ceil' : xw2.dec ? 'decay' : ''; } else bn = STORY.bondWinXP(bk, bnf, bfl, bfl == null ? null : playerLv()); var bp = STORY.bond(SAVE).path, bg = bn ? STORY.bondGain(SAVE, bn, bk) : null; /* v6.5.15 Ch1 XP v2 (xpWin) */
+    res.bond = { n: bn, kind: bk, slow: bslow /* GGD-362 Area mastered ribbon */, path: bp, flv: bfl, up: bg && bg.up ? { path: bp, from: bg.from, to: bg.to } : null, before: bg && bg.before, after: bg && bg.after }; // v4.13 Bond: wins feed the current path (v4.16: as XP, STORY.BOND.XP)
     ev('world:bond:win:' + bn + (res.bond.up ? ':up:' + res.bond.up.to : '')); }
   var CARDS = root.ENGINE.cards(), RN = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic', legendary: 'Legendary' };
   res.cards.forEach(function (id) { var fo = res.cardCh && res.cardCh[id]; res.lines.push('NEW CARD! ' + CARDS[id].n + ' (' + RN[CARDS[id].rarity] + ')' + (fo ? ' \u00b7 for ' + CNAME[fo] : '')); }); // v4.30.1: always says who the card is for
@@ -23820,7 +23883,7 @@ function ringSvg(p, lv, cap, frac, cur) {
 var BCALL_NAME = { first: 'The courtyard', c2nq_door: 'Kitsune-no-Yu door', c2_goda: 'G\u014dda on the clay', c2_masa_after: 'Masa at the shutter', c2_offer: 'The coat\u2019s offer', c2_ledger: 'Tetsu\u2019s ledger', c2_eve: 'The night before the roof', dg_gouki: 'Gouki\u2019s doors', c2lm_market: 'The cold-room door', c2lm_pier: 'The pier', c2lm_dock: 'The dock' };
 function bondCallName(id) { id = String(id); if (id.indexOf('mini_') === 0 && CD.chars[id.slice(5)]) return CD.chars[id.slice(5)].name; if (BCALL_NAME[id]) return BCALL_NAME[id];
   if (id.indexOf('dg_') === 0 && DGS[id.slice(3)]) return DGS[id.slice(3)].n || id; var m = /^c2lm_(\w+)$/.exec(id); if (m && typeof C2LM === 'object' && C2LM[m[1]] && C2LM[m[1]].n) return C2LM[m[1]].n; return id; }
-function bondCallPay(id, g) { var BD = STORY.BOND, n = ((BD.PAY || {})[id] || BD.XP.GRADE)[g] | 0, ch3 = /^c2lm_(market|pier|dock)$/.test(id); if (SAVE.xpMode === 'grinder' && !ch3 && /^(mini_|dg_|c2)/.test(id)) n = Math.max(1, Math.round(n * 0.5)); return n; }
+function bondCallPay(id, g) { var BD = STORY.BOND, n = ((BD.PAY || {})[id] || BD.XP.GRADE)[g] | 0, ch3 = /^c2lm_(market|pier|dock)$/.test(id); /* GGD-362: Grinder removed (no more x0.5) */ return n; }
 function bondPane() { // v4.24: one locked path, one party level shared by Ryo and Aoi (no cap)
   if (!STORY || !STORY.bond) return '<p class="pnote">Bond is not available.</p>';
   var B = STORY.bond(SAVE), BD = STORY.BOND, ICON = { fierce: '\ud83d\udd25', strategic: '\ud83c\udf0a', balanced: '\u262f\ufe0f' }, C = root.ENGINE.cards(), p = B.path, X = STORY.bondBar(SAVE), lv = X.lv;
@@ -30250,7 +30313,7 @@ var GKBC_ODDS = { /* chance of 0 / 1 / 2 / 3 saved, by the answer picked (tune h
   balanced: [0, 0.65, 0.35, 0],      /* Compassionate: Ryo always gets one out; about 35% two; never three */
   strategic: [0.05, 0.40, 0.40, 0.15], /* Strategic: mostly one or two; about 15% all three; a small chance of none */
   fierce: [0.25, 0.25, 0.25, 0.25] }; /* Fierce: a coin flip */
-var GKBC_PAY = { best: 85, mid: 43, clash: 17 }; /* the removed gym-doors question's pay (dg_gouki), moved here */
+var GKBC_PAY = { best: 30, mid: 15, clash: 6 }; /* GGD-362 */ /* the removed gym-doors question's pay (dg_gouki), moved here */
 var GKBC_KIDS = ['tut1', 'tut2', 'tut3'], GKBC_SH = { tut1: 'stu_tanaka', tut2: 'stu_mori', tut3: 'stu_kimura' }, GKBC_FN = { tut1: 'Tanaka', tut2: 'Mori', tut3: 'Kimura' };
 var GKBC_AS = { /* the one-time assists in the final round, matched to the opening: Kimura hits hardest, Tanaka is Ryo's loud classmate, Mori felt the pull */
   tut3: { fx: 'chair', t: 'CHAIR', h: 'Kimura hurls a folding chair. Gouki staggers and loses his next turn.' },
@@ -32591,6 +32654,27 @@ function c2DoorOf(k) { if (k === 'gym' || k === 'clinic') return C2W.doors[k]; v
   if (C2W.locked && C2W.locked[L.door]) { var q = C2W.locked[L.door]; return { r: q.r, at: q.at, out: [q.at[0], q.at[1]] }; } return C2W.doors[L.door]; }
 function c2Seals() { var S = c2S(); return C2LMK.filter(function (k) { return S.e['seal_' + k]; }).length; }
 function c2LmOpen(k) { var S = c2S(); if (k === 'roof') return c2Seals() >= C2LMK.length; return S.q[CQ.locks] != null || !!S.e.ch2done; }
+/* GGD-362 boss door hint (mock363 F, Erik approved): only while Ryo is near an open boss landmark door in the Ch2 town whose boss is still up.
+ * Recommended = the boss's fixed level - 1 (Masa Lv 6 -> 5). Amber when the party is under it, gold "Ready" at or above. Bosses never scale. */
+var BDH = { el: null, k: '' };
+function bdhBossLv(k) { var L = C2LM[k], b = L && XP3.BOSS[L.boss]; if (!b) return 0; return (XP3.ARC[b[0]] != null ? XP3.ARC[b[0]] : 5) + (b[0] === 'kagero' ? 0 : 1); }
+function bdhTick() { try { var show = null, bd = 1e9;
+  if (W.on && !W.dlg && !W.cut && W.ryo && c2On() && c2Room() === 'town' && !document.querySelector('#game.on,#wpause.on')) {
+    Object.keys(C2LM).forEach(function (k) { var L = C2LM[k]; if (!L.boss || (SAVE.mb && SAVE.mb[L.boss]) || !c2LmOpen(k)) return; var D = c2DoorOf(k); if (!D || !D.r) return;
+      var cx = (D.r[0] + D.r[2]) / 2, cy = (D.r[1] + D.r[3]) / 2, dx = W.ryo.x - cx, dy = W.ryo.y - cy, d = Math.sqrt(dx * dx + dy * dy); if (d < 240 && d < bd) { bd = d; show = { k: k, x: cx, y: D.r[1] }; } }); }
+  var map = (W.ryo && W.ryo.el && W.ryo.el.parentNode) || document.getElementById('wmap'); /* the layer the walkers live in */
+  if (!show || !map) { if (BDH.el) BDH.el.classList.remove('on'); BDH.k = ''; return; }
+  if (!BDH.el || !BDH.el.isConnected) { BDH.el = document.createElement('div'); BDH.el.className = 'bdh362'; document.body.appendChild(BDH.el); BDH.k = ''; } /* screen layer: street props never draw over it */
+  var pl = playerLv(), bl = bdhBossLv(show.k), rec = Math.max(1, bl - 1), ok = pl >= rec, key = show.k + ':' + pl + ':' + rec;
+  if (BDH.k !== key) { BDH.k = key; BDH.el.classList.toggle('rdy', ok);
+    BDH.el.innerHTML = '<div class="bx"><div class="k"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1c1 3 5 5 5 9.5A5 5 0 0 1 3 10.5C3 8 4.5 6.6 5.6 5.4c.2 1.6.9 2.6 1.9 3C7.2 6 7.3 3.4 8 1z" fill="#ff9a2a"/><path d="M8 9c.6 1.5 2.2 2.2 2.2 4.2a2.2 2.2 0 0 1-4.4 0c0-1 .5-1.6 1-2.1.1.6.4 1 .8 1.1C7.5 11 7.6 10 8 9z" fill="#ffe08a"/></svg>Boss \u00b7 ' + C2LM[show.k].n + '</div>'
+      + (ok ? '<div class="l"><span class="ok">Ready</span> \u00b7 Lv ' + pl + '</div>' : '<div class="l">Recommended Lv ' + rec + ' \u00b7 You\u2019re <span class="lo">Lv ' + pl + '</span></div><div class="s">Grind a little or upgrade cards with Genji</div>') + '</div>'; ev('world:bdh:' + key); }
+  var S1 = W.S || 1, mr = map.getBoundingClientRect(), sx = mr.left + show.x * S1, sy = mr.top + (show.y - 8) * S1, lx = sx - 34; /* door position on screen; keep the card on screen and slide the arrow */
+  BDH.el.style.left = lx + 'px'; BDH.el.style.top = sy + 'px'; BDH.el.style.transform = 'translate(0,-100%)';
+  var rr = BDH.el.getBoundingClientRect(), vw = document.documentElement.clientWidth || innerWidth, dx = 0; if (rr.right > vw - 8) dx = rr.right - (vw - 8); if (rr.left - dx < 8) dx = rr.left - 8;
+  if (dx) { lx -= dx; BDH.el.style.left = lx + 'px'; } BDH.el.style.setProperty('--ax', Math.max(10, Math.min((rr.width || 200) - 26, sx - lx - 8)) + 'px'); BDH.el.classList.add('on');
+} catch (e) { } }
+setInterval(bdhTick, 250);
 /* the town: landmark doors + the vendors */
 if (C2W) {
   ['arcade', 'gamectr', 'sento'].forEach(function (d) { var D = C2W.doors[d]; if (D) c2Sp.push({ id: 'lm_' + D.to, r: D.r, at: D.at, face: 3, lab: 'Enter' }); });
@@ -34817,7 +34901,7 @@ function phSetUI() { return root.FFF_UI; }
 function phSaveSet() {
   var s = phSetUI().ST.set;
   try { localStorage.setItem('fff_set', JSON.stringify(s)); } catch (e) {}
-  ['musVol', 'sfxVol', 'shake', 'cam', 'flash', 'deadz', 'txtSize', 'autoRun', 'rumble', 'audioMode', 'pcScale', 'foeStr', 'ambRate', 'xpMode'].forEach(function (k) { if (s[k] != null) SAVE[k] = s[k]; });
+  ['musVol', 'sfxVol', 'shake', 'cam', 'flash', 'deadz', 'txtSize', 'autoRun', 'rumble', 'audioMode', 'pcScale', 'foeStr', 'ambRate'].forEach(function (k) { if (s[k] != null) SAVE[k] = s[k]; }); SAVE.xpMode = 'normal'; /* GGD-362: Grinder removed */
   try { if (W.ryo) save(); } catch (e2) {}
   try { phSetUI().comfortSync(); } catch (e3) {}
 }
@@ -34862,8 +34946,8 @@ function phRenderSet() {
     h += '<section class="set-card set-game"><p class="set-k">GAMEPLAY</p>';
     /* v6.5.32: Highlight hidden items row removed */
     
-    h += '<div class="set-row col set-foe"><span><b>Enemy strength</b><small>HP and damage, the four Chapter 1 doubles, and Chapter 2 street crews</small></span>' + phSeg('foe', s.foeStr === 'weak' || s.foeStr === 'strong' || s.foeStr === 'max' ? s.foeStr : 'normal', [['weak', 'Weaker'], ['normal', 'Normal'], ['strong', 'Stronger'], ['max', 'Strongest']]) + '</div>';
-    h += '<div class="set-row col"><span><b>XP mode</b><small>Normal: fights pay by enemy level, and XP slows near a chapter\u2019s last boss. Grinder: story, bond calls and quests give half XP; repeat fights (respawned crews, refilled bases) give more, with no slow-down</small></span>' + phSeg('xpmode', s.xpMode === 'grinder' ? 'grinder' : 'normal', [['normal', 'Normal'], ['grinder', 'Grinder']]) + '</div>';
+    h += '<div class="set-row col set-foe"><span><b>Enemy strength</b><small>Story is gentler. Hard: higher-level enemies hit harder. Hardest: bosses and lieutenants also save an elite move. Same XP and Essence on every setting.</small></span>' + phSeg('foe', s.foeStr === 'weak' || s.foeStr === 'strong' || s.foeStr === 'max' ? s.foeStr : 'normal', [['weak', 'Story'], ['normal', 'Normal'], ['strong', 'Hard'], ['max', 'Hardest']]) + '</div>';
+    /* GGD-362: the XP mode row (Normal / Grinder) is gone; the Enemy strength row above is the difficulty */
     h += '</section>';
   } else if (tab === 'sound') {
     h += '<section class="set-card"><p class="set-k">AUDIO</p>';
@@ -34959,7 +35043,6 @@ function phSetWire(box) {
       /* v6.5.32: findhi click removed */
       if (a === 'foe') { s.foeStr = v; phSaveSet(); paint(); return; }
       /* v6.5.62: Street ambushes setting removed */
-      if (a === 'xpmode') { s.xpMode = v; phSaveSet(); paint(); return; }
       if (a === 'ping') { if (typeof setPing === 'function') setPing(!pingOn()); paint(); return; }
       if (a === 'auto') { if (typeof autoSet === 'function') autoSet(!autoOn()); paint(); return; }
       if (a === 'padopen') { if (!phPadOn()) return; W.setPadOpen = !W.setPadOpen; paint(); return; }
@@ -35179,14 +35262,18 @@ var ECHO_T = { fierce: '+1 guard break on that card', strategic: 'add +1 Mark to
 var AWK = { fierce: ['Burns all foes', 'Burn the Line also sets every foe ablaze: 3 damage a turn, for 3 turns.'], strategic: ['Stun', 'Final Bell also stuns the target: it loses its next turn.'], balanced: ['Heal 3 + Guard 3', 'Spring Tide also heals 3 HP and gives Guard 3.'] };
 function lvPerks(p, lv) { var m = {}, d = STORY.bondDmg(lv);
   m.spec = { n: 'Special', v: String(d), t: 'Your special hits for ' + d + '.' };
+  var spp = lv >= 4 ? 10 : lv >= 2 ? 5 : 0; if (spp) m.sp = { n: 'Start Spirit', v: '+' + spp, t: 'Every fight starts with ' + spp + ' more Spirit.' }; /* GGD-362 */
   if (p === 'fierce') { var br = lv >= 3 ? 2 : 1; m.brk = { n: 'Guard break', v: '+' + br, t: 'Your special cracks ' + br + ' more Guard.' };
+    if (lv >= 2 && lv < 5) m.burn = { n: 'Burn', v: '1 / turn · 3 turns', t: 'After your special hits, the enemy burns for 1 damage a turn, for 3 turns.' }; /* GGD-362 */
     if (lv >= 5) { var bu = lv >= 6 ? 3 : 2; m.burn = { n: 'Burn', v: bu + ' / turn \u00b7 3 turns', t: 'After your special hits, the enemy burns for ' + bu + ' damage a turn, for 3 turns.' }; } }
   else if (p === 'strategic') { var mk = lv >= 6 ? 4 : lv >= 3 ? 3 : 2, ct = lv >= 6 ? 3 : lv >= 3 ? 2 : 1; m.mark = { n: 'Mark', v: '+' + mk, t: 'After your special hits, the next attack on that enemy (either fighter) does +' + mk + '.' };
     m.ctr = { n: 'Counters', v: '+' + ct, t: 'When you counter, you hit back for ' + ct + ' extra.' };
-    if (lv >= 5) { var ks = lv >= 6 ? 15 : 10, bs = lv >= 6 ? 10 : 5; m.fuel = { n: 'Combo Fuel', v: 'Keep +' + ks + ' \u00b7 Bench +' + bs, t: 'After your special hits, you keep ' + ks + ' Spirit and your benched partner gains ' + bs + ' Spirit.' }; } }
-  else if (p === 'balanced') { var bt = lv >= 6 ? 4 : lv >= 5 ? 3 : lv >= 3 ? 2 : 1, bg = lv >= 6 ? 5 : lv >= 5 ? 4 : lv >= 3 ? 3 : 2;
+    if (lv >= 5) { var ks = lv >= 6 ? 15 : 10, bs = lv >= 6 ? 10 : 5; m.fuel = { n: 'Combo Fuel', v: 'Keep +' + ks + ' · Bench +' + bs, t: 'After your special hits, you keep ' + ks + ' Spirit and your benched partner gains ' + bs + ' Spirit.' }; }
+    else if (lv >= 4) m.fuel = { n: 'Combo Fuel', v: 'Keep +5 · Bench +5', t: 'After your special hits, you keep 5 Spirit and your benched partner gains 5 Spirit.' };
+    else if (lv >= 2) m.fuel = { n: 'Partner Sync', v: 'Bench +5', t: 'After your special hits, your benched partner gains 5 Spirit.' }; } /* GGD-362 */
+  else if (p === 'balanced') { var bt = lv >= 6 ? 4 : lv >= 5 ? 3 : lv >= 2 ? 2 : 1, bg = lv >= 6 ? 5 : lv >= 5 ? 4 : 2; /* GGD-362 */
     m.bulw = { n: 'Bulwark', v: bt + (bt === 1 ? ' turn' : ' turns') + ' \u00b7 Guard ' + bg, t: 'After your special hits, your Guard is topped up to ' + bg + ' at the end of each of your turns for ' + bt + ' enemy turn' + (bt === 1 ? '' : 's') + '.' };
-    if (lv >= 5) { var cap = lv >= 6 ? 10 : 6; m.reb = { n: 'Rebound', v: 'up to ' + cap, t: 'While Bulwark is up, damage your Guard stops is stored (up to ' + cap + ') and released as bonus damage on your next attack\u2019s first hit.' }; } }
+    if (lv >= 4) { var cap = lv >= 6 ? 10 : lv >= 5 ? 6 : 3; m.reb = { n: 'Rebound', v: 'up to ' + cap, t: 'While Bulwark is up, damage your Guard stops is stored (up to ' + cap + ') and released as bonus damage on your next attack\u2019s first hit.' }; } }
   if (lv >= 7 && ECHO_T[p]) { var ep = lv >= 10 ? 35 : 20; m.echo = { n: 'Path Echo', v: ep + '%', t: p === 'strategic' ? ('Path Echo: each regular attack has a ' + ep + '% chance to add +1 Mark to the enemy.') : p === 'balanced' ? ('Path Echo: each regular attack has a ' + ep + '% chance to add +1 Rebound.') : ('Your regular attack cards have a ' + ep + '% chance to echo your path: ' + ECHO_T[p] + '. A small spark shows when it does.') }; }
   if (lv >= 8) m.sb2 = { n: 'Sync Break II', v: '+3', t: 'The partner who tags in on a break hits +3 with their first card, and that card always echoes.' };
   if (lv >= 9) m.sync = { n: 'In Sync', v: '+5 Spirit', t: 'Your benched partner gains 5 Spirit on each new hand and on each break.' };
@@ -35261,7 +35348,7 @@ W.lvcCalm = 0;
  * its damage, and only the perk values unlocked now (lvPerks = BOND.PERK / bondSig / bondFight), plus what the path pairs with. */
 var APT = { fierce: ['Breaks guards and burns foes down.', 'hit and guard-break cards'], strategic: ['Sets up your next hits.', 'set-up and follow-up attack cards'], balanced: ['Dodges and outlasts.', 'guard and heal cards'] };
 function aptHtml(ch) { if (!STORY || !STORY.bond) return ''; var B = STORY.bond(SAVE), p = B.path; if (!p || !APT[p]) return ''; var lv = STORY.bondLv(SAVE), C = root.ENGINE.cards(), id = ch === 'aoi' ? STORY.BOND.ASIG[p] : STORY.BOND.SIG[p], m = lvPerks(p, lv);
-  var PL = { brk: 'Guard break ', burn: 'Burn ', mark: 'Mark ', ctr: 'Counters ', fuel: '', dodge: 'Dodge ', bm: 'Guard break + Mark ', echo: 'Path Echo ', sb2: 'Sync Break II ', sync: 'In Sync ', awake: 'Awakening: ', bulw: 'Bulwark ', reb: 'Rebound ' }; /* v6.5.16 Lv 6-10; menu-restore: bulw/reb labels (were 'undefined') */
+  var PL = { brk: 'Guard break ', burn: 'Burn ', mark: 'Mark ', ctr: 'Counters ', fuel: '', sp: 'Start Spirit ', dodge: 'Dodge ', bm: 'Guard break + Mark ', echo: 'Path Echo ', sb2: 'Sync Break II ', sync: 'In Sync ', awake: 'Awakening: ', bulw: 'Bulwark ', reb: 'Rebound ' }; /* v6.5.16 Lv 6-10; menu-restore: bulw/reb labels (were 'undefined') */
   var pills = Object.keys(m).filter(function (k) { return k !== 'spec'; }).map(function (k) { var v = k === 'burn' ? m[k].v.split(' ')[0] : m[k].v; return '<span class="apt-pill">' + (PL[k] || '') + v + '</span>'; }).join('');
   return '<div class="apt-box" data-path="' + p + '"><small class="apt-k">Aptitude</small><h3 class="apt-path">' + STORY.BOND.N[p] + '</h3><p class="apt-line">' + APT[p][0] + '</p><p class="apt-sig"><small>Special</small>' + ((C[id] && C[id].n) || id) + ' \u00b7 ' + STORY.bondDmg(lv) + ' dmg</p>' + (pills ? '<div class="apt-row">' + pills + '</div>' : '') + '<p class="apt-tip"><b>Pairs well with:</b> ' + APT[p][1] + '.</p></div>'; }
 root.FFF_LVC = { queue: function () { return lvQ().slice(); }, diff: lvDiff, show: lvShow, calm: lvCalm };
@@ -37425,20 +37512,35 @@ function bondUnlockLines(p, lv) {
   if (p === 'fierce') {
     var br = lv >= 3 ? 2 : 1;
     lines.push(['Guard break +' + br, 'Your special cracks ' + br + ' more Guard.']);
+    if (lv >= 2 && lv < 5) lines.push(['Burn 1', 'After your special hits, the enemy burns for 1 damage a turn, for 3 turns.']); /* GGD-362 */
     if (lv >= 5) { var bu = lv >= 6 ? 3 : 2; lines.push(['Burn ' + bu, 'After your special hits, the enemy burns for ' + bu + ' damage a turn, for 3 turns.']); }
   } else if (p === 'strategic') {
     var mk = lv >= 6 ? 4 : lv >= 3 ? 3 : 2, ct = lv >= 6 ? 3 : lv >= 3 ? 2 : 1;
     lines.push(['Mark +' + mk, 'After your special hits, the next attack on that enemy (either fighter) does +' + mk + '.']);
     lines.push(['Counters +' + ct, 'When you counter, you hit back for ' + ct + ' extra.']);
     if (lv >= 5) { var ks2 = lv >= 6 ? 15 : 10, bs2 = lv >= 6 ? 10 : 5; lines.push(['Combo Fuel', 'After your special hits, you keep ' + ks2 + ' Spirit and your benched partner gains ' + bs2 + ' Spirit.']); }
+    else if (lv >= 4) lines.push(['Bench +5 · Keep +5', 'After your special hits, you keep 5 Spirit and your benched partner gains 5 Spirit.']);
+    else if (lv >= 2) lines.push(['Bench +5', 'After your special hits, your benched partner gains 5 Spirit.']); /* GGD-362 */
   } else if (p === 'balanced') {
-    var bt2 = lv >= 6 ? 4 : lv >= 5 ? 3 : lv >= 3 ? 2 : 1, bg2 = lv >= 6 ? 5 : lv >= 5 ? 4 : lv >= 3 ? 3 : 2;
+    var bt2 = lv >= 6 ? 4 : lv >= 5 ? 3 : lv >= 2 ? 2 : 1, bg2 = lv >= 6 ? 5 : lv >= 5 ? 4 : 2; /* GGD-362: Guard 2 through Lv 4 */
     lines.push(['Bulwark ' + bt2 + (bt2 === 1 ? ' turn' : ' turns') + ' \u00b7 Guard ' + bg2, 'After your special hits, your Guard is topped up to ' + bg2 + ' at the end of each of your turns for ' + bt2 + ' enemy turn' + (bt2 === 1 ? '' : 's') + '.']);
-    if (lv >= 5) { var cap2 = lv >= 6 ? 10 : 6; lines.push(['Rebound up to ' + cap2, 'While Bulwark is up, damage your Guard stops is stored (up to ' + cap2 + ') and released as bonus damage on your next attack\u2019s first hit.']); }
+    if (lv >= 4) { var cap2 = lv >= 6 ? 10 : lv >= 5 ? 6 : 3; lines.push(['Rebound up to ' + cap2, 'While Bulwark is up, damage your Guard stops is stored (up to ' + cap2 + ') and released as bonus damage on your next attack\u2019s first hit.']); }
   }
+  if (lv >= 2) { var sp2 = lv >= 4 ? 10 : 5; lines.push(['Start Spirit +' + sp2, 'Every fight starts with ' + sp2 + ' more Spirit.']); } /* GGD-362 (all paths) */
   var m6 = lvPerks(p, lv); ['echo', 'sb2', 'sync', 'awake'].forEach(function (k) { if (m6[k]) lines.push([m6[k].n + ' ' + m6[k].v, m6[k].t]); }); /* v6.5.16 Lv 7-10 */
   return lines;
 }
+/* GGD-362 Spirit Conditioning card (mock363 G): the Showdown handheld's combo discount, its tier and the next tier, on the Bond screen. */
+function scCard362() { var H = root.FFF_HH && root.FFF_HH.cond; if (!H || !H.cfg) return ''; if (!(SAVE && SAVE.hh && SAVE.hh.taught)) return ''; /* GGD-362 (Erik): hidden until Sota teaches Shonen Showdown (the hh taught flag), no LOCKED placeholder before that */ var lvl = H.level() | 0, wins = H.pool() | 0, U = H.cfg.unlock || [3, 6, 9], C = H.cfg.combo, N = H.nums(lvl), N2 = H.nums(Math.min(U.length, lvl + 1));
+  var need = function (i) { return Math.max(0, (U[i] - 1) * 4); }, RN = ['', 'I', 'II', 'III'], seg = '';
+  for (var i = 0; i < U.length; i++) { var a = i ? need(i - 1) : 0, b = need(i), f = lvl > i ? 1 : lvl === i ? Math.max(0, Math.min(1, (wins - a) / Math.max(1, b - a))) : 0; seg += '<i><u style="width:' + Math.round(f * 100) + '%"></u></i>'; }
+  var row = function (lab, base, now, nx, note) { return '<div class="scr"><span>' + lab + '</span><b>' + (now < base ? '<s>' + base + '</s> ' : '') + '<em>' + now + ' Spirit</em>' + (note ? '<small> \u00b7 ' + note + '</small>' : '') + '</b></div>'; };
+  var nxt = lvl < U.length ? need(lvl) : 0;
+  return '<section class="sc362"><div class="sch"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1c1 3 5 5 5 9.5A5 5 0 0 1 3 10.5C3 8 4.5 6.6 5.6 5.4c.2 1.6.9 2.6 1.9 3C7.2 6 7.3 3.4 8 1z" fill="#ff9a2a"/><path d="M8 9c.6 1.5 2.2 2.2 2.2 4.2a2.2 2.2 0 0 1-4.4 0c0-1 .5-1.6 1-2.1.1.6.4 1 .8 1.1C7.5 11 7.6 10 8 9z" fill="#ffe08a"/></svg><b>Spirit Conditioning</b><em>' + (lvl ? 'Tier ' + RN[lvl] : 'Locked') + '</em></div><div class="scb">' + seg + '</div>'
+    + row('Double combo', C[2][0], N.dbl, 0, lvl < U.length && N2.dbl < N.dbl ? N2.dbl + ' at ' + RN[lvl + 1] : '')
+    + row('Triple combo', C[3][0], N.tri, 0, lvl < U.length && N2.tri < N.tri ? N2.tri + ' at ' + RN[lvl + 1] : '')
+    + row('Quad combo', C[4][0], N.quad, 0, 'Ch 3+')
+    + '<p>Earned in Sh\u014dnen Showdown \u00b7 ' + wins + ' first win' + (wins === 1 ? '' : 's') + '.' + (nxt ? ' Next tier at ' + nxt + ' wins.' : ' Top tier.') + '</p></section>'; }
 bondPane = function () {
   if (!STORY || !STORY.bond) return '<p class="pnote">Bond is not available.</p>';
   var B = STORY.bond(SAVE), BD = STORY.BOND, C = root.ENGINE.cards(), p = B.path, X = STORY.bondBar(SAVE), lv = X.lv;
@@ -37453,6 +37555,7 @@ bondPane = function () {
       return '<article class="br"><span><strong>' + L[0] + '</strong><small>' + L[1] + '</small></span></article>';
     }).join('');
   }
+  h += scCard362(); /* GGD-362 */
   return h + '</div>';
 };
 function n9CxCount(cat) {
@@ -37510,7 +37613,7 @@ function n9BondPerkLine(p, lv) {
   var parts = [], mk, ct, ks, bs, dg, b2, ep;
   if (p === 'fierce') {
     parts.push('Guard break +' + (lv >= 3 ? 2 : 1));
-    if (lv >= 5) parts.push('Burn ' + (lv >= 6 ? 3 : 2) + ' a turn, for 3 turns');
+    if (lv >= 5) parts.push('Burn ' + (lv >= 6 ? 3 : 2) + ' a turn, for 3 turns'); else if (lv >= 2) parts.push('Burn 1 a turn, for 3 turns'); /* GGD-362 */
   } else if (p === 'strategic') {
     mk = lv >= 6 ? 4 : lv >= 3 ? 3 : 2;
     ct = lv >= 6 ? 3 : lv >= 3 ? 2 : 1;
@@ -37520,12 +37623,13 @@ function n9BondPerkLine(p, lv) {
       ks = lv >= 6 ? 15 : 10;
       bs = lv >= 6 ? 10 : 5;
       parts.push('Combo Fuel: keep ' + ks + ' Spirit, bench +' + bs);
-    }
+    } else if (lv >= 2) parts.push(lv >= 4 ? 'Combo Fuel: keep 5 Spirit, bench +5' : 'Bench +5 Spirit'); /* GGD-362 */
   } else if (p === 'balanced') {
-    var bt3 = lv >= 6 ? 4 : lv >= 5 ? 3 : lv >= 3 ? 2 : 1, bg3 = lv >= 6 ? 5 : lv >= 5 ? 4 : lv >= 3 ? 3 : 2;
+    var bt3 = lv >= 6 ? 4 : lv >= 5 ? 3 : lv >= 2 ? 2 : 1, bg3 = lv >= 6 ? 5 : lv >= 5 ? 4 : 2; /* GGD-362 */
     parts.push('Bulwark ' + bt3 + (bt3 === 1 ? ' turn' : ' turns') + ', Guard ' + bg3);
-    if (lv >= 5) parts.push('Rebound up to ' + (lv >= 6 ? 10 : 6));
+    if (lv >= 5) parts.push('Rebound up to ' + (lv >= 6 ? 10 : 6)); else if (lv >= 4) parts.push('Rebound up to 3');
   }
+  if (lv >= 2) parts.push('Start Spirit +' + (lv >= 4 ? 10 : 5)); /* GGD-362 */
   if (lv >= 7) {
     ep = lv >= 10 ? 35 : 20;
     if (p === 'fierce') parts.push('Path Echo ' + ep + '%: a regular attack may add +1 guard break');
@@ -37545,16 +37649,17 @@ function n9BondSnap(p, lv){
   var o={ dmg:n9BondDmgLine(lv) };
   if(p==='fierce'){
     o.brk=lv>=3?2:1;
-    if(lv>=5) o.burn=lv>=6?3:2;
+    if(lv>=5) o.burn=lv>=6?3:2; else if(lv>=2) o.burn=1; /* GGD-362 */
   }else if(p==='strategic'){
     o.mark=lv>=6?4:lv>=3?3:2;
     o.ctr=lv>=6?3:lv>=3?2:1;
-    if(lv>=5){ o.keep=lv>=6?15:10; o.bench=lv>=6?10:5; }
+    if(lv>=5){ o.keep=lv>=6?15:10; o.bench=lv>=6?10:5; } else if(lv>=2){ o.bench=5; if(lv>=4) o.keep=5; } /* GGD-362 */
   }else if(p==='balanced'){
-    o.bulwT=lv>=6?4:lv>=5?3:lv>=3?2:1;
-    o.bulwG=lv>=6?5:lv>=5?4:lv>=3?3:2;
-    if(lv>=5) o.reb=lv>=6?10:6;
+    o.bulwT=lv>=6?4:lv>=5?3:lv>=2?2:1;
+    o.bulwG=lv>=6?5:lv>=5?4:2;
+    if(lv>=5) o.reb=lv>=6?10:6; else if(lv>=4) o.reb=3; /* GGD-362 */
   }
+  if(lv>=2) o.sp=lv>=4?10:5;
   if(lv>=7) o.echo=lv>=10?35:20;
   if(lv>=8) o.sb2=3;
   if(lv>=9) o.sync=5;
@@ -37664,6 +37769,7 @@ function n9BondChips(p, lv){
   add('bulwT','Bulwark', function(v){ return v+(v===1?' turn':' turns'); });
   add('bulwG','Guard', function(v){ return String(v); });
   add('reb','Rebound', function(v){ return 'up to '+v; });
+  add('sp','Start Spirit', function(v){ return '+'+v; });
   add('dodge','Dodge', function(v){ return '+'+v+'%'; });
   add('echo','Path Echo', function(v){ return v+'%'; });
   add('sb2','Sync Break II', function(v){ return '+'+v; });
@@ -39103,7 +39209,7 @@ phJournal = function () {
  *   ngSkill('gang' | 'tech', { k: 'saveKey' })  a learned-skill store. One line: the Gang skills / Genji's techniques option
  *                                               (Keep / Learn again) clears it. { k: 'cxNew', prefix: 'gsk_' } clears only those entries. */
 var NG_OPTS = [], NG_KEEP = {}, NG_SKILLS = { gang: [], tech: [] };
-var NG_SETTINGS = ['binds', 'padBinds', 'padRev', 'pcScale', 'rumble', 'autoRun', 'audioMode', 'txtSize', 'musVol', 'sfxVol', 'shake', 'cam', 'flash', 'deadz', 'autoAdv', 'sort', 'ambRate', 'xpMode'];
+var NG_SETTINGS = ['binds', 'padBinds', 'padRev', 'pcScale', 'rumble', 'autoRun', 'audioMode', 'txtSize', 'musVol', 'sfxVol', 'shake', 'cam', 'flash', 'deadz', 'autoAdv', 'sort', 'ambRate']; /* GGD-362: xpMode (Grinder) removed */
 function ngKeep(keys) { keys.forEach(function (k) { NG_KEEP[k] = 1; }); }
 function ngSkill(group, st) { (NG_SKILLS[group] = NG_SKILLS[group] || []).push(st); NG_KEEP[st.k] = 1; }
 function ngSkillReset(S, group) { (NG_SKILLS[group] || []).forEach(function (st) {
@@ -39114,8 +39220,8 @@ function ngChars(S) { return [S].concat(Object.keys(S.chars || {}).map(function 
 function ngFoeNow() { var cur = (root.FFF_UI && root.FFF_UI.ST && root.FFF_UI.ST.set && root.FFF_UI.ST.set.foeStr) || 'normal'; return (cur === 'weak' || cur === 'strong' || cur === 'max') ? cur : 'normal'; }
 function ngBondNow() { var p = SAVE && SAVE.bond && SAVE.bond.path; return (p === 'fierce' || p === 'strategic' || p === 'balanced') ? p : 'reset'; } /* Classic NG+ preselects the current path; no path (or a bad one) is Reset */
 ngKeep(['cx', 'cxNew', 'cxItem', 'cxFood', 'cxSeen', 'sodaSeen', 'gseen', 'tips', 'tipsV', 'icard', 'journalLog', 'craft', 'n9craft', 'phBag', 'phMig', 'bagUp', 'wins', 'losses', 'essV', 'enhIntro', 'arcTok']); /* Codex, tutorial tips, taught recipes, bag size, counters, arcade tokens: always stay */
-ngOpt({ k: 'diff', sec: 'STORY &amp; CHALLENGE', title: 'Difficulty', base: ngFoeNow, fresh: 'normal', keepV: 'normal', ch: [['weak', 'Weaker'], ['normal', 'Normal'], ['strong', 'Stronger'], ['max', 'Strongest']],
-  rv: { weak: 'Weaker', normal: 'Normal', strong: 'Stronger', max: 'Strongest' }, apply: function (S, v) { S.foeStr = v || 'normal'; } });
+ngOpt({ k: 'diff', sec: 'STORY &amp; CHALLENGE', title: 'Difficulty', base: ngFoeNow, fresh: 'normal', keepV: 'normal', ch: [['weak', 'Story'], ['normal', 'Normal'], ['strong', 'Hard'], ['max', 'Hardest']],
+  rv: { weak: 'Story', normal: 'Normal', strong: 'Hard', max: 'Hardest' }, /* GGD-362 tier names */ apply: function (S, v) { S.foeStr = v || 'normal'; } });
 ngOpt({ k: 'bond', sec: 'STORY &amp; CHALLENGE', title: 'Bond path', base: ngBondNow, fresh: 'reset', keepV: ngBondNow, ch: [['reset', 'Reset'], ['fierce', 'Fierce'], ['strategic', 'Strategic'], ['balanced', 'Compassionate']],
   rv: { reset: 'Reset \u2014 the new run will choose', fierce: 'Fierce', strategic: 'Strategic', balanced: 'Compassionate' }, keys: ['bond'], apply: function (S, v) {
     if (v === 'reset') { S.bond = { path: null, px: 0, picks: {} }; }
@@ -42433,14 +42539,14 @@ var C1E = {
     { id: 'G8', n: 3, at: [350, 3650], zone: 'mb_cafe', nm: 'Back Lot' }],
   AMB_OK: [54, 25, 34, 30, 31, 62, 37, 38, 49],
   WALKUP: 140, SPAWN_R: 1000, AWAY_R: 1050, AMB_GAP: 32,
-  RESPAWN: { PT: 32, G: 300, grind: 120 }, /* seconds */
+  RESPAWN: { PT: 32, G: 300 }, /* seconds (GGD-362: the Grinder 120 s timer is gone) */
   PAUSE: 2.2 /* avg corner look-around used by the patrol clock (AW.pause) */
 };
 function c1eOn() { return typeof g38Ch1 === 'function' && g38Ch1() && !W.inside; }
 function c1eDownS() { return SAVE.crewDown || (SAVE.crewDown = {}); }
 function c1eIsDown(k) { return !!(SAVE && SAVE.crewDown && SAVE.crewDown[k]); }
 function c1eMark(k, why) { if (!k || !/^(PT|G[1-8]|S_[A-Z0-9]+)$/.test(k)) return; var S = c1eDownS(); S[k] = Date.now(); save(); ev('world:c1e:down:' + k + ':' + why); }
-function c1eRespawnS(k) { return (typeof xpGrind === 'function' && xpGrind()) ? C1E.RESPAWN.grind : k === 'PT' ? C1E.RESPAWN.PT : C1E.RESPAWN.G; }
+function c1eRespawnS(k) { return k === 'PT' ? C1E.RESPAWN.PT : C1E.RESPAWN.G; }
 function c1eBodies(id) { return W.roam.filter(function (q) { return q.pack === id && q.s; }); }
 function c1eClamp(lv) { var pl = playerLv(); return Math.max(1, Math.min(5, Math.max(pl - 1, Math.min(pl + 1, lv)))); }
 function c1eGroupLv(G) { if (!G.zone) return packLvAt(G.at[0], G.at[1]); if (beaten(G.zone) && !(typeof xpGrind === 'function' && xpGrind())) return 1; return c1eClamp(LV.zone[G.zone] || 1); }
@@ -42574,7 +42680,7 @@ root.FFF_C1E = { C: C1E, down: c1eIsDown, mark: c1eMark, sweep: c1eSweep, advanc
    - bondGain: Grinder's x0.5 story halving now covers chapter <= 2. */
 var C2V2 = {
   WALKUP: 140, SPAWN_R: 700, DESPAWN_R: 760, AWAY_R: 1050, FREEZE_MS: 6000, BAN_MS: 900,
-  RESPAWN: { group: 300, street: 180, grind: 120 },
+  RESPAWN: { group: 300, street: 180 }, /* GGD-362: Grinder timer removed */
   AMB: { r: 100, p: 0.25, rearm: 60, gap: 60 },
   SPLIT: { 1: [1], 2: [2], 3: [3], 4: [2, 2], 5: [3, 2] },
   HP2: { H: 14, P: 20, R: 18, S: 18.5 }, BK2: { H: [15, 14], R: [17, 16], S: [17, 17.5] }, HP_PAT3: { H: 15 }, BK3: { P: 16 }, PAIR: { H: 35, P: 34, R: 27, S: 26 }, HP3: { H: 10, P: 12, R: 10, S: 10 }, HP3_BATH: 9, HP_ONE3: 14,
@@ -42610,7 +42716,7 @@ function c2v2Kind(k) { return C2V2.KIND[k] || null; }
 function c2v2G(f) { return C2V2.G[f && f.id || f] || null; }
 function c2v2Town() { return typeof chN === 'function' && chN() === 2 && typeof c2Room === 'function' && c2Room() === 'town'; }
 function c2v2Down(fac) { var e = c2S().e || {}; return !!(fac && e['down_' + fac]); }
-function c2v2Grind() { return SAVE.xpMode === 'grinder'; }
+function c2v2Grind() { return false; } /* GGD-362: Grinder removed */
 function c2v2Now() { return performance.now(); }
 function c2v2Frozen() { return !!(W.dgFight || W.busy || W.g39ambd || W.c2v2Go || W.dlg || W.cut || W.fading || c2v2Now() < (W.c2v2FrzT || 0)); }
 function c2v2Men(k) { return (W.dgF || []).filter(function (f) { return f.crew === k && f.s && f.s.el && !f.downed && !f.g39ally; }); }
@@ -42668,7 +42774,7 @@ function c2v2Mark(k, why) { var S = c2v2DownS(); S['c2_' + k] = Date.now(); save
 function c2v2Far(c) { var r = W.ryo, bi = 0, bd = -1; c.route.forEach(function (p, i) { var d = Math.hypot(p[0] - r.x, p[1] - r.y); if (d > bd) { bd = d; bi = i; } }); return bi; }
 function c2v2Sweep() { var D = SAVE.crewDown; if (!D) return; var r = W.ryo, now = Date.now(), CS = c2S();
   Object.keys(D).forEach(function (kk) { if (!/^c2_/.test(kk)) return; var k = kk.slice(3), c = c2Crew(k); if (!c) { delete D[kk]; return; }
-    var kind = c2v2Kind(k), T = c2v2Grind() ? C2V2.RESPAWN.grind : kind === 'street' ? C2V2.RESPAWN.street : C2V2.RESPAWN.group; if (now - D[kk] < T * 1000) return;
+    var kind = c2v2Kind(k), T = kind === 'street' ? C2V2.RESPAWN.street : C2V2.RESPAWN.group; if (now - D[kk] < T * 1000) return;
     var at = kind === 'street' ? c.route[c2v2Far(c)] : c.at; if (Math.hypot(r.x - at[0], r.y - at[1]) < C2V2.AWAY_R || visSpawn(at[0], at[1], 80)) return;
     delete D[kk]; c.ids.forEach(function (id, i) { delete CS.f[k + '_' + i]; });
     if (kind === 'street') { var bi = c2v2Far(c); c.ids.forEach(function (id, i) { var key = k + '_' + i; if (W.dgF.some(function (o) { return o.key === key; })) return; var f = g38tSpawn(c, id, i, key); f.c2v2 = 1; c2v2Street(c, f, i, bi); }); }
@@ -71814,9 +71920,10 @@ IZ_B.ok = true; }
 (function (root) {
   if (!STORY || !STORY.BOND || !STORY.BOND.PAY) return; var PAY = STORY.BOND.PAY;
   function P(b) { return { best: b, mid: Math.round(b / 2), clash: Math.round(b / 5) }; }
-  PAY.c2nq_door = P(40); PAY.c2_masa_after = P(300); PAY.c2_cheap = PAY.c2_masa_after; PAY.c2_goda = P(300); PAY.c2_jin_after = P(310);
-  PAY.c2_ledger = P(320); PAY.c2_offer = P(320); PAY.c2_eve = P(340); PAY.c2_kagero = P(650);
-  ['arcade', 'game', 'sento', 'depot', 'market', 'pier', 'dock'].forEach(function (k) { PAY['c2lm_' + k] = P(20); });
+  PAY.c2nq_door = P(14); PAY.c2_masa_after = P(100); PAY.c2_cheap = PAY.c2_masa_after; PAY.c2_goda = P(100); PAY.c2_jin_after = P(105); /* GGD-362 (Erik, Dec 13 2026): moments 100/100/105/110/110/115/250, door 14 */
+  PAY.c2_ledger = P(110); PAY.c2_offer = P(110); PAY.c2_eve = P(115); PAY.c2_kagero = P(250);
+  ['arcade', 'game', 'sento', 'depot'].forEach(function (k) { PAY['c2lm_' + k] = P(6); }); /* GGD-362: Ch2 landmark calls 20 -> 6 */
+  ['market', 'pier', 'dock'].forEach(function (k) { PAY['c2lm_' + k] = P(20); }); /* GGD-362: the Ch3 calls are split out of the Ch2 loop and keep the value they had (20) */
   if (root.FFF_CH2BOND && root.FFF_CH2BOND.ids && root.FFF_CH2BOND.ids.indexOf('c2_kagero') < 0) root.FFF_CH2BOND.ids.push('c2_kagero');
   if (typeof BOND_Q === 'object') {
     BOND_Q.c2_kagero = { q: '<b>Aoi asks</b><p>He\u2019s ash. His medallion is in two halves at your feet, the crack is a hairline, and the Tower is still full of his books. What do we do before we leave?</p>',
@@ -90749,14 +90856,11 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
     if (lv) {
       var xp = X.max ? 1 : Math.max(0, Math.min(1, X.frac || 0));
       var lab = X.max ? 'MX' : String(X.lv | 0);
-      lv.innerHTML = '<svg width="34" height="36" viewBox="0 0 34 36">'
+      lv.innerHTML = '<svg width="34" height="36" viewBox="0 0 34 36" style="transform:translate(3px,-47px) scale(.92);transform-origin:center">' /* GGD-362 HUD A: hex at the ring's top-right (57.4, 2.4) */
         + '<polygon points="17,1 32,9 32,27 17,35 2,27 2,9" fill="#ffcf40" stroke="#000" stroke-width="3" stroke-linejoin="round"/>'
         + '<text x="17" y="14" text-anchor="middle" style="font:900 7px system-ui" fill="#3a2000">LV</text>'
         + '<text x="17" y="27" text-anchor="middle" style="font:900 15px Georgia,serif" fill="#2a1500">' + lab + '</text></svg>'
-        + '<svg style="position:absolute;left:3px;bottom:0" width="28" height="7" viewBox="0 0 28 7">'
-        + '<rect x="0" y="0" width="28" height="7" rx="3.5" fill="#000"/>'
-        + '<rect x="1.5" y="1.5" width="25" height="4" rx="2" fill="#2a1a44"/>'
-        + '<rect x="1.5" y="1.5" width="' + (25 * xp).toFixed(1) + '" height="4" rx="2" fill="#b36bff"/></svg>';
+        + '<i class="xp362" role="progressbar" aria-label="Party XP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(xp * 100) + '"><i><b style="width:' + (xp * 100).toFixed(1) + '%"></b></i></i>'; /* GGD-362 HUD A: slim XP bar right of the hex (88, 15) 38x7, the real XP fraction */
     }
     lastSig = sig; lastWho = who;
   }
@@ -90778,6 +90882,97 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
   root.__uiPaint = function () { try { paint(); } catch (e) { root.__UI_ERR = String(e && e.message || e); throw e; } };
 })(typeof window !== 'undefined' ? window : this);
 /* UI_END */
+/* HUD362_BEGIN GGD-362 (Erik approved HUD Variant A, Dec 13 2026; mocks review/mock363e_A.png, mock363b_*): the yen pill becomes one split capsule
+ * '¥ n | ✦ n' at (4, 86) 89x20; Essence is white with a soft lilac glow. When Essence comes in, spirit powder streams from Ryo into the ✦ half
+ * (three tiers: 1-3, 4-9, 10+; the large tier is fewer, softer motes), then the capsule lights (0.12 s rise, ~0.7 s pulse, 0.6 s settle) with a
+ * '+N' chip. Food / Drink sit 44 px right; Map / Menu and the location label are unchanged. Powder waits while a fight, its results or the Menu is up. */
+(function (root) {
+  if (root.FFF_HUD362) return;
+  var STAR = '<svg viewBox="0 0 40 40" class="es" aria-hidden="true"><path d="M20 2 C21.6 14 26 18.4 38 20 C26 21.6 21.6 26 20 38 C18.4 26 14 21.6 2 20 C14 18.4 18.4 14 20 2Z" fill="#fbf8ff"/></svg>';
+  var CSS = '@property --g{syntax:"<number>";inherits:true;initial-value:0}'
+    + '#whud.ui-on #witems.hx362{display:flex!important;align-items:center;gap:0!important;height:20px!important;min-width:0!important;width:auto!important;padding:0!important;border-radius:6px!important;background:rgba(8,10,18,.66)!important;border:1px solid rgba(calc(255 - var(--g) * 35),calc(255 - var(--g) * 50),255,calc(.16 + var(--g) * .54))!important;box-shadow:0 1px 3px rgba(0,0,0,.45),0 0 calc(var(--g) * 11px) rgba(170,140,255,calc(var(--g) * .6))!important;opacity:calc(.9 + var(--g) * .1);color:#f3efe6!important;font:700 12px/1 system-ui,-apple-system,"Noto Sans",sans-serif!important;letter-spacing:.2px;box-sizing:border-box;overflow:visible;line-height:1}'
+    + '#witems.hx362 .h3h{position:relative;display:flex;align-items:center;gap:4px;height:18px;padding:0 8px;font-variant-numeric:tabular-nums}'
+    + '#witems.hx362 .h3y{color:#ffd23f;font:800 11.5px/1 system-ui,sans-serif;font-style:normal}'
+    + '#whud.ui-on #witems.hx362 b,#whud.ui-on #witems.hx362 u{font:700 12px/1 system-ui,-apple-system,"Noto Sans",sans-serif!important;text-decoration:none;color:#f3efe6}'
+    + '#witems.hx362 .hdv{width:1px;height:12px;background:rgba(255,255,255,.22);flex:none}'
+    + '#witems.hx362 .h3e{isolation:isolate}'
+    + '#witems.hx362 .h3e::before{content:"";position:absolute;left:-1px;top:0;right:0;bottom:0;border-radius:0 5px 5px 0;z-index:-1;background:linear-gradient(90deg,rgba(170,140,255,0) 0,rgba(170,140,255,calc(var(--g) * .22)) 30%,rgba(185,155,255,calc(var(--g) * .42)) 100%)}'
+    + '#witems.hx362 .es{width:11px;height:11px;flex:none;transform:scale(calc(1 + var(--g) * .28));filter:drop-shadow(0 0 2px rgba(196,170,255,.9)) drop-shadow(0 0 calc(5px + var(--g) * 6px) rgba(170,140,255,calc(.55 + var(--g) * .4)))}'
+    + '#witems.hx362 .chip{position:absolute;left:calc(100% + 6px);top:50%;transform:translateY(-50%);font:800 11.5px/1 system-ui,sans-serif;color:#f4eeff;text-shadow:0 0 6px rgba(190,160,255,.95),0 1px 2px #000;opacity:var(--g);font-style:normal;white-space:nowrap}'
+    + '#whud.ui-on #witems.hx362.lit{animation:hxLit 1.42s linear both}'
+    + '@keyframes hxLit{0%{--g:0}8.5%{--g:1}20%{--g:.86}32%{--g:1}44%{--g:.86}57.7%{--g:1}100%{--g:0}}'
+    + '#uiRow #wbag,#uiRow #wdrink{transform:translateX(44px)}'
+    + '#uiBadge .uilv .xp362{position:absolute;left:35px;top:-33px;width:38px;height:7px;box-sizing:border-box;padding:1.5px;border-radius:4px;background:#000;display:block;pointer-events:none}'
+    + '#uiBadge .uilv .xp362>i{display:block;height:100%;border-radius:3px;background:#2a1a44;overflow:hidden}'
+    + '#uiBadge .uilv .xp362 b{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#9550f0,#c58bff);transition:width .6s ease-out}'
+    /* results Essence row + Area mastered ribbon */
+    + '.smres .smr-r.smr-ess{margin:0 -14px;padding:9px 14px;background:linear-gradient(90deg,rgba(150,120,255,.18),rgba(150,120,255,.06) 60%,rgba(150,120,255,0));border-bottom-color:rgba(200,182,255,.24)}'
+    + '.smres .smr-ess .smr-esn{display:inline-flex;align-items:center;gap:7px;color:#fbf8ff;text-shadow:0 0 10px rgba(180,150,255,.85),2px 2px 0 #000}'
+    + '.smres .smr-ess .smr-esn .es{width:22px;height:22px;filter:drop-shadow(0 0 3px rgba(196,170,255,.95)) drop-shadow(0 0 9px rgba(170,140,255,.7))}'
+    + '.smres .smr-mast{margin:14px -4px 6px;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .45s cubic-bezier(.2,1.3,.4,1)}.smres .smr-mast.in{opacity:1;transform:none}'
+    + '.smres .smr-mast .rb{display:flex;align-items:center;justify-content:center;gap:9px;height:40px;padding:0 28px;background:linear-gradient(180deg,#ffe58a,#ffcf40 45%,#e9a91c);color:#2a1500;font:400 22px/1 "Bangers","Arial Black",Impact,system-ui;letter-spacing:1.5px;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(120,60,0,.35)}'
+    + '.smres .smr-mast .rb em{font-style:normal;font-size:13px;color:#8a4a00}.smres .smr-mast .rb svg{width:15px;height:17px;flex:none}'
+    + '.smres .smr-mast p{margin:8px 0 0 10px;font:700 13px/1.3 system-ui;color:#e8e1cf}.smres .smr-mast p b{color:#ffd23f;font:900 13px/1.3 system-ui;letter-spacing:.5px;text-shadow:none}'
+    /* boss door hint F */
+    + '.bdh362{position:fixed;z-index:54;pointer-events:none;transform-origin:0 100%;width:max-content;opacity:0;transition:opacity .25s}.bdh362.on{opacity:1}'
+    + '.bdh362 .bx{position:relative;padding:8px 12px 9px;border-radius:9px;background:rgba(14,12,20,.9);border:1.5px solid rgba(255,170,70,.85);box-shadow:0 2px 10px rgba(0,0,0,.6);white-space:normal;max-width:232px;box-sizing:border-box;font-family:system-ui,-apple-system,"Noto Sans",sans-serif}'
+    + '.bdh362.rdy .bx{border-color:#ffd23f;box-shadow:0 0 12px rgba(255,210,63,.45),0 2px 10px rgba(0,0,0,.6)}'
+    + '.bdh362 .bx::after{content:"";position:absolute;left:var(--ax,26px);bottom:-9px;border:8px solid transparent;border-bottom:0;border-top-color:rgba(255,170,70,.85)}.bdh362.rdy .bx::after{border-top-color:#ffd23f}'
+    + '.bdh362 .k{display:flex;align-items:center;gap:6px;font:italic 800 13px/1.1 system-ui,sans-serif;letter-spacing:.06em;color:#ffcf40;text-transform:uppercase}.bdh362 .k svg{width:12px;height:14px;flex:none}'
+    + '.bdh362 .l{margin-top:4px;font:700 12.5px/1.2 system-ui,sans-serif;color:#f3efe6}.bdh362 .l .lo{color:#ff9a3c}.bdh362 .l .ok{color:#ffd23f}'
+    + '.bdh362 .s{margin-top:3px;font:500 11px/1.2 system-ui,sans-serif;color:#bdb5a5}'
+    /* Spirit Conditioning card G */
+    + '.sc362{margin:14px 0 4px;padding:12px 14px 11px;border-radius:14px;background:linear-gradient(180deg,#1c2640,#141c31);border:1.5px solid rgba(255,207,64,.75);box-shadow:0 0 14px rgba(255,190,60,.12)}'
+    + '.sc362 .sch{display:flex;align-items:center;gap:8px}.sc362 .sch svg{width:14px;height:16px;flex:none}.sc362 .sch b{font:800 16px/1.2 system-ui,sans-serif;color:#f3efe6}.sc362 .sch em{margin-left:auto;font:700 13px/1 Georgia,serif;letter-spacing:.08em;color:#ffcf40;font-style:normal;text-transform:uppercase}'
+    + '.sc362 .scb{display:flex;gap:6px;margin:9px 0 6px}.sc362 .scb i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.13);overflow:hidden}.sc362 .scb u{display:block;height:100%;background:linear-gradient(90deg,#e9a91c,#ffd76a)}'
+    + '.sc362 .scr{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-top:1px solid rgba(255,255,255,.08);font:500 13px/1.2 system-ui,sans-serif;color:#d9d4c8}'
+    + '.sc362 .scr b{font:500 13px/1.2 system-ui,sans-serif;color:#9aa3b6;text-align:right}.sc362 .scr s{color:#8b93a6}.sc362 .scr em{font-style:normal;font-weight:800;color:#8fd3ff}.sc362 .scr small{font-size:12px;color:#9aa3b6}'
+    + '.sc362 p{margin:6px 0 0;font:500 11.5px/1.35 system-ui,sans-serif;color:#aab1c2}';
+  function css() { if (document.getElementById('hud362Css')) return; var st = document.createElement('style'); st.id = 'hud362Css'; st.textContent = CSS; document.head.appendChild(st); }
+  function q(s) { return document.querySelector(s); }
+  var shown = null, lastE = null, pend = 0, pendT = 0, busy = 0;
+  function cap() { var w = document.getElementById('witems'); if (!w) return null;
+    if (!w.classList.contains('hx362')) { var y = (w.querySelector('b') || {}).textContent || '0'; w.classList.add('hx362');
+      w.innerHTML = '<span class="h3h h3yw"><i class="h3y">\u00a5</i><b>' + y + '</b></span><i class="hdv"></i><span class="h3h h3e">' + STAR + '<u class="hxn">0</u><em class="chip"></em></span>'; w.setAttribute('aria-label', 'yen and Spirit Essence'); }
+    return w; }
+  function setN(v) { var w = cap(), n = w && w.querySelector('.hxn'); shown = v; if (n) n.textContent = v; }
+  function light(k) { var w = cap(); if (!w) return; var c = w.querySelector('.chip'); if (c) c.textContent = '+' + k; w.classList.remove('lit'); void w.offsetWidth; w.classList.add('lit'); try { if (root.AU) AU.play('tick', { gain: 0.35, rate: 1.4 }); } catch (e) {} }
+  function blocked() { return !!q('#game.on,#result.on,#smRes,#wpause.on,#wcards.on') || !q('#world.on') || (root.ST && root.ST.inGame); }
+  function tgt() { var w = cap(), e = w && w.querySelector('.es'); if (!e) return null; var r = e.getBoundingClientRect(); if (!r.width) return null; return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+  function src() { var p = root.FFF_RYOSCR && root.FFF_RYOSCR(); if (p && p.x > 0 && p.x < innerWidth && p.y > 0 && p.y < innerHeight) return p; return { x: innerWidth / 2, y: innerHeight * 0.55 }; }
+  function spr(r, g, b) { var c = document.createElement('canvas'); c.width = c.height = 32; var x = c.getContext('2d'), gr = x.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.18, 'rgba(' + r + ',' + g + ',' + b + ',.95)'); gr.addColorStop(0.5, 'rgba(' + r + ',' + g + ',' + b + ',.28)'); gr.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)'); x.fillStyle = gr; x.fillRect(0, 0, 32, 32); return c; }
+  var SP = null;
+  function powder(n, done) { var T = tgt(); if (!T) { done(); return; } var S = src(), fin = false; SP = SP || { p: spr(176, 112, 255), w: spr(236, 228, 255), h: spr(160, 120, 255) };
+    var tier = n >= 10 ? 2 : n >= 4 ? 1 : 0, N = [64, 130, 96][tier], SZ = [7, 8, 12][tier], SPN = [0.3, 0.42, 0.55][tier], HZ = [4, 7, 9][tier], HZR = [26, 34, 46][tier], HZA = [0.16, 0.2, 0.17][tier];
+    var dpr = Math.min(2, root.devicePixelRatio || 1), Wd = innerWidth, Ht = innerHeight, cv = document.createElement('canvas'); cv.width = Math.round(Wd * dpr); cv.height = Math.round(Ht * dpr);
+    cv.style.cssText = 'position:fixed;left:0;top:0;width:' + Wd + 'px;height:' + Ht + 'px;z-index:61;pointer-events:none'; cv.className = 'pw362'; document.body.appendChild(cv); var x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var R = Math.random, P = [], i; for (i = 0; i < N; i++) P.push({ ts: Math.pow(R(), 1.3) * SPN, sx: S.x + (R() - 0.5) * 46, sy: S.y + (R() - 0.3) * 44, d1: 0.28 + R() * 0.2, d2: 0.42 + R() * 0.2, th: R() * 6.28, om: 7 + R() * 5, rad: 6 + R() * 18, rise: 26 + R() * 46, cj: (R() - 0.5) * 2, sz: SZ * (0.55 + R() * 0.7), tw: R() * 40, gl: R() < 0.08 });
+    var maxT = 0; P.forEach(function (p) { maxT = Math.max(maxT, p.ts + p.d1 + p.d2); }); var t0 = performance.now();
+    function pos(p, u) { if (u <= p.d1) { var k = u / p.d1, e = 1 - (1 - k) * (1 - k), a = p.th + p.om * u, r = p.rad * (0.35 + 0.65 * Math.sin(k * 1.57)); return { x: p.sx + Math.cos(a) * r, y: p.sy - p.rise * e + Math.sin(a) * r * 0.38, s: -1 }; }
+      var a0 = pos(p, p.d1), s2 = Math.min(1, (u - p.d1) / p.d2), e2 = Math.pow(s2, 2.1), cx = a0.x + (T.x - a0.x) * 0.2 + p.cj * 90, cy = a0.y + (T.y - a0.y) * 0.35 - 30 - Math.abs(p.cj) * 24;
+      return { x: (1 - e2) * (1 - e2) * a0.x + 2 * (1 - e2) * e2 * cx + e2 * e2 * T.x, y: (1 - e2) * (1 - e2) * a0.y + 2 * (1 - e2) * e2 * cy + e2 * e2 * T.y, s: s2 }; }
+    function frame() { var t = (performance.now() - t0) / 1000; x.clearRect(0, 0, Wd, Ht); x.globalCompositeOperation = 'lighter'; var arr = 0;
+      for (i = 0; i < HZ; i++) { var hp = Math.min(1, t / 0.9), ha = HZA * Math.sin(hp * 3.14); if (ha <= 0) break; var hx = S.x + Math.cos(i * 2.4 + t) * 22, hy = S.y - hp * 40 - i * 4, hr = HZR * (0.7 + 0.3 * Math.sin(i)); x.globalAlpha = ha; x.drawImage(SP.h, hx - hr, hy - hr, hr * 2, hr * 2); }
+      for (i = 0; i < P.length; i++) { var p = P[i], u = t - p.ts; if (u < 0) continue; if (u > p.d1 + p.d2) { arr++; continue; } var o = pos(p, u), wv = Math.min(1, u / (p.d1 * 0.9)), tw = 0.7 + 0.3 * Math.sin(t * 28 + p.tw), fa = Math.min(1, u / 0.06), sz = p.sz * (o.s >= 0 ? 0.9 - 0.35 * o.s : 1);
+        x.globalAlpha = 0.85 * tw * fa * (1 - wv); x.drawImage(SP.p, o.x - sz, o.y - sz, sz * 2, sz * 2); x.globalAlpha = 0.9 * tw * fa * wv; x.drawImage(SP.w, o.x - sz, o.y - sz, sz * 2, sz * 2);
+        if (p.gl && tw > 0.85) { x.globalAlpha = 0.7 * fa; x.strokeStyle = '#f4eeff'; x.lineWidth = 0.6; x.beginPath(); x.moveTo(o.x - 4, o.y); x.lineTo(o.x + 4, o.y); x.moveTo(o.x, o.y - 4); x.lineTo(o.x, o.y + 4); x.stroke(); } }
+      var fr = arr / P.length; if (fr > 0.05) { x.globalAlpha = Math.min(0.6, fr) * (1 - Math.max(0, fr - 0.9) * 10); x.drawImage(SP.h, T.x - 22, T.y - 22, 44, 44); }
+      x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+      if (!fin && fr >= 0.62) { fin = true; done(); }
+      if (t < maxT + 0.05) requestAnimationFrame(frame); else { cv.remove(); if (!fin) { fin = true; done(); } } }
+    requestAnimationFrame(frame); }
+  function flush() { pendT = 0; if (!pend) return; if (blocked() || busy) { pendT = setTimeout(flush, 400); return; } var k = pend, to = lastE; pend = 0; busy = 1;
+    powder(k, function () { setN(to); light(k); busy = 0; if (pend) flush(); }); }
+  function sync() { css(); if (!root.SAVE) return; var w = cap(); if (!w) return; var e = SAVE.ess | 0;
+    if (lastE == null) { lastE = e; setN(e); return; }
+    if (e > lastE) { pend += e - lastE; lastE = e; if (!pendT && !busy) flush(); }
+    else if (e < lastE) { lastE = e; pend = 0; setN(e); }
+    else if (shown !== e && !pend && !busy) setN(e); }
+  function hook() { if (typeof hud === 'function' && !hud.__h362) { var h0 = hud; hud = function () { var r = h0.apply(this, arguments); try { sync(); } catch (e) { root.__H362_ERR = String(e && e.message || e); } return r; }; hud.__h362 = 1; } try { sync(); } catch (e) {} }
+  hook(); setTimeout(hook, 1500);
+  root.FFF_HUD362 = { sync: sync, light: light, powder: powder, cap: cap, flush: flush, st: function () { return { lastE: lastE, shown: shown, pend: pend, busy: busy }; } };
+})(typeof window !== 'undefined' ? window : this);
+/* HUD362_END */
 /* HUDSW_BEGIN hud-switch */
 /* hud-switch (Erik t1317u): tap the portrait to switch Ryo / Aoi. #wSwap keeps every handler (swapTap lock rules, sit lock, keyboard R,
    pad RT); it only moves out of #uiRow onto the 78px ring badge. Its row slot is #uiSwGap, an empty 60px spacer (nothing re-spaced). */

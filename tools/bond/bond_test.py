@@ -1,5 +1,5 @@
 #!/workspace/pwenv/bin/python3
-"""Ch2 bond-moment tests: pay table, Grinder, Journal fixes, c2_goda scene (3 answers), consequences, perk. Review-only."""
+"""Ch2 bond-moment tests: pay table (GGD-362 values), bond Essence, no Grinder halving, Journal fixes, c2_goda scene (3 answers), consequences, perk. Review-only."""
 import sys, asyncio, json, os
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
@@ -58,7 +58,7 @@ async def scene_case(b, body, path, idx, fate):
     n = f'{path}/{ans}'
     ok(f'scene {n}: finished (seal broke)', done)
     ok(f'scene {n}: pick recorded', info['pick'] == ans, info)
-    exp = {'best': 700, 'mid': 350, 'clash': 140}[('best' if path == ans else ('mid' if (ans == 'balanced' and path != 'balanced') or (path == 'balanced' and ans == 'strategic') else 'clash'))]
+    exp = {'best': 100, 'mid': 50, 'clash': 20}[('best' if path == ans else ('mid' if (ans == 'balanced' and path != 'balanced') or (path == 'balanced' and ans == 'strategic') else 'clash'))]
     ok(f'scene {n}: paid {exp}', info['px'] - r == exp, (info['px'], r))
     ok(f'scene {n}: fate {fate}', info['fate'] == fate, info)
     ok(f'scene {n}: ckTip only on deal', bool(info['tip']) == (fate == 'deal'), info)
@@ -80,17 +80,19 @@ async def main():
         # ---- pure data / pay ----
         ctx, pg, errs = await newpage(b, body, 'fierce', run=False)
         pay = await bh.ev(pg, "JSON.stringify(STORY.BOND.PAY)"); pay = json.loads(pay)
-        want = {'c2_goda': (700, 350, 140), 'c2_masa_after': (760, 380, 152), 'c2_offer': (820, 410, 164), 'c2_ledger': (880, 440, 176), 'c2_eve': (935, 468, 187), 'c2nq_door': (120, 60, 24)}
+        want = {'c2_goda': (100, 50, 20), 'c2_masa_after': (100, 50, 20), 'c2_offer': (110, 55, 22), 'c2_ledger': (110, 55, 22), 'c2_eve': (115, 58, 23), 'c2nq_door': (14, 7, 3)}  # GGD-362
         for k, v in want.items(): ok(f'PAY.{k} = {v}', (pay[k]['best'], pay[k]['mid'], pay[k]['clash']) == v, pay.get(k))
-        ok('M1..M5 sum 4095', sum(pay[k]['best'] for k in ['c2_goda', 'c2_masa_after', 'c2_offer', 'c2_ledger', 'c2_eve']) == 4095)
-        ok('Ch1 PAY untouched', pay['mini_mb_lib'] == {'best': 90, 'mid': 45, 'clash': 18} and pay['dg_gouki']['best'] == 85)
-        ok('c2lm landmarks still 120/60/24', pay['c2lm_sento'] == {'best': 120, 'mid': 60, 'clash': 24} and pay['c2lm_market']['best'] == 140)
+        ok('M1..M5 sum 535 (GGD-362)', sum(pay[k]['best'] for k in ['c2_goda', 'c2_masa_after', 'c2_offer', 'c2_ledger', 'c2_eve']) == 535)
+        ok('Ch1 PAY = GGD-362 (lib 32/16/6, Gouki 30)', pay['mini_mb_lib'] == {'best': 32, 'mid': 16, 'clash': 6} and pay['dg_gouki']['best'] == 30)
+        ok('c2lm landmarks 6/3/1, Ch3 c2lm_market real value 20', pay['c2lm_sento'] == {'best': 6, 'mid': 3, 'clash': 1} and pay['c2lm_market']['best'] == 20)
         # all 9 path x answer grades for c2_goda, normal mode
         g = await bh.ev(pg, """(function(){var o={};['fierce','strategic','balanced'].forEach(function(p){['fierce','strategic','balanced'].forEach(function(a){var S={bond:{path:p,picks:{},px:0,lock:1},chapter:2,xpMode:'normal'};var r=STORY.bondPick(S,'c2_goda',a,BOND_MID.c2_goda);o[p+'/'+a]=r.n})});return o})()""")
-        exp = {'fierce/fierce': 700, 'fierce/strategic': 140, 'fierce/balanced': 350, 'strategic/fierce': 140, 'strategic/strategic': 700, 'strategic/balanced': 350, 'balanced/fierce': 140, 'balanced/strategic': 350, 'balanced/balanced': 700}
+        exp = {'fierce/fierce': 100, 'fierce/strategic': 20, 'fierce/balanced': 50, 'strategic/fierce': 20, 'strategic/strategic': 100, 'strategic/balanced': 50, 'balanced/fierce': 20, 'balanced/strategic': 50, 'balanced/balanced': 100}
         ok('c2_goda 3x3 grades (best/mid/clash)', g == exp, g)
         gg = await bh.ev(pg, """(function(){var o={};['c2_goda','c2_masa_after','c2_offer','c2_ledger','c2_eve','c2nq_door'].forEach(function(id){var S={bond:{path:'fierce',picks:{},px:0,lock:1},chapter:2,xpMode:'grinder'};o[id]=STORY.bondPick(S,id,'fierce',BOND_MID[id]).n});return o})()""")
-        ok('Grinder halves every M1..M5 pick (and c2nq_door)', gg == {'c2_goda': 350, 'c2_masa_after': 380, 'c2_offer': 410, 'c2_ledger': 440, 'c2_eve': 468, 'c2nq_door': 60}, gg)
+        ok('a stale Grinder save value no longer halves picks', gg == {'c2_goda': 100, 'c2_masa_after': 100, 'c2_offer': 110, 'c2_ledger': 110, 'c2_eve': 115, 'c2nq_door': 14}, gg)
+        ee = await bh.ev(pg, """(function(){var o={};['fierce','strategic','clash'].forEach(function(a,i){var S={bond:{path:'fierce',picks:{},px:0,lock:1},chapter:2,ess:0};var r=STORY.bondPick(S,'c2_goda',a==='clash'?'strategic':a==='strategic'?'balanced':'fierce',BOND_MID.c2_goda);o[a]=[r.n,r.ess|0,S.ess|0]});return o})()""")
+        ok('bond Essence: Ch2 moment pays 8 / 4 / 0 (GGD-362)', [ee[k][1] for k in ('fierce', 'strategic', 'clash')] == [8, 4, 0], ee)
         # ---- Journal (the Status > Bond block is the live "Aoi's calls" list; the old bondPane is dead code but kept consistent) ----
         h = await bh.ev(pg, """(function(){var B=STORY.bond(SAVE);B.picks={first:'fierce',c2nq_door:'fierce',c2lm_arcade:'strategic',c2lm_game:'balanced',c2lm_sento:'fierce',c2lm_depot:'fierce',c2_goda:'balanced',c2_masa_after:'fierce',c2_eve:'fierce',mini_mb_lib:'fierce',dg_gouki:'fierce',c2lm_market:'fierce'};B.path='fierce';return statusBondBlock()})()""")
         ok('Journal list renders the calls', 'bpicks' in h and 'Aoi' in h, h[:200])
@@ -98,10 +100,10 @@ async def main():
         for nm in ['Kitsune-no-Yu door: <b>Straight through him</b>', 'G\u014dda on the clay: <b>Help him up and show him the fire\u2019s fine</b>', 'The night before the roof: <b>', 'Masa at the shutter: <b>', 'The courtyard:', 'Kitsune-no-Yu Bathhouse: <b>']:
             ok(f'Journal list shows name "{nm[:34]}"', nm in h, '')
         pay = await bh.ev(pg, "(function(){var o={};['c2nq_door','c2_goda','c2_eve','c2lm_sento','c2lm_market','mini_mb_lib','dg_gouki'].forEach(function(id){o[id]=['best','mid','clash'].map(function(g){return bondCallPay(id,g)})});return o})()")
-        ok('bondCallPay normal = PAY table (never the 118/59/24 default)', pay == {'c2nq_door': [120, 60, 24], 'c2_goda': [700, 350, 140], 'c2_eve': [935, 468, 187], 'c2lm_sento': [120, 60, 24], 'c2lm_market': [140, 70, 28], 'mini_mb_lib': [90, 45, 18], 'dg_gouki': [85, 43, 17]}, pay)
+        ok('bondCallPay normal = PAY table (never the 118/59/24 default)', pay == {'c2nq_door': [14, 7, 3], 'c2_goda': [100, 50, 20], 'c2_eve': [115, 58, 23], 'c2lm_sento': [6, 3, 1], 'c2lm_market': [20, 10, 4], 'mini_mb_lib': [32, 16, 6], 'dg_gouki': [30, 15, 6]}, pay)
         await bh.ev(pg, "SAVE.xpMode='grinder'")
         pay = await bh.ev(pg, "(function(){var o={};['c2_goda','c2lm_sento','c2lm_market','mini_mb_lib'].forEach(function(id){o[id]=['best','mid','clash'].map(function(g){return bondCallPay(id,g)})});return o})()")
-        ok('bondCallPay Grinder halves Ch1/Ch2 calls, not Ch3', pay == {'c2_goda': [350, 175, 70], 'c2lm_sento': [60, 30, 12], 'c2lm_market': [140, 70, 28], 'mini_mb_lib': [45, 23, 9]}, pay)
+        ok('bondCallPay ignores a stale Grinder value', pay == {'c2_goda': [100, 50, 20], 'c2lm_sento': [6, 3, 1], 'c2lm_market': [20, 10, 4], 'mini_mb_lib': [32, 16, 6]}, pay)
         names = await bh.ev(pg, "['c2nq_door','c2lm_arcade','c2lm_sento','c2_goda','c2_masa_after','c2_offer','c2_ledger','c2_eve','first','dg_gouki','mini_mb_lib'].map(bondCallName)")
         ok('bondCallName never returns a raw Ch2 id', not any(n.startswith('c2') for n in names), names)
         ok('no page errors (data/journal)', not errs, errs[:3]); await ctx.close()
@@ -172,15 +174,15 @@ async def main():
         # ---- M3 Jin at the prize safe (data, noReact, flags, both leads) ----
         ctx, pg, errs = await newpage(b, body, 'fierce', run=False)
         pay = json.loads(await bh.ev(pg, "JSON.stringify(STORY.BOND.PAY)"))
-        ok('PAY.c2_jin_after = (790, 395, 158)', (pay.get('c2_jin_after') or {}) == {'best': 790, 'mid': 395, 'clash': 158} or (pay.get('c2_jin_after') and (pay['c2_jin_after']['best'], pay['c2_jin_after']['mid'], pay['c2_jin_after']['clash']) == (790, 395, 158)), pay.get('c2_jin_after'))
-        ok('M1..M5 sum still 4095', sum(pay[k]['best'] for k in ['c2_goda', 'c2_masa_after', 'c2_offer', 'c2_ledger', 'c2_eve']) == 4095)
+        ok('PAY.c2_jin_after = (105, 53, 21)', (pay.get('c2_jin_after') or {}) == {'best': 105, 'mid': 53, 'clash': 21} or (pay.get('c2_jin_after') and (pay['c2_jin_after']['best'], pay['c2_jin_after']['mid'], pay['c2_jin_after']['clash']) == (105, 53, 21)), pay.get('c2_jin_after'))
+        ok('M1..M5 sum still 535', sum(pay[k]['best'] for k in ['c2_goda', 'c2_masa_after', 'c2_offer', 'c2_ledger', 'c2_eve']) == 535)
         nm = await bh.ev(pg, "typeof bondCallName==='function'?bondCallName('c2_jin_after'):BCALL_NAME.c2_jin_after")
         ok('bondCallName(c2_jin_after) is Jin at the prize safe', nm == 'Jin at the prize safe', nm)
         g = await bh.ev(pg, """(function(){var o={};['fierce','strategic','balanced'].forEach(function(p){['fierce','strategic','balanced'].forEach(function(a){var S={bond:{path:p,picks:{},px:0,lock:1},chapter:2,xpMode:'normal'};o[p+'/'+a]=STORY.bondPick(S,'c2_jin_after',a,BOND_MID.c2_jin_after).n})});return o})()""")
-        exp = {'fierce/fierce': 790, 'fierce/strategic': 158, 'fierce/balanced': 395, 'strategic/fierce': 158, 'strategic/strategic': 790, 'strategic/balanced': 395, 'balanced/fierce': 158, 'balanced/strategic': 395, 'balanced/balanced': 790}
+        exp = {'fierce/fierce': 105, 'fierce/strategic': 21, 'fierce/balanced': 53, 'strategic/fierce': 21, 'strategic/strategic': 105, 'strategic/balanced': 53, 'balanced/fierce': 21, 'balanced/strategic': 53, 'balanced/balanced': 105}
         ok('c2_jin_after 3x3 grades (best/mid/clash)', g == exp, g)
         gg = await bh.ev(pg, """(function(){var S={bond:{path:'fierce',picks:{},px:0,lock:1},chapter:2,xpMode:'grinder'};return STORY.bondPick(S,'c2_jin_after','fierce',BOND_MID.c2_jin_after).n})()""")
-        ok('Grinder halves c2_jin_after', gg == 395, gg)
+        ok('a stale Grinder value no longer halves c2_jin_after', gg == 105, gg)
         # _noReact: generic BOND_REACT must not lead the L2
         def has_react(blob):
             b = norm(blob)

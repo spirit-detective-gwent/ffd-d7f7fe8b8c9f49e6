@@ -1,0 +1,406 @@
+{
+ "B1": {
+  "normal|normal": {
+   "g_arr": 4.5,
+   "g_arr_px": 632,
+   "c1_end": 4.78,
+   "c1_end_px": 722,
+   "src1": {
+    "pick": 164,
+    "boss": 96,
+    "sq": 0,
+    "fight": 454,
+    "scene": 0,
+    "quest": 8
+   },
+   "roof": 9.4,
+   "roof_px": 4694,
+   "end": 9.61,
+   "end_px": 5044,
+   "src2": {
+    "pick": 892,
+    "boss": 510,
+    "sq": 0,
+    "fight": 2920,
+    "scene": 0
+   }
+  },
+  "normal|complete": {
+   "g_arr": 4.89,
+   "g_arr_px": 758,
+   "c1_end": 5.12,
+   "c1_end_px": 848,
+   "src1": {
+    "pick": 164,
+    "boss": 96,
+    "sq": 118,
+    "fight": 438,
+    "scene": 24,
+    "quest": 8
+   },
+   "roof": 9.74,
+   "roof_px": 5271,
+   "end": 9.94,
+   "end_px": 5621,
+   "src2": {
+    "pick": 892,
+    "boss": 481,
+    "sq": 691,
+    "fight": 2559,
+    "scene": 150
+   }
+  },
+  "normal|light": {
+   "g_arr": 3.31,
+   "g_arr_px": 312,
+   "c1_end": 3.71,
+   "c1_end_px": 402,
+   "src1": {
+    "pick": 164,
+    "boss": 96,
+    "sq": 0,
+    "fight": 134,
+    "scene": 0,
+    "quest": 8
+   },
+   "roof": 8.22,
+   "roof_px": 3030,
+   "end": 8.5,
+   "end_px": 3380,
+   "src2": {
+    "pick": 892,
+    "boss": 510,
+    "sq": 0,
+    "fight": 1576,
+    "scene": 0
+   }
+  },
+  "normal|mid_ans": {
+   "g_arr": 4.28,
+   "g_arr_px": 561,
+   "c1_end": 4.52,
+   "c1_end_px": 636,
+   "src1": {
+    "pick": 86,
+    "boss": 96,
+    "sq": 0,
+    "fight": 446,
+    "scene": 0,
+    "quest": 8
+   },
+   "roof": 9.22,
+   "roof_px": 4371,
+   "end": 9.36,
+   "end_px": 4611,
+   "src2": {
+    "pick": 447,
+    "boss": 510,
+    "sq": 0,
+    "fight": 3018,
+    "scene": 0
+   }
+  },
+  "grinder|normal": {
+   "g_arr": 4.49,
+   "g_arr_px": 627,
+   "c1_end": 4.63,
+   "c1_end_px": 672,
+   "src1": {
+    "pick": 82,
+    "boss": 48,
+    "sq": 0,
+    "fight": 538,
+    "scene": 0,
+    "quest": 4
+   },
+   "roof": 9.3,
+   "roof_px": 4511,
+   "end": 9.4,
+   "end_px": 4686,
+   "src2": {
+    "pick": 447,
+    "boss": 257,
+    "sq": 0,
+    "fight": 3310,
+    "scene": 0
+   }
+  },
+  "grinder|complete": {
+   "g_arr": 5.07,
+   "g_arr_px": 825,
+   "c1_end": 5.17,
+   "c1_end_px": 870,
+   "src1": {
+    "pick": 82,
+    "boss": 48,
+    "sq": 60,
+    "fight": 663,
+    "scene": 13,
+    "quest": 4
+   },
+   "roof": 9.63,
+   "roof_px": 5093,
+   "end": 9.73,
+   "end_px": 5268,
+   "src2": {
+    "pick": 447,
+    "boss": 257,
+    "sq": 408,
+    "fight": 3210,
+    "scene": 77
+   }
+  },
+  "grinder|light": {
+   "g_arr": 2.89,
+   "g_arr_px": 224,
+   "c1_end": 3.12,
+   "c1_end_px": 268,
+   "src1": {
+    "pick": 82,
+    "boss": 48,
+    "sq": 0,
+    "fight": 134,
+    "scene": 0,
+    "quest": 4
+   },
+   "roof": 7.91,
+   "roof_px": 2678,
+   "end": 8.08,
+   "end_px": 2852,
+   "src2": {
+    "pick": 447,
+    "boss": 257,
+    "sq": 0,
+    "fight": 1880,
+    "scene": 0
+   }
+  },
+  "grinder|mid_ans": {
+   "g_arr": 4.37,
+   "g_arr_px": 590,
+   "c1_end": 4.49,
+   "c1_end_px": 628,
+   "src1": {
+    "pick": 44,
+    "boss": 48,
+    "sq": 0,
+    "fight": 532,
+    "scene": 0,
+    "quest": 4
+   },
+   "roof": 9.19,
+   "roof_px": 4330,
+   "end": 9.26,
+   "end_px": 4450,
+   "src2": {
+    "pick": 227,
+    "boss": 257,
+    "sq": 0,
+    "fight": 3338,
+    "scene": 0
+   }
+  }
+ },
+ "B2": {
+  "normal|normal": {
+   "g_arr": 4.5,
+   "g_arr_px": 632,
+   "c1_end": 4.78,
+   "c1_end_px": 722,
+   "src1": {
+    "pick": 164,
+    "boss": 96,
+    "sq": 0,
+    "fight": 454,
+    "scene": 0,
+    "quest": 8
+   },
+   "roof": 9.32,
+   "roof_px": 4541,
+   "end": 9.52,
+   "end_px": 4891,
+   "src2": {
+    "pick": 892,
+    "boss": 510,
+    "sq": 0,
+    "fight": 2766,
+    "scene": 0
+   }
+  },
+  "normal|complete": {
+   "g_arr": 4.89,
+   "g_arr_px": 758,
+   "c1_end": 5.12,
+   "c1_end_px": 848,
+   "src1": {
+    "pick": 164,
+    "boss": 96,
+    "sq": 118,
+    "fight": 438,
+    "scene": 24,
+    "quest": 8
+   },
+   "roof": 9.72,
+   "roof_px": 5249,
+   "end": 9.93,
+   "end_px": 5599,
+   "src2": {
+    "pick": 892,
+    "boss": 480,
+    "sq": 679,
+    "fight": 2550,
+    "scene": 150
+   }
+  },
+  "normal|light": {
+   "g_arr": 3.31,
+   "g_arr_px": 312,
+   "c1_end": 3.71,
+   "c1_end_px": 402,
+   "src1": {
+    "pick": 164,
+    "boss": 96,
+    "sq": 0,
+    "fight": 134,
+    "scene": 0,
+    "quest": 8
+   },
+   "roof": 8.12,
+   "roof_px": 2912,
+   "end": 8.41,
+   "end_px": 3262,
+   "src2": {
+    "pick": 892,
+    "boss": 510,
+    "sq": 0,
+    "fight": 1458,
+    "scene": 0
+   }
+  },
+  "normal|mid_ans": {
+   "g_arr": 4.28,
+   "g_arr_px": 561,
+   "c1_end": 4.52,
+   "c1_end_px": 636,
+   "src1": {
+    "pick": 86,
+    "boss": 96,
+    "sq": 0,
+    "fight": 446,
+    "scene": 0,
+    "quest": 8
+   },
+   "roof": 9.1,
+   "roof_px": 4171,
+   "end": 9.24,
+   "end_px": 4411,
+   "src2": {
+    "pick": 447,
+    "boss": 510,
+    "sq": 0,
+    "fight": 2818,
+    "scene": 0
+   }
+  },
+  "grinder|normal": {
+   "g_arr": 4.33,
+   "g_arr_px": 575,
+   "c1_end": 4.47,
+   "c1_end_px": 620,
+   "src1": {
+    "pick": 82,
+    "boss": 48,
+    "sq": 0,
+    "fight": 486,
+    "scene": 0,
+    "quest": 4
+   },
+   "roof": 9.11,
+   "roof_px": 4177,
+   "end": 9.21,
+   "end_px": 4352,
+   "src2": {
+    "pick": 447,
+    "boss": 257,
+    "sq": 0,
+    "fight": 3028,
+    "scene": 0
+   }
+  },
+  "grinder|complete": {
+   "g_arr": 4.89,
+   "g_arr_px": 758,
+   "c1_end": 5.03,
+   "c1_end_px": 803,
+   "src1": {
+    "pick": 82,
+    "boss": 48,
+    "sq": 60,
+    "fight": 596,
+    "scene": 13,
+    "quest": 4
+   },
+   "roof": 9.39,
+   "roof_px": 4667,
+   "end": 9.49,
+   "end_px": 4842,
+   "src2": {
+    "pick": 447,
+    "boss": 257,
+    "sq": 415,
+    "fight": 2843,
+    "scene": 77
+   }
+  },
+  "grinder|light": {
+   "g_arr": 2.89,
+   "g_arr_px": 224,
+   "c1_end": 3.12,
+   "c1_end_px": 268,
+   "src1": {
+    "pick": 82,
+    "boss": 48,
+    "sq": 0,
+    "fight": 134,
+    "scene": 0,
+    "quest": 4
+   },
+   "roof": 7.6,
+   "roof_px": 2408,
+   "end": 7.8,
+   "end_px": 2582,
+   "src2": {
+    "pick": 447,
+    "boss": 257,
+    "sq": 0,
+    "fight": 1610,
+    "scene": 0
+   }
+  },
+  "grinder|mid_ans": {
+   "g_arr": 4.21,
+   "g_arr_px": 538,
+   "c1_end": 4.33,
+   "c1_end_px": 576,
+   "src1": {
+    "pick": 44,
+    "boss": 48,
+    "sq": 0,
+    "fight": 480,
+    "scene": 0,
+    "quest": 4
+   },
+   "roof": 9.01,
+   "roof_px": 4008,
+   "end": 9.08,
+   "end_px": 4128,
+   "src2": {
+    "pick": 227,
+    "boss": 257,
+    "sq": 0,
+    "fight": 3068,
+    "scene": 0
+   }
+  }
+ }
+}
