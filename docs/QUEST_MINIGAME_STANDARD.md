@@ -100,7 +100,24 @@ The drink hold-to-fill game (hold to chug, tap to burp, overflow loses) is the r
 - [auto] **No auto-win path ships.** Nothing in a release build may let a run play itself: `FFF_EATG_BOT` is never assigned in the build, and the hook that takes a bot must sit behind a test-only flag. *(E)*
 - [manual] It still feels fair: a loss shows what went wrong, and a retry is quick. *(M)*
 
-The per-food designs that make each eating game meet this are not part of this standard yet. See the Lessons log.
+The eating games are the worked example (3.1).
+
+### 3.1 Worked example: the eating games (GGD-378, Erik approved Dec 14, 2026)
+
+This is how the eating games meet each section 3 rule. Use it as the template for a new food or drink game. The design itself is recorded in `docs/STORY_BIBLE.md` §7b.
+
+| Rule | How the eating game meets it | Measured (`docs/GAME_BALANCE.md` §2.4) |
+|---|---|---|
+| A win takes real skill | The sweet spot drifts and narrows toward the end; WIN needs every bite, 0 coughs and at most 1 slip | Skilled bot 42-65% WIN; mash, hold and idle never win |
+| Misses are possible | A tap outside the sweet spot is a slip; each food's twist can fail (torn nori, toppled pudding, ripped wrapper) | Okay bot 1-14% WIN, mostly CLOSE |
+| Mashing is penalized | A tap faster than `BC.fast` (0.24 s) adds heavy choke; 3 coughs = BAD | Mash 12/s and steady 6/s: 100% BAD (headless N=300 and browser 10/10) |
+| A perfect needs a streak | WIN = all 6-9 bites clean in a row through the twist | n/a |
+| A relaxed player does not 100% it | Careless 1.5/s runs out of time or chokes | 0-2% CLOSE, otherwise BAD |
+| Harder for bigger rewards | Per-item `bn/bt/bsp/bw0/bw1` scale with the heal: hot lunch and omurice are hardest, candy easiest | Skilled WIN: lunch 43%, omurice 42%, candy 65% |
+| No auto-win path ships | Bots run only in `EATG.sim` or with `window.FFF_EATG_TEST === true` | `difficulty/no_auto_win_bot_*`, `quick.py` gate check |
+| Quit safely (section 2) | On-screen Quit (drawn 70x40, hit box 86x58) plus Escape; food is never lost | `minigame/eatg_quit_path` PASS |
+
+Tests: `node tools/eatgame/eat_test.js` (107 checks) and `tools/quest_check`. Review clips: `review/ggd378_<food>.mp4`.
 
 ---
 
@@ -164,7 +181,7 @@ Found by the first run of `tools/quest_check` on ch2-combined. They are not fixe
 - **Coin Laundry vs Showdown:** the Laundry wins per minute while baskets last, but loses with an empty shelf (3 yen a minute against about 6.7) and over the chapter (at most about 96 yen against Showdown's 315 yen of Chapter 2 purses). `GAME_BALANCE.md` has no Coin Laundry figures at all. The per-minute and chapter comparisons use assumed durations (see the report).
 - **No quest has a declared reward** outside the four Chapter 1 side quests; Chapter 2 quests pay through fights and bond moments.
 - **No auto-win gate:** *fixed by GGD-378.* Bots now run only in `EATG.sim` or when `window.FFF_EATG_TEST === true`. Was: `FFF_EATG_BOT` never assigned, but the bot hook was reachable in production.
-- **No on-screen quit** during a Laundry run (it ends by itself within about 12 s). *The eating game half is fixed by GGD-378 (on-screen Quit + Escape).* The worked example for the standard waits for Erik.
+- **No on-screen quit** during a Laundry run (it ends by itself within about 12 s). *The eating game half is fixed by GGD-378 (on-screen Quit + Escape).* The eating-game worked example is section 3.1.
 
 ---
 
@@ -172,7 +189,7 @@ Found by the first run of `tools/quest_check` on ch2-combined. They are not fixe
 
 Format: date · quest or minigame · what Erik caught · the rule · checker coverage.
 
-- **Dec 14, 2026 · Eating and drinking games.** Erik caught that the eating games could be 100%'d too easily; the drink hold-to-fill game (hold to chug, tap to burp, overflow loses) is the model because you can genuinely miss it. **Rule:** section 3, no easy wins; a perfect or WIN takes real skill, misses are possible, mashing is penalized, bigger rewards are harder. **Checker:** `difficulty/no_trivial_win_*`, `difficulty/bite_*`, `difficulty/laundry_*`, `difficulty/no_auto_win_bot_*`. The per-food redesign is not part of this standard yet.
+- **Dec 14, 2026 · Eating and drinking games.** Erik caught that the eating games could be 100%'d too easily; the drink hold-to-fill game (hold to chug, tap to burp, overflow loses) is the model because you can genuinely miss it. **Rule:** section 3, no easy wins; a perfect or WIN takes real skill, misses are possible, mashing is penalized, bigger rewards are harder. **Checker:** `difficulty/no_trivial_win_*`, `difficulty/bite_*`, `difficulty/laundry_*`, `difficulty/no_auto_win_bot_*`. The per-food redesign is now the section 3.1 worked example.
 - **Dec 14, 2026 · Food and drink shops.** Erik asked that every food or drink a shop sells have its own fitting prep minigame, never a reskin. **Rule:** section 5. **Checker:** `minigame/every_sold_food_drink_has_a_prep_minigame`, `minigame/no_reskins_among_sold_items`.
 - **Dec 13–14, 2026 · Coin Laundry and Showdown.** Erik set the standing rule that the Coin Laundry always out-earns Shōnen Showdown (per minute and over the chapter) and that Showdown's prices stay. **Rule:** section 4. **Checker:** `balance/laundry_beats_showdown_*`.
-- **Eating game rework example: pending Erik's approval.** The worked example for section 3 will be added here only after Erik approves the reworked clips.
+- **Dec 14, 2026 · Eating games (approved).** Erik approved the reworked eating games (3:08 PM ET: "The food games look beautiful, I love it."). **Rule:** they are the model for food and drink minigames; section 3.1 is the worked example and `STORY_BIBLE.md` §7b records the design. **Checker:** `difficulty/bite_*`, `minigame/eatg_quit_path`, `tools/eatgame/eat_test.js`.

@@ -315,6 +315,30 @@ A gray-robed "miracle cure" is spreading among dockers. Tatsumi's shed is the ba
   - Sota's cracked Kitsune BOY and the warm spare.
   - Kampo Potion; herbs (mugwort, ginger, gauze, tape).
 
+## 7b. Minigame model: the eating games (Erik approved, Dec 14, 2026)
+
+Erik, Dec 14, 2026 (3:08 PM ET): "The food games look beautiful, I love it. You can add that to the Bible." The reworked eating games (GGD-378, `index.html` EATG bite v2) are the model for every food and drink minigame. A new prep game should match this core and add its own fitting twist, never a reskin.
+
+- **Shared core.** A cursor sweeps a bar and the sweet spot drifts, narrowing toward the last bites. A tap inside the sweet spot is a bite. A tap outside it is a slip and adds choke.
+- **Choke meter.** Every tap adds a little choke, and it drains slowly while you wait. Tapping faster than the game asks (mashing) adds a lot. A full meter is a cough: a short stun, and the meter resets partway.
+- **Cough rule.** Three coughs ends the run: BAD (choke). Mashing at 12 taps a second or a steady 6 a second always chokes.
+- **Results.** WIN = every bite, 0 coughs and at most 1 slip (1.5x heal). CLOSE = finished with slips or coughs, or time ran out with 60% or more eaten (normal heal). BAD = choked, toppled, or under 60% at time-out (half heal). Bigger heals are harder (hot lunch and omurice hardest, candy easiest). A skilled player wins about 40-65% (`docs/GAME_BALANCE.md` §2.4).
+- **One failable twist per food:**
+
+| Food | Twist (one failable step) | How it fails |
+|---|---|---|
+| Onigiri | Wrap the nori: two timed taps while the swinging nori sheet is over the rice | A miss tears the nori (slip) |
+| Melon bread | Crack the crust: tap while the crack lines are showing | Tapping off-cue is a slip |
+| Yakisoba bread | Slurp: hold to reel the noodles up, release on the cue | Releasing early or late snaps the noodles (slip) |
+| Pudding | Wobble: every bite kicks the pudding; let it settle (tilt gauge) before the next | Past the red it topples: BAD (spill) |
+| Hot lunch | Eat in order: tap the lit dish (rice, karaage or pickles) in the green | Wrong dish or off the green is a slip |
+| An-toast | Spread the anko: hold into the green band | Past the green it drips (slip) |
+| Omurice | Cut along the ketchup line with the swinging spoon | Off the line tears the egg (slip) |
+| Candy bar | Unwrap gently: wait for the foil to curl, then tap | Rushing rips it (slip) |
+
+- **Quit.** An on-screen Quit button (plus Escape). Quitting before any input is CLOSE, and mid-run it is CLOSE at 60% or more eaten, otherwise BAD. The food is never lost.
+- **Look.** Drawn food that matches what is sold (nori sheet, the lit lunch dish, a visible pudding wobble, a plain "CHOCO" wrapper; no fox branding), and Japanese sound words on every bite.
+
 ---
 
 ## 8. Open threads and foreshadowing
@@ -375,3 +399,4 @@ Answered on Dec 14, 2026 (t2404u): tone (see section 2b), Jin (Tetsu was under J
 - 2026-12-14: Minato is a place name only; Kagerō's origin is an open planning thread; added STORY_NOTES.md as the working draft (t2407u).
 - 2026-12-14: Ryo's quips are a coping mechanism under pressure, never mockery of the deaths (t2406u).
 - 2026-12-14: GGD-380 text pass: contradictions 2, 3, 4, 5, 6 and 10 fixed in the game text; 7 checked (not reachable); 11 (Riders teal #1f7a72) resolved.
+- 2026-12-14: §7b: Erik approved the eating games (3:08 PM ET); they are recorded as the model for food and drink minigames (GGD-378).
