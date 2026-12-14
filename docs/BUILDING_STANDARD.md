@@ -37,6 +37,10 @@ The room count is always flexible. Nothing here fixes how many rooms a building 
      shortcut: { from: 'dshut', to: 'dyard', unlock: 'seal_depot' },
      stage: { art: 'stage/depot_bay.webp', floor: { enemy: 228, player: 572 }, alive: ['lamp_flicker', 'steam'] },
      shop: null,                                              // shops: { counter: 'gekko', menu: [{ id: 'blend', minigame: 'coffee_pour' }] }
+     stakes: { system: 'Shipments', theme: 'night freight up to the Tower',   // section 19; mirrored in buildings.json "stakes"
+               triggers: ['spotted on the dock', 'lose the Night Runs chase', 'miss a manifest step'],
+               fail: { kind: ['boss_hp', 'fight_setup'], hook: 'mdepShipLost' }, win: { kind: ['spirit'], hook: 'mdepShipStop' },
+               cap: 2, live: 'mdepStakesHud', recap: 'mdepStakesRecap', boss: "ctx.mini === 'mb2_depot'" },
    });
    ```
 
@@ -162,6 +166,30 @@ If any fight can start in a shop (an enemy inside, an ambush or a story fight), 
 ## 18. Boot health (B, S)
 - [auto] No console or page errors during the whole run.
 
+## 19. Building stakes (Erik, Dec 14, 2026) (B, S\*)
+Every building or base has a **stakes system**: how you play inside it changes what happens at the end, in both directions. The model is Ch1's Library hush system (`LIB_HUSH`, `HUSH_BOSS = { hpPerLost: 5, freeAt: 2 }`, `hushBuildingLost`, `hushBossFeed` in index.html ~L27400-27510): every student lost adds +5 HP to Mizuno and 2+ lost gives him a free opening move; every student saved gives Ryo +2 Spirit in the fight.
+
+**Quality bar (Erik, t2440u): Library level or better.** The Library hush system is the *minimum* bar for depth and fun. Each building's stakes activity needs real choices (more than one in-the-moment play that moves it, each one Ryo can win or lose), live consequences (you see it change the moment it changes) and a payoff in the boss fight. A single on/off flag, a counter nobody can influence, or a number that only shows up in the results screen is below the bar.
+
+1. [auto] **Two-way.** Failing inside the building costs something real: a stronger boss, a person lost for good, a worse fight setup (more enemies, earlier reinforcements, no rest spot) or a smaller reward. Doing well **earns** something: Spirit, an ally in the fight, a shortcut, a better reward or a fight edge. Only keeping what you would otherwise lose does not count as the earn side. *(B, S\*)*
+2. [auto] **Visible.** A live counter or an Aoi line the moment it changes, and a recap before the boss fight (the boss or Aoi names it, or a banner). Never only in the results screen. *(B, S\*)*
+3. [auto] **Capped and recoverable.** A bad run makes the fight harder, never unwinnable (the Library caps the boss feed at 2: +10 HP and the free opening). *(B, S\*)*
+4. [manual] **Never off-screen.** It only moves through in-the-moment play Ryo can answer (being spotted, a chase, an escort, a timed step). Nothing is taken away by a timer the player never saw or by a cutscene. *(B, S\*)*
+5. [auto, WARN] **Themed to that boss, not always boss HP.** Use the boss's own story: Masa's crates going up to the Tower, Gōda's regulars signing their shops over, chips or debt in the casino. When more than two Ch2 buildings use boss HP as their only cost, the checker WARNs. *(B, S\*)*
+6. [auto] **Library bar.** At least two in-the-moment triggers, plus a declared payoff in the boss fight. Depth and fun are judged by playing it (manual). *(B, S\*)*
+
+A plain shop with no fight and no boss (Kissa Gekko) is n/a; a shop where a fight or a boss can happen (S\*) needs stakes too.
+
+**How it is declared and checked.** Each building declares its system as data in `tools/building_check/buildings.json` (a `stakes` object: `system`, `theme`, `status`, optional `block` markers, `triggers`, `fail`, `win`, `cap`, `visible` with `live_hooks` and `recap_hooks`, `boss_payoff`). Every hook is a literal piece of code that must exist in index.html (inside the building's `*_BEGIN` / `*_END` block when `block` is set). `tools/building_check/stakes.py` checks it statically, without a browser: `python3 tools/building_check/building_check.py --stakes-only` lists every building, and a full `--building` run adds the same `stakes/*` items to its report. Ch1's hush buildings (Library, Art Wing, Cafeteria, Field, Gym) are declared under `_ch1_hush` against the existing hush code, so they are detected, never edited.
+
+**Worked example: Masa's depot, "Shipments" (suggested design, Dec 14, 2026; reuse the hush code pattern).**
+- *Triggers:* a crate shipment gets through when Ryo is spotted on the dock, loses the Night Runs chase, or misses a manifest step. Winning the same moment stops that shipment.
+- *Fail:* each shipment that gets through goes up to the Tower and adds +5 HP to Masa (`mb2_depot`); at 2 or more, Masa takes a free opening move (`ctx.toughHp` + `ctx.foeOpen`, as `hushBossFeed` does for `mb_lib`).
+- *Win:* each stopped shipment gives Ryo Spirit in Masa's fight (`pst.spPlus`, `LIB_HUSH.ryoPerSaved` pattern, capped).
+- *Cap:* 2 shipments, like the Library (+10 HP and the free opening at most).
+- *Visible:* a crate counter on the HUD and an Aoi line each time one goes out or is stopped; Masa names the shipments before the fight, and the free-move banner shows.
+- *Hooks declared for the checker (suggested names; change them in buildings.json if the build uses others):* `mdepShipLost('dock'|'chase'|'manifest')`, `mdepShipStop(`, `mdepBossFeed(`, `mdepPst(`, `MDEP_STAKES`, `mdepStakesHud(`, `ev('world:depot:ship:`, `mdepStakesRecap(`, `ctx.mini === 'mb2_depot'`, all inside `MDEP_BEGIN` / `MDEP_END`.
+
 ---
 
 ## What the two modes run
@@ -179,6 +207,7 @@ If any fight can start in a shop (an enemy inside, an ambush or a story fight), 
 | 10 People, 11 Gōda standard | yes | yes (lower minimum for one-room shops) | yes |
 | 12 Battle stage | yes | skipped | **on** |
 | 13 Shops and minigames | if it sells | yes | yes |
+| 19 Building stakes | yes | n/a (no fight, no boss) | **on** |
 | 15-18 | yes | yes | yes |
 
 ---
@@ -194,3 +223,4 @@ Format: date · building · what Erik caught · the rule · checker coverage.
 - **Dec 14, 2026 · Ch2 citizens (street rules).** Erik set the citizen layout: 2 to 3 fixed outdoor residents per street block, standing against building walls, at least 160 px apart, never covering doors, alley entrances, lanterns or exit spawns. Each named person lives in exactly one place (a street resident never also appears inside a shop). Each shop has its own fixed regulars. **Rule:** the same applies to the people you place inside a building: no duplicates, fixed regulars, not on doors. **Checker:** suite checks #12 and #16 cover the street; `building_check` covers doors and spacing inside buildings. Duplicate-person-across-places stays a suite check.
 - **Dec 14, 2026 · Doors and sparkles (Erik).** Erik asked that an interactable sparkle be very light and subtle, that a quest-interaction target get a stronger medium-heavy sparkle, and that **doors never get a sparkle, marker or talk bubble** (he found stairwell-door sparkles in Masa's rooftop rooms and a stray "•••" bubble over the Club Kitsune street door). Door guards stay inside the door: the guard reacts when you try to go in, not when you walk up. **Rule:** no sparkle, chip, quest mark or talk bubble on any door (street entrances, inner doors, stairwells); ordinary sparkles use the light kind, only an active quest objective's target uses the `quest` kind (`FFF_GLINT.quest(key, true)`, a quest-marked tag, or the tracked objective's own spot in that room). **Checker:** `doors/no_marker_on_doors` (every room plus the street entrance; `town_marker_ids` in buildings.json for door-guard tags such as the Club Kitsune bouncer).
 - **Dec 14, 2026 · Club Kitsune street door (Erik, 1:32 PM).** Erik caught a badly built street door: a glowing "CLUB KITSUNE / ENTER" panel with a light beam floating over the facade, and a sidewalk tree standing dead centre in front of it. **Rule:** a building door is a regular door set into the building's facade (a sign on the facade above it is fine); no glowing ENTER panel, light beam, label, chip or near-outline on the door; nothing stands in front of a door: no tree, lamp or prop in its approach (door width +12 px each side, from the door top to 120 px in front of the wall). Move the prop, never the door. Inside buildings, door tap targets carry no text label either (they stay tappable through the hit box). A companion never lands past a wall after a save/reload (Aoi by the club exit). **Checker:** building_check `doors/no_marker_on_doors` (now also covers the street door tag; a person's Talk tag next to a door is not a door marker) + new `doors/no_prop_blocking_door` (FAIL for the building's own street door, set `town_door_rect` in buildings.json; other blocked town doors listed as WARN `other_town_doors_blocked_by_props`); suite check #13b `geo:*:no_prop_in_front_of_door` in reorg_verify/verify_4streets.py (same geometry, every town door).
+- **Dec 14, 2026 · Building stakes (Erik).** Erik caught that buildings had no consequence for failing inside: in Masa's depot, getting caught or fumbling the Night Runs chase only started a fight or a retry, and nothing carried into the boss fight. Only Ch1's buildings (the Library hush system and its copies) did that. **Rule:** section 19: every building or base has a two-way stakes system (failing costs something real, doing well earns something), visible live and recapped before the boss, capped and recoverable, never applied off-screen, and themed to that boss rather than always boss HP. **Quality bar (Erik, t2440u): Library level or better.** The Library hush system is the minimum for depth and fun: real choices, live consequences and a payoff in the boss fight. Masa's depot gets the crate version ("Shipments", worked example in section 19). **Checker:** `stakes/*` (`tools/building_check/stakes.py`; `building_check.py --stakes-only` for every building, and part of every full run): declared, two_way, capped, visible_live_and_recap, library_bar, hooks_exist_in_game, theme_not_always_boss_hp; off-screen, still-winnable-at-cap and depth/fun stay manual.

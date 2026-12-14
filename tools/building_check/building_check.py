@@ -637,10 +637,14 @@ async def safe(rep, sec, name, coro):
 
 async def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--building', required=True); ap.add_argument('--type', choices=['base', 'shop'])
+    ap.add_argument('--building'); ap.add_argument('--type', choices=['base', 'shop'])
+    ap.add_argument('--stakes-only', action='store_true', help='only the static Building stakes check (section 19, stakes.py), no browser; every building when --building is omitted')
     ap.add_argument('--site', default=os.path.abspath(os.path.join(HERE, '..', '..')))
     ap.add_argument('--out', default=None); ap.add_argument('--no-fps', action='store_true'); ap.add_argument('--setup-js', default=''); ap.add_argument('--state', default='', help='FFF_BKIT test save for this building, e.g. fresh, before_boss, after_boss+nails, ledger (see docs/BUILDING_STANDARD.md)')
     a = ap.parse_args()
+    if a.stakes_only:
+        import stakes; sys.argv = [sys.argv[0], '--site', a.site] + (['--building', a.building] if a.building else []); stakes.main(); return
+    if not a.building: ap.error('--building is required (or use --stakes-only)')
     if a.state: os.environ['BC_BKIT'] = '1'
     reg = json.load(open(os.path.join(HERE, 'buildings.json')))
     if a.building not in reg: sys.exit('unknown building id %s; known: %s' % (a.building, ', '.join(k for k in reg if not k.startswith('_'))))
@@ -710,6 +714,11 @@ async def main():
                 texts.append(rr.get('n', '')); texts += [x.get('line', '') for x in rr.get('reacts', [])]; texts += [s_.get('lab', '') for s_ in rr.get('spots', [])]
             if rep.map: texts.append(json.dumps(rep.map.get('data')))
             fx = [t for t in texts if re.search(r'fox\s*fire|foxfire', t or '', re.I)]
+            try:  # section 19 Building stakes (static: buildings.json "stakes" + hooks in index.html; stakes.py)
+                import stakes as SK
+                for ck, stt, info in (SK.run(a.site, a.building).get(a.building) or {}).get('items', []): rep.add('stakes', ck.split('/', 1)[1], stt, info)
+                ran.append('building stakes (section 19): declaration in buildings.json, two-way, cap, live + recap, Library bar, hooks found in index.html (static, stakes.py)')
+            except Exception as e: rep.add('stakes', 'stakes_check_crashed', 'WARN', repr(e)[:200])
             rep.add('brand', 'no_fox_fire_branding', 'PASS' if not fx else 'FAIL', fx[:5])
             ran.append('branding scan of room names, labels, lines and Map text')
             new_err = [e for e in errs if 'favicon' not in e]

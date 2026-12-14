@@ -1,5 +1,5 @@
 {
- "_doc": "Building registry for tools/building_check. Rooms and doors are DISCOVERED from the game data (INT / C2R / spots / tags) by walking every door; 'seed_rooms' only adds rooms that are not reachable through a plain door in the checked state. 'crew' = regex of the only enemy ids allowed inside (owning boss's crew). 'exempt' = NPC ids exempt from corruption. 'stage_floor' = declared battle-stage floor lines (screen px at 390x844) once a stage template declares them.",
+ "_doc": "Building registry for tools/building_check. Rooms and doors are DISCOVERED from the game data (INT / C2R / spots / tags) by walking every door; 'seed_rooms' only adds rooms that are not reachable through a plain door in the checked state. 'crew' = regex of the only enemy ids allowed inside (owning boss's crew). 'exempt' = NPC ids exempt from corruption. 'stage_floor' = declared battle-stage floor lines (screen px at 390x844) once a stage template declares them. 'stakes' = the building's stakes system (docs/BUILDING_STANDARD.md section 19, checked by stakes.py; hooks are literal substrings that must exist in index.html, inside 'block' markers if given). '_ch1_hush' = Ch1's hush buildings, declared against the existing hush code so stakes.py detects them (Ch1 is never edited; not runnable by the browser checker).",
  "goda_bathhouse": {
   "name": "Kitsune-no-Yu Bathhouse (Gōda's base)",
   "type": "base",
@@ -16,7 +16,86 @@
   "state_keys": [
    "gb"
   ],
-  "zones_js": "(function(k,x,y){try{return FFF_GB.roomOf(k,x,y)}catch(e){return null}})"
+  "zones_js": "(function(k,x,y){try{return FFF_GB.roomOf(k,x,y)}catch(e){return null}})",
+  "stakes": {
+   "system": "Heat / The Tab (regulars signed over)",
+   "status": "live",
+   "block": [
+    "GB_BEGIN",
+    "GB_END"
+   ],
+   "theme": "Gōda squeezes the shopkeepers: a regular walked to the counter signs his shop over for good, and every signed shop feeds Gōda",
+   "triggers": [
+    {
+     "what": "seen from the front by a posted Hustler: Heat +1",
+     "hooks": [
+      "heat(1, 'front')"
+     ]
+    },
+    {
+     "what": "Heat 3 rings the Siren and starts The Tab: get between the two Hustlers or the regular signs",
+     "hooks": [
+      "function siren()",
+      "function tabLost("
+     ]
+    },
+    {
+     "what": "an Alley Cat win from behind: Heat -1",
+     "hooks": [
+      "heat(-1, 'alleycat')"
+     ]
+    }
+   ],
+   "fail": {
+    "kind": [
+     "person_lost",
+     "boss_hp",
+     "fight_setup"
+    ],
+    "what": "a regular signed over is lost for good (his shop stays shuttered), +5 HP to Gōda per regular, and 1 Siren/1 signed = Alerted, 2+ = Lockdown (men join round 2)",
+    "hooks": [
+     "s.tab[R.k] = 'lost'",
+     "GB.bossHp = function (base) { return base + 5 * GB.lostN(); }",
+     "function tier()"
+    ]
+   },
+   "win": {
+    "kind": [
+     "person_kept"
+    ],
+    "what": "MISSING: a regular you save is only kept (sits on the benches, shop stays open); nothing is earned beyond avoiding the loss. Suggested: each saved regular gives Ryo +2 Spirit in Gōda's fight (LIB_HUSH.ryoPerSaved pattern, capped)",
+    "hooks": [
+     "s.tab[R.k] = 'saved'"
+    ]
+   },
+   "cap": {
+    "max": 3,
+    "what": "Heat caps at 3; three regulars, so at most +15 HP; tier tops out at Lockdown",
+    "hooks": [
+     "Math.min(3, s.heat + d)",
+     "n >= 2 ? 'lockdown'"
+    ]
+   },
+   "visible": {
+    "live": "Heat chip (top right) + Aoi line when a regular signs",
+    "live_hooks": [
+     "function heatDraw()",
+     "We were too slow."
+    ],
+    "recap": "Gōda's entrance lines name the Siren and the shop he took",
+    "recap_hooks": [
+     "function godaIn()",
+     "You pulled my whistle. I heard."
+    ]
+   },
+   "boss_payoff": {
+    "what": "Gōda +5 HP per signed regular, Alerted/Lockdown reinforcements",
+    "hooks": [
+     "add = 5 * GB.lostN()",
+     "ctx.gbBoss = t"
+    ]
+   }
+  }
  },
  "masa_depot": {
   "name": "Subway Freight Depot (Masa's base)",
@@ -30,16 +109,104 @@
   "state_keys": [
    "mdep"
   ],
-  "setup_js": "(function(){var e=c2S().e;e.ns=e.ns||{};e.ns.cl=Object.assign(e.ns.cl||{},{key_cold:1,key_loft:1,key_lift:1,endo:1,kenta:'out',six:1,rag:1});save();return 1})()"
+  "setup_js": "(function(){var e=c2S().e;e.ns=e.ns||{};e.ns.cl=Object.assign(e.ns.cl||{},{key_cold:1,key_loft:1,key_lift:1,endo:1,kenta:'out',six:1,rag:1});save();return 1})()",
+  "stakes": {
+   "system": "Shipments (crates up to the Tower)",
+   "status": "planned",
+   "block": [
+    "MDEP_BEGIN",
+    "MDEP_END"
+   ],
+   "theme": "Masa runs night freight of gray crates up to the Tower; every shipment that gets through feeds him",
+   "triggers": [
+    {
+     "what": "spotted on the dock: a shipment goes out",
+     "hooks": [
+      "mdepShipLost('dock'"
+     ]
+    },
+    {
+     "what": "losing the Night Runs chase",
+     "hooks": [
+      "mdepShipLost('chase'"
+     ]
+    },
+    {
+     "what": "missing a manifest step",
+     "hooks": [
+      "mdepShipLost('manifest'"
+     ]
+    },
+    {
+     "what": "stopping a shipment (the same three, won)",
+     "hooks": [
+      "mdepShipStop("
+     ]
+    }
+   ],
+   "fail": {
+    "kind": [
+     "boss_hp",
+     "fight_setup"
+    ],
+    "what": "each shipment through: +5 HP to Masa (mb2_depot); 2+ = Masa takes a free opening move",
+    "hooks": [
+     "function mdepShipLost(",
+     "function mdepBossFeed("
+    ]
+   },
+   "win": {
+    "kind": [
+     "spirit"
+    ],
+    "what": "each stopped shipment: Ryo +2 Spirit in Masa's fight (capped)",
+    "hooks": [
+     "function mdepShipStop(",
+     "function mdepPst("
+    ]
+   },
+   "cap": {
+    "max": 2,
+    "what": "capped at 2 shipments like the Library (+10 HP and the free opening at most)",
+    "hooks": [
+     "MDEP_STAKES"
+    ]
+   },
+   "visible": {
+    "live": "crate counter on the HUD + Aoi line each time one goes out or is stopped",
+    "live_hooks": [
+     "function mdepStakesHud(",
+     "ev('world:depot:ship:"
+    ],
+    "recap": "Masa names the shipments before the fight (and the free move banner)",
+    "recap_hooks": [
+     "function mdepStakesRecap("
+    ]
+   },
+   "boss_payoff": {
+    "what": "hushBossFeed pattern: ctx.toughHp + ctx.foeOpen for mb2_depot",
+    "hooks": [
+     "ctx.mini === 'mb2_depot'"
+    ]
+   }
+  }
  },
  "casino_back": {
   "name": "Club Kitsune back rooms (casino)",
   "type": "base",
   "owner": "Jin (Suits) / Tetsu",
   "entry": "cadoor",
-  "town_marker_ids": ["bouncer", "ckdoor"],
+  "town_marker_ids": [
+   "bouncer",
+   "ckdoor"
+  ],
   "town_door_id": "club_street_door",
-  "town_door_rect": [3000, 1498, 3140, 1590],
+  "town_door_rect": [
+   3000,
+   1498,
+   3140,
+   1590
+  ],
   "seed_rooms": [
    "cadoor",
    "ckback",
@@ -49,7 +216,59 @@
   "boss": "ck_tetsu",
   "state_keys": [
    "ca"
-  ]
+  ],
+  "stakes": {
+   "system": "Club alarm / Nails' backing (partial)",
+   "status": "live",
+   "block": [
+    "CA_BEGIN",
+    "CA_END"
+   ],
+   "theme": "Tetsu's club runs on the house always being ready: an alarm brings the dealers early",
+   "triggers": [
+    {
+     "what": "the club alarm goes up",
+     "hooks": [
+      "function alertOn(why)"
+     ]
+    }
+   ],
+   "fail": {
+    "kind": [
+     "fight_setup"
+    ],
+    "what": "with the alarm up a Club Dealer joins Tetsu on round 2 instead of round 3",
+    "hooks": [
+     "round: s.alert ? 2 : 3"
+    ]
+   },
+   "win": {
+    "kind": [
+     "ally"
+    ],
+    "what": "when Nails backs the job, Flip and two Leopard Punks wait at the office side door (earned in the pitch, outside the building)",
+    "hooks": [
+     "function flipCrew(on)"
+    ]
+   },
+   "cap": {
+    "max": null,
+    "what": "MISSING: no counter or cap declared (alarm is a single on/off)",
+    "hooks": []
+   },
+   "visible": {
+    "live": "MISSING: no live counter or Aoi line found",
+    "live_hooks": [],
+    "recap": "MISSING: no pre-Tetsu recap found",
+    "recap_hooks": []
+   },
+   "boss_payoff": {
+    "what": "earlier Club Dealer in Tetsu's fight",
+    "hooks": [
+     "function tetsuJoin()"
+    ]
+   }
+  }
  },
  "gc_back": {
   "name": "Neon Game Center back rooms",
@@ -63,7 +282,78 @@
   ],
   "crew": "^(c2_suit|j6_)",
   "boss": "",
-  "state_keys": []
+  "state_keys": [],
+  "stakes": {
+   "system": "Heat / The House Takes It (gold-score regulars wiped)",
+   "status": "live",
+   "block": [
+    "JB_BEGIN",
+    "JB_END"
+   ],
+   "theme": "Jin's floor feeds on other players' losing streaks: a regular's gold score wiped off the board feeds Jin",
+   "triggers": [
+    {
+     "what": "held in a sweeping wall camera: Heat +1; Heat 3 rings the cashier's alarm",
+     "hooks": [
+      "function houseTakes()"
+     ]
+    },
+    {
+     "what": "The House Takes It: get between the two Suits or let them pass",
+     "hooks": [
+      "data-a=\"between\"",
+      "data-a=\"pass\""
+     ]
+    }
+   ],
+   "fail": {
+    "kind": [
+     "person_lost",
+     "boss_hp",
+     "fight_setup"
+    ],
+    "what": "the regular's score is wiped, +5 HP to Jin per regular taken, Alerted/Lockdown tier",
+    "hooks": [
+     "s.took = (s.took | 0) + 1",
+     "function tier()"
+    ]
+   },
+   "win": {
+    "kind": [
+     "person_kept"
+    ],
+    "what": "MISSING: winning the escort fight only keeps the regular; nothing is earned. Suggested: a kept regular gives Ryo Spirit or a camera-blind edge in Jin's fight",
+    "hooks": [
+     "evj('take:saved')"
+    ]
+   },
+   "cap": {
+    "max": null,
+    "what": "MISSING: tier tops out at Lockdown, but +5 HP per regular taken has no cap in code (no Math.min on took)",
+    "hooks": [
+     "n >= 2 ? 'lockdown'"
+    ]
+   },
+   "visible": {
+    "live": "Heat chip + the board flicker / Aoi line when a regular is taken",
+    "live_hooks": [
+     "function heatDraw()",
+     "He just wiped a man off the board for winning."
+    ],
+    "recap": "Jin's entrance lines name the alarm and the wiped regular",
+    "recap_hooks": [
+     "function jinIn()",
+     "That regular with the gold score? Wiped."
+    ]
+   },
+   "boss_payoff": {
+    "what": "Jin +5 HP per regular taken, Alerted/Lockdown reinforcements",
+    "hooks": [
+     "add = 5 * (st().took | 0)",
+     "ctx.jbBoss = t"
+    ]
+   }
+  }
  },
  "kissa_gekko": {
   "name": "Kissa Gekko (coffee house)",
@@ -77,5 +367,368 @@
   "crew": "^$",
   "boss": "",
   "state_keys": []
+ },
+ "_ch1_hush": {
+  "_doc": "Ch1 hush buildings, detected from the existing hush code (index.html ~L27400-30870). Never edit Ch1 for this.",
+  "lib": {
+   "name": "Library (Mizuno)",
+   "type": "base",
+   "boss": "mb_lib",
+   "stakes": {
+    "system": "hush (LIB_HUSH / HUSH_BOSS)",
+    "status": "live",
+    "detected_by": "hush code",
+    "theme": "Ch1 school: students lost or saved, themed per sub-boss",
+    "triggers": [
+     {
+      "what": "seen / running / fights in the open: noise +1 (Cards)",
+      "hooks": [
+       "ev('world:lib:noise:'"
+      ]
+     },
+     {
+      "what": "rest bells and hauls when noise caps",
+      "hooks": [
+       "LIB_HUSH.bellsMax"
+      ]
+     }
+    ],
+    "fail": {
+     "kind": [
+      "person_lost",
+      "boss_hp",
+      "fight_setup"
+     ],
+     "what": "students lost for good, +5 HP each to the boss, 2+ lost = free opening move",
+     "hooks": [
+      "if (key === 'lib')",
+      "hushBossFeed('lib')"
+     ]
+    },
+    "win": {
+     "kind": [
+      "spirit"
+     ],
+     "what": "students saved: Ryo +2 Spirit each in the boss fight (capped)",
+     "hooks": [
+      "function libMzPst(",
+      "LIB_HUSH.ryoPerSaved"
+     ]
+    },
+    "cap": {
+     "max": 3,
+     "what": "LIB_HUSH.cap 3 noise; HUSH_BOSS freeAt 2",
+     "hooks": [
+      "LIB_HUSH.cap",
+      "HUSH_BOSS = { hpPerLost: 5, freeAt: 2 }"
+     ]
+    },
+    "visible": {
+     "live": "hush HUD + noise events",
+     "live_hooks": [
+      "function libHushHud()"
+     ],
+     "recap": "tally board / free-opening banner",
+     "recap_hooks": [
+      "function libTallyHtml()",
+      "They take the opening"
+     ]
+    },
+    "boss_payoff": {
+     "what": "toughHp + foeOpen for mb_lib",
+     "hooks": [
+      "ctx.mini === 'mb_lib'"
+     ]
+    }
+   }
+  },
+  "art": {
+   "name": "Art Wing (Mai)",
+   "type": "base",
+   "boss": "mb_art",
+   "stakes": {
+    "system": "hush (LIB_HUSH / HUSH_BOSS)",
+    "status": "live",
+    "detected_by": "hush code",
+    "theme": "Ch1 school: students lost or saved, themed per sub-boss",
+    "triggers": [
+     {
+      "what": "seen / running / fights in the open: noise +1 (Cards)",
+      "hooks": [
+       "ev('world:art:noise:'"
+      ]
+     },
+     {
+      "what": "rest bells and hauls when noise caps",
+      "hooks": [
+       "LIB_HUSH.bellsMax"
+      ]
+     }
+    ],
+    "fail": {
+     "kind": [
+      "person_lost",
+      "boss_hp",
+      "fight_setup"
+     ],
+     "what": "students lost for good, +5 HP each to the boss, 2+ lost = free opening move",
+     "hooks": [
+      "if (key === 'art')",
+      "hushBossFeed('art')"
+     ]
+    },
+    "win": {
+     "kind": [
+      "spirit"
+     ],
+     "what": "students saved: Ryo +2 Spirit each in the boss fight (capped)",
+     "hooks": [
+      "function artMaiPst(",
+      "LIB_HUSH.ryoPerSaved"
+     ]
+    },
+    "cap": {
+     "max": 3,
+     "what": "LIB_HUSH.cap 3 noise; HUSH_BOSS freeAt 2",
+     "hooks": [
+      "LIB_HUSH.cap",
+      "HUSH_BOSS = { hpPerLost: 5, freeAt: 2 }"
+     ]
+    },
+    "visible": {
+     "live": "hush HUD + noise events",
+     "live_hooks": [
+      "function artHushHud()"
+     ],
+     "recap": "tally board / free-opening banner",
+     "recap_hooks": [
+      "function artTallyHtml()",
+      "They take the opening"
+     ]
+    },
+    "boss_payoff": {
+     "what": "toughHp + foeOpen for mb_art",
+     "hooks": [
+      "ctx.mini === 'mb_art'"
+     ]
+    }
+   }
+  },
+  "cafe": {
+   "name": "Cafeteria (Kurata)",
+   "type": "base",
+   "boss": "mb_cafe",
+   "stakes": {
+    "system": "hush (LIB_HUSH / HUSH_BOSS)",
+    "status": "live",
+    "detected_by": "hush code",
+    "theme": "Ch1 school: students lost or saved, themed per sub-boss",
+    "triggers": [
+     {
+      "what": "seen / running / fights in the open: noise +1 (Cards)",
+      "hooks": [
+       "ev('world:cafe:noise:'"
+      ]
+     },
+     {
+      "what": "rest bells and hauls when noise caps",
+      "hooks": [
+       "LIB_HUSH.bellsMax"
+      ]
+     }
+    ],
+    "fail": {
+     "kind": [
+      "person_lost",
+      "boss_hp",
+      "fight_setup"
+     ],
+     "what": "students lost for good, +5 HP each to the boss, 2+ lost = free opening move",
+     "hooks": [
+      "if (key === 'cafe')",
+      "hushBossFeed('cafe')"
+     ]
+    },
+    "win": {
+     "kind": [
+      "spirit"
+     ],
+     "what": "students saved: Ryo +2 Spirit each in the boss fight (capped)",
+     "hooks": [
+      "function cafKurPst(",
+      "LIB_HUSH.ryoPerSaved"
+     ]
+    },
+    "cap": {
+     "max": 3,
+     "what": "LIB_HUSH.cap 3 noise; HUSH_BOSS freeAt 2",
+     "hooks": [
+      "LIB_HUSH.cap",
+      "HUSH_BOSS = { hpPerLost: 5, freeAt: 2 }"
+     ]
+    },
+    "visible": {
+     "live": "hush HUD + noise events",
+     "live_hooks": [
+      "function cafHushHud()"
+     ],
+     "recap": "tally board / free-opening banner",
+     "recap_hooks": [
+      "function cafTallyHtml()",
+      "They take the opening"
+     ]
+    },
+    "boss_payoff": {
+     "what": "toughHp + foeOpen for mb_cafe",
+     "hooks": [
+      "ctx.mini === 'mb_cafe'"
+     ]
+    }
+   }
+  },
+  "race": {
+   "name": "Field / race (Bando)",
+   "type": "base",
+   "boss": "mb_field",
+   "stakes": {
+    "system": "hush (LIB_HUSH / HUSH_BOSS)",
+    "status": "live",
+    "detected_by": "hush code",
+    "theme": "Ch1 school: students lost or saved, themed per sub-boss",
+    "triggers": [
+     {
+      "what": "seen / running / fights in the open: noise +1 (Cards)",
+      "hooks": [
+       "ev('world:race:noise:'"
+      ]
+     },
+     {
+      "what": "rest bells and hauls when noise caps",
+      "hooks": [
+       "LIB_HUSH.bellsMax"
+      ]
+     }
+    ],
+    "fail": {
+     "kind": [
+      "person_lost",
+      "boss_hp",
+      "fight_setup"
+     ],
+     "what": "students lost for good, +5 HP each to the boss, 2+ lost = free opening move",
+     "hooks": [
+      "key === 'race'",
+      "hushBossFeed('race')"
+     ]
+    },
+    "win": {
+     "kind": [
+      "spirit"
+     ],
+     "what": "students saved: Ryo +2 Spirit each in the boss fight (capped)",
+     "hooks": [
+      "function raceBandoPst(",
+      "LIB_HUSH.ryoPerSaved"
+     ]
+    },
+    "cap": {
+     "max": 3,
+     "what": "LIB_HUSH.cap 3 noise; HUSH_BOSS freeAt 2",
+     "hooks": [
+      "LIB_HUSH.cap",
+      "HUSH_BOSS = { hpPerLost: 5, freeAt: 2 }"
+     ]
+    },
+    "visible": {
+     "live": "hush HUD + noise events",
+     "live_hooks": [
+      "function raceHud()"
+     ],
+     "recap": "tally board / free-opening banner",
+     "recap_hooks": [
+      "function raceTallyHtml()",
+      "They take the opening"
+     ]
+    },
+    "boss_payoff": {
+     "what": "toughHp + foeOpen for mb_field",
+     "hooks": [
+      "ctx.mini === 'mb_field'"
+     ]
+    }
+   }
+  },
+  "gym": {
+   "name": "Gym (Gouki, sums every building)",
+   "type": "base",
+   "boss": "gouki",
+   "stakes": {
+    "system": "hush (LIB_HUSH / HUSH_BOSS)",
+    "status": "live",
+    "detected_by": "hush code",
+    "theme": "Ch1 school: students lost or saved, themed per sub-boss",
+    "triggers": [
+     {
+      "what": "seen / running / fights in the open: noise +1 (Cards)",
+      "hooks": [
+       "ev('world:gym:noise:'"
+      ]
+     },
+     {
+      "what": "rest bells and hauls when noise caps",
+      "hooks": [
+       "LIB_HUSH.bellsMax"
+      ]
+     }
+    ],
+    "fail": {
+     "kind": [
+      "person_lost",
+      "boss_hp",
+      "fight_setup"
+     ],
+     "what": "students lost for good, +5 HP each to the boss, 2+ lost = free opening move",
+     "hooks": [
+      "if (key === 'gym')",
+      "var F = hushBossFeed()"
+     ]
+    },
+    "win": {
+     "kind": [
+      "ally"
+     ],
+     "what": "students saved (SAVE.gkSaved) step in to assist Ryo in Gouki's fight (gkBcAssist); Gouki also gets the sum of every building's losses",
+     "hooks": [
+      "function gkBcAssist()",
+      "SAVE.gkSaved = saved.slice()"
+     ]
+    },
+    "cap": {
+     "max": 3,
+     "what": "LIB_HUSH.cap 3 noise; HUSH_BOSS freeAt 2",
+     "hooks": [
+      "LIB_HUSH.cap",
+      "HUSH_BOSS = { hpPerLost: 5, freeAt: 2 }"
+     ]
+    },
+    "visible": {
+     "live": "hush HUD + noise events",
+     "live_hooks": [
+      "function gkHud()"
+     ],
+     "recap": "tally board / free-opening banner",
+     "recap_hooks": [
+      "function gkPostTally()",
+      "They take the opening"
+     ]
+    },
+    "boss_payoff": {
+     "what": "toughHp + foeOpen for gouki",
+     "hooks": [
+      "foes[0] === 'gouki' && ctx.gkPhase"
+     ]
+    }
+   }
+  }
  }
 }
