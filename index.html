@@ -98571,6 +98571,56 @@ root.c2TerrOwner = c2TerrOwner;
   root.FFF_DEP356 = { v: 1, KEYS: KEYS, PL: PL, LINKS: LINKS, map: depMap, seen: seen, LOCKF: LOCKF, SAFE: SAFE, inDep: inDep, room: room };
   dv('ready');
 })(window);
+/* GGD-356 (2) one canonical Masa Rider layout on every route (Library density: 28 patrolling Riders, 1-4 a room, real sightlines and chase).
+ * They are the generic dgF patrol AI (vision cone, "?" then "!", chase, search, group pull, ambush from cover) run in the depot rooms: the
+ * rooms are flagged as landmark-style only while that AI runs. Always Masa's orange Riders (c2_bosoD) on the map and in the battle close-up
+ * (GGD-319 plumbing: FFF_LOOK at spawn, FFF_GANG_FORCE at the fight). After the seal the depot is empty of patrols, so the approved Nails'-hold
+ * purple Riders (FFF_MDEP depLook 'R') are untouched. The Night Shift posts and the old fighting posts give way to this one layout. */
+(function (root) { 'use strict';
+  var DP = root.FFF_DEP356; if (!DP) return;
+  var N = { dyard: 3, dclock: 2, dbay: 4, dcrate: 3, dcold: 2, dcage: 2, dbike: 3, dloft: 2, dtun: 3, dman: 2, dant: 2 }; /* 28; Break room = safe room, Lift shutter = Masa */
+  DP.PATROL_N = N; DP.PATROL_TOTAL = Object.keys(N).reduce(function (a, k) { return a + N[k]; }, 0);
+  function dv(k) { try { ev('world:dep356:' + k); } catch (e) {} }
+  function E() { var S = c2S(); S.e = S.e || {}; return S.e; }
+  function on() { try { return (typeof chN !== 'function' || chN() === 2) && !E().seal_depot && !DP.off; } catch (e) { return false; } }
+  function pRoom(k) { k = k == null ? DP.room() : k; return on() && N[k] > 0; }
+  DP.patrolOn = pRoom;
+  function isMine(f) { return !!(f && f.key && /^dp356_/.test(String(f.key))); }
+  DP.isMine = isMine;
+  /* spots: open floor on the live walk grid, clear of every door, the landing and each other; the same in every save (no randomness) */
+  var AVOID = { dbay: [[890, 400]], dant: [[565, 430]], dtun: [[435, 470]] }; /* the freight lift and breaker spots (GGD-356 events) */
+  function spots(k, n) { var D = INT['c2_nq_' + k], doors = (D.spots || []).filter(function (s) { return s.id === 'exit' || /^s2_d_|^s2_talk|^s2_depot|^dp_/.test(s.id); }).map(function (s) { return s.at; }).concat(AVOID[k] || []), c = [];
+    for (var y = 470; y <= 980; y += 64) for (var x = 220; x <= 1380; x += 64) { if (!okAt(x, y) || !okAt(x, y - 24) || !okAt(x + 20, y) || !okAt(x - 20, y)) continue; var dd = 1e9; doors.forEach(function (a) { dd = Math.min(dd, Math.hypot(a[0] - x, a[1] - y)); }); if (dd < 240) continue; if (Math.hypot(x - 800, y - 960) < 300) continue; c.push([x, y, dd]); }
+    var out = []; while (out.length < n && c.length) { var best = null, bs = -1; c.forEach(function (p) { var m = out.length ? Math.min.apply(null, out.map(function (q) { return Math.hypot(q[0] - p[0], q[1] - p[1]); })) : Math.min(p[2], 600) + Math.abs(p[0] - 800) * 0.01; if (m > bs) { bs = m; best = p; } }); if (!best || (out.length && bs < 200)) break; out.push(best); c = c.filter(function (p) { return p !== best; }); }
+    return out; }
+  DP.spots = spots;
+  function quiet() { var n = 0; try { var M = root.FFF_MDEP; (M && M.crew ? M.crew() : []).forEach(function (s) { if (!s || s.gone || !s.mdKeys) return; s.gone = 1; s.mdFight = 0; try { if (typeof celLoopOff === 'function') celLoopOff(s); } catch (e) {} if (s.el && s.el.parentNode) s.el.remove(); n++; }); } catch (e) {}
+    W.dgF = (W.dgF || []).filter(function (f) { if (isMine(f) || !/^(ns_|hc_|hpc)/.test(String(f.key || ''))) return true; try { if (f.s && f.s.el) f.s.el.remove(); } catch (e) {} n++; return false; });
+    try { var D = INT[C2R[DP.room()]]; if (D && D.spots) D.spots = D.spots.filter(function (s) { return !/^md_c_/.test(s.id); }); if (typeof tagsBuild === 'function') tagsBuild(); } catch (e) {}
+    return n; }
+  function popPatrol() { var k = DP.room(); if (!pRoom(k)) return 0; var S = c2S(), q = quiet(), pts = spots(k, N[k]), lk = root.FFF_LOOK, made = 0;
+    root.FFF_LOOK = { c2_boso: 'c2_bosoD' };
+    try { pts.forEach(function (p, i) { var key = 'dp356_' + k + '_' + i; if (S.f[key]) return; var s = intSprite('c2_boso_map', SPH * (C2K.c2_boso || 1.15), 'dgfoe'); s.el.classList.add('foe', 'c2foe', 'dp356'); s.el.dataset.cel = 1; s.x = p[0]; s.y = p[1]; place(s, 0);
+      W.dgF.push({ key: key, id: 'c2_boso', s: s, hx: s.x, hy: s.y, tx0: p[0], ty0: p[1], tr: 150, c2: 1, grp: 'dp356_' + k, crew: null, tx: null, ty: null, wait: 0.8 + i * 0.7, st: 'walk', stun: 0, lv: 6, fa: (i % 4) * Math.PI / 2, dp356: 1 }); made++; }); } finally { root.FFF_LOOK = lk; }
+    W.cool = Math.max(W.cool || 0, 2.5); dv('pop:' + k + ':' + made + ':' + pts.length + ':q' + q); return made; }
+  DP.pop = popPatrol;
+  /* Night Shift posts (Nails route) give way: the same layout on every route */
+  function nsOff() { var NS = root.FFF_NS; if (!NS || !NS.POSTS || !on()) return; Object.keys(NS.POSTS).forEach(function (r) { if (NS.POSTS[r].length) { DP.nsWas = DP.nsWas || {}; DP.nsWas[r] = NS.POSTS[r].slice(); NS.POSTS[r].length = 0; } }); }
+  if (typeof c2Pop === 'function') { var pop0 = c2Pop; c2Pop = function () { try { nsOff(); } catch (e) {} var r = pop0.apply(this, arguments); try { if (pRoom()) popPatrol(); } catch (e) { dv('err:pop:' + (e && e.message)); } return r; }; }
+  /* the patrol AI runs here: the room counts as a crew room (not a hub) only while dgFrame runs; never in the Break room */
+  var flag = null;
+  if (typeof dgFrame === 'function') { var dg0 = dgFrame; dgFrame = function () { var I = W.inside, D = I && INT[I.id]; if (D && D.s2dep && !D.c2lm && pRoom(D.c2) && (W.dgF || []).some(isMine)) { flag = D; } try { return dg0.apply(this, arguments); } finally { if (flag) { delete flag.c2lm; flag = null; } } }; }
+  if (typeof c2Frame === 'function') { var fr0 = c2Frame; c2Frame = function () { var r = fr0.apply(this, arguments); if (flag && !flag.c2lm) flag.c2lm = 1; return r; }; }
+  if (typeof ambCtxOk === 'function') { var ac0 = ambCtxOk; ambCtxOk = function (fq) { var D = W.inside && INT[W.inside.id]; if (fq && isMine(fq) && D && !D.c2lm) { D.c2lm = 1; try { return ac0.apply(this, arguments); } finally { delete D.c2lm; } } return ac0.apply(this, arguments); }; }
+  /* the fight: always orange Riders in the close-up, the depot battle room, and the room flag off while the fight is built */
+  if (typeof fight === 'function') { var fg0 = fight; fight = function (grp, boss, ctx) { var c = ctx || {}, mine = /^dp356_/.test(String(c.dgk || '')), D = W.inside && INT[W.inside.id], had = D && D.c2lm === 1 && D.s2dep;
+      if (mine) { try { root.FFF_GANG_FORCE = { c2_boso: 'c2_bosoD' }; } catch (e) {} c.dp356 = 1; dv('fight:' + c.dgk + ':' + (grp || []).length); }
+      if (had) delete D.c2lm; try { return fg0.apply(this, arguments); } finally { if (had && flag === D) D.c2lm = 1; } }; }
+  /* keys and counts after a win: a cleared patrol stays down (c2S().f), the crate-stack men carry the cold-store key, the bay men the loft key */
+  var KEYROOM = { dcrate: 'cold', dbay: 'loft' }; DP.KEYROOM = KEYROOM;
+  DP.downIn = function (k) { var S = c2S(); return Object.keys(S.f).filter(function (q) { return q.indexOf('dp356_' + k + '_') === 0 && S.f[q]; }).length; };
+  dv('patrol:ready:' + DP.PATROL_TOTAL);
+})(window);
 /* @@FFF_DEP356_END */
 })(this);
 
