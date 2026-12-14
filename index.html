@@ -18196,7 +18196,7 @@ function camAt(x, y) { var S = W.S, cw = W.vw / S, chh = W.vh / S;
   if (cw >= MW) tx = (MW - cw) / 2; if (chh >= MH) ty = (MH - chh) / 2;
   if (W.inside) { /* v4.12: indoors, keep the room below the stats panel so every object stays tappable on short phones */
     var I = W.inside; if (I.hb == null) { var st = $('#wstat'); I.hb = st ? Math.max(0, st.getBoundingClientRect().bottom + 6) : 0; }
-    var tp = I.hb / S, room = chh - tp; ty = room >= MH ? -tp - (room - MH) / 2 : Math.max(-tp, Math.min(MH - chh, y - tp - room * 0.55)); }
+    var tp = I.hb / S, room = chh - tp; ty = room >= MH ? -tp - (room - MH) / 2 : Math.max(-tp, Math.min(MH - chh + (W.lbPad | 0) / S, y - tp - room * 0.55)); }
   return [tx, ty]; }
 function camera(force) {
   applyCamS();
@@ -18225,7 +18225,7 @@ function camAtS(x, y, S) {
   if (W.inside) {
     var I = W.inside; if (I.hb == null) { var st = $('#wstat'); I.hb = st ? Math.max(0, st.getBoundingClientRect().bottom + 6) : 0; }
     var tp = I.hb / S, room = chh - tp;
-    ty = room >= MH ? -tp - (room - MH) / 2 : Math.max(-tp, Math.min(MH - chh, y - tp - room * 0.55));
+    ty = room >= MH ? -tp - (room - MH) / 2 : Math.max(-tp, Math.min(MH - chh + (W.lbPad | 0) / S, y - tp - room * 0.55));
   }
   return [tx, ty, cw, chh];
 }
@@ -76128,6 +76128,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     /* cinematic letterbox: the sneaking cue (stays while the street is open; under the game HUD so nothing is covered) */
     '.wslb{position:absolute;left:0;right:0;height:40px;background:#000;z-index:410;pointer-events:none;transition:transform .6s cubic-bezier(.3,0,.2,1)}',
     '.wslb.t{top:0;transform:translateY(-100%)}.wslb.b{bottom:0;transform:translateY(100%)}.wslb.on{transform:none}',
+    /* GGD-350: the 40 px top bar used to sit OVER the top HUD (portrait / Switch / Heal / Menu clipped at y=40): the HUD cluster rides above the bars while they are up */
+    '#world.wslbOn #uiBadge{z-index:411!important}#world.wslbOn #wSwap{z-index:412!important}#world.wslbOn #uiRow{z-index:413!important}',
     /* title card + takeover stamp */
     '#wsCard{position:absolute;left:0;right:0;top:38%;z-index:3200;pointer-events:none;text-align:center;color:#f4ead2;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .6s}',
     '#wsCard.on{opacity:1;transform:none}#wsCard b{display:block;font:900 34px/1.05 "Noto Serif CJK JP","Hiragino Mincho ProN",serif;letter-spacing:.04em;text-shadow:0 2px 0 #17141a,0 0 18px rgba(0,0,0,.7)}',
@@ -76210,7 +76212,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     var nm = charName(route().attacker.whistleChar), lab = '\u266a ' + nm + '\u2019s whistle'; if (WH.textContent !== lab) WH.textContent = lab;
     var dis = !!(s.wh || s.st === 'done' || SEQ); if (WH.disabled !== dis) WH.disabled = dis; }
   function charName(id) { try { var C = root.ENGINE && ENGINE.chars ? ENGINE.chars() : null; if (C && C[id] && C[id].n) return String(C[id].n).split(' ')[0]; } catch (e) {} return ({ n13flip: 'Flip', c2_hustler: 'Hustler' })[id] || 'Ally'; }
-  function letterbox(on) { var w = $('#world'); if (!w) return; if (!LB || !LB[0].isConnected) { LB = ['t', 'b'].map(function (k) { var d = document.createElement('div'); d.className = 'wslb ' + k; w.appendChild(d); return d; }); }
+  function letterbox(on) { var w = $('#world'); if (!w) return; if (!LB || !LB[0].isConnected) { LB = ['t', 'b'].map(function (k) { var d = document.createElement('div'); d.className = 'wslb ' + k; w.appendChild(d); return d; }); w.classList.add('wslbOn'); W.lbPad = 44; /* GGD-350: the camera may run 44 px past the street's end so Ryo / Aoi at the entrance stand fully above the bottom bar */ }
     void LB[0].offsetWidth; LB.forEach(function (d) { d.classList.toggle('on', !!on); }); }
   WS.letterbox = function () { return !!(LB && LB[0].isConnected && LB[0].classList.contains('on')); };
   /* ---------------- pop the room ---------------- */
@@ -76226,7 +76228,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     try { var K = STREET.keeper, kid = has(K.id) ? K.id : K.alt; KEEP = npc(kid, K.x, K.y, 0); waddle(KEEP, 0, 0); } catch (eK) { KEEP = null; }
     if (s.st === 'done') { try { var ec = rt.attacker.endCrew || []; ec.slice(0, 2).forEach(function (id, i) { var p = npc(id, i ? 360 : 240, i ? 1040 : 640, i ? Math.PI : 0); waddle(p, 0, i ? Math.PI : 0); }); } catch (eP) {} }
     if (DEF && DEF.pop) { try { DEF.pop(); } catch (eD) { evw('err:mspop:' + (eD && eD.message)); } } /* MS_HOOK */
-    hud(); letterbox(s.st !== 'done'); evw('pop:' + MEN.length + ':' + rt.id);
+    hud(); letterbox(s.st !== 'done'); evw('pop:' + MEN.length + ':' + rt.id); ckSnap(); CKAOI = 1; /* GGD-350 */
     if (s.st !== 'done' && s.posted && allDone()) { if (!SEQ) FINON = 0; evw('recover:8of8'); later(900, finaleWhenFree); } /* ch2-unblock: a save already at 8/8 runs the takeover on entry */
   }
   WS.men = function () { return MEN.map(function (f) { return { k: f.key, id: f.id, x: Math.round(f.s.x), y: Math.round(f.s.y), fa: +f.fa.toFixed(2), st: f.st, q: +(f.wsQ || 0).toFixed(2), lock: +(f.hrLock || 0).toFixed(2), pz: f.pz, lure: f.lure ? f.lure.ph : null, alive: alive(f), h: Math.round(f.s.el.getBoundingClientRect().height) }; }); };
@@ -76489,11 +76491,38 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
         var D = route().defenders; card(STREET.name, D.ground, 1700 + WS.cardHold);
         later(2500 + WS.cardHold, function () { W.dlg = false; W.cut = false; SEQ = 0; arrive(); }); }); }); }
   WS.enter = enter; WS.finaleWhenFree = finaleWhenFree;
+  /* GGD-350 (Erik): ONE checkpoint per alley, right at its entrance (written by arrive() / the escape re-entry via FFF_CKPT.save). No autosave inside an alley or mid-wave
+     (the save wrapper holds them until Ryo is out). A manual / forced save made in here is written AT the entrance with this street's men put back to the checkpoint state
+     (ckSwap), so a reload lands at the entrance with the crew re-posted. Escaping a fight (FFF_CKPT -> ckEscape): Ryo + Aoi go back to the entrance, every man of the street
+     is re-posted and BOTH waves reset (no partial wave 1 / wave 2 progress), the throwables are back, and the Alert goes up. Ch2 stealth streets only. */
+  var CKF = null, CKAOI = 0;
+  function ckKeys() { var o = []; try { var pre = route().pre; Object.keys(STREET.stations).forEach(function (id) { o.push(pre + id); }); } catch (e) {} return o; }
+  function ckSnap() { try { var f = S().f, o = {}; ckKeys().forEach(function (k) { o[k] = f[k] ? 1 : 0; }); CKF = { f: o, rode: ST().rode ? 1 : 0 }; } catch (e) { CKF = null; } }
+  function ckRestore() { if (!CKF) return; try { var f = S().f, s = ST(); Object.keys(CKF.f).forEach(function (k) { if (CKF.f[k]) f[k] = 1; else delete f[k]; }); if (CKF.rode) s.rode = 1; else delete s.rode; } catch (e) {} }
+  function ckSwap() { if (!CKF || !inRoom() || ST().st === 'done') return null; var f = S().f, s = ST(), cur = {}, hp = Object.prototype.hasOwnProperty, rd = s.rode, hadR = hp.call(s, 'rode');
+    Object.keys(CKF.f).forEach(function (k) { cur[k] = hp.call(f, k) ? f[k] : undefined; if (CKF.f[k]) f[k] = 1; else delete f[k]; }); if (CKF.rode) s.rode = 1; else delete s.rode;
+    return function () { Object.keys(cur).forEach(function (k) { if (cur[k] === undefined) delete f[k]; else f[k] = cur[k]; }); if (hadR) s.rode = rd; else delete s.rode; }; }
+  function ckAoi() { try { var r = W.ryo, a = W.aoi; if (!r || !a || Math.hypot(r.x - ENTRY[0], r.y - ENTRY[1]) > 6) return; var p = landPt(ENTRY[0] + 36, ENTRY[1] + 14); a.x = p[0]; a.y = p[1]; a.v = 0; place(a, 0); try { c2SideTrail(); } catch (e1) {} } catch (e) {} } /* Aoi beside Ryo at the entrance (not 65 px behind him, under the bar) */
+  function ckSave(w) { try { var K = root.FFF_CKPT; if (K && K.save) { K.save(KEY, w); evw('ck:save:' + w); } } catch (e) {} }
+  function ckEscape() {
+    if (!inRoom() || ST().st === 'done' || SEQ) return false;
+    var s = ST(), A = AL(), v = wv(); evw('ck:escape:' + (s.esc | 0)); s.esc = (s.esc | 0) + 1; SEQ = 1; lockIn(true); W.path = [];
+    if (!s.seen) markSeen('escape'); /* the street fills its Alert notch when Ryo is back on the map */
+    else { A.n = Math.min(5, (A.n | 0) + 1); NEWAT = performance.now(); sv(); evw('alert:esc:' + A.n); } /* already noticed here: every escape adds another */
+    ckRestore(); W.waveQ = null; W.wavePend = null; W.wsOP = 0; W.wsSeen = 0; W.wsHeardQ = null; W.hid = null; W.hidT = -9; PRE = null; LASTQ = null; W.tagSig = '';
+    try { dip(true, 260); } catch (e0) {}
+    later(300, function () {
+      try { resetThrowables(); if (DEF && DEF.leave) DEF.leave(); POPPED = null; W.dlg = false; W.cut = false; c2Go(KEY); W.cut = true; try { camera(true); } catch (e1) {} } catch (e2) { evw('err:esc:go:' + (e2 && e2.message)); }
+      try { if (v) { v.style.filter = ''; } } catch (e3) {}
+      later(260, function () { SEQ = 0; lockIn(false); GRACE = CFG.grace; W.wsSeen = 0; ckSave('escape'); evw('ck:back'); });
+    });
+    return true; }
+  try { var CKP = root.FFF_CKPT || (root.FFF_CKPT = { alleys: {} }); if (!CKP.alleys) CKP.alleys = {}; CKP.alleys[KEY] = { key: KEY, entry: [ENTRY[0], ENTRY[1], 3], swap: ckSwap, escape: ckEscape, snap: ckSnap, stations: function () { return STREET.stations; }, state: function () { return CKF ? JSON.parse(JSON.stringify(CKF)) : null; } }; } catch (eCk) {}
   WS.seq = function () { return SEQ; };
   WS.ready = function () { return !!(inRoom() && !busy() && !W.scr && GRACE <= 0 && !SEQ && (typeof ambCtxOk !== 'function' || ambCtxOk())); };
   function introInfo() { var P = posted(), D = route().defenders, gs = D.groups.map(function (g) { var n = P.filter(function (p) { return p.grp === g; }).length; return n ? (g.name || 'a crew') + ' (' + n + ')' : null; }).filter(Boolean);
     return { total: P.length, groups: gs.join(', ').replace(/^./, function (c) { return c.toUpperCase(); }) }; }
-  function arrive() { var s = ST(), rt = route(); popRoom(); if (!s.st) { s.st = 'on'; sv(); }
+  function arrive() { var s = ST(), rt = route(); popRoom(); if (!s.st) { s.st = 'on'; sv(); } ckSave('arrive'); /* GGD-350: the one entrance checkpoint */
     if (!s.intro) { s.intro = 1; sv(); var id = rt.attacker.introChar, ch = null;
       try { ch = npc(id, W.ryo.x - 46, W.ryo.y - 20, -Math.PI / 2); waddle(ch, 0, 0); } catch (e) { ch = null; }
       later(250, function () { talk(rt.attacker.intro(introInfo()), function () { evw('intro:done');
@@ -76637,10 +76666,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ---------------- the frame ---------------- */
   var lastK = null;
   function frame(dt) { var k = room();
-    if (k !== lastK) { var was = lastK; lastK = k; if (k === KEY) { if (POPPED !== W.inside) popRoom(); } else { if (was === KEY) { if (DEF && DEF.leave) try { DEF.leave(); } catch (eL) {} /* MS_HOOK */ MEN.length = 0; HUD = null; WH = null; BIKE = null; resetThrowables(); AIMSVG = null; THR = null; POPVISIT = false; partyScale(false); rain(false); if (!SEQ) musDuck(null); if (LB) { LB.forEach(function (d) { d.remove(); }); LB = null; } } if (k === 'town' && was === KEY) alertSync(); } }
+    if (k !== lastK) { var was = lastK; lastK = k; if (k === KEY) { if (POPPED !== W.inside) popRoom(); } else { if (was === KEY) { if (DEF && DEF.leave) try { DEF.leave(); } catch (eL) {} /* MS_HOOK */ MEN.length = 0; HUD = null; WH = null; BIKE = null; resetThrowables(); AIMSVG = null; THR = null; POPVISIT = false; partyScale(false); rain(false); if (!SEQ) musDuck(null); if (LB) { LB.forEach(function (d) { d.remove(); }); LB = null; } try { var wLb = document.getElementById('world'); if (wLb && !document.querySelector('.wslb')) { wLb.classList.remove('wslbOn'); W.lbPad = 0; } } catch (eLb) {} } if (k === 'town' && was === KEY) alertSync(); } }
     if (k === 'town') { if (!frame._t || performance.now() - frame._t > 250) { frame._t = performance.now(); try { townTick(); } catch (e) { evw('err:town:' + (e && e.message)); } } return; }
     if (ALB && ALB.classList.contains('on')) ALB.classList.remove('on');
-    if (k !== KEY) return; dt = Math.min(0.1, dt || 0.016); if (DEF && DEF.tick) DEF.tick(dt); /* MS_HOOK: the twist clock */ ventTick(dt); if (GRACE > 0) GRACE -= dt; pickSprites(); aimTick();
+    if (k !== KEY) return; if (CKAOI) { CKAOI = 0; ckAoi(); } dt = Math.min(0.1, dt || 0.016); if (DEF && DEF.tick) DEF.tick(dt); /* MS_HOOK: the twist clock */ ventTick(dt); if (GRACE > 0) GRACE -= dt; pickSprites(); aimTick();
     if (W.ryo) { var h = hidden(), sq = h ? ' translateY(5px) scaleY(.88)' : ''; if ((W.ryo.sq || '') !== sq) { W.ryo.sq = sq || null; place(W.ryo, 0); } hidRead(h); }
     /* walking over a throwable picks it up; walking up to an unaware man's back is the Alley Cat (no label) */
     if (!busy() && W.ryo) { if (!CARRY) { var P = PICK.filter(function (q) { return Math.hypot(q.at[0] - W.ryo.x, q.at[1] - W.ryo.y) < 18; })[0]; if (P) pickUp(P); }
@@ -77188,6 +77217,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     /* cinematic letterbox: the sneaking cue (stays while the street is open; under the game HUD so nothing is covered) */
     '.wslb{position:absolute;left:0;right:0;height:40px;background:#000;z-index:410;pointer-events:none;transition:transform .6s cubic-bezier(.3,0,.2,1)}',
     '.wslb.t{top:0;transform:translateY(-100%)}.wslb.b{bottom:0;transform:translateY(100%)}.wslb.on{transform:none}',
+    /* GGD-350: the 40 px top bar used to sit OVER the top HUD (portrait / Switch / Heal / Menu clipped at y=40): the HUD cluster rides above the bars while they are up */
+    '#world.wslbOn #uiBadge{z-index:411!important}#world.wslbOn #wSwap{z-index:412!important}#world.wslbOn #uiRow{z-index:413!important}',
     /* title card + takeover stamp */
     '#wsCard{position:absolute;left:0;right:0;top:38%;z-index:3200;pointer-events:none;text-align:center;color:#f4ead2;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .6s}',
     '#wsCard.on{opacity:1;transform:none}#wsCard b{display:block;font:900 34px/1.05 "Noto Serif CJK JP","Hiragino Mincho ProN",serif;letter-spacing:.04em;text-shadow:0 2px 0 #17141a,0 0 18px rgba(0,0,0,.7)}',
@@ -77270,7 +77301,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     var nm = charName(route().attacker.whistleChar), lab = '\u266a ' + nm + '\u2019s whistle'; if (WH.textContent !== lab) WH.textContent = lab;
     var dis = !!(s.wh || s.st === 'done' || SEQ); if (WH.disabled !== dis) WH.disabled = dis; }
   function charName(id) { try { var C = root.ENGINE && ENGINE.chars ? ENGINE.chars() : null; if (C && C[id] && C[id].n) return String(C[id].n).split(' ')[0]; } catch (e) {} return ({ n13flip: 'Flip', c2_hustler: 'Hustler' })[id] || 'Ally'; }
-  function letterbox(on) { var w = $('#world'); if (!w) return; if (!LB || !LB[0].isConnected) { LB = ['t', 'b'].map(function (k) { var d = document.createElement('div'); d.className = 'wslb ' + k; w.appendChild(d); return d; }); }
+  function letterbox(on) { var w = $('#world'); if (!w) return; if (!LB || !LB[0].isConnected) { LB = ['t', 'b'].map(function (k) { var d = document.createElement('div'); d.className = 'wslb ' + k; w.appendChild(d); return d; }); w.classList.add('wslbOn'); W.lbPad = 44; /* GGD-350: the camera may run 44 px past the street's end so Ryo / Aoi at the entrance stand fully above the bottom bar */ }
     void LB[0].offsetWidth; LB.forEach(function (d) { d.classList.toggle('on', !!on); }); }
   WS.letterbox = function () { return !!(LB && LB[0].isConnected && LB[0].classList.contains('on')); };
   /* ---------------- pop the room ---------------- */
@@ -77286,7 +77317,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     try { var K = STREET.keeper, kid = has(K.id) ? K.id : K.alt; KEEP = npc(kid, K.x, K.y, 0); waddle(KEEP, 0, 0); } catch (eK) { KEEP = null; }
     if (s.st === 'done') { try { var ec = rt.attacker.endCrew || []; ec.slice(0, 2).forEach(function (id, i) { var p = npc(id, i ? 360 : 240, i ? 1040 : 640, i ? Math.PI : 0); waddle(p, 0, i ? Math.PI : 0); }); } catch (eP) {} }
     if (DEF && DEF.pop) { try { DEF.pop(); } catch (eD) { evw('err:mspop:' + (eD && eD.message)); } } /* MS_HOOK */
-    hud(); letterbox(s.st !== 'done'); evw('pop:' + MEN.length + ':' + rt.id);
+    hud(); letterbox(s.st !== 'done'); evw('pop:' + MEN.length + ':' + rt.id); ckSnap(); CKAOI = 1; /* GGD-350 */
   }
   WS.men = function () { return MEN.map(function (f) { return { k: f.key, id: f.id, x: Math.round(f.s.x), y: Math.round(f.s.y), fa: +f.fa.toFixed(2), st: f.st, q: +(f.wsQ || 0).toFixed(2), lock: +(f.hrLock || 0).toFixed(2), pz: f.pz, lure: f.lure ? f.lure.ph : null, alive: alive(f), h: Math.round(f.s.el.getBoundingClientRect().height) }; }); };
   /* ---------------- sight + hearing ---------------- */
@@ -77548,11 +77579,38 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
         var D = route().defenders; card(STREET.name, D.ground, 1700 + WS.cardHold);
         later(2500 + WS.cardHold, function () { W.dlg = false; W.cut = false; SEQ = 0; arrive(); }); }); }); }
   WS.enter = enter; WS.finaleWhenFree = finaleWhenFree;
+  /* GGD-350 (Erik): ONE checkpoint per alley, right at its entrance (written by arrive() / the escape re-entry via FFF_CKPT.save). No autosave inside an alley or mid-wave
+     (the save wrapper holds them until Ryo is out). A manual / forced save made in here is written AT the entrance with this street's men put back to the checkpoint state
+     (ckSwap), so a reload lands at the entrance with the crew re-posted. Escaping a fight (FFF_CKPT -> ckEscape): Ryo + Aoi go back to the entrance, every man of the street
+     is re-posted and BOTH waves reset (no partial wave 1 / wave 2 progress), the throwables are back, and the Alert goes up. Ch2 stealth streets only. */
+  var CKF = null, CKAOI = 0;
+  function ckKeys() { var o = []; try { var pre = route().pre; Object.keys(STREET.stations).forEach(function (id) { o.push(pre + id); }); } catch (e) {} return o; }
+  function ckSnap() { try { var f = S().f, o = {}; ckKeys().forEach(function (k) { o[k] = f[k] ? 1 : 0; }); CKF = { f: o, rode: ST().rode ? 1 : 0 }; } catch (e) { CKF = null; } }
+  function ckRestore() { if (!CKF) return; try { var f = S().f, s = ST(); Object.keys(CKF.f).forEach(function (k) { if (CKF.f[k]) f[k] = 1; else delete f[k]; }); if (CKF.rode) s.rode = 1; else delete s.rode; } catch (e) {} }
+  function ckSwap() { if (!CKF || !inRoom() || ST().st === 'done') return null; var f = S().f, s = ST(), cur = {}, hp = Object.prototype.hasOwnProperty, rd = s.rode, hadR = hp.call(s, 'rode');
+    Object.keys(CKF.f).forEach(function (k) { cur[k] = hp.call(f, k) ? f[k] : undefined; if (CKF.f[k]) f[k] = 1; else delete f[k]; }); if (CKF.rode) s.rode = 1; else delete s.rode;
+    return function () { Object.keys(cur).forEach(function (k) { if (cur[k] === undefined) delete f[k]; else f[k] = cur[k]; }); if (hadR) s.rode = rd; else delete s.rode; }; }
+  function ckAoi() { try { var r = W.ryo, a = W.aoi; if (!r || !a || Math.hypot(r.x - ENTRY[0], r.y - ENTRY[1]) > 6) return; var p = landPt(ENTRY[0] + 36, ENTRY[1] + 14); a.x = p[0]; a.y = p[1]; a.v = 0; place(a, 0); try { c2SideTrail(); } catch (e1) {} } catch (e) {} } /* Aoi beside Ryo at the entrance (not 65 px behind him, under the bar) */
+  function ckSave(w) { try { var K = root.FFF_CKPT; if (K && K.save) { K.save(KEY, w); evw('ck:save:' + w); } } catch (e) {} }
+  function ckEscape() {
+    if (!inRoom() || ST().st === 'done' || SEQ) return false;
+    var s = ST(), A = AL(), v = wv(); evw('ck:escape:' + (s.esc | 0)); s.esc = (s.esc | 0) + 1; SEQ = 1; lockIn(true); W.path = [];
+    if (!s.seen) markSeen('escape'); /* the street fills its Alert notch when Ryo is back on the map */
+    else { A.n = Math.min(5, (A.n | 0) + 1); NEWAT = performance.now(); sv(); evw('alert:esc:' + A.n); } /* already noticed here: every escape adds another */
+    ckRestore(); W.waveQ = null; W.wavePend = null; W.wsOP = 0; W.wsSeen = 0; W.wsHeardQ = null; W.hid = null; W.hidT = -9; PRE = null; LASTQ = null; W.tagSig = '';
+    try { dip(true, 260); } catch (e0) {}
+    later(300, function () {
+      try { resetThrowables(); if (DEF && DEF.leave) DEF.leave(); POPPED = null; W.dlg = false; W.cut = false; c2Go(KEY); W.cut = true; try { camera(true); } catch (e1) {} } catch (e2) { evw('err:esc:go:' + (e2 && e2.message)); }
+      try { if (v) { v.style.filter = ''; } } catch (e3) {}
+      later(260, function () { SEQ = 0; lockIn(false); GRACE = CFG.grace; W.wsSeen = 0; ckSave('escape'); evw('ck:back'); });
+    });
+    return true; }
+  try { var CKP = root.FFF_CKPT || (root.FFF_CKPT = { alleys: {} }); if (!CKP.alleys) CKP.alleys = {}; CKP.alleys[KEY] = { key: KEY, entry: [ENTRY[0], ENTRY[1], 3], swap: ckSwap, escape: ckEscape, snap: ckSnap, stations: function () { return STREET.stations; }, state: function () { return CKF ? JSON.parse(JSON.stringify(CKF)) : null; } }; } catch (eCk) {}
   WS.seq = function () { return SEQ; };
   WS.ready = function () { return !!(inRoom() && !busy() && !W.scr && GRACE <= 0 && !SEQ && (typeof ambCtxOk !== 'function' || ambCtxOk())); };
   function introInfo() { var P = posted(), D = route().defenders, gs = D.groups.map(function (g) { var n = P.filter(function (p) { return p.grp === g; }).length; return n ? (g.name || 'a crew') + ' (' + n + ')' : null; }).filter(Boolean);
     return { total: P.length, groups: gs.join(', ').replace(/^./, function (c) { return c.toUpperCase(); }) }; }
-  function arrive() { var s = ST(), rt = route(); popRoom(); if (!s.st) { s.st = 'on'; sv(); }
+  function arrive() { var s = ST(), rt = route(); popRoom(); if (!s.st) { s.st = 'on'; sv(); } ckSave('arrive'); /* GGD-350: the one entrance checkpoint */
     if (!s.intro) { s.intro = 1; sv(); var id = rt.attacker.introChar, ch = null;
       try { ch = npc(id, W.ryo.x - 46, W.ryo.y - 20, -Math.PI / 2); waddle(ch, 0, 0); } catch (e) { ch = null; }
       later(250, function () { talk(rt.attacker.intro(introInfo()), function () { evw('intro:done');
@@ -77694,10 +77752,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ---------------- the frame ---------------- */
   var lastK = null;
   function frame(dt) { var k = room();
-    if (k !== lastK) { var was = lastK; lastK = k; if (k === KEY) { if (POPPED !== W.inside) popRoom(); } else { if (was === KEY) { if (DEF && DEF.leave) try { DEF.leave(); } catch (eL) {} /* MS_HOOK */ MEN.length = 0; HUD = null; WH = null; BIKE = null; resetThrowables(); AIMSVG = null; THR = null; POPVISIT = false; partyScale(false); rain(false); if (!SEQ) musDuck(null); if (LB) { LB.forEach(function (d) { d.remove(); }); LB = null; } } if (k === 'town' && was === KEY) alertSync(); } }
+    if (k !== lastK) { var was = lastK; lastK = k; if (k === KEY) { if (POPPED !== W.inside) popRoom(); } else { if (was === KEY) { if (DEF && DEF.leave) try { DEF.leave(); } catch (eL) {} /* MS_HOOK */ MEN.length = 0; HUD = null; WH = null; BIKE = null; resetThrowables(); AIMSVG = null; THR = null; POPVISIT = false; partyScale(false); rain(false); if (!SEQ) musDuck(null); if (LB) { LB.forEach(function (d) { d.remove(); }); LB = null; } try { var wLb = document.getElementById('world'); if (wLb && !document.querySelector('.wslb')) { wLb.classList.remove('wslbOn'); W.lbPad = 0; } } catch (eLb) {} } if (k === 'town' && was === KEY) alertSync(); } }
     if (k === 'town') { if (!frame._t || performance.now() - frame._t > 250) { frame._t = performance.now(); try { townTick(); } catch (e) { evw('err:town:' + (e && e.message)); } } return; }
     if (ALB && ALB.classList.contains('on')) ALB.classList.remove('on');
-    if (k !== KEY) return; dt = Math.min(0.1, dt || 0.016); if (DEF && DEF.tick) DEF.tick(dt); /* MS_HOOK: the twist clock */ ventTick(dt); if (GRACE > 0) GRACE -= dt; pickSprites(); aimTick();
+    if (k !== KEY) return; if (CKAOI) { CKAOI = 0; ckAoi(); } dt = Math.min(0.1, dt || 0.016); if (DEF && DEF.tick) DEF.tick(dt); /* MS_HOOK: the twist clock */ ventTick(dt); if (GRACE > 0) GRACE -= dt; pickSprites(); aimTick();
     if (W.ryo) { var h = hidden(), sq = h ? ' translateY(5px) scaleY(.88)' : ''; if ((W.ryo.sq || '') !== sq) { W.ryo.sq = sq || null; place(W.ryo, 0); } hidRead(h); }
     /* walking over a throwable picks it up; walking up to an unaware man's back is the Alley Cat (no label) */
     if (!busy() && W.ryo) { if (!CARRY) { var P = PICK.filter(function (q) { return Math.hypot(q.at[0] - W.ryo.x, q.at[1] - W.ryo.y) < 18; })[0]; if (P) pickUp(P); }
@@ -78168,12 +78226,12 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       gate: { r: [4650, 3330, 4750, 3420], at: [4700, 3372], out: [4700, 3406] }, townNpcAt: [4660, 3372], /* GGD-323: off the Minato-so lobby door (4396-4566) */ entry: [300, 1770], alley: [214, 1700], roofX: 92,
       lamps: [{ x: 300, y: 1690, r: 90 }, { x: 300, y: 1180, r: 70 }, { x: 300, y: 890, r: 80 }, { x: 300, y: 560, r: 70 }],
       stations: {
-        r1: { x: 222, y: 1590, fa: -0.26, rng: 190, ang: 28, pose: 'idle' }, r2: { x: 386, y: 1606, fa: 3.49, rng: 170, ang: 28, pose: 'idle' },
-        r3: { x: 228, y: 1410, fa: -0.61, rng: 220, ang: 27, pose: 'smoke' },
-        r4: { x: 315, y: 1118, fa: 1.57, rng: 230, ang: 30, pose: 'pace', pace: [250, 380] }, r5: { x: 380, y: 950, fa: 3.32, rng: 150, ang: 30, pose: 'idle' },
+        r1: { x: 222, y: 1470, fa: -0.26, rng: 190, ang: 28, pose: 'idle' }, r2: { x: 386, y: 1486, fa: 3.49, rng: 170, ang: 28, pose: 'idle' },
+        r3: { x: 228, y: 1290, fa: -0.61, rng: 220, ang: 27, pose: 'smoke' },
+        r4: { x: 315, y: 998, fa: 1.57, rng: 230, ang: 30, pose: 'pace', pace: [250, 380] }, r5: { x: 380, y: 830, fa: 3.32, rng: 150, ang: 30, pose: 'idle' },
         r6: { x: 420, y: 288, fa: 2.27, rng: 320, ang: 24, pose: 'bike', scout: 1, bike: [442, 318] },
-        x1: { x: 300, y: 1330, fa: -1.57, rng: 180, ang: 30, pose: 'idle', extra: 1 }, x2: { x: 250, y: 620, fa: 0, rng: 200, ang: 30, pose: 'idle', extra: 1 },
-        x3: { x: 428, y: 760, fa: 3.14, rng: 220, ang: 28, pose: 'idle', extra: 1, layer: 'up' } },
+        x1: { x: 300, y: 1210, fa: -1.57, rng: 180, ang: 30, pose: 'idle', extra: 1 }, x2: { x: 250, y: 500, fa: 0, rng: 200, ang: 30, pose: 'idle', extra: 1 },
+        x3: { x: 428, y: 640, fa: 3.14, rng: 220, ang: 28, pose: 'idle', extra: 1, layer: 'up' } },
       hides: [R16('vend', 356, 1480), R16('door', 212, 1700), R16('bikes', 340, 1268), R16('bins', 230, 862), R16('shrine', 300, 676), R16('bikes2', 356, 562), R16('dump', 224, 422)],
       peeks: [], keeper: null, /* Erik t1449u: scenery only */
       scoutPath: [[444, 190], [444, -90]],
@@ -78720,6 +78778,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     /* cinematic letterbox: the sneaking cue (stays while the street is open; under the game HUD so nothing is covered) */
     '.wslb{position:absolute;left:0;right:0;height:40px;background:#000;z-index:410;pointer-events:none;transition:transform .6s cubic-bezier(.3,0,.2,1)}',
     '.wslb.t{top:0;transform:translateY(-100%)}.wslb.b{bottom:0;transform:translateY(100%)}.wslb.on{transform:none}',
+    /* GGD-350: the 40 px top bar used to sit OVER the top HUD (portrait / Switch / Heal / Menu clipped at y=40): the HUD cluster rides above the bars while they are up */
+    '#world.wslbOn #uiBadge{z-index:411!important}#world.wslbOn #wSwap{z-index:412!important}#world.wslbOn #uiRow{z-index:413!important}',
     /* title card + takeover stamp */
     '#wsCard{position:absolute;left:0;right:0;top:38%;z-index:3200;pointer-events:none;text-align:center;color:#f4ead2;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .6s}',
     '#wsCard.on{opacity:1;transform:none}#wsCard b{display:block;font:900 34px/1.05 "Noto Serif CJK JP","Hiragino Mincho ProN",serif;letter-spacing:.04em;text-shadow:0 2px 0 #17141a,0 0 18px rgba(0,0,0,.7)}',
@@ -78802,7 +78862,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     var nm = charName(route().attacker.whistleChar), lab = '\u266a ' + nm + '\u2019s whistle'; if (WH.textContent !== lab) WH.textContent = lab;
     var dis = !!(s.wh || s.st === 'done' || SEQ); if (WH.disabled !== dis) WH.disabled = dis; }
   function charName(id) { try { var C = root.ENGINE && ENGINE.chars ? ENGINE.chars() : null; if (C && C[id] && C[id].n) return String(C[id].n).split(' ')[0]; } catch (e) {} return ({ n13flip: 'Flip', c2_hustler: 'Hustler' })[id] || 'Ally'; }
-  function letterbox(on) { var w = $('#world'); if (!w) return; if (!LB || !LB[0].isConnected) { LB = ['t', 'b'].map(function (k) { var d = document.createElement('div'); d.className = 'wslb ' + k; w.appendChild(d); return d; }); }
+  function letterbox(on) { var w = $('#world'); if (!w) return; if (!LB || !LB[0].isConnected) { LB = ['t', 'b'].map(function (k) { var d = document.createElement('div'); d.className = 'wslb ' + k; w.appendChild(d); return d; }); w.classList.add('wslbOn'); W.lbPad = 44; /* GGD-350: the camera may run 44 px past the street's end so Ryo / Aoi at the entrance stand fully above the bottom bar */ }
     void LB[0].offsetWidth; LB.forEach(function (d) { d.classList.toggle('on', !!on); }); }
   WS.letterbox = function () { return !!(LB && LB[0].isConnected && LB[0].classList.contains('on')); };
   /* ---------------- pop the room ---------------- */
@@ -78818,7 +78878,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     try { var K = STREET.keeper, kid = has(K.id) ? K.id : K.alt; KEEP = npc(kid, K.x, K.y, 0); waddle(KEEP, 0, 0); } catch (eK) { KEEP = null; }
     if (s.st === 'done') { try { var ec = rt.attacker.endCrew || []; ec.slice(0, 2).forEach(function (id, i) { var p = npc(id, i ? 360 : 240, i ? 1040 : 640, i ? Math.PI : 0); waddle(p, 0, i ? Math.PI : 0); }); } catch (eP) {} }
     if (DEF && DEF.pop) { try { DEF.pop(); } catch (eD) { evw('err:mspop:' + (eD && eD.message)); } } /* MS_HOOK */
-    hud(); letterbox(s.st !== 'done'); evw('pop:' + MEN.length + ':' + rt.id);
+    hud(); letterbox(s.st !== 'done'); evw('pop:' + MEN.length + ':' + rt.id); ckSnap(); CKAOI = 1; /* GGD-350 */
   }
   WS.men = function () { return MEN.map(function (f) { return { k: f.key, id: f.id, x: Math.round(f.s.x), y: Math.round(f.s.y), fa: +f.fa.toFixed(2), st: f.st, q: +(f.wsQ || 0).toFixed(2), lock: +(f.hrLock || 0).toFixed(2), pz: f.pz, lure: f.lure ? f.lure.ph : null, alive: alive(f), h: Math.round(f.s.el.getBoundingClientRect().height) }; }); };
   /* ---------------- sight + hearing ---------------- */
@@ -79080,11 +79140,38 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
         var D = route().defenders; card(STREET.name, D.ground, 1700 + WS.cardHold);
         later(2500 + WS.cardHold, function () { W.dlg = false; W.cut = false; SEQ = 0; arrive(); }); }); }); }
   WS.enter = enter; WS.finaleWhenFree = finaleWhenFree;
+  /* GGD-350 (Erik): ONE checkpoint per alley, right at its entrance (written by arrive() / the escape re-entry via FFF_CKPT.save). No autosave inside an alley or mid-wave
+     (the save wrapper holds them until Ryo is out). A manual / forced save made in here is written AT the entrance with this street's men put back to the checkpoint state
+     (ckSwap), so a reload lands at the entrance with the crew re-posted. Escaping a fight (FFF_CKPT -> ckEscape): Ryo + Aoi go back to the entrance, every man of the street
+     is re-posted and BOTH waves reset (no partial wave 1 / wave 2 progress), the throwables are back, and the Alert goes up. Ch2 stealth streets only. */
+  var CKF = null, CKAOI = 0;
+  function ckKeys() { var o = []; try { var pre = route().pre; Object.keys(STREET.stations).forEach(function (id) { o.push(pre + id); }); } catch (e) {} return o; }
+  function ckSnap() { try { var f = S().f, o = {}; ckKeys().forEach(function (k) { o[k] = f[k] ? 1 : 0; }); CKF = { f: o, rode: ST().rode ? 1 : 0 }; } catch (e) { CKF = null; } }
+  function ckRestore() { if (!CKF) return; try { var f = S().f, s = ST(); Object.keys(CKF.f).forEach(function (k) { if (CKF.f[k]) f[k] = 1; else delete f[k]; }); if (CKF.rode) s.rode = 1; else delete s.rode; } catch (e) {} }
+  function ckSwap() { if (!CKF || !inRoom() || ST().st === 'done') return null; var f = S().f, s = ST(), cur = {}, hp = Object.prototype.hasOwnProperty, rd = s.rode, hadR = hp.call(s, 'rode');
+    Object.keys(CKF.f).forEach(function (k) { cur[k] = hp.call(f, k) ? f[k] : undefined; if (CKF.f[k]) f[k] = 1; else delete f[k]; }); if (CKF.rode) s.rode = 1; else delete s.rode;
+    return function () { Object.keys(cur).forEach(function (k) { if (cur[k] === undefined) delete f[k]; else f[k] = cur[k]; }); if (hadR) s.rode = rd; else delete s.rode; }; }
+  function ckAoi() { try { var r = W.ryo, a = W.aoi; if (!r || !a || Math.hypot(r.x - ENTRY[0], r.y - ENTRY[1]) > 6) return; var p = landPt(ENTRY[0] + 36, ENTRY[1] + 14); a.x = p[0]; a.y = p[1]; a.v = 0; place(a, 0); try { c2SideTrail(); } catch (e1) {} } catch (e) {} } /* Aoi beside Ryo at the entrance (not 65 px behind him, under the bar) */
+  function ckSave(w) { try { var K = root.FFF_CKPT; if (K && K.save) { K.save(KEY, w); evw('ck:save:' + w); } } catch (e) {} }
+  function ckEscape() {
+    if (!inRoom() || ST().st === 'done' || SEQ) return false;
+    var s = ST(), A = AL(), v = wv(); evw('ck:escape:' + (s.esc | 0)); s.esc = (s.esc | 0) + 1; SEQ = 1; lockIn(true); W.path = [];
+    if (!s.seen) markSeen('escape'); /* the street fills its Alert notch when Ryo is back on the map */
+    else { A.n = Math.min(5, (A.n | 0) + 1); NEWAT = performance.now(); sv(); evw('alert:esc:' + A.n); } /* already noticed here: every escape adds another */
+    ckRestore(); W.waveQ = null; W.wavePend = null; W.wsOP = 0; W.wsSeen = 0; W.wsHeardQ = null; W.hid = null; W.hidT = -9; PRE = null; LASTQ = null; W.tagSig = '';
+    try { dip(true, 260); } catch (e0) {}
+    later(300, function () {
+      try { resetThrowables(); if (DEF && DEF.leave) DEF.leave(); POPPED = null; W.dlg = false; W.cut = false; c2Go(KEY); W.cut = true; try { camera(true); } catch (e1) {} } catch (e2) { evw('err:esc:go:' + (e2 && e2.message)); }
+      try { if (v) { v.style.filter = ''; } } catch (e3) {}
+      later(260, function () { SEQ = 0; lockIn(false); GRACE = CFG.grace; W.wsSeen = 0; ckSave('escape'); evw('ck:back'); });
+    });
+    return true; }
+  try { var CKP = root.FFF_CKPT || (root.FFF_CKPT = { alleys: {} }); if (!CKP.alleys) CKP.alleys = {}; CKP.alleys[KEY] = { key: KEY, entry: [ENTRY[0], ENTRY[1], 3], swap: ckSwap, escape: ckEscape, snap: ckSnap, stations: function () { return STREET.stations; }, state: function () { return CKF ? JSON.parse(JSON.stringify(CKF)) : null; } }; } catch (eCk) {}
   WS.seq = function () { return SEQ; };
   WS.ready = function () { return !!(inRoom() && !busy() && !W.scr && GRACE <= 0 && !SEQ && (typeof ambCtxOk !== 'function' || ambCtxOk())); };
   function introInfo() { var P = posted(), D = route().defenders, gs = D.groups.map(function (g) { var n = P.filter(function (p) { return p.grp === g; }).length; return n ? (g.name || 'a crew') + ' (' + n + ')' : null; }).filter(Boolean);
     return { total: P.length, groups: gs.join(', ').replace(/^./, function (c) { return c.toUpperCase(); }) }; }
-  function arrive() { var s = ST(), rt = route(); popRoom(); if (!s.st) { s.st = 'on'; sv(); }
+  function arrive() { var s = ST(), rt = route(); popRoom(); if (!s.st) { s.st = 'on'; sv(); } ckSave('arrive'); /* GGD-350: the one entrance checkpoint */
     if (!s.intro) { s.intro = 1; sv(); var id = rt.attacker.introChar, ch = null;
       try { ch = npc(id, W.ryo.x - 46, W.ryo.y - 20, -Math.PI / 2); waddle(ch, 0, 0); } catch (e) { ch = null; }
       later(250, function () { talk(rt.attacker.intro(introInfo()), function () { evw('intro:done');
@@ -79226,10 +79313,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ---------------- the frame ---------------- */
   var lastK = null;
   function frame(dt) { var k = room();
-    if (k !== lastK) { var was = lastK; lastK = k; if (k === KEY) { if (POPPED !== W.inside) popRoom(); } else { if (was === KEY) { if (DEF && DEF.leave) try { DEF.leave(); } catch (eL) {} /* MS_HOOK */ MEN.length = 0; HUD = null; WH = null; BIKE = null; resetThrowables(); AIMSVG = null; THR = null; POPVISIT = false; partyScale(false); rain(false); if (!SEQ) musDuck(null); if (LB) { LB.forEach(function (d) { d.remove(); }); LB = null; } } if (k === 'town' && was === KEY) alertSync(); } }
+    if (k !== lastK) { var was = lastK; lastK = k; if (k === KEY) { if (POPPED !== W.inside) popRoom(); } else { if (was === KEY) { if (DEF && DEF.leave) try { DEF.leave(); } catch (eL) {} /* MS_HOOK */ MEN.length = 0; HUD = null; WH = null; BIKE = null; resetThrowables(); AIMSVG = null; THR = null; POPVISIT = false; partyScale(false); rain(false); if (!SEQ) musDuck(null); if (LB) { LB.forEach(function (d) { d.remove(); }); LB = null; } try { var wLb = document.getElementById('world'); if (wLb && !document.querySelector('.wslb')) { wLb.classList.remove('wslbOn'); W.lbPad = 0; } } catch (eLb) {} } if (k === 'town' && was === KEY) alertSync(); } }
     if (k === 'town') { if (!frame._t || performance.now() - frame._t > 250) { frame._t = performance.now(); try { townTick(); } catch (e) { evw('err:town:' + (e && e.message)); } } return; }
     if (ALB && ALB.classList.contains('on')) ALB.classList.remove('on');
-    if (k !== KEY) return; dt = Math.min(0.1, dt || 0.016); if (DEF && DEF.tick) DEF.tick(dt); /* MS_HOOK: the twist clock */ ventTick(dt); if (GRACE > 0) GRACE -= dt; pickSprites(); aimTick();
+    if (k !== KEY) return; if (CKAOI) { CKAOI = 0; ckAoi(); } dt = Math.min(0.1, dt || 0.016); if (DEF && DEF.tick) DEF.tick(dt); /* MS_HOOK: the twist clock */ ventTick(dt); if (GRACE > 0) GRACE -= dt; pickSprites(); aimTick();
     if (W.ryo) { var h = hidden(), sq = h ? ' translateY(5px) scaleY(.88)' : ''; if ((W.ryo.sq || '') !== sq) { W.ryo.sq = sq || null; place(W.ryo, 0); } hidRead(h); }
     /* walking over a throwable picks it up; walking up to an unaware man's back is the Alley Cat (no label) */
     if (!busy() && W.ryo) { if (!CARRY) { var P = PICK.filter(function (q) { return Math.hypot(q.at[0] - W.ryo.x, q.at[1] - W.ryo.y) < 18; })[0]; if (P) pickUp(P); }
@@ -86009,6 +86096,7 @@ function svPendTick() {
   SV.pendTo = 0; if (!SV.pend || SV.reloading) return;
   var why = svBusy();
   if (why && Date.now() - SV.pendT < 180000) { SV.pend = why; SV.pendTo = setTimeout(svPendTick, 400); return; }
+  var ck = ckLock(); if (ck) { SV.pend = ck; SV.pendTo = setTimeout(svPendTick, 400); return; } /* GGD-350: never inside an alley, mid-wave or within danger distance of an enemy: wait for the calm */
   SV.force = 1; var ok = false; try { ok = save(); } catch (e) {} SV.force = 0;
   ev('world:save:' + (why ? 'defer:cap:' + why : 'calm') + ':' + (ok ? 1 : 0));
 }
@@ -86016,11 +86104,12 @@ function svDefer(why) { if (!SV.pend) { SV.pendT = Date.now(); SV.defers++; ev('
 var save40 = save;
 save = function () {
   if (SV.reloading) return false;
-  var why = (built && W.placed && !SV.force) ? (svBusy() || svFoeLock()) : '';
+  var why = (built && W.placed && !SV.force) ? (svBusy() || svFoeLock() || ckLock()) : '';
   if (why) { svDefer(why); return true; } /* true: it will be written; nothing is lost while the game stays open */
   var hadPend = !!SV.pend; SV.pend = ''; if (SV.pendTo) { clearTimeout(SV.pendTo); SV.pendTo = 0; }
-  var ok = save40.apply(this, arguments);
-  if (ok) { if (hadPend) SV.calmW++; svInd(false); }
+  var ok, ckU = null; try { ckU = ckSwapOut(); } catch (eCk) {} /* GGD-350: a save made in an alley is written with the crew back at the checkpoint (position: intSaveAt = the entrance) */
+  try { ok = save40.apply(this, arguments); } finally { try { if (ckU) ckU(); } catch (eCu) {} }
+  if (ok) { if (hadPend) SV.calmW++; try { ckSafeNote(); } catch (eCs) {} svInd(false); }
   return ok;
 };
 /* the Saving... / Saved pill (CSS transitions + two timeouts; nothing runs while it is hidden) */
@@ -86384,6 +86473,48 @@ phSavesScreen = function () { var r = phSavesScreen40.apply(this, arguments); sv
   '#svCode textarea:focus{outline:2px solid #ffcf40;outline-offset:0;}#svCode .svc-acts{display:flex;gap:8px;}#result.gover #goActs{display:flex;flex-direction:column;gap:8px;width:100%;max-width:360px;margin:10px auto 0;}#result.gover .go-b{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;gap:3px;font-size:17px;}#result.gover .go-b small{font-size:11px;font-weight:600;opacity:.75;}#result.gover .go-ask{margin:0 0 4px;text-align:center;color:#f4f1ea;font:800 16px/1.3 system-ui;}#result.gover .go-ask small{display:block;margin-top:4px;font-weight:600;font-size:12px;opacity:.75;}#result.gover .go-b:focus-visible{outline:2px solid #ffcf40;outline-offset:2px;}#svCode .svc-acts.col{flex-direction:column;}#svCode .svc-acts.col .fff-btn{min-height:54px;font-size:16px;}#wpause.sv-on .sv-bk{margin-left:auto;min-height:34px;padding:0 14px;border:0;background:rgba(18,16,40,.6);box-shadow:inset 0 0 0 1px rgba(255,207,64,.45);clip-path:polygon(0 5px,5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%);color:#f4f1ea;font:800 12px/1 -apple-system,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;}#svCode .fff-btn{min-height:46px;padding:0 8px;white-space:nowrap;}';
   document.head.appendChild(st); })();
 root.FFF_SV.quick = svQuick; root.FFF_SV.menuWhy = menuWhy; root.FFF_SV.put = svPut; root.FFF_SV.valid = svValid; root.FFF_SV.busy = svBusy; root.FFF_SV.recover = svRecover; root.FFF_SV.codeMake = svCodeMake; root.FFF_SV.codeRead = svCodeRead; root.FFF_SV.loadText = svLoadText; root.FFF_SV.ind = svInd;
+
+/* ---------- GGD-350: alley-entrance checkpoint + escape retreat (Ch2 only; Chapter 1 never has a c2Room) ----------
+ * Alleys (the Ch2 stealth streets) register themselves in FFF_CKPT.alleys[roomKey] (entry, swap, escape). Rules:
+ *  - ONE checkpoint per alley, at its entrance (the stealth module calls FFF_CKPT.save when Ryo arrives and after an escape retreat).
+ *  - no autosave inside an alley, mid-wave, or within CK_DANGER px of an enemy: the autosave waits (svDefer / svPendTick) until it is calm.
+ *    A manual / forced save inside an alley is written at the entrance with the street's men back at their checkpoint state.
+ *  - open streets (c2 town): the position of the last autosave that was clear of every enemy is the safe spot; escaping a fight returns Ryo + Aoi there
+ *    with a brief re-tag cooldown. */
+var CK_DANGER = 260;
+var CKP = root.FFF_CKPT || (root.FFF_CKPT = { alleys: {} }); if (!CKP.alleys) CKP.alleys = {};
+CKP.safe = CKP.safe || null;
+function ckAlley() { try { var k = c2Room(); return k ? (CKP.alleys[k] || null) : null; } catch (e) { return null; } }
+function ckDanger() {
+  try { if (c2Room() !== 'town' || !W.ryo) return '';
+    if (W.waveQ || W.wavePend) return 'wave';
+    var r = W.ryo, L = (W.dgF || []).concat(W.foes || []), i, f, s;
+    for (i = 0; i < L.length; i++) { f = L[i]; s = f && (f.s || f); if (!s || typeof s.x !== 'number' || !s.el || !s.el.isConnected || f.off || f.downed || f.dead || s.el.style.visibility === 'hidden') continue;
+      if (Math.hypot(s.x - r.x, s.y - r.y) < CK_DANGER) return 'danger'; }
+  } catch (e) {} return ''; }
+function ckLock() { if (SV.ck) return ''; if (ckAlley()) return 'alley'; return ckDanger(); }
+function ckSwapOut() { var A = ckAlley(); return A && A.swap ? A.swap() : null; }
+function ckSafeNote() { try { if (c2Room() !== 'town' || !W.ryo || ckDanger()) return; CKP.safe = { x: Math.round(W.ryo.x), y: Math.round(W.ryo.y), t: Date.now() }; } catch (e) {} }
+CKP.save = function (key, why) { var f0 = SV.force, c0 = SV.ck; SV.force = 1; SV.ck = 1; var ok = false; try { ok = save(); } catch (e) {} SV.force = f0; SV.ck = c0; ev('world:ck:save:' + (key || '') + ':' + (why || '') + ':' + (ok ? 1 : 0)); return ok; };
+/* a save made inside an alley lands at the entrance */
+var isa40 = intSaveAt;
+intSaveAt = function () { var r = isa40.apply(this, arguments); try { var A = r && ckAlley(); if (A) { r.x = A.entry[0]; r.y = A.entry[1]; r.d = A.entry[2] | 0; } } catch (e) {} return r; };
+/* escaping: alley -> entrance checkpoint (the module re-posts the crew); open street -> the last safe autosave spot */
+function ckSafeSpot() { var p = CKP.safe; if (p && typeof p.x === 'number') return p;
+  try { var o = JSON.parse(SV.lastGood || localStorage.getItem('fff_world') || 'null'); if (o && !o.int && typeof o.x === 'number') return { x: o.x, y: o.y, t: 0, fromSave: 1 }; } catch (e) {} return null; }
+function ckSafeReturn() {
+  try { if (c2Room() !== 'town' || !W.ryo || W.dgFight || W.dlg || W.cut) return false; var p = ckSafeSpot(); if (!p) return false;
+    W.path = []; W.arrive = null; W.ryo.v = 0; W.ryo.moving = false; W.ryo.x = p.x; W.ryo.y = p.y; place(W.ryo, 0);
+    if (W.aoi) { W.aoi.x = p.x; W.aoi.y = p.y + 26; W.aoi.v = 0; place(W.aoi, 0); } try { resetTrail(p.x, p.y, 3); } catch (e1) {}
+    try { camera(true); } catch (e2) {} W.cool = Math.max(W.cool || 0, 3); W.c2v2Grace = performance.now() + 6000; W.tagSig = '';
+    ev('world:ck:safe:return:' + p.x + ',' + p.y); return true; } catch (e) { return false; } }
+var esc40 = escaped;
+escaped = function (st) { var r = esc40.apply(this, arguments);
+  try { var c = st && st.ctx; if (c && c.dg === 'c2') { var rk = c2Room(), A = rk && CKP.alleys[rk];
+      if (A) setTimeout(function () { try { A.escape(); } catch (e) { ev('world:ck:err:esc:' + (e && e.message)); } }, 180);
+      else if (rk === 'town') setTimeout(ckSafeReturn, 160); } } catch (e) {}
+  return r; };
+CKP.safeSpot = ckSafeSpot; CKP.danger = ckDanger; CKP.lock = ckLock;
 /* @@FFF_SAVESOLID_END */
 
 /* v6.5.31 sit art (generated) */
