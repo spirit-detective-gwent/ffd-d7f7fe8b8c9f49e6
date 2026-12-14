@@ -20,7 +20,8 @@ def body(path):
     assert NEEDLE in t, 'h.body: world-state anchor not found'
     return t.replace(NEEDLE, 'root.__ev=function(s){return eval(s)};' + NEEDLE, 1)
 async def ev(pg, code):
-    return await pg.evaluate("(c)=>{var r=window.__ev(c);try{return (typeof r==='string')?r:JSON.stringify(r===undefined?null:r)}catch(e){return String(r)}}", code)
+    """strings and numbers/booleans come back as-is; objects and arrays come back as a JSON string (callers json.loads them, e.g. J())."""
+    return await pg.evaluate("(c)=>{var r=window.__ev(c);if(r===undefined)return null;if(r===null||typeof r!=='object')return (typeof r==='function')?String(r):r;try{return JSON.stringify(r)}catch(e){return String(r)}}", code)
 async def skipall(pg, n=10):
     for i in range(n):
         c = await pg.evaluate(SK)
