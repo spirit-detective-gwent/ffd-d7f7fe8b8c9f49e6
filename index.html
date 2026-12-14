@@ -84390,9 +84390,106 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       if (n >= 7) return [b.x + ds[j][0] * 40 * n, b.y + ds[j][1] * 40 * n]; if (n > bn) { bn = n; best = [b.x + ds[j][0] * 40 * n, b.y + ds[j][1] * 40 * n]; } }
     return best; }
   function scAoi(L, eg, cb) { var r = W.ryo, a = W.aoi; if (eg || !a || !a.el || L.length < 2) { sc(L, cb); return; }
-    sc(L.slice(0, 1), function () { W.cut = true; W.dlg = true; aoiTo(r.x + 4, r.y + 90, 230, function () { var bb = spr('hbBan'); c2Face(a, bb ? bb.x : r.x + 80, r.y); aoiLie(); W.camFocus = [r, a, bb].filter(Boolean); try { wShake(); } catch (eW) {} sc(L.slice(1), cb); }); }); }
+    sc(L.slice(0, 1), function () { W.cut = true; W.dlg = true; var bb0 = spr('hbBan'); /* GGD-342: she runs in to Ban's shoulder (he is facing Ryo, not her); the camera pushes in on the two of them first (the Ch1 sotaCam + bake pair, as hhDrop uses) */
+      function go() { var k = k342(), cam = typeof sotaCamTo === 'function' && typeof sotaCamBase === 'function' && typeof sotaView === 'function' && W.S && bb0;
+        if (cam) { try { W.camFocus = [r, bb0]; camera(true); var ccx = (bb0.x + r.x) / 2 + 12, ccy = (bb0.y + r.y) / 2 + 6; R._chV = sotaView(W.S * 2.2, [ccx, ccy]); R._chV0 = { S: W.S, x: W.cam.x, y: W.cam.y }; bakeAn(R._chV0, R._chV, 700); sotaCamTo(W.S * 2.2, [ccx, ccy], 700, function () {}); } catch (eC) { cam = false; } }
+        aoiTo(bb0 ? bb0.x - 24 : r.x + 4, bb0 ? bb0.y + 4 : r.y + 90, 230, function () { var bb = spr('hbBan');
+          banCheck342(bb, a, r, function () { W.camFocus = [r, a, bb].filter(Boolean);
+            if (cam) { try { bakeAn(R._chV, R._chV0, Math.round(700 * k)); sotaCamBase(Math.round(700 * k), function () { try { sotaCamEnd(); bakeEnd(); } catch (e6) {} }); } catch (eB) {} }
+            sc(L.slice(1), cb); }); }); }
+      try { if (window.FFF_SCAM && FFF_SCAM.after) FFF_SCAM.after(go); else go(); } catch (eA) { go(); } }); }
+
+  /* ===== GGD-342 (Erik): Ban's no-look shoulder check on Aoi (hitstop, flash + sparks, shake, skid dust, layered sound) and Sota's Kitsune BOY spilling out of Ryo's pocket (FFF_KB art from GGD-310) ===== */
+  (function () { if (document.getElementById('b342css')) return; var st = document.createElement('style'); st.id = 'b342css';
+    st.textContent = '.b342Fl{position:absolute;width:160px;height:160px;margin:-80px 0 0 -80px;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgba(255,255,255,.82),rgba(255,226,230,.6) 20%,rgba(255,70,92,.5) 50%,rgba(190,10,40,.22) 76%,rgba(150,0,30,0));mix-blend-mode:screen;animation:b342Fl .36s ease-out 1 both}' +
+      '@keyframes b342Fl{0%{opacity:0;transform:scale(.25)}16%{opacity:.9;transform:scale(.8)}100%{opacity:0;transform:scale(1.5)}}' +
+      '.b342Ring{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;pointer-events:none;opacity:0;border:3px solid rgba(255,255,255,.95);box-shadow:0 0 10px rgba(255,40,70,.9),inset 0 0 8px rgba(255,40,70,.7);animation:b342Ring .46s cubic-bezier(.1,.7,.3,1) 1 both}' +
+      '@keyframes b342Ring{0%{opacity:.95;transform:scale(.3)}100%{opacity:0;transform:scale(4)}}' +
+      '.b342Sp{position:absolute;width:18px;height:2.5px;margin:-1px 0 0 0;border-radius:2px;pointer-events:none;opacity:0;transform-origin:0 50%;background:linear-gradient(90deg,rgba(255,60,80,0),#fff 40%,#ff3b55);animation:b342Sp .42s cubic-bezier(.1,.6,.3,1) 1 both}' +
+      '@keyframes b342Sp{0%{opacity:1;transform:rotate(var(--a)) translateX(8px)}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d))}}' +
+      '#b342Scr{position:fixed;inset:0;z-index:99970;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--fx,50%) var(--fy,50%),rgba(255,255,255,.4),rgba(255,40,70,.26) 42%,rgba(255,40,70,0) 74%);animation:b342Scr .3s ease-out 1 both}' +
+      '@keyframes b342Scr{0%{opacity:0}12%{opacity:1}100%{opacity:0}}' +
+      '.b342Dust{position:absolute;width:40px;height:26px;margin:-18px 0 0 -20px;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgba(214,220,234,.88),rgba(184,192,212,.5) 60%,rgba(184,192,212,0));filter:blur(1px);animation:b342Dust .72s ease-out 1 both}' +
+      '@keyframes b342Dust{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx,-6px),-9px) scale(1.7)}}' +
+      '.b342Pool{position:absolute;width:120px;height:64px;margin:-32px 0 0 -60px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(closest-side,rgba(255,208,124,.5),rgba(255,176,80,.22) 60%,rgba(255,176,80,0))}' +
+      '.b342Sh{position:absolute;width:12px;height:4px;margin:-2px 0 0 -6px;border-radius:50%;pointer-events:none;background:rgba(0,0,0,.4);filter:blur(.8px)}';
+    document.head.appendChild(st); })();
+  function wd342(ms, fn) { var n = 0, f = function () { if (n++) return; fn.apply(this, arguments); }; setTimeout(f, ms); return f; }
+  function k342() { try { return typeof cinK === 'function' ? cinK() : 1; } catch (e) { return 1; } }
+  function eo342(u) { return 1 - (1 - u) * (1 - u); }
+  function tw342(ms, fn, done) { var t0 = performance.now(), d = Math.max(1, ms); (function f() { var u = Math.min(1, (performance.now() - t0) / d); fn(u); if (u < 1) requestAnimationFrame(f); else if (done) done(); })(); }
+  function host342() { var r = W.ryo; return r && r.el && r.el.parentNode; }
+  var AD342 = { b342Fl: 360, b342Ring: 460, b342Sp: 420, b342Dust: 720 };
+  function fx342(cls, x, y, ms, css) { var h = host342(), k = k342(); if (!h) return null; var i = document.createElement('i'); i.className = cls; i.style.left = x.toFixed(1) + 'px'; i.style.top = y.toFixed(1) + 'px'; i.style.zIndex = 100 + Math.round(y) + 60;
+    if (AD342[cls]) i.style.animationDuration = Math.round(AD342[cls] * k) + 'ms'; if (css) for (var q in css) i.style.setProperty(q, css[q]); h.appendChild(i); setTimeout(function () { try { i.remove(); } catch (e) {} }, Math.round((ms || 700) * k)); return i; }
+  /* layered sound (WebAudio through the game's sfx bus; silent with sfx off): 'check' = heavy low body-check thud (sub sweep + low body + cloth slap), 'skid' = the ground-skid thump + scrape,
+   * 'clatter' = crisp plastic clatter on the KB's first bounce, 'tick' = its second small landing, 'rustle' = cloth as it slips out of the pocket */
+  function snd342(kind) { try { snd342x(kind); } catch (e) { evx('b342:snd:err'); } }
+  function snd342x(kind) { var X = typeof sotaAC === 'function' ? sotaAC() : null; if (!X) return; var c = X.c, t = c.currentTime + 0.005, v = X.v, o = X.o;
+    function osc(type, f0, f1, t0, d, pk) { var os = c.createOscillator(), g = c.createGain(); os.type = type; os.frequency.setValueAtTime(f0, t0); os.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t0 + d); g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(pk * v, t0 + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d); os.connect(g); g.connect(o); os.start(t0); sotaNode(X, os, t0 + d + 0.03); }
+    function nz(ft, f0, f1, q, t0, d, pk) { var n = Math.max(8, Math.round(c.sampleRate * d)), b = c.createBuffer(1, n, c.sampleRate), dd = b.getChannelData(0), i; for (i = 0; i < n; i++) dd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 1.6);
+      var s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; f.type = ft; f.frequency.setValueAtTime(f0, t0); if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t0 + d); f.Q.value = q; g.gain.value = pk * v; s.connect(f); f.connect(g); g.connect(o); s.start(t0); sotaNode(X, s, t0 + d + 0.02); }
+    if (kind === 'check') { osc('sine', 165, 36, t, 0.36, 0.62); osc('triangle', 96, 30, t, 0.28, 0.38); nz('lowpass', 1000, 180, 0.7, t, 0.18, 0.4); nz('bandpass', 1500, 1500, 0.8, t, 0.04, 0.32); }
+    else if (kind === 'skid') { osc('sine', 112, 46, t, 0.2, 0.6); nz('bandpass', 1100, 240, 1.1, t, 0.42, 0.24); osc('sine', 84, 40, t + 0.4, 0.16, 0.34); }
+    else if (kind === 'clatter') { nz('highpass', 2600, 2600, 0.7, t, 0.035, 0.3); osc('square', 2300, 1500, t, 0.045, 0.07); nz('bandpass', 3600, 3600, 3, t + 0.05, 0.03, 0.22); osc('square', 3100, 1800, t + 0.05, 0.035, 0.05); nz('bandpass', 3000, 3000, 3, t + 0.11, 0.022, 0.12); }
+    else if (kind === 'tick') { nz('bandpass', 3200, 3200, 3, t, 0.025, 0.14); osc('square', 2700, 1900, t, 0.03, 0.035); }
+    else if (kind === 'scrape') { nz('bandpass', 2200, 700, 1.4, t, 0.5, 0.1); }
+    else if (kind === 'rustle') { nz('bandpass', 900, 1500, 0.9, t, 0.16, 0.1); } }
+  /* hitstop: every running animation is paused; the returned function resumes them */
+  function freeze342() { var an = []; try { an = document.getAnimations().filter(function (x) { return x.playState === 'running'; }); an.forEach(function (x) { try { x.pause(); } catch (e) {} }); } catch (e1) {}
+    return function () { an.forEach(function (x) { try { if (x.playState === 'paused') x.play(); } catch (e) {} }); }; }
+  function sparks342(x, y, n, d0, d1) { for (var i = 0; i < n; i++) { var ang = (i / n) * 360 + (Math.random() * 20 - 10), d = d0 + Math.random() * (d1 - d0); fx342('b342Sp', x, y, 560, { '--a': ang.toFixed(0) + 'deg', '--d': d.toFixed(0) + 'px' }); } }
+  function impact342(x, y, a) { fx342('b342Fl', x, y, 520); fx342('b342Ring', x, y, 620); sparks342(x, y, 16, 50, 100);
+    try { var rc = a.el.getBoundingClientRect(), s = document.createElement('div'); s.id = 'b342Scr'; s.style.setProperty('--fx', Math.round(rc.right) + 'px'); s.style.setProperty('--fy', Math.round(rc.top + rc.height * 0.42) + 'px'); s.style.animationDuration = Math.round(300 * k342()) + 'ms'; document.body.appendChild(s); setTimeout(function () { try { s.remove(); } catch (e) {} }, Math.round(520 * k342())); } catch (e1) {} }
+  function dust342(x, y, big) { fx342('b342Dust', x, y, 900, { '--dx': ((big ? -14 : -7) - Math.random() * 6).toFixed(0) + 'px' }); }
+  /* Ban's check: he is facing Ryo and never looks at her. His near shoulder drives in 7 px (a positional shift, no turn), hitstop 100 ms on the contact frame with the white/crimson flash,
+   * shockwave sparks and a heavy thud, then the shake, Aoi's lying cel slides back along the stone (skid dust + thump) and Ban settles back to his mark. */
+  function banCheck342(b, a, r, done0) { var h = host342(), k = k342(), done = wd342(Math.round(7000 * k) + 2000, done0);
+    if (!b || !a || !a.el || !h) { try { aoiLie(); wShake(); } catch (e0) {} done(); return; }
+    var bx = b.x, by = b.y, ax = a.x, ay = a.y, SK = 50, cxw = (ax + bx - 5) / 2, cyw = Math.min(ay, by) - SPH * 0.72; /* the contact point: between his near shoulder and hers */
+    try { a.run = 0; a.v = 0; a.actMove = 0; c2Face(a, bx, ay); c2Face(b, r.x, r.y); } catch (e1) {}
+    evx('b342:brace');
+    tw342(Math.round(90 * k), function (u) { b.x = bx - 5 * eo342(u); try { place(b, 0); } catch (e) {} }, function () {
+      evx('b342:contact'); var thaw = freeze342(); snd342('check'); impact342(cxw, cyw, a);
+      setTimeout(function () { thaw(); evx('b342:hitstop:end'); try { wShake(); } catch (e2) {}
+        a.x = ax - SK; var le = aoiLie(SK, Math.round(520 * k)); evx('b342:skid'); if (!le) { done(); return; }
+        dust342(ax - 4, ay + 6, 1); setTimeout(function () { snd342('skid'); try { wShake(); } catch (e3) {} evx('b342:skid:thump'); }, Math.round(170 * k));
+        for (var i = 1; i <= 5; i++) (function (i) { setTimeout(function () { dust342(ax - SK * eo342(i / 5.5), ay + 7, i < 3); }, Math.round(i * 85 * k)); })(i);
+        tw342(Math.round(360 * k), function (u) { var q = 1 - (1 - u) * (1 - u); b.x = bx - 5 + 5 * q; try { place(b, 0); } catch (e) {} });
+        setTimeout(function () { evx('b342:skid:end'); done(); }, Math.round(900 * k)); }, Math.round(100 * k)); }); }
+  /* Sota's Kitsune BOY (the GGD-310 FFF_KB pocket art, cracked) slips out from under Ryo's jacket as his coat shifts, tumbles, bounces once with a plastic clatter, skids over the wet stone into the lantern light,
+   * the little screen flickers on with the soft start-up chime, then dims */
+  function kbSpill342(r, k, fin0) { var KB = root.FFF_KB, h = host342(), le = W.chbLie, fin = wd342(Math.round(8000 * k) + 2000, fin0); if (!KB || !h || !r) { fin(false); return; }
+    var kb = KB.el({ crack: 1 }); kb.className += ' b342kb'; kb.style.opacity = '1'; h.appendChild(kb); try { R.STG.els.push(kb); } catch (eS) {}
+    var lz = (le && parseInt(le.style.zIndex, 10)) || (100 + Math.round(r.y + 10)), zb = lz - 101;
+    var P0 = [r.x + 8, r.y], P1 = [r.x + 6, r.y + 8], G1 = [r.x + 4, r.y + 32], G2 = [r.x + 5, r.y + 38], G3 = [r.x + 10, r.y + 74]; /* rests on open stone between the two hanging lanterns (never under one) */
+    var pool = document.createElement('i'); pool.className = 'b342Pool'; pool.style.left = (G3[0] + 2) + 'px'; pool.style.top = (G3[1] - 3) + 'px'; pool.style.zIndex = 100 + Math.round(G3[1]) - 2; h.appendChild(pool); try { R.STG.els.push(pool); } catch (eP) {}
+    KB.at(kb, P0[0], P0[1], 14, zb); kb.style.filter = 'none';
+    evx('b342:kb:pocket');
+    /* 1: the coat shifts, the device slides out from under the jacket */
+    if (le && le.animate) { try { le.animate([{ translate: '0px 0px' }, { translate: '-1.6px -1.2px' }, { translate: '0px 0px' }], { duration: Math.round(300 * k), easing: 'ease-out' }); } catch (e1) {} }
+    snd342('rustle');
+    tw342(Math.round(260 * k), function (u) { var q = eo342(u); KB.at(kb, P0[0] + (P1[0] - P0[0]) * q, P0[1] + (P1[1] - P0[1]) * q, 14 + 26 * q, u > 0.5 ? zb + 40 : zb); kb.style.filter = u > 0.5 ? 'drop-shadow(0 1.5px 0 rgba(0,0,0,.35))' : 'none'; }, function () {
+      evx('b342:kb:out');
+      /* 2: it tumbles to the stone, 3: first hit = the clatter, one low bounce */
+      tw342(Math.round(330 * k), function (u) { var hgt = 16 * 4 * u * (1 - u); KB.at(kb, P1[0] + (G1[0] - P1[0]) * u, P1[1] + (G1[1] - P1[1]) * u - hgt, 40 + 190 * u, G1[1]); }, function () {
+        snd342('clatter'); dust342(G1[0], G1[1] + 1, 0); evx('b342:kb:bounce');
+        tw342(Math.round(200 * k), function (u) { var hgt = 5 * 4 * u * (1 - u); KB.at(kb, G1[0] + (G2[0] - G1[0]) * u, G1[1] + (G2[1] - G1[1]) * u - hgt, 230 + 32 * u, G2[1]); }, function () {
+          snd342('tick'); evx('b342:kb:land'); pool.style.opacity = '1'; snd342('scrape');
+          /* 4: the skid across the wet stone into the lantern light */
+          for (var i = 1; i <= 3; i++) (function (i) { setTimeout(function () { dust342(G2[0] + 30 * eo342(i / 3.2), G2[1] + 5, 0); }, Math.round(i * 140 * k)); })(i);
+          tw342(Math.round(560 * k), function (u) { var q = 1 - Math.pow(1 - u, 3); KB.at(kb, G2[0] + (G3[0] - G2[0]) * q, G2[1] + (G3[1] - G2[1]) * q, 262 + 81 * q + 3 * Math.sin(u * 9) * (1 - u), G3[1]); }, function () {
+            evx('b342:kb:rest');
+            /* 5: the tiny green screen flickers on for a beat, soft Kitsune BOY start-up chime, then dims */
+            kb.style.transition = 'filter .45s ease-out'; var T = [0, 70, 140, 190, 250], on1 = [1, 0, 1, 0, 1];
+            T.forEach(function (ms, i) { setTimeout(function () { KB.screen(kb, on1[i]); }, Math.round(ms * k)); }); evx('b342:kb:flicker');
+            try { sotaSndTune('clean'); } catch (eT) {}
+            setTimeout(function () { KB.screen(kb, 0); evx('b342:kb:dim'); }, Math.round(950 * k));
+            setTimeout(function () { fin(true); }, Math.round(1450 * k)); }); }); }); }); }
+  function kb342Off() { [].forEach.call(document.querySelectorAll('.b342kb,.b342Pool'), function (x) { x.style.transition = 'opacity .5s'; x.style.opacity = '0'; setTimeout(function () { try { x.remove(); } catch (z) {} }, 650); }); }
   /* HBX: Aoi is taken down too (no untouched Aoi standing around): her lying pose, held by CH2STG so the next stgClear / gym wake restores her */
-  function aoiLie() { var a = W.aoi; if (!a || !a.el || typeof lieEl !== 'function') { aoiPose(1); return; } var le = lieEl('aoi', a.x, a.y + 10, a.k || 1, 1, 0); if (!le) { aoiPose(1); return; } try { if (R.STG && R.STG.diag && c2Room() === 'town' && a.x > 3800 && a.x < 4150) R.STG.diag(le, -17); } catch (eD) {} a.el.style.visibility = 'hidden'; a.el.parentNode.appendChild(le); a._stg = le; try { R.STG.held.push(a); } catch (eH) {} setTimeout(function () { if (le.lieFr) le.lieFr(1); }, 200); } /* her run-in happens on 'Aoi runs in', then she stands still (idle, facing Ban) */
+  function aoiLie(sx, ms) { var a = W.aoi; if (!a || !a.el || typeof lieEl !== 'function') { aoiPose(1); return; } var le = lieEl('aoi', a.x, a.y + 10, a.k || 1, 1, 0); if (!le) { aoiPose(1); return; } try { if (R.STG && R.STG.diag && c2Room() === 'town' && a.x > 3800 && a.x < 4150) R.STG.diag(le, -17); } catch (eD) {} a.el.style.visibility = 'hidden'; a.el.parentNode.appendChild(le); a._stg = le; try { R.STG.held.push(a); } catch (eH) {} setTimeout(function () { if (le.lieFr) le.lieFr(1); }, sx ? 280 : 200);
+    if (sx && le.animate) { try { le.animate([{ translate: sx + 'px 0px' }, { translate: '0px 0px' }], { duration: ms || 500, easing: 'cubic-bezier(.12,.72,.22,1)', fill: 'backwards' }); } catch (eT) {} } return le; } /* her run-in happens on 'Aoi runs in', then she stands still (idle, facing Ban) */
   R.exitTo = exitTo; R.aoiPose = aoiPose;
   /* CH2ARR v1: Ban leaves along a walkable stretch of the street (was: 240px 'up' straight through the building facade); the camera stays on Ryo + Aoi; popHunt will not put him back */
   function banWalkOff(b, done) { if (!b) { if (done) done(); return; } W.chbBanOff = 1; var cf = W.camFocus; W.camFocus = [W.ryo, W.aoi].filter(Boolean); var ex = exitTo(b, W.ryo);
@@ -84415,14 +84512,9 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     /* Ch1's camera: ease in on Ryo (sotaCamTo at W.S x 2.0, 900ms; the map layer scales uniformly, so sprites and buildings keep their normal ratio; 2.75 read as a giant against the shopfront, Erik t1223u), drop, then ease back after the glitch (sotaCamBase 900ms) */
     var cam = typeof sotaCamTo === 'function' && typeof sotaCamBase === 'function' && W.S;
     if (cam && !R._hhCamIn) { R._hhCamIn = 1; R._hhView = sotaView(W.S * 2.0, [r.x, r.y - 14]); bakeAn({ S: W.S, x: W.cam.x, y: W.cam.y }, R._hhView, Math.round(900 * k)); sotaCamTo(W.S * 2.0, [r.x, r.y - 14], Math.round(900 * k), function () { hhDrop(done); }); return; } R._hhCamIn = 0;
-    try { gb = sotaGB(r.x + sx, r.y + 8, false); gb.className = 'sotagb map off crack'; gb.style.visibility = 'hidden';
-      if (typeof layer !== 'undefined' && layer && gb.parentNode !== layer) layer.appendChild(gb); /* Ch1's warden host (#wsp) is hidden in Ch2: put it on the town layer */
-      f = document.createElement('i'); f.className = 'sotagb map'; f.style.cssText = 'left:' + gb.style.left + ';top:' + gb.style.top + ';z-index:' + (parseInt(gb.style.zIndex, 10) + 5); gb.parentNode.appendChild(f);
-      for (i = 0; i <= 10; i++) { p = i / 10; q = p * p; kf.push({ transform: 'translate(' + (-sx * 0.5 * (1 - p)).toFixed(1) + 'px,' + (-26 * (1 - q)).toFixed(1) + 'px) rotate(' + (-8 + 220 * p).toFixed(0) + 'deg)' }); }
-      if (f.animate) f.animate(kf, { duration: d, easing: 'linear', fill: 'forwards' }); } catch (e0) { evx('hh:err:' + (e0 && e0.message)); done(); return; }
-    setTimeout(function () { try { f.remove(); gb.style.visibility = ''; gb.className = 'sotagb map off crack glitch'; } catch (e1) {}
-      try { sotaSndCrack(); sotaSndTune('broken'); } catch (e2) {} try { wShake(); } catch (e3) {} evx('hh:cracked');
-      setTimeout(function () { try { gb.classList.remove('glitch'); } catch (e4) {} if (cam) { bakeAn(R._hhView || { S: W.S, x: W.cam.x, y: W.cam.y }, { S: W.S, x: W.cam.x, y: W.cam.y }, Math.round(900 * k)); sotaCamBase(Math.round(900 * k), function () { try { sotaCamEnd(); bakeEnd(); } catch (e6) {} done(); }); } else done(); }, Math.round(800 * k)); setTimeout(function () { try { gb.remove(); } catch (e5) {} }, Math.round(6000 * k)); }, d); }
+    if (!root.FFF_KB || !host342()) { evx('hh:err:nokb'); done(); return; } /* GGD-342: the GGD-310 pocket-sized FFF_KB art (cracked), spilling out of the jacket; no Ch1 oversized sotagb prop */
+    kbSpill342(r, k, function () { evx('hh:cracked');
+      if (cam) { bakeAn(R._hhView || { S: W.S, x: W.cam.x, y: W.cam.y }, { S: W.S, x: W.cam.x, y: W.cam.y }, Math.round(900 * k)); sotaCamBase(Math.round(900 * k), function () { try { sotaCamEnd(); bakeEnd(); } catch (e6) {} done(); }); } else done(); }); }
   R.hhDrop = hhDrop; R.l1Walk = l1Walk;
   /* Bag > Key items > Sota's Kitsune BOY (broken): once it has cracked in loss 1 (SAVE.hh.cracked), tapping it shows a small static view of the screen. One delegated listener, no loop. */
   function kbView() { if (document.getElementById('chbKB')) return; var o = document.createElement('div'); o.id = 'chbKB'; evx('kb:view');
@@ -84495,7 +84587,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   /* SCENE 5 end + SCENES 6-8: the Lucky 7 loss, three days, Sync Break, the sendoff */
   function lucky(win) { var e = E(); lock(1);
     function lossBeat(eg) { var b = spr('hbBan'); kneel(0); var r0 = W.ryo; if (r0) { r0.x = 4000; r0.y = 2644; /* HBX t1889u: the group moves east toward the bikes, clear of the dumpster */ place(r0, 0); try { resetTrail(r0.x, r0.y, 0); } catch (eT) {} } /* HBX t1883u: strictly on the walkable pavement (y 2610-2750), never the roof below */ lie(1); try { if (R.STG && R.STG.diag) R.STG.diag(W.chbLie, 17); } catch (eD) {} try { wShake(); } catch (e0) {} aoiSet(W.ryo); /* CH2ARR v1 */
-    if (b && W.ryo) { b.x = 4090; b.y = 2742; /* HBX t1889u: half the old distance to the bikes, in the lantern gap (4050 | 4131) */ place(b, 0); c2Face(b, W.ryo.x, W.ryo.y); W.camFocus = [W.ryo, W.aoi, b].filter(Boolean); try { camera(true); } catch (eC) {} try { if (R.STG && R.STG.shot) R.STG.shot([W.ryo, W.aoi, b], 1.45, 700); } catch (eS) {} } /* HBX: Ban, Ryo and Aoi framed together in the lane (a held push in, so the two of them read on the ground) */
+    if (b && W.ryo) { b.x = 4096; b.y = 2742; /* HBX t1889u: half the old distance to the bikes, in the lantern gap (4050 | 4131); GGD-342: 6 px east so Aoi's run-in stops clear of the 4050 lantern for the shoulder check */ place(b, 0); c2Face(b, W.ryo.x, W.ryo.y); W.camFocus = [W.ryo, W.aoi, b].filter(Boolean); try { camera(true); } catch (eC) {} try { if (R.STG && R.STG.shot) R.STG.shot([W.ryo, W.aoi, b], 1.45, 700); } catch (eS) {} } /* HBX: Ban, Ryo and Aoi framed together in the lane (a held push in, so the two of them read on the ground) */
       var L = eg ? [D('Ban stands over him. He isn\u2019t breathing hard.'), ['enforcer', 'That\u2019s the first.', { cam: 'bars+push', z: 1.5, ms: 2400 }], ['enforcer', 'Count it, Kazan.']]
         : [D('Ban\u2019s double. Left, then the right before Ryo resets. Ryo\u2019s knee goes. He falls on his back. Rain. The lamp.'), D('Aoi runs in. Ban turns his shoulder into her without looking. She goes down hard on the wet asphalt beside Ryo.'), ['enforcer', 'Stay.'], D('Ban stands over the two of them. Looks down.'),
           ['enforcer', 'That\u2019s the first.', { cam: 'bars+push', z: 1.5, ms: 2400 }], ['enforcer', 'Count it, Kazan.'], ['enforcer', 'You swing like I did at fifteen.'], ['enforcer', 'I stopped.'], ['enforcer', 'Not yet.']];
@@ -84505,7 +84597,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
         if (eg) T = [D('Where Ban stood, something glints on the wet street. Aoi picks it up.'), D('Spirit shards. +30 Spirit Essence.'), ['aoi', 'He dropped them.'], ['aoi', 'He didn\u2019t drop them by accident.']].concat(T);
         sc(T, function () { e.banL1 = 1; e.hbLossN = (e.hbLoss | 0) + 1; save(); c2QStep(HQ, 4); evx('lucky:done:' + e.hbLossN); W.chbKeepBan = 0; threeDays(); }); }); }); }
     if (win) egg(1, function () { lossBeat(true); }); else lossBeat(false); }
-  function threeDays() {
+  function threeDays() { try { kb342Off(); } catch (eK) {}
     fadeBlack(function () { stageGym(false); /* CH2STG: the staged cot scene is posed here, under the black (no lying-on-the-floor / standing frame before the cot) */ var s3 = R.STG && R.STG.wake3Pre && R.STG.wake3Pre(); if (!s3) setTimeout(function () { lie(1); try { var ra = W.ryo, aa = W.aoi; if (aa && aa.el && ra) { aa.x = ra.x - 34; aa.y = ra.y + 4; aa.dir = 2; place(aa, 0); aoiPose(1); } } catch (eA) {} /* CH2ARR v1: Aoi sits beside him (was: standing stiffly) */ }, 60); SAVE.hp = MAXHP; save(); }, function () {
       var L = cat([D('Black. The gym radio. A heavy bag being hit, slow and steady. Genji working alone.'), D('Canvas and liniment. Genji\u2019s gym. You are on the mat.'), D('Ryo lies on the cot, face to the wall. Aoi sits beside him, her sword across her knees.'),
         D('{slow}Night One.{/slow}'), D('Genji switches off the ring lights. He walks out the gym door without a word.'),
