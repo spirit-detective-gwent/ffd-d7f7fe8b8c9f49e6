@@ -18,7 +18,11 @@ Declaration (all hook strings are literal substrings that must exist in index.ht
     "win":  {"kind": ["spirit" | "ally" | "shortcut" | "reward_up" | "fight_edge"], "what": "...", "hooks": [...]},
     "cap":  {"max": 2, "what": "...", "hooks": [...]},
     "visible": {"live": "...", "live_hooks": [...], "recap": "...", "recap_hooks": [...]},
-    "boss_payoff": {"what": "...", "hooks": [...]}               # where it lands in the boss fight
+    "boss_payoff": {"what": "...", "hooks": [...]},              # where it lands in the boss fight
+    # Erik t2445u / t2447u (Dec 14, 2026): every bond path, clean win not stealth, one themed path-free cooler
+    "clean_win": {"no_knockdown": true, "within_rounds": 4, "back_strike_counts": true, "hooks": [...]},
+    each trigger also carries: "role": "fail" | "earn" | "cool", "path_free": true, "meet": ["clean_win", "back_strike", "tap", ...],
+    and the themed cooler: "role": "cool", "themed": true, "path_free": true
   }
 """
 import json, os, re, sys, argparse
@@ -26,6 +30,8 @@ import json, os, re, sys, argparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 FAIL_KINDS = {'boss_hp', 'person_lost', 'fight_setup', 'reward_down'}
 WIN_KINDS = {'spirit', 'ally', 'shortcut', 'reward_up', 'fight_edge'}   # keeping what you'd otherwise lose is NOT a win
+BOND_TOKENS = ['acTapUp', 'opnTD', 'opnHas(', 'gskLive', 'AC[k]', "'alleycat'", 'bondPath', 'STORY.bond(']   # bond-gated openers / flags (Alley Cat is bond-only)
+STEALTH_MEET = {'back_strike', 'stealth', 'alley_cat', 'unseen', 'from_behind'}    # ways only a stealth player can meet
 MANUAL = ['never applied off-screen: every change comes from play Ryo can answer in the moment',
           'at the cap the boss fight is harder but still winnable (recoverable)',
           'Library-level or better (Erik t2440u): real choices, live consequences, a payoff in the boss fight; judge depth and fun by playing it']
@@ -48,7 +54,39 @@ class Src:
         if a < 0 or b < 0 or b < a: return s.txt, 'block markers %s not found; searched the whole file' % block
         return s.txt[a:b], ''
 
-def check_one(bid, cfg, src, boss_hp_only):
+def rule_t2447(st):
+    """Erik t2445u + t2447u (Dec 14, 2026). Routes play by enemy type, not all stealth (Jin's route plays a House of Cards
+    card style): every trigger works on every bond path, every EARN or COOL trigger can be met by a path-neutral CLEAN WIN
+    (no knockdown, or within N rounds; a back strike is one way to count, never the only way), plus one themed path-free cooler."""
+    out = []; add = lambda c, s, i='': out.append((c, s, i))
+    tr = [t for t in (st.get('triggers') or []) if t.get('hooks')]
+    bad = []
+    for t in tr:
+        hs = ' '.join(t.get('hooks') or [])
+        tok = [b for b in BOND_TOKENS if b in hs]
+        meet = set(t.get('meet') or [])
+        if t.get('path_free') is False: bad.append('"%s": depends on a bond path (path_free false%s)' % (t.get('what', '?')[:60], ', meet ' + ','.join(sorted(meet)) if meet else ''))
+        elif t.get('path_free') is not True: bad.append('"%s": path_free not declared true' % t.get('what', '?')[:60])
+        elif tok or ('alley_cat' in meet and len(meet) == 1) or 'bond' in meet: bad.append('"%s": depends on a bond path (%s)' % (t.get('what', '?')[:60], ', '.join(tok) or 'meet ' + ','.join(sorted(meet))))
+    add('stakes/every_bond_path', 'FAIL' if bad or not tr else 'PASS', '; '.join(bad) or ('no triggers' if not tr else '%d triggers, none read a bond path / bond-only opener' % len(tr)))
+    cw = st.get('clean_win') or {}
+    cwbad = []
+    if not cw: cwbad.append('no "clean_win" declared (win without a knockdown OR within N rounds; back strike one way to count)')
+    else:
+        if not (cw.get('no_knockdown') is True or isinstance(cw.get('within_rounds'), int)): cwbad.append('clean_win needs no_knockdown true or an int within_rounds')
+        if not cw.get('hooks'): cwbad.append('clean_win has no hooks in the game')
+    eb = []
+    for t in tr:
+        if t.get('role') not in ('earn', 'cool') or t.get('themed'): continue
+        meet = set(t.get('meet') or [])
+        if 'clean_win' not in meet: eb.append('"%s": %s' % (t.get('what', '?')[:60], ('only stealth can meet it (' + ','.join(sorted(meet)) + ')') if meet and meet <= STEALTH_MEET else 'meet does not include clean_win'))
+    if not [t for t in tr if t.get('role') == 'earn']: eb.append('no EARN trigger (role "earn") declared')
+    add('stakes/clean_win_not_stealth', 'FAIL' if cwbad or eb else 'PASS', '; '.join(cwbad + eb) or 'clean win = %s%s%s' % ('no knockdown' if cw.get('no_knockdown') else '', (' or within %d rounds' % cw['within_rounds']) if isinstance(cw.get('within_rounds'), int) else '', '; back strike also counts' if cw.get('back_strike_counts') else ''))
+    co = [t for t in tr if t.get('role') == 'cool' and t.get('themed') and t.get('path_free') is True and not (set(t.get('meet') or []) and set(t.get('meet') or []) <= STEALTH_MEET)]
+    add('stakes/themed_path_free_cooler', 'PASS' if co else 'FAIL', ('; '.join(t.get('what', '')[:80] for t in co)) if co else 'no themed path-free cool-off declared (role "cool", themed true, path_free true, not stealth-only)')
+    return out
+
+def check_one(bid, cfg, src, boss_hp_only, group='ch2'):
     """-> list of (check, status, info)"""
     out = []; add = lambda c, st, info='': out.append((c, st, info))
     st = cfg.get('stakes')
@@ -81,7 +119,7 @@ def check_one(bid, cfg, src, boss_hp_only):
     add('stakes/library_bar', 'FAIL' if lb else 'PASS', '; '.join(lb) or '%d triggers; payoff: %s' % (len(tr), bp.get('what', '')))
     hooks = []
     for part, hs in [('fail', (st.get('fail') or {}).get('hooks')), ('win', (st.get('win') or {}).get('hooks')), ('cap', cap.get('hooks')),
-                     ('live', v.get('live_hooks')), ('recap', v.get('recap_hooks')), ('boss_payoff', bp.get('hooks'))] + [('trigger', t.get('hooks')) for t in tr]:
+                     ('live', v.get('live_hooks')), ('recap', v.get('recap_hooks')), ('boss_payoff', bp.get('hooks')), ('clean_win', (st.get('clean_win') or {}).get('hooks'))] + [('trigger', t.get('hooks')) for t in tr]:
         hooks += [(part, h) for h in (hs or [])]
     missing = [('%s: %s' % (p, h)) for p, h in hooks if h not in txt]
     add('stakes/hooks_exist_in_game', 'FAIL' if missing else ('PASS' if hooks else 'SKIP'), ('not in index.html: ' + ' | '.join(missing)) if missing else '%d hooks found' % len(hooks))
@@ -89,6 +127,10 @@ def check_one(bid, cfg, src, boss_hp_only):
         add('stakes/theme_not_always_boss_hp', 'WARN', '%d buildings use boss HP as their only cost; theme it to this boss (section 19.5)' % boss_hp_only)
     else:
         add('stakes/theme_not_always_boss_hp', 'PASS' if st.get('theme') else 'FAIL', st.get('theme') or 'no theme given')
+    if group == 'ch2':
+        for c, stt, info in rule_t2447(st): add(c, stt, info)
+    else:
+        add('stakes/every_bond_path', 'SKIP', 'Ch1 reference building (never edited); the t2445u/t2447u rules are checked on Chapter 2 buildings')
     for m in MANUAL: add('stakes/' + m.split(':')[0].split(' (')[0].replace(' ', '_')[:40], 'MANUAL', m)
     return out
 
@@ -100,7 +142,7 @@ def run(site, only=None):
     res = {}
     for k, v, g in todo:
         if only and k != only: continue
-        res[k] = {'name': v.get('name', k), 'group': g, 'items': check_one(k, v, src, boss_hp_only)}
+        res[k] = {'name': v.get('name', k), 'group': g, 'items': check_one(k, v, src, boss_hp_only, 'ch2' if g == 'ch2' else 'ch1')}
     return res
 
 def verdict(items):

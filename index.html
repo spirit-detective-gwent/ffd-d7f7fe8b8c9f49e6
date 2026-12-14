@@ -20171,7 +20171,7 @@ function fight(grp, boss, ctx) { if (ctx && ctx.dg && ctx.dgk && !boss && !ctx.g
   if (ctx.gkPhase === 2 && (ctx.gkFin || SAVE.dbl)) { SAVE.sp = SPMAX; var _o = other(SAVE.act), _pc = SAVE.chars[_o] || (SAVE.chars[_o] = {}); _pc.sp = SPMAX; save(); } /* v4.59: spirit refill after bond unlock / finish only */
 ST.inWorld = false; ev('world:fight:' + SAVE.act + ':' + foes.join(','));
   var foeNm = {}; foes.forEach(function (id) { var lab = heavyLabel(id, ctx); if (lab) foeNm[id] = lab; });
-  var pst0 = gearPst({ combo: true, hp: SAVE.hp, max: MAXHP > ((CD.rules && CD.rules.hp) || 46) ? MAXHP : 0 /* v6.5.16 Conditioning */, spirit: SAVE.sp, deck: lo.deck, sig: lo.sig, sig2: lo.sig2, disc: boss || ctx.mini ? 2 : 1 /* v4.4 discards this fight */, cmax: lo.cmax, ctrPlus: lo.ctrPlus | 0, dgPlus: lo.dgPlus | 0, rebCap: lo.rebCap | 0, spPlus: lo.spPlus | 0 /* GGD-362 bond Lv 2 / Lv 4 */, soda: sodaFx }); if (ctx.mini === 'mb_lib' && typeof libMzPst === 'function') pst0 = libMzPst(pst0); /* stakes: Spirit / redraw from the Saved */ if (ctx.mini === 'mb_art' && typeof artMaiPst === 'function') pst0 = artMaiPst(pst0); /* sun3-dread-art */ if (ctx.mini === 'mb_cafe' && typeof cafKurPst === 'function') pst0 = cafKurPst(pst0); /* sun3-dread-cafe: Saved -> Spirit / redraw; the Staff Room pick */ if (ctx.mini === 'mb_field' && typeof raceBandoPst === 'function') pst0 = raceBandoPst(pst0); /* sun3-dread-race */
+  var pst0 = gearPst({ combo: true, hp: SAVE.hp, max: MAXHP > ((CD.rules && CD.rules.hp) || 46) ? MAXHP : 0 /* v6.5.16 Conditioning */, spirit: SAVE.sp, deck: lo.deck, sig: lo.sig, sig2: lo.sig2, disc: boss || ctx.mini ? 2 : 1 /* v4.4 discards this fight */, cmax: lo.cmax, ctrPlus: lo.ctrPlus | 0, dgPlus: lo.dgPlus | 0, rebCap: lo.rebCap | 0, spPlus: lo.spPlus | 0 /* GGD-362 bond Lv 2 / Lv 4 */, soda: sodaFx }); if (ctx.mini === 'mb_lib' && typeof libMzPst === 'function') pst0 = libMzPst(pst0); /* stakes: Spirit / redraw from the Saved */ if (ctx.mini === 'mb_art' && typeof artMaiPst === 'function') pst0 = artMaiPst(pst0); /* sun3-dread-art */ if (ctx.mini === 'mb_cafe' && typeof cafKurPst === 'function') pst0 = cafKurPst(pst0); /* sun3-dread-cafe: Saved -> Spirit / redraw; the Staff Room pick */ if (ctx.mini === 'mb_field' && typeof raceBandoPst === 'function') pst0 = raceBandoPst(pst0); /* sun3-dread-race */ if (ctx.s2k === 's2_sh' && typeof liftPst === 'function') pst0 = liftPst(pst0); /* GGD-384 The Lift: Spirit / redraw from the shipments stopped */
   fightVsOpen(fightVsId(boss, ctx, grp), function () { swirl(function () { UI.startMatch(SAVE.act, { foes: foes, foeNm: foeNm, hp: ctx.toughHp || (n === 3 && !ctx.mini && !ctx.keepLead && ctx.artev !== 'hallb' ? GROUP3_HP : 0), boss: boss, drop: yb + ye, soda: ye, sodaLeft: SAVE.sodaOn, mini: ctx.mini || null, koLine: ctx.mini ? koLine(ctx.mini) : '', partner: CNAME[other(SAVE.act)], pst: pst0 /* v4.18 gear */,
     esc: (ctx.ckDoom || ctx.enfDoom || ctx.banF || ctx.hbF) ? 0 : ((ctx.c2spar || ctx.matspar) ? 1 : escChance(boss, ctx.mini)), grp: grp, ctx: ctx, bench: benchOf(boss, ctx), assist: typeof c2AssistOn === 'function' && c2AssistOn(ctx) ? 1 : 0, sbC1: typeof c2AssistOn === 'function' && c2AssistOn(ctx) && SAVE.ngp && (SAVE.chapter | 0) <= 1 && !c2On() ? 1 : 0 /* v6.5.65 Ch1 Sync Break types, NG+ only */, /* v4.24 tag-in; v4.56 dbl gated; v6.5.16: 'assist' = Sync Break learned (the save key stays c2les.assist). Every Ryo vs Aoi fight is a spar: Stop Sparring always ends it. */
     settle: function (win, st) { return settle(win, st); }, onEnd: function (win, st) { back(win, st); } }); }); });
@@ -76134,7 +76134,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   BUILDING('goda_bathhouse', { name: 'Kitsune-no-Yu Bathhouse (G\u014dda\u2019s base)', type: 'base', owner: 'goda', townSpot: 'lm_sento', entry: 'sento', rooms: ['sento', 'sentoU', 'sentoK'], crew: '^(c2_hustler|c2_doorman|mb2_sento)', boss: 'mb2_sento',
     states: { fresh: function (e) { clr(e, ['gb', 'seal_sento']); }, before_boss: function (e) { clr(e, ['gb', 'seal_sento']); }, after_boss: function (e) { e.seal_sento = 1; } } });
   BUILDING('masa_depot', { name: 'Subway Freight Depot (Masa\u2019s base)', type: 'base', owner: 'masa', townSpot: 'lk_depot', entry: 'dyard', rooms: ['dyard', 'dclock', 'dbay', 'dcrate', 'dcold', 'dcage', 'dbike', 'dloft', 'dbreak', 'dtun', 'dman', 'dant', 'dshut'], crew: '^(c2_boso|c2_bosoD|mb2_depot)', boss: 'mb2_depot',
-    states: { fresh: function (e) { clr(e, ['mdep', 'seal_depot']); }, before_boss: function (e) { clr(e, ['seal_depot']); e.ns = e.ns || {}; e.ns.cl = Object.assign(e.ns.cl || {}, DEPOT_KEYS); },
+    states: { fresh: function (e) { clr(e, ['mdep', 'seal_depot', 'lift']); }, before_boss: function (e) { clr(e, ['seal_depot']); e.ns = e.ns || {}; e.ns.cl = Object.assign(e.ns.cl || {}, DEPOT_KEYS); },
       after_boss: function (e) { this.before_boss(e); e.seal_depot = 1; e.mdep = e.mdep || {}; e.mdep.calm = 1; } } });
   BUILDING('casino_back', { name: 'Club Kitsune back rooms (casino)', type: 'base', owner: 'jin', entry: 'cadoor', rooms: ['cadoor', 'ckback', 'ckoff'], crew: '^(c2_suit|ck_dealer|ck_tetsu)', boss: 'ck_tetsu',
     states: { fresh: function (e) { clr(e, ['ca']); }, ca_talk: function (e) { ca(e, { s: 'talk' }); }, ca_pitch: function (e) { ca(e, { s: 'pitch' }); }, ca_open: function (e) { ca(e, { s: 'open' }); }, ca_night: function (e) { ca(e, { s: 'night' }); },
@@ -97348,7 +97348,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
           else if (ctx.s2k === 's2_sh') { var t = tier(), tk = NS.taken(), vet = t === 'lockdown' ? 3 : 0, extra = 3 * n + vet;
             if (t !== 'normal') { grp = ['mb2_depot', 'c2_boso', 'c2_boso'];
               ctx.joinIn = { id: 'c2_boso', round: 2, n: t === 'lockdown' ? 2 : 1, nm: (typeof NM !== 'undefined' && NM.c2_boso) || 'Rider', line: t === 'lockdown' ? 'Two veterans come through the shutter door.' : 'Another Rider steps in.' }; if (t === 'lockdown') ctx.foeOpen = 1; }
-            ctx.nsBonus = grp.map(function (id, i) { return i === 0 ? 5 * tk : extra; }); ctx.nsJoin = extra;
+            ctx.nsBonus = grp.map(function (id, i) { return i === 0 ? (root.FFF_LIFT ? 0 : 5 * tk) : extra; }); ctx.nsJoin = extra; /* GGD-384: with The Lift, a taken hire is a shipment and Masa's HP rides ctx.liftHp (capped at 2), never twice */
             ctx.nstier = t; NS.last = { ids: grp.slice(), ctx: ctx, kind: 'masa:' + t }; evn('masa:' + t + ':' + ctx.nsBonus.join(',')); } } } catch (e) { evn('err:fighthook:' + (e && e.message)); }
       return f0.call(this, grp, boss, ctx); };
     var U = root.FFF_UI; if (U && typeof U.startMatch === 'function') { var sm1 = U.startMatch; U.startMatch = function (me, story) { var r = sm1.apply(this, arguments);
@@ -99324,6 +99324,179 @@ root.c2TerrOwner = c2TerrOwner;
   DP.act = act;
   dv('events:ready');
 })(window);
+/* LIFT_BEGIN (GGD-384, Erik Dec 14, 2026): Masa's depot stakes, "The Lift", on EVERY route (docs/BUILDING_STANDARD.md section 19, items 1-9).
+ * Masa runs night freight up the lift to the Tower roof ("Up. Always up."). Same pattern as Ch1's hush (LIB_HUSH / HUSH_BOSS {hpPerLost 5, freeAt 2}).
+ *  FAIL (a shipment goes up, live, with a line and a chip bump): a Rider patrol in a dock room (yard, loading bay, crate stacks, bike bay) spots Ryo
+ *       and gives chase (once per room); Ryo loses or runs from a depot fight; Nails route: a Night Run let pass or lost. Each = Masa +5 HP, cap 2;
+ *       at 2 Masa takes a free opening move (ctx.foeOpen).
+ *  EARN (clean win, path-neutral, t2447u): a depot fight won without a knockdown (Ryo's side never at 25% HP or lower) OR within 4 rounds; a back
+ *       strike also counts, never the only way. Each stopped = Ryo +2 Spirit in Masa's fight (cap +6); 3 stopped = one free redraw.
+ *  COOL (themed, path-free, t2445u): the yard lamp breaker on the bike bay's back wall. One pull: one shipment comes back down (at 0, the next is held).
+ *  No bond path, bond quest step or Alley Cat is read anywhere here. Save: c2S().e.lift {up, stop, spot, brk, hold}, every field defaults to 0. */
+(function (root) { 'use strict';
+  var DP = root.FFF_DEP356; if (!DP) return;
+  var LIFT_CAP = 2, LIFT_SP_CAP = 6, LIFT = { hp: 5, sp: 2, redrawAt: 3, stopMax: 3, rounds: 4, kd: 0.25 };
+  var DOCK = { dyard: 'the yard', dbay: 'the loading bay', dcrate: 'the crate stacks', dbike: 'the bike bay' };
+  var BRK = { room: 'dbike', r: [1080, 196, 1180, 345], at: [1130, 400], face: 3, box: [1094, 206, 72, 104] }; /* bike bay back wall, right of the loft door (r 775-887) and clear of the wall lamp, on walkable ground y 400 */
+  var L = root.FFF_LIFT = { v: 1, CAP: LIFT_CAP, SP_CAP: LIFT_SP_CAP, N: LIFT, BRK: BRK, DOCK: DOCK };
+  function lv(k) { try { ev('world:lift:' + k); } catch (e) {} }
+  function E() { var S = c2S(); S.e = S.e || {}; return S.e; }
+  function ST() { var e = E(); if (!e.lift || typeof e.lift !== 'object') e.lift = {}; var s = e.lift; s.up = Math.max(0, Math.min(LIFT_CAP, s.up | 0)); s.stop = Math.max(0, Math.min(LIFT.stopMax, s.stop | 0)); if (!s.spot || typeof s.spot !== 'object') s.spot = {}; return s; }
+  L.ST = ST;
+  function on() { try { return (typeof chN !== 'function' || chN() === 2) && !E().seal_depot; } catch (e) { return false; } }
+  function room() { try { return DP.room(); } catch (e) { return null; } }
+  function inDep(k) { try { return !!DP.inDep(k == null ? room() : k); } catch (e) { return false; } }
+  function live() { return on() && inDep(); }
+  function sv() { try { save(); } catch (e) {} }
+  function snd(n, g) { try { AU.play(n, { gain: g == null ? 0.5 : g }); } catch (e) {} }
+  function busy() { return !!(W.dgFight || W.dlg || W.busy || W.cut || W.fading || W.paused || W.c2busy || W.ambOn || W.opnOn); }
+  function later(ms, fn) { return setTimeout(function () { try { fn(); } catch (e) { lv('err:later:' + (e && e.message)); } }, ms); }
+  function talk(lines, done) { W.dlg = true; W.path = []; try { if (W.ryo) W.ryo.v = 0; } catch (e) {} scene(null, lines, function () { W.dlg = false; if (done) try { done(); } catch (e) { lv('err:done:' + (e && e.message)); } }); }
+  /* one in-the-moment line (the comment bubble), retried until the world is free so it never lands on top of a fight or a scene */
+  /* queued until the world is free (after a fight: results, XP, level-up cards); retried until the bubble really shows the line, up to ~45 s */
+  var SAYQ = [], sayT = 0;
+  function sayTxt(lines) { var t = (lines && lines[0] && lines[0][1]) || ''; return String(t).replace(/<[^>]*>/g, '').slice(0, 14); }
+  function sayPump() { sayT = 0; if (!SAYQ.length) return; var q = SAYQ[0]; q.n++; if (q.n > 75) { SAYQ.shift(); lv('say:drop'); if (SAYQ.length) sayT = later(600, sayPump); return; }
+    if (busy() || typeof comment !== 'function' || !inDep()) { sayT = later(600, sayPump); return; }
+    try { comment(q.lines); } catch (e) {}
+    later(250, function () { var box = document.getElementById('wcomment'), ok = !!(box && box.textContent && box.textContent.replace(/\u2060/g, '').indexOf(sayTxt(q.lines).replace(/\u2060/g, '')) >= 0);
+      if (ok) { SAYQ.shift(); lv('say:shown'); sayT = later(2600, sayPump); } else if (!sayT) sayT = later(600, sayPump); }); }
+  function say(lines) { SAYQ.push({ lines: lines, n: 0 }); if (SAYQ.length > 3) SAYQ.splice(0, SAYQ.length - 3); if (!sayT) sayT = later(SAYQ.length > 1 ? 1200 : 80, sayPump); }
+  function pick(a) { return a[(ST().up + ST().stop + (Date.now() >> 10)) % a.length]; }
+
+  /* ================= the counter ================= */
+  var SHIP_SAY = {
+    dock: [[['aoi', 'They saw us. Somebody\u2019s on the radio. A load just went up the lift.']], [['aoi', 'Spotted. Hear the chain? That\u2019s a crate going up to the Tower.']]],
+    chase: [[['aoi', 'They got clear and called it in. Another load\u2019s going up. Up. Always up.']], [['ryo', 'Tch. Fine. Send your stupid box. I\u2019m coming up after it.']]],
+    run: null };
+  function liftShip(why, who) { var s = ST();
+    if (s.hold) { s.hold = 0; sv(); lv('ship:held:' + why); hud(true); say([['aoi', 'They tried to send one up. The lift\u2019s dead on the breaker. It never moved.']]); return s.up; }
+    if (s.up >= LIFT_CAP) { lv('ship:cap:' + why); return s.up; }
+    s.up++; sv(); lv('ship:' + why + ':' + s.up); hud(true); snd('alert', 0.35); liftBeat();
+    var line = why === 'run' ? [['aoi', (who || 'He') + '\u2019s on the six-oh-five. The lift took him. Up. Always up.']] : pick(SHIP_SAY[why] || SHIP_SAY.chase);
+    if (s.up >= LIFT_CAP) line = line.concat([['aoi', 'That\u2019s two up the lift. Masa\u2019s fed, Ryo. He\u2019ll swing first.']]);
+    say(line); return s.up; }
+  function liftBeat() { try { var w = document.getElementById('world'); if (!w) return; css(); var d = document.createElement('div'); d.className = 'liftbeat';
+      d.innerHTML = '<i></i><span>A LOAD GOES UP THE LIFT</span>'; w.appendChild(d); lv('beat');
+      if (d.animate) { var a = d.animate([{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'translateY(0)', offset: 0.15 }, { opacity: 1, transform: 'translateY(-10px)', offset: 0.75 }, { opacity: 0, transform: 'translateY(-34px)' }], { duration: 2600, fill: 'forwards' }); a.onfinish = function () { d.remove(); }; } else later(2600, function () { d.remove(); }); } catch (e) {} }
+  var STOP_SAY = [[['ryo', 'Not tonight, pal. Your boss can carry his own boxes.']], [['ryo', 'That load ain\u2019t going anywhere. Neither are you.']], [['ryo', 'Tell Masa his freight\u2019s running late. Real late.']]];
+  function liftStop(how) { var s = ST(); if (s.stop >= LIFT.stopMax) { lv('stop:max:' + how); return s.stop; }
+    s.stop++; sv(); lv('stop:' + how + ':' + s.stop); hud(true); snd('pickup', 0.45);
+    var line = STOP_SAY[(s.stop - 1) % STOP_SAY.length]; if (s.stop >= LIFT.redrawAt) line = line.concat([['aoi', 'Three loads stopped. He\u2019s short-handed now. Make him feel it.']]);
+    say(line); return s.stop; }
+  L.ship = liftShip; L.stop = liftStop;
+  /* clean win (t2447u): no knockdown OR within N rounds; a back strike is one way to count */
+  var KD = { min: 1, t: 0 };
+  function kdTick() { try { var U = root.FFF_UI, b = U && U.ST && U.ST.b; if (!b || !b.s) return; [b.s[0], b.bench].forEach(function (f) { if (f && f.max > 0) KD.min = Math.min(KD.min, Math.max(0, f.hp) / f.max); }); } catch (e) {} }
+  function kdStart() { KD.min = 1; if (KD.t) clearInterval(KD.t); KD.t = setInterval(kdTick, 120); }
+  function kdStop() { if (KD.t) { clearInterval(KD.t); KD.t = 0; } kdTick(); }
+  function liftClean(win, st0, c) { if (!win) return false; c = c || {}; var back = !!(c.amb && c.amb.side === 'back'), rounds = (st0 && st0.rounds) | 0, noKd = KD.min > LIFT.kd && !(st0 && st0.endHp != null && (st0.endHp | 0) <= 0), fast = rounds > 0 && rounds <= LIFT.rounds;
+    L.last = { back: back, rounds: rounds, min: Math.round(KD.min * 100) / 100, noKd: noKd, fast: fast }; return back || noKd || fast; }
+  L.clean = liftClean; L.KD = KD;
+  function depKeys(c) { var ks = c ? (c.dgks || (c.dgk ? [c.dgk] : [])) : []; return ks.filter(function (k) { return /^(dp356_|ns_)/.test(String(k)); }); }
+  var HOT = {};
+
+  /* ================= the boss fight: HP, the free move, Spirit, the recap ================= */
+  function liftBossCtx(ctx) { var s = ST(); ctx.liftHp = LIFT.hp * s.up; ctx.liftStop = s.stop; if (s.up >= LIFT_CAP) ctx.foeOpen = 1; lv('boss:' + s.up + ':' + s.stop + ':+' + ctx.liftHp + (ctx.foeOpen ? ':free' : '')); return ctx; }
+  function liftPst(pst) { try { if (!pst || !on()) return pst; var n = ST().stop; if (n) pst.spPlus = (pst.spPlus | 0) + Math.min(LIFT_SP_CAP, n * LIFT.sp); if (n >= LIFT.redrawAt) pst.freeDisc = Math.max(pst.freeDisc | 0, 1); } catch (e) {} return pst; }
+  root.liftPst = liftPst;
+  var NUMW = ['No', 'One', 'Two', 'Three'];
+  function liftRecap(done) { var s = ST(), up = s.up, st = s.stop, L1;
+    if (!up && !st) L1 = [['aoi', 'Nothing went up the lift tonight. Nothing came home, either. It\u2019s just him.']];
+    else if (!up) L1 = [['aoi', 'Nothing went up the lift tonight. ' + NUMW[st] + (st === 1 ? ' load' : ' loads') + ' stopped cold. He\u2019ll feel every one.']];
+    else L1 = [['aoi', NUMW[up] + (up === 1 ? ' load' : ' loads') + ' went up the lift tonight.' + (st ? ' ' + NUMW[st] + ' never made it.' : '') + (up >= LIFT_CAP ? ' He\u2019s fed, Ryo. He\u2019ll swing first.' : ' He\u2019s a little stronger for it.')]];
+    var n = [];
+    n.push(up ? up + ' up: Masa +' + (LIFT.hp * up) + ' HP' + (up >= LIFT_CAP ? ', free opening move' : '') : '0 up: Masa as he is');
+    n.push(st ? st + ' stopped: Ryo +' + Math.min(LIFT_SP_CAP, st * LIFT.sp) + ' Spirit' + (st >= LIFT.redrawAt ? ', 1 free redraw' : '') : '0 stopped');
+    var lines = L1.concat([['', '<p class="dim">THE LIFT \u00b7 ' + n.join(' \u00b7 ') + '</p>'], ['ryo', up >= LIFT_CAP ? 'So he gets a free swing. Whatever. He only gets one.' : 'Good. Forklift guy\u2019s been coasting all night. My turn.']]);
+    lv('recap:' + up + ':' + st); talk(lines, done); }
+  L.recap = liftRecap;
+  var RECAP = 0;
+  if (typeof fight === 'function') { var fg0 = fight; fight = function (grp, boss, ctx) { var self = this, args = arguments;
+      try { if (ctx && on() && ctx.s2k === 's2_sh') { liftBossCtx(ctx); if (!RECAP && !W.dlg) { RECAP = 1; liftRecap(function () { fg0.apply(self, args); }); return; } }
+        else if (ctx && depKeys(ctx).length && on()) kdStart(); } catch (e) { lv('err:fight:' + (e && e.message)); }
+      return fg0.apply(this, arguments); }; }
+  var U0 = root.FFF_UI; if (U0 && typeof U0.startMatch === 'function') { var sm0 = U0.startMatch; U0.startMatch = function (me, story) { var r = sm0.apply(this, arguments);
+      try { var c = story && story.ctx; if (c && c.s2k === 's2_sh' && c.liftHp && U0.ST && U0.ST.b && U0.ST.b.grp && !U0.ST.b.liftB) { var b = U0.ST.b, g = b.grp.filter(function (q) { return q && q.ch === 'mb2_depot'; })[0] || b.grp[0];
+          g.max = (g.max | 0) + c.liftHp; g.hp = (g.hp | 0) + c.liftHp; b.liftB = 1; lv('hp:' + g.max + ':+' + c.liftHp); if (typeof U0.render === 'function') try { U0.render(false); } catch (eR) {} } } catch (e) { lv('err:hp:' + (e && e.message)); } return r; }; }
+  /* the fight result (c2Back is every Ch2 dungeon fight's end; st0.rounds / endHp are written by backToMap) */
+  if (typeof c2Back === 'function') { var cb0 = c2Back; c2Back = function (win, st0) { var r = cb0.apply(this, arguments);
+      try { var c = (st0 && st0.ctx) || {}, ks = depKeys(c); if (ks.length && on()) { kdStop(); var w = !!win && !(st0 && st0.escaped), hot = ks.some(function (k) { return HOT[k]; }); ks.forEach(function (k) { delete HOT[k]; });
+          if (w) { if (liftClean(w, st0, c)) liftStop(c.nsrun ? 'run' : 'fight'); else lv('win:messy:' + ks[0] + ':' + JSON.stringify(L.last)); }
+          else if (!c.nsrun && !hot) liftShip('chase'); } } catch (e) { lv('err:back:' + (e && e.message)); }
+      return r; }; }
+  /* spotted on the dock (a patrol goes from "!" to the chase) and the Nails route's Night Runs */
+  if (root.FFF_UI && typeof FFF_UI.ev === 'function') { var uev0 = FFF_UI.ev; FFF_UI.ev = function (k) { var r = uev0.apply(this, arguments);
+      try { var m; if (typeof k === 'string' && k.indexOf('world:') === 0) {
+          if ((m = /^world:chase:run:(dp356_(d[a-z]+)_\d+)/.exec(k)) && live() && DOCK[m[2]]) { var s = ST(); if (!s.spot[m[2]]) { s.spot[m[2]] = 1; HOT[m[1]] = 1; liftShip('dock'); } }
+          else if ((m = /^world:ns:run:taken:([A-Za-z]+)/.exec(k)) && on()) liftShip('run', m[1]); } } catch (e) {}
+      return r; }; }
+
+  /* ================= the yard lamp breaker (bike bay, themed path-free cool-off) ================= */
+  function brkDraw(cv, down) { var g = cv.getContext('2d'), w = cv.width, h = cv.height; g.clearRect(0, 0, w, h);
+    g.fillStyle = '#2b2b2e'; g.fillRect(w * 0.44, 0, w * 0.12, h * 0.16); /* conduit up into the ceiling */
+    var x = 6, y = h * 0.14, bw = w - 12, bh = h * 0.8; var gr = g.createLinearGradient(x, 0, x + bw, 0); gr.addColorStop(0, '#5d6268'); gr.addColorStop(0.5, '#7b8087'); gr.addColorStop(1, '#4c5056'); g.fillStyle = gr; g.fillRect(x, y, bw, bh);
+    g.strokeStyle = '#1d1e21'; g.lineWidth = 3; g.strokeRect(x, y, bw, bh); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1.5; g.strokeRect(x + 6, y + 18, bw - 12, bh - 24);
+    for (var i = 0; i < 6; i++) { g.fillStyle = i % 2 ? '#1d1e21' : '#e8b62a'; g.beginPath(); g.moveTo(x + i * bw / 6, y); g.lineTo(x + (i + 1) * bw / 6, y); g.lineTo(x + (i + 0.5) * bw / 6, y + 12); g.lineTo(x + (i - 0.5) * bw / 6, y + 12); g.closePath(); g.fill(); }
+    g.fillStyle = '#e9e1cf'; g.fillRect(x + 12, y + 24, bw - 24, 15); g.fillStyle = '#2a2420'; g.font = '700 11px "Hiragino Sans","Noto Sans JP",sans-serif'; g.textAlign = 'center'; g.fillText('\u69cb\u5185\u706f', w / 2, y + 36);
+    var px = w / 2, py = y + bh * 0.62; g.fillStyle = '#2a2b2f'; g.fillRect(px - 9, py - 24, 18, 48);
+    var a = down ? 0.9 : -0.9, ex = px + Math.sin(a) * 4, ey = py + (down ? 22 : -22); g.strokeStyle = '#c9ccd1'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(px, py); g.lineTo(ex, ey); g.stroke();
+    g.fillStyle = '#c3242c'; g.beginPath(); g.arc(ex, ey, 7, 0, Math.PI * 2); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(ex - 2, ey - 2, 2.5, 0, Math.PI * 2); g.fill();
+    g.fillStyle = down ? '#3a1414' : '#ff5a3a'; g.beginPath(); g.arc(x + bw - 14, y + bh - 12, 4, 0, Math.PI * 2); g.fill(); }
+  var BEL = null;
+  function brkProp() { var want = on() && room() === BRK.room; if (!want) { if (BEL && BEL.parentNode) BEL.remove(); BEL = null; return; }
+    var host = (typeof layer !== 'undefined' && layer) || document.getElementById('wimap'); if (!host) return;
+    if (BEL && BEL.isConnected && BEL.parentNode === host) { if ((BEL.dataset.down === '1') !== !!ST().brk) { brkDraw(BEL, !!ST().brk); BEL.dataset.down = ST().brk ? '1' : '0'; } return; }
+    if (BEL && BEL.parentNode) BEL.remove(); var b = BRK.box, cv = document.createElement('canvas'); cv.width = b[2]; cv.height = b[3]; cv.className = 'liftbrk'; cv.style.cssText = 'position:absolute;left:' + b[0] + 'px;top:' + b[1] + 'px;width:' + b[2] + 'px;height:' + b[3] + 'px;pointer-events:none;z-index:' + (100 + b[1]) + ';filter:drop-shadow(0 3px 2px rgba(0,0,0,.45))';
+    brkDraw(cv, !!ST().brk); cv.dataset.down = ST().brk ? '1' : '0'; host.appendChild(cv); BEL = cv; lv('brk:prop'); }
+  function brkSpot() { var D = INT[C2R[BRK.room]]; if (!D || !D.spots) return; D.spots = D.spots.filter(function (q) { return q.id !== 'lift_brk'; });
+    if (on()) D.spots.push({ id: 'lift_brk', r: BRK.r.slice(), at: BRK.at.slice(), face: BRK.face, lab: 'Look' });
+    try { if (typeof glintQuiet === 'function') glintQuiet(D.id, ['lift_brk']); } catch (e) {} }
+  function brkDim() { var w = document.getElementById('world'); if (!w) return; var d = document.createElement('div'); d.className = 'liftdim'; d.style.cssText = 'position:absolute;inset:0;z-index:418;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(4,6,12,.55),rgba(2,3,8,.86));opacity:0';
+    w.appendChild(d); if (d.animate) { var a = d.animate([{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: 5200, fill: 'forwards' }); a.onfinish = function () { d.remove(); }; } else later(5200, function () { d.remove(); }); }
+  function liftBreaker() { var s = ST();
+    if (s.brk) { lv('brk:spent'); talk([['', 'The lever\u2019s down and taped over. Somebody rerouted the lift onto a spare line.'], ['ryo', 'Figures. Masa\u2019s guys only fix stuff when it\u2019s bad for me.']]); return true; }
+    s.brk = 1; var back = s.up > 0; if (back) s.up--; else s.hold = 1; sv(); lv('brk:pull:' + (back ? 'down' : 'hold') + ':' + s.up);
+    try { var NS = root.FFF_NS; if (NS && NS.heat && NS.setHeat && E().run_fac === 'arc' && NS.heat() > 0) NS.setHeat(NS.heat() - 1, 'breaker'); } catch (e) {}
+    snd('clash', 0.55); brkDim(); brkProp(); hud(true);
+    talk([['', 'A gray breaker box under the \u69cb\u5185\u706f sign. Yard lamps. Ryo hauls the lever down. The floods die with a thunk, and somewhere up the shaft the lift chain grinds to a stop.'],
+      ['ryo', 'Lights out. Even Masa can\u2019t count what he can\u2019t see.'],
+      ['aoi', back ? 'The last load\u2019s coming back down. That\u2019s one he doesn\u2019t get.' : 'Nothing\u2019s up there yet. Whatever they load next goes nowhere.']]);
+    return true; }
+  L.breaker = liftBreaker;
+  if (typeof c2Act === 'function') { var act0 = c2Act; c2Act = function (a) { try { if (a === 'lift_brk' && on() && room() === BRK.room) { if (!busy()) liftBreaker(); return; } } catch (e) { lv('err:act:' + (e && e.message)); } return act0.apply(this, arguments); }; }
+  var glOk = 0; function glintUp() { if (glOk || typeof glintReg !== 'function' || typeof glintAt !== 'function') return; glOk = 1;
+    glintReg('lift', function () { if (!on() || room() !== BRK.room || ST().brk) return; glintAt(BRK.box[0] + BRK.box[2] - 10, BRK.box[1] + 30, 'look', 'lift:brk'); }); }
+
+  /* ================= the chip: LIFT (teal crates, 0-2) / STOPPED (gold, 0-3), under the Night Shift Heat chip when that one shows ================= */
+  function css() { if (document.getElementById('liftCss')) return; var st = document.createElement('style'); st.id = 'liftCss'; st.textContent = [
+    '#liftStk{position:absolute;right:8px;top:calc(env(safe-area-inset-top,0px) + 134px);z-index:420;pointer-events:none;display:none;align-items:center;gap:7px;font:800 11px/1 system-ui,sans-serif;color:#f4ead2;background:linear-gradient(rgba(34,26,24,.94),rgba(16,12,12,.94));border-radius:13px;padding:6px 9px;box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 0 0 1.5px #1f7a72}',
+    '#liftStk.on{display:flex}#liftStk.lo{top:calc(env(safe-area-inset-top,0px) + 164px)}#liftStk b{font-size:7.5px;letter-spacing:.12em;color:#8fe3d6;margin-right:1px}',
+    '#liftStk .g{display:flex;gap:3px;align-items:center}#liftStk .sep{width:1px;height:14px;background:rgba(255,255,255,.18)}',
+    '#liftStk i{display:block;width:9px;height:9px;border-radius:50%;background:#4a3f3a;box-shadow:inset 0 0 0 1px rgba(0,0,0,.55);transition:background .2s,box-shadow .2s}',
+    '#liftStk i.cr{width:12px;height:10px;border-radius:2px}#liftStk i.cr.on{background:linear-gradient(#5fd3c4,#1f7a72);box-shadow:0 0 6px rgba(31,200,180,.7)}',
+    '#liftStk i.sp.on{background:linear-gradient(#ffe9a0,#e8a828);box-shadow:0 0 6px rgba(232,168,40,.8)}',
+    '#liftStk.bump{animation:liftBump .5s ease-out}@keyframes liftBump{0%{transform:scale(1)}35%{transform:scale(1.2)}100%{transform:scale(1)}}',
+    '#world:has(> #liftStk.on) #wcomment{top:calc(env(safe-area-inset-top,0px) + 178px)!important}',
+    '.liftbeat{position:absolute;right:10px;top:calc(env(safe-area-inset-top,0px) + 196px);z-index:421;pointer-events:none;display:flex;align-items:center;gap:7px;padding:5px 9px;border-radius:10px;background:rgba(10,22,22,.82);box-shadow:inset 0 0 0 1.5px #1f7a72;font:800 9px/1 system-ui,sans-serif;letter-spacing:.1em;color:#bff3ea}',
+    '.liftbeat i{display:block;width:16px;height:13px;border-radius:2px;background:linear-gradient(#5fd3c4,#1f7a72);box-shadow:0 0 8px rgba(31,200,180,.8),inset 0 0 0 1px rgba(0,0,0,.4)}',
+    '#world:has(> .liftbeat) #wcomment{top:calc(env(safe-area-inset-top,0px) + 228px)!important}',
+    '@media (prefers-reduced-motion:reduce){#liftStk.bump{animation:none}}'].join(''); document.head.appendChild(st); }
+  var CHIP = null, lastSig = '', lastOn = null;
+  function liftHud(bump) { try { var show = live() && room() !== 'dshut' && !W.dlg && !W.cut; /* never over a dialogue box or a cutscene */
+      if (!CHIP || !CHIP.isConnected) { if (!show) return; css(); var host = document.getElementById('world') || document.body; CHIP = document.createElement('div'); CHIP.id = 'liftStk'; CHIP.setAttribute('aria-label', 'The Lift'); host.appendChild(CHIP); lastSig = ''; lastOn = null; }
+      var s = ST(), sig = s.up + ':' + s.stop; if (sig !== lastSig) { lastSig = sig;
+        CHIP.innerHTML = '<b>LIFT</b><span class="g">' + [0, 1].map(function (i) { return '<i class="cr' + (i < s.up ? ' on' : '') + '"></i>'; }).join('') + '</span><span class="sep"></span><b>STOPPED</b><span class="g">' + [0, 1, 2].map(function (i) { return '<i class="sp' + (i < s.stop ? ' on' : '') + '"></i>'; }).join('') + '</span>'; }
+      var hc = document.getElementById('nsHeat'); CHIP.classList.toggle('lo', !!(hc && hc.classList.contains('on')));
+      if (show !== lastOn) { lastOn = show; CHIP.classList.toggle('on', show); }
+      if (bump && show && CHIP.animate) { CHIP.classList.remove('bump'); void CHIP.offsetWidth; CHIP.classList.add('bump'); } } catch (e) { lv('err:hud:' + (e && e.message)); } }
+  function hud(b) { liftHud(b); }
+  L.hud = liftHud;
+  if (typeof c2Pop === 'function') { var pop0 = c2Pop; c2Pop = function () { var r = pop0.apply(this, arguments); try { if (room() === BRK.room) { brkSpot(); if (typeof tagsBuild === 'function') tagsBuild(); } brkProp(); hud(); } catch (e) { lv('err:pop:' + (e && e.message)); } return r; }; }
+  var lastK = null, hudT = 0; if (typeof c2Frame === 'function') { var fr0 = c2Frame; c2Frame = function () { var r = fr0.apply(this, arguments); try { var k = room(), t = Date.now(); if (k !== lastK) { lastK = k; hud(); brkProp(); } else if (t - hudT > 100) { hudT = t; if (inDep(k)) hud(); } glintUp(); } catch (e) {} return r; }; }
+  lv('ready');
+})(window);
+/* LIFT_END */
 /* @@FFF_DEP356_END */
 })(this);
 

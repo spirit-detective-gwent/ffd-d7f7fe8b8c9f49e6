@@ -30,6 +30,11 @@
      "what": "seen from the front by a posted Hustler: Heat +1",
      "hooks": [
       "heat(1, 'front')"
+     ],
+     "role": "fail",
+     "path_free": true,
+     "meet": [
+      "seen"
      ]
     },
     {
@@ -37,12 +42,23 @@
      "hooks": [
       "function siren()",
       "function tabLost("
+     ],
+     "role": "fail",
+     "path_free": true,
+     "meet": [
+      "escort",
+      "win"
      ]
     },
     {
      "what": "an Alley Cat win from behind: Heat -1",
      "hooks": [
       "heat(-1, 'alleycat')"
+     ],
+     "role": "cool",
+     "path_free": false,
+     "meet": [
+      "alley_cat"
      ]
     }
    ],
@@ -111,36 +127,72 @@
   ],
   "setup_js": "(function(){var e=c2S().e;e.ns=e.ns||{};e.ns.cl=Object.assign(e.ns.cl||{},{key_cold:1,key_loft:1,key_lift:1,endo:1,kenta:'out',six:1,rag:1});save();return 1})()",
   "stakes": {
-   "system": "Shipments (crates up to the Tower)",
-   "status": "planned",
+   "system": "The Lift (shipments up to the Tower)",
+   "status": "live",
    "block": [
-    "MDEP_BEGIN",
-    "MDEP_END"
+    "LIFT_BEGIN",
+    "LIFT_END"
    ],
-   "theme": "Masa runs night freight of gray crates up to the Tower; every shipment that gets through feeds him",
+   "theme": "Masa runs night freight up the lift to the Tower roof ('Up. Always up.'); every load that gets through feeds him, every load Ryo stops costs him",
    "triggers": [
     {
-     "what": "spotted on the dock: a shipment goes out",
+     "role": "fail",
+     "path_free": true,
+     "meet": [
+      "seen"
+     ],
+     "what": "a Rider patrol in a dock room (yard, loading bay, crate stacks, bike bay) spots Ryo and gives chase: a shipment goes up (once per room)",
      "hooks": [
-      "mdepShipLost('dock'"
+      "liftShip('dock'"
      ]
     },
     {
-     "what": "losing the Night Runs chase",
+     "role": "fail",
+     "path_free": true,
+     "meet": [
+      "lose",
+      "run"
+     ],
+     "what": "losing or running from a depot fight: a shipment goes up",
      "hooks": [
-      "mdepShipLost('chase'"
+      "liftShip('chase'"
      ]
     },
     {
-     "what": "missing a manifest step",
+     "role": "fail",
+     "path_free": true,
+     "meet": [
+      "run_pass",
+      "lose"
+     ],
+     "what": "Nails route: a Night Run let pass or lost: a shipment goes up",
      "hooks": [
-      "mdepShipLost('manifest'"
+      "liftShip('run'"
      ]
     },
     {
-     "what": "stopping a shipment (the same three, won)",
+     "role": "earn",
+     "path_free": true,
+     "meet": [
+      "clean_win",
+      "back_strike"
+     ],
+     "what": "a depot fight won clean (no knockdown or within 4 rounds; a back strike also counts) stops a shipment",
      "hooks": [
-      "mdepShipStop("
+      "liftClean(win, st0",
+      "function liftStop("
+     ]
+    },
+    {
+     "role": "cool",
+     "themed": true,
+     "path_free": true,
+     "meet": [
+      "tap"
+     ],
+     "what": "the yard lamp breaker (bike bay back wall): one pull stalls the lift, one shipment comes back down (or the next is held)",
+     "hooks": [
+      "function liftBreaker("
      ]
     }
    ],
@@ -149,46 +201,58 @@
      "boss_hp",
      "fight_setup"
     ],
-    "what": "each shipment through: +5 HP to Masa (mb2_depot); 2+ = Masa takes a free opening move",
+    "what": "each shipment up: Masa +5 HP (cap 2 = +10); at 2 Masa takes a free opening move",
     "hooks": [
-     "function mdepShipLost(",
-     "function mdepBossFeed("
+     "function liftShip(",
+     "function liftBossCtx("
     ]
    },
    "win": {
     "kind": [
      "spirit"
     ],
-    "what": "each stopped shipment: Ryo +2 Spirit in Masa's fight (capped)",
+    "what": "each stopped shipment: Ryo +2 Spirit in Masa's fight (cap +6); 3 stopped = one free redraw",
     "hooks": [
-     "function mdepShipStop(",
-     "function mdepPst("
+     "function liftStop(",
+     "function liftPst("
     ]
    },
    "cap": {
     "max": 2,
-    "what": "capped at 2 shipments like the Library (+10 HP and the free opening at most)",
+    "what": "Masa's feed caps at 2 shipments (+10 HP and the free opening); Spirit caps at +6; the fight stays winnable",
     "hooks": [
-     "MDEP_STAKES"
+     "LIFT_CAP = 2",
+     "LIFT_SP_CAP = 6"
     ]
    },
    "visible": {
-    "live": "crate counter on the HUD + Aoi line each time one goes out or is stopped",
+    "live": "LIFT (teal crates) / STOPPED (gold) chip in every depot room, bump + Aoi/Ryo line on each change",
     "live_hooks": [
-     "function mdepStakesHud(",
-     "ev('world:depot:ship:"
+     "function liftHud(",
+     "ev('world:lift:"
     ],
-    "recap": "Masa names the shipments before the fight (and the free move banner)",
+    "recap": "Aoi recaps the night (HP, free move, Spirit, redraw) right before Masa's shutter fight",
     "recap_hooks": [
-     "function mdepStakesRecap("
+     "function liftRecap("
     ]
    },
    "boss_payoff": {
-    "what": "hushBossFeed pattern: ctx.toughHp + ctx.foeOpen for mb2_depot",
+    "what": "ctx.liftHp on Masa + ctx.foeOpen at 2 + liftPst Spirit/redraw for the s2_sh fight",
     "hooks": [
-     "ctx.mini === 'mb2_depot'"
+     "ctx.s2k === 's2_sh'",
+     "ctx.liftHp"
     ]
-   }
+   },
+   "clean_win": {
+    "no_knockdown": true,
+    "knockdown": "Ryo's side at 25% HP or lower",
+    "within_rounds": 4,
+    "back_strike_counts": true,
+    "hooks": [
+     "function liftClean("
+    ]
+   },
+   "note": "Erik (Dec 14, 2026): no manifest-step trigger. The depot's fail triggers are Rider patrol spots in the dock rooms, depot fights lost or fled, and (Nails route) Night Runs let pass or lost."
   }
  },
  "casino_back": {
@@ -230,6 +294,11 @@
      "what": "the club alarm goes up",
      "hooks": [
       "function alertOn(why)"
+     ],
+     "role": "fail",
+     "path_free": true,
+     "meet": [
+      "seen"
      ]
     }
    ],
@@ -296,6 +365,11 @@
      "what": "held in a sweeping wall camera: Heat +1; Heat 3 rings the cashier's alarm",
      "hooks": [
       "function houseTakes()"
+     ],
+     "role": "fail",
+     "path_free": true,
+     "meet": [
+      "seen"
      ]
     },
     {
@@ -303,6 +377,12 @@
      "hooks": [
       "data-a=\"between\"",
       "data-a=\"pass\""
+     ],
+     "role": "fail",
+     "path_free": true,
+     "meet": [
+      "escort",
+      "win"
      ]
     }
    ],
