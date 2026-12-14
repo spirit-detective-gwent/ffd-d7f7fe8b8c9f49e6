@@ -2589,6 +2589,9 @@ body.teachcine #whud,body.teachcine #wquest,body.teachcine #wcomment,body.teachc
 .fbody .c2smoke.fsmoke{left:50%;top:40%;z-index:6}
 .fbody .c2smoke.fsmoke b{width:70px;height:70px;left:-35px}
 .c2say span{background:#1d1626;color:#f4ecff;box-shadow:0 2px 0 #000,0 0 12px rgba(170,120,230,.65);max-width:210px}
+/* GGD-344: 13u barks: the anchor div stays a 0x0 point (no stray pill from the later .wsay rule), the bubble wraps inside its box */
+.wsay.n13say{bottom:auto;transform:none;margin:0;padding:0;width:0;height:0;background:none;box-shadow:none;border-radius:0;white-space:normal;z-index:5001}
+.wsay.n13say span{white-space:normal;overflow-wrap:break-word;width:max-content;max-width:200px;box-sizing:border-box}
 .c2lie{transition:opacity .9s}.c2lie.fade{opacity:0}
 /* ===== v5.2 Chapter Two, Part C ===== */
 .c2seal{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(200,200,215,.0) 38%,rgba(190,190,210,.42) 52%,rgba(150,150,170,0) 72%);animation:c2sealP 2.2s ease-in-out infinite}
@@ -50425,7 +50428,7 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
   function route(a, b) { var p = null; try { p = findPath(a[0], a[1], b[0], b[1]); } catch (e) {} return p && p.length ? p : [b]; }
   function routeVia(pts) { var out = []; for (var i = 1; i < pts.length; i++) out = out.concat(route(pts[i - 1], pts[i])); return out; }
   var BUB = [];
-  function say(s, t, ms) { if (!s || !s.el) return; var b = document.createElement('div'); b.className = 'wsay c2say n13say'; b.innerHTML = '<span>' + t + '</span>'; (layer.parentNode || layer).appendChild(b);
+  function say(s, t, ms) { if (!s || !s.el) return; var b = document.createElement('div'); b.className = 'wsay c2say n13say'; b.innerHTML = '<span>' + t + '</span>'; b.style.animationDuration = (ms || 3200) + 'ms'; for (var q = BUB.length - 1; q >= 0; q--) { if (BUB[q].s === s) { BUB[q].b.remove(); BUB.splice(q, 1); } } (layer.parentNode || layer).appendChild(b);
     var o = { b: b, s: s, t: performance.now() + (ms || 3200) }; BUB.push(o); bubPos(o); ev('world:13u:say:' + t.slice(0, 24)); }
   function bubPos(o) { var k = o.s.k || 1.15; o.b.style.left = Math.round(o.s.x) + 'px'; o.b.style.top = Math.round(o.s.y - SPH * k - 22) + 'px'; }
   function bubTick() { var now = performance.now(); for (var i = BUB.length - 1; i >= 0; i--) { var o = BUB[i]; if (now > o.t || !o.s.el || !o.s.el.parentNode) { o.b.remove(); BUB.splice(i, 1); } else bubPos(o); } }
@@ -50508,7 +50511,7 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
     if (Math.hypot(r.x - f.x, r.y - f.y) > 180) return;
     e.n13flipRib = 1; save();
     face(f, r.x, r.y);
-    say(f, 'Finally back. You gonna handle this, or get folded again?', 2800);
+    say(f, 'Back already? Relax, I told Nails you tripped. You owe me.', 2800);
     ev('world:13u:flip:rib');
   }
   var CUT = {
@@ -50608,14 +50611,14 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
     var r = W.ryo; ESC.d = Math.hypot(r.x - f.x, r.y - f.y);
     if (ESC.kind === 'meet') {
       var t = (performance.now() - ESC.t0) / 1000, need = ESC.total / SP;
-      if (ESC.said === 0 && t > need * 0.25 && !ESC.wait) { ESC.said = 1; say(f, 'Every shutter from here south pays Nails. Pays him on time.', 3600); }
-      else if (ESC.said === 1 && t > need * 0.62 && !ESC.wait) { ESC.said = 2; say(f, 'Laundry, Gekko, the apron. That\u2019s us. Rest of the map\u2019s a menu.', 3600); }
+      if (ESC.said === 0 && t > need * 0.25 && !ESC.wait) { ESC.said = 1; ESC.sayT = performance.now(); say(f, 'Every shutter south of here pays Nails. I help count it.', 3600); }
+      else if (ESC.said === 1 && t > need * 0.62 && !ESC.wait && performance.now() - ESC.sayT > 3800) { ESC.said = 2; say(f, 'Laundry, Gekko, the apron. Ours. Rest\u2019s a menu, and I order first.', 3600); }
     }
   }
   function escortEnd(kind) {
     var f = T.flip; ESC = null; if (f) f.n13hold = null; ev('world:13u:esc:end:' + kind);
     if (kind === 'meet') doorScene();
-    else if (kind === 'tin') { W.n13tinEsc = 0; safeOff(); var r = W.ryo; face(f, r.x, r.y); say(f, 'In we go.', 1600); later(1800, function () { if (st() === 'tin' && T.flip === f && !ESC) flipLean(); }); } /* r2: he turns to say it, then settles back against the trunk (was left facing the camera, leaning) */
+    else if (kind === 'tin') { W.n13tinEsc = 0; safeOff(); var r = W.ryo; face(f, r.x, r.y); say(f, 'You first. I\u2019ll supervise.', 1600); later(1800, function () { if (st() === 'tin' && T.flip === f && !ESC) flipLean(); }); } /* r2: he turns to say it, then settles back against the trunk (was left facing the camera, leaning) */
     else if (kind === 'back') arcadeDoorBack();
   }
   /* the door: two Punks on the arcade gate step aside for Flip */
