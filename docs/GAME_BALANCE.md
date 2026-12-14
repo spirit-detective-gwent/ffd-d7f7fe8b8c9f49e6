@@ -290,6 +290,29 @@ That is about one special every 4 regular fights.
 
 ---
 
+### 2.4 Eating minigame win rates (GGD-378 phase 1, Dec 14, 2026)
+
+Erik (Dec 14, 2026): the eating games were too easy to 100%. Before GGD-378, every bite food was won 100% of the time by mashing at 12 taps/s or by a steady 6/s. Bite v2 adds a choke meter (3 coughs = BAD), a moving sweet spot that tightens near the end, a mashing penalty, difficulty that scales with heal size, and one failable twist per food. WIN = every bite, 0 coughs and at most 1 slip. Timeout = CLOSE at 60% or more eaten, otherwise BAD. Rewards are unchanged: WIN 1.5x, CLOSE normal, BAD half.
+
+Figures are win/close/bad %. Headless runs use `node ggd378/sim.js '' 300` on `tools/eatgame/load.js`, N=300 per cell, seeded. Numeric bots tap blind at the button. 'okay' plans taps on the sweet spot with 0.09 s timing noise, 'skill' with 0.05 s. The browser column used real pointer events at 390x844 (`ggd378/pw_rates.py`, 10 runs each). In the browser, mash 12/s and steady 6/s were also 10/10 BAD (choke) for all eight foods.
+
+| Food | Twist | Mash 12/s | Steady 6/s | Careless 1.5/s | Okay | Skilled | Browser skilled (n=10) |
+|---|---|---|---|---|---|---|---|
+| Onigiri | wrap the nori | 0/0/100 | 0/0/100 | 0/1/99 | 2/76/22 | 54/44/2 | 4/6/0 |
+| Melon bread | crack the crust | 0/0/100 | 0/0/100 | 0/0/100 | 6/77/17 | 50/50/0 | 4/6/0 |
+| Yakisoba bread | slurp (hold, release on cue) | 0/0/100 | 0/0/100 | 0/0/100 | 8/84/8 | 52/48/0 | 3/7/0 |
+| Pudding | wobble (topples past the red) | 0/0/100 | 0/0/100 | 0/1/99 | 7/74/19 | 55/45/0 | 8/2/0 |
+| Hot lunch | eat in order (rice/karaage/pickles) | 0/0/100 | 0/0/100 | 0/0/100 | 1/85/14 | 43/57/0 | 7/3/0 |
+| An-toast | spread the anko (hold) | 0/0/100 | 0/0/100 | 0/0/100 | 5/65/30 | 51/48/1 | 1/9/0 |
+| Omurice | cut on the ketchup line | 0/0/100 | 0/0/100 | 0/2/98 | 1/73/26 | 42/57/1 | 3/7/0 |
+| Candy bar | unwrap gently | 0/0/100 | 0/0/100 | 0/0/100 | 14/71/15 | 65/34/1 | 8/2/0 |
+| Other bite foods (BITE2_STD: yakitori, karaage, sweet roll, dango, edamame) | none | 0/0/100 | 0/0/100 | 0/0/100 | 4-5/85-86/9-11 | 49-52/48-51/0 | not run |
+
+- **Target:** mashing or steady tapping never wins; an average player mostly gets CLOSE; a skilled player wins about 40-65%. Hot lunch and omurice (the biggest heals) are the hardest; candy (the smallest) is the easiest.
+- **Per-item knobs** (index.html `BITE2` config): bites `bn`, time `bt`, cursor speed `bsp`, zone width start/end `bw0/bw1`, slips allowed `bmiss`, twist `tw`. Shared constants live in `BC`.
+- **Browser vs headless:** with n=10 the browser figures are noisy (pudding and candy 8/10, an-toast 1/10). They agree with the headless direction: no blind-tap style wins, and skill wins sometimes but not always. Pudding was measured before the Dec 14 wobble-gauge art pass, which is draw-only, and the headless pudding rates were unchanged afterwards (55/45/0).
+- **Ch1 smoke** (`ggd378/ch1_eat.py`): Ch1 onigiri, lunch and pudding mash all end BAD, and Quit before input ends CLOSE. The heal amounts are unchanged.
+
 ## 3. APPROVED rebalance spec: GGD-362 (approved Dec 13, 2026, built Dec 13, 2026 on ch2-combined, unpublished)
 
 ### 3.1 Ch1
@@ -432,3 +455,4 @@ All scripts run headless chromium through `/workspace/pwenv/bin/python3`. The ga
 - **2026-12-13:** File created (GGD-362 prep). Records the pre-rebalance systems, the XP pacing sims (baseline and D125), the specials and perk sims, the Grinder audit, the difficulty mapping, the approved GGD-362 spec and the rejected options. Sim scripts copied to `docs/balance_sims/`. Nothing committed yet.
 - **2026-12-13:** GGD-362 built on ch2-combined (not published). §3 is now marked built, and §5 holds the post-build measurements: XP pacing matches D125, the Lv 1/2/4 perk sim, and the Essence income estimate. Decisions: `XP2.BASE` stays `[1,3,3,5,7,9,9]` per §3.1 and the sim, so the slot past L5 is 9, not the old 3. Compassionate Guard is 2 through Lv 4. Bosses and lieutenants with no signature use their strongest card as the Hardest elite move. Tests updated: test_ch2xp.py, bond_test.py.
 - **2026-12-14:** GGD-318 Ch2 adult Shōnen Showdown rematch wagers retuned (§1.8): caps mayu/dash 5, gen/koji/emi 7, hayami 10; purses 40/55/70. Stepped bet picks above n=5; the phone Records tab shows each town rival's bet range. Ch1 students unchanged.
+- **2026-12-14:** GGD-378 phase 1: eating minigames reworked (bite v2: choke, moving sweet spot, mashing penalty, one twist per food, on-screen Quit, test-gated bot). New §2.4 has the win-rate table (headless N=300 plus a browser n=10 pass). Heal rewards are unchanged.

@@ -79,7 +79,7 @@ All numbers (XP, yen, Essence, tokens, prices, enemy levels) come from, and go b
 
 - [auto] **Phone first at 390x844.** Every tap target is at least 44 px on its short side, and every line of text is at least 12 px. Canvas games publish their hit boxes in code; the checker measures DOM buttons and lists canvas hit boxes for review. *(M)*
 - [auto] **A short tutorial.** A one-line how-to is on screen when the run starts (EATG shows it every run; the Laundry shows it in its header and Rei explains it once). Anything with more than one input also gets a first-play explanation. *(M)*
-- [auto] **Quit safely.** The player can leave without losing yen, items or progress. A run that cannot be quit must be short (EATG runs end by themselves within 10 s) and that has to be stated. A phone player needs an on-screen way out, not only Escape. *(M)*
+- [auto] **Quit safely.** The player can leave without losing yen, items or progress. A run that cannot be quit must be short and that has to be stated. A phone player needs an on-screen way out, not only Escape. (EATG has an on-screen Quit button plus Escape since GGD-378: quitting before any input is CLOSE, and mid-run is CLOSE at 60% or more eaten, otherwise BAD. Food is never lost.) *(M)*
 - [auto] **Sound.** A start, a hit, a miss and a result sound, on the game's own audio graph, off when the game's SFX are off. *(M)*
 - [manual] **60 FPS** at 390x844, with one rAF loop that exists only while the overlay is open and is torn down on close (the EATG and Laundry pattern). The full release still needs the real 390x844 60 FPS/CPU/memory check. *(M)*
 - [manual] **Opens and closes cleanly** and returns the player free to move. Pausing the world is fine; leaving it paused is not. *(M)*
@@ -159,12 +159,12 @@ Add a section here when the chapter starts: its quest ids, its payout rows in `G
 
 Found by the first run of `tools/quest_check` on ch2-combined. They are not fixed by this standard; they are the backlog it exposes.
 - **Sold food and drink with no prep minigame:** Kake udon, Tsukimi udon, Nabeyaki udon and Barley tea (the udon counter), Hojicha (Chiyo), Canned coffee (Depot), Oolong tea (Ramen Kitsuneya).
-- **Reskins among sold items:** onigiri, yakitori, melon bread, yakisoba bread and an-toast share one mechanic; omurice, karaage and the hot lunch share one; candy, dango, edamame and pudding share one. "Melon" and "Melon bread" are the same table entry twice.
-- **Eating games are too easy:** every bite food is 100% won by mashing at 12 taps a second or by a steady 6 a second, and tapping faster can never lose. The noodle, coffee and drink games already beat mashing, holding and idling.
+- **Reskins among sold items:** onigiri, yakitori, melon bread, yakisoba bread and an-toast share one mechanic; omurice, karaage and the hot lunch share one; candy, dango, edamame and pudding share one. *"Melon" and "Melon bread" were the same table entry twice; GGD-378 removed the duplicate ('melon' is now an alias of melonbread).* The eight bite foods each now have their own twist (GGD-378); the dango and edamame reskins remain.
+- **Eating games are too easy:** *fixed on ch2-combined by GGD-378 phase 1 (Dec 14, 2026; see GAME_BALANCE.md §2.4).* Mashing and steady tapping now always choke, and a skilled player wins about 40-65%. Was: every bite food 100% won by mashing at 12 taps a second or a steady 6 a second. The noodle, coffee and drink games already beat mashing, holding and idling.
 - **Coin Laundry vs Showdown:** the Laundry wins per minute while baskets last, but loses with an empty shelf (3 yen a minute against about 6.7) and over the chapter (at most about 96 yen against Showdown's 315 yen of Chapter 2 purses). `GAME_BALANCE.md` has no Coin Laundry figures at all. The per-minute and chapter comparisons use assumed durations (see the report).
 - **No quest has a declared reward** outside the four Chapter 1 side quests; Chapter 2 quests pay through fights and bond moments.
-- **No auto-win gate:** `FFF_EATG_BOT` is never assigned in the build, but the hook that takes a bot is reachable in production.
-- **No on-screen quit** during a Laundry run or an eating game run (both end by themselves within about 12 s).
+- **No auto-win gate:** *fixed by GGD-378.* Bots now run only in `EATG.sim` or when `window.FFF_EATG_TEST === true`. Was: `FFF_EATG_BOT` never assigned, but the bot hook was reachable in production.
+- **No on-screen quit** during a Laundry run (it ends by itself within about 12 s). *The eating game half is fixed by GGD-378 (on-screen Quit + Escape).* The worked example for the standard waits for Erik.
 
 ---
 
