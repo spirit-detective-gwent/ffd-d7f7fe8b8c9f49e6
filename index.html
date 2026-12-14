@@ -75310,7 +75310,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   }
   TK.flipCheckIn = flipCheckIn;
   function react(id, then) { var t = T(), k = 'r_' + id; if (!VM['re_' + id] || t[k]) { then(); return; } t[k] = 1; sv(); face(SHP[id], W.ryo.x, W.ryo.y);
-    var n = ['br', 'mi', 'qy', 'ap'].filter(stWon).length; try { qBanner('RIDERS\u2019 GROUND', n + ' / 4 streets', ST[id].z); } catch (e) {}
+    var n = ['br', 'mi', 'qy', 'ap'].filter(stWon).length; if (!(n === 4 && root.FFF_G355 && root.FFF_G355.hold && root.FFF_G355.hold('masa'))) { try { qBanner('RIDERS\u2019 GROUND', n + ' / 4 streets', ST[id].z); } catch (e) {} } /* GGD-355: the 4/4 tally gives way to Flip's briefing banner (one gold banner) */
     /* GGD-352: no automatic citizen conversation / narration after a takeover (the cinematic carries it; townsfolk can still be tapped). Only Flip's halfway check-in (GGD-353) remains. */
     if (id === 'mi' && n === 2 && inTown() && W.ryo) { try { flipCheckIn(id, function () { then(); }); } catch (eF) { ev('world:tk:flipci:err:' + (eF && eF.message)); W.c2busy = 0; W.cut = false; then(); } return; }
     then(); }
@@ -75324,6 +75324,12 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     ch: [['aoi', 'Chuo-d\u014dri\u2019s ours. East side street next.']], es: [['aoi', 'Side street\u2019s red. The north-east blocks.']],
     ne: [['n13flip', 'North-east\u2019s ours. The suits are pulling back to the Game Center.'], ['aoi', 'Jin\u2019s on the floor now. He has nowhere else to stand.']]
   };
+  /* GGD-355: the last street of a takeover campaign hands off to the lieutenant's pre-base briefing (FFF_G355); its end runs the chain's own unlock
+   * (Masa: close Riders' Ground + open the yard door; Jin: close Syndicate Streets, so the Game Center floor is no longer held). Without the module: the old lines. */
+  function g355(k) { var G5 = root.FFF_G355, un = k === 'masa' ? function () { if (G5 && G5.mark) G5.mark('masa'); qClose(QD); try { if (root.FFF_S2P4 && root.FFF_S2P4.openDepot) root.FFF_S2P4.openDepot(); } catch (eO) {} } : function () { if (G5 && G5.mark) G5.mark('jin'); qClose(QJ); };
+    if (G5 && G5.run && !G5.on && inTown() && W.ryo) { G5.run(k, { unlock: un }); return; }
+    talk(k === 'masa' ? [['aoi', '{quiet}Four streets for Nails. And one step closer to Masa\u2019s medallion.{/quiet}'], ['ryo', 'Then we knock.'], ['aoi', 'The yard door. Bottom right of the quay.']] : VO.ne, un); }
+  TK.g355 = g355;
   function tkBack(win, c) {
     var s = S(), k = c.tkk; if (!k) return;
     if (/^tk_toll/.test(k)) { tollBack(win, c); return; }
@@ -75340,14 +75346,15 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       if (t.dep === 'br' && stWon('br') && stWon('mi')) { t.dep = 'qy'; qStep(QD, 2); sv(); crewSync(); talk([['n13flip', 'South quay next. The garage street.']], function () { if (!t.sc) scoutRide(); }); return; }
       if (t.dep === 'br') { if (stWon('br')) qStep(QD, 1); crewSync(); talk(id === 'br' ? [['aoi', 'Bridge is ours. Minato-s\u014d street next.']] : [['aoi', 'Minato-s\u014d street is red.']]); return; }
       if (t.dep === 'qy' && stWon('qy')) { t.dep = 'ap'; qStep(QD, 3); sv(); crewSync(); talk([['aoi', 'Right up to Masa\u2019s door. The approach.']]); return; }
-      if (t.dep === 'ap' && stWon('ap')) { t.dep = 'done'; qStep(QD, 4); sv(); crewSync(); talk([['aoi', '{quiet}Four streets for Nails. And one step closer to Masa\u2019s medallion.{/quiet}'], ['ryo', 'Then we knock.'], ['aoi', 'The yard door. Bottom right of the quay.']], function () { qClose(QD); try { if (root.FFF_S2P4 && root.FFF_S2P4.openDepot) root.FFF_S2P4.openDepot(); } catch (eO) {} }); return; }
+      if (t.dep === 'done' && stWon('ap') && root.FFF_G355 && root.FFF_G355.hold && root.FFF_G355.hold('masa')) { g355('masa'); return; } /* GGD-355: C2QUAD already marked the four streets; the yard door waits for Flip */
+      if (t.dep === 'ap' && stWon('ap')) { t.dep = 'done'; qStep(QD, 4); sv(); crewSync(); g355('masa'); return; } /* GGD-355: Flip's pre-base briefing; the yard door opens at its end */
     }
     if (qOn(QJ)) {
       if (t.syn === 'ch' && stWon('ch')) { t.syn = 'es'; qStep(QJ, 1); sv(); crewSync(); talk(VO.ch); return; }
       if (t.syn === 'es' && stWon('es')) { t.syn = 'ne'; qStep(QJ, 2); sv(); crewSync(); talk(VO.es); return; }
       if (t.syn === 'ne' && stWon('ne') && (root.FFF_JS && root.FFF_JS.live)) { t.syn = 'st'; qStep(QJ, 3); sv(); crewSync(); talk(root.FFF_JS.VO.ne); return; } /* JS */
-      if (t.syn === 'st' && stWon('st')) { t.syn = 'done'; qStep(QJ, 4); sv(); crewSync(); talk(VO.ne, function () { qClose(QJ); }); return; } /* JS */
-      if (t.syn === 'ne' && stWon('ne')) { t.syn = 'done'; qStep(QJ, 3); sv(); crewSync(); talk(VO.ne, function () { qClose(QJ); }); return; }
+      if (t.syn === 'st' && stWon('st')) { t.syn = 'done'; qStep(QJ, 4); sv(); crewSync(); g355('jin'); return; } /* JS */ /* GGD-355: Flip's pre-base briefing; the Game Center floor opens at its end */
+      if (t.syn === 'ne' && stWon('ne')) { t.syn = 'done'; qStep(QJ, 3); sv(); crewSync(); g355('jin'); return; }
     }
   }
   if (typeof c2Back === 'function') {
@@ -75803,6 +75810,141 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   } catch (eAll) { try { root.__G352_ERR = (eAll && eAll.stack) || String(eAll); ev('world:g352:err:init:' + (eAll && eAll.message)); } catch (e2) {} }
 })();
 /* GGD352_END */
+/* GGD355_BEGIN (GGD-355): the pre-base lieutenant briefing. Right after the run's 4th street takeover (its GGD-352 cinematic + Map paint), the run's lieutenant
+ * walks onto the street on his real sprite and intercepts Ryo and Aoi (Flip on Nails' run: Riders' Ground -> Masa's garage, Syndicate Streets -> Jin's Game Center;
+ * Chip on Jin's run: Goda's four streets -> the bathhouse). He talks only while he is on screen. A 4-5 s painterly establishing shot pans onto the target HQ with
+ * purple corruption leaking out, then a boss-specific hook, he walks off, Ryo/Aoi steel themselves, the gold quest banner drops and the base entrance unlocks
+ * through each chain's own unlock (o.unlock). Control is locked only during the scene; a watchdog finishes it (unlock included) if it is interrupted or replaced.
+ * FFF_G355.run(key, { unlock, done }). Finite timers only (the watchdog lives only while a scene runs). */
+(function () {
+  try {
+  var G = root.FFF_G355 = { v: 1, on: 0 };
+  var ART = { masa: 'world/ggd355_masa.webp?v=1', goda: 'world/ggd355_goda.webp?v=1', jin: 'world/ggd355_jin.webp?v=1', nails: 'world/ggd355_nails.webp?v=1' };
+  var COL = { masa: '240,150,60', goda: '186,150,255', jin: '86,142,255', nails: '214,36,58' };
+  var ORG = { masa: '55% 62%', goda: '52% 60%', jin: '50% 40%', nails: '45% 62%' }; /* the push aims at the door / the corruption */
+  var RT = G.RT = {
+    masa: { lt: 'n13flip', banner: ['NEXT TARGET', 'Storm Masa\u2019s Garage', 'South quay \u00b7 the yard door is open'],
+      intro: [['n13flip', '{quiet}(brushing off his jacket){/quiet} Rookies! Hold up, hold up. Four streets, all Nails\u2019 red\u2014and who drew you the map? You\u2019re welcome.'],
+        ['aoi', 'You drew it on a napkin, Flip.'],
+        ['n13flip', 'And look where the napkin got you. Right up to Masa\u2019s door. Take a good look, sweetheart.']],
+      hook: [['n13flip', 'Hear those engines? Masa\u2019s had every bike in that garage running all night. Shutters down. Nobody riding.'],
+        ['n13flip', 'Word on the quay is he\u2019s not fixing bikes in there. He\u2019s keeping the engines warm for a buyer. Fella in a long coat. Don\u2019t ask me how I know.'],
+        ['n13flip', 'Front shutters are for show. Hit the yard door, keep it quick\u2014and when Nails asks who opened it up for you, I\u2019m flexible on the details.']],
+      after: [['aoi', '{quiet}A buyer in a long coat. He said that like he\u2019s met him.{/quiet}'], ['ryo', 'Then we ask Masa first. The yard door.']] },
+    goda: { lt: 'n13flip', art: 'goda', banner: ['NEXT TARGET', 'Storm G\u014dda\u2019s Bathhouse', 'Lantern Alley \u00b7 the bath door is open'],
+      intro: [['n13flip', '{quiet}(brushing off his jacket){/quiet} Easy, easy\u2014save some for the rest of us. Bath Row\u2019s red, Kaneda\u2019s napping on the step, and you\u2019re welcome. I told you which door to lean on.'],
+        ['ryo', 'You told us after we\u2019d leaned on it.'],
+        ['n13flip', 'Timing\u2019s a gift, kid. Now take a good look at that chimney, sweetheart.']],
+      hook: [['n13flip', 'Steam\u2019s been coming out purple for weeks. G\u014dda keeps that boiler roaring all night, and not one customer\u2019s been through the curtain.'],
+        ['n13flip', 'Between us? He\u2019s not heating baths. He\u2019s cooking something down in that boiler room\u2014something he doesn\u2019t want the neighbors smelling. Don\u2019t ask me how I know. Nails pays me not to know things.'],
+        ['n13flip', 'Front door\u2019s open now. Go on in, mind the wet tiles\u2014and when the old man\u2019s down, you tell Nails Flip said hello.']],
+      after: [['aoi', '{quiet}Not one customer, and the boiler\u2019s still roaring.{/quiet}'], ['ryo', 'Then we start at the boiler. The bathhouse.']] },
+    jin: { lt: 'n13flip', banner: ['NEXT TARGET', 'Storm Jin\u2019s Game Center', 'Neon Strip \u00b7 the floor is open'],
+      intro: [['n13flip', '{quiet}(brushing off his jacket){/quiet} There they are\u2014my closers! Four streets, and the suits folded like cheap cards. Taught you everything you know.'],
+        ['ryo', 'You weren\u2019t on any of them.'],
+        ['n13flip', 'Management, kid. I manage. Now look up, sweetheart\u2014that\u2019s where Jin sits.']],
+      hook: [['n13flip', 'Jin doesn\u2019t come down to the floor for anybody. He sits up top and watches every table through the glass.'],
+        ['n13flip', 'Here\u2019s the part nobody tells you. He stopped caring about the chips. He\u2019s buying up debts\u2014whole blocks of them. Every name on this strip owes him something.'],
+        ['n13flip', 'So walk in like you\u2019ve got nothing to lose. You don\u2019t, right? Great. Win big\u2014and remember who brought you to the table.']],
+      after: [['aoi', 'He\u2019s not running a game up there. He\u2019s running a ledger.'], ['ryo', '{quiet}Then we close it.{/quiet} The Game Center.']] },
+    goda_jr: { lt: 'jr_chip', art: 'goda', banner: ['NEXT TARGET', 'Storm G\u014dda\u2019s Bathhouse', 'Lantern Alley \u00b7 the bath door is open'],
+      intro: [['jr_chip', 'Hold up, schoolboy. Four streets and Kaneda off the door. Jin\u2019s already counting it.'],
+        ['aoi', 'You could\u2019ve helped count, Chip.'],
+        ['jr_chip', 'I run. I don\u2019t fight. Take a look at the house you just opened.']],
+      hook: [['jr_chip', 'Steam\u2019s been running purple since the night G\u014dda got his medallion. Forty years he kept that water clean.'],
+        ['jr_chip', 'Here\u2019s the tell. He hasn\u2019t let a bather through that curtain in a month, and the boiler\u2019s still running full. Ask yourself who that water\u2019s for.'],
+        ['jr_chip', 'His crew\u2019s on every floor between the front door and the boiler. Clear them, and I\u2019ll be right behind you with Jin\u2019s lamp.']],
+      after: [['ryo', 'He\u2019s telling us half.'], ['aoi', '{quiet}Then we find the other half inside.{/quiet} The bathhouse.']] }
+  };
+  function ev2(k) { try { ev('world:g355:' + k); } catch (e) {} }
+  function seen() { try { SAVE.g355 = SAVE.g355 || {}; return SAVE.g355; } catch (e) { return {}; } }
+  /* briefing-done flags (saved per boss). hold(k): the base must stay shut because its briefing has not played yet. A base already open on an
+   * existing save (or its quest already closed / medallion taken) counts as briefed and is never re-locked. */
+  function DN() { var e = c2S().e; if (!e.g355d || typeof e.g355d !== 'object') e.g355d = {}; return e.g355d; }
+  G.mark = function (k) { try { DN()[k] = 1; save(); ev2('mark:' + k); } catch (e) {} };
+  G.done = function (k) { try { return !!DN()[k]; } catch (e) { return true; } };
+  G.hold = function (k) { try { if (DN()[k]) return false; var e = c2S().e, q = c2S().q;
+      if (k === 'masa') { if (q.cq2_tk_dep === 9 || e.seal_depot || (e.baseOpen_dep && e.guardGone_depot)) { DN()[k] = 1; return false; } return true; }
+      return false; } catch (x) { return false; } };
+  function hold(L) { return L.map(function (l, i) { return i ? [l[0], l[1], { cam: 'hold' }] : l; }); }
+  function css() { if (document.getElementById('g355css')) return; var s = document.createElement('style'); s.id = 'g355css';
+    s.textContent = '#g355{position:absolute;left:0;top:0;right:0;bottom:0;z-index:88;overflow:hidden;pointer-events:auto;touch-action:none;background:#05030a;opacity:0;transition:opacity .55s ease}#g355.w{opacity:1}' +
+      '#g355 i,#g355 b{position:absolute;display:block;pointer-events:none}' +
+      '#g355 .jt{left:0;top:0;right:0;bottom:0}#g355.rt .jt{animation:g355rt .09s steps(2) 0s 14,g355rt .09s steps(2) 2.2s 12}@keyframes g355rt{0%{transform:translate(0,0)}50%{transform:translate(.7px,-.6px)}100%{transform:translate(-.5px,.4px)}}' +
+      '#g355 .ar{left:0;top:0;right:0;bottom:0;background:#05030a center/cover no-repeat;opacity:0;transform-origin:var(--o);transform:scale(1.12) translateY(5%);transition:opacity .7s ease}' +
+      '#g355.a .ar{opacity:1;animation:g355pan 4.8s cubic-bezier(.33,.05,.3,1) forwards}@keyframes g355pan{from{transform:scale(1.12) translateY(5%)}to{transform:scale(1.2) translateY(-5.5%)}}' +
+      '#g355 .lk{left:0;top:0;right:0;bottom:0;opacity:0;mix-blend-mode:screen;background:radial-gradient(ellipse 46% 30% at var(--o),rgba(176,96,255,.42) 0,rgba(140,60,240,.16) 45%,rgba(120,40,220,0) 75%)}' +
+      '#g355.a .lk{animation:g355lk 2.2s ease-in-out .6s 2}@keyframes g355lk{0%,100%{opacity:.15}50%{opacity:.8}}' +
+      '#g355 .rn{left:-20%;top:-20%;right:-20%;bottom:-20%;opacity:0;background:repeating-linear-gradient(104deg,rgba(225,228,255,0) 0 25px,rgba(225,228,255,.14) 25px 26px,rgba(225,228,255,0) 26px 55px);animation:g355rn .5s linear infinite;transition:opacity .6s}' +
+      '#g355.a .rn{opacity:.75}@keyframes g355rn{from{transform:translate(0,-64px)}to{transform:translate(-15px,0)}}' +
+      '#g355 .tn{left:0;top:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(var(--c),.18) 0,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 70%,rgba(var(--c),.16) 100%);mix-blend-mode:soft-light}' +
+      '#g355 .vg{left:0;top:0;right:0;bottom:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 52%,rgba(0,0,0,.66) 100%)}' +
+      '#g355 .sk{right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);font:800 12px/1 system-ui,sans-serif;letter-spacing:.1em;color:rgba(255,255,255,.72);text-shadow:0 1px 3px #000;opacity:0;transition:opacity .4s}#g355.k.a .sk{opacity:1}' +
+      '#g355.x{opacity:0;transition:opacity .8s ease}@media (prefers-reduced-motion:reduce){#g355.a .ar{animation:none}#g355 .rn{animation:none}#g355.rt .jt{animation:none}}';
+    document.head.appendChild(s); }
+  /* the establishing shot: ~4.8 s of slow tilt-down + push onto the HQ, then a crossfade back to the street */
+  var SHOT = null;
+  function shot(boss, done) { css(); var host = document.getElementById('world') || document.body, d = document.createElement('div'), T = [], fin = 0, skip = !!seen()[boss];
+    d.id = 'g355'; d.dataset.boss = boss; d.style.setProperty('--c', COL[boss]); d.style.setProperty('--o', ORG[boss]); if (boss === 'masa') d.classList.add('rt');
+    d.innerHTML = '<i class="jt"><i class="ar" style="background-image:url(' + ART[boss] + ')"></i></i><i class="lk"></i><i class="rn"></i><i class="tn"></i><i class="vg"></i><b class="sk">TAP TO SKIP</b>';
+    host.appendChild(d); SHOT = d; ev2('shot:' + boss + (skip ? ':skippable' : ''));
+    function at(ms, f) { T.push(setTimeout(function () { try { f(); } catch (e) { ev2('err:' + (e && e.message)); } }, ms)); }
+    function out(why) { if (fin) return; fin = 1; T.forEach(clearTimeout); seen()[boss] = 1; try { save(); } catch (eV) {} d.classList.add('x'); ev2('shot:out:' + why);
+      setTimeout(function () { try { d.remove(); } catch (e) {} if (SHOT === d) SHOT = null; ev2('shot:done:' + boss); try { done(); } catch (eD) { ev2('err:shotdone:' + (eD && eD.message)); } }, 820); }
+    d.addEventListener('pointerdown', function (e) { try { e.stopPropagation(); e.preventDefault(); } catch (x) {} if (skip && d.classList.contains('a')) out('tap'); }, true);
+    if (skip) d.classList.add('k');
+    void d.offsetWidth; d.classList.add('w');
+    try { AU.play(boss === 'masa' ? 'rumble' : 'gong', boss === 'masa' ? { gain: 0.5 } : { gain: 0.28, rate: 0.75 }); } catch (eA) {}
+    at(450, function () { d.classList.add('a'); });
+    at(5250, function () { out('end'); });
+    T.push(setTimeout(function () { out('failsafe'); }, 9000));
+    return { out: out }; }
+  G.shot = shot;
+  function inTown() { try { return c2Room() === 'town'; } catch (e) { return false; } }
+  function npcAt(id, x, y, fa) { var s = c2Npc(id, x, y, fa); s.el.classList.add('tk'); s.el.dataset.npc = id; return s; }
+  function spot() { var r = W.ryo, c = [[r.x + 300, r.y + 6], [r.x - 300, r.y + 6], [r.x + 40, r.y + 420], [r.x + 40, r.y - 420]], i; for (i = 0; i < c.length; i++) { try { if (typeof okAt !== 'function' || okAt(c[i][0], c[i][1])) return c[i]; } catch (e) {} } return c[0]; }
+  function stand(sp) { var r = W.ryo, sd = sp[0] > r.x ? 1 : -1, c = [[r.x + 72 * sd, r.y + 8], [r.x + 72 * sd, r.y + 50], [r.x - 72 * sd, r.y + 8], [r.x, r.y + 70]], i; for (i = 0; i < c.length; i++) { try { if (typeof okAt !== 'function' || okAt(c[i][0], c[i][1])) return c[i]; } catch (e) {} } return c[0]; }
+  function lock() { W.c2busy = 1; W.cut = true; W.path = []; if (W.ryo) W.ryo.v = 0; try { stickEnd(); } catch (e) {} }
+  function free() { W.c2busy = 0; W.cut = false; }
+  G.run = function (key, o) { o = o || {}; var R = RT[key];
+    var un = 0, unlock = function (why) { if (un++) return; try { if (o.unlock) o.unlock(); ev2('unlock:' + key + ':' + why); } catch (e) { ev2('err:unlock:' + (e && e.message)); } };
+    if (!R || G.on || !W.ryo || !inTown()) { unlock('direct'); try { if (o.done) o.done(); } catch (e2) {} return false; }
+    G.on = 1; G.key = key; G.ph = 'in'; lock(); ev2('start:' + key);
+    var sp = spot(), st = stand(sp), f = null, wd = 0, idle = 0, fin = 0;
+    try { f = npcAt(R.lt, sp[0], sp[1], sp[0] > W.ryo.x ? Math.PI : 0); } catch (eN) { f = null; ev2('err:npc:' + (eN && eN.message)); }
+    G.lt = f;
+    function drop() { if (!f) return; try { W.c2a = (W.c2a || []).filter(function (q) { return q.s !== f; }); } catch (e) {} try { if (f.el && f.el.parentNode) f.el.remove(); } catch (e2) {} f.gone = 1; f = null; G.lt = null; }
+    function talk(L, cb) { W.dlg = true; W.path = []; try { stickEnd(); } catch (e) {} scene(null, L, function () { W.dlg = false; if (cb) cb(); }); }
+    function finish(why) { if (fin++) return; clearInterval(wd); drop(); if (SHOT) { try { SHOT.remove(); } catch (e) {} SHOT = null; }
+      G.ph = 'end'; free(); unlock(why); G.on = 0; ev2('done:' + key + ':' + why);
+      if (o.banner !== false) try { qBanner(R.banner[0], R.banner[1], R.banner[2]); } catch (eB) {} /* the one gold banner for this unlock (the chain's own door banner is dropped) */
+      try { if (o.done) o.done(); } catch (eD) { ev2('err:done:' + (eD && eD.message)); } }
+    G.abort = function () { finish('abort'); };
+    /* watchdog: room change, or a talk phase whose scene was replaced (no dialogue box for ~2.5 s) -> finish (the base still unlocks) */
+    wd = setInterval(function () { if (fin) { clearInterval(wd); return; } if (!inTown()) { ev2('stale:room'); finish('room'); return; }
+      if (G.ph !== 't1' && G.ph !== 't2' && G.ph !== 't3') { idle = 0; return; } var d = document.getElementById('wdlg'); if (W.dlg || (d && d.classList.contains('on'))) idle = 0; else if (++idle >= 5) { ev2('stale:' + G.ph); finish('stale'); } }, 500);
+    function face() { try { if (f) c2Face(f, W.ryo.x, W.ryo.y); c2Face(W.ryo, f ? f.x : W.ryo.x + 60, f ? f.y : W.ryo.y); if (W.aoi) c2Face(W.aoi, f ? f.x : W.ryo.x + 60, f ? f.y : W.ryo.y); } catch (e) {} }
+    var a1 = 0, arrived = function () { if (a1++ || fin) return; face(); G.ph = 't1'; free(); ev2('intro:' + key);
+      talk(hold(R.intro), function () { if (fin) return; G.ph = 'shot'; lock();
+        shot(R.art || key, function () { if (fin) return; face(); G.ph = 't2'; free(); ev2('hook:' + key);
+          talk(hold(R.hook), function () { if (fin) return; G.ph = 'off'; lock(); ev2('off:' + key);
+            var o1 = 0, gone = function () { if (o1++ || fin) return; drop(); G.ph = 't3'; free(); talk(hold(R.after), function () { finish('end'); }); };
+            if (f) { try { (W.c2a = W.c2a || []).push({ s: f, tx: sp[0], ty: sp[1], sp: 150, fa: sp[0] > W.ryo.x ? 0 : Math.PI, done: gone }); } catch (eM) { gone(); } setTimeout(gone, 5000); } else gone(); }); }); }); };
+    if (f) { try { (W.c2a = W.c2a || []).push({ s: f, tx: st[0], ty: st[1], sp: 150, fa: sp[0] > W.ryo.x ? Math.PI : 0, done: arrived }); } catch (eA) { arrived(); } setTimeout(arrived, 4500); } else arrived();
+    return true; };
+  /* resume: a reload in the middle of a briefing (chain marked done, quest still open) plays it again on the street; the advance call is the normal path */
+  var acc = 0, due = 0;
+  function pend() { try { if (typeof c2S !== 'function' || !inTown()) return null; var e = c2S().e, q = c2S().q, t = e.tk || {};
+      if (e.run_fac === 'arc' && t.dep === 'done' && q.cq2_tk_dep != null && q.cq2_tk_dep !== 9 && G.hold('masa')) return 'masa';
+      if (e.run_fac === 'arc' && t.syn === 'done' && q.cq2_tk_syn != null && q.cq2_tk_syn !== 9) return 'jin'; } catch (e) {} return null; }
+  G.pend = pend;
+  if (typeof c2Frame === 'function') { var fr0 = c2Frame; c2Frame = function (dt) { fr0.apply(this, arguments);
+      try { acc += dt || 0.016; if (acc < 1) return; acc = 0; var k = G.on ? null : pend(); if (!k || W.dlg || W.cut || W.c2busy || W.busy || W.fading || W.dgFight || document.getElementById('g352') || document.getElementById('nqsting')) { due = 0; return; }
+        if (++due < 3) return; due = 0; var TK = root.FFF_TKQ; if (TK && TK.g355) TK.g355(k); } catch (eF) {} }; }
+  ev2('ready');
+  } catch (eAll) { try { root.__G355_ERR = (eAll && eAll.stack) || String(eAll); ev('world:g355:err:init:' + (eAll && eAll.message)); } catch (e2) {} }
+})();
+/* GGD355_END */
 /* WST_BEGIN */
 /* FFF_TURFMAP (Erik t1458u / t1459u / t1467u / t1468u): captured streets are red on the Map screen, for EVERY captured street, data-driven by street id.
  *   FFF_TURFMAP.register(id, { name, r: [x0, y0, x1, y1] (town px), from: 'w'|'e'|'n'|'s' (brush start end), color: 'r,g,b', glyph, sealSize })
@@ -79696,7 +79838,9 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     hr: function () { var n = E().nq; (n.won || (n.won = {})).hotel = 1; NQ.setStg('cold', 3); NQ.qClose('cold', took('wc') ? null : 'west'); try { NQ.ginko('Q3', 'drugstore'); } catch (e) {} afterPair(); },
     ww: function () { var n = E().nq; (n.won || (n.won = {})).wall = 1; n.paintFin = 1; NQ.setStg('paint', 3); NQ.qClose('paint', 'door'); try { NQ.ginko('Q4', 'used-book'); } catch (e) {} NQ.qOpen('door');
       talk([['c2_punk', 'Wall\u2019s pink and it\u2019s ours. One left. The bath\u2019s front, and Kaneda on the door.']], function () { banner('NEW JOB', NQ.Q.door.n, 'Flip, for Nails'); }); },
-    bt: function () { var e = E(); e.baseOpen_bat = 1; e.guardGone_sento = 1; NQ.qClose('door', 'seal'); NQ.setStg('seal', 'open'); NQ.qOpen('seal'); banner('KITSUNE-NO-YU', 'The door is open.', NQ.Q.seal.n); }
+    bt: function () { var e = E(), G5 = root.FFF_G355, un = function () { try { if (G5 && G5.mark) G5.mark('goda'); } catch (eM) {} e.baseOpen_bat = 1; e.guardGone_sento = 1; NQ.qClose('door', 'seal'); NQ.setStg('seal', 'open'); NQ.qOpen('seal'); sv(); };
+      if (G5 && G5.run && !G5.on && !(e.baseOpen_bat && e.guardGone_sento) && !e.seal_sento && room() === 'town') { G5.run('goda', { unlock: un }); return; } /* GGD-355: Flip's pre-base briefing; its gold banner is the only one */
+      un(); banner('KITSUNE-NO-YU', 'The door is open.', NQ.Q.seal.n); }
   };
   function afterPair() { var t = T(); if (!(t.tk.wc && t.tk.hr) || t.pairDone) return; t.pairDone = 1; sv(); NQ.setStg('paint', 'gs'); NQ.qOpen('paint');
     talk([['c2_punk', 'West street and the hotel. G\u014dda\u2019s boys are down to the wall. They tag it every night, right across the plaza.']], function () { banner('NEW JOB', NQ.Q.paint.n, 'Flip, for Nails'); }); }
@@ -81508,7 +81652,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   QD[Q.bath] = { n: 'Steam Hours', steps: ['Get the stair key from Tome-baa', 'Free Mr. Hirata', 'Cut the PA', 'Hang Jin\u2019s amber lamp', 'Beat G\u014dda in the boiler room'], loc: 'Kitsune-no-Yu' };
   QD[Q.report] = { n: 'Report to Jin', steps: ['Take G\u014dda\u2019s medallion back to Jin at the Neon Game Center'], loc: 'Neon Game Center' };
   try { Object.keys(QD).forEach(function (id) { if (typeof C2Q !== 'undefined') C2Q[id] = { n: QD[id].n, steps: QD[id].steps }; if (typeof C2QLOC !== 'undefined') C2QLOC[id] = ['town', QD[id].loc]; }); } catch (eQ) {}
-  function qOpen(id) { var s = S(); if (s.q[id] == null) s.q[id] = 0; SAVE.qs = SAVE.qs || {}; SAVE.qs[id] = s.q[id] | 0; s.qa = id; SAVE.qa = id; SAVE.qTrack = ''; SAVE.qTrackPick = 0; sv(); evj('q:open:' + id); banner('NEW QUEST', QD[id].n, QD[id].steps[0]); }
+  function qOpen(id, nb) { var s = S(); if (s.q[id] == null) s.q[id] = 0; SAVE.qs = SAVE.qs || {}; SAVE.qs[id] = s.q[id] | 0; s.qa = id; SAVE.qa = id; SAVE.qTrack = ''; SAVE.qTrackPick = 0; sv(); evj('q:open:' + id); if (!nb) banner('NEW QUEST', QD[id].n, QD[id].steps[0]); } /* GGD-355: nb = the briefing's banner already covers it */
   function qStep(id, n) { var s = S(); if (s.q[id] == null || s.q[id] === 9) return; s.q[id] = Math.max(s.q[id] | 0, n); SAVE.qs = SAVE.qs || {}; SAVE.qs[id] = s.q[id]; sv(); evj('q:step:' + id + ':' + n); }
   function qClose(id) { var s = S(); if (s.q[id] == null || s.q[id] === 9) return; s.q[id] = 9; SAVE.qs = SAVE.qs || {}; SAVE.qs[id] = 9; SAVE.journalLog = SAVE.journalLog || []; if (SAVE.journalLog.indexOf(QD[id].n) < 0) SAVE.journalLog.push(QD[id].n);
     if (s.qa === id) { s.qa = ''; SAVE.qa = ''; } sv(); evj('q:done:' + id); try { if (typeof window.c2QuestYen === 'function') window.c2QuestYen(id, QD[id].n); } catch (e) {} }
@@ -81815,7 +81959,8 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   JR.active = active;
   function stageCheck() { var T = J().tk; if (T.hr && T.wc && !J().s2) { J().s2 = 1; qStep(Q.goda, 1); sv(); later(600, function () { whenFree(function () { talk([['mb2_game', '{quiet}(Chip\u2019s phone, on speaker){/quiet} Two streets. Now the far one: the West Wall. They\u2019ll be reading their cards by now.']]); }); }); }
     if (T.ww && !J().s3) { J().s3 = 1; qStep(Q.goda, 2); sv(); later(600, function () { whenFree(function () { talk([['jr_chip', 'Bath Row\u2019s last. Kaneda stands on G\u014dda\u2019s door. High stakes from here.']]); }); }); }
-    if (T.bt && st() === 'gs') { qClose(Q.goda); go('bath'); later(900, function () { whenFree(function () { qOpen(Q.bath); }); }); } }
+    if (T.bt && st() === 'gs') { if (root.FFF_G355 && root.FFF_G355.run) { if (!J().b355) { J().b355 = 1; sv(); evj('g355:pend'); } return; } /* GGD-355: Chip's pre-base briefing opens the bath door (b355, town tick) */
+      qClose(Q.goda); go('bath'); later(900, function () { whenFree(function () { qOpen(Q.bath); }); }); } }
   function enterStreet(id) { if (W.fading || busy()) return; evj('enter:' + id); W.path = []; try { AU.play('door', { gain: 0.35 }); } catch (e) {} c2Go(keyOf(id)); try { camera(true); } catch (e) {} banner(STREETS[id].name, 'G\u014dda\u2019s ground', 'Read the card before you walk in.'); }
   JR.enterStreet = enterStreet;
 
@@ -81891,7 +82036,12 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   JR.popMine = popMine;
   function frame(dt) { var k = room(); if (k !== LASTK) { var was = LASTK; LASTK = k; if (was) leaveRoom(was); }
     if (!jinRun()) return; ACC += dt || 0.016; if (ACC < 0.1) return; var d = ACC; ACC = 0;
-    if (k === 'town') { meetTick(); paintTurf(); return; } if (k === 'izak') { cupTick(); return; } if (streetOf(k) || BMAP[k]) { crewTick(d); if (k === 'sento') godaTick(); } }
+    if (k === 'town') { meetTick(); paintTurf(); b355(); return; } if (k === 'izak') { cupTick(); return; } if (streetOf(k) || BMAP[k]) { crewTick(d); if (k === 'sento') godaTick(); } }
+  /* GGD-355: once G\u014dda's 4th street is taken and its cinematic + Map paint are done (J().paint consumed, nothing on screen), Chip intercepts on the street;
+   * the briefing's end is the old stage-3 close (bath quest, bath door). Re-runs after a reload until it has unlocked (b355 = 2). */
+  function b355() { var j = J(); if (j.b355 !== 1 || st() !== 'gs' || j.paint || busy() || document.getElementById('g352') || document.getElementById('nqsting')) return; var G5 = root.FFF_G355; if (!G5 || !G5.run || G5.on) return; evj('g355:run');
+    G5.run('goda_jr', { unlock: function () { J().b355 = 2; try { G5.mark('goda'); } catch (eM) {} sv(); if (st() !== 'gs') return; qClose(Q.goda); go('bath'); qOpen(Q.bath, 1); } }); }
+  JR.b355 = b355;
   function paintTurf() { var id = J().paint; if (!id || busy()) return; J().paint = null; sv(); try { var TM = root.FFF_TURFMAP; if (TM && TM.paint && TM.def && TM.def(id)) { W.jrBusy = 1; TM.paint(id, { ms: 1000, done: function () { W.jrBusy = 0; } }); later(6000, function () { W.jrBusy = 0; }); evj('turf:' + id); } } catch (e) { W.jrBusy = 0; } }
   /* DRY HAND: Ryo's opening hand has no Guard card (swapped for the next non-Guard cards in his deck); G\u014dda's KO bonus HP */
   function hookMatch() { var UI0 = root.FFF_UI; if (!UI0 || UI0.__jr || typeof UI0.startMatch !== 'function') return; UI0.__jr = 1; var sm0 = UI0.startMatch;
@@ -98180,7 +98330,7 @@ root.c2TerrOwner = c2TerrOwner;
   QM.streets = function (b) { return (BOSS[b] ? BOSS[b].streets : []).map(function (s) { return s.name; }); };
   QM.progress = function (b) { var B = BOSS[b]; if (!B) return null; var w = B.streets.filter(function (s) { try { return s.won(); } catch (e) { return false; } }); return { boss: b, base: B.base, baseName: B.baseName, won: w.map(function (s) { return s.id; }), n: w.length, total: B.streets.length, open: w.length === B.streets.length }; };
   QM.baseOpen = function (b) { var p = QM.progress(b); return !!(p && p.open); };
-  QM.depotOpen = function () { try { return nailsRun() && (S().q[QD] === 9 || QM.baseOpen('masa')); } catch (e) { return false; } };
+  QM.depotOpen = function () { try { return nailsRun() && (S().q[QD] === 9 || (QM.baseOpen('masa') && !(R.FFF_G355 && R.FFF_G355.hold && R.FFF_G355.hold('masa')))); } /* GGD-355: four streets open the yard only after Flip's briefing (old saves: already briefed) */ catch (e) { return false; } };
   QM.table = function () { var o = {}; Object.keys(BOSS).forEach(function (k) { var B = BOSS[k]; o[k] = { quad: B.quad, base: B.baseName, streets: QM.streets(k), progress: QM.progress(k) }; }); return o; };
   /* old-save migration + flow repair (idempotent) */
   function migrate() {
@@ -98197,7 +98347,7 @@ root.c2TerrOwner = c2TerrOwner;
       var want = !nx ? 'done' : (nx === 'mi' || nx === 'br') ? 'br' : nx;
       if (t.dep !== want) { t.dep = want; ch = 1; evq('dep:' + want); try { R.FFF_TKQ.crewSync(); } catch (x) {} }
       var step = ids.filter(function (i) { return t['w_' + i]; }).length; if ((s.q[QD] | 0) < step && step < 4) { s.q[QD] = step; SAVE.qs = SAVE.qs || {}; SAVE.qs[QD] = step; ch = 1; }
-      if (!nx) { s.q[QD] = 9; SAVE.qs = SAVE.qs || {}; SAVE.qs[QD] = 9; if (s.qa === QD) { s.qa = (typeof CQ !== 'undefined' && CQ.locks) || 'cq2_locks'; SAVE.qa = s.qa; } ch = 1; evq('dep:closed'); }
+      if (!nx && !(R.FFF_G355 && R.FFF_G355.hold && R.FFF_G355.hold('masa'))) { s.q[QD] = 9; SAVE.qs = SAVE.qs || {}; SAVE.qs[QD] = 9; if (s.qa === QD) { s.qa = (typeof CQ !== 'undefined' && CQ.locks) || 'cq2_locks'; SAVE.qa = s.qa; } ch = 1; evq('dep:closed'); }
     }
     if ((s.q[QD] === 9 || e.seal_depot) && !(e.baseOpen_dep && e.guardGone_depot)) { try { R.FFF_S2P4.openDepot(); ch = 1; evq('depot:open'); } catch (x) {} }
     if (ch) sv(); return ch;
