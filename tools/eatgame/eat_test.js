@@ -41,6 +41,18 @@ for (const it of ['shoyu', 'miso', 'tonkotsu']) {
   const gr = nrun(it, 7, 0.9, 0.3); ok(gr.oh >= 0.8, `${it} greedy 7/s stop@0.9: overheats ${Math.round(gr.oh * 100)}%`);
   const f = E._sim(it, 'fail', 1); ok(f.res === 'bad' && f.cause === 'overheat', `${it} non-stop tapping overheats`);
 }
+/* GGD-378 phase 2 step A: the reskin groups are split, so no two foods share a twist (or a game mechanic) any more */
+const TW2 = { yakitori: 'flip', karaage: 'blow', dango: 'beat', edamame: 'pop' };
+ok(Object.keys(TW2).every(k => I[k].tw === TW2[k]), 'yakitori / karaage / dango / edamame each have their own twist: ' + JSON.stringify(TW2));
+ok(new Set(Object.keys(TW).map(k => TW[k]).concat(Object.values(TW2))).size === 12, 'twelve bite foods, twelve different twists');
+ok(I.fmilk.kind === 'fmilk' && I.cmilk.kind === 'cmilk' && I.fmilk.fizz !== I.cmilk.fizz, 'coffee milk and fruit milk are different games (fruit milk clogs the straw)');
+for (const it of ['cmilk', 'fmilk']) {
+  const m12 = run(it, 12), m6 = run(it, 6), m15 = run(it, 1.5), hd = run(it, 'hold'), okay = run(it, 'okay'), sk = run(it, 'skill');
+  ok(m12.w === 0 && m6.w === 0 && m15.w === 0, it + ' mashing 12/s, steady 6/s and careless 1.5/s never win (a tap-tap-tap shakes the drink up): ' + fmt(m12) + ' / ' + fmt(m6));
+  ok(hd.w === 0 && hd.b === 1, it + ' holding the whole run overflows: ' + fmt(hd));
+  ok(sk.w >= 0.7 && okay.w <= sk.w, it + ' skilled play wins, an average player wins less: ' + fmt(sk) + ' / ' + fmt(okay));
+}
+ok(run('fmilk', 'okay').w < run('cmilk', 'okay').w - 0.3, 'fruit milk is clearly harder than coffee milk for an average player (the clog)');
 /* soda untouched */
 ok(I.ramune.chug === 0.20 && I.ramune.fizz === 0.28 && I.ramune.rec === 0.11 && I.cola.chug === 0.22 && I.cola.fizz === 0.30, 'soda numbers unchanged');
 ok(E._sim('ramune', 'good', 1).res === 'win' && E._sim('ramune', 'fail', 1).cause === 'overflow', 'soda bots unchanged (good wins, fail overflows)');

@@ -101101,14 +101101,14 @@ var ITEMS = {
   tonkotsu: { game: 'noodles', ramen: 'tonkotsu', jp: '\u8c5a\u9aa8\u3089\u30fc\u3081\u3093', en: 'TONKOTSU RAMEN', tag: 'MILKY BROTH · BIG BOWL', bg: '#fff0d6', ray1: 'rgba(230,190,140,.45)', ray2: 'rgba(170,120,80,.22)', broth: '#e8d4ae',
     tapP: 0.045, tapH: 0.08, cool: 0.40, stat: 'hp', base: 40, win: 'x1.5', startHp: 4,
     rows: { win: ['WIN', 'FULL HP', 'back to 55 / 55'], close: ['CLOSE MISS', '+30 HP', 'the normal heal'], bad: ['BAD RUN', '+15 HP', 'half of normal'] } },
-  yakitori: { game: 'bite', kind: 'yakitori', jp: '\u713c\u304d\u9ce5', en: 'YAKITORI', tag: 'TIME IT · TARE GLAZE OFF THE SKEWER', bg: '#f2dcc0', ray1: 'rgba(170,80,30,.3)', ray2: 'rgba(90,40,20,.16)',
-    tier: 'std', stat: 'hp', startHp: 4,
+  yakitori: { game: 'bite', kind: 'yakitori', jp: '\u713c\u304d\u9ce5', en: 'YAKITORI', tag: 'FLIP IT ON THE GRILL · DON\u2019T BURN IT', bg: '#f2dcc0', ray1: 'rgba(170,80,30,.3)', ray2: 'rgba(90,40,20,.16)',
+    tier: 'std', bn: 8, bt: 15, bsp: 1.0, bw0: 0.17, bw1: 0.11, bmiss: 1, tw: 'flip', stat: 'hp', startHp: 4,
     rows: { win: ['WIN', '+15 HP', 'a generous plate'], close: ['CLOSE MISS', '+10 HP', 'the normal heal'], bad: ['BAD RUN', '+5 HP', 'half of normal'] } },
-  karaage: { game: 'bite', kind: 'lunch', jp: '\u5510\u63da\u3052', en: 'KARAAGE', tag: 'TIME IT · CRUNCHY, STRAIGHT FROM THE OIL', bg: '#f0e0c0', ray1: 'rgba(200,160,80,.28)', ray2: 'rgba(120,90,40,.14)',
-    tier: 'heavy', stat: 'hp', startHp: 4,
+  karaage: { game: 'bite', kind: 'lunch', jp: '\u5510\u63da\u3052', en: 'KARAAGE', tag: 'BLOW IT COOL · STRAIGHT FROM THE OIL', bg: '#f0e0c0', ray1: 'rgba(200,160,80,.28)', ray2: 'rgba(120,90,40,.14)',
+    tier: 'heavy', bn: 8, bt: 16, bsp: 1.1, bw0: 0.19, bw1: 0.12, bmiss: 1, tw: 'blow', stat: 'hp', startHp: 4,
     rows: { win: ['WIN', '+21 HP', 'a generous plate'], close: ['CLOSE MISS', '+14 HP', 'the normal heal'], bad: ['BAD RUN', '+7 HP', 'half of normal'] } },
-  edamame: { game: 'bite', kind: 'edamame', jp: '\u679d\u8c46', en: 'EDAMAME', tag: 'TIME IT · POP THE PODS', bg: '#e4f0d0', ray1: 'rgba(90,160,60,.28)', ray2: 'rgba(40,100,40,.14)',
-    tier: 'light', stat: 'hp', startHp: 4,
+  edamame: { game: 'bite', kind: 'edamame', jp: '\u679d\u8c46', en: 'EDAMAME', tag: 'POP THE GOOD PODS · SKIP THE ROTTEN ONE', bg: '#e4f0d0', ray1: 'rgba(90,160,60,.28)', ray2: 'rgba(40,100,40,.14)',
+    tier: 'light', bn: 6, bt: 14, bsp: 0.88, bw0: 0.13, bw1: 0.085, bmiss: 1, tw: 'pop', stat: 'hp', startHp: 4,
     rows: { win: ['WIN', '+9 HP', 'a generous plate'], close: ['CLOSE MISS', '+6 HP', 'the normal heal'], bad: ['BAD RUN', '+3 HP', 'half of normal'] } },
   kitsune: { game: 'noodles', jp: '\u304d\u3064\u306d\u3046\u3069\u3093', en: 'KITSUNE UDON', tag: 'FRIED TOFU BITE BEAT', bg: '#ffe9b8', ray1: 'rgba(255,170,80,.45)', ray2: 'rgba(255,120,60,.25)', broth: '#d9b77a',
     tapP: 0.0305, tapH: 0.075, cool: 0.30, tofu: true, stat: 'hp', base: 40, win: 'full', startHp: 4,
@@ -101161,8 +101161,8 @@ var ITEMS = {
   sweetroll: { game: 'bite', kind: 'sweetroll', jp: '\u3042\u3093\u30ed\u30fc\u30eb', en: 'SWEET ROLL', tag: 'TIME IT, THEN TAP TO PULL APART', bg: '#f3e0c8', ray1: 'rgba(200,80,40,.28)', ray2: 'rgba(230,180,80,.14)',
     tier: 'std', pull: 1, stat: 'hp', startHp: 4,
     rows: { win: ['WIN', '+21 HP', '1.5x the shop heal'], close: ['CLOSE MISS', '+14 HP', 'the shop heal'], bad: ['BAD RUN', '+7 HP', 'half of the shop heal'] } },
-  dango: { game: 'bite', kind: 'dango', jp: '\u56e3\u5b50', en: 'DANGO', tag: 'TIME IT \u00b7 KEEP THE PACE', bg: '#f0e4d0', ray1: 'rgba(200,120,140,.22)', ray2: 'rgba(140,180,80,.14)',
-    tier: 'light', stat: 'hp', startHp: 4,
+  dango: { game: 'bite', kind: 'dango', jp: '\u56e3\u5b50', en: 'DANGO', tag: 'THREE BALLS · KEEP THE BEAT', bg: '#f0e4d0', ray1: 'rgba(200,120,140,.22)', ray2: 'rgba(140,180,80,.14)',
+    tier: 'light', bn: 6, bt: 15, bsp: 0.85, bw0: 0.14, bw1: 0.09, bmiss: 1, tw: 'beat', stat: 'hp', startHp: 4,
     rows: { win: ['WIN', '+12 HP', '1.5x the shop heal'], close: ['CLOSE MISS', '+8 HP', 'the shop heal'], bad: ['BAD RUN', '+4 HP', 'half of the shop heal'] } },
   lait: { game: 'coffee', variant: 'lait', jp: '\u30ab\u30d5\u30a7\u30aa\u30ec', en: 'CAFÉ AU LAIT', tag: 'MILKY AND MILD. SIP, DON\'T GULP', bg: '#f3e1c9', ray1: 'rgba(205,150,100,.34)', ray2: 'rgba(150,95,60,.16)',
     sip: 0.27, base: 0.07, bit0: 0.09, bitK: 1.05, rec: 1.6, hotA: 0.17, hotB: 0.55, cool: 0.07, stat: 'sp', startSp: 6,
@@ -101171,7 +101171,7 @@ var ITEMS = {
     sip: 0.25, base: 0.09, bit0: 0.10, bitK: 1.2, rec: 1.5, hotA: 0.24, hotB: 0.72, cool: 0.05, stat: 'sp', startSp: 6,
     rows: { win: ['WIN', 'FULL SP', 'back to 40 / 40'], close: ['CLOSE MISS', '+40 SP', 'the normal boost'], bad: ['BAD RUN', '+20 SP', 'half of normal'] } },
   cmilk: { game: 'soda', kind: 'cmilk', jp: '\u30b3\u30fc\u30d2\u30fc\u725b\u4e73', en: 'COFFEE MILK', tag: 'HOLD TO GULP · TAP TO BURP', bg: '#f1dcc2', ray1: 'rgba(175,115,65,.34)', ray2: 'rgba(110,70,40,.16)',
-    chug: 0.21, fizz: 0.22, rec: 0.12, stat: 'sp', startSp: 6,
+    chug: 0.2, fizz: 0.52, rec: 0.12, stat: 'sp', startSp: 6,
     rows: { win: ['WIN', 'FULL SP', 'back to 40 / 40'], close: ['CLOSE MISS', '+25 SP', 'the normal boost'], bad: ['BAD RUN', '+13 SP', 'half of normal'] } },
   fmilk: { game: 'soda', kind: 'fmilk', jp: '\u30d5\u30eb\u30fc\u30c4\u725b\u4e73', en: 'FRUIT MILK', tag: 'HOLD TO GULP · TAP TO BURP', bg: '#f9dce4', ray1: 'rgba(240,120,160,.34)', ray2: 'rgba(190,70,110,.16)',
     chug: 0.21, fizz: 0.22, rec: 0.12, stat: 'hp', startHp: 4,
@@ -101255,7 +101255,7 @@ function newRun(cfgName, who, seed, script) {
     p: 0, pullT: 0, pullGo: 0, heat: 0, tofu: { st: 0, t: 0, hit: 0 }, stains: [],
     L: 1, tol: 0, sipT: 0, sips: 0, cup: 0, hotR: 0, bitR: 0, baseR: 0, temp: 1, warned: false, clinkT: -9, sipN: 0, lastSip: 0,
     hp0: C.startHp != null ? C.startHp : 0, sp0: C.startSp != null ? C.startSp : 6, hpShown: 0, spShown: 0, thumb: null, blowT: 0,
-    fizz: 0, canK: 0, pose: '', poseT: -9, downT: 0, foodK: 0, burpOk: 0, biteT: -9, pk: 0, pg: 0 };
+    fizz: 0, clog: 0, clogT: 0, clogNext: 1.6, clogAt: -9, flaw: 0, canK: 0, pose: '', poseT: -9, downT: 0, foodK: 0, burpOk: 0, biteT: -9, pk: 0, pg: 0 };
   S.hpShown = S.hp0; S.spShown = S.sp0; S.pbot = script && script.pb || null; S.pr = null; S.noPrep = false; S.b2 = null; S.RT = 0; S.anyIn = false;
   if (C.game === 'bite') biteInit(); /* GGD-378 */
   return S;
@@ -101312,7 +101312,9 @@ function inUp() {
   if (S.C.game === 'coffee') coffeeHold(false);
   else if (S.C.game === 'soda') {
     sodaHold(false);
-    if (wasDown && heldFor < 0.20) sodaBurp();
+    var shortP = !!wasDown && heldFor < 0.20; /* GGD-378 ph2: tap-tap-tap shakes the drink up: no drinking for a moment (mashing and a steady 6/s never win a soda) */
+    if (shortP) { if (S.lastShort && (S.downT - (S.prevDownT || -9)) < 0.26) { S.shakeUntil = S.t + 0.85; S.hold = false; sfx('tick'); addLetter('\u30b7\u30e3\u30b7\u30e3\uff01', 300, 200, 42, '#ffe08a', 0.15, 0.6); biteSayS('SHAKEN UP'); } else sodaBurp(); }
+    S.lastShort = shortP; S.prevDownT = S.downT;
   }
   else if (S.C.game === 'bite') biteUp();
 }
@@ -101380,12 +101382,15 @@ function coffeeUpdate(dt) {
 
 /* ----- SODA / ENERGY: hold to chug, fizz rises, tap to burp before overflow ----- */
 function sodaHold(on) {
+  if (on && S.t < (S.shakeUntil || 0)) { S.hold = false; S.idle = 0; return; } /* GGD-378 ph2: shaken up, wait it out */
   S.hold = !!on;
   if (on) S.idle = 0;
 }
+function biteSayS(t) { S.sayT = t; S.sayAt = S.t; }
 function sodaBurp() {
   if (S.ph !== 'play') return;
   S.idle = 0;
+  if (S.clog) { S.clog = 0; S.clogT = 0; S.clogNext = 1.6 + rnd() * 1.4; sfx('plop'); addLetter('\u3077\u3063\uff01', 300, 200, 44, '#ffb0c8', 0.15, 0.5); S.fizz = Math.max(0, S.fizz - 0.06); return; } /* fruit milk: a quick tap blows the pulp out of the straw */
   if (S.fizz < 0.20) {
     sfx('tick');
     addLetter('\u2026\u3063', 80, 200, 32, '#ffffff', -0.15, 0.4);
@@ -101401,10 +101406,14 @@ function sodaBurp() {
   if (S.C.kind === 'ramune') sfx('marble');
 }
 function sodaUpdate(dt) {
-  var C = S.C;
+  var C = S.C; if (S.t < (S.shakeUntil || 0)) S.hold = false;
   if (S.hold) S.idle = 0; else S.idle += dt;
+  if (S.hold && C.kind === 'fmilk') {
+    if (!S.clog) { S.clogT += dt; if (S.clogT >= S.clogNext) { S.clog = 1; S.clogAt = S.pt; sfx('tick'); addLetter('\u3064\u307e\u3063\u305f\uff01', 300, 200, 40, '#ffb0c8', 0.12, 0.7); } }
+    else if (S.pt - S.clogAt > 0.48) { S.clog = 0; S.clogT = 0; S.clogNext = 1.6 + rnd() * 1.4; S.fizz = Math.min(1.1, S.fizz + 0.42); S.flaw = 1; sfx('thump'); addLetter('\u30b2\u30db\u30c3', 300, 200, 44, '#ff8a5a', 0.15, 0.6); S.shake = Math.max(S.shake, 0.4); }
+  }
   if (S.hold) {
-    S.p = Math.min(1, S.p + C.chug * dt);
+    if (!S.clog) S.p = Math.min(1, S.p + C.chug * dt);
     S.fizz = Math.min(1.15, S.fizz + C.fizz * dt);
     if (rnd() < dt * (8 + S.fizz * 16)) {
       var m = mouthXY();
@@ -101440,7 +101449,8 @@ function sodaUpdate(dt) {
 var BITE2_STD = { bn: 8, bt: 14, bsp: 1.0, bw0: 0.17, bw1: 0.11, bmiss: 1, tw: '' };
 var BC = { gap: 0.3, fast: 0.24, hit: 0.06, miss: 0.3, dec: 0.16, coughs: 3, stun: 0.7, reset: 0.45, drift: 0.08,
   unw: 0.75, unwH: 0.42, slurpW: 0.36, spreadR: 0.85, spreadLo: 0.7, spreadHi: 0.9, crackLo: 0.2, crackHi: 0.5, alignW: 0.14,
-  wobK: 100, wobD: 3, wobImp: 3.4, wobSlide: 0.45 };
+  wobK: 100, wobD: 3, wobImp: 3.4, wobSlide: 0.45,
+  ringT: 0.95, ringW: 0.14, ringBad: 1.25, beatGap: 0.5, beatW: 0.11, blowCool: 0.3, blowH: 0.62, blowB: 0.72 }; /* GGD-378 ph2: ring pop, 3-beat, blow-cool */
 var LUNCH_DISH = [[108, '\u3054\u98ef', 'RICE', '#f4eee4'], [195, '\u5510\u63da\u3052', 'KARAAGE', '#e8a640'], [282, '\u6f2c\u7269', 'PICKLES', '#d8d050']];
 function biteCounts(st) { return !!st && (st.k === 'bite' || st.k === 'crack' || st.k === 'slurp'); }
 function biteInit() {
@@ -101454,9 +101464,13 @@ function biteInit() {
   else if (cf.tw === 'unwrap') q.unshift({ k: 'unwrap' }, { k: 'unwrap' }, { k: 'unwrap' }); /* candy bar: peel the foil gently */
   else if (cf.tw === 'spread') { q.splice(Math.floor(n / 2), 0, { k: 'spread' }); q.unshift({ k: 'spread' }); } /* an-toast: spread the anko */
   else if (cf.tw === 'cut') { q.splice(Math.floor(n / 2), 0, { k: 'cut' }); q.unshift({ k: 'cut' }); }          /* omurice: cut on the ketchup line */
+  else if (cf.tw === 'flip') { q.unshift({ k: 'flip', dur: 1.5, lo: 0.56, hi: 0.72, say: ['STILL RAW', 'BURNT', 'FLIPPED'] }); q.splice(Math.floor(n / 2) + 1, 0, { k: 'flip', dur: 1.3, lo: 0.58, hi: 0.74, say: ['STILL RAW', 'BURNT', 'FLIPPED'] }); } /* yakitori: flip the skewer on the grill */
+  else if (cf.tw === 'blow') { q.unshift({ k: 'blow' }); q.splice(Math.floor(n / 2) + 1, 0, { k: 'blow' }); }  /* karaage: blow the heat off */
+  else if (cf.tw === 'beat') { q.unshift({ k: 'beat' }); q.splice(Math.floor(n / 2) + 1, 0, { k: 'beat' }); }  /* dango: three balls, three beats */
+  else if (cf.tw === 'pop') { var bd = [0, 1, 0].sort(function () { return rnd() - 0.5; }); q.unshift({ k: 'ring', bad: bd[0] }); q.splice(Math.floor(n / 3) + 1, 0, { k: 'ring', bad: bd[1] }); q.splice(Math.floor(n * 2 / 3) + 2, 0, { k: 'ring', bad: bd[2] }); } /* edamame: pop the good pods, skip the rotten one */
   S.RT = cf.bt;
   S.b2 = { cf: cf, n: n, q: q, i: 0, b: 0, ch: 0, co: 0, ms: 0, last: -9, stun: 0, cur: 0.05 + rnd() * 0.3, dir: 1, z: 0.5, w: cf.bw0, zp: 0, zf: 0.8,
-    ot: 0, ow: 3, hold: 0, ht: 0, cue: 0, cued: 0, sv: 0, rt: 0, wob: 0, wv: 0, crk: -9, fb: '', fbT: -9, fbC: '#fff6ec', clean: false };
+    ot: 0, ow: 3, hold: 0, ht: 0, cue: 0, cued: 0, sv: 0, rt: 0, bk: 0, bt0: 0, hv: 1, br: 1, hr: 0.6, brr: 0.7, wob: 0, wv: 0, crk: -9, fb: '', fbT: -9, fbC: '#fff6ec', clean: false };
   biteNext();
 }
 function biteNext() {
@@ -101465,13 +101479,16 @@ function biteNext() {
   B.w = lerp(cf.bw0, cf.bw1, f * f); /* the spot tightens toward the last bites */
   B.z = B.w / 2 + 0.06 + rnd() * Math.max(0, 1 - B.w - 0.12); B.zp = rnd() * 6.28; B.zf = 0.7 + rnd() * 0.6;
   B.ot = rnd() * 2; B.ow = (st.k === 'cut' ? 3.2 : 2.8) + B.i * 0.12; B.rt = S.pt; B.hold = 0; B.sv = 0; B.crk = -9; B.cue = 0; B.cued = 0;
+  var hz = Math.abs(Math.sin((B.i + 1) * 12.9898 + (B.b + 1) * 78.233 + B.co * 3.1)); /* a deterministic jitter (no rnd, so the older foods keep their sequences) */
+  B.bk = 0; B.bt0 = S.pt + 1.0; B.hv = 1; B.br = 1; B.hr = BC.blowH * (0.92 + 0.16 * hz); B.brr = BC.blowB * (0.92 + 0.16 * (1 - hz));
 }
+function ringR(t) { return 2.2 - 1.2 * (t / BC.ringT); } /* the pod ring closes on the pod at t = ringT */
 function biteZ(dA) { var B = S.b2; return clamp(B.z + BC.drift * Math.sin((S.pt + (dA || 0)) * B.zf * 2 + B.zp), B.w / 2, 1 - B.w / 2); } /* the sweet spot drifts */
 function biteCur(dA) { var B = S.b2, p = B.cur + B.dir * B.cf.bsp * (dA || 0), m = ((p % 2) + 2) % 2; return m > 1 ? 2 - m : m; }
 function biteOsc(dA) { var B = S.b2; return Math.sin((B.ot + (dA || 0)) * B.ow); } /* -1..1, lined up at 0 (nori over the rice, spoon on the ketchup line) */
 function biteIn() { var B = S.b2; return Math.abs(biteCur() - biteZ()) <= B.w / 2; }
 function biteSay(s, col) { var B = S.b2; B.fb = s; B.fbT = S.t; B.fbC = col || '#fff6ec'; }
-function biteHoldStep() { var B = S && S.b2, st = B && B.q[B.i]; return !!st && (st.k === 'slurp' || st.k === 'spread'); }
+function biteHoldStep() { var B = S && S.b2, st = B && B.q[B.i]; return !!st && (st.k === 'slurp' || st.k === 'spread' || st.k === 'blow'); }
 function biteDishMode() { return !!(S && S.b2 && S.b2.cf.tw === 'order' && S.ph !== 'result'); }
 function biteDish(x, y) { if (x == null || y == null || Math.abs(y - 752) > 62) return -1; for (var i = 0; i < 3; i++) if (Math.abs(x - LUNCH_DISH[i][0]) <= 44) return i; return -1; }
 function biteFx() {
@@ -101480,6 +101497,8 @@ function biteFx() {
   if (kind === 'onigiri') { sfx(n === 1 ? 'slurp' : 'crunch', n); addLetter(n === 1 ? '\u307a\u308a\u3063' : (odd ? '\u3082\u3050\uff01' : '\u3071\u304f\u3063'), odd ? 80 : 300, 190, 42, '#fff6ec', odd ? -0.15 : 0.15, 0.4); crumbs(8, ['#f8f3e8', '#f8f3e8', '#1a1f1c', '#e8dcc4'], 2, 2.4, 240, 140); }
   else if (kind === 'sweetroll') { sfx(n === 1 ? 'slurp' : 'crunch', n); addLetter(odd ? '\u3082\u3050\uff01' : '\u3075\u308f\u3063', odd ? 80 : 300, 190, 42, '#f6d49a', odd ? -0.12 : 0.15, 0.4); crumbs(8, ['#f6e2a8', '#e8b060', '#5c1a20', '#fff4d0'], 2.2, 2.6, 220, 140); }
   else if (kind === 'dango') { sfx('jiggle'); addLetter(odd ? '\u3082\u3050\uff01' : '\u3077\u308b\u3063', odd ? 80 : 300, 200, 42, '#f2c4cf', 0.15, 0.4); crumbs(6, ['#f2c4cf', '#9ec27a', '#f4ead2'], 2.4, 2.4, 180, 120); }
+  else if (kind === 'yakitori') { sfx('crunch'); addLetter(odd ? '\u30ac\u30d6\u30c3' : '\u30b8\u30e5\u30ef\u30c3', odd ? 80 : 300, 190, 42, '#ffb060', odd ? -0.14 : 0.16, 0.4); crumbs(8, ['#a8501c', '#e8a050', '#6a2c0c', '#f6d49a'], 2.2, 2.6, 230, 140); }
+  else if (kind === 'edamame') { sfx('plop'); addLetter(odd ? '\u30d7\u30c1\u30c3' : '\u3082\u3050\uff01', odd ? 80 : 300, 200, 42, '#b6e070', odd ? -0.14 : 0.14, 0.4); crumbs(7, ['#a8d070', '#e4f0b8', '#4a8a2a', '#f6fbe0'], 2.2, 2.4, 200, 130); }
   else if (kind === 'melon') { sfx('crunch'); addLetter(odd ? '\u3073\u308a\u3063' : '\u3055\u304f\u3063', odd ? 78 : 304, 188, 42, '#c6e86a', odd ? -0.15 : 0.2, 0.4); crumbs(10, ['#c8dc66', '#e8f08c', '#fff3c4', '#8aac34'], 2.4, 3.4, 280, 150); }
   else if (kind === 'yakisoba') { sfx(n % 3 === 0 ? 'slurp' : 'crunch', n); addLetter(n % 3 === 0 ? '\u305a\u308b\u3063' : '\u3082\u3050\uff01', odd ? 80 : 300, 200, 42, '#e0892a', 0.12, 0.4); crumbs(7, ['#c47228', '#e2223e', '#8a3a10', '#e8b868'], 2.4, 2.6, 210, 120); }
   else if (kind === 'pudding') { sfx('jiggle'); addLetter(odd ? '\u3077\u308b\u3063' : '\u3068\u308d\u3063', 300, 210, 42, '#f2c24a', 0.2, 0.4); crumbs(6, ['#f6c850', '#a8501a', '#fde08c'], 3, 3, 150, 100); }
@@ -101527,6 +101546,26 @@ function biteTap(x, y) {
   if (gap < BC.gap && B.crk < 0) { biteSay('TOO FAST', '#ff7a5a'); biteChoke(BC.fast); if (S.ph !== 'play' || B.stun > 0) return; } /* eating too fast */
   if (st.k === 'slurp') { B.hold = 1; B.ht = S.pt; B.cue = S.pt + 0.5 + rnd() * 0.7; B.cued = 0; sfx('slurp'); return; }
   if (st.k === 'spread') { B.hold = 1; B.ht = S.pt; B.sv = 0; return; }
+  if (st.k === 'flip') {
+    d = (S.pt - B.rt) / st.dur;
+    if (d >= st.lo && d <= st.hi) { sfx('crunch'); addLetter('\u30b8\u30e5\u30c3', 300, 200, 40, '#ffb060', 0.15, 0.45); biteSay(st.say[2], '#9ee870'); biteAdv(); }
+    else { B.rt = S.pt; biteSlip(d < st.lo ? st.say[0] : st.say[1], d < st.lo ? 0.15 : 0.22); }
+    return;
+  }
+  if (st.k === 'blow') { B.hold = 1; B.ht = S.pt; B.hv = 1; B.br = 1; sfx('blow'); addLetter('\u3075\u30fc\u3063', 300, 200, 40, '#bfe6ff', 0.1, 0.5); return; }
+  if (st.k === 'ring') {
+    r = ringR(S.pt - B.rt);
+    if (st.bad) { sfx('thump'); addLetter('\u3046\u3063\u2026', 300, 200, 40, '#c8d880', 0.1, 0.5); biteSlip('ROTTEN POD', 0.22); if (S.ph === 'play' && B.stun <= 0) biteAdv(); return; }
+    if (Math.abs(r - 1) <= BC.ringW) { sfx('crunch'); addLetter('\u30d7\u30c1\u30c3', 300, 200, 40, '#c6e86a', 0.15, 0.45); biteSay('POPPED', '#9ee870'); biteAdv(); }
+    else { B.rt = S.pt; biteSlip(r > 1 ? 'TOO EARLY' : 'TOO LATE', 0.15); }
+    return;
+  }
+  if (st.k === 'beat') {
+    d = S.pt - (B.bt0 + B.bk * BC.beatGap);
+    if (Math.abs(d) <= BC.beatW) { B.bk++; sfx('jiggle'); addLetter(['\u30c8\u30f3', '\u30c8\u30f3', '\u30c8\u30f3\uff01'][B.bk - 1], 300, 200, 40, ['#f2c4cf', '#f4ead2', '#9ec27a'][B.bk - 1], 0.15, 0.4); if (B.bk >= 3) { biteSay('IN TIME', '#9ee870'); biteAdv(); } }
+    else { B.bk = 0; B.bt0 = S.pt + 0.9; biteSlip(d < 0 ? 'TOO EARLY' : 'OFF THE BEAT', 0.15); }
+    return;
+  }
   if (st.k === 'unwrap') {
     r = S.pt - B.rt;
     if (r >= BC.unw && r <= BC.unw + BC.unwH) { sfx('crunch'); addLetter('\u30da\u30ea\u30c3', 300, 200, 40, '#e8e4dc', 0.15, 0.45); biteSay('PEELED', '#9ee870'); biteAdv(); }
@@ -101548,6 +101587,7 @@ function biteTap(x, y) {
 function biteUp() {
   var B = S.b2, st = B && B.q[B.i], d; if (S.ph !== 'play' || !st || !B.hold) return; B.hold = 0;
   if (st.k === 'slurp') { d = S.pt - B.cue; if (d < 0) biteSlip('NOODLES DROPPED', 0.12); else if (d <= BC.slurpW) biteEat('SLURP'); else biteSlip('SNAPPED', 0.35); }
+  else if (st.k === 'blow') { if (B.hv <= BC.blowCool) { sfx('tick'); biteSay('COOL ENOUGH', '#9ee870'); biteAdv(); } else { B.hv = 1; B.br = 1; biteSlip('STILL TOO HOT', 0.12); } }
   else if (st.k === 'spread') { d = B.sv; B.sv = 0; if (d >= BC.spreadLo && d <= BC.spreadHi) { sfx('jiggle'); biteSay('NICELY SPREAD', '#9ee870'); biteAdv(); } else biteSlip(d < BC.spreadLo ? 'TOO THIN' : 'TOO THICK', d < BC.spreadLo ? 0.12 : 0.2); }
 }
 function biteUpdate(dt) {
@@ -101560,6 +101600,10 @@ function biteUpdate(dt) {
     if (st) {
       if (st.k === 'slurp' && B.hold) { if (!B.cued && S.pt >= B.cue) { B.cued = 1; sfx('tick'); addLetter('\u30d4\u30f3\u30c3', 120, 200, 44, '#ff7a5a', -0.12, 0.45); } if (S.pt > B.cue + BC.slurpW) { B.hold = 0; biteSlip('SNAPPED', 0.35); } }
       else if (st.k === 'spread' && B.hold) { B.sv += BC.spreadR * dt; if (B.sv >= 1) { B.hold = 0; B.sv = 0; biteSlip('IT DRIPS', 0.3); } }
+      else if (st.k === 'blow' && B.hold) { B.hv = Math.max(0, B.hv - B.hr * dt); B.br -= B.brr * dt; if (B.br <= 0) { B.hold = 0; B.hv = 1; B.br = 1; biteSlip('OUT OF BREATH', 0.25); } }
+      else if (st.k === 'flip' && (S.pt - B.rt) / st.dur >= 1) { B.rt = S.pt; biteSlip(st.say[1], 0.2); }
+      else if (st.k === 'ring') { if (st.bad && S.pt - B.rt > BC.ringBad) { biteSay('SKIPPED IT', '#9ee870'); biteAdv(); } else if (!st.bad && S.pt - B.rt > BC.ringT * 1.2) { B.rt = S.pt; biteSlip('MISSED THE POD', 0.12); } }
+      else if (st.k === 'beat' && S.pt > B.bt0 + B.bk * BC.beatGap + BC.beatW) { B.bk = 0; B.bt0 = S.pt + 0.9; biteSlip('MISSED THE BEAT', 0.15); }
       else if (st.k === 'unwrap' && (S.pt - B.rt) > BC.unw + BC.unwH) B.rt = S.pt;
       else if (st.k === 'crack' && B.crk >= 0 && S.pt - B.crk > BC.crackHi) { B.crk = -9; biteSlip('CRUST CLOSED', 0.1); }
     }
@@ -101688,6 +101732,7 @@ function prepBotFn(mode) {
 
 /* ----- end of run ----- */
 function endRun(res, cause) {
+  if (res === 'win' && S.flaw) { res = 'close'; cause = 'slips'; } /* a flaw (soggy, jammed, scalded) keeps the top result out of reach */
   S.ph = 'result'; S.res = res; S.cause = cause || ''; S.rt = 0; S.down = false; S.thumb = null; S.hold = false;
   if (res === 'win') { setMood('happy'); sfx('fanfare'); S.flash = 0.8; S.flashCol = '#fff6c8'; }
   else if (res === 'close') { setMood('neutral'); sfx('close'); }
@@ -101720,7 +101765,8 @@ function stepLogic(dt) {
   S.lift += (wantLift - S.lift) * Math.min(1, 10 * dt);
   S.cup += (((S.C.game === 'coffee' && wantLift) ? 1 : 0) - S.cup) * Math.min(1, 10 * dt);
   S.canK += ((((S.C.game === 'soda' && S.hold) ? 1 : 0) - S.canK) * Math.min(1, 10 * dt));
-  S.foodK += ((((S.C.game === 'bite' && wantLift) ? 1 : 0) - S.foodK) * Math.min(1, 11 * dt));
+  var bq0 = S.b2 && S.C.game === 'bite' ? S.b2.q[S.b2.i] : null, handStep = !!bq0 && (bq0.k === 'flip' || bq0.k === 'blow' || bq0.k === 'ring' || bq0.k === 'beat'); /* GGD-378 ph2: grill / blow / pod / beat steps happen in the hand, off Ryo's face */
+  S.foodK += ((((S.C.game === 'bite' && wantLift && !handStep) ? 1 : 0) - S.foodK) * Math.min(1, 11 * dt));
   S.tapPulse = Math.max(0, S.tapPulse - dt * 6); if (S.tapU >= 0 && S.tapU < 0.15) S.tapPulse = 1;
   S.shake = Math.max(0, S.shake - dt * 1.4); S.flash = Math.max(0, S.flash - dt * 2.2);
   /* particles */
@@ -101801,16 +101847,21 @@ function botCoffee(mode) {
     else { if (S.down && (S.tol > lim || S.L <= 0)) { inUp(); st.up = S.pt; st.phase = 'rest'; } }
   };
 }
+function gs2() { return (rnd() + rnd() + rnd() + rnd() - 2) * 1.732; }
 function botSoda(mode) {
-  var st = { phase: 'rest', n: 0, up: -1 };
+  var st = { phase: 'rest', n: 0, up: -1, ca: -9, cr: 0, lt: -9, gp: 0 };
   return function (S, dt) {
     if (mode === 'fail') { if (S.pt > 0.35 && !S.down) inDown(); return; }
+    if (mode === 'hold') { if (S.pt > 0.35 && !S.down) inDown(); return; } /* holds the whole run */
+    if (typeof mode === 'number') { if (S.pt > 0.3 && S.pt - st.lt >= st.gp) { st.lt = S.pt; st.gp = (1 / mode) * (0.8 + 0.4 * rnd()); if (S.down) inUp(); else { inDown(); st.dn = S.pt; } } if (S.down && S.pt - st.dn > 0.1) inUp(); return; } /* blind mashing at a rate */
+    if (S.clog && st.phase === 'hold' && S.down) { if (st.ca !== S.clogAt) { st.ca = S.clogAt; st.cr = (mode === 'okay' ? 0.4 : 0.22) + (rnd() - 0.5) * 0.12; } if (S.pt - S.clogAt >= st.cr) { inUp(); st.up = S.pt; st.phase = 'gap'; return; } }
     if (S.pt < 0.4) return;
     if (st.phase === 'rest') {
       var gap = st.n === 1 ? 1.7 : (st.n === 0 ? 0.35 : 0.28);
       if (!S.down && S.p < 1 && S.pt - st.up > gap) { inDown(); st.phase = 'hold'; st.n++; }
     } else if (st.phase === 'hold') {
-      if (S.down && (S.fizz > 0.68 || S.p >= 1)) { inUp(); st.up = S.pt; st.phase = 'gap'; }
+      if (st.thr == null) { st.thr = 0.68 + gs2() * (mode === 'okay' ? 0.12 : 0.05); st.tx = -1; }
+      if (S.down && (S.fizz > st.thr || S.p >= 1)) { if (st.tx < 0) st.tx = S.pt; if (S.p >= 1 || S.pt - st.tx >= (mode === 'okay' ? 0.2 : 0.1)) { inUp(); st.up = S.pt; st.phase = 'gap'; st.thr = null; } }
     } else if (st.phase === 'gap') {
       if (S.pt - st.up > 0.08 && !S.down) { inDown(); st.phase = 'burp'; }
     } else if (st.phase === 'burp') {
@@ -101828,7 +101879,10 @@ function botBite(mode) {
   function gs() { return (rnd() + rnd() + rnd() + rnd() - 2) * 1.732; }
   function plan(S, B, s) {
     var t0 = Math.max(S.pt + 0.15, B.last + BC.gap + 0.04), k = s.k, i, d, e, tol;
-    if (k === 'slurp' || k === 'spread') return t0;
+    if (k === 'slurp' || k === 'spread' || k === 'blow') return t0;
+    if (k === 'flip') return Math.max(t0, B.rt + s.dur * (s.lo + s.hi) / 2 + gs() * SIG);
+    if (k === 'ring') { if (s.bad) return -1; return Math.max(t0, B.rt + BC.ringT + gs() * SIG); }
+    if (k === 'beat') return Math.max(t0, B.bt0 + B.bk * BC.beatGap + gs() * SIG);
     if (k === 'unwrap') return Math.max(t0, B.rt + BC.unw + 0.2 + gs() * SIG);
     if (k === 'crack' && B.crk >= 0) return B.crk + 0.35 + gs() * SIG;
     if (B.ch > 0.55) t0 = Math.max(t0, S.pt + (B.ch - 0.4) / BC.dec);
@@ -101844,12 +101898,12 @@ function botBite(mode) {
       var B = S.b2, s = B && B.q[B.i], key; if (!s || S.ph !== 'play') return;
       if (st.rel >= 0) { if (S.pt >= st.rel || !B.hold) { st.rel = -1; inUp(); } return; }
       if (B.stun > 0) { st.key = ''; return; }
-      key = B.i + ':' + B.co + ':' + B.ms + ':' + (B.crk >= 0 ? 'c' : '') + ':' + B.rt.toFixed(3);
+      key = B.i + ':' + B.co + ':' + B.ms + ':' + B.bk + ':' + (B.crk >= 0 ? 'c' : '') + ':' + B.rt.toFixed(3);
       if (st.key !== key) { st.key = key; st.at = plan(S, B, s); }
       if (st.at < 0) { st.key = ''; return; }
       if (S.pt >= st.at) {
         st.key = ''; inDown(B.cf.tw === 'order' && s.d != null ? LUNCH_DISH[s.d][0] : 195, 752);
-        if (s.k === 'slurp' && B.hold) st.rel = B.cue + 0.17 + gs() * 0.06; else if (s.k === 'spread' && B.hold) st.rel = S.pt + 0.8 / BC.spreadR + gs() * SIG; else inUp();
+        if (s.k === 'slurp' && B.hold) st.rel = B.cue + 0.17 + gs() * 0.06; else if (s.k === 'spread' && B.hold) st.rel = S.pt + 0.8 / BC.spreadR + gs() * SIG; else if (s.k === 'blow' && B.hold) { var tsb = (1 - BC.blowCool) / B.hr, teb = 1 / B.brr; st.rel = S.pt + (teb > tsb + 0.06 ? (tsb + teb) / 2 : tsb + 0.03) + gs() * SIG; } else inUp();
       }
       return;
     }
@@ -102381,6 +102435,16 @@ function drawCanBody(kind, level, shakeX, shakeY) {
   }
   ctx.restore();
 }
+function drawClog(off) { /* GGD-378 ph2: fruit milk, pulp jams the straw: a straw with a pink plug and a draining ring, off Ryo's face; tap to blow it out */
+  var f = clamp(1 - (S.pt - S.clogAt) / 0.48, 0, 1), cx = 300, cy = 452, i, pul = 1 + 0.06 * Math.sin(S.t * 30);
+  ctx.save(); ctx.translate(off.dx, off.dy); ctx.translate(cx, cy);
+  ctx.beginPath(); ctx.arc(0, 0, 52, 0, 7); ctx.fillStyle = 'rgba(40,20,36,.55)'; ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, 52, -1.5708, -1.5708 + f * 6.2832); ctx.lineCap = 'round'; ctx.lineWidth = 10; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 6; ctx.strokeStyle = f > 0.4 ? '#ffd23a' : '#ff5a3a'; ctx.stroke();
+  ctx.rotate(0.35); rr(-9, -40, 18, 80, 8); ctx.fillStyle = 'rgba(230,246,255,.55)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.fillStyle = '#e0628a'; for (i = 0; i < 5; i++) { ctx.beginPath(); ctx.ellipse(-3 + (i % 2) * 6, -14 + i * 7, 8 * pul, 5.5, i, 0, 7); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke(); }
+  ctx.rotate(-0.35); ltext('TAP!', 0, 62, 26, '#ffe08a', INK, 5, 'center', BANG, 400);
+  ctx.restore();
+}
 function drawSodaProps(off) {
   var C = S.C, m = mouthXY(), res = S.ph === 'result', kind = C.kind, who = S.who;
   var grip = pxy(CAN_GRIP[who] || CAN_GRIP.ryo);
@@ -102826,6 +102890,10 @@ function biteHowTo() {
   if (k === 'unwrap') return 'WAIT for the foil to curl, then TAP   \u00b7   rushing rips it';
   if (k === 'spread') return 'HOLD to spread the anko   \u00b7   LET GO in the green';
   if (k === 'cut') return 'TAP when the spoon is on the ketchup line';
+  if (k === 'flip') return 'TAP to flip when the ring is in the green   \u00b7   raw or burnt is a slip';
+  if (k === 'blow') return 'HOLD to blow   \u00b7   LET GO when it is cool, before you run out of breath';
+  if (k === 'ring') return st && st.bad ? 'ROTTEN POD   \u00b7   DON\u2019T tap, let it pass' : 'TAP when the ring closes on the pod';
+  if (k === 'beat') return 'TAP on each beat   \u00b7   three in a row';
   if (k === 'slurp') return 'HOLD to slurp   \u00b7   LET GO the moment it snaps tight';
   if (k === 'crack') return 'TAP in the green to crack   \u00b7   TAP again to tear';
   if (B && B.cf.tw === 'order') return 'TAP the lit dish when the needle is in the green';
@@ -102835,9 +102903,9 @@ function biteHowTo() {
 function drawBiteHud(gx, gy, gw, gh) {
   var B = S.b2; if (!B) return;
   var st = B.q[Math.min(B.i, B.q.length - 1)], k = st ? st.k : 'bite', iw = gw - 4, x0 = gx + 2, lab, hint, a, z, cx, f, lo, hi, i;
-  lab = { bite: 'BITE', crack: 'CRUST', slurp: 'SLURP', wrap: 'WRAP THE NORI', unwrap: 'UNWRAP', spread: 'SPREAD THE ANKO', cut: 'CUT THE EGG' }[k] || 'BITE';
+  lab = { bite: 'BITE', crack: 'CRUST', slurp: 'SLURP', wrap: 'WRAP THE NORI', unwrap: 'UNWRAP', spread: 'SPREAD THE ANKO', cut: 'CUT THE EGG', flip: 'FLIP THE SKEWER', blow: 'BLOW IT COOL', ring: 'POP THE POD', beat: 'KEEP THE BEAT' }[k] || 'BITE';
   if (biteCounts(st)) lab += '  ' + Math.min(B.n, B.b + 1) + ' / ' + B.n;
-  hint = { bite: '\u3082\u3050  tap in the green', crack: B.crk >= 0 ? 'NOW TEAR!' : 'crack it in the green', slurp: B.hold ? (B.cued ? 'LET GO!' : 'slurping\u2026') : 'HOLD the button', wrap: 'nori over the rice', unwrap: 'gently\u2026', spread: B.hold ? 'let go in the green' : 'HOLD the button', cut: 'spoon on the line' }[k] || '';
+  hint = { bite: '\u3082\u3050  tap in the green', crack: B.crk >= 0 ? 'NOW TEAR!' : 'crack it in the green', slurp: B.hold ? (B.cued ? 'LET GO!' : 'slurping\u2026') : 'HOLD the button', wrap: 'nori over the rice', unwrap: 'gently\u2026', spread: B.hold ? 'let go in the green' : 'HOLD the button', cut: 'spoon on the line', flip: 'flip in the green', blow: B.hold ? 'blowing\u2026' : 'HOLD to blow', ring: st && st.bad ? 'rotten: skip it' : 'pop on the ring', beat: 'tap each beat' }[k] || '';
   if (B.cf.tw === 'order' && k === 'bite' && st) hint = 'next: ' + LUNCH_DISH[st.d][2];
   ltext(lab, gx + 2, gy - 17, 12, '#fff6ec', INK, 4, 'left', LAT);
   if (B.cf.tw === 'wobble' && k === 'bite') hint = 'tap in the green';
@@ -102869,6 +102937,23 @@ function drawBiteHud(gx, gy, gw, gh) {
     ctx.fillStyle = 'rgba(255,74,42,.3)'; ctx.fillRect(x0 + iw * hi, gy, iw * (1 - hi), gh);
     ctx.fillStyle = f > hi ? '#ff6a3a' : f >= lo ? '#5ed46a' : '#8a3a2a'; ctx.fillRect(x0, gy, iw * f, gh);
     ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(x0, gy + 3, iw * f, 5);
+  } else if (k === 'flip') {
+    f = clamp((S.pt - B.rt) / st.dur, 0, 1);
+    ctx.fillStyle = 'rgba(94,212,106,.38)'; ctx.fillRect(x0 + iw * st.lo, gy, iw * (st.hi - st.lo), gh); ctx.fillStyle = 'rgba(255,74,42,.3)'; ctx.fillRect(x0 + iw * st.hi, gy, iw * (1 - st.hi), gh);
+    ctx.fillStyle = f > st.hi ? '#ff6a3a' : f >= st.lo ? '#5ed46a' : '#d9a05a'; ctx.fillRect(x0, gy, iw * f, gh); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(x0, gy + 3, iw * f, 5);
+  } else if (k === 'blow') {
+    f = clamp(B.hv, 0, 1);
+    ctx.fillStyle = 'rgba(94,212,106,.38)'; ctx.fillRect(x0, gy, iw * BC.blowCool, gh);
+    ctx.fillStyle = f <= BC.blowCool ? '#5ed46a' : f < 0.6 ? '#ffb040' : '#ff5a2a'; ctx.fillRect(x0, gy, iw * f, gh * 0.68); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(x0, gy + 3, iw * f, 4);
+    ctx.fillStyle = B.br < 0.3 ? '#ff6a3a' : '#7ac8ff'; ctx.fillRect(x0, gy + gh * 0.74, iw * clamp(B.br, 0, 1), gh * 0.22);
+  } else if (k === 'ring') {
+    f = clamp((S.pt - B.rt) / BC.ringT, 0, 1.2) * 0.5; lo = 0.5 - 0.075; hi = 0.5 + 0.075;
+    ctx.fillStyle = st.bad ? 'rgba(160,120,60,.45)' : 'rgba(94,212,106,.4)'; ctx.fillRect(x0 + iw * lo, gy, iw * (hi - lo), gh);
+    ctx.fillStyle = st.bad ? '#8a6a3a' : '#e8c850'; ctx.fillRect(x0, gy, iw * f, gh * 0.4); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(x0, gy + 2, iw * f, 4);
+  } else if (k === 'beat') {
+    var ph0 = B.bt0 - 0.5, ph1 = B.bt0 + 2 * BC.beatGap + 0.5; f = clamp((S.pt - ph0) / (ph1 - ph0), 0, 1);
+    for (i = 0; i < 3; i++) { var bx = x0 + iw * ((0.5 + i * BC.beatGap) / (ph1 - ph0)); ctx.fillStyle = i < B.bk ? '#5ed46a' : 'rgba(94,212,106,.4)'; ctx.fillRect(bx - iw * 0.04, gy, iw * 0.08, gh); ctx.fillStyle = ['#f2c4cf', '#f4ead2', '#9ec27a'][i]; ctx.beginPath(); ctx.arc(bx, gy + gh / 2, 6, 0, 7); ctx.fill(); }
+    cx = x0 + iw * f; ctx.fillStyle = '#fff6ec'; ctx.fillRect(cx - 2, gy + 1, 4, gh - 2);
   }
   ctx.restore();
   /* the needle / marker on top of the bar */
@@ -102946,7 +103031,44 @@ function drawBiteTwist(kind) {
       if (f > BC.spreadHi) { for (i = 0; i < 3; i++) drop(-20 + i * 16, 16 + ((S.t * 60 + i * 9) % 14), 0.5, '#5c1a20', 1); } ctx.restore(); }
   } else if (k === 'unwrap') { /* the foil curls back as a ring; gold when it is ready to peel */
     f = clamp((S.pt - B.rt) / BC.unw, 0, 1); ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 60, -1.5708, -1.5708 + f * 6.283); ctx.lineCap = 'round'; ctx.lineWidth = 9; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 5; ctx.strokeStyle = f >= 1 ? '#ffd23a' : '#d8d4cc'; ctx.stroke(); ctx.restore();
+  } else if (k === 'flip') { /* yakitori on the grill: the char ring climbs; flip in the green or it is raw / burnt */
+    f = clamp((S.pt - B.rt) / st.dur, 0, 1);
+    ctx.save(); ctx.translate(0, -44);
+    rr(-64, 50, 128, 20, 9); ctx.fillStyle = '#2a1a16'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+    for (i = 0; i < 9; i++) { ctx.fillStyle = 'rgba(255,' + (100 + ((i * 37 + S.t * 90) % 90) | 0) + ',40,' + (0.55 + 0.35 * Math.sin(S.t * 9 + i)).toFixed(2) + ')'; ctx.beginPath(); ctx.ellipse(-54 + i * 13.5, 60, 4.8, 2.8, 0, 0, 7); ctx.fill(); }
+    if (f > 0.35) { var fh = 8 + 34 * (f - 0.35) / 0.65; for (i = 0; i < 4; i++) { var fx = -42 + i * 28 + Math.sin(S.t * 11 + i * 2) * 3; ctx.beginPath(); ctx.moveTo(fx - 8, 52); ctx.bezierCurveTo(fx - 9, 52 - fh * 0.5, fx + 2, 52 - fh * 0.6, fx, 52 - fh); ctx.bezierCurveTo(fx + 4, 52 - fh * 0.55, fx + 10, 52 - fh * 0.4, fx + 8, 52); ctx.closePath();
+      var fg = ctx.createLinearGradient(0, 52, 0, 52 - fh); fg.addColorStop(0, '#ff5a20'); fg.addColorStop(0.6, '#ffb030'); fg.addColorStop(1, 'rgba(255,240,150,.9)'); ctx.globalAlpha = 0.9; ctx.fillStyle = fg; ctx.fill(); ctx.globalAlpha = 1; ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(42,20,10,.7)'; ctx.stroke(); } }
+    ctx.save(); ctx.globalAlpha = clamp((f - 0.4) / 0.6, 0, 0.75); ctx.fillStyle = '#1c0e08'; for (i = 0; i < 9; i++) { ctx.beginPath(); ctx.ellipse(-12 + ((i * 17) % 22), -48 + i * 11, 6, 3, -0.5, 0, 7); ctx.fill(); } ctx.restore();
+    ringGauge(0, -6, 70, st.lo, st.hi, f);
+    ctx.restore();
+  } else if (k === 'blow') { /* karaage straight from the oil: heat shimmer and steam fall as you blow; ring = how cool it is */
+    ctx.save(); ctx.translate(0, -30); var hv = clamp(B.hv, 0, 1), rg = ctx.createRadialGradient(0, 0, 8, 0, 0, 78); rg.addColorStop(0, 'rgba(255,120,40,' + (0.5 * hv).toFixed(2) + ')'); rg.addColorStop(1, 'rgba(255,120,40,0)'); ctx.fillStyle = rg; ctx.fillRect(-90, -90, 180, 180);
+    for (i = 0; i < 4; i++) wisp(-30 + i * 20, -34, 24 + 40 * hv, (0.25 + 0.6 * hv) * (0.7 + 0.3 * Math.sin(S.t * 3 + i)), 5.5);
+    if (B.hold) { ctx.lineCap = 'round'; for (i = 0; i < 3; i++) { var wx = 84 - ((S.t * 90 + i * 26) % 78); ctx.beginPath(); ctx.moveTo(wx, -14 + i * 18); ctx.bezierCurveTo(wx - 12, -22 + i * 18, wx - 22, -6 + i * 18, wx - 34, -14 + i * 18); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = '#bfe6ff'; ctx.stroke(); } }
+    ringGauge(0, 0, 70, 1 - BC.blowCool, Math.min(1, B.hr / B.brr), 1 - hv);
+    ctx.restore();
+  } else if (k === 'ring') { /* edamame: the ring closes on the pod; a rotten pod must be left alone */
+    var rr2 = ringR(S.pt - B.rt), RR = 46 * rr2, okr = Math.abs(rr2 - 1) <= BC.ringW;
+    ctx.save(); ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.arc(0, 0, 46, 0, 7); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,246,236,.7)'; ctx.stroke(); ctx.setLineDash([]);
+    if (rr2 > 0.8) { ctx.beginPath(); ctx.arc(0, 0, RR, 0, 7); ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 4.5; ctx.strokeStyle = st.bad ? '#b86a3a' : okr ? '#ffd23a' : '#fff6ec'; ctx.stroke(); }
+    if (st.bad) { ctx.globalAlpha = 0.78; ctx.fillStyle = '#4a3a1c'; [[-26, -20, 9], [-14, 12, 7], [20, -4, 8], [6, -16, 6], [28, 14, 7], [-30, 6, 5]].forEach(function (b) { ctx.beginPath(); ctx.arc(b[0], b[1], b[2], 0, 7); ctx.fill(); }); ctx.globalAlpha = 1;
+      for (i = 0; i < 2; i++) { ctx.beginPath(); ctx.moveTo(-14 + i * 28, -40); ctx.bezierCurveTo(-24 + i * 28, -52, -4 + i * 28, -60, -14 + i * 28, -74); ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(150,180,60,.8)'; ctx.lineCap = 'round'; ctx.stroke(); }
+      ltext('\u00d7', 0, 4, 44, '#d84a2a', INK, 6, 'center', BANG, 400); }
+    ctx.restore();
+  } else if (k === 'beat') { /* dango: a ring closes on the next ball at each beat */
+    ctx.save(); var by = [-12, 12, 36], tg = B.bt0 + B.bk * BC.beatGap, u = clamp((tg - S.pt) / 0.5, 0, 1.3);
+    for (i = 0; i < 3; i++) if (i < B.bk) { ctx.beginPath(); ctx.arc(0, by[i], 24, 0, 7); ctx.lineWidth = 4; ctx.strokeStyle = '#5ed46a'; ctx.stroke(); }
+    if (B.bk < 3) { var okb = Math.abs(S.pt - tg) <= BC.beatW; ctx.beginPath(); ctx.arc(0, by[B.bk], 22 + 46 * u, 0, 7); ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 4.5; ctx.strokeStyle = okb ? '#ffd23a' : '#fff6ec'; ctx.stroke(); }
+    ctx.restore();
   }
+}
+function ringGauge(cx, cy, R, lo, hi, f) { /* a round progress gauge with a green window (shared by the grill, the blow and the steep) */
+  var a0 = -Math.PI / 2, T = 6.2832; ctx.save(); ctx.lineCap = 'butt';
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, T); ctx.lineWidth = 11; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(40,32,56,.9)'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, R, a0 + lo * T, a0 + hi * T); ctx.lineWidth = 7; ctx.strokeStyle = '#5ed46a'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, R, a0 + hi * T, a0 + T); ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(255,90,50,.55)'; ctx.stroke();
+  var aa = a0 + clamp(f, 0, 1) * T; ctx.beginPath(); ctx.arc(cx + Math.cos(aa) * R, cy + Math.sin(aa) * R, 7, 0, 7); ctx.fillStyle = f > hi ? '#ff6a3a' : f >= lo ? '#fff6ec' : '#ffd9a0'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.restore();
 }
 /* GGD-378: pudding tilt gauge above the piece: green while a bite is safe, amber past the slide line, red where it tips */
 function drawWobbleGauge(cx, cy) { /* GGD-378: pudding tilt meter in the HUD row beside the bar (off the face): green settled, amber leaning, red = it tips over */
@@ -102971,7 +103093,9 @@ function drawBiteProps(off) {
   ctx.translate(x, y); ctx.rotate(rot);
   if (ha > 0.01) { ctx.save(); ctx.globalAlpha *= ha; biteHand(true); ctx.restore(); }
   if (S.b2 && S.b2.cf.tw === 'wobble') { var wq = S.b2.wob, wvq = clamp(S.b2.wv / 6, -1, 1); ctx.translate(0, 30); ctx.rotate(wq * 1.05); ctx.transform(1, 0, -wvq * 0.35, 1, 0, 0); ctx.scale(1 + Math.abs(wvq) * 0.1, 1 - Math.abs(wvq) * 0.12); ctx.translate(0, -30); } /* GGD-378: the pudding wobbles, tilts and jiggles (draw only) */
-  drawBitePiece(kind); drawBiteTwist(kind);
+  drawBitePiece(kind);
+  var bq1 = S.b2 && S.b2.q[S.b2.i], hs1 = !!bq1 && (bq1.k === 'flip' || bq1.k === 'blow' || bq1.k === 'ring' || bq1.k === 'beat');
+  if (hs1) { ctx.save(); ctx.rotate(-rot); ctx.translate(hand[0] - x, hand[1] - y); drawBiteTwist(kind); ctx.restore(); } else drawBiteTwist(kind);
   if (spec.steam && S.p < 0.95) { var sa = 0.5 * (1 - S.p); wisp(-8, -36, 24, sa * (0.7 + 0.3 * Math.sin(S.t * 3)), 4.5); wisp(10, -34, 20, sa * (0.7 + 0.3 * Math.sin(S.t * 3 + 2)), 4); }
   if (ha > 0.01) { ctx.save(); ctx.globalAlpha *= ha; biteHand(false); ctx.restore(); }
   ctx.restore();
@@ -103352,7 +103476,7 @@ function render() {
   drawBG(); drawHeader(); drawQuit();
   if (S.ph === 'prep') { drawPrep(); drawLetters({ dx: 0, dy: 0 }); drawPrepHud(); drawRipples(); return; }
   var off = drawPanel();
-  if (S.C.game === 'noodles') drawNoodleProps(off); else if (S.C.game === 'coffee') drawCoffeeProps(off); else if (S.C.game === 'soda') drawSodaProps(off); else if (S.C.game === 'bite') drawBiteProps(off);
+  if (S.C.game === 'noodles') drawNoodleProps(off); else if (S.C.game === 'coffee') drawCoffeeProps(off); else if (S.C.game === 'soda') { drawSodaProps(off); if (S.clog && S.ph === 'play') drawClog(off); } else if (S.C.game === 'bite') drawBiteProps(off);
   drawProps(off);
   drawFx(off); drawLetters(off); if (S.C.game === 'bite') drawBiteSay();
   drawGauge(); drawButton();
@@ -103436,7 +103560,7 @@ function close() {
   var q = AFTER; AFTER = []; q.forEach(function (f) { try { f(res); } catch (e3) {} });
 }
 var AFTER = [];
-root.EATG = { dpr: function () { return DPR; }, sim: function (n, m, sd) { return S ? null : (function (r) { S = null; return r; })(simulate(n, m, sd)); }, open: open, close: close, after: function (f) { if (OPT) AFTER.push(f); else f(); }, busy: function () { return !!OPT; }, has: function (n) { return !!ITEMS[n === 'melon' ? 'melonbread' : n]; }, quit: function () { quitRun(); }, state: function () { return S ? { ph: S.ph, pt: S.pt, rt: S.rt, res: S.res, cause: S.cause, p: S.p, fizz: S.fizz, b2: S.b2 ? { i: S.b2.i, k: (S.b2.q[S.b2.i] || {}).k || '', b: S.b2.b, n: S.b2.n, ch: S.b2.ch, co: S.b2.co, ms: S.b2.ms, tw: S.b2.cf.tw, hold: S.b2.hold, cued: S.b2.cued, sv: S.b2.sv, crk: S.b2.crk >= 0, wob: S.b2.wob } : null, pr: S.pr ? { step: S.pr.step, st: S.pr.st, pts: S.pr.pts, res: S.pr.res, r2: S.pr.r2, ti: S.pr.ti, tst: S.pr.tst, lvl: S.pr.lvl, mk: S.pr.mk, tw: S.pr.tw, fin: S.pr.fin, skipped: S.pr.skipped, grade: prepGrade()[0], bonus: prepBonus() } : null } : null; }, skip: function () { prepSkip(); } };
+root.EATG = { dpr: function () { return DPR; }, sim: function (n, m, sd) { return S ? null : (function (r) { S = null; return r; })(simulate(n, m, sd)); }, open: open, close: close, after: function (f) { if (OPT) AFTER.push(f); else f(); }, busy: function () { return !!OPT; }, has: function (n) { return !!ITEMS[n === 'melon' ? 'melonbread' : n]; }, quit: function () { quitRun(); }, state: function () { return S ? { ph: S.ph, pt: S.pt, rt: S.rt, res: S.res, cause: S.cause, p: S.p, fizz: S.fizz, clog: S.clog, shk: S.t < (S.shakeUntil || 0), b2: S.b2 ? { i: S.b2.i, k: (S.b2.q[S.b2.i] || {}).k || '', bad: !!(S.b2.q[S.b2.i] || {}).bad, b: S.b2.b, n: S.b2.n, ch: S.b2.ch, co: S.b2.co, ms: S.b2.ms, tw: S.b2.cf.tw, hold: S.b2.hold, cued: S.b2.cued, sv: S.b2.sv, crk: S.b2.crk >= 0, wob: S.b2.wob } : null, pr: S.pr ? { step: S.pr.step, st: S.pr.st, pts: S.pr.pts, res: S.pr.res, r2: S.pr.r2, ti: S.pr.ti, tst: S.pr.tst, lvl: S.pr.lvl, mk: S.pr.mk, tw: S.pr.tw, fin: S.pr.fin, skipped: S.pr.skipped, grade: prepGrade()[0], bonus: prepBonus() } : null } : null; }, skip: function () { prepSkip(); } };
 
 /* ================= tiny synth (live play uses it; capture renders the same events offline) ================= */
 var NOISE = null;
