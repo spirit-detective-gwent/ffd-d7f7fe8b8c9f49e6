@@ -100,7 +100,7 @@ The drink hold-to-fill game (hold to chug, tap to burp, overflow loses) is the r
 - [auto] **No auto-win path ships.** Nothing in a release build may let a run play itself: `FFF_EATG_BOT` is never assigned in the build, and the hook that takes a bot must sit behind a test-only flag. *(E)*
 - [manual] It still feels fair: a loss shows what went wrong, and a retry is quick. *(M)*
 
-The eating games are the worked example (3.1).
+The eating games are the worked example (3.1). GGD-378 phase 2 (Dec 14, 2026) extended it: every food or drink a shop sells has its own prep game with its own failable twist (never a reskin, and a can must be drawn as a can), and every soda has a drifting, narrowing sweet spot; rates in GAME_BALANCE.md §2.5.
 
 ### 3.1 Worked example: the eating games (GGD-378, Erik approved Dec 14, 2026)
 

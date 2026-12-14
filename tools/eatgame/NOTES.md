@@ -28,10 +28,14 @@ Erik (Dec 14): eating games too easy to 100%. Rates and targets: `docs/GAME_BALA
 ## Ramen (numbers only)
 shoyu tapP .05 (20 taps) tapH .075 cool .42; miso .048 (21) / .08 / .40; tonkotsu .045 (23) / .08 / .40.
 
-## Soda: untouched.
+## Soda (GGD-378 phase 2, Dec 14, 2026)
+Every soda has a drifting, narrowing gold burp band (`sodaBand()`, item `sw0` -> `sw1`) and one failable twist (`tw`): freeze (fizz, coffee milk), surge (cola, energy), clog (ramune, fruit milk), hop (orange), tab (canned coffee, a pull-tab you lift by holding and release in the gold arc; it is a can, not a mug). Two taps inside 0.26 s shake the drink (0.85 s lock, `S.shakeUntil`), same for coffee. `S.flaw` demotes a win to CLOSE. Bot: `botSoda` reads the band and the twist cue; numbers = blind mash, 'hold', 'okay', 'skill'.
+
+## Prep games with `xtw` (phase 2 step B)
+kake udon slosh, tsukimi udon pause (yolk), nabeyaki udon vent (pot pressure), hojicha pause (leaves), barley tea gulp, oolong cue (aroma ring). Shared engine: `xEnsure / xOnAct / xCueTap / xUpdate / xBreak`, badge `drawXBadge`, bots `xBotNoodle / xBotCoffee`. Rule: hojicha, barley tea, oolong and canned coffee never share a twist (eat_test).
 
 ## Tests
-`node tools/eatgame/eat_test.js [index.html]` (80 checks: tiers at 3/4/5/6 taps/s, lazy, burst, fail; ramen careful/greedy; soda unchanged).
+`node tools/eatgame/eat_test.js [index.html]` (172 checks after GGD-378 phase 2: bite tiers, the bite v2 foods, every soda, the udon trio and the teas / canned coffee: mash, steady, careless and hold never win, skilled 25-72%, average <= 35%).
 
 ## Perf (eat overlay, iPhone dpr3, interleaved live 2ee7cbf vs branch)
 - 4x onigiri held mid-game (3 taps then idle), 4 runs each, 2026-11-27 7:15 PM ET, load 3.3-5.3, another job's perf_check was also running:

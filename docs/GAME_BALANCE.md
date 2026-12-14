@@ -313,6 +313,37 @@ Figures are win/close/bad %. Headless runs use `node ggd378/sim.js '' 300` on `t
 - **Browser vs headless:** with n=10 the browser figures are noisy (pudding and candy 8/10, an-toast 1/10). They agree with the headless direction: no blind-tap style wins, and skill wins sometimes but not always. Pudding was measured before the Dec 14 wobble-gauge art pass, which is draw-only, and the headless pudding rates were unchanged afterwards (55/45/0).
 - **Ch1 smoke** (`ggd378/ch1_eat.py`): Ch1 onigiri, lunch and pudding mash all end BAD, and Quit before input ends CLOSE. The heal amounts are unchanged.
 
+### 2.5 Eating phase 2 win rates (GGD-378 phase 2, Dec 14, 2026)
+
+Phase 2 split the last reskins (yakitori / karaage / dango / edamame / fruit milk), gave every soda a drifting, narrowing gold burp band plus one failable twist, and added the seven missing prep games. Figures are win/close/bad %, headless, N=200 per cell, seeded (`ggd378/sim2.js` on `tools/eatgame/load.js`). Mash 12/s, steady 6/s, careless 1.5/s and hold-the-whole-run never win anywhere (0% in every cell; the run table is in the Reported log). 'okay' = an average player (about 0.09 s timing error, a slower reaction to the twist cue), 'skill' = a good human (about 0.05 s).
+
+| Food | Family | One failable twist | Okay | Skilled |
+|---|---|---|---|---|
+| Fizz cider | soda | brain freeze (gulp too long) | 11/90/0 | 41/59/0 |
+| Cola | soda | surge (let go on the flash) | 11/90/0 | 66/35/0 |
+| Orange soda | soda | the gold band hops between two spots | 16/84/1 | 45/56/0 |
+| Ramune | soda | marble clogs the neck (tap to clear) | 6/52/43 | 59/42/0 |
+| Energy drink | soda | surge, faster fizz | 6/94/1 | 37/63/0 |
+| Coffee milk | soda (bottle) | brain freeze | 4/97/0 | 39/62/0 |
+| Fruit milk | soda (bottle) | pulp clogs the straw (tap to blow it out) | 4/71/26 | 57/43/0 |
+| Canned coffee | soda (can) | the pull-tab: hold to lift it, let go inside the gold arc (early = slips, late = sprays) | 12/88/0 | 57/43/0 |
+| Kake udon | noodles | slosh (tapping too fast spills the broth) | 15/85/0 | 40/61/0 |
+| Tsukimi udon | noodles | the yolk settles: hold still when it wobbles | 11/90/0 | 39/62/0 |
+| Nabeyaki udon | noodles | the pot builds pressure, hold to vent the lid | 21/80/0 | 42/59/0 |
+| Hojicha | tea | the leaves settle: do not sip while they swirl | 9/91/0 | 45/56/0 |
+| Barley tea | tea | glug meter (too long a gulp chokes) | 13/11/77 | 60/9/32 |
+| Oolong | tea | the aroma ring: tap as it closes | 21/79/0 | 64/37/0 |
+| Yakitori | bite | flip the skewer on the gold ring | 5/85/11 | 52/49/0 |
+| Yakisoba bread | bite | slurp, release on the cue | 9/82/10 | 55/46/0 |
+| Karaage | bite | hold to blow it cool, let go before you run out of breath | 3/75/23 | 42/58/1 |
+| Dango | bite | tap three beats in a row, off-beat is a slip | 2/64/35 | 60/39/1 |
+| Edamame | bite | tap the pod as the ring closes; skip the rotten pods | 6/77/18 | 48/53/0 |
+
+- **Canned coffee is a can** (soda family: the can in hand, a pull-tab, a "HEAT" gauge whose gold band you blow cool in). Its twist is the tab. No two of hojicha / barley tea / oolong / canned coffee share a twist (eat_test checks it).
+- **Tap-spam lock:** two taps within 0.26 s shake the drink (no drinking for 0.85 s), on every soda, tea and coffee.
+- Soda difficulty knobs per item: `sw0` / `sw1` band width (as a fraction of fizz rate), `fr` freeze rate, `cw`, `ci0`, `ci1` clog window and interval, `si0`, `si1` surge interval, `sm` slips allowed. Tab: `tbT` lift time, `tlo` / `thi` gold arc. Prep and tea twists use `xtw` with `xg`, `xa`, `xw0`, `xw1`, `xr`, `xrT`, `xrW`.
+- Remaining easy: Blend, Iced and Café au lait (older coffee games) are still trivially easy for a bot. They were not part of phase 2 and need a pass of their own.
+
 ## 3. APPROVED rebalance spec: GGD-362 (approved Dec 13, 2026, built Dec 13, 2026 on ch2-combined, unpublished)
 
 ### 3.1 Ch1
@@ -456,3 +487,4 @@ All scripts run headless chromium through `/workspace/pwenv/bin/python3`. The ga
 - **2026-12-13:** GGD-362 built on ch2-combined (not published). §3 is now marked built, and §5 holds the post-build measurements: XP pacing matches D125, the Lv 1/2/4 perk sim, and the Essence income estimate. Decisions: `XP2.BASE` stays `[1,3,3,5,7,9,9]` per §3.1 and the sim, so the slot past L5 is 9, not the old 3. Compassionate Guard is 2 through Lv 4. Bosses and lieutenants with no signature use their strongest card as the Hardest elite move. Tests updated: test_ch2xp.py, bond_test.py.
 - **2026-12-14:** GGD-318 Ch2 adult Shōnen Showdown rematch wagers retuned (§1.8): caps mayu/dash 5, gen/koji/emi 7, hayami 10; purses 40/55/70. Stepped bet picks above n=5; the phone Records tab shows each town rival's bet range. Ch1 students unchanged.
 - **2026-12-14:** GGD-378 phase 1: eating minigames reworked (bite v2: choke, moving sweet spot, mashing penalty, one twist per food, on-screen Quit, test-gated bot). New §2.4 has the win-rate table (headless N=300 plus a browser n=10 pass). Heal rewards are unchanged.
+- **2026-12-14:** GGD-378 phase 2: every soda got a drifting, narrowing gold band and one failable twist; yakitori / karaage / dango / edamame / fruit milk split; seven prep games added (kake, tsukimi, nabeyaki udon, barley tea, hojicha, oolong, canned coffee; the canned coffee is a can with a pull-tab twist). New §2.5 has the N=200 rates; skilled players win about 37-66% and mash, steady, careless and hold never win.
