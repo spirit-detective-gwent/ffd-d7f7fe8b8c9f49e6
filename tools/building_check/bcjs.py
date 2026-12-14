@@ -83,6 +83,16 @@ function inR(r,x,y,m){return r&&x>=r[0]-m&&x<=r[2]+m&&y>=r[1]-m&&y<=r[3]+m}
 ids.forEach(function(raw){var sid=String(raw).split(':').pop(),sp=(D.spots||[]).filter(function(q){return q.id===sid})[0],tg=(W.tagL||[]).filter(function(t){return t.key===raw||String(t.key).split(':').pop()===sid})[0];
  var r=sp&&sp.r?sp.r:(tg&&tg.obj&&tg.obj.length===4?tg.obj:null);out.doors.push(sid);
  try{for(var i=0;i<GL.n;i++){var key=String(GL.key[i]);if(key.indexOf(':'+sid)>=0&&key.split(':').pop()===sid||inR(r,GL.x[i],GL.y[i],24))out.glints.push({door:sid,key:key,x:Math.round(GL.x[i]),y:Math.round(GL.y[i])})}}catch(e){}
- (W.tagL||[]).forEach(function(t){var tsid=String(t.key).split(':').pop();var onDoor=tsid===sid||(r&&((t.ax!=null&&inR(r,t.ax,t.ay,0))||(t.x!=null&&inR(r,t.x,t.y,0))));if(!onDoor)return;if(t.silent)return;var el=t.el,vis=!!el&&!/quiet/.test(el.className||'')&&getComputedStyle(el).display!=='none';
+ (W.tagL||[]).forEach(function(t){var tsid=String(t.key).split(':').pop();var onDoor=tsid===sid||(r&&((t.ax!=null&&inR(r,t.ax,t.ay,0))||(t.x!=null&&inR(r,t.x,t.y,0))));if(!onDoor)return;if(t.silent)return;if(tsid!==sid&&(t.lab==='Talk'||t.lab==='Help'||t.npc||t.who||/(^|\s)(talk|npc)(\s|$)/.test(t.cls||'')))return;/* GGD-386: a person standing by a door (their Talk tag) is not a door marker */var el=t.el,vis=!!el&&!/quiet/.test(el.className||'')&&getComputedStyle(el).display!=='none';
   out.tags.push({door:sid,key:t.key,lab:String(t.lab==null?'':t.lab),qm:!!t.qm,visible:vis})})});
 return JSON.stringify(out)})"""
+
+# GGD-386 (Erik, Dec 14, 2026): doors are regular doors in the facade and nothing stands in front of one. For each town door rect [x0,y0,x1,y1]
+# (y1 = the wall base), its APPROACH is the door width +12 px each side from the door top down to 120 px in front of the wall. A tree (its
+# painted canopy+trunk ~[x-70,y-210,x+70,y+8]), a lamp ([x-10,y-200,x+10,y+4]) or any prop block (C2W.pblocks) that overlaps the approach blocks the door.
+DOORPROPS = r"""(function(doors){var out=[];var P=(C2W&&C2W.props&&C2W.props.place)||[],B=(C2W&&C2W.pblocks)||[];
+function ov(a,b){return a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]}
+Object.keys(doors).forEach(function(id){var r=doors[id],ap=[r[0]-12,r[1],r[2]+12,r[3]+120],hit=[];
+ P.forEach(function(q){var x=q[1],y=q[2],rc=null;if(q[0]==='tree')rc=[x-70,y-210,x+70,y+8];else if(q[0]==='lamp')rc=[x-10,y-200,x+10,y+4];if(rc&&ov(rc,ap))hit.push(q[0]+'@'+x+','+y)});
+ B.forEach(function(b){if(ov(b,[ap[0],r[3],ap[2],ap[3]]))hit.push('pblock['+b.join(',')+']')});
+ out.push({door:id,rect:r,approach:ap,blocked_by:hit})});return JSON.stringify(out)})"""

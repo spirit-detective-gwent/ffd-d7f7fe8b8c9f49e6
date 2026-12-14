@@ -183,6 +183,16 @@ class Building:
                 tinfo = {'spots': jl(await J(pg, "JSON.stringify((INT.c2_town.spots||[]).filter(function(s){return %s.indexOf(s.id)>=0}).map(function(s){return {id:s.id,lab:s.lab||'',r:s.r||null}}))" % json.dumps(tm))) or [], 'tags': []}
                 await s.door_marks('town', tinfo, tm)
             except Exception as e_: r.add('doors', 'no_marker_on_doors', 'WARN', 'street entrance probe failed: %r' % (e_,), 'town')
+        tdr = cfg.get('town_door_rect')
+        if tdr:  # GGD-386 (Erik, Dec 14, 2026): no tree / lamp / prop in front of the building's street door; other town doors are listed as WARN
+            try:
+                own = jl(await J(pg, X.DOORPROPS + "(%s)" % json.dumps({cfg.get('town_door_id', 'street_door'): tdr}))) or []
+                bad = [o for o in own if o['blocked_by']]
+                r.add('doors', 'no_prop_blocking_door', 'FAIL' if bad else 'PASS', {'doors': own, 'note': 'Erik Dec 14, 2026: doors are regular doors in the facade; no tree or prop stands in front of one'}, 'town')
+                others = jl(await J(pg, "(function(){var o={};Object.keys(C2W.doors||{}).forEach(function(k){var d=C2W.doors[k];if(d&&d.r)o[k]=d.r});return JSON.stringify(o)})()")) or {}
+                oth = [o for o in (jl(await J(pg, X.DOORPROPS + "(%s)" % json.dumps(others))) or []) if o['blocked_by']]
+                if oth: r.add('doors', 'other_town_doors_blocked_by_props', 'WARN', [{'door': o['door'], 'blocked_by': o['blocked_by']} for o in oth], 'town')
+            except Exception as e_: r.add('doors', 'no_prop_blocking_door', 'WARN', 'probe failed: %r' % (e_,), 'town')
         if not ts: r.add('layout', 'town_door_enter', 'SKIP', 'no town_spot in buildings.json'); return False
         at = await J(pg, "(function(id){var s=(INT.c2_town.spots||[]).filter(function(q){return q.id===id})[0];return s&&s.at?s.at:null})('%s')" % ts)
         if not at: r.add('layout', 'town_door_enter', 'WARN', 'town spot %s not found' % ts); return False

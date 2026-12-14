@@ -37,7 +37,9 @@
   "type": "base",
   "owner": "Jin (Suits) / Tetsu",
   "entry": "cadoor",
-  "town_marker_ids": ["bouncer"],
+  "town_marker_ids": ["bouncer", "ckdoor"],
+  "town_door_id": "club_street_door",
+  "town_door_rect": [3000, 1498, 3140, 1590],
   "seed_rooms": [
    "cadoor",
    "ckback",

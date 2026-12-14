@@ -3326,10 +3326,7 @@ html.pc-desk #wstat>#wbag{position:static;top:auto;right:auto;left:auto;margin-l
 #sheet .betmark{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);padding:0 4px;border-radius:6px;font-size:9px;line-height:14px;color:#1c3458}
 #sheet button:disabled{opacity:.45}
 
-#ckdoor{position:absolute;z-index:2200;width:96px;height:132px;margin:-132px 0 0 -48px;pointer-events:none;border-radius:8px 8px 2px 2px;background:linear-gradient(90deg,#3a6ea8 0 44%,#071018 44% 56%,#3a6ea8 56%);box-shadow:0 0 0 5px #e6d3b4,0 0 26px 6px rgba(126,217,207,.85)}
-#ckdoor b{position:absolute;left:50%;top:-22px;transform:translateX(-50%);white-space:nowrap;padding:2px 8px;border-radius:6px;background:#16141e;color:#d7b4ff;font:900 11px/1.3 system-ui;letter-spacing:.08em;box-shadow:0 0 10px #b48cff}
-#ckdoor em{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:900 12px/1 system-ui;letter-spacing:.16em;color:#f4fffc;font-style:normal;text-shadow:0 0 8px #7ed9cf}
-#ckdoor::after{content:"";position:absolute;left:6px;right:6px;top:100%;height:150px;background:linear-gradient(rgba(126,217,207,.7),rgba(126,217,207,0));clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}
+#ckdoor{position:absolute;z-index:2;pointer-events:none} /* GGD-386 (Erik, Dec 14, 2026): the Club Kitsune street door is a regular painted double door set in the club front wall: no glow, no beam, no ENTER text, no marker */
 #wimap .ckprop.slot .glass{display:flex;gap:3px;align-items:center;justify-content:center;overflow:hidden}
 #wimap .ckprop.slot .glass b{width:18px;height:24px;border-radius:3px;background:#f7f1e6;color:#1c3458;font:800 12px/24px Georgia,serif;text-align:center}
 #wimap .ckprop.table .guest{position:absolute;width:18px;height:18px;border-radius:50% 50% 40% 40%;box-shadow:0 7px 0 -2px #10241f}
@@ -3882,6 +3879,7 @@ html.pc-desk #wstat>#wbag{position:static;top:auto;right:auto;left:auto;margin-l
 #wpause .ttip b{display:block;letter-spacing:.08em;font:800 11px/1 system-ui;color:#7ecfc6;margin-bottom:4px}
 #wpause .ttip p{margin:0;font:600 14px/1.35 Georgia,serif;font-style:italic}
 #wtags .wtag.quiet{opacity:0;pointer-events:none}
+.wtag.quiet.near,.wtag.obj.quiet,.wtag.obj.quiet.near,#wtags .wtag.quiet.near{opacity:0!important;border-color:transparent!important;box-shadow:none!important;animation:none!important} /* GGD-386: doors carry no marker, not even the near-outline */
 #wdlg.on.fcard{background:linear-gradient(180deg,#16304a,#0e1c30);box-shadow:0 0 0 2px #2f9d92,0 12px 28px rgba(0,0,0,.55);color:#f6f1e4}
 #wdlg.on.fcard .tx b{color:#f6f1e4;font-style:normal}
 #wdlg.on.fcard .tx small{color:#d5e4f2}
@@ -18680,7 +18678,7 @@ function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her spee
   if (st > 0.05) { a.x += dx / dd * st; a.y += dy / dd * st; if (dd > 3) a.dir = faceDir(a.dir, dx, dy); } else if (!W.ryo.moving && Math.hypot(W.ryo.x - a.x, W.ryo.y - a.y) < 120) { /* idle: keep facing */ }
   a.moving = st > 0.05; animWalk(a, a.moving ? st : 0);
 }
-function resetTrail(x, y, dir) { W.trail = []; for (var i = 0; i < 20; i++) W.trail.push([x, y + 4 * (20 - i) * (dir === 3 ? 1 : dir === 0 ? -1 : 0)]); W.trail.push([x, y]); }
+function resetTrail(x, y, dir) { var sg = dir === 3 ? 1 : dir === 0 ? -1 : 0; try { if (sg && W.inside && typeof c2On === 'function' && c2On() && !okAt(x, y + 80 * sg)) sg = okAt(x, y - 80 * sg) ? -sg : 0; } catch (eT) {} /* GGD-386 (Ch2 only): the trail Aoi walks never runs off the floor (a save by the club exit reloaded her below the room) */ W.trail = []; for (var i = 0; i < 20; i++) W.trail.push([x, y + 4 * (20 - i) * sg]); W.trail.push([x, y]); }
 function arrived() {
   var p = W.arrive; W.arrive = null; save(); ev('world:arrive:' + Math.round(W.ryo.x) + ',' + Math.round(W.ryo.y));
   if (!p) return;
@@ -25837,7 +25835,7 @@ function intGo(id, o) { o = o || {}; if (typeof wvZoomClear === 'function') wvZo
   $('#world').classList.add('inside'); $('#world').classList.toggle('inroom', id === 'room'); intClear();
   W.inside = { id: id, mode: o.mode || {} }; W.path = []; W.arrive = null; W.run = false; W.ryo.v = 0; W.forced = null; W.cut = false;
   var at = o.at || D['in']; W.ryo.x = at[0]; W.ryo.y = at[1]; W.ryo.dir = at[2] != null ? at[2] : 3; var bx = at[2] === 2 ? -54 : at[2] === 1 ? 54 : 0, by = at[2] === 3 ? 54 : at[2] === 0 ? -54 : 0;
-  W.aoi.x = at[0] + bx; W.aoi.y = at[1] + by; W.aoi.dir = W.ryo.dir; resetTrail(at[0], at[1], W.ryo.dir); if (bx) { W.trail = []; for (var i = 0; i < 20; i++) W.trail.push([at[0] + bx * (20 - i) / 20, at[1]]); W.trail.push([at[0], at[1]]); }
+  W.aoi.x = at[0] + bx; W.aoi.y = at[1] + by; try { if ((bx || by) && typeof c2On === 'function' && c2On() && !okAt(W.aoi.x, W.aoi.y)) { var aoK = [[-bx, -by], [by, bx], [-by, -bx], [0, 0]].filter(function (o) { return okAt(at[0] + o[0], at[1] + o[1]); })[0] || [0, 0]; W.aoi.x = at[0] + aoK[0]; W.aoi.y = at[1] + aoK[1]; } } catch (eA) {} /* GGD-386 (Ch2 only): Aoi lands on the floor, never past a wall */ W.aoi.dir = W.ryo.dir; resetTrail(at[0], at[1], W.ryo.dir); if (bx) { W.trail = []; for (var i = 0; i < 20; i++) W.trail.push([at[0] + bx * (20 - i) / 20, at[1]]); W.trail.push([at[0], at[1]]); }
   W.loc = D.n; var lc0 = $('#wloc'); lc0.textContent = D.n; lc0.classList.toggle('long', D.n.length > 15); lc0.classList.toggle('xlong', D.n.length > 24); layout(); camera(true); place(W.ryo); place(W.aoi); hud();
   W.dgF = []; W.dgRelay = null; W.wasSafe = false; if (id === 'train') trainSideDoor(); if (id === 'room') roomVend(); ev('world:int:' + id); if (id === 'hall') { ev('world:hall:on'); if (typeof sotaHall === 'function') sotaHall(); } /* sun3-sota: the scared scene (not in hallStu: dread_lib_stakes owns that tail) */ if (D.stu) hallStu(); wMus(); if (typeof ptWarmOpeners === 'function') { try { (root.requestIdleCallback || setTimeout)(ptWarmOpeners, root.requestIdleCallback ? { timeout: 2000 } : 200); } catch (eWarm) {} } }
 function intExit(quiet) { if (!W.inside) return; if (typeof libHushHud === 'function') setTimeout(libHushHud, 0); if (typeof artHushHud === 'function') setTimeout(artHushHud, 0); if (typeof raceHud === 'function') setTimeout(raceHud, 0); if (typeof hallbEarlyExit === 'function') hallbEarlyExit(); if (typeof cafBondEarlyExit === 'function') cafBondEarlyExit(); if (typeof fldBondEarlyExit === 'function') fldBondEarlyExit(); if (typeof ckBarEl === 'function') ckBarEl(false); if (typeof dgExitMaybeRefill === 'function') dgExitMaybeRefill(); /* v4.66: refill 4 sub-boss bases on ANY exit; never gym */ if (W.carry && typeof fldDrop === 'function' && String(W.carry).indexOf('h:') === 0) fldDrop('leave'); else if (W.carry && typeof cafDrop === 'function') cafDrop('leave'); if (typeof gymLeave === 'function' && W.inside && INT[W.inside.id] && INT[W.inside.id].gym) gymLeave(); var O = W.out; ev('world:int:out'); var lkh = document.getElementById('lkeys'); if (lkh) lkh.classList.remove('on'); intClear(); W.inside = null; W.room = null;
@@ -40361,19 +40359,62 @@ function ckDoorTap(x, y) {
   if (x < b[0] || x > b[2] || y < b[1] || y > b[3]) return null;
   return { x: C2BOUNCER[0], y: C2BOUNCER[1] + 48 };
 }
-function ckDoorMark() {
+function ckDoorMark() { /* GGD-386 (Erik, Dec 14, 2026): a regular club door in the facade (always there on the street; the tap logic stays in ckDoorTap/ckEnter) */
   var e = document.getElementById('ckdoor');
-  var show = typeof c2Room === 'function' && c2Room() === 'town' && ckDoorOk();
+  var show = typeof c2Room === 'function' && c2Room() === 'town';
   if (!show) { if (e) e.style.display = 'none'; return; }
   if (!e) {
-    e = document.createElement('div'); e.id = 'ckdoor';
-    e.innerHTML = '<b>CLUB KITSUNE</b><i></i><em>ENTER</em>';
-    if (layer) layer.appendChild(e);
+    var m = document.getElementById('wimap') || document.getElementById('world'); if (!m) return;
+    e = document.createElement('canvas'); e.id = 'ckdoor'; e.className = 'nqprop'; ckDoorPaint(e); m.appendChild(e);
   }
   e.style.display = '';
-  e.style.left = C2BOUNCER[0] + 'px';
-  e.style.top = '1520px';
+  e.style.left = (C2BOUNCER[0] - CKDOOR_W / 2) + 'px'; e.style.top = (CKDOOR_BASE - CKDOOR_H) + 'px'; e.style.width = CKDOOR_W + 'px'; e.style.height = CKDOOR_H + 'px';
 }
+var CKDOOR_W = 140, CKDOOR_H = 92, CKDOOR_BASE = 1590;
+function ckDoorPaint(c) { var K = 2, W0 = CKDOOR_W, H0 = CKDOOR_H; c.width = W0 * K; c.height = H0 * K; var g = c.getContext('2d'); g.scale(K, K); g.lineJoin = 'round';
+  var INK = '#16111c';
+  function rect(x, y, w, h, f, lw) { g.fillStyle = f; g.fillRect(x, y, w, h); if (lw) { g.lineWidth = lw; g.strokeStyle = INK; g.strokeRect(x + lw / 2, y + lw / 2, w - lw, h - lw); } }
+  /* steel surround set into the wall, a shadowed recess, two lacquered plum leaves */
+  rect(0, 0, W0, H0, '#3a3244', 2.5);
+  rect(6, 6, W0 - 12, H0 - 10, '#120c18');
+  var lw = (W0 - 16) / 2;
+  [8, 8 + lw].forEach(function (x, i) {
+    var gr = g.createLinearGradient(x, 0, x + lw, 0); gr.addColorStop(0, i ? '#2c1d36' : '#36243f'); gr.addColorStop(1, i ? '#36243f' : '#2c1d36');
+    g.fillStyle = gr; g.fillRect(x, 8, lw, H0 - 14); g.lineWidth = 1.5; g.strokeStyle = INK; g.strokeRect(x + 0.75, 8.75, lw - 1.5, H0 - 15.5);
+    rect(x + 6, 14, lw - 12, 26, '#251a2e', 1); /* upper raised panel */
+    rect(x + 6, 46, lw - 12, 26, '#251a2e', 1); /* lower raised panel */
+    g.fillStyle = '#4a3a56'; g.beginPath(); g.ellipse(x + lw / 2, 27, lw / 2 - 12, 7, 0, 0, 6.2832); g.fill(); g.lineWidth = 1; g.strokeStyle = INK; g.stroke(); /* small smoked window, unlit */
+    rect(x + 3, H0 - 16, lw - 6, 8, '#6a6070', 1); /* kick plate */
+    var hx = i ? x + 5 : x + lw - 7; rect(hx, 34, 2.5, 22, '#b89058'); g.fillStyle = 'rgba(255,240,200,.35)'; g.fillRect(hx, 34, 1, 22); /* brass pull bars */
+  });
+  rect(4, H0 - 5, W0 - 8, 5, '#57505e', 1); /* threshold step */
+}
+/* GGD-386 (Erik, Dec 14, 2026): the sidewalk tree stood dead centre in front of the Club Kitsune door. It moves across the street into the
+ * south tree row (art + its trunk block), clear of the door, Rina, the lamps and the dumpster; nothing stands in front of a door. */
+(function () { try { if (!C2W || !C2W.props) return; var ch = 0;
+  (C2W.props.place || []).forEach(function (q) { if (q[0] === 'tree' && q[1] === 3060 && q[2] === 1612) { q[1] = 3100; q[2] = 1956; ch = 1; } });
+  (C2W.pblocks || []).forEach(function (b) { if (b[0] === 3046 && b[1] === 1596 && b[2] === 3074 && b[3] === 1616) { b[0] = 3086; b[1] = 1940; b[2] = 3114; b[3] = 1960; ch = 1; } });
+  if (ch) { try { delete INT.c2_town.G; } catch (eG) {} } } catch (eT) {} })();
+/* GGD-386 (Erik's standing rule, Dec 14, 2026): nothing stands in front of a door; the prop moves (art + its collision block together).
+ * Street props flagged by building_check doors/no_prop_blocking_door / suite #13b: [type, oldX, oldY, newX, newY, oldBlock, newBlock]. */
+(function () { try { if (!C2W || !C2W.props) return; var ch = 0;
+  var MV = [
+    ['tree', 2260, 1612, 2310, 1956, [2246, 1596, 2274, 1616], [2296, 1940, 2324, 1960]],   /* j6_ramen: into the south tree row, west of the Chuo Shotengai arch */
+    ['tree', 2660, 1612, 3520, 1956, [2646, 1596, 2674, 1616], [3506, 1940, 3534, 1960]],   /* j6_kara: south row past the lamp (the arch and Rina leave no room near the door) */
+    ['tree', 4660, 1612, 4900, 1612, [4646, 1596, 4674, 1616], [4886, 1596, 4914, 1616]],   /* j6_hchuo: east past the lamp */
+    ['tree', 4460, 1956, 4720, 1956, [4446, 1940, 4474, 1960], [4706, 1940, 4734, 1960]],   /* jsneblk gate */
+    ['tree', 260, 1612, 130, 1612, [246, 1596, 274, 1616], [116, 1596, 144, 1616]],         /* gswall gate */
+    ['lamp', 3180, 1600, 3168, 1600, [3172, 1588, 3188, 1604], [3160, 1588, 3176, 1604]],   /* j6_ckoff: between the club door and the staff door */
+    ['dumpster', 3300, 1650, 3340, 1650, [3244, 1618, 3356, 1654], [3284, 1618, 3396, 1654]], /* j6_ckoff */
+    ['taxi', 1800, 1150, 1720, 1150, [1700, 1090, 1900, 1154], [1620, 1090, 1820, 1154]],   /* gshotel gate */
+    ['bikes', 1520, 2660, 1560, 2660, [1458, 2628, 1582, 2664], [1498, 2628, 1622, 2664]],  /* nq_laundry */
+    [null, 0, 0, 0, 0, [4452, 3306, 4468, 3322], [-4000, -4000, -3984, -3984]]              /* nq_mina: an orphan collision block with no prop (nothing invisible blocks) */
+  ];
+  MV.forEach(function (m) {
+    if (m[0]) (C2W.props.place || []).forEach(function (q) { if (q[0] === m[0] && q[1] === m[1] && q[2] === m[2]) { q[1] = m[3]; q[2] = m[4]; ch = 1; } });
+    (C2W.pblocks || []).forEach(function (b) { if (b[0] === m[5][0] && b[1] === m[5][1] && b[2] === m[5][2] && b[3] === m[5][3]) { b[0] = m[6][0]; b[1] = m[6][1]; b[2] = m[6][2]; b[3] = m[6][3]; ch = 1; } });
+  });
+  if (ch) { try { delete INT.c2_town.G; } catch (eG) {} } } catch (eM) {} })();
 function ckBouncerWon() {
   var S = c2S();
   S.f.bouncer1 = 1;
@@ -92269,6 +92310,9 @@ function glintFrame() { /* per frame, from tagsFrame: array reads and a few mult
   if (root.FFF_GLINT) return;
   try { glintQuiet('hall', ['fountain', 'notice', 'ext']); } catch (eQ) {} /* so the three bond objects are tappable, with no Read chip or box */
   var td0 = tagDefs; tagDefs = function () { var list = td0.apply(this, arguments) || []; try { glintMarkTags(list); } catch (eM) {} return list; };
+  /* GGD-386 (Erik, Dec 14, 2026): a door is a regular door: its tap target carries no text label, chip or near-outline (Club Kitsune street door, club exit, back-rooms door, the casino 'Back rooms' door). The tap still works through the spot / tag hit box. */
+  var DOOR_QUIET = /(^|:)(ckdoor|exit|door|ca_bk_door)$/, DOOR_QUIET_ROOMS = /^(c2_town:ckdoor|club:exit|back:door|.*:ca_bk_door)$/;
+  var td386 = tagDefs; tagDefs = function () { var list = td386.apply(this, arguments) || []; try { list.forEach(function (t) { if (t && t.key && DOOR_QUIET_ROOMS.test(String(t.key)) && DOOR_QUIET.test(String(t.key))) { t.lab = ''; if (!/ quiet/.test(t.cls || '')) t.cls = (t.cls || '') + ' quiet'; t.qm = false; } }); } catch (eQ) {} return list; };
   var tb0 = tagsBuild; tagsBuild = function () { var r = tb0.apply(this, arguments); GL.syncT = -9999; GL.sig = -1; return r; };
   var tf0 = tagsFrame; tagsFrame = function () { var r = tf0.apply(this, arguments); try { glintFrame(); } catch (e) { if (!GL.err) { GL.err = 1; try { ev('world:glint:err:frame:' + (e && e.message)); } catch (e2) {} } } return r; };
   var lb0 = lootBox; lootBox = function (t) { if (t && t._glint) return true; var I = W.inside, id = t && t.act && t.act.int; if (I && id && GL.quiet[I.id] && GL.quiet[I.id][id]) return true; return lb0.apply(this, arguments); };
