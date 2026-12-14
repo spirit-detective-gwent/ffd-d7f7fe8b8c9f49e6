@@ -46,14 +46,17 @@ const TW2 = { yakitori: 'flip', karaage: 'blow', dango: 'beat', edamame: 'pop' }
 ok(Object.keys(TW2).every(k => I[k].tw === TW2[k]), 'yakitori / karaage / dango / edamame each have their own twist: ' + JSON.stringify(TW2));
 ok(new Set(Object.keys(TW).map(k => TW[k]).concat(Object.values(TW2))).size === 12, 'twelve bite foods, twelve different twists');
 ok(I.fmilk.kind === 'fmilk' && I.cmilk.kind === 'cmilk' && I.fmilk.fizz !== I.cmilk.fizz, 'coffee milk and fruit milk are different games (fruit milk clogs the straw)');
-for (const it of ['cmilk', 'fmilk']) {
+const SODAS = { fizz: 'freeze', cola: 'surge', orange: 'hop', ramune: 'clog', energy: 'surge', cmilk: 'freeze', fmilk: 'clog' };
+ok(Object.keys(SODAS).every(k => I[k].tw === SODAS[k]), 'every soda has one twist: ' + JSON.stringify(SODAS));
+const twc = {}; Object.values(SODAS).forEach(v => { twc[v] = (twc[v] || 0) + 1; }); ok(Object.values(twc).every(n => n <= 2), 'no soda twist is reused by more than two drinks: ' + JSON.stringify(twc));
+for (const it of Object.keys(SODAS)) {
   const m12 = run(it, 12), m6 = run(it, 6), m15 = run(it, 1.5), hd = run(it, 'hold'), okay = run(it, 'okay'), sk = run(it, 'skill');
-  ok(m12.w === 0 && m6.w === 0 && m15.w === 0, it + ' mashing 12/s, steady 6/s and careless 1.5/s never win (a tap-tap-tap shakes the drink up): ' + fmt(m12) + ' / ' + fmt(m6));
-  ok(hd.w === 0 && hd.b === 1, it + ' holding the whole run overflows: ' + fmt(hd));
-  ok(sk.w >= 0.7 && okay.w <= sk.w, it + ' skilled play wins, an average player wins less: ' + fmt(sk) + ' / ' + fmt(okay));
+  ok(m12.w === 0 && m6.w === 0 && m15.w === 0, it + ' mashing 12/s, steady 6/s and careless 1.5/s never win: ' + fmt(m12) + ' / ' + fmt(m6));
+  ok(hd.w === 0, it + ' holding the whole run never wins: ' + fmt(hd));
+  ok(sk.w >= 0.25 && sk.w <= 0.72, it + ' skilled play wins about half the time (gold band + twist): ' + fmt(sk));
+  ok(okay.w <= 0.35 && okay.w < sk.w, it + ' an average player rarely wins: ' + fmt(okay));
 }
-ok(run('fmilk', 'okay').w < run('cmilk', 'okay').w - 0.3, 'fruit milk is clearly harder than coffee milk for an average player (the clog)');
 /* soda untouched */
-ok(I.ramune.chug === 0.20 && I.ramune.fizz === 0.28 && I.ramune.rec === 0.11 && I.cola.chug === 0.22 && I.cola.fizz === 0.30, 'soda numbers unchanged');
-ok(E._sim('ramune', 'good', 1).res === 'win' && E._sim('ramune', 'fail', 1).cause === 'overflow', 'soda bots unchanged (good wins, fail overflows)');
+ok(I.ramune.chug === 0.20 && I.cola.chug === 0.22 && I.ramune.rec === 0.11, 'soda chug / recovery numbers unchanged (fizz rates retuned in GGD-378 phase 2)');
+ok(E._sim('ramune', 'skill', 1).res !== 'bad' && E._sim('ramune', 'fail', 1).cause === 'overflow', 'soda bots: skilled does not go bad, a holder overflows');
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
