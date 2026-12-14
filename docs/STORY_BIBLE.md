@@ -345,7 +345,7 @@ A gray-robed "miracle cure" is spreading among dockers. Tatsumi's shed is the ba
    - Endo: Endo Taku (Ch1) and Endō (the depot clerk, L65128).
    - Also reused: Haru, Nao, Mori, Ren, Jun, Rei, Mio, Sora, Kenji, Koji/Kōji.
 10. **Genji's tone about the dark. FIXED (GGD-380):** the dark is recent. "Haven't seen one since your grandfather's day" is now "Those held for generations. This one cracked this month."; "The Wardens chained it shut long before your grandfather." is now "The Wardens chained it shut a long time ago. Nothing stirred up there until now." Was: Erik said (Dec 11, 2026) that Genji talks as if the town has carried the dark for years when it is recent. Lines to review: L32596 ("Haven't seen one since your grandfather's day") and L45263 ("The Wardens chained it shut long before your grandfather.").
-11. **Riders' color. RESOLVED (Erik canon, Dec 14, 2026):** teal #1f7a72 is final for the Riders (Erik, Dec 14, 2026). It is used for Masa's takeover thread, glow and wash and on the Map. Teal is the faction color everywhere (Map, takeover sparkles, glow, wash); the Riders' orange outfit (git a9e818b9 and 0354834e, FFF_LOOK) stays as their uniform.
+11. **Riders' color. RESOLVED (Erik canon, Dec 14, 2026):** teal #1f7a72 is final for the Riders (Erik, Dec 14, 2026). It is used for Masa's takeover thread, glow and wash and on the Map. Teal is the faction color everywhere (Map, takeover sparkles, glow, wash). STILL OPEN for Erik: whether the Riders' orange outfit (git a9e818b9 and 0354834e, FFF_LOOK) stays as their uniform or moves to teal; the orange outfit stays in game until he decides.
 
 ---
 
