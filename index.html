@@ -75494,11 +75494,40 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (!alive(BFLIP)) BFLIP = npc('n13flip', sx, sy, -Math.PI / 2); else { BFLIP.x = sx; BFLIP.y = sy; try { place(BFLIP, 0); } catch (e) {} } BFLIP._off = false; BFLIP.el.style.visibility = ''; BFLIP.el.style.display = ''; W.c2busy = 1; W.path = []; if (W.ryo) W.ryo.v = 0; ev('world:tk:flip:in');
     var n = 0, go2 = function () { if (n++) return; W.c2busy = 0; try { BFLIP.x = tx; BFLIP.y = ty; place(BFLIP, 0); BFLIP.el.style.display = ''; c2Face(BFLIP, W.ryo.x, W.ryo.y); } catch (e) {} if (pre && pre.length) talk(pre, function () { briefScene(0); }); else briefScene(0); };
     (W.c2a = W.c2a || []).push({ s: BFLIP, tx: tx, ty: ty, sp: 110, fa: -Math.PI / 2, done: go2 }); setTimeout(go2, 4500); return true; };
+  /* GGD-349: Flip's lantern-pole explanation in the first briefing. A framed inset of the real street pole (two matching 3x captures of the in-game turf pole art,
+   * Riders teal and Punk red) fades in above the box, flips red with a glow pulse, then fades out. A watchdog clears it if the scene is skipped, closed or the room changes. */
+  var G349 = { el: null, wd: 0, seen: 0 };
+  function g349Css() { if (document.getElementById('g349css')) return; var s = document.createElement('style'); s.id = 'g349css';
+    s.textContent = '#g349pole{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 112px);height:min(298px,36vh);aspect-ratio:230/270;transform:translate(-50%,-6px);opacity:0;z-index:39;pointer-events:none;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px rgba(255,190,80,.6),0 10px 30px rgba(0,0,0,.7);background:#0c0a1c;transition:opacity .45s ease,transform .45s ease}' +
+      '#g349pole.on{opacity:1;transform:translate(-50%,0)}#g349pole img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block;transition:opacity .7s ease}#g349pole img.pk{opacity:0}#g349pole.red img.pk{opacity:1}#g349pole.red img.rv{opacity:0}' +
+      '#g349pole i{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none}#g349pole i.vg{background:radial-gradient(ellipse at 50% 48%,rgba(0,0,0,0) 52%,rgba(6,4,14,.72) 100%)}' +
+      '#g349pole i.gl{opacity:0;mix-blend-mode:screen;background:radial-gradient(circle at 50% 31%,rgba(255,80,90,.75) 0,rgba(255,60,74,.3) 16%,rgba(255,60,74,0) 34%),radial-gradient(ellipse 40% 12% at 50% 70%,rgba(255,70,84,.6) 0,rgba(255,70,84,0) 100%)}' +
+      '#g349pole.red i.gl{animation:g349p 1.1s ease-out 1}@keyframes g349p{0%{opacity:0}30%{opacity:1}100%{opacity:0}}#g349pole.red img.pk{animation:g349b 1.1s ease-out 1}@keyframes g349b{0%{filter:brightness(1)}30%{filter:brightness(1.6) saturate(1.3)}100%{filter:none}}' +
+      '@media (prefers-reduced-motion:reduce){#g349pole,#g349pole img{transition-duration:.01s}#g349pole.red i.gl,#g349pole.red img.pk{animation:none}}';
+    document.head.appendChild(s); }
+  function g349Kill() { clearInterval(G349.wd); G349.wd = 0; var e = G349.el || document.getElementById('g349pole'); G349.el = null; if (e) { try { e.remove(); } catch (e0) {} ev('world:tk:g349:clear'); } }
+  function g349Out(next) { var e = G349.el; clearInterval(G349.wd); G349.wd = 0; G349.el = null; if (e) { e.classList.remove('on'); ev('world:tk:g349:out'); setTimeout(function () { try { e.remove(); } catch (e0) {} }, 500); } if (next) next(); }
+  function g349In(next) { g349Kill(); try { g349Css(); var d0 = document.getElementById('wdlg'), host = (d0 && d0.parentNode) || document.getElementById('app') || document.body, e = document.createElement('div'); e.id = 'g349pole'; e.setAttribute('aria-hidden', 'true');
+      e.innerHTML = '<img class="rv" alt="" src="world/ggd349_pole_rival.webp?v=g349"><img class="pk" alt="" src="world/ggd349_pole_punk.webp?v=g349"><i class="gl"></i><i class="vg"></i>'; host.appendChild(e); G349.el = e; G349.seen = performance.now();
+      void e.offsetWidth; e.classList.add('on'); ev('world:tk:g349:in');
+      G349.wd = setInterval(function () { var d = document.getElementById('wdlg'); if (W.dlg && d && d.classList.contains('on')) G349.seen = performance.now(); if (room() !== 'arcade' || !e.isConnected || performance.now() - G349.seen > 1500) g349Kill(); }, 250);
+    } catch (eI) { ev('world:tk:g349:err:' + (eI && eI.message)); } if (next) next(); }
+  function g349Flip(next) { var e = G349.el; if (e) { e.classList.add('red'); ev('world:tk:g349:flip'); try { AU.play('tick', { gain: 0.4, rate: 0.7 }); } catch (eA) {} } if (next) next(); }
+  TK.g349 = { kill: g349Kill };
   var NB = TK.NB = {
     b0: [['mb2_arcade', 'Sit down. Not on the crate. That\u2019s Flip\u2019s.'],
       ['mb2_arcade', 'Everybody on this strip\u2019s circling my door. G\u014dda\u2019s sniffing around, and now Masa\u2019s got bikers posted on Wagashi row watching my arcade.'],
       ['aoi', 'What about the Hustlers?'], ['n13flip', 'Next. Bikers first\u2014they\u2019re closer.'],
       ['mb2_arcade', 'Here\u2019s the job. When we\u2019re done, every street on that map is Punk red.'], ['aoi', 'Every street. Four crews.'],
+      ['n13flip', 'Relax, sweetheart\u2014it\u2019s not a war, it\u2019s real estate. Every block\u2019s got a lantern pole at the mouth of the street with the local boss\u2019s mark painted round the base.'],
+      ['@fn', g349In],
+      ['n13flip', 'You clear out whoever\u2019s watching the lane, step up to the pole, and flip the lantern red. One pull\u2014boom, new landlord. Every shopkeeper on that block sees the red glow and knows whose pocket they\u2019re paying into.'],
+      ['ryo', '\u2026Wait. That lantern pole by the station when we got off the train. The shopkeeper looked straight at it and froze.'],
+      ['aoi', 'She wasn\u2019t just afraid of the punks. She was checking whose color was hanging over her door.'],
+      ['@fn', g349Flip],
+      ['aoi', 'So we clear the street, pull the pole, and flip it red\u2014and the whole block changes hands.'],
+      ['@fn', g349Out],
+      ['n13flip', 'Bingo. Smart girl. Clean, classy\u2014nobody has to explain a thing twice.'],
       ['mb2_arcade', 'One at a time. Masa first. His Riders run on a schedule, and schedules break.'], ['mb2_arcade', 'Hit Wagashi Row hard. His scouts will run to the quay to warn him.'],
       ['mb2_arcade', 'Follow the runners. The bridge, Minato-s\u014d, the south quay, the approach. Street by street, up to his yard door.'],
       ['mb2_arcade', 'Take out their eyes quiet. Nobody watches my house and walks away. And you two\u2014come straight back when it\u2019s done. No detours.']],
@@ -75532,7 +75561,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     var L = NB[k].concat(NB[k + 'R'] ? pp(NB[k + 'R']) : [], NB[k + 'E'] || []);
     if (b) { W.path = []; W.ryo.v = 0; try { stickEnd(); } catch (e) {} c2Face(W.ryo, b.x, b.y); }
     if (i === 1 || i === 3) setTimeout(bossPulse, 300);
-    talk(L, function () { T()[k] = 1; ASIDE = 'a' + i; sv(); ev('world:tk:briefed:' + k);
+    talk(L, function () { g349Kill(); T()[k] = 1; ASIDE = 'a' + i; sv(); ev('world:tk:briefed:' + k);
       var nx = ['Masa\u2019s Riders', 'G\u014dda\u2019s Hustlers', 'Jin\u2019s Syndicate', 'The toll'][i];
       var qb = ['NAILS\u2019 ORDERS', nx, i === 3 ? 'Walk the row.' : i === 0 ? 'Wagashi Row first.' : i === 1 ? 'West Side first.' : 'Chuo-d\u014dri first.']; /* GGD-347: the first briefing walks straight out the door, so its banner waits for the street */
       if (i === 0) { qb.flip = 1; window.__c2PendBanner = qb; } /* GGD-345: held until Flip's send-off on the street closes (flipSend) */ else { try { qBanner(qb[0], qb[1], qb[2]); } catch (eQ) {} }
