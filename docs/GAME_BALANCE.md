@@ -156,6 +156,20 @@ Stored as `ST.set.xpMode` and mirrored into SAVE (17958, 34820). Checked by `xpG
 - **Reachable now:** 12 challengers (`HH_ORDER` 89455 and `HH_ORDER2` 89511), so 4 stars max and only Conditioning I.
 - **Erik:** 3 stars in Ch2 is intended; more players come in Ch3–5.
 - **Tier III** only changes the 4-card combo cost, and 4-card combos aren't allowed yet (`comboMax` 3).
+- **Rematch wagers (GGD-318, Dec 14, 2026).** After a first win, a rematch can carry an optional bet. The stake comes out of that player's purse (`HH_PURSE`, no refill inside a chapter) and is capped at `min(HH_CAP, your yen, their money)` (`hhBetMax`).
+  - Ch1 students are unchanged: sota/rin/kaito/haru/yuto cap 3 (purses 12/18/20/22/22), glitch cap 5 (purse 30).
+  - Ch2 adults (was cap 3 for everyone, purses mayu 25, gen 30, koji 32, dash 26, hayami 35, emi 30):
+
+    | Player | Cap | Purse |
+    |---|---|---|
+    | mayu, dash | 5 | 40 |
+    | gen, koji, emi | 7 | 55 |
+    | hayami | 10 | 70 |
+
+  - Bet buttons (`hhBetPicks`): when the max bet n is 5 or less, it's the old row ¥1…¥n. Above 5 it's four stepped picks that always end on n: n 6–8 gives ¥2/¥4/¥5/n (n=7: ¥2/¥4/¥5/¥7), n 9+ gives ¥2/¥5/¥7/n (n=10: ¥2/¥5/¥7/¥10). "No bet" always comes first.
+  - All six adults start Ch2 with a full purse, so suite rule #20 (gold challenger box from a fresh Ch2 start) still holds. Saves that already stored a lower purse keep it (`hhMoney` clamps to the new max but doesn't top up).
+  - Phone Records tab: beaten town rivals show their range under the tile (¥1–5 / ¥1–7 / ¥1–10, or "broke").
+  - **[unverified]** No sim of yen income versus these purses yet.
 
 ---
 
@@ -417,3 +431,4 @@ All scripts run headless chromium through `/workspace/pwenv/bin/python3`. The ga
 ## Changelog
 - **2026-12-13:** File created (GGD-362 prep). Records the pre-rebalance systems, the XP pacing sims (baseline and D125), the specials and perk sims, the Grinder audit, the difficulty mapping, the approved GGD-362 spec and the rejected options. Sim scripts copied to `docs/balance_sims/`. Nothing committed yet.
 - **2026-12-13:** GGD-362 built on ch2-combined (not published). §3 is now marked built, and §5 holds the post-build measurements: XP pacing matches D125, the Lv 1/2/4 perk sim, and the Essence income estimate. Decisions: `XP2.BASE` stays `[1,3,3,5,7,9,9]` per §3.1 and the sim, so the slot past L5 is 9, not the old 3. Compassionate Guard is 2 through Lv 4. Bosses and lieutenants with no signature use their strongest card as the Hardest elite move. Tests updated: test_ch2xp.py, bond_test.py.
+- **2026-12-14:** GGD-318 Ch2 adult Shōnen Showdown rematch wagers retuned (§1.8): caps mayu/dash 5, gen/koji/emi 7, hayami 10; purses 40/55/70. Stepped bet picks above n=5; the phone Records tab shows each town rival's bet range. Ch1 students unchanged.
