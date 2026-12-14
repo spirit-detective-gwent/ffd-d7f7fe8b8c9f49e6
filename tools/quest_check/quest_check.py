@@ -88,9 +88,9 @@ def static_eatg(r, S):
         end = starts[k + 1][2] if k + 1 < len(starts) else len(blk); seg = blk[pos:end]; head = seg.split('rows:')[0]
         num = {a: float(b) for a, b in re.findall(r"\b(\w+): (-?\d+(?:\.\d+)?)(?=[,\s}])", head) if a not in ('base', 'startHp', 'startSp')}
         flags = sorted(f for f in ('pull', 'tofu', 'curry', 'ice', 'egg', 'prep') if re.search(r"\b%s: " % f, head))
-        tier = (re.search(r"tier: '(\w+)'", head) or [None, ''])[1]; kind = (re.search(r"kind: '(\w+)'", head) or [None, ''])[1]
+        tier = (re.search(r"tier: '(\w+)'", head) or [None, ''])[1]; kind = (re.search(r"kind: '(\w+)'", head) or [None, ''])[1]; tw = (re.search(r"\btw: '(\w+)'", head) or [None, ''])[1]   # GGD-378: the bite twist is part of the mechanic
         win = (re.search(r"win: \['WIN', '([^']*)'", seg) or [None, ''])[1]; en = (re.search(r"\ben: '([^']*)'", head) or [None, ''])[1]; tag = (re.search(r"tag: '([^']*)'", head) or [None, ''])[1]
-        items[name] = {'game': game, 'tier': tier, 'kind': kind, 'num': num, 'flags': flags, 'win': win, 'en': en, 'tag': tag, 'line': S.ln(i + pos + 1), 'sig': json.dumps([game, tier, num, flags], sort_keys=True)}
+        items[name] = {'game': game, 'tier': tier, 'kind': kind, 'num': num, 'flags': flags, 'win': win, 'en': en, 'tag': tag, 'line': S.ln(i + pos + 1), 'tw': tw, 'sig': json.dumps([game, tier, num, flags, tw], sort_keys=True)}
     r.facts['eatg_items'] = {k: {x: v[x] for x in ('game', 'tier', 'kind', 'win', 'line')} for k, v in items.items()}
     # sold food/drink (shop catalogs) and their minigame link
     eat_game = {}
@@ -155,7 +155,9 @@ def static_ux(r, S, items):
     esc = S.find(r"function quit\(\) \{ if \(S\.ph === 'card'\) close\(\); else finish\(\); \}")
     r.add('minigame', 'laundry_quit_path', 'PASS' if esc else 'WARN', 'Escape / the Leave button on the result card close it; during the 12 s run there is no on-screen quit control (phone players cannot quit mid-run)', 'L%s' % S.lnm(esc))
     kd = S.find(r"function kDown\(e\) \{ if \(!S\) return; var k = e\.key;")
-    r.add('minigame', 'eatg_quit_path', 'WARN', 'the eating/drinking overlay has no quit control and does not handle Escape (kDown ignores it); a run always plays to its result within RUN_T=10 s, and only the udon prep has a SKIP pill. Safe (no state is lost), but not quittable', 'L%s' % S.lnm(kd))
+    qh = S.find(r"if \(quitHit\(p\[0\], p\[1\]\)\) \{ quitRun\(\); return; \}"); qe = S.find(r"k === 'Escape'\) \{ e\.preventDefault\(\); e\.stopPropagation\(\); quitRun\(\);"); qd = S.find(r"function drawQuit\(\)")
+    if qh and qe and qd: r.add('minigame', 'eatg_quit_path', 'PASS', 'GGD-378: an on-screen QUIT pill (drawQuit, hit box quitHit) and Escape end any eating/drinking run: stop eating now and keep what you ate (before the first input it is the normal effect)', 'L%s' % S.lnm(qh))
+    else: r.add('minigame', 'eatg_quit_path', 'WARN', 'the eating/drinking overlay has no on-screen quit control (or no Escape); runs end by themselves (bites within 15 s)', 'L%s' % S.lnm(kd))
     hint = S.find(r"ltext\(g === 'noodles' \? 'TAP fast to slurp")
     r.add('minigame', 'eatg_tutorial_text', 'PASS' if hint else 'FAIL', 'a one-line how-to for the game type is drawn at the start of every run (no first-play flag; it is always shown)', 'L%s' % S.lnm(hint))
     for nm, pat in (('laundry', r"var TONE = \{"), ('eatg', r"function sfx\(n, o\)"), ('arcade', r"function tone\(\) \{ if \(A\.tone\)")):

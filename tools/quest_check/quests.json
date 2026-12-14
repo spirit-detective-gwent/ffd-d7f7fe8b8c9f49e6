@@ -15,7 +15,72 @@
   "assumed_showdown_match_sec": 90
  },
  "quests": {},
- "minigames": {},
+ "minigames": {
+  "onigiri": {
+   "game": "EATG bite v2 (GGD-378)",
+   "twist": "wrap",
+   "payout": "heal, WIN / CLOSE / BAD: +40 / +26 / +13 HP (meaning unchanged by GGD-378; the shop or bag applies the normal effect, the game settles it)",
+   "source": "docs/GAME_BALANCE.md section 2.4 (eating minigame win rates)",
+   "tutorial": "one-line how-to drawn every run, per step: wrap the nori on (2 taps on the slide), then 8 timed bites",
+   "quit": "on-screen QUIT pill (top bar, 70x40 drawn, 86x58 hit) and Escape: stop eating now, keep what you ate; before the first input = the normal effect"
+  },
+  "melonbread": {
+   "game": "EATG bite v2 (GGD-378)",
+   "twist": "crack",
+   "payout": "heal, WIN / CLOSE / BAD: +40 / +26 / +13 HP (meaning unchanged by GGD-378; the shop or bag applies the normal effect, the game settles it)",
+   "source": "docs/GAME_BALANCE.md section 2.4 (eating minigame win rates)",
+   "tutorial": "one-line how-to drawn every run, per step: crack the crust in the green, tap again 0.2-0.5 s later to tear (first 3 bites), 8 bites",
+   "quit": "on-screen QUIT pill (top bar, 70x40 drawn, 86x58 hit) and Escape: stop eating now, keep what you ate; before the first input = the normal effect"
+  },
+  "yakisoba": {
+   "game": "EATG bite v2 (GGD-378)",
+   "twist": "slurp",
+   "payout": "heal, WIN / CLOSE / BAD: +40 / +26 / +13 HP (meaning unchanged by GGD-378; the shop or bag applies the normal effect, the game settles it)",
+   "source": "docs/GAME_BALANCE.md section 2.4 (eating minigame win rates)",
+   "tutorial": "one-line how-to drawn every run, per step: 8 timed bites; bites 3 and 6 are HOLD to slurp, LET GO within 0.36 s of the snap",
+   "quit": "on-screen QUIT pill (top bar, 70x40 drawn, 86x58 hit) and Escape: stop eating now, keep what you ate; before the first input = the normal effect"
+  },
+  "pudding": {
+   "game": "EATG bite v2 (GGD-378)",
+   "twist": "wobble",
+   "payout": "heal, WIN / CLOSE / BAD: +40 / +26 / +13 HP (meaning unchanged by GGD-378; the shop or bag applies the normal effect, the game settles it)",
+   "source": "docs/GAME_BALANCE.md section 2.4 (eating minigame win rates)",
+   "tutorial": "one-line how-to drawn every run, per step: 7 timed bites; every tap makes the pudding wobble, a bite while it tilts slides off, too much and it tips over (BAD)",
+   "quit": "on-screen QUIT pill (top bar, 70x40 drawn, 86x58 hit) and Escape: stop eating now, keep what you ate; before the first input = the normal effect"
+  },
+  "lunch": {
+   "game": "EATG bite v2 (GGD-378)",
+   "twist": "order",
+   "payout": "heal, WIN / CLOSE / BAD: FULL HP / +50% HP / +50% HP (lunch never halves) (meaning unchanged by GGD-378; the shop or bag applies the normal effect, the game settles it)",
+   "source": "docs/GAME_BALANCE.md section 2.4 (eating minigame win rates)",
+   "tutorial": "one-line how-to drawn every run, per step: 9 timed bites on the lit dish (rice / karaage / pickles); no slip allowed beyond 1",
+   "quit": "on-screen QUIT pill (top bar, 70x40 drawn, 86x58 hit) and Escape: stop eating now, keep what you ate; before the first input = the normal effect"
+  },
+  "antoast": {
+   "game": "EATG bite v2 (GGD-378)",
+   "twist": "spread",
+   "payout": "heal, WIN / CLOSE / BAD: +20 / +13 / +7 HP (meaning unchanged by GGD-378; the shop or bag applies the normal effect, the game settles it)",
+   "source": "docs/GAME_BALANCE.md section 2.4 (eating minigame win rates)",
+   "tutorial": "one-line how-to drawn every run, per step: HOLD to spread the anko, let go in the green (start and halfway), 7 timed bites",
+   "quit": "on-screen QUIT pill (top bar, 70x40 drawn, 86x58 hit) and Escape: stop eating now, keep what you ate; before the first input = the normal effect"
+  },
+  "omurice": {
+   "game": "EATG bite v2 (GGD-378)",
+   "twist": "cut",
+   "payout": "heal, WIN / CLOSE / BAD: +42 / +28 / +14 HP (meaning unchanged by GGD-378; the shop or bag applies the normal effect, the game settles it)",
+   "source": "docs/GAME_BALANCE.md section 2.4 (eating minigame win rates)",
+   "tutorial": "one-line how-to drawn every run, per step: tap when the spoon lies on the ketchup line (start and halfway), 9 timed bites",
+   "quit": "on-screen QUIT pill (top bar, 70x40 drawn, 86x58 hit) and Escape: stop eating now, keep what you ate; before the first input = the normal effect"
+  },
+  "candy": {
+   "game": "EATG bite v2 (GGD-378)",
+   "twist": "unwrap",
+   "payout": "heal, WIN / CLOSE / BAD: FULL HP / bag heal / half (meaning unchanged by GGD-378; the shop or bag applies the normal effect, the game settles it)",
+   "source": "docs/GAME_BALANCE.md section 2.4 (eating minigame win rates)",
+   "tutorial": "one-line how-to drawn every run, per step: wait for the foil ring, then tap to peel (3 times), 6 timed bites",
+   "quit": "on-screen QUIT pill (top bar, 70x40 drawn, 86x58 hit) and Escape: stop eating now, keep what you ate; before the first input = the normal effect"
+  }
+ },
  "not_food": [
   "soak"
  ],

@@ -7,25 +7,25 @@ function ok(c, msg) { if (c) { pass++; console.log('PASS ' + msg); } else { fail
 function run(it, mode) { let w = 0, c = 0, b = 0, t = 0; for (let s = 1; s <= N; s++) { const r = E._sim(it, mode, s); if (r.res === 'win') { w++; t += r.t; } else if (r.res === 'close') c++; else b++; } return { w: w / N, c: c / N, b: b / N, t: w ? t / w : 99 }; }
 const fmt = r => `win ${Math.round(r.w * 100)}% close ${Math.round(r.c * 100)}% bad ${Math.round(r.b * 100)}% avg win ${r.t.toFixed(1)}s`;
 
-/* config sanity */
+/* GGD-378 quick bites v2 (choke meter, moving sweet spot, one twist per food). Blind thumbs tap the middle button at a rate;
+ * 'skill' watches the bar (~50 ms timing error), 'okay' is an average player (~90 ms). */
 const bites = Object.keys(I).filter(k => I[k].game === 'bite');
-ok(bites.every(k => ['light', 'std', 'heavy'].includes(I[k].tier) && I[k].tapP > 0 && I[k].drain > 0), 'every quick bite has a tier, tapP and drain (' + bites.length + ' foods)');
-ok(I.omurice.tier === 'heavy' && I.lunch.tier === 'heavy' && I.karaage.tier === 'heavy', 'hot lunch, omurice, karaage are heavy');
-ok(['pudding', 'candy', 'dango', 'edamame'].every(k => I[k].tier === 'light'), 'pudding, candy bar, dango, edamame are light');
-ok(['onigiri', 'melonbread', 'melon', 'yakisoba', 'antoast', 'sweetroll', 'yakitori'].every(k => I[k].tier === 'std'), 'onigiri, melon bread, yakisoba bread, an-toast, sweet roll, yakitori are standard');
-
-/* targets per tier: [mode, check, label] */
-const T = {
-  light: [[3, r => r.w === 0 && r.c >= 0.9, '3/s lands on CLOSE'], [4, r => r.w >= 0.95 && r.t <= 8, '4/s reaches a perfect'],
-          [5, r => r.w === 1 && r.t <= 5, '5/s perfect, seconds to spare'], [6, r => r.w === 1 && r.t <= 4, '6/s perfect'], ['lazy', r => r.w === 0 && r.c >= 0.9, 'lazy (3/s) lands on CLOSE'], ['fail', r => r.b === 1, '3 taps and stop = BAD']],
-  std:   [[3, r => r.w === 0 && r.c >= 0.85, '3/s lands on CLOSE'], [4, r => r.w <= 0.02 && r.c >= 0.95, '4/s no perfect, CLOSE'],
-          [5, r => r.w === 1 && r.t <= 6.5, '5/s perfect, seconds to spare'], [6, r => r.w === 1 && r.t <= 4.5, '6/s perfect'], ['lazy', r => r.w === 0 && r.c >= 0.85, 'lazy (3/s) lands on CLOSE'], ['burst', r => r.w <= 0.25 && r.c >= 0.7, 'bursty (1s at 7/s, 1s off) mostly CLOSE'], ['fail', r => r.b === 1, '3 taps and stop = BAD']],
-  heavy: [[3, r => r.w === 0 && r.c >= 0.75, '3/s mostly CLOSE'], [4, r => r.w === 0 && r.c >= 0.95, '4/s no perfect, CLOSE'],
-          [5, r => r.w >= 0.97 && r.t <= 7.5, '5/s perfect, a few seconds to spare'], [6, r => r.w === 1 && r.t <= 5, '6/s perfect'], ['burst', r => r.w <= 0.1 && r.c >= 0.85, 'bursty mostly CLOSE'], ['fail', r => r.b === 1, '3 taps and stop = BAD']]
-};
-const rep = { light: ['pudding', 'candy'], std: ['onigiri', 'melonbread', 'yakisoba', 'sweetroll'], heavy: ['lunch', 'omurice'] };
-for (const tier in T) for (const it of rep[tier]) for (const [m, chk, lab] of T[tier]) { const r = run(it, m); ok(chk(r), `${tier} ${it} ${lab}: ${fmt(r)}`); }
-const g = E._sim('omurice', 'good', 1); ok(g.res === 'win', 'bot good (6/s) wins omurice: ' + JSON.stringify(g));
+ok(!I.melon, 'the duplicate melon entry is gone (melon bread is melonbread)');
+ok(bites.every(k => ['light', 'std', 'heavy'].includes(I[k].tier)), 'every quick bite has a tier (' + bites.length + ' foods)');
+const TW = { onigiri: 'wrap', melonbread: 'crack', yakisoba: 'slurp', pudding: 'wobble', lunch: 'order', antoast: 'spread', omurice: 'cut', candy: 'unwrap' };
+ok(Object.keys(TW).every(k => I[k].tw === TW[k]), 'each of the 8 foods has its own twist: ' + JSON.stringify(TW));
+ok(new Set(Object.values(TW)).size === 8, 'no two foods share a twist');
+ok(I.lunch.bn >= I.candy.bn && I.lunch.bsp >= I.candy.bsp && I.lunch.bt >= I.candy.bt, 'hot lunch has the most bites and the fastest cursor, candy bar the fewest and slowest');
+for (const it of Object.keys(TW).concat(['yakitori', 'karaage', 'dango', 'edamame', 'sweetroll'])) {
+  const m12 = run(it, 12), m6 = run(it, 6), m3 = run(it, 3), sk = run(it, 'skill'), okay = run(it, 'okay'), f = run(it, 'fail');
+  ok(m12.w === 0 && m12.b >= 0.98, it + ' mashing 12/s loses: ' + fmt(m12));
+  ok(m6.w === 0 && m6.b >= 0.95, it + ' steady 6/s loses: ' + fmt(m6));
+  ok(m3.w === 0, it + ' blind 3/s never wins: ' + fmt(m3));
+  ok(sk.w >= 0.35 && sk.w <= 0.72, it + ' skilled timing wins about half the time: ' + fmt(sk));
+  ok(okay.w <= 0.2 && okay.c >= 0.5, it + ' an average player mostly lands CLOSE: ' + fmt(okay));
+  ok(f.b === 1, it + ' 3 taps and stop = BAD: ' + fmt(f));
+}
+ok(run('lunch', 'skill').w < run('candy', 'skill').w, 'the full-heal hot lunch is harder to win than the candy bar');
 
 /* ramen: same mechanic, lighter numbers. careful thumb: taps at r/s, notices heat >= hi after 0.22s, rests to lo */
 function mul(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
