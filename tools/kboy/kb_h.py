@@ -1,9 +1,10 @@
 """sun1-kboy shared harness (playwright, box tools in /workspace/fff-testenv/ext/handheld/hhtools)."""
 import sys, json, os
-sys.path.insert(0, '/workspace/fff-testenv/ext/handheld/hhtools')
+_HHT = __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(__file__))), 'testenv') + '/hhtools'  # tools/testenv/hhtools (was /workspace/fff-testenv/ext/handheld/hhtools)
+sys.path.insert(0, _HHT)
 from h import *  # noqa: F401,F403  (async_playwright, ev, body, skipall, HUSH)
 from srv import serve  # noqa: F401
-SAVE0 = json.load(open('/workspace/fff-testenv/ext/handheld/hhtools/save_c1.json'))
+SAVE0 = json.load(open(_HHT + '/save_c1.json'))
 HOOK = r'''(()=>{window.__snd=[];const L=(k,v)=>{window.__snd.push([Math.round(performance.now()),k,v]);};
  const os=OscillatorNode.prototype.start; OscillatorNode.prototype.start=function(){try{L('osc',this.type+':'+Math.round(this.frequency.value))}catch(e){} return os.apply(this,arguments)};
  const bs=AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start=function(){try{L('buf',(this.buffer?this.buffer.duration.toFixed(2):'?'))}catch(e){} return bs.apply(this,arguments)};

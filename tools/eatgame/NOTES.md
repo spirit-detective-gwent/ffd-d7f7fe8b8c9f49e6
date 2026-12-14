@@ -10,7 +10,7 @@ Erik (Dec 14): eating games too easy to 100%. Rates and targets: `docs/GAME_BALA
 - Twists (`tw`): onigiri wrap (2 timed taps, then the nori sheet goes on and the film comes off), melonbread crack, yakisoba slurp (hold, release on the cue), pudding wobble (taps kick it; past the red on the tilt gauge it topples, BAD 'spill'), lunch order (tap the lit dish; the held bite matches that dish: rice, karaage or pickles), antoast spread (hold into the green), omurice cut, candy unwrap (wait for the foil to curl).
 - Quit: `QUIT_R` button plus Escape through `INPUT.keyHook`. Before any input = CLOSE; mid-run = CLOSE at 60% or more eaten, otherwise BAD. Cause 'quit'. Exported as `EATG.quit()`.
 - Bots ('skill', 'okay', or a taps/s number) run only in `EATG.sim` or with `window.FFF_EATG_TEST === true`. 'melon' is an alias of melonbread.
-- Art (Dec 14 follow-up): drawn nori sheet, lunch bite per dish (`pcRice`, `pcPickles`), a pudding tilt gauge (`drawWobbleGauge`) with a stronger visible wobble, and a candy wrapper reading "CHOCO" (no fox branding).
+- Art (Dec 14 follow-up): drawn nori sheet, lunch bite per dish (`pcRice`, `pcPickles`), a pudding tilt meter (`drawWobbleGauge`, in the HUD row beside the bar, off the face) with a stronger visible wobble, and a candy wrapper reading "CHOCO" (no fox branding).
 - Tests: `node tools/eatgame/eat_test.js` (107 checks: melon removed, twists, 12/6/3 taps/s lose, skill wins 35-72%, okay, fail, lunch harder than candy). Scratch sims and recorders live in `/workspace/ch2-combined/ggd378/` (sim.js, pw_rates.py, rec.py).
 - Review clips: `review/ggd378_<food>.mp4`, `_twist.png`, `_result.png`, `ggd378_quit_banner.png`.
 

@@ -102840,7 +102840,9 @@ function drawBiteHud(gx, gy, gw, gh) {
   hint = { bite: '\u3082\u3050  tap in the green', crack: B.crk >= 0 ? 'NOW TEAR!' : 'crack it in the green', slurp: B.hold ? (B.cued ? 'LET GO!' : 'slurping\u2026') : 'HOLD the button', wrap: 'nori over the rice', unwrap: 'gently\u2026', spread: B.hold ? 'let go in the green' : 'HOLD the button', cut: 'spoon on the line' }[k] || '';
   if (B.cf.tw === 'order' && k === 'bite' && st) hint = 'next: ' + LUNCH_DISH[st.d][2];
   ltext(lab, gx + 2, gy - 17, 12, '#fff6ec', INK, 4, 'left', LAT);
+  if (B.cf.tw === 'wobble' && k === 'bite') hint = 'tap in the green';
   ltext(hint, gx + gw, gy - 17, 12, (B.cued || B.crk >= 0) ? '#ff9a5a' : '#ffe9b8', INK, 4, 'right', LAT);
+  if (B.cf.tw === 'wobble') drawWobbleGauge(gx + gw * 0.47, gy - 22);
   box(gx, gy, gw, gh, '#2a2438', 14, 4);
   ctx.save(); rr(gx + 2, gy + 2, gw - 4, gh - 4, 12); ctx.clip();
   if (k === 'bite' || k === 'crack') {
@@ -102947,13 +102949,13 @@ function drawBiteTwist(kind) {
   }
 }
 /* GGD-378: pudding tilt gauge above the piece: green while a bite is safe, amber past the slide line, red where it tips */
-function drawWobbleGauge() {
-  var B = S.b2; if (!B || S.ph !== 'play') return; var R = 62, cy = -40, sl = BC.wobSlide, a0 = -Math.PI / 2, span = 1.0, w = clamp(B.wob, -1.15, 1.15), i, aa, seg2 = [[-1, -sl, '#ff8a3a'], [-sl, sl, '#5ed46a'], [sl, 1, '#ff8a3a']];
-  ctx.save(); ctx.lineCap = 'butt';
-  ctx.beginPath(); ctx.arc(0, cy, R, a0 - span - 0.12, a0 + span + 0.12); ctx.lineWidth = 12; ctx.strokeStyle = INK; ctx.stroke();
-  for (i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(0, cy, R, a0 + seg2[i][0] * span, a0 + seg2[i][1] * span); ctx.lineWidth = 7; ctx.strokeStyle = seg2[i][2]; ctx.stroke(); }
-  ctx.beginPath(); ctx.arc(0, cy, R, a0 - span - 0.12, a0 - span); ctx.lineWidth = 7; ctx.strokeStyle = '#ff3a2a'; ctx.stroke(); ctx.beginPath(); ctx.arc(0, cy, R, a0 + span, a0 + span + 0.12); ctx.stroke();
-  aa = a0 + w * span; ctx.beginPath(); ctx.moveTo(Math.cos(aa) * (R - 12), cy + Math.sin(aa) * (R - 12)); ctx.lineTo(Math.cos(aa) * (R + 9), cy + Math.sin(aa) * (R + 9)); ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = Math.abs(w) > sl ? '#ffd0b0' : '#fff6ec'; ctx.stroke();
+function drawWobbleGauge(cx, cy) { /* GGD-378: pudding tilt meter in the HUD row beside the bar (off the face): green settled, amber leaning, red = it tips over */
+  var B = S.b2; if (!B || S.ph !== 'play') return; var hw = 46, h = 9, sl = BC.wobSlide, w = clamp(B.wob, -1.15, 1.15), x, i, seg2 = [[-1.15, -1, '#ff3a2a'], [-1, -sl, '#ff8a3a'], [-sl, sl, '#5ed46a'], [sl, 1, '#ff8a3a'], [1, 1.15, '#ff3a2a']];
+  ctx.save();
+  box(cx - hw - 4, cy - h / 2 - 3, hw * 2 + 8, h + 6, '#2a2438', 7, 3);
+  for (i = 0; i < seg2.length; i++) { ctx.fillStyle = seg2[i][2]; ctx.fillRect(cx + seg2[i][0] / 1.15 * hw, cy - h / 2 + 1, (seg2[i][1] - seg2[i][0]) / 1.15 * hw, h - 2); }
+  ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(cx - hw, cy - h / 2 + 1, hw * 2, 3);
+  x = cx + w / 1.15 * hw; ctx.beginPath(); ctx.moveTo(x, cy - h / 2 - 4); ctx.lineTo(x, cy + h / 2 + 2); ctx.lineCap = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = Math.abs(w) > sl ? '#ffd0b0' : '#fff6ec'; ctx.stroke();
   ctx.restore();
 }
 function drawBiteProps(off) {
@@ -102968,7 +102970,7 @@ function drawBiteProps(off) {
   ctx.save(); ctx.translate(off.dx, off.dy); ctx.beginPath(); ctx.rect(PANEL.x, PANEL.y - 40, PANEL.w, PANEL.h + 40); ctx.clip(); ctx.translate(intro, 0); ctx.globalAlpha = 1 - out;
   ctx.translate(x, y); ctx.rotate(rot);
   if (ha > 0.01) { ctx.save(); ctx.globalAlpha *= ha; biteHand(true); ctx.restore(); }
-  if (S.b2 && S.b2.cf.tw === 'wobble') { drawWobbleGauge(); var wq = S.b2.wob, wvq = clamp(S.b2.wv / 6, -1, 1); ctx.translate(0, 30); ctx.rotate(wq * 1.05); ctx.transform(1, 0, -wvq * 0.35, 1, 0, 0); ctx.scale(1 + Math.abs(wvq) * 0.1, 1 - Math.abs(wvq) * 0.12); ctx.translate(0, -30); } /* GGD-378: the pudding wobbles, tilts and jiggles (draw only) */
+  if (S.b2 && S.b2.cf.tw === 'wobble') { var wq = S.b2.wob, wvq = clamp(S.b2.wv / 6, -1, 1); ctx.translate(0, 30); ctx.rotate(wq * 1.05); ctx.transform(1, 0, -wvq * 0.35, 1, 0, 0); ctx.scale(1 + Math.abs(wvq) * 0.1, 1 - Math.abs(wvq) * 0.12); ctx.translate(0, -30); } /* GGD-378: the pudding wobbles, tilts and jiggles (draw only) */
   drawBitePiece(kind); drawBiteTwist(kind);
   if (spec.steam && S.p < 0.95) { var sa = 0.5 * (1 - S.p); wisp(-8, -36, 24, sa * (0.7 + 0.3 * Math.sin(S.t * 3)), 4.5); wisp(10, -34, 20, sa * (0.7 + 0.3 * Math.sin(S.t * 3 + 2)), 4); }
   if (ha > 0.01) { ctx.save(); ctx.globalAlpha *= ha; biteHand(false); ctx.restore(); }

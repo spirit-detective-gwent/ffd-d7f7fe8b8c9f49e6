@@ -5,8 +5,9 @@ lines, back to the wall, once); the three-day wake-up (new lines, the two-frame 
 (solo flag, Word + Four Corners close, Fifth Line opens; run_fac keeps solo off); each crew's lock-in with Four Corners open; the payoff hook
 (town-wide clear, Kame-jii recovered, Aoi's Ch1 line) + the Toll auto-wire event; journal shot; 0 console errors."""
 import asyncio, json, os, sys, time
-sys.path.insert(0, '/workspace/ch1build/run'); import speed
-sys.path.insert(0, '/workspace/ch1build/run/pt')
+_TE = __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(__file__))), 'testenv')  # tools/testenv (was /workspace/ch1build/run)
+sys.path.insert(0, _TE + '/ch1run'); import speed
+sys.path.insert(0, _TE + '/ch1run/pt')
 from pt_lib import *
 import pt_lib
 from pathlib import Path
