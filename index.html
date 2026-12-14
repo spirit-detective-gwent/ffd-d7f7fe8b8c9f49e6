@@ -48009,16 +48009,54 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
   function offerable(C, side) { var m = side === 'A' ? C.A : C.Z, o = side === 'A' ? C.Z : C.A, rf = c2S().e.run_fac; if (rf && o && facOf(o) === rf) return false; /* GGD-289: never a fight against Ryo's own gang */ return !!m && !g38tHot(facOf(m)); }
   /* Erik t1900u/t1901u: the commitment is made here, before the fight. Yes = Ryo and Aoi step in and the pledge stays until the brawl is won (a loss clears it);
      the post-fight "Join or walk away" question is gone, the winners' lieutenant walks straight in (13u / nalley). */
+  /* GGD-313: the crew-choice lock-in card. The boss's own painted bust, the crew's turf-map colour (C2L_GCOL) as the accent,
+     a concrete stakes line, and Step Back / Commit to <crew> instead of No / Yes. Crew names are the code's own (GNAME). */
+  var FC313 = {
+    arc: { boss: 'Nails Kuroda', short: 'Nails', who: 'nails', col: '#c42830', ink: '#fff4f2' },
+    bat: { boss: 'G\u014dda', short: 'G\u014dda', who: 'goda', col: '#e8a828', ink: '#1a1206' },
+    neo: { boss: 'Jin', short: 'Jin', who: 'jin', col: '#4070dc', ink: '#f2f6ff' },
+    dep: { boss: 'Masa', short: 'Masa', who: 'masa', col: '#1f7a72', ink: '#f4fffc' }
+  };
+  function fc313Css() {
+    if (document.getElementById('fc313css')) return;
+    var st = document.createElement('style'); st.id = 'fc313css';
+    st.textContent = '#wdlg.d3.fc313 .d3-vs{box-shadow:inset 0 3px 0 var(--fc313),inset 4px 0 0 var(--fc313);min-height:150px;align-items:flex-start}' +
+      '#wdlg.d3.fc313 .d3-vs .d3-face{flex:0 0 104px;width:104px;height:138px;box-shadow:inset 0 0 0 2px var(--fc313)}' +
+      '#wdlg.d3.fc313 .d3-vs .d3-nm{font-size:calc(23px * var(--ts, 1));line-height:1.08;color:#fff;margin:0 0 8px}' +
+      '#wdlg.d3.fc313 .d3-vs .d3-nm em{font-style:inherit;color:var(--fc313);filter:brightness(1.3);text-shadow:0 2px 0 rgba(0,0,0,.75)}' +
+      '#wdlg.d3.fc313 .fc313-tag{display:inline-block;margin:0 0 8px;padding:3px 8px;font:900 11px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;background:var(--fc313);color:var(--fc313ink)}' +
+      '#wdlg.d3.fc313 .d2-rest .fc313-lock{margin:6px 0 2px;font-weight:900;color:#fff;letter-spacing:.02em}' +
+      '#wdlg.d3.fc313 .d2-rest .fc313-lock b{color:var(--fc313);filter:brightness(1.25)}' +
+      '#wdlg.d3.fc313 .d2-opt.hot .rib,#wdlg.d3.fc313 .d2-opt.on .rib{background:var(--fc313) !important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 0 14px var(--fc313)}' +
+      '#wdlg.d3.fc313 .d2-opt.hot span,#wdlg.d3.fc313 .d2-opt.hot i,#wdlg.d3.fc313 .d2-opt.on span,#wdlg.d3.fc313 .d2-opt.on i{color:var(--fc313ink)}';
+    document.head.appendChild(st);
+  }
+  function fc313Card(f, onBack, onCommit, fig) {
+    var K = FC313[f], crew = GNAME[f] || 'crew';
+    if (!K) { dialog('<b>Back the ' + crew + '?</b>', [['Step Back', onBack], ['Commit', onCommit, 'hot']], fig, { versus: 1 }); return; }
+    var nm = K.short + '\u2019s ' + crew; if (f === 'arc') nm = 'Nails\u2019 ' + crew;
+    var face = (typeof ptPaintId === 'function' && ptPaintId(K.who)) ? K.who : fig;
+    dialog('<b>Side with <em>' + nm + '</em>?</b>' +
+      '<p class="q"><span class="fc313-tag">Story choice</span><br>Ryo and Aoi jump into this brawl for ' + K.boss + '. From here on, the ' + crew + ' are your crew: their turf, their fights, their enemies.</p>' +
+      '<p class="fc313-lock">No switching sides. This <b>locks for the rest of Chapter 2</b>.</p>',
+      [['Step Back', onBack], ['Commit to ' + nm, onCommit, 'hot']],
+      face, { versus: 1, mood: 'calm', name: 'Side with <em>' + nm + '</em>?' }); /* calm bust: the boss is offering a hand, not squaring up */
+    try {
+      fc313Css();
+      var d = document.getElementById('wdlg');
+      if (d) { d.classList.add('fc313'); d.style.setProperty('--fc313', K.col); d.style.setProperty('--fc313ink', K.ink); }
+    } catch (eC) {}
+  }
+  if (typeof window !== 'undefined') window.FFF_FC313 = { card: fc313Card };
   function confirmBack(C, side, only, fig) {
     if (!C || W.g38c !== C || W.dgFight) return;
     var f = facOf(side === 'A' ? C.A : C.Z), e = c2S().e;
     if (e.run_fac === f) { join(C, side); return; } /* already riding with this crew */
-    var nm = ({ arc: 'Nails\u2019 Punks', dep: 'Masa\u2019s Riders', bat: 'G\u014dda\u2019s Hustlers', neo: 'Jin\u2019s Syndicate' })[f] || GNAME[f];
     ev('world:fc13s:confirm:' + C.b + ':' + f);
-    dialog('<b>Side with ' + nm + '?</b><p class="q">This commits you to their crew for the rest of Chapter 2.</p>',
-      [['No', function () { ev('world:fc13s:confirm:no:' + C.b + ':' + f); setTimeout(function () { if (W.g38c === C && !W.dgFight) ask(C, only); }, 60); }],
-       ['Yes', function () { ev('world:fc13s:confirm:yes:' + C.b + ':' + f); e.pledge = { fac: f, b: C.b }; try { save(); } catch (eS) {} if (!join(C, side)) { delete e.pledge; } }, 'hot']],
-      fig, { versus: 1, name: nm });
+    fc313Card(f,
+      function () { ev('world:fc13s:confirm:no:' + C.b + ':' + f); setTimeout(function () { if (W.g38c === C && !W.dgFight) ask(C, only); }, 60); },
+      function () { ev('world:fc13s:confirm:yes:' + C.b + ':' + f); e.pledge = { fac: f, b: C.b }; try { save(); } catch (eS) {} if (!join(C, side)) { delete e.pledge; } },
+      fig);
   }
   function ask(C, only) {
     if (!C || W.dgFight || W.busy || W.dlg) return;
