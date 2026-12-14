@@ -98533,6 +98533,45 @@ root.c2TerrOwner = c2TerrOwner;
 })();
 /* DKW_END */
 
+/* @@FFF_DEP356_BEGIN */
+/* GGD-356 (Erik): Masa's Subway Freight Depot, Library-style. (1) the Map: a room-by-room floor plan with the current room and a you-marker, like Chapter 1's Library map. */
+(function (root) { 'use strict';
+  var KEYS = ['dyard', 'dclock', 'dbay', 'dcrate', 'dcold', 'dcage', 'dbike', 'dloft', 'dbreak', 'dtun', 'dman', 'dant', 'dshut'];
+  function dv(k) { try { ev('world:dep356:' + k); } catch (e) {} }
+  function room() { try { return typeof c2Room === 'function' ? c2Room() : null; } catch (e) { return null; } }
+  function inDep(k) { return KEYS.indexOf(k == null ? room() : k) >= 0; }
+  function E() { var S = c2S(); S.e = S.e || {}; return S.e; }
+  function seen() { var e = E(); if (!e.dmap || typeof e.dmap !== 'object') e.dmap = {}; return e.dmap; }
+  function mark(k) { if (!inDep(k)) return; var s = seen(); if (!s[k]) { s[k] = 1; try { if (typeof save === 'function') save(); } catch (e) {} dv('map:seen:' + k); } }
+  /* the plan: grid cells (col,row), one room per cell; the yard gate at the bottom like the Library foyer */
+  var PL = { dshut: [2, 0], dtun: [0, 1], dman: [1, 1], dant: [2, 1], dbreak: [0, 2], dloft: [1, 2], dcold: [3, 2], dcage: [4, 2], dbike: [1, 3], dbay: [2, 3], dcrate: [3, 3], dyard: [2, 4], dclock: [3, 4] };
+  var SHORT = { dyard: 'Yard gate', dclock: 'Time clock', dbay: 'Loading bay', dcrate: 'Crate stacks', dcold: 'Cold store', dcage: 'Parts cage', dbike: 'Bike bay', dloft: 'Dispatch loft', dbreak: 'Break room', dtun: 'Tunnel spur', dman: 'Manifest', dant: 'Lift ante', dshut: 'Lift shutter' };
+  var LINKS = [['dyard', 'dclock'], ['dyard', 'dbay'], ['dbay', 'dclock'], ['dbay', 'dcrate'], ['dbay', 'dbike'], ['dcrate', 'dcold'], ['dcold', 'dcage'], ['dbike', 'dloft'], ['dloft', 'dbreak'], ['dbreak', 'dtun'], ['dtun', 'dman'], ['dman', 'dant'], ['dant', 'dshut']];
+  var CW = 1.0, CH = 0.78, GAP = 0.08;
+  function cell(k) { var p = PL[k]; return [p[0] * CW, p[1] * CH, p[0] * CW + CW - GAP, p[1] * CH + CH - GAP]; }
+  var LOCKF = []; /* later blocks add (room, door id) -> 'lk' | '' */
+  function locked(k, id) { for (var i = 0; i < LOCKF.length; i++) { try { if (LOCKF[i](k, id)) return true; } catch (e) {} } return false; }
+  var SAFE = { dbreak: 1 };
+  function depMap() { var cur = room(), S = seen(); if (cur) S[cur] = 1; var h = '<div class="pmap lmap dmap"><svg viewBox="-0.12 -0.12 5.16 4.1" preserveAspectRatio="xMidYMid meet" aria-label="Freight depot floor plan">';
+    LINKS.forEach(function (L) { var a = cell(L[0]), b = cell(L[1]); if (!(S[L[0]] || S[L[1]])) return; h += '<line class="dl" x1="' + ((a[0] + a[2]) / 2).toFixed(3) + '" y1="' + ((a[1] + a[3]) / 2).toFixed(3) + '" x2="' + ((b[0] + b[2]) / 2).toFixed(3) + '" y2="' + ((b[1] + b[3]) / 2).toFixed(3) + '"/>'; });
+    KEYS.forEach(function (k) { var c = cell(k), sn = !!S[k], w = c[2] - c[0], hh = c[3] - c[1];
+      h += '<rect class="' + (sn ? 'seen' : 'unk') + (SAFE[k] ? ' safe' : '') + (k === cur ? ' cur' : '') + (k === 'dshut' ? ' boss' : '') + '" x="' + c[0].toFixed(3) + '" y="' + c[1].toFixed(3) + '" width="' + w.toFixed(3) + '" height="' + hh.toFixed(3) + '" rx="0.06"/>';
+      if (!sn) { h += '<text class="q" x="' + (c[0] + w / 2).toFixed(3) + '" y="' + (c[1] + hh / 2 + 0.06).toFixed(3) + '">?</text>'; return; }
+      h += '<text x="' + (c[0] + w / 2).toFixed(3) + '" y="' + (c[1] + hh / 2 + 0.06).toFixed(3) + '">' + SHORT[k] + '</text>';
+      var D = INT['c2_nq_' + k]; ((D && D.spots) || []).forEach(function (s) { if (!(s.id === 'exit' || s.id.indexOf('s2_d_') === 0)) return; var dx = c[0] + s.at[0] / 1600 * w, dy = c[1] + Math.min(1, s.at[1] / 1125) * hh; var lk = locked(k, s.id);
+        h += '<circle class="dr' + (lk ? ' lk' : '') + (s.id === 'exit' && k === 'dyard' ? ' ex' : '') + '" cx="' + dx.toFixed(3) + '" cy="' + dy.toFixed(3) + '" r="0.055"/>'; }); });
+    if (cur && PL[cur] && W.ryo) { var c = cell(cur), yx = c[0] + Math.max(0, Math.min(1, W.ryo.x / 1600)) * (c[2] - c[0]), yy = c[1] + Math.max(0, Math.min(1, W.ryo.y / 1125)) * (c[3] - c[1]); h += '<circle class="you" cx="' + yx.toFixed(3) + '" cy="' + yy.toFixed(3) + '" r="0.075"/>'; }
+    var n = KEYS.filter(function (k) { return S[k]; }).length;
+    dv('map:open:' + cur + ':' + n);
+    return h + '</svg></div><p class="pnote">Subway Freight Depot \u00b7 ' + n + '/' + KEYS.length + ' rooms seen \u00b7 <b class="yo">\u25cf</b> you \u00b7 <b class="lk">\u25cf</b> locked \u00b7 <b class="sf">\u25a0</b> safe room \u00b7 <b class="bs">\u25a0</b> Masa. Leave by the Yard gate.</p>'; }
+  function css() { if (document.getElementById('dep356Css')) return; var st = document.createElement('style'); st.id = 'dep356Css';
+    st.textContent = '.lmap.dmap line.dl{stroke:#d8b98a;stroke-width:.05;opacity:.55}.lmap.dmap text{font-size:.15px}.lmap.dmap text.q{fill:rgba(255,255,255,.35);font-size:.22px}.pnote b.yo{color:#ffd34d}.pnote b.bs{color:#d2a0ff}'; document.head.appendChild(st); }
+  if (typeof c2Map === 'function') { var map0 = c2Map; c2Map = function () { try { if (inDep()) { css(); return depMap(); } } catch (e) { dv('err:map:' + (e && e.message)); } return map0.apply(this, arguments); }; }
+  if (typeof c2Frame === 'function') { var fr0 = c2Frame; var lastK = null; c2Frame = function () { var r = fr0.apply(this, arguments); try { var k = room(); if (k !== lastK) { lastK = k; mark(k); } } catch (e) {} return r; }; }
+  root.FFF_DEP356 = { v: 1, KEYS: KEYS, PL: PL, LINKS: LINKS, map: depMap, seen: seen, LOCKF: LOCKF, SAFE: SAFE, inDep: inDep, room: room };
+  dv('ready');
+})(window);
+/* @@FFF_DEP356_END */
 })(this);
 
 ;
