@@ -75281,8 +75281,37 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function scoutRide() { ev('world:tk:scout'); T().sc = 1; sv(); try { sfx && sfx('tick', { gain: 0.3 }); } catch (e) {}
     /* he skids to a stop on Minato-so long enough to be seen (and to see them), then guns it for the quay */
     rideBy([[4820, 3372], [4600, 3372]], 360, function () { talk(VM.scoutA.concat(pp(VM.scoutR)), function () { if (!SCOUT) return; rideBy([[SCOUT[0].x, SCOUT[0].y], [4260, 3374], [3990, 3380]], 190, function () {}); try { talk(VM.scoutG, function () {}); } catch (e) {} }); }, true); }
+  /* GGD-353: the halfway check-in. Flip (Nails' lieutenant) used to fire "Two of four" from off-screen; now he walks onto the street on his real overworld sprite,
+   * delivers the check-in beside Ryo and Aoi, brushes off the purple on the citizens, and walks back off. Control is locked only for the two walks (failsafed). */
+  var FLIPCI = null;
+  function flipSpot() { var r = W.ryo, c = [[r.x + 300, r.y + 6], [r.x - 300, r.y + 6], [r.x + 40, r.y + 420], [r.x + 40, r.y - 420]], i, q; for (i = 0; i < c.length; i++) { q = c[i]; try { if (typeof okAt !== 'function' || okAt(q[0], q[1])) return q; } catch (e) {} } return c[0]; }
+  function flipStand(sp) { var r = W.ryo, side = sp[0] > r.x ? 1 : -1, c = [[r.x + 72 * side, r.y + 8], [r.x + 72 * side, r.y + 50], [r.x - 72 * side, r.y + 8], [r.x, r.y + 70]], i, q; for (i = 0; i < c.length; i++) { q = c[i]; try { if (typeof okAt !== 'function' || okAt(q[0], q[1])) return q; } catch (e) {} } return c[0]; }
+  function flipCheckIn(id, then) {
+    var r = W.ryo, name = ST[id].z, sp = flipSpot(), st = flipStand(sp), f = npc('n13flip', sp[0], sp[1], sp[0] > r.x ? Math.PI : 0), fin = 0; FLIPCI = f;
+    W.c2busy = 1; W.cut = true; W.path = []; if (r) r.v = 0; try { stickEnd(); } catch (e0) {} ev('world:tk:flipci:in');
+    function unlock() { W.c2busy = 0; W.cut = false; }
+    function done() { if (fin++) return; try { W.c2a = (W.c2a || []).filter(function (q) { return q.s !== f; }); } catch (e) {} kill(f); FLIPCI = null; unlock(); ev('world:tk:flipci:done'); try { then(); } catch (eT) {} }
+    var LI = [['n13flip', 'Well, well\u2014my two favorite rookies! ' + name + '\u2019s red. Two of four, and you made it look easy. Nails is going to eat this up.'],
+      ['aoi', 'Look at the people on this block, Flip. They\u2019re not relieved. They\u2019re twitchy. They keep checking the windows.', { cam: 'hold' }],
+      ['ryo', 'And they\u2019re glowing purple. Same as the medallions. Same as Nails.', { cam: 'hold' }],
+      ['n13flip', 'Relax, sweetheart\u2014that\u2019s just the block getting used to new management. Change is hard. Purple\u2019s a very Punk shade, is all.', { cam: 'hold' }],
+      ['aoi', 'That\u2019s not a shade. That\u2019s fear with a glow.', { cam: 'hold' }],
+      ['n13flip', 'Details, details. Two down, two to go\u2014and when Nails asks who trained you, I\u2019ll be modest about it. Keep it up, rookies.', { cam: 'hold' }]];
+    var arrived = 0, o = 0, wd = 0, off = function () { if (o++) return; clearInterval(wd); try { W.c2a = (W.c2a || []).filter(function (q) { return q.s !== f; }); } catch (e) {} kill(f); FLIPCI = null; unlock(); ev('world:tk:flipci:off');
+        if (!off.talked) { off.talked = 1; talk([['ryo', '{quiet}He never once looked at them.{/quiet}']], function () { ev('world:tk:flipci:done'); try { then(); } catch (eT) {} }); } };
+    var go = function () { if (arrived++) return; unlock(); try { face(f, r.x, r.y); c2Face(r, f.x, f.y); if (W.aoi) c2Face(W.aoi, f.x, f.y); } catch (e) {}
+      var idle = 0; wd = setInterval(function () { var d = document.getElementById('wdlg'); if (W.dlg || (d && d.classList.contains('on'))) idle = 0; else if (++idle >= 5 && !o) { ev('world:tk:flipci:stale'); off(); } }, 500); /* a scene that was replaced mid-talk never calls back: Flip still walks off and control comes back */
+      talk(LI, function () { W.c2busy = 1; W.cut = true;
+        var _x = 0;
+        try { (W.c2a = W.c2a || []).push({ s: f, tx: sp[0], ty: sp[1], sp: 150, fa: sp[0] > r.x ? 0 : Math.PI, done: off }); } catch (eM) { off(); } setTimeout(off, 5000); }); };
+    try { (W.c2a = W.c2a || []).push({ s: f, tx: st[0], ty: st[1], sp: 150, fa: sp[0] > r.x ? Math.PI : 0, done: go }); } catch (eA) { go(); } setTimeout(go, 4500);
+  }
+  TK.flipCheckIn = flipCheckIn;
   function react(id, then) { var t = T(), k = 'r_' + id; if (!VM['re_' + id] || t[k]) { then(); return; } t[k] = 1; sv(); face(SHP[id], W.ryo.x, W.ryo.y);
-    var n = ['br', 'mi', 'qy', 'ap'].filter(stWon).length; try { qBanner('RIDERS\u2019 GROUND', n + ' / 4 streets', ST[id].z); } catch (e) {} talk(VM['re_' + id], function () { then(); }); }
+    var n = ['br', 'mi', 'qy', 'ap'].filter(stWon).length; try { qBanner('RIDERS\u2019 GROUND', n + ' / 4 streets', ST[id].z); } catch (e) {}
+    var L = VM['re_' + id];
+    if (id === 'mi') { L = L.filter(function (l) { return l[0] !== 'n13flip'; }); if (n === 2 && inTown() && W.ryo) { talk(L, function () { try { flipCheckIn(id, function () { then(); }); } catch (eF) { ev('world:tk:flipci:err:' + (eF && eF.message)); W.c2busy = 0; W.cut = false; then(); } }); return; } } /* GGD-353: the "Two of four" check-in is Flip, on screen, and only when it really is the halfway street */
+    talk(L, function () { then(); }); }
   TK.live = function () { return { scout: !!SCOUT, flash: !!(FLASH && FLASH.parentNode) }; }; TK.react = react; TK.popStreets = popStreets; TK.scoutRide = scoutRide; TK.flipWash = flipWash;
   var VO = TK.VO = {
     depOpen: [['n13flip', 'Masa\u2019s yard door is three streets deep. The bridge, the quay, the approach.'], ['n13flip', 'Riders on all of them. Take them and the door\u2019s ours to knock on.'], ['aoi', 'Bridge first. Then Minato-s\u014d street.']],
