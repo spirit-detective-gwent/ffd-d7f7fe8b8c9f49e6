@@ -36,10 +36,23 @@ This is the working story doc Erik and the bots keep editing. **`docs/STORY_BIBL
    - The Gray Wardens' base. Ban holds the elevator gate and counts Ryo down to four, then says "Look up. Kagerō."
    - Ban's last word: "…I'm doing it right now."
    - Kagerō is fought on the roof. He says he knew the first Warden, Hayase, and "the swordsman he trusted."
-7. **Ending as currently planned (Erik canon, Dec 6, 2026):** stop the flow of medallions, not close the crack. The cracks starve to hairlines and Genji locks the medallions away. It's a placeholder close that doesn't link to Ch3 yet.
+7. **Ending: REPLACED by Erik's direction (Dec 14, 2026, t2426u). Not built yet; the game still has the old ending.** Genji must NOT lock any medallions away; that old ending (Dec 6) is retired. New direction:
+   - The chain: each boss's desire runs through his medallion, the medallion drains the people around him, and the medallions feed Kagerō's **conduit** (channeling device). Tsuge's line "Four of them were meant to walk in here tonight with their medallions full" already sets this up.
+   - Kagerō is a **faction leader** of the splinter organization (the Gray Wardens), not the head of the whole organization. Ban is his lieutenant.
+   - The conduit is in the Central Tower (the roof shrine). After Kagerō falls, Ryo destroys it.
+   - The spiritual-energy burst brings the **original guardians** (the true Warden line Aoi's family keeps) to the Tower. They explain the splinter organization, the factions and the conduits. The conduits' end goal stays a mystery. They point Ryo and Aoi to the next location (Ch3). Aoi's reaction to her own people arriving should be a big moment.
+   - Ch1 already plants the organization ("A man in a gray coat. He put it in my hand…"), so Ch1 needs no change.
+   - Suggestions, not decided: a faint stream from each freed street rising toward the Tower, and one or two early guardian hints in town (e.g. Tsukikage or Genji mentions robed strangers asking about broken shrines).
+   - Build later. Show Erik a one-page plan and room map for the Tower ending first (BUILDING_STANDARD).
 8. TODO (as built, not yet written up here): Jin's, Gōda's and Masa's routes in full; the casino/Tetsu section; the Tower floors.
 
 ## Chapter 3+: planning (not locked)
+
+**Story arc direction (Erik, Dec 14, 2026, t2423u–t2426u; from his ChatGPT story overview, source prep/story/erik_story_overview_dec14.docx)**
+- Five-chapter progression, as Erik's direction: Ch1 school takeover (saves the corrupted students; he helps the people around him). Ch2 territory takeover (frees an entire town; he puts others before his revenge). Ch3 shrine investigation (interferes with the organization's operations; takes responsibility for preventing future disasters). Ch4 faction conflict (challenges another faction; learns the larger structure). Ch5 great convergence (tries to stop the organization's larger plan and fails).
+- **Ch3 direction (Erik wants this):** prevent the takeover of the next shrine. Ch3 starts fresh in a new place, not as a wrap-up of Ch2; the guardians' meeting at the end of Ch2 points there.
+- Ch3's exact destination, local conflict and faction are still open. Develop them with Erik. The existing Kitsune Bay / Tide-Gate Shrine text may fit (a shrine to protect), but that's not decided.
+- Not built yet; record only.
 
 **Draft / unconfirmed.** The game already contains this Ch3 text, but Erik is still working out the Ch3–5 story. Treat it as a draft.
 - **Kitsune Bay** (harbor). Base: Coach Tatsumi's Anchor-Hold Grappling Shed; Tatsumi is an ex-marine and Aoi's grandfather's sparring partner. Healer: Obaa Nami at the Shio Galley.
