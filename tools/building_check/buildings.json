@@ -18,97 +18,134 @@
   ],
   "zones_js": "(function(k,x,y){try{return FFF_GB.roomOf(k,x,y)}catch(e){return null}})",
   "stakes": {
-   "system": "Heat / The Tab (regulars signed over)",
+   "system": "The Tab (regulars kept or signed over)",
    "status": "live",
    "block": [
     "GB_BEGIN",
     "GB_END"
    ],
-   "theme": "Gōda squeezes the shopkeepers: a regular walked to the counter signs his shop over for good, and every signed shop feeds Gōda",
+   "theme": "Goda squeezes the shopkeepers: a regular walked to the counter signs their shop over for good (Mrs. Ueda, the Saito twins, Mr. Nakamura); a regular Ryo keeps backs him in the fight. Runs on the Nails route (where FFF_GB lives); the other routes keep the older landmark bath.",
+   "note": "Extends FFF_GB (Heat / Siren / Tab); nobody is spawned: the regulars are the existing people.",
    "triggers": [
     {
-     "what": "seen from the front by a posted Hustler: Heat +1",
-     "hooks": [
-      "heat(1, 'front')"
-     ],
      "role": "fail",
      "path_free": true,
      "meet": [
       "seen"
+     ],
+     "what": "seen from the front by a posted Hustler (a head-on fight): Heat +1",
+     "hooks": [
+      "heat(1, 'front')"
      ]
     },
     {
-     "what": "Heat 3 rings the Siren and starts The Tab: get between the two Hustlers or the regular signs",
-     "hooks": [
-      "function siren()",
-      "function tabLost("
-     ],
      "role": "fail",
      "path_free": true,
      "meet": [
-      "escort",
-      "win"
+      "siren",
+      "escort"
+     ],
+     "what": "Heat 3 rings the Siren and starts The Tab: Ryo must step in before the regular reaches the counter, or they sign",
+     "hooks": [
+      "function tabLost(",
+      "function tabStart("
      ]
     },
     {
-     "what": "an Alley Cat win from behind: Heat -1",
-     "hooks": [
-      "heat(-1, 'alleycat')"
-     ],
-     "role": "cool",
-     "path_free": false,
+     "role": "earn",
+     "path_free": true,
      "meet": [
-      "alley_cat"
+      "clean_win",
+      "step_in"
+     ],
+     "what": "step in and win the Tab fight: the regular is KEPT (Ryo +2 Spirit in Goda's fight, cap +6)",
+     "hooks": [
+      "function tabDone(",
+      "s.tab[R.k] = 'saved'"
+     ]
+    },
+    {
+     "role": "cool",
+     "path_free": true,
+     "meet": [
+      "clean_win",
+      "back_strike"
+     ],
+     "what": "any clean win in the bath lowers Heat by 1, on every path",
+     "hooks": [
+      "c2CleanWin(win, stt, c)"
+     ]
+    },
+    {
+     "role": "cool",
+     "themed": true,
+     "path_free": true,
+     "meet": [
+      "tap"
+     ],
+     "what": "the boiler valve in the steam corridor: Heat -1 and 10 s of steam that halves every cone (once per Siren)",
+     "hooks": [
+      "function valve("
      ]
     }
    ],
    "fail": {
     "kind": [
-     "person_lost",
      "boss_hp",
-     "fight_setup"
+     "fight_setup",
+     "person_lost"
     ],
-    "what": "a regular signed over is lost for good (his shop stays shuttered), +5 HP to Gōda per regular, and 1 Siren/1 signed = Alerted, 2+ = Lockdown (men join round 2)",
+    "what": "each regular signed over: Goda +5 HP, cap 2 (+10); 2 signed = lockdown (free opening move, veterans)",
     "hooks": [
-     "s.tab[R.k] = 'lost'",
-     "GB.bossHp = function (base) { return base + 5 * GB.lostN(); }",
+     "Math.min(GB_CAP, GB.lostN())",
      "function tier()"
     ]
    },
    "win": {
     "kind": [
-     "person_kept"
+     "spirit",
+     "fight_edge"
     ],
-    "what": "MISSING: a regular you save is only kept (sits on the benches, shop stays open); nothing is earned beyond avoiding the loss. Suggested: each saved regular gives Ryo +2 Spirit in Gōda's fight (LIB_HUSH.ryoPerSaved pattern, capped)",
+    "what": "each regular kept: Ryo +2 Spirit in Goda's fight (cap +6); 2 kept = reinforcements a round late; 3 kept = one free redraw",
     "hooks": [
-     "s.tab[R.k] = 'saved'"
+     "function gbPst(",
+     "ctx.joinIn.round += 1"
     ]
    },
    "cap": {
-    "max": 3,
-    "what": "Heat caps at 3; three regulars, so at most +15 HP; tier tops out at Lockdown",
+    "max": 2,
+    "what": "Goda's feed caps at 2 signed (+10 HP); Spirit caps at +6; the fight stays winnable",
     "hooks": [
-     "Math.min(3, s.heat + d)",
-     "n >= 2 ? 'lockdown'"
+     "GB_CAP = 2",
+     "GB_SP_CAP = 6"
     ]
    },
    "visible": {
-    "live": "Heat chip (top right) + Aoi line when a regular signs",
+    "live": "SIGNED (red) / KEPT (gold #e8a828) chip under HEAT in every bath room, hidden during dialogue, bump on each change; Aoi / Ryo lines and the PA strip",
     "live_hooks": [
-     "function heatDraw()",
-     "We were too slow."
+     "function stkDraw(",
+     "id = 'gbStk'"
     ],
-    "recap": "Gōda's entrance lines name the Siren and the shop he took",
+    "recap": "Aoi recaps the Tab (HP, Spirit, free move, redraw) in Goda's intro, right before the boss fight",
     "recap_hooks": [
-     "function godaIn()",
-     "You pulled my whistle. I heard."
+     "function tabRecap("
     ]
    },
    "boss_payoff": {
-    "what": "Gōda +5 HP per signed regular, Alerted/Lockdown reinforcements",
+    "what": "GB.bossHp / startMatch +5 HP per signed (cap 2) and gbPst Spirit / redraw / late reinforcements for the Goda fight (ctx.gbBoss)",
     "hooks": [
-     "add = 5 * GB.lostN()",
-     "ctx.gbBoss = t"
+     "ctx.gbBoss",
+     "GB.bossHp"
+    ]
+   },
+   "clean_win": {
+    "no_knockdown": true,
+    "knockdown": "Ryo's side at 25% HP or lower",
+    "within_rounds": 4,
+    "back_strike_counts": true,
+    "hooks": [
+     "c2CleanWin(win, stt, c)",
+     "c2CwStart()"
     ]
    }
   }
@@ -249,7 +286,8 @@
     "within_rounds": 4,
     "back_strike_counts": true,
     "hooks": [
-     "function liftClean("
+     "function liftClean(",
+     "c2CleanWin(win, st0, c)"
     ]
    },
    "note": "Erik (Dec 14, 2026): no manifest-step trigger. The depot's fail triggers are Rider patrol spots in the dock rooms, depot fights lost or fled, and (Nails route) Night Runs let pass or lost."
