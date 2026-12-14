@@ -75,3 +75,14 @@ for(var i=0;i<els.length;i++){var e=els[i],cl=e.classList,who=e.dataset.who||e.d
 [].slice.call(document.querySelectorAll('#wtags .wtag.talk span')).forEach(function(s){if(!s.getClientRects().length)return;var b=s.getBoundingClientRect();if(!b.width)return;var cx=b.left+b.width/2,best=null,bd=60;out.els.forEach(function(o){if(o.ryo||o.aoi)return;var d=Math.abs(o.cx-cx);if(d<bd&&o.box[3]>b.top){bd=d;best=o}});
  if(!best){out.bub.push({who:'?',bad:'bubble_without_sprite',at:[Math.round(b.left),Math.round(b.top)]});return}var gap=best.head-b.bottom,dx=cx-best.cx;out.bub.push({who:best.who,gap:Math.round(gap*10)/10,dx:Math.round(dx*10)/10,bad:(gap<1||gap>16||Math.abs(dx)>16)?'outside_band(gap 1..16, |dx|<=16)':''})});
 return JSON.stringify(out)})()"""
+
+# GGD-385 (Erik, Dec 14, 2026): doors never get a sparkle, marker or talk bubble. For the door ids passed in: any FFF_GLINT entry on a door (key names it, or it sits inside its rect +24 px),
+# and any NON-silent tag that is the door's own tag or whose anchor / spot rect sits on the door rect (a chip, a "..." talk bubble, a quest mark or a visible tag element).
+DOORMARK = r"""(function(ids){var k=c2Room(),D=INT[C2R[k]]||(k?{}:INT.c2_town)||{},out={room:k||'town',glints:[],tags:[],doors:[]};try{GL.syncT=-9999;if(typeof glintSync==='function')glintSync(performance.now())}catch(e){}
+function inR(r,x,y,m){return r&&x>=r[0]-m&&x<=r[2]+m&&y>=r[1]-m&&y<=r[3]+m}
+ids.forEach(function(raw){var sid=String(raw).split(':').pop(),sp=(D.spots||[]).filter(function(q){return q.id===sid})[0],tg=(W.tagL||[]).filter(function(t){return t.key===raw||String(t.key).split(':').pop()===sid})[0];
+ var r=sp&&sp.r?sp.r:(tg&&tg.obj&&tg.obj.length===4?tg.obj:null);out.doors.push(sid);
+ try{for(var i=0;i<GL.n;i++){var key=String(GL.key[i]);if(key.indexOf(':'+sid)>=0&&key.split(':').pop()===sid||inR(r,GL.x[i],GL.y[i],24))out.glints.push({door:sid,key:key,x:Math.round(GL.x[i]),y:Math.round(GL.y[i])})}}catch(e){}
+ (W.tagL||[]).forEach(function(t){var tsid=String(t.key).split(':').pop();var onDoor=tsid===sid||(r&&((t.ax!=null&&inR(r,t.ax,t.ay,0))||(t.x!=null&&inR(r,t.x,t.y,0))));if(!onDoor)return;if(t.silent)return;var el=t.el,vis=!!el&&!/quiet/.test(el.className||'')&&getComputedStyle(el).display!=='none';
+  out.tags.push({door:sid,key:t.key,lab:String(t.lab==null?'':t.lab),qm:!!t.qm,visible:vis})})});
+return JSON.stringify(out)})"""

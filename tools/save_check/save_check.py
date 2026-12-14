@@ -55,6 +55,7 @@ async def wait_playable(r, flow, fails, timeout=60):
         await skipall(pg, 1); await pg.wait_for_timeout(400)
     return st
 
+HOLDJS = "(function(){var n=0;(W.dgF||[]).forEach(function(f){if(f){f.stun=1e9;n++;}});return n})()"   # fixture flag hold_roamers: stun every roaming enemy in the room
 FREEJS = "!(W.scr||W.dgFight||W.dlg||W.busy||W.cut||W.fading||W.paused)"
 async def settle(r, ms=30000):
     """tap through any story scene/dialogue the save resumes into until the player is free to move"""
@@ -110,6 +111,23 @@ async def play_fixture(p, port, site, fx, out, opts):
             fails.append('never reached a playable world (state after 60s: %s)' % json.dumps(st)[:300])
             await pg.screenshot(path=os.path.join(d, '2_stuck.png'))
         else:
+            async def menu_check():
+                try:
+                    await r.ev("W.dlg=false; W.cut=false; W.busy=false; 1")
+                    await tap_el(pg, '#wMenu'); await pg.wait_for_timeout(900)
+                    opened = await r.ev("!!(document.getElementById('wpause')&&document.getElementById('wpause').classList.contains('on'))")
+                    if not opened and free: fails.append('tapping the Menu button did not open the menu')
+                    tabs = await r.ev(MENU_TABS) or []; notes['menu_tabs'] = tabs
+                    for ti, t in enumerate(tabs):
+                        await r.ev("pause(%s)" % json.dumps(t)); await pg.wait_for_timeout(450)
+                        txt = await r.ev("(document.getElementById('wpause')||{}).innerText||''")
+                        mm = BAD_TEXT.search(txt or '')
+                        if mm: fails.append('Menu tab %r shows %r: ...%s...' % (t, mm.group(0), txt[max(0, mm.start() - 40):mm.end() + 40].replace('\n', ' ')))
+                        if t in ('player', 'journal', 'bag', 'map', 'cards', 'bond', 'saves', 'codex'): await pg.screenshot(path=os.path.join(d, '3_menu_%s.png' % t))
+                    await r.ev("try{pauseClose?pauseClose():0}catch(e){}; W.paused=false; W.dlg=false; var o=document.getElementById('wpause'); if(o){o.className='';} 1")
+                except Exception as e:
+                    fails.append('menu check crashed: %r' % (e,))
+            if fx.get('hold_roamers'): notes['roamers_held'] = await r.ev(HOLDJS)   # this save loads inside a patrolled room: hold the patrol so it cannot start a battle mid-check (a battle rightly refuses the Menu); the game is untouched
             free = await settle(r); notes['settled_into_free_play'] = free
             if not free: warns.append('still inside a scene/dialogue 30 s after loading (W.scr/dlg/cut) - walk check skipped')
             st = await r.ev(STATE); notes['state'] = st
@@ -153,22 +171,8 @@ async def play_fixture(p, port, site, fx, out, opts):
             sv = await r.ev("(function(){return {svV:SAVE.svV, SAVE_V:(typeof SAVE_V!=='undefined'?SAVE_V:null)}})()"); notes['sv'] = sv
             if isinstance(sv, dict) and sv.get('SAVE_V') and sv['svV'] != sv['SAVE_V']: fails.append('save not stamped to the current version after load (svV %s, SAVE_V %s)' % (sv['svV'], sv['SAVE_V']))
             # ---- pause menu tabs
-            if not opts.get('no_menu'):
-                try:
-                    await r.ev("W.dlg=false; W.cut=false; W.busy=false; 1")
-                    await tap_el(pg, '#wMenu'); await pg.wait_for_timeout(900)
-                    opened = await r.ev("!!(document.getElementById('wpause')&&document.getElementById('wpause').classList.contains('on'))")
-                    if not opened and free: fails.append('tapping the Menu button did not open the menu')
-                    tabs = await r.ev(MENU_TABS) or []; notes['menu_tabs'] = tabs
-                    for ti, t in enumerate(tabs):
-                        await r.ev("pause(%s)" % json.dumps(t)); await pg.wait_for_timeout(450)
-                        txt = await r.ev("(document.getElementById('wpause')||{}).innerText||''")
-                        mm = BAD_TEXT.search(txt or '')
-                        if mm: fails.append('Menu tab %r shows %r: ...%s...' % (t, mm.group(0), txt[max(0, mm.start() - 40):mm.end() + 40].replace('\n', ' ')))
-                        if t in ('player', 'journal', 'bag', 'map', 'cards', 'bond', 'saves', 'codex'): await pg.screenshot(path=os.path.join(d, '3_menu_%s.png' % t))
-                    await r.ev("try{pauseClose?pauseClose():0}catch(e){}; W.paused=false; W.dlg=false; var o=document.getElementById('wpause'); if(o){o.className='';} 1")
-                except Exception as e:
-                    fails.append('menu check crashed: %r' % (e,))
+            if fx.get('hold_roamers'): await r.ev(HOLDJS)
+            if not opts.get('no_menu'): await menu_check()
             # ---- save round trip
             await r.ev("W.paused=false; W.dlg=false; 1")
             fr = await r.ev(SAVEJS); await pg.wait_for_timeout(400)

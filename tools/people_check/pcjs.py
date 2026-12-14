@@ -92,7 +92,7 @@ UNFORCE = r"""(function(){if(window.__pcTO){c2TerrOwner=window.__pcTO;try{root.c
 CORR = r"""JSON.stringify((function(){var RS=FFF_ROSTER,TR=FFF_TERR,o=[];function T(f,d){try{return f()}catch(e){return d}}
 Object.keys(RS.OUT).forEach(function(st){RS.OUT[st].forEach(function(p){var s=p.terr?TR.spriteOf(p.terr):(p.own?null:RS.sp[p.who]);var own=RS.owner(st);
  var ln=p.terr?T(function(){var c=TR.lines(p.terr,own);return c[c.length-1]},null):T(function(){var c=RS.lines(p.who,own);return c[c.length-1]},null);
- o.push({who:p.who,st:st,slot:p.terr||'',own:p.own?1:0,owner:own,slotOwner:p.terr?own:null,alive:!!(s&&s.el&&s.el.parentNode),glow:s&&s.el?(s.el.classList.contains('c2tw')?1:0):null,terr:s&&s.el?(s.el.dataset.terr||''):null,
+ o.push({who:p.who,st:st,slot:p.terr||'',own:p.own?1:0,owner:own,slotOwner:p.terr?own:null,alive:!!(s&&s.el&&s.el.parentNode),glow:s&&s.el?(s.el.classList.contains('c2tw')?1:0):null,terr:s&&s.el?(s.el.dataset.terr||''):null,held:s&&s.el?[].map.call(s.el.querySelectorAll('.c2tbk,.c2tyen'),function(k){return k.classList.contains('c2tbk')?'c2tbk':'c2tyen'}).filter(function(c,i,a){return a.indexOf(c)===i}):[],
   line:ln?String(ln[1]).slice(0,200):'',mood:ln&&ln[2]?ln[2].mood||'':'',exempt:RS.exempt(p.who)})})});return o})())"""
 INROOM = r"""JSON.stringify((function(){var RS=FFF_ROSTER,I=window.FFF_NT&&FFF_NT.IN,k=c2Room(),o={k:k,ownerIn:null,ppl:[]};try{o.ownerIn=RS.ownerIn(k)}catch(e){}
 if(I&&I.k===k){[I.keeper].concat(I.cust||[]).forEach(function(s,i){if(s&&s.el)o.ppl.push({who:s.el.dataset.npc||s.el.dataset.who||'',keeper:i===0?1:0,glow:s.el.classList.contains('c2tw')?1:0,terr:s.el.dataset.terr||'',exempt:RS.exempt(s.el.dataset.npc||s.el.dataset.who||'')})})}return o})())"""

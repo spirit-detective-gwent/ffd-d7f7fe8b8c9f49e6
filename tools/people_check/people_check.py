@@ -263,6 +263,12 @@ async def main():
             if not isinstance(r, dict) or r.get('err'): F('B1 talk bubble missing/unmeasured', 'auto', 'warn', e['who'], 'town', r); continue
             if not (0 <= r['gap'] <= CH['bubble_gap_max'] and abs(r['dx']) <= CH['bubble_dx_max']): F('B1 talk bubble not centred just above the head', 'auto', 'fail', e['who'], 'town', r)
             else: P('B1')
+        # ------------------------------------------------------------------ H2: a painted-in held item belongs to one person
+        _seen_held = {}
+        for who_, item_ in sorted((CH.get('painted_held') or {}).items()): _seen_held.setdefault(str(item_).lower(), []).append(who_)
+        for item_, ws_ in sorted(_seen_held.items()):
+            if len(ws_) > 1: F('H2 held item shared by 2+ people', 'auto', 'fail', ', '.join(ws_), '-', 'every one holds "%s"; a hand-held item is unique to its person (only a boss possessed look may repeat)' % item_)
+            else: P('H2')
         # ------------------------------------------------------------------ C: corruption follows the controller; exempt never turned
         exempt_cfg = re.compile(CH['exempt_re'])
         for w in sorted(everyone):
@@ -277,6 +283,10 @@ async def main():
                 if not r['alive']: F('C1 resident not present', 'auto', 'warn', r['who'], r['st'], label + ': registry resident has no live sprite'); continue
                 want = r['slotOwner'] if r['slot'] else r['owner']
                 if X is not None and want != X: F('C1 owner not following the controller', 'auto', 'fail', r['who'], r['st'], '%s: owner()=%s, expected %s' % (label, want, X))
+                for hc in (r.get('held') or []):
+                    ow = CH['possessed_held'].get(hc)
+                    if ow != want: F('H2 held item not from the controlling boss', 'auto', 'fail', r['who'], r['st'], '%s: carries %s (%s look) but the controller is %s' % (label, hc, ow, want or 'nobody'))
+                    else: P('H2')
                 if (want or '') != (r['terr'] or '') or bool(want) != bool(r['glow']): F('C1 look does not follow the controller', 'auto', 'fail', r['who'], r['st'], '%s: controller=%s but sprite glow=%s terr=%s' % (label, want, r['glow'], r['terr']))
                 else: P('C1')
                 if want:

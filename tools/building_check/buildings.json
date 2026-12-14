@@ -37,6 +37,7 @@
   "type": "base",
   "owner": "Jin (Suits) / Tetsu",
   "entry": "cadoor",
+  "town_marker_ids": ["bouncer"],
   "seed_rooms": [
    "cadoor",
    "ckback",

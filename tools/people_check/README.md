@@ -56,6 +56,7 @@ From the game's own data, never a hard-coded list: `FFF_ROSTER` (outdoor residen
 | E3 | enemy has its own move or an Elite move | auto |
 | E4 | enemy or boss is named in `GAME_BALANCE.md` | auto, names only |
 | H1 | Showdown challenger box gold while they have money | auto |
+| H2 | a hand-held item is unique to one person; the only repeat allowed is a boss's possessed look on that boss's own citizens (Gōda's basket, Jin's coins). Painted-in items are listed in chapters.json painted_held | auto |
 
 Everything else in the standard (portrait-to-sprite match, art quality, facings, idle habits, line content, scenes, music, balance numbers) is **manual**: see the report's "Manual items" and the sheets.
 

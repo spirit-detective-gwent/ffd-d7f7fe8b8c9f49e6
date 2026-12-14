@@ -38,7 +38,7 @@ def drop(s):
         if isinstance(c2['e'][k], dict) and k not in ('nq', 'tk'): c2['e'].pop(k)       # newer module state blocks absent
 synth('pub__ch2_mid_dep', 'missing_new_fields_ch2', 'Ch2 save as an OLD build would have written it: %d newer SAVE fields and the newer Ch2 module blocks missing' % len(DROP), drop)
 def sr(s): s['fff_world']['int'] = {'id': 'sr_office', 'x': 573, 'y': 600, 'd': 0}
-synth('pub__ch1_late', 'old_room_sr_office', 'Late Ch1 save parked in the OLD faculty room sr_office (rooms were renamed: office -> staff)', sr, allow_change=['int'])
+synth('pub__ch1_late', 'old_room_sr_office', 'Late Ch1 save parked in the OLD faculty room sr_office (rooms were renamed: office -> staff)', sr, allow_change=['int'], hold_roamers=True)   # faculty guards spot Ryo ~12-25 s after load and start a battle (which rightly refuses the Menu): the harness holds them
 def corrupt(s):
     good = json.dumps(s['fff_world'], separators=(',', ':')); s['fff_world_prev'] = copy.deepcopy(s['fff_world']); s['fff_world'] = good[:len(good) // 2]
 synth('pub__ch1_late', 'corrupt_autosave_with_backup', 'Autosave cut in half (power loss); fff_world_prev holds the last good save -> the game must recover from it', corrupt, expect_from='fff_world_prev', expect_recovery=True)

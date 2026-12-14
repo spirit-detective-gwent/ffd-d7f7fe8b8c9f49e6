@@ -175,6 +175,14 @@ class Building:
     async def town_entry(s):
         cfg, pg, r = s.cfg, s.pg, s.r
         ts = cfg.get('town_spot')
+        tm = [x for x in ([ts] if ts else []) + list(cfg.get('town_marker_ids', [])) if x]
+        if tm:  # GGD-385: the street door never wears a sparkle, marker or talk bubble (town_marker_ids = extra street door / door-guard tag ids, e.g. the Club Kitsune bouncer tag)
+            try:
+                at0 = await J(pg, "(function(ids){var o=null;(INT.c2_town.spots||[]).forEach(function(s){if(ids.indexOf(s.id)>=0&&s.at&&!o)o=s.at});return o})(%s)" % json.dumps(tm))
+                if at0: await go_room(pg, 'town', [at0[0], at0[1], 0])
+                tinfo = {'spots': jl(await J(pg, "JSON.stringify((INT.c2_town.spots||[]).filter(function(s){return %s.indexOf(s.id)>=0}).map(function(s){return {id:s.id,lab:s.lab||'',r:s.r||null}}))" % json.dumps(tm))) or [], 'tags': []}
+                await s.door_marks('town', tinfo, tm)
+            except Exception as e_: r.add('doors', 'no_marker_on_doors', 'WARN', 'street entrance probe failed: %r' % (e_,), 'town')
         if not ts: r.add('layout', 'town_door_enter', 'SKIP', 'no town_spot in buildings.json'); return False
         at = await J(pg, "(function(id){var s=(INT.c2_town.spots||[]).filter(function(q){return q.id===id})[0];return s&&s.at?s.at:null})('%s')" % ts)
         if not at: r.add('layout', 'town_door_enter', 'WARN', 'town spot %s not found' % ts); return False
@@ -188,6 +196,14 @@ class Building:
             return True
         r.add('layout', 'town_door_enter', 'WARN', {'why': 'town door did not open in this save state (locked / story gate); rooms reached by harness teleport', 'res': res}, 'town')
         return False
+
+    async def door_marks(s, k, info, extra_ids=None):
+        """Rule no_marker_on_doors: no FFF_GLINT sparkle and no visible tag (chip, talk bubble, quest mark) on any door: entrances, inner doors, stairwell doors."""
+        ids = list(dict.fromkeys(door_cands(info) + list(extra_ids or [])))
+        dm = jl(await J(s.pg, X.DOORMARK + "(%s)" % json.dumps(ids))) or {}
+        tags = [t for t in dm.get('tags', []) if t.get('visible') or t.get('qm')]
+        bad = dm.get('glints', []) + tags
+        s.r.add('doors', 'no_marker_on_doors', 'PASS' if not bad else 'FAIL', {'doors_checked': dm.get('doors', ids), 'sparkles_on_doors': dm.get('glints', []), 'markers_on_doors': tags, 'note': 'Erik Dec 14, 2026: a door never gets a sparkle, marker or talk bubble'}, k)
 
     async def room_pass(s, k, fps=True):
         pg, r, cfg = s.pg, s.r, s.cfg
@@ -255,6 +271,8 @@ class Building:
         if npcs:
             ex = set(cfg.get('exempt', [])) | {'n13gk', 'gekko'} if False else set(cfg.get('exempt', []))
             r.add('people', 'corruption_matches_controller', 'MANUAL', {'turned': [n['who'] for n in npcs if n['turned']], 'not_turned': [n['who'] for n in npcs if not n['turned']], 'note': 'the controller of this building must be confirmed by eye; exemptions: Showdown players, Genji, Central Station attendant, Dr. Tsukikage, Sada'}, k)
+        # GGD-385 (Erik, Dec 14, 2026): doors never wear a sparkle, marker or talk bubble
+        await s.door_marks(k, info)
         # sparkles + reactions
         sp = jl(await J(pg, X.SPARK)); rec['spark'] = sp; items = sp['items']
         mn = 2 if (s.r.type == 'base' or len(s.rooms) > 1) else 1

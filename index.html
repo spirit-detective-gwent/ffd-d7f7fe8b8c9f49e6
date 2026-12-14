@@ -32140,7 +32140,7 @@ function c2Frame(dt) { var k = c2Room(); if (!k) return; c2MaskTetsu(); c2PropTi
 function c2Tags(id, D) { var out = [], S = c2S();
   D.spots.forEach(function (s) { if (TRANS[s.id] || s.id === 'exit' || s.id === 'kettle' || (s.id === 'cot' && id === 'clinic') /* v6564-healstyle: the cot stays, no Look (t417) */ || (s.id === 'bench' && typeof chN === 'function' && chN() === 2) || (s.id === 'bouncer' && S.f.bouncer1) || (s.id === 'couch' && W.sit && W.sit.phase)) return; var lab = s.lab ? (typeof s.lab === 'function' ? s.lab() : s.lab) : s.vm ? (s.vm === 'soda' ? 'Get drink' : 'Get food') : s.id === 'genji' || s.id === 'sumire' || s.id === 'bouncer' ? 'Talk' : s.id === 'c2sta' ? 'Station' : /^lk_/.test(s.id) ? 'Look' : s.id === 'bench' ? 'Train' : s.id === 'bag' ? 'Train' : s.id === 'board' ? 'Intel' : s.id === 'cot' ? 'Rest' : 'Look';
     var R = s.vm ? TAG_R.vm : (s.id === 'genji' || s.id === 'sumire' || s.id === 'bouncer') ? 96 : 84;
-    out.push({ key: id + ':' + s.id, lab: lab, x: (s.r[0] + s.r[2]) / 2, y: s.r[1] - 4, below: false, ax: s.at[0], ay: s.at[1], R: R, vm: !!s.vm, obj: lab === 'Talk' ? null : s.r, act: { int: s.id, face: s.face, id: 'int:' + s.id } }); });
+    out.push({ key: id + ':' + s.id, lab: lab, x: (s.r[0] + s.r[2]) / 2, y: s.r[1] - 4, below: false, ax: s.at[0], ay: s.at[1], R: R, vm: !!s.vm, silent: s.id === 'bouncer' && id === 'c2_town' ? true : undefined /* GGD-385 (Erik, Dec 14, 2026): the Club Kitsune street door never wears a talk bubble; the door still works (OK key + walk-up) */, obj: lab === 'Talk' ? null : s.r, act: { int: s.id, face: s.face, id: 'int:' + s.id } }); });
   c2TagsX(out); /* v5.1 */ c2TagsC(out); /* v5.2 */ return out; }
 function c2Sig() { var S = c2S(); return ':c2' + (c2Room() || '') + (S.f.punk1 ? 1 : 0) + (S.f.bouncer1 ? 1 : 0) + (S.e.genji ? 1 : 0) + c2QA() + c2SigX() + c2SigC() + c2SigD(); }
 function c2Act(a) { var k = c2Room(); if (!k) return; ev('world:c2:act:' + k + ':' + a); if (c2ActC(k, a)) return; /* v5.2 */ if (c2ActD(k, a)) return; /* v5.3 */
@@ -76001,15 +76001,28 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     return best || [o[0], o[1] - 90]; }
   function panTo(x, y, sec) { try { var a0 = [W.cam.x, W.cam.y], tc = camAt(x, y), t = 0; W.pan = { g368: 1, run: function (dt) { t += dt; var u = Math.min(1, t / Math.max(0.05, sec)), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; W.cam.x = a0[0] + (tc[0] - a0[0]) * e; W.cam.y = a0[1] + (tc[1] - a0[1]) * e; } }; } catch (e) {} }
   function sH(s) { return (typeof SPH === 'number' ? SPH : 96) * (s.k || 1); }
+  /* GGD-385 (Erik, Dec 14, 2026): the takeover is a stream of sparkle particles in the boss's colour that pours from the lantern pole and swirls into the citizen (it replaces the old lantern-pole thread). ONE small canvas per citizen, ~72 pooled particles in typed arrays, one pre-drawn star sprite, no per-particle DOM; it runs on rAF only while attached. Same call (thread(from, s, col)), same element contract (.style.opacity / .remove()), so the +650 pour / +1300 freeze timing is unchanged. */
+  var G385_SPR = {};
+  function g385Sprite(col) { if (G385_SPR[col]) return G385_SPR[col]; var c = document.createElement('canvas'); c.width = c.height = 24; var g = c.getContext('2d'), pc = col.split(','), cool = +pc[2] > +pc[1] + 40 || +pc[0] > +pc[1] + 120, lite = pc.map(function (v) { return Math.round(+v + (255 - v) * (cool ? 0.18 : 0.6)); }).join(','); /* a deep colour (Jin's Syndicate blue, Nails' crimson) washes out to white/pink under 'lighter': keep its star near the true colour, with a smaller white core (Erik, Dec 14, 2026) */
+    var gr = g.createRadialGradient(12, 12, 0, 12, 12, 12); gr.addColorStop(0, 'rgba(' + col + ',' + (cool ? '.85' : '.55') + ')'); gr.addColorStop(1, 'rgba(' + col + ',0)'); g.fillStyle = gr; g.fillRect(0, 0, 24, 24);
+    g.beginPath(); g.moveTo(12, 1.5); g.quadraticCurveTo(13.8, 10.2, 22.5, 12); g.quadraticCurveTo(13.8, 13.8, 12, 22.5); g.quadraticCurveTo(10.2, 13.8, 1.5, 12); g.quadraticCurveTo(10.2, 10.2, 12, 1.5); g.closePath(); g.fillStyle = 'rgb(' + lite + ')'; g.fill();
+    g.beginPath(); g.arc(12, 12, cool ? 1.3 : 2.2, 0, 6.2832); g.fillStyle = '#fff'; g.fill(); return (G385_SPR[col] = c); }
   function thread(from, s, col) { var host = (W.ryo && W.ryo.el && W.ryo.el.parentNode) || document.getElementById('wsp'); if (!host) return null;
-    var tx = s.x, ty = s.y - sH(s) * 0.6, x0 = Math.min(from[0], tx) - 30, y0 = Math.min(from[1], ty) - 60, w = Math.abs(from[0] - tx) + 60, h = Math.abs(from[1] - ty) + 120;
-    var ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg'); sv.setAttribute('class', 'g368thr'); sv.setAttribute('width', w); sv.setAttribute('height', h); sv.style.left = x0 + 'px'; sv.style.top = y0 + 'px';
-    var ax = from[0] - x0, ay = from[1] - y0, bx = tx - x0, by = ty - y0, mx = (ax + bx) / 2, my = Math.max(ay, by) + 40, dpath = 'M' + ax + ' ' + ay + ' Q' + mx + ' ' + my + ' ' + bx + ' ' + by;
-    var lite = col.split(',').map(function (v) { return Math.round(+v + (255 - v) * 0.55); }).join(','); /* a pale core of the same hue, so dark faction colours (Riders teal) still read on a night street */
-    [[10, 0.3, col], [4.5, 0.75, col], [1.8, 1, lite]].forEach(function (q) { var p = document.createElementNS(ns, 'path'); p.setAttribute('d', dpath); p.setAttribute('stroke', 'rgba(' + q[2] + ',' + q[1] + ')'); p.setAttribute('stroke-width', q[0]); sv.appendChild(p);
-      var L = 0; try { L = p.getTotalLength ? 0 : 0; } catch (e) {} p.style.strokeDasharray = '2000'; p.style.strokeDashoffset = '2000'; p.style.transition = 'stroke-dashoffset .7s ease-in'; });
-    host.appendChild(sv); requestAnimationFrame(function () { requestAnimationFrame(function () { [].forEach.call(sv.querySelectorAll('path'), function (p) { var Ln = 600; try { Ln = Math.ceil(p.getTotalLength()) + 4; } catch (e) {} p.style.strokeDasharray = Ln + ''; p.style.transition = 'none'; p.style.strokeDashoffset = Ln + ''; void p.getBoundingClientRect(); p.style.transition = 'stroke-dashoffset .7s ease-in'; p.style.strokeDashoffset = '0'; }); }); });
-    return sv; }
+    var SH = sH(s), tx = s.x, ty = s.y - SH * 0.62, ax0 = from[0], ay0 = from[1], x0 = Math.floor(Math.min(ax0, tx) - 80), y0 = Math.floor(Math.min(ay0, ty) - 60), x1 = Math.ceil(Math.max(ax0, tx) + 80), y1 = Math.ceil(Math.max(ay0, s.y) + 60);
+    var w = Math.max(160, x1 - x0), h = Math.max(160, y1 - y0), cv = document.createElement('canvas'); cv.className = 'g368thr'; cv.width = w; cv.height = h; cv.style.left = x0 + 'px'; cv.style.top = y0 + 'px'; cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    var g = cv.getContext('2d'), spr = g385Sprite(col), N = 72, B = new Float32Array(N), D = new Float32Array(N), J = new Float32Array(N), PH = new Float32Array(N), SZ = new Float32Array(N), AN = new Float32Array(N), SP = new Float32Array(N), LF = new Float32Array(N), i, sd;
+    for (i = 0; i < N; i++) { sd = (Math.sin(i * 12.9898) * 43758.5453) % 1; if (sd < 0) sd = -sd; B[i] = (i / N) * 1250; D[i] = 480 + sd * 320; J[i] = 4 + ((sd * 97) % 1) * 14; PH[i] = sd * 6.28; SZ[i] = 0.5 + ((sd * 31) % 1) * 0.6; AN[i] = sd * 6.28; SP[i] = (i % 2 ? 1 : -1) * (5.5 + ((sd * 53) % 1) * 3); LF[i] = 650 + ((sd * 71) % 1) * 450; }
+    var ax = ax0 - x0, ay = ay0 - y0, bx = tx - x0, by = ty - y0, mx = (ax + bx) / 2, my = Math.max(ay, by) + 40, cyb = s.y - SH * 0.5 - y0, T0 = 0, alive = true;
+    host.appendChild(cv);
+    function frame(now) { if (!alive) return; if (!cv.isConnected) { if (T0) { alive = false; return; } } if (!T0) T0 = now; var el = now - T0; if (el > 7000) { alive = false; return; }
+      g.clearRect(0, 0, w, h); g.globalCompositeOperation = 'lighter'; var any = 0;
+      for (i = 0; i < N; i++) { var a = el - B[i]; if (a < 0) { any = 1; continue; } var px, py, al, sc, u, v, ang, r;
+        if (a < D[i]) { u = a / D[i]; v = u * u * (3 - 2 * u); var q = 1 - v; px = q * q * ax + 2 * q * v * mx + v * v * bx; py = q * q * ay + 2 * q * v * my + v * v * by; px += Math.sin(u * 10 + PH[i]) * J[i] * (1 - v * 0.6); py += Math.cos(u * 8 + PH[i]) * J[i] * 0.45 * (1 - v); al = Math.min(1, u * 5) * 0.9; sc = 0.45 + 0.4 * SZ[i]; any = 1; }
+        else { v = (a - D[i]) / LF[i]; if (v >= 1) continue; any = 1; ang = AN[i] + SP[i] * v; r = (1 - v) * (24 + SZ[i] * 20) + 3; px = bx + Math.cos(ang) * r * 0.85; py = by + v * SH * 0.5 + Math.sin(ang) * r * 0.45; al = (1 - v) * 0.95; sc = 0.55 * SZ[i] + 0.35; }
+        g.globalAlpha = al; var d = 24 * sc; g.drawImage(spr, px - d / 2, py - d / 2, d, d); }
+      g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; if (any) requestAnimationFrame(frame); else alive = false; }
+    requestAnimationFrame(frame);
+    return cv; }
   function eyes(s, on) { if (!s.el.querySelector('.nteye')) { var a = document.createElement('i'); a.className = 'nteye g368k'; s.el.appendChild(a); } var e = s.el.querySelector('.nteye'); if (e) e.style.top = '14.5%'; s.el.classList.toggle('g368eye', !!on); }
   function faceTo(s, ang) { try { waddle(s, 0, ang); place(s, 0); } catch (e) {} }
   function pointAt(s) { if (!s.el.querySelector('.ntarm')) { var b = document.createElement('i'); b.className = 'ntarm g368k'; s.el.appendChild(b); } var a = s.el.querySelector('.ntarm'); s.el.classList.add('g368pt');
@@ -76294,7 +76307,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function ev2(k) { try { ev('world:tm:' + k); } catch (e) {} }
   function sv2() { try { save(); } catch (e) {} }
   function st() { var e = c2S().e; if (!e.turfmap || typeof e.turfmap !== 'object') e.turfmap = { cap: {}, order: [], pend: {}, shown: {} }; var t = e.turfmap; t.cap = t.cap || {}; t.order = t.order || []; t.pend = t.pend || {}; t.shown = t.shown || {}; return t; }
-  /* GGD-369: on Jin's run (run_fac 'neo') a street Ryo takes is Jin's: amber seal (jin glyph) and amber blocks on the Map, never Nails' crimson */
+  /* GGD-369: on Jin's run (run_fac 'neo') a street Ryo takes is Jin's: blue seal (jin glyph) and blue blocks on the Map, never Nails' crimson */
   function neoRun() { try { return c2S().e.run_fac === 'neo'; } catch (eN) { return false; } }
   function def(id) { var d = DEF[id]; if (!d) return null; var r = d.blk ? blk(d.blk, d.r) : d.r; return { id: id, name: d.name, sealSize: d.sealSize, r: r, from: d.from || ((r[2] - r[0]) >= (r[3] - r[1]) ? 'w' : 'n'), color: neoRun() ? '64,112,220' : (d.color || '214,36,58'), glyph: neoRun() ? '\u4ec1' : (d.glyph || '\u7d05'), seal: d.seal || [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2] }; }
   TM.def = def;
@@ -77119,7 +77132,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   WS.tags = function () { return inRoom() ? myTags(RID).map(function (t) { return t.lab + '@' + t.key.split(':')[1] + (t.silent ? ':silent' : ''); }) : []; };
   WS.acNow = function () { var f = acTarget(); return f ? f.key + ':' + acLab(f) : ''; };
   function glints() { if (!inRoom() || SEQ || ST().st === 'done') return; var G = root.FFF_GLINT; if (!G) return; if (DEF && DEF.glints && DEF.glints(G)) return; /* MS_HOOK */
-    HIDES.forEach(function (h) { if (inR(h.r, W.ryo.x, W.ryo.y) || (h.timed && !VENT.on)) return; G.at(h.r[2] - 4, h.r[1] + 6, 'bond', 'ws:h:' + h.id); G.at(h.r[0] + 4, (h.r[1] + h.r[3]) / 2, 'bond', 'ws:h2:' + h.id); });
+    HIDES.forEach(function (h) { if (inR(h.r, W.ryo.x, W.ryo.y) || (h.timed && !VENT.on)) return; G.at(h.r[2] - 4, h.r[1] + 6, 'quest', 'ws:h:' + h.id); G.at(h.r[0] + 4, (h.r[1] + h.r[3]) / 2, 'quest', 'ws:h2:' + h.id); });
     /* GGD-315: the throwables no longer get the big shared gear glint sparkling over them; each has its own small soft glint off its upper corner (pickSprites) */ }
   function pickSprites() { /* the throwables lying on the ground: tiny painted DOM props (built per visit) */
     PICK.forEach(function (P) { if (P.el && P.el.isConnected) return; var e = document.createElement('div'); e.className = 'wsfly'; e.innerHTML = ICON[P.kind]; e.style.transform = 'translate3d(' + P.at[0] + 'px,' + P.at[1] + 'px,0) rotate(' + (P.kind === 'tile' ? 0 : 80) + 'deg)'; e.style.zIndex = 100 + P.at[1]; layer.appendChild(e); W.ints.push({ el: e }); P.el = e;
@@ -78207,7 +78220,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   WS.tags = function () { return inRoom() ? myTags(RID).map(function (t) { return t.lab + '@' + t.key.split(':')[1] + (t.silent ? ':silent' : ''); }) : []; };
   WS.acNow = function () { var f = acTarget(); return f ? f.key + ':' + acLab(f) : ''; };
   function glints() { if (!inRoom() || SEQ || ST().st === 'done') return; var G = root.FFF_GLINT; if (!G) return; if (DEF && DEF.glints && DEF.glints(G)) return; /* MS_HOOK */
-    HIDES.forEach(function (h) { if (inR(h.r, W.ryo.x, W.ryo.y) || (h.timed && !VENT.on)) return; G.at(h.r[2] - 4, h.r[1] + 6, 'bond', 'ws:h:' + h.id); G.at(h.r[0] + 4, (h.r[1] + h.r[3]) / 2, 'bond', 'ws:h2:' + h.id); });
+    HIDES.forEach(function (h) { if (inR(h.r, W.ryo.x, W.ryo.y) || (h.timed && !VENT.on)) return; G.at(h.r[2] - 4, h.r[1] + 6, 'quest', 'ws:h:' + h.id); G.at(h.r[0] + 4, (h.r[1] + h.r[3]) / 2, 'quest', 'ws:h2:' + h.id); });
     /* GGD-315: the throwables no longer get the big shared gear glint sparkling over them; each has its own small soft glint off its upper corner (pickSprites) */ }
   function pickSprites() { /* the throwables lying on the ground: tiny painted DOM props (built per visit) */
     PICK.forEach(function (P) { if (P.el && P.el.isConnected) return; var e = document.createElement('div'); e.className = 'wsfly'; e.innerHTML = ICON[P.kind]; e.style.transform = 'translate3d(' + P.at[0] + 'px,' + P.at[1] + 'px,0) rotate(' + (P.kind === 'tile' ? 0 : 80) + 'deg)'; e.style.zIndex = 100 + P.at[1]; layer.appendChild(e); W.ints.push({ el: e }); P.el = e;
@@ -78772,9 +78785,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
         if (best) { hop(best); return true; }
         a.evw('ms:tap:up:none'); return true; },
       glints: function (G) { var a = A(); if (!a || a.seq() || a.ST().st === 'done') return false;
-        if (!UP) { T.stairs.forEach(function (s) { G.at(s.door[2] - 4, s.door[1] + 6, 'bond', 'ms:s:' + s.id); G.at(s.door[0] + 4, (s.door[1] + s.door[3]) / 2, 'bond', 'ms:s2:' + s.id); }); return false; }
-        UP.links.forEach(function (k) { var n = NODE[k]; G.at(n.at[0] + 6, n.at[1] - 10, 'bond', 'ms:n:' + k); });
-        var s = stairOf(UP.id); if (s) G.at(s.door[2] - 4, s.door[1] + 6, 'bond', 'ms:s:' + s.id); return true; }
+        /* GGD-385 (Erik, Dec 14, 2026): doors never get a sparkle or any marker, so the stairwell doors carry none; the climb nodes are the quest targets */
+        if (!UP) return false;
+        UP.links.forEach(function (k) { var n = NODE[k]; G.at(n.at[0] + 6, n.at[1] - 10, 'quest', 'ms:n:' + k); });
+        return true; }
     };
   };
   function inR2(r, x, y, m) { return x >= r[0] - m && x <= r[2] + m && y >= r[1] - m && y <= r[3] + m; }
@@ -79768,7 +79782,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   WS.tags = function () { return inRoom() ? myTags(RID).map(function (t) { return t.lab + '@' + t.key.split(':')[1] + (t.silent ? ':silent' : ''); }) : []; };
   WS.acNow = function () { var f = acTarget(); return f ? f.key + ':' + acLab(f) : ''; };
   function glints() { if (!inRoom() || SEQ || ST().st === 'done') return; var G = root.FFF_GLINT; if (!G) return; if (DEF && DEF.glints && DEF.glints(G)) return; /* MS_HOOK */
-    HIDES.forEach(function (h) { if (inR(h.r, W.ryo.x, W.ryo.y) || (h.timed && !VENT.on)) return; G.at(h.r[2] - 4, h.r[1] + 6, 'bond', 'ws:h:' + h.id); G.at(h.r[0] + 4, (h.r[1] + h.r[3]) / 2, 'bond', 'ws:h2:' + h.id); });
+    HIDES.forEach(function (h) { if (inR(h.r, W.ryo.x, W.ryo.y) || (h.timed && !VENT.on)) return; G.at(h.r[2] - 4, h.r[1] + 6, 'quest', 'ws:h:' + h.id); G.at(h.r[0] + 4, (h.r[1] + h.r[3]) / 2, 'quest', 'ws:h2:' + h.id); });
     /* GGD-315: the throwables no longer get the big shared gear glint sparkling over them; each has its own small soft glint off its upper corner (pickSprites) */ }
   function pickSprites() { /* the throwables lying on the ground: tiny painted DOM props (built per visit) */
     PICK.forEach(function (P) { if (P.el && P.el.isConnected) return; var e = document.createElement('div'); e.className = 'wsfly'; e.innerHTML = ICON[P.kind]; e.style.transform = 'translate3d(' + P.at[0] + 'px,' + P.at[1] + 'px,0) rotate(' + (P.kind === 'tile' ? 0 : 80) + 'deg)'; e.style.zIndex = 100 + P.at[1]; layer.appendChild(e); W.ints.push({ el: e }); P.el = e;
@@ -80988,7 +81002,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
  * a clock: held in one = Heat +1. Heat 3 rings the cashier's alarm (the Siren): "The House Takes It" - two Suits walk a gold-score regular to the back;
  * get between them or his score is wiped and Jin gets +5 HP. Taking the camera-room operator down turns the cameras off. Four Ryo/Aoi steps find
  * tonight's prize-room code (no buffs). Five lore cards. Jin's fight: Normal / Alerted / Lockdown (max 3 in the fight, reinforcements counted).
- * The amber medallion on the prize safe; his bond moment comes after it (new choices, nobody helps Jin). Nails debrief 3 (slot 3, the last slot next).
+ * The blue medallion on the prize safe; his bond moment comes after it (new choices, nobody helps Jin). Nails debrief 3 (slot 3, the last slot next).
  * No always-on loops: the tick rides c2Frame at 10 Hz and only while a base room is open. */
 (function () {
   try {
@@ -81246,7 +81260,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
         balanced: [['ryo', 'That man has a family.'], ['j6_jin', 'Had. His wife sold their flat to cover his tab. I bought it.']] }),
       [['j6_jin', 'My room\u2019s past the staff door. My cameras will watch you try.'], ['', '<p class="dim">He walks off through the staff door. On the walls, two cameras turn to follow you. Suits step away from the cabinets.</p>']]); },
     gcBack: function () { return jinIn(); },
-    gcWon: function () { return [['j6_jin', '\u2026Continue\u2026 I always\u2026 continue\u2026'], ['j6_jin', 'That loudmouth at the club swore this medallion would hold the whole strip. Should\u2019ve never let Tetsu talk me into it.'], ['', '<p class="dim">A thin wisp of amber smoke tears out of him and breaks apart against the ceiling. He drops to the carpet and doesn\u2019t get up.</p>'],
+    gcWon: function () { return [['j6_jin', '\u2026Continue\u2026 I always\u2026 continue\u2026'], ['j6_jin', 'That loudmouth at the club swore this medallion would hold the whole strip. Should\u2019ve never let Tetsu talk me into it.'], ['', '<p class="dim">A thin wisp of blue smoke tears out of him and breaks apart against the ceiling. He drops to the carpet and doesn\u2019t get up.</p>'],
       ['aoi', 'The medallion let go of him.'], ['ryo', 'It\u2019s on the safe. Get it before he wakes.']]; },
     jinCab: function () { return [['', '<p class="dim">The gold cabinet: one game, one name. 999,990. Under the glass, taped face-up, the initials of everyone who ever came close. Each one crossed out.</p>']]; },
     medal: function () { return [['', '<p class="dim">The medal pusher shoves a wall of tin to the edge and never over. Jin had the edge raised a millimetre. The sticker says \u201cJin\u2019s favourite machine.\u201d</p>']]; },
@@ -81976,7 +81990,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   QD[Q.cup] = { n: 'Short Cup', steps: ['Collect the \u00a560 cup at Izakaya Tanuki', 'Bring the cup to the Neon Game Center'], loc: 'Kitsune-Ch\u016b\u014d \u00b7 Izakaya Tanuki' };
   QD[Q.table] = { n: 'Jin\u2019s Table', steps: ['Take the staff door to the card room', 'Sit at Jin\u2019s table', 'Tell Aoi what you saw'], loc: 'Neon Game Center \u00b7 card room' };
   QD[Q.goda] = { n: 'G\u014dda First', steps: ['Take Hotel Row and West Side Street', 'Take The West Wall', 'Take Bath Row'], loc: 'G\u014dda\u2019s streets' };
-  QD[Q.bath] = { n: 'Steam Hours', steps: ['Get the stair key from Tome-baa', 'Free Mr. Hirata', 'Cut the PA', 'Hang Jin\u2019s amber lamp', 'Beat G\u014dda in the boiler room'], loc: 'Kitsune-no-Yu' };
+  QD[Q.bath] = { n: 'Steam Hours', steps: ['Get the stair key from Tome-baa', 'Free Mr. Hirata', 'Cut the PA', 'Hang Jin\u2019s blue lamp', 'Beat G\u014dda in the boiler room'], loc: 'Kitsune-no-Yu' };
   QD[Q.report] = { n: 'Report to Jin', steps: ['Take G\u014dda\u2019s medallion back to Jin at the Neon Game Center'], loc: 'Neon Game Center' };
   try { Object.keys(QD).forEach(function (id) { if (typeof C2Q !== 'undefined') C2Q[id] = { n: QD[id].n, steps: QD[id].steps }; if (typeof C2QLOC !== 'undefined') C2QLOC[id] = ['town', QD[id].loc]; }); } catch (eQ) {}
   function qOpen(id, nb) { var s = S(); if (s.q[id] == null) s.q[id] = 0; SAVE.qs = SAVE.qs || {}; SAVE.qs[id] = s.q[id] | 0; s.qa = id; SAVE.qa = id; SAVE.qTrack = ''; SAVE.qTrackPick = 0; sv(); evj('q:open:' + id); if (!nb) banner('NEW QUEST', QD[id].n, QD[id].steps[0]); } /* GGD-355: nb = the briefing's banner already covers it */
@@ -82276,7 +82290,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     if (c.jrk === 'coll' && CUR.coll) { try { CUR.coll.s.el.remove(); } catch (e) {} CUR.coll = null; CUR.def.crews.forEach(function (q) { if (collOwed(rk, q)) later(1200, function () { spawnColl(rk, q); }); }); }
     CUR.grace = 1.2; later(300, function () { whenFree(function () { roomCheck(rk); }); }); }
   function roomCheck(rk) { if (streetOf(rk)) { if (roomClear(rk) && !J().tk[streetOf(rk)]) streetTaken(streetOf(rk)); } else bathStep(rk); }
-  /* the street taken: banner + stamp (Jin's amber), the town map brushes it in on the way out */
+  /* the street taken: banner + stamp (Jin's blue), the town map brushes it in on the way out */
   function streetTaken(id) { var T = J().tk; T[id] = Date.now(); J().paint = id; sv(); evj('taken:' + id);
     var line = { hr: 'Hotel Row\u2019s ours. Jin\u2019s men will be in the lobby by morning.', wc: 'West Side. The shutters stay down. They\u2019ll go up under new names.', ud: 'Udon Corner. Masa\u2019s Riders are off the block.', ww: 'The West Wall. They can paint over it now.', bt: 'Bath Row. Kaneda\u2019s down. The bath door\u2019s open.' }[id];
     talk([['jr_chip', '{quiet}(on the phone){/quiet} ' + line]], function () { banner('TAKEN', STREETS[id].name, 'Jin\u2019s ground now');
@@ -82297,7 +82311,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function bathOn() { return jinRun() && st() === 'bath'; }
   function bathStep(rk) { var b = J().bq;
     if (rk === 'sentoK' && crewDownId('sentoK', 'dek') && !b.lamp) { b.lamp = 1; sv(); qStep(Q.bath, 4); evj('bq:lamp');
-      talk([['jr_chip', '{quiet}(climbing over the rail){/quiet} Jin\u2019s lamp. Amber means move in.'], ['', '<p class="dim">Chip hangs an amber paper lamp on the drying line. Across the roofs, a car flashes its lights twice.</p>'], ['jr_chip', 'G\u014dda\u2019s in the boiler room. Down the laundry chute.']], function () { banner('STEAM HOURS', 'The chute is open', 'G\u014dda is in the boiler room'); }); } }
+      talk([['jr_chip', '{quiet}(climbing over the rail){/quiet} Jin\u2019s lamp. Blue means move in.'], ['', '<p class="dim">Chip hangs a blue paper lamp on the drying line. Across the roofs, a car flashes its lights twice.</p>'], ['jr_chip', 'G\u014dda\u2019s in the boiler room. Down the laundry chute.']], function () { banner('STEAM HOURS', 'The chute is open', 'G\u014dda is in the boiler room'); }); } }
   function crewDownId(rk, id) { var c = BATH[rk].crews.filter(function (q) { return q.id === id; })[0]; return !!c && crewDown(rk, c); }
   /* a static front-facing frame of a sheet shown uncropped (the world sprite window trims 8px gutters and clips broad coats): child div the size of the whole cell */
   function wideSprite(sp, sheet) { if (!IMG[sheet]) return; var k = sp.k || 1, sc = SPW * k / 192, sv = SPH * k / 256, d = document.createElement('div'); sp.el.style.backgroundImage = 'none'; sp.el.dataset.loop = 'wide';
@@ -82894,13 +82908,13 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   GB.paintMedal = paintMedal; GB.GODA_RGB = GODA_RGB;
   function medalDress() { var se = W.c2n && W.c2n.seal; if (!se || se.gbMed || room() !== 'sento' || !nailsRun()) return; se.gbMed = 1; se.classList.add('gbmed');
     var cv = document.createElement('canvas'); cv.width = 128; cv.height = 128; cv.className = 'gbmedc'; var NSx = root.FFF_NS; (NSx && NSx.paintMedal || paintMedal)(cv.getContext('2d'), 64, 64, 4, GODA_RGB.join(','), 3); /* one drawing for the door and the box when night-shift is merged */ se.appendChild(cv); evb('medal:dressed'); }
-  /* the takeover: the medallion comes off, lantern amber goes white, Flip's Punks walk in on the red rag; Kaneda took his coat and went */
+  /* the takeover: the medallion comes off, lantern blue goes white, Flip's Punks walk in on the red rag; Kaneda took his coat and went */
   if (root.FFF_UI && typeof FFF_UI.ev === 'function') { var uev = FFF_UI.ev; FFF_UI.ev = function (k) { var r = uev.apply(this, arguments);
       try { if (/^world:c2:seal:sento:/.test(String(k))) { if (nailsRun() && !st().took) { st().took = 1; sv(); later(600, function () { whenFree(takeover); }); } } } catch (e) {}
       return r; }; }
   function takeover() { evb('takeover'); var w = document.getElementById('wimap'); if (w) { w.classList.add('gbwhite'); later(2600, function () { w.classList.remove('gbwhite'); }); }
     talk([['', '<p class="dim">Ryo pries the medallion off the boiler door. It\u2019s small, black, warm in his hand like a coal, with a soft teal glow at its edge.</p>'],
-      ['', '<p class="dim">Upstairs the lanterns flicker from amber to white. Feet in the genkan: Flip\u2019s Punks, answering the red rag on the drying line.</p>'],
+      ['', '<p class="dim">Upstairs the lanterns flicker from blue to white. Feet in the genkan: Flip\u2019s Punks, answering the red rag on the drying line.</p>'],
       ['n13flip', 'Bath\u2019s ours. Hustlers stay where they stand. Faces to the wall.'], ['aoi', 'Kaneda?'],
       ['n13flip', 'Gone. Took his coat off the hook upstairs and walked out the front. Didn\u2019t say a word.'], ['ryo', 'He\u2019ll turn up at another door.'],
       ['aoi', 'G\u014dda?'], ['', '<p class="dim">The boiler-room floor is empty where he lay. Only the smoke is still there.</p>'], ['ryo', 'Gone too. Nails gets the medallion.']], function () { pick(function () { evb('takeover:done'); }); }); }
@@ -92094,17 +92108,19 @@ root.FFF_SR = { G: SRG, OLD: SR_OLD, door: srDoorGeo, S: srS, key: srKey, go: sr
 /* GLINT_BEGIN sun3-glint */
 /* GLINT sun3-glint (Ernest t3436u): a Chained Echoes-style twinkle next to things Ryo can use. NO word tags, NO box highlight.
  * ONE reusable call:  glintAt(x, y, kind, key)   (world px, same space as the tags)  inside a provider registered with glintReg(name, fn).
- * kinds: 'bond' (a bond-point moment or seat), 'gear' (an accessory / headwear is held here), 'kit' (first-aid supplies), 'look' (story-only object, gone once used: glintSeen(key)).
+ * kinds: 'bond' (a bond-point moment or seat), 'gear' (an accessory / headwear is held here), 'kit' (first-aid supplies), 'look' (story-only object, gone once used: glintSeen(key)), 'quest' (GGD-385: the medium-heavy sparkle for the thing an ACTIVE quest objective needs; glintAt promotes any glint whose key is in FFF_GLINT.quest(key,true) or that sits on a quest-marked (qm) tag, and it falls back to light when the objective is done).
+ * NEVER on a door (GGD-385, building_check enforces it): doors carry no sparkle, marker or talk bubble.
  * Cost: ONE cached sprite sheet (6 cel frames x 4 kinds, built once, shared as one data URL), a pool of 24 px DOM sparks, no timers, no rAF, no CSS animation, no full-screen layer.
  * It rides tagsFrame() (already per frame). The twinkle is 6 stepped frames over 0.54 s every 2.3-3.0 s per glint (own phase), so ~80% of the time nothing is showing and the DOM is not touched.
  * Only glints on screen and within 700 px of Ryo are shown. Providers run on tagsBuild() and every 0.5 s (a few array writes). Per-frame work: array reads; strings are built only when a step or position changes.
  * Reduced motion: a steady small star (no pulse). */
-var GLINT_N = 64, GLINT_CELL = 24, GLINT_NF = 6, GLINT_KN = 4, GLINT_KIND = { bond: 0, gear: 1, kit: 2, look: 3 };
-var GLINT_COL = [['#8ff0e4', '#1d6f7a'], ['#ffd45a', '#7a4a10'], ['#a6f5b4', '#1f6a3a'], ['#ece6ff', '#4a3a78']]; /* [body, outline] per kind: teal / gold / mint / pale lilac */
-var GLINT_RAD = [2.4, 5.2, 8.6, 11, 7.2, 3.2], GLINT_KSC = [1, 1, 1, 0.85];
+var GLINT_N = 64, GLINT_CELL = 24, GLINT_NF = 6, GLINT_KN = 5, GLINT_KIND = { bond: 0, gear: 1, kit: 2, look: 3, quest: 4 };
+/* GGD-385 (Erik, Dec 14, 2026): ordinary interactable sparkles are VERY light and subtle (a ~7px un-outlined star, alpha .14-.4, slow: the .wsgl look); only a QUEST target (a thing the player must use for the active objective) gets the medium-heavy 'quest' kind, and it drops back to light once the objective is done. */
+var GLINT_COL = [['#bff6ee', '#1d6f7a'], ['#ffe49a', '#7a4a10'], ['#c9f8d2', '#1f6a3a'], ['#f1ecff', '#4a3a78'], ['#ffe9a8', '#a8741a']]; /* [body, accent] per kind: teal / gold / mint / pale lilac / warm gold (quest) */
+var GLINT_RAD = [2.4, 5.2, 8.6, 11, 7.2, 3.2], GLINT_KSC = [0.34, 0.34, 0.34, 0.32, 0.78], GLINT_AL = [0.14, 0.3, 0.4, 0.4, 0.28, 0.14], GLINT_QAL = [0.35, 0.7, 0.95, 0.95, 0.7, 0.35];
 var GL = { n: 0, x: new Float32Array(GLINT_N), y: new Float32Array(GLINT_N), k: new Uint8Array(GLINT_N), per: new Float32Array(GLINT_N), ph: new Float32Array(GLINT_N), key: new Array(GLINT_N),
   st: new Int8Array(GLINT_N), sx: new Float32Array(GLINT_N), sy: new Float32Array(GLINT_N), vis: new Int8Array(GLINT_N), pk: new Int8Array(GLINT_N), px: new Float32Array(GLINT_N), py: new Float32Array(GLINT_N),
-  prov: [], quiet: {}, syncT: -9999, box: null, pool: null, sig: -1, drawn: 0, err: 0, rm: false, force: -1, nd: 0 }; /* force: debug / stills only (a fixed twinkle step for every glint) */
+  prov: [], quiet: {}, qk: {}, qt: [], syncT: -9999, box: null, pool: null, sig: -1, drawn: 0, err: 0, rm: false, force: -1, nd: 0 }; /* force: debug / stills only (a fixed twinkle step for every glint) */
 try { GL.rm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (eGM) {}
 function glintMap() { SAVE.glint = SAVE.glint && typeof SAVE.glint === 'object' ? SAVE.glint : (SAVE.glint = {}); return SAVE.glint; }
 function glintHash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0); }
@@ -92112,7 +92128,14 @@ function glintHash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s
 function glintAt(x, y, kind, key) {
   if (GL.n >= GLINT_N) return; var kd = GLINT_KIND[kind]; if (kd == null) kd = 0; key = key || (kind + ':' + Math.round(x) + ',' + Math.round(y));
   if (kd === 3 && glintMap()[key]) return;
-  var i = GL.n++, h = glintHash(key); GL.x[i] = x; GL.y[i] = y; GL.k[i] = kd; GL.key[i] = key; GL.per[i] = 2300 + (h % 700); GL.ph[i] = (h >>> 8) % 2300;
+  if (kd !== 4 && glintIsQuest(x, y, key)) kd = 4;
+  var i = GL.n++, h = glintHash(key); GL.x[i] = x; GL.y[i] = y; GL.k[i] = kd; GL.key[i] = key; GL.per[i] = kd === 4 ? 2000 + (h % 500) : 3400 + (h % 1600); GL.ph[i] = (h >>> 8) % 3400;
+}
+function glintIsQuest(x, y, key) { /* GGD-385: an active quest objective's target? explicit keys (FFF_GLINT.quest), the tracked objective's own spot in THIS room (GL.qt, refreshed each sync from questTargets), or a quest-marked tag right on it */
+  if (GL.qk[key]) return true;
+  for (var qi = 0; qi < GL.qt.length; qi++) if (Math.abs(GL.qt[qi][0] - x) < 130 && Math.abs(GL.qt[qi][1] - y) < 130) return true;
+  var list = W.tagL; if (list) for (var i = 0; i < list.length; i++) { var t = list[i]; if (t && t.qm && !t.silent && Math.abs((t.ax != null ? t.ax : t.x) - x) < 44 && Math.abs((t.ay != null ? t.ay : t.y) - y) < 70) return true; }
+  return false;
 }
 function glintReg(name, fn) { for (var i = 0; i < GL.prov.length; i++) if (GL.prov[i][0] === name) { GL.prov[i][1] = fn; return; } GL.prov.push([name, fn]); GL.syncT = -9999; }
 function glintSeen(key) { if (!key) return; var m = glintMap(); if (!m[key]) { m[key] = 1; try { save(); } catch (e) {} } GL.syncT = -9999; }
@@ -92192,10 +92215,13 @@ function glintStar(g, cx, cy, R, ink, fill, line) {
 function glintSheet(d) {
   var c = document.createElement('canvas'), W0 = GLINT_CELL * d; c.width = W0 * GLINT_NF; c.height = W0 * GLINT_KN; var g = c.getContext('2d');
   for (var k = 0; k < GLINT_KN; k++) for (var f = 0; f < GLINT_NF; f++) {
-    var cx = f * W0 + W0 / 2, cy = k * W0 + W0 / 2, R = GLINT_RAD[f] * GLINT_KSC[k] * d, ln = Math.max(1, 1.25 * d * GLINT_KSC[k]), col = GLINT_COL[k];
-    if (f === 0 || f === GLINT_NF - 1) { g.beginPath(); g.arc(cx, cy, R * 0.8, 0, 6.2832); g.fillStyle = col[1]; g.fill(); g.beginPath(); g.arc(cx, cy, R * 0.55, 0, 6.2832); g.fillStyle = '#fff'; g.fill(); continue; }
-    glintStar(g, cx, cy, R, col[1], col[0], ln); glintStar(g, cx, cy, R * 0.52, null, '#fff', 0);
-    if (f === 3) { var o = R * 0.62, s = R * 0.2; [[1, -1], [-1, 1]].forEach(function (p) { var x = cx + p[0] * o, y = cy + p[1] * o; g.beginPath(); g.moveTo(x, y - s); g.lineTo(x + s, y); g.lineTo(x, y + s); g.lineTo(x - s, y); g.closePath(); g.lineWidth = ln * 0.8; g.strokeStyle = col[1]; g.stroke(); g.fillStyle = '#fff'; g.fill(); }); }
+    var cx = f * W0 + W0 / 2, cy = k * W0 + W0 / 2, R = GLINT_RAD[f] * GLINT_KSC[k] * d, col = GLINT_COL[k], q = k === 4, al = (q ? GLINT_QAL : GLINT_AL)[f];
+    g.save(); g.globalAlpha = al;
+    if (q) { var hg = g.createRadialGradient(cx, cy, 0, cx, cy, R * 1.5); hg.addColorStop(0, 'rgba(255,224,140,.55)'); hg.addColorStop(1, 'rgba(255,224,140,0)'); g.fillStyle = hg; g.beginPath(); g.arc(cx, cy, R * 1.5, 0, 6.2832); g.fill(); }
+    if (f === 0 || f === GLINT_NF - 1) { g.beginPath(); g.arc(cx, cy, Math.max(0.8 * d, R * 0.42), 0, 6.2832); g.fillStyle = col[0]; g.fill(); g.restore(); continue; }
+    glintStar(g, cx, cy, R, null, col[0], 0); glintStar(g, cx, cy, R * 0.45, null, '#fff', 0);
+    if (q && (f === 2 || f === 3)) { var o = R * 0.7, s = R * 0.22; [[1, -1], [-1, 1]].forEach(function (p) { glintStar(g, cx + p[0] * o, cy + p[1] * o, s * 1.8, null, '#fff', 0); }); }
+    g.restore();
   }
   return c;
 }
@@ -92210,8 +92236,11 @@ function glintEnsure() { /* a pool of tiny DOM sparks (24 px each) under #wtags;
   return true;
 }
 function glintClear() { if (GL.drawn && GL.pool) { for (var i = 0; i < GL.pool.length; i++) if (GL.vis[i] >= 0) { GL.pool[i].style.display = 'none'; GL.vis[i] = -1; } } GL.drawn = 0; GL.sig = -1; }
+function glintQuestSpots() { /* GGD-385: the world spots of the ACTIVE tracked objectives that sit in the room Ryo is in (Chapter 2: main + side targets that carry room + x,y); a sparkle within ~130 px of one becomes the medium-heavy quest sparkle, and drops back to light once the objective moves on */
+  var out = []; try { if (!W.inside || typeof c2On !== 'function' || !c2On()) return out; var rm = c2Room(), L = typeof questTargets === 'function' ? questTargets(false) : [];
+    if (rm) for (var i = 0; i < L.length; i++) { var t = L[i]; if (t && t.room === rm && t.x != null && t.y != null) out.push([t.x, t.y + 40]); } } catch (e) {} return out; }
 function glintSync(now) {
-  GL.syncT = now; GL.n = 0; if (W.inside) for (var i = 0; i < GL.prov.length; i++) { try { GL.prov[i][1](); } catch (e) { if (!GL.err) { GL.err = 1; try { ev('world:glint:err:' + GL.prov[i][0] + ':' + (e && e.message)); } catch (e2) {} } } }
+  GL.syncT = now; GL.n = 0; GL.qt = glintQuestSpots(); if (W.inside) for (var i = 0; i < GL.prov.length; i++) { try { GL.prov[i][1](); } catch (e) { if (!GL.err) { GL.err = 1; try { ev('world:glint:err:' + GL.prov[i][0] + ':' + (e && e.message)); } catch (e2) {} } } }
   if (GL.pool) for (var j = GL.n; j < GL.pool.length; j++) if (GL.vis[j] >= 0) { GL.pool[j].style.display = 'none'; GL.vis[j] = -1; } /* a glint that is gone (used / collected) disappears at once */
 }
 function glintFrame() { /* per frame, from tagsFrame: array reads and a few multiplies. DOM is touched only while a twinkle step or its position changes */
@@ -92221,7 +92250,7 @@ function glintFrame() { /* per frame, from tagsFrame: array reads and a few mult
   for (i = 0; i < GL.n; i++) {
     sx = (GL.x[i] - cx0) * S; sy = (GL.y[i] - cy0) * S; dx = GL.x[i] - rx; dy = GL.y[i] - ry;
     if (sx < -16 || sx > vw + 16 || sy < -16 || sy > vh + 16 || dx * dx + dy * dy > 490000) st = -1; /* off screen, or farther than 700 px from Ryo (about one screen) */
-    else if (GL.force >= 0) st = GL.force; else if (GL.rm) st = 2; else { t = (now + GL.ph[i]) % GL.per[i]; st = t < 540 ? ((t / 90) | 0) : -1; }
+    else if (GL.force >= 0) st = GL.force; else if (GL.rm) st = 2; else { t = (now + GL.ph[i]) % GL.per[i]; st = GL.k[i] === 4 ? (t < 720 ? ((t / 120) | 0) : -1) : (t < 900 ? ((t / 150) | 0) : -1); }
     GL.st[i] = st; GL.sx[i] = sx; GL.sy[i] = sy; if (st >= 0) any++;
   }
   if (!any && !GL.drawn) return; /* nothing showing, nothing to hide: no DOM work at all (about 80% of the time) */
@@ -92244,7 +92273,7 @@ function glintFrame() { /* per frame, from tagsFrame: array reads and a few mult
   var tf0 = tagsFrame; tagsFrame = function () { var r = tf0.apply(this, arguments); try { glintFrame(); } catch (e) { if (!GL.err) { GL.err = 1; try { ev('world:glint:err:frame:' + (e && e.message)); } catch (e2) {} } } return r; };
   var lb0 = lootBox; lootBox = function (t) { if (t && t._glint) return true; var I = W.inside, id = t && t.act && t.act.int; if (I && id && GL.quiet[I.id] && GL.quiet[I.id][id]) return true; return lb0.apply(this, arguments); };
   var ia0 = intAct; intAct = function (a) { try { var I = W.inside; if (I && a) { glintSeen('look:' + I.id + ':' + a); if (I.id === 'mainhall') glintSeen('mh:' + a); } } catch (eS) {} return ia0.apply(this, arguments); };
-  root.FFF_GLINT = { at: glintAt, reg: glintReg, seen: glintSeen, quiet: glintQuiet, S: GL, cue: glintCue, sync: function () { glintSync(performance.now()); return GL.n; } };
+  root.FFF_GLINT = { quest: function (key, on) { if (on === false) delete GL.qk[key]; else GL.qk[key] = 1; GL.syncT = -9999; }, at: glintAt, reg: glintReg, seen: glintSeen, quiet: glintQuiet, S: GL, cue: glintCue, sync: function () { glintSync(performance.now()); return GL.n; } };
   ev('world:glint:ready');
 } catch (eGL) { try { ev('world:glint:err:init:' + (eGL && eGL.message)); } catch (e9) {} } })();
 try { glintReg('gkbar', function () { if (typeof gymRoom !== 'function' || gymRoom() !== 'side' || !gkLive() || gymS().e.sidebolt) return; var e = W.gkSideEl; if (!e || !e.parentNode) return;
@@ -98375,7 +98404,7 @@ root.c2TerrOwner = c2TerrOwner;
   var NARR = {
     nails: 'They don\u2019t turn from the wall. A faint purple glow sits on them, like breath on cold glass.',
     masa: 'They can\u2019t stand still: heels bouncing, fists opening and closing. A purple glow flickers on them like engine heat.',
-    goda: 'They hug a tray of steaming bowls to their chest and sway, steam curling off it. A purple glow sits on them, warm as a bath.',
+    goda: 'They hold a basket of steaming roots to their chest and sway, steam curling off it. A purple glow sits on them, warm as a bath.',
     jin: 'Their fingers tick over coins that aren\u2019t there. A purple glow pulses on them like a neon sign.' };
   var L = {
     'npc_clerk:nails': ['Don\u2019t stand behind me. Who sent you\u2014did they tell you to watch my register? Keep your hands where I can see them.', 'Someone\u2019s been counting the coins twice. Everybody on this strip is wearing a wire or a lie.', 'Don\u2019t look at the till. Don\u2019t look at me. I\u2019m watching you both. I always am.'],
@@ -99044,7 +99073,7 @@ root.c2TerrOwner = c2TerrOwner;
     var o = owner(); if (s.dkwO !== o) dress(s, o); }
   D.sync = sync;
   var NARR = { nails: 'He keeps his back to the pallets and his eyes on everyone. A faint purple glow sits on him, like breath on cold glass.', masa: 'He can\u2019t keep still: boot heels drumming the boards, a crate hook spinning in his fist. A purple glow flickers on him like engine heat.',
-    goda: 'He hugs a steaming thermos to his chest and sways. A purple glow sits on him, warm as a bath.', jin: 'His thumb flicks a coin that isn\u2019t there, over and over. A purple glow pulses on him like a neon sign.' };
+    goda: 'He holds a basket of steaming roots to his chest and sways. A purple glow sits on him, warm as a bath.', jin: 'His thumb flicks a coin that isn\u2019t there, over and over. A purple glow pulses on him like a neon sign.' };
   var L = {
     masa: ['Move it, move it! Trucks don\u2019t wait, Masa doesn\u2019t wait, and I don\u2019t stop for schoolkids.', 'Faster! Every crate off the quay by midnight or the whole yard eats it. You want to stand around? Stand somewhere else!', 'Engines all night. I don\u2019t sleep any more. Don\u2019t need to. Masa says the schedule never stops.'],
     nails: ['Who sent you down the approach? Nails counts every crate on this road now. Every face too.', 'Don\u2019t stand behind the pallets. Somebody\u2019s been skimming the loads and I\u2019m watching all of you.', 'I lift, I log, I report. Nails keeps the road. Keep walking.'],

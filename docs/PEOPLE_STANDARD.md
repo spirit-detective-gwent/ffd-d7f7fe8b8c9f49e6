@@ -63,6 +63,9 @@ This document is written in general terms so later chapters reuse it. A **factio
 ### 8. One registry entry per person
 Home, sprite, portraits, lines for each state (first, repeat, controlled by each controller, freed) and role, in one place. **[auto]** A person drawn in the world but missing from every registry is flagged (P1).
 
+### 9. Held items are unique to their person
+- **[auto]** A hand-held item (a basket, a cup, a tray, a coin, a tool) belongs to ONE person. The only repeat allowed is a boss's possessed look on that boss's own controlled citizens (Gōda's basket of steaming roots on every citizen he controls, Jin's coin-ticking). An item carried by a citizen the wrong boss controls fails. Items painted into a sprite are listed in `tools/people_check/chapters.json` `painted_held` and may not repeat. *Check H2.*
+
 ---
 
 ## Role: citizens and shop staff
@@ -121,6 +124,7 @@ The rules for this chapter live in `tools/people_check/chapters.json`. A later c
 
 Newest first. Add a dated rule here every time Erik catches a people problem.
 
+- **Dec 14, 2026: A hand-held item is unique to its person.** Erik saw every resident near Gōda's street holding the same basket. It is Gōda's possessed look, so it stays on every citizen he controls (and nobody else); any other repeated item fails. Gōda's talk text now calls it "a basket of steaming roots". Core 9, check H2.
 - **Dec 14, 2026: Shops have their own fixed regulars; a named person lives in exactly one place.** No street resident also appears inside a shop. Each shop's regulars belong to that shop. Core 1 and 4, checks P4, R1, R2.
 - **Dec 14, 2026: Every street block has 2 to 3 fixed outdoor residents, 160 px apart.** The old rule was "at most 3, 90 px apart", which allowed empty blocks. Core 3, checks O1 to O3.
 - **Dec 14, 2026: Possessed portraits must not smile.** Smiling possessed faces looked friendly. They now show slack or strained faces, empty glowing eyes and a darker purple cast. Core 7 (manual).

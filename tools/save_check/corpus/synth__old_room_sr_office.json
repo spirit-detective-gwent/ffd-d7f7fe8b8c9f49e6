@@ -505,5 +505,6 @@
  },
  "allow_change": [
   "int"
- ]
+ ],
+ "hold_roamers": true
 }

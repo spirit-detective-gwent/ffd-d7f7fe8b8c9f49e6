@@ -43,6 +43,9 @@
     "name_re": "jin|game|^neo$"
    }
   },
+  "held_doc": "H2 (GGD-385, Erik, Dec 14, 2026): a hand-held item belongs to one person. It may repeat across people ONLY when it is the possessed look of the boss controlling them. possessed_held maps each possessed-look prop class to its boss; painted_held lists items drawn into a person's own sprite (person id -> item), and no item may appear twice there.",
+  "possessed_held": {"c2tbk": "goda", "c2tyen": "jin"},
+  "painted_held": {},
   "exempt_re": "^(hc2_|tn_emi|genji|kurogane|npc_attendant|attendant|tsukikage|sumire|nq_sada)",
   "exempt_doc": "Shōnen Showdown players, Genji, the Central Station attendant, Dr. Tsukikage, Sada (lieutenant)",
   "generic_enemy_re": "^(c2_(punk|suit|boso|hustler)|chinpira|hb_|ns_hire)",
