@@ -26402,7 +26402,7 @@ function hearWarm() { if (HEAR.warm) return; HEAR.warm = 1; [0, 1].forEach(funct
 function hearElig(f) { var I = W.inside, D = I && INT[I.id]; return !!(D && D.dg && HEAR.dg[D.dg] && !D.c2 && !f.bk && !f.team && !f.c2 && f.key !== 'hallb_mon' && f.id !== 'hall_mon'); }
 function hearAware(f) { return f.st === 'alert' || f.st === 'chase' || f.st === 'force' || f.st === 'emerge'; }
 function hearRunning() { var r = W.ryo; return !!(r && r.moving && W.run && !W.carry && W.on && !W.busy && !W.cut && !W.dlg && (HEAR.ambush || !(W.ambT || W.ambOn))); }
-function hearLock(f) { return !!(f && f.hrLock); } /* t3411u / t3419u: heard, still investigating, or in the post-patrol cooldown: a strike is a front ambush */
+function hearLock(f) { if (!f || !(f.hrLock > 0)) return false; /* GGD-338: a stealth-alley foe who heard you from behind (hrBack, Ch2 only; Ch1 never sets it) stays a back / Alley Cat strike for a regular foe */ try { if (f.hrBack && typeof acAlways === 'function' && acAlways(f)) return false; } catch (e) {} return true; } /* t3411u / t3419u: heard, still investigating, or in the post-patrol cooldown: a strike is a front ambush */
 function hearBusy(f) { return !!(f.hrW > 0 || f.hrInv || f.st === 'search' || f.st === 'scan'); }
 function hearTickLock(f, dt) {
   if (!f.hrLock) return;
@@ -76266,17 +76266,18 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function tickMan(f, dt) {
     var s = f.s, can = !busy() && !W.wsSeen && tagsLive() && GRACE <= 0 && !(DEF && DEF.deaf && DEF.deaf(f)); f.mv = 0; /* MS_HOOK: deaf (upper level) */
     if (f.stun > 0) { f.stun -= dt; }
-    if (f.hrLock > 0) { f.hrLock -= dt; turnTo(f, toRyo(f), dt, 9); }
+    if (f.hrLock > 0) { f.hrLock -= dt; if (f.hrLock <= 0) f.hrLock = 0; /* GGD-338: an expired lock used to stay negative = truthy, so hearLock() forced every later strike on him to a front ambush */ turnTo(f, toRyo(f), dt, 9); }
     else if (f.wsQ > 0) { turnTo(f, toRyo(f), dt, 5); }
     else { var a = routine(f, dt); turnTo(f, a, dt, f.whT > 0 ? 7 : 3.2); }
     if (can) {
       var d = dRyo(f), sg = sight(f);
-      if (running() && d < CFG.hearR && !(f.hrLock > 0)) { f.hrLock = CFG.lockT; f.fa = toRyo(f); try { bubbleOn(s, '?'); } catch (e) {} snd('tick', 0.5); evw('heard:run:' + f.key + ':' + Math.round(d)); f.ring.classList.add('hot');
+      if (running() && d < CFG.hearR && !(f.hrLock > 0) && acReg(f) && geoBack(f)) { /* GGD-338: running in on a regular foe from behind = he does not turn; the tap / run-in is the Alley Cat */ }
+      else if (running() && d < CFG.hearR && !(f.hrLock > 0)) { f.hrLock = CFG.lockT; f.fa = toRyo(f); try { bubbleOn(s, '?'); } catch (e) {} snd('tick', 0.5); evw('heard:run:' + f.key + ':' + Math.round(d)); f.ring.classList.add('hot');
         if (d <= CFG.closeR) { closeFight(f); return; } sg = sight(f); }
-      else if (walking() && d < CFG.walkR && !(f.wsQ > 0) && !(f.hrLock > 0)) { f.hT = (f.hT || 0) + dt; if (f.hT >= CFG.walkT) { f.hT = 0; f.wsQ = CFG.walkTurn; f.wq = 'walk'; try { bubbleOn(s, '?'); } catch (e2) {} snd('tick', 0.45); evw('heard:walk:' + f.key); } }
+      else if (walking() && d < CFG.walkR && !(f.wsQ > 0) && !(f.hrLock > 0)) { f.hT = (f.hT || 0) + dt; if (f.hT >= CFG.walkT) { f.hT = 0; f.wsQ = CFG.walkTurn; f.wq = 'walk'; f.hrBack = acReg(f) && geoBack(f) ? 1 : 0; try { bubbleOn(s, '?'); } catch (e2) {} snd('tick', 0.45); evw('heard:walk:' + f.key); } }
       else if (f.hT) f.hT = Math.max(0, f.hT - dt * 0.6);
       if (sg === 2) { spotted(f, 'core'); return; }
-      if (sg === 1) { if (CFG.qCaught) { spotted(f, 'edge'); return; } if (!(f.wsQ > 0) && !(f.qCd > 0)) { f.wsQ = CFG.qT; f.wq = 'edge'; try { bubbleOn(s, '?'); } catch (e3) {} snd('tick', 0.5); evw('q:' + f.key); } }
+      if (sg === 1) { if (CFG.qCaught) { spotted(f, 'edge'); return; } if (!(f.wsQ > 0) && !(f.qCd > 0)) { f.wsQ = CFG.qT; f.wq = 'edge'; f.hrBack = 0; try { bubbleOn(s, '?'); } catch (e3) {} snd('tick', 0.5); evw('q:' + f.key); } }
       if (f.wsQ > 0) { f.wsQ -= dt; if (f.wsQ <= 0) { f.wsQ = 0; if (sight(f) > 0) { spotted(f, 'q'); return; } f.qCd = CFG.qCd; evw('q:clear:' + f.key); } }
       if (f.qCd > 0) f.qCd -= dt;
     }
@@ -76406,7 +76407,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var VENT = { t: 0, on: false }; function ventTick(dt) { VENT.t = (VENT.t + dt) % 6; var on = VENT.t < 3.2; if (on !== VENT.on) { VENT.on = on; if (STEAM) STEAM.classList.toggle('on', on); } }
   WS.ventOn = function () { return VENT.on; };
   /* ---------------- no labels (Ch2+ rule): silent tags (keyboard / pad Use still works) + glints + taps on the object ---------------- */
-  function acOk(f) { if (!alive(f) || f.hrLock > 0 || f.wsQ > 0 || f.lure && f.lure.ph !== 1 || f.stun > 0) return false; if (dRyo(f) > CFG.acR) return false; if (sight(f) > 0) return false; return sideOf(f) === 'back'; }
+  /* GGD-338 (Erik t2163u-t2165u): once Alley Cat is learned, a regular foe approached from behind is ALWAYS the Alley Cat - running / tapping in (W.run) or his hearing you never flips it to a front ambush; only a real face-to-face approach is front */ function acReg(f) { try { return typeof acAlways === 'function' && !!acAlways(f); } catch (e) { return false; } } function geoBack(f) { var A = f.p.ang * Math.PI / 180 * 1.15; return Math.abs(angD(toRyo(f), f.fa)) > A; } function acHB(f) { return !!(f.hrBack && (f.hrLock > 0 || f.wsQ > 0) && !f.wsX && acReg(f)); } function acOk(f) { if (!alive(f) || f.lure && f.lure.ph !== 1 || f.stun > 0) return false; if (dRyo(f) > CFG.acR) return false; if (!acHB(f)) { if (f.hrLock > 0 || f.wsQ > 0) return false; if (sight(f) > 0) return false; } return sideOf(f) === 'back'; }
   function acLab(f) { return 'Alley Cat'; } /* every stealth back strike plays the real Alley Cat (opnTD), so the prompt always says so */
   function acTarget() { var best = null, bd = 1e9; live().forEach(function (f) { if (!acOk(f)) return; var d = dRyo(f); if (d < bd) { bd = d; best = f; } }); return best; }
   function myTags(id) { var out = [], s = ST(); if (s.st === 'done' || SEQ) return out;
@@ -76427,7 +76428,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       var gl = document.createElement('i'); gl.className = 'wsgl'; gl.style.transform = 'translate3d(' + (P.at[0] + 11) + 'px,' + (P.at[1] - 12) + 'px,0)'; gl.style.zIndex = 101 + P.at[1]; layer.appendChild(gl); W.ints.push({ el: gl }); P.gl = gl; }); }
   function sig() { if (!inRoom()) return ''; var f = acTarget(), s = ST(), h = HIDES.filter(function (q) { return inR(q.r, W.ryo.x, W.ryo.y); })[0];
     return ':ws' + (f ? f.key + Math.round(f.s.x / 12) + ',' + Math.round(f.s.y / 12) : '-') + (CARRY ? 'c' : '') + PICK.length + (h ? h.id : '') + (s.st || '') + (SEQ ? 'q' : '') + Math.round(W.ryo.x / 100) + ',' + Math.round(W.ryo.y / 100); }
-  function sideOf(f) { if (f.hrLock > 0 || f.wsQ > 0 || f.wsX) return 'front'; if (running() && dRyo(f) < CFG.hearR) return 'front'; var A = f.p.ang * Math.PI / 180 * 1.15; return Math.abs(angD(toRyo(f), f.fa)) > A ? 'back' : 'front'; }
+  function sideOf(f) { if (f.wsX) return 'front'; if (acHB(f)) return 'back'; /* GGD-338: heard-from-behind regular foe stays back */ if (f.hrLock > 0 || f.wsQ > 0) return 'front'; if (running() && dRyo(f) < CFG.hearR && !acReg(f)) return 'front'; /* GGD-338: run-ins on a regular foe are judged by his facing only */ return geoBack(f) ? 'back' : 'front'; }
   /* taps on the street: an object (hide / pickup) uses it; while carrying, any other tap in reach throws (taps on Ryo, a hide or a man stay normal) */
   var INTAP = 0;
   function tapStreet(x, y) { if (INTAP || !inRoom() || busy()) return null;
@@ -77324,17 +77325,18 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function tickMan(f, dt) {
     var s = f.s, can = !busy() && !W.wsSeen && tagsLive() && GRACE <= 0 && !(DEF && DEF.deaf && DEF.deaf(f)); f.mv = 0; /* MS_HOOK: deaf (upper level) */
     if (f.stun > 0) { f.stun -= dt; }
-    if (f.hrLock > 0) { f.hrLock -= dt; turnTo(f, toRyo(f), dt, 9); }
+    if (f.hrLock > 0) { f.hrLock -= dt; if (f.hrLock <= 0) f.hrLock = 0; /* GGD-338: an expired lock used to stay negative = truthy, so hearLock() forced every later strike on him to a front ambush */ turnTo(f, toRyo(f), dt, 9); }
     else if (f.wsQ > 0) { turnTo(f, toRyo(f), dt, 5); }
     else { var a = routine(f, dt); turnTo(f, a, dt, f.whT > 0 ? 7 : 3.2); }
     if (can) {
       var d = dRyo(f), sg = sight(f);
-      if (running() && d < CFG.hearR && !(f.hrLock > 0)) { f.hrLock = CFG.lockT; f.fa = toRyo(f); try { bubbleOn(s, '?'); } catch (e) {} snd('tick', 0.5); evw('heard:run:' + f.key + ':' + Math.round(d)); f.ring.classList.add('hot');
+      if (running() && d < CFG.hearR && !(f.hrLock > 0) && acReg(f) && geoBack(f)) { /* GGD-338: running in on a regular foe from behind = he does not turn; the tap / run-in is the Alley Cat */ }
+      else if (running() && d < CFG.hearR && !(f.hrLock > 0)) { f.hrLock = CFG.lockT; f.fa = toRyo(f); try { bubbleOn(s, '?'); } catch (e) {} snd('tick', 0.5); evw('heard:run:' + f.key + ':' + Math.round(d)); f.ring.classList.add('hot');
         if (d <= CFG.closeR) { closeFight(f); return; } sg = sight(f); }
-      else if (walking() && d < CFG.walkR && !(f.wsQ > 0) && !(f.hrLock > 0)) { f.hT = (f.hT || 0) + dt; if (f.hT >= CFG.walkT) { f.hT = 0; f.wsQ = CFG.walkTurn; f.wq = 'walk'; try { bubbleOn(s, '?'); } catch (e2) {} snd('tick', 0.45); evw('heard:walk:' + f.key); } }
+      else if (walking() && d < CFG.walkR && !(f.wsQ > 0) && !(f.hrLock > 0)) { f.hT = (f.hT || 0) + dt; if (f.hT >= CFG.walkT) { f.hT = 0; f.wsQ = CFG.walkTurn; f.wq = 'walk'; f.hrBack = acReg(f) && geoBack(f) ? 1 : 0; try { bubbleOn(s, '?'); } catch (e2) {} snd('tick', 0.45); evw('heard:walk:' + f.key); } }
       else if (f.hT) f.hT = Math.max(0, f.hT - dt * 0.6);
       if (sg === 2) { spotted(f, 'core'); return; }
-      if (sg === 1) { if (CFG.qCaught) { spotted(f, 'edge'); return; } if (!(f.wsQ > 0) && !(f.qCd > 0)) { f.wsQ = CFG.qT; f.wq = 'edge'; try { bubbleOn(s, '?'); } catch (e3) {} snd('tick', 0.5); evw('q:' + f.key); } }
+      if (sg === 1) { if (CFG.qCaught) { spotted(f, 'edge'); return; } if (!(f.wsQ > 0) && !(f.qCd > 0)) { f.wsQ = CFG.qT; f.wq = 'edge'; f.hrBack = 0; try { bubbleOn(s, '?'); } catch (e3) {} snd('tick', 0.5); evw('q:' + f.key); } }
       if (f.wsQ > 0) { f.wsQ -= dt; if (f.wsQ <= 0) { f.wsQ = 0; if (sight(f) > 0) { spotted(f, 'q'); return; } f.qCd = CFG.qCd; evw('q:clear:' + f.key); } }
       if (f.qCd > 0) f.qCd -= dt;
     }
@@ -77464,7 +77466,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var VENT = { t: 0, on: false }; function ventTick(dt) { VENT.t = (VENT.t + dt) % 6; var on = VENT.t < 3.2; if (on !== VENT.on) { VENT.on = on; if (STEAM) STEAM.classList.toggle('on', on); } }
   WS.ventOn = function () { return VENT.on; };
   /* ---------------- no labels (Ch2+ rule): silent tags (keyboard / pad Use still works) + glints + taps on the object ---------------- */
-  function acOk(f) { if (!alive(f) || f.hrLock > 0 || f.wsQ > 0 || f.lure && f.lure.ph !== 1 || f.stun > 0) return false; if (dRyo(f) > CFG.acR) return false; if (sight(f) > 0) return false; return sideOf(f) === 'back'; }
+  /* GGD-338 (Erik t2163u-t2165u): once Alley Cat is learned, a regular foe approached from behind is ALWAYS the Alley Cat - running / tapping in (W.run) or his hearing you never flips it to a front ambush; only a real face-to-face approach is front */ function acReg(f) { try { return typeof acAlways === 'function' && !!acAlways(f); } catch (e) { return false; } } function geoBack(f) { var A = f.p.ang * Math.PI / 180 * 1.15; return Math.abs(angD(toRyo(f), f.fa)) > A; } function acHB(f) { return !!(f.hrBack && (f.hrLock > 0 || f.wsQ > 0) && !f.wsX && acReg(f)); } function acOk(f) { if (!alive(f) || f.lure && f.lure.ph !== 1 || f.stun > 0) return false; if (dRyo(f) > CFG.acR) return false; if (!acHB(f)) { if (f.hrLock > 0 || f.wsQ > 0) return false; if (sight(f) > 0) return false; } return sideOf(f) === 'back'; }
   function acLab(f) { return 'Alley Cat'; } /* every stealth back strike plays the real Alley Cat (opnTD), so the prompt always says so */
   function acTarget() { var best = null, bd = 1e9; live().forEach(function (f) { if (!acOk(f)) return; var d = dRyo(f); if (d < bd) { bd = d; best = f; } }); return best; }
   function myTags(id) { var out = [], s = ST(); if (s.st === 'done' || SEQ) return out;
@@ -77485,7 +77487,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       var gl = document.createElement('i'); gl.className = 'wsgl'; gl.style.transform = 'translate3d(' + (P.at[0] + 11) + 'px,' + (P.at[1] - 12) + 'px,0)'; gl.style.zIndex = 101 + P.at[1]; layer.appendChild(gl); W.ints.push({ el: gl }); P.gl = gl; }); }
   function sig() { if (!inRoom()) return ''; var f = acTarget(), s = ST(), h = HIDES.filter(function (q) { return inR(q.r, W.ryo.x, W.ryo.y); })[0];
     return ':ws' + (f ? f.key + Math.round(f.s.x / 12) + ',' + Math.round(f.s.y / 12) : '-') + (CARRY ? 'c' : '') + PICK.length + (h ? h.id : '') + (s.st || '') + (SEQ ? 'q' : '') + Math.round(W.ryo.x / 100) + ',' + Math.round(W.ryo.y / 100); }
-  function sideOf(f) { if (f.hrLock > 0 || f.wsQ > 0 || f.wsX) return 'front'; if (running() && dRyo(f) < CFG.hearR) return 'front'; var A = f.p.ang * Math.PI / 180 * 1.15; return Math.abs(angD(toRyo(f), f.fa)) > A ? 'back' : 'front'; }
+  function sideOf(f) { if (f.wsX) return 'front'; if (acHB(f)) return 'back'; /* GGD-338: heard-from-behind regular foe stays back */ if (f.hrLock > 0 || f.wsQ > 0) return 'front'; if (running() && dRyo(f) < CFG.hearR && !acReg(f)) return 'front'; /* GGD-338: run-ins on a regular foe are judged by his facing only */ return geoBack(f) ? 'back' : 'front'; }
   /* taps on the street: an object (hide / pickup) uses it; while carrying, any other tap in reach throws (taps on Ryo, a hide or a man stay normal) */
   var INTAP = 0;
   function tapStreet(x, y) { if (INTAP || !inRoom() || busy()) return null;
@@ -78855,17 +78857,18 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function tickMan(f, dt) {
     var s = f.s, can = !busy() && !W.wsSeen && tagsLive() && GRACE <= 0 && !(DEF && DEF.deaf && DEF.deaf(f)); f.mv = 0; /* MS_HOOK: deaf (upper level) */
     if (f.stun > 0) { f.stun -= dt; }
-    if (f.hrLock > 0) { f.hrLock -= dt; turnTo(f, toRyo(f), dt, 9); }
+    if (f.hrLock > 0) { f.hrLock -= dt; if (f.hrLock <= 0) f.hrLock = 0; /* GGD-338: an expired lock used to stay negative = truthy, so hearLock() forced every later strike on him to a front ambush */ turnTo(f, toRyo(f), dt, 9); }
     else if (f.wsQ > 0) { turnTo(f, toRyo(f), dt, 5); }
     else { var a = routine(f, dt); turnTo(f, a, dt, f.whT > 0 ? 7 : 3.2); }
     if (can) {
       var d = dRyo(f), sg = sight(f);
-      if (running() && d < CFG.hearR && !(f.hrLock > 0)) { f.hrLock = CFG.lockT; f.fa = toRyo(f); try { bubbleOn(s, '?'); } catch (e) {} snd('tick', 0.5); evw('heard:run:' + f.key + ':' + Math.round(d)); f.ring.classList.add('hot');
+      if (running() && d < CFG.hearR && !(f.hrLock > 0) && acReg(f) && geoBack(f)) { /* GGD-338: running in on a regular foe from behind = he does not turn; the tap / run-in is the Alley Cat */ }
+      else if (running() && d < CFG.hearR && !(f.hrLock > 0)) { f.hrLock = CFG.lockT; f.fa = toRyo(f); try { bubbleOn(s, '?'); } catch (e) {} snd('tick', 0.5); evw('heard:run:' + f.key + ':' + Math.round(d)); f.ring.classList.add('hot');
         if (d <= CFG.closeR) { closeFight(f); return; } sg = sight(f); }
-      else if (walking() && d < CFG.walkR && !(f.wsQ > 0) && !(f.hrLock > 0)) { f.hT = (f.hT || 0) + dt; if (f.hT >= CFG.walkT) { f.hT = 0; f.wsQ = CFG.walkTurn; f.wq = 'walk'; try { bubbleOn(s, '?'); } catch (e2) {} snd('tick', 0.45); evw('heard:walk:' + f.key); } }
+      else if (walking() && d < CFG.walkR && !(f.wsQ > 0) && !(f.hrLock > 0)) { f.hT = (f.hT || 0) + dt; if (f.hT >= CFG.walkT) { f.hT = 0; f.wsQ = CFG.walkTurn; f.wq = 'walk'; f.hrBack = acReg(f) && geoBack(f) ? 1 : 0; try { bubbleOn(s, '?'); } catch (e2) {} snd('tick', 0.45); evw('heard:walk:' + f.key); } }
       else if (f.hT) f.hT = Math.max(0, f.hT - dt * 0.6);
       if (sg === 2) { spotted(f, 'core'); return; }
-      if (sg === 1) { if (CFG.qCaught) { spotted(f, 'edge'); return; } if (!(f.wsQ > 0) && !(f.qCd > 0)) { f.wsQ = CFG.qT; f.wq = 'edge'; try { bubbleOn(s, '?'); } catch (e3) {} snd('tick', 0.5); evw('q:' + f.key); } }
+      if (sg === 1) { if (CFG.qCaught) { spotted(f, 'edge'); return; } if (!(f.wsQ > 0) && !(f.qCd > 0)) { f.wsQ = CFG.qT; f.wq = 'edge'; f.hrBack = 0; try { bubbleOn(s, '?'); } catch (e3) {} snd('tick', 0.5); evw('q:' + f.key); } }
       if (f.wsQ > 0) { f.wsQ -= dt; if (f.wsQ <= 0) { f.wsQ = 0; if (sight(f) > 0) { spotted(f, 'q'); return; } f.qCd = CFG.qCd; evw('q:clear:' + f.key); } }
       if (f.qCd > 0) f.qCd -= dt;
     }
@@ -78995,7 +78998,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var VENT = { t: 0, on: false }; function ventTick(dt) { VENT.t = (VENT.t + dt) % 6; var on = VENT.t < 3.2; if (on !== VENT.on) { VENT.on = on; if (STEAM) STEAM.classList.toggle('on', on); } }
   WS.ventOn = function () { return VENT.on; };
   /* ---------------- no labels (Ch2+ rule): silent tags (keyboard / pad Use still works) + glints + taps on the object ---------------- */
-  function acOk(f) { if (!alive(f) || f.hrLock > 0 || f.wsQ > 0 || f.lure && f.lure.ph !== 1 || f.stun > 0) return false; if (dRyo(f) > CFG.acR) return false; if (sight(f) > 0) return false; return sideOf(f) === 'back'; }
+  /* GGD-338 (Erik t2163u-t2165u): once Alley Cat is learned, a regular foe approached from behind is ALWAYS the Alley Cat - running / tapping in (W.run) or his hearing you never flips it to a front ambush; only a real face-to-face approach is front */ function acReg(f) { try { return typeof acAlways === 'function' && !!acAlways(f); } catch (e) { return false; } } function geoBack(f) { var A = f.p.ang * Math.PI / 180 * 1.15; return Math.abs(angD(toRyo(f), f.fa)) > A; } function acHB(f) { return !!(f.hrBack && (f.hrLock > 0 || f.wsQ > 0) && !f.wsX && acReg(f)); } function acOk(f) { if (!alive(f) || f.lure && f.lure.ph !== 1 || f.stun > 0) return false; if (dRyo(f) > CFG.acR) return false; if (!acHB(f)) { if (f.hrLock > 0 || f.wsQ > 0) return false; if (sight(f) > 0) return false; } return sideOf(f) === 'back'; }
   function acLab(f) { return 'Alley Cat'; } /* every stealth back strike plays the real Alley Cat (opnTD), so the prompt always says so */
   function acTarget() { var best = null, bd = 1e9; live().forEach(function (f) { if (!acOk(f)) return; var d = dRyo(f); if (d < bd) { bd = d; best = f; } }); return best; }
   function myTags(id) { var out = [], s = ST(); if (s.st === 'done' || SEQ) return out;
@@ -79016,7 +79019,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       var gl = document.createElement('i'); gl.className = 'wsgl'; gl.style.transform = 'translate3d(' + (P.at[0] + 11) + 'px,' + (P.at[1] - 12) + 'px,0)'; gl.style.zIndex = 101 + P.at[1]; layer.appendChild(gl); W.ints.push({ el: gl }); P.gl = gl; }); }
   function sig() { if (!inRoom()) return ''; var f = acTarget(), s = ST(), h = HIDES.filter(function (q) { return inR(q.r, W.ryo.x, W.ryo.y); })[0];
     return ':ws' + (f ? f.key + Math.round(f.s.x / 12) + ',' + Math.round(f.s.y / 12) : '-') + (CARRY ? 'c' : '') + PICK.length + (h ? h.id : '') + (s.st || '') + (SEQ ? 'q' : '') + Math.round(W.ryo.x / 100) + ',' + Math.round(W.ryo.y / 100); }
-  function sideOf(f) { if (f.hrLock > 0 || f.wsQ > 0 || f.wsX) return 'front'; if (running() && dRyo(f) < CFG.hearR) return 'front'; var A = f.p.ang * Math.PI / 180 * 1.15; return Math.abs(angD(toRyo(f), f.fa)) > A ? 'back' : 'front'; }
+  function sideOf(f) { if (f.wsX) return 'front'; if (acHB(f)) return 'back'; /* GGD-338: heard-from-behind regular foe stays back */ if (f.hrLock > 0 || f.wsQ > 0) return 'front'; if (running() && dRyo(f) < CFG.hearR && !acReg(f)) return 'front'; /* GGD-338: run-ins on a regular foe are judged by his facing only */ return geoBack(f) ? 'back' : 'front'; }
   /* taps on the street: an object (hide / pickup) uses it; while carrying, any other tap in reach throws (taps on Ryo, a hide or a man stay normal) */
   var INTAP = 0;
   function tapStreet(x, y) { if (INTAP || !inRoom() || busy()) return null;
