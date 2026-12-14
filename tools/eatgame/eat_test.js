@@ -46,7 +46,7 @@ const TW2 = { yakitori: 'flip', karaage: 'blow', dango: 'beat', edamame: 'pop' }
 ok(Object.keys(TW2).every(k => I[k].tw === TW2[k]), 'yakitori / karaage / dango / edamame each have their own twist: ' + JSON.stringify(TW2));
 ok(new Set(Object.keys(TW).map(k => TW[k]).concat(Object.values(TW2))).size === 12, 'twelve bite foods, twelve different twists');
 ok(I.fmilk.kind === 'fmilk' && I.cmilk.kind === 'cmilk' && I.fmilk.fizz !== I.cmilk.fizz, 'coffee milk and fruit milk are different games (fruit milk clogs the straw)');
-const SODAS = { fizz: 'freeze', cola: 'surge', orange: 'hop', ramune: 'clog', energy: 'surge', cmilk: 'freeze', fmilk: 'clog' };
+const SODAS = { fizz: 'freeze', cola: 'surge', orange: 'hop', ramune: 'clog', energy: 'surge', cmilk: 'freeze', fmilk: 'clog', cancoffee: 'tab' };
 ok(Object.keys(SODAS).every(k => I[k].tw === SODAS[k]), 'every soda has one twist: ' + JSON.stringify(SODAS));
 const twc = {}; Object.values(SODAS).forEach(v => { twc[v] = (twc[v] || 0) + 1; }); ok(Object.values(twc).every(n => n <= 2), 'no soda twist is reused by more than two drinks: ' + JSON.stringify(twc));
 for (const it of Object.keys(SODAS)) {
@@ -57,8 +57,8 @@ for (const it of Object.keys(SODAS)) {
   ok(okay.w <= 0.35 && okay.w < sk.w, it + ' an average player rarely wins: ' + fmt(okay));
 }
 /* GGD-378 phase 2 step B: the seven prep games (udon trio + four drinks) each have their own twist, no primitive on more than two foods */
-const XT = { kake: 'slosh', tsukimi: 'pause', nabe: 'vent', hojicha: 'pause', mugi: 'gulp', oolong: 'cue', cancoffee: 'cue' };
-ok(Object.keys(XT).every(k => I[k] && I[k].xtw === XT[k]), 'kake / tsukimi / nabe / hojicha / mugi / oolong / cancoffee each have a twist: ' + JSON.stringify(XT));
+const XT = { kake: 'slosh', tsukimi: 'pause', nabe: 'vent', hojicha: 'pause', mugi: 'gulp', oolong: 'cue' };
+ok(Object.keys(XT).every(k => I[k] && I[k].xtw === XT[k]), 'kake / tsukimi / nabe / hojicha / mugi / oolong each have a twist: ' + JSON.stringify(XT));
 const xc = {}; Object.values(XT).forEach(v => { xc[v] = (xc[v] || 0) + 1; }); ok(Object.values(xc).every(n => n <= 2), 'no twist on more than two foods: ' + JSON.stringify(xc));
 for (const it of Object.keys(XT)) {
   const m12 = run(it, 12), m6 = run(it, 6), m15 = run(it, 1.5), hd = run(it, 'hold'), okay = run(it, 'okay'), sk = run(it, 'skill');
@@ -67,6 +67,9 @@ for (const it of Object.keys(XT)) {
   ok(sk.w >= 0.25 && sk.w <= 0.72, it + ' skilled play wins about half the time: ' + fmt(sk));
   ok(okay.w <= 0.35 && okay.w < sk.w, it + ' an average player rarely wins: ' + fmt(okay));
 }
+/* GGD-378 ph2 (Erik/parent review): canned coffee is a CAN with its own tab-pop twist; the four tea / coffee drinks never share a twist */
+ok(I.cancoffee.game === 'soda' && I.cancoffee.kind === 'cancoffee' && I.cancoffee.tw === 'tab', 'canned coffee is a can (soda family, can art, pull-tab twist)');
+const DR = { hojicha: I.hojicha.xtw, mugi: I.mugi.xtw, oolong: I.oolong.xtw, cancoffee: I.cancoffee.tw }; ok(new Set(Object.values(DR)).size === 4, 'hojicha / barley tea / oolong / canned coffee each have a different twist (no reskins): ' + JSON.stringify(DR));
 /* soda untouched */
 ok(I.ramune.chug === 0.20 && I.cola.chug === 0.22 && I.ramune.rec === 0.11, 'soda chug / recovery numbers unchanged (fizz rates retuned in GGD-378 phase 2)');
 ok(E._sim('ramune', 'skill', 1).res !== 'bad' && E._sim('ramune', 'fail', 1).cause === 'overflow', 'soda bots: skilled does not go bad, a holder overflows');

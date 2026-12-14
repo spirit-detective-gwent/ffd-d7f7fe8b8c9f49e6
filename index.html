@@ -101199,14 +101199,14 @@ ITEMS.mugi = { game: 'coffee', ice: true, jp: '\u9ea6\u8336', en: 'BARLEY TEA', 
   sip: 0.23, base: 0.22, bit0: 0.06, bitK: 1.1, rec: 1.3, hotA: 0, hotB: 0, cool: 0, xtw: 'gulp', xr: 0.8, stat: 'sp', startSp: 6, rows: CFR };
 ITEMS.oolong = { game: 'coffee', ice: true, jp: '\u70cf\u9f8d\u8336', en: 'OOLONG TEA', tag: 'COLD BOTTLE · CATCH THE AROMA', bg: '#d6ead8', ray1: 'rgba(90,160,110,.32)', ray2: 'rgba(40,100,70,.14)',
   sip: 0.23, base: 0.24, bit0: 0.08, bitK: 1.2, rec: 1.25, hotA: 0, hotB: 0, cool: 0, xtw: 'cue', xa: 1.5, xg: 1.9, xrT: 0.95, xrW: 0.075, xm: '\u30b9\u30ab\u30c3', stat: 'sp', startSp: 6, rows: CFR };
-ITEMS.cancoffee = { game: 'coffee', jp: '\u7f36\u30b3\u30fc\u30d2\u30fc', en: 'CANNED COFFEE', tag: 'SHAKE THE CAN, THEN SIP', bg: '#e8cfa4', ray1: 'rgba(180,100,50,.36)', ray2: 'rgba(110,60,30,.18)',
-  sip: 0.30, base: 0.08, bit0: 0.12, bitK: 1.2, rec: 1.45, hotA: 0.26, hotB: 0.7, cool: 0.06, xtw: 'cue', xa: 0.9, xg: 2.3, xrT: 0.8, xrW: 0.075, xm: '\u30d7\u30b7\u30e5\u30c3', stat: 'sp', startSp: 6, rows: CFR };
+ITEMS.cancoffee = { game: 'soda', kind: 'cancoffee', jp: '\u7f36\u30b3\u30fc\u30d2\u30fc', en: 'CANNED COFFEE', tag: 'POP THE TAB \u00b7 HOLD TO SIP \u00b7 BLOW IT COOL', bg: '#e8cfa4', ray1: 'rgba(180,100,50,.36)', ray2: 'rgba(110,60,30,.18)',
+  chug: 0.22, fizz: 0.36, rec: 0.12, tw: 'tab', tbT: 0.85, tlo: 0.6, thi: 0.76, sw0: 0.34, sw1: 0.18, stat: 'sp', startSp: 6, rows: CFR };
 /* GGD-90 eatgame: quick bites drain. Each tap adds tapP; the meter always leaks drain x fill per second, so it leaks
  * faster near the top and only a steady pace holds it there (nothing leaks below BITE_FLOOR). Light / standard / heavy foods need a steadier pace. */
 var BITE_TIER = { light: { tapP: 0.09, drain: 0.5 }, std: { tapP: 0.078, drain: 0.5 }, heavy: { tapP: 0.075, drain: 0.5 } }, BITE_FLOOR = 0.3; /* no leak below 30% */
 Object.keys(ITEMS).forEach(function (k) { var c = ITEMS[k], T; if (c.game !== 'bite') return; T = BITE_TIER[c.tier] || BITE_TIER.std; c.tapP = T.tapP; c.drain = T.drain; });
 var BITE_FULL = 0.9999; /* float-safe full (omurice used to need one extra tap from 0.1 x 10 rounding) */
-var POSES = { kitsune: ['eat_happy', 'eat_fail'], curry: ['eat_happy', 'eat_fail_curry'], blend: ['drink_happy', 'drink_fail'], iced: ['drink_happy_iced', 'drink_fail_iced'], fizz: ['chug', 'burp_fail'], cola: ['chug', 'burp_fail'], orange: ['chug', 'burp_fail'], ramune: ['chug', 'burp_fail'], energy: ['chug', 'burp_fail'], onigiri: ['bite_happy', 'bite_fail'], melonbread: ['bite_happy', 'bite_fail'], melon: ['bite_happy', 'bite_fail'], yakisoba: ['bite_happy', 'bite_fail'], pudding: ['bite_happy', 'bite_fail'], lunch: ['bite_happy', 'bite_fail'], antoast: ['bite_happy', 'bite_fail'], omurice: ['bite_happy', 'bite_fail'], candy: ['bite_happy', 'bite_fail'], lait: ['drink_happy', 'drink_fail'], wiener: ['drink_happy', 'drink_fail'], cmilk: ['chug', 'burp_fail'], fmilk: ['chug', 'burp_fail'], hojicha: ['drink_happy', 'drink_fail'], mugi: ['drink_happy_iced', 'drink_fail_iced'], oolong: ['drink_happy_iced', 'drink_fail_iced'], cancoffee: ['drink_happy', 'drink_fail'] };
+var POSES = { kitsune: ['eat_happy', 'eat_fail'], curry: ['eat_happy', 'eat_fail_curry'], blend: ['drink_happy', 'drink_fail'], iced: ['drink_happy_iced', 'drink_fail_iced'], fizz: ['chug', 'burp_fail'], cola: ['chug', 'burp_fail'], orange: ['chug', 'burp_fail'], ramune: ['chug', 'burp_fail'], energy: ['chug', 'burp_fail'], onigiri: ['bite_happy', 'bite_fail'], melonbread: ['bite_happy', 'bite_fail'], melon: ['bite_happy', 'bite_fail'], yakisoba: ['bite_happy', 'bite_fail'], pudding: ['bite_happy', 'bite_fail'], lunch: ['bite_happy', 'bite_fail'], antoast: ['bite_happy', 'bite_fail'], omurice: ['bite_happy', 'bite_fail'], candy: ['bite_happy', 'bite_fail'], lait: ['drink_happy', 'drink_fail'], wiener: ['drink_happy', 'drink_fail'], cmilk: ['chug', 'burp_fail'], fmilk: ['chug', 'burp_fail'], hojicha: ['drink_happy', 'drink_fail'], mugi: ['drink_happy_iced', 'drink_fail_iced'], oolong: ['drink_happy_iced', 'drink_fail_iced'], cancoffee: ['chug', 'burp_fail'] };
 /* mouth anchor (portrait px, 360x480) for the fx that come out of the mouth, per character + happy / fail pose */
 var MOUTH = { ryo: { happy: [198, 214], fail: [188, 248], fail_curry: [204, 250], drink: [208, 218], drink_fail: [210, 248], iced: [196, 214], drink_fail_iced: [200, 250], chug: [200, 188], burp: [208, 214], burp_fail: [208, 250], bite: [200, 218], bite_fail: [208, 248] }, aoi: { happy: [222, 232], fail: [198, 278], fail_curry: [218, 248], drink: [222, 232], drink_fail: [215, 255], iced: [228, 216], drink_fail_iced: [215, 260], chug: [218, 198], burp: [208, 230], burp_fail: [210, 255], bite: [218, 230], bite_fail: [202, 265] } };
 /* can C-grip (portrait px) for the animated soda layer sitting in the empty painted hand */
@@ -101323,6 +101323,7 @@ function inUp() {
     var shortC = !!wasDown && heldFor < 0.20; if (shortC && S.C.xtw !== 'cue' && S.lastShort && (S.downT - (S.prevDownT || -9)) < 0.26) { S.shakeUntil = S.t + 0.85; S.hold = false; sfx('tick'); addLetter('\u30d0\u30b7\u30e3\u30d0\u30b7\u30e3', 300, 200, 38, '#ffe08a', 0.15, 0.6); }
     S.lastShort = shortC; S.prevDownT = S.downT; if (wasDown && heldFor < 0.2 && S.C.xtw === 'cue') xCueTap(); }
   else if (S.C.game === 'soda') {
+    if (S.C.tw === 'tab' && S.tb === 1) { tabPop(false); S.lastShort = false; S.prevDownT = S.downT; return; }
     sodaHold(false);
     var shortP = !!wasDown && heldFor < 0.20; /* GGD-378 ph2: tap-tap-tap shakes the drink up: no drinking for a moment (mashing and a steady 6/s never win a soda) */
     if (shortP) { if (S.lastShort && (S.downT - (S.prevDownT || -9)) < 0.26) { S.shakeUntil = S.t + 0.85; S.hold = false; sfx('tick'); addLetter('\u30b7\u30e3\u30b7\u30e3\uff01', 300, 200, 42, '#ffe08a', 0.15, 0.6); biteSayS('SHAKEN UP'); } else sodaBurp(); }
@@ -101417,8 +101418,16 @@ function coffeeUpdate(dt) {
 /* ----- SODA / ENERGY: hold to chug, fizz rises, tap to burp before overflow ----- */
 function sodaHold(on) {
   if (on && S.t < (S.shakeUntil || 0)) { S.hold = false; S.idle = 0; return; } /* GGD-378 ph2: shaken up, wait it out */
+  if (on && S.C.tw === 'tab' && S.tb !== 2) { if (!S.tb) { S.tb = 1; S.tbT = S.pt; sfx('tick'); } S.hold = false; S.idle = 0; return; } /* the tab is still shut */
   S.hold = !!on;
   if (on) S.idle = 0;
+}
+function tabPop(auto) { /* GGD-378 ph2: canned coffee, hold to lift the pull-tab and let go inside the gold; early = the tab slips (try again), late = it sprays */
+  var C = S.C, u = (S.pt - S.tbT) / C.tbT;
+  if (!auto && u < C.tlo) { S.tb = 0; S.flaw = 1; sfx('tick'); addLetter('\u30ab\u30c1\u30c3\u2026', 300, 200, 40, '#ffb070', 0.12, 0.6); biteSayS('TAB SLIPPED'); return; }
+  S.tb = 2;
+  if (!auto && u <= C.thi) { sfx('ding'); addLetter('\u30d7\u30b7\u30e5\u30c3\uff01', 300, 200, 50, '#ffe650', 0.15, 0.7); biteSayS('CLEAN POP'); }
+  else { S.flaw = 1; S.fizz = Math.min(1.05, S.fizz + 0.3); sfx('thump'); addLetter('\u30d6\u30b7\u30e3\u30c3', 300, 200, 46, '#ff8a5a', 0.15, 0.7); S.shake = Math.max(S.shake, 0.4); biteSayS('SPRAYED'); if (S.down) S.hold = true; }
 }
 function biteSayS(t) { S.sayT = t; S.sayAt = S.t; }
 function sodaEnsure() { if (S.swI) return; var C = S.C; S.swI = 1; S.sw = (C.sw0 || 0.30) * C.fizz; S.sz = C.tw === 'hop' ? 0.48 : 0.62; S.zp = 0; S.sn = 0; S.sl = 0; S.frz = 0; S.sg = 0; S.sgH = 0; S.sgNext = C.si0 || 1.6; S.sgT = 0; S.sgHold = 0; }
@@ -101440,13 +101449,14 @@ function sodaBurp() {
   if (bq !== 0) { S.sl++; sfx('tick'); addLetter(bq < 0 ? 'TOO EARLY' : 'TOO LATE', 90, 250, 30, '#ffb070', -0.1, 0.7); } else addLetter('PERFECT', 90, 250, 30, '#ffe650', -0.1, 0.7);
   sodaNextBand();
   sfx('burp');
-  var milkK = S.C.kind === 'cmilk' || S.C.kind === 'fmilk'; addLetter(milkK ? '\u3077\u306f\u30fc\u3063\uff01' : '\u30b2\u30c3\u30d7\uff01', 300, 200, 48, milkK ? '#ffe4c0' : '#9ad0ff', 0.18, 0.7);
+  var milkK = S.C.kind === 'cmilk' || S.C.kind === 'fmilk' || S.C.kind === 'cancoffee'; addLetter(S.C.kind === 'cancoffee' ? '\u3075\u30fc\u3063\uff01' : milkK ? '\u3077\u306f\u30fc\u3063\uff01' : '\u30b2\u30c3\u30d7\uff01', 300, 200, 48, milkK ? '#ffe4c0' : '#9ad0ff', 0.18, 0.7);
   var m = mouthXY();
   for (var i = 0; i < 10; i++) addP({ k: 'foam', x: m[0], y: m[1], vx: 80 + rnd() * 180, vy: -40 - rnd() * 120, life: 0.5, s: 5 + rnd() * 6, col: S.C.kind === 'cola' ? '#efe4d4' : (S.C.kind === 'orange' ? '#ffe2b0' : (S.C.kind === 'cmilk' ? '#f6e0c0' : S.C.kind === 'fmilk' ? '#ffe0ea' : '#f3fbff')) });
   if (S.C.kind === 'ramune') sfx('marble');
 }
 function sodaUpdate(dt) {
   var C = S.C; sodaEnsure(); if (S.t < (S.shakeUntil || 0)) S.hold = false;
+  if (C.tw === 'tab' && S.tb === 1 && (S.pt - S.tbT) / C.tbT > 1.25) tabPop(true);
   if (C.tw === 'freeze') { /* cold drinks: gulp too long and the brain freezes */
     if (S.hold) S.frz = Math.min(1.2, S.frz + C.fr * dt); else S.frz = Math.max(0, S.frz - 0.35 * dt);
     if (S.frz >= 1) { S.frz = 0.4; S.shakeUntil = S.t + 1.0; S.hold = false; S.flaw = 1; sfx('thump'); addLetter('\u30ad\u30fc\u30f3\uff01', 300, 200, 46, '#9fe4ff', 0.15, 0.7); S.shake = Math.max(S.shake, 0.5); }
@@ -101939,6 +101949,9 @@ function botSoda(mode) {
     if (S.t < (S.shakeUntil || 0)) return;
     if (S.clog && st.phase === 'hold' && S.down) { if (st.ca !== S.clogAt) { st.ca = S.clogAt; st.cr = (sk ? 0.34 : 0.2) + gs2() * (sk ? 0.07 : 0.05); } if (S.pt - S.clogAt >= st.cr) { inUp(); st.up = S.pt; st.phase = 'gap'; st.thr = null; return; } }
     if (S.pt < 0.4) return;
+    if (C.tw === 'tab' && S.tb !== 2) { /* lift the tab, let go near the middle of the gold arc */
+      if (!S.down) { if (S.pt - (st.tup || -9) > 0.3) { inDown(); st.tt = null; } } else if (S.tb === 1) { if (st.tt == null) st.tt = S.tbT + C.tbT * (C.tlo + C.thi) / 2 + gs2() * (sk ? 0.075 : 0.04); if (S.pt >= st.tt) { inUp(); st.tup = S.pt; } }
+      return; }
     if (st.phase === 'wait') { if (!S.down && S.sg === 0 && S.frz < 0.45 && S.pt - st.up > 0.15) st.phase = 'rest'; return; }
     if (st.phase === 'rest') {
       var gap = st.n === 0 ? 0.35 : 0.28;
@@ -102388,6 +102401,7 @@ function isBottleKind(k) { return k === 'ramune' || k === 'cmilk' || k === 'fmil
 function sodaSkin(kind) {
   if (kind === 'cmilk') return { liq: ['#f0d2a8', '#b98652', '#6e4526'], band: '#6e4426', band2: '#e8c98a', mark: '\u73c8\u7432', markCol: '#f6e6c4', foam: '#f6e6d0', cap: '#efe4cc' };
   if (kind === 'fmilk') return { liq: ['#ffe2ea', '#f4a9c2', '#d86a92'], band: '#df4f7b', band2: '#ffe6ee', mark: '\u679c', markCol: '#fff6f0', foam: '#fff0f4', cap: '#f8e6ec' };
+  if (kind === 'cancoffee') return { body: ['#9a6638', '#4a2a14', '#f6e8cc'], tab: '#d4d4d0', liquid: '#3a1a10', foam: '#f0e6d4', label: '#fff2d8', mark: '\u73c8' };
   if (kind === 'cola') return { body: ['#c41818', '#8a1010', '#f4f4f0'], tab: '#d0d0d0', liquid: '#3a1a10', foam: '#efe4d4', label: '#fff6ec', mark: 'C' };
   if (kind === 'orange') return { body: ['#ff8a1a', '#d06010', '#fff3d0'], tab: '#f0e0c0', liquid: '#e07018', foam: '#ffe2b0', label: '#fff6ec', mark: 'O' };
   if (kind === 'energy') return { body: ['#1c1c14', '#3a3a18', '#d8ff40'], tab: '#d8ff40', liquid: '#c8e020', foam: '#f7ffc0', label: '#d8ff40', mark: '\u26a1' };
@@ -102532,7 +102546,7 @@ function drawXBadge(off) { /* GGD-378 ph2 B: the twist badge for the udon trio a
   if (tw === 'slosh' || tw === 'gulp') { f = clamp(S.xs, 0, 1); col = f > 0.7 ? '#ff6a4a' : f > 0.4 ? '#ffe08a' : '#9fe4ff'; lab = tw === 'slosh' ? 'SLOSH' : 'GLUG'; }
   else if (tw === 'vent') { f = clamp(S.pot, 0, 1); col = S.vent ? '#9fe4ff' : f > 0.75 ? '#ff6a4a' : f > 0.5 ? '#ffe08a' : '#d8f4ff'; lab = S.vent ? 'VENTING' : 'STEAM'; }
   else if (tw === 'pause') { f = S.xc === 1 ? 1 : S.xc === 2 ? 1 - (S.pt - S.xT) / (C.xw1 || 0.85) : 0; col = S.xc ? '#ff5a3a' : '#ffe08a'; lab = S.xc === 1 ? 'WAIT!' : S.xc === 2 ? 'HOLD STILL' : (C.game === 'noodles' ? 'YOLK' : 'LEAVES'); }
-  else { f = S.xc === 1 ? 1 : 0; col = S.xc ? '#ffd23a' : '#d8f4ff'; lab = S.xc === 1 ? 'TAP!' : (C.id === 'cancoffee' || C.en === 'CANNED COFFEE' ? 'SHAKE' : 'AROMA'); }
+  else { f = S.xc === 1 ? 1 : 0; col = S.xc ? '#ffd23a' : '#d8f4ff'; lab = S.xc === 1 ? 'TAP!' : 'AROMA'; }
   ctx.beginPath(); ctx.arc(0, 0, 40, -1.5708, -1.5708 + f * 6.2832); ctx.lineCap = 'round'; ctx.lineWidth = 9; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 5; ctx.strokeStyle = col; ctx.stroke();
   ctx.lineJoin = 'round';
   if (tw === 'slosh' || tw === 'gulp') { for (i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(-18, -8 + i * 9); ctx.quadraticCurveTo(-9, -15 + i * 9 + Math.sin(S.t * 8 + i) * 2, 0, -8 + i * 9); ctx.quadraticCurveTo(9, -1 + i * 9, 18, -8 + i * 9); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#bfe6ff'; ctx.stroke(); } }
@@ -102544,6 +102558,7 @@ function drawXBadge(off) { /* GGD-378 ph2 B: the twist badge for the udon trio a
 }
 function drawSodaTwist(off) { /* GGD-378 ph2: the soda's one failable twist, as a badge off Ryo's face (lower right) */
   var C = S.C, tw = C.tw; if (!tw || tw === 'hop') return; sodaEnsure();
+  if (tw === 'tab') { drawTabBadge(off); return; }
   if (tw === 'clog') { if (S.clog) drawClog(off); return; }
   var f, col, lab, i, a;
   ctx.save(); ctx.translate(off.dx, off.dy); ctx.translate(300, 452);
@@ -102555,6 +102570,20 @@ function drawSodaTwist(off) { /* GGD-378 ph2: the soda's one failable twist, as 
   if (tw === 'freeze') { for (i = 0; i < 3; i++) { a = i * 1.0472 + S.t * 0.4; ctx.beginPath(); ctx.moveTo(Math.cos(a) * 16, Math.sin(a) * 16); ctx.lineTo(-Math.cos(a) * 16, -Math.sin(a) * 16); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = '#d8f4ff'; ctx.stroke(); } }
   else { var fl = S.sg === 1 && Math.floor(S.t * 14) % 2 ? 1.12 : 1; ctx.scale(fl, fl); ctx.beginPath(); ctx.moveTo(6, -20); ctx.lineTo(-10, 3); ctx.lineTo(-1, 3); ctx.lineTo(-7, 20); ctx.lineTo(11, -4); ctx.lineTo(2, -4); ctx.closePath(); ctx.fillStyle = S.sg ? '#ffd23a' : '#c8b060'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke(); ctx.scale(1 / fl, 1 / fl); }
   ltext(lab, 0, 56, 17, col, INK, 5, 'center', BANG, 400);
+  ctx.restore();
+}
+function drawTabBadge(off) { /* canned coffee: the can lid seen from above, a pull-tab that lifts while you hold; let go with the ring in the gold arc */
+  if (S.tb === 2) return;
+  var C = S.C, u = S.tb === 1 ? clamp((S.pt - S.tbT) / C.tbT, 0, 1.3) : 0, a0 = -1.5708, ok = u >= C.tlo && u <= C.thi, i;
+  ctx.save(); ctx.translate(off.dx, off.dy); ctx.translate(300, 452);
+  ctx.beginPath(); ctx.arc(0, 0, 46, 0, 7); ctx.fillStyle = 'rgba(40,20,36,.55)'; ctx.fill();
+  ctx.lineCap = 'butt'; ctx.beginPath(); ctx.arc(0, 0, 46, a0 + C.tlo * 6.2832, a0 + C.thi * 6.2832); ctx.lineWidth = 11; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 7; ctx.strokeStyle = ok ? '#ffe650' : '#c8a640'; ctx.stroke();
+  ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, 0, 46, a0, a0 + Math.min(1, u) * 6.2832); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = '#fff6ec'; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0, 4, 30, 21, 0, 0, 7); ctx.fillStyle = '#d4d4d0'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(6, 5, 12, 7, -0.4, 0, 7); ctx.fillStyle = '#9a9a96'; ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
+  ctx.save(); ctx.translate(-14, 4); ctx.rotate(-Math.min(1, u) * 0.9 - 0.1); rr(-2, -9, 28, 12, 6); ctx.fillStyle = '#eceae4'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke(); ctx.beginPath(); ctx.arc(20, -3, 3.5, 0, 7); ctx.fillStyle = '#555'; ctx.fill(); ctx.restore();
+  if (u > 1.0) for (i = 0; i < 3; i++) wisp(-10 + i * 10, -14, 14, 0.8, 3);
+  ltext(S.tb === 1 ? (u < C.tlo ? 'LIFT...' : ok ? 'NOW!' : 'TOO LATE') : 'HOLD TO LIFT', 0, 64, 16, ok ? '#ffe650' : '#fff6ec', INK, 5, 'center', BANG, 400);
   ctx.restore();
 }
 function drawClog(off) { /* GGD-378 ph2: fruit milk, pulp jams the straw: a straw with a pink plug and a draining ring, off Ryo's face; tap to blow it out */
@@ -103298,8 +103327,8 @@ function drawGauge() {
   var C = S.C, g = C.game, noodles = g === 'noodles', soda = g === 'soda', bite = g === 'bite';
   var v = bite ? clamp(S.p, 0, 1) : clamp(dangerLevel(), 0, 1), gx = 24, gy = 618, gw = 342, gh = 28;
   if (bite) drawBiteHud(gx, gy, gw, gh); else {
-  ltext(noodles ? 'HEAT' : soda ? 'FIZZ' : bite ? 'TIME' : 'SIP LIMIT', gx + 2, gy - 17, 12, '#fff6ec', INK, 4, 'left', LAT);
-  ltext(noodles ? '\u71b1\u3055  stop before the red' : soda ? 'burp in the gold' : bite ? 'mash before it runs out' : 'let go before the red', gx + gw, gy - 17, 12, '#fff6ec', INK, 4, 'right', JPF);
+  ltext(noodles ? 'HEAT' : soda ? (C.kind === 'cancoffee' ? 'HEAT' : 'FIZZ') : bite ? 'TIME' : 'SIP LIMIT', gx + 2, gy - 17, 12, '#fff6ec', INK, 4, 'left', LAT);
+  ltext(noodles ? '\u71b1\u3055  stop before the red' : soda ? (C.kind === 'cancoffee' ? 'blow it cool in the gold' : 'burp in the gold') : bite ? 'mash before it runs out' : 'let go before the red', gx + gw, gy - 17, 12, '#fff6ec', INK, 4, 'right', JPF);
   box(gx, gy, gw, gh, '#2a2438', 14, 4);
   ctx.save(); rr(gx + 2, gy + 2, gw - 4, gh - 4, 12); ctx.clip();
   [[0, 0.6, '#5ed46a'], [0.6, 0.85, '#ffcf40'], [0.85, 1, '#ff4a2a']].forEach(function (z) { ctx.globalAlpha = 0.28; ctx.fillStyle = z[2]; ctx.fillRect(gx + 2 + (gw - 4) * z[0], gy, (gw - 4) * (z[1] - z[0]), gh); });
@@ -103315,7 +103344,7 @@ function drawGauge() {
   var y2 = 662;
   function bar(x, w, label, f, col) { box(x, y2, w, 20, '#2a2438', 10, 3); ctx.save(); rr(x + 1.5, y2 + 1.5, Math.max(0, (w - 3) * clamp(f, 0, 1)), 17, 8); ctx.fillStyle = col; ctx.fill(); ctx.restore(); ltext(label, x + 9, y2 + 10.5, 11.5, '#fff6ec', INK, 3.5, 'left', LAT); }
   if (noodles) bar(24, 342, 'BOWL  ' + Math.round(clamp(S.p, 0, 1) * 100) + '%', S.p, S.C.curry ? '#e0892a' : '#e8c46a');
-  else if (soda) { bar(24, 168, (isBottleKind(C.kind) ? 'BOTTLE  ' : 'CAN  ') + Math.round(clamp(S.p, 0, 1) * 100) + '%', S.p, C.kind === 'cola' ? '#c41818' : C.kind === 'orange' ? '#ff8a1a' : C.kind === 'energy' ? '#c8e020' : C.kind === 'cmilk' ? '#c08a56' : C.kind === 'fmilk' ? '#f48aaa' : '#8fd8ff'); bar(204, 162, C.kind === 'ramune' ? 'MARBLE' : 'FIZZ', S.fizz, zoneCol(S.fizz)); }
+  else if (soda) { bar(24, 168, (isBottleKind(C.kind) ? 'BOTTLE  ' : 'CAN  ') + Math.round(clamp(S.p, 0, 1) * 100) + '%', S.p, C.kind === 'cola' ? '#c41818' : C.kind === 'orange' ? '#ff8a1a' : C.kind === 'energy' ? '#c8e020' : C.kind === 'cmilk' ? '#c08a56' : C.kind === 'fmilk' ? '#f48aaa' : C.kind === 'cancoffee' ? '#8a5a34' : '#8fd8ff'); bar(204, 162, C.kind === 'ramune' ? 'MARBLE' : C.kind === 'cancoffee' ? 'HEAT' : 'FIZZ', S.fizz, zoneCol(S.fizz)); }
   else if (bite) drawBiteChips(y2);
   else { bar(24, 106, 'CUP', S.L, '#8a5a34'); bar(142, 106, C.ice ? 'NO STEAM' : 'STEAM', C.ice ? 0.35 + 0.25 * S.L : S.temp, C.ice ? '#8fd8ff' : '#e9f4ff'); bar(260, 106, 'BITTER', S.bitR / 1.4, '#9ab04a'); }
 }
@@ -103331,7 +103360,7 @@ function drawButton() {
   ltext(g === 'coffee' || g === 'soda' || (g === 'bite' && biteHoldStep()) ? 'HOLD' : 'TAP', 0, -8, 30, '#fff6ec', INK, 7, 'center', BANG, 400);
   jtext(g === 'noodles' ? '\u30ba\u30eb' : g === 'soda' ? '\u3054\u304f\u3063' : g === 'bite' ? '\u3082\u3050' : '\u3054\u304f\u3063', 0, 24, 19, '#ffe9b8', INK, 5, 0);
   ctx.restore();
-  ltext(g === 'noodles' ? 'TAP fast to slurp   ·   STOP to blow it cool' : g === 'soda' ? 'HOLD to chug   ·   TAP to burp when the fizz is in the gold' : g === 'bite' ? biteHowTo() : 'HOLD to sip   ·   LET GO before it turns', 195, 828, 11.5, '#fff6ec', INK, 4, 'center', LAT, 800);
+  ltext(g === 'noodles' ? 'TAP fast to slurp   ·   STOP to blow it cool' : g === 'soda' ? (C.kind === 'cancoffee' ? (S.tb === 2 ? 'HOLD to sip   \u00b7   TAP to blow when the heat is in the gold' : 'HOLD to lift the tab   \u00b7   LET GO in the gold arc') : 'HOLD to chug   \u00b7   TAP to burp when the fizz is in the gold') : g === 'bite' ? biteHowTo() : 'HOLD to sip   ·   LET GO before it turns', 195, 828, 11.5, '#fff6ec', INK, 4, 'center', LAT, 800);
 }
 function drawRipples() {
   S.ripples.forEach(function (r) { var a = (S.t - r.t0) / 0.4; ctx.beginPath(); ctx.arc(r.x, r.y, 26 + a * 44, 0, 7); ctx.lineWidth = 5 * (1 - a) + 1; ctx.strokeStyle = 'rgba(255,255,255,' + (0.85 * (1 - a)) + ')'; ctx.stroke(); });
@@ -103686,7 +103715,7 @@ function close() {
   var q = AFTER; AFTER = []; q.forEach(function (f) { try { f(res); } catch (e3) {} });
 }
 var AFTER = [];
-root.EATG = { dpr: function () { return DPR; }, sim: function (n, m, sd) { return S ? null : (function (r) { S = null; return r; })(simulate(n, m, sd)); }, open: open, close: close, after: function (f) { if (OPT) AFTER.push(f); else f(); }, busy: function () { return !!OPT; }, has: function (n) { return !!ITEMS[n === 'melon' ? 'melonbread' : n]; }, quit: function () { quitRun(); }, state: function () { return S ? { ph: S.ph, pt: S.pt, rt: S.rt, res: S.res, cause: S.cause, p: S.p, fizz: S.fizz, clog: S.clog, xc: S.xc, xs: S.xs, pot: S.pot, xok: S.xok, flaw: S.flaw, shk: S.t < (S.shakeUntil || 0), b2: S.b2 ? { i: S.b2.i, k: (S.b2.q[S.b2.i] || {}).k || '', bad: !!(S.b2.q[S.b2.i] || {}).bad, b: S.b2.b, n: S.b2.n, ch: S.b2.ch, co: S.b2.co, ms: S.b2.ms, tw: S.b2.cf.tw, hold: S.b2.hold, cued: S.b2.cued, sv: S.b2.sv, crk: S.b2.crk >= 0, wob: S.b2.wob } : null, pr: S.pr ? { step: S.pr.step, st: S.pr.st, pts: S.pr.pts, res: S.pr.res, r2: S.pr.r2, ti: S.pr.ti, tst: S.pr.tst, lvl: S.pr.lvl, mk: S.pr.mk, tw: S.pr.tw, fin: S.pr.fin, skipped: S.pr.skipped, grade: prepGrade()[0], bonus: prepBonus() } : null } : null; }, skip: function () { prepSkip(); } };
+root.EATG = { dpr: function () { return DPR; }, sim: function (n, m, sd) { return S ? null : (function (r) { S = null; return r; })(simulate(n, m, sd)); }, open: open, close: close, after: function (f) { if (OPT) AFTER.push(f); else f(); }, busy: function () { return !!OPT; }, has: function (n) { return !!ITEMS[n === 'melon' ? 'melonbread' : n]; }, quit: function () { quitRun(); }, state: function () { return S ? { ph: S.ph, pt: S.pt, rt: S.rt, res: S.res, tb: S.tb, tbT: S.tbT, cause: S.cause, p: S.p, fizz: S.fizz, clog: S.clog, xc: S.xc, xs: S.xs, pot: S.pot, xok: S.xok, flaw: S.flaw, shk: S.t < (S.shakeUntil || 0), b2: S.b2 ? { i: S.b2.i, k: (S.b2.q[S.b2.i] || {}).k || '', bad: !!(S.b2.q[S.b2.i] || {}).bad, b: S.b2.b, n: S.b2.n, ch: S.b2.ch, co: S.b2.co, ms: S.b2.ms, tw: S.b2.cf.tw, hold: S.b2.hold, cued: S.b2.cued, sv: S.b2.sv, crk: S.b2.crk >= 0, wob: S.b2.wob } : null, pr: S.pr ? { step: S.pr.step, st: S.pr.st, pts: S.pr.pts, res: S.pr.res, r2: S.pr.r2, ti: S.pr.ti, tst: S.pr.tst, lvl: S.pr.lvl, mk: S.pr.mk, tw: S.pr.tw, fin: S.pr.fin, skipped: S.pr.skipped, grade: prepGrade()[0], bonus: prepBonus() } : null } : null; }, skip: function () { prepSkip(); } };
 
 /* ================= tiny synth (live play uses it; capture renders the same events offline) ================= */
 var NOISE = null;
