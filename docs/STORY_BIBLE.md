@@ -251,7 +251,7 @@ Each entry gives role, allegiance by chapter, voice with quoted lines, relations
 | Syndicate | #4070dc (blue) | "High-Score" Jin | Chip (runner), Ogata, Kanzaki | NE: Chūō-dōri East, East Side Street, North-East Blocks, The Neon Strip; base Neon Game Center | `c2_suit` |
 | Riders (Bōsōzoku) | #1f7a72 (teal) | Foreman Masa | Sada (dispatcher) | SE: East Canal Bridge, Minato-sō Street, South Quay, Depot Approach; base Subway Freight Depot | `c2_boso` |
 
-Quadrants come from git 47efab4e (FFF_C2QUAD). The middle band (Genji's gym, the laundry, the shopping street) is permanently neutral (Erik canon, Nov 24, 2026). Regular Punks wear purple tokkōfuku; red is the faction color (Erik canon, Nov 28, 2026). See contradiction 11 about the Riders' color.
+Quadrants come from git 47efab4e (FFF_C2QUAD). The middle band (Genji's gym, the laundry, the shopping street) is permanently neutral (Erik canon, Nov 24, 2026). Regular Punks wear purple tokkōfuku; red is the faction color (Erik canon, Nov 28, 2026). Riders' faction color is teal #1f7a72 (final, Erik, Dec 14, 2026); see contradiction 11 for the open uniform question.
 
 ### 5.3 Corruption rules (Chapter 2)
 - Every Ch2 citizen shows the corruption (look, lines and portrait) of **the specific boss who controls their street or building**: purple glow and tint, empty glowing purple eyes, no smiles in possessed portraits, faint purple threads.
@@ -345,7 +345,7 @@ A gray-robed "miracle cure" is spreading among dockers. Tatsumi's shed is the ba
    - Endo: Endo Taku (Ch1) and Endō (the depot clerk, L65128).
    - Also reused: Haru, Nao, Mori, Ren, Jun, Rei, Mio, Sora, Kenji, Koji/Kōji.
 10. **Genji's tone about the dark.** Erik said (Dec 11, 2026) that Genji talks as if the town has carried the dark for years when it is recent. Lines to review: L32596 ("Haven't seen one since your grandfather's day") and L45263 ("The Wardens chained it shut long before your grandfather.").
-11. **Riders' color.** Faction color teal #1f7a72 (and "Riders teal -> Punk red", git 12e4f65a) vs "Masa's orange Riders" (git a9e818b9 and 0354834e, FFF_LOOK). Decide whether orange is the uniform and teal the faction color, then write it here.
+11. **Riders' color.** Settled for the faction color: teal #1f7a72 is final for the Riders (Erik, Dec 14, 2026). It is used for Masa's takeover thread, glow and wash and on the Map. Still open: the uniform. "Masa's orange Riders" (git a9e818b9 and 0354834e, FFF_LOOK) may stay as the uniform color. Decide that, then write it here.
 
 ---
 
