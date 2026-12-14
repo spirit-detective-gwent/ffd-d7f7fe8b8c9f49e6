@@ -66247,10 +66247,11 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   L.dtun = { lights: [[800, 300, 300, '255,150,60'], [300, 640, 300, '255,214,150'], [380, 240, 260, '255,214,150'], [1220, 240, 260, '255,214,150']], dark: 0.55, sh: { floor: '#565258', wall: 'brick', side: '#3a3036', seed: 20 },
     wall: function (g, r) { doorN(g, 175, '\u4f11\u61a9'); doorN(g, 1337, '\u7a4d\u8377'); /* the old subway arch */ g.fillStyle = '#0c0b10'; g.beginPath(); g.moveTo(520, WALL); g.lineTo(520, 160); g.arc(800, 160, 280, Math.PI, 0); g.lineTo(1080, WALL); g.closePath(); g.fill();
       g.strokeStyle = '#4a3428'; g.lineWidth = 16; g.beginPath(); g.arc(800, 160, 288, Math.PI, 0); g.stroke(); var gr = g.createRadialGradient(800, 260, 10, 800, 260, 260); gr.addColorStop(0, 'rgba(255,150,60,.25)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(520, 0, 560, WALL);
-      for (var i = 0; i < 6; i++) { g.fillStyle = 'rgba(255,190,90,' + (0.7 - i * 0.1) + ')'; g.beginPath(); g.arc(800 + (i % 2 ? 60 : -60) * (1 - i / 6), 300 - i * 26, 6 - i * 0.7, 0, 7); g.fill(); } wallLamp(g, 380, 170); wallLamp(g, 1220, 170); },
+      for (var i = 0; i < 6; i++) { g.fillStyle = 'rgba(255,190,90,' + (0.7 - i * 0.1) + ')'; g.beginPath(); g.arc(800 + (i % 2 ? 60 : -60) * (1 - i / 6), 300 - i * 26, 6 - i * 0.7, 0, 7); g.fill(); } wallLamp(g, 380, 170); wallLamp(g, 1220, 170); sign(g, 372, 204, 108, 34, '#e0b02a', '\u914d\u96fb\u76e4', '#2a2a30', 22); /* GGD-356: the breaker cabinet's sign (above the cabinet's painted top) */ },
     floor: function (g, r) { rails(g, 800, WALL - 10, SOUTH); for (var i = 0; i < 30; i++) { g.fillStyle = 'rgba(30,26,30,' + (0.2 + r() * 0.3) + ')'; g.beginPath(); g.ellipse(150 + r() * 1300, 380 + r() * 660, 6 + r() * 10, 4 + r() * 6, 0, 0, 7); g.fill(); } puddle(g, 600, 860, 80, 18); },
     props: [
       { t: 'lamp', x: 300, y: 600, solid: 0 },
+      { t: 'lockers', x: 380, y: 400, w: 92, d: 34, n: 2, col: '#6f7458' }, /* GGD-356: the breaker cabinet (freight-lift power) */
       { t: 'drums', x: 140, y: 760, w: 140, d: 40, n: 2, cols: ['#5a4a3a', '#3a3a40'] }, { t: 'crates', x: 1240, y: 900, w: 220, d: 70, n: 2, hi: 2, col: '#6e5a44' },
       { t: 'cone', x: 640, y: 420, w: 32, d: 16 }, { t: 'cone', x: 930, y: 420, w: 32, d: 16 },
       { t: 'jack', x: 1200, y: 520, ins: { id: 'rails', lab: 'Look', fx: 'rumble', say: [['', 'Ryo puts a hand on the rail. Far down the dark, something heavy rolls. The rail hums under his palm.'], ['aoi', 'That line was closed before we were born.']] } }
@@ -98620,6 +98621,79 @@ root.c2TerrOwner = c2TerrOwner;
   var KEYROOM = { dcrate: 'cold', dbay: 'loft' }; DP.KEYROOM = KEYROOM;
   DP.downIn = function (k) { var S = c2S(); return Object.keys(S.f).filter(function (q) { return q.indexOf('dp356_' + k + '_') === 0 && S.f[q]; }).length; };
   dv('patrol:ready:' + DP.PATROL_TOTAL);
+})(window);
+/* GGD-356 (3) Masa-themed Library-style events, on every route until the seal:
+ *  key gates  - Cold store (padlock: a Crate-stack Rider carries the key), Dispatch loft (chain: a Loading-bay Rider), Lift anteroom (lift gate: Hiro's spare key);
+ *  safe room  - the Break room: no patrols, a Rest spot on the futon (hot barley tea, back to full HP) next to the vending machine;
+ *  rescue     - Hiro, the depot mechanic, zip-tied to the Parts cage mesh by its two Riders; clear them, cut him free, he gives the lift key;
+ *  power      - the Tunnel spur's breaker cabinet (配電盤): throw it and the Loading bay's No. 2 roll door runs as a freight lift to the Lift anteroom and back.
+ * Keys are mirrored into the Night Shift clue state (FFF_NS.giveKey) so the Nails route's own door checks open too. */
+(function (root) { 'use strict';
+  var DP = root.FFF_DEP356; if (!DP) return;
+  function dv(k) { try { ev('world:dep356:' + k); } catch (e) {} }
+  function E() { var S = c2S(); S.e = S.e || {}; return S.e; }
+  function ST() { var e = E(); if (!e.dp || typeof e.dp !== 'object') e.dp = {}; return e.dp; }
+  function on() { try { return (typeof chN !== 'function' || chN() === 2) && !E().seal_depot; } catch (e) { return false; } }
+  function sv() { try { save(); } catch (e) {} }
+  function snd(n, g) { try { AU.play(n, { gain: g == null ? 0.5 : g }); } catch (e) {} }
+  function busy() { return !!(W.dgFight || W.dlg || W.busy || W.cut || W.fading || W.paused || W.c2busy); }
+  function talk(lines, done) { W.dlg = true; W.path = []; try { if (W.ryo) W.ryo.v = 0; } catch (e) {} scene(null, lines, function () { W.dlg = false; if (done) try { done(); } catch (e) { dv('err:done:' + (e && e.message)); } }); }
+  var KEYN = { cold: 'Cold-store key', loft: 'Loft key', lift: 'Lift key' };
+  function haveKey(k) { if (ST()['key_' + k]) return true; try { var NS = root.FFF_NS; if (NS && NS.haveKey && NS.haveKey(k)) return true; } catch (e) {} return false; }
+  function giveKey(k, why) { if (haveKey(k)) return false; ST()['key_' + k] = 1; var shown = false; try { var NS = root.FFF_NS; if (NS && NS.giveKey) shown = NS.giveKey(k, why); } catch (e) {} sv(); if (!shown) { snd('pickup', 0.7); try { toast(KEYN[k] + ' \u00b7 ' + why); } catch (e) {} } dv('key:' + k); return true; }
+  DP.haveKey = haveKey; DP.giveKey = giveKey; DP.ST = ST;
+  var GATES = {
+    s2_d_cold: { room: 'dcrate', key: 'cold', line: [['ryo', 'Padlocked.'], ['aoi', 'One of the Riders in the crate stacks has the key.']] },
+    s2_d_loft: { room: 'dbike', key: 'loft', line: [['ryo', 'Chained shut.'], ['aoi', 'The loft key\u2019s on one of the Loading bay crew.']] },
+    s2_d_ant: { room: 'dman', key: 'lift', line: [['ryo', 'Lift gate. Locked.'], ['aoi', 'A mechanic would carry a spare. Somebody has to keep this place running.']] } };
+  DP.GATES = GATES;
+  function gateShut(k, a) { var g = GATES[a]; return !!(g && g.room === k && on() && !haveKey(g.key)); }
+  DP.LOCKF.push(gateShut);
+  /* the spots: built on every pop from the save, so tags and the map follow the state */
+  var HIRO = [900, 760];
+  function spotsFor(k) { var s = ST(), o = [];
+    if (k === 'dbreak') o.push({ id: 'dp_rest', r: [150, 760, 420, 950], at: [470, 880], face: 2, lab: 'Rest' });
+    if (k === 'dcage' && on() && !s.rescued) o.push({ id: 'dp_hiro', r: [HIRO[0] - 60, HIRO[1] - 150, HIRO[0] + 60, HIRO[1] + 10], at: [HIRO[0], HIRO[1] + 70], face: 3, lab: 'Talk' });
+    if (k === 'dtun') o.push({ id: 'dp_power', r: [370, 250, 500, 440], at: [435, 470], face: 3, lab: s.power ? 'Breaker \u00b7 on' : 'Breaker' });
+    if (k === 'dbay' && s.power) o.push({ id: 'dp_lift', r: [760, 88, 1020, 375], at: [890, 400], face: 3, lab: 'Freight lift' });
+    if (k === 'dant' && s.power) o.push({ id: 'dp_lift', r: [500, 88, 630, 400], at: [565, 430], face: 3, lab: 'Freight lift' });
+    return o; }
+  function hiroNpc() { if (!W.c2n) W.c2n = {}; if (W.c2n.hiro && W.c2n.hiro.el && W.c2n.hiro.el.isConnected) return W.c2n.hiro; if (!IMG.ns_hire_hiro_map) { dv('err:hiro:noart'); return null; }
+    var s = c2Npc('ns_hire_hiro', HIRO[0], HIRO[1], Math.PI / 2); s.el.classList.add('dp356npc'); W.c2n.hiro = s; (W.ints = W.ints || []).push(s); return s; }
+  function dress() { var k = DP.room(); if (!DP.inDep(k)) return; var D = INT['c2_nq_' + k]; if (!D) return;
+    D.spots = (D.spots || []).filter(function (q) { return !/^dp_/.test(q.id); }).concat(spotsFor(k));
+    if (k === 'dant') D.spots.forEach(function (q) { if (q.id === 's2_d_shut') q.r = ST().power ? [640, 88, 1100, 400] : [500, 88, 1100, 400]; });
+    if (k === 'dcage' && on() && !ST().rescued) hiroNpc();
+    if (k === 'dbreak' && !ST().safeTip) { ST().safeTip = 1; sv(); setTimeout(function () { try { helpTip('dpsafe', { t: 'Safe room', h: '<p>The Break room is a <b>safe room</b>: no patrols come in here.</p><p><b>Rest</b> on the futon to get back to full HP. The vending machine still works.</p>' }); } catch (e) {} }, 700); }
+    try { if (typeof tagsBuild === 'function') tagsBuild(); } catch (e) {} }
+  DP.dress = dress;
+  /* keep the Rider spots clear of Hiro in the Parts cage */
+  var sp0 = DP.spots; DP.spots = function (k, n) { var r = sp0(k, n + (k === 'dcage' ? 2 : 0)); if (k === 'dcage') r = r.filter(function (p) { return Math.hypot(p[0] - HIRO[0], p[1] - HIRO[1]) > 260; }).slice(0, n); return r; };
+  if (typeof c2Pop === 'function') { var pop0 = c2Pop; c2Pop = function () { var r = pop0.apply(this, arguments); try { dress(); } catch (e) { dv('err:dress:' + (e && e.message)); } return r; }; }
+  /* the patrol key drops: the first Rider down in the room carries it */
+  /* a won patrol fight is recorded here too (dgAfter writes c2S().f, or the refill visit when the depot has been refilled) */
+  if (typeof dgAfter === 'function') { var da0 = dgAfter; dgAfter = function (win, st) { try { var c = st && st.ctx; if (win && c && !st.escaped && c.dg === 'c2') { var d = ST(); d.down = d.down || {}; (c.dgks || [c.dgk]).forEach(function (k) { if (/^dp356_/.test(String(k))) { d.down[k] = 1; dv('down:' + k); } }); } } catch (e) {} return da0.apply(this, arguments); }; }
+  var dn0 = DP.downIn; DP.downIn = function (k) { var d = ST().down || {}; return Math.max(dn0(k), Object.keys(d).filter(function (q) { return q.indexOf('dp356_' + k + '_') === 0; }).length); };
+  function drops() { if (!on() || busy()) return; Object.keys(DP.KEYROOM).forEach(function (k) { var key = DP.KEYROOM[k]; if (!haveKey(key) && DP.downIn(k) > 0) giveKey(key, k === 'dcrate' ? 'off a Crate-stack Rider' : 'off a Loading-bay Rider'); }); }
+  if (typeof c2Frame === 'function') { var fr0 = c2Frame, t0 = 0; c2Frame = function () { var r = fr0.apply(this, arguments); var n = Date.now(); if (n - t0 > 400) { t0 = n; try { if (DP.inDep()) drops(); } catch (e) {} } return r; }; }
+  function moveRoom(to, at, tag) { if (W.fading) return; W.dlg = true; W.path = []; dv('lift:' + tag);
+    var go = function () { try { c2Go(to, at); } catch (e) { dv('err:lift:' + (e && e.message)); } };
+    if (typeof intFade === 'function') intFade(function () { W.dlg = false; go(); snd('door', 0.5); }, function () { dv('lift:in:' + to); }); else { W.dlg = false; go(); } }
+  function act(k, a) {
+    if (gateShut(k, a)) { if (busy()) return true; snd('clash', 0.3); dv('gate:locked:' + a); talk(GATES[a].line); return true; }
+    if (a === 'dp_rest') { dv('rest'); var full = SAVE.hp >= MAXHP; talk(full ? [['aoi', 'You\u2019re fine. Sit anyway.'], ['', 'Ryo sits on the futon for a minute. Nobody comes in. The kettle ticks.']] : [['', 'Ryo drops onto the futon. Aoi pours two cups of hot barley tea from the kettle. Nobody comes in here.'], ['aoi', 'Drink. Then we go.']], function () { if (full) return; var L0 = C2_HEAL_LBL; C2_HEAL_LBL = 'Hot barley tea\u2026'; try { c2Heal(0); } finally { C2_HEAL_LBL = L0; } dv('rest:heal'); }); return true; }
+    if (a === 'dp_hiro') { var left = (W.dgF || []).filter(function (f) { return DP.isMine(f) && f.key.indexOf('dp356_dcage_') === 0 && !c2S().f[f.key]; }).length;
+      if (left) { dv('hiro:wait:' + left); talk([['ns_hire_hiro', 'Behind you! Those two put me in here. Deal with them first!']]); return true; }
+      dv('hiro:free'); talk([['', 'The mechanic\u2019s wrists are zip-tied to the cage mesh. Ryo saws the ties through on a cut edge of the wire. The man shakes his hands out.'], ['ns_hire_hiro', 'Hiro. I fix the forklifts, the lift, all of it. Masa\u2019s boys tied me up here when I wouldn\u2019t keep my mouth shut.'],
+        ['ns_hire_hiro', 'Here. The spare lift key. And the breaker in the Tunnel spur, throw it and the No. 2 bay door runs as a freight lift again.'], ['aoi', 'Get out through the yard. Don\u2019t stop.'], ['ns_hire_hiro', 'Wasn\u2019t planning to.']],
+        function () { ST().rescued = 1; giveKey('lift', 'from Hiro'); sv(); var s = W.c2n && W.c2n.hiro; if (s && s.el) { try { s.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, fill: 'forwards' }); } catch (e) {} setTimeout(function () { try { s.el.remove(); } catch (e) {} W.c2n.hiro = null; }, 650); } dress(); }); return true; }
+    if (a === 'dp_power') { if (ST().power) { talk([['', 'The breaker is up. The freight lift hums somewhere behind the walls.']]); return true; }
+      dv('power:on'); snd('clash', 0.5); talk([['', 'The breaker cabinet under the \u914d\u96fb\u76e4 sign. One lever is taped FREIGHT LIFT. Ryo hauls the big lever up. Somewhere deep in the building, a motor coughs and catches.'], ['aoi', 'The Loading bay\u2019s No. 2 door. That\u2019s a lift. It goes straight up to the anteroom.']], function () { ST().power = 1; sv(); try { toast('Freight lift powered \u00b7 Loading bay \u21c4 Lift anteroom'); } catch (e) {} dress(); }); return true; }
+    if (a === 'dp_lift') { if (!ST().power) return true; if (k === 'dbay') moveRoom('dant', [565, 520, 0], 'up'); else moveRoom('dbay', [890, 520, 0], 'down'); return true; }
+    return false; }
+  if (typeof c2Act === 'function') { var act0 = c2Act; c2Act = function (a) { try { var k = DP.room(); if (DP.inDep(k) && act(k, a)) return; } catch (e) { dv('err:act:' + (e && e.message)); } return act0.apply(this, arguments); }; }
+  DP.act = act;
+  dv('events:ready');
 })(window);
 /* @@FFF_DEP356_END */
 })(this);
