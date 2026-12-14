@@ -65229,7 +65229,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     var spots = [{ id: 'exit', r: [719, 1062, 881, 1125], at: [800, 1088], face: 0 }];
     if (extra && extra.spots) spots = spots.concat(extra.spots);
     INT[id] = Object.assign({ id: id, n: NAMES[k], w: RW, h: RH, src: 'world/nq_' + k + '.paint', tiles: 1, cell: 15, dg: 'c2', c2: k, deep: 1, safe: 1, mus: 'c2night', nq: 1, s2: 1, s2dep: 1,
-      open: [[112, 312, 1488, 1062], [725, 1062, 875, 1125]], 'in': [800, 960, 3], back: [800, 960, 3], /* GGD-339: was [800,1025] (Aoi spawned inside the exit rect) */
+      open: [[112, 345, 1488, 1062], [725, 1062, 875, 1125]], /* GGD-356: was y 312 (the wall band was walkable; 345 = the 15 px walk-grid row under the painted wall foot) */ 'in': [800, 960, 3], back: [800, 960, 3], /* GGD-339: was [800,1025] (Aoi spawned inside the exit rect) */
       block: BLOCKS[k] || [], spots: spots }, extra || {});
     INT[id].spots = spots;
     INT[id].base = INT[id].block;
@@ -65381,10 +65381,17 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     var back = to === ((ORIGIN[k] && ORIGIN[k].k) || BACK[k]) && via !== 'fwd';
     var land = back ? linkIn(to, k) : 'exit';
     if (!back) ORIGIN[to] = { k: k, a: via };
-    var L0 = null; try { L0 = null; } catch (e0) {}
-    try { if (typeof c2Go === 'function') c2Go(to, [800, 960, 3]); } catch (eG) { ev('world:s2p5:err:go:' + (eG && eG.message)); return false; }
-    settleParty(to, land);
-    later(60, function () { if (room() === to) settleParty(to, land); });
+    /* GGD-356 (Erik): every room-to-room door is the Library's libThrough: the interior fade, the room swaps under black, the door sound */
+    function go() {
+      try { if (typeof c2Go === 'function') c2Go(to, [800, 960, 3]); } catch (eG) { ev('world:s2p5:err:go:' + (eG && eG.message)); return false; }
+      settleParty(to, land);
+      later(60, function () { if (room() === to) settleParty(to, land); });
+      return true;
+    }
+    if (W.fading) return false;
+    if (typeof intFade !== 'function' || P5.noFade) return go();
+    W.dlg = true; W.path = []; ev('world:s2p5:door:' + k + '>' + to);
+    intFade(function () { W.dlg = false; go(); try { AU.play('door', { gain: 0.45 }); } catch (eA) {} }, function () { ev('world:s2p5:door:in:' + to); });
     return true;
   }
   function goDoor(a) {
@@ -66227,15 +66234,15 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       { t: 'desk', x: 920, y: 620, w: 380, d: 100, H: 50, col: '#5a4a3c', papers: 3, lamp: 1 },
       { t: 'filing', x: 1010, y: 460, w: 192, d: 50, n: 3 }, { t: 'cartons', x: 140, y: 960, w: 180, d: 50, n: 3, hi: 2 }
     ] };
-  L.dbreak = { lights: [[560, 300, 360, '255,224,170'], [1000, 300, 360, '255,224,170'], [730, 720, 420, '255,230,190'], [1310, 520, 260, '170,220,255']], sh: { floor: '#74695c', wallCol: '#a39a88', band: '#6a7a6e', side: '#4a464c', seed: 19 },
+  L.dbreak = { lights: [[560, 300, 360, '255,224,170'], [1000, 300, 360, '255,224,170'], [730, 720, 420, '255,230,190'], [1225, 520, 260, '170,220,255']], sh: { floor: '#74695c', wallCol: '#a39a88', band: '#6a7a6e', side: '#4a464c', seed: 19 },
     wall: function (g, r) { doorN(g, 1312, '\u6a2a\u5751'); poster(g, 180, 130, 110, 130, '\u4f11\u61a9'); poster(g, 320, 150, 90, 110, '\u5b89\u5168'); clock(g, 760, 130); wallLamp(g, 560, 160); wallLamp(g, 1000, 160); },
     floor: function (g, r) { rect(g, 520, 560, 420, 300, 'rgba(70,90,60,.35)'); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 3; g.strokeRect(530, 570, 400, 280); },
     props: [
-      { t: 'vending', x: 1260, y: 420, ins: { id: 'vend', lab: 'Look', fx: 'can', say: [['', 'The vending machine takes Ryo\u2019s coin and drops a can of hot barley tea. Then it drops a second one.'], ['ryo', 'One for you.'], ['aoi', '\u2026Thank you.']], give: 1 } },
+      { t: 'vending', x: 1170, y: 420, w: 110, d: 60, /* GGD-356: was x 1260, half across the Tunnel-spur door (1312-1424); w/d = the painted 110x60 body (the footprint defaulted to 60x40, so the right half was walkable) */ ins: { id: 'vend', lab: 'Look', fx: 'can', say: [['', 'The vending machine takes Ryo\u2019s coin and drops a can of hot barley tea. Then it drops a second one.'], ['ryo', 'One for you.'], ['aoi', '\u2026Thank you.']], give: 1 } },
       { t: 'table', x: 590, y: 680, w: 280, d: 110, cards: 1, ins: { id: 'cards', lab: 'Look', fx: 'cards', say: [['', 'A hanafuda game left mid-hand. The pot is a stack of ten-yen coins and one bus pass.']] } },
       { t: 'futon', x: 150, y: 820, w: 260, d: 120, solid: 1 },
       { t: 'table', x: 150, y: 480, w: 200, d: 80, kettle: 1, ins: { id: 'kettle', lab: 'Look', fx: 'steam', say: [['', 'The kettle\u2019s on. Somebody always keeps it on.']] } },
-      { t: 'lockers', x: 1000, y: 920, w: 280, d: 34, n: 6, col: '#7a6a5a' }, { t: 'tv', x: 1060, y: 480, w: 140, d: 50 }
+      { t: 'lockers', x: 1000, y: 920, w: 280, d: 34, n: 6, col: '#7a6a5a' }, { t: 'tv', x: 930, y: 480, w: 140, d: 50 } /* GGD-356: was x 1060 (makes room for the vending machine) */
     ] };
   L.dtun = { lights: [[800, 300, 300, '255,150,60'], [300, 640, 300, '255,214,150'], [380, 240, 260, '255,214,150'], [1220, 240, 260, '255,214,150']], dark: 0.55, sh: { floor: '#565258', wall: 'brick', side: '#3a3036', seed: 20 },
     wall: function (g, r) { doorN(g, 175, '\u4f11\u61a9'); doorN(g, 1337, '\u7a4d\u8377'); /* the old subway arch */ g.fillStyle = '#0c0b10'; g.beginPath(); g.moveTo(520, WALL); g.lineTo(520, 160); g.arc(800, 160, 280, Math.PI, 0); g.lineTo(1080, WALL); g.closePath(); g.fill();
@@ -66299,8 +66306,9 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     R.props.forEach(function (a) { if (a.solid === 0) return; var f = foot(a), up = a.vh != null ? a.vh : vh(a); /* the room is one flat canvas: block the strip the prop's body covers too, so nobody stands "behind" it */
       out.push([Math.round(f[0]), Math.round(Math.max(WALL - 28, f[1] - up)), Math.round(f[0] + f[2]), Math.round(f[1] + f[3])]); }); return out; }
   var VH = { crate: 60, crates: 60, cartons: 40, drum: 30, drums: 30, rack: 150, forklift: 120, jack: 0, desk: 20, bench: 10, lockers: 150, vending: 150, bike: 30, tires: 20, cone: 10,
-    cage: 0, futon: 0, table: 10, tv: 40, workbench: 30, truck: 150, booth: 60, fence: 0, ice: 20, hang: 0, board: 0, filing: 80, safe: 40, hatchF: 0, rug: 0, lamp: 60, pegboard: 0, chainF: 0, cooler: 40, sofa: 20, pallet: 20 };
-  function vh(a) { var b = VH[a.t] != null ? VH[a.t] : 30; if (a.H) b = Math.max(b, a.H * 0.7); if ((a.t === 'crates' || a.t === 'cartons') && a.hi) b *= Math.min(2, a.hi); return Math.min(170, b); }
+    cage: 0, futon: 0, table: 10, tv: 120, workbench: 30, truck: 150, booth: 60, fence: 0, ice: 20, hang: 0, board: 0, filing: 130, safe: 90, hatchF: 0, rug: 0, lamp: 60, pegboard: 0, chainF: 0, cooler: 110, sofa: 20, pallet: 20 };
+  VH.vending = 180; /* GGD-356 (Erik): the water cooler, filing cabinets, vending machines, safe and TV are solid to their full painted height (box3 H), so nobody walks "into" them */
+  function vh(a) { var b = VH[a.t] != null ? VH[a.t] : 30; if (a.H) b = Math.max(b, a.H * 0.7); if ((a.t === 'crates' || a.t === 'cartons') && a.hi) b *= Math.min(2, a.hi); return Math.min(a.t === 'vending' ? 190 : 170, b); }
   function items(k) { var R = L[k]; if (!R) return []; return R.props.filter(function (a) { return a.ins; }).map(function (a) { var f = foot(a); return { k: k, a: a, ins: a.ins, f: f }; }); }
   root.FFF_MDEP_ART = { v: 1, RW: RW, RH: RH, WALL: WALL, SOUTH: SOUTH, L: L, P: P, paint: paint, blocks: blocks, items: items, foot: foot };
 })(typeof window !== 'undefined' ? window : this);
@@ -66346,7 +66354,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     S2P[n] = function (g, sl) { if (!A.paint('dshut', g, { sealed: !!sl, fate: f })) return M.old[n] && M.old[n].apply(this, arguments); }; });
 
   /* ---------- collision + Look spots ---------- */
-  var ITEMS = {}, OPEN = [[112, 312, 1488, 1062]];
+  var ITEMS = {}, OPEN = [[112, 345, 1488, 1062]]; /* GGD-356: the top wall band (y 312-345) is wall, not floor */
   function inR(r, x, y) { return x >= r[0] && x < r[2] && y >= r[1] && y < r[3]; }
   function walk(k, x, y) { var D = INT[C2R[k]]; if (!OPEN.some(function (r) { return inR(r, x, y); })) return false; return !(D.block || []).some(function (b) { return inR([b[0] - 22, b[1] - 10, b[2] + 22, b[3] + 14], x, y); }); }
   function standAt(k, f) { var cx = f[0] + f[2] / 2, cy = f[1] + f[3] / 2;
@@ -66420,7 +66428,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   try { if (typeof IMG !== 'undefined' && typeof wUrl === 'function') { ['D', 'R'].forEach(function (L) { IMG['mdc_' + L] = wUrl('mdc_' + L); if (typeof SHC === 'object') SHC['mdc_' + L] = 4; if (typeof SHR === 'object') SHR['mdc_' + L] = 7; }); } } catch (eS) {}
   /* fighting posts [x, y, pose, (hop x, hop y)]; every fight group stays a pair (no balance change) */
   var POST = {
-    dbay: [[1068, 716, 'drive', 940, 800], [520, 700, 'carry']],
+    dbay: [[900, 860, 'can'], [520, 700, 'carry']], /* GGD-356 (Erik): the forklift driver stands on open floor beside the forklift (was drawn sitting on it) */
     dcrate: [[700, 640, 'cards'], [820, 640, 'cards']], /* one card-game sprite, two men (both are in the fight) */
     dtun: [[620, 720, 'lean'], [930, 700, 'bento']],
     dant: [[720, 690, 'carry'], [880, 690, 'can']]
@@ -102392,4 +102400,5 @@ function synth(ac, dest, n, t, o) {
   root.FFF_ESCINT = { v: 1, hook: hook, WIN_MS: WIN_MS };
 })(window);
 /* @@FFF_ESCINT_END */</script>
+
 </body></html>
