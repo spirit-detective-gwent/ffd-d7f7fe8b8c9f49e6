@@ -54508,6 +54508,7 @@ var GINKO = (function () {
     c2Bouncer = function () {
       try {
         var S = c2S();
+        if (typeof ckRoom === 'function' && ckRoom() === 'club' && !S.f.bouncer1) W.ggdBzClub = 1; /* GGD-369: he was fought inside; the win lands back in the club */
         if (c2Room() === 'town' && !S.f.bouncer1 && !(typeof ckGuardOn === 'function' && ckGuardOn())) {
           if (typeof ckDoorOk === 'function' && ckDoorOk()) { ckEnter(); return; }
           scene(null, [['bouncer', !S.e.genji ? '(through the door) Club\u2019s closed to schoolkids. Walk on.' : '(through the door) Members only tonight. Walk on.', { mood: 'neutral' }]]); ev('world:ggd320:bouncer:door:shut'); return;
@@ -54528,6 +54529,9 @@ var GINKO = (function () {
     } catch (eI) { ev('world:ggd320:err:bouncerin:' + (eI && eI.message)); }
   }
   window.ckBouncerIn = ckBouncerIn;
+  if (typeof ckBouncerWon === 'function') { var bzWon0 = ckBouncerWon; ckBouncerWon = function () { var inC = W.ggdBzClub; W.ggdBzClub = 0;
+      try { if (inC && c2Room() === 'town') { var D = INT.c2_club, a = (D && D['in']) || [300, 2140]; c2Go('club', [a[0], a[1] - 60, 3]); ev('world:ggd369:bouncer:wonInClub'); } } catch (eW) {}
+      return bzWon0.apply(this, arguments); }; }
   if (typeof c2Pop === 'function') { var popBz = c2Pop; c2Pop = function () { var r = popBz.apply(this, arguments); ckBouncerIn(); return r; }; }
   if (typeof c2Tags === 'function') {
     var tagsBz = c2Tags;
@@ -75535,7 +75539,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   TK.depGate = depGate;
   var P4 = root.FFF_S2P4;
   if (P4 && typeof P4.qDone === 'function') { var p4q0 = P4.qDone; P4.qDone = function () { var r = p4q0.apply(this, arguments); try { if (r && depGate()) return false; } catch (e) {} return r; }; }
-  if (typeof c2LmOpen === 'function') { var lmo0 = c2LmOpen; c2LmOpen = function (k) { try { if (k === 'depot' && depGate()) return false; if (nailsRun() && k !== 'arcade' && ORDER.indexOf(k) > 0 && !seal(k) && !pre(k)) return false; } catch (e) {} return lmo0.apply(this, arguments); }; }
+  if (typeof c2LmOpen === 'function') { var lmo0 = c2LmOpen; c2LmOpen = function (k) { try { if (k === 'depot' && depGate()) return false; if (k === 'game' && synGate()) return false; /* GGD-369 */ if (nailsRun() && k !== 'arcade' && ORDER.indexOf(k) > 0 && !seal(k) && !pre(k)) return false; } catch (e) {} return lmo0.apply(this, arguments); }; }
   /* ---------------- Jin: the Game Center floor waits for his streets ---------------- */
   function p6() { return root.FFF_S2P6; }
   function p6Stg() { try { return p6().stg(); } catch (e) { return ''; } }
@@ -76136,7 +76140,9 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function ev2(k) { try { ev('world:tm:' + k); } catch (e) {} }
   function sv2() { try { save(); } catch (e) {} }
   function st() { var e = c2S().e; if (!e.turfmap || typeof e.turfmap !== 'object') e.turfmap = { cap: {}, order: [], pend: {}, shown: {} }; var t = e.turfmap; t.cap = t.cap || {}; t.order = t.order || []; t.pend = t.pend || {}; t.shown = t.shown || {}; return t; }
-  function def(id) { var d = DEF[id]; if (!d) return null; var r = d.blk ? blk(d.blk, d.r) : d.r; return { id: id, name: d.name, sealSize: d.sealSize, r: r, from: d.from || ((r[2] - r[0]) >= (r[3] - r[1]) ? 'w' : 'n'), color: d.color || '214,36,58', glyph: d.glyph || '\u7d05', seal: d.seal || [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2] }; }
+  /* GGD-369: on Jin's run (run_fac 'neo') a street Ryo takes is Jin's: amber seal (jin glyph) and amber blocks on the Map, never Nails' crimson */
+  function neoRun() { try { return c2S().e.run_fac === 'neo'; } catch (eN) { return false; } }
+  function def(id) { var d = DEF[id]; if (!d) return null; var r = d.blk ? blk(d.blk, d.r) : d.r; return { id: id, name: d.name, sealSize: d.sealSize, r: r, from: d.from || ((r[2] - r[0]) >= (r[3] - r[1]) ? 'w' : 'n'), color: neoRun() ? '255,176,64' : (d.color || '214,36,58'), glyph: neoRun() ? '\u4ec1' : (d.glyph || '\u7d05'), seal: d.seal || [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2] }; }
   TM.def = def;
   /* the turned townsfolk (Erik t1467u / t1496u-t1498u): a street Ryo takes for Nails turns via FFF_NT. FFF_NT turns the townsfolk ALREADY standing outdoors
    * on the block in place (no extras); only an empty block gets two added standing townsfolk. Here we only hand FFF_NT the street's full block rect
@@ -76195,9 +76201,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* the Map screen: captured streets as red ink blocks with a small seal (built with the map html, so no loop) */
   function mapCss() { if (document.getElementById('tmcss')) return; var s = document.createElement('style'); s.id = 'tmcss'; s.textContent =
     '.c2map .tmcap{position:absolute;z-index:2;pointer-events:none;background:repeating-linear-gradient(100deg,rgba(214,36,58,.42) 0 6px,rgba(190,26,48,.52) 6px 9px);box-shadow:inset 0 0 0 1.5px rgba(255,110,110,.85);border-radius:3px}' +
-    '.c2map .tmcap b{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;background:#c8243a;color:#fff3e6;font:900 11px/18px serif;text-align:center;border-radius:3px;box-shadow:0 0 0 1px #fff3e6 inset,0 1px 3px rgba(0,0,0,.5);transform:rotate(-6deg)}'; document.head.appendChild(s); }
+    '.c2map .tmcap b{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;background:#c8243a;color:#fff3e6;font:900 11px/18px serif;text-align:center;border-radius:3px;box-shadow:0 0 0 1px #fff3e6 inset,0 1px 3px rgba(0,0,0,.5);transform:rotate(-6deg)}' +
+    '.c2map .tmcap.neo{background:repeating-linear-gradient(100deg,rgba(255,176,64,.42) 0 6px,rgba(214,138,40,.52) 6px 9px);box-shadow:inset 0 0 0 1.5px rgba(255,214,140,.9)}.c2map .tmcap.neo b{background:#c9821e}'; document.head.appendChild(s); }
   function mapAdd(h) { var ids = TM.captured(); if (!ids.length || typeof h !== 'string' || !/class="pmap c2map"/.test(h) || typeof C2W === 'undefined') return h; mapCss(); var add = '';
-    ids.forEach(function (id) { var d = def(id); if (!d) return; var r = d.r; add += '<i class="tmcap" data-tm="' + id + '" style="left:' + (r[0] / C2W.w * 100).toFixed(2) + '%;top:' + (r[1] / C2W.h * 100).toFixed(2) + '%;width:' + ((r[2] - r[0]) / C2W.w * 100).toFixed(2) + '%;height:' + ((r[3] - r[1]) / C2W.h * 100).toFixed(2) + '%"><b>' + d.glyph + '</b></i>'; });
+    ids.forEach(function (id) { var d = def(id); if (!d) return; var r = d.r; add += '<i class="tmcap' + (neoRun() ? ' neo' : '') + '" data-tm="' + id + '" style="left:' + (r[0] / C2W.w * 100).toFixed(2) + '%;top:' + (r[1] / C2W.h * 100).toFixed(2) + '%;width:' + ((r[2] - r[0]) / C2W.w * 100).toFixed(2) + '%;height:' + ((r[3] - r[1]) / C2W.h * 100).toFixed(2) + '%"><b>' + d.glyph + '</b></i>'; });
     return h.replace(/(<div class="pmap c2map"><img[^>]*>)/, '$1' + add); }
   TM.mapHtml = mapAdd;
   function install() {
@@ -80495,6 +80502,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   later(0, function () { if (typeof c2QT === 'function') { var qt0 = c2QT; c2QT = function () { try { var m = marker(); if (m) return m; } catch (e) {} return qt0.apply(this, arguments); }; } });
   /* the Game Center floor waits for the Neon Strip too (tk.js already holds it for ch / es / ne) */
   later(0, function () { if (typeof c2ActC !== 'function') return; var a0 = c2ActC; c2ActC = function (k, a) { try { if (a === 'lm_game' && nailsRun() && !sealed() && qOn() && tkT().syn === 'st') { talk([['aoi', 'Jin\u2019s Suits still hold the Neon Strip. The line outside the club. He won\u2019t come down while they do.']]); return true; } } catch (e) {} return a0.apply(this, arguments); }; });
+  /* GGD-369: while Jin's Suits hold the Neon Strip (before his briefing) the Game Center door is shut, so c2LmOpen says so too (no boss card at a locked door) */
+  later(0, function () { if (typeof c2LmOpen !== 'function') return; var lo0 = c2LmOpen; c2LmOpen = function (k) { try { if (k === 'game' && nailsRun() && !sealed() && qOn() && tkT().syn === 'st') return false; } catch (e) {} return lo0.apply(this, arguments); }; });
   /* ---------------- the twists ---------------- */
   var TW = JS.TW = {};
   function angD(a, b) { var d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; }
