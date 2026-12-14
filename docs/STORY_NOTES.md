@@ -301,21 +301,23 @@ Asked Dec 14, 2026. Answer any time; these don't block the build.
 2. **Kagerō:** did he found the Gray Wardens, or is he one member under the Elders? Old text (L33103 "The Wardens are slipping," L33809) treats him as an outside enemy of the Wardens.
    Answer: ______
 3. **Wardens at the shrine:** Sora, Kenji and Yuki still speak at the Ch1 shrine (L22753–22755), but your Dec 4 decision said the Wardens no longer appear there. Cut those lines?
-   Answer: ______
+   Answer: Answered by your Dec 4 decision (the Wardens no longer appear at the shrine). Checked Dec 14: those lines are no longer reachable in the Ch1 ending; Ban's shrine scene plays instead.
 4. **Riders' color:** the faction color is teal (#1f7a72), but recent commits call them "Masa's orange Riders." Is orange the uniform and teal the faction color, or should one change?
-   Answer: ______
+   Answer: Answered Dec 14 (Riders color): teal #1f7a72 is the faction color; the orange outfit stays as their uniform.
 5. **Genji's tone about the dark:** you said he talks as if the town has carried it for years. OK to rewrite "Haven't seen one since your grandfather's day" (L32596) and "The Wardens chained it shut long before your grandfather" (L45263)?
-   Answer: ______
+   Answer: Answered by your Dec 11 note (the dark is recent). Rewritten in GGD-380.
 6. **Repeated names:** three Tetsus (Kurata Tetsu, Punk Tetsu, Old Man Tetsuo), three Kentas, two Sabus, and Endo/Endō. Rename any, or keep them?
    Answer: ______
 7. **Old Ch2 opening text:** Punk Tetsu and the Club Kitsune back office still read as the first lead (L32217–32227). Rewrite them to match the Ban / Four Corners opening?
-   Answer: ______
+   Answer: Answered by the current canon (Ban, then Taro's "Four bosses. Four corners."). Rewritten in GGD-380.
 8. **Sada's garage lines:** Sada and Kaji still mention the scrapped south-quay garage (L64219, L64654). OK to reword?
-   Answer: ______
+   Answer: Answered by your Dec 12 decision (garage scrapped). Reworded in GGD-380.
 9. **Secrets, twists and per-character hard rules:** none yet. Add any here when you have them.
    Answer: ______
 
-Spelling-only fixes don't need your call; they'll be done in the next text pass: "Goda" → "Gōda" (L46657, L33637) and "Shotengai" → "Shōtengai" (L32379, L62928, L62956).
+Spelling-only fixes don't need your call; they'll be done in the next text pass: "Goda" → "Gōda" (L46657, L33637) and "Shotengai" → "Shōtengai" (L32379, L62928, L62956). Done in GGD-380 (Dec 14), along with Chūō / Chūō-dōri / Hotel Chūō.
+
+**Suggestions (GGD-380 wording, change any):** Genji says the seal "cracked this month" (the dark is recent); Jin calls Tetsu "my errand boy at the club" and ends "It held me."; after Taro, Ryo says "Ban. Figures. Guy hands out medallions like flyers." (fierce) / "Four corners, and Ban's prints on every one." (balanced). These are suggested lines, not new canon.
 
 ## Decision log
 

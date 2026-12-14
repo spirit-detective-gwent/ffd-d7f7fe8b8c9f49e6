@@ -4715,7 +4715,7 @@ html.pagehid #title.tenter *{animation-play-state:paused}
 <li>Fighting Bando (<code>battle_bando.mp3</code>): "Steamtech Mayhem" by Eric Matyas, www.soundimage.org. Soundimage International Public License (attribution). <a href="https://soundimage.org/attribution-info/" target="_blank" rel="noopener">https://soundimage.org/attribution-info/</a></li>
 <li>The gym (<code>gym.mp3</code>): "The Island of Dr. Sinister" by Eric Matyas, www.soundimage.org. Soundimage International Public License (attribution). <a href="https://soundimage.org/attribution-info/" target="_blank" rel="noopener">https://soundimage.org/attribution-info/</a></li>
 <li>Fighting Gouki (<code>battle_gouki.mp3</code>): "Time Running Out" by Eric Matyas, www.soundimage.org. Soundimage International Public License (attribution). <a href="https://soundimage.org/attribution-info/" target="_blank" rel="noopener">https://soundimage.org/attribution-info/</a></li>
-<li>Shōnen Showdown and Kitsune BOY fighter themes (<code>fg_ryo.mp3</code> "Gale Clash", <code>fg_aoi.mp3</code> "Lotus Veil", <code>fg_masa.mp3</code> "Honor Roll", <code>fg_nails.mp3</code> "Chuo Midnight", <code>fg_goda.mp3</code> "Cabinet Thunder", <code>fg_jin.mp3</code> "Neon Turf"): original music made for this game.</li>
+<li>Shōnen Showdown and Kitsune BOY fighter themes (<code>fg_ryo.mp3</code> "Gale Clash", <code>fg_aoi.mp3</code> "Lotus Veil", <code>fg_masa.mp3</code> "Honor Roll", <code>fg_nails.mp3</code> "Chūō Midnight", <code>fg_goda.mp3</code> "Cabinet Thunder", <code>fg_jin.mp3</code> "Neon Turf"): original music made for this game.</li>
 <li>Kitsune Bay harbor and the Tide-Gate fight (<code>c3harbor.mp3</code> "Kitsune Bay at Low Tide", <code>battle_hakuen.mp3</code> "The Preceptor of the Tide-Gate"): original music made for this game.</li>
 <li>"Funk Game Loop" (title), "Strength of the Titans" (victory), "Greta Sting" (defeat) by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a> Title, both battle tracks, victory, and defeat are the stereo masters Ernest picked. The two battle tracks are trimmed to a loop region on bar boundaries (seamless loop; <code>tools/make_loop.py</code>); no other changes. (Older builds v1/v2 also used "Go Cart - Loop Mix" and "Kick Shock" by Kevin MacLeod, CC BY 4.0; still in <code>music/</code> for those builds.)</li>
 </ul>
@@ -32212,18 +32212,14 @@ var C2Q = {
   cq2_scout: { n: 'Find out who\u2019s shaking down the shops', steps: ['Talk to Taro on the Lantern Alley boardwalk', 'Get Taro to talk', 'Follow what Taro knows', 'Report back to Genji Kurogane'] } };
 function c2TetsuKnown() { try { var e = c2S().e; return !!(e && (e.informant || e.ckNamed)); } catch (err) { return false; } }
 function c2PunkDealt() { var S = c2S(); if (!S) return false; if (S.f && S.f.punk1) return true; if (S.e && S.e.ckSlip) return true; if (S.ck && S.ck.f && S.ck.f.ck6) return true; return false; }
-function c2InformantLines() { return [['informant', 'Tsukikage\'s kids, right? Word travels. Make it quick.', { mood: 'neutral' }], ['aoi', 'Someone\'s squeezing the shops on her lane. Who?', { mood: 'neutral' }], ['informant', 'Loud guy. Aloha shirt. Calls himself Punk Tetsu.', { mood: 'neutral' }], ['informant', 'Runs Club Kitsune. Neon fox sign, two streets up from here.', { mood: 'neutral' }], ['informant', 'He sits in the back office, past the dance floor.', { mood: 'neutral' }], ['ryo', 'That\'s it? He\'s just sitting there?', { mood: 'neutral' }], ['informant', 'Behind a lot of muscle. Now walk off like you never met me.', { mood: 'neutral' }]]; }
-function c2ClubChoiceLines() { var bp = typeof c2Path === 'function' ? c2Path() : 'balanced';
-  if (bp === 'fierce') return [['ryo', 'Four names. And that club.', { mood: 'neutral' }], ['ryo', '{fast}Neon fox. I could be there tonight.{/fast}', { mood: 'neutral' }], ['aoi', 'Members only. We won\u2019t get through the front door.', { mood: 'neutral' }], ['ryo', 'Tch. Then we ask around. The gangs might know.', { mood: 'neutral' }], ['aoi', 'Ask around first. Tetsu keeps.', { mood: 'neutral' }]];
-  if (bp === 'strategic') return [['aoi', 'Four names. And that club.', { mood: 'neutral' }], ['aoi', 'Tetsu hides behind this city\u2019s muscle. We can\u2019t reach him from outside it.', { mood: 'neutral' }], ['ryo', 'So we ask around. One of the four might know.', { mood: 'neutral' }], ['aoi', 'We ask around. Sooner or later someone tells us who Tetsu works for.', { mood: 'neutral' }], ['ryo', 'Tetsu stays on the list.', { mood: 'neutral' }]];
-  return [['aoi', 'Four names. And that club.', { mood: 'neutral' }], ['ryo', 'Or we go knock on Tetsu ourselves.', { mood: 'neutral' }], ['aoi', 'Two kids at a members-only door, with nobody behind us? He\u2019d see us a block away.', { mood: 'neutral' }], ['ryo', 'Then we go to the gangs. Someone knows something. Fast.', { mood: 'neutral' }], ['aoi', 'And somebody out there knows who Tetsu answers to. Then the club.', { mood: 'neutral' }]]; }
-function c2TellLines() { var bp = typeof c2Path === 'function' ? c2Path() : 'balanced';
-  if (bp === 'fierce') return [['ryo', '{fast}Punk Tetsu. Neon fox. I could be there in ten minutes.{/fast}', { mood: 'neutral' }], ['aoi', '{fast}And walk into his muscle blind?{/fast} Genji hears this first.', { mood: 'neutral' }], ['ryo', 'Tch. Fine. Gym first.', { mood: 'neutral' }]];
-  if (bp === 'strategic') return [['aoi', 'A name, a sign, a back office. That\'s a start, not a plan.', { mood: 'neutral' }], ['ryo', 'Genji knows this city. We know a name. He needs it now.', { mood: 'neutral' }], ['aoi', 'Then he hears it before we do anything.', { mood: 'neutral' }]];
-  return [['ryo', 'Every shop on that lane is paying this guy.', { mood: 'neutral' }], ['aoi', 'And we just got here. Rush it and the shops pay for it.', { mood: 'neutral' }], ['ryo', 'Then Genji first. Fast.', { mood: 'neutral' }]]; }
-function c2ReportLines() { var lines = [['ryo', 'The guy in Lantern Alley talked. Punk Tetsu.', { mood: 'neutral' }], ['aoi', 'Runs things from the back office at Club Kitsune. That\'s all we\'ve got.', { mood: 'neutral' }], ['kurogane', 'Punk Tetsu. Name\'s new to me.', { mood: 'neutral' }], ['kurogane', 'One name\'s one jab. Doesn\'t win the round.', { mood: 'neutral' }], ['kurogane', 'I\'ll knock on my own doors. See who else is talking.', { mood: 'neutral' }], ['', '<p class="dim">Genji turns back to the heavy bag.</p>']];
-  var S = c2S(); if (S && S.e && S.e.ckSlip) lines.push(['kurogane', 'Fees. A medallion. I\'ll find the rest.', { mood: 'neutral' }]);
-  return lines.concat(c2ClubChoiceLines()); }
+/* GGD-380: the old Punk Tetsu / Club Kitsune opening lead is gone (canon: Ban, then Taro's "Four bosses. Four corners."). Taro's live lines are the c2s layer's; these base versions only back the V640 dev hook and non-Ch2 calls. */
+function c2InformantLines() { return []; }
+function c2TellFC() { var bp = typeof c2Path === 'function' ? c2Path() : 'balanced';
+  if (bp === 'fierce') return [['ryo', '{fast}Ban. Figures.{/fast} Guy hands out medallions like flyers.', { mood: 'neutral' }], ['aoi', '{fast}And we walk into four crews blind?{/fast} Genji hears this first.', { mood: 'neutral' }], ['ryo', 'Tch. Fine. Gym first.', { mood: 'neutral' }]];
+  if (bp === 'strategic') return [['aoi', 'Four bosses. Four medallions. One coat behind all of them. That\u2019s a trail.', { mood: 'neutral' }], ['ryo', 'So the old man hears it first. He knows these streets.', { mood: 'neutral' }], ['aoi', 'Then he hears it before we do anything.', { mood: 'neutral' }]];
+  return [['ryo', 'Four corners, and Ban\u2019s prints on every one.', { mood: 'neutral' }], ['aoi', 'And we just got here. Rush it and the shops pay for it.', { mood: 'neutral' }], ['ryo', 'Then Genji first. Fast.', { mood: 'neutral' }]]; }
+function c2TellLines() { return c2TellFC(); }
+function c2ReportLines() { return [['ryo', 'Four bosses. The man in the gray coat visited each one.', { mood: 'neutral' }], ['kurogane', '{slow}Ban.{/slow}{p} Then he knows whose hands they came through.', { mood: 'neutral' }], ['kurogane', 'Take the four medallions and you take his trail.', { mood: 'neutral' }]]; }
 /* A live save closed the scout into Genji Digs the moment he heard the name. Punk is still ahead, so the lead comes back onto the club step. */
 function c2RecoverScout() { var S = c2S(); if (!S || c2PunkDealt()) return false; if (S.qa !== 'cq2_dig' || (S.q.cq2_scout | 0) !== 9) return false;
   S.e.informant = 1; S.e.ckNamed = 1; S.e.ckGo = 1; S.e.scoutFix = 1; S.qa = 'cq2_scout'; S.q.cq2_scout = 2; delete S.q.cq2_dig;
@@ -32374,7 +32370,7 @@ var C2_GENJI_IDLE = ['Hands up, chin down. What do you need?', 'Bag\u2019s free.
 var C2_INTEL = [
   [['kurogane', 'Street marks. Thumb-sized pins. Punks wear them on their collars.', { mood: 'neutral' }], ['kurogane', 'Then they hit like grown men. Because they are grown men.', { mood: 'neutral' }]],
   [['kurogane', 'Man in a gray coat. Pays in yen, collects in favors.', { mood: 'neutral' }], ['aoi', 'Then that\u2019s who we find.', { mood: 'neutral' }]],
-  [['kurogane', 'Shotengai punks run tolls on the arcade at night.', { mood: 'neutral' }], ['kurogane', 'Clear the gate and the shopkeepers breathe again.', { mood: 'neutral' }]],
+  [['kurogane', 'Shōtengai punks run tolls on the arcade at night.', { mood: 'neutral' }], ['kurogane', 'Clear the gate and the shopkeepers breathe again.', { mood: 'neutral' }]],
   [['kurogane', 'Central Tower and the freight depot. Both chained. Old chalk on the locks.', { mood: 'neutral' }], ['ryo', 'Then that\u2019s where we\u2019re headed. Eventually.', { mood: 'neutral' }]],
   [['kurogane', 'Two kinds of street fighter. Flurry punks throw strings: let Aoi counter the first hit.', { mood: 'neutral' }], ['kurogane', 'Bruisers stack Guard like bricks. Ryo, smash it with your breakers.', { mood: 'neutral' }]],
   [['kurogane', 'Kissa Gekko on the lantern row will feed you. Tsukikage in Lantern Alley does the real fixing.', { mood: 'neutral' }], ['kurogane', 'Her tea costs. The cafe is cheaper if you only need a bit.', { mood: 'neutral' }]]];
@@ -32591,7 +32587,7 @@ C2SC.turf_alley = [['c2_hustler', 'Gray coat\u2019s gonna\u2026 skin us\u2026', 
 C2SC.talis = [['', '<p class="dim">Wedged in the bridge grate: a gray paper talisman, cracked down the middle. It is warm.</p>'],
   ['aoi', '{slow}A Warden seal\u2026{/slow}{p} turned inside out. Old chalk over the ink.', { mood: 'neutral' }], ['aoi', 'Four lines burned in, all tied to Central Tower. The freight depot.', { mood: 'neutral' }], ['aoi', 'The Sh\u014dtengai arcade. The Neon Game Center. The bathhouse by the station.', { mood: 'neutral' }],
   ['ryo', 'And the fifth line points straight up.{p} The Tower roof.', { hype: 1, mood: 'neutral' }], ['aoi', 'Whoever cracked this is waiting up there. Back to Genji first.', { mood: 'neutral' }]];
-C2SC.report2 = [['kurogane', 'A cracked Warden seal.{p} {slow}Haven\u2019t seen one since your grandfather\u2019s day.{/slow}', { cam: 'push', z: 1.45, ms: 2200, mood: 'neutral' }], ['kurogane', 'Four landmarks, four locks. Old chalk on every one.', { mood: 'neutral' }],
+C2SC.report2 = [['kurogane', 'A cracked Warden seal.{p} {slow}Those held for generations. This one cracked this month.{/slow}', { cam: 'push', z: 1.45, ms: 2200, mood: 'neutral' }], ['kurogane', 'Four landmarks, four locks. Old chalk on every one.', { mood: 'neutral' }],
   ['kurogane', '{slow}And a man on the Tower roof, pulling the strings.{/slow}', { mood: 'neutral' }], ['ryo', '{brisk}Then we climb.{/brisk}', { hype: 1, mood: 'neutral' }], ['aoi', 'One lock at a time, Kazan.', { mood: 'neutral' }]];
 C2Q.cq2_turf = { n: 'Crew Turf', steps: ['Break the Suit wall on the Neon Strip', 'Break the B\u014ds\u014dzoku blockade on the Canal Bridge', 'Break the Hustler ambush on Bath Row', 'Recover the Cracked Gray Talisman (Canal Bridge)', 'Show Genji the talisman'] };
 C2QLOC.cq2_turf = ['turf', 'Kitsune-Ch\u016b\u014d \u00b7 three crew turfs'];
@@ -33632,7 +33628,7 @@ C2Q.cq2_dig = { n: 'Genji Digs', steps: ['Work the crews. He calls after three j
 C2Q.cq2_call = { n: 'Main Story Ready', steps: ['Genji called. The gray coat\u2019s trail is hot.', 'Take down the four medallion bosses'] };
 C2QLOC.cq2_dig = ['gym', 'Kurogane Boxing Gym · Genji is digging'];
 C2QLOC.cq2_call = ['gym', 'Kurogane Boxing Gym · Genji'];
-function c2DigReport() { var S0 = c2S(), open = (S0.f && S0.f.punk1) || S0.e.ckSlip ? [['kurogane', 'You came back from his office.', { mood: 'neutral' }], ['ryo', 'He would not give the name behind the money.', { mood: 'neutral' }]] : [['kurogane', c2TetsuKnown() ? 'Punk Tetsu stayed shut.' : 'He stayed shut. Nobody gave a name.'], ['ryo', 'He knows. Wouldn\u2019t say.', { mood: 'neutral' }]]; scene(null, open.concat([ ['kurogane', 'Then we don\u2019t kick doors blind.', { mood: 'neutral' }], ['aoi', 'And until then?', { mood: 'neutral' }], ['kurogane', 'Streets are loud. Gangs are louder.', { mood: 'neutral' }], ['kurogane', 'A sketch, not the trail. Arcade \u2014 Nails Kuroda. Jin\u2019s neon. Goda\u2019s baths. Masa\u2019s dock.', { mood: 'neutral' }], ['kurogane', 'People behind them will talk before they will.', { mood: 'neutral' }], ['kurogane', 'Help them. Three jobs, then I call, and the next hunt opens.', { mood: 'neutral' }], ['ryo', 'Four corners.{p} Same as school.', { mood: 'neutral' }], ['kurogane', 'Different evil.{p} {slow}Same cracks in the ground.{/slow}', { mood: 'neutral' }], ['aoi', 'The dark again.', { mood: 'neutral' }], ['kurogane', 'When a crew drops, watch what leaves them.', { mood: 'neutral' }], ['kurogane', 'Go. I will call when the trail is hot.', { mood: 'neutral' }]]), function () {
+function c2DigReport() { var S0 = c2S(), open = (S0.f && S0.f.punk1) || S0.e.ckSlip ? [['kurogane', 'You came back from his office.', { mood: 'neutral' }], ['ryo', 'He would not give the name behind the money.', { mood: 'neutral' }]] : [['kurogane', c2TetsuKnown() ? 'Punk Tetsu stayed shut.' : 'He stayed shut. Nobody gave a name.'], ['ryo', 'He knows. Wouldn\u2019t say.', { mood: 'neutral' }]]; scene(null, open.concat([ ['kurogane', 'Then we don\u2019t kick doors blind.', { mood: 'neutral' }], ['aoi', 'And until then?', { mood: 'neutral' }], ['kurogane', 'Streets are loud. Gangs are louder.', { mood: 'neutral' }], ['kurogane', 'A sketch, not the trail. Arcade \u2014 Nails Kuroda. Jin\u2019s neon. G\u014dda\u2019s baths. Masa\u2019s dock.', { mood: 'neutral' }], ['kurogane', 'People behind them will talk before they will.', { mood: 'neutral' }], ['kurogane', 'Help them. Three jobs, then I call, and the next hunt opens.', { mood: 'neutral' }], ['ryo', 'Four corners.{p} Same as school.', { mood: 'neutral' }], ['kurogane', 'Different evil.{p} {slow}Same cracks in the ground.{/slow}', { mood: 'neutral' }], ['aoi', 'The dark again.', { mood: 'neutral' }], ['kurogane', 'When a crew drops, watch what leaves them.', { mood: 'neutral' }], ['kurogane', 'Go. I will call when the trail is hot.', { mood: 'neutral' }]]), function () {
   if (c2QA() === CQ.scout) c2QDone(CQ.scout); if (c2QA() === CQ.turf) c2QDone(CQ.turf);
   var S = c2S(); S.e.roam = 1; S.e.sealBroke = 1; if (!S.q.cq2_dig) c2QStart('cq2_dig'); save(); c2SqUnlock(); c2Pop(); c2SqRefresh(); if (typeof sayKey === 'function') sayKey('c2', 'free_roam'); else toast('Free roam. Four crews will talk, behind their bosses\u2019 backs.'); ev('world:c2:roam'); }); }
 function c2CallFire() { var S = c2S(); if (S.e.called) return; S.e.called = 1; save(); ev('world:c2:call');
@@ -42306,7 +42302,7 @@ var G38T = {
   TAG_R: 360,
   CLASH: { r: 600, far: 1100, cool: 180000, p: 0.4 },
   BORDER: {
-    X1: { at: [1900, 1800], a: 'p_x1_hus', b: 'p_x1_syn', sa: [1700, 1780], sb: [2100, 1780], n: 'Chuo-dori' },
+    X1: { at: [1900, 1800], a: 'p_x1_hus', b: 'p_x1_syn', sa: [1700, 1780], sb: [2100, 1780], n: 'Chūō-dōri' },
     X2: { at: [1790, 2165], a: 'p_x2_hus', b: 'p_x2_pnk', sa: [1790, 1990], sb: [1790, 2340], n: 'the west side street' },
     X3: { at: [2560, 3190], a: 'p_x3_pnk', b: 'p_x3_rid', sa: [2440, 3100], sb: [2680, 3100], n: 'Wagashi row' },
     X4: { at: [3610, 2135], a: 'p_x4_syn', b: 'p_x4_rid', sa: [3610, 1990], sb: [3610, 2290], n: 'the east side street' } },
@@ -42323,7 +42319,7 @@ var G38T = {
   var L = [
     /* W: Hustlers (G\u014dda), Kitsune-no-Yu on Bath Row + Chuo-dori west */
     { k: 'p_hus_post', ids: [H, H], at: [330, 950], pts: [[270, 950], [390, 950]], face: 'S', sh: 1, tr: 0, z: 'Kitsune-no-Yu door (station)' },
-    { k: 'p_hus_street', ids: [H, H], at: [260, 1720], route: [[260, 1720], [1480, 1720], [1480, 1880], [260, 1880]], tr: 40, z: 'Chuo-dori (west)' },
+    { k: 'p_hus_street', ids: [H, H], at: [260, 1720], route: [[260, 1720], [1480, 1720], [1480, 1880], [260, 1880]], tr: 40, z: 'Chūō-dōri (west)' },
     { k: 't_alley', ids: [H, H], at: [260, 2690], face: 'W', sh: 1, tr: 60, z: 'Bath Row', turf: 'alley', n: 'the Hustler ambush', roam: 1, join: { id: 'c2_punk', round: 3, nm: 'Punk Brawler', line: 'A Punk Brawler arrives on round 3.' } },
     /* SW: Punks (Nails), Ginko arcade apron + the west side street's canal end */
     { k: 'p_pnk_post', ids: [P, P], at: [2180, 3340], pts: [[2130, 3340], [2230, 3340]], face: 'S', sh: 1, tr: 0, z: 'Ginko arcade apron' },
@@ -42335,11 +42331,11 @@ var G38T = {
     { k: 't_bridge', ids: [R, R], at: [3610, 3520], face: 'N', tr: 90, z: 'Canal Bridge (east)', turf: 'bridge', n: 'the B\u014ds\u014dzoku blockade', roam: 1 },
     /* NE: Syndicate (Jin), the Game Center door + Chuo-dori east */
     { k: 'p_syn_post', ids: [U, U], at: [3680, 1640], pts: [[3630, 1640], [3730, 1640]], face: 'S', sh: 1, tr: 0, z: 'Neon Game Center door' },
-    { k: 'p_syn_street', ids: [U, U], at: [2900, 1720], route: [[2900, 1720], [4800, 1720], [4800, 1880], [2900, 1880]], tr: 40, z: 'Chuo-dori (east)' },
+    { k: 'p_syn_street', ids: [U, U], at: [2900, 1720], route: [[2900, 1720], [4800, 1720], [4800, 1880], [2900, 1880]], tr: 40, z: 'Chūō-dōri (east)' },
     { k: 't_neon', ids: [U, U], at: [3600, 1780], face: 'S', tr: 150, z: 'Club Kitsune Neon Strip', turf: 'neon', n: 'the Suit wall', roam: 1 },
     /* border standoffs (one man a side, short sight) */
-    { k: 'p_x1_hus', ids: [H], at: [1750, 1800], face: 'E', sh: 1, tr: 50, z: 'Chuo-dori (centre)', bd: 'X1' },
-    { k: 'p_x1_syn', ids: [U], at: [2050, 1800], face: 'W', sh: 1, tr: 50, z: 'Chuo-dori (centre)', bd: 'X1' },
+    { k: 'p_x1_hus', ids: [H], at: [1750, 1800], face: 'E', sh: 1, tr: 50, z: 'Chūō-dōri (centre)', bd: 'X1' },
+    { k: 'p_x1_syn', ids: [U], at: [2050, 1800], face: 'W', sh: 1, tr: 50, z: 'Chūō-dōri (centre)', bd: 'X1' },
     { k: 'p_x2_hus', ids: [H], at: [1790, 2080], face: 'S', sh: 1, tr: 50, z: 'West side street (north)', bd: 'X2' },
     { k: 'p_x2_pnk', ids: [P], at: [1790, 2240], face: 'N', sh: 1, tr: 50, z: 'West side street (north)', bd: 'X2' },
     { k: 'p_x3_pnk', ids: [P], at: [2490, 3190], face: 'E', sh: 1, tr: 50, z: 'Wagashi row', bd: 'X3' },
@@ -42347,9 +42343,9 @@ var G38T = {
     { k: 'p_x4_syn', ids: [U], at: [3610, 2040], face: 'S', sh: 1, tr: 50, z: 'East side street (north)', bd: 'X4' },
     { k: 'p_x4_rid', ids: [R], at: [3610, 2230], face: 'N', sh: 1, tr: 50, z: 'East side street (north)', bd: 'X4' },
     /* scout era only: the three unaffiliated thugs fronting Club Kitsune (stay down once beaten) */
-    { k: 'gaunt_0', ids: [H], at: [2650, 1790], tr: 120, z: 'Chuo-dori (Club Kitsune)', gaunt: 1, pre: 1 },
-    { k: 'gaunt_1', ids: [H], at: [2800, 1760], tr: 120, z: 'Chuo-dori (Club Kitsune)', gaunt: 1, pre: 1 },
-    { k: 'gaunt_2', ids: [H], at: [2950, 1790], tr: 120, z: 'Chuo-dori (Club Kitsune)', gaunt: 1, pre: 1 }];
+    { k: 'gaunt_0', ids: [H], at: [2650, 1790], tr: 120, z: 'Chūō-dōri (Club Kitsune)', gaunt: 1, pre: 1 },
+    { k: 'gaunt_1', ids: [H], at: [2800, 1760], tr: 120, z: 'Chūō-dōri (Club Kitsune)', gaunt: 1, pre: 1 },
+    { k: 'gaunt_2', ids: [H], at: [2950, 1790], tr: 120, z: 'Chūō-dōri (Club Kitsune)', gaunt: 1, pre: 1 }];
   C2CREW.length = 0; L.forEach(function (c) { C2CREW.push(c); });
   /* landmark interiors: one gang each (arcade Punks, Game Center Suits, Kitsune-no-Yu Hustlers, depot Riders) */
   try { var G = { arcade: P, game: U, sento: H, depot: R }; Object.keys(G).forEach(function (k) { if (C2LM[k] && C2LM[k].guards) C2LM[k].guards.forEach(function (g) { g[0] = G[k]; }); });
@@ -42742,8 +42738,8 @@ var C2V2 = {
   BK_MS: 60000,
   KIND: {},
   AMBS: [
-    { k: 'p_amb_hus', id: 'c2_hustler', at: [1340, 1970], pts: [[1305, 1950], [1345, 1935]] /* plan [1370,1970] is inside a wall in the game's walk mask */, z: 'the Chuo-dori south edge' },
-    { k: 'p_amb_pnk', id: 'c2_punk', at: [2660, 2860], pts: [[2630, 2860], [2690, 2860]], z: 'the Shotengai south alley' },
+    { k: 'p_amb_hus', id: 'c2_hustler', at: [1340, 1970], pts: [[1305, 1950], [1345, 1935]] /* plan [1370,1970] is inside a wall in the game's walk mask */, z: 'the Chūō-dōri south edge' },
+    { k: 'p_amb_pnk', id: 'c2_punk', at: [2660, 2860], pts: [[2630, 2860], [2690, 2860]], z: 'the Shōtengai south alley' },
     { k: 'p_amb_syn', id: 'c2_suit', at: [2800, 1830], pts: [[2770, 1830], [2830, 1830]], z: 'Club Kitsune\u2019s door line' }]
 };
 /* ---- crew data (crews_plan_v2.json; all checks pass there) ---- */
@@ -42758,10 +42754,10 @@ var C2V2 = {
     { k: 'p_g_gamecenter', ids: rep(U, 5), at: [3680, 1635], pts: [[3630, 1640], [3730, 1640], [3680, 1615], [3780, 1640], [3580, 1640]], face: 'S', z: 'Neon Game Center door', turf: 'neon', n: 'the Suit wall' }];
   GROUPS.forEach(function (g) { g.sh = 1; g.tr = 0; g.v2group = 1; C2CREW.push(g); C2V2.KIND[g.k] = 'group'; });
   var ST = {
-    p_hus_street: { ids: rep(H, 3), route: [[260, 1720], [1100, 1720], [1100, 1880], [260, 1880]], tr: 40, z: 'Chuo-dori (west)' },
+    p_hus_street: { ids: rep(H, 3), route: [[260, 1720], [1100, 1720], [1100, 1880], [260, 1880]], tr: 40, z: 'Chūō-dōri (west)' },
     p_pnk_street: { ids: rep(P, 2), route: [[1765, 2810], [1840, 2810], [1840, 2950], [1765, 2950]] /* plan 1740..2960: the outer file's SW corner clipped a wall */, tr: 30, z: 'West side street (south)' },
     p_rid_street: { ids: rep(R, 3), route: [[3540, 3060], [3680, 3060], [3680, 3240], [3540, 3240]], tr: 30, z: 'East side street (garage)' },
-    p_syn_street: { ids: rep(U, 3), route: [[4250, 1720], [4800, 1720], [4800, 1880], [4250, 1880]], tr: 40, z: 'Chuo-dori (Joyride end)' } };
+    p_syn_street: { ids: rep(U, 3), route: [[4250, 1720], [4800, 1720], [4800, 1880], [4250, 1880]], tr: 40, z: 'Chūō-dōri (Joyride end)' } };
   C2CREW.forEach(function (c) { var s = ST[c.k]; if (s) { c.ids = s.ids; c.route = s.route; c.at = s.route[0].slice(); c.tr = s.tr; c.z = s.z; delete c.pts; C2V2.KIND[c.k] = 'street'; } else if (c.bd) C2V2.KIND[c.k] = 'standoff'; });
 })();
 function c2v2Kind(k) { return C2V2.KIND[k] || null; }
@@ -45303,7 +45299,7 @@ function c2sFifth(pre) { var S = c2S(); ev('world:c2:fifth');
   var L = (pre || []).concat([['', '<p class="dim">Genji lays the four tokens on the slip. Serials meet lines, one by one.</p>'],
     ['kurogane', 'Arcade. Game center. Bathhouse. Depot. Every line has its medallion.'], ['kurogane', '{slow}Except one.{/slow}'], ['aoi', 'A fifth line. No serial matches it.'],
     ['kurogane', 'Tonight. Late. Location code CT-R.'], ['ryo', 'CT. Central Tower?'], ['kurogane', '{slow}R is the roof.{/slow} There\u2019s an old shrine up there.'],
-    ['kurogane', 'The Wardens chained it shut long before your grandfather.'], ['aoi', 'And the gray coat meets someone there.'], ['kurogane', 'Whoever\u2019s next on his list. Be there first.'],
+    ['kurogane', 'The Wardens chained it shut a long time ago. Nothing stirred up there until now.'], ['aoi', 'And the gray coat meets someone there.'], ['kurogane', 'Whoever\u2019s next on his list. Be there first.'],
     ['kurogane', 'One more thing. Ban Shigure keeps the Tower door.']])
     .concat(c2sTail({ fierce: [['ryo', 'Good. I owe him one.']], strategic: [['aoi', 'He reads crews. This time we read him.']], balanced: [['ryo', 'This time I\u2019m not losing to him.']] }));
   scene(null, L, function () { S.e.roofTold = 1; save(); try { cxAdd('c2_slip', 2); } catch (e) {} c2sLocksSync(); qBanner('THE FIFTH LINE', 'Central Tower', 'The roof shrine. Tonight.'); W.dlg = false; c2sPopBan(); }); }
@@ -45682,21 +45678,18 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     if (typeof c2SumireMenu === 'function') c2SumireMenu();
   };
 
-  /* ---------- informant: original Punk lines, then he leaves ---------- */
+  /* ---------- informant: Taro's Four Corners lead, then he leaves ---------- */
   var c2lInf0 = typeof c2InformantLines === 'function' ? c2InformantLines : null;
   c2InformantLines = function () {
     if (!on()) return c2lInf0 ? c2lInf0() : [];
     if (heardPunk()) return [['', '<p class="dim">The man is gone. Just the last lantern and the smell of oden.</p>']];
-    return [['informant', 'Tsukikage\'s kids, right? Word travels. Make it quick.'], ['aoi', 'Someone\'s squeezing the shops on her lane. Who?'], ['informant', 'Loud guy. Aloha shirt. Calls himself Punk Tetsu.'], ['informant', 'Runs Club Kitsune. Neon fox sign, two streets up from here.'], ['informant', 'He sits in the back office, past the dance floor.'], ['ryo', 'That\'s it? He\'s just sitting there?'], ['informant', 'Behind a lot of muscle. Now walk off like you never met me.']];
+    return c2lInf0 ? c2lInf0() : []; /* GGD-380: Taro gives the Four Corners lead (c2s layer), not the old Punk Tetsu lines */
   };
   var c2lTell0 = typeof c2TellLines === 'function' ? c2TellLines : null;
   c2TellLines = function () {
     if (!on()) return c2lTell0 ? c2lTell0() : [];
-    var bp = typeof c2Path === 'function' ? c2Path() : 'balanced';
     if (heardPunk()) return [];
-    if (bp === 'fierce') return [['ryo', '{fast}Punk Tetsu. Neon fox. I could be there in ten minutes.{/fast}'], ['aoi', '{fast}And walk into his muscle blind?{/fast} Genji hears this first.'], ['ryo', 'Tch. Fine. Gym first.']];
-    if (bp === 'strategic') return [['aoi', 'A name, a sign, a back office. That\'s a start, not a plan.'], ['ryo', 'Genji knows this city. We know a name. He needs it now.'], ['aoi', 'Then he hears it before we do anything.']];
-    return [['ryo', 'Every shop on that lane is paying this guy.'], ['aoi', 'And we just got here. Rush it and the shops pay for it.'], ['ryo', 'Then Genji first. Fast.']];
+    return typeof c2TellFC === 'function' ? c2TellFC() : [];
   };
   var c2lInfGo0 = typeof v640Informant === 'function' ? v640Informant : null;
   v640Informant = function () {
@@ -46697,7 +46690,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     S: "Smart child."
   };
   var ALLY = {
-    H: "You're Goda's now. You're fine.",
+    H: "You're G\u014dda's now. You're fine.",
     P: "Nails' people. You're good.",
     R: "You're Masa's. Stand easy.",
     S: "You're with Jin. Keep walking."
@@ -46797,14 +46790,14 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     { id: 'S3W2', sec: 'S3', kind: 'wall', g: 'S', act: 'dice', x: 4124, y: 1947, n: 3, name: 'Sato Liquor back wall (east)' },
     { id: 'S3K1', sec: 'S3', kind: 'harass', g: 'S', act: 'door', x: 3905, y: 1622, n: 2, side: 1, civ: 'npc_ramen', real: 1, name: 'Izakaya Tanuki door (menu board)', ctx: 'Izakaya fee. Same as last week.', thanks: '\u2026Thank you.' },
     { id: 'S3K2', sec: 'S3', kind: 'harass', g: 'S', act: 'door', x: 4205, y: 1622, n: 2, side: -1, civ: 'npc_clerk', real: 1, name: 'Izakaya Tanuki sake barrels', ctx: 'Barrels stay. So does the cash.', thanks: 'Th-thanks.' },
-    { id: 'S4W1', sec: 'S4', kind: 'wall', g: 'S', act: 'smoke', x: 4460, y: 1622, n: 2, name: 'Hotel Chuo windows (west)' },
+    { id: 'S4W1', sec: 'S4', kind: 'wall', g: 'S', act: 'smoke', x: 4460, y: 1622, n: 2, name: 'Hotel Chūō windows (west)' },
     { id: 'S4W2', sec: 'S4', kind: 'wall', g: 'S', act: 'dice', x: 4700, y: 1955, n: 3, name: 'Clinic back wall' },
-    { id: 'S4K1', sec: 'S4', kind: 'harass', g: 'S', act: 'door', x: 4608, y: 1622, n: 2, side: -1, civ: 'npc_attendant', real: 1, name: 'Hotel Chuo door', ctx: 'Checking out? Pay the doorman. Us.', thanks: 'I thought I was done for.' },
-    { id: 'S4K2', sec: 'S4', kind: 'harass', g: 'S', act: 'door', x: 4806, y: 1622, n: 2, side: -1, civ: 'npc_courier', real: 1, name: 'Hotel Chuo display window', ctx: 'Delivery fee, pal.', thanks: 'Thanks, kid. Saved my shift.' },
+    { id: 'S4K1', sec: 'S4', kind: 'harass', g: 'S', act: 'door', x: 4608, y: 1622, n: 2, side: -1, civ: 'npc_attendant', real: 1, name: 'Hotel Chūō door', ctx: 'Checking out? Pay the doorman. Us.', thanks: 'I thought I was done for.' },
+    { id: 'S4K2', sec: 'S4', kind: 'harass', g: 'S', act: 'door', x: 4806, y: 1622, n: 2, side: -1, civ: 'npc_courier', real: 1, name: 'Hotel Chūō display window', ctx: 'Delivery fee, pal.', thanks: 'Thanks, kid. Saved my shift.' },
     /* ---- Hustlers (cap 5): Chuo-dori west (south curb = roof edge; the north side is open plaza, no walls) + Bath Row ---- */
     { id: 'H1W1', sec: 'H1', kind: 'wall', g: 'H', act: 'dice', x: 230, y: 1955, n: 3, name: 'Bathhouse back wall' },
     { id: 'H1W2', sec: 'H1', kind: 'wall', g: 'H', act: 'smoke', x: 380, y: 1955, n: 2, name: 'Bathhouse back wall (east)' },
-    { id: 'H1K1', sec: 'H1', kind: 'harass', g: 'H', act: 'door', x: 300, y: 1626, civAt: [300, 1566], n: 2, side: 1, civ: 'npc_courier', real: 1, name: 'Chuo west awning', ctx: "This block's got a fee. Pay up.", thanks: 'Thanks, kid. Saved my shift.' },
+    { id: 'H1K1', sec: 'H1', kind: 'harass', g: 'H', act: 'door', x: 300, y: 1626, civAt: [300, 1566], n: 2, side: 1, civ: 'npc_courier', real: 1, name: 'Chūō west awning', ctx: "This block's got a fee. Pay up.", thanks: 'Thanks, kid. Saved my shift.' },
     { id: 'H1K2', sec: 'H1', kind: 'harass', g: 'H', act: 'pin', x: 510, y: 1955, n: 2, side: 1, civ: 'npc_clerk', real: 0, name: 'Bathhouse back wall (pinned)', ctx: 'Pay up.', thanks: 'I\u2026 thanks.' },
     { id: 'H2W1', sec: 'H2', kind: 'wall', g: 'H', act: 'dice', x: 720, y: 1955, n: 3, name: 'Gym back wall' },
     { id: 'H2W2', sec: 'H2', kind: 'wall', g: 'H', act: 'smoke', x: 952, y: 1947, n: 2, name: 'Gym back wall (mid)' },
@@ -46843,10 +46836,10 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     S1: { x0: 2760, y0: 1580, x1: 3300, y1: 1980, g: 'S', name: 'Club Kitsune strip' },
     S2: { x0: 3300, y0: 1580, x1: 3900, y1: 1980, g: 'S', name: 'Game Center' },
     S3: { x0: 3900, y0: 1580, x1: 4380, y1: 1980, g: 'S', name: 'Izakaya Tanuki' },
-    S4: { x0: 4380, y0: 1580, x1: 4900, y1: 1980, g: 'S', name: 'Hotel Chuo' },
-    H1: { x0: 140, y0: 1580, x1: 640, y1: 1980, g: 'H', name: 'Chuo-dori west / bathhouse back' },
-    H2: { x0: 640, y0: 1580, x1: 1140, y1: 1980, g: 'H', name: 'Chuo-dori west / gym back' },
-    H3: { x0: 1140, y0: 1580, x1: 1640, y1: 1980, g: 'H', name: 'Chuo-dori west / laundry back' },
+    S4: { x0: 4380, y0: 1580, x1: 4900, y1: 1980, g: 'S', name: 'Hotel Chūō' },
+    H1: { x0: 140, y0: 1580, x1: 640, y1: 1980, g: 'H', name: 'Chūō-dōri west / bathhouse back' },
+    H2: { x0: 640, y0: 1580, x1: 1140, y1: 1980, g: 'H', name: 'Chūō-dōri west / gym back' },
+    H3: { x0: 1140, y0: 1580, x1: 1640, y1: 1980, g: 'H', name: 'Chūō-dōri west / laundry back' },
     H4: { x0: 600, y0: 2600, x1: 880, y1: 2760, g: 'H', name: 'Bath Row (east of Kampo)' },
     R1: { x0: 3460, y0: 2760, x1: 3760, y1: 3300, g: 'R', name: 'East side street (south)' },
     R2: { x0: 3500, y0: 3300, x1: 3720, y1: 3770, g: 'R', name: 'East bridge' },
@@ -47886,7 +47879,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
   function inTown() { try { return c2Room() === 'town'; } catch (e) { return false; } }
   function borderLive(b) { var B = G38T.BORDER[b], s = S(); if (!B || !s) return false; var f = s.f || {}; return !f[B.a] && !f[B.b]; }
   function firstBorder() { for (var i = 0; i < ORDER.length; i++) if (borderLive(ORDER[i])) return ORDER[i]; return null; }
-  var BN = { X1: 'Chuo-d\u014dri', X2: 'the west side street', X3: 'Wagashi row', X4: 'the east side street' };
+  var BN = { X1: 'Chūō-dōri', X2: 'the west side street', X3: 'Wagashi row', X4: 'the east side street' };
   function bName(b) { return BN[b] || (G38T.BORDER[b] || {}).n || 'the border'; }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
 
@@ -48698,7 +48691,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
   function E() { var s = S(); return (s && s.e) || {}; }
   var QLOCK = (typeof CQ !== 'undefined' && CQ.locks) || 'cq2_locks';
   var QASK = 'cq2_ask', QCLASH = 'cq2_clash';
-  var BN = { X1: 'Chuo-d\u014dri', X2: 'the west side street', X3: 'Wagashi row', X4: 'the east side street' };
+  var BN = { X1: 'Chūō-dōri', X2: 'the west side street', X3: 'Wagashi row', X4: 'the east side street' };
   var BCREWS = { X1: 'Hustlers vs Syndicate', X2: 'Hustlers vs Punks', X3: 'Punks vs Riders', X4: 'Syndicate vs Riders' };
   function bName(b) { return BN[b] || (G38T.BORDER[b] || {}).n || 'the border'; }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
@@ -48870,8 +48863,8 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
   /* ---------- 2) who knows which street ---------- */
   var ASKERS = [
     { who: 'npc_attendant', b: 'X1',
-      tip: 'Jin\u2019s suits and G\u014dda\u2019s Hustlers? Every night on Chuo-d\u014dri. Right where you two walked in. Stay on the sidewalk.',
-      again: 'Chuo-d\u014dri. Every night. Sidewalk.' },
+      tip: 'Jin\u2019s suits and G\u014dda\u2019s Hustlers? Every night on Chūō-dōri. Right where you two walked in. Stay on the sidewalk.',
+      again: 'Chūō-dōri. Every night. Sidewalk.' },
     { who: 'npc_courier', b: 'X2',
       tip: 'G\u014dda\u2019s boys run into Nails\u2019s Punks on the west side street. I go the long way round now.',
       again: 'West side street. I go the long way round.' },
@@ -49008,7 +49001,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
   function lockFirst() {
     if (!E().fc51Hear) return { lab: 'Step out of the gym', state: 'cur', sec: 'First', hint: 'The streets are louder than they were on the way in.' };
     var K = knownBorders().filter(borderLive);
-    var hint = 'Northwest, up by the casino on Chuo-d\u014dri \u2014 Hustlers vs Syndicate. East, by the Ginko arcade on Wagashi row \u2014 Punks vs Riders. Pick either one.';
+    var hint = 'Northwest, up by the casino on Chūō-dōri \u2014 Hustlers vs Syndicate. East, by the Ginko arcade on Wagashi row \u2014 Punks vs Riders. Pick either one.';
     if (K.length) hint = K.map(function (b) { return cap(bName(b)) + ' \u2014 ' + BCREWS[b]; }).join('. ') + '. Pick either one.';
     return { lab: 'Check out the gangs at a border', state: 'cur', sec: 'First', hint: hint }; /* v6.5.64: look in, don't pledge to join */
   }
@@ -49163,7 +49156,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     W.dlg = true;
     scene(null, BEAT[path()], function () {
       W.dlg = false;
-      try { qBanner('FOUR CORNERS', 'Chuo-d\u014dri \u00b7 Wagashi row', 'Check out the gangs at a border'); } catch (eB) {}
+      try { qBanner('FOUR CORNERS', 'Chūō-dōri \u00b7 Wagashi row', 'Check out the gangs at a border'); } catch (eB) {}
       pinKey = '';
     });
   }
@@ -62533,7 +62526,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     var wg = g.createLinearGradient(0, 0, 0, 230); wg.addColorStop(0, '#120a1c'); wg.addColorStop(1, '#2a1438'); g.fillStyle = wg; g.fillRect(90, 0, RW - 180, 230);
     for (var i = 96; i < RW - 90; i += 22) { g.fillStyle = 'rgba(255,255,255,.035)'; g.fillRect(i, 0, 10, 220); }
     g.fillStyle = '#d8b060'; g.fillRect(90, 220, RW - 180, 6);
-    neonTx(g, 'Hotel Chuo', 640, 50, 34, '#ffd0f0', '#ff4ab0', '"Brush Script MT","Segoe Script",cursive'); tx(g, '\u30db\u30c6\u30eb \u4e2d\u592e', 640, 92, 15, '#f0d080', 900);
+    neonTx(g, 'Hotel Chūō', 640, 50, 34, '#ffd0f0', '#ff4ab0', '"Brush Script MT","Segoe Script",cursive'); tx(g, '\u30db\u30c6\u30eb \u4e2d\u592e', 640, 92, 15, '#f0d080', 900);
     /* the glowing room-photo panel (left) */
     box(g, 110, 26, 330, 196, '#08060c', 4, 8); tx(g, 'ROOMS \u00b7 \u304a\u90e8\u5c4b', 275, 42, 11, '#f0d080', 900);
     var TH = ['rose', 'sea', 'gold', 'violet', 'mint', 'night', 'rose', 'gold'], LIT = [1, 1, 0, 1, 0, 1, 1, 0];
@@ -63058,7 +63051,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
       if (isGoda && e.seal_sento) { r.state = 'ok'; r.hint = null; return; }
       if (!curSet && nx === 'depot' && isMasa) {
         r.state = 'cur';
-        r.hint = qOn() ? (stg() === 'wst' ? 'Wagashi row. The Chu\u014d Shotengai gate.' : stg() === 'clash' ? 'The middle of Wagashi row. Flip brings two.' : 'Wagashi row. Flip is on the Punk side.') : 'Flip, on the Punk side of Wagashi row.';
+        r.hint = qOn() ? (stg() === 'wst' ? 'Wagashi row. The Chūō Shōtengai gate.' : stg() === 'clash' ? 'The middle of Wagashi row. Flip brings two.' : 'Wagashi row. Flip is on the Punk side.') : 'Flip, on the Punk side of Wagashi row.';
         curSet = true;
       } else if (!curSet && nx === 'game' && isJin) { r.state = 'cur'; curSet = true; }
       else if (r.state === 'cur' && !((nx === 'depot' && isMasa) || (nx === 'game' && isJin))) r.state = 'pend';
@@ -63086,7 +63079,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     var brief = s !== '' && s !== 'open';
     out.push({ lab: 'Hear Flip\u2019s job on Wagashi row', state: done || brief ? 'ok' : 'cur', sec: 'Wagashi row', hint: 'Punk side of the row. Flip is waiting.' });
     if (path() === 'balanced') out.push({ lab: 'Check on the sweet shop', state: done || s === 'sawshop' || s === 'w1' || s === 'w2' || s === 'clash' || s === 'wst' || s === 'done' ? 'ok' : (brief ? 'cur' : 'pend'), hint: 'Chiyo is behind the door.' });
-    if (s === 'wst' || (done && root.FFF_WST && root.FFF_WST.did && root.FFF_WST.did())) { out.push({ lab: 'Take Wagashi Row from Masa\u2019s Riders', state: done ? 'ok' : 'cur', hint: 'Through the Chu\u014d Shotengai gate. Eight Riders. Stay out of their sight.' }); return out; } /* WST */
+    if (s === 'wst' || (done && root.FFF_WST && root.FFF_WST.did && root.FFF_WST.did())) { out.push({ lab: 'Take Wagashi Row from Masa\u2019s Riders', state: done ? 'ok' : 'cur', hint: 'Through the Chūō Shōtengai gate. Eight Riders. Stay out of their sight.' }); return out; } /* WST */
     var w = { w1: 0, w2: 1, clash: 2, done: 3, sawshop: -1, open: -1 }[s]; if (w == null) w = -1; if (done) w = 3;
     out.push({ lab: 'Break the first Rider push', state: w > 0 ? 'ok' : w === 0 ? 'cur' : 'pend', hint: 'West end of the row. Walk up behind them.' });
     out.push({ lab: 'Break the second push', state: w > 1 ? 'ok' : w === 1 ? 'cur' : 'pend' });
@@ -64349,9 +64342,9 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   VO.wonFight = V3(
     [['nq_kaji', 'The watch is yours.']],
     {
-      fierce: [['nq_kaji', 'Masa still has the garage, down the quay.'], ['ryo', 'Then that\u2019s next.']],
-      strategic: [['nq_kaji', 'You came in off the water. That\u2019s a dirty trick.'], ['aoi', 'The garage is still on the depot approach.'], ['ryo', 'We know.']],
-      balanced: [['nq_kaji', 'You could have asked first.'], ['ryo', 'We did. The garage is down the quay.']]
+      fierce: [['nq_kaji', 'Masa still holds the depot. Up the approach.'], ['ryo', 'Then that\u2019s next.']],
+      strategic: [['nq_kaji', 'You came in off the water. That\u2019s a dirty trick.'], ['aoi', 'Masa\u2019s depot is still up the approach.'], ['ryo', 'We know.']],
+      balanced: [['nq_kaji', 'You could have asked first.'], ['ryo', 'We did. You were busy. Masa\u2019s depot next.']]
     },
     []
   );
@@ -64784,7 +64777,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   VO.door = V3(
     [['nq_sada', 'Freight only. You don\u2019t have a slot on this board.']],
     {
-      fierce: [['ryo', 'Then we go through you.'], ['aoi', 'The bay first.'], ['nq_sada', 'You want the yard, you take the garage.']],
+      fierce: [['ryo', 'Then we go through you.'], ['aoi', 'The bay first.'], ['nq_sada', 'You want the yard? Try it.']],
       strategic: [['ryo', 'You\u2019re already late.'], ['aoi', 'The missed loads are still on the quay.'], ['nq_sada', 'You read my board? That doesn\u2019t get you the door.']],
       balanced: [['ryo', 'Stand aside. Let the yard run honest again.'], ['aoi', 'The men on the clock should not have to wait on this.'], ['nq_sada', 'Masa\u2019s door stays mine. I will not stand aside.']]
     },
@@ -68311,7 +68304,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   var STEP = {
     open: 'Eat at Ramen Kitsuneya. Tetsuo hears everything on the strip.',
     ramen: 'The Suits said booth 4. Karaoke Kitsune, next door to the ramen shop.',
-    kara: 'Kanzaki talked: the Suits close a deal tonight. Hotel Chuo, seventh floor.',
+    kara: 'Kanzaki talked: the Suits close a deal tonight. Hotel Chūō, seventh floor.',
     hotel: 'The deal sheets carry a Club Kitsune stamp. The club\u2019s back office.',
     club: 'The money runs to Jin. Izakaya Tanuki\u2019s owner knows the Game Center.',
     izak: 'Neon Game Center. Find Jin on the floor.',
@@ -68510,7 +68503,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   VO.ramenIn2 = [['j6_tetsuo', 'Irasshai. Sit anywhere.']];
   VO.overhear = V3(
     [['', '<p class="dim">The corner booth. Two Suits, two untouched bowls. They talk like nobody else eats here.</p>'],
-      ['j6_suit', 'Jin wants the strip\u2019s cut doubled by Friday. Every door on Chuo-dori.'],
+      ['j6_suit', 'Jin wants the strip\u2019s cut doubled by Friday. Every door on Chūō-dōri.'],
       ['j6_suit2', 'The karaoke place is short again.'],
       ['j6_suit', 'Then Kanzaki talks to them. He takes booth four tonight. He always takes booth four.'],
       ['j6_suit2', 'And the old man?'],
@@ -68682,7 +68675,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     fierce: [['ryo', 'Where\u2019s Jin\u2019s money going tonight?']],
     strategic: [['aoi', 'The sheet under the bucket. Read it to us.']],
     balanced: [['ryo', 'Talk. Now. Then you walk out.']]
-  }, [['j6_kanzaki', 'Hotel Chuo. Seventh floor. The Suits close a deal with the strip owners tonight. New rates, Jin\u2019s rates.'],
+  }, [['j6_kanzaki', 'Hotel Chūō. Seventh floor. The Suits close a deal with the strip owners tonight. New rates, Jin\u2019s rates.'],
     ['aoi', 'Who signs for Jin?'], ['j6_kanzaki', 'Not me. I just count. Go bother the man on seven.']]);
   VO.duet = V3([['', '<p class="dim">The screen fades to a sunrise. The booth is very quiet.</p>']], {
     fierce: [['ryo', '\u2026Haven\u2019t sung since before all this started.'], ['aoi', 'Me neither. Sit a minute, Kazan. It\u2019ll still be out there.'], ['ryo', 'One minute. I\u2019m watching the door.']],
@@ -68722,7 +68715,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     win: function () {
       if (K_CAST.s) { kill(K_CAST.s); K_CAST.s = null; }
       lockIn(1);
-      talk(pv(VO.vipWon), function () { lockIn(0); if (K_CAST.z) { kill(K_CAST.z); K_CAST.z = null; } setStg('kara'); qStep(2); sv(); P6.resetPaint('kara'); toastS('Journal: Hotel Chuo, seventh floor.'); });
+      talk(pv(VO.vipWon), function () { lockIn(0); if (K_CAST.z) { kill(K_CAST.z); K_CAST.z = null; } setStg('kara'); qStep(2); sv(); P6.resetPaint('kara'); toastS('Journal: Hotel Chūō, seventh floor.'); });
     },
     lose: function () { }
   };
@@ -68810,12 +68803,12 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     if (typeof CHAR_INTRO !== 'undefined' && !CHAR_INTRO.j6_dealer) CHAR_INTRO.j6_dealer = { kind: 'mgs', name: 'Ogata', sub: 'Syndicate Closer', tag: 'He signs the strip over to Jin.', who: 'jrogata', mood: 'neutral' };
   } catch (eH) { ev('world:s2p6:err:alias3:' + (eH && eH.message)); }
   var REST_PRICE = P6.REST_PRICE = 40;
-  roomDef('hchuo', 'Hotel Chuo \u00b7 \u30db\u30c6\u30eb\u4e2d\u592e', 'ck_surf', {
+  roomDef('hchuo', 'Hotel Chūō \u00b7 \u30db\u30c6\u30eb\u4e2d\u592e', 'ck_surf', {
     block: [[556, 238, 800, 330], [160, 600, 380, 680], [900, 600, 1120, 680], [200, 700, 340, 740], [452, 270, 488, 304], [842, 270, 878, 304], [122, 770, 158, 804], [1122, 770, 1158, 804]],
     spots: [{ id: 'j6_h_panel', r: [110, 26, 440, 262], at: [275, 320], face: 3, lab: 'Rooms' },
       { id: 'j6_h_desk', r: [556, 238, 800, 330], at: [678, 380], face: 3, lab: 'Front' },
       { id: 'j6_h_lift', r: [996, 40, 1164, 236], at: [1080, 300], face: 3, lab: 'Lift' }] });
-  roomDef('hhall', 'Hotel Chuo \u00b7 7F', 'ck_backroom', {
+  roomDef('hhall', 'Hotel Chūō \u00b7 7F', 'ck_backroom', {
     block: [[300, 646, 420, 732], [820, 680, 1020, 720]],
     spots: [{ id: 'j6_h_707', r: [764, 40, 876, 226], at: [820, 290], face: 3, lab: '707' },
       { id: 'j6_h_door', r: [394, 40, 506, 226], at: [450, 290], face: 3, lab: '703' }] });
@@ -68824,8 +68817,8 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   AMB.hhall = { top: 'rgba(200,120,255,.24)', bot: 'rgba(20,10,40,.34)', rain: 0, motes: 6, lamps: [[195, 120, '255,176,64', 60, 0.26, 'lamp']] };
   P6.PKEY.hhall = function () { return at('hotel') ? 'clear' : 'deal'; };
   P6.OPEN.hchuo = function () { return true; };
-  P6.BT.hhall = { name: 'Hotel Chuo \u00b7 7F', lights: [[180, 100, '255,74,176', 90, 0.3, 'neon'], [540, 100, '74,200,255', 90, 0.3, 'neon']] };
-  P6.BT.hdeal = { name: 'Hotel Chuo \u00b7 707', lights: [[200, 90, '255,200,110', 110, 0.32, 'lamp'], [520, 90, '255,176,64', 100, 0.28, 'lamp']], mood: 'room' };
+  P6.BT.hhall = { name: 'Hotel Chūō \u00b7 7F', lights: [[180, 100, '255,74,176', 90, 0.3, 'neon'], [540, 100, '74,200,255', 90, 0.3, 'neon']] };
+  P6.BT.hdeal = { name: 'Hotel Chūō \u00b7 707', lights: [[200, 90, '255,200,110', 110, 0.32, 'lamp'], [520, 90, '255,176,64', 100, 0.28, 'lamp']], mood: 'room' };
   P6.innerBack.hhall = function () { lift('hchuo', [1080, 300, 0], '\u25bc 1F'); };
 
   VO.hIn = V3([['', '<p class="dim">Velvet, brass and slow purple light. A wall of glowing room photos. Nobody at the desk but a pair of hands behind frosted glass.</p>']], {
@@ -68925,7 +68918,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     }
     if (!o) { fin(); return; }
     o.style.setProperty('--rt', rs + 's'); o.className = 'on act'; var b = o.querySelector('b'); var b0 = b ? b.innerHTML : '';
-    if (b) b.textContent = where === 'kh' ? 'Resting at the Kitsune Hotel\u2026' : 'Resting at Hotel Chuo\u2026';
+    if (b) b.textContent = where === 'kh' ? 'Resting at the Kitsune Hotel\u2026' : 'Resting at Hotel Chūō\u2026';
     if (!o.querySelector('.j6moon')) o.insertAdjacentHTML('afterbegin', '<div class="j6moon c2cup" aria-hidden="true"><svg viewBox="0 0 120 90"><path d="M70 10a34 34 0 1 0 30 50a28 28 0 1 1-30-50z" fill="#ffe9a0" stroke="#14110d" stroke-width="4"/><text x="18" y="30" font-size="18" font-weight="900" fill="#c8a0f0">z</text><text x="30" y="16" font-size="13" font-weight="900" fill="#c8a0f0">z</text></svg></div>');
     try { AU.play('heal', { gain: 0.4 }); } catch (eA) {}
     var done = function () { o.className = ''; var m = o.querySelector('.j6moon'); if (m) m.remove(); if (b) b.innerHTML = b0; fin(); };
@@ -68946,7 +68939,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   ACT.j6_h_707 = function () { if (busy()) return true; if (hallLive()) { hallArrive(); return true; } lockIn(1); talk(VO.hDone, function () { lockIn(0); }); return true; };
   ARRIVE.hchuo = hotelArrive; ARRIVE.hhall = hallArrive;
   POP.push(popHotel);
-  PIN.kara = function () { if (room() === 'hchuo') return { room: 'hchuo', x: 1080, y: 250, lab: 'Lift', loc: 'High Score \u00b7 Hotel Chuo, 7F' }; return { room: 'town', x: TOWN_DOORS.hchuo.at[0], y: TOWN_DOORS.hchuo.at[1] - 60, lab: 'Hotel Chuo', loc: 'High Score \u00b7 Hotel Chuo, 7F' }; };
+  PIN.kara = function () { if (room() === 'hchuo') return { room: 'hchuo', x: 1080, y: 250, lab: 'Lift', loc: 'High Score \u00b7 Hotel Chūō, 7F' }; return { room: 'town', x: TOWN_DOORS.hchuo.at[0], y: TOWN_DOORS.hchuo.at[1] - 60, lab: 'Hotel Chūō', loc: 'High Score \u00b7 Hotel Chūō, 7F' }; };
 
   /* ---------------- 4. Club Kitsune back office (own room; the base club chain is untouched) ---------------- */
   try { alias('j6_tetsu', 'chinpira1', (C2K && C2K.chinpira1) || 1.1, 'Punk Tetsu'); alias('j6_cdealer', 'ck_dealer', (C2K && C2K.ck_dealer) || 1.1, 'Club Dealer'); } catch (eC) { ev('world:s2p6:err:alias4:' + (eC && eC.message)); }
@@ -68979,8 +68972,8 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   }, [['', '<p class="dim">The last page: \u201cJ. \u2014 Thursdays. Envelope via Tanuki.\u201d A Neon Game Center prize token is taped to it.</p>'],
     ['j6_tetsu', 'Jin. The Game Center. He keeps score on all of us.'], ['aoi', 'And Tanuki?'], ['j6_tetsu', 'Izakaya Tanuki. The old owner walks the envelope over. Ask him. Not me.']]);
   VO.ckBeatOld = V3([['', '<p class="dim">Punk Tetsu at the desk, an ice pack on the jaw you gave him.</p>'], ['j6_tetsu', 'You again. I\u2019m paid up with you. What now?']], {
-    fierce: [['ryo', 'Hotel Chuo. The deal sheets carry your stamp.']],
-    strategic: [['aoi', 'The Suits\u2019 deal at Hotel Chuo went through your books.']],
+    fierce: [['ryo', 'Hotel Chūō. The deal sheets carry your stamp.']],
+    strategic: [['aoi', 'The Suits\u2019 deal at Hotel Chūō went through your books.']],
     balanced: [['ryo', 'Ogata says ask the club where the money goes.']]
   }, [['j6_tetsu', '\u2026Fine. Take the page. I never liked the guy.'], ['', '<p class="dim">The last page: \u201cJ. \u2014 Thursdays. Envelope via Tanuki.\u201d A Neon Game Center prize token is taped to it.</p>'],
     ['j6_tetsu', 'Jin. The Game Center. Izakaya Tanuki\u2019s owner walks the envelope over. Ask him.']]);
@@ -69302,7 +69295,7 @@ IZ_B.ok = true; }
     [['aoi', 'We have the slip. The seal is next.']]
   );
   VO.jinDeal = V3(
-    [['j6_jin', 'Thursday. Back office first. Tetsu counts. I only ran the floor.'],
+    [['j6_jin', 'Thursday. Back office. Tetsu counts it and carries it up to me. Every yen on the strip is mine.'],
      ['j6_jin', 'The book is in the safe, under the plush. Don\u2019t crease it.']],
     { fierce: [['ryo', 'I have the book.']], strategic: [['aoi', 'We will hold you to every name in it.']], balanced: [['ryo', 'Your initials can stay. The book cannot.']] },
     []
@@ -69683,9 +69676,9 @@ IZ_B.ok = true; }
   var SONGS = [
     { id: 'anthem', edge: 'anthem', n: 'Kitsune Anthem', jp: '\u30ad\u30c4\u30cd\u30fb\u30a2\u30f3\u30bb\u30e0', genre: 'ANTHEM', col: '#ff5ac8', ic: '\u2605', bpm: 126, root: 60, sc: MAJ, beat: 'four',
       sky: ['#2a1a6a', '#e0508a'], scene: 'city',
-      lines: [['Light the lamps on Chuo-dori', '1-3-5-5-6-5-3---'], ['Lanterns burning through the rain', '5-6-8-8-6-5-3-5-'], ['Every sign is calling our name', '6-6-5-3-5-6-8---'],
+      lines: [['Light the lamps on Chūō-dōri', '1-3-5-5-6-5-3---'], ['Lanterns burning through the rain', '5-6-8-8-6-5-3-5-'], ['Every sign is calling our name', '6-6-5-3-5-6-8---'],
         ['Ember, never fade away', '8-8-6-5-6-5-3---'], ['Hands up, the whole street sings', '1-3-5-3-5-6-5---'], ['Kitsune! We run the night!', '5-6-8---8-6-8---']] },
-    { id: 'ballad', edge: 'ballad', n: 'Rain on Chuo-dori', jp: '\u4e2d\u592e\u901a\u308a\u306e\u96e8', genre: 'BALLAD', col: '#5ad8ff', ic: '\u2614', bpm: 80, root: 57, sc: MIN, beat: 'soft',
+    { id: 'ballad', edge: 'ballad', n: 'Rain on Chūō-dōri', jp: '\u4e2d\u592e\u901a\u308a\u306e\u96e8', genre: 'BALLAD', col: '#5ad8ff', ic: '\u2614', bpm: 80, root: 57, sc: MIN, beat: 'soft',
       sky: ['#0e1a3a', '#5a6aa0'], scene: 'rain',
       lines: [['Umbrellas close like evening flowers', '5--3-2-1-2-3-5--'], ['I wait beneath the station light', '3--5-6-5-3-2----'], ['The last train hums your name', '1--3-5-6-5-3-2--'], ['Stay. The rain will keep us here', '5---6-5-3-2-1---']] },
     { id: 'punk', edge: 'punk', n: 'Delinquent\u2019s Honor', jp: '\u4e0d\u826f\u306e\u4ec1\u7fa9', genre: 'PUNK', col: '#ffd860', ic: '\u26a1', bpm: 168, root: 64, sc: MIN, beat: 'punk',
@@ -70284,7 +70277,7 @@ IZ_B.ok = true; }
   var root = typeof window !== 'undefined' ? window : this;
   var A = root.FFF_S2ARC = root.FFF_S2ARC || { v: 1 };
   A.GAMES = A.GAMES || {}; A.CABS = A.CABS || {};
-  A.CABS.gun = { n: 'Chuo Crisis', jp: '\u4e2d\u592e\u30af\u30e9\u30a4\u30b7\u30b9', col: '#ff4a5a', body: '#1e1020', mq: ['#3a0810', '#12040a'], deck: ['#3a1a24', '#1a0a10'],
+  A.CABS.gun = { n: 'Chūō Crisis', jp: '\u4e2d\u592e\u30af\u30e9\u30a4\u30b7\u30b9', col: '#ff4a5a', body: '#1e1020', mq: ['#3a0810', '#12040a'], deck: ['#3a1a24', '#1a0a10'],
     tiers: [30000, 70000, 120000],
     seed: [['JIN', 1.62], ['OGT', 1.31], ['KNZ', 1.12], ['TTS', 0.94], ['BAN', 0.78], ['KDE', 0.6], ['TSO', 0.46], ['PNT', 0.34], ['CLK', 0.24], ['CHY', 0.15]],
     mqArt: function (p, x, y, w, h) { for (var i = 0; i < 14; i++) { p.fillStyle = 'rgba(255,74,90,' + (0.08 + (i % 3) * 0.05) + ')'; p.fillRect(x + i * 28, y + h - 18 - (i * 37) % 30, 22, 40); }
@@ -70301,15 +70294,15 @@ IZ_B.ok = true; }
     var seed = 1; function R() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
     /* ---------- stages ---------- */
     var STG = [
-      { n: 'Chuo-dori Night', sub: 'Pachinko row \u00b7 the Suits are collecting', sky: ['#1a0a3a', '#7a2a6a'], k: 'street', types: ['goon'], boss: { n: 'THE DOORMAN', kind: 'bouncer', hp: 34, col: '#2a2a34' } },
-      { n: 'Hotel Chuo 7F', sub: 'The floor that isn\u2019t on the board', sky: ['#2a1a10', '#6a4a2a'], k: 'hotel', types: ['goon', 'goon', 'biker'], boss: { n: 'OGATA', kind: 'suit', hp: 44, col: '#3a3048' } },
+      { n: 'Chūō-dōri Night', sub: 'Pachinko row \u00b7 the Suits are collecting', sky: ['#1a0a3a', '#7a2a6a'], k: 'street', types: ['goon'], boss: { n: 'THE DOORMAN', kind: 'bouncer', hp: 34, col: '#2a2a34' } },
+      { n: 'Hotel Chūō 7F', sub: 'The floor that isn\u2019t on the board', sky: ['#2a1a10', '#6a4a2a'], k: 'hotel', types: ['goon', 'goon', 'biker'], boss: { n: 'OGATA', kind: 'suit', hp: 44, col: '#3a3048' } },
       { n: 'Freight Depot', sub: 'Late freight and borrowed robots', sky: ['#0e1420', '#3a4a5a'], k: 'depot', types: ['goon', 'robot', 'biker'], boss: { n: 'FORK-LIFTER MK.II', kind: 'robot', hp: 56, col: '#d8a020' } },
       { n: 'Club Kitsune', sub: 'Lights down, music up, heads down', sky: ['#1a0630', '#5a0a6a'], k: 'club', types: ['goon', 'biker', 'robot', 'goon'], boss: { n: 'KANZAKI', kind: 'suit', hp: 64, col: '#4a1a2a' } },
       { n: 'Neon Tower Roof', sub: 'Final stage \u00b7 the high score is up there', sky: ['#04081a', '#ff4ab0'], k: 'roof', types: ['robot', 'biker', 'goon', 'robot'], boss: { n: 'MECHA-JIN', kind: 'mecha', hp: 80, col: '#6aff4a' } }
     ];
     var G = { score: 0, stage: 0, stages: STG, stageWord: 'STAGE', how: ['Tap the screen to shoot', 'Six shots, then RELOAD', 'Hold DUCK: cover + reload', 'Red ring closing = duck NOW', 'Shoot thrown bottles out of the air', 'Head shots score double', 'Never shoot the shopkeepers'],
       panel: { btns: [{ k: 'duck', x: 76, y: 706, r: 50, l: 'DUCK', c: '#ffd860', sub: 'hold for cover', fs: 16 }, { k: 'reload', x: 316, y: 706, r: 40, l: 'RELOAD', c: '#5ad8ff' }] } };
-    G.endLine = 'Chuo-dori sleeps easy tonight.';
+    G.endLine = 'Chūō-dōri sleeps easy tonight.';
     var lives, ammo, area, areas, en, fx, shots, hits, cover, coverT, inv, hurtT, timeL, waveI, waves, boss, phase, trans, transBg, msg, msgT, reloadT, combo, comboT, layers, thrown, kos, bonusAcc;
     /* ---------- painted areas: bg + fg layers (once per stage) ---------- */
     function sky(g, S) { var sg = g.createLinearGradient(0, 0, 0, SH); sg.addColorStop(0, S.sky[0]); sg.addColorStop(1, S.sky[1]); g.fillStyle = sg; g.fillRect(0, 0, SW, SH); }
@@ -71482,7 +71475,7 @@ IZ_B.ok = true; }
   var root = typeof window !== 'undefined' ? window : this;
   var A = root.FFF_S2ARC = root.FFF_S2ARC || { v: 1 };
   A.GAMES = A.GAMES || {}; A.CABS = A.CABS || {};
-  A.CABS.street = { n: 'Midnight Chuo', jp: '\u771f\u591c\u4e2d\u592e\u7dda', col: '#7aff9a', body: '#0e1a14', mq: ['#0a2a1a', '#04100a'], deck: ['#1a2a22', '#0a140e'],
+  A.CABS.street = { n: 'Midnight Chūō', jp: '\u771f\u591c\u4e2d\u592e\u7dda', col: '#7aff9a', body: '#0e1a14', mq: ['#0a2a1a', '#04100a'], deck: ['#1a2a22', '#0a140e'],
     tiers: [12000, 28000, 50000],
     seed: [['MSA', 1.38], ['JIN', 1.25], ['BAN', 1.06], ['MCH', 0.9], ['TTS', 0.72], ['KNZ', 0.58], ['HSE', 0.44], ['OGT', 0.32], ['PNT', 0.2], ['CHY', 0.12]],
     mqArt: function (p, x, y, w, h) { p.fillStyle = 'rgba(122,255,154,.18)'; for (var i = 0; i < 6; i++) p.fillRect(x + 10 + i * 64, y + h - 10, 40, 4); p.fillStyle = 'rgba(255,90,60,.5)'; p.fillRect(x + 8, y + 30, 10, 6); p.fillRect(x + w - 18, y + 30, 10, 6); },
@@ -71491,15 +71484,15 @@ IZ_B.ok = true; }
   A.GAMES.street = function (K, C) {
     var rr = K.rr, txt = K.txt, otxt = K.otxt, ell = K.ell, poly = K.poly, glow = K.glow, tone = K.tone, drum = K.drum, now = K.now, SW = K.SW, SH = K.SH, INK = K.INK, clamp = K.clamp, mono = K.mono;
     var ROUTES = [
-      { n: 'Chuo-dori Run', sub: 'Pachinko lights \u00b7 taxis everywhere', len: 26000, time: 41, cp: 2, hw: 104, vmax: 560, traf: 1.0, kinds: ['taxi', 'sedan', 'taxi'], curve: [40, 0.00012, 20, 0.0004], side: 'city', road: '#2a2830', haz: ['cone'], sky: '#140c24' },
+      { n: 'Chūō-dōri Run', sub: 'Pachinko lights \u00b7 taxis everywhere', len: 26000, time: 41, cp: 2, hw: 104, vmax: 560, traf: 1.0, kinds: ['taxi', 'sedan', 'taxi'], curve: [40, 0.00012, 20, 0.0004], side: 'city', road: '#2a2830', haz: ['cone'], sky: '#140c24' },
       { n: 'Canal Bridge', sub: 'Narrow deck \u00b7 watch the gusts', len: 24000, time: 37, cp: 2, hw: 80, vmax: 600, traf: 0.9, kinds: ['sedan', 'van'], curve: [24, 0.0002, 12, 0.0006], side: 'canal', road: '#30303a', haz: ['gust'], sky: '#0a1430' },
-      { n: 'Ginko Shotengai', sub: 'Arcade roof \u00b7 cones and carts', len: 24000, time: 39, cp: 2, hw: 90, vmax: 580, traf: 0.8, kinds: ['scooter', 'sedan', 'van'], curve: [56, 0.00018, 30, 0.0005], side: 'arcade', road: '#3a3238', haz: ['cone', 'cart'], sky: '#1a0e18' },
+      { n: 'Ginko Shōtengai', sub: 'Arcade roof \u00b7 cones and carts', len: 24000, time: 39, cp: 2, hw: 90, vmax: 580, traf: 0.8, kinds: ['scooter', 'sedan', 'van'], curve: [56, 0.00018, 30, 0.0005], side: 'arcade', road: '#3a3238', haz: ['cone', 'cart'], sky: '#1a0e18' },
       { n: 'Harbor Highway', sub: 'Four lanes \u00b7 trucks merging', len: 32000, time: 47, cp: 3, hw: 132, vmax: 700, traf: 1.3, kinds: ['truck', 'sedan', 'truck', 'bus'], curve: [30, 0.0001, 18, 0.00035], side: 'harbor', road: '#24262c', haz: ['merge'], sky: '#0a1020' },
       { n: 'Rain District', sub: 'Wet roads \u00b7 puddles steal your grip', len: 28000, time: 41, cp: 3, hw: 100, vmax: 620, traf: 1.1, kinds: ['taxi', 'sedan', 'van'], curve: [60, 0.00016, 26, 0.0005], side: 'rain', road: '#1e2430', haz: ['puddle'], wet: 1, sky: '#0a1018' },
-      { n: 'Chuo Tunnel', sub: 'Orange lights \u00b7 oncoming lane', len: 28000, time: 39, cp: 3, hw: 112, vmax: 680, traf: 1.0, kinds: ['sedan', 'truck'], curve: [36, 0.00014, 14, 0.0004], side: 'tunnel', road: '#22201c', haz: ['oncoming'], dark: 1, sky: '#100a04' },
+      { n: 'Chūō Tunnel', sub: 'Orange lights \u00b7 oncoming lane', len: 28000, time: 39, cp: 3, hw: 112, vmax: 680, traf: 1.0, kinds: ['sedan', 'truck'], curve: [36, 0.00014, 14, 0.0004], side: 'tunnel', road: '#22201c', haz: ['oncoming'], dark: 1, sky: '#100a04' },
       { n: 'Neon Expressway', sub: 'Final route \u00b7 everyone is out tonight', len: 36000, time: 43, cp: 4, hw: 118, vmax: 760, traf: 1.5, kinds: ['taxi', 'truck', 'bus', 'sedan', 'police'], curve: [64, 0.00016, 34, 0.00045], side: 'neon', road: '#1c1a26', haz: ['cone', 'oncoming', 'puddle'], sky: '#0c0420' }
     ];
-    var G = { score: 0, stage: 0, stages: ROUTES, stageWord: 'ROUTE', how: ['Steer with \u25c0 \u25b6 (slide between them)', 'Stay on the road, sidewalks slow you', 'Checkpoints add time: beat the clock', 'Pass cars close at speed: NEAR MISS', 'Grab N cans, tap NITRO to burn', 'BRAKE for the tight bends', '7 routes from Chuo-dori to the Expressway'],
+    var G = { score: 0, stage: 0, stages: ROUTES, stageWord: 'ROUTE', how: ['Steer with \u25c0 \u25b6 (slide between them)', 'Stay on the road, sidewalks slow you', 'Checkpoints add time: beat the clock', 'Pass cars close at speed: NEAR MISS', 'Grab N cans, tap NITRO to burn', 'BRAKE for the tight bends', '7 routes from Chūō-dōri to the Expressway'],
       panel: { btns: [{ k: 'l', x: 62, y: 718, r: 38, l: '\u25c0', c: '#7aff9a', fs: 26, slide: 1 }, { k: 'r', x: 148, y: 718, r: 38, l: '\u25b6', c: '#7aff9a', fs: 26, slide: 1 }, { k: 'brake', x: 252, y: 744, r: 30, l: 'BRAKE', c: '#ff5a6a', fs: 11 }, { k: 'nitro', x: 328, y: 700, r: 34, l: 'NITRO', c: '#5ad8ff', fs: 12, dim: function () { return !nit; } }] } };
     G.endLine = 'Last train\u2019s gone. The night is yours.';
     var R, d, v, x, timeL, cars, objs, pick, fx, spin, inv, nit, nT, cpI, near, nearN, side, rainP, gust, gustT, msg, msgT, wobble, spawnD, sideD, offT;
@@ -71643,9 +71636,9 @@ IZ_B.ok = true; }
   A.GAMES.shooter = function (K, C) {
     var rr = K.rr, txt = K.txt, otxt = K.otxt, ell = K.ell, poly = K.poly, glow = K.glow, tone = K.tone, drum = K.drum, now = K.now, SW = K.SW, SH = K.SH, INK = K.INK, clamp = K.clamp, mono = K.mono;
     var STG = [
-      { n: 'Chuo Skyline', sub: 'Over the night market', bg: 'city', boss: { n: 'TANUKI TANK', k: 'tank', hp: 140, col: '#8a6a4a' }, mix: ['dart', 'drone'] },
+      { n: 'Chūō Skyline', sub: 'Over the night market', bg: 'city', boss: { n: 'TANUKI TANK', k: 'tank', hp: 140, col: '#8a6a4a' }, mix: ['dart', 'drone'] },
       { n: 'Canal Lights', sub: 'Lanterns on the water', bg: 'canal', boss: { n: 'KARAOKE MECHA', k: 'speaker', hp: 190, col: '#ff5ac8' }, mix: ['dart', 'drone', 'turret'] },
-      { n: 'Hotel Chuo Heights', sub: 'Searchlights and helicopters', bg: 'hotel', boss: { n: 'NIGHT HELI', k: 'heli', hp: 240, col: '#3a4a5a' }, mix: ['drone', 'kami', 'turret', 'carrier'] },
+      { n: 'Hotel Chūō Heights', sub: 'Searchlights and helicopters', bg: 'hotel', boss: { n: 'NIGHT HELI', k: 'heli', hp: 240, col: '#3a4a5a' }, mix: ['drone', 'kami', 'turret', 'carrier'] },
       { n: 'Club Kitsune Storm', sub: 'Lasers on the dance floor', bg: 'club', boss: { n: 'DISCO DOOM', k: 'disco', hp: 300, col: '#c8c8e0' }, mix: ['dart', 'kami', 'drone', 'carrier'] },
       { n: 'Neon Game Center', sub: 'Final stage \u00b7 the gold cabinet', bg: 'neon', boss: { n: 'GOLD CABINET', k: 'cab', hp: 380, col: '#ffd860' }, mix: ['dart', 'drone', 'kami', 'turret', 'carrier'] }
     ];
@@ -71796,9 +71789,9 @@ IZ_B.ok = true; }
     var rr = K.rr, txt = K.txt, otxt = K.otxt, ell = K.ell, poly = K.poly, glow = K.glow, tone = K.tone, drum = K.drum, now = K.now, SW = K.SW, SH = K.SH, INK = K.INK, clamp = K.clamp, mono = K.mono;
     var TS = 24, ROWS = 21, BASE = 17;
     var LV = [
-      { n: '1-1 Rooftop Dash', sub: 'World 1 \u00b7 Chuo rooftops', w: 'roof', len: 150, seed: 11, diff: 0 },
+      { n: '1-1 Rooftop Dash', sub: 'World 1 \u00b7 Chūō rooftops', w: 'roof', len: 150, seed: 11, diff: 0 },
       { n: '1-2 Water-Tank Hop', sub: 'World 1 \u00b7 higher, wider gaps', w: 'roof', len: 170, seed: 23, diff: 1 },
-      { n: '2-1 Shotengai Awnings', sub: 'World 2 \u00b7 under the arcade roof', w: 'shop', len: 170, seed: 37, diff: 2 },
+      { n: '2-1 Shōtengai Awnings', sub: 'World 2 \u00b7 under the arcade roof', w: 'shop', len: 170, seed: 37, diff: 2 },
       { n: '2-2 Hot Vent Alley', sub: 'World 2 \u00b7 mind the steam', w: 'shop', len: 190, seed: 41, diff: 3 },
       { n: '3-1 Bamboo Steps', sub: 'World 3 \u00b7 shrine hill', w: 'shrine', len: 190, seed: 59, diff: 4 },
       { n: '3-2 The Fox Shrine', sub: 'World 3 \u00b7 final level', w: 'shrine', len: 210, seed: 67, diff: 5 }
@@ -72171,8 +72164,8 @@ IZ_B.ok = true; }
    * respawns like a street crew (3 min, 2 min Grinder) and pays as a repeat. XP3.CALLER = the caller ids. */
   XP3.CALLER = ['c2_punk', 'c2_punk'];
   /* one walk loop per gang's home street (the v2 street-patrol loops, open road): a held street gets its callers here. Any gang, no stealth rules. */
-  XP3.CALL_AT = { bat: { route: [[260, 1720], [1100, 1720], [1100, 1880], [260, 1880]], tr: 40, z: 'Chuo-dori (west)' }, arc: { route: [[1765, 2810], [1840, 2810], [1840, 2950], [1765, 2950]], tr: 30, z: 'West side street (south)' },
-    dep: { route: [[3540, 3060], [3680, 3060], [3680, 3240], [3540, 3240]], tr: 30, z: 'East side street (garage)' }, neo: { route: [[4250, 1720], [4800, 1720], [4800, 1880], [4250, 1880]], tr: 40, z: 'Chuo-dori (Joyride end)' } };
+  XP3.CALL_AT = { bat: { route: [[260, 1720], [1100, 1720], [1100, 1880], [260, 1880]], tr: 40, z: 'Chūō-dōri (west)' }, arc: { route: [[1765, 2810], [1840, 2810], [1840, 2950], [1765, 2950]], tr: 30, z: 'West side street (south)' },
+    dep: { route: [[3540, 3060], [3680, 3060], [3680, 3240], [3540, 3240]], tr: 30, z: 'East side street (garage)' }, neo: { route: [[4250, 1720], [4800, 1720], [4800, 1880], [4250, 1880]], tr: 40, z: 'Chūō-dōri (Joyride end)' } };
   function c2xpCallers() { var add = []; if (!xp2Ch2() || typeof C2CREW === 'undefined' || typeof c2v2Down !== 'function') return add;
     Object.keys(XP3.CALL_AT).forEach(function (fac) { var A = XP3.CALL_AT[fac], k = 'cx_' + fac; if (!c2v2Down(fac) || C2CREW.some(function (o) { return o.k === k; })) return;
       var cx = { k: k, ids: XP3.CALLER.slice(0, 2), route: A.route.map(function (p) { return p.slice(); }), at: A.route[0].slice(), tr: A.tr, z: A.z, n: 'the held-street callers', c2caller: 1, c2held: fac };
@@ -75300,7 +75293,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var QD = 'cq2_tk_dep', QJ = 'cq2_tk_syn', QT = 'cq2_tk_toll';
   var QM = {};
   QM[QD] = { n: 'Riders\u2019 Ground', loc: 'Kitsune-Ch\u016b\u014d \u00b7 the canal and the south quay', steps: ['Take the East Canal Bridge', 'Take Minato-s\u014d Street', 'Take the South Quay', 'Take the Depot Approach', 'The yard door is Masa\u2019s'] }; /* C2QUAD: Masa's four SE streets, one per step */
-  QM[QJ] = { n: 'Syndicate Streets', loc: 'Kitsune-Ch\u016b\u014d \u00b7 Chuo-d\u014dri and the north-east', steps: ['Take Ch\u016b\u014d-d\u014dri East', 'Take East Side Street', 'Take the North-East Blocks', 'Take the Neon Strip', 'Jin, on the Game Center floor'] }; /* C2QUAD: Jin's four NE streets */
+  QM[QJ] = { n: 'Syndicate Streets', loc: 'Kitsune-Ch\u016b\u014d \u00b7 Chūō-dōri and the north-east', steps: ['Take Ch\u016b\u014d-d\u014dri East', 'Take East Side Street', 'Take the North-East Blocks', 'Take the Neon Strip', 'Jin, on the Game Center floor'] }; /* C2QUAD: Jin's four NE streets */
   QM[QT] = { n: 'Nails\u2019 Toll', loc: 'Ginko Sh\u014dtengai Arcade \u00b7 the toll booth', steps: ['Hear out the shopkeepers at the arcade', 'Get past the toll booth crew', 'Nails, at the toll booth', 'Take his medallion'] };
   Object.keys(QM).forEach(function (id) { if (typeof C2Q !== 'undefined') C2Q[id] = { n: QM[id].n, steps: QM[id].steps.slice() }; if (typeof C2QLOC !== 'undefined') C2QLOC[id] = ['town', QM[id].loc]; });
   function qOpen(id) { var s = S(); if (s.q[id] == null) s.q[id] = 0; SAVE.qs = SAVE.qs || {}; SAVE.qs[id] = s.q[id] | 0; s.qa = id; SAVE.qa = id; SAVE.qTrack = ''; SAVE.qTrackPick = 0; sv(); ev('world:tk:quest:open:' + id); try { qBanner('NEW QUEST', QM[id].n, id === QT ? 'Nails\u2019 Punks' : 'Flip, for Nails'); } catch (e) {} }
@@ -75530,8 +75523,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     br: [['aoi', 'Bridge is ours.']], mi: [['aoi', 'Minato-s\u014d street is red.']],
     qy: [['n13flip', 'Garage street\u2019s ours. One left. The approach.'], ['aoi', 'Right up to Masa\u2019s door.']],
     ap: [['n13flip', 'That\u2019s the approach. Nobody in that yard can call for help now.'], ['ryo', 'Then we knock.'], ['aoi', 'The yard door. Bottom right of the quay.']],
-    synOpen: [['aoi', 'Jin\u2019s suits are holding the streets around the strip.'], ['n13flip', 'Chuo-d\u014dri, the east side street, the north-east blocks. Take them and Jin has to come down to the floor.'], ['ryo', 'Chuo-d\u014dri first.']],
-    ch: [['aoi', 'Chuo-d\u014dri\u2019s ours. East side street next.']], es: [['aoi', 'Side street\u2019s red. The north-east blocks.']],
+    synOpen: [['aoi', 'Jin\u2019s suits are holding the streets around the strip.'], ['n13flip', 'Chūō-dōri, the east side street, the north-east blocks. Take them and Jin has to come down to the floor.'], ['ryo', 'Chūō-dōri first.']],
+    ch: [['aoi', 'Chūō-dōri\u2019s ours. East side street next.']], es: [['aoi', 'Side street\u2019s red. The north-east blocks.']],
     ne: [['n13flip', 'North-east\u2019s ours. The suits are pulling back to the Game Center.'], ['aoi', 'Jin\u2019s on the floor now. He has nowhere else to stand.']]
   };
   /* GGD-355: the last street of a takeover campaign hands off to the lieutenant's pre-base briefing (FFF_G355); its end runs the chain's own unlock
@@ -75592,7 +75585,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     var act0 = c2ActC;
     c2ActC = function (k, a) {
       try {
-        if (on() && a === 'lm_game' && synGate()) { if (!qOn(QJ)) synOpen(); else talk([['aoi', 'Jin\u2019s suits still hold ' + (synSt() === 'ch' ? 'Chuo-d\u014dri' : synSt() === 'es' ? 'the east side street' : 'the north-east blocks') + '. He won\u2019t come down while they do.']]); return true; }
+        if (on() && a === 'lm_game' && synGate()) { if (!qOn(QJ)) synOpen(); else talk([['aoi', 'Jin\u2019s suits still hold ' + (synSt() === 'ch' ? 'Chūō-dōri' : synSt() === 'es' ? 'the east side street' : 'the north-east blocks') + '. He won\u2019t come down while they do.']]); return true; }
         if (on() && a === 'lk_depot' && depGate()) { if (!qOn(QD)) depOpen(); else talk([['aoi', 'The Riders still hold ' + (depSt() === 'br' ? 'the bridge side' : depSt() === 'qy' ? 'the garage street' : 'the approach') + '. The yard calls them the second we knock.']]); return true; }
       } catch (eA) { ev('world:tk:err:act:' + (eA && eA.message)); }
       return act0.apply(this, arguments);
@@ -75792,7 +75785,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     a1: [['aoi', 'Let him hog the spotlight. While Nails is busy watching Flip\u2019s hands, we stay in the crew and keep moving on the bases.'], ['ryo', '{quiet}\u2026Fine. But did you see Nails\u2019 hands when he held it?{/quiet}'], ['aoi', 'Purple. Same as the seals.'], ['ryo', 'Whatever is in those medallions has him too.'], ['aoi', 'Then we keep them away from him. Smile. Walk.']],
     d2: [['mb2_arcade', 'The big man. Heard he hit the tiles hard.'], ['aoi', 'He fought for his crew.'], ['mb2_arcade', 'Funny thing. Two medallions, and neither one is on my counter.'], ['mb2_arcade', '{slow}Why is that, kid?{/slow}']],
     d2R: { fierce: [['ryo', 'Because I took them. You want them, come and get them.'], ['mb2_arcade', 'Ha. That\u2019s the right answer.']], strategic: [['ryo', 'Because the coat counts them. If they sit on your counter, he comes here first.'], ['mb2_arcade', '\u2026Good. Keep thinking like that.']], balanced: [['ryo', 'You told me to keep them. Your words.'], ['mb2_arcade', 'So I did. Don\u2019t make me regret it.']] },
-    d2E: [['mb2_arcade', 'Jin. He thinks he\u2019s the house. Every table on the strip is his.'], ['mb2_arcade', 'So we don\u2019t play his tables. Chuo-d\u014dri, the east side street, the north-east blocks first. Then his places on the strip, until someone tells you where he sits.'], ['n13flip', 'He watches the floor on cameras. Walk soft.']],
+    d2E: [['mb2_arcade', 'Jin. He thinks he\u2019s the house. Every table on the strip is his.'], ['mb2_arcade', 'So we don\u2019t play his tables. Chūō-dōri, the east side street, the north-east blocks first. Then his places on the strip, until someone tells you where he sits.'], ['n13flip', 'He watches the floor on cameras. Walk soft.']],
     a2: [['aoi', '{quiet}That was close.{/quiet}'], ['ryo', 'He\u2019s counting. He just doesn\u2019t know what yet.'], ['aoi', 'Two more. Don\u2019t give him a reason.']],
     d3: [['', '<p class="dim">Nails sets three tokens in a row on his toll counter. The purple in them catches the lamp.</p>'], ['mb2_arcade', 'Masa\u2019s schedule. G\u014dda\u2019s water. Jin\u2019s house. All Punk red.'], ['aoi', 'Then the job\u2019s done.'],
       ['mb2_arcade', '{slow}Almost.{/slow} Now the whole map pays. That was always the job.'], ['ryo', 'Pays who?'], ['mb2_arcade', 'The booth. Go walk the row. See how it looks from the street.'], ['n13flip', '\u2026']],
@@ -75811,7 +75804,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (i === 1 || i === 3) setTimeout(bossPulse, 300);
     talk(L, function () { g349Kill(); T()[k] = 1; ASIDE = 'a' + i; sv(); ev('world:tk:briefed:' + k);
       var nx = ['Masa\u2019s Riders', 'G\u014dda\u2019s Hustlers', 'Jin\u2019s Syndicate', 'The toll'][i];
-      var qb = ['NAILS\u2019 ORDERS', nx, i === 3 ? 'Walk the row.' : i === 0 ? 'Wagashi Row first.' : i === 1 ? 'West Side first.' : 'Chuo-d\u014dri first.']; /* GGD-347: the first briefing walks straight out the door, so its banner waits for the street */
+      var qb = ['NAILS\u2019 ORDERS', nx, i === 3 ? 'Walk the row.' : i === 0 ? 'Wagashi Row first.' : i === 1 ? 'West Side first.' : 'Chūō-dōri first.']; /* GGD-347: the first briefing walks straight out the door, so its banner waits for the street */
       if (i === 0) { qb.flip = 1; window.__c2PendBanner = qb; } /* GGD-345: held until Flip's send-off on the street closes (flipSend) */ else { try { qBanner(qb[0], qb[1], qb[2]); } catch (eQ) {} }
       if (i === 0) { try { walkOut(); } catch (eW) { TK.walking = 0; ev('world:tk:walkout:err:' + (eW && eW.message)); } } });
   }
@@ -80929,8 +80922,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* CHUO-D\u014cRI (Rush Hour): 600 x 1600, the boulevard runs north-south. Ryo walks the west sidewalk; two Suits on the east sidewalk watch it across
      four lanes; buses and vans pass as moving walls (a long bus blocks a sight line for about 2 s). Crosswalks at y 1250-1310 and 560-620. */
   var CHUO = { scale: 0.8, id: 'ch', art: 'chuo', pre: 'jsc_', tk: 'ch',
-    turf: { nt: 'tk_ch', name: 'Chuo-d\u014dri', blk: 'chuo', r: [1640, 1580, 2760, 1980], from: 'w', glyph: '\u7d05', color: '214,36,58' },
-    street: { key: 'jschuo', rid: 'c2_js_chuo', name: 'Chuo-d\u014dri', w: 600, h: 1600,
+    turf: { nt: 'tk_ch', name: 'Chūō-dōri', blk: 'chuo', r: [1640, 1580, 2760, 1980], from: 'w', glyph: '\u7d05', color: '214,36,58' },
+    street: { key: 'jschuo', rid: 'c2_js_chuo', name: 'Chūō-dōri', w: 600, h: 1600,
       gate: { r: [1860, 1730, 1940, 1800], at: [1900, 1770], out: [1900, 1800] }, townNpcAt: [1860, 1770], entry: [180, 1560], alley: [140, 1550], roofX: 110,
       lamps: [{ x: 228, y: 1500, r: 85 }, { x: 228, y: 1140, r: 85 }, { x: 228, y: 800, r: 85 }, { x: 228, y: 420, r: 85 }, { x: 472, y: 1340, r: 85 }, { x: 472, y: 980, r: 85 }, { x: 472, y: 620, r: 85 }, { x: 472, y: 260, r: 85 }],
       stations: {
@@ -80950,8 +80943,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       sched: [{ t: 0.5, lane: 1, kind: 'bus' }, { t: 6, lane: 0, kind: 'van' }, { t: 10.5, lane: 1, kind: 'van' }, { t: 13.5, lane: 0, kind: 'bus' }],
       kinds: { bus: { len: 300, w: 84, col: '#2f7a5a', roof: '#e9eef0' }, van: { len: 160, w: 76, col: '#e8e2d2', roof: '#c9c2b0' } },
       walks: [[240, 1250, 460, 1310], [240, 560, 460, 620]], lights: [[236, 1240], [464, 1320], [236, 550], [464, 630]] },
-    intro: function (I) { return [['c2_punk', 'Chuo-d\u014dri. ' + I.total + ' of Jin\u2019s Suits. ' + I.groups + '.'], ['c2_punk', 'The two on the far side watch your sidewalk across four lanes. Rush hour, though.'], ['c2_punk', 'Buses and vans every few seconds. While one\u2019s between you and them, they see a bus. Walk with it.']]; },
-    fin: [['c2_punk', 'Chuo-d\u014dri\u2019s Nails\u2019. Every light on the boulevard is ours.'], ['c2_punk', 'Red\u2019s up!']],
+    intro: function (I) { return [['c2_punk', 'Chūō-dōri. ' + I.total + ' of Jin\u2019s Suits. ' + I.groups + '.'], ['c2_punk', 'The two on the far side watch your sidewalk across four lanes. Rush hour, though.'], ['c2_punk', 'Buses and vans every few seconds. While one\u2019s between you and them, they see a bus. Walk with it.']]; },
+    fin: [['c2_punk', 'Chūō-dōri\u2019s Nails\u2019. Every light on the boulevard is ours.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'night', rain: 0, lights: [[180, 220, '255,200,130', 140, 0.3, 'lantern'], [560, 200, '120,220,255', 120, 0.22, 'flick']] } };
   JS.STREETS.push(CHUO);
   /* EAST SIDE STREET (Neon Flicker): 600 x 1300, 2 Suits (canon). A neon alley under a pachinko sign. The signs cut out for 1 s on a pattern
@@ -81001,7 +80994,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     twist: { type: 'cams', see: 0.55,
       cams: [{ at: [474, 1190], a0: PI * 0.94, a1: PI * 1.26, rng: 270, ang: 18, per: 5.0, off: 0 }, { at: [136, 850], a0: -0.42, a1: 0.42, rng: 290, ang: 18, per: 6.0, off: 1.5 },
              { at: [474, 640], a0: PI * 0.78, a1: PI * 1.16, rng: 270, ang: 18, per: 5.5, off: 3.0 }, { at: [300, 146], a0: PI * 0.30, a1: PI * 0.70, rng: 300, ang: 18, per: 7.0, off: 0.8 }] },
-    intro: function (I) { return [['c2_punk', 'North-east blocks. ' + I.total + ' Suits between the izakaya and Hotel Chuo. ' + I.groups + '.'], ['c2_punk', 'Jin\u2019s got cameras on the rooftops. They pan on a clock. One holds you, a Suit comes running.'], ['c2_punk', 'Watch where they point. The gaps between the sweeps are the way through.']]; },
+    intro: function (I) { return [['c2_punk', 'North-east blocks. ' + I.total + ' Suits between the izakaya and Hotel Chūō. ' + I.groups + '.'], ['c2_punk', 'Jin\u2019s got cameras on the rooftops. They pan on a clock. One holds you, a Suit comes running.'], ['c2_punk', 'Watch where they point. The gaps between the sweeps are the way through.']]; },
     fin: [['c2_punk', 'North-east\u2019s Nails\u2019. Somebody unplug the cameras.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'night', rain: 0, lights: [[180, 220, '255,170,90', 150, 0.3, 'lantern'], [560, 200, '232,200,120', 140, 0.28, 'lantern']] } };
   JS.STREETS.push(NEBLK);
@@ -81301,7 +81294,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
         balanced: [['ryo', 'That man has a family.'], ['j6_jin', 'Had. His wife sold their flat to cover his tab. I bought it.']] }),
       [['j6_jin', 'My room\u2019s past the staff door. My cameras will watch you try.'], ['', '<p class="dim">He walks off through the staff door. On the walls, two cameras turn to follow you. Suits step away from the cabinets.</p>']]); },
     gcBack: function () { return jinIn(); },
-    gcWon: function () { return [['j6_jin', '\u2026Continue\u2026 I always\u2026 continue\u2026'], ['j6_jin', 'That loudmouth at the club swore this medallion would hold the whole strip. Should\u2019ve never let Tetsu talk me into it.'], ['', '<p class="dim">A thin wisp of blue smoke tears out of him and breaks apart against the ceiling. He drops to the carpet and doesn\u2019t get up.</p>'],
+    gcWon: function () { return [['j6_jin', '\u2026Continue\u2026 I always\u2026 continue\u2026'], ['j6_jin', 'My errand boy at the club brought me this medallion. Swore it would hold the whole strip.{p} {slow}It held me.{/slow}'], ['', '<p class="dim">A thin wisp of blue smoke tears out of him and breaks apart against the ceiling. He drops to the carpet and doesn\u2019t get up.</p>'],
       ['aoi', 'The medallion let go of him.'], ['ryo', 'It\u2019s on the safe. Get it before he wakes.']]; },
     jinCab: function () { return [['', '<p class="dim">The gold cabinet: one game, one name. 999,990. Under the glass, taped face-up, the initials of everyone who ever came close. Each one crossed out.</p>']]; },
     medal: function () { return [['', '<p class="dim">The medal pusher shoves a wall of tin to the edge and never over. Jin had the edge raised a millimetre. The sticker says \u201cJin\u2019s favourite machine.\u201d</p>']]; },
@@ -81366,7 +81359,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       strategic: [['{LEAD}', '{brisk}The book, the deeds, the IOUs. All of it.{/brisk}'], ['{PARTNER}', 'Thursday collections, names, addresses. Every shop he squeezed.'], ['{LEAD}', 'We burn the IOUs. The deeds go home.'], ['{PARTNER}', 'He can\u2019t collect what doesn\u2019t exist.']],
       balanced: [['{LEAD}', 'Pull the main breaker. Get them out before Nails\u2019 Punks walk in.'], ['{PARTNER}', 'Back way. Through the card room.'], ['', '<p class="dim">The floor goes dark. Somewhere a medal tray spills and nobody turns to pick it up.</p>'], ['{PARTNER}', 'They\u2019re leaving. On their own feet.']] },
     balanced: { fierce: [['{LEAD}', 'That cabinet\u2019s the last thing he\u2019d want broken. So it breaks.'], ['', '<p class="dim">The gold glass shatters. The crossed-out names drift to the carpet.</p>'], ['{PARTNER}', 'Somebody will see their name tomorrow and not know why it\u2019s loose.'], ['{LEAD}', 'They\u2019ll know they got it back.']],
-      strategic: [['{LEAD}', 'Open the safe. Everything he took that has a name on it goes back.'], ['{PARTNER}', 'Deeds, licences, the flat on Chuo-d\u014dri.'], ['{LEAD}', 'Under their doors before morning.'], ['{PARTNER}', 'He\u2019ll wake up owning nothing but a hoodie.']],
+      strategic: [['{LEAD}', 'Open the safe. Everything he took that has a name on it goes back.'], ['{PARTNER}', 'Deeds, licences, the flat on Chūō-dōri.'], ['{LEAD}', 'Under their doors before morning.'], ['{PARTNER}', 'He\u2019ll wake up owning nothing but a hoodie.']],
       balanced: [['{LEAD}', '{slow}Lights out.{/slow}'], ['', '<p class="dim">The breaker drops. The floor goes black and quiet. The old man at the medal pusher looks at his empty hands like they\u2019re someone else\u2019s.</p>'], ['{PARTNER}', 'I\u2019ll walk him to the door.'], ['{LEAD}', 'I\u2019ll get the rest.']] } };
   var JBN = { fierce: [['aoi', 'He\u2019s gone. His floor isn\u2019t.'], ['ryo', '{fast}Then we break what he loved most.{/fast}', { hype: 1 }], ['aoi', 'Not the people. The machine.'], ['ryo', 'The machine.']],
     strategic: [['aoi', '{brisk}He kept everything in that safe. Deeds, IOUs, licences.{/brisk}'], ['ryo', 'His whole hold on the strip, on paper.'], ['aoi', 'Paper burns. Deeds go home.'], ['ryo', 'Then we open it.']],
@@ -81422,7 +81415,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function patchDsp() { try { var D = root.FFF_DSP, Bg = D && D.B && D.B.game; if (!Bg || Bg._jb) return false; Bg._jb = 1;
     { Bg.w = ['', '<p class="dim">A thin blue wisp tears out of Jin and breaks against the neon. He drops to the carpet.</p>'];
       Bg.reg = [['mb2_game', 'Doesn\u2019t matter\u2026 my floor keeps paying with or without me.']];
-      Bg.mem = [['mb2_game', 'He offered me a win streak that never ends. I asked for something better.'], ['mb2_game', '{slow}Everybody else\u2019s losing streak.{/slow}'], ['mb2_game', 'That loudmouth at the club swore this medallion would hold the whole strip. Should\u2019ve never let Tetsu talk me into it.']]; evj('dsp:game'); } return true; } catch (e) { evj('err:dsp:' + (e && e.message)); return false; } }
+      Bg.mem = [['mb2_game', 'He offered me a win streak that never ends. I asked for something better.'], ['mb2_game', '{slow}Everybody else\u2019s losing streak.{/slow}'], ['mb2_game', 'My errand boy at the club brought me this medallion. Swore it would hold the whole strip.{p} {slow}It held me.{/slow}']]; evj('dsp:game'); } return true; } catch (e) { evj('err:dsp:' + (e && e.message)); return false; } }
   if (!patchDsp()) later(0, patchDsp);
   function landMedal() { var se = W.c2n && W.c2n.seal; if (!se || !se.classList || se.classList.contains('jbamb') || room() !== 'game') return; MEDL = 1; css(); se.classList.add('jbamb'); se.classList.add('gbmed');
     var cv = document.createElement('canvas'); cv.width = 128; cv.height = 128; cv.className = 'jbmedc'; var NSx = root.FFF_NS; if (NSx && NSx.paintMedal) NSx.paintMedal(cv.getContext('2d'), 64, 64, 4, JIN_RGB.join(','), 7); se.appendChild(cv); evj('medal:land'); }
@@ -85148,7 +85141,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   if (typeof c2sFifth === 'function') {
     c2sFifth = function (pre) { var S = c2S(); ev('world:c2:fifth');
       var L = (pre || []).concat([D('Genji lays the four tokens on the slip. Serials meet lines, one by one.'), ['kurogane', 'Arcade. Game center. Bathhouse. Depot. Every line has its medallion.'], ['kurogane', '{slow}Except one.{/slow}'], ['aoi', 'A fifth line. No serial matches it.'],
-        ['kurogane', 'Tonight. Late. Location code CT-R.'], ['ryo', 'CT. Central Tower?'], ['kurogane', '{slow}R is the roof.{/slow} There\u2019s an old shrine up there.'], ['kurogane', 'The Wardens chained it shut long before your grandfather.'],
+        ['kurogane', 'Tonight. Late. Location code CT-R.'], ['ryo', 'CT. Central Tower?'], ['kurogane', '{slow}R is the roof.{/slow} There\u2019s an old shrine up there.'], ['kurogane', 'The Wardens chained it shut a long time ago. Nothing stirred up there until now.'],
         ['kurogane', 'The slip is a route. Every piece went up that Tower.'], ['kurogane', 'Whoever collects them carries them up there. To the roof.'], ['aoi', 'Ban.'], ['kurogane', 'Ban keeps the door. He\u2019s walked that route a year.']])
         .concat(pp({ fierce: [['ryo', 'He told me to come finish it.']], strategic: [['ryo', 'Then the route ends at him.']], balanced: [['ryo', 'Then we end it there.']] }), [D('Genji takes a photo down from the wall. Two boys in gloves, grinning. One of them is Ban. Fifteen, maybe.'), ['kurogane', 'First fight he ever lost, he cried on that cot.'], ['kurogane', 'He said, \u201cI\u2019ll never go down again.\u201d And he stopped.'], ['ryo', 'Stopped what?'], ['kurogane', 'Getting up.'], D('Genji puts the photo back on its nail.'), ['kurogane', 'Go. Both of you. Come back.']]);
       scene(null, L, function () { S.e.roofTold = 1; save(); try { cxAdd('c2_slip', 2); } catch (e) {} c2sLocksSync(); qBanner('THE FIFTH LINE', 'Central Tower', 'The roof shrine. Tonight.'); W.dlg = false; c2sPopBan(); }); };
@@ -97429,8 +97422,8 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
     sento: { boss: 'G\u014dda', place: 'his bathhouse', crew: 'Hustlers', banner: 'Kitsune Udon first.',
       E: [['mb2_arcade', 'G\u014dda next. His Hustlers think that bathhouse is neutral water.'], ['mb2_arcade', 'Nothing\u2019s neutral. Start at Kitsune Udon. Take the corner and the west follows. Then you walk into his bathhouse.'],
           ['mb2_arcade', 'And his people? Same as Masa\u2019s. I want every one of them where I can see them.'], ['n13flip', 'Udon corner. I\u2019ll text when the shutter goes up.']] },
-    game: { boss: 'Jin', place: 'his Game Center', crew: 'Syndicate', banner: 'Chuo-d\u014dri first.',
-      E: [['mb2_arcade', 'Jin next. He thinks he\u2019s the house.'], ['mb2_arcade', 'Chuo-d\u014dri first, then his floor. And his dealers come under my lights like the rest.']] }
+    game: { boss: 'Jin', place: 'his Game Center', crew: 'Syndicate', banner: 'Chūō-dōri first.',
+      E: [['mb2_arcade', 'Jin next. He thinks he\u2019s the house.'], ['mb2_arcade', 'Chūō-dōri first, then his floor. And his dealers come under my lights like the rest.']] }
   };
   NS.nextTarget = function () { return NEXT[NS.NEXT_TARGET] || NEXT.sento; };
   var D1 = [['', '<p class="dim">Nails turns Masa\u2019s medallion over under the booth lamp. For a moment the light on it goes purple.</p>'],
@@ -97865,7 +97858,7 @@ root.GW_ART = {"gw_chan_fig":"assets/img/483b99386dc0c87e.webp","gw_chan_fig_hur
       doors: [{ id: 'lob', side: 'E', p: 470, to: 'lob', lab: 'LOBBY' }],
       looks: [{ id: 'locker', r: [140, 600, 250, 760], at: [290, 680], face: 1, lab: 'Open', key: 'cardA', L: [D('The key locker hangs open. One hook still has a keycard on it, stamped A.'), ['aoi', 'The stair door.']] },
         { id: 'tapes', r: [700, 300, 870, 530], at: [660, 420], face: 2, lab: 'Read', L: [D('A shelf of tape reels, four on the middle row, labelled by hand: NAILS. MASA. G\u014cDA. JIN.'), D('Each one is a month of their best nights. Wins, mostly.'), ['ryo', 'They filmed them winning.'], ['aoi', 'Every win dug a little deeper. They were measuring it.']] },
-        { id: 'screens', r: [150, 40, 520, 180], at: [340, 290], face: 3, lab: 'Look', L: [D('Eight screens. The arcade, the Game Center, the bathhouse, the depot. Chuo-dori. This lobby.'), ['ryo', 'They watched the whole town.'], ['aoi', 'And us, coming in.']] }] },
+        { id: 'screens', r: [150, 40, 520, 180], at: [340, 290], face: 3, lab: 'Look', L: [D('Eight screens. The arcade, the Game Center, the bathhouse, the depot. Chūō-dōri. This lobby.'), ['ryo', 'They watched the whole town.'], ['aoi', 'And us, coming in.']] }] },
     mail: { n: 'Central Tower \u00b7 Mail & Sorting', fl: 'G', w: 1000, h: 900, T: 250, surf: 'concrete', block: [[300, 470, 700, 580], [160, 650, 280, 730], [780, 660, 900, 740]],
       doors: [{ id: 'lob', side: 'W', p: 470, to: 'lob', lab: 'LOBBY' }, { id: 'dock', side: 'E', p: 470, to: 'dock', lab: 'DOCK' }],
       looks: [{ id: 'receipts', r: [600, 470, 680, 520], at: [640, 620], face: 3, lab: 'Read', L: [D('Tetsu\u2019s receipt book. Every page stamped in red across the margin: THE HOUSE ALWAYS COLLECTS.'), D('The last line, in pencil: \u201cNails: no word. Box?\u201d'), ['aoi', 'Tetsu never knew Nails kept them.'], ['ryo', 'Nobody tells the bookkeeper anything.']] },
@@ -98226,7 +98219,7 @@ root.GW_ART = {"gw_chan_fig":"assets/img/483b99386dc0c87e.webp","gw_chan_fig_hur
       ['aoi', 'Full of what?', n], K('{slow}Spirit. A little, every win.{/slow}'), K('I\u2019ve seen this before. Every time they used it for what they wanted, something came through from the other side to pay for it.'),
       K('Something has to come through a hole.'), ['aoi', 'Like the crack under the school\u2019s main court.', n], K('They weren\u2019t being armed. {slow}Their wanting was the shovel.{/slow}'), K('The more they want, the wider it gets.'),
       K('All four rows fall due the same night. Tonight. Eleven-forty. CT-R.'), ['aoi', '\u201cFour, full, trade-up. T to attend.\u201d', n], ['ryo', 'CT. Central Tower?', n],
-      K('{slow}R is the roof.{/slow} There\u2019s an old shrine up there. The Wardens chained it shut long before your grandfather.'),
+      K('{slow}R is the roof.{/slow} There\u2019s an old shrine up there. The Wardens chained it shut a long time ago. Nothing stirred up there until now.'),
       K('You took them off the men before they were full. And Nails never traded his in. He kept them in a box for himself.'), ['ryo', 'He was going to trade all of them at once.', n],
       K('For something big. Two thieves wrecked the same deal for opposite reasons. One of them was you.'),
       ['aoi', 'There\u2019s a fifth line. No serial.', n], K('And its \u201clent by\u201d is R. Same as the other four.'), ['ryo', 'Ban handed them out.', n],
