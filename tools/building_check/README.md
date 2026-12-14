@@ -15,7 +15,8 @@ python3 tools/building_check/building_check.py --building kissa_gekko --type sho
 #   --out DIR        output folder (default tools/building_check/out/<id>; out/ is rebuildable, not committed)
 #   --type base|shop override the registry type
 #   --no-fps         skip the per-room FPS + footstep sample
-#   --setup-js JS    extra save-state JS run after boot (until per-building test saves exist)
+#   --setup-js JS    extra save-state JS run after boot (one-off setups)
+#   --state STATE    a test save from the shared building kit (FFF_BKIT, GGD-371), e.g. fresh, before_boss, after_boss+nails, ledger; the page is loaded with ?bkit=1
 python3 tools/building_check/sheet.py out/<id>/report.json   # rebuild the contact sheet only
 ```
 
@@ -55,7 +56,7 @@ Everything else (rooms, doors, landing points, spots, interactables, sparkles, e
 - **FPS:** a 4 s rAF count while walking in each room. Headless SwiftShader is not a phone, so a release still needs the real 390x844 check.
 
 ## Limits
-- It runs in one save state (a fresh Chapter 2 start plus `setup_js`). After-boss and per-route states need the test saves from the standard's Process step 3, which don't exist yet.
+- It runs in one save state per run: a fresh Chapter 2 start plus `setup_js` and/or `--state` (kit test saves from `FFF_BKIT`: fresh, before_boss, after_boss, each crew route, the casino stages). Run it once per state you need to cover. The kit and its jump-to-room entry are described in `docs/BUILDING_STANDARD.md` (Process 1 and 3).
 - Rooms are reached by `c2Go` when a door is locked in the checked state; the report says when that happened. Story-gated doors that need a quest step show up as "door candidates that did not open".
 - Corruption-vs-controller, liveliness, art quality, stage "aliveness", props overlapping fighters, shortcuts, signposting, level ramp and boss/after-boss music are listed for eyes, not judged.
 - The feet check needs a declared floor line per stage (`stage_floor`). Until stages declare one, it reports the measured rows for review.

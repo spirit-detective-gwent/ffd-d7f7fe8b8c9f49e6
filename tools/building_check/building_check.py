@@ -611,8 +611,9 @@ async def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--building', required=True); ap.add_argument('--type', choices=['base', 'shop'])
     ap.add_argument('--site', default=os.path.abspath(os.path.join(HERE, '..', '..')))
-    ap.add_argument('--out', default=None); ap.add_argument('--no-fps', action='store_true'); ap.add_argument('--setup-js', default='')
+    ap.add_argument('--out', default=None); ap.add_argument('--no-fps', action='store_true'); ap.add_argument('--setup-js', default=''); ap.add_argument('--state', default='', help='FFF_BKIT test save for this building, e.g. fresh, before_boss, after_boss+nails, ledger (see docs/BUILDING_STANDARD.md)')
     a = ap.parse_args()
+    if a.state: os.environ['BC_BKIT'] = '1'
     reg = json.load(open(os.path.join(HERE, 'buildings.json')))
     if a.building not in reg: sys.exit('unknown building id %s; known: %s' % (a.building, ', '.join(k for k in reg if not k.startswith('_'))))
     cfg = reg[a.building]; btype = a.type or cfg.get('type', 'base')
@@ -633,6 +634,10 @@ async def main():
             await go_room(pg, 'town', [2560, 3300, 0])
             sj = a.setup_js or cfg.get('setup_js')
             if sj: await J(pg, sj); ran.append('setup state: ' + sj[:120])
+            if a.state:
+                kr = await J(pg, "FFF_BKIT.apply('%s','%s')" % (a.building, a.state.replace("'", '')))
+                rep.add('progress', 'kit_state_applied', 'PASS' if kr == 'ok' else 'FAIL', {'state': a.state, 'result': kr}, cfg['entry'])
+                ran.append('kit state (FFF_BKIT.apply, debug flag ?bkit=1): ' + a.state)
             await bld.town_entry(); ran.append('town door entry via the town spot (player tap path)')
             rooms = await bld.explore(); ran.append('door discovery: every door-like spot/tag in every room activated the player way (stand at its point, tagTap / c2Act); %d transitions' % len([1 for v in bld.tried.values() if v.get('to')]))
             rep.edges = [{'from': v['from'], 'door': v['door'], 'to': v.get('to'), 'fade': v.get('fade'), 'sounds': v.get('sounds')} for v in bld.tried.values()]

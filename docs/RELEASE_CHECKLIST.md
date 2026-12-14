@@ -114,6 +114,7 @@ Also in the suite: `geo:*:no_obj_near_border` (no glowing proximity border on Ch
 - [ ] `tools/save_check`: old saves must load in every release. Today `tools/save_check/sclib.py` and `tools/save_check/corpus/` exist. **TODO: add the command once it lands.** Add a save from the outgoing live build to the corpus every release.
 - [ ] Run `/workspace/pwenv/bin/python3 tools/save_check/save_check.py` (all fixtures, about 12 min): 0 FAIL. See `tools/save_check/README.md`.
 - [ ] Strip the test-only `root.__ev=function(s){return eval(s)};` hook from `index.html`: `grep -c 'root.__ev=function(s){return eval(s)};' index.html` must print 0 before publishing. save_check flags it as BUILD FAIL.
+- [ ] Strip the debug-only building kit (GGD-371) the same way: delete everything from `/* BKIT_BEGIN` through `/* BKIT_END */` in `index.html` (a `re.sub(r'/\* BKIT_BEGIN.*?/\* BKIT_END \*/\n', '', s, flags=re.S)` does it), then `grep -c 'BKIT_BEGIN' index.html` must print 0 before publishing. The block is already inert without `?bkit=1` (no `FFF_BKIT` global, no BK button, no jump-to-room menu, no save backup in a normal run; verified by loading the page without the flag), so the strip is the second lock.
 
 ### 3.8 Boot smoke (Ch1 + Ch2)
 - [ ] `/workspace/pwenv/bin/python3 tools/yk/ch_smoke.py /workspace/ch2-combined/wt [port]` → `PASS` (boots each chapter, skips intros, visits a few spots, and checks for no page errors and no Ch2 character on a removed old sheet; exits 1 on fail).

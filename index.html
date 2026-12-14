@@ -62640,7 +62640,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     box(g, 90, 214, W2 - 180, 16, '#24160c', 0); g.fillStyle = 'rgba(216,176,96,.28)'; g.fillRect(90, 214, W2 - 180, 1); /* jin-arc: dark skirting, not a neon bar under the safe */
     /* the prize safe with the gray medallion */
     box(g, 360, 40, 280, 160, '#4a4e56', 4, 6); box(g, 372, 52, 256, 136, '#5a5e66', 3, 4); ell(g, 560, 120, 28, 28, '#9aa0a8', 3); for (var r = 0; r < 8; r++) { var a = r * Math.PI / 4; g.fillStyle = INK; g.fillRect(560 + Math.cos(a) * 22 - 1, 120 + Math.sin(a) * 22 - 1, 3, 3); }
-    if (!open) { ell(g, 470, 120, 30, 30, '#8a8a94', 4); ell(g, 470, 120, 18, 18, '#6a6a74', 2); tx(g, '\u5c01', 470, 120, 18, '#2a2a30', 900); glowAt(g, 470, 120, 60, 'rgba(200,200,220,.25)'); }
+    if (!open) { ell(g, 470, 120, 30, 30, '#8a8a94', 4); ell(g, 470, 120, 18, 18, '#6a6a74', 2); tx(g, '\u5c01', 470, 120, 18, '#2a2a30', 900); var gl0 = g.createRadialGradient(470, 120, 4, 470, 120, 60); gl0.addColorStop(0, 'rgba(200,200,220,.25)'); gl0.addColorStop(1, 'rgba(200,200,220,0)'); g.fillStyle = gl0; g.beginPath(); g.arc(470, 120, 60, 0, Math.PI * 2); g.fill(); /* GGD-371: a round, same-colour fade (the old square rect with a transparent-black end left a hard-edged box) */ }
     else { box(g, 380, 60, 120, 120, '#1a1210', 2, 2); [[410, 150, '#f2a0c0'], [450, 156, '#ffd860']].forEach(function (p) { ell(g, p[0], p[1], 14, 12, p[2], 2); }); }
     /* glass cases, a gold cabinet, a sofa */
     [[130, 60], [230, 60], [690, 60], [790, 60]].forEach(function (p, n) { frosted(g, p[0], p[1], 80, 120, 'rgba(255,240,200,.35)'); ell(g, p[0] + 40, p[1] + 80, 16, 14, ['#f2a0c0', '#90d0f0', '#c8a0f0', '#ffd860'][n], 2); });
@@ -76066,6 +76066,71 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   } catch (eAll) { try { root.__G352_ERR = (eAll && eAll.stack) || String(eAll); ev('world:g352:err:init:' + (eAll && eAll.message)); } catch (e2) {} }
 })();
 /* GGD352_END */
+/* BKIT_BEGIN (GGD-371): the shared building kit, debug tooling only. DORMANT unless the page URL carries ?bkit=1 (nothing is defined, no button, no menu, no save access in a normal run);
+ * strip this whole block before publishing (docs/RELEASE_CHECKLIST.md 3.7). BUILDING(id, def) registers a building as data; describe(id) READS its rooms from the game's own room table
+ * (INT / C2R: size, walkable floor, solid blocks, spots, landing, music) so nothing about any room changes. Test-save recipes: stage + route, e.g. "after_boss+nails".
+ * FFF_BKIT.jump(id, room, state) backs up the real save once (localStorage tbf_bkit_backup), applies the state, goes to the room; FFF_BKIT.restore() puts the real save back.
+ * The jump-to-room entry is a tiny BK button + panel, created only behind the flag. */
+(function () {
+  var KEY = 'tbf_bkit_backup';
+  try { if (!/[?&]bkit=1(&|$)/.test(String(root.location && root.location.search))) return; } catch (e0) { return; }
+  var K = root.FFF_BKIT = { v: 1, on: 1, B: {} };
+  function ev2(s) { try { root.FFF_UI && FFF_UI.ev('world:bkit:' + s); } catch (e) {} }
+  function E() { return c2S().e; }
+  function BUILDING(id, def) { def.id = id; K.B[id] = def; return def; }
+  K.BUILDING = BUILDING;
+  var ROUTES = { nails: 'arc', masa: 'dep', goda: 'bat', jin: 'neo' };
+  K.ROUTES = ROUTES;
+  var DEPOT_KEYS = { key_cold: 1, key_loft: 1, key_lift: 1, endo: 1, kenta: 'out', six: 1, rag: 1 };
+  function clr(e, ks) { ks.forEach(function (k) { delete e[k]; }); }
+  function ca(e, o) { e.genji = 1; e.ckSlip = 1; e.ca = Object.assign({}, o); }
+  BUILDING('goda_bathhouse', { name: 'Kitsune-no-Yu Bathhouse (G\u014dda\u2019s base)', type: 'base', owner: 'goda', townSpot: 'lm_sento', entry: 'sento', rooms: ['sento', 'sentoU', 'sentoK'], crew: '^(c2_hustler|c2_doorman|mb2_sento)', boss: 'mb2_sento',
+    states: { fresh: function (e) { clr(e, ['gb', 'seal_sento']); }, before_boss: function (e) { clr(e, ['gb', 'seal_sento']); }, after_boss: function (e) { e.seal_sento = 1; } } });
+  BUILDING('masa_depot', { name: 'Subway Freight Depot (Masa\u2019s base)', type: 'base', owner: 'masa', townSpot: 'lk_depot', entry: 'dyard', rooms: ['dyard', 'dclock', 'dbay', 'dcrate', 'dcold', 'dcage', 'dbike', 'dloft', 'dbreak', 'dtun', 'dman', 'dant', 'dshut'], crew: '^(c2_boso|c2_bosoD|mb2_depot)', boss: 'mb2_depot',
+    states: { fresh: function (e) { clr(e, ['mdep', 'seal_depot']); }, before_boss: function (e) { clr(e, ['seal_depot']); e.ns = e.ns || {}; e.ns.cl = Object.assign(e.ns.cl || {}, DEPOT_KEYS); },
+      after_boss: function (e) { this.before_boss(e); e.seal_depot = 1; e.mdep = e.mdep || {}; e.mdep.calm = 1; } } });
+  BUILDING('casino_back', { name: 'Club Kitsune back rooms (casino)', type: 'base', owner: 'jin', entry: 'cadoor', rooms: ['cadoor', 'ckback', 'ckoff'], crew: '^(c2_suit|ck_dealer|ck_tetsu)', boss: 'ck_tetsu',
+    states: { fresh: function (e) { clr(e, ['ca']); }, ca_talk: function (e) { ca(e, { s: 'talk' }); }, ca_pitch: function (e) { ca(e, { s: 'pitch' }); }, ca_open: function (e) { ca(e, { s: 'open' }); }, ca_night: function (e) { ca(e, { s: 'night' }); },
+      cor_in: function (e) { ca(e, { s: 'night', cor: 'in' }); }, cor_past: function (e) { ca(e, { s: 'night', cor: 'past' }); }, betray: function (e) { ca(e, { s: 'night', cor: 'past', betray: 1 }); }, ledger: function (e) { ca(e, { s: 'night', cor: 'past', betray: 1, ledger: 1 }); } } });
+  BUILDING('gc_back', { name: 'Neon Game Center back rooms', type: 'base', owner: 'jin', entry: 'gcback', rooms: ['gcback', 'gccard', 'gccam'], crew: '^(c2_suit|j6_)', boss: '',
+    states: { fresh: function (e) { clr(e, ['seal_game']); }, before_boss: function (e) { clr(e, ['seal_game']); }, after_boss: function (e) { e.seal_game = 1; } } });
+  BUILDING('kissa_gekko', { name: 'Kissa Gekko (coffee house)', type: 'shop', owner: '', entry: 'gekko', rooms: ['gekko'], crew: '^$', boss: '', states: { fresh: function (e) {} } });
+  K.describe = function (id) { var d = K.B[id]; if (!d) return null; var rooms = d.rooms.map(function (k) { var D = null; try { D = INT[C2R[k]]; } catch (e) {} if (!D) return { key: k, missing: 1 };
+      return { key: k, id: C2R[k], name: D.n, size: [D.w, D.h], floor: D.open, solid: D.block || D.base || [], spots: (D.spots || []).map(function (s) { return { id: s.id, at: s.at, lab: s.lab }; }), land: D['in'], safe: !!D.safe, music: D.mus }; });
+    return { id: id, name: d.name, type: d.type, owner: d.owner, entry: d.entry, townSpot: d.townSpot || null, crew: d.crew, boss: d.boss, states: Object.keys(d.states), routes: Object.keys(ROUTES), rooms: rooms }; };
+  K.list = function () { return Object.keys(K.B); };
+  /* state = "stage", "stage+route" or "+route" */
+  K.apply = function (id, state) { var d = K.B[id]; if (!d) return 'no building ' + id; var p = String(state || 'fresh').split('+'), st = p[0] || 'fresh', rt = p[1] || '', e = E();
+    if (!d.states[st]) return 'no state ' + st;
+    if (rt) { if (!ROUTES[rt]) return 'no route ' + rt; delete e.run_fac; c2sLock(ROUTES[rt]); }
+    d.states[st].call(d.states, e); try { save(); } catch (e2) {} ev2('apply:' + id + ':' + (state || 'fresh')); return 'ok'; };
+  K.backupInfo = function () { try { var r = localStorage.getItem(KEY); if (!r) return null; var b = JSON.parse(r); return { at: b.at, room: b.room, size: r.length }; } catch (e) { return null; } };
+  K.backup = function () { if (K.backupInfo()) return false; var room = 'town', at = null; try { room = c2Room(); } catch (e) {} try { at = [Math.round(W.ryo.x), Math.round(W.ryo.y), 0]; } catch (e2) {}
+    try { localStorage.setItem(KEY, JSON.stringify({ at: new Date().toISOString(), room: room, pos: at, save: SAVE })); } catch (e3) { return false; } ev2('backup'); return true; };
+  K.restore = function () { var r; try { r = localStorage.getItem(KEY); } catch (e) {} if (!r) return false; var b = JSON.parse(r);
+    Object.keys(SAVE).forEach(function (k) { delete SAVE[k]; }); Object.keys(b.save).forEach(function (k) { SAVE[k] = b.save[k]; }); try { localStorage.removeItem(KEY); } catch (e3) {} try { W.cut = false; W.dlg = false; c2Go(b.room && b.room !== 'town' ? b.room : 'town', b.pos || [SAVE.x || 2560, SAVE.y || 3300, 0]); } catch (e4) {}
+    setTimeout(function () { try { save(); } catch (e2) {} }, 600); /* written after the move, so the stored room is the real one again */ ev2('restore'); return true; };
+  K.jump = function (id, room, state) { var d = K.B[id]; if (!d) return 'no building ' + id; room = room || d.entry; if (d.rooms.indexOf(room) < 0) return 'no room ' + room; if (typeof c2On === 'function' && !c2On()) return 'start Chapter 2 first';
+    K.backup(); var r = K.apply(id, state); if (r !== 'ok') return r; var D = INT[C2R[room]]; W.cut = false; W.dlg = false; c2Go(room, D && D['in']); ev2('jump:' + id + ':' + room + ':' + (state || 'fresh')); return 'ok'; };
+  /* ---- the debug entry: a small BK button and a panel, only behind ?bkit=1 ---- */
+  function ui() { if (document.getElementById('bkbtn')) return; var s = document.createElement('style');
+    s.textContent = '#bkbtn{position:fixed;left:6px;bottom:84px;z-index:99990;width:34px;height:34px;border-radius:17px;border:1.5px solid #8fd;background:rgba(10,20,30,.8);color:#8fd;font:800 12px/30px system-ui;text-align:center}' +
+      '#bkit{position:fixed;inset:0;z-index:99991;background:rgba(6,10,18,.96);color:#dfe;font:600 13px system-ui;overflow:auto;padding:12px 12px 40px;display:none}#bkit.on{display:block}#bkit h3{margin:10px 0 6px;font:800 13px system-ui;color:#8fd;letter-spacing:.06em}' +
+      '#bkit .c{display:inline-block;margin:3px 4px 3px 0;padding:8px 11px;border-radius:9px;border:1.5px solid #356;background:#12202e;color:#cde}#bkit .c.s{background:#1d6a5a;border-color:#8fd;color:#fff}#bkit .go{display:block;width:100%;margin:12px 0 6px;padding:13px;border-radius:11px;border:0;background:#2a8a6a;color:#fff;font:800 15px system-ui}#bkit .go.r{background:#7a3a3a}#bkit .st{color:#9bd;margin-top:8px;min-height:34px}';
+    document.head.appendChild(s); var b = document.createElement('div'); b.id = 'bkbtn'; b.textContent = 'BK'; document.body.appendChild(b); var p = document.createElement('div'); p.id = 'bkit'; document.body.appendChild(p);
+    var sel = { b: K.list()[0], room: '', st: 'fresh', rt: '' };
+    function chips(h, items, key, val) { return '<h3>' + h + '</h3>' + items.map(function (x) { return '<span class="c' + (x[0] === val ? ' s' : '') + '" data-k="' + key + '" data-v="' + x[0] + '">' + x[1] + '</span>'; }).join(''); }
+    function draw(msg) { var d = K.describe(sel.b); if (!sel.room || d.rooms.every(function (r) { return r.key !== sel.room; })) sel.room = d.entry; if (d.states.indexOf(sel.st) < 0) sel.st = 'fresh'; var bi = K.backupInfo();
+      p.innerHTML = '<div style="font:800 17px system-ui;color:#fff">Jump to room <span style="font-size:11px;color:#8fd">(debug, ?bkit=1)</span></div>' +
+        chips('BUILDING', K.list().map(function (i) { return [i, K.B[i].name.replace(/ \(.*\)/, '')]; }), 'b', sel.b) + chips('ROOM', d.rooms.map(function (r) { return [r.key, (r.name || r.key).replace(/ \u00b7.*/, '')]; }), 'room', sel.room) +
+        chips('STATE', d.states.map(function (x) { return [x, x]; }), 'st', sel.st) + chips('CREW ROUTE', [['', 'none']].concat(Object.keys(ROUTES).map(function (x) { return [x, x]; })), 'rt', sel.rt) +
+        '<button class="go" id="bkgo">Jump: ' + sel.room + ' \u00b7 ' + sel.st + (sel.rt ? '+' + sel.rt : '') + '</button><button class="go r" id="bkrs">Restore my real save' + (bi ? ' (backed up ' + bi.at.slice(11, 19) + 'Z)' : ' (nothing backed up)') + '</button><button class="go" id="bkx" style="background:#2a3a4a">Close</button><div class="st">' + (msg || '') + '</div>'; }
+    b.addEventListener('click', function () { p.classList.add('on'); draw(''); }); p.addEventListener('click', function (e) { var t = e.target; if (t.dataset && t.dataset.k) { sel[t.dataset.k] = t.dataset.v; draw(''); return; }
+      if (t.id === 'bkx') p.classList.remove('on'); else if (t.id === 'bkgo') { var r = K.jump(sel.b, sel.room, sel.st + (sel.rt ? '+' + sel.rt : '')); if (r === 'ok') p.classList.remove('on'); else draw(r); } else if (t.id === 'bkrs') { var q = K.restore(); if (q) p.classList.remove('on'); else draw('no backup to restore'); } }); }
+  if (document.body) ui(); else document.addEventListener('DOMContentLoaded', ui);
+  setTimeout(ui, 800);
+})();
+/* BKIT_END */
 /* GGD355_BEGIN (GGD-355): the pre-base lieutenant briefing. Right after the run's 4th street takeover (its GGD-352 cinematic + Map paint), the run's lieutenant
  * walks onto the street on his real sprite and intercepts Ryo and Aoi (Flip on Nails' run: Riders' Ground -> Masa's garage, Syndicate Streets -> Jin's Game Center;
  * Chip on Jin's run: Goda's four streets -> the bathhouse). He talks only while he is on screen. A 4-5 s painterly establishing shot pans onto the target HQ with
@@ -81011,7 +81076,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       shellWalls(g, 250, W2, H2); };
     PP.gccam_size = [800, 900];
     /* Jin's prize safe on the Nails run: no gray seal, the medallion (drawn live as a DOM canvas so the glow reads) */
-    var gb0 = PP.gcback; PP.gcback = function (g, st) { gb0(g, st); try { if (nailsRun() && !(st && st.e && st.e.seal_game)) { box(g, 438, 88, 64, 64, '#4a4e56', 0, 0); g.fillStyle = '#4e525a'; g.fillRect(434, 84, 72, 72); } } catch (e) {} };
+    var gb0 = PP.gcback; PP.gcback = function (g, st) { gb0(g, st); try { if (nailsRun() && !(st && st.e && st.e.seal_game)) { var pd = g.createRadialGradient(470, 120, 36, 470, 120, 64); pd.addColorStop(0, 'rgba(90,94,102,1)'); pd.addColorStop(1, 'rgba(90,94,102,0)'); /* GGD-371: a soft round pad in the panel colour (#5a5e66) instead of the old hard-edged flat square, so the blue glow fades out with no box */
+        g.save(); g.fillStyle = 'rgb(90,94,102)'; g.beginPath(); g.arc(470, 120, 36.5, 0, Math.PI * 2); g.fill(); g.fillStyle = pd; g.beginPath(); g.arc(470, 120, 64, 0, Math.PI * 2); g.fill(); g.restore(); } } catch (e) {} };
     evj('paint:ok'); })();
 
   /* ---------------- 2. the posts: Suits on the floor and in the back rooms (FFF_HPC wings), never more than 3 in a room ---------------- */
@@ -81164,7 +81230,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function tier() { var s = st(), n = (s.sirens | 0) + (s.took | 0); return n >= 2 ? 'lockdown' : n >= 1 ? 'alerted' : 'normal'; }
   JB.tier = tier;
   function jinIn() { var t = tier(), s = st();
-    var L = [['', '<p class="dim">The prize room. Glass cases of prizes nobody was ever allowed to win. A gold cabinet with one name on its board. On the prize safe, a small black disc with an amber glow.</p>'],
+    var L = [['', '<p class="dim">The prize room. Glass cases of prizes nobody was ever allowed to win. A gold cabinet with one name on its board. On the prize safe, a small black disc with a blue glow.</p>'],
       ['j6_jin', t === 'normal' ? 'You got through my floor without a sound. Good. I like players who think they can win.' : t === 'alerted' ? 'You rang my cashier. Now every man on my floor knows your face.' : 'Lockdown. My doors, my men, my rules. You\u2019re playing my game now.']];
     if (s.took) L.push(['j6_jin', 'That regular with the gold score? Wiped. His name\u2019s off every board in the building. Mine\u2019s in its place.']);
     return L.concat([['ryo', 'The man in the hat. The medallion.'], ['j6_jin', 'He offered me a win streak that never ends. I asked for something better. Everybody else\u2019s losing streak.'],
@@ -81218,8 +81284,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   JB.lieJin = lieJin;
   function fixFate() { var e = E(); if (e.jinFate !== 'help') return; e.jinFate = 'floor'; sv(); var G = P6.G_CAST || {}; if (G.jb) { killN(G.jb); G.jb = null; } evj('fate:floor'); }
   JB.fixFate = fixFate;
-  /* ---- the medallion on the prize safe: Gouki's disc (NS.paintMedal), amber ---- */
-  var JIN_RGB = [255, 176, 64]; JB.RGB = JIN_RGB;
+  /* ---- the medallion on the prize safe: Gouki's disc (NS.paintMedal), Syndicate blue ---- */
+  var JIN_RGB = [64, 112, 220]; JB.RGB = JIN_RGB; /* Syndicate blue #4070dc (STORY_BIBLE) */
   function medalDress() { if (room() !== 'gcback' || !nailsRun() || E().seal_game) { medalOff(); return; } if (MED && MED.isConnected) return; css(); var h0 = camHost(); if (!h0) return;
     var cv = document.createElement('canvas'); cv.width = 128; cv.height = 128; cv.className = 'jbmed'; cv.style.left = '470px'; cv.style.top = '120px'; var NSx = root.FFF_NS; if (NSx && NSx.paintMedal) NSx.paintMedal(cv.getContext('2d'), 64, 64, 4, JIN_RGB.join(','), 7); h0.appendChild(cv); MED = cv; evj('medal:dress'); }
   function medalOff() { if (MED) { try { MED.remove(); } catch (e) {} MED = null; } }
@@ -81229,7 +81295,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (!own && f) e['down_' + f] = 1; if (!own && e.run_fac && !e.c2sUp) { e.c2sUp = 1; try { if (root.FFF_OPN) root.FFF_OPN.grant(C2S_SET[e.run_fac][1]); } catch (eG) {} }
     lieOff(); sv(); ev('world:c2:seal:game:' + n); evj('medal:taken'); try { if (typeof c2sLocksSync === 'function') c2sLocksSync(); } catch (eS) {} medalOff(); try { P6.resetPaint('gcback'); P6.paintRoom(); } catch (eP) {}
     W.dlg = false;
-    talk([['', '<p class="dim">Ryo pries the medallion off the prize safe. Small, black, warm in his hand like a coal. A soft amber glow at its edge.</p>'],
+    talk([['', '<p class="dim">Ryo pries the medallion off the prize safe. Small, black, warm in his hand like a coal. A soft blue glow at its edge.</p>'],
       ['', '<p class="dim">Behind them the carpet is empty where Jin lay. A thread of smoke, and the staff door swinging.</p>'], ['aoi', 'He walked.'], ['ryo', 'Let him. Nails gets the medallion. Jin gets nothing.']], function () { bond(function () { try { P6.finishQuest(); } catch (eF) { evj('err:finish:' + (eF && eF.message)); } evj('done'); }); }); }
   JB.takeMedal = takeMedal;
   P6.takeSeal = P6.doTakeSeal = P6.askJinThenSeal = function () { if (E().seal_game) { try { P6.finishQuest(); } catch (e) {} return; } if (W.dgFight || W.busy || W.cut) return; takeMedal(); };
@@ -81265,9 +81331,9 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   JB.bond = bond;
 
   /* ================= 11. Nails debrief 3: the medallion into slot 3 of the black box; next = the last slot ================= */
-  var D3 = [['', '<p class="dim">Nails holds out his hand. Ryo puts Jin\u2019s medallion in it. The amber glow sits on his palm, warm as a coal.</p>'],
+  var D3 = [['', '<p class="dim">Nails holds out his hand. Ryo puts Jin\u2019s medallion in it. The blue glow sits on his palm, warm as a coal.</p>'],
     ['mb2_arcade', 'The kid with the high score. Clean work.'],
-    ['', '<p class="dim">He carries it through the curtain. The palm-sized black box. A third key. The amber settles in beside the purple and the teal.</p>'],
+    ['', '<p class="dim">He carries it through the curtain. The palm-sized black box. A third key. The blue settles in beside the purple and the teal.</p>'],
     ['mb2_arcade', 'Three in the box. {slow}Every corner pays.{/slow}'],
     ['', '<p class="dim">His hand goes to his jacket, over his chest, without him thinking about it. The fourth slot stays empty.</p>'],
     ['ryo', 'You said you\u2019d make it worth it.'],
@@ -81277,7 +81343,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     strategic: [['ryo', 'The fourth slot. Whose is it?'], ['mb2_arcade', 'Nobody\u2019s. It stays empty.'], ['', '<p class="dim">His hand is on his chest again.</p>']],
     balanced: [['ryo', 'The people on Jin\u2019s floor are still reaching for coins.'], ['mb2_arcade', 'They\u2019ll reach for mine now. Same coins.']] };
   var D3E = [['mb2_arcade', 'Now get out of my booth. I\u2019ve got counting to do.']];
-  var A3 = [['ryo', '{quiet}He touched his chest again.{/quiet}'], ['aoi', 'Purple, teal, amber. And one empty slot he won\u2019t name.'], ['ryo', 'It isn\u2019t empty. He\u2019s wearing it.'], ['aoi', 'Then that\u2019s the last one. Smile. Walk.']];
+  var A3 = [['ryo', '{quiet}He touched his chest again.{/quiet}'], ['aoi', 'Purple, teal, blue. And one empty slot he won\u2019t name.'], ['ryo', 'It isn\u2019t empty. He\u2019s wearing it.'], ['aoi', 'Then that\u2019s the last one. Smile. Walk.']];
   JB.D3 = D3; JB.A3 = A3;
   function d3Wire() { var TK = root.FFF_TKQ; if (!TK || !TK.NB) return false; var NB = TK.NB, NS = root.FFF_NS; try { NB.d3 = D3.slice(); NB.d3R = D3R; NB.d3E = D3E.slice(); NB.a3 = A3.slice();
       if (NS && NS.NEXT && !NS.NEXT.arcade) NS.NEXT.arcade = { boss: 'Nails', place: 'his booth', crew: 'Punks', banner: 'The last slot.', E: D3E.slice() };
@@ -81290,7 +81356,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* the journal toast on the Nails run says medallion */
   if (typeof toast === 'function') { var to0 = toast; toast = function (t) { try { if (typeof t === 'string' && /Jin/.test(t)) t = t.replace(/\bseal\b/g, 'medallion'); } catch (e) {} return to0.call(this, t); }; }
 
-  /* ================= 12. every other route (the landmark Game Center): the same Jin. No wisp-and-regret, no "just this once", amber medallion ================= */
+  /* ================= 12. every other route (the landmark Game Center): the same Jin. No wisp-and-regret, no "just this once", blue medallion ================= */
   (function () { try {
     if (typeof C2SC === 'object') { C2SC.lm_game = [['mb2_game', 'New challengers. I\u2019ve got the top score on every cabinet here.', { mood: 'calm' }], ['aoi', 'That kid at the claw machine is crying.', { mood: 'neutral' }], ['mb2_game', 'He lost. Losers pay. House rules.', { mood: 'calm' }], ['ryo', 'Let him go home.', { mood: 'neutral' }], ['mb2_game', 'Nobody\u2019s holding him. Insert coin.', { mood: 'calm' }]];
       C2SC.again = C2SC.again || {}; C2SC.again.game = 'Continue? Everybody does. That\u2019s the machine.'; }
@@ -81299,7 +81365,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       balanced: [['ryo', 'One game. I win, you let them all go.', { mood: 'neutral' }], ['mb2_game', '{shout}Ha!{/shout} Nobody leaves my floor. Real fight, though.', { mood: 'calm' }]] };
   } catch (e) { evj('err:oldjin:' + (e && e.message)); } })();
   function patchDsp() { try { var D = root.FFF_DSP, Bg = D && D.B && D.B.game; if (!Bg || Bg._jb) return false; Bg._jb = 1;
-    { Bg.w = ['', '<p class="dim">A thin amber wisp tears out of Jin and breaks against the neon. He drops to the carpet.</p>'];
+    { Bg.w = ['', '<p class="dim">A thin blue wisp tears out of Jin and breaks against the neon. He drops to the carpet.</p>'];
       Bg.reg = [['mb2_game', 'Doesn\u2019t matter\u2026 my floor keeps paying with or without me.']];
       Bg.mem = [['mb2_game', 'He offered me a win streak that never ends. I asked for something better.'], ['mb2_game', '{slow}Everybody else\u2019s losing streak.{/slow}'], ['mb2_game', 'That loudmouth at the club swore this medallion would hold the whole strip. Should\u2019ve never let Tetsu talk me into it.']]; evj('dsp:game'); } return true; } catch (e) { evj('err:dsp:' + (e && e.message)); return false; } }
   if (!patchDsp()) later(0, patchDsp);
@@ -97361,7 +97427,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
     return cv; }
   /* ---- the medallions: Gouki's medallion (Ch1: the gray coat's token, a small black disc warm as a coal, ringed with carved marks, one cut backwards, a faint glow)
    * one size for all four = Gouki's in-game disc (the .c2seal ring: 44px glow around a 28px body); each boss only changes the tint of the glow ---- */
-  var MED_D = 14, GLOW = { depot: [160, 110, 255], sento: [90, 200, 210], game: [255, 176, 64] /* jin-arc: amber */, arcade: [235, 70, 70] };
+  var MED_D = 14, GLOW = { depot: [160, 110, 255], sento: [90, 200, 210], game: [64, 112, 220] /* jin-arc: Syndicate blue */, arcade: [235, 70, 70] };
   /* goda-arc merge (Erik Dec 6): smooth black coal disc, rings and marks carved INTO the face (no rim teeth), one mark backwards, a clearly visible soft glow in the boss tint */
   function paintMedal(g, cx, cy, s, rgb, back) { var r = MED_D / 2 * s, lw = function (v) { return Math.max(0.5, v * s); }, i;
     /* a soft glow in the boss tint you can actually see: wide, smooth, brightest just outside the edge */

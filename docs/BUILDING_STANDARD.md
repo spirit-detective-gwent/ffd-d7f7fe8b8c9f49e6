@@ -15,7 +15,7 @@ The room count is always flexible. Nothing here fixes how many rooms a building 
 
 ## Process (Erik approved, Dec 14, 2026)
 
-1. **Shared building kit (buildings as data).** A new building is described as data: rooms, doors, props, people and spawns. One reusable system handles doors, fades, the floor-plan Map, rest spots, sparkles and spawns. No one-off door or map code per building. *The kit itself is still to be built.* The intended data shape:
+1. **Shared building kit (buildings as data).** A new building is described as data: rooms, doors, props, people and spawns. One reusable system handles doors, fades, the floor-plan Map, rest spots, sparkles and spawns. No one-off door or map code per building. *The kit exists as of GGD-371: `FFF_BKIT` in index.html (between the `BKIT_BEGIN` / `BKIT_END` markers, debug flag `?bkit=1` only). `BUILDING(id, def)` registers a building; today the five existing ones (goda_bathhouse, masa_depot, casino_back, gc_back, kissa_gekko) are registered with their room list, owner, crew regex, boss and test-save states, and `FFF_BKIT.describe(id)` READS each room's size, walkable floor, solid blocks, spots, landing and music from the game's own room table (INT / C2R), so no existing room changed.* The room runtime (doors, fades, Map, rest, sparkles, spawns) still reads the old tables; moving a new building fully onto the data shape below is the next step. The intended data shape:
 
    ```js
    BUILDING('masa_depot', {
@@ -58,7 +58,7 @@ The room count is always flexible. Nothing here fixes how many rooms a building 
    Saves: the test saves it will ship with (see 3)
    ```
 
-3. **Test saves and a jump-to-room menu.** Every building ships with test saves for each state (before the boss, after the boss, each crew route that can hold it) and a debug jump-to-room entry. *Required. Not built yet.* Until then the checker runs from a fresh Chapter 2 start plus a `setup_js` state in `tools/building_check/buildings.json`.
+3. **Test saves and a jump-to-room menu.** Every building ships with test saves for each state (before the boss, after the boss, each crew route that can hold it) and a debug jump-to-room entry. *Required. Built in GGD-371.* Open the game with `?bkit=1` and tap the small **BK** button (bottom left) to pick building, room, state and crew route, or call `FFF_BKIT.jump(id, room, state)`. A state is `stage`, `stage+route` or `+route`, e.g. `after_boss+nails`, `before_boss+masa`, `ledger`. Routes: nails, masa, goda, jin (`c2sLock`). Stages: every base has `fresh`; bathhouse, depot and Game Center add `before_boss` and `after_boss`; the casino has `ca_talk, ca_pitch, ca_open, ca_night, cor_in, cor_past, betray, ledger` (the `e.ca.s / cor / betray / ledger` stages). The first jump backs the real save up (localStorage `tbf_bkit_backup`, kept until restored); **Restore my real save** (or `FFF_BKIT.restore()`) puts it back and returns you to your real room. The checker takes `--state` (see `tools/building_check/README.md`). **A new building adds its `BUILDING(...)` entry and its states before it ships.** The `setup_js` field in `buildings.json` still works for one-off setups.
 
 4. **Scale guides.** Use the Sota-to-Ryo height guide (Sota is the smallest character, and nobody may be drawn smaller) and the floor line in the sprite templates and the battle-stage template. Every battle stage declares its floor line (enemy and player feet rows at 390x844) so the checker can verify planted feet.
 

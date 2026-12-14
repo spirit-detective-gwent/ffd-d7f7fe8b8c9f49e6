@@ -60,8 +60,8 @@ async def newpage(p, port, site, errs):
     assert needle in html, 'world anchor not found in index.html'
     html = html.replace(needle, 'root.__ev=function(s){return eval(s)};' + needle, 1)
     async def rt(route): await route.fulfill(body=html, content_type='text/html')
-    await pg.route('**/index.html', rt)
-    await pg.goto('http://127.0.0.1:%d/index.html' % port, timeout=180000)
+    await pg.route('**/index.html**', rt)
+    await pg.goto('http://127.0.0.1:%d/index.html' % port + ('?bkit=1' if os.environ.get('BC_BKIT') else ''), timeout=180000)  # ?bkit=1 wakes the debug-only FFF_BKIT (GGD-371); only set by --state
     await pg.wait_for_function('()=>!!(window.WORLD_API)', timeout=120000)
     await pg.wait_for_timeout(600)
     return b, ctx, pg
