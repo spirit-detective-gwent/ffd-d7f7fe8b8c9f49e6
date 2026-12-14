@@ -75944,33 +75944,107 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       '#g352 .sk{right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);font:800 12px/1 system-ui,sans-serif;letter-spacing:.1em;color:rgba(255,255,255,.72);text-shadow:0 1px 3px #000;opacity:0;transition:opacity .4s}#g352.k.a .sk{opacity:1}' +
       '#g352.x{opacity:0}@media (prefers-reduced-motion:reduce){#g352.a .ar{animation:none}#g352 .rn{animation:none}}';
     document.head.appendChild(s); }
-  /* o.behind(): commit the takeover (citizens) under the art; o.done(): after the crossfade, control back */
-  G.play = function (boss, o) { o = o || {}; boss = ART[boss] ? boss : 'nails';
+  /* GGD-368 (Erik-approved spec): the takeover is LIVE sprite corruption on the street's fixed residents - no painting. Lantern flip, boss-colour wash and the
+   * turf-map sting stay. The camera pans the street; a thin thread of the boss's colour runs from the street's lantern to each resident, who freezes, shudders,
+   * eyes light purple; the capture is committed (o.behind) and FFF_ROSTER.redress re-dresses the SAME people in the new controller's look (glow shifts colour);
+   * then the boss's behaviour beat (Nails: heads snap to Ryo, one points; Jin: a frozen salesman's stillness; Masa: stare at the road; Goda: count coins),
+   * then Ryo + Aoi say what we saw (first street vs later, per boss), then control back and the Map sting. Nobody is added, removed or swapped. */
+  var LINES = {
+    nails: { first: [['ryo', 'You see that? Red thread off the lantern and they just\u2026 stopped. Like somebody yanked their plug.'], ['aoi', 'Their eyes went purple. Everyone on this street answers to Nails now.'], ['ryo', 'We hung that lantern, so that one\u2019s on us. Fine. Then we\u2019re the ones who undo it.']],
+      later: [['ryo', 'Same deal. Thread hits \u2019em and the whole street turns to stare me down at once. Creepy little choir.'], ['aoi', 'One of them pointed straight at you. Nails will know exactly where we stand.']] },
+    masa: { first: [['ryo', 'They locked up and stared at the road. Not at us. At the road.'], ['aoi', 'Masa\u2019s pull. They\u2019re waiting on a delivery that never comes.'], ['ryo', 'A whole street on hold for a forklift guy. Stay close to me.']],
+      later: [['ryo', 'More road-starers. Masa\u2019s got this whole side running on his clock.'], ['aoi', 'Don\u2019t stand in their line of sight. They notice that.']] },
+    goda: { first: [['ryo', 'Okay, that\u2019s messed up. They froze, and now they\u2019re counting coins. Over and over.'], ['aoi', 'G\u014dda\u2019s people. Every one of them thinks they owe him something.'], ['ryo', 'Then somebody\u2019s tearing up the tab. Take a guess who.']],
+      later: [['ryo', 'Coins again. Same count, same dead eyes.'], ['aoi', 'The debt spreads with the light. Keep moving.']] },
+    jin: { first: [['ryo', 'You see those faces? Frozen like a salesman who forgot how to stop. Their eyes ain\u2019t in on it.'], ['aoi', 'Jin\u2019s hook. Everyone on this street is a customer now.'], ['ryo', 'Yeah, well, I\u2019m not buying. Let\u2019s go.']],
+      later: [['ryo', 'Another block of grinning mannequins. Jin\u2019s really selling it tonight.'], ['aoi', 'Don\u2019t look at them too long. That\u2019s how the house wins.']] } };
+  G.LINES = LINES;
+  function css368() { if (document.getElementById('g368css')) return; var s = document.createElement('style'); s.id = 'g368css';
+    s.textContent = '#g352 .wl{left:0;top:0;right:0;bottom:0;opacity:0;background:radial-gradient(ellipse at 50% 50%,rgba(var(--c),.05) 0,rgba(var(--c),.14) 60%,rgba(10,4,16,.5) 100%);transition:opacity .8s ease}#g352.w .wl{opacity:1}' +
+      '.g368thr{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:9950}.g368thr path{fill:none;stroke-linecap:round}' +
+      '.g368sh{animation:g368sh .08s linear 10}@keyframes g368sh{0%{translate:0 0}25%{translate:-2px 0}50%{translate:2px 1px}75%{translate:-1px -1px}100%{translate:0 0}}' +
+      '.g368eye .nteye{display:block!important}.g368eye .nteye{position:absolute;left:50%;width:11px;height:4px;margin-left:-5.5px;pointer-events:none;z-index:2}' +
+      '.g368eye .nteye:before,.g368eye .nteye:after{content:"";position:absolute;top:0;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 1px 1px #d08bff,0 0 4px 1px rgba(170,70,255,1)}.g368eye .nteye:before{left:1px}.g368eye .nteye:after{right:1px}' +
+      '.g368gl{animation:g368gl 1.4s ease-out 1}@keyframes g368gl{0%{filter:drop-shadow(0 0 0 rgba(var(--g368c),0))}35%{filter:drop-shadow(0 0 10px rgba(var(--g368c),1)) drop-shadow(0 0 3px rgba(var(--g368c),1))}100%{filter:drop-shadow(0 0 0 rgba(var(--g368c),0))}}' +
+      '.g368pt .ntarm{display:block!important}' +
+      '.g368stiff{animation:g368stiff 2.4s ease-in-out 1 forwards}@keyframes g368stiff{0%{scale:1 1}20%{scale:1.02 .97}40%,100%{scale:1 1.01}}' +
+      '.g368coin{animation:g368cb .5s ease-in-out infinite}@keyframes g368cb{0%,100%{translate:0 0}50%{translate:0 1.5px}}' +
+      '.g368c{position:absolute;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c8 0,#f2c84a 45%,#a8761c 100%);box-shadow:0 0 4px rgba(255,210,90,.9);pointer-events:none;z-index:3;animation:g368flip .5s ease-in-out infinite}' +
+      '@keyframes g368flip{0%{transform:translateY(0) scaleX(1)}50%{transform:translateY(-9px) scaleX(.15)}100%{transform:translateY(0) scaleX(1)}}';
+    document.head.appendChild(s); }
+  function alive2(s) { return !!(s && s.el && s.el.parentNode && !s.gone && s.el.style.visibility !== 'hidden'); }
+  function resOf(id) { var TM = root.FFF_TURFMAP, d = TM && TM.def && TM.def(id), RS = root.FFF_ROSTER, L = []; if (!d || !RS) return { L: L, d: d };
+    var r = d.r; function inR(s) { return alive2(s) && s.x >= r[0] - 40 && s.x <= r[2] + 40 && s.y >= r[1] - 40 && s.y <= r[3] + 60; }
+    Object.keys(RS.OUT).forEach(function (k) { RS.OUT[k].forEach(function (p) { var s = null; if (p.terr) { try { s = root.FFF_TERR.spriteOf(p.terr); } catch (e) {} } else if (!p.own) s = RS.sp[p.who];
+      else (W.ints || []).forEach(function (q) { if (q && q.el && (q.el.dataset.npc === p.who || q.el.dataset.who === p.who)) s = q; });
+      if (inR(s) && L.indexOf(s) < 0) { s.g368wall = p.wall; L.push(s); } }); });
+    L.sort(function (a, b) { return a.x - b.x || a.y - b.y; }); return { L: L, d: d }; }
+  function lanternOf(d) { var o = d.seal || [(d.r[0] + d.r[2]) / 2, (d.r[1] + d.r[3]) / 2], best = null, bd = 1e9;
+    try { var rr = W.ryo.el.getBoundingClientRect(), S = W.S || 1, rx = rr.left + rr.width / 2, ry = rr.bottom; /* the street's own turf lantern pole (the one that flips) */
+      [].forEach.call(document.querySelectorAll('.fftm'), function (e) { var q = e.getBoundingClientRect(); if (q.width < 8 || q.width > 400) return; var x = W.ryo.x + (q.left + q.width / 2 - rx) / S, y = W.ryo.y + (q.top + q.height * 0.2 - ry) / S, dd = Math.hypot(x - o[0], y - o[1]);
+        if (x >= d.r[0] - 200 && x <= d.r[2] + 200 && y >= d.r[1] - 260 && y <= d.r[3] + 200 && dd < bd) { bd = dd; best = [x, y]; } }); if (best) return best; } catch (eF) {}
+    (W.c2pall || []).forEach(function (p) { var k = (p.e && p.e.dataset.p) || ''; if (!/lamp|chochin|lstr|lantern/.test(k)) return; var x = p.x + p.w / 2, y = p.y + p.h * 0.25, dd = Math.hypot(x - o[0], y - o[1]); if (dd < bd && dd < 700) { bd = dd; best = [x, y]; } });
+    return best || [o[0], o[1] - 90]; }
+  function panTo(x, y, sec) { try { var a0 = [W.cam.x, W.cam.y], tc = camAt(x, y), t = 0; W.pan = { g368: 1, run: function (dt) { t += dt; var u = Math.min(1, t / Math.max(0.05, sec)), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; W.cam.x = a0[0] + (tc[0] - a0[0]) * e; W.cam.y = a0[1] + (tc[1] - a0[1]) * e; } }; } catch (e) {} }
+  function sH(s) { return (typeof SPH === 'number' ? SPH : 96) * (s.k || 1); }
+  function thread(from, s, col) { var host = (W.ryo && W.ryo.el && W.ryo.el.parentNode) || document.getElementById('wsp'); if (!host) return null;
+    var tx = s.x, ty = s.y - sH(s) * 0.6, x0 = Math.min(from[0], tx) - 30, y0 = Math.min(from[1], ty) - 60, w = Math.abs(from[0] - tx) + 60, h = Math.abs(from[1] - ty) + 120;
+    var ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg'); sv.setAttribute('class', 'g368thr'); sv.setAttribute('width', w); sv.setAttribute('height', h); sv.style.left = x0 + 'px'; sv.style.top = y0 + 'px';
+    var ax = from[0] - x0, ay = from[1] - y0, bx = tx - x0, by = ty - y0, mx = (ax + bx) / 2, my = Math.max(ay, by) + 40, dpath = 'M' + ax + ' ' + ay + ' Q' + mx + ' ' + my + ' ' + bx + ' ' + by;
+    [[9, 0.22], [4, 0.55], [1.8, 1]].forEach(function (q) { var p = document.createElementNS(ns, 'path'); p.setAttribute('d', dpath); p.setAttribute('stroke', 'rgba(' + col + ',' + q[1] + ')'); p.setAttribute('stroke-width', q[0]); sv.appendChild(p);
+      var L = 0; try { L = p.getTotalLength ? 0 : 0; } catch (e) {} p.style.strokeDasharray = '2000'; p.style.strokeDashoffset = '2000'; p.style.transition = 'stroke-dashoffset .7s ease-in'; });
+    host.appendChild(sv); requestAnimationFrame(function () { requestAnimationFrame(function () { [].forEach.call(sv.querySelectorAll('path'), function (p) { var Ln = 600; try { Ln = Math.ceil(p.getTotalLength()) + 4; } catch (e) {} p.style.strokeDasharray = Ln + ''; p.style.transition = 'none'; p.style.strokeDashoffset = Ln + ''; void p.getBoundingClientRect(); p.style.transition = 'stroke-dashoffset .7s ease-in'; p.style.strokeDashoffset = '0'; }); }); });
+    return sv; }
+  function eyes(s, on) { if (!s.el.querySelector('.nteye')) { var a = document.createElement('i'); a.className = 'nteye g368k'; s.el.appendChild(a); } var e = s.el.querySelector('.nteye'); if (e) e.style.top = '14.5%'; s.el.classList.toggle('g368eye', !!on); }
+  function faceTo(s, ang) { try { waddle(s, 0, ang); place(s, 0); } catch (e) {} }
+  function pointAt(s) { if (!s.el.querySelector('.ntarm')) { var b = document.createElement('i'); b.className = 'ntarm g368k'; s.el.appendChild(b); } var a = s.el.querySelector('.ntarm'); s.el.classList.add('g368pt');
+    if (a && W.ryo) { var ang = Math.atan2(W.ryo.y - sH(W.ryo) * 0.5 - (s.y - sH(s) * 0.62), W.ryo.x - s.x); a.style.top = '31%'; a.style.transform = 'rotate(' + (ang * 180 / Math.PI).toFixed(1) + 'deg)'; } }
+  function roadAng(w) { return w === 'W' ? 0 : (w === 'E' ? Math.PI : (w === 'S' ? -Math.PI / 2 : Math.PI / 2)); }
+  /* o.street: the turf id; o.behind(): commit the capture; o.done(): after control returns (the Map sting) */
+  G.play = function (boss, o) { o = o || {}; boss = COL[boss] ? boss : 'nails';
     if (G.on) { try { if (o.behind) o.behind(); } catch (e) {} try { if (o.done) o.done(); } catch (e2) {} return false; }
-    css(); var host = document.getElementById('world') || document.getElementById('app') || document.body, d = document.createElement('div'), T = [], fin = 0, bd = 0, skip = !!seen()[boss];
-    var cut0 = !!W.cut, cb0 = W.c2busy || 0; G.on = 1; W.cut = true; W.c2busy = 1; W.path = []; if (W.ryo) W.ryo.v = 0; try { stickEnd(); } catch (eS) {}
-    d.id = 'g352'; d.dataset.boss = boss; d.style.setProperty('--c', COL[boss]); d.style.setProperty('--o', ORG[boss]);
-    d.innerHTML = '<i class="wa"></i><i class="ar" style="background-image:url(' + ART[boss] + ')"></i><i class="rn"></i><i class="rn r2"></i><i class="ey"></i><i class="vg"></i><b class="sk">TAP TO SKIP</b>';
-    host.appendChild(d); ev2('start:' + boss + (skip ? ':skippable' : ''));
+    css(); css368(); var host = document.getElementById('world') || document.getElementById('app') || document.body, d = document.createElement('div'), T = [], fin = 0, bd = 0, first = !seen()[boss], skip = !first;
+    var cut0 = !!W.cut, cb0 = W.c2busy || 0, col = COL[boss]; G.on = 1; W.cut = true; W.c2busy = 1; W.path = []; if (W.ryo) W.ryo.v = 0; try { stickEnd(); } catch (eS) {}
+    var R = o.street ? resOf(o.street) : { L: [], d: null }, L = R.L.slice(0, 3), lan = R.d ? lanternOf(R.d) : null, threads = [], coins = [];
+    d.id = 'g352'; d.dataset.boss = boss; d.dataset.live = 1; d.style.setProperty('--c', col); d.style.pointerEvents = skip ? 'auto' : 'none';
+    d.innerHTML = '<i class="wl"></i><i class="rn"></i><i class="rn r2"></i><i class="vg"></i><b class="sk">TAP TO SKIP</b>';
+    host.appendChild(d); ev2('start:' + boss + ':live:' + L.length + (skip ? ':skippable' : ''));
     function at(ms, f) { T.push(setTimeout(function () { try { f(); } catch (e) { ev2('err:' + (e && e.message)); } }, ms)); }
-    function behind() { if (bd++) return; try { if (o.behind) o.behind(); ev2('behind:' + boss); } catch (e) { ev2('err:behind:' + (e && e.message)); } }
-    function out(why) { if (fin) return; fin = 1; T.forEach(clearTimeout); behind(); seen()[boss] = 1; try { save(); } catch (eV) {} d.classList.add('x'); ev2('out:' + boss + ':' + why);
-      setTimeout(function () { try { d.remove(); } catch (e) {} G.on = 0; W.cut = cut0; W.c2busy = cb0; ev2('done:' + boss); try { if (o.done) o.done(); } catch (eD) { ev2('err:done:' + (eD && eD.message)); } }, 950); }
+    function behind() { if (bd++) return; try { if (o.behind) o.behind(); ev2('behind:' + boss); } catch (e) { ev2('err:behind:' + (e && e.message)); }
+      try { if (root.FFF_ROSTER) FFF_ROSTER.redress(null, true); } catch (e2) {} L.forEach(function (s) { if (!s.el) return; s.el.style.setProperty('--g368c', col); s.el.classList.remove('g368gl'); void s.el.offsetWidth; s.el.classList.add('g368gl'); }); }
+    function clean() { threads.forEach(function (t) { try { t.remove(); } catch (e) {} }); threads = []; coins.forEach(function (c) { try { c.remove(); } catch (e) {} }); coins = [];
+      L.forEach(function (s) { if (!s.el) return; s.el.classList.remove('g368sh', 'g368eye', 'g368pt', 'g368stiff', 'g368coin', 'g368gl'); [].forEach.call(s.el.querySelectorAll('.g368k'), function (k) { k.remove(); }); s.rostBusy = 0; s.terrSet = 0; s.rostSet = 0; });
+      try { if (root.FFF_ROSTER) FFF_ROSTER.redress(null, true); } catch (e) {} }
+    function out(why) { if (fin) return; fin = 1; T.forEach(clearTimeout); behind(); clean(); seen()[boss] = 1; try { save(); } catch (eV) {} d.classList.add('x'); if (W.pan && W.pan.g368) W.pan = null; ev2('out:' + boss + ':' + why);
+      setTimeout(function () { try { d.remove(); } catch (e) {} G.on = 0; W.cut = cut0; W.c2busy = cb0; ev2('done:' + boss); try { if (o.done) o.done(); } catch (eD) { ev2('err:done:' + (eD && eD.message)); } }, 700); }
     G.skip = function () { if (skip) out('skip'); };
-    d.addEventListener('pointerdown', function (e) { try { e.stopPropagation(); e.preventDefault(); } catch (x) {} if (skip && d.classList.contains('a')) out('tap'); }, true);
+    d.addEventListener('pointerdown', function (e) { if (!skip) return; try { e.stopPropagation(); e.preventDefault(); } catch (x) {} out('tap'); }, true);
     if (skip) d.classList.add('k');
-    void d.offsetWidth; d.classList.add('w'); try { AU.play('rumble', { gain: 0.45 }); } catch (eA) {}
-    at(800, function () { d.classList.add('a'); });
-    at(1500, behind); /* the art is fully up: the citizens change under it */
-    at(3000, function () { d.classList.add('p'); try { AU.play('gong', { gain: 0.32, rate: 0.8 }); } catch (eG) {} ev2('eyes:' + boss); });
-    at(6500, function () { out('end'); });
-    setTimeout(function () { out('failsafe'); }, 11000);
+    void d.offsetWidth; d.classList.add('w'); try { AU.play('rumble', { gain: 0.4 }); } catch (eA) {}
+    var t = 700, STEP = 1700;
+    L.forEach(function (s, i) { var t0 = t + i * STEP;
+      at(t0, function () { panTo(s.x, s.y - 40, 0.7); });
+      at(t0 + 650, function () { if (lan) { var th = thread(lan, s, col); if (th) threads.push(th); } try { AU.play('whoosh', { gain: 0.25 }); } catch (e) {} ev2('thread:' + i); });
+      at(t0 + 1300, function () { s.rostBusy = 1; s.el.classList.add('g368sh'); eyes(s, 1); ev2('freeze:' + i); }); });
+    var tc = t + Math.max(1, L.length) * STEP + 200;
+    at(tc, function () { var cx = W.ryo ? W.ryo.x : 0, cy = W.ryo ? W.ryo.y : 0; if (L.length) { cx = 0; cy = 0; L.forEach(function (s) { cx += s.x; cy += s.y; }); cx /= L.length; cy /= L.length; }
+      var wide = L.length > 1 && (L[L.length - 1].x - L[0].x) > 260; /* a wide block: hold on the first resident, then sweep the rest during the beat */
+      if (wide) panTo(L[0].x, L[0].y - 30, 0.8); else panTo(cx, cy - 30, 0.8); behind(); L.forEach(function (s) { s.rostBusy = 1; eyes(s, 1); }); try { AU.play('gong', { gain: 0.3, rate: 0.8 }); } catch (eG) {} ev2('turn:' + boss); });
+    at(tc + 900, function () { if (L.length > 1 && (L[L.length - 1].x - L[0].x) > 260) panTo(L[L.length - 1].x, L[L.length - 1].y - 30, 2.2); threads.forEach(function (th) { th.style.transition = 'opacity .6s'; th.style.opacity = '0'; });
+      if (boss === 'nails') { var near = null, nd = 1e9; L.forEach(function (s) { if (!W.ryo) return; faceTo(s, Math.atan2(W.ryo.y - s.y, W.ryo.x - s.x)); var dd = Math.hypot(W.ryo.x - s.x, W.ryo.y - s.y); if (dd < nd) { nd = dd; near = s; } }); if (near) pointAt(near); }
+      else if (boss === 'jin') L.forEach(function (s) { if (W.ryo) faceTo(s, Math.atan2(W.ryo.y - s.y, W.ryo.x - s.x)); s.el.classList.add('g368stiff'); });
+      else if (boss === 'masa') L.forEach(function (s) { faceTo(s, roadAng(s.g368wall)); });
+      else if (boss === 'goda') L.forEach(function (s) { faceTo(s, roadAng(s.g368wall)); s.el.classList.add('g368coin'); var c = document.createElement('i'); c.className = 'g368c g368k'; c.style.left = '50%'; c.style.top = '52%'; s.el.appendChild(c); coins.push(c); });
+      ev2('beat:' + boss); });
+    at(tc + 3600, function () { if (W.pan && W.pan.g368) W.pan = null; var lines = (LINES[boss] || LINES.nails)[first ? 'first' : 'later'];
+      W.cut = false; try { scene(null, lines, function () { out('end'); }); } catch (eL) { out('end'); } ev2('lines:' + boss + ':' + (first ? 'first' : 'later')); });
+    setTimeout(function () { if (!fin && !W.dlg) out('failsafe'); }, 40000);
     return true; };
   /* stealth-street takeovers paint the Map screen: the cinematic plays first (capture committed behind it), then the paint as before */
   function install() { var TM = root.FFF_TURFMAP; if (!TM || !TM.paint || TM.paint._g352) return !!(TM && TM.paint && TM.paint._g352);
     var p0 = TM.paint; TM.paint = function (id, o) { var me = this, a = arguments;
       try { var e = c2S().e, sh = (e.turfmap && e.turfmap.shown) || {}, inT = c2Room() === 'town';
-        if (TM.def && TM.def(id) && !sh[id] && inT && !G.on) { G.play(G.boss(), { behind: function () { try { if (TM.capture) TM.capture(id); } catch (eC) {} }, done: function () { p0.apply(me, a); } }); return true; } } catch (eW) { ev2('err:paint:' + (eW && eW.message)); }
+        if (TM.def && TM.def(id) && !sh[id] && inT && !G.on) { G.play(G.boss(), { street: id, behind: function () { try { if (TM.capture) TM.capture(id); } catch (eC) {} }, done: function () { p0.apply(me, a); } }); return true; } } catch (eW) { ev2('err:paint:' + (eW && eW.message)); }
       return p0.apply(this, arguments); };
     TM.paint._g352 = 1; ev2('installed'); return true; }
   var n = 0; (function tryIt() { if (install() || ++n > 40) return; setTimeout(tryIt, 250); })();
