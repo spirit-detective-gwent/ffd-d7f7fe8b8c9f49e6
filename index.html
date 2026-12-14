@@ -82611,8 +82611,10 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function room() { try { return c2Room(); } catch (e) { return null; } }
   function on() { return (typeof c2On !== 'function' || c2On()) && (typeof chN !== 'function' || chN() === 2); }
   function nailsRun() { return on() && E().run_fac === 'arc'; }
+  /* GGD-384 (Erik, every route): the stakes (Heat, Siren, The Tab, the valve, clean-win cooling, the Goda fight edge) run on every route where the bath is a rival base: Nails, Jin, Masa and solo. Only the Hustlers' own route (run_fac 'bat') never raids it. Nails-only: the story beats (Hirata, the PA sale, the takeover, the benches). */
+  function gbRun() { return on() && E().run_fac !== 'bat'; }
   var BATH = { sento: 1, sentoU: 1, sentoK: 1 };
-  function inBath() { return nailsRun() && !!BATH[room()] && !E().seal_sento; }
+  function inBath() { return gbRun() && !!BATH[room()] && !E().seal_sento; }
   function busy() { return !!(W.dgFight || W.dlg || W.busy || W.cut || W.fading || W.paused || W.ambOn || W.ambT || W.opnOn || W.scr || document.getElementById('nqsting')); }
   function talk(L, done) { W.dlg = true; scene(null, L, function () { W.dlg = false; if (done) done(); }); }
   function whenFree(fn, n) { n = n || 0; if (!busy()) { try { fn(); } catch (e) { evb('err:free:' + (e && e.message)); } return; } if (n < 160) later(250, function () { whenFree(fn, n + 1); }); }
@@ -82702,18 +82704,18 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   var IN = null, T0 = 0, SURGE = { on: 0, next: 0, n: 0 }, NOI = {}, RAG = null;
   function enter(k) { leave(); IN = k; T0 = performance.now(); css(); var h = host();
     if (k === 'sento' && h) CLOUDS.sento.forEach(function (c) { var d = mine(document.createElement('div')); d.className = 'gbsteam'; h.appendChild(d); CEL.push({ d: d, c: c }); });
-    exitsDraw(); valveDraw(k); if (k === 'sentoK' && E().nqW && E().nqW.rag) ragDraw();
+    exitsDraw(); valveDraw(k); if (k === 'sento') { calmArm(); }  if (k === 'sentoK' && E().nqW && E().nqW.rag) ragDraw();
     SURGE.next = T0 + 20000; SURGE.on = 0; heatDraw(); heatSight(); evb('enter:' + k);
     var s = st(); s.pa = s.pa || {};
     if (!s.pa[k]) { s.pa[k] = 1; sv(); later(1600, function () { if (IN !== k || /red/.test((document.getElementById('gbPA') || {}).className || '')) return; if (k === 'sento') pa('COUNTER', 'Closed to regulars. Staff only.'); else if (k === 'sentoU') pa('HALL', 'Mind the wet floor. Mind the boss.'); else pa('COUNTER', 'Uchi no mono janai. Not ours anymore.'); }); } }
-  function leave() { if (HIR) { if (HIR.s.el && HIR.s.el.parentNode) HIR.s.el.remove(); HIR = null; } if (PIN) { PIN.men.forEach(function (q) { if (q.el && q.el.parentNode) q.el.remove(); }); } MY.forEach(function (d) { if (d.parentNode) d.remove(); }); MY = []; CEL = []; CL = []; IN = null; VEL = null; tabDrop(); stkDraw(); var s = document.getElementById('gbSurge'); if (s) s.className = ''; RAG = null; heatDraw(); heatSight(); }
+  function leave() { if (HIR) { if (HIR.s.el && HIR.s.el.parentNode) HIR.s.el.remove(); HIR = null; } if (PIN) { PIN.men.forEach(function (q) { if (q.el && q.el.parentNode) q.el.remove(); }); } MY.forEach(function (d) { if (d.parentNode) d.remove(); }); MY = []; CEL = []; CL = []; IN = null; CALM.at = 0; VEL = null; tabDrop(); stkDraw(); var s = document.getElementById('gbSurge'); if (s) s.className = ''; RAG = null; heatDraw(); heatSight(); }
   GB.leave = leave;
   function ragDraw() { var h = host(); if (!h || RAG) return; RAG = mine(document.createElement('div')); RAG.className = 'gbrag'; RAG.style.left = '560px'; RAG.style.top = '352px'; h.appendChild(RAG); }
 
   /* ---------------- 5. the tick (c2Frame, 10 Hz, bath maps only) ---------------- */
   var acc = 0, lt = 0, lx = null, ly = null;
   function tick() { var t = performance.now(), dt = lt ? Math.min(0.5, (t - lt) / 1000) : 0; lt = t; acc += dt; if (acc < 0.1) return; var step = acc; acc = 0;
-    var rm = room(); if (rm === 'sento') { benches(); medalDress(); } else if (BEN) benchOff(); if (rm === 'town') shutters(); else if (SH.length) shutOff();
+    var rm = room(); if (rm === 'sento') { benches(); medalDress(); try { if (on()) bdoorDraw(); } catch (eB) { evb('err:bdoor:' + (eB && eB.message)); } } else { if (BEN) benchOff(); if (BDE) { if (BDE.parentNode) BDE.remove(); BDE = null; } } if (rm === 'town') shutters(); else if (SH.length) shutOff();
     var k = inBath() ? room() : null; if (k !== IN) { if (k) enter(k); else leave(); } if (!IN) return;
     var r = W.ryo, fz = busy();
     /* steam clouds drift on the clock */
@@ -82730,7 +82732,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       (HPC.posts || []).forEach(function (f) { if (!f.s || f.skSpot || !f.skPost) return; var d = Math.hypot(r.x - f.s.x, r.y - f.s.y); if (d > 150 || (HPC.inCone && HPC.inCone(f))) { NOI[f.key] = Math.max(0, (NOI[f.key] || 0) - step); return; }
         NOI[f.key] = (NOI[f.key] || 0) + step; if (NOI[f.key] < 0.5) return; NOI[f.key] = 0; var a = Math.atan2(r.y - f.s.y, r.x - f.s.x); f.skLook = a; f.fa = f.face = a; if (f.skRot) f.skRot.left = Math.max(f.skRot.left, 1.6);
         try { bubbleOn(f.s, '?'); } catch (e) {} try { if (HPC.coneDraw) HPC.coneDraw(f); } catch (e) {} GB.noise = (GB.noise | 0) + 1; evb('noise:' + f.key); }); }
-    stkDraw(); valveGlint(); tabTick(step, fz); ragTick(); if (!GB.d2Wired && nailsRun()) d2Wire(); if (IN === 'sentoU') hirPop(); hirTick(fz);
+    stkDraw(); valveGlint(); tabTick(step, fz); ragTick(); if (!GB.d2Wired && nailsRun()) d2Wire(); if (IN === 'sentoU' && nailsRun()) hirPop(); hirTick(fz); calmTick(fz);
     if (!fz) { heatDraw(); exitsRefresh(); } }
   var cf0 = c2Frame; c2Frame = function () { var r = cf0.apply(this, arguments); try { tick(); } catch (e) { if (!GB.terr) { GB.terr = 1; evb('err:tick:' + (e && e.message)); } } return r; };
 
@@ -82803,12 +82805,33 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     if (win) { s.tab[R.k] = 'saved'; sv(); evb('tab:saved:' + R.k); stkDraw(true); var T = TAB; TAB = null; /* the escort is over now: the next Siren can start the next one at once */
       var ppl = T ? T.ppl : []; ppl.forEach(function (p) { if (p.gbI === 0 || p.gbI === 3) { if (p.el) p.el.remove(); p.gone = 1; } });
       var folk = ppl.filter(function (p) { return !p.gone; });
-      whenFree(function () { evb('tab:thanks:' + R.k); talk(R.thanks.concat([['ryo', KEPT_SAY[Math.min(2, keptN() - 1)]], ['aoi', 'Out the back, through the laundry. Flip\u2019s Punks will walk you home.']]), function () {
+      whenFree(function () { evb('tab:thanks:' + R.k); talk(R.thanks.concat([['ryo', KEPT_SAY[Math.min(2, keptN() - 1)]], ['aoi', nailsRun() ? 'Out the back, through the laundry. Flip\u2019s Punks will walk you home.' : 'Out the back, through the laundry. Go home the long way.']]), function () {
         folk.forEach(function (p) { if (!p.el) return; p.el.style.transition = 'opacity .6s'; p.el.style.opacity = '0'; later(650, function () { if (p.el && p.el.parentNode) p.el.remove(); p.gone = 1; }); }); }); }); }
     else { tabLost(1); } }
   function tabLost(fromFight) { var T = TAB, R = T ? T.R : null; if (!R) return; var s = st(); s.tab[R.k] = 'lost'; sv(); evb('tab:lost:' + R.k); tabDrop(); stkDraw(true);
     pa('COUNTER', 'Signed. ' + R.name.replace(/^the /, '') + '\u2019s ' + R.shop + ' isn\u2019t ' + (R.twin ? 'theirs' : (R.k === 'ueda' ? 'hers' : 'his')) + ' anymore.', true);
     if (!fromFight) whenFree(function () { talk([['aoi', 'We were too slow. ' + R.name.charAt(0).toUpperCase() + R.name.slice(1) + ' signed.'], ['ryo', 'Then G\u014dda\u2019s got one more thing that isn\u2019t his.']]); }); }
+  /* GGD-384 (Erik): the Tab needs no failure first. The first walk into the counter room starts it calmly; a regular is walked to the counter and can be kept or signed through normal play. A Siren or 3 heal receipts can still push one. One at a time, 45 s apart. */
+  var CALM = { at: 0 };
+  function calmArm() { if (E().seal_sento || !nextReg()) return; CALM.at = performance.now() + 4500; }
+  function calmTick(fz) { if (!CALM.at && !fz && !TAB && !PIN && IN === 'sento' && st().calmT && nextReg() && !st().cut) CALM.at = performance.now() + 9000; if (!CALM.at || fz || TAB || PIN || IN !== 'sento' || performance.now() < CALM.at) return; var s = st(), R = nextReg(); CALM.at = 0; if (!R || s.cut || W.dgFight) return;
+    if (Date.now() - (s.calmT | 0) < 45000) { CALM.at = performance.now() + 15000; return; } s.calmT = Date.now(); sv(); evb('tab:calm:' + R.k); tabStart(R); }
+  GB.calmArm = calmArm;
+  /* GGD-384 (Erik): the genkan's north wall (the dark top half is the veiled boiler room): a chained boiler door set in the wall and a faint orange glow, drawn above the fog. Scenery only: no marker, no sparkle, not a spot. */
+  var BD = GB.BD = { box: [556, 832, 64, 68] }, BDE = null;
+  function bdoorDraw() { var h = host(); if (!h || (BDE && BDE.isConnected) || E().seal_sento) return; var b = BD.box, w = b[2], hh = b[3];
+    var d = document.createElement('div'); d.className = 'gbbd'; d.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:8850';
+    var gl = document.createElement('div'); gl.style.cssText = 'position:absolute;left:' + (b[0] - 90) + 'px;top:' + (b[1] + hh - 190) + 'px;width:' + (w + 180) + 'px;height:190px;pointer-events:none;background:radial-gradient(ellipse 50% 78% at 50% 100%,rgba(255,150,60,.5),rgba(255,110,30,.2) 46%,rgba(255,90,20,0) 76%)'; d.appendChild(gl);
+    var cv = document.createElement('canvas'); cv.width = w * 2; cv.height = hh * 2; cv.style.cssText = 'position:absolute;left:' + b[0] + 'px;top:' + b[1] + 'px;width:' + w + 'px;height:' + hh + 'px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))'; d.appendChild(cv);
+    var g = cv.getContext('2d'); g.scale(2, 2); var INK0 = '#1b1410';
+    g.fillStyle = '#2a1c14'; g.fillRect(0, 0, w, hh); g.fillStyle = '#573624'; g.fillRect(4, 4, w - 8, hh - 4);
+    for (var pl = 1; pl < 5; pl++) { g.fillStyle = 'rgba(20,10,5,.5)'; g.fillRect(4 + pl * (w - 8) / 5 - 1, 4, 2, hh - 4); } g.fillStyle = 'rgba(255,200,140,.08)'; g.fillRect(8, 6, 4, hh - 8);
+    g.fillStyle = '#26282d'; g.fillRect(4, 14, w - 8, 7); g.fillRect(4, hh - 24, w - 8, 7); g.fillStyle = '#9aa1a8'; [[10, 17], [w - 10, 17], [10, hh - 20], [w - 10, hh - 20]].forEach(function (q) { g.beginPath(); g.arc(q[0], q[1], 1.6, 0, 7); g.fill(); });
+    g.lineWidth = 1.6; g.strokeStyle = '#a9b0b8'; [[6, 8, w - 6, hh - 10], [w - 6, 8, 6, hh - 10]].forEach(function (c) { var n = 9; for (var i = 0; i <= n; i++) { var x = c[0] + (c[2] - c[0]) * i / n, y = c[1] + (c[3] - c[1]) * i / n; g.beginPath(); g.ellipse(x, y, 3.6, 2.2, i % 2 ? 0.9 : -0.6, 0, 7); g.stroke(); } });
+    g.fillStyle = '#c8a23a'; g.fillRect(w / 2 - 6, hh / 2 - 1, 12, 11); g.strokeStyle = INK0; g.lineWidth = 1; g.strokeRect(w / 2 - 6, hh / 2 - 1, 12, 11); g.strokeStyle = '#c8a23a'; g.lineWidth = 2; g.beginPath(); g.arc(w / 2, hh / 2 - 1, 4, Math.PI, 0); g.stroke();
+    g.strokeStyle = INK0; g.lineWidth = 2; g.strokeRect(1, 1, w - 2, hh - 1);
+    var sl = g.createLinearGradient(0, hh - 6, 0, hh); sl.addColorStop(0, 'rgba(255,150,60,0)'); sl.addColorStop(1, 'rgba(255,170,70,.95)'); g.fillStyle = sl; g.fillRect(3, hh - 6, w - 6, 6);
+    var h0 = h; h0.appendChild(d); BDE = d; if (gl.animate) gl.animate([{ opacity: 0.72 }, { opacity: 1 }, { opacity: 0.8 }], { duration: 3600, iterations: Infinity, easing: 'ease-in-out' }); evb('bdoor:draw'); }
   function tabDrop() { if (!TAB) return; TAB.ppl.forEach(function (p) { if (p.el && p.el.parentNode) p.el.remove(); p.gone = 1; }); TAB = null; }
   GB.tab = function () { return TAB ? { k: TAB.R.k, d: Math.round(TAB.d), len: Math.round(TAB.len), go: TAB.go, at: TAB.ppl.map(function (p) { return [Math.round(p.x), Math.round(p.y)]; }) } : null; };
 
@@ -82820,13 +82843,13 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   var KEPT_SAY = ['Keep your pen in your pocket, grandma. Nobody\u2019s signing anything tonight.', 'Two for two. Goda\u2019s running out of people to push around.', 'That\u2019s all of them. Go on, Goda. Try signing air.'];
   function gbPst(pst) { try { if (!pst) return pst; var n = keptN(); if (n) pst.spPlus = (pst.spPlus | 0) + Math.min(GB_SP_CAP, n * GB_SP); if (n >= 3) pst.freeDisc = Math.max(pst.freeDisc | 0, 1); } catch (e) {} return pst; }
   root.gbPst = gbPst; GB.pst = gbPst;
-  function tabRecap() { if (!nailsRun()) return []; var lo = GB.lostN(), kp = keptN(), W2 = ['No', 'One', 'Two', 'Three'], hp = 5 * Math.min(GB_CAP, lo), sp = Math.min(GB_SP_CAP, kp * GB_SP), out = [], n = [];
+  function tabRecap() { if (!gbRun()) return []; var lo = GB.lostN(), kp = keptN(), W2 = ['No', 'One', 'Two', 'Three'], hp = 5 * Math.min(GB_CAP, lo), sp = Math.min(GB_SP_CAP, kp * GB_SP), out = [], n = [];
     if (!lo && !kp) out.push(['aoi', 'Nobody signed. Nobody needed saving. It\u2019s only him, Ryo.']);
     else if (!lo) out.push(['aoi', W2[kp] + (kp === 1 ? ' regular' : ' regulars') + ' kept off the counter. His ledger is thin tonight.']);
     else out.push(['aoi', W2[lo] + (lo === 1 ? ' shop' : ' shops') + ' signed over tonight.' + (kp ? ' ' + W2[kp] + ' still ' + (kp === 1 ? 'is' : 'are') + ' theirs.' : '') + (lo >= GB_CAP ? ' He\u2019s fed. He\u2019ll open hard.' : ' He\u2019s a little stronger for it.')]);
     n.push(lo ? lo + ' signed: G\u014dda +' + hp + ' HP' + (tier() === 'lockdown' ? ', free opening move' : '') : '0 signed');
-    n.push(kp ? kp + ' kept: Ryo +' + sp + ' Spirit' + (kp >= 2 ? ', reinforcements a round late' : '') + (kp >= 3 ? ', 1 free redraw' : '') : '0 kept');
-    out.push(['', '<p class="dim">THE TAB \u00b7 ' + n.join(' \u00b7 ') + '</p>']); evb('recap:' + lo + ':' + kp); return out; }
+    n.push(kp ? kp + ' kept: you start with +' + sp + ' Spirit' + (kp >= 2 ? ', his reinforcements come a round late' : '') + (kp >= 3 ? ', one free redraw' : '') : '0 kept');
+    out.push(['aoi', 'The tab, by the numbers. ' + n.join('. ') + '.']); evb('recap:' + lo + ':' + kp); return out; }
   GB.tabRecap = tabRecap;
   /* the chip: SIGNED (red) / KEPT (gold #e8a828), under HEAT; hidden during dialogue, cutscenes and fights */
   var STK = null, stkSig = '', stkOn = null;
@@ -82839,13 +82862,16 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     '#gbPA{top:calc(env(safe-area-inset-top,0px) + 130px)!important}#world:has(> #gbStk.on) #wcomment{top:calc(env(safe-area-inset-top,0px) + 174px)!important}',
     '.gbvwash{position:absolute;inset:0;z-index:418;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(235,240,250,.0),rgba(235,240,250,.34));opacity:0}',
     '@media (prefers-reduced-motion:reduce){#gbStk.bump{animation:none}}'].join(''); document.head.appendChild(s); }
-  function stkDraw(bump) { try { var show = !!IN && inBath() && !W.dgFight && !W.dlg && !W.cut && !W.scr;
+  function stkDraw(bump) { try { var show = !!IN && inBath() && !W.dgFight && !W.dlg && !W.cut && !W.scr && !dlgOn();
       if (!STK || !STK.isConnected) { if (!show) return; stkCss(); STK = document.createElement('div'); STK.id = 'gbStk'; STK.setAttribute('aria-label', 'The Tab'); (document.getElementById('world') || document.body).appendChild(STK); stkSig = ''; stkOn = null; }
       var lo = GB.lostN(), kp = keptN(), sig = lo + ':' + kp;
       if (sig !== stkSig) { stkSig = sig; STK.innerHTML = '<b>SIGNED</b><span class="g">' + [0, 1, 2].map(function (i) { return '<i class="bd' + (i < lo ? ' on' : '') + '"></i>'; }).join('') + '</span><span class="sep"></span><b>KEPT</b><span class="g">' + [0, 1, 2].map(function (i) { return '<i class="kp' + (i < kp ? ' on' : '') + '"></i>'; }).join('') + '</span>'; }
       if (show !== stkOn) { stkOn = show; STK.classList.toggle('on', show); }
       if (bump && show && STK.animate) { STK.classList.remove('bump'); void STK.offsetWidth; STK.classList.add('bump'); } } catch (e) { evb('err:stk:' + (e && e.message)); } }
   GB.stkDraw = stkDraw;
+  /* the chip hides under ANY dialogue box (#wdlg.on), including scenes the bath tick does not see (the boss-door recap) */
+  function dlgOn() { var d = document.getElementById('wdlg'); return !!(d && d.classList.contains('on')); }
+  if (typeof scene === 'function') { var sc0 = scene; scene = function () { var r = sc0.apply(this, arguments); try { later(40, function () { stkDraw(); }); later(400, function () { stkDraw(); }); } catch (e) {} return r; }; }
   /* the boiler valve (themed, path-free cool-off): steam corridor, one pull per Siren: Heat -1 and 10 s of steam that halves every cone */
   var VEL = null;
   function valveDraw(k) { var h = host(); if (k !== 'sento' || !h) return; if (VEL && VEL.isConnected) return; var b = VLV.box, cv = mine(document.createElement('canvas')); cv.width = b[2]; cv.height = b[3]; cv.className = 'gbvalve'; cv.style.cssText = 'position:absolute;left:' + b[0] + 'px;top:' + b[1] + 'px;width:' + b[2] + 'px;height:' + b[3] + 'px;pointer-events:none;z-index:' + (100 + b[1]) + ';filter:drop-shadow(0 3px 2px rgba(0,0,0,.45))';
@@ -82872,9 +82898,9 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     sentoU: [{ id: 'gb_miso', r: [1240, 930, 1600, 1010], at: [1420, 1060], face: 0, lab: 'Miso pot' }, { id: 'gb_hirata', r: [1920, 700, 2000, 790], at: [1960, 830], face: 0, lab: 'Talk' }],
     sentoK: [{ id: 'gb_pa', r: [1500, 930, 1680, 1010], at: [1590, 1060], face: 0, lab: 'PA panel' }] };
   Object.keys(SPOTS).forEach(function (k) { var d = D(k); if (!d || !d.spots) return; SPOTS[k].forEach(function (p) { if (!d.spots.some(function (q) { return q.id === p.id; })) d.spots.push(p); }); });
-  function spotOk(a) { var s = st(); if (!nailsRun() || E().seal_sento) return false; if (a === 'gb_hirata') return !s.hir; if (a === 'gb_pa') return !s.cut; return true; }
+  function spotOk(a) { var s = st(); if (!gbRun() || E().seal_sento) return false; if (a === 'gb_hirata') return nailsRun() && !s.hir; if (a === 'gb_pa') return nailsRun() && !s.cut; return true; }
   if (typeof c2Tags === 'function') { var tg0 = c2Tags; c2Tags = function () { var out = tg0.apply(this, arguments); try { if (out) out = out.filter(function (t) { var m = t && t.key && /:(gb_[a-z]+)$/.exec(t.key); return !m || spotOk(m[1]); }); } catch (e) {} return out; }; }
-  if (typeof c2ActC === 'function') { var ac0 = c2ActC; c2ActC = function (k, a) { try { if (/^gb_/.test(a || '') && nailsRun()) { act(a); return true; } } catch (e) { evb('err:act:' + (e && e.message)); } return ac0.apply(this, arguments); }; }
+  if (typeof c2ActC === 'function') { var ac0 = c2ActC; c2ActC = function (k, a) { try { if (/^gb_/.test(a || '') && gbRun()) { act(a); return true; } } catch (e) { evb('err:act:' + (e && e.message)); } return ac0.apply(this, arguments); }; }
   function act(a) { evb('act:' + a); if (!spotOk(a)) return; if (a === 'gb_valve') return valve(); if (a === 'gb_milk' || a === 'gb_miso') return heal(a); if (a === 'gb_hirata') return hirTalk(); if (a === 'gb_pa') return cutSale(); }
   /* receipts (draft B1 "Bells"): healing writes a receipt on the PA; 3 receipts and the Tab starts early */
   function heal(a) { var s = st(); if (SAVE.hp >= MAXHP) { say0([['aoi', a === 'gb_milk' ? 'You\u2019re fine. Every bottle we open goes on somebody\u2019s tab.' : 'Save it. Tome\u2019s pot writes a receipt too.']]); return; }
@@ -82939,7 +82965,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function tier() { var s = st(), n = (s.sirens | 0) + GB.lostN(); return n >= 2 ? 'lockdown' : n >= 1 ? 'alerted' : 'normal'; }
   GB.tier = tier;
   GB.bossHp = function (base) { return base + 5 * Math.min(GB_CAP, GB.lostN()); };
-  var fg0 = fight; fight = function (grp, boss, ctx) { try { if (ctx && !ctx.gbBoss && ctx.c2lm !== 'sento' && inBath() && ctx.dg === 'c2') c2CwStart(); } catch (eC) {} try { if (ctx && ctx.c2lm === 'sento' && nailsRun() && !ctx.gbBoss) { var t = tier(); ctx.gbBoss = t; grp = (grp || []).slice(0, 1);
+  var fg0 = fight; fight = function (grp, boss, ctx) { try { if (ctx && !ctx.gbBoss && ctx.c2lm !== 'sento' && inBath() && ctx.dg === 'c2') c2CwStart(); } catch (eC) {} try { if (ctx && ctx.c2lm === 'sento' && gbRun() && !ctx.gbBoss) { var t = tier(); ctx.gbBoss = t; grp = (grp || []).slice(0, 1);
         if (t === 'normal') ctx.joinIn = { id: 'c2_hustler', round: 3, n: 1, nm: 'Boiler Hustler', line: 'The Hustler at the boiler steps in on round 3.' };
         else if (t === 'alerted') { grp.push('c2_hustler'); ctx.joinIn = { id: 'c2_hustler', round: 2, n: 1, nm: 'Hustler', line: 'You pulled his whistle. One more comes down the chute.' }; }
         else { ctx.joinIn = { id: 'c2_hustler', round: 2, n: 2, nm: 'Veteran', line: 'Lockdown. Two of Kaneda\u2019s veterans step out of the steam.' }; ctx.gbJoinHp = 18; ctx.foeOpen = 1; }
@@ -82985,7 +83011,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
         if (t && t.closest && t.closest('#wMenu') && (Date.now() - tSk < 600 || document.querySelector('.iskip:not([hidden])') && document.querySelector('.iskip').offsetParent)) { e.stopPropagation(); e.preventDefault(); evb('menu:swallowed'); } } catch (x) {} };
     ['pointerdown', 'pointerup', 'click', 'touchend'].forEach(function (k) { document.addEventListener(k, on, true); }); })();
   (function () { if (typeof C2SC !== 'object') return; ['lm_sento', 'lm_sento_out'].forEach(function (key) { var d = Object.getOwnPropertyDescriptor(C2SC, key), g0 = d && d.get, v0 = d && !d.get ? d.value : null;
-      try { Object.defineProperty(C2SC, key, { configurable: true, get: function () { if (nailsRun()) return key === 'lm_sento' ? godaIn() : godaOut(); return g0 ? g0.call(C2SC) : v0; }, set: function (v) { if (d && d.set) d.set.call(C2SC, v); else v0 = v; } }); } catch (e) { evb('err:lines:' + key); } }); })();
+      try { Object.defineProperty(C2SC, key, { configurable: true, get: function () { if (nailsRun()) return key === 'lm_sento' ? godaIn() : godaOut(); var L0 = g0 ? g0.call(C2SC) : v0; try { if (key === 'lm_sento' && gbRun() && Array.isArray(L0)) return tabRecap().concat(L0); } catch (eR) {} return L0; }, set: function (v) { if (d && d.set) d.set.call(C2SC, v); else v0 = v; } }); } catch (e) { evb('err:lines:' + key); } }); })();
   /* the medallion on the boiler door: Gouki's disc (night-shift NS.paintMedal, d11b91d): coin-sized black body warm like a coal, thin carved rings,
    * ten carved marks with one cut backwards, a faint glow at the edge tinted for G\u014dda (teal, not purple). Same 44px ring / 28px body as the .c2seal. */
   var GODA_RGB = [90, 200, 210], MED_D = 14;

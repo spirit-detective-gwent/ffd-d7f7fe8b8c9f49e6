@@ -86,6 +86,27 @@ def rule_t2447(st):
     add('stakes/themed_path_free_cooler', 'PASS' if co else 'FAIL', ('; '.join(t.get('what', '')[:80] for t in co)) if co else 'no themed path-free cool-off declared (role "cool", themed true, path_free true, not stealth-only)')
     return out
 
+ROUTES = ('arc', 'neo', 'dep', 'bat', 'solo')
+def rule_every_route(st, txt):
+    """Erik (Dec 14, 2026, hard rule): stakes must work on EVERY route (Nails arc, Jin neo, Masa dep, Hustlers bat, solo).
+    buildings.json stakes.routes declares each route "live" or "n/a: <why the base cannot be reached / is not raided there>";
+    stakes.route_gate = {hooks: [...must be in the block], forbid: [...must NOT be in the block]} pins the gate so a route-only
+    check (e.g. a nailsRun() gate around Heat / the Tab) cannot come back."""
+    rt = st.get('routes') or {}; bad = []; live = []
+    for r in ROUTES:
+        v = rt.get(r)
+        if not v: bad.append('route "%s" not declared' % r)
+        elif v == 'live': live.append(r)
+        elif not (str(v).startswith('n/a:') and len(str(v)) > 24): bad.append('route "%s": must be "live" or "n/a: <reason>" (got %r)' % (r, str(v)[:40]))
+    if len(live) < 3: bad.append('only %d routes live; a base is raided on at least three routes' % len(live))
+    g = st.get('route_gate') or {}
+    if not g.get('hooks'): bad.append('no route_gate hooks (the gate that makes it run on every live route)')
+    for h in g.get('hooks') or []:
+        if h not in txt: bad.append('route_gate hook missing: ' + h)
+    for h in g.get('forbid') or []:
+        if h in txt: bad.append('single-route gate still present: ' + h)
+    return ('stakes/every_route', 'FAIL' if bad else 'PASS', '; '.join(bad) or 'live on %s; n/a: %s' % (','.join(live), ','.join(r for r in ROUTES if r not in live) or 'none'))
+
 def check_one(bid, cfg, src, boss_hp_only, group='ch2'):
     """-> list of (check, status, info)"""
     out = []; add = lambda c, st, info='': out.append((c, st, info))
@@ -129,6 +150,7 @@ def check_one(bid, cfg, src, boss_hp_only, group='ch2'):
         add('stakes/theme_not_always_boss_hp', 'PASS' if st.get('theme') else 'FAIL', st.get('theme') or 'no theme given')
     if group == 'ch2':
         for c, stt, info in rule_t2447(st): add(c, stt, info)
+        add(*rule_every_route(st, txt))
     else:
         add('stakes/every_bond_path', 'SKIP', 'Ch1 reference building (never edited); the t2445u/t2447u rules are checked on Chapter 2 buildings')
     for m in MANUAL: add('stakes/' + m.split(':')[0].split(' (')[0].replace(' ', '_')[:40], 'MANUAL', m)

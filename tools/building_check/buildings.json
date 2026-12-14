@@ -24,7 +24,7 @@
     "GB_BEGIN",
     "GB_END"
    ],
-   "theme": "Goda squeezes the shopkeepers: a regular walked to the counter signs their shop over for good (Mrs. Ueda, the Saito twins, Mr. Nakamura); a regular Ryo keeps backs him in the fight. Runs on the Nails route (where FFF_GB lives); the other routes keep the older landmark bath.",
+   "theme": "Goda squeezes the shopkeepers: a regular walked to the counter signs their shop over for good (Mrs. Ueda, the Saito twins, Mr. Nakamura); a regular Ryo keeps backs him in the fight.  Runs on every route where the bath is a rival base (Nails, Jin, Masa, solo); only the Hustlers' own route never raids it.",
    "note": "Extends FFF_GB (Heat / Siren / Tab); nobody is spawned: the regulars are the existing people.",
    "triggers": [
     {
@@ -49,6 +49,19 @@
      "hooks": [
       "function tabLost(",
       "function tabStart("
+     ]
+    },
+    {
+     "role": "earn",
+     "path_free": true,
+     "meet": [
+      "clean_win",
+      "step_in"
+     ],
+     "what": "a calm Tab starts on the first walk into the counter room (no Heat or failure needed): step in and win and the regular is kept",
+     "hooks": [
+      "function calmTick(",
+      "tabStart(R)"
      ]
     },
     {
@@ -146,6 +159,24 @@
     "hooks": [
      "c2CleanWin(win, stt, c)",
      "c2CwStart()"
+    ]
+   },
+   "routes": {
+    "arc": "live",
+    "neo": "live",
+    "dep": "live",
+    "solo": "live",
+    "bat": "n/a: the Hustlers' own route (run_fac bat): the bath is Goda's own base there, it has no posted crew and is never raided, so there is no fight to stake"
+   },
+   "route_gate": {
+    "hooks": [
+     "function gbRun() { return on() && E().run_fac !== 'bat'; }",
+     "function inBath() { return gbRun()",
+     "ctx.c2lm === 'sento' && gbRun()"
+    ],
+    "forbid": [
+     "function inBath() { return nailsRun()",
+     "ctx.c2lm === 'sento' && nailsRun() && !ctx.gbBoss"
     ]
    }
   }
@@ -290,7 +321,22 @@
      "c2CleanWin(win, st0, c)"
     ]
    },
-   "note": "Erik (Dec 14, 2026): no manifest-step trigger. The depot's fail triggers are Rider patrol spots in the dock rooms, depot fights lost or fled, and (Nails route) Night Runs let pass or lost."
+   "note": "Erik (Dec 14, 2026): no manifest-step trigger. The depot's fail triggers are Rider patrol spots in the dock rooms, depot fights lost or fled, and (Nails route) Night Runs let pass or lost.",
+   "routes": {
+    "arc": "live",
+    "neo": "live",
+    "dep": "live",
+    "solo": "live",
+    "bat": "live"
+   },
+   "route_gate": {
+    "hooks": [
+     "function on() { try { return (typeof chN !== 'function' || chN() === 2) && !E().seal_depot; }"
+    ],
+    "forbid": [
+     "function on() { try { return nailsRun()"
+    ]
+   }
   }
  },
  "casino_back": {
