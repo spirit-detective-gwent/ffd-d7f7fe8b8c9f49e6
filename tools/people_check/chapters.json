@@ -130,6 +130,19 @@
   "seated_props": [
    "kabu cards (table prop)",
    "handheld console (Showdown)"
-  ]
+  ],
+  "enemy_jobs": {
+   "c2_rider_loader": "loads freight at the depot",
+   "c2_rider_mechanic": "fixes the Riders' bikes",
+   "c2_bath_attendant": "bath attendant",
+   "c2_card_sharp": "card-sharp at the tables",
+   "c2_toll_lookout": "toll lookout"
+  },
+  "job_items": {
+   "c2_rider_loader": "freight crate",
+   "c2_rider_mechanic": "wrench",
+   "c2_bath_attendant": "towel and bucket",
+   "c2_card_sharp": "deck of cards"
+  }
  }
 }

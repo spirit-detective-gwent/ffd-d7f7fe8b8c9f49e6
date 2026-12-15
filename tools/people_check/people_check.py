@@ -372,6 +372,18 @@ async def main():
         for item_, ws_ in sorted(_seen_held.items()):
             if len(ws_) > 1: F('H2 held item shared by 2+ people', 'auto', 'fail', ', '.join(ws_), '-', 'every one holds "%s"; a hand-held item is unique to its person (only a boss possessed look may repeat)' % item_)
             else: P('H2')
+        # ------------------------------------------------------------------ J1: an enemy type with a declared job carries a held item that shows it (Erik t2485u)
+        # chapters.json enemy_jobs {id: job} and job_items {id: item}. The job item is the one exception to "a held item is unique" (every Rider Loader
+        # carries a crate). It must never cover the face or the action: that part is checked by eye on the fig / idle / fight frames (MANUAL).
+        # No-job enemies (Ch1 students, plain Riders / Suits / Booth Punks), citizens, staff and bosses must not be given one.
+        _jobs = CH.get('enemy_jobs') or {}; _jit = CH.get('job_items') or {}
+        for jid, job in sorted(_jobs.items()):
+            installed = exists('world/%s_idle.webp' % jid) or exists('world/%s_fig.webp' % jid)
+            if not installed: F('J1 job enemy not in the game yet', 'auto', 'info', jid, '-', 'declared job "%s"; checked once its sheets are installed' % job); continue
+            if not str(_jit.get(jid) or '').strip(): F('J1 job enemy has no job item', 'auto', 'fail', jid, '-', 'declared job "%s" but no job_items entry: paint the held item that shows the job' % job)
+            else:
+                P('J1'); F('J1 job item must not cover the face or the action', 'manual', 'info', jid, '-', '%s carries "%s": look at its fig, idle and fight frames' % (jid, _jit[jid]))
+        for jid in sorted(set(_jit) - set(_jobs)): F('J1 job item on an enemy with no declared job', 'auto', 'fail', jid, '-', 'carries "%s" but is not in enemy_jobs (no-job enemies, citizens, staff and bosses get no job item)' % _jit[jid])
         # ------------------------------------------------------------------ C: corruption follows the controller; exempt never turned
         exempt_cfg = re.compile(CH['exempt_re'])
         for w in sorted(everyone):
