@@ -1633,5 +1633,231 @@
     }
    }
   }
+ },
+ "nails_arcade": {
+  "name": "Ginko Shōtengai Arcade (Nails' base)",
+  "type": "base",
+  "owner": "Nails",
+  "entry": "arcade",
+  "town_spot": "lm_arcade",
+  "seed_rooms": [],
+  "crew": "^(c2_punk|c2_hustler|mb2_arcade)",
+  "boss": "mb2_arcade",
+  "state_keys": [
+   "nat"
+  ],
+  "stakes": {
+   "system": "The Toll (Nails' arcade booth)",
+   "status": "live",
+   "block": [
+    "NA_BEGIN",
+    "NA_END"
+   ],
+   "theme": "Nails runs the arcade like a ticket booth: every spotted step or lost fight is written up as a TOLL he collects at the boss door; every clean win earns Ryo a CHIT that waves him through; a ¥100 drop in the toll box clears one TOLL",
+   "routes": {
+    "arc": "n/a: Nails is Ryo's patron on the Arcade route and nothing raids his arcade there, so no toll is charged",
+    "neo": "live",
+    "dep": "live",
+    "bat": "live",
+    "solo": "live"
+   },
+   "route_gate": {
+    "hooks": [
+     "function on() { try { var e = E(); return (typeof chN !== 'function' || chN() === 2) && !e.seal_arcade && e.run_fac !== 'arc'; }"
+    ],
+    "forbid": [
+     "function on() { try { return nailsRun()"
+    ]
+   },
+   "triggers": [
+    {
+     "role": "fail",
+     "path_free": true,
+     "meet": [
+      "seen"
+     ],
+     "what": "a Booth Punk spots Ryo on the arcade floor: a toll is written up (once per punk)",
+     "hooks": [
+      "tollUp('spot'"
+     ]
+    },
+    {
+     "role": "fail",
+     "path_free": true,
+     "meet": [
+      "front"
+     ],
+     "what": "a front-facing approach into a Booth Punk's sight line gets written up (once per punk)",
+     "hooks": [
+      "tollUp('front'"
+     ]
+    },
+    {
+     "role": "fail",
+     "path_free": true,
+     "meet": [
+      "lose",
+      "run"
+     ],
+     "what": "losing or running from an arcade fight: a toll is written up",
+     "hooks": [
+      "tollUp('lose'"
+     ]
+    },
+    {
+     "role": "earn",
+     "path_free": true,
+     "meet": [
+      "clean_win",
+      "back_strike"
+     ],
+     "what": "an arcade fight won clean (no knockdown or within 4 rounds; a back strike also counts) earns a CHIT and wipes a toll",
+     "hooks": [
+      "T.clean(w, st0, c)",
+      "function chitUp("
+     ]
+    },
+    {
+     "role": "cool",
+     "themed": true,
+     "path_free": true,
+     "meet": [
+      "tap"
+     ],
+     "what": "the red toll box by the booth: tap it and drop in ¥100 to clear one TOLL (no cash, no pass)",
+     "hooks": [
+      "function payBox("
+     ]
+    }
+   ],
+   "fail": {
+    "kind": [
+     "boss_hp",
+     "fight_setup"
+    ],
+    "what": "each toll: Nails +5 HP (cap 2 = +10), a Booth Punk joins his fight from round 3 (round 2 at 2 tolls, two punks at 3), and at 3 tolls Nails takes a free opening move",
+    "hooks": [
+     "function tollUp(",
+     "function naBossCtx("
+    ]
+   },
+   "win": {
+    "kind": [
+     "spirit"
+    ],
+    "what": "each chit: Ryo +2 Spirit in Nails' fight (cap +6); 3 chits = one free redraw",
+    "hooks": [
+     "function chitUp(",
+     "function naPst("
+    ]
+   },
+   "cap": {
+    "max": 2,
+    "what": "Nails' HP feed caps at 2 tolls (+10 HP); the toll counter stops at 3; Spirit caps at +6; the fight stays winnable",
+    "hooks": [
+     "NA_HP_CAP = 2",
+     "NA_SP_CAP = 6"
+    ]
+   },
+   "visible": {
+    "live": "TOLL (red coins) / CHITS (gold diamonds) chip in the arcade, hidden during dialogue and on the Map; bump + Aoi/Ryo line on each change",
+    "live_hooks": [
+     "function hudN(",
+     "ev('world:toll:"
+    ],
+    "recap": "Aoi recaps the tolls and chits once per path right before Nails",
+    "recap_hooks": [
+     "function naRecap("
+    ]
+   },
+   "boss_payoff": {
+    "what": "ctx.naHp + the Booth Punk joinIn + ctx.foeOpen on Nails (mb2_arcade) and naPst Spirit/redraw",
+    "hooks": [
+     "ctx.naHp",
+     "ctx.mini === 'mb2_arcade'"
+    ]
+   },
+   "clean_win": {
+    "no_knockdown": true,
+    "knockdown": "Ryo's side at 25% HP or lower",
+    "within_rounds": 4,
+    "back_strike_counts": true,
+    "hooks": [
+     "T.clean = function",
+     "c2CleanWin(win, st0, c)"
+    ]
+   },
+   "note": "Erik (Dec 14, 2026): stakes never depend on a bond path or stealth. The Toll Lookout (a patrolling enemy type) is NOT wired: it needs a full enemy registry entry, sprites, clips and portraits."
+  },
+  "props": [
+   {
+    "id": "toll_box",
+    "room": "arcade",
+    "bbox": [
+     828,
+     206,
+     68,
+     106
+    ],
+    "is": "red lacquer toll box on a post",
+    "reads_as": [
+     "red lacquer box with a 通行料 ¥100 plate",
+     "coin slot on top",
+     "brass padlock"
+    ],
+    "key": true,
+    "foot": [
+     836,
+     272,
+     56,
+     42
+    ]
+   },
+   {
+    "id": "booth_counter",
+    "room": "arcade",
+    "bbox": [
+     536,
+     154,
+     208,
+     102
+    ],
+    "is": "steel booth counter (the toll booth under the TOLL sign)",
+    "reads_as": [
+     "steel counter with a lip and front panel",
+     "register and ticket tray on top",
+     "green desk lamp"
+    ],
+    "key": true,
+    "foot": [
+     536,
+     180,
+     208,
+     74
+    ]
+   },
+   {
+    "id": "gashapon",
+    "room": "arcade",
+    "bbox": [
+     746,
+     198,
+     56,
+     80
+    ],
+    "is": "gashapon capsule machine",
+    "reads_as": [
+     "glass globe full of coloured capsules",
+     "blue base with a coin slot and dial"
+    ],
+    "key": true,
+    "foot": [
+     746,
+     200,
+     56,
+     76
+    ]
+   }
+  ]
  }
 }

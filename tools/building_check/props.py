@@ -109,10 +109,51 @@ def crop_of(p, props):
     x0 = min(b[0] for b in bs); y0 = min(b[1] for b in bs); x1 = max(b[0] + b[2] for b in bs); y1 = max(b[1] + b[3] for b in bs)
     return [max(0, x0 - 4), max(0, y0 - 4), x1 - x0 + 8, y1 - y0 + 8]
 
-async def run_pixels(pg, J, props, add, bid, shots_dir):
+
+def _stats(im, skip=()):
+    "same flat-box statistics as the painter path, from a PIL crop (RGB)"
+    w, h = im.size; px = im.load(); B = 3; cnt = {}; n = 0; sr = sg = sb = s1 = s2 = 0
+    for y in range(B, h - B):
+        for x in range(B, w - B):
+            r, g, b = px[x, y][:3]; k = ((r >> 5) << 6) | ((g >> 5) << 3) | (b >> 5); cnt[k] = cnt.get(k, 0) + 1; l = .3 * r + .59 * g + .11 * b; s1 += l; s2 += l * l; sr += r; sg += g; sb += b; n += 1
+    n = max(n, 1); distinct = sum(1 for v in cnt.values() if v / n > 0.012); top = max(cnt.values()) / n if cnt else 1
+    std = max(0, s2 / n - (s1 / n) ** 2) ** 0.5; CS = 10; cells = flatc = 0
+    for cy in range(B, h - B - CS + 1, CS):
+        for cx in range(B, w - B - CS + 1, CS):
+            ls = [.3 * px[cx + i, cy + j][0] + .59 * px[cx + i, cy + j][1] + .11 * px[cx + i, cy + j][2] for j in range(CS) for i in range(CS)]
+            cells += 1; flatc += 1 if max(ls) - min(ls) < 9 else 0
+    return {'distinct': distinct, 'top': round(top, 2), 'flatcells': round(flatc / cells, 2) if cells else 0, 'cells': cells, 'std': round(std, 1), 'mean': [round(sr / n), round(sg / n), round(sb / n)]}
+
+async def run_pixels_shot(pg, J, props, add, bid, shots_dir, room, B):
+    "rooms drawn as live DOM layers (no painter function): a real screenshot crop of each prop, camera brought to it"
+    from PIL import Image
+    import io
+    for p in props:
+        x, y, w, h = p['bbox']; cx, cy = x + w / 2, y + h / 2
+        await B.put(pg, int(cx), int(min(cy + 230, 800))); await pg.wait_for_timeout(500)
+        rect = await J(pg, "(function(x,y,w,h){var e=document.getElementById('wisp');var r=e.getBoundingClientRect();var D=INT[W.inside.id];var k=r.width/D.w;return [r.x+x*k,r.y+y*k,w*k,h*k,k]})(%d,%d,%d,%d)" % (x, y, w, h))
+        sx, sy, sw, sh, k = rect
+        vw, vh = 390, 844
+        if sx < 0 or sy < 0 or sx + sw > vw or sy + sh > vh:
+            add('not_flat_box', 'WARN', {'prop': p['id'], 'note': 'prop not fully on screen from its approach point; no crop', 'screen': [round(sx), round(sy), round(sw), round(sh)]}, room); continue
+        png = await pg.screenshot(clip={'x': sx, 'y': sy, 'width': max(4, sw), 'height': max(4, sh)})
+        im = Image.open(io.BytesIO(png)).convert('RGB'); st = _stats(im)
+        flat = st['top'] >= FLAT_TOP or st['distinct'] <= FLAT_DISTINCT or st['std'] < FLAT_STD or st['flatcells'] >= FLAT_CELLS
+        add('not_flat_box', 'FAIL' if flat else 'PASS', {'prop': p['id'], 'is': p.get('is'), 'source': 'screenshot crop (live DOM room)', 'dominant_colour_share': st['top'], 'distinct_colours': st['distinct'], 'flat_cell_share': st['flatcells'], 'luminance_std': st['std']}, room)
+        if p.get('cash'):
+            R, G, Bc = st['mean']; add('locale_cash', 'FAIL' if (G > R + DOLLAR_MARGIN and G > Bc + DOLLAR_MARGIN) else 'PASS', {'prop': p['id'], 'mean_rgb': st['mean']}, room)
+        if p.get('key') and shots_dir:
+            os.makedirs(shots_dir, exist_ok=True); fn = os.path.join(shots_dir, '%s_%s.png' % (bid, p['id'])); im.resize((im.width * 3, im.height * 3), Image.NEAREST).save(fn)
+            add('hero_closeup', 'MANUAL', {'prop': p['id'], 'file': fn, 'name_it': 'review this 3x crop unlabeled: can you name it from the picture alone? (is: %s)' % p.get('is')}, room)
+
+async def run_pixels(pg, J, props, add, bid, shots_dir, enter=None):
     byroom = {}
     for p in props: byroom.setdefault(p['room'], []).append(p)
     for room, L in byroom.items():
+        if not await J(pg, "!!(FFF_S2P.p6['%s'])" % room):  # no painter function: the room is live DOM layers
+            import sys as _s; B = _s.modules['bclib']
+            if enter: await enter(room); await pg.wait_for_timeout(1200)
+            await run_pixels_shot(pg, J, L, add, bid, shots_dir, room, B); continue
         for p in L: p['shot'] = bool(p.get('key')) and shots_dir is not None
         res = await J(pg, "(%s)(%s,%s)" % (JS, json.dumps(room), json.dumps([{'id': p['id'], 'bbox': p['bbox'], 'shot': p['shot'], 'skip': sitters(p, props), 'crop': crop_of(p, props)} for p in L])))
         res = json.loads(res) if isinstance(res, str) else res
@@ -142,12 +183,12 @@ def load(site, bid, extra=None):
         props = [p for p in props if p.get('group') not in rep and p['id'] not in rep] + expand(ex.get('replace', [])) + expand(ex.get('add', []))
     return props, j[bid]
 
-async def check(pg, J, site, bid, add, shots_dir, extra=None, marker=('HOUSE_BEGIN', 'HOUSE_END')):
+async def check(pg, J, site, bid, add, shots_dir, extra=None, marker=('HOUSE_BEGIN', 'HOUSE_END'), enter=None):
     props, cfg = load(site, bid, extra)
     if not props:
         add('identified', 'WARN', {'note': 'no props declared in buildings.json for this building'}, ''); return
     static_checks(props, add, painter_source(site, tuple(cfg.get('props_block') or marker)))
-    await run_pixels(pg, J, props, add, bid, shots_dir)
+    await run_pixels(pg, J, props, add, bid, shots_dir, enter)
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--building', required=True); ap.add_argument('--site', default=os.path.abspath(os.path.join(HERE, '../..'))); ap.add_argument('--extra'); ap.add_argument('--no-shots', action='store_true'); ap.add_argument('--out')
@@ -161,7 +202,10 @@ def main():
         from playwright.async_api import async_playwright
         async with async_playwright() as p:
             errs = []; srv, b, ctx, pg = await B.boot_ch2(p, a.site, errs)
-            try: await check(pg, J, a.site, a.building, add, None if a.no_shots else (a.out or os.path.join(a.site, 'review', 'props')), a.extra)
+            async def _enter(room):
+                from bclib import drain, settle, HUSH
+                await J(pg, "FFF_BKIT.jump(%s,%s,'fresh+jin')" % (json.dumps(a.building), json.dumps(room))); await pg.wait_for_timeout(3000); await drain(pg, 8); await settle(pg, 2500); await J(pg, HUSH)
+            try: await check(pg, J, a.site, a.building, add, None if a.no_shots else (a.out or os.path.join(a.site, 'review', 'props')), a.extra, enter=_enter)
             finally: await b.close(); srv.shutdown()
     asyncio.run(go())
     fails = [i for i in items if i[1] == 'FAIL']; print('VERDICT', 'FAIL' if fails else 'PASS', {'FAIL': len(fails), 'PASS': sum(1 for i in items if i[1] == 'PASS'), 'WARN': sum(1 for i in items if i[1] == 'WARN'), 'MANUAL': sum(1 for i in items if i[1] == 'MANUAL')})

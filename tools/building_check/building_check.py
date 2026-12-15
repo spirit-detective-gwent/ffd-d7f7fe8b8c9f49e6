@@ -722,7 +722,7 @@ async def main():
             try:  # section 20 Prop readability (props.py): is/reads_as, hero close-ups, flat boxes, neat stacking, no perching, yen locale
                 import props as PR
                 def _padd(name, status, info, room=''): rep.add('props', name, status, info, room)
-                await PR.check(pg, J, a.site, a.building, _padd, os.path.join(a.site, 'review', 'props'))
+                await PR.check(pg, J, a.site, a.building, _padd, os.path.join(a.site, 'review', 'props'), enter=lambda k: go_room(pg, k))
                 ran.append('prop readability (section 20): is + reads_as on every prop, 3x hero close-ups in review/props/ (review unlabeled), flat-box detector, neat stacking, no perched props, yen locale (props.py)')
             except Exception as e: rep.add('props', 'props_check_crashed', 'WARN', repr(e)[:200])
             try:  # section 21 Furniture is solid (collision.py): footprints probed with the game's collision grid and a real walk; no spawn inside a prop

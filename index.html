@@ -20171,7 +20171,7 @@ function fight(grp, boss, ctx) { if (ctx && ctx.dg && ctx.dgk && !boss && !ctx.g
   if (ctx.gkPhase === 2 && (ctx.gkFin || SAVE.dbl)) { SAVE.sp = SPMAX; var _o = other(SAVE.act), _pc = SAVE.chars[_o] || (SAVE.chars[_o] = {}); _pc.sp = SPMAX; save(); } /* v4.59: spirit refill after bond unlock / finish only */
 ST.inWorld = false; ev('world:fight:' + SAVE.act + ':' + foes.join(','));
   var foeNm = {}; foes.forEach(function (id) { var lab = heavyLabel(id, ctx); if (lab) foeNm[id] = lab; });
-  var pst0 = gearPst({ combo: true, hp: SAVE.hp, max: MAXHP > ((CD.rules && CD.rules.hp) || 46) ? MAXHP : 0 /* v6.5.16 Conditioning */, spirit: SAVE.sp, deck: lo.deck, sig: lo.sig, sig2: lo.sig2, disc: boss || ctx.mini ? 2 : 1 /* v4.4 discards this fight */, cmax: lo.cmax, ctrPlus: lo.ctrPlus | 0, dgPlus: lo.dgPlus | 0, rebCap: lo.rebCap | 0, spPlus: lo.spPlus | 0 /* GGD-362 bond Lv 2 / Lv 4 */, soda: sodaFx }); if (ctx.mini === 'mb_lib' && typeof libMzPst === 'function') pst0 = libMzPst(pst0); /* stakes: Spirit / redraw from the Saved */ if (ctx.mini === 'mb_art' && typeof artMaiPst === 'function') pst0 = artMaiPst(pst0); /* sun3-dread-art */ if (ctx.mini === 'mb_cafe' && typeof cafKurPst === 'function') pst0 = cafKurPst(pst0); /* sun3-dread-cafe: Saved -> Spirit / redraw; the Staff Room pick */ if (ctx.mini === 'mb_field' && typeof raceBandoPst === 'function') pst0 = raceBandoPst(pst0); /* sun3-dread-race */ if (ctx.s2k === 's2_sh' && typeof liftPst === 'function') pst0 = liftPst(pst0); if (ctx.gbBoss && typeof gbPst === 'function') pst0 = gbPst(pst0); if (ctx.houseBoss && typeof housePst === 'function') pst0 = housePst(pst0); /* GGD-384 The Tab: Spirit / redraw from the regulars kept */ /* GGD-384 The Lift: Spirit / redraw from the shipments stopped */
+  var pst0 = gearPst({ combo: true, hp: SAVE.hp, max: MAXHP > ((CD.rules && CD.rules.hp) || 46) ? MAXHP : 0 /* v6.5.16 Conditioning */, spirit: SAVE.sp, deck: lo.deck, sig: lo.sig, sig2: lo.sig2, disc: boss || ctx.mini ? 2 : 1 /* v4.4 discards this fight */, cmax: lo.cmax, ctrPlus: lo.ctrPlus | 0, dgPlus: lo.dgPlus | 0, rebCap: lo.rebCap | 0, spPlus: lo.spPlus | 0 /* GGD-362 bond Lv 2 / Lv 4 */, soda: sodaFx }); if (ctx.mini === 'mb_lib' && typeof libMzPst === 'function') pst0 = libMzPst(pst0); /* stakes: Spirit / redraw from the Saved */ if (ctx.mini === 'mb_art' && typeof artMaiPst === 'function') pst0 = artMaiPst(pst0); /* sun3-dread-art */ if (ctx.mini === 'mb_cafe' && typeof cafKurPst === 'function') pst0 = cafKurPst(pst0); /* sun3-dread-cafe: Saved -> Spirit / redraw; the Staff Room pick */ if (ctx.mini === 'mb_field' && typeof raceBandoPst === 'function') pst0 = raceBandoPst(pst0); /* sun3-dread-race */ if (ctx.s2k === 's2_sh' && typeof liftPst === 'function') pst0 = liftPst(pst0); if (ctx.gbBoss && typeof gbPst === 'function') pst0 = gbPst(pst0); if (ctx.houseBoss && typeof housePst === 'function') pst0 = housePst(pst0); if (ctx.naBoss && typeof naPst === 'function') pst0 = naPst(pst0); /* GGD-384 The Tab: Spirit / redraw from the regulars kept */ /* GGD-384 The Lift: Spirit / redraw from the shipments stopped */
   fightVsOpen(fightVsId(boss, ctx, grp), function () { swirl(function () { UI.startMatch(SAVE.act, { foes: foes, foeNm: foeNm, hp: ctx.toughHp || (n === 3 && !ctx.mini && !ctx.keepLead && ctx.artev !== 'hallb' ? GROUP3_HP : 0), boss: boss, drop: yb + ye, soda: ye, sodaLeft: SAVE.sodaOn, mini: ctx.mini || null, koLine: ctx.mini ? koLine(ctx.mini) : '', partner: CNAME[other(SAVE.act)], pst: pst0 /* v4.18 gear */,
     esc: (ctx.ckDoom || ctx.enfDoom || ctx.banF || ctx.hbF) ? 0 : ((ctx.c2spar || ctx.matspar) ? 1 : escChance(boss, ctx.mini)), grp: grp, ctx: ctx, bench: benchOf(boss, ctx), assist: typeof c2AssistOn === 'function' && c2AssistOn(ctx) ? 1 : 0, sbC1: typeof c2AssistOn === 'function' && c2AssistOn(ctx) && SAVE.ngp && (SAVE.chapter | 0) <= 1 && !c2On() ? 1 : 0 /* v6.5.65 Ch1 Sync Break types, NG+ only */, /* v4.24 tag-in; v4.56 dbl gated; v6.5.16: 'assist' = Sync Break learned (the save key stays c2les.assist). Every Ryo vs Aoi fight is a spar: Stop Sparring always ends it. */
     settle: function (win, st) { return settle(win, st); }, onEnd: function (win, st) { back(win, st); } }); }); });
@@ -51967,7 +51967,7 @@ var GINKO = (function () {
   var L = C2LM.arcade, D = INT.c2_arcade, GWd = GINKO.W, GHd = GINKO.H;
   var BLK = [
     /* entrance hall (the old room): Nails' desk, his gacha, the yatai, the gacha bank, crates, the oden cart */
-    [540, 196, 740, 254], [748, 226, 800, 274], [180, 360, 344, 470], [100, 600, 160, 812], [1050, 150, 1170, 286], [934, 498, 1106, 610],
+    [536, 150, 744, 256], [746, 180, 802, 278], [180, 360, 344, 470], [100, 600, 160, 812], [1050, 150, 1170, 286], [934, 498, 1106, 610],
     /* the street: crates, tarp cart, sandwich boards, plants, bikes */
     [1898, 180, 2020, 288], [2556, 600, 2734, 690], [1468, 196, 1512, 240], [2198, 196, 2242, 240], [2878, 196, 2922, 240], [1230, 186, 1266, 226], [3054, 186, 3090, 226],
     [1600, 715, 1695, 765], [2370, 715, 2465, 765],
@@ -76150,7 +76150,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     states: { fresh: function (e) { clr(e, ['ca']); }, ca_talk: function (e) { ca(e, { s: 'talk' }); }, ca_pitch: function (e) { ca(e, { s: 'pitch' }); }, ca_open: function (e) { ca(e, { s: 'open' }); }, ca_night: function (e) { ca(e, { s: 'night' }); },
       cor_in: function (e) { ca(e, { s: 'night', cor: 'in' }); }, cor_past: function (e) { ca(e, { s: 'night', cor: 'past' }); }, betray: function (e) { ca(e, { s: 'night', cor: 'past', betray: 1 }); }, ledger: function (e) { ca(e, { s: 'night', cor: 'past', betray: 1, ledger: 1 }); } } });
   BUILDING('nails_arcade', { name: 'Ginko Sh\u014dtengai Arcade (Nails\u2019 base)', type: 'base', owner: 'nails', townSpot: 'lm_arcade', entry: 'arcade', rooms: ['arcade'], crew: '^(c2_punk|c2_hustler|mb2_arcade)', boss: 'mb2_arcade',
-    states: { fresh: function (e) { clr(e, ['na', 'seal_arcade']); }, before_boss: function (e) { clr(e, ['seal_arcade']); }, after_boss: function (e) { e.seal_arcade = 1; } } });
+    states: { fresh: function (e) { clr(e, ['na', 'nat', 'seal_arcade']); }, before_boss: function (e) { clr(e, ['seal_arcade']); }, after_boss: function (e) { e.seal_arcade = 1; } } });
   BUILDING('gc_back', { name: 'Neon Game Center back rooms', type: 'base', owner: 'jin', entry: 'gcback', rooms: ['gcback', 'gccard', 'gccam'], crew: '^(c2_suit|j6_)', boss: '',
     states: { fresh: function (e) { clr(e, ['seal_game']); }, before_boss: function (e) { clr(e, ['seal_game']); }, after_boss: function (e) { e.seal_game = 1; } } });
   BUILDING('kissa_gekko', { name: 'Kissa Gekko (coffee house)', type: 'shop', owner: '', entry: 'gekko', rooms: ['gekko'], crew: '^$', boss: '', states: { fresh: function (e) {} } });
@@ -99849,6 +99849,159 @@ root.c2TerrOwner = c2TerrOwner;
   lv('ready');
 })(window);
 /* LIFT_END */
+/* NA_BEGIN (GGD-384, Erik Dec 14, 2026): Nails' arcade stakes, "The Toll", on EVERY route where the arcade is hostile (neo, dep, bat and solo; on the arc route Nails is Ryo's patron and nothing raids the arcade).
+ * Nails collects a toll on every step. FAIL (live, line + chip bump): a street post or punk in the arcade spots Ryo (once per post per visit), starts a front fight, or Ryo loses / runs from one = TOLL +1 (0-3).
+ *  EARN (clean win, path-neutral, c2CleanWin: no knockdown, or within 4 rounds, or a back strike): an arcade fight won clean = TOLL -1 and CHIT +1 (0-3).
+ *  COOL (themed, path-free): the toll box by the gashapon. Tap it, pay 100 yen, one toll off (short on yen: "Can't pay, can't pass").
+ *  BOSS (capped, recoverable): Nails +5 HP per toll (cap 2 = +10); Booth Punks join: 1 toll = one on round 3, 2 = one on round 2, 3 = two on round 2 and Nails opens (never past 3 foes);
+ *  each chit = Ryo +2 Spirit (cap +6), 3 chits = one free redraw. Aoi recaps right before Nails. Save: c2S().e.nat {toll, chits, seen, box, rc}, every field defaults to 0.
+ *  No bond path, bond step or Alley Cat is read anywhere here. Toll Lookout (prep/ggd388_enemies/toll_lookout): NOT wired (needs a full enemy registry, sprites, battle clips and portraits). */
+(function (root) { 'use strict';
+  var NA_CAP = 3, NA_HP_CAP = 2, NA_SP_CAP = 6, NA = { hp: 5, sp: 2, redrawAt: 3, fee: 100, rounds: 4 };
+  var BOX = { room: 'arcade', draw: [828, 206, 68, 106], r: [812, 250, 912, 340], at: [862, 356], face: 3, foot: [836, 272, 892, 314] }; /* beside the gashapon (block 748-800), on the floor in front of the shop front, clear of the toll booth counter (540-740) */
+  var T = root.FFF_NA = { v: 1, CAP: NA_CAP, HP_CAP: NA_HP_CAP, SP_CAP: NA_SP_CAP, N: NA, BOX: BOX };
+  function nv(k) { try { ev('world:toll:' + k); } catch (e) {} }
+  function E() { var S = c2S(); S.e = S.e || {}; return S.e; }
+  function ST() { var e = E(); if (!e.nat || typeof e.nat !== 'object') e.nat = {}; var s = e.nat; s.toll = Math.max(0, Math.min(NA_CAP, s.toll | 0)); s.chits = Math.max(0, Math.min(NA_CAP, s.chits | 0)); if (!s.seen || typeof s.seen !== 'object') s.seen = {}; return s; }
+  T.ST = ST;
+  function room() { try { return c2Room(); } catch (e) { return null; } }
+  function on() { try { var e = E(); return (typeof chN !== 'function' || chN() === 2) && !e.seal_arcade && e.run_fac !== 'arc'; } catch (e2) { return false; } }
+  function live() { return on() && room() === 'arcade'; }
+  function sv() { try { save(); } catch (e) {} }
+  function snd(n, g) { try { AU.play(n, { gain: g == null ? 0.5 : g }); } catch (e) {} }
+  function busy() { return !!(W.dgFight || W.dlg || W.busy || W.cut || W.fading || W.paused || W.c2busy || W.ambOn || W.opnOn); }
+  function later(ms, fn) { return setTimeout(function () { try { fn(); } catch (e) { nv('err:later:' + (e && e.message)); } }, ms); }
+  function talk(lines, done) { W.dlg = true; W.path = []; try { if (W.ryo) W.ryo.v = 0; } catch (e) {} scene(null, lines, function () { W.dlg = false; if (done) try { done(); } catch (e) { nv('err:done:' + (e && e.message)); } }); }
+  var SAYQ = [], sayT = 0;
+  function sayTxt(lines) { var t = (lines && lines[0] && lines[0][1]) || ''; return String(t).replace(/<[^>]*>/g, '').slice(0, 14); }
+  function sayPump() { sayT = 0; if (!SAYQ.length) return; var q = SAYQ[0]; q.n++; if (q.n > 75) { SAYQ.shift(); if (SAYQ.length) sayT = later(600, sayPump); return; }
+    if (busy() || typeof comment !== 'function' || room() !== 'arcade') { sayT = later(600, sayPump); return; }
+    try { comment(q.lines); } catch (e) {}
+    later(250, function () { var box = document.getElementById('wcomment'), ok = !!(box && box.textContent && box.textContent.replace(/\u2060/g, '').indexOf(sayTxt(q.lines).replace(/\u2060/g, '')) >= 0);
+      if (ok) { SAYQ.shift(); sayT = later(2600, sayPump); } else if (!sayT) sayT = later(600, sayPump); }); }
+  function say(lines) { SAYQ.push({ lines: lines, n: 0 }); if (SAYQ.length > 3) SAYQ.splice(0, SAYQ.length - 3); if (!sayT) sayT = later(SAYQ.length > 1 ? 1200 : 80, sayPump); }
+
+  /* ================= the counter ================= */
+  var TOLL_SAY = {
+    spot: [[['aoi', 'A booth man saw us. He chits the toll to us. One Booth Punk will be waiting on Nails\u2019 round three.']], [['aoi', 'Spotted. The booths write it down. That\u2019s a step we owe.']]],
+    front: [[['aoi', 'They\u2019ll make us pay for that scuffle. Nails counts every step.']]],
+    lose: [[['aoi', 'He chits the toll to us. Pay the box by the gashapon or Nails collects in person.']]] };
+  function tollUp(why, key) { var s = ST(); if (key) { if (s.seen[key]) { nv('toll:seen:' + why + ':' + key); return s.toll; } s.seen[key] = 1; }
+    if (s.toll >= NA_CAP) { sv(); nv('toll:cap:' + why); return s.toll; }
+    s.toll++; sv(); nv('toll:' + why + ':' + s.toll); hud(true); snd('alert', 0.35); tollBeat();
+    var a = TOLL_SAY[why] || TOLL_SAY.lose; var line = a[(s.toll + s.chits) % a.length];
+    if (s.toll >= NA_CAP) line = line.concat([['aoi', 'Three steps owed. He\u2019ll open the fight with a free swing, Ryo. Pay the box.']]);
+    say(line); return s.toll; }
+  function tollBeat() { try { var w = document.getElementById('world'); if (!w) return; css(); var d = document.createElement('div'); d.className = 'natbeat'; d.innerHTML = '<i></i><span>THE BOOTH WRITES YOU UP</span>'; w.appendChild(d);
+      if (d.animate) { var a = d.animate([{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'translateY(0)', offset: 0.15 }, { opacity: 1, transform: 'translateY(-10px)', offset: 0.75 }, { opacity: 0, transform: 'translateY(-34px)' }], { duration: 2400, fill: 'forwards' }); a.onfinish = function () { d.remove(); }; } else later(2400, function () { d.remove(); }); } catch (e) {} }
+  var CHIT_SAY = [[['ryo', 'Tell Nails the toll booth\u2019s staff only. Rest of the night, he\u2019s short a man.']], [['ryo', 'Pay it yourself, pal. I\u2019m not the one with the broken nails.']], [['ryo', 'That one\u2019s off my book. Add it to yours.']]];
+  function chitUp(how) { var s = ST(); var had = s.toll; if (s.toll > 0) s.toll--; if (s.chits < NA_CAP) s.chits++; sv(); nv('chit:' + how + ':' + s.chits + ':' + s.toll); hud(true); snd('pickup', 0.45);
+    var line = CHIT_SAY[(s.chits - 1) % CHIT_SAY.length]; if (s.chits >= NA.redrawAt) line = line.concat([['aoi', 'Three chits. His book is short. Make him feel it.']]); say(line); return s.chits; }
+  T.toll = tollUp; T.chit = chitUp;
+  var KD = C2CW; /* the shared clean win (C2CW_BEGIN) */
+  function naKeys(c) { var ks = c ? (c.dgks || (c.dgk ? [c.dgk] : [])) : []; return ks.filter(function (k) { return /^lm(door)?_arcade(_\d+)?$/.test(String(k)); }); }
+  T.clean = function (win, st0, c) { var r = c2CleanWin(win, st0, c); T.last = C2CW.last; return r; };
+
+  /* ================= the boss fight: HP, Booth Punks, the free move, Spirit, redraw, the recap ================= */
+  function naBossCtx(ctx) { var s = ST(), n = Math.min(s.toll, NA_HP_CAP); ctx.naBoss = 1; ctx.naHp = NA.hp * n; ctx.naChits = s.chits;
+    if (!ctx.joinIn && s.toll >= 1) ctx.joinIn = { id: 'c2_punk', round: s.toll >= 2 ? 2 : 3, n: s.toll >= 3 ? 2 : 1, nm: 'Booth Punk', line: (s.toll >= 3 ? 'Two Booth Punks step up' : 'A Booth Punk steps up') + ' on round ' + (s.toll >= 2 ? 2 : 3) + '.' };
+    if (s.toll >= NA_CAP) ctx.foeOpen = 1; nv('boss:' + s.toll + ':' + s.chits + ':+' + ctx.naHp + (ctx.foeOpen ? ':free' : '')); return ctx; }
+  function naPst(pst) { try { if (!pst || !on()) return pst; var n = ST().chits; if (n) pst.spPlus = (pst.spPlus | 0) + Math.min(NA_SP_CAP, n * NA.sp); if (n >= NA.redrawAt) pst.freeDisc = Math.max(pst.freeDisc | 0, 1); } catch (e) {} return pst; }
+  root.naPst = naPst;
+  var NUMW = ['No', 'One', 'Two', 'Three'];
+  function naRecap(done) { var s = ST(), t = s.toll, c = s.chits, L1;
+    if (!t && !c) L1 = [['aoi', 'No steps owed, no chits. The booths never wrote us up. It\u2019s just him.'], ['mb2_arcade', 'Not a single step owed. Hm. A quiet customer.']];
+    else if (!t) L1 = [['aoi', 'No steps owed. ' + NUMW[c] + (c === 1 ? ' chit' : ' chits') + ' off his book. He\u2019ll feel every one.'], ['mb2_arcade', 'My book\u2019s short. Somebody\u2019s been busy.']];
+    else L1 = [['aoi', NUMW[t] + (t === 1 ? ' step' : ' steps') + ' owed.' + (c ? ' ' + NUMW[c] + (c === 1 ? ' chit' : ' chits') + ' in our pocket.' : '') + (t >= NA_CAP ? ' He opens with a free swing.' : ' Booth Punks are waiting.')], ['mb2_arcade', (t >= 2 ? 'Two steps you owe. My Booth Punks are counting.' : 'You owe me ' + t + ' step. My booths wrote you up.')]];
+    var n = []; var hp = NA.hp * Math.min(t, NA_HP_CAP);
+    n.push(t ? t + ' owed: Nails +' + hp + ' HP, ' + (t >= NA_CAP ? 'two Booth Punks on round 2, free opening move' : 'a Booth Punk on round ' + (t >= 2 ? 2 : 3)) : '0 owed: Nails as he is');
+    n.push(c ? c + ' chits: Ryo +' + Math.min(NA_SP_CAP, c * NA.sp) + ' Spirit' + (c >= NA.redrawAt ? ', 1 free redraw' : '') : '0 chits');
+    var lines = L1.concat([['', '<p class="dim">THE TOLL \u00b7 ' + n.join(' \u00b7 ') + '</p>'], ['ryo', t >= NA_CAP ? 'He gets one free swing. Fine. He only gets one.' : 'Keep the change, Nails. I\u2019m here for the medallion.']]);
+    nv('recap:' + t + ':' + c); talk(lines, done); }
+  T.recap = naRecap;
+  if (typeof fight === 'function') { var fg0 = fight; fight = function (grp, boss, ctx) { var self = this, args = arguments;
+      try { if (ctx && on() && ctx.mini === 'mb2_arcade' && ctx.c2lm === 'arcade') { naBossCtx(ctx); var s = ST(), sig = s.toll + ':' + s.chits; if (s.rc !== sig && !W.dlg) { s.rc = sig; sv(); naRecap(function () { fg0.apply(self, args); }); return; } }
+        else if (ctx && on() && naKeys(ctx).length) c2CwStart(); } catch (e) { nv('err:fight:' + (e && e.message)); }
+      return fg0.apply(this, arguments); }; }
+  var U0 = root.FFF_UI; if (U0 && typeof U0.startMatch === 'function') { var sm0 = U0.startMatch; U0.startMatch = function (me, story) { var r = sm0.apply(this, arguments);
+      try { var c = story && story.ctx; if (c && c.naBoss && c.naHp && U0.ST && U0.ST.b && U0.ST.b.grp && !U0.ST.b.naB) { var b = U0.ST.b, g = b.grp.filter(function (q) { return q && q.ch === 'mb2_arcade'; })[0] || b.grp[0];
+          g.max = (g.max | 0) + c.naHp; g.hp = (g.hp | 0) + c.naHp; b.naB = 1; nv('hp:' + g.max + ':+' + c.naHp); if (typeof U0.render === 'function') try { U0.render(false); } catch (eR) {} } } catch (e) { nv('err:hp:' + (e && e.message)); } return r; }; }
+  /* the fight result (c2Back is every Ch2 dungeon fight's end) */
+  if (typeof c2Back === 'function') { var cb0 = c2Back; c2Back = function (win, st0) { var r = cb0.apply(this, arguments);
+      try { var c = (st0 && st0.ctx) || {}, ks = naKeys(c); if (ks.length && on()) { c2CwStop(); var w = !!win && !(st0 && st0.escaped);
+          if (w) { if (T.clean(w, st0, c)) chitUp('fight'); else nv('win:messy:' + ks[0] + ':' + JSON.stringify(T.last)); }
+          else tollUp('lose', ks[0]); } } catch (e) { nv('err:back:' + (e && e.message)); }
+      return r; }; }
+  /* the booths: HPC posts lm_arcade_N spot Ryo (the "!") or start a front fight */
+  if (root.FFF_UI && typeof FFF_UI.ev === 'function') { var uev0 = FFF_UI.ev; FFF_UI.ev = function (k) { var r = uev0.apply(this, arguments);
+      try { var m; if (typeof k === 'string' && k.indexOf('world:hpc:') === 0 && live()) {
+          if ((m = /^world:hpc:spot:(lm_arcade_\d+)/.exec(k))) tollUp('spot', m[1]);
+          else if ((m = /^world:hpc:fight:front:(lm_arcade_\d+)/.exec(k))) tollUp('front', m[1]); } } catch (e) {}
+      return r; }; }
+
+  /* ================= the toll box (themed, path-free cool-off) ================= */
+  function boxDraw(cv, owed) { var g = cv.getContext('2d'), w = cv.width, h = cv.height; g.clearRect(0, 0, w, h);
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(w / 2 + 3, h - 6, w * 0.4, 6, 0, 0, 7); g.fill();
+    g.fillStyle = '#2a2a2e'; g.fillRect(w / 2 - 6, h * 0.62, 12, h * 0.34); g.fillStyle = '#4a4a50'; g.fillRect(w / 2 - 14, h - 14, 28, 8); g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(w / 2 - 6, h * 0.62, 2, h * 0.34);
+    var x = 6, y = 6, bw = w - 12, bh = h * 0.66; var gr = g.createLinearGradient(x, y, x + bw, y); gr.addColorStop(0, '#a8222c'); gr.addColorStop(0.55, '#c93a42'); gr.addColorStop(1, '#7c161e'); g.fillStyle = gr; g.beginPath(); g.roundRect ? g.roundRect(x, y, bw, bh, 6) : g.rect(x, y, bw, bh); g.fill();
+    g.lineWidth = 3; g.strokeStyle = '#1d0c10'; g.stroke(); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(x + 4, y + 4, bw - 8, 4); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x + 4, y + bh - 8, bw - 8, 4);
+    g.fillStyle = '#d4a63a'; g.fillRect(x + 4, y + 11, bw - 8, 3); g.fillRect(x + 4, y + bh - 14, bw - 8, 3);
+    g.fillStyle = '#0c0608'; g.fillRect(w / 2 - 15, y + 17, 30, 5); g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(w / 2 - 15, y + 22, 30, 1);
+    g.fillStyle = '#efe6cf'; g.fillRect(x + 8, y + 28, bw - 16, 24); g.strokeStyle = '#3a2a20'; g.lineWidth = 1.2; g.strokeRect(x + 8.5, y + 28.5, bw - 17, 23);
+    g.fillStyle = '#2a1a14'; g.font = '800 11px "Hiragino Sans","Noto Sans JP",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('\u901a\u884c\u6599', w / 2, y + 36); g.font = '900 10px system-ui,sans-serif'; g.fillStyle = '#a8222c'; g.fillText('\u00a5100', w / 2, y + 46);
+    g.fillStyle = '#c9ccd1'; g.beginPath(); g.arc(w / 2, y + bh - 5, 0.1, 0, 7); g.fill(); g.fillStyle = '#d4a63a'; g.fillRect(w / 2 - 6, y + bh - 2, 12, 9); g.strokeStyle = '#d4a63a'; g.lineWidth = 2; g.beginPath(); g.arc(w / 2, y + bh - 2, 4, Math.PI, 0); g.stroke();
+    if (owed) { g.fillStyle = 'rgba(255,200,70,.9)'; g.beginPath(); g.arc(x + bw - 8, y + 10, 4, 0, 7); g.fill(); } }
+  var BEL = null;
+  function boxProp() { var want = on() && room() === BOX.room; if (!want) { if (BEL && BEL.parentNode) BEL.remove(); BEL = null; return; }
+    var host = (typeof layer !== 'undefined' && layer) || document.getElementById('wimap'); if (!host) return; var owed = ST().toll > 0 ? 1 : 0;
+    if (BEL && BEL.isConnected && BEL.parentNode === host) { if (BEL.dataset.owed !== String(owed)) { boxDraw(BEL, owed); BEL.dataset.owed = String(owed); } return; }
+    if (BEL && BEL.parentNode) BEL.remove(); var b = BOX.draw, cv = document.createElement('canvas'); cv.width = b[2]; cv.height = b[3]; cv.className = 'natbox'; cv.style.cssText = 'position:absolute;left:' + b[0] + 'px;top:' + b[1] + 'px;width:' + b[2] + 'px;height:' + b[3] + 'px;pointer-events:none;z-index:' + (100 + b[1] + b[3]) + ';filter:drop-shadow(0 3px 2px rgba(0,0,0,.45))';
+    boxDraw(cv, owed); cv.dataset.owed = String(owed); host.appendChild(cv); BEL = cv; nv('box:prop'); }
+  function boxSolid() { try { var D = INT[C2R[BOX.room]]; if (!D || !D.block) return; var has = D.block.some(function (q) { return q.na; }), want = on(); if (want && !has) { var q = BOX.foot.slice(); q.na = 1; D.block.push(q); D.G = null; } else if (!want && has) { D.block = D.block.filter(function (q) { return !q.na; }); D.G = null; } } catch (e) {} }
+  function boxSpot() { var D = INT[C2R[BOX.room]]; if (!D || !D.spots) return; D.spots = D.spots.filter(function (q) { return q.id !== 'na_box'; });
+    if (on()) D.spots.push({ id: 'na_box', r: BOX.r.slice(), at: BOX.at.slice(), face: BOX.face, lab: 'Look' });
+    try { if (typeof glintQuiet === 'function') glintQuiet(D.id, ['na_box']); } catch (e) {} }
+  function payBox() { var s = ST(); var yen = SAVE.items | 0;
+    if (s.toll <= 0) { nv('box:none'); talk([['', 'A red lacquer toll box on a post. A slot, a brass padlock, a plate: \u901a\u884c\u6599 \u00a5100.'], ['aoi', 'We don\u2019t owe a step. Keep your coins.']]); return true; }
+    if (yen < NA.fee) { nv('box:short'); talk([['', 'A red lacquer toll box. The plate says \u00a5100 a step.'], ['ryo', 'Tch. Can\u2019t pay\u2026'], ['aoi', 'Can\u2019t pay, can\u2019t pass. Find a hundred yen, Ryo.']]); return true; }
+    SAVE.items = Math.max(0, yen - NA.fee); s.toll--; s.box = (s.box | 0) + 1; sv(); try { if (typeof hud === 'function') hud(); if (typeof bumpItems === 'function') bumpItems(); } catch (e) {}
+    nv('box:pay:' + s.toll); snd('pickup', 0.5); boxProp(); hudN(true);
+    talk([['', 'A hundred yen drops down the slot. The padlock clicks. Somewhere in the booths, a pen crosses a line out.'], ['ryo', 'One step paid. Don\u2019t spend it all in one place.'], ['aoi', s.toll ? NUMW[s.toll] + (s.toll === 1 ? ' step' : ' steps') + ' still owed.' : 'Book\u2019s clear. Nothing owed.']]);
+    return true; }
+  T.pay = payBox;
+  if (typeof c2Act === 'function') { var act0 = c2Act; c2Act = function (a) { try { if (a === 'na_box' && on() && room() === BOX.room) { if (!busy()) payBox(); return; } } catch (e) { nv('err:act:' + (e && e.message)); } return act0.apply(this, arguments); }; }
+  var glOk = 0; function glintUp() { if (glOk || typeof glintReg !== 'function' || typeof glintAt !== 'function') return; glOk = 1;
+    glintReg('na_box', function () { if (!on() || room() !== BOX.room) return; glintAt(BOX.draw[0] + BOX.draw[2] / 2, BOX.draw[1] + 40, 'look', 'na:box'); }); }
+
+  /* ================= the chip: TOLL (crimson coins, 0-3) / CHITS (gold diamonds, 0-3) ================= */
+  function css() { if (document.getElementById('natCss')) return; var st = document.createElement('style'); st.id = 'natCss'; st.textContent = [
+    '#natStk{position:absolute;right:8px;top:calc(env(safe-area-inset-top,0px) + 94px);z-index:420;pointer-events:none;display:none;align-items:center;gap:7px;font:800 11px/1 system-ui,sans-serif;color:#f8e0e0;background:linear-gradient(rgba(44,14,18,.94),rgba(20,8,10,.94));border-radius:13px;padding:6px 9px;box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 0 0 1.5px #d02a3a}',
+    '#natStk.on{display:flex}#natStk b{font-size:7.5px;letter-spacing:.12em;color:#ff8a94;margin-right:1px}',
+    '#natStk .g{display:flex;gap:3px;align-items:center}#natStk .sep{width:1px;height:14px;background:rgba(255,255,255,.18)}',
+    '#natStk i{display:block;width:9px;height:9px;border-radius:50%;background:#4a3a3c;box-shadow:inset 0 0 0 1px rgba(0,0,0,.55);transition:background .2s,box-shadow .2s}',
+    '#natStk i.tl.on{background:linear-gradient(#ff6a74,#c01c2c);box-shadow:0 0 6px rgba(255,60,80,.8)}',
+    '#natStk i.ch{border-radius:1px;transform:rotate(45deg);width:8px;height:8px}#natStk i.ch.on{background:linear-gradient(#ffe9a0,#e8a828);box-shadow:0 0 6px rgba(232,168,40,.8)}',
+    '#natStk.bump{animation:natBump .5s ease-out}@keyframes natBump{0%{transform:scale(1)}35%{transform:scale(1.2)}100%{transform:scale(1)}}',
+    '#world:has(> #natStk.on) #wcomment{top:calc(env(safe-area-inset-top,0px) + 128px)!important}',
+    'body:has(#wpause.on) #natStk{display:none!important}',
+    '.natbeat{position:absolute;right:10px;top:calc(env(safe-area-inset-top,0px) + 134px);z-index:421;pointer-events:none;display:flex;align-items:center;gap:7px;padding:5px 9px;border-radius:10px;background:rgba(26,8,10,.84);box-shadow:inset 0 0 0 1.5px #d02a3a;font:800 9px/1 system-ui,sans-serif;letter-spacing:.1em;color:#ffc4c8}',
+    '.natbeat i{display:block;width:12px;height:12px;border-radius:50%;background:linear-gradient(#ff6a74,#c01c2c);box-shadow:0 0 8px rgba(255,60,80,.8)}',
+    '@media (prefers-reduced-motion:reduce){#natStk.bump{animation:none}}'].join(''); document.head.appendChild(st); }
+  var CHIP = null, lastSig = '', lastOn = null;
+  function paused() { try { var p = document.getElementById('wpause'); return !!(W.paused || (p && p.classList.contains('on'))); } catch (e) { return false; } }
+  function hudN(bump) { try { var show = live() && !W.dlg && !W.cut && !paused(); /* never over a dialogue box, a cutscene or the Map */
+      if (!CHIP || !CHIP.isConnected) { if (!show) return; css(); var host = document.getElementById('world') || document.body; CHIP = document.createElement('div'); CHIP.id = 'natStk'; CHIP.setAttribute('aria-label', 'The Toll'); host.appendChild(CHIP); lastSig = ''; lastOn = null; }
+      var s = ST(), sig = s.toll + ':' + s.chits; if (sig !== lastSig) { lastSig = sig;
+        CHIP.innerHTML = '<b>TOLL</b><span class="g">' + [0, 1, 2].map(function (i) { return '<i class="tl' + (i < s.toll ? ' on' : '') + '"></i>'; }).join('') + '</span><span class="sep"></span><b>CHITS</b><span class="g">' + [0, 1, 2].map(function (i) { return '<i class="ch' + (i < s.chits ? ' on' : '') + '"></i>'; }).join('') + '</span>'; }
+      if (show !== lastOn) { lastOn = show; CHIP.classList.toggle('on', show); }
+      if (bump && show && CHIP.animate) { CHIP.classList.remove('bump'); void CHIP.offsetWidth; CHIP.classList.add('bump'); } } catch (e) { nv('err:hud:' + (e && e.message)); } }
+  function hud(b) { hudN(b); boxProp(); }
+  T.hud = hudN;
+  if (typeof c2Pop === 'function') { var pop0 = c2Pop; c2Pop = function () { var r = pop0.apply(this, arguments); try { if (room() === BOX.room) { if (lastK !== 'arcade') { ST().seen = {}; sv(); } boxSolid(); boxSpot(); if (typeof tagsBuild === 'function') tagsBuild(); } boxProp(); hud(); } catch (e) { nv('err:pop:' + (e && e.message)); } return r; }; }
+  var lastK = null, hudT = 0; if (typeof c2Frame === 'function') { var fr0 = c2Frame; c2Frame = function () { var r = fr0.apply(this, arguments); try { var k = room(), t = Date.now(); if (k !== lastK) { lastK = k; hud(); } else if (t - hudT > 100) { hudT = t; if (k === 'arcade') hudN(); } glintUp(); } catch (e) {} return r; }; }
+  nv('ready');
+})(window);
+/* NA_END */
 /* @@FFF_DEP356_END */
 })(this);
 
