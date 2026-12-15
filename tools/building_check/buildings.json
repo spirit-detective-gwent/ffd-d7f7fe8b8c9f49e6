@@ -188,7 +188,7 @@
   "entry": "dyard",
   "town_spot": "lk_depot",
   "seed_rooms": [],
-  "crew": "^(c2_boso|c2_bosoD|mb2_depot)",
+  "crew": "^(c2_boso|c2_bosoD|c2_rider_loader|c2_rider_mechanic|mb2_depot)",
   "boss": "mb2_depot",
   "state_keys": [
    "mdep"

@@ -99701,7 +99701,11 @@ root.c2TerrOwner = c2TerrOwner;
  * purple Riders (FFF_MDEP depLook 'R') are untouched. The Night Shift posts and the old fighting posts give way to this one layout. */
 (function (root) { 'use strict';
   var DP = root.FFF_DEP356; if (!DP) return;
-  var N = { dyard: 3, dclock: 2, dbay: 4, dcrate: 3, dcold: 2, dcage: 2, dbike: 3, dloft: 2, dtun: 3, dman: 2, dant: 2 }; /* 28; Break room = safe room, Lift shutter = Masa */
+  /* GGD-388 D1 (Erik t2452u, Dec 14, 2026): enemy density scales with walkable floor (Library 2.1 per 1M px; the depot's 10.75M px -> 23).
+   * Hand-placed, mixed Rider crews: R = Rider (Masa's orange look), L = Rider Loader, M = Rider Mechanic. Break room = safe, Lift shutter = Masa. */
+  var KIND_ID = { R: 'c2_boso', L: 'c2_rider_loader', M: 'c2_rider_mechanic' };
+  var LAYOUT = DP.LAYOUT = { dyard: [['R', 480, 500], ['L', 1140, 940]], dclock: [['R', 260, 540], ['M', 1360, 740]], dbay: [['L', 600, 640], ['R', 1360, 540], ['L', 980, 580]], dcrate: [['L', 700, 500], ['R', 1100, 940], ['M', 480, 940]], dcold: [['R', 1000, 500], ['L', 240, 940]], dcage: [['M', 300, 900], ['R', 1360, 500]], dbike: [['M', 1300, 900], ['R', 240, 500]], dloft: [['R', 1300, 900], ['M', 240, 500]], dtun: [['M', 260, 940], ['R', 1120, 500]], dman: [['R', 340, 500], ['L', 1160, 940]], dant: [['M', 1300, 500]] };
+  var N = {}; Object.keys(LAYOUT).forEach(function (k) { N[k] = LAYOUT[k].length; }); /* 23 */
   DP.PATROL_N = N; DP.PATROL_TOTAL = Object.keys(N).reduce(function (a, k) { return a + N[k]; }, 0);
   function dv(k) { try { ev('world:dep356:' + k); } catch (e) {} }
   function E() { var S = c2S(); S.e = S.e || {}; return S.e; }
@@ -99721,10 +99725,10 @@ root.c2TerrOwner = c2TerrOwner;
     W.dgF = (W.dgF || []).filter(function (f) { if (isMine(f) || !/^(ns_|hc_|hpc)/.test(String(f.key || ''))) return true; try { if (f.s && f.s.el) f.s.el.remove(); } catch (e) {} n++; return false; });
     try { var D = INT[C2R[DP.room()]]; if (D && D.spots) D.spots = D.spots.filter(function (s) { return !/^md_c_/.test(s.id); }); if (typeof tagsBuild === 'function') tagsBuild(); } catch (e) {}
     return n; }
-  function popPatrol() { var k = DP.room(); if (!pRoom(k)) return 0; var S = c2S(), q = quiet(), pts = spots(k, N[k]), lk = root.FFF_LOOK, made = 0;
+  function popPatrol() { var k = DP.room(); if (!pRoom(k)) return 0; var S = c2S(), q = quiet(), pts = LAYOUT[k].map(function (e) { return [e[1], e[2], 0, KIND_ID[e[0]]]; }), lk = root.FFF_LOOK, made = 0;
     root.FFF_LOOK = { c2_boso: 'c2_bosoD' };
-    try { pts.forEach(function (p, i) { var key = 'dp356_' + k + '_' + i; if (S.f[key]) return; var s = intSprite('c2_boso_map', SPH * (C2K.c2_boso || 1.15), 'dgfoe'); s.el.classList.add('foe', 'c2foe', 'dp356'); s.el.dataset.cel = 1; s.x = p[0]; s.y = p[1]; place(s, 0);
-      W.dgF.push({ key: key, id: 'c2_boso', s: s, hx: s.x, hy: s.y, tx0: p[0], ty0: p[1], tr: 150, c2: 1, grp: 'dp356_' + k, crew: null, tx: null, ty: null, wait: 0.8 + i * 0.7, st: 'walk', stun: 0, lv: 6, fa: (i % 4) * Math.PI / 2, dp356: 1 }); made++; }); } finally { root.FFF_LOOK = lk; }
+    try { pts.forEach(function (p, i) { var key = 'dp356_' + k + '_' + i; if (S.f[key]) return; var fid = p[3] || 'c2_boso', s = intSprite(fid + '_map', SPH * (C2K[fid] || C2K.c2_boso || 1.15), 'dgfoe'); s.el.dataset.who = fid; s.el.classList.add('foe', 'c2foe', 'dp356'); s.el.dataset.cel = 1; s.x = p[0]; s.y = p[1]; place(s, 0);
+      W.dgF.push({ key: key, id: fid, s: s, hx: s.x, hy: s.y, tx0: p[0], ty0: p[1], tr: 150, c2: 1, grp: 'dp356_' + k, crew: null, tx: null, ty: null, wait: 0.8 + i * 0.7, st: 'walk', stun: 0, lv: 6, fa: (i % 4) * Math.PI / 2, dp356: 1 }); made++; }); } finally { root.FFF_LOOK = lk; }
     W.cool = Math.max(W.cool || 0, 2.5); dv('pop:' + k + ':' + made + ':' + pts.length + ':q' + q); return made; }
   DP.pop = popPatrol;
   /* Night Shift posts (Nails route) give way: the same layout on every route */
