@@ -3112,6 +3112,29 @@
     ],
     "key": true,
     "wall": true
+   },
+   {
+    "id": "rest_bench",
+    "room": "gc",
+    "bbox": [
+     780,
+     300,
+     136,
+     90
+    ],
+    "is": "blue vinyl waiting bench on steel legs (the Game Center's Rest spot, GCB, c2Heal)",
+    "reads_as": [
+     "blue padded seat and backrest",
+     "steel legs and foot bar",
+     "pink REST sticker"
+    ],
+    "key": true,
+    "foot": [
+     788,
+     350,
+     128,
+     34
+    ]
    }
   ],
   "props_block": [

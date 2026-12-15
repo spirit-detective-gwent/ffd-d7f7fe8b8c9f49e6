@@ -81715,7 +81715,9 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   } catch (e) { try { root.__JB_ERR = (e && e.stack) || String(e); ev('world:jb:err:init:' + (e && e.message)); } catch (e1) {} }
 })();
 /* GCB (GGD-388 D5, Erik Dec 15, 2026): Neon Game Center floor and back rooms (gc, gcback, gccard, gccam) follow BUILDING_STANDARD.
- * 1. Every interactable sparkles (one glint per spot; doors, exits and talk bubbles get none). */
+ * 1. Every interactable sparkles (one glint per spot; doors, exits and talk bubbles get none).
+ * 2. The Rest spot: a blue vinyl bench on the floor by the Scores board (painted into the gc room, solid, c2Heal), out of both wall cameras' sweeps and the posted Suits' sight.
+ * 3. The building's own floor plan on the Map: floor, card room, camera room, prize room; you, the bench as the safe spot, Jin's prize room as the boss room, the doors. */
 (function (root) { 'use strict';
   try {
   if (typeof c2Room !== 'function') return;
@@ -81730,6 +81732,53 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
         var cx = (s.r[0] + s.r[2]) / 2, cy = s.r[1] + Math.min(40, (s.r[3] - s.r[1]) / 2); glintAt(cx, cy, 'look', 'gcb:' + s.id); }); }); return true; }
   function glTry() { try { return gl(); } catch (e) { return false; } } /* the glint registry is set up further down the file: register on the next tick */
   setTimeout(function () { if (!glTry()) setTimeout(glTry, 500); }, 0);
+
+  /* ================= 2. the Rest bench ================= */
+  var BEN = G.BEN = { id: 'gcb_rest', draw: [780, 300, 136, 90], foot: [788, 350, 916, 384], r: [776, 300, 920, 396], at: [848, 420], face: 3 };
+  function av(k) { try { ev('world:gcb:' + k); } catch (e) {} }
+  function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function drawBench(g, w, h) {
+    g.fillStyle = 'rgba(0,0,0,.32)'; g.beginPath(); g.ellipse(w / 2, h - 7, w / 2 - 4, 7, 0, 0, 7); g.fill();
+    g.fillStyle = '#9aa3ad'; [[12, 44], [w - 18, 44]].forEach(function (q) { g.fillRect(q[0], q[1], 6, h - q[1] - 8); }); g.fillRect(12, h - 22, w - 24, 4);
+    g.fillStyle = '#5c6670'; g.fillRect(12, h - 18, w - 24, 2);
+    rr(g, 6, 6, w - 12, 30, 7); g.fillStyle = '#1d6fa8'; g.fill(); g.strokeStyle = '#0a2a44'; g.lineWidth = 2; g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = 1.5; g.beginPath(); for (var x = 26; x < w - 14; x += 22) { g.moveTo(x, 10); g.lineTo(x, 32); } g.stroke();
+    rr(g, 2, 34, w - 4, 18, 6); g.fillStyle = '#2a8ad0'; g.fill(); g.strokeStyle = '#0a2a44'; g.lineWidth = 2; g.stroke(); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(10, 37, w - 20, 3);
+    g.fillStyle = '#ff4fa8'; rr(g, w / 2 - 24, 13, 48, 15, 3); g.fill(); g.fillStyle = '#fff3fa'; g.font = '900 10px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('REST', w / 2, 21);
+    g.fillStyle = '#ffd84a'; g.beginPath(); g.arc(18, 44, 3, 0, 7); g.arc(w - 18, 44, 3, 0, 7); g.fill(); }
+  G.drawBench = drawBench;
+  try { var S2P = root.FFF_S2P, PP = S2P && S2P.p6; if (PP && PP.gc && !PP.gc._gcb) { var gc0 = PP.gc; PP.gc = function (g, st) { gc0.apply(this, arguments);
+      try { var b = BEN.draw; g.save(); g.translate(b[0], b[1]); g.lineJoin = g.lineCap = 'round'; drawBench(g, b[2], b[3]); g.restore(); } catch (e) {} }; PP.gc._gcb = 1; if (!PP.gc_size) PP.gc_size = [1280, 900]; } } catch (eP) { av('err:paint'); }
+  try { var GD = INT[C2R.gc]; if (GD && !GD._gcb) { GD._gcb = 1; GD.block.push(BEN.foot.slice()); GD.G = null; GD.spots.push({ id: BEN.id, r: BEN.r.slice(), at: BEN.at.slice(), face: BEN.face, lab: 'Rest' }); } } catch (eS) { av('err:spot'); }
+  function busy() { return !!(W.dgFight || W.dlg || W.busy || W.cut || W.fading || W.paused || W.c2busy || W.ambOn || W.opnOn); }
+  function talk(lines, done) { W.dlg = true; W.path = []; try { if (W.ryo) W.ryo.v = 0; } catch (e) {} scene(null, lines, function () { W.dlg = false; if (done) try { done(); } catch (e) {} }); }
+  function rest() { var full = SAVE.hp >= MAXHP; av('rest:' + (full ? 'full' : 'hurt')); try { AU.play('place', { gain: 0.4 }); } catch (e) {}
+    talk(full ? [['', '<p class="dim">Ryo sits on the blue bench by the score board. The machines beep and flash all around him.</p>'], ['aoi', 'You\u2019re fine. Get up, we\u2019re not here to play.']]
+      : [['', '<p class="dim">Ryo drops onto the blue bench. Aoi buys a cold soda from the machine by the counter and pushes it into his hand.</p>'], ['aoi', 'Drink it. Then we move.']], function () {
+      if (full) return; var L1 = C2_HEAL_LBL; C2_HEAL_LBL = 'Cold soda\u2026'; try { c2Heal(0); } finally { C2_HEAL_LBL = L1; } av('rest:heal'); });
+    return true; }
+  G.rest = rest;
+  if (typeof c2Act === 'function') { var actG = c2Act; c2Act = function (a) { try { if (String(a || '') === BEN.id && room() === 'gc') { if (!busy()) rest(); return; } } catch (e) { av('err:act'); } return actG.apply(this, arguments); }; }
+
+  /* ================= 3. the floor plan ================= */
+  var MR = G.MR = { gc: [0, 0, 1280, 900, 'Game floor'], gccard: [1400, 0, 1000, 900, 'Card room'], gccam: [0, 1000, 800, 900, 'Camera room'], gcback: [1400, 1000, 1000, 900, 'Prize room'] };
+  var MDOOR = [[640, 890, 1], [1120, 235, 0], [1400 + 500, 250, 0], [1400 + 897, 390, 0], [400, 1000 + 890, 0], [1400 + 500, 1000 + 890, 0]];
+  function css() { if (document.getElementById('gcbCss')) return; var st = document.createElement('style'); st.id = 'gcbCss';
+    st.textContent = '.lmap.gmap rect{stroke-width:8}.lmap.gmap rect.cur{stroke-width:18}.lmap.gmap rect.pf{fill:rgba(20,14,10,.55);stroke:rgba(216,185,138,.45);stroke-width:4}.lmap.gmap text{font-size:70px}.lmap.gmap text.sm{font-size:46px}.lmap.gmap circle.you{stroke-width:8}.lmap.gmap circle.dr{stroke-width:8}.pnote b.yo{color:#ffd34d}.pnote b.bs{color:#d2a0ff}';
+    document.head.appendChild(st); }
+  function gmap() { var cur = room(), h = '<div class="pmap lmap gmap"><svg viewBox="-40 -40 2480 1980" preserveAspectRatio="xMidYMid meet" aria-label="Neon Game Center floor plan">';
+    Object.keys(MR).forEach(function (k) { var m = MR[k], D = INT[C2R[k]];
+      h += '<rect class="seen' + (k === cur ? ' cur' : '') + (k === 'gcback' ? ' boss' : '') + '" x="' + m[0] + '" y="' + m[1] + '" width="' + m[2] + '" height="' + m[3] + '" rx="18"/>';
+      ((D && D.block) || []).forEach(function (q) { h += '<rect class="pf" x="' + (m[0] + q[0]) + '" y="' + (m[1] + q[1]) + '" width="' + Math.max(8, q[2] - q[0]) + '" height="' + Math.max(8, q[3] - q[1]) + '"/>'; });
+      h += '<text x="' + (m[0] + m[2] / 2) + '" y="' + (m[1] + m[3] / 2 + 160) + '">' + m[4] + '</text>'; });
+    var f = BEN.foot; h += '<rect class="seen safe" x="' + (f[0] - 20) + '" y="' + (f[1] - 50) + '" width="' + (f[2] - f[0] + 40) + '" height="' + (f[3] - f[1] + 70) + '" rx="10"/>';
+    h += '<text class="sm" x="' + ((f[0] + f[2]) / 2) + '" y="' + (f[3] + 70) + '">Rest</text>';
+    MDOOR.forEach(function (d) { h += '<circle class="dr' + (d[2] ? ' ex' : '') + '" cx="' + d[0] + '" cy="' + d[1] + '" r="30"/>'; });
+    var m = MR[cur]; if (m && W.ryo) h += '<circle class="you" cx="' + Math.round(m[0] + W.ryo.x) + '" cy="' + Math.round(m[1] + W.ryo.y) + '" r="40"/>';
+    av('map:open');
+    return h + '</svg></div><p class="pnote">Neon Game Center \u00b7 <b class="yo">\u25cf</b> you \u00b7 <b class="sf">\u25a0</b> rest bench \u00b7 <b class="bs">\u25a0</b> Jin\u2019s prize room. Leave by the front door on the game floor.</p>'; }
+  G.map = gmap;
+  if (typeof c2Map === 'function') { var mapG = c2Map; c2Map = function () { try { if (inG()) { css(); return gmap(); } } catch (e) { av('err:map:' + (e && e.message)); } return mapG.apply(this, arguments); }; }
   /*GCB_MORE*/
   } catch (eAll) { try { root.__GCB_ERR = (eAll && eAll.stack) || String(eAll); ev('world:gcb:err:init:' + (eAll && eAll.message)); } catch (e2) {} }
 })(window);
