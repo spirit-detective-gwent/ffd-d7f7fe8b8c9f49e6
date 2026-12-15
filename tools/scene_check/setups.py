@@ -54,6 +54,7 @@ async def hunt(p, site, errs, cfg):
     if beat == 'enf': await J(pg, "(function(){var e=c2S().e;e.hbE=0;save();return 1})()"); await J(pg, "CH2BAN.popHunt()"); await put(pg, 3170, 2700, 3110, 2714)
     else: await J(pg, "(function(){var e=c2S().e;e.hbB=0;save();return 1})()"); await J(pg, "CH2BAN.popHunt()"); await put(pg, 3370, 2700, 3310, 2714)
     await pg.wait_for_timeout(900); await J(pg, "CH2BAN.STG.marks()"); await J(pg, "window.__STG_DBG=1")
+    if cfg.get('seen'): await J(pg, "(function(){var e=c2S().e;e.bdSeen={enf:1,blk:1};save();return 1})()")   # a second view: the Skip button is offered (P2)
     call = {'enf': "CH2BAN.after('enf',false)", 'blk_lost': "CH2BAN.after('blk2',false)", 'blk_won': "CH2BAN.after('blk2',true)"}[beat]
     async def start(): await J(pg, "(function(){" + call + ";return 1})()")
     return srv, b, ctx, pg, start

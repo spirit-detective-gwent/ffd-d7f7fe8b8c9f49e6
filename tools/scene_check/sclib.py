@@ -24,7 +24,7 @@ NEXT = """()=>{var vis=e=>{var r=e.getBoundingClientRect();var cs=getComputedSty
  var b=[...d.querySelectorAll('button')].filter(e=>/^(Next|Continue|OK|Nice|Got it|Let|▸)/i.test((e.textContent||'').trim())&&vis(e));
  if(b.length){var q=b[0].getBoundingClientRect();return [q.x+q.width/2,q.y+q.height/2,'btn']}
  var r4=d.getBoundingClientRect(); return [r4.x+r4.width/2, r4.y+r4.height*0.5,'dlg'] }"""
-SKIPBTN = r"""()=>{var b=[...document.querySelectorAll('button')].filter(e=>/^\W*Skip/i.test((e.textContent||'').trim())&&e.offsetParent!==null);if(!b.length)return null;var r=b[0].getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}"""
+SKIPBTN = r"""()=>{var b=[...document.querySelectorAll('button')].filter(e=>/^\W*Skip/i.test((e.textContent||'').trim())&&(e.offsetParent!==null||getComputedStyle(e).position==='fixed')&&getComputedStyle(e).visibility!=='hidden'&&parseFloat(getComputedStyle(e).opacity)>=0.25);  /* a position:fixed button has no offsetParent but is on screen and tappable (same rule as recorder.js) */if(!b.length)return null;var r=b[0].getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}"""
 HUSH = """(function(){try{if(typeof phClose==='function')phClose()}catch(e){} W.paused=false; W.dlg=false; W.cut=false; W.busy=false; W.path=[]; W.fading=0; var d=document.getElementById('wdlg'); if(d){d.className='';d.innerHTML='';} return 1})()"""
 
 async def ev(pg, code):

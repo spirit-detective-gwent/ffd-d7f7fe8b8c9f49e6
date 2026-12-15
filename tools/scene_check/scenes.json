@@ -16,18 +16,12 @@
     {
      "id": "thread_freeze",
      "what": "the sparkle stream pours from the lantern pole toward the first resident, the residents freeze, the crew steps behind the pole",
-     "from": "world:g352:thread",
-     "min_moving": 0.2,
-     "still_ok_ms": 900,
-     "reason": "the stream starts with a single sparkle and ramps up over about 0.6 s, so the first 0.6 s of every resident are sparse (measured: 9-23% of frames change, a 0.77-0.87 s near-still over runs). Patch note P1 (prep/scene_std/patch_notes/P1_pole_thread_ramp.md) asks for a front-loaded stream and a resident flinch; until the editor applies it this is a declared, printed exemption"
+     "from": "world:g352:thread"
     },
     {
      "id": "turn_settle",
      "what": "the crew captain turns to face the street, then the street holds its breath before the talk",
-     "from": "world:g352:turn",
-     "still_ok_ms": 2900,
-     "reason": "a deliberate beat of quiet after the claim: only ambient light and rain move (2.8 s). POLISH CANDIDATE: a small resident reaction (a flinch, a step back) would be better (patch note P1)",
-     "min_moving": 0.2
+     "from": "world:g352:turn"
     },
     {
      "id": "talk",
@@ -279,14 +273,20 @@
      ]
     }
    ],
-   "done_ev": "world:int:c2_gym"
+   "done_ev": "world:int:c2_gym",
+   "skip": {
+    "first_view_only": "the first view of each beatdown is the story beat; from the second view (every replayed loss) a Skip button ends it (c2S().e.bdSeen)",
+    "args": {
+     "seen": 1
+    }
+   }
   },
   "clinic_handwrap": {
    "tier": "ch2",
    "title": "Clinic: Sumire wraps Ryo's hands (CH2B6 hand-wrap)",
    "setup": "clinic",
    "args": {},
-   "done_pad_ms": 2500,
+   "done_pad_ms": 900,
    "max_ms": 40000,
    "read_ms": 1400,
    "beats": [
@@ -304,7 +304,8 @@
    "done_ev": "world:nurse:anim:end",
    "skip": {
     "exempt": "one-time story scene: the hand-wrap plays only at the first clinic visit (chb:clinic:first), then never again"
-   }
+   },
+   "done_pad_reason": "the scene is done when the wrap animation ends (nurse:anim:end); the default 2500 ms tail only records Aoi's next line sitting still, which is not part of the hand-wrap"
   },
   "enforcer_loss": {
    "tier": "ch2",
@@ -333,7 +334,13 @@
      "min_poses": 3
     }
    ],
-   "done_ev": "world:int:c2_gym"
+   "done_ev": "world:int:c2_gym",
+   "skip": {
+    "first_view_only": "the first view of each beatdown is the story beat; from the second view (every replayed loss) a Skip button ends it (c2S().e.bdSeen)",
+    "args": {
+     "seen": 1
+    }
+   }
   },
   "block_win": {
    "tier": "ch2",
@@ -362,7 +369,13 @@
      "min_poses": 3
     }
    ],
-   "done_ev": "world:int:c2_gym"
+   "done_ev": "world:int:c2_gym",
+   "skip": {
+    "first_view_only": "the first view of each beatdown is the story beat; from the second view (every replayed loss) a Skip button ends it (c2S().e.bdSeen)",
+    "args": {
+     "seen": 1
+    }
+   }
   }
  }
 }
