@@ -83089,7 +83089,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       { key: 'hcp_u_2', id: 'c2_hustler', x: 220, y: 1112, fa: U_, pose: 'smoke' },   /* laundry: the attendant */
       { key: 'nq_u_0', id: 'c2_hustler', x: 1450, y: 1150, fa: R_, pose: 'snack' },   /* staff kitchen: the pair */
       { key: 'nq_u_1', id: 'c2_hustler', x: 2170, y: 1030, fa: U_, pose: 'phone' },
-      { key: 'hcp_u_4', id: 'c2_hustler', x: 2200, y: 640, fa: L_, pose: 'music' } ], /* storeroom: the clerk at the signing table */
+      { key: 'hcp_u_4', id: 'c2_hustler', x: 2236, y: 650, fa: L_, pose: 'music' } ], /* storeroom: the clerk at the signing table */
     sentoK: [
       { key: 'nq_k_1', id: 'c2_doorman', x: 1760, y: 880, fa: D_, pose: 'smoke' },    /* trophy corridor: Kaneda's two */
       { key: 'nq_k_0', id: 'c2_hustler', x: 1400, y: 1150, fa: U_, pose: 'phone' },
@@ -83343,7 +83343,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function D(k) { try { return INT[C2R[k]]; } catch (e) { return null; } }
   var VLV = GB.VLV = { r: [900, 215, 1020, 300], at: [960, 400], face: 3, box: [926, 222, 68, 78] }; /* steam corridor (D), the pipe wall left of the lore valve; walkable floor y 400, clear of both doors and the two posts */
   var SPOTS = { sento: [{ id: 'gb_valve', r: VLV.r.slice(), at: VLV.at.slice(), face: 3, lab: 'Look' }, { id: 'gb_milk', r: [1420, 930, 1500, 1010], at: [1460, 1060], face: 0, lab: 'Milk fridge' }],
-    sentoU: [{ id: 'gb_miso', r: [1240, 930, 1600, 1010], at: [1420, 1060], face: 0, lab: 'Miso pot' }, { id: 'gb_hirata', r: [1920, 700, 2000, 790], at: [1960, 830], face: 0, lab: 'Talk' }],
+    sentoU: [{ id: 'gb_miso', r: [1240, 930, 1600, 1010], at: [1420, 1060], face: 0, lab: 'Miso pot' }, { id: 'gb_hirata', r: [1920, 700, 2000, 790], at: [1960, 800], face: 0, lab: 'Talk' }],
     sentoK: [{ id: 'gb_pa', r: [1500, 930, 1680, 1010], at: [1590, 1060], face: 0, lab: 'PA panel' }] };
   Object.keys(SPOTS).forEach(function (k) { var d = D(k); if (!d || !d.spots) return; SPOTS[k].forEach(function (p) { if (!d.spots.some(function (q) { return q.id === p.id; })) d.spots.push(p); }); });
   function spotOk(a) { var s = st(); if (!gbRun() || E().seal_sento) return false; if (a === 'gb_hirata') return nailsRun() && !s.hir; if (a === 'gb_pa') return nailsRun() && !s.cut; return true; }
