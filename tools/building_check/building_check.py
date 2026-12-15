@@ -743,6 +743,7 @@ async def main():
                 ran.append('building stakes (section 19): declaration in buildings.json, two-way, cap, live + recap, Library bar, hooks found in index.html (static, stakes.py)')
             except Exception as e: rep.add('stakes', 'stakes_check_crashed', 'WARN', repr(e)[:200])
             try:  # section 20 Prop readability (props.py): is/reads_as, hero close-ups, flat boxes, neat stacking, no perching, yen locale
+                os.environ['BC_STATE'] = str(getattr(a, 'state', None) or 'fresh')  # GGD-388: props.load filters only_states on it
                 import props as PR
                 def _padd(name, status, info, room=''): rep.add('props', name, status, info, room)
                 await PR.check(pg, J, a.site, a.building, _padd, os.path.join(a.site, 'review', 'props'), enter=lambda k: go_room(pg, k))

@@ -183,6 +183,8 @@ def painter_source(site, marker=('HOUSE_BEGIN', 'HOUSE_END')):
 def load(site, bid, extra=None):
     j = json.load(open(os.path.join(site, 'tools/building_check/buildings.json'), encoding='utf-8'))
     props = expand(j[bid].get('props') or [])
+    st = (os.environ.get('BC_STATE') or 'fresh').split('+')[0]  # GGD-388: a prop with only_states shows only in those save states
+    props = [p for p in props if not p.get('only_states') or st in p['only_states']]
     if extra:
         ex = json.load(open(extra, encoding='utf-8'))
         byid = {p['id'] for p in expand(ex.get('replace', []))}

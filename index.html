@@ -76293,6 +76293,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function clr(e, ks) { ks.forEach(function (k) { delete e[k]; }); }
   function ca(e, o) { e.genji = 1; e.ckSlip = 1; e.ca = Object.assign({}, o); }
   var GB_CREW = ['lm_sento_0', 'lm_sento_1', 'lm_sento_2', 'lm_sento_3', 'lm_sento_4', 'lm_sento_5', 'lm_sento_6', 'lm_sento_7', 'lm_sento_boss', 'hcp_u_2', 'nq_u_0', 'nq_u_1', 'hcp_u_4', 'nq_k_0', 'nq_k_1', 'hcp_k_2'];
+  var NA_CREW = ['lm_arcade_0', 'lm_arcade_1', 'lm_arcade_2', 'lm_arcade_3', 'lm_arcade_4', 'lm_arcade_5', 'lm_arcade_boss']; /* GGD-388: the arcade's crew + Nails, down after the boss (like gbFlags) */
+  function naFlags(on) { try { var f = c2S().f; NA_CREW.forEach(function (k) { if (on) f[k] = 1; else delete f[k]; }); SAVE.mb = SAVE.mb || {}; if (on) SAVE.mb.mb2_arcade = 1; else delete SAVE.mb.mb2_arcade; } catch (e) {} }
   function gbFlags(on) { try { var f = c2S().f; GB_CREW.forEach(function (k) { if (on) f[k] = 1; else delete f[k]; }); SAVE.mb = SAVE.mb || {}; if (on) SAVE.mb.mb2_sento = 1; else delete SAVE.mb.mb2_sento; } catch (e) {} }
   BUILDING('goda_bathhouse', { name: 'Kitsune-no-Yu Bathhouse (G\u014dda\u2019s base)', type: 'base', owner: 'goda', townSpot: 'lm_sento', entry: 'sento', rooms: ['sento', 'sentoU', 'sentoK'], crew: '^(c2_hustler|c2_bath_attendant|c2_doorman|mb2_sento)', boss: 'mb2_sento',
     states: { fresh: function (e) { clr(e, ['gb', 'seal_sento', 'down_bat']); gbFlags(0); }, before_boss: function (e) { clr(e, ['gb', 'seal_sento', 'down_bat']); gbFlags(0); },
@@ -76309,7 +76311,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       ca_talk: function (e) { ca(e, { s: 'talk' }); }, ca_pitch: function (e) { ca(e, { s: 'pitch' }); }, ca_open: function (e) { ca(e, { s: 'open' }); }, ca_night: function (e) { ca(e, { s: 'night' }); },
       cor_in: function (e) { ca(e, { s: 'night', cor: 'in' }); }, cor_past: function (e) { ca(e, { s: 'night', cor: 'past' }); }, betray: function (e) { ca(e, { s: 'night', cor: 'past', betray: 1 }); }, ledger: function (e) { ca(e, { s: 'night', cor: 'past', betray: 1, ledger: 1 }); } } });
   BUILDING('nails_arcade', { name: 'Ginko Sh\u014dtengai Arcade (Nails\u2019 base)', type: 'base', owner: 'nails', townSpot: 'lm_arcade', entry: 'arcade', rooms: ['arcade'], crew: '^(c2_punk|c2_hustler|mb2_arcade)', boss: 'mb2_arcade',
-    states: { fresh: function (e) { clr(e, ['na', 'nat', 'seal_arcade']); }, before_boss: function (e) { clr(e, ['seal_arcade']); }, after_boss: function (e) { e.seal_arcade = 1; } } });
+    states: { fresh: function (e) { clr(e, ['na', 'nat', 'seal_arcade']); naFlags(0); }, before_boss: function (e) { clr(e, ['seal_arcade']); naFlags(0); }, after_boss: function (e) { e.seal_arcade = 1; naFlags(1); } } });
   BUILDING('gc_back', { name: 'Neon Game Center back rooms', type: 'base', owner: 'jin', entry: 'gcback', rooms: ['gcback', 'gccard', 'gccam'], crew: '^(c2_suit|j6_)', boss: '',
     states: { fresh: function (e) { clr(e, ['seal_game', 'jb']); }, before_boss: function (e) { clr(e, ['seal_game']); }, after_boss: function (e) { e.seal_game = 1; } } });
   BUILDING('kissa_gekko', { name: 'Kissa Gekko (coffee house)', type: 'shop', owner: '', entry: 'gekko', rooms: ['gekko'], crew: '^$', boss: '', states: { fresh: function (e) {} } });

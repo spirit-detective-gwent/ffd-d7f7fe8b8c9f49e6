@@ -3653,6 +3653,7 @@
   "props": [
    {
     "id": "toll_box",
+    "only_states": ["fresh", "before_boss"],
     "room": "arcade",
     "bbox": [
      828,

@@ -114,6 +114,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--building'); ap.add_argument('--all', action='store_true'); ap.add_argument('--site', default=os.path.abspath(os.path.join(HERE, '../..'))); ap.add_argument('--no-walk', action='store_true'); ap.add_argument('--room', help='only this room key (debugging)'); ap.add_argument('--json')
     a = ap.parse_args(); os.environ['BC_BKIT'] = '1'
     import bclib as B; from bclib import J
+    os.environ.setdefault('BC_STATE', 'fresh')  # GGD-388: --all checks the fresh state's props
     import props as PR
     summary = {}
     async def go():
