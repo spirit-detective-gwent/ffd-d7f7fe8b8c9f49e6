@@ -1176,36 +1176,103 @@
   "boss": "",
   "state_keys": [],
   "stakes": {
-   "system": "Heat / The House Takes It (gold-score regulars wiped)",
+   "system": "Heat / The House Takes It + Clean wins (extended)",
    "status": "live",
    "block": [
     "JB_BEGIN",
     "JB_END"
    ],
-   "theme": "Jin's floor feeds on other players' losing streaks: a regular's gold score wiped off the board feeds Jin",
+   "theme": "Jin's floor feeds on other players' losing streaks: a regular wiped off his boards feeds Jin; every clean win on his floor takes a little back; the camera-room breaker loops the feed and cools the Heat",
+   "routes": {
+    "arc": "live",
+    "dep": "live",
+    "bat": "live",
+    "solo": "live",
+    "neo": "n/a: Jin's own route (run_fac neo): the Game Center is his own base there, it has no posted crew and is never raided, so there is nothing to stake"
+   },
+   "route_gate": {
+    "hooks": [
+     "function jbRun() { try { var e = E(); return on() && e.run_fac !== 'neo' && !e.seal_game; }",
+     "function active() { return jbRun()"
+    ],
+    "forbid": [
+     "function active() { return nailsRun()",
+     "P6.OPEN.gccard = function () { return nailsRun(); }"
+    ]
+   },
    "triggers": [
     {
-     "what": "held in a sweeping wall camera: Heat +1; Heat 3 rings the cashier's alarm",
-     "hooks": [
-      "function houseTakes()"
-     ],
      "role": "fail",
      "path_free": true,
      "meet": [
       "seen"
+     ],
+     "what": "held in a sweeping wall camera for 0.6 s: Heat +1; Heat 3 rings the cashier's alarm",
+     "hooks": [
+      "heat(1, 'cam:' + i)"
      ]
     },
     {
-     "what": "The House Takes It: get between the two Suits or let them pass",
-     "hooks": [
-      "data-a=\"between\"",
-      "data-a=\"pass\""
+     "role": "fail",
+     "path_free": true,
+     "meet": [
+      "seen",
+      "front"
      ],
+     "what": "a posted Suit spots Ryo or starts a front fight: Heat +1",
+     "hooks": [
+      "heat(1, 'spot:' + f.key)"
+     ]
+    },
+    {
      "role": "fail",
      "path_free": true,
      "meet": [
       "escort",
       "win"
+     ],
+     "what": "The House Takes It: get between the two Suits or let them pass; a regular let through is wiped",
+     "hooks": [
+      "function houseTakes()",
+      "data-a=\"between\"",
+      "s.took = (s.took | 0) + 1"
+     ]
+    },
+    {
+     "role": "earn",
+     "path_free": true,
+     "meet": [
+      "clean_win",
+      "back_strike"
+     ],
+     "what": "a floor or back-room fight won clean (no knockdown or within 4 rounds; a back strike also counts) earns a clean win",
+     "hooks": [
+      "JB.clean(w, st0, c)",
+      "function cleanUp("
+     ]
+    },
+    {
+     "role": "cool",
+     "path_free": true,
+     "meet": [
+      "clean_win",
+      "back_strike"
+     ],
+     "what": "any fight won from behind, however Ryo got there, cools Heat by 1",
+     "hooks": [
+      "heat(-1, 'back')"
+     ]
+    },
+    {
+     "role": "cool",
+     "themed": true,
+     "path_free": true,
+     "meet": [
+      "tap"
+     ],
+     "what": "the breaker box in the camera room: one pull loops the camera feed for 20 s (cameras blind) and cools Heat by 1, once per visit",
+     "hooks": [
+      "function jbLoop("
      ]
     }
    ],
@@ -1215,48 +1282,216 @@
      "boss_hp",
      "fight_setup"
     ],
-    "what": "the regular's score is wiped, +5 HP to Jin per regular taken, Alerted/Lockdown tier",
+    "what": "each regular wiped: Jin +5 HP (cap 2 = +10); one wiped or one alarm = Alerted (a Floor Suit joins round 2); two = Lockdown (two House Suits join round 2, Jin opens)",
     "hooks": [
      "s.took = (s.took | 0) + 1",
-     "function tier()"
+     "function tier()",
+     "function jbBossFight("
     ]
    },
    "win": {
     "kind": [
-     "person_kept"
+     "spirit"
     ],
-    "what": "MISSING: winning the escort fight only keeps the regular; nothing is earned. Suggested: a kept regular gives Ryo Spirit or a camera-blind edge in Jin's fight",
+    "what": "each clean win: Ryo +2 Spirit in Jin's fight (cap +6); 3 clean wins = one free redraw",
     "hooks": [
-     "evj('take:saved')"
+     "function cleanUp(",
+     "function jbPst("
     ]
    },
    "cap": {
-    "max": null,
-    "what": "MISSING: tier tops out at Lockdown, but +5 HP per regular taken has no cap in code (no Math.min on took)",
+    "max": 2,
+    "what": "Jin's HP feed caps at 2 wiped regulars (+10 HP); Heat caps at 3; clean wins cap at 3 (Spirit +6); the fight stays winnable",
     "hooks": [
-     "n >= 2 ? 'lockdown'"
+     "JB_HP_CAP = 2",
+     "JB_SP_CAP = 6"
     ]
    },
    "visible": {
-    "live": "Heat chip + the board flicker / Aoi line when a regular is taken",
+    "live": "HEAT chip (with CAMS / LOOPED) plus the WIPED (red) / CLEAN WINS (gold) chip under it, hidden during dialogue and on the Map; bump and an Aoi or Ryo line on each change",
     "live_hooks": [
      "function heatDraw()",
-     "He just wiped a man off the board for winning."
+     "function chipDraw("
     ],
-    "recap": "Jin's entrance lines name the alarm and the wiped regular",
+    "recap": "Aoi recaps who was wiped, the clean wins and the reinforcements once per state, right before Jin's fight",
     "recap_hooks": [
-     "function jinIn()",
-     "That regular with the gold score? Wiped."
+     "function jbRecap("
     ]
    },
    "boss_payoff": {
-    "what": "Jin +5 HP per regular taken, Alerted/Lockdown reinforcements",
+    "what": "ctx.jbBoss tier + Math.min(JB_HP_CAP, took) HP on Jin (the Nails-route prize-room fight and the Neon Game Center fight on every other route) + jbPst Spirit/redraw",
     "hooks": [
-     "add = 5 * (st().took | 0)",
-     "ctx.jbBoss = t"
+     "ctx.jbBoss = t",
+     "Math.min(JB_HP_CAP, st().took | 0)",
+     "function jbPst("
     ]
+   },
+   "clean_win": {
+    "no_knockdown": true,
+    "knockdown": "Ryo's side at 25% HP or lower",
+    "within_rounds": 4,
+    "back_strike_counts": true,
+    "hooks": [
+     "JB.clean = function",
+     "c2CleanWin(win, st0, c)"
+    ]
+   },
+   "note": "Erik (Dec 14, 2026): the existing Heat, Siren and House Takes It stay; this extends them. The gate is jbRun(), not nailsRun(): the Nails run keeps its quest gate (streetsDone + met), every other hostile route is live from the first visit. Plain words only (STORY_BIBLE, Plain language)."
+  },
+  "props": [
+   {
+    "id": "felt_table",
+    "room": "gccard",
+    "bbox": [
+     360,
+     420,
+     280,
+     200
+    ],
+    "is": "green felt card table",
+    "reads_as": [
+     "green felt with a rounded inner rim",
+     "wooden edge",
+     "cards and chip stacks on top"
+    ],
+    "key": true,
+    "foot": [
+     360,
+     420,
+     280,
+     200
+    ]
+   },
+   {
+    "id": "iou_desk",
+    "room": "gccard",
+    "bbox": [
+     120,
+     300,
+     140,
+     80
+    ],
+    "is": "debt book desk",
+    "reads_as": [
+     "brown desk",
+     "open book with ruled lines",
+     "IOU sign"
+    ],
+    "key": true,
+    "foot": [
+     120,
+     300,
+     140,
+     80
+    ]
+   },
+   {
+    "id": "house_rules_plaque",
+    "room": "gccard",
+    "bbox": [
+     700,
+     140,
+     130,
+     70
+    ],
+    "is": "HOUSE RULES plaque",
+    "reads_as": [
+     "cream plaque in a dark frame",
+     "HOUSE RULES heading",
+     "lines of small print"
+    ],
+    "wall": true
+   },
+   {
+    "id": "operator_desk",
+    "room": "gccam",
+    "bbox": [
+     200,
+     262,
+     400,
+     96
+    ],
+    "is": "camera operator's desk",
+    "reads_as": [
+     "wooden desk",
+     "keyboard and control buttons",
+     "dark console panel"
+    ],
+    "key": true,
+    "foot": [
+     200,
+     262,
+     400,
+     96
+    ]
+   },
+   {
+    "id": "tape_shelf",
+    "room": "gccam",
+    "bbox": [
+     620,
+     262,
+     80,
+     150
+    ],
+    "is": "shelf of labelled tapes",
+    "reads_as": [
+     "brown shelving in rows",
+     "tape boxes in a row on each shelf"
+    ],
+    "foot": [
+     620,
+     262,
+     80,
+     150
+    ]
+   },
+   {
+    "id": "breaker_box",
+    "room": "gccam",
+    "bbox": [
+     110,
+     280,
+     50,
+     70
+    ],
+    "is": "breaker box",
+    "reads_as": [
+     "grey metal box",
+     "yellow lightning bolt",
+     "wall panel shape"
+    ],
+    "key": true,
+    "foot": [
+     110,
+     280,
+     50,
+     70
+    ]
+   },
+   {
+    "id": "monitor_wall",
+    "room": "gccam",
+    "bbox": [
+     170,
+     40,
+     448,
+     176
+    ],
+    "is": "wall of camera monitors",
+    "reads_as": [
+     "two rows of dark screens",
+     "FLOOR / CASH / CARDS / PRIZE labels",
+     "blue scan-line glow"
+    ],
+    "key": true,
+    "wall": true
    }
-  }
+  ],
+  "props_block": [
+   "JB_BEGIN",
+   "JB_END"
+  ]
  },
  "kissa_gekko": {
   "name": "Kissa Gekko (coffee house)",
