@@ -1909,6 +1909,7 @@
   "type": "base",
   "owner": "Jin (Suits) / Tetsu",
   "entry": "cadoor",
+  "outside_rooms": ["club"],
   "town_marker_ids": [
    "bouncer",
    "ckdoor"
@@ -2081,6 +2082,66 @@
    }
   },
   "props": [
+  {
+   "id": "staff_rota",
+   "room": "cadoor",
+   "bbox": [
+    150,
+    130,
+    130,
+    80
+   ],
+   "is": "staff rota board",
+   "reads_as": [
+    "dark frame",
+    "paper sheet",
+    "STAFF ROTA header",
+    "ruled lines of names"
+   ],
+   "key": true,
+   "wall": true
+  },
+  {
+   "id": "breaker_panel",
+   "room": "cadoor",
+   "bbox": [
+    640,
+    120,
+    150,
+    100
+   ],
+   "is": "breaker panel",
+   "reads_as": [
+    "grey steel box",
+    "dark inner window",
+    "PANEL label"
+   ],
+   "key": true,
+   "wall": true
+  },
+  {
+   "id": "staff_bench",
+   "room": "cadoor",
+   "bbox": [
+    580,
+    906,
+    160,
+    78
+   ],
+   "foot": [
+    580,
+    940,
+    160,
+    45
+   ],
+   "is": "staff rest bench with a drinks crate behind it",
+   "reads_as": [
+    "plank seat with a light front edge",
+    "two short legs",
+    "brown drinks crate behind"
+   ],
+   "key": true
+  },
    {
     "id": "teller_window",
     "room": "cacage",

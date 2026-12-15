@@ -79,6 +79,7 @@ class Building:
 
     def in_bld(s, k):
         if not k or k == 'town' or STREET_RE.match(k): return False
+        if k in (s.cfg.get('outside_rooms') or []): return False  # GGD-388: a room the building opens onto but is not part of (the Club Kitsune floor)
         return True
 
     async def room_info(s, k):

@@ -40074,7 +40074,7 @@ function ckTags(D) {
     out.push({ key: 'back:door', obj: [400, 1440, 520, 1504], ax: 500, ay: 1400, face: 0, R: 40, cls: ' ck', fn: function () { ckSnd('door'); c2Go('club', [320, 160, 0]); } });
     out.push({ key: 'back:kit', obj: [40, 1360, 110, 1480], ax: 100, ay: 1270, face: 0, R: 36, cls: ' ck', fn: ckKit });
     out.push({ key: 'back:stairs', obj: [548, 36, 608, 100], ax: 520, ay: 140, face: 3, R: 48, cls: ' ck', fn: ckStairs });
-    if (ckSt().f.ck6) out.push({ key: 'back:punk', lab: 'Talk', x: 460, y: 220, ax: 460, ay: 360, R: 70, fn: function () { scene(null, [['chinpira1', 'You think I feel like talking? Jin owns the club. That is all you get.']]); } });
+    if (ckSt().f.ck6 && !(window.FFF_CHELD && FFF_CHELD.hideTetsu())) out.push({ key: 'back:punk', lab: 'Talk', x: 460, y: 220, ax: 460, ay: 360, R: 70, fn: function () { scene(null, [['chinpira1', 'You think I feel like talking? Jin owns the club. That is all you get.']]); } });
   }
   return out;
 }
@@ -40225,7 +40225,7 @@ function ckBackPeople() {
   ckFoePut('ck4', 'c2_suit', 400, 640, Math.PI);
   ckFoePut('ck4', 'c2_suit', 150, 360, Math.PI / 2);
   ckFoePut('ck5', 'bouncer', 360, 540, Math.PI / 2);
-  if (!S.f.ck6) ckFoePut('ck6', 'chinpira1', 460, 300, 0); else ckPut('chinpira1', 440, 340, 0);
+  if (!S.f.ck6) ckFoePut('ck6', 'chinpira1', 460, 300, 0); else if (!(window.FFF_CHELD && FFF_CHELD.hideTetsu())) ckPut('chinpira1', 440, 340, 0); /* GGD-388 D3: gone after the boss */
   ckStrip();
 }
 function ckStrip() {
@@ -44853,7 +44853,7 @@ ckBackPeople = function () {
   ckFoePut('ck4', 'c2_suit', 196, 896, Math.PI / 2);            /* lounge, by the vendors' files */
   ckFoePut('ck4', 'c2_suit', 446, 904, Math.PI / 2);
   ckFoePut('ck5', 'bouncer', 340, 552, Math.PI / 2);            /* square in front of the office door */
-  if (!S.f.ck6) ckFoePut('ck6', 'chinpira1', 456, 236, Math.PI / 2); else ckPut('chinpira1', 440, 300, Math.PI / 2);
+  if (!S.f.ck6) ckFoePut('ck6', 'chinpira1', 456, 236, Math.PI / 2); else if (!(window.FFF_CHELD && FFF_CHELD.hideTetsu())) ckPut('chinpira1', 440, 300, Math.PI / 2); /* GGD-388 D3: Tetsu is gone from the office once he is beaten (CHELD) */
   ckStrip();
 };
 /* ---------- the floor suit: sight cone + eye meter ---------- */
@@ -69082,7 +69082,8 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     var k = room();
     try { staffDoor(k === 'town' && stripOpen() && at('hotel')); } catch (eD) {}
     if (k !== 'ckoff') { ['t', 'd'].forEach(function (q) { if (C_CAST[q]) { kill(C_CAST[q]); C_CAST[q] = null; } }); return; }
-    if (!C_CAST.t || !C_CAST.t.el || !C_CAST.t.el.parentNode) { C_CAST.t = npc('j6_tetsu', 500, 270, Math.PI / 2); try { waddle(C_CAST.t, 0, Math.PI / 2); } catch (e) {} }
+    if (window.FFF_CHELD && FFF_CHELD.hideTetsu()) { if (C_CAST.t) { kill(C_CAST.t); C_CAST.t = null; } } /* GGD-388 D3: beaten Tetsu leaves the desk (he stays only for the ice-pack story scene) */
+    else if (!C_CAST.t || !C_CAST.t.el || !C_CAST.t.el.parentNode) { C_CAST.t = npc('j6_tetsu', 500, 270, Math.PI / 2); try { waddle(C_CAST.t, 0, Math.PI / 2); } catch (e) {} }
     if (clubLive() && !tetsuDone() && (!C_CAST.d || !C_CAST.d.el || !C_CAST.d.el.parentNode)) C_CAST.d = npc('j6_cdealer', 220, 520, 0);
   }
   P6.popClub = popClub; P6.C_CAST = C_CAST;
@@ -76247,7 +76248,11 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     states: { fresh: function (e) { clr(e, ['mdep', 'seal_depot', 'lift']); }, before_boss: function (e) { clr(e, ['seal_depot']); e.ns = e.ns || {}; e.ns.cl = Object.assign(e.ns.cl || {}, DEPOT_KEYS); },
       after_boss: function (e) { this.before_boss(e); e.seal_depot = 1; e.mdep = e.mdep || {}; e.mdep.calm = 1; } } });
   BUILDING('casino_back', { name: 'Club Kitsune back rooms (casino)', type: 'base', owner: 'jin', entry: 'cadoor', rooms: ['cadoor', 'ckback', 'ckoff', 'cacage', 'cacam'], crew: '^(c2_suit|ck_dealer|ck_tetsu)', boss: 'ck_tetsu',
-    states: { fresh: function (e) { clr(e, ['ca']); }, ca_talk: function (e) { ca(e, { s: 'talk' }); }, ca_pitch: function (e) { ca(e, { s: 'pitch' }); }, ca_open: function (e) { ca(e, { s: 'open' }); }, ca_night: function (e) { ca(e, { s: 'night' }); },
+    states: { fresh: function (e) { clr(e, ['ca', 'down_ck']); try { delete SAVE.mb.c2_tetsu; } catch (eM) {} },
+      /* GGD-388 D3: the real win (dgAfter ck6 / Punk Tetsu, CHELD) sets down_ck + SAVE.mb.c2_tetsu; ckAfterPunk sets ck.slip/ledger, punk1, ckSlip, punkGone; every back-room group (ck1-ck6) and posted Suit is down */
+      after_boss: function (e) { var c = ckSt(), f = c2S().f; ['ck1', 'ck2', 'ck3', 'ck4', 'ck5', 'ck6'].forEach(function (k) { c.f[k] = 1; }); c.slip = 1; c.ledger = 1; c.shut = 0; c.fighting = 0;
+        ['hs_c_0', 'hs_c_1', 'hs_m_0', 'hs_m_1', 'ca_g_0', 'ca_g_1', 'punk1'].forEach(function (k) { f[k] = 1; }); e.ckSlip = 1; e.punkGone = 1; e.down_ck = 1; SAVE.mb = SAVE.mb || {}; SAVE.mb.c2_tetsu = 1; },
+      ca_talk: function (e) { ca(e, { s: 'talk' }); }, ca_pitch: function (e) { ca(e, { s: 'pitch' }); }, ca_open: function (e) { ca(e, { s: 'open' }); }, ca_night: function (e) { ca(e, { s: 'night' }); },
       cor_in: function (e) { ca(e, { s: 'night', cor: 'in' }); }, cor_past: function (e) { ca(e, { s: 'night', cor: 'past' }); }, betray: function (e) { ca(e, { s: 'night', cor: 'past', betray: 1 }); }, ledger: function (e) { ca(e, { s: 'night', cor: 'past', betray: 1, ledger: 1 }); } } });
   BUILDING('nails_arcade', { name: 'Ginko Sh\u014dtengai Arcade (Nails\u2019 base)', type: 'base', owner: 'nails', townSpot: 'lm_arcade', entry: 'arcade', rooms: ['arcade'], crew: '^(c2_punk|c2_hustler|mb2_arcade)', boss: 'mb2_arcade',
     states: { fresh: function (e) { clr(e, ['na', 'nat', 'seal_arcade']); }, before_boss: function (e) { clr(e, ['seal_arcade']); }, after_boss: function (e) { e.seal_arcade = 1; } } });
@@ -81701,18 +81706,20 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       wallBand(g, W2, 250, '#221c26', '#2c2430'); neonLine(g, [[90, 236], [W2 - 90, 236]], '#b03aa0', 3);
       door(g, 390, 110, 120, 140, 'BACK ROOMS', '#ff9ad8');
       box(g, 150, 130, 130, 80, '#2a2018', 3, 4); box(g, 158, 138, 114, 64, '#e8dcc0', 2, 2); tx(g, 'STAFF \u00b7 ROTA', 215, 152, 10, '#5a1a22', 900); [0, 1, 2, 3].forEach(function (i) { g.fillStyle = '#7a5a4a'; g.fillRect(170, 164 + i * 8, 90 - i * 10, 3); });
-      box(g, 640, 120, 150, 100, '#3a3e46', 3, 4); box(g, 652, 132, 126, 76, '#1a1c22', 2, 2); tx(g, 'PANEL', 715, 170, 11, '#9fd8ff', 800);
+      box(g, 640, 120, 150, 100, '#3a3e46', 3, 4); box(g, 652, 132, 126, 76, '#1a1c22', 2, 2); tx(g, 'PANEL', 715, 146, 11, '#9fd8ff', 800); /* GGD-388 D3: a row of labelled breaker switches (marker-lettered) so the panel reads as a panel */ [0, 1, 2, 3, 4, 5].forEach(function (i) { var sx = 660 + i * 20, up = i % 3 === 1; g.fillStyle = '#d8d4c8'; g.fillRect(sx, 160, 14, 26); g.strokeStyle = INK; g.lineWidth = 2; g.strokeRect(sx, 160, 14, 26); g.fillStyle = i === 5 ? '#c8283a' : '#4a4e58'; g.fillRect(sx + 2, up ? 162 : 174, 10, 10); g.fillStyle = i % 2 ? '#7fe08a' : '#f0c040'; g.fillRect(sx + 4, 192, 6, 4); });
       crates(g, 160, 520, 150, 90); crates(g, 600, 720, 150, 90); kegs(g, 170, 880); kegs(g, 640, 470);
       box(g, 120, 300, 60, 140, '#3a3040', 2.5, 3); box(g, 720, 300, 60, 140, '#3a3040', 2.5, 3); /* lockers */
+      /* GGD-388 D3: the staff bench (the corridor's Rest spot), a drinks crate behind it */ box(g, 600, 906, 64, 40, '#5a3a22', 2.5, 3); box(g, 580, 940, 160, 20, '#8a5e36', 3, 3); box(g, 580, 940, 160, 6, '#a8784a', 2, 3); box(g, 592, 960, 12, 24, '#4a3020', 2, 2); box(g, 716, 960, 12, 24, '#4a3020', 2, 2);
       lamp(g, 300); lamp(g, 620); shellWalls(g, 250, W2, H2); };
     PP.cadoor_size = [900, 1100];
     P6.roomDef('cadoor', 'Club Kitsune \u00b7 service corridor', 'ck_backroom', { w: 900, h: 1100, open: [[90, 250, 810, 1050], [390, 1050, 510, 1100]],
-      block: [[160, 494, 310, 610], [600, 694, 750, 810], [150, 860, 260, 900], [620, 450, 730, 490], [120, 300, 180, 440], [720, 300, 780, 440]],
-      spots: [{ id: 'ca_bk_door', r: [390, 110, 510, 250], at: [450, 300], face: 3, lab: 'Back rooms' }] });
+      block: [[160, 494, 310, 610], [600, 694, 750, 810], [150, 860, 260, 900], [620, 450, 730, 490], [120, 300, 180, 440], [720, 300, 780, 440], [580, 940, 740, 985]],
+      spots: [{ id: 'ca_bk_door', r: [390, 110, 510, 250], at: [450, 300], face: 3, lab: 'Back rooms' }, /* GGD-388 D3: the corridor's own interactables (lines in CHELD) */
+        { id: 'ca_rota', r: [150, 130, 280, 210], at: [215, 300], face: 3, lab: 'Look' }, { id: 'ca_panel', r: [640, 120, 790, 220], at: [700, 300], face: 3, lab: 'Look' }, { id: 'ca_rest', r: [580, 906, 740, 985], at: [660, 1020], face: 3, lab: 'Rest' }] });
     P6.SURF.cadoor = 'concrete';
     try { root.FFF_AMB_X.cadoor = { top: 'rgba(200,90,220,.16)', bot: 'rgba(20,10,30,.36)', rain: 0, motes: 4, lamps: [[300, 206, '255,210,140', 70, 0.28, 'lamp'], [620, 206, '255,210,140', 70, 0.28, 'lamp']] }; } catch (eA) {}
     P6.OPEN.cadoor = function () { return nailsRun(); };
-    P6.innerBack.cadoor = function () { try { c2Go('club', [300, 240, 0]); } catch (e) { evc('err:back:' + (e && e.message)); } };
+    P6.innerBack.cadoor = function () { try { P6.enterRoom('club', [300, 240, 0]); /* GGD-388 D3: the corridor door fades and plays the door sound like every other door */ } catch (e) { evc('err:back:' + (e && e.message)); } };
     /* S5 heist rooms behind the Ginko arcade (Nails' route only, while 'The Toll Comes Due' is open) */
     function rack(g, x, y, w, h, col) { box(g, x, y, w, h, '#4a3a2a', 3, 3); for (var r = 0; r < 3; r++) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x + 4, y + 8 + r * (h / 3), w - 8, 4);
         for (var i = 0; i < Math.floor((w - 16) / 26); i++) { var cx = x + 14 + i * 26, cy = y + 16 + r * (h / 3); box(g, cx, cy, 20, h / 3 - 18, ['#ff7ab0', '#7ad0ff', '#ffd860', '#9aff9a'][(i + r) % 4], 1.5, 6); ell(g, cx + 10, cy + 6, 6, 6, '#fff4f8', 1); } } }
@@ -82417,13 +82424,14 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var gl2 = 0; function glints2() { if (gl2 || typeof GL === 'undefined' || !GL || !GL.prov || typeof glintReg !== 'function') return; gl2 = 1; glintReg('hs_lounge', function () { try { if (room() !== 'ckback' || !houseRun()) return; glintAt(120, 560, 'look', 'hs:shelf'); if (!ckSt().kit) glintAt(75, 1366, 'kit', 'hs:kit'); } catch (e) {} }); }
   var cf2 = c2Frame; c2Frame = function () { var r = cf2.apply(this, arguments); try { if (!gl2) glints2(); } catch (e) {} return r; };
   /* ---------------- the Map: a floor plan of the back rooms (lounge, cash cage, camera room, office) ---------------- */
-  var PLAN = { ckback: [1.05, 0, 0.9, 3.0, 'Back lounge'], cacage: [0, 2.1, 0.95, 0.9, 'Cash cage'], cacam: [2.05, 2.1, 0.95, 0.9, 'Camera room'], ckoff: [2.05, 0, 0.95, 0.9, 'Office'] };
-  var PDOOR = { ckback: [[500, 1470], [578, 70], [108, 1028], [544, 1028]], cacage: [[450, 880]], cacam: [[450, 880]], ckoff: [[500, 880]] };
+  var PLAN = { ckback: [1.05, 0, 0.9, 3.0, 'Back lounge'], cacage: [0, 2.1, 0.95, 0.9, 'Cash cage'], cacam: [2.05, 2.1, 0.95, 0.9, 'Camera room'], ckoff: [2.05, 0, 0.95, 0.9, 'Office'], cadoor: [0, 0.55, 0.95, 1.25, 'Corridor'], club: [0, 3.2, 3.0, 0.7, 'Club floor'] }; /* GGD-388 D3: the service corridor and the club floor join the plan */
+  var PDOOR = { ckback: [[500, 1470], [578, 70], [108, 1028], [544, 1028]], cacage: [[450, 880]], cacam: [[450, 880]], ckoff: [[500, 880]], cadoor: [[450, 180], [450, 1080]], club: [[300, 70], [300, 2120]] };
   function rsz(k) { var D = dOf(k) || {}; return [D.w || 1000, D.h || 900]; }
-  function houseMap() { var cur = room(), h = '<div class="pmap lmap hsmap"><svg viewBox="-0.1 -0.1 3.2 3.25" preserveAspectRatio="xMidYMid meet" aria-label="Club Kitsune back rooms floor plan">';
+  function houseMap() { var cur = room(), h = '<div class="pmap lmap hsmap"><svg viewBox="-0.1 -0.1 3.2 4.05" preserveAspectRatio="xMidYMid meet" aria-label="Club Kitsune back rooms floor plan">';
+    h += '<line class="dl" x1="1.5" y1="3.0" x2="1.5" y2="3.2"/><line class="dl" x1="0.95" y1="1.2" x2="1.05" y2="1.2"/>';
     h += '<line class="dl" x1="0.95" y1="2.55" x2="1.05" y2="2.55"/><line class="dl" x1="1.95" y1="2.55" x2="2.05" y2="2.55"/><line class="dl" x1="1.95" y1="0.1" x2="2.05" y2="0.3"/>';
     Object.keys(PLAN).forEach(function (k) { var p = PLAN[k], z = rsz(k);
-      h += '<rect class="seen' + (k === 'ckback' ? ' safe' : '') + (k === cur ? ' cur' : '') + (k === 'ckoff' ? ' boss' : '') + '" x="' + p[0] + '" y="' + p[1] + '" width="' + p[2] + '" height="' + p[3] + '" rx="0.06"/>';
+      h += '<rect class="seen' + (k === 'ckback' || (k === 'cadoor' && !(root.FFF_CA && FFF_CA.casLive && FFF_CA.casLive())) ? ' safe' : '') + (k === cur ? ' cur' : '') + (k === 'ckoff' ? ' boss' : '') + '" x="' + p[0] + '" y="' + p[1] + '" width="' + p[2] + '" height="' + p[3] + '" rx="0.06"/>';
       h += '<text x="' + (p[0] + p[2] / 2).toFixed(3) + '" y="' + (p[1] + p[3] / 2 + 0.05).toFixed(3) + '">' + p[4] + '</text>';
       (PDOOR[k] || []).forEach(function (d) { h += '<circle class="dr" cx="' + (p[0] + d[0] / z[0] * p[2]).toFixed(3) + '" cy="' + (p[1] + Math.min(1, d[1] / z[1]) * p[3]).toFixed(3) + '" r="0.05"/>'; }); });
     if (PLAN[cur] && W.ryo) { var p = PLAN[cur], z = rsz(cur); h += '<circle class="you" cx="' + (p[0] + Math.max(0, Math.min(1, W.ryo.x / z[0])) * p[2]).toFixed(3) + '" cy="' + (p[1] + Math.max(0, Math.min(1, W.ryo.y / z[1])) * p[3]).toFixed(3) + '" r="0.07"/>'; }
@@ -100090,6 +100098,82 @@ root.c2TerrOwner = c2TerrOwner;
   } catch (eT) { try { ev('world:gheld:err:' + (eT && eT.message)); } catch (e9) {} }
 })();
 /* GHELD_END */
+/* CHELD_BEGIN (GGD-388 D3, Erik t2487u/t2493u): the Club Kitsune back rooms after the boss (Punk Tetsu, ck6) follow who holds them, modelled on DHELD/GHELD.
+ * Holder = the boss whose crew took the seal on this run (run_fac arc->Nails, neo->Jin, bat->Goda, dep->Masa). While a crew holds them: the club floor is unchanged
+ * (games, bar, coat check all open), the staff door, the street staff door and the corridor's BACK ROOMS door are "crew only" with a sign in the holder's colour,
+ * and Tetsu is gone from his desk (he stays only for the ice-pack story scene). Not while Nails' casino job or the hotel story beat is live. Happy (all open) after Kagero.
+ * Also: the service corridor's interactables (staff rota, panel, the staff bench Rest), their sparkles, the club floor's light sparkles, and the real win's flags
+ * (e.down_ck + SAVE.mb.c2_tetsu, like down_bat / SAVE.mb.mb2_sento). */
+(function () {
+  try {
+  var root = window;
+  if (typeof c2S !== 'function' || typeof c2Pop !== 'function' || typeof c2ActC !== 'function') { try { ev('world:cheld:skip'); } catch (e0) {} return; }
+  var HOLD = { arc: 'nails', neo: 'jin', bat: 'goda', dep: 'masa' }, NAME = { nails: 'Nails', jin: 'Jin', goda: 'G\u014dda', masa: 'Masa' };
+  var COL = { nails: '#c8283a', masa: '#1f7a72', goda: '#e8a828', jin: '#4070dc' };
+  function tk(lines, done) { W.dlg = true; scene(null, lines, function () { W.dlg = false; if (done) done(); }); }
+  function E() { try { return c2S().e || {}; } catch (e) { return {}; } }
+  function S() { try { return c2S() || {}; } catch (e) { return {}; } }
+  function room() { try { return c2Room(); } catch (e) { return ''; } }
+  function evn(t) { try { ev('world:cheld:' + t); } catch (e) {} }
+  function happy() { try { return !!(SAVE.mb && SAVE.mb.c2_boss); } catch (e) { return false; } }
+  function beaten() { var s = S(), e = E(); try { if (e.down_ck) return true; if (s.ck && s.ck.f && s.ck.f.ck6) return true; if (s.f && s.f.punk1) return true; var P6 = root.FFF_S2P6; if (P6 && P6.J && P6.J().tetsu) return true; } catch (x) {} return false; }
+  function clubLive() { try { var P6 = root.FFF_S2P6; return !!(P6 && P6.qOn && P6.stg && P6.qOn() && P6.stg() === 'hotel'); } catch (e) { return false; } }
+  function caLive() { try { var CA = root.FFF_CA; return !!(CA && CA.casLive && CA.casLive()); } catch (e) { return false; } }
+  var CH = root.FFF_CHELD = { v: 1, just: null };
+  /* Tetsu leaves his desk once he is beaten, except in the ice-pack story scene (the hotel beat) and in the visit where he was just beaten (his own lines play first) */
+  function hideTetsu() { return beaten() && !clubLive() && !caLive() && !CH.just; }
+  function holder() { if (!beaten() || happy() || caLive() || clubLive()) return null; return HOLD[E().run_fac] || null; }
+  CH.holder = holder; CH.beaten = beaten; CH.hideTetsu = hideTetsu; CH.happy = happy;
+  function map() { return document.getElementById('wimap') || document.getElementById('world'); }
+  var PROPS = [];
+  function clear() { PROPS.forEach(function (c) { if (c && c.parentNode) c.remove(); }); PROPS = []; }
+  function decal(id, x, y, w, h, z, fn) { var m = map(); if (!m) return null; var c = document.createElement('canvas'); c.width = w; c.height = h; c.id = id; c.className = 'cheld';
+    c.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;z-index:' + z + ';pointer-events:none'; var g = c.getContext('2d'); g.lineJoin = g.lineCap = 'round'; fn(g, w, h); m.appendChild(c); PROPS.push(c); return c; }
+  function pSign(o) { return function (g, w, h) { g.fillStyle = '#efe6cf'; g.fillRect(2, 2, w - 4, h - 4); g.strokeStyle = COL[o]; g.lineWidth = 4; g.strokeRect(4, 4, w - 8, h - 8);
+    g.fillStyle = COL[o]; g.font = 'bold 15px sans-serif'; g.textAlign = 'center'; g.fillText('CREW ONLY', w / 2, 24); g.font = 'bold 12px sans-serif'; g.fillStyle = '#2a1a10'; g.fillText('\u95a2\u4fc2\u8005\u4ee5\u5916\u7acb\u5165\u7981\u6b62', w / 2, 42);
+    g.fillStyle = '#888'; g.beginPath(); g.arc(10, 10, 2, 0, 6.3); g.arc(w - 10, 10, 2, 0, 6.3); g.fill(); }; }
+  function paint() { clear(); var k = room(), o = holder(); if (!o) return;
+    if (k === 'club') decal('chSign', 236, 40, 128, 50, 120, pSign(o));
+    if (k === 'cadoor') decal('chSign2', 386, 150, 128, 50, 120, pSign(o));
+    evn('paint:' + k + ':' + o); }
+  var popH = c2Pop; c2Pop = function () { var r = popH.apply(this, arguments); try { if (CH.just && room() !== CH.just) CH.just = null; paint(); } catch (e) { evn('err:pop:' + (e && e.message)); } return r; };
+  function crewOnly(o, A) { var on = A === 'ca_bk_door' ? 'taped across the BACK ROOMS door' : 'taped across the staff door';
+    try { tk([['', '<p class="dim">A sign in ' + NAME[o] + '\u2019s colours is ' + on + ': CREW ONLY.</p>'], ['aoi', '{quiet}Their rooms now. The floor\u2019s still open.{/quiet}']]); } catch (e) {} evn('crew_only:' + o + ':' + A); return true; }
+  function heal() { var full = SAVE.hp >= MAXHP;
+    if (caLive()) return tk([['aoi', '{quiet}Not with a guard walking the corridor. Later.{/quiet}']]);
+    tk(full ? [['aoi', 'You\u2019re fine. Sit a second anyway.'], ['', '<p class="dim">Ryo sits on the staff bench. The bass from the floor hums through the wall.</p>']]
+      : [['', '<p class="dim">Ryo drops onto the staff bench. Aoi digs a cold can of oolong out of the crate behind it.</p>'], ['aoi', 'Drink. Then we go.']], function () {
+      if (full) return; var L1 = C2_HEAL_LBL; C2_HEAL_LBL = 'Cold oolong\u2026'; try { c2Heal(0); } finally { C2_HEAL_LBL = L1; } evn('rest:heal'); });
+    return true; }
+  var actH = c2ActC; c2ActC = function (k, a) { try { var A = String(a || ''), o = holder(), r = room();
+      if (o && (A === 'j6_e_ckoff' || A === 'ca_bk_door')) return crewOnly(o, A);
+      if (r === 'cadoor') {
+        if (A === 'ca_bk_door' && !caLive()) { tk([['', '<p class="dim">The BACK ROOMS door. Bolted from the other side tonight.</p>'], ['ryo', 'Nobody back there wants company.']]); return true; }
+        if (A === 'ca_rota') { tk([['', '<p class="dim">STAFF \u00b7 ROTA. Bar, floor, door, cage. One column just says \u201cT.\u201d with every night ticked.</p>'], ['aoi', 'Tetsu never takes a night off. Of course he doesn\u2019t.']]); return true; }
+        if (A === 'ca_panel') { tk([['', '<p class="dim">The breaker panel. Every switch is labelled in marker: FLOOR, BAR, CAGE, CAMS. The CAMS switch has tape over it.</p>'], ['ryo', 'Someone didn\u2019t want that one flipped by accident.']]); return true; }
+        if (A === 'ca_rest') return heal();
+      }
+      if (r === 'ckoff' && A === 'j6_ck_desk' && hideTetsu()) { tk([['', '<p class="dim">Tetsu\u2019s desk. The chair is empty. A melted ice pack sits in a puddle on the blotter.</p>']]); return true; }
+    } catch (e) { evn('err:act:' + (e && e.message)); } return actH.apply(this, arguments); };
+  var inst = 0; function install() { if (inst || typeof ckStaff !== 'function') return !!inst; inst = 1;
+    var cs0 = ckStaff; ckStaff = function () { var o = holder(); if (o) return crewOnly(o, 'staff'); return cs0.apply(this, arguments); };
+    if (typeof ckBackEnter === 'function') { var cb0 = ckBackEnter; ckBackEnter = function () { var o = holder(); if (o && room() !== 'ckback') return crewOnly(o, 'staff'); return cb0.apply(this, arguments); }; }
+    if (typeof dgAfter === 'function') { var da = dgAfter; dgAfter = function (win, stt) { var r = da.apply(this, arguments);
+      try { var c = stt && stt.ctx; if (win && c && (String(c.dgk || '') === 'ck6' || c.j6nm === 'Punk Tetsu')) { var e = E(); e.down_ck = 1; SAVE.mb = SAVE.mb || {}; SAVE.mb.c2_tetsu = 1; CH.just = room(); try { save(); } catch (x) {} evn('down'); } } catch (e2) {} return r; }; }
+    evn('installed'); return true; }
+  if (!install()) setTimeout(install, 0);
+  /* sparkles: very light on every corridor and club-floor interactable; the BACK ROOMS door (corridor) and the staff door (floor) go medium-heavy only while they are the casino job's target */
+  function gl() { if (typeof glintReg !== 'function' || typeof glintAt !== 'function') return false;
+    glintReg('cheld', function () { try { var k = room();
+      if (k === 'cadoor') { var cl = caLive(); glintAt(215, 154, 'look', 'ch:ca_rota'); glintAt(715, 144, 'look', 'ch:ca_panel'); glintAt(660, 930, 'look', 'ch:ca_rest'); /* a door never gets a sparkle (BUILDING_STANDARD, Erik Dec 14) */ }
+      if (k === 'club' && typeof ckSeats === 'function') { ckSeats().forEach(function (s) { glintAt((s.obj[0] + s.obj[2]) / 2, s.obj[1] + 24, 'look', 'ch:' + s.id); });
+        glintAt(128, 104, 'look', 'ch:bar'); glintAt(484, 174, 'look', 'ch:cage'); glintAt(106, 1884, 'look', 'ch:coat'); }
+    } catch (e) {} }); return true; }
+  if (!gl()) setTimeout(gl, 0);
+  evn('on');
+  } catch (eAll) { try { root.__CHELD_ERR = (eAll && eAll.stack) || String(eAll); ev('world:cheld:err:init:' + (eAll && eAll.message)); } catch (e2) {} }
+})();
+/* CHELD_END */
 /* LIFT_BEGIN (GGD-384, Erik Dec 14, 2026): Masa's depot stakes, "The Lift", on EVERY route (docs/BUILDING_STANDARD.md section 19, items 1-9).
  * Masa runs night freight up the lift to the Tower roof ("Up. Always up."). Same pattern as Ch1's hush (LIB_HUSH / HUSH_BOSS {hpPerLost 5, freeAt 2}).
  *  FAIL (a shipment goes up, live, with a line and a chip bump): a Rider patrol in a dock room (yard, loading bay, crate stacks, bike bay) spots Ryo
