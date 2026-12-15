@@ -32670,7 +32670,7 @@ function c2Lm() { var k = c2Room(); return k && C2LM[k] ? k : null; }
 function c2DoorOf(k) { if (k === 'gym' || k === 'clinic') return C2W.doors[k]; var L = C2LM[k]; if (!L) return C2W.doors.clinic;
   if (C2W.locked && C2W.locked[L.door]) { var q = C2W.locked[L.door]; return { r: q.r, at: q.at, out: [q.at[0], q.at[1]] }; } return C2W.doors[L.door]; }
 function c2Seals() { var S = c2S(); return C2LMK.filter(function (k) { return S.e['seal_' + k]; }).length; }
-function c2LmOpen(k) { var S = c2S(); if (k === 'roof') return c2Seals() >= C2LMK.length; return S.q[CQ.locks] != null || !!S.e.ch2done; }
+function c2LmOpen(k) { var S = c2S(); if (k === 'roof') return c2Seals() >= C2LMK.length; return S.q[CQ.locks] != null || !!S.e.ch2done || (k === 'arcade' && !!S.e.seal_arcade); } /* GGD-388: a beaten arcade stays open (any holder, happy) */
 /* GGD-362 boss door hint (mock363 F, Erik approved): only while Ryo is near an open boss landmark door in the Ch2 town whose boss is still up.
  * Recommended = the boss's fixed level - 1 (Masa Lv 6 -> 5). Amber when the party is under it, gold "Ready" at or above. Bosses never scale. */
 var BDH = { el: null, k: '' };
@@ -54454,6 +54454,8 @@ var GINKO = (function () {
     /* GGD-328: Jin's "Short Cup" opens the Game Center door on his run; the guard steps aside (c2DoorGuardOpen is only the exported wrapper, this local check is what placeGuards / the tap refusals use) */
     try { if (lm === 'game' && window.FFF_JR && typeof window.FFF_JR.gcOpen === 'function' && window.FFF_JR.gcOpen()) return true; } catch (eJ) {}
     var e = guardFlags();
+    /* GGD-388: once Nails is beaten (any holder, and the happy state after Kagero) his door man no longer turns Ryo away; before the boss nothing changes */
+    try { if (lm === 'arcade' && (e.seal_arcade || (SAVE.mb && SAVE.mb.mb2_arcade))) return true; } catch (eA) {}
     if (e['baseOpen_' + (GUARD_GANG[lm] || '')]) return true;
     if (e['guardGone_' + lm]) return true;
     var g = window.c2DoorGuard(lm);
@@ -76311,7 +76313,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       ca_talk: function (e) { ca(e, { s: 'talk' }); }, ca_pitch: function (e) { ca(e, { s: 'pitch' }); }, ca_open: function (e) { ca(e, { s: 'open' }); }, ca_night: function (e) { ca(e, { s: 'night' }); },
       cor_in: function (e) { ca(e, { s: 'night', cor: 'in' }); }, cor_past: function (e) { ca(e, { s: 'night', cor: 'past' }); }, betray: function (e) { ca(e, { s: 'night', cor: 'past', betray: 1 }); }, ledger: function (e) { ca(e, { s: 'night', cor: 'past', betray: 1, ledger: 1 }); } } });
   BUILDING('nails_arcade', { name: 'Ginko Sh\u014dtengai Arcade (Nails\u2019 base)', type: 'base', owner: 'nails', townSpot: 'lm_arcade', entry: 'arcade', rooms: ['arcade'], crew: '^(c2_punk|c2_hustler|mb2_arcade)', boss: 'mb2_arcade',
-    states: { fresh: function (e) { clr(e, ['na', 'nat', 'seal_arcade']); naFlags(0); }, before_boss: function (e) { clr(e, ['seal_arcade']); naFlags(0); }, after_boss: function (e) { e.seal_arcade = 1; naFlags(1); } } });
+    states: { fresh: function (e) { clr(e, ['na', 'nat', 'seal_arcade']); naFlags(0); }, before_boss: function (e) { clr(e, ['seal_arcade']); naFlags(0); }, after_boss: function (e) { e.seal_arcade = 1; naFlags(1); if (e.run_fac === 'arc' && (!e.n13 || e.n13 === 'cut')) e.n13 = 'done'; /* Nails' own route: Flip's opening walk is long past by now */ } } });
   BUILDING('gc_back', { name: 'Neon Game Center back rooms', type: 'base', owner: 'jin', entry: 'gcback', rooms: ['gcback', 'gccard', 'gccam'], crew: '^(c2_suit|j6_)', boss: '',
     states: { fresh: function (e) { clr(e, ['seal_game', 'jb']); }, before_boss: function (e) { clr(e, ['seal_game']); }, after_boss: function (e) { e.seal_game = 1; } } });
   BUILDING('kissa_gekko', { name: 'Kissa Gekko (coffee house)', type: 'shop', owner: '', entry: 'gekko', rooms: ['gekko'], crew: '^$', boss: '', states: { fresh: function (e) {} } });
@@ -100356,7 +100358,7 @@ root.c2TerrOwner = c2TerrOwner;
   var HOLD = { arc: 'nails', neo: 'jin', bat: 'goda', dep: 'masa' }, NAME = { nails: 'Nails', jin: 'Jin', goda: 'G\u014dda', masa: 'Masa' };
   var COL = { nails: '#c8283a', masa: '#1f7a72', goda: '#e8a828', jin: '#4070dc' }, RGB = { nails: '214,36,58', masa: '31,122,114', goda: '232,168,40', jin: '64,112,220' };
   var GUARD = { nails: 'c2_punk', jin: 'c2_suit', masa: 'c2_boso', goda: 'c2_hustler' }, SIGNTX = { nails: 'NAILS', jin: 'JIN', masa: 'MASA', goda: 'G\u014cDA' };
-  var LINE = 1372, POSTS = [[1326, 520], [1326, 680]], REG = [['npc_fence', 300, 560], ['npc_fence2', 1010, 720]], HAND = ['npc_stall', 1196, 372];
+  var LINE = 1372, POSTS = [[1326, 520], [1326, 680]], REG = [['npc_fence', 300, 560], ['npc_fence2', 1010, 720]], HAND = ['npc_stall', 1250, 404];
   var CREWL = {
     nails: ['Nails says you\u2019re fine in the Hall. Past the rope is ours.', 'Toll\u2019s still on, but not for you. Boss\u2019s orders.'],
     jin: ['Mr. Jin says the Hall stays open. Past the rope, please don\u2019t.', 'We keep the books for the stalls now. Very tidy.'],
@@ -100369,6 +100371,8 @@ root.c2TerrOwner = c2TerrOwner;
   function holder() { try { if ((typeof chN === 'function' && chN() !== 2) || !E().seal_arcade || happy()) return null; return HOLD[E().run_fac] || null; } catch (e) { return null; } }
   function tk(lines, done) { W.dlg = true; W.path = []; try { if (W.ryo) W.ryo.v = 0; } catch (e) {} scene(null, lines, function () { W.dlg = false; if (done) done(); }); }
   var AH = root.FFF_AHELDH = { v: 1, holder: holder, LINE: LINE };
+  /* landing through the town door: Ryo lands a little further in so Aoi (65 px behind him) is clear of the exit doorway (575-705 x 870-950) */
+  try { var DL = INT[C2R.arcade]; if (DL && DL['in'] && DL['in'][1] > 790) DL['in'] = [DL['in'][0], 740].concat(DL['in'].slice(2)); } catch (eL) {}
   function map() { return (W.ryo && W.ryo.el && W.ryo.el.parentNode) || document.getElementById('wimap') || document.getElementById('world'); }
   var PROPS = [], NPCS = [];
   function clear() { PROPS.forEach(function (c) { if (c && c.parentNode) c.remove(); }); PROPS = []; NPCS.forEach(function (s) { try { if (s.el && s.el.parentNode) s.el.remove(); } catch (e) {} }); NPCS = [];
@@ -100391,7 +100395,7 @@ root.c2TerrOwner = c2TerrOwner;
   function npc(id, x, y, fa) { try { if (typeof c2Npc !== 'function') return null; var s = c2Npc(id, x, y, fa == null ? Math.PI / 2 : fa); if (!s) return null; s.el.classList.add('aheldh'); s.el.dataset.npc = id; NPCS.push(s); if (W.ints) W.ints.push({ el: s.el }); return s; } catch (e) { evn('err:npc:' + id + ':' + (e && e.message)); return null; } }
   function purple(s, o) { try { var L = root.FFF_TERR && root.FFF_TERR.look; if (L && s) L(s, o, 'N'); } catch (e) {} }
   var GD = null, UT = 0;
-  function frontGuard(o, D) { var s = npc(GUARD[o], D[0] + 110, D[1] + 16, Math.PI / 2); if (!s) return; s.unfightable = 1; GD = s; s.el.style.pointerEvents = 'auto';
+  function frontGuard(o, D) { var s = npc(GUARD[o], D[0] + 252, D[1] + 16, Math.PI / 2); /* right of the HELD BY sign, never in front of it */ if (!s) return; s.unfightable = 1; GD = s; s.el.style.pointerEvents = 'auto';
     s.el.addEventListener('click', function () { if (W.dlg || W.cut) return; try { tk([['aoi', NAME[o] + '\u2019s crew holds this door now. The Hall inside is still open.']]); } catch (e) {} evn('guard:talk:' + o); }); evn('guard:' + o); }
   function uneasy() { clearInterval(UT); UT = setInterval(function () { if (room() !== 'arcade' || !holder()) { clearInterval(UT); return; } if (W.dlg || W.cut) return;
       NPCS.forEach(function (s) { if (s.ahReg && s.el && s.el.isConnected && Math.random() < 0.5) try { bubbleOn(s, '\u2026'); } catch (e) {} }); }, 4200); }
