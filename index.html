@@ -54263,7 +54263,7 @@ var GINKO = (function () {
     if (t.fn && lab !== 'Enter') return false;
     if (/n13gekko|c2gym|c2cli/.test(key) || /n13gekko|c2gym|c2cli/.test(act)) return true;
     if (/:lm_/.test(key) || /^lm_/.test(act)) return true;
-    if ((/lk_depot/.test(key) || act === 'lk_depot') && lab === 'Enter') return true;
+    if (/lk_depot/.test(key) || act === 'lk_depot') return true; /* GGD-388 (GGD-385 doors rule): the yard gate is a door in every state (Look / Yard gate), never a marker */
     return lab === 'Enter';
   }
   if (typeof c2Tags === 'function' && !c2Tags._v6551silent) {
@@ -66423,7 +66423,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     props: [
       { t: 'pallet', x: 160, y: 950, w: 180, d: 100, load: 1 }, { t: 'pallet', x: 1240, y: 420, w: 180, d: 90, load: 1 },
       { t: 'forklift', x: 1000, y: 700, lit: 1, ins: { id: 'fork', lab: 'Look', fx: 'horn', say: [['', 'A forklift with the key still in it. Ryo taps the horn. It honks like a goose.'], ['aoi', 'Kazan.']] } },
-      { t: 'jack', x: 420, y: 560 },
+      { t: 'jack', x: 420, y: 560, ins: { id: 'jack', lab: 'Look', fx: 'rattle', say: [['', 'A pallet jack with one bad wheel. Ryo pumps the handle. It squeaks and sinks back down.']] } },
       { t: 'cartons', x: 1240, y: 985, w: 230, d: 60, n: 5, hi: 2 },
       { t: 'crates', x: 300, y: 400, w: 220, d: 70, n: 3, hi: 1 }
     ] };
@@ -66431,8 +66431,8 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     wall: function (g, r) { doorN(g, 175, '\u8377\u5f79'); doorN(g, 1312, '\u51b7\u51cd', 'strip'); sign(g, 560, 50, 480, 54, '#2a2a30', '\u7a4d\u8377\u53b3\u7981 \u00b7 \u30d5\u30a9\u30fc\u30af\u512a\u5148', '#e0b02a', 26); wallLamp(g, 780, 180); },
     floor: function (g, r) { lane(g, [[620, 360], [620, 1060]], '#e0b02a', 6, r); lane(g, [[980, 360], [980, 1060]], '#e0b02a', 6, r); oil(g, 800, 760, 60, r); for (var i = 0; i < 12; i++) { g.fillStyle = 'rgba(190,150,90,.35)'; g.fillRect(650 + r() * 300, 400 + r() * 600, 12, 3); } },
     props: [
-      { t: 'crates', x: 140, y: 520, w: 420, d: 80, n: 5, hi: 2 }, { t: 'crates', x: 140, y: 760, w: 420, d: 80, n: 5, hi: 2, col: '#8f6a40' }, { t: 'crates', x: 140, y: 960, w: 300, d: 70, n: 3, hi: 1 },
-      { t: 'crates', x: 1040, y: 520, w: 420, d: 80, n: 5, hi: 2, col: '#9a7a50' }, { t: 'crates', x: 1040, y: 760, w: 420, d: 80, n: 5, hi: 2 },
+      { t: 'crates', x: 140, y: 520, w: 420, d: 80, n: 5, hi: 2, ins: { id: 'tally', lab: 'Look', fx: 'papers', say: [['', 'Somebody chalked a tally on the end crate. Forty-one loads this week. Next to it, in smaller chalk: \u201cGO HOME, MASA.\u201d'], ['aoi', 'Nobody\u2019s going home.']] } }, { t: 'crates', x: 140, y: 760, w: 420, d: 80, n: 5, hi: 2, col: '#8f6a40' }, { t: 'crates', x: 140, y: 960, w: 300, d: 70, n: 3, hi: 1 },
+      { t: 'crates', x: 1040, y: 520, w: 252, d: 80, n: 3, hi: 2, col: '#9a7a50' /* GGD-388: was w 420 n 5, its body blocked the Cold store door, so coming back landed 227 px off the door */ }, { t: 'crates', x: 1040, y: 760, w: 420, d: 80, n: 5, hi: 2 },
       { t: 'crate', x: 1160, y: 960, w: 130, d: 70, H: 90, lab: '\u8ca8\u7269', col: '#7a8a8e', ins: { id: 'graycrate', lab: 'Look', fx: 'rattle', say: [['', 'One crate is painted gray. No stencil, no destination. Something inside shifts when Ryo leans on it.'], ['aoi', 'Leave it. It goes up. They always go up.']] } }
     ] };
   L.dcold = { lights: [[630, 300, 500, '170,220,255'], [800, 800, 480, '190,230,255']], sh: { floor: '#7d8a94', wall: 'frost', side: '#566370', seed: 15, kick: '#5b6b78' }, cold: 1,
@@ -66440,7 +66440,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     floor: function (g, r) { g.fillStyle = 'rgba(220,235,245,.18)'; g.fillRect(112, WALL, RW - 224, SOUTH - WALL); for (var i = 0; i < 40; i++) { g.fillStyle = 'rgba(255,255,255,' + (0.05 + r() * 0.12) + ')'; g.beginPath(); g.ellipse(120 + r() * 1360, 360 + r() * 680, 20 + r() * 60, 6 + r() * 12, 0, 0, 7); g.fill(); } doorSide(g, 'e', 500, 875, '\u90e8\u54c1', 'strip'); },
     props: [
       { t: 'hang', x: 420, y: 150, w: 700, n: 7, solid: 0 },
-      { t: 'rack', x: 340, y: 440, w: 280, d: 60, H: 230, lv: 3, stock: 'ice' }, { t: 'rack', x: 1180, y: 440, w: 280, d: 60, H: 230, lv: 3, stock: 'ice' },
+      { t: 'rack', x: 340, y: 440, w: 280, d: 60, H: 230, lv: 3, stock: 'ice', ins: { id: 'shelf', lab: 'Look', fx: 'frost', say: [['', 'Shelves of frozen boxes. Ryo touches one and his fingers stick to it for a second.'], ['ryo', 'Cold.']] } }, { t: 'rack', x: 1180, y: 440, w: 280, d: 60, H: 230, lv: 3, stock: 'ice' },
       { t: 'ice', x: 400, y: 880, w: 200, d: 60, n: 3, fish: 1, ins: { id: 'tuna', lab: 'Look', fx: 'frost', say: [['', 'Crates of tuna on ice. A frost puff comes off the lid when Ryo lifts it.'], ['ryo', 'Even the fish are on the schedule.']] } },
       { t: 'ice', x: 1020, y: 880, w: 200, d: 60, n: 3 }
     ] };
@@ -66449,7 +66449,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     floor: function (g, r) { oil(g, 260, 860, 50, r); lane(g, [[112, 900], [1488, 900]], '#e0b02a', 6, r); },
     props: [
       { t: 'cage', x: 400, y: 470, w: 800, d: 220, H: 260, ins: { id: 'cage', lab: 'Look', fx: 'rattle', say: [['', 'The parts cage. Every bin is labeled in Masa\u2019s square hand. One bin says \u201cSPARE HARD HATS \u00b7 FOR THE NEW GUYS.\u201d']] } },
-      { t: 'workbench', x: 140, y: 600, w: 220, d: 70, vise: 1 },
+      { t: 'workbench', x: 140, y: 600, w: 220, d: 70, vise: 1, ins: { id: 'bench', lab: 'Look', fx: 'rattle', say: [['', 'A bike chain in the vise, half fixed. The wrench is still warm. Somebody left in a hurry.']] } },
       { t: 'tires', x: 1260, y: 940, w: 90, d: 40, n: 5 }, { t: 'drums', x: 1220, y: 620, w: 210, d: 40, n: 3, cols: ['#a33a2a', '#2f5f8a', '#3a7a4a'] }
     ] };
   L.dbike = { lights: [[620, 260, 360, '255,214,150'], [1000, 300, 320, '255,214,150'], [700, 760, 460, '255,200,150']], dark: 0.46, sh: { floor: '#5e5c62', wall: 'corr', wallCol: '#3e4652', side: '#34343c', seed: 17 },
@@ -66467,7 +66467,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     props: [
       { t: 'desk', x: 220, y: 680, w: 400, d: 100, H: 50, col: '#5a4a3c', papers: 4, radio: 1, lamp: 1, ins: { id: 'radio', lab: 'Look', fx: 'radio', say: [['', 'The dispatch radio crackles: \u201c\u2026six-oh-five, lift, no stops\u2026\u201d Then static.'], ['aoi', 'The schedule is still running without him.']] } },
       { t: 'desk', x: 920, y: 620, w: 380, d: 100, H: 50, col: '#5a4a3c', papers: 3, lamp: 1 },
-      { t: 'filing', x: 1010, y: 460, w: 192, d: 50, n: 3 }, { t: 'cartons', x: 140, y: 960, w: 180, d: 50, n: 3, hi: 2 }
+      { t: 'filing', x: 1010, y: 460, w: 192, d: 50, n: 3, ins: { id: 'slips', lab: 'Look', fx: 'papers', say: [['', 'Delivery slips, filed by date. The drawer for tonight is already full.'], ['aoi', 'Busy night for a quiet depot.']] } }, { t: 'cartons', x: 140, y: 960, w: 180, d: 50, n: 3, hi: 2 }
     ] };
   L.dbreak = { lights: [[560, 300, 360, '255,224,170'], [1000, 300, 360, '255,224,170'], [730, 720, 420, '255,230,190'], [1225, 520, 260, '170,220,255']], sh: { floor: '#74695c', wallCol: '#a39a88', band: '#6a7a6e', side: '#4a464c', seed: 19 },
     wall: function (g, r) { doorN(g, 1312, '\u6a2a\u5751'); poster(g, 180, 130, 110, 130, '\u4f11\u61a9'); poster(g, 320, 150, 90, 110, '\u5b89\u5168'); clock(g, 760, 130); wallLamp(g, 560, 160); wallLamp(g, 1000, 160); },
@@ -66522,9 +66522,9 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       if (o.fate === 'leave') { g.fillStyle = '#e8b322'; g.beginPath(); g.ellipse(930, 820, 24, 16, 0.4, 0, 7); g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); } /* his hard hat, rolled once and stopped */
       if (o.fate === 'notes') papers(g, 860, 800, 4, r); },
     props: [
-      { t: 'drums', x: 140, y: 700, w: 210, d: 40, n: 3, cols: ['#a33a2a', '#2f5f8a', '#5a4a3a'] }, { t: 'crates', x: 140, y: 920, w: 220, d: 70, n: 2, hi: 2 },
+      { t: 'drums', x: 140, y: 700, w: 210, d: 40, n: 3, cols: ['#a33a2a', '#2f5f8a', '#5a4a3a'], ins: { id: 'drums', lab: 'Look', fx: 'rumble', say: [['', 'Ryo raps an oil drum. Empty. The boom runs up the shutter and comes back.']] } }, { t: 'crates', x: 140, y: 920, w: 220, d: 70, n: 2, hi: 2 },
       { t: 'crates', x: 1240, y: 700, w: 220, d: 70, n: 2, hi: 2, col: '#7a8a8e' }, { t: 'pallet', x: 1240, y: 920, w: 220, d: 100, load: 1 },
-      { t: 'forklift', x: 1180, y: 450, lit: 0 }
+      { t: 'forklift', x: 1180, y: 450, lit: 0, ins: { id: 'fork2', lab: 'Look', fx: 'horn', say: [['', 'A second forklift, parked nose to the shutter with its forks up.'], ['aoi', 'Like it\u2019s waiting for the next gray crate.']] } }
     ] };
   /* ---------- paint / collision / interactables ---------- */
   function foot(a) { var f = P[a.t] && P[a.t].foot; if (f) return f(a); return [a.x, a.y, a.w || 60, a.d || 40]; }
@@ -76026,6 +76026,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var G = root.FFF_G352 = { v: 1, on: 0 };
   var ART = { nails: 'world/ggd352_nails.webp?v=1', masa: 'world/ggd352_masa.webp?v=1', goda: 'world/ggd352_goda.webp?v=1', jin: 'world/ggd352_jin.webp?v=1' };
   var COL = { nails: '214,36,58', masa: '31,122,114', goda: '232,168,40', jin: '64,112,220' };
+  G.thread = function () { return thread.apply(this, arguments); }; /* GGD-388 D1: shared so a held base can play the same takeover stream */
   /* GGD-368: pop-ups never land on top of a takeover. While the cinematic runs, NEW QUEST / quest banners, toasts and Ryo comments are queued, then shown in order
    * after it (and after its Map sting) has finished. Same banner text queued twice shows once. If another cut (the GGD-355 briefing) is up, the queue waits for it. */
   var HQ = []; G.held = HQ;
@@ -98099,7 +98100,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
   function boardOpen() { var a = errOn(); evn('board:open');
     if (a && errSt(a.k) === 'done') { errS()[a.k] = 'paid'; SAVE.items = (SAVE.items | 0) + a.yen; sv(); try { hud(); } catch (e) {} evn('errand:paid:' + a.k); talk([['', '<p class="dim">You pin the slip back on the board, stamped. Endo slides \u00a5' + a.yen + ' across the counter without looking up.</p>']], function () { bpRefresh(); }); return true; }
     if (a) { talk([['', '<p class="dim">Your slip is still up: <b>' + esc(a.n) + '</b>. ' + esc(a.d) + '</p>']]); return true; }
-    var open = ERR.filter(function (q) { return !errSt(q.k); });
+    var open = ERR.filter(function (q) { return !errSt(q.k) && !(window.FFF_DHELD && window.FFF_DHELD.deep(q.room)); }); /* GGD-388 D1: no slips into crew-only rooms */
     if (!open.length) { talk([['', '<p class="dim">The board is empty. Every slip has a stamp on it.</p>']]); return true; }
     var html = '<div class="tw"><p class="q"><b>Dispatch board</b></p>' + open.map(function (q) { return '<p class="vst"><span><b>' + esc(q.n) + '</b> \u00b7 \u00a5' + q.yen + '</span><span>' + esc(q.d) + '</span></p>'; }).join('') + '</div>';
     var btn = [['Not now', null]].concat(open.map(function (q) { return [q.n, function () { errS()[q.k] = 'on'; sv(); evn('errand:take:' + q.k); try { toast('Errand: ' + q.n); } catch (e) {} bpRefresh(); }, 'hot']; }));
@@ -99806,6 +99807,10 @@ root.c2TerrOwner = c2TerrOwner;
     if (k === 'dbay' && s.power) o.push({ id: 'dp_lift', r: [760, 88, 1020, 375], at: [890, 400], face: 3, lab: 'Freight lift' });
     if (k === 'dant' && s.power) o.push({ id: 'dp_lift', r: [500, 88, 630, 400], at: [565, 430], face: 3, lab: 'Freight lift' });
     return o; }
+  /* GGD-388 (Erik t2435u, Goda standard): the Depot Counter window, the Break room rest spot, the breaker and the freight lift sparkle like every interactable */
+  function dpGlints() { if (typeof glintReg !== 'function' || typeof glintAt !== 'function') return false; glintReg('dp356', function () { if (!on()) return; var k = DP.room(); if (!DP.inDep(k)) return; var D = INT['c2_nq_' + k]; if (!D) return;
+      (D.spots || []).forEach(function (q) { if (!q.r || !/^(dp_rest|dp_power|dp_lift|s2_depot_shop)$/.test(q.id)) return; glintAt((q.r[0] + q.r[2]) / 2, q.r[1] + 24, 'look', 'dp:' + q.id); }); }); return true; }
+  if (!dpGlints()) setTimeout(dpGlints, 0);
   function hiroNpc() { if (!W.c2n) W.c2n = {}; if (W.c2n.hiro && W.c2n.hiro.el && W.c2n.hiro.el.isConnected) return W.c2n.hiro; if (!IMG.ns_hire_hiro_map) { dv('err:hiro:noart'); return null; }
     var s = c2Npc('ns_hire_hiro', HIRO[0], HIRO[1], Math.PI / 2); s.el.classList.add('dp356npc'); W.c2n.hiro = s; (W.ints = W.ints || []).push(s); return s; }
   function dress() { var k = DP.room(); if (!DP.inDep(k)) return; var D = INT['c2_nq_' + k]; if (!D) return;
@@ -99837,12 +99842,72 @@ root.c2TerrOwner = c2TerrOwner;
         function () { ST().rescued = 1; giveKey('lift', 'from Hiro'); sv(); var s = W.c2n && W.c2n.hiro; if (s && s.el) { try { s.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, fill: 'forwards' }); } catch (e) {} setTimeout(function () { try { s.el.remove(); } catch (e) {} W.c2n.hiro = null; }, 650); } dress(); }); return true; }
     if (a === 'dp_power') { if (ST().power) { talk([['', 'The breaker is up. The freight lift hums somewhere behind the walls.']]); return true; }
       dv('power:on'); snd('clash', 0.5); talk([['', 'The breaker cabinet under the \u914d\u96fb\u76e4 sign. One lever is taped FREIGHT LIFT. Ryo hauls the big lever up. Somewhere deep in the building, a motor coughs and catches.'], ['aoi', 'The Loading bay\u2019s No. 2 door. That\u2019s a lift. It goes straight up to the anteroom.']], function () { ST().power = 1; sv(); try { toast('Freight lift powered \u00b7 Loading bay \u21c4 Lift anteroom'); } catch (e) {} dress(); }); return true; }
-    if (a === 'dp_lift') { if (!ST().power) return true; if (k === 'dbay') moveRoom('dant', [565, 520, 0], 'up'); else moveRoom('dbay', [890, 520, 0], 'down'); return true; }
+    if (a === 'dp_lift') { if (!ST().power) { talk([['', 'Ryo presses the lift button. Nothing. No power down here.']]); return true; } /* GGD-388 (Erik t2435u): the lift has its own line */
+      if (k === 'dbay') talk([['', 'Ryo drags the gate shut. The freight lift shudders and starts to climb.']], function () { moveRoom('dant', [565, 520, 0], 'up'); }); else talk([['', 'Ryo drags the gate shut. The lift drops, slow and loud, back to the Loading bay.']], function () { moveRoom('dbay', [890, 520, 0], 'down'); }); return true; }
     return false; }
   if (typeof c2Act === 'function') { var act0 = c2Act; c2Act = function (a) { try { var k = DP.room(); if (DP.inDep(k) && act(k, a)) return; } catch (e) { dv('err:act:' + (e && e.message)); } return act0.apply(this, arguments); }; }
   DP.act = act;
   dv('events:ready');
 })(window);
+/* DHELD_BEGIN (GGD-388 D1, Erik t2487u/t2493u): Masa's depot after the boss follows who holds it. Holder = the boss whose crew took the seal on this run
+ * (run_fac arc->Nails, neo->Jin, bat->Goda, dep->Masa). While a crew holds it: only the entrance opens (the Yard and the time-clock room), Endo turns to the
+ * holder's controlled look at the end of the takeover (the holder's sparkle stream pours in, then FFF_TERR.look), the Depot Counter is the one service, every
+ * deeper door is "crew only" with a sign in the holder's colour, the fight damage stays, and no extra crew is posted. The happy version (plain Endo, rooms open,
+ * no damage) comes only after Kagero (SAVE.mb.c2_boss). */
+(function () {
+  try {
+  var root = window;
+  if (typeof c2S !== 'function' || typeof c2Pop !== 'function' || typeof c2ActC !== 'function') { try { ev('world:dheld:skip'); } catch (e0) {} return; }
+  var HOLD = { arc: 'nails', neo: 'jin', bat: 'goda', dep: 'masa' }, NAME = { nails: 'Nails', jin: 'Jin', goda: 'G\u014dda', masa: 'Masa' };
+  var COL = { nails: '#c8283a', masa: '#1f7a72', goda: '#e8a828', jin: '#4070dc' }, RGB = { nails: '214,36,58', masa: '31,122,114', goda: '232,168,40', jin: '64,112,220' };
+  var DEP = { dyard: 1, dclock: 1, dbay: 1, dcrate: 1, dcold: 1, dcage: 1, dbike: 1, dloft: 1, dbreak: 1, dtun: 1, dman: 1, dant: 1, dshut: 1 }, OPEN = { dyard: 1, dclock: 1 };
+  function E() { try { return c2S().e || {}; } catch (e) { return {}; } }
+  function room() { try { return c2Room(); } catch (e) { return ''; } }
+  function evn(t) { try { ev('world:dheld:' + t); } catch (e) {} }
+  function sealed() { return !!E().seal_depot; }
+  function happy() { try { return !!(SAVE.mb && SAVE.mb.c2_boss); } catch (e) { return false; } }
+  function holder() { if (!sealed() || happy()) return null; return HOLD[E().run_fac] || null; }
+  function deep(k) { return !!holder() && !!DEP[k] && !OPEN[k]; }
+  var DH = root.FFF_DHELD = { v: 1, holder: holder, deep: deep, happy: happy, OPEN: OPEN };
+  function map() { return document.getElementById('wimap') || document.getElementById('world'); }
+  var PROPS = [];
+  function clear() { PROPS.forEach(function (c) { if (c && c.parentNode) c.remove(); }); PROPS = []; }
+  function decal(id, x, y, w, h, z, fn) { var m = map(); if (!m) return null; var c = document.createElement('canvas'); c.width = w; c.height = h; c.id = id; c.className = 'dheld';
+    c.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;z-index:' + z + ';pointer-events:none'; var g = c.getContext('2d'); g.lineJoin = g.lineCap = 'round'; fn(g, w, h); m.appendChild(c); PROPS.push(c); return c; }
+  function poly(g, pts, fill, line) { g.beginPath(); g.moveTo(pts[0], pts[1]); for (var i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (line) { g.strokeStyle = line; g.lineWidth = 2; g.stroke(); } }
+  /* fight damage, painted flat on the floor (walkable, nothing to stand inside): skid marks, a smashed crate, scattered time cards, a cracked clock face */
+  function pSkid(g, w, h) { g.strokeStyle = 'rgba(20,18,16,.55)'; g.lineWidth = 9; for (var i = 0; i < 2; i++) { g.beginPath(); g.moveTo(10, 30 + i * 26); g.bezierCurveTo(w * 0.35, 6 + i * 26, w * 0.6, 60 + i * 26, w - 10, 26 + i * 26); g.stroke(); } }
+  function pCrate(g, w, h) { var c = ['#9a7146', '#b8875a', '#7d5a36'];
+    poly(g, [8, h - 20, 70, h - 34, 82, h - 22, 20, h - 8], c[0], '#4a3420'); poly(g, [60, h - 46, 140, h - 30, 132, h - 18, 54, h - 34], c[1], '#4a3420'); poly(g, [100, h - 14, 170, h - 26, 176, h - 16, 106, h - 4], c[2], '#4a3420');
+    g.strokeStyle = '#4a3420'; g.lineWidth = 2; for (var i = 0; i < 5; i++) { var x = 30 + i * 26; g.beginPath(); g.moveTo(x, h - 50 + (i % 2) * 8); g.lineTo(x + 10, h - 40 + (i % 2) * 8); g.stroke(); }
+    g.fillStyle = '#c9ccd0'; for (var j = 0; j < 4; j++) { g.beginPath(); g.arc(24 + j * 40, h - 12 - (j % 2) * 18, 2, 0, 6.3); g.fill(); } }
+  function pCards(g, w, h) { for (var i = 0; i < 9; i++) { g.save(); g.translate(16 + (i * 37) % (w - 30), 14 + ((i * 53) % (h - 28))); g.rotate((i * 0.7) % 3); g.fillStyle = '#efe6cf'; g.fillRect(-11, -7, 22, 14); g.strokeStyle = '#8b8170'; g.lineWidth = 1; g.strokeRect(-11, -7, 22, 14); g.fillStyle = '#c8283a'; g.fillRect(-9, -5, 6, 3); g.restore(); } }
+  function pSign(o) { return function (g, w, h) { g.fillStyle = '#efe6cf'; g.fillRect(2, 2, w - 4, h - 4); g.strokeStyle = COL[o]; g.lineWidth = 4; g.strokeRect(4, 4, w - 8, h - 8);
+    g.fillStyle = COL[o]; g.font = 'bold 15px sans-serif'; g.textAlign = 'center'; g.fillText('CREW ONLY', w / 2, 24); g.font = 'bold 12px sans-serif'; g.fillStyle = '#2a1a10'; g.fillText('\u95a2\u4fc2\u8005\u4ee5\u5916\u7acb\u5165\u7981\u6b62', w / 2, 42);
+    g.fillStyle = '#888'; g.beginPath(); g.arc(10, 10, 2, 0, 6.3); g.arc(w - 10, 10, 2, 0, 6.3); g.fill(); }; }
+  function paint() { clear(); var k = room(); if (!DEP[k] || !sealed() || happy()) return; var o = holder();
+    if (k === 'dyard') { decal('dhSkid', 820, 760, 360, 100, 40, pSkid); decal('dhCrate', 250, 880, 190, 90, 41, pCrate); if (o) decal('dhSign', 1270, 196, 130, 54, 120, pSign(o)); }
+    if (k === 'dclock') { decal('dhCards', 960, 760, 240, 120, 40, pCards); decal('dhCards2', 380, 820, 180, 90, 40, pCards); }
+    evn('paint:' + k + ':' + (o || 'none')); }
+  /* Endo's turn: the first time Ryo sees the held counter, the holder's sparkles pour in from the yard door and settle into him; after that he simply has the look */
+  function endo() { var k = room(), o = holder(), s = W.c2n && W.c2n.s2depclk; if (k !== 'dclock' || !s || !s.el) return; var L = root.FFF_TERR && root.FFF_TERR.look; if (!L) return;
+    if (!o) { if (s.terrO) { try { L(s, null, 'N'); } catch (e) {} } return; }
+    if (s.terrO === o) return; var e = E(); e.dheld_t = e.dheld_t || {};
+    if (e.dheld_t[o]) { try { L(s, o, 'N'); } catch (e1) {} evn('endo:look:' + o); return; }
+    e.dheld_t[o] = 1; try { save(); } catch (e2) {} evn('endo:turn:' + o); s.terrO = o;
+    try { if (root.FFF_G352 && root.FFF_G352.thread) root.FFF_G352.thread([800, 1060], s, RGB[o]); } catch (e3) {}
+    try { s.el.animate([{ filter: 'none', transform: s.el.style.transform }, { filter: 'brightness(1.6) drop-shadow(0 0 14px ' + COL[o] + ')', transform: s.el.style.transform }, { filter: 'none', transform: s.el.style.transform }], { duration: 1400, easing: 'ease-in-out' }); } catch (e4) {}
+    setTimeout(function () { try { if (s.el && s.el.parentNode) { s.terrO = null; L(s, o, 'N'); evn('endo:look:' + o); } } catch (e5) {} }, 1500); }
+  var popH = c2Pop; c2Pop = function () { var r = popH.apply(this, arguments); try { paint(); endo(); } catch (e) { evn('err:pop:' + (e && e.message)); } return r; };
+  function crewOnly(o) { try { talk([['', '<p class="dim">A sign in ' + NAME[o] + '\u2019s colours is taped across the door: CREW ONLY.</p>'], ['aoi', '{quiet}Their place now. The counter\u2019s still open.{/quiet}']]); } catch (e) {} evn('crew_only:' + o); return true; }
+  var actH = c2ActC; c2ActC = function (k, a) { try { var A = String(a || ''), o = holder();
+      if (o && OPEN[room()] && /^s2_d_/.test(A) && A !== 's2_d_clock') return crewOnly(o);
+      if (o && (A === 'ns_hatch' || A === 'ns_tunnel')) return crewOnly(o);
+    } catch (e) { evn('err:act:' + (e && e.message)); } return actH.apply(this, arguments); };
+  evn('on');
+  } catch (eT) { try { ev('world:dheld:err:' + (eT && eT.message)); } catch (e9) {} }
+})();
+/* DHELD_END */
 /* LIFT_BEGIN (GGD-384, Erik Dec 14, 2026): Masa's depot stakes, "The Lift", on EVERY route (docs/BUILDING_STANDARD.md section 19, items 1-9).
  * Masa runs night freight up the lift to the Tower roof ("Up. Always up."). Same pattern as Ch1's hush (LIB_HUSH / HUSH_BOSS {hpPerLost 5, freeAt 2}).
  *  FAIL (a shipment goes up, live, with a line and a chip bump): a Rider patrol in a dock room (yard, loading bay, crate stacks, bike bay) spots Ryo

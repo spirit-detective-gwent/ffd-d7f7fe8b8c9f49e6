@@ -833,24 +833,14 @@
    {
     "id": "dcrate_crates4",
     "room": "dcrate",
-    "bbox": [
-     1038,
-     394,
-     420,
-     224
-    ],
+    "bbox": [1038, 394, 252, 224],
     "is": "stack of freight crates",
     "reads_as": [
      "planked crates",
      "stencilled 貨物 marks",
      "stacked squarely"
     ],
-    "foot": [
-     1040,
-     520,
-     420,
-     80
-    ]
+    "foot": [1040, 520, 252, 80]
    },
    {
     "id": "dcrate_crates5",

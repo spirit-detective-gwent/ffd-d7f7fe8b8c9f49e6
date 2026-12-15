@@ -87,9 +87,9 @@ class Building:
             await J(s.pg, "window.__doorIds=(window.__doorIds||[]).concat(%s.map(function(x){return x.split(':').pop()}))" % json.dumps(s.doors_of[k]))
         return s.info[k]
 
-    async def try_door(s, k, d):
+    async def try_door(s, k, d, fresh=False):
         key = (k, d)
-        if key in s.tried: return s.tried[key]
+        if key in s.tried and not fresh: return s.tried[key]
         pg = s.pg
         if await J(pg, "c2Room()") != k: await go_room(pg, k)
         await calm(pg)
@@ -113,7 +113,8 @@ class Building:
         else:
             res['line'] = jl(await J(pg, X.AFTER)).get('line', '')
             await calm(pg)
-        s.tried[key] = res; L('DOOR', json.dumps(res, ensure_ascii=False)[:400])
+        if not fresh: s.tried[key] = res  # a fresh (origin-dependent) exit result is not cached
+        L('DOOR', json.dumps(res, ensure_ascii=False)[:400])
         return res
 
     async def explore(s):
@@ -132,8 +133,12 @@ class Building:
                 if s.in_bld(k2) and k2 not in seen and k2 not in queue: queue.append(k2)
                 if s.in_bld(k2):  # return trip: a door in k2 must lead back to k, landing at the door used
                     back = None
-                    for d2 in (s.doors_of.get(k2) or []):
-                        rr = await s.try_door(k2, d2)
+                    # GGD-388: a room's south exit returns through the door you came in by (ORIGIN, GGD-339), so it is tried fresh,
+                    # first, right after arriving from k; the cached result from an earlier visit (e.g. from the yard) is not the way back
+                    d2s = sorted(s.doors_of.get(k2) or [], key=lambda q: 0 if q.split(':')[-1] == 'exit' else 1)
+                    arrived = (await J(s.pg, "c2Room()")) == k2  # only fresh when Ryo really just came in through d (a jump sets no origin)
+                    for d2 in d2s:
+                        rr = await s.try_door(k2, d2, fresh=(arrived and d2.split(':')[-1] == 'exit' and d2 is d2s[0]))
                         if rr.get('to') == k: back = rr; break
                         if rr.get('to') and rr.get('to') != k2 and s.in_bld(rr['to']) and rr['to'] not in seen and rr['to'] not in queue: queue.append(rr['to'])
                     res['back'] = back
