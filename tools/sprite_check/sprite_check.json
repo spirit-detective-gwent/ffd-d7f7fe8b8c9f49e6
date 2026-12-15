@@ -1,0 +1,335 @@
+{
+ "doc": "Thresholds for sprite_check.py. Do not loosen globally: exempt a single frame under 'exemptions' with a reason (it is printed every run).",
+ "mask_alpha": 40,
+ "grids": [
+  {
+   "size": [
+    832,
+    1088
+   ],
+   "cols": 4,
+   "rows": 4
+  },
+  {
+   "size": [
+    1664,
+    1088
+   ],
+   "cols": 8,
+   "rows": 4
+  },
+  {
+   "size": [
+    2496,
+    1088
+   ],
+   "cols": 12,
+   "rows": 4
+  },
+  {
+   "size": [
+    672,
+    128
+   ],
+   "cols": 2,
+   "rows": 1
+  },
+  {
+   "size": [
+    850,
+    192
+   ],
+   "cols": 5,
+   "rows": 1
+  },
+  {
+   "size": [
+    680,
+    140
+   ],
+   "match": "burst",
+   "cols": 4,
+   "rows": 1
+  }
+ ],
+ "refs": {
+  "probe": [
+   "idle",
+   "walk",
+   "rdy",
+   "hurt",
+   "kn"
+  ],
+  "prefer": [
+   "idle",
+   "walk",
+   "run",
+   "hurt",
+   "kn",
+   "rdy"
+  ],
+  "max_files": 6
+ },
+ "C1": {
+  "norm": [
+   40,
+   56
+  ],
+  "iou_min": 0.88,
+  "scale_max": 0.92,
+  "min_area": 300,
+  "rect_fill": 0.88,
+  "skip_rows": [
+   {
+    "file": "*_sit*.webp",
+    "rows": [
+     1,
+     4
+    ],
+    "reason": "a seated figure seen from the front or back is naturally a shorter copy of the standing silhouette; side rows are still checked"
+   }
+  ]
+ },
+ "C2": {
+  "empty_frac": 0.45,
+  "hole_area_max": 150,
+  "hole_px": 30,
+  "ink_min": 0.5,
+  "cut_len": 10
+ },
+ "C3": {
+  "edge_alpha": 24,
+  "margin": 1,
+  "min_px": 3,
+  "allow": [
+   {
+    "file": "*_lie.webp",
+    "edges": [
+     "bottom"
+    ],
+    "reason": "a lying figure rests flush on the bottom of its 128px strip by design"
+   },
+   {
+    "file": "*_fig.webp",
+    "edges": [
+     "top",
+     "bottom",
+     "left",
+     "right"
+    ],
+    "reason": "tight-cropped single figure image, cropped to the figure on purpose"
+   },
+   {
+    "file": "*_fig_down.webp",
+    "edges": [
+     "top",
+     "bottom",
+     "left",
+     "right"
+    ],
+    "reason": "tight-cropped single figure image, cropped to the figure on purpose"
+   },
+   {
+    "file": "*_map.webp",
+    "edges": [
+     "top",
+     "bottom",
+     "left",
+     "right"
+    ],
+    "reason": "tight-cropped minimap figure, cropped to the figure on purpose"
+   },
+   {
+    "file": "*_lie_burn.webp",
+    "edges": [
+     "bottom"
+    ],
+    "reason": "a lying figure rests flush on the bottom of its 128px strip by design"
+   },
+   {
+    "file": "*_sit*.webp",
+    "edges": [
+     "bottom"
+    ],
+    "reason": "a seated figure sits flush on the seat line at the bottom of its cell by design"
+   }
+  ],
+  "prop": {
+   "min_px": 20,
+   "soft_frac": 0.6,
+   "min_mean_alpha": 100
+  }
+ },
+ "C4": {
+  "piece_min_px": 40,
+  "piece_min_frac": 0.04,
+  "prop": {
+   "gap_max": 8,
+   "half_frac": 0.25,
+   "align": 0.85,
+   "min_fill": 0.25
+  }
+ },
+ "C5": {
+  "dark_v": 0.28,
+  "min_px": 300,
+  "ref_floor": 0.0005,
+  "foreign_max": 0.12,
+  "dS": 0.06,
+  "dV": 0.06
+ },
+ "C6": {
+  "inner": 3,
+  "semi_alpha": 235,
+  "semi_px": 60,
+  "shadow_vmax": 60
+ },
+ "C7": {
+  "min_px": 30,
+  "app_ratio": 1.2,
+  "h_ratio": 1.06,
+  "h_pad": 3,
+  "skip_files": "_(lie|lie_burn|crawl|ko)\\.",
+  "core_frac": 0.055,
+  "core_r": [
+   4,
+   12
+  ],
+  "limb_floor": 0.3,
+  "app_pad_frac": 0.02
+ },
+ "C9": {
+  "tol": 3,
+  "skip_states": "_(ko|lie|lie_burn|fall|run)\\.",
+  "state_tol": [
+   {
+    "match": "_walk\\.",
+    "tol": 5,
+    "reason": "walk cycles bob a step; 3 px is for idle/stand rows"
+   }
+  ]
+ },
+ "C10": {
+  "default_colour": [
+   26,
+   18,
+   32
+  ],
+  "dark_tol": 55,
+  "boundary_vmax": 110,
+  "max_depth": 8,
+  "min_area": 400,
+  "dcol": 40,
+  "ratio": [
+   0.6,
+   1.6
+  ],
+  "default_thick": [
+   1.2,
+   5
+  ],
+  "pct": 30,
+  "game_thick": [
+   2.4,
+   4.5
+  ],
+  "abs_tol": 1.2,
+  "strip_lo": 0.3
+ },
+ "C11": {
+  "lo_alpha": 6,
+  "halo_dist": 2.5,
+  "halo_px": 40,
+  "speck_px": 12,
+  "speck_dist": 3,
+  "speck_n": 2,
+  "shadow_vmax": 60,
+  "prop_halo_mult": 8
+ },
+ "C12": {
+  "px_diff": 20,
+  "ident_max": 0.008,
+  "frozen_frac": 0.5,
+  "skip_states": "_(map|lie)\\."
+ },
+ "items": [
+  {
+   "file": "chinpira1B_hold.webp",
+   "name": "Tetsu's book",
+   "color": "#792323",
+   "tol": 10,
+   "skin": "#BA9173",
+   "skin_tol": 45,
+   "touch": 3,
+   "touch_px": 4,
+   "min_px": 100,
+   "head_frac": 0.3
+  }
+ ],
+ "contact": {
+  "panel": 240,
+  "per_row": 4
+ },
+ "exemptions": [
+  {
+   "file": "*_map.webp",
+   "frame": "*",
+   "check": "C1",
+   "reason": "minimap figure is the idle figure scaled down by design"
+  },
+  {
+   "file": "aoi_rdy*.webp",
+   "frame": [
+    "r1c0",
+    "r1c1",
+    "r1c2",
+    "r1c3",
+    "r2c0",
+    "r2c1",
+    "r2c2",
+    "r2c3"
+   ],
+   "check": "C3",
+   "reason": "LEGACY shipped sheet (aoi_rdy and its _cap copy): Aoi's sword tip is clipped by the cell edge in the side rows; a real old defect, fix when the sheet is next redrawn"
+  },
+  {
+   "file": "c2_punkY1_kn.webp",
+   "frame": [
+    "r1c0",
+    "r1c1",
+    "r1c2",
+    "r1c3",
+    "r2c0",
+    "r2c1",
+    "r2c2",
+    "r2c3"
+   ],
+   "check": "C3",
+   "reason": "LEGACY shipped sheet: the hair tip is clipped by the left cell edge in the side kneel row; a real old defect"
+  },
+  {
+   "file": "mb2_sentoY_lie_burn.webp",
+   "frame": "*",
+   "check": "C5",
+   "reason": "the burnt, charred look is intended: the burn sheet is meant to be darker than the original"
+  },
+  {
+   "file": "mb2_sentoY_lie_burn.webp",
+   "frame": "*",
+   "check": "C10",
+   "reason": "the charred figure is dark all over, so the outline cannot be told from the body"
+  },
+  {
+   "file": "aoi_sit_annex_cap.webp",
+   "frame": "*",
+   "check": "C3",
+   "reason": "LEGACY shipped image: Aoi's hair is clipped by the right edge of this tight crop (looked at by eye Dec 15, 2026); fix on the next redraw"
+  },
+  {
+   "file": "c2_suitK1_kn.webp",
+   "frame": "r2c3",
+   "check": "C2",
+   "reason": "LEGACY shipped sheet: the shoulder top is a flat edge missing its outline (looked at by eye Dec 15, 2026); minor, no body part missing"
+  }
+ ]
+}

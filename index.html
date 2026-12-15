@@ -53264,6 +53264,60 @@ var GINKO = (function () {
   } catch (eRd) { try { ev('world:riders:err:' + (eRd && eRd.message)); } catch (e2) {} }
 })();
 /* @@FFF_RIDERS_END */
+/* @@FFF_NEWFOES_BEGIN (GGD-388 finish): Card-Sharp (Syndicate, casino back rooms) and Bath Attendant (Hustlers, Goda's bathhouse), art from prep/ggd388_enemies/finish.
+ * Copy of the FFF_RIDERS block (Rider Loader / Mechanic). ART WIRING ONLY: the decks, HP, move values and lines below are the SUGGESTIONS in prep/ggd388_enemies/<look>/data.json
+ * (Erik approved them while they stay inside GAME_BALANCE.md's grunt ranges: attack max 8, HP from HPC.T - Card-Sharp Lv8 30/22/18, Attendant Lv6 26/18/14).
+ * Effects: Cold Deck (csDisc) - when it lands, the target throws away 1 card at the start of their next move (never the card being played);
+ * Towel Snap (tsBonus) - 1 extra hit when the target took damage since this attendant's previous turn ("took damage last round"). Both live in the ENGINE.applyMove wrap below. */
+(function () {
+  try {
+    var IDS = { c2_card_sharp: { nm: 'Card-Sharp', title: 'Back-Room Dealer \u00b7 Club Kitsune', pid: 'c2cardsharp', card: 'cs_colddeck', clip: 'sharp_colddeck', fac: 'c2_suit', base: 'c2_suit', color: '#1a5a3a', color2: '#0a2a1a',
+        deck: { c_tokko: 2, c_handle: 2, cs_colddeck: 2, b_punch: 2 }, gdeck: { c_tokko: 1, c_handle: 2, cs_colddeck: 1, b_punch: 1 },
+        tag: 'Back-room dealer: Cold Deck hits for 4 and stacks the hand against you. Keep your hand fresh.', quote: 'The house already dealt your hand. Check it.' },
+      c2_bath_attendant: { nm: 'Bath Attendant', title: 'Towel Man \u00b7 G\u014dda\u2019s Bathhouse', pid: 'c2bathattendant', card: 'ba_towelsnap', clip: 'attendant_towelsnap', fac: 'c2_hustler', base: 'c2_hustler', color: '#e8a828', color2: '#3a2a08',
+        deck: { c_tokko: 2, c_handle: 2, ba_towelsnap: 3, b_punch: 1 }, gdeck: { c_tokko: 1, c_handle: 1, ba_towelsnap: 2, b_punch: 1 },
+        tag: 'Fast towel man: Towel Snap hits for 5 and stings twice if you were hurt last round. Do not stand still.', quote: 'Mr. G\u014dda doesn\u2019t like wet footprints.' } };
+    var CARDS_NEW = [
+      { id: 'cs_colddeck', ch: 'c2_card_sharp', n: 'Cold Deck', mv: 'punch', fl: 'A stacked card slides in. Check your hand.', t: 'atk', v: 4, csDisc: 1, rarity: 'uncommon', clip: 'sharp_colddeck', art: ['c2_card_sharp_fig', 50, 30, 1.5] },
+      { id: 'ba_towelsnap', ch: 'c2_bath_attendant', n: 'Towel Snap', mv: 'punch', fl: 'A wet towel cracks. It stings twice.', t: 'atk', v: 5, tsBonus: 1, rarity: 'uncommon', clip: 'attendant_towelsnap', art: ['c2_bath_attendant_fig', 50, 30, 1.5] } ];
+    var KS = ['walk', 'run', 'hurt', 'kn', 'lie', 'map', 'fig', 'fig_hurt', 'fig_down', 'idle'];
+    var CL = root.CLIPS || (root.CLIPS = {});
+    var CD = root.CARD_DATA, CH = (root.ENGINE && root.ENGINE.chars && root.ENGINE.chars()) || (CD && CD.chars) || {}, CC = root.ENGINE && root.ENGINE.cards ? root.ENGINE.cards() : null;
+    CARDS_NEW.forEach(function (c) { if (CC && !CC[c.id]) CC[c.id] = Object.assign({ v: 0, hits: 1 }, c); if (CD && CD.cards && !CD.cards.some(function (q) { return q.id === c.id; })) CD.cards.push(c); });
+    /* Cold Deck discard + Towel Snap bonus hit (engine wrap, same pattern as the boss-special wrap). Deterministic: no Math.random. */
+    var EN = root.ENGINE;
+    if (EN && EN.applyMove && !EN._nfFx) { EN._nfFx = 1; var A0 = EN.applyMove;
+      EN.applyMove = function (b, si, mv) {
+        var me = b && b.s && b.s[si], op = b && b.s && b.s[1 - si], tc = null, lost = null, hp0 = op ? op.hp : 0;
+        try {
+          if (me && me.nfDisc > 0) { me.nfDisc = 0; if (me.hand && me.hand.length > 1) { var keep = [].concat((mv && mv.combo) || [], mv && mv.u != null ? [mv.u] : []), pool = me.hand.filter(function (x) { return keep.indexOf(x.u) < 0; });
+            if (pool.length) { var x = pool[(((b.n | 0) * 7) + ((me.turns | 0) * 3)) % pool.length]; me.hand.splice(me.hand.indexOf(x), 1); me.deck.push(x); lost = x.n; } } }
+          if (me && op && mv && !mv.sig && mv.u != null && me.hand) { var c0 = me.hand.find(function (x) { return x.u === mv.u; });
+            if (c0 && c0.tsBonus && me.nfHp != null && op.hp < me.nfHp) { tc = c0; c0.extraHit = (c0.extraHit | 0) + 1; } }
+        } catch (e1) {}
+        var fx = A0.apply(this, arguments);
+        try {
+          if (tc) { tc.extraHit = Math.max(0, (tc.extraHit | 0) - 1); if (fx && fx.log) fx.log.push('Towel Snap: already hurt, it stings twice'); }
+          if (lost && fx && fx.log) fx.log.unshift('Cold Deck: lost ' + lost);
+          if (fx && fx.card && fx.card.csDisc && op && op.hp > 0 && op.hp < hp0) { op.nfDisc = 1; if (fx.log) fx.log.push('Cold Deck: a stacked card - 1 card lost next turn'); }
+          if (me && op) me.nfHp = hp0; /* the target's HP when this turn began: next turn, any drop since then counts as damage last round */
+        } catch (e2) {}
+        return fx; }; }
+    var Z = root.ZHI || (root.ZHI = {});
+    Object.keys(IDS).forEach(function (id) { var d = IDS[id];
+      KS.forEach(function (s) { IMG[id + '_' + s] = wUrl(id + '_' + s); if (SHC[d.base + '_' + s] != null) SHC[id + '_' + s] = SHC[d.base + '_' + s]; if (typeof SHR !== 'undefined' && SHR[d.base + '_' + s] != null) SHR[id + '_' + s] = SHR[d.base + '_' + s]; });
+      SHC[id + '_walk'] = SHC[id + '_run'] = 8; SHC[id + '_idle'] = SHC[id + '_hurt'] = SHC[id + '_kn'] = 4; if (typeof SHR !== 'undefined') SHR[id + '_idle'] = 4;
+      BW_IDS[id] = 1; C2K[id] = C2K[d.base] || C2K.c2_boso || 1.15; NM[id] = d.nm; PT[id] = id + '_fig';
+      var u = function (n) { return 'world/zhi/f351_' + id + '_' + n + '.webp?v=' + BUILD; }; Z[id + '_fig'] = u('hi'); Z[id + '_fig_hurt'] = u('hurt_hi'); Z[id + '_fig_s1'] = u('s1');
+      try { if (typeof PT_PAINT === 'object') PT_PAINT[id] = d.pid; if (typeof PT_HAS === 'object') { PT_HAS[d.pid + '_neutral'] = 1; PT_HAS[d.pid + '_angry'] = 1; } if (typeof PT_POSS === 'object') PT_POSS[d.pid] = 'portraits/' + d.pid + '_possessed.webp'; } catch (eP) {}
+      var base = { story: 1, voice: 'm', school: 'Kitsune-Ch\u016b\u014d Streets', name: d.nm, title: d.title, color: d.color, color2: d.color2, tag: d.tag, quote: d.quote, hp: 38, gcap: 6, fac: d.fac, deck: d.deck, fig: id + '_fig', art: id + '_fig', alt: id + '_fig' };
+      if (!CH[id]) CH[id] = base; if (!CH[id + 'g']) CH[id + 'g'] = Object.assign({}, base, { hp: 27, deck: d.gdeck });
+      CL[d.clip] = { w: 170, h: 192, sheet: wUrl(id + '_clip_move'), blend: 0, frames: [150, 140, 120, 160, 180].map(function (m) { return { ms: m }; }), impact: 0.34, char: id, feet: 192, cx: 62, sh: 192, cues: [{ t: 0.16, snd: 'whoosh', gain: 0.6 }, { t: 0.34, snd: 'hit' }] }; });
+    root.FFF_NEWFOES = { v: 1, ids: Object.keys(IDS), cards: CARDS_NEW.map(function (c) { return c.id; }), clips: ['sharp_colddeck', 'attendant_towelsnap'] };
+    ev('world:newfoes:ready');
+  } catch (eNf) { try { ev('world:newfoes:err:' + (eNf && eNf.message)); } catch (e2) {} }
+})();
+/* @@FFF_NEWFOES_END */
 /* @@FFF_C2RD_BEGIN (tools/ch2redraw: Ch2 batch-1 cast redrawn on the shaded/jointed rig - Boso Rider K1, Dock Hand K2, Hustler, Foreman Masa, Goda, Sabu; batch 2: Kaneda, Kagero, gray coats, Cage Cashier; batch 3: bath-house regulars, shopkeepers, fences, Rei; batch 4: seal2 quest NPCs, Kame, tournament cast, Ch2 challengers, Mr. Gekko.
  * The sheets are repainted IN PLACE (same file names + layouts, baked by tools/ch2redraw/bake.py), so the wiring above is unchanged; this block only bumps
  * the cache token on those files (and their zoom detail bakes) so a returning player never sees the old cached art. No run-time painting. */
@@ -74808,7 +74862,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       { id: 'c2_suit', x: 1180, y: 460, fa: L_, pose: 'music' },
       { id: 'c2_hustler', x: 900, y: 720, fa: R_, pose: 'smoke' } ],
     sentoU: [ /* staff side: laundry, staff kitchen (the old pair, split), storeroom */
-      { key: 'hcp_u_2', id: 'c2_hustler', x: 220, y: 1112, fa: U_, pose: 'smoke' },
+      { key: 'hcp_u_2', id: 'c2_bath_attendant', x: 220, y: 1112, fa: U_, pose: 'music' }, /* GGD-388: the Bath Attendant works the laundry (towel only, Erik Dec 15) */
       { key: 'hcp_u_3', id: 'c2_suit', x: 880, y: 1000, fa: R_, pose: 'music' },
       { key: 'nq_u_0', id: 'c2_hustler', x: 1450, y: 1150, fa: R_, pose: 'snack' },
       { key: 'nq_u_1', id: 'c2_hustler', x: 2170, y: 1030, fa: U_, pose: 'phone' },
@@ -76240,14 +76294,14 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function ca(e, o) { e.genji = 1; e.ckSlip = 1; e.ca = Object.assign({}, o); }
   var GB_CREW = ['lm_sento_0', 'lm_sento_1', 'lm_sento_2', 'lm_sento_3', 'lm_sento_4', 'lm_sento_5', 'lm_sento_6', 'lm_sento_7', 'lm_sento_boss', 'hcp_u_2', 'nq_u_0', 'nq_u_1', 'hcp_u_4', 'nq_k_0', 'nq_k_1', 'hcp_k_2'];
   function gbFlags(on) { try { var f = c2S().f; GB_CREW.forEach(function (k) { if (on) f[k] = 1; else delete f[k]; }); SAVE.mb = SAVE.mb || {}; if (on) SAVE.mb.mb2_sento = 1; else delete SAVE.mb.mb2_sento; } catch (e) {} }
-  BUILDING('goda_bathhouse', { name: 'Kitsune-no-Yu Bathhouse (G\u014dda\u2019s base)', type: 'base', owner: 'goda', townSpot: 'lm_sento', entry: 'sento', rooms: ['sento', 'sentoU', 'sentoK'], crew: '^(c2_hustler|c2_doorman|mb2_sento)', boss: 'mb2_sento',
+  BUILDING('goda_bathhouse', { name: 'Kitsune-no-Yu Bathhouse (G\u014dda\u2019s base)', type: 'base', owner: 'goda', townSpot: 'lm_sento', entry: 'sento', rooms: ['sento', 'sentoU', 'sentoK'], crew: '^(c2_hustler|c2_bath_attendant|c2_doorman|mb2_sento)', boss: 'mb2_sento',
     states: { fresh: function (e) { clr(e, ['gb', 'seal_sento', 'down_bat']); gbFlags(0); }, before_boss: function (e) { clr(e, ['gb', 'seal_sento', 'down_bat']); gbFlags(0); },
       /* GGD-388: the real win (FFF_GB / the Goda quest, ~L82856) sets seal_sento + down_bat, SAVE.mb.mb2_sento and leaves the crew down: so does the test save */
       after_boss: function (e) { e.seal_sento = 1; e.down_bat = 1; gbFlags(1); } } });
   BUILDING('masa_depot', { name: 'Subway Freight Depot (Masa\u2019s base)', type: 'base', owner: 'masa', townSpot: 'lk_depot', entry: 'dyard', rooms: ['dyard', 'dclock', 'dbay', 'dcrate', 'dcold', 'dcage', 'dbike', 'dloft', 'dbreak', 'dtun', 'dman', 'dant', 'dshut'], crew: '^(c2_boso|c2_bosoD|mb2_depot)', boss: 'mb2_depot',
     states: { fresh: function (e) { clr(e, ['mdep', 'seal_depot', 'lift']); }, before_boss: function (e) { clr(e, ['seal_depot']); e.ns = e.ns || {}; e.ns.cl = Object.assign(e.ns.cl || {}, DEPOT_KEYS); },
       after_boss: function (e) { this.before_boss(e); e.seal_depot = 1; e.mdep = e.mdep || {}; e.mdep.calm = 1; } } });
-  BUILDING('casino_back', { name: 'Club Kitsune back rooms (casino)', type: 'base', owner: 'jin', entry: 'cadoor', rooms: ['cadoor', 'ckback', 'ckoff', 'cacage', 'cacam'], crew: '^(c2_suit|ck_dealer|ck_tetsu)', boss: 'ck_tetsu',
+  BUILDING('casino_back', { name: 'Club Kitsune back rooms (casino)', type: 'base', owner: 'jin', entry: 'cadoor', rooms: ['cadoor', 'ckback', 'ckoff', 'cacage', 'cacam'], crew: '^(c2_suit|c2_card_sharp|ck_dealer|ck_tetsu)', boss: 'ck_tetsu',
     states: { fresh: function (e) { clr(e, ['ca', 'down_ck']); try { delete SAVE.mb.c2_tetsu; } catch (eM) {} },
       /* GGD-388 D3: the real win (dgAfter ck6 / Punk Tetsu, CHELD) sets down_ck + SAVE.mb.c2_tetsu; ckAfterPunk sets ck.slip/ledger, punk1, ckSlip, punkGone; every back-room group (ck1-ck6) and posted Suit is down */
       after_boss: function (e) { var c = ckSt(), f = c2S().f; ['ck1', 'ck2', 'ck3', 'ck4', 'ck5', 'ck6'].forEach(function (k) { c.f[k] = 1; }); c.slip = 1; c.ledger = 1; c.shut = 0; c.fighting = 0;
@@ -82384,7 +82438,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       h.appendChild(cv); DEL.push(cv); }); evh('doors:draw'); }
   function doorsDrop() { DEL.forEach(function (e) { if (e.parentNode) e.remove(); }); DEL = []; }
   /* ---------------- the crew: Suits posted in the new rooms (existing c2_suit, HPC posts; the Card-Sharp is not wired here) ---------------- */
-  var POSTS = { cacage: [{ key: 'hs_c_0', id: 'c2_suit', x: 330, y: 650, fa: R_, pose: 'phone' }, { key: 'hs_c_1', id: 'c2_suit', x: 640, y: 470, fa: L_, pose: 'smoke' }],
+  var POSTS = { cacage: [{ key: 'hs_c_0', id: 'c2_suit', x: 330, y: 650, fa: R_, pose: 'phone' }, { key: 'hs_c_1', id: 'c2_card_sharp', x: 640, y: 470, fa: L_, pose: 'music' } /* GGD-388: the Card-Sharp counts the cage (his cards stay in hand; earbuds, nothing over the face) */],
     cacam: [{ key: 'hs_m_0', id: 'c2_suit', x: 330, y: 560, fa: U_, pose: 'snack' }, { key: 'hs_m_1', id: 'c2_suit', x: 590, y: 520, fa: L_, pose: 'phone' }] };
   Object.keys(POSTS).forEach(function (k) { HPC.WING[k] = 1; HPC.P[k] = POSTS[k]; if (HPC.ROT && HPC.ROT.rooms) HPC.ROT.rooms[k] = 1; });
   /* ---------------- spots: lines + the tape loop (the themed, path-free cool-off) ---------------- */
@@ -83115,7 +83169,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       { id: 'c2_hustler', x: 1000, y: 720, fa: R_, pose: 'smoke' },            /* steam corridor: pacing stop */
       { id: 'c2_hustler', x: 1380, y: 450, fa: R_, pose: 'phone' } ],          /* steam corridor: at the staff door */
     sentoU: [
-      { key: 'hcp_u_2', id: 'c2_hustler', x: 220, y: 1112, fa: U_, pose: 'smoke' },   /* laundry: the attendant */
+      { key: 'hcp_u_2', id: 'c2_bath_attendant', x: 220, y: 1112, fa: U_, pose: 'music' }, /* GGD-388: the Bath Attendant works the laundry (towel only, Erik Dec 15) */   /* laundry: the attendant */
       { key: 'nq_u_0', id: 'c2_hustler', x: 1450, y: 1150, fa: R_, pose: 'snack' },   /* staff kitchen: the pair */
       { key: 'nq_u_1', id: 'c2_hustler', x: 2170, y: 1030, fa: U_, pose: 'phone' },
       { key: 'hcp_u_4', id: 'c2_hustler', x: 2236, y: 650, fa: L_, pose: 'music' } ], /* storeroom: the clerk at the signing table */

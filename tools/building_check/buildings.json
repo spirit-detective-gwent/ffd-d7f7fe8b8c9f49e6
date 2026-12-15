@@ -11,7 +11,7 @@
    "sentoU",
    "sentoK"
   ],
-  "crew": "^(c2_hustler|c2_doorman|mb2_sento)",
+  "crew": "^(c2_hustler|c2_bath_attendant|c2_doorman|mb2_sento)",
   "boss": "mb2_sento",
   "state_keys": [
    "gb"
@@ -1928,7 +1928,7 @@
    "cacage",
    "cacam"
   ],
-  "crew": "^(c2_suit|ck_dealer|ck_tetsu)",
+  "crew": "^(c2_suit|c2_card_sharp|ck_dealer|ck_tetsu)",
   "boss": "ck_tetsu",
   "state_keys": [
    "ca"
