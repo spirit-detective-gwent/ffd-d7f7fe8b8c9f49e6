@@ -100261,7 +100261,9 @@ root.c2TerrOwner = c2TerrOwner;
   function hold(why) { if (room() !== 'arcade') return; SH.until = Date.now() + 1200; hush(); if (!SH.iv) SH.iv = setInterval(function () { try { tick(); } catch (e) { stop(); } }, 120); av('hold:' + why); }
   A.hold = hold; A.SH = SH;
   if (typeof c2Shop === 'function') { var shopA = c2Shop; c2Shop = function (id) { try { if (/^nq_g[ks]/.test(String(id || ''))) { hold('shop:' + id); var m0 = document.getElementById('wshop'); if (m0 && m0.style.display === 'none') m0.style.display = ''; /* a menu hidden by hand last time must still show this time */ } } catch (e) {} var r = shopA.apply(this, arguments); try { if (/^nq_g[ks]/.test(String(id || ''))) hold('open:' + id); } catch (e) {} return r; }; }
-  if (typeof shopClose === 'function') { var closeA = shopClose; shopClose = function () { var was = room() === 'arcade' && shopOpen(); var r = closeA.apply(this, arguments); try { if (was) hold('close'); } catch (e) {} return r; }; }
+  if (typeof shopClose === 'function') { var closeA = shopClose; shopClose = function () { var was = room() === 'arcade' && shopOpen(); var r = closeA.apply(this, arguments); try { if (was) { hold('close'); setTimeout(unstick, 90); } } catch (e) {} return r; }; }
+  /* a stall menu closes onto free walking: an input lock (W.scr) left over from an earlier scene would keep Ryo frozen after Leave, so drop it once nothing is playing */
+  function unstick() { try { var d = document.getElementById('wdlg'); if (room() !== 'arcade' || shopOpen() || W.dlg || W.cut || W.busy || W.dgFight || W.fading || W.ambOn || W.opnOn || (d && d.classList.contains('on'))) return; if ((W.scr | 0) > 0) { W.scr = 0; av('unlock:scr'); } } catch (e) {} }
 
   /* ================= 2 + 3. the board and the bench ================= */
   function host() { return (typeof layer !== 'undefined' && layer) || document.getElementById('wimap'); }
