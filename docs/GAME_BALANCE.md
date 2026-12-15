@@ -482,6 +482,55 @@ All scripts run headless chromium through `/workspace/pwenv/bin/python3`. The ga
   - Smoke-tested Dec 13.
 - **Related existing tools:** `tools/ch2xp/` (`CH2_BALANCE_DRAFT.md`, `test_ch2xp.py`) and `tools/hpcurve/winsim.py` (Ch2 HP-curve winnability).
 
+## 7. Jin's card room (GGD-388 D5 part 3, approved Dec 15, 2026)
+
+After Jin falls, the Game Center card room (gccard) stays open as a high-stakes Oicho-Kabu table dealt by the crew that holds the Game Center. It reuses `kabu()`. It closes once no crew holds the Game Center (after Kagerō). This section is the money. The loop (3b) must use exactly these numbers.
+
+### 7.1 The numbers (Erik approved)
+| Rule | Value |
+|---|---|
+| Buy-in | ¥40 out of Ryo's own yen. Can't sit with less. |
+| Bets | ¥10, ¥20, ¥40 (never more than your stack) |
+| Let it ride | Next bet = last bet + what you just won (never more than your stack) |
+| Payouts | Unchanged from `kabu()`: win 1x, triple 3x, triple 3s 5x, ties push, naturals 9+1 and 4+1 win |
+| House cut | The house keeps 10% of every win, rounded up to a whole yen (¥10 win pays ¥9, ¥20 pays ¥18, ¥40 pays ¥36) |
+| Winnings cap | ¥20 net up per night. A win past it pays only up to the cap, then the table closes for the night. Losses are not capped: you can lose the whole stack. |
+| A night | One reset per 2 streets taken, the same event that adds a basket to the Laundry shelf (1 at opening + 1 per 2 streets). 6 streets gives 4 nights a chapter. |
+| Cash out | Any time, keep the stack. Go broke and you're out. |
+| Showdown prices | Unchanged. |
+
+### 7.2 Why a house cut is needed
+Plain `kabu()` favours the player. Exact enumeration of the real rules (cards 1-10, total mod 10, Ryo may draw a third at 6 or less, Jin draws at 5 or less, ties push, naturals, triples), per ¥1 staked:
+- Best play (draw only when it helps): **+3.0%** for Ryo. Win 45.1%, lose 42.8%, push 12.1%.
+- Always draw at 6 or less: -0.5%. Always stand: -20.7%.
+- With the 10% cut: best play **-1.6%**, always-draw about -2.6%. A slight house edge, as asked.
+
+### 7.3 Simulated sessions
+Method: 200,000 sessions per row, ¥40 buy-in, flat bet, stop at +¥20 (the cap) or broke, house cut applied, real `kabu()` rules, best-play draw choice. Simulated against the rules, not played in the game: **[unverified]** until 3b is playable.
+
+| Flat bet | Expected result per session | Goes broke | Hits the cap | Hands per session |
+|---|---|---|---|---|
+| ¥10 | -¥5.1 | 42% | 58% | 12.9 |
+| ¥20 | -¥9.0 | 48% | 52% | 4.5 |
+| ¥40 | -¥9.2 | 49% | 51% | 1.1 |
+
+Always-draw play is worse: -¥8.9 / -¥11.3 / -¥10.5. Every session loses on average, and about half end broke.
+
+### 7.4 Why it stays under the Coin Laundry
+Laundry figures (live Spin Cycle in `index.html`, `FFF_LN`: BASE_STEP 2, PERF_BONUS 3, SPOT_BONUS 6, PAY_CAP 25, POCKET_CAP 3; read by `tools/quest_check`): best shift ¥21, pocket fold up to ¥3, 4 baskets a chapter, ceiling 4 x (21 + 3) = **¥96**. Per-minute figures are **[unverified]**, assuming a 20 s cycle: best ¥63, random taps ¥10.9, empty-shelf overtime ¥3. (`tools/laundry/ln_module.js` is an old 90 s version, not the live one.)
+
+| Measure | Laundry | Card room |
+|---|---|---|
+| Best single night / basket | ¥21 (¥24 with a pocket fold) | ¥20 (the cap) |
+| Chapter ceiling | ¥96 | 4 nights x ¥20 = **¥80** |
+| Best per minute | ¥63 | about ¥24 (the ¥20 cap in about 50 s, at about 25 s a hand, **[unverified]**) |
+| Typical per minute | ¥10.9 (random taps) | negative: -1.6% of each bet, about -¥1.5 a minute at ¥40 bets |
+
+The table's best case is under the Laundry's best case, and its typical case is a loss. Its ceiling needs luck on every night; the Laundry's ¥96 needs Spotless shifts.
+
+### 7.5 Re-check when the Laundry changes
+**The cap must be checked again whenever Laundry pay changes** (pay constants, PAY_CAP, basket count, or the street count). The rule: night cap <= best Laundry basket, and 4 x cap < Laundry chapter ceiling. If the Laundry pays less, lower the cap. The Laundry vs Showdown FAILs in `quest_check` are a separate, known issue for the later Laundry rework.
+
 ---
 
 ## Changelog
@@ -490,3 +539,4 @@ All scripts run headless chromium through `/workspace/pwenv/bin/python3`. The ga
 - **2026-12-14:** GGD-318 Ch2 adult Shōnen Showdown rematch wagers retuned (§1.8): caps mayu/dash 5, gen/koji/emi 7, hayami 10; purses 40/55/70. Stepped bet picks above n=5; the phone Records tab shows each town rival's bet range. Ch1 students unchanged.
 - **2026-12-14:** GGD-378 phase 1: eating minigames reworked (bite v2: choke, moving sweet spot, mashing penalty, one twist per food, on-screen Quit, test-gated bot). New §2.4 has the win-rate table (headless N=300 plus a browser n=10 pass). Heal rewards are unchanged.
 - **2026-12-14:** GGD-378 phase 2: every soda got a drifting, narrowing gold band and one failable twist; yakitori / karaage / dango / edamame / fruit milk split; seven prep games added (kake, tsukimi, nabeyaki udon, barley tea, hojicha, oolong, canned coffee; the canned coffee is a can with a pull-tab twist). New §2.5 has the N=200 rates; skilled players win about 37-66% and mash, steady, careless and hold never win.
+- **2026-12-15:** GGD-388 D5 part 3a: new section 7, Jin's card room (buy-in 40, bets 10/20/40, 10% house cut, 20 a night cap, night = one reset per 2 streets). Stays under the Coin Laundry; re-check when Laundry pay changes.
