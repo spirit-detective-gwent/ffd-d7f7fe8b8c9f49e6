@@ -330,6 +330,38 @@
    "frame": "r2c3",
    "check": "C2",
    "reason": "LEGACY shipped sheet: the shoulder top is a flat edge missing its outline (looked at by eye Dec 15, 2026); minor, no body part missing"
+  },
+  {
+   "file": "c2_suitK1_idle.webp",
+   "frame": [
+    "r1c0",
+    "r2c0"
+   ],
+   "check": "C13",
+   "reason": "LEGACY old suit file (no wiring in index.html, superseded by c2_suitN1): side rows 6.6 to 7.6% taller than the front, a pose difference; redraw or delete, never ship as new"
+  },
+  {
+   "file": "c2_suitK2_idle.webp",
+   "frame": [
+    "r1c0"
+   ],
+   "check": "C13",
+   "reason": "LEGACY old suit file (no wiring in index.html, superseded by c2_suitN2): left row 4.3% taller than the front"
+  },
+  {
+   "file": "bouncerK_idle.webp",
+   "frame": [
+    "r1c0",
+    "r2c0"
+   ],
+   "check": "C13",
+   "reason": "LEGACY shipped Bouncer K look: its side rows stand 4.2 to 4.7% taller than the front (a pose difference); fix on the next redraw"
   }
- ]
+ ],
+ "C13": {
+  "_doc": "body build fit (docs/PEOPLE_STANDARD.md, Body builds): an enemy stand sheet (idle, else walk, else run) is measured with tools/body_builds/measure.py and must sit inside its build bands in tools/body_builds/builds.json: height, body width (never the bbox), feet gap 0-6.5 game px, left/right/back height within 4% of the front. enemy_re = art ids that are enemies and so must carry a tag; not_enemy_re = citizens/staff/players sharing a prefix. References (players, staff) are skipped.",
+  "builds": "tools/body_builds/builds.json",
+  "enemy_re": "^(c2_|c3_|mb2_|mb3_|n13flip|n13sb|bully\\d|stu_|ns_hire|ns_kenta|chinpira|bouncer|hb_|gw_tsuge|hollow)",
+  "not_enemy_re": "^(c2_(arcade|clinic|depot|game|gym|props|roof|sento|r\\d)|ck_)"
+ }
 }

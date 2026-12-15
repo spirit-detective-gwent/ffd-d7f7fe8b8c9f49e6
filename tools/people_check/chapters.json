@@ -145,6 +145,11 @@
    "c2_rider_mechanic": "wrench",
    "c2_bath_attendant": "towel",
    "c2_card_sharp": "deck of cards"
-  }
+  },
+  "enemy_types": [
+   "c2_card_sharp",
+   "c2_bath_attendant"
+  ],
+  "enemy_types_doc": "Enemy types that are not a faction's main enemy or variant (job enemies, crews). With factions enemy + variants they are the E5 list: each must have a build in tools/body_builds/builds.json. Add every new enemy type here."
  }
 }

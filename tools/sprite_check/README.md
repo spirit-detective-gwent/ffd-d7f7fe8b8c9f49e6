@@ -1,6 +1,6 @@
 # tools/sprite_check
 
-The automated half of the "Sprite frame quality" section of `docs/PEOPLE_STANDARD.md` (Erik, Dec 15, 2026, pt2525u). It checks any new or changed sprite frame: board sheets (4x4, 8x4, 12x4 grids of 208x272 cells), sit sheets, lie strips (672x128, 2 frames), single frames and props. Report-only; it never edits art.
+The automated half of the "Sprite frame quality" and "Body builds" sections of `docs/PEOPLE_STANDARD.md` (Erik, Dec 15, 2026, pt2525u). It checks any new or changed sprite frame: board sheets (4x4, 8x4, 12x4 grids of 208x272 cells), sit sheets, lie strips (672x128, 2 frames), single frames and props. Report-only; it never edits art.
 
 ## Usage
 ```bash
@@ -20,7 +20,7 @@ python3 tools/sprite_check/selftest.py   # proves every check fires (about a min
 ```
 Output lines: `FAIL C# <name> <file> row N (facing) frame M [rXcY]: message`, `EXEMPT ... [reason: ...]` and `INFO`. Exit code 1 on any FAIL. Needs python3 with numpy, scipy and Pillow (the system python3, not /workspace/pwenv).
 
-## The 12 checks
+## The 13 checks
 | | Check | FAILs when |
 |---|---|---|
 | C1 | Shrunk copy | the frame's silhouette (bbox-normalised 40x56, flips too) matches another frame of the sheet or the original with IoU >= 0.88 at scale <= 0.92 |
@@ -35,6 +35,7 @@ Output lines: `FAIL C# <name> <file> row N (facing) frame M [rXcY]: message`, `E
 | C10 | Outline mismatch | boundary colour > 40 from the original's outline colour, or thickness outside 0.6-1.6x the original (or +-1.2 px) and outside the game's 2.4-4.5 px |
 | C11 | Halos / stray px | >= 40 faint px away from the figure, or >= 2 isolated specks (props: halo x8, no specks) |
 | C12 | Copy-paste animation | adjacent frames in a row identical (<= 0.8% changed px) for half the row's steps or more |
+| C13 | Body build fit | an enemy STAND sheet (`<id>_idle`, else `_walk`, else `_run`) whose id matches `C13.enemy_re` has no build in `tools/body_builds/builds.json` (types or game_ids); or, measured with `tools/body_builds/measure.py` at the type's draw scale, its standing height or body width (not the bbox) is outside its build band, its feet gap is outside 0 to 6.5 game px, or a left/right/back frame 0 is more than 4% taller or shorter than the front. Other sheets of a person (hurt, kn, walk when an idle exists) are not measured. References (players, staff) are skipped |
 
 ## Sheet-type rules (config, printed as INFO every run)
 These narrow a check only where it does not apply; the thresholds themselves are not loosened.
@@ -50,6 +51,8 @@ All thresholds live in `sprite_check.json`. Never loosen one globally: exempt th
 {"file": "aoi_rdy.webp", "frame": ["r1c0", "r1c1"], "check": "C3", "reason": "LEGACY ..."}
 ```
 `frame` is `rXcY` (0-based), `rowN` (1-based), `*` or a list; `check` is a code or `*`. Current exemptions: minimap _map figures (C1, scaled by design), the burnt sento lie strip (C5/C10, intended), and LEGACY shipped art with real defects to fix on their next redraw: aoi_rdy and aoi_rdy_cap (sword tip clipped), c2_punkY1_kn (hair tip clipped), aoi_sit_annex_cap (hair clipped at the right edge), c2_suitK1_kn r2c3 (shoulder top missing its outline).
+
+**C13 LEGACY exemptions (Dec 15, 2026), all for side-view height only:** `c2_suitK1_idle` r1c0/r2c0 (old file, superseded by N1, sides 6.6 to 7.6% taller), `c2_suitK2_idle` r1c0 (old file, superseded by N2, 4.3%), `bouncerK_idle` r1c0/r2c0 (4.2 to 4.7%). Every other current enemy stand sheet (59 tagged, 463 stand sheets scanned) passes C13 as it is. `--only C13` skips the reference statistics and scans all of world/ in about 20 s.
 
 ## Known limits
 Heuristics tuned on prep/bond_art/sprites and the in-game Ch2 sheets. C5/C7/C10 need an original sheet. C8 only knows declared items. Props skip C6/C9/C10 and use softer C3/C4/C11 rules. Always look at the contact sheet as well.

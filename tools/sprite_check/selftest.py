@@ -85,6 +85,24 @@ def main():
         with contextlib.redirect_stdout(buf): sc.main([p, '--ref', os.path.join(WORLD, 'chinpira1B_idle.webp'), '--only', 'C8', '--json', jf, '--contact', p + '.contact.png', '--review', p + '.review.png', '--config', cp])
         hit = {x['frame'] for x in json.load(open(jf)) if x['check'] == 'C8' and not x['exempt']}; good = 'r1c0' in hit; rows.append(("C8 book moved off the hand", 'C8', good, 'frames hit %s' % sorted(hit))); ok &= good
     else: rows.append(('C8 floating item', 'C8', True, 'skipped: prep/bond_art/sprites/out/chinpira1B_hold.webp not present'))
+    # C13 body build fit: copies of a tagged enemy's idle sheet (Punk Y1, Adult build), saved under the real file name so the build tag is found
+    idle = Image.open(os.path.join(WORLD, 'c2_punkY1_idle.webp')).convert('RGBA')
+    def rescale(fr, sx, sy):
+        b = fr.getbbox(); f = fr.crop(b); f = f.resize((max(1, int(f.width * sx)), max(1, int(f.height * sy))), Image.LANCZOS)
+        o = Image.new('RGBA', fr.size, (0, 0, 0, 0)); o.alpha_composite(f, ((b[0] + b[2]) // 2 - f.width // 2, b[3] - f.height)); return o
+    def lift(fr, dy): o = Image.new('RGBA', fr.size, (0, 0, 0, 0)); o.alpha_composite(fr, (0, -dy)); return o
+    C13T = [('C13 untouched tagged sheet', 'c2_punkY1_idle.webp', None, set()), ('C13 enemy with no build tag', 'c2_newthug_idle.webp', None, {'r0c0'}),
+            ('C13 too tall for its build', 'c2_punkY1_idle.webp', (0, 0, lambda f: rescale(f, 1.0, 1.06)), {'r0c0'}),
+            ('C13 too wide for its build', 'c2_punkY1_idle.webp', (0, 0, lambda f: rescale(f, 1.45, 1.0)), {'r0c0'}),
+            ('C13 feet off the anchor', 'c2_punkY1_idle.webp', (0, 0, lambda f: lift(f, 14)), {'r0c0'}),
+            ('C13 side view taller', 'c2_punkY1_idle.webp', (1, 0, lambda f: rescale(f, 1.0, 1.07)), {'r1c0'})]
+    for i, (name, fname, dmg, want) in enumerate(C13T):
+        im = idle.copy()
+        if dmg: put(im, dmg[0], dmg[1], dmg[2](cell(im, dmg[0], dmg[1])))
+        d = os.path.join(tmp, 'c13_%d' % i); os.makedirs(d, exist_ok=True); p = os.path.join(d, fname); im.save(p, lossless=True)
+        hit = {x['frame'] for x in run(p, 'C13', []) if x['check'] == 'C13'}
+        good = (hit == set()) if not want else want <= hit
+        rows.append((name, 'C13', good, 'frames hit %s (wanted %s)' % (sorted(hit), sorted(want) or 'none'))); ok &= good
     for n, c, g, d in rows: print('%-4s %-28s %-4s %s' % ('PASS' if g else 'FAIL', n, c, d))
     print('\nselftest %s (work files in %s)' % ('OK' if ok else 'FAILED', tmp)); return 0 if ok else 1
 

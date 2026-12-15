@@ -11,7 +11,7 @@ from scipy import ndimage as ndi
 
 HERE = os.path.dirname(os.path.abspath(__file__)); WT = os.path.abspath(os.path.join(HERE, '..', '..'))
 NAMES = {'C1': 'shrunk copy', 'C2': 'not fully drawn', 'C3': 'cut off', 'C4': 'broken / split', 'C5': 'discoloured', 'C6': 'fuzzy / blurry patch',
-         'C7': 'stretched limb', 'C8': 'floating held item', 'C9': 'feet jumping', 'C10': 'outline mismatch', 'C11': 'halo / stray pixels', 'C12': 'copy-paste (frozen) animation'}
+         'C7': 'stretched limb', 'C8': 'floating held item', 'C9': 'feet jumping', 'C10': 'outline mismatch', 'C11': 'halo / stray pixels', 'C12': 'copy-paste (frozen) animation', 'C13': 'body build fit'}
 FACING = ['front', 'left', 'right', 'back']
 STRUCT8 = np.ones((3, 3), bool)
 
@@ -163,6 +163,16 @@ def ref_stats(cfg, rn):
     return refH, refS, refV, refD, rS_rng, rV_rng, ocol, refth, ref_max_app, ref_max_h
 
 # ---------------------------------------------------------------- the checker
+_BBMOD = None
+def _bb():
+    """tools/body_builds/measure.py (the one measurement shared with the move scripts)"""
+    global _BBMOD
+    if _BBMOD is None:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('body_builds_measure', os.path.join(WT, 'tools', 'body_builds', 'measure.py'))
+        _BBMOD = importlib.util.module_from_spec(spec); spec.loader.exec_module(_BBMOD)
+    return _BBMOD
+
 class Checker:
     def __init__(s, cfg, world, refpaths):
         s.cfg, s.world, s.refpaths, s.out = cfg, world, refpaths, []
@@ -193,6 +203,8 @@ class Checker:
         return found, paths, s.cache[key]
 
     def run_file(s, path, only):
+        if only and only <= {'C13'}:                       # C13 alone needs no reference sheet: skip the slow reference statistics
+            info = []; s.cur_ref = None; s.c13(path, load_frames(path, s.cfg), info); return info
         cfg = s.cfg; frames = load_frames(path, cfg); found, rpaths, ref = s.ref_frames(path)
         s.cur_ref = ref; rn = [f for f in ref if f.area > 0]; live = [f for f in frames if f.area > 0]
         grid = frames[0].nrows * frames[0].ncols > 1
@@ -347,8 +359,30 @@ class Checker:
                     y0, y1 = f.bbox[0], f.bbox[1]; hand[:int(y0 + (y1 - y0) * it.get('head_frac', 0.22))] = False
                     near = ndi.binary_dilation(item, iterations=it.get('touch', 3)); touch = int((near & hand).sum())
                     if touch < it.get('touch_px', 4): s.add(f, 'C8', 'held item (%s) does not touch a hand or arm (only %d hand px within %d px of it): it floats' % (it['name'], touch, it.get('touch', 3)))
+        # ---- C13 body build fit (tools/body_builds; Erik, Dec 15, 2026, t2540u-t2542u)
+        if want('C13'): s.c13(path, frames, info)
         info += sorted(allowed_note)
         return info
+
+    def c13(s, path, frames, info):
+        """an enemy STAND sheet (idle, else walk, else run) must carry a build in tools/body_builds/builds.json and fit it"""
+        c = s.cfg.get('C13', {}); bb = _bb()
+        art, st = bb.art_of(path)
+        if st is None or frames[0].nrows != 4 or frames[0].arr.shape[:2] != (bb.CH, bb.CW): return
+        sp, sst = bb.stand_path(art, s.world, also=[os.path.dirname(os.path.abspath(path))])
+        if sst and sst != st: return                      # not the stand sheet of this person (its idle sheet is measured instead)
+        if 'builds' not in s.cache: s.cache['builds'] = bb.load_builds(c.get('builds') and os.path.join(WT, c['builds']))
+        B = s.cache['builds']; tid, t = bb.lookup(B, art)
+        if not t:
+            if re.match(c.get('enemy_re', '^$'), art) and not re.match(c.get('not_enemy_re', '^$'), art):
+                s.add(frames[0], 'C13', 'no build tag: enemy %s is not in tools/body_builds/builds.json; tag it Student / Adult / Heavy / Giant and fit that build (a new build needs Erik\'s OK)' % art)
+            return
+        if t.get('role') == 'reference': return
+        m = bb.measure_sheet(path, t['draw_k'])
+        if not m: s.add(frames[0], 'C13', 'stand frame could not be measured (empty front frame 0)'); return
+        info.append('C13 %s = %s (%s): height %.1f, body width %.1f, feet gap %.1f game px at k %g' % (art, B['builds'][t['build']]['name'], t.get('role'), m['height_px'], m['body_width_px'], m['feet_gap_px'], t['draw_k']))
+        byrc = {(f.r, f.c): f for f in frames}
+        for row, msg in bb.fit(m, B['builds'][t['build']], B['check_rule']): s.add(byrc[(row, 0)], 'C13', msg)
 
 def straight_cut(f, cfg):
     """a long perfectly straight, un-outlined edge on the figure = a part was cut off with a hard line (e.g. a forearm sliced at the shoulder)"""

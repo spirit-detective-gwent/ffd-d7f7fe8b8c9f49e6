@@ -1,0 +1,3677 @@
+{
+ "_doc": "LOCKED enemy body builds (Erik, Dec 15, 2026, t2540u-t2542u). Four builds: Student, Adult, Heavy, Giant. People only, never furniture or props. Every enemy type must carry one build and fit its bands; a new build needs Erik’s OK. The Alley Cat is ONE two-person animation (the FFF_TD3 enemy cut-out puppet) with three tunings: Student, Adult, Heavy. Giants, bosses and sub-bosses are not ambushable. All lengths are GAME px (sheet px x 86*k/272). See README.md.",
+ "measured_on": {
+  "commit": "e37c8ee4",
+  "frame": "row 0 (front) frame 0 of idle/walk/run",
+  "sph": 86
+ },
+ "check_rule": {
+  "summary": "sprite_check C13 \"body build fit\": a new or changed enemy stand sheet FAILs with no build tag, height or body width outside its build band, feet gap outside feet_gap_band_px, or a left/right/back height more than side_height_tol from the front. people_check E5: every enemy type in chapters.json must resolve to a builds.json entry (types or game_ids). Nothing is ever resized by a check.",
+  "feet_gap_band_px": [
+   0.0,
+   6.5
+  ],
+  "side_height_tol": 0.04,
+  "adding_a_build": "needs Erik's OK"
+ },
+ "builds": {
+  "STUDENT": {
+   "name": "Student",
+   "ambushable": true,
+   "alley_cat_tuning": "Student",
+   "height_px": {
+    "target": 75.6,
+    "min_seen": 65.7,
+    "max_seen": 80.0,
+    "band": [
+     64.2,
+     81.5
+    ],
+    "tol": 8.6
+   },
+   "torso_width_px": {
+    "target": 30.2,
+    "min_seen": 20.6,
+    "max_seen": 31.7,
+    "band": [
+     19.1,
+     33.2
+    ],
+    "_doc": "body width: widest part between the shoulder line and 62% of the height, arms hanging at the side included (NOT the bounding box)"
+   },
+   "width_over_height": {
+    "target": 0.397,
+    "min": 0.272,
+    "max": 0.405
+   },
+   "head_height_frac_of_height": {
+    "median": 0.232,
+    "min": 0.203,
+    "max": 0.296,
+    "n_measured": 17
+   },
+   "shoulder_line_frac_of_height_above_feet": {
+    "median": 0.72,
+    "min": 0.673,
+    "max": 0.753,
+    "n_measured": 17
+   },
+   "waist_frac_of_height_above_feet": {
+    "median": 0.417,
+    "min": 0.385,
+    "max": 0.481,
+    "n_measured": 19
+   },
+   "feet_gap_px": {
+    "note": "distance from the figure feet up to the sprite anchor (the cell bottom, where the game places y)",
+    "min": 1.9,
+    "max": 5.7,
+    "median": 2.5
+   },
+   "draw_k_in_game": [
+    0.9494,
+    0.989,
+    1.0
+   ],
+   "members": [
+    "ns_kenta",
+    "ns_hire_jun",
+    "ns_hire_hiro",
+    "ns_hire_taki",
+    "bully1",
+    "bully3",
+    "bully4",
+    "stu_tanaka",
+    "stu_mori",
+    "stu_kimura",
+    "drum",
+    "paint",
+    "hall_mon",
+    "cafe_stu",
+    "bando",
+    "kurata",
+    "mai",
+    "mizuno",
+    "gouki"
+   ],
+   "reference_members": [
+    "ryo",
+    "aoi"
+   ]
+  },
+  "ADULT": {
+   "name": "Adult",
+   "ambushable": true,
+   "alley_cat_tuning": "Adult",
+   "height_px": {
+    "target": 83.6,
+    "min_seen": 80.3,
+    "max_seen": 89.8,
+    "band": [
+     78.8,
+     91.3
+    ],
+    "tol": 6.2
+   },
+   "torso_width_px": {
+    "target": 32.5,
+    "min_seen": 28.2,
+    "max_seen": 38.8,
+    "band": [
+     26.7,
+     40.3
+    ],
+    "_doc": "body width: widest part between the shoulder line and 62% of the height, arms hanging at the side included (NOT the bounding box)"
+   },
+   "width_over_height": {
+    "target": 0.384,
+    "min": 0.34,
+    "max": 0.442
+   },
+   "head_height_frac_of_height": {
+    "median": 0.206,
+    "min": 0.113,
+    "max": 0.267,
+    "n_measured": 22
+   },
+   "shoulder_line_frac_of_height_above_feet": {
+    "median": 0.686,
+    "min": 0.624,
+    "max": 0.83,
+    "n_measured": 22
+   },
+   "waist_frac_of_height_above_feet": {
+    "median": 0.474,
+    "min": 0.384,
+    "max": 0.58,
+    "n_measured": 24
+   },
+   "feet_gap_px": {
+    "note": "distance from the figure feet up to the sprite anchor (the cell bottom, where the game places y)",
+    "min": 1.9,
+    "max": 4.7,
+    "median": 2.7
+   },
+   "draw_k_in_game": [
+    1.08,
+    1.1,
+    1.12,
+    1.14,
+    1.15,
+    1.16,
+    1.18,
+    1.2,
+    1.22,
+    1.24
+   ],
+   "members": [
+    "c2_punkY1",
+    "c2_punkY3",
+    "c2_suitN1",
+    "c2_suitN2",
+    "c2_suitK2",
+    "c2_bosoK1",
+    "c2_bosoK2",
+    "c2_hustlerY",
+    "c2_card_sharp",
+    "c2_bath_attendant",
+    "c2_gray",
+    "c2_rider_loader",
+    "c2_rider_mechanic",
+    "n13sbK",
+    "mb2_gameK",
+    "mb2_gameKB",
+    "c2_boss",
+    "gw_tsuge",
+    "c3_acol",
+    "c3_smug",
+    "c3_mari",
+    "mb3_dock",
+    "c3_scout",
+    "c3_boss"
+   ],
+   "reference_members": [
+    "ck_dealerK",
+    "ck_dealerN",
+    "ck_cashierK",
+    "ck_hostessK"
+   ]
+  },
+  "HEAVY": {
+   "name": "Heavy",
+   "ambushable": true,
+   "alley_cat_tuning": "Heavy",
+   "height_px": {
+    "target": 87.7,
+    "min_seen": 82.2,
+    "max_seen": 92.9,
+    "band": [
+     80.7,
+     94.4
+    ],
+    "tol": 6.9
+   },
+   "torso_width_px": {
+    "target": 44.7,
+    "min_seen": 39.8,
+    "max_seen": 54.6,
+    "band": [
+     38.3,
+     56.1
+    ],
+    "_doc": "body width: widest part between the shoulder line and 62% of the height, arms hanging at the side included (NOT the bounding box)"
+   },
+   "width_over_height": {
+    "target": 0.513,
+    "min": 0.443,
+    "max": 0.612
+   },
+   "head_height_frac_of_height": {
+    "median": 0.18,
+    "min": 0.097,
+    "max": 0.247,
+    "n_measured": 14
+   },
+   "shoulder_line_frac_of_height_above_feet": {
+    "median": 0.751,
+    "min": 0.665,
+    "max": 0.83,
+    "n_measured": 14
+   },
+   "waist_frac_of_height_above_feet": {
+    "median": 0.443,
+    "min": 0.387,
+    "max": 0.551,
+    "n_measured": 14
+   },
+   "feet_gap_px": {
+    "note": "distance from the figure feet up to the sprite anchor (the cell bottom, where the game places y)",
+    "min": 0.9,
+    "max": 4.5,
+    "median": 2.5
+   },
+   "draw_k_in_game": [
+    1.0,
+    1.15,
+    1.16,
+    1.17,
+    1.18,
+    1.2,
+    1.24,
+    1.28
+   ],
+   "members": [
+    "bully2",
+    "c2_punkY2",
+    "c2_suitK1",
+    "chinpira1B",
+    "bouncerN",
+    "bouncerK",
+    "c2_doormanY",
+    "n13flipR",
+    "mb2_arcade",
+    "mb2_arcadeB",
+    "mb2_depotK",
+    "c3_steve",
+    "mb3_market",
+    "mb3_pier"
+   ],
+   "reference_members": []
+  },
+  "XL": {
+   "name": "Giant",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "height_px": {
+    "target": 103.2,
+    "min_seen": 98.7,
+    "max_seen": 107.8,
+    "band": [
+     97.2,
+     109.3
+    ],
+    "tol": 6.0
+   },
+   "torso_width_px": {
+    "target": 68.0,
+    "min_seen": 62.2,
+    "max_seen": 73.8,
+    "band": [
+     60.7,
+     75.3
+    ],
+    "_doc": "body width: widest part between the shoulder line and 62% of the height, arms hanging at the side included (NOT the bounding box)"
+   },
+   "width_over_height": {
+    "target": 0.657,
+    "min": 0.63,
+    "max": 0.685
+   },
+   "head_height_frac_of_height": {
+    "median": 0.201,
+    "min": 0.201,
+    "max": 0.201,
+    "n_measured": 1
+   },
+   "shoulder_line_frac_of_height_above_feet": {
+    "median": 0.729,
+    "min": 0.729,
+    "max": 0.729,
+    "n_measured": 1
+   },
+   "waist_frac_of_height_above_feet": {
+    "median": 0.456,
+    "min": 0.42,
+    "max": 0.492,
+    "n_measured": 2
+   },
+   "feet_gap_px": {
+    "note": "distance from the figure feet up to the sprite anchor (the cell bottom, where the game places y)",
+    "min": 1.3,
+    "max": 4.9,
+    "median": 3.1
+   },
+   "draw_k_in_game": [
+    1.28,
+    1.42
+   ],
+   "members": [
+    "mb2_sentoY",
+    "n13flipY"
+   ],
+   "reference_members": []
+  }
+ },
+ "types": {
+  "ns_kenta": {
+   "name": "Kenta (night shift)",
+   "chapter": "2",
+   "role": "enemy",
+   "build": "STUDENT",
+   "ambushable": true,
+   "alley_cat_tuning": "Student",
+   "draw_k": 0.9494,
+   "note": "",
+   "height_px": 65.7,
+   "body_width_px": 20.7,
+   "bbox_width_px": 20.7,
+   "head_height_px": 13.8,
+   "shoulder_above_feet_px": 49.5,
+   "waist_above_feet_px": 27.9,
+   "feet_gap_px": 2.1,
+   "height_by_facing_px": {
+    "front": 65.7,
+    "left": 66.3,
+    "right": 66.3,
+    "back": 65.7
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.7,
+     67.8
+    ],
+    "head_centre": [
+     -0.7,
+     60.9
+    ],
+    "shoulder": [
+     -0.6,
+     51.6
+    ],
+    "shoulder_half_width": 10.4,
+    "waist": [
+     -0.6,
+     30.0
+    ],
+    "feet": [
+     -0.8,
+     2.1
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "ns_kenta_idle.webp"
+  },
+  "ns_hire_jun": {
+   "name": "Night-shift hire Jun",
+   "chapter": "2",
+   "role": "enemy",
+   "build": "STUDENT",
+   "ambushable": true,
+   "alley_cat_tuning": "Student",
+   "draw_k": 0.989,
+   "note": "",
+   "height_px": 70.0,
+   "body_width_px": 22.2,
+   "bbox_width_px": 22.2,
+   "head_height_px": 15.0,
+   "shoulder_above_feet_px": 52.5,
+   "waist_above_feet_px": 29.7,
+   "feet_gap_px": 2.2,
+   "height_by_facing_px": {
+    "front": 70.0,
+    "left": 70.7,
+    "right": 70.7,
+    "back": 70.0
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.7,
+     72.2
+    ],
+    "head_centre": [
+     -0.7,
+     64.7
+    ],
+    "shoulder": [
+     -0.7,
+     54.7
+    ],
+    "shoulder_half_width": 11.1,
+    "waist": [
+     -0.7,
+     31.9
+    ],
+    "feet": [
+     -0.9,
+     2.2
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "ns_hire_jun_idle.webp"
+  },
+  "ns_hire_hiro": {
+   "name": "Night-shift hire Hiro",
+   "chapter": "2",
+   "role": "enemy",
+   "build": "STUDENT",
+   "ambushable": true,
+   "alley_cat_tuning": "Student",
+   "draw_k": 0.989,
+   "note": "",
+   "height_px": 72.2,
+   "body_width_px": 22.8,
+   "bbox_width_px": 22.8,
+   "head_height_px": 15.6,
+   "shoulder_above_feet_px": 53.8,
+   "waist_above_feet_px": 30.3,
+   "feet_gap_px": 2.2,
+   "height_by_facing_px": {
+    "front": 72.2,
+    "left": 72.5,
+    "right": 72.2,
+    "back": 72.2
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.8,
+     74.4
+    ],
+    "head_centre": [
+     -0.8,
+     66.6
+    ],
+    "shoulder": [
+     -0.7,
+     56.0
+    ],
+    "shoulder_half_width": 11.4,
+    "waist": [
+     -0.7,
+     32.5
+    ],
+    "feet": [
+     -0.9,
+     2.2
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "ns_hire_hiro_idle.webp"
+  },
+  "ns_hire_taki": {
+   "name": "Night-shift hire Taki",
+   "chapter": "2",
+   "role": "enemy",
+   "build": "STUDENT",
+   "ambushable": true,
+   "alley_cat_tuning": "Student",
+   "draw_k": 0.989,
+   "note": "",
+   "height_px": 72.9,
+   "body_width_px": 24.7,
+   "bbox_width_px": 24.7,
+   "head_height_px": 15.6,
+   "shoulder_above_feet_px": 54.7,
+   "waist_above_feet_px": 31.0,
+   "feet_gap_px": 2.2,
+   "height_by_facing_px": {
+    "front": 72.9,
+    "left": 73.5,
+    "right": 73.5,
+    "back": 72.9
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.7,
+     75.0
+    ],
+    "head_centre": [
+     -0.7,
+     67.2
+    ],
+    "shoulder": [
+     -0.7,
+     56.9
+    ],
+    "shoulder_half_width": 12.4,
+    "waist": [
+     -0.7,
+     33.1
+    ],
+    "feet": [
+     -0.9,
+     2.2
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "ns_hire_taki_idle.webp"
+  },
+  "bully1": {
+   "name": "Hothead (street bully)",
+   "chapter": "1",
+   "role": "enemy",
+   "build": "STUDENT",
+   "ambushable": true,
+   "alley_cat_tuning": "Student",
+   "draw_k": 1.0,
+   "note": "",
+   "height_px": 73.0,
+   "body_width_px": 29.1,
+   "bbox_width_px": 29.7,
+   "head_height_px": 18.3,
+   "shoulder_above_feet_px": 52.2,
+   "waist_above_feet_px": 28.5,
+   "feet_gap_px": 2.8,
+   "height_by_facing_px": {
+    "front": 73.0,
+    "left": 74.3,
+    "right": 74.3,
+    "back": 73.0
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     0.1,
+     75.9
+    ],
+    "head_centre": [
+     0.1,
+     66.7
+    ],
+    "shoulder": [
+     0.1,
+     55.0
+    ],
+    "shoulder_half_width": 14.5,
+    "waist": [
+     0.1,
+     31.3
+    ],
+    "feet": [
+     -1.4,
+     2.8
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "bully1_walk.webp"
+  },
+  "bully3": {
+   "name": "Sukeban (street bully)",
+   "chapter": "1",
+   "role": "enemy",
+   "build": "STUDENT",
+   "ambushable": true,
+   "alley_cat_tuning": "Student",
+   "draw_k": 1.0,
+   "note": "",
+   "height_px": 79.0,
+   "body_width_px": 31.6,
+   "bbox_width_px": 32.6,
+   "head_height_px": 18.3,
+   "shoulder_above_feet_px": 56.6,
+   "waist_above_feet_px": 36.0,
+   "feet_gap_px": 2.8,
+   "height_by_facing_px": {
+    "front": 79.0,
+    "left": 79.7,
+    "right": 79.7,
+    "back": 79.4
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     0.1,
+     81.9
+    ],
+    "head_centre": [
+     0.1,
+     72.7
+    ],
+    "shoulder": [
+     -0.1,
+     59.4
+    ],
+    "shoulder_half_width": 15.8,
+    "waist": [
+     -0.1,
+     38.9
+    ],
+    "feet": [
+     -1.2,
+     2.8
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "bully3_walk.webp"
+  },
+  "bully4": {
+   "name": "Shun (street bully)",
+   "chapter": "1",
+   "role": "enemy",
+   "build": "STUDENT",
+   "ambushable": true,
+   "alley_cat_tuning": "Student",
+   "draw_k": 1.0,
+   "note": "",
+   "height_px": 75.6,
+   "body_width_px": 30.2,
+   "bbox_width_px": 31.0,
+   "head_height_px": 18.7,
+   "shoulder_above_feet_px": 54.4,
+   "waist_above_feet_px": 29.1,
+   "feet_gap_px": 2.5,
+   "height_by_facing_px": {
+    "front": 75.6,
+    "left": 76.2,
+    "right": 76.2,
+    "back": 75.6
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     0.1,
+     78.1
+    ],
+    "head_centre": [
+     0.1,
+     68.8
+    ],
+    "shoulder": [
+     0.1,
+     56.9
+    ],
+    "shoulder_half_width": 15.1,
+    "waist": [
+     0.1,
+     31.6
+    ],
+    "feet": [
+     -1.5,
+     2.5
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "bully4_walk.webp"
+  },
+  "stu_tanaka": {
+   "name": "Tanaka (tutorial student)",
+   "chapter": "1",
+   "role": "enemy",
+   "build": "STUDENT",
+   "ambushable": true,
+   "alley_cat_tuning": "Student",
+   "draw_k": 1.0,
+   "note": "",
+   "height_px": 77.1,
+   "body_width_px": 30.7,
+   "bbox_width_px": 31.6,
+   "head_height_px": 19.3,
+   "shoulder_above_feet_px": 55.3,
+   "waist_above_feet_px": 30.4,
+   "feet_gap_px": 2.5,
+   "height_by_facing_px": {
+    "front": 77.1,
+    "left": 77.8,
+    "right": 77.8,
+    "back": 77.1
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     0.1,
+     79.7
+    ],
+    "head_centre": [
+     0.1,
+     70.0
+    ],
+    "shoulder": [
+     0.2,
+     57.9
+    ],
+    "shoulder_half_width": 15.3,
+    "waist": [
+     0.2,
+     32.9
+    ],
+    "feet": [
+     -1.7,
+     2.5
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "stu_tanaka_walk.webp"
+  },
+  "stu_mori": {
+   "name": "Mori (tutorial student)",
+   "chapter": "1",
+   "role": "enemy",
+   "build": "STUDENT",
+   "ambushable": true,
+   "alley_cat_tuning": "Student",
+   "draw_k": 1.0,
+   "note": "",
+   "height_px": 77.1,
+   "body_width_px": 30.7,
+   "bbox_width_px": 31.6,
+   "head_height_px": 19.3,
+   "shoulder_above_feet_px": 55.3,
+   "waist_above_feet_px": 30.4,
+   "feet_gap_px": 2.5,
+   "height_by_facing_px": {
+    "front": 77.1,
+    "left": 77.8,
+    "right": 77.8,
+    "back": 77.1
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     0.1,
+     79.7
+    ],
+    "head_centre": [
+     0.1,
+     70.0
+    ],
+    "shoulder": [
+     0.2,
+     57.9
+    ],
+    "shoulder_half_width": 15.3,
+    "waist": [
+     0.2,
+     32.9
+    ],
+    "feet": [
+     -1.7,
+     2.5
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "stu_mori_walk.webp"
+  },
+  "stu_kimura": {
+   "name": "Kimura (tutorial student)",
+   "chapter": "1",
+   "role": "enemy",
+   "build": "STUDENT",
+   "ambushable": true,
+   "alley_cat_tuning": "Student",
+   "draw_k": 1.0,
+   "note": "",
+   "height_px": 80.0,
+   "body_width_px": 31.7,
+   "bbox_width_px": 32.6,
+   "head_height_px": 15.8,
+   "shoulder_above_feet_px": 58.5,
+   "waist_above_feet_px": 31.9,
+   "feet_gap_px": 1.9,
+   "height_by_facing_px": {
+    "front": 80.0,
+    "left": 80.0,
+    "right": 80.0,
+    "back": 80.0
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     0.1,
+     81.9
+    ],
+    "head_centre": [
+     0.1,
+     74.0
+    ],
+    "shoulder": [
+     0.1,
+     60.4
+    ],
+    "shoulder_half_width": 15.9,
+    "waist": [
+     0.1,
+     33.8
+    ],
+    "feet": [
+     -2.3,
+     1.9
+    ]
+   },
+   "landmark_confidence": "estimated/measured",
+   "stand_sheet": "stu_kimura_walk.webp"
+  },
+  "drum": {
+   "name": "Drumline Boy",
+   "chapter": "1",
+   "role": "enemy",
+   "build": "STUDENT",
+   "ambushable": true,
+   "alley_cat_tuning": "Student",
+   "draw_k": 1.0,
+   "note": "",
+   "height_px": 73.7,
+   "body_width_px": 27.7,
+   "bbox_width_px": 28.5,
+   "head_height_px": 21.8,
+   "shoulder_above_feet_px": 49.6,
+   "waist_above_feet_px": 30.7,
+   "feet_gap_px": 2.8,
+   "height_by_facing_px": {
+    "front": 73.7,
+    "left": 74.3,
+    "right": 74.3,
+    "back": 73.7
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     0.1,
+     76.5
+    ],
+    "head_centre": [
+     0.1,
+     65.6
+    ],
+    "shoulder": [
+     0.1,
+     52.5
+    ],
+    "shoulder_half_width": 13.9,
+    "waist": [
+     0.1,
+     33.5
+    ],
+    "feet": [
+     -1.2,
+     2.8
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "drum_walk.webp"
+  },
+  "paint": {
+   "name": "Art Club Girl",
+   "chapter": "1",
+   "role": "enemy",
+   "build": "STUDENT",
+   "ambushable": true,
+   "alley_cat_tuning": "Student",
+   "draw_k": 1.0,
+   "note": "",
+   "height_px": 79.0,
+   "body_width_px": 31.6,
+   "bbox_width_px": 32.6,
+   "head_height_px": 18.3,
+   "shoulder_above_feet_px": 56.6,
+   "waist_above_feet_px": 36.0,
+   "feet_gap_px": 2.8,
+   "height_by_facing_px": {
+    "front": 79.0,
+    "left": 79.7,
+    "right": 79.7,
+    "back": 79.4
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     0.1,
+     81.9
+    ],
+    "head_centre": [
+     0.1,
+     72.7
+    ],
+    "shoulder": [
+     0.0,
+     59.4
+    ],
+    "shoulder_half_width": 15.8,
+    "waist": [
+     0.0,
+     38.9
+    ],
+    "feet": [
+     -1.2,
+     2.8
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "paint_walk.webp"
+  },
+  "hall_mon": {
+   "name": "Hall Monitor Saeki",
+   "chapter": "1",
+   "role": "enemy",
+   "build": "STUDENT",
+   "ambushable": true,
+   "alley_cat_tuning": "Student",
+   "draw_k": 1.0,
+   "note": "",
+   "height_px": 73.4,
+   "body_width_px": 22.4,
+   "bbox_width_px": 22.8,
+   "head_height_px": 14.9,
+   "shoulder_above_feet_px": 52.8,
+   "waist_above_feet_px": 30.7,
+   "feet_gap_px": 2.5,
+   "height_by_facing_px": {
+    "front": 73.4,
+    "left": 74.0,
+    "right": 74.0,
+    "back": 73.4
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     0.1,
+     75.9
+    ],
+    "head_centre": [
+     0.1,
+     68.5
+    ],
+    "shoulder": [
+     0.1,
+     55.3
+    ],
+    "shoulder_half_width": 11.2,
+    "waist": [
+     0.1,
+     33.2
+    ],
+    "feet": [
+     -1.7,
+     2.5
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "hall_mon_walk.webp"
+  },
+  "cafe_stu": {
+   "name": "Hollow Student",
+   "chapter": "1",
+   "role": "enemy",
+   "build": "STUDENT",
+   "ambushable": true,
+   "alley_cat_tuning": "Student",
+   "draw_k": 1.0,
+   "note": "",
+   "height_px": 75.6,
+   "body_width_px": 20.6,
+   "bbox_width_px": 21.2,
+   "head_height_px": 16.1,
+   "shoulder_above_feet_px": 56.6,
+   "waist_above_feet_px": 31.6,
+   "feet_gap_px": 2.5,
+   "height_by_facing_px": {
+    "front": 75.6,
+    "left": 76.2,
+    "right": 76.2,
+    "back": 75.6
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.4,
+     78.1
+    ],
+    "head_centre": [
+     -0.4,
+     70.0
+    ],
+    "shoulder": [
+     -0.4,
+     59.1
+    ],
+    "shoulder_half_width": 10.3,
+    "waist": [
+     -0.4,
+     34.1
+    ],
+    "feet": [
+     -0.2,
+     2.5
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "cafe_stu_idle.webp"
+  },
+  "bando": {
+   "name": "Bando Rikiya",
+   "chapter": "1",
+   "role": "sub-boss",
+   "build": "STUDENT",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.0,
+   "note": "",
+   "height_px": 78.1,
+   "body_width_px": 31.1,
+   "bbox_width_px": 31.9,
+   "head_height_px": 19.3,
+   "shoulder_above_feet_px": 56.3,
+   "waist_above_feet_px": 30.7,
+   "feet_gap_px": 2.5,
+   "height_by_facing_px": {
+    "front": 78.1,
+    "left": 78.7,
+    "right": 78.7,
+    "back": 78.1
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     0.1,
+     80.6
+    ],
+    "head_centre": [
+     0.1,
+     71.0
+    ],
+    "shoulder": [
+     0.0,
+     58.8
+    ],
+    "shoulder_half_width": 15.6,
+    "waist": [
+     0.0,
+     33.2
+    ],
+    "feet": [
+     -1.7,
+     2.5
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "bando_walk.webp"
+  },
+  "kurata": {
+   "name": "Kurata Tetsu",
+   "chapter": "1",
+   "role": "sub-boss",
+   "build": "STUDENT",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.0,
+   "note": "",
+   "height_px": 77.8,
+   "body_width_px": 31.3,
+   "bbox_width_px": 31.9,
+   "head_height_px": 18.0,
+   "shoulder_above_feet_px": 56.3,
+   "waist_above_feet_px": 30.7,
+   "feet_gap_px": 2.8,
+   "height_by_facing_px": {
+    "front": 77.8,
+    "left": 77.8,
+    "right": 77.8,
+    "back": 77.8
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     0.3,
+     80.6
+    ],
+    "head_centre": [
+     0.3,
+     71.6
+    ],
+    "shoulder": [
+     3.4,
+     59.1
+    ],
+    "shoulder_half_width": 15.7,
+    "waist": [
+     3.4,
+     33.5
+    ],
+    "feet": [
+     -5.4,
+     2.8
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "kurata_run.webp"
+  },
+  "mai": {
+   "name": "Kurosawa Mai",
+   "chapter": "1",
+   "role": "sub-boss",
+   "build": "STUDENT",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.0,
+   "note": "",
+   "height_px": 78.1,
+   "body_width_px": 31.6,
+   "bbox_width_px": 32.6,
+   "head_height_px": 18.3,
+   "shoulder_above_feet_px": 55.6,
+   "waist_above_feet_px": 37.6,
+   "feet_gap_px": 3.8,
+   "height_by_facing_px": {
+    "front": 78.1,
+    "left": 78.4,
+    "right": 78.4,
+    "back": 78.4
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     0.2,
+     81.9
+    ],
+    "head_centre": [
+     0.2,
+     72.7
+    ],
+    "shoulder": [
+     0.2,
+     59.4
+    ],
+    "shoulder_half_width": 15.8,
+    "waist": [
+     0.2,
+     41.4
+    ],
+    "feet": [
+     -1.9,
+     3.8
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "mai_run.webp"
+  },
+  "mizuno": {
+   "name": "Mizuno Sho",
+   "chapter": "1",
+   "role": "sub-boss",
+   "build": "STUDENT",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.0,
+   "note": "",
+   "height_px": 73.7,
+   "body_width_px": 20.9,
+   "bbox_width_px": 21.2,
+   "head_height_px": 15.5,
+   "shoulder_above_feet_px": 53.8,
+   "waist_above_feet_px": 30.7,
+   "feet_gap_px": 5.7,
+   "height_by_facing_px": {
+    "front": 73.7,
+    "left": 74.3,
+    "right": 74.3,
+    "back": 73.7
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     0.1,
+     79.4
+    ],
+    "head_centre": [
+     0.1,
+     71.6
+    ],
+    "shoulder": [
+     0.1,
+     59.4
+    ],
+    "shoulder_half_width": 10.4,
+    "waist": [
+     0.1,
+     36.4
+    ],
+    "feet": [
+     -1.6,
+     5.7
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "mizuno_walk.webp"
+  },
+  "gouki": {
+   "name": "Gouki Daimon",
+   "chapter": "1",
+   "role": "boss",
+   "build": "STUDENT",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.0,
+   "note": "",
+   "height_px": 77.8,
+   "body_width_px": 30.9,
+   "bbox_width_px": 31.6,
+   "head_height_px": 15.5,
+   "shoulder_above_feet_px": 56.6,
+   "waist_above_feet_px": 31.0,
+   "feet_gap_px": 1.9,
+   "height_by_facing_px": {
+    "front": 77.8,
+    "left": 77.8,
+    "right": 77.8,
+    "back": 77.8
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     0.1,
+     79.7
+    ],
+    "head_centre": [
+     0.1,
+     71.9
+    ],
+    "shoulder": [
+     0.1,
+     58.5
+    ],
+    "shoulder_half_width": 15.4,
+    "waist": [
+     0.1,
+     32.9
+    ],
+    "feet": [
+     -2.5,
+     1.9
+    ]
+   },
+   "landmark_confidence": "estimated/measured",
+   "stand_sheet": "gouki_walk.webp"
+  },
+  "ryo": {
+   "name": "Ryo (player)",
+   "chapter": "ref",
+   "role": "reference",
+   "build": "STUDENT",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.0,
+   "note": "player, shown for scale only",
+   "height_px": 77.8,
+   "body_width_px": 21.7,
+   "bbox_width_px": 22.8,
+   "head_height_px": 17.4,
+   "shoulder_above_feet_px": 57.2,
+   "waist_above_feet_px": 35.4,
+   "feet_gap_px": 3.5,
+   "height_by_facing_px": {
+    "front": 77.8,
+    "left": 76.8,
+    "right": 77.1,
+    "back": 77.5
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.4,
+     81.3
+    ],
+    "head_centre": [
+     -0.4,
+     72.6
+    ],
+    "shoulder": [
+     -0.2,
+     60.7
+    ],
+    "shoulder_half_width": 10.9,
+    "waist": [
+     -0.2,
+     38.9
+    ],
+    "feet": [
+     -0.2,
+     3.5
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "ryo_walk.webp"
+  },
+  "aoi": {
+   "name": "Aoi (player)",
+   "chapter": "ref",
+   "role": "reference",
+   "build": "STUDENT",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.0,
+   "note": "player, shown for scale only",
+   "height_px": 69.6,
+   "body_width_px": 19.0,
+   "bbox_width_px": 20.2,
+   "head_height_px": 15.2,
+   "shoulder_above_feet_px": 51.9,
+   "waist_above_feet_px": 33.5,
+   "feet_gap_px": 2.8,
+   "height_by_facing_px": {
+    "front": 69.6,
+    "left": 68.6,
+    "right": 68.6,
+    "back": 69.9
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.1,
+     72.4
+    ],
+    "head_centre": [
+     -0.1,
+     64.8
+    ],
+    "shoulder": [
+     0.0,
+     54.7
+    ],
+    "shoulder_half_width": 9.5,
+    "waist": [
+     0.0,
+     36.4
+    ],
+    "feet": [
+     -1.1,
+     2.8
+    ]
+   },
+   "landmark_confidence": "measured/estimated",
+   "stand_sheet": "aoi_walk.webp"
+  },
+  "c2_punkY1": {
+   "name": "Punk Y1 Murasaki",
+   "chapter": "2",
+   "role": "enemy",
+   "build": "ADULT",
+   "ambushable": true,
+   "alley_cat_tuning": "Adult",
+   "draw_k": 1.15,
+   "note": "",
+   "height_px": 89.8,
+   "body_width_px": 30.5,
+   "bbox_width_px": 32.4,
+   "head_height_px": 24.0,
+   "shoulder_above_feet_px": 56.0,
+   "waist_above_feet_px": 43.6,
+   "feet_gap_px": 2.5,
+   "height_by_facing_px": {
+    "front": 89.8,
+    "left": 88.0,
+    "right": 88.0,
+    "back": 86.9
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -1.0,
+     92.4
+    ],
+    "head_centre": [
+     -1.0,
+     80.4
+    ],
+    "shoulder": [
+     -0.8,
+     58.5
+    ],
+    "shoulder_half_width": 15.2,
+    "waist": [
+     -0.8,
+     46.2
+    ],
+    "feet": [
+     -0.3,
+     2.5
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "c2_punkY1_idle.webp"
+  },
+  "c2_punkY3": {
+   "name": "Punk Y3 Hachimaki",
+   "chapter": "2",
+   "role": "enemy",
+   "build": "ADULT",
+   "ambushable": true,
+   "alley_cat_tuning": "Adult",
+   "draw_k": 1.15,
+   "note": "",
+   "height_px": 85.1,
+   "body_width_px": 31.5,
+   "bbox_width_px": 33.5,
+   "head_height_px": 20.7,
+   "shoulder_above_feet_px": 55.3,
+   "waist_above_feet_px": 43.3,
+   "feet_gap_px": 2.5,
+   "height_by_facing_px": {
+    "front": 85.1,
+    "left": 85.1,
+    "right": 85.4,
+    "back": 85.1
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -1.1,
+     87.6
+    ],
+    "head_centre": [
+     -1.1,
+     77.3
+    ],
+    "shoulder": [
+     -1.0,
+     57.8
+    ],
+    "shoulder_half_width": 15.7,
+    "waist": [
+     -1.0,
+     45.8
+    ],
+    "feet": [
+     -0.6,
+     2.5
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "c2_punkY3_idle.webp"
+  },
+  "c2_suitN1": {
+   "name": "Syndicate Enforcer N1",
+   "chapter": "2",
+   "role": "enemy",
+   "build": "ADULT",
+   "ambushable": true,
+   "alley_cat_tuning": "Adult",
+   "draw_k": 1.18,
+   "note": "",
+   "height_px": 82.5,
+   "body_width_px": 30.3,
+   "bbox_width_px": 32.1,
+   "head_height_px": 16.8,
+   "shoulder_above_feet_px": 63.4,
+   "waist_above_feet_px": 31.7,
+   "feet_gap_px": 3.0,
+   "height_by_facing_px": {
+    "front": 82.5,
+    "left": 82.5,
+    "right": 82.5,
+    "back": 82.5
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.2,
+     85.4
+    ],
+    "head_centre": [
+     -0.2,
+     77.0
+    ],
+    "shoulder": [
+     -0.2,
+     66.4
+    ],
+    "shoulder_half_width": 15.2,
+    "waist": [
+     -0.2,
+     34.7
+    ],
+    "feet": [
+     -0.2,
+     3.0
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "c2_suitN1_idle.webp"
+  },
+  "c2_suitN2": {
+   "name": "Kitsune Runner N2",
+   "chapter": "2",
+   "role": "enemy",
+   "build": "ADULT",
+   "ambushable": true,
+   "alley_cat_tuning": "Adult",
+   "draw_k": 1.18,
+   "note": "",
+   "height_px": 80.6,
+   "body_width_px": 28.2,
+   "bbox_width_px": 29.8,
+   "head_height_px": 14.9,
+   "shoulder_above_feet_px": 63.1,
+   "waist_above_feet_px": 39.9,
+   "feet_gap_px": 3.0,
+   "height_by_facing_px": {
+    "front": 80.6,
+    "left": 81.0,
+    "right": 81.0,
+    "back": 80.6
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.2,
+     83.6
+    ],
+    "head_centre": [
+     -0.2,
+     76.1
+    ],
+    "shoulder": [
+     -0.2,
+     66.0
+    ],
+    "shoulder_half_width": 14.1,
+    "waist": [
+     -0.2,
+     42.9
+    ],
+    "feet": [
+     -0.2,
+     3.0
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "c2_suitN2_idle.webp"
+  },
+  "c2_suitK2": {
+   "name": "Suit K2 (old file)",
+   "chapter": "2",
+   "role": "enemy",
+   "build": "ADULT",
+   "ambushable": true,
+   "alley_cat_tuning": "Adult",
+   "draw_k": 1.18,
+   "note": "old art, no wiring found",
+   "height_px": 86.2,
+   "body_width_px": 33.6,
+   "bbox_width_px": 34.7,
+   "head_height_px": 9.7,
+   "shoulder_above_feet_px": 67.9,
+   "waist_above_feet_px": 45.5,
+   "feet_gap_px": 4.1,
+   "height_by_facing_px": {
+    "front": 86.2,
+    "left": 89.9,
+    "right": 89.5,
+    "back": 86.2
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.2,
+     90.3
+    ],
+    "head_centre": [
+     -0.2,
+     85.4
+    ],
+    "shoulder": [
+     -0.1,
+     72.0
+    ],
+    "shoulder_half_width": 16.8,
+    "waist": [
+     -0.1,
+     49.6
+    ],
+    "feet": [
+     0.2,
+     4.1
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "c2_suitK2_idle.webp"
+  },
+  "c2_bosoK1": {
+   "name": "Rider K1",
+   "chapter": "2",
+   "role": "enemy",
+   "build": "ADULT",
+   "ambushable": true,
+   "alley_cat_tuning": "Adult",
+   "draw_k": 1.2,
+   "note": "",
+   "height_px": 86.5,
+   "body_width_px": 33.1,
+   "bbox_width_px": 35.3,
+   "head_height_px": 17.8,
+   "shoulder_above_feet_px": 58.4,
+   "waist_above_feet_px": 44.0,
+   "feet_gap_px": 2.7,
+   "height_by_facing_px": {
+    "front": 86.5,
+    "left": 87.3,
+    "right": 87.3,
+    "back": 86.5
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.9,
+     89.2
+    ],
+    "head_centre": [
+     -0.9,
+     80.2
+    ],
+    "shoulder": [
+     -0.8,
+     61.1
+    ],
+    "shoulder_half_width": 16.6,
+    "waist": [
+     -0.8,
+     46.7
+    ],
+    "feet": [
+     -0.5,
+     2.7
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "c2_bosoK1_idle.webp"
+  },
+  "c2_bosoK2": {
+   "name": "Depot Dock Hand K2",
+   "chapter": "2",
+   "role": "enemy",
+   "build": "ADULT",
+   "ambushable": true,
+   "alley_cat_tuning": "Adult",
+   "draw_k": 1.2,
+   "note": "",
+   "height_px": 85.7,
+   "body_width_px": 35.3,
+   "bbox_width_px": 37.6,
+   "head_height_px": 18.2,
+   "shoulder_above_feet_px": 57.7,
+   "waist_above_feet_px": 39.8,
+   "feet_gap_px": 2.7,
+   "height_by_facing_px": {
+    "front": 85.7,
+    "left": 86.5,
+    "right": 86.5,
+    "back": 85.7
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.9,
+     88.4
+    ],
+    "head_centre": [
+     -0.9,
+     79.3
+    ],
+    "shoulder": [
+     -0.8,
+     60.3
+    ],
+    "shoulder_half_width": 17.6,
+    "waist": [
+     -0.8,
+     42.5
+    ],
+    "feet": [
+     -0.5,
+     2.7
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "c2_bosoK2_idle.webp"
+  },
+  "c2_hustlerY": {
+   "name": "Hustler Runner",
+   "chapter": "2",
+   "role": "enemy",
+   "build": "ADULT",
+   "ambushable": true,
+   "alley_cat_tuning": "Adult",
+   "draw_k": 1.15,
+   "note": "",
+   "height_px": 83.6,
+   "body_width_px": 32.5,
+   "bbox_width_px": 34.5,
+   "head_height_px": 18.9,
+   "shoulder_above_feet_px": 55.3,
+   "waist_above_feet_px": 35.6,
+   "feet_gap_px": 2.5,
+   "height_by_facing_px": {
+    "front": 83.6,
+    "left": 84.4,
+    "right": 84.4,
+    "back": 83.6
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.9,
+     86.2
+    ],
+    "head_centre": [
+     -0.9,
+     76.7
+    ],
+    "shoulder": [
+     -0.8,
+     57.8
+    ],
+    "shoulder_half_width": 16.3,
+    "waist": [
+     -0.8,
+     38.2
+    ],
+    "feet": [
+     -0.5,
+     2.5
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "c2_hustlerY_idle.webp"
+  },
+  "c2_card_sharp": {
+   "name": "Card-Sharp",
+   "chapter": "2",
+   "role": "enemy",
+   "build": "ADULT",
+   "ambushable": true,
+   "alley_cat_tuning": "Adult",
+   "draw_k": 1.18,
+   "note": "",
+   "height_px": 83.6,
+   "body_width_px": 34.9,
+   "bbox_width_px": 36.9,
+   "head_height_px": 17.2,
+   "shoulder_above_feet_px": 56.7,
+   "waist_above_feet_px": 33.6,
+   "feet_gap_px": 2.6,
+   "height_by_facing_px": {
+    "front": 83.6,
+    "left": 83.6,
+    "right": 83.9,
+    "back": 83.6
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.9,
+     86.2
+    ],
+    "head_centre": [
+     -0.9,
+     77.6
+    ],
+    "shoulder": [
+     1.7,
+     59.3
+    ],
+    "shoulder_half_width": 17.5,
+    "waist": [
+     1.7,
+     36.2
+    ],
+    "feet": [
+     -0.6,
+     2.6
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "c2_card_sharp_idle.webp"
+  },
+  "c2_bath_attendant": {
+   "name": "Bath Attendant",
+   "chapter": "2",
+   "role": "enemy",
+   "build": "ADULT",
+   "ambushable": true,
+   "alley_cat_tuning": "Adult",
+   "draw_k": 1.14,
+   "note": "",
+   "height_px": 80.4,
+   "body_width_px": 34.6,
+   "bbox_width_px": 36.0,
+   "head_height_px": 16.9,
+   "shoulder_above_feet_px": 54.4,
+   "waist_above_feet_px": 31.0,
+   "feet_gap_px": 2.5,
+   "height_by_facing_px": {
+    "front": 80.4,
+    "left": 81.1,
+    "right": 80.7,
+    "back": 80.4
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.8,
+     82.9
+    ],
+    "head_centre": [
+     -0.8,
+     74.4
+    ],
+    "shoulder": [
+     -0.8,
+     56.9
+    ],
+    "shoulder_half_width": 17.3,
+    "waist": [
+     -0.8,
+     33.5
+    ],
+    "feet": [
+     -0.4,
+     2.5
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "c2_bath_attendant_idle.webp"
+  },
+  "c2_gray": {
+   "name": "Gray Coat",
+   "chapter": "2",
+   "role": "enemy",
+   "build": "ADULT",
+   "ambushable": true,
+   "alley_cat_tuning": "Adult",
+   "draw_k": 1.1,
+   "note": "no hurt/kn sheets, stand and walk only",
+   "height_px": 83.1,
+   "body_width_px": 31.2,
+   "bbox_width_px": 33.4,
+   "head_height_px": 19.5,
+   "shoulder_above_feet_px": 54.6,
+   "waist_above_feet_px": 40.3,
+   "feet_gap_px": 2.4,
+   "height_by_facing_px": {
+    "front": 83.1,
+    "left": 83.1,
+    "right": 83.1,
+    "back": 83.1
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.9,
+     85.6
+    ],
+    "head_centre": [
+     -0.9,
+     75.8
+    ],
+    "shoulder": [
+     -0.8,
+     57.0
+    ],
+    "shoulder_half_width": 15.6,
+    "waist": [
+     -0.8,
+     42.8
+    ],
+    "feet": [
+     -0.3,
+     2.4
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "c2_gray_idle.webp"
+  },
+  "c2_rider_loader": {
+   "name": "Rider Loader",
+   "chapter": "2",
+   "role": "enemy",
+   "build": "ADULT",
+   "ambushable": true,
+   "alley_cat_tuning": "Adult",
+   "draw_k": 1.2,
+   "note": "",
+   "height_px": 87.3,
+   "body_width_px": 37.6,
+   "bbox_width_px": 39.1,
+   "head_height_px": 15.9,
+   "shoulder_above_feet_px": 69.1,
+   "waist_above_feet_px": 36.4,
+   "feet_gap_px": 1.9,
+   "height_by_facing_px": {
+    "front": 87.3,
+    "left": 88.4,
+    "right": 88.0,
+    "back": 87.3
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.9,
+     89.2
+    ],
+    "head_centre": [
+     -0.9,
+     81.2
+    ],
+    "shoulder": [
+     -1.0,
+     70.9
+    ],
+    "shoulder_half_width": 18.8,
+    "waist": [
+     -1.0,
+     38.3
+    ],
+    "feet": [
+     -0.5,
+     1.9
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "c2_rider_loader_idle.webp"
+  },
+  "c2_rider_mechanic": {
+   "name": "Rider Mechanic",
+   "chapter": "2",
+   "role": "enemy",
+   "build": "ADULT",
+   "ambushable": true,
+   "alley_cat_tuning": "Adult",
+   "draw_k": 1.2,
+   "note": "",
+   "height_px": 86.9,
+   "body_width_px": 32.6,
+   "bbox_width_px": 41.0,
+   "head_height_px": 19.0,
+   "shoulder_above_feet_px": 62.2,
+   "waist_above_feet_px": 37.6,
+   "feet_gap_px": 2.7,
+   "height_by_facing_px": {
+    "front": 86.9,
+    "left": 86.9,
+    "right": 86.9,
+    "back": 86.9
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     2.2,
+     89.5
+    ],
+    "head_centre": [
+     2.2,
+     80.1
+    ],
+    "shoulder": [
+     1.1,
+     64.9
+    ],
+    "shoulder_half_width": 16.3,
+    "waist": [
+     1.1,
+     40.2
+    ],
+    "feet": [
+     -0.4,
+     2.7
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "c2_rider_mechanic_idle.webp"
+  },
+  "n13sbK": {
+   "name": "Sabu (lieutenant)",
+   "chapter": "2",
+   "role": "sub-boss",
+   "build": "ADULT",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.15,
+   "note": "",
+   "height_px": 82.5,
+   "body_width_px": 30.8,
+   "bbox_width_px": 33.1,
+   "head_height_px": 19.6,
+   "shoulder_above_feet_px": 53.8,
+   "waist_above_feet_px": 34.9,
+   "feet_gap_px": 2.5,
+   "height_by_facing_px": {
+    "front": 82.5,
+    "left": 82.9,
+    "right": 83.3,
+    "back": 82.5
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.9,
+     85.1
+    ],
+    "head_centre": [
+     -0.9,
+     75.3
+    ],
+    "shoulder": [
+     -0.7,
+     56.4
+    ],
+    "shoulder_half_width": 15.4,
+    "waist": [
+     -0.7,
+     37.5
+    ],
+    "feet": [
+     -0.4,
+     2.5
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "n13sbK_idle.webp"
+  },
+  "mb2_gameK": {
+   "name": "Jin",
+   "chapter": "2",
+   "role": "boss",
+   "build": "ADULT",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.12,
+   "note": "",
+   "height_px": 82.9,
+   "body_width_px": 31.9,
+   "bbox_width_px": 32.9,
+   "head_height_px": 16.3,
+   "shoulder_above_feet_px": 64.4,
+   "waist_above_feet_px": 43.2,
+   "feet_gap_px": 3.9,
+   "height_by_facing_px": {
+    "front": 82.9,
+    "left": 86.1,
+    "right": 85.7,
+    "back": 82.5
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.3,
+     86.8
+    ],
+    "head_centre": [
+     -0.3,
+     78.6
+    ],
+    "shoulder": [
+     -0.1,
+     68.3
+    ],
+    "shoulder_half_width": 15.9,
+    "waist": [
+     -0.1,
+     47.1
+    ],
+    "feet": [
+     0.2,
+     3.9
+    ]
+   },
+   "landmark_confidence": "estimated/measured",
+   "stand_sheet": "mb2_gameK_idle.webp"
+  },
+  "mb2_gameKB": {
+   "name": "Jin (alt look KB)",
+   "chapter": "2",
+   "role": "boss",
+   "build": "ADULT",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.12,
+   "note": "",
+   "height_px": 83.2,
+   "body_width_px": 30.0,
+   "bbox_width_px": 31.9,
+   "head_height_px": 18.8,
+   "shoulder_above_feet_px": 54.9,
+   "waist_above_feet_px": 38.6,
+   "feet_gap_px": 2.5,
+   "height_by_facing_px": {
+    "front": 83.2,
+    "left": 82.9,
+    "right": 83.6,
+    "back": 83.2
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.4,
+     85.7
+    ],
+    "head_centre": [
+     -0.4,
+     76.3
+    ],
+    "shoulder": [
+     -0.6,
+     57.4
+    ],
+    "shoulder_half_width": 15.0,
+    "waist": [
+     -0.6,
+     41.1
+    ],
+    "feet": [
+     -0.2,
+     2.5
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "mb2_gameKB_idle.webp"
+  },
+  "c2_boss": {
+   "name": "Kagero",
+   "chapter": "2",
+   "role": "boss",
+   "build": "ADULT",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.22,
+   "note": "",
+   "height_px": 89.5,
+   "body_width_px": 35.9,
+   "bbox_width_px": 38.2,
+   "head_height_px": 18.1,
+   "shoulder_above_feet_px": 61.3,
+   "waist_above_feet_px": 44.7,
+   "feet_gap_px": 2.7,
+   "height_by_facing_px": {
+    "front": 89.5,
+    "left": 90.3,
+    "right": 90.3,
+    "back": 89.5
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.9,
+     92.2
+    ],
+    "head_centre": [
+     -0.9,
+     83.1
+    ],
+    "shoulder": [
+     -0.8,
+     64.0
+    ],
+    "shoulder_half_width": 18.0,
+    "waist": [
+     -0.8,
+     47.4
+    ],
+    "feet": [
+     -0.5,
+     2.7
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "c2_boss_idle.webp"
+  },
+  "gw_tsuge": {
+   "name": "Tsuge (gym tower)",
+   "chapter": "1",
+   "role": "sub-boss",
+   "build": "ADULT",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.12,
+   "note": "",
+   "height_px": 84.6,
+   "body_width_px": 32.7,
+   "bbox_width_px": 35.1,
+   "head_height_px": 18.4,
+   "shoulder_above_feet_px": 58.1,
+   "waist_above_feet_px": 48.2,
+   "feet_gap_px": 2.5,
+   "height_by_facing_px": {
+    "front": 84.6,
+    "left": 84.6,
+    "right": 84.6,
+    "back": 84.6
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.9,
+     87.1
+    ],
+    "head_centre": [
+     -0.9,
+     77.9
+    ],
+    "shoulder": [
+     -1.2,
+     60.6
+    ],
+    "shoulder_half_width": 16.3,
+    "waist": [
+     -1.2,
+     50.6
+    ],
+    "feet": [
+     -0.8,
+     2.5
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "gw_tsuge_idle.webp"
+  },
+  "ck_dealerK": {
+   "name": "Casino dealer K",
+   "chapter": "2",
+   "role": "reference",
+   "build": "ADULT",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.14,
+   "note": "Club Kitsune staff with fight sheets, not an enemy: reference only, not in the bands.",
+   "height_px": 83.3,
+   "body_width_px": 36.3,
+   "bbox_width_px": 37.5,
+   "head_height_px": 13.3,
+   "shoulder_above_feet_px": 64.9,
+   "waist_above_feet_px": 41.1,
+   "feet_gap_px": 4.3,
+   "height_by_facing_px": {
+    "front": 83.3,
+    "left": 86.9,
+    "right": 86.5,
+    "back": 81.1
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.4,
+     87.6
+    ],
+    "head_centre": [
+     -0.4,
+     80.9
+    ],
+    "shoulder": [
+     -0.1,
+     69.2
+    ],
+    "shoulder_half_width": 18.1,
+    "waist": [
+     -0.1,
+     45.4
+    ],
+    "feet": [
+     0.2,
+     4.3
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "ck_dealerK_idle.webp"
+  },
+  "ck_dealerN": {
+   "name": "Casino dealer N",
+   "chapter": "2",
+   "role": "reference",
+   "build": "ADULT",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.14,
+   "note": "Club Kitsune staff with fight sheets, not an enemy: reference only, not in the bands.",
+   "height_px": 77.9,
+   "body_width_px": 28.1,
+   "bbox_width_px": 28.8,
+   "head_height_px": 14.4,
+   "shoulder_above_feet_px": 59.1,
+   "waist_above_feet_px": 36.8,
+   "feet_gap_px": 2.9,
+   "height_by_facing_px": {
+    "front": 77.9,
+    "left": 77.9,
+    "right": 77.9,
+    "back": 77.9
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.2,
+     80.7
+    ],
+    "head_centre": [
+     -0.2,
+     73.5
+    ],
+    "shoulder": [
+     -0.2,
+     62.0
+    ],
+    "shoulder_half_width": 14.1,
+    "waist": [
+     -0.2,
+     39.6
+    ],
+    "feet": [
+     -0.2,
+     2.9
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "ck_dealerN_idle.webp"
+  },
+  "ck_cashierK": {
+   "name": "Casino cashier",
+   "chapter": "2",
+   "role": "reference",
+   "build": "ADULT",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.14,
+   "note": "Club Kitsune staff with fight sheets, not an enemy: reference only, not in the bands.",
+   "height_px": 78.6,
+   "body_width_px": 26.4,
+   "bbox_width_px": 28.5,
+   "head_height_px": 16.9,
+   "shoulder_above_feet_px": 53.0,
+   "waist_above_feet_px": 36.8,
+   "feet_gap_px": 2.5,
+   "height_by_facing_px": {
+    "front": 78.6,
+    "left": 79.3,
+    "right": 78.9,
+    "back": 78.6
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.8,
+     81.1
+    ],
+    "head_centre": [
+     -0.8,
+     72.6
+    ],
+    "shoulder": [
+     -0.7,
+     55.5
+    ],
+    "shoulder_half_width": 13.2,
+    "waist": [
+     -0.7,
+     39.3
+    ],
+    "feet": [
+     -0.4,
+     2.5
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "ck_cashierK_idle.webp"
+  },
+  "ck_hostessK": {
+   "name": "Casino hostess",
+   "chapter": "2",
+   "role": "reference",
+   "build": "ADULT",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.08,
+   "note": "Club Kitsune staff with fight sheets, not an enemy: reference only, not in the bands.",
+   "height_px": 83.0,
+   "body_width_px": 19.1,
+   "bbox_width_px": 19.8,
+   "head_height_px": 16.4,
+   "shoulder_above_feet_px": 60.1,
+   "waist_above_feet_px": 38.6,
+   "feet_gap_px": 3.8,
+   "height_by_facing_px": {
+    "front": 83.0,
+    "left": 80.9,
+    "right": 81.3,
+    "back": 79.9
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.3,
+     86.7
+    ],
+    "head_centre": [
+     -0.3,
+     78.5
+    ],
+    "shoulder": [
+     -0.1,
+     63.9
+    ],
+    "shoulder_half_width": 9.5,
+    "waist": [
+     -0.1,
+     42.3
+    ],
+    "feet": [
+     -0.2,
+     3.8
+    ]
+   },
+   "landmark_confidence": "estimated/measured",
+   "stand_sheet": "ck_hostessK_idle.webp"
+  },
+  "c3_acol": {
+   "name": "Ash-Gray Acolyte",
+   "chapter": "3",
+   "role": "enemy",
+   "build": "ADULT",
+   "ambushable": true,
+   "alley_cat_tuning": "Adult",
+   "draw_k": 1.1,
+   "note": "Ch3 prototype art already in the file",
+   "height_px": 80.3,
+   "body_width_px": 28.9,
+   "bbox_width_px": 29.9,
+   "head_height_px": 12.5,
+   "shoulder_above_feet_px": 65.4,
+   "waist_above_feet_px": 46.6,
+   "feet_gap_px": 3.8,
+   "height_by_facing_px": {
+    "front": 80.3,
+    "left": 80.0,
+    "right": 79.6,
+    "back": 79.6
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     0.0,
+     84.2
+    ],
+    "head_centre": [
+     0.0,
+     77.9
+    ],
+    "shoulder": [
+     -0.1,
+     69.2
+    ],
+    "shoulder_half_width": 14.4,
+    "waist": [
+     -0.1,
+     50.4
+    ],
+    "feet": [
+     0.2,
+     3.8
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "c3_acol_walk.webp"
+  },
+  "c3_smug": {
+   "name": "Oilskin Smuggler",
+   "chapter": "3",
+   "role": "enemy",
+   "build": "ADULT",
+   "ambushable": true,
+   "alley_cat_tuning": "Adult",
+   "draw_k": 1.12,
+   "note": "Ch3 prototype art already in the file",
+   "height_px": 81.8,
+   "body_width_px": 31.5,
+   "bbox_width_px": 31.9,
+   "head_height_px": 16.3,
+   "shoulder_above_feet_px": 65.5,
+   "waist_above_feet_px": 39.3,
+   "feet_gap_px": 3.9,
+   "height_by_facing_px": {
+    "front": 81.8,
+    "left": 81.8,
+    "right": 81.4,
+    "back": 81.4
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.4,
+     85.7
+    ],
+    "head_centre": [
+     -0.4,
+     77.6
+    ],
+    "shoulder": [
+     -0.3,
+     69.4
+    ],
+    "shoulder_half_width": 15.8,
+    "waist": [
+     -0.3,
+     43.2
+    ],
+    "feet": [
+     0.2,
+     3.9
+    ]
+   },
+   "landmark_confidence": "estimated/measured",
+   "stand_sheet": "c3_smug_walk.webp"
+  },
+  "c3_mari": {
+   "name": "Harbor Mariner",
+   "chapter": "3",
+   "role": "enemy",
+   "build": "ADULT",
+   "ambushable": true,
+   "alley_cat_tuning": "Adult",
+   "draw_k": 1.16,
+   "note": "Ch3 prototype art already in the file",
+   "height_px": 82.5,
+   "body_width_px": 29.3,
+   "bbox_width_px": 29.3,
+   "head_height_px": 16.9,
+   "shoulder_above_feet_px": 62.0,
+   "waist_above_feet_px": 33.0,
+   "feet_gap_px": 2.6,
+   "height_by_facing_px": {
+    "front": 82.5,
+    "left": 82.9,
+    "right": 82.9,
+    "back": 82.5
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.2,
+     85.1
+    ],
+    "head_centre": [
+     -0.2,
+     76.7
+    ],
+    "shoulder": [
+     -0.2,
+     64.6
+    ],
+    "shoulder_half_width": 14.7,
+    "waist": [
+     -0.2,
+     35.6
+    ],
+    "feet": [
+     5.1,
+     2.6
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "c3_mari_walk.webp"
+  },
+  "mb3_dock": {
+   "name": "Bilge-Rat Sabu",
+   "chapter": "3",
+   "role": "sub-boss",
+   "build": "ADULT",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.08,
+   "note": "Ch3 prototype art already in the file",
+   "height_px": 82.6,
+   "body_width_px": 32.8,
+   "bbox_width_px": 33.1,
+   "head_height_px": 15.0,
+   "shoulder_above_feet_px": 65.6,
+   "waist_above_feet_px": 34.8,
+   "feet_gap_px": 3.8,
+   "height_by_facing_px": {
+    "front": 82.6,
+    "left": 82.0,
+    "right": 81.6,
+    "back": 81.3
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.1,
+     86.4
+    ],
+    "head_centre": [
+     -0.1,
+     78.9
+    ],
+    "shoulder": [
+     -0.1,
+     69.3
+    ],
+    "shoulder_half_width": 16.4,
+    "waist": [
+     -0.1,
+     38.6
+    ],
+    "feet": [
+     0.2,
+     3.8
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "mb3_dock_walk.webp"
+  },
+  "c3_scout": {
+   "name": "Bosun Gonzo",
+   "chapter": "3",
+   "role": "sub-boss",
+   "build": "ADULT",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.18,
+   "note": "Ch3 prototype art already in the file",
+   "height_px": 87.7,
+   "body_width_px": 38.8,
+   "bbox_width_px": 38.8,
+   "head_height_px": 14.2,
+   "shoulder_above_feet_px": 71.3,
+   "waist_above_feet_px": 41.0,
+   "feet_gap_px": 4.1,
+   "height_by_facing_px": {
+    "front": 87.7,
+    "left": 87.7,
+    "right": 87.3,
+    "back": 87.3
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.3,
+     91.8
+    ],
+    "head_centre": [
+     -0.3,
+     84.7
+    ],
+    "shoulder": [
+     -0.5,
+     75.4
+    ],
+    "shoulder_half_width": 19.4,
+    "waist": [
+     -0.5,
+     45.1
+    ],
+    "feet": [
+     0.2,
+     4.1
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "c3_scout_walk.webp"
+  },
+  "c3_boss": {
+   "name": "Preceptor Hakuen",
+   "chapter": "3",
+   "role": "boss",
+   "build": "ADULT",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.24,
+   "note": "Ch3 prototype art already in the file",
+   "height_px": 89.8,
+   "body_width_px": 33.3,
+   "bbox_width_px": 34.1,
+   "head_height_px": 13.3,
+   "shoulder_above_feet_px": 74.5,
+   "waist_above_feet_px": 52.1,
+   "feet_gap_px": 4.7,
+   "height_by_facing_px": {
+    "front": 89.8,
+    "left": 89.8,
+    "right": 89.4,
+    "back": 89.8
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     0.0,
+     94.5
+    ],
+    "head_centre": [
+     0.0,
+     87.8
+    ],
+    "shoulder": [
+     -0.3,
+     79.2
+    ],
+    "shoulder_half_width": 16.6,
+    "waist": [
+     -0.3,
+     56.8
+    ],
+    "feet": [
+     0.3,
+     4.7
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "c3_boss_walk.webp"
+  },
+  "bully2": {
+   "name": "Bruiser (street bully)",
+   "chapter": "1",
+   "role": "enemy",
+   "build": "HEAVY",
+   "ambushable": true,
+   "alley_cat_tuning": "Heavy",
+   "draw_k": 1.0,
+   "note": "",
+   "height_px": 82.5,
+   "body_width_px": 39.8,
+   "bbox_width_px": 39.8,
+   "head_height_px": 19.9,
+   "shoulder_above_feet_px": 59.4,
+   "waist_above_feet_px": 31.9,
+   "feet_gap_px": 0.9,
+   "height_by_facing_px": {
+    "front": 82.5,
+    "left": 82.5,
+    "right": 82.5,
+    "back": 82.5
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     0.2,
+     83.5
+    ],
+    "head_centre": [
+     0.2,
+     73.5
+    ],
+    "shoulder": [
+     0.1,
+     60.4
+    ],
+    "shoulder_half_width": 19.9,
+    "waist": [
+     0.1,
+     32.9
+    ],
+    "feet": [
+     -2.6,
+     0.9
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "bully2_walk.webp"
+  },
+  "c2_punkY2": {
+   "name": "Punk Y2 Leopard",
+   "chapter": "2",
+   "role": "enemy",
+   "build": "HEAVY",
+   "ambushable": true,
+   "alley_cat_tuning": "Heavy",
+   "draw_k": 1.15,
+   "note": "",
+   "height_px": 82.2,
+   "body_width_px": 41.9,
+   "bbox_width_px": 44.0,
+   "head_height_px": 17.8,
+   "shoulder_above_feet_px": 54.9,
+   "waist_above_feet_px": 35.6,
+   "feet_gap_px": 2.2,
+   "height_by_facing_px": {
+    "front": 82.2,
+    "left": 82.2,
+    "right": 82.2,
+    "back": 82.2
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.7,
+     84.4
+    ],
+    "head_centre": [
+     -0.7,
+     75.4
+    ],
+    "shoulder": [
+     -0.8,
+     57.1
+    ],
+    "shoulder_half_width": 21.0,
+    "waist": [
+     -0.8,
+     37.8
+    ],
+    "feet": [
+     -0.4,
+     2.2
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "c2_punkY2_idle.webp"
+  },
+  "c2_suitK1": {
+   "name": "Suit K1 (old file)",
+   "chapter": "2",
+   "role": "enemy",
+   "build": "HEAVY",
+   "ambushable": true,
+   "alley_cat_tuning": "Heavy",
+   "draw_k": 1.18,
+   "note": "old art, no wiring found",
+   "height_px": 84.3,
+   "body_width_px": 43.4,
+   "bbox_width_px": 44.8,
+   "head_height_px": 8.2,
+   "shoulder_above_feet_px": 66.4,
+   "waist_above_feet_px": 45.1,
+   "feet_gap_px": 4.5,
+   "height_by_facing_px": {
+    "front": 84.3,
+    "left": 90.7,
+    "right": 89.9,
+    "back": 82.8
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.6,
+     88.8
+    ],
+    "head_centre": [
+     -0.6,
+     84.7
+    ],
+    "shoulder": [
+     -0.1,
+     70.9
+    ],
+    "shoulder_half_width": 21.7,
+    "waist": [
+     -0.1,
+     49.6
+    ],
+    "feet": [
+     0.2,
+     4.5
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "c2_suitK1_idle.webp"
+  },
+  "chinpira1B": {
+   "name": "Street Punk Tetsu",
+   "chapter": "2",
+   "role": "enemy",
+   "build": "HEAVY",
+   "ambushable": true,
+   "alley_cat_tuning": "Heavy",
+   "draw_k": 1.16,
+   "note": "",
+   "height_px": 85.1,
+   "body_width_px": 51.2,
+   "bbox_width_px": 53.9,
+   "head_height_px": 18.0,
+   "shoulder_above_feet_px": 59.4,
+   "waist_above_feet_px": 46.9,
+   "feet_gap_px": 2.2,
+   "height_by_facing_px": {
+    "front": 85.1,
+    "left": 85.1,
+    "right": 85.1,
+    "back": 85.1
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -1.1,
+     87.3
+    ],
+    "head_centre": [
+     -1.1,
+     78.3
+    ],
+    "shoulder": [
+     -1.0,
+     61.6
+    ],
+    "shoulder_half_width": 25.6,
+    "waist": [
+     -1.0,
+     49.1
+    ],
+    "feet": [
+     -0.7,
+     2.2
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "chinpira1B_idle.webp"
+  },
+  "bouncerN": {
+   "name": "Black-Suit Bouncer N",
+   "chapter": "2",
+   "role": "enemy",
+   "build": "HEAVY",
+   "ambushable": true,
+   "alley_cat_tuning": "Heavy",
+   "draw_k": 1.18,
+   "note": "",
+   "height_px": 87.7,
+   "body_width_px": 46.0,
+   "bbox_width_px": 47.8,
+   "head_height_px": 13.8,
+   "shoulder_above_feet_px": 69.0,
+   "waist_above_feet_px": 39.2,
+   "feet_gap_px": 1.1,
+   "height_by_facing_px": {
+    "front": 87.7,
+    "left": 88.0,
+    "right": 88.0,
+    "back": 87.7
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.2,
+     88.8
+    ],
+    "head_centre": [
+     -0.2,
+     81.9
+    ],
+    "shoulder": [
+     -0.2,
+     70.1
+    ],
+    "shoulder_half_width": 23.0,
+    "waist": [
+     -0.2,
+     40.3
+    ],
+    "feet": [
+     -0.2,
+     1.1
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "bouncerN_idle.webp"
+  },
+  "bouncerK": {
+   "name": "Black-Suit Bouncer K",
+   "chapter": "2",
+   "role": "enemy",
+   "build": "HEAVY",
+   "ambushable": true,
+   "alley_cat_tuning": "Heavy",
+   "draw_k": 1.18,
+   "note": "alt look",
+   "height_px": 87.3,
+   "body_width_px": 53.4,
+   "bbox_width_px": 54.8,
+   "head_height_px": 14.9,
+   "shoulder_above_feet_px": 68.3,
+   "waist_above_feet_px": 42.5,
+   "feet_gap_px": 4.5,
+   "height_by_facing_px": {
+    "front": 87.3,
+    "left": 91.4,
+    "right": 91.0,
+    "back": 85.1
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.7,
+     91.8
+    ],
+    "head_centre": [
+     -0.7,
+     84.3
+    ],
+    "shoulder": [
+     -0.6,
+     72.8
+    ],
+    "shoulder_half_width": 26.7,
+    "waist": [
+     -0.6,
+     47.0
+    ],
+    "feet": [
+     0.2,
+     4.5
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "bouncerK_idle.webp"
+  },
+  "c2_doormanY": {
+   "name": "Door Man (lieutenant)",
+   "chapter": "2",
+   "role": "sub-boss",
+   "build": "HEAVY",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.24,
+   "note": "",
+   "height_px": 90.2,
+   "body_width_px": 49.0,
+   "bbox_width_px": 51.4,
+   "head_height_px": 16.9,
+   "shoulder_above_feet_px": 63.1,
+   "waist_above_feet_px": 38.8,
+   "feet_gap_px": 1.6,
+   "height_by_facing_px": {
+    "front": 90.2,
+    "left": 91.3,
+    "right": 91.0,
+    "back": 90.2
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.9,
+     91.7
+    ],
+    "head_centre": [
+     -0.9,
+     83.3
+    ],
+    "shoulder": [
+     -0.8,
+     64.7
+    ],
+    "shoulder_half_width": 24.5,
+    "waist": [
+     -0.8,
+     40.4
+    ],
+    "feet": [
+     -0.4,
+     1.6
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "c2_doormanY_idle.webp"
+  },
+  "n13flipR": {
+   "name": "Flip R (lieutenant)",
+   "chapter": "2",
+   "role": "sub-boss",
+   "build": "HEAVY",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.28,
+   "note": "",
+   "height_px": 91.9,
+   "body_width_px": 54.6,
+   "bbox_width_px": 57.1,
+   "head_height_px": 22.7,
+   "shoulder_above_feet_px": 61.1,
+   "waist_above_feet_px": 49.4,
+   "feet_gap_px": 2.8,
+   "height_by_facing_px": {
+    "front": 91.9,
+    "left": 92.3,
+    "right": 92.3,
+    "back": 91.9
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -1.1,
+     94.7
+    ],
+    "head_centre": [
+     -1.1,
+     83.4
+    ],
+    "shoulder": [
+     -0.8,
+     63.9
+    ],
+    "shoulder_half_width": 27.3,
+    "waist": [
+     -0.8,
+     52.2
+    ],
+    "feet": [
+     -0.9,
+     2.8
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "n13flipR_idle.webp"
+  },
+  "mb2_arcade": {
+   "name": "Nails Kuroda",
+   "chapter": "2",
+   "role": "boss",
+   "build": "HEAVY",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.17,
+   "note": "",
+   "height_px": 88.8,
+   "body_width_px": 41.2,
+   "bbox_width_px": 42.5,
+   "head_height_px": 14.4,
+   "shoulder_above_feet_px": 72.1,
+   "waist_above_feet_px": 39.2,
+   "feet_gap_px": 4.1,
+   "height_by_facing_px": {
+    "front": 88.8,
+    "left": 88.8,
+    "right": 88.4,
+    "back": 88.4
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     0.3,
+     92.9
+    ],
+    "head_centre": [
+     0.3,
+     85.6
+    ],
+    "shoulder": [
+     0.3,
+     76.2
+    ],
+    "shoulder_half_width": 20.6,
+    "waist": [
+     0.3,
+     43.3
+    ],
+    "feet": [
+     4.9,
+     4.1
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "mb2_arcade_idle.webp"
+  },
+  "mb2_arcadeB": {
+   "name": "Nails (alt look B)",
+   "chapter": "2",
+   "role": "boss",
+   "build": "HEAVY",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.17,
+   "note": "",
+   "height_px": 87.7,
+   "body_width_px": 41.1,
+   "bbox_width_px": 42.9,
+   "head_height_px": 17.4,
+   "shoulder_above_feet_px": 60.7,
+   "waist_above_feet_px": 38.5,
+   "feet_gap_px": 2.2,
+   "height_by_facing_px": {
+    "front": 87.7,
+    "left": 87.7,
+    "right": 87.7,
+    "back": 85.5
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.5,
+     89.9
+    ],
+    "head_centre": [
+     -0.5,
+     81.2
+    ],
+    "shoulder": [
+     -0.9,
+     62.9
+    ],
+    "shoulder_half_width": 20.5,
+    "waist": [
+     -0.9,
+     40.7
+    ],
+    "feet": [
+     -0.1,
+     2.2
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "mb2_arcadeB_idle.webp"
+  },
+  "mb2_depotK": {
+   "name": "Foreman Masa",
+   "chapter": "2",
+   "role": "boss",
+   "build": "HEAVY",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.2,
+   "note": "",
+   "height_px": 88.4,
+   "body_width_px": 51.7,
+   "bbox_width_px": 53.5,
+   "head_height_px": 17.1,
+   "shoulder_above_feet_px": 61.8,
+   "waist_above_feet_px": 38.7,
+   "feet_gap_px": 1.5,
+   "height_by_facing_px": {
+    "front": 88.4,
+    "left": 88.8,
+    "right": 88.4,
+    "back": 88.4
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -1.0,
+     89.9
+    ],
+    "head_centre": [
+     -1.0,
+     81.4
+    ],
+    "shoulder": [
+     -0.8,
+     63.4
+    ],
+    "shoulder_half_width": 25.8,
+    "waist": [
+     -0.8,
+     40.2
+    ],
+    "feet": [
+     -0.4,
+     1.5
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "mb2_depotK_idle.webp"
+  },
+  "c3_steve": {
+   "name": "Dockyard Stevedore",
+   "chapter": "3",
+   "role": "enemy",
+   "build": "HEAVY",
+   "ambushable": true,
+   "alley_cat_tuning": "Heavy",
+   "draw_k": 1.2,
+   "note": "Ch3 prototype art already in the file",
+   "height_px": 90.3,
+   "body_width_px": 40.0,
+   "bbox_width_px": 40.2,
+   "head_height_px": 15.6,
+   "shoulder_above_feet_px": 72.1,
+   "waist_above_feet_px": 40.2,
+   "feet_gap_px": 4.2,
+   "height_by_facing_px": {
+    "front": 90.3,
+    "left": 89.9,
+    "right": 89.5,
+    "back": 89.5
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.1,
+     94.5
+    ],
+    "head_centre": [
+     -0.1,
+     86.7
+    ],
+    "shoulder": [
+     -0.3,
+     76.3
+    ],
+    "shoulder_half_width": 20.0,
+    "waist": [
+     -0.3,
+     44.4
+    ],
+    "feet": [
+     0.3,
+     4.2
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "c3_steve_walk.webp"
+  },
+  "mb3_market": {
+   "name": "Ice-Hook Kanemura",
+   "chapter": "3",
+   "role": "sub-boss",
+   "build": "HEAVY",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.18,
+   "note": "Ch3 prototype art already in the file",
+   "height_px": 85.4,
+   "body_width_px": 41.0,
+   "bbox_width_px": 41.0,
+   "head_height_px": 12.3,
+   "shoulder_above_feet_px": 70.9,
+   "waist_above_feet_px": 33.2,
+   "feet_gap_px": 4.5,
+   "height_by_facing_px": {
+    "front": 85.4,
+    "left": 85.8,
+    "right": 85.4,
+    "back": 85.4
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.3,
+     89.9
+    ],
+    "head_centre": [
+     -0.3,
+     83.8
+    ],
+    "shoulder": [
+     -0.3,
+     75.4
+    ],
+    "shoulder_half_width": 20.5,
+    "waist": [
+     -0.3,
+     37.7
+    ],
+    "feet": [
+     0.3,
+     4.5
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "mb3_market_walk.webp"
+  },
+  "mb3_pier": {
+   "name": "Crane-Boss Oshiro",
+   "chapter": "3",
+   "role": "sub-boss",
+   "build": "HEAVY",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.24,
+   "note": "Ch3 prototype art already in the file",
+   "height_px": 92.9,
+   "body_width_px": 47.4,
+   "bbox_width_px": 47.8,
+   "head_height_px": 14.9,
+   "shoulder_above_feet_px": 76.1,
+   "waist_above_feet_px": 42.0,
+   "feet_gap_px": 4.3,
+   "height_by_facing_px": {
+    "front": 92.9,
+    "left": 92.9,
+    "right": 92.5,
+    "back": 92.5
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.0,
+     97.2
+    ],
+    "head_centre": [
+     -0.0,
+     89.8
+    ],
+    "shoulder": [
+     0.0,
+     80.4
+    ],
+    "shoulder_half_width": 23.7,
+    "waist": [
+     0.0,
+     46.3
+    ],
+    "feet": [
+     0.3,
+     4.3
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "mb3_pier_walk.webp"
+  },
+  "mb2_sentoY": {
+   "name": "Goda Daizo",
+   "chapter": "2",
+   "role": "boss",
+   "build": "XL",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.42,
+   "note": "",
+   "height_px": 107.8,
+   "body_width_px": 73.8,
+   "bbox_width_px": 75.9,
+   "head_height_px": 21.6,
+   "shoulder_above_feet_px": 73.6,
+   "waist_above_feet_px": 45.3,
+   "feet_gap_px": 1.3,
+   "height_by_facing_px": {
+    "front": 107.8,
+    "left": 107.8,
+    "right": 107.8,
+    "back": 107.8
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -1.2,
+     109.1
+    ],
+    "head_centre": [
+     -1.2,
+     98.3
+    ],
+    "shoulder": [
+     -1.0,
+     75.0
+    ],
+    "shoulder_half_width": 36.9,
+    "waist": [
+     -1.0,
+     46.7
+    ],
+    "feet": [
+     -0.5,
+     1.3
+    ]
+   },
+   "landmark_confidence": "estimated/measured",
+   "stand_sheet": "mb2_sentoY_idle.webp"
+  },
+  "n13flipY": {
+   "name": "Flip Y (lieutenant)",
+   "chapter": "2",
+   "role": "sub-boss",
+   "build": "XL",
+   "ambushable": false,
+   "alley_cat_tuning": null,
+   "draw_k": 1.28,
+   "note": "",
+   "height_px": 98.7,
+   "body_width_px": 62.2,
+   "bbox_width_px": 63.5,
+   "head_height_px": 19.8,
+   "shoulder_above_feet_px": 72.0,
+   "waist_above_feet_px": 48.6,
+   "feet_gap_px": 4.9,
+   "height_by_facing_px": {
+    "front": 98.7,
+    "left": 100.4,
+    "right": 100.0,
+    "back": 97.5
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.2,
+     103.6
+    ],
+    "head_centre": [
+     -0.2,
+     93.7
+    ],
+    "shoulder": [
+     -0.3,
+     76.9
+    ],
+    "shoulder_half_width": 31.1,
+    "waist": [
+     -0.3,
+     53.4
+    ],
+    "feet": [
+     0.1,
+     4.9
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "n13flipY_idle.webp"
+  }
+ },
+ "game_ids": {
+  "c2_punk": [
+   "c2_punkY1",
+   "c2_punkY2",
+   "c2_punkY3"
+  ],
+  "c2_punkg": [
+   "c2_punkY1",
+   "c2_punkY2",
+   "c2_punkY3"
+  ],
+  "c2_suit": [
+   "c2_suitN1"
+  ],
+  "c2_suitR": [
+   "c2_suitN2"
+  ],
+  "c2_boso": [
+   "c2_bosoK1"
+  ],
+  "c2_bosoD": [
+   "c2_bosoK2"
+  ],
+  "c2_hustler": [
+   "c2_hustlerY"
+  ],
+  "c2_doorman": [
+   "c2_doormanY"
+  ],
+  "bouncer": [
+   "bouncerN",
+   "bouncerK"
+  ],
+  "chinpira1": [
+   "chinpira1B"
+  ],
+  "n13flip": [
+   "n13flipR",
+   "n13flipY"
+  ],
+  "n13sb": [
+   "n13sbK"
+  ],
+  "mb2_arcade": [
+   "mb2_arcade",
+   "mb2_arcadeB"
+  ],
+  "mb2_game": [
+   "mb2_gameK",
+   "mb2_gameKB"
+  ],
+  "mb2_sento": [
+   "mb2_sentoY"
+  ],
+  "mb2_depot": [
+   "mb2_depotK"
+  ],
+  "mb_field": [
+   "bando"
+  ],
+  "mb_cafe": [
+   "kurata"
+  ],
+  "mb_art": [
+   "mai"
+  ],
+  "mb_lib": [
+   "mizuno"
+  ],
+  "tut1": [
+   "stu_tanaka"
+  ],
+  "tut2": [
+   "stu_mori"
+  ],
+  "tut3": [
+   "stu_kimura"
+  ]
+ },
+ "_game_ids_doc": "game ids (CARD_DATA / chapters.json / roster ids) -> the art ids (world/<art>_*.webp) they are drawn with",
+ "outliers": [
+  {
+   "art": "mb2_sentoY",
+   "why": "Goda: 107.8 px tall and 73.8 px wide, the only type with k 1.42; fits no regular build",
+   "build": "XL"
+  },
+  {
+   "art": "n13flipY",
+   "why": "Flip (Y look): 98.7 tall / 62 wide; the R look of the same man is 91.9 / 54.6 (+6.8 px, +7.6 px wide)",
+   "build": "XL"
+  },
+  {
+   "art": "n13flipR",
+   "why": "Flip (R look) is Heavy, his Y look is XL: one person, two builds",
+   "build": "HEAVY"
+  },
+  {
+   "art": "c2_punkY1/Y2/Y3",
+   "why": "Punk looks share k 1.15 yet stand 89.8 / 82.2 / 85.1 px and are 30 / 42 / 32 px wide: Y2 is Heavy, Y1 and Y3 are Adult",
+   "build": "ADULT/HEAVY"
+  },
+  {
+   "art": "c2_suitN1 vs c2_suitK1",
+   "why": "K1 is an old file with the same man 43 px wide vs N1 30 px; side views are 7.6% taller than its front (pose)",
+   "build": "HEAVY"
+  },
+  {
+   "art": "bouncerN vs bouncerK",
+   "why": "same doorman, 46 vs 53 px wide",
+   "build": "HEAVY"
+  },
+  {
+   "art": "gouki",
+   "why": "Gouki is the size of a student (77.8 px, 30.9 wide) in the overworld sprite; no bigger than Tanaka",
+   "build": "STUDENT"
+  },
+  {
+   "art": "ns_kenta",
+   "why": "smallest enemy (65.7 px, k 0.95), 10 px under the student target",
+   "build": "STUDENT"
+  },
+  {
+   "art": "mizuno",
+   "why": "feet 5.7 px above the anchor (all others 0.9 to 4.9)",
+   "build": "STUDENT"
+  },
+  {
+   "art": "c2_gray",
+   "why": "Gray Coat has idle/walk/map but no hurt/kn/lie sheets: it cannot play the ambush reaction",
+   "build": "ADULT"
+  },
+  {
+   "art": "kurata, mai",
+   "why": "no idle or walk sheet in world/ (only map/kn/run/lie, mai has no map): measured from the run frame",
+   "build": "STUDENT"
+  }
+ ],
+ "findings": [
+  "All 59 enemy types use one cell size (208x272). The size differences come from the draw scale k (16 values, 0.95 to 1.42) and from how much of the cell each figure fills (80% to 96%).",
+  "Ch2 art is NOT drawn at the same size by k alone: types with the same k differ by up to 7.6 px (Punks) because the figure fills a different share of its cell. Hand-set k values (C2K) are what make the sizes drift.",
+  "A Ch1 student (73 to 80 px) and a small Ch2 adult (80 to 83 px) are only 4 to 8% apart. The real difference between builds is body width (30 vs 45 vs 68 px), not height.",
+  "The _map stand image is not the same size as the idle/walk sheet: Ch1 maps are 10% taller than the sheet figure (median), Ch2 maps 7% shorter (down to 16% shorter: Door Man 0.84). If a move starts from the map pose and then plays sheet frames the body pops by up to 16%. Needs a live check before the move script trusts either.",
+  "Held items widen the bbox (Rider Mechanic 41 px bbox vs 32 px body): measure the body, never the bbox.",
+  "Feet are 0.9 to 5.7 game px above the sprite anchor (cell bottom). Moves that plant a hit/throw point on the anchor must read the build feet gap, not assume 0."
+ ]
+}

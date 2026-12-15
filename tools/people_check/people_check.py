@@ -165,6 +165,17 @@ async def crop_sprites(pg, c):
 async def main():
     from playwright.async_api import async_playwright
     errs = []; t0 = time.time()
+    # E5 body build tag (tools/body_builds/builds.json, docs/PEOPLE_STANDARD.md "Body builds", Erik Dec 15, 2026): every enemy type this chapter declares
+    # (factions enemy + variants + enemy_types) must resolve to a build, so a new enemy cannot ship without picking Student / Adult / Heavy / Giant
+    try: BB = json.load(open(os.path.join(HERE, '..', 'body_builds', 'builds.json'), encoding='utf-8'))
+    except Exception as ex: BB = None; F('E5 body builds file missing', 'auto', 'fail', '-', 'tools/body_builds/builds.json', str(ex))
+    if BB:
+        e5 = []
+        for b_, v in CH['factions'].items(): e5 += [v['enemy']] + v.get('variants', [])
+        e5 += CH.get('enemy_types', [])
+        for k in dict.fromkeys(e5):
+            if k in BB['types'] or k in BB.get('game_ids', {}): P('E5')
+            else: F('E5 enemy has no body build', 'auto', 'fail', k, 'chapters.json', '%s is not in tools/body_builds/builds.json (types or game_ids): tag it Student / Adult / Heavy / Giant and make it fit (sprite_check C13); a new build needs Erik\'s OK' % k)
     async with async_playwright() as p:
         srv, b, ctx, pg = await boot_ch2(p, SITE, HTML, errs)
         L('booted Chapter', A.chapter, 'port', srv.server_address[1])

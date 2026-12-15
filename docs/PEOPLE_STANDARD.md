@@ -134,8 +134,29 @@ The rules for this chapter live in `tools/people_check/chapters.json`. A later c
 10. **Outline mismatch (C10):** the dark outline keeps the original's colour and thickness (the game's is about 3 px).
 11. **Halos and stray pixels (C11):** no faint fringe and no loose specks.
 12. **Copy-paste animation (C12):** frames in a row must differ; no frozen rows.
+13. **Body build fit (C13):** an enemy's stand sheet carries a build in `tools/body_builds/builds.json` and fits it (see Body builds below).
 
 After changing the tool, run `python3 tools/sprite_check/selftest.py`: it damages a clean sheet once per check and proves each one FAILs.
+
+---
+
+## Body builds
+
+(Erik, Dec 15, 2026, t2537u-t2542u.) Every enemy body is one of four locked builds, so the overworld ambush and Alley Cat moves work on every enemy, including Chapters 3 to 5:
+
+| Build | Standing height | Body width | Ambushable | Alley Cat tuning |
+|---|---|---|---|---|
+| Student | 76 px (64 to 82) | 30 px (19 to 33) | yes | Student |
+| Adult | 84 px (79 to 91) | 33 px (27 to 40) | yes | Adult |
+| Heavy | 88 px (81 to 94) | 45 px (38 to 56) | yes | Heavy |
+| Giant | 103 px (97 to 109) | 68 px (61 to 75) | no | none |
+
+Game px, as drawn (sheet px x 86 x k / 272). The exact bands, feet gap and every type's build, head, shoulder and feet points live in `tools/body_builds/builds.json` (README there).
+
+- **People only.** Builds cover enemy bodies. There is still no furniture, prop or character scale rule; scale is judged by eye.
+- **New enemies must fit a build.** Tag the type in `builds.json` (types, and game_ids for its game id), list it in `tools/people_check/chapters.json` (faction variants or `enemy_types`), and its stand sheet must pass sprite_check C13: height and body width inside the band, feet 0 to 6.5 px above the sprite anchor, side and back views within 4% of the front. people_check E5 FAILs an enemy type with no build. Nothing is ever resized by a check.
+- **Adding a build needs Erik's OK.**
+- **One Alley Cat, three tunings.** The Alley Cat is one two-person animation (the FFF_TD3 enemy cut-out puppet) with a Student, an Adult and a Heavy tuning, picked from the enemy's build. Giants, bosses and sub-bosses are not ambushable.
 
 ---
 
