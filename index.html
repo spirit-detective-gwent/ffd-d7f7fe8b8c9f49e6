@@ -100432,10 +100432,15 @@ root.c2TerrOwner = c2TerrOwner;
   } catch (eAll) { try { root.__AHELDH_ERR = (eAll && eAll.stack) || String(eAll); ev('world:aheldh:err:init:' + (eAll && eAll.message)); } catch (e2) {} }
 })(window);
 /* AHELD_END */
-/* GGD-388 F: the Toll Lookout (lm_arcade_6) works the booth before the boss only. Once seal_arcade is set he is gone from the arcade for good, in a real save too (not only the BKIT after_boss flags). */
-(function (root) { try { if (typeof c2LmPop !== 'function' || typeof c2S !== 'function') return; var lp0 = c2LmPop;
-  c2LmPop = function (k) { var r = lp0.apply(this, arguments);
-    try { if (k === 'arcade' && c2S().e.seal_arcade) { W.dgF = (W.dgF || []).filter(function (f) { if (f && f.key === 'lm_arcade_6') { try { if (f.skCone) f.skCone.remove(); f.s.el.remove(); } catch (e) {} try { var H = root.FFF_HPC; if (H && H.posts) H.posts = H.posts.filter(function (q) { return q !== f; }); } catch (e2) {} return false; } return true; }); } } catch (e) { try { ev('world:tl:err:' + (e && e.message)); } catch (e3) {} }
+/* GGD-388 F/G: after the boss no hostile crew is left inside the arcade. Once the arcade is sealed (seal_arcade) or Nails is beaten (SAVE.mb.mb2_arcade / beaten), the arcade crew
+ * lm_arcade_0-6 (the two patrols, the four Hall posts and the Toll Lookout) are marked down before the room is populated, in a real save as well as the BKIT after_boss save (naFlags). */
+(function (root) { try { if (typeof c2LmPop !== 'function' || typeof c2S !== 'function') return; var lp0 = c2LmPop, KEYS = ['lm_arcade_0', 'lm_arcade_1', 'lm_arcade_2', 'lm_arcade_3', 'lm_arcade_4', 'lm_arcade_5', 'lm_arcade_6'];
+  function nailsDown() { try { var S = c2S(); if (S.e && S.e.seal_arcade) return true; if (SAVE.mb && SAVE.mb.mb2_arcade) return true; return typeof beaten === 'function' && !!beaten('mb2_arcade'); } catch (e) { return false; } }
+  root.FFF_NADOWN = { keys: KEYS, on: nailsDown };
+  c2LmPop = function (k) {
+    try { if (k === 'arcade' && nailsDown()) { var f = c2S().f; KEYS.forEach(function (q) { f[q] = 1; }); } } catch (e) { try { ev('world:nadown:err:' + (e && e.message)); } catch (e3) {} }
+    var r = lp0.apply(this, arguments);
+    try { if (k === 'arcade' && nailsDown()) { var gone = 0; W.dgF = (W.dgF || []).filter(function (g) { if (g && KEYS.indexOf(g.key) >= 0) { gone++; try { if (g.skCone) g.skCone.remove(); g.s.el.remove(); } catch (e) {} try { var H = root.FFF_HPC; if (H && H.posts) H.posts = H.posts.filter(function (q) { return q !== g; }); } catch (e2) {} return false; } return true; }); if (gone) ev('world:nadown:' + gone); } } catch (e) {}
     return r; }; } catch (e0) {} })(window);
 /* LIFT_BEGIN (GGD-384, Erik Dec 14, 2026): Masa's depot stakes, "The Lift", on EVERY route (docs/BUILDING_STANDARD.md section 19, items 1-9).
  * Masa runs night freight up the lift to the Tower roof ("Up. Always up."). Same pattern as Ch1's hush (LIB_HUSH / HUSH_BOSS {hpPerLost 5, freeAt 2}).
