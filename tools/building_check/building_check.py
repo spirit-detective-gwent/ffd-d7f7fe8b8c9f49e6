@@ -731,6 +731,13 @@ async def main():
                 await CO.check_building(pg, J, sys.modules['bclib'], a.building, PR2.load(a.site, a.building)[0], rooms, _cadd, True, lambda k: go_room(pg, k))
                 ran.append('furniture is solid (section 21): collision grid + real walk probe at every declared footprint, no enemy/spawn inside a prop (collision.py)')
             except Exception as e: rep.add('collision', 'collision_check_crashed', 'WARN', repr(e)[:200])
+            if btype == 'base':
+                try:  # section 22 Enemy density (density.py, Erik t2452u): foes per 1M walkable px vs the Library's 2.1, FAIL under 80%
+                    import density as DN
+                    m = await DN.measure(pg, J, rooms, lambda k: go_room(pg, k))
+                    dst, dinfo = DN.judge(a.building, m); rep.add('enemies', 'density_vs_walkable_area', dst, dinfo)
+                    ran.append('enemy density (section 22): live crew per room (game data, not camera) over walkable area (okAt every 30 px); FAIL under 80 pct of 2.1 per 1M px (density.py)')
+                except Exception as e: rep.add('enemies', 'density_check_crashed', 'WARN', repr(e)[:200])
             rep.add('brand', 'no_fox_fire_branding', 'PASS' if not fx else 'FAIL', fx[:5])
             ran.append('branding scan of room names, labels, lines and Map text')
             new_err = [e for e in errs if 'favicon' not in e]

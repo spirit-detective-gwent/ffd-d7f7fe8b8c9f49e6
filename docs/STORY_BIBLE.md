@@ -390,7 +390,7 @@ Answered on Dec 14, 2026 (t2404u): tone (see section 2b), Jin (Tetsu was under J
 All dialogue and player-facing UI text uses clear, everyday words. **Old-fashioned, archaic or obscure terms are banned** (for example *chit*, *vig*, *tithe*, *penance*, ledger-speak). **Modern terms and slang are fine** (for example "Edge" in the casino stays as it is). If a word would make a regular player stop and wonder what it means, use the plain one ("clean win", not "chit"; "toll", not "step owed").
 
 - **Genji is exempt by default.** Any other special character gets an exception only if Erik grants it (record the date and the name here and in EXEMPT_SPEAKERS of the checker).
-- **Check:** `python3 tools/story_check/jargon_check.py` reads every prose string in index.html, skips Genji's lines, and FAILS on a banned word (the list is WORDS in the script; add a word when Erik flags one). WATCH words (today: *ledger*, a story-object name used about 47 times, e.g. Tetsu's ledger) only warn until Erik decides whether to rename them.
+- **Check:** `python3 tools/story_check/jargon_check.py` reads every prose string in index.html, skips Genji's lines, and FAILS on a banned word (the list is WORDS in the script; add a word when Erik flags one). WATCH is empty: 'ledger' is a modern word and allowed (Erik, Dec 14, 2026).
 - Run it with the other release checks (docs/RELEASE_CHECKLIST.md) and before showing Erik any new text. Stakes systems (Lift, Tab, House, Toll, Game Center) follow the same rule for chips, recaps and Aoi/Ryo lines.
 
 ---

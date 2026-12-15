@@ -223,6 +223,11 @@ A painted prop with no block is the usual miss (the first run caught the lockers
 
 ---
 
+## 22. Enemy density (Erik, Dec 14, 2026, t2452u) (B)
+- [auto] A base's enemy count scales with its **walkable** floor area (where Ryo can actually stand, safe rooms included, walls and solid furniture excluded). The baseline is the Ch1 Library: 18 foes over about 8.5M walkable square px = **about 2.1 foes per 1M walkable px**. Target = walkable area (in millions) x 2.1, rounded. Under 80% of the baseline (below about 1.69 per 1M) FAILs. The checker counts the live crew from the game data (patrols, posts, crew), not what is on camera. *(density.py; building_check `enemies/density_vs_walkable_area`)*
+- [manual] More enemies means mixed crews (new sub-types of the owner's faction are welcome, #20b), hand-placed spots clear of doors and landings, grounded feet, nobody inside furniture, the safe room left empty.
+- Masa's depot: 10.75M walkable px, so 23 (Riders, Rider Loaders, Rider Mechanics; Break room safe).
+
 ## What the two modes run
 
 | Section | base | shop | shop with a fight |
@@ -240,6 +245,7 @@ A painted prop with no block is the usual miss (the first run caught the lockers
 | 13 Shops and minigames | if it sells | yes | yes |
 | 19 Building stakes | yes | n/a (no fight, no boss) | **on** |
 | 21 Furniture is solid | yes | yes | yes |
+| 22 Enemy density | yes | skipped | skipped |
 | 20 Prop readability | yes (props declared in buildings.json) | yes if props are declared | yes if props are declared |
 | 15-18 | yes | yes | yes |
 
@@ -260,3 +266,4 @@ Format: date · building · what Erik caught · the rule · checker coverage.
 - **Dec 14, 2026 · Stakes on every path, clean win not stealth (Erik, t2445u + t2447u).** Erik caught that the stakes designs leaned on "taken from behind" and on the Alley Cat (a bond-only opener), so a player on a non-stealth route (Jin's House of Cards card style) could never earn or cool anything. **Rule:** section 19 items 7 to 9: no trigger depends on a bond path; every earn or cool trigger can be met by a path-neutral clean win (no knockdown, or within N rounds; a back strike is one way to count, never the only one); each base has one themed path-free cool-off. Masa's depot "The Lift" is the first built to it. **Checker:** `stakes/every_bond_path`, `stakes/clean_win_not_stealth`, `stakes/themed_path_free_cooler` (`building_check.py --stakes-only`).
 - **Dec 14, 2026 · Props must read as the real object (Erik).** Erik caught the casino's cash bricks: flat green boxes that read as US dollars in a Japanese game, uneven rows on the counting table, and a brick perched on the counting machine. Rule: props read as the real object (draw from reference photos where needed: yen bundles have a paper band, note edges and a cream top note with a yen mark); stacked props sit squared and even; no prop perches on another unless it is built to sit there (`sits_on`). Checked by section 20 (props.py).
 - **Dec 14, 2026 · Furniture is solid (Erik).** Erik caught Ryo standing inside the casino count table. Rule: every prop with a floor footprint is solid at its base (collision block, front edge reachable), unless it is declared walkable (rugs, mats). Checked by section 21 (collision.py): footprints probed with the game's collision grid and a real walk, plus no NPC, enemy or spawn inside a footprint. Fix is made per base in the standard-fixes step; the casino back rooms were fixed first.
+- **Dec 14, 2026 · Enemy density (Erik, t2452u).** Erik caught that bases felt empty next to the Library: Masa's depot had about 8 live Riders over 10.75M walkable px. **Rule:** enemy counts scale with walkable floor area, Library baseline about 2.1 foes per 1M walkable px (18 / 8.5M); under 80% fails. The depot now has 23 in mixed Rider / Loader / Mechanic crews. **Checker:** section 22, `tools/building_check/density.py` (also run inside building_check for every base).
