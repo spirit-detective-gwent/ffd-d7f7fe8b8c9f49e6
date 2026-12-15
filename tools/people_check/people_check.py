@@ -39,6 +39,106 @@ def exists(rel):
 def jl(x): return json.loads(x) if isinstance(x, str) else x
 
 PLAYER = re.compile(r'^(ryo|aoi|walker)$')
+import glob
+# --- A7 three close-up faces (Erik t2503u/t2504u, GGD-343 enemy) ---------------------------------------------------------------
+# Every enemy needs: (1) a scared face for the incoming punch, (2) an extremely hurt face, (3) an animated hurt. Enemies NEVER get a grit face.
+HERO_RE = re.compile(r'^(ryo|aoi)(_|$)')
+A7_STD = {'hi': (744, 1152), 'hurt': (744, 1152), 's1': (372, 576)}       # the 2x standard (GGD-351 f351_ bakes); Ch2 enemies must meet it
+A7_SHEET = (832, 1088)                                                    # board hurt sheet: 4 x 4 frames of 208 x 272
+A7_CH2_RE = re.compile(r'^(c2_|mb2_|gw_|n13|hb_|chinpira|bouncer|hollow)')   # Chapter 2 owned ids (Ch1 ids are grandfathered: WARN, never edited)
+def a7_dims(rel):
+    try:
+        from PIL import Image
+        p = os.path.join(SITE, (rel or '').split('?')[0])
+        return Image.open(p).size if os.path.isfile(p) else None
+    except Exception: return None
+def a7_sheet(zbase):
+    for c in (zbase + '_hurt', re.sub(r'^f351_', '', zbase) + '_hurt'):
+        d = a7_dims('world/%s.webp' % c)
+        if d: return c, d
+    return None, None
+def a7_extreme_ids():
+    """chapters.json "hurt_extreme": ZHI bases (e.g. f351_c2_punkY1) whose hurt close-up shows the extremely-hurt look (swelling, bruise, squeezed eyes, gritted pain mouth, sweat, a little blood) and was signed off by the owner. Colour counting cannot tell a bruise from a purple wisp, so this is a declared list."""
+    return set(CH.get('hurt_extreme', []))
+# --- A7 full roster: every Chapter 2 enemy ART ID, not just the census keys (GGD-343, Erik t2503u/t2504u) ---------------------------------------
+# Paste next to a7_helpers.py.txt (same imports: os, re, glob, json). The census loop only sees census keys; this walks the art files, so alternate looks,
+# riders, bouncer, Tetsu (chinpira1B), the boss looks (depotK, gameK, arcadeB, flipY...) and the Gray Coat / Hollow kit cannot hide.
+# Declared alias (chapters.json "a7_look_alias": {"mb2_depotK": "mb2_depotM"}): an alternate look that has no close-ups of its own and shows its base look's.
+# The alias target must itself pass. Ids in chapters.json "a7_not_enemy" (e.g. citizens, the player roster) are skipped.
+A7_ART_RE = re.compile(r'^(c2_|mb2_|gw_|n13|hb_|chinpira|bouncer|hollow|cafe_stu)')
+def a7_art_ids(site):
+    ids = set()
+    w = os.path.join(site, 'world')
+    for f in glob.glob(os.path.join(w, '*_fig_hurt.webp')): ids.add(os.path.basename(f)[:-len('_fig_hurt.webp')])          # every raster foe that has a board hurt frame
+    for f in glob.glob(os.path.join(w, 'zhi', '*_hi.webp')):
+        b = os.path.basename(f)[:-len('_hi.webp')]
+        if not b.endswith('_hurt'): ids.add(re.sub(r'^f351_', '', b))
+    return sorted(i for i in ids if A7_ART_RE.match(i) and i not in set(CH.get('a7_not_enemy', [])))
+def a7_zstate(site, art):
+    """which close-up files exist for an art id, and the f351 (2x) standard check. f351_ files win over old ones, like the ZHI table."""
+    from PIL import Image
+    zd = os.path.join(site, 'world', 'zhi'); out = {}
+    for q, suf in (('hi', '_hi'), ('hurt', '_hurt_hi'), ('s1', '_s1')):
+        for pre in ('f351_', ''):
+            p = os.path.join(zd, pre + art + suf + '.webp')
+            if os.path.isfile(p):
+                out[q] = (pre + art, Image.open(p).size); break
+    return out
+
+A7_ALIAS_DOCS = []   # optional planned-alias lists (e.g. legacy/INSTALL.md); once installed the same lines live in index.html, so a normal run needs none
+A7_HURT_RE = re.compile(r"IMG\.([A-Za-z0-9_]+)_hurt\s*=\s*wUrl\('([A-Za-z0-9_]+)'\)")
+A7_WIRE_RE = re.compile(r"wire\('([A-Za-z0-9_]+)',\s*'([A-Za-z0-9_]+)'")          # wire('mb2_depot', 'mb2_depotK', ..) copies every pre_<kind> sheet to id_<kind>
+A7_GWART_RE = re.compile(r'"([A-Za-z0-9_]+)_hurt":"([^"]+)"')                         # GW_ART registry (hashed files under assets/img)
+def a7_hurt_aliases(site):
+    """board hurt sheet key -> file path (relative to the site), from everything that wires one: index.html wire() calls, IMG.<key>_hurt = wUrl(..) lines, GW_ART, and A7_ALIAS_DOCS."""
+    out = {}; texts = []
+    try: texts.append(open(os.path.join(site, 'index.html'), encoding='utf-8', errors='ignore').read())
+    except Exception: pass
+    for d in A7_ALIAS_DOCS:
+        try: texts.append(open(d, encoding='utf-8', errors='ignore').read())
+        except Exception: pass
+    for tx in texts:
+        for k, pre in A7_WIRE_RE.findall(tx): out.setdefault(k, 'world/%s_hurt.webp' % pre)
+        for k, f in A7_HURT_RE.findall(tx): out[k] = 'world/%s.webp' % f
+        for k, f in A7_GWART_RE.findall(tx): out.setdefault(k, f.split('?')[0])
+    return out
+def a7_sheet_keys(art):
+    """census / IMG keys an art id can be wired under: the id itself and the id without its look suffix (mb2_depotM -> mb2_depot, mb2_sentoY -> mb2_sento)"""
+    return [art, re.sub(r'[A-Z]+\d*$', '', art), re.sub(r'[A-Z]\d*$', '', art)]
+def a7_board_sheet(site, art):
+    """(where, dims): own file by name, else the wired alias (index.html / GW_ART / docs). dims is None when nothing is wired."""
+    d = a7_dims('world/%s_hurt.webp' % art)
+    if d: return 'world/%s_hurt.webp' % art, d
+    al = a7_hurt_aliases(site)
+    for k in a7_sheet_keys(art):
+        if k in al and a7_dims(al[k]): return al[k], a7_dims(al[k])
+    return None, None
+def a7_full_findings(site):
+    """returns [(severity, art, message)] - severity is fail | warn. Feed each into F(...)."""
+    res = []; alias = CH.get('a7_look_alias', {}); ext = set(CH.get('hurt_extreme', []))
+    for art in a7_art_ids(site):
+        st = a7_zstate(site, art)
+        tgt = alias.get(art)
+        if tgt:
+            ts = a7_zstate(site, tgt)
+            if len(ts) == 3 and ts['hi'][0].startswith('f351_'): continue      # declared alias (alternate look, or an old id superseded by an f351 look such as chinpira1 -> chinpira1B); the target is checked on its own
+            res.append(('fail', art, 'a7_look_alias target %s has no complete f351 close-up set' % tgt)); continue
+        if len(st) < 3:
+            miss = [q for q in ('hi', 'hurt', 's1') if q not in st]
+            res.append(('fail', art, 'no own close-ups (missing %s) and no a7_look_alias in chapters.json' % ','.join(miss))); continue
+        hi, hu, s1 = st['hi'][1], st['hurt'][1], st['s1'][1]
+        if not st['hi'][0].startswith('f351_'): res.append(('fail', art, 'legacy close-ups %s, need the 744x1152 f351 standard' % (hi,)))
+        elif hi != (744, 1152) or hu != (744, 1152) or s1 != (372, 576): res.append(('fail', art, 'sizes hi %s hurt %s s1 %s, standard 744x1152 / 744x1152 / 372x576' % (hi, hu, s1)))
+        elif hi != hu: res.append(('fail', art, 'hurt face is not the scared face size (%s vs %s)' % (hu, hi)))
+        if st['hi'][0].startswith('f351_') and st['hi'][0] not in ext: res.append(('warn', art, '%s not in chapters.json hurt_extreme' % st['hi'][0]))
+        sn, sh = a7_board_sheet(site, art)
+        if sh and sh != (832, 1088): res.append(('fail', art, 'board hurt sheet %s is %s, standard 832x1088' % (sn, sh)))
+        elif not sh: res.append(('warn', art, 'no 4x4 board hurt sheet wired (no world/%s_hurt.webp, no wire() / IMG.<key>_hurt alias / GW_ART entry); add the alias, SHC must be 4' % art))
+        if glob.glob(os.path.join(site, 'world', 'zhi', '*' + art + '*grit*')): res.append(('fail', art, 'enemy has a grit face (hero-only)'))
+    return res
+# use in the A7 block, once per run (outside the per-census-key loop):
+#   for sev, art, msg in a7_full_findings(SITE): F('A7 full roster: ' + msg.split(' (')[0][:48], 'auto', sev, art, 'enemy', msg)
+
 def is_generic_enemy(who): return bool(re.match(CH['generic_enemy_re'], who or ''))
 
 async def census(pg):
@@ -372,6 +472,9 @@ async def main():
             own = [d for d in c['deck'] if d not in others]
             if not (c['ncard'] or c['sig'] or own or any(re.search(r'elite', d, re.I) for d in c['deck'])): F('E3 no own move', 'auto', 'warn', k, roles.get(k), 'no card with ch=%s, no sig, every deck card is shared with another fighter: %s (standard: own move or an "Elite X" move)' % (k, c['deck']))
             else: P('E3')
+        # ------------------------------------------------------------------ A7: every Chapter 2 enemy art id has the three close-up faces, no grit (GGD-343, Erik t2503u/t2504u)
+        for sev, art, msg in a7_full_findings(SITE): F('A7 full roster: ' + msg.split(' (')[0][:48], 'auto', sev, art, 'enemy', msg)
+        P('A7', len([a_ for a_ in a7_art_ids(SITE) if not any(x[1] == a_ for x in a7_full_findings(SITE))]))
         # ------------------------------------------------------------------ A8: hero-as-foe sparring faces (GGD-343, Erik approved)
         # Ryo and Aoi are the only people with a grit face. Every outfit set that has a hero foe face (world/celfoe_<ryo|aoi>[_<set>]_face.webp)
         # must also ship the stern pre-hit face _brace and the on-impact face _grit, so a new outfit cannot ship without them.

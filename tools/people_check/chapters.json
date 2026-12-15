@@ -86,6 +86,46 @@
   },
   "_hh_seed_doc": "story conditions that spawn a Showdown player (from tools/hhch2/test_hhch2.py ON table); used only when the player is absent on a fresh start",
   "block_min": 2,
-  "block_max": 3
+  "block_max": 3,
+  "hurt_extreme": [
+   "f351_c2_punkY1",
+   "f351_c2_punkY2",
+   "f351_c2_punkY3",
+   "f351_c2_suitN1",
+   "f351_c2_suitN2",
+   "f351_c2_bosoK1",
+   "f351_c2_bosoK2",
+   "f351_c2_hustlerY",
+   "f351_c2_doormanY",
+   "f351_bouncerN",
+   "f351_chinpira1B",
+   "f351_c2_rider_loader",
+   "f351_c2_rider_mechanic",
+   "f351_mb2_sentoY",
+   "f351_mb2_depotM",
+   "f351_mb2_arcade",
+   "f351_mb2_game",
+   "f351_c2_boss",
+   "f351_n13flipR",
+   "f351_gw_tsuge",
+   "f351_gw_chan",
+   "f351_gw_hand",
+   "f351_gw_port",
+   "f351_cafe_stu",
+   "f351_n13sbK"
+  ],
+  "a7_look_alias": {
+   "mb2_arcadeB": "mb2_arcade",
+   "mb2_depotK": "mb2_depotM",
+   "mb2_gameK": "mb2_game",
+   "mb2_gameKB": "mb2_game",
+   "n13flipY": "n13flipR",
+   "chinpira1": "chinpira1B"
+  },
+  "a7_not_enemy": [
+   "bouncerK",
+   "c2_suitK1",
+   "c2_suitK2"
+  ]
  }
 }
