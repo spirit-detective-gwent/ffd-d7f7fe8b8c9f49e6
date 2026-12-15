@@ -1,7 +1,7 @@
 [
  {
   "key": "bando",
-  "build": "average",
+  "build": "Adult",
   "k": 0.7,
   "ff": 0.965,
   "flags": [],
@@ -28,7 +28,7 @@
    },
    "CSAF": {
     "bad": [],
-    "worst": 0.62,
+    "worst": 0.63,
     "dv": [
      "f12 dx -25 dy 3",
      "f23 dx 0 dy 2",
@@ -69,7 +69,7 @@
     "dv": [
      "f11 dx -23 dy 3",
      "f26 dx 3 dy -0",
-     "f33.2 dx -4 dy -0"
+     "f33.2 dx -5 dy -0"
     ],
     "lie": {
      "hi": 0.18,
@@ -86,7 +86,7 @@
  },
  {
   "key": "bully1",
-  "build": "average",
+  "build": "Adult",
   "k": 0.7,
   "ff": 0.934,
   "flags": [],
@@ -96,7 +96,7 @@
     "worst": 0.26,
     "dv": [
      "f15.2 dx -1 dy -2",
-     "f37.2 dx -1 dy -2",
+     "f37.2 dx -1 dy -3",
      "f44.2 dx 2 dy 2",
      "f60.4 dx 2 dy -4"
     ],
@@ -106,7 +106,7 @@
      "floor": -5
     },
     "paint": {
-     "stand": 1,
+     "stand": 0.98,
      "lieLen": 1.05,
      "lieH": 0.28
     }
@@ -125,7 +125,7 @@
      "floor": -5
     },
     "paint": {
-     "stand": 1,
+     "stand": 0.98,
      "lieLen": 1.05,
      "lieH": 0.28
     }
@@ -143,7 +143,7 @@
      "floor": -5
     },
     "paint": {
-     "stand": 1,
+     "stand": 0.98,
      "lieLen": 1.05,
      "lieH": 0.28
     }
@@ -154,7 +154,7 @@
     "dv": [
      "f11 dx -25 dy 3",
      "f26 dx 3 dy -0",
-     "f33.2 dx -4 dy 0"
+     "f33.2 dx -5 dy 0"
     ],
     "lie": {
      "hi": 0.18,
@@ -162,7 +162,7 @@
      "floor": -5
     },
     "paint": {
-     "stand": 1,
+     "stand": 0.98,
      "lieLen": 1.05,
      "lieH": 0.28
     }
@@ -171,7 +171,7 @@
  },
  {
   "key": "bully2",
-  "build": "big",
+  "build": "Heavy",
   "k": 0.7,
   "ff": 0.996,
   "flags": [],
@@ -256,7 +256,7 @@
  },
  {
   "key": "bully3",
-  "build": "average",
+  "build": "Adult",
   "k": 0.7,
   "ff": 0.977,
   "flags": [],
@@ -341,7 +341,7 @@
  },
  {
   "key": "bully4",
-  "build": "average",
+  "build": "Adult",
   "k": 0.7,
   "ff": 0.934,
   "flags": [],
@@ -368,7 +368,7 @@
    },
    "CSAF": {
     "bad": [],
-    "worst": 0.64,
+    "worst": 0.66,
     "dv": [
      "f12 dx -26 dy 3",
      "f23 dx 0 dy 2",
@@ -409,7 +409,7 @@
     "dv": [
      "f11 dx -24 dy 3",
      "f26 dx 3 dy -0",
-     "f33.2 dx -4 dy 0"
+     "f33.2 dx -5 dy 0"
     ],
     "lie": {
      "hi": 0.18,
@@ -426,7 +426,7 @@
  },
  {
   "key": "cafe_stu",
-  "build": "slim",
+  "build": "Student",
   "k": 0.7,
   "ff": 0.93,
   "flags": [
@@ -450,13 +450,13 @@
     },
     "paint": {
      "stand": 0.98,
-     "lieLen": 1,
-     "lieH": 0.3
+     "lieLen": 0.98,
+     "lieH": 0.29
     }
    },
    "CSAF": {
     "bad": [],
-    "worst": 0.65,
+    "worst": 0.66,
     "dv": [
      "f12 dx -26 dy 3",
      "f23 dx 0 dy 2",
@@ -469,8 +469,8 @@
     },
     "paint": {
      "stand": 0.98,
-     "lieLen": 1.02,
-     "lieH": 0.32
+     "lieLen": 1,
+     "lieH": 0.34
     }
    },
    "CSRB": {
@@ -497,7 +497,7 @@
     "dv": [
      "f11 dx -24 dy 3",
      "f26 dx 3 dy -0",
-     "f33.2 dx -4 dy 0"
+     "f33.2 dx -5 dy 0"
     ],
     "lie": {
      "hi": 0.18,
@@ -514,14 +514,14 @@
  },
  {
   "key": "drum",
-  "build": "average",
+  "build": "Adult",
   "k": 0.7,
   "ff": 0.934,
   "flags": [],
   "moves": {
    "CSAB": {
     "bad": [],
-    "worst": 0.26,
+    "worst": 0.25,
     "dv": [
      "f15.2 dx -1 dy -2",
      "f37.2 dx -1 dy -3",
@@ -541,7 +541,7 @@
    },
    "CSAF": {
     "bad": [],
-    "worst": 0.66,
+    "worst": 0.65,
     "dv": [
      "f12 dx -26 dy 3",
      "f23 dx 0 dy 2",
@@ -582,7 +582,7 @@
     "dv": [
      "f11 dx -25 dy 3",
      "f26 dx 3 dy -0",
-     "f33.2 dx -4 dy 0"
+     "f33.2 dx -5 dy 0"
     ],
     "lie": {
      "hi": 0.18,
@@ -599,14 +599,14 @@
  },
  {
   "key": "gouki",
-  "build": "boss",
+  "build": "Giant",
   "k": 0.7,
   "ff": 0.965,
   "flags": [],
   "moves": {
    "CSAB": {
     "bad": [],
-    "worst": 0.25,
+    "worst": 0.24,
     "dv": [
      "f15.2 dx -1 dy -2",
      "f37.2 dx -1 dy -2",
@@ -626,7 +626,7 @@
    },
    "CSAF": {
     "bad": [],
-    "worst": 0.63,
+    "worst": 0.64,
     "dv": [
      "f12 dx -25 dy 3",
      "f23 dx 0 dy 2",
@@ -667,7 +667,7 @@
     "dv": [
      "f11 dx -24 dy 3",
      "f26 dx 3 dy -0",
-     "f33.2 dx -4 dy -0"
+     "f33.2 dx -5 dy -0"
     ],
     "lie": {
      "hi": 0.18,
@@ -684,14 +684,14 @@
  },
  {
   "key": "hall_mon",
-  "build": "average",
+  "build": "Adult",
   "k": 0.7,
   "ff": 0.934,
   "flags": [],
   "moves": {
    "CSAB": {
     "bad": [],
-    "worst": 0.25,
+    "worst": 0.24,
     "dv": [
      "f15.2 dx -1 dy -2",
      "f37.2 dx -0 dy -1",
@@ -704,16 +704,16 @@
      "floor": -5
     },
     "paint": {
-     "stand": 1,
+     "stand": 0.98,
      "lieLen": 1.05,
      "lieH": 0.3
     }
    },
    "CSAF": {
     "bad": [],
-    "worst": 0.63,
+    "worst": 0.64,
     "dv": [
-     "f12 dx -25 dy 3",
+     "f12 dx -26 dy 3",
      "f23 dx 0 dy 2",
      "f29 dx -1 dy -3"
     ],
@@ -723,7 +723,7 @@
      "floor": -5
     },
     "paint": {
-     "stand": 1,
+     "stand": 0.98,
      "lieLen": 1.05,
      "lieH": 0.3
     }
@@ -741,7 +741,7 @@
      "floor": -5
     },
     "paint": {
-     "stand": 1,
+     "stand": 0.98,
      "lieLen": 1.05,
      "lieH": 0.3
     }
@@ -752,7 +752,7 @@
     "dv": [
      "f11 dx -24 dy 3",
      "f26 dx 3 dy -0",
-     "f33.2 dx -4 dy -0"
+     "f33.2 dx -5 dy -0"
     ],
     "lie": {
      "hi": 0.18,
@@ -760,7 +760,7 @@
      "floor": -5
     },
     "paint": {
-     "stand": 1,
+     "stand": 0.98,
      "lieLen": 1.05,
      "lieH": 0.3
     }
@@ -769,7 +769,7 @@
  },
  {
   "key": "hc_glitch",
-  "build": "average",
+  "build": "Adult",
   "k": 0.7,
   "ff": 0.918,
   "flags": [],
@@ -791,7 +791,7 @@
      "floor": -5
     },
     "paint": {
-     "stand": 0.98,
+     "stand": 1,
      "lieLen": null,
      "lieH": null
     }
@@ -800,7 +800,7 @@
     "bad": [
      "art not drawn"
     ],
-    "worst": 0.67,
+    "worst": 0.66,
     "dv": [
      "f12 dx -26 dy 3",
      "f23 dx 0 dy 2",
@@ -812,7 +812,7 @@
      "floor": -5
     },
     "paint": {
-     "stand": 1,
+     "stand": 1.01,
      "lieLen": null,
      "lieH": null
     }
@@ -832,7 +832,7 @@
      "floor": -5
     },
     "paint": {
-     "stand": 0.98,
+     "stand": 1,
      "lieLen": null,
      "lieH": null
     }
@@ -845,7 +845,7 @@
     "dv": [
      "f11 dx -25 dy 3",
      "f26 dx 3 dy -0",
-     "f33.2 dx -4 dy 0"
+     "f33.2 dx -5 dy 0"
     ],
     "lie": {
      "hi": 0.18,
@@ -853,7 +853,7 @@
      "floor": -5
     },
     "paint": {
-     "stand": 1,
+     "stand": 1.01,
      "lieLen": 0.27,
      "lieH": 0.47
     }
@@ -862,7 +862,7 @@
  },
  {
   "key": "hc_haru",
-  "build": "slim",
+  "build": "Student",
   "k": 0.7,
   "ff": 0.934,
   "flags": [],
@@ -893,7 +893,7 @@
     "bad": [
      "art not drawn"
     ],
-    "worst": 0.64,
+    "worst": 0.66,
     "dv": [
      "f12 dx -26 dy 3",
      "f23 dx 0 dy 2",
@@ -938,7 +938,7 @@
     "dv": [
      "f11 dx -24 dy 3",
      "f26 dx 3 dy -0",
-     "f33.2 dx -4 dy 0"
+     "f33.2 dx -5 dy 0"
     ],
     "lie": {
      "hi": 0.18,
@@ -955,7 +955,7 @@
  },
  {
   "key": "hc_kaito",
-  "build": "slim",
+  "build": "Student",
   "k": 0.7,
   "ff": 0.93,
   "flags": [],
@@ -986,9 +986,9 @@
     "bad": [
      "art not drawn"
     ],
-    "worst": 0.63,
+    "worst": 0.65,
     "dv": [
-     "f12 dx -25 dy 3",
+     "f12 dx -26 dy 3",
      "f23 dx 0 dy 2",
      "f29 dx -1 dy -3"
     ],
@@ -1031,7 +1031,7 @@
     "dv": [
      "f11 dx -24 dy 3",
      "f26 dx 3 dy -0",
-     "f33.2 dx -4 dy -0"
+     "f33.2 dx -5 dy -0"
     ],
     "lie": {
      "hi": 0.18,
@@ -1048,7 +1048,7 @@
  },
  {
   "key": "hc_rin",
-  "build": "slim",
+  "build": "Student",
   "k": 0.7,
   "ff": 0.875,
   "flags": [],
@@ -1060,7 +1060,7 @@
     "worst": 0.24,
     "dv": [
      "f15.2 dx -1 dy -2",
-     "f37.2 dx -1 dy -2",
+     "f37.2 dx -1 dy -3",
      "f44.2 dx 2 dy 2",
      "f60.4 dx 2 dy -3"
     ],
@@ -1124,7 +1124,7 @@
     "dv": [
      "f11 dx -23 dy 3",
      "f26 dx 3 dy -0",
-     "f33.2 dx -4 dy -0"
+     "f33.2 dx -5 dy -0"
     ],
     "lie": {
      "hi": 0.18,
@@ -1141,7 +1141,7 @@
  },
  {
   "key": "hc_sota",
-  "build": "average",
+  "build": "Adult",
   "k": 0.7,
   "ff": 0.875,
   "flags": [],
@@ -1163,7 +1163,7 @@
      "floor": -5
     },
     "paint": {
-     "stand": 0.99,
+     "stand": 0.97,
      "lieLen": null,
      "lieH": null
     }
@@ -1184,7 +1184,7 @@
      "floor": -5
     },
     "paint": {
-     "stand": 0.99,
+     "stand": 0.97,
      "lieLen": null,
      "lieH": null
     }
@@ -1204,7 +1204,7 @@
      "floor": -5
     },
     "paint": {
-     "stand": 0.99,
+     "stand": 0.97,
      "lieLen": null,
      "lieH": null
     }
@@ -1217,7 +1217,7 @@
     "dv": [
      "f11 dx -26 dy 3",
      "f26 dx 3 dy -0",
-     "f33.2 dx -4 dy 0"
+     "f33.2 dx -5 dy 0"
     ],
     "lie": {
      "hi": 0.18,
@@ -1225,7 +1225,7 @@
      "floor": -5
     },
     "paint": {
-     "stand": 0.99,
+     "stand": 0.97,
      "lieLen": 0.23,
      "lieH": 0.46
     }
@@ -1234,7 +1234,7 @@
  },
  {
   "key": "kurata",
-  "build": "average",
+  "build": "Adult",
   "k": 0.7,
   "ff": 0.893,
   "flags": [
@@ -1304,7 +1304,7 @@
     "dv": [
      "f11 dx -26 dy 3",
      "f26 dx 3 dy -0",
-     "f33.2 dx -4 dy 0"
+     "f33.2 dx -5 dy 0"
     ],
     "lie": {
      "hi": 0.18,
@@ -1321,7 +1321,7 @@
  },
  {
   "key": "kuroda",
-  "build": "boss",
+  "build": "Giant",
   "k": 0.7,
   "ff": 0.898,
   "flags": [],
@@ -1348,7 +1348,7 @@
    },
    "CSAF": {
     "bad": [],
-    "worst": 0.68,
+    "worst": 0.67,
     "dv": [
      "f12 dx -27 dy 3",
      "f23 dx 0 dy 2",
@@ -1389,7 +1389,7 @@
     "dv": [
      "f11 dx -25 dy 3",
      "f26 dx 3 dy -0",
-     "f33.2 dx -4 dy 0"
+     "f33.2 dx -5 dy 0"
     ],
     "lie": {
      "hi": 0.18,
@@ -1406,7 +1406,7 @@
  },
  {
   "key": "mai",
-  "build": "average",
+  "build": "Adult",
   "k": 0.7,
   "ff": 0.805,
   "flags": [
@@ -1435,7 +1435,7 @@
    },
    "CSAF": {
     "bad": [],
-    "worst": 0.67,
+    "worst": 0.66,
     "dv": [
      "f12 dx -26 dy 3",
      "f23 dx 0 dy 2",
@@ -1476,7 +1476,7 @@
     "dv": [
      "f11 dx -25 dy 3",
      "f26 dx 3 dy -0",
-     "f33.2 dx -4 dy -0"
+     "f33.2 dx -5 dy -0"
     ],
     "lie": {
      "hi": 0.18,
@@ -1493,7 +1493,7 @@
  },
  {
   "key": "paint",
-  "build": "average",
+  "build": "Adult",
   "k": 0.7,
   "ff": 0.977,
   "flags": [],
@@ -1578,14 +1578,14 @@
  },
  {
   "key": "s_boy",
-  "build": "slim",
+  "build": "Student",
   "k": 0.7,
   "ff": 0.805,
   "flags": [],
   "moves": {
    "CSAB": {
     "bad": [],
-    "worst": 0.36,
+    "worst": 0.37,
     "dv": [
      "f15.2 dx -1 dy -2",
      "f37.2 dx -2 dy -6",
@@ -1617,7 +1617,7 @@
      "floor": -5
     },
     "paint": {
-     "stand": 0.99,
+     "stand": 0.97,
      "lieLen": 0.8,
      "lieH": 0.23
     }
@@ -1646,7 +1646,7 @@
     "dv": [
      "f11 dx -29 dy 3",
      "f26 dx 3 dy -0",
-     "f33.2 dx -5 dy 1"
+     "f33.2 dx -6 dy 1"
     ],
     "lie": {
      "hi": 0.18,
@@ -1654,7 +1654,7 @@
      "floor": -5
     },
     "paint": {
-     "stand": 0.99,
+     "stand": 0.97,
      "lieLen": 0.78,
      "lieH": 0.23
     }
@@ -1663,7 +1663,7 @@
  },
  {
   "key": "stu_kimura",
-  "build": "average",
+  "build": "Adult",
   "k": 0.7,
   "ff": 0.98,
   "flags": [
@@ -1672,7 +1672,7 @@
   "moves": {
    "CSAB": {
     "bad": [],
-    "worst": 0.25,
+    "worst": 0.24,
     "dv": [
      "f15.2 dx -1 dy -2",
      "f37.2 dx -0 dy -1",
@@ -1685,16 +1685,16 @@
      "floor": -5
     },
     "paint": {
-     "stand": 0.98,
+     "stand": 0.97,
      "lieLen": 0.97,
      "lieH": 0.32
     }
    },
    "CSAF": {
     "bad": [],
-    "worst": 0.63,
+    "worst": 0.64,
     "dv": [
-     "f12 dx -25 dy 3",
+     "f12 dx -26 dy 3",
      "f23 dx 0 dy 2",
      "f29 dx -1 dy -3"
     ],
@@ -1704,7 +1704,7 @@
      "floor": -5
     },
     "paint": {
-     "stand": 0.98,
+     "stand": 0.97,
      "lieLen": 0.98,
      "lieH": 0.37
     }
@@ -1722,8 +1722,8 @@
      "floor": -5
     },
     "paint": {
-     "stand": 0.98,
-     "lieLen": 0.98,
+     "stand": 0.97,
+     "lieLen": 1,
      "lieH": 0.37
     }
    },
@@ -1733,7 +1733,7 @@
     "dv": [
      "f11 dx -24 dy 3",
      "f26 dx 3 dy -0",
-     "f33.2 dx -4 dy 0"
+     "f33.2 dx -5 dy 0"
     ],
     "lie": {
      "hi": 0.18,
@@ -1741,7 +1741,7 @@
      "floor": -5
     },
     "paint": {
-     "stand": 0.98,
+     "stand": 0.97,
      "lieLen": 0.98,
      "lieH": 0.37
     }
@@ -1750,7 +1750,7 @@
  },
  {
   "key": "stu_mori",
-  "build": "average",
+  "build": "Adult",
   "k": 0.7,
   "ff": 0.949,
   "flags": [
@@ -1774,94 +1774,7 @@
     "paint": {
      "stand": 0.98,
      "lieLen": 0.96,
-     "lieH": 0.33
-    }
-   },
-   "CSAF": {
-    "bad": [],
-    "worst": 0.62,
-    "dv": [
-     "f12 dx -25 dy 3",
-     "f23 dx 0 dy 2",
-     "f29 dx -1 dy -3"
-    ],
-    "lie": {
-     "hi": 0.18,
-     "len": 1.01,
-     "floor": -5
-    },
-    "paint": {
-     "stand": 0.98,
-     "lieLen": 0.98,
-     "lieH": 0.35
-    }
-   },
-   "CSRB": {
-    "bad": [],
-    "worst": 0.55,
-    "dv": [
-     "f9 dx 10 dy -6",
-     "f19.6 dx 0 dy 3"
-    ],
-    "lie": {
-     "hi": 0.18,
-     "len": 1.03,
-     "floor": -5
-    },
-    "paint": {
-     "stand": 0.98,
-     "lieLen": 0.98,
-     "lieH": 0.35
-    }
-   },
-   "CSRF": {
-    "bad": [],
-    "worst": 0.59,
-    "dv": [
-     "f11 dx -23 dy 3",
-     "f26 dx 3 dy -0",
-     "f33.2 dx -4 dy -0"
-    ],
-    "lie": {
-     "hi": 0.18,
-     "len": 1.04,
-     "floor": -5
-    },
-    "paint": {
-     "stand": 0.98,
-     "lieLen": 0.98,
-     "lieH": 0.35
-    }
-   }
-  }
- },
- {
-  "key": "stu_tanaka",
-  "build": "average",
-  "k": 0.7,
-  "ff": 0.949,
-  "flags": [
-   "WARN no lie sheet (lies as his turned hurt frame)"
-  ],
-  "moves": {
-   "CSAB": {
-    "bad": [],
-    "worst": 0.25,
-    "dv": [
-     "f15.2 dx -1 dy -2",
-     "f37.2 dx -0 dy -1",
-     "f44.2 dx 2 dy 2",
-     "f60.4 dx 2 dy -4"
-    ],
-    "lie": {
-     "hi": 0.05,
-     "len": 0.93,
-     "floor": -5
-    },
-    "paint": {
-     "stand": 0.98,
-     "lieLen": 0.98,
-     "lieH": 0.33
+     "lieH": 0.32
     }
    },
    "CSAF": {
@@ -1879,7 +1792,94 @@
     },
     "paint": {
      "stand": 0.98,
+     "lieLen": 0.98,
+     "lieH": 0.37
+    }
+   },
+   "CSRB": {
+    "bad": [],
+    "worst": 0.55,
+    "dv": [
+     "f9 dx 10 dy -6",
+     "f19.6 dx 0 dy 3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.03,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
      "lieLen": 1,
+     "lieH": 0.35
+    }
+   },
+   "CSRF": {
+    "bad": [],
+    "worst": 0.59,
+    "dv": [
+     "f11 dx -23 dy 3",
+     "f26 dx 3 dy -0",
+     "f33.2 dx -5 dy -0"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.04,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 0.98,
+     "lieH": 0.37
+    }
+   }
+  }
+ },
+ {
+  "key": "stu_tanaka",
+  "build": "Adult",
+  "k": 0.7,
+  "ff": 0.949,
+  "flags": [
+   "WARN no lie sheet (lies as his turned hurt frame)"
+  ],
+  "moves": {
+   "CSAB": {
+    "bad": [],
+    "worst": 0.24,
+    "dv": [
+     "f15.2 dx -1 dy -2",
+     "f37.2 dx -0 dy -1",
+     "f44.2 dx 2 dy 2",
+     "f60.4 dx 2 dy -4"
+    ],
+    "lie": {
+     "hi": 0.05,
+     "len": 0.93,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 0.96,
+     "lieH": 0.32
+    }
+   },
+   "CSAF": {
+    "bad": [],
+    "worst": 0.65,
+    "dv": [
+     "f12 dx -26 dy 3",
+     "f23 dx 0 dy 2",
+     "f29 dx -1 dy -3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.01,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 0.98,
      "lieH": 0.37
     }
    },
@@ -1907,7 +1907,7 @@
     "dv": [
      "f11 dx -24 dy 3",
      "f26 dx 3 dy -0",
-     "f33.2 dx -4 dy -0"
+     "f33.2 dx -5 dy -0"
     ],
     "lie": {
      "hi": 0.18,

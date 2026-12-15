@@ -33,22 +33,23 @@
       [33.2, mk({ leg: { L: { t: 0.6, k: 1.0 }, R: { t: -0.3, k: 0.5 } }, lean: 0.55, nodN: -0.3 }), 'lin'],                /* CHOP */
       [35, mk({ leg: { L: { t: 0.55, k: 0.9 }, R: { t: -0.3, k: 0.5 } }, lean: 0.4, nodN: -0.25 })],
       [40, mk({ leg: { L: { t: 0.2, k: 0.35 }, R: { t: -0.3, k: 0.4 } }, lean: 0.2 })], [48, STAND] ];
-    F.TD2.CSRF = mkMove({ who: 'RYO', side: 'front', meet: [[24.8, 26, 27.2, 'R', 'ank', 'kneeR', [3, 0]]], N: 50, ko: 33.2, slo: 32.4, hs: 0.16, hitSnd: 'opn_punch', ak: RFK, vk: RFV, endTurn: 1,
-      ayaw: function (f) { return RFY * ez(seg(f, 13.6, 17)); },
+    F.TD2.CSRF = mkMove({ who: 'RYO', side: 'front', meet: [[24.8, 26, 27.2, 'R', 'ank', 'kneeR', [3, 0]]], N: 50, ko: 33.2, slo: 32.4, hs: 0.3, hitSnd: 'opn_punch', ak: RFK, vk: RFV, endTurn: 0,
+      ayaw: function (f) { return RFY * ez(seg(f, 13.6, 17)) + (2 * Math.PI - RFY) * ez(seg(f, 27.8, 30.2)); }, /* Ernest Dec 15: once he is on one knee Ryo comes back round to his FRONT (turning through his own front, face showing) for the chop */
+      gyo: function (f, K) { return 9 * K * Math.sin(Math.PI * seg(f, 27.8, 30.6)); }, /* the circle passes on the near side of him */
       run: function (f) { var w = ez(seg(f, 15.5, 17)) * (1 - ez(seg(f, 22.4, 24))); return w > 0.01 ? [((f - 15.5) / 6.5) % 1, w] : null; },
       pup: function (f) { return f < 10.5 ? null : f < 15 ? 1 : f < 21 ? 2 : f < 26 ? 0 : f < 28 ? 1 : f < 33.2 ? 3 : f < 38.4 ? 1 : null; },
       mood: function (f) { return f >= 11 && f < 26 ? 'surp' : f >= 26 && f < 28 ? 'pain' : f >= 28 && f < 33.2 ? 'surp' : f >= 33.2 && f < 48 ? 'pain' : null; },
-      rate: RT([[6, 1.0], [8.5, 1.1], [11, 1.3], [11.25, 0.07], [15, 1.0], [24, 1.25], [25.3, 1.0], [26, 1.4], [26.25, 0.07], [27.6, 1.0], [29.5, 1.1], [31, 1.0], [32.4, 0.55], [33.2, 0.07], [38.4, 0.95], [44, 1.1], [99, 1.4]]),
+      rate: RT([[6, 1.0], [8.5, 1.1], [11, 1.3], [11.25, 0.07], [15, 1.0], [24, 1.25], [25.3, 1.0], [26, 1.4], [26.25, 0.07], [27.6, 1.0], [29.5, 1.1], [31, 1.0], [32.4, 1.0], [33.2, 0.6], [38.4, 0.95], [44, 1.1], [99, 1.4]]),
       solve: function (C, vic, o, K, va) { var c11 = C.v(11, 'chest'), fx = [c11[0] + Math.sin(va) * 27 * K, c11[1]]; C.xc = fx[0] - C.a(11, 'shL')[0] - 38 * K;
         var kb = C.v(26, 'kneeR'); C.xg = kb[0] + 3 * K - C.a(26, 'toeR', RFY)[0]; C.xh = C.xg - 4 * K;
-        var nk = C.v(33.2, 'neck'); C.cb = [nk[0] + Math.sin(va) * 5 * K, nk[1] + 6 * K]; },
-      ax: function (f, C, K) { return f < 11 ? C.xc : f < 15 ? lerp(C.xc, C.xc + 4 * K, ez(seg(f, 11, 13))) : f < 24 ? lerp(C.xc + 4 * K, C.xg, ez(seg(f, 15.5, 23.6))) : f < 31 ? C.xg : f < 33.2 ? lerp(C.xg, C.xh, ez(seg(f, 31, 33.2))) : f < 35 ? C.xh : lerp(C.xh, C.xh + 64 * K, ez(seg(f, 35, 44))); },
+        var nk = C.v(33.2, 'neck'); C.cb = [nk[0] + Math.sin(va) * 5 * K, nk[1] + 6 * K]; C.xf = C.cb[0] - C.a(33.2, 'shR', 2 * Math.PI)[0] - 30 * K; },
+      ax: function (f, C, K) { return f < 11 ? C.xc : f < 15 ? lerp(C.xc, C.xc + 4 * K, ez(seg(f, 11, 13))) : f < 24 ? lerp(C.xc + 4 * K, C.xg, ez(seg(f, 15.5, 23.6))) : f < 27.8 ? C.xg : f < 30.6 ? lerp(C.xg, C.xf, ez(seg(f, 27.8, 30.6))) : f < 35 ? C.xf : lerp(C.xf, C.xf - 18 * K, ez(seg(f, 35, 44))); }, /* round to his front; he falls back away from Ryo, who settles a body length off */
       hands: function (f, aP, ao, vic, vP, vo, va, K, C, out) { var Jv = jts(vic, vP), aJ = jts('RYO', aP), r0 = scr(aJ.handR, ao), l0 = scr(aJ.handL, ao), sh = scr(aJ.shR, ao), w;
         if (f < 16) { w = ez(seg(f, 10.4, 11)) * (1 - ez(seg(f, 14.2, 15.6))); if (w > 0.01) { var fp = fist(Jv, vo, va, K); if (f > 11.5) fp = lerp(fp, [fp[0] + 6 * K, fp[1] + 5 * K], ez(seg(f, 11.5, 13))); rch('RYO', aP, 'L', lerp(l0, fp, w), ao, -6); out.ov = [['handL', 'elL']]; } }
         else if (f < 36) { var ar = sA(Jv.shR, vo, va), hb = sA(Jv.head, vo, va), back = -Math.sin(va); ar = [ar[0] + back * 2 * K, ar[1] + 9 * K]; hb = [hb[0] + back * 4 * K, hb[1] - 1 * K];
           var tL = lerp(ar, hb, ez(seg(f, 29, 31))); w = ez(seg(f, 22.6, 24)) * (1 - ez(seg(f, 33.6, 35.6))); if (w > 0.01) rch('RYO', aP, 'L', lerp(l0, tL, w), ao, -6);
           if (f >= 30) { var up = [sh[0] + 6 * K, sh[1] - 24 * K], tR = f < 32.4 ? lerp(r0, up, ez(seg(f, 30, 32))) : f < 33.2 ? lerp(up, C.cb, Math.pow(seg(f, 32.4, 33.2), 1.3)) : lerp(C.cb, r0, ez(seg(f, 33.8, 36))); rch('RYO', aP, 'R', tR, ao, 6); }
-          out.ov = f >= 23 ? [['handL', 'elL'], ['handR', 'elR']] : []; }
+          out.ov = f >= 23 ? [['handL', 'elL'], ['handR', 'elR']] : []; if (f >= 28.6) { out.front = 1; out.ov = []; } }
         if (f >= 25.2 && f < 27) out.ov.push(['kneeR', 'ankR', 8], ['ankR', 'toeR', 7]); },
       fxPt: function (Jv, vP, vo, va, K) { var n = sA(Jv.neck, vo, va); return [n[0] + Math.sin(va) * 5 * K, n[1] + 6 * K]; }, floorX: function (Jv, vo, va) { return sA(Jv.pel, vo, va)[0]; },
       cues: [[8.5, function (X) { X.snd('whoosh_c', 0.26, 1.3); }], [11, function (X) { X.snd('hit_c', 0.42, 1.2); X.shake(1.2, 120); }], [12.5, function (X) { X.snd('whoosh_b', 0.3, 1.1); }], [16, function (X) { X.snd('whoosh_c', 0.2, 1.0); }],

@@ -1,6 +1,6 @@
 
     /* ================= CSAF: Aoi FRONT (Sifu) ================= */
-    var AFY = 2.38; /* her pivot behind him: she ends facing left in the same rear three-quarter view */
+    var AFY = -(Math.PI - 0.6); /* same end angle as PI + 0.6, but the pivot turns through her FRONT (face always shows) */ /* was 2.38 (rear three-quarter); now she ends facing left showing her face, like Ryo's RFY */ /* her pivot behind him: she ends facing left in the same rear three-quarter view */
     var LK = { L: { t: 0.95, k: 1.25 }, R: { t: 0.55, k: 1.3 } };
     var AFV = [ [0, UP], [6, UP], [9, V({ leg: { L: { t: 0.2, k: 0.3 }, R: { t: -0.25, k: 0.2 } }, lean: -0.12, nodN: -0.05, mouth: 'grit' })],
       [12, V({ leg: { L: { t: 0.6, k: 0.65 }, R: { t: -0.45, k: 0.15 } }, lean: 0.38, nodN: 0.05, dx: -6, mouth: 'grit' })],          /* the right punch */
@@ -29,12 +29,12 @@
       [32, mk({ leg: { L: { t: -0.5, k: 0.7 }, R: { t: 0.95, k: 1.75 } }, lean: 0.62, nodN: -0.25 })], [42, mk({ leg: { L: { t: -0.45, k: 0.65 }, R: { t: 0.9, k: 1.65 } }, lean: 0.58, nodN: -0.25 })],
       [50, ASTAND] ];
     function fist(Jv, vo, va, K) { var c = sA(Jv.chest, vo, va), s = Math.sin(va); return [c[0] + s * 27 * K, c[1] + 3 * K]; } /* his punching hand, out in front of his chest */
-    F.TD2.CSAF = mkMove({ who: 'AOI', side: 'front', meet: [[21.4, 23, 24.4, 'L', 'knee', 'head', [0, -2]]], N: 52, ko: 29, slo: 28.2, hitSnd: 'opn_blunt', ak: AFK, vk: AFV, endTurn: 1,
+    F.TD2.CSAF = mkMove({ who: 'AOI', side: 'front', meet: [[21.4, 23, 24.4, 'L', 'knee', 'head', [0, -2]]], N: 52, ko: 29, slo: 28.2, hs: 0.3, hitSnd: 'opn_blunt', ak: AFK, vk: AFV, endTurn: 1,
       ayaw: function (f) { return AFY * ez(seg(f, 13.2, 17.5)); },
       yaw: function (f) { return 0.14 * ez(seg(f, 15, 21)) * (1 - ez(seg(f, 25, 32))); },
       pup: function (f) { return f < 11 ? null : f < 13.5 ? 1 : f < 20.5 ? 2 : f < 23 ? (f < 21.8 ? 0 : 3) : f < 27 ? 1 : f < 29 ? 0 : null; },
       mood: function (f) { return f >= 12 && f < 23 ? 'surp' : f >= 23 && f < 26 ? 'pain' : f >= 26 && f < 29 ? 'surp' : f >= 29 && f < 42 ? 'pain' : null; },
-      rate: RT([[6, 1.0], [9, 1.1], [12, 1.3], [12.25, 0.07], [16, 1.2], [20.5, 0.75], [22.4, 1.25], [23, 1.0], [23.25, 0.06], [26.5, 1.35], [28.2, 1.1], [29, 0.075], [34, 0.85], [44, 1.1], [99, 1.4]]),
+      rate: RT([[6, 1.0], [9, 1.1], [12, 1.3], [12.25, 0.07], [16, 1.2], [20.5, 0.75], [22.4, 1.25], [23, 1.0], [23.25, 0.06], [26.5, 1.35], [28.2, 1.1], [29, 0.7], [34, 0.85], [44, 1.1], [99, 1.4]]),
       solve: function (C, vic, o, K, va) { var c12 = C.v(12, 'chest'), fx = [c12[0] + Math.sin(va) * 27 * K, c12[1]]; C.xc = fx[0] - C.a(12, 'shL')[0] - 38 * K;
         var p20 = C.v(20.5, 'pel'); C.xp = p20[0] + 8 * K - C.a(20.5, 'kneeR', AFY)[0];
         var h23 = C.v(23, 'head'); C.xk = h23[0] + 4 * K - C.a(23, 'kneeL', AFY)[0];
@@ -86,7 +86,7 @@
       [23.4, G({ leg: { L: { t: 0.95 + PI2, k: 2.0 }, R: { t: -0.15 + PI2, k: 1.3 } }, lean: 0.5 - PI2, nodN: -0.2 }, 50, 0)], /* snaps up into a crouch */
       [26, G({ leg: { L: { t: 0.9 + PI2, k: 1.9 }, R: { t: -0.1 + PI2, k: 1.25 } }, lean: 0.45 - PI2, nodN: -0.25 }, 50, 0)], [40, G({ leg: { L: { t: 0.85 + PI2, k: 1.8 }, R: { t: -0.1 + PI2, k: 1.2 } }, lean: 0.42 - PI2, nodN: -0.25 }, 50, 0)],
       [48, G({ leg: { L: { t: 0.08 + PI2, k: 0.14 }, R: { t: -0.1 + PI2, k: 0.1 } }, lean: 0.12 - PI2, nodN: -0.12 }, 50, 0)] ];
-    F.TD2.CSRB = mkMove({ who: 'RYO', side: 'back', lift: [12.5, 19.6], N: 50, ko: 19.6, slo: 19.0, hitSnd: 'opn_blunt', ak: RBK, vk: RBV,
+    F.TD2.CSRB = mkMove({ who: 'RYO', side: 'back', lift: [12.5, 19.6], N: 50, ko: 19.6, slo: 19.0, hs: 0.28, hitSnd: 'opn_blunt', ak: RBK, vk: RBV,
       ayaw: function (f) { return PI2 * ez(seg(f, 22.2, 24.8)); },
       pup: function (f) { return f < 9 ? null : f < 13.6 ? 1 : f < 16.5 ? 0 : f < 17.7 ? 3 : f < 19.6 ? 0 : f < 22 ? 1 : null; },
       mood: function (f) { return f >= 6 && f < 8.5 ? 'startle' : f >= 8.5 && f < 19.6 ? 'surp' : f >= 19.6 && f < 34 ? 'pain' : null; },

@@ -39,6 +39,9 @@ async def main():
         await H.ev(pg, "(function(){ ambFight=function(q){ev('world:amb2:fight:stub');W.ambOn=null;W.busy=false;}; return 1})()")
         sp = await H.ev(pg, "(%s)('%s','%s','%s',%d)" % (SPAWN, who, look, side, 1 if crew else 0)); print('SPAWN', sp)
         await pg.wait_for_timeout(1500); await H.ev(pg, PIN); await pg.wait_for_timeout(300)
+        if os.environ.get('SPAWNONLY'):
+            print('OKAT', await H.ev(pg, "JSON.stringify(window.__L.map(function(q){return [Math.round(q.s.x),Math.round(q.s.y),okAt(q.s.x+60,q.s.y),okAt(q.s.x-80,q.s.y)]}))"))
+            await pg.screenshot(path=f'{out}/spawn.png'); await b.close(); return
         T0 = await pg.evaluate("window.__vfreeze()"); dt = 1000.0 / FPS; n = 0
         async def step(k=1):
             nonlocal n

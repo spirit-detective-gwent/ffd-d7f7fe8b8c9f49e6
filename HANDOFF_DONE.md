@@ -40,3 +40,49 @@ State: PREVIEW phase. Local commits only, NOT pushed. Full regression gate and p
 - In captures ambFight is stubbed: crew clips end on the held impact frame.
 
 Clips, sheets and notes: /workspace/cheapshot-review/ (NOTES.md has everything).
+
+## v2 rework (Dec 15, 12:00-12:50 PM ET), after Ernest's review of the v1 previews
+Previews: /workspace/cheapshot-review/v2/ (one enemy: bully1, the Ch1 average bully with full art and a lie sheet; open floor in dl_hall at XY 450,500).
+
+- Pacing (@@CSC5):
+  - The Alley Cat's OWN slow moment before its KO is now the target-selection window (grade, ring markers, TAP prompt; the Alley Cat creeps at 0.15x).
+  - A tap finishes the Alley Cat fast (1.8x, 0.08 s freeze), then a dash, then the Cheap Shot at 1.35x. Each move's last slo is a brief slowdown; the FINAL impact is the slow frame (hit-stop 0.28-0.3 s); then it snaps back.
+  - No tap: the normal Alley Cat ease-out.
+- Aoi (CSAB, CSAF):
+  - Attacker base angle is front 3/4 (AFACE), and CSAF turns through her front, so her face shows throughout.
+  - The sheathed sword comes down fast at the end; the impact is the slow frame.
+- No flip after a move (C3): the downed body keeps the move's last facing (csLieFl -> lieEl and ambDown), and the "?" bubbles stay hidden over him.
+- Ryo FRONT (C5): after the knee drop, Ryo comes around to the enemy's front, turned to face him, for the collarbone chop. The enemy falls backward flat on his back.
+- German suplex (Ryo BACK): motion and enemy orientation unchanged (Ernest: it is good). Only Ryo's head: fix() keeps the HERO's head and neck at least 11 units above the floor, so it can no longer be drawn under the floor, cut off from his body. sprite_check C4 (broken / split) = 0 on every Ryo suplex frame.
+- Enemy art fixes found by the new checks:
+  - Each frame's own lowest pixel now stands 3 sheet px above the floor (it was the cell bottom 4 units below it, so he sank about 16 px under the hero's floor).
+  - Tipping frames lift by however far the turned sole would dip.
+  - The band puppet's soles never go under the floor.
+  - A deeper knee overlap, so a bent knee no longer splits the leg (sprite_check C4 on CSAF / CSRF frames: 5 -> 0).
+- Ryo's takedown rig hair shadow (hairD) is darker, closer to his sheet.
+- Body builds: FFF_BODY now uses the four-build scheme (Student / Adult / Heavy / Giant).
+  - slim and short -> Student, big -> Heavy, boss -> Giant.
+  - Giant has amb:false; Cheap Shot targeting skips any amb:false enemy, and the Gray Coats are listed as non-targets.
+  - BODY.of() reads tools/body_builds/builds.json rows (build, ambush, head / shoulder / feet, body_w) once tools/move_check/body_import.py copies them in.
+  - **builds.json was NOT on origin/ch2-combined** at 12:05 PM ET Dec 15. After his push: git fetch, merge, python3 tools/move_check/body_import.py, then re-run move_check.
+- Tools:
+  - tools/sprite_check came in with the origin/ch2-combined merge; it runs unchanged.
+  - tools/move_check is new (README.md there): export_frames.py feeds sprite_check, move_check.py does the per-enemy geometry check (Ch1 scope), body_import.py loads builds.json.
+  - coverage.py --ch 1 still passes: 22 enemies, 5 excluded, 0 move failures.
+
+### Check results (v2)
+- sprite_check on 362 exported frames (bully1, every 2nd frame of AOI, RYO, CSAB, CSAF, CSRB, CSRF), thresholds untouched, nothing exempted: 251 FAIL in 216 files. **C4 broken / split = 0** (no detached head or split body).
+  - Aoi rig frames, C10 x104: the takedown rig's outlines are 7-8 px thick at sheet scale; her sheet's are 2 px. This holds for the whole rig (the shipped Alley Cat too); there is no single line-width setting. Needs Ernest's call: thin the rig's lines, or accept.
+  - Ryo rig frames, C5 x76: brightness of his lit colours is 0.52-0.56 against his sheet's 0.62-0.69 (back and 3/4 views hide the red shirt and face that his front-facing sheet frames average in). It was 0.46 before the hairD change.
+  - bully1 stand frames, C2 + C11 x35: the purple Warden aura lines in his own walk-sheet cell (drawn unchanged).
+- move_check, Ch1 (15 enemies x 6 moves): 74 of 90 move rows flag something; AOI passes on 12 enemies.
+  - plant: during tipping frames, some reaction poses still dip 7-28 px under the floor or float about 13 px (paint).
+  - miss: the RYO Alley Cat's first jab (f9.5) is 17 px off the body on most enemies; CSAB's final saya tip lands 9-15 px short of the chest; s_boy (Student) misses on most contacts.
+  - downed: kurata and mai lie up to 58 px low.
+  - The impact sheets are in v2/checks/sheet_<MOVE>.png.
+
+### v2 known issues
+- The move_check findings above are real and not fixed yet. Next: per-build tuning of contacts (Student) and the tipping-frame plant.
+- Man 1 (the Alley Cat victim) fades out during the Cheap Shot: the dungeon's own after-KO cleanup.
+- The rig-vs-sheet outline and brightness gap (C10/C5) needs Ernest's decision.
+- The other bot's new sprite_check body-build check is not on origin yet, so it did not run.

@@ -46,7 +46,7 @@
     function seg(f, a, b) { return Math.max(0, Math.min(1, (f - a) / (b - a))); }
     function eIn(u) { u = Math.max(0, Math.min(1, u)); return u * u; }
     /* pelvis height held free of the floor (thrown / bridging / rolling bodies): P.ph rig units, blended in by P.gw (grounded otherwise) */
-    function fix(who, P) { if (!P.gw) return P; var Q = cl(P); Q.air = 0; F.use(who); F.grounded(Q); var J = F.joints(Q); P.air = (P.ph - J.pel[1]) * P.gw; return P; }
+    function fix(who, P) { if (!P.gw) return P; var Q = cl(P); Q.air = 0; F.use(who); F.grounded(Q); var J = F.joints(Q); P.air = (P.ph - J.pel[1]) * P.gw; var hh = Math.min(J.head[1], J.neck[1]) + P.air; if (hh < 11 && (who === 'RYO' || who === 'AOI')) P.air += 11 - hh; return P; } /* Ernest Dec 15: the HERO's head never goes under the floor (the victim's suplex impact is left as approved) (Ryo's roll after the suplex release drew it below the floor line, cut off from his body) */
     function at(who, P, o, ang, jn) { var a0 = A; A = ang; var J = jts(who, P), p = scr(J[jn], o); A = a0; return p; }
     function V(o) { return mk(Object.assign({ mouth: 'pain' }, o)); }
     function G(o, ph, gw) { var P = mk(o); P.ph = ph || 0; P.gw = gw == null ? (ph != null ? 1 : 0) : gw; return P; } /* a pose that can leave the floor */
@@ -60,18 +60,19 @@
       g.beginPath(); g.ellipse(h[0], h[1], 4.4 * k, 4.2 * k, 0, 0, 7); g.fillStyle = '#f0c8a8'; g.fill(); g.lineWidth = 1.4; g.strokeStyle = '#111'; g.stroke(); g.restore(); }
     function swTip(h, sw, K) { return [h[0] + Math.cos(sw.ang) * 92 * K * (sw.L == null ? 1 : sw.L), h[1] + Math.sin(sw.ang) * 92 * K * (sw.L == null ? 1 : sw.L)]; }
     function gripFor(pt, ang, L, u, K) { return [pt[0] - Math.cos(ang) * 92 * K * L * u, pt[1] - Math.sin(ang) * 92 * K * L * u]; } /* where the grip goes so the saya point u (0 grip .. 1 blunt end) sits on pt */
+    var AFACE = Math.PI / 2 - 0.3; /* the attacker's front three-quarter view (Ryo's AR) */
     function mkMove(D) {
       var M = { N: D.N, ko: D.ko, slo: D.slo, hs: D.hs || 0.12, side: D.side, hitSnd: D.hitSnd, rate: D.rate, mood: D.mood, cues: D.cues, cs: 1, endTurn: D.endTurn || 0, lk: 1 };
       if (D.rate && D.lift) M.rate = function (f) { var r = D.rate(f); return f >= D.lift[0] && f < D.lift[1] ? r * M.lk : r; }; /* FFF_BODY: heavier builds lift slower */
-      M.state = function (f, vic, o, K) { var b0 = D.who === 'AOI' ? AA : AR, yw = D.yaw ? D.yaw(f) : 0, ang = b0 + yw, aang = ang + (D.ayaw ? D.ayaw(f) : 0), vb = D.side === 'front' ? -b0 : b0, va = vb + yw, CS = root.FFF_CSC || {}; A = ang;
+      M.state = function (f, vic, o, K) { var b0 = D.who === 'AOI' ? AA : AR, aB = D.who === 'AOI' ? AFACE : AR, yw = D.yaw ? D.yaw(f) : 0, ang = b0 + yw, aang = aB + yw + (D.ayaw ? D.ayaw(f) : 0), /* Ernest Dec 15: Aoi's face shows (front three-quarter), never the back of her head */ vb = D.side === 'front' ? -b0 : b0, va = vb + yw, CS = root.FFF_CSC || {}; A = ang;
         var VS = o.vk || 1, KV = K * VS; M.lk = o.lift || 1; M.gw = o.girth || 1; /* FFF_BODY: the victim skeleton is sized to his own art (vk), the attacker to the hero */
         var C = this._c; if (!C || C.vic !== vic || C.K !== K || C.vs !== VS || C.vx !== o.vx || C.dxs !== CS.dx || C.dys !== CS.dy) { C = this._c = { vic: vic, K: K, vs: VS, vx: o.vx, gy: o.gy, dxs: CS.dx, dys: CS.dy };
           C.dx = Math.max(36, Math.min(130, Math.abs(CS.dx || 70))); C.dy = Math.max(-60, Math.min(10, CS.dy || 0));
           C.v = function (fr, jn) { var P = fix(vic, trk(D.vk, fr)), J = jts(vic, P); return sA(J[jn], { cx: o.vx + (P.dx || 0) * KV, gy: o.gy, k: KV }, vb); };
-          C.a = function (fr, jn, ya) { var P = fix(D.who, trk(D.ak, fr)); return at(D.who, P, { cx: 0, gy: o.gy, k: K }, b0 + (ya || 0), jn); };
+          C.a = function (fr, jn, ya) { var P = fix(D.who, trk(D.ak, fr)); return at(D.who, P, { cx: 0, gy: o.gy, k: K }, aB + (ya || 0), jn); };
           D.solve(C, vic, o, K, vb); C.x0 = Math.min(o.vx - C.dx, C.xc - 10 * K); }
         var vP = fix(vic, trk(D.vk, f)), dr = (vP.dx || 0) * KV, vo = { cx: o.vx + dr, gy: o.gy, k: KV }, pf = D.pup(f); if (pf != null) { vP.pup = 1; vP.pupF = pf; }
-        var aP, ax, gy = o.gy + C.dy * (1 - ez(Math.min(1, f / 6)));
+        var aP, ax, gy = o.gy + C.dy * (1 - ez(Math.min(1, f / 6))) + (D.gyo ? D.gyo(f, K) : 0);
         if (f < 6) { aP = F.rotoCw(f / 7, D.who); ax = dashX(f, C); if (f > 4) aP = lerp(aP, trk(D.ak, 6), ez((f - 4) / 2)); } else { aP = trk(D.ak, f); ax = D.ax(f, C, K); }
         if (D.run) { var rp = D.run(f); if (rp) aP = lerp(aP, F.rotoCw(rp[0], D.who), rp[1]); }
         fix(D.who, aP); aP.mouth = 'grit'; F.VARS[D.who].scowl = 1;
@@ -128,10 +129,10 @@
       [60.4, mk({ leg: { L: { t: 0.95, k: 1.7 }, R: { t: -0.4, k: 0.9 } }, lean: 0.72, nodN: -0.3 }), 'lin'],              /* BLUNT END into his back */
       [63, mk({ leg: { L: { t: 0.95, k: 1.7 }, R: { t: -0.4, k: 0.9 } }, lean: 0.64, nodN: -0.25 })], [74, mk({ leg: { L: { t: 0.9, k: 1.6 }, R: { t: -0.4, k: 0.85 } }, lean: 0.6, nodN: -0.25 })],
       [84, ASTAND] ];
-    F.TD2.CSAB = mkMove({ who: 'AOI', side: 'back', meet: [[35.6, 37.2, 38.8, 'R', 'knee', 'torso', [0, 0]], [42.6, 44.2, 45.8, 'R', 'knee', 'head', [2, -2]]], N: 86, ko: 60.4, slo: 59.6, hitSnd: 'opn_blunt', ak: ABK, vk: ABV,
+    F.TD2.CSAB = mkMove({ who: 'AOI', side: 'back', meet: [[35.6, 37.2, 38.8, 'R', 'knee', 'torso', [0, 0]], [42.6, 44.2, 45.8, 'R', 'knee', 'head', [2, -2]]], N: 86, ko: 60.4, slo: 59.0, hs: 0.3, hitSnd: 'opn_blunt', ak: ABK, vk: ABV,
       pup: function (f) { return f < 15 ? null : f < 19.5 ? 1 : f < 25 ? 2 : f < 33 ? 3 : f < 44.2 ? 0 : f < 48 ? 1 : f < 49 ? 2 : null; } /* down: his own lie art (flat) */,
       mood: function (f) { return f >= 6 && f < 10 ? 'startle' : f >= 10 && f < 15 ? 'surp' : f >= 15 && f < 19.5 ? 'pain' : f >= 19.5 && f < 37.2 ? 'surp' : f >= 37.2 && f < 72 ? 'pain' : null; },
-      rate: RT([[6, 1.0], [9, 0.9], [13, 0.62], [15, 1.3], [15.25, 0.06], [19.5, 1.25], [19.8, 0.3], [25, 1.35], [33, 0.7], [36.8, 1.35], [37.2, 1.0], [37.45, 0.08], [43.6, 1.3], [44.2, 0.9], [44.5, 0.045], [49, 1.15], [57, 1.4], [59.6, 0.75], [60.4, 0.07], [66, 0.85], [76, 1.1], [99, 1.4]]),
+      rate: RT([[6, 1.0], [9, 0.9], [13, 0.62], [15, 1.3], [15.25, 0.06], [19.5, 1.25], [19.8, 0.3], [25, 1.35], [33, 0.7], [36.8, 1.35], [37.2, 1.0], [37.45, 0.08], [43.6, 1.3], [44.2, 0.9], [44.5, 0.045], [49, 1.15], [57, 1.4], [59.0, 0.9], [60.4, 0.75], [66, 0.85], [76, 1.1], [99, 1.4]]),
       yaw: function (f) { return 0.16 * ez(seg(f, 23, 33)) * (1 - ez(seg(f, 39, 48))); },
       solve: function (C, vic, o, K, va) { var kb = C.v(15.8, 'kneeL'); C.xc = kb[0] - 4 * K - 104 * K;                        /* the saya (92 + grip) reaches the backs of his knees at the sweep */
         var sh = C.v(28, 'shL'); C.xs = sh[0] - C.a(28, 'shR')[0] - 26 * K;                                                    /* beside him for the arm bar */
@@ -150,7 +151,7 @@
           hp = lerp(fr, lk, ez(seg(f, 20, 24)) * (1 - ez(seg(f, 38.5, 41)))); }
         else if (f < 60.4) { /* free: up to vertical over his back, held, driven down */
           var top = [sh[0] + 4 * K, sh[1] - 34 * K]; ang = f < 49.5 ? lerp(-0.7, Math.PI / 2 - 0.25, ez(seg(f, 42.6, 49.5))) : lerp(Math.PI / 2 - 0.25, Math.PI / 2 + 0.06, ez(seg(f, 49.5, 57))); L = 1;
-          var bk = gripFor(C.bk, Math.PI / 2 + 0.06, 1, 1, K); hp = f < 49.5 ? lerp([pl[0] + 6 * K, pl[1] - 10 * K], top, ez(seg(f, 42.6, 49.5))) : f < 59.6 ? lerp(top, [top[0], top[1] - 3 * K], ez(seg(f, 54, 57))) : lerp([top[0], top[1] - 3 * K], bk, Math.pow(seg(f, 59.6, 60.4), 1.4)); }
+          var bk = gripFor(C.bk, Math.PI / 2 + 0.06, 1, 1, K); hp = f < 49.5 ? lerp([pl[0] + 6 * K, pl[1] - 10 * K], top, ez(seg(f, 42.6, 49.5))) : f < 59.0 ? lerp(top, [top[0], top[1] - 3 * K], ez(seg(f, 54, 57))) : lerp([top[0], top[1] - 3 * K], bk, Math.pow(seg(f, 59.0, 60.4), 1.8)); } /* Ernest Dec 15: the saya comes down FAST; the impact is the slow frame */
         else { ang = Math.PI / 2 + 0.06; L = 1; var bk2 = gripFor(C.bk, ang, 1, 1, K); hp = f < 74 ? [bk2[0], bk2[1] + 2.5 * K * Math.sin(Math.PI * seg(f, 60.4, 62.4))] : lerp(bk2, [pl[0] + 6 * K, pl[1] + 4 * K], ez(seg(f, 74, 84))); ang = f < 74 ? ang : lerp(ang, Math.PI / 2 + 0.45, ez(seg(f, 74, 84))); }
         rch('AOI', aP, 'R', hp, ao, 4); var lh = [hp[0] - Math.cos(ang) * 10 * K * L, hp[1] - Math.sin(ang) * 10 * K * L]; if (f >= 20 && f < 41) lh = [hp[0] + Math.cos(ang) * 16 * K * L, hp[1] + Math.sin(ang) * 16 * K * L]; rch('AOI', aP, 'L', lh, ao, -4);
         out.sw = { ang: ang, L: L }; out.ov = f >= 20 && f < 42 ? [['handR', 'elR'], ['handL', 'elL']] : []; if (f >= 36 && f < 38.6) out.ov.push(['kneeR', 'ankR', 8.5]); if (f >= 43.2 && f < 45.8) out.ov.push(['kneeR', 'ankR', 8.5], ['hipR', 'kneeR', 8]); },

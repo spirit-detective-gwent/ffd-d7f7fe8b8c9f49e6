@@ -1,0 +1,2053 @@
+[
+ {
+  "key": "bando",
+  "build": "Adult",
+  "amb": true,
+  "moves": {
+   "AOI": {
+    "bad": [],
+    "info": {
+     "H": 247,
+     "bw": 36,
+     "feet": 4,
+     "size": 1.004,
+     "cues": [
+      34.2,
+      38.5,
+      46
+     ],
+     "c": [
+      "f34.2 handL off-body 0.0px",
+      "f38.5 handL off-body 0.0px",
+      "f46 ankR off-body 0.0px"
+     ],
+     "lieGap": -2,
+     "lieH": 0.33,
+     "heroEnd": 173
+    }
+   },
+   "RYO": {
+    "bad": [
+     "f9.5 handL misses his body by 18 px",
+     "foot on the floor but his art sinks 8 px (f12)"
+    ],
+    "info": {
+     "H": 247,
+     "bw": 36,
+     "feet": 4,
+     "size": 1.004,
+     "cues": [
+      9.5,
+      12,
+      15
+     ],
+     "c": [
+      "f9.5 handL off-body 18.0px",
+      "f12 ankR off-body 2.8px",
+      "f15 handR off-body 0.0px"
+     ],
+     "lieGap": -2,
+     "lieH": 0.33,
+     "heroEnd": 181
+    }
+   },
+   "CSAB": {
+    "bad": [
+     "f60.4 tip>chest misses his body by 11 px",
+     "foot on the floor but his art sinks 28 px (f19)"
+    ],
+    "info": {
+     "H": 247,
+     "bw": 36,
+     "feet": 4,
+     "size": 1.004,
+     "c": [
+      "f15.2 tip off-body 0.0px",
+      "f37.2 kneeR off-body 0.0px",
+      "f44.2 kneeR off-body 0.0px",
+      "f60.4 tip off-body 11.0px"
+     ],
+     "n_knee": 0.25,
+     "lieGap": -2,
+     "lieH": 0.33,
+     "heroEnd": 173
+    }
+   },
+   "CSAF": {
+    "bad": [
+     "foot on the floor but his art sinks 15 px (f20)"
+    ],
+    "info": {
+     "H": 247,
+     "bw": 36,
+     "feet": 4,
+     "size": 1.004,
+     "c": [
+      "f12 handL off-body 1.0px",
+      "f23 kneeL off-body 0.0px",
+      "f29 mid off-body 0.0px"
+     ],
+     "n_chest": 0.57,
+     "lieGap": -2,
+     "lieH": 0.33,
+     "heroEnd": 173
+    }
+   },
+   "CSRB": {
+    "bad": [
+     "foot on the floor but his art sinks 10 px (f9)"
+    ],
+    "info": {
+     "H": 247,
+     "bw": 36,
+     "feet": 4,
+     "size": 1.004,
+     "c": [
+      "f9 handR off-body 0.0px",
+      "f19.6 floor off-body 0.0px"
+     ],
+     "n_pel": 0.47,
+     "lieGap": -2,
+     "lieH": 0.33,
+     "heroEnd": 186
+    }
+   },
+   "CSRF": {
+    "bad": [
+     "foot on the floor but his art sinks 15 px (f17)"
+    ],
+    "info": {
+     "H": 247,
+     "bw": 36,
+     "feet": 4,
+     "size": 1.004,
+     "c": [
+      "f11 handL off-body 0.0px",
+      "f26 ankR off-body 1.0px",
+      "f33.2 handR off-body 0.0px"
+     ],
+     "n_chest": 0.58,
+     "n_knee": 0.24,
+     "lieGap": -2,
+     "lieH": 0.33,
+     "heroEnd": 181
+    }
+   }
+  }
+ },
+ {
+  "key": "bully1",
+  "build": "Adult",
+  "amb": true,
+  "moves": {
+   "AOI": {
+    "bad": [],
+    "info": {
+     "H": 239,
+     "bw": 33,
+     "feet": 4,
+     "size": 1.035,
+     "cues": [
+      34.2,
+      38.5,
+      46
+     ],
+     "c": [
+      "f34.2 handL off-body 0.0px",
+      "f38.5 handL off-body 0.0px",
+      "f46 ankR off-body 0.0px"
+     ],
+     "lieGap": 1,
+     "lieH": 0.3,
+     "heroEnd": 173
+    }
+   },
+   "RYO": {
+    "bad": [
+     "f9.5 handL misses his body by 17 px",
+     "foot on the floor but his art sinks 7 px (f12)"
+    ],
+    "info": {
+     "H": 239,
+     "bw": 33,
+     "feet": 4,
+     "size": 1.035,
+     "cues": [
+      9.5,
+      12,
+      15
+     ],
+     "c": [
+      "f9.5 handL off-body 17.3px",
+      "f12 ankR off-body 5.0px",
+      "f15 handR off-body 0.0px"
+     ],
+     "lieGap": 1,
+     "lieH": 0.3,
+     "heroEnd": 181
+    }
+   },
+   "CSAB": {
+    "bad": [
+     "f60.4 tip>chest misses his body by 15 px",
+     "foot on the floor but his art sinks 27 px (f19)"
+    ],
+    "info": {
+     "H": 239,
+     "bw": 33,
+     "feet": 4,
+     "size": 1.035,
+     "c": [
+      "f15.2 tip off-body 0.0px",
+      "f37.2 kneeR off-body 0.0px",
+      "f44.2 kneeR off-body 0.0px",
+      "f60.4 tip off-body 14.9px"
+     ],
+     "n_knee": 0.25,
+     "lieGap": 1,
+     "lieH": 0.3,
+     "heroEnd": 173
+    }
+   },
+   "CSAF": {
+    "bad": [
+     "foot on the floor but his art sinks 15 px (f20)"
+    ],
+    "info": {
+     "H": 239,
+     "bw": 33,
+     "feet": 4,
+     "size": 1.035,
+     "c": [
+      "f12 handL off-body 0.0px",
+      "f23 kneeL off-body 0.0px",
+      "f29 mid off-body 0.0px"
+     ],
+     "n_chest": 0.57,
+     "lieGap": 1,
+     "lieH": 0.3,
+     "heroEnd": 173
+    }
+   },
+   "CSRB": {
+    "bad": [
+     "foot on the floor but his art sinks 9 px (f12)"
+    ],
+    "info": {
+     "H": 239,
+     "bw": 33,
+     "feet": 4,
+     "size": 1.035,
+     "c": [
+      "f9 handR off-body 0.0px",
+      "f19.6 floor off-body 0.0px"
+     ],
+     "n_pel": 0.48,
+     "lieGap": 1,
+     "lieH": 0.3,
+     "heroEnd": 186
+    }
+   },
+   "CSRF": {
+    "bad": [
+     "foot on the floor but his art sinks 15 px (f17)"
+    ],
+    "info": {
+     "H": 239,
+     "bw": 33,
+     "feet": 4,
+     "size": 1.035,
+     "c": [
+      "f11 handL off-body 0.0px",
+      "f26 ankR off-body 1.0px",
+      "f33.2 handR off-body 0.0px"
+     ],
+     "n_chest": 0.58,
+     "n_knee": 0.24,
+     "lieGap": 0,
+     "lieH": 0.3,
+     "heroEnd": 181
+    }
+   }
+  }
+ },
+ {
+  "key": "bully2",
+  "build": "Heavy",
+  "amb": true,
+  "moves": {
+   "AOI": {
+    "bad": [],
+    "info": {
+     "H": 256,
+     "bw": 46,
+     "feet": 4,
+     "size": 0.985,
+     "cues": [
+      34.2,
+      38.5,
+      46
+     ],
+     "c": [
+      "f34.2 handR off-body 0.0px",
+      "f38.5 handL off-body 0.0px",
+      "f46 kneeR off-body 0.0px"
+     ],
+     "lieGap": -2,
+     "lieH": 0.36,
+     "heroEnd": 173
+    }
+   },
+   "RYO": {
+    "bad": [
+     "foot on the floor but his art sinks 8 px (f12)"
+    ],
+    "info": {
+     "H": 256,
+     "bw": 46,
+     "feet": 4,
+     "size": 0.985,
+     "cues": [
+      9.5,
+      12,
+      15
+     ],
+     "c": [
+      "f9.5 handL off-body 0.0px",
+      "f12 kneeR off-body 4.0px",
+      "f15 handR off-body 0.0px"
+     ],
+     "lieGap": -2,
+     "lieH": 0.36,
+     "heroEnd": 181
+    }
+   },
+   "CSAB": {
+    "bad": [
+     "foot on the floor but his art sinks 30 px (f19)"
+    ],
+    "info": {
+     "H": 256,
+     "bw": 46,
+     "feet": 4,
+     "size": 0.985,
+     "c": [
+      "f15.2 tip off-body 0.0px",
+      "f37.2 kneeR off-body 0.0px",
+      "f44.2 kneeR off-body 0.0px",
+      "f60.4 tip off-body 3.0px"
+     ],
+     "n_knee": 0.27,
+     "lieGap": -2,
+     "lieH": 0.36,
+     "heroEnd": 173
+    }
+   },
+   "CSAF": {
+    "bad": [
+     "foot on the floor but his art sinks 22 px (f20)"
+    ],
+    "info": {
+     "H": 256,
+     "bw": 65,
+     "feet": 4,
+     "size": 0.985,
+     "c": [
+      "f12 handL off-body 0.0px",
+      "f23 kneeL off-body 0.0px",
+      "f29 mid off-body 0.0px"
+     ],
+     "n_chest": 0.6,
+     "lieGap": -2,
+     "lieH": 0.36,
+     "heroEnd": 173
+    }
+   },
+   "CSRB": {
+    "bad": [
+     "foot on the floor but his art sinks 13 px (f11)"
+    ],
+    "info": {
+     "H": 256,
+     "bw": 46,
+     "feet": 4,
+     "size": 0.985,
+     "c": [
+      "f9 handR off-body 0.0px",
+      "f19.6 floor off-body 0.0px"
+     ],
+     "n_pel": 0.48,
+     "lieGap": -2,
+     "lieH": 0.36,
+     "heroEnd": 186
+    }
+   },
+   "CSRF": {
+    "bad": [
+     "foot on the floor but his art sinks 22 px (f17)"
+    ],
+    "info": {
+     "H": 256,
+     "bw": 65,
+     "feet": 4,
+     "size": 0.985,
+     "c": [
+      "f11 handL off-body 0.0px",
+      "f26 ankR off-body 0.0px",
+      "f33.2 handR off-body 0.0px"
+     ],
+     "n_chest": 0.61,
+     "n_knee": 0.26,
+     "lieGap": -2,
+     "lieH": 0.36,
+     "heroEnd": 181
+    }
+   }
+  }
+ },
+ {
+  "key": "bully3",
+  "build": "Adult",
+  "amb": true,
+  "moves": {
+   "AOI": {
+    "bad": [],
+    "info": {
+     "H": 251,
+     "bw": 44,
+     "feet": 4,
+     "size": 1.004,
+     "cues": [
+      34.2,
+      38.5,
+      46
+     ],
+     "c": [
+      "f34.2 handL off-body 0.0px",
+      "f38.5 handL off-body 0.0px",
+      "f46 kneeR off-body 0.0px"
+     ],
+     "lieGap": 6,
+     "lieH": 0.3,
+     "heroEnd": 173
+    }
+   },
+   "RYO": {
+    "bad": [
+     "f9.5 handL misses his body by 8 px"
+    ],
+    "info": {
+     "H": 251,
+     "bw": 44,
+     "feet": 4,
+     "size": 1.004,
+     "cues": [
+      9.5,
+      12,
+      15
+     ],
+     "c": [
+      "f9.5 handL off-body 7.6px",
+      "f12 ankR off-body 3.2px",
+      "f15 handR off-body 0.0px"
+     ],
+     "lieGap": 6,
+     "lieH": 0.3,
+     "heroEnd": 181
+    }
+   },
+   "CSAB": {
+    "bad": [
+     "f60.4 tip>chest misses his body by 10 px",
+     "foot on the floor but his art sinks 19 px (f19)"
+    ],
+    "info": {
+     "H": 251,
+     "bw": 44,
+     "feet": 4,
+     "size": 1.004,
+     "c": [
+      "f15.2 tip off-body 0.0px",
+      "f37.2 kneeR off-body 0.0px",
+      "f44.2 kneeR off-body 0.0px",
+      "f60.4 tip off-body 10.2px"
+     ],
+     "n_knee": 0.24,
+     "lieGap": 6,
+     "lieH": 0.3,
+     "heroEnd": 173
+    }
+   },
+   "CSAF": {
+    "bad": [],
+    "info": {
+     "H": 251,
+     "bw": 43,
+     "feet": 4,
+     "size": 1.004,
+     "c": [
+      "f12 handL off-body 0.0px",
+      "f23 kneeL off-body 0.0px",
+      "f29 mid off-body 0.0px"
+     ],
+     "n_chest": 0.63,
+     "lieGap": 6,
+     "lieH": 0.3,
+     "heroEnd": 173
+    }
+   },
+   "CSRB": {
+    "bad": [],
+    "info": {
+     "H": 251,
+     "bw": 44,
+     "feet": 4,
+     "size": 1.004,
+     "c": [
+      "f9 handR off-body 0.0px",
+      "f19.6 floor off-body 0.0px"
+     ],
+     "n_pel": 0.5,
+     "lieGap": 6,
+     "lieH": 0.3,
+     "heroEnd": 186
+    }
+   },
+   "CSRF": {
+    "bad": [
+     "foot on the floor but his art floats 14 px (f23)"
+    ],
+    "info": {
+     "H": 251,
+     "bw": 43,
+     "feet": 4,
+     "size": 1.004,
+     "c": [
+      "f11 handL off-body 0.0px",
+      "f26 ankR off-body 0.0px",
+      "f33.2 handR off-body 0.0px"
+     ],
+     "n_chest": 0.63,
+     "n_knee": 0.21,
+     "lieGap": 6,
+     "lieH": 0.3,
+     "heroEnd": 181
+    }
+   }
+  }
+ },
+ {
+  "key": "bully4",
+  "build": "Adult",
+  "amb": true,
+  "moves": {
+   "AOI": {
+    "bad": [],
+    "info": {
+     "H": 239,
+     "bw": 35,
+     "feet": 4,
+     "size": 1.004,
+     "cues": [
+      34.2,
+      38.5,
+      46
+     ],
+     "c": [
+      "f34.2 handL off-body 0.0px",
+      "f38.5 handL off-body 0.0px",
+      "f46 kneeR off-body 0.0px"
+     ],
+     "lieGap": -1,
+     "lieH": 0.32,
+     "heroEnd": 173
+    }
+   },
+   "RYO": {
+    "bad": [
+     "f9.5 handL misses his body by 17 px",
+     "foot on the floor but his art sinks 8 px (f12)"
+    ],
+    "info": {
+     "H": 239,
+     "bw": 35,
+     "feet": 4,
+     "size": 1.004,
+     "cues": [
+      9.5,
+      12,
+      15
+     ],
+     "c": [
+      "f9.5 handL off-body 17.1px",
+      "f12 ankR off-body 3.2px",
+      "f15 handR off-body 0.0px"
+     ],
+     "lieGap": -1,
+     "lieH": 0.32,
+     "heroEnd": 181
+    }
+   },
+   "CSAB": {
+    "bad": [
+     "f44.2 kneeR>head misses his body by 8 px",
+     "f60.4 tip>chest misses his body by 13 px",
+     "foot on the floor but his art sinks 27 px (f19)"
+    ],
+    "info": {
+     "H": 239,
+     "bw": 35,
+     "feet": 4,
+     "size": 1.004,
+     "c": [
+      "f15.2 tip off-body 1.4px",
+      "f37.2 kneeR off-body 0.0px",
+      "f44.2 kneeR off-body 8.0px",
+      "f60.4 tip off-body 13.0px"
+     ],
+     "n_knee": 0.26,
+     "lieGap": -1,
+     "lieH": 0.32,
+     "heroEnd": 173
+    }
+   },
+   "CSAF": {
+    "bad": [
+     "f12 handL>chest misses his body by 9 px",
+     "f12 handL at 0.55 of his measured height (want chest 0.56-0.86)",
+     "foot on the floor but his art sinks 19 px (f21)"
+    ],
+    "info": {
+     "H": 239,
+     "bw": 35,
+     "feet": 4,
+     "size": 1.004,
+     "c": [
+      "f12 handL off-body 9.0px",
+      "f23 kneeL off-body 0.0px",
+      "f29 mid off-body 0.0px"
+     ],
+     "n_chest": 0.55,
+     "lieGap": -1,
+     "lieH": 0.32,
+     "heroEnd": 173
+    }
+   },
+   "CSRB": {
+    "bad": [
+     "foot on the floor but his art sinks 10 px (f12)"
+    ],
+    "info": {
+     "H": 239,
+     "bw": 35,
+     "feet": 4,
+     "size": 1.004,
+     "c": [
+      "f9 handR off-body 0.0px",
+      "f19.6 floor off-body 0.0px"
+     ],
+     "n_pel": 0.48,
+     "lieGap": -1,
+     "lieH": 0.32,
+     "heroEnd": 186
+    }
+   },
+   "CSRF": {
+    "bad": [
+     "foot on the floor but his art sinks 15 px (f17)"
+    ],
+    "info": {
+     "H": 239,
+     "bw": 35,
+     "feet": 4,
+     "size": 1.004,
+     "c": [
+      "f11 handL off-body 4.1px",
+      "f26 ankR off-body 1.0px",
+      "f33.2 handR off-body 0.0px"
+     ],
+     "n_chest": 0.56,
+     "n_knee": 0.23,
+     "lieGap": -1,
+     "lieH": 0.32,
+     "heroEnd": 181
+    }
+   }
+  }
+ },
+ {
+  "key": "cafe_stu",
+  "build": "Student",
+  "amb": true,
+  "moves": {
+   "AOI": {
+    "bad": [],
+    "info": {
+     "H": 238,
+     "bw": 35,
+     "feet": 4,
+     "size": 1.03,
+     "cues": [
+      34.2,
+      38.5,
+      46
+     ],
+     "c": [
+      "f34.2 handL off-body 0.0px",
+      "f38.5 handR off-body 0.0px",
+      "f46 kneeR off-body 0.0px"
+     ],
+     "lieGap": 1,
+     "lieH": 0.38,
+     "heroEnd": 173
+    }
+   },
+   "RYO": {
+    "bad": [
+     "f9.5 handL misses his body by 17 px"
+    ],
+    "info": {
+     "H": 238,
+     "bw": 35,
+     "feet": 4,
+     "size": 1.03,
+     "cues": [
+      9.5,
+      12,
+      15
+     ],
+     "c": [
+      "f9.5 handL off-body 17.1px",
+      "f12 ankR off-body 0.0px",
+      "f15 handL off-body 0.0px"
+     ],
+     "lieGap": 1,
+     "lieH": 0.34,
+     "heroEnd": 181
+    }
+   },
+   "CSAB": {
+    "bad": [
+     "foot on the floor but his art sinks 16 px (f18)"
+    ],
+    "info": {
+     "H": 238,
+     "bw": 35,
+     "feet": 4,
+     "size": 1.03,
+     "c": [
+      "f15.2 tip off-body 0.0px",
+      "f37.2 kneeR off-body 0.0px",
+      "f44.2 kneeR off-body 0.0px",
+      "f60.4 tip off-body 1.0px"
+     ],
+     "n_knee": 0.25,
+     "lieGap": 1,
+     "lieH": 0.3,
+     "heroEnd": 173
+    }
+   },
+   "CSAF": {
+    "bad": [
+     "f12 handL>chest misses his body by 9 px",
+     "foot on the floor but his art sinks 12 px (f19)"
+    ],
+    "info": {
+     "H": 238,
+     "bw": 35,
+     "feet": 4,
+     "size": 1.03,
+     "c": [
+      "f12 handL off-body 8.9px",
+      "f23 kneeL off-body 0.0px",
+      "f29 mid off-body 0.0px"
+     ],
+     "n_chest": 0.62,
+     "lieGap": 1,
+     "lieH": 0.34,
+     "heroEnd": 173
+    }
+   },
+   "CSRB": {
+    "bad": [],
+    "info": {
+     "H": 238,
+     "bw": 35,
+     "feet": 4,
+     "size": 1.03,
+     "c": [
+      "f9 handR off-body 0.0px",
+      "f19.6 floor off-body 0.0px"
+     ],
+     "n_pel": 0.49,
+     "lieGap": 1,
+     "lieH": 0.34,
+     "heroEnd": 186
+    }
+   },
+   "CSRF": {
+    "bad": [
+     "f11 handL>chest misses his body by 8 px",
+     "foot on the floor but his art sinks 12 px (f17)"
+    ],
+    "info": {
+     "H": 238,
+     "bw": 35,
+     "feet": 4,
+     "size": 1.03,
+     "c": [
+      "f11 handL off-body 7.6px",
+      "f26 ankR off-body 0.0px",
+      "f33.2 handR off-body 0.0px"
+     ],
+     "n_chest": 0.61,
+     "n_knee": 0.22,
+     "lieGap": 1,
+     "lieH": 0.34,
+     "heroEnd": 181
+    }
+   }
+  }
+ },
+ {
+  "key": "drum",
+  "build": "Adult",
+  "amb": true,
+  "moves": {
+   "AOI": {
+    "bad": [],
+    "info": {
+     "H": 240,
+     "bw": 31,
+     "feet": 4,
+     "size": 1.03,
+     "cues": [
+      34.2,
+      38.5,
+      46
+     ],
+     "c": [
+      "f34.2 handL off-body 0.0px",
+      "f38.5 handL off-body 0.0px",
+      "f46 ankR off-body 0.0px"
+     ],
+     "lieGap": -2,
+     "lieH": 0.31,
+     "heroEnd": 173
+    }
+   },
+   "RYO": {
+    "bad": [
+     "f9.5 handL misses his body by 23 px",
+     "foot on the floor but his art sinks 6 px (f12)"
+    ],
+    "info": {
+     "H": 240,
+     "bw": 31,
+     "feet": 4,
+     "size": 1.03,
+     "cues": [
+      9.5,
+      12,
+      15
+     ],
+     "c": [
+      "f9.5 handL off-body 23.4px",
+      "f12 ankR off-body 6.0px",
+      "f15 handR off-body 0.0px"
+     ],
+     "lieGap": -2,
+     "lieH": 0.31,
+     "heroEnd": 181
+    }
+   },
+   "CSAB": {
+    "bad": [
+     "foot on the floor but his art sinks 25 px (f19)"
+    ],
+    "info": {
+     "H": 240,
+     "bw": 31,
+     "feet": 4,
+     "size": 1.03,
+     "c": [
+      "f15.2 tip off-body 0.0px",
+      "f37.2 kneeR off-body 0.0px",
+      "f44.2 kneeR off-body 0.0px",
+      "f60.4 tip off-body 0.0px"
+     ],
+     "n_knee": 0.26,
+     "lieGap": -2,
+     "lieH": 0.32,
+     "heroEnd": 173
+    }
+   },
+   "CSAF": {
+    "bad": [
+     "foot on the floor but his art sinks 17 px (f21)"
+    ],
+    "info": {
+     "H": 240,
+     "bw": 31,
+     "feet": 4,
+     "size": 1.03,
+     "c": [
+      "f12 handL off-body 0.0px",
+      "f23 kneeL off-body 0.0px",
+      "f29 mid off-body 0.0px"
+     ],
+     "n_chest": 0.57,
+     "lieGap": -2,
+     "lieH": 0.31,
+     "heroEnd": 173
+    }
+   },
+   "CSRB": {
+    "bad": [
+     "foot on the floor but his art sinks 8 px (f11)"
+    ],
+    "info": {
+     "H": 240,
+     "bw": 31,
+     "feet": 4,
+     "size": 1.03,
+     "c": [
+      "f9 handR off-body 0.0px",
+      "f19.6 floor off-body 0.0px"
+     ],
+     "n_pel": 0.48,
+     "lieGap": -2,
+     "lieH": 0.31,
+     "heroEnd": 186
+    }
+   },
+   "CSRF": {
+    "bad": [
+     "foot on the floor but his art sinks 14 px (f17)"
+    ],
+    "info": {
+     "H": 240,
+     "bw": 31,
+     "feet": 4,
+     "size": 1.03,
+     "c": [
+      "f11 handL off-body 0.0px",
+      "f26 ankR off-body 0.0px",
+      "f33.2 handR off-body 0.0px"
+     ],
+     "n_chest": 0.58,
+     "n_knee": 0.23,
+     "lieGap": -2,
+     "lieH": 0.31,
+     "heroEnd": 181
+    }
+   }
+  }
+ },
+ {
+  "key": "hall_mon",
+  "build": "Adult",
+  "amb": true,
+  "moves": {
+   "AOI": {
+    "bad": [],
+    "info": {
+     "H": 239,
+     "bw": 36,
+     "feet": 4,
+     "size": 1.035,
+     "cues": [
+      34.2,
+      38.5,
+      46
+     ],
+     "c": [
+      "f34.2 handL off-body 0.0px",
+      "f38.5 handL off-body 0.0px",
+      "f46 kneeL off-body 0.0px"
+     ],
+     "lieGap": -2,
+     "lieH": 0.31,
+     "heroEnd": 173
+    }
+   },
+   "RYO": {
+    "bad": [
+     "f9.5 handL misses his body by 17 px",
+     "foot on the floor but his art sinks 8 px (f12)"
+    ],
+    "info": {
+     "H": 239,
+     "bw": 36,
+     "feet": 4,
+     "size": 1.035,
+     "cues": [
+      9.5,
+      12,
+      15
+     ],
+     "c": [
+      "f9.5 handL off-body 16.6px",
+      "f12 ankR off-body 2.8px",
+      "f15 handR off-body 0.0px"
+     ],
+     "lieGap": -2,
+     "lieH": 0.31,
+     "heroEnd": 181
+    }
+   },
+   "CSAB": {
+    "bad": [
+     "f60.4 tip>chest misses his body by 9 px",
+     "foot on the floor but his art sinks 28 px (f19)"
+    ],
+    "info": {
+     "H": 239,
+     "bw": 36,
+     "feet": 4,
+     "size": 1.035,
+     "c": [
+      "f15.2 tip off-body 2.2px",
+      "f37.2 kneeR off-body 0.0px",
+      "f44.2 kneeR off-body 0.0px",
+      "f60.4 tip off-body 9.2px"
+     ],
+     "n_knee": 0.26,
+     "lieGap": -2,
+     "lieH": 0.31,
+     "heroEnd": 173
+    }
+   },
+   "CSAF": {
+    "bad": [
+     "foot on the floor but his art sinks 15 px (f20)"
+    ],
+    "info": {
+     "H": 239,
+     "bw": 36,
+     "feet": 4,
+     "size": 1.035,
+     "c": [
+      "f12 handL off-body 0.0px",
+      "f23 kneeL off-body 0.0px",
+      "f29 mid off-body 0.0px"
+     ],
+     "n_chest": 0.59,
+     "lieGap": -2,
+     "lieH": 0.31,
+     "heroEnd": 173
+    }
+   },
+   "CSRB": {
+    "bad": [
+     "foot on the floor but his art sinks 10 px (f9)"
+    ],
+    "info": {
+     "H": 239,
+     "bw": 36,
+     "feet": 4,
+     "size": 1.035,
+     "c": [
+      "f9 handR off-body 0.0px",
+      "f19.6 floor off-body 0.0px"
+     ],
+     "n_pel": 0.48,
+     "lieGap": -2,
+     "lieH": 0.31,
+     "heroEnd": 186
+    }
+   },
+   "CSRF": {
+    "bad": [
+     "foot on the floor but his art sinks 15 px (f17)"
+    ],
+    "info": {
+     "H": 239,
+     "bw": 36,
+     "feet": 4,
+     "size": 1.035,
+     "c": [
+      "f11 handL off-body 0.0px",
+      "f26 ankR off-body 2.0px",
+      "f33.2 handR off-body 0.0px"
+     ],
+     "n_chest": 0.6,
+     "n_knee": 0.25,
+     "lieGap": -2,
+     "lieH": 0.31,
+     "heroEnd": 181
+    }
+   }
+  }
+ },
+ {
+  "key": "kurata",
+  "build": "Adult",
+  "amb": true,
+  "moves": {
+   "AOI": {
+    "bad": [
+     "foot on the floor but his art sinks 13 px (f30)",
+     "downed body sunk 11 px"
+    ],
+    "info": {
+     "H": 259,
+     "bw": 74,
+     "feet": -13,
+     "size": 1.061,
+     "cues": [
+      34.2,
+      38.5,
+      46
+     ],
+     "c": [
+      "f34.2 handL off-body 0.0px",
+      "f38.5 handR off-body 0.0px",
+      "f46 ankR off-body 0.0px"
+     ],
+     "lieGap": -11,
+     "lieH": 0.35,
+     "heroEnd": 173
+    }
+   },
+   "RYO": {
+    "bad": [
+     "f9.5 handL misses his body by 17 px",
+     "foot on the floor but his art sinks 13 px (f0)",
+     "downed body sunk 15 px"
+    ],
+    "info": {
+     "H": 240,
+     "bw": 64,
+     "feet": -13,
+     "size": 0.984,
+     "cues": [
+      9.5,
+      12,
+      15
+     ],
+     "c": [
+      "f9.5 handL off-body 17.0px",
+      "f12 ankR off-body 0.0px",
+      "f15 handR off-body 0.0px"
+     ],
+     "lieGap": -15,
+     "lieH": 0.35,
+     "heroEnd": 181
+    }
+   },
+   "CSAB": {
+    "bad": [
+     "foot on the floor but his art sinks 15 px (f19)",
+     "downed body sunk 58 px"
+    ],
+    "info": {
+     "H": 240,
+     "bw": 68,
+     "feet": -12,
+     "size": 0.984,
+     "c": [
+      "f15.2 tip off-body 0.0px",
+      "f37.2 kneeR off-body 0.0px",
+      "f44.2 kneeR off-body 0.0px",
+      "f60.4 tip off-body 0.0px"
+     ],
+     "n_knee": 0.27,
+     "lieGap": -58,
+     "lieH": 0.42,
+     "heroEnd": 173
+    }
+   },
+   "CSAF": {
+    "bad": [
+     "foot on the floor but his art sinks 13 px (f0)",
+     "downed body sunk 15 px"
+    ],
+    "info": {
+     "H": 241,
+     "bw": 68,
+     "feet": -13,
+     "size": 0.988,
+     "c": [
+      "f12 handL off-body 0.0px",
+      "f23 kneeL off-body 0.0px",
+      "f29 mid off-body 0.0px"
+     ],
+     "n_chest": 0.63,
+     "lieGap": -15,
+     "lieH": 0.35,
+     "heroEnd": 173
+    }
+   },
+   "CSRB": {
+    "bad": [
+     "foot on the floor but his art sinks 13 px (f0)",
+     "downed body sunk 15 px"
+    ],
+    "info": {
+     "H": 241,
+     "bw": 58,
+     "feet": -13,
+     "size": 0.988,
+     "c": [
+      "f9 handR off-body 0.0px",
+      "f19.6 floor off-body 0.0px"
+     ],
+     "n_pel": 0.51,
+     "lieGap": -15,
+     "lieH": 0.34,
+     "heroEnd": 186
+    }
+   },
+   "CSRF": {
+    "bad": [
+     "foot on the floor but his art sinks 13 px (f7)",
+     "downed body sunk 15 px"
+    ],
+    "info": {
+     "H": 240,
+     "bw": 65,
+     "feet": -12,
+     "size": 0.984,
+     "c": [
+      "f11 handL off-body 0.0px",
+      "f26 ankR off-body 0.0px",
+      "f33.2 handR off-body 0.0px"
+     ],
+     "n_chest": 0.63,
+     "n_knee": 0.27,
+     "lieGap": -15,
+     "lieH": 0.35,
+     "heroEnd": 181
+    }
+   }
+  }
+ },
+ {
+  "key": "mai",
+  "build": "Adult",
+  "amb": true,
+  "moves": {
+   "AOI": {
+    "bad": [
+     "foot on the floor but his art sinks 8 px (f30)",
+     "downed body sunk 21 px"
+    ],
+    "info": {
+     "H": 220,
+     "bw": 55,
+     "feet": -8,
+     "size": 1.005,
+     "cues": [
+      34.2,
+      38.5,
+      46
+     ],
+     "c": [
+      "f34.2 handL off-body 0.0px",
+      "f38.5 handR off-body 0.0px",
+      "f46 ankL off-body 0.0px"
+     ],
+     "lieGap": -21,
+     "lieH": 0.39,
+     "heroEnd": 173
+    }
+   },
+   "RYO": {
+    "bad": [
+     "size jump at move start: first frame 203 px vs standing sprite 219 px",
+     "f9.5 handL misses his body by 21 px",
+     "f12 ankR misses his body by 7 px",
+     "foot on the floor but his art sinks 7 px (f0)",
+     "downed body sunk 27 px"
+    ],
+    "info": {
+     "H": 203,
+     "bw": 50,
+     "feet": -7,
+     "size": 0.927,
+     "cues": [
+      9.5,
+      12,
+      15
+     ],
+     "c": [
+      "f9.5 handL off-body 20.9px",
+      "f12 ankR off-body 7.0px",
+      "f15 handR off-body 0.0px"
+     ],
+     "lieGap": -27,
+     "lieH": 0.39,
+     "heroEnd": 181
+    }
+   },
+   "CSAB": {
+    "bad": [
+     "foot on the floor but his art sinks 9 px (f19)",
+     "downed body sunk 50 px"
+    ],
+    "info": {
+     "H": 211,
+     "bw": 53,
+     "feet": -8,
+     "size": 0.963,
+     "c": [
+      "f15.2 tip off-body 0.0px",
+      "f37.2 kneeR off-body 0.0px",
+      "f44.2 kneeR off-body 0.0px",
+      "f60.4 tip off-body 0.0px"
+     ],
+     "n_knee": 0.28,
+     "lieGap": -50,
+     "lieH": 0.39,
+     "heroEnd": 173
+    }
+   },
+   "CSAF": {
+    "bad": [
+     "foot on the floor but his art sinks 8 px (f0)",
+     "downed body sunk 24 px"
+    ],
+    "info": {
+     "H": 211,
+     "bw": 53,
+     "feet": -8,
+     "size": 0.963,
+     "c": [
+      "f12 handL off-body 0.0px",
+      "f23 kneeL off-body 0.0px",
+      "f29 mid off-body 0.0px"
+     ],
+     "n_chest": 0.64,
+     "lieGap": -24,
+     "lieH": 0.38,
+     "heroEnd": 173
+    }
+   },
+   "CSRB": {
+    "bad": [
+     "foot on the floor but his art sinks 8 px (f0)",
+     "downed body sunk 28 px"
+    ],
+    "info": {
+     "H": 211,
+     "bw": 46,
+     "feet": -8,
+     "size": 0.963,
+     "c": [
+      "f9 handR off-body 0.0px",
+      "f19.6 floor off-body 0.0px"
+     ],
+     "n_pel": 0.54,
+     "lieGap": -28,
+     "lieH": 0.39,
+     "heroEnd": 186
+    }
+   },
+   "CSRF": {
+    "bad": [
+     "foot on the floor but his art sinks 8 px (f0)",
+     "downed body sunk 21 px"
+    ],
+    "info": {
+     "H": 211,
+     "bw": 51,
+     "feet": -8,
+     "size": 0.963,
+     "c": [
+      "f11 handL off-body 0.0px",
+      "f26 ankR off-body 0.0px",
+      "f33.2 handR off-body 0.0px"
+     ],
+     "n_chest": 0.64,
+     "n_knee": 0.27,
+     "lieGap": -21,
+     "lieH": 0.38,
+     "heroEnd": 181
+    }
+   }
+  }
+ },
+ {
+  "key": "paint",
+  "build": "Adult",
+  "amb": true,
+  "moves": {
+   "AOI": {
+    "bad": [],
+    "info": {
+     "H": 251,
+     "bw": 44,
+     "feet": 4,
+     "size": 1.004,
+     "cues": [
+      34.2,
+      38.5,
+      46
+     ],
+     "c": [
+      "f34.2 handL off-body 0.0px",
+      "f38.5 handL off-body 0.0px",
+      "f46 kneeR off-body 0.0px"
+     ],
+     "lieGap": 6,
+     "lieH": 0.29,
+     "heroEnd": 173
+    }
+   },
+   "RYO": {
+    "bad": [
+     "f9.5 handL misses his body by 8 px"
+    ],
+    "info": {
+     "H": 251,
+     "bw": 44,
+     "feet": 4,
+     "size": 1.004,
+     "cues": [
+      9.5,
+      12,
+      15
+     ],
+     "c": [
+      "f9.5 handL off-body 8.2px",
+      "f12 ankR off-body 0.0px",
+      "f15 handR off-body 0.0px"
+     ],
+     "lieGap": 6,
+     "lieH": 0.29,
+     "heroEnd": 181
+    }
+   },
+   "CSAB": {
+    "bad": [
+     "f60.4 tip>chest misses his body by 10 px",
+     "foot on the floor but his art floats 13 px (f15)"
+    ],
+    "info": {
+     "H": 251,
+     "bw": 44,
+     "feet": 4,
+     "size": 1.004,
+     "c": [
+      "f15.2 tip off-body 0.0px",
+      "f37.2 kneeR off-body 0.0px",
+      "f44.2 kneeR off-body 0.0px",
+      "f60.4 tip off-body 10.0px"
+     ],
+     "n_knee": 0.2,
+     "lieGap": 6,
+     "lieH": 0.29,
+     "heroEnd": 173
+    }
+   },
+   "CSAF": {
+    "bad": [
+     "foot on the floor but his art floats 12 px (f11)"
+    ],
+    "info": {
+     "H": 251,
+     "bw": 44,
+     "feet": 4,
+     "size": 1.004,
+     "c": [
+      "f12 handL off-body 5.8px",
+      "f23 kneeL off-body 0.0px",
+      "f29 mid off-body 0.0px"
+     ],
+     "n_chest": 0.63,
+     "lieGap": 6,
+     "lieH": 0.29,
+     "heroEnd": 173
+    }
+   },
+   "CSRB": {
+    "bad": [
+     "foot on the floor but his art floats 14 px (f11)"
+    ],
+    "info": {
+     "H": 251,
+     "bw": 44,
+     "feet": 4,
+     "size": 1.004,
+     "c": [
+      "f9 handR off-body 0.0px",
+      "f19.6 floor off-body 0.0px"
+     ],
+     "n_pel": 0.49,
+     "lieGap": 6,
+     "lieH": 0.29,
+     "heroEnd": 186
+    }
+   },
+   "CSRF": {
+    "bad": [
+     "foot on the floor but his art floats 17 px (f26)"
+    ],
+    "info": {
+     "H": 251,
+     "bw": 44,
+     "feet": 4,
+     "size": 1.004,
+     "c": [
+      "f11 handL off-body 4.5px",
+      "f26 ankR off-body 0.0px",
+      "f33.2 handR off-body 0.0px"
+     ],
+     "n_chest": 0.62,
+     "n_knee": 0.18,
+     "lieGap": 6,
+     "lieH": 0.29,
+     "heroEnd": 181
+    }
+   }
+  }
+ },
+ {
+  "key": "s_boy",
+  "build": "Student",
+  "amb": true,
+  "moves": {
+   "AOI": {
+    "bad": [
+     "f38.5 handR misses his body by >20 px",
+     "f46 kneeL misses his body by 16 px"
+    ],
+    "info": {
+     "H": 207,
+     "bw": 36,
+     "feet": 4,
+     "size": 0.967,
+     "cues": [
+      34.2,
+      38.5,
+      46
+     ],
+     "c": [
+      "f34.2 elR off-body 0.0px",
+      "f38.5 handR off-body >20px",
+      "f46 kneeL off-body 16.3px"
+     ],
+     "lieGap": 1,
+     "lieH": 0.22,
+     "heroEnd": 173
+    }
+   },
+   "RYO": {
+    "bad": [
+     "f9.5 handL misses his body by 22 px",
+     "f12 handR misses his body by 20 px"
+    ],
+    "info": {
+     "H": 207,
+     "bw": 36,
+     "feet": 4,
+     "size": 0.967,
+     "cues": [
+      9.5,
+      12,
+      15
+     ],
+     "c": [
+      "f9.5 handL off-body 22.5px",
+      "f12 handR off-body 20.4px",
+      "f15 handR off-body 0.0px"
+     ],
+     "lieGap": 1,
+     "lieH": 0.22,
+     "heroEnd": 181
+    }
+   },
+   "CSAB": {
+    "bad": [
+     "f37.2 kneeR>torso misses his body by 12 px",
+     "f60.4 tip>chest misses his body by >20 px",
+     "foot on the floor but his art sinks 14 px (f19)"
+    ],
+    "info": {
+     "H": 207,
+     "bw": 36,
+     "feet": 4,
+     "size": 0.967,
+     "c": [
+      "f15.2 tip off-body 0.0px",
+      "f37.2 kneeR off-body 12.0px",
+      "f44.2 kneeR off-body 0.0px",
+      "f60.4 tip off-body >20px"
+     ],
+     "n_knee": 0.26,
+     "lieGap": 1,
+     "lieH": 0.22,
+     "heroEnd": 173
+    }
+   },
+   "CSAF": {
+    "bad": [
+     "f12 handL>chest misses his body by 16 px",
+     "f12 handL at 0.43 of his measured height (want chest 0.56-0.86)",
+     "f29 mid>head misses his body by >20 px"
+    ],
+    "info": {
+     "H": 207,
+     "bw": 36,
+     "feet": 4,
+     "size": 0.967,
+     "c": [
+      "f12 handL off-body 16.2px",
+      "f23 kneeL off-body 0.0px",
+      "f29 mid off-body >20px"
+     ],
+     "n_chest": 0.43,
+     "lieGap": 1,
+     "lieH": 0.22,
+     "heroEnd": 173
+    }
+   },
+   "CSRB": {
+    "bad": [],
+    "info": {
+     "H": 207,
+     "bw": 36,
+     "feet": 4,
+     "size": 0.967,
+     "c": [
+      "f9 handR off-body 0.0px",
+      "f19.6 floor off-body 0.0px"
+     ],
+     "n_pel": 0.54,
+     "lieGap": 1,
+     "lieH": 0.22,
+     "heroEnd": 186
+    }
+   },
+   "CSRF": {
+    "bad": [
+     "f11 handL>chest misses his body by 16 px",
+     "f11 handL at 0.44 of his measured height (want chest 0.56-0.86)"
+    ],
+    "info": {
+     "H": 207,
+     "bw": 36,
+     "feet": 4,
+     "size": 0.967,
+     "c": [
+      "f11 handL off-body 15.5px",
+      "f26 ankR off-body 0.0px",
+      "f33.2 handR off-body 0.0px"
+     ],
+     "n_chest": 0.44,
+     "n_knee": 0.15,
+     "lieGap": 1,
+     "lieH": 0.22,
+     "heroEnd": 181
+    }
+   }
+  }
+ },
+ {
+  "key": "stu_kimura",
+  "build": "Adult",
+  "amb": true,
+  "moves": {
+   "AOI": {
+    "bad": [],
+    "info": {
+     "H": 251,
+     "bw": 42,
+     "feet": 4,
+     "size": 0.992,
+     "cues": [
+      34.2,
+      38.5,
+      46
+     ],
+     "c": [
+      "f34.2 handR off-body 0.0px",
+      "f38.5 handL off-body 0.0px",
+      "f46 kneeL off-body 0.0px"
+     ],
+     "lieGap": 4,
+     "lieH": 0.4,
+     "heroEnd": 173
+    }
+   },
+   "RYO": {
+    "bad": [
+     "f9.5 handL misses his body by 10 px",
+     "foot on the floor but his art sinks 10 px (f12)"
+    ],
+    "info": {
+     "H": 251,
+     "bw": 42,
+     "feet": 4,
+     "size": 0.992,
+     "cues": [
+      9.5,
+      12,
+      15
+     ],
+     "c": [
+      "f9.5 handL off-body 10.0px",
+      "f12 ankR off-body 1.4px",
+      "f15 handR off-body 0.0px"
+     ],
+     "lieGap": 3,
+     "lieH": 0.38,
+     "heroEnd": 181
+    }
+   },
+   "CSAB": {
+    "bad": [
+     "foot on the floor but his art sinks 32 px (f19)"
+    ],
+    "info": {
+     "H": 251,
+     "bw": 42,
+     "feet": 4,
+     "size": 0.992,
+     "c": [
+      "f15.2 tip off-body 0.0px",
+      "f37.2 kneeR off-body 0.0px",
+      "f44.2 kneeR off-body 0.0px",
+      "f60.4 tip off-body 0.0px"
+     ],
+     "n_knee": 0.26,
+     "lieGap": 1,
+     "lieH": 0.33,
+     "heroEnd": 173
+    }
+   },
+   "CSAF": {
+    "bad": [
+     "f29 mid>head misses his body by 9 px",
+     "foot on the floor but his art sinks 16 px (f20)"
+    ],
+    "info": {
+     "H": 251,
+     "bw": 40,
+     "feet": 4,
+     "size": 0.992,
+     "c": [
+      "f12 handL off-body 0.0px",
+      "f23 kneeL off-body 0.0px",
+      "f29 mid off-body 9.0px"
+     ],
+     "n_chest": 0.59,
+     "lieGap": 3,
+     "lieH": 0.38,
+     "heroEnd": 173
+    }
+   },
+   "CSRB": {
+    "bad": [
+     "foot on the floor but his art sinks 12 px (f9)"
+    ],
+    "info": {
+     "H": 251,
+     "bw": 42,
+     "feet": 4,
+     "size": 0.992,
+     "c": [
+      "f9 handR off-body 0.0px",
+      "f19.6 floor off-body 0.0px"
+     ],
+     "n_pel": 0.46,
+     "lieGap": 3,
+     "lieH": 0.38,
+     "heroEnd": 186
+    }
+   },
+   "CSRF": {
+    "bad": [
+     "foot on the floor but his art sinks 17 px (f17)"
+    ],
+    "info": {
+     "H": 251,
+     "bw": 40,
+     "feet": 4,
+     "size": 0.992,
+     "c": [
+      "f11 handL off-body 0.0px",
+      "f26 ankR off-body 0.0px",
+      "f33.2 handR off-body 0.0px"
+     ],
+     "n_chest": 0.6,
+     "n_knee": 0.25,
+     "lieGap": 3,
+     "lieH": 0.38,
+     "heroEnd": 181
+    }
+   }
+  }
+ },
+ {
+  "key": "stu_mori",
+  "build": "Adult",
+  "amb": true,
+  "moves": {
+   "AOI": {
+    "bad": [],
+    "info": {
+     "H": 244,
+     "bw": 35,
+     "feet": 4,
+     "size": 1.008,
+     "cues": [
+      34.2,
+      38.5,
+      46
+     ],
+     "c": [
+      "f34.2 handL off-body 0.0px",
+      "f38.5 handL off-body 0.0px",
+      "f46 kneeL off-body 0.0px"
+     ],
+     "lieGap": 2,
+     "lieH": 0.39,
+     "heroEnd": 173
+    }
+   },
+   "RYO": {
+    "bad": [
+     "f9.5 handL misses his body by 17 px",
+     "foot on the floor but his art sinks 8 px (f12)"
+    ],
+    "info": {
+     "H": 244,
+     "bw": 35,
+     "feet": 4,
+     "size": 1.008,
+     "cues": [
+      9.5,
+      12,
+      15
+     ],
+     "c": [
+      "f9.5 handL off-body 16.6px",
+      "f12 ankR off-body 3.2px",
+      "f15 handR off-body 0.0px"
+     ],
+     "lieGap": 2,
+     "lieH": 0.36,
+     "heroEnd": 181
+    }
+   },
+   "CSAB": {
+    "bad": [
+     "foot on the floor but his art sinks 26 px (f19)"
+    ],
+    "info": {
+     "H": 244,
+     "bw": 35,
+     "feet": 4,
+     "size": 1.008,
+     "c": [
+      "f15.2 tip off-body 2.0px",
+      "f37.2 kneeR off-body 0.0px",
+      "f44.2 kneeR off-body 0.0px",
+      "f60.4 tip off-body 0.0px"
+     ],
+     "n_knee": 0.26,
+     "lieGap": 0,
+     "lieH": 0.34,
+     "heroEnd": 173
+    }
+   },
+   "CSAF": {
+    "bad": [
+     "foot on the floor but his art sinks 14 px (f20)"
+    ],
+    "info": {
+     "H": 244,
+     "bw": 35,
+     "feet": 4,
+     "size": 1.008,
+     "c": [
+      "f12 handL off-body 0.0px",
+      "f23 kneeL off-body 0.0px",
+      "f29 mid off-body 5.4px"
+     ],
+     "n_chest": 0.59,
+     "lieGap": 2,
+     "lieH": 0.37,
+     "heroEnd": 173
+    }
+   },
+   "CSRB": {
+    "bad": [
+     "foot on the floor but his art sinks 10 px (f9)"
+    ],
+    "info": {
+     "H": 244,
+     "bw": 35,
+     "feet": 4,
+     "size": 1.008,
+     "c": [
+      "f9 handR off-body 0.0px",
+      "f19.6 floor off-body 0.0px"
+     ],
+     "n_pel": 0.49,
+     "lieGap": 2,
+     "lieH": 0.36,
+     "heroEnd": 186
+    }
+   },
+   "CSRF": {
+    "bad": [
+     "foot on the floor but his art sinks 15 px (f17)"
+    ],
+    "info": {
+     "H": 244,
+     "bw": 35,
+     "feet": 4,
+     "size": 1.008,
+     "c": [
+      "f11 handL off-body 0.0px",
+      "f26 ankR off-body 0.0px",
+      "f33.2 handR off-body 0.0px"
+     ],
+     "n_chest": 0.6,
+     "n_knee": 0.25,
+     "lieGap": 2,
+     "lieH": 0.37,
+     "heroEnd": 181
+    }
+   }
+  }
+ },
+ {
+  "key": "stu_tanaka",
+  "build": "Adult",
+  "amb": true,
+  "moves": {
+   "AOI": {
+    "bad": [],
+    "info": {
+     "H": 244,
+     "bw": 35,
+     "feet": 4,
+     "size": 1.008,
+     "cues": [
+      34.2,
+      38.5,
+      46
+     ],
+     "c": [
+      "f34.2 handL off-body 0.0px",
+      "f38.5 handL off-body 0.0px",
+      "f46 kneeL off-body 0.0px"
+     ],
+     "lieGap": 2,
+     "lieH": 0.39,
+     "heroEnd": 173
+    }
+   },
+   "RYO": {
+    "bad": [
+     "f9.5 handL misses his body by 17 px",
+     "f12 ankR misses his body by 7 px"
+    ],
+    "info": {
+     "H": 244,
+     "bw": 35,
+     "feet": 4,
+     "size": 1.008,
+     "cues": [
+      9.5,
+      12,
+      15
+     ],
+     "c": [
+      "f9.5 handL off-body 16.6px",
+      "f12 ankR off-body 7.1px",
+      "f15 handL off-body 5.4px"
+     ],
+     "lieGap": 2,
+     "lieH": 0.36,
+     "heroEnd": 181
+    }
+   },
+   "CSAB": {
+    "bad": [
+     "f15.2 tip>kneeL misses his body by 8 px"
+    ],
+    "info": {
+     "H": 244,
+     "bw": 35,
+     "feet": 4,
+     "size": 1.008,
+     "c": [
+      "f15.2 tip off-body 8.0px",
+      "f37.2 kneeR off-body 0.0px",
+      "f44.2 kneeR off-body 0.0px",
+      "f60.4 tip off-body 0.0px"
+     ],
+     "n_knee": 0.21,
+     "lieGap": 0,
+     "lieH": 0.33,
+     "heroEnd": 173
+    }
+   },
+   "CSAF": {
+    "bad": [
+     "foot on the floor but his art sinks 15 px (f20)"
+    ],
+    "info": {
+     "H": 244,
+     "bw": 35,
+     "feet": 4,
+     "size": 1.008,
+     "c": [
+      "f12 handL off-body 0.0px",
+      "f23 kneeL off-body 0.0px",
+      "f29 mid off-body 5.1px"
+     ],
+     "n_chest": 0.59,
+     "lieGap": 2,
+     "lieH": 0.37,
+     "heroEnd": 173
+    }
+   },
+   "CSRB": {
+    "bad": [
+     "f19.6 floor>shL misses his body by >20 px"
+    ],
+    "info": {
+     "H": 244,
+     "bw": 35,
+     "feet": 4,
+     "size": 1.008,
+     "c": [
+      "f9 handR off-body 0.0px",
+      "f19.6 floor off-body >20px"
+     ],
+     "n_pel": 0.48,
+     "lieGap": 2,
+     "lieH": 0.36,
+     "heroEnd": 186
+    }
+   },
+   "CSRF": {
+    "bad": [
+     "foot on the floor but his art sinks 15 px (f17)"
+    ],
+    "info": {
+     "H": 244,
+     "bw": 35,
+     "feet": 4,
+     "size": 1.008,
+     "c": [
+      "f11 handL off-body 0.0px",
+      "f26 ankR off-body 1.0px",
+      "f33.2 handR off-body 0.0px"
+     ],
+     "n_chest": 0.6,
+     "n_knee": 0.25,
+     "lieGap": 2,
+     "lieH": 0.37,
+     "heroEnd": 181
+    }
+   }
+  }
+ }
+]
