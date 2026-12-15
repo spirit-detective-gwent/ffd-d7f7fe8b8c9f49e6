@@ -372,6 +372,18 @@ async def main():
             own = [d for d in c['deck'] if d not in others]
             if not (c['ncard'] or c['sig'] or own or any(re.search(r'elite', d, re.I) for d in c['deck'])): F('E3 no own move', 'auto', 'warn', k, roles.get(k), 'no card with ch=%s, no sig, every deck card is shared with another fighter: %s (standard: own move or an "Elite X" move)' % (k, c['deck']))
             else: P('E3')
+        # ------------------------------------------------------------------ A8: hero-as-foe sparring faces (GGD-343, Erik approved)
+        # Ryo and Aoi are the only people with a grit face. Every outfit set that has a hero foe face (world/celfoe_<ryo|aoi>[_<set>]_face.webp)
+        # must also ship the stern pre-hit face _brace and the on-impact face _grit, so a new outfit cannot ship without them.
+        import glob as _g
+        for hz in ('ryo', 'aoi'):
+            sets = sorted(set(re.sub(r'^celfoe_%s_?|_?face\.webp$' % hz, '', os.path.basename(f)) for f in _g.glob(os.path.join(SITE, 'world', 'celfoe_%s*_face.webp' % hz))))
+            if '' not in sets: sets.insert(0, '')
+            for st_ in sets:
+                base = 'celfoe_%s%s' % (hz, ('_' + st_) if st_ else '')
+                miss = [base + suf + '.webp' for suf in ('_brace', '_grit') if not exists('world/' + base + suf + '.webp')]
+                if miss: F('A8 hero foe brace/grit face missing', 'auto', 'fail', hz, st_ or 'base', 'missing %s' % miss)
+                else: P('A8')
         bal = open(os.path.join(SITE, 'docs', 'GAME_BALANCE.md'), encoding='utf-8').read() if os.path.isfile(os.path.join(SITE, 'docs', 'GAME_BALANCE.md')) else ''
         for k in enemy_ids + boss_ids:
             nm = (chars.get(k) or {}).get('name', '')

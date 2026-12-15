@@ -12510,7 +12510,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
     var s = P2.s, tw = P2.tw || 0, hit = !!E.wince || (E.red || 0) > 0.02 || (E.white || 0) > 0.02, hs = s && s.hits;
     if (!hit && hs) for (var i = 0; i < hs.length; i++) if (tw >= hs[i].t) { hit = true; break; }
     if (E.wince === false) hit = false;
-    return hit ? (F.pain1 ? { s: F.pain1 } : null) : null; } /* before contact the standing art is already the worried face */
+    return hit ? (F.pain1 ? { s: F.pain1 } : null) : (F.brace1 ? { s: F.brace1 } : null); } /* before contact the standing art is already the worried face */
   P2.celPick = celPick;
   var de0 = CH.drawEnemy; CH.drawEnemy = function (g, B, E, imgs) { if (imgs && imgs.hi && imgs.hi.__cel && imgs.pain !== 1 && !E._pk) { var pk = celPick(E, imgs.hi); if (pk) E = Object.assign({}, E, { _pk: pk }); } if (P2.inShot && P2.FOE_K) E = Object.assign({}, E, { h: (E.h || 1.86) * P2.FOE_K }); var hi = imgs && (imgs.hi || ((E.hurt > 0.5 && imgs.hurt) ? imgs.hurt : imgs.fig)); if (P2.on !== false && hi && (hi.naturalWidth || hi.width) && !E.sil) { P2.ePath = imgs.hi ? 'hi' : 'fig'; E = Object.assign({}, E, { neck: imgs.hi ? (imgs.neck || 0.15) : (E.neck || 0.25) }); return drawEnemyHi(g, B, E, hi); } if (imgs && imgs.hi) imgs = { fig: imgs.hi, hurt: null }; return de0.call(this, g, B, E, imgs); };
 })(typeof window !== 'undefined' ? window : this);
@@ -12873,11 +12873,12 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
      foe being fought (two kept: phone memory); null until decoded, callers fall back to the standing art (itself the worried face now). */
   var FACES = {}, FQ = [];
   function faceLoad(id) { var f = FACES[id]; if (f) return f; f = FACES[id] = {};
+    var HZ = /^(ryo|aoi)(_|$)/.test(id); /* GGD-343 grit: Ryo / Aoi as foes use the stern brace (pre-hit) and grit (on-impact) faces */
     ['face', 'pain'].forEach(function (k) { var im = new Image(); im.decoding = 'async'; im.onload = function () { if (FACES[id] !== f) return;
         /* resident decoded bitmaps: a plain <img> this big may be decoded again on first draw (a 100+ ms hitch at the contact frame under 4x CPU) */
         if (root.createImageBitmap) (im.decode ? im.decode().catch(function () {}) : Promise.resolve()).then(function () { return root.createImageBitmap(im); }).then(function (bm) { if (FACES[id] === f) f[k] = bm; else if (bm.close) bm.close(); }, function () { if (FACES[id] === f) f[k] = im; }); else f[k] = im;
-      if (k === 'pain') { (im.decode ? im.decode().catch(function () {}) : Promise.resolve()).then(function () { if (FACES[id] !== f) return; try { var c = document.createElement('canvas'); c.width = im.naturalWidth >> 2; c.height = im.naturalHeight >> 2; var x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); f.pain1 = c; } catch (e) {} }); } };
-      im.src = 'world/celfoe_' + id + '_' + k + '.webp?v=' + cfTok(id); });
+      if (k === 'pain' || (HZ && k === 'face')) { (im.decode ? im.decode().catch(function () {}) : Promise.resolve()).then(function () { if (FACES[id] !== f) return; try { var c = document.createElement('canvas'); c.width = im.naturalWidth >> 2; c.height = im.naturalHeight >> 2; var x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); f[k === 'pain' ? 'pain1' : 'brace1'] = c; } catch (e) {} }); } };
+      im.src = 'world/celfoe_' + id + '_' + (HZ ? (k === 'face' ? 'brace' : 'grit') : k) + '.webp?v=' + (HZ ? 'gr1' : cfTok(id)); });
     FQ.push(id); while (FQ.length > 2) delete FACES[FQ.shift()]; return f; } /* dropped, not close()d: a shot in flight may still hold one */
   root.P2_FACES = function (id) { if (root.FFF_NOPAIN) return null; var c = root.P2_CELFOE(id); return c ? faceLoad(c.id) : null; };
   root.P2_WARMFOE = function (id) { try { var c = root.P2_CELFOE(idOf(id)); if (!c) return; root.P2_FACES(c.id); if (!R['foePre_' + c.id]) { var im = new Image(); im.decoding = 'async'; im.src = c.src; R['foePre_' + c.id] = im; if (root.FFF_WARM) root.FFF_WARM(im); } } catch (e) {} }; /* fxperf (GG-150): the same loads preloadGroup does at fight start, started when a roamer comes near (the overworld encounter hitch) */
