@@ -82869,12 +82869,18 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       if (st() === 'table') qStep(Q.table, 1); } }
   function sitNpc(id, x, y, fa) { var s = c2Npc(id, x, y, fa); s.el.classList.add('jrnpc'); var sk = id + '_sit';
     try { if (IMG[sk] && typeof celLoop === 'function') { var row = Math.cos(fa) > 0.5 ? 2 : Math.cos(fa) < -0.5 ? 1 : Math.sin(fa) < 0 ? 3 : 0; celLoop(s, sk, row, { ms: 700 }); s.jrSit = 1; } } catch (e) {} return s; }
-  function sitDown() { if (st() !== 'table' || busy()) return; var r = W.ryo; lockIn(true); W.jrBusy = 1; evj('sit');
-    c2Walk(r, SEAT.E[0], SEAT.E[1] + 10, 140, function () { try { waddle(r, 0, L_); if (IMG.ryo_sit && typeof celLoop === 'function') { celLoop(r, 'ryo_sit', 1, { ms: 700 }); r.jrSit = 1; } } catch (e) {}
+  function sitDown() { if (st() !== 'table' || busy()) return; var r = W.ryo; lockIn(true); W.jrBusy = 1; evj('sit'); SIT0 = { x: r.x, y: r.y };
+    c2Walk(r, SEAT.E[0], SEAT.E[1] + 10, 140, function () { try { waddle(r, 0, L_); var rs = IMG.ryo_csit ? 'ryo_csit' : 'ryo_sit'; if (IMG[rs] && typeof celLoop === 'function') { celLoop(r, rs, 1, { ms: 700 }); r.jrSit = 1; } } catch (e) {} /* 3e: ryo_csit is the 4x4 chair-sit sheet the casino chairs use (row 1 faces left, toward Jin); ryo_sit is one still frame, so the loop drew an empty cell and Ryo vanished in the chair */
       talk([['mb2_game', 'Sit. Oicho-Kabu. You know it?'], ['ryo', 'Cards. Add them up. Nine wins.'], ['mb2_game', 'Close to nine wins. Ties push. Your cup is your stake: sixty. Five hands.'], ['mb2_game', '{quiet}Your own money stays in your pocket. I\u2019m not here to rob schoolboys.{/quiet}']],
-        function () { kabu(function (res) { J().kabu = res; sv(); afterKabu(); }); }); }); }
+        function () { W.jrCam = tableCam(); aoiHold(true); kabu(function (res) { W.jrCam = null; J().kabu = res; sv(); afterKabu(); }); }); }); }
   JR.sitDown = sitDown;
-  function standUp() { var r = W.ryo; try { if (r.jrSit) { r.jrSit = 0; if (typeof celStop === 'function') celStop(r); else if (r.loop) r.loop = null; waddle(r, 0, L_); } } catch (e) {} }
+  /* GGD-388 3e: while the story table panel is open the camera frames the card table above the panel, Jin seated on the left and Ryo seated on the right (the panel covers the lower 40% of the screen; the room fits the screen, so the plain camera left both under it) */
+  var SIT0 = null, AOIH = 0;
+  /* Aoi waits where she stands while Ryo plays (she trailed on top of his chair mid-game), then falls in behind him again */
+  function aoiHold(on) { var a = W.aoi; if (!a || !a.el) return; if (on) { AOIH = 1; a.actMove = 1; a.moving = false; try { animWalk(a, 0); } catch (e) {} place(a, 0); } else if (AOIH) { AOIH = 0; a.actMove = 0; W.trail = [[a.x, a.y], [W.ryo.x, W.ryo.y]]; } }
+  function tableCam() { var S = W.S || 1, cw = W.vw / S, D = (W.inside && INT[W.inside.id]) || {}, mw = D.w || 1000, mx = (SEAT.W[0] + SEAT.E[0]) / 2; return [Math.max(0, Math.min(mw - cw, mx - cw / 2)), SEAT.E[1] - (W.vh * 0.39) / S]; }
+  try { var camAtJr = camAt; camAt = function (x, y) { if (W.jrCam && W.inside && room() === 'gccard') return W.jrCam.slice(); return camAtJr(x, y); }; } catch (eCam) {}
+  function standUp() { var r = W.ryo; try { if (r.jrSit) { r.jrSit = 0; if (typeof celStop === 'function') celStop(r); else if (r.loop) r.loop = null; waddle(r, 0, L_); } if (SIT0) { r.x = SIT0.x; r.y = SIT0.y; SIT0 = null; place(r, 0); } aoiHold(false); } catch (e) {} } /* 3e: he stands back up where he was before he walked to the chair */
   /* Aoi has no _map sheet, so c2Npc would request /undefined: use her walk sheet like the rest of the game does */
   function aoiNpc(x, y, fa) { if (IMG.aoi_map) return c2Npc('aoi', x, y, fa); var q = intSprite('aoi_walk', SPH * (C2K.aoi || 1.15), 'c2npc'); q.el.dataset.cel = 1; q.el.dataset.who = 'aoi'; q.x = x; q.y = y; place(q, 0); waddle(q, 0, fa); return q; }
   function afterKabu() { var res = J().kabu || {}; standUp(); W.jrBusy = 1;
