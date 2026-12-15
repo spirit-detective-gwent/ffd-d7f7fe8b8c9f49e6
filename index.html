@@ -76231,8 +76231,12 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var DEPOT_KEYS = { key_cold: 1, key_loft: 1, key_lift: 1, endo: 1, kenta: 'out', six: 1, rag: 1 };
   function clr(e, ks) { ks.forEach(function (k) { delete e[k]; }); }
   function ca(e, o) { e.genji = 1; e.ckSlip = 1; e.ca = Object.assign({}, o); }
+  var GB_CREW = ['lm_sento_0', 'lm_sento_1', 'lm_sento_2', 'lm_sento_3', 'lm_sento_4', 'lm_sento_5', 'lm_sento_6', 'lm_sento_7', 'lm_sento_boss', 'hcp_u_2', 'nq_u_0', 'nq_u_1', 'hcp_u_4', 'nq_k_0', 'nq_k_1', 'hcp_k_2'];
+  function gbFlags(on) { try { var f = c2S().f; GB_CREW.forEach(function (k) { if (on) f[k] = 1; else delete f[k]; }); SAVE.mb = SAVE.mb || {}; if (on) SAVE.mb.mb2_sento = 1; else delete SAVE.mb.mb2_sento; } catch (e) {} }
   BUILDING('goda_bathhouse', { name: 'Kitsune-no-Yu Bathhouse (G\u014dda\u2019s base)', type: 'base', owner: 'goda', townSpot: 'lm_sento', entry: 'sento', rooms: ['sento', 'sentoU', 'sentoK'], crew: '^(c2_hustler|c2_doorman|mb2_sento)', boss: 'mb2_sento',
-    states: { fresh: function (e) { clr(e, ['gb', 'seal_sento']); }, before_boss: function (e) { clr(e, ['gb', 'seal_sento']); }, after_boss: function (e) { e.seal_sento = 1; } } });
+    states: { fresh: function (e) { clr(e, ['gb', 'seal_sento', 'down_bat']); gbFlags(0); }, before_boss: function (e) { clr(e, ['gb', 'seal_sento', 'down_bat']); gbFlags(0); },
+      /* GGD-388: the real win (FFF_GB / the Goda quest, ~L82856) sets seal_sento + down_bat, SAVE.mb.mb2_sento and leaves the crew down: so does the test save */
+      after_boss: function (e) { e.seal_sento = 1; e.down_bat = 1; gbFlags(1); } } });
   BUILDING('masa_depot', { name: 'Subway Freight Depot (Masa\u2019s base)', type: 'base', owner: 'masa', townSpot: 'lk_depot', entry: 'dyard', rooms: ['dyard', 'dclock', 'dbay', 'dcrate', 'dcold', 'dcage', 'dbike', 'dloft', 'dbreak', 'dtun', 'dman', 'dant', 'dshut'], crew: '^(c2_boso|c2_bosoD|mb2_depot)', boss: 'mb2_depot',
     states: { fresh: function (e) { clr(e, ['mdep', 'seal_depot', 'lift']); }, before_boss: function (e) { clr(e, ['seal_depot']); e.ns = e.ns || {}; e.ns.cl = Object.assign(e.ns.cl || {}, DEPOT_KEYS); },
       after_boss: function (e) { this.before_boss(e); e.seal_depot = 1; e.mdep = e.mdep || {}; e.mdep.calm = 1; } } });
