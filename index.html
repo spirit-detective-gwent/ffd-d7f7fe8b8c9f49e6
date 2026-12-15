@@ -95046,13 +95046,13 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
       [27.6, V({ leg: K1, lean: 0.6, nodN: 0.3, dx: -75 }), 'out'],                                                                      /* the knee slams the floor */
       [29.5, V({ leg: K1, lean: 0.52, nodN: 0.25, dx: -75 })], [30.8, V({ leg: K1, lean: 0.4, nodN: -0.25, dx: -75 })],                     /* Ernest Dec 15: the CLOTHESLINE (The Rock's). He looks up... */
       [32, V({ leg: { L: { t: 0.85, k: 1.05 }, R: { t: 0.25, k: 1.1 } }, lean: 0.36, nodN: -0.1, dx: -74.5 })],                                /* ...pushes up off the knee */
-      [33, V({ leg: { L: { t: 0.3, k: 0.45 }, R: { t: -0.1, k: 0.4 } }, lean: 0.08, nodN: -0.2, dx: -74 })],                               /* staggers upright, wobbly */
-      [33.6, V({ leg: { L: { t: 0.18, k: 0.3 }, R: { t: -0.14, k: 0.28 } }, lean: 0.02, nodN: -0.3, mouth: 'grit', dx: -74 }), 'lin'],
-      [33.8, V({ leg: { L: { t: 0.35, k: 0.25 }, R: { t: 0.2, k: 0.3 } }, lean: -0.25, nodN: -0.6, eyes: 'shut', dx: -74.5 }), 'out'],       /* IMPACT: the straight arm across his neck and upper chest */
-      [34.8, V({ leg: { L: { t: 1.3, k: 0.2 }, R: { t: 1.1, k: 0.3 } }, lean: -0.95, nodN: -0.45, eyes: 'shut', air: 8, dx: -71 })],     /* legs swept up from under him */
-      [36, V({ leg: { L: { t: 2.15, k: 0.25 }, R: { t: 1.95, k: 0.35 } }, lean: -1.45, nodN: -0.3, eyes: 'shut', air: 13, dx: -56 })],        /* flipping back */
-      [37.4, V({ leg: { L: { t: 1.6, k: 0.25 }, R: { t: 1.4, k: 0.3 } }, lean: -1.55, nodN: -0.2, eyes: 'shut', air: 4, dx: -44 })],
-      [38.6, fl({ dx: -38 }), 'lin'], [39.8, fl({ dx: -36.5, air: 4, nodN: 0.18 }), 'out'], [41.2, fl({ dx: -36 })], [64, fl({ dx: -36 })] ];
+      [33, V({ leg: { L: { t: 0.45, k: 0.75 }, R: { t: 0.05, k: 0.7 } }, lean: 0.36, nodN: 0.1, dx: -74 })],      /* up, but still hunched and groggy */                               /* staggers upright, wobbly */
+      [33.6, V({ leg: { L: { t: 0.4, k: 0.7 }, R: { t: 0.0, k: 0.65 } }, lean: 0.5, nodN: 0.05, mouth: 'grit', dx: -74 }), 'lin'],
+      [33.8, V({ leg: { L: { t: 0.5, k: 0.6 }, R: { t: 0.2, k: 0.55 } }, lean: 0.3, nodN: -0.55, eyes: 'shut', dx: -73.5 }), 'out'],          /* IMPACT: Ryo's arm through his neck / chest at full speed */
+      [34.8, V({ leg: { L: { t: 0.5, k: 0.2 }, R: { t: 0.4, k: 0.25 } }, lean: -1.2, nodN: -0.4, eyes: 'shut', air: 10, dx: -70 })],        /* legs fly up */
+      [36, V({ leg: { L: { t: 0.5, k: 0.25 }, R: { t: 0.4, k: 0.3 } }, lean: -2.0, nodN: -0.3, eyes: 'shut', air: 16, dx: -66 })],          /* flipped back past level, feet over his head */
+      [37.4, V({ leg: { L: { t: 0.4, k: 0.25 }, R: { t: 0.3, k: 0.3 } }, lean: -1.75, nodN: -0.2, eyes: 'shut', air: 6, dx: -63 })],
+      [38.6, fl({ dx: -61 }), 'lin'], [39.8, fl({ dx: -60.5, air: 4, nodN: 0.18 }), 'out'], [41.2, fl({ dx: -60.5 })], [64, fl({ dx: -60.5 })] ];
     var RFK = [
       [6, mk({ leg: { L: { t: 0.35, k: 0.6 }, R: { t: -0.35, k: 0.5 } }, lean: 0.2, nodN: -0.15 })],
       [9, mk({ leg: { L: { t: 0.3, k: 0.6 }, R: { t: -0.4, k: 0.55 } }, lean: 0.12, nodN: -0.08 })],
@@ -95064,30 +95064,34 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
       [25.3, mk({ leg: { L: { t: 0.25, k: 0.4 }, R: { t: 0.95, k: 1.75 } }, lean: 0.05, nodN: -0.05 })],                    /* chamber */
       [26, mk({ leg: { L: { t: 0.2, k: 0.35 }, R: { t: 0.55, k: 0.15, f: 0.4 } }, lean: 0.18, nodN: 0 }), 'lin'],           /* STOMP */
       [27.6, mk({ leg: { L: { t: 0.35, k: 0.55 }, R: { t: -0.15, k: 0.4 } }, lean: 0.32, nodN: -0.1 })],
-      [30.6, mk({ leg: { L: { t: 0.35, k: 0.6 }, R: { t: -0.3, k: 0.5 } }, lean: 0.15, nodN: -0.1 })],                     /* round at his front, a step back: room for the charge */
-      [31.6, mk({ leg: { L: { t: 0.3, k: 0.55 }, R: { t: -0.35, k: 0.55 } }, lean: 0.22, nodN: -0.15 })],                   /* sets */
-      [33.6, mk({ leg: { L: { t: 0.65, k: 0.85 }, R: { t: -0.5, k: 0.45 } }, lean: 0.35, nodN: -0.2 }), 'lin'],             /* (run legs over this) last step in */
-      [33.8, mk({ leg: { L: { t: 0.7, k: 0.9 }, R: { t: -0.55, k: 0.4 } }, lean: 0.42, nodN: -0.22 })],                     /* IMPACT: straight arm through him */
-      [35.2, mk({ leg: { L: { t: 0.2, k: 0.4 }, R: { t: 0.55, k: 0.8 } }, lean: 0.38, nodN: -0.2 })],                       /* follows through: a step past the spot */
-      [37, mk({ leg: { L: { t: 0.3, k: 0.45 }, R: { t: -0.2, k: 0.4 } }, lean: 0.2, nodN: -0.1 })], [40, mk({ leg: { L: { t: 0.2, k: 0.35 }, R: { t: -0.3, k: 0.4 } }, lean: 0.2 })], [46, STAND] ];
+      [30.6, mk({ leg: { L: { t: 0.35, k: 0.6 }, R: { t: -0.3, k: 0.5 } }, lean: 0.15, nodN: -0.1 })],                     /* round at his front, well back: room for the run-up */
+      [31.4, mk({ leg: { L: { t: 0.5, k: 0.8 }, R: { t: -0.45, k: 0.6 } }, lean: 0.3, nodN: -0.15 })],                     /* pushes off (run legs blend in) */
+      [33.8, mk({ leg: { L: { t: 0.6, k: 0.8 }, R: { t: -0.5, k: 0.5 } }, lean: -0.1, nodN: -0.3 })],                      /* IMPACT mid-stride: he runs THROUGH */
+      [37.2, mk({ leg: { L: { t: 0.5, k: 0.7 }, R: { t: -0.4, k: 0.5 } }, lean: 0.3, nodN: -0.15 })],                      /* still running past */
+      [38.4, mk({ leg: { L: { t: 0.35, k: 0.55 }, R: { t: -0.3, k: 0.5 } }, lean: 0.12, nodN: -0.1 })],                    /* braking */
+      [41, mk({ leg: { L: { t: 0.25, k: 0.4 }, R: { t: -0.25, k: 0.4 } }, lean: 0.15, nodN: -0.1 })], [46, STAND] ];        /* turned back to him, settles */
     F.TD2.CSRF = mkMove({ who: 'RYO', side: 'front', meet: [[24.8, 26, 27.2, 'R', 'ank', 'kneeR', [3, 0]]], N: 50, ko: 33.8, slo: 33.0, hs: 0.3, hitSnd: 'opn_punch', ak: RFK, vk: RFV, endTurn: 0,
-      ayaw: function (f) { return RFY * ez(seg(f, 13.6, 17)) + (2 * Math.PI - RFY) * ez(seg(f, 27.8, 30.2)); }, /* Ernest Dec 15: once he is on one knee Ryo comes back round to his FRONT (turning through his own front, face showing) for the clothesline */
-      gyo: function (f, K) { return 9 * K * Math.sin(Math.PI * seg(f, 27.8, 30.6)); }, /* the circle passes on the near side of him */
-      run: function (f) { var w = ez(seg(f, 15.5, 17)) * (1 - ez(seg(f, 22.4, 24))); if (w > 0.01) return [((f - 15.5) / 6.5) % 1, w]; w = ez(seg(f, 31.6, 32.1)) * (1 - ez(seg(f, 33.2, 33.7))); return w > 0.01 ? [0.25 + ((f - 31.6) / 2.4) % 1, w * 0.85] : null; }, /* the clothesline charge: two quick steps */
+      ayaw: function (f) { return RFY * ez(seg(f, 13.6, 17)) + (2 * Math.PI - RFY) * ez(seg(f, 27.8, 30.2)) + (RFY - 2 * Math.PI) * ez(seg(f, 38.2, 40.6)); }, /* ...and after running past him, turns back to face him */ /* Ernest Dec 15: once he is on one knee Ryo comes back round to his FRONT (turning through his own front, face showing) for the clothesline */
+      gyo: function (f, K) { return 9 * K * Math.sin(Math.PI * seg(f, 27.8, 30.6)) + 10 * K * ez(seg(f, 30.6, 32)) * (1 - ez(seg(f, 39, 44))); }, /* the circle passes on the near side of him; the run passes on his near side too (they never collide) */
+      run: function (f) { var w = ez(seg(f, 15.5, 17)) * (1 - ez(seg(f, 22.4, 24))); if (w > 0.01) return [((f - 15.5) / 6.5) % 1, w]; w = ez(seg(f, 31.4, 31.9)) * (1 - ez(seg(f, 37.6, 38.6))) * (1 - 0.75 * Math.sin(Math.PI * seg(f, 33.0, 34.6))); return w > 0.01 ? [((f - 31.4) / 2.6) % 1, w] : null; }, /* the RUNNING clothesline: full run-up, through him, and on past */
       pup: function (f) { return f < 10.5 ? null : f < 15 ? 1 : f < 21 ? 2 : f < 26 ? 0 : f < 28 ? 1 : f < 31.6 ? 3 : f < 33.8 ? 0 : f < 38.6 ? 1 : null; },
       mood: function (f) { return f >= 11 && f < 26 ? 'surp' : f >= 26 && f < 28 ? 'pain' : f >= 28 && f < 33.8 ? 'surp' : f >= 33.8 && f < 48 ? 'pain' : null; },
-      rate: RT([[6, 1.0], [8.5, 1.1], [11, 1.3], [11.25, 0.07], [15, 1.0], [24, 1.25], [25.3, 1.0], [26, 1.4], [26.25, 0.07], [27.6, 1.0], [29.5, 1.1], [31.6, 1.05], [33.0, 1.35], [33.8, 0.6], [35.4, 0.7], [38.6, 0.95], [44, 1.1], [99, 1.4]]), /* fast charge; the impact is the slow frame (+ the engine's hit-stop) */
+      rate: RT([[6, 1.0], [8.5, 1.1], [11, 1.3], [11.25, 0.07], [15, 1.0], [24, 1.25], [25.3, 1.0], [26, 1.4], [26.25, 0.07], [27.6, 1.0], [29.5, 1.1], [31.4, 1.05], [33.0, 1.35], [33.8, 1.35], [35.4, 0.7], [38.6, 1.0], [44, 1.1], [99, 1.4]]), /* full-speed run; the impact is the slow frame (the engine's slo + hit-stop) */
       solve: function (C, vic, o, K, va) { var c11 = C.v(11, 'chest'), fx = [c11[0] + Math.sin(va) * 27 * K, c11[1]]; C.xc = fx[0] - C.a(11, 'shL')[0] - 38 * K;
         var kb = C.v(26, 'kneeR'); C.xg = kb[0] + 3 * K - C.a(26, 'toeR', RFY)[0]; C.xh = C.xg - 4 * K;
-        var nk = C.v(33.8, 'neck'), ch = C.v(33.8, 'chest'); C.cb = [nk[0], nk[1] * 0.8 + ch[1] * 0.2]; C.xf = C.cb[0] - C.a(33.8, 'shR', 2 * Math.PI)[0] - 78 * K; C.xr = C.xf - 40 * K; }, /* the lariat line: neck / upper chest; Ryo's shoulder an arm's length short of it */
-      ax: function (f, C, K) { return f < 11 ? C.xc : f < 15 ? lerp(C.xc, C.xc + 4 * K, ez(seg(f, 11, 13))) : f < 24 ? lerp(C.xc + 4 * K, C.xg, ez(seg(f, 15.5, 23.6))) : f < 27.8 ? C.xg : f < 30.6 ? lerp(C.xg, C.xr, ez(seg(f, 27.8, 30.6))) : f < 31.6 ? C.xr : f < 33.8 ? lerp(C.xr, C.xf, eIn(seg(f, 31.6, 33.8)) * 0.6 + seg(f, 31.6, 33.8) * 0.4) : f < 35.2 ? lerp(C.xf, C.xf + 14 * K, ez(seg(f, 33.8, 35.2))) : lerp(C.xf + 14 * K, C.xf - 18 * K, ez(seg(f, 36, 44))); }, /* round to his front a step off; the charge; follows through past the spot, then settles */
+        var nk = C.v(33.8, 'neck'), ch = C.v(33.8, 'chest'); var Ha = C.gy - C.v(0, 'head')[1]; C.cb = [nk[0], C.gy - 0.95 * Ha]; /* his DRAWN height (the art stands taller than the hunched skeleton): neck / upper chest */ C.xf = C.cb[0] - C.a(33.8, 'shR', 2 * Math.PI)[0] - 54 * K; C.xr = C.xf - 70 * K; var s0 = C.a(33.8, 'shR', 2 * Math.PI), dx0 = C.cb[0] - (C.xf + s0[0]), dy0 = C.cb[1] - s0[1], dl = Math.hypot(dx0, dy0) || 1; C.ld = [dx0 / dl, dy0 / dl]; }, /* the lariat line: neck / upper chest; at impact the wide arm (foreshortened, out to his side) is across it; the run-up starts 78 back */
+      ax: function (f, C, K) { return f < 11 ? C.xc : f < 15 ? lerp(C.xc, C.xc + 4 * K, ez(seg(f, 11, 13))) : f < 24 ? lerp(C.xc + 4 * K, C.xg, ez(seg(f, 15.5, 23.6))) : f < 27.8 ? C.xg : f < 30.6 ? lerp(C.xg, C.xr, ez(seg(f, 27.8, 30.6))) : f < 31.4 ? C.xr : f < 33.8 ? lerp(C.xr, C.xf, eIn(seg(f, 31.4, 33.8)) * 0.35 + seg(f, 31.4, 33.8) * 0.65) : f < 37.4 ? C.xf + 34 * K * (f - 33.8) : lerp(C.xf + 122.4 * K, C.xf + 300 * K, ez(seg(f, 37.4, 41))); }, /* round to his front well back; the run-up; THROUGH him at full speed and on past; brakes, turns, settles */
       hands: function (f, aP, ao, vic, vP, vo, va, K, C, out) { var Jv = jts(vic, vP), aJ = jts('RYO', aP), r0 = scr(aJ.handR, ao), l0 = scr(aJ.handL, ao), sh = scr(aJ.shR, ao), w;
         if (f < 16) { w = ez(seg(f, 10.4, 11)) * (1 - ez(seg(f, 14.2, 15.6))); if (w > 0.01) { var fp = fist(Jv, vo, va, K); if (f > 11.5) fp = lerp(fp, [fp[0] + 6 * K, fp[1] + 5 * K], ez(seg(f, 11.5, 13))); rch('RYO', aP, 'L', lerp(l0, fp, w), ao, -6); out.ov = [['handL', 'elL']]; } }
         else if (f < 36) { var ar = sA(Jv.shR, vo, va), hb = sA(Jv.head, vo, va), back = -Math.sin(va); ar = [ar[0] + back * 2 * K, ar[1] + 9 * K]; hb = [hb[0] + back * 4 * K, hb[1] - 1 * K];
           var tL = lerp(ar, hb, ez(seg(f, 29, 31))); w = ez(seg(f, 22.6, 24)) * (1 - ez(seg(f, 29.6, 31.2))); if (w > 0.01) rch('RYO', aP, 'L', lerp(l0, tL, w), ao, -6);
-          if (f >= 31.2 && f < 37.6) { var L0 = 70 * K, cock = [sh[0] - L0 * 0.55, sh[1] - L0 * 0.45], line = [sh[0] + L0, sh[1] + 2 * K], thru = [sh[0] + L0 * 0.8, sh[1] + L0 * 0.45], hit = [C.cb[0] + 30 * K, C.cb[1] - 14 * K],
-            tR = f < 32.6 ? lerp(r0, cock, ez(seg(f, 31.2, 32.6))) : f < 33.8 ? lerp(cock, hit, eIn(seg(f, 32.6, 33.8))) : f < 35.2 ? lerp(hit, thru, ez(seg(f, 33.8, 35.2))) : lerp(thru, r0, ez(seg(f, 35.6, 37.6))); rch('RYO', aP, 'R', tR, ao, 6); } /* the arm stays STRAIGHT (targets past arm's reach): cocked back, whipped through his neck line, follows through (no elbow) */
+
           out.ov = f >= 23 ? [['handL', 'elL'], ['handR', 'elR']] : []; if (f >= 28.6) { out.front = 1; out.ov = []; } }
+        else if (f >= 28.6) { out.front = 1; out.ov = []; }
+        var ww = ez(seg(f, 31.4, 32.8)) * (1 - ez(seg(f, 36.4, 38.2))); if (ww > 0.01) { var ar = aP.arm.R; delete ar.ik; var J0 = jts('RYO', aP), cA = Math.cos(A), sA0 = Math.sin(A), sw = J0.shR, rh = J0.handR,
+            T = [sw[0] + 59 * (0.8 * cA * C.ld[0] - 0.6 * sA0), sw[1] - 59 * 0.8 * C.ld[1], sw[2] + 59 * (0.8 * sA0 * C.ld[0] + 0.6 * cA)] /* angled across his body toward him (37 deg off the picture plane), so the straight arm reads at a natural length: sprite_check C7 */, Tt = [rh[0] + (T[0] - rh[0]) * ww, rh[1] + (T[1] - rh[1]) * ww, rh[2] + (T[2] - rh[2]) * ww];
+          ar.ik = [Tt[0] - J0.pel[0], Tt[1] - J0.pel[1], Tt[2] - J0.pel[2]]; for (var it = 0; it < 6; it++) { var hh = jts('RYO', aP).handR; ar.ik[0] += Tt[0] - hh[0]; ar.ik[1] += Tt[1] - hh[1]; ar.ik[2] += Tt[2] - hh[2]; } }
+        /* the Rock's running clothesline: the arm held out wide and STRAIGHT in the picture plane, aimed at his neck line for the whole run; the hand sits 59 from the shoulder against the rig's 60.5 arm (the rig clamps it), so it is never longer */
         if (f >= 25.2 && f < 27) out.ov.push(['kneeR', 'ankR', 8], ['ankR', 'toeR', 7]); },
       fxPt: function (Jv, vP, vo, va, K) { var n = sA(Jv.neck, vo, va); return [n[0] + Math.sin(va) * 5 * K, n[1] + 6 * K]; }, floorX: function (Jv, vo, va) { return sA(Jv.pel, vo, va)[0]; },
       cues: [[8.5, function (X) { X.snd('whoosh_c', 0.26, 1.3); }], [11, function (X) { X.snd('hit_c', 0.42, 1.2); X.shake(1.2, 120); }], [12.5, function (X) { X.snd('whoosh_b', 0.3, 1.1); }], [16, function (X) { X.snd('whoosh_c', 0.2, 1.0); }],
@@ -97605,7 +97609,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
     if (!up && SP.hitF == null) SP.hitF = f; var hit = SP.hitF != null && f >= SP.hitF, wk = b + '_walk', stand = IMG[wk] ? cell(wk, shCols(wk) === 8 ? 2 : 0, FC.row) : cell(b + '_hurt', 3, FC.row); /* @@FFF_BODY: a look with no walk sheet stands on his upright hurt frame */
     if (lie) { if (SP.lieF == null) SP.lieF = f; var le = im(b + '_lie');
       if (rdy(le)) { var sc = SPH * SP.k / 256, mid = proj(o, [(J.head[0] + am[0]) / 2, air, (J.head[2] + am[1]) / 2]), dx = hd[0] - ft[0], fl = Math.abs(dx) > 3 * o.k ? dx < 0 : (SP.lfl != null ? SP.lfl : false), lfl0 = (SP.lfl = fl), lf = SP.mood ? 0 : (f - SP.lieF >= 7 ? 1 : 0);
-        g.save(); g.translate(mid[0], mid[1]); if (fl) g.scale(-1, 1); g.globalAlpha = 0.22; g.fillStyle = '#000'; g.beginPath(); g.ellipse(0, -1 * sc, LC.w * sc * 0.42, 9 * sc, 0, 0, 7); g.fill(); g.globalAlpha = 1;
+        g.save(); g.translate(mid[0], mid[1]); if (fl) g.scale(-1, 1); if (!root.FFF_SPV_NOSH) { g.globalAlpha = 0.22; g.fillStyle = '#000'; g.beginPath(); g.ellipse(0, -1 * sc, LC.w * sc * 0.42, 9 * sc, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
         var lc0 = { e: le, sx: lf * LC.cw + LC.g, sy: LC.g, w: LC.w, h: LC.h, row: -1 }, lg0 = geo(lc0), lb = lg0 ? lg0.yb + 2 : LC.base; if (SP.rec) SP.rec.push([lc0, -1e9, 1e9, LC.w / 2, lb, sc, sc, 0, fl, [mid[0] + SP.rx, mid[1] + SP.ry]]); /* @@MCFOOT: his own lie art's lowest row 2 px above the floor */ g.drawImage(le, lf * LC.cw + LC.g, LC.g, LC.w, LC.h, -LC.w * sc / 2, -lb * sc, LC.w * sc, LC.h * sc); acFace(g, lc0, -LC.w * sc / 2, -lb * sc, sc, sc, 1); g.restore(); return true; } }
     else SP.lieF = null;
     if (!lie && !up && at < 0.6 && r <= 0.84) { var kn = cell(b + '_kn', 0, FC.row); if (kn) { blit(g, kn, pl[0], ft[1], 0, FC.pre); return true; } }
@@ -97698,10 +97702,16 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
   function pupSrc(P, row) { var b = SP.b, fr = P.pupF != null ? P.pupF : 0; return cell(b + '_hurt', fr, row) || cell(b + '_walk', shCols(b + '_walk') === 8 ? 2 : 0, row); }
   function pupPaint(F, g, P, J, o, air) { var FC = facing(), c = pupSrc(P, FC.row); if (!c) return false; var A = pupAnal(c); if (!A) return false;
     var kx = SPW * SP.k / c.w, ky = SPH * SP.k / c.h, pre = FC.pre, G = pupGeo(J, o, air), H = A.H;
+    /* @@NOSTRETCH (Ernest Dec 15: "the enemy's arm is stretching"): his pieces are horizontal bands of ONE drawn frame, so a hand hanging past the hip is cut into the thigh band and a raised forearm into
+     * the head band. When the skeleton bent the pieces far apart, those cut hands / forearms slid away from their arms. Now each piece may turn only a little away from how it sits in his own frame
+     * (hip 0.2, knee 0.25, neck 0.18 rad); the rest of the pose turns the whole frame together, so an arm is never pulled longer. */
+    var aOf = function (p, q) { return Math.atan2((q[1] - p[1]) * ky, (pre ? -1 : 1) * (q[0] - p[0]) * kx); }, wr = function (x) { while (x > Math.PI) x -= 2 * Math.PI; while (x < -Math.PI) x += 2 * Math.PI; return x; },
+      cl = function (x, m) { return Math.max(-m, Math.min(m, x)); }, aT0 = aOf(A.hp, A.nk), aTh0 = aOf(A.hp, A.kn), aSh0 = aOf(A.kn, A.an), aH0 = aOf(A.nk, A.hd);
+    G.aTh = G.aT + wr(aTh0 - aT0) + cl(wr(G.aTh - G.aT - wr(aTh0 - aT0)), 0.2); G.aSh = G.aTh + wr(aSh0 - aTh0) + cl(wr(G.aSh - G.aTh - wr(aSh0 - aTh0)), 0.25); G.aH = G.aT + wr(aH0 - aT0) + cl(wr(G.aH - G.aT - wr(aH0 - aT0)), 0.18); G.lg = [[G.aTh, G.aSh], [G.aTh, G.aSh]];
     var Lt = pupLen(A.hp, A.nk, kx, ky), Lth = pupLen(A.hp, A.kn, kx, ky), nk = [G.hp[0] + Math.cos(G.aT) * Lt, G.hp[1] + Math.sin(G.aT) * Lt], kn = [G.hp[0] + Math.cos(G.aTh) * Lth, G.hp[1] + Math.sin(G.aTh) * Lth];
     /* contact shadow on his floor, softer the higher he is */
     var lowY = Math.max(G.hp[1], nk[1], kn[1]), ht = Math.max(0, o.gy - lowY) / (SPH * SP.k), xs = [G.hp[0], nk[0], kn[0]], xa = Math.min.apply(null, xs), xb = Math.max.apply(null, xs);
-    g.save(); g.globalAlpha = 0.22 * Math.max(0.25, 1 - ht * 1.6); g.fillStyle = '#000'; g.beginPath(); g.ellipse((xa + xb) / 2, o.gy - 1, Math.max(14 * SP.k, (xb - xa) / 2 + 8 * SP.k), 4.5 * SP.k, 0, 0, 7); g.fill(); g.restore();
+    if (!root.FFF_SPV_NOSH) { g.save(); g.globalAlpha = 0.22 * Math.max(0.25, 1 - ht * 1.6); g.fillStyle = '#000'; g.beginPath(); g.ellipse((xa + xb) / 2, o.gy - 1, Math.max(14 * SP.k, (xb - xa) / 2 + 8 * SP.k), 4.5 * SP.k, 0, 0, 7); g.fill(); g.restore(); } /* FFF_SPV_NOSH: sprite exports (tools/move_check/export_frames.js) leave the floor shadow out of the figure */
     var ov = 0.035 * H; /* band overlaps hide the cuts */
     /* @@MCFOOT: his drawn pieces never go under the floor, and while a rig foot is on the floor his lowest drawn point stays on it (no floating): measured from the art rows of every piece */
     var dl0 = Math.abs(G.lg[0][0] - G.lg[1][0]) + Math.abs(G.lg[0][1] - G.lg[1][1]), legs0 = dl0 > 0.1 ? [G.lg[0], G.lg[1]] : [[G.aTh, G.aSh]], PCS = [];

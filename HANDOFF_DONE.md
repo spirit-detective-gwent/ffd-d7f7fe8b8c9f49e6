@@ -117,3 +117,29 @@ Previews: /workspace/cheapshot-review/v3/ (same set and setup as v2: bully1, dl_
   - Exempt: Ryo CSRF f33-36 C7 (the straight-arm lariat), with its reason in sprite_check.json.
 - New CSRF frames (bully1, every frame, 100 files): the lariat section f28-46 is clean, except one bully1 C10 at f41 (lie sheet, 5 px outline). Its opening frames fail only bully1's aura C2/C11 and the stomp C2 (unchanged).
 - Wider set (10 enemies, every 4th frame, 1023 files, before the last lariat tweak): 0 hero failures. The enemy failures are their own baked aura wisps (C2/C11), plus the enemy sheets' line weight at puppet scale (C10 on hall_mon / stu_*).
+
+
+## v4 (Dec 15, 1:53-3:15 PM ET): no stretched limbs, no exemptions, RUNNING clothesline (Ernest)
+Previews: /workspace/cheapshot-review/v4/ (same set and setup as v3). render.sh re-renders all four; render_ryo_front.sh re-renders only Ryo FRONT.
+- C7 exemption for CSRF f33-36 removed from sprite_check.json. No C7 exemptions are left. No thresholds changed.
+- Enemy arms (@@NOSTRETCH, SPV band puppet): each band piece may turn only a little away from how it sits in his own drawn frame (hip 0.2, knee 0.25, neck 0.18 rad), and one leg pair is drawn. Cut hands and forearms no longer slide off his arms, and he never shows four legs (CSRF catch / stagger / impact / fall, CSAF f24).
+- Most enemy C7 hits in the first v4 run (153 frames) were his floor shadow. pupPaint and the lie sheet draw a 0.22-alpha ellipse, which counted as a far "limb". Sprite exports now set FFF_SPV_NOSH, so the shadow is left out of the exported figure only. The game still draws it.
+- CSRF is now a RUNNING clothesline modeled on The Rock's. The opening is kept (catch, shove, knee stomp, round to his front, well back for the run-up). Then:
+  - Ryo pushes off at f31.4 and runs at full speed (run legs), right arm held out wide and straight.
+  - The arm is 59 of the rig's 60.5 arm length, aimed at his neck / upper chest from his drawn standing height, and angled about 37 deg across his body (foreshortened, never longer).
+  - He runs THROUGH at f33.8, then on past (to xf+300K), brakes, turns back and settles (STAND f46).
+  - The enemy, hunched from the stagger, takes it across the chest, his legs fly up, and he flips back and lands flat on his back behind Ryo's path (bounce kept).
+  - ko / slo / hit-stop / push-in / shake are at f33.8 as before. Battle timing rules are unchanged.
+
+### Check results (v4)
+- sprite_check, every frame (step 1) of all 6 moves x 10 Ch1 targets, hero + enemy: 7220 frames. 1796 FAIL in 1210 files, 0 exempt.
+  - C7: 153 -> 20 (first v4 run -> final). Enemy C7: 0.
+  - Hero: 60 FAIL on 7 frame numbers.
+    - CSRB f17/18/21 C7 (20): Ryo's German suplex bridge. His legs are bent at natural length; the foreshortened torso makes the leg chain read as a limb. The motion is APPROVED, so it is unchanged and needs Ernest's decision.
+    - CSRF f25-27 C2 (30): the straight hem of Ryo's coat during the knee stomp (shared rig coat).
+    - RYO f22 C5 (10): back-3/4 crouch colour stats (shared rig).
+  - Enemy: 1736 FAIL (C2 838, C11 485, C10 163, C4 180, C6 70).
+    - These come from his own art: the purple aura wisps on the standing walk-sheet blit before each move, his hurt/lie art (bully2/drum/paint C2, the drum lie sheet split C4, paint hurt C6) and the sheets' own line weight (hall_mon, stu_* C10). The source webp sheets fail the same checks.
+    - Two in-move frames are not traced to a source sheet: bully4 CSRF f41 C10 (lie sheet blit) and stu_kimura CSAF one C10.
+- move_check (10 targets x 6 moves): 2 FAIL, the RYO Alley Cat sweep f12 (ankle 6 px off his body) on bully1 and bully4. That is down from 7 in v3; there is no contact assist there (upright blit). CSRF lariat: forearm at 0.64-0.76 of his height on all 10.
+- coverage.py --ch 1: 22 enemies, 5 excluded, 0 move failures.

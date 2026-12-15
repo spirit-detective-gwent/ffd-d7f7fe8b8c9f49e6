@@ -69,7 +69,7 @@
     "dv": [
      "f11 dx -24 dy 3",
      "f26 dx 3 dy -0",
-     "f33.8 dx 27 dy -14"
+     "f33.8 dx -9 dy -0"
     ],
     "lie": {
      "hi": 0.18,
@@ -78,7 +78,7 @@
     },
     "paint": {
      "stand": 0.98,
-     "lieLen": 1.03,
+     "lieLen": 1.05,
      "lieH": 0.33
     }
    }
@@ -154,7 +154,7 @@
     "dv": [
      "f11 dx -25 dy 3",
      "f26 dx 3 dy -0",
-     "f33.8 dx 29 dy -15"
+     "f33.8 dx -5 dy -5"
     ],
     "lie": {
      "hi": 0.18,
@@ -163,7 +163,7 @@
     },
     "paint": {
      "stand": 0.98,
-     "lieLen": 1.03,
+     "lieLen": 1.05,
      "lieH": 0.28
     }
    }
@@ -235,11 +235,11 @@
    },
    "CSRF": {
     "bad": [],
-    "worst": 0.59,
+    "worst": 0.63,
     "dv": [
      "f11 dx -23 dy 3",
      "f26 dx 3 dy -0",
-     "f33.8 dx 27 dy -14"
+     "f33.8 dx -10 dy 2"
     ],
     "lie": {
      "hi": 0.18,
@@ -248,7 +248,7 @@
     },
     "paint": {
      "stand": 0.98,
-     "lieLen": 1.03,
+     "lieLen": 1.02,
      "lieH": 0.35
     }
    }
@@ -320,11 +320,11 @@
    },
    "CSRF": {
     "bad": [],
-    "worst": 0.52,
+    "worst": 0.57,
     "dv": [
      "f11 dx -21 dy 3",
      "f26 dx 3 dy -0",
-     "f33.8 dx 24 dy -13"
+     "f33.8 dx -9 dy 0"
     ],
     "lie": {
      "hi": 0.18,
@@ -333,7 +333,7 @@
     },
     "paint": {
      "stand": 0.97,
-     "lieLen": 0.92,
+     "lieLen": 0.94,
      "lieH": 0.29
     }
    }
@@ -409,7 +409,7 @@
     "dv": [
      "f11 dx -24 dy 3",
      "f26 dx 3 dy -0",
-     "f33.8 dx 28 dy -14"
+     "f33.8 dx -7 dy -3"
     ],
     "lie": {
      "hi": 0.18,
@@ -418,7 +418,7 @@
     },
     "paint": {
      "stand": 0.98,
-     "lieLen": 1.05,
+     "lieLen": 1.03,
      "lieH": 0.32
     }
    }
@@ -497,7 +497,7 @@
     "dv": [
      "f11 dx -24 dy 3",
      "f26 dx 3 dy -0",
-     "f33.8 dx 28 dy -15"
+     "f33.8 dx -7 dy -3"
     ],
     "lie": {
      "hi": 0.18,
@@ -507,7 +507,7 @@
     "paint": {
      "stand": 0.98,
      "lieLen": 1,
-     "lieH": 0.32
+     "lieH": 0.34
     }
    }
   }
@@ -582,7 +582,7 @@
     "dv": [
      "f11 dx -25 dy 3",
      "f26 dx 3 dy -0",
-     "f33.8 dx 28 dy -15"
+     "f33.8 dx -5 dy -6"
     ],
     "lie": {
      "hi": 0.18,
@@ -667,7 +667,7 @@
     "dv": [
      "f11 dx -24 dy 3",
      "f26 dx 3 dy -0",
-     "f33.8 dx 27 dy -14"
+     "f33.8 dx -8 dy -1"
     ],
     "lie": {
      "hi": 0.18,
@@ -752,7 +752,7 @@
     "dv": [
      "f11 dx -24 dy 3",
      "f26 dx 3 dy -0",
-     "f33.8 dx 27 dy -14"
+     "f33.8 dx -8 dy -1"
     ],
     "lie": {
      "hi": 0.18,
@@ -839,13 +839,14 @@
    },
    "CSRF": {
     "bad": [
-     "art not drawn"
+     "lying art 0.27 x his height",
+     "lying art not flat (0.47)"
     ],
     "worst": 0.63,
     "dv": [
      "f11 dx -25 dy 3",
      "f26 dx 3 dy -0",
-     "f33.8 dx 29 dy -15"
+     "f33.8 dx -4 dy -7"
     ],
     "lie": {
      "hi": 0.18,
@@ -854,7 +855,7 @@
     },
     "paint": {
      "stand": 1.01,
-     "lieLen": 0.29,
+     "lieLen": 0.27,
      "lieH": 0.47
     }
    }
@@ -932,13 +933,14 @@
    },
    "CSRF": {
     "bad": [
-     "art not drawn"
+     "lying art 0.23 x his height",
+     "lying art not flat (0.46)"
     ],
     "worst": 0.61,
     "dv": [
      "f11 dx -24 dy 3",
      "f26 dx 3 dy -0",
-     "f33.8 dx 28 dy -14"
+     "f33.8 dx -7 dy -3"
     ],
     "lie": {
      "hi": 0.18,
@@ -1025,13 +1027,14 @@
    },
    "CSRF": {
     "bad": [
-     "art not drawn"
+     "lying art 0.23 x his height",
+     "lying art not flat (0.46)"
     ],
     "worst": 0.6,
     "dv": [
      "f11 dx -24 dy 3",
      "f26 dx 3 dy -0",
-     "f33.8 dx 27 dy -14"
+     "f33.8 dx -8 dy -2"
     ],
     "lie": {
      "hi": 0.18,
@@ -1118,13 +1121,14 @@
    },
    "CSRF": {
     "bad": [
-     "art not drawn"
+     "lying art 0.21 x his height",
+     "lying art not flat (0.49)"
     ],
     "worst": 0.59,
     "dv": [
      "f11 dx -23 dy 3",
      "f26 dx 3 dy -0",
-     "f33.8 dx 26 dy -14"
+     "f33.8 dx -5 dy -7"
     ],
     "lie": {
      "hi": 0.18,
@@ -1211,13 +1215,14 @@
    },
    "CSRF": {
     "bad": [
-     "art not drawn"
+     "lying art 0.23 x his height",
+     "lying art not flat (0.46)"
     ],
     "worst": 0.66,
     "dv": [
      "f11 dx -26 dy 3",
      "f26 dx 3 dy -0",
-     "f33.8 dx 30 dy -16"
+     "f33.8 dx -3 dy -10"
     ],
     "lie": {
      "hi": 0.18,
@@ -1304,7 +1309,7 @@
     "dv": [
      "f11 dx -26 dy 3",
      "f26 dx 3 dy -0",
-     "f33.8 dx 30 dy -15"
+     "f33.8 dx -5 dy -5"
     ],
     "lie": {
      "hi": 0.18,
@@ -1389,7 +1394,7 @@
     "dv": [
      "f11 dx -25 dy 3",
      "f26 dx 3 dy -0",
-     "f33.8 dx 29 dy -15"
+     "f33.8 dx -5 dy -6"
     ],
     "lie": {
      "hi": 0.18,
@@ -1476,7 +1481,7 @@
     "dv": [
      "f11 dx -25 dy 3",
      "f26 dx 3 dy -0",
-     "f33.8 dx 29 dy -16"
+     "f33.8 dx -2 dy -11"
     ],
     "lie": {
      "hi": 0.18,
@@ -1557,11 +1562,11 @@
    },
    "CSRF": {
     "bad": [],
-    "worst": 0.52,
+    "worst": 0.57,
     "dv": [
      "f11 dx -21 dy 3",
      "f26 dx 3 dy -0",
-     "f33.8 dx 24 dy -13"
+     "f33.8 dx -9 dy 0"
     ],
     "lie": {
      "hi": 0.18,
@@ -1570,7 +1575,7 @@
     },
     "paint": {
      "stand": 0.97,
-     "lieLen": 0.92,
+     "lieLen": 0.94,
      "lieH": 0.27
     }
    }
@@ -1642,11 +1647,11 @@
    },
    "CSRF": {
     "bad": [],
-    "worst": 0.78,
+    "worst": 0.72,
     "dv": [
      "f11 dx -29 dy 3",
      "f26 dx 3 dy -0",
-     "f33.8 dx 33 dy -17"
+     "f33.8 dx -0 dy -12"
     ],
     "lie": {
      "hi": 0.18,
@@ -1656,7 +1661,7 @@
     "paint": {
      "stand": 0.97,
      "lieLen": 0.8,
-     "lieH": 0.21
+     "lieH": 0.23
     }
    }
   }
@@ -1733,7 +1738,7 @@
     "dv": [
      "f11 dx -24 dy 3",
      "f26 dx 3 dy -0",
-     "f33.8 dx 27 dy -14"
+     "f33.8 dx -9 dy 1"
     ],
     "lie": {
      "hi": 0.18,
@@ -1743,7 +1748,7 @@
     "paint": {
      "stand": 0.98,
      "lieLen": 0.98,
-     "lieH": 0.39
+     "lieH": 0.37
     }
    }
   }
@@ -1820,7 +1825,7 @@
     "dv": [
      "f11 dx -23 dy 3",
      "f26 dx 3 dy -0",
-     "f33.8 dx 27 dy -14"
+     "f33.8 dx -9 dy -0"
     ],
     "lie": {
      "hi": 0.18,
@@ -1907,7 +1912,7 @@
     "dv": [
      "f11 dx -24 dy 3",
      "f26 dx 3 dy -0",
-     "f33.8 dx 27 dy -14"
+     "f33.8 dx -8 dy -2"
     ],
     "lie": {
      "hi": 0.18,

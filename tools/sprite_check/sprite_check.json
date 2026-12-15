@@ -330,12 +330,6 @@
    "frame": "r2c3",
    "check": "C2",
    "reason": "LEGACY shipped sheet: the shoulder top is a flat edge missing its outline (looked at by eye Dec 15, 2026); minor, no body part missing"
-  },
-  {
-   "file": "ryo_mc_CSRF_f3[3-6]*.png",
-   "frame": "*",
-   "check": "C7",
-   "reason": "Ryo's clothesline (Ernest, Dec 15 2026): a lariat is thrown with the arm fully STRAIGHT, so the exported impact / follow-through frames (f33-36 of CSRF) reach past his sheet's bent-arm poses; the arm keeps its normal length"
   }
  ]
 }

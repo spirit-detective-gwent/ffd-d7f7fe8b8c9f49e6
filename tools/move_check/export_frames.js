@@ -1,7 +1,7 @@
 /* move_check/export_frames.js (cslab.py x EVAL): renders every sampled frame of one move as TWO separate figures at their OWN sprite-sheet scale:
  * the hero (cel rig, sheet scale: 235 px figure in a 272 cell) and the enemy (his own art via the FFF_SPV puppet / lie sheet, 1 sheet px = SPH*k/256).
  * window.__MV = move key (CSAB, CSAF, CSRB, CSRF, AOI, RYO = the Alley Cats), window.__LOOK = enemy key, window.__STEP = frame step. Result: [[name, dataURL], ...] */
-(function(){ window.__res=null; var AA0=Math.PI/2+0.38,AR0=Math.PI/2-0.3; function aA(a,S){return a.A!=null?a.A:S.A!=null?S.A:(a.who==='AOI'?AA0:AR0);} function vA(v,a,S){return v.o.A!=null?v.o.A:aA(a,S);} var TD=FFF_TD3, F=TD.rig(), mv=window.__MV, key=window.__LOOK||'bully1', step=window.__STEP||2, rk=(W.ryo&&W.ryo.k)||1;
+(function(){ window.__res=null; var AA0=Math.PI/2+0.38,AR0=Math.PI/2-0.3; function aA(a,S){return a.A!=null?a.A:S.A!=null?S.A:(a.who==='AOI'?AA0:AR0);} function vA(v,a,S){return v.o.A!=null?v.o.A:aA(a,S);} window.FFF_SPV_NOSH=1; var TD=FFF_TD3, F=TD.rig(), mv=window.__MV, key=window.__LOOK||'bully1', step=window.__STEP||2, rk=(W.ryo&&W.ryo.k)||1;
  var q={id:key,s:{k:rk,x:0,y:0}}, P=F.TD2[mv], cs=/^CS/.test(mv), ME=cs?(mv.charAt(2)==='A'?'AOI':'RYO'):mv, B=FFF_BODY.of(q), vic=cs?TD.csVic(q,mv):TD.vicOf(key);
  var K=SPH*rk*(235/272)/TD.hOf(ME), SO=cs?{vx:210,gy:186,ak:1,vk:SPH*rk*B.ff/TD.hOf(vic)/K,lift:B.lift,girth:B.girth}:{vx:210,gy:186,ak:1}, out=[];
  function crop(c,name){var g=c.getContext('2d'),W=c.width,H=c.height,d=g.getImageData(0,0,W,H).data,x0=1e9,x1=-1,y0=1e9,y1=-1;for(var y=0;y<H;y++)for(var x=0;x<W;x++)if(d[(y*W+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
