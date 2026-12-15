@@ -64,7 +64,7 @@ This document is written in general terms so later chapters reuse it. A **factio
 Home, sprite, portraits, lines for each state (first, repeat, controlled by each controller, freed) and role, in one place. **[auto]** A person drawn in the world but missing from every registry is flagged (P1).
 
 ### 9. Held items are unique to their person
-- **[auto]** A hand-held item (a basket, a cup, a tray, a coin, a tool) belongs to ONE person. The only repeat allowed is a boss's possessed look on that boss's own controlled citizens (Gōda's basket of steaming roots on every citizen he controls, Jin's coin-ticking). An item carried by a citizen the wrong boss controls fails. Items painted into a sprite are listed in `tools/people_check/chapters.json` `painted_held` and may not repeat. *Check H2.*
+- **[auto]** A hand-held item (a basket, a cup, a tray, a coin, a tool) belongs to ONE person. The only repeat allowed is a boss's possessed look on that boss's own controlled citizens (Gōda's basket of steaming roots on every citizen he controls, Jin's coin-ticking). An item carried by a citizen the wrong boss controls fails. Items painted into a sprite are listed in `tools/people_check/chapters.json` `painted_held` and may not repeat. *Check H2.* Table props (cards at a card table, a Showdown handheld) are not held items; they are listed in `seated_props` and may repeat (GGD-309).
 
 ---
 

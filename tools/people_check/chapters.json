@@ -126,6 +126,10 @@
    "bouncerK",
    "c2_suitK1",
    "c2_suitK2"
+  ],
+  "seated_props": [
+   "kabu cards (table prop)",
+   "handheld console (Showdown)"
   ]
  }
 }

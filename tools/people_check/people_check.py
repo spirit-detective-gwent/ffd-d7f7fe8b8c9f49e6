@@ -365,7 +365,10 @@ async def main():
             else: P('B1')
         # ------------------------------------------------------------------ H2: a painted-in held item belongs to one person
         _seen_held = {}
-        for who_, item_ in sorted((CH.get('painted_held') or {}).items()): _seen_held.setdefault(str(item_).lower(), []).append(who_)
+        _seated = set(str(x).lower() for x in (CH.get('seated_props') or []))   # GGD-309: table / game props (kabu cards, a Showdown handheld) are not held items and may repeat
+        for who_, item_ in sorted((CH.get('painted_held') or {}).items()):
+            if str(item_).lower() in _seated: continue
+            _seen_held.setdefault(str(item_).lower(), []).append(who_)
         for item_, ws_ in sorted(_seen_held.items()):
             if len(ws_) > 1: F('H2 held item shared by 2+ people', 'auto', 'fail', ', '.join(ws_), '-', 'every one holds "%s"; a hand-held item is unique to its person (only a boss possessed look may repeat)' % item_)
             else: P('H2')
