@@ -48,6 +48,7 @@ Related docs: `docs/BUILDING_STANDARD.md`, `docs/PEOPLE_STANDARD.md` (being writ
 
 ### 3.1 Syntax gate again
 - [ ] `node /workspace/ch2-combined/check_scripts.js` → `bad 0`.
+- [ ] `python3 tools/story_check/jargon_check.py` → PASS (plain language, STORY_BIBLE; Genji exempt).
 
 ### 3.2 Full Chapter 2 regression suite (once, about 15 minutes)
 - [ ] Run (no flags = the full suite; logs follow the existing `reorg_verify/runNN_<task>.log` naming):

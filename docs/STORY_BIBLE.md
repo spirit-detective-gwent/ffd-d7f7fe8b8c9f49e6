@@ -385,6 +385,16 @@ Answered on Dec 14, 2026 (t2404u): tone (see section 2b), Jin (Tetsu was under J
 
 ---
 
+## Plain language (Erik, Dec 14, 2026, t2466u / t2467u)
+
+All dialogue and player-facing UI text uses clear, everyday words. **Old-fashioned, archaic or obscure terms are banned** (for example *chit*, *vig*, *tithe*, *penance*, ledger-speak). **Modern terms and slang are fine** (for example "Edge" in the casino stays as it is). If a word would make a regular player stop and wonder what it means, use the plain one ("clean win", not "chit"; "toll", not "step owed").
+
+- **Genji is exempt by default.** Any other special character gets an exception only if Erik grants it (record the date and the name here and in EXEMPT_SPEAKERS of the checker).
+- **Check:** `python3 tools/story_check/jargon_check.py` reads every prose string in index.html, skips Genji's lines, and FAILS on a banned word (the list is WORDS in the script; add a word when Erik flags one). WATCH words (today: *ledger*, a story-object name used about 47 times, e.g. Tetsu's ledger) only warn until Erik decides whether to rename them.
+- Run it with the other release checks (docs/RELEASE_CHECKLIST.md) and before showing Erik any new text. Stakes systems (Lift, Tab, House, Toll, Game Center) follow the same rule for chips, recaps and Aoi/Ryo lines.
+
+---
+
 ## 11. TODO (fill in from the game text, never invent)
 - Ch2 route scenes in full for Nails, Jin, Gōda and Masa, the casino/Tetsu section, the Tower floors and the Ch2 ending text.
 - Kame-jii's lines; final per-street resident voices after GGD-320.
@@ -400,3 +410,4 @@ Answered on Dec 14, 2026 (t2404u): tone (see section 2b), Jin (Tetsu was under J
 - 2026-12-14: Ryo's quips are a coping mechanism under pressure, never mockery of the deaths (t2406u).
 - 2026-12-14: GGD-380 text pass: contradictions 2, 3, 4, 5, 6 and 10 fixed in the game text; 7 checked (not reachable); 11 (Riders teal #1f7a72) resolved.
 - 2026-12-14: §7b: Erik approved the eating games (3:08 PM ET); they are recorded as the model for food and drink minigames (GGD-378).
+- 2026-12-14: Plain language rule (t2466u, t2467u): old or obscure words banned, modern terms and slang allowed, Genji exempt; tools/story_check/jargon_check.py added; Nails "chit" became "clean win".

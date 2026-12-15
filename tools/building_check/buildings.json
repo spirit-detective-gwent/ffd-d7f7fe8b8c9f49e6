@@ -1653,7 +1653,7 @@
     "NA_BEGIN",
     "NA_END"
    ],
-   "theme": "Nails runs the arcade like a ticket booth: every spotted step or lost fight is written up as a TOLL he collects at the boss door; every clean win earns Ryo a CHIT that waves him through; a ¥100 drop in the toll box clears one TOLL",
+   "theme": "Nails runs the arcade like a ticket booth: every spotted slip or lost fight is written up as a TOLL he collects at the boss door; every clean win earns Ryo a CLEAN WIN that counts against him; a ¥100 drop in the toll box clears one TOLL",
    "routes": {
     "arc": "n/a: Nails is Ryo's patron on the Arcade route and nothing raids his arcade there, so no toll is charged",
     "neo": "live",
@@ -1711,10 +1711,10 @@
       "clean_win",
       "back_strike"
      ],
-     "what": "an arcade fight won clean (no knockdown or within 4 rounds; a back strike also counts) earns a CHIT and wipes a toll",
+     "what": "an arcade fight won clean (no knockdown or within 4 rounds; a back strike also counts) earns a CLEAN WIN and wipes a toll",
      "hooks": [
       "T.clean(w, st0, c)",
-      "function chitUp("
+      "function cleanUp("
      ]
     },
     {
@@ -1745,9 +1745,9 @@
     "kind": [
      "spirit"
     ],
-    "what": "each chit: Ryo +2 Spirit in Nails' fight (cap +6); 3 chits = one free redraw",
+    "what": "each clean win: Ryo +2 Spirit in Nails' fight (cap +6); 3 clean wins = one free redraw",
     "hooks": [
-     "function chitUp(",
+     "function cleanUp(",
      "function naPst("
     ]
    },
@@ -1760,12 +1760,12 @@
     ]
    },
    "visible": {
-    "live": "TOLL (red coins) / CHITS (gold diamonds) chip in the arcade, hidden during dialogue and on the Map; bump + Aoi/Ryo line on each change",
+    "live": "TOLL (red coins) / CLEAN WINS (gold diamonds) chip in the arcade, hidden during dialogue and on the Map; bump + Aoi/Ryo line on each change",
     "live_hooks": [
      "function hudN(",
      "ev('world:toll:"
     ],
-    "recap": "Aoi recaps the tolls and chits once per path right before Nails",
+    "recap": "Aoi recaps the tolls and clean wins once per path right before Nails",
     "recap_hooks": [
      "function naRecap("
     ]

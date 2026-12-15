@@ -16459,7 +16459,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = 
       line: '\u201cFinal round. Perfect combo incoming.\u201d', hint: 'Break his Guard this turn.', read: 'guard',
       logTell: 'locks into a frame-perfect guard. Break it before the combo.', logRead: 'drops the combo. Guard broken.', cine: 'jin' },
     mb2_sento: { who: 'G\u014cDA', col: '#5aa0c8', col2: '#c0e0f0', pal: ['#f0f8ff', '#80c0e8', '#1a4a6a', '#c0dcf0', '#40a0e0'], start: 20, turn: 24, dmg: 1.2,
-      tellCard: { from: ['s_steam'], id: 'bs_goda_t', n: 'Stoke the Boiler', t: 'guard', v: 7, ctr: 0 }, tellG: 7,
+      tellCard: { from: ['s_steam'], id: 'bs_goda_t', n: 'Feed the Boiler', t: 'guard', v: 7, ctr: 0 }, tellG: 7,
       spec: { from: ['s_bucket'], id: 'bs_goda', n: 'Boiler Burst', t: 'atk', v: 9, hits: 2 },
       line: '\u201cBoiler\u2019s hot. Time for your soak.\u201d', hint: 'Break his Guard this turn.', read: 'guard',
       logTell: 'stokes the boiler behind a wall of steam. Break that Guard.', logRead: 'loses his steam. The boiler sputters.', broke: 'STEAM BROKEN', cine: 'goda' },
@@ -82118,7 +82118,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     rugAt(g, 290, 470, 320, 220, '#4a1c2a', '#9a6a3a');
     tableAt(g, 340, 520, 220, 80); bundle(g, 352, 554, 66, 1); bundle(g, 428, 554, 66, 2); box(g, 506, 530, 30, 24, '#3a3e46', 2, 2); g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(508, 532, 26, 2); g.fillStyle = '#7ad87a'; g.fillRect(509, 536, 14, 6); g.fillStyle = '#1a1c20'; g.fillRect(525, 536, 8, 6); g.fillStyle = '#c8c2b0'; for (var kb = 0; kb < 3; kb++) g.fillRect(509 + kb * 7, 545, 5, 4); g.fillStyle = '#d0343a'; g.fillRect(528, 545, 5, 4); /* a hand counter: LCD, keys, red reset */
     ell(g, 330, 628, 14, 7, '#2a2230', 2); ell(g, 330, 624, 14, 7, '#5a3a4a', 2); ell(g, 570, 628, 14, 7, '#2a2230', 2); ell(g, 570, 624, 14, 7, '#5a3a4a', 2); /* two stools */
-    crateAt(g, 650, 726, 74, 54); crateAt(g, 724, 738, 64, 42); crateAt(g, 650, 672, 74, 54); box(g, 667, 688, 40, 16, '#e8dcc0', 1.5, 1); tx(g, 'FLOAT', 687, 700, 8, '#5a1a22', 900);
+    crateAt(g, 650, 726, 74, 54); crateAt(g, 724, 738, 64, 42); crateAt(g, 650, 672, 74, 54); box(g, 667, 688, 40, 16, '#e8dcc0', 1.5, 1); tx(g, 'CASH', 687, 700, 8, '#5a1a22', 900);
     shd(g, 130, 640, 70, 70); g.fillStyle = '#e8c33a'; g.beginPath(); g.moveTo(134, 654); g.lineTo(196, 654); g.lineTo(188, 708); g.lineTo(142, 708); g.closePath(); g.fill(); g.strokeStyle = H.INK; g.lineWidth = 3; g.stroke(); ell(g, 165, 654, 31, 9, '#2a6aa0', 2.5); ell(g, 165, 655, 24, 6, '#14405a', 1.5); box(g, 196, 664, 8, 30, '#7a6a80', 2, 1); g.strokeStyle = '#9a7442'; g.lineWidth = 5; g.beginPath(); g.moveTo(150, 654); g.lineTo(132, 596); g.stroke(); g.strokeStyle = '#d8d0b8'; g.lineWidth = 9; g.beginPath(); g.moveTo(132, 596); g.lineTo(126, 582); g.stroke(); /* mop bucket and mop */
     shd(g, 690, 470, 100, 90); box(g, 690, 470, 100, 66, '#3a3e46', 3, 4); g.fillStyle = '#4a5058'; g.fillRect(693, 473, 94, 8); box(g, 700, 486, 80, 36, '#2a2c32', 2, 2); bundle(g, 707, 520, 66, 2); ell(g, 706, 546, 10, 10, '#1a1c20', 2.5); ell(g, 776, 546, 10, 10, '#1a1c20', 2.5); /* the cash cart */
     box(g, 750, 400, 14, 4, '#2a2018', 0, 0); g.fillStyle = '#e8dcc0'; g.fillRect(740, 340, 70, 0);
@@ -82176,7 +82176,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   Object.keys(POSTS).forEach(function (k) { HPC.WING[k] = 1; HPC.P[k] = POSTS[k]; if (HPC.ROT && HPC.ROT.rooms) HPC.ROT.rooms[k] = 1; });
   /* ---------------- spots: lines + the tape loop (the themed, path-free cool-off) ---------------- */
   function act(a) { var s = st(); evh('act:' + a);
-    if (a === 'hs_safe') return talk([['', '<p class="dim">A floor safe the size of a fridge. Two combination dials, one of them taped over with a strip of the club\u2019s pink ticket stock.</p>'], ['aoi', 'The cage holds every crew\u2019s float. Tetsu counts it, he never keeps it.'], ['ryo', 'So he just stands in the middle and takes a cut. Nice work if you can get it.']]);
+    if (a === 'hs_safe') return talk([['', '<p class="dim">A floor safe the size of a fridge. Two combination dials, one of them taped over with a strip of the club\u2019s pink ticket stock.</p>'], ['aoi', 'The cage holds every crew\u2019s cash. Tetsu counts it, he never keeps it.'], ['ryo', 'So he just stands in the middle and takes a cut. Nice work if you can get it.']]);
     if (a === 'hs_count') return talk([['', '<p class="dim">Banded stacks, sorted by crew colour. A slip under the lamp: four names, four amounts, one total with a circle around it.</p>'], ['aoi', 'Hustlers, Suits, Boso, Punks. Every ledger line ends at the same hand.']]);
     if (a === 'hs_screens') return talk([['', '<p class="dim">Eight screens: the floor, the lounge, the corridor, the cage. In the corner one, a kid in a dark jacket looks at the camera.</p>'], ['ryo', 'Smile, Hayase.'], ['aoi', 'Don\u2019t. They record.']]);
     if (a === 'hs_tape') { if (s.loop) return talk([['', '<p class="dim">The deck is already feeding the old loop back to the monitors. The red lamp is steady.</p>'], ['ryo', 'Once is enough. They\u2019ll notice twice.']]);
@@ -82952,7 +82952,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function heat(d, why) { var s = st(), h0 = s.heat; s.heat = Math.max(0, Math.min(3, s.heat + d)); GB.heat = s.heat; if (s.heat !== h0) { sv(); evb('heat:' + s.heat + ':' + why); } heatDraw(); heatSight(); if (s.heat >= 3) later(300, function () { whenFree(siren); }); }
   GB.heatAdd = heat;
   var EXITS = GB.EXITS = {
-    sento: [[800, 1080, '\u25c2 Genkan \u00b7 Changing \u25b8'], [1600, 1080, '\u25c2 Changing \u00b7 Bath hall \u25b8'], [1600, 400, '\u25c2 Steam corridor \u00b7 Bath hall \u25b8'], [800, 400, '\u25c2 Boiler room', 'chute'], [440, 1330, '\u25be Lantern Alley'], [1500, 285, '\u25b4 Staff only']],
+    sento: [[800, 1080, '\u25c2 Entrance \u00b7 Changing \u25b8'], [1600, 1080, '\u25c2 Changing \u00b7 Bath hall \u25b8'], [1600, 400, '\u25c2 Steam corridor \u00b7 Bath hall \u25b8'], [800, 400, '\u25c2 Boiler room', 'chute'], [440, 1330, '\u25be Lantern Alley'], [1500, 285, '\u25b4 Staff only']],
     sentoU: [[1200, 1080, '\u25c2 Laundry \u00b7 Kitchen \u25b8'], [1200, 400, '\u25c2 Stairwell \u00b7 Storeroom \u25b8', 'uKey'], [1760, 815, '\u25b4 Storeroom \u00b7 Kitchen \u25be'], [440, 1330, '\u25be Steam corridor'], [180, 295, '\u25b4 Upstairs', 'uKey']],
     sentoK: [[1200, 1080, '\u25c2 G\u014dda\u2019s room \u00b7 Trophy corridor \u25b8'], [1760, 815, '\u25b4 Family altar \u00b7 Trophy corridor \u25be', 'kGuard'], [1200, 400, '\u25c2 Drying deck \u00b7 Family altar \u25b8', 'kAltar'], [440, 1330, '\u25be Downstairs'], [200, 295, '\u25be Coal chute', 'deck']] };
   function locked(k) { var e = E(), w = e.nqW || {}, f = c2S().f; if (k === 'chute') return !(w.chute || e.seal_sento); if (k === 'uKey') return !w.uKey; if (k === 'kGuard') return !(f.nq_k_0 && f.nq_k_1); if (k === 'kAltar') return !w.kKey; if (k === 'deck') return !w.deck; return false; }
@@ -83241,7 +83241,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function deckAdd(g) { var all = (g.deck || []).concat(g.hand || []), bk = all.filter(function (c) { return c && c.id === 's_bucket'; })[0], sm = all.filter(function (c) { return c && c.id === 's_steam'; })[0], n = 0;
     var cp = function (c, o) { var d = Object.assign({}, c, o || {}); d.u = (root.__g38U = (root.__g38U || 9000000) + 1); return d; };
     if (!g.deck) g.deck = []; var put = function (d) { g.deck.splice(Math.floor(Math.random() * (g.deck.length + 1)), 0, d); n++; };
-    if (bk) { put(cp(bk)); put(cp(bk)); } if (sm) put(cp(sm, { n: 'Stoke the Boiler', v: 7, fl: 'He opens the firebox. The steam thickens around him.' }));
+    if (bk) { put(cp(bk)); put(cp(bk)); } if (sm) put(cp(sm, { n: 'Feed the Boiler', v: 7, fl: 'He opens the firebox. The steam thickens around him.' }));
     evb('boss:deck:+' + n); return n; }
   /* his lines: evil by choice, no excuse accepted, no friendly ending (Erik: all main bosses are simply bad) */
   function godaIn() { var t = tier(), lost = REG.filter(function (R) { return GB.lost(R.k); })[0];
@@ -99807,7 +99807,7 @@ root.c2TerrOwner = c2TerrOwner;
   function brkDim() { var w = document.getElementById('world'); if (!w) return; var d = document.createElement('div'); d.className = 'liftdim'; d.style.cssText = 'position:absolute;inset:0;z-index:418;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(4,6,12,.55),rgba(2,3,8,.86));opacity:0';
     w.appendChild(d); if (d.animate) { var a = d.animate([{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], { duration: 5200, fill: 'forwards' }); a.onfinish = function () { d.remove(); }; } else later(5200, function () { d.remove(); }); }
   function liftBreaker() { var s = ST();
-    if (s.brk) { lv('brk:spent'); talk([['', 'The lever\u2019s down and taped over. Somebody rerouted the lift onto a spare line.'], ['ryo', 'Figures. Masa\u2019s guys only fix stuff when it\u2019s bad for me.']]); return true; }
+    if (s.brk) { lv('brk:spent'); talk([['', 'The lever\u2019s down and taped over. Somebody switched the lift onto a spare line.'], ['ryo', 'Figures. Masa\u2019s guys only fix stuff when it\u2019s bad for me.']]); return true; }
     s.brk = 1; var back = s.up > 0; if (back) s.up--; else s.hold = 1; sv(); lv('brk:pull:' + (back ? 'down' : 'hold') + ':' + s.up);
     try { var NS = root.FFF_NS; if (NS && NS.heat && NS.setHeat && E().run_fac === 'arc' && NS.heat() > 0) NS.setHeat(NS.heat() - 1, 'breaker'); } catch (e) {}
     snd('clash', 0.55); brkDim(); brkProp(); hud(true);
@@ -99850,11 +99850,11 @@ root.c2TerrOwner = c2TerrOwner;
 })(window);
 /* LIFT_END */
 /* NA_BEGIN (GGD-384, Erik Dec 14, 2026): Nails' arcade stakes, "The Toll", on EVERY route where the arcade is hostile (neo, dep, bat and solo; on the arc route Nails is Ryo's patron and nothing raids the arcade).
- * Nails collects a toll on every step. FAIL (live, line + chip bump): a street post or punk in the arcade spots Ryo (once per post per visit), starts a front fight, or Ryo loses / runs from one = TOLL +1 (0-3).
- *  EARN (clean win, path-neutral, c2CleanWin: no knockdown, or within 4 rounds, or a back strike): an arcade fight won clean = TOLL -1 and CHIT +1 (0-3).
+ * Nails collects a toll on every slip. FAIL (live, line + chip bump): a street post or punk in the arcade spots Ryo (once per post per visit), starts a front fight, or Ryo loses / runs from one = TOLL +1 (0-3).
+ *  EARN (clean win, path-neutral, c2CleanWin: no knockdown, or within 4 rounds, or a back strike): an arcade fight won clean = TOLL -1 and CLEAN WINS +1 (0-3).
  *  COOL (themed, path-free): the toll box by the gashapon. Tap it, pay 100 yen, one toll off (short on yen: "Can't pay, can't pass").
  *  BOSS (capped, recoverable): Nails +5 HP per toll (cap 2 = +10); Booth Punks join: 1 toll = one on round 3, 2 = one on round 2, 3 = two on round 2 and Nails opens (never past 3 foes);
- *  each chit = Ryo +2 Spirit (cap +6), 3 chits = one free redraw. Aoi recaps right before Nails. Save: c2S().e.nat {toll, chits, seen, box, rc}, every field defaults to 0.
+ *  each clean win = Ryo +2 Spirit (cap +6), 3 clean = one free redraw. Aoi recaps right before Nails. Save: c2S().e.nat {toll, clean, seen, box, rc}, every field defaults to 0.
  *  No bond path, bond step or Alley Cat is read anywhere here. Toll Lookout (prep/ggd388_enemies/toll_lookout): NOT wired (needs a full enemy registry, sprites, battle clips and portraits). */
 (function (root) { 'use strict';
   var NA_CAP = 3, NA_HP_CAP = 2, NA_SP_CAP = 6, NA = { hp: 5, sp: 2, redrawAt: 3, fee: 100, rounds: 4 };
@@ -99862,7 +99862,7 @@ root.c2TerrOwner = c2TerrOwner;
   var T = root.FFF_NA = { v: 1, CAP: NA_CAP, HP_CAP: NA_HP_CAP, SP_CAP: NA_SP_CAP, N: NA, BOX: BOX };
   function nv(k) { try { ev('world:toll:' + k); } catch (e) {} }
   function E() { var S = c2S(); S.e = S.e || {}; return S.e; }
-  function ST() { var e = E(); if (!e.nat || typeof e.nat !== 'object') e.nat = {}; var s = e.nat; s.toll = Math.max(0, Math.min(NA_CAP, s.toll | 0)); s.chits = Math.max(0, Math.min(NA_CAP, s.chits | 0)); if (!s.seen || typeof s.seen !== 'object') s.seen = {}; return s; }
+  function ST() { var e = E(); if (!e.nat || typeof e.nat !== 'object') e.nat = {}; var s = e.nat; s.toll = Math.max(0, Math.min(NA_CAP, s.toll | 0)); s.clean = Math.max(0, Math.min(NA_CAP, s.clean | 0)); if (!s.seen || typeof s.seen !== 'object') s.seen = {}; return s; }
   T.ST = ST;
   function room() { try { return c2Room(); } catch (e) { return null; } }
   function on() { try { var e = E(); return (typeof chN !== 'function' || chN() === 2) && !e.seal_arcade && e.run_fac !== 'arc'; } catch (e2) { return false; } }
@@ -99883,44 +99883,46 @@ root.c2TerrOwner = c2TerrOwner;
 
   /* ================= the counter ================= */
   var TOLL_SAY = {
-    spot: [[['aoi', 'A booth man saw us. He chits the toll to us. One Booth Punk will be waiting on Nails\u2019 round three.']], [['aoi', 'Spotted. The booths write it down. That\u2019s a step we owe.']]],
-    front: [[['aoi', 'They\u2019ll make us pay for that scuffle. Nails counts every step.']]],
-    lose: [[['aoi', 'He chits the toll to us. Pay the box by the gashapon or Nails collects in person.']]] };
+    spot: [[['aoi', 'A booth man saw us. That\u2019s a toll on us. One Booth Punk will be waiting on Nails\u2019 round three.']], [['aoi', 'Spotted. The booths write it down. That\u2019s a toll we owe.']]],
+    front: [[['aoi', 'They\u2019ll make us pay for that fight. Nails counts every toll.']]],
+    lose: [[['aoi', 'That\u2019s another toll on us. Pay the box by the capsule machine or Nails collects in person.']]] };
   function tollUp(why, key) { var s = ST(); if (key) { if (s.seen[key]) { nv('toll:seen:' + why + ':' + key); return s.toll; } s.seen[key] = 1; }
     if (s.toll >= NA_CAP) { sv(); nv('toll:cap:' + why); return s.toll; }
     s.toll++; sv(); nv('toll:' + why + ':' + s.toll); hud(true); snd('alert', 0.35); tollBeat();
-    var a = TOLL_SAY[why] || TOLL_SAY.lose; var line = a[(s.toll + s.chits) % a.length];
-    if (s.toll >= NA_CAP) line = line.concat([['aoi', 'Three steps owed. He\u2019ll open the fight with a free swing, Ryo. Pay the box.']]);
+    var a = TOLL_SAY[why] || TOLL_SAY.lose; var line = a[(s.toll + s.clean) % a.length];
+    if (s.toll >= NA_CAP) line = line.concat([['aoi', 'Three tolls owed. He\u2019ll open the fight with a free swing, Ryo. Pay the box.']]);
     say(line); return s.toll; }
   function tollBeat() { try { var w = document.getElementById('world'); if (!w) return; css(); var d = document.createElement('div'); d.className = 'natbeat'; d.innerHTML = '<i></i><span>THE BOOTH WRITES YOU UP</span>'; w.appendChild(d);
       if (d.animate) { var a = d.animate([{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'translateY(0)', offset: 0.15 }, { opacity: 1, transform: 'translateY(-10px)', offset: 0.75 }, { opacity: 0, transform: 'translateY(-34px)' }], { duration: 2400, fill: 'forwards' }); a.onfinish = function () { d.remove(); }; } else later(2400, function () { d.remove(); }); } catch (e) {} }
-  var CHIT_SAY = [[['ryo', 'Tell Nails the toll booth\u2019s staff only. Rest of the night, he\u2019s short a man.']], [['ryo', 'Pay it yourself, pal. I\u2019m not the one with the broken nails.']], [['ryo', 'That one\u2019s off my book. Add it to yours.']]];
-  function chitUp(how) { var s = ST(); var had = s.toll; if (s.toll > 0) s.toll--; if (s.chits < NA_CAP) s.chits++; sv(); nv('chit:' + how + ':' + s.chits + ':' + s.toll); hud(true); snd('pickup', 0.45);
-    var line = CHIT_SAY[(s.chits - 1) % CHIT_SAY.length]; if (s.chits >= NA.redrawAt) line = line.concat([['aoi', 'Three chits. His book is short. Make him feel it.']]); say(line); return s.chits; }
-  T.toll = tollUp; T.chit = chitUp;
+  var CLEAN_SAY = [[['ryo', 'Tell Nails the toll booth\u2019s staff only. Rest of the night, he\u2019s short a man.']], [['ryo', 'Pay it yourself, pal. I\u2019m not the one with the broken nails.']], [['ryo', 'That one\u2019s off my book. Add it to yours.']]];
+  function cleanUp(how) { var s = ST(); var had = s.toll; if (s.toll > 0) s.toll--; if (s.clean < NA_CAP) s.clean++; sv(); nv('clean:' + how + ':' + s.clean + ':' + s.toll); hud(true); snd('pickup', 0.45);
+    var line = CLEAN_SAY[(s.clean - 1) % CLEAN_SAY.length]; if (s.clean >= NA.redrawAt) line = line.concat([['aoi', 'Three clean wins. His book is short. Make him feel it.']]); say(line); return s.clean; }
+  T.toll = tollUp; T.clean1 = cleanUp;
   var KD = C2CW; /* the shared clean win (C2CW_BEGIN) */
   function naKeys(c) { var ks = c ? (c.dgks || (c.dgk ? [c.dgk] : [])) : []; return ks.filter(function (k) { return /^lm(door)?_arcade(_\d+)?$/.test(String(k)); }); }
   T.clean = function (win, st0, c) { var r = c2CleanWin(win, st0, c); T.last = C2CW.last; return r; };
 
   /* ================= the boss fight: HP, Booth Punks, the free move, Spirit, redraw, the recap ================= */
-  function naBossCtx(ctx) { var s = ST(), n = Math.min(s.toll, NA_HP_CAP); ctx.naBoss = 1; ctx.naHp = NA.hp * n; ctx.naChits = s.chits;
+  function naBossCtx(ctx) { var s = ST(), n = Math.min(s.toll, NA_HP_CAP); ctx.naBoss = 1; ctx.naHp = NA.hp * n; ctx.naClean = s.clean;
     if (!ctx.joinIn && s.toll >= 1) ctx.joinIn = { id: 'c2_punk', round: s.toll >= 2 ? 2 : 3, n: s.toll >= 3 ? 2 : 1, nm: 'Booth Punk', line: (s.toll >= 3 ? 'Two Booth Punks step up' : 'A Booth Punk steps up') + ' on round ' + (s.toll >= 2 ? 2 : 3) + '.' };
-    if (s.toll >= NA_CAP) ctx.foeOpen = 1; nv('boss:' + s.toll + ':' + s.chits + ':+' + ctx.naHp + (ctx.foeOpen ? ':free' : '')); return ctx; }
-  function naPst(pst) { try { if (!pst || !on()) return pst; var n = ST().chits; if (n) pst.spPlus = (pst.spPlus | 0) + Math.min(NA_SP_CAP, n * NA.sp); if (n >= NA.redrawAt) pst.freeDisc = Math.max(pst.freeDisc | 0, 1); } catch (e) {} return pst; }
+    if (s.toll >= NA_CAP) ctx.foeOpen = 1; nv('boss:' + s.toll + ':' + s.clean + ':+' + ctx.naHp + (ctx.foeOpen ? ':free' : '')); return ctx; }
+  function naPst(pst) { try { if (!pst || !on()) return pst; var n = ST().clean; if (n) pst.spPlus = (pst.spPlus | 0) + Math.min(NA_SP_CAP, n * NA.sp); if (n >= NA.redrawAt) pst.freeDisc = Math.max(pst.freeDisc | 0, 1); } catch (e) {} return pst; }
   root.naPst = naPst;
   var NUMW = ['No', 'One', 'Two', 'Three'];
-  function naRecap(done) { var s = ST(), t = s.toll, c = s.chits, L1;
-    if (!t && !c) L1 = [['aoi', 'No steps owed, no chits. The booths never wrote us up. It\u2019s just him.'], ['mb2_arcade', 'Not a single step owed. Hm. A quiet customer.']];
-    else if (!t) L1 = [['aoi', 'No steps owed. ' + NUMW[c] + (c === 1 ? ' chit' : ' chits') + ' off his book. He\u2019ll feel every one.'], ['mb2_arcade', 'My book\u2019s short. Somebody\u2019s been busy.']];
-    else L1 = [['aoi', NUMW[t] + (t === 1 ? ' step' : ' steps') + ' owed.' + (c ? ' ' + NUMW[c] + (c === 1 ? ' chit' : ' chits') + ' in our pocket.' : '') + (t >= NA_CAP ? ' He opens with a free swing.' : ' Booth Punks are waiting.')], ['mb2_arcade', (t >= 2 ? 'Two steps you owe. My Booth Punks are counting.' : 'You owe me ' + t + ' step. My booths wrote you up.')]];
+  function naRecap(done) { var s = ST(), t = s.toll, c = s.clean, L1;
+    if (!t && !c) L1 = [['aoi', 'Nothing owed, no clean wins yet. The booths never wrote us up. It\u2019s just him.'], ['mb2_arcade', 'Not a single toll owed. Hm. A quiet customer.']];
+    else if (!t) L1 = [['aoi', 'Nothing owed. ' + NUMW[c] + (c === 1 ? ' clean win' : ' clean wins') + ' on our side. He\u2019ll feel every one.'], ['mb2_arcade', 'My book\u2019s short. Somebody\u2019s been busy.']];
+    else L1 = [['aoi', 'Nails is owed ' + NUMW[t].toLowerCase() + (t === 1 ? ' toll.' : ' tolls.') + (c ? ' But we\u2019ve got ' + NUMW[c].toLowerCase() + (c === 1 ? ' clean win' : ' clean wins') + ' on our side.' : '') + (t >= NA_CAP ? ' He opens with a free swing.' : ' Booth Punks are waiting.')], ['mb2_arcade', (t >= 2 ? 'Two tolls you owe. My Booth Punks are counting.' : 'You owe me ' + t + ' toll. My booths wrote you up.')]];
     var n = []; var hp = NA.hp * Math.min(t, NA_HP_CAP);
     n.push(t ? t + ' owed: Nails +' + hp + ' HP, ' + (t >= NA_CAP ? 'two Booth Punks on round 2, free opening move' : 'a Booth Punk on round ' + (t >= 2 ? 2 : 3)) : '0 owed: Nails as he is');
-    n.push(c ? c + ' chits: Ryo +' + Math.min(NA_SP_CAP, c * NA.sp) + ' Spirit' + (c >= NA.redrawAt ? ', 1 free redraw' : '') : '0 chits');
+    n.push(c ? c + ' clean wins: Ryo +' + Math.min(NA_SP_CAP, c * NA.sp) + ' Spirit' + (c >= NA.redrawAt ? ', 1 free redraw' : '') : '0 clean wins');
     var lines = L1.concat([['', '<p class="dim">THE TOLL \u00b7 ' + n.join(' \u00b7 ') + '</p>'], ['ryo', t >= NA_CAP ? 'He gets one free swing. Fine. He only gets one.' : 'Keep the change, Nails. I\u2019m here for the medallion.']]);
+    /* a knocked-out Booth Punk from the fight just before still lies at Ryo's feet: clear plain KO bodies before the scene (boss bodies carry data-npc and stay) */
+    try { [].forEach.call(document.querySelectorAll('.c2lie:not([data-npc])'), function (el) { el.classList.add('fade'); el.style.display = 'none'; }); } catch (e0) {}
     nv('recap:' + t + ':' + c); talk(lines, done); }
   T.recap = naRecap;
   if (typeof fight === 'function') { var fg0 = fight; fight = function (grp, boss, ctx) { var self = this, args = arguments;
-      try { if (ctx && on() && ctx.mini === 'mb2_arcade' && ctx.c2lm === 'arcade') { naBossCtx(ctx); var s = ST(), sig = s.toll + ':' + s.chits; if (s.rc !== sig && !W.dlg) { s.rc = sig; sv(); naRecap(function () { fg0.apply(self, args); }); return; } }
+      try { if (ctx && on() && ctx.mini === 'mb2_arcade' && ctx.c2lm === 'arcade') { naBossCtx(ctx); var s = ST(), sig = s.toll + ':' + s.clean; if (s.rc !== sig && !W.dlg) { s.rc = sig; sv(); naRecap(function () { fg0.apply(self, args); }); return; } }
         else if (ctx && on() && naKeys(ctx).length) c2CwStart(); } catch (e) { nv('err:fight:' + (e && e.message)); }
       return fg0.apply(this, arguments); }; }
   var U0 = root.FFF_UI; if (U0 && typeof U0.startMatch === 'function') { var sm0 = U0.startMatch; U0.startMatch = function (me, story) { var r = sm0.apply(this, arguments);
@@ -99929,7 +99931,7 @@ root.c2TerrOwner = c2TerrOwner;
   /* the fight result (c2Back is every Ch2 dungeon fight's end) */
   if (typeof c2Back === 'function') { var cb0 = c2Back; c2Back = function (win, st0) { var r = cb0.apply(this, arguments);
       try { var c = (st0 && st0.ctx) || {}, ks = naKeys(c); if (ks.length && on()) { c2CwStop(); var w = !!win && !(st0 && st0.escaped);
-          if (w) { if (T.clean(w, st0, c)) chitUp('fight'); else nv('win:messy:' + ks[0] + ':' + JSON.stringify(T.last)); }
+          if (w) { if (T.clean(w, st0, c)) cleanUp('fight'); else nv('win:messy:' + ks[0] + ':' + JSON.stringify(T.last)); }
           else tollUp('lose', ks[0]); } } catch (e) { nv('err:back:' + (e && e.message)); }
       return r; }; }
   /* the booths: HPC posts lm_arcade_N spot Ryo (the "!") or start a front fight */
@@ -99962,18 +99964,18 @@ root.c2TerrOwner = c2TerrOwner;
     if (on()) D.spots.push({ id: 'na_box', r: BOX.r.slice(), at: BOX.at.slice(), face: BOX.face, lab: 'Look' });
     try { if (typeof glintQuiet === 'function') glintQuiet(D.id, ['na_box']); } catch (e) {} }
   function payBox() { var s = ST(); var yen = SAVE.items | 0;
-    if (s.toll <= 0) { nv('box:none'); talk([['', 'A red lacquer toll box on a post. A slot, a brass padlock, a plate: \u901a\u884c\u6599 \u00a5100.'], ['aoi', 'We don\u2019t owe a step. Keep your coins.']]); return true; }
-    if (yen < NA.fee) { nv('box:short'); talk([['', 'A red lacquer toll box. The plate says \u00a5100 a step.'], ['ryo', 'Tch. Can\u2019t pay\u2026'], ['aoi', 'Can\u2019t pay, can\u2019t pass. Find a hundred yen, Ryo.']]); return true; }
+    if (s.toll <= 0) { nv('box:none'); talk([['', 'A red toll box on a post. A slot, a brass padlock, a plate: \u901a\u884c\u6599 \u00a5100.'], ['aoi', 'We don\u2019t owe a toll. Keep your coins.']]); return true; }
+    if (yen < NA.fee) { nv('box:short'); talk([['', 'A red toll box. The plate says \u00a5100 a toll.'], ['ryo', 'Tch. Can\u2019t pay\u2026'], ['aoi', 'Can\u2019t pay, can\u2019t pass. Find a hundred yen, Ryo.']]); return true; }
     SAVE.items = Math.max(0, yen - NA.fee); s.toll--; s.box = (s.box | 0) + 1; sv(); try { if (typeof hud === 'function') hud(); if (typeof bumpItems === 'function') bumpItems(); } catch (e) {}
     nv('box:pay:' + s.toll); snd('pickup', 0.5); boxProp(); hudN(true);
-    talk([['', 'A hundred yen drops down the slot. The padlock clicks. Somewhere in the booths, a pen crosses a line out.'], ['ryo', 'One step paid. Don\u2019t spend it all in one place.'], ['aoi', s.toll ? NUMW[s.toll] + (s.toll === 1 ? ' step' : ' steps') + ' still owed.' : 'Book\u2019s clear. Nothing owed.']]);
+    talk([['', 'A hundred yen drops down the slot. The padlock clicks. Somewhere in the booths, a pen crosses a line out.'], ['ryo', 'One toll paid. Don\u2019t spend it all in one place.'], ['aoi', s.toll ? NUMW[s.toll] + (s.toll === 1 ? ' toll' : ' tolls') + ' still owed.' : 'Book\u2019s clear. Nothing owed.']]);
     return true; }
   T.pay = payBox;
   if (typeof c2Act === 'function') { var act0 = c2Act; c2Act = function (a) { try { if (a === 'na_box' && on() && room() === BOX.room) { if (!busy()) payBox(); return; } } catch (e) { nv('err:act:' + (e && e.message)); } return act0.apply(this, arguments); }; }
   var glOk = 0; function glintUp() { if (glOk || typeof glintReg !== 'function' || typeof glintAt !== 'function') return; glOk = 1;
     glintReg('na_box', function () { if (!on() || room() !== BOX.room) return; glintAt(BOX.draw[0] + BOX.draw[2] / 2, BOX.draw[1] + 40, 'look', 'na:box'); }); }
 
-  /* ================= the chip: TOLL (crimson coins, 0-3) / CHITS (gold diamonds, 0-3) ================= */
+  /* ================= the chip: TOLL (crimson coins, 0-3) / CLEAN WINS (gold diamonds, 0-3) ================= */
   function css() { if (document.getElementById('natCss')) return; var st = document.createElement('style'); st.id = 'natCss'; st.textContent = [
     '#natStk{position:absolute;right:8px;top:calc(env(safe-area-inset-top,0px) + 94px);z-index:420;pointer-events:none;display:none;align-items:center;gap:7px;font:800 11px/1 system-ui,sans-serif;color:#f8e0e0;background:linear-gradient(rgba(44,14,18,.94),rgba(20,8,10,.94));border-radius:13px;padding:6px 9px;box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 0 0 1.5px #d02a3a}',
     '#natStk.on{display:flex}#natStk b{font-size:7.5px;letter-spacing:.12em;color:#ff8a94;margin-right:1px}',
@@ -99991,8 +99993,8 @@ root.c2TerrOwner = c2TerrOwner;
   function paused() { try { var p = document.getElementById('wpause'); return !!(W.paused || (p && p.classList.contains('on'))); } catch (e) { return false; } }
   function hudN(bump) { try { var show = live() && !W.dlg && !W.cut && !paused(); /* never over a dialogue box, a cutscene or the Map */
       if (!CHIP || !CHIP.isConnected) { if (!show) return; css(); var host = document.getElementById('world') || document.body; CHIP = document.createElement('div'); CHIP.id = 'natStk'; CHIP.setAttribute('aria-label', 'The Toll'); host.appendChild(CHIP); lastSig = ''; lastOn = null; }
-      var s = ST(), sig = s.toll + ':' + s.chits; if (sig !== lastSig) { lastSig = sig;
-        CHIP.innerHTML = '<b>TOLL</b><span class="g">' + [0, 1, 2].map(function (i) { return '<i class="tl' + (i < s.toll ? ' on' : '') + '"></i>'; }).join('') + '</span><span class="sep"></span><b>CHITS</b><span class="g">' + [0, 1, 2].map(function (i) { return '<i class="ch' + (i < s.chits ? ' on' : '') + '"></i>'; }).join('') + '</span>'; }
+      var s = ST(), sig = s.toll + ':' + s.clean; if (sig !== lastSig) { lastSig = sig;
+        CHIP.innerHTML = '<b>TOLL</b><span class="g">' + [0, 1, 2].map(function (i) { return '<i class="tl' + (i < s.toll ? ' on' : '') + '"></i>'; }).join('') + '</span><span class="sep"></span><b>CLEAN WINS</b><span class="g">' + [0, 1, 2].map(function (i) { return '<i class="ch' + (i < s.clean ? ' on' : '') + '"></i>'; }).join('') + '</span>'; }
       if (show !== lastOn) { lastOn = show; CHIP.classList.toggle('on', show); }
       if (bump && show && CHIP.animate) { CHIP.classList.remove('bump'); void CHIP.offsetWidth; CHIP.classList.add('bump'); } } catch (e) { nv('err:hud:' + (e && e.message)); } }
   function hud(b) { hudN(b); boxProp(); }
