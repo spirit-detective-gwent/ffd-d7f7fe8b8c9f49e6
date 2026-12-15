@@ -57609,6 +57609,14 @@ function camPan(to, o, done) {
       return c;
     }
     NQ.facTomeNoren = facTomeNoren;
+    function dressUBench(g) { var x = 1390, w = 260;
+      H.sh(g, x - 4, 1196, w + 8, 44);
+      box(g, x + 12, 1212, 16, 18, '#5a3a26', 2, 2); box(g, x + w - 28, 1212, 16, 18, '#5a3a26', 2, 2);
+      box(g, x + 8, 1202, w - 16, 12, '#7b5336', 3, 2.5);
+      box(g, x, 1180, w, 22, '#b98a5a', 4, 3);
+      g.strokeStyle = 'rgba(60,36,20,.55)'; g.lineWidth = 2; [x + w / 3, x + 2 * w / 3].forEach(function (px) { g.beginPath(); g.moveTo(px, 1182); g.lineTo(px, 1200); g.stroke(); });
+      for (var tw = 0; tw < 3; tw++) { box(g, x + 22, 1170 - tw * 9, 62, 10, tw % 2 ? '#d8d2c2' : '#f1ecde', 2, 1.5); g.fillStyle = '#3a6fa0'; g.fillRect(x + 22, 1173 - tw * 9, 62, 2); }
+      box(g, x + 196, 1166, 18, 14, '#9aa1a8', 3, 2); H.paper(g, x + 150, 1166, 30, 20, 0.05, 3, '#f4d9a0'); jp(g, '\u4f11', x + 165, 1176, 11, '#7b2a22'); }
     function dressU(g) { var R = H.rng(91);
       /* U4 · stairwell: the cracked third stair, the wall phone, fuse box and wires, lost-and-found, tied newspapers */
       H.wear(g, 90, 0, 1180, 300, 26, 61, '70,50,30'); H.wear(g, 90, 300, 1180, 820, 40, 62);
@@ -57700,9 +57708,9 @@ function camPan(to, o, done) {
       H.bulb(g, 640, 1060, 60); H.pool(g, 640, 1180, 280, 120, 'rgba(255,200,130,.14)'); H.vig(g, 90, 900, 1180, 1340, 0.52);
     }
     var pu0 = PAINT.sentoU, pk0 = PAINT.sentoK;
-    PAINT.sentoU = function (g) { pu0(g); try { dressU(g); } catch (eD) { ev('world:nq:err:dress:sentoU:' + (eD && eD.message)); } };
+    PAINT.sentoU = function (g) { pu0(g); try { dressU(g); dressUBench(g); } catch (eD) { ev('world:nq:err:dress:sentoU:' + (eD && eD.message)); } };
     PAINT.sentoK = function (g) { pk0(g); try { dressK(g); } catch (eD) { ev('world:nq:err:dress:sentoK:' + (eD && eD.message)); } };
-    [[265, 725, 340, 775], [850, 715, 950, 790], [1080, 670, 1130, 730], [2140, 320, 2305, 532], [1450, 648, 1562, 762], [2120, 600, 2200, 700], [360, 1050, 452, 1120], [940, 1050, 1080, 1100], [1640, 930, 1780, 1010], [2230, 920, 2305, 1062], [1250, 1216, 1352, 1332], [2208, 1200, 2302, 1302]].forEach(function (b) { UB.push(b); });
+    [[265, 725, 340, 775], [850, 715, 950, 790], [1080, 670, 1130, 730], [2140, 320, 2305, 532], [1450, 648, 1562, 762], [2120, 600, 2200, 700], [360, 1050, 452, 1120], [940, 1050, 1080, 1100], [1640, 930, 1780, 1010], [2230, 920, 2305, 1062], [1250, 1216, 1352, 1332], [2208, 1200, 2302, 1302], [1390, 1170, 1650, 1230]].forEach(function (b) { UB.push(b); });
     [[1000, 315, 1162, 425], [140, 738, 302, 782], [876, 744, 928, 778], [2208, 318, 2292, 402], [1270, 728, 1330, 792], [1296, 1250, 1612, 1338], [2245, 925, 2308, 1185], [1676, 1276, 1724, 1330], [620, 916, 704, 990], [100, 1120, 172, 1180]].forEach(function (b) { KB.push(b); });
     /* two of G\u014dda's bath boys at work (the laundry, the storeroom): posed, not looking for a fight */
     var wp0 = wingPop; wingPop = function (k) { wp0(k); try { if (k === 'sentoU' && !(root.FFF_HPC && root.FFF_HPC.wingOwn('sentoU'))) { [[220, 1112], [2230, 580]].forEach(function (p) { var a = npc('c2_hustler', p[0], p[1], -Math.PI / 2); a.nqAmb = 1; WN.npc.push(a); }); } } catch (eA) {} }; NQ.wingPop = wingPop;
@@ -83329,7 +83337,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     g.fillStyle = '#d6d9de'; g.beginPath(); g.arc(cx, cy, 5, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.ellipse(w * 0.2, hh * 0.9, w * 0.14, 5, 0, 0, 7); g.fill();
     h.appendChild(cv); VEL = cv; evb('valve:prop'); }
   var vgl = 0; function valveGlint() { if (vgl || typeof glintReg !== 'function' || typeof glintAt !== 'function') return; vgl = 1; try { var Dk = D('sento'); if (Dk && typeof glintQuiet === 'function') glintQuiet(Dk.id, ['gb_valve']); } catch (e) {}
-    glintReg('gbvalve', function () { if (room() !== 'sento' || !inBath()) return; glintAt(VLV.box[0] + VLV.box[2] - 12, VLV.box[1] + 26, 'look', 'gb:valve'); }); }
+    glintReg('gbvalve', function () { if (room() !== 'sento' || !inBath()) return; glintAt(VLV.box[0] + VLV.box[2] - 12, VLV.box[1] + 26, 'look', 'gb:valve'); }); glintReg('gbspots', function () { if (!inBath()) return; var Dk = D(room()); if (!Dk || !Dk.spots) return; Dk.spots.forEach(function (q) { if (!/^(nq_lore_(?!chain)|gb_milk|gb_miso|gb_rest)/.test(q.id)) return; glintAt((q.r[0] + q.r[2]) / 2, (q.r[1] + q.r[3]) / 2, 'look', 'gb:' + q.id); }); }); }
   function valve() { var s = st(); if (room() !== 'sento') return;
     if (s.vlv) { talk([['', 'The wheel is spun shut. It\u2019ll take another whistle to wind it open again.'], ['ryo', 'Fine. Next time the kettle screams, I\u2019m back.']]); return; }
     s.vlv = 1; sv(); GB.steamUntil = performance.now() + 10000; evb('valve:pull'); heat(-1, 'valve'); try { sfx('door', { gain: 0.5 }); } catch (e) {}
@@ -83339,21 +83347,36 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
 
   /* ---------------- 7. Flip's red rag on the drying deck (bond step 4): the deck look ties it; the chute opens after ---------------- */
 
+  /* GGD-388: the bathhouse's own floor plan (three rooms, the safe staff side, Goda's hall) */
+  var BM = { sentoK: [0, 0], sentoU: [0, 1.0], sento: [1.1, 1.0] }, BMS = { sentoK: 'Upstairs', sentoU: 'Staff side', sento: 'Bath hall' }, BML = [['sentoK', 'sentoU'], ['sentoU', 'sento']];
+  function bmCell(k) { var p = BM[k]; return [p[0], p[1] * 0.85, p[0] + 1, p[1] * 0.85 + 0.72]; }
+  function bathSeen() { var e = st(); e.seen = e.seen || {}; e.seen.sento = 1; return e.seen; }
+  function bathMap() { var cur = room(), S = bathSeen(); if (cur && BM[cur]) S[cur] = 1; var h = '<div class="pmap lmap bmap"><svg viewBox="-0.12 -0.12 2.24 1.8" preserveAspectRatio="xMidYMid meet" aria-label="Kitsune-no-Yu floor plan">';
+    BML.forEach(function (L) { var a = bmCell(L[0]), b = bmCell(L[1]); if (!(S[L[0]] || S[L[1]])) return; h += '<line class="dl" x1="' + ((a[0] + a[2]) / 2).toFixed(3) + '" y1="' + ((a[1] + a[3]) / 2).toFixed(3) + '" x2="' + ((b[0] + b[2]) / 2).toFixed(3) + '" y2="' + ((b[1] + b[3]) / 2).toFixed(3) + '"/>'; });
+    Object.keys(BM).forEach(function (k) { var c = bmCell(k), sn = !!S[k], w = c[2] - c[0], hh = c[3] - c[1];
+      h += '<rect class="' + (sn ? 'seen' : 'unk') + (k === 'sentoU' ? ' safe' : '') + (k === cur ? ' cur' : '') + (k === 'sento' ? ' boss' : '') + '" x="' + c[0].toFixed(3) + '" y="' + c[1].toFixed(3) + '" width="' + w.toFixed(3) + '" height="' + hh.toFixed(3) + '" rx="0.06"/>';
+      h += '<text class="' + (sn ? '' : 'q') + '" x="' + (c[0] + w / 2).toFixed(3) + '" y="' + (c[1] + hh / 2 + 0.06).toFixed(3) + '">' + (sn ? BMS[k] : '?') + '</text>'; });
+    if (cur && BM[cur] && W.ryo) { var c2 = bmCell(cur), yx = c2[0] + Math.max(0, Math.min(1, W.ryo.x / 2400)) * (c2[2] - c2[0]), yy = c2[1] + Math.max(0, Math.min(1, W.ryo.y / 1400)) * (c2[3] - c2[1]); h += '<circle class="you" cx="' + yx.toFixed(3) + '" cy="' + yy.toFixed(3) + '" r="0.075"/>'; }
+    var n = Object.keys(BM).filter(function (k) { return S[k]; }).length; evb('map:open:' + cur + ':' + n);
+    return h + '</svg></div><p class="pnote">Kitsune-no-Yu \u00b7 ' + n + '/3 rooms seen \u00b7 <b class="yo">\u25cf</b> you \u00b7 <b class="sf">\u25a0</b> safe room (staff side) \u00b7 <b class="bs">\u25a0</b> G\u014dda. Leave by the front door.</p>'; }
+  function bathMapCss() { if (document.getElementById('gbMapCss')) return; var z = document.createElement('style'); z.id = 'gbMapCss'; z.textContent = '.lmap.bmap line.dl{stroke:#d8b98a;stroke-width:.05;opacity:.55}.lmap.bmap text{font-size:.15px}.lmap.bmap text.q{fill:rgba(255,255,255,.35);font-size:.22px}.pnote b.yo{color:#ffd34d}.pnote b.bs{color:#d2a0ff}'; document.head.appendChild(z); }
+  if (typeof c2Map === 'function') { var gbMap0 = c2Map; c2Map = function () { try { if (inBath()) { bathMapCss(); return bathMap(); } } catch (e) { evb('err:map:' + (e && e.message)); } return gbMap0.apply(this, arguments); }; }
+  if (typeof c2Frame === 'function') { var gbFr0 = c2Frame; c2Frame = function () { var r = gbFr0.apply(this, arguments); try { if (inBath()) bathSeen()[room()] = 1; } catch (e) {} return r; }; }
   /* ---------------- 8. spots: heal spots (receipts), Hirata, the PA panel ---------------- */
   function D(k) { try { return INT[C2R[k]]; } catch (e) { return null; } }
   var VLV = GB.VLV = { r: [900, 215, 1020, 300], at: [960, 400], face: 3, box: [926, 222, 68, 78] }; /* steam corridor (D), the pipe wall left of the lore valve; walkable floor y 400, clear of both doors and the two posts */
   var SPOTS = { sento: [{ id: 'gb_valve', r: VLV.r.slice(), at: VLV.at.slice(), face: 3, lab: 'Look' }, { id: 'gb_milk', r: [1420, 930, 1500, 1010], at: [1460, 1060], face: 0, lab: 'Milk fridge' }],
-    sentoU: [{ id: 'gb_miso', r: [1240, 930, 1600, 1010], at: [1420, 1060], face: 0, lab: 'Miso pot' }, { id: 'gb_hirata', r: [1920, 700, 2000, 790], at: [1960, 800], face: 0, lab: 'Talk' }],
+    sentoU: [{ id: 'gb_miso', r: [1240, 930, 1600, 1010], at: [1420, 1060], face: 0, lab: 'Miso pot' }, { id: 'gb_hirata', r: [1920, 700, 2000, 790], at: [1960, 800], face: 0, lab: 'Talk' }, { id: 'gb_rest', r: [1390, 1170, 1650, 1230], at: [1520, 1130], face: 2, lab: 'Rest' }],
     sentoK: [{ id: 'gb_pa', r: [1500, 930, 1680, 1010], at: [1590, 1060], face: 0, lab: 'PA panel' }] };
   Object.keys(SPOTS).forEach(function (k) { var d = D(k); if (!d || !d.spots) return; SPOTS[k].forEach(function (p) { if (!d.spots.some(function (q) { return q.id === p.id; })) d.spots.push(p); }); });
   function spotOk(a) { var s = st(); if (!gbRun() || E().seal_sento) return false; if (a === 'gb_hirata') return nailsRun() && !s.hir; if (a === 'gb_pa') return nailsRun() && !s.cut; return true; }
   if (typeof c2Tags === 'function') { var tg0 = c2Tags; c2Tags = function () { var out = tg0.apply(this, arguments); try { if (out) out = out.filter(function (t) { var m = t && t.key && /:(gb_[a-z]+)$/.exec(t.key); return !m || spotOk(m[1]); }); } catch (e) {} return out; }; }
   if (typeof c2ActC === 'function') { var ac0 = c2ActC; c2ActC = function (k, a) { try { if (/^gb_/.test(a || '') && gbRun()) { act(a); return true; } } catch (e) { evb('err:act:' + (e && e.message)); } return ac0.apply(this, arguments); }; }
-  function act(a) { evb('act:' + a); if (!spotOk(a)) return; if (a === 'gb_valve') return valve(); if (a === 'gb_milk' || a === 'gb_miso') return heal(a); if (a === 'gb_hirata') return hirTalk(); if (a === 'gb_pa') return cutSale(); }
+  function act(a) { evb('act:' + a); if (!spotOk(a)) return; if (a === 'gb_valve') return valve(); if (a === 'gb_milk' || a === 'gb_miso' || a === 'gb_rest') return heal(a); if (a === 'gb_hirata') return hirTalk(); if (a === 'gb_pa') return cutSale(); }
   /* receipts (draft B1 "Bells"): healing writes a receipt on the PA; 3 receipts and the Tab starts early */
-  function heal(a) { var s = st(); if (SAVE.hp >= MAXHP) { say0([['aoi', a === 'gb_milk' ? 'You\u2019re fine. Every bottle we open goes on somebody\u2019s tab.' : 'Save it. Tome\u2019s pot writes a receipt too.']]); return; }
-    var h0 = SAVE.hp; SAVE.hp = Math.min(MAXHP, SAVE.hp + 10); try { hud(); } catch (e) {} try { if (typeof vitFlo === 'function') vitFlo('hp', SAVE.hp - h0); } catch (e) {} try { AU.play('pl_heal'); } catch (e) {}
-    s.rc = (s.rc | 0) + 1; sv(); evb('receipt:' + s.rc); pa('COUNTER', (a === 'gb_milk' ? 'One coffee milk' : 'One bowl of miso') + '. On the tab. Receipt ' + s.rc + ' of 3.', s.rc >= 3);
+  function heal(a) { var s = st(); if (a === 'gb_rest' && SAVE.hp >= MAXHP) { say0([['aoi', 'You\u2019re not hurt. Save the bench for when you are.']]); return; } if (SAVE.hp >= MAXHP) { say0([['aoi', a === 'gb_milk' ? 'You\u2019re fine. Every bottle we open goes on somebody\u2019s tab.' : 'Save it. Tome\u2019s pot writes a receipt too.']]); return; }
+    var h0 = SAVE.hp; SAVE.hp = Math.min(MAXHP, SAVE.hp + (a === 'gb_rest' ? MAXHP : 10)); try { hud(); } catch (e) {} try { if (typeof vitFlo === 'function') vitFlo('hp', SAVE.hp - h0); } catch (e) {} try { AU.play('pl_heal'); } catch (e) {}
+    s.rc = (s.rc | 0) + 1; sv(); evb('receipt:' + s.rc); pa('COUNTER', (a === 'gb_milk' ? 'One coffee milk' : a === 'gb_rest' ? 'A rest on Tome\u2019s bench' : 'One bowl of miso') + '. On the tab. Receipt ' + s.rc + ' of 3.', s.rc >= 3);
     if (s.rc >= 3) { s.rc = 0; sv(); var R = nextReg(); if (R && !s.cut) later(1400, function () { whenFree(function () { evb('receipt:tab'); tabStart(R); }); }); } }
   /* Hirata (bond step 2): drop the clerk, then walk him out through the laundry. A cone touching him = Heat +1. */
   var HIR = null;
