@@ -57957,6 +57957,14 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     ellipse(g, 200, 200, 22, 22, '#f4ead2', INK, 2.5);
     g.strokeStyle = INK; g.lineWidth = 2;
     g.beginPath(); g.moveTo(200, 200); g.lineTo(200, 188); g.moveTo(200, 200); g.lineTo(210, 204); g.stroke();
+    /* GGD-388 step 5 (Erik Dec 15): a small round wooden stool on the customer side, east of the order spot, where Gen sits (footprint [1050,696,50,30], solid in INT.block) */
+    ellipse(g, 1075, 724, 32, 8, 'rgba(40,24,18,.28)', 0, 0);
+    [[1058, 697, 1049, 724], [1092, 697, 1101, 724], [1075, 702, 1075, 726]].forEach(function (L) { g.strokeStyle = INK; g.lineWidth = 9; g.beginPath(); g.moveTo(L[0], L[1]); g.lineTo(L[2], L[3]); g.stroke(); g.strokeStyle = '#6b3e2e'; g.lineWidth = 5; g.beginPath(); g.moveTo(L[0], L[1]); g.lineTo(L[2], L[3]); g.stroke(); });
+    R(g, 1055, 712, 40, 5, '#8a5a34', INK, 2); /* cross rung */
+    ellipse(g, 1075, 694, 25, 11, '#8a5a34', INK, 3); /* seat edge (thickness) */
+    ellipse(g, 1075, 690, 25, 11, '#c9955a', INK, 3); /* seat top */
+    g.strokeStyle = '#a8723e'; g.lineWidth = 1.6; [[16, 7], [9, 4]].forEach(function (q) { g.beginPath(); g.ellipse(1075, 690, q[0], q[1], 0, 0, Math.PI * 2); g.stroke(); }); /* wood-grain rings */
+    g.strokeStyle = 'rgba(255,244,214,.7)'; g.lineWidth = 2; g.beginPath(); g.ellipse(1075, 689, 20, 8, 0, Math.PI * 1.1, Math.PI * 1.55); g.stroke(); /* rim highlight */
     /* side walls + door band (same shell as Udon) */
     g.fillStyle = '#1b1820'; g.fillRect(0, 0, 90, RH); g.fillRect(RW - 90, 0, 90, RH);
     g.fillRect(0, 850, 580, 50); g.fillRect(700, 850, 580, 50);
@@ -63207,9 +63215,10 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     INT[id] = { id: id, n: 'Chiyo Wagashi', w: RW, h: RH, src: 'world/nq_waga.paint', tiles: 1, cell: 15, dg: 'c2', c2: 'waga', deep: 1, safe: 1, mus: 'c2night', nq: 1, s2: 1,
       open: [[90, 250, 1190, 850], [580, 850, 700, 900]], 'in': [640, 820, 3], back: [640, 820, 3],
       /* Staff side + visual counter front (paint: top 470, face 550-630). Wall-to-wall so the player cannot walk around or behind the counter. */
-      block: [[90, 230, 1190, 630]],
+      block: [[90, 230, 1190, 630], [1050, 696, 1100, 726]], /* + Gen's stool */
       spots: [{ id: 'exit', r: [575, 850, 705, 900], at: [640, 870], face: 0 }, { id: 's2_waga_order', r: [400, 630, 880, 760], at: [640, 670], face: 3, lab: 'Order' }] };
     INT[id].base = INT[id].block; TAGS_IN[id] = {}; C2W.doors.nq_waga = WAGA_DOOR;
+    try { var SP = root.FFF_S2P; SP.p6.waga = function (g) { SP.interior(g); }; SP.p6.waga_size = [RW, RH]; } catch (eP) {} /* building_check props reads the room painter from FFF_S2P.p6 */
     return INT[id];
   }
   roomDef();
@@ -76225,6 +76234,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   BUILDING('gc_back', { name: 'Neon Game Center back rooms', type: 'base', owner: 'jin', entry: 'gcback', rooms: ['gcback', 'gccard', 'gccam'], crew: '^(c2_suit|j6_)', boss: '',
     states: { fresh: function (e) { clr(e, ['seal_game', 'jb']); }, before_boss: function (e) { clr(e, ['seal_game']); }, after_boss: function (e) { e.seal_game = 1; } } });
   BUILDING('kissa_gekko', { name: 'Kissa Gekko (coffee house)', type: 'shop', owner: '', entry: 'gekko', rooms: ['gekko'], crew: '^$', boss: '', states: { fresh: function (e) {} } });
+  BUILDING('chiyo_wagashi', { name: 'Chiyo Wagashi (sweet shop)', type: 'shop', owner: '', entry: 'waga', rooms: ['waga'], crew: '^$', boss: '', states: { fresh: function (e) {} } });
   K.describe = function (id) { var d = K.B[id]; if (!d) return null; var rooms = d.rooms.map(function (k) { var D = null; try { D = INT[C2R[k]]; } catch (e) {} if (!D) return { key: k, missing: 1 };
       return { key: k, id: C2R[k], name: D.n, size: [D.w, D.h], floor: D.open, solid: D.block || D.base || [], spots: (D.spots || []).map(function (s) { return { id: s.id, at: s.at, lab: s.lab }; }), land: D['in'], safe: !!D.safe, music: D.mus }; });
     return { id: id, name: d.name, type: d.type, owner: d.owner, entry: d.entry, townSpot: d.townSpot || null, crew: d.crew, boss: d.boss, states: Object.keys(d.states), routes: Object.keys(ROUTES), rooms: rooms }; };
@@ -90918,7 +90928,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
     dash: 'Tip money, fast. Name it.', hayami: 'A drink\u2019s worth. Ponta keeps the tab honest.', emi: 'Booth money. Loser buys the next song.' });
   /* at = feet (room px), talk = where Ryo stands, th = tag height, sit = seated (legs clipped like the Kissa customers), k = sprite scale */
   HH_CH.mayu = { ch: 2, n: 'Hoshino Mayu', npc: 'hc2_mayu', pre: 'hc2_mayuY', base: 'npc_clerk', k: 1.39, id: 'c2_gekko', where: 'Kissa Gekko \u00b7 corner table', f: 'aoi', st: 2.25, ai: 'zoner', style: 'Zoner: keeps away, fires from range',
-    at: [472, 708], fa: Math.PI / 2, talk: [472, 780], th: 29, /* GGD-348: was seated INSIDE the t3 table footprint (feet y676 < table z700, legs clipped 52%), so the table plate painted over her whole body and only the ... bubble showed. She now stands full-body on open floor just right of the corner table */
+    at: [406, 712], fa: 0, sitSheet: 'hc2_mayuY_sit', sitRow: 1, talk: [406, 772], th: 40, /* GGD-388 step 5: she sits on the right-hand chair of the bottom corner table, facing the table (her own baked sit sheet, row 1 = side view facing west; feet at at[1], hips on the seat) */ /* GGD-348: was seated INSIDE the t3 table footprint (feet y676 < table z700, legs clipped 52%), so the table plate painted over her whole body and only the ... bubble showed. She now stands full-body on open floor just right of the corner table */
     cond: function () { var S = hhC2st(), n = (S.e || {}).n13; return ['paid', 'exch', 'look', 'done'].indexOf(n) >= 0 || (S.q || {}).cq2_n_tin === 9; },
     q: 'You keep looking at my handheld. Blue Lotus, keep-away. Want to get drawn into a corner?',
     walk: [['hc2_mayu', 'I sketch everyone who sits in here. You two make a good silhouette. Ready?'], ['aoi', 'She plays keep-away. Close the gap, don\u2019t chase.']],
@@ -90926,8 +90936,8 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
       [['hc2_mayu', 'Blue Lotus is all about space. Make them walk into it. It\u2019s just composition.'], ['aoi', 'She\u2019s not wrong.']],
       [['hc2_mayu', 'The deadline\u2019s at six a.m. So, obviously, I\u2019m playing handheld.']]],
     first: [['hc2_mayu', 'Ugh. You cut straight through my whole layout.']], rem: [['hc2_mayu', 'Fine. I\u2019m drawing you with a worse haircut.']], loss: [['hc2_mayu', 'Space wins. Come back when you can close a gap.']] };
-  HH_CH.gen = { ch: 2, n: 'Ishida Gen', npc: 'hc2_gen', pre: 'hc2_genY', base: 'npc_fence2', k: 1.1, id: 'c2_nq_waga', where: 'Chiyo Wagashi \u00b7 by the steamer', f: 'goda', st: 2.5, ai: 'grapple', style: 'Grappler: walks you down and throws',
-    at: [1010, 690], fa: Math.PI / 2, talk: [1010, 770], th: 112,
+  HH_CH.gen = { ch: 2, n: 'Ishida Gen', npc: 'hc2_gen', pre: 'hc2_genY', base: 'npc_fence2', k: 1.1, id: 'c2_nq_waga', where: 'Chiyo Wagashi \u00b7 on the stool by the steamer', f: 'goda', st: 2.5, ai: 'grapple', style: 'Grappler: walks you down and throws',
+    at: [1075, 717], fa: 0, sitSheet: 'hc2_genY_sit', sitRow: 1, talk: [1075, 776], th: 44, /* GGD-388 step 5: he sits on the new wooden stool (cushion y~690), side view facing west toward the steamer, feet at at[1] */
     cond: function () { var S2 = root.FFF_S2; return !!((S2 && S2.qDone && S2.qDone()) || (hhC2st().q || {}).cq2_s2_waga === 9); },
     q: 'Lunch is dango and one round. Ironclad. I grab, I throw, I eat. You in?',
     walk: [['hc2_gen', 'Chiyo\u2019s anko is the only reason I survive the site. Let\u2019s go, kid.'], ['ryo', 'He grabs. Don\u2019t stand next to him doing nothing.']],
@@ -90945,7 +90955,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
       [['hc2_koji', 'Patience is free. Mistakes cost. That\u2019s the job, and it\u2019s the game.']]],
     first: [['hc2_koji', 'You waited me out. Nobody waits me out.']], rem: [['hc2_koji', 'I\u2019ll file that under lessons learned.']], loss: [['hc2_koji', 'You swung first. Everybody swings first.']] };
   HH_CH.dash = { ch: 2, n: 'Sugimoto \u201cDash\u201d Daisuke', npc: 'hc2_dash', pre: 'hc2_dashY', base: 'informant', k: 1.08, id: 'c2_j6_ramen', where: 'Ramen Kitsuneya \u00b7 at the counter', f: 'jin', st: 2.75, ai: 'rush', style: 'Rushdown: never stops coming',
-    at: [300, 452], fa: Math.PI / 2, talk: [300, 530], th: 112,
+    at: [244, 426], fa: 0, sitSheet: 'hc2_dashY_sit', sitRow: 2, talk: [250, 486], th: 44, /* GGD-388 step 5: he sits on the first red counter stool (cushion y~399), side view facing east, feet at at[1] */
     cond: function () { var P6 = hhP6(); if (!P6) return false; try { return P6.ORDER.indexOf(P6.stg()) >= 1 || !!P6.qDone(); } catch (e) { return false; } },
     q: 'Two minutes till my next drop. Long Fang, full throttle. Keep up?',
     walk: [['hc2_dash', 'Night shift, no brakes. Quick, my noodles are getting soggy.'], ['ryo', 'He rushes. Block, then hit back.']],
@@ -90953,8 +90963,8 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
       [['hc2_dash', 'I deliver to every arcade on the strip. I hear everything.']],
       [['hc2_dash', 'Long Fang\u2019s like the bike. Lean in and don\u2019t look back.']]],
     first: [['hc2_dash', 'Whoa. You actually blocked that? Nobody blocks that.']], rem: [['hc2_dash', 'Okay, okay. I\u2019m late anyway.']], loss: [['hc2_dash', 'Too slow! Gotta go, gotta go.']] };
-  HH_CH.hayami = { ch: 2, n: 'Hayami Sh\u016bz\u014d', npc: 'hc2_hayami', pre: 'hc2_hayamiY', base: 'npc3_net', k: 1.36, id: 'c2_j6_izak', where: 'Izakaya Tanuki \u00b7 his table', f: 'ryo', st: 3, ai: 'counter', style: 'Counter-puncher: blocks, then answers',
-    at: [1075, 730], fa: Math.PI / 2, talk: [1075, 800], th: 30, /* GGD-348 v2: was seated behind his table with the lower 52% clipped, so only a tiny head showed over the tabletop and the bubble floated ~73px above it over another NPC; now stands full-body just south of his table */
+  HH_CH.hayami = { ch: 2, n: 'Hayami Sh\u016bz\u014d', npc: 'hc2_hayami', pre: 'hc2_hayamiY', base: 'npc3_net', k: 1.36, id: 'c2_j6_izak', where: 'Izakaya Tanuki \u00b7 at the bar', f: 'ryo', st: 3, ai: 'counter', style: 'Counter-puncher: blocks, then answers',
+    at: [979, 423], fa: 0, sitSheet: 'hc2_hayamiY_sit', sitRow: 2, talk: [979, 486], th: 44, /* GGD-388 step 5: his table has no chair, so he sits on the free bar stool at x 979 (cushion y~396), side view facing east; where: at the bar */ /* GGD-348 v2: was seated behind his table with the lower 52% clipped, so only a tiny head showed over the tabletop and the bubble floated ~73px above it over another NPC; now stands full-body just south of his table */
     cond: function () { return true; },
     pre1: [['j6_ponta', 'Hayami-san. I keep telling you, my regulars are dead.'], ['hc2_hayami', 'Not dead. Pacing myself.'], ['j6_ponta', 'Twenty years of pacing. He used to own the Neon Game Center boards. Go on, kids, he bites.']],
     q: 'Kaze Tenma. I played him when the cabinet was new. Sit. Show me what kids do now.',
