@@ -11,7 +11,7 @@
    "sentoU",
    "sentoK"
   ],
-  "crew": "^(c2_hustler|c2_doorman|mb2_sento)",
+  "crew": "^(c2_hustler|c2_bath_attendant|c2_doorman|mb2_sento)",
   "boss": "mb2_sento",
   "state_keys": [
    "gb"
@@ -511,6 +511,28 @@
      210,
      40
     ]
+   },
+   {
+    "id": "dyard_rest_bench",
+    "room": "dyard",
+    "bbox": [
+     298,
+     930,
+     154,
+     74
+    ],
+    "is": "low wooden rest bench by the burn barrel",
+    "reads_as": [
+     "seat planks",
+     "short legs"
+    ],
+    "foot": [
+     300,
+     960,
+     150,
+     40
+    ],
+    "key": true
    },
    {
     "id": "dclock_desk",
@@ -1887,6 +1909,7 @@
   "type": "base",
   "owner": "Jin (Suits) / Tetsu",
   "entry": "cadoor",
+  "outside_rooms": ["club"],
   "town_marker_ids": [
    "bouncer",
    "ckdoor"
@@ -1905,7 +1928,7 @@
    "cacage",
    "cacam"
   ],
-  "crew": "^(c2_suit|ck_dealer|ck_tetsu)",
+  "crew": "^(c2_suit|c2_card_sharp|ck_dealer|ck_tetsu)",
   "boss": "ck_tetsu",
   "state_keys": [
    "ca"
@@ -2059,6 +2082,66 @@
    }
   },
   "props": [
+  {
+   "id": "staff_rota",
+   "room": "cadoor",
+   "bbox": [
+    150,
+    130,
+    130,
+    80
+   ],
+   "is": "staff rota board",
+   "reads_as": [
+    "dark frame",
+    "paper sheet",
+    "STAFF ROTA header",
+    "ruled lines of names"
+   ],
+   "key": true,
+   "wall": true
+  },
+  {
+   "id": "breaker_panel",
+   "room": "cadoor",
+   "bbox": [
+    640,
+    120,
+    150,
+    100
+   ],
+   "is": "breaker panel",
+   "reads_as": [
+    "grey steel box",
+    "dark inner window",
+    "PANEL label"
+   ],
+   "key": true,
+   "wall": true
+  },
+  {
+   "id": "staff_bench",
+   "room": "cadoor",
+   "bbox": [
+    580,
+    906,
+    160,
+    78
+   ],
+   "foot": [
+    580,
+    940,
+    160,
+    45
+   ],
+   "is": "staff rest bench with a drinks crate behind it",
+   "reads_as": [
+    "plank seat with a light front edge",
+    "two short legs",
+    "brown drinks crate behind"
+   ],
+   "key": true
+  },
    {
     "id": "teller_window",
     "room": "cacage",
@@ -3635,9 +3718,56 @@
      56,
      76
     ]
+   },
+   {
+    "id": "hiscore_board",
+    "room": "arcade",
+    "bbox": [
+     436,
+     196,
+     96,
+     140
+    ],
+    "is": "old cabinet high-score board on two legs (the Hall's second Look, AHELD)",
+    "reads_as": [
+     "pink HI-SCORE header",
+     "dark screen with five score rows, every top row NLS",
+     "a punched dent in row two"
+    ],
+    "key": true,
+    "foot": [
+     442,
+     300,
+     84,
+     36
+    ]
+   },
+   {
+    "id": "rest_bench",
+    "room": "arcade",
+    "bbox": [
+     512,
+     374,
+     136,
+     90
+    ],
+    "is": "red vinyl waiting bench on steel legs (the Hall's Rest spot, AHELD, c2Heal)",
+    "reads_as": [
+     "red padded seat and backrest",
+     "steel legs and foot bar",
+     "yellow GAME sticker"
+    ],
+    "key": true,
+    "foot": [
+     520,
+     424,
+     136,
+     34
+    ]
    }
   ]
  },
+ "izakaya_tanuki": {"name": "Izakaya Tanuki (bar)", "type": "shop", "owner": "", "entry": "izak", "town_spot": "", "seed_rooms": ["izak"], "crew": "^$", "boss": "", "state_keys": [], "props": [{"id": "izak_counter", "room": "izak", "bbox": [190, 250, 900, 112], "foot": [190, 250, 900, 112], "is": "robata counter with the grill pit", "reads_as": ["wood counter top", "grill pit with skewers"], "key": true}, {"id": "izak_stool_300", "room": "izak", "bbox": [280, 386, 40, 40], "foot": [282, 400, 36, 20], "is": "round bar stool at the robata counter", "reads_as": ["round dark seat top", "single post leg"], "key": false}, {"id": "izak_stool_420", "room": "izak", "bbox": [400, 386, 40, 40], "foot": [402, 400, 36, 20], "is": "round bar stool at the robata counter", "reads_as": ["round dark seat top", "single post leg"], "key": false}, {"id": "izak_stool_540", "room": "izak", "bbox": [520, 386, 40, 40], "foot": [522, 400, 36, 20], "is": "round bar stool at the robata counter", "reads_as": ["round dark seat top", "single post leg"], "key": false}, {"id": "izak_stool_740", "room": "izak", "bbox": [720, 386, 40, 40], "foot": [722, 400, 36, 20], "is": "round bar stool at the robata counter", "reads_as": ["round dark seat top", "single post leg"], "key": false}, {"id": "izak_stool_860", "room": "izak", "bbox": [840, 386, 40, 40], "foot": [842, 400, 36, 20], "is": "round bar stool at the robata counter", "reads_as": ["round dark seat top", "single post leg"], "key": true}, {"id": "izak_stool_980", "room": "izak", "bbox": [960, 386, 40, 40], "foot": [962, 400, 36, 20], "is": "round bar stool at the robata counter", "reads_as": ["round dark seat top", "single post leg"], "key": false}]},
  "chiyo_wagashi": {
   "name": "Chiyo Wagashi (sweet shop)", "type": "shop", "owner": "", "entry": "waga", "town_spot": "", "seed_rooms": ["waga"], "crew": "^$", "boss": "", "state_keys": [],
   "props": [

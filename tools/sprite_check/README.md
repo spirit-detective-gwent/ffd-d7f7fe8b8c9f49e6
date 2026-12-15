@@ -1,0 +1,55 @@
+# tools/sprite_check
+
+The automated half of the "Sprite frame quality" section of `docs/PEOPLE_STANDARD.md` (Erik, Dec 15, 2026, pt2525u). It checks any new or changed sprite frame: board sheets (4x4, 8x4, 12x4 grids of 208x272 cells), sit sheets, lie strips (672x128, 2 frames), single frames and props. Report-only; it never edits art.
+
+## Usage
+```bash
+cd /workspace/ch2-combined/wt
+python3 tools/sprite_check/sprite_check.py <files or dirs> [--ref <original sheet>]
+#   --ref F        original sheet(s) of the same character (repeatable). Default: found in world/ by name
+#                  (the stem is cut at '_' until <id>_idle|walk|rdy|hurt|kn.webp exists)
+#   --world DIR    where originals live (default: world/)
+#   --config F     thresholds (default: sprite_check.json)
+#   --contact PNG  contact sheet of every FAIL frame beside its original (default: out/fail_contact.png)
+#   --review PNG   compact review sheet, worst 2-4 frames per failing file (default: out/fail_review.png)
+#   --json OUT     every result, exempt ones included
+#   --only C1,C3   run some checks only
+#   --kind figure|prop   force the treatment (default: figure if an original is found or the sheet has 4 rows)
+#   -v             PASS lines too
+python3 tools/sprite_check/selftest.py   # proves every check fires (about a minute)
+```
+Output lines: `FAIL C# <name> <file> row N (facing) frame M [rXcY]: message`, `EXEMPT ... [reason: ...]` and `INFO`. Exit code 1 on any FAIL. Needs python3 with numpy, scipy and Pillow (the system python3, not /workspace/pwenv).
+
+## The 12 checks
+| | Check | FAILs when |
+|---|---|---|
+| C1 | Shrunk copy | the frame's silhouette (bbox-normalised 40x56, flips too) matches another frame of the sheet or the original with IoU >= 0.88 at scale <= 0.92 |
+| C2 | Not fully drawn | blank frame; area < 45% of the row median; small holes inside the figure whose rim has no outline (>= 30 px); a straight cut edge with no outline >= 10 px |
+| C3 | Cut off | >= 3 opaque px on the cell edge. Props: only a soft (fading smoke/glow) edge of >= 20 px. Allowed edges per file pattern in `C3.allow` (lie strips' bottom, tight-cropped _fig/_map) |
+| C4 | Broken / split | figure in >= 2 big pieces (>= 40 px and >= 4% each). Props: a thin empty seam across a solid object into two aligned halves |
+| C5 | Discoloured | > 12% of body colour not in the original's histogram, or mean S/V outside the original frames' range +-0.06 |
+| C6 | Fuzzy / blurry | >= 60 semi-transparent (alpha < 235), non-dark px inside the figure (dark soft shadows allowed). Figures only |
+| C7 | Stretched limb | a limb (or held item) reaches out from the body core further than allowed, measured as a fraction of the character's standing height: allowed = max(0.30, 1.2 x the longest reach in the original sheets + 0.02). The core is the figure opened with a disk of 5.5% of its height (4-12 px), so compact sprites get a real baseline. Also FAILs a figure taller than 1.06x the tallest original + 3 px. Skipped for lie/crawl/ko strips (no lying original) |
+| C8 | Floating held item | a declared item (`items`: colour, skin colour) touches fewer than 4 hand px within 3 px |
+| C9 | Feet jumping | bbox-bottom spread in one row > 3 px (walk 5 px; run/ko/lie/fall sheets skipped) |
+| C10 | Outline mismatch | boundary colour > 40 from the original's outline colour, or thickness outside 0.6-1.6x the original (or +-1.2 px) and outside the game's 2.4-4.5 px |
+| C11 | Halos / stray px | >= 40 faint px away from the figure, or >= 2 isolated specks (props: halo x8, no specks) |
+| C12 | Copy-paste animation | adjacent frames in a row identical (<= 0.8% changed px) for half the row's steps or more |
+
+## Sheet-type rules (config, printed as INFO every run)
+These narrow a check only where it does not apply; the thresholds themselves are not loosened.
+- **Run sheets** (`run`): C9 is skipped, a run bounces on purpose (`C9.skip_states`, with ko, lie, lie_burn and fall).
+- **Walk sheets** (`walk`): C9 tolerance 5 px instead of 3, a walk bobs a step (`C9.state_tol`).
+- **Sit sheets** (`*_sit*`): the bottom edge may be touched, the figure sits on the seat line (`C3.allow`); C1 skips the front and back rows (rows 1 and 4), where a seated figure is naturally a shorter copy of the standing silhouette; the side rows are still checked (`C1.skip_rows`).
+- **C7 baseline (calibrated Dec 15, 2026):** the limb test runs on every figure. Reach is measured from the body core to the limb tip and divided by the character's standing height from the originals (not the frame's own height, which would fail every kneeling reach). The 0.30 floor and the 1.2x / +0.02 margin were set so all 91 sheets of the good set and the 60-sheet sample pass (the widest real poses are the Syndicate suits' hurt frames, about 0.37, allowed by their own originals), while the selftest's pulled-out arm (0.32 against an allowed 0.30) FAILs.
+- Lie and burnt lie strips may touch the bottom edge; tight-cropped `fig` / `fig_down` / `map` images may touch any edge; files with no original that are not 4-row sheets are treated as props.
+
+## Config and exemptions
+All thresholds live in `sprite_check.json`. Never loosen one globally: exempt the single frame instead, with a reason that is printed every run:
+```json
+{"file": "aoi_rdy.webp", "frame": ["r1c0", "r1c1"], "check": "C3", "reason": "LEGACY ..."}
+```
+`frame` is `rXcY` (0-based), `rowN` (1-based), `*` or a list; `check` is a code or `*`. Current exemptions: minimap _map figures (C1, scaled by design), the burnt sento lie strip (C5/C10, intended), and LEGACY shipped art with real defects to fix on their next redraw: aoi_rdy and aoi_rdy_cap (sword tip clipped), c2_punkY1_kn (hair tip clipped), aoi_sit_annex_cap (hair clipped at the right edge), c2_suitK1_kn r2c3 (shoulder top missing its outline).
+
+## Known limits
+Heuristics tuned on prep/bond_art/sprites and the in-game Ch2 sheets. C5/C7/C10 need an original sheet. C8 only knows declared items. Props skip C6/C9/C10 and use softer C3/C4/C11 rules. Always look at the contact sheet as well.

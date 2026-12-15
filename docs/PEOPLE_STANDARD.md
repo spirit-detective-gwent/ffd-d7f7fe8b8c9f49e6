@@ -64,7 +64,7 @@ This document is written in general terms so later chapters reuse it. A **factio
 Home, sprite, portraits, lines for each state (first, repeat, controlled by each controller, freed) and role, in one place. **[auto]** A person drawn in the world but missing from every registry is flagged (P1).
 
 ### 9. Held items are unique to their person
-- **[auto]** A hand-held item (a basket, a cup, a tray, a coin, a tool) belongs to ONE person. The only repeat allowed is a boss's possessed look on that boss's own controlled citizens (Gōda's basket of steaming roots on every citizen he controls, Jin's coin-ticking). An item carried by a citizen the wrong boss controls fails. Items painted into a sprite are listed in `tools/people_check/chapters.json` `painted_held` and may not repeat. *Check H2.* Table props (cards at a card table, a Showdown handheld) are not held items; they are listed in `seated_props` and may repeat (GGD-309). **Job items (Erik t2485u):** an enemy type with a declared job carries a held item that shows the job: Rider Loader a freight crate, Rider Mechanic a wrench, Bath Attendant a towel and bucket, Card-Sharp a deck of cards, Toll Lookout its toll item. It is the one exception to the unique-item rule (every man of that type carries it), and it never covers the face or the action. No-job enemies (Ch1 students, plain Riders / Suits / Booth Punks), citizens, staff and bosses get none. Declared in `chapters.json` `enemy_jobs` / `job_items`. *Check J1.*
+- **[auto]** A hand-held item (a basket, a cup, a tray, a coin, a tool) belongs to ONE person. The only repeat allowed is a boss's possessed look on that boss's own controlled citizens (Gōda's basket of steaming roots on every citizen he controls, Jin's coin-ticking). An item carried by a citizen the wrong boss controls fails. Items painted into a sprite are listed in `tools/people_check/chapters.json` `painted_held` and may not repeat. *Check H2.* Table props (cards at a card table, a Showdown handheld) are not held items; they are listed in `seated_props` and may repeat (GGD-309). **Job items (Erik t2485u):** an enemy type with a declared job carries a held item that shows the job: Rider Loader a freight crate, Rider Mechanic a wrench, Bath Attendant a towel only (no bucket: it would crowd the action; Erik, Dec 15, 2026), Card-Sharp a deck of cards, Toll Lookout its toll item. It is the one exception to the unique-item rule (every man of that type carries it), and it never covers the face or the action. No-job enemies (Ch1 students, plain Riders / Suits / Booth Punks), citizens, staff and bosses get none. Declared in `chapters.json` `enemy_jobs` / `job_items`. *Check J1.*
 
 ---
 
@@ -117,6 +117,25 @@ Everything in the sub-boss section, plus **[manual]** an entrance scene, music, 
 **Showdown players** all start with money, so all six show the gold challenger box from a fresh Chapter 2 start. Several only appear after a story step; the checker triggers that step first (`hh_seed` in `chapters.json`).
 
 The rules for this chapter live in `tools/people_check/chapters.json`. A later chapter adds its own section here and its own entry there; the core never changes.
+
+## Sprite frame quality
+
+(Erik, Dec 15, 2026, pt2525u.) Every new or changed sprite frame (board sheets, sit sheets, lie strips, props where they apply) must pass `python3 tools/sprite_check/sprite_check.py <files or dirs> [--ref <original sheet>]` before it is shown or shipped. It compares against the character's original sheet in `world/` (or `--ref`), names the file, row and frame of every FAIL, and writes `tools/sprite_check/out/fail_contact.png` (every FAIL beside its original) and `fail_review.png`. Thresholds live in `tools/sprite_check/sprite_check.json` and are never loosened for everyone; one frame may be exempted there with a reason that is printed every run.
+
+1. **Shrunk copy (C1):** a kneel, crouch or get-up frame must be a new pose, not the standing figure scaled down.
+2. **Not fully drawn (C2):** no blank or half-empty frames, no holes in the body, no part sliced off by a hard un-outlined line.
+3. **Cut off (C3):** nothing touches the cell edge (props: no fading smoke or glow cropped).
+4. **Broken or split (C4):** the figure is one piece, no seam or gap through it.
+5. **Discoloured (C5):** colours, saturation and brightness stay within the original sheet.
+6. **Fuzzy or blurry (C6):** flat colour and hard edges; no semi-transparent smears inside the figure (Genji's waist).
+7. **Stretched limbs (C7):** no limb longer, and no figure taller, than in the original sheets.
+8. **Floating held item (C8):** a held item touches the hand or arm (declared items, e.g. Tetsu's book).
+9. **Feet jumping (C9):** the foot line of a walk or idle row stays within 3 px.
+10. **Outline mismatch (C10):** the dark outline keeps the original's colour and thickness (the game's is about 3 px).
+11. **Halos and stray pixels (C11):** no faint fringe and no loose specks.
+12. **Copy-paste animation (C12):** frames in a row must differ; no frozen rows.
+
+After changing the tool, run `python3 tools/sprite_check/selftest.py`: it damages a clean sheet once per check and proves each one FAILs.
 
 ---
 
