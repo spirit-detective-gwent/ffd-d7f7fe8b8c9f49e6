@@ -32,7 +32,7 @@
     F.TD2.CSAF = mkMove({ who: 'AOI', side: 'front', meet: [[21.4, 23, 24.4, 'L', 'knee', 'head', [0, -2]]], N: 52, ko: 29, slo: 28.2, hitSnd: 'opn_blunt', ak: AFK, vk: AFV, endTurn: 1,
       ayaw: function (f) { return AFY * ez(seg(f, 13.2, 17.5)); },
       yaw: function (f) { return 0.14 * ez(seg(f, 15, 21)) * (1 - ez(seg(f, 25, 32))); },
-      pup: function (f) { return f < 11 ? null : f < 13.5 ? 1 : f < 20.5 ? 2 : f < 23 ? (f < 21.8 ? 0 : 3) : f < 27 ? 1 : f < 29 ? 0 : 2; },
+      pup: function (f) { return f < 11 ? null : f < 13.5 ? 1 : f < 20.5 ? 2 : f < 23 ? (f < 21.8 ? 0 : 3) : f < 27 ? 1 : f < 29 ? 0 : null; },
       mood: function (f) { return f >= 12 && f < 23 ? 'surp' : f >= 23 && f < 26 ? 'pain' : f >= 26 && f < 29 ? 'surp' : f >= 29 && f < 42 ? 'pain' : null; },
       rate: RT([[6, 1.0], [9, 1.1], [12, 1.3], [12.25, 0.07], [16, 1.2], [20.5, 0.75], [22.4, 1.25], [23, 1.0], [23.25, 0.06], [26.5, 1.35], [28.2, 1.1], [29, 0.075], [34, 0.85], [44, 1.1], [99, 1.4]]),
       solve: function (C, vic, o, K, va) { var c12 = C.v(12, 'chest'), fx = [c12[0] + Math.sin(va) * 27 * K, c12[1]]; C.xc = fx[0] - C.a(12, 'shL')[0] - 38 * K;
@@ -88,7 +88,7 @@
       [48, G({ leg: { L: { t: 0.08 + PI2, k: 0.14 }, R: { t: -0.1 + PI2, k: 0.1 } }, lean: 0.12 - PI2, nodN: -0.12 }, 50, 0)] ];
     F.TD2.CSRB = mkMove({ who: 'RYO', side: 'back', lift: [12.5, 19.6], N: 50, ko: 19.6, slo: 19.0, hitSnd: 'opn_blunt', ak: RBK, vk: RBV,
       ayaw: function (f) { return PI2 * ez(seg(f, 22.2, 24.8)); },
-      pup: function (f) { return f < 9 ? null : f < 13.6 ? 1 : f < 16.5 ? 0 : f < 17.7 ? 3 : f < 19.6 ? 0 : f < 22 ? 1 : 2; },
+      pup: function (f) { return f < 9 ? null : f < 13.6 ? 1 : f < 16.5 ? 0 : f < 17.7 ? 3 : f < 19.6 ? 0 : f < 22 ? 1 : null; },
       mood: function (f) { return f >= 6 && f < 8.5 ? 'startle' : f >= 8.5 && f < 19.6 ? 'surp' : f >= 19.6 && f < 34 ? 'pain' : null; },
       rate: RT([[6, 1.0], [9, 1.0], [12.5, 0.9], [13.6, 0.8], [16.9, 0.75], [17.9, 0.35], [19, 0.8], [19.6, 0.12], [21, 0.9], [24.6, 1.1], [30, 1.0], [44, 1.2], [99, 1.4]]),
       solve: function (C, vic, o, K, va) { var p9 = C.v(9, 'pel'); C.xc = p9[0] - 16 * K - C.a(9, 'pel')[0];

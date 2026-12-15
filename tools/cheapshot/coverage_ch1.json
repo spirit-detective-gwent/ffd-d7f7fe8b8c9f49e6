@@ -1,0 +1,1925 @@
+[
+ {
+  "key": "bando",
+  "build": "average",
+  "k": 0.7,
+  "ff": 0.965,
+  "flags": [],
+  "moves": {
+   "CSAB": {
+    "bad": [],
+    "worst": 0.24,
+    "dv": [
+     "f15.2 dx -1 dy -2",
+     "f37.2 dx -0 dy -1",
+     "f44.2 dx 2 dy 2",
+     "f60.4 dx 2 dy -3"
+    ],
+    "lie": {
+     "hi": 0.05,
+     "len": 0.93,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 1.05,
+     "lieH": 0.31
+    }
+   },
+   "CSAF": {
+    "bad": [],
+    "worst": 0.62,
+    "dv": [
+     "f12 dx -25 dy 3",
+     "f23 dx 0 dy 2",
+     "f29 dx -1 dy -3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.01,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 1.05,
+     "lieH": 0.31
+    }
+   },
+   "CSRB": {
+    "bad": [],
+    "worst": 0.56,
+    "dv": [
+     "f9 dx 10 dy -6",
+     "f19.6 dx 0 dy 3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.03,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 1.05,
+     "lieH": 0.31
+    }
+   },
+   "CSRF": {
+    "bad": [],
+    "worst": 0.59,
+    "dv": [
+     "f11 dx -23 dy 3",
+     "f26 dx 3 dy -0",
+     "f33.2 dx -4 dy -0"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.04,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 1.03,
+     "lieH": 0.31
+    }
+   }
+  }
+ },
+ {
+  "key": "bully1",
+  "build": "average",
+  "k": 0.7,
+  "ff": 0.934,
+  "flags": [],
+  "moves": {
+   "CSAB": {
+    "bad": [],
+    "worst": 0.26,
+    "dv": [
+     "f15.2 dx -1 dy -2",
+     "f37.2 dx -1 dy -2",
+     "f44.2 dx 2 dy 2",
+     "f60.4 dx 2 dy -4"
+    ],
+    "lie": {
+     "hi": 0.05,
+     "len": 0.93,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 1,
+     "lieLen": 1.05,
+     "lieH": 0.28
+    }
+   },
+   "CSAF": {
+    "bad": [],
+    "worst": 0.67,
+    "dv": [
+     "f12 dx -27 dy 3",
+     "f23 dx 0 dy 2",
+     "f29 dx -1 dy -3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.01,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 1,
+     "lieLen": 1.05,
+     "lieH": 0.28
+    }
+   },
+   "CSRB": {
+    "bad": [],
+    "worst": 0.57,
+    "dv": [
+     "f9 dx 11 dy -7",
+     "f19.6 dx 0 dy 3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.03,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 1,
+     "lieLen": 1.05,
+     "lieH": 0.28
+    }
+   },
+   "CSRF": {
+    "bad": [],
+    "worst": 0.63,
+    "dv": [
+     "f11 dx -25 dy 3",
+     "f26 dx 3 dy -0",
+     "f33.2 dx -4 dy 0"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.04,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 1,
+     "lieLen": 1.05,
+     "lieH": 0.28
+    }
+   }
+  }
+ },
+ {
+  "key": "bully2",
+  "build": "big",
+  "k": 0.7,
+  "ff": 0.996,
+  "flags": [],
+  "moves": {
+   "CSAB": {
+    "bad": [],
+    "worst": 0.24,
+    "dv": [
+     "f15.2 dx -1 dy -2",
+     "f37.2 dx -0 dy -1",
+     "f44.2 dx 2 dy 2",
+     "f60.4 dx 2 dy -3"
+    ],
+    "lie": {
+     "hi": 0.05,
+     "len": 0.94,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 1.03,
+     "lieH": 0.35
+    }
+   },
+   "CSAF": {
+    "bad": [],
+    "worst": 0.62,
+    "dv": [
+     "f12 dx -25 dy 3",
+     "f23 dx 0 dy 4",
+     "f29 dx -1 dy -3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.03,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 1.03,
+     "lieH": 0.35
+    }
+   },
+   "CSRB": {
+    "bad": [],
+    "worst": 0.61,
+    "dv": [
+     "f9 dx 12 dy -6",
+     "f19.6 dx 0 dy 0"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.04,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 1.02,
+     "lieH": 0.35
+    }
+   },
+   "CSRF": {
+    "bad": [],
+    "worst": 0.59,
+    "dv": [
+     "f11 dx -23 dy 3",
+     "f26 dx 3 dy -0",
+     "f33.2 dx -4 dy -0"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.06,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 1.03,
+     "lieH": 0.35
+    }
+   }
+  }
+ },
+ {
+  "key": "bully3",
+  "build": "average",
+  "k": 0.7,
+  "ff": 0.977,
+  "flags": [],
+  "moves": {
+   "CSAB": {
+    "bad": [],
+    "worst": 0.21,
+    "dv": [
+     "f15.2 dx -1 dy -1",
+     "f37.2 dx -0 dy -1",
+     "f44.2 dx 2 dy 2",
+     "f60.4 dx 2 dy -3"
+    ],
+    "lie": {
+     "hi": 0.05,
+     "len": 0.93,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.97,
+     "lieLen": 0.94,
+     "lieH": 0.29
+    }
+   },
+   "CSAF": {
+    "bad": [],
+    "worst": 0.55,
+    "dv": [
+     "f12 dx -22 dy 3",
+     "f23 dx 0 dy 7",
+     "f29 dx -1 dy -3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.97,
+     "lieLen": 0.94,
+     "lieH": 0.29
+    }
+   },
+   "CSRB": {
+    "bad": [],
+    "worst": 0.79,
+    "dv": [
+     "f9 dx 10 dy -6",
+     "f19.6 dx 0 dy 8"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.02,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.97,
+     "lieLen": 0.92,
+     "lieH": 0.29
+    }
+   },
+   "CSRF": {
+    "bad": [],
+    "worst": 0.52,
+    "dv": [
+     "f11 dx -21 dy 3",
+     "f26 dx 3 dy -0",
+     "f33.2 dx -4 dy -1"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.03,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.97,
+     "lieLen": 0.92,
+     "lieH": 0.29
+    }
+   }
+  }
+ },
+ {
+  "key": "bully4",
+  "build": "average",
+  "k": 0.7,
+  "ff": 0.934,
+  "flags": [],
+  "moves": {
+   "CSAB": {
+    "bad": [],
+    "worst": 0.25,
+    "dv": [
+     "f15.2 dx -1 dy -2",
+     "f37.2 dx -1 dy -2",
+     "f44.2 dx 2 dy 2",
+     "f60.4 dx 2 dy -4"
+    ],
+    "lie": {
+     "hi": 0.05,
+     "len": 0.93,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 1.05,
+     "lieH": 0.32
+    }
+   },
+   "CSAF": {
+    "bad": [],
+    "worst": 0.64,
+    "dv": [
+     "f12 dx -26 dy 3",
+     "f23 dx 0 dy 2",
+     "f29 dx -1 dy -3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.01,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 1.05,
+     "lieH": 0.32
+    }
+   },
+   "CSRB": {
+    "bad": [],
+    "worst": 0.56,
+    "dv": [
+     "f9 dx 11 dy -6",
+     "f19.6 dx 0 dy 3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.03,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 1.05,
+     "lieH": 0.32
+    }
+   },
+   "CSRF": {
+    "bad": [],
+    "worst": 0.61,
+    "dv": [
+     "f11 dx -24 dy 3",
+     "f26 dx 3 dy -0",
+     "f33.2 dx -4 dy 0"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.04,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 1.05,
+     "lieH": 0.32
+    }
+   }
+  }
+ },
+ {
+  "key": "cafe_stu",
+  "build": "slim",
+  "k": 0.7,
+  "ff": 0.93,
+  "flags": [
+   "WARN no lie sheet (lies as his turned hurt frame)",
+   "WARN no kn sheet"
+  ],
+  "moves": {
+   "CSAB": {
+    "bad": [],
+    "worst": 0.25,
+    "dv": [
+     "f15.2 dx -1 dy -2",
+     "f37.2 dx -1 dy -2",
+     "f44.2 dx 2 dy 2",
+     "f60.4 dx 2 dy -4"
+    ],
+    "lie": {
+     "hi": 0.05,
+     "len": 0.93,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 1,
+     "lieH": 0.3
+    }
+   },
+   "CSAF": {
+    "bad": [],
+    "worst": 0.65,
+    "dv": [
+     "f12 dx -26 dy 3",
+     "f23 dx 0 dy 2",
+     "f29 dx -1 dy -3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.01,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 1.02,
+     "lieH": 0.32
+    }
+   },
+   "CSRB": {
+    "bad": [],
+    "worst": 0.52,
+    "dv": [
+     "f9 dx 10 dy -6",
+     "f19.6 dx 0 dy 3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.03,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 1,
+     "lieH": 0.32
+    }
+   },
+   "CSRF": {
+    "bad": [],
+    "worst": 0.61,
+    "dv": [
+     "f11 dx -24 dy 3",
+     "f26 dx 3 dy -0",
+     "f33.2 dx -4 dy 0"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.04,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 1,
+     "lieH": 0.32
+    }
+   }
+  }
+ },
+ {
+  "key": "drum",
+  "build": "average",
+  "k": 0.7,
+  "ff": 0.934,
+  "flags": [],
+  "moves": {
+   "CSAB": {
+    "bad": [],
+    "worst": 0.26,
+    "dv": [
+     "f15.2 dx -1 dy -2",
+     "f37.2 dx -1 dy -3",
+     "f44.2 dx 2 dy 2",
+     "f60.4 dx 2 dy -4"
+    ],
+    "lie": {
+     "hi": 0.05,
+     "len": 0.93,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 1.16,
+     "lieH": 0.3
+    }
+   },
+   "CSAF": {
+    "bad": [],
+    "worst": 0.66,
+    "dv": [
+     "f12 dx -26 dy 3",
+     "f23 dx 0 dy 2",
+     "f29 dx -1 dy -3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.01,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 1.16,
+     "lieH": 0.3
+    }
+   },
+   "CSRB": {
+    "bad": [],
+    "worst": 0.57,
+    "dv": [
+     "f9 dx 11 dy -7",
+     "f19.6 dx 0 dy 4"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.03,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 1.17,
+     "lieH": 0.3
+    }
+   },
+   "CSRF": {
+    "bad": [],
+    "worst": 0.62,
+    "dv": [
+     "f11 dx -25 dy 3",
+     "f26 dx 3 dy -0",
+     "f33.2 dx -4 dy 0"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.05,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 1.16,
+     "lieH": 0.3
+    }
+   }
+  }
+ },
+ {
+  "key": "gouki",
+  "build": "boss",
+  "k": 0.7,
+  "ff": 0.965,
+  "flags": [],
+  "moves": {
+   "CSAB": {
+    "bad": [],
+    "worst": 0.25,
+    "dv": [
+     "f15.2 dx -1 dy -2",
+     "f37.2 dx -1 dy -2",
+     "f44.2 dx 2 dy 2",
+     "f60.4 dx 2 dy -3"
+    ],
+    "lie": {
+     "hi": 0.05,
+     "len": 0.94,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 1.05,
+     "lieH": 0.31
+    }
+   },
+   "CSAF": {
+    "bad": [],
+    "worst": 0.63,
+    "dv": [
+     "f12 dx -25 dy 3",
+     "f23 dx 0 dy 2",
+     "f29 dx -1 dy -3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.03,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 1.07,
+     "lieH": 0.31
+    }
+   },
+   "CSRB": {
+    "bad": [],
+    "worst": 0.66,
+    "dv": [
+     "f9 dx 13 dy -6",
+     "f19.6 dx 0 dy 1"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.05,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 1.05,
+     "lieH": 0.31
+    }
+   },
+   "CSRF": {
+    "bad": [],
+    "worst": 0.59,
+    "dv": [
+     "f11 dx -24 dy 3",
+     "f26 dx 3 dy -0",
+     "f33.2 dx -4 dy -0"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.06,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 1.05,
+     "lieH": 0.31
+    }
+   }
+  }
+ },
+ {
+  "key": "hall_mon",
+  "build": "average",
+  "k": 0.7,
+  "ff": 0.934,
+  "flags": [],
+  "moves": {
+   "CSAB": {
+    "bad": [],
+    "worst": 0.25,
+    "dv": [
+     "f15.2 dx -1 dy -2",
+     "f37.2 dx -0 dy -1",
+     "f44.2 dx 2 dy 2",
+     "f60.4 dx 2 dy -3"
+    ],
+    "lie": {
+     "hi": 0.05,
+     "len": 0.93,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 1,
+     "lieLen": 1.05,
+     "lieH": 0.3
+    }
+   },
+   "CSAF": {
+    "bad": [],
+    "worst": 0.63,
+    "dv": [
+     "f12 dx -25 dy 3",
+     "f23 dx 0 dy 2",
+     "f29 dx -1 dy -3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.01,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 1,
+     "lieLen": 1.05,
+     "lieH": 0.3
+    }
+   },
+   "CSRB": {
+    "bad": [],
+    "worst": 0.57,
+    "dv": [
+     "f9 dx 11 dy -7",
+     "f19.6 dx 0 dy 3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.03,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 1,
+     "lieLen": 1.05,
+     "lieH": 0.3
+    }
+   },
+   "CSRF": {
+    "bad": [],
+    "worst": 0.6,
+    "dv": [
+     "f11 dx -24 dy 3",
+     "f26 dx 3 dy -0",
+     "f33.2 dx -4 dy -0"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.04,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 1,
+     "lieLen": 1.05,
+     "lieH": 0.3
+    }
+   }
+  }
+ },
+ {
+  "key": "hc_glitch",
+  "build": "average",
+  "k": 0.7,
+  "ff": 0.918,
+  "flags": [],
+  "moves": {
+   "CSAB": {
+    "bad": [
+     "art not drawn"
+    ],
+    "worst": 0.26,
+    "dv": [
+     "f15.2 dx -1 dy -2",
+     "f37.2 dx -1 dy -3",
+     "f44.2 dx 2 dy 2",
+     "f60.4 dx 2 dy -4"
+    ],
+    "lie": {
+     "hi": 0.05,
+     "len": 0.93,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": null,
+     "lieH": null
+    }
+   },
+   "CSAF": {
+    "bad": [
+     "art not drawn"
+    ],
+    "worst": 0.67,
+    "dv": [
+     "f12 dx -26 dy 3",
+     "f23 dx 0 dy 2",
+     "f29 dx -1 dy -3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.01,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 1,
+     "lieLen": null,
+     "lieH": null
+    }
+   },
+   "CSRB": {
+    "bad": [
+     "art not drawn"
+    ],
+    "worst": 0.56,
+    "dv": [
+     "f9 dx 11 dy -6",
+     "f19.6 dx 0 dy 4"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.03,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": null,
+     "lieH": null
+    }
+   },
+   "CSRF": {
+    "bad": [
+     "art not drawn"
+    ],
+    "worst": 0.63,
+    "dv": [
+     "f11 dx -25 dy 3",
+     "f26 dx 3 dy -0",
+     "f33.2 dx -4 dy 0"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.05,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 1,
+     "lieLen": 0.27,
+     "lieH": 0.47
+    }
+   }
+  }
+ },
+ {
+  "key": "hc_haru",
+  "build": "slim",
+  "k": 0.7,
+  "ff": 0.934,
+  "flags": [],
+  "moves": {
+   "CSAB": {
+    "bad": [
+     "art not drawn"
+    ],
+    "worst": 0.25,
+    "dv": [
+     "f15.2 dx -1 dy -2",
+     "f37.2 dx -1 dy -2",
+     "f44.2 dx 2 dy 2",
+     "f60.4 dx 2 dy -4"
+    ],
+    "lie": {
+     "hi": 0.05,
+     "len": 0.93,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": null,
+     "lieH": null
+    }
+   },
+   "CSAF": {
+    "bad": [
+     "art not drawn"
+    ],
+    "worst": 0.64,
+    "dv": [
+     "f12 dx -26 dy 3",
+     "f23 dx 0 dy 2",
+     "f29 dx -1 dy -3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.01,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": null,
+     "lieH": null
+    }
+   },
+   "CSRB": {
+    "bad": [
+     "art not drawn"
+    ],
+    "worst": 0.52,
+    "dv": [
+     "f9 dx 10 dy -6",
+     "f19.6 dx 0 dy 3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.03,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": null,
+     "lieH": null
+    }
+   },
+   "CSRF": {
+    "bad": [
+     "art not drawn"
+    ],
+    "worst": 0.61,
+    "dv": [
+     "f11 dx -24 dy 3",
+     "f26 dx 3 dy -0",
+     "f33.2 dx -4 dy 0"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.04,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 0.23,
+     "lieH": 0.46
+    }
+   }
+  }
+ },
+ {
+  "key": "hc_kaito",
+  "build": "slim",
+  "k": 0.7,
+  "ff": 0.93,
+  "flags": [],
+  "moves": {
+   "CSAB": {
+    "bad": [
+     "art not drawn"
+    ],
+    "worst": 0.25,
+    "dv": [
+     "f15.2 dx -1 dy -2",
+     "f37.2 dx -0 dy -1",
+     "f44.2 dx 2 dy 2",
+     "f60.4 dx 2 dy -4"
+    ],
+    "lie": {
+     "hi": 0.05,
+     "len": 0.93,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": null,
+     "lieH": null
+    }
+   },
+   "CSAF": {
+    "bad": [
+     "art not drawn"
+    ],
+    "worst": 0.63,
+    "dv": [
+     "f12 dx -25 dy 3",
+     "f23 dx 0 dy 2",
+     "f29 dx -1 dy -3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.01,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": null,
+     "lieH": null
+    }
+   },
+   "CSRB": {
+    "bad": [
+     "art not drawn"
+    ],
+    "worst": 0.52,
+    "dv": [
+     "f9 dx 10 dy -6",
+     "f19.6 dx 0 dy 3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.03,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": null,
+     "lieH": null
+    }
+   },
+   "CSRF": {
+    "bad": [
+     "art not drawn"
+    ],
+    "worst": 0.6,
+    "dv": [
+     "f11 dx -24 dy 3",
+     "f26 dx 3 dy -0",
+     "f33.2 dx -4 dy -0"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.04,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 0.23,
+     "lieH": 0.46
+    }
+   }
+  }
+ },
+ {
+  "key": "hc_rin",
+  "build": "slim",
+  "k": 0.7,
+  "ff": 0.875,
+  "flags": [],
+  "moves": {
+   "CSAB": {
+    "bad": [
+     "art not drawn"
+    ],
+    "worst": 0.24,
+    "dv": [
+     "f15.2 dx -1 dy -2",
+     "f37.2 dx -1 dy -2",
+     "f44.2 dx 2 dy 2",
+     "f60.4 dx 2 dy -3"
+    ],
+    "lie": {
+     "hi": 0.05,
+     "len": 0.93,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.97,
+     "lieLen": null,
+     "lieH": null
+    }
+   },
+   "CSAF": {
+    "bad": [
+     "art not drawn"
+    ],
+    "worst": 0.61,
+    "dv": [
+     "f12 dx -24 dy 3",
+     "f23 dx 0 dy 2",
+     "f29 dx -1 dy -3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.97,
+     "lieLen": null,
+     "lieH": null
+    }
+   },
+   "CSRB": {
+    "bad": [
+     "art not drawn"
+    ],
+    "worst": 0.79,
+    "dv": [
+     "f9 dx 10 dy -7",
+     "f19.6 dx 0 dy 8"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.02,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.97,
+     "lieLen": null,
+     "lieH": null
+    }
+   },
+   "CSRF": {
+    "bad": [
+     "art not drawn"
+    ],
+    "worst": 0.58,
+    "dv": [
+     "f11 dx -23 dy 3",
+     "f26 dx 3 dy -0",
+     "f33.2 dx -4 dy -0"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.03,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.97,
+     "lieLen": 0.23,
+     "lieH": 0.49
+    }
+   }
+  }
+ },
+ {
+  "key": "hc_sota",
+  "build": "average",
+  "k": 0.7,
+  "ff": 0.875,
+  "flags": [],
+  "moves": {
+   "CSAB": {
+    "bad": [
+     "art not drawn"
+    ],
+    "worst": 0.27,
+    "dv": [
+     "f15.2 dx -1 dy -2",
+     "f37.2 dx -1 dy -4",
+     "f44.2 dx 2 dy 2",
+     "f60.4 dx 2 dy -4"
+    ],
+    "lie": {
+     "hi": 0.05,
+     "len": 0.93,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.99,
+     "lieLen": null,
+     "lieH": null
+    }
+   },
+   "CSAF": {
+    "bad": [
+     "art not drawn"
+    ],
+    "worst": 0.7,
+    "dv": [
+     "f12 dx -28 dy 3",
+     "f23 dx 0 dy 2",
+     "f29 dx -1 dy -3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.01,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.99,
+     "lieLen": null,
+     "lieH": null
+    }
+   },
+   "CSRB": {
+    "bad": [
+     "art not drawn"
+    ],
+    "worst": 0.56,
+    "dv": [
+     "f9 dx 11 dy -6",
+     "f19.6 dx 0 dy 4"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.03,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.99,
+     "lieLen": null,
+     "lieH": null
+    }
+   },
+   "CSRF": {
+    "bad": [
+     "art not drawn"
+    ],
+    "worst": 0.66,
+    "dv": [
+     "f11 dx -26 dy 3",
+     "f26 dx 3 dy -0",
+     "f33.2 dx -4 dy 0"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.05,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.99,
+     "lieLen": 0.23,
+     "lieH": 0.46
+    }
+   }
+  }
+ },
+ {
+  "key": "kurata",
+  "build": "average",
+  "k": 0.7,
+  "ff": 0.893,
+  "flags": [
+   "WARN no walk sheet (stands on hurt frame 3)"
+  ],
+  "moves": {
+   "CSAB": {
+    "bad": [],
+    "worst": 0.27,
+    "dv": [
+     "f15.2 dx -1 dy -2",
+     "f37.2 dx -1 dy -3",
+     "f44.2 dx 2 dy 2",
+     "f60.4 dx 2 dy -4"
+    ],
+    "lie": {
+     "hi": 0.05,
+     "len": 0.94,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 1.02,
+     "lieLen": 1.12,
+     "lieH": 0.43
+    }
+   },
+   "CSAF": {
+    "bad": [],
+    "worst": 0.69,
+    "dv": [
+     "f12 dx -27 dy 3",
+     "f23 dx 0 dy 2",
+     "f29 dx -1 dy -3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.03,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 1.02,
+     "lieLen": 1.19,
+     "lieH": 0.35
+    }
+   },
+   "CSRB": {
+    "bad": [],
+    "worst": 0.56,
+    "dv": [
+     "f9 dx 11 dy -6",
+     "f19.6 dx 0 dy 0"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.04,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 1.02,
+     "lieLen": 1.19,
+     "lieH": 0.35
+    }
+   },
+   "CSRF": {
+    "bad": [],
+    "worst": 0.65,
+    "dv": [
+     "f11 dx -26 dy 3",
+     "f26 dx 3 dy -0",
+     "f33.2 dx -4 dy 0"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.06,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 1.02,
+     "lieLen": 1.17,
+     "lieH": 0.35
+    }
+   }
+  }
+ },
+ {
+  "key": "kuroda",
+  "build": "boss",
+  "k": 0.7,
+  "ff": 0.898,
+  "flags": [],
+  "moves": {
+   "CSAB": {
+    "bad": [],
+    "worst": 0.26,
+    "dv": [
+     "f15.2 dx -1 dy -2",
+     "f37.2 dx -1 dy -3",
+     "f44.2 dx 2 dy 2",
+     "f60.4 dx 2 dy -4"
+    ],
+    "lie": {
+     "hi": 0.05,
+     "len": 0.94,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 0.94,
+     "lieH": 0.26
+    }
+   },
+   "CSAF": {
+    "bad": [],
+    "worst": 0.68,
+    "dv": [
+     "f12 dx -27 dy 3",
+     "f23 dx 0 dy 2",
+     "f29 dx -1 dy -3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.03,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 0.94,
+     "lieH": 0.26
+    }
+   },
+   "CSRB": {
+    "bad": [],
+    "worst": 0.66,
+    "dv": [
+     "f9 dx 13 dy -6",
+     "f19.6 dx 0 dy 1"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.05,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 0.94,
+     "lieH": 0.26
+    }
+   },
+   "CSRF": {
+    "bad": [],
+    "worst": 0.64,
+    "dv": [
+     "f11 dx -25 dy 3",
+     "f26 dx 3 dy -0",
+     "f33.2 dx -4 dy 0"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.06,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 0.94,
+     "lieH": 0.26
+    }
+   }
+  }
+ },
+ {
+  "key": "mai",
+  "build": "average",
+  "k": 0.7,
+  "ff": 0.805,
+  "flags": [
+   "WARN no walk sheet (stands on hurt frame 3)"
+  ],
+  "moves": {
+   "CSAB": {
+    "bad": [],
+    "worst": 0.26,
+    "dv": [
+     "f15.2 dx -1 dy -2",
+     "f37.2 dx -1 dy -4",
+     "f44.2 dx 2 dy 2",
+     "f60.4 dx 2 dy -4"
+    ],
+    "lie": {
+     "hi": 0.05,
+     "len": 0.93,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 1.01,
+     "lieLen": 1.05,
+     "lieH": 0.37
+    }
+   },
+   "CSAF": {
+    "bad": [],
+    "worst": 0.67,
+    "dv": [
+     "f12 dx -26 dy 3",
+     "f23 dx 0 dy 2",
+     "f29 dx -1 dy -3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 1.01,
+     "lieLen": 1.11,
+     "lieH": 0.37
+    }
+   },
+   "CSRB": {
+    "bad": [],
+    "worst": 0.79,
+    "dv": [
+     "f9 dx 11 dy -6",
+     "f19.6 dx 0 dy 8"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.02,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 1.01,
+     "lieLen": 1.11,
+     "lieH": 0.39
+    }
+   },
+   "CSRF": {
+    "bad": [],
+    "worst": 0.63,
+    "dv": [
+     "f11 dx -25 dy 3",
+     "f26 dx 3 dy -0",
+     "f33.2 dx -4 dy -0"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.03,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 1.01,
+     "lieLen": 1.16,
+     "lieH": 0.37
+    }
+   }
+  }
+ },
+ {
+  "key": "paint",
+  "build": "average",
+  "k": 0.7,
+  "ff": 0.977,
+  "flags": [],
+  "moves": {
+   "CSAB": {
+    "bad": [],
+    "worst": 0.21,
+    "dv": [
+     "f15.2 dx -1 dy -1",
+     "f37.2 dx -0 dy -1",
+     "f44.2 dx 2 dy 2",
+     "f60.4 dx 2 dy -3"
+    ],
+    "lie": {
+     "hi": 0.05,
+     "len": 0.93,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.97,
+     "lieLen": 0.94,
+     "lieH": 0.27
+    }
+   },
+   "CSAF": {
+    "bad": [],
+    "worst": 0.55,
+    "dv": [
+     "f12 dx -22 dy 3",
+     "f23 dx 0 dy 7",
+     "f29 dx -1 dy -3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.97,
+     "lieLen": 0.94,
+     "lieH": 0.27
+    }
+   },
+   "CSRB": {
+    "bad": [],
+    "worst": 0.79,
+    "dv": [
+     "f9 dx 10 dy -6",
+     "f19.6 dx 0 dy 8"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.02,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.97,
+     "lieLen": 0.94,
+     "lieH": 0.27
+    }
+   },
+   "CSRF": {
+    "bad": [],
+    "worst": 0.52,
+    "dv": [
+     "f11 dx -21 dy 3",
+     "f26 dx 3 dy -0",
+     "f33.2 dx -4 dy -1"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.03,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.97,
+     "lieLen": 0.92,
+     "lieH": 0.27
+    }
+   }
+  }
+ },
+ {
+  "key": "s_boy",
+  "build": "slim",
+  "k": 0.7,
+  "ff": 0.805,
+  "flags": [],
+  "moves": {
+   "CSAB": {
+    "bad": [],
+    "worst": 0.36,
+    "dv": [
+     "f15.2 dx -1 dy -2",
+     "f37.2 dx -2 dy -6",
+     "f44.2 dx 2 dy 2",
+     "f60.4 dx 2 dy -4"
+    ],
+    "lie": {
+     "hi": 0.05,
+     "len": 0.93,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.99,
+     "lieLen": 0.8,
+     "lieH": 0.23
+    }
+   },
+   "CSAF": {
+    "bad": [],
+    "worst": 0.76,
+    "dv": [
+     "f12 dx -30 dy 3",
+     "f23 dx 0 dy 2",
+     "f29 dx -1 dy -4"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.01,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.99,
+     "lieLen": 0.8,
+     "lieH": 0.23
+    }
+   },
+   "CSRB": {
+    "bad": [],
+    "worst": 0.52,
+    "dv": [
+     "f9 dx 10 dy -6",
+     "f19.6 dx 0 dy 4"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.03,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.99,
+     "lieLen": 0.8,
+     "lieH": 0.23
+    }
+   },
+   "CSRF": {
+    "bad": [],
+    "worst": 0.72,
+    "dv": [
+     "f11 dx -29 dy 3",
+     "f26 dx 3 dy -0",
+     "f33.2 dx -5 dy 1"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.05,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.99,
+     "lieLen": 0.78,
+     "lieH": 0.23
+    }
+   }
+  }
+ },
+ {
+  "key": "stu_kimura",
+  "build": "average",
+  "k": 0.7,
+  "ff": 0.98,
+  "flags": [
+   "WARN no lie sheet (lies as his turned hurt frame)"
+  ],
+  "moves": {
+   "CSAB": {
+    "bad": [],
+    "worst": 0.25,
+    "dv": [
+     "f15.2 dx -1 dy -2",
+     "f37.2 dx -0 dy -1",
+     "f44.2 dx 2 dy 2",
+     "f60.4 dx 2 dy -3"
+    ],
+    "lie": {
+     "hi": 0.05,
+     "len": 0.94,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 0.97,
+     "lieH": 0.32
+    }
+   },
+   "CSAF": {
+    "bad": [],
+    "worst": 0.63,
+    "dv": [
+     "f12 dx -25 dy 3",
+     "f23 dx 0 dy 2",
+     "f29 dx -1 dy -3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.03,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 0.98,
+     "lieH": 0.37
+    }
+   },
+   "CSRB": {
+    "bad": [],
+    "worst": 0.57,
+    "dv": [
+     "f9 dx 11 dy -7",
+     "f19.6 dx 0 dy 0"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.04,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 0.98,
+     "lieH": 0.37
+    }
+   },
+   "CSRF": {
+    "bad": [],
+    "worst": 0.6,
+    "dv": [
+     "f11 dx -24 dy 3",
+     "f26 dx 3 dy -0",
+     "f33.2 dx -4 dy 0"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.06,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 0.98,
+     "lieH": 0.37
+    }
+   }
+  }
+ },
+ {
+  "key": "stu_mori",
+  "build": "average",
+  "k": 0.7,
+  "ff": 0.949,
+  "flags": [
+   "WARN no lie sheet (lies as his turned hurt frame)"
+  ],
+  "moves": {
+   "CSAB": {
+    "bad": [],
+    "worst": 0.24,
+    "dv": [
+     "f15.2 dx -1 dy -2",
+     "f37.2 dx -0 dy -1",
+     "f44.2 dx 2 dy 2",
+     "f60.4 dx 2 dy -3"
+    ],
+    "lie": {
+     "hi": 0.05,
+     "len": 0.93,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 0.96,
+     "lieH": 0.33
+    }
+   },
+   "CSAF": {
+    "bad": [],
+    "worst": 0.62,
+    "dv": [
+     "f12 dx -25 dy 3",
+     "f23 dx 0 dy 2",
+     "f29 dx -1 dy -3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.01,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 0.98,
+     "lieH": 0.35
+    }
+   },
+   "CSRB": {
+    "bad": [],
+    "worst": 0.55,
+    "dv": [
+     "f9 dx 10 dy -6",
+     "f19.6 dx 0 dy 3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.03,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 0.98,
+     "lieH": 0.35
+    }
+   },
+   "CSRF": {
+    "bad": [],
+    "worst": 0.59,
+    "dv": [
+     "f11 dx -23 dy 3",
+     "f26 dx 3 dy -0",
+     "f33.2 dx -4 dy -0"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.04,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 0.98,
+     "lieH": 0.35
+    }
+   }
+  }
+ },
+ {
+  "key": "stu_tanaka",
+  "build": "average",
+  "k": 0.7,
+  "ff": 0.949,
+  "flags": [
+   "WARN no lie sheet (lies as his turned hurt frame)"
+  ],
+  "moves": {
+   "CSAB": {
+    "bad": [],
+    "worst": 0.25,
+    "dv": [
+     "f15.2 dx -1 dy -2",
+     "f37.2 dx -0 dy -1",
+     "f44.2 dx 2 dy 2",
+     "f60.4 dx 2 dy -4"
+    ],
+    "lie": {
+     "hi": 0.05,
+     "len": 0.93,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 0.98,
+     "lieH": 0.33
+    }
+   },
+   "CSAF": {
+    "bad": [],
+    "worst": 0.63,
+    "dv": [
+     "f12 dx -25 dy 3",
+     "f23 dx 0 dy 2",
+     "f29 dx -1 dy -3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.01,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 1,
+     "lieH": 0.37
+    }
+   },
+   "CSRB": {
+    "bad": [],
+    "worst": 0.57,
+    "dv": [
+     "f9 dx 11 dy -7",
+     "f19.6 dx 0 dy 3"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.03,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 0.98,
+     "lieH": 0.35
+    }
+   },
+   "CSRF": {
+    "bad": [],
+    "worst": 0.6,
+    "dv": [
+     "f11 dx -24 dy 3",
+     "f26 dx 3 dy -0",
+     "f33.2 dx -4 dy -0"
+    ],
+    "lie": {
+     "hi": 0.18,
+     "len": 1.04,
+     "floor": -5
+    },
+    "paint": {
+     "stand": 0.98,
+     "lieLen": 0.98,
+     "lieH": 0.35
+    }
+   }
+  }
+ }
+]

@@ -36,7 +36,7 @@
     F.TD2.CSRF = mkMove({ who: 'RYO', side: 'front', meet: [[24.8, 26, 27.2, 'R', 'ank', 'kneeR', [3, 0]]], N: 50, ko: 33.2, slo: 32.4, hs: 0.16, hitSnd: 'opn_punch', ak: RFK, vk: RFV, endTurn: 1,
       ayaw: function (f) { return RFY * ez(seg(f, 13.6, 17)); },
       run: function (f) { var w = ez(seg(f, 15.5, 17)) * (1 - ez(seg(f, 22.4, 24))); return w > 0.01 ? [((f - 15.5) / 6.5) % 1, w] : null; },
-      pup: function (f) { return f < 10.5 ? null : f < 15 ? 1 : f < 21 ? 2 : f < 26 ? 0 : f < 28 ? 1 : f < 33.2 ? 3 : f < 38.4 ? 1 : 2; },
+      pup: function (f) { return f < 10.5 ? null : f < 15 ? 1 : f < 21 ? 2 : f < 26 ? 0 : f < 28 ? 1 : f < 33.2 ? 3 : f < 38.4 ? 1 : null; },
       mood: function (f) { return f >= 11 && f < 26 ? 'surp' : f >= 26 && f < 28 ? 'pain' : f >= 28 && f < 33.2 ? 'surp' : f >= 33.2 && f < 48 ? 'pain' : null; },
       rate: RT([[6, 1.0], [8.5, 1.1], [11, 1.3], [11.25, 0.07], [15, 1.0], [24, 1.25], [25.3, 1.0], [26, 1.4], [26.25, 0.07], [27.6, 1.0], [29.5, 1.1], [31, 1.0], [32.4, 0.55], [33.2, 0.07], [38.4, 0.95], [44, 1.1], [99, 1.4]]),
       solve: function (C, vic, o, K, va) { var c11 = C.v(11, 'chest'), fx = [c11[0] + Math.sin(va) * 27 * K, c11[1]]; C.xc = fx[0] - C.a(11, 'shL')[0] - 38 * K;

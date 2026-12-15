@@ -20,6 +20,12 @@
       (m.dv=m.dv||[]).push('f'+c[0]+' dx '+((p[0]-t[0])/KV).toFixed(0)+' dy '+((p[1]-t[1])/KV).toFixed(0));m.worst=Math.max(m.worst,d/c[3]);if(d>c[3])m.bad.push('contact f'+c[0]+' '+c[1]+'>'+c[2]+' '+d.toFixed(0)+'u (tol '+c[3]+')');});
      var SE=P.state(M.end,vic,SO,K),ve=SE.list[1],je=J(vic,ve.P,ve.o,ve.o.A),ys=[],xs=[];for(var n2 in je){if(/^(el|wr|hand)/.test(n2))continue;ys.push(je[n2][1]);xs.push(je[n2][0]);}var low=Math.max.apply(null,ys),hi=186-Math.min(je.head[1],je.pel[1]),len=Math.max.apply(null,xs)-Math.min.apply(null,xs);
      m.lie={hi:+(hi/H).toFixed(2),len:+(len/H).toFixed(2),floor:+((low-186)/KV).toFixed(1)};if(hi/H>0.26)m.bad.push('not flat ('+m.lie.hi+' of height)');if(Math.abs(low-186)/KV>8)m.bad.push((low<186?'floating ':'sinking ')+m.lie.floor+'u');if(len/H<0.7||len/H>1.25)m.bad.push('lying length '+m.lie.len+' x height');
+     /* painted: his own art must come out (puppet bands / lie sheet), standing about his measured height and lying about as long */
+     var VKn=FFF_SPV.begin(F,q,vic,P.side||'back','side',false); await new Promise(function(r){setTimeout(r,250)}); P._c=null; var pz={};
+     [0,M.ko,M.end].forEach(function(f){var S=P.state(f,vic,SO,K),v=S.list[1];FFF_SPV.tick(f,S,P.mood?P.mood(f):null);var c=document.createElement('canvas');c.width=420;c.height=240;var g=c.getContext('2d');F.use(VKn);F.figure(g,JSON.parse(JSON.stringify(v.P)),{A:v.o.A,cx:v.o.cx,gy:v.o.gy,k:v.o.k,pitch:0});
+      var d=g.getImageData(0,0,420,240).data,x0=1e9,x1=-1,y0=1e9,y1=-1;for(var y=0;y<240;y++)for(var x=0;x<420;x++)if(d[(y*420+x)*4+3]>60){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}pz[f]=x1<0?null:[x1-x0,y1-y0];});
+     var Hs=SPH*k*B.ff; m.paint={stand:pz[0]&&+(pz[0][1]/Hs).toFixed(2),lieLen:pz[M.end]&&+(pz[M.end][0]/Hs).toFixed(2),lieH:pz[M.end]&&+(pz[M.end][1]/Hs).toFixed(2)};
+     if(!pz[0]||!pz[M.ko]||!pz[M.end])m.bad.push('art not drawn');else{if(m.paint.stand<0.8||m.paint.stand>1.2)m.bad.push('standing art '+m.paint.stand+' x his height');if(m.paint.lieLen<0.7||m.paint.lieLen>1.3)m.bad.push('lying art '+m.paint.lieLen+' x his height');if(m.paint.lieH>0.45)m.bad.push('lying art not flat ('+m.paint.lieH+')');}
     }catch(e){m.bad.push('ERR '+(e&&e.message));}
     m.worst=+m.worst.toFixed(2);row.moves[mv]=m;}
    out.push(row);}
