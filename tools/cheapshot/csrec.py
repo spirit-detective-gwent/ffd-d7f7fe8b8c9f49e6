@@ -54,11 +54,16 @@ async def main():
         tapped = None
         print('DBG', await H.ev(pg, "(function(){var q=window.__L[1],r=W.ryo;return JSON.stringify({r:[r.x,r.y],q:[q.s.x,q.s.y],d:Math.hypot(q.s.x-r.x,q.s.y-r.y),off:q.off,dn:q.downed,ambd:q.ambd,stun:q.stun,st:q.st,con:q.s.el.isConnected,cf:opnCheapFoe(q),dg:opnDgPlain(),inside:!!W.inside,bq:typeof bossQuiet})})()"))
         if opened:
-            for _ in range(int(FPS * HOLD)): await H.ev(pg, PIN); await step()
+            Q2 = "(function(){var q=window.__L[1];return JSON.stringify([Math.round(q.s.x),Math.round(q.s.y),+(q.fa||0).toFixed(2),q.st,ambSide(q)])})()"
+            print('LOCK0', await H.ev(pg, Q2))
+            for _ in range(int(FPS * HOLD)):
+                if not os.environ.get('NOPIN'): await H.ev(pg, PIN)  # NOPIN: the window's own lock holds the marked man
+                await step()
+            print('LOCK1', await H.ev(pg, Q2))
             tg = json.loads(await H.ev(pg, "JSON.stringify(FFF_CSC.targets())")); print('TARGETS', tg)
             t2 = [t for t in tg if t['id'] == look] or tg
             if t2: await pg.touchscreen.tap(t2[0]['x'], t2[0]['y']); tapped = n
-        gone = None
+        gone = None; fat = None
         for i in range(int(FPS * 10)):
             await step(); on = await H.ev(pg, "!!document.querySelector('#world canvas.td3')")
             if os.environ.get('PROBE'): print('P', n, await H.ev(pg, "(function(){var wv=document.getElementById('wv'),cs=getComputedStyle(wv);return [cs.scale,wv.style.scale,cs.transformOrigin,document.getAnimations().filter(function(a){return a.effect&&a.effect.target===wv}).length,Math.round(W.cam.x),Math.round(W.cam.y),cs.translate].join(' ')})()"))
@@ -66,6 +71,9 @@ async def main():
             if gone == -1 and not on: gone = i
             if gone is not None and gone >= 0 and i - gone > FPS * TAIL: break
             if gone is None and i > FPS * 4: break
+            if fat is None and await H.ev(pg, "(window.__all||[]).some(function(e){return /td3:end:fight/.test(e[1])})"): fat = i
+            if fat is not None and i - fat > FPS * float(os.environ.get('FTAIL', '0.8')): break  # ambFight is stubbed in captures: the battle board would take over here
+        print('DUMP', await H.ev(pg, "(function(){var e=W.ryo.el,cs=getComputedStyle(e);var o=[e.className,cs.filter,cs.opacity,e.style.cssText.slice(0,300),e.children.length];[].forEach.call(e.children,function(c){o.push(c.tagName+'.'+c.className+' f='+getComputedStyle(c).filter+' o='+getComputedStyle(c).opacity)});var w=document.getElementById('world');[].forEach.call(w.querySelectorAll('*'),function(c){var cn=String(c.className&&c.className.baseVal!=null?c.className.baseVal:c.className);if(/csc|ghost|aft|dash|td3/i.test(cn+c.id))o.push('W:'+c.tagName+'#'+c.id+'.'+cn)});return JSON.stringify(o)})()"))
         log = json.loads(await H.ev(pg, "JSON.stringify(window.__all)")); au = json.loads(await H.ev(pg, "JSON.stringify(window.__au||[])"))
         names = sorted(set(a[1] for a in au)); srcs = json.loads(await H.ev(pg, "JSON.stringify(%s.map(function(n){var u=(root.ASSETS&&ASSETS.snd&&ASSETS.snd[n])||'';return [n,String(u)]}))" % json.dumps(names)))
         json.dump({'t0': T0 + dt, 'frames': n, 'fps': FPS, 'spawn': sp, 'opened': opened, 'tapped': tapped, 'log': log, 'au': au, 'srcs': srcs, 'errors': errs}, open(f'{out}/log.json', 'w'))
