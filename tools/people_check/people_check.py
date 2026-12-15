@@ -387,6 +387,8 @@ async def main():
         for g, sts in (RO.get('GROUND') or {}).items():
             for sk in sts: ground[sk] = g
         fac_of = {v['enemy']: b_ for b_, v in CH['factions'].items()}
+        for b_, v in CH['factions'].items():
+            for vid in v.get('variants', []): fac_of[vid] = b_
         for room, els in ROOMS.items():
             for e in els:
                 if not e['foe'] or e['hidden']: continue

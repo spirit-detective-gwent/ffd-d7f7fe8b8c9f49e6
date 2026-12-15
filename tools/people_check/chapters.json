@@ -26,7 +26,13 @@
     "enemy": "c2_boso",
     "color": "#1f7a72",
     "gcol": "R",
-    "name_re": "masa|depot|^dep$"
+    "name_re": "masa|depot|^dep$",
+    "variants": [
+     "c2_bosoD",
+     "c2_rider_loader",
+     "c2_rider_mechanic"
+    ],
+    "variants_doc": "GGD-388 D1 (Erik, Dec 14, 2026): Loader and Mechanic are Masa Riders (#20b)"
    },
    "goda": {
     "name": "Hustlers",
@@ -44,11 +50,14 @@
    }
   },
   "held_doc": "H2 (GGD-385, Erik, Dec 14, 2026): a hand-held item belongs to one person. It may repeat across people ONLY when it is the possessed look of the boss controlling them. possessed_held maps each possessed-look prop class to its boss; painted_held lists items drawn into a person's own sprite (person id -> item), and no item may appear twice there.",
-  "possessed_held": {"c2tbk": "goda", "c2tyen": "jin"},
+  "possessed_held": {
+   "c2tbk": "goda",
+   "c2tyen": "jin"
+  },
   "painted_held": {},
   "exempt_re": "^(hc2_|tn_emi|genji|kurogane|npc_attendant|attendant|tsukikage|sumire|nq_sada)",
   "exempt_doc": "Shōnen Showdown players, Genji, the Central Station attendant, Dr. Tsukikage, Sada (lieutenant)",
-  "generic_enemy_re": "^(c2_(punk|suit|boso|hustler)|chinpira|hb_|ns_hire)",
+  "generic_enemy_re": "^(c2_(punk|suit|boso|hustler|rider_loader|rider_mechanic)|chinpira|hb_|ns_hire)",
   "chapter_char_re": "(^c2_|^mb2_|^n13|^j6_|^ns_|^hb_|Kitsune-Ch|Chūō|Kitsune-no-Yu|Club Kitsune|Lantern Alley|Canal|Neon|Hold)",
   "lieutenant_title_re": "Lieutenant|Door Man",
   "story_re": "^(genji|kurogane|sumire|tsukikage|s_boy|hc_sota|sota)",
