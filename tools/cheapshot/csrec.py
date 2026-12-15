@@ -18,7 +18,7 @@ SPAWN = r"""(function(who,look,side,crew){ if(SAVE.act!==who) switchChar(who); S
  (W.dgF||[]).forEach(function(q){ if(q.s&&q.s.el) q.s.el.remove(); }); W.dgF=[]; var X=+window.__XY[0], Y=+window.__XY[1], L=[];
  function mk(id,x,y,fa,key){ var s=intSprite(IMG[id+'_map']?id+'_map':id, SPH, 'dgfoe'); s.el.classList.add('foe'); s.x=x; s.y=y; place(s,0); var q={key:key,id:id,s:s,hx:x,hy:y,tx:null,ty:null,wait:999,st:'walk',stun:0,fa:fa,lv:1,crew:'cschain'}; waddle(s,0,fa); W.dgF.push(q); L.push(q); return q; }
  var q1=mk('bully1',X,Y,0,'cs_m1'), q2=side==='front'?mk(look,X+96,Y+10,Math.PI,'cs_m2'):mk(look,X+40,Y+6,0,'cs_m2'); /* front: man 2 stands clear of where man 1 drops (capture setup only; the front Cheap Shot slides him back toward man 1) */ var q3=crew?mk('bully4',X+250,Y-30,0,'cs_m3'):null; if(side==='back'){ q2.crew='csfar'; if(q3) q3.crew='csfar'; } /* back: man 2 is in another crew, so he did not see man 1 drop and still faces away (a mate who saw it turns to look) */
- var r=W.ryo; r.x=X-46; r.y=Y+2; r.dir=2; place(r,0); if(W.aoi&&W.aoi.el){ W.aoi.x=-999; place(W.aoi,0); W.aoi.el.style.visibility='hidden'; }
+ (window.__EX||[]).forEach(function(e,i){ var q=mk(look,X+e[0],Y+e[1],e[2],'cs_x'+i); q.crew=e[3]||('csx'+i); }); /* EXTRA: more men of the same look in reach, each in his own crew unless named */ var r=W.ryo; r.x=X-46; r.y=Y+2; r.dir=2; place(r,0); if(W.aoi&&W.aoi.el){ W.aoi.x=-999; place(W.aoi,0); W.aoi.el.style.visibility='hidden'; }
  window.__L=L; window.__POS=L.map(function(q){return [q.s.x,q.s.y,q.fa]}); W.cam.x=X-195/(W.S||1); W.cam.y=Y-460/(W.S||1);
  return JSON.stringify({ch:chN(),looks:L.map(function(q){return q.id+':'+(FFF_SPV?FFF_SPV.base(q):'')}),body:FFF_BODY.of(q2),side:ambSide(q2),k:q2.s.k,rk:W.ryo.k}); })"""
 SPAWN = SPAWN.replace("mk('bully1',X,Y,0,'cs_m1')", "mk('%s',X,Y,0,'cs_m1')" % os.environ.get('LOOK1', 'bully1'))  # LOOK1: man 1 (the Alley Cat victim) wears this look (capture setup only)
@@ -39,7 +39,8 @@ async def main():
         await H.ev(pg, "intGo('%s');1" % room); await pg.wait_for_timeout(2500); await H.ev(pg, H.HUSH)
         xy = os.environ.get('XY') or ','.join(str(int(v)) for v in await H.ev(pg, "(function(){var r=W.ryo;return [r.x+70,r.y]})()"))
         await H.ev(pg, "window.__XY=%s;1" % json.dumps([int(v) for v in xy.split(',')]))
-        await H.ev(pg, "(function(){ ambFight=function(q){ev('world:amb2:fight:stub');W.ambOn=null;W.busy=false;}; return 1})()")
+        await H.ev(pg, "window.__EX=%s;1" % json.dumps([[float(x) if k<3 else x for k,x in enumerate(p.split(','))] for p in os.environ.get('EXTRA','').split(';') if p]))  # EXTRA='dx,dy,fa[,crew];...'
+        if not os.environ.get('REALFIGHT'): await H.ev(pg, "(function(){ ambFight=function(q){ev('world:amb2:fight:stub');W.ambOn=null;W.busy=false;}; return 1})()")
         sp = await H.ev(pg, "(%s)('%s','%s','%s',%d)" % (SPAWN, who, look, side, 1 if crew else 0)); print('SPAWN', sp)
         await pg.wait_for_timeout(1500); await H.ev(pg, PIN); await pg.wait_for_timeout(300)
         if os.environ.get('SPAWNONLY'):
@@ -71,6 +72,7 @@ async def main():
             if os.environ.get('PROBEJS'): print('PROBE', await H.ev(pg, open(os.environ['PROBEJS']).read()))
             tg = json.loads(await H.ev(pg, "JSON.stringify(FFF_CSC.targets())")); print('TARGETS', tg)
             t2 = [t for t in tg if t['id'] == look] or tg
+            if os.environ.get('PICK'): t2 = [tg[int(os.environ['PICK'])]]; print('PICKED', t2[0])  # PICK=k: tap the k-th marked man (0 = nearest), to prove the choice
             if t2: await pg.touchscreen.tap(t2[0]['x'], t2[0]['y']); tapped = n
         gone = None; fat = None
         for i in range(int(FPS * 10)):

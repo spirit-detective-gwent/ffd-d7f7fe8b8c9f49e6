@@ -175,7 +175,7 @@ Previews: /workspace/cheapshot-review/v5_wired/ (bully1_alleycat_to_cheapshot_{a
   - Static, nothing animates or flashes. Thin warm-white halo (rgba 246,242,232) hugging each marked man's outline, built once per man per animation frame he shows (a cached canvas; canvas shadowBlur, no ctx.filter, no CSS filter), drawn over his sprite with his body cut out so it shows above the game's purple drop-shadow aura.
   - The world blur: the room picture is drawn once when the window opens into small canvases in the room's own space (1/4 res, plus a 1/12 res copy drawn back up for the far field), between the room picture and the sprites, so the camera push carries them. Sharp within 22 px of the marked man, near blur to 52 px, far blur from 40 px to full at 200 px (the mockup's numbers in room px). A feathered ellipse round the lead + the man she is hitting stays sharp, and their figures are on the td3 canvas above the blur, so Aoi, her sword and her victim are sharp. The marked man's own sprite and the HUD are above/outside the blur. Other sprites on the floor are drawn blurred into the same canvases and hidden (.cscbg) while the window is open.
   - The world dims away from him (0 at 26 px, 0.26 from 96 px, as in the mockup) so the white halo reads on the light floor. It snaps on at open and off at the tap (no fades).
-  - The old foot ring and chevron are hidden under the focus marker; the TAP prompt is unchanged. Nothing is flashed.
+  - The old foot ring and chevron are hidden under the focus marker;. Nothing is flashed.
   - Fallback: if the room picture cannot be read (Ch2's baked town, an unloaded image) the old marker + CSS edge blur are used unchanged. Ch1 interiors (dl_hall) tested; Ch1 outdoors and Ch2 not.
   - Low tier (FFF_LOFX 'cscblur'): ONE 1/6 res layer (blur ramp 22 to 130 px) instead of the near + far pair. Hi tier: full quality.
   - The room's first halving is taken when the Alley Cat is armed (CSC.armed -> fwarm), about a second before the window opens.
@@ -186,3 +186,27 @@ Previews: /workspace/cheapshot-review/v5_wired/ (bully1_alleycat_to_cheapshot_{a
 - sprite_check 7220 frames (6 moves x 10 Ch1 targets): 1737 FAIL in 1148 files, 0 exempt. HERO / new-move failures: 0 (CSRB, CSRF, RYO, CSAF, CSAB, AOI all clean). Enemy source-sheet art: 1737 (C2 834, C11 485, C4 180, C10 165, C6 73), identical to v4b; still not touched (HANDOFF note above).
 - move_check 10 x 6: 0 fails. coverage.py --ch 1: 22 enemies, 5 excluded, 0 move failures.
 - Full regression gate and perf tests NOT run (previews first).
+
+## v6_multi (Dec 15, 4:50-5:50 PM ET): multi-target Cheap Shot, no TAP prompt, impact-frame cuts, battle opens with him DOWN
+Previews: /workspace/cheapshot-review/v6_multi/ (bully1_MULTITARGET_{ryo,aoi}_*.mp4; bully1_<MOVE>_<hero>_<..>_KO_full_animation.mp4 and ..._SURVIVE_battle_at_impact.mp4 for CSRB/CSRF/CSAB/CSAF; bully1_IMPACT_FRAME_SHEET_survive_cut_and_down_pose_battle_start.png). Re-render: render_v6.sh; checks: checks_all.sh, sc_final.py; sheet: sheet_v6.py.
+**alley-cat-moves is ready to merge into ch2-combined.** (Local commit only, never pushed. Edits stay inside the Cheap Shot / Alley Cat / takedown code.)
+- Source files (@@CSCW is generated, never hand-edit): tools/cheapshot/csc_focus.js, patch_csc5.py (new v6 hooks, all idempotent, tagged @@CSC6 in index.html).
+- No TAP prompt: the element, its CSS rule and the comment are gone. The steady05 cue + the white highlight are the signal; tapping a marked man still plays the move. On the tap the phaser just stops (warpStop with its roll-off) and the move plays. No tap-confirm sound is wired (Ernest, 5:01 PM; tapCue / cheapshot-cue/tap_confirm untouched).
+- Multi-target: every eligible man within CSC.R*1.3 (138 px from man 1, the existing ~6 ft reach) is marked (the cap of 3 is gone). Each gets the white halo and a sharp hole; the dim is now a union of all their holes. The camera frames the hero + every marked man. Per-enemy hit areas (hitQ) were already per man; tapping any marked man dashes the hero to THAT man, front/back from that man's facing. Giants / bosses / sub-bosses / minis / Gray Coat are still never targets (opnCheapFoe / csFoe tests). Selection window = the Alley Cat's own slow moment (WIN 5000 ms).
+- Impact frames (verified against Ernest's definitions; no timing change needed): CSRB 19.6 (enemy body touches the floor, hit-stop .28 s), CSRF 33.8 (clothesline connects, .3 s), CSAB 60.4 (sheathed sword comes down, .3 s), CSAF 29 (sword down on his head, .3 s). KO = the whole animation plays (finish() then the snappy hero recovery); survive (the enemy has crew mates, fx.cs) = the battle starts at that frame after the hit-stop.
+- Battle opens with him DOWN: ambFight records amb.cs; the fight wrapper sets ctx.acDown for a Cheap Shot fight (his own _down painting through the Alley Cat's acDownOpen: same lying body, flat, shadow, never flipped, proportional); he gets up about 150 ms after the swirl. Before this the battle opened with him standing (a pop-up).
+- Note: a LONE enemy is always KO'd by a Cheap Shot (no battle in the game for him), so the KO clips end with him lying where he fell. The down-pose battle start applies to the survive path (enemy with crew mates).
+- csrec.py env additions: REALFIGHT (leave the real ambFight running), EXTRA ('dx,dy,fa[,crew];...' more men in reach), PICK (tap the k-th marked man, 0 = nearest).
+
+### What Ernest must verify in-game (v6_multi)
+1. Down-pose battle start: after a Cheap Shot on a man with mates, the battle opens with him lying flat in the same pose and facing, no standing sprite, no flip, then he rises.
+2. Multi-target tap: with 2-3 men in reach all glow and stay sharp, no TAP text; tapping each one (not only the nearest) sends the hero to that man and the move reads his facing.
+3. Impact cuts: the battle starts on the impact frame for CSRB / CSRF / CSAB / CSAF (a KO plays the full move).
+4. The steady05 cue plays in the slow moment and stops (roll-off) on the tap.
+5. The A2 focus marker (white halo, dim, blur) on every marked man, snapping off on the tap.
+
+### Check results (v6_multi, current index.html, every frame re-exported)
+- sprite_check 7220 frames (6 moves x 10 Ch1 targets): 1737 FAIL in 1148 files, 0 exempt. HERO / new-move failures: 0. Enemy source-sheet art 1737 (C2 834, C11 485, C4 180, C10 165, C6 73), identical to v4b/v5.
+- move_check 10 x 6: 0 fails. coverage.py --ch 1: 22 enemies, 5 excluded, 0 move failures.
+- Full regression gate and perf NOT run. Preview captures have 0 console errors.
+

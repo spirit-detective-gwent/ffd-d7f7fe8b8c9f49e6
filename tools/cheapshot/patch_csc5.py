@@ -36,4 +36,22 @@ b = "if (O.foc) { try { O.foc.tick(); } catch (eF) {} } O.raf = root.requestAnim
 assert seg.count(a) == 1 or b in seg, 'slo loop'
 seg = seg.replace(a, b)
 t = t[:s0] + seg + t[s1:]
+
+# ---- v6_multi (Ernest 4:50 PM): no TAP prompt, every eligible man in reach is marked (no cap of 3), the camera frames them all, a Cheap Shot battle opens with him down
+import re as _re
+t = _re.sub(r"      '#world \.cscring\.csctap\{[^\n]*\n", '', t)
+t = t.replace("'#world.cscwf .cscring:not(.csctap){display:none}", "'#world.cscwf .cscring{display:none}")
+s0 = t.index('CSC.slo = function (q1)'); s1 = t.index('CSC.open = function (q1)'); seg = t[s0:s1]
+seg = seg.replace("var L = near(q1.s.x, q1.s.y, q1, CSC.R * 1.3).slice(0, 3);", "var L = near(q1.s.x, q1.s.y, q1, CSC.R * 1.3); /* @@CSC6: every eligible man in reach is marked (was the nearest 3) */")
+seg = seg.replace("var e3 = null; if (i === 0) { e3 = document.createElement('i'); e3.className = 'cscring csctap'; e3.textContent = 'TAP'; (wd || layer).appendChild(e3); }", "var e3 = null; /* @@CSC6: no TAP prompt: the cue + the highlight are the signal */")
+seg = seg.replace("camFrame(O, L[0]);", "camFrame(O, L[0], L);")
+t = t[:s0] + seg + t[s1:]
+t = t.replace("same grade / marker / lock, a TAP prompt;", "same grade / marker / lock (no prompt text);")
+rep("function camFrame(O, q) {", "function camFrame(O, q, all) {")
+rep("span = Math.abs(a[0] - b[0]) + 120;", "gx = [a[0], b[0]], gy = [a[1], b[1]], span = 0; (all || []).forEach(function (o) { try { var p = loc(o.s.el, wv, c.z); gx.push(p[0]); gy.push(p[1]); } catch (eG) {} }); span = Math.max.apply(null, gx) - Math.min.apply(null, gx) + 120; /* @@CSC6: the frame holds the hero + every marked man */")
+rep("(a[0] + b[0]) / 2))", "(Math.max.apply(null, gx) + Math.min.apply(null, gx)) / 2))")
+rep("(a[1] + b[1]) / 2));", "(Math.max.apply(null, gy) + Math.min.apply(null, gy)) / 2));")
+# the battle a Cheap Shot starts opens with him DOWN (the Alley Cat's down opening: his own lying painting on his row, he gets up after the swirl, nothing flips)
+rep("amb = { k: A.fx.k, side: A.side }, I = W.inside", "amb = { k: A.fx.k, side: A.side, cs: A.fx.cs ? 1 : 0 }, I = W.inside")
+rep("  W.opnFighting = 1; return opnFight0.apply(this, arguments); };", "  if (ctx && ctx.amb && ctx.amb.cs && !boss && !(ctx.wave && ctx.wave.n !== 1) && !ctx.mini) { ctx.acDown = 1; ev('world:csc:down:open'); } /* @@CSC6 (Ernest 4:56 PM): a Cheap Shot that does not KO opens the battle with him in his down pose (acDownOpen) */\n  W.opnFighting = 1; return opnFight0.apply(this, arguments); };")
 IDX.write_text(t, encoding='utf-8'); print('patched; block', len(blk), 'chars')
