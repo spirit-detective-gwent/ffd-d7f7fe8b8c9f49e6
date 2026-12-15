@@ -166,3 +166,23 @@ Previews: /workspace/cheapshot-review/v4/ (render.sh = the four standard clips; 
 - hall_mon C10 and stu_* C10: the sheets' own outline weight (stu_kimura pre-move C10/C11 and hall_mon CSAF f12 C11 are the standing blit's aura).
 - drum lie sheet C4 (split); paint hurt C6.
 The source webp sheets fail the same checks (/tmp/srcart.json on the box was the comparison).
+
+## v5_wired (Dec 15, 3:59-4:35 PM ET): steady05 phaser + White Focus marker wired into the Cheap Shot window (Ernest's two picks)
+Previews: /workspace/cheapshot-review/v5_wired/ (bully1_alleycat_to_cheapshot_{aoi,ryo}_{back,front}.mp4 with game audio muxed in; _half_closeup versions; sheets). Re-render: render_v5.sh. Checks: checks_all.sh.
+- Source files (index.html's @@CSCW block is generated, never edit it by hand): tools/cheapshot/csc_warp.js (from gen_warp.py; /workspace/cheapshot-cue/warp_steady/dropin_steady.js with only steady05), csc_focus.js, patch_csc5.py (inserts the block between @@CSCW_BEGIN / @@CSCW_END and applies the hooks).
+- Sound: CSC.warpStart('steady05') in CSC.slo (the Alley Cat's slow moment = Cheap Shot becomes available), CSC.warpStop() at the top of close() (the tap/pick, expire, away, Esc, gone all go through it; 0.3 s roll-off + tap tail). CSC.WIN stays 5000 ms; the phaser is built for that length (no pitch rise: one fixed pitch, steady level). The slow-moment music duck is held for WIN + 700 ms (was 2600 ms). CSC.open (the non-Alley-Cat window) is untouched.
+- Marker (CSC.FOCUS, default on; CSC.GRADE true brings back the old blue vignette / muted colour):
+  - Static, nothing animates or flashes. Thin warm-white halo (rgba 246,242,232) hugging each marked man's outline, built once per man per animation frame he shows (a cached canvas; canvas shadowBlur, no ctx.filter, no CSS filter), drawn over his sprite with his body cut out so it shows above the game's purple drop-shadow aura.
+  - The world blur: the room picture is drawn once when the window opens into small canvases in the room's own space (1/4 res, plus a 1/12 res copy drawn back up for the far field), between the room picture and the sprites, so the camera push carries them. Sharp within 22 px of the marked man, near blur to 52 px, far blur from 40 px to full at 200 px (the mockup's numbers in room px). A feathered ellipse round the lead + the man she is hitting stays sharp, and their figures are on the td3 canvas above the blur, so Aoi, her sword and her victim are sharp. The marked man's own sprite and the HUD are above/outside the blur. Other sprites on the floor are drawn blurred into the same canvases and hidden (.cscbg) while the window is open.
+  - The world dims away from him (0 at 26 px, 0.26 from 96 px, as in the mockup) so the white halo reads on the light floor. It snaps on at open and off at the tap (no fades).
+  - The old foot ring and chevron are hidden under the focus marker; the TAP prompt is unchanged. Nothing is flashed.
+  - Fallback: if the room picture cannot be read (Ch2's baked town, an unloaded image) the old marker + CSS edge blur are used unchanged. Ch1 interiors (dl_hall) tested; Ch1 outdoors and Ch2 not.
+  - Low tier (FFF_LOFX 'cscblur'): ONE 1/6 res layer (blur ramp 22 to 130 px) instead of the near + far pair. Hi tier: full quality.
+  - The room's first halving is taken when the Alley Cat is armed (CSC.armed -> fwarm), about a second before the window opens.
+- Perf (headless Chromium, CPU throttling 6x as a stand-in for an iPhone 6s, not a device measurement): window open work 17 ms unthrottled / 46 ms at 6x hi, 40 ms at 6x lo (one-time, once per window); per-frame JS 0.02 ms (0.12 ms at 6x); the layers are static GPU canvases, so there is no per-frame drawing. The compositing cost on a real 6s is not measured.
+- Clip audio: enc.py renders the phaser offline (render_warp.py) at the logged start / stop and mixes it with the logged AU.play sounds. csrec.py logs the start / stop and has PROBEJS, THROTTLE, PERF env for the probes.
+
+### Check results (v5_wired, current index.html, every frame re-exported)
+- sprite_check 7220 frames (6 moves x 10 Ch1 targets): 1737 FAIL in 1148 files, 0 exempt. HERO / new-move failures: 0 (CSRB, CSRF, RYO, CSAF, CSAB, AOI all clean). Enemy source-sheet art: 1737 (C2 834, C11 485, C4 180, C10 165, C6 73), identical to v4b; still not touched (HANDOFF note above).
+- move_check 10 x 6: 0 fails. coverage.py --ch 1: 22 enemies, 5 excluded, 0 move failures.
+- Full regression gate and perf tests NOT run (previews first).

@@ -31,8 +31,10 @@ async def main():
         await pg.add_init_script(VCLK)
         if os.environ.get('TIER'): await pg.add_init_script("window.FFF_TIER_FORCE='%s'" % os.environ['TIER'])
         await pg.reload(); await pg.wait_for_timeout(2500); await H.boot(pg, cont=True)
+        if os.environ.get('THROTTLE'): await (await ctx.new_cdp_session(pg)).send('Emulation.setCPUThrottlingRate', {'rate': float(os.environ['THROTTLE'])})  # perf notes: slow-CPU emulation
         await H.ev(pg, "(function(){window.__all=[];var e0=ev;ev=function(s){try{if(/td3|ac2|amb2:(sting|strike|ko|fight)|spv:begin|csc|body/.test(s))window.__all.push([Math.round(performance.now()),s])}catch(e){};return e0.apply(this,arguments)};return 1})()")
         await H.ev(pg, "(function(){window.__au=[];var U=root.AUDIO,p0=U.play;U.play=function(n,o){try{window.__au.push([Math.round(performance.now()),n,(o&&o.gain)||1,(o&&o.rate)||1])}catch(e){};return p0.apply(this,arguments)};var ph=FFF_CSC.phase;FFF_CSC.phase=function(){window.__au.push([Math.round(performance.now()),'__phase',1,1]);return ph.apply(this,arguments)};return 1})()")
+        await H.ev(pg, "(function(){var C=FFF_CSC,s0=C.warpStart,s1=C.warpStop;C.warpStart=function(id){try{window.__au.push([Math.round(performance.now()),'__warp_start',1,1])}catch(e){};return s0.apply(C,arguments)};C.warpStop=function(){try{if(C.warpH)window.__au.push([Math.round(performance.now()),'__warp_stop',1,1])}catch(e){};return s1.apply(C,arguments)};return 1})()")  # logs the steady phaser's start / stop (enc.py renders it offline)
         await H.ev(pg, "SAVE.intro=1;SAVE.ngp=1;W.tut=false;try{clearRoam()}catch(e){};W.spawnT=1e12;1")
         await H.ev(pg, "intGo('%s');1" % room); await pg.wait_for_timeout(2500); await H.ev(pg, H.HUSH)
         xy = os.environ.get('XY') or ','.join(str(int(v)) for v in await H.ev(pg, "(function(){var r=W.ryo;return [r.x+70,r.y]})()"))
@@ -65,6 +67,8 @@ async def main():
                 if not os.environ.get('NOPIN'): await H.ev(pg, PIN)  # NOPIN: the window's own lock holds the marked man
                 await step()
             print('LOCK1', await H.ev(pg, Q2))
+            if os.environ.get('PERF'): print('PERF', await H.ev(pg, "(function(){var O=FFF_CSC.on,t=Date.now(),n=300,i;for(i=0;i<n;i++){O.foc&&O.foc.tick()}var a=(Date.now()-t)/n;return 'tick ms/frame '+a.toFixed(3)})()"))
+            if os.environ.get('PROBEJS'): print('PROBE', await H.ev(pg, open(os.environ['PROBEJS']).read()))
             tg = json.loads(await H.ev(pg, "JSON.stringify(FFF_CSC.targets())")); print('TARGETS', tg)
             t2 = [t for t in tg if t['id'] == look] or tg
             if t2: await pg.touchscreen.tap(t2[0]['x'], t2[0]['y']); tapped = n

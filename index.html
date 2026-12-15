@@ -97442,7 +97442,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
   function live() { return typeof chN === 'function' && (chN() === 1 || chN() === 2) && typeof opnWho === 'function' && (opnWho() === 'ryo' || opnWho() === 'aoi') && typeof opnHas === 'function' && opnHas('cheap') && root.FFF_CSC_OFF !== true; }
   function near(x, y, q1, R) { var out = []; (ambList() || []).forEach(function (o) { if (o === q1 || !regular(o)) return; var d = Math.hypot(o.s.x - x, o.s.y - y); if (d <= R) out.push([d, o]); }); out.sort(function (a, b) { return a[0] - b[0]; }); return out.map(function (e) { return e[1]; }); }
   /* asked by the Alley Cat takedown at its start: a man in reach of the takedown spot = man 1 stays down (KO) so the combo can follow */
-  CSC.armed = function (q) { try { if (!live() || !q || !q.s) return false; var n = near(q.s.x, q.s.y, q, CSC.R * 1.3).length; if (n) { CSC.arm = q; ev('world:csc:armed:' + q.id + ':' + n); } return n > 0; } catch (e) { return false; } };
+  CSC.armed = function (q) { try { if (!live() || !q || !q.s) return false; var n = near(q.s.x, q.s.y, q, CSC.R * 1.3).length; if (n) { CSC.arm = q; ev('world:csc:armed:' + q.id + ':' + n); if (CSC.FOCUS !== false) fwarm(); } return n > 0; } catch (e) { return false; } };
   /* the phase-in: a tight sub whoosh + a high metallic / air zip, synthesized on the game's own WebAudio graph (sfx switch + volume respected) */
   CSC.phase = function () { var A = root.AUDIO && root.AUDIO.st; if (!A || !A.ctx || !A.sfxOn) { ev('world:csc:sfx:phase:off'); return false; } try { var c = A.ctx, t = c.currentTime + 0.005, vol = A.sfxVol == null ? 1 : A.sfxVol, bus = A.fx || A.master; if (!bus) return false; if (c.state === 'suspended') c.resume();
       var n = Math.round(c.sampleRate * 0.42), b = CSC.nb && CSC.nb.sampleRate === c.sampleRate ? CSC.nb : (CSC.nb = c.createBuffer(1, n, c.sampleRate)); if (!b._f) { var d = b.getChannelData(0), s = 9; for (var i = 0; i < n; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823.5 - 1; } b._f = 1; }
@@ -97458,14 +97458,130 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
       '#world .cscring.cschalo{border:none;border-radius:0;width:14px;height:10px;background:none;animation:none}#world .cscring.cschalo:after{content:"";position:absolute;left:0;top:0;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid rgba(236,230,214,.92);filter:drop-shadow(0 1px 0 rgba(0,0,0,.55))}@keyframes cscP{from{opacity:.55}to{opacity:.95}}' +
       '#cscFx{position:absolute;inset:0;z-index:7;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 34%,rgba(6,10,20,.45) 70%,rgba(3,5,12,.82) 100%),linear-gradient(rgba(80,110,150,.14),rgba(80,110,150,.14))}' +
       '#cscBl{position:absolute;inset:0;z-index:6;pointer-events:none;-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px);-webkit-mask-image:radial-gradient(ellipse at 50% 50%,transparent 48%,#000 88%);mask-image:radial-gradient(ellipse at 50% 50%,transparent 48%,#000 88%)}' +
-      '#wv.cscslo{filter:saturate(.5) contrast(1.04) brightness(.92)}';
+      '#wv.cscslo{filter:saturate(.5) contrast(1.04) brightness(.92)}' +
+      '#world.cscwf .cscring:not(.csctap){display:none}.cscbg{visibility:hidden!important}.cscgl{position:absolute;pointer-events:none}';
     document.head.appendChild(st); } catch (e) {} })();
+/* @@CSCW_BEGIN */
+/* @@CSCW (Ernest, Dec 15 2026): the Cheap Shot window's steady phaser, steady05 "Dark Twin Phasers" (cue work: /workspace/cheapshot-cue/warp_steady, drop-in + CUE_PARAMS.md "Steady phaser"). */
+/* Cheap Shot target-window STEADY phaser, drop-in for the @@FFF_CSC block. Start in CSC.slo, stop in go() and close(). Keep only the chosen entry in WARPS. Respects sfx switch + volume like CSC.phase. */
+(function (root) {
+  var NB = null;
+  function noiseBuf(c) { if (NB && NB.sampleRate === c.sampleRate) return NB; var n = Math.round(c.sampleRate * 3), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0), s = 9; for (var i = 0; i < n; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823.5 - 1; } return (NB = b); }
+  function auto(p, pts, t0, k) { p.setValueAtTime(Math.max(pts[0][1], 0.0001), t0 + pts[0][0] * k); for (var i = 1; i < pts.length; i++) p.exponentialRampToValueAtTime(Math.max(pts[i][1], 0.0001), t0 + pts[i][0] * k); }
+  function layers(c, dest, list, t0, k, nodes) {
+    var end = 0;
+    list.forEach(function (L) {
+      var src, g = c.createGain(), last = L.g[L.g.length - 1][0], t1 = L.t1 == null ? last : L.t1, head; end = Math.max(end, t1 * k);
+      if (L.k === 'o') { src = c.createOscillator(); src.type = L.w; auto(src.frequency, L.f, t0, k); if (L.det) src.detune.value = L.det; }
+      else { src = c.createBufferSource(); src.buffer = noiseBuf(c); src.loop = true; if (L.off) src.loopStart = 0; }
+      g.gain.value = 0.0001; auto(g.gain, L.g, t0, k); nodes.push(src, g); head = src;
+      (L.flt ? [].concat(L.flt) : []).forEach(function (F) { var f = c.createBiquadFilter(); f.type = F.type; f.Q.value = F.q || 1; auto(f.frequency, F.f, t0, k); head.connect(f); head = f; nodes.push(f); });
+      if (L.vib && src.detune) { var vo = c.createOscillator(), vg = c.createGain(); vo.frequency.value = L.vib.hz; vg.gain.value = L.vib.c; vo.connect(vg); vg.connect(src.detune); vo.start(t0); vo.stop(t0 + t1 * k + 0.4); nodes.push(vo, vg); }
+      if (L.am) { var ag = c.createGain(), ao = c.createOscillator(), ad = c.createGain(); ag.gain.value = 1 - L.am.d / 2; ao.type = 'sine'; auto(ao.frequency, L.am.f, t0, k); ad.gain.value = L.am.d / 2; ao.connect(ad); ad.connect(ag.gain); head.connect(ag); head = ag; ao.start(t0); ao.stop(t0 + t1 * k + 0.4); nodes.push(ag, ao, ad); }
+      head.connect(g); g.connect(dest); src.start(t0 + (L.t0 || 0) * k, L.off || 0); src.stop(t0 + t1 * k + 0.4);
+    });
+    return end;
+  }
+  function shaper(c) { var ws = c.createWaveShaper(), cv = new Float32Array(2049); for (var q = 0; q < 2049; q++) { var x = q / 1024 - 1; cv[q] = 0.85 * Math.tanh(x / 0.85); } ws.curve = cv; ws.oversample = '2x'; return ws; }
+  /* steady specs (spec.steady): constant pitch, constant level after a 0.6 s fade-in, phaser sweeps at a fixed period, built for ANY length (no time-stretch), so the
+   * game can play exactly CSC.WIN long and the wave keeps its rate. Layer: {k, w, hz, lvl, det, vib, am:{hz,d}, flt:[{type,q,hz} | {type:'allpass',q,lo,hi,per,ph}]} */
+  function expand(spec, len) {
+    var env = function (a) { return [[0, 0.0001], [0.08, a * 0.03], [0.32, a * 0.35], [0.6, a], [len - 0.3, a], [len, 0.0001]]; };
+    var sweep = function (F) { var pts = [], half = F.per / 2, up = !(F.ph >= 0.5), t = 0; pts.push([0, up ? F.lo : F.hi]); while (t + half < len + half) { t += half; up = !up; pts.push([Math.min(t, len + half), up ? F.lo : F.hi]); } return pts; };
+    return spec.layers.map(function (L) { var o = { k: L.k, g: env(L.lvl) }; if (L.k === 'o') { o.w = L.w; o.f = [[0, L.hz], [len, L.hz]]; if (L.det) o.det = L.det; if (L.vib) o.vib = L.vib; }
+      if (L.am) o.am = { f: [[0, L.am.hz], [len, L.am.hz]], d: L.am.d };
+      if (L.flt) o.flt = L.flt.map(function (F) { return F.per ? { type: F.type, q: F.q, f: sweep(F) } : { type: F.type, q: F.q, f: [[0, F.hz], [len, F.hz]] }; });
+      return o; });
+  }
+  function play(c, bus, spec, t0, vol, opts) {
+    opts = opts || {}; var k = opts.len && spec.len && !spec.steady ? opts.len / spec.len : 1, v = vol == null ? 1 : vol; if (spec.steady) spec = Object.assign({}, spec, { layers: expand(spec, opts.len || spec.len) });
+    var out = c.createGain(), rel = c.createGain(), ws = shaper(c), nodes = [out, rel, ws], tail = [];
+    out.gain.value = (spec.m == null ? 1 : spec.m) * v; rel.gain.value = 1; out.connect(rel); if (spec.sat === 0) rel.connect(bus); else { rel.connect(ws); ws.connect(bus); }
+    var end = layers(c, out, spec.layers, t0, k, nodes), done = false;
+    function cleanup(ms) { setTimeout(function () { nodes.concat(tail).forEach(function (x) { try { x.stop && x.stop(); } catch (e) {} try { x.disconnect(); } catch (e) {} }); }, ms); }
+    var h = { end: end, release: function (t) { if (done) return; done = true; var T = t == null ? c.currentTime : t, R = spec.relT || 0.3;
+      rel.gain.setValueAtTime(1, T); rel.gain.linearRampToValueAtTime(0, T + R); /* linear: holds level early, so it crossfades into the tail instead of dipping first */
+      if (spec.tail) { var tg = c.createGain(); tg.gain.value = (spec.tm == null ? spec.m : spec.tm) * v; tg.connect(ws); tail.push(tg); layers(c, tg, spec.tail, T, 1, tail); }
+      cleanup((T - c.currentTime + R + 0.6) * 1000); } };
+    cleanup((t0 - c.currentTime + end + 0.8) * 1000);
+    return h;
+  }
+  root.CueEngine2 = { play: play, expand: expand };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+var WARPS = [{"id":"steady05","steady":true,"len":7,"m":0.6821,"tm":0.6005,"relT":0.3,"layers":[{"k":"n","flt":[{"type":"highpass","q":0.7,"hz":230},{"type":"lowpass","q":0.7,"hz":1100}],"lvl":0.55},{"k":"n","flt":[{"type":"highpass","q":0.7,"hz":230},{"type":"lowpass","q":0.7,"hz":1100},{"type":"allpass","q":0.6,"lo":300,"hi":2200,"per":1.75,"ph":0},{"type":"allpass","q":0.6,"lo":300,"hi":2200,"per":1.75,"ph":0},{"type":"allpass","q":0.6,"lo":300,"hi":2200,"per":1.75,"ph":0},{"type":"allpass","q":0.6,"lo":300,"hi":2200,"per":1.75,"ph":0}],"lvl":0.55},{"k":"o","w":"sawtooth","hz":82.4,"flt":[{"type":"highpass","q":0.7,"hz":150},{"type":"lowpass","q":0.9,"hz":850}],"lvl":0.24},{"k":"o","w":"sawtooth","hz":82.4,"flt":[{"type":"highpass","q":0.7,"hz":150},{"type":"lowpass","q":0.9,"hz":850},{"type":"allpass","q":0.6,"lo":300,"hi":2200,"per":1.75,"ph":0.5},{"type":"allpass","q":0.6,"lo":300,"hi":2200,"per":1.75,"ph":0.5},{"type":"allpass","q":0.6,"lo":300,"hi":2200,"per":1.75,"ph":0.5},{"type":"allpass","q":0.6,"lo":300,"hi":2200,"per":1.75,"ph":0.5}],"lvl":0.24},{"k":"o","w":"sawtooth","hz":123.5,"flt":[{"type":"highpass","q":0.7,"hz":160},{"type":"lowpass","q":0.9,"hz":850}],"lvl":0.15},{"k":"o","w":"sawtooth","hz":123.5,"flt":[{"type":"highpass","q":0.7,"hz":160},{"type":"lowpass","q":0.9,"hz":850},{"type":"allpass","q":0.6,"lo":300,"hi":2200,"per":1.75,"ph":0.5},{"type":"allpass","q":0.6,"lo":300,"hi":2200,"per":1.75,"ph":0.5},{"type":"allpass","q":0.6,"lo":300,"hi":2200,"per":1.75,"ph":0.5},{"type":"allpass","q":0.6,"lo":300,"hi":2200,"per":1.75,"ph":0.5}],"lvl":0.15}],"tail":[{"k":"n","flt":{"type":"bandpass","f":[[0,900],[0.35,200]],"q":1.2},"g":[[0,0.0001],[0.07,0.3],[0.38,0.0001]]},{"k":"o","w":"sine","f":[[0,165],[0.32,82.5]],"g":[[0,0.0001],[0.06,0.24],[0.34,0.0001]]},{"k":"o","w":"triangle","f":[[0,247.5],[0.28,123.75]],"g":[[0,0.0001],[0.06,0.08],[0.3,0.0001]],"flt":{"type":"lowpass","f":[[0,1200],[0.3,1200]],"q":0.7}}]}];
+CSC.warpStart = function (id) { CSC.warpStop(); var A = root.AUDIO && root.AUDIO.st; if (!A || !A.ctx || !A.sfxOn) return false; try { var c = A.ctx, bus = A.fx || A.master, vol = A.sfxVol == null ? 1 : A.sfxVol; if (!bus) return false; if (c.state === 'suspended') c.resume(); var spec = null; WARPS.forEach(function (s) { if (s.id === (id || CSC.warpId || 'steady05')) spec = s; }); if (!spec) return false; CSC.warpH = CueEngine2.play(c, bus, spec, c.currentTime + 0.005, vol, { len: CSC.WIN / 1000 }); ev('world:csc:sfx:warp:' + spec.id); return true; } catch (e) { ev('world:csc:sfx:err'); return false; } };
+CSC.warpStop = function () { var h = CSC.warpH; CSC.warpH = null; if (h) try { h.release(); } catch (e) {} };
+/* @@CSCF White Focus target marker (Ernest, Dec 15 2026; mockup v6 A2). Static, no flashing: a thin soft warm-white glow hugging each marked man's outline, and a focus blur on the
+ * world (sharp near the marked man, blurrier toward the edges). No ctx.filter and no CSS filter: the room is drawn ONCE, when the window opens, into small canvases (1/4 res, and a 1/12 res
+ * copy drawn back up through 1/4 for the far field) that sit in the room's own space between the room picture and the sprites, so the camera move carries them, the Alley Cat figures
+ * (the lead + the man she is hitting, drawn on the td3 canvas above) and the marked man's own sprite stay sharp, and the HUD (outside the world view) is never touched. Other sprites on the
+ * floor are drawn blurred into the same canvases and hidden (class cscbg) while the window is open. The glow is a cached canvas built once per marked man (and once per animation frame he shows). */
+CSC.FOCUS = true; CSC.GRADE = false; /* GRADE true = the old blue vignette + muted colour on top (the v5 look) */
+var FIM = {};
+function fimg(u) { var i = FIM[u]; if (!i) { i = FIM[u] = new Image(); i.src = u; } return i; }
+function fcv(w, h) { var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+function fdim(p, full) { if (!p || p === 'auto') return null; return /%$/.test(p) ? full * parseFloat(p) / 100 : parseFloat(p); }
+function fpos(p, free) { return /%$/.test(p) ? free * parseFloat(p) / 100 : parseFloat(p) || 0; }
+function furl(cs) { var m = /url\(["']?([^"')]+)["']?\)/.exec(cs.backgroundImage || ''); return m ? m[1] : null; }
+/* the sprite's current frame as {img, sx, sy, sw, sh, w, h}, read from its CSS background (sheet size + position); null when it is not a plain background sprite */
+function fcell(el) { var cs = getComputedStyle(el), u = furl(cs); if (!u || /cover|contain/.test(cs.backgroundSize || '')) return null; var im = fimg(u); if (!im.complete || !im.naturalWidth) return null;
+  var bw = el.offsetWidth, bh = el.offsetHeight, iw = im.naturalWidth, ih = im.naturalHeight, sz = (cs.backgroundSize || 'auto').split(' '), W0 = fdim(sz[0], bw), H0 = fdim(sz[1] || 'auto', bh);
+  if (W0 == null && H0 == null) { W0 = iw; H0 = ih; } else if (W0 == null) W0 = H0 * iw / ih; else if (H0 == null) H0 = W0 * ih / iw; if (!(W0 > 0 && H0 > 0 && bw > 0 && bh > 0)) return null;
+  var ps = (cs.backgroundPosition || '0% 0%').split(' '), px = fpos(ps[0], bw - W0), py = fpos(ps[1] || '0px', bh - H0);
+  return { img: im, sx: -px * iw / W0, sy: -py * ih / H0, sw: bw * iw / W0, sh: bh * ih / H0, w: bw, h: bh, key: u + '|' + cs.backgroundPosition + '|' + cs.backgroundSize }; }
+function fput(g, c, dx, dy, dw, dh) { var sx = c.sx, sy = c.sy, sw = c.sw, sh = c.sh, iw = c.img.naturalWidth, ih = c.img.naturalHeight, kx = dw / sw, ky = dh / sh; /* clip the source rect to the sheet (old Safari refuses an out-of-range source) */
+  if (sx < 0) { dx -= sx * kx; dw += sx * kx; sw += sx; sx = 0; } if (sy < 0) { dy -= sy * ky; dh += sy * ky; sh += sy; sy = 0; } if (sx + sw > iw) { dw -= (sx + sw - iw) * kx; sw = iw - sx; } if (sy + sh > ih) { dh -= (sy + sh - ih) * ky; sh = ih - sy; }
+  if (sw > 0 && sh > 0 && dw > 0 && dh > 0) g.drawImage(c.img, sx, sy, sw, sh, dx, dy, dw, dh); }
+function fxf(el) { var cs = getComputedStyle(el), o = (cs.transformOrigin || '0 0').split(' ').map(parseFloat), a = [1, 0, 0, 1, 0, 0], m = /matrix\(([^)]+)\)/.exec(cs.transform || ''); if (m) a = m[1].split(',').map(parseFloat);
+  var sc = cs.scale && cs.scale !== 'none' ? cs.scale.split(' ').map(parseFloat) : null; return { m: a, o: [o[0] || 0, o[1] || 0], s: sc ? [sc[0], sc.length > 1 ? sc[1] : sc[0]] : null, t: cs.transform, sc: cs.scale }; }
+function fdraw(g, el) { var c = fcell(el); if (!c) return false; var X = fxf(el); g.save(); g.translate(el.offsetLeft, el.offsetTop); g.translate(X.o[0], X.o[1]); if (X.s) g.scale(X.s[0], X.s[1]); g.transform(X.m[0], X.m[1], X.m[2], X.m[3], X.m[4], X.m[5]); g.translate(-X.o[0], -X.o[1]); fput(g, c, 0, 0, c.w, c.h); g.restore(); return true; }
+/* where a point of the sprite's box lands in room space (sprites sit by transform: translate3d, so offsetLeft/Top are 0) */
+function fpt(el, px, py) { var X = fxf(el), x = px - X.o[0], y = py - X.o[1], m = X.m; if (X.s) { x *= X.s[0]; y *= X.s[1]; } return [m[0] * x + m[2] * y + m[4] + X.o[0] + el.offsetLeft, m[1] * x + m[3] * y + m[5] + X.o[1] + el.offsetTop]; }
+var FGP = 14, FGS = 2;
+/* the outline glow: the sprite's silhouette, shadow-blurred (canvas shadowBlur, not a filter) three times from off-canvas so only the soft halo lands on the canvas, in warm white */
+function fglow(el) { var c = fcell(el); if (!c) return null; var w = c.w, h = c.h, gc = fcv((w + 2 * FGP) * FGS, (h + 2 * FGP) * FGS), g = gc.getContext('2d'), sp = fcv(gc.width, gc.height), sg = sp.getContext('2d'), far = gc.width + 64;
+  sg.scale(FGS, FGS); fput(sg, c, FGP, FGP, w, h); g.shadowColor = 'rgba(246,242,232,1)'; g.shadowOffsetX = far; g.shadowOffsetY = 0;
+  [3, 3, 6, 6].forEach(function (b) { g.shadowBlur = b; g.drawImage(sp, -far, 0); }); g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetX = 0; g.globalCompositeOperation = 'destination-out'; g.drawImage(sp, 0, 0); /* the halo only: it is drawn OVER his sprite (above the game's own purple drop-shadow aura), so his body is cut out of it */ return { cv: gc, key: c.key }; }
+var FH = null;
+/* called when the Alley Cat is armed (about a second before the window opens): decode the room picture and take its first halving now, so the window opens without a hitch */
+function fwarm() { try { var wd = document.getElementById('world'), box = document.getElementById(wd && wd.classList.contains('inside') ? 'wimap' : 'wmap'), u = box && furl(getComputedStyle(box)); if (!u || (FH && FH.u === u)) return; var bg = fimg(u); if (!bg.complete || !bg.naturalWidth || !box.offsetWidth) return;
+  var half = fcv(box.offsetWidth / 2, box.offsetHeight / 2); half.getContext('2d').drawImage(bg, 0, 0, half.width, half.height); FH = { u: u, half: half, w: box.offsetWidth, h: box.offsetHeight }; } catch (e) {} }
+function foc(O, L) { var wd = document.getElementById('world'), inside = !!(wd && wd.classList.contains('inside')), box = document.getElementById(inside ? 'wimap' : 'wmap'); if (!box || !L.length) return null;
+  var cs0 = getComputedStyle(box), u = furl(cs0); if (!u) return null; var bg = fimg(u); if (!bg.complete || !bg.naturalWidth) return null; var RW = box.offsetWidth, RH = box.offsetHeight; if (!RW || !RH) return null;
+  var lo = !!(root.FFF_LOFX && root.FFF_LOFX('cscblur')), N = lo ? 6 : 4, cw = Math.ceil(RW / N), ch = Math.ceil(RH / N), t0 = Date.now(); /* low tier: one 1/6 res layer instead of the 1/4 + far pair */
+  var half = FH && FH.u === u && FH.w === RW && FH.h === RH ? FH.half : null; if (!half) { half = fcv(RW / 2, RH / 2); half.getContext('2d').drawImage(bg, 0, 0, half.width, half.height); } /* two halvings = a box filter, no shimmer */
+  var A = fcv(cw, ch), ag = A.getContext('2d'); ag.drawImage(half, 0, 0, cw, ch); ag.save(); ag.scale(cw / RW, ch / RH);
+  var lay = L[0].s.el.parentNode, keep = [W.ryo && W.ryo.el, W.aoi && W.aoi.el, O.q1 && O.q1.s && O.q1.s.el].concat(L.map(function (q) { return q.s.el; })), hid = [], list = [];
+  [].forEach.call(box.children, function (e) { if (e.classList && e.classList.contains('wprop')) list.push(e); }); [].forEach.call(lay.children, function (e) { if (e.classList && e.classList.contains('wsp') && keep.indexOf(e) < 0) list.push(e); });
+  list.sort(function (a, b) { return (parseInt(a.style.zIndex) || 0) - (parseInt(b.style.zIndex) || 0); });
+  list.forEach(function (e) { var s2 = getComputedStyle(e); if (s2.visibility === 'hidden' || s2.display === 'none' || +s2.opacity < 0.05) return; if (fdraw(ag, e)) { e.classList.add('cscbg'); hid.push(e); } });
+  ag.restore();
+  var B = null; if (!lo) { var sm = fcv(RW / 12, RH / 12); sm.getContext('2d').drawImage(A, 0, 0, sm.width, sm.height); B = fcv(cw, ch); var bg2 = B.getContext('2d'); bg2.drawImage(sm, 0, 0, cw, ch); }
+  function cut(g, cx, cy, rx, ry, stops) { g.save(); g.globalCompositeOperation = 'destination-out'; g.scale(cw / RW, ch / RH); g.translate(cx, cy); g.scale(rx, ry); var gr = g.createRadialGradient(0, 0, 0, 0, 0, 1); stops.forEach(function (s) { gr.addColorStop(s[0], 'rgba(0,0,0,' + s[1] + ')'); }); g.fillStyle = gr; g.fillRect(-1, -1, 2, 2); g.restore(); }
+  function mid(e) { return fpt(e, e.offsetWidth / 2, e.offsetHeight * 0.55); }
+  var RA = lo ? 130 : 52, FA = lo ? [[0, 1], [22 / RA, 1], [1, 0]] : [[0, 1], [22 / 52, 1], [1, 0]]; /* alpha = clip((R - 22) / 30): sharp inside 22 px of him, then the near blur; far blur from 40 px, full by 200 px (the mockup's numbers, in room px) */
+  L.forEach(function (q) { var m = mid(q.s.el); cut(ag, m[0], m[1], RA, RA, FA); if (B) cut(B.getContext('2d'), m[0], m[1], 200, 200, [[0, 1], [0.2, 1], [1, 0]]); });
+  var hl = [W.ryo && W.ryo.el, O.q1 && O.q1.s && O.q1.s.el].filter(function (e) { return e && e.offsetWidth; }); /* the lead + the man she is hitting stay sharp: a feathered ellipse of floor round the pair (their figures are on the td3 canvas above) */
+  if (hl.length) { var p1 = mid(hl[0]), p2 = mid(hl[hl.length - 1]), cx = (p1[0] + p2[0]) / 2, cy = (p1[1] + p2[1]) / 2 - 8, rx = Math.abs(p1[0] - p2[0]) / 2 + 40, ry = Math.abs(p1[1] - p2[1]) / 2 + 48; cut(ag, cx, cy, rx, ry, [[0, 1], [0.4, 1], [1, 0]]); if (B) cut(B.getContext('2d'), cx, cy, rx, ry, [[0, 1], [0.4, 1], [1, 0]]); }
+  var css = 'position:absolute;left:0;top:0;width:' + RW + 'px;height:' + RH + 'px;pointer-events:none;z-index:1'; A.style.cssText = css; box.appendChild(A); if (B) { B.style.cssText = css; box.appendChild(B); } /* z 1: above the room picture and its props, under the sprite layer (z 2) */
+  var Dm = fcv(RW / 8, RH / 8), dg = Dm.getContext('2d'), m0 = mid(L[0].s.el); /* the dim: black, clear to 26 px from him, 0.26 from 96 px, over the room picture + both blur layers (under every sprite), so the sharp floor round the pair is dimmed with the rest */
+  dg.scale(Dm.width / RW, Dm.height / RH); dg.translate(m0[0], m0[1]); var gr = dg.createRadialGradient(0, 0, 0, 0, 0, 2000); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(26 / 2000, 'rgba(0,0,0,0)'); gr.addColorStop(96 / 2000, 'rgba(0,0,0,0.26)'); gr.addColorStop(1, 'rgba(0,0,0,0.26)'); dg.fillStyle = gr; dg.fillRect(-3000, -3000, 6000, 6000); Dm.style.cssText = css; box.appendChild(Dm);
+  var G = L.map(function (q) { return { el: q.s.el, q: q, cv: null, key: '', cache: {} }; });
+  function put(g) { var e = g.el, c = fcell(e); if (!c) return; var k = c.key; if (g.cv && g.key === k) { place(g, e); return; } var gl = g.cache[k] || (g.cache[k] = fglow(e)); if (!gl) return; if (!g.cv) { g.cv = document.createElement('canvas'); g.cv.className = 'cscgl'; e.parentNode.insertBefore(g.cv, e.nextSibling); }
+    g.cv.width = gl.cv.width; g.cv.height = gl.cv.height; g.cv.getContext('2d').drawImage(gl.cv, 0, 0); g.key = k; place(g, e); }
+  function place(g, e) { var X = fxf(e), s = g.cv.style, z = parseInt(e.style.zIndex); s.left = (e.offsetLeft - FGP) + 'px'; s.top = (e.offsetTop - FGP) + 'px'; s.width = (e.offsetWidth + 2 * FGP) + 'px'; s.height = (e.offsetHeight + 2 * FGP) + 'px'; s.zIndex = isNaN(z) ? '' : String(z + 1);
+    s.transformOrigin = (X.o[0] + FGP) + 'px ' + (X.o[1] + FGP) + 'px'; s.transform = X.t && X.t !== 'none' ? X.t : ''; s.scale = X.sc && X.sc !== 'none' ? X.sc : ''; }
+  G.forEach(put); wd.classList.add('cscwf'); ev('world:csc:foc:' + (lo ? 'lo' : 'hi') + ':' + cw + 'x' + ch + ':' + hid.length + ':' + (Date.now() - t0) + 'ms');
+  return { tick: function () { G = G.filter(function (g) { if (O.T.some(function (T) { return T.q.s.el === g.el; })) return true; if (g.cv) g.cv.remove(); return false; }); G.forEach(put); },
+    off: function () { A.remove(); Dm.remove(); if (B) B.remove(); G.forEach(function (g) { if (g.cv) g.cv.remove(); }); hid.forEach(function (e) { e.classList.remove('cscbg'); }); if (wd) wd.classList.remove('cscwf'); } }; }
+/* @@CSCW_END */
   function ringPos(T) { /* GGD-334: drawn on #world over the slow-mo vignette in screen space (inside #wv the saturate(.3) slow-mo filter turned the gold grey): a gold foot ring + a gold halo round his body */
     var wd = document.getElementById('world'), b = T.q.s.el.getBoundingClientRect(), w0 = wd ? wd.getBoundingClientRect() : { left: 0, top: 0 }, sc = wd && wd.offsetWidth ? w0.width / wd.offsetWidth : 1; sc = sc > 0 ? sc : 1;
     var bw = b.width / sc, bh = b.height / sc, cx = (b.left + b.width / 2 - w0.left) / sc, by = (b.bottom - w0.top) / sc, w = Math.max(36, bw * 0.8), h = Math.max(12, w * 0.3);
     T.el.style.width = w + 'px'; T.el.style.height = h + 'px'; T.el.style.setProperty('--t', 'translate3d(' + (cx - w / 2).toFixed(1) + 'px,' + (by - h * 0.62).toFixed(1) + 'px,0)'); T.el.style.transform = 'var(--t)'; T.el.style.zIndex = 9;
     if (T.el2) { var bob = 2 * Math.sin(performance.now() / 160); T.el2.style.setProperty('--t', 'translate3d(' + (cx - 7).toFixed(1) + 'px,' + (by - bh * 0.92 - ((T.q.st === 'alert' || T.q.sus) && CSC.on && performance.now() - CSC.on.t0 < 1400 ? 52 : 16) + bob).toFixed(1) + 'px,0)'); T.el2.style.transform = 'var(--t)'; T.el2.style.zIndex = 9; if (T.el3) { T.el3.style.transform = 'translate3d(' + (cx - 11).toFixed(1) + 'px,' + (by - bh * 0.92 - ((T.q.st === 'alert' || T.q.sus) && CSC.on && performance.now() - CSC.on.t0 < 1400 ? 52 : 16) - 15 + bob).toFixed(1) + 'px,0)'; T.el3.style.zIndex = 9; } } } /* @@CSC4: a quiet foot ring + a small chevron over his head, no glow */
-  function close(why, keepBusy) { var O = CSC.on; if (!O) return; CSC.on = null; W.cscTS = 0; clearTimeout(O.tm); cancelAnimationFrame(O.raf);
+  function close(why, keepBusy) { var O = CSC.on; if (!O) return; CSC.on = null; try { CSC.warpStop(); } catch (eW) {} try { if (O.foc) O.foc.off(); } catch (eF) {} W.cscTS = 0; clearTimeout(O.tm); cancelAnimationFrame(O.raf);
     document.removeEventListener('pointerdown', O.pd, true); document.removeEventListener('keydown', O.kd, true); document.removeEventListener('touchstart', O.ts, true);
     O.T.forEach(function (T) { T.el.remove(); if (T.el2) T.el2.remove(); if (T.el3) T.el3.remove(); if (T.q.s && T.q.s.el) T.q.s.el.classList.remove('cschi'); }); if (O.fx) O.fx.remove(); if (O.bl) O.bl.remove(); var wv = document.getElementById('wv'); if (wv) wv.classList.remove('cscslo'); if (!keepBusy) camBack(O);
     try { AU.duckK && AU.duckK(1, 0.25); } catch (e) {} if (!keepBusy && W.busy && !W.ambOn && !W.dlg && !W.cut) W.busy = false; ev('world:csc:close:' + why); }
@@ -97488,11 +97604,12 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
   CSC.slo = function (q1) { if (CSC.on || !live() || !q1 || !q1.s) return false; var L = near(q1.s.x, q1.s.y, q1, CSC.R * 1.3).slice(0, 3); if (!L.length) { ev('world:csc:slo:none'); return false; }
     var wd = document.getElementById('world'), wv = document.getElementById('wv'), O = CSC.on = { q1: q1, T: [], t0: performance.now(), fx: null, slo: 1 }; W.cscTS = CSC.TS; CSC.pick = null;
     var lo = function (k) { return !!(root.FFF_LOFX && root.FFF_LOFX(k)); };
-    if (wd) { O.fx = document.createElement('div'); O.fx.id = 'cscFx'; wd.appendChild(O.fx); if (!lo('cscblur')) { O.bl = document.createElement('div'); O.bl.id = 'cscBl'; wd.appendChild(O.bl); } } if (wv && !lo('cscgrade')) wv.classList.add('cscslo'); camFrame(O, L[0]);
+    if (wd && CSC.FOCUS !== false) { try { O.foc = foc(O, L); } catch (eF) { O.foc = null; ev('world:csc:foc:err:' + (eF && eF.message)); } } var old = !O.foc || CSC.GRADE; /* @@CSCF: the White Focus marker replaces the blue vignette / muted grade / edge blur (CSC.GRADE brings them back) */
+    if (wd && old) { O.fx = document.createElement('div'); O.fx.id = 'cscFx'; wd.appendChild(O.fx); if (!lo('cscblur') && !O.foc) { O.bl = document.createElement('div'); O.bl.id = 'cscBl'; wd.appendChild(O.bl); } } if (wv && old && !lo('cscgrade')) wv.classList.add('cscslo'); camFrame(O, L[0]);
     L.forEach(function (q, i) { var el = document.createElement('i'); el.className = 'cscring'; (wd || layer).appendChild(el); var e2 = document.createElement('i'); e2.className = 'cscring cschalo'; (wd || layer).appendChild(e2); var e3 = null; if (i === 0) { e3 = document.createElement('i'); e3.className = 'cscring csctap'; e3.textContent = 'TAP'; (wd || layer).appendChild(e3); }
       var T = { q: q, el: el, el2: e2, el3: e3, lk: [q.s.x, q.s.y, q.fa, q.s.flip] }; ringPos(T); O.T.push(T); });
-    try { AU.play('whoosh_b', { gain: 0.3, rate: 0.55 }); AU.duckK && AU.duckK(0.35, 0.1, 2600); } catch (e) {}
-    (function loop() { if (CSC.on !== O) return; O.T = O.T.filter(function (T) { if (!regular(T.q)) { T.el.remove(); if (T.el2) T.el2.remove(); if (T.el3) T.el3.remove(); return false; } var k = T.lk; if (k && T.q.s) { T.q.s.x = k[0]; T.q.s.y = k[1]; T.q.fa = k[2]; T.q.s.flip = k[3]; T.q.path = []; T.q.tx = T.q.ty = null; if (T.q.st === 'chase' || T.q.st === 'force') T.q.st = 'alert'; try { place(T.q.s, 0); } catch (e) {} } ringPos(T); return true; }); if (!O.T.length) { close('gone'); return; } O.raf = root.requestAnimationFrame(loop); })();
+    try { AU.play('whoosh_b', { gain: 0.3, rate: 0.55 }); AU.duckK && AU.duckK(0.35, 0.1, CSC.WIN + 700); } catch (e) {} try { CSC.warpStart('steady05'); } catch (e) {} /* @@CSCW: the 'Cheap Shot is available' phaser plays for the whole window (the music duck is held as long), stops at the tap / close; no pitch rise */
+    (function loop() { if (CSC.on !== O) return; O.T = O.T.filter(function (T) { if (!regular(T.q)) { T.el.remove(); if (T.el2) T.el2.remove(); if (T.el3) T.el3.remove(); return false; } var k = T.lk; if (k && T.q.s) { T.q.s.x = k[0]; T.q.s.y = k[1]; T.q.fa = k[2]; T.q.s.flip = k[3]; T.q.path = []; T.q.tx = T.q.ty = null; if (T.q.st === 'chase' || T.q.st === 'force') T.q.st = 'alert'; try { place(T.q.s, 0); } catch (e) {} } ringPos(T); return true; }); if (!O.T.length) { close('gone'); return; } if (O.foc) { try { O.foc.tick(); } catch (eF) {} } if (O.foc) { try { O.foc.tick(); } catch (eF) {} } if (O.foc) { try { O.foc.tick(); } catch (eF) {} } if (O.foc) { try { O.foc.tick(); } catch (eF) {} } if (O.foc) { try { O.foc.tick(); } catch (eF) {} } if (O.foc) { try { O.foc.tick(); } catch (eF) {} } O.raf = root.requestAnimationFrame(loop); })();
     var pickQ = function (q, via) { if (CSC.on !== O || !q) return; var T = O.T.filter(function (t) { return t.q === q; })[0]; CSC.pick = { q: q, via: via, side: ambSide(q), lk: T && T.lk, cam: O.cam, q1: q1 }; O.cam = null; CSC.phase(); ev('world:csc:pick:' + q.id + ':' + CSC.pick.side + ':' + via); close('pick:' + via, true); };
     O.pd = function (e) { if (CSC.on !== O) return; if (e.target && e.target.closest && e.target.closest('#menu,#wmenu,.menu,#pause,#wpause,button')) return; e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); var q = hitQ(e); if (q) pickQ(q, e.pointerType || 'tap'); else close('away'); };
     O.ts = function (e) { if (CSC.on === O && !(e.target && e.target.closest && e.target.closest('button'))) { e.stopPropagation(); } };

@@ -21,6 +21,10 @@ for name, u in L['srcs']:
         q = os.path.join(TREE, u.split('?')[0]);
         if os.path.exists(q): src[name] = q
 ev = [(a[0] - t0, a[1], a[2], a[3]) for a in L['au'] if a[0] >= t0 - 5 and a[1] in src]
+ws = [a for a in L['au'] if a[1] == '__warp_start']; we = [a for a in L['au'] if a[1] == '__warp_stop']
+if ws:  # the Cheap Shot 'available' phaser (WebAudio synth, not an AU.play sample): rendered offline for the window length, released at the tap / close
+    wp = os.path.join(tmp, 'warp.wav'); st = ws[0][0]; en = we[0][0] if we else st + 5000
+    subprocess.run(['/workspace/pwenv/bin/python3', os.path.join(HERE, 'render_warp.py'), wp, '5.0', '%.3f' % ((en - st) / 1000.0)], check=True, stdout=subprocess.DEVNULL); src['__warp'] = wp; ev.append((st - t0, '__warp', 1.0, 1.0)); ev.sort()
 dur = nfr / fps
 CX, CY, CS = int(os.environ.get('CX', '230')), int(os.environ.get('CY', '285')), int(os.environ.get('CS', '220'))  # close-up box (screen px)
 def mix(path):
