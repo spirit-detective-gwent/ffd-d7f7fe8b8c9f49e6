@@ -81822,6 +81822,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
    * Other back rooms stay CREW ONLY with their own lines. Before Jin falls nothing here runs. Numbers: docs/GAME_BALANCE.md section 7. */
   var GT = G.GT = { v: 1 };
   var HOLDM = { arc: 'nails', neo: 'jin', bat: 'goda', dep: 'masa' }, GNAME = { nails: 'Nails', jin: 'Jin', goda: 'G\u014dda', masa: 'Masa' }, GCOL = { nails: '#c8283a', masa: '#1f7a72', goda: '#e8a828', jin: '#4070dc' };
+  /* the two seated regulars play their own hands at the table (cosmetic: their money is theirs and never touches Ryo's yen or the nightly cap) */
+  var GREG = { nails: ['Punk', 'Punk'], masa: ['Rider', 'Loader'], goda: ['Hustler', 'Attendant'], jin: ['Suit', 'Card-sharp'] };
   var GSIGN = { nails: 'NAILS', jin: 'JIN', goda: 'G\u014cDA', masa: 'MASA' }, GSPK = { nails: 'c2_punk', jin: 'c2_suit', masa: 'c2_boso', goda: 'c2_hustler' };
   /* [walk-map base id, seated sheet]: dealer, west regular, east regular */
   var GCREW = { nails: [['c2_punkY1', 'c2_punkY1_sit'], ['c2_punkY2', 'c2_punkY2_sit'], ['c2_punkY3', 'c2_punkY3_sit']],
@@ -81900,7 +81902,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       [['Not now', function () { W.dlg = false; standSoft(); }], ['Buy in ' + yy(BUYIN), function () { W.dlg = false;
         if ((SAVE.items | 0) < BUYIN) { talk([[GSPK[h], 'You\u2019re short. Come back with ' + yy(BUYIN) + '.']], function () { standSoft(); }); return; }
         SAVE.items = (SAVE.items | 0) - BUYIN; g.s = BUYIN; g.p = 0; gSave(); av('buyin:' + BUYIN);
-        var T = { dealer: GNAME[h], who: GSPK[h], stack: BUYIN, bets: TBETS.slice(), cutPct: CUTP, cap: CAPN,
+        var T = { dealer: GNAME[h], who: GSPK[h], stack: BUYIN, bets: TBETS.slice(), cutPct: CUTP, cap: CAPN, crew: (GREG[h] || []).map(function (n) { return { name: n }; }),
           ledger: function () { return roll().L; },
           commit: function (bet, stack) { var q = roll(); q.s = stack; q.p = bet; gSave(); },
           settle: function (r) { var q = roll(); q.s = r.stack; q.p = 0; q.L += r.net; gSave(); } };
@@ -82948,17 +82950,26 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       '#sheet .ck2t .bstk.win{animation:gtWin .7s ease-out forwards}@keyframes gtWin{to{transform:translateY(40px) scale(1.15)}}#sheet .ck2t .bstk.lose{animation:gtLose .7s ease-in forwards}@keyframes gtLose{to{transform:translateY(-84px) scale(.8);opacity:0}}#sheet .ck2t .bstk.push{animation:gtPush .5s ease-out forwards}@keyframes gtPush{to{transform:translateY(18px)}}' +
       '#sheet .ck2t .c2.flip{animation:gtFlip .38s ease-out}@keyframes gtFlip{0%{transform:rotateY(90deg) scale(.9)}100%{transform:none}}' +
       '#sheet .ck2t .dl2 .c2.fly{animation:gtDeal .26s ease-out}@keyframes gtDeal{from{transform:translate(70px,-40px) rotate(-14deg);opacity:0}to{transform:none;opacity:1}}' +
-      '#sheet.ck2tab .bets .chip.ride{min-width:92px;background:linear-gradient(#3ec4b8,#146e68);color:#f4fffc}#sheet.ck2tab .gtcut{font:900 11px/1.2 system-ui;color:#e6c56a;text-align:center;letter-spacing:.04em}';
+      '#sheet.ck2tab .bets .chip.ride{min-width:92px;background:linear-gradient(#3ec4b8,#146e68);color:#f4fffc}#sheet.ck2tab .gtcut{font:900 11px/1.2 system-ui;color:#e6c56a;text-align:center;letter-spacing:.04em}' +
+      '#sheet .ck2t .gcr{position:absolute;bottom:24px;width:64px;display:flex;flex-direction:column;align-items:center;z-index:2}#sheet .ck2t .gcr.l{left:6px}#sheet .ck2t .gcr.r{right:6px}' +
+      '#sheet .ck2t .gcr .nm{font-size:8px;margin-bottom:2px;gap:3px;white-space:nowrap}#sheet .ck2t .gcr .tot{min-width:14px;padding:1px 4px;font-size:9px}' +
+      '#sheet .ck2t .gcr .h2{min-height:31px}#sheet .ck2t .gcr .c2{width:22px;height:31px;margin-left:-11px;padding:1px 2px;border-radius:4px}#sheet .ck2t .gcr .c2:first-child{margin-left:0}#sheet .ck2t .gcr .c2 b,#sheet .ck2t .gcr .c2 em{font-size:10px}' +
+      '#sheet .ck2t .gcr.nocards .nm{opacity:.9;margin-bottom:6px}#sheet .ck2t .gcr.lose .h2{opacity:.6}#sheet .ck2t .gcr.win .h2{filter:drop-shadow(0 0 5px #7ed9cf)}' +
+      '#sheet .ck2t .gcr .gtag{margin-top:3px;font:900 8px/1 system-ui;letter-spacing:.08em;padding:2px 6px;border-radius:99px;color:#1c3458;background:#e6c56a;box-shadow:0 0 0 1px #fff6ea}#sheet .ck2t .gcr .gtag.win{background:#7ed9cf}#sheet .ck2t .gcr .gtag.lose{background:#1c3458;color:#e7b4c6;box-shadow:0 0 0 1px #e7b4c6}' +
+      '#sheet .ck2t .gcr .gsay{position:absolute;bottom:100%;margin-bottom:3px;white-space:nowrap;padding:3px 6px;border-radius:8px;background:#fff6ea;color:#1c3458;font:800 9px/1 system-ui;box-shadow:0 1px 3px rgba(0,0,0,.45);animation:gtSay .25s ease-out}#sheet .ck2t .gcr.l .gsay{left:-2px}#sheet .ck2t .gcr.r .gsay{right:-2px}@keyframes gtSay{from{transform:translateY(5px);opacity:0}to{transform:none;opacity:1}}' +
+      '#sheet .ck2t .gtcutbar{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);z-index:5;padding:4px 14px;border-radius:99px;background:linear-gradient(#ffe9a8,#e6c56a 55%,#a8842f);color:#1c3458;font:900 11px/1 system-ui;letter-spacing:.14em;white-space:nowrap;box-shadow:0 0 0 1.5px #fff6ea,0 2px 0 rgba(0,0,0,.4);pointer-events:none}';
     document.head.appendChild(s); }
-  function kabuTable(done, opt) { tcss(); var T = opt.table, tok = 0, BETS = T.bets || [10, 20, 40], SU = ['\u2660', '\u2665', '\u2666', '\u2663'], busyT = 0, hands = 0;
-    var st = { stack: T.stack | 0, start: T.stack | 0, bet: 0, last: 0, lastNet: 0, me: [], jn: [], phase: 'bet', msg: '', pop: '', res: '', tag: '', hole: 1, nat: 0 };
+  function kabuTable(done, opt) { tcss(); var T = opt.table, tok = 0, BETS = T.bets || [10, 20, 40], CREW = (T.crew || []).slice(0, 2), SU = ['\u2660', '\u2665', '\u2666', '\u2663'], busyT = 0, hands = 0;
+    var st = { stack: T.stack | 0, start: T.stack | 0, bet: 0, last: 0, lastNet: 0, me: [], jn: [], phase: 'bet', msg: '', pop: '', res: '', tag: '', hole: 1, nat: 0, cr: CREW.map(function (q) { return { n: q.name, h: [], up: 0, res: '', say: '' }; }) };
     var sh = document.getElementById('sheet'); if (!sh) { sh = document.createElement('div'); sh.id = 'sheet'; (document.getElementById('world') || document.body).appendChild(sh); }
     W.dlg = true; try { ckSt().playing = 1; camera(true); } catch (eC) {}
     function yt(n) { return '\u00a5' + Math.round(n).toLocaleString('en-US'); }
     function au(n, v, r) { try { if (typeof ST !== 'undefined' && ST.set && ST.set.fx === false) return; var a = new Audio('ck/mg/' + n); a.volume = v == null ? 1 : v; if (r) a.playbackRate = r; var pr = a.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
     function chipSnd(n) { if (n >= 20) au('chip_stack.mp3'); else if (n >= 10) { au('chip_two.mp3'); setTimeout(function () { au('chip_one.mp3', 0.95); }, 90); } else au('chip_one.mp3'); }
     function mk() { return { v: (typeof JR.kdHook === 'function' ? JR.kdHook() : kd()) /* kdHook: test-only, scripted cards */, s: SU[Math.floor(Math.random() * 4)] }; }
+    function mkc() { return { v: (typeof JR.kcHook === 'function' ? JR.kcHook() : kd()) /* kcHook: test-only, scripted crew cards; the crew never draw from Ryo's queue */, s: SU[Math.floor(Math.random() * 4)] }; }
     function vs(h) { return h.map(function (c) { return c.v; }); }
+    var WINL = ['Ha. Paid.', 'Good hand.', 'That\u2019s mine.'], LOSL = ['Ugh.', 'House wins.', 'Next one.'], PSHL = ['Push.', 'Even.'], TAGL = { win: 'WIN', lose: 'LOSE', push: 'PUSH' };
     function cardH(c, i, down) { var fly = c.fly ? ' fly' : '', fl = c.flip ? ' flip' : ''; if (down) return '<div class="c2 back' + fly + '" style="--i:' + i + '"></div>';
       return '<div class="c2' + (c.s === '\u2665' || c.s === '\u2666' ? ' red' : '') + fly + fl + '" style="--i:' + i + '"><b>' + (c.v === 10 ? 0 : c.v) + '</b><em>' + c.s + '</em></div>'; }
     function handH(h, hideIdx) { return '<div class="h2">' + h.map(function (c, i) { return cardH(c, i, hideIdx === i); }).join('') + '</div>'; }
@@ -82976,6 +82987,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       var h = '<i class="shoe2"><i></i></i><div class="dl2"><span class="nm">' + T.dealer + ' \u00b7 dealer ' + badge(dv) + '</span>' + handH(st.jn, hid === 1 && st.jn.length > 1 ? 1 : -1) + '</div>';
       if (st.bet && (inHand || st.res)) h += '<div class="pot2">BET <b>' + yt(st.bet) + '</b></div>' + stk(st.bet, inHand ? '' : st.res);
       h += '<div class="seats2"><div class="st2 c you' + (play ? ' play' : '') + (st.res === 'win' ? ' win' : '') + '"><div class="nm">You ' + badge(mv, st.res === 'lose' ? 'bust' : '') + (st.tag ? '<span class="tg">' + st.tag + '</span>' : '') + '</div>' + handH(st.me, -1) + '</div></div>';
+      st.cr.forEach(function (q, i) { var cv = q.up && q.h.length ? kv(vs(q.h)) : ''; h += '<div class="gcr ' + (i ? 'r' : 'l') + (q.res ? ' ' + q.res : '') + (q.h.length ? '' : ' nocards') + '" data-gcr="' + i + '"><div class="nm">' + q.n + ' ' + badge(cv, q.res === 'lose' ? 'bust' : '') + '</div>' + (q.h.length ? '<div class="h2">' + q.h.map(function (c, k) { return cardH(c, k, !q.up); }).join('') + '</div>' : '') + (q.res ? '<span class="gtag ' + q.res + '">' + TAGL[q.res] + '</span>' : '') + (q.say ? '<div class="gsay">' + q.say + '</div>' : '') + '</div>'; });
       felt.insertAdjacentHTML('beforeend', h);
       var row = document.createElement('div'); row.className = 'playrow2';
       if (phase === 'you') { var side = document.createElement('div'); side.className = 'side2'; side.appendChild(btn('pill2 teal', 'stand', 'STAND', stand));
@@ -82989,33 +83001,34 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       else if (phase === 'broke') row.appendChild(btn('spin2', 'leave2', 'LEAVE<small>out of chips</small>', function () { finish('broke'); }));
       sh.appendChild(row);
       var sub = document.createElement('div'); sub.className = 'sub'; sub.id = 'statusLine'; sub.textContent = st.msg || 'Pick a bet. Close to nine wins. Ties push. The house keeps ' + (T.cutPct || 10) + '% of wins.'; sh.appendChild(sub);
-      if (st.pop) { var w = cab.querySelector('#winpop'); if (w) { w.textContent = st.pop; w.className = 'on'; } }
-      st.me.concat(st.jn).forEach(function (c) { c.fly = 0; c.flip = 0; }); }
+      if (st.phase === 'cut' || st.pop) { var fr = cab.querySelector('.frame'); if (fr) fr.insertAdjacentHTML('beforeend', '<div class="gtcutbar">' + (st.phase === 'cut' ? 'CUT OFF \u00b7 ' + yt(T.cap) + ' CAP' : st.pop) + '</div>'); } /* the ribbon rides the felt's bottom edge: no pop covers a card or label */
+      var allc = st.me.concat(st.jn); st.cr.forEach(function (q) { allc = allc.concat(q.h); }); allc.forEach(function (c) { c.fly = 0; c.flip = 0; }); }
     function say(m) { st.msg = m; }
-    function bets() { st.phase = 'bet'; st.me = []; st.jn = []; st.pop = ''; st.res = ''; st.tag = ''; st.nat = 0; st.bet = 0; busyT = 0;
+    function bets() { st.phase = 'bet'; st.me = []; st.jn = []; st.cr.forEach(function (q) { q.h = []; q.up = 0; q.res = ''; q.say = ''; }); st.pop = ''; st.res = ''; st.tag = ''; st.nat = 0; st.bet = 0; busyT = 0;
       if (st.stack <= 0) { st.phase = 'broke'; say(T.dealer + ': You\u2019re out of chips. No credit at this table.'); au('cloth.mp3', 0.9); }
       else say(st.last && st.lastNet > 0 ? 'Up ' + yt(st.lastNet) + ' that hand. Take it, or let it ride?' : 'Pick a bet. Close to nine wins. Ties push.'); render(); }
     function place(b) { if (b > st.stack || b <= 0) return; var my = tok; st.bet = b; st.stack -= b; st.last = b; chipSnd(b); try { T.commit(b, st.stack); } catch (e) { evj('err:commit'); }
-      st.phase = 'deal'; st.me = []; st.jn = []; st.pop = ''; st.res = ''; st.tag = ''; say('Cards.'); busyT = 1; render();
-      var seq = ['me', 'jn', 'me', 'jn'];
-      seq.forEach(function (w, i) { setTimeout(function () { if (my !== tok) return; var c = mk(); c.fly = 1; (w === 'me' ? st.me : st.jn).push(c); au('card_slide.mp3', 0.9); render();
-        if (i === 3) setTimeout(function () { if (my !== tok) return; busyT = 0; st.phase = 'you'; var nat = kjudge(vs(st.me), [0, 0]).nat; st.nat = nat ? 1 : 0;
-          say(nat ? 'A natural. That wins on its own.' : kv(vs(st.me)) <= 6 ? 'You have ' + kv(vs(st.me)) + '. Draw a third, or stand?' : 'You have ' + kv(vs(st.me)) + '. Stand.'); st.tag = ''; render(); if (nat) setTimeout(function () { if (my === tok) stand(); }, 700); }, 260); }, 300 + i * 330); }); }
+      st.phase = 'deal'; st.me = []; st.jn = []; st.cr.forEach(function (q) { q.h = []; q.up = 0; q.res = ''; q.say = ''; }); st.pop = ''; st.res = ''; st.tag = ''; say('Cards.'); busyT = 1; render();
+      var seq = ['me', 'jn', 'me', 'jn']; for (var rr = 0; rr < 2; rr++) CREW.forEach(function (q, ci) { seq.push('c' + ci); });
+      seq.forEach(function (w, i) { setTimeout(function () { if (my !== tok) return; var c = w.charAt(0) === 'c' ? mkc() : mk(); c.fly = 1; (w === 'me' ? st.me : w === 'jn' ? st.jn : st.cr[+w.charAt(1)].h).push(c); au('card_slide.mp3', i < 4 ? 0.9 : 0.6); render();
+        if (i === seq.length - 1) setTimeout(function () { if (my !== tok) return; busyT = 0; st.phase = 'you'; var nat = kjudge(vs(st.me), [0, 0]).nat; st.nat = nat ? 1 : 0;
+          say(nat ? 'A natural. That wins on its own.' : kv(vs(st.me)) <= 6 ? 'You have ' + kv(vs(st.me)) + '. Draw a third, or stand?' : 'You have ' + kv(vs(st.me)) + '. Stand.'); st.tag = ''; render(); if (nat) setTimeout(function () { if (my === tok) stand(); }, 700); }, 260); }, i < 4 ? 300 + i * 330 : 300 + 4 * 330 + (i - 4) * 190); }); }
     function hit() { var my = tok; busyT = 1; var c = mk(); c.fly = 1; st.me.push(c); au('card_slide.mp3', 0.9); say('Third card.'); render(); setTimeout(function () { if (my === tok) stand(); }, 600); }
-    function stand() { var my = tok; if (st.phase !== 'you' && st.phase !== 'deal') return; busyT = 1; st.phase = 'dealer'; st.tag = 'Stand'; say(T.dealer + ' turns the hole card.'); st.jn[1].flip = 1; au('card_flip.mp3'); render();
-      function next() { if (my !== tok) return; if (kv(vs(st.jn)) <= 5 && st.jn.length < 3) { var c = mk(); c.fly = 1; st.jn.push(c); au('card_slide.mp3', 0.9); say(T.dealer + ' draws.'); render(); setTimeout(next, 650); } else resolve(); }
+    function stand() { var my = tok; if (st.phase !== 'you' && st.phase !== 'deal') return; busyT = 1; st.phase = 'dealer'; st.tag = 'Stand'; say(T.dealer + ' turns the hole card.'); st.jn[1].flip = 1; st.cr.forEach(function (q) { q.up = 1; q.h.forEach(function (c) { c.flip = 1; }); }); au('card_flip.mp3'); render(); var crewDrew = 0;
+      function next() { if (my !== tok) return; if (!crewDrew) { crewDrew = 1; var dr = 0; st.cr.forEach(function (q) { if (q.h.length === 2 && kv(vs(q.h)) <= 5) { var c3 = mkc(); c3.fly = 1; q.h.push(c3); dr = 1; } }); if (dr) { au('card_slide.mp3', 0.7); render(); setTimeout(next, 450); return; } } if (kv(vs(st.jn)) <= 5 && st.jn.length < 3) { var c = mk(); c.fly = 1; st.jn.push(c); au('card_slide.mp3', 0.9); say(T.dealer + ' draws.'); render(); setTimeout(next, 650); } else resolve(); }
       setTimeout(next, 750); }
     function resolve() { var my = tok; if (my !== tok) return; var j = kjudge(vs(st.me), vs(st.jn)), bet = st.bet, net = 0, cut = 0, win = 0, capped = 0, led0 = T.ledger(); st.tag = '';
       if (j.r === 'win') { win = bet * j.p; cut = Math.ceil(win * (T.cutPct || 10) / 100); net = win - cut; var room = Math.max(0, T.cap - led0); if (net > room) { net = room; capped = 1; } st.stack += bet + net; st.res = 'win'; }
       else if (j.r === 'push') { st.stack += bet; st.res = 'push'; } else { net = -bet; st.res = 'lose'; }
       st.lastNet = net > 0 ? net : 0; hands++;
+      st.cr.forEach(function (q, qi) { var jq = kjudge(vs(q.h), vs(st.jn)); q.up = 1; q.res = jq.r; var L = jq.r === 'win' ? (jq.nat ? ['Natural!'] : WINL) : jq.r === 'lose' ? LOSL : PSHL; q.say = L[(hands + qi) % L.length]; });
       try { T.settle({ res: st.res, net: net, stack: st.stack, bet: bet, cut: cut }); } catch (e) { evj('err:settle'); }
       if (st.res === 'win') { st.pop = '+' + yt(net); st.tag = j.p > 1 ? 'Arashi ' + j.p + 'x' : (j.nat ? 'Natural' : ''); au('bell.mp3'); au('coins.mp3');
         say('You win ' + yt(net) + '. The house keeps ' + yt(cut) + '.' + (capped ? ' That\u2019s the most the house pays tonight.' : '')); try { root.ck2React && root.ck2React('me', 'cheer'); } catch (e1) {} }
       else if (st.res === 'push') { st.pop = 'PUSH'; say('Tie. Your ' + yt(bet) + ' comes back.'); au('chip_one.mp3'); try { root.ck2React && root.ck2React('me', 'nod'); } catch (e2) {} }
       else { say(T.dealer + ' takes ' + yt(bet) + '. ' + kv(vs(st.jn)) + ' beats ' + kv(vs(st.me)) + '.'); au('cloth.mp3', 0.9); try { root.ck2React && root.ck2React('me', 'slump'); } catch (e3) {} }
       st.phase = 'res'; busyT = 1; render(); evj('table:h' + hands + ':' + st.res + ':' + net);
-      setTimeout(function () { if (my !== tok) return; busyT = 0; if (T.ledger() >= T.cap) { st.phase = 'cut'; st.pop = 'CUT OFF'; say(T.dealer + ': That\u2019s your ' + yt(T.cap) + ' for tonight. I\u2019m cutting you off. Cash out.'); au('bell_long.mp3', 0.8); render(); } else bets(); }, 1500); }
+      setTimeout(function () { if (my !== tok) return; busyT = 0; if (T.ledger() >= T.cap) { st.phase = 'cut'; st.pop = 'CUT OFF'; st.pop = ''; st.cr.forEach(function (q) { q.say = ''; }); say(T.dealer + ': That\u2019s your ' + yt(T.cap) + ' for tonight. I\u2019m cutting you off. Cash out.'); au('bell_long.mp3', 0.8); render(); } else bets(); }, 1500); }
     function finish(why) { if (tok < 0) return; tok = -1; var net = st.stack - st.start; sh.className = ''; sh.innerHTML = ''; try { ckSt().playing = 0; } catch (e) {} W.dlg = false;
       evj('table:done:' + why + ':' + st.stack); done({ stack: st.stack, net: net, why: why, hands: hands }); }
     JR.tableEl = function () { return sh; }; JR.tableQuit = function () { if (tok >= 0) finish('quit'); };
