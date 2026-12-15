@@ -20171,7 +20171,7 @@ function fight(grp, boss, ctx) { if (ctx && ctx.dg && ctx.dgk && !boss && !ctx.g
   if (ctx.gkPhase === 2 && (ctx.gkFin || SAVE.dbl)) { SAVE.sp = SPMAX; var _o = other(SAVE.act), _pc = SAVE.chars[_o] || (SAVE.chars[_o] = {}); _pc.sp = SPMAX; save(); } /* v4.59: spirit refill after bond unlock / finish only */
 ST.inWorld = false; ev('world:fight:' + SAVE.act + ':' + foes.join(','));
   var foeNm = {}; foes.forEach(function (id) { var lab = heavyLabel(id, ctx); if (lab) foeNm[id] = lab; });
-  var pst0 = gearPst({ combo: true, hp: SAVE.hp, max: MAXHP > ((CD.rules && CD.rules.hp) || 46) ? MAXHP : 0 /* v6.5.16 Conditioning */, spirit: SAVE.sp, deck: lo.deck, sig: lo.sig, sig2: lo.sig2, disc: boss || ctx.mini ? 2 : 1 /* v4.4 discards this fight */, cmax: lo.cmax, ctrPlus: lo.ctrPlus | 0, dgPlus: lo.dgPlus | 0, rebCap: lo.rebCap | 0, spPlus: lo.spPlus | 0 /* GGD-362 bond Lv 2 / Lv 4 */, soda: sodaFx }); if (ctx.mini === 'mb_lib' && typeof libMzPst === 'function') pst0 = libMzPst(pst0); /* stakes: Spirit / redraw from the Saved */ if (ctx.mini === 'mb_art' && typeof artMaiPst === 'function') pst0 = artMaiPst(pst0); /* sun3-dread-art */ if (ctx.mini === 'mb_cafe' && typeof cafKurPst === 'function') pst0 = cafKurPst(pst0); /* sun3-dread-cafe: Saved -> Spirit / redraw; the Staff Room pick */ if (ctx.mini === 'mb_field' && typeof raceBandoPst === 'function') pst0 = raceBandoPst(pst0); /* sun3-dread-race */ if (ctx.s2k === 's2_sh' && typeof liftPst === 'function') pst0 = liftPst(pst0); if (ctx.gbBoss && typeof gbPst === 'function') pst0 = gbPst(pst0); /* GGD-384 The Tab: Spirit / redraw from the regulars kept */ /* GGD-384 The Lift: Spirit / redraw from the shipments stopped */
+  var pst0 = gearPst({ combo: true, hp: SAVE.hp, max: MAXHP > ((CD.rules && CD.rules.hp) || 46) ? MAXHP : 0 /* v6.5.16 Conditioning */, spirit: SAVE.sp, deck: lo.deck, sig: lo.sig, sig2: lo.sig2, disc: boss || ctx.mini ? 2 : 1 /* v4.4 discards this fight */, cmax: lo.cmax, ctrPlus: lo.ctrPlus | 0, dgPlus: lo.dgPlus | 0, rebCap: lo.rebCap | 0, spPlus: lo.spPlus | 0 /* GGD-362 bond Lv 2 / Lv 4 */, soda: sodaFx }); if (ctx.mini === 'mb_lib' && typeof libMzPst === 'function') pst0 = libMzPst(pst0); /* stakes: Spirit / redraw from the Saved */ if (ctx.mini === 'mb_art' && typeof artMaiPst === 'function') pst0 = artMaiPst(pst0); /* sun3-dread-art */ if (ctx.mini === 'mb_cafe' && typeof cafKurPst === 'function') pst0 = cafKurPst(pst0); /* sun3-dread-cafe: Saved -> Spirit / redraw; the Staff Room pick */ if (ctx.mini === 'mb_field' && typeof raceBandoPst === 'function') pst0 = raceBandoPst(pst0); /* sun3-dread-race */ if (ctx.s2k === 's2_sh' && typeof liftPst === 'function') pst0 = liftPst(pst0); if (ctx.gbBoss && typeof gbPst === 'function') pst0 = gbPst(pst0); if (ctx.houseBoss && typeof housePst === 'function') pst0 = housePst(pst0); /* GGD-384 The Tab: Spirit / redraw from the regulars kept */ /* GGD-384 The Lift: Spirit / redraw from the shipments stopped */
   fightVsOpen(fightVsId(boss, ctx, grp), function () { swirl(function () { UI.startMatch(SAVE.act, { foes: foes, foeNm: foeNm, hp: ctx.toughHp || (n === 3 && !ctx.mini && !ctx.keepLead && ctx.artev !== 'hallb' ? GROUP3_HP : 0), boss: boss, drop: yb + ye, soda: ye, sodaLeft: SAVE.sodaOn, mini: ctx.mini || null, koLine: ctx.mini ? koLine(ctx.mini) : '', partner: CNAME[other(SAVE.act)], pst: pst0 /* v4.18 gear */,
     esc: (ctx.ckDoom || ctx.enfDoom || ctx.banF || ctx.hbF) ? 0 : ((ctx.c2spar || ctx.matspar) ? 1 : escChance(boss, ctx.mini)), grp: grp, ctx: ctx, bench: benchOf(boss, ctx), assist: typeof c2AssistOn === 'function' && c2AssistOn(ctx) ? 1 : 0, sbC1: typeof c2AssistOn === 'function' && c2AssistOn(ctx) && SAVE.ngp && (SAVE.chapter | 0) <= 1 && !c2On() ? 1 : 0 /* v6.5.65 Ch1 Sync Break types, NG+ only */, /* v4.24 tag-in; v4.56 dbl gated; v6.5.16: 'assist' = Sync Break learned (the save key stays c2les.assist). Every Ryo vs Aoi fight is a spar: Stop Sparring always ends it. */
     settle: function (win, st) { return settle(win, st); }, onEnd: function (win, st) { back(win, st); } }); }); });
@@ -76146,7 +76146,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   BUILDING('masa_depot', { name: 'Subway Freight Depot (Masa\u2019s base)', type: 'base', owner: 'masa', townSpot: 'lk_depot', entry: 'dyard', rooms: ['dyard', 'dclock', 'dbay', 'dcrate', 'dcold', 'dcage', 'dbike', 'dloft', 'dbreak', 'dtun', 'dman', 'dant', 'dshut'], crew: '^(c2_boso|c2_bosoD|mb2_depot)', boss: 'mb2_depot',
     states: { fresh: function (e) { clr(e, ['mdep', 'seal_depot', 'lift']); }, before_boss: function (e) { clr(e, ['seal_depot']); e.ns = e.ns || {}; e.ns.cl = Object.assign(e.ns.cl || {}, DEPOT_KEYS); },
       after_boss: function (e) { this.before_boss(e); e.seal_depot = 1; e.mdep = e.mdep || {}; e.mdep.calm = 1; } } });
-  BUILDING('casino_back', { name: 'Club Kitsune back rooms (casino)', type: 'base', owner: 'jin', entry: 'cadoor', rooms: ['cadoor', 'ckback', 'ckoff'], crew: '^(c2_suit|ck_dealer|ck_tetsu)', boss: 'ck_tetsu',
+  BUILDING('casino_back', { name: 'Club Kitsune back rooms (casino)', type: 'base', owner: 'jin', entry: 'cadoor', rooms: ['cadoor', 'ckback', 'ckoff', 'cacage', 'cacam'], crew: '^(c2_suit|ck_dealer|ck_tetsu)', boss: 'ck_tetsu',
     states: { fresh: function (e) { clr(e, ['ca']); }, ca_talk: function (e) { ca(e, { s: 'talk' }); }, ca_pitch: function (e) { ca(e, { s: 'pitch' }); }, ca_open: function (e) { ca(e, { s: 'open' }); }, ca_night: function (e) { ca(e, { s: 'night' }); },
       cor_in: function (e) { ca(e, { s: 'night', cor: 'in' }); }, cor_past: function (e) { ca(e, { s: 'night', cor: 'past' }); }, betray: function (e) { ca(e, { s: 'night', cor: 'past', betray: 1 }); }, ledger: function (e) { ca(e, { s: 'night', cor: 'past', betray: 1, ledger: 1 }); } } });
   BUILDING('gc_back', { name: 'Neon Game Center back rooms', type: 'base', owner: 'jin', entry: 'gcback', rooms: ['gcback', 'gccard', 'gccam'], crew: '^(c2_suit|j6_)', boss: '',
@@ -81968,6 +81968,199 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   } catch (e) { try { root.__CA_ERR = (e && e.stack) || String(e); ev('world:ca:err:init:' + (e && e.message)); } catch (e1) {} }
 })();
 /* CA_END */
+/* HOUSE_BEGIN */
+/* FFF_HOUSE (GGD-384, Erik Dec 14 2026): Punk Tetsu's casino back rooms, "The House". ALARM vs EDGE on top of the club's own back-room fights (ckback ck2-ck5, the office) and the two new kit rooms
+ * (the cash cage and the camera room). Runs on EVERY route (the back rooms and their fights are generic); the club floor and its gambling are untouched.
+ * ALARM 0-3 (red): a back-room group lost or won messily, or a posted Suit that sees Ryo head-on (+1); any CLEAN WIN (c2CleanWin: back strike, no knockdown, or within 4 rounds), or the camera-room tape loop (-1).
+ * EDGE 0-3 (club magenta): each back-room group or posted Suit taken with a clean win (once each).
+ * ALARM 1: every ck2-ck5 group gets a Suit more (never past 3). 2: the Club Dealer joins Tetsu on round 2. 3: Tetsu opens with a free move. Tetsu +5 HP per ALARM, cap 2 (+10).
+ * EDGE: Ryo +2 Spirit per EDGE in Tetsu's fight (cap +6); EDGE 3 = the Dealer never joins. No bond path, bond flag or Alley Cat is read here. */
+(function () {
+  try {
+  var P6 = root.FFF_S2P6, S2P = root.FFF_S2P, H = S2P && S2P.p6H, PP = S2P && S2P.p6, HPC = root.FFF_HPC;
+  if (typeof INT === 'undefined' || typeof c2S !== 'function' || !P6 || !P6.roomDef || !H || !PP || !HPC || typeof fight !== 'function' || typeof c2CleanWin !== 'function' || typeof c2Frame !== 'function') { try { ev('world:house:skip'); } catch (e0) {} return; }
+  var HS = root.FFF_HOUSE = { v: 1 }, PI = Math.PI, U_ = -PI / 2, D_ = PI / 2, L_ = PI, R_ = 0;
+  var HOUSE_CAP = 2, HOUSE_HP = 5, HOUSE_SP = 2, HOUSE_SP_CAP = 6;
+  function evh(k) { try { ev('world:house:' + k); } catch (e) {} }
+  function later(ms, fn) { return setTimeout(function () { try { fn(); } catch (e) { evh('err:later:' + (e && e.message)); } }, ms); }
+  function E() { return c2S().e; }
+  function sv() { try { if (typeof c2QSync === 'function') c2QSync(); } catch (e) {} try { save(); } catch (e2) {} }
+  function room() { try { return c2Room(); } catch (e) { return null; } }
+  function on() { return (typeof c2On !== 'function' || c2On()) && (typeof chN !== 'function' || chN() === 2); }
+  /* every route: the casino back rooms are the same fights for Nails, Jin, Masa, the Hustlers and solo (verified in the harness) */
+  function houseRun() { return on(); }
+  function busy() { return !!(W.dgFight || W.dlg || W.busy || W.cut || W.fading || W.paused || W.ambOn || W.ambT || W.opnOn || W.scr || W.c2busy); }
+  function talk(L, done) { W.dlg = true; W.path = []; try { stickEnd(); } catch (e) {} scene(null, L, function () { W.dlg = false; if (done) done(); }); }
+  function say0(L) { try { comment(L); } catch (e) {} }
+  function st() { var e = E(); if (!e.house || typeof e.house !== 'object') e.house = {}; var s = e.house; s.al = s.al | 0; s.ed = s.ed | 0; if (!s.edK || typeof s.edK !== 'object') s.edK = {}; s.loop = s.loop | 0; return s; }
+  var ROOMS = { ckback: 1, cacage: 1, cacam: 1, ckoff: 1 };
+  function inHouse() { return houseRun() && !!ROOMS[room()]; }
+  HS.st = st; HS.alarm = function () { return st().al; }; HS.edge = function () { return st().ed; };
+  var ALINE = ['', 'Alarm one. Every group in the back picks up another Suit.', 'Alarm two. The Dealer will be in Tetsu\u2019s door on round two.', 'Alarm three. He\u2019ll open with a free move.'];
+  function al(n, why) { var s = st(), a = Math.max(0, Math.min(3, s.al + n)); if (a === s.al) return false; s.al = a; if (n > 0) s.loop = 0; sv(); evh('alarm:' + a + ':' + why); chipDraw(true);
+    if (n > 0 && ALINE[a]) later(700, function () { if (inHouse()) say0([['aoi', ALINE[a]]]); }); return true; }
+  function ed(key) { var s = st(); if (s.ed >= 3 || s.edK[key]) return false; s.edK[key] = 1; s.ed++; sv(); evh('edge:' + s.ed + ':' + key); chipDraw(true);
+    later(700, function () { if (inHouse()) say0([['ryo', ['One card off his table.', 'Two. Tetsu\u2019s book is getting thin.', 'Three. He\u2019s dealing from an empty hand.'][s.ed - 1]]]); }); return true; }
+  HS.al = al; HS.ed = ed;
+  /* ---------------- fights: clean wins ---------------- */
+  var da0 = dgAfter; dgAfter = function (win, stt) { var r = da0.apply(this, arguments);
+    try { var c = stt && stt.ctx, k = c && String(c.dgk || ''); if (c && houseRun() && (/^ck[2-5]$/.test(k) || /^hs_/.test(k))) { evh('after:' + (win ? 1 : 0) + ':' + k);
+        if (c.hpcPost && !c.amb) al(1, 'front'); else if (!win) al(1, 'lost');
+        if (win) { if (c2CleanWin(win, stt, c)) { al(-1, 'clean'); ed(k); } else if (/^ck[2-5]$/.test(k)) al(1, 'messy'); } } } catch (e) { evh('err:after:' + (e && e.message)); }
+    return r; };
+  var fh0 = fight; fight = function (grp, boss, ctx) { try { if (ctx && houseRun()) { var k = String(ctx.dgk || ''), rm = room(), s = st();
+        if (rm === 'cacage' || rm === 'cacam') { ctx.ckOffice = 1; ctx.houseRoom = rm; }
+        if (ctx.ckOffice && (/^ck[2-5]$/.test(k) || /^hs_/.test(k))) { c2CwStart(); if (/^ck[2-5]$/.test(k) && s.al >= 1 && Array.isArray(grp) && grp.length < 3 && !ctx.caX) { grp = grp.concat(['c2_suit']); ctx.caX = 1; evh('extra:' + k); } }
+        if (k === 'ck6' || ctx.j6nm === 'Punk Tetsu') { ctx.houseBoss = 1; ctx.houseHp = HOUSE_HP * Math.min(HOUSE_CAP, s.al); ctx.houseAl = s.al; ctx.houseEd = s.ed;
+          if (s.ed >= 3) ctx.joinIn = null; else if (ctx.joinIn && s.al >= 2) ctx.joinIn.round = Math.min(ctx.joinIn.round | 0 || 3, 2);
+          if (s.al >= 3) ctx.foeOpen = 1; evh('boss:al' + s.al + ':ed' + s.ed + ':hp+' + ctx.houseHp + ':join' + (ctx.joinIn ? ctx.joinIn.round : 'none')); } } } catch (e) { evh('err:fight:' + (e && e.message)); }
+    return fh0.call(this, grp, boss, ctx); };
+  var U0 = root.FFF_UI; if (U0 && typeof U0.startMatch === 'function') { var sm0 = U0.startMatch; U0.startMatch = function (me, story) { var r = sm0.apply(this, arguments);
+      try { var c = story && story.ctx, b = U0.ST && U0.ST.b; if (c && c.houseBoss && c.houseHp && b && b.grp && b.grp[0]) { b.grp[0].max += c.houseHp; b.grp[0].hp += c.houseHp; evh('hp:' + b.grp[0].hp); try { U0.render(false); } catch (e1) {} } } catch (e) { evh('err:hp:' + (e && e.message)); }
+      return r; }; }
+  function housePst(pst) { try { if (!pst) return pst; var n = st().ed; if (n) pst.spPlus = (pst.spPlus | 0) + Math.min(HOUSE_SP_CAP, n * HOUSE_SP); } catch (e) {} return pst; }
+  root.housePst = housePst; HS.pst = housePst;
+  /* ---------------- recap before Tetsu ---------------- */
+  function recap() { if (!houseRun()) return []; var s = st(), a = s.al, e = s.ed, out = [], W2 = ['No', 'One', 'Two', 'Three'], hp = HOUSE_HP * Math.min(HOUSE_CAP, a), n = [];
+    if (!a && !e) out.push(['aoi', 'Nobody rang anything. Nobody lost a card. It\u2019s only him, Ryo.']);
+    else if (!a) out.push(['aoi', W2[e] + (e === 1 ? ' table' : ' tables') + ' taken quietly. The house never rang a bell.']);
+    else out.push(['aoi', W2[a] + (a === 1 ? ' alarm' : ' alarms') + ' up.' + (e ? ' ' + W2[e] + ' ' + (e === 1 ? 'card' : 'cards') + ' off his table.' : '') + (a >= 3 ? ' He\u2019s ready for you.' : ' He knows we\u2019re in the building.')]);
+    n.push(a ? a + ' alarm' + (a > 1 ? 's' : '') + ': Tetsu +' + hp + ' HP' + (a >= 2 ? ', the Dealer on round two' : '') + (a >= 3 ? ', a free opening move' : '') : '0 alarms');
+    n.push(e ? e + ' edge: you start with +' + Math.min(HOUSE_SP_CAP, e * HOUSE_SP) + ' Spirit' + (e >= 3 ? ', and the Dealer sleeps through it' : '') : '0 edge');
+    out.push(['aoi', 'The house, by the numbers. ' + n.join('. ') + '.']); evh('recap:' + a + ':' + e); return out; }
+  HS.recap = recap;
+  var pI0 = ckPunkIn; ckPunkIn = function () { var self = this, args = arguments; if (!houseRun()) return pI0.apply(self, args); if (st().rc) return pI0.apply(self, args); st().rc = 1; sv(); var L = recap(); chipDraw(); scene(null, L, function () { pI0.apply(self, args); }); };
+  /* ---------------- the chip: ALARM (red) / EDGE (club magenta), under the top-right chips, hidden under any dialogue ---------------- */
+  var CHIP = null, sig = '', chipOn = null;
+  function css() { if (document.getElementById('housecss')) return; var s = document.createElement('style'); s.id = 'housecss'; s.textContent = [
+    '#hsStk{position:absolute;right:8px;top:calc(env(safe-area-inset-top,0px) + 94px);z-index:420;pointer-events:none;display:none;align-items:center;gap:7px;font:800 11px/1 system-ui,sans-serif;color:#f6dcf2;background:linear-gradient(rgba(38,16,40,.94),rgba(18,8,24,.94));border-radius:13px;padding:6px 9px;box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 0 0 1.5px #e040c8}',
+    '#hsStk.on{display:flex}#hsStk b{font-size:7.5px;letter-spacing:.12em;color:#f08ee0;margin-right:1px}#hsStk .g{display:flex;gap:3px;align-items:center}#hsStk .sep{width:1px;height:14px;background:rgba(255,255,255,.18)}',
+    '#hsStk i{display:block;width:9px;height:11px;border-radius:3px;background:#46303e;box-shadow:inset 0 0 0 1px rgba(0,0,0,.55);transition:background .2s,box-shadow .2s}',
+    '#hsStk i.al.on{background:linear-gradient(#ff9a7a,#d6243a);box-shadow:0 0 6px rgba(255,80,60,.8)}#hsStk i.ed{width:9px;height:9px;border-radius:2px;transform:rotate(45deg)}#hsStk i.ed.on{background:linear-gradient(#ffc4f4,#e040c8);box-shadow:0 0 6px rgba(224,64,200,.85)}',
+    '#hsStk.bump{animation:hsStkB .5s ease-out}@keyframes hsStkB{0%{transform:scale(1)}35%{transform:scale(1.2)}100%{transform:scale(1)}}',
+    '#world:has(> #hsStk.on) #wcomment{top:calc(env(safe-area-inset-top,0px) + 134px)!important}',
+    '@media (prefers-reduced-motion:reduce){#hsStk.bump{animation:none}}'].join(''); document.head.appendChild(s); }
+  function dlgOn() { var d = document.getElementById('wdlg'); var p = document.getElementById('wpause'); return !!((d && d.classList.contains('on')) || W.paused || (p && p.offsetParent !== null && getComputedStyle(p).display !== 'none' && getComputedStyle(p).visibility !== 'hidden')); }
+  function chipDraw(bump) { try { var show = inHouse() && !W.dgFight && !W.dlg && !W.cut && !W.scr && !dlgOn();
+      if (!CHIP || !CHIP.isConnected) { if (!show) return; css(); CHIP = document.createElement('div'); CHIP.id = 'hsStk'; CHIP.setAttribute('aria-label', 'The House'); (document.getElementById('world') || document.body).appendChild(CHIP); sig = ''; chipOn = null; }
+      var s = st(), k = s.al + ':' + s.ed;
+      if (k !== sig) { sig = k; CHIP.innerHTML = '<b>ALARM</b><span class="g">' + [0, 1, 2].map(function (i) { return '<i class="al' + (i < s.al ? ' on' : '') + '"></i>'; }).join('') + '</span><span class="sep"></span><b>EDGE</b><span class="g">' + [0, 1, 2].map(function (i) { return '<i class="ed' + (i < s.ed ? ' on' : '') + '"></i>'; }).join('') + '</span>'; }
+      if (show !== chipOn) { chipOn = show; CHIP.classList.toggle('on', show); }
+      if (bump && show && CHIP.animate) { CHIP.classList.remove('bump'); void CHIP.offsetWidth; CHIP.classList.add('bump'); } } catch (e) { evh('err:chip:' + (e && e.message)); } }
+  HS.chipDraw = chipDraw;
+  if (typeof scene === 'function') { var sc0 = scene; scene = function () { var r = sc0.apply(this, arguments); try { later(40, function () { chipDraw(); }); later(400, function () { chipDraw(); }); } catch (e) {} return r; }; }
+  /* ---------------- the two new kit rooms: the cash cage and the camera room (off the back-room lounge's south wall) ---------------- */
+  var box = H.box, ell = H.ell, tx = H.tx, glowAt = H.glowAt, neonLine = H.neonLine, shellWalls = H.shellWalls;
+  function wallBand(g, w, top, c1, c2) { g.fillStyle = c1; g.fillRect(90, 0, w - 180, top); for (var x = 90; x < w - 90; x += 40) { g.fillStyle = c2; g.fillRect(x, 0, 3, top); } g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(90, top - 10, w - 180, 10); }
+  function lamp(g, x) { g.strokeStyle = H.INK; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 200); g.stroke(); ell(g, x, 206, 26, 9, '#3a3040', 2.5); glowAt(g, x, 300, 170, 'rgba(255,210,140,.20)'); }
+  function exitDoor(g, w, h) { var x = w / 2 - 60, y = h - 54; box(g, x - 10, y - 6, 140, 62, '#1c1520', 3, 3); box(g, x, y, 120, 54, '#8a5a34', 3, 2); g.fillStyle = 'rgba(0,0,0,.25)'; for (var i = 1; i < 4; i++) g.fillRect(x + i * 30 - 1, y + 3, 2, 48); ell(g, x + 100, y + 28, 4, 4, '#d9b24a', 1.5); }
+  PP.cacage = function (g, s) { var W2 = 900, H2 = 900; H.tiles(g, 90, 250, W2 - 180, H2 - 300, '#2c2a30', '#322f36', 44);
+    wallBand(g, W2, 250, '#221c26', '#2c2430'); neonLine(g, [[90, 236], [W2 - 90, 236]], '#e040c8', 3);
+    g.strokeStyle = '#8a8e96'; g.lineWidth = 4; for (var bx = 210; bx <= 690; bx += 24) { g.beginPath(); g.moveTo(bx, 120); g.lineTo(bx, 250); g.stroke(); } g.beginPath(); g.moveTo(200, 120); g.lineTo(700, 120); g.stroke(); /* the cage grille */
+    box(g, 190, 290, 520, 60, '#5a3a24', 3, 4); box(g, 190, 280, 520, 16, '#7a5232', 3, 3); [0, 1, 2, 3, 4].forEach(function (i) { box(g, 230 + i * 100, 262, 60, 22, '#3f7a48', 2, 2); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(236 + i * 100, 268, 48, 3); });
+    box(g, 110, 300, 130, 140, '#4a4e56', 3.5, 4); ell(g, 175, 370, 24, 24, '#8a8e96', 3); ell(g, 175, 370, 6, 6, '#2a2c32', 1.5); g.fillStyle = '#d9b24a'; g.fillRect(222, 360, 8, 22); /* the safe */
+    box(g, 340, 520, 220, 80, '#6a4a2a', 3, 4); [0, 1, 2].forEach(function (i) { box(g, 356 + i * 62, 506, 50, 26, '#3f7a48', 2, 2); }); box(g, 520, 506, 36, 24, '#2a2c32', 2, 2);
+    box(g, 650, 700, 130, 80, '#6a4a2a', 3, 3); box(g, 660, 674, 110, 30, '#7a5a34', 2.5, 3); box(g, 130, 640, 70, 70, '#3a3040', 2.5, 4); ell(g, 165, 676, 14, 14, '#7a6a80', 2);
+    box(g, 770, 330, 14, 120, '#2a2018', 2, 2); box(g, 740, 340, 70, 40, '#e8dcc0', 2, 2); tx(g, 'CAGE \u00b7 COUNT', 775, 360, 9, '#5a1a22', 900);
+    lamp(g, 300); lamp(g, 620); exitDoor(g, W2, H2); shellWalls(g, 250, W2, H2); };
+  PP.cacage_size = [900, 900];
+  PP.cacam = function (g, s) { var W2 = 900, H2 = 900; H.tiles(g, 90, 250, W2 - 180, H2 - 300, '#242a30', '#2a3038', 44);
+    wallBand(g, W2, 250, '#1a2028', '#222a34'); neonLine(g, [[90, 236], [W2 - 90, 236]], '#40d0e0', 3);
+    for (var r = 0; r < 2; r++) for (var c = 0; c < 4; c++) { var mx = 220 + c * 116, my = 110 + r * 70; box(g, mx, my, 102, 58, '#101418', 3, 3); g.fillStyle = r ? '#1d5a66' : '#2a7a88'; g.fillRect(mx + 6, my + 6, 90, 46); g.fillStyle = 'rgba(160,255,255,.35)'; g.fillRect(mx + 10, my + 10, 28, 4); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(mx + 40 + c * 6, my + 22, 40, 20); }
+    box(g, 190, 300, 520, 66, '#3a3e46', 3, 4); box(g, 320, 310, 70, 28, '#101418', 2, 2); box(g, 420, 312, 120, 24, '#20242a', 2, 2); ell(g, 560, 324, 8, 8, '#d0343a', 1.5);
+    box(g, 430, 380, 56, 46, '#2a2c34', 2.5, 6); /* the chair */
+    box(g, 110, 300, 90, 170, '#2e3238', 3, 3); [0, 1, 2, 3, 4].forEach(function (i) { g.fillStyle = '#10161c'; g.fillRect(118, 312 + i * 30, 74, 20); ell(g, 182, 322 + i * 30, 3, 3, i % 2 ? '#60ff90' : '#ff6060', 1); });
+    box(g, 700, 380, 90, 150, '#34383e', 3.5, 4); [0, 1].forEach(function (i) { ell(g, 730 + i * 34, 420, 14, 14, '#8a8e96', 2.5); ell(g, 730 + i * 34, 420, 5, 5, '#1a1c20', 1.5); }); box(g, 716, 458, 58, 28, '#101418', 2, 2); ell(g, 780, 394, 4, 4, '#ff3030', 1); tx(g, 'REC', 752, 396, 8, '#ff6060', 900); /* the tape deck */
+    box(g, 130, 680, 150, 70, '#4a3a2a', 3, 4); box(g, 640, 690, 110, 70, '#4a3a2a', 3, 4);
+    lamp(g, 300); lamp(g, 620); exitDoor(g, W2, H2); shellWalls(g, 250, W2, H2); };
+  PP.cacam_size = [900, 900];
+  var OPN = [[90, 250, 810, 850], [390, 850, 510, 900]];
+  P6.roomDef('cacage', 'Club Kitsune \u00b7 the cash cage', 'ck_backroom', { w: 900, h: 900, open: OPN, block: [[190, 290, 710, 350], [110, 300, 240, 440], [340, 520, 560, 600], [650, 674, 780, 780], [130, 640, 200, 710]],
+    spots: [{ id: 'hs_safe', r: [110, 300, 240, 440], at: [175, 480], face: 3, lab: 'Look' }, { id: 'hs_count', r: [460, 290, 560, 350], at: [510, 400], face: 3, lab: 'Look' }] });
+  P6.roomDef('cacam', 'Club Kitsune \u00b7 the camera room', 'ck_backroom', { w: 900, h: 900, open: OPN, block: [[190, 300, 710, 366], [110, 300, 200, 470], [700, 380, 790, 530], [130, 680, 280, 750], [640, 690, 750, 760]],
+    spots: [{ id: 'hs_tape', r: [700, 380, 790, 530], at: [650, 460], face: 2, lab: 'Look' }, { id: 'hs_screens', r: [220, 110, 690, 240], at: [450, 410], face: 3, lab: 'Look' }] });
+  P6.SURF.cacage = 'concrete'; P6.SURF.cacam = 'concrete';
+  P6.OPEN.cacage = function () { return houseRun(); }; P6.OPEN.cacam = function () { return houseRun(); };
+  try { root.FFF_AMB_X.cacage = { top: 'rgba(230,170,60,.12)', bot: 'rgba(20,10,30,.36)', rain: 0, motes: 4, lamps: [[300, 206, '255,210,140', 70, 0.28, 'lamp'], [620, 206, '255,210,140', 70, 0.28, 'lamp']] };
+    root.FFF_AMB_X.cacam = { top: 'rgba(60,200,220,.14)', bot: 'rgba(10,16,30,.40)', rain: 0, motes: 4, lamps: [[300, 206, '160,240,255', 70, 0.26, 'lamp'], [620, 206, '160,240,255', 70, 0.26, 'lamp']] }; } catch (eA) {}
+  P6.innerBack = P6.innerBack || {};
+  var DOORS = { cacage: { box: [64, 1008, 88, 40], at: [108, 984], back: [108, 982, 3] }, cacam: { box: [500, 1008, 88, 40], at: [538, 984], back: [530, 982, 3] } };
+  P6.innerBack.cacage = function () { try { intFade(function () { try { AU.play('door', { gain: 0.35 }); } catch (e) {} c2Go('ckback', DOORS.cacage.back); }); } catch (e) { evh('err:back:' + (e && e.message)); } };
+  P6.innerBack.cacam = function () { try { intFade(function () { try { AU.play('door', { gain: 0.35 }); } catch (e) {} c2Go('ckback', DOORS.cacam.back); }); } catch (e) { evh('err:back:' + (e && e.message)); } };
+  function enterNew(k) { if (busy() && !W.dlg) return; try { P6.enterRoom(k, [450, 820, 3]); } catch (e) { evh('err:enter:' + (e && e.message)); } }
+  if (typeof c2Tags === 'function') { var ct0 = c2Tags; c2Tags = function (id, D) { var out = ct0.apply(this, arguments); try { if (out && D && D.c2 === 'ckback' && houseRun()) Object.keys(DOORS).forEach(function (k) { var d = DOORS[k]; out.push({ key: 'back:' + k + '_door', obj: [d.box[0], d.box[1], d.box[0] + d.box[2], d.box[1] + d.box[3]], ax: d.at[0], ay: d.at[1], face: 3, R: 40, cls: ' quiet', fn: function () { try { ckSnd('door'); } catch (e) {} enterNew(k); } }); }); } catch (e) { evh('err:tags:' + (e && e.message)); } return out; }; }
+  /* a tap on a painted door walks up and opens it (the tag itself is invisible, so doors carry no marker) */
+  if (typeof walkTo === 'function') { var wt0 = walkTo; walkTo = function (x, y, fromTap, run) { try { if (fromTap && houseRun() && room() === 'ckback') { var hk = Object.keys(DOORS).filter(function (k) { var b = DOORS[k].box; return x >= b[0] - 16 && x <= b[0] + b[2] + 16 && y >= b[1] - 30 && y <= b[1] + b[3] + 16; })[0]; var ht = hk && (W.tagL || []).filter(function (t) { return t.key === 'back:' + hk + '_door'; })[0]; if (ht) { tagTap(ht); return true; } } } catch (e) { evh('err:tapdoor:' + (e && e.message)); } return wt0.apply(this, arguments); }; }
+  /* the doors: ordinary wood doors set in the lounge's south wall, painted like the wall's own door panels. No marker, no glow, nothing in front. */
+  var DEL = [];
+  function host() { return (typeof layer !== 'undefined' && layer && layer.parentNode) || document.getElementById('wimap'); }
+  function doorsDraw() { var h = host(); if (!h) return; if (DEL.length && DEL.every(function (e) { return e.isConnected; })) return; doorsDrop();
+    Object.keys(DOORS).forEach(function (k) { var b = DOORS[k].box, cv = document.createElement('canvas'); cv.width = b[2] * 2; cv.height = b[3] * 2; cv.className = 'hsdoor'; cv.style.cssText = 'position:absolute;left:' + b[0] + 'px;top:' + b[1] + 'px;width:' + b[2] + 'px;height:' + b[3] + 'px;pointer-events:none;z-index:' + (100 + b[1]);
+      var g = cv.getContext('2d'); g.scale(2, 2); var w = b[2], hh = b[3]; g.fillStyle = '#2a1c14'; g.fillRect(0, 0, w, hh); g.fillStyle = '#b8844e'; g.fillRect(4, 3, w - 8, hh - 3); g.fillStyle = 'rgba(0,0,0,.2)'; for (var i = 1; i < 4; i++) g.fillRect(4 + i * (w - 8) / 4 - 1, 3, 2, hh - 3);
+      g.fillStyle = '#f0d9b0'; g.fillRect(8, hh * 0.5, w - 16, 2); g.fillStyle = '#d9b24a'; g.beginPath(); g.arc(w - 12, hh * 0.58, 3, 0, 7); g.fill(); g.strokeStyle = '#1b1410'; g.lineWidth = 2; g.strokeRect(1, 1, w - 2, hh - 1);
+      h.appendChild(cv); DEL.push(cv); }); evh('doors:draw'); }
+  function doorsDrop() { DEL.forEach(function (e) { if (e.parentNode) e.remove(); }); DEL = []; }
+  /* ---------------- the crew: Suits posted in the new rooms (existing c2_suit, HPC posts; the Card-Sharp is not wired here) ---------------- */
+  var POSTS = { cacage: [{ key: 'hs_c_0', id: 'c2_suit', x: 330, y: 650, fa: R_, pose: 'phone' }, { key: 'hs_c_1', id: 'c2_suit', x: 640, y: 470, fa: L_, pose: 'smoke' }],
+    cacam: [{ key: 'hs_m_0', id: 'c2_suit', x: 330, y: 560, fa: U_, pose: 'snack' }, { key: 'hs_m_1', id: 'c2_suit', x: 590, y: 520, fa: L_, pose: 'phone' }] };
+  Object.keys(POSTS).forEach(function (k) { HPC.WING[k] = 1; HPC.P[k] = POSTS[k]; if (HPC.ROT && HPC.ROT.rooms) HPC.ROT.rooms[k] = 1; });
+  /* ---------------- spots: lines + the tape loop (the themed, path-free cool-off) ---------------- */
+  function act(a) { var s = st(); evh('act:' + a);
+    if (a === 'hs_safe') return talk([['', '<p class="dim">A floor safe the size of a fridge. Two combination dials, one of them taped over with a strip of the club\u2019s pink ticket stock.</p>'], ['aoi', 'The cage holds every crew\u2019s float. Tetsu counts it, he never keeps it.'], ['ryo', 'So he just stands in the middle and takes a cut. Nice work if you can get it.']]);
+    if (a === 'hs_count') return talk([['', '<p class="dim">Banded stacks, sorted by crew colour. A slip under the lamp: four names, four amounts, one total with a circle around it.</p>'], ['aoi', 'Hustlers, Suits, Boso, Punks. Every ledger line ends at the same hand.']]);
+    if (a === 'hs_screens') return talk([['', '<p class="dim">Eight screens: the floor, the lounge, the corridor, the cage. In the corner one, a kid in a dark jacket looks at the camera.</p>'], ['ryo', 'Smile, Hayase.'], ['aoi', 'Don\u2019t. They record.']]);
+    if (a === 'hs_tape') { if (s.loop) return talk([['', '<p class="dim">The deck is already feeding the old loop back to the monitors. The red lamp is steady.</p>'], ['ryo', 'Once is enough. They\u2019ll notice twice.']]);
+      if (!s.al) return talk([['', '<p class="dim">A tape deck wired into the screens, a labelled cassette beside it: HALL \u00b7 QUIET.</p>'], ['aoi', 'Nothing to hide yet. Save the loop for when the house wakes up.']]);
+      s.loop = 1; sv(); al(-1, 'tape'); evh('tape:loop'); return talk([['', '<p class="dim">Ryo thumbs the HALL \u00b7 QUIET cassette into the deck. Every screen flickers, then settles on an empty lounge.</p>'], ['ryo', 'Go back to sleep, boys.'], ['aoi', 'That buys a quiet minute. It won\u2019t work twice until they ring again.']]); } }
+  HS.act = act;
+  function dOf(k) { try { return INT[C2R[k]]; } catch (e) { return null; } }
+  var SPOT_RE = /^hs_/;
+  if (typeof c2ActC === 'function') { var ac0 = c2ActC; c2ActC = function (k, a) { try { if (SPOT_RE.test(a || '') && houseRun()) { act(a); return true; } } catch (e) { evh('err:act:' + (e && e.message)); } return ac0.apply(this, arguments); }; }
+  /* the light sparkle on each reaction spot (very light; none on any door) */
+  var GLN = { ckoff: [['j6_ck_desk', 'desk', 500, 340], ['j6_ck_tv', 'tv', 730, 115], ['j6_ck_safe', 'safe', 845, 305]], cacage: [['hs_safe', 'safe', 230, 330], ['hs_count', 'count', 540, 320]], cacam: [['hs_tape', 'tape', 760, 410], ['hs_screens', 'scr', 455, 185]] };
+  var gl = 0; function glints() { if (gl || typeof glintReg !== 'function' || typeof glintAt !== 'function') return; gl = 1;
+    Object.keys(GLN).forEach(function (k) { try { var Dk = dOf(k); if (Dk && typeof glintQuiet === 'function') glintQuiet(Dk.id, GLN[k].map(function (q) { return q[0]; })); } catch (e) {}
+      glintReg('hs_' + k, function () { if (room() !== k || !houseRun()) return; GLN[k].forEach(function (q) { glintAt(q[2], q[3], 'look', 'hs:' + q[1]); }); }); }); }
+  /* ---------------- tick: c2Frame at 10 Hz, only in the back rooms ---------------- */
+  var acc = 0, lt = 0;
+  var cf0 = c2Frame; c2Frame = function () { var r = cf0.apply(this, arguments); try { var t = performance.now(), dt = lt ? Math.min(0.5, (t - lt) / 1000) : 0; lt = t; acc += dt; if (acc >= 0.1) { acc = 0; var rm = room();
+        if (rm === 'ckback' && houseRun()) doorsDraw(); else if (DEL.length) doorsDrop();
+        if (ROOMS[rm]) glints(); chipDraw(); } } catch (e) { if (!HS.terr) { HS.terr = 1; evh('err:tick:' + (e && e.message)); } } return r; };
+
+  /* ---------------- GGD-384b: the recap plays once before Tetsu on every path (ck6, the office desk, any later route) ---------------- */
+  function isTetsu(ctx) { return !!ctx && (String(ctx.dgk || '') === 'ck6' || ctx.j6nm === 'Punk Tetsu'); }
+  var fhR = fight; fight = function (grp, boss, ctx) { var self = this, args = arguments; try { if (houseRun() && isTetsu(ctx) && !st().rc) { var s = st(); s.rc = 1; sv(); var L = recap(); evh('recap:fight'); chipDraw(); scene(null, L, function () { fhR.apply(self, args); }); return; } } catch (e) { evh('err:recapf:' + (e && e.message)); } return fhR.apply(self, args); };
+  /* ---------------- the lounge: the tape shelf (second interactable) and the first-aid cabinet's own lines ---------------- */
+  function shelf() { if (busy()) return; evh('shelf'); talk([['', '<p class="dim">Rows of VHS tapes. Every spine has a date and a name in marker. A few names are crossed out.</p>'], ['ryo', 'He keeps a tape on everybody who owes him. Cute. Let\u2019s see him tape this.']]); }
+  HS.shelf = shelf;
+  var ct1 = c2Tags; c2Tags = function (id, D) { var out = ct1.apply(this, arguments); try { if (out && D && D.c2 === 'ckback' && houseRun()) { out.forEach(function (t) { if (t && t.key === 'back:kit') { t.R = 60; t.face = null; } }); /* the cabinet sits behind its own shelf block: reach it from the aisle */ out.push({ key: 'back:hs_shelf', obj: [40, 520, 201, 591], ax: 120, ay: 625, face: null, R: 50, cls: ' ck', fn: shelf }); } } catch (e) { evh('err:shelf:' + (e && e.message)); } return out; };
+  if (typeof ckKit === 'function') { var kk0 = ckKit; ckKit = function () { if (!houseRun()) return kk0.apply(this, arguments); var S = ckSt();
+      if (!S.f.ck3) return talk([['', '<p class="dim">A first-aid cabinet, padlocked. The Suits in the hall would have the key.</p>'], ['ryo', 'Locked. Fine. I\u2019ll go ask the guys in the hall nicely.']]);
+      if (S.kit) return talk([['ryo', 'Picked clean. That one\u2019s on me.']]);
+      kk0.apply(this, arguments); talk([['', '<p class="dim">Gauze, tape, half a bottle of iodine. Ryo patches the worst of it.</p>'], ['ryo', 'Their first aid, my face. Fair trade.']]); }; }
+  var gl2 = 0; function glints2() { if (gl2 || typeof GL === 'undefined' || !GL || !GL.prov || typeof glintReg !== 'function') return; gl2 = 1; glintReg('hs_lounge', function () { try { if (room() !== 'ckback' || !houseRun()) return; glintAt(120, 560, 'look', 'hs:shelf'); if (!ckSt().kit) glintAt(75, 1366, 'kit', 'hs:kit'); } catch (e) {} }); }
+  var cf2 = c2Frame; c2Frame = function () { var r = cf2.apply(this, arguments); try { if (!gl2) glints2(); } catch (e) {} return r; };
+  /* ---------------- the Map: a floor plan of the back rooms (lounge, cash cage, camera room, office) ---------------- */
+  var PLAN = { ckback: [1.05, 0, 0.9, 3.0, 'Back lounge'], cacage: [0, 2.1, 0.95, 0.9, 'Cash cage'], cacam: [2.05, 2.1, 0.95, 0.9, 'Camera room'], ckoff: [2.05, 0, 0.95, 0.9, 'Office'] };
+  var PDOOR = { ckback: [[500, 1470], [578, 70], [108, 1028], [544, 1028]], cacage: [[450, 880]], cacam: [[450, 880]], ckoff: [[500, 880]] };
+  function rsz(k) { var D = dOf(k) || {}; return [D.w || 1000, D.h || 900]; }
+  function houseMap() { var cur = room(), h = '<div class="pmap lmap hsmap"><svg viewBox="-0.1 -0.1 3.2 3.25" preserveAspectRatio="xMidYMid meet" aria-label="Club Kitsune back rooms floor plan">';
+    h += '<line class="dl" x1="0.95" y1="2.55" x2="1.05" y2="2.55"/><line class="dl" x1="1.95" y1="2.55" x2="2.05" y2="2.55"/><line class="dl" x1="1.95" y1="0.1" x2="2.05" y2="0.3"/>';
+    Object.keys(PLAN).forEach(function (k) { var p = PLAN[k], z = rsz(k);
+      h += '<rect class="seen' + (k === 'ckback' ? ' safe' : '') + (k === cur ? ' cur' : '') + (k === 'ckoff' ? ' boss' : '') + '" x="' + p[0] + '" y="' + p[1] + '" width="' + p[2] + '" height="' + p[3] + '" rx="0.06"/>';
+      h += '<text x="' + (p[0] + p[2] / 2).toFixed(3) + '" y="' + (p[1] + p[3] / 2 + 0.05).toFixed(3) + '">' + p[4] + '</text>';
+      (PDOOR[k] || []).forEach(function (d) { h += '<circle class="dr" cx="' + (p[0] + d[0] / z[0] * p[2]).toFixed(3) + '" cy="' + (p[1] + Math.min(1, d[1] / z[1]) * p[3]).toFixed(3) + '" r="0.05"/>'; }); });
+    if (PLAN[cur] && W.ryo) { var p = PLAN[cur], z = rsz(cur); h += '<circle class="you" cx="' + (p[0] + Math.max(0, Math.min(1, W.ryo.x / z[0])) * p[2]).toFixed(3) + '" cy="' + (p[1] + Math.max(0, Math.min(1, W.ryo.y / z[1])) * p[3]).toFixed(3) + '" r="0.07"/>'; }
+    evh('map:' + cur);
+    return h + '</svg></div><p class="pnote">Club Kitsune back rooms \u00b7 <b class="yo">\u25cf</b> you \u00b7 <b class="sf">\u25a0</b> safe room \u00b7 <b class="bs">\u25a0</b> Tetsu. Leave by the lounge door to the floor.</p>'; }
+  function mapCss() { if (document.getElementById('houseMapCss')) return; var s = document.createElement('style'); s.id = 'houseMapCss';
+    s.textContent = '.lmap.hsmap line.dl{stroke:#d8b98a;stroke-width:.04;opacity:.6}.lmap.hsmap text{font-size:.13px}.pnote b.yo{color:#ffd34d}.pnote b.bs{color:#d2a0ff}'; document.head.appendChild(s); }
+  HS.map = houseMap;
+  if (typeof c2Map === 'function') { var hm0 = c2Map; c2Map = function () { try { if (houseRun() && PLAN[room()]) { mapCss(); return houseMap(); } } catch (e) { evh('err:map:' + (e && e.message)); } return hm0.apply(this, arguments); }; }
+  evh('ready');
+  } catch (eAll) { try { root.__HOUSE_ERR = (eAll && eAll.stack) || String(eAll); ev('world:house:err:init:' + (eAll && eAll.message)); } catch (e2) {} }
+})();
+/* HOUSE_END */
 /* JR_BEGIN */
 root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_hurt":"assets/img/7da7efc28c1ec709.webp","j6_kanzaki_idle":"assets/img/ceb4097c804e02ae.webp","j6_kanzaki_kn":"assets/img/307efb596e18dac4.webp","j6_kanzaki_map":"assets/img/6642a39ed5f1b781.webp","j6_kanzaki_run":"assets/img/5f6aec6bd9699bbd.webp","j6_kanzaki_sit":"assets/img/3ea161325fbae232.webp","j6_kanzaki_walk":"assets/img/54ac7b4d8bd2eecb.webp","jr_chip_fig":"assets/img/ec3149ff7a86fd20.webp","jr_chip_hurt":"assets/img/bfce8d2ff40639ee.webp","jr_chip_idle":"assets/img/b9fdb38ab4ab0144.webp","jr_chip_kn":"assets/img/ec1c5b9238cfa555.webp","jr_chip_map":"assets/img/c82e3fd4331cfc9a.webp","jr_chip_run":"assets/img/883a087f0042a359.webp","jr_chip_sit":"assets/img/7f4a3c49b0ebba87.webp","jr_chip_walk":"assets/img/48b4820c10b898e9.webp","jr_ogata_fig":"assets/img/4d05f251d060cf66.webp","jr_ogata_hurt":"assets/img/0ab2540c137dc0f5.webp","jr_ogata_idle":"assets/img/199aecb6e5495b30.webp","jr_ogata_kn":"assets/img/7ba6298b7de243f2.webp","jr_ogata_map":"assets/img/1cac7a7923fd335f.webp","jr_ogata_run":"assets/img/63195808b0a807ca.webp","jr_ogata_sit":"assets/img/36ca57855ce75e9a.webp","jr_ogata_walk":"assets/img/d9034ad1ea743f2c.webp","mb2_game_sit":"assets/img/4e5a0cf09956ac15.webp"};
 /* FFF_JR (jinroute): Jin's crew route on the Syndicate run (run_fac 'neo'), plan /workspace/jin-route-plan/JIN_ROUTE_PLAN.md v2 (G\u014dda first).

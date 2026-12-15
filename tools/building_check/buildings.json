@@ -358,7 +358,9 @@
   "seed_rooms": [
    "cadoor",
    "ckback",
-   "ckoff"
+   "ckoff",
+   "cacage",
+   "cacam"
   ],
   "crew": "^(c2_suit|ck_dealer|ck_tetsu)",
   "boss": "ck_tetsu",
@@ -366,59 +368,150 @@
    "ca"
   ],
   "stakes": {
-   "system": "Club alarm / Nails' backing (partial)",
+   "system": "The House (ALARM vs EDGE)",
    "status": "live",
    "block": [
-    "CA_BEGIN",
-    "CA_END"
+    "HOUSE_BEGIN",
+    "HOUSE_END"
    ],
-   "theme": "Tetsu's club runs on the house always being ready: an alarm brings the dealers early",
+   "theme": "Punk Tetsu is the middle man and every crew's book is his: every alarm brings the house to his door early, every back room taken quietly takes a card off his table. Back rooms only (the lounge, the office, the new cash cage and camera room); the club floor and its gambling are untouched.",
+   "note": "New FFF_HOUSE block runs on every route (the casino back rooms and their fights are generic). Rooms rooms: cacage and cacam are kit rooms (P6.roomDef) off the lounge's south wall. The Nails-only FFF_CA service corridor and its s.alert stay as they were.",
+   "routes": {
+    "arc": "live",
+    "neo": "live",
+    "dep": "live",
+    "solo": "live",
+    "bat": "live"
+   },
+   "route_gate": {
+    "hooks": [
+     "function houseRun() { return on(); }"
+    ],
+    "forbid": [
+     "function houseRun() { return nailsRun()"
+    ]
+   },
    "triggers": [
     {
-     "what": "the club alarm goes up",
-     "hooks": [
-      "function alertOn(why)"
-     ],
      "role": "fail",
      "path_free": true,
      "meet": [
       "seen"
+     ],
+     "what": "a posted Suit in the cage or camera room sees Ryo head-on, or a back-room group is lost: ALARM +1",
+     "hooks": [
+      "al(1, 'front')",
+      "al(1, 'lost')"
+     ]
+    },
+    {
+     "role": "fail",
+     "path_free": true,
+     "meet": [
+      "clean_win"
+     ],
+     "what": "a back-room group won messily (a knockdown and slow): ALARM +1",
+     "hooks": [
+      "al(1, 'messy')"
+     ]
+    },
+    {
+     "role": "earn",
+     "path_free": true,
+     "meet": [
+      "clean_win",
+      "back_strike"
+     ],
+     "what": "a back-room group or posted Suit taken with a clean win (no knockdown OR within 4 rounds; a back strike counts): EDGE +1, once each",
+     "hooks": [
+      "ed(k)",
+      "c2CleanWin(win, stt, c)"
+     ]
+    },
+    {
+     "role": "cool",
+     "path_free": true,
+     "meet": [
+      "clean_win",
+      "back_strike"
+     ],
+     "what": "any clean win lowers ALARM by 1",
+     "hooks": [
+      "al(-1, 'clean')"
+     ]
+    },
+    {
+     "role": "cool",
+     "themed": true,
+     "path_free": true,
+     "meet": [
+      "tap"
+     ],
+     "what": "the camera-room tape loop: ALARM -1, once per rise (the HALL QUIET cassette)",
+     "hooks": [
+      "al(-1, 'tape')",
+      "if (a === 'hs_tape')"
      ]
     }
    ],
    "fail": {
     "kind": [
+     "boss_hp",
      "fight_setup"
     ],
-    "what": "with the alarm up a Club Dealer joins Tetsu on round 2 instead of round 3",
+    "what": "each ALARM: Tetsu +5 HP (cap 2 = +10); ALARM 1 = every ck2-ck5 group gets a Suit more (never past 3), 2 = the Dealer joins on round 2, 3 = Tetsu opens with a free move",
     "hooks": [
-     "round: s.alert ? 2 : 3"
+     "HOUSE_HP * Math.min(HOUSE_CAP, s.al)",
+     "ctx.foeOpen = 1",
+     "grp.concat(['c2_suit'])"
     ]
    },
    "win": {
     "kind": [
-     "ally"
+     "spirit",
+     "fight_edge"
     ],
-    "what": "when Nails backs the job, Flip and two Leopard Punks wait at the office side door (earned in the pitch, outside the building)",
+    "what": "each EDGE: Ryo +2 Spirit in Tetsu's fight (cap +6); EDGE 3 = the Dealer never joins",
     "hooks": [
-     "function flipCrew(on)"
+     "function housePst(",
+     "ctx.joinIn = null"
     ]
    },
    "cap": {
-    "max": null,
-    "what": "MISSING: no counter or cap declared (alarm is a single on/off)",
-    "hooks": []
+    "max": 2,
+    "what": "Tetsu's HP feed caps at 2 alarms (+10), ALARM and EDGE cap at 3, Spirit at +6; recoverable by clean wins and the tape loop",
+    "hooks": [
+     "HOUSE_CAP = 2",
+     "HOUSE_SP_CAP = 6"
+    ]
    },
    "visible": {
-    "live": "MISSING: no live counter or Aoi line found",
-    "live_hooks": [],
-    "recap": "MISSING: no pre-Tetsu recap found",
-    "recap_hooks": []
+    "live": "ALARM (red pips) / EDGE (Club Kitsune magenta) chip under the top-right buttons in every back room, hidden during dialogue, bumps on change, Aoi / Ryo comment on each step",
+    "live_hooks": [
+     "function chipDraw(",
+     "CHIP.id = 'hsStk'"
+    ],
+    "recap": "Aoi recaps the counts (HP, round-two Dealer, free move, Spirit, sleeping Dealer) with her portrait before Tetsu's fight",
+    "recap_hooks": [
+     "function recap(",
+     "ckPunkIn = function"
+    ]
    },
    "boss_payoff": {
-    "what": "earlier Club Dealer in Tetsu's fight",
+    "what": "Tetsu's HP (ctx.houseHp via startMatch), the Dealer's round, the free opening move and Ryo's Spirit (housePst) in the ck6 / office fight",
     "hooks": [
-     "function tetsuJoin()"
+     "ctx.houseBoss = 1",
+     "b.grp[0].max += c.houseHp"
+    ]
+   },
+   "clean_win": {
+    "no_knockdown": true,
+    "knockdown": "Ryo's side at 25% HP or lower",
+    "within_rounds": 4,
+    "back_strike_counts": true,
+    "hooks": [
+     "c2CleanWin(win, stt, c)",
+     "c2CwStart()"
     ]
    }
   }
