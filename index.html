@@ -100349,8 +100349,8 @@ root.c2TerrOwner = c2TerrOwner;
 })(window);
 /* AHELD held state (GGD-388 D5c, Erik t2487u/t2493u, BUILDING_STANDARD after-boss rules; modelled on DHELD/GHELD/CHELD). Holder = the boss whose crew took the seal
  * on this run (run_fac arc->Nails, neo->Jin, bat->Goda, dep->Masa). While a crew holds the arcade: the street front wears the holder's colours and signs, one door guard,
- * the fight damage kept; inside only the Hall opens: the two calm crew (ds_c) become the holder's friendly posted crew at the rope, two uneasy regulars and the possessed
- * stall hand keep the controller look (citizens stay purple), Fumi's stall (nq_gs_n1) is the one service, and a rope with a CREW ONLY sign in the holder's colour closes
+ * the fight damage kept; inside only the Hall opens: the two calm crew (ds_c) become the holder's friendly posted crew at the rope (no townsfolk added: Ch2 citizens are fixed
+ * residents and the arcade has none before the boss), Fumi's stall (nq_gs_n1) is the one service, and a rope with a CREW ONLY sign in the holder's colour closes
  * the Street and the Toll booth (walking into it stops Ryo with a line). No new side quests. The happy version (no holder) comes only after Kagero. */
 (function (root) { 'use strict';
   try {
@@ -100358,7 +100358,7 @@ root.c2TerrOwner = c2TerrOwner;
   var HOLD = { arc: 'nails', neo: 'jin', bat: 'goda', dep: 'masa' }, NAME = { nails: 'Nails', jin: 'Jin', goda: 'G\u014dda', masa: 'Masa' };
   var COL = { nails: '#c8283a', masa: '#1f7a72', goda: '#e8a828', jin: '#4070dc' }, RGB = { nails: '214,36,58', masa: '31,122,114', goda: '232,168,40', jin: '64,112,220' };
   var GUARD = { nails: 'c2_punk', jin: 'c2_suit', masa: 'c2_boso', goda: 'c2_hustler' }, SIGNTX = { nails: 'NAILS', jin: 'JIN', masa: 'MASA', goda: 'G\u014cDA' };
-  var LINE = 1372, POSTS = [[1326, 520], [1326, 680]], REG = [['npc_fence', 300, 560], ['npc_fence2', 1010, 720]], HAND = ['npc_stall', 1250, 404];
+  var LINE = 1372, POSTS = [[1326, 520], [1326, 680]];
   var CREWL = {
     nails: ['Nails says you\u2019re fine in the Hall. Past the rope is ours.', 'Toll\u2019s still on, but not for you. Boss\u2019s orders.'],
     jin: ['Mr. Jin says the Hall stays open. Past the rope, please don\u2019t.', 'We keep the books for the stalls now. Very tidy.'],
@@ -100411,9 +100411,7 @@ root.c2TerrOwner = c2TerrOwner;
       decal('ahRope', LINE - 30, 170, 60, 680, 100 + 820, pRope(o));
       decal('ahSign2', LINE - 65, 196, 130, 54, 100 + 860, pSign(o));
       decal('ahLit2', 760, 760, 180, 70, 6, pLitter);
-      REG.forEach(function (r) { var s = npc(r[0], r[1], r[2], Math.PI / 2); if (s) { s.ahReg = 1; purple(s, o); } });
-      var h = npc(HAND[0], HAND[1], HAND[2], Math.PI / 2); if (h) purple(h, o);
-      uneasy(); }
+      /* no townsfolk are added here: Ch2 citizens are fixed residents and the arcade has none of its own before the boss (GGD-388 E) */ }
     evn('paint:' + k + ':' + o); }
   /* the calm crew of the arcade (FFF_DSP.CALM rows for 'arcade') become the holder's posted crew at the rope */
   var ORIG = null;

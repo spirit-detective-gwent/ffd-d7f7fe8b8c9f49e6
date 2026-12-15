@@ -129,6 +129,9 @@ The room count is always flexible. Nothing here fixes how many rooms a building 
 - [manual] Seated people are drawn with legs on the seat. A clipped body passes only with a real counter or table drawn in front of it. *(B, S)*
 - [manual, listed] Corruption matches whoever controls the building. The checker lists turned and untouched people per room. Exempt: the Shōnen Showdown players, Genji, the Central Station attendant, Dr. Tsukikage and Sada. *(B, S)*
 
+- **NPC visible (Erik, Dec 15, 2026, GGD-388 E):** every NPC placed in a room in the checked state must actually draw at its spot: not hidden (visibility or display), not see-through (opacity product over 0.2), on screen when the camera is on it, its sprite image loaded with opaque pixels in its cell, and not buried under a higher canvas/img/sprite covering 80% of it. A cover is allowed only when the building lists the NPC id in 'npc_cover' in buildings.json. Checked by building_check people/npc_visible (FAIL). It caught the arcade's held-state stall hand, which was placed but hidden.
+- **No new townsfolk (GGD-388 E):** Ch2 citizens are fixed residents. A held or happy state reuses the room's existing residents (moved to their held spots, controlled look until Kagerō); it never spawns or swaps in new people.
+
 ## 11. The Gōda standard (Erik, Dec 4, 2026) (B, S)
 - [auto] 2 to 4 checkable interactables per room. One-room shops need at least 1 per room, and each shop at least 2 in total. *(B, S)*
 - [auto] Each interactable sparkles (FFF_GLINT). No yellow text labels and no highlight borders. *(B, S)*
@@ -260,6 +263,7 @@ A painted prop with no block is the usual miss (the first run caught the lockers
 ---
 
 ## Lessons (dated rules from Erik's catches; add one every time)
+- Dec 15, 2026 (GGD-388 E): a held-state NPC was placed but drew nothing (visibility hidden), and three new townsfolk had been added to a room with no residents. Now npc_visible FAILs an NPC that does not draw, and held states reuse residents only.
 
 Format: date · building · what Erik caught · the rule · checker coverage.
 

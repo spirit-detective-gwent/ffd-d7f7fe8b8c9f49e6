@@ -40,6 +40,17 @@ async def wait_room_change(pg, k0, ms=5000):
         if t > 1200 and await J(pg, "!!(W.dlg&&!W.fading)") is True: return None
     return None
 
+NPCVIS = r"""JSON.stringify((function(i){var L=[].slice.call(document.querySelectorAll('#world .wsp.c2npc')).filter(function(e){return e.isConnected&&!e.classList.contains('foe')&&!/^(ryo|aoi)/.test(e.dataset.who||'')});var e=L[i];if(!e)return null;var s=null;(W.ints||[]).forEach(function(q){if(q&&q.el===e&&q.x!=null)s=q});
+var x=s?s.x:null,y=s?s.y:null;if(x==null){var m=/translate\(([-\d.]+)px,\s*([-\d.]+)px/.exec(e.style.transform||'');if(m){x=+m[1];y=+m[2]}}if(x!=null){W.ryo.x=x;W.ryo.y=y+90;try{place(W.ryo,0);camera(true)}catch(er){}}return {who:e.dataset.who||e.dataset.npc||'?'}})(%d))"""
+NPCVIS2 = r"""JSON.stringify((function(i){var L=[].slice.call(document.querySelectorAll('#world .wsp.c2npc')).filter(function(e){return e.isConnected&&!e.classList.contains('foe')&&!/^(ryo|aoi)/.test(e.dataset.who||'')});var e=L[i];if(!e)return null;var who=e.dataset.who||e.dataset.npc||'?';
+var cs=getComputedStyle(e),r=e.getBoundingClientRect(),op=1,p=e;while(p&&p.nodeType===1){var c=getComputedStyle(p);op*=parseFloat(c.opacity||'1');if(c.display==='none')return {who:who,ok:false,why:'display_none'};p=p.parentElement}
+if(cs.visibility==='hidden')return {who:who,ok:false,why:'visibility_hidden'};if(op<0.2)return {who:who,ok:false,why:'transparent',opacity:+op.toFixed(2)};if(r.width<4||r.height<4)return {who:who,ok:false,why:'no_size'};
+if(r.right<0||r.left>innerWidth||r.bottom<0||r.top>innerHeight)return {who:who,ok:false,why:'off_screen_at_its_spot',rect:[r.x|0,r.y|0]};
+var sh=null;try{sh=window.FFF_BUB&&FFF_BUB.headShare?FFF_BUB.headShare(e):null}catch(er){}if(sh==null)return {who:who,ok:false,why:'no_opaque_pixels_or_image_not_loaded',bg:(cs.backgroundImage||'').slice(-50)};
+var z=parseInt(cs.zIndex)||0,cx=r.left+r.width/2,cy=r.top+r.height*0.45,cov=null;[].slice.call(e.parentElement.children).forEach(function(o){if(o===e||cov)return;var oc=getComputedStyle(o);if(oc.display==='none'||oc.visibility==='hidden'||parseFloat(oc.opacity)<0.5)return;if((parseInt(oc.zIndex)||0)<=z)return;if(!/^(CANVAS|IMG)$/.test(o.tagName)&&!o.classList.contains('wsp'))return;var b=o.getBoundingClientRect();
+var ix=Math.max(0,Math.min(b.right,r.right)-Math.max(b.left,r.left)),iy=Math.max(0,Math.min(b.bottom,r.bottom)-Math.max(b.top,r.top));if(ix*iy>0.8*r.width*r.height)cov=o.id||o.className||o.tagName});
+if(cov)return {who:who,ok:false,why:'covered',by:String(cov).slice(0,40)};return {who:who,ok:true}})(%d))"""
+
 async def go_room(pg, k, at=None):
     await J(pg, "(function(k,a){var D=INT[C2R[k]];if(!D)return 0;c2Go(k,a||D['in']);return 1})('%s',%s)" % (k, json.dumps(at) if at else 'null'))
     for i in range(40):
@@ -464,6 +475,25 @@ class Building:
         r.add('map', 'rest_spot_heals', 'PASS' if hp['hp'] and hp['max'] and hp['hp'] >= hp['max'] * 0.95 else 'FAIL', {'spot': '%s:%s' % (k, sid), 'hp_after': hp, 'all_rest_spots': found}, k)
         r.add('map', 'one_rest_spot', 'PASS' if len(found) == 1 else 'WARN', found)
 
+    async def npc_visible_check(s):
+        """GGD-388 E (Erik, Dec 15, 2026): every NPC placed in a room in this state must draw on screen at its spot: not hidden, not see-through, its sprite image
+        loaded with opaque pixels in its cell, and not buried under a foreground prop (unless the building declares it in 'npc_cover')."""
+        pg, r = s.pg, s.r; cover = set(s.cfg.get('npc_cover', []))
+        for k in s.rooms:
+            await go_room(pg, k); await calm(pg); await J(pg, FREEZE); await pg.wait_for_timeout(900)
+            n = await J(pg, "[].slice.call(document.querySelectorAll('#world .wsp.c2npc')).filter(function(e){return e.isConnected&&!e.classList.contains('foe')&&!/^(ryo|aoi)/.test(e.dataset.who||'')}).length")
+            bad, ok = [], []
+            for i in range(int(n or 0)):
+                res = jl(await J(pg, NPCVIS % i))
+                if not res: continue
+                await pg.wait_for_timeout(450)
+                res = jl(await J(pg, NPCVIS2 % i)) or res
+                who = res.get('who')
+                if res.get('ok') or (res.get('why') == 'covered' and who in cover): ok.append(who)
+                else: bad.append(res)
+            await J(pg, "(function(){(W.dgF||[]).forEach(function(f){if(f&&f.stun>1e8)f.stun=0});return 1})()")  # patrols move again after the probe
+            if int(n or 0): r.add('people', 'npc_visible', 'PASS' if not bad else 'FAIL', {'visible': ok, 'not_visible': bad[:8]}, k)
+
     async def reload_check(s, site):
         pg, r = s.pg, s.r
         k = s.rooms[-1]; await go_room(pg, k)
@@ -721,6 +751,7 @@ async def main():
                         rep.add('stage', 'feet_on_floor_line', 'MANUAL', {'type': stg['type'], 'measured_rows': ft, 'note': 'no floor line declared for this stage yet (Process #4); measured feet rows drawn on the contact sheet'}, stg['room'])
                 json.dump(seenS, open(reg_p, 'w'), indent=1)
                 ran.append('battle stage: screenshot per enemy type, perceptual hash vs stages seen in other building runs (out/stages_seen.json), fighter-layer pixel diff for feet rows')
+            await safe(rep, 'people', 'npc_visible_phase', bld.npc_visible_check()); ran.append('npc_visible: every placed NPC draws (not hidden, not see-through, image loaded with opaque pixels, not buried under a foreground prop unless declared in npc_cover)')
             if btype == 'base':
                 await safe(rep, 'map', 'map_phase', bld.map_check()); ran.append("Map: pause('map') in the first and last room, floor-plan svg read")
                 await safe(rep, 'map', 'rest_phase', bld.rest_check()); ran.append('rest: SAVE.hp=1, tap the Rest spot, HP must refill')
@@ -744,6 +775,9 @@ async def main():
             except Exception as e: rep.add('stakes', 'stakes_check_crashed', 'WARN', repr(e)[:200])
             try:  # section 20 Prop readability (props.py): is/reads_as, hero close-ups, flat boxes, neat stacking, no perching, yen locale
                 os.environ['BC_STATE'] = str(getattr(a, 'state', None) or 'fresh')  # GGD-388: props.load filters only_states on it
+                try:  # GGD-388 E: the harness may beat the boss during a fresh/before_boss run; the props then follow the live after-boss state
+                    if cfg.get('boss') and await J(pg, "!!(SAVE.mb&&SAVE.mb['%s'])" % cfg['boss']) is True and not os.environ['BC_STATE'].startswith('after_boss'): os.environ['BC_STATE'] = 'after_boss'
+                except Exception: pass
                 import props as PR
                 def _padd(name, status, info, room=''): rep.add('props', name, status, info, room)
                 await PR.check(pg, J, a.site, a.building, _padd, os.path.join(a.site, 'review', 'props'), enter=lambda k: go_room(pg, k))
