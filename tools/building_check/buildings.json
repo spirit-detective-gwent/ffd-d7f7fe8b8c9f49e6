@@ -17,7 +17,7 @@
    "gb"
   ],
   "props": [
-   {"id": "gb_rest_bench", "room": "sentoU", "bbox": [1385, 1156, 270, 80], "foot": [1390, 1170, 260, 60], "is": "low wooden bench with a stack of folded towels", "reads_as": ["plank seat with seams", "four short legs and a rail", "folded white towels with blue stripe", "paper rest tag"], "key": true}
+   {"id": "gb_rest_bench", "room": "sentoU", "bbox": [1435, 1156, 270, 80], "foot": [1440, 1170, 260, 60], "is": "low wooden bench with a stack of folded towels", "reads_as": ["plank seat with seams", "four short legs and a rail", "folded white towels with blue stripe", "paper rest tag"], "key": true}
   ],
   "zones_js": "(function(k,x,y){try{return FFF_GB.roomOf(k,x,y)}catch(e){return null}})",
   "stakes": {
