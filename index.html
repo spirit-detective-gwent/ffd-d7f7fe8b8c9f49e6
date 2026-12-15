@@ -81815,6 +81815,71 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     return h + '</svg></div><p class="pnote">Neon Game Center \u00b7 <b class="yo">\u25cf</b> you \u00b7 <b class="sf">\u25a0</b> rest bench \u00b7 <b class="bs">\u25a0</b> Jin\u2019s prize room. Leave by the front door on the game floor.</p>'; }
   G.map = gmap;
   if (typeof c2Map === 'function') { var mapG = c2Map; c2Map = function () { try { if (inG()) { css(); return gmap(); } } catch (e) { av('err:map:' + (e && e.message)); } return mapG.apply(this, arguments); }; }
+  /* ================= 4. Jin's card room after Jin falls (GGD-388 D5 part 3a, Erik Dec 15, 2026) =================
+   * Holder = the crew that took the Game Center seal on this run (run_fac arc->Nails, dep->Masa, bat->Goda, neo->Jin), same map as FFF_AHELDH. While a crew holds it (and until Kagero) the staff door opens
+   * to the card room: the painted felt table with a painted north dealer chair, 3 of the holder's crew seated on the baked _sit sheets (dealer north, regulars west and east), a crew banner on the wall, and the
+   * south chair (the Club Kitsune sit-down kit, ck2Sit) that starts the game. 3a: the seat shows "Table opens soon" (plain kabu() would replay Jin's scripted slip hand); the high-stakes loop is 3b.
+   * Other back rooms stay CREW ONLY with their own lines. Before Jin falls nothing here runs. Numbers: docs/GAME_BALANCE.md section 7. */
+  var GT = G.GT = { v: 1 };
+  var HOLDM = { arc: 'nails', neo: 'jin', bat: 'goda', dep: 'masa' }, GNAME = { nails: 'Nails', jin: 'Jin', goda: 'G\u014dda', masa: 'Masa' }, GCOL = { nails: '#c8283a', masa: '#1f7a72', goda: '#e8a828', jin: '#4070dc' };
+  var GSIGN = { nails: 'NAILS', jin: 'JIN', goda: 'G\u014cDA', masa: 'MASA' }, GSPK = { nails: 'c2_punk', jin: 'c2_suit', masa: 'c2_boso', goda: 'c2_hustler' };
+  /* [walk-map base id, seated sheet]: dealer, west regular, east regular */
+  var GCREW = { nails: [['c2_punkY1', 'c2_punkY1_sit'], ['c2_punkY2', 'c2_punkY2_sit'], ['c2_punkY3', 'c2_punkY3_sit']],
+    masa: [['c2_boso', 'c2_bosoK1_sit'], ['c2_boso', 'c2_bosoK2_sit'], ['c2_rider_loader', 'c2_rider_loader_sit']],
+    goda: [['c2_hustler', 'c2_hustlerY_sit'], ['c2_hustler', 'c2_hustlerY2_sit'], ['c2_bath_attendant', 'c2_bath_attendant_sit']],
+    jin: [['c2_suit', 'c2_suitN1_sit'], ['c2_suit', 'c2_suitN2_sit'], ['c2_card_sharp', 'c2_card_sharp_sit']] };
+  var GSEAT = [[500, 408, Math.PI / 2], [330, 520, 0], [670, 520, Math.PI]];
+  function gE() { try { return c2S().e || {}; } catch (e) { return {}; } }
+  function gHappy() { try { return !!(SAVE.mb && SAVE.mb.c2_boss); } catch (e) { return false; } }
+  function tableHolder() { try { var e = gE(); if ((typeof chN === 'function' && chN() !== 2) || !e.seal_game || gHappy()) return null; return HOLDM[e.run_fac] || null; } catch (x) { return null; } }
+  GT.holder = tableHolder; GT.on = function () { return !!tableHolder(); };
+  var JRSIT = { id: 'jr_sit', r: [600, 470, 700, 580], at: [670, 600], face: 3, lab: 'Sit' };
+  var GSIT = { id: 'gct_sit', r: [455, 640, 545, 705], at: [500, 722], face: 3, lab: 'Sit' };
+  function syncSpots() { try { var D = INT[C2R.gccard]; if (!D || !D.spots) return; var on = !!tableHolder();
+      D.spots = D.spots.filter(function (q) { return q.id !== 'gct_sit' && !(on && q.id === 'jr_sit'); });
+      if (on) D.spots.push(Object.assign({}, GSIT)); else if (D._jr && !D.spots.some(function (q) { return q.id === 'jr_sit'; })) D.spots.push(Object.assign({}, JRSIT)); } catch (e) { av('err:spots'); } }
+  try { CK2_TS.gct = [500, 650]; CK2_LOOK.gct = [534, 696]; } catch (eK) { av('err:ck2ts'); }
+  /* the north dealer chair and the crew banner are painted into the card room (the cache key carries the holder) */
+  try { var S2Pg = root.FFF_S2P, Hg = S2Pg && S2Pg.p6H, PPg = S2Pg && S2Pg.p6;
+    if (PPg && PPg.gccard && !PPg.gccard._gct) { var cp0 = PPg.gccard; PPg.gccard = function (g, st) { cp0.apply(this, arguments);
+        try { var e = (st && st.e) || gE(), h = e.seal_game && !gHappy() ? HOLDM[e.run_fac] : null; if (!h) return; var col = GCOL[h];
+          if (Hg && Hg.chair) Hg.chair(g, 500, 398, '#5a2a30');
+          Hg.box(g, 250, 132, 128, 80, '#1a1218', 3, 4); Hg.box(g, 258, 140, 112, 64, col, 2, 3);
+          g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(258, 140, 112, 8); Hg.tx(g, GSIGN[h], 314, 164, 18, '#fff8e8', 900); Hg.tx(g, 'CARD ROOM', 314, 188, 11, '#fff8e8', 900); } catch (e2) { av('err:paintgct'); } }; PPg.gccard._gct = 1; }
+    var P6g = root.FFF_S2P6; if (P6g && P6g.PKEY && P6g.PKEY.gccard && !P6g.PKEY.gccard._gct) { var pk0 = P6g.PKEY.gccard; P6g.PKEY.gccard = function () { var k = pk0.apply(this, arguments), h = tableHolder(); return h ? k + 't' + h : k; }; P6g.PKEY.gccard._gct = 1; }
+    if (P6g && P6g.OPEN && !P6g.OPEN._gct) { P6g.OPEN._gct = 1; var op0 = P6g.OPEN.gccard; P6g.OPEN.gccard = function () { if (tableHolder()) { syncSpots(); return true; } return op0 ? op0.apply(this, arguments) : false; }; } } catch (eP2) { av('err:gct:paint'); }
+  /* seated crew + the south chair, rebuilt on every entry */
+  var GN = [], GCHAIR = null;
+  function dropCast() { GN.forEach(function (s) { try { if (s.el && s.el.parentNode) s.el.remove(); } catch (e) {} }); GN = [];
+    try { if (GCHAIR && GCHAIR.el && GCHAIR.el.parentNode) GCHAIR.el.remove(); } catch (e2) {} GCHAIR = null; try { if (W.ck2Chair) delete W.ck2Chair.gct; } catch (e3) {} }
+  function seatCast() { dropCast(); var h = tableHolder(); if (!h || room() !== 'gccard') return;
+    GCREW[h].forEach(function (c, i) { try { var base = IMG[c[0] + '_map'] ? c[0] : (GSPK[h] || c[0]), sd = GSEAT[i], s = c2Npc(base, sd[0], sd[1], sd[2]); s.el.classList.add('gctnpc'); s.el.dataset.crew = h;
+        var row = Math.cos(sd[2]) > 0.5 ? 2 : Math.cos(sd[2]) < -0.5 ? 1 : Math.sin(sd[2]) < 0 ? 3 : 0; if (IMG[c[1]] && typeof celLoop === 'function') { celLoop(s, c[1], row, { ms: 700 }); s.gctSit = 1; } GN.push(s); } catch (e) { av('err:seat:' + i); } });
+    try { if (typeof ck2Art === 'function' && ck2Art('ck2_chair', 'ckChair') && typeof ckCel === 'function') { var keep = W.ckCast; W.ckCast = null; try { GCHAIR = ckCel('ck2_chair', 500, 650, 3); } finally { W.ckCast = keep; }
+        if (GCHAIR) { GCHAIR.el.classList.add('ck2chair'); W.ck2Chair = W.ck2Chair || {}; W.ck2Chair.gct = GCHAIR; } } } catch (e4) { av('err:chair'); }
+    av('seated:' + h + ':' + GN.length); }
+  GT.cast = function () { return GN.slice(); };
+  if (typeof c2Pop === 'function') { var popT = c2Pop; c2Pop = function () { try { syncSpots(); } catch (e) {} var r = popT.apply(this, arguments); try { seatCast(); } catch (e2) { av('err:pop:' + (e2 && e2.message)); } return r; }; }
+  if (typeof c2Go === 'function') { var goT = c2Go; c2Go = function (k) { try { if (k === 'gccard') syncSpots(); } catch (e) {} return goT.apply(this, arguments); }; }
+  /* the seat, the staff door, and the other back-room props: own lines (plain words), nothing falls through to "Nothing. Keep moving." */
+  function dim(t) { return [['', '<p class="dim">' + t + '</p>']]; }
+  function gtLines(a, h) { var N = GNAME[h], S = GSIGN[h];
+    var L = { jb_s_shoe: dim('The card shoe. ' + N + '\u2019s dealer runs it now.'), jb_l_iou: dim('The IOU book, closed, with a ' + N + ' band round it. Nobody writes in it tonight.'),
+      jb_l_rules: dim('HOUSE RULES. Close to nine wins. Ties push. No credit.'),
+      jb_door_prize: dim('CREW ONLY. ' + N + '\u2019s men have the keys to the prize room now.'), jb_door_cam: dim('CREW ONLY. The camera room is ' + N + '\u2019s now.'),
+      jb_s_mon: dim('The screens still show the floor. A ' + N + ' man watches them now.'), jb_l_tape: dim('A taped note: \u201c' + S + ' CREW. KEEP OUT.\u201d'),
+      jb_loop: dim('The feed box. It\u2019s switched off. Nothing to loop now.') };
+    return L[a] || null; }
+  function gtSit() { var h = tableHolder(); if (!h) return true; if (busy()) return true; av('sit:start');
+    if (typeof root.ck2Sit !== 'function') { talk([[GSPK[h], 'Table opens soon.']]); return true; }
+    root.ck2Sit('gct', function () { av('sit:seated'); talk([[GSPK[h], 'Table opens soon. Give us a minute with the cards.']], function () { W.ck2Soft = 1; try { root.ck2Stand(); } finally { W.ck2Soft = 0; } av('sit:stand'); }); }); return true; }
+  GT.sit = gtSit;
+  if (typeof c2ActC === 'function') { var actT = c2ActC; c2ActC = function (k, a) { try { var h = tableHolder(), A = String(a || '');
+        if (h) { if (A === 'j6_gc_staff' && room() === 'gc') { if (busy()) return true; P6g.enterRoom('gccard', [500, 820, 3]); return true; }
+          if (A === 'gct_sit' && room() === 'gccard') return gtSit();
+          if (room() === 'gccard' || room() === 'gccam') { var ln = gtLines(A, h); if (ln) { if (busy()) return true; talk(ln); return true; } } } } catch (e) { av('err:act:' + (e && e.message)); } return actT.apply(this, arguments); }; }
+  /* after Jin the prize room is crew only, so its exit door leads back to the card room, like the camera room's */
+  try { var ibT = P6g && P6g.innerBack, gbT = ibT && ibT.gcback; if (gbT && !gbT._gct) { ibT.gcback = function () { if (tableHolder()) { P6g.enterRoom('gccard', [500, 300, 1]); return; } return gbT.apply(this, arguments); }; ibT.gcback._gct = 1; } } catch (eIB) { av('err:innerback'); }
   /*GCB_MORE*/
   } catch (eAll) { try { root.__GCB_ERR = (eAll && eAll.stack) || String(eAll); ev('world:gcb:err:init:' + (eAll && eAll.message)); } catch (e2) {} }
 })(window);
@@ -97744,7 +97809,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
   var CALM = [
     ['sentoU', 'seal_sento', ['nq_u_0'], 'c2_hustler', 1380, 1140, 'I don\u2019t even remember signing up for this. I came here to scrub tiles.'],
     ['sentoK', 'seal_sento', ['nq_k_0'], 'c2_hustler', 1720, 860, 'Feels like waking up in somebody else\u2019s jacket. I\u2019m going home to my mom\u2019s.'],
-    ['gc', 'seal_game', null, 'c2_suit', 1000, 560, 'I don\u2019t even remember signing up for this. Jin\u2019s guys handed me a tie, and I just\u2026 wore it.'],
+    ['gc', 'seal_game', null, 'c2_suit', 1000, 535, /* GGD-388 D5 3a: his Talk stand point (y + 56) was inside the medal pusher footprint [960,600,1180,760] */ 'I don\u2019t even remember signing up for this. Jin\u2019s guys handed me a tie, and I just\u2026 wore it.'],
     ['gcback', 'seal_game', null, 'c2_suit', 820, 640, 'Prize safe\u2019s open. Nobody wants the stuff. Funny, I guarded it a year.']];
   Object.keys(C2LM || {}).forEach(function (k) { var L = C2LM[k]; if (k === 'roof' || !L || !L.guards) return;
     var lines = { arcade: ['I don\u2019t even remember signing up for this. I just wanted a cheap jacket.', 'Toll\u2019s off. People just walk through now. Weird how normal it looks.'],
