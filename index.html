@@ -66351,7 +66351,12 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     desk: function (g, a, r) { desk(g, a.x, a.y, a.w, a.d, a.H || 44, a.col, r); if (a.papers) papers(g, a.x + 20, a.y - (a.H || 44) + 16, a.papers, r); if (a.lamp) { rect(g, a.x + a.w - 40, a.y - (a.H || 44) - 6, 20, 8, '#2b2c30'); line(g, a.x + a.w - 30, a.y - (a.H || 44) - 4, a.x + a.w - 44, a.y - (a.H || 44) - 40, '#2b2c30', 3); pool(g, a.x + a.w - 50, a.y - (a.H || 44) + 6, 120, '255,220,150', 0.3); }
       if (a.thermos) { rect(g, a.x + 40, a.y - (a.H || 44) - 22, 16, 30, '#3a6aa8'); rect(g, a.x + 40, a.y - (a.H || 44) - 26, 16, 6, '#d8dbe0'); } if (a.radio) { rect(g, a.x + a.w * 0.45, a.y - (a.H || 44) - 12, 46, 24, '#2b2c30'); g.fillStyle = '#8fd16a'; g.fillRect(a.x + a.w * 0.45 + 6, a.y - (a.H || 44) - 8, 14, 6); line(g, a.x + a.w * 0.45 + 40, a.y - (a.H || 44) - 12, a.x + a.w * 0.45 + 52, a.y - (a.H || 44) - 40, '#2b2c30', 2); }
       if (a.ledger) { var lx = a.x + Math.min(30, a.w * 0.16), ly = a.y - (a.H || 44) + 6; rect(g, lx, ly, 34, 22, '#5a2a22'); rect(g, lx + 2, ly + 2, 30, 18, '#efe6d0'); line(g, lx + 17, ly + 2, lx + 17, ly + 20, '#5a2a22', 2); } }, /* GGD-388 t2512u: a ledger about half a character wide (was 70x46) */
-    bench: function (g, a, r) { box3(g, a.x, a.y, a.w, a.d, 26, '#8a6a46', '#5e472e'); },
+    bench: function (g, a, r) { if (a.plank) { /* GGD-388 D2: the depot Yard rest bench reads as a bench: three-plank seat, front apron board and two legs, flat 3px outline */
+        var bx = a.x, bt = a.y - 26, bw = a.w, pl = Math.round((a.d - 4) / 3), k2; soft(g, bx, a.y + a.d * 0.4, bw, a.d * 0.7, 0.3);
+        [bx + 10, bx + bw - 26].forEach(function (lx) { rect(g, lx, bt + a.d + 6, 16, a.y + a.d - (bt + a.d + 6), '#5e472e'); g.strokeStyle = INK; g.lineWidth = 3; g.strokeRect(lx, bt + a.d + 6, 16, a.y + a.d - (bt + a.d + 6)); });
+        for (k2 = 0; k2 < 3; k2++) { var py2 = bt + k2 * pl; rect(g, bx, py2, bw, pl, k2 % 2 ? '#9a7850' : '#8a6a46'); g.strokeStyle = INK; g.lineWidth = 3; g.strokeRect(bx, py2, bw, pl); }
+        rect(g, bx + 4, bt + a.d - 4 + 2, bw - 8, 12, '#5e472e'); g.strokeStyle = INK; g.lineWidth = 3; g.strokeRect(bx + 4, bt + a.d - 2, bw - 8, 12); line(g, bx + 6, bt + 3, bx + bw - 6, bt + 3, 'rgba(255,255,255,.22)', 2); return; }
+      box3(g, a.x, a.y, a.w, a.d, 26, '#8a6a46', '#5e472e'); },
     lockers: function (g, a, r) { locker(g, a.x, a.y, a.n, a.col || '#5d7f8e', r); },
     vending: function (g, a) { vending(g, a.x, a.y, true); },
     bike: function (g, a, r) { bike(g, a.x, a.y, a.col || '#b8282e', r); },
@@ -66422,6 +66427,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       { t: 'drum', x: 250, y: 860, w: 70, d: 34, col: '#5a4a3a', fire: 1, ins: { id: 'fire', lab: 'Look', fx: 'fire', say: [['', 'A burn barrel. Pallet scraps and old manifests. The heat is the only kind thing in the yard.']] } },
       { t: 'pallet', x: 340, y: 600, w: 150, d: 90, load: 1 },
       { t: 'cone', x: 900, y: 880, w: 32, d: 16 }, { t: 'cone', x: 970, y: 940, w: 32, d: 16 },
+      { t: 'bench', x: 300, y: 960, w: 150, d: 40, plank: 1 }, /* GGD-388 D2: a small rest bench by the burn barrel, so a held depot (only the Yard and the time clock open) still has a Rest spot */
       { t: 'drums', x: 1200, y: 940, w: 210, d: 40, n: 3, cols: ['#2f5f8a', '#a33a2a', '#2f5f8a'] }
     ] };
   L.dclock = { lights: [[800, 300, 520, '255,240,210'], [700, 820, 360, '255,236,200'], [1260, 260, 300, '255,214,150']], sh: { floor: '#7a776f', wallCol: '#9a978c', band: '#5e6c66', side: '#4c4c54', seed: 12 },
@@ -66478,7 +66484,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     floor: function (g, r) { oil(g, 400, 760, 70, r); oil(g, 1100, 720, 60, r); oil(g, 760, 980, 40, r); tire(g, 300, 400, 800, 1060, [650, 700]); },
     props: [
       { t: 'bike', x: 170, y: 640, col: '#b8282e', ins: { id: 'bike', lab: 'Look', fx: 'bell', say: [['', 'A Rider\u2019s bike with a fox sticker on the tank. Someone polished the chrome tonight.']] } },
-      { t: 'bike', x: 170, y: 820, col: '#2f4f8a' }, { t: 'bike', x: 1230, y: 640, col: '#d8a020' }, { t: 'bike', x: 1230, y: 820, col: '#6a7080' /* GGD-388: gunmetal, was near-black #3a3a40 and read as a dark blob in the dim corner */ },
+      { t: 'bike', x: 170, y: 820, col: '#2f4f8a' }, { t: 'bike', x: 1230, y: 640, col: '#d8a020', ins: { id: 'bike3', lab: 'Look', say: [['', 'A gold tank with a hand-painted fox on it. Somebody keeps the chrome spotless.'], ['ryo', 'Riders love their bikes more than their crews.']] } /* GGD-388 D2: a second Look so the bike room has two interactables once its gate is gone (after the boss) */ }, { t: 'bike', x: 1230, y: 820, col: '#6a7080' /* GGD-388: gunmetal, was near-black #3a3a40 and read as a dark blob in the dim corner */ },
       { t: 'workbench', x: 520, y: 470, w: 260, d: 70 },
       { t: 'tires', x: 1260, y: 990, w: 90, d: 40, n: 4 }, { t: 'drums', x: 150, y: 990, w: 140, d: 40, n: 2, cols: ['#3a3a40', '#a33a2a'] }
     ] };
@@ -69115,7 +69121,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       hi: { fierce: 'Sit at the counter. Elbows in.', strategic: 'Small plates, small prices. Grill\u2019s hot.', balanced: 'Irasshai! Counter seats only tonight.' },
       nails: function () { return false; }, items: function () { return IZAK_ITEMS; } }; })();
   roomDef('izak', 'Izakaya Tanuki \u00b7 \u5c45\u9152\u5c4b\u305f\u306c\u304d', 'c2night', {
-    block: [[190, 250, 1090, 362], [110, 600, 300, 690], [980, 600, 1170, 690], [520, 640, 760, 720], [140, 770, 200, 830]],
+    block: [[190, 250, 1090, 362], [110, 600, 300, 690], [980, 600, 1170, 690], [520, 640, 760, 720], [140, 770, 200, 830]].concat([300, 420, 540, 740, 860, 980].map(function (x) { return [x - 18, 400, x + 18, 420]; })), /* GGD-388 D2: the six bar stools (seat y 396) are solid like every prop with a floor footprint */
     spots: [{ id: 'j6_izak_order', r: [560, 250, 720, 362], at: [640, 430], face: 3, lab: 'Order' },
       { id: 'j6_izak_tags', r: [880, 30, 1180, 200], at: [1000, 420], face: 3, lab: 'Menu' },
       { id: 'j6_izak_tanuki', r: [140, 770, 200, 830], at: [240, 800], face: 1, lab: 'Look' }] });
@@ -69136,12 +69142,12 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   /* v6.5.68 (Erik t774u): the bar was only Ponta. Seven regulars drink and talk in Izakaya Tanuki: three on the counter stools, four standing at the corners.
    * They reuse the cast's own idle sheets (alias), so the breathing loop is waddle()'s own; they look at you when you pass, tap one to talk, and one of them
    * barks now and then. All of it runs from the c2Frame wrapper below (no timers of its own). They stand clear of Order (640,430), Menu (1000,420), Look (240,800) and the door. */
-  var IZ_PAT = [
-    { id: 'izp_old', at: [300, 454], sf: 3, src: 'nq_books', nm: 'Old Regular', x: 300, y: 396, fa: -Math.PI / 2, look: 120, bark: ['Same stool since \u201994.', 'Ponta. One more.'],
+  var IZ_PAT = [ /* GGD-388 D2 (Erik): the three counter regulars stood ON the bar stools (feet at the cushion, y 396); they now stand just in front of their stools at the counter (feet y 452) */
+    { id: 'izp_old', at: [300, 512], sf: 3, src: 'nq_books', nm: 'Old Regular', x: 300, y: 452, fa: -Math.PI / 2, look: 120, bark: ['Same stool since \u201994.', 'Ponta. One more.'],
       talk: [['izp_old', 'Thirty years on this stool. Ponta\u2019s tare hasn\u2019t changed. Neither have I.'], ['izp_old', 'Order the yakitori, kid. It\u2019s the only honest thing on this strip.']] },
-    { id: 'izp_dock', at: [430, 454], sf: 3, src: 'npc_fence', nm: 'Dock Hand', x: 430, y: 396, fa: -Math.PI / 2, look: 120, bark: ['Long shift. Longer night.'],
+    { id: 'izp_dock', at: [430, 512], sf: 3, src: 'npc_fence', nm: 'Dock Hand', x: 430, y: 452, fa: -Math.PI / 2, look: 120, bark: ['Long shift. Longer night.'],
       talk: [['izp_dock', 'Twelve hours on the canal barges. This beer is my whole paycheck\u2019s worth of reasons.']] },
-    { id: 'izp_sal', at: [860, 454], sf: 3, src: 'nq_drug', nm: 'Salaryman', x: 860, y: 396, fa: -Math.PI / 2, look: 120, bark: ['Don\u2019t tell my boss.', 'I\u2019m \u201cin a meeting.\u201d'],
+    { id: 'izp_sal', at: [860, 512], sf: 3, src: 'nq_drug', nm: 'Salaryman', x: 860, y: 452, fa: -Math.PI / 2, look: 120, bark: ['Don\u2019t tell my boss.', 'I\u2019m \u201cin a meeting.\u201d'],
       talk: [['izp_sal', 'Third round. Officially I\u2019m in a very long meeting.']] },
     { id: 'izp_gray', at: [272, 560], sf: 1, src: 'c2_gray', nm: 'Quiet Drinker', x: 205, y: 556, fa: 0.5, look: 110, bark: ['\u2026Quiet night. Good.'],
       talk: [['izp_gray', 'I come here for the quiet. You are not quiet.'], ['izp_gray', '\u2026Sit. Eat. Leave the grill alone.']] },
@@ -76248,6 +76254,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   BUILDING('gc_back', { name: 'Neon Game Center back rooms', type: 'base', owner: 'jin', entry: 'gcback', rooms: ['gcback', 'gccard', 'gccam'], crew: '^(c2_suit|j6_)', boss: '',
     states: { fresh: function (e) { clr(e, ['seal_game', 'jb']); }, before_boss: function (e) { clr(e, ['seal_game']); }, after_boss: function (e) { e.seal_game = 1; } } });
   BUILDING('kissa_gekko', { name: 'Kissa Gekko (coffee house)', type: 'shop', owner: '', entry: 'gekko', rooms: ['gekko'], crew: '^$', boss: '', states: { fresh: function (e) {} } });
+  BUILDING('izakaya_tanuki', { name: 'Izakaya Tanuki (bar)', type: 'shop', owner: '', entry: 'izak', rooms: ['izak'], crew: '^$', boss: '', states: { fresh: function (e) { try { FFF_HH.S().own = 1; } catch (eH) {} } } }); /* GGD-388 D2: declared so npc_feet_not_on_prop covers the bar stools (Hayami sits on one; the counter regulars stand in front) */
   BUILDING('chiyo_wagashi', { name: 'Chiyo Wagashi (sweet shop)', type: 'shop', owner: '', entry: 'waga', rooms: ['waga'], crew: '^$', boss: '', states: { fresh: function (e) {} } });
   K.describe = function (id) { var d = K.B[id]; if (!d) return null; var rooms = d.rooms.map(function (k) { var D = null; try { D = INT[C2R[k]]; } catch (e) {} if (!D) return { key: k, missing: 1 };
       return { key: k, id: C2R[k], name: D.n, size: [D.w, D.h], floor: D.open, solid: D.block || D.base || [], spots: (D.spots || []).map(function (s) { return { id: s.id, at: s.at, lab: s.lab }; }), land: D['in'], safe: !!D.safe, music: D.mus }; });
@@ -99891,14 +99898,15 @@ root.c2TerrOwner = c2TerrOwner;
   var HIRO = [900, 760];
   function spotsFor(k) { var s = ST(), o = [];
     if (k === 'dbreak') o.push({ id: 'dp_rest', r: [150, 760, 420, 950], at: [470, 880], face: 2, lab: 'Rest' });
+    if (k === 'dyard' && E().seal_depot) o.push({ id: 'dp_yrest', r: [300, 900, 450, 1000], at: [375, 1036], face: 0, lab: 'Rest' }); /* GGD-388 D2: the Yard bench rest, open once the depot is taken */
     if (k === 'dcage' && on() && !s.rescued) o.push({ id: 'dp_hiro', r: [HIRO[0] - 60, HIRO[1] - 150, HIRO[0] + 60, HIRO[1] + 10], at: [HIRO[0], HIRO[1] + 70], face: 3, lab: 'Talk' });
     if (k === 'dtun') o.push({ id: 'dp_power', r: [370, 250, 500, 440], at: [435, 470], face: 3, lab: s.power ? 'Breaker \u00b7 on' : 'Breaker' });
     if (k === 'dbay' && s.power) o.push({ id: 'dp_lift', r: [760, 88, 1020, 375], at: [890, 400], face: 3, lab: 'Freight lift' });
     if (k === 'dant' && s.power) o.push({ id: 'dp_lift', r: [500, 88, 630, 400], at: [565, 430], face: 3, lab: 'Freight lift' });
     return o; }
   /* GGD-388 (Erik t2435u, Goda standard): the Depot Counter window, the Break room rest spot, the breaker and the freight lift sparkle like every interactable */
-  function dpGlints() { if (typeof glintReg !== 'function' || typeof glintAt !== 'function') return false; glintReg('dp356', function () { if (!on()) return; var k = DP.room(); if (!DP.inDep(k)) return; var D = INT['c2_nq_' + k]; if (!D) return;
-      (D.spots || []).forEach(function (q) { if (!q.r || !/^(dp_rest|dp_power|dp_lift|s2_depot_shop)$/.test(q.id)) return; glintAt((q.r[0] + q.r[2]) / 2, q.r[1] + 24, 'look', 'dp:' + q.id); }); }); return true; }
+  function dpGlints() { if (typeof glintReg !== 'function' || typeof glintAt !== 'function') return false; glintReg('dp356', function () { var live = on(); var k = DP.room(); if (!DP.inDep(k)) return; var D = INT['c2_nq_' + k]; if (!D) return;
+      (D.spots || []).forEach(function (q) { if (!q.r || !/^(dp_rest|dp_yrest|dp_power|dp_lift|s2_depot_shop)$/.test(q.id)) return; if (!live && q.id === 's2_depot_shop') return; /* the Rest, breaker and lift spots exist whenever the depot is open (also after Kagero), so they sparkle too */ glintAt((q.r[0] + q.r[2]) / 2, q.r[1] + 24, 'look', 'dp:' + q.id); }); }); return true; }
   if (!dpGlints()) setTimeout(dpGlints, 0);
   function hiroNpc() { if (!W.c2n) W.c2n = {}; if (W.c2n.hiro && W.c2n.hiro.el && W.c2n.hiro.el.isConnected) return W.c2n.hiro; if (!IMG.ns_hire_hiro_map) { dv('err:hiro:noart'); return null; }
     var s = c2Npc('ns_hire_hiro', HIRO[0], HIRO[1], Math.PI / 2); s.el.classList.add('dp356npc'); W.c2n.hiro = s; (W.ints = W.ints || []).push(s); return s; }
@@ -99923,6 +99931,7 @@ root.c2TerrOwner = c2TerrOwner;
     if (typeof intFade === 'function') intFade(function () { W.dlg = false; go(); snd('door', 0.5); }, function () { dv('lift:in:' + to); }); else { W.dlg = false; go(); } }
   function act(k, a) {
     if (gateShut(k, a)) { if (busy()) return true; snd('clash', 0.3); dv('gate:locked:' + a); talk(GATES[a].line); return true; }
+    if (a === 'dp_yrest') { dv('yrest'); var fullY = SAVE.hp >= MAXHP; talk(fullY ? [['aoi', 'You\u2019re fine. Sit a second anyway.'], ['', 'Ryo sits on the bench by the burn barrel. The heat comes off it in waves.']] : [['', 'Ryo drops onto the bench by the burn barrel. Aoi hands him a can of warm coffee from the truck cab.'], ['aoi', 'Drink. Then we go.']], function () { if (fullY) return; var L1 = C2_HEAL_LBL; C2_HEAL_LBL = 'Warm coffee\u2026'; try { c2Heal(0); } finally { C2_HEAL_LBL = L1; } dv('yrest:heal'); }); return true; }
     if (a === 'dp_rest') { dv('rest'); var full = SAVE.hp >= MAXHP; talk(full ? [['aoi', 'You\u2019re fine. Sit anyway.'], ['', 'Ryo sits on the futon for a minute. Nobody comes in. The kettle ticks.']] : [['', 'Ryo drops onto the futon. Aoi pours two cups of hot barley tea from the kettle. Nobody comes in here.'], ['aoi', 'Drink. Then we go.']], function () { if (full) return; var L0 = C2_HEAL_LBL; C2_HEAL_LBL = 'Hot barley tea\u2026'; try { c2Heal(0); } finally { C2_HEAL_LBL = L0; } dv('rest:heal'); }); return true; }
     if (a === 'dp_hiro') { var left = (W.dgF || []).filter(function (f) { return DP.isMine(f) && f.key.indexOf('dp356_dcage_') === 0 && !c2S().f[f.key]; }).length;
       if (left) { dv('hiro:wait:' + left); talk([['ns_hire_hiro', 'Behind you! Those two put me in here. Deal with them first!']]); return true; }
@@ -99983,7 +99992,7 @@ root.c2TerrOwner = c2TerrOwner;
     g.fillStyle = COL[o]; g.font = 'bold 15px sans-serif'; g.textAlign = 'center'; g.fillText('CREW ONLY', w / 2, 24); g.font = 'bold 12px sans-serif'; g.fillStyle = '#2a1a10'; g.fillText('\u95a2\u4fc2\u8005\u4ee5\u5916\u7acb\u5165\u7981\u6b62', w / 2, 42);
     g.fillStyle = '#888'; g.beginPath(); g.arc(10, 10, 2, 0, 6.3); g.arc(w - 10, 10, 2, 0, 6.3); g.fill(); }; }
   function paint() { clear(); var k = room(); if (!DEP[k] || !sealed() || happy()) return; var o = holder();
-    if (k === 'dyard') { decal('dhSkid', 820, 760, 360, 100, 40, pSkid); decal('dhCrate', 250, 880, 190, 90, 41, pCrate); if (o) decal('dhSign', 1270, 196, 130, 54, 120, pSign(o)); }
+    if (k === 'dyard') { decal('dhSkid', 820, 760, 360, 100, 40, pSkid); decal('dhCrate', 600, 925, 190, 90, 41, pCrate); if (o) decal('dhSign', 1270, 196, 130, 54, 120, pSign(o)); }
     if (k === 'dclock') { decal('dhCards', 960, 760, 240, 120, 40, pCards); decal('dhCards2', 380, 820, 180, 90, 40, pCards); }
     evn('paint:' + k + ':' + (o || 'none')); }
   /* Endo's turn: the first time Ryo sees the held counter, the holder's sparkles pour in from the yard door and settle into him; after that he simply has the look */

@@ -513,6 +513,28 @@
     ]
    },
    {
+    "id": "dyard_rest_bench",
+    "room": "dyard",
+    "bbox": [
+     298,
+     930,
+     154,
+     74
+    ],
+    "is": "low wooden rest bench by the burn barrel",
+    "reads_as": [
+     "seat planks",
+     "short legs"
+    ],
+    "foot": [
+     300,
+     960,
+     150,
+     40
+    ],
+    "key": true
+   },
+   {
     "id": "dclock_desk",
     "room": "dclock",
     "bbox": [
@@ -3638,6 +3660,7 @@
    }
   ]
  },
+ "izakaya_tanuki": {"name": "Izakaya Tanuki (bar)", "type": "shop", "owner": "", "entry": "izak", "town_spot": "", "seed_rooms": ["izak"], "crew": "^$", "boss": "", "state_keys": [], "props": [{"id": "izak_counter", "room": "izak", "bbox": [190, 250, 900, 112], "foot": [190, 250, 900, 112], "is": "robata counter with the grill pit", "reads_as": ["wood counter top", "grill pit with skewers"], "key": true}, {"id": "izak_stool_300", "room": "izak", "bbox": [280, 386, 40, 40], "foot": [282, 400, 36, 20], "is": "round bar stool at the robata counter", "reads_as": ["round dark seat top", "single post leg"], "key": false}, {"id": "izak_stool_420", "room": "izak", "bbox": [400, 386, 40, 40], "foot": [402, 400, 36, 20], "is": "round bar stool at the robata counter", "reads_as": ["round dark seat top", "single post leg"], "key": false}, {"id": "izak_stool_540", "room": "izak", "bbox": [520, 386, 40, 40], "foot": [522, 400, 36, 20], "is": "round bar stool at the robata counter", "reads_as": ["round dark seat top", "single post leg"], "key": false}, {"id": "izak_stool_740", "room": "izak", "bbox": [720, 386, 40, 40], "foot": [722, 400, 36, 20], "is": "round bar stool at the robata counter", "reads_as": ["round dark seat top", "single post leg"], "key": false}, {"id": "izak_stool_860", "room": "izak", "bbox": [840, 386, 40, 40], "foot": [842, 400, 36, 20], "is": "round bar stool at the robata counter", "reads_as": ["round dark seat top", "single post leg"], "key": true}, {"id": "izak_stool_980", "room": "izak", "bbox": [960, 386, 40, 40], "foot": [962, 400, 36, 20], "is": "round bar stool at the robata counter", "reads_as": ["round dark seat top", "single post leg"], "key": false}]},
  "chiyo_wagashi": {
   "name": "Chiyo Wagashi (sweet shop)", "type": "shop", "owner": "", "entry": "waga", "town_spot": "", "seed_rooms": ["waga"], "crew": "^$", "boss": "", "state_keys": [],
   "props": [
