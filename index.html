@@ -1280,6 +1280,8 @@ body.wshake #world{animation:wshk .3s steps(2) 2}
 /* v4.13 combat log tab (replaces the words in the middle of the board) */
 #logBox{display:none!important}
 #clogTab{position:absolute;right:0;top:calc(env(safe-area-inset-top) + 64px);z-index:30;writing-mode:vertical-rl;padding:9px 4px;min-width:22px;border:1px solid rgba(255,200,90,.6);border-right:0;border-radius:9px 0 0 9px;background:rgba(14,12,28,.86);color:#ffe2a0;font:900 calc(10px * var(--ts, 1))/1 system-ui,-apple-system,sans-serif;letter-spacing:.14em;box-shadow:0 0 8px rgba(255,180,60,.3);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+/* GGD-388 D5 (Erik Dec 15, 2026): in a fight the base stake chips (Heat, Toll and co. at right:8px) sit left of the LOG tab, never over it */
+body:has(#game.on) #jbHeat,body:has(#game.on) #gbHeat,body:has(#game.on) #wsHud{right:34px!important}
 #clogTab::before{content:"";position:absolute;left:-12px;top:-8px;right:0;bottom:-8px}
 #clogTab.new::after{content:"";position:absolute;left:4px;top:4px;width:6px;height:6px;border-radius:50%;background:#ff9a3a;box-shadow:0 0 6px #ff9a3a}
 #clogTab.on{opacity:0;pointer-events:none}
@@ -3064,6 +3066,8 @@ html:not(.pc-desk) #game.on .ctrl #btnAct.sig span,html:not(.pc-desk) #game.on .
 #game.on .ctrl #btnAct.sig{flex:0 1 auto;max-width:100%}
 #game.on .ctrl #btnAct.sig span,#game.on .ctrl #btnAct .swhy{display:block;white-space:nowrap}
 #game.on .ctrl #hint{flex:1 1 160px;min-width:8em;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2}
+/* GGD-388 D5 (Erik Dec 15, 2026): on a phone, while Double Move is offered (.ctrl.hsc) the hint is squeezed to a sliver and wrapped one word per line out of the row ("one / or / two / or"); hide its text but keep its slot, so the row does not move */
+@media (max-width:800px) and (orientation:portrait){ html:not(.pc-desk) #game.on .ctrl.hsc #hint{visibility:hidden;overflow:hidden} }
 @media (max-width:800px){
   #handRow > #hand{min-height:116px;height:auto}
   #hand .card.hand .kw{bottom:34px;letter-spacing:0;padding:1px 3px}
