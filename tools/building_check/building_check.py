@@ -308,6 +308,7 @@ class Building:
         reacts = []
         for it in items[:8]:
             await calm(pg)
+            await J(pg, FREEZE)  # GGD-388: patrols hold still during the line probe (as props.py / collision.py), so a passing crew man spotting Ryo cannot cut into the item's own line
             b0 = jl(await J(pg, X.AFTER)); await J(pg, "window.__B.snd=[];window.__B.lines=[];1")
             await pg.wait_for_timeout(300); await J(pg, "window.__B.snd=[];window.__B.lines=[];1")
             await J(pg, X.ACT + "('%s')" % it['key']); await pg.wait_for_timeout(500)
@@ -324,6 +325,7 @@ class Building:
             await calm(pg)
             if k2 != k: await go_room(pg, k)
         rec['reacts'] = reacts
+        await J(pg, "(function(){(W.dgF||[]).forEach(function(f){if(f&&f.stun>1e8)f.stun=0});return 1})()")  # patrols move again after the line probe
         if items:
             noline = [x['sid'] for x in reacts if not x['line']]
             norx = [x['sid'] for x in reacts if not x['reaction']]
