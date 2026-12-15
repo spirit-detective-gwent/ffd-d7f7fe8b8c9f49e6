@@ -17,14 +17,17 @@ Standalone:  python3 tools/building_check/props.py --building casino_back [--sit
 import argparse, asyncio, base64, json, math, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-FLAT_DISTINCT, FLAT_STD, FLAT_TOP, DOLLAR_MARGIN, PERCH_MIN_PX = 3, 8.0, 0.78, 6, 8
+FLAT_DISTINCT, FLAT_STD, FLAT_TOP, FLAT_CELLS, DOLLAR_MARGIN, PERCH_MIN_PX = 3, 8.0, 0.78, 0.55, 6, 8
 
 JS = r"""(function(room, list){var PP=FFF_S2P.p6,sz=PP[room+'_size']||[900,900];var c=document.createElement('canvas');c.width=sz[0];c.height=sz[1];var g=c.getContext('2d');PP[room](g,{});
-return JSON.stringify(list.map(function(p){var b=p.bbox,x=b[0],y=b[1],w=b[2],h=b[3];var d=g.getImageData(x,y,w,h).data,cnt={},n=w*h,sr=0,sg=0,sb=0,s1=0,s2=0;
-for(var i=0;i<n;i++){var r=d[i*4],gg=d[i*4+1],bb=d[i*4+2];var k=((r>>5)<<6)|((gg>>5)<<3)|(bb>>5);cnt[k]=(cnt[k]||0)+1;var l=.3*r+.59*gg+.11*bb;s1+=l;s2+=l*l;sr+=r;sg+=gg;sb+=bb}
-var distinct=0,top=0;Object.keys(cnt).forEach(function(k){if(cnt[k]/n>0.012)distinct++;if(cnt[k]/n>top)top=cnt[k]/n});var std=Math.sqrt(Math.max(0,s2/n-(s1/n)*(s1/n)));
-var o=document.createElement('canvas');o.width=w*3;o.height=h*3;var og=o.getContext('2d');og.imageSmoothingEnabled=false;og.drawImage(c,x,y,w,h,0,0,w*3,h*3);
-return {id:p.id,distinct:distinct,top:Math.round(top*100)/100,std:Math.round(std*10)/10,mean:[Math.round(sr/n),Math.round(sg/n),Math.round(sb/n)],png:p.shot?o.toDataURL('image/png'):''}}))})"""
+return JSON.stringify(list.map(function(p){var b=p.bbox,x=b[0],y=b[1],w=b[2],h=b[3];var D=g.getImageData(x,y,w,h).data;
+function skipped(px,py){for(var s=0;s<p.skip.length;s++){var r=p.skip[s];if(px>=r[0]&&px<r[0]+r[2]&&py>=r[1]&&py<r[1]+r[3])return true}return false}
+var BORDER=3,cnt={},n=0,sr=0,sg=0,sb=0,s1=0,s2=0,yy,xx;
+for(yy=BORDER;yy<h-BORDER;yy++)for(xx=BORDER;xx<w-BORDER;xx++){if(skipped(x+xx,y+yy))continue;var i=(yy*w+xx)*4,r=D[i],gg=D[i+1],bb=D[i+2];var k=((r>>5)<<6)|((gg>>5)<<3)|(bb>>5);cnt[k]=(cnt[k]||0)+1;var l=.3*r+.59*gg+.11*bb;s1+=l;s2+=l*l;sr+=r;sg+=gg;sb+=bb;n++}
+n=Math.max(n,1);var distinct=0,top=0;Object.keys(cnt).forEach(function(k){if(cnt[k]/n>0.012)distinct++;if(cnt[k]/n>top)top=cnt[k]/n});var std=Math.sqrt(Math.max(0,s2/n-(s1/n)*(s1/n)));
+var CS=10,cells=0,flatc=0;for(var cy=BORDER;cy+CS<=h-BORDER;cy+=CS)for(var cx=BORDER;cx+CS<=w-BORDER;cx+=CS){var mn=999,mx=-1,sk=false;for(var iy=0;iy<CS&&!sk;iy++)for(var ix=0;ix<CS;ix++){if(skipped(x+cx+ix,y+cy+iy)){sk=true;break}var j=((cy+iy)*w+cx+ix)*4,L=.3*D[j]+.59*D[j+1]+.11*D[j+2];if(L<mn)mn=L;if(L>mx)mx=L}if(sk)continue;cells++;if(mx-mn<9)flatc++}
+var cb=p.crop,o=document.createElement('canvas');o.width=cb[2]*3;o.height=cb[3]*3;var og=o.getContext('2d');og.imageSmoothingEnabled=false;og.drawImage(c,cb[0],cb[1],cb[2],cb[3],0,0,cb[2]*3,cb[3]*3);
+return {id:p.id,distinct:distinct,top:Math.round(top*100)/100,flatcells:cells?Math.round(flatc/cells*100)/100:0,cells:cells,std:Math.round(std*10)/10,mean:[Math.round(sr/n),Math.round(sg/n),Math.round(sb/n)],png:p.shot?o.toDataURL('image/png'):''}}))})"""
 
 def expand(props):
     out = []
@@ -93,16 +96,29 @@ def static_checks(props, add, painter_text):
             if re.search(r'[$]|\bUSD\b|dollar', lab, re.I): loc.append(lab)
     add('locale_text', 'FAIL' if loc else 'PASS', {'non_japanese_currency_text': loc[:6]}, '')
 
+def sitters(p, props):
+    "boxes of props resting on p (sits_on its id or its group): masked out of the flat test, included in p's hero crop"
+    out = []
+    for q in props:
+        so = q.get('sits_on') or []
+        if q['id'] != p['id'] and (p['id'] in so or (p.get('group') and p['group'] in so)) and q['room'] == p['room']: out.append(q['bbox'])
+    return out
+
+def crop_of(p, props):
+    bs = [p['bbox']] + sitters(p, props)
+    x0 = min(b[0] for b in bs); y0 = min(b[1] for b in bs); x1 = max(b[0] + b[2] for b in bs); y1 = max(b[1] + b[3] for b in bs)
+    return [max(0, x0 - 4), max(0, y0 - 4), x1 - x0 + 8, y1 - y0 + 8]
+
 async def run_pixels(pg, J, props, add, bid, shots_dir):
     byroom = {}
     for p in props: byroom.setdefault(p['room'], []).append(p)
     for room, L in byroom.items():
         for p in L: p['shot'] = bool(p.get('key')) and shots_dir is not None
-        res = await J(pg, "(%s)(%s,%s)" % (JS, json.dumps(room), json.dumps([{'id': p['id'], 'bbox': p['bbox'], 'shot': p['shot']} for p in L])))
+        res = await J(pg, "(%s)(%s,%s)" % (JS, json.dumps(room), json.dumps([{'id': p['id'], 'bbox': p['bbox'], 'shot': p['shot'], 'skip': sitters(p, props), 'crop': crop_of(p, props)} for p in L])))
         res = json.loads(res) if isinstance(res, str) else res
         for p, r in zip(L, res):
-            flat = r['top'] >= FLAT_TOP or r['distinct'] <= FLAT_DISTINCT or r['std'] < FLAT_STD
-            add('not_flat_box', 'FAIL' if flat else 'PASS', {'prop': p['id'], 'is': p.get('is'), 'dominant_colour_share': r['top'], 'distinct_colours': r['distinct'], 'luminance_std': r['std'], 'flat_if': 'share>=%s or distinct<=%s or std<%s' % (FLAT_TOP, FLAT_DISTINCT, FLAT_STD)}, room)
+            flat = r['top'] >= FLAT_TOP or r['distinct'] <= FLAT_DISTINCT or r['std'] < FLAT_STD or r['flatcells'] >= FLAT_CELLS
+            add('not_flat_box', 'FAIL' if flat else 'PASS', {'prop': p['id'], 'is': p.get('is'), 'dominant_colour_share': r['top'], 'distinct_colours': r['distinct'], 'flat_cell_share': r['flatcells'], 'luminance_std': r['std'], 'flat_if': 'share>=%s or distinct<=%s or std<%s or flat cells>=%s (measured inside the box: 3px border cut, props resting on it masked out)' % (FLAT_TOP, FLAT_DISTINCT, FLAT_STD, FLAT_CELLS)}, room)
             if p.get('cash'):
                 R, G, B = r['mean']; green = G > R + DOLLAR_MARGIN and G > B + DOLLAR_MARGIN
                 add('locale_cash', 'FAIL' if green else 'PASS', {'prop': p['id'], 'mean_rgb': r['mean'], 'rule': 'yen notes read cream/tan, not dollar-green'}, room)

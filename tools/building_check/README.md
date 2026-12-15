@@ -21,6 +21,7 @@ python3 tools/building_check/sheet.py out/<id>/report.json   # rebuild the conta
 python3 tools/building_check/building_check.py --stakes-only [--building ID]   # Building stakes only (section 19): static, no browser, seconds
 python3 tools/building_check/stakes.py [--building ID] [--json]               # the same check directly
 python3 tools/building_check/props.py --building ID [--extra FILE]            # Prop readability only (section 20): paints the room art, no full run; crops go to review/props/
+python3 tools/building_check/collision.py --building ID | --all [--no-walk]  # Furniture is solid (section 21): collision grid + real walk probe per declared footprint; --all runs every base
 ```
 
 A base takes about 5 to 8 minutes and a one-room shop about 1 to 2 minutes. It starts its own HTTP server on an OS-picked port and its own headless Chromium, and closes both when done. It never kills other processes.

@@ -725,6 +725,12 @@ async def main():
                 await PR.check(pg, J, a.site, a.building, _padd, os.path.join(a.site, 'review', 'props'))
                 ran.append('prop readability (section 20): is + reads_as on every prop, 3x hero close-ups in review/props/ (review unlabeled), flat-box detector, neat stacking, no perched props, yen locale (props.py)')
             except Exception as e: rep.add('props', 'props_check_crashed', 'WARN', repr(e)[:200])
+            try:  # section 21 Furniture is solid (collision.py): footprints probed with the game's collision grid and a real walk; no spawn inside a prop
+                import collision as CO, props as PR2
+                def _cadd(name, status, info, room=''): rep.add('collision', name, status, info, room)
+                await CO.check_building(pg, J, sys.modules['bclib'], a.building, PR2.load(a.site, a.building)[0], rooms, _cadd, True, lambda k: go_room(pg, k))
+                ran.append('furniture is solid (section 21): collision grid + real walk probe at every declared footprint, no enemy/spawn inside a prop (collision.py)')
+            except Exception as e: rep.add('collision', 'collision_check_crashed', 'WARN', repr(e)[:200])
             rep.add('brand', 'no_fox_fire_branding', 'PASS' if not fx else 'FAIL', fx[:5])
             ran.append('branding scan of room names, labels, lines and Map text')
             new_err = [e for e in errs if 'favicon' not in e]

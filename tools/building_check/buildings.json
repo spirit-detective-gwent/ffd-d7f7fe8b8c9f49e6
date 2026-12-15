@@ -531,7 +531,8 @@
      "brass cash tray",
      "TELLER · CAGE plate"
     ],
-    "key": true
+    "key": true,
+    "wall": true
    },
    {
     "id": "counter",
@@ -553,46 +554,11 @@
     ]
    },
    {
-    "id": "counter_cash",
-    "room": "cacage",
-    "items": [
-     [
-      214,
-      270
-     ],
-     [
-      268,
-      270
-     ],
-     [
-      322,
-      270
-     ],
-     [
-      376,
-      270
-     ]
-    ],
-    "size": [
-     48,
-     20
-    ],
-    "is": "banded yen bundle",
-    "reads_as": [
-     "a paper band across the middle",
-     "fine note edges down the side",
-     "cream top note with a yen mark"
-    ],
-    "key": true,
-    "cash": true,
-    "group": "counter_cash"
-   },
-   {
     "id": "counting_machine",
     "room": "cacage",
     "bbox": [
-     440,
-     262,
+     468,
+     276,
      80,
      28
     ],
@@ -641,7 +607,13 @@
      "handles",
      "numbers 11-13"
     ],
-    "key": true
+    "key": true,
+    "foot": [
+     650,
+     252,
+     150,
+     108
+    ]
    },
    {
     "id": "rug",
@@ -657,7 +629,8 @@
      "border band",
      "woven pattern"
     ],
-    "floor": true
+    "floor": true,
+    "walkable": true
    },
    {
     "id": "count_table",
@@ -676,45 +649,13 @@
     "key": true
    },
    {
-    "id": "table_cash",
-    "room": "cacage",
-    "items": [
-     [
-      354,
-      500
-     ],
-     [
-      412,
-      500
-     ],
-     [
-      470,
-      500
-     ]
-    ],
-    "size": [
-     50,
-     20
-    ],
-    "is": "banded yen bundle",
-    "reads_as": [
-     "a paper band across the middle",
-     "fine note edges down the side",
-     "cream top note with a yen mark"
-    ],
-    "cash": true,
-    "sits_on": [
-     "count_table"
-    ]
-   },
-   {
     "id": "table_machine",
     "room": "cacage",
     "bbox": [
-     526,
-     502,
+     506,
+     530,
      30,
-     26
+     24
     ],
     "is": "little hand counter",
     "reads_as": [
@@ -725,7 +666,7 @@
      "count_table"
     ],
     "abuts": [
-     "table_cash_2"
+     "table_tower_0"
     ]
    },
    {
@@ -806,34 +747,12 @@
      "rail top",
      "wheels",
      "cash well"
-    ]
-   },
-   {
-    "id": "cart_cash",
-    "room": "cacage",
-    "items": [
-     [
-      706,
-      492
-     ],
-     [
-      742,
-      492
-     ]
     ],
-    "size": [
-     32,
-     20
-    ],
-    "is": "banded yen bundle",
-    "reads_as": [
-     "a paper band across the middle",
-     "fine note edges down the side",
-     "cream top note with a yen mark"
-    ],
-    "cash": true,
-    "sits_on": [
-     "cash_cart"
+    "foot": [
+     690,
+     470,
+     100,
+     86
     ]
    },
    {
@@ -850,7 +769,8 @@
      "shelf rails",
      "upright posts"
     ],
-    "key": true
+    "key": true,
+    "wall": true
    },
    {
     "id": "monitors",
@@ -902,7 +822,8 @@
     "key": true,
     "sits_on": [
      "monitor_rack"
-    ]
+    ],
+    "wall": true
    },
    {
     "id": "control_desk",
@@ -941,6 +862,12 @@
     ],
     "abuts": [
      "control_desk"
+    ],
+    "foot": [
+     326,
+     392,
+     48,
+     32
     ]
    },
    {
@@ -1095,6 +1022,138 @@
     "reads_as": [
      "round rim",
      "red cloth"
+    ]
+   },
+   {
+    "id": "counter_towers",
+    "room": "cacage",
+    "items": [
+     [
+      248,
+      262
+     ],
+     [
+      392,
+      262
+     ]
+    ],
+    "size": [
+     66,
+     42
+    ],
+    "is": "banded stack of 10,000-yen notes",
+    "reads_as": [
+     "front face of tight note edges",
+     "white paper band",
+     "top note with a portrait oval and 10000"
+    ],
+    "cash": true,
+    "group": "counter_towers",
+    "key": true,
+    "sits_on": [
+     "counter"
+    ]
+   },
+   {
+    "id": "counter_single",
+    "room": "cacage",
+    "items": [
+     [
+      320,
+      275
+     ]
+    ],
+    "size": [
+     66,
+     29
+    ],
+    "is": "banded stack of 10,000-yen notes",
+    "reads_as": [
+     "front face of tight note edges",
+     "white paper band",
+     "top note with a portrait oval and 10000"
+    ],
+    "cash": true,
+    "group": "counter_single",
+    "sits_on": [
+     "counter"
+    ]
+   },
+   {
+    "id": "table_single",
+    "room": "cacage",
+    "items": [
+     [
+      352,
+      525
+     ]
+    ],
+    "size": [
+     66,
+     29
+    ],
+    "is": "banded stack of 10,000-yen notes",
+    "reads_as": [
+     "front face of tight note edges",
+     "white paper band",
+     "top note with a portrait oval and 10000"
+    ],
+    "cash": true,
+    "group": "table_single",
+    "sits_on": [
+     "count_table"
+    ]
+   },
+   {
+    "id": "table_tower",
+    "room": "cacage",
+    "items": [
+     [
+      428,
+      512
+     ]
+    ],
+    "size": [
+     66,
+     42
+    ],
+    "is": "banded stack of 10,000-yen notes",
+    "reads_as": [
+     "front face of tight note edges",
+     "white paper band",
+     "top note with a portrait oval and 10000"
+    ],
+    "cash": true,
+    "group": "table_tower",
+    "key": true,
+    "sits_on": [
+     "count_table"
+    ]
+   },
+   {
+    "id": "cart_cash",
+    "room": "cacage",
+    "items": [
+     [
+      707,
+      478
+     ]
+    ],
+    "size": [
+     66,
+     42
+    ],
+    "is": "banded stack of 10,000-yen notes",
+    "reads_as": [
+     "front face of tight note edges",
+     "white paper band",
+     "top note with a portrait oval and 10000"
+    ],
+    "cash": true,
+    "group": "cart_cash",
+    "key": true,
+    "sits_on": [
+     "cash_cart"
     ]
    }
   ],
