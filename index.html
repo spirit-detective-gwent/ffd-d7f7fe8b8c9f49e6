@@ -76293,7 +76293,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function clr(e, ks) { ks.forEach(function (k) { delete e[k]; }); }
   function ca(e, o) { e.genji = 1; e.ckSlip = 1; e.ca = Object.assign({}, o); }
   var GB_CREW = ['lm_sento_0', 'lm_sento_1', 'lm_sento_2', 'lm_sento_3', 'lm_sento_4', 'lm_sento_5', 'lm_sento_6', 'lm_sento_7', 'lm_sento_boss', 'hcp_u_2', 'nq_u_0', 'nq_u_1', 'hcp_u_4', 'nq_k_0', 'nq_k_1', 'hcp_k_2'];
-  var NA_CREW = ['lm_arcade_0', 'lm_arcade_1', 'lm_arcade_2', 'lm_arcade_3', 'lm_arcade_4', 'lm_arcade_5', 'lm_arcade_boss']; /* GGD-388: the arcade's crew + Nails, down after the boss (like gbFlags) */
+  var NA_CREW = ['lm_arcade_0', 'lm_arcade_1', 'lm_arcade_2', 'lm_arcade_3', 'lm_arcade_4', 'lm_arcade_5', 'lm_arcade_boss', 'lmdoor_arcade']; /* GGD-388: the arcade's crew + Nails, down after the boss (like gbFlags) */
   function naFlags(on) { try { var f = c2S().f; NA_CREW.forEach(function (k) { if (on) f[k] = 1; else delete f[k]; }); SAVE.mb = SAVE.mb || {}; if (on) SAVE.mb.mb2_arcade = 1; else delete SAVE.mb.mb2_arcade; } catch (e) {} }
   function gbFlags(on) { try { var f = c2S().f; GB_CREW.forEach(function (k) { if (on) f[k] = 1; else delete f[k]; }); SAVE.mb = SAVE.mb || {}; if (on) SAVE.mb.mb2_sento = 1; else delete SAVE.mb.mb2_sento; } catch (e) {} }
   BUILDING('goda_bathhouse', { name: 'Kitsune-no-Yu Bathhouse (G\u014dda\u2019s base)', type: 'base', owner: 'goda', townSpot: 'lm_sento', entry: 'sento', rooms: ['sento', 'sentoU', 'sentoK'], crew: '^(c2_hustler|c2_bath_attendant|c2_doorman|mb2_sento)', boss: 'mb2_sento',
@@ -100344,6 +100344,88 @@ root.c2TerrOwner = c2TerrOwner;
   if (typeof c2Frame === 'function') { var frA = c2Frame, frT = 0; c2Frame = function () { var r = frA.apply(this, arguments); try { var t = Date.now(); if (t - frT > 400) { frT = t; props(); } } catch (e) {} return r; }; }
   av('on');
   } catch (eAll) { try { root.__AHELD_ERR = (eAll && eAll.stack) || String(eAll); ev('world:aheld:err:init:' + (eAll && eAll.message)); } catch (e2) {} }
+})(window);
+/* AHELD held state (GGD-388 D5c, Erik t2487u/t2493u, BUILDING_STANDARD after-boss rules; modelled on DHELD/GHELD/CHELD). Holder = the boss whose crew took the seal
+ * on this run (run_fac arc->Nails, neo->Jin, bat->Goda, dep->Masa). While a crew holds the arcade: the street front wears the holder's colours and signs, one door guard,
+ * the fight damage kept; inside only the Hall opens: the two calm crew (ds_c) become the holder's friendly posted crew at the rope, two uneasy regulars and the possessed
+ * stall hand keep the controller look (citizens stay purple), Fumi's stall (nq_gs_n1) is the one service, and a rope with a CREW ONLY sign in the holder's colour closes
+ * the Street and the Toll booth (walking into it stops Ryo with a line). No new side quests. The happy version (no holder) comes only after Kagero. */
+(function (root) { 'use strict';
+  try {
+  if (typeof c2S !== 'function' || typeof c2Pop !== 'function') { try { ev('world:aheldh:skip'); } catch (e0) {} return; }
+  var HOLD = { arc: 'nails', neo: 'jin', bat: 'goda', dep: 'masa' }, NAME = { nails: 'Nails', jin: 'Jin', goda: 'G\u014dda', masa: 'Masa' };
+  var COL = { nails: '#c8283a', masa: '#1f7a72', goda: '#e8a828', jin: '#4070dc' }, RGB = { nails: '214,36,58', masa: '31,122,114', goda: '232,168,40', jin: '64,112,220' };
+  var GUARD = { nails: 'c2_punk', jin: 'c2_suit', masa: 'c2_boso', goda: 'c2_hustler' }, SIGNTX = { nails: 'NAILS', jin: 'JIN', masa: 'MASA', goda: 'G\u014cDA' };
+  var LINE = 1372, POSTS = [[1326, 520], [1326, 680]], REG = [['npc_fence', 300, 560], ['npc_fence2', 1010, 720]], HAND = ['npc_stall', 1196, 372];
+  var CREWL = {
+    nails: ['Nails says you\u2019re fine in the Hall. Past the rope is ours.', 'Toll\u2019s still on, but not for you. Boss\u2019s orders.'],
+    jin: ['Mr. Jin says the Hall stays open. Past the rope, please don\u2019t.', 'We keep the books for the stalls now. Very tidy.'],
+    masa: ['Masa\u2019s crew runs the street now. Hall\u2019s open. Rope stays up.', 'We load the stall stock at night. Quiet work.'],
+    goda: ['G\u014dda\u2019s boys hold the street. You can stand in the Hall.', 'The rope\u2019s ours. The capsule machine is yours.'] };
+  function E() { try { return c2S().e || {}; } catch (e) { return {}; } }
+  function room() { try { return c2Room(); } catch (e) { return ''; } }
+  function evn(t) { try { ev('world:aheldh:' + t); } catch (e) {} }
+  function happy() { try { return !!(SAVE.mb && SAVE.mb.c2_boss); } catch (e) { return false; } }
+  function holder() { try { if ((typeof chN === 'function' && chN() !== 2) || !E().seal_arcade || happy()) return null; return HOLD[E().run_fac] || null; } catch (e) { return null; } }
+  function tk(lines, done) { W.dlg = true; W.path = []; try { if (W.ryo) W.ryo.v = 0; } catch (e) {} scene(null, lines, function () { W.dlg = false; if (done) done(); }); }
+  var AH = root.FFF_AHELDH = { v: 1, holder: holder, LINE: LINE };
+  function map() { return (W.ryo && W.ryo.el && W.ryo.el.parentNode) || document.getElementById('wimap') || document.getElementById('world'); }
+  var PROPS = [], NPCS = [];
+  function clear() { PROPS.forEach(function (c) { if (c && c.parentNode) c.remove(); }); PROPS = []; NPCS.forEach(function (s) { try { if (s.el && s.el.parentNode) s.el.remove(); } catch (e) {} }); NPCS = [];
+    [].slice.call(document.querySelectorAll('.aheldh')).forEach(function (e) { e.remove(); }); }
+  function decal(id, x, y, w, h, z, fn) { var m = map(); if (!m) return null; var c = document.createElement('canvas'); c.width = w; c.height = h; c.id = id; c.className = 'aheldh';
+    c.style.cssText = 'position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;z-index:' + z + ';pointer-events:none'; var g = c.getContext('2d'); g.lineJoin = g.lineCap = 'round'; fn(g, w, h); m.appendChild(c); PROPS.push(c); return c; }
+  function poly(g, pts, fill, line) { g.beginPath(); g.moveTo(pts[0], pts[1]); for (var i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (line) { g.strokeStyle = line; g.lineWidth = 2; g.stroke(); } }
+  function pGlow(o) { return function (g, w, h) { var r = g.createRadialGradient(w / 2, h / 2, 6, w / 2, h / 2, w / 2); r.addColorStop(0, 'rgba(' + RGB[o] + ',.42)'); r.addColorStop(1, 'rgba(' + RGB[o] + ',0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); }; }
+  function pBanner(o) { return function (g, w, h) { g.fillStyle = '#3a2a1c'; g.fillRect(0, 0, w, 6); poly(g, [8, 6, w - 8, 6, w - 8, h - 14, w / 2, h - 4, 8, h - 14], COL[o], '#1b1410'); g.fillStyle = 'rgba(255,255,255,.9)'; g.font = 'bold 22px sans-serif'; g.textAlign = 'center'; g.fillText(SIGNTX[o], w / 2, h / 2 - 6); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(14, h / 2 + 12, w - 28, 3); }; }
+  function pSign(o, st) { return function (g, w, h) { g.fillStyle = '#efe6cf'; g.fillRect(2, 2, w - 4, h - 4); g.strokeStyle = COL[o]; g.lineWidth = 4; g.strokeRect(4, 4, w - 8, h - 8);
+    g.fillStyle = COL[o]; g.font = 'bold 15px sans-serif'; g.textAlign = 'center'; g.fillText(st ? 'HELD BY' : 'CREW ONLY', w / 2, 24); g.font = 'bold 12px sans-serif'; g.fillStyle = '#2a1a10'; g.fillText(st ? SIGNTX[o] + ' CREW' : '\u95a2\u4fc2\u8005\u4ee5\u5916\u7acb\u5165\u7981\u6b62', w / 2, 42);
+    g.fillStyle = '#888'; g.beginPath(); g.arc(10, 10, 2, 0, 6.3); g.arc(w - 10, 10, 2, 0, 6.3); g.fill(); }; }
+  /* the fight damage, flat on the ground (walkable): skid marks, torn toll slips, cracked capsule shells */
+  function pSkid(g, w, h) { g.strokeStyle = 'rgba(20,18,16,.5)'; g.lineWidth = 9; for (var i = 0; i < 2; i++) { g.beginPath(); g.moveTo(10, 30 + i * 26); g.bezierCurveTo(w * 0.35, 6 + i * 26, w * 0.6, 60 + i * 26, w - 10, 26 + i * 26); g.stroke(); } }
+  function pLitter(g, w, h) { for (var i = 0; i < 7; i++) { g.save(); g.translate(16 + i * 24, 20 + (i * 37 % 40)); g.rotate(i * 1.3); g.fillStyle = i % 2 ? '#efe6cf' : '#f7d6d6'; g.fillRect(-10, -6, 20, 12); g.strokeStyle = '#8b6f5a'; g.lineWidth = 1; g.strokeRect(-10, -6, 20, 12); g.fillStyle = '#a8222c'; g.fillRect(-7, -2, 9, 2); g.restore(); }
+    [['#e8484a', 40, h - 14], ['#4aa8e8', 120, h - 10], ['#f2c84a', 150, h - 22]].forEach(function (c) { g.fillStyle = c[0]; g.beginPath(); g.arc(c[1], c[2], 8, Math.PI, 0); g.fill(); g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.arc(c[1] + 12, c[2] + 2, 8, 0, Math.PI); g.fill(); }); }
+  /* the rope across the Hall's far end: brass posts, a red rope, a CREW ONLY board in the holder's colour */
+  function pRope(o) { return function (g, w, h) { var ys = [12, 200, 400, 600]; g.strokeStyle = COL[o]; g.lineWidth = 6; g.beginPath(); for (var i = 0; i < ys.length - 1; i++) { g.moveTo(w / 2, ys[i] + 16); g.quadraticCurveTo(w / 2 + 10, (ys[i] + ys[i + 1]) / 2 + 30, w / 2, ys[i + 1] + 16); } g.stroke();
+    ys.forEach(function (y) { g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(w / 2, y + 62, 14, 5, 0, 0, 7); g.fill(); g.fillStyle = '#b58a2e'; g.fillRect(w / 2 - 4, y + 10, 8, 52); g.fillStyle = '#e2b24a'; g.beginPath(); g.arc(w / 2, y + 10, 7, 0, 7); g.fill(); g.fillStyle = '#8a6420'; g.fillRect(w / 2 - 11, y + 58, 22, 6); }); }; }
+  function npc(id, x, y, fa) { try { if (typeof c2Npc !== 'function') return null; var s = c2Npc(id, x, y, fa == null ? Math.PI / 2 : fa); if (!s) return null; s.el.classList.add('aheldh'); s.el.dataset.npc = id; NPCS.push(s); if (W.ints) W.ints.push({ el: s.el }); return s; } catch (e) { evn('err:npc:' + id + ':' + (e && e.message)); return null; } }
+  function purple(s, o) { try { var L = root.FFF_TERR && root.FFF_TERR.look; if (L && s) L(s, o, 'N'); } catch (e) {} }
+  var GD = null, UT = 0;
+  function frontGuard(o, D) { var s = npc(GUARD[o], D[0] + 110, D[1] + 16, Math.PI / 2); if (!s) return; s.unfightable = 1; GD = s; s.el.style.pointerEvents = 'auto';
+    s.el.addEventListener('click', function () { if (W.dlg || W.cut) return; try { tk([['aoi', NAME[o] + '\u2019s crew holds this door now. The Hall inside is still open.']]); } catch (e) {} evn('guard:talk:' + o); }); evn('guard:' + o); }
+  function uneasy() { clearInterval(UT); UT = setInterval(function () { if (room() !== 'arcade' || !holder()) { clearInterval(UT); return; } if (W.dlg || W.cut) return;
+      NPCS.forEach(function (s) { if (s.ahReg && s.el && s.el.isConnected && Math.random() < 0.5) try { bubbleOn(s, '\u2026'); } catch (e) {} }); }, 4200); }
+  function paint() { clear(); var k = room(), o = holder(); if (!o) return;
+    if (k === 'town') { var D = (C2W.doors && C2W.doors.arcade && C2W.doors.arcade.at) || [2180, 3352];
+      decal('ahGlow', D[0] - 190, D[1] - 230, 380, 260, 5, pGlow(o));
+      decal('ahBanner', D[0] - 200, D[1] - 150, 100, 100, 60, pBanner(o));
+      decal('ahSign', D[0] + 96, D[1] - 112, 130, 54, 60, pSign(o, 1));
+      decal('ahSkid', D[0] - 150, D[1] + 10, 300, 90, 6, pSkid);
+      decal('ahLit', D[0] - 260, D[1] + 30, 180, 70, 6, pLitter);
+      frontGuard(o, D); }
+    if (k === 'arcade') {
+      decal('ahRope', LINE - 30, 170, 60, 680, 100 + 820, pRope(o));
+      decal('ahSign2', LINE - 65, 196, 130, 54, 100 + 860, pSign(o));
+      decal('ahLit2', 760, 760, 180, 70, 6, pLitter);
+      REG.forEach(function (r) { var s = npc(r[0], r[1], r[2], Math.PI / 2); if (s) { s.ahReg = 1; purple(s, o); } });
+      var h = npc(HAND[0], HAND[1], HAND[2], Math.PI / 2); if (h) purple(h, o);
+      uneasy(); }
+    evn('paint:' + k + ':' + o); }
+  /* the calm crew of the arcade (FFF_DSP.CALM rows for 'arcade') become the holder's posted crew at the rope */
+  var ORIG = null;
+  function calmRows() { var D = root.FFF_DSP; if (!D || !D.CALM) return []; return D.CALM.filter(function (c) { return c[0] === 'arcade'; }); }
+  function swapCalm() { var rows = calmRows(), o = holder(); if (!rows.length) return; if (!ORIG) ORIG = rows.map(function (c) { return c.slice(3, 7); });
+    rows.forEach(function (c, i) { var b = ORIG[i]; if (o && i < 2) { c[3] = GUARD[o]; c[4] = POSTS[i][0]; c[5] = POSTS[i][1]; c[6] = CREWL[o][i]; } else { c[3] = b[0]; c[4] = b[1]; c[5] = b[2]; c[6] = b[3]; } }); }
+  /* inside, only the Hall opens: the other stalls sit past the rope */
+  function spots() { try { var D = INT[C2R.arcade]; if (!D || !D.spots) return; if (holder()) D.spots = D.spots.filter(function (q) { return !/^nq_gs_n[234]$/.test(q.id); }); } catch (e) {} }
+  var popH = c2Pop; c2Pop = function () { try { swapCalm(); } catch (e0) {} var r = popH.apply(this, arguments); try { if (room() === 'arcade') { spots(); if (typeof tagsBuild === 'function') tagsBuild(); } paint(); } catch (e) { evn('err:pop:' + (e && e.message)); } return r; };
+  /* the soft block: walking into the rope stops Ryo and says why (never a silent wall) */
+  var sayT = 0;
+  if (typeof c2Frame === 'function') { var frH = c2Frame; c2Frame = function () { var r = frH.apply(this, arguments); try { var o; if (room() === 'arcade' && W.ryo && W.ryo.x > LINE - 18 && (o = holder()) && !W.cut && !W.dgFight) {
+        W.ryo.x = LINE - 34; W.path = []; W.ryo.v = 0; try { place(W.ryo, 0); } catch (e1) {}
+        var t = Date.now(); if (!W.dlg && t - sayT > 2500) { sayT = t; evn('rope:' + o); tk([['', '<p class="dim">A red rope and a sign in ' + NAME[o] + '\u2019s colours: CREW ONLY.</p>'], ['aoi', '{quiet}The street\u2019s theirs now. The Hall\u2019s still open.{/quiet}']]); } } } catch (e) {} return r; }; }
+  evn('on');
+  } catch (eAll) { try { root.__AHELDH_ERR = (eAll && eAll.stack) || String(eAll); ev('world:aheldh:err:init:' + (eAll && eAll.message)); } catch (e2) {} }
 })(window);
 /* AHELD_END */
 /* LIFT_BEGIN (GGD-384, Erik Dec 14, 2026): Masa's depot stakes, "The Lift", on EVERY route (docs/BUILDING_STANDARD.md section 19, items 1-9).
