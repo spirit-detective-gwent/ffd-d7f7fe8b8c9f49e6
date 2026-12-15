@@ -20,7 +20,7 @@
       [34.8, V({ leg: { L: { t: 0.5, k: 0.2 }, R: { t: 0.4, k: 0.25 } }, lean: -1.2, nodN: -0.4, eyes: 'shut', air: 10, dx: -70 })],        /* legs fly up */
       [36, V({ leg: { L: { t: 0.5, k: 0.25 }, R: { t: 0.4, k: 0.3 } }, lean: -2.0, nodN: -0.3, eyes: 'shut', air: 16, dx: -66 })],          /* flipped back past level, feet over his head */
       [37.4, V({ leg: { L: { t: 0.4, k: 0.25 }, R: { t: 0.3, k: 0.3 } }, lean: -1.75, nodN: -0.2, eyes: 'shut', air: 6, dx: -63 })],
-      [38.6, fl({ dx: -61 }), 'lin'], [39.8, fl({ dx: -60.5, air: 4, nodN: 0.18 }), 'out'], [41.2, fl({ dx: -60.5 })], [64, fl({ dx: -60.5 })] ];
+      [38.6, fl({ dx: -61 }), 'lin'], [39.8, fl({ dx: -60.5, air: 4, nodN: 0.18 }), 'out'], [40.9, fl({ dx: -60.5 })], [64, fl({ dx: -60.5 })] ];
     var RFK = [
       [6, mk({ leg: { L: { t: 0.35, k: 0.6 }, R: { t: -0.35, k: 0.5 } }, lean: 0.2, nodN: -0.15 })],
       [9, mk({ leg: { L: { t: 0.3, k: 0.6 }, R: { t: -0.4, k: 0.55 } }, lean: 0.12, nodN: -0.08 })],
@@ -39,7 +39,7 @@
       [38.4, mk({ leg: { L: { t: 0.35, k: 0.55 }, R: { t: -0.3, k: 0.5 } }, lean: 0.12, nodN: -0.1 })],                    /* braking */
       [41, mk({ leg: { L: { t: 0.25, k: 0.4 }, R: { t: -0.25, k: 0.4 } }, lean: 0.15, nodN: -0.1 })], [46, STAND] ];        /* turned back to him, settles */
     F.TD2.CSRF = mkMove({ who: 'RYO', side: 'front', meet: [[24.8, 26, 27.2, 'R', 'ank', 'kneeR', [3, 0]]], N: 50, ko: 33.8, slo: 33.0, hs: 0.3, hitSnd: 'opn_punch', ak: RFK, vk: RFV, endTurn: 0,
-      ayaw: function (f) { return RFY * ez(seg(f, 13.6, 17)) + (2 * Math.PI - RFY) * ez(seg(f, 27.8, 30.2)) + (RFY - 2 * Math.PI) * ez(seg(f, 38.2, 40.6)); }, /* ...and after running past him, turns back to face him */ /* Ernest Dec 15: once he is on one knee Ryo comes back round to his FRONT (turning through his own front, face showing) for the clothesline */
+      ayaw: function (f) { return 0.15 * Math.sin(Math.PI * seg(f, 24.2, 27.8)) /* a slight turn into the stomp: keeps the coat tail's edge off dead vertical (sprite_check C2) */ + RFY * ez(seg(f, 13.6, 17)) + (2 * Math.PI - RFY) * ez(seg(f, 27.8, 30.2)) + (RFY - 2 * Math.PI) * ez(seg(f, 38.2, 40.6)); }, /* ...and after running past him, turns back to face him */ /* Ernest Dec 15: once he is on one knee Ryo comes back round to his FRONT (turning through his own front, face showing) for the clothesline */
       gyo: function (f, K) { return 9 * K * Math.sin(Math.PI * seg(f, 27.8, 30.6)) + 10 * K * ez(seg(f, 30.6, 32)) * (1 - ez(seg(f, 39, 44))); }, /* the circle passes on the near side of him; the run passes on his near side too (they never collide) */
       run: function (f) { var w = ez(seg(f, 15.5, 17)) * (1 - ez(seg(f, 22.4, 24))); if (w > 0.01) return [((f - 15.5) / 6.5) % 1, w]; w = ez(seg(f, 31.4, 31.9)) * (1 - ez(seg(f, 37.6, 38.6))) * (1 - 0.75 * Math.sin(Math.PI * seg(f, 33.0, 34.6))); return w > 0.01 ? [((f - 31.4) / 2.6) % 1, w] : null; }, /* the RUNNING clothesline: full run-up, through him, and on past */
       pup: function (f) { return f < 10.5 ? null : f < 15 ? 1 : f < 21 ? 2 : f < 26 ? 0 : f < 28 ? 1 : f < 31.6 ? 3 : f < 33.8 ? 0 : f < 38.6 ? 1 : null; },

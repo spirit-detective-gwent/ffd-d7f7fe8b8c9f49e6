@@ -135,7 +135,7 @@ Previews: /workspace/cheapshot-review/v4/ (same set and setup as v3). render.sh 
 - sprite_check, every frame (step 1) of all 6 moves x 10 Ch1 targets, hero + enemy: 7220 frames. 1796 FAIL in 1210 files, 0 exempt.
   - C7: 153 -> 20 (first v4 run -> final). Enemy C7: 0.
   - Hero: 60 FAIL on 7 frame numbers.
-    - CSRB f17/18/21 C7 (20): Ryo's German suplex bridge. His legs are bent at natural length; the foreshortened torso makes the leg chain read as a limb. The motion is APPROVED, so it is unchanged and needs Ernest's decision.
+    - CSRB f17/18/21 C7 (20): Ryo's German suplex bridge. His legs are bent at natural length; the foreshortened torso makes the leg chain read as a limb. (Superseded by v4b below: the suplex was redone and C7 is now 0.)
     - CSRF f25-27 C2 (30): the straight hem of Ryo's coat during the knee stomp (shared rig coat).
     - RYO f22 C5 (10): back-3/4 crouch colour stats (shared rig).
   - Enemy: 1736 FAIL (C2 838, C11 485, C10 163, C4 180, C6 70).
@@ -143,3 +143,26 @@ Previews: /workspace/cheapshot-review/v4/ (same set and setup as v3). render.sh 
     - Two in-move frames are not traced to a source sheet: bully4 CSRF f41 C10 (lie sheet blit) and stu_kimura CSAF one C10.
 - move_check (10 targets x 6 moves): 2 FAIL, the RYO Alley Cat sweep f12 (ankle 6 px off his body) on bully1 and bully4. That is down from 7 in v3; there is no contact assist there (upright blit). CSRF lariat: forearm at 0.64-0.76 of his height on all 10.
 - coverage.py --ch 1: 22 enemies, 5 excluded, 0 move failures.
+
+## v4b (Dec 15, 3:17-4:00 PM ET): zero hero failures; German suplex redone (Ernest, 3:39 PM)
+Previews: /workspace/cheapshot-review/v4/ (render.sh = the four standard clips; render_enemies.sh = per-enemy clips in v4/per_enemy/).
+- CSRB is now a real German suplex. Ryo stays behind the enemy, arms locked round the waist, FEET PLANTED with knees bent. His back arches (lean to -2.45) until head and shoulders reach the floor behind him and the enemy goes over onto his upper back. Then he lowers flat, sits up into a crouch and stands. No folded legs in the air, no upside-down Ryo, no revolution (the PI2 turn is gone; ayaw is 0). Timing and pacing are kept (impact still f19.6-21).
+  - hands() clamps the enemy in before the lock (f12.5-20.6): the locked waist is never farther than a bent arm (36K) from Ryo's shoulder, so the arms stay bent (C7 0, no exemptions).
+  - Ryo ends clear of the enemy's head (C.xr -58K).
+- CSRF f25-27 C2 (coat hem): fixed in takedown code with a slight yaw into the stomp (0.15*sin over f24.2-27.8). No shared rig change.
+- RYO f22 C5: extra Alley Cat Ryo key at f22 (lean -0.05). V is .59.
+- RYO sweep f12 ankle: x12 = hx + 5K. move_check 0 fails.
+- bully4 CSRF f41 C10: bounce settle key 41.2 -> 40.9 (sub-pixel phase noise). stu_kimura CSAF f17 C10: lean -0.30 -> -0.32 at f16 (same cause).
+- csrec.py: env LOOK1 makes man 1 (the Alley Cat victim) wear a chosen look (capture setup only); used for the per-enemy clips.
+
+### Check results (v4b)
+- sprite_check, every frame of 6 moves x 10 Ch1 targets: 7220 frames, 1737 FAIL in 1148 files, 0 exempt. No thresholds changed, no C7 exemptions.
+  - HERO failures: 0.
+  - Enemy failures: 1737 (C2 834, C11 485, C4 180, C10 165, C6 73), all from the enemies' own source sheets.
+- move_check 10 x 6: 0 fails. coverage.py --ch 1: 22 enemies, 5 excluded, 0 move failures.
+
+### HANDOFF to the other bot: enemy source-sheet art (NOT touched, per Ernest)
+- C2/C11: purple aura wisps on the standing walk-sheet blit before each move (pre-move frames); bully2/drum/paint hurt/lie art C2.
+- hall_mon C10 and stu_* C10: the sheets' own outline weight (stu_kimura pre-move C10/C11 and hall_mon CSAF f12 C11 are the standing blit's aura).
+- drum lie sheet C4 (split); paint hurt C6.
+The source webp sheets fail the same checks (/tmp/srcart.json on the box was the comparison).

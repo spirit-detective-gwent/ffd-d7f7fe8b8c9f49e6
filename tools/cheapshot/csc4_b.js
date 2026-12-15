@@ -5,7 +5,7 @@
     var AFV = [ [0, UP], [6, UP], [9, V({ leg: { L: { t: 0.2, k: 0.3 }, R: { t: -0.25, k: 0.2 } }, lean: -0.12, nodN: -0.05, mouth: 'grit' })],
       [12, V({ leg: { L: { t: 0.6, k: 0.65 }, R: { t: -0.45, k: 0.15 } }, lean: 0.38, nodN: 0.05, dx: -6, mouth: 'grit' })],          /* the right punch */
       [13, V({ leg: { L: { t: 0.62, k: 0.7 }, R: { t: -0.45, k: 0.2 } }, lean: 0.46, nodN: 0.2, dx: -8 }), 'out'],                      /* caught, jerked */
-      [16, V({ leg: { L: { t: 0.4, k: 0.55 }, R: { t: -0.15, k: 0.4 } }, lean: -0.3, nodN: -0.35, dx: -8 })],
+      [16, V({ leg: { L: { t: 0.4, k: 0.55 }, R: { t: -0.15, k: 0.4 } }, lean: -0.32, nodN: -0.35, dx: -8 })],
       [20.5, V({ leg: LK, lean: -1.2, nodN: -0.6, dx: -6 })], [22.6, V({ leg: LK, lean: -1.32, nodN: -0.68, dx: -6 })],                 /* bent BACKWARD over her knee */
       [23, V({ leg: LK, lean: -1.15, nodN: 0.45, eyes: 'shut', dx: -6 }), 'lin'],                                                        /* her knee into the back of his head */
       [24.4, V({ leg: LK, lean: -1.25, nodN: 0.15, dx: -6 }), 'out'],
@@ -77,24 +77,26 @@
       [12.5, G({ leg: { L: { t: 1.0, k: 2.1 }, R: { t: 0.75, k: 1.9 } }, lean: 0.12, nodN: 0 }, 60, 0)],                      /* hips LOW, legs slid under him */
       [13.6, G({ leg: { L: { t: 0.35, k: 0.6 }, R: { t: 0.25, k: 0.7 } }, lean: -0.32, nodN: -0.2 }, 85, 0)],                 /* pop */
       [15, G({ leg: { L: { t: 0.5, k: 0.95 }, R: { t: 0.4, k: 1.05 } }, lean: -0.95, nodN: -0.45 }, 80, 0)],
-      [16.5, G({ leg: { L: { t: 0.8, k: 1.55 }, R: { t: 0.7, k: 1.65 } }, lean: -1.6, nodN: -0.55 }, 66, 0.5)],
-      [17.7, G({ leg: { L: { t: 0.9, k: 1.85 }, R: { t: 0.8, k: 1.95 } }, lean: -2.05, nodN: -0.6 }, 60, 1)],
-      [19.6, G({ leg: { L: { t: 1.0, k: 2.05 }, R: { t: 0.9, k: 2.15 } }, lean: -2.4, nodN: -0.5 }, 58, 1), 'lin'],          /* bridge */
-      [20.4, G({ leg: { L: { t: 1.9, k: 2.3 }, R: { t: 1.8, k: 2.3 } }, lean: -2.9, nodN: 0.3 }, 34, 1)],                     /* lets go: tuck, onto the shoulder */
-      [21.4, G({ leg: { L: { t: 3.0, k: 2.4 }, R: { t: 2.9, k: 2.4 } }, lean: -3.9, nodN: 0.4 }, 26, 1)],
-      [22.4, G({ leg: { L: { t: 5.6, k: 2.3 }, R: { t: 5.0, k: 1.9 } }, lean: -5.2, nodN: 0.1 }, 36, 1)],
-      [23.4, G({ leg: { L: { t: 0.95 + PI2, k: 2.0 }, R: { t: -0.15 + PI2, k: 1.3 } }, lean: 0.5 - PI2, nodN: -0.2 }, 50, 0)], /* snaps up into a crouch */
-      [26, G({ leg: { L: { t: 0.9 + PI2, k: 1.9 }, R: { t: -0.1 + PI2, k: 1.25 } }, lean: 0.45 - PI2, nodN: -0.25 }, 50, 0)], [40, G({ leg: { L: { t: 0.85 + PI2, k: 1.8 }, R: { t: -0.1 + PI2, k: 1.2 } }, lean: 0.42 - PI2, nodN: -0.25 }, 50, 0)],
-      [48, G({ leg: { L: { t: 0.08 + PI2, k: 0.14 }, R: { t: -0.1 + PI2, k: 0.1 } }, lean: 0.12 - PI2, nodN: -0.12 }, 50, 0)] ];
+      [16.5, G({ leg: { L: { t: 0.62, k: 1.2 }, R: { t: 0.56, k: 1.25 } }, lean: -1.6, nodN: -0.45 }, 80, 0)],              /* the back arches, hips driven up and forward, FEET STAY PLANTED, knees bent */
+      [17.7, G({ leg: { L: { t: 0.68, k: 1.34 }, R: { t: 0.62, k: 1.38 } }, lean: -2.05, nodN: -0.3 }, 80, 0)],
+      [19.6, G({ leg: { L: { t: 0.72, k: 1.42 }, R: { t: 0.66, k: 1.46 } }, lean: -2.45, nodN: -0.1 }, 80, 0), 'lin'],     /* the bridge: head and shoulders on the floor behind him, the enemy over his upper back */
+      [21, G({ leg: { L: { t: 0.72, k: 1.42 }, R: { t: 0.66, k: 1.46 } }, lean: -2.45, nodN: -0.1 }, 80, 0)],
+      [22.2, G({ leg: { L: { t: 1.25, k: 2.5 }, R: { t: 1.2, k: 2.55 } }, lean: -1.62, nodN: 0.1 }, 80, 0)],               /* lets go, lowers his hips: flat on his back, knees up, feet planted */
+      [23.4, G({ leg: { L: { t: 0.95, k: 2.0 }, R: { t: -0.15, k: 1.3 } }, lean: 0.5, nodN: -0.2 }, 50, 0)],              /* sits up and snaps into a crouch */
+      [26, G({ leg: { L: { t: 0.9, k: 1.9 }, R: { t: -0.1, k: 1.25 } }, lean: 0.45, nodN: -0.25 }, 50, 0)], [40, G({ leg: { L: { t: 0.85, k: 1.8 }, R: { t: -0.1, k: 1.2 } }, lean: 0.42, nodN: -0.25 }, 50, 0)],
+      [48, G({ leg: { L: { t: 0.08, k: 0.14 }, R: { t: -0.1, k: 0.1 } }, lean: 0.12, nodN: -0.12 }, 50, 0)] ];
     F.TD2.CSRB = mkMove({ who: 'RYO', side: 'back', lift: [12.5, 19.6], N: 50, ko: 19.6, slo: 19.0, hs: 0.28, hitSnd: 'opn_blunt', ak: RBK, vk: RBV,
-      ayaw: function (f) { return PI2 * ez(seg(f, 22.2, 24.8)); },
+      ayaw: function (f) { return 0; },
       pup: function (f) { return f < 9 ? null : f < 13.6 ? 1 : f < 16.5 ? 0 : f < 17.7 ? 3 : f < 19.6 ? 0 : f < 22 ? 1 : null; },
       mood: function (f) { return f >= 6 && f < 8.5 ? 'startle' : f >= 8.5 && f < 19.6 ? 'surp' : f >= 19.6 && f < 34 ? 'pain' : null; },
       rate: RT([[6, 1.0], [9, 1.0], [12.5, 0.9], [13.6, 0.8], [16.9, 0.75], [17.9, 0.35], [19, 0.8], [19.6, 0.12], [21, 0.9], [24.6, 1.1], [30, 1.0], [44, 1.2], [99, 1.4]]),
       solve: function (C, vic, o, K, va) { var p9 = C.v(9, 'pel'); C.xc = p9[0] - 16 * K - C.a(9, 'pel')[0];
-        var h22 = C.v(22, 'head'); C.xr = h22[0] - 30 * K - C.a(26, 'pel')[0]; },
+        var h22 = C.v(22, 'head'); C.xr = h22[0] - 58 * K - C.a(26, 'pel')[0]; },
       ax: function (f, C, K) { return f < 20.4 ? C.xc : f < 23.4 ? lerp(C.xc, C.xr, ez(seg(f, 20.4, 23.4))) : C.xr; },
-      hands: function (f, aP, ao, vic, vP, vo, va, K, C, out) { var w = ez(seg(f, 7.5, 9)) * (1 - ez(seg(f, 19.8, 20.5))); if (w > 0.01) { var Jv = jts(vic, vP), aJ = jts('RYO', aP), r0 = scr(aJ.handR, ao), l0 = scr(aJ.handL, ao);
+      hands: function (f, aP, ao, vic, vP, vo, va, K, C, out) { var w = ez(seg(f, 7.5, 9)) * (1 - ez(seg(f, 19.8, 20.5)));
+        if (f >= 12.5 && f < 20.6) { /* Ernest Dec 15: his arms stay LOCKED round the waist at a normal bent length, never stretched: as he arches back the enemy rides in over his chest, so the waist is never further than a bent arm from his shoulder */
+          var Jq = jts(vic, vP), pq = Jq.pel, bq = sA([pq[0], pq[1] + 6, pq[2] + 11 * (F.TD2.CSRB.gw || 1)], vo, va), sq = scr(jts('RYO', aP).shR, ao), ddx = bq[0] - sq[0], ddy = bq[1] - sq[1], dd = Math.hypot(ddx, ddy), Dm = 36 * K;
+          if (dd > Dm) { var sc = (dd - Dm) / dd; vo.cx -= ddx * sc; vP.air = (vP.air || 0) + ddy * sc / vo.k; } } if (w > 0.01) { var Jv = jts(vic, vP), aJ = jts('RYO', aP), r0 = scr(aJ.handR, ao), l0 = scr(aJ.handL, ao);
           var p = Jv.pel, b = sA([p[0], p[1] + 6, p[2] + 11 * (F.TD2.CSRB.gw || 1)], vo, va); rch('RYO', aP, 'R', lerp(r0, b, w), ao, 6); rch('RYO', aP, 'L', lerp(l0, [b[0] - 1 * K, b[1] + 3 * K], w), ao, -6); out.ov = [['handR', 'elR'], ['handL', 'elL']]; }
         if (f >= 20.2) out.front = 1; },
       fxPt: function (Jv, vP, vo, va, K) { var a = sA(Jv.shL, vo, va), b = sA(Jv.shR, vo, va); return [(a[0] + b[0]) / 2, Math.max(a[1], b[1]) - 2 * K]; },

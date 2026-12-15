@@ -21,6 +21,7 @@ SPAWN = r"""(function(who,look,side,crew){ if(SAVE.act!==who) switchChar(who); S
  var r=W.ryo; r.x=X-46; r.y=Y+2; r.dir=2; place(r,0); if(W.aoi&&W.aoi.el){ W.aoi.x=-999; place(W.aoi,0); W.aoi.el.style.visibility='hidden'; }
  window.__L=L; window.__POS=L.map(function(q){return [q.s.x,q.s.y,q.fa]}); W.cam.x=X-195/(W.S||1); W.cam.y=Y-460/(W.S||1);
  return JSON.stringify({ch:chN(),looks:L.map(function(q){return q.id+':'+(FFF_SPV?FFF_SPV.base(q):'')}),body:FFF_BODY.of(q2),side:ambSide(q2),k:q2.s.k,rk:W.ryo.k}); })"""
+SPAWN = SPAWN.replace("mk('bully1',X,Y,0,'cs_m1')", "mk('%s',X,Y,0,'cs_m1')" % os.environ.get('LOOK1', 'bully1'))  # LOOK1: man 1 (the Alley Cat victim) wears this look (capture setup only)
 PIN = "(function(){var L=window.__L,P=window.__POS;L.forEach(function(q,i){if(q.ambd||q.downed||(window.FFF_CSC&&FFF_CSC.on&&i===0))return;q.s.x=P[i][0];q.s.y=P[i][1];q.fa=P[i][2];q.st='walk';q.wait=999;q.sus=0;q.path=[];place(q.s,0);});return 1})()"
 async def main():
     async with async_playwright() as p:
