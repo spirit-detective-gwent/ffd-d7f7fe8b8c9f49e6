@@ -15,6 +15,8 @@ Erik often dictates, so names come through misspelled. Log the real name.
 | Massa | Masa |
 | Golda | Gōda |
 | Knives' / Knives | Nails |
+| Ben | Ban |
+| Gwiki | Gouki |
 
 Add a row whenever a new alias turns up. The correct spellings live in `docs/STORY_BIBLE.md`.
 
@@ -24,6 +26,9 @@ Seeded Dec 14, 2026 from commit messages (Dec 12–14; dates in ET, from UTC com
 
 | Date (ET) | What Erik said (paraphrased, aliases resolved) | Area | Task / commit | Status | Rule it became |
 |---|---|---|---|---|---|
+| 2026-12-14 | Use these as the quality bar for every cutscene and world event: Gouki lifting and draining the students, the pole takeover, the signature moves (the top one: Ryo and Aoi's double Fierce, Burn the Line), and the alley beatdown where the guards punch Ryo and he falls, for its hits and reactions only (Ryo's poses there could be better). He should never have to ask for better quality or more animation again. | All cutscenes / world events | GGD-390 (t2479u; docs + `tools/scene_check`, uncommitted) | fixed (awaiting commit) | `docs/SCENE_STANDARD.md` S1-S13 + `tools/scene_check`; reference results in SCENE_STANDARD section 9 |
+| 2026-12-14 | The pole takeover needed Erik to spell out the animation level he wanted before it got there; it is now one of the four reference scenes. | Ch2 street takeovers (lantern pole) | GGD-352 / GGD-385; GGD-390 (t2479u) | fixed | SCENE_STANDARD S1-S3 (declared beat sheet, motion in every beat, no still over 700 ms); scene_check reference `pole_takeover_nails` (patch note P1: the sparkle stream's first 0.6 s is nearly still) |
+| 2026-12-14 | The Ban scene's first four-guard beatdown had floating fists, bad kneeling and a fake sword on Aoi. | Ch2 Hunting Ban (Ban scene beatdown) | GGD-390 (t2479u); the fix commit is not traced here | fixed (commit not traced) | SCENE_STANDARD S4 (real poses, no slides) + S5 (hits connect, the target reacts, a weapon is a real prop); scene_check scenes `alley_beatdown`, `enforcer_loss`, `block_win` |
 | 2026-12-14 | (3:08 PM ET) "The food games look beautiful, I love it. You can add that to the Bible." He approved the reworked eating games as the model. | Eating minigames (Ch1 + Ch2) | GGD-378 `b75d2d5e` `92807fe4` | approved | STORY_BIBLE.md §7b (eating-game model); QUEST_MINIGAME_STANDARD §3.1 worked example + Lessons entry |
 | 2026-12-14 | The eating games are too easy to 100%. Use the hold-to-fill drink game as the model: you can genuinely miss it, and a perfect result must take real skill. | Eating minigames (Ch1 + Ch2) | GGD-378 phase 1 `b75d2d5e` + art follow-up | fixed | GAME_BALANCE.md §2.4 rate targets; `tools/eatgame/eat_test.js` (mash/steady must lose, skill 35-72%); QUEST_MINIGAME_STANDARD backlog updated |
 | 2026-12-14 | Outdoor residents should stand against building walls facing the street, spaced apart (never side by side), never covering doors, alley entrances, lanterns or exit spawns, at most 3 per block. | Ch2 overworld / citizens | GGD-320 remainder (in progress; no commit yet) | open | Suite #12 (max 3 per block, at least 90 px apart) + #16 (clear of doors, lanterns, exit spawns); people rule for residents (PEOPLE_STANDARD.md, GGD-372) |

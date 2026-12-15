@@ -1,0 +1,368 @@
+{
+ "_doc": "Declarations for tools/scene_check. See README.md and docs/SCENE_STANDARD.md section 12.",
+ "scenes": {
+  "pole_takeover_nails": {
+   "tier": "reference",
+   "title": "Street takeover at the lantern pole (Nails)",
+   "setup": "takeover",
+   "args": {
+    "boss": "nails"
+   },
+   "done_ev": "world:g352:done",
+   "done_pad_ms": 300,
+   "max_ms": 60000,
+   "read_ms": 1400,
+   "beats": [
+    {
+     "id": "thread_freeze",
+     "what": "the sparkle stream pours from the lantern pole toward the first resident, the residents freeze, the crew steps behind the pole",
+     "from": "world:g352:thread",
+     "min_moving": 0.2,
+     "still_ok_ms": 900,
+     "reason": "the stream starts with a single sparkle and ramps up over about 0.6 s, so the first 0.6 s of every resident are sparse (measured: 9-23% of frames change, a 0.77-0.87 s near-still over runs). Patch note P1 (prep/scene_std/patch_notes/P1_pole_thread_ramp.md) asks for a front-loaded stream and a resident flinch; until the editor applies it this is a declared, printed exemption"
+    },
+    {
+     "id": "turn_settle",
+     "what": "the crew captain turns to face the street, then the street holds its breath before the talk",
+     "from": "world:g352:turn",
+     "still_ok_ms": 2900,
+     "reason": "a deliberate beat of quiet after the claim: only ambient light and rain move (2.8 s). POLISH CANDIDATE: a small resident reaction (a flinch, a step back) would be better (patch note P1)",
+     "min_moving": 0.2
+    },
+    {
+     "id": "talk",
+     "what": "Nails speaks to Ryo",
+     "from": "world:g352:lines",
+     "moving": false
+    },
+    {
+     "id": "out",
+     "what": "the crew leaves, the pole stands",
+     "from": "world:g352:out",
+     "min_moving": 0.5
+    }
+   ],
+   "snd": [
+    "gong",
+    "rumble",
+    "whoosh"
+   ],
+   "tune": {
+    "still_ms": 700
+   },
+   "skip": {
+    "first_view_only": "GGD-352: the first view of each boss takeover cannot be skipped (it is the story beat); the Skip control is offered from the second view",
+    "args": {
+     "seen": 1
+    }
+   }
+  },
+  "gouki_students": {
+   "tier": "reference",
+   "title": "Gouki lifts and drains Tanaka, Mori and Kimura",
+   "setup": "gouki_students",
+   "args": {
+    "path": "fierce",
+    "saved": 2
+   },
+   "done_ev": "world:gouki:loop:",
+   "done_pad_ms": 1000,
+   "max_ms": 180000,
+   "read_ms": 1400,
+   "beats": [
+    {
+     "id": "stagger",
+     "what": "Gouki staggers from the round-one KO and drops to one knee",
+     "from": "world:gouki:stagger",
+     "snd": [
+      "bx_gouki_hurt1|boom"
+     ],
+     "min_moving": 0.05,
+     "reason": "Ch1 reference scene, left as is (Erik's quality bar), not loosened globally (the stagger is shot on the wide gym camera; about 6% of frames move)"
+    },
+    {
+     "id": "kneel_talk",
+     "what": "on one knee, Gouki talks (dialogue)",
+     "from": "world:gouki:kneel:1",
+     "moving": false
+    },
+    {
+     "id": "drain",
+     "what": "the drain show: the camera pans the bleachers, purple spirits rise out of the students and stream into Gouki, the seal flares",
+     "from": "world:gkr2:start",
+     "snd": [
+      "rumble|swirl|charge|gong|fire_whoosh|~webaudio"
+     ],
+     "min_moving": 0.6,
+     "still_ok_ms": 1000,
+     "reason": "the camera settles back on Gouki for about 1 s (0.97 s measured) before the seal flare, with nothing moving. Ch1 reference scene, left as is (Erik's quality bar); polish idea parked in P5, needs Erik's ask"
+    },
+    {
+     "id": "after_drain",
+     "what": "Gouki stands at full strength and names the three he kept",
+     "from": "world:gkr2:end"
+    },
+    {
+     "id": "pull",
+     "what": "Gouki pulls Tanaka, Mori and Kimura into the air on purple streams",
+     "from": "world:gkbc:pull",
+     "min_moving": 0.6
+    },
+    {
+     "id": "card",
+     "what": "the streams hold while Aoi asks; the gk_stands Bond card",
+     "from": "world:gkbc:streams",
+     "moving": false
+    },
+    {
+     "id": "outcome",
+     "what": "the rolled outcome plays: the streams snap for the saved kids, one is torn and dies",
+     "from": "world:gkbc:roll",
+     "snd": [
+      "shatter|boom|clash|rumble|~webaudio"
+     ],
+     "min_moving": 0.6
+    },
+    {
+     "id": "clash",
+     "what": "Ryo and Gouki clash into the loop fight",
+     "from": "world:cin:gkclash",
+     "snd": [
+      "clash|boom|~webaudio"
+     ]
+    }
+   ],
+   "battle": null,
+   "snd": [
+    "bx_gouki_hurt1|boom",
+    "rumble|swirl|charge|gong",
+    "shatter|clash"
+   ],
+   "slide_ok": [
+    {
+     "who": "^gkbc_air$",
+     "reason": "the three kids hang limp on Gouki's streams while he lifts them: a limp body carried through the air keeps one pose by design"
+    },
+    {
+     "who": "^aoi$",
+     "beat": "stagger",
+     "max_px": 100,
+     "reason": "Ch1 reference scene, left as is (Erik's quality bar), not loosened globally (Aoi's 86 px opening slide into the stage party)"
+    }
+   ],
+   "skip": {
+    "wait_ev": "world:gkr2:start",
+    "after_ms": 1500,
+    "end_ev": "world:gkr2:(end|skip)",
+    "max_end_ms": 2000
+   },
+   "art_ok": [
+    {
+     "match": "rArt",
+     "reason": "Ch1 reference scene, left as is (Erik's quality bar), not loosened globally (the result-card art)"
+    }
+   ]
+  },
+  "double_fierce": {
+   "tier": "reference",
+   "title": "Ryo + Aoi double move, Burn the Line",
+   "setup": "double_move",
+   "args": {
+    "path": "fierce"
+   },
+   "done_ev": "rumble:koFoe",
+   "done_pad_ms": 1000,
+   "max_ms": 20000,
+   "beats": [
+    {
+     "id": "aoi_slashes",
+     "what": "cut-in, then Aoi charges and slashes the foe again and again in fire",
+     "from": "rumble:dblCharge",
+     "snd": [
+      "cutin|pl_chg_aoi|fire.*|fin_energy_boom|slash.*"
+     ],
+     "min_moving": 0.7,
+     "camera": "shake"
+    },
+    {
+     "id": "ryo_cutin",
+     "what": "Ryo's face cut-in and scream as he winds up",
+     "from_snd": "fin_scream",
+     "snd": [
+      "fin_scream"
+     ],
+     "min_moving": 0.6
+    },
+    {
+     "id": "burn_the_line",
+     "what": "BURN THE LINE: Ryo's flaming punch launches the foe",
+     "from_snd": "fire_impact",
+     "snd": [
+      "fire_impact|fin_impact"
+     ],
+     "min_moving": 0.6
+    },
+    {
+     "id": "resolve",
+     "what": "back on the battle board: the damage lands, the foe is knocked out",
+     "from": "rumble:dblSlash",
+     "snd": [
+      "hurt_m|hit.*|fist|roundwin"
+     ],
+     "min_moving": 0.4,
+     "reason": "after the cinematic the battle board is greyed out while the damage numbers and the foe's knock-back play; measured 44-67% of frames moving over runs. POLISH CANDIDATE: keep the cinematic on screen until the KO, or animate the board"
+    }
+   ],
+   "snd": [
+    "fin_impact|hit.*",
+    "cutin"
+   ]
+  },
+  "alley_beatdown": {
+   "tier": "reference",
+   "title": "Clear the Block alley beatdown",
+   "setup": "hunt",
+   "args": {
+    "beat": "blk_lost"
+   },
+   "done_pad_ms": 100,
+   "max_ms": 90000,
+   "read_ms": 1400,
+   "beats": [
+    {
+     "id": "approach",
+     "what": "the guards close in on Ryo and Aoi on the street",
+     "from": "world:chb:blk:lose",
+     "min_moving": 0.5
+    },
+    {
+     "id": "brawl",
+     "what": "guards swing at Ryo, he is hit and driven back",
+     "from": "world:g38t:clash:brawl",
+     "snd": [
+      "fist"
+     ],
+     "min_poses": 3
+    },
+    {
+     "id": "beat",
+     "what": "the beating goes on while Genji watches",
+     "from": "world:chb:stg:g308:beat",
+     "snd": [
+      "fist"
+     ],
+     "min_poses": 3,
+     "camera": "shake"
+    },
+    {
+     "id": "corner",
+     "what": "Ryo is cornered",
+     "from": "world:chb:stg:g308:corner",
+     "snd": [
+      "fist"
+     ]
+    },
+    {
+     "id": "katana",
+     "what": "the sword comes out",
+     "from": "world:chb:stg:g308:katana",
+     "snd": [
+      "fist"
+     ]
+    },
+    {
+     "id": "glance",
+     "what": "Genji glances at Aoi; the last blows",
+     "from": "world:chb:stg:g308:glance",
+     "snd": [
+      "fist"
+     ]
+    }
+   ],
+   "done_ev": "world:int:c2_gym"
+  },
+  "clinic_handwrap": {
+   "tier": "ch2",
+   "title": "Clinic: Sumire wraps Ryo's hands (CH2B6 hand-wrap)",
+   "setup": "clinic",
+   "args": {},
+   "done_pad_ms": 2500,
+   "max_ms": 40000,
+   "read_ms": 1400,
+   "beats": [
+    {
+     "id": "wrap",
+     "what": "Sumire wraps Ryo's hands, strip by strip, with the clinic sounds",
+     "from": "world:nurse:anim:tband",
+     "snd": [
+      "~webaudio"
+     ],
+     "min_poses": 3,
+     "min_moving": 0.6
+    }
+   ],
+   "done_ev": "world:nurse:anim:end",
+   "skip": {
+    "exempt": "one-time story scene: the hand-wrap plays only at the first clinic visit (chb:clinic:first), then never again"
+   }
+  },
+  "enforcer_loss": {
+   "tier": "ch2",
+   "title": "Alley Enforcer loss beatdown",
+   "setup": "hunt",
+   "args": {
+    "beat": "enf"
+   },
+   "done_pad_ms": 100,
+   "max_ms": 40000,
+   "read_ms": 1400,
+   "beats": [
+    {
+     "id": "approach",
+     "what": "the Alley Enforcer steps in and Ryo is cut off",
+     "from": "world:chb:enf:lose",
+     "min_moving": 0.5
+    },
+    {
+     "id": "brawl",
+     "what": "the Enforcer and his men beat Ryo down",
+     "from": "world:g38t:clash:brawl",
+     "snd": [
+      "fist"
+     ],
+     "min_poses": 3
+    }
+   ],
+   "done_ev": "world:int:c2_gym"
+  },
+  "block_win": {
+   "tier": "ch2",
+   "title": "Clear the Block: cleared, then beaten anyway (the game plays the loss beatdown even on a win; see report)",
+   "setup": "hunt",
+   "args": {
+    "beat": "blk_won"
+   },
+   "done_pad_ms": 100,
+   "max_ms": 40000,
+   "read_ms": 1400,
+   "beats": [
+    {
+     "id": "approach",
+     "what": "the guards close in after the block is cleared",
+     "from": "world:chb:blk:lose",
+     "min_moving": 0.5
+    },
+    {
+     "id": "brawl",
+     "what": "guards swing at Ryo",
+     "from": "world:g38t:clash:brawl",
+     "snd": [
+      "fist"
+     ],
+     "min_poses": 3
+    }
+   ],
+   "done_ev": "world:int:c2_gym"
+  }
+ }
+}
