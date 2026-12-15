@@ -7,7 +7,7 @@ The single reference for every new or changed quest, side quest, errand and mini
 How to read the tags:
 - **[auto]**: `tools/quest_check` verifies it and reports PASS / FAIL / WARN.
 - **[manual]**: needs eyes. The checker lists it under "Needs eyes".
-- **Applies to:** **Q** = quests, **M** = every minigame, **E** = eating and drinking games (EATG), **L** = the Coin Laundry, **S** = Shōnen Showdown (the handheld wagers and the arcade cabinet), **A** = Game Center cabinets.
+- **Applies to:** **Q** = quests, **M** = every minigame, **E** = eating and drinking games (EATG), **L** = the Coin Laundry, **S** = Shōnen Showdown (the handheld wagers and the arcade cabinet), **A** = Game Center cabinets, **T** = card and table games (section 7).
 
 All numbers (XP, yen, Essence, tokens, prices, enemy levels) come from, and go back into, `docs/GAME_BALANCE.md`. That file is the source of truth.
 
@@ -157,6 +157,26 @@ Tests: `node tools/eatgame/eat_test.js` (107 checks) and `tools/quest_check`. Re
 ### Chapter 3 and later
 Add a section here when the chapter starts: its quest ids, its payout rows in `GAME_BALANCE.md`, and which minigames carry over.
 
+## 7. Table games (T) (Erik, Dec 14–15, 2026)
+
+Every card or table game meets the **Club Kitsune bar**. Club Kitsune's casino kit (the `#sheet` panel, `.ck2t` felt, chip row, flying cards, `ck2Sit` chairs) is the bar for how a table looks and feels. The after-Jin card room table (GGD-388 D5) is the worked example that meets every line. A table is anything that seats Ryo to play cards, dice or a wheel for stakes: casino tables, `kabu()` in any mode, and any new game registered as a table.
+
+- [auto] **A sit-down chair starts it.** Ryo walks to a chair, sits (the `ck2Sit` cinematic, a `CK2_TS` seat), and the game opens from that seat. No menu or floor tap opens a table. *(T)*
+- [auto] **Seated NPC players play their own visible hands and react.** At least one seated NPC plays a hand you can see on the felt. Keep their hands small and on their own side, out of the dealer and You areas. They react when they win or bust: a speech bubble, a tag, or a `ck2React` pose. Their money is their own and never touches Ryo's yen or a cap. *(T)*
+- [auto] **The casino kit's chip UI and real deal and flip animations.** Bets are kit chip buttons. Cards fly in from the shoe (`.c2.fly`), and a face-down card turns over (`.c2.flip`). A card that is just swapped or re-slid is a WARN. No card simply appears. *(T)*
+- [auto] **Results, stamps and pops never cover cards or labels.** Result pops, "CUT OFF" and similar go on a ribbon on the felt's edge, or in the status row. Never use the kit's centre pop (`#winpop`, at 34% of the frame height), because it lands on the dealer's hand (measured Dec 15, 2026: it covered 5 cards and the POT label on the Kitsune Table). *(T)*
+- [auto] **Yen is readable and the state saves.** The stack or yen is in the top bar in the `¥1,234` format. The bet is saved when it is placed and the result when it lands. A stack left on the table comes back on load, and a bet in play is lost. A reload can't dodge a loss or reset a cap. *(T)*
+- [auto] **High-stakes tables have a house edge and a nightly cap, documented and below the Coin Laundry.** The house cut and the nightly cap are constants in the code and numbers in a `docs/GAME_BALANCE.md` section. The cap is at most the best Laundry basket, and nights × cap is under the Laundry's chapter ceiling (GAME_BALANCE section 7.5). *(T)*
+- [manual] Club Kitsune quality by eye at 390x844: hand-drawn felt, real sounds (`ck/mg/*.mp3`), seated sprites in the room behind the panel. *(T)*
+
+**Registering a table.** Every table is an entry in `tools/quest_check/quests.json` under `tables` (see its `_doc`). quest_check finds tables by casino seats (`CK2_TS` keys), casino games (the `CKG.game` dispatch), `kabu()` calls, and `TABLE_GAME: <id>` markers. A table it finds that no entry claims is a FAIL (`table/every_table_is_registered`). A new table game adds its entry, and a `TABLE_GAME:` marker if it uses neither the casino kit nor `kabu()`, before it ships.
+
+**Status on Dec 15, 2026** (quest_check --static). The card-room table passes every line. These existing tables fail and are reported, not fixed:
+- Kitsune Table blackjack (team): the centre pop covers cards, and nothing is saved at the bet or the result (only on Leave), so a reload undoes a loss. The hole card re-slides instead of flipping (WARN).
+- Fox 21 blackjack (solo): no seated NPC players, plus the same pop, save and reveal issues.
+- Moon Wheel roulette: no seated NPC players, the centre pop, no save at the bet or the result.
+- Jin's story Oicho-Kabu (`kabu()` story mode): no NPC players, no chip UI, no deal or flip animation. It plays with Jin's cup, not Ryo's yen, so the save line is SKIP.
+
 ---
 
 ## What the checker runs
@@ -169,6 +189,7 @@ Add a section here when the chapter starts: its quest ids, its payout rows in `G
 | 4 Payouts | static | Laundry vs Showdown (per minute, empty shelf, chapter), arcade tokens, balance-doc coverage |
 | 5 Food and drink | static | every sold item linked to a game; reskin groups; duplicates |
 | 6 Process | static | new quest / minigame registered in `quests.json` with reward, source, tutorial, quit |
+| 7 Table games | static | every table found (casino seats and games, `kabu()` calls, `TABLE_GAME:` markers) is registered; per table: chair, NPC hands + reactions, chip UI, deal and flip, no centre pop, yen + saves, high-stakes edge/cap/doc/under the Laundry |
 
 ---
 
@@ -193,3 +214,4 @@ Format: date · quest or minigame · what Erik caught · the rule · checker cov
 - **Dec 14, 2026 · Food and drink shops.** Erik asked that every food or drink a shop sells have its own fitting prep minigame, never a reskin. **Rule:** section 5. **Checker:** `minigame/every_sold_food_drink_has_a_prep_minigame`, `minigame/no_reskins_among_sold_items`.
 - **Dec 13–14, 2026 · Coin Laundry and Showdown.** Erik set the standing rule that the Coin Laundry always out-earns Shōnen Showdown (per minute and over the chapter) and that Showdown's prices stay. **Rule:** section 4. **Checker:** `balance/laundry_beats_showdown_*`.
 - **Dec 14, 2026 · Eating games (approved).** Erik approved the reworked eating games (3:08 PM ET: "The food games look beautiful, I love it."). **Rule:** they are the model for food and drink minigames; section 3.1 is the worked example and `STORY_BIBLE.md` §7b records the design. **Checker:** `difficulty/bite_*`, `minigame/eatg_quit_path`, `tools/eatgame/eat_test.js`.
+- **Dec 14–15, 2026 · Card and table games.** Erik asked that card and table games match the Club Kitsune casino (sit-down chairs, seated players, chip UI, real deal animations). In the card room he caught that the regulars only sat there, that the CUT OFF stamp covered the dealer's cards and the BET label, and that doors must carry no marker. **Rule:** section 7. **Checker:** `table/*` in quest_check, and building_check `lines/holder_possessive_spelling` for "Nails'", never "Nails's".

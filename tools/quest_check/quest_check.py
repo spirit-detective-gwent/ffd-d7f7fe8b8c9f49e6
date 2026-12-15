@@ -77,6 +77,133 @@ def static_balance(r, S, doc, args):
     r.add('balance', 'laundry_beats_showdown_over_the_chapter', 'PASS' if ltot > tot else 'FAIL', {'laundry_max_chapter_yen': ltot, 'how': '%d baskets (1 at opening + 1 per 2 of %d streets) x (best shift %d + pocket %d)' % (baskets, streets, pmax, POCK), 'showdown_ch2_purse_total': tot, 'ceiling_vs_ceiling': 'Showdown total needs winning every rematch at the bet cap; Laundry total needs a Spotless shift every basket', 'doc': ref}, 'L%s vs L%s' % (lnC, S.lnm(pa)))
     r.add('balance', 'balance_doc_has_laundry_figures', 'PASS' if re.search(r'laundry|FFF_LN', doc, re.I) else 'WARN', 'docs/GAME_BALANCE.md must carry the Coin Laundry payout figures (the Laundry>Showdown rule has nothing to compare against there): ' + ref, 'docs/GAME_BALANCE.md')
 
+# ------------------------------------------------------------------ static: table games (standard section 7, the Club Kitsune bar; GGD-388 D5 3c)
+def _fn_body(text, name):
+    """body of the LAST 'function NAME(' in text, by brace matching (skips quoted strings)"""
+    ms = list(re.finditer(r'function %s\s*\(' % re.escape(name), text))
+    if not ms: return None
+    i = text.find('{', ms[-1].end())
+    if i < 0: return None
+    d = 0; q = None; k = i
+    while k < len(text):
+        ch = text[k]
+        if q:
+            if ch == '\\': k += 2; continue
+            if ch == q: q = None
+        elif ch in '\'"' + chr(96): q = ch
+        elif ch == '{': d += 1
+        elif ch == '}':
+            d -= 1
+            if d == 0: return text[i:k + 1]
+        k += 1
+    return None
+
+def _table_region(S, pairs):
+    txt, where = '', []
+    for p in pairs:
+        ms = list(re.finditer(p[0], S.t, re.M))
+        if not ms: return None, 'start anchor not found: %s' % p[0]
+        m = ms[p[2]] if len(p) > 2 else ms[0]
+        e = re.compile(p[1], re.M).search(S.t, m.end())
+        if not e: return None, 'end anchor not found: %s' % p[1]
+        txt += S.t[m.start():e.start()] + '\n'; where.append('L%d-L%d' % (S.ln(m.start()), S.ln(e.start())))
+    return txt, ' + '.join(where)
+
+def table_discover(S):
+    """every table-like thing in the build: casino kit seats (CK2_TS keys), casino kit games (CKG.game dispatch), kabu() calls (story / table mode), TABLE_GAME markers"""
+    t = S.t; found = {}
+    m = re.search(r"var CK2_TS = \{([^}]*)\}", t)
+    for k in (re.findall(r"(\w+): \[", m.group(1)) if m else []): found.setdefault('seat:' + k, S.ln(m.start()))
+    for mm in re.finditer(r"\bCK2_TS\.(\w+) = ", t): found.setdefault('seat:' + mm.group(1), S.ln(mm.start()))
+    for mm in re.finditer(r"CKG\.game === '(\w+)'\) render", t): found.setdefault('game:' + mm.group(1), S.ln(mm.start()))
+    for mm in re.finditer(r"(?<!function )\b(?:\w+\.)?kabu\(function", t):
+        found.setdefault('kabu:' + ('table' if 'table:' in t[mm.end():t.find('\n', mm.end())] else 'story'), S.ln(mm.start()))
+    for mm in re.finditer(r"TABLE_GAME:\s*(\w+)", t): found.setdefault('marker:' + mm.group(1), S.ln(mm.start()))
+    return found
+
+def static_tables(r, S, doc):
+    reg = REG.get('tables') or {}; T = {k: v for k, v in reg.items() if not k.startswith('_') and isinstance(v, dict)}
+    skip = reg.get('_not_tables', {}) or {}
+    found = table_discover(S)
+    claimed = set(x for e in T.values() for x in e.get('finds', []))
+    loose = sorted(k for k in found if k not in claimed and k not in skip)
+    r.add('table', 'every_table_is_registered', 'PASS' if not loose else 'FAIL', {'unregistered': {k: 'L%s' % found[k] for k in loose}, 'found': {k: 'L%s' % v for k, v in sorted(found.items())}, 'not_tables': skip, 'rule': 'standard section 7: every card or table game is a "tables" entry in tools/quest_check/quests.json (a casino seat, a casino game, a kabu() call or a TABLE_GAME: marker)'}, 'quests.json')
+    gone = sorted(x for x in claimed if x not in found)
+    if gone: r.add('table', 'registered_tables_still_in_the_build', 'WARN', {'not_found_in_index_html': gone}, 'quests.json')
+    css_fly = bool(re.search(r"\.c2\.fly\{animation", S.t)); css_flip = bool(re.search(r"\.c2\.flip\{animation", S.t))
+    seats = set(k[5:] for k in found if k.startswith('seat:'))
+    kitw = re.search(r"var tbl = s && \(([^)]*)\);", S.t); kitkinds = re.findall(r"s\.kind === '(\w+)'", kitw.group(1)) if kitw else []
+    kit_sits = bool(re.search(r"root\.ck2Sit\(id, function", S.t))
+    lf = r.facts.get('laundry') or {}
+    out = {}
+    for tid, e in T.items():
+        nm = '%s (%s)' % (tid, e.get('name', ''))
+        R_, where = _table_region(S, e.get('regions', []))
+        if R_ is None: r.add('table', 'region_found', 'FAIL', {'table': nm, 'error': where, 'fix': 'update the regions anchors in quests.json'}, tid); continue
+        fails = []
+        def chk(name, ok, info, warn=False):
+            st = 'PASS' if ok else ('WARN' if warn else 'FAIL')
+            if ok is None: st = 'SKIP'
+            r.add('table', '%s__%s' % (tid, name), st, dict(info, table=e.get('name', '')), where)
+            if st == 'FAIL': fails.append(name)
+        # 1 a sit-down chair starts it
+        sk = e.get('seat')
+        if sk:
+            lit = bool(re.search(r"ck2Sit\('%s'" % re.escape(sk), S.t)); kit = sk in kitkinds and kit_sits
+            chk('sit_down_chair_starts_it', sk in seats and (lit or kit), {'seat': sk, 'in_CK2_TS': sk in seats, 'ck2Sit_call': 'literal' if lit else ('casino ckOpen wrapper' if kit else None)})
+        elif e.get('sit_re'):
+            ok = bool(re.search(e['sit_re'], S.t)); chk('sit_down_chair_starts_it', ok, {'seat': None, 'own_sit': e['sit_re'], 'note': 'its own sit-down, not the casino chair kit'})
+        else: chk('sit_down_chair_starts_it', False, {'seat': None, 'note': 'no sit-down chair starts this game'})
+        # 2 seated NPC players play their own visible hands and react
+        n = int(e.get('npc_seats', 0)); hr = e.get('npc_hand_re'); rr = e.get('npc_react_re')
+        hok = bool(hr and re.search(hr, R_)); rok = bool(rr and re.search(rr, R_))
+        chk('seated_npc_players_play_and_react', n >= 1 and hok and rok, {'npc_seats': n, 'visible_npc_hands': hok, 'npc_reactions': rok, 'rule': 'at least one seated NPC player with a hand you can see, who reacts when they win or bust'})
+        # 3 chip UI + deal and flip animations
+        chip = bool(re.search(r"chipRow\(|className = 'chip'|class=\"chip", R_)) and 'ck2t' in R_
+        chk('casino_chip_ui', chip, {'chip_row': chip, 'note': 'the casino kit chip buttons on the .ck2t felt'})
+        if e.get('kind', 'card') == 'card':
+            deal = bool(re.search(r"\.fly = 1|\bfly = 1", R_)) and css_fly
+            rv = e.get('reveal_re'); rvm = re.search(rv, R_) if rv else None
+            kind = None
+            if rvm: kind = 'flip' if ('flip = 1' in rvm.group(0) and css_flip) else ('slide' if 'fly = 1' in rvm.group(0) else 'other')
+            chk('real_deal_animation', deal, {'deal_fly': deal})
+            chk('real_flip_animation', kind == 'flip', {'reveal': kind, 'note': 'the face-down card turns over with the .c2.flip animation' if kind == 'flip' else ('the face-down card is re-dealt with the deal slide, not turned over' if kind == 'slide' else 'no animated reveal of a face-down card')}, warn=(kind is not None))
+        else:
+            chk('real_deal_animation', None, {'note': 'not a card game (%s)' % e.get('kind')})
+        # 4 results, stamps and pops never cover cards or labels
+        centre = re.search(r"ck2tPop\(|querySelector\('#winpop'\)[^;]*;\s*if \(w\) \{ w\.textContent = [^;]*; w\.className = 'on'", R_)
+        chk('pops_never_cover_cards_or_labels', not centre, {'kit_centre_pop': S.ln(S.t.find(centre.group(0))) if centre else None, 'measured': e.get('pop_measured', ''), 'rule': 'the kit centre pop (#winpop, top 34% of the frame) lands on the dealer hand; results go on an edge ribbon or the status row'})
+        # 5 yen readable, state saves, a reload cannot dodge a loss
+        bar = bool(re.search(r"class=\"yen\"|class=\"purse\"|className = 'yen'|ck2tTop\(", R_)); fmt = bool(re.search(r"yenText\(|\byt\(|\\u00a5' \+", R_))
+        yen = bar and fmt
+        chk('yen_readable', yen, {'yen_shown_on_the_table': bar, 'yen_formatted': fmt})
+        if e.get('stakes') == 'story':
+            chk('state_saves_no_reload_dodge', None, {'why': e.get('stakes_why', 'story game')})
+        else:
+            via = e.get('save_via', []); proof = [p for p in e.get('save_proof', []) if not re.search(p, R_)]
+            res = {}
+            for fn in (e.get('bet_fn'), e.get('result_fn')):
+                b = _fn_body(R_, fn) if fn else None
+                res[fn] = bool(b and (re.search(r"\bsave\(\)|\bgSave\(\)", b) or any(re.search(v, b) for v in via)))
+            rel = bool(e.get('reload_re') and re.search(e['reload_re'], R_))
+            chk('state_saves_no_reload_dodge', all(res.values()) and not proof and rel, {'saves_at': res, 'save_hooks_unproven': proof, 'reload_recovers_stack': rel, 'rule': 'the bet and the result are saved when they happen, and a stack left on the table comes back on load, so a reload cannot undo a loss'})
+        # 6 high stakes: house edge + nightly cap, documented, below the Coin Laundry
+        if e.get('high_stakes'):
+            em = re.search(e.get('edge_re', '$^'), R_); cm = re.search(e.get('cap_re', '$^'), R_)
+            edge = int(em.group(1)) if em else 0; cap = int(cm.group(1)) if cm else 0
+            dm = re.search(e.get('doc_re', '$^'), doc, re.M); dsec = doc[dm.start():dm.start() + 6000] if dm else ''
+            dok = bool(dsec and re.search(r'house', dsec, re.I) and re.search(r'cap', dsec, re.I) and ('%d%%' % edge in dsec) and ('\u00a5%d' % cap in dsec))
+            best = lf.get('max_per_shift'); pock = lf.get('pocket_cap', 0); baskets = 1 + int(r.facts.get('zones', 6)) // 2
+            ceil = baskets * ((best or 0) + pock)
+            under = bool(best) and cap <= best and baskets * cap < ceil
+            chk('high_stakes_edge_cap_documented_under_laundry', edge > 0 and cap > 0 and dok and under, {'house_cut_pct': edge, 'nightly_cap_yen': cap, 'doc_section': bool(dm), 'doc_has_numbers': dok, 'laundry_best_basket': best, 'laundry_chapter_ceiling': ceil, 'table_chapter_ceiling': baskets * cap, 'nights': baskets, 'rule': 'cap <= best Laundry basket and nights x cap < the Laundry chapter ceiling (GAME_BALANCE section 7.5)'})
+        else:
+            chk('high_stakes_edge_cap_documented_under_laundry', None, {'why': e.get('high_stakes_why', 'not a high-stakes table')})
+        out[tid] = fails
+    r.facts['tables'] = out
+    bad = {k: v for k, v in out.items() if v}
+    r.add('table', 'table_games_meet_the_club_kitsune_bar', 'PASS' if not bad else 'FAIL', {'failing': bad, 'passing': sorted(k for k, v in out.items() if not v)}, 'standard section 7')
+
 # ------------------------------------------------------------------ static: EATG items, sold food/drink, bot hooks
 def static_eatg(r, S):
     t = S.t
@@ -376,6 +503,7 @@ async def main():
                     await J(pg, "root.__QCZ=FFF_QS.ZONES.length;1")
                     r.facts['zones'] = r.facts.get('zones') or 6
                 static_balance(r, S, doc, a)
+                static_tables(r, S, doc); r.ran.append('tables: every card or table game against the Club Kitsune bar (standard section 7)')
                 if a.only in (None, 'minigames') and not a.quest:
                     await run_minigames(r, pg, S, items, a, outd, a.minigame); r.ran.append('minigames: EATG overlay opened for %s, driven by real pointer events (mash / hold / idle); EATG.sim win matrix for bite foods; Laundry shift opened, measured at 390x844 and mashed' % ('the representative items' if not a.minigame else a.minigame))
                 new = [e for e in errs if 'favicon' not in e and 'Failed to load resource' not in e]
@@ -388,6 +516,7 @@ async def main():
                 srv.shutdown()
     else:
         static_balance(r, S, doc, a)
+        static_tables(r, S, doc); r.ran.append('tables: every card or table game against the Club Kitsune bar (standard section 7)')
     verdict, cnt = write_report(r, outd, a, errs)
     L('VERDICT', verdict, cnt, outd)
 

@@ -336,7 +336,7 @@ class Building:
             ln = jl(await J(pg, "JSON.stringify(window.__B.lines.slice(0,2))")) or []
             line = ' / '.join(ln) or b1.get('line') or b1.get('comment') or ''
             reaction = (b1['anims'] > b0['anims']) or (b1['nodes'] > b0['nodes']) or bool(snd)
-            reacts.append({'sid': it['sid'], 'line': line[:90], 'reaction': reaction, 'snd': snd[:3], 'anims': [b0['anims'], b1['anims']], 'left_room': k2 != k})
+            reacts.append({'sid': it['sid'], 'line': line[:90], 'full': line[:400], 'reaction': reaction, 'snd': snd[:3], 'anims': [b0['anims'], b1['anims']], 'left_room': k2 != k})
             await calm(pg)
             if k2 != k: await go_room(pg, k)
         rec['reacts'] = reacts
@@ -626,6 +626,31 @@ async def stage_feet(pg, path_a, outp):
         return [min(ys), max(ys)] if ys else None
     return {'hidden_layers': hid, 'enemy_rows': span(60, 420), 'player_rows': span(420, 700)}
 
+def possessive_scan(site, texts):
+    """FAIL any room or crew line where a holder / crew name that ends in s is followed by 's (Nails's, Riders's). Names come from every
+    GNAME = {...} map in index.html (bosses: Nails, Masa, Goda, Jin; crews: Punks, Riders, Hustlers, Syndicate). Checks the lines this run
+    actually read (rooms + crew) and, statically, every string in index.html plus GNAME[...] + "'s" built at runtime without an s-test."""
+    src = open(os.path.join(site, 'index.html'), encoding='utf-8').read()
+    names = set()
+    for m in re.finditer(r"GNAME = \{([^}]*)\}", src):
+        for v in re.findall(r"\w+: '([^']+)'", m.group(1)):
+            v = re.sub(r'\\u([0-9a-fA-F]{4})', lambda m_: chr(int(m_.group(1), 16)), v)
+            if v.lower().endswith('s'): names.add(v)
+    if not names: return 'WARN', {'note': 'no GNAME holder/crew name maps found in index.html; the check needs updating'}
+    alt = '|'.join(sorted(re.escape(n) for n in names))
+    bad = re.compile(r"\b(%s)(?:'|\u2019|\\u2019)s\b" % alt)
+    run_hits = sorted(set(t[:120] for t in texts if t and bad.search(t)))
+    st_hits = []
+    nc = re.sub(r"/\*.*?\*/", lambda m_: '\n' * m_.group(0).count('\n'), src, flags=re.S)  # block comments out, line numbers kept
+    for i, ln in enumerate(nc.split('\n'), 1):
+        if not any(n in ln for n in names) and 'GNAME[' not in ln: continue
+        code = re.sub(r"/\*.*?\*/", '', ln)
+        code = re.sub(r"(^|[\s;{}])//.*$", r'\1', code)
+        if bad.search(code): st_hits.append('L%d: %s' % (i, bad.search(code).group(0)))
+        for mm in re.finditer(r"(GNAME\[[^\]]*\])\s*\+\s*'(?:\\u2019|\u2019|\\')s\b", code):
+            if not re.search(r"/s\$/\.test\(", code): st_hits.append('L%d: %s + \'s (no s-test)' % (i, mm.group(1)))
+    return ('PASS' if not run_hits and not st_hits else 'FAIL'), {'names_ending_in_s': sorted(names), 'lines_read_this_run_with_bad_possessive': run_hits[:8], 'index_html_strings': st_hits[:8], 'lines_scanned': len([t for t in texts if t]), 'rule': "a name that ends in s takes a bare apostrophe: Nails' men, the Riders' bikes"}
+
 def write_report(rep, outd, ran):
     js = {'building': rep.bid, 'type': rep.type, 'name': rep.cfg.get('name'), 'when': time.strftime('%Y-%m-%d %H:%M %Z'), 'rooms': list(rep.rooms.keys()),
           'edges': rep.edges, 'items': rep.items, 'manual': [{'section': a, 'item': b} for a, b in MANUAL if rep.type == 'base' or a not in ('map', 'enemies', 'after_boss', 'stage', 'progress') or getattr(rep, 'fight_mode', False)],
@@ -770,6 +795,12 @@ async def main():
                 texts.append(rr.get('n', '')); texts += [x.get('line', '') for x in rr.get('reacts', [])]; texts += [s_.get('lab', '') for s_ in rr.get('spots', [])]
             if rep.map: texts.append(json.dumps(rep.map.get('data')))
             fx = [t for t in texts if re.search(r'fox\s*fire|foxfire', t or '', re.I)]
+            try:  # GGD-388 D5 3c: a holder or crew name that ends in s takes a bare apostrophe ("Nails' men", never "Nails's")
+                for k, rr in rep.rooms.items(): texts += [x.get('full', '') for x in rr.get('reacts', [])]
+                _st, _inf = possessive_scan(a.site, texts)
+                rep.add('lines', 'holder_possessive_spelling', _st, _inf)
+                ran.append('possessive spelling: holder and crew names ending in s, in every room and crew line read this run and every string in index.html')
+            except Exception as e: rep.add('lines', 'possessive_check_crashed', 'WARN', repr(e)[:200])
             try:  # section 19 Building stakes (static: buildings.json "stakes" + hooks in index.html; stakes.py)
                 import stakes as SK
                 for ck, stt, info in (SK.run(a.site, a.building).get(a.building) or {}).get('items', []): rep.add('stakes', ck.split('/', 1)[1], stt, info)
