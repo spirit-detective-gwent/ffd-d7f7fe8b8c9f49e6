@@ -3718,6 +3718,52 @@
      56,
      76
     ]
+   },
+   {
+    "id": "hiscore_board",
+    "room": "arcade",
+    "bbox": [
+     436,
+     196,
+     96,
+     140
+    ],
+    "is": "old cabinet high-score board on two legs (the Hall's second Look, AHELD)",
+    "reads_as": [
+     "pink HI-SCORE header",
+     "dark screen with five score rows, every top row NLS",
+     "a punched dent in row two"
+    ],
+    "key": true,
+    "foot": [
+     442,
+     300,
+     84,
+     36
+    ]
+   },
+   {
+    "id": "rest_bench",
+    "room": "arcade",
+    "bbox": [
+     512,
+     374,
+     136,
+     90
+    ],
+    "is": "red vinyl waiting bench on steel legs (the Hall's Rest spot, AHELD, c2Heal)",
+    "reads_as": [
+     "red padded seat and backrest",
+     "steel legs and foot bar",
+     "yellow GAME sticker"
+    ],
+    "key": true,
+    "foot": [
+     520,
+     424,
+     136,
+     34
+    ]
    }
   ]
  },

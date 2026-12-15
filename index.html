@@ -100228,6 +100228,120 @@ root.c2TerrOwner = c2TerrOwner;
   } catch (eAll) { try { root.__CHELD_ERR = (eAll && eAll.stack) || String(eAll); ev('world:cheld:err:init:' + (eAll && eAll.message)); } catch (e2) {} }
 })();
 /* CHELD_END */
+/* AHELD_BEGIN (GGD-388 D5, Erik Dec 14, 2026 t2493u): Nails' arcade Hall, every route in Chapter 2.
+ * 1. Stall menus: while a nq_gs_* stall line or nq_gk* menu is open, every crew patrol (W.dgF) holds still (f.stun) and an alerted/chasing one drops back to a look-round,
+ *    so nobody spots Ryo while he shops; about 1.2 s of grace after the menu closes.
+ * 2. A second Look in the Hall: an old cabinet high-score board (own line, the board flashes, a sparkle).
+ * 3. The Hall's Rest spot: a red vinyl waiting bench by the KEYS shutter (c2Heal, solid, a sparkle).
+ * 4. The arcade's own floor plan (Hall / Street / Toll booth, you, rest bench as the safe spot, Nails' booth as the boss, the front door). Props declared in tools/building_check/buildings.json. */
+(function (root) { 'use strict';
+  try {
+  if (typeof c2Room !== 'function' || typeof c2Pop !== 'function') { try { ev('world:aheld:skip'); } catch (e0) {} return; }
+  var A = root.FFF_AHELD = { v: 1 };
+  var BRD = { id: 'ah_board', draw: [436, 196, 96, 140], foot: [442, 300, 526, 336], r: [430, 236, 538, 350], at: [484, 370], face: 3 }; /* left of the booth counter (536-744), outside the posted men's sight */
+  var BEN = { id: 'ah_rest', draw: [512, 374, 136, 90], foot: [520, 424, 656, 458], r: [508, 374, 660, 470], at: [588, 500], face: 3 }; /* in front of the booth, above the fox emblem */
+  var ZONES = [['hall', 'Hall', 95, 1185], ['street', 'Street', 1185, 3170], ['booth', 'Toll booth', 3170, 3505]];
+  A.BRD = BRD; A.BEN = BEN; A.ZONES = ZONES;
+  function av(k) { try { ev('world:aheld:' + k); } catch (e) {} }
+  function room() { try { return c2Room(); } catch (e) { return ''; } }
+  function inA() { try { return (typeof chN !== 'function' || chN() === 2) && room() === 'arcade'; } catch (e) { return false; } }
+  function D0() { try { return INT[C2R.arcade]; } catch (e) { return null; } }
+  function talk(lines, done) { W.dlg = true; W.path = []; try { if (W.ryo) W.ryo.v = 0; } catch (e) {} scene(null, lines, function () { W.dlg = false; if (done) try { done(); } catch (e) { av('err:done:' + (e && e.message)); } }); }
+  function snd(n, g) { try { AU.play(n, { gain: g == null ? 0.5 : g }); } catch (e) {} }
+  function busy() { return !!(W.dgFight || W.dlg || W.busy || W.cut || W.fading || W.paused || W.c2busy || W.ambOn || W.opnOn); }
+
+  /* ================= 1. stall menus: the crew holds still ================= */
+  var SH = { until: 0, iv: 0 };
+  function shopOpen() { var m = document.getElementById('wshop'); return !!(m && m.className && m.getClientRects().length); }
+  function hush() { (W.dgF || []).forEach(function (f) { if (!f || f.join || f.fldEnt || (f.stun || 0) > 1e8) return; if ((f.stun || 0) < 0.35) f.stun = 0.35;
+      if (f.st === 'alert' || f.st === 'chase' || f.st === 'search') { f.st = 'scan'; f.wait = 1; f.lk0 = f.fa || 0; f.path = []; if (f.s) f.s.runK = 0; } f.sus = 0; if (f.st === 'hcp') { f.skM = 0; f.skQ = 0; if (f.skSpot || f.skGoT) { f.skSpot = 0; f.skGoT = 0; } } }); }
+  function tick() { var t = Date.now(); if (room() !== 'arcade') { stop(); return; }
+    if (shopOpen() || W.dlg) SH.until = t + 1200; if (t < SH.until) hush(); else stop(); }
+  function stop() { if (SH.iv) clearInterval(SH.iv); SH.iv = 0; }
+  function hold(why) { if (room() !== 'arcade') return; SH.until = Date.now() + 1200; hush(); if (!SH.iv) SH.iv = setInterval(function () { try { tick(); } catch (e) { stop(); } }, 120); av('hold:' + why); }
+  A.hold = hold; A.SH = SH;
+  if (typeof c2Shop === 'function') { var shopA = c2Shop; c2Shop = function (id) { try { if (/^nq_g[ks]/.test(String(id || ''))) { hold('shop:' + id); var m0 = document.getElementById('wshop'); if (m0 && m0.style.display === 'none') m0.style.display = ''; /* a menu hidden by hand last time must still show this time */ } } catch (e) {} var r = shopA.apply(this, arguments); try { if (/^nq_g[ks]/.test(String(id || ''))) hold('open:' + id); } catch (e) {} return r; }; }
+  if (typeof shopClose === 'function') { var closeA = shopClose; shopClose = function () { var was = room() === 'arcade' && shopOpen(); var r = closeA.apply(this, arguments); try { if (was) hold('close'); } catch (e) {} return r; }; }
+
+  /* ================= 2 + 3. the board and the bench ================= */
+  function host() { return (typeof layer !== 'undefined' && layer) || document.getElementById('wimap'); }
+  function mk(P, cls, draw) { var b = P.draw, cv = document.createElement('canvas'); cv.width = b[2] * 2; cv.height = b[3] * 2; cv.className = cls;
+    cv.style.cssText = 'position:absolute;left:' + b[0] + 'px;top:' + b[1] + 'px;width:' + b[2] + 'px;height:' + b[3] + 'px;pointer-events:none;z-index:' + (100 + b[1] + b[3]) + ';filter:drop-shadow(0 3px 2px rgba(0,0,0,.45))';
+    var g = cv.getContext('2d'); g.scale(2, 2); g.lineJoin = g.lineCap = 'round'; draw(g, b[2], b[3]); return cv; }
+  function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function drawBoard(g, w, h) {
+    g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(w / 2, h - 8, w / 2 - 6, 7, 0, 0, 7); g.fill();
+    g.fillStyle = '#3a3e46'; g.fillRect(18, 96, 8, h - 104); g.fillRect(w - 26, 96, 8, h - 104); g.fillStyle = '#23262c'; g.fillRect(10, h - 14, 24, 6); g.fillRect(w - 34, h - 14, 24, 6);
+    rr(g, 4, 4, w - 8, 100, 6); g.fillStyle = '#1b1530'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#ff4fa8'; g.stroke();
+    g.fillStyle = '#ff4fa8'; g.fillRect(8, 8, w - 16, 18); g.fillStyle = '#fff3fa'; g.font = '900 12px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('HI-SCORE', w / 2, 17.5);
+    g.fillStyle = '#0a0a16'; g.fillRect(10, 30, w - 20, 68);
+    var rows = [['1', 'NLS', '99990', '#ffd84a'], ['2', 'NLS', '87400', '#7ff0ff'], ['3', 'NLS', '71250', '#7ff0ff'], ['4', 'NLS', '64100', '#7ff0ff'], ['5', '???', '00000', '#8a90a0']];
+    g.font = '800 10px ui-monospace,Menlo,monospace'; rows.forEach(function (q, i) { var y = 39 + i * 13; g.fillStyle = q[3]; g.textAlign = 'left'; g.fillText(q[0] + ' ' + q[1], 14, y); g.textAlign = 'right'; g.fillText(q[2], w - 14, y); });
+    g.fillStyle = 'rgba(255,255,255,.07)'; for (var y = 31; y < 98; y += 3) g.fillRect(10, y, w - 20, 1);
+    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(w - 30, 66); g.lineTo(w - 22, 74); g.moveTo(w - 22, 66); g.lineTo(w - 30, 74); g.stroke(); /* a punched dent */
+    g.fillStyle = '#ff4fa8'; [14, w / 2, w - 14].forEach(function (x) { g.beginPath(); g.arc(x, 102, 2, 0, 7); g.fill(); }); }
+  function drawBench(g, w, h) {
+    g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(w / 2, h - 7, w / 2 - 4, 7, 0, 0, 7); g.fill();
+    g.fillStyle = '#9aa3ad'; [[12, 44], [w - 18, 44]].forEach(function (p) { g.fillRect(p[0], p[1], 6, h - p[1] - 8); }); g.fillRect(12, h - 22, w - 24, 4);
+    rr(g, 6, 6, w - 12, 30, 7); g.fillStyle = '#b8202e'; g.fill(); g.strokeStyle = '#5a0c14'; g.lineWidth = 2; g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 1.5; g.beginPath(); for (var x = 26; x < w - 14; x += 22) { g.moveTo(x, 10); g.lineTo(x, 32); } g.stroke();
+    rr(g, 2, 34, w - 4, 18, 6); g.fillStyle = '#d42a38'; g.fill(); g.strokeStyle = '#5a0c14'; g.lineWidth = 2; g.stroke(); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(10, 37, w - 20, 3);
+    g.fillStyle = '#ffe46a'; rr(g, w / 2 - 22, 13, 44, 15, 3); g.fill(); g.fillStyle = '#2a1a14'; g.font = '900 10px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('GAME', w / 2, 21); }
+  var EL = { board: null, bench: null };
+  function props() { var on = inA(), hst = host();
+    [['board', BRD, 'ahboard', drawBoard], ['bench', BEN, 'ahbench', drawBench]].forEach(function (q) { var e = EL[q[0]];
+      if (!on || !hst) { if (e && e.parentNode) e.remove(); EL[q[0]] = null; return; }
+      if (e && e.isConnected && e.parentNode === hst) return; if (e && e.parentNode) e.remove(); e = mk(q[1], q[2], q[3]); hst.appendChild(e); EL[q[0]] = e; av('prop:' + q[0]); }); }
+  function solids() { try { var D = D0(); if (!D || !D.block) return; var has = D.block.some(function (q) { return q.ah; }), want = typeof chN !== 'function' || chN() === 2;
+    if (want && !has) { [BRD.foot, BEN.foot].forEach(function (f) { var q = f.slice(); q.ah = 1; D.block.push(q); }); D.G = null; } else if (!want && has) { D.block = D.block.filter(function (q) { return !q.ah; }); D.G = null; } } catch (e) {} }
+  function spots() { var D = D0(); if (!D || !D.spots) return; D.spots = D.spots.filter(function (q) { return q.id !== BRD.id && q.id !== BEN.id; });
+    if (typeof chN === 'function' && chN() !== 2) return;
+    D.spots.push({ id: BRD.id, r: BRD.r.slice(), at: BRD.at.slice(), face: BRD.face, lab: 'Look' }, { id: BEN.id, r: BEN.r.slice(), at: BEN.at.slice(), face: BEN.face, lab: 'Rest' });
+    try { if (typeof glintQuiet === 'function') glintQuiet(D.id, [BRD.id, BEN.id]); } catch (e) {} }
+  var bn = 0;
+  function board() { bn++; av('board:' + bn); snd('tick', 0.45);
+    try { if (EL.board && EL.board.animate) EL.board.animate([{ filter: 'drop-shadow(0 3px 2px rgba(0,0,0,.45)) brightness(1)' }, { filter: 'drop-shadow(0 0 10px rgba(255,79,168,.95)) brightness(1.7)' }, { filter: 'drop-shadow(0 3px 2px rgba(0,0,0,.45)) brightness(1)' }], { duration: 520, iterations: 3 }); } catch (e) {}
+    talk(bn === 1 ? [['', '<p class="dim">An old high-score board off a game cabinet. Every top row says NLS. Somebody punched a dent into row two.</p>'], ['aoi', 'Nails put his name on every row. Even on games he never played.'], ['ryo', 'Give me ten minutes and a hundred yen.']]
+      : [['', '<p class="dim">The board blinks: NLS, NLS, NLS, NLS. The last row is still empty.</p>'], ['ryo', 'Row five has my name on it. Later.']]); return true; }
+  function rest() { var full = SAVE.hp >= MAXHP; av('rest:' + (full ? 'full' : 'hurt')); snd('place', 0.4);
+    talk(full ? [['aoi', 'You\u2019re not hurt. Sit for a second anyway.'], ['', '<p class="dim">Ryo sits on the red bench in front of the toll booth. The shutters rattle in the draft.</p>']]
+      : [['', '<p class="dim">Ryo drops onto the red bench. Aoi gets a cold soda out of the drink machine and pushes it into his hand.</p>'], ['aoi', 'Drink it. Then we move.']], function () {
+      if (full) return; var L1 = C2_HEAL_LBL; C2_HEAL_LBL = 'Cold soda\u2026'; try { c2Heal(0); } finally { C2_HEAL_LBL = L1; } av('rest:heal'); });
+    return true; }
+  A.board = board; A.rest = rest;
+  if (typeof c2Act === 'function') { var actA = c2Act; c2Act = function (a) { try { var s = String(a || '');
+      if (inA()) { if (s === BRD.id) { if (!busy()) board(); return; } if (s === BEN.id) { if (!busy()) rest(); return; } if (/^nq_gs_/.test(s)) hold('stall:' + s); }
+    } catch (e) { av('err:act:' + (e && e.message)); } return actA.apply(this, arguments); }; }
+  function gl() { if (typeof glintReg !== 'function' || typeof glintAt !== 'function') return false;
+    glintReg('aheld', function () { if (!inA()) return; glintAt(BRD.draw[0] + BRD.draw[2] / 2, BRD.draw[1] + 44, 'look', 'ah:board'); glintAt(BEN.draw[0] + BEN.draw[2] / 2, BEN.draw[1] + 30, 'look', 'ah:rest'); }); return true; }
+  if (!gl()) setTimeout(gl, 0);
+
+  /* ================= 4. the arcade's own floor plan ================= */
+  function css() { if (document.getElementById('aheldCss')) return; var st = document.createElement('style'); st.id = 'aheldCss';
+    st.textContent = '.lmap.amap rect{stroke-width:8}.lmap.amap rect.cur{stroke-width:18}.lmap.amap rect.pf{fill:rgba(20,14,10,.55);stroke:rgba(216,185,138,.45);stroke-width:4}.lmap.amap text{font-size:78px}.lmap.amap text.sm{font-size:46px}'
+      + '.lmap.amap circle.you{stroke-width:8}.lmap.amap circle.dr{stroke-width:8}.pnote b.yo{color:#ffd34d}.pnote b.bs{color:#d2a0ff}'; document.head.appendChild(st); }
+  function amap() { var cur = room(), rx = W.ryo ? W.ryo.x : 640, ry = W.ryo ? W.ryo.y : 820, D = D0();
+    var h = '<div class="pmap lmap amap"><svg viewBox="40 60 3520 900" preserveAspectRatio="xMidYMid meet" aria-label="Ginko Sh\u014dtengai Arcade floor plan">';
+    ZONES.forEach(function (z) { var isCur = cur === 'arcade' && rx >= z[2] && rx < z[3];
+      h += '<rect class="seen' + (isCur ? ' cur' : '') + (z[0] === 'booth' ? ' boss' : '') + '" x="' + z[2] + '" y="130" width="' + (z[3] - z[2]) + '" height="760" rx="18"/>'; });
+    ((D && D.block) || []).forEach(function (q) { if (q.ah) return; h += '<rect class="pf" x="' + q[0] + '" y="' + q[1] + '" width="' + Math.max(8, q[2] - q[0]) + '" height="' + Math.max(8, q[3] - q[1]) + '"/>'; });
+    var f = BEN.foot; h += '<rect class="seen safe" x="' + (f[0] - 20) + '" y="' + (f[1] - 30) + '" width="' + (f[2] - f[0] + 40) + '" height="' + (f[3] - f[1] + 60) + '" rx="10"/>';
+    var b = BRD.foot; h += '<rect class="pf" x="' + b[0] + '" y="' + b[1] + '" width="' + (b[2] - b[0]) + '" height="' + (b[3] - b[1]) + '"/>';
+    ZONES.forEach(function (z) { h += '<text x="' + ((z[2] + z[3]) / 2) + '" y="560">' + z[1] + '</text>'; });
+    h += '<text class="sm" x="' + ((f[0] + f[2]) / 2) + '" y="' + (f[3] + 70) + '">Rest</text>';
+    h += '<circle class="dr ex" cx="640" cy="905" r="30"/>';
+    if (cur === 'arcade') h += '<circle class="you" cx="' + Math.round(rx) + '" cy="' + Math.round(ry) + '" r="40"/>';
+    av('map:open');
+    return h + '</svg></div><p class="pnote">Ginko Sh\u014dtengai Arcade \u00b7 <b class="yo">\u25cf</b> you \u00b7 <b class="sf">\u25a0</b> rest bench \u00b7 <b class="bs">\u25a0</b> Nails\u2019 toll booth. Leave by the front door.</p>'; }
+  A.map = amap;
+  if (typeof c2Map === 'function') { var mapA = c2Map; c2Map = function () { try { if (inA()) { css(); return amap(); } } catch (e) { av('err:map:' + (e && e.message)); } return mapA.apply(this, arguments); }; }
+
+  var popA = c2Pop; c2Pop = function () { var r = popA.apply(this, arguments); try { if (room() === 'arcade') { solids(); spots(); if (typeof tagsBuild === 'function') tagsBuild(); } props(); } catch (e) { av('err:pop:' + (e && e.message)); } return r; };
+  if (typeof c2Frame === 'function') { var frA = c2Frame, frT = 0; c2Frame = function () { var r = frA.apply(this, arguments); try { var t = Date.now(); if (t - frT > 400) { frT = t; props(); } } catch (e) {} return r; }; }
+  av('on');
+  } catch (eAll) { try { root.__AHELD_ERR = (eAll && eAll.stack) || String(eAll); ev('world:aheld:err:init:' + (eAll && eAll.message)); } catch (e2) {} }
+})(window);
+/* AHELD_END */
 /* LIFT_BEGIN (GGD-384, Erik Dec 14, 2026): Masa's depot stakes, "The Lift", on EVERY route (docs/BUILDING_STANDARD.md section 19, items 1-9).
  * Masa runs night freight up the lift to the Tower roof ("Up. Always up."). Same pattern as Ch1's hush (LIB_HUSH / HUSH_BOSS {hpPerLost 5, freeAt 2}).
  *  FAIL (a shipment goes up, live, with a line and a chip bump): a Rider patrol in a dock room (yard, loading bay, crate stacks, bike bay) spots Ryo
