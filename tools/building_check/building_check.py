@@ -719,6 +719,12 @@ async def main():
                 for ck, stt, info in (SK.run(a.site, a.building).get(a.building) or {}).get('items', []): rep.add('stakes', ck.split('/', 1)[1], stt, info)
                 ran.append('building stakes (section 19): declaration in buildings.json, two-way, cap, live + recap, Library bar, hooks found in index.html (static, stakes.py)')
             except Exception as e: rep.add('stakes', 'stakes_check_crashed', 'WARN', repr(e)[:200])
+            try:  # section 20 Prop readability (props.py): is/reads_as, hero close-ups, flat boxes, neat stacking, no perching, yen locale
+                import props as PR
+                def _padd(name, status, info, room=''): rep.add('props', name, status, info, room)
+                await PR.check(pg, J, a.site, a.building, _padd, os.path.join(a.site, 'review', 'props'))
+                ran.append('prop readability (section 20): is + reads_as on every prop, 3x hero close-ups in review/props/ (review unlabeled), flat-box detector, neat stacking, no perched props, yen locale (props.py)')
+            except Exception as e: rep.add('props', 'props_check_crashed', 'WARN', repr(e)[:200])
             rep.add('brand', 'no_fox_fire_branding', 'PASS' if not fx else 'FAIL', fx[:5])
             ran.append('branding scan of room names, labels, lines and Map text')
             new_err = [e for e in errs if 'favicon' not in e]

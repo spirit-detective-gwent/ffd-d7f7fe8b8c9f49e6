@@ -514,7 +514,594 @@
      "c2CwStart()"
     ]
    }
-  }
+  },
+  "props": [
+   {
+    "id": "teller_window",
+    "room": "cacage",
+    "bbox": [
+     180,
+     62,
+     450,
+     174
+    ],
+    "is": "barred teller window with a TELLER sign",
+    "reads_as": [
+     "steel bars over dark glass",
+     "brass cash tray",
+     "TELLER · CAGE plate"
+    ],
+    "key": true
+   },
+   {
+    "id": "counter",
+    "room": "cacage",
+    "bbox": [
+     190,
+     290,
+     430,
+     60
+    ],
+    "is": "wooden teller counter",
+    "reads_as": [
+     "varnished top with a front lip",
+     "dark side panel"
+    ],
+    "key": true,
+    "abuts": [
+     "safe"
+    ]
+   },
+   {
+    "id": "counter_cash",
+    "room": "cacage",
+    "items": [
+     [
+      214,
+      270
+     ],
+     [
+      268,
+      270
+     ],
+     [
+      322,
+      270
+     ],
+     [
+      376,
+      270
+     ]
+    ],
+    "size": [
+     48,
+     20
+    ],
+    "is": "banded yen bundle",
+    "reads_as": [
+     "a paper band across the middle",
+     "fine note edges down the side",
+     "cream top note with a yen mark"
+    ],
+    "key": true,
+    "cash": true,
+    "group": "counter_cash"
+   },
+   {
+    "id": "counting_machine",
+    "room": "cacage",
+    "bbox": [
+     440,
+     262,
+     80,
+     28
+    ],
+    "is": "bill counting machine",
+    "reads_as": [
+     "green LCD count window",
+     "dark casing",
+     "output slot"
+    ],
+    "sits_on": [
+     "counter"
+    ]
+   },
+   {
+    "id": "safe",
+    "room": "cacage",
+    "bbox": [
+     110,
+     300,
+     130,
+     140
+    ],
+    "is": "steel safe",
+    "reads_as": [
+     "combination dial with tick marks",
+     "brass handle",
+     "riveted door frame"
+    ],
+    "key": true,
+    "abuts": [
+     "counter"
+    ]
+   },
+   {
+    "id": "lockers",
+    "room": "cacage",
+    "bbox": [
+     650,
+     252,
+     150,
+     108
+    ],
+    "is": "three metal lockers",
+    "reads_as": [
+     "louvre vents",
+     "handles",
+     "numbers 11-13"
+    ],
+    "key": true
+   },
+   {
+    "id": "rug",
+    "room": "cacage",
+    "bbox": [
+     290,
+     470,
+     320,
+     220
+    ],
+    "is": "patterned rug",
+    "reads_as": [
+     "border band",
+     "woven pattern"
+    ],
+    "floor": true
+   },
+   {
+    "id": "count_table",
+    "room": "cacage",
+    "bbox": [
+     340,
+     520,
+     220,
+     80
+    ],
+    "is": "counting table",
+    "reads_as": [
+     "wooden top",
+     "apron edge"
+    ],
+    "key": true
+   },
+   {
+    "id": "table_cash",
+    "room": "cacage",
+    "items": [
+     [
+      354,
+      500
+     ],
+     [
+      412,
+      500
+     ],
+     [
+      470,
+      500
+     ]
+    ],
+    "size": [
+     50,
+     20
+    ],
+    "is": "banded yen bundle",
+    "reads_as": [
+     "a paper band across the middle",
+     "fine note edges down the side",
+     "cream top note with a yen mark"
+    ],
+    "cash": true,
+    "sits_on": [
+     "count_table"
+    ]
+   },
+   {
+    "id": "table_machine",
+    "room": "cacage",
+    "bbox": [
+     526,
+     502,
+     30,
+     26
+    ],
+    "is": "little hand counter",
+    "reads_as": [
+     "dark body",
+     "red button"
+    ],
+    "sits_on": [
+     "count_table"
+    ],
+    "abuts": [
+     "table_cash_2"
+    ]
+   },
+   {
+    "id": "crate_a",
+    "room": "cacage",
+    "bbox": [
+     650,
+     726,
+     74,
+     54
+    ],
+    "is": "wooden crate",
+    "reads_as": [
+     "plank slats",
+     "cross brace"
+    ]
+   },
+   {
+    "id": "crate_b",
+    "room": "cacage",
+    "bbox": [
+     724,
+     738,
+     64,
+     42
+    ],
+    "is": "wooden crate",
+    "reads_as": [
+     "plank slats",
+     "cross brace"
+    ]
+   },
+   {
+    "id": "crate_c",
+    "room": "cacage",
+    "bbox": [
+     650,
+     672,
+     74,
+     54
+    ],
+    "is": "FLOAT crate on a crate",
+    "reads_as": [
+     "plank slats",
+     "FLOAT label"
+    ],
+    "sits_on": [
+     "crate_a"
+    ]
+   },
+   {
+    "id": "mop_bucket",
+    "room": "cacage",
+    "bbox": [
+     130,
+     646,
+     78,
+     64
+    ],
+    "is": "yellow mop bucket",
+    "reads_as": [
+     "tapered yellow body",
+     "blue water",
+     "wringer handle"
+    ]
+   },
+   {
+    "id": "cash_cart",
+    "room": "cacage",
+    "bbox": [
+     690,
+     470,
+     100,
+     66
+    ],
+    "is": "steel cash cart",
+    "reads_as": [
+     "rail top",
+     "wheels",
+     "cash well"
+    ]
+   },
+   {
+    "id": "cart_cash",
+    "room": "cacage",
+    "items": [
+     [
+      706,
+      492
+     ],
+     [
+      742,
+      492
+     ]
+    ],
+    "size": [
+     32,
+     20
+    ],
+    "is": "banded yen bundle",
+    "reads_as": [
+     "a paper band across the middle",
+     "fine note edges down the side",
+     "cream top note with a yen mark"
+    ],
+    "cash": true,
+    "sits_on": [
+     "cash_cart"
+    ]
+   },
+   {
+    "id": "monitor_rack",
+    "room": "cacam",
+    "bbox": [
+     206,
+     94,
+     488,
+     150
+    ],
+    "is": "steel monitor rack",
+    "reads_as": [
+     "shelf rails",
+     "upright posts"
+    ],
+    "key": true
+   },
+   {
+    "id": "monitors",
+    "room": "cacam",
+    "items": [
+     [
+      214,
+      100
+     ],
+     [
+      334,
+      100
+     ],
+     [
+      454,
+      100
+     ],
+     [
+      574,
+      100
+     ],
+     [
+      214,
+      170
+     ],
+     [
+      334,
+      170
+     ],
+     [
+      454,
+      170
+     ],
+     [
+      574,
+      170
+     ]
+    ],
+    "size": [
+     108,
+     62
+    ],
+    "is": "CRT security monitor",
+    "reads_as": [
+     "bezel and glass",
+     "scanlines",
+     "CAM label"
+    ],
+    "key": true,
+    "sits_on": [
+     "monitor_rack"
+    ]
+   },
+   {
+    "id": "control_desk",
+    "room": "cacam",
+    "bbox": [
+     190,
+     300,
+     520,
+     66
+    ],
+    "is": "control desk",
+    "reads_as": [
+     "switch panel",
+     "indicator lights",
+     "tape mug"
+    ],
+    "key": true,
+    "abuts": [
+     "server_rack",
+     "chair"
+    ]
+   },
+   {
+    "id": "chair",
+    "room": "cacam",
+    "bbox": [
+     328,
+     362,
+     44,
+     62
+    ],
+    "is": "office swivel chair",
+    "reads_as": [
+     "seat and back",
+     "five-star base"
+    ],
+    "abuts": [
+     "control_desk"
+    ]
+   },
+   {
+    "id": "server_rack",
+    "room": "cacam",
+    "bbox": [
+     110,
+     300,
+     90,
+     170
+    ],
+    "is": "recorder rack",
+    "reads_as": [
+     "rack units with slots",
+     "status LEDs"
+    ],
+    "abuts": [
+     "control_desk"
+    ]
+   },
+   {
+    "id": "tape_deck",
+    "room": "cacam",
+    "bbox": [
+     700,
+     380,
+     90,
+     150
+    ],
+    "is": "reel-to-reel tape deck",
+    "reads_as": [
+     "two reels",
+     "REC lamp",
+     "button row"
+    ],
+    "key": true
+   },
+   {
+    "id": "tape_shelves",
+    "room": "cacam",
+    "bbox": [
+     720,
+     250,
+     90,
+     122
+    ],
+    "is": "shelves of tape cassettes",
+    "reads_as": [
+     "coloured spines",
+     "shelf lines"
+    ]
+   },
+   {
+    "id": "tape_stack",
+    "room": "cacam",
+    "items": [
+     [
+      706,
+      568
+     ],
+     [
+      706,
+      554
+     ],
+     [
+      706,
+      540
+     ]
+    ],
+    "size": [
+     50,
+     14
+    ],
+    "is": "stacked tape cases",
+    "reads_as": [
+     "case spines",
+     "yellow label strip"
+    ],
+    "group": "tape_stack"
+   },
+   {
+    "id": "cartons",
+    "room": "cacam",
+    "items": [
+     [
+      130,
+      700
+     ],
+     [
+      130,
+      650
+     ]
+    ],
+    "size": [
+     100,
+     50
+    ],
+    "is": "cardboard cartons, squared",
+    "reads_as": [
+     "brown board with tape seam",
+     "TAPES label"
+    ],
+    "group": "cartons",
+    "sits_on": [
+     "cartons_0"
+    ]
+   },
+   {
+    "id": "crt_cart",
+    "room": "cacam",
+    "bbox": [
+     646,
+     724,
+     98,
+     36
+    ],
+    "is": "steel cart",
+    "reads_as": [
+     "rail top",
+     "wheels"
+    ]
+   },
+   {
+    "id": "crt_on_cart",
+    "room": "cacam",
+    "bbox": [
+     660,
+     700,
+     70,
+     28
+    ],
+    "is": "old CRT on a cart",
+    "reads_as": [
+     "glass",
+     "bezel",
+     "teal glow"
+    ],
+    "sits_on": [
+     "crt_cart"
+    ]
+   },
+   {
+    "id": "waste_bin",
+    "room": "cacam",
+    "bbox": [
+     120,
+     520,
+     56,
+     84
+    ],
+    "is": "waste bin with a red rag",
+    "reads_as": [
+     "round rim",
+     "red cloth"
+    ]
+   }
+  ],
+  "props_block": [
+   "HOUSE_BEGIN",
+   "HOUSE_END"
+  ]
  },
  "gc_back": {
   "name": "Neon Game Center back rooms",
