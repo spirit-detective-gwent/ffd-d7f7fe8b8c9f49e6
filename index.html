@@ -69274,7 +69274,7 @@ IZ_B.ok = true; }
   P6.PKEY.gcback = function () { return E().seal_game ? 'open' : 'lock'; };
   P6.OPEN.gc = function () { return true; };
   P6.BT.gcback = { name: 'Neon Game Center \u00b7 prize room', lights: [[360, 110, '255,200,90', 100, 0.3, 'lamp']] };
-  P6.innerBack.gcback = function () { enterRoom('gc', [1120, 300, 0]); };
+  P6.innerBack.gcback = function () { enterRoom('gc', [1100, 275, 1]); }; /* GGD-388 D5: land on the strip of floor under the staff door (the old 1120,300 was inside the Scores board), Aoi beside Ryo */
   P6.innerDoor = P6.innerDoor || {}; P6.innerDoor.gc = TOWN_DOORS.gc;
   /* J().arc v2 (v6564-arcade): best/tier/g/tok/spent as before, + paid (tokens paid from best scores), rep (repeat-run tokens),
      hs (your board entries), ini (last initials). v1 saves migrate: Neon Ring Flight (rings) became Chuo Crisis (gun); every game was
@@ -69316,7 +69316,9 @@ IZ_B.ok = true; }
     return { best: a.best[id] | 0, tokens: tok, note: note, medal: a.tier[id] | 0 };
   }
   P6.cab = cab; P6.cabEnd = cabEnd;
-  Object.keys(CAB_X).forEach(function (k) { ACT['j6_cab_' + k] = function () { return cab(k); }; });
+  /* GGD-388 D5: each cabinet says one short line the first time it is tapped (BUILDING_STANDARD 11: every interactable has its own line) */
+  var CAB_LN = { shooter: ['ryo', 'A space shooter. One yen a play.'], fighter: ['ryo', 'A fighting game. Finally, something I know.'], ember: ['aoi', 'Ember Run. Keep moving and watch the timer.'], gun: ['ryo', 'A light-gun game. Point, shoot, reload.'], street: ['aoi', 'A racing game. Jin holds the best time here too.'] }, CAB_SAID = {};
+  Object.keys(CAB_X).forEach(function (k) { ACT['j6_cab_' + k] = function () { if (!CAB_SAID[k] && !busy() && CAB_LN[k]) { CAB_SAID[k] = 1; try { if (typeof comment === 'function') comment([CAB_LN[k]]); } catch (eC) {} } return cab(k); }; });
   /* the prize counter: tokens for cosmetics only. The run's gang uniform lives here now (the Punks' yankii set on a Nails run). */
   /* v6568-tourney: each gang's 2 uniform SETS (a Ryo + Aoi pair each; FFF_UNISETS). Bought yankiis stays yours and wearable, it just isn't stocked here. */
   var UNI_COST = 14; var UNI = { arc: [['of_yankii', 'yankii', UNI_COST], ['of_yankiil', 'yankiil', UNI_COST]], neo: [['of_suit', 'suit', UNI_COST], ['of_kitsune', 'kitsune', UNI_COST]], bat: [['of_hoodie', 'hoodie', UNI_COST], ['of_yuhappi', 'yuhappi', UNI_COST]], dep: [['of_rider', 'rider', UNI_COST], ['of_nightrun', 'nightrun', UNI_COST]] };
@@ -81254,8 +81256,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
 
   /* ---------------- 1. the rooms behind the staff door ---------------- */
   var CARD_SP = [
-    { id: 'jb_d_prize', r: [440, 120, 560, 250], at: [500, 300], face: 3, lab: function () { return st().bq >= 4 ? 'Prize room' : st().bq >= 3 ? 'Keypad' : 'Staff door'; } },
-    { id: 'jb_d_cam', r: [884, 330, 910, 450], at: [850, 390], face: 2, lab: 'Camera room' },
+    { id: 'jb_door_prize', r: [440, 120, 560, 250], at: [500, 300], face: 3, lab: function () { return st().bq >= 4 ? 'Prize room' : st().bq >= 3 ? 'Keypad' : 'Staff door'; } },
+    { id: 'jb_door_cam', r: [884, 330, 910, 450], at: [850, 390], face: 2, lab: 'Camera room' },
     { id: 'jb_s_shoe', r: [360, 420, 640, 620], at: [500, 670], face: 3, lab: 'Look' },
     { id: 'jb_l_iou', r: [120, 300, 260, 380], at: [190, 430], face: 3, lab: 'Read' },
     { id: 'jb_l_rules', r: [700, 140, 830, 210], at: [765, 300], face: 3, lab: 'Read' }];
@@ -81265,7 +81267,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     { id: 'jb_l_tape', r: [620, 262, 700, 412], at: [590, 450], face: 2, lab: 'Read' },
     { id: 'jb_loop', r: [100, 270, 170, 360], at: [190, 410], face: 3, lab: 'Loop the feed' }];
   P6.roomDef('gccam', 'Neon Game Center \u00b7 camera room', 'ck_backroom', { w: 800, h: 900, block: [[200, 262, 600, 358], [620, 262, 700, 412], [110, 280, 160, 350]], spots: CAM_SP });
-  try { var GCD = INT[C2R.gc]; if (GCD && !GCD._jb) { GCD._jb = 1; GCD.spots.push({ id: 'jb_l_flyer', r: [1150, 560, 1190, 640], at: [1110, 600], face: 2, lab: 'Read' }); }
+  try { var GCD = INT[C2R.gc]; if (GCD && !GCD._jb) { GCD._jb = 1; GCD.spots.push({ id: 'jb_l_flyer', r: [1150, 560, 1190, 640], at: [1165, 530], face: 0, lab: 'Read' }); /* GGD-388 D5: stand point off the medal pusher's footprint */ }
     var GBD = INT[C2R.gcback]; if (GBD && !GBD._jb) { GBD._jb = 1; GBD.spots.push({ id: 'jb_l_token', r: [130, 60, 210, 180], at: [170, 280], face: 3, lab: 'Read' }); } } catch (eS) { evj('err:spots:' + (eS && eS.message)); }
   P6.SURF.gccard = 'wood'; P6.SURF.gccam = 'concrete';
   try { var AMBX = root.FFF_AMB_X; AMBX.gccard = { top: 'rgba(255,200,120,.20)', bot: 'rgba(40,10,20,.34)', rain: 0, motes: 6, lamps: [[500, 220, '255,220,150', 80, 0.32, 'lamp']] };
@@ -81273,7 +81275,9 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   P6.OPEN.gccard = function () { return nailsRun() || jbRun(); }; P6.OPEN.gccam = function () { return nailsRun() || jbRun(); };
   P6.PKEY.gccard = function () { return 'b' + Math.min(4, st().bq | 0); }; P6.PKEY.gccam = function () { return 'c' + (opDown() ? 0 : 1); };
   P6.BT.gccard = { name: 'Neon Game Center \u00b7 card room', lights: [[360, 110, '255,220,150', 100, 0.3, 'lamp']] }; P6.BT.gccam = { name: 'Neon Game Center \u00b7 camera room', lights: [[360, 110, '120,200,255', 100, 0.3, 'neon']] };
-  P6.innerBack.gccard = function () { P6.enterRoom('gc', [1120, 300, 0]); }; P6.innerBack.gccam = function () { P6.enterRoom('gccard', [850, 390, 1]); };
+  P6.innerBack.gccard = function () { P6.enterRoom('gc', [1100, 275, 1]); };
+  /* GGD-388 D5: on the House Rules run the prize room is reached through the card room, so its exit goes back there (the flag also covers the visit where Jin falls) */
+  (function () { var gb0 = P6.innerBack.gcback; P6.innerBack.gcback = function () { if (active() || JB.viaCard) { JB.viaCard = 0; P6.enterRoom('gccard', [500, 300, 1]); return; } return gb0.apply(this, arguments); }; })(); P6.innerBack.gccam = function () { P6.enterRoom('gccard', [850, 390, 1]); };
   /* ---------------- the two new rooms, code-painted once per entry (FFF_S2P.p6 painters, same ink + cel kit as the floor and the prize room) ---------------- */
   (function () { var S2P = root.FFF_S2P, H = S2P && S2P.p6H, PP = S2P && S2P.p6; if (!H || !PP) { evj('paint:skip'); return; }
     var box = H.box, ell = H.ell, tx = H.tx, glowAt = H.glowAt, neonLine = H.neonLine, carpet = H.carpet, shellWalls = H.shellWalls, chair = H.chair, INK = H.INK;
@@ -81456,10 +81460,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (a === 'jb_s_shoe') { if (busy()) return true; if ((st().bq | 0) === 1) bqDo(1); else talk([['', '<p class="dim">A stacked shoe. The house hand, all night.</p>']]); return true; }
     if (a === 'jb_s_mon') { if (busy()) return true; if (!opDown()) { talk([['aoi', '{quiet}The operator\u2019s right there. Put him down first.{/quiet}']]); return true; } if ((st().bq | 0) === 2) bqDo(2); else talk([['', '<p class="dim">Dead screens. The floor, the cashier, the card room, the prize room. Nobody watching.</p>']]); return true; }
     if (a === 'jb_loop') { if (busy()) return true; return jbLoop(); }
-    if (a === 'jb_d_cam') { if (busy()) return true; P6.enterRoom('gccam', [400, 820, 3]); return true; }
-    if (a === 'jb_d_prize') { if (busy()) return true; var b = st().bq | 0;
-      if (b >= 4) { P6.enterRoom('gcback', [500, 820, 3]); return true; }
-      if (b === 3) { bqDo(3, function () { later(300, function () { whenFree(function () { P6.enterRoom('gcback', [500, 820, 3]); }); }); }); return true; }
+    if (a === 'jb_door_cam') { if (busy()) return true; P6.enterRoom('gccam', [400, 820, 3]); return true; }
+    if (a === 'jb_door_prize') { if (busy()) return true; var b = st().bq | 0;
+      if (b >= 4) { JB.viaCard = 1; P6.enterRoom('gcback', [500, 820, 3]); return true; }
+      if (b === 3) { bqDo(3, function () { later(300, function () { whenFree(function () { JB.viaCard = 1; P6.enterRoom('gcback', [500, 820, 3]); }); }); }); return true; }
       talk([['', '<p class="dim">STAFF ONLY. A keypad. The code changes every night.</p>']].concat(b < 1 ? [['aoi', 'The boards on the floor. Every one says his name. Start there.']] : b < 2 ? [['ryo', 'The dealers come and go through here. They know where it\u2019s kept.']] : [['aoi', 'The camera room. If he sends the code anywhere, it\u2019s there.']])); return true; }
     if (a === 'j6_gc_seal' && stg() === 'won' && !E().seal_game) { if (busy()) return true; takeMedal(); return true; }
     return null; }
@@ -81710,6 +81714,25 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   evj('ready');
   } catch (e) { try { root.__JB_ERR = (e && e.stack) || String(e); ev('world:jb:err:init:' + (e && e.message)); } catch (e1) {} }
 })();
+/* GCB (GGD-388 D5, Erik Dec 15, 2026): Neon Game Center floor and back rooms (gc, gcback, gccard, gccam) follow BUILDING_STANDARD.
+ * 1. Every interactable sparkles (one glint per spot; doors, exits and talk bubbles get none). */
+(function (root) { 'use strict';
+  try {
+  if (typeof c2Room !== 'function') return;
+  var G = root.FFF_GCB = { v: 1 }, ROOMS = { gc: 1, gcback: 1, gccard: 1, gccam: 1 };
+  var DOOR = /^(exit|j6_gc_staff|jb_door_.*|.*_door$|.*door.*|.*_exit$)$/;
+  function room() { try { return c2Room(); } catch (e) { return ''; } }
+  function inG() { try { return (typeof chN !== 'function' || chN() === 2) && !!ROOMS[room()]; } catch (e) { return false; } }
+  G.inG = inG; G.DOOR = DOOR;
+  function gl() { if (typeof glintReg !== 'function' || typeof glintAt !== 'function') return false;
+    glintReg('gcb', function () { if (!inG()) return; var D = INT[C2R[room()]]; if (!D || !D.spots) return;
+      D.spots.forEach(function (s) { if (!s || !s.r || DOOR.test(s.id)) return; var lab = typeof s.lab === 'function' ? s.lab() : s.lab; if (lab === 'Talk') return;
+        var cx = (s.r[0] + s.r[2]) / 2, cy = s.r[1] + Math.min(40, (s.r[3] - s.r[1]) / 2); glintAt(cx, cy, 'look', 'gcb:' + s.id); }); }); return true; }
+  function glTry() { try { return gl(); } catch (e) { return false; } } /* the glint registry is set up further down the file: register on the next tick */
+  setTimeout(function () { if (!glTry()) setTimeout(glTry, 500); }, 0);
+  /*GCB_MORE*/
+  } catch (eAll) { try { root.__GCB_ERR = (eAll && eAll.stack) || String(eAll); ev('world:gcb:err:init:' + (eAll && eAll.message)); } catch (e2) {} }
+})(window);
 /* JB_END */
 /* CA_BEGIN */
 /* FFF_CA (casino-arc): Nails' route from the end of debrief 3 to the Four Corners turn-in (design: /workspace/goda-plan/NAILS_ROUTE_FULL_DRAFT.md 4-8 + revisions,

@@ -39,8 +39,8 @@
 
   /* ---------------- 1. the rooms behind the staff door ---------------- */
   var CARD_SP = [
-    { id: 'jb_d_prize', r: [440, 120, 560, 250], at: [500, 300], face: 3, lab: function () { return st().bq >= 4 ? 'Prize room' : st().bq >= 3 ? 'Keypad' : 'Staff door'; } },
-    { id: 'jb_d_cam', r: [884, 330, 910, 450], at: [850, 390], face: 2, lab: 'Camera room' },
+    { id: 'jb_door_prize', r: [440, 120, 560, 250], at: [500, 300], face: 3, lab: function () { return st().bq >= 4 ? 'Prize room' : st().bq >= 3 ? 'Keypad' : 'Staff door'; } },
+    { id: 'jb_door_cam', r: [884, 330, 910, 450], at: [850, 390], face: 2, lab: 'Camera room' },
     { id: 'jb_s_shoe', r: [360, 420, 640, 620], at: [500, 670], face: 3, lab: 'Look' },
     { id: 'jb_l_iou', r: [120, 300, 260, 380], at: [190, 430], face: 3, lab: 'Read' },
     { id: 'jb_l_rules', r: [700, 140, 830, 210], at: [765, 300], face: 3, lab: 'Read' }];
@@ -182,8 +182,8 @@
     if (a === 'j6_gc_board' && active() && (st().bq | 0) === 0) { if (busy()) return true; bqDo(0); return true; }
     if (a === 'jb_s_shoe') { if (busy()) return true; if ((st().bq | 0) === 1) bqDo(1); else talk([['', '<p class="dim">A stacked shoe. The house hand, all night.</p>']]); return true; }
     if (a === 'jb_s_mon') { if (busy()) return true; if (!camsOff()) { talk([['aoi', '{quiet}The operator\u2019s right there. Put him down first.{/quiet}']]); return true; } if ((st().bq | 0) === 2) bqDo(2); else talk([['', '<p class="dim">Dead screens. The floor, the cashier, the card room, the prize room. Nobody watching.</p>']]); return true; }
-    if (a === 'jb_d_cam') { if (busy()) return true; P6.enterRoom('gccam', [400, 820, 3]); return true; }
-    if (a === 'jb_d_prize') { if (busy()) return true; var b = st().bq | 0;
+    if (a === 'jb_door_cam') { if (busy()) return true; P6.enterRoom('gccam', [400, 820, 3]); return true; }
+    if (a === 'jb_door_prize') { if (busy()) return true; var b = st().bq | 0;
       if (b >= 4) { P6.enterRoom('gcback', [500, 820, 3]); return true; }
       if (b === 3) { bqDo(3, function () { later(300, function () { whenFree(function () { P6.enterRoom('gcback', [500, 820, 3]); }); }); }); return true; }
       talk([['', '<p class="dim">STAFF ONLY. A keypad. The code changes every night.</p>']].concat(b < 1 ? [['aoi', 'The boards on the floor. Every one says his name. Start there.']] : b < 2 ? [['ryo', 'The dealers come and go through here. They know where it\u2019s kept.']] : [['aoi', 'The camera room. If he sends the code anywhere, it\u2019s there.']])); return true; }
