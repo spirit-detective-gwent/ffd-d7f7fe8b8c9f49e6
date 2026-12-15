@@ -57131,7 +57131,7 @@ function camPan(to, o, done) {
     var gm = /^nq_gs_(n\d)$/.exec(a); if (gm) { try { return root.FFF_GINKO.isOpen(gm[1]); } catch (e) { return false; } }
     if (a === 'nq_bandai') return !!E().seal_sento; if (/^nq_lore_/.test(a)) return nailsRun() || true; return true; }
   if (typeof c2Tags === 'function') { var tags0N = c2Tags; c2Tags = function (id, D) { var out = tags0N.apply(this, arguments); try { if (out && on()) { out = out.filter(function (t) { return !t || !t.key || t.key.indexOf(':nq_') < 0 || tagOk(id, t.key); });
-      out.forEach(function (t) { if (t && t.key && /:nq_udon_order$/.test(t.key)) { t.obj = null; t.walkUp = true; } }); /* GGD-317: no cyan highlight box over Oda-san's counter; he is a plain Talk tag (tap him or the pill) */ } } catch (e) {} return out; }; }
+      out.forEach(function (t) { if (t && t.key && /:nq_udon_order$/.test(t.key)) { t.obj = null; t.walkUp = true; } if (t && t.key && /:(nq_w_staff|nq_w_back_sentoU|nq_w_back_sentoK|nq_w_up|nq_w_chute)$/.test(t.key)) { t.silent = 1; t.walkUp = true; } }); /* GGD-317: no cyan highlight box over Oda-san's counter; he is a plain Talk tag (tap him or the pill) */ } } catch (e) {} return out; }; }
   if (typeof c2Sig === 'function') { var sig0 = c2Sig; c2Sig = function () { var s = sig0.apply(this, arguments); try { if (on()) { var n = NS(); s += ':nq' + (n.udon ? 1 : 0) + (stg('cold') | 0) + (qDone('cold') ? 1 : 0) + (E().seal_sento ? 1 : 0) + (root.FFF_GINKO ? ['n1', 'n2', 'n3', 'n4'].map(function (q) { return root.FFF_GINKO.isOpen(q) ? 1 : 0; }).join('') : ''); } } catch (e) {} return s; }; }
   /* no ambush openers on contested ground before Four Corners (nobody's crew yet) */
   function noAmb(q) { try { if (!on() || E().run_fac || !inTown()) return false; var T = root.FFF_C2TURF, s = q && (q.s || q); if (!T || !s) return false; return !!((T.borderAt && T.borderAt(s.x, s.y)) || (T.contestAt && T.contestAt(s.x, s.y))); } catch (e) { return false; } }
@@ -57253,11 +57253,11 @@ function camPan(to, o, done) {
     try { SWC[SD.src + '?v=' + BUILD] = SCV; } catch (eS) {} try { veilShow(); } catch (eV) {} }
   /* Persona-style fog: the far rooms stay dark until you walk round to them (static divs, one cheap check per frame while inside) */
   var VEIL = [{ r: [1610, 290, 2320, 1345], open: function (x, y) { return x > 1480; } },
-    { r: [800, 290, 1600, 830], open: function (x, y) { return y < 830 && x < 1660 && x > 790; } }, { r: [80, 290, 800, 830], open: function (x, y) { return y < 830 && x < 790; } }];
+    { r: [800, 290, 1600, 830], open: function (x, y) { return y < 1000 && x < 1660 && x > 790; } }, { r: [80, 290, 800, 830], open: function (x, y) { return y < 1000 && x < 790; } }];
   function veilShow() { var m = document.getElementById('wimap'); if (!m) return; var done = E().nqVeil || {};
     VEIL.forEach(function (v, i) { var d = document.getElementById('nqveil' + i); if (done[i]) { if (d) d.remove(); return; }
       if (!d) { d = document.createElement('div'); d.id = 'nqveil' + i; d.className = 'nqveil'; }
-      d.style.cssText = 'position:absolute;left:' + v.r[0] + 'px;top:' + v.r[1] + 'px;width:' + (v.r[2] - v.r[0]) + 'px;height:' + (v.r[3] - v.r[1]) + 'px;z-index:8800;pointer-events:none;background:#0b0910;box-shadow:0 0 60px 40px #0b0910;transition:opacity .9s ease';
+      d.style.cssText = 'position:absolute;left:' + v.r[0] + 'px;top:' + v.r[1] + 'px;width:' + (v.r[2] - v.r[0]) + 'px;height:' + (v.r[3] - v.r[1]) + 'px;z-index:8800;pointer-events:none;background:rgba(11,9,16,.5);box-shadow:none;transition:opacity .9s ease';
       if (d.parentNode !== m) m.appendChild(d); }); }
   function veilTick() { if (room() !== 'sento' || !W.ryo) return; var e = E(), x = W.ryo.x, y = W.ryo.y; e.nqVeil = e.nqVeil || {};
     for (var i = 0; i < VEIL.length; i++) { if (e.nqVeil[i] || !VEIL[i].open(x, y)) continue; e.nqVeil[i] = 1; sv(); var d = document.getElementById('nqveil' + i);
@@ -57285,7 +57285,7 @@ function camPan(to, o, done) {
     sentoU: [{ r: [1170, 410, 1230, 550], k: 'uKey', say: [['aoi', 'Stair door. Locked from this side.'], ['ryo', 'Somebody in this place has a key.']] }],
     sentoK: [{ r: [1690, 810, 1830, 910], k: 'kGuard', say: [['aoi', 'His boys are standing in the way.']], soft: 1 }, { r: [1170, 410, 1230, 550], k: 'kAltar', say: [['aoi', 'The deck door\u2019s padlocked. Brass. Old.'], ['ryo', 'Family stuff. Try the altar.']] }]
   };
-  function wingDef(k, n, extra) { var D = roomDef(k, n, 'c2night', Object.assign({ open: W_OPEN, 'in': [440, 1290, 3], back: [440, 1290, 3] }, extra)); D.w = WW; D.h = WH; D.nqWing = 1; D.spots = D.spots.filter(function (s) { return s.id !== 'exit'; }); D.spots.unshift({ id: 'nq_w_back_' + k, r: [380, 1340, 500, 1400], at: [440, 1370], face: 0, lab: 'Back' }); return D; }
+  function wingDef(k, n, extra) { var D = roomDef(k, n, 'c2night', Object.assign({ open: W_OPEN, 'in': [440, 1215, 3], back: [440, 1215, 3] }, extra)); D.w = WW; D.h = WH; D.nqWing = 1; D.spots = D.spots.filter(function (s) { return s.id !== 'exit'; }); D.spots.unshift({ id: 'nq_w_back_' + k, r: [380, 1340, 500, 1400], at: [440, 1370], face: 0, lab: 'Back' }); return D; }
   var UB = [[100, 330, 520, 420], [620, 620, 860, 720], [100, 960, 330, 1060], [560, 1180, 900, 1260], [1240, 930, 1600, 1010], [1900, 1150, 2140, 1240], [1280, 330, 1720, 420], [1900, 560, 2100, 700], [1240, 600, 1380, 760], [900, 330, 1160, 400]];
   var KB = [[100, 330, 360, 420], [860, 940, 1160, 1080], [1240, 930, 1420, 1010], [1500, 930, 1680, 1010], [1760, 930, 1940, 1010], [2020, 930, 2200, 1010], [1600, 330, 1960, 420], [2120, 600, 2300, 760], [100, 960, 420, 1100], [700, 1100, 1000, 1220]];
   wingDef('sentoU', 'Kitsune-no-Yu \u00b7 Staff Side', { block: UB, spots: [
@@ -57357,11 +57357,11 @@ function camPan(to, o, done) {
     talk(VO.tome,
       function () { w.uKey = 1; sv(); try { sfx('pickup'); } catch (e) {} toast('Stair key: the staff stairwell is open.'); }); }
   /* moving between the wings */
-  function goWing(k, at) { if (typeof intFade === 'function') intFade(function () { c2Go(k, at); }); else c2Go(k, at); }
+  function goWing(k, at) { try { AU.play('door', { gain: 0.35 }); } catch (eDs) {} if (typeof intFade === 'function') intFade(function () { c2Go(k, at); }); else c2Go(k, at); }
   function wingAct(a) {
-    if (a === 'nq_w_staff') { goWing('sentoU', [440, 1290, 3]); return true; }
+    if (a === 'nq_w_staff') { goWing('sentoU', [440, 1215, 3]); return true; }
     if (a === 'nq_w_back_sentoU') { goWing('sento', [1500, 440, 2]); return true; }
-    if (a === 'nq_w_up') { if (!E().nqW || !E().nqW.uKey) { say([['aoi', 'Locked.']]); return true; } goWing('sentoK', [440, 1290, 3]); return true; }
+    if (a === 'nq_w_up') { if (!E().nqW || !E().nqW.uKey) { say([['aoi', 'Locked.']]); return true; } goWing('sentoK', [440, 1215, 3]); return true; }
     if (a === 'nq_w_back_sentoK') { goWing('sentoU', [180, 480, 2]); return true; }
     if (a === 'nq_w_chute') { var w = E().nqW = E().nqW || {}; if (!w.deck) { say([['aoi', 'A coal chute. Straight down to the boiler.'], ['ryo', 'Look around first.']]); return true; }
       w.chute = 1; sv(); talk([['ryo', 'Down the chute?'], ['aoi', 'Down the chute.']], function () { try { sfx('whoosh'); } catch (e) {} goWing('sento', [300, 640, 1]); }); return true; }
@@ -82814,7 +82814,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     if (st() !== 'bath') return; popCrews(k);
     if (k === 'sentoU' && J().bq.hirata == null && crewDownId('sentoU', 'sto')) { try { c2Npc('gs_hirata', 1960, 860, D_); } catch (e) {} }
     if (k === 'sento' && J().bq.lamp) { try { GOD = c2Npc(GODA, 430, 470, D_); GOD.el.classList.add('foe'); try { wideSprite(GOD, GODA + '_idle'); } catch (eG) {} /* the map sprite is a narrow 99px frame that clips his coat: show the full front idle cell instead (static, grounded, facing the player) */ } catch (e) { GOD = null; } } }
-  var DOORS = { nq_w_staff: ['sento', 'Staff side', 'sentoU', [440, 1290, 3]], nq_w_back_sentoU: ['sentoU', 'Bath side', 'sento', [1500, 500, 3]], nq_w_up: ['sentoU', 'Upstairs', 'sentoK', [440, 1290, 3]],
+  var DOORS = { nq_w_staff: ['sento', 'Staff side', 'sentoU', [440, 1215, 3]], nq_w_back_sentoU: ['sentoU', 'Bath side', 'sento', [1500, 500, 3]], nq_w_up: ['sentoU', 'Upstairs', 'sentoK', [440, 1215, 3]],
     nq_w_back_sentoK: ['sentoK', 'Downstairs', 'sentoU', [180, 540, 3]], nq_w_chute: ['sentoK', 'Laundry chute', 'sento', [430, 640, 0]] };
   function bathDoor(a) { var D = DOORS[a]; if (!D) return false; if (a === 'nq_w_up' && !J().bq.key) { talk([['aoi', 'Locked. Tome-baa in the kitchen keeps the stair key.']]); return true; }
     if (a === 'nq_w_chute' && !J().bq.lamp) { talk([['ryo', 'The chute drops to the boiler room. Not yet.'], ['aoi', 'Clear the deck first. Chip needs the line.']]); return true; }
@@ -83116,7 +83116,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     '#gbHeat{position:absolute;right:8px;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:420;pointer-events:none;display:none;align-items:center;gap:6px;font:800 12px/1 system-ui,sans-serif;color:#f4ead2;background:linear-gradient(#3a2a22,#1e1612);border-radius:13px;box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(230,170,120,.45);padding:6px 10px}',
     '#gbHeat.on{display:flex}#gbHeat b{letter-spacing:.08em}#gbHeat i{width:9px;height:9px;border-radius:50%;background:#4a3a32;box-shadow:inset 0 0 0 1.5px rgba(255,210,160,.35)}#gbHeat i.h{background:#ff7a3a;box-shadow:0 0 6px #ff7a3a}#gbHeat.s3{background:linear-gradient(#7a1f18,#3a0e0b)}',
     '#gbPA{position:absolute;right:8px;top:calc(env(safe-area-inset-top,0px) + 98px);z-index:420;pointer-events:none;max-width:250px;display:none;font:700 11.5px/1.3 system-ui,sans-serif;color:#f4ead2;background:rgba(18,16,22,.86);border-radius:10px;box-shadow:inset 0 0 0 1.5px rgba(160,200,220,.4);padding:6px 9px 6px 26px}',
-    '#gbPA.on{display:block}#gbPA.red{background:rgba(120,20,16,.9);box-shadow:inset 0 0 0 1.5px rgba(255,140,120,.6)}#gbPA:before{content:"\\1F4E2";position:absolute;left:7px;top:6px;font-size:12px}#gbPA em{font-style:normal;font-weight:900;letter-spacing:.08em;color:#9fd8ff;margin-right:5px}#gbPA.red em{color:#ffd0c0}',
+    'body:has(#wpause.on) #gbPA,body:has(#wpause.on) #gbHeat,body:has(#wpause.on) #gbStk{display:none!important}#gbPA.on{display:block}#gbPA.red{background:rgba(120,20,16,.9);box-shadow:inset 0 0 0 1.5px rgba(255,140,120,.6)}#gbPA:before{content:"\\1F4E2";position:absolute;left:7px;top:6px;font-size:12px}#gbPA em{font-style:normal;font-weight:900;letter-spacing:.08em;color:#9fd8ff;margin-right:5px}#gbPA.red em{color:#ffd0c0}',
     '.gbsteam{position:absolute;width:300px;height:180px;margin:-90px 0 0 -150px;pointer-events:none;z-index:3000;border-radius:50%;background:radial-gradient(closest-side,rgba(250,251,255,.9),rgba(232,236,246,.62) 45%,rgba(220,226,240,.25) 75%,rgba(220,226,240,0));filter:drop-shadow(0 6px 10px rgba(60,70,90,.18));will-change:transform}',
     '.gbexit{position:absolute;pointer-events:none;z-index:2900;transform:translate(-50%,-100%);white-space:nowrap;font:800 13px/1 system-ui,sans-serif;color:#2a1a10;background:#f2e2bc;border-radius:6px;padding:4px 7px;box-shadow:0 2px 0 #6a4a2a,0 3px 6px rgba(0,0,0,.4)}.gbexit.lk{background:#c9b48c;color:#5a3a22}',
     '.gbexit.lk:after{content:" \\1F512"}',
