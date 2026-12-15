@@ -86,7 +86,7 @@
  ],
  "_not_food": "item ids that look like food to the scanner but are not (Hot soak is a bath)",
  "tables": {
-  "_doc": "Every card or table game (docs/QUEST_MINIGAME_STANDARD.md section 7, the Club Kitsune bar). quest_check finds tables by casino seats (CK2_TS keys), casino games (CKG.game dispatch), kabu() calls and TABLE_GAME: <id> markers in index.html; each one must be claimed by an entry's 'finds'. Fields: name, kind (card | wheel), finds, regions ([start regex, end regex, occurrence index]), seat (a CK2_TS key started by ck2Sit) or sit_re, npc_seats + npc_hand_re + npc_react_re, reveal_re (how a face-down card is shown), bet_fn / result_fn (function names in the region that must save), save_via + save_proof (save hooks and the code that proves they save), reload_re (a stack left on the table comes back on load), stakes ('story' when no yen of Ryo's is at stake, with stakes_why), high_stakes + edge_re + cap_re + doc_re (house cut, nightly cap, GAME_BALANCE section). A new table game adds an entry here before it ships.",
+  "_doc": "Every card or table game (docs/QUEST_MINIGAME_STANDARD.md section 7, the Club Kitsune bar). quest_check finds tables by casino seats (CK2_TS keys), casino games (CKG.game dispatch), kabu() calls and TABLE_GAME: <id> markers in index.html; each one must be claimed by an entry's 'finds'. Fields: name, kind (card | wheel), finds, regions ([start regex, end regex, occurrence index]), seat (a CK2_TS key started by ck2Sit) or sit_re, npc_seats + npc_hand_re + npc_react_re (solo: true skips the seated NPC rule for solo tables and wheels, with solo_why), reveal_re (how a face-down card is shown), bet_fn / result_fn (function names in the region that must save), save_via + save_proof (save hooks and the code that proves they save), reload_re (a stack left on the table comes back on load; leave it out when bets come straight out of SAVE.items), note (shown with a known FAIL), stakes ('story' when no yen of Ryo's is at stake, with stakes_why), high_stakes + edge_re + cap_re + doc_re (house cut, nightly cap, GAME_BALANCE section). A new table game adds an entry here before it ships.",
   "_not_tables": {
    "game:slots": "Kitsune Slots is a machine, not a table: no seats, cards or other players"
   },
@@ -120,7 +120,8 @@
    ],
    "save_proof": [
     "commit: function \\(bet, stack\\) \\{[^}]*gSave\\(\\)",
-    "settle: function \\(r\\) \\{[^}]*gSave\\(\\)"
+    "settle: function \\(r\\) \\{[^}]*gSave\\(\\)",
+    "function gSave\\(\\) \\{[^\\n]*fffMoneySave"
    ],
    "reload_re": "function recover\\(\\) \\{[^\\n]*SAVE\\.items",
    "high_stakes": true,
@@ -137,6 +138,10 @@
    ],
    "regions": [
     [
+     "^function card\\(\\) \\{",
+     "^function handVal"
+    ],
+    [
      "^async function dealBj\\(\\)",
      "^function resolveBj"
     ],
@@ -149,11 +154,13 @@
    "npc_seats": 2,
    "npc_hand_re": "\\(s\\.npc \\? ' npc' : ' you'\\)",
    "npc_react_re": "ck2React\\(seat\\.role|R\\(s\\.role",
-   "reveal_re": "\\.down = false; [^;]*\\.fly = 1",
-   "bet_fn": "dealBj",
+   "reveal_re": "\\.down = false; [^;]*\\.flip = 1",
+   "bet_fn": [
+    "dealBj",
+    "doubleYou",
+    "splitYou"
+   ],
    "result_fn": "resolveBj",
-   "reload_re": "",
-   "pop_measured": "measured Dec 15, 2026 at 390x844: on the Kitsune Table the '+¥20' pop covered 5 cards and the POT label; on Fox 21 '+¥10' covered 2 cards",
    "high_stakes": false,
    "high_stakes_why": "bets of ¥5 to ¥20 at the casino, not a high-stakes table"
   },
@@ -165,6 +172,10 @@
     "game:bj"
    ],
    "regions": [
+    [
+     "^function card\\(\\) \\{",
+     "^function handVal"
+    ],
     [
      "^async function dealBj\\(\\)",
      "^function resolveBj"
@@ -178,13 +189,17 @@
    "npc_seats": 0,
    "npc_hand_re": "\\(s\\.npc \\? ' npc' : ' you'\\)",
    "npc_react_re": "ck2React\\(seat\\.role|R\\(s\\.role",
-   "reveal_re": "\\.down = false; [^;]*\\.fly = 1",
-   "bet_fn": "dealBj",
+   "reveal_re": "\\.down = false; [^;]*\\.flip = 1",
+   "bet_fn": [
+    "dealBj",
+    "doubleYou",
+    "splitYou"
+   ],
    "result_fn": "resolveBj",
-   "reload_re": "",
-   "pop_measured": "measured Dec 15, 2026 at 390x844: on the Kitsune Table the '+¥20' pop covered 5 cards and the POT label; on Fox 21 '+¥10' covered 2 cards",
    "high_stakes": false,
-   "high_stakes_why": "bets of ¥5 to ¥20 at the casino, not a high-stakes table"
+   "high_stakes_why": "bets of ¥5 to ¥20 at the casino, not a high-stakes table",
+   "solo": true,
+   "solo_why": "Fox 21 is a solo table by design (decided Dec 15, 2026; Erik can overrule)"
   },
   "ck_roulette": {
    "name": "Club Kitsune roulette, Moon Wheel",
@@ -203,9 +218,10 @@
    "npc_seats": 0,
    "bet_fn": "spinRoulette",
    "result_fn": "spinRoulette",
-   "reload_re": "",
    "high_stakes": false,
-   "high_stakes_why": "bets of ¥5 to ¥20 at the casino, not a high-stakes table"
+   "high_stakes_why": "bets of ¥5 to ¥20 at the casino, not a high-stakes table",
+   "solo": true,
+   "solo_why": "Moon Wheel is roulette, not a multi-seat card table (decided Dec 15, 2026; Erik can overrule)"
   },
   "kabu_story": {
    "name": "Jin's story Oicho-Kabu (five hands with the slip on hand three)",
@@ -225,7 +241,8 @@
    "stakes": "story",
    "stakes_why": "plays with Jin's cup (¥60), never Ryo's yen; the result only picks a line",
    "high_stakes": false,
-   "high_stakes_why": "a story scene"
+   "high_stakes_why": "a story scene",
+   "note": "Known FAIL: Jin's story Oicho-Kabu moves to the new table panel (crew hands, chips, deal and flip) in the next step of GGD-388 D5; left as is in 3d on purpose."
   }
  }
 }

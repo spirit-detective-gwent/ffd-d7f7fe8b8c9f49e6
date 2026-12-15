@@ -3450,6 +3450,10 @@ html.pc-desk #wstat>#wbag{position:static;top:auto;right:auto;left:auto;margin-l
 #sheet .gs #winpop{position:absolute;left:0;right:0;top:34%;text-align:center;font:900 italic 30px/1 "Arial Black",system-ui;color:#fff6ea;text-shadow:0 3px 0 #1c3458,0 0 14px #e6c56a;pointer-events:none;opacity:0}
 #sheet .gs #winpop.on{opacity:1;animation:ck2pop .4s ease-out}
 @keyframes ck2pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+#sheet .gs .ck2rib{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);z-index:5;padding:4px 14px;border-radius:99px;background:linear-gradient(#ffe9a8,#e6c56a 55%,#a8842f);color:#1c3458;font:900 11px/1 system-ui;letter-spacing:.14em;white-space:nowrap;box-shadow:0 0 0 1.5px #fff6ea,0 2px 0 rgba(0,0,0,.4);pointer-events:none;animation:ck2rib .35s ease-out}
+@keyframes ck2rib{from{transform:translateX(-50%) scale(.5);opacity:0}to{transform:translateX(-50%);opacity:1}}
+#sheet .ck2t .c2.flip{animation:ck2flipC .38s ease-out}
+@keyframes ck2flipC{0%{transform:rotateY(90deg) scale(.9)}100%{transform:none}}
 #sheet.ckslots .stops{display:flex;gap:7px;justify-content:center;margin:6px auto 4px;width:min(100%,356px)}
 #sheet.ckslots .k2stop{flex:1;min-height:32px;border:0;border-radius:999px;background:linear-gradient(#3ec4b8,#146e68);color:#f4fffc;font:900 12px/1 system-ui;letter-spacing:.12em;box-shadow:0 3px 0 #0c1424,inset 0 0 0 2px rgba(255,255,255,.3)}
 #sheet.ckslots .k2stop:disabled{background:#1c3458;color:#8aa0b4;box-shadow:inset 0 0 0 1.5px rgba(126,217,207,.3);opacity:1}
@@ -40854,7 +40858,7 @@ function renderBj(sh) {
 async function dealBj() {
   var bj = CKG.bj; if (!bj || bj.phase !== 'bet' || CKG.yen < CKG.bet) return;
   var tok = CKG.token || 0;
-  CKG.yen -= CKG.bet; bj.pot = CKG.bet * (bj.team ? 4 : 1);
+  CKG.yen -= CKG.bet; try { (root.fffMoneySave || save)('ck'); } catch (eSv) {} /* GGD-388 3d: the bet is saved when it is placed */ bj.pot = CKG.bet * (bj.team ? 4 : 1);
   CLUB_AUDIO.bet(CKG.bet); CLUB_AUDIO.felt();
   bj.phase = 'deal'; bj.msg = 'Cards out.';
   renderGame(); paintHud();
@@ -40920,7 +40924,7 @@ function standYou() {
 function doubleYou() {
   var bj = CKG.bj, you = youSeat();
   if (!you || bj.team || bj.phase !== 'you' || you.hand.length !== 2 || you.ace || CKG.yen < CKG.bet) return;
-  CKG.yen -= CKG.bet; you.stake = (you.stake || CKG.bet) + CKG.bet; you.doubled = 1; you.done = 1;
+  CKG.yen -= CKG.bet; try { (root.fffMoneySave || save)('ck'); } catch (eSv) {} you.stake = (you.stake || CKG.bet) + CKG.bet; you.doubled = 1; you.done = 1;
   CLUB_AUDIO.bet(CKG.bet);
   you.hand.push(card());
   CLUB_AUDIO.card();
@@ -40931,7 +40935,7 @@ function doubleYou() {
 function splitYou() {
   var bj = CKG.bj, you = youSeat(), tok = CKG.token || 0;
   if (!you || bj.team || bj.phase !== 'you' || bj.split || !bjPair(you.hand) || CKG.yen < CKG.bet) return;
-  CKG.yen -= CKG.bet; CLUB_AUDIO.bet(CKG.bet);
+  CKG.yen -= CKG.bet; try { (root.fffMoneySave || save)('ck'); } catch (eSv) {} CLUB_AUDIO.bet(CKG.bet);
   var a = you.hand[0], b = you.hand[1], aces = a.r === 'A', c1 = card(), c2 = card();
   you.hand = [a, c1]; you.stake = CKG.bet; you.ace = aces ? 1 : 0; you.done = aces ? 1 : 0; you.tag = aces ? 'Ace' : '';
   var idx = bj.seats.indexOf(you);
@@ -40965,7 +40969,7 @@ async function dealerPlay(tok) {
   var bj = CKG.bj, i;
   if ((CKG.token || 0) !== tok) return;
   bj.phase = 'dealer';
-  for (i = 0; i < bj.dealer.hand.length; i++) if (bj.dealer.hand[i].down) { bj.dealer.hand[i].down = false; bj.dealer.hand[i].fly = 1; }
+  for (i = 0; i < bj.dealer.hand.length; i++) if (bj.dealer.hand[i].down) { bj.dealer.hand[i].down = false; bj.dealer.hand[i].flip = 1; }
   CLUB_AUDIO.flip(); renderGame(); await wait(350);
   if (!bj.team || true) {
     while (handFull(bj.dealer.hand) < 17) {
@@ -41306,11 +41310,11 @@ function ck2tCab(sh, name, cls) {
   cab.innerHTML = '<div class="marq"><i class="bulbs"></i><b>' + name + '</b><i class="bulbs b2"></i></div><div class="frame"><div class="felt2"><i class="rail"></i></div><div id="winpop"></div></div>';
   sh.appendChild(cab); return cab;
 }
-function ck2tPop(cab, txt) { if (!txt) return; var w = cab.querySelector('#winpop'); if (w) { w.textContent = txt; w.className = 'on'; } }
+function ck2tPop(cab, txt) { if (!txt) return; var fr = cab.querySelector('.frame') || cab, d = document.createElement('div'); d.className = 'ck2rib'; d.textContent = txt; fr.appendChild(d); } /* GGD-388 3d: results ride a ribbon on the felt's bottom edge, never over the cards (QUEST_MINIGAME_STANDARD section 7) */
 function ck2tBtn(cls, id, html, on, dis) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.id = id; b.innerHTML = html; b.disabled = !!dis; b.onclick = function (e) { e.stopPropagation(); if (!b.disabled) on(); }; return b; }
 function ck2tCard(c, i) {
   if (c.down) return '<div class="c2 back' + (c.fly ? ' fly' : '') + '" style="--i:' + i + '"></div>';
-  return '<div class="c2' + (c.red ? ' red' : '') + (c.fly ? ' fly' : '') + '" style="--i:' + i + '"><b>' + c.r + '</b><em>' + c.suit + '</em></div>';
+  return '<div class="c2' + (c.red ? ' red' : '') + (c.fly ? ' fly' : '') + (c.flip ? ' flip' : '') + '" style="--i:' + i + '"><b>' + c.r + '</b><em>' + c.suit + '</em></div>';
 }
 function ck2tHand(h) { return '<div class="h2">' + h.map(ck2tCard).join('') + '</div>'; }
 function ck2tBadge(v, cls) { return v === '' || v == null ? '' : '<span class="tot ' + (cls || '') + '">' + v + '</span>'; }
@@ -41365,7 +41369,7 @@ function renderBj(sh) {
   sub.textContent = bj.msg || (bj.team ? 'Best hand takes the pot. Dealer wins ties.' : 'Dealer stands on 17. Blackjack pays 3:2.');
   sh.appendChild(sub);
   if (bj.phase === 'done' && bj.pop) ck2tPop(cab, bj.pop);
-  bj.seats.concat([bj.dealer]).forEach(function (s) { s.hand.forEach(function (c) { c.fly = 0; }); });
+  bj.seats.concat([bj.dealer]).forEach(function (s) { s.hand.forEach(function (c) { c.fly = 0; c.flip = 0; }); });
 }
 async function npcAct(seat, tok) {
   seat.tag = '\u2026'; renderGame(); await wait(520);
@@ -41419,7 +41423,7 @@ function resolveBj(tok) {
   }
   if (root.ck2React) root.ck2React('me', kind === 'win' ? 'cheer' : kind === 'lose' ? 'slump' : 'nod');
   bj.kind = kind; bj.phase = 'done';
-  renderGame(); paintHud();
+  renderGame(); paintHud(); try { (root.fffMoneySave || save)('ck'); } catch (eSv) {} /* GGD-388 3d: the result is saved when it lands, so a reload cannot undo a loss */
   if (kind === 'win' && typeof ckNote === 'function') ckNote('win', big); else if (kind === 'lose') notePlay('lose');
 }
 /* ---- roulette ---- */
@@ -41467,7 +41471,7 @@ function renderRoulette(sh) {
 async function spinRoulette() {
   if (CKG.rolling || CKG.yen < CKG.bet) return;
   var tok = CKG.token || 0, kind = CKG.roKind, num = CKG.num || 0, R = root.ck2React || function () {};
-  CKG.yen -= CKG.bet; CKG.rolling = true;
+  CKG.yen -= CKG.bet; try { (root.fffMoneySave || save)('ck'); } catch (eSv) {} CKG.rolling = true;
   CLUB_AUDIO.bet(CKG.bet); CLUB_AUDIO.drop(false); CLUB_AUDIO.drop(true); CLUB_AUDIO.drop(true);
   var n = (Math.random() * 37) | 0, idx = 0, i;
   for (i = 0; i < 37; i++) if (WHEEL[i] === n) idx = i;
@@ -41495,7 +41499,7 @@ async function spinRoulette() {
   else if (kind === 'odd') { win = n !== 0 && n % 2 === 1; mult = win ? 2 : 0; }
   else if (kind === 'even') { win = n !== 0 && n % 2 === 0; mult = win ? 2 : 0; }
   var paid = Math.round(CKG.bet * mult);
-  if (mult) { CKG.yen += paid; bumpYen(); CLUB_AUDIO.bjWin(); } else { CLUB_AUDIO.sweep(); CLUB_AUDIO.lose(); }
+  if (mult) { CKG.yen += paid; bumpYen(); CLUB_AUDIO.bjWin(); } else { CLUB_AUDIO.sweep(); CLUB_AUDIO.lose(); } try { (root.fffMoneySave || save)('ck'); } catch (eSv) {} 
   var mika = !!REDS[n], taro = n === 17;
   if (mika || taro || win) CLUB_AUDIO.cheer(); else CLUB_AUDIO.groan();
   R('rouM', mika ? 'cheer' : 'slump'); R('rouT', taro ? 'cheer' : 'slump'); R('crou', 'nod'); R('me', win ? 'cheer' : 'slump');
@@ -81882,7 +81886,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function nightNow() { try { return Math.floor((root.FFF_LN && root.FFF_LN.streets ? root.FFF_LN.streets() : 0) / 2); } catch (x) { return 0; } }
   function roll() { var g = gS(), n = nightNow(); if (g.n !== n) { g.n = n; g.L = 0; } return g; }
   GT.night = function () { var g = roll(); return { night: g.n, ledger: g.L, cap: CAPN, stack: g.s, inPlay: g.p }; };
-  function gSave() { try { save(); } catch (e) {} try { hud(); } catch (e2) {} }
+  function gSave() { try { (root.fffMoneySave || save)('gct'); } catch (e) {} try { hud(); } catch (e2) {} }
   function yy(n) { return '\u00a5' + Math.round(n).toLocaleString('en-US'); }
   /* a stack left on the table by a reload or a closed tab goes back to Ryo's pocket; a bet that was in play is lost and counts against the night */
   function recover() { var g = roll(); if (g.s == null) return -1; var back = g.s | 0; if (g.p) g.L -= g.p; g.s = null; g.p = 0; SAVE.items = (SAVE.items | 0) + back; gSave(); av('recover:' + back); return back; }
@@ -87937,6 +87941,11 @@ save = function () {
   if (ok) { if (hadPend) SV.calmW++; try { ckSafeNote(); } catch (eCs) {} svInd(false); }
   return ok;
 };
+/* GGD-388 3d: money at a table (casino and card room) is written now, not deferred until the panel closes, so a reload cannot undo a bet or a loss.
+ * Seated, Ryo is on the chair; the save uses the spot he sat down from (W.ck2Seat), which is walkable, then puts him back. */
+root.fffMoneySave = function (why) { var r = W.ryo, S0 = W.ck2Seat, x = r && r.x, y = r && r.y, d = r && r.dir, f0 = SV.force, ok = false;
+  try { if (S0 && r) { r.x = S0.x; r.y = S0.y; r.dir = S0.dir; } SV.force = 1; ok = save(); } catch (e) {} finally { SV.force = f0; if (S0 && r) { r.x = x; r.y = y; r.dir = d; } }
+  try { ev('world:table:save:' + (why || '') + ':' + (ok ? 1 : 0)); } catch (e2) {} return ok; };
 /* the Saving... / Saved pill (CSS transitions + two timeouts; nothing runs while it is hidden) */
 function svInd(manual, doneTxt) {
   var t = Date.now(); if (!manual && (t - SV.indT < 25000 || !built || !W.on || document.hidden)) return; SV.indT = t;

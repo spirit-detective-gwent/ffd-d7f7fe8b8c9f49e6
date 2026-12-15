@@ -157,12 +157,13 @@ def static_tables(r, S, doc):
         # 2 seated NPC players play their own visible hands and react
         n = int(e.get('npc_seats', 0)); hr = e.get('npc_hand_re'); rr = e.get('npc_react_re')
         hok = bool(hr and re.search(hr, R_)); rok = bool(rr and re.search(rr, R_))
-        chk('seated_npc_players_play_and_react', n >= 1 and hok and rok, {'npc_seats': n, 'visible_npc_hands': hok, 'npc_reactions': rok, 'rule': 'at least one seated NPC player with a hand you can see, who reacts when they win or bust'})
+        if e.get('solo'): chk('seated_npc_players_play_and_react', None, {'solo': True, 'why': e.get('solo_why', 'a solo table or a wheel: the seated NPC rule is for multi-seat card tables')})
+        else: chk('seated_npc_players_play_and_react', n >= 1 and hok and rok, {'npc_seats': n, 'visible_npc_hands': hok, 'npc_reactions': rok, 'rule': 'at least one seated NPC player with a hand you can see, who reacts when they win or bust'})
         # 3 chip UI + deal and flip animations
         chip = bool(re.search(r"chipRow\(|className = 'chip'|class=\"chip", R_)) and 'ck2t' in R_
         chk('casino_chip_ui', chip, {'chip_row': chip, 'note': 'the casino kit chip buttons on the .ck2t felt'})
         if e.get('kind', 'card') == 'card':
-            deal = bool(re.search(r"\.fly = 1|\bfly = 1", R_)) and css_fly
+            deal = bool(re.search(r"\.fly = 1|\bfly = 1|\bfly: 1", R_)) and css_fly
             rv = e.get('reveal_re'); rvm = re.search(rv, R_) if rv else None
             kind = None
             if rvm: kind = 'flip' if ('flip = 1' in rvm.group(0) and css_flip) else ('slide' if 'fly = 1' in rvm.group(0) else 'other')
@@ -171,7 +172,11 @@ def static_tables(r, S, doc):
         else:
             chk('real_deal_animation', None, {'note': 'not a card game (%s)' % e.get('kind')})
         # 4 results, stamps and pops never cover cards or labels
-        centre = re.search(r"ck2tPop\(|querySelector\('#winpop'\)[^;]*;\s*if \(w\) \{ w\.textContent = [^;]*; w\.className = 'on'", R_)
+        WIN = r"querySelector\('#winpop'\)[^;]*;\s*if \(w\) \{ w\.textContent = [^;]*; w\.className = 'on'"
+        centre = re.search(WIN, R_)
+        if not centre and re.search(r"ck2tPop\(", R_):  # the kit pop helper: centre pop only if its body still lights #winpop
+            pb = _fn_body(S.t, 'ck2tPop') or ''
+            centre = re.search(WIN, pb) or (re.search(r"#winpop", pb) and re.search(r"#winpop", pb))
         chk('pops_never_cover_cards_or_labels', not centre, {'kit_centre_pop': S.ln(S.t.find(centre.group(0))) if centre else None, 'measured': e.get('pop_measured', ''), 'rule': 'the kit centre pop (#winpop, top 34% of the frame) lands on the dealer hand; results go on an edge ribbon or the status row'})
         # 5 yen readable, state saves, a reload cannot dodge a loss
         bar = bool(re.search(r"class=\"yen\"|class=\"purse\"|className = 'yen'|ck2tTop\(", R_)); fmt = bool(re.search(r"yenText\(|\byt\(|\\u00a5' \+", R_))
@@ -182,11 +187,12 @@ def static_tables(r, S, doc):
         else:
             via = e.get('save_via', []); proof = [p for p in e.get('save_proof', []) if not re.search(p, R_)]
             res = {}
-            for fn in (e.get('bet_fn'), e.get('result_fn')):
+            fns = e.get('bet_fn') if isinstance(e.get('bet_fn'), list) else [e.get('bet_fn')]
+            for fn in fns + [e.get('result_fn')]:
                 b = _fn_body(R_, fn) if fn else None
-                res[fn] = bool(b and (re.search(r"\bsave\(\)|\bgSave\(\)", b) or any(re.search(v, b) for v in via)))
-            rel = bool(e.get('reload_re') and re.search(e['reload_re'], R_))
-            chk('state_saves_no_reload_dodge', all(res.values()) and not proof and rel, {'saves_at': res, 'save_hooks_unproven': proof, 'reload_recovers_stack': rel, 'rule': 'the bet and the result are saved when they happen, and a stack left on the table comes back on load, so a reload cannot undo a loss'})
+                res[fn] = bool(b and (re.search(r"fffMoneySave", b) or any(re.search(v, b) for v in via)))  # plain save() is deferred while a table panel is open (W.dlg), so it does not count
+            rel = bool(re.search(e['reload_re'], R_)) if e.get('reload_re') else True  # no reload_re: bets come straight out of SAVE.items (no table stack to recover)
+            chk('state_saves_no_reload_dodge', all(res.values()) and not proof and rel, {'saves_at': res, 'save_hooks_unproven': proof, 'reload_recovers_stack': rel, 'rule': 'the bet and the result are written when they happen (root.fffMoneySave; a plain save() waits until the panel closes), and a stack left on the table comes back on load, so a reload cannot undo a loss'})
         # 6 high stakes: house edge + nightly cap, documented, below the Coin Laundry
         if e.get('high_stakes'):
             em = re.search(e.get('edge_re', '$^'), R_); cm = re.search(e.get('cap_re', '$^'), R_)
@@ -199,6 +205,7 @@ def static_tables(r, S, doc):
             chk('high_stakes_edge_cap_documented_under_laundry', edge > 0 and cap > 0 and dok and under, {'house_cut_pct': edge, 'nightly_cap_yen': cap, 'doc_section': bool(dm), 'doc_has_numbers': dok, 'laundry_best_basket': best, 'laundry_chapter_ceiling': ceil, 'table_chapter_ceiling': baskets * cap, 'nights': baskets, 'rule': 'cap <= best Laundry basket and nights x cap < the Laundry chapter ceiling (GAME_BALANCE section 7.5)'})
         else:
             chk('high_stakes_edge_cap_documented_under_laundry', None, {'why': e.get('high_stakes_why', 'not a high-stakes table')})
+        if fails and e.get('note'): r.add('table', '%s__note' % tid, 'INFO', {'note': e['note'], 'failing': fails}, where)
         out[tid] = fails
     r.facts['tables'] = out
     bad = {k: v for k, v in out.items() if v}
