@@ -98953,7 +98953,7 @@ function c2TerrOwner(slot) {
     var run = BOSS[e.run_fac] || null, taken = !!e['seal_' + KEY[slot]];
     if (!taken && STREETS[slot].length && root.FFF_TURFMAP && typeof root.FFF_TURFMAP.isCaptured === 'function') taken = STREETS[slot].every(function (id) { return root.FFF_TURFMAP.isCaptured(id); });
     if (!taken) return slot; /* nobody has taken it: its own boss */
-    return (run && run !== slot) ? run : null; /* taken for the run's boss; with no run boss (or his own ground) it is simply freed */
+    return (run && run !== slot) ? run : (run === slot && slot !== 'nails' ? slot : null); /* taken for the run's boss; GGD-388: the run boss's own taken ground stays HELD (his crew still holds it, corruption stays) until Kagero frees the town above; Nails' home strip is handled by '@nails' */
   } catch (eO) { return slot; }
 }
 root.c2TerrOwner = c2TerrOwner;
@@ -100056,7 +100056,7 @@ root.c2TerrOwner = c2TerrOwner;
       decal('ghSkid', DOOR[0] - 150, 900, 300, 90, 6, pSkid);
       decal('ghBuck', DOOR[0] + 100, 890, 190, 80, 6, pBucket);
       guard(o); }
-    if (k === 'sento') { decal('ghSkid2', 760, 1120, 300, 90, 6, pSkid); decal('ghBuck2', 1500, 1230, 190, 80, 6, pBucket); decal('ghSign2', 1575, 296, 130, 54, 60, pSign(o)); upset(); }
+    if (k === 'sento') { decal('ghSkid2', 760, 1120, 300, 90, 6, pSkid); decal('ghBuck2', 1500, 1230, 190, 80, 6, pBucket); decal('ghSign2', 1232, 196, 130, 54, 60, pSign(o)); upset(); }
     if (k === 'sentoU' || k === 'sentoK') return;
     evn('paint:' + k + ':' + o); }
   var GD = null;
@@ -100064,7 +100064,7 @@ root.c2TerrOwner = c2TerrOwner;
       s.el.style.pointerEvents = 'auto'; s.el.addEventListener('click', function () { if ((W.dlg || W.cut)) return; try { tk([['aoi', NAME[o] + ' crew holds this door now. Customers still get through to the counter.']]); } catch (e) {} evn('guard:talk:' + o); }); evn('guard:' + o); } catch (e) { evn('err:guard:' + (e && e.message)); } }
   /* the regulars sit uneasy: a small "..." over them every few seconds, no new talk spots */
   var UT = 0;
-  function upset() { try { clearInterval(UT); UT = setInterval(function () { if (room() !== 'sento' || !holder()) { clearInterval(UT); return; } if ((W.dlg || W.cut)) return; [].slice.call(document.querySelectorAll('#world .wsp.c2npc')).forEach(function (e, i) { var s = e._s; if (s && /^gs_/.test(String(e.dataset.npc || '')) && typeof bubbleOn === 'function') { try { bubbleOn(s, '\u2026'); } catch (x) {} } }); }, 5200); evn('uneasy'); } catch (e) {} }
+  function upset() { try { clearInterval(UT); UT = setInterval(function () { if (room() !== 'sento' || !holder()) { clearInterval(UT); return; } if ((W.dlg || W.cut)) return; (W.ints || []).forEach(function (s) { if (s && s.el && s.el.isConnected && /^c2_hustler/.test(String(s.el.dataset.who || s.el.dataset.npc || '')) && !s.el.classList.contains('gheld') && typeof bubbleOn === 'function') { try { bubbleOn(s, '\u2026'); } catch (x) {} } }); /* the seated Hustler sprites in the entrance hall are the uneasy regulars */ }, 5200); evn('uneasy'); } catch (e) {} }
   /* Old Sato's turn: the first time Ryo sees the held counter, the holder's sparkles pour in from the front door and settle into him; after that he simply has the look */
   function sato() { var k = room(), o = holder(), s = W.c2n && W.c2n.nqb; if (k !== 'sento' || !s || !s.el) return; var L = root.FFF_TERR && root.FFF_TERR.look; if (!L) return;
     if (!o) { if (s.terrO) { try { L(s, null, 'N'); } catch (e) {} } return; }

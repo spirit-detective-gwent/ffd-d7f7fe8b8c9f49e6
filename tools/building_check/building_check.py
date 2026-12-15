@@ -678,6 +678,16 @@ async def main():
                 kr = await J(pg, "FFF_BKIT.apply('%s','%s')" % (a.building, a.state.replace("'", '')))
                 rep.add('progress', 'kit_state_applied', 'PASS' if kr == 'ok' else 'FAIL', {'state': a.state, 'result': kr}, cfg['entry'])
                 ran.append('kit state (FFF_BKIT.apply, debug flag ?bkit=1): ' + a.state)
+            if a.state.startswith('after_boss'):
+                try:
+                    dr = await J(pg, "(function(){try{var d=c2DoorOf('%s');return d&&d.at?JSON.stringify(d.at):null}catch(e){return null}})()" % cfg['entry'])
+                    if dr:
+                        dx, dy = dr if isinstance(dr, list) else json.loads(dr)
+                        await go_room(pg, 'town', [dx, dy + 90, 3]); await pg.wait_for_timeout(2500); await drain(pg, 6)
+                        hc = jl(await J(pg, "JSON.stringify((function(){var free=!!((SAVE.mb&&SAVE.mb.c2_boss)||(root.FFF_FC&&FFF_FC.cleared&&FFF_FC.cleared())||root.FFF_FC_CLEAR);var n=document.querySelectorAll('.wsp.c2tw').length,all=document.querySelectorAll('.wsp.c2npc').length;return {free:free,corrupt:n,citizens:all}})())"))
+                        rep.add('held', 'front_citizens_corrupted_until_kagero', 'PASS' if (hc['free'] or hc['corrupt'] > 0) else 'FAIL', {'door_at': [dx, dy], 'after_kagero': hc['free'], 'corrupted_citizens_near_front': hc['corrupt'], 'citizens_near_front': hc['citizens'], 'rule': 'a held front shows its controlled (purple) citizens until Kagero frees the town'}, cfg['entry'])
+                except Exception as eh:
+                    rep.add('held', 'front_citizens_corrupted_until_kagero', 'WARN', 'could not probe the front: %s' % eh, cfg['entry'])
             await bld.town_entry(); ran.append('town door entry via the town spot (player tap path)')
             rooms = await bld.explore(); ran.append('door discovery: every door-like spot/tag in every room activated the player way (stand at its point, tagTap / c2Act); %d transitions' % len([1 for v in bld.tried.values() if v.get('to')]))
             rep.edges = [{'from': v['from'], 'door': v['door'], 'to': v.get('to'), 'fade': v.get('fade'), 'sounds': v.get('sounds')} for v in bld.tried.values()]
