@@ -356,7 +356,9 @@
    ],
    "check": "C13",
    "reason": "LEGACY shipped Bouncer K look: its side rows stand 4.2 to 4.7% taller than the front (a pose difference); fix on the next redraw"
-  }
+  },
+  {"file": "c2_toll_lookout_clip_move.webp", "frame": "r0c3", "check": "C2", "reason": "the Whistle frame draws two thin sound-wave arcs beside the whistle; the 10 px outer arc reads as a straight cut edge to C2. It is a drawn mark, not a sliced body part or item"},
+  {"file": "c2_toll_lookout_fig_down.webp", "frame": "*", "check": "C5", "reason": "the painted down figure is drawn a little more saturated than the idle sheet (mean S 0.385, same as the lie strip 0.384; limit 0.37); the colours are the same cap, jacket and trousers"}
  ],
  "C13": {
   "_doc": "body build fit (docs/PEOPLE_STANDARD.md, Body builds): an enemy stand sheet (idle, else walk, else run) is measured with tools/body_builds/measure.py and must sit inside its build bands in tools/body_builds/builds.json: height, body width (never the bbox), feet gap 0-6.5 game px, left/right/back height within 4% of the front. enemy_re = art ids that are enemies and so must carry a tag; not_enemy_re = citizens/staff/players sharing a prefix. References (players, staff) are skipped.",

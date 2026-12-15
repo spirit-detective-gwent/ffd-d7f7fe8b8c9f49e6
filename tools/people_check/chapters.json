@@ -57,7 +57,7 @@
   "painted_held": {},
   "exempt_re": "^(hc2_|tn_emi|genji|kurogane|npc_attendant|attendant|tsukikage|sumire|nq_sada)",
   "exempt_doc": "Shōnen Showdown players, Genji, the Central Station attendant, Dr. Tsukikage, Sada (lieutenant)",
-  "generic_enemy_re": "^(c2_(punk|suit|boso|hustler|rider_loader|rider_mechanic|card_sharp|bath_attendant)|chinpira|hb_|ns_hire)",
+  "generic_enemy_re": "^(c2_(punk|suit|boso|hustler|rider_loader|rider_mechanic|card_sharp|bath_attendant|toll_lookout)|chinpira|hb_|ns_hire)",
   "chapter_char_re": "(^c2_|^mb2_|^n13|^j6_|^ns_|^hb_|Kitsune-Ch|Chūō|Kitsune-no-Yu|Club Kitsune|Lantern Alley|Canal|Neon|Hold)",
   "lieutenant_title_re": "Lieutenant|Door Man",
   "story_re": "^(genji|kurogane|sumire|tsukikage|s_boy|hc_sota|sota)",
@@ -91,6 +91,7 @@
    "f351_c2_punkY1",
    "f351_c2_card_sharp",
    "f351_c2_bath_attendant",
+   "f351_c2_toll_lookout",
    "f351_c2_punkY2",
    "f351_c2_punkY3",
    "f351_c2_suitN1",
@@ -144,11 +145,13 @@
    "c2_rider_loader": "freight crate",
    "c2_rider_mechanic": "wrench",
    "c2_bath_attendant": "towel",
-   "c2_card_sharp": "deck of cards"
+   "c2_card_sharp": "deck of cards",
+   "c2_toll_lookout": "whistle"
   },
   "enemy_types": [
    "c2_card_sharp",
-   "c2_bath_attendant"
+   "c2_bath_attendant",
+   "c2_toll_lookout"
   ],
   "enemy_types_doc": "Enemy types that are not a faction's main enemy or variant (job enemies, crews). With factions enemy + variants they are the E5 list: each must have a build in tools/body_builds/builds.json. Add every new enemy type here."
  }

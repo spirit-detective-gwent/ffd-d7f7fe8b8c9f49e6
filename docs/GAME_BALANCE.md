@@ -149,6 +149,7 @@ Stored as `ST.set.xpMode` and mirrored into SAVE (17958, 34820). Checked by `xpG
   - **Ch1 indoor bases:** fixed character decks. Level changes only XP, the marker and the ambush.
   - **Ch2:** HP only. Decks are the same at every level (grunt attack cards average about 6.2, max 8; Kagerō averages 7.6). AI skill stays at the 0.8 default.
   - **Ch2 depot Rider sub-types (GGD-388 D1, Dec 14, 2026):** Rider Loader (c2_rider_loader, Crate Shove: attack 7 + Guard 1) and Rider Mechanic (c2_rider_mechanic, Torque: attack 6, breaks 1 Guard). Grunts: HP from HPC.T like every Ch2 crew (Lv5 solo 24 / pair 16 / trio 12), level 6 in the depot, AI skill 0.8, XP base 12.
+  - **Ch2 arcade Toll Lookout (GGD-388 F, Dec 15, 2026):** Toll Lookout (c2_toll_lookout, Punk crew, Nails' toll booth zone before the boss only; Whistle: attack 3, cost 1, a plain hit - the data.json ally +2 / solo stagger stays unwired). Grunt: HP from HPC.T (Lv9 solo 32 / pair 24 / trio 20), AI skill 0.8, XP base 24.
   - **`c2dmg`** (8722) is a per-wave attack-card tweak. It is the hook for the Hard tiers.
 
 ### 1.8 Shōnen Showdown and Spirit Conditioning

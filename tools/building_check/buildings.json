@@ -3502,7 +3502,7 @@
   "entry": "arcade",
   "town_spot": "lm_arcade",
   "seed_rooms": [],
-  "crew": "^(c2_punk|c2_hustler|mb2_arcade)",
+  "crew": "^(c2_punk|c2_hustler|c2_toll_lookout|mb2_arcade)",
   "boss": "mb2_arcade",
   "state_keys": [
    "nat"

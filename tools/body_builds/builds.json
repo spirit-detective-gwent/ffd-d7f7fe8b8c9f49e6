@@ -3527,6 +3527,55 @@
    },
    "landmark_confidence": "measured/measured",
    "stand_sheet": "n13flipY_idle.webp"
+  },
+  "c2_toll_lookout": {
+   "name": "Toll Lookout",
+   "chapter": "2",
+   "role": "enemy",
+   "build": "ADULT",
+   "ambushable": true,
+   "alley_cat_tuning": "Adult",
+   "draw_k": 1.15,
+   "note": "GGD-388 F: Nails' arcade spotter (Punk crew, k = C2K.c2_punk)",
+   "height_px": 83.3,
+   "body_width_px": 29.9,
+   "bbox_width_px": 32.0,
+   "head_height_px": 18.5,
+   "shoulder_above_feet_px": 55.3,
+   "waist_above_feet_px": 41.5,
+   "feet_gap_px": 2.5,
+   "height_by_facing_px": {
+    "front": 83.3,
+    "left": 83.3,
+    "right": 83.3,
+    "back": 83.3
+   },
+   "points": {
+    "_doc": "game px from the sprite anchor (cell bottom-centre); x right, y up; flip x for a mirrored sprite",
+    "head_top": [
+     -0.9,
+     85.8
+    ],
+    "head_centre": [
+     -0.9,
+     76.5
+    ],
+    "shoulder": [
+     -0.8,
+     57.8
+    ],
+    "shoulder_half_width": 14.9,
+    "waist": [
+     -0.8,
+     44.0
+    ],
+    "feet": [
+     -0.3,
+     2.5
+    ]
+   },
+   "landmark_confidence": "measured/measured",
+   "stand_sheet": "c2_toll_lookout_idle.webp"
   }
  },
  "game_ids": {

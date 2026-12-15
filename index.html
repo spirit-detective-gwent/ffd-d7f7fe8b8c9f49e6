@@ -53264,7 +53264,7 @@ var GINKO = (function () {
   } catch (eRd) { try { ev('world:riders:err:' + (eRd && eRd.message)); } catch (e2) {} }
 })();
 /* @@FFF_RIDERS_END */
-/* @@FFF_NEWFOES_BEGIN (GGD-388 finish): Card-Sharp (Syndicate, casino back rooms) and Bath Attendant (Hustlers, Goda's bathhouse), art from prep/ggd388_enemies/finish.
+/* @@FFF_NEWFOES_BEGIN (GGD-388 finish): Card-Sharp (Syndicate, casino back rooms), Bath Attendant (Hustlers, Goda's bathhouse) and Toll Lookout (Punks, Nails' arcade toll booth; GGD-388 F), art from prep/ggd388_enemies/finish and /toll_lookout.
  * Copy of the FFF_RIDERS block (Rider Loader / Mechanic). ART WIRING ONLY: the decks, HP, move values and lines below are the SUGGESTIONS in prep/ggd388_enemies/<look>/data.json
  * (Erik approved them while they stay inside GAME_BALANCE.md's grunt ranges: attack max 8, HP from HPC.T - Card-Sharp Lv8 30/22/18, Attendant Lv6 26/18/14).
  * Effects: Cold Deck (csDisc) - when it lands, the target throws away 1 card at the start of their next move (never the card being played);
@@ -53276,10 +53276,14 @@ var GINKO = (function () {
         tag: 'Back-room dealer: Cold Deck hits for 4 and stacks the hand against you. Keep your hand fresh.', quote: 'The house already dealt your hand. Check it.' },
       c2_bath_attendant: { nm: 'Bath Attendant', title: 'Towel Man \u00b7 G\u014dda\u2019s Bathhouse', pid: 'c2bathattendant', card: 'ba_towelsnap', clip: 'attendant_towelsnap', fac: 'c2_hustler', base: 'c2_hustler', color: '#e8a828', color2: '#3a2a08',
         deck: { c_tokko: 2, c_handle: 2, ba_towelsnap: 3, b_punch: 1 }, gdeck: { c_tokko: 1, c_handle: 1, ba_towelsnap: 2, b_punch: 1 },
-        tag: 'Fast towel man: Towel Snap hits for 5 and stings twice if you were hurt last round. Do not stand still.', quote: 'Mr. G\u014dda doesn\u2019t like wet footprints.' } };
+        tag: 'Fast towel man: Towel Snap hits for 5 and stings twice if you were hurt last round. Do not stand still.', quote: 'Mr. G\u014dda doesn\u2019t like wet footprints.' },
+      c2_toll_lookout: { nm: 'Toll Lookout', title: 'Arcade Spotter \u00b7 Nails\u2019 Arcade', pid: 'c2tolllookout', card: 'tl_whistle', clip: 'toll_whistle', fac: 'c2_punk', base: 'c2_punk', color: '#8a1a24', color2: '#3a0a10',
+        deck: { c_tokko: 2, c_handle: 2, tl_whistle: 2, b_punch: 2 }, gdeck: { c_tokko: 1, c_handle: 2, tl_whistle: 1, b_punch: 1 },
+        tag: 'Arcade spotter: Whistle hits for 3. Quick and light, and he does not stop whistling.', quote: 'Toll\u2019s due. Pay up or I whistle.' } };
     var CARDS_NEW = [
       { id: 'cs_colddeck', ch: 'c2_card_sharp', n: 'Cold Deck', mv: 'punch', fl: 'A stacked card slides in. Check your hand.', t: 'atk', v: 4, csDisc: 1, rarity: 'uncommon', clip: 'sharp_colddeck', art: ['c2_card_sharp_fig', 50, 30, 1.5] },
-      { id: 'ba_towelsnap', ch: 'c2_bath_attendant', n: 'Towel Snap', mv: 'punch', fl: 'A wet towel cracks. It stings twice.', t: 'atk', v: 5, tsBonus: 1, rarity: 'uncommon', clip: 'attendant_towelsnap', art: ['c2_bath_attendant_fig', 50, 30, 1.5] } ];
+      { id: 'ba_towelsnap', ch: 'c2_bath_attendant', n: 'Towel Snap', mv: 'punch', fl: 'A wet towel cracks. It stings twice.', t: 'atk', v: 5, tsBonus: 1, rarity: 'uncommon', clip: 'attendant_towelsnap', art: ['c2_bath_attendant_fig', 50, 30, 1.5] },
+      { id: 'tl_whistle', ch: 'c2_toll_lookout', n: 'Whistle', mv: 'punch', fl: 'A shrill blast. Your ears ring.', t: 'atk', v: 3, rarity: 'common', clip: 'toll_whistle', art: ['c2_toll_lookout_fig', 50, 30, 1.5] } ]; /* GGD-388 F: Toll Lookout, data.json move Whistle (3 dmg, cost 1). The "next ally attack +2" part of data.json is a SUGGESTION and is NOT wired: a plain 3-damage attack. */
     var KS = ['walk', 'run', 'hurt', 'kn', 'lie', 'map', 'fig', 'fig_hurt', 'fig_down', 'idle'];
     var CL = root.CLIPS || (root.CLIPS = {});
     var CD = root.CARD_DATA, CH = (root.ENGINE && root.ENGINE.chars && root.ENGINE.chars()) || (CD && CD.chars) || {}, CC = root.ENGINE && root.ENGINE.cards ? root.ENGINE.cards() : null;
@@ -53313,7 +53317,7 @@ var GINKO = (function () {
       var base = { story: 1, voice: 'm', school: 'Kitsune-Ch\u016b\u014d Streets', name: d.nm, title: d.title, color: d.color, color2: d.color2, tag: d.tag, quote: d.quote, hp: 38, gcap: 6, fac: d.fac, deck: d.deck, fig: id + '_fig', art: id + '_fig', alt: id + '_fig' };
       if (!CH[id]) CH[id] = base; if (!CH[id + 'g']) CH[id + 'g'] = Object.assign({}, base, { hp: 27, deck: d.gdeck });
       CL[d.clip] = { w: 170, h: 192, sheet: wUrl(id + '_clip_move'), blend: 0, frames: [150, 140, 120, 160, 180].map(function (m) { return { ms: m }; }), impact: 0.34, char: id, feet: 192, cx: 62, sh: 192, cues: [{ t: 0.16, snd: 'whoosh', gain: 0.6 }, { t: 0.34, snd: 'hit' }] }; });
-    root.FFF_NEWFOES = { v: 1, ids: Object.keys(IDS), cards: CARDS_NEW.map(function (c) { return c.id; }), clips: ['sharp_colddeck', 'attendant_towelsnap'] };
+    root.FFF_NEWFOES = { v: 1, ids: Object.keys(IDS), cards: CARDS_NEW.map(function (c) { return c.id; }), clips: ['sharp_colddeck', 'attendant_towelsnap', 'toll_whistle'] };
     ev('world:newfoes:ready');
   } catch (eNf) { try { ev('world:newfoes:err:' + (eNf && eNf.message)); } catch (e2) {} }
 })();
@@ -74877,7 +74881,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       { key: 'hcp_k_3', id: 'c2_suit', x: 1420, y: 540, fa: R_, pose: 'music' } ],
     arcade: [
       { id: 'c2_hustler', x: 250, y: 250, fa: R_, pose: 'smoke' }, { id: 'c2_punk', x: 1100, y: 400, fa: U_, pose: 'phone' },
-      { id: 'c2_hustler', x: 220, y: 820, fa: R_, pose: 'snack' }, { id: 'c2_punk', x: 1130, y: 800, fa: L_, pose: 'music' } ],
+      { id: 'c2_hustler', x: 220, y: 820, fa: R_, pose: 'snack' }, { id: 'c2_punk', x: 1130, y: 800, fa: L_, pose: 'music' },
+      { id: 'c2_toll_lookout', x: 3290, y: 640, fa: L_, pose: 'watch' } /* GGD-388 F: the Toll Lookout watches the street end from the toll booth zone (x 3170-3505), before the boss only (lm_arcade_6); no pose prop, so the whistle on his chest stays clear */ ],
     game: [
       { id: 'c2_punk', x: 180, y: 250, fa: R_, pose: 'phone' }, { id: 'c2_suit', x: 1120, y: 260, fa: L_, pose: 'smoke' },
       { id: 'c2_punk', x: 220, y: 800, fa: R_, pose: 'music' }, { id: 'c2_suit', x: 1100, y: 790, fa: L_, pose: 'snack' } ],
@@ -76295,7 +76300,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function clr(e, ks) { ks.forEach(function (k) { delete e[k]; }); }
   function ca(e, o) { e.genji = 1; e.ckSlip = 1; e.ca = Object.assign({}, o); }
   var GB_CREW = ['lm_sento_0', 'lm_sento_1', 'lm_sento_2', 'lm_sento_3', 'lm_sento_4', 'lm_sento_5', 'lm_sento_6', 'lm_sento_7', 'lm_sento_boss', 'hcp_u_2', 'nq_u_0', 'nq_u_1', 'hcp_u_4', 'nq_k_0', 'nq_k_1', 'hcp_k_2'];
-  var NA_CREW = ['lm_arcade_0', 'lm_arcade_1', 'lm_arcade_2', 'lm_arcade_3', 'lm_arcade_4', 'lm_arcade_5', 'lm_arcade_boss', 'lmdoor_arcade']; /* GGD-388: the arcade's crew + Nails, down after the boss (like gbFlags) */
+  var NA_CREW = ['lm_arcade_0', 'lm_arcade_1', 'lm_arcade_2', 'lm_arcade_3', 'lm_arcade_4', 'lm_arcade_5', 'lm_arcade_6', 'lm_arcade_boss', 'lmdoor_arcade']; /* GGD-388: the arcade's crew + Nails, down after the boss (like gbFlags) */
   function naFlags(on) { try { var f = c2S().f; NA_CREW.forEach(function (k) { if (on) f[k] = 1; else delete f[k]; }); SAVE.mb = SAVE.mb || {}; if (on) SAVE.mb.mb2_arcade = 1; else delete SAVE.mb.mb2_arcade; } catch (e) {} }
   function gbFlags(on) { try { var f = c2S().f; GB_CREW.forEach(function (k) { if (on) f[k] = 1; else delete f[k]; }); SAVE.mb = SAVE.mb || {}; if (on) SAVE.mb.mb2_sento = 1; else delete SAVE.mb.mb2_sento; } catch (e) {} }
   BUILDING('goda_bathhouse', { name: 'Kitsune-no-Yu Bathhouse (G\u014dda\u2019s base)', type: 'base', owner: 'goda', townSpot: 'lm_sento', entry: 'sento', rooms: ['sento', 'sentoU', 'sentoK'], crew: '^(c2_hustler|c2_bath_attendant|c2_doorman|mb2_sento)', boss: 'mb2_sento',
@@ -76312,7 +76317,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
         ['hs_c_0', 'hs_c_1', 'hs_m_0', 'hs_m_1', 'ca_g_0', 'ca_g_1', 'punk1'].forEach(function (k) { f[k] = 1; }); e.ckSlip = 1; e.punkGone = 1; e.down_ck = 1; SAVE.mb = SAVE.mb || {}; SAVE.mb.c2_tetsu = 1; },
       ca_talk: function (e) { ca(e, { s: 'talk' }); }, ca_pitch: function (e) { ca(e, { s: 'pitch' }); }, ca_open: function (e) { ca(e, { s: 'open' }); }, ca_night: function (e) { ca(e, { s: 'night' }); },
       cor_in: function (e) { ca(e, { s: 'night', cor: 'in' }); }, cor_past: function (e) { ca(e, { s: 'night', cor: 'past' }); }, betray: function (e) { ca(e, { s: 'night', cor: 'past', betray: 1 }); }, ledger: function (e) { ca(e, { s: 'night', cor: 'past', betray: 1, ledger: 1 }); } } });
-  BUILDING('nails_arcade', { name: 'Ginko Sh\u014dtengai Arcade (Nails\u2019 base)', type: 'base', owner: 'nails', townSpot: 'lm_arcade', entry: 'arcade', rooms: ['arcade'], crew: '^(c2_punk|c2_hustler|mb2_arcade)', boss: 'mb2_arcade',
+  BUILDING('nails_arcade', { name: 'Ginko Sh\u014dtengai Arcade (Nails\u2019 base)', type: 'base', owner: 'nails', townSpot: 'lm_arcade', entry: 'arcade', rooms: ['arcade'], crew: '^(c2_punk|c2_hustler|c2_toll_lookout|mb2_arcade)', boss: 'mb2_arcade',
     states: { fresh: function (e) { clr(e, ['na', 'nat', 'seal_arcade']); naFlags(0); }, before_boss: function (e) { clr(e, ['seal_arcade']); naFlags(0); }, after_boss: function (e) { e.seal_arcade = 1; naFlags(1); if (e.run_fac === 'arc' && (!e.n13 || e.n13 === 'cut')) e.n13 = 'done'; /* Nails' own route: Flip's opening walk is long past by now */ } } });
   BUILDING('gc_back', { name: 'Neon Game Center back rooms', type: 'base', owner: 'jin', entry: 'gcback', rooms: ['gcback', 'gccard', 'gccam'], crew: '^(c2_suit|j6_)', boss: '',
     states: { fresh: function (e) { clr(e, ['seal_game', 'jb']); }, before_boss: function (e) { clr(e, ['seal_game']); }, after_boss: function (e) { e.seal_game = 1; } } });
@@ -100427,6 +100432,11 @@ root.c2TerrOwner = c2TerrOwner;
   } catch (eAll) { try { root.__AHELDH_ERR = (eAll && eAll.stack) || String(eAll); ev('world:aheldh:err:init:' + (eAll && eAll.message)); } catch (e2) {} }
 })(window);
 /* AHELD_END */
+/* GGD-388 F: the Toll Lookout (lm_arcade_6) works the booth before the boss only. Once seal_arcade is set he is gone from the arcade for good, in a real save too (not only the BKIT after_boss flags). */
+(function (root) { try { if (typeof c2LmPop !== 'function' || typeof c2S !== 'function') return; var lp0 = c2LmPop;
+  c2LmPop = function (k) { var r = lp0.apply(this, arguments);
+    try { if (k === 'arcade' && c2S().e.seal_arcade) { W.dgF = (W.dgF || []).filter(function (f) { if (f && f.key === 'lm_arcade_6') { try { if (f.skCone) f.skCone.remove(); f.s.el.remove(); } catch (e) {} try { var H = root.FFF_HPC; if (H && H.posts) H.posts = H.posts.filter(function (q) { return q !== f; }); } catch (e2) {} return false; } return true; }); } } catch (e) { try { ev('world:tl:err:' + (e && e.message)); } catch (e3) {} }
+    return r; }; } catch (e0) {} })(window);
 /* LIFT_BEGIN (GGD-384, Erik Dec 14, 2026): Masa's depot stakes, "The Lift", on EVERY route (docs/BUILDING_STANDARD.md section 19, items 1-9).
  * Masa runs night freight up the lift to the Tower roof ("Up. Always up."). Same pattern as Ch1's hush (LIB_HUSH / HUSH_BOSS {hpPerLost 5, freeAt 2}).
  *  FAIL (a shipment goes up, live, with a line and a chip bump): a Rider patrol in a dock room (yard, loading bay, crate stacks, bike bay) spots Ryo
