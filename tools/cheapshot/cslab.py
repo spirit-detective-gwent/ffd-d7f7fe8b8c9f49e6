@@ -29,7 +29,11 @@ async def main():
         if os.environ.get('LEAD') == 'aoi' or MV.startswith('CSA'): await m.ev(pg, "(function(){W.busy=false;switchChar('aoi');return 1})()"); await pg.wait_for_timeout(500)
         if MV == 'EVAL':
             await m.ev(pg, "(function(){var q=(W.dgF||[]).filter(function(o){return o.key==='%s'})[0];window.__q=q;var F=FFF_TD3.rig();window.__F=F;window.__vic=FFF_SPV.begin(F,q,FFF_TD3.vicOf(q.id),'back','side',false);return 1})()" % KEY)
-            print('EVAL', await m.ev(pg, open(ARGV[3]).read())); await b.close(); return
+            res = await m.ev(pg, open(ARGV[3]).read())
+            for _ in range(600):
+                if res != 'WAIT': break
+                await asyncio.sleep(0.25); res = await pg.evaluate("window.__res||'WAIT'")
+            print('EVAL', res); await b.close(); return
         if MV == 'SHEET':
             u = await m.ev(pg, "(function(){var q=(W.dgF||[]).filter(function(o){return o.key==='%s'})[0];var b=FFF_SPV.base(q);return JSON.stringify([b,IMG[b+'_hurt'],IMG[b+'_walk'],IMG[b+'_lie'],shCols(b+'_hurt')])})()" % KEY)
             print('sheet', u); await b.close(); return

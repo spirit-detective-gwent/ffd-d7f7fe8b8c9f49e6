@@ -25,6 +25,24 @@
         for (var i = 0; i < 3; i++) { a.ik[i] += 1; var h2 = scr(jts(who, P)[hn], o); a.ik[i] -= 1; Jc.push([h2[0] - h[0], h2[1] - h[1]]); }
         var m00 = 0.02, m01 = 0, m11 = 0.02; for (i = 0; i < 3; i++) { m00 += Jc[i][0] * Jc[i][0]; m01 += Jc[i][0] * Jc[i][1]; m11 += Jc[i][1] * Jc[i][1]; }
         var det = m00 * m11 - m01 * m01, u = (m11 * ex - m01 * ey) / det, v = (m00 * ey - m01 * ex) / det; for (i = 0; i < 3; i++) a.ik[i] += Jc[i][0] * u + Jc[i][1] * v; } return P; }
+    /* leg IK for contacts: Gauss-Newton on the thigh (knee strikes) or thigh + knee bend (foot strikes) so the attacker's knee / ankle lands on the point; what the leg can't reach
+     * upward is made up by a small hop (air), so knees and stomps truly meet every build's head, chest and knees */
+    function legTo(who, P, sd, jn, tgt, o) { var L = P.leg[sd], ks = jn === 'ank' ? ['t', 'k'] : ['t'], nm = jn + sd, h, e = [0, 0];
+      for (var it = 0; it < 6; it++) { h = scr(jts(who, P)[nm], o); e = [tgt[0] - h[0], tgt[1] - h[1]]; if (e[0] * e[0] + e[1] * e[1] < 0.04) break; var Jc = [];
+        for (var i = 0; i < ks.length; i++) { L[ks[i]] += 0.02; var h2 = scr(jts(who, P)[nm], o); L[ks[i]] -= 0.02; Jc.push([(h2[0] - h[0]) / 0.02, (h2[1] - h[1]) / 0.02]); }
+        if (ks.length === 1) { var d1 = Jc[0][0] * Jc[0][0] + Jc[0][1] * Jc[0][1] + 1e-3; L.t += (Jc[0][0] * e[0] + Jc[0][1] * e[1]) / d1; }
+        else { var a = Jc[0][0], b = Jc[1][0], c = Jc[0][1], d = Jc[1][1], det = a * d - b * c; if (Math.abs(det) < 1e-3) det = det < 0 ? -1e-3 : 1e-3; L.t += (d * e[0] - b * e[1]) / det; L.k += (-c * e[0] + a * e[1]) / det; }
+        L.t = Math.max(-1.3, Math.min(2.3, L.t)); if (L.k != null) L.k = Math.max(0, Math.min(2.4, L.k)); }
+      h = scr(jts(who, P)[nm], o); return [tgt[0] - h[0], tgt[1] - h[1]]; }
+    /* D.meet: [[f0, fc, f1, side, 'knee' | 'ank', his joint, [dx, dy] rig units on him]]: blended in to fc and out by f1 */
+    function torsoPt(who, aP, sd, ao, p, q) { var k = scr(jts(who, aP)['knee' + sd], ao), vx = q[0] - p[0], vy = q[1] - p[1], u = Math.max(0.25, Math.min(0.85, ((k[0] - p[0]) * vx + (k[1] - p[1]) * vy) / (vx * vx + vy * vy || 1))); return [p[0] + vx * u, p[1] + vy * u]; } /* the nearest point of his trunk (belly to upper chest) */
+    function meetAll(D, f, aP, ao, vic, vP, vo, va) { if (!D.meet) return; var Jv = null;
+      D.meet.forEach(function (m) { if (f <= m[0] || f >= m[2]) return; var w = f < m[1] ? ez(seg(f, m[0], m[1])) : 1 - ez(seg(f, m[1], m[2])); if (w < 0.01) return; Jv = Jv || jts(vic, vP);
+        var t = m[5] === 'torso' ? torsoPt(aP._who, aP, m[3], ao, sA(Jv.pel, vo, va), sA(Jv.neck, vo, va)) : sA(Jv[m[5]], vo, va), off = m[6] || [0, 0]; t = [t[0] + off[0] * vo.k, t[1] - off[1] * vo.k]; var o0 = cl(aP.leg[m[3]]), air0 = aP.air || 0, r = legTo(aP._who, aP, m[3], m[4], t, ao), sol = cl(aP.leg[m[3]]);
+        for (var kk in sol) if (typeof sol[kk] === 'number' && typeof o0[kk] === 'number') aP.leg[m[3]][kk] = o0[kk] + (sol[kk] - o0[kk]) * w;
+        if (Math.abs(r[0]) > 0.3) ao.cx += Math.max(-30 * ao.k, Math.min(30 * ao.k, r[0])) * w; /* what the leg can't reach sideways: she steps in */
+        if (r[1] < 0) aP.air = air0 + Math.min(18, -r[1] / ao.k) * w;
+        else if (r[1] > 1.5 * ao.k && m[4] === 'knee') { var os = aP.leg[m[3] === 'R' ? 'L' : 'R'], dk = Math.min(1.1, r[1] / (38 * ao.k)) * w; os.k = (os.k || 0) + dk; os.t = (os.t || 0) + dk * 0.5; legTo(aP._who, aP, m[3], m[4], t, ao); } }); } /* a short man: she sinks on her standing leg */
     function seg(f, a, b) { return Math.max(0, Math.min(1, (f - a) / (b - a))); }
     function eIn(u) { u = Math.max(0, Math.min(1, u)); return u * u; }
     /* pelvis height held free of the floor (thrown / bridging / rolling bodies): P.ph rig units, blended in by P.gw (grounded otherwise) */
@@ -43,22 +61,24 @@
     function swTip(h, sw, K) { return [h[0] + Math.cos(sw.ang) * 92 * K * (sw.L == null ? 1 : sw.L), h[1] + Math.sin(sw.ang) * 92 * K * (sw.L == null ? 1 : sw.L)]; }
     function gripFor(pt, ang, L, u, K) { return [pt[0] - Math.cos(ang) * 92 * K * L * u, pt[1] - Math.sin(ang) * 92 * K * L * u]; } /* where the grip goes so the saya point u (0 grip .. 1 blunt end) sits on pt */
     function mkMove(D) {
-      var M = { N: D.N, ko: D.ko, slo: D.slo, hs: D.hs || 0.12, side: D.side, hitSnd: D.hitSnd, rate: D.rate, mood: D.mood, cues: D.cues, cs: 1, endTurn: D.endTurn || 0 };
+      var M = { N: D.N, ko: D.ko, slo: D.slo, hs: D.hs || 0.12, side: D.side, hitSnd: D.hitSnd, rate: D.rate, mood: D.mood, cues: D.cues, cs: 1, endTurn: D.endTurn || 0, lk: 1 };
+      if (D.rate && D.lift) M.rate = function (f) { var r = D.rate(f); return f >= D.lift[0] && f < D.lift[1] ? r * M.lk : r; }; /* FFF_BODY: heavier builds lift slower */
       M.state = function (f, vic, o, K) { var b0 = D.who === 'AOI' ? AA : AR, yw = D.yaw ? D.yaw(f) : 0, ang = b0 + yw, aang = ang + (D.ayaw ? D.ayaw(f) : 0), vb = D.side === 'front' ? -b0 : b0, va = vb + yw, CS = root.FFF_CSC || {}; A = ang;
-        var C = this._c; if (!C || C.vic !== vic || C.K !== K || C.vx !== o.vx || C.dxs !== CS.dx || C.dys !== CS.dy) { C = this._c = { vic: vic, K: K, vx: o.vx, gy: o.gy, dxs: CS.dx, dys: CS.dy };
+        var VS = o.vk || 1, KV = K * VS; M.lk = o.lift || 1; M.gw = o.girth || 1; /* FFF_BODY: the victim skeleton is sized to his own art (vk), the attacker to the hero */
+        var C = this._c; if (!C || C.vic !== vic || C.K !== K || C.vs !== VS || C.vx !== o.vx || C.dxs !== CS.dx || C.dys !== CS.dy) { C = this._c = { vic: vic, K: K, vs: VS, vx: o.vx, gy: o.gy, dxs: CS.dx, dys: CS.dy };
           C.dx = Math.max(36, Math.min(130, Math.abs(CS.dx || 70))); C.dy = Math.max(-60, Math.min(10, CS.dy || 0));
-          C.v = function (fr, jn) { var P = fix(vic, trk(D.vk, fr)), J = jts(vic, P); return sA(J[jn], { cx: o.vx + (P.dx || 0) * K, gy: o.gy, k: K }, vb); };
+          C.v = function (fr, jn) { var P = fix(vic, trk(D.vk, fr)), J = jts(vic, P); return sA(J[jn], { cx: o.vx + (P.dx || 0) * KV, gy: o.gy, k: KV }, vb); };
           C.a = function (fr, jn, ya) { var P = fix(D.who, trk(D.ak, fr)); return at(D.who, P, { cx: 0, gy: o.gy, k: K }, b0 + (ya || 0), jn); };
           D.solve(C, vic, o, K, vb); C.x0 = Math.min(o.vx - C.dx, C.xc - 10 * K); }
-        var vP = fix(vic, trk(D.vk, f)), dr = (vP.dx || 0) * K, vo = { cx: o.vx + dr, gy: o.gy, k: K }, pf = D.pup(f); if (pf != null) { vP.pup = 1; vP.pupF = pf; }
+        var vP = fix(vic, trk(D.vk, f)), dr = (vP.dx || 0) * KV, vo = { cx: o.vx + dr, gy: o.gy, k: KV }, pf = D.pup(f); if (pf != null) { vP.pup = 1; vP.pupF = pf; }
         var aP, ax, gy = o.gy + C.dy * (1 - ez(Math.min(1, f / 6)));
         if (f < 6) { aP = F.rotoCw(f / 7, D.who); ax = dashX(f, C); if (f > 4) aP = lerp(aP, trk(D.ak, 6), ez((f - 4) / 2)); } else { aP = trk(D.ak, f); ax = D.ax(f, C, K); }
         if (D.run) { var rp = D.run(f); if (rp) aP = lerp(aP, F.rotoCw(rp[0], D.who), rp[1]); }
         fix(D.who, aP); aP.mouth = 'grit'; F.VARS[D.who].scowl = 1;
-        A = aang; var ao = { cx: ax, gy: gy, k: K }, out = { sw: null, ov: [], front: 0, swBack: 0 }; D.hands(f, aP, ao, vic, vP, vo, va, K, C, out); A = ang;
+        A = aang; var ao = { cx: ax, gy: gy, k: K }, out = { sw: null, ov: [], front: 0, swBack: 0 }; aP._who = D.who; meetAll(D, f, aP, ao, vic, vP, vo, va); delete aP._who; D.hands(f, aP, ao, vic, vP, vo, va, K, C, out); A = ang;
         var Jv = jts(vic, vP), hd = sA(Jv.head, vo, va), pel = sA(Jv.pel, vo, va), gh = [];
         if (f < 13) { var fade = f < 6 ? 1 : 1 - (f - 6) / 7; for (var i = 1; i <= 4; i++) { var fb = Math.min(f, 6) - i * 1.15; if (fb < 0) break; gh.push({ P: F.rotoCw(fb / 7, D.who), o: { cx: dashX(fb, C), gy: o.gy + C.dy * (1 - ez(fb / 6)), k: K }, a: (0.66 - 0.11 * i) * fade }); } }
-        return { f: f, A: ang, list: [{ who: D.who, P: aP, o: ao, A: aang, sw: out.sw, ov: out.ov, front: out.front, swBack: out.swBack, hk: out.ov.length > 0 }, { who: vic, P: vP, o: { cx: vo.cx, gy: vo.gy, k: K, A: va } }], ghost: gh,
+        return { f: f, A: ang, list: [{ who: D.who, P: aP, o: ao, A: aang, sw: out.sw, ov: out.ov, front: out.front, swBack: out.swBack, hk: out.ov.length > 0 }, { who: vic, P: vP, o: { cx: vo.cx, gy: vo.gy, k: KV, A: va } }], ghost: gh,
           fxPt: D.fxPt ? D.fxPt(Jv, vP, vo, va, K, out) : hd, floorX: D.floorX ? D.floorX(Jv, vo, va) : pel[0], slamX: pel[0], drift: dr }; };
       return M; }
     var UPg = { leg: { L: { t: 0.04, k: 0.06 }, R: { t: -0.06, k: 0.08 } } };
@@ -108,7 +128,7 @@
       [60.4, mk({ leg: { L: { t: 0.95, k: 1.7 }, R: { t: -0.4, k: 0.9 } }, lean: 0.72, nodN: -0.3 }), 'lin'],              /* BLUNT END into his back */
       [63, mk({ leg: { L: { t: 0.95, k: 1.7 }, R: { t: -0.4, k: 0.9 } }, lean: 0.64, nodN: -0.25 })], [74, mk({ leg: { L: { t: 0.9, k: 1.6 }, R: { t: -0.4, k: 0.85 } }, lean: 0.6, nodN: -0.25 })],
       [84, ASTAND] ];
-    F.TD2.CSAB = mkMove({ who: 'AOI', side: 'back', N: 86, ko: 60.4, slo: 59.6, hitSnd: 'opn_blunt', ak: ABK, vk: ABV,
+    F.TD2.CSAB = mkMove({ who: 'AOI', side: 'back', meet: [[35.6, 37.2, 38.8, 'R', 'knee', 'torso', [0, 0]], [42.6, 44.2, 45.8, 'R', 'knee', 'head', [2, -2]]], N: 86, ko: 60.4, slo: 59.6, hitSnd: 'opn_blunt', ak: ABK, vk: ABV,
       pup: function (f) { return f < 15 ? null : f < 19.5 ? 1 : f < 25 ? 2 : f < 33 ? 3 : f < 44.2 ? 0 : f < 48 ? 1 : 2; },
       mood: function (f) { return f >= 6 && f < 10 ? 'startle' : f >= 10 && f < 15 ? 'surp' : f >= 15 && f < 19.5 ? 'pain' : f >= 19.5 && f < 37.2 ? 'surp' : f >= 37.2 && f < 72 ? 'pain' : null; },
       rate: RT([[6, 1.0], [9, 0.9], [13, 0.62], [15, 1.3], [15.25, 0.06], [19.5, 1.25], [19.8, 0.3], [25, 1.35], [33, 0.7], [36.8, 1.35], [37.2, 1.0], [37.45, 0.08], [43.6, 1.3], [44.2, 0.9], [44.5, 0.045], [49, 1.15], [57, 1.4], [59.6, 0.75], [60.4, 0.07], [66, 0.85], [76, 1.1], [99, 1.4]]),

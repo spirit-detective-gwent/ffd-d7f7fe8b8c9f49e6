@@ -33,7 +33,7 @@
       [33.2, mk({ leg: { L: { t: 0.6, k: 1.0 }, R: { t: -0.3, k: 0.5 } }, lean: 0.55, nodN: -0.3 }), 'lin'],                /* CHOP */
       [35, mk({ leg: { L: { t: 0.55, k: 0.9 }, R: { t: -0.3, k: 0.5 } }, lean: 0.4, nodN: -0.25 })],
       [40, mk({ leg: { L: { t: 0.2, k: 0.35 }, R: { t: -0.3, k: 0.4 } }, lean: 0.2 })], [48, STAND] ];
-    F.TD2.CSRF = mkMove({ who: 'RYO', side: 'front', N: 50, ko: 33.2, slo: 32.4, hs: 0.16, hitSnd: 'opn_punch', ak: RFK, vk: RFV, endTurn: 1,
+    F.TD2.CSRF = mkMove({ who: 'RYO', side: 'front', meet: [[24.8, 26, 27.2, 'R', 'ank', 'kneeR', [3, 0]]], N: 50, ko: 33.2, slo: 32.4, hs: 0.16, hitSnd: 'opn_punch', ak: RFK, vk: RFV, endTurn: 1,
       ayaw: function (f) { return RFY * ez(seg(f, 13.6, 17)); },
       run: function (f) { var w = ez(seg(f, 15.5, 17)) * (1 - ez(seg(f, 22.4, 24))); return w > 0.01 ? [((f - 15.5) / 6.5) % 1, w] : null; },
       pup: function (f) { return f < 10.5 ? null : f < 15 ? 1 : f < 21 ? 2 : f < 26 ? 0 : f < 28 ? 1 : f < 33.2 ? 3 : f < 38.4 ? 1 : 2; },
@@ -57,12 +57,12 @@
 
     var GC = null;
     F.TD2.paintCS = function (g, S, K) { var a = S.list[0], v = S.list[1], ang = S.A, aA = a.A != null ? a.A : ang; A = aA;
-      var ro = { A: aA, cx: a.o.cx, gy: a.o.gy, k: K, pitch: 0 }, vo2 = { A: v.o.A, cx: v.o.cx, gy: v.o.gy, k: K, pitch: 0 }, keep = F.VARS.AOI.sword;
+      var ro = { A: aA, cx: a.o.cx, gy: a.o.gy, k: K, pitch: 0 }, vo2 = { A: v.o.A, cx: v.o.cx, gy: v.o.gy, k: v.o.k || K, pitch: 0 }, keep = F.VARS.AOI.sword;
       if (S.ghost && S.ghost.length) { var cw = g.canvas.width, ch = g.canvas.height, tr = g.getTransform(); if (!GC) GC = document.createElement('canvas'); if (GC.width !== cw || GC.height !== ch) { GC.width = cw; GC.height = ch; } var x = GC.getContext('2d');
-        var g0 = S.ghost[S.ghost.length - 1], yS = a.o.gy - 62 * K; g.save(); var lg = g.createLinearGradient(g0.o.cx - 20 * K, 0, a.o.cx, 0); lg.addColorStop(0, 'rgba(90,50,220,0)'); lg.addColorStop(1, 'rgba(150,110,255,' + Math.min(0.6, S.ghost[0].a).toFixed(3) + ')');
+        var g0 = S.ghost[S.ghost.length - 1], yS = a.o.gy - 62 * K; g.save(); var lg = g.createLinearGradient(g0.o.cx - 20 * K, 0, a.o.cx, 0); lg.addColorStop(0, 'rgba(40,44,56,0)'); lg.addColorStop(1, 'rgba(52,56,70,' + Math.min(0.32, S.ghost[0].a * 0.5).toFixed(3) + ')');
         g.fillStyle = lg; g.beginPath(); g.ellipse((g0.o.cx + a.o.cx) / 2, yS, Math.abs(a.o.cx - g0.o.cx) / 2 + 14 * K, 30 * K, 0, 0, 7); g.fill(); g.restore(); /* the dash streak */
         for (var i = S.ghost.length - 1; i >= 0; i--) { var gq = S.ghost[i]; if (gq.a <= 0.02) continue; x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, cw, ch); x.setTransform(tr);
-          F.use(a.who); F.figure(x, cl(gq.P), { A: ang, cx: gq.o.cx, gy: gq.o.gy, k: K, pitch: 0 }); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(98,60,222,.84)'; x.fillRect(0, 0, cw, ch); x.globalCompositeOperation = 'source-over';
+          F.use(a.who); F.figure(x, cl(gq.P), { A: ang, cx: gq.o.cx, gy: gq.o.gy, k: K, pitch: 0 }); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(34,38,50,.78)'; x.fillRect(0, 0, cw, ch); x.globalCompositeOperation = 'source-over';
           g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = gq.a; g.drawImage(GC, 0, 0); g.restore(); } }
       if (a.sw) F.VARS.AOI.sword = 0;
       try { var J2 = null, swd = function () { if (!a.sw) return; A = aA; J2 = J2 || jts(a.who, a.P); sayaL(g, scr(J2.handR, ro), a.sw.ang, K, a.sw.L); };

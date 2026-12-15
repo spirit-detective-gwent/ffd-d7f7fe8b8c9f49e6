@@ -6,9 +6,9 @@
       [12, V({ leg: { L: { t: 0.6, k: 0.65 }, R: { t: -0.45, k: 0.15 } }, lean: 0.38, nodN: 0.05, dx: -6, mouth: 'grit' })],          /* the right punch */
       [13, V({ leg: { L: { t: 0.62, k: 0.7 }, R: { t: -0.45, k: 0.2 } }, lean: 0.46, nodN: 0.2, dx: -8 }), 'out'],                      /* caught, jerked */
       [16, V({ leg: { L: { t: 0.4, k: 0.55 }, R: { t: -0.15, k: 0.4 } }, lean: -0.3, nodN: -0.35, dx: -8 })],
-      [20.5, V({ leg: LK, lean: -1.0, nodN: -0.6, dx: -6 })], [22.6, V({ leg: LK, lean: -1.06, nodN: -0.68, dx: -6 })],                 /* bent BACKWARD over her knee */
-      [23, V({ leg: LK, lean: -0.86, nodN: 0.45, eyes: 'shut', dx: -6 }), 'lin'],                                                        /* her knee into the back of his head */
-      [24.4, V({ leg: LK, lean: -0.98, nodN: 0.15, dx: -6 }), 'out'],
+      [20.5, V({ leg: LK, lean: -1.2, nodN: -0.6, dx: -6 })], [22.6, V({ leg: LK, lean: -1.32, nodN: -0.68, dx: -6 })],                 /* bent BACKWARD over her knee */
+      [23, V({ leg: LK, lean: -1.15, nodN: 0.45, eyes: 'shut', dx: -6 }), 'lin'],                                                        /* her knee into the back of his head */
+      [24.4, V({ leg: LK, lean: -1.25, nodN: 0.15, dx: -6 }), 'out'],
       [27, V({ leg: { L: { t: 1.3, k: 0.7 }, R: { t: 1.05, k: 0.85 } }, lean: -1.3, nodN: -0.35, dx: -4 })],
       [28.4, V({ leg: { L: { t: 1.5, k: 0.5 }, R: { t: 1.35, k: 0.6 } }, lean: -1.5, nodN: -0.45, dx: -2 })],
       [29, V({ leg: { L: { t: 1.55, k: 0.3 }, R: { t: 1.42, k: 0.45 } }, lean: -1.56, nodN: -0.12, eyes: 'shut', dx: -2 }), 'lin'],      /* head smashed to the floor */
@@ -29,7 +29,7 @@
       [32, mk({ leg: { L: { t: -0.5, k: 0.7 }, R: { t: 0.95, k: 1.75 } }, lean: 0.62, nodN: -0.25 })], [42, mk({ leg: { L: { t: -0.45, k: 0.65 }, R: { t: 0.9, k: 1.65 } }, lean: 0.58, nodN: -0.25 })],
       [50, ASTAND] ];
     function fist(Jv, vo, va, K) { var c = sA(Jv.chest, vo, va), s = Math.sin(va); return [c[0] + s * 27 * K, c[1] + 3 * K]; } /* his punching hand, out in front of his chest */
-    F.TD2.CSAF = mkMove({ who: 'AOI', side: 'front', N: 52, ko: 29, slo: 28.2, hitSnd: 'opn_blunt', ak: AFK, vk: AFV, endTurn: 1,
+    F.TD2.CSAF = mkMove({ who: 'AOI', side: 'front', meet: [[21.4, 23, 24.4, 'L', 'knee', 'head', [0, -2]]], N: 52, ko: 29, slo: 28.2, hitSnd: 'opn_blunt', ak: AFK, vk: AFV, endTurn: 1,
       ayaw: function (f) { return AFY * ez(seg(f, 13.2, 17.5)); },
       yaw: function (f) { return 0.14 * ez(seg(f, 15, 21)) * (1 - ez(seg(f, 25, 32))); },
       pup: function (f) { return f < 11 ? null : f < 13.5 ? 1 : f < 20.5 ? 2 : f < 23 ? (f < 21.8 ? 0 : 3) : f < 27 ? 1 : f < 29 ? 0 : 2; },
@@ -66,12 +66,11 @@
       [16.5, SV({ leg: { L: { t: 1.7, k: 0.35 }, R: { t: 1.55, k: 0.45 } }, lean: -1.62, nodN: -0.3, dx: -24 }, 124, 1)],
       [17.7, SV({ leg: { L: { t: 2.25, k: 0.3 }, R: { t: 2.1, k: 0.4 } }, lean: -2.12, nodN: -0.2, dx: -34 }, 112, 1)],                       /* top of the arc */
       [19, SV({ leg: { L: { t: 2.55, k: 0.35 }, R: { t: 2.4, k: 0.45 } }, lean: -2.45, nodN: 0.1, dx: -42 }, 88, 1)],
-      [19.6, SV({ leg: { L: { t: 2.55, k: 0.45 }, R: { t: 2.4, k: 0.55 } }, lean: -2.4, nodN: 0.55, eyes: 'shut', dx: -46 }, 63, 1), 'lin'],    /* IMPACT: upper back + shoulders */
-      [20.6, SV({ leg: { L: { t: 2.3, k: 0.9 }, R: { t: 2.15, k: 1.0 } }, lean: -2.3, nodN: 0.5, eyes: 'shut', dx: -46 }, 56, 1), 'out'],
+      [19.6, SV({ leg: { L: { t: 2.55, k: 0.45 }, R: { t: 2.4, k: 0.55 } }, lean: -2.4, nodN: 0.55, eyes: 'shut', dx: -46 }, 44, 1), 'lin'],    /* IMPACT: upper back + shoulders */
+      [20.6, SV({ leg: { L: { t: 2.3, k: 0.9 }, R: { t: 2.15, k: 1.0 } }, lean: -2.3, nodN: 0.5, eyes: 'shut', dx: -46 }, 46, 1), 'out'],
       [22, SV({ leg: { L: { t: 1.5, k: 0.1 }, R: { t: 1.4, k: 0.25, s: 0.16 } }, lean: -1.55, nodN: -0.1, tilt: -0.45, eyes: 'shut', dx: -44 }, 14, 1), 'lin'], /* folds, slaps flat */
       [23.2, SV({ leg: { L: { t: 1.45, k: 0.3 }, R: { t: 1.38, k: 0.4, s: 0.16 } }, lean: -1.55, nodN: 0.15, tilt: -0.45, eyes: 'shut', dx: -44 }, 18, 1), 'out'],
-      [24.6, SV({ leg: { L: { t: 1.5, k: 0.1 }, R: { t: 1.4, k: 0.25, s: 0.16 } }, lean: -1.55, nodN: -0.1, tilt: -0.45, eyes: 'shut', dx: -44 }, 14, 1)],
-      [60, SV({ leg: { L: { t: 1.5, k: 0.1 }, R: { t: 1.4, k: 0.25, s: 0.16 } }, lean: -1.55, nodN: -0.1, tilt: -0.45, eyes: 'shut', dx: -44 }, 14, 1)] ];
+      [24.6, Object.assign(fl({ dx: -44, eyes: 'shut', mouth: 'pain' }), { ph: 0, gw: 0 })], [60, Object.assign(fl({ dx: -44, eyes: 'shut', mouth: 'pain' }), { ph: 0, gw: 0 })] ]; /* flat on his back, grounded */
     var RBK = [
       [6, G({ leg: { L: { t: 0.6, k: 1.1 }, R: { t: -0.4, k: 0.8 } }, lean: 0.45, nodN: -0.3 }, 80, 0)],
       [9, G({ leg: { L: { t: 0.42, k: 0.75 }, R: { t: -0.3, k: 0.6 } }, lean: 0.22, nodN: -0.1 }, 80, 0)],                    /* waist lock */
@@ -87,7 +86,7 @@
       [23.4, G({ leg: { L: { t: 0.95 + PI2, k: 2.0 }, R: { t: -0.15 + PI2, k: 1.3 } }, lean: 0.5 - PI2, nodN: -0.2 }, 50, 0)], /* snaps up into a crouch */
       [26, G({ leg: { L: { t: 0.9 + PI2, k: 1.9 }, R: { t: -0.1 + PI2, k: 1.25 } }, lean: 0.45 - PI2, nodN: -0.25 }, 50, 0)], [40, G({ leg: { L: { t: 0.85 + PI2, k: 1.8 }, R: { t: -0.1 + PI2, k: 1.2 } }, lean: 0.42 - PI2, nodN: -0.25 }, 50, 0)],
       [48, G({ leg: { L: { t: 0.08 + PI2, k: 0.14 }, R: { t: -0.1 + PI2, k: 0.1 } }, lean: 0.12 - PI2, nodN: -0.12 }, 50, 0)] ];
-    F.TD2.CSRB = mkMove({ who: 'RYO', side: 'back', N: 50, ko: 19.6, slo: 19.0, hitSnd: 'opn_blunt', ak: RBK, vk: RBV,
+    F.TD2.CSRB = mkMove({ who: 'RYO', side: 'back', lift: [12.5, 19.6], N: 50, ko: 19.6, slo: 19.0, hitSnd: 'opn_blunt', ak: RBK, vk: RBV,
       ayaw: function (f) { return PI2 * ez(seg(f, 22.2, 24.8)); },
       pup: function (f) { return f < 9 ? null : f < 13.6 ? 1 : f < 16.5 ? 0 : f < 17.7 ? 3 : f < 19.6 ? 0 : f < 22 ? 1 : 2; },
       mood: function (f) { return f >= 6 && f < 8.5 ? 'startle' : f >= 8.5 && f < 19.6 ? 'surp' : f >= 19.6 && f < 34 ? 'pain' : null; },
@@ -96,7 +95,7 @@
         var h22 = C.v(22, 'head'); C.xr = h22[0] - 30 * K - C.a(26, 'pel')[0]; },
       ax: function (f, C, K) { return f < 20.4 ? C.xc : f < 23.4 ? lerp(C.xc, C.xr, ez(seg(f, 20.4, 23.4))) : C.xr; },
       hands: function (f, aP, ao, vic, vP, vo, va, K, C, out) { var w = ez(seg(f, 7.5, 9)) * (1 - ez(seg(f, 19.8, 20.5))); if (w > 0.01) { var Jv = jts(vic, vP), aJ = jts('RYO', aP), r0 = scr(aJ.handR, ao), l0 = scr(aJ.handL, ao);
-          var p = Jv.pel, b = sA([p[0], p[1] + 6, p[2] + 11], vo, va); rch('RYO', aP, 'R', lerp(r0, b, w), ao, 6); rch('RYO', aP, 'L', lerp(l0, [b[0] - 1 * K, b[1] + 3 * K], w), ao, -6); out.ov = [['handR', 'elR'], ['handL', 'elL']]; }
+          var p = Jv.pel, b = sA([p[0], p[1] + 6, p[2] + 11 * (F.TD2.CSRB.gw || 1)], vo, va); rch('RYO', aP, 'R', lerp(r0, b, w), ao, 6); rch('RYO', aP, 'L', lerp(l0, [b[0] - 1 * K, b[1] + 3 * K], w), ao, -6); out.ov = [['handR', 'elR'], ['handL', 'elL']]; }
         if (f >= 20.2) out.front = 1; },
       fxPt: function (Jv, vP, vo, va, K) { var a = sA(Jv.shL, vo, va), b = sA(Jv.shR, vo, va); return [(a[0] + b[0]) / 2, Math.max(a[1], b[1]) - 2 * K]; },
       floorX: function (Jv, vo, va) { var a = sA(Jv.shL, vo, va), b = sA(Jv.shR, vo, va); return (a[0] + b[0]) / 2; },
