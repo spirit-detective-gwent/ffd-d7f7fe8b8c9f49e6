@@ -231,18 +231,19 @@
    ],
    "regions": [
     [
-     "^  function kabu\\(done, opt\\)",
-     "^  JR\\.kabu = kabu;"
+     "^  function kabuStory",
+     "^  /\\* the shadow replay"
     ]
    ],
    "sit_re": "a === 'jr_sit' && k === 'gccard'\\) \\{ sitDown\\(\\)",
    "npc_seats": 0,
-   "reveal_re": "",
+   "reveal_re": "\\.jn\\[1\\]\\.flip = 1",
    "stakes": "story",
    "stakes_why": "plays with Jin's cup (¥60), never Ryo's yen; the result only picks a line",
    "high_stakes": false,
    "high_stakes_why": "a story scene",
-   "note": "Known FAIL: Jin's story Oicho-Kabu moves to the new table panel (crew hands, chips, deal and flip) in the next step of GGD-388 D5; left as is in 3d on purpose."
+   "solo": true,
+   "solo_why": "a one-on-one story duel with Jin as dealer and opponent; no one else is seated in the scene (decided Dec 15, 2026; Erik can overrule)"
   }
  }
 }

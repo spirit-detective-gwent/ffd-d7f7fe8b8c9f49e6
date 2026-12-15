@@ -41265,7 +41265,7 @@ function ck2sStop(r, byHand) {
 function spinSlots() {
   if (CKG.rolling || CKG.yen < CKG.bet) return;
   var tok = (CKG.token || 0);
-  CKG.yen -= CKG.bet; bumpYen();
+  CKG.yen -= CKG.bet; bumpYen(); try { (root.fffMoneySave || save)('ck'); } catch (eSv) {} /* GGD-388 3e: the bet is saved when the reels start, so a reload cannot undo a loss */
   CLUB_AUDIO.bet(CKG.bet); CLUB_AUDIO.clunk(); CLUB_AUDIO.whir();
   var stops = ck2sDraw(), c = [0, 1, 2].map(function (r) { return ck2sAt(r, stops[r]); });
   var tease = c[0] === 'fox' && c[1] === 'fox';
@@ -41279,6 +41279,7 @@ function ck2sDone(tok) {
   CLUB_AUDIO.whirStop();
   var sc = ck2sPay(sl.syms), won = Math.round(sl.bet * sc.mult);
   if (won) { CKG.yen += won; bumpYen(); }
+  try { (root.fffMoneySave || save)('ck'); } catch (eSv) {} /* GGD-388 3e: the payout (or the loss) is saved when the reels land */
   var f = sl.syms.filter(function (s) { return s === 'fox'; }).length;
   sl.hitKey = sc.three ? sl.syms[0] + 3 : f ? 'fox' + f : '';
   sl.msg = sc.jack ? 'Three gold foxes!' : sc.three ? 'Three ' + sl.syms[0] + '. The tray pays.' : f === 2 ? 'Two foxes on the line.' : f === 1 ? 'A fox on the line.' : 'No line. Pull again.';
@@ -82923,29 +82924,8 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function kpay(me) { if (me.length === 3 && me[0] === me[1] && me[1] === me[2]) return me[0] === 3 ? 5 : 3; return 1; }
   function kjudge(me, jn) { var a = kv(me), b = kv(jn), r, k1 = me.length === 2 && ((me[0] === 9 && me[1] === 1) || (me[0] === 4 && me[1] === 1)); if (k1) r = 'win'; else if (a > b) r = 'win'; else if (a === b) r = 'push'; else r = 'lose'; return { r: r, p: kpay(me), a: a, b: b, nat: k1 }; }
   JR.rules = { kv: kv, kd: kd, pay: kpay, judge: kjudge };
-  /* opt: { dealer: name shown (default 'Jin'), buyin: starting cup (60), bets: [5,10,20], hands: hands to play (5; 0 = open-ended), noSlip: skip the scripted slip hand, cap: top of the cup (120), table: card-room table mode (kabuTable) } */
-  function kabu(done, opt) { opt = opt || {}; if (opt.table) return kabuTable(done, opt); kcss(); W.dlg = true; var o = document.createElement('div'); o.id = 'jrKabu'; document.body.appendChild(o);
-    var DEAL = opt.dealer || 'Jin', BETS = opt.bets || [5, 10, 20], HANDS = opt.hands == null ? 5 : opt.hands, SLIP = !opt.noSlip, PCAP = opt.cap || 120, purse = opt.buyin == null ? 60 : opt.buyin, hand = 0, bet = BETS[1] || BETS[0], LOG = [];
-    function draw() { o.innerHTML = '<div class="hn">' + (HANDS ? 'Hand ' + Math.min(HANDS, hand + 1) + ' / ' + HANDS : 'Hand ' + (hand + 1)) + '</div><div class="purse">Cup \u00a5' + purse + '</div><div class="ttl">OICHO-KABU</div><div class="sub">Close to nine wins. Ties push. ' + DEAL + ' deals.</div>' +
-        '<div class="who">' + DEAL + '</div><div class="row jn"></div><div class="tot jt"></div><div class="msg"></div><div class="who">Ryo</div><div class="row me"></div><div class="tot mt"></div><div class="bt"></div>'; }
-    function btns(L) { var b = o.querySelector('.bt'); b.innerHTML = ''; L.forEach(function (q) { var e = document.createElement('button'); e.textContent = q[0]; if (q[2]) e.className = 'hot'; e.dataset.jr = q[3] || q[0]; e.onclick = function () { try { sfx('tick'); } catch (x) {} q[1](); }; b.appendChild(e); }); }
-    function msg(t) { o.querySelector('.msg').innerHTML = t; }
-    function bets() { draw(); var free = SLIP && purse <= 0 && hand === 2; if ((HANDS && hand >= HANDS) || (purse <= 0 && !free)) { finish(); return; } msg(free ? 'You\u2019re out of cup. This one\u2019s on the house.' : 'Your bet?');
-      btns(free ? [['Play', function () { bet = 0; deal(); }, 1, 'play']] : BETS.filter(function (v) { return v <= purse; }).map(function (v) { return ['\u00a5' + v, function () { bet = v; deal(); }, v === BETS[1], 'b' + v]; })); }
-    function deal() { var scripted = SLIP && hand === 2, me = scripted ? [5, 3] : [kd(), kd()], jn = scripted ? [1, 1] : [kd(), kd()]; var meR = o.querySelector('.me'), jnR = o.querySelector('.jn'); meR.innerHTML = ''; jnR.innerHTML = '';
-      me.forEach(function (v) { meR.appendChild(cardEl(v)); }); jnR.appendChild(cardEl(jn[0])); jnR.appendChild(cardEl(0, true)); o.querySelector('.mt').textContent = kv(me); msg('Draw a third, or stand?' + (scripted ? '' : ''));
-      var stand = function () { reveal(me, jn, scripted); }; var hit = function () { me.push(kd()); meR.appendChild(cardEl(me[2])); o.querySelector('.mt').textContent = kv(me); later(450, stand); };
-      if (kv(me) <= 6 && !scripted) btns([['Draw', hit, 0, 'draw'], ['Stand', stand, 1, 'stand']]); else btns([['Stand', stand, 1, 'stand']]); }
-    function reveal(me, jn, scripted) { btns([]); var jnR = o.querySelector('.jn'); jnR.innerHTML = ''; jn.forEach(function (v) { jnR.appendChild(cardEl(v)); }); o.querySelector('.jt').textContent = kv(jn);
-      var jinDraw = scripted ? 7 : (kv(jn) <= 5 ? kd() : null);
-      var settle = function () { var jj = kjudge(me, jn), a = jj.a, b = jj.b, r = jj.r, p = jj.p;
-        if (r === 'win') purse = Math.min(PCAP, purse + bet * p); else if (r === 'lose') purse = Math.max(0, purse - bet); LOG.push(r); hand++;
-        msg((r === 'win' ? 'Ryo wins' + (p > 1 ? ' (Arashi! ' + p + 'x)' : '') : r === 'push' ? 'Tie. It pushes.' : DEAL + ' takes it.') + (scripted ? '<br><span style="color:#ffb02a">\u2026where did that seven come from?</span>' : ''));
-        o.querySelector('.purse').textContent = 'Cup \u00a5' + purse; evj('kabu:h' + hand + ':' + r + ':' + a + '-' + b); btns([[HANDS && hand >= HANDS ? 'Done' : 'Next hand', bets, 1, 'next']]); };
-      if (jinDraw == null) { later(500, settle); return; }
-      later(scripted ? 900 : 500, function () { jn.push(jinDraw); var c = cardEl(jinDraw, false, scripted ? 'slv glow' : ''); jnR.appendChild(c); o.querySelector('.jt').textContent = kv(jn); if (scripted) { J().slip = 1; evj('kabu:slip'); try { sfx('tick'); } catch (e) {} } later(scripted ? 1100 : 450, settle); }); }
-    function finish() { o.remove(); W.dlg = false; evj('kabu:done:' + purse); done({ purse: purse, log: LOG }); }
-    bets(); JR.kabuEl = o; }
+  /* kabu(done, opt): opt.table = the card-room table (kabuTable, money rules in callbacks); otherwise Jin's story game (kabuStory). Story opt: { dealer: name shown ('Jin'), buyin: starting cup (60), bets: [5,10,20], hands: hands to play (5; 0 = open-ended), noSlip: skip the scripted slip hand, cap: top of the cup (120) } */
+  function kabu(done, opt) { opt = opt || {}; if (opt.table) return kabuTable(done, opt); return kabuStory(done, opt); }
   JR.kabu = kabu;
   /* ---------- GGD-388 D5 3b: the high-stakes table (card room after Jin falls). Same rules as kabu() via kjudge. Rendered in the Club Kitsune table panel (#sheet, .ck2t felt, flying cards, chip row, pills, win pop).
    * opt.table = { dealer, who (portrait id), stack, bets, cutPct, cap, ledger(), commit(bet, stack), settle(r), cash(stack) }. Money rules live in the callbacks (FFF_GCB.GT) so they save. ---------- */
@@ -82963,22 +82943,24 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       '#sheet .ck2t .gcr .gsay{position:absolute;bottom:100%;margin-bottom:3px;white-space:nowrap;padding:3px 6px;border-radius:8px;background:#fff6ea;color:#1c3458;font:800 9px/1 system-ui;box-shadow:0 1px 3px rgba(0,0,0,.45);animation:gtSay .25s ease-out}#sheet .ck2t .gcr.l .gsay{left:-2px}#sheet .ck2t .gcr.r .gsay{right:-2px}@keyframes gtSay{from{transform:translateY(5px);opacity:0}to{transform:none;opacity:1}}' +
       '#sheet .ck2t .gtcutbar{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);z-index:5;padding:4px 14px;border-radius:99px;background:linear-gradient(#ffe9a8,#e6c56a 55%,#a8842f);color:#1c3458;font:900 11px/1 system-ui;letter-spacing:.14em;white-space:nowrap;box-shadow:0 0 0 1.5px #fff6ea,0 2px 0 rgba(0,0,0,.4);pointer-events:none}';
     document.head.appendChild(s); }
+  /* the felt helpers shared by the card-room table (kabuTable) and Jin’s story table (kabuStory) */
+    function ktYen(n) { return '\u00a5' + Math.round(n).toLocaleString('en-US'); }
+    function ktAu(n, v, r) { try { if (typeof ST !== 'undefined' && ST.set && ST.set.fx === false) return; var a = new Audio('ck/mg/' + n); a.volume = v == null ? 1 : v; if (r) a.playbackRate = r; var pr = a.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
+    function ktChipSnd(n) { if (n >= 20) ktAu('chip_stack.mp3'); else if (n >= 10) { ktAu('chip_two.mp3'); setTimeout(function () { ktAu('chip_one.mp3', 0.95); }, 90); } else ktAu('chip_one.mp3'); }
+    function ktCardH(c, i, down) { var fly = c.fly ? ' fly' : '', fl = c.flip ? ' flip' : ''; if (down) return '<div class="c2 back' + fly + '" style="--i:' + i + '"></div>';
+      return '<div class="c2' + (c.s === '\u2665' || c.s === '\u2666' ? ' red' : '') + fly + fl + (c.slv ? ' slv' : '') + (c.glow ? ' glow' : '') + '" style="--i:' + i + '"><b>' + (c.v === 10 ? 0 : c.v) + '</b><em>' + c.s + '</em></div>'; }
+    function ktHandH(h, hideIdx) { return '<div class="h2">' + h.map(function (c, i) { return ktCardH(c, i, hideIdx === i); }).join('') + '</div>'; }
+    function ktBadge(v, cls) { return v === '' || v == null ? '' : '<span class="tot ' + (cls || '') + '">' + v + '</span>'; }
+    function ktStk(n, cls) { var k = n >= 40 ? 4 : n >= 20 ? 3 : n >= 10 ? 2 : 1, cols = ['#d8262a', '#1a6ad8', '#f4efe4', '#202020'], h = ''; for (var i = 0; i < k; i++) h += '<i style="bottom:' + (i * 4) + 'px;--c:' + cols[i % 4] + '"></i>'; return '<div class="bstk' + (cls ? ' ' + cls : '') + '">' + h + '</div>'; }
   function kabuTable(done, opt) { tcss(); var T = opt.table, tok = 0, BETS = T.bets || [10, 20, 40], CREW = (T.crew || []).slice(0, 2), SU = ['\u2660', '\u2665', '\u2666', '\u2663'], busyT = 0, hands = 0;
+    var yt = ktYen, au = ktAu, chipSnd = ktChipSnd, cardH = ktCardH, handH = ktHandH, badge = ktBadge, stk = ktStk; /* the felt helpers live outside so the story table (kabuStory) draws the same cards, chips and stacks */
     var st = { stack: T.stack | 0, start: T.stack | 0, bet: 0, last: 0, lastNet: 0, me: [], jn: [], phase: 'bet', msg: '', pop: '', res: '', tag: '', hole: 1, nat: 0, cr: CREW.map(function (q) { return { n: q.name, h: [], up: 0, res: '', say: '' }; }) };
     var sh = document.getElementById('sheet'); if (!sh) { sh = document.createElement('div'); sh.id = 'sheet'; (document.getElementById('world') || document.body).appendChild(sh); }
     W.dlg = true; try { ckSt().playing = 1; camera(true); } catch (eC) {}
-    function yt(n) { return '\u00a5' + Math.round(n).toLocaleString('en-US'); }
-    function au(n, v, r) { try { if (typeof ST !== 'undefined' && ST.set && ST.set.fx === false) return; var a = new Audio('ck/mg/' + n); a.volume = v == null ? 1 : v; if (r) a.playbackRate = r; var pr = a.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
-    function chipSnd(n) { if (n >= 20) au('chip_stack.mp3'); else if (n >= 10) { au('chip_two.mp3'); setTimeout(function () { au('chip_one.mp3', 0.95); }, 90); } else au('chip_one.mp3'); }
     function mk() { return { v: (typeof JR.kdHook === 'function' ? JR.kdHook() : kd()) /* kdHook: test-only, scripted cards */, s: SU[Math.floor(Math.random() * 4)] }; }
     function mkc() { return { v: (typeof JR.kcHook === 'function' ? JR.kcHook() : kd()) /* kcHook: test-only, scripted crew cards; the crew never draw from Ryo's queue */, s: SU[Math.floor(Math.random() * 4)] }; }
     function vs(h) { return h.map(function (c) { return c.v; }); }
     var WINL = ['Ha. Paid.', 'Good hand.', 'That\u2019s mine.'], LOSL = ['Ugh.', 'House wins.', 'Next one.'], PSHL = ['Push.', 'Even.'], TAGL = { win: 'WIN', lose: 'LOSE', push: 'PUSH' };
-    function cardH(c, i, down) { var fly = c.fly ? ' fly' : '', fl = c.flip ? ' flip' : ''; if (down) return '<div class="c2 back' + fly + '" style="--i:' + i + '"></div>';
-      return '<div class="c2' + (c.s === '\u2665' || c.s === '\u2666' ? ' red' : '') + fly + fl + '" style="--i:' + i + '"><b>' + (c.v === 10 ? 0 : c.v) + '</b><em>' + c.s + '</em></div>'; }
-    function handH(h, hideIdx) { return '<div class="h2">' + h.map(function (c, i) { return cardH(c, i, hideIdx === i); }).join('') + '</div>'; }
-    function badge(v, cls) { return v === '' || v == null ? '' : '<span class="tot ' + (cls || '') + '">' + v + '</span>'; }
-    function stk(n, cls) { var k = n >= 40 ? 4 : n >= 20 ? 3 : n >= 10 ? 2 : 1, cols = ['#d8262a', '#1a6ad8', '#f4efe4', '#202020'], h = ''; for (var i = 0; i < k; i++) h += '<i style="bottom:' + (i * 4) + 'px;--c:' + cols[i % 4] + '"></i>'; return '<div class="bstk' + (cls ? ' ' + cls : '') + '">' + h + '</div>'; }
     function btn(cls, id, html, on, dis) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.id = id; b.innerHTML = html; b.disabled = !!dis; b.onclick = function (e) { e.stopPropagation(); if (!b.disabled && !busyT) on(); }; return b; }
     function render() { var phase = st.phase, play = phase === 'you', inHand = phase === 'deal' || phase === 'you' || phase === 'dealer';
       sh.className = 'on ck-bj ckslots ck2tab'; sh.innerHTML = '';
@@ -83037,6 +83019,61 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       evj('table:done:' + why + ':' + st.stack); done({ stack: st.stack, net: net, why: why, hands: hands }); }
     JR.tableEl = function () { return sh; }; JR.tableQuit = function () { if (tok >= 0) finish('quit'); };
     bets(); }
+  /* ---------- GGD-388 D5 3e: Jin's story Oicho-Kabu in the card-room table panel (felt, chip row, flying deal, turn-over flip, ribbon pops). Same story as the old full-screen game: Jin deals, the cup (60) is his stake and never Ryo's yen, 5 hands, hand 3 is the planted seven, same lines and events in the same order. Card VALUES come only from kd() in the old order (Ryo, Ryo, Jin, Jin, then third cards), so a fixed seed deals the same hands as before; the suit is cosmetic and has its own generator. A one-on-one story duel: nobody else sits at it. ---------- */
+  function scss() { if (document.getElementById('gtStoryCss')) return; var s = document.createElement('style'); s.id = 'gtStoryCss';
+    s.textContent = '#sheet .ck2t .c2.slv{animation:gtSlv .9s cubic-bezier(.2,.8,.2,1)}@keyframes gtSlv{0%{transform:translate(-90px,36px) rotate(-30deg) scale(.6);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}#sheet .ck2t .c2.glow{box-shadow:0 0 0 3px #ffb02a,0 0 18px #ffb02a}#sheet .ck2top .hnm{font:800 12px/1 system-ui;letter-spacing:.08em;color:#f4e7d4}';
+    document.head.appendChild(s); }
+  function kabuStory(done, opt) { tcss(); scss(); var DEAL = opt.dealer || 'Jin', BETS = opt.bets || [5, 10, 20], HANDS = opt.hands == null ? 5 : opt.hands, SLIP = !opt.noSlip, PCAP = opt.cap || 120, SU = ['\u2660', '\u2665', '\u2666', '\u2663'], sr = (Date.now() & 255) | 1, tok = 0, busyT = 0;
+    var st = { purse: opt.buyin == null ? 60 : opt.buyin, hand: 0, bet: 0, me: [], jn: [], phase: 'bet', msg: '', pop: '', res: '', tag: '', scripted: 0, free: 0, log: [] };
+    var sh = document.getElementById('sheet'); if (!sh) { sh = document.createElement('div'); sh.id = 'sheet'; (document.getElementById('world') || document.body).appendChild(sh); }
+    W.dlg = true;
+    function mk(v) { sr = (sr * 75 + 74) % 65537; return { v: v, s: SU[sr & 3] }; }
+    function vs(h) { return h.map(function (c) { return c.v; }); }
+    function say(m) { st.msg = m; }
+    function btn(cls, id, html, on, dis) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.id = id; b.dataset.jr = id; b.innerHTML = html; b.disabled = !!dis; b.onclick = function (e) { e.stopPropagation(); if (!b.disabled && !busyT) { try { sfx('tick'); } catch (x) {} on(); } }; return b; }
+    function render() { var phase = st.phase, play = phase === 'you', inHand = phase === 'deal' || phase === 'you' || phase === 'dealer';
+      sh.className = 'on ck-bj ckslots ck2tab'; sh.innerHTML = '';
+      var top = document.createElement('div'); top.className = 'ck2top'; top.innerHTML = '<span class="hnm">' + (HANDS ? 'Hand ' + Math.min(HANDS, st.phase === 'res' ? st.hand : st.hand + 1) + ' / ' + HANDS : 'Hand ' + (st.phase === 'res' ? st.hand : st.hand + 1)) + '</span><span class="yen">Cup ' + ktYen(st.purse) + '</span>'; sh.appendChild(top);
+      var cab = document.createElement('div'); cab.className = 'gs ck2t bjsolo' + (inHand ? ' spinning' : '') + (st.res === 'win' ? ' win' : '');
+      cab.innerHTML = '<div class="marq"><i class="bulbs"></i><b>OICHO-KABU</b><i class="bulbs b2"></i></div><div class="frame"><div class="felt2"><i class="rail"></i></div></div>'; sh.appendChild(cab);
+      var felt = cab.querySelector('.felt2'), hid = phase === 'you' || phase === 'deal', dv = st.jn.length && !hid ? kv(vs(st.jn)) : '', mv = st.me.length ? kv(vs(st.me)) : '';
+      var h = '<i class="shoe2"><i></i></i><div class="dl2"><span class="nm">' + DEAL + ' \u00b7 dealer ' + ktBadge(dv) + '</span>' + ktHandH(st.jn, hid && st.jn.length > 1 ? 1 : -1) + '</div>';
+      if (st.bet && (inHand || st.res)) h += '<div class="pot2">BET <b>' + ktYen(st.bet) + '</b></div>' + ktStk(st.bet, inHand ? '' : st.res);
+      h += '<div class="seats2"><div class="st2 c you' + (play ? ' play' : '') + (st.res === 'win' ? ' win' : '') + '"><div class="nm">Ryo ' + ktBadge(mv, st.res === 'lose' ? 'bust' : '') + (st.tag ? '<span class="tg">' + st.tag + '</span>' : '') + '</div>' + ktHandH(st.me, -1) + '</div></div>';
+      felt.insertAdjacentHTML('beforeend', h);
+      var row = document.createElement('div'); row.className = 'playrow2';
+      if (play) { var side = document.createElement('div'); side.className = 'side2'; side.appendChild(btn('pill2 teal', 'stand', 'STAND', stand)); row.appendChild(side); if (kv(vs(st.me)) <= 6 && st.me.length === 2 && !st.scripted) row.appendChild(btn('spin2', 'draw', 'DRAW<small>a third card</small>', hit)); }
+      else if (inHand) row.appendChild(btn('spin2', 'wait', '\u2026<small>' + ktYen(st.bet) + '</small>', function () {}, true));
+      else if (phase === 'bet' && st.free) row.appendChild(btn('spin2', 'play', 'PLAY<small>on the house</small>', function () { deal(0); }));
+      else if (phase === 'bet') { var bs = document.createElement('div'); bs.className = 'bets';
+        BETS.forEach(function (n) { var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.gt = 'b' + n; b.dataset.jr = 'b' + n; b.textContent = ktYen(n); b.disabled = n > st.purse; b.onclick = function (e) { e.stopPropagation(); if (!b.disabled && !busyT) { try { sfx('tick'); } catch (x) {} ktChipSnd(n); deal(n); } }; bs.appendChild(b); }); row.appendChild(bs); }
+      else if (phase === 'res') row.appendChild(btn('spin2', 'next', HANDS && st.hand >= HANDS ? 'DONE' : 'NEXT HAND', startBet));
+      sh.appendChild(row);
+      var sub = document.createElement('div'); sub.className = 'sub'; sub.id = 'statusLine'; sub.innerHTML = st.msg; sh.appendChild(sub);
+      if (st.pop) { var fr = cab.querySelector('.frame'); if (fr) fr.insertAdjacentHTML('beforeend', '<div class="gtcutbar">' + st.pop + '</div>'); } /* the ribbon rides the felt's bottom edge: no pop covers a card or label */
+      st.me.concat(st.jn).forEach(function (c) { c.fly = 0; c.flip = 0; c.slv = 0; }); }
+    function startBet() { var free = SLIP && st.purse <= 0 && st.hand === 2; if ((HANDS && st.hand >= HANDS) || (st.purse <= 0 && !free)) { finish(); return; }
+      st.phase = 'bet'; st.me = []; st.jn = []; st.pop = ''; st.res = ''; st.tag = ''; st.bet = 0; st.scripted = 0; st.free = free ? 1 : 0; busyT = 0;
+      say(free ? 'You\u2019re out of cup. This one\u2019s on the house.' : 'Your bet?'); render(); }
+    function deal(b) { var my = tok, scripted = SLIP && st.hand === 2, me = scripted ? [5, 3] : [kd(), kd()], jn = scripted ? [1, 1] : [kd(), kd()], seq = ['me', 'jn', 'me', 'jn'], mi = 0, ji = 0;
+      st.bet = b; st.scripted = scripted ? 1 : 0; st.phase = 'deal'; st.me = []; st.jn = []; st.pop = ''; st.res = ''; st.tag = ''; say(''); busyT = 1; render();
+      seq.forEach(function (w, i) { setTimeout(function () { if (my !== tok) return; var c = mk(w === 'me' ? me[mi++] : jn[ji++]); c.fly = 1; (w === 'me' ? st.me : st.jn).push(c); ktAu('card_slide.mp3', 0.9); render();
+        if (i === 3) setTimeout(function () { if (my !== tok) return; busyT = 0; st.phase = 'you'; say('Draw a third, or stand?'); render(); }, 260); }, 300 + i * 330); }); }
+    function hit() { var my = tok; busyT = 1; say(''); var c = mk(kd()); c.fly = 1; st.me.push(c); ktAu('card_slide.mp3', 0.9); render(); setTimeout(function () { if (my === tok) stand(); }, 600); }
+    function stand() { var my = tok; if (st.phase !== 'you' || tok < 0) return; busyT = 1; st.phase = 'dealer'; say(''); st.jn[1].flip = 1; ktAu('card_flip.mp3'); render();
+      var scripted = st.scripted, jinDraw = scripted ? 7 : (kv(vs(st.jn)) <= 5 ? kd() : null);
+      if (jinDraw == null) { setTimeout(function () { if (my === tok) settle(); }, 800); return; }
+      setTimeout(function () { if (my !== tok) return; var c = mk(jinDraw); if (scripted) { c.slv = 1; c.glow = 1; } else c.fly = 1; st.jn.push(c);
+        if (scripted) { J().slip = 1; evj('kabu:slip'); try { sfx('tick'); } catch (e) {} } else ktAu('card_slide.mp3', 0.9); render();
+        setTimeout(function () { if (my === tok) settle(); }, scripted ? 1300 : 700); }, scripted ? 1000 : 750); }
+    function settle() { var jj = kjudge(vs(st.me), vs(st.jn)), a = jj.a, b = jj.b, r = jj.r, p = jj.p, bet = st.bet, before = st.purse;
+      if (r === 'win') st.purse = Math.min(PCAP, st.purse + bet * p); else if (r === 'lose') st.purse = Math.max(0, st.purse - bet); st.log.push(r); st.hand++;
+      st.res = r; st.phase = 'res'; st.pop = r === 'win' ? (st.purse > before ? '+' + ktYen(st.purse - before) : 'WIN') : r === 'push' ? 'PUSH' : ''; st.tag = r === 'win' && p > 1 ? 'Arashi ' + p + 'x' : '';
+      if (r === 'win') { ktAu('bell.mp3'); ktAu('coins.mp3'); } else if (r === 'push') ktAu('chip_one.mp3'); else ktAu('cloth.mp3', 0.9);
+      say((r === 'win' ? 'Ryo wins' + (p > 1 ? ' (Arashi! ' + p + 'x)' : '') : r === 'push' ? 'Tie. It pushes.' : DEAL + ' takes it.') + (st.scripted ? '<br><span style="color:#ffb02a">\u2026where did that seven come from?</span>' : ''));
+      busyT = 0; render(); evj('kabu:h' + st.hand + ':' + r + ':' + a + '-' + b); }
+    function finish() { if (tok < 0) return; tok = -1; sh.className = ''; sh.innerHTML = ''; W.dlg = false; evj('kabu:done:' + st.purse); done({ purse: st.purse, log: st.log }); }
+    JR.kabuEl = sh; startBet(); }
   /* the shadow replay (Option 1): the hand-3 cards replay slow with a shadow Jin, then a three-tap practice */
   /* Jin's silhouette for the shadow replay: his own seated sheet (front frame), dark-tinted and rim-lit by CSS; his far arm is cut out of the sheet and moves on its own (hand drops under the felt, comes up with the seven) */
   function jinSil(host) { var u = IMG.mb2_game_sit; if (!u) return; var im = new Image(); im.onload = function () { try {

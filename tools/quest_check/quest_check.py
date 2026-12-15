@@ -179,7 +179,7 @@ def static_tables(r, S, doc):
             centre = re.search(WIN, pb) or (re.search(r"#winpop", pb) and re.search(r"#winpop", pb))
         chk('pops_never_cover_cards_or_labels', not centre, {'kit_centre_pop': S.ln(S.t.find(centre.group(0))) if centre else None, 'measured': e.get('pop_measured', ''), 'rule': 'the kit centre pop (#winpop, top 34% of the frame) lands on the dealer hand; results go on an edge ribbon or the status row'})
         # 5 yen readable, state saves, a reload cannot dodge a loss
-        bar = bool(re.search(r"class=\"yen\"|class=\"purse\"|className = 'yen'|ck2tTop\(", R_)); fmt = bool(re.search(r"yenText\(|\byt\(|\\u00a5' \+", R_))
+        bar = bool(re.search(r"class=\"yen\"|class=\"purse\"|className = 'yen'|ck2tTop\(", R_)); fmt = bool(re.search(r"yenText\(|\byt\(|\bktYen\(|\\u00a5' \+", R_))
         yen = bar and fmt
         chk('yen_readable', yen, {'yen_shown_on_the_table': bar, 'yen_formatted': fmt})
         if e.get('stakes') == 'story':
