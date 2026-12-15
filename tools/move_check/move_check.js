@@ -1,16 +1,16 @@
 /* move_check.js (cslab.py x EVAL; driven by move_check.py): every Alley Cat (AOI, RYO) and Cheap Shot move (CSAB, CSAF, CSRB, CSRF) x every Ch1 enemy in window.__KEYS ([[key,k,build],...]).
  * Uses each enemy's MEASURED outline (his own art drawn by the FFF_SPV puppet, alpha mask in his sheet px): head top, feet, body width (the waist run, not the sprite box, so a held wrench never counts).
  *  hit   : every scripted contact point lands on his drawn body (<= 6 sheet px from an opaque pixel)
- *  scale : grab / strike points sit at the same fraction of HIS measured head-to-feet height for every enemy (pelvis .38-.64, chest .56-.86, knee .12-.40, head .78-1.02)
+ *  scale : grab / strike points sit at the same fraction of HIS measured head-to-feet height for every enemy (fist catch .45-.80, pelvis .38-.64, chest .56-.86, knee .12-.40, head .78-1.02)
  *  size  : his first move frame is the same height as his standing world sprite (no size jump when the move starts, 0.93-1.07)
  *  plant : feet 1-6 px above the ground point -> his lowest pixel within -3..+9 px of the floor while upright, and the downed body flat on the floor at the end; the hero ends on his feet
  *  sheet : one impact picture per move per enemy (hero + enemy + contact dot). Result JSON in window.__res. */
 (function(){ window.__res=null; var AA0=Math.PI/2+0.38,AR0=Math.PI/2-0.3; function aA(a,S){return a.A!=null?a.A:S.A!=null?S.A:(a.who==='AOI'?AA0:AR0);} function vA(v,a,S){return v.o.A!=null?v.o.A:aA(a,S);} var TD=FFF_TD3, F=TD.rig(), rk=(W.ryo&&W.ryo.k)||1, KEYS=window.__KEYS||[], MVS=window.__MVS||['AOI','RYO','CSAB','CSAF','CSRB','CSRF'], out=[];
  var MV={CSAB:{who:'AOI',ko:60.4,end:85,c:[[15.2,'tip','kneeL','knee'],[37.2,'kneeR','torso',''],[44.2,'kneeR','head',''],[60.4,'tip','chest','']]},
-  CSAF:{who:'AOI',ko:29,end:51,c:[[12,'handL','chest','chest'],[23,'kneeL','head',''],[29,'mid','head','']]},
-  CSRB:{who:'RYO',ko:19.6,end:49,c:[[9,'handR','pel','pel'],[19.6,'floor','shL','']]},
-  CSRF:{who:'RYO',ko:33.2,end:49,c:[[11,'handL','chest','chest'],[26,'ankR','kneeR','knee'],[33.2,'handR','clav','']]}};
- var BAND={pel:[0.38,0.64],chest:[0.56,0.86],knee:[0.12,0.40],head:[0.78,1.02]};
+  CSAF:{who:'AOI',ko:29,end:51,c:[[12,'handL','fist','fist'],[23,'kneeL','head',''],[29,'mid','head','']]},
+  CSRB:{who:'RYO',ko:19.6,end:49,c:[[9,'handR','pel','pel'],[19.6,'slam','','']]},
+  CSRF:{who:'RYO',ko:33.8,end:49,c:[[11,'handL','fist','fist'],[26,'ankR','kneeR','knee'],[33.8,'foreR','lariat','lariat']]}};
+ var BAND={fist:[0.45,0.80],lariat:[0.62,0.92],pel:[0.38,0.64],chest:[0.56,0.86],knee:[0.12,0.40],head:[0.78,1.02]};
  function J(who,P,o,A){F.use(who);var Q=JSON.parse(JSON.stringify(P));F.grounded(Q);var air=Q.air||0;if(air)Q.py+=air;var j=F.joints(Q),c=Math.cos(A),s=Math.sin(A),pr={};for(var n in j){var p=j[n];if(p&&p.length===3)pr[n]=[o.cx+(p[0]*c+p[2]*s)*o.k,o.gy-p[1]*o.k];}return pr;}
  var CW=700,CH=560,OX=350,OY=470;
  function mask(VKn,v,s,a,S){var c=document.createElement('canvas');c.width=CW;c.height=CH;var g=c.getContext('2d');g.setTransform(s,0,0,s,OX-210*s,OY-186*s);F.use(VKn);F.figure(g,JSON.parse(JSON.stringify(v.P)),{A:vA(v,a,S),cx:v.o.cx,gy:v.o.gy,k:v.o.k,pitch:0});
@@ -20,7 +20,7 @@
  function standH(key,s){return new Promise(function(res){var u=IMG[key+'_walk']||IMG[key+'_hurt'];if(!u)return res(null);var e=new Image();e.onload=function(){var cols=e.naturalWidth/e.naturalHeight>1.2?8:4,cw=e.naturalWidth/cols,ch=e.naturalHeight/4,c=document.createElement('canvas');c.width=cw;c.height=ch;var g=c.getContext('2d');g.drawImage(e,0,0,cw,ch,0,0,cw,ch);var d=g.getImageData(0,0,cw,ch).data,y0=1e9,y1=-1;for(var y=0;y<ch;y++)for(var x=0;x<cw;x++)if(d[(y*cw+x)*4+3]>60){if(y<y0)y0=y;if(y>y1)y1=y;}res(y1<0?null:{h:(y1-y0+1),cellH:ch});};e.onerror=function(){res(null)};e.src=u;});}
  (async function(){ for(var i=0;i<KEYS.length;i++){var key=KEYS[i][0],k=rk,q={id:key,s:{k:k,x:0,y:0}},B=FFF_BODY.of(q),row={key:key,build:B.build,amb:B.amb,moves:{},pics:{}},s=256/(SPH*k),st=await standH(key,s);
    for(var mi=0;mi<MVS.length;mi++){var mv=MVS[mi],cs=/^CS/.test(mv),P=F.TD2[mv],ME=cs?MV[mv].who:mv,vic=cs?TD.csVic(q,mv):TD.vicOf(key),K=SPH*rk*(235/272)/TD.hOf(ME),SO=cs?{vx:210,gy:186,ak:1,vk:SPH*k*B.ff/TD.hOf(vic)/K,lift:B.lift,girth:B.girth}:{vx:210,gy:186,ak:1},m={bad:[],info:{}};
-    try{ P._c=null; var VKn=FFF_SPV.begin(F,q,vic,cs?(P.side||'back'):'back','side',false); await new Promise(function(r){setTimeout(r,220)}); P._c=null;
+    try{ P._c=null; var VKn=FFF_SPV.begin(F,q,vic,cs?(P.side||'back'):'back','side',false);if(FFF_SPV.setMove)FFF_SPV.setMove(F,P); await new Promise(function(r){setTimeout(r,220)}); P._c=null;
      var ko=cs?MV[mv].ko:(P.ko||P.hitF||Math.round(P.N*0.6)), end=cs?MV[mv].end:P.N-1, f0=cs?0:(mv==='AOI'?30:0);
      function at(f){var S=P.state(f,vic,SO,K);FFF_SPV.tick(f,S,P.mood?P.mood(f):null);return S;}
      var S0=at(f0),M0=mask(VKn,S0.list[1],s,S0.list[0],S0),Hm=M0.y1-M0.y0+1; m.info.H=Hm; m.info.bw=bodyW(M0); m.info.feet=OY-M0.y1;
@@ -29,10 +29,13 @@
      if(false){var bf=ko,bd=1e9;for(var ff=ko-14;ff<=ko+1e-6;ff+=0.5){var Sx=at(ff),ax=Sx.list[0],jx=J(ax.who,ax.P,ax.o,aA(ax,Sx)),Mx=mask(VKn,Sx.list[1],s,Sx.list[0],Sx);['handR','handL','ankR','ankL','kneeR','kneeL'].forEach(function(n){if(!jx[n])return;var d=dist(Mx,Math.round(OX+(jx[n][0]-210)*s),Math.round(OY+(jx[n][1]-186)*s));if(d<bd){bd=d;bf=ff;}});if(bd<=1)break;}cl=[[bf,'auto','','']];m.info.hitF=bf;}
      cl.forEach(function(c,ci){var S=at(c[0]),a=S.list[0],v=S.list[1],ja=J(a.who,a.P,a.o,aA(a,S)),M=mask(VKn,v,s,a,S),p;
       if(c[1]==='tip'||c[1]==='mid'){var u=c[1]==='tip'?1:0.5;p=a.sw?[ja.handR[0]+Math.cos(a.sw.ang)*92*K*(a.sw.L||1)*u,ja.handR[1]+Math.sin(a.sw.ang)*92*K*(a.sw.L||1)*u]:ja.handR;}
+      else if(c[1]==='slam'){var gap=(OY-M.y1)/s;m.info.slamGap=+gap.toFixed(1);if(gap<-3||gap>9)m.bad.push('f'+c[0]+' slam: his art lands '+gap.toFixed(0)+' px from the floor (want -3..9)');p=null;}
       else if(c[1]==='floor'){var jv=J(v.who,v.P,v.o,vA(v,a,S));p=[jv[c[2]][0],jv[c[2]][1]];}
       else if(c[1]==='auto'){var best=null;['handR','handL','ankR','ankL','kneeR','kneeL','footR','footL','elR','elL'].forEach(function(n){if(!ja[n])return;var px=Math.round(OX+(ja[n][0]-210)*s),py=Math.round(OY+(ja[n][1]-186)*s),d=dist(M,px,py);if(!best||d<best[0])best=[d,n,ja[n]];});if(a.sw){var t=[ja.handR[0]+Math.cos(a.sw.ang)*92*K*(a.sw.L||1),ja.handR[1]+Math.sin(a.sw.ang)*92*K*(a.sw.L||1)],px=Math.round(OX+(t[0]-210)*s),py=Math.round(OY+(t[1]-186)*s),d=dist(M,px,py);if(!best||d<best[0])best=[d,'saya',t];}p=best?best[2]:ja.handR;c=[c[0],best?best[1]:'?','',''];}
+      else if(c[1]==='foreR'){p=[(ja.elR[0]+ja.handR[0])/2,(ja.elR[1]+ja.handR[1])/2];}
       else p=ja[c[1]];
-      var px=Math.round(OX+(p[0]-210)*s),py=Math.round(OY+(p[1]-186)*s),d=dist(M,px,py),Hc=M.y1-M.y0+1;(m.info.c=m.info.c||[]).push('f'+c[0]+' '+c[1]+' off-body '+(d>99?'>20':d.toFixed(1))+'px');
+      if(!p)return;
+      m.info['dbg'+c[0]]=FFF_SPV.cur().dbg;var px=Math.round(OX+(p[0]-210)*s),py=Math.round(OY+(p[1]-186)*s),d=dist(M,px,py),Hc=M.y1-M.y0+1;(m.info.c=m.info.c||[]).push('f'+c[0]+' '+c[1]+' off-body '+(d>99?'>20':d.toFixed(1))+'px');
       if(d>6)m.bad.push('f'+c[0]+' '+c[1]+(c[2]?'>'+c[2]:'')+' misses his body by '+(d>99?'>20':d.toFixed(0))+' px');
       if(c[3]){var n=(M.y1-py)/Math.max(1,Hc),b=BAND[c[3]];m.info['n_'+c[3]]=+n.toFixed(2);if(n<b[0]||n>b[1])m.bad.push('f'+c[0]+' '+c[1]+' at '+n.toFixed(2)+' of his measured height (want '+c[3]+' '+b[0]+'-'+b[1]+')');}
       if(c[0]===ko||ci===cl.length-1){var o=document.createElement('canvas');o.width=CW;o.height=CH;var g=o.getContext('2d');g.fillStyle='#3a3f4c';g.fillRect(0,0,CW,CH);g.fillStyle='#262a33';g.fillRect(0,OY,CW,CH-OY);var fa=s;g.save();g.setTransform(fa,0,0,fa,OX-210*fa,OY-186*fa);F.use(a.who);

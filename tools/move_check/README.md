@@ -52,3 +52,9 @@ FFF_BODY now uses the four-build scheme (Student / Adult / Heavy / Giant):
 - head->feet gives the fill; the ground point is not used
 
 The file was **not** on origin/ch2-combined when this was written (Dec 15, about 12:05 PM ET). Run body_import.py after his push.
+
+## v3 additions (Dec 15)
+- Contact points: 'fist' band .45-.80 (CSAF f12 / CSRF f11: the catch of his punching fist); 'slam' (CSRB f19.6: his slammed art lands -3..9 px from the floor); 'foreR' + band 'lariat' .62-.92 (CSRF f33.8 clothesline forearm).
+- Skipped, not targets: sub-bosses (kurata, mai, bando, mizuno), NPCs (s_boy, cafe_stu), hc_ rivals, Gray Coats, Giants / bosses.
+- export_frames.js / move_check.js call FFF_SPV.setMove(F, P) after begin, as the game's TD3 play does, so the contact assist (@@MCHIT) runs in the checks too.
+- strip.py KEY MOVE WHO OUT.png f1,f2,... [zoom] [cols]: a pose strip painted with the game's own paintCS. c2where.py: where sprite_check's C2 run is.

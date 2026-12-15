@@ -39,8 +39,18 @@ subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(fps), '-start_n
   '-filter_complex', '[0:v]crop=%d:%d:%d:%d,scale=840:840:flags=lanczos,setpts=2*PTS,fps=30[v];[1:a]atempo=0.5[a]' % (CS, CS, max(0, min(390 - CS, CX - CS // 2)), max(0, CY - CS // 2)), '-map', '[v]', '-map', '[a]'] + V + ['-c:a', 'aac', '-b:a', '160k', '-shortest', outb + '_half_closeup.mp4'], check=True)
 hits = sorted(set(int(round((ms) / dt)) for ms, n, g, r in ev if ms / dt > tap and (n.startswith('hit') or n.startswith('kick') or n in ('fin_impact', 'opn_blunt', 'opn_punch'))))
 pick = [tap, tap + 4, tap + 9]; [pick.append(h) for h in hits if all(abs(h - p) > 3 for p in pick)]; pick.append(nfr - 1); pick = sorted(set(min(nfr - 1, p) for p in pick))[:12]
-cols = 6; lay = '|'.join('%d_%d' % ((i % cols) * 390, (i // cols) * 400) for i in range(len(pick)))
-ins = sum([['-i', os.path.join(d, 'f%04d.png' % p)] for p in pick], [])
-fl = ';'.join('[%d]crop=390:400:0:%d,drawtext=text=f%d:x=6:y=380:fontsize=16:fontcolor=white:box=1:boxcolor=black@0.6[c%d]' % (i, max(0, Y0 - 5), p, i) for i, p in enumerate(pick))
-subprocess.run(['ffmpeg', '-v', 'error', '-y'] + ins + ['-filter_complex', fl + ';' + ''.join('[c%d]' % i for i in range(len(pick))) + 'xstack=inputs=%d:layout=%s:fill=black' % (len(pick), lay), outb + '_sheet.png'], check=True)
+# the sheet follows the ACTION (Dec 15): each tile is cropped around what moved in that frame (pixel change against 2 frames back), not a fixed screen box
+from PIL import Image, ImageChops, ImageDraw
+def act_box(p, prev):
+    a = Image.open(os.path.join(d, 'f%04d.png' % p)).convert('L'); b = Image.open(os.path.join(d, 'f%04d.png' % max(0, p - 2))).convert('L')
+    m = ImageChops.difference(a, b).point(lambda v: 255 if v > 28 else 0); bb = m.getbbox()
+    if not bb or (bb[2] - bb[0]) * (bb[3] - bb[1]) > 0.8 * a.width * a.height: return prev  # nothing moved / a camera move: keep the last centre
+    return ((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2)
+TS = int(os.environ.get('TS', '230')); cen = (195, Y0 + 200); tiles = []
+for p in pick:
+    cen = act_box(p, cen); im = Image.open(os.path.join(d, 'f%04d.png' % p)).convert('RGB'); x0 = int(max(0, min(im.width - TS, cen[0] - TS / 2))); y0 = int(max(0, min(im.height - TS, cen[1] - TS / 2)))
+    t = im.crop((x0, y0, x0 + TS, y0 + TS)).resize((390, 390), Image.LANCZOS); ImageDraw.Draw(t).text((6, 372), 'f%d' % p, fill=(255, 255, 255)); tiles.append(t)
+cols = 6; sh = Image.new('RGB', (390 * min(cols, len(tiles)), 390 * ((len(tiles) + cols - 1) // cols)))
+for i, t in enumerate(tiles): sh.paste(t, ((i % cols) * 390, (i // cols) * 390))
+sh.save(outb + '_sheet.png')
 print('ok', outb, 'frames', nfr, 'sounds', len(ev), 'sheet', pick)

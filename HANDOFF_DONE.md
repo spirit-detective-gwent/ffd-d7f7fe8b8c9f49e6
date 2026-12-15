@@ -86,3 +86,34 @@ Previews: /workspace/cheapshot-review/v2/ (one enemy: bully1, the Ch1 average bu
 - Man 1 (the Alley Cat victim) fades out during the Cheap Shot: the dungeon's own after-KO cleanup.
 - The rig-vs-sheet outline and brightness gap (C10/C5) needs Ernest's decision.
 - The other bot's new sprite_check body-build check is not on origin yet, so it did not run.
+
+## v3 (Dec 15, 12:40-2:15 PM ET): check fixes + Ryo FRONT clothesline (Ernest)
+Previews: /workspace/cheapshot-review/v3/ (same set and setup as v2: bully1, dl_hall Library hall, XY 450,500). render.sh there re-renders it.
+- New CSRF finish (Ernest, 1:04 / 1:05 PM): The Rock's clothesline replaces the chop. The opening is kept: the punch catch, the shove past, the stomp to the back of the knee, and Ryo coming round to his front.
+  - He looks up and staggers up off the knee (f29.5-33.6).
+  - Ryo sets a step off and charges two quick steps (run legs). His right arm is cocked back, then whips through STRAIGHT (targets past arm's reach, no elbow) across the neck and upper chest.
+  - Impact f33.8 (ko): slow frame, the engine's hit-stop, push-in and shake. His legs sweep up and he flips back, then lands flat on his back (slam f38.6) with the bounce kept.
+  - Ryo follows through a step past the spot, then settles. Survive: the battle starts at f33.8. KO: the full move, and Ryo recovers snappily (STAND by f46).
+  - The activate sound and the TAP prompt are untouched.
+- Contact assist (@@MCHIT, SPV): on each scripted hit his drawn art slides (eased over about 4 frames) until the striking hand / foot / saya / forearm touches his ART. Horizontal first; a few px vertical jolt; never into the floor.
+  - The saya is aimed up to 0.25 rad on 'tip' / 'mid' hits.
+  - Timing and choreography are unchanged.
+- Placement (@@MCFOOT): each frame stands on its own measured lowest art row. Tipping frames lift by the exact turned-art dip; band-puppet pieces are measured; the lie sheet uses its own bottom row.
+- Outlines (@@OLK = 0.3): the shared takedown rig strokes INK lines at 0.3 width, so Aoi / Ryo move frames (and the shipped Alley Cat) match the sheet line weight. The ponytail sheen is clipped, and its outline is re-stroked.
+- Ryo's lit colours are left as they are: no front-facing frame fails C5. The one C5 left is RYO f22 (back 3/4).
+- csrec.py: in front captures, man 2 now spawns at X+96, Y+10, clear of man 1 (capture setup only).
+- enc.py: contact-sheet tiles follow the action (each crop is centred on what moved in that frame).
+- move_check: CSAF f12 / CSRF f11 = the catch of his punching FIST (band .45-.80). CSRB f19.6 = 'slam' (his art lands -3..9 px from the floor). CSRF f33.8 = 'foreR' (forearm), lariat band .62-.92.
+  - Not targets (skipped, with reasons): sub-bosses kurata, mai, bando, mizuno; NPCs s_boy (library Sota) and cafe_stu; hc_ rivals; Gray Coats; Giants / bosses.
+- tools/move_check/strip.py KEY MOVE WHO OUT.png f1,f2,... [zoom] [cols]: a pose strip with the game's own Cheap Shot painter. c2where.py locates a sprite_check C2 run.
+- coverage.py: CSRF contact is now 'armR' (forearm segment) to the collarbone at f33.8. --ch 1 passes: 22 enemies, 5 excluded, 0 move failures.
+
+### Check results (v3)
+- move_check (Ch1, 10 target enemies x 6 moves): 7 of 60 rows flag (v2: 74 of 90 over 15 keys). All 7 are the same item: the RYO Alley Cat sweep at f12, where the ankle is 6-12 px under his heel. His swept heel is already rising on the cue frame, so closing it needs a sweep-timing or choreography change. Not done (off limits).
+- sprite_check, same set as v2 (bully1, every 2nd frame, 362 frames): 251 FAIL in 216 files -> 74 FAIL in 39 files (1 exempt).
+  - C10: 105 -> 0. C5: 76 -> 1.
+  - C2: 36 and C11: 36. Except one Ryo C2 (CSRF stomp), these are bully1's own baked purple aura wisps in his walk-sheet cell (they fail on f0, before any move).
+  - C7: bully1 CSAF f24 (band-puppet arm 0.42 > 0.40).
+  - Exempt: Ryo CSRF f33-36 C7 (the straight-arm lariat), with its reason in sprite_check.json.
+- New CSRF frames (bully1, every frame, 100 files): the lariat section f28-46 is clean, except one bully1 C10 at f41 (lie sheet, 5 px outline). Its opening frames fail only bully1's aura C2/C11 and the stomp C2 (unchanged).
+- Wider set (10 enemies, every 4th frame, 1023 files, before the last lariat tweak): 0 hero failures. The enemy failures are their own baked aura wisps (C2/C11), plus the enemy sheets' line weight at puppet scale (C10 on hall_mon / stu_*).

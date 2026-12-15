@@ -6,7 +6,7 @@
  var K=SPH*rk*(235/272)/TD.hOf(ME), SO=cs?{vx:210,gy:186,ak:1,vk:SPH*rk*B.ff/TD.hOf(vic)/K,lift:B.lift,girth:B.girth}:{vx:210,gy:186,ak:1}, out=[];
  function crop(c,name){var g=c.getContext('2d'),W=c.width,H=c.height,d=g.getImageData(0,0,W,H).data,x0=1e9,x1=-1,y0=1e9,y1=-1;for(var y=0;y<H;y++)for(var x=0;x<W;x++)if(d[(y*W+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
   if(x1<0){out.push([name,null]);return;}var m=14,o=document.createElement('canvas');o.width=x1-x0+1+2*m;o.height=y1-y0+1+2*m;o.getContext('2d').drawImage(c,x0,y0,x1-x0+1,y1-y0+1,m,m,x1-x0+1,y1-y0+1);out.push([name,o.toDataURL('image/png')]);}
- (async function(){ var VKn=FFF_SPV.begin(F,q,vic,cs?(P.side||'back'):'back','side',false); await new Promise(function(r){setTimeout(r,400)}); P._c=null;
+ (async function(){ var VKn=FFF_SPV.begin(F,q,vic,cs?(P.side||'back'):'back','side',false);if(FFF_SPV.setMove)FFF_SPV.setMove(F,P); await new Promise(function(r){setTimeout(r,400)}); P._c=null;
   var start=cs?0:(mv==='AOI'?30:0), end=P.N-1;
   for(var f=start;f<=end+1e-6;f+=step){ var S=P.state(f,vic,SO,K),a=S.list[0],v=S.list[1]; FFF_SPV.tick(f,S,P.mood?P.mood(f):null);
    var fa=272/(SPH*rk), c=document.createElement('canvas'); c.width=900; c.height=700; var g=c.getContext('2d'); g.setTransform(fa,0,0,fa,450-a.o.cx*fa,560-a.o.gy*fa); F.use(a.who); F.figure(g,JSON.parse(JSON.stringify(a.P)),{A:aA(a,S),cx:a.o.cx,gy:a.o.gy,k:K,pitch:0});

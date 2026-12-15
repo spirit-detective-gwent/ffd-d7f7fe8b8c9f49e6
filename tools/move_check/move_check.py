@@ -9,7 +9,9 @@ def arg(n, d=None): return sys.argv[sys.argv.index(n) + 1] if n in sys.argv else
 OUT = pathlib.Path(arg('--out', str(HERE / 'out'))); OUT.mkdir(parents=True, exist_ok=True)
 MOVES = arg('--moves', 'AOI,RYO,CSAB,CSAF,CSRB,CSRF').split(',')
 # Ch1 scope (Gwent Game Double owns Ch2 body types). Not Alley Cat / Cheap Shot targets: Giants, bosses, sub-bosses; card-battle rivals (hc_); the Gray Coats (no hurt / knockdown frames yet).
-EXCL = {'hc_': 'card-battle rival figure, not an overworld enemy', 'gw_': 'Gray Coat: no hurt / knockdown frames yet'}
+EXCL = {'hc_': 'card-battle rival figure, not an overworld enemy', 'gw_': 'Gray Coat: no hurt / knockdown frames yet',
+        'kurata': 'sub-boss (mb_cafe): never ambushed', 'mai': 'sub-boss (mb_field): never ambushed', 'bando': 'sub-boss (mb_field): never ambushed', 'mizuno': 'sub-boss: never ambushed',
+        's_boy': 'library NPC (Sota), not an overworld enemy', 'cafe_stu': 'cafeteria NPC, not an overworld enemy'}
 tab = [t for t in json.load(open(CS / 'bodytypes.json')) if t['ch'] == 1]
 want = arg('--keys'); skipped = []
 keys = []
