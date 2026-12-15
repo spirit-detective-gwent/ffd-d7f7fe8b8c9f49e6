@@ -197,6 +197,9 @@ FFF_WST.routes.<id> = {
 Stations (patrol posts + routines) live on the street: `FFF_WST.STREET.stations[id] = { x, y, fa, rng, ang, pose ('shove'|'smoke'|'look'|'kneel'|'pace'|'chat'|'chat2'|'bike'|'idle'), pace?, scout?, bike?, extra? }`. The posted list is decided once per street visit from the route's counts + Alert extras and saved (`e.<save>.posted`).
 
 ## Log (newest first)
+
+### 2026-12-15, Gwent Game: branch alley-cat-moves (NOT pushed, preview phase)
+Cheap Shot chain (FFF_CSC) + four takedowns CSAB/CSAF/CSRB/CSRF (FFF_TD3 / @@CSC3 / SPV / ambStrike 'csc'), FFF_BODY body types, tools/cheapshot (bodytypes.py, coverage.py, csrec.py, enc.py). Ch1 coverage gate passes. **Ch2 body-type tagging is handed to the other bot: see HANDOFF_DONE.md (how to tag, run bodytypes.py / coverage.py --ch 2, current Ch2 results for reference).** Regression gate + perf not run yet.
 ### 2026-12-11 ET - Grok Bot (Gwent Game) - Pages now serves the slim `gh-pages` branch (Ernest t4347u)
 - **Why:** the classic "pages build and deployment" from `main` kept failing in its deploy step with "Timeout reached, aborting!" (3 tries on Dec 11, no GitHub incident open), so v6.5.89 (0297a19c) never went live. The Pages artifact was ~493 MB because `main` carries every dev folder too.
 - **Why not an Actions workflow:** tried `.github/workflows/pages.yml` first, but the box's GitHub login has no `workflow` scope, so the push was refused. deploy-pages also caps its timeout at 10 min (same as classic), so the real lever is a smaller site either way.

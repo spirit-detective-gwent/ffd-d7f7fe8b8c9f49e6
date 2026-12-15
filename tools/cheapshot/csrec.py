@@ -17,7 +17,7 @@ VCLK = re.search(r'VCLK = r"""(.*?)"""', open(os.path.join(HERE, 'rec.py')).read
 SPAWN = r"""(function(who,look,side,crew){ if(SAVE.act!==who) switchChar(who); SAVE.gsk=SAVE.gsk||{}; SAVE.gsk.alley=1; SAVE.gsk.cheap=1; SAVE.intro=1; SAVE.ngp=1; W.tut=false; W.cool=99; W.busy=false; W.ambOn=null;
  (W.dgF||[]).forEach(function(q){ if(q.s&&q.s.el) q.s.el.remove(); }); W.dgF=[]; var X=+window.__XY[0], Y=+window.__XY[1], L=[];
  function mk(id,x,y,fa,key){ var s=intSprite(IMG[id+'_map']?id+'_map':id, SPH, 'dgfoe'); s.el.classList.add('foe'); s.x=x; s.y=y; place(s,0); var q={key:key,id:id,s:s,hx:x,hy:y,tx:null,ty:null,wait:999,st:'walk',stun:0,fa:fa,lv:1,crew:'cschain'}; waddle(s,0,fa); W.dgF.push(q); L.push(q); return q; }
- var q1=mk('bully1',X,Y,0,'cs_m1'), q2=mk(look,X+40,Y+6,side==='front'?Math.PI:0,'cs_m2'); if(crew) mk('bully4',X+250,Y-30,0,'cs_m3');
+ var q1=mk('bully1',X,Y,0,'cs_m1'), q2=mk(look,X+40,Y+6,side==='front'?Math.PI:0,'cs_m2'); var q3=crew?mk('bully4',X+250,Y-30,0,'cs_m3'):null; if(side==='back'){ q2.crew='csfar'; if(q3) q3.crew='csfar'; } /* back: man 2 is in another crew, so he did not see man 1 drop and still faces away (a mate who saw it turns to look) */
  var r=W.ryo; r.x=X-46; r.y=Y+2; r.dir=2; place(r,0); if(W.aoi&&W.aoi.el){ W.aoi.x=-999; place(W.aoi,0); W.aoi.el.style.visibility='hidden'; }
  window.__L=L; window.__POS=L.map(function(q){return [q.s.x,q.s.y,q.fa]}); W.cam.x=X-195/(W.S||1); W.cam.y=Y-460/(W.S||1);
  return JSON.stringify({ch:chN(),looks:L.map(function(q){return q.id+':'+(FFF_SPV?FFF_SPV.base(q):'')}),body:FFF_BODY.of(q2),side:ambSide(q2),k:q2.s.k,rk:W.ryo.k}); })"""
@@ -45,6 +45,7 @@ async def main():
             for _ in range(k):
                 await pg.evaluate("window.__vadv(%f)" % dt); await pg.screenshot(path=f'{out}/f{n:04d}.png'); n += 1
         for _ in range(9): await H.ev(pg, PIN); await step()
+        if os.environ.get('FATRACE'): await H.ev(pg, "(function(){var q=window.__L[1],v=q.fa;window.__fat=[];Object.defineProperty(q,'fa',{get:function(){return v},set:function(x){if(Math.abs(x-v)>0.5&&window.__fat.length<6)window.__fat.push(x.toFixed(2)+' '+String(new Error().stack).split('\\n').slice(2,6).join(' < '));v=x},configurable:true});return 1})()")
         await H.ev(pg, "(function(){var q=window.__L[0];opnTD(q);return 1})()")
         opened = None
         for i in range(int(FPS * 9)):
@@ -73,6 +74,7 @@ async def main():
             if gone is None and i > FPS * 4: break
             if fat is None and await H.ev(pg, "(window.__all||[]).some(function(e){return /td3:end:fight/.test(e[1])})"): fat = i
             if fat is not None and i - fat > FPS * float(os.environ.get('FTAIL', '0.8')): break  # ambFight is stubbed in captures: the battle board would take over here
+        if os.environ.get('FATRACE'): print('FAT', await H.ev(pg, "JSON.stringify(window.__fat)"))
         print('DUMP', await H.ev(pg, "(function(){var e=W.ryo.el,cs=getComputedStyle(e);var o=[e.className,cs.filter,cs.opacity,e.style.cssText.slice(0,300),e.children.length];[].forEach.call(e.children,function(c){o.push(c.tagName+'.'+c.className+' f='+getComputedStyle(c).filter+' o='+getComputedStyle(c).opacity)});var w=document.getElementById('world');[].forEach.call(w.querySelectorAll('*'),function(c){var cn=String(c.className&&c.className.baseVal!=null?c.className.baseVal:c.className);if(/csc|ghost|aft|dash|td3/i.test(cn+c.id))o.push('W:'+c.tagName+'#'+c.id+'.'+cn)});return JSON.stringify(o)})()"))
         log = json.loads(await H.ev(pg, "JSON.stringify(window.__all)")); au = json.loads(await H.ev(pg, "JSON.stringify(window.__au||[])"))
         names = sorted(set(a[1] for a in au)); srcs = json.loads(await H.ev(pg, "JSON.stringify(%s.map(function(n){var u=(root.ASSETS&&ASSETS.snd&&ASSETS.snd[n])||'';return [n,String(u)]}))" % json.dumps(names)))
