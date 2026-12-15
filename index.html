@@ -100393,12 +100393,9 @@ root.c2TerrOwner = c2TerrOwner;
   function pRope(o) { return function (g, w, h) { var ys = [12, 200, 400, 600]; g.strokeStyle = COL[o]; g.lineWidth = 6; g.beginPath(); for (var i = 0; i < ys.length - 1; i++) { g.moveTo(w / 2, ys[i] + 16); g.quadraticCurveTo(w / 2 + 10, (ys[i] + ys[i + 1]) / 2 + 30, w / 2, ys[i + 1] + 16); } g.stroke();
     ys.forEach(function (y) { g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(w / 2, y + 62, 14, 5, 0, 0, 7); g.fill(); g.fillStyle = '#b58a2e'; g.fillRect(w / 2 - 4, y + 10, 8, 52); g.fillStyle = '#e2b24a'; g.beginPath(); g.arc(w / 2, y + 10, 7, 0, 7); g.fill(); g.fillStyle = '#8a6420'; g.fillRect(w / 2 - 11, y + 58, 22, 6); }); }; }
   function npc(id, x, y, fa) { try { if (typeof c2Npc !== 'function') return null; var s = c2Npc(id, x, y, fa == null ? Math.PI / 2 : fa); if (!s) return null; s.el.classList.add('aheldh'); s.el.dataset.npc = id; NPCS.push(s); if (W.ints) W.ints.push({ el: s.el }); return s; } catch (e) { evn('err:npc:' + id + ':' + (e && e.message)); return null; } }
-  function purple(s, o) { try { var L = root.FFF_TERR && root.FFF_TERR.look; if (L && s) L(s, o, 'N'); } catch (e) {} }
-  var GD = null, UT = 0;
+  var GD = null;
   function frontGuard(o, D) { var s = npc(GUARD[o], D[0] + 252, D[1] + 16, Math.PI / 2); /* right of the HELD BY sign, never in front of it */ if (!s) return; s.unfightable = 1; GD = s; s.el.style.pointerEvents = 'auto';
     s.el.addEventListener('click', function () { if (W.dlg || W.cut) return; try { tk([['aoi', NAME[o] + '\u2019s crew holds this door now. The Hall inside is still open.']]); } catch (e) {} evn('guard:talk:' + o); }); evn('guard:' + o); }
-  function uneasy() { clearInterval(UT); UT = setInterval(function () { if (room() !== 'arcade' || !holder()) { clearInterval(UT); return; } if (W.dlg || W.cut) return;
-      NPCS.forEach(function (s) { if (s.ahReg && s.el && s.el.isConnected && Math.random() < 0.5) try { bubbleOn(s, '\u2026'); } catch (e) {} }); }, 4200); }
   function paint() { clear(); var k = room(), o = holder(); if (!o) return;
     if (k === 'town') { var D = (C2W.doors && C2W.doors.arcade && C2W.doors.arcade.at) || [2180, 3352];
       decal('ahGlow', D[0] - 190, D[1] - 230, 380, 260, 5, pGlow(o));
