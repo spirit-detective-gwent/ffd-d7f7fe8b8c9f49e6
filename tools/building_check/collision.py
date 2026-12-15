@@ -52,6 +52,17 @@ async def check_room(pg, J, B, room, props, add, walk=True, bid=''):
         hit = [i for i, fb in boxes if inside((q['x'], q['y']), fb, 2)]
         if q['solid'] or hit: badp.append({'what': q['k'], 'at': [q['x'], q['y']], 'solid_cell': q['solid'], 'inside_prop': hit[:2]})
     add('no_spawn_inside', 'FAIL' if badp else 'PASS', {'checked': len(res['pts']), 'bad': badp[:8]}, room)
+    # Erik t2511u: a STANDING NPC's feet must never fall inside a solid prop (desk, counter, table, stool). The prop's whole painted box counts (its top
+    # surface included, not only the foot line), so Endo at the time-clock desk (feet on the counter top) is caught; standing behind it or in front is fine.
+    # Seated NPCs (a sitSheet / seat flag) are exempt.
+    boxes2 = [(p['id'], p.get('bbox'), p.get('foot')) for p in props if p['room'] == room and not (p.get('walkable') or p.get('floor') or p.get('wall') or p.get('sits_on')) and p.get('bbox')]
+    npcs = jl(await J(pg, "JSON.stringify((function(){var o=[];(W.ints||[]).forEach(function(s){try{if(!s||!s.el||!s.el.isConnected||s===W.ryo||s===W.aoi)return;var c=s.el.classList;if(c.contains('foe'))return;var d=s.el.dataset||{};var seated=!!(s.sitSheet||s.sit||s.seated||s.n13seat||d.sit||d.seated||d.sitSheet);o.push({id:d.who||d.npc||s.id||'?',x:Math.round(s.x),y:Math.round(s.y),seated:seated})}catch(e){}});return o})())")) or []
+    onp = []
+    for n in npcs:
+        if n['seated'] or n.get('x') is None or n.get('y') is None: continue
+        for pid, bb, ft in boxes2:
+            if inside((n['x'], n['y']), bb, 2): onp.append({'npc': n['id'], 'feet': [n['x'], n['y']], 'prop': pid, 'prop_box': bb}); break
+    add('npc_feet_not_on_prop', 'FAIL' if onp else 'PASS', {'standing_npcs': len([n for n in npcs if not n['seated'] and n.get('x') is not None]), 'seated_exempt': len([n for n in npcs if n['seated']]), 'on_prop': onp[:8], 'rule': 'a standing NPC stands on open floor, never on a desk, counter, table or stool'}, room)
     if not walk or not fps: return
     for f in fps:
         x0, y0, w, h = f['foot']; tx, ty = x0 + w / 2, y0 + h * 0.55

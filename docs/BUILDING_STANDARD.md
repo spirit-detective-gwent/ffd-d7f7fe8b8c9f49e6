@@ -217,6 +217,8 @@ A prop must read as the real object. Not a coloured box: look at reference photo
 
 **Proof (Dec 14, 2026, rerun after the 3/4 yen bundles):** run against the old casino art (commit 1671af86, a temporary worktree plus an override file declaring its perched brick and uneven bricks) the checks FAIL 15 times: every green brick, the perched brick overlapping the table bricks, the uneven table rows, the flat brown count table (92% flat cells), the flat teller counter, and flat tape cases, steel cart, waste bin and little counter. Run against the fixed art they pass (0 FAIL, 58 PASS, hero close-ups reviewed unlabeled).
 
+- [auto] **Standing NPCs never stand on furniture (Erik t2511u).** collision.py, item npc_feet_not_on_prop: the feet of a standing NPC must not fall inside a desk, counter, table or stool box (top surface included). Seated NPCs with a sitSheet are exempt.
+
 ## 21. Furniture is solid (Erik, Dec 14, 2026) (B, S*)
 
 Furniture and props with a floor footprint are never walkable. Ryo once stood inside the casino count table. Every such prop gets a collision block (the room's `block` list) at its base or feet line, and the front edge stays reachable so he can walk up to it and use it. Declared in `buildings.json` props: `foot` (the base box, default the prop box), `walkable: true` (rugs, mats: the only exemption), `wall: true` (mounted above the floor), `sits_on` (rests on a solid prop). Checked by `tools/building_check/collision.py` (also inside `building_check.py`; standalone `--building ID` or `--all`):

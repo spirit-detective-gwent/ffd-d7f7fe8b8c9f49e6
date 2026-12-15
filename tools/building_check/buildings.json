@@ -516,21 +516,21 @@
     "id": "dclock_desk",
     "room": "dclock",
     "bbox": [
-     378,
-     608,
-     624,
-     208
+     590,
+     650,
+     196,
+     104
     ],
-    "is": "office desk",
+    "is": "waist-high time-clock counter",
     "reads_as": [
      "desk top",
      "papers or lamp on top"
     ],
     "foot": [
-     380,
-     680,
-     620,
-     90
+     593,
+     700,
+     190,
+     44
     ]
    },
    {

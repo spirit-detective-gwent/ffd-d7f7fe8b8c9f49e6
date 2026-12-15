@@ -65477,7 +65477,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     { id: 's2_talk_masa', r: [500, 725, 825, 950], at: [662, 988], face: 0, lab: 'Talk' }
   ] });
   roomDef('dclock', { spots: [
-    { id: 's2_depot_shop', r: [500, 875, 875, 1038], at: [688, 975], face: 3, lab: 'Window' }
+    { id: 's2_depot_shop', r: [560, 620, 820, 760], at: [688, 815], face: 3, lab: 'Window' }
   ] });
 
   roomDef('dbay', { spots: [
@@ -65794,7 +65794,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
 
   /* Residual Rider clerk behind the time-clock desk. Customer stays on the south side. */
   var CLK = null;
-  var CLK_AT = [688, 648];
+  var CLK_AT = [688, 636]; /* Erik t2511u/t2512u: behind the (now waist-high, 190 px) counter on open floor; the counter's painted top starts at y 656 (was a 620 px desk with him standing on it) */
   function popClerk() {
     var k = room();
     var want = (afterSeal() && k === 'dclock') ? [CLK_AT[0], CLK_AT[1], Math.PI / 2] : null;
@@ -66350,7 +66350,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     jack: function (g, a) { jack(g, a.x, a.y); },
     desk: function (g, a, r) { desk(g, a.x, a.y, a.w, a.d, a.H || 44, a.col, r); if (a.papers) papers(g, a.x + 20, a.y - (a.H || 44) + 16, a.papers, r); if (a.lamp) { rect(g, a.x + a.w - 40, a.y - (a.H || 44) - 6, 20, 8, '#2b2c30'); line(g, a.x + a.w - 30, a.y - (a.H || 44) - 4, a.x + a.w - 44, a.y - (a.H || 44) - 40, '#2b2c30', 3); pool(g, a.x + a.w - 50, a.y - (a.H || 44) + 6, 120, '255,220,150', 0.3); }
       if (a.thermos) { rect(g, a.x + 40, a.y - (a.H || 44) - 22, 16, 30, '#3a6aa8'); rect(g, a.x + 40, a.y - (a.H || 44) - 26, 16, 6, '#d8dbe0'); } if (a.radio) { rect(g, a.x + a.w * 0.45, a.y - (a.H || 44) - 12, 46, 24, '#2b2c30'); g.fillStyle = '#8fd16a'; g.fillRect(a.x + a.w * 0.45 + 6, a.y - (a.H || 44) - 8, 14, 6); line(g, a.x + a.w * 0.45 + 40, a.y - (a.H || 44) - 12, a.x + a.w * 0.45 + 52, a.y - (a.H || 44) - 40, '#2b2c30', 2); }
-      if (a.ledger) { rect(g, a.x + 30, a.y - (a.H || 44) + 8, 70, 46, '#5a2a22'); rect(g, a.x + 34, a.y - (a.H || 44) + 10, 62, 42, '#efe6d0'); line(g, a.x + 65, a.y - (a.H || 44) + 10, a.x + 65, a.y - (a.H || 44) + 52, '#5a2a22', 2); } },
+      if (a.ledger) { var lx = a.x + Math.min(30, a.w * 0.16), ly = a.y - (a.H || 44) + 6; rect(g, lx, ly, 34, 22, '#5a2a22'); rect(g, lx + 2, ly + 2, 30, 18, '#efe6d0'); line(g, lx + 17, ly + 2, lx + 17, ly + 20, '#5a2a22', 2); } }, /* GGD-388 t2512u: a ledger about half a character wide (was 70x46) */
     bench: function (g, a, r) { box3(g, a.x, a.y, a.w, a.d, 26, '#8a6a46', '#5e472e'); },
     lockers: function (g, a, r) { locker(g, a.x, a.y, a.n, a.col || '#5d7f8e', r); },
     vending: function (g, a) { vending(g, a.x, a.y, true); },
@@ -66430,7 +66430,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       poster(g, 960, 150, 100, 120, '\u7981\u7159'); wallLamp(g, 1260, 150); clock(g, 1400, 150); lamp(g, 800, 60); },
     floor: function (g, r) { oil(g, 400, 980, 40, r); lane(g, [[112, 720], [1488, 720]], '#e0b02a', 5, r); },
     props: [
-      { t: 'desk', x: 380, y: 680, w: 620, d: 90, H: 70, col: '#6a5d4e', papers: 5, ledger: 1, ins: { id: 'window', lab: 'Look', fx: 'clock', say: [['', 'The time-clock window. A pad, a pen on a string, a stack of cards with names stamped in purple.']] } },
+      { t: 'desk', x: 593, y: 700, w: 190, d: 44, H: 44, col: '#6a5d4e', papers: 2, ledger: 1, ins: { id: 'window', lab: 'Look', fx: 'clock', say: [['', 'The time-clock window. A pad, a pen on a string, a stack of cards with names stamped in purple.']] } },
       { t: 'lockers', x: 130, y: 470, w: 230, d: 34, n: 5, col: '#5d7f8e' },
       { t: 'bench', x: 150, y: 860, w: 220, d: 50 },
       { t: 'cooler', x: 1100, y: 470, w: 50, d: 44, ins: { id: 'cooler', lab: 'Look', fx: 'glug', say: [['', 'The water cooler glugs. Somebody taped a note on it: \u201cNOT FOR THE BOSS\u2019S THERMOS.\u201d']] } },
@@ -97782,7 +97782,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
   /* ---- Endo, scared behind the time-clock window (step 1) ---- */
   var ENDO = null;
   function endoPop() { try { var want = live() && room() === 'dclock'; if (!want) { if (ENDO) { killN(ENDO); ENDO = null; } return; }
-      if (ENDO && ENDO.el && ENDO.el.parentNode) return; ENDO = mkNpc('nq_depclk', 688, 648, D_, 'nsendo'); } catch (e) { evn('err:endo:' + (e && e.message)); } }
+      if (ENDO && ENDO.el && ENDO.el.parentNode) return; ENDO = mkNpc('nq_depclk', 688, 636, D_, 'nsendo'); } catch (e) { evn('err:endo:' + (e && e.message)); } }
   var ENDO_L = T3([['nq_depclk', '{quiet}Keep your voice down.{/quiet} They don\u2019t look in here. They never look at me.'], ['nq_depclk', 'There\u2019s a kid in the cold store. Kenta. Masa runs him every night, six-oh-five.'], ['nq_depclk', 'The crate-stack men have the padlock key. The bay men have the loft key.'], ['ryo', 'Where do we start?'], ['nq_depclk', 'Get the kid out. Then the radio, then the lift. I\u2019ll keep the clock honest.']],
     [['nq_depclk', '{quiet}Not so loud.{/quiet} Masa counts everything. He doesn\u2019t count me.'], ['nq_depclk', 'Kenta, the delivery kid. Cold store. He rides the six-oh-five run every night.'], ['nq_depclk', 'Padlock key: the crate-stack men. Loft key: the bay men.'], ['aoi', 'Kid first. Then the dispatch radio.'], ['nq_depclk', 'Then the lift. I\u2019ll cover the clock.']],
     [['nq_depclk', '{quiet}Please. Quietly.{/quiet} You\u2019re the first people who looked at me tonight.'], ['nq_depclk', 'There\u2019s a boy in the cold store. Kenta. Masa uses him on the six-oh-five run.'], ['nq_depclk', 'The crate-stack men have the padlock key. The loft key is with the bay men.'], ['aoi', 'We\u2019ll get him out.'], ['nq_depclk', 'Thank you. I\u2019ll mark you down as late. Better than the alternative.']]);
@@ -97869,7 +97869,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
   var DOORAT = { 'dyard>dclock': [1181, 388], 'dyard>dbay': [1331, 388], 'dbay>dcrate': [1325, 875], 'dbay>dbike': [275, 875], 'dcrate>dcold': [1368, 388], 'dcold>dcage': [1325, 875], 'dbike>dloft': [831, 388], 'dloft>dbreak': [1368, 388], 'dbreak>dtun': [1368, 388], 'dtun>dman': [1394, 388], 'dman>dant': [1331, 388], 'dant>dshut': [800, 425] };
   var CHAIN = function (r) { var c = [r]; while (UP[r]) { r = UP[r]; c.unshift(r); } return c; };
   function hop(from, to) { var a = CHAIN(from), b = CHAIN(to), i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; if (a.length > i) return { exit: true }; return { door: DOORAT[a[i - 1] + '>' + b[i]] }; }
-  var SPOTID = { dclock: ['s2_depot_shop', 'Endo', [688, 975]], dcold: ['ns_kenta', 'Kenta', [800, 645]], dyard: [null, 'Yard', [800, 940]], dloft: ['md_i_dloft_radio', 'Dispatch radio', [260, 830]], dant: ['md_i_dant_hooks', 'Lifting chain', [1180, 990]] };
+  var SPOTID = { dclock: ['s2_depot_shop', 'Endo', [688, 815]], dcold: ['ns_kenta', 'Kenta', [800, 645]], dyard: [null, 'Yard', [800, 940]], dloft: ['md_i_dloft_radio', 'Dispatch radio', [260, 830]], dant: ['md_i_dant_hooks', 'Lifting chain', [1180, 990]] };
   function spotAt(k) { var d = SPOTID[k], D = INT[C2R[k]], q = d[0] && D && (D.spots || []).filter(function (z) { return z.id === d[0]; })[0]; return q ? [q.at[0], q.at[1], d[1]] : [(d[2] || [800, 800])[0], (d[2] || [800, 800])[1], d[1]]; }
   function nsTgt() { try { if (!live() || !inDep() || sealed()) return null; var n = clStep(); if (n >= 4) return null; var c = CL(), goal;
       if (n === 0) goal = 'dclock'; else if (n === 1) goal = c.kenta === 'follow' ? 'dyard' : 'dcold'; else if (n === 2) goal = 'dloft'; else goal = 'dant'; var here = room(), sp = spotAt(goal), loc = 'Masa\u2019s Medallion \u00b7 Clock Out \u00b7 ' + sp[2];
@@ -99705,7 +99705,7 @@ root.c2TerrOwner = c2TerrOwner;
     if (typeof NM !== 'undefined') NM[ID] = 'Bunta'; }
   wire();
   function freed() { try { if (R.FFF_FC && typeof R.FFF_FC.cleared === 'function' && R.FFF_FC.cleared()) return true; if (R.FFF_FC_CLEAR || (R.FFF_NT && R.FFF_NT.free)) return true; } catch (e) {} return false; }
-  function owner() { try { var e = c2S().e || {}; if (freed()) return null; var run = BOSS[e.run_fac] || null, t = e.tk || {}; if (t.w_ap || e.seal_depot) return run && run !== 'masa' ? run : null; return 'masa'; } catch (e2) { return 'masa'; } }
+  function owner() { try { var e = c2S().e || {}; if (freed()) return null; var run = BOSS[e.run_fac] || null, t = e.tk || {}; if (t.w_ap || e.seal_depot) return run && run !== 'masa' ? run : (run === 'masa' ? 'masa' : null); /* GGD-388 t2512u: the run boss's own taken ground stays held (his crew still holds it) until Kagero frees the town (freed() above) */ return 'masa'; } catch (e2) { return 'masa'; } }
   D.owner = owner;
   function dress(s, o) { s.el.querySelectorAll('.c2taura,.c2tpool').forEach(function (x) { x.remove(); }); s.dkwO = o;
     if (!o) { s.el.classList.remove('c2tw'); delete s.el.dataset.terr; evx('undress'); return; }
