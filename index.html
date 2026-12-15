@@ -72556,6 +72556,36 @@ ROOMS.arcade = { name: 'Arcade / game centre (landmarks)', paint: function (x) {
     floor(x, { kind: 'tile', far: '#2a2240', near: '#120e1e', line: 'rgba(120,200,255,.2)', cols: 10, rows: 14 });
     wet(x, [[68, 0, 60, '255,120,180', 0.2], [300, 0, 60, '255,220,120', 0.2], [532, 0, 60, '200,140,255', 0.2], [648, 0, 60, '255,170,120', 0.2]], 0.5); vign(x, 0.55); },
   lights: [], neon: [[360, 48, 220, '255,90,200']], screens: [[68, 145], [184, 145], [300, 145], [416, 145], [532, 145], [648, 145]], motes: 14, mood: 'club' };
+/* 14. GGD-388 D5 part 2: Neon Game Center floor and back rooms (gc_back: gc, gccard, gccam). The room's own palette: the navy wall, the cyan neon strip
+ * along the cabinet bases, four cabinets in the floor's colours (shooter, fighter, Ember Run, Chuo Crisis), Jin's HIGH SCORE board, the indigo carpet with
+ * its scattered stars and swirls. Painted once into the still; the moving layer is the shared neon + screen glow sprites only (60 FPS). Jin's own fight
+ * in the prize room keeps its own stage (P6.BT.gcback, ctx.j6bt). Feet: GROUND_DEF (the shared floor seam H0). */
+ROOMS.gamecenter = { name: 'Neon Game Center \u00b7 floor and back rooms', paint: function (x) {
+    x.fillStyle = lg(x, 0, H0, '#10163a', '#1c1846'); x.fillRect(0, 0, WD, H0);
+    for (var i = 0; i < 18; i++) { x.fillStyle = i % 2 ? 'rgba(255,255,255,.025)' : 'rgba(0,0,0,.06)'; x.fillRect(i * 40, 70, 40, H0 - 70); }
+    x.fillStyle = '#ff5ac8'; x.fillRect(0, 62, WD, 3); x.save(); x.shadowColor = '#ff5ac8'; x.shadowBlur = 14; x.fillRect(0, 62, WD, 3); x.restore();
+    x.save(); x.shadowColor = 'rgb(90,216,255)'; x.shadowBlur = 20; txt(x, 'NEON GAME CENTER', 250, 34, 30, 'rgb(90,216,255)'); x.restore(); txt(x, 'NEON GAME CENTER', 250, 34, 30, 'rgba(255,255,255,.8)');
+    var CB = [['#6a2e7a', '#ff7ad0', 'SHOOTER'], ['#7a4a22', '#ffb060', 'SHOWDOWN'], ['#6a6a20', '#ffe070', 'EMBER RUN'], ['#7a2232', '#ff6a7a', 'CHUO CRISIS']];
+    CB.forEach(function (c, k) { var X = 16 + k * 112, Y = 100;
+      R(x, X, Y, 100, 222, c[0]); R(x, X + 6, Y + 6, 88, 22, c[1]); txt(x, c[2], X + 50, Y + 17, 11, '#1a1020', '900 ');
+      R(x, X + 10, Y + 36, 80, 66, '#0a0a18'); x.fillStyle = lg(x, Y + 40, Y + 98, c[1], '#1a1040'); x.globalAlpha = 0.55; x.fillRect(X + 14, Y + 40, 72, 58); x.globalAlpha = 1;
+      for (var s = 0; s < 4; s++) { x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(X + 14, Y + 46 + s * 13, 72, 2); }
+      R(x, X + 6, Y + 112, 88, 30, '#2a2436'); [[22, '#ff4060'], [40, '#40a0ff'], [58, '#ffd040'], [76, '#60e080']].forEach(function (b) { x.beginPath(); x.arc(X + b[0], Y + 127, 5, 0, 6.28); x.fillStyle = b[1]; x.fill(); x.strokeStyle = INK; x.lineWidth = 1.5; x.stroke(); });
+      R(x, X + 30, Y + 160, 40, 26, '#14101c'); txt(x, '\u00a5100', X + 50, Y + 173, 10, '#ffd860', '800 '); });
+    R(x, 470, 96, 236, 150, '#0c1022'); x.strokeStyle = '#ffd860'; x.lineWidth = 3; x.strokeRect(474, 100, 228, 142);
+    x.save(); x.shadowColor = '#ffd860'; x.shadowBlur = 10; txt(x, 'HIGH SCORE', 588, 120, 18, '#ffe8a0'); x.restore();
+    ['1. JIN 999990', '2. JIN 984200', '3. JIN 977700', '4. JIN 960010', '5. JIN 955550'].forEach(function (s, k) { txt(x, s, 588, 146 + k * 19, 14, k ? '#e8e2f4' : '#ffd860', '800 '); });
+    R(x, 520, 254, 140, 68, '#2c2a3a'); txt(x, 'STAFF ONLY', 590, 272, 12, '#ff6a6a', '900 '); R(x, 560, 284, 40, 38, '#3e3a4c');
+    x.fillStyle = '#5ad8ff'; x.fillRect(0, H0 - 8, WD, 4); x.save(); x.shadowColor = '#5ad8ff'; x.shadowBlur = 16; x.fillRect(0, H0 - 8, WD, 4); x.restore();
+    x.fillStyle = lg(x, H0, HT, '#24205a', '#0c0a22'); x.fillRect(0, H0, WD, HT - H0);
+    var r = seed(41), SC = ['255,90,200', '90,216,255', '255,216,96', '170,120,255'];
+    for (i = 0; i < 220; i++) { var q = Math.pow(r(), 1.25), y = H0 + 8 + q * (HT - H0 - 8), xx = r() * WD, sz = 2.5 + q * 9, col = SC[(r() * 4) | 0];
+      x.fillStyle = 'rgba(' + col + ',' + (0.22 + r() * 0.3) + ')';
+      if (r() < 0.6) { x.beginPath(); for (var a = 0; a < 10; a++) { var rad = a % 2 ? sz * 0.45 : sz, an = a * 0.6283 - 1.5708; x.lineTo(xx + Math.cos(an) * rad, y + Math.sin(an) * rad * 0.7); } x.closePath(); x.fill(); }
+      else { x.strokeStyle = 'rgba(' + col + ',' + (0.18 + r() * 0.2) + ')'; x.lineWidth = 1 + q * 2.5; x.beginPath(); x.arc(xx, y, sz * 1.6, 0.3, 2.4); x.stroke(); } }
+    pool(x, 66, H0 + 10, 90, 30, '255,122,208', 0.32); pool(x, 178, H0 + 10, 90, 30, '255,176,96', 0.3); pool(x, 290, H0 + 10, 90, 30, '255,224,112', 0.28); pool(x, 402, H0 + 10, 90, 30, '255,106,122', 0.3); pool(x, 588, H0 + 6, 120, 30, '90,216,255', 0.3);
+    wet(x, [[66, 0, 50, '255,122,208', 0.12], [290, 0, 50, '255,224,112', 0.1], [588, 0, 70, '90,216,255', 0.12]], 0.4); vign(x, 0.55); },
+  lights: [], neon: [[250, 34, 180, '90,216,255'], [360, 322, 260, '90,216,255']], screens: [[66, 169], [178, 169], [290, 169], [402, 169]], motes: 10, mood: 'club', gradeTop: 'rgba(160,200,255,.28)', gradeBot: 'rgba(70,30,120,.4)' };
 root.BT_ROOMS = ROOMS;
 /* ---------- the moving layer ---------- */
 function sprite(col, r) { var c = document.createElement('canvas'); c.width = c.height = r * 2; var g = c.getContext('2d'), rg = g.createRadialGradient(r, r, 0, r, r, r); rg.addColorStop(0, 'rgba(' + col + ',1)'); rg.addColorStop(0.4, 'rgba(' + col + ',.35)'); rg.addColorStop(1, 'rgba(' + col + ',0)'); g.fillStyle = rg; g.fillRect(0, 0, r * 2, r * 2); return c; }
@@ -72597,7 +72627,7 @@ function finish(x, R0) { var r = seed(99), i, c = document.createElement('canvas
 var KEY = {
   c2_sento_hall: 'sento_hall', c2_sento_boiler: 'sento_boiler', c2_sento_kitchen: 'sento_kitchen', c2_sento_trophy: 'sento_trophy',
   c2_hotel_door: 'hotel_door', c2_west_wall: 'west_wall', c2_udon: 'udon', c2_lantern_alley: 'lantern_alley',
-  c2_street: 'street', c2_club: 'club', c2_gym: 'gym', c2_depot: 'depot', c2_arcade: 'arcade'
+  c2_street: 'street', c2_club: 'club', c2_gym: 'gym', c2_depot: 'depot', c2_arcade: 'arcade', c2_gamecenter: 'gamecenter'
 };
 var stills = {}, st = {};
 function has(k) { return !!(KEY[k] && ROOMS[KEY[k]]); }
@@ -72631,6 +72661,7 @@ function room(story) {
   if (c2lm === 'depot' || dgk === 'lm_depot_boss' || rm === 'depot' || inside === 'c2_depot') return 'c2_depot';
   if (c2lm === 'arcade' || dgk === 'lm_arcade_boss' || rm === 'arcade' || inside === 'c2_arcade') return 'c2_arcade';
   if (c2lm === 'game' || dgk === 'lm_game_boss' || rm === 'game' || inside === 'c2_game') return 'c2_arcade';
+  if (rm === 'gc' || rm === 'gccard' || rm === 'gccam') return 'c2_gamecenter'; /* GGD-388 D5: the Game Center floor and back rooms (Jin's prize-room fight keeps its own stage through ctx.j6bt) */
   if (ctx.c2spar || dgk === 'spar' || rm === 'gym' || inside === 'c2_gym') return 'c2_gym';
   if (ctx.ckOffice || dgk === 'ck6' || /^ckcatch/.test(dgk) || rm === 'club' || rm === 'ckback' || inside === 'c2_club' || inside === 'c2_ckback' || dgk === 'bouncer1' || /bouncer/.test(dgk)) return 'c2_club';
   if (rm === 'sento' || inside === 'c2_sento') return 'c2_sento_hall';
@@ -72824,7 +72855,7 @@ KEY.fac_staff = 'faculty'; /* the ground line is ROOMS.faculty.feet (60, same as
  * `feet:` (the S2 and Jin rooms, 52) wins; a painted room with no entry gets GROUND_DEF, so a new backdrop can never leave the foe on the wall. */
 var GROUND_DEF = 60;
 var GROUND = { sento_hall: 60, sento_boiler: 60, sento_kitchen: 60, sento_trophy: 60, hotel_door: 60, west_wall: 60, udon: 60, lantern_alley: 52, street: 52,
-  club: 60, gym: 60, depot: 60, arcade: 60, waga: 60 };
+  club: 60, gym: 60, depot: 60, arcade: 60, waga: 60, gamecenter: 60 };
 function feetPx(k) { var id = KEY[k], R = id && ROOMS[id]; if (!R) return 0; if (R.feet != null) return R.feet; return GROUND[id] != null ? GROUND[id] : GROUND_DEF; }
 root.FFF_C2BT = { ROOMS: ROOMS, KEY: KEY, has: has, still: still, fx: drawFx, reset: reset, room: room, W: WD, H: HT, feetPx: feetPx, GROUND: GROUND, GROUND_DEF: GROUND_DEF };
 root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
