@@ -53,6 +53,7 @@ async def calm(pg):
         if await J(pg, "!!(W.dlg||W.scr||W.cut||W.busy||document.getElementById('eatg')||(document.getElementById('wshop')&&document.getElementById('wshop').innerHTML))") is not True: break
         await drain(pg, 10)
         await J(pg, "(function(){try{if(root.EATG&&EATG.busy())EATG.close()}catch(e){}var m=document.getElementById('wshop');if(m&&m.innerHTML){m.innerHTML='';m.style.display='none'}return 1})()")
+        await J(pg, "(function(){try{var d=document.getElementById('wdlg');if(d&&W.dlg&&d.classList.contains('nqmenu')){d.remove();W.dlg=false;try{if(typeof lockIn==='function')lockIn(false)}catch(e){}}}catch(e){}return 1})()")  # a counter menu left open by the previous tap (choice buttons, drain cannot answer it)
         await J(pg, HUSH); await pg.wait_for_timeout(250)
 
 def door_cands(info):
@@ -313,7 +314,7 @@ class Building:
             await pg.wait_for_timeout(300); await J(pg, "window.__B.snd=[];window.__B.lines=[];1")
             await J(pg, X.ACT + "('%s')" % it['key']); await pg.wait_for_timeout(500)
             for _p in range(12):
-                if await J(pg, "!!(window.__B.lines.length||W.dlg)") is True: break
+                if await J(pg, "!!(window.__B.lines.length||(W.dlg&&(function(){var d=document.getElementById('wdlg');return !!(d&&(d.textContent||'').trim()&&!d.classList.contains('nqmenu'))})()))") is True: break  # a bare W.dlg flag is not a line yet (a transient flag or the counter menu is not the item's own line)
                 await pg.wait_for_timeout(250)
             await pg.wait_for_timeout(300)
             b1 = jl(await J(pg, X.AFTER)); snd = jl(await J(pg, "JSON.stringify(window.__B.snd.map(function(x){return x[1]}))"))
@@ -452,7 +453,7 @@ class Building:
         found = list(dict.fromkeys((k, x.split(':')[-1]) for k, x in found))
         if not found: r.add('map', 'rest_spot_heals', 'FAIL', 'no Rest spot found in any room'); return
         k, sid = found[0]
-        await go_room(pg, k); await J(pg, "SAVE.hp=1;try{hudSync&&hudSync()}catch(e){};1")
+        await go_room(pg, k); await calm(pg); await J(pg, "SAVE.hp=1;try{hudSync&&hudSync()}catch(e){};1")
         await J(pg, X.ACT + "('%s')" % sid); await pg.wait_for_timeout(800)
         for _i in range(12):
             await drain(pg, 10); await settle(pg, 2000)
@@ -687,7 +688,11 @@ async def main():
             rep.fight_mode = btype == 'base' or has_fight
             if btype == 'shop': rep.add('shop', 'fight_detection', 'PASS', {'fights_in_building': bool(has_fight), 'enemy_and_stage_checks': 'ON' if has_fight else 'off'})
             if rep.fight_mode:
-                if has_fight: await safe(rep, 'enemies', 'fights_phase', bld.fights()); ran.append('fights: one per enemy type per room by walking into it; the first fight is LOST on purpose (loss path), the rest won by the harness')
+                if has_fight and a.state.startswith('after_boss'):
+                    left = [[k, [(f.get('id') or f.get('key') or f.get('look'), f.get('src')) for f in (rep.rooms.get(k) or {}).get('foes') or []]] for k in rooms if (rep.rooms.get(k) or {}).get('foes')]
+                    rep.add('enemies', 'after_boss_no_hostile_leftovers', 'FAIL', {'note': 'a battle-triggering foe is still inside after the boss; friendly door guards and posted crew are not in the foe list', 'foes_by_room': left}); print('after_boss: HOSTILE LEFTOVERS', left)
+                elif has_fight: await safe(rep, 'enemies', 'fights_phase', bld.fights()); ran.append('fights: one per enemy type per room by walking into it; the first fight is LOST on purpose (loss path), the rest won by the harness')
+                elif a.state.startswith('after_boss'): rep.add('enemies', 'any_enemy_inside', 'SKIP', 'after the boss no hostile foe is inside, as designed (BUILDING_STANDARD section 8); a leftover hostile foe would FAIL after_boss_no_hostile_leftovers; the fights run in the before-boss and fresh states'); print('SKIP any_enemy_inside: none left, as designed')
                 else: rep.add('enemies', 'any_enemy_inside', 'FAIL' if btype == 'base' else 'SKIP', 'no enemy found in any room in this save state')
                 from PIL import Image
                 reg_p = os.path.join(os.path.dirname(outd.rstrip('/')), 'stages_seen.json'); seenS = json.load(open(reg_p)) if os.path.exists(reg_p) else {}

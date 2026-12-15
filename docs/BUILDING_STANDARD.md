@@ -112,6 +112,12 @@ The room count is always flexible. Nothing here fixes how many rooms a building 
 ## 8. Before and after the boss (B)
 - [manual] Once the boss is beaten, enemies clear, the music softens and the residents inside recover. Run the checker with an after-boss test save as well.
 
+### 8b. Held bases (Erik, Dec 14, 2026, t2487u/t2493u)
+- [manual] A beaten base stays open and follows who holds it (the boss whose crew took the seal on this run; the happy version only after Kagero, SAVE.mb.c2_boss). Run the checker with each holder state: after_boss+nails, +jin, +masa (and +goda).
+- [manual] Street front: the holder's colours and sign (Nails crimson, Masa #1f7a72, Goda #e8a828, Jin #4070dc), one door guard and the fight damage kept. Purple citizens on the street are expected until Kagero.
+- [manual] Inside: only the entrance room opens, with uneasy regulars, the existing front worker turning to the holder's controlled look at the end of the takeover, and one existing service. Deeper rooms say "crew only" with a sign in the holder's colour. No extra posted crew where a worker already exists, no new side quests.
+- Built so far: Masa's depot (DHELD) and the Kitsune-no-Yu bathhouse (GHELD). Others follow the same pattern.
+
 ## 9. Sound (B, S)
 - [auto] Every room has an ambient loop (the current `wTrack()` is set). *(B, S)*
 - [auto] Door sounds on every transition and footstep sounds while walking. *(B, S)*
