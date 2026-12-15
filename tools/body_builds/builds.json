@@ -3538,11 +3538,11 @@
    "draw_k": 1.15,
    "note": "GGD-388 F: Nails' arcade spotter (Punk crew, k = C2K.c2_punk)",
    "height_px": 83.3,
-   "body_width_px": 29.9,
-   "bbox_width_px": 32.0,
+   "body_width_px": 31.3,
+   "bbox_width_px": 42.2,
    "head_height_px": 18.5,
    "shoulder_above_feet_px": 55.3,
-   "waist_above_feet_px": 41.5,
+   "waist_above_feet_px": 34.2,
    "feet_gap_px": 2.5,
    "height_by_facing_px": {
     "front": 83.3,
@@ -3561,13 +3561,13 @@
      76.5
     ],
     "shoulder": [
-     -0.8,
+     -1.2,
      57.8
     ],
-    "shoulder_half_width": 14.9,
+    "shoulder_half_width": 15.6,
     "waist": [
-     -0.8,
-     44.0
+     -1.2,
+     36.7
     ],
     "feet": [
      -0.3,
