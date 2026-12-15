@@ -69530,7 +69530,7 @@ IZ_B.ok = true; }
     try { if (root.FFF_NQ && root.FFF_NQ.BLK && !root.FFF_NQ.BLK.strip) root.FFF_NQ.BLK.strip = { n: 'NEON STRIP', r: [2100, 1400, 3800, 1800] }; } catch (eB) {} sv(); ev('world:s2p6:strip:flip'); }
   function finishQuest() { if (!E().seal_game) return; if (!qDone()) { setStg('done'); qClose(); } flipStrip(); ev('world:s2p6:done'); }
   P6.finishQuest = finishQuest; P6.flipStrip = flipStrip;
-  ACT.j6_gc_prize = function () { return prize(); };
+  var PZ_SAID = 0; ACT.j6_gc_prize = function () { if (!PZ_SAID && !busy()) { PZ_SAID = 1; try { if (typeof comment === 'function') comment([['aoi', 'The prize counter. Tokens only, no yen.']]); } catch (eC) {} } return prize(); }; /* GGD-388 D5: its own line before the menu */
   TALK.j6_prize = function () { return prize(); };
   TALK.j6_gamer = function () { if (busy()) return true; lockIn(1); var a = A6(); talk([['j6_gamer', Object.keys(a.g).length >= 5 ? 'You mastered all five? I\u2019m telling everyone.' : 'Gold on all five and your initials go up. Jin\u2019s are on everything.']], function () { lockIn(0); }); return true; };
   ACT.j6_gc_regular = function () { var t = TALK.j6_gamer; return t ? t({ id: 'j6_gamer' }) : true; };
@@ -81277,7 +81277,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   P6.BT.gccard = { name: 'Neon Game Center \u00b7 card room', lights: [[360, 110, '255,220,150', 100, 0.3, 'lamp']] }; P6.BT.gccam = { name: 'Neon Game Center \u00b7 camera room', lights: [[360, 110, '120,200,255', 100, 0.3, 'neon']] };
   P6.innerBack.gccard = function () { P6.enterRoom('gc', [1100, 275, 1]); };
   /* GGD-388 D5: on the House Rules run the prize room is reached through the card room, so its exit goes back there (the flag also covers the visit where Jin falls) */
-  (function () { var gb0 = P6.innerBack.gcback; P6.innerBack.gcback = function () { if (active() || JB.viaCard) { JB.viaCard = 0; P6.enterRoom('gccard', [500, 300, 1]); return; } return gb0.apply(this, arguments); }; })(); P6.innerBack.gccam = function () { P6.enterRoom('gccard', [850, 390, 1]); };
+  (function () { var gb0 = P6.innerBack.gcback; P6.innerBack.gcback = function () { if (active() || JB.viaCard) { JB.viaCard = 0; P6.enterRoom('gccard', [500, 300, 1]); return; } return gb0.apply(this, arguments); }; })(); P6.innerBack.gccam = function () { P6.enterRoom('gccard', [850, 390, 2]); }; /* GGD-388 D5: Aoi lands beside Ryo on the floor, not in the camera-room doorway */
   /* ---------------- the two new rooms, code-painted once per entry (FFF_S2P.p6 painters, same ink + cel kit as the floor and the prize room) ---------------- */
   (function () { var S2P = root.FFF_S2P, H = S2P && S2P.p6H, PP = S2P && S2P.p6; if (!H || !PP) { evj('paint:skip'); return; }
     var box = H.box, ell = H.ell, tx = H.tx, glowAt = H.glowAt, neonLine = H.neonLine, carpet = H.carpet, shellWalls = H.shellWalls, chair = H.chair, INK = H.INK;
@@ -81730,7 +81730,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     glintReg('gcb', function () { if (!inG()) return; var D = INT[C2R[room()]]; if (!D || !D.spots) return;
       D.spots.forEach(function (s) { if (!s || !s.r || DOOR.test(s.id)) return; var lab = typeof s.lab === 'function' ? s.lab() : s.lab; if (lab === 'Talk') return;
         var cx = (s.r[0] + s.r[2]) / 2, cy = s.r[1] + Math.min(40, (s.r[3] - s.r[1]) / 2); glintAt(cx, cy, 'look', 'gcb:' + s.id); }); }); return true; }
-  function glTry() { try { return gl(); } catch (e) { return false; } } /* the glint registry is set up further down the file: register on the next tick */
+  function glTry() { try { var ok = gl(); if (ok && typeof tagDefs === 'function' && !G.tagW) { G.tagW = 1; var td = tagDefs; tagDefs = function () { var list = td.apply(this, arguments) || []; try { list.forEach(function (q) { if (q && q.key && DQ.test(String(q.key))) { q.lab = ''; if (!/ quiet/.test(q.cls || '')) q.cls = (q.cls || '') + ' quiet'; } }); } catch (e) {} return list; }; } return ok; } catch (e) { return false; } }
+  var DQ = /^c2_j6_gc(card)?:(j6_gc_staff|jb_door_prize|jb_door_cam)$/; /* doors: no chip or outline either (GGD-385); the doors still open on tap and walk-up */ /* the glint registry is set up further down the file: register on the next tick */
   setTimeout(function () { if (!glTry()) setTimeout(glTry, 500); }, 0);
 
   /* ================= 2. the Rest bench ================= */
@@ -81758,7 +81759,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       if (full) return; var L1 = C2_HEAL_LBL; C2_HEAL_LBL = 'Cold soda\u2026'; try { c2Heal(0); } finally { C2_HEAL_LBL = L1; } av('rest:heal'); });
     return true; }
   G.rest = rest;
-  if (typeof c2Act === 'function') { var actG = c2Act; c2Act = function (a) { try { if (String(a || '') === BEN.id && room() === 'gc') { if (!busy()) rest(); return; } } catch (e) { av('err:act'); } return actG.apply(this, arguments); }; }
+  if (typeof c2Act === 'function') { var actG = c2Act; c2Act = function (a) { try { if (String(a || '') === BEN.id && room() === 'gc') { if (!busy()) rest(); else { var n = 0, iv = setInterval(function () { n++; if (room() !== 'gc' || n > 40) { clearInterval(iv); return; } if (!busy()) { clearInterval(iv); rest(); } }, 200); av('rest:wait'); } return; } } catch (e) { av('err:act'); } return actG.apply(this, arguments); }; }
 
   /* ================= 3. the floor plan ================= */
   var MR = G.MR = { gc: [0, 0, 1280, 900, 'Game floor'], gccard: [1400, 0, 1000, 900, 'Card room'], gccam: [0, 1000, 800, 900, 'Camera room'], gcback: [1400, 1000, 1000, 900, 'Prize room'] };

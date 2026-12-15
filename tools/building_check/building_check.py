@@ -61,8 +61,9 @@ async def go_room(pg, k, at=None):
 
 async def calm(pg):
     for i in range(3):
-        if await J(pg, "!!(W.dlg||W.scr||W.cut||W.busy||document.getElementById('eatg')||(document.getElementById('wshop')&&document.getElementById('wshop').innerHTML))") is not True: break
+        if await J(pg, "!!(W.dlg||W.scr||W.cut||W.busy||(window.FFF_S2ARC&&FFF_S2ARC._cab)||document.getElementById('eatg')||(document.getElementById('wshop')&&document.getElementById('wshop').innerHTML))") is not True: break
         await drain(pg, 10)
+        await J(pg, "(function(){try{var A=window.FFF_S2ARC;if(A&&A._cab&&A._cab.kill)A._cab.kill(true)}catch(e){}return 1})()")  # GGD-388 D5: an arcade cabinet game opened by the previous tap (it freezes and hides the room) is quit, like an eat game
         await J(pg, "(function(){try{if(root.EATG&&EATG.busy())EATG.close()}catch(e){}var m=document.getElementById('wshop');if(m&&m.innerHTML){m.innerHTML='';m.style.display='none'}return 1})()")
         await J(pg, "(function(){try{var d=document.getElementById('wdlg');if(d&&W.dlg&&d.classList.contains('nqmenu')){d.remove();W.dlg=false;try{if(typeof lockIn==='function')lockIn(false)}catch(e){}}}catch(e){}return 1})()")  # a counter menu left open by the previous tap (choice buttons, drain cannot answer it)
         await J(pg, HUSH); await pg.wait_for_timeout(250)
