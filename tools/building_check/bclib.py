@@ -14,6 +14,7 @@ def serve(root):
     threading.Thread(target=srv.serve_forever, daemon=True).start(); return srv, port
 SK = """()=>{var b=[...document.querySelectorAll('button')].filter(e=>/^Skip/.test((e.textContent||'').trim())&&e.offsetParent!==null);if(!b.length)return null;var r=b[0].getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}"""
 HUSH = """(function(){try{if(typeof phClose==='function')phClose()}catch(e){} W.paused=false; W.dlg=false; W.cut=false; W.busy=false; W.path=[]; W.fading=0; var d=document.getElementById('wdlg'); if(d){d.className='';d.innerHTML='';} return 1})()"""
+FREEZE = """(function(){var n=0;(W.dgF||[]).forEach(function(f){if(f){f.stun=1e9;n++}});return n})()"""  # probes only: patrols hold still (stun) so no crew fight cuts into a crop or walk probe
 FREE = "!(W.scr||W.dgFight||W.dlg||W.busy||W.cut||W.fading||W.ambOn||W.opnOn)"
 async def ev(pg, code):
     return await pg.evaluate("(c)=>{var r=window.__ev(c);try{return (typeof r==='string')?r:JSON.stringify(r===undefined?null:r)}catch(e){return String(r)}}", code)

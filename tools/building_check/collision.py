@@ -7,7 +7,8 @@ For every footprint the check
                                 walking uses): a point the player could stand on = FAIL
   collision/walk_blocked        a real walk probe: Ryo is placed in front of the footprint, a real touch tap is made on a point inside it, and he
                                 must not end up inside it (the front edge stays reachable)
-  collision/no_spawn_inside     spots (the "at" stand points), landings, enemies and posted guards must not sit inside a solid cell or a footprint
+  collision/no_spawn_inside     spots (the "at" stand points), landings, enemies, posted guards and where Ryo / Aoi actually stand after entering
+                                (GGD-388: Ryo was shot standing inside the Dispatch loft desk) must not sit inside a solid cell or a footprint
 Standalone:  python3 tools/building_check/collision.py --building casino_back | --all   [--site DIR] [--no-walk] [--json OUT]"""
 import argparse, asyncio, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -20,6 +21,7 @@ function add(k,x,y){if(typeof x==='number'&&typeof y==='number')out.pts.push({k:
 (D.spots||[]).forEach(function(s){if(s.at)add('spot:'+s.id,s.at[0],s.at[1])});if(D['in'])add('landing:in',D['in'][0],D['in'][1]);if(D.back)add('landing:back',D.back[0],D.back[1]);
 (W.dgF||[]).forEach(function(f){try{add('enemy:'+f.id+':'+f.key,f.s.x,f.s.y)}catch(e){}});
 try{var hp=(root.FFF_HPC&&FFF_HPC.P&&FFF_HPC.P[room])||[];hp.forEach(function(q){var x=q.x!=null?q.x:(q.at&&q.at[0]),y=q.y!=null?q.y:(q.at&&q.at[1]);add('post:'+(q.id||q.key||'?'),x,y)})}catch(e){}
+try{if(W.ryo)add('player:ryo',W.ryo.x,W.ryo.y);if(W.aoi)add('player:aoi',W.aoi.x,W.aoi.y)}catch(e){}
 try{(W.c2npcs||W.npcs||[]).forEach(function(n){try{add('npc:'+(n.id||n.key),n.x!=null?n.x:n.s.x,n.y!=null?n.y:n.s.y)}catch(e){}})}catch(e){}
 return JSON.stringify(out)})"""
 
@@ -59,11 +61,30 @@ async def check_room(pg, J, B, room, props, add, walk=True, bid=''):
             r = await J(pg, "(function(x,y){var D=INT[C2R[c2Room()]];var G=D.G,c=D.cell;return !G.g[Math.floor(y/c)*G.gw+Math.floor(x/c)]&&x>0&&y>0&&x<D.w&&y<D.h})(%d,%d)" % (cx, cy))
             if r: pos = (cx, cy); break
         if not pos: add('walk_blocked', 'WARN', {'prop': f['id'], 'note': 'no open approach point found'}, room); continue
-        await B.put(pg, int(pos[0]), int(pos[1])); await pg.wait_for_timeout(250)
-        await B.tapw(pg, int(tx), int(ty)); await pg.wait_for_timeout(2200)
+        # GGD-388: the probe must run in the room it reports on. A yard-then-bay run once left Ryo in the Bike bay (c2Room() = dbike)
+        # while the bay's footprints were probed, which read as four walk-throughs; a wrong room is now a harness WARN, never a PASS/FAIL
+        cur = await J(pg, "c2Room()")
+        if cur != room and bid:  # put Ryo back in the room (logged), then probe; still elsewhere -> WARN, never a PASS/FAIL
+            await J(pg, "FFF_BKIT.jump(%s,%s,'fresh')" % (json.dumps(bid), json.dumps(room))); await pg.wait_for_timeout(2500); await B.drain(pg, 8); await B.settle(pg, 2000); await J(pg, B.HUSH)
+            add('room_guard', 'WARN', {'prop': f['id'], 'note': 'harness: Ryo was in %s before this probe; re-entered %s' % (cur, room)}, room)
+            cur = await J(pg, "c2Room()")
+        if cur != room:
+            add('walk_blocked', 'WARN', {'prop': f['id'], 'note': 'harness: probe would run in %s, not %s; skipped' % (cur, room)}, room); continue
+        # GGD-388: one honest walk; on a FAIL the per-200ms trace (pos, world on, path, arrive, dlg, goal, okAt(tap), grid identity) is kept
+        await J(pg, B.FREEZE); await B.put(pg, int(pos[0]), int(pos[1])); await pg.wait_for_timeout(250)
+        await B.tapw(pg, int(tx), int(ty)); trace = []; fought = 0
+        for _s in range(11):
+            await pg.wait_for_timeout(200)
+            t = await J(pg, "[Math.round(W.ryo.x),Math.round(W.ryo.y),!!W.on,(W.path||[]).length,W.arrive&&W.arrive.id||0,W.dlg?1:0,W.goal?W.goal.map(Math.round):0,okAt(%d,%d),(function(){var D=INT[C2R[c2Room()]];return [!!D.G,D.G&&GRID===D.G.g,(D.block||[]).length]})()]" % (int(tx), int(ty)))
+            trace.append(t)
+            if not t[2]: fought = 1
         end = await J(pg, "[Math.round(W.ryo.x),Math.round(W.ryo.y)]")
         ok = not inside(end, f['foot'], 2)
-        add('walk_blocked', 'PASS' if ok else 'FAIL', {'prop': f['id'], 'start': [int(pos[0]), int(pos[1])], 'tapped_inside_at': [int(tx), int(ty)], 'ryo_ended': end, 'footprint': f['foot']}, room)
+        after = await J(pg, "c2Room()")
+        if after != room: add('room_guard', 'WARN', {'prop': f['id'], 'note': 'this probe walked Ryo out of %s into %s' % (room, after), 'start': [int(pos[0]), int(pos[1])], 'tap': [int(tx), int(ty)]}, room)
+        if not ok and os.environ.get('COL_DEBUG'): print('DEBUG', await J(pg, "JSON.stringify({blk:INT[C2R[c2Room()]].block,open:INT[C2R[c2Room()]].open,id:INT[C2R[c2Room()]].id,ins:W.inside&&W.inside.id,cell:CELL,GW:GW,MW:MW})"))
+        st = 'PASS' if ok else 'FAIL'
+        add('walk_blocked', st, {'prop': f['id'], 'start': [int(pos[0]), int(pos[1])], 'tapped_inside_at': [int(tx), int(ty)], 'ryo_ended': end, 'footprint': f['foot'], 'fight_during_probe': fought, **({} if ok else {'trace': trace})}, room)
 
 async def check_building(pg, J, B, bid, props, rooms, add, walk=True, enter=None):
     from bclib import drain, settle, HUSH
@@ -74,10 +95,12 @@ async def check_building(pg, J, B, bid, props, rooms, add, walk=True, enter=None
             r = await J(pg, "FFF_BKIT.jump(%s,%s,'fresh')" % (json.dumps(bid), json.dumps(room)))
             if r != 'ok': add('footprint_solid', 'WARN', {'room': room, 'jump': r}, room); continue
             await pg.wait_for_timeout(2500); await drain(pg, 8); await settle(pg, 2500); await J(pg, HUSH)
+        cur = await J(pg, "c2Room()")
+        if cur != room: add('footprint_solid', 'WARN', {'room': room, 'note': 'harness: jump landed in %s' % cur}, room); continue
         await check_room(pg, J, B, room, props, add, walk, bid)
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--building'); ap.add_argument('--all', action='store_true'); ap.add_argument('--site', default=os.path.abspath(os.path.join(HERE, '../..'))); ap.add_argument('--no-walk', action='store_true'); ap.add_argument('--json')
+    ap = argparse.ArgumentParser(); ap.add_argument('--building'); ap.add_argument('--all', action='store_true'); ap.add_argument('--site', default=os.path.abspath(os.path.join(HERE, '../..'))); ap.add_argument('--no-walk', action='store_true'); ap.add_argument('--room', help='only this room key (debugging)'); ap.add_argument('--json')
     a = ap.parse_args(); os.environ['BC_BKIT'] = '1'
     import bclib as B; from bclib import J
     import props as PR
@@ -91,12 +114,12 @@ def main():
                 for bid in ids:
                     try:
                         d = jl(await J(pg, "JSON.stringify(FFF_BKIT.describe(%s))" % json.dumps(bid)))
-                        rooms = [r['key'] for r in d['rooms'] if not r.get('missing')]
+                        rooms = [r['key'] for r in d['rooms'] if not r.get('missing') and (not a.room or r['key'] in a.room.split(','))]
                     except Exception as e: print('SKIP', bid, repr(e)[:80]); continue
                     try: props = PR.load(a.site, bid)[0]
                     except Exception: props = []
                     items = []
-                    def add(name, status, info, room='', _i=items): _i.append((name, status, info, room)); (status != 'PASS') and print('%-5s collision/%-16s %-8s %s' % (status, name, room, json.dumps(info, ensure_ascii=False)[:200]))
+                    def add(name, status, info, room='', _i=items): _i.append((name, status, info, room)); (status != 'PASS') and print('%-5s collision/%-16s %-8s %s' % (status, name, room, json.dumps(info, ensure_ascii=False)[:200 if 'trace' not in info else 1400]))
                     print('== %s: %d rooms, %d declared props' % (bid, len(rooms), len(props)))
                     await check_building(pg, J, B, bid, props, rooms, add, not a.no_walk)
                     fails = [i for i in items if i[1] == 'FAIL']

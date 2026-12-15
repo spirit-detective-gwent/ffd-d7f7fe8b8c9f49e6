@@ -148,6 +148,7 @@ Stored as `ST.set.xpMode` and mirrored into SAVE (17958, 34820). Checked by `xpG
   - **Ch1 outdoor gangs:** deck by level (`OUT_DECK` 18711: L1 poke/shove/block; L2 +punch; L3 +snack; L4 +kick; L5 +taunt and Gang Up). AI skill `OUT_SKILL` {.55,.7,.8,.88,.95} (18718, applied 8721). HP `G38B.HP` 8/8/9/9/10 (41793), trios 2 less.
   - **Ch1 indoor bases:** fixed character decks. Level changes only XP, the marker and the ambush.
   - **Ch2:** HP only. Decks are the same at every level (grunt attack cards average about 6.2, max 8; Kagerō averages 7.6). AI skill stays at the 0.8 default.
+  - **Ch2 depot Rider sub-types (GGD-388 D1, Dec 14, 2026):** Rider Loader (c2_rider_loader, Crate Shove: attack 7 + Guard 1) and Rider Mechanic (c2_rider_mechanic, Torque: attack 6, breaks 1 Guard). Grunts: HP from HPC.T like every Ch2 crew (Lv5 solo 24 / pair 16 / trio 12), level 6 in the depot, AI skill 0.8, XP base 12.
   - **`c2dmg`** (8722) is a per-wave attack-card tweak. It is the hook for the Hard tiers.
 
 ### 1.8 Shōnen Showdown and Spirit Conditioning

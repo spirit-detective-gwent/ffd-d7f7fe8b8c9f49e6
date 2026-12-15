@@ -337,7 +337,1557 @@
      "function on() { try { return nailsRun()"
     ]
    }
-  }
+  },
+  "props": [
+   {
+    "id": "dyard_booth",
+    "room": "dyard",
+    "bbox": [
+     158,
+     408,
+     154,
+     304
+    ],
+    "is": "time-clock booth",
+    "reads_as": [
+     "booth window",
+     "punch-card rack"
+    ],
+    "foot": [
+     160,
+     560,
+     150,
+     110
+    ]
+   },
+   {
+    "id": "dyard_truck",
+    "room": "dyard",
+    "bbox": [
+     1146,
+     388,
+     368,
+     458
+    ],
+    "is": "freight truck",
+    "reads_as": [
+     "cab",
+     "cargo box",
+     "wheels"
+    ],
+    "foot": [
+     1180,
+     620,
+     300,
+     150
+    ],
+    "key": true
+   },
+   {
+    "id": "dyard_desk",
+    "room": "dyard",
+    "bbox": [
+     518,
+     754,
+     264,
+     202
+    ],
+    "is": "office desk",
+    "reads_as": [
+     "desk top",
+     "papers or lamp on top"
+    ],
+    "foot": [
+     520,
+     820,
+     260,
+     90
+    ]
+   },
+   {
+    "id": "dyard_drum",
+    "room": "dyard",
+    "bbox": [
+     206,
+     758,
+     160,
+     168
+    ],
+    "is": "steel oil drum",
+    "reads_as": [
+     "ribbed steel drum",
+     "round lid"
+    ],
+    "foot": [
+     250,
+     860,
+     70,
+     34
+    ]
+   },
+   {
+    "id": "dyard_pallet",
+    "room": "dyard",
+    "bbox": [
+     338,
+     582,
+     154,
+     130
+    ],
+    "is": "wooden shipping pallet",
+    "reads_as": [
+     "slatted wood boards",
+     "dark gaps between slats"
+    ],
+    "foot": [
+     340,
+     600,
+     150,
+     90
+    ]
+   },
+   {
+    "id": "dyard_cone",
+    "room": "dyard",
+    "bbox": [
+     896,
+     848,
+     40,
+     60
+    ],
+    "is": "traffic cone",
+    "reads_as": [
+     "orange cone",
+     "white band"
+    ],
+    "foot": [
+     900,
+     880,
+     32,
+     16
+    ]
+   },
+   {
+    "id": "dyard_cone2",
+    "room": "dyard",
+    "bbox": [
+     966,
+     908,
+     40,
+     60
+    ],
+    "is": "traffic cone",
+    "reads_as": [
+     "orange cone",
+     "white band"
+    ],
+    "foot": [
+     970,
+     940,
+     32,
+     16
+    ]
+   },
+   {
+    "id": "dyard_drums",
+    "room": "dyard",
+    "bbox": [
+     1200,
+     906,
+     208,
+     104
+    ],
+    "is": "row of steel oil drums",
+    "reads_as": [
+     "ribbed drums",
+     "red and blue paint"
+    ],
+    "foot": [
+     1200,
+     940,
+     210,
+     40
+    ]
+   },
+   {
+    "id": "dclock_desk",
+    "room": "dclock",
+    "bbox": [
+     378,
+     608,
+     624,
+     208
+    ],
+    "is": "office desk",
+    "reads_as": [
+     "desk top",
+     "papers or lamp on top"
+    ],
+    "foot": [
+     380,
+     680,
+     620,
+     90
+    ]
+   },
+   {
+    "id": "dclock_lockers",
+    "room": "dclock",
+    "bbox": [
+     130,
+     320,
+     230,
+     196
+    ],
+    "is": "row of steel lockers",
+    "reads_as": [
+     "tall grey doors",
+     "vents"
+    ],
+    "foot": [
+     130,
+     470,
+     230,
+     34
+    ]
+   },
+   {
+    "id": "dclock_bench",
+    "room": "dclock",
+    "bbox": [
+     148,
+     832,
+     224,
+     104
+    ],
+    "is": "wooden bench",
+    "reads_as": [
+     "seat planks",
+     "legs"
+    ],
+    "foot": [
+     150,
+     860,
+     220,
+     50
+    ]
+   },
+   {
+    "id": "dclock_cooler",
+    "room": "dclock",
+    "bbox": [
+     1098,
+     358,
+     54,
+     168
+    ],
+    "is": "drinks cooler",
+    "reads_as": [
+     "glass door",
+     "bottles"
+    ],
+    "foot": [
+     1100,
+     470,
+     50,
+     44
+    ]
+   },
+   {
+    "id": "dclock_filing",
+    "room": "dclock",
+    "bbox": [
+     1220,
+     340,
+     190,
+     196
+    ],
+    "is": "filing cabinet",
+    "reads_as": [
+     "grey drawers",
+     "handles"
+    ],
+    "foot": [
+     1220,
+     470,
+     192,
+     50
+    ]
+   },
+   {
+    "id": "dclock_cartons",
+    "room": "dclock",
+    "bbox": [
+     1238,
+     768,
+     202,
+     154
+    ],
+    "is": "stack of cardboard cartons",
+    "reads_as": [
+     "brown card boxes",
+     "taped seams"
+    ],
+    "foot": [
+     1240,
+     860,
+     200,
+     50
+    ]
+   },
+   {
+    "id": "dbay_pallet",
+    "room": "dbay",
+    "bbox": [
+     158,
+     930,
+     184,
+     150
+    ],
+    "is": "wooden shipping pallet",
+    "reads_as": [
+     "slatted wood boards",
+     "dark gaps between slats"
+    ],
+    "foot": [
+     160,
+     950,
+     180,
+     100
+    ]
+   },
+   {
+    "id": "dbay_pallet2",
+    "room": "dbay",
+    "bbox": [
+     1238,
+     402,
+     184,
+     136
+    ],
+    "is": "wooden shipping pallet",
+    "reads_as": [
+     "slatted wood boards",
+     "dark gaps between slats"
+    ],
+    "foot": [
+     1240,
+     420,
+     180,
+     90
+    ]
+   },
+   {
+    "id": "dbay_forklift",
+    "room": "dbay",
+    "bbox": [
+     884,
+     628,
+     282,
+     216
+    ],
+    "is": "yellow forklift",
+    "reads_as": [
+     "yellow body",
+     "mast and forks",
+     "安 safety sign"
+    ],
+    "foot": [
+     952,
+     740,
+     200,
+     70
+    ],
+    "key": true
+   },
+   {
+    "id": "dbay_jack",
+    "room": "dbay",
+    "bbox": [
+     420,
+     520,
+     192,
+     118
+    ],
+    "is": "pallet jack",
+    "reads_as": [
+     "red handle",
+     "low steel forks"
+    ],
+    "foot": [
+     420,
+     564,
+     140,
+     52
+    ]
+   },
+   {
+    "id": "dbay_cartons",
+    "room": "dbay",
+    "bbox": [
+     1232,
+     892,
+     244,
+     166
+    ],
+    "is": "stack of cardboard cartons",
+    "reads_as": [
+     "brown card boxes",
+     "taped seams"
+    ],
+    "foot": [
+     1240,
+     985,
+     230,
+     60
+    ]
+   },
+   {
+    "id": "dbay_crates",
+    "room": "dbay",
+    "bbox": [
+     298,
+     334,
+     220,
+     152
+    ],
+    "is": "stack of freight crates",
+    "reads_as": [
+     "planked crates",
+     "stencilled 貨物 marks",
+     "stacked squarely"
+    ],
+    "foot": [
+     300,
+     400,
+     220,
+     70
+    ]
+   },
+   {
+    "id": "dcrate_crates",
+    "room": "dcrate",
+    "bbox": [
+     138,
+     394,
+     420,
+     224
+    ],
+    "is": "stack of freight crates",
+    "reads_as": [
+     "planked crates",
+     "stencilled 貨物 marks",
+     "stacked squarely"
+    ],
+    "foot": [
+     140,
+     520,
+     420,
+     80
+    ]
+   },
+   {
+    "id": "dcrate_crates2",
+    "room": "dcrate",
+    "bbox": [
+     138,
+     634,
+     420,
+     224
+    ],
+    "is": "stack of freight crates",
+    "reads_as": [
+     "planked crates",
+     "stencilled 貨物 marks",
+     "stacked squarely"
+    ],
+    "foot": [
+     140,
+     760,
+     420,
+     80
+    ]
+   },
+   {
+    "id": "dcrate_crates3",
+    "room": "dcrate",
+    "bbox": [
+     138,
+     894,
+     300,
+     164
+    ],
+    "is": "stack of freight crates",
+    "reads_as": [
+     "planked crates",
+     "stencilled 貨物 marks",
+     "stacked squarely"
+    ],
+    "foot": [
+     140,
+     960,
+     300,
+     70
+    ]
+   },
+   {
+    "id": "dcrate_crates4",
+    "room": "dcrate",
+    "bbox": [
+     1038,
+     394,
+     420,
+     224
+    ],
+    "is": "stack of freight crates",
+    "reads_as": [
+     "planked crates",
+     "stencilled 貨物 marks",
+     "stacked squarely"
+    ],
+    "foot": [
+     1040,
+     520,
+     420,
+     80
+    ]
+   },
+   {
+    "id": "dcrate_crates5",
+    "room": "dcrate",
+    "bbox": [
+     1038,
+     634,
+     420,
+     224
+    ],
+    "is": "stack of freight crates",
+    "reads_as": [
+     "planked crates",
+     "stencilled 貨物 marks",
+     "stacked squarely"
+    ],
+    "foot": [
+     1040,
+     760,
+     420,
+     80
+    ]
+   },
+   {
+    "id": "dcrate_crate",
+    "room": "dcrate",
+    "bbox": [
+     1158,
+     868,
+     134,
+     198
+    ],
+    "is": "wooden freight crate",
+    "reads_as": [
+     "planked sides",
+     "corner battens"
+    ],
+    "foot": [
+     1160,
+     960,
+     130,
+     70
+    ]
+   },
+   {
+    "id": "dcold_hang",
+    "abuts": ["dcold_rack"],
+    "room": "dcold",
+    "bbox": [
+     420,
+     148,
+     700,
+     170
+    ],
+    "is": "rail of frozen tuna on hooks (north wall)",
+    "reads_as": [
+     "steel rail",
+     "frozen tuna on hooks"
+    ],
+    "foot": [
+     420,
+     150,
+     700,
+     40
+    ],
+    "wall": true
+   },
+   {
+    "id": "dcold_rack",
+    "room": "dcold",
+    "bbox": [
+     338,
+     204,
+     284,
+     314
+    ],
+    "is": "steel shelving rack",
+    "reads_as": [
+     "steel uprights",
+     "boxes on shelves"
+    ],
+    "foot": [
+     340,
+     440,
+     280,
+     60
+    ]
+   },
+   {
+    "id": "dcold_rack2",
+    "room": "dcold",
+    "bbox": [
+     1178,
+     204,
+     284,
+     314
+    ],
+    "is": "steel shelving rack",
+    "reads_as": [
+     "steel uprights",
+     "boxes on shelves"
+    ],
+    "foot": [
+     1180,
+     440,
+     280,
+     60
+    ]
+   },
+   {
+    "id": "dcold_ice",
+    "room": "dcold",
+    "bbox": [
+     400,
+     840,
+     196,
+     114
+    ],
+    "is": "stack of ice blocks",
+    "reads_as": [
+     "pale blue blocks",
+     "frost"
+    ],
+    "foot": [
+     400,
+     880,
+     200,
+     60
+    ]
+   },
+   {
+    "id": "dcold_ice2",
+    "room": "dcold",
+    "bbox": [
+     1020,
+     840,
+     196,
+     114
+    ],
+    "is": "stack of ice blocks",
+    "reads_as": [
+     "pale blue blocks",
+     "frost"
+    ],
+    "foot": [
+     1020,
+     880,
+     200,
+     60
+    ]
+   },
+   {
+    "id": "dcage_cage",
+    "abuts": ["dcage_workbench", "dcage_drums"],
+    "room": "dcage",
+    "bbox": [
+     354,
+     244,
+     894,
+     512
+    ],
+    "is": "wire parts cage",
+    "reads_as": [
+     "wire mesh panels",
+     "steel frame"
+    ],
+    "foot": [
+     400,
+     470,
+     800,
+     220
+    ],
+    "key": true
+   },
+   {
+    "id": "dcage_workbench",
+    "room": "dcage",
+    "bbox": [
+     138,
+     540,
+     234,
+     166
+    ],
+    "is": "mechanic workbench",
+    "reads_as": [
+     "work top",
+     "tools on top"
+    ],
+    "foot": [
+     140,
+     600,
+     220,
+     70
+    ],
+    "key": true
+   },
+   {
+    "id": "dcage_tires",
+    "room": "dcage",
+    "bbox": [
+     1260,
+     896,
+     80,
+     92
+    ],
+    "is": "stack of tyres",
+    "reads_as": [
+     "black rubber rings",
+     "treads"
+    ],
+    "foot": [
+     1260,
+     940,
+     90,
+     40
+    ]
+   },
+   {
+    "id": "dcage_drums",
+    "room": "dcage",
+    "bbox": [
+     1220,
+     586,
+     208,
+     104
+    ],
+    "is": "row of steel oil drums",
+    "reads_as": [
+     "ribbed drums",
+     "red and blue paint"
+    ],
+    "foot": [
+     1220,
+     620,
+     210,
+     40
+    ]
+   },
+   {
+    "id": "dbike_bike",
+    "room": "dbike",
+    "bbox": [
+     158,
+     574,
+     194,
+     142
+    ],
+    "is": "motorbike",
+    "reads_as": [
+     "two wheels",
+     "handlebars",
+     "fuel tank"
+    ],
+    "foot": [
+     164,
+     630,
+     182,
+     44
+    ]
+   },
+   {
+    "id": "dbike_bike2",
+    "room": "dbike",
+    "bbox": [
+     158,
+     754,
+     194,
+     142
+    ],
+    "is": "motorbike",
+    "reads_as": [
+     "two wheels",
+     "handlebars",
+     "fuel tank"
+    ],
+    "foot": [
+     164,
+     810,
+     182,
+     44
+    ]
+   },
+   {
+    "id": "dbike_bike3",
+    "room": "dbike",
+    "bbox": [
+     1218,
+     574,
+     194,
+     142
+    ],
+    "is": "motorbike",
+    "reads_as": [
+     "two wheels",
+     "handlebars",
+     "fuel tank"
+    ],
+    "foot": [
+     1224,
+     630,
+     182,
+     44
+    ]
+   },
+   {
+    "id": "dbike_bike4",
+    "room": "dbike",
+    "bbox": [
+     1218,
+     754,
+     194,
+     142
+    ],
+    "is": "motorbike",
+    "reads_as": [
+     "two wheels",
+     "handlebars",
+     "fuel tank"
+    ],
+    "foot": [
+     1224,
+     810,
+     182,
+     44
+    ]
+   },
+   {
+    "id": "dbike_workbench",
+    "room": "dbike",
+    "bbox": [
+     518,
+     418,
+     264,
+     158
+    ],
+    "is": "mechanic workbench",
+    "reads_as": [
+     "work top",
+     "tools on top"
+    ],
+    "foot": [
+     520,
+     470,
+     260,
+     70
+    ],
+    "key": true
+   },
+   {
+    "id": "dbike_tires",
+    "room": "dbike",
+    "bbox": [
+     1260,
+     960,
+     80,
+     78
+    ],
+    "is": "stack of tyres",
+    "reads_as": [
+     "black rubber rings",
+     "treads"
+    ],
+    "foot": [
+     1260,
+     990,
+     90,
+     40
+    ]
+   },
+   {
+    "id": "dbike_drums",
+    "room": "dbike",
+    "bbox": [
+     150,
+     956,
+     138,
+     104
+    ],
+    "is": "row of steel oil drums",
+    "reads_as": [
+     "ribbed drums",
+     "red and blue paint"
+    ],
+    "foot": [
+     150,
+     990,
+     140,
+     40
+    ]
+   },
+   {
+    "id": "dloft_desk",
+    "room": "dloft",
+    "bbox": [
+     218,
+     588,
+     424,
+     242
+    ],
+    "is": "office desk",
+    "reads_as": [
+     "desk top",
+     "papers or lamp on top"
+    ],
+    "foot": [
+     220,
+     680,
+     400,
+     100
+    ]
+   },
+   {
+    "id": "dloft_desk2",
+    "room": "dloft",
+    "bbox": [
+     918,
+     528,
+     402,
+     242
+    ],
+    "is": "office desk",
+    "reads_as": [
+     "desk top",
+     "papers or lamp on top"
+    ],
+    "foot": [
+     920,
+     620,
+     380,
+     100
+    ]
+   },
+   {
+    "id": "dloft_filing",
+    "room": "dloft",
+    "bbox": [
+     1010,
+     330,
+     190,
+     196
+    ],
+    "is": "filing cabinet",
+    "reads_as": [
+     "grey drawers",
+     "handles"
+    ],
+    "foot": [
+     1010,
+     460,
+     192,
+     50
+    ]
+   },
+   {
+    "id": "dloft_cartons",
+    "room": "dloft",
+    "bbox": [
+     140,
+     868,
+     178,
+     156
+    ],
+    "is": "stack of cardboard cartons",
+    "reads_as": [
+     "brown card boxes",
+     "taped seams"
+    ],
+    "foot": [
+     140,
+     960,
+     180,
+     50
+    ]
+   },
+   {
+    "id": "dbreak_vending",
+    "room": "dbreak",
+    "bbox": [
+     1156,
+     238,
+     136,
+     272
+    ],
+    "is": "drinks vending machine",
+    "reads_as": [
+     "lit front panel",
+     "rows of cans",
+     "coin slot"
+    ],
+    "foot": [
+     1170,
+     420,
+     110,
+     60
+    ],
+    "key": true
+   },
+   {
+    "id": "dbreak_table",
+    "room": "dbreak",
+    "bbox": [
+     588,
+     644,
+     284,
+     202
+    ],
+    "is": "break-room table",
+    "reads_as": [
+     "table top",
+     "cups on top"
+    ],
+    "foot": [
+     590,
+     680,
+     280,
+     110
+    ]
+   },
+   {
+    "id": "dbreak_futon",
+    "room": "dbreak",
+    "bbox": [
+     148,
+     796,
+     264,
+     180
+    ],
+    "is": "futon on the floor",
+    "reads_as": [
+     "folded mattress",
+     "blanket"
+    ],
+    "foot": [
+     150,
+     820,
+     260,
+     120
+    ],
+    "key": true
+   },
+   {
+    "id": "dbreak_table2",
+    "room": "dbreak",
+    "bbox": [
+     148,
+     444,
+     204,
+     156
+    ],
+    "is": "break-room table",
+    "reads_as": [
+     "table top",
+     "cups on top"
+    ],
+    "foot": [
+     150,
+     480,
+     200,
+     80
+    ]
+   },
+   {
+    "id": "dbreak_lockers",
+    "room": "dbreak",
+    "bbox": [
+     1000,
+     770,
+     276,
+     196
+    ],
+    "is": "row of steel lockers",
+    "reads_as": [
+     "tall grey doors",
+     "vents"
+    ],
+    "foot": [
+     1000,
+     920,
+     280,
+     34
+    ]
+   },
+   {
+    "id": "dbreak_tv",
+    "room": "dbreak",
+    "bbox": [
+     928,
+     358,
+     144,
+     198
+    ],
+    "is": "small television",
+    "reads_as": [
+     "dark screen",
+     "box set"
+    ],
+    "foot": [
+     930,
+     480,
+     140,
+     50
+    ]
+   },
+   {
+    "id": "dtun_lamp",
+    "room": "dtun",
+    "bbox": [
+     244,
+     548,
+     114,
+     138
+    ],
+    "is": "work-light glow on the floor",
+    "reads_as": [
+     "white tube light",
+     "pool of light on the concrete"
+    ],
+    "foot": [
+     300,
+     600,
+     60,
+     40
+    ],
+    "floor": true
+   },
+   {
+    "id": "dtun_lockers",
+    "room": "dtun",
+    "bbox": [
+     380,
+     250,
+     92,
+     196
+    ],
+    "is": "row of steel lockers",
+    "reads_as": [
+     "tall grey doors",
+     "vents"
+    ],
+    "foot": [
+     380,
+     400,
+     92,
+     34
+    ]
+   },
+   {
+    "id": "dtun_drums",
+    "room": "dtun",
+    "bbox": [
+     140,
+     726,
+     138,
+     104
+    ],
+    "is": "row of steel oil drums",
+    "reads_as": [
+     "ribbed drums",
+     "red and blue paint"
+    ],
+    "foot": [
+     140,
+     760,
+     140,
+     40
+    ]
+   },
+   {
+    "id": "dtun_crates",
+    "room": "dtun",
+    "bbox": [
+     1238,
+     834,
+     220,
+     168
+    ],
+    "is": "stack of freight crates",
+    "reads_as": [
+     "planked crates",
+     "stencilled 貨物 marks",
+     "stacked squarely"
+    ],
+    "foot": [
+     1240,
+     900,
+     220,
+     70
+    ]
+   },
+   {
+    "id": "dtun_cone",
+    "room": "dtun",
+    "bbox": [
+     636,
+     388,
+     40,
+     60
+    ],
+    "is": "traffic cone",
+    "reads_as": [
+     "orange cone",
+     "white band"
+    ],
+    "foot": [
+     640,
+     420,
+     32,
+     16
+    ]
+   },
+   {
+    "id": "dtun_cone2",
+    "room": "dtun",
+    "bbox": [
+     926,
+     388,
+     40,
+     60
+    ],
+    "is": "traffic cone",
+    "reads_as": [
+     "orange cone",
+     "white band"
+    ],
+    "foot": [
+     930,
+     420,
+     32,
+     16
+    ]
+   },
+   {
+    "id": "dtun_jack",
+    "room": "dtun",
+    "bbox": [
+     1200,
+     480,
+     192,
+     118
+    ],
+    "is": "pallet jack",
+    "reads_as": [
+     "red handle",
+     "low steel forks"
+    ],
+    "foot": [
+     1200,
+     524,
+     140,
+     52
+    ]
+   },
+   {
+    "id": "dman_desk",
+    "room": "dman",
+    "bbox": [
+     498,
+     602,
+     442,
+     248
+    ],
+    "is": "office desk",
+    "reads_as": [
+     "desk top",
+     "papers or lamp on top"
+    ],
+    "foot": [
+     500,
+     700,
+     420,
+     100
+    ]
+   },
+   {
+    "id": "dman_filing",
+    "room": "dman",
+    "bbox": [
+     140,
+     650,
+     254,
+     196
+    ],
+    "is": "filing cabinet",
+    "reads_as": [
+     "grey drawers",
+     "handles"
+    ],
+    "foot": [
+     140,
+     780,
+     256,
+     50
+    ]
+   },
+   {
+    "id": "dman_safe",
+    "room": "dman",
+    "bbox": [
+     1238,
+     548,
+     114,
+     204
+    ],
+    "is": "steel safe",
+    "reads_as": [
+     "heavy door",
+     "dial"
+    ],
+    "foot": [
+     1240,
+     640,
+     110,
+     80
+    ],
+    "key": true
+   },
+   {
+    "id": "dman_cartons",
+    "room": "dman",
+    "bbox": [
+     1240,
+     838,
+     218,
+     154
+    ],
+    "is": "stack of cardboard cartons",
+    "reads_as": [
+     "brown card boxes",
+     "taped seams"
+    ],
+    "foot": [
+     1240,
+     930,
+     220,
+     50
+    ]
+   },
+   {
+    "id": "dant_drums",
+    "room": "dant",
+    "bbox": [
+     1180,
+     566,
+     278,
+     104
+    ],
+    "is": "row of steel oil drums",
+    "reads_as": [
+     "ribbed drums",
+     "red and blue paint"
+    ],
+    "foot": [
+     1180,
+     600,
+     280,
+     40
+    ]
+   },
+   {
+    "id": "dant_crates",
+    "room": "dant",
+    "bbox": [
+     138,
+     754,
+     220,
+     168
+    ],
+    "is": "stack of freight crates",
+    "reads_as": [
+     "planked crates",
+     "stencilled 貨物 marks",
+     "stacked squarely"
+    ],
+    "foot": [
+     140,
+     820,
+     220,
+     70
+    ]
+   },
+   {
+    "id": "dant_chainF",
+    "room": "dant",
+    "bbox": [
+     810,
+     38,
+     22,
+     12
+    ],
+    "is": "chain-link fence section",
+    "reads_as": [
+     "wire diamond mesh",
+     "posts"
+    ],
+    "foot": [
+     820,
+     40,
+     60,
+     40
+    ],
+    "wall": true
+   },
+   {
+    "id": "dant_pallet",
+    "room": "dant",
+    "bbox": [
+     1178,
+     880,
+     204,
+     150
+    ],
+    "is": "wooden shipping pallet",
+    "reads_as": [
+     "slatted wood boards",
+     "dark gaps between slats"
+    ],
+    "foot": [
+     1180,
+     900,
+     200,
+     100
+    ]
+   },
+   {
+    "id": "dshut_drums",
+    "room": "dshut",
+    "bbox": [
+     140,
+     666,
+     208,
+     104
+    ],
+    "is": "row of steel oil drums",
+    "reads_as": [
+     "ribbed drums",
+     "red and blue paint"
+    ],
+    "foot": [
+     140,
+     700,
+     210,
+     40
+    ]
+   },
+   {
+    "id": "dshut_crates",
+    "room": "dshut",
+    "bbox": [
+     138,
+     854,
+     220,
+     168
+    ],
+    "is": "stack of freight crates",
+    "reads_as": [
+     "planked crates",
+     "stencilled 貨物 marks",
+     "stacked squarely"
+    ],
+    "foot": [
+     140,
+     920,
+     220,
+     70
+    ]
+   },
+   {
+    "id": "dshut_crates2",
+    "room": "dshut",
+    "bbox": [
+     1238,
+     634,
+     220,
+     168
+    ],
+    "is": "stack of freight crates",
+    "reads_as": [
+     "planked crates",
+     "stencilled 貨物 marks",
+     "stacked squarely"
+    ],
+    "foot": [
+     1240,
+     700,
+     220,
+     70
+    ]
+   },
+   {
+    "id": "dshut_pallet",
+    "room": "dshut",
+    "bbox": [
+     1238,
+     900,
+     224,
+     150
+    ],
+    "is": "wooden shipping pallet",
+    "reads_as": [
+     "slatted wood boards",
+     "dark gaps between slats"
+    ],
+    "foot": [
+     1240,
+     920,
+     220,
+     100
+    ]
+   },
+   {
+    "id": "dshut_forklift",
+    "room": "dshut",
+    "bbox": [
+     1132,
+     378,
+     214,
+     216
+    ],
+    "is": "yellow forklift",
+    "reads_as": [
+     "yellow body",
+     "mast and forks",
+     "安 safety sign"
+    ],
+    "foot": [
+     1132,
+     490,
+     200,
+     70
+    ],
+    "key": true
+   }
+  ],
+  "props_block": [
+   "MDEP_BEGIN",
+   "MDEP_END"
+  ]
  },
  "casino_back": {
   "name": "Club Kitsune back rooms (casino)",

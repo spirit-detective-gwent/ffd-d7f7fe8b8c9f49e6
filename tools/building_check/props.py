@@ -130,14 +130,21 @@ async def run_pixels_shot(pg, J, props, add, bid, shots_dir, room, B):
     import io
     for p in props:
         x, y, w, h = p['bbox']; cx, cy = x + w / 2, y + h / 2
-        await B.put(pg, int(cx), int(min(cy + 230, 800))); await pg.wait_for_timeout(500)
+        # GGD-388: the camera centres on the prop (Ryo stands on it, hidden) and only the world layer is shown, so no HUD, toast,
+        # bark bubble or Ryo/Aoi sprite lands in the crop (crops used to catch the quest banner and Ryo's body)
+        await J(pg, B.FREEZE); await J(pg, B.HUSH); await B.put(pg, int(cx), int(cy)); await pg.wait_for_timeout(500)
+        await J(pg, "(function(){var st=document.getElementById('__pcrop');if(!st){st=document.createElement('style');st.id='__pcrop';document.head.appendChild(st)}st.textContent='body *{visibility:hidden!important} #wimap,#wimap *,#c2bake{visibility:visible!important} #wbub,#wbub *,#wmark{visibility:hidden!important}';[W.ryo,W.aoi].forEach(function(s){if(s&&s.el)s.el.style.setProperty('visibility','hidden','important')});return 1})()")
+        await pg.wait_for_timeout(120)
         rect = await J(pg, "(function(x,y,w,h){var e=document.getElementById('wisp');var r=e.getBoundingClientRect();var D=INT[W.inside.id];var k=r.width/D.w;return [r.x+x*k,r.y+y*k,w*k,h*k,k]})(%d,%d,%d,%d)" % (x, y, w, h))
         sx, sy, sw, sh, k = rect
         vw, vh = 390, 844
         if sx < 0 or sy < 0 or sx + sw > vw or sy + sh > vh:
+            await J(pg, "(function(){var st=document.getElementById('__pcrop');if(st)st.remove();[W.ryo,W.aoi].forEach(function(s){if(s&&s.el)s.el.style.removeProperty('visibility')});return 1})()")
             add('not_flat_box', 'WARN', {'prop': p['id'], 'note': 'prop not fully on screen from its approach point; no crop', 'screen': [round(sx), round(sy), round(sw), round(sh)]}, room); continue
         png = await pg.screenshot(clip={'x': sx, 'y': sy, 'width': max(4, sw), 'height': max(4, sh)})
+        await J(pg, "(function(){var st=document.getElementById('__pcrop');if(st)st.remove();[W.ryo,W.aoi].forEach(function(s){if(s&&s.el)s.el.style.removeProperty('visibility')});return 1})()")
         im = Image.open(io.BytesIO(png)).convert('RGB'); st = _stats(im)
+        if os.environ.get('PROPS_DUMP'): os.makedirs(os.environ['PROPS_DUMP'], exist_ok=True); im.save(os.path.join(os.environ['PROPS_DUMP'], '%s.png' % p['id']))
         flat = st['top'] >= FLAT_TOP or st['distinct'] <= FLAT_DISTINCT or st['std'] < FLAT_STD or st['flatcells'] >= FLAT_CELLS
         add('not_flat_box', 'FAIL' if flat else 'PASS', {'prop': p['id'], 'is': p.get('is'), 'source': 'screenshot crop (live DOM room)', 'dominant_colour_share': st['top'], 'distinct_colours': st['distinct'], 'flat_cell_share': st['flatcells'], 'luminance_std': st['std']}, room)
         if p.get('cash'):

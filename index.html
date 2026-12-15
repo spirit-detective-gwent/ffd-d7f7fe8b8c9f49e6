@@ -66291,7 +66291,15 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     g.fillStyle = col; g.beginPath(); g.moveTo(x + 64, y - 18); g.quadraticCurveTo(x + 92, y - 46, x + 122, y - 24); g.lineTo(x + 116, y - 10); g.lineTo(x + 70, y - 8); g.closePath(); g.fill(); g.strokeStyle = INK; g.lineWidth = 2.5; g.stroke();
     line(g, x + 92, y - 40, x + 98, y - 30, 'rgba(255,255,255,.5)', 3); rect(g, x + 36, y - 30, 40, 12, '#1d1d22'); line(g, x + 132, y - 20, x + 150, y - 56, '#2a2a2e', 4); line(g, x + 140, y - 58, x + 166, y - 64, '#2a2a2e', 5);
     rect(g, x + 70, y - 2, 50, 18, '#5a5c62'); line(g, x + 60, y + 14, x + 10, y + 6, '#b8bac0', 5); g.fillStyle = '#ffeaa0'; g.beginPath(); g.arc(x + 156, y - 46, 5, 0, 7); g.fill(); }
-  function tires(g, x, y, n) { for (var i = 0; i < n; i++) { var ty = y - i * 14; g.fillStyle = '#18181b'; g.beginPath(); g.ellipse(x, ty, 38, 16, 0, 0, 7); g.fill(); g.strokeStyle = '#3c3c42'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#2a2a2e'; g.beginPath(); g.ellipse(x, ty, 16, 7, 0, 0, 7); g.fill(); } }
+  function tires(g, x, y, n) { /* GGD-388 (props section, Erik t2459u): a real tyre stack: tread band with blocks, grey sidewall lettering, a lit top edge and a steel rim showing in the top tyre */
+    for (var i = 0; i < n; i++) { var ty = y - i * 14, top = i === n - 1;
+      g.fillStyle = '#141417'; g.beginPath(); g.ellipse(x, ty + 5, 38, 16, 0, 0, 7); g.fill(); /* tread band (the tyre's side seen from above) */
+      g.strokeStyle = '#2e2e34'; g.lineWidth = 2; for (var t = -34; t <= 34; t += 7) { var dy = Math.sqrt(Math.max(0, 1 - (t * t) / (38 * 38))) * 16; line(g, x + t, ty + dy - 2, x + t + 2, ty + dy + 4, '#34343a', 2); }
+      g.fillStyle = '#1e1e22'; g.beginPath(); g.ellipse(x, ty, 38, 16, 0, 0, 7); g.fill(); g.strokeStyle = '#55555e'; g.lineWidth = 2; g.stroke();
+      g.strokeStyle = 'rgba(190,190,200,.55)'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(x, ty, 38, 16, 0, Math.PI * 1.08, Math.PI * 1.92); g.stroke(); /* light catching the top edge */
+      g.strokeStyle = 'rgba(160,160,170,.45)'; g.lineWidth = 1; g.beginPath(); g.ellipse(x, ty, 28, 11.5, 0, Math.PI * 1.15, Math.PI * 1.55); g.stroke(); /* sidewall lettering arc */
+      g.fillStyle = top ? '#8c9098' : '#0c0c0e'; g.beginPath(); g.ellipse(x, ty, 17, 7.5, 0, 0, 7); g.fill(); /* the hole (steel rim on the top tyre) */
+      if (top) { g.fillStyle = '#4a4e56'; g.beginPath(); g.ellipse(x, ty + 1, 9, 4, 0, 0, 7); g.fill(); for (var b = 0; b < 5; b++) { var a = b * 1.2566; g.fillStyle = '#c8ccd4'; g.fillRect(x + Math.cos(a) * 13 - 1, ty + Math.sin(a) * 5.5 - 1, 2.5, 2.5); } } } }
   function pegboard(g, x, y, w, h, r) { rect(g, x, y, w, h, '#9a7d58'); for (var i = x + 10; i < x + w; i += 16) for (var j = y + 10; j < y + h; j += 16) { g.fillStyle = 'rgba(40,28,16,.5)'; g.fillRect(i, j, 3, 3); }
     var T = ['wr', 'ha', 'sc', 'wr', 'sa', 'pl']; for (i = 0; i < 9; i++) { var tx = x + 20 + i * (w - 40) / 9, ty = y + 20 + (i % 3) * (h - 40) / 3, t = T[i % T.length];
       g.strokeStyle = t === 'ha' ? '#7a4a22' : '#a9adb4'; g.lineWidth = 5; line(g, tx, ty, tx + (t === 'sa' ? 40 : 6), ty + 44, g.strokeStyle, 5); if (t === 'ha') rect(g, tx - 10, ty - 6, 24, 12, '#55585e'); if (t === 'wr') { g.beginPath(); g.arc(tx, ty, 7, 0, 7); g.stroke(); } }
@@ -66337,7 +66345,14 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
         rect(g, a.x + a.w - 50, a.y - 34 + 8, 20, 24, '#d8dde3'); g.fillStyle = 'rgba(220,180,60,.9)'; g.beginPath(); g.arc(a.x + 50, a.y - 34 + a.d / 2, 10, 0, 7); g.fill(); }
       if (a.kettle) { g.fillStyle = '#b8bcc4'; g.beginPath(); g.ellipse(a.x + a.w / 2, a.y - 34 + a.d / 2, 22, 16, 0, 0, 7); g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); line(g, a.x + a.w / 2 + 18, a.y - 34 + a.d / 2 - 4, a.x + a.w / 2 + 34, a.y - 34 + a.d / 2 - 14, '#9aa0a8', 5); rect(g, a.x + 20, a.y - 34 + 10, 26, 18, '#e9e2d2'); } },
     tv: function (g, a) { box3(g, a.x, a.y, a.w, a.d, 50, '#3a2c22', '#2a2018'); rect(g, a.x + 10, a.y - 120, a.w - 20, 76, '#141418'); rect(g, a.x + 16, a.y - 114, a.w - 32, 64, '#2b4a68'); pool(g, a.x + a.w / 2, a.y - 70, 120, '120,170,230', 0.25); g.strokeStyle = INK; g.lineWidth = 3; g.strokeRect(a.x + 10, a.y - 120, a.w - 20, 76); },
-    workbench: function (g, a, r) { box3(g, a.x, a.y, a.w, a.d, 50, '#6e5a44', '#3e3428'); rect(g, a.x + 20, a.y - 46, 70, 22, '#c33a2a'); rect(g, a.x + 110, a.y - 40, 50, 12, '#9aa0a8'); line(g, a.x + 180, a.y - 40, a.x + 230, a.y - 30, '#a9adb4', 6); if (a.vise) rect(g, a.x + a.w - 60, a.y - 60, 40, 24, '#3a5a8a'); },
+    workbench: function (g, a, r) { box3(g, a.x, a.y, a.w, a.d, 50, '#6e5a44', '#3e3428'); /* GGD-388 (props section): reads as a mechanic's bench up close: planked top, red toolbox with a handle and latches, a wrench and a hammer, a screw jar, a drawer row and a vise */
+      var ty = a.y - 50, k; g.strokeStyle = 'rgba(40,28,16,.55)'; g.lineWidth = 1; for (k = 1; k < 4; k++) { g.beginPath(); g.moveTo(a.x + 2, ty + k * a.d / 4); g.lineTo(a.x + a.w - 2, ty + k * a.d / 4); g.stroke(); }
+      rect(g, a.x + 16, ty + 8, 66, 26, '#c33a2a'); rect(g, a.x + 16, ty + 8, 66, 8, '#e0553e'); g.strokeStyle = INK; g.lineWidth = 2; g.strokeRect(a.x + 16, ty + 8, 66, 26); line(g, a.x + 36, ty + 4, a.x + 62, ty + 4, '#2a2a2e', 4); line(g, a.x + 36, ty + 4, a.x + 36, ty + 9, '#2a2a2e', 3); line(g, a.x + 62, ty + 4, a.x + 62, ty + 9, '#2a2a2e', 3); rect(g, a.x + 22, ty + 20, 6, 5, '#d8d8de'); rect(g, a.x + 70, ty + 20, 6, 5, '#d8d8de');
+      var wx = a.x + 100, wy = ty + 30; line(g, wx, wy, wx + 46, wy - 10, '#b8bcc4', 5); g.strokeStyle = '#b8bcc4'; g.lineWidth = 4; g.beginPath(); g.arc(wx + 50, wy - 11, 6, 0.6, 5.6); g.stroke(); /* open-end wrench */
+      line(g, wx + 10, wy + 14, wx + 52, wy + 14, '#8a5a2e', 5); rect(g, wx + 50, wy + 6, 10, 16, '#5a5e66'); /* hammer */
+      if (a.w > 200) { rect(g, a.x + a.w - 44, ty + 10, 16, 20, 'rgba(200,220,235,.55)'); for (k = 0; k < 4; k++) rect(g, a.x + a.w - 41 + (k % 2) * 6, ty + 18 + (k >> 1) * 6, 3, 3, '#b08a3e'); } /* screw jar */
+      for (k = 0; k < 3; k++) { var dx = a.x + 12 + k * (a.w - 24) / 3; g.strokeStyle = '#2a2018'; g.lineWidth = 2; g.strokeRect(dx, a.y + a.d - 40, (a.w - 24) / 3 - 6, 18); rect(g, dx + (a.w - 24) / 6 - 10, a.y + a.d - 33, 14, 4, '#b8bcc4'); } /* drawer row */
+      if (a.vise) { rect(g, a.x + a.w - 60, a.y - 64, 40, 24, '#3a5a8a'); rect(g, a.x + a.w - 64, a.y - 54, 48, 6, '#2a3e60'); line(g, a.x + a.w - 40, a.y - 40, a.x + a.w - 40, a.y - 30, '#b8bcc4', 3); line(g, a.x + a.w - 50, a.y - 30, a.x + a.w - 30, a.y - 30, '#b8bcc4', 3); } },
     truck: function (g, a, r) { /* a box truck seen from behind, backed into the yard */ soft(g, a.x, a.y, a.w, a.d, 0.55); box3(g, a.x, a.y, a.w, a.d, 230, '#e7e3d8', '#cfcabd'); rect(g, a.x + 14, a.y + a.d - 220, a.w - 28, 196, '#bdb8aa');
       for (var i = 1; i < 6; i++) line(g, a.x + 14, a.y + a.d - 220 + i * 33, a.x + a.w - 14, a.y + a.d - 220 + i * 33, 'rgba(0,0,0,.25)', 2); jp(g, '\u72d0\u4fbf', a.x + a.w / 2, a.y + a.d - 150, 40, '#c33a2a'); rect(g, a.x + 6, a.y + a.d - 22, 30, 16, '#ff5a3a'); rect(g, a.x + a.w - 36, a.y + a.d - 22, 30, 16, '#ff5a3a');
       pool(g, a.x + 20, a.y + a.d, 60, '255,80,60', 0.25); pool(g, a.x + a.w - 20, a.y + a.d, 60, '255,80,60', 0.25); rect(g, a.x - 10, a.y + a.d - 8, a.w + 20, 12, '#2a2a2e'); },
@@ -66351,7 +66366,14 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
         g.fillStyle = 'rgba(240,250,255,.6)'; g.fillRect(hx - 10, a.y + 60, 6, 40); } },
     board: function (g, a, r) { board(g, a.x, a.y, a.w, a.h, r, a.t); },
     filing: function (g, a, r) { for (var i = 0; i < a.n; i++) { var x = a.x + i * 64; box3(g, x, a.y, 60, a.d, 130, '#8a9098', '#6e747c', { lw: 2 }); for (var k = 0; k < 4; k++) { line(g, x + 4, a.y + a.d - 130 + 4 + k * 32, x + 56, a.y + a.d - 130 + 4 + k * 32, 'rgba(0,0,0,.5)', 2); rect(g, x + 22, a.y + a.d - 130 + 16 + k * 32, 16, 5, '#c9ccd2'); } } },
-    safe: function (g, a) { box3(g, a.x, a.y, a.w, a.d, 90, '#4a4e56', '#2e3138'); g.fillStyle = '#b8bcc4'; g.beginPath(); g.arc(a.x + a.w / 2, a.y + a.d - 46, 14, 0, 7); g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); },
+    safe: function (g, a) { box3(g, a.x, a.y, a.w, a.d, 90, '#4a4e56', '#2e3138'); /* GGD-388 (props section): reads as a safe up close: inset door, two hinges, a dial with ticks, a spoked handle and a brass maker's plate */
+      var fx = a.x, fy = a.y + a.d - 90, fw = a.w, cx = fx + fw * 0.42, cy = fy + 44;
+      g.strokeStyle = '#1a1c21'; g.lineWidth = 2; g.strokeRect(fx + 6, fy + 6, fw - 12, 78); g.strokeStyle = 'rgba(150,156,168,.35)'; g.lineWidth = 1; g.strokeRect(fx + 8, fy + 8, fw - 16, 74);
+      g.fillStyle = '#6a6e78'; g.fillRect(fx + 4, fy + 16, 5, 12); g.fillRect(fx + 4, fy + 62, 5, 12);
+      g.fillStyle = '#b8bcc4'; g.beginPath(); g.arc(cx, cy, 13, 0, 7); g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke();
+      g.fillStyle = '#3a3e46'; g.beginPath(); g.arc(cx, cy, 5, 0, 7); g.fill(); g.strokeStyle = '#2a2d33'; g.lineWidth = 1; for (var t = 0; t < 12; t++) { var an = t * 0.5236; g.beginPath(); g.moveTo(cx + Math.cos(an) * 9, cy + Math.sin(an) * 9); g.lineTo(cx + Math.cos(an) * 12, cy + Math.sin(an) * 12); g.stroke(); }
+      var hx = fx + fw * 0.76; g.strokeStyle = '#c8ccd4'; g.lineWidth = 3; for (var k = 0; k < 3; k++) { var hb = k * 2.094 - 1.57; g.beginPath(); g.moveTo(hx, cy); g.lineTo(hx + Math.cos(hb) * 11, cy + Math.sin(hb) * 11); g.stroke(); } g.fillStyle = '#8c9098'; g.beginPath(); g.arc(hx, cy, 4, 0, 7); g.fill();
+      g.fillStyle = '#b08a3e'; g.fillRect(cx - 12, fy + 14, 24, 7); g.fillStyle = '#5a4520'; g.fillRect(cx - 9, fy + 16.5, 18, 2); },
     hatchF: function (g, a, r) { hatch(g, a.x, a.y, a.w, a.d, r); },
     rug: function (g, a) { rect(g, a.x, a.y, a.w, a.d, a.col || 'rgba(90,40,40,.6)'); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 3; g.strokeRect(a.x + 8, a.y + 8, a.w - 16, a.d - 16); },
     lamp: function (g, a) { lamp(g, a.x, a.y, a.col); },
@@ -66435,7 +66457,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     floor: function (g, r) { oil(g, 400, 760, 70, r); oil(g, 1100, 720, 60, r); oil(g, 760, 980, 40, r); tire(g, 300, 400, 800, 1060, [650, 700]); },
     props: [
       { t: 'bike', x: 170, y: 640, col: '#b8282e', ins: { id: 'bike', lab: 'Look', fx: 'bell', say: [['', 'A Rider\u2019s bike with a fox sticker on the tank. Someone polished the chrome tonight.']] } },
-      { t: 'bike', x: 170, y: 820, col: '#2f4f8a' }, { t: 'bike', x: 1230, y: 640, col: '#d8a020' }, { t: 'bike', x: 1230, y: 820, col: '#3a3a40' },
+      { t: 'bike', x: 170, y: 820, col: '#2f4f8a' }, { t: 'bike', x: 1230, y: 640, col: '#d8a020' }, { t: 'bike', x: 1230, y: 820, col: '#6a7080' /* GGD-388: gunmetal, was near-black #3a3a40 and read as a dark blob in the dim corner */ },
       { t: 'workbench', x: 520, y: 470, w: 260, d: 70 },
       { t: 'tires', x: 1260, y: 990, w: 90, d: 40, n: 4 }, { t: 'drums', x: 150, y: 990, w: 140, d: 40, n: 2, cols: ['#3a3a40', '#a33a2a'] }
     ] };
