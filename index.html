@@ -63664,6 +63664,10 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     if (qOn() && stg() === 'open' && FL && W.ryo && !busy() && Math.hypot(W.ryo.x - FL.x, W.ryo.y - FL.y) < 70) { /* tag handles talk */ }
   }
 
+  /* GGD-384: the order counter sparkles (the door never does) */
+  function wgGlints() { if (typeof GL === 'undefined' || !GL || !GL.prov || typeof glintReg !== 'function') return false; glintReg('waga', function () { if (room() !== 'waga') return; glintAt(640, 654, 'look', 'wg:s2_waga_order'); }); return true; }
+  if (!wgGlints()) setTimeout(wgGlints, 0);
+
   /* ---------------- actions ---------------- */
   if (typeof c2ActC === 'function') {
     var act0 = c2ActC;
