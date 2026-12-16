@@ -1,6 +1,6 @@
 # HANDOFF_DONE: Cheap Shot chain + four takedowns (branch alley-cat-moves, Gwent Game, Dec 15 2026)
 
-State: PREVIEW phase. Local commits only, NOT pushed. Full regression gate and perf NOT run (previews go to Ernest first). Pushes later only from /workspace/pub for this branch.
+State: v6_multi APPROVED by Ernest (Dec 15). Branch alley-cat-moves pushed from /workspace/pub (never main / gh-pages). Ready to merge into ch2-combined; run the full regression gate after merging. Release checks: section "v6_multi release checks" at the end. Last code commit 61572c6e.
 
 ## Done
 - Alley Cat to Cheap Shot chain (FFF_CSC), Ch1 and Ch2 once Cheap Shot is unlocked.
@@ -210,3 +210,35 @@ Previews: /workspace/cheapshot-review/v6_multi/ (bully1_MULTITARGET_{ryo,aoi}_*.
 - move_check 10 x 6: 0 fails. coverage.py --ch 1: 22 enemies, 5 excluded, 0 move failures.
 - Full regression gate and perf NOT run. Preview captures have 0 console errors.
 
+### v6_multi release checks (Dec 15, 6:02-8:40 PM ET) - Ernest approved the v6_multi previews; branch PUSHED (alley-cat-moves only)
+**Last code commit: 61572c6e** (index.html unchanged after it). The release commit on top adds only tools/cheapshot/perf_cs.py, tools/cheapshot/mem_cs.py and this note. The pushed branch head is the commit that contains this note.
+**For the other bot: alley-cat-moves is ready to merge into ch2-combined. Run the FULL regression gate after merging** (Ernest, 8:23 PM: no more full-game checks on this branch; the full gate + full-game perf are for the merged ch2-combined build).
+- What changed (v6_multi): no TAP prompt; every eligible man in reach marked + tappable (no cap of 3); the camera frames the group; the battle a Cheap Shot starts (at the impact frame) opens with the enemy DOWN in his own pose; no tap-confirm sound (the steady05 phaser just stops with its roll-off on the tap). Details in the v6_multi section above.
+- **Who survives a Cheap Shot:** the target survives (battle starts at the impact frame, enemy starts down) ONLY when a mate from HIS OWN crew is still standing. If he is the last of his crew he is KO'd (full animation, no battle). Men in other crews keep wandering. The multi-target previews used one-man crews (so each pick was a KO).
+
+**Gate (partial run, tools/regate from rel89 against the frozen ch1_v6.5.89 baseline; output /workspace/gate-v6multi/out/v6multi/):**
+- State pass, candidate + live: finished. vs baseline and vs live: **1 unexpected (blocking) diff, inherited from ch2-combined, NOT from the Cheap Shot work:** Old Ch1 save (legacy_c1), Menu > Player: new line "Start Spirit +10". It comes from the GGD-362 rebalance (Bond perk "Start Spirit", 4441e262, merged in from origin/ch2-combined, PERK table ~17077 there); absent from live fa67f2db; our diff vs origin/ch2-combined does not touch it. **The other bot must get Ernest's okay (intended rule) or fix it before publishing.**
+- 156 non-blocking notes vs live, all kit glints (random kit glint spots moved per room/checkpoint), no other behaviour differences.
+- Room music: 1773 checks, 0 wrong (state pass + the 1x real-audio walk through every building's doors, fights and reloads). Events: 24/24 PASS on the candidate; vs live the only difference is art_hallb (live FAIL -> candidate ok).
+- **Page errors seen in the 1x room walk (notes, not blockers). None involve Cheap Shot / Alley Cat / takedown code; same functions are byte-identical on live main and origin/ch2-combined; inherited, for the other bot:**
+  - c01_lib, c02_art: TypeError "Cannot read properties of undefined (reading 'foes')" at dgFoeSpots (index.html ~31720) <- fldPop (~29474) <- fldSurprise (~29686). fldSurprise is queued with libPend() when the Outdoor Track is entered; it seems to run after the walk has already left the field room, so FLDG[INT[W.inside.id].field] is undefined.
+  - c03_cafe: TypeError "Cannot read properties of undefined (reading 's')" at lw (~27139) <- gkEnf (~30654) <- gkE2 (~30677). gkE2 is queued with libPend() on entering the gym lockers; it runs when GYMG[gymRoom()] is undefined (Ryo already in another room).
+  - Not reproduced on other builds (Ernest: no more full-game checks); a guard on W.inside / the room id in those two libPend callbacks would stop them.
+- Not run (stopped at 8:23 PM by Ernest's change of plan): the live-build events pass (cached), full-game perf, WebKit memory.
+
+**Cheap Shot / Alley Cat perf (tools/cheapshot/perf_cs.py, real time, bully1 in dl_hall, rAF frame times; output /workspace/gate-v6multi/perfout/):**
+- Hi tier (390x844 DPR3, unthrottled, 60 fps target), 2 runs per move: window 57.6-60 fps (worst 16.8-33.4 ms; the 3-man multi-target window 57.6 fps, worst 33.3 ms); moves CSRB 60.0 (worst 16.8), CSRF 59.4 (worst 33.3), CSAB 60.0 (worst 16.8), CSAF 59.4-60.0 (worst 33.2); recovery 60.0 (worst 16.8); the Alley Cat 58.3-59.4 (worst 50-83 ms: one first-frame spike as it starts, as before).
+- iPhone 6s low tier, calibrated model (tools/p6s method: trace at 375x667 DPR2 with tier lo, est6s = max(10 x cpu, raster), split.py; 1 cold run each), **below the 30 fps floor**:
+  - Moves: CSRB 22.0 fps6s (worst 138 ms), CSRF 21.5 (144 ms), CSAB 21.7 (132 ms), CSAF 21.3 (166 ms). Median frames 17-21 ms; the misses are p95 spikes of 92-107 ms (main-thread CPU work in the takedown canvas, mostly in the first frames of each move).
+  - Window: 22.1-28.6 fps6s (worst 45-64 ms). Alley Cat: 21.1-25.5 fps6s (worst 208-308 ms, cold first frames).
+  - The raw CDP throttle x10 numbers are far harsher (10-16 fps on everything incl. the Alley Cat) because this box has no GPU; the model above is the calibrated method used for earlier releases (the shipped Alley Cat measured 27.4 cold / 29-30 warm then).
+  - **Not tuned in this round; nothing new simplified on low tier.** The low-tier simplifications already in this branch: FFF_LOFX 'cscblur' (the Cheap Shot window blur uses ONE 1/6-res layer instead of the near + far pair) and the Alley Cat's 'acdust' (dust 55%) / 'acmask' (same look). Open for the next round: cache the takedown's first-frame body cuts to bring the move spikes under 33 ms on the 6s model.
+- Long-session memory (tools/cheapshot/mem_cs.py, 48 chains in one page, 4 moves rotating, multi-target every 4th, PT_SPEED 4): canvases 67 / 8.9 MB and decoded Image objects 71 / 119.3 MB, flat from chain 6 to 49; Cheap Shot leftovers in the DOM (.cscgl / .cscbg / csc elements) 0 after every chain; JS heap 19.0 -> 20.1 MB after GC (chain 6 -> 49, ~25 KB per chain); event listeners flat (148-149). The CDP Nodes count grows ~8 per chain in BOTH the chain run and a control run that only spawns + removes the test men (2341 vs 2333 at chain 48), so that growth is the harness's spawned sprites, not the chain. No leak found.
+
+**Sprite / move checks (current index.html = 61572c6e; every frame re-exported):** sprite_check 7220 frames (6 moves x 10 Ch1 targets), 0 exempt: HERO / new-move failures 0; enemy source-sheet art 1737 (C2 834, C11 485, C4 180, C10 165, C6 73). move_check 10 x 6: 0 fails. coverage.py --ch 1: 22 enemies, 5 excluded, 0 move failures.
+
+**Enemy-art failures for the other bot to diagnose (enemy source sheets, NOT touched, per Ernest; no thresholds changed, no exemptions):**
+- C2 / C11 (834 + 485): purple aura wisps on the standing walk-sheet blit before each move (the enemies' own aura art), plus bully2/drum/paint hurt/lie art C2.
+- C10 (165): Hall Monitor (hall_mon) and stu_* sheets' own outline weight.
+- C4 (180): the Drum lie sheet (split body).
+- C6 (73): the Paint hurt face.
