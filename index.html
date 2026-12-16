@@ -35490,18 +35490,18 @@ setInterval(function () {
  *  Lost quest      : dying before the Kitsune BOY quest is finished closes it (sotaQuestLost, SAVE.hh.lost): no journal, markers or glints left. */
 var SOTA_SPOTS = { /* [School Hallway x, y], the chat the first time he is there, and a one-liner after */
   a0: { at: [1650, 296], first: [['s_boy', 'Too quiet on my own. Out here I can hear people.'], ['ryo', 'Stay where the nurse can see you.'], ['s_boy', 'Deal.']], again: [] },
-  a: { at: [1650, 296], first: [['s_boy', 'Too quiet on my own. Out here I can hear people.'], ['ryo', 'Stay where the nurse can see you.'], ['s_boy', 'Deal. Rematch?']],
+  a: { at: [1650, 296], first: [['s_boy', 'Out here I can hear people. It helps.'], ['ryo', 'Stay where the nurse can see you.'], ['s_boy', 'Deal.']], /* GGD-365: no repeat of the a0 chat; the Art & Music briefing follows (SOTA_BRIEF.art) */
        again: [['s_boy', 'Still practicing. Rematch whenever.']] },
   b: { at: [960, 304], first: [['s_boy', 'The drum stopped. I could hear it through the floor all night.'], ['ryo', 'Mai\u2019s down.'], ['s_boy', '{quiet}I kept tapping the four notes so I wouldn\u2019t walk. I think it worked.{/quiet}']],
        again: [['s_boy', 'It\u2019s quiet by the Music Room now. Rematch?']] },
   c: { at: [1190, 300], first: [['s_boy', 'I heard the PA. He said thirteen. Is that bad?'], ['s_boy', 'Kurata gave me extra bread once. I thought he was nice.'], ['aoi', 'He was feeding them to Gouki.'], ['s_boy', '{quiet}\u2026I ate it.{/quiet}'], ['ryo', 'You didn\u2019t know. He did.']],
        again: [['s_boy', 'Vending machine onigiri. Not the same. Rematch?']] },
-  d: { at: [330, 330], first: [['s_boy', 'Everybody says the gym\u2019s next. Gouki\u2019s gym.'], ['ryo', 'It is.'], ['s_boy', 'Then come back after. You still owe me a rematch.'], ['ryo', 'I\u2019ll come back.']],
+  d: { at: [330, 330], first: [['s_boy', 'Everybody says the gym\u2019s next. Gouki\u2019s gym.'], ['ryo', 'It is.']],
        again: [['s_boy', 'Come back after the gym, okay? Rematch.']] } };
 var SOTA_X = {
   matchW: [['@fn', function (nx) { sotaGiftTurn(nx); }], ['', '<p class="dim">Sota digs a Ramune out of his blazer and slaps it into Ryo\u2019s palm.</p>'], ['@fn', function (nx) { sotaGiftFx('hh1', nx); }],
-    ['ryo', 'It\u2019s warm.'], ['s_boy', 'It\u2019s been in my pocket all day. Winners don\u2019t get to complain.'], ['ryo', 'Watch me.']], /* sodagift Moment B: his quip ("Soda's on me") comes first from HH_C1L; this pays it off. Sota winning gives nothing */
-  matchL: [['s_boy', 'Close one. You\u2019ve got good hands, though.']],
+    ['ryo', 'It\u2019s warm.'], ['s_boy', 'It\u2019s been in my pocket all day. Winners don\u2019t get to complain.'], ['ryo', 'Watch me.'], ['s_boy', '{quiet}It\u2019s brighter when you play. I knew it.{/quiet}']], /* sodagift Moment B: his quip ("Soda's on me") comes first from HH_C1L; this pays it off. Sota winning gives nothing */
+  matchL: [['s_boy', 'Close one. You\u2019ve got good hands, though.'], ['s_boy', '{quiet}It\u2019s brighter when you play. I knew it.{/quiet}']],
   match: [],
   hall: [['', '<p class="dim">From the Music Room, four piano notes. A pause. The same four again.</p>'], ['aoi', 'Someone\u2019s in there.']],
   scared1: [['', '<p class="dim">Sota sits at the piano, back to the door. He taps four keys. Again.</p>', { keys: 'once' }],
@@ -35515,7 +35515,7 @@ var SOTA_X = {
   scared3: [['aoi', 'Wait by the nurse, Arai-kun.'], ['s_boy', 'Okay. \u2026Thanks for sitting with me.'], ['', '<p class="dim">He walks out toward the nurse\u2019s hallway.</p>']],
   help: [['s_boy', 'Wait. Before you go back out.'], ['', '<p class="dim">Sota presses a cold Ramune into Ryo\u2019s hand.</p>'], ['@fn', function (nx) { sotaSodaShow('d'); setTimeout(nx, 500); }],
     ['s_boy', 'I was saving it for after I beat you. You\u2019ll need this more than me.'], ['ryo', 'Keep it.'],
-    ['s_boy', 'No. Drink it when it gets bad in there.'], ['ryo', '\u2026Thanks, Arai.'], ['s_boy', '{quiet}Sota. My brother\u2019s Arai.{/quiet}'], ['ryo', 'Thanks, Sota.'], ['', '<p class="dim">He grins.</p>'], ['s_boy', 'Don\u2019t lose.']] };
+    ['s_boy', 'No. Drink it when it gets bad in there.'], ['ryo', '\u2026Thanks, Arai.'], ['s_boy', '{quiet}Sota. Just Sota.{/quiet}'], ['ryo', 'Thanks, Sota.'], ['', '<p class="dim">He grins.</p>'], ['s_boy', 'Don\u2019t lose.']] };
 /* sodagift (Ernest t4160u / t4163u): three one-shot Ramunes from Sota on SAVE.sota.gift = { a0, hh1, b } (spot d's o.s3 Ramune stays as it was).
  *  a0  : his first talk after the library rescue (spot a0 before the turn-in; if the turn-in came first, his first hallway talk after it)
  *  hh1 : Ryo wins the FIRST handheld match (SOTA_X.matchW). Rematches never give one; Sota winning gives nothing
@@ -35526,9 +35526,13 @@ var SOTA_GIFT = {
   a0: [['@fn', function (nx) { sotaGiftTurn(nx); }], ['s_boy', 'Here. The library machine still takes coins. Only thing in there that wasn\u2019t humming.'],
     ['', '<p class="dim">Sota rolls a cold Ramune across to Ryo.</p>'], ['@fn', function (nx) { sotaGiftFx('a0', nx); }],
     ['ryo', 'You bribing me, Arai?'], ['s_boy', 'It\u2019s a thank-you. Bribes cost extra.']],
-  b: [['@fn', function (nx) { sotaGiftTurn(nx); }], ['s_boy', 'Drum stopped, so the machine by the Music Room quit buzzing. Got two.'],
+  b: [['@fn', function (nx) { sotaGiftTurn(nx); }], ['s_boy', 'Here. Ramune. For in there.'], ['s_boy', 'Drum stopped, so the machine by the Music Room quit buzzing. Got two.'],
     ['', '<p class="dim">He holds one out.</p>'], ['@fn', function (nx) { sotaGiftFx('b', nx); }],
-    ['ryo', 'Two? Big spender.'], ['s_boy', 'One\u2019s yours. Don\u2019t make it weird.'], ['ryo', 'Too late.']] };
+    ['ryo', 'Two? Big spender.'], ['s_boy', 'One\u2019s yours. Don\u2019t make it weird.'], ['ryo', 'Too late.']],
+  a: [['@fn', function (nx) { sotaGiftTurn(nx); }], ['s_boy', 'Here. Ramune. For in there.'], ['', '<p class="dim">Sota rolls a cold bottle across the sill.</p>'], ['@fn', function (nx) { sotaGiftFx('a', nx); }],
+    ['ryo', 'Heh. Thanks.'], ['s_boy', 'Bring the bottle back empty.']],
+  c: [['@fn', function (nx) { sotaGiftTurn(nx); }], ['s_boy', 'Here. Ramune. For in there.'], ['', '<p class="dim">He holds out the last cold bottle from the machine.</p>'], ['@fn', function (nx) { sotaGiftFx('c', nx); }],
+    ['ryo', 'The last one?'], ['s_boy', 'The last cold one in the building. Don\u2019t waste it.'], ['ryo', 'Tch. I don\u2019t waste things.']] }; /* GGD-365: a soda before every base (a Art, b Cafe, c Storehouse; d is SOTA_X.help) */
 function sotaGiftS() { var o = sotaS(); if (!o.gift || typeof o.gift !== 'object') o.gift = {}; return o.gift; }
 function sotaBroke() { try { return !!(root.FFF_HH && FFF_HH.purse && FFF_HH.purse.money('sota') < 1); } catch (e) { return false; } }
 function sotaGiftOk(k) { return !sotaGone() && !sotaGiftS()[k] && !sotaBroke(); }
@@ -35562,7 +35566,7 @@ var C2_EVO_TALK = [['kurogane', 'Your basic moves. I can make them hit like they
   ['aoi', 'What does it cost?', { mood: 'neutral' }],
   ['kurogane', 'The lesson\u2019s on me. Practice after that costs Spirit Essence.', { mood: 'neutral' }],
   ['kurogane', 'I\u2019m not the last coach. Other trainers out there can take your moves further.', { mood: 'neutral' }]];
-function sotaS() { if (!SAVE.sota || typeof SAVE.sota !== 'object') SAVE.sota = {}; var o = SAVE.sota; if (!o.spot) o.spot = {}; return o; }
+function sotaS() { if (!SAVE.sota || typeof SAVE.sota !== 'object') SAVE.sota = {}; var o = SAVE.sota; if (!o.spot) o.spot = {}; if (!o.br || typeof o.br !== 'object') o.br = {}; if (typeof o.sn !== 'number') o.sn = 0; return o; } /* GGD-365: sn = first wins already recapped, br = scouting briefings given (1) or missed ('x') */
 function sotaGone() { return !!(SAVE.sota && SAVE.sota.dead); }
 function sotaHH() { try { return root.FFF_HH && root.FFF_HH.S ? root.FFF_HH.S() : (SAVE.hh || {}); } catch (e) { return SAVE.hh || {}; } }
 function sotaN(L) { return L.map(function (l) { return l[0] && l[0][0] !== '@' ? [l[0], l[1], Object.assign({ mood: 'neutral' }, l[2] || {})] : l; }); }
@@ -35576,18 +35580,78 @@ function sotaPlace(C, h) { if (!C) return; if (!C._d) C._d = { id: C.id, room: C
 /* 3 + 4: tapping Sota once he has taught you. next() = the normal Kitsune BOY question */
 function sotaTalk(next) { var o = sotaS(), h = sotaHH(); if (sotaGone()) return false;
   if (h.taught && sotaGiftPre(function () { sotaTalk(next); })) return true; /* sodagift a0, if the turn-in came first */
-  if (!o.s3 && beaten('mb_field') && h.taught && o.spot && o.spot.d) { o.s3 = 1; /* ch1-script H2-4: just before the gym doors */ SAVE.soda = SAVE.soda || {}; SAVE.soda.ramune = (SAVE.soda.ramune | 0) + 1; save(); ev('world:sota:help');
-    W.dlg = true; scene(null, sotaN(SOTA_X.help), function () { W.dlg = false; try { hud(); } catch (e) {} ev('world:sota:help:soda:' + SAVE.soda.ramune); }); return true; } /* sodafix + sotarw: sound, HUD count (no +1 pop) and toast at the handoff line (sotaSodaShow) */
   var k = sotaSpotKey(h), P = k && SOTA_SPOTS[k]; if (!P) return false;
   if (!o.bread && h.taught && ['sq_kenta', 'sq_aya', 'sq_riku', 'sq_yuto'].some(function (q) { var x = SAVE.sq && SAVE.sq[q]; return x && typeof x === 'object' && (x.st | 0) === 9; })) { o.bread = 1; save(); ev('world:sota:bread'); /* W2C Idea 4 */
     W.dlg = true; scene(null, sotaN([['', '<p class="dim">Sota nods down the hall, toward the nurse\u2019s door. The kids you brought back are in there.</p>'], ['s_boy', 'I gave her my bread. She stopped shaking.']]), function () { W.dlg = false; sotaTalk(next); }); return true; }
   var first = !o.spot[k]; o.spot[k] = 1; save(); ev('world:sota:spot:' + k + ':' + (first ? 1 : 0));
-  var SL = first ? P.first : P.again;
-  if ((k === 'b' || (k === 'c' && first)) && h.taught && beaten('mb_art') && sotaGiftOk('b')) { sotaGiftTake('b'); /* sodagift b (spot c: the carried one) */
-    W.dlg = true; scene(null, sotaN(SL.concat(SOTA_GIFT.b)), function () { W.dlg = false; next(); }); return true; }
-  if (!SL.length) return false;
-  if (k === 'd' && first && !o.s3 && h.taught) { W.dlg = true; scene(null, sotaN(SL), function () { W.dlg = false; sotaTalk(next); }); return true; } /* H2-4: spot d, then the Ramune */
-  W.dlg = true; scene(null, sotaN(SL), function () { W.dlg = false; next(); }); return true; }
+  return sotaVisit(k, P, first, next); }
+/* ---------- GGD-365: Sota as Ryo's Showdown spirit guide (Ch1 only). One visit = spot chat, recap of new first wins, the scouting briefing for the next base, its Ramune, then the Rematch prompt ---------- */
+var SOTA_BK = { a: 'art', b: 'cafe', c: 'field', d: 'gym' };
+var SOTA_BR = { art: { prev: 'mb_lib', base: 'mb_art' }, cafe: { prev: 'mb_art', base: 'mb_cafe' }, field: { prev: 'mb_cafe', base: 'mb_field' }, gym: { prev: 'mb_field', base: null } };
+var SOTA_NM = { rin: 'Rin', kaito: 'Kaito', haru: 'Haru', yuto: 'Yuto', glitch: 'K\u014dno' };
+var SOTA_BRIEF = {
+  art: [['s_boy', 'Art and Music\u2019s next, right? Fujii Kaito\u2019s in there. Zines, ink on his sleeve, plays Masque.'], ['s_boy', 'Save him first. Then play him. It lights up more when it\u2019s someone good.'], ['ryo', 'And if I can\u2019t save him?'],
+    ['s_boy', 'Then he\u2019s not on your list. And you can\u2019t light it all the way.'], ['aoi', '{quiet}Print Studio first, then.{/quiet}']],
+  cafe: [['s_boy', 'Cafeteria next. There\u2019s a first-year, Taniguchi Haru. Big hands, Ironclad. Always asks for melon pan.'], ['s_boy', 'Don\u2019t let the lunch line take him. He\u2019s one of the good ones.'], ['ryo', 'He\u2019s on the list.'], ['s_boy', 'He\u2019s on my list.'],
+    ['s_boy', 'Sunday I told my brother there\u2019s a guy who makes it light up. He didn\u2019t laugh.'], ['s_boy', '{quiet}He said some handhelds wait for the right hands.{/quiet}']],
+  field: [['s_boy', 'Storehouse is the last one. Sakai Yuto\u2019s in the Coach\u2019s Office. Track captain. Plays your fighter, Kaze Tenma.'], ['s_boy', 'When he\u2019s out he\u2019ll ask you for a favor. Do it. Then he\u2019ll play.'], ['s_boy', 'There\u2019s a sixth. Nobody says the name till you\u2019ve beaten the rest of us.'], ['ryo', 'Heh. Then I\u2019ll beat the rest of you.']] };
+function sotaBriefDue(k) { var o = sotaS(), h = sotaHH(), D = SOTA_BR[k]; if (!D || sotaGone() || (SAVE.ch1 | 0) || !h.taught || o.br[k]) return false;
+  return beaten(D.prev) && !(D.base && beaten(D.base)); }
+function sotaBrief(k) { if (k !== 'gym') return SOTA_BRIEF[k]; var h = sotaHH(), b = h.beat || {}, miss = ['rin', 'kaito', 'haru', 'yuto'].filter(function (i) { return !b[i]; }).map(function (i) { return SOTA_NM[i]; }), L;
+  if (miss.length) L = [['s_boy', 'Before the gym: you haven\u2019t played ' + (miss.length > 1 ? miss.slice(0, -1).join(', ') + ' or ' + miss[miss.length - 1] : miss[0]) + ' yet.'], ['s_boy', 'The sixth one won\u2019t talk till you\u2019ve played them all.']];
+  else if (!b.glitch) L = [['s_boy', 'That\u2019s five. The sixth is at the back of the Storehouse, in the showers. He says he doesn\u2019t play fair.'], ['s_boy', 'Play him anyway. It\u2019ll be bright. I can feel it from here.'], ['ryo', 'Tch. I\u2019ll go now.']];
+  else L = [['s_boy', 'You beat K\u014dno?! \u2026It went white for a second. Don\u2019t tell the nurse.'], ['s_boy', 'That\u2019s all six. Light it up in there.']];
+  return L.concat([['s_boy', 'Then come back after. You still owe me a rematch.'], ['ryo', 'I\u2019ll come back.']]); }
+function sotaPend() { var o = sotaS(), h = sotaHH(); return (h.bn || []).slice(o.sn | 0).filter(function (i) { return SOTA_NM[i]; }); }
+function sotaNewsDue() { var h = sotaHH(); if (sotaGone() || (SAVE.ch1 | 0) || !h.taught) return false; return sotaPend().length > 0 || ['art', 'cafe', 'field', 'gym'].some(sotaBriefDue); }
+function sotaNewsSig() { try { return (sotaNewsDue() ? 'n' : '') + (sotaS().sn | 0); } catch (e) { return ''; } }
+var SOTA_RC = { rin: 'Rin? Nobody beats her quietly. It went slow. Like a candle.', kaito: 'Kaito said you wrecked him. It came in bursts. Like his ink.', haru: 'Haru\u2019s heavy. It went deep. It just sat there glowing.', yuto: 'Yuto played your fighter and you won. It was like looking in a window.', glitch: '{slow}K\u014dno.{/slow} It went white. I had to look away.' };
+function sotaRecap() { var o = sotaS(), h = sotaHH(), p = sotaPend(); if (sotaGone() || !h.taught) return []; var bn = h.bn || [];
+  if (!p.length) { o.sn = bn.length; return []; } o.sn = bn.length; var L = [];
+  if (p.length === 1) L.push(['s_boy', 'You beat ' + SOTA_NM[p[0]] + '? It got brighter that time.'], ['ryo', 'You can really see it?'], ['s_boy', 'Only when you win.']);
+  else L.push(['s_boy', 'That\u2019s ' + p.length + ' since I last saw you. It doesn\u2019t flicker now.']);
+  p.slice(0, 3).forEach(function (i, n) { if (p.length > 1 || n) L.push(['s_boy', SOTA_RC[i]]); }); if (p.length > 3) L.push(['s_boy', '\u2026and the others. Same.']);
+  if (o.stp) { o.stp = 0; L.push(['s_boy', 'First time it stayed lit after the match.'], ['aoi', '{quiet}It\u2019s staying lit.{/quiet}']); }
+  if (!o.aoiAsk) { o.aoiAsk = 1; L.push(['aoi', 'Arai-kun. Who else have you told?'], ['s_boy', 'Nobody. Who\u2019d believe me?'], ['aoi', 'Keep it that way. Please.']); }
+  ev('world:sota:recap:' + p.join(',')); return L; }
+function sotaVisit(k, P, first, next) { var o = sotaS(), h = sotaHH(), bk = SOTA_BK[k], due = !!(bk && sotaBriefDue(bk)), rc = sotaRecap(), L = [];
+  if (first) L = L.concat(P.first); else if (!due && !rc.length) L = L.concat(P.again);
+  L = L.concat(rc);
+  if (due) { o.br[bk] = 1; L = L.concat(sotaBrief(bk)); ev('world:sota:brief:' + bk); }
+  if (h.taught) { var okB = due || o.br[bk] === 1;
+    if (k === 'a' && okB && sotaGiftOk('a')) { sotaGiftTake('a'); L = L.concat(SOTA_GIFT.a); }
+    if (k === 'b' && beaten('mb_art') && sotaGiftOk('b')) { sotaGiftTake('b'); L = L.concat(SOTA_GIFT.b); } /* the Cafeteria soda, as before (briefed or not) */
+    if (k === 'c') { if (first && beaten('mb_art') && sotaGiftOk('b')) { sotaGiftTake('b'); L = L.concat(SOTA_GIFT.b); } /* a missed one carries to his first spot-c talk, never later */
+      if (okB && sotaGiftOk('c')) { sotaGiftTake('c'); L = L.concat(SOTA_GIFT.c); } }
+    if (k === 'd' && !o.s3 && o.br.gym !== 'x') { o.s3 = 1; SAVE.soda = SAVE.soda || {}; SAVE.soda.ramune = (SAVE.soda.ramune | 0) + 1; ev('world:sota:help'); L = L.concat(SOTA_X.help); } }
+  save(); if (!L.length) return false;
+  W.dlg = true; scene(null, sotaN(L), function () { W.dlg = false; try { hud(); } catch (e) {} try { W.tagSig = ''; tagsBuild(); } catch (e2) {} next(); }); return true; }
+/* a base entered before Sota's briefing: the briefing is missed for good */
+function sotaBaseIn(k) { if (!SOTA_BR[k] || (SAVE.ch1 | 0)) return; var o = sotaS(); if (!o.br[k]) { o.br[k] = 'x'; save(); ev('world:sota:brief:miss:' + k); } }
+if (typeof dgEnter === 'function') { var dgEnter0 = dgEnter; dgEnter = function (k) { try { sotaBaseIn(k); } catch (e) {} return dgEnter0.apply(this, arguments); }; }
+/* Aoi's fog line tail */
+function sotaFogTail(id) { var m = { mb_art: 'art', mb_cafe: 'cafe', mb_field: 'field' }[id]; return m && sotaBriefDue(m) ? 'Sota wanted to see you first.' : ''; }
+/* the instant LCD ping on a first win (Ch1 players only) */
+var SOTA_PING = { rin: 'IT GLOWED', kaito: 'BRIGHTER', haru: 'I FELT THAT', yuto: 'LIKE A WINDOW', glitch: 'WHITE. WHAT?!' };
+function sotaPing(id, out) { var h = sotaHH(); if (sotaGone() || !h.taught || !SOTA_PING[id]) return; out.push('LINK \u00b7 SOTA: ' + SOTA_PING[id]); if (h.starUp) sotaS().stp = 1;
+  if (['art', 'cafe', 'field', 'gym'].some(sotaBriefDue)) out.push('LINK \u00b7 SOTA: STOP BY'); }
+/* T5: Sota coaches after a rematch, quoting his brother, and points at someone Ryo hasn't played */
+var SOTA_MW = [[['s_boy', 'You saw my combo coming that time. My brother says that\u2019s the whole game: see it, then hit it.'], ['s_boy', 'It lit up the second you did.']],
+  [['s_boy', 'You guarded, then you punished. Just like he taught me. Orange again, and it stayed.']],
+  [['s_boy', 'You waited for my last swing before you went in. My brother says patience is a punch you haven\u2019t thrown yet.']],
+  [['s_boy', 'Steady. No flicker. My brother says that\u2019s when you stop thinking and just read.']]];
+var SOTA_ML = [[['s_boy', 'You played scared. It went dim. My brother says the game knows when you\u2019re holding back.']],
+  [['s_boy', 'You mashed A when I pushed. My brother says buttons don\u2019t win, reads do. It stayed low the whole round.']],
+  [['s_boy', 'You were somewhere else that round. It waited. It didn\u2019t go out. Go again.']],
+  [['s_boy', 'You guarded too long. My brother says guard\u2019s only half the move. Punish it.']]];
+var SOTA_NUDGE = { rin: 'You haven\u2019t beaten Rin yet. She waits for you to commit. My brother says: be slower than she is.', kaito: 'You still haven\u2019t beaten Kaito. He chains fast. My brother says find the gap between hits.',
+  haru: 'Haru\u2019s still standing. Heavy, but slow. My brother says every big swing leaves a gap.', yuto: 'Yuto\u2019s still waiting for you. Same fighter as yours. My brother says play your own game, not his.',
+  glitch: 'K\u014dno\u2019s still in the showers. My brother says play a dirty player straight. It lights up brighter.' };
+function sotaNudge() { var b = sotaHH().beat || {}, have = { rin: beaten('mb_lib'), kaito: beaten('mb_art'), haru: beaten('mb_cafe'), yuto: beaten('mb_field') };
+  var L = ['rin', 'kaito', 'haru', 'yuto'].filter(function (i) { return have[i] && !b[i]; }); if (!L.length && beaten('mb_field') && !b.glitch && ['sota', 'rin', 'kaito', 'haru', 'yuto'].every(function (i) { return b[i]; })) L = ['glitch'];
+  if (!L.length) return null; var o = sotaS(); o.mn = o.mn || { w: 0, l: 0, n: 0 }; return L[(o.mn.n++) % L.length]; }
+function sotaMentor(won) { if (sotaGone()) return []; var o = sotaS(); o.mn = o.mn || { w: 0, l: 0, n: 0 }; var P = won ? SOTA_MW : SOTA_ML, i = (won ? o.mn.w++ : o.mn.l++) % P.length, L = P[i].slice(), nd = sotaNudge();
+  if (nd) L.push(['s_boy', SOTA_NUDGE[nd]]); save(); ev('world:sota:mentor:' + (won ? 'w' : 'l') + ':' + (nd || '-')); return sotaN(L); }
 /* 1: after the first match with Sota, win or lose, once */
 function sotaMatchLines(won) { var o = sotaS(); if (o.s1 || sotaGone()) return []; o.s1 = won ? 'w' : 'l'; save(); ev('world:sota:match:' + o.s1);
   var gw = won && sotaGiftOk('hh1'); if (gw) sotaGiftTake('hh1'); /* sodagift hh1: saved before the scene plays */
@@ -45506,7 +45570,8 @@ fogHintLine = function () {
   var M = FOG_MOVED[dest.id];
   if (!M) return fogHintLine0();
   var dir = fogHintDir(r, dest);
-  return M.line + (M.tail ? ' ' + M.tail : '') + (dir ? ' ' + dir + '.' : '');
+  var tl = [M.tail, (typeof sotaFogTail === 'function' ? sotaFogTail(dest.id) : '')].filter(Boolean).join(' ');
+  return M.line + (tl ? ' ' + tl : '') + (dir ? ' ' + dir + '.' : '');
 };
 function fogSideTargets() {
   var out = [];
@@ -93548,6 +93613,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
     if (q.id === 'yuto') { var yk = ''; try { yk = typeof sqMarkKind === 'function' ? sqMarkKind('yuto') : ''; } catch (eY) {} var ym = q.s.el.querySelector('.qmark.sqw'); if (!yk) { if (ym) ym.remove(); } else { if (!ym) { ym = document.createElement('i'); ym.className = 'qmark sqw'; q.s.el.appendChild(ym); } ym.textContent = yk; ym.style.color = '#fff'; } return; } /* kbspread: his side-quest ! / ? follows him to the Coach's Office */
     var open = hhGiveOpen(q.id), m = q.s.el.querySelector('.qmark.hhq');
     if (HH_TURN && !W.dlg && !W.kbStg) HH_TURN = 0; /* a scene cut short gives the ? back */
+    if (!open && q.id === 'sota' && !HH_TURN && typeof sotaNewsDue === 'function' && sotaNewsDue()) { if (!m) { m = document.createElement('i'); m.className = 'qmark hhq'; m.setAttribute('aria-hidden', 'true'); q.s.el.appendChild(m); } m.textContent = '!'; return; } /* GGD-365: Sota has news / a briefing */
     if (!open || (HH_TURN && q.id === 'sota')) { if (m) m.remove(); return; } /* hhbroke: no ? over Sota while his turn-in plays; after it the quest is closed so it never returns */
     if (!m) { m = document.createElement('i'); m.className = 'qmark hhq'; m.setAttribute('aria-hidden', 'true'); q.s.el.appendChild(m); }
     m.textContent = hhS().own ? '?' : '!'; }); }
@@ -93600,7 +93666,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
       if (C.seat) { if (s.loop) celLoop(s, want ? hhBkSeat(C) : C.seat[0], C.seat[1], { ms: 420 }); }
       else { var d = W.ryo ? Math.atan2(W.ryo.y - s.y, W.ryo.x - s.x) : (C.fa || 0); if (s.loop) celLoopOff(s); waddle(s, 0, C.sit ? (C.fa || 0) : d); } } catch (e) { hhEv('err:broke:' + q.id + ':' + (e && e.message)); }
     hhEv('broke:' + q.id + ':' + want); }); }
-  function hhSig() { var h = SAVE.hh, n = (W.hhS || []).length; return ':hh' + (h && h.own ? 1 : 0) + (h && h.tip ? 1 : 0) + (h && h.taught ? 't' : '') + Object.keys((h && h.beat) || {}).join('') + n + (W.cut || W.intBul ? 'c' : '') + hhBkSig(); }
+  function hhSig() { var h = SAVE.hh, n = (W.hhS || []).length; return ':hh' + (h && h.own ? 1 : 0) + (h && h.tip ? 1 : 0) + (h && h.taught ? 't' : '') + Object.keys((h && h.beat) || {}).join('') + n + (W.cut || W.intBul ? 'c' : '') + hhBkSig() + (typeof sotaNewsSig === 'function' ? sotaNewsSig() : ''); }
   function hhFace(q) { if (!q || !q.s || HH_CH[q.id].seat || HH_CH[q.id].sit || HH_CH[q.id].sitSheet) return; try { waddle(q.s, 0, Math.atan2(W.ryo.y - q.s.y, W.ryo.x - q.s.x)); } catch (e) {} }
   function hhTalk(id, q) { try { hhGfindStash('talk'); } catch (eT) {} var h = hhS(), C = HH_CH[id]; hhEv('talk:' + id); hhFace(q);
     if (id === 'yuto' && yutoQuestOpen()) { var fq = { pause: 0, el: q && q.s && q.s.el }; try { if (sqTalk('yuto', fq)) { if (typeof sqPaintMarks === 'function') sqPaintMarks(); hhPaintMarks(); return; } } catch (eQ) {} } /* kbspread: his side quest travels with him */ if (!h.met) h.met = {}; if (!h.met[id]) { h.met[id] = 1; save(); } /* v6568-challengers: met = talked to (Codex Challengers tab unlocks the entry) */
@@ -93673,19 +93739,19 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
     kbP({ fierce: [['ryo', 'You sent us in on a lie. People are getting dragged into that gym.', 1], ['ryo', 'And you spent our time on a game.', 1]],
       strategic: [['ryo', 'You said someone was trapped. You knew no one was.', 1], ['aoi', 'You wanted the door open. That was all.']],
       balanced: [['ryo', 'You lied about someone\u2019s life to get us in there.', 1], ['aoi', 'We said no because we\u2019re short on time, Arai-kun. You didn\u2019t have to lie.']] }).forEach(function (x) { L.push([x[0], x[1], x[2] ? KB_A : KB_N]); });
-    L.push(['s_boy', 'There was nobody in there. I lied. I\u2019m sorry.', KB_N], ['s_boy', 'I couldn\u2019t go in by myself. I tried. Twice.', KB_N], ['ryo', 'Next time, just ask.', KB_N], ['s_boy', '\u2026You\u2019d have said no.', KB_N], ['ryo', 'Yeah. Ask anyway.', KB_N],
+    L.push(['s_boy', 'There was nobody in there. I made it up. I\u2019m sorry.', KB_N], ['s_boy', 'But I saw you in the hall, Ryo. Fighting. Your hands went orange. Like a pilot light.', KB_N], ['s_boy', 'I couldn\u2019t go in by myself. I tried. Twice. So I thought: if anyone comes back out of there, it\u2019s him.', KB_N], ['ryo', 'Tch. Next time, just ask.', KB_N], ['s_boy', '\u2026You\u2019d have said no.', KB_N], ['ryo', 'Yeah. Ask anyway.', KB_N],
       ['s_boy', 'It was my brother\u2019s. He taught me every night, till he got sick.', KB_N],
       ['s_boy', 'He\u2019s in the hospital. Sundays I visit. The rest of the week, I\u2019ve got this.', KB_N], ['s_boy', '{quiet}I didn\u2019t want to tell him they took it.{/quiet}', KB_N],
       ['aoi', kbP({ fierce: 'Then you should have said so.', strategic: 'That reason, you could have given us.', balanced: 'Oh, Arai-kun.' }), KB_N], kbDim('Ryo looks at the tape on its corners. He holds it out without a word.'), ['ryo', '{quiet}Here. Sunday, you tell him you got it back.{/quiet}', KB_N],
       ['s_boy', 'A Kitsune BOY. With the cartridge in.', KB_H],
-      ['ryo', 'There was a second one in the box. Clean. The slip says last spring.', KB_N], ['s_boy', '\u2026That other one\u2019s nobody\u2019s. Keep it. Now we can link up.', KB_H],
+      ['ryo', 'There was a second one in the box. Clean. The slip says last spring.', KB_N], ['s_boy', 'Hold it again\u2026 THAT\u2019s it. That\u2019s the orange. It\u2019s coming off that one.', KB_H], kbDim('A faint orange light rides Ryo\u2019s knuckles, then fades.'), ['ryo', '\u2026You can really see that?', KB_N], ['s_boy', 'That one\u2019s nobody\u2019s. It was waiting. Keep it. Now we can link up.', KB_H],
       ['s_boy', kbP({ fierce: 'Hey. I know you\u2019re angry. Play one with me?', strategic: 'Hey. Play one with me? You\u2019ve been wound tight since you got here.', balanced: 'Hey. Play one with me? Please. It\u2019s the least I can do.' }), KB_N],
       ['s_boy', 'Just a minute. Take your mind off things.', KB_N],
       ['s_boy', 'Okay. Shake it awake, B and A on the title. Pick a fighter.', KB_N],
-      ['s_boy', 'Left side moves, A hits, B guards.', KB_N],
-      ['s_boy', 'Guard eats the hit, then you punish. Fill the meter and your SUPER goes off.', KB_N],
-      ['s_boy', 'That\u2019s the whole game. The rest is reading people.', KB_N],
-      ['s_boy', 'Everyone who plays has a gold ring on their chat bubble now. Find them.', KB_H], ['s_boy', 'But first\u2014me. Quick match. Loser buys my soda.', KB_H],
+      ['s_boy', 'My brother taught me this. Left side moves, A hits, B guards.', KB_N],
+      ['s_boy', 'My brother says guard eats the hit, then you punish. Fill the meter and your SUPER goes off.', KB_N],
+      ['s_boy', 'He says that\u2019s the whole game. The rest is reading people.', KB_N],
+      ['s_boy', 'Everyone who plays has a gold ring on their chat bubble now. Find them.', KB_H], ['s_boy', '{quiet}The more you win, the more it lights up. I\u2019ll tell you who\u2019s next.{/quiet}', KB_N], ['s_boy', 'But first\u2014me. Quick match. Loser buys my soda.', KB_H],
       ['ryo', 'Every minute here, somebody\u2019s in that gym.', KB_N], ['s_boy', 'One match. Just one.', KB_N], ['aoi', 'Ryo. Wait.', KB_N],
       kbDim('Aoi draws Ryo a few steps aside, out of Sota\u2019s earshot.'), ['@fn', kbAside]);
     kbP({ fierce: [['aoi', 'It answered you at the cabinet. If it steadies that fire, I want it steadier.'], ['aoi', 'Try it.'], ['ryo', 'It\u2019s a toy.'], ['aoi', 'Then it costs you a few minutes. Try it.'], ['ryo', '\u2026One match.']],
@@ -93694,9 +93760,9 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
     return L; }
   /* Scene 5: after the FIRST Sota match, win or lose (step 6). hhAfter adds the "step away" narration line first. */
   function kbTeach() {
-    return kbP({ fierce: [['aoi', 'Your fire answered that game, Kazan. It burned cleaner.'], ['aoi', 'Play it when you can.'], ['ryo', 'Gouki\u2019s got kids in the bleachers.'], ['aoi', 'And you\u2019ll hit him harder for it. Use it.'], ['ryo', '\u2026Between fights.']],
-      strategic: [['aoi', 'Same pulse as at the cabinet. The game steadies your fire.'], ['aoi', 'Play it in the gaps.'], ['ryo', 'Five minutes. Not one more.'], ['aoi', 'Five minutes that keep you steady.'], ['ryo', 'When there\u2019s a gap.']],
-      balanced: [['aoi', 'Did you feel it? The game steadied your fire.'], ['aoi', 'When you can, play it. Please.'], ['ryo', '{quiet}It\u2019s his brother\u2019s game, Hayase.{/quiet}'], ['aoi', 'I know. That\u2019s why it matters.'], ['ryo', '\u2026When there\u2019s a gap.']] }); }
+    return kbP({ fierce: [['aoi', 'He saw it, Kazan. The glow. Nobody should be able to.'], ['aoi', 'Play it when you can.'], ['ryo', 'Gouki\u2019s got kids in the bleachers.'], ['aoi', 'And you\u2019ll hit him harder for it. Use it.'], ['ryo', '\u2026Between fights.']],
+      strategic: [['aoi', 'He saw it. Which means it\u2019s more than a pulse.'], ['aoi', 'Play it in the gaps.'], ['ryo', 'Five minutes. Not one more.'], ['aoi', 'Five minutes that keep you steady.'], ['ryo', 'When there\u2019s a gap.']],
+      balanced: [['aoi', 'Kazan. He saw it. I only felt it.'], ['aoi', 'When you can, play it. Please.'], ['ryo', '{quiet}It\u2019s his brother\u2019s game, Hayase.{/quiet}'], ['aoi', 'I know. That\u2019s why it matters.'], ['ryo', '\u2026When there\u2019s a gap.']] }); }
   /* Scene 6 (step 7): new Ch1 opponents, first meeting. walk = before the match, first = after the first win (quarter-star win: Aoi never says "quarter star", t3392u) */
   var KB_GROW = {
     fierce: {
@@ -93797,6 +93863,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
       if (h.starUp === me) { var npk = hhPerk(me, hhStars(me)); if (npk) out.push('NEW PERK: ' + npk[0].toUpperCase()); } /* v6568-hhsp: each star brings a perk */
       if (!h.unl[C.f]) { h.unl[C.f] = 1; out.push('NEW FIGHTER: ' + HH_FIG[C.f].toUpperCase()); h.newF = C.f; }
       if (id === 'glitch') { h.cheats.dbg = 1; h.rumor = 1; } /* v6568-cheats: Cartridge Case + card decide load; v6568-hhch2: rumor, not a Ch1 journal lead */
+      if (!C.ch && id !== 'sota') { try { sotaPing(id, out); } catch (eSP) {} } /* GGD-365: LINK \u00b7 SOTA ping */
       if (HH_CH[id].ch === 2) hhRumor(id, out); }
     else if (!first) { wg = wg | 0; /* rematch: no free payout any more, only the stake changes hands */
       if (wg) { var d = hhSettle(id, won, wg), m = hhMoney(id); out.push(d >= 0 ? 'BET WON +\u00a5' + d : 'BET LOST \u2212\u00a5' + Math.abs(d)); out.push(HH_SHORT[id].toUpperCase() + '\u2019S MONEY \u00a5' + m + '/\u00a5' + hhMax(id)); if (won && !m) out.push('CLEANED OUT'); }
@@ -93804,7 +93871,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
     else out.push('No star this time. Talk to them again.');
     save(); hhEv('reward:' + id + ':' + (won ? 'w' : 'l') + ':' + (first ? 1 : 0)); return out; }
   function hhAfter(id, won, first) { var h = hhS(), C = HH_CH[id], L = [], ex = hhAfterLines(id, won, won && first);
-    var c1 = id === 'glitch' && !first && h.cheats.dbg ? ['glitch', 'No codes. You\u2019ve got them. I play it straight now. Mostly.', { mood: 'neutral' }] : hhC1Line(id, won); if (c1) L.push(c1); /* glitchdbg: his rematch line replaces the cheater lines */ /* sun1-challines: the challenger speaks first */
+    var c1 = id === 'glitch' && !first && h.cheats.dbg ? ['glitch', 'No codes. You\u2019ve got them. I play it straight now. Mostly.', { mood: 'neutral' }] : hhC1Line(id, won); if (c1) L.push(c1); if (id === 'sota' && !first && typeof sotaMentor === 'function') { try { L = L.concat(sotaMentor(won)); } catch (eMn) {} } /* GGD-365: his coaching, quoting his brother */ /* glitchdbg: his rematch line replaces the cheater lines */ /* sun1-challines: the challenger speaks first */
     if (won && first && id === 'glitch') L = L.concat(hhConfront()); /* v6568-cheats */
     if (won && first && id === 'glitch') L.push(['glitch', 'Fine. It\u2019s yours. The whole debug build, always on, nothing to type. Heard there\u2019s a tournament at an arcade across town. Real players only.', { mood: 'neutral' }]);
     if (C.ch === 2) L = L.concat(hhC2After(id, won, first)); else if (ex) L = L.concat(hhLines(ex));
