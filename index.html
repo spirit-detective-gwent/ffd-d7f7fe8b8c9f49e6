@@ -45890,7 +45890,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     ev('world:c2:locks:start'); ev('world:c2:word:start'); ev('world:c2:fc:handoff');
     return true;
   }
-  try { window.FFF_C2LFC = { launch: c2lFcLaunch }; } catch (eX) {}
+  try { window.FFF_C2LFC = { launch: c2lFcLaunch, mapTalk: c2lMapTalk }; } catch (eX) {} /* GGD-311: the Sync Break handoff plays the city map talk too */
   /* Genji named Punk Tetsu: the name mask drops "Stranger" without the informant's talk */
   var c2lKnown0 = typeof c2TetsuKnown === 'function' ? c2TetsuKnown : null;
   c2TetsuKnown = function () { try { if (on() && e().tetsuHeard) return true; } catch (eT) {} return c2lKnown0 ? c2lKnown0.apply(this, arguments) : false; };
@@ -87505,7 +87505,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   if (typeof g38SparLines === 'function') { var sl0 = g38SparLines; g38SparLines = function (win, o, les) { var L = sl0.apply(this, arguments); if (!on()) return L; return L.map(function (l) { return l && l[1] === 'Good. Now do that to the gray coat.' ? ['kurogane', 'Good. Now do that out there.'] : l; }); }; }
   if (typeof c2SparAfterArt === 'function') { var sa0 = c2SparAfterArt; c2SparAfterArt = function (win, st) { var les = st && st.ctx && st.ctx.c2lesson || ''; var r = sa0.apply(this, arguments); try { if (on() && les && !win && E().lesPend === les) { SAVE.c2lesReady = les; save(); } } catch (e) {} return r; }; }
   if (typeof g38LessonDone === 'function') { var ld0 = g38LessonDone;
-    g38LessonDone = function (which, after) { var mine = on() && (E().lesPend === which || (which === 'assist' && E().huntOn && !E().hbDone /* CH2ARR v1: the move learned without lesPend still sends him off + ticks Get up */)); return ld0.call(this, which, function () { if (after) after(); if (mine) { W.chbSend = ''; E().lesPend = ''; save(); setTimeout(function () { c2Now(function () { sendoff(which); }); }, 400); } }); };
+    g38LessonDone = function (which, after) { var mine = on() && (E().lesPend === which || (which === 'assist' && E().huntOn && !E().hbDone /* CH2ARR v1: the move learned without lesPend still sends him off + ticks Get up */)); return ld0.call(this, which, function () { if (after) after(); if (mine) { W.chbSend = ''; E().lesPend = ''; R._sp = 1; /* GGD-311: no Get-up repair (it launches Four Corners) while the sendoff is queued or playing */ save(); setTimeout(function () { c2Now(function () { sendoff(which); }); }, 400); } }); };
   }
   /* CH2FC (Erik t1898u): Genji's handoff right after Sync Break. Four Corners starts the moment it ends (no Tsukikage -> informant errand). Erik's approved words. */
   function fcLines() { return [
@@ -87522,19 +87522,45 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   R.fcLines = fcLines;
   function fcLaunch() { try { if (root.FFF_C2LFC && FFF_C2LFC.launch) return FFF_C2LFC.launch(); } catch (e) { evx('err:fc:' + (e && e.message)); } return false; }
   R.fcLaunch = fcLaunch;
+  /* GGD-311 (Erik): the Sync Break handoff is staged. The three walk out of the ring lane into a framed talk below the table (Ryo and Aoi on the left facing Genji
+   * on the right), fcLines plays up to "Where do we start?", Genji's city map (FFF_C2LFC.mapTalk: the four handmade crew pieces, turf wash, pullback) carries the
+   * crew breakdown, and the map closes back on the same three for the medallion / Punk Tetsu / Club Kitsune lines. fcLines() itself is unchanged (Genji's later talk uses it whole). */
+  var FCT = { r: [886, 796], a: [914, 856], g: [1058, 828], lane: 878, sp: 110 };
+  function fcHead() { return fcLines().slice(0, 4); }
+  function fcTail() { var L = fcLines(); return [['kurogane', 'Each boss is holding a medallion\u2014and whatever\u2019s poisoning this place, they\u2019ve got the answers.']].concat(L.slice(5)); } /* fcLines[4] minus the crew list the map just walked through */
+  function fcFace() { var r = W.ryo, a = W.aoi, g = typeof g38G === 'function' ? g38G() : null; if (!g) return;
+    try { c2Face(r, g.x, g.y); } catch (e) {} try { if (a && a.el) c2Face(a, g.x, g.y); } catch (e) {}
+    try { if (typeof g38FaceNpc === 'function') g38FaceNpc(g, (r.x + (a ? a.x : r.x)) / 2, (r.y + (a ? a.y : r.y)) / 2); else c2Face(g, r.x, r.y); } catch (e) {} }
+  function fcShot() { var g = typeof g38G === 'function' ? g38G() : null; try { if (R.STG && R.STG.shot) R.STG.shot([W.ryo, W.aoi && W.aoi.el ? W.aoi : null, g], 1.3, 1200, 0.8); } catch (e) {} } /* a held medium on the trio, low in frame under the top box */
+  function fcTrio(done) { var t0 = Date.now(); /* GGD-311: the gym's own Genji walk home (g38Release -> c2GenjiHome) finishes first, then stays parked (W.g38Home) until fin() */
+    (function wt() { if (!W.g38Home || Date.now() - t0 > 7000) { W.g38Home = 1; R._gh = 1; evx('fc:genji:hold'); fcTrio1(done); } else later(100, wt); })(); }
+  function fcTrio1(done) { var r = W.ryo, a = aoiShow(), g = typeof g38G === 'function' ? g38G() : null, fin = 0;
+    function end() { if (fin++) return; fcFace(); W.camFocus = [r, a, g].filter(Boolean); try { camera(); } catch (e) {} fcShot(); evx('fc:trio'); later(450, done); }
+    function path(s, t) { var P = []; if (s.x > 340 && s.x < 850 && s.y > 290 && s.y < 660) P.push([G38.ROPES.r[0] + 36, Math.max(520, Math.min(640, s.y))]); /* inside the ring: step out at the ropes first */ if (s.y < 735 && Math.abs(s.x - FCT.lane) > 14) P.push([FCT.lane, Math.max(520, Math.min(700, s.y))]); if (s.y < 735) P.push([FCT.lane, Math.min(t[1], 760)]); P.push(t); return P; } /* down the gap between the ring ropes and the table, never through them */
+    var L = [[r, FCT.r], [a, FCT.a], [g, FCT.g]].filter(function (q) { return q[0] && q[0].el; }), n = L.length;
+    W.camFocus = L.map(function (q) { return q[0]; }); evx('fc:walk');
+    if (!n) { end(); return; }
+    L.forEach(function (q) { try { c2WalkPath(q[0], path(q[0], q[1]), FCT.sp, function () { if (--n === 0) end(); }); } catch (e) { q[0].x = q[1][0]; q[0].y = q[1][1]; place(q[0], 0); if (--n === 0) end(); } });
+    later(9000, end); }
+  function fcMap(done) { var M = root.FFF_C2LFC && FFF_C2LFC.mapTalk; if (!M) { evx('fc:map:missing'); done(); return; }
+    try { if (R.STG && R.STG.dlgTop) R.STG.dlgTop(-1); } catch (e) {} evx('fc:map');
+    try { M(function () { try { if (R.STG && R.STG.dlgTop) R.STG.dlgTop(1); } catch (e) {} fcFace(); W.camFocus = [W.ryo, W.aoi, g38G()].filter(Boolean); fcShot(); evx('fc:map:back'); later(300, done); }); } catch (e) { evx('err:fc:map:' + (e && e.message)); done(); } }
+  R.fcTrio = fcTrio;
   function sendoff(which) { var e = E(); lock(1); evx('sendoff:' + which); var L; try { if (R.STG && R.STG.dlgTop) R.STG.dlgTop(1); } catch (eTop) {} /* Erik t1938u: the box sits at the top from the first line so Genji's sprite is never covered (stgClear in release() puts it back) */
     if (which === 'assist') { var n = Math.max(1, Math.min(3, (e.hbLossN | 0) || 1));
       L = n === 1 ? [['kurogane', 'You beat the men I\u2019d have sent you against.'], ['kurogane', 'Then one man put you down.'], ['kurogane', 'That\u2019s the gap. We close it.'], ['kurogane', 'Keep her within reach.'], ['ryo', 'Five steps.'], ['aoi', 'Five.']]
         : n === 2 ? [['kurogane', 'You went down twice.'], ['kurogane', 'And you got up twice.'], ['kurogane', 'That\u2019s not nothing.'], ['kurogane', 'Stay together.'], ['ryo', 'Together.']]
         : [['kurogane', 'You went down three times.'], ['kurogane', 'Each time you got up.'], ['kurogane', 'Ban stopped getting up. A long time ago.'], ['kurogane', 'That\u2019s what you have that he doesn\u2019t.'], ['kurogane', 'Don\u2019t throw it away.']];
       L = L.concat(pp({ fierce: [['ryo', '{quiet}I\u2019ll come back stronger.{/quiet}'], ['ryo', '{fast}And I\u2019m going back out there. For this town.{/fast}'] /* FC */], strategic: [['ryo', '{brisk}I\u2019ll read the town first. Then him.{/brisk}'] /* FC */], balanced: [['ryo', '{slow}Thank you, Genji. For not giving up on me.{/slow}'], ['ryo', '{quiet}And I\u2019m not walking past anyone again.{/quiet}'] /* FC */] }),
-        fcLines());
+        fcHead()); /* GGD-311: the rest (map, then fcTail) plays after the city map below */
     } else if (which === 'cover') L = [['kurogane', 'He played with you. Next time he won\u2019t be able to.'], ['aoi', 'You stayed in reach that time.'], ['ryo', 'Five steps.']];
     else L = [['kurogane', 'You don\u2019t need me to tell you where he\u2019ll be.']];
     var g = typeof g38G === 'function' ? g38G() : null; W.camFocus = [W.ryo, W.aoi, g].filter(Boolean);
-    sc(L, function () { e['les_' + which + '_sent'] = 1; save();
+    function fin() { R._sp = 0; if (R._gh) { R._gh = 0; W.g38Home = 0; } e['les_' + which + '_sent'] = 1; save();
       if (which === 'assist') { e.hbDone = 1; e.fcTold = 1; e.fcPend = 0; save(); var S = c2S(); if (S.qa === HQ) c2QDone(HQ); setTimeout(function () { fcLaunch(); armBan(); retag(); }, 1700); }
-      release(); }); }
+      release(); }
+    if (which === 'assist') { fcTrio(function () { sc(L, function () { lock(1); fcMap(function () { sc(fcTail(), fin); }); }); }); return; } /* GGD-311 */
+    sc(L, fin); }
   R.sendoff = sendoff;
   /* lesson rows + checks follow the Ban losses only (once the hunt has started) */
   if (typeof c2LesFix === 'function') c2LesFix = function () {};
@@ -87720,7 +87746,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   /* CH2ARR v1 (Erik's save on v6.5.80 was stuck): 'Get up' only ticked at the very end of sendoff('assist'), AFTER lesson, lesPend and c2les had already been
      committed, so a reload / app switch / skipped scene in those last seconds left the move learned, Hunting Ban open at step 5 and no next quest.
      Repair on journal/map/room load: the move is learned (or a later quest exists) while Hunting Ban is still open -> tick it and hand out the next quest. */
-  function guNeed() { try { if (!on()) return false; var S = c2S(), e = S && S.e; if (!S || !e || !e.huntOn || !S.q || S.q[HQ] == null || S.q[HQ] === 9) return false; var L = lessons();
+  function guNeed() { try { if (!on() || R._sp) return false; var S = c2S(), e = S && S.e; if (!S || !e || !e.huntOn || !S.q || S.q[HQ] == null || S.q[HQ] === 9) return false; var L = lessons();
       return !!(L.assist || e.hbDone || e.les_assist_sent || S.q.cq2_scout != null || S.q.cq2_locks != null); } catch (e) { return false; } }
   function getUpRepair() { if (R._gu || !guNeed()) return false; R._gu = 1; var S = c2S(), e = S.e;
     try { e.hbDone = 1; e.banL1 = e.banL1 || 1; if (S.qa === HQ) c2QDone(HQ); else { S.q[HQ] = 9; c2QSync(); }
@@ -87770,9 +87796,10 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function dlgTop(on1) { var d = document.getElementById('wdlg'); clearInterval(STG.dlgT); STG.dlgT = null; if (!d) return;
     function up() { if (typeof dlgDockTop === 'function') dlgDockTop(d); else { d.classList.add('dock-top'); d.style.top = '112px'; d.style.bottom = 'auto'; } }
     function dn() { if (typeof dlgDockBottom === 'function') dlgDockBottom(d); else { d.classList.remove('dock-top'); d.style.top = ''; d.style.bottom = ''; } }
-    STG.pin = on1 ? 1 : 0; if (on1) up(); else dn(); } /* pinned: the dlgPlace wrap below keeps every new line on top (no per-line bottom dock, no snap) */
+    STG.pin = on1 ? (on1 < 0 ? -1 : 1) : 0; if (on1 > 0) up(); else dn(); } /* GGD-311: dlgTop(-1) pins the box to the bottom (the city map's frame leaves its bottom 168 px for it) */ /* pinned: the dlgPlace wrap below keeps every new line on top (no per-line bottom dock, no snap) */
   if (typeof dlgPlace === 'function' && !STG.dp0) { var dp0 = STG.dp0 = dlgPlace; dlgPlace = function (d, lock, who) { if (!STG.pin || !on()) return dp0.apply(this, arguments);
       d = d || document.getElementById('wdlg'); if (!d || !d.classList.contains('on')) return; if (d.classList.contains('d2') || d.classList.contains('d3') || (typeof dlgCardUp === 'function' && dlgCardUp())) return dp0.apply(this, arguments);
+      if (STG.pin < 0) { dlgDockBottom(d); W.dlgDock = { who: who || '', side: 'bottom', gen: W.scGen | 0 }; if (lock) d._dlgDockLock = 1; return; }
       if (typeof dlgDockTop === 'function') dlgDockTop(d); else { d.classList.add('dock-top'); d.style.top = '112px'; d.style.bottom = 'auto'; } W.dlgDock = { who: who || '', side: 'top', gen: W.scGen | 0 }; if (lock) d._dlgDockLock = 1; }; } /* the gym door sits at the bottom of the room: dock the box at the top (the game's own dock-top) while the door walk/exit plays; re-applied because dlgPlace re-docks on each line */
   STG.dlgTop = dlgTop;
   function shot(L, z, ms, gy) { try { if (window.FFF_SCAM) { var ok = FFF_SCAM.shot(L.filter(Boolean), { z: z || 1.45, ms: ms || 800, f: 1, gy: gy || 0.5 }); sev('shot:' + ok + ':' + L.filter(Boolean).length); return ok; } } catch (e) { sev('shot:err:' + e.message); } return false; } /* a held push on the people the beat is about; the scene's end eases it out */
