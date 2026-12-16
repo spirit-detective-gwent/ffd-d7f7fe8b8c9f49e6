@@ -67156,12 +67156,16 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     document.head.appendChild(st);
   }
 
+  var MKID = ''; /* GGD-391 (Erik): a shop whose deed was lost to Jin charges +50 percent, rounded up, until Kagero falls (FFF_JB.markup) */
+  function mkOn() { try { return !!(MKID && root.FFF_JB && FFF_JB.markup && FFF_JB.markup(MKID)); } catch (e) { return false; } }
+  function eff(it, nails) { var c = nails ? it.cost : it.base; return mkOn() ? Math.ceil(c * 1.5) : c; }
   function priceHtml(it, nails) {
+    if (mkOn()) return '<s>\u00a5' + (nails ? it.cost : it.base) + '</s> <b style="color:#ff8a6a">\u00a5' + eff(it, nails) + '</b>';
     if (nails && it.base > it.cost) return '<s>¥' + it.base + '</s> <b class="nqp">¥' + it.cost + '</b>';
     return '¥' + (nails ? it.cost : it.base);
   }
   function whyOf(shop, it, nails) {
-    var c = nails ? it.cost : it.base, y = yen();
+    var c = eff(it, nails), y = yen();
     var hpFull = (typeof SAVE !== 'undefined' && SAVE.hp >= hpM());
     var spFull = (typeof SAVE !== 'undefined' && (SAVE.sp | 0) >= spM());
     if (it.bag && typeof SAVE !== 'undefined' && typeof hSlots === 'function' && SAVE.heal && SAVE.heal.length >= hSlots()) return 'Bag full';
@@ -67187,7 +67191,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   }
 
   function render(id) {
-    var shop = SHOPS_M[id]; if (!shop) return;
+    var shop = SHOPS_M[id]; if (!shop) return; MKID = id;
     css();
     var nails = !!(shop.nails && shop.nails());
     var items = (typeof shop.items === 'function' ? shop.items() : shop.items) || [];
@@ -67203,7 +67207,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       (nails ? ((root.FFF_NT && FFF_NT.crewTag && FFF_NT.crewTag(id)) || '<em class="s2m-np">Nails\u2019 price · 20% off</em>') : '') + '</div></div>';
     var list = '<div class="s2m-list">';
     items.forEach(function (it) {
-      var why = whyOf(shop, it, nails), c = nails ? it.cost : it.base;
+      var why = whyOf(shop, it, nails), c = eff(it, nails);
       var ic = iconUrl(it.icon || it.id);
       list += '<div class="s2m-it' + (why ? ' off' : '') + '" data-i="' + esc(it.id) + '">' +
         '<i class="s2m-ic" style="' + (ic ? 'background-image:url(' + ic + ')' : '') + '"></i>' +
@@ -67363,11 +67367,11 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   }
 
   function buy(id, iid) {
-    var shop = SHOPS_M[id]; if (!shop) return;
+    var shop = SHOPS_M[id]; if (!shop) return; MKID = id;
     var items = (typeof shop.items === 'function' ? shop.items() : shop.items) || [];
     var it = items.filter(function (q) { return q.id === iid; })[0]; if (!it) return;
     var nails = !!(shop.nails && shop.nails());
-    var c = nails ? it.cost : it.base;
+    var c = eff(it, nails);
     if (whyOf(shop, it, nails)) return;
     stayPut();
     /* stock accounting for Hase-style items, without going through c2Shop's restyle */
@@ -67395,7 +67399,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   }
 
   function open(id) {
-    var shop = SHOPS_M[id]; if (!shop) return;
+    var shop = SHOPS_M[id]; if (!shop) return; MKID = id;
     if (!isWired(shop)) { ev('world:s2m:unwired:' + id); return; }
     stayPut();
     if (typeof W !== 'undefined') { W.dlg = true; W.path = []; try { if (typeof stickEnd === 'function') stickEnd(); } catch (e) {} }
@@ -68830,6 +68834,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     if (typeof CHAR_INTRO !== 'undefined' && !CHAR_INTRO.j6_kanzaki) CHAR_INTRO.j6_kanzaki = { kind: 'mgs', name: 'Kanzaki', sub: 'Syndicate Lieutenant', tag: 'He keeps Jin\u2019s numbers.', who: 'jrkanzaki', mood: 'neutral' };
   } catch (eK) { ev('world:s2p6:err:alias2:' + (eK && eK.message)); }
   var KARA_PRICE = P6.KARA_PRICE = 8;
+  function kp() { try { return root.FFF_JB && FFF_JB.markup && FFF_JB.markup('kara') ? Math.ceil(KARA_PRICE * 1.5) : KARA_PRICE; } catch (e) { return KARA_PRICE; } } /* GGD-391: +50 percent while Jin holds the owner's deed */
   roomDef('kara', 'Karaoke Kitsune \u00b7 \u30ab\u30e9\u30aa\u30b1\u72d0', 'ck_surf', {
     block: [[110, 296, 444, 400], [1066, 296, 1184, 454], [596, 596, 824, 672], [110, 740, 180, 820], [1110, 740, 1180, 820]],
     spots: [{ id: 'j6_kara_desk', r: [110, 296, 444, 400], at: [280, 450], face: 3, lab: 'Desk' },
@@ -68859,7 +68864,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     strategic: [['aoi', 'Booth four is taken tonight?'], ['j6_sayo', 'Every night. He books it by the month.']],
     balanced: [['ryo', 'Busy night?'], ['j6_sayo', 'Booth four is always busy. Listen.'], ['', '<p class="dim">From behind the gold door, a man\u2019s voice, heavy and off-key, carries over the music.</p>']]
   }, []);
-  VO.karaIn2 = [['j6_sayo', 'Booth two\u2019s yours. \u00a5' + KARA_PRICE + ' a song.']];
+  Object.defineProperty(VO, 'karaIn2', { get: function () { return [['j6_sayo', 'Booth two\u2019s yours. \u00a5' + kp() + ' a song.']]; }, set: function () {}, configurable: true });
   VO.b3 = [['', '<p class="dim">\u4f7f\u7528\u4e2d. Through the slit window: four office workers, ties around their heads, singing like a funeral.</p>']];
   VO.b4Shut = [['j6_sayo', 'That\u2019s a VIP booth. Members only.']];
   VO.b4Empty = [['', '<p class="dim">Booth four is empty now. Someone left a tie on the sofa.</p>']];
@@ -68918,14 +68923,14 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     lose: function () { }
   };
   /* singing: Booth 2 */
-  function canPay() { return (SAVE.items | 0) >= KARA_PRICE; }
+  function canPay() { return (SAVE.items | 0) >= kp(); }
   function sing() {
     if (busy()) return true;
     var X = root.FFF_S2ARC; if (!X || !X.karaMenu) { toastS('The song pad is rebooting.'); return true; }
     var first = !J().kSung;
     try { if (W.ryo) { W.ryo.v = 0; W.path = []; } } catch (e) {}
-    X.karaMenu({ price: KARA_PRICE, first: first, canPay: canPay,
-      pay: function () { SAVE.items = Math.max(0, (SAVE.items | 0) - KARA_PRICE); try { save(); hud(); } catch (e) {} ev('world:s2p6:kara:pay:' + KARA_PRICE); },
+    X.karaMenu({ price: kp(), first: first, canPay: canPay,
+      pay: function () { var kc = kp(); SAVE.items = Math.max(0, (SAVE.items | 0) - kc); try { save(); hud(); } catch (e) {} ev('world:s2p6:kara:pay:' + kc); },
       onEnd: function (res, again) { afterSong(res, first, again); } });
     return true;
   }
@@ -82043,7 +82048,9 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       if (k === 'p') L = saved ? [['j6_ponta', 'That deed came back in a schoolboy\u2019s hand. Thirty years behind this counter, and it nearly went up behind the strip.'], ['j6_ponta', 'Thank you. You won\u2019t hear me say it twice. Sit. Order.']] : [['j6_ponta', keep ? 'Chip kept my deed. He did not burn it, he said. That is something.' : 'My deed went with Chip. I heard.'], ['j6_ponta', 'I have poured through worse nights. Grill\u2019s hot.']];
       else if (k === 'r') L = saved ? [['j6_tetsuo', 'The stall\u2019s deed is back under my counter. Not a page missing. Eat. The broth is ready.']] : [['j6_tetsuo', keep ? 'Chip kept the stall\u2019s deed. He didn\u2019t burn it. We open at six regardless.' : 'The stall\u2019s deed went up in smoke, they say. We open at six regardless.']];
       else L = saved ? [['j6_sayo', 'The owner cried at the desk when his deed came back. He asked me to say it for him: thank you.'], ['j6_sayo', 'Booth two is yours.']] : [['j6_sayo', keep ? 'Chip kept the owner\u2019s deed. He said he won\u2019t burn it. The owner is in the back, not talking.' : 'The owner\u2019s deed is gone. He is in the back, not talking.'], ['j6_sayo', 'Booth two is still yours.']];
-      return L; }
+      return L.concat(cutLine(k)); }
+    JB.markup = function (sid) { try { var k = { j6_izak: 'p', j6_ramen: 'r', kara: 'k' }[sid]; if (!k) return 0; if (SAVE.mb && SAVE.mb.c2_boss) return 0; var n = BM.n(ID); if (n == null || !E().jinChipDone || ansKept()) return 0; return TKEY[k] >= n ? 1 : 0; } catch (eM) { return 0; } };
+    function cutLine(k) { return JB.markup(k === 'p' ? 'j6_izak' : k === 'r' ? 'j6_ramen' : 'kara') ? [[k === 'p' ? 'j6_ponta' : k === 'r' ? 'j6_tetsuo' : 'j6_sayo', 'Jin\u2019s people take their cut now: half again on top of everything I sell, until the Tower falls.']] : []; }
     function thanksDue(k) { var e = E(); return BM.n(ID) != null && e.jinChipDone && !(e.jinTh && e.jinTh[k]); }
     function wrapTh(tbl, name, k) { try { var f0 = tbl && tbl[name]; if (typeof f0 !== 'function' || f0._jinTh) return; var f = function () { var args = arguments, self = this; try { if (thanksDue(k) && !busy()) { var e = E(); e.jinTh = e.jinTh || {}; e.jinTh[k] = 1; sv(); evj('thanks:' + k + ':' + (TKEY[k] < BM.n(ID) ? 'saved' : 'lost')); talk(thanksFor(k), function () { f0.apply(self, args); }); return true; } } catch (eT) { evj('err:thanks:' + (eT && eT.message)); } return f0.apply(self, args); }; f._jinTh = 1; tbl[name] = f; } catch (eW) {} }
     wrapTh(P6.TALK, 'j6_ponta', 'p'); wrapTh(P6.ACT, 'j6_izak_order', 'p'); wrapTh(P6.TALK, 'j6_tetsuo', 'r'); wrapTh(P6.ACT, 'j6_ramen_order', 'r'); wrapTh(P6.TALK, 'j6_sayo', 'k'); wrapTh(P6.ACT, 'j6_kara_desk', 'k');
