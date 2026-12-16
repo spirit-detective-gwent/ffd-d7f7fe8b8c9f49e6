@@ -101360,6 +101360,12 @@ root.c2TerrOwner = c2TerrOwner;
   /* ---- the look (static CSS, once). .c2tw = the Nails-turned purple (same drop-shadow stack, pool and aura as FFF_NT's .ntw) ---- */
   (function css() { if (document.getElementById('c2tcss')) return; var st = document.createElement('style'); st.id = 'c2tcss';
     st.textContent = '.c2tw{filter:drop-shadow(0 0 1px #f0d2ff) drop-shadow(0 0 2px #c27bff) drop-shadow(0 0 5px rgba(170,70,255,1)) drop-shadow(0 0 12px rgba(140,40,255,.95)) saturate(.55) brightness(.8)!important}' +
+      /* GGD-341: the same look, rendered once. The live filter on the composited sprite was re-run by the compositor every frame; .c2tb moves the body (an inherited copy of the
+       * sprite's own background) and its aura / pool / ground shadow into one plain child .c2tfx that carries the identical filter, so it is painted into the sprite's layer once
+       * (again only when the walk frame changes) and the layer just moves. Paint order is unchanged: .c2tfx's own background = the body, then the z-index:-1 aura and pool, then the rest. */
+      '.c2tw.c2tb{filter:none!important;-webkit-background-clip:text!important;background-clip:text!important}' +
+      '.c2tw.c2tb>.c2tfx{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;display:block;background-image:inherit;background-position:inherit;background-size:inherit;background-repeat:inherit;-webkit-background-clip:border-box;background-clip:border-box;filter:drop-shadow(0 0 1px #f0d2ff) drop-shadow(0 0 2px #c27bff) drop-shadow(0 0 5px rgba(170,70,255,1)) drop-shadow(0 0 12px rgba(140,40,255,.95)) saturate(.55) brightness(.8)}' +
+      '.c2tw.c2tb>:not(.c2tfx){filter:drop-shadow(0 0 1px #f0d2ff) drop-shadow(0 0 2px #c27bff) drop-shadow(0 0 5px rgba(170,70,255,1)) drop-shadow(0 0 12px rgba(140,40,255,.95)) saturate(.55) brightness(.8)}' +
       '.c2tpool{position:absolute;left:50%;bottom:-10px;width:92px;height:30px;margin-left:-46px;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(200,120,255,.95) 0,rgba(150,60,240,.7) 40%,rgba(100,30,190,0) 72%);z-index:-1}' +
       '.c2taura{position:absolute;left:50%;bottom:0;width:84px;height:118%;margin-left:-42px;border-radius:50% 50% 40% 40%;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,rgba(170,80,255,.42) 0,rgba(130,50,230,.22) 45%,rgba(90,20,170,0) 70%);z-index:-1}' +
       '.c2tx{position:absolute;pointer-events:none;display:block}' +
@@ -101384,21 +101390,29 @@ root.c2TerrOwner = c2TerrOwner;
   }
   TR.spriteOf = spriteOf;
   /* ---- dressing ---- */
+  var FXIN = /(^|\s)(c2taura|c2tpool|wshadow|c2tbk)(\s|$)/; /* GGD-341: the still children share the body's one filter pass (Goda's basket included); the animated particles keep their own filter, inside they would put the whole pass back on the compositor */
+  function fxWrap(el) { if (!el || !el.classList) return; var w = el.querySelector(':scope>.c2tfx');
+    if (!el.classList.contains('c2tw')) { if (w) { while (w.firstChild) el.insertBefore(w.firstChild, w); w.remove(); } el.classList.remove('c2tb'); return; }
+    if (!w) { w = document.createElement('i'); w.className = 'c2tfx'; el.insertBefore(w, el.firstChild); }
+    var ks = el.children; for (var i = ks.length - 1; i >= 0; i--) { var c = ks[i]; if (c !== w && FXIN.test(c.className)) w.insertBefore(c, w.firstChild); }
+    el.classList.add('c2tb'); }
+  function fxSweep() { var L = document.querySelectorAll('.wsp.c2tw,.wsp.c2tb'); for (var i = 0; i < L.length; i++) { var e = L[i]; if (!e.classList.contains('c2tb') || !e.classList.contains('c2tw') || e.querySelector(':scope>.c2taura,:scope>.c2tpool,:scope>.wshadow')) fxWrap(e); } }
+  TR.fxWrap = fxWrap; TR.fxSweep = fxSweep;
   function kid(s, cls, css) { var i = document.createElement('i'); i.className = 'c2tx ' + cls; if (css) i.style.cssText = css; s.el.appendChild(i); return i; }
   function clearKids(s) { ['.c2tpool', '.c2taura', '.c2tx'].forEach(function (q) { var xs = s.el.querySelectorAll(q); for (var i = 0; i < xs.length; i++) xs[i].remove(); }); }
   function dress(s, slot, o) { var sp = SP[slot] || {}; s.c2terr = slot; look(s, o, sp.wall || 'N'); evx('dress:' + slot + ':' + o); }
   function look(s, o, wl) { /* GGD-320: THE controller look, shared by the four slot townsfolk and every FFF_ROSTER resident / shop keeper / customer: purple glow + the controlling boss's compulsion; o null = plain, facing the street */
     wl = wl || 'N'; clearKids(s); s.terrO = o; s.terrFa = null; s.terrT = performance.now();
-    if (!o) { s.el.classList.remove('c2tw'); delete s.el.dataset.terr; s.sq = ''; s.el.style.transformOrigin = ''; s.terrFaBase = outFa(wl); try { waddle(s, 0, s.terrFaBase); place(s, 0); } catch (e) {} return; }
+    if (!o) { s.el.classList.remove('c2tw'); fxWrap(s.el); delete s.el.dataset.terr; s.sq = ''; s.el.style.transformOrigin = ''; s.terrFaBase = outFa(wl); try { waddle(s, 0, s.terrFaBase); place(s, 0); } catch (e) {} return; }
     s.el.classList.add('c2tw'); s.el.dataset.terr = o; s.el.style.transformOrigin = '50% 100%';
     var au = document.createElement('i'); au.className = 'c2taura'; s.el.insertBefore(au, s.el.firstChild); var pl = document.createElement('i'); pl.className = 'c2tpool'; s.el.appendChild(pl);
     if (o === 'masa') { [38, 50, 62].forEach(function (t, i) { kid(s, 'c2tspd', 'top:' + t + '%;width:' + (24 + i * 4) + 'px;animation-delay:-' + (i * 0.1) + 's'); }); }
     else if (o === 'goda') { kid(s, 'c2tbk'); [['-6px', '0s'], ['5px', '-.6s'], ['-1px', '-1.2s']].forEach(function (a) { kid(s, 'c2tst', '--sx:' + a[0] + ';animation-delay:' + a[1]); }); }
     else if (o === 'jin') { [['-9px', '0s'], ['11px', '-.85s']].forEach(function (a) { var y = kid(s, 'c2tyen', '--yx:' + a[0] + ';animation-delay:' + a[1]); y.textContent = '\u00a5'; }); }
-    var fa = o === 'nails' ? wallFa(wl) : outFa(wl); s.terrFaBase = fa; s.sq = o === 'nails' ? wallXf(wl) : ''; try { waddle(s, 0, fa); place(s, 0); } catch (e) {}
+    fxWrap(s.el); var fa = o === 'nails' ? wallFa(wl) : outFa(wl); s.terrFaBase = fa; s.sq = o === 'nails' ? wallXf(wl) : ''; try { waddle(s, 0, fa); place(s, 0); } catch (e) {}
   }
   function undress(s, slot) { /* freed: no glow, back to a plain standing townsperson */
-    s.terrO = null; s.el.classList.remove('c2tw'); delete s.el.dataset.terr; clearKids(s); s.sq = ''; s.el.style.transformOrigin = ''; s.terrFa = null;
+    s.terrO = null; s.el.classList.remove('c2tw'); fxWrap(s.el); delete s.el.dataset.terr; clearKids(s); s.sq = ''; s.el.style.transformOrigin = ''; s.terrFa = null;
     try { waddle(s, 0, PI / 2); place(s, 0); } catch (e) {} evx('undress:' + slot);
   }
   function sync() {
@@ -101409,7 +101423,7 @@ root.c2TerrOwner = c2TerrOwner;
   TR.sync = sync;
 
   /* ---- the stance animation (JS-driven through s.sq, because the game's place() owns the sprite transform) ---- */
-  var jt = 0, acc = 0;
+  var jt = 0, acc = 0, fxa = 0;
   function anim() {
     var r = W.ryo, t = performance.now() / 1000; if (!r) return;
     SLOTS.forEach(function (slot) { stance(spriteOf(slot), r, t); });
@@ -101425,7 +101439,7 @@ root.c2TerrOwner = c2TerrOwner;
       if (sq !== s.sq) { s.sq = sq; try { place(s, 0); } catch (e) {} }
   }
   var fr0 = c2Frame;
-  c2Frame = function (dt) { var rv = fr0.apply(this, arguments); try { if (on() && inTown()) { dt = dt || 0.016; acc += dt; jt += dt; if (acc >= 0.4) { acc = 0; sync(); } if (jt >= 0.06) { jt = 0; anim(); } } } catch (eF) { if (!TR.ferr) { TR.ferr = String(eF && eF.message); evx('err:frame:' + TR.ferr); } } return rv; };
+  c2Frame = function (dt) { var rv = fr0.apply(this, arguments); try { if (on()) { fxa += dt || 0.016; if (fxa >= 0.4) { fxa = 0; fxSweep(); } } if (on() && inTown()) { dt = dt || 0.016; acc += dt; jt += dt; if (acc >= 0.4) { acc = 0; sync(); } if (jt >= 0.06) { jt = 0; anim(); } } } catch (eF) { if (!TR.ferr) { TR.ferr = String(eF && eF.message); evx('err:frame:' + TR.ferr); } } return rv; };
 
   /* ---- talk ---- */
   var NARR = {
