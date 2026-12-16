@@ -8800,6 +8800,7 @@ function startMatch(me, story) { ST._matchTok = (ST._matchTok | 0) + 1; ST._vcLe
   var T = story && story.tut; if (T) tutSetup(T); else tipOff();
   FIGS = []; finUndo(); buildBoard(); show('game'); figsWake(); ev('match:start:' + me); battleStartCue(); battleCueHeld = 0; AU.preloadMusic(battleTrack()); AU.music(battleTrack()); ev('music:battle:' + battleTrack());
   ST.gs = story && !story.tut ? E.gStart(ST.b) : null; try { if (story && root.FFF_WAVE) root.FFF_WAVE.pre(ST, story); } catch (eWv0) { ev('wave:pre:err'); } /* v6.5.30 */ if (ST.gs && root.FFF_NO_VC == null) vpPreload(me); // v4.9 grade stats + the victory pose
+  if (root.FFF_OPN_HR && root.FFF_OPN_HR.prep) { try { root.FFF_OPN_HR.prep(story); } catch (eHp) { ev('match:hr:err:prep'); } } /* GGD-357 */
   render(true); ev('mull:start'); if (root.FFF_OPN_HR) { try { root.FFF_OPN_HR.start(story); } catch (eHr) { ev('match:hr:err'); } } /* v6.5.40 b9b: House Rules */
   var SK = { fizz: ['Fizz', '+5 Energy', '#8fd8ff'], cola: ['Cola', '+1 Guard', '#e0a070'], orange: ['Orange', 'Free Redraw (0 Spirit)', '#ffb860'] }[ST.b.s[0].soda];
   if (SK) { addLog('<b>' + SK[0] + ' soda</b>: ' + SK[1] + '.'); var sf = document.createElement('div'); sf.className = 'sodafl bt'; sf.style.color = SK[2]; sf.innerHTML = '<b>' + SK[0] + '</b><small>' + SK[1] + '</small>'; document.body.appendChild(sf); setTimeout(function () { if (sf.parentNode) sf.parentNode.removeChild(sf); }, 2300); ev('match:soda:' + ST.b.s[0].soda + ':' + ST.b.s[0].spirit + ':' + ST.b.s[0].guard + ':' + mullN()); }
@@ -8979,20 +8980,25 @@ function render(dealAll) { srvChip(); laneChip(); otaChip(); try { if (typeof gk
 var CMKC = ['#ffd84a', '#7fefff', '#ff8adf', '#9dff7a'];
 /* ===================== batch 9b: Syndicate gang skills on the battle card-pick (UI scope) =====================
    HOUSE RULES: before every story fight (bosses too; not tutorials / spars / lessons; first wave only) a "House Rules" pick opens
-     over the board: your deck's cards (one of each), tap one, TAKE IT. It goes into your opening hand (the card it replaces goes back
-     into the deck), then the 2 normal opening swaps. ACE UP THE SLEEVE: the picked card carries a gold corner nick all fight;
+     over the board: your deck's cards (one of each), tap one, TAKE IT. 4 are dealt at random and the pick is the 5th (it comes out of the deck),
+     then the 2 normal opening swaps. ACE UP THE SLEEVE: 3 dealt + 2 picks (GGD-357); the FIRST pick carries a gold corner nick all fight;
      the engine side (resolve0) gives it +3 and a draw when it lands. Log line only, no toast.
    ============================================================================================================== */
 function opnGsk(k) { try { var S = root.WORLD_API && root.WORLD_API.SAVE && root.WORLD_API.SAVE(); return !!(S && S.gsk && S.gsk[k]); } catch (e) { return false; } }
 var opnCardEl0 = cardEl;
 cardEl = function (c, size) { var e = opnCardEl0.apply(this, arguments); if (c && c.ace && e && e.classList) { e.classList.add('opnace'); var n = document.createElement('i'); n.className = 'acenick'; e.appendChild(n); } return e; };
 function opnHrOk(story) { var c = (story && story.ctx) || {}; return !!(story && !story.tut && !c.c2lesson && !c.c2spar && !c.matspar && !(c.wave && c.wave.n !== 1) && ST.b && !ST.b.over && opnGsk('house')); }
-function opnHrApply(id) { var b = ST.b, p = b && b.s[0]; if (!p) return false; var h = p.hand, d = p.deck, inst = null, i;
-  for (i = 0; i < h.length; i++) if (h[i] && h[i].id === id) { inst = h[i]; break; }
-  if (!inst) { for (i = 0; i < d.length; i++) if (d[i] && d[i].id === id) break; if (i >= d.length) return false;
-    inst = d.splice(i, 1)[0]; var j = Math.floor(Math.random() * h.length), out = h[j]; h[j] = inst; if (out) d.splice(Math.floor(Math.random() * (d.length + 1)), 0, out); }
-  b.hr = id; if (opnGsk('ace')) { inst.ace = 1; b.aceU = inst.u; }
-  return inst; }
+function opnHrNeed() { return opnGsk('ace') ? 2 : 1; } /* GGD-357: House Rules = 4 dealt + 1 pick; Ace Up the Sleeve = 3 dealt + 2 picks */
+function opnHrPrep(story) { var b = ST.b, p = b && b.s[0]; if (!p || b.hrPrep || !opnHrOk(story)) return false; b.hrPrep = 1; b.hrPicks = [];
+  var n = 5 - opnHrNeed(); while (p.hand.length > n) { var out = p.hand.pop(); p.deck.splice(Math.floor(Math.random() * (p.deck.length + 1)), 0, out); }
+  ev('match:hr:prep:' + p.hand.length + ':' + p.deck.length); return true; }
+function opnHrApply(id) { var b = ST.b, p = b && b.s[0]; if (!p) return false; var h = p.hand, d = p.deck, inst = null, i, pk = b.hrPicks || (b.hrPicks = []);
+  if (pk.length >= opnHrNeed()) return false;
+  for (i = 0; i < d.length; i++) if (d[i] && d[i].id === id) { inst = d.splice(i, 1)[0]; break; } /* the pick comes out of the deck: never a duplicate */
+  if (!inst) { for (i = 0; i < h.length; i++) if (h[i] && h[i].id === id && pk.indexOf(h[i]) < 0) break; if (i >= h.length) return false; /* every copy was dealt: take it, deal a random one in its place */
+    inst = h.splice(i, 1)[0]; if (d.length) h.splice(i, 0, d.splice(Math.floor(Math.random() * d.length), 1)[0]); }
+  h.push(inst); b.hr = id; if (opnGsk('ace') && !pk.length) { inst.ace = 1; b.aceU = inst.u; } /* the gold nick: the FIRST pick only */
+  pk.push(inst); return inst; }
 function opnHrClose() { var o = document.getElementById('opnHr'); if (o) o.remove(); ST.hrOpen = 0; ST.busy = false; }
 function opnHrPick(id) { var inst = opnHrApply(id); opnHrClose(); if (!inst) return false; try { AU.play('tap'); } catch (e) {}
   addLog('<b>House Rules</b>: ' + (inst.n || inst.name || id) + ' is in your hand' + (inst.ace ? ', marked (+3 and draw 1 when it lands)' : '') + '.');
@@ -9004,7 +9010,7 @@ function opnHrStart(story) { if (!opnHrOk(story) || ST.b.hrAsk) return; ST.b.hrA
   L.forEach(function (c) { var e = cardEl(c, 'hand'); e.classList.add('hrc'); e.addEventListener('click', function (x) { x.stopPropagation(); sel = c.id; g.querySelectorAll('.hrc').forEach(function (k) { k.classList.toggle('on', k === e); }); go.disabled = false; try { AU.play('tap'); } catch (e2) {} }); g.appendChild(e); });
   go.addEventListener('click', function (x) { x.stopPropagation(); if (sel) opnHrPick(sel); });
   ($('#game') || document.body).appendChild(o); ST.hrOpen = 1; ST.busy = true; ev('match:hr:open:' + L.length); }
-root.FFF_OPN_HR = { start: opnHrStart, pick: opnHrPick, close: opnHrClose, open: function () { return !!document.getElementById('opnHr'); } };
+root.FFF_OPN_HR = { prep: opnHrPrep, start: opnHrStart, pick: opnHrPick, close: opnHrClose, open: function () { return !!document.getElementById('opnHr'); } };
 (function () { var st = document.createElement('style'); st.textContent =
   '#opnHr{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(8,6,14,.72)}' +
   '#opnHr .hrbox{width:352px;max-height:92%;overflow:auto;padding:12px 10px 14px;border-radius:14px;background:#17121f;border:2px solid #ffd84a;box-shadow:0 0 0 2px #000,0 8px 24px rgba(0,0,0,.6);text-align:center;color:#f4ead2}' +
@@ -10950,7 +10956,7 @@ function hrfFocus(on) { var g = $('#game'); if (!g) return;
   if (on) { HRF.on = 1; hrfRamp(0.2, 150); hrfCss(1); hrfAudio(1); g.classList.add('hrfocus'); ev('hr:focus:in'); }
   else if (HRF.on) { HRF.on = 2; hrfRamp(1, 200); hrfCss(0); hrfAudio(0); g.classList.remove('hrfocus'); ev('hr:focus:out'); setTimeout(function () { if (HRF.on === 2) HRF.on = 0; }, 210); } }
 function hrfClose(instant) { var o = document.getElementById('opnHr'); if (o) { o.id = 'opnHrOut'; o.classList.add('out'); setTimeout(function () { o.remove(); }, instant ? 0 : 230); }
-  clearTimeout(HRF.wd); ST.hrOpen = 0; ST.busy = false; hrfFocus(0); }
+  clearTimeout(HRF.wd); if (instant) clearTimeout(HRF.nx); ST.hrOpen = 0; ST.busy = false; hrfFocus(0); }
 /* fan: at most 8 cards on screen (>= 44 px between centres on 390 px); more = the arc scrolls a card at a time */
 var HR_STEP8 = 5.0, HR_VIS = 8; /* pivot 580 px under the fan: 8 cards span the 390 px width with >= 44 px between centres */
 function hrfLayout(o, n, off) { var L = o.querySelectorAll('.hrs'), step = n > HR_VIS ? HR_STEP8 : n > 1 ? Math.min(9, HR_STEP8 * (HR_VIS - 1) * 0.83 / (n - 1)) : 0, a0 = -step * (n - 1) / 2 + (off || 0), lim = step * (HR_VIS - 1) / 2 + 0.01;
@@ -10972,15 +10978,17 @@ function hrfPick(id, src) { var b = ST.b; if (!b || !document.getElementById('op
     void fl.offsetWidth; requestAnimationFrame(function () { fl.style.transition = 'transform .13s cubic-bezier(.5,0,.8,.4)'; fl.style.transform = 'translate(' + (z.x + z.w / 2 - cx).toFixed(1) + 'px,' + (z.y + z.h / 2 - cy).toFixed(1) + 'px) rotate(0deg) scale(1)'; });
     setTimeout(function () { fl.remove(); tg.style.opacity = ''; hrfSlam(tg, inst); }, 150); }
   else if (tg) hrfSlam(tg, inst);
+  if ((b.hrPicks || []).length < opnHrNeed()) { ST.busy = true; ST.hrOpen = 1; HRF.nx = setTimeout(function () { if (ST.b === b && !b.over && ST.inGame) hrfOpen(2); else { ST.busy = false; ST.hrOpen = 0; } }, 640); } /* GGD-357: Ace = a second, normal pick */
   return true; }
 function hrfSlam(tg, inst) { tg.classList.add('hrslam'); var fx = document.createElement('i'); fx.className = 'hrwf'; tg.appendChild(fx);
   try { AU.play('hit', { gain: 0.35, rate: 1.3 }); } catch (e) {} var hd = $('#hand'); if (hd) { hd.classList.remove('hrbump'); void hd.offsetWidth; hd.classList.add('hrbump'); }
   if (inst.ace) { var gl = document.createElement('i'); gl.className = 'hrglint'; tg.appendChild(gl); setTimeout(function () { try { AU.play('tick', { gain: 0.5, rate: 1.7 }); } catch (e) {} }, 90); }
   setTimeout(function () { tg.classList.remove('hrslam'); if (hd) hd.classList.remove('hrbump'); [].slice.call(tg.querySelectorAll('.hrwf,.hrglint')).forEach(function (x) { x.remove(); }); ev('hr:slam:done'); }, 460); }
-function hrfStart(story) { if (!opnHrOk(story) || ST.b.hrAsk) return; ST.b.hrAsk = 1; if (document.getElementById('opnHr')) hrfClose(1);
-  var p = ST.b.s[0], seen = {}, L = []; p.hand.concat(p.deck).forEach(function (c) { if (c && c.id && !seen[c.id]) { seen[c.id] = 1; L.push(c); } }); if (!L.length) return;
-  var ace = opnGsk('ace'), o = document.createElement('div'); o.id = 'opnHr'; o.className = 'hrf' + (ace ? ' ace' : '') + (L.length >= HR_VIS ? ' big' : '');
-  o.innerHTML = '<i class="hrring"></i><b class="hrt">PICK ONE</b>' + (ace ? '<small>Marked: +3 and draw 1 when it lands</small>' : '') + '<div class="hrfan"></div>';
+function hrfStart(story) { if (!opnHrOk(story) || ST.b.hrAsk) return; ST.b.hrAsk = 1; if (!ST.b.hrPrep) { opnHrPrep(story); var h0 = $('#hand'); if (h0) h0.dataset.key = ''; render(); } hrfOpen(1); }
+function hrfOpen(nth) { if (document.getElementById('opnHr')) hrfClose(1);
+  var p = ST.b.s[0], pk = ST.b.hrPicks || [], seen = {}, L = []; p.hand.filter(function (c) { return pk.indexOf(c) < 0; }).concat(p.deck).forEach(function (c) { if (c && c.id && !seen[c.id]) { seen[c.id] = 1; L.push(c); } }); if (!L.length) { ST.busy = false; ST.hrOpen = 0; return; } /* the whole deck, one of each (GGD-357: minus what you already picked) */
+  var ace = opnGsk('ace') && nth === 1, o = document.createElement('div'); o.id = 'opnHr'; o.className = 'hrf' + (ace ? ' ace' : '') + (L.length >= HR_VIS ? ' big' : '');
+  o.innerHTML = '<i class="hrring"></i><b class="hrt">' + (nth > 1 ? 'PICK ONE MORE' : 'PICK ONE') + '</b>' + (ace ? '<small>Marked: +3 and draw 1 when it lands</small>' : '') + '<div class="hrfan"></div>';
   var fan = o.querySelector('.hrfan'), n = L.length, off = 0, drag = null, moved = 0;
   var hot = null, setHot = function (e) { if (hot === e) return; if (hot) hot.closest('.hrs').classList.remove('hot'); hot = e; if (e) { e.closest('.hrs').classList.add('hot'); try { AU.play('tick', { gain: 0.25, rate: 1.4 }); } catch (eA) {} } };
   L.forEach(function (c, i) { var s = document.createElement('div'); s.className = 'hrs'; var w = document.createElement('div'); w.className = 'hrw'; w.style.setProperty('--d', (i * 16) + 'ms'); var e = cardEl(c, 'hand'); e.classList.add('hrc'); e.classList.remove('deal'); e.style.animationDelay = (i * 16) + 'ms'; var sw = document.createElement('i'); sw.className = 'hrsw'; e.appendChild(sw); w.appendChild(e); s.appendChild(w); fan.appendChild(s);
@@ -11000,8 +11008,8 @@ function hrfStart(story) { if (!opnHrOk(story) || ST.b.hrAsk) return; ST.b.hrAsk
   ($('#game') || document.body).appendChild(o); ST.hrOpen = 1; ST.busy = true; hrfFocus(1);
   try { AU.play('whoosh', { gain: 0.3, rate: 0.62 }); AU.play('deal', { gain: 0.7 }); } catch (e) {}
   (function wd() { HRF.wd = setTimeout(function () { if (!document.getElementById('opnHr')) return; if (!ST.b || ST.b.over || !ST.inGame) { hrfClose(1); return; } wd(); }, 700); })();
-  ev('match:hr:open:' + L.length); }
-if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.pick = function (id) { var e = document.querySelector('#opnHr .hrc[data-id="' + id + '"]'); return hrfPick(id, e); }; root.FFF_OPN_HR.close = function () { hrfClose(1); }; root.FFF_OPN_HR.focus = function () { return HRF.on; }; }
+  ev('match:hr:open' + (nth > 1 ? nth : '') + ':' + L.length); }
+if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = opnHrNeed; root.FFF_OPN_HR.pick = function (id) { var e = document.querySelector('#opnHr .hrc[data-id="' + id + '"]'); return hrfPick(id, e); }; root.FFF_OPN_HR.close = function () { hrfClose(1); }; root.FFF_OPN_HR.focus = function () { return HRF.on; }; }
 (function () { var st = document.createElement('style'); st.textContent =
   '#opnHr,#opnHrOut{position:absolute;inset:0;z-index:60;pointer-events:auto;background:radial-gradient(ellipse 78% 62% at 50% 58%,rgba(8,6,14,.08) 0,rgba(8,6,14,.55) 62%,rgba(4,3,8,.86) 100%);animation:hrfIn .15s ease-out both}' +
   '#opnHrOut{pointer-events:none;animation:hrfOut .2s ease-in both}#opnHrOut .hrs{transition:opacity .12s}#opnHrOut.hrf .hrc:not(.on){opacity:0;transition:opacity .1s}#opnHrOut .hrc.on{opacity:0}' +
@@ -44479,8 +44487,8 @@ var OPN_CX = {
     when: [['Every fight', 'bosses included'], ['Pick', '1 card from your deck'], ['Rest of the hand', '4 at random, then your 2 swaps'], ['Waves', 'the first wave only']],
     note: 'Later hands draw as normal.', quote: 'The house doesn\u2019t gamble.' },
   ace: { n: ['Ace Up the Sleeve'], by: 'Jin', ico: 'card', lv: 'Upgrade',
-    explain: 'Jin marks the card you pick with a nick in the corner. When it lands, it hits harder and you draw another.',
-    when: [['Marked', 'the card you pick (gold corner nick)'], ['When it lands', '+3 damage and draw 1'], ['Limit', 'one extra draw a turn'], ['The mark', 'stays all fight']],
+    explain: 'You pick two cards for your opening hand instead of one, and three come at random. Jin marks your first pick with a nick in the corner. When it lands, it hits harder and you draw another.',
+    when: [['Picks', '2 cards, then 3 at random'], ['Marked', 'your first pick (gold nick, all fight)'], ['When it lands', '+3 damage and draw 1'], ['Limit', 'one extra draw a turn']],
     note: 'Nothing on a miss, a dodge or a full block.', quote: 'Never play a card you didn\u2019t mark.' }
 };
 var OPN_ICO = { spark: '<circle cx="24" cy="24" r="4" fill="#ffd75a"/><path stroke="#ffd75a" stroke-width="3" stroke-linecap="round" d="M24 8v7M24 33v7M8 24h7M33 24h7M13 13l5 5M30 30l5 5M35 13l-5 5M18 30l-5 5"/>',
