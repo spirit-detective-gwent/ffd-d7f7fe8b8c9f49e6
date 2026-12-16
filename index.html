@@ -76851,7 +76851,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
 
   /* t2600u (Erik, Dec 16, 2026): while ANY bond moment is up (prompt, press, outcome; every moment, present and future) every talk bubble, interact marker and dev/debug button is hidden, and they come back after.
    * body.bmon is set by bmPlay for the whole moment; body:has(#bmx) covers a press opened on its own (press_check, BM.dev). press_check P9 fails if any of these show. */
-  var BM_HIDE_SEL = ['.wtag', '.qmark', '.markb', '.opnmark', '.betmark', '#bkbtn', '#bkit', '[data-dev-ui]'];
+  var BM_HIDE_SEL = ['.wtag', '.qmark', '.markb', '.opnmark', '.betmark', '#bkbtn', '#bkit', '[data-dev-ui]', '[data-dev]', '.dev', '.debug', '.devbtn', '.dev-btn', '.dbg', '#evbtn', '#devbtn', '[id^="debug"]', '[class*="debug"]'];
   function bmHideCss() { if (document.getElementById('bmhidecss')) return; var s = document.createElement('style'); s.id = 'bmhidecss'; s.textContent = BM_HIDE_SEL.map(function (q) { return 'body.bmon ' + q + ',body:has(#bmx) ' + q; }).join(',') + '{visibility:hidden!important;pointer-events:none!important}'; document.head.appendChild(s); }
   function bmHideOn(on) { try { bmHideCss(); document.body.classList.toggle('bmon', !!on); } catch (e) {} }
   try { bmHideCss(); } catch (eH) {}
