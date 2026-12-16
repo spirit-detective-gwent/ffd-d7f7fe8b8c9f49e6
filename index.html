@@ -68859,11 +68859,12 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   P6.innerBack.karaB = function () { enterRoom('kara', [540, 300, 0]); };
   P6.innerBack.karaV = function () { enterRoom('kara', [1030, 300, 0]); };
 
-  VO.karaIn = V3([['j6_sayo', 'Welcome to Karaoke Kitsune! One song, \u00a5' + KARA_PRICE + '. Booth two is open.']], {
+  function karaInMk() { return V3([['j6_sayo', 'Welcome to Karaoke Kitsune! One song, \u00a5' + kp() + '. Booth two is open.']], {
     fierce: [['ryo', 'Booth four. Who\u2019s in it?'], ['j6_sayo', '\u2026Reserved. A regular. Please don\u2019t.']],
     strategic: [['aoi', 'Booth four is taken tonight?'], ['j6_sayo', 'Every night. He books it by the month.']],
     balanced: [['ryo', 'Busy night?'], ['j6_sayo', 'Booth four is always busy. Listen.'], ['', '<p class="dim">From behind the gold door, a man\u2019s voice, heavy and off-key, carries over the music.</p>']]
-  }, []);
+  }, []); }
+  Object.defineProperty(VO, 'karaIn', { get: karaInMk, set: function () {}, configurable: true }); /* GGD-391: the first-visit price follows the markup too */
   Object.defineProperty(VO, 'karaIn2', { get: function () { return [['j6_sayo', 'Booth two\u2019s yours. \u00a5' + kp() + ' a song.']]; }, set: function () {}, configurable: true });
   VO.b3 = [['', '<p class="dim">\u4f7f\u7528\u4e2d. Through the slit window: four office workers, ties around their heads, singing like a funeral.</p>']];
   VO.b4Shut = [['j6_sayo', 'That\u2019s a VIP booth. Members only.']];
