@@ -19861,6 +19861,7 @@ function zoneLvNow(z, ring) { if (!xpCh1()) { var b0 = LV0.zone[z] || 1; if (min
   if (!xpGrind() && miniOf(z) && beaten(z)) return { b: LV.calm, calm: true }; return { b: (LV.zone[z] || 1) + (ring ? LV.ring : 0) }; }
 function playerLv() { return STORY && STORY.bondLv ? STORY.bondLv(SAVE) : 1; }
 function foeLv(q) { if (q.lv != null) return q.lv; var I = W.inside, o;
+  if (!xpCh1() && typeof xp2Ch2 === 'function' && xp2Ch2() && typeof c2ArcLv === 'function') { q.lv = c2ManLv(c2ArcLv({ c2arc: q.c2arc }), q.key || q.id || ''); return q.lv; } /* GGD-218: Ch2 men = the fight's own level (5 + rival arcs down, +1 at 40% fixed per man), never Ch1's LV0 */
   if (I && INT[I.id] && INT[I.id].dg) o = dgLvNow(INT[I.id].dg);
   else o = zoneLvNow(zoneOf(q.hx != null ? q.hx : q.s.x, q.hy != null ? q.hy : q.s.y), q.ring);
   q.lv = Math.max(1, o.b + (!o.calm && Math.random() < (root.FFF_LV_VARY != null ? root.FFF_LV_VARY : LV.vary) ? 1 : 0)); return q.lv; }
@@ -20439,7 +20440,22 @@ function c2xpS() { var S = SAVE.c2xp && typeof SAVE.c2xp === 'object' ? SAVE.c2x
 function c2ArcOf(c) { c = c || {}; if (c.c2arc && XP3.ARC[c.c2arc] != null) return c.c2arc; if (c.c2boss) return 'kagero';
   var e = {}; try { e = (typeof c2S === 'function' && c2S().e) || {}; } catch (eA) {}
   if (!e.seal_depot) return 'masa'; if (!e.seal_sento) return 'goda'; if (!e.seal_game) return 'jin'; if (e.seal_arcade) return 'tower'; return (c.casino || c.c2casino || c.ckOffice) ? 'tetsu' : 'nails'; }
-function c2ArcLv(c) { var v = XP3.ARC[c2ArcOf(c)]; return v != null ? v : 5; }
+/* GGD-218 (Erik, Dec 12 2026): Ch2 level pacing by how many rival boss arcs are down, in whatever order the route takes them
+ * (Nails' route: Masa, Goda, Jin). A rival's streets, alleys and base men sit at 5 + the rival arcs cleared before his
+ * (1st rival Lv 5, 2nd Lv 6, 3rd Lv 7); his lieutenants and the boss himself at that + 1. e.arcOrd keeps the order the seals fell in
+ * (an older save with several seals and no record takes Nails' order). The arcs after the three rivals keep XP3.ARC (Tetsu 8, Nails / tower 9, Kagero 10).
+ * The world level (foeLv: ambush / koGap), the fight level (FFF_DIFF.lvls) and the XP level (xpWin2) all read this, so a Ch2 man is never
+ * back on Ch1's LV0 table. */
+var C2RIV = { masa: 'depot', goda: 'sento', jin: 'game' }, C2RIV_XP = [35, 40, 45];
+function c2ArcOrd() { var e = {}; try { e = c2S().e || {}; } catch (eS) { return []; } var o = Array.isArray(e.arcOrd) ? e.arcOrd.filter(function (k) { return C2RIV[k] && e['seal_' + C2RIV[k]]; }) : [];
+  ['masa', 'goda', 'jin'].forEach(function (k) { if (e['seal_' + C2RIV[k]] && o.indexOf(k) < 0) o.push(k); });
+  if (!Array.isArray(e.arcOrd) || e.arcOrd.join() !== o.join()) e.arcOrd = o.slice(); return o; }
+function clearedBossArcs() { return c2ArcOrd().length; }
+function c2RivalIdx(k) { var o = c2ArcOrd(), i = o.indexOf(k); return i >= 0 ? i : o.length; }
+function c2Lvl(kind, rival) { var b = 5 + (rival && C2RIV[rival] ? c2RivalIdx(rival) : clearedBossArcs()); return b + (kind === 'boss' || kind === 'lt' ? 1 : 0); }
+function c2ArcLv(c) { var a = c2ArcOf(c); if (C2RIV[a]) return c2Lvl('man', a); var v = XP3.ARC[a]; return v != null ? v : 5; }
+function c2BossLv(bo, a) { if (!bo) return a; if (C2RIV[bo[0]]) return c2Lvl('boss', bo[0]); return (XP3.ARC[bo[0]] != null ? XP3.ARC[bo[0]] : a) + (bo[0] === 'kagero' ? 0 : 1); }
+function c2BossXp(bo) { return C2RIV[bo[0]] ? C2RIV_XP[Math.min(2, c2RivalIdx(bo[0]))] : bo[1]; }
 function c2ManLv(a, key) { var h = 7, s = String(key == null ? '' : key); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return a + ((Math.abs(h) % 100) < XP3.VARY * 100 ? 1 : 0); }
 function c2LtOf(c) { var n = String(c.c2lt || c.j6nm || '').toLowerCase().replace(/[^a-z]/g, ''); return XP3.LT[n] != null ? n : null; }
 function xpFoe3(L, pl, g, mult) { var d = pl - L, b = XP3.BASE[Math.max(5, Math.min(11, L | 0))]; if (d >= 2) return 1; return Math.max(1, b * g * (d === 1 ? 0.5 : 1) * mult); }
@@ -20452,11 +20468,11 @@ function c2xpRep(c, K) { if (c.c2rep) return true; var S = c2xpS(), all = [c.dgk
 function xpWin2(st, res) { var c = st.ctx || {}, gr = xpGrind(), pl = playerLv(), gk = st.grade && st.grade.k, g = XP2.GM[gk] != null ? XP2.GM[gk] : 0.75, half = gr ? XP3.G_HALF : 1,
     nf = (st.foes || []).length || 1, n = 0, kind = 'roam', rep = false, L = [], a = c2ArcLv(c), S = c2xpS(), B = STORY.bond(SAVE), lt = c2LtOf(c), bo = st.mini && XP3.BOSS[st.mini];
   if (c.c2spar || c.matspar) { kind = 'spar'; n = 0; }
-  else if (bo && res.firstMini) { kind = 'boss1'; n = bo[1] * half; a = (XP3.ARC[bo[0]] != null ? XP3.ARC[bo[0]] : a) + (bo[0] === 'kagero' ? 0 : 1); L = [a]; }
+  else if (bo && res.firstMini) { kind = 'boss1'; n = c2BossXp(bo) * half; a = c2BossLv(bo, a); L = [a]; } /* GGD-218: by the order the rivals fall */
   else if (lt && !S.lt[lt]) { kind = 'lt1'; n = XP3.LT[lt] * half; S.lt[lt] = 1; L = [a + 1]; }
   else if (c.amb && c.amb.ko) { kind = 'ko'; n = nf; }
   else { var K = c2xpKeys(c, nf); rep = c2xpRep(c, K);
-    if (bo || lt || st.mini) { kind = 'boss'; rep = true; if (bo) a = (XP3.ARC[bo[0]] != null ? XP3.ARC[bo[0]] : a) + (bo[0] === 'kagero' ? 0 : 1); else a = a + 1; for (var j = 0; j < nf; j++) L.push(a); }
+    if (bo || lt || st.mini) { kind = 'boss'; rep = true; if (bo) a = c2BossLv(bo, a); else a = a + 1; for (var j = 0; j < nf; j++) L.push(a); }
     else { kind = c.c2fac ? 'chain' : rep ? 'repeat' : 'fight'; for (var i = 0; i < nf; i++) L.push(c2ManLv(a, K[i])); }
     var mult = gr && rep ? XP3.G_REP : 1; L.forEach(function (lv) { n += xpFoe3(lv, pl, g, mult); }); K.forEach(function (k) { S.k[k] = 1; }); }
   var kd = !!(SAVE.mb && SAVE.mb.c2_boss);
@@ -20485,7 +20501,7 @@ root.FFF_DIFF = (function () {
     if (!xp2Ch2()) return { ch: 0, L: [] };
     if (c.banF || c.banRe || c.enfDoom) { for (i = 0; i < n; i++) L.push(10); return { ch: 2, L: L }; }
     var a = c2ArcLv(c), bo = st.mini && XP3.BOSS[st.mini], lt = c2LtOf(c), K = c2xpKeys(c, n);
-    if (bo) a = (XP3.ARC[bo[0]] != null ? XP3.ARC[bo[0]] : a) + (bo[0] === 'kagero' ? 0 : 1);
+    if (bo) a = c2BossLv(bo, a);
     for (i = 0; i < n; i++) L.push(bo ? a : lt ? a + 1 : c2ManLv(a, K[i])); return { ch: 2, L: L }; }
   function steps(st, n) { var t = tier(); if ((t !== 'strong' && t !== 'max') || skip(st)) return []; var o = lvls(st, n);
     return o.L.map(function (l) { return o.ch === 1 ? (l >= 4 ? 1 : 0) : o.ch === 2 ? (l >= 9 ? 2 : l >= 7 ? 1 : 0) : 0; }); }
@@ -32750,7 +32766,7 @@ function c2LmOpen(k) { var S = c2S(); if (k === 'roof') return c2Seals() >= C2LM
 /* GGD-362 boss door hint (mock363 F, Erik approved): only while Ryo is near an open boss landmark door in the Ch2 town whose boss is still up.
  * Recommended = the boss's fixed level - 1 (Masa Lv 6 -> 5). Amber when the party is under it, gold "Ready" at or above. Bosses never scale. */
 var BDH = { el: null, k: '' };
-function bdhBossLv(k) { var L = C2LM[k], b = L && XP3.BOSS[L.boss]; if (!b) return 0; return (XP3.ARC[b[0]] != null ? XP3.ARC[b[0]] : 5) + (b[0] === 'kagero' ? 0 : 1); }
+function bdhBossLv(k) { var L = C2LM[k], b = L && XP3.BOSS[L.boss]; if (!b) return 0; return c2BossLv(b, 5); } /* GGD-218: the shared helper (by the order the rivals fall) */
 function bdhTick() { try { var show = null, bd = 1e9;
   if (W.on && !W.dlg && !W.cut && W.ryo && c2On() && c2Room() === 'town' && !document.querySelector('#game.on,#wpause.on')) {
     Object.keys(C2LM).forEach(function (k) { var L = C2LM[k]; if (!L.boss || (SAVE.mb && SAVE.mb[L.boss]) || !c2LmOpen(k)) return; var D = c2DoorOf(k); if (!D || !D.r) return;
@@ -84675,7 +84691,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
           W.jrBusy = 1; later(700, function () { W.jrBusy = 0; collFight(C); }); } return; }
       C.t -= dt; if (C.t <= 0 && !C.s.jrWalk) { C.t = 0.6; var a = Math.atan2(r.y - C.s.y, r.x - C.s.x), step = Math.min(d - 60, 180), tx = C.s.x + Math.cos(a) * step, ty = C.s.y + Math.sin(a) * step;
         try { var P = c2Ok(tx, ty, C.s.x, C.s.y); tx = P[0]; ty = P[1]; } catch (e) {} C.s.jrWalk = 1; c2Walk(C.s, tx, ty, 120, function () { C.s.jrWalk = 0; }); } } }
-  function crewFight(cr, live) { var c = cr.c, rk = CUR.key, sid = streetOf(rk); var lv = c.lead ? 6 : 5;
+  function crewFight(cr, live) { var c = cr.c, rk = CUR.key, sid = streetOf(rk); var lv = typeof c2Lvl === 'function' ? c2Lvl(c.lead ? 'lt' : 'man') : (c.lead ? 6 : 5); /* GGD-218 */
     startFight(live.map(function (s) { return s.jrId; }), { jrk: 'crew', jr: { rk: rk, c: c.id }, rule: c.rule, dgks: live.map(function (s) { return s.jrKey; }), dgm: sid ? STREETS[sid].dgm : (W.inside && W.inside.id), c2pos: live.map(function (s) { return [s.jrId, s.x, s.y]; }) }, c.lead ? 5 : lv); }
   function collFight(C) { var rk = CUR.key, sid = streetOf(rk); startFight([HUS], { jrk: 'coll', jr: { rk: rk, c: C.c.id }, rule: C.c.rule, dgks: [C.s.jrKey], dgm: sid ? STREETS[sid].dgm : (W.inside && W.inside.id), c2pos: [[HUS, C.s.x, C.s.y]] }, 5); }
   /* after each fight */
