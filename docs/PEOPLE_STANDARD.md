@@ -135,8 +135,11 @@ The rules for this chapter live in `tools/people_check/chapters.json`. A later c
 11. **Halos and stray pixels (C11):** no faint fringe and no loose specks.
 12. **Copy-paste animation (C12):** frames in a row must differ; no frozen rows.
 13. **Body build fit (C13):** an enemy's stand sheet carries a build in `tools/body_builds/builds.json` and fits it (see Body builds below).
+14. **Outfit match across facings (C14, FAIL):** (Erik, Dec 16, 2026, t2589u.) Every facing row keeps the character's own outfit from their normal sprite: a long coat stays a long coat from the side and back, it can't shrink to a flap over bare legs. The check compares each row to the same facing of the idle/walk/run sheet: garment colours in the lower body and where the hem ends.
+15. **Shape and style match (C15, WARN):** (Erik, Dec 16, 2026, t2589u.) Limbs keep the original's thickness, taper and folds, with no stray lumps or discs. The script only has a tripwire: a row drawn with a much heavier outline AND much flatter fills than the original prints WARN "possible tube limbs/flat fill". A WARN never blocks, but it must be looked at by eye.
+16. **By eye, every new or changed person sheet (manual, required with or without a C15 WARN):** put each row beside the same facing of the original (the review sheet does this) and check: limbs are not uniform round tubes with capped ends; limb shading has the original's folds, not a flat gradient; no stray lump on a thin neck (a topknot or foot as a ball on a stick) and no big round disc over the chest, back or face that the original doesn't have.
 
-After changing the tool, run `python3 tools/sprite_check/selftest.py`: it damages a clean sheet once per check and proves each one FAILs.
+After changing the tool, run `python3 tools/sprite_check/selftest.py`: it damages a clean sheet once per check and proves each one FAILs (C15 WARNs).
 
 ---
 
@@ -164,6 +167,7 @@ Game px, as drawn (sheet px x 86 x k / 272). The exact bands, feet gap and every
 
 Newest first. Add a dated rule here every time Erik catches a people problem.
 
+- **Dec 16, 2026: Tube limbs and a shrinking coat passed every script; caught by eye.** The other bot's redrawn Gray Coat attack/smash frames had uniform tube arms and a long coat that shrank to a flap over bare legs in the side rows, and Gōda's crawl had a ball-on-a-stick lump and a big disc; sprite_check C1-C13 passed them all. Added C14 (outfit match, FAIL), C15 (heavy outline + flat fill, WARN) and the by-eye limb/lump/disc check. Sprite frame quality items 14-16.
 - **Dec 14, 2026: A hand-held item is unique to its person.** Erik saw every resident near Gōda's street holding the same basket. It is Gōda's possessed look, so it stays on every citizen he controls (and nobody else); any other repeated item fails. Gōda's talk text now calls it "a basket of steaming roots". Core 9, check H2.
 - **Dec 14, 2026: Shops have their own fixed regulars; a named person lives in exactly one place.** No street resident also appears inside a shop. Each shop's regulars belong to that shop. Core 1 and 4, checks P4, R1, R2.
 - **Dec 14, 2026: Every street block has 2 to 3 fixed outdoor residents, 160 px apart.** The old rule was "at most 3, 90 px apart", which allowed empty blocks. Core 3, checks O1 to O3.

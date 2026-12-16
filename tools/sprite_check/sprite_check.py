@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """sprite_check.py - frame quality check for board sprites, sit sheets, lie strips and props (docs/PEOPLE_STANDARD.md, "Sprite frame quality").
 Usage: python3 tools/sprite_check/sprite_check.py <files or dirs> [--ref <original sheet>]... [--contact OUT.png] [--json OUT] [--only C1,C3] [-v]
-Report only: it never edits art. Exit 1 on any FAIL. Needs Python 3, numpy, scipy, Pillow.
+Report only: it never edits art. Exit 1 on any FAIL (WARN lines, from C15, never fail the run). Needs Python 3, numpy, scipy, Pillow.
 Every check names the file, row and frame. Thresholds live in sprite_check.json (never loosen them globally); a single frame may be exempted
 with a printed reason under "exemptions"."""
 import argparse, fnmatch, glob, json, os, re, sys
@@ -11,7 +11,7 @@ from scipy import ndimage as ndi
 
 HERE = os.path.dirname(os.path.abspath(__file__)); WT = os.path.abspath(os.path.join(HERE, '..', '..'))
 NAMES = {'C1': 'shrunk copy', 'C2': 'not fully drawn', 'C3': 'cut off', 'C4': 'broken / split', 'C5': 'discoloured', 'C6': 'fuzzy / blurry patch',
-         'C7': 'stretched limb', 'C8': 'floating held item', 'C9': 'feet jumping', 'C10': 'outline mismatch', 'C11': 'halo / stray pixels', 'C12': 'copy-paste (frozen) animation', 'C13': 'body build fit'}
+         'C7': 'stretched limb', 'C8': 'floating held item', 'C9': 'feet jumping', 'C10': 'outline mismatch', 'C11': 'halo / stray pixels', 'C12': 'copy-paste (frozen) animation', 'C13': 'body build fit', 'C14': 'outfit match across facings', 'C15': 'shape and style match'}
 FACING = ['front', 'left', 'right', 'back']
 STRUCT8 = np.ones((3, 3), bool)
 
@@ -162,6 +162,49 @@ def ref_stats(cfg, rn):
         apps = [appendages(f, cfg) / float(ref_max_h) for f in rn[:120]] if ref_max_h else []; ref_max_app = max(apps) if apps else None  # reach / standing height
     return refH, refS, refV, refD, rS_rng, rV_rng, ocol, refth, ref_max_app, ref_max_h
 
+# ---------------------------------------------------------------- C14 / C15 helpers (outfit and style match against the character's own original sheets)
+def _disk(r):
+    yy, xx = np.ogrid[-r:r + 1, -r:r + 1]; return (yy * yy + xx * xx) <= r * r
+def _bins(rgb):
+    hsv = hsv_of(rgb); hb = (hsv[:, 0] * 24).astype(int) % 24; sb = np.digitize(hsv[:, 1], [0.15, 0.4, 0.65]); vb = np.digitize(hsv[:, 2], [0.5, 0.7, 0.85]); return np.where(sb == 0, 0, hb), sb, vb
+def _band(f, refh, lo, hi):
+    yb = f.bbox[1]; return max(0, int(round(yb - hi * refh))), max(0, int(round(yb - lo * refh)))
+def garment_palette(rframes, refh, c):
+    """the colours of the original's garment: interior colours of the hip-to-knee band (c['garment_band'], fractions of standing height above the feet) that hold at least c['garment_share'] of it"""
+    cnt = np.zeros((24, 4, 4))
+    for f in rframes:
+        y0, y1 = _band(f, refh, *c['garment_band']); sel = ndi.binary_erosion(f.mask, iterations=2)[y0:y1]; rgb = f.arr[y0:y1][..., :3][sel]
+        if len(rgb): hb, sb, vb = _bins(rgb); np.add.at(cnt, (hb, sb, vb), 1)
+    if cnt.sum() == 0: return None
+    return dilate_hist((cnt / cnt.sum() >= c['garment_share']).astype(float)) > 0
+def garment_cov(f, refh, pal, c):
+    """share of the lower-body band (c['band']) that is in the garment colours"""
+    y0, y1 = _band(f, refh, *c['band']); sel = ndi.binary_erosion(f.mask, iterations=2)[y0:y1]; rgb = f.arr[y0:y1][..., :3][sel]
+    if len(rgb) < c['min_cov_px']: return None
+    hb, sb, vb = _bins(rgb); return float(pal[hb, sb, vb].mean())
+def garment_hem(f, refh, pal, c):
+    """how far above the feet the lowest row of garment colour ends, as a fraction of the original's standing height"""
+    H, W_ = f.mask.shape; hb, sb, vb = _bins(f.arr[..., :3].reshape(-1, 3)); ing = pal[hb, sb, vb].reshape(H, W_) & ndi.binary_erosion(f.mask, iterations=2)
+    ys = np.nonzero(ing.sum(1) >= c['hem_minpx'])[0]
+    return None if not len(ys) else (f.bbox[1] - (ys.max() + 1)) / float(refh)
+def style_measure(f, c):
+    """(outline weight in px, share of the 5 most common exact colours, dark share) of one frame. Outline weight = median thickness of the thin dark lines (dark pixels that are not part of a big dark area such as hair or a black coat)"""
+    m = f.mask; v = f.arr[..., :3].max(axis=2) / 255.0; dark = m & (v < c['dark_v']); thick = ndi.binary_opening(dark, _disk(3)); df = float(thick.sum()) / float(max(1, m.sum()))
+    ol = dark & ~ndi.binary_dilation(thick, _disk(1)); d = ndi.distance_transform_edt(ol); rid = (d >= ndi.maximum_filter(d, size=3)) & ol; t = 2 * d[rid]
+    th = float(np.median(t)) if len(t) >= c['min_ridge'] else None
+    rgb = f.arr[..., :3][ndi.binary_erosion(m, iterations=2)].astype(np.int64); code = rgb[:, 0] * 65536 + rgb[:, 1] * 256 + rgb[:, 2]
+    _, cnt = np.unique(code, return_counts=True); top5 = float(np.sort(cnt)[::-1][:5].sum()) / float(max(1, len(code)))
+    return th, top5, df
+def style_rows(frames, c):
+    """per facing row: (outline weight, flat-fill share, dark share, frame count), medians over the row"""
+    rows = {}
+    for f in frames:
+        if f.area >= c['min_area']: rows.setdefault(f.r, []).append(style_measure(f, c))
+    out = {}
+    for r, v in rows.items():
+        th = [x[0] for x in v if x[0]]; out[r] = (float(np.median(th)) if th else None, float(np.median([x[1] for x in v])), float(np.median([x[2] for x in v])), len(v))
+    return out
+
 # ---------------------------------------------------------------- the checker
 _BBMOD = None
 def _bb():
@@ -175,7 +218,7 @@ def _bb():
 
 class Checker:
     def __init__(s, cfg, world, refpaths):
-        s.cfg, s.world, s.refpaths, s.out = cfg, world, refpaths, []
+        s.cfg, s.world, s.refpaths, s.out = cfg, world, refpaths, []; s.warns = []
         s.cache = {}
     def exempt(s, path, fr, chk):
         base = os.path.basename(path)
@@ -192,6 +235,10 @@ class Checker:
             if not same and fr.nrows == 1: same = [g for g in s.cur_ref if g.area > 0 and g.nrows == 1 and g.c == min(fr.c, g.ncols - 1)]
             if same: ref = same[0].arr; ref_label = 'original %s %s' % (os.path.basename(same[0].file), same[0].key)
         s.out.append({'file': fr.file, 'frame': fr, 'check': chk, 'msg': msg, 'exempt': why, 'ref': ref, 'ref_label': ref_label})
+    def warn(s, fr, chk, msg):
+        """a WARN is printed (and written to --json with level WARN) but never fails the run (C15 tripwire)"""
+        if s.exempt(fr.file, fr, chk): return
+        s.warns.append({'file': fr.file, 'frame': fr, 'check': chk, 'msg': msg})
     def ref_frames(s, path):
         if s.refpaths: paths, found = s.refpaths, 'given --ref'
         else: found, paths = find_refs(path, s.cfg, s.world)
@@ -205,6 +252,12 @@ class Checker:
     def run_file(s, path, only):
         if only and only <= {'C13'}:                       # C13 alone needs no reference sheet: skip the slow reference statistics
             info = []; s.cur_ref = None; s.c13(path, load_frames(path, s.cfg), info); return info
+        if only and only <= {'C13', 'C14', 'C15'}:         # C14/C15 need the original sheets but not the colour/outline/stretch statistics: skip those
+            info = []; frames = load_frames(path, s.cfg); found, rpaths, ref = s.ref_frames(path); s.cur_ref = ref; rn = [f for f in ref if f.area > 0]
+            if 'C13' in only: s.c13(path, frames, info)
+            if 'C14' in only and rn and s.cfg.get('_kind') != 'prop': s.c14(path, frames, rpaths, info)
+            if 'C15' in only and rn and s.cfg.get('_kind') != 'prop': s.c15(path, frames, rn, rpaths, info)
+            return info
         cfg = s.cfg; frames = load_frames(path, cfg); found, rpaths, ref = s.ref_frames(path)
         s.cur_ref = ref; rn = [f for f in ref if f.area > 0]; live = [f for f in frames if f.area > 0]
         grid = frames[0].nrows * frames[0].ncols > 1
@@ -361,6 +414,9 @@ class Checker:
                     if touch < it.get('touch_px', 4): s.add(f, 'C8', 'held item (%s) does not touch a hand or arm (only %d hand px within %d px of it): it floats' % (it['name'], touch, it.get('touch', 3)))
         # ---- C13 body build fit (tools/body_builds; Erik, Dec 15, 2026, t2540u-t2542u)
         if want('C13'): s.c13(path, frames, info)
+        # ---- C14 outfit match across facings, C15 shape and style match (Erik, Dec 16, 2026; docs/PEOPLE_STANDARD.md items 8-9)
+        if want('C14') and figure and rn: s.c14(path, frames, rpaths, info)
+        if want('C15') and figure and rn: s.c15(path, frames, rn, rpaths, info)
         info += sorted(allowed_note)
         return info
 
@@ -383,6 +439,64 @@ class Checker:
         info.append('C13 %s = %s (%s): height %.1f, body width %.1f, feet gap %.1f game px at k %g' % (art, B['builds'][t['build']]['name'], t.get('role'), m['height_px'], m['body_width_px'], m['feet_gap_px'], t['draw_k']))
         byrc = {(f.r, f.c): f for f in frames}
         for row, msg in bb.fit(m, B['builds'][t['build']], B['check_rule']): s.add(byrc[(row, 0)], 'C13', msg)
+
+    def c14(s, path, frames, rpaths, info):
+        """OUTFIT MATCH: on an upright 4-row sheet, a facing row whose frames lose the character's own garment (long coat -> short flap over bare legs) vs the same facing of the original stand sheet"""
+        c = s.cfg['C14']
+        if frames[0].nrows != 4 or frames[0].ncols < 4: return
+        stand = [p for p in rpaths if re.search(r'_(idle|walk|run)\.webp$', p)][:c['max_ref_sheets']] or (list(s.refpaths)[:c['max_ref_sheets']] if s.refpaths else [])
+        if not stand: info.append('C14 skipped: no upright original (idle/walk/run sheet) to compare the outfit with (pass --ref <stand sheet>)'); return
+        ck = ('c14', tuple(stand))
+        if ck not in s.cache:
+            rf = []
+            for p in stand: rf += [f for f in load_frames(p, s.cfg) if f.area > 0]
+            val = None
+            if rf and rf[0].nrows == 4 and any(f.r == 0 for f in rf):
+                refh = float(np.median([f.h for f in rf if f.r == 0])); st = {}
+                for r in range(4):
+                    rr = [f for f in rf if f.r == r]
+                    if not rr: st = None; break
+                    pal = garment_palette(rr, refh, c)
+                    if pal is None: st = None; break
+                    cv = [x for x in (garment_cov(f, refh, pal, c) for f in rr) if x is not None]; hm = [x for x in (garment_hem(f, refh, pal, c) for f in rr) if x is not None]
+                    if not cv: st = None; break
+                    st[r] = (pal, min(cv), max(hm) if hm else None, float(np.median(cv)))
+                if st: val = (refh, st)
+            s.cache[ck] = val
+        if not s.cache[ck]: info.append('C14 skipped: no usable upright reference (idle/walk/run) with a garment'); return
+        refh, st = s.cache[ck]
+        for r in range(4):
+            pal, rcov, rhem, rmed = st[r]; ev = []
+            for f in frames:
+                if f.r != r or f.area == 0 or f.h / refh < c['upright_min']: continue
+                cv = garment_cov(f, refh, pal, c); hm = garment_hem(f, refh, pal, c)
+                if cv is None or hm is None or rhem is None: continue
+                ev.append((f, rmed - cv, hm - rhem, cv))
+            if len(ev) < c['min_frames']: continue
+            bad = [x for x in ev if x[1] >= c['cov_drop'] and x[2] >= c['hem_rise']]
+            if len(bad) >= c['row_frac'] * len(ev):
+                for f, dr, hr, cv in bad:
+                    s.add(f, 'C14', 'the %s facing loses the outfit: the garment colours cover %.0f%% of the lower body (original median %.0f%%, down %.0f points) and its hem ends %.0f%% of the standing height higher than the original (limits: down %.0f points AND up %.0f%%; %d of %d upright frames of this row)' % (FACING[r], 100 * cv, 100 * rmed, 100 * dr, 100 * hr, 100 * c['cov_drop'], 100 * c['hem_rise'], len(bad), len(ev)))
+
+    def c15(s, path, frames, rn, rpaths, info):
+        """STYLE MATCH (WARN only, never a FAIL): a facing row drawn with a heavier outline AND flatter fills than the character's own original sheets (the procedural tube-limb look)"""
+        c = s.cfg['C15']; live = [f for f in frames if f.area >= c['min_area']]
+        if not live or not rn: return
+        ck = ('c15', tuple(rpaths) if rpaths else ('given',))
+        if ck not in s.cache: s.cache[ck] = style_rows(rn, c)
+        a = s.cache[ck]; pooled = [x[0] for x in a.values() if x[0]]
+        if not pooled: info.append('C15 skipped: the original sheets have no measurable outline (all-dark outfit)'); return
+        b = style_rows(frames, c)
+        for r, (th, t5, df, k) in sorted(b.items()):
+            if th is None or k < c['min_frames']: continue
+            if r in a and a[r][0] and a[r][3] >= c['ref_row_min']: rth, rt5, rdf = a[r][0], a[r][1], a[r][2]; rl = 'the same facing of the original'
+            else: rth = float(np.median(pooled)); rt5 = float(np.median([x[1] for x in a.values()])); rdf = float(np.median([x[2] for x in a.values()])); rl = 'the original sheets (all facings)'
+            if max(df, rdf) >= c['dark_max']: continue          # mostly black clothes/hair: the thin outline cannot be measured, so the check does not judge it
+            ro, rf_ = th / rth, t5 / max(rt5, 1e-6)
+            if ro >= c['outline_ratio'] and rf_ >= c['flat_ratio']:
+                for f in frames:
+                    if f.r == r and f.area >= c['min_area']:
+                        s.warn(f, 'C15', 'possible tube limbs/flat fill: check limb thickness, stray lumps and discs by eye against the original. The %s facing has an outline %.2fx as heavy as %s (%.1f vs %.1f px, tripwire %.2fx) AND fills %.2fx as flat (share of the 5 commonest colours, tripwire %.1fx)' % (FACING[r] if frames[0].nrows == 4 else 'strip', ro, rl, th, rth, c['outline_ratio'], rf_, c['flat_ratio']))
 
 def straight_cut(f, cfg):
     """a long perfectly straight, un-outlined edge on the figure = a part was cut off with a hard line (e.g. a forearm sliced at the shoulder)"""
@@ -520,14 +634,17 @@ def main(argv=None):
     for p, i_ in infos: print('INFO   %s: %s' % (os.path.relpath(p), i_))
     for x in ex: print('EXEMPT %-4s %s %s: %s  [reason: %s]' % (x['check'], os.path.relpath(x['file']), x['frame'].label, x['msg'], x['exempt']))
     for x in sorted(fails, key=lambda x: (x['file'], x['frame'].r, x['frame'].c, x['check'])): print('FAIL   %-4s %-24s %s: %s' % (x['check'], NAMES[x['check']], os.path.relpath(x['file']) + ' ' + x['frame'].label, x['msg']))
+    for x in sorted(ck.warns, key=lambda x: (x['file'], x['frame'].r, x['frame'].c)): print('WARN   %-4s %-24s %s: %s' % (x['check'], NAMES[x['check']], os.path.relpath(x['file']) + ' ' + x['frame'].label, x['msg']))
     bad_files = sorted(set(x['file'] for x in fails)); print('\n%d file(s) checked, %d FAIL in %d file(s), %d exempt, %d clean' % (len(files), len(fails), len(bad_files), len(ex), len(files) - len(bad_files)))
     byc = {}; [byc.__setitem__(x['check'], byc.get(x['check'], 0) + 1) for x in fails]
+    if ck.warns: print('WARNs (not failures, check by eye): %d frame(s) in %d file(s): %s' % (len(ck.warns), len(set(x['file'] for x in ck.warns)), ', '.join(sorted(set(x['check'] for x in ck.warns)))))
     if byc: print('FAILs by check: ' + ', '.join('%s %s=%d' % (k, NAMES[k], v) for k, v in sorted(byc.items(), key=lambda kv: int(kv[0][1:]))))
     if a.verbose:
         for p in files:
             if p not in bad_files: print('PASS   ' + os.path.relpath(p))
     if a.json:
-        json.dump([{'file': x['file'], 'frame': x['frame'].key, 'label': x['frame'].label, 'check': x['check'], 'msg': x['msg'], 'exempt': x['exempt']} for x in ck.out], open(a.json, 'w'), indent=1)
+        json.dump([{'file': x['file'], 'frame': x['frame'].key, 'label': x['frame'].label, 'check': x['check'], 'msg': x['msg'], 'exempt': x['exempt']} for x in ck.out] +
+                  [{'file': x['file'], 'frame': x['frame'].key, 'label': x['frame'].label, 'check': x['check'], 'msg': x['msg'], 'exempt': None, 'level': 'WARN'} for x in ck.warns], open(a.json, 'w'), indent=1)
     c = contact(fails, a.contact, cfg)
     if c: print('FAIL contact sheet: ' + c)
     rv = review(fails, a.review, cfg)

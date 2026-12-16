@@ -357,13 +357,54 @@
    "check": "C13",
    "reason": "LEGACY shipped Bouncer K look: its side rows stand 4.2 to 4.7% taller than the front (a pose difference); fix on the next redraw"
   },
-  {"file": "c2_toll_lookout_clip_move.webp", "frame": "r0c3", "check": "C2", "reason": "the Whistle frame draws two thin sound-wave arcs beside the whistle; the 10 px outer arc reads as a straight cut edge to C2. It is a drawn mark, not a sliced body part or item"},
-  {"file": "c2_toll_lookout_fig_down.webp", "frame": "*", "check": "C5", "reason": "the painted down figure is drawn a little more saturated than the idle sheet (mean S 0.385, same as the lie strip 0.384; limit 0.37); the colours are the same cap, jacket and trousers"}
+  {
+   "file": "c2_toll_lookout_clip_move.webp",
+   "frame": "r0c3",
+   "check": "C2",
+   "reason": "the Whistle frame draws two thin sound-wave arcs beside the whistle; the 10 px outer arc reads as a straight cut edge to C2. It is a drawn mark, not a sliced body part or item"
+  },
+  {
+   "file": "c2_toll_lookout_fig_down.webp",
+   "frame": "*",
+   "check": "C5",
+   "reason": "the painted down figure is drawn a little more saturated than the idle sheet (mean S 0.385, same as the lie strip 0.384; limit 0.37); the colours are the same cap, jacket and trousers"
+  }
  ],
  "C13": {
   "_doc": "body build fit (docs/PEOPLE_STANDARD.md, Body builds): an enemy stand sheet (idle, else walk, else run) is measured with tools/body_builds/measure.py and must sit inside its build bands in tools/body_builds/builds.json: height, body width (never the bbox), feet gap 0-6.5 game px, left/right/back height within 4% of the front. enemy_re = art ids that are enemies and so must carry a tag; not_enemy_re = citizens/staff/players sharing a prefix. References (players, staff) are skipped.",
   "builds": "tools/body_builds/builds.json",
   "enemy_re": "^(c2_|c3_|mb2_|mb3_|n13flip|n13sb|bully\\d|stu_|ns_hire|ns_kenta|chinpira|bouncer|hb_|gw_tsuge|hollow)",
   "not_enemy_re": "^(c2_(arcade|clinic|depot|game|gym|props|roof|sento|r\\d)|ck_)"
+ },
+ "C14": {
+  "_doc": "outfit match across facings (Erik, Dec 16, 2026, t2589u; PEOPLE_STANDARD item 8). Each facing row of a 4-row sheet vs the same facing of the character's idle/walk/run sheets. Garment colours = interior colours of garment_band (fractions of standing height above the feet) holding >= garment_share. A frame is flagged when the garment covers cov_drop less of the lower-body band than the original's median for that facing AND its hem ends hem_rise of standing height higher; the row FAILs when >= row_frac of its upright frames (height >= upright_min of standing) are flagged. Calibrated Dec 16, 2026: 0 FAILs on every shipped person sheet; see README for margins.",
+  "upright_min": 0.85,
+  "band": [
+   0.05,
+   0.3
+  ],
+  "garment_band": [
+   0.26,
+   0.6
+  ],
+  "garment_share": 0.1,
+  "hem_minpx": 4,
+  "min_cov_px": 30,
+  "cov_drop": 0.06,
+  "hem_rise": 0.05,
+  "row_frac": 0.5,
+  "min_frames": 2,
+  "max_ref_sheets": 3
+ },
+ "C15": {
+  "_doc": "shape and style match, WARN only (Erik, Dec 16, 2026; PEOPLE_STANDARD item 9). Per facing row: outline weight (median thickness of the thin dark lines) and fill flatness (share of the 5 commonest exact colours) vs the original sheets. WARN when both outline_ratio and flat_ratio are reached; rows that are mostly dark (dark share >= dark_max) are not judged. A proxy for tube limbs/flat fill: limb thickness, stray lumps and discs are checked by eye.",
+  "min_area": 600,
+  "dark_v": 0.22,
+  "min_ridge": 40,
+  "outline_ratio": 1.35,
+  "flat_ratio": 1.6,
+  "dark_max": 0.6,
+  "min_frames": 2,
+  "ref_row_min": 4
  }
 }

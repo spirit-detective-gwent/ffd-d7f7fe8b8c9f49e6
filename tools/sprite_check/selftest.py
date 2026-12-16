@@ -103,6 +103,29 @@ def main():
         hit = {x['frame'] for x in run(p, 'C13', []) if x['check'] == 'C13'}
         good = (hit == set()) if not want else want <= hit
         rows.append((name, 'C13', good, 'frames hit %s (wanted %s)' % (sorted(hit), sorted(want) or 'none'))); ok &= good
+    # C14 outfit match / C15 style tripwire (Erik, Dec 16, 2026): copies of the Gray Coat walk sheet (long coat), saved under its real name so its idle/walk originals are found
+    gw = Image.open(os.path.join(WORLD, 'c2_gray_walk.webp')).convert('RGBA'); GCW = gw.width // 8
+    def gcell(im, r, c): return im.crop((c * GCW, r * CH, (c + 1) * GCW, (r + 1) * CH))
+    def gput(im, r, c, fr): im.paste(Image.new('RGBA', (GCW, CH), (0, 0, 0, 0)), (c * GCW, r * CH)); im.alpha_composite(fr, (c * GCW, r * CH))
+    def t_coat(fr):
+        """the coat shrinks to a flap: the lower body (up to 30% of the figure height above the feet) is repainted inside its outline as navy trousers and shoes (colours the coat does not have)"""
+        a = np.asarray(fr).copy(); m = a[..., 3] >= 40; ys = np.nonzero(m)[0]; y1 = ys.max() + 1; h = y1 - ys.min()
+        band = np.zeros_like(m); band[int(y1 - 0.30 * h):y1] = True; sel = band & ndi.binary_erosion(m, iterations=2); a[sel, :3] = (52, 64, 120); return Image.fromarray(a)
+    def t_tube(fr):
+        """the procedural tube look: every dark line one pixel heavier and the fills posterised flat"""
+        a = np.asarray(fr).copy(); m = a[..., 3] >= 40; dark = m & (a[..., :3].max(axis=2) < 56); thick = ndi.binary_dilation(dark, iterations=1) & m
+        a[..., :3] = (a[..., :3] // 80) * 80 + 40; a[thick, :3] = (20, 16, 22); return Image.fromarray(a)
+    G = [('C14/C15 untouched Gray Coat walk', None, 'C14,C15', set(), set()), ('C14 coat shrinks on the left row', (1, t_coat), 'C14', {'r1c%d' % c for c in range(8)}, None),
+         ('C15 heavy outline + flat fill', (0, t_tube), 'C15', None, {'r0c%d' % c for c in range(8)})]
+    for i, (name, dmg, only, want14, want15) in enumerate(G):
+        im = gw.copy()
+        if dmg:
+            for cc in range(8): gput(im, dmg[0], cc, dmg[1](gcell(im, dmg[0], cc)))
+        d = os.path.join(tmp, 'g_%d' % i); os.makedirs(d, exist_ok=True); p = os.path.join(d, 'c2_gray_walk.webp'); im.save(p, lossless=True)
+        r = run(p, only, []); h14 = {x['frame'] for x in r if x['check'] == 'C14'}; h15 = {x['frame'] for x in r if x['check'] == 'C15' and x.get('level') == 'WARN'}
+        f15 = [x for x in r if x['check'] == 'C15' and x.get('level') != 'WARN']
+        good = not f15 and (want14 is None or (want14 <= h14 if want14 else not h14)) and (want15 is None or (want15 <= h15 if want15 else not h15))
+        rows.append((name, only, good, 'C14 FAIL frames %d, C15 WARN frames %d (C15 is never a FAIL: %s)' % (len(h14), len(h15), 'ok' if not f15 else 'BROKEN'))); ok &= good
     for n, c, g, d in rows: print('%-4s %-28s %-4s %s' % ('PASS' if g else 'FAIL', n, c, d))
     print('\nselftest %s (work files in %s)' % ('OK' if ok else 'FAILED', tmp)); return 0 if ok else 1
 
