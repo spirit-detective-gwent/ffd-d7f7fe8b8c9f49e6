@@ -1,0 +1,4 @@
+# generated output (GGD-397): never tracked
+tools/move_check/out/
+tools/cheapshot/coverage*.json
+tools/cheapshot/bodytypes.json
