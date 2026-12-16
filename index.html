@@ -22285,6 +22285,7 @@ var CHAR_INTRO = {
   mb2_game: { kind: 'mgs', name: 'High-Score Jin', sub: 'Game Center', tag: 'Don\u2019t touch another player\u2019s session.', who: 'jin', mood: 'calm' },
   mb2_sento: { kind: 'mgs', name: 'G\u014dda Daiz\u014d', sub: 'Bath Row', tag: 'The water remembers.', who: 'goda', mood: 'calm' },
   mb2_depot: { kind: 'mgs', name: 'Foreman Masa', sub: 'The Depot', tag: 'Off his dock, kid.', who: 'masa', mood: 'calm' },
+  gw_tsuge: { kind: 'mgs', name: 'Keeper Tsuge', sub: 'Crack Chamber', tag: 'He keeps the key.', who: 'gw_tsuge', mood: 'neutral' },
   c2_doorman: { kind: 'mgs', name: 'Kaneda', sub: 'Tower Doorman', tag: 'Nobody goes up without him.', who: 'kaneda', mood: 'calm' },
   c2_boss: { kind: 'mgs', name: 'Kager\u014d', sub: 'The Man on the Roof', tag: 'He has lived far too long.', who: 'kagero', mood: 'calm' },
   gouki: { kind: 'mgsbig', name: 'Gouki Daimon', sub: 'Student Council President', tag: 'He asked for this.', who: 'gouki', mood: 'calm' }
@@ -100326,8 +100327,12 @@ root.GW_ART = {"gw_chan_fig":"assets/img/483b99386dc0c87e.webp","gw_chan_fig_hur
       talk([D('Tsuge sits down hard against the railing. His specs hang off one ear.'), ['gw_tsuge', 'The key\u2026 was never going to stop you. It was only meant to slow you.'], ['ryo', 'For who?'], ['gw_tsuge', 'He\u2019s counting. Go on. He\u2019s nearly done.'], D('A brass key on a ring slides out of his coat. EXPRESS.')],
         function () { lockIn(0); giveKey('express'); }); }); }
   ARRIVE.chamb = function (first) { if (!first || !live() || G().keys.express) return; lockIn(1);
-    talk([D('Light breathes up through the crack in the floor. Across the railings, a heavy man in a long gray coat closes a ledger and takes off his specs to clean them.'), ['gw_tsuge', 'Tsuge. I keep this room.'], ['gw_tsuge', 'Four of them were meant to walk in here tonight with their medallions full. Two children walked in instead.'],
-      ['aoi', 'The key to the lift.'], ['gw_tsuge', 'On my person. Where it stays.']].concat(pp({ fierce: [['ryo', 'Then we take it off your person.']], strategic: [['aoi', 'He\u2019s a Porter with a Channeler\u2019s chant. Break the guard, then him.']], balanced: [['ryo', 'We\u2019ll see.']] })), function () { lockIn(0); }); };
+    var chL = [D('Light breathes up through the crack in the floor. Across the railings, a heavy man in a long gray coat closes a ledger and takes off his specs to clean them.'), ['gw_tsuge', 'Tsuge. I keep this room.'], ['gw_tsuge', 'Four of them were meant to walk in here tonight with their medallions full. Two children walked in instead.'],
+      ['aoi', 'The key to the lift.'], ['gw_tsuge', 'On my person. Where it stays.']].concat(pp({ fierce: [['ryo', 'Then we take it off your person.']], strategic: [['aoi', 'He\u2019s a Porter with a Channeler\u2019s chant. Break the guard, then him.']], balanced: [['ryo', 'We\u2019ll see.']] }));
+    /* GGD-383: Tsuge's first meeting is a boss arrival like Jin's and Nails's: camera reveal, card, and the gwtsuge_eyes cut-in (BENT_BEAT) on the line where it turns */
+    var kp = (W.dgF || []).filter(function (f) { return f && f.id === T_ && f.s; })[0];
+    W.dlg = true; W.path = []; try { if (W.ryo) W.ryo.v = 0; } catch (eV) {}
+    bossEnt(T_, chL, function () { W.dlg = false; lockIn(0); }, kp ? { spr: kp.s } : {}); };
 
   /* ---------------- 2d. Ban at the express-lift gate (room 13). CH2BAN's fight (fightBan 4, counters read, Cold Rain) with the plan's HP:
    * 40 / 60 / 72 / 84 (Weaker / Normal / Stronger / Strongest, the level-10 lieutenant row). No adds. Win -> the canon reveal + the Tower
