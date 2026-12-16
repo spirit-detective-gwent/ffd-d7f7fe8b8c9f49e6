@@ -50787,6 +50787,7 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
         }
         if (on() && k === 'town' && a === 'n13gekko') { gekkoDoor(); return true; }
         if (on() && k === 'gekko' && a === 'gekko') { gekkoTalk(); return true; }
+        if (k === 'gekko' && a === 'gk_menu') { if (!busy()) scene(null, [['ryo', 'Blend \u00a5380, latte \u00a5450, toast \u00a5300. For that price, the toast better fight back.']]); return true; }
       } catch (eA) { ev('world:13u:err:act:' + (eA && eA.message)); }
       return actC0.apply(this, arguments);
     };
@@ -50848,7 +50849,8 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
   var GK = {
     n: 'Kissa Gekko', w: 1152, h: 864, open: [[100, 155, 1050, 785], [505, 780, 645, 848]], 'in': [575, 735, 3],
     block: [[296, 150, 854, 262], [96, 250, 134, 720], [990, 150, 1054, 236], [420, 724, 476, 784], [862, 498, 1050, 655]],
-    spots: [{ id: 'exit', r: [500, 790, 650, 850], at: [575, 822], face: 0 }, { id: 'gekko', r: [540, 110, 610, 205], at: [575, 300], face: 3, lab: 'Talk' }]
+    spots: [{ id: 'exit', r: [500, 790, 650, 850], at: [575, 822], face: 0 }, { id: 'gekko', r: [540, 110, 610, 205], at: [575, 300], face: 3, lab: 'Talk' },
+      { id: 'gk_menu', r: [470, 22, 684, 88], at: [470, 300], face: 3, lab: 'Look' }] /* GGD-384: the menu board over the counter (above Gekko's head, so the two never overlap) */
   };
   var TABLES = [[255, 330], [350, 440], [255, 580], [350, 690]];
   TABLES.forEach(function (t) { GK.block.push([t[0] - 42, t[1] - 30, t[0] + 42, t[1] + 12]); GK.block.push([t[0] - 18, t[1] - 66, t[0] + 18, t[1] - 40]); GK.block.push([t[0] + 40, t[1] - 18, t[0] + 72, t[1] + 4]); });
@@ -50878,12 +50880,24 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
   var GKC = { cast: [], gk: null, hus: [], flip: null };
   function prop(k, r, z) { var src = ART['gk_' + k] || ART[k]; if (!src) return null; var e = document.createElement('i'); e.className = 'n13prop';
     e.style.cssText = 'left:' + r[0] + 'px;top:' + r[1] + 'px;width:' + (r[2] - r[0]) + 'px;height:' + (r[3] - r[1]) + 'px;z-index:' + (100 + z) + ';background-image:url(' + src + ')'; layer.appendChild(e); W.ints.push({ el: e }); return e; }
+  /* GGD-384: the menu board, redrawn in Japanese with yen prices over the baked English chalkboard */
+  function gkBoard() { var c = document.createElement('canvas'), S = 2, w = 222, h = 74; c.width = w * S; c.height = h * S; c.className = 'n13prop';
+    c.style.cssText = 'left:466px;top:18px;width:' + w + 'px;height:' + h + 'px;z-index:' + (100 + 30) + ';background:none'; var g = c.getContext('2d'); g.scale(S, S);
+    g.fillStyle = '#5a3a1e'; g.fillRect(0, 0, w, h); g.fillStyle = '#1f3a2e'; g.fillRect(5, 5, w - 10, h - 10); g.strokeStyle = '#2a160a'; g.lineWidth = 2; g.strokeRect(1, 1, w - 2, h - 2);
+    g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(9, 9, w - 18, 3); g.textBaseline = 'middle'; var F = '"Hiragino Sans","Noto Sans CJK JP","Noto Sans JP",sans-serif';
+    g.fillStyle = '#f4efe0'; g.font = '700 16px ' + F; g.textAlign = 'center'; g.fillText('\u30e1\u30cb\u30e5\u30fc', w / 2, 17);
+    g.fillStyle = 'rgba(244,239,224,.5)'; g.fillRect(30, 27, w - 60, 1);
+    [['\u30d6\u30ec\u30f3\u30c9', '\u00a5380'], ['\u30e9\u30c6', '\u00a5450'], ['\u30c8\u30fc\u30b9\u30c8', '\u00a5300']].forEach(function (r, i) { var y = 37 + i * 13; g.font = '700 12px ' + F; g.fillStyle = '#f4efe0'; g.textAlign = 'left'; g.fillText(r[0], 22, y); g.fillStyle = '#ffd27a'; g.textAlign = 'right'; g.fillText(r[1], w - 22, y); });
+    layer.appendChild(c); W.ints.push({ el: c }); return c; }
+  function gkGlints() { if (typeof GL === 'undefined' || !GL || !GL.prov || typeof glintReg !== 'function') return false; glintReg('gekko', function () { if (room() !== 'gekko') return; glintAt(664, 34, 'look', 'gk:gk_menu'); }); return true; }
+  if (!gkGlints()) setTimeout(gkGlints, 0);
   function seat(s, on1) { if (!s || !s.el) return; s.el.style.marginTop = on1 ? '30px' : ''; s.el.style.clipPath = on1 ? 'inset(0 0 52% 0)' : ''; s.n13seat = on1 ? 1 : 0; }
   function gkPop() {
     GKC = { cast: [], gk: null, hus: [], flip: null };
     var meta = ART.gekko_meta || { props: [] };
     (meta.props || []).forEach(function (p) { prop(p.k, p.r, p.z); });
     GKC.gk = npc('n13gk', 575, 205, Math.PI / 2); GKC.gk.el.dataset.npc = 'n13gk';
+    gkBoard();
     var s = st(), won = gkWon(), retry = s === 'tin' && E().n13loss;
     if (s === 'tin' && !won) {
       if (!retry) [['n13c1', 0], ['n13c2', 1], ['n13c3', 2], ['n13c4', 3]].forEach(function (c) { var t = TABLES[c[1]], q = npc(c[0], t[0], t[1] - 14, Math.PI / 2); seat(q, 1); q.n13t = c[1]; GKC.cast.push(q); });
