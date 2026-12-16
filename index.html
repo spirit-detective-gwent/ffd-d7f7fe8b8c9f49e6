@@ -94150,14 +94150,20 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
     requestAnimationFrame(frame); }
   function flush() { pendT = 0; if (!pend) return; if (blocked() || busy) { pendT = setTimeout(flush, 400); return; } var k = pend, to = lastE; pend = 0; busy = 1;
     powder(k, function () { setN(to); light(k); busy = 0; if (pend) flush(); }); }
+  /* GGD-382: a save LOAD is not a pickup. The first hud() runs on the title screen with the default SAVE (ess 0), so lastE started at 0 and the load of a save with Essence
+   * (old_v53 mid-Ch2 = 24, the hotel save = 28) then read as a +24 / +28 gain and played the purple powder burst over Ryo at spawn. load() and a swapped SAVE object now
+   * re-sync the counter silently; a real pickup (ess goes up while playing) still plays the burst. */
+  var saveRef = null;
+  function resync() { lastE = null; pend = 0; saveRef = root.SAVE || null; if (!busy) { try { sync(); } catch (e) {} } }
   function sync() { css(); if (!root.SAVE) return; var w = cap(); if (!w) return; var e = SAVE.ess | 0;
+    if (saveRef && saveRef !== root.SAVE) { saveRef = root.SAVE; lastE = e; pend = 0; if (!busy) setN(e); return; } saveRef = root.SAVE;
     if (lastE == null) { lastE = e; setN(e); return; }
     if (e > lastE) { pend += e - lastE; lastE = e; if (!pendT && !busy) flush(); }
     else if (e < lastE) { lastE = e; pend = 0; setN(e); }
     else if (shown !== e && !pend && !busy) setN(e); }
-  function hook() { if (typeof hud === 'function' && !hud.__h362) { var h0 = hud; hud = function () { var r = h0.apply(this, arguments); try { sync(); } catch (e) { root.__H362_ERR = String(e && e.message || e); } return r; }; hud.__h362 = 1; } try { sync(); } catch (e) {} }
+  function hook() { if (typeof load === 'function' && !load.__h362) { var l0 = load; load = function () { var rr = l0.apply(this, arguments); try { resync(); } catch (e) {} return rr; }; load.__h362 = 1; } if (typeof hud === 'function' && !hud.__h362) { var h0 = hud; hud = function () { var r = h0.apply(this, arguments); try { sync(); } catch (e) { root.__H362_ERR = String(e && e.message || e); } return r; }; hud.__h362 = 1; } try { sync(); } catch (e) {} }
   hook(); setTimeout(hook, 1500);
-  root.FFF_HUD362 = { sync: sync, light: light, powder: powder, cap: cap, flush: flush, st: function () { return { lastE: lastE, shown: shown, pend: pend, busy: busy }; } };
+  root.FFF_HUD362 = { resync: resync, sync: sync, light: light, powder: powder, cap: cap, flush: flush, st: function () { return { lastE: lastE, shown: shown, pend: pend, busy: busy }; } };
 })(typeof window !== 'undefined' ? window : this);
 /* HUD362_END */
 /* HUDSW_BEGIN hud-switch */
