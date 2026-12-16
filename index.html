@@ -92421,11 +92421,16 @@ tagsFrame = function () {
   }
   var TM = null; /* fxperf: per-tagsFrame who -> first live sprite map (the same first match the scan below finds), built once per frame instead of one W.ints scan per Talk tag */
   function talkMap() { var M = {}, list = W.ints || [], i, s, who; for (i = 0; i < list.length; i++) { s = list[i]; if (!s || s.gone || !s.el || !s.el.parentNode) continue; who = (s.el.dataset && (s.el.dataset.npc || s.el.dataset.who)) || s.nqid || s.id || ''; if (who && !(who in M)) M[who] = s; } return M; }
+  var TMC = null, TMN = -1, TMF = -1, TMR = 0; /* GGD-341: the map survives across frames; it is rebuilt (at most once a frame) when W.ints changes length, a cached hit is no longer live/that person, or a tag misses */
+  function tmWho(s) { return (s.el.dataset && (s.el.dataset.npc || s.el.dataset.who)) || s.nqid || s.id || ''; }
+  function tmLive(s, sid) { return !!(s && !s.gone && s.el && s.el.parentNode && tmWho(s) === sid); }
+  function tmGet(fr) { var n = (W.ints || []).length; if (!TMC || n !== TMN) { TMC = talkMap(); TMN = n; TMR = fr; } return TMC; }
+  function tmFresh(fr) { if (TMR === fr) return false; TMC = talkMap(); TMN = (W.ints || []).length; TMR = fr; TM = TMC; return true; }
   function talkSpr(t) {
     if (t.fol === 'sumire' && typeof hsSu === 'function') return hsSu();
     var sid = talkId(t);
     if (!sid) return null;
-    if (TM) { if (TM[sid]) return TM[sid]; if (W.c2n && W.c2n[sid] && W.c2n[sid].el && W.c2n[sid].el.parentNode) return W.c2n[sid]; return null; }
+    if (TM) { if (TM[sid] && tmLive(TM[sid], sid)) return TM[sid]; if (tmFresh(TMF) && TM[sid]) return TM[sid]; if (W.c2n && W.c2n[sid] && W.c2n[sid].el && W.c2n[sid].el.parentNode) return W.c2n[sid]; return null; }
     var list = W.ints || [], i, s, who;
     for (i = 0; i < list.length; i++) {
       s = list[i];
@@ -92465,7 +92470,7 @@ tagsFrame = function () {
   tagsFrame = function () {
     try {
       var L = W.tagL, i;
-      if (L && L.length) { TM = null; for (i = 0; i < L.length; i++) if (L[i] && L[i].lab === 'Talk') { if (!TM) TM = talkMap(); stickTalk(L[i]); } }
+      if (L && L.length) { TM = null; TMF++; for (i = 0; i < L.length; i++) if (L[i] && L[i].lab === 'Talk') { if (!TM) TM = tmGet(TMF); stickTalk(L[i]); } }
     } catch (e) {}
     TM = null;
     return frame0.apply(this, arguments);
