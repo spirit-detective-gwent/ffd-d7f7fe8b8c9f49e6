@@ -69392,7 +69392,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
 IZ_B.ok = true; }
   /* tapping a patron = tapping his spot: Ryo walks up to the standing point and the regular talks (spots, like every other talk in the rooms) */
   try { var IZD = INT.c2_j6_izak; IZ_PAT.forEach(function (d) { IZD.spots.push({ id: d.id, r: [d.x - 34, d.y - 112, d.x + 34, d.y + 8], at: d.at, face: d.sf, lab: 'Talk' }); /* GGD-384: the regulars are people you talk to (Talk, like Gekko), not Look props */
-    ACT[d.id] = function () { if (busy()) return true; var sp = I_CAST.pat[d.id]; lockIn(1); try { if (sp) izFace(sp, ryoSprite().x, ryoSprite().y); } catch (eF) {} talk(d.talk, function () { lockIn(0); }); return true; }; }); } catch (eS) { ev('world:s2p6:err:izspots:' + (eS && eS.message)); }
+    ACT[d.id] = function () { if (busy()) return true; var sp = I_CAST.pat[d.id]; lockIn(1); try { if (sp) izFace(sp, ryoSprite().x, ryoSprite().y); } catch (eF) {} talk((window.FFF_ROSTER && FFF_ROSTER.xtLines && FFF_ROSTER.xtLines(d.id)) || d.talk, function () { lockIn(0); }); return true; }; }); } catch (eS) { ev('world:s2p6:err:izspots:' + (eS && eS.message)); }
   function popIzak() { var k = room(); if (k !== 'izak') { if (I_CAST.p) { kill(I_CAST.p); I_CAST.p = null; } for (var q in I_CAST.pat) { kill(I_CAST.pat[q]); } I_CAST.pat = {}; return; }
     if (!I_CAST.p || !I_CAST.p.el || !I_CAST.p.el.parentNode) { I_CAST.p = npc('j6_ponta', 640, 214, Math.PI / 2); try { waddle(I_CAST.p, 0, Math.PI / 2); } catch (e) {} }
     try { izAlias(); IZ_PAT.forEach(function (d) { var c = I_CAST.pat[d.id]; if (c && c.el && c.el.parentNode) return; var sp = npc(d.id, d.x, d.y, d.fa); sp.izp = d; sp.izLk = 0; I_CAST.pat[d.id] = sp; try { waddle(sp, 0, d.fa); } catch (eW) {} }); } catch (eP) { ev('world:s2p6:err:izpat:' + (eP && eP.message)); } }
@@ -69402,7 +69402,7 @@ IZ_B.ok = true; }
       if (nr && !sp.izLk) { sp.izLk = 1; try { izFace(sp, ry.x, ry.y); } catch (e1) {} } else if (!nr && sp.izLk) { sp.izLk = 0; try { waddle(sp, 0, d.fa); } catch (e2) {} }
       if (dd < nd && d.id !== IZ_B.last) { nd = dd; near = sp; } });
     IZ_B.t -= dt; if (IZ_B.t > 0) return; if (W.cut || W.dlg || W.busy || W.paused || !near) { IZ_B.t = 1.2; return; }
-    var d2 = near.izp, t = d2.bark[Math.floor(Math.random() * d2.bark.length)], b = document.createElement('div'); b.className = 'wsay'; b.innerHTML = '<span>' + nobr(t) + '</span>';
+    var d2 = near.izp, t = (window.FFF_ROSTER && FFF_ROSTER.xtBark && FFF_ROSTER.xtBark(d2.id)) || d2.bark[Math.floor(Math.random() * d2.bark.length)], b = document.createElement('div'); b.className = 'wsay'; b.innerHTML = '<span>' + nobr(t) + '</span>';
     b.style.left = near.x + 'px'; b.style.top = (near.y - SPH * 1.12 - 8) + 'px'; layer.parentNode.appendChild(b); setTimeout(function () { b.remove(); }, 2200); IZ_B.last = d2.id; IZ_B.t = 7 + Math.random() * 6; ev('world:s2p6:izbark:' + d2.id); }
   P6.popIzak = popIzak; P6.I_CAST = I_CAST; P6.IZ_PAT = IZ_PAT; P6.izTick = izTick;
   function izTipLive() { return qOn() && stg() === 'club'; }
@@ -81690,7 +81690,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     function sy(k) { return T.y0 + k * T.gap; }
     var OCC = [0, 1, 2, 4, 5, 6, 8, 9, 11, 12, 13, 14];
     function spawn(slot) { var a = A(), id = T.folk[look++ % T.folk.length], k = (a && a.CFG && a.CFG.chK) || 1, s = null;
-      try { s = c2Npc(id, T.x, sy(slot), -Math.PI / 2); s.el.classList.add('wsnpc', 'jsq'); s.el.style.pointerEvents = 'none'; s.k = k; s.el.style.width = (SPW * k) + 'px'; s.el.style.height = (SPH * k) + 'px'; place(s, 0); waddle(s, 0, -Math.PI / 2); } catch (e) { evg('err:queue:' + (e && e.message)); }
+      try { s = c2Npc(id, T.x, sy(slot), -Math.PI / 2); s.el.classList.add('wsnpc', 'jsq'); s.el.style.pointerEvents = 'none'; s.k = k; s.el.style.width = (SPW * k) + 'px'; s.el.style.height = (SPH * k) + 'px'; place(s, 0); waddle(s, 0, -Math.PI / 2); try { if (window.FFF_ROSTER && FFF_ROSTER.dressOne) FFF_ROSTER.dressOne(s, 'st'); } catch (eD) {} } catch (e) { evg('err:queue:' + (e && e.message)); }
       return s ? { s: s, slot: slot, y0: sy(slot), y1: sy(slot) } : null; }
     function body(p) { return [p.s.x, p.s.y - 22 * (p.s.k || 1)]; }
     ns.line = function () { return P.map(function (p) { return p.slot; }); }; ns.bodies = function () { return P.map(function (p) { return [Math.round(p.s.x), Math.round(p.s.y)]; }); };
@@ -88446,6 +88446,7 @@ G.gb = 'data:image/webp;base64,UklGRvYEAQBXRUJQVlA4WAoAAAAQAAAA3wQAHwIAQUxQSOZgA
   FC.cleared = cleared;
   function alive(s) { return s && s.el && s.el.parentNode; }
   function glow(s, onn) { if (!s || !s.el) return; var el = s.el;
+    if (onn && root.FFF_ROSTER && root.FFF_ROSTER.dressOne && root.FFF_ROSTER.dressOne(s, '@nails')) { el.classList.remove('fcTurn', 'fcOff'); ['.fcPool', '.fcWisp'].forEach(function (q) { var x = el.querySelector(q); if (x) x.remove(); }); return; } /* GGD-354: the controlling boss's look (FFF_ROSTER), one glow */
     if (onn) { el.classList.add('fcTurn'); el.classList.remove('fcOff'); if (!el.querySelector('.fcPool')) { var p = document.createElement('i'); p.className = 'fcPool'; el.appendChild(p); var w = document.createElement('i'); w.className = 'fcWisp'; el.appendChild(w); } }
     else { el.classList.add('fcOff'); later(700, function () { el.classList.remove('fcTurn'); ['.fcPool', '.fcWisp'].forEach(function (q) { var x = el.querySelector(q); if (x) x.remove(); }); }); } }
   function face(s, fa) { if (!s) return; try { waddle(s, 0, fa); } catch (e) {} }
@@ -102054,11 +102055,34 @@ root.c2TerrOwner = c2TerrOwner;
   if (typeof c2Sig === 'function') { var sg0 = c2Sig; c2Sig = function () { var h = sg0.apply(this, arguments); try { if (on() && W.ryo) { var t = talkables().filter(function (q) { return Math.hypot(W.ryo.x - q.s.x, W.ryo.y - q.s.y) <= 150 && !q.s.rostBusy; }).map(function (q) { return q.who; }).join(','); h += ':rost' + t; } } catch (e) {} return h; }; }
   /* ---- frame: keep them there, keep them dressed, animate the stance ---- */
   if (!document.getElementById('rostcss')) { var st = document.createElement('style'); st.id = 'rostcss'; st.textContent = '.rostnpc.rpt .ntarm{display:block}.rostnpc.reye .nteye{display:block}'; document.head.appendChild(st); }
+  /* GGD-354 (Erik, Dec 16): every Ch2 citizen the roster does not spawn itself (story, shop-interior, hotel / bathhouse / laundry / lobby / karaoke / izakaya patron, depot clerk, alley queue folk, Kame-jii, Tokuzo-san, Mr. Gekko)
+   * carries the glow + the look of the boss who controls the street they live on, exactly like the residents: XT = who -> street id ('@nails' = Nails' home strip), re-dressed every 0.4 s so a new controller shows at once and
+   * freed (null) goes plain. Nobody is added or swapped; the sprite is dressed where it already stands. Exempt (RS.exempt): Showdown players, Genji, the attendant, Dr. Tsukikage, Sada. */
+  var XT = { nq_mori: 'mi', nq_nao: 'mi', nq_haru: 'mi', dk_toku: 'mi', n13gk: '@nails', fc_kame: '@nails', nq_clerk: 'hr', nq_tome: 'bt', gs_hirata: 'bt', gs_ueda: 'wc', gs_saito: 'wc', gs_naka: 'wc', npc_stall: 'ww', nq_kaji: 'ap', nq_depclk: 'ap', ns_hire_hiro: 'ap',
+    j6_sayo: 'st', j6_prize: 'ne', izp_old: 'ne', izp_dock: 'ne', izp_sal: 'ne', izp_gray: 'ne', izp_fish: 'ne', izp_net: 'ne', izp_hat: 'ne', npc3_kid: 'st', npc_fence: 'st', npc_fence2: 'st', npc_fence3: 'st' };
+  var XW = { dk_toku: 'E', izp_old: 'S', izp_dock: 'S', izp_sal: 'S', izp_gray: 'S', izp_fish: 'S', izp_net: 'S', izp_hat: 'S', npc3_kid: 'S', npc_fence: 'S', npc_fence2: 'S', npc_fence3: 'S' };
+  RS.XT = XT;
+  RS.xtStreet = function (s) { var w = whoOf(s); return s && s.el && s.el.classList.contains('jsq') ? 'st' : (XT[w] || null); };
+  function dressOne(s, st) { if (!alive(s) || s.rostHid || s.rost || s.c2terr) return false; var who = whoOf(s); st = st || RS.xtStreet(s); if (!st || RS.exempt(who)) return false;
+    return apply(s, owner(st), XW[who] || (s.el.classList.contains('jsq') ? 'S' : 'N'), false); }
+  RS.dressOne = dressOne;
+  function xtDress() { var seen = [];
+    function one(s) { if (!s || seen.indexOf(s) >= 0) return; seen.push(s); if (!alive(s) || !s.el.classList || s.el.classList.contains('foe') || s.el.classList.contains('rostcrew') || s.el.classList.contains('ntpunk')) return; dressOne(s); }
+    (W.ints || []).forEach(one); Object.keys(W.c2cit || {}).forEach(function (k) { one(W.c2cit[k]); }); Object.keys(W.c2n || {}).forEach(function (k) { one(W.c2n[k]); }); }
+  RS.xtDress = xtDress;
+  /* the ambient flavour talkers (the Izakaya Tanuki patrons) speak their boss's compulsion lines + bark while that boss holds the street; quest people keep their scripted lines (they get the possessed bust below) */
+  RS.XF = { izp_old: 1, izp_dock: 1, izp_sal: 1, izp_gray: 1, izp_fish: 1, izp_net: 1, izp_hat: 1 };
+  RS.xtLines = function (who) { var st = XT[who], o = st && RS.XF[who] ? owner(st) : null; return o ? lines(who, o) : null; };
+  var xbk = {}; RS.xtBark = function (who) { var st = XT[who], o = st && RS.XF[who] ? owner(st) : null, set = o && TR.L && TR.L[o]; if (!set || !set.length) return null; xbk[who] = (xbk[who] | 0) + 1; return set[xbk[who] % set.length]; };
+  /* the possessed bust on every talk of a dressed citizen who has one (no flow is touched: only the portrait mood of the line is set) */
+  if (typeof scene === 'function') { var sc0 = scene; scene = function (id, pre) { try { if (on() && Array.isArray(pre)) { var a = [].slice.call(arguments);
+        a[1] = pre.map(function (l) { if (Array.isArray(l) && l.length >= 2 && l.length <= 3 && typeof l[0] === 'string' && typeof l[1] === 'string' && XT[l[0]] && !(l[2] && l[2].mood)) { var o = owner(XT[l[0]]), pid = ''; try { pid = ptPaintId(l[0]); } catch (eP) {} if (o && typeof PT_POSS !== 'undefined' && PT_POSS[pid]) { try { ptPreload(PT_POSS[pid]); } catch (eQ) {} return [l[0], l[1], Object.assign({}, l[2] || {}, { mood: 'possessed' })]; } } return l; });
+        return sc0.apply(this, a); } } catch (eS) {} return sc0.apply(this, arguments); }; }
   var acc = 0, jt = 0, last = null;
   var fr0 = c2Frame;
   c2Frame = function (dt) { var rv = fr0.apply(this, arguments); try { if (!on()) return rv; dt = dt || 0.016; acc += dt; jt += dt; var rm = null; try { rm = c2Room(); } catch (e) {}
       if (rm !== last) { last = rm; acc = 1; }
-      if (acc >= 0.4) { acc = 0; if (rm === 'town') { spawnOut(); redress(); } else if (IN[rm]) redress(IN[rm]); homeFix(); }
+      if (acc >= 0.4) { acc = 0; if (rm === 'town') { spawnOut(); redress(); } else if (IN[rm]) redress(IN[rm]); xtDress(); homeFix(); }
       if (jt >= 0.06 && W.ryo) { jt = 0; var t = performance.now() / 1000; Object.keys(RS.sp).forEach(function (k) { var s = RS.sp[k]; if (alive(s) && !s.rostBusy) TR.stance(s, W.ryo, t); }); } }
     catch (eF) { if (!RS.ferr) { RS.ferr = String(eF && eF.message); evr('err:frame:' + RS.ferr); } } return rv; };
   evr('ready');
@@ -102226,7 +102250,8 @@ root.c2TerrOwner = c2TerrOwner;
     if (typeof PT !== 'undefined') PT[ID] = ID + '_fig';
     try { if (typeof PT_PAINT !== 'undefined') PT_PAINT[ID] = ID; if (typeof PT_HAS !== 'undefined') PT_HAS[ID + '_neutral'] = 1; if (typeof PT_POSS !== 'undefined') PT_POSS[ID] = 'portraits/dk_toku_possessed_hi.webp'; } catch (eP) {} }
   reg();
-  function glow(s) { if (!s || !s.el) return; var el = s.el; el.classList.add('fcTurn'); el.classList.remove('fcOff');
+  function glow(s) { if (!s || !s.el) return; var el = s.el; if (root.FFF_ROSTER && root.FFF_ROSTER.dressOne && root.FFF_ROSTER.dressOne(s, 'mi')) { el.classList.remove('fcTurn', 'fcOff'); ['.fcPool', '.fcWisp'].forEach(function (q) { var x = el.querySelector(q); if (x) x.remove(); }); return; } /* GGD-354: the controlling boss's look */
+    el.classList.add('fcTurn'); el.classList.remove('fcOff');
     if (!el.querySelector('.fcPool')) { var p = document.createElement('i'); p.className = 'fcPool'; el.appendChild(p); var w = document.createElement('i'); w.className = 'fcWisp'; el.appendChild(w); } }
   function face(s, fa) { if (!s) return; try { if (s.loop && s.loop.sh === ID + '_point') celLoopOff(s); waddle(s, 0, fa); } catch (e) {} }
   function drop() { var s = T.s; if (s && s.el) { try { s.el.remove(); } catch (e) {} try { var i = W.ints.indexOf(s); if (i >= 0) W.ints.splice(i, 1); } catch (e2) {} } T.s = null; T.phase = ''; }
@@ -102504,7 +102529,8 @@ root.c2TerrOwner = c2TerrOwner;
   function freed() { try { if (R.FFF_FC && typeof R.FFF_FC.cleared === 'function' && R.FFF_FC.cleared()) return true; if (R.FFF_FC_CLEAR || (R.FFF_NT && R.FFF_NT.free)) return true; } catch (e) {} return false; }
   function owner() { try { var e = c2S().e || {}; if (freed()) return null; var run = BOSS[e.run_fac] || null, t = e.tk || {}; if (t.w_ap || e.seal_depot) return run && run !== 'masa' ? run : (run === 'masa' ? 'masa' : null); /* GGD-388 t2512u: the run boss's own taken ground stays held (his crew still holds it) until Kagero frees the town (freed() above) */ return 'masa'; } catch (e2) { return 'masa'; } }
   D.owner = owner;
-  function dress(s, o) { s.el.querySelectorAll('.c2taura,.c2tpool').forEach(function (x) { x.remove(); }); s.dkwO = o;
+  function dress(s, o) { if (R.FFF_TERR && R.FFF_TERR.look) { s.dkwO = o; R.FFF_TERR.look(s, o, 'N'); evx(o ? 'dress:' + o : 'undress'); return; } /* GGD-354: the one shared boss look (Masa = speed streaks ...), not just the glow */
+    s.el.querySelectorAll('.c2taura,.c2tpool').forEach(function (x) { x.remove(); }); s.dkwO = o;
     if (!o) { s.el.classList.remove('c2tw'); delete s.el.dataset.terr; evx('undress'); return; }
     s.el.classList.add('c2tw'); s.el.dataset.terr = o; var au = document.createElement('i'); au.className = 'c2taura'; s.el.insertBefore(au, s.el.firstChild); var pl = document.createElement('i'); pl.className = 'c2tpool'; s.el.appendChild(pl); evx('dress:' + o); }
   function sync() { if (!on() || !town()) return; var s = D.s;
