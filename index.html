@@ -25654,7 +25654,7 @@ function bfxRiver(x, A, k, dt) { var hh = A.h, t = BFX.t, P = BFX.parts, kk = Ma
 function bondAsk(id, cb) {
   if (!STORY || !STORY.bondPick) { cb([]); return; }
   var B = STORY.bond(SAVE), Q = bondQ(id), kind = id.split('_')[0], tx = BOND_TXT[id] || BOND_TXT[kind] || {}, first = !B.path, me = SAVE.act || 'ryo', partner = other(me);
-  if (B.picks[id] || id === 'none_') { cb([]); return; }
+  if (B.picks[id] || id === 'none_') { cb(id === 'c2_masa_after' && window.FFF_MASA_BM ? window.FFF_MASA_BM.take() : []); return; } /* GGD-391 M1: the mid-fight pick is on file; its after-fight lines play once */
   function pick(p) { var r = STORY.bondPick(SAVE, id, p, BOND_MID[id]); if (r && r.n && id !== 'mini_mb_cafe' && id !== 'mini_mb_field') bxpPop(r.n, r.up); /* v4.37c; cafe+field show after acted beat */ if (id === 'mini_mb_lib') { SAVE.sc.mz = p; ev('world:mz:' + p); } bondStamp(id, p); save(); hud();
     ev('world:bond:' + id + ':' + p + (r && r.grade ? ':' + r.grade : '')); if (!first && p !== 'strategic') AU.play(p === 'fierce' ? 'fire_whoosh' : 'pl_heal', { gain: 0.6 });
     var raw = tx && tx._mx ? (((tx[B.path] || {})[p]) || []) : (tx[p] || []);
@@ -45339,6 +45339,7 @@ function c2sFifth(pre) { var S = c2S(); ev('world:c2:fifth');
     ['kurogane', 'Arcade. Game center. Bathhouse. Depot. Every line has its medallion.'], ['kurogane', '{slow}Except one.{/slow}'], ['aoi', 'A fifth line. No serial matches it.'],
     ['kurogane', 'Tonight. Late. Location code CT-R.'], ['ryo', 'CT. Central Tower?'], ['kurogane', '{slow}R is the roof.{/slow} There\u2019s an old shrine up there.'],
     ['kurogane', 'The Wardens chained it shut a long time ago. Nothing stirred up there until now.'], ['aoi', 'And the gray coat meets someone there.'], ['kurogane', 'Whoever\u2019s next on his list. Be there first.'],
+    ...(window.FFF_MASA_BM ? window.FFF_MASA_BM.genji() : []),
     ['kurogane', 'One more thing. Ban Shigure keeps the Tower door.']])
     .concat(c2sTail({ fierce: [['ryo', 'Good. I owe him one.']], strategic: [['aoi', 'He reads crews. This time we read him.']], balanced: [['ryo', 'This time I\u2019m not losing to him.']] }));
   scene(null, L, function () { S.e.roofTold = 1; save(); try { cxAdd('c2_slip', 2); } catch (e) {} c2sLocksSync(); qBanner('THE FIFTH LINE', 'Central Tower', 'The roof shrine. Tonight.'); W.dlg = false; c2sPopBan(); }); }
@@ -45371,6 +45372,7 @@ c2Pop = function () { c2sPop0.apply(this, arguments); if (!c2sOn()) return; c2sM
 function c2sBanTalk() { var e = c2sE(), b = W.c2n && W.c2n.ban; if (W.c2busy || W.busy) return; if (b) c2Face(W.ryo, b.x, b.y); ev('world:c2:ban:talk:' + (e.banMet ? 2 : 1));
   var L = e.banMet ? [['enforcer', 'Back already? Good. Again.']] : [['enforcer', 'Kazan. Thought I told you to bring a crew.'], ['ryo', e.run_fac ? 'I brought one. The ' + c2sFacName(e.run_fac) + ' have my back.' : 'I brought her. That\u2019s enough.'],
     ['enforcer', 'The coat pays me to keep this door.'], ['ryo', 'You trained in Genji\u2019s gym. You know what I learned.'], ['enforcer', '{slow}Show me.{/slow}']];
+  try { if (window.FFF_MASA_BM) L = window.FFF_MASA_BM.ban(L); } catch (eMb) {} /* GGD-391 M1: Ban counts the crates */
   scene(null, L, function () { e.banMet = 1; save(); v640EnforcerFoe(2); fight(['enforcer'], false, { dg: 'c2', dgk: 'banre', flv: 8, c2ban: 1 }); }); }
 var c2sBack0 = c2Back;
 c2Back = function (win, st) { var c = st && st.ctx || {};
@@ -66037,6 +66039,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   }
   function askBond() {
     if (E().seal_depot) { finishQuest(); return; }
+    try { var Lm = window.FFF_MASA_BM ? window.FFF_MASA_BM.take() : []; if (Lm.length) { lockIn(1); talk(Lm, function () { askBond(); }); return; } } catch (eMl) {} /* GGD-391 M1: Ryo and Aoi talk over the lift moment first */
     var ans = pickedBond();
     if (ans && !E().masaFate) { E().masaFate = fateOf(ans); if (ans === 'strategic') E().dockNotes = 1; sv(); }
     if (E().masaFate) { playFate(function () { takeSeal(); }); return; }
@@ -82195,6 +82198,25 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       b.bmNote = notes.join(' '); } };
   BM.reg(MOM);
   /* carry-forward: the roof (Kagero starts with extra Guard per shipped crate) is applied in startMatch through BONDM.carry(ID, 'roofGuard'); the Tower gate line below counts what arrived */
+
+  /* ---- follow-ups (GGD-391, Erik Dec 15): the after-fight lines, Ban's count, Genji's drop times, the held Riders, and the crates in the world ---- */
+  function eM() { return c2S().e; }
+  function nM() { return BM.n(ID); }
+  var FM = window.FFF_MASA_BM = {
+    take: function () { var n = nM(); if (n == null) return []; var e = eM(); if (e.bmMasaTxt) return []; e.bmMasaTxt = 1; try { save(); } catch (x) {}
+      var lead = SAVE.act || 'ryo', part = lead === 'ryo' ? 'aoi' : 'ryo'; return (MT[pickM()] || []).map(function (l) { return [l[0] === '{LEAD}' ? lead : l[0] === '{PARTNER}' ? part : l[0], l[1], l[2]]; }); },
+    ban: function (L) { var n = nM(); if (n == null || eM().banMet) return L; var k = 3 - n, t = k === 0 ? 'I keep counts. Not one gray crate came up the lift tonight. Somebody was busy.' : k === 3 ? 'I keep counts. Three gray crates came up the lift tonight. The roof is heavier for it.' : 'I keep counts. ' + k + ' gray crate' + (k > 1 ? 's' : '') + ' came up the lift tonight. ' + n + ' didn\u2019t. I noticed.';
+      var out = L.slice(); out.splice(Math.min(3, out.length), 0, ['enforcer', t]); return out; },
+    held: function (line, i) { var n = nM(); if (n == null || (i % 2)) return line; return n === 3 ? 'Nothing went up tonight. Nails will ask why.' : n === 0 ? 'Last shipment went up clean. Nobody saw a thing.' : 'The count was short tonight. Nobody here says by how much.'; },
+    genji: function () { var n = nM(), p = (BM.get(ID) || {}).p; if (n == null || p !== 'strategic') return []; eM().genjiDrop = 1; return [['aoi', 'The crate tags had drop times. Three runs up the lift, every one after midnight.'], ['kurogane', 'A schedule. Then the Tower can be caught between drops. Good eyes.']]; } };
+  var ROOF_AT = [[450, 400], [830, 400], [450, 366]], YARD_AT = [[965, 672], [1030, 672], [965, 636]]; /* world px: left and right of the shrine circle on the roof, the right side of the yard by the cones */
+  function css4() { if (document.getElementById('bmcrcss')) return; var s = document.createElement('style'); s.id = 'bmcrcss'; s.textContent = '.bmcrW{position:absolute;left:0;top:0;width:46px;height:42px;margin:-42px 0 0 -23px;background:linear-gradient(#aab0b5 0 9px,#7d838a 9px);border:2px solid #2d3033;box-shadow:inset 0 0 0 3px rgba(0,0,0,.16),0 3px 4px rgba(0,0,0,.5);pointer-events:none}.bmcrW:before{content:"";position:absolute;left:0;right:0;top:17px;height:5px;background:#50565b}.bmcrW:after{content:"";position:absolute;left:28px;top:24px;width:11px;height:9px;background:#efe6c8;border:1px solid #6b5a3a}.bmcrW i{position:absolute;left:-5px;right:-5px;top:12px;height:8px;background:repeating-linear-gradient(135deg,#f2c230 0 6px,#222 6px 12px);transform:rotate(-8deg);z-index:2}'; document.head.appendChild(s); }
+  function crateW(x, y, taped, j) { css4(); var d = document.createElement('div'); d.className = 'bmcrW'; d.setAttribute('data-bmc', '1'); d.style.zIndex = 100 + Math.round(y); d.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) rotate(' + (((j * 7) % 9) - 4) + 'deg)'; if (taped) d.appendChild(document.createElement('i')); layer.appendChild(d); }
+  function cratesPop() { [].slice.call(layer.querySelectorAll('.bmcrW')).forEach(function (e) { e.remove(); }); var n = nM(); if (n == null) return; var k = c2Room();
+    if (k === 'roof') ROOF_AT.slice(0, 3 - n).forEach(function (a, j) { crateW(a[0], a[1], false, j); }); /* the crates that got up the lift, stacked around the shrine */
+    else if (k === 'dyard') YARD_AT.slice(0, n).forEach(function (a, j) { crateW(a[0], a[1], true, j); }); } /* the ones we stopped, taped shut in the yard */
+  FM.cratesPop = cratesPop;
+  if (typeof c2Pop === 'function') { var cp0 = c2Pop; c2Pop = function () { var r = cp0.apply(this, arguments); try { cratesPop(); } catch (e) { evm('err:crates:' + (e && e.message)); } return r; }; }
   evm('ready');
 } catch (eMasa) { try { ev('world:bm:masa:err:' + (eMasa && eMasa.message)); } catch (e2) {} } })();
 /*BM_MASA_END*/
@@ -99414,7 +99436,7 @@ function foc(O, L) { var wd = document.getElementById('world'), inside = !!(wd &
   /* ---- nobody is freed: after the medallion the crew stay possessed and move into Nails' hold ---- */
   var HELD = ['Nails says the dock stays quiet. So it stays quiet.', 'New boss. Same shift. I\u2019m on the clock.', 'I count the crates. Then I count them again.', 'Nobody leaves the yard without Nails\u2019 word.', 'Nails\u2019 jacket now. Those are the orders.', 'Gate stays shut. Nails\u2019 orders.', 'I work. That\u2019s all there is to do.', 'Keep moving. The boss is watching.'];
   function heldCrew() { try { var M = root.FFF_MDEP; if (!M || !M.crew || !on() || !sealed() || E().run_fac !== 'arc') return; var n = 0;
-      (M.crew() || []).forEach(function (q, i) { if (!q || q.gone) return; var line = HELD[(i * 3 + (q.mdI | 0) + String(q.mdK || '').length) % HELD.length];
+      (M.crew() || []).forEach(function (q, i) { if (!q || q.gone) return; var line = HELD[(i * 3 + (q.mdI | 0) + String(q.mdK || '').length) % HELD.length]; try { if (window.FFF_MASA_BM) line = window.FFF_MASA_BM.held(line, i); } catch (eMh) {}
         if (q.mdPair) { q.mdLines = [['c2_boso', 'Your deal.'], ['c2_boso', 'Nails\u2019 orders. We finish the hand.']]; if (Array.isArray(q.mdOff)) q.mdOff = [['c2_boso', 'Kettle\u2019s for the night shift.'], ['c2_boso', 'Nails\u2019 orders. Drink and sit.']]; }
         else { q.mdLine = line; if (q.mdOff) q.mdOff = line; } q.nsHeld = 1; n++; }); if (n) evn('held:' + room() + ':' + n); } catch (e) { evn('err:held:' + (e && e.message)); } }
   NS.heldCrew = heldCrew;
