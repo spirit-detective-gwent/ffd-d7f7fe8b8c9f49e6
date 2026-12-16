@@ -72388,11 +72388,11 @@ IZ_B.ok = true; }
     return (L2 || []).concat(seqFor(ans, pathNow())); }
   function godaRows() { var e = E(); e.ckNamed = 1; e.nq = e.nq && typeof e.nq === 'object' ? e.nq : {}; e.nq.named = 1; try { save(); } catch (x) {}
     return [['mb2_sento', '\u2026{p=600}{slow}Thirty years since anyone put me on the clay.{/slow}', { cam: 'bars+push', at: 'mb2_sento', z: 1.7, f: 0.3, ms: 2600 }], F(godaRise),
-      ['mb2_sento', '\u2026Not the medallion.{p} {slow}It keeps the fire lit.{/slow}', CF(1.7)], ['aoi', 'He\u2019s going to throw himself on it.'], ['@bond', 'c2_goda']]; }
+      ['mb2_sento', '\u2026Not the medallion.{p} {slow}It keeps the fire lit.{/slow}', CF(1.7)], ['aoi', 'He\u2019s going to throw himself on it.']]; } /* GGD-391 M2: the dead @bond c2_goda row is gone; the bond moment c2_goda (BM_GODA) plays after the boss-out lines */
 
   /* ---------- wiring ---------- */
   var bo1 = c2BossOut; c2BossOut = function (k) { if (k === 'sento' && nailsRun() && GS && GS.lie) return godaRows(); return bo1.apply(this, arguments); };
-  var ba1 = bondAsk; bondAsk = function (id, cb) { if (id === 'c2lm_sento' && nailsRun()) { ev('world:c2:goda:skipold'); cb([]); return; } if (id === 'c2_goda') return ba1.call(this, id, function (L2) { cb(afterPick(L2)); }); return ba1.apply(this, arguments); }; /* the Punk run asks c2_goda after the fight instead; post-pick rows ride on L2 so they play before the medallion pry */
+  var ba1 = bondAsk; bondAsk = function (id, cb) { if (id === 'c2lm_sento' && nailsRun()) { ev('world:c2:goda:skipold'); cb([]); return; } if (id === 'c2_goda' && !window.__bmGodaMid) return ba1.call(this, id, function (L2) { cb(afterPick(L2)); }); return ba1.apply(this, arguments); }; /* the Punk run asks c2_goda after the fight instead; post-pick rows ride on L2 so they play before the medallion pry */
   var sl1 = c2LmSeal; c2LmSeal = function (k) { if (GS) { var g = GS; if (g.carryT) clearInterval(g.carryT); if (g.carryRaf) cancelAnimationFrame(g.carryRaf); GS = null; fadeOut(g.lie, 700); fadeOut(g.g && g.g.el, 700); g.fx.forEach(function (d) { fadeOut(d, 500); }); if (W.c2n && W.c2n.godaS === g.g) W.c2n.godaS = null; } return sl1.apply(this, arguments); };
   /* G\u014dda stands at the bath counter after the Compassionate answer; the free-soak flag resets on each visit */
   var cp1 = c2Pop; c2Pop = function () { var r = cp1.apply(this, arguments); try { if (nailsRun() && c2Room() === 'sento') { W.godaSoak = 0; var e = E();
@@ -76568,6 +76568,13 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       '#bmx[data-ui-style=gray_raid] .ttl{font:900 31px/36px Impact,"Arial Black",sans-serif;color:#e9edf2;letter-spacing:2px;-webkit-text-stroke:2px #0c0e12;text-shadow:3px 3px 0 #c0201a,0 0 12px rgba(150,170,200,.9);transform:rotate(2deg)}' +
       '#bmx[data-ui-style=gray_raid] .stamp{background:linear-gradient(160deg,rgba(120,130,146,.85),rgba(60,66,78,.85));border:3px solid #c9ced3;box-shadow:inset 0 0 0 3px rgba(0,0,0,.35),0 6px 18px rgba(0,0,0,.6)}#bmx[data-ui-style=gray_raid] .stamp b{font:900 46px/52px Impact,"Arial Black",sans-serif;color:#fff;-webkit-text-stroke:2px #5a0a06;text-shadow:4px 4px 0 #c0201a}' +
       '#bmx[data-ui-style=gray_raid] .stamp.miss{background:repeating-linear-gradient(-45deg,rgba(255,207,42,.75) 0 16px,rgba(22,24,28,.75) 16px 32px);border:0}#bmx[data-ui-style=gray_raid] .stamp.miss b{color:#ff6a5a;-webkit-text-stroke:2px #16181c;text-shadow:3px 3px 0 #16181c}#bmx[data-ui-style=gray_raid] .tint{background:rgba(150,170,200,.14)}' +
+      /* goda_steam: Kitsune-no-Yu's boiler room: white bath tiles with teal grout, brass and a red-lined pressure dial, a bath-ticket stamp, steam (M2, Goda) */
+'#bmx[data-ui-style=goda_steam] .sweep i:nth-child(1){background:rgba(255,255,255,.2)}#bmx[data-ui-style=goda_steam] .sweep i:nth-child(2){background:rgba(47,167,160,.2)}#bmx[data-ui-style=goda_steam] .sweep i:nth-child(3){background:rgba(220,50,30,.2)}#bmx[data-ui-style=goda_steam] .sweep i:nth-child(4){background:rgba(240,190,90,.16)}' +
+'#bmx[data-ui-style=goda_steam] .band{border-top:0;background:linear-gradient(to top,rgba(22,40,44,.62),rgba(22,40,44,.24)),repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 22px,rgba(47,167,160,.28) 22px 24px),repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 22px,rgba(47,167,160,.28) 22px 24px)}#bmx[data-ui-style=goda_steam] .band .mot{left:-20px;right:-20px;top:-5px;height:10px;background:linear-gradient(90deg,#b48a3a,#ffe3a0 20%,#b48a3a 40%,#7a5a20 60%,#ffe3a0 80%,#b48a3a);background-size:200% 100%;box-shadow:0 0 10px rgba(255,120,40,.8);animation:bmGband 1.4s linear infinite}@keyframes bmGband{to{background-position:-200% 0}}' +
+'#bmx[data-ui-style=goda_steam] .ttl{font:900 32px/36px Impact,"Arial Black",sans-serif;color:#fff8ec;letter-spacing:1px;-webkit-text-stroke:2px #0e3a3a;text-shadow:3px 3px 0 #d8301c,0 0 14px rgba(255,255,255,.9),0 0 26px rgba(255,120,40,.7);transform:rotate(-3deg)}#bmx[data-ui-style=goda_steam] .sub{color:#e8fbf8;text-shadow:0 1px 2px #0e3a3a}' +
+'#bmx[data-ui-style=goda_steam] .btn{border-radius:50%;background:radial-gradient(circle,#2a1a10 0 16%,rgba(0,0,0,0) 17%),repeating-conic-gradient(from 0deg,#e0b860 0 12deg,#7a5420 12deg 18deg,rgba(0,0,0,0) 18deg 60deg),radial-gradient(circle,#c8302a 0 52%,#7a1410 54% 62%,#e0b860 64% 100%);border:3px solid #fff3d6;box-shadow:0 0 0 4px rgba(14,58,58,.85),0 0 22px rgba(255,90,40,.85);color:#fff;font:900 15px/78px Impact,sans-serif;letter-spacing:.12em;text-shadow:0 2px 0 #3a0a06}#bmx[data-ui-style=goda_steam] .btn.on{animation:bmGspin .5s linear infinite;filter:brightness(1.25)}@keyframes bmGspin{to{transform:rotate(360deg)}}#bmx[data-ui-style=goda_steam] .tag{color:#fff8ec;font-weight:900;text-shadow:0 0 6px #d8301c}' +
+'#bmx[data-ui-style=goda_steam] .stamp{background:linear-gradient(180deg,rgba(216,48,28,.92),rgba(150,24,14,.92));border:3px solid #fff3d6;border-radius:6px;box-shadow:0 0 0 3px rgba(14,58,58,.8),0 0 30px rgba(255,255,255,.7),6px 6px 0 rgba(0,0,0,.45)}#bmx[data-ui-style=goda_steam] .stamp b{font:900 46px/52px Impact,"Arial Black",sans-serif;color:#fff8ec;-webkit-text-stroke:2px #3a0a06;text-shadow:3px 3px 0 #0e3a3a}' +
+'#bmx[data-ui-style=goda_steam] .stamp.miss{background:radial-gradient(ellipse,rgba(255,255,255,.75),rgba(255,140,90,.65) 50%,rgba(120,20,10,.75));border:3px dashed #fff3d6}#bmx[data-ui-style=goda_steam] .stamp.miss b{color:#c8180c;-webkit-text-stroke:2px #fff3d6;text-shadow:3px 3px 0 #3a0a06}#bmx[data-ui-style=goda_steam] .tint{background:rgba(255,90,40,.2)}' +
       /* tetsu_ledger: ruled ledger paper, a red margin rule, ember strips, a red-ink rubber stamp (M4, Tetsu) */
       '#bmx[data-ui-style=tetsu_ledger] .sweep i:nth-child(1){background:rgba(255,120,30,.22)}#bmx[data-ui-style=tetsu_ledger] .sweep i:nth-child(2){background:rgba(192,32,26,.2)}#bmx[data-ui-style=tetsu_ledger] .sweep i:nth-child(3){background:rgba(255,190,90,.18)}#bmx[data-ui-style=tetsu_ledger] .sweep i:nth-child(4){background:rgba(120,90,60,.2)}' +
       '#bmx[data-ui-style=tetsu_ledger] .band{border-top:0;background:linear-gradient(to top,rgba(38,26,16,.55),rgba(38,26,16,.28))}#bmx[data-ui-style=tetsu_ledger] .band .mot{left:-10px;right:-10px;top:-4px;height:12px;background:linear-gradient(90deg,rgba(0,0,0,0),#ff7a1e 18%,#ffd27a 50%,#ff7a1e 82%,rgba(0,0,0,0));box-shadow:0 -6px 18px rgba(255,110,20,.8);animation:bmEmb .45s steps(3) infinite alternate}@keyframes bmEmb{from{opacity:.65;transform:scaleY(.8)}to{opacity:1;transform:scaleY(1.3)}}' +
@@ -76765,6 +76772,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     masa_freight: { hit: 'STOPPED', miss: 'SHIPPED', jp: ['\u6b62\u3081\u305f\uff01 \u00b7 BRAKE HOLDS', '\u9003\u3057\u305f \u00b7 IT RIDES UP'], rot: -3, t: { RAPID_TAPS: 'JAM THE BRAKE!' } },
     jin_arcade: { hit: 'DODGE!', miss: 'TOO SLOW!', jp: ['\u907f\u3051\u305f\uff01 \u00b7 HIGH SCORE', '\u9045\u3044\uff01 \u00b7 CHIP GAINS'], rot: -5, t: { SWIPE_SEQ: 'DODGE THE SUITS!' } },
     nails_spray: { hit: 'NAILED IT', miss: 'BUSTED', jp: ['\u8d77\u304d\u308d\uff01 \u00b7 THEY STIR', '\u304f\u305d\uff01 \u00b7 STILL UNDER'], rot: -6, t: { RHYTHM_TAP: 'WAKE THE HOLD!' } },
+    goda_steam: { hit: 'VENTED', miss: 'SCALDED', jp: ['\u629c\u3051\u305f\uff01 \u00b7 VENTED', '\u71b1\u3063\uff01 \u00b7 SCALDED'], rot: -4, t: { HOLD_RELEASE: 'TURN THE VALVE!' } },
     gray_raid: { hit: 'CAUGHT', miss: 'SLIPPED', jp: ['\u63b4\u3093\u3060\uff01 \u00b7 GOT IT', '\u5207\u308c\u305f\u2026 \u00b7 IT SLIPS'], rot: 5, t: { TRACE_PATH: 'HOLD THE CHAIN!' } },
     kagero_streams: { hit: 'SEVERED', miss: 'IT FLOWS', jp: ['\u65ad\u3061\u5207\u3063\u305f\uff01 \u00b7 CUT', '\u6d41\u308c\u308b\u2026 \u00b7 IT POURS ON'], rot: -3, t: { DUO_SYNC: 'CUT THE STREAMS!' } },
     tetsu_ledger: { hit: 'SAVED', miss: 'BURNED', jp: ['\u53d6\u3063\u305f\uff01 \u00b7 GOT IT', '\u71c3\u3048\u305f\u2026 \u00b7 ASH'], rot: -8, t: { CLOSING_RING: 'SNATCH THE PAGES!' } } };
@@ -82735,7 +82743,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (line) BM.fx.pop(line, '42%', '42%', ms - 200); setTimeout(function () { try { d.remove(); } catch (e) {} }, tm(ms + 50)); }
   function sand(X, x, y, n) { var q = X.h; for (var i = 0; i < n; i++) (function (i) { var e = document.createElement('i'); e.className = 'sand'; at(e, x + (Math.random() - 0.5) * 30, y); q.c.appendChild(e); var dx = (Math.random() - 0.5) * 120, dy = -20 - Math.random() * 60;
       try { e.animate([{ opacity: 1, transform: 'translate(0,0)' }, { opacity: 1, transform: 'translate(' + dx * 0.6 + 'px,' + dy + 'px)', offset: 0.4 }, { opacity: 0, transform: 'translate(' + dx + 'px,' + (dy + 70) + 'px)' }], { duration: tm(800), easing: 'ease-out', fill: 'forwards' }); } catch (x) {} setTimeout(function () { try { e.remove(); } catch (x) {} }, tm(900)); })(i); }
-  function knock(X, s, dir, down) { try { s.el.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(' + dir * 30 + 'px,-6px)', offset: 0.4 }, { transform: 'translate(' + dir * 40 + 'px,0)' }], { duration: tm(380), easing: 'ease-out', fill: 'forwards' }); } catch (e) {} if (down) ko(X, s); else hurt(X, s); var c = BM.fx.at(s); BM.fx.burst(c[0], c[1], 7, '#c9ced3'); }
+  function knock(X, s, dir, down) { try { s.el.animate([{ translate: '0 0' }, { translate: (dir * 30) + 'px -6px', offset: 0.4 }, { translate: (dir * 40) + 'px 0' }], { duration: tm(380), easing: 'ease-out', fill: 'forwards' }); } catch (e) {} if (down) ko(X, s); else hurt(X, s); var c = BM.fx.at(s); BM.fx.burst(c[0], c[1], 7, '#c9ced3'); }
   function flee(X) { X.coats.forEach(function (s, i) { if (s.bmKO) return; setTimeout(function () { stop(X, 'c' + i); try { c2Walk(s, DOOR[0] + (i - 1) * 30, DOOR[1] + 40, 300, function () { try { s.el.style.visibility = 'hidden'; } catch (e) {} }); } catch (e) {} }, tm(200 + i * 160)); }); }
   function stage(X, next) { document.body.classList.add('bmhh'); X.on(function () { document.body.classList.remove('bmhh'); }); var q = build(X), r = W.ryo, a = W.aoi, g = X.genji;
     try { W.camFocus = [{ x: CAM[0], y: CAM[1], el: q.c }]; camera(true); } catch (eC) {} put(r, RYO_AT); if (a) put(a, AOI_AT); try { c2Face(r, DOOR[0], DOOR[1]); if (a) c2Face(a, DOOR[0], DOOR[1]); } catch (e) {}
@@ -82894,6 +82902,137 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   evm('ready');
 } catch (eKag) { try { ev('world:bm:kagero:err:' + (eKag && eKag.message)); } catch (e2) {} } })();
 /*BM_KAGERO_END*/
+/*BM_GODA_BEGIN (GGD-391 M2, PLAN M2, Erik Dec 16, 2026): the bond moment c2_goda "The boiler", POST_FIGHT_LIVE in Kitsune-no-Yu's boiler room (room 'sento', area E), right after Goda's fight on every route.
+ * Goda is down but crawls for the boiler valve (mb2_sentoY_crawl, then mb2_sentoY_reach); the gauge climbs to red on a visible 10 s clock. The answer sets the band, a HOLD_RELEASE on the valve wheel moves the result inside it.
+ * The valve is PERMANENT room furniture (FFF_BOILER_VALVE: on the boiler plate, solid, every route, starts calm); the scene only switches its state (calm / warm / red / danger) and it keeps the state the result left.
+ * Goda survives every result: 3 he kneels and nods (bath whole), 2 beaten on the floor (bath half open), 1 beaten (bath wrecked), 0 beaten and scorched (CSS tint, no burn art; bath wrecked). Board sprites and room props only. */
+(function () { try {
+  var VP = window.FFF_BOILER_VALVE = { at: [489, 331], W: 42, H: 42, el: null, st: '', force: '' };
+  function rmV() { try { return c2Room(); } catch (e) { return ''; } }
+  function recState() { try { var B = window.BONDM, r = B && B.get && B.get('c2_goda'); if (r && r.n != null) return r.n >= 2 ? 'calm' : r.n === 1 ? 'warm' : 'red'; } catch (e) {} return 'calm'; }
+  function vcss() { if (document.getElementById('bvcss')) return; var s = document.createElement('style'); s.id = 'bvcss'; s.textContent =
+    '.ofp.bvp i{position:absolute;display:block;background-repeat:no-repeat;background-size:100% 100%;image-rendering:pixelated;filter:drop-shadow(0 2px 1px rgba(0,0,0,.55))}' +
+    ['calm', 'warm', 'red', 'danger'].map(function (k) { return '.ofp.bvp .bvl.' + k + '{background-image:url(world/bm/boiler_valve_' + k + '.webp)}'; }).join('') +
+    '.ofp.bvp .bvl.danger{animation:bvShake .18s linear infinite}@keyframes bvShake{50%{transform:translate(1px,-1px)}}';
+    document.head.appendChild(s); }
+  function solidV() { try { var d = INT[C2R.sento]; if (!d || d.__bvp) return; d.__bvp = 1; var R = [VP.at[0] - 21, VP.at[1] - 4, VP.at[0] + 21, VP.at[1] + 22]; [d.block, d.base].forEach(function (L) { if (L && L.push) L.push(R.slice()); }); if (!d.block) d.block = [R.slice()]; delete d.G; } catch (e) {} }
+  function dropV() { if (VP.el) { try { VP.el.remove(); } catch (e) {} } VP.el = null; VP.v = null; }
+  function popV() { vcss(); dropV(); var c = document.createElement('div'), v = document.createElement('i'); c.className = 'ofp bvp'; c.setAttribute('data-boiler-valve', 'sento');
+    v.className = 'bvl boiler_valve ' + (VP.force || recState()); v.style.cssText = 'left:' + (VP.at[0] - VP.W / 2) + 'px;top:' + (VP.at[1] - VP.H / 2) + 'px;width:' + VP.W + 'px;height:' + VP.H + 'px;z-index:' + (100 + VP.at[1] + VP.H / 2);
+    c.appendChild(v); layer.appendChild(c); VP.el = c; VP.v = v; VP.st = VP.force || recState(); }
+  VP.set = function (k) { VP.force = k || ''; var want = VP.force || recState(); if (VP.v) { VP.v.className = 'bvl boiler_valve ' + want; VP.st = want; } };
+  VP.refresh = function () { if (rmV() === 'sento') popV(); else dropV(); };
+  VP.tick = function () { solidV(); if (rmV() !== 'sento') { if (VP.el) dropV(); return; } if (!VP.el || !VP.el.isConnected) popV(); else if (!VP.force && VP.st !== recState()) VP.set(''); };
+  solidV(); setInterval(function () { try { VP.tick(); } catch (e) {} }, 400);
+} catch (eV) { try { ev('world:bvp:err:' + (eV && eV.message)); } catch (e2) {} } })();
+(function () { try {
+  var BM = window.BONDM, ID = 'c2_goda', VP = window.FFF_BOILER_VALVE;
+  if (!BM || !BM.reg) { try { ev('world:bm:goda:nobm'); } catch (e0) {} return; }
+  var L_ = Math.PI, R_ = 0, U_ = -Math.PI / 2, D_ = Math.PI / 2;
+  var VALVE = VP.at, CAM = [440, 470], G0 = [400, 585], GREACH = [488, 452], RV = [444, 440], DOORP = [372, 420], MED = [370, 250], RYO_AT = [320, 650], AOI_AT = [530, 655], GAUGE = [540, 300];
+  try { IMG.goda_crawl = 'world/mb2_sentoY_crawl.webp?v=bm2'; IMG.goda_reach = 'world/mb2_sentoY_reach.webp?v=bm2'; IMG.ryo_valve = 'world/ryo_valve.webp?v=bm2'; IMG.aoi_valve = 'world/aoi_valve.webp?v=bm2'; ['goda_crawl', 'goda_reach', 'ryo_valve', 'aoi_valve'].forEach(function (k) { SHC[k] = 4; SHR[k] = 4; }); } catch (eI) {}
+  function ckk() { try { return typeof cinK === 'function' ? cinK() : 1; } catch (e) { return 1; } }
+  function tm(ms) { return Math.round(ms * Math.max(0.2, ckk())); }
+  function evm(s) { try { ev('world:bm:goda:' + s); } catch (e) {} }
+  function sfx2(n, g) { try { AU.play(n, { gain: g == null ? 0.5 : g }); } catch (e) {} }
+  function room() { try { return c2Room(); } catch (e) { return ''; } }
+  function eG() { return c2S().e; }
+  var GQ2 = { q: '<b>Aoi asks</b><p>G\u014dda is crawling for the boiler valve. The medallion on the door is feeding the fire and the needle is going red. He means to throw himself on it. What do we do?</p>', o: { fierce: ['Knock him clear. Rip the medallion off', 'Fierce'], strategic: ['Make him a deal. The fire stays lit if he lets go', 'Strategic'], balanced: ['Kneel down. Hold the valve with him', 'Compassionate'] } };
+  var GT2 = { _noReact: 1, fierce: [['{LEAD}', '{shout}It\u2019s a bath, old man, not a funeral!{/shout}', { hype: 1 }], ['{PARTNER}', 'Medallion next. Before he gets up again.']], strategic: [['{LEAD}', 'You let go, the fire stays lit. That was the deal.'], ['{PARTNER}', 'And the medallion comes with us.']], balanced: [['{LEAD}', 'Nobody was burning tonight. Not you either.'], ['{PARTNER}', 'Easy. Let the wheel go now.']] };
+  function dual(tbl, mine) { var old = tbl[ID]; try { Object.defineProperty(tbl, ID, { get: function () { return window.__bmGodaMid ? mine : old; }, set: function (v) { old = v; }, configurable: true, enumerable: true }); } catch (e) {} }
+  if (typeof BOND_Q === 'object') dual(BOND_Q, GQ2);
+  if (typeof BOND_TXT === 'object') dual(BOND_TXT, GT2);
+  function css2() { if (document.getElementById('bmgcss')) return; var s = document.createElement('style'); s.id = 'bmgcss'; s.textContent =
+    '.bmG{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:40}.bmG *{box-sizing:border-box;position:absolute;display:block;margin:0;padding:0}' +
+    '.bmG .gwm{left:-300px;top:-300px;width:1500px;height:1400px;background:rgba(255,80,20,0);transition:background 1s}' +
+    '.bmG .gwm.gwon{background:rgba(255,80,20,.10)}' +
+    '.bmG .gauge{width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:radial-gradient(circle,#f4ecd8 0 58%,#2a2a2e 60% 66%,#b48a3a 68% 100%);box-shadow:0 0 0 2px #14161a,0 3px 4px rgba(0,0,0,.6)}' +
+    '.bmG .gauge:before{content:"";position:absolute;left:4px;top:4px;right:4px;bottom:4px;border-radius:50%;background:conic-gradient(from 210deg,rgba(0,0,0,0) 0 160deg,rgba(230,40,30,.85) 160deg 240deg,rgba(0,0,0,0) 240deg)}' +
+    '.bmG .ndl{left:16px;top:5px;width:2px;height:13px;background:#c01810;transform-origin:1px 12px;transform:rotate(-120deg);box-shadow:0 0 2px rgba(0,0,0,.5)}' +
+    '.bmG .gauge.red{box-shadow:0 0 0 2px #14161a,0 0 12px 3px rgba(255,60,30,.85)}' +
+    '.bmG .steam{width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.85),rgba(235,240,245,.45) 45%,rgba(255,255,255,0) 70%);opacity:0}' +
+    '.bmG .glow{width:150px;height:110px;margin:-55px 0 0 -75px;border-radius:50%;background:radial-gradient(ellipse,rgba(90,200,210,.55),rgba(90,200,210,0) 70%);opacity:0}' +
+    '.bmG .gl{background-repeat:no-repeat}.bmG .gl.burn{filter:sepia(.7) brightness(.62) saturate(1.6) hue-rotate(-12deg) drop-shadow(0 0 3px rgba(255,90,20,.6))}' +
+    '.bmG .kn{background-repeat:no-repeat}' +
+    'body.bmhh #hsStk{visibility:hidden!important}';
+    document.head.appendChild(s); }
+  function put(s, a) { s.x = a[0]; s.y = a[1]; place(s, 0); }
+  function at(el, x, y) { el.style.left = x + 'px'; el.style.top = y + 'px'; }
+  function manFrame(s, sh, fr, dir) { try { if (!s || !s.el || !IMG[sh]) return; s.el.style.backgroundImage = 'url(' + IMG[sh] + ')'; frameBg(s.el, sh, fr, dir, s.el.offsetWidth, s.el.offsetHeight); } catch (e) {} }
+  function stop(X, key) { if (X.lp && X.lp[key]) { clearInterval(X.lp[key]); X.lp[key] = 0; } }
+  function loop(X, key, s, sh, row, ms, frames) { stop(X, key); var f = 0, F = frames || [0, 1, 2, 3]; manFrame(s, sh, F[0], row); X.lp[key] = setInterval(function () { f = (f + 1) % F.length; manFrame(s, sh, F[f], row); }, ms); }
+  function kill(X, s) { X.on(function () { try { if (s.el) s.el.remove(); var i = W.ints.indexOf(s); if (i >= 0) W.ints.splice(i, 1); } catch (e) {} }); }
+  function hold(X, s) { s.actMove = 1; X.on(function () { s.actMove = 0; try { animWalk(s, 0); } catch (e) {} }); }
+  function needle(X, u) { try { X.h.ndl.style.transform = 'rotate(' + (-120 + 240 * Math.max(0, Math.min(1, u))) + 'deg)'; X.h.gauge.classList.toggle('red', u > 0.66); } catch (e) {} }
+  function puff(X, x, y, n, big) { var q = X.h; for (var i = 0; i < n; i++) (function (i) { var e = document.createElement('i'); e.className = 'steam'; at(e, x + (Math.random() - 0.5) * 20, y); e.style.zIndex = 900; q.c.appendChild(e); var dx = (Math.random() - 0.5) * (big ? 200 : 70), dy = -30 - Math.random() * (big ? 120 : 60), sc = big ? 3.2 : 1.6;
+      try { e.animate([{ opacity: 0.9, transform: 'translate(0,0) scale(.4)' }, { opacity: 0.7, transform: 'translate(' + dx * 0.6 + 'px,' + dy * 0.6 + 'px) scale(' + sc * 0.7 + ')', offset: 0.45 }, { opacity: 0, transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ')' }], { duration: tm(big ? 1400 : 900), delay: i * 60, easing: 'ease-out', fill: 'forwards' }); } catch (x) {} setTimeout(function () { try { e.remove(); } catch (x) {} }, tm(big ? 1600 : 1100) + i * 60); })(i); }
+  function build(X) { if (X.h) return X.h; css2(); var q = X.h = {}, c = document.createElement('div'); X.lp = {}; c.className = 'bmG'; c.style.transform = 'translate3d(0,0,0)';
+    c.innerHTML = '<div class="gwm"></div><div class="glow"></div><div class="gauge"><i class="ndl"></i></div>';
+    q.c = c; q.warm = c.querySelector('.gwm'); q.glow = c.querySelector('.glow'); q.gauge = c.querySelector('.gauge'); q.ndl = c.querySelector('.ndl'); at(q.gauge, GAUGE[0], GAUGE[1]); at(q.glow, MED[0], MED[1] + 10); q.gauge.style.zIndex = 100 + VALVE[1] + 30;
+    layer.appendChild(c); X.on(function () { try { Object.keys(X.lp).forEach(function (k) { stop(X, k); }); c.remove(); } catch (e) {} [W.ryo, W.aoi].forEach(function (s) { try { if (s) { s.actMove = 0; s.sheet = null; animWalk(s, 0); } } catch (e2) {} }); }); /* Ryo and Aoi go back to their walking sheets (a looped ryo_valve/aoi_valve frame never stays on them) */
+    /* the fight's Goda (lying sprite or boss) steps aside while the scene's Goda acts; the scene leaves its own beaten Goda on the floor */
+    X.hid = []; var gx = G0[0], gy = G0[1]; try { [].slice.call(document.querySelectorAll('.c2lie')).forEach(function (el) { X.hid.push([el, el.style.visibility]); el.style.visibility = 'hidden'; }); var b = W.c2n && W.c2n.boss; if (b && b.el) { gx = b.x; gy = b.y; X.hid.push([b.el, b.el.style.visibility]); b.el.style.visibility = 'hidden'; }
+      (W.ints || []).forEach(function (s) { if (s && s.el && !s.bmG && s.el.dataset && s.el.dataset.who === 'mb2_sento') { X.hid.push([s.el, s.el.style.visibility]); s.el.style.visibility = 'hidden'; } }); } catch (eH) {}
+    X.on(function () { X.hid.forEach(function (h) { try { if (h[0].classList.contains('c2lie')) h[0].remove(); else h[0].style.visibility = h[1]; } catch (e) {} }); }); /* the fight's lying G\u014dda is replaced by the scene's own (leave()) */
+    if (Math.abs(gx - G0[0]) > 260 || Math.abs(gy - G0[1]) > 260) { gx = G0[0]; gy = G0[1]; }
+    var g = X.goda = c2Npc('mb2_sento', gx, gy, U_); g.bmG = 1; kill(X, g); hold(X, g); X.g0 = [gx, gy];
+    X.on(function () { try { VP.set(''); } catch (e) {} });
+    return q; }
+  function crawl(X, to, ms, done) { var g = X.goda, a = [g.x, g.y], t0 = performance.now(); loop(X, 'g', g, 'goda_crawl', 3, 170); stop(X, 'gm');
+    X.lp.gm = setInterval(function () { var u = Math.min(1, (performance.now() - t0) / tm(ms)); put(g, [a[0] + (to[0] - a[0]) * u, a[1] + (to[1] - a[1]) * u]); if (u >= 1) { stop(X, 'gm'); if (done) done(); } }, 40); }
+  function reach(X) { loop(X, 'g', X.goda, 'goda_reach', 3, 260, [0, 1, 2, 3]); }
+  function clock(X) { var t0 = performance.now(); stop(X, 'clk'); X.lp.clk = setInterval(function () { var u = Math.min(1, (performance.now() - t0) / 10000); X.clk = u; needle(X, 0.2 + u * 0.8); VP.set(u < 0.35 ? 'warm' : u < 0.75 ? 'red' : 'danger'); if (Math.random() < 0.25 + u * 0.5) puff(X, VALVE[0] + 30, VALVE[1] - 20, 1); if (u >= 1) stop(X, 'clk'); }, 120); }
+  function medPulse(X, on) { try { X.h.glow.animate([{ opacity: 0.2 }, { opacity: on ? 0.95 : 0.4 }, { opacity: 0.2 }], { duration: tm(700), iterations: on ? 6 : 2 }); } catch (e) {} }
+  function stage(X, next) { window.__bmGodaMid = 1; document.body.classList.add('bmhh'); X.on(function () { window.__bmGodaMid = 0; document.body.classList.remove('bmhh'); }); var q = build(X), r = W.ryo, a = W.aoi;
+    try { W.path = []; W.arrive = null; W.camFocus = [{ x: CAM[0], y: CAM[1], el: q.c }]; camera(true); } catch (eC) {} put(r, RYO_AT); if (a) put(a, AOI_AT); hold(X, r); if (a) hold(X, a);
+    try { c2Face(r, X.goda.x, X.goda.y); if (a) c2Face(a, X.goda.x, X.goda.y); } catch (e) {}
+    VP.set('warm'); needle(X, 0.2); q.warm.classList.add('gwon'); medPulse(X, 1); clock(X); sfx2('charge', 0.4);
+    BM.fx.pop('IT KEEPS THE FIRE LIT', '50%', '14%', 1300);
+    crawl(X, GREACH, 2300, function () { reach(X); BM.fx.pop('THE NEEDLE\u2019S IN THE RED', '50%', '22%', 1200); sfx2('tick', 0.5); setTimeout(next, tm(900)); }); }
+  function pick(X, p, go) { var q = build(X), r = W.ryo, a = W.aoi, g = X.goda; var wk = function (s, x, y, sp, d) { c2Walk(s, x, y, sp, d || function () {}); };
+    stop(X, 'clk');
+    if (p === 'fierce') { BM.fx.pop('KNOCK HIM CLEAR!', '50%', '26%', 900); wk(r, g.x + 36, g.y + 8, 440, function () { stop(X, 'g'); manFrame(g, 'mb2_sento_hurt', 1, 2); try { g.el.animate([{ translate: '0 0' }, { translate: '-30px 10px' }], { duration: tm(300), fill: 'forwards' }); } catch (e) {} g.bmOff = [-30, 10]; BM.fx.impact(); sfx2('hit', 0.6); var c = BM.fx.at(g); BM.fx.burst(c[0], c[1], 8, '#ffd27a');
+        if (a) wk(a, VALVE[0] - 4, RV[1] - 2, 420, function () { put(a, [VALVE[0] - 4, RV[1] - 2]); loop(X, 'a', a, 'aoi_valve', 3, 200); setTimeout(go, tm(400)); }); else setTimeout(go, tm(600)); }); }
+    else if (p === 'strategic') { BM.fx.pop('THE FIRE STAYS LIT', '50%', '26%', 900); if (a) wk(a, DOORP[0], DOORP[1], 380, function () { put(a, DOORP); try { c2Face(a, MED[0], MED[1]); } catch (e) {} medPulse(X, 0); var c = BM.fx.at(a); BM.fx.burst(c[0], c[1] - 60, 9, '#5ac8d2'); sfx2('clash', 0.5); });
+      wk(r, RV[0] - 18, RV[1] + 4, 360, function () { put(r, [RV[0] - 18, RV[1] + 4]); loop(X, 'r', r, 'ryo_valve', 3, 200); setTimeout(go, tm(500)); }); }
+    else { BM.fx.pop('TOGETHER', '50%', '26%', 900); wk(r, RV[0] - 22, RV[1] + 2, 280, function () { put(r, [RV[0] - 22, RV[1] + 2]); loop(X, 'r', r, 'ryo_valve', 3, 210); sfx2('charge', 0.45); setTimeout(go, tm(500)); }); if (a) wk(a, RV[0] + 70, RV[1] + 60, 280, function () { try { c2Face(a, RV[0], RV[1]); } catch (e) {} }); } }
+  function live(X, u, S) { if (!X.h) return; needle(X, 1 - 0.85 * (u || 0)); VP.set(u < 0.3 ? 'danger' : u < 0.62 ? 'red' : u < 0.82 ? 'warm' : 'calm'); if (Math.random() < 0.18) puff(X, VALVE[0] + 26, VALVE[1] - 18, 1); }
+  function outcome(n, X, next) { window.__bmGodaMid = 0; document.body.classList.add('bmhh'); X.on(function () { document.body.classList.remove('bmhh'); }); var q = build(X), g = X.goda, r = W.ryo, a = W.aoi;
+    try { W.camFocus = [{ x: CAM[0], y: CAM[1], el: q.c }]; camera(true); } catch (e) {} stop(X, 'clk'); stop(X, 'g'); stop(X, 'r'); stop(X, 'a');
+    try { BM.fx.tint('#ffffff', 320); } catch (e) {} BM.fx.shake(); sfx2(n >= 2 ? 'roundwin' : 'clash', 0.6); puff(X, VALVE[0], VALVE[1] - 10, n >= 2 ? 8 : 16, 1); puff(X, MED[0], MED[1] + 40, n >= 2 ? 4 : 10, 1);
+    var fin = n >= 2 ? 'calm' : n === 1 ? 'warm' : 'red'; VP.set(fin); needle(X, n >= 2 ? 0.1 : n === 1 ? 0.45 : 0.8); q.warm.classList.toggle('gwon', n < 2);
+    X.endAt = [g.x + ((g.bmOff || [0])[0]), g.y + 4 + ((g.bmOff || [0, 0])[1])];
+    setTimeout(function () { var k = (g.el.offsetHeight || 140) / 272;
+      if (n >= 3) { manFrame(g, 'mb2_sento_kn', 2, 0); try { g.el.animate([{ translate: '0 0' }, { translate: '0 4px' }, { translate: '0 0' }], { duration: tm(500), iterations: 2 }); } catch (e) {} BM.fx.pop('BATH WHOLE \u00b7 G\u014cDA NODS', '50%', '14%', 1700); }
+      else { var w = Math.round(336 * k), hh = Math.round(128 * k), d = document.createElement('div'); d.className = 'gl' + (n === 0 ? ' burn' : ''); d.style.cssText = 'width:' + w + 'px;height:' + hh + 'px;margin:' + (-hh) + 'px 0 0 ' + Math.round(-w / 2) + 'px;background-image:url(' + IMG.mb2_sento_lie + ');background-size:' + (w * 2) + 'px ' + hh + 'px;background-position:0 0;z-index:' + (100 + Math.round(g.y)); at(d, X.endAt[0], X.endAt[1] + 2); q.c.appendChild(d); g.el.style.visibility = 'hidden';
+        BM.fx.pop(n === 2 ? 'BATH HALF OPEN' : n === 1 ? 'BATH WRECKED' : 'SCORCHED \u00b7 BATH WRECKED', '50%', '14%', 1700); setTimeout(function () { BM.fx.pop('STILL BREATHING', '50%', '22%', 1200); }, tm(900)); }
+      try { c2Face(r, g.x, g.y); if (a) c2Face(a, g.x, g.y); } catch (e) {} }, tm(700));
+    setTimeout(next, tm(3200)); }
+  /* after the scene: G\u014dda stays in the room, beaten (or on one knee on the best result) */
+  function leave(n, X0) { try { var p = (X0 && X0.endAt) || GREACH; if (n >= 3) { var g = c2Npc('mb2_sento', p[0], p[1] - 4, D_); g.el.dataset.npc = 'mb2_sento_kn'; setTimeout(function () { manFrame(g, 'mb2_sento_kn', 2, 0); }, 60); }
+      else { var le = lieEl('mb2_sento', p[0], p[1], C2K.mb2_sento); if (le) { le.classList.add('c2lie'); if (n === 0) le.style.filter = 'sepia(.7) brightness(.62) saturate(1.6) hue-rotate(-12deg)'; layer.appendChild(le); W.ints.push({ el: le }); } } } catch (e) { evm('err:leave:' + (e && e.message)); } }
+  var MOM = { id: ID, uiStyle: 'goda_steam', odds: { fierce: { band: [0, 2], base: [0.20, 0.45, 0.35, 0] }, strategic: { band: [0, 3], base: [0.10, 0.25, 0.35, 0.30] }, balanced: { band: [1, 3], base: [0, 0.45, 0.45, 0.10] } },
+    press: { kind: 'HOLD_RELEASE', params: { rise_s: 1.6, sweet_band_pct: 12, band_at_pct: [68, 80], good_margin_pct: 12, overshoot_pct: 100, early_miss_pct: 40, label: 'Hold the valve wheel. Let go in the green.' } },
+    stage: stage, pick: pick, live: live, outcome: outcome,
+    recap: function (n, X, done) { document.body.classList.add('bmhh'); X.on(function () { document.body.classList.remove('bmhh'); }); var q = build(X); try { W.camFocus = [{ x: CAM[0], y: CAM[1], el: q.c }]; camera(true); } catch (e) {} VP.set(n >= 2 ? 'calm' : n === 1 ? 'warm' : 'red'); X.goda.el.style.visibility = 'hidden'; setTimeout(function () { BM.fx.pop(MOM.recapText(n), '50%', '14%', 1500); setTimeout(done, tm(1600)); }, tm(500)); },
+    recapText: function (n) { return n >= 3 ? 'BATH WHOLE' : n === 2 ? 'BATH HALF OPEN' : n === 1 ? 'BATH WRECKED' : 'SCORCHED \u00b7 BATH WRECKED'; },
+    carry: { burned: function (n) { return n === 0 ? 1 : 0; }, bath: function (n) { return n >= 3 ? 'whole' : n === 2 ? 'half' : 'wrecked'; }, toll: function (n) { var r = BM.get(ID); return r && r.p === 'strategic' ? 1 : 0; }, hands: function (n) { var r = BM.get(ID); return r && r.p === 'balanced' ? 6 : 0; } } };
+  BM.reg(MOM);
+  /* ---- the way in: an @fn row appended to G\u014dda's boss-out lines (every route); installed after every other c2BossOut wrapper so it is the outermost ---- */
+  var FMG = window.FFF_GODA_BM = { busy: 0 };
+  FMG.want = function () { if (!BM.MOM[ID] || FMG.busy || BM.get(ID)) return false; try { var B = STORY.bond(SAVE); if (B.picks && B.picks[ID]) return false; } catch (e) {} return true; };
+  FMG.after = function (n) { if (n == null) return []; var p = (BM.get(ID) || {}).p, L = [];
+    L.push(n >= 3 ? ['mb2_sento', '\u2026{p=500}{slow}The fire\u2019s still lit.{/slow} Go on. Take the medallion.'] : n === 0 ? ['aoi', 'He\u2019s scorched, but he\u2019s breathing. The bath won\u2019t open for a long time.'] : ['aoi', n === 2 ? 'Half the bath stands. He\u2019s beaten, but he\u2019s breathing.' : 'The boiler room is wrecked. He\u2019s beaten, but he\u2019s breathing.']);
+    if (p === 'strategic') L.push(['ryo', 'A deal\u2019s a deal. The regulars owe the crew a toll now.']); if (p === 'balanced') L.push(['ryo', '{quiet}Hands are burned. Worth it.{/quiet}']);
+    return L; };
+  FMG.run = function (next) { if (!FMG.want()) { next(); return; } FMG.busy = 1; evm('play'); var e = eG();
+    BM.play(ID, { done: function (n, info) { FMG.busy = 0; e.godaBmFin = 1; try { if (n === 0) e.godaBurned = 1; save(); } catch (x) {} evm('done:' + (n == null ? 'none' : n)); leave(n, FMG.lastX);
+      try { var EA = FMG.lastX && FMG.lastX.endAt; if (EA && W.ryo) { W.ryo.x = EA[0] - 64; W.ryo.y = EA[1] + 20; place(W.ryo, 0); } if (EA && W.aoi) { W.aoi.x = EA[0] - 108; W.aoi.y = EA[1] + 30; place(W.aoi, 0); } } catch (eP) {}
+      var L = FMG.after(n); if (L.length && typeof scene === 'function') scene(null, L, next); else next(); } }); };
+  var bs0 = MOM.stage; MOM.stage = function (X, next) { FMG.lastX = X; bs0(X, next); };
+  setTimeout(function () { try { if (typeof c2BossOut !== 'function') return; var bo = c2BossOut; c2BossOut = function (k) { var L = bo.apply(this, arguments); try { if (k === 'sento' && FMG.want()) { L = (L || []).filter(function (row) { return !(row && row[0] === '@bond' && row[1] === ID); }).concat([['@fn', function (nx) { FMG.run(nx); }]]); evm('hook'); } } catch (eK) { evm('err:hook:' + (eK && eK.message)); } return L; }; } catch (eW) { evm('err:wrap'); } }, 0);
+} catch (eGoda) { try { ev('world:bm:goda:err:' + (eGoda && eGoda.message)); } catch (e) {} } })();
+/*BM_GODA_END*/
 
   /* ================= 11. Nails debrief 3: the medallion into slot 3 of the black box; next = the last slot ================= */
   var D3 = [['', '<p class="dim">Nails holds out his hand. Ryo puts Jin\u2019s medallion in it. The blue glow sits on his palm, warm as a coal.</p>'],
@@ -85177,7 +85316,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   var GT = { fierce: [['ryo', 'Tell them the bath is Flip\u2019s now, and anyone touching their tab answers to us.'], ['aoi', 'Loud enough that the Hustlers hear it too.']],
     strategic: [['ryo', 'Get them out of the alley before the Punks move in, so nobody counts them tonight.'], ['aoi', 'Back way. Through the laundry.']],
     balanced: [['ryo', 'Sit them down in the warm. They\u2019ve waited long enough.'], ['aoi', 'I\u2019ll get the buckets.']] };
-  function pick(done) { var e = E(); try { if (typeof BOND_Q === 'object') BOND_Q.c2_goda = GQ; if (typeof BOND_TXT === 'object' && BOND_TXT.c2_goda) BOND_TXT.c2_goda._gb = 1; } catch (x) {}
+  function pick(done) { var e = E(); try { if (root.BONDM && BONDM.get && BONDM.get('c2_goda')) { evb('pick:skip:bm'); done(); return; } } catch (xB) {} try { if (typeof BOND_Q === 'object') BOND_Q.c2_goda = GQ; if (typeof BOND_TXT === 'object' && BOND_TXT.c2_goda) BOND_TXT.c2_goda._gb = 1; } catch (x) {}
     if (typeof bondAsk !== 'function') { done(); return; }
     bondAsk('c2_goda', function (rows) { var out = [], i; rows = rows || []; for (i = 0; i < rows.length; i++) { if (rows[i] && rows[i][0] === '@fn') break; }  /* the old c2_goda reactions talk to G\u014dda; on this run only the new lines play */
       var ans = 'balanced'; try { ans = ((STORY.bond(SAVE) || {}).picks || {}).c2_goda || 'balanced'; } catch (x) {}
@@ -85221,7 +85360,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       ['', '<p class="dim">Upstairs the lanterns flicker from blue to white. Feet in the genkan: Flip\u2019s Punks, answering the red rag on the drying line.</p>'],
       ['n13flip', 'Bath\u2019s ours. Hustlers stay where they stand. Faces to the wall.'], ['aoi', 'Kaneda?'],
       ['n13flip', 'Gone. Took his coat off the hook upstairs and walked out the front. Didn\u2019t say a word.'], ['ryo', 'He\u2019ll turn up at another door.'],
-      ['aoi', 'G\u014dda?'], ['', '<p class="dim">The boiler-room floor is empty where he lay. Only the smoke is still there.</p>'], ['ryo', 'Gone too. Nails gets the medallion.']], function () { pick(function () { evb('takeover:done'); }); }); }
+      ['aoi', 'G\u014dda?'], ['', '<p class="dim">He is still on the boiler-room floor, breathing. Nobody looks at him.</p>'], ['ryo', 'Leave him. Nails gets the medallion.']], function () { pick(function () { evb('takeover:done'); }); }); }
 
 
   /* ================= slice 4: debrief 2 with Nails (built against night-shift ns.js d11b91d; wired at merge on nm-arc-int) =================

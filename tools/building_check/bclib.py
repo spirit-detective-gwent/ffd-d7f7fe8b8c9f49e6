@@ -38,9 +38,11 @@ async def drain(pg, n=60, win=True):
             await pg.evaluate("(w)=>window.__ev('(' + " + json.dumps(GK.END) + " + ')(' + w + ')')", 'true' if win else 'false'); won += 1; await pg.wait_for_timeout(1800); continue
         if await J(pg, "!!document.querySelector('#wlvc.on')"):
             c = await pg.evaluate("(()=>{var e=document.querySelector('#wlvc.on');var r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()"); await pg.touchscreen.tap(c[0], c[1]); await pg.wait_for_timeout(800); continue
+        c = await pg.evaluate("()=>{var k=document.querySelector('#bmx [data-bm=skip]');if(!k)return null;var r=k.getBoundingClientRect();return r.width>0?[r.x+r.width/2,r.y+r.height/2,'bm-skip']:null}")  # GGD-391: a bond moment's press (#bmx) is left to luck ("Leave it to luck"), like any other dialogue the harness taps through
+        if c: await pg.touchscreen.tap(c[0], c[1]); await pg.wait_for_timeout(600); continue
         c = await pg.evaluate(GK.TAPS)
         if c: await pg.touchscreen.tap(c[0], c[1]); await pg.wait_for_timeout(300); continue
-        if not await J(pg, "!!(W.dlg||W.cut||W.busy||W.fading||W.dgFight||W.ambOn||W.opnOn)"): return won
+        if not await J(pg, "!!(W.dlg||W.cut||W.busy||W.fading||W.dgFight||W.ambOn||W.opnOn||document.getElementById('bmx')||(window.BONDM&&BONDM.live&&BONDM.live()))"): return won
         await pg.wait_for_timeout(350)
     return won
 async def settle(pg, ms=8000):

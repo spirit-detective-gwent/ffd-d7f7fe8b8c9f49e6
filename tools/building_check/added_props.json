@@ -60,6 +60,13 @@
    "h": 2.3,
    "w": 2,
    "why": "a door or gate"
+  },
+  {
+   "kind": "valve",
+   "rx": "(^|[\\s_.-])(valve|wheel|gauge)($|[\\s_.-])",
+   "h": 0.55,
+   "w": 0.55,
+   "why": "a wall valve or gauge (wheel, dial, pipe stub): about half a person at most; the M2 boiler_valve art measures 0.44-0.46x Ryo"
   }
  ],
  "effect_rx": "(^|[\\s_.-])(pool|dark|night|glass|glow|halo|ring|tick|emb|haze|vig|veil|shade|shadow|spark|smoke|steam|beam|ray|hd|fl|st|sg|eg|ofg|pg)($|[\\s_.-])",
@@ -69,6 +76,9 @@
   "_doc": "where each moment stages (room key) and how it is started. mid = played over a fight (BONDM.play opts.mid). Unlisted moments are staged in the current room.",
   "c2_ledger": {
    "room": "ckoff"
+  },
+  "c2_goda": {
+   "room": "sento"
   },
   "c2_eve": {
    "room": "gym"
