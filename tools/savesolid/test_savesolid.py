@@ -291,9 +291,9 @@ async def main():
         # ---------- J: autosave pill is throttled, and nothing runs while idle
         if 'J' in SECT:
             b, ctx, pg, errs = await boot(p); await calm(pg)
-            r = await ev(pg, "(function(){ SV.indT=0; save(); var a=document.getElementById('svInd').className; var t1=SV.indT; save(); save(); return [a, SV.indT===t1]; })()")
+            r = await ev(pg, "(function(){ SV.indT=0; save(); var a=document.getElementById('svFlame').className; var t1=SV.indT; save(); save(); return [a, SV.indT===t1]; })()")
             await pg.wait_for_timeout(200); await shot(pg, 'indicator_autosave.png')
-            ok('J1 autosave shows the pill, at most once per 25 s', 'on' in r[0] and r[1] is True, r)
+            ok('J1 autosave shows the flame (GGD-360: no text pill), at most once per 25 s', 'on' in r[0] and r[1] is True, r)
             r = await ev(pg, "[SV.pendTo, SV.pend]")
             ok('J2 no timer running while nothing waits to be saved', r == [0, ''], r)
             ok('J3 no page errors', not errs, errs); await b.close()

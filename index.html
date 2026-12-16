@@ -4588,6 +4588,29 @@ html.pagehid #title.tenter *{animation-play-state:paused}
 #title.slots .tback{margin:.5cqh auto 0;padding:.8cqh 22px;color:#d5dbe3;font:600 1.9cqh/1 system-ui;letter-spacing:.06em;animation:slRow .46s cubic-bezier(.16,.84,.24,1) .24s both}
 #title.slots .tback::before{content:'\2039';margin-right:.45em;color:#ff9a4a}
 #title.tfromslots #picks .tmenu button{animation:slBack .4s cubic-bezier(.16,.84,.24,1) both}
+/* GGD-360: the autosave flame (bottom-right, no text, no brand: the Blade and the Flame title mark, cel flame in the title's fire colours) and the older-autosaves tab on the Load Game screen */
+#svFlame{position:fixed;z-index:70;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:26px;height:36px;pointer-events:none;opacity:0;transform-origin:50% 100%;filter:drop-shadow(0 0 5px rgba(255,140,50,.75)) drop-shadow(0 1px 0 rgba(0,0,0,.55))}
+#svFlame svg{display:block;width:100%;height:100%;overflow:visible}
+#svFlame.on{opacity:1;animation:svFlick 1s linear both}
+#svFlame.out{opacity:0;transform:translateY(-3px) scale(.88);transition:opacity .5s ease,transform .5s ease}
+#svFlame .fm,#svFlame .fc{transform-box:fill-box;transform-origin:50% 100%}
+#svFlame.on .fm{animation:svFlickM .43s ease-in-out infinite alternate}
+#svFlame.on .fc{animation:svFlickC .31s ease-in-out infinite alternate}
+@keyframes svFlick{0%{opacity:0;transform:scale(.6,.4) translateY(4px)}10%{opacity:1;transform:scale(1,1.12)}22%{opacity:.82;transform:scale(.92,.86) skewX(-5deg)}36%{opacity:1;transform:scale(1.05,1.13) skewX(4deg)}50%{opacity:.78;transform:scale(.94,.9) skewX(-3deg)}64%{opacity:1;transform:scale(1.03,1.1) skewX(3deg)}80%{opacity:.88;transform:scale(.97,.94) skewX(-2deg)}100%{opacity:1;transform:scale(1,1)}}
+@keyframes svFlickM{from{transform:scale(1,1) skewX(0)}to{transform:scale(.92,1.1) skewX(5deg)}}
+@keyframes svFlickC{from{transform:scale(1,.9)}to{transform:scale(.9,1.14) skewX(-4deg)}}
+@media (prefers-reduced-motion:reduce){#svFlame.on{animation:none;opacity:1}#svFlame.on .fm,#svFlame.on .fc{animation:none}}
+#title.slots .tmenu{position:relative}
+#title.slots .tmenu button.tolder{position:absolute;right:32px;top:calc(.2cqh + 1.25cqh);left:auto;bottom:auto;flex:none;width:auto;min-width:0;height:3.1cqh;min-height:3.1cqh;max-height:3.1cqh;padding:0 9px 0 10px;border-radius:999px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:.5em;z-index:2;background:rgba(255,138,46,.14);box-shadow:inset 0 0 0 1px rgba(255,150,70,.55);animation:slRow .46s cubic-bezier(.16,.84,.24,1) .3s both}
+#title.slots .tmenu button.tolder::before,#title.slots .tmenu button.tolder::after{display:none}
+#title.slots .tmenu button.tolder b{font:italic 900 1.25cqh/1 'Arial Black',Arial,system-ui;letter-spacing:.14em;color:#ffd9a8}
+#title.slots .tmenu button.tolder i{font:900 1.25cqh/1 system-ui;font-style:normal;min-width:1.9cqh;height:1.9cqh;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:linear-gradient(180deg,#ffd08a,#ff7a2a 60%,#b8321a);color:#1a0b06}
+#title.slots .tmenu button.tolder u{text-decoration:none;font:900 1.5cqh/1 system-ui;color:#ff9a4a}
+#title.slots .tmenu button.tolder:active{transform:scale(.96)}
+#title.slots .tmenu button.hasold{padding-right:104px}
+#title.slots .tmenu button.hasold small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#title.slots.older #picks::before{content:'OLDER AUTOSAVES'}
+#title.slots .tmenu button em{font:600 1.2cqh/1 system-ui;font-style:normal;letter-spacing:.08em;color:#ff9a4a;margin-left:.7em;text-transform:uppercase}
 #title.tfromslots #picks .tmenu button:nth-child(2){animation-delay:.04s}
 #title.tfromslots #picks .tmenu button:nth-child(3){animation-delay:.08s}
 #title.tfromslots #picks .tmenu button:nth-child(4){animation-delay:.12s}
@@ -8590,6 +8613,9 @@ function titleAsk(o, yes) { /* ngconf: { h: header, q: question, w: warning line
   return n;
 }
 function slotBlob(i) { try { return JSON.parse(localStorage.getItem(i === 0 ? 'fff_world' : 'fff_slot' + i) || 'null'); } catch (e) { return null; } }
+/* GGD-360: the older rolling autosaves (fff_auto2 / fff_auto3; the newest is still fff_world) */
+function autoBlob(n) { try { return JSON.parse(localStorage.getItem('fff_auto' + n) || 'null'); } catch (e) { return null; } }
+function autoWhy(o) { var k = (o && o.svK) || ''; return k === 'ck:base' ? 'Before a base entrance' : k === 'ck:boss' ? 'Before a boss door' : k === 'ck:take' ? 'Before a crew choice' : k === 'ck:alley' ? 'Alley entrance' : k === 'mig' ? 'Before the update' : ''; }
 function slotLine(o) { if (!o || typeof o.x !== 'number') return ''; var where = o.int && o.int.id ? o.int.id : 'the grounds'; var ch = o.chapter === 3 ? 'Chapter Three' : o.chapter === 2 ? 'Chapter Two' : o.ch1 ? 'Chapter One complete' : 'Chapter One'; return ch + (o.ngp ? ' \u00b7 NG+' : '') + ' \u00b7 ' + where; }
 function titleSlotLine(o) {
   if (!o || typeof o.x !== 'number') return '';
@@ -8609,11 +8635,23 @@ function titleSlots() {
     menu.appendChild(b);
   }
   row(0, 'Autosave'); row(1, 'Slot 1'); row(2, 'Slot 2'); row(3, 'Slot 3');
+  var nOld = [2, 3].filter(function (n) { return !!titleSlotLine(autoBlob(n)); }).length; /* GGD-360: older autosaves sit behind a small tab on the Autosave row (the list keeps its four rows) */
+  if (nOld && menu.firstChild) { menu.firstChild.classList.add('hasold'); var tab = el('button', 'tolder', '<b>OLDER</b><i>' + nOld + '</i><u>\u25b8</u>'); tab.setAttribute('aria-label', 'Older autosaves'); tab.onclick = function (e) { if (e && e.stopPropagation) e.stopPropagation(); titleOlder(); }; menu.appendChild(tab); }
   var back = el('button', 'tback', 'Back'); back.onclick = function () { buildTitle(); if (title) { title.classList.add('tfromslots'); clearTimeout(titleSlots.tb); titleSlots.tb = setTimeout(function () { title.classList.remove('tfromslots'); }, 700); } };
   box.innerHTML = ''; box.appendChild(menu); box.appendChild(back);
 }
+function titleOlder() {
+  var box = $('#picks'), menu = el('div', 'tmenu slots', ''), title = document.getElementById('title');
+  if (title) { title.classList.add('slots'); title.classList.add('older'); }
+  [2, 3].forEach(function (n) { var o = autoBlob(n), line = titleSlotLine(o), why = autoWhy(o); if (!line) return;
+    var b = el('button', '', '<b>Autosave ' + n + (why ? '<em>' + why + '</em>' : '') + '</b><small>' + line + '</small>');
+    b.onclick = function () { try { if (!(root.FFF_SV && root.FFF_SV.pickAuto && root.FFF_SV.pickAuto(n))) return; } catch (e) { return; } titleAudio(); ST.inWorld = true; if (root.WORLD_API.reloadEnter) root.WORLD_API.reloadEnter(); else root.WORLD_API.enter(true); };
+    menu.appendChild(b); });
+  var back = el('button', 'tback', 'Back'); back.onclick = function () { if (title) title.classList.remove('older'); titleSlots(); };
+  box.innerHTML = ''; box.appendChild(menu); box.appendChild(back);
+}
 function buildTitle() {
-  var title = document.getElementById('title'); if (title) title.classList.remove('slots');
+  var title = document.getElementById('title'); if (title) { title.classList.remove('slots'); title.classList.remove('older'); }
   var box = $('#picks'); box.innerHTML = '';
   if (root.WORLD) {
     var auto = slotBlob(0), has = !!(auto && typeof auto.x === 'number'), cleared = false, keys = ['fff_world', 'fff_slot1', 'fff_slot2', 'fff_slot3'], ki;
@@ -26995,7 +27033,7 @@ function gearAct(a, b) { var ch = W.gch === 'aoi' || W.gch === 'ryo' ? W.gch : S
   var k = b.dataset.a + (b.dataset.s || '') + (b.dataset.ch || ''); pause('gear'); var n = [].find.call(document.querySelectorAll('#wpause .pgear button'), function (e) { return e.dataset.a + (e.dataset.s || '') + (e.dataset.ch || '') === k; }) || document.querySelector('#wpause .pgear .gitem button'); if (n && root.INPUT && root.INPUT.refocus) root.INPUT.refocus(n); }
 /* ---------- v4.13 SAVES: the game auto-saves all the time (the Auto slot); 3 manual slots; old saves can be reset ---------- */
 var SLOTS = 3, SAVE_V = 413;
-function slotKey(i) { return 'fff_slot' + i; }
+function slotKey(i) { return (i === 'a2' || i === 'a3') ? 'fff_auto' + i.slice(1) : 'fff_slot' + i; } /* GGD-360: 'a2' / 'a3' = the older rolling autosaves */
 function slotRead(i) { try { var o = JSON.parse(localStorage.getItem(i === 0 ? 'fff_world' : slotKey(i)) || 'null'); return o; } catch (e) { return { bad: 1 }; } }
 function slotSum(o) { if (!o) return null; if (o.bad || typeof o.x !== 'number') return { bad: 1 }; var mb = Object.keys(o.mb || {}).length, st = o.chapter === 3 ? 'Chapter Three \u00b7 Kitsune Bay' : o.chapter === 2 ? 'Chapter Two \u00b7 Kitsune-Ch\u016b\u014d' : o.ch1 ? 'Chapter One complete' : o.gouki ? 'Gouki beaten' : mb ? mb + '/4 relays' : (o.sc && o.sc.nurse) ? 'Met the nurse' : o.intro ? 'Chapter One' : 'Opening';
   return { who: CNAME[o.act === 'aoi' ? 'aoi' : 'ryo'], st: st + (o.ngp ? ' \u00b7 NG+' : ''), w: o.wins | 0, t: o.svT || 0, old: (o.svV | 0) < SAVE_V }; }
@@ -89451,12 +89489,12 @@ root.FFF_SV = { SV: SV, peek: svPeek, newer: svNewer, flush: svFlush, check: svC
  * 4) SAVE CODE: copy the game as a text code, or paste one to load it (prefix + hash + parse checks).
  * 5) A small "Saving..." / "Saved" pill: always for slot saves, at most every 25 s for autosaves. No loops. */
 var NT = function (f, ms) { return (root.FFF_NATIVE_TO || setTimeout)(f, ms); }; /* the pill and the quick-save label ignore the Menu hold */
-var SVK = { tmp: '_tmp', prev: 'fff_world_prev', boot: 'fff_bootload' };
+var SVK = { tmp: '_tmp', prev: 'fff_world_prev', boot: 'fff_bootload', a2: 'fff_auto2', a3: 'fff_auto3', av: 'fff_auto_v' }; /* GGD-360: the rolling autosaves: fff_world = newest, fff_auto2 / fff_auto3 = the two before it */
 SV.lastGood = null; SV.bakT = Date.now(); SV.pend = ''; SV.pendT = 0; SV.pendTo = 0; SV.indT = 0; SV.force = 0; SV.lastErr = ''; SV.reloading = 0; SV.recovered = ''; SV.defers = 0; SV.calmW = 0;
 function svHash(s) { var h = 0x811c9dc5; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ('0000000' + (h >>> 0).toString(16)).slice(-8); }
 function svQuota(e) { return !!e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014); }
 function svValid(raw) { if (!raw || typeof raw !== 'string') return null; try { var o = JSON.parse(raw); return o && typeof o === 'object' && !Array.isArray(o) && typeof o.x === 'number' && typeof o.y === 'number' && isFinite(o.x) && isFinite(o.y) ? o : null; } catch (e) { return null; } }
-function svRoom() { try { localStorage.removeItem(SVK.prev); } catch (e) {} ev('world:save:room'); }
+function svRoom() { try { if (localStorage.getItem(SVK.prev) != null) localStorage.removeItem(SVK.prev); else localStorage.removeItem(SVK.a3); /* GGD-360: full storage drops the backup first, then the oldest autosave */ } catch (e) {} ev('world:save:room'); }
 /* the one safe write: key = fff_world or a slot key. Returns true only when the real key holds exactly s. */
 function svPut(key, s, bakNow) {
   var tmp = key + SVK.tmp, h = svHash(s), main = key === 'fff_world', step = 'tmp';
@@ -89467,6 +89505,7 @@ function svPut(key, s, bakNow) {
     if (r !== s || svHash(r) !== h || !svValid(r)) throw { name: 'VerifyError' };
     localStorage.removeItem(tmp);
     if (main && SV.lastGood && SV.lastGood !== s && (bakNow || Date.now() - SV.bakT > 20000)) { try { localStorage.setItem(SVK.prev, SV.lastGood); SV.bakT = Date.now(); } catch (eB) { ev('world:save:bakskip'); } }
+    if (main && SV.rolling) { try { svRoll(s); } catch (eR) { ev('world:save:roll:err'); } } /* GGD-360: the game that is about to be replaced moves into the older autosaves (only for a real autosave) */
     step = 'main';
     try { localStorage.setItem(key, s); } catch (e1) { if (!svQuota(e1)) throw e1; svRoom(); localStorage.setItem(key, s); }
     if (localStorage.getItem(key) !== s) throw { name: 'VerifyError' };
@@ -89493,6 +89532,35 @@ function svRecover(why) {
   return false;
 }
 svRecover('boot');
+
+/* ---------- GGD-360: rolling autosaves. fff_world is always the newest; fff_auto2 / fff_auto3 hold the two before it. The game being replaced moves down when
+   it was a checkpoint (base entrance, boss door, crew choice, alley entrance: always kept) or when the last move is 4 minutes old.
+   Every write is the safe write (temp key + read-back). A failed rotation never blocks the autosave itself. ---------- */
+var SV_ROLL_MS = 240000, SV_ROLL_GAP = 45000; SV.rolling = 0; SV.rollT = 0; SV.ckKind = ''; SV.ckWant = '';
+function svKind(t) { var m = /"svK":"([^"]*)"/.exec(t || ''); return m ? m[1] : ''; }
+function svPutPlain(key, txt) { var f = SV.rolling; SV.rolling = 0; try { return svPut(key, txt); } finally { SV.rolling = f; } }
+function svRoll(newS) {
+  var old = localStorage.getItem('fff_world'), oo = svValid(old); if (!oo || old === newS) return;
+  var now = Date.now(), a2 = localStorage.getItem(SVK.a2), o2 = svValid(a2), lastR = Math.max(SV.rollT || 0, (o2 && o2.svR) || 0), oK = svKind(old);
+  if (o2 && oo.svW && o2.svW === oo.svW) return;
+  var keep = oK.indexOf('ck:') === 0, due = keep || now - lastR > SV_ROLL_MS; if (!due) return;
+  if (o2 && !svPutPlain(SVK.a3, a2)) ev('world:save:roll:a3fail');
+  oo.svR = now; if (!svPutPlain(SVK.a2, JSON.stringify(oo))) { ev('world:save:roll:a2fail'); return; }
+  SV.rollT = now; ev('world:save:roll:' + (oK || 'auto'));
+}
+/* the first run of this version: the save you already have is kept as the first older autosave ("Before the update"); fff_world itself is never touched */
+function svMigrate() { try { if (localStorage.getItem(SVK.av)) return; var w = localStorage.getItem('fff_world'), o = svValid(w); if (o && !svValid(localStorage.getItem(SVK.a2))) { o.svR = Date.now(); o.svK = 'mig'; if (!svPutPlain(SVK.a2, JSON.stringify(o))) { ev('world:auto:migrate:fail'); return; } ev('world:auto:migrate:1'); } localStorage.setItem(SVK.av, '1'); } catch (e) {} }
+/* load an older autosave: it becomes the newest, and the game you leave takes its place in the list (nothing is lost) */
+function svPickAuto(n) {
+  var key = n === 2 ? SVK.a2 : n === 3 ? SVK.a3 : ''; if (!key) return false;
+  var chosen = localStorage.getItem(key), cur = localStorage.getItem('fff_world'); if (!svValid(chosen)) return false;
+  var other = n === 2 ? localStorage.getItem(SVK.a3) : localStorage.getItem(SVK.a2);
+  if (!svPutPlain('fff_world', chosen)) { try { svFailMsg(); } catch (e) {} return false; }
+  var co = svValid(cur); if (co) { co.svR = Date.now(); svPutPlain(SVK.a2, JSON.stringify(co)); } /* the game you leave is now the newest of the older ones; the one that was not picked follows it */
+  if (n === 3) { if (svValid(other) && other !== chosen) svPutPlain(SVK.a3, other); else { try { localStorage.removeItem(SVK.a3); } catch (e1) {} } }
+  SV.lastGood = chosen; ev('world:auto:pick:' + n); return true;
+}
+svMigrate();
 try { var svLg = localStorage.getItem('fff_world'); if (svValid(svLg)) SV.lastGood = svLg; } catch (eLg) {}
 var load40 = load;
 load = function () { svRecover('load'); var r = load40.apply(this, arguments); try { if ((SAVE.svV | 0) < SAVE_V) { ev('world:save:migrate:' + (SAVE.svV | 0) + ':' + SAVE_V); SAVE.svV = SAVE_V; } } catch (eMg) {} try { var lg = localStorage.getItem('fff_world'); if (svValid(lg)) SV.lastGood = lg; } catch (e) {} if (SV.recovered && !SV.recToast) { SV.recToast = 1; setTimeout(function () { svMsg('Your last save was damaged, so the backup copy was loaded', 'saved', 4200); }, 1600); } return r; };
@@ -89506,11 +89574,10 @@ function svBusy(soft) {
 }
 function svPendTick() {
   SV.pendTo = 0; if (!SV.pend || SV.reloading) return;
-  var why = svBusy();
-  if (why && Date.now() - SV.pendT < 180000) { SV.pend = why; SV.pendTo = setTimeout(svPendTick, 400); return; }
-  var ck = ckLock(); if (ck) { SV.pend = ck; SV.pendTo = setTimeout(svPendTick, 400); return; } /* GGD-350: never inside an alley, mid-wave or within danger distance of an enemy: wait for the calm */
-  SV.force = 1; var ok = false; try { ok = save(); } catch (e) {} SV.force = 0;
-  ev('world:save:' + (why ? 'defer:cap:' + why : 'calm') + ':' + (ok ? 1 : 0));
+  /* GGD-360: no forced save after 3 minutes any more: a deferred autosave waits for a calm moment (busy / scene / fight / alley / danger), however long it takes. The checkpoint saves and the last good save cover the wait. */
+  var why = svBusy() || svFoeLock() || ckLock(); if (why) { if (!SV.longT && Date.now() - SV.pendT > 180000) { SV.longT = 1; ev('world:save:wait:long:' + why); } SV.pend = why; SV.pendTo = setTimeout(svPendTick, 400); return; }
+  SV.longT = 0; SV.force = 1; var ok = false, k0 = SV.ckKind; if (SV.ckWant) { SV.ckKind = SV.ckWant; SV.ckWant = ''; } try { ok = save(); } catch (e) {} SV.force = 0; SV.ckKind = k0;
+  ev('world:save:calm:' + (ok ? 1 : 0));
 }
 function svDefer(why) { if (!SV.pend) { SV.pendT = Date.now(); SV.defers++; ev('world:save:defer:' + why); } SV.pend = why; if (!SV.pendTo) SV.pendTo = setTimeout(svPendTick, 400); }
 var save40 = save;
@@ -89519,8 +89586,8 @@ save = function () {
   var why = (built && W.placed && !SV.force) ? (svBusy() || svFoeLock() || ckLock()) : '';
   if (why) { svDefer(why); return true; } /* true: it will be written; nothing is lost while the game stays open */
   var hadPend = !!SV.pend; SV.pend = ''; if (SV.pendTo) { clearTimeout(SV.pendTo); SV.pendTo = 0; }
-  var ok, ckU = null; try { ckU = ckSwapOut(); } catch (eCk) {} /* GGD-350: a save made in an alley is written with the crew back at the checkpoint (position: intSaveAt = the entrance) */
-  try { ok = save40.apply(this, arguments); } finally { try { if (ckU) ckU(); } catch (eCu) {} }
+  var ok, ckU = null, ckSelf = 0; try { ckU = ckSwapOut(); } catch (eCk) {} try { if (!SV.ckKind && SV.ckWant) { SV.ckKind = SV.ckWant; SV.ckWant = ''; ckSelf = 1; } SAVE.svK = SV.ckKind ? 'ck:' + SV.ckKind : ''; } catch (eK) {} SV.rolling = 1; /* GGD-360: svK = why this save was made (checkpoint kind) */ /* GGD-350: a save made in an alley is written with the crew back at the checkpoint (position: intSaveAt = the entrance) */
+  try { ok = save40.apply(this, arguments); } finally { SV.rolling = 0; if (ckSelf) { SV.ckKind = ''; ckSelf = 0; } try { if (ckU) ckU(); } catch (eCu) {} }
   if (ok) { if (hadPend) SV.calmW++; try { ckSafeNote(); } catch (eCs) {} svInd(false); }
   return ok;
 };
@@ -89529,9 +89596,18 @@ save = function () {
 root.fffMoneySave = function (why) { var r = W.ryo, S0 = W.ck2Seat, x = r && r.x, y = r && r.y, d = r && r.dir, f0 = SV.force, ok = false;
   try { if (S0 && r) { r.x = S0.x; r.y = S0.y; r.dir = S0.dir; } SV.force = 1; ok = save(); } catch (e) {} finally { SV.force = f0; if (S0 && r) { r.x = x; r.y = y; r.dir = d; } }
   try { ev('world:table:save:' + (why || '') + ':' + (ok ? 1 : 0)); } catch (e2) {} return ok; };
-/* the Saving... / Saved pill (CSS transitions + two timeouts; nothing runs while it is hidden) */
+/* GGD-360: the autosave flame: bottom-right, no text, the Blade and the Flame title mark (cel flame, the title's fire colours). Flickers about 1 s, then fades. */
+var SV_FLAME_SVG = '<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M10 1C11 6 17 9 17 17 17 23 13.8 27 10 27 6.2 27 3 23 3 17 3 13 5 11.5 6 8.5 7 11 8 11 8.6 10 9.2 8 8.8 4 10 1Z" fill="#e0561a" stroke="#1b0a0a" stroke-width="1.5" stroke-linejoin="round"/><path class="fm" d="M10 10.5C11 13.8 14 15.4 14 19.6 14 22.8 12.2 25 10 25 7.8 25 6 22.8 6 19.6 6 17.6 7 16.5 7.6 15 8.4 16.2 9.3 15.6 9.4 14.4 9.5 13 9.4 11.8 10 10.5Z" fill="#ffb24a"/><path class="fc" d="M10 16.4C10.8 18.4 12 19.4 12 21.6 12 23.2 11.1 24.3 10 24.3 8.9 24.3 8 23.2 8 21.6 8 20.2 9.2 19 10 16.4Z" fill="#fff1cf"/></svg>';
+function svFlame() {
+  var n = document.getElementById('svFlame');
+  if (!n) { n = document.createElement('div'); n.id = 'svFlame'; n.setAttribute('aria-hidden', 'true'); n.innerHTML = SV_FLAME_SVG; document.body.appendChild(n); }
+  clearTimeout(n._t1); clearTimeout(n._t2); n.className = ''; void n.offsetWidth; n.className = 'on'; ev('world:save:flame');
+  n._t1 = NT(function () { n.className = 'out'; n._t2 = NT(function () { n.className = ''; }, 540); }, 1000);
+}
+/* the Saving... / Saved pill, now for manual / slot saves and messages only (CSS transitions + two timeouts; nothing runs while it is hidden) */
 function svInd(manual, doneTxt) {
   var t = Date.now(); if (!manual && (t - SV.indT < 25000 || !built || !W.on || document.hidden)) return; SV.indT = t;
+  if (!manual) { svFlame(); return; } /* GGD-360: autosaves show only the small flame; text stays for manual / slot saves */
   var n = document.getElementById('svInd');
   if (!n) { n = document.createElement('div'); n.id = 'svInd'; n.setAttribute('role', 'status'); n.setAttribute('aria-live', 'polite'); n.innerHTML = '<i></i><span></span>'; document.body.appendChild(n); }
   clearTimeout(n._t1); clearTimeout(n._t2); var sp = n.querySelector('span');
@@ -89572,6 +89648,7 @@ function svLoadText(str, src) {
 }
 slotLoad = function (i) {
   var o = slotRead(i), s = slotSum(o); if (!s || s.bad) return false;
+  if (i === 'a2' || i === 'a3') { if (!svPickAuto(+i.slice(1))) return false; ev('world:slot:load:' + i); var o3 = svValid(localStorage.getItem('fff_world')) || {}; return svReload({ s: i, x: o3.x, y: o3.y, room: (o3.int && o3.int.id) || '', ch: o3.chapter | 0 }); }
   var str = null; try { str = i === 0 ? localStorage.getItem('fff_world') : localStorage.getItem(slotKey(i)); } catch (e) {}
   if (!svValid(str)) return false;
   ev('world:slot:load:' + i);
@@ -89889,7 +89966,7 @@ phSavesScreen = function () { var r = phSavesScreen40.apply(this, arguments); sv
   '#svCode .svc-msg{margin:0;min-height:16px;font:700 12px/1.35 -apple-system,system-ui,sans-serif;color:#b9b0e0;}#svCode .svc-msg.ok{color:#4fd1b5;}#svCode .svc-msg.err{color:#ff8a7a;}' +
   '#svCode textarea:focus{outline:2px solid #ffcf40;outline-offset:0;}#svCode .svc-acts{display:flex;gap:8px;}#result.gover #goActs{display:flex;flex-direction:column;gap:8px;width:100%;max-width:360px;margin:10px auto 0;}#result.gover .go-b{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;gap:3px;font-size:17px;}#result.gover .go-b small{font-size:11px;font-weight:600;opacity:.75;}#result.gover .go-ask{margin:0 0 4px;text-align:center;color:#f4f1ea;font:800 16px/1.3 system-ui;}#result.gover .go-ask small{display:block;margin-top:4px;font-weight:600;font-size:12px;opacity:.75;}#result.gover .go-b:focus-visible{outline:2px solid #ffcf40;outline-offset:2px;}#svCode .svc-acts.col{flex-direction:column;}#svCode .svc-acts.col .fff-btn{min-height:54px;font-size:16px;}#wpause.sv-on .sv-bk{margin-left:auto;min-height:34px;padding:0 14px;border:0;background:rgba(18,16,40,.6);box-shadow:inset 0 0 0 1px rgba(255,207,64,.45);clip-path:polygon(0 5px,5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%);color:#f4f1ea;font:800 12px/1 -apple-system,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;}#svCode .fff-btn{min-height:46px;padding:0 8px;white-space:nowrap;}';
   document.head.appendChild(st); })();
-root.FFF_SV.quick = svQuick; root.FFF_SV.menuWhy = menuWhy; root.FFF_SV.put = svPut; root.FFF_SV.valid = svValid; root.FFF_SV.busy = svBusy; root.FFF_SV.recover = svRecover; root.FFF_SV.codeMake = svCodeMake; root.FFF_SV.codeRead = svCodeRead; root.FFF_SV.loadText = svLoadText; root.FFF_SV.ind = svInd;
+root.FFF_SV.quick = svQuick; root.FFF_SV.menuWhy = menuWhy; root.FFF_SV.put = svPut; root.FFF_SV.valid = svValid; root.FFF_SV.busy = svBusy; root.FFF_SV.recover = svRecover; root.FFF_SV.codeMake = svCodeMake; root.FFF_SV.codeRead = svCodeRead; root.FFF_SV.loadText = svLoadText; root.FFF_SV.ind = svInd; root.FFF_SV.flame = svFlame; root.FFF_SV.pickAuto = svPickAuto; root.FFF_SV.roll = svRoll; root.FFF_SV.migrate = svMigrate;
 
 /* ---------- GGD-350: alley-entrance checkpoint + escape retreat (Ch2 only; Chapter 1 never has a c2Room) ----------
  * Alleys (the Ch2 stealth streets) register themselves in FFF_CKPT.alleys[roomKey] (entry, swap, escape). Rules:
@@ -89912,7 +89989,24 @@ function ckDanger() {
 function ckLock() { if (SV.ck) return ''; if (ckAlley()) return 'alley'; return ckDanger(); }
 function ckSwapOut() { var A = ckAlley(); return A && A.swap ? A.swap() : null; }
 function ckSafeNote() { try { if (c2Room() !== 'town' || !W.ryo || ckDanger()) return; CKP.safe = { x: Math.round(W.ryo.x), y: Math.round(W.ryo.y), t: Date.now() }; } catch (e) {} }
-CKP.save = function (key, why) { var f0 = SV.force, c0 = SV.ck; SV.force = 1; SV.ck = 1; var ok = false; try { ok = save(); } catch (e) {} SV.force = f0; SV.ck = c0; ev('world:ck:save:' + (key || '') + ':' + (why || '') + ':' + (ok ? 1 : 0)); return ok; };
+CKP.save = function (key, why, kind) { var f0 = SV.force, c0 = SV.ck, k0 = SV.ckKind; SV.force = 1; SV.ck = 1; SV.ckKind = kind || 'alley'; if (Date.now() - SV.indT > 5000) SV.indT = 0; var ok = false; try { ok = save(); } catch (e) {} SV.force = f0; SV.ck = c0; SV.ckKind = k0; ev('world:ck:save:' + (key || '') + ':' + (why || '') + ':' + (ok ? 1 : 0)); return ok; };
+
+/* ---------- GGD-360: guaranteed checkpoint saves (Chapter 2 on): before a base entrance, before a boss door, before a crew (takeover) choice. Written at the door, even if
+   an autosave was waiting; never inside an alley (the alley has its own entrance checkpoint). A door met mid-scene waits for the calm and is then written as the same checkpoint. ---------- */
+var CK_GRP = { arcade: ['arcade'], game: ['game', 'gc', 'gcback', 'gccard', 'gccam'], sento: ['sento', 'sentoU', 'sentoK'], depot: ['depot', 'dyard', 'dclock', 'dbay', 'dcrate', 'dcold', 'dcage', 'dbike', 'dloft', 'dbreak', 'dtun', 'dman', 'dant', 'dshut'], casino: ['club', 'ckback', 'ckoff', 'cadoor', 'castock', 'cahold', 'cacage', 'cacam'], tower: ['roof'], market: ['market'], pier: ['pier'], dock: ['dock'] };
+var CK_BOSSD = { dshut: 1, sentoK: 1, ckoff: 1 };
+function ckGrp(k) { for (var g in CK_GRP) if (CK_GRP[g].indexOf(k) >= 0) return g; return ''; }
+CKP.cp = function (kind) {
+  try { if (SV.reloading || !built || !W.placed || !W.ryo || !c2On() || ckAlley()) return false;
+    var why = svBusy(true) || svFoeLock(); if (why === 'fade') why = '';
+    if (why) { SV.ckWant = kind; svDefer('cp:' + kind); ev('world:ck:cp:wait:' + kind + ':' + why); return false; }
+    return CKP.save(kind, 'cp', kind); } catch (e) { return false; } };
+var ig40 = intGo;
+intGo = function (id) { try { var D = INT[id], to = D && D.c2; if (to && W.placed && c2On()) { var from = c2Room() || '', gT = ckGrp(to), gF = ckGrp(from), kind = ''; if (gT && gT !== gF) kind = 'base'; else if (CK_BOSSD[to] && from !== to) kind = 'boss'; if (kind) CKP.cp(kind); } } catch (eG) {} return ig40.apply(this, arguments); };
+var lmb40 = c2LmBoss;
+c2LmBoss = function (k) { try { if (W.c2n && W.c2n.boss && !W.c2busy && !W.busy) CKP.cp('boss'); } catch (eB) {} return lmb40.apply(this, arguments); };
+var dlg40 = dialog;
+dialog = function (html, btns) { try { if (btns && btns.some && btns.some(function (b) { return b && /^(Shake on it|Commit to)/.test(String(b[0])); })) CKP.cp('take'); } catch (eD) {} return dlg40.apply(this, arguments); };
 /* a save made inside an alley lands at the entrance */
 var isa40 = intSaveAt;
 intSaveAt = function () { var r = isa40.apply(this, arguments); try { var A = r && ckAlley(); if (A) { r.x = A.entry[0]; r.y = A.entry[1]; r.d = A.entry[2] | 0; } } catch (e) {} return r; };
