@@ -100265,7 +100265,9 @@ root.c2TerrOwner = c2TerrOwner;
   /* GGD-388 D1 (Erik t2452u, Dec 14, 2026): enemy density scales with walkable floor (Library 2.1 per 1M px; the depot's 10.75M px -> 23).
    * Hand-placed, mixed Rider crews: R = Rider (Masa's orange look), L = Rider Loader, M = Rider Mechanic. Break room = safe, Lift shutter = Masa. */
   var KIND_ID = { R: 'c2_boso', L: 'c2_rider_loader', M: 'c2_rider_mechanic' };
-  var LAYOUT = DP.LAYOUT = { dyard: [['R', 480, 500], ['L', 1140, 940]], dclock: [['R', 260, 540], ['M', 1360, 740]], dbay: [['L', 600, 640], ['R', 1360, 540], ['L', 980, 580]], dcrate: [['L', 700, 500], ['R', 1100, 940], ['M', 480, 940]], dcold: [['R', 1000, 500], ['L', 240, 940]], dcage: [['M', 300, 900], ['R', 1360, 500]], dbike: [['M', 1300, 900], ['R', 240, 500]], dloft: [['R', 1300, 900], ['M', 240, 500]], dtun: [['M', 260, 940], ['R', 1120, 500]], dman: [['R', 340, 500], ['L', 1160, 940]], dant: [['M', 1300, 500]] };
+  var LAYOUT = DP.LAYOUT = { dyard: [['R', 480, 500], ['L', 1140, 940]], dclock: [['R', 260, 540], ['M', 1360, 740]], dbay: [['L', 600, 640], ['R', 1360, 540], ['L', 980, 580]], dcrate: [['L', 700, 500], ['R', 1380, 960], ['M', 800, 420]], dcold: [['R', 1000, 500], ['L', 240, 940]], dcage: [['M', 300, 900], ['R', 1360, 500]], dbike: [['M', 1300, 900], ['R', 240, 500]], dloft: [['R', 1300, 900], ['M', 240, 500]], dtun: [['M', 260, 940], ['R', 1120, 500]], dman: [['R', 340, 500], ['L', 1160, 940]], dant: [['M', 1300, 500]] };
+  /* GGD-384: the crate-stack Rider (R) and Mechanic (M) used to roam the bottom row on both sides of the door landing (800,992), so they jumped Ryo
+   * about 1.5 s after he walked in, before he could sneak, ambush or look at anything. R now works behind the gray crate, M the top aisle. */
   var N = {}; Object.keys(LAYOUT).forEach(function (k) { N[k] = LAYOUT[k].length; }); /* 23 */
   DP.PATROL_N = N; DP.PATROL_TOTAL = Object.keys(N).reduce(function (a, k) { return a + N[k]; }, 0);
   function dv(k) { try { ev('world:dep356:' + k); } catch (e) {} }
