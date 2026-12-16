@@ -62739,6 +62739,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   };
   /* ---------------- 5. Izakaya Tanuki ---------------- */
   function skewer(g, x, y, a, col) { g.save(); g.translate(x, y); g.rotate(a); g.strokeStyle = '#d8b880'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-26, 0); g.lineTo(26, 0); g.stroke(); for (var i = 0; i < 3; i++) ell(g, -14 + i * 12, 0, 6, 5, col, 1.6); g.restore(); }
+  P6.izak_size = [1280, 900]; /* GGD-384: the room is 1280 wide (INT.c2_j6_izak.w); without this the prop check painted it on a 900 px canvas, cutting the counter and the last stool */
   P6.izak = function (g) {
     boards(g, 90, 230, RW - 180, 620, '#5a3a22', '#50331e', 46);
     plankWall(g, 90, 0, RW - 180, 230, '#4a2c18', '#54321c', 28); g.fillStyle = '#1f120c'; g.fillRect(90, 0, RW - 180, 14); g.fillStyle = '#1f120c'; g.fillRect(90, 214, RW - 180, 16);
@@ -62751,6 +62752,10 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     for (var t = 0; t < 6; t++) { var tx0 = 890 + t * 48; box(g, tx0, 30, 38, 150, '#f2e6c8', 2, 2); vjp(g, T[t], tx0 + 19, 48, 15, INK, 17); tx(g, '\u00a5' + [6, 8, 3, 5, 9, 7][t], tx0 + 19, 168, 11, '#9a1e22', 900); }
     /* the robata counter: grill pit with skewers, the owner's side */
     box(g, 190, 250, 900, 112, '#7a4a28', 4, 6); box(g, 190, 250, 900, 20, '#9a6a3a', 3, 6);
+    /* GGD-384: plank seams, grain and a dark front lip so the counter reads as worn wood, not a flat slab */
+    g.strokeStyle = 'rgba(40,20,8,.5)'; g.lineWidth = 2; for (var pl = 250; pl < 1090; pl += 60) { g.beginPath(); g.moveTo(pl, 271); g.lineTo(pl, 340); g.stroke(); }
+    g.strokeStyle = 'rgba(214,160,100,.35)'; g.lineWidth = 1.5; for (var gr = 0; gr < 40; gr++) { var gx = 200 + gr * 22, gy = 280 + (gr * 17) % 52; g.beginPath(); g.moveTo(gx, gy); g.quadraticCurveTo(gx + 10, gy - 4, gx + 20, gy + 2); g.stroke(); }
+    box(g, 190, 340, 900, 22, '#5a3418', 3, 4); for (var lp = 220; lp < 1090; lp += 60) ell(g, lp, 351, 3, 3, '#2a160a', 0);
     box(g, 440, 272, 400, 56, '#1a1210', 3, 4); g.fillStyle = '#e8501a'; for (var e = 0; e < 18; e++) { g.globalAlpha = 0.5 + (e % 3) * 0.15; g.fillRect(450 + e * 21, 300 + (e % 2) * 6, 12, 8); } g.globalAlpha = 1;
     for (var s = 0; s < 8; s++) skewer(g, 470 + s * 46, 296, 0.06 * (s % 2 ? 1 : -1), s % 3 ? '#a85a2a' : '#e8d090');
     steamW(g, 560, 268, 3, 34); steamW(g, 740, 268, 2, 34); glowAt(g, 640, 300, 240, 'rgba(255,110,40,.22)');
@@ -69233,7 +69238,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   function izAlias() { if (IZ_B.ok) return; IZ_PAT.forEach(function (d) { try { alias(d.id, d.src, (typeof C2K !== 'undefined' && C2K[d.src]) || 1.12, d.nm); } catch (eA) { ev('world:s2p6:err:izalias:' + d.id); } });
 IZ_B.ok = true; }
   /* tapping a patron = tapping his spot: Ryo walks up to the standing point and the regular talks (spots, like every other talk in the rooms) */
-  try { var IZD = INT.c2_j6_izak; IZ_PAT.forEach(function (d) { IZD.spots.push({ id: d.id, r: [d.x - 34, d.y - 112, d.x + 34, d.y + 8], at: d.at, face: d.sf });
+  try { var IZD = INT.c2_j6_izak; IZ_PAT.forEach(function (d) { IZD.spots.push({ id: d.id, r: [d.x - 34, d.y - 112, d.x + 34, d.y + 8], at: d.at, face: d.sf, lab: 'Talk' }); /* GGD-384: the regulars are people you talk to (Talk, like Gekko), not Look props */
     ACT[d.id] = function () { if (busy()) return true; var sp = I_CAST.pat[d.id]; lockIn(1); try { if (sp) izFace(sp, ryoSprite().x, ryoSprite().y); } catch (eF) {} talk(d.talk, function () { lockIn(0); }); return true; }; }); } catch (eS) { ev('world:s2p6:err:izspots:' + (eS && eS.message)); }
   function popIzak() { var k = room(); if (k !== 'izak') { if (I_CAST.p) { kill(I_CAST.p); I_CAST.p = null; } for (var q in I_CAST.pat) { kill(I_CAST.pat[q]); } I_CAST.pat = {}; return; }
     if (!I_CAST.p || !I_CAST.p.el || !I_CAST.p.el.parentNode) { I_CAST.p = npc('j6_ponta', 640, 214, Math.PI / 2); try { waddle(I_CAST.p, 0, Math.PI / 2); } catch (e) {} }
@@ -69250,7 +69255,10 @@ IZ_B.ok = true; }
   function izTipLive() { return qOn() && stg() === 'club'; }
   function izArrive() { var j = J(); whenFree(function () { if (room() !== 'izak') return; lockIn(1); talk(!j.izIn ? VO.izIn : VO.izIn2, function () { j.izIn = 1; sv(); lockIn(0); }); }); }
   function izTip() { if (room() !== 'izak' || !izTipLive()) return; lockIn(1); talk(pv(VO.izTip), function () { lockIn(0); setStg('izak'); qStep(5); sv(); toastS('Journal: Neon Game Center. Find Jin on the floor.'); }); }
-  function izOrder() { if (busy()) return true; if (izTipLive()) { P6._ate = 0; P6.afterMeal(izTip); } openShop('j6_izak'); return true; }
+  function izOrder() { if (busy()) return true; lockIn(1); talk([['j6_ponta', 'Grill\u2019s hot. What\u2019ll it be?']], function () { lockIn(0); if (izTipLive()) { P6._ate = 0; P6.afterMeal(izTip); } openShop('j6_izak'); }); return true; } /* GGD-384: Ponta answers before the menu opens */
+  /* GGD-384: the counter, the menu tags and the clay tanuki sparkle (the door never does) */
+  function izGlints() { if (typeof GL === 'undefined' || !GL || !GL.prov || typeof glintReg !== 'function') return false; glintReg('izak', function () { if (room() !== 'izak') return; glintAt(640, 274, 'look', 'iz:j6_izak_order'); glintAt(1030, 54, 'look', 'iz:j6_izak_tags'); glintAt(170, 794, 'look', 'iz:j6_izak_tanuki'); }); return true; }
+  if (!izGlints()) setTimeout(izGlints, 0);
   P6.izOrder = izOrder; P6.izTip = izTip;
   ACT.j6_izak_order = function () { return izOrder(); };
   ACT.j6_izak_tags = function () { if (busy()) return true; lockIn(1); talk(VO.izTags, function () { lockIn(0); }); return true; };
