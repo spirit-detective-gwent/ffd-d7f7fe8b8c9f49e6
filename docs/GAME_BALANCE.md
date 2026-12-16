@@ -83,11 +83,12 @@ Line refs point to `index.html` in this worktree as of Dec 13, 2026 (HEAD `a1ee0
   - bike chase (36963)
   - gang-clash wins +2 (42330; a "back a side" street choice, not a bond answer)
   - Ban egg +30 (84025)
+  - Ch2 medallion and boss quests +5 each (eight quests, §8.3)
 - **Spending:**
   - Upgrade slots: Common 1, Uncommon 2, Rare 3, Epic 3, Legendary 4. Cost per slot 8/12/18/28/40.
   - Genji evolution Common→Uncommon costs 10 (`evoPrice` 17724). Rare 25, Epic 50 and Legendary 100 exist as data only.
 - **Ch1 Essence income:** about 60 (≈37 from fights, 16 from mini-bosses, 8 from the boss), estimated from the XP sim's win count × the drop table. **[estimate, not a direct measurement]**
-- **Ch2 Essence income:** **[unmeasured]**.
+- **Ch2 Essence income:** **[unmeasured]**. Quest Essence (§8.3) adds up to +30 on the Nails run and +20 on the Jin run **[estimate]**.
 
 ### 1.4 Spirit and specials
 - **Special:** needs `spiritMax` 40 (`sigReady`, 5185). Using it empties the bar (5236).
@@ -533,6 +534,64 @@ The table's best case is under the Laundry's best case, and its typical case is 
 
 ---
 
+## 8. Money (yen) and Chapter 2 quest rewards (GGD-381, Dec 15, 2026)
+
+**Status:** installed in index.html and tools/quest_check/quests.json (Dec 16, 2026). Anything marked **[estimate]** is from code reading and the sims' win counts, not a playthrough. Showdown purses, caps and prices are unchanged by this section (§1.8 stays the source for them).
+
+### 8.1 Where yen comes from (Ch2)
+| Source | Amount | Notes |
+|---|---|---|
+| Start of a fresh Ch2 save | ¥30 | test start; `SAVE.items` is the yen |
+| Street fights (`ch2FightYen`) | 50% of ¥2 per foe, ¥3 per suit or bouncer | sparring pays 0 |
+| Bosses, sub-bosses (`mb2_*`) | 50% of ¥5 | |
+| Faction chain last step | ¥10 / 15 / 20 / 20 (bat / arc / dep / neo) + 10 Essence | |
+| Side quests (`C2SQ`) | ¥5 clerk, ¥8 attendant, ¥6 ramen or a ramen bowl | plus the flat ¥15 hand-in fallback |
+| Ch2 quests (new, 8.3) | ¥5–30 each | before this change: flat ¥15 |
+| Showdown rematch wins | up to each player's bet cap (§1.8), purses ¥315 in all | their money moves to Ryo |
+| Coin Laundry | up to ¥21 per shift, ¥96 for the whole chapter | see QUEST_MINIGAME_STANDARD sect. 4; it loses to Showdown on an empty shelf and over the chapter today (open) |
+| Fights over a whole chapter | about ¥300 **[estimate]** (about 130 first-clear fights at an average of about ¥2.3 per fight) | |
+
+### 8.2 Where yen goes (Ch2)
+| Sink | Amount |
+|---|---|
+| Crew outfits (fences) | ¥18, ¥32, ¥36, ¥44 (¥130 in all, one each) |
+| Machi Motors, Dagashi Fumi, Ono Drugstore, Hase Repair, Chiyo Wagashi | about ¥12–18 per shop, small items |
+| Hon's Used Books | ¥10 and ¥24 books (¥44) |
+| Gacha Corner | ¥8 x3 and ¥20 (¥44) |
+| All of the above shop stock the checker could read | about ¥291 (**[estimate]**, with outfits inside it) |
+| Hotel rest ¥40, stay ¥120; Nails' toll ¥100 a step; Short Cup ¥60 | optional or story costs |
+| Showdown bets | from ¥1 up to each cap (§1.8) |
+| Knockout loss | 5% rounded up, capped at ¥50, none until the three lessons are done |
+
+### 8.3 Chapter 2 quest rewards (declared in `C2Q_REW` in index.html, mirrored in tools/quest_check/quests.json)
+Rule: small step ¥5–15, medium (street takes, fights) ¥10–25, boss or medallion quest ¥25 + 5 Essence, chapter finale ¥30 + 5 Essence. +2 bond XP on every quest that does not already get it from `qReward` (the eight quests that finish through `qDoneNow` keep their 2 bandages + 2 XP). A quest not in the table (a side quest) pays the old ¥15.
+
+| Arc | Quests | Old yen | New yen | New Essence |
+|---|---|---|---|---|
+| Core (arrive, hq, scout, turf, locks, dig, call, word, fifth, ask, clash, onestop, hunt) | 13 | 150 | 165 | 10 |
+| Nails start (n_meet, n_tin, n_look) | 3 | 45 | 30 | 0 |
+| Gōda side (nq_*) | 5 | 75 | 75 | 5 |
+| Masa side (s2_*) | 6 | 90 | 90 | 10 |
+| Takeover (tk_*) | 3 | 45 | 45 | 5 |
+| Casino arc (ca_*) | 3 | 45 | 45 | 5 |
+| Jin run (j_*) | 6 | 90 | 70 | 5 |
+| **All 39** | 39 | 540 | **520** | **40** |
+
+Rows per quest are in prep/ggd381_rewards/rewards.md (copy them here when installing). Medallion and boss quests with Essence: locks, fifth, nq_seal, s2_depot, s2_jin, tk_toll, ca_casino, j_bath.
+
+### 8.4 Totals and the money curve
+- Hard cap: all 39 quests together stay at or under ¥585 (39 x ¥15, the old flat rate). New total ¥520.
+- Per run **[estimate: the run each quest belongs to is inferred from `run_fac`]**: Nails run ¥405 (was ¥405), Jin run ¥280 (was ¥285), solo core only ¥165 (was ¥150). Essence: Nails +30, Jin +20, solo +10. XP from the table: Nails 42, Jin 26, solo 8 (about 1% of the Ch2 XP estimate of 4,687).
+- Essence: Ch2 income was about 100 without bond Essence and 128–156 with it (§5.3 **[estimate]**). The quests add up to +30 on the Nails run, which is about +20–30%. Cut the per-quest +5 if that is too much.
+- Quest yen is about equal to fight yen for a run (about ¥300 **[estimate]**), so quests are a side income, not the main one. Sinks in 8.2 for one run are about ¥300–400, so money stays tight.
+- Showdown: no purse, cap or price changes. Laundry rows are unchanged; the two failing Laundry-vs-Showdown checks are an older open item.
+
+### 8.5 Save and payout rules
+- Each quest pays once (`c2S().qYen`; Chapter Reset clears it).
+- A save made before this change: any quest already finished counts as paid the first time the ledger is used; nothing is paid back.
+- The banner or a toast tells the player what was paid (for example "¥25 · +5 Essence · +2 XP").
+- Known gap: `cq2_call` is declared (¥5) but never finishes in normal play.
+
 ## Changelog
 - **2026-12-13:** File created (GGD-362 prep). Records the pre-rebalance systems, the XP pacing sims (baseline and D125), the specials and perk sims, the Grinder audit, the difficulty mapping, the approved GGD-362 spec and the rejected options. Sim scripts copied to `docs/balance_sims/`. Nothing committed yet.
 - **2026-12-13:** GGD-362 built on ch2-combined (not published). §3 is now marked built, and §5 holds the post-build measurements: XP pacing matches D125, the Lv 1/2/4 perk sim, and the Essence income estimate. Decisions: `XP2.BASE` stays `[1,3,3,5,7,9,9]` per §3.1 and the sim, so the slot past L5 is 9, not the old 3. Compassionate Guard is 2 through Lv 4. Bosses and lieutenants with no signature use their strongest card as the Hardest elite move. Tests updated: test_ch2xp.py, bond_test.py.
@@ -540,3 +599,4 @@ The table's best case is under the Laundry's best case, and its typical case is 
 - **2026-12-14:** GGD-378 phase 1: eating minigames reworked (bite v2: choke, moving sweet spot, mashing penalty, one twist per food, on-screen Quit, test-gated bot). New §2.4 has the win-rate table (headless N=300 plus a browser n=10 pass). Heal rewards are unchanged.
 - **2026-12-14:** GGD-378 phase 2: every soda got a drifting, narrowing gold band and one failable twist; yakitori / karaage / dango / edamame / fruit milk split; seven prep games added (kake, tsukimi, nabeyaki udon, barley tea, hojicha, oolong, canned coffee; the canned coffee is a can with a pull-tab twist). New §2.5 has the N=200 rates; skilled players win about 37-66% and mash, steady, careless and hold never win.
 - **2026-12-15:** GGD-388 D5 part 3a: new section 7, Jin's card room (buy-in 40, bets 10/20/40, 10% house cut, 20 a night cap, night = one reset per 2 streets). Stays under the Coin Laundry; re-check when Laundry pay changes.
+- **2026-12-15:** GGD-381 (installed): new §8 (money sources and sinks, Chapter 2 quest rewards). All 39 Ch2 quests get a declared reward in `C2Q_REW` and `quests.json` (new total ¥520 against ¥540 before, cap ¥585; 40 Essence on eight medallion or boss quests; +2 XP on 30 quests). Ask Around and Where the Crews Clash start paying. Showdown prices unchanged.

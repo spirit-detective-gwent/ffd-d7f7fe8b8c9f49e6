@@ -48961,6 +48961,8 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     SAVE.journalLog = SAVE.journalLog || []; var n = C2Q[id] && C2Q[id].n; if (n && SAVE.journalLog.indexOf(n) < 0) SAVE.journalLog.push(n);
     if (s.qa === id) { s.qa = QLOCK; SAVE.qa = QLOCK; }
     ev('world:13t:quest:done:' + id);
+    /* GGD-381: Ask Around / Where the Crews Clash used to close silently with no pay. Pay on a live answer only, never on the quiet closes of an old save. */
+    try { if (!(E().ch2done || seals() > 0) && typeof window.c2QuestYen === 'function') window.c2QuestYen(id, n); } catch (eY) {}
   }
   function settle() { /* any save where the crew question is already answered: close quietly, never reopen */
     var s = S(); if (!s || !on()) return;
@@ -53401,16 +53403,71 @@ var GINKO = (function () {
      1) Ch2 quest hand-in purse: ¥15 once per quest, stored on c2S().qYen
         so Chapter Reset (wipes dg.c2) clears it.
      ======================================================================== */
-  function c2QuestYen(id, title) {
+  /* GGD-381: every Ch2 quest declares its reward here (docs/GAME_BALANCE.md section 8.3).
+     y = yen, e = Spirit Essence, x = bond XP. x is 0 for quests that finish through qDoneNow (its qReward already pays 2 XP and 2 bandages).
+     A quest that is not in this table (side quests, Chapter 3 ids) pays the old flat 15 yen. */
+  var C2Q_REW = {
+    cq2_arrive: { y: 5, e: 0, x: 0 },
+    cq2_hq: { y: 5, e: 0, x: 0 },
+    cq2_scout: { y: 15, e: 0, x: 0 },
+    cq2_turf: { y: 20, e: 0, x: 0 },
+    cq2_locks: { y: 30, e: 5, x: 0 },
+    cq2_dig: { y: 5, e: 0, x: 0 },
+    cq2_call: { y: 5, e: 0, x: 0 },
+    cq2_word: { y: 5, e: 0, x: 2 },
+    cq2_fifth: { y: 30, e: 5, x: 2 },
+    cq2_ask: { y: 5, e: 0, x: 2 },
+    cq2_clash: { y: 10, e: 0, x: 2 },
+    cq2_onestop: { y: 5, e: 0, x: 0 },
+    cq2_hunt: { y: 25, e: 0, x: 0 },
+    cq2_n_meet: { y: 5, e: 0, x: 2 },
+    cq2_n_tin: { y: 10, e: 0, x: 2 },
+    cq2_n_look: { y: 15, e: 0, x: 2 },
+    cq2_nq_west: { y: 15, e: 0, x: 2 },
+    cq2_nq_cold: { y: 15, e: 0, x: 2 },
+    cq2_nq_paint: { y: 10, e: 0, x: 2 },
+    cq2_nq_door: { y: 10, e: 0, x: 2 },
+    cq2_nq_seal: { y: 25, e: 5, x: 2 },
+    cq2_s2_waga: { y: 10, e: 0, x: 2 },
+    cq2_s2_runs: { y: 10, e: 0, x: 2 },
+    cq2_s2_boat: { y: 10, e: 0, x: 2 },
+    cq2_s2_gar: { y: 10, e: 0, x: 2 },
+    cq2_s2_depot: { y: 25, e: 5, x: 2 },
+    cq2_s2_jin: { y: 25, e: 5, x: 2 },
+    cq2_tk_dep: { y: 10, e: 0, x: 2 },
+    cq2_tk_syn: { y: 10, e: 0, x: 2 },
+    cq2_tk_toll: { y: 25, e: 5, x: 2 },
+    cq2_ca_lesson: { y: 5, e: 0, x: 2 },
+    cq2_ca_casino: { y: 25, e: 5, x: 2 },
+    cq2_ca_heist: { y: 15, e: 0, x: 2 },
+    cq2_j_meet: { y: 5, e: 0, x: 2 },
+    cq2_j_cup: { y: 5, e: 0, x: 2 },
+    cq2_j_table: { y: 10, e: 0, x: 2 },
+    cq2_j_goda: { y: 15, e: 0, x: 2 },
+    cq2_j_bath: { y: 25, e: 5, x: 2 },
+    cq2_j_report: { y: 10, e: 0, x: 2 }
+  };
+  root.C2Q_REW = C2Q_REW;
+  function c2QuestRew(id) { return C2Q_REW[id] || { y: 15, e: 0, x: 0 }; }
+  function c2QuestRewText(r) { return '\u00a5' + r.y + (r.e ? ' \u00b7 +' + r.e + ' Essence' : '') + (r.x ? ' \u00b7 +' + r.x + ' XP' : ''); }
+  function c2QuestYen(id, title, quiet) {
     if (!ch2() || !id) return false;
     var S = typeof c2S === 'function' ? c2S() : null;
     if (!S) return false;
     S.qYen = S.qYen || {};
+    /* old saves: a quest already finished before this table existed counts as paid, so nothing is paid back */
+    if (!S.qYenInit) { S.qYenInit = 1; Object.keys(S.q || {}).forEach(function (k) { if (S.q[k] === 9 && k !== id && !S.qYen[k]) S.qYen[k] = 1; }); }
     if (S.qYen[id]) return false;
     S.qYen[id] = 1;
-    setYen(yenN() + 15);
+    var r = c2QuestRew(id);
+    setYen(yenN() + r.y);
+    if (r.e) SAVE.ess = (SAVE.ess | 0) + r.e;
+    if (r.x) { try { if (STORY && STORY.bondGain && STORY.bond(SAVE).path) STORY.bondGain(SAVE, r.x, 'quest'); } catch (eX) {} }
+    try { save(); } catch (eS) {}
     try { bumpItems(); } catch (e) {}
-    ev('world:c2:questyen:' + id + ':' + (title || ''));
+    ev('world:c2:questyen:' + id + ':' + (title || '') + ':' + r.y + ':' + r.e + ':' + r.x);
+    c2QuestYen.last = c2QuestRewText(r);
+    if (!quiet) { try { toast(c2QuestYen.last); } catch (eT) {} } /* the banner path (quiet) shows it in the banner instead */
     return true;
   }
   root.c2QuestYen = c2QuestYen;
@@ -53435,7 +53492,7 @@ var GINKO = (function () {
     qBanner = function (kind, title, sub) {
       if (kind === 'QUEST COMPLETE' && ch2()) {
         var id = yenIdFromTitle(title);
-        if (c2QuestYen(id, title)) sub = (sub ? String(sub) + ' \u00b7 ' : '') + '\u00a515';
+        if (c2QuestYen(id, title, true)) sub = (sub ? String(sub) + ' \u00b7 ' : '') + c2QuestYen.last;
       }
       return qBanner0(kind, title, sub);
     };

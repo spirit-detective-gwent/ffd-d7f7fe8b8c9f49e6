@@ -14,7 +14,242 @@
   "assumed_laundry_cycle_sec": 20,
   "assumed_showdown_match_sec": 90
  },
- "quests": {},
+ "quests": {
+  "cq2_arrive": {
+   "name": "Downtown Arrival",
+   "reward": "yen 5 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Find Kurogane Boxing Gym (west, down Gym Lane)"
+  },
+  "cq2_hq": {
+   "name": "Two Doors, Two Jobs",
+   "reward": "yen 5 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Visit Tsukikage Herbal Apothecary (west end of Lantern Alley)"
+  },
+  "cq2_scout": {
+   "name": "Find out who’s shaking down the shops",
+   "reward": "yen 15 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Talk to Taro on the Lantern Alley boardwalk"
+  },
+  "cq2_turf": {
+   "name": "Crew Turf",
+   "reward": "yen 20 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Break the Suit wall on the Neon Strip"
+  },
+  "cq2_locks": {
+   "name": "Four Corners",
+   "reward": "yen 30, essence 5 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Check out the gangs (or go it alone)"
+  },
+  "cq2_dig": {
+   "name": "Genji Digs",
+   "reward": "yen 5 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Work the crews. He calls after three jobs."
+  },
+  "cq2_call": {
+   "name": "Main Story Ready",
+   "reward": "yen 5 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Genji called. The gray coat’s trail is hot."
+  },
+  "cq2_word": {
+   "name": "A Word for Genji",
+   "reward": "yen 5, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Bring Genji something solid from the streets"
+  },
+  "cq2_fifth": {
+   "name": "The Fifth Line",
+   "reward": "yen 30, essence 5, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Get past Ban Shigure at Central Tower"
+  },
+  "cq2_ask": {
+   "name": "Ask Around",
+   "reward": "yen 5, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Ask around about the crews"
+  },
+  "cq2_clash": {
+   "name": "Where the Crews Clash",
+   "reward": "yen 10, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Back a crew in a border fight"
+  },
+  "cq2_onestop": {
+   "name": "One Stop",
+   "reward": "yen 5 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Go with Aoi to Dr. Tsukikage’s clinic (west end of Lantern Alley)"
+  },
+  "cq2_hunt": {
+   "name": "Hunting Ban",
+   "reward": "yen 25 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Word on the Lane: ask the old noodle man on Lantern Alley about Ban"
+  },
+  "cq2_n_meet": {
+   "name": "Meet Nails",
+   "reward": "yen 5, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Follow Flip to the Ginko Arcade"
+  },
+  "cq2_n_tin": {
+   "name": "Behind on the Envelope",
+   "reward": "yen 10, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Collect the cash envelope at Kissa Gekko"
+  },
+  "cq2_n_look": {
+   "name": "Lookout Corner",
+   "reward": "yen 15, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Get behind the lookouts"
+  },
+  "cq2_nq_west": {
+   "name": "Hold the West Street",
+   "reward": "yen 15, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Gōda keeps pushing up the west side street. Push back."
+  },
+  "cq2_nq_cold": {
+   "name": "Cold Water",
+   "reward": "yen 15, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Gōda’s boys are leaning on the Kitsune Hotel door. Guests are walking."
+  },
+  "cq2_nq_paint": {
+   "name": "Wet Paint",
+   "reward": "yen 10, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: They tag the west wall every night."
+  },
+  "cq2_nq_door": {
+   "name": "The Door Man",
+   "reward": "yen 10, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Gōda’s man at the door decides who gets in."
+  },
+  "cq2_nq_seal": {
+   "name": "Gōda’s Medallion",
+   "reward": "yen 25, essence 5, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Gōda’ll see you. Bathhouse."
+  },
+  "cq2_s2_waga": {
+   "name": "Wagashi Row",
+   "reward": "yen 10, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Masa’s Riders have the sweet-shop row. Take it."
+  },
+  "cq2_s2_runs": {
+   "name": "Night Runs",
+   "reward": "yen 10, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: The Riders still run freight over the east canal bridge at night. Cut the runs."
+  },
+  "cq2_s2_boat": {
+   "name": "Above the Boat",
+   "reward": "yen 10, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Masa still has lookouts in the boat house above the flower boat. Clear them."
+  },
+  "cq2_s2_gar": {
+   "name": "Off Schedule",
+   "reward": "yen 10, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Masa’s dispatcher still holds the depot door. Take the garage."
+  },
+  "cq2_s2_depot": {
+   "name": "Masa’s Medallion",
+   "reward": "yen 25, essence 5, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: The depot door is open. Masa is in the yard. The medallion is on the lift shutter."
+  },
+  "cq2_s2_jin": {
+   "name": "High Score",
+   "reward": "yen 25, essence 5, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Eat at Ramen Kitsuneya. Tetsuo hears everything on the strip."
+  },
+  "cq2_tk_dep": {
+   "name": "Riders’ Ground",
+   "reward": "yen 10, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Take the East Canal Bridge"
+  },
+  "cq2_tk_syn": {
+   "name": "Syndicate Streets",
+   "reward": "yen 10, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Take Chūō-dōri East"
+  },
+  "cq2_tk_toll": {
+   "name": "Nails’ Toll",
+   "reward": "yen 25, essence 5, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Hear out the shopkeepers at the arcade"
+  },
+  "cq2_ca_lesson": {
+   "name": "The Rest of the Trick",
+   "reward": "yen 5, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Ginko arcade, after closing"
+  },
+  "cq2_ca_casino": {
+   "name": "Tetsu’s Ledger",
+   "reward": "yen 25, essence 5, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Get past the back-door guard"
+  },
+  "cq2_ca_heist": {
+   "name": "The Toll Comes Due",
+   "reward": "yen 15, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Into Nails’ back rooms"
+  },
+  "cq2_j_meet": {
+   "name": "A Seat for Earners",
+   "reward": "yen 5, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Meet Jin outside Club Kitsune"
+  },
+  "cq2_j_cup": {
+   "name": "Short Cup",
+   "reward": "yen 5, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Collect the ¥60 cup at Izakaya Tanuki"
+  },
+  "cq2_j_table": {
+   "name": "Jin’s Table",
+   "reward": "yen 10, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Take the staff door to the card room"
+  },
+  "cq2_j_goda": {
+   "name": "Gōda First",
+   "reward": "yen 15, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Take Hotel Row and West Side Street"
+  },
+  "cq2_j_bath": {
+   "name": "Steam Hours",
+   "reward": "yen 25, essence 5, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Get the stair key from Tome-baa"
+  },
+  "cq2_j_report": {
+   "name": "Report to Jin",
+   "reward": "yen 10, xp 2 (C2Q_REW in index.html; paid once by c2QuestYen)",
+   "source": "docs/GAME_BALANCE.md section 7.3 (Ch2 quest rewards) and 7.4 (quest totals)",
+   "start": "Journal step 1: Take Gōda’s medallion back to Jin at the Neon Game Center"
+  }
+ },
  "minigames": {
   "onigiri": {
    "game": "EATG bite v2 (GGD-378)",
