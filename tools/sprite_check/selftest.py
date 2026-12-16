@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Self-test: damage a clean shipped sheet on purpose, one defect per test, and prove the matching check FAILs on exactly that frame
-(and that the untouched sheet is clean). Run: python3 tools/sprite_check/selftest.py   (about a minute; exit 1 if any test fails)"""
+(and that the untouched sheet is clean). C15 is WARN-only: its tests prove the WARN (style tripwire, tube limb) and that it never FAILs. Run: python3 tools/sprite_check/selftest.py   (about a minute; exit 1 if any test fails)"""
 import os, sys, json, tempfile, io, contextlib, colorsys
 import numpy as np
 from PIL import Image, ImageFilter
@@ -126,6 +126,25 @@ def main():
         f15 = [x for x in r if x['check'] == 'C15' and x.get('level') != 'WARN']
         good = not f15 and (want14 is None or (want14 <= h14 if want14 else not h14)) and (want15 is None or (want15 <= h15 if want15 else not h15))
         rows.append((name, only, good, 'C14 FAIL frames %d, C15 WARN frames %d (C15 is never a FAIL: %s)' % (len(h14), len(h15), 'ok' if not f15 else 'BROKEN'))); ok &= good
+    # C15 tube-limb signal (Erik, Dec 16, 2026): a stiff, even-width arm with ruler-straight edges stuck on at the shoulder of every front-row frame
+    # of the Punk Y1 walk sheet. It must WARN ("tube limb") on exactly those frames, never FAIL, and the untouched sheet must give no tube WARN.
+    def t_tubearm(fr, hh):
+        a = np.asarray(fr).copy(); m = a[..., 3] >= 40; ys, xs = np.nonzero(m); y0, y1 = ys.min(), ys.max(); sy = int(y0 + 0.30 * (y1 - y0))
+        x1 = int(np.nonzero(m[sy])[0].min()) + 4; x0 = max(4, x1 - int(0.32 * hh)); hw = int(0.045 * hh)
+        for k in range(x0 - 2, x1):                                   # raised diagonal bar: same width all the way, outlined, no taper, no elbow
+            dy = int((x1 - k) * 0.5); a[sy - dy - hw - 2:sy - dy + hw + 3, k] = (25, 20, 25, 255)
+            if k >= x0: a[sy - dy - hw:sy - dy + hw + 1, k] = (150, 150, 160, 255)
+        return Image.fromarray(a)
+    nc = base.width // CW; hh = max(np.ptp(np.nonzero(np.asarray(cell(base, rr, cc))[..., 3] >= 40)[0]) for rr in range(4) for cc in range(nc))
+    for name, dmg in (('C15 untouched: no tube limb', False), ('C15 tube arm stuck on', True)):
+        im = base.copy()
+        if dmg:
+            for cc in range(nc): put(im, 0, cc, t_tubearm(cell(im, 0, cc), hh))
+        p = os.path.join(tmp, 'c15_tube_%d.webp' % dmg); im.save(p, lossless=True); r = run(p, 'C15', refs)
+        tw = {x['frame'] for x in r if x['check'] == 'C15' and x.get('level') == 'WARN' and x['msg'].startswith('tube limb')}
+        f15 = [x for x in r if x['check'] == 'C15' and x.get('level') != 'WARN']; want = {'r0c%d' % cc for cc in range(nc)} if dmg else set()
+        good = not f15 and tw == want
+        rows.append((name, 'C15', good, 'tube WARN frames %s (wanted %s; C15 is never a FAIL: %s)' % (sorted(tw), sorted(want) or 'none', 'ok' if not f15 else 'BROKEN'))); ok &= good
     for n, c, g, d in rows: print('%-4s %-28s %-4s %s' % ('PASS' if g else 'FAIL', n, c, d))
     print('\nselftest %s (work files in %s)' % ('OK' if ok else 'FAILED', tmp)); return 0 if ok else 1
 

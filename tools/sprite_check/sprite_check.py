@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """sprite_check.py - frame quality check for board sprites, sit sheets, lie strips and props (docs/PEOPLE_STANDARD.md, "Sprite frame quality").
 Usage: python3 tools/sprite_check/sprite_check.py <files or dirs> [--ref <original sheet>]... [--contact OUT.png] [--json OUT] [--only C1,C3] [-v]
-Report only: it never edits art. Exit 1 on any FAIL (WARN lines, from C15, never fail the run). Needs Python 3, numpy, scipy, Pillow.
+Report only: it never edits art. Exit 1 on any FAIL (WARN lines, from C15: style tripwire and tube limbs, never fail the run). Needs Python 3, numpy, scipy, Pillow.
 Every check names the file, row and frame. Thresholds live in sprite_check.json (never loosen them globally); a single frame may be exempted
 with a printed reason under "exemptions"."""
 import argparse, fnmatch, glob, json, os, re, sys
@@ -205,6 +205,48 @@ def style_rows(frames, c):
         th = [x[0] for x in v if x[0]]; out[r] = (float(np.median(th)) if th else None, float(np.median([x[1] for x in v])), float(np.median([x[2] for x in v])), len(v))
     return out
 
+def tube_limbs(arr, hh, t):
+    """C15 tube-limb signal (Erik, Dec 16, 2026): measure each upper-body arm of one frame along its own long axis and return the ones that look like
+    a stiff tube: near-constant width (cv), no taper toward the wrist, no bend at the elbow and ruler-straight edges, all four at once.
+    arr = RGBA cell, hh = the standing height (tallest figure on the sheet or the character's original sheets). Returns a list of dicts (one per flagged arm), most tube-like first."""
+    m = arr[..., 3] > t['alpha']
+    if m.sum() < 300: return []
+    fy = np.nonzero(m)[0]; ftop, fbot = int(fy.min()), int(fy.max()); fh = max(1, fbot - ftop)
+    rad = int(max(t['rad_min'], min(t['rad_max'], int(t['rad_frac'] * hh))))
+    core = ndi.binary_opening(m, structure=_disk(rad), iterations=t['open_iter'])
+    core = ndi.binary_dilation(core, iterations=2); near = ndi.binary_dilation(core, iterations=2)
+    cys, cxs = np.nonzero(core); cxc = float(cxs.mean()) if len(cxs) else arr.shape[1] / 2.0
+    lab, n = ndi.label(m & ~core); out = []; nb = 10; mid = slice(2, nb - 1)          # 10 bins along the arm; bins 3-9 only (skip the fist/tip and the root)
+    for i in range(1, n + 1):
+        ys, xs = np.nonzero(lab == i)
+        if len(ys) < t['min_px']: continue
+        P = np.stack([xs, ys], 1).astype(float); mu = P.mean(0); _, _, Vt = np.linalg.svd(P - mu, full_matrices=False)
+        tt = (P - mu) @ Vt[0]; ss = (P - mu) @ Vt[1]; L = float(tt.max() - tt.min())
+        if L < t['min_len'] * hh: continue
+        if ys.max() >= fbot - 0.08 * hh: continue                                       # reaches the feet line: a leg or coat hem (straight on purpose)
+        if (ys.mean() - (fbot - hh)) / hh >= t['max_centre']: continue                    # lower body (measured on a standing figure of the sheet's height, so a kneel or sit counts as low)
+        if L >= t['max_len'] * hh: continue
+        if (ys.min() - ftop) <= t['head_top'] * hh and abs(xs.mean() - cxc) <= t['head_xoff'] * hh: continue   # head, hat or hair on the body's centre line
+        tb = tt[near[ys, xs]]; base_hi = (tb.mean() > 0) if len(tb) else True
+        e = np.linspace(tt.min(), tt.max(), nb + 1); w = np.full(nb, np.nan); c = w.copy(); lo = w.copy(); hi = w.copy()
+        for k in range(nb):
+            sel = (tt >= e[k]) & (tt < e[k + 1])
+            if sel.sum() < 4: continue
+            lo[k], hi[k] = ss[sel].min(), ss[sel].max(); w[k] = hi[k] - lo[k] + 1; c[k] = (hi[k] + lo[k]) / 2
+        wm = w[mid]
+        if (~np.isnan(wm)).sum() < 4: continue
+        mw = float(np.nanmean(wm))
+        if mw < t['min_width'] * hh or L / mw < t['min_aspect']: continue                 # thin held items (swords, batons, straps) and stubby lumps
+        cv = float(np.nanstd(wm) / mw)
+        wb, wt = (np.nanmean(w[nb - 4:nb - 1]), np.nanmean(w[2:5])) if base_hi else (np.nanmean(w[2:5]), np.nanmean(w[nb - 4:nb - 1]))
+        taper = float((wb - wt) / mw); tc = (e[:-1] + e[1:]) / 2
+        def resid(v):
+            q = ~np.isnan(v[mid]); x = tc[mid][q]; y = v[mid][q]; A = np.polyfit(x, y, 1); return float(np.sqrt(np.mean((np.polyval(A, x) - y) ** 2)))
+        bend = resid(c) / L; edge = (resid(lo) + resid(hi)) / 2 / mw
+        if cv < t['cv'] and abs(taper) < t['taper'] and bend < t['bend'] and edge < t['edge']:
+            out.append(dict(x=int(xs.mean()), y=int(ys.mean()), length=int(round(L)), width=round(mw, 1), cv=cv, taper=taper, bend=bend, edge=edge))
+    return sorted(out, key=lambda d: d['cv'] + d['edge'])
+
 # ---------------------------------------------------------------- the checker
 _BBMOD = None
 def _bb():
@@ -256,7 +298,7 @@ class Checker:
             info = []; frames = load_frames(path, s.cfg); found, rpaths, ref = s.ref_frames(path); s.cur_ref = ref; rn = [f for f in ref if f.area > 0]
             if 'C13' in only: s.c13(path, frames, info)
             if 'C14' in only and rn and s.cfg.get('_kind') != 'prop': s.c14(path, frames, rpaths, info)
-            if 'C15' in only and rn and s.cfg.get('_kind') != 'prop': s.c15(path, frames, rn, rpaths, info)
+            if 'C15' in only and s.cfg.get('_kind') != 'prop': s.c15(path, frames, rn, rpaths, info)   # the tube-limb signal needs no original sheet
             return info
         cfg = s.cfg; frames = load_frames(path, cfg); found, rpaths, ref = s.ref_frames(path)
         s.cur_ref = ref; rn = [f for f in ref if f.area > 0]; live = [f for f in frames if f.area > 0]
@@ -416,7 +458,7 @@ class Checker:
         if want('C13'): s.c13(path, frames, info)
         # ---- C14 outfit match across facings, C15 shape and style match (Erik, Dec 16, 2026; docs/PEOPLE_STANDARD.md items 8-9)
         if want('C14') and figure and rn: s.c14(path, frames, rpaths, info)
-        if want('C15') and figure and rn: s.c15(path, frames, rn, rpaths, info)
+        if want('C15') and figure: s.c15(path, frames, rn, rpaths, info)                      # the tube-limb signal needs no original sheet
         info += sorted(allowed_note)
         return info
 
@@ -478,9 +520,26 @@ class Checker:
                 for f, dr, hr, cv in bad:
                     s.add(f, 'C14', 'the %s facing loses the outfit: the garment colours cover %.0f%% of the lower body (original median %.0f%%, down %.0f points) and its hem ends %.0f%% of the standing height higher than the original (limits: down %.0f points AND up %.0f%%; %d of %d upright frames of this row)' % (FACING[r], 100 * cv, 100 * rmed, 100 * dr, 100 * hr, 100 * c['cov_drop'], 100 * c['hem_rise'], len(bad), len(ev)))
 
+    def c15_tube(s, path, frames, rn, info):
+        """C15 tube-limb signal (WARN only, never a FAIL; Erik, Dec 16, 2026): 4-row sheets only (lie strips and single images are skipped).
+        Sizes and the upper-body cut are measured against the standing height: the tallest figure on this sheet or on the character's
+        original 4-row sheets, so a kneel or sit sheet is judged against the character standing (its arms then count as low)."""
+        t = s.cfg['C15'].get('tube')
+        if not t or not frames or frames[0].nrows != 4: return
+        hs = [f.h for f in frames if f.area >= 300] + [g.h for g in (rn or []) if g.nrows == 4 and g.area >= 300]
+        if not hs: return
+        hh = max(hs)
+        for f in frames:
+            if f.area < 300: continue
+            hit = tube_limbs(f.arr, hh, t)
+            if not hit: continue
+            d = hit[0]; more = (' (+%d more arm%s like it)' % (len(hit) - 1, 's' if len(hit) > 2 else '')) if len(hit) > 1 else ''
+            s.warn(f, 'C15', 'tube limb: uniform thickness/no taper. Arm at x%d y%d, %d px long, %.0f px wide%s: width variation (cv) %.3f (tube below %.3f), taper %+.3f (tube within +/-%.2f), elbow bend %.4f (tube below %.4f), edge wobble %.3f (tube below %.3f). Check by eye at 3x against the same arm on the original sheet' % (d['x'], d['y'], d['length'], d['width'], more, d['cv'], t['cv'], d['taper'], t['taper'], d['bend'], t['bend'], d['edge'], t['edge']))
+
     def c15(s, path, frames, rn, rpaths, info):
         """STYLE MATCH (WARN only, never a FAIL): a facing row drawn with a heavier outline AND flatter fills than the character's own original sheets (the procedural tube-limb look)"""
         c = s.cfg['C15']; live = [f for f in frames if f.area >= c['min_area']]
+        s.c15_tube(path, frames, rn, info)
         if not live or not rn: return
         ck = ('c15', tuple(rpaths) if rpaths else ('given',))
         if ck not in s.cache: s.cache[ck] = style_rows(rn, c)

@@ -368,6 +368,12 @@
    "frame": "*",
    "check": "C5",
    "reason": "the painted down figure is drawn a little more saturated than the idle sheet (mean S 0.385, same as the lie strip 0.384; limit 0.37); the colours are the same cap, jacket and trousers"
+  },
+  {
+   "file": "bully2_rise.webp",
+   "frame": "r0c3",
+   "check": "C15",
+   "reason": "LEGACY shipped Ch1 sheet, tube-limb signal looked at by eye at 2x (Dec 16, 2026): the bully's thick padded suit sleeve is drawn the same way on his own walk sheet; it is the costume, not a stuck-on tube"
   }
  ],
  "C13": {
@@ -405,6 +411,26 @@
   "flat_ratio": 1.6,
   "dark_max": 0.6,
   "min_frames": 2,
-  "ref_row_min": 4
+  "ref_row_min": 4,
+  "tube": {
+   "_doc": "tube-limb signal, WARN only (Erik, Dec 16, 2026; PEOPLE_STANDARD item 15). 4-row sheets only. Limbs = figure (alpha > alpha) minus its core (opening with a disk of rad_frac x figure height, clamped rad_min..rad_max, open_iter times). Upper-body arms only: skip parts that reach the feet line, whose centre is at or below max_centre x height down from the top of a standing figure on the same feet line, longer than max_len x height, narrower than min_width x height or with length/width below min_aspect (held items, lumps), or that touch the figure top within head_top x height on the body centre line within head_xoff x height (head/hat). WARN when all four hold: cv < cv, |taper| < taper, bend < bend, edge < edge. Calibrated Dec 16, 2026 on all 1,035 shipped 4-row sheets in world/ (0 WARNs).",
+   "alpha": 40,
+   "rad_frac": 0.055,
+   "rad_min": 4,
+   "rad_max": 12,
+   "open_iter": 2,
+   "min_px": 120,
+   "min_len": 0.16,
+   "max_len": 0.6,
+   "max_centre": 0.58,
+   "min_width": 0.07,
+   "min_aspect": 1.7,
+   "head_top": 0.03,
+   "head_xoff": 0.08,
+   "cv": 0.045,
+   "taper": 0.08,
+   "bend": 0.006,
+   "edge": 0.015
+  }
  }
 }
