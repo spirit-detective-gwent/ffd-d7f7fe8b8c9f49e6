@@ -85972,7 +85972,9 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     open: [[90, 250, 1190, 850], [580, 850, 700, 900]], 'in': [640, 820, 3], back: [640, 820, 3],
     block: [[95, 110, 200, 320], [200, 150, 580, 312], [580, 150, 804, 312], [804, 230, 1076, 408], [1076, 230, 1190, 330], [330, 462, 790, 560], [120, 728, 384, 800], [212, 532, 292, 598], [1110, 560, 1190, 690]],
     spots: [{ id: 'exit', r: [575, 850, 705, 900], at: [640, 870], face: 0 },
-      { id: 'ln_rei', r: [960, 300, 1090, 420], at: [1024, 452], face: 3, lab: 'Talk' }] };
+      { id: 'ln_rei', r: [960, 300, 1090, 420], at: [1024, 452], face: 3, lab: 'Talk' },
+      { id: 'ln_table', r: [470, 560, 650, 612], at: [560, 600], face: 0, lab: 'Look' },
+      { id: 'ln_wash3', r: [392, 312, 478, 372], at: [435, 362], face: 0, lab: 'Look' }] };
   INT[id].base = INT[id].block; if (typeof TAGS_IN !== 'undefined') TAGS_IN[id] = {};
   C2W.doors.nq_laundry = DOOR;
   if (typeof c2DoorOf === 'function') { var door0 = c2DoorOf; c2DoorOf = function (k) { if (k === 'laundry') return DOOR; return door0.apply(this, arguments); }; }
@@ -86233,6 +86235,15 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     offer(); return true;
   }
   LN.reiTalk = reiTalk;
+  /* GGD-312 follow-up: two searchable spots in the room's own art (under the folding table, washer number three); flavour plus one tiny find */
+  function lookSpot(a) {
+    if (busy()) return; var L = st() || {};
+    if (a === 'ln_table') {
+      if (!L.tb) { L.tb = 1; SAVE.items = (SAVE.items | 0) + 3; try { bumpItems(); } catch (e) {} try { hud(); } catch (e2) {} sv(); talk([['ryo', 'Under the folding table: lint, one lonely sock, and three yen.'], ['aoi', 'Finders keepers. Don\u2019t tell Rei.']]); }
+      else talk([['ryo', 'Just lint and the lonely sock now.']]);
+    } else talk([['ryo', 'Number three. It thumps like it\u2019s trying to say something.'], ['aoi', 'It\u2019s saying it wants a repairman.']]);
+  }
+  LN.lookSpot = lookSpot;
   function afterLine(res) {
     var L = st();
     if (res.mode === 'spare') return res.pay > 0 ? REI_SPARE_PAID : REI_BAD;
@@ -86713,6 +86724,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
           c2Enter('laundry'); return true;
         }
         if (a === 'ln_rei') { reiTalk(); return true; }
+        if (a === 'ln_table' || a === 'ln_wash3') { lookSpot(a); return true; }
       } catch (e) { ev('world:ln:err:act:' + (e && e.message)); }
       return act0.apply(this, arguments);
     };
@@ -86725,7 +86737,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     var pop0 = c2Pop;
     c2Pop = function () {
       pop0.apply(this, arguments);
-      try { var k = room(); if (k === 'laundry') { sync(); popRoom(); BKEY = -1; paintBaskets(); ambOn(); } else { popRoom(); paintBaskets(); ambOff(); } placeDoor(); } catch (eP) { try { ev('world:ln:err:pop:' + (eP && eP.message)); } catch (e2) {} }
+      try { var k = room(); if (k === 'laundry') { sync(); popRoom(); BKEY = -1; paintBaskets(); ambOn(); try { if (typeof glintQuiet === 'function') glintQuiet(id, ['ln_table', 'ln_wash3']); if (typeof glintReg === 'function') { glintReg('ln_table', function () { if (room() === 'laundry') glintAt(560, 548, 'look', 'ln:table'); }); glintReg('ln_wash3', function () { if (room() === 'laundry') glintAt(435, 250, 'look', 'ln:wash3'); }); } } catch (eQ) {} } else { popRoom(); paintBaskets(); ambOff(); } placeDoor(); } catch (eP) { try { ev('world:ln:err:pop:' + (eP && eP.message)); } catch (e2) {} }
     };
   }
   if (typeof intExit === 'function') { var ix0 = intExit; intExit = function () { try { ambOff(); var el = document.getElementById('lnCounter'); if (el) el.remove(); } catch (e) {} return ix0.apply(this, arguments); }; }
