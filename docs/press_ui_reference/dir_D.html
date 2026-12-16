@@ -1,0 +1,225 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>Bond press UI - Direction D: INK SLASH (C panels + A slashes, see-through)</title>
+<style>
+@font-face{font-family:'Bangers';src:url(fonts/Bangers.woff)}
+@font-face{font-family:'Racing';src:url(fonts/RacingSansOne.truetype)}
+:root{--ink:#0b0a10;--paper:#f8f3e4;--red:#e3153a;--gold:#ffd24a;
+ --pan:rgba(248,243,228,.55);--redb:rgba(227,21,58,.55);--blkb:rgba(11,10,16,.6);--gldb:rgba(255,210,74,.6)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:390px;height:844px;background:#000;overflow:hidden;font-family:'Racing',Impact,sans-serif}
+body.nobg,body.nobg html{background:transparent}
+body.nobg #stage>.bg{display:none}
+.jp{font-family:'Noto Sans CJK JP','Noto Sans JP',sans-serif;font-weight:900}
+#stage{position:relative;width:390px;height:844px;overflow:hidden;touch-action:none;user-select:none}
+#stage>.bg{position:absolute;inset:0;width:390px;height:844px}
+/* light dim: keep the fighters bright, darken only the bottom for text */
+.dim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,4,12,0) 0,rgba(8,4,12,0) 55%,rgba(8,4,12,.5) 72%,rgba(8,4,12,.6) 100%)}
+.lines{position:absolute;left:0;top:108px;width:390px;height:736px;background:repeating-conic-gradient(from 3deg at 74% 54%,rgba(255,255,255,.9) 0 .9deg,transparent .9deg 6deg);-webkit-mask-image:radial-gradient(circle at 74% 54%,transparent 18%,#000 80%);opacity:.2}
+.L{position:absolute;inset:0;pointer-events:none;display:none}
+.s-intro .L-intro,.s-arrow .L-arrow,.s-hit .L-hit,.s-miss .L-miss,.s-ring .L-ring,.s-taps .L-taps{display:block}
+.s-arrow .L-rail,.s-hit .L-rail,.s-miss .L-rail,.s-arrow .L-pips,.s-hit .L-pips,.s-miss .L-pips,.s-arrow .L-luck,.s-hit .L-luck,.s-miss .L-luck{display:block}
+.s-ring .L-foot,.s-taps .L-foot,.s-ring .L-pips2,.s-taps .L-pips2{display:block}
+/* ink-panel bits (translucent paper, solid ink outline) */
+.cap{position:absolute;background:var(--pan);color:var(--ink);border:4px solid var(--ink);box-shadow:5px 5px 0 rgba(11,10,16,.85);text-align:center;font-family:'Bangers';letter-spacing:1.5px;line-height:1;-webkit-text-stroke:2px rgba(248,243,228,.95);paint-order:stroke fill}
+.cap small{display:block;font-family:'Racing';font-size:12px;letter-spacing:.1em;margin-top:5px;-webkit-text-stroke:2.5px rgba(248,243,228,.95);paint-order:stroke fill}
+.tab{position:absolute;background:rgba(11,10,16,.88);color:#fff;font-family:'Bangers';letter-spacing:2px;padding:3px 12px 4px;line-height:1;box-shadow:3px 3px 0 var(--red)}
+.big{font-family:'Bangers';font-weight:400;color:var(--paper);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;line-height:1;letter-spacing:2px;text-shadow:5px 5px 0 var(--red)}
+.sfx{position:absolute;font-family:'Noto Sans CJK JP';font-weight:900;color:var(--red);-webkit-text-stroke:5px #fff;paint-order:stroke fill;text-shadow:3px 3px 0 #000;line-height:1;white-space:nowrap}
+.bsv{position:absolute;overflow:visible}
+/* slashes (A) - translucent bands with solid ink edges */
+.sl{position:absolute;inset:0;transform:translateY(-18px) rotate(-13deg);transform-origin:195px 650px}
+.sl .bd{position:absolute;left:-90px;width:570px}
+.sl .rd{background:var(--redb);border-top:5px solid var(--ink);border-bottom:5px solid var(--ink)}
+.sl .bk{background:var(--blkb);border-top:5px solid var(--ink);border-bottom:5px solid var(--ink)}
+.sl .cr{background:rgba(248,243,228,.6);border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+.sl .tt{position:absolute;left:0;width:390px;text-align:center}
+@keyframes slideIn{from{transform:translateX(-640px)}to{transform:none}}
+@keyframes popBig{from{opacity:0;transform:scale(2.4)}to{opacity:1;transform:none}}
+.s-intro .sl .bd.rd,.s-hit .sl .bd.rd,.s-miss .sl .bd.rd{animation:slideIn .34s cubic-bezier(.2,.9,.2,1) both}
+.s-intro .sl .bd.bk,.s-hit .sl .bd.bk,.s-miss .sl .bd.bk{animation:slideIn .34s .07s cubic-bezier(.2,.9,.2,1) both}
+.s-intro .sl .bd.cr,.s-hit .sl .bd.cr,.s-miss .sl .bd.cr{animation:slideIn .34s .14s both}
+.s-intro .sl .tt.b,.s-hit .sl .tt.b,.s-miss .sl .tt.b{animation:popBig .3s .22s cubic-bezier(.1,1.4,.3,1) both}
+/* intro */
+.pn2{left:232px;top:296px;width:146px;height:168px;transform:rotate(4deg);border:5px solid var(--ink);background:var(--ink);box-shadow:6px 6px 0 var(--red);overflow:hidden}
+.pn2 img{position:absolute;left:-6%;top:-2%;width:112%;height:112%;object-fit:cover}
+.pn2 .nm{left:0;bottom:0;font-size:22px;padding:3px 12px 4px;box-shadow:none;background:var(--red)}
+.jtab{left:236px;top:262px;font-size:20px;transform:rotate(-4deg);font-family:'Noto Sans CJK JP';font-weight:900;letter-spacing:.2em;padding:3px 10px 4px}
+.s-intro .pn2{animation:pnIn .45s .2s cubic-bezier(.2,1.2,.3,1) both}
+@keyframes pnIn{from{transform:translateX(260px) rotate(14deg);opacity:0}to{transform:rotate(4deg);opacity:1}}
+.cap.sw{left:40px;top:768px;width:310px;padding:9px 6px 8px;font-size:28px;transform:rotate(-2deg)}
+/* rail */
+.rail{position:absolute;left:10px;top:112px;width:370px;height:50px;background:var(--pan);border:4px solid var(--ink);box-shadow:4px 4px 0 rgba(11,10,16,.85);transform:rotate(-.6deg)}
+.rail .t0{position:absolute;left:62px;top:2px;font-family:'Bangers';font-size:14px;letter-spacing:2px;color:var(--ink);-webkit-text-stroke:2.5px rgba(248,243,228,.95);paint-order:stroke fill}
+.rail .t1{position:absolute;right:10px;top:2px;font-family:'Bangers';font-size:19px;color:var(--red);letter-spacing:1px;-webkit-text-stroke:3px rgba(248,243,228,.95);paint-order:stroke fill}
+.rail .tk{position:absolute;left:36px;right:36px;top:27px;height:8px;background:var(--ink)}
+.rail .gap{position:absolute;top:22px;height:18px;left:calc(36px + 14px);width:calc((100% - 72px - 28px - 8px) * var(--lead)/100);background:repeating-linear-gradient(115deg,var(--red) 0 5px,rgba(227,21,58,.25) 5px 9px);border-top:3px solid var(--red);border-bottom:3px solid var(--red);transition:width .3s}
+.rail .mk{position:absolute;top:5px;width:32px;height:32px;border-radius:50%;border:3px solid var(--ink);overflow:hidden;background:#222}
+.rail .mk img{width:100%;height:100%;object-fit:cover}
+.rail .ryo{left:8px;box-shadow:0 0 0 2px #fff}
+.rail .chp{left:calc(8px + (100% - 16px - 50px) * var(--lead)/100 + 24px);box-shadow:0 0 0 2px var(--red)}
+.pips,.pips2{position:absolute;left:12px;top:174px;text-align:left}
+.pips i,.pips2 i{display:inline-block;width:19px;height:19px;margin:0 7px 0 0;background:var(--pan);border:3px solid var(--ink);transform:rotate(45deg);box-shadow:2px 2px 0 rgba(11,10,16,.85)}
+.pips i.ok,.pips2 i.ok{background:var(--gold)}.pips i.bad{background:var(--red)}
+.pips i.now{animation:pp .5s infinite alternate}
+@keyframes pp{to{transform:rotate(45deg) scale(1.25)}}
+/* arrow (burst on the right, away from Ryo/Aoi) */
+.cap.nowc{left:222px;top:326px;width:160px;padding:7px 4px 6px;font-size:21px;transform:rotate(2deg);background:var(--gldb);white-space:nowrap}
+.bA{left:210px;top:356px;width:180px;height:180px}
+.s-arrow .bA{animation:bpop .35s cubic-bezier(.2,1.5,.3,1) both}
+@keyframes bpop{from{transform:scale(.3) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
+.arrowwrap{position:absolute;left:234px;top:386px;width:130px;height:122px;transform:rotate(var(--rot,0deg))}
+.arrowwrap svg{width:100%;height:100%;overflow:visible}
+.arrowwrap .ar{transform-origin:120px 130px}
+.s-arrow .arrowwrap .ar{animation:slam .3s .22s cubic-bezier(.2,2,.4,1) both}
+@keyframes slam{from{transform:scale(2.4);opacity:0}to{transform:none;opacity:1}}
+.sfx.a1{left:14px;top:516px;font-size:50px;transform:rotate(-10deg)}
+.tmlab{position:absolute;left:30px;top:634px;font-family:'Bangers';font-size:15px;letter-spacing:2px;color:var(--paper);-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}
+.timerb{position:absolute;left:30px;top:656px;width:330px;height:18px;border:4px solid var(--ink);background:var(--pan);box-shadow:4px 4px 0 rgba(11,10,16,.85)}
+.timerb i{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(115deg,var(--red) 0 6px,#a50f2b 6px 12px);animation:tm 4s linear both}
+@keyframes tm{from{width:100%}to{width:0}}
+.hint{position:absolute;left:0;width:390px;text-align:center;font-family:'Bangers';font-size:23px;letter-spacing:2px;color:var(--paper);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;line-height:1}
+.hint small{display:block;font-family:'Racing';font-size:12px;letter-spacing:.12em;margin-top:6px;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}
+.luck{position:absolute;left:112px;top:790px;width:166px;height:34px;background:var(--pan);color:var(--ink);border:4px solid var(--ink);box-shadow:4px 4px 0 var(--red);font-family:'Racing';font-size:13px;letter-spacing:.12em;transform:skew(-8deg);-webkit-text-stroke:2px rgba(248,243,228,.95);paint-order:stroke fill}
+/* hit / miss */
+.flash{position:absolute;inset:0;background:#fff;animation:fl .5s both}
+@keyframes fl{from{opacity:.8}to{opacity:0}}
+.chipb{position:absolute;left:238px;width:134px;height:100px;border:5px solid var(--ink);background:var(--ink);overflow:hidden;transform:rotate(3deg);box-shadow:5px 5px 0 var(--red)}
+.chipb img{position:absolute;left:-4%;top:0;width:108%;height:150%;object-fit:cover}
+.bub{position:absolute;background:var(--pan);color:var(--ink);border:4px solid var(--ink);padding:5px 12px 4px;font-family:'Bangers';font-size:26px;letter-spacing:1px;line-height:1;border-radius:50% / 60%;text-align:center;-webkit-text-stroke:3px rgba(248,243,228,.95);paint-order:stroke fill}
+.hit .chipb{top:300px}.hit .bub{left:250px;top:250px}
+.miss .chipb{top:300px}
+.miss .cap.pull{left:226px;top:416px;width:156px;padding:6px 4px 5px;font-size:17px;background:var(--redb);transform:rotate(-3deg)}
+.sfx.h1{left:228px;top:178px;font-size:46px;transform:rotate(6deg)}
+.sfx.m1{left:214px;top:178px;font-size:50px;transform:rotate(-6deg)}
+.s-miss .sl .tt.b{animation:shk .4s .2s both}
+@keyframes shk{0%{transform:translate(0,0)}20%{transform:translate(-9px,3px)}40%{transform:translate(8px,-3px)}60%{transform:translate(-5px,2px)}100%{transform:none}}
+.s-miss .dim{background:linear-gradient(180deg,rgba(60,0,12,.1) 0,rgba(60,0,12,.1) 55%,rgba(40,0,10,.55) 72%,rgba(30,0,8,.65) 100%)}
+/* ring + taps */
+.cap.ttlc{left:14px;top:112px;width:362px;height:46px;padding:7px 6px 0;font-size:34px;transform:rotate(-1.5deg);white-space:nowrap}
+.cap.ttlc.g{background:var(--gldb)}
+.rg{position:absolute;left:214px;top:352px;width:174px;height:174px}
+.rg svg{width:100%;height:100%;overflow:visible}
+.rg .outer{transform-origin:140px 140px;animation:closing 2.2s ease-in infinite}
+@keyframes closing{from{transform:scale(1)}to{transform:scale(.4)}}
+.sfx.r1{left:14px;top:496px;font-size:36px;transform:rotate(-8deg)}
+.gauge{position:absolute;left:25px;top:566px;width:340px;height:32px;background:var(--pan);border:5px solid var(--ink);box-shadow:5px 5px 0 rgba(11,10,16,.85);overflow:hidden}
+.gauge .z{position:absolute;left:44%;width:28%;top:0;bottom:0;background:var(--gldb);border-left:4px solid var(--ink);border-right:4px solid var(--ink)}
+.gauge .z:after{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(0,0,0,.45) 1.2px,transparent 1.7px);background-size:5px 5px}
+.gauge .nd{position:absolute;left:58%;top:-4px;bottom:-4px;width:8px;background:var(--red);border:2px solid var(--ink)}
+.gl{position:absolute;left:25px;top:606px;width:340px;display:flex;justify-content:space-between;font-family:'Bangers';font-size:15px;letter-spacing:2px;color:var(--paper);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
+.bT{left:212px;top:352px;width:176px;height:176px;animation:tp .22s ease-in-out infinite alternate}
+@keyframes tp{to{transform:scale(1.07) rotate(3deg)}}
+.tapt{position:absolute;left:212px;top:402px;width:176px;text-align:center;font-family:'Bangers';font-size:60px;letter-spacing:2px;color:var(--paper);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;text-shadow:4px 4px 0 var(--ink);line-height:1;transform:rotate(-6deg)}
+.tapc{position:absolute;left:0;top:646px;width:390px;text-align:center;font-family:'Bangers';font-size:28px;letter-spacing:2px;color:var(--gold);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
+</style></head><body>
+<div id="stage" class="s-arrow">
+ <img class="bg" src="assets/bg.png">
+ <div class="dim"></div><div class="lines"></div>
+
+ <div class="L L-intro">
+  <div class="sl">
+   <div class="bd rd" style="top:566px;height:112px"></div>
+   <div class="bd bk" style="top:662px;height:62px"></div>
+   <div class="bd cr" style="top:736px;height:10px"></div>
+   <div class="tt b big" style="top:576px;font-size:98px">CHASE!</div>
+   <div class="tt b" style="top:682px;font-family:'Racing';font-size:16px;letter-spacing:.16em;color:var(--paper);-webkit-text-stroke:4px var(--ink);paint-order:stroke fill">CHIP'S ON THE RUN</div>
+  </div>
+  <div class="sfx" style="left:206px;top:124px;font-size:44px;transform:rotate(7deg)">ダダッ!</div>
+  <div class="tab jtab jp">逃走中</div>
+  <div class="cap pn2"><img src="assets/chip.png"><div class="tab nm">CHIP</div></div>
+  <div class="cap sw">SWIPE ANYWHERE<small>MATCH THE ARROW IN TIME</small></div>
+ </div>
+
+ <div class="L L-rail">
+  <div class="rail" id="lead" style="--lead:62">
+   <div class="t0">CHIP'S LEAD</div><div class="t1" id="leadv">14 M</div>
+   <div class="tk"></div><div class="gap"></div>
+   <div class="mk ryo"><img src="assets/ryo.png"></div>
+   <div class="mk chp"><img src="assets/chip.png"></div>
+  </div>
+ </div>
+ <div class="L L-pips"><div class="pips" id="pips"><i class="ok"></i><i class="now"></i><i></i></div></div>
+
+ <div class="L L-arrow">
+  <div class="cap nowc">SWIPE THIS WAY!</div>
+  <svg class="bsv bA" data-b="1" viewBox="-100 -100 200 200"></svg>
+  <div class="arrowwrap" id="aw"><svg viewBox="0 0 240 260"><g class="ar">
+   <path d="M30 130 H196 M136 68 L200 130 L136 192" fill="none" stroke="#e3153a" stroke-width="44" stroke-linejoin="miter" transform="translate(8 8)"/>
+   <path d="M30 130 H196 M136 68 L200 130 L136 192" fill="none" stroke="#0b0a10" stroke-width="44" stroke-linejoin="miter"/>
+  </g></svg></div>
+  <div class="sfx a1">ダッ!</div>
+  <div class="tmlab">TIME</div><div class="timerb"><i></i></div>
+  <div class="hint" style="top:696px">SWIPE ANYWHERE<small>THE WHOLE SCREEN COUNTS</small></div>
+ </div>
+ <div class="L L-luck"><button class="luck">LEAVE IT TO LUCK</button></div>
+
+ <div class="L L-hit hit">
+  <div class="flash"></div>
+  <div class="sl">
+   <div class="bd rd" style="top:568px;height:118px"></div>
+   <div class="bd bk" style="top:670px;height:66px"></div>
+   <div class="bd cr" style="top:736px;height:10px"></div>
+   <div class="tt b big" style="top:574px;font-size:104px">DODGE!</div>
+   <div class="tt b" style="top:676px;color:var(--paper);-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;white-space:nowrap"><span class="jp" style="font-size:26px;letter-spacing:.1em">避けた!</span> <span style="font-family:'Racing';font-size:13px;letter-spacing:.14em;margin-left:8px">CLEAN · YOU GAIN GROUND</span></div>
+  </div>
+  <div class="sfx h1">シュッ!</div>
+  <div class="chipb"><img src="assets/chip.png"></div>
+  <div class="bub">!?</div>
+ </div>
+ <div class="L L-miss miss">
+  <div class="sl">
+   <div class="bd bk" style="top:568px;height:118px"></div>
+   <div class="bd rd" style="top:674px;height:62px"></div>
+   <div class="bd cr" style="top:736px;height:10px"></div>
+   <div class="tt b big" style="top:578px;font-size:88px">TOO SLOW!</div>
+   <div class="tt b" style="top:680px;color:var(--paper);-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;white-space:nowrap"><span class="jp" style="font-size:26px;letter-spacing:.1em">外れ…</span></div>
+  </div>
+  <div class="sfx m1">ガッ!</div>
+  <div class="chipb"><img src="assets/chip.png"></div>
+  <div class="cap pull">CHIP PULLS AHEAD</div>
+ </div>
+
+ <div class="L L-ring">
+  <div class="cap ttlc">CLOSE THE RING!</div>
+  <div class="rg"><svg viewBox="0 0 280 280">
+   <circle cx="140" cy="140" r="132" fill="rgba(248,243,228,.18)" stroke="#0b0a10" stroke-width="6"/>
+   <circle cx="140" cy="140" r="66" fill="rgba(227,21,58,.6)" stroke="#0b0a10" stroke-width="10"/>
+   <circle cx="140" cy="140" r="50" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="14 8"/>
+   <path d="M140 52 V84 M140 196 V228 M52 140 H84 M196 140 H228" stroke="#0b0a10" stroke-width="9"/>
+   <circle cx="140" cy="140" r="12" fill="#fff" stroke="#0b0a10" stroke-width="5"/>
+   <g class="outer"><circle cx="140" cy="140" r="124" fill="none" stroke="#0b0a10" stroke-width="30"/><circle cx="140" cy="140" r="124" fill="none" stroke="rgba(248,243,228,.85)" stroke-width="16"/></g></svg></div>
+  <div class="sfx r1">ピタッ!</div>
+ </div>
+ <div class="L L-taps">
+  <div class="cap ttlc g">TAP TAP TAP!</div>
+  <div class="gauge"><div class="z"></div><div class="nd"></div></div>
+  <div class="gl"><span>SLOW</span><span style="color:var(--gold)">GOOD</span><span style="color:#ff9aa8">TOO MUCH</span></div>
+  <svg class="bsv bT" data-b="2" viewBox="-100 -100 200 200"></svg>
+  <div class="tapt">TAP!</div>
+  <div class="tapc">7 TAPS PER SECOND</div>
+  <div class="sfx r1">ドドド!</div>
+ </div>
+ <div class="L L-pips2"><div class="pips2"><i class="ok"></i><i></i></div></div>
+ <div class="L L-foot">
+  <div class="hint ringh" style="top:696px">TAP ANYWHERE<small id="fsub">WHEN THE RING HITS THE CENTER</small></div>
+  <button class="luck">LEAVE IT TO LUCK</button>
+ </div>
+</div>
+<script>
+(function(){
+var st=document.getElementById('stage'),aw=document.getElementById('aw'),lead=document.getElementById('lead'),lv=document.getElementById('leadv');
+var ROT={R:0,D:90,L:180,U:-90};
+function burst(el,n,fill){var o=[],s=[];for(var i=0;i<n*2;i++){var r=(i%2?72:96)+((i*37)%7-3)*1.2,t=Math.PI*i/n;var x=r*Math.cos(t),y=r*Math.sin(t);o.push(x.toFixed(1)+','+y.toFixed(1))}
+ var p=o.join(' ');el.innerHTML='<polygon points="'+p+'" transform="translate(5 6)" fill="rgba(11,10,16,.75)"/><polygon points="'+p+'" fill="'+fill+'" stroke="#0b0a10" stroke-width="6" stroke-linejoin="round"/>'}
+document.querySelectorAll('.bsv').forEach(function(e){if(e.dataset.b==='2')burst(e,14,'rgba(227,21,58,.6)');else burst(e,17,'rgba(248,243,228,.55)')});
+function set(n,o){o=o||{};var d=o.dir||'R';st.className='s-'+n+' d-'+d;aw.style.setProperty('--rot',ROT[d]+'deg');
+ var L=o.lead!=null?o.lead:62;lead.style.setProperty('--lead',L);lv.textContent=Math.round(L*.23)+' M';
+ var p=document.getElementById('pips').children;p[0].className=o.p0||'now';p[1].className=o.p1||'';p[2].className=o.p2||'';
+ document.getElementById('fsub').textContent=n==='taps'?'KEEP THE NEEDLE IN THE GOLD':'WHEN THE RING HITS THE CENTER'}
+window.setState=set;
+var q=new URLSearchParams(location.search),s=q.get('s');
+if(q.get('nobg')){document.body.className='nobg';document.documentElement.style.background='transparent';document.body.style.background='transparent'}
+if(s){var P={arrow:{dir:'R',lead:62,p0:'now'},hit:{dir:'R',lead:46,p0:'ok',p1:'now'},miss:{dir:'D',lead:80,p0:'ok',p1:'bad',p2:'now'}}[s]||{};set(s,P)}
+else{var seq=[['intro',{},2800],['arrow',{dir:'R',lead:62},1700],['hit',{lead:46,p0:'ok',p1:'now'},1300],['arrow',{dir:'D',lead:46,p0:'ok',p1:'now'},1700],['miss',{dir:'D',lead:80,p0:'ok',p1:'bad',p2:'now'},1500],['ring',{},2200],['taps',{},2200]],i=0;(function nx(){var e=seq[i++%seq.length];set(e[0],e[1]);setTimeout(nx,e[2])})()}
+})();
+</script></body></html>
