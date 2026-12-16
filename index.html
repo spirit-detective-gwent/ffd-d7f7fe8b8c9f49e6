@@ -102136,12 +102136,14 @@ root.c2TerrOwner = c2TerrOwner;
   B.headShare = headShare;
   function headTop(el) { var r = el.getBoundingClientRect(), sh = headShare(el); return sh == null ? null : r.top + sh * r.height; }
   B.headTop = headTop;
-  function npcFor(tagEl) { var b = tagEl.getBoundingClientRect(), cxs = b.left + b.width / 2, best = null, bd = 60;
-    document.querySelectorAll('#world .wsp.c2npc').forEach(function (e) { if (!e.getClientRects().length) return; var r = e.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - cxs); if (d < bd && r.bottom > b.top) { bd = d; best = e; } }); return best; }
+  var NR = null; /* GGD-341: [el, rect] of every shown c2npc, read once per bub() pass (was once per Talk tag) */
+  function npcRects() { var L = []; document.querySelectorAll('#world .wsp.c2npc').forEach(function (e) { if (!e.getClientRects().length) return; L.push([e, e.getBoundingClientRect()]); }); return L; }
+  function npcFor(tagEl) { var b = tagEl.getBoundingClientRect(), cxs = b.left + b.width / 2, best = null, bd = 60, L = NR || npcRects();
+    for (var i = 0; i < L.length; i++) { var e = L[i][0], r = L[i][1], d = Math.abs(r.left + r.width / 2 - cxs); if (d < bd && r.bottom > b.top) { bd = d; best = e; } } return best; }
   B.npcFor = npcFor;
-  function bub() { var wt = document.getElementById('wtags'); if (!wt) return; wt.querySelectorAll('.wtag.talk').forEach(function (t) { var sp = t.querySelector('span'); if (!sp || !sp.getClientRects().length) return;
+  function bub() { var wt = document.getElementById('wtags'); if (!wt) return; var tl = wt.querySelectorAll('.wtag.talk'); if (!tl.length) return; NR = npcRects(); try { tl.forEach(function (t) { var sp = t.querySelector('span'); if (!sp || !sp.getClientRects().length) return;
       var e = npcFor(sp), ht = e && headTop(e); if (ht == null) { edge(sp); return; } var b = sp.getBoundingClientRect(), dy = b.bottom - (ht - B.GAP);
-      if (Math.abs(dy) >= 1.5) { var cur = px(getComputedStyle(sp).bottom); sp.style.bottom = Math.round(cur + dy) + 'px'; B.n++; } edge(sp); }); }
+      if (Math.abs(dy) >= 1.5) { var cur = px(getComputedStyle(sp).bottom); sp.style.bottom = Math.round(cur + dy) + 'px'; B.n++; } edge(sp); }); } finally { NR = null; } }
   /* keep every bubble inside the phone screen: one straddling the edge slides in; one whose centre is off-screen is hidden (its NPC is off-screen too) */
   function edge(sp) { var VW = window.innerWidth, b = sp.getBoundingClientRect(), dx0 = sp._bdx || 0, l = b.left - dx0, r = b.right - dx0, c = (l + r) / 2, M = 4, dx = 0, hide = false;
     if (!b.width) return; if (c < 0 || c > VW) hide = true; else if (l < M) dx = M - l; else if (r > VW - M) dx = VW - M - r;
