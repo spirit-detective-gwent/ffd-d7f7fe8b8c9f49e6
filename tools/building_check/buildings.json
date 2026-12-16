@@ -2781,7 +2781,11 @@
     "sits_on": [
      "cash_cart"
     ]
-   }
+   },
+  {"id": "office_burn_bin", "room": "ckback", "bbox": [507, 140, 26, 44], "foot": [508, 172, 24, 12], "is": "metal burn bin (cold until the c2_ledger moment lights it)", "dom": true, "reads_as": ["dented steel drum", "dark rim", "soot streaks"], "key": true},
+  {"id": "office_desk_lamp", "room": "ckback", "bbox": [362, 118, 23, 32], "is": "desk lamp on the desk", "dom": true, "reads_as": ["shade", "thin neck", "round base", "warm light pool"], "wall": true},
+  {"id": "office_burn_bin", "room": "ckoff", "bbox": [687, 278, 26, 44], "foot": [688, 310, 24, 12], "is": "metal burn bin (cold until the c2_ledger moment lights it)", "dom": true, "reads_as": ["dented steel drum", "dark rim", "soot streaks"], "key": true},
+  {"id": "office_desk_lamp", "room": "ckoff", "bbox": [440, 304, 23, 32], "is": "desk lamp on the desk", "dom": true, "reads_as": ["shade", "thin neck", "round base", "warm light pool"], "wall": true}
   ],
   "props_block": [
    "HOUSE_BEGIN",

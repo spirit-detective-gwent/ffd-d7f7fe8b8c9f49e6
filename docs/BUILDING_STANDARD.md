@@ -242,6 +242,9 @@ A painted prop with no block is the usual miss (the first run caught the lockers
 - [manual] More enemies means mixed crews (new sub-types of the owner's faction are welcome, #20b), hand-placed spots clear of doors and landings, grounded feet, nobody inside furniture, the safe room left empty.
 - Masa's depot: 10.75M walkable px, so 23 (Riders, Rider Loaders, Rider Mechanics; Break room safe).
 
+## 23. Added props are not oversized (Erik, Dec 16, 2026, t2601u) (B, S*)
+- [auto] A prop we **add** to an existing scene (a new image file, a permanent `.ofp` room prop, a new declared prop, or anything a bond-moment layer builds at runtime) must be scaled to the room: on screen at 390x844 no more than the per-kind cap x Ryo's standing height in that room (lamp 0.45, bin 0.65, crate 0.75, chair 0.75, desk h 1.1 / w 2.8, tall storage 1.6 (Erik, t2608u: the 104x118 M6 bag rack at 2.17x read too big), door 2.3) and no more than 1.3x the median of the same kind of furniture already in that room. Over 1.3x the median, or over the cap with nothing to compare with, FAILs; unknown kinds over 0.55x Ryo WARN with the ratio. Furniture already in the game is exempt (t2519u) and is only the yardstick. Checked by `added_props.py` (thresholds and the exemption list, each with a written reason, in added_props.json); moments via `added_props.py --moments all`.
+
 ## What the two modes run
 
 | Section | base | shop | shop with a fight |
@@ -260,6 +263,7 @@ A painted prop with no block is the usual miss (the first run caught the lockers
 | 19 Building stakes | yes | n/a (no fight, no boss) | **on** |
 | 21 Furniture is solid | yes | yes | yes |
 | 22 Enemy density | yes | skipped | skipped |
+| 23 Added props not oversized | yes | yes | yes |
 | 20 Prop readability | yes (props declared in buildings.json) | yes if props are declared | yes if props are declared |
 | 15-18 | yes | yes | yes |
 
@@ -284,3 +288,4 @@ Format: date · building · what Erik caught · the rule · checker coverage.
 - **Dec 14, 2026 · Enemy density (Erik, t2452u).** Erik caught that bases felt empty next to the Library: Masa's depot had about 8 live Riders over 10.75M walkable px. **Rule:** enemy counts scale with walkable floor area, Library baseline about 2.1 foes per 1M walkable px (18 / 8.5M); under 80% fails. The depot now has 23 in mixed Rider / Loader / Mechanic crews. **Checker:** section 22, `tools/building_check/density.py` (also run inside building_check for every base).
 - **Dec 14, 2026 · Ryo inside the Dispatch loft desk (review catch on ggd384_depot_3, section 21).** A review still showed Ryo standing inside the loft's dispatch desk. The desk footprint was declared and solid; the still harness had put him there. **Rule:** where Ryo and Aoi actually stand after entering a room counts as a spawn: no_spawn_inside checks them against solid cells and every declared footprint (self-test: Ryo put inside the desk fails). Review stills place Ryo only on open floor (okAt) and show furniture with a walk-into still. Walk probes and prop crops run only in the room they report on (room guard), with patrols held still, and prop crops show the world layer only (no HUD, toast or Ryo), so a crop or walk result is always about the real prop. **Checker:** collision.py (no_spawn_inside player points, room_guard), props.py (world-layer crop).
 - **Dec 15, 2026 · Card room (GGD-388 D5).** Erik caught a holder possessive in review ("Nails's"). **Rule:** section 17b, a name ending in s takes a bare apostrophe. **Checker:** `lines/holder_possessive_spelling` (found and fixed two citizen tips, "Nails’s Punks" to "Nails’ Punks").
+- **Dec 16, 2026 · Added props are scaled to the room (Erik, t2601u).** The M4 burn bin and desk lamp were built as bond-moment props at 46x77 and 40x56 px, 1.4x and 1.0x Ryo's height. **Rule:** a prop we add to an existing scene is judged against Ryo and the room's own same-kind furniture; existing furniture stays exempt. **Checker:** section 23, `added_props.py`.

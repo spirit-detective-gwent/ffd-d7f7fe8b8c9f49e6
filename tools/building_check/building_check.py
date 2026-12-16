@@ -822,6 +822,12 @@ async def main():
                 await CO.check_building(pg, J, sys.modules['bclib'], a.building, PR2.load(a.site, a.building)[0], rooms, _cadd, True, lambda k: go_room(pg, k))
                 ran.append('furniture is solid (section 21): collision grid + real walk probe at every declared footprint, no enemy/spawn inside a prop (collision.py)')
             except Exception as e: rep.add('collision', 'collision_check_crashed', 'WARN', repr(e)[:200])
+            try:  # section 23 Added props are not oversized (added_props.py, GGD-403 / Erik t2601u): only props NEW against the baseline (BC_BASELINE, default origin/main) vs Ryo and the room's same-kind furniture
+                import added_props as AP
+                def _aadd(name, status, info, room=''): rep.add('added_props', name, status, info, room)
+                await AP.check_rooms(pg, J, list(rooms), _aadd, a.site, os.environ.get('BC_BASELINE') or 'origin/main', enter=lambda k: go_room(pg, k))
+                ran.append('added props are not oversized (section 23): props new since the baseline (new image files, .ofp props, new declared props) <= per-kind caps x Ryo and <= 1.3x the room median of the same kind; bond-moment props via added_props.py --moments (added_props.py)')
+            except Exception as e: rep.add('added_props', 'added_props_check_crashed', 'WARN', repr(e)[:200])
             if btype == 'base':
                 try:  # section 22 Enemy density (density.py, Erik t2452u): foes per 1M walkable px vs the Library's 2.1, FAIL under 80%
                     # GGD-388: measured in its own fresh page at the declared crew state (density.py standalone), not in this page,

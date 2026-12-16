@@ -5,7 +5,7 @@ A prop must read as the real object. Declared in buildings.json -> <building>.pr
    "is":"banded yen bundle","reads_as":["paper band","note edges","yen mark"],
    "key":true (story / interactable / stakes prop), "cash":true, "group":"counter_cash",
    "sits_on":["counter"] (this prop rests on / is inside those), "abuts":["safe"] (partly overlaps side by side),
-   "floor":true (rugs, mats: ignored by overlap checks), "labels":["TELLER"]}
+   "floor":true (rugs, mats: ignored by overlap checks), "labels":["TELLER"], "dom":true (a live DOM prop, not in the room painter: checked from a screenshot)}
 Checks (all pixel checks paint the room's own painter FFF_S2P.p6[room] to an offscreen canvas and read the prop's bbox):
   props/identified     every prop has is + reads_as (>= 2 features): FAIL for key props, WARN for the rest
   props/not_flat_box   a bbox that is one flat colour with no inner detail (few distinct colours or low luminance variance) FAILS
@@ -133,7 +133,7 @@ async def run_pixels_shot(pg, J, props, add, bid, shots_dir, room, B):
         # GGD-388: the camera centres on the prop (Ryo stands on it, hidden) and only the world layer is shown, so no HUD, toast,
         # bark bubble or Ryo/Aoi sprite lands in the crop (crops used to catch the quest banner and Ryo's body)
         await J(pg, B.FREEZE); await J(pg, B.HUSH); await B.put(pg, int(cx), int(cy)); await pg.wait_for_timeout(500)
-        await J(pg, "(function(){var st=document.getElementById('__pcrop');if(!st){st=document.createElement('style');st.id='__pcrop';document.head.appendChild(st)}st.textContent='body *{visibility:hidden!important} #wimap,#wimap *,#c2bake{visibility:visible!important} #wbub,#wbub *,#wmark{visibility:hidden!important}';[W.ryo,W.aoi].forEach(function(s){if(s&&s.el)s.el.style.setProperty('visibility','hidden','important')});return 1})()")
+        await J(pg, "(function(){var st=document.getElementById('__pcrop');if(!st){st=document.createElement('style');st.id='__pcrop';document.head.appendChild(st)}st.textContent='body *{visibility:hidden!important} #wimap,#wimap *,#c2bake,.ofp,.ofp *{visibility:visible!important} #wbub,#wbub *,#wmark{visibility:hidden!important}';[W.ryo,W.aoi].forEach(function(s){if(s&&s.el)s.el.style.setProperty('visibility','hidden','important')});return 1})()")
         await pg.wait_for_timeout(120)
         rect = await J(pg, "(function(x,y,w,h){var e=document.getElementById('wisp');var r=e.getBoundingClientRect();var D=INT[W.inside.id];var k=r.width/D.w;return [r.x+x*k,r.y+y*k,w*k,h*k,k]})(%d,%d,%d,%d)" % (x, y, w, h))
         sx, sy, sw, sh, k = rect
@@ -157,6 +157,12 @@ async def run_pixels(pg, J, props, add, bid, shots_dir, enter=None):
     byroom = {}
     for p in props: byroom.setdefault(p['room'], []).append(p)
     for room, L in byroom.items():
+        D = [p for p in L if p.get('dom')]  # GGD-391 t2599u: DOM room props (e.g. the office .ofp bin and lamp) are not in the painter: screenshot them live
+        if D and await J(pg, "!!(FFF_S2P.p6['%s'])" % room):
+            import sys as _s; B = _s.modules['bclib']
+            if enter: await enter(room); await pg.wait_for_timeout(1200)
+            await run_pixels_shot(pg, J, D, add, bid, shots_dir, room, B); L = [p for p in L if not p.get('dom')]
+            if not L: continue
         if not await J(pg, "!!(FFF_S2P.p6['%s'])" % room):  # no painter function: the room is live DOM layers
             import sys as _s; B = _s.modules['bclib']
             if enter: await enter(room); await pg.wait_for_timeout(1200)

@@ -1,0 +1,96 @@
+{
+ "_doc": "Thresholds for added_props.py (BUILDING_STANDARD section 23, Erik t2601u / pt2601u). Applies ONLY to props that are NEW against the baseline (default origin/main): runtime props of bond-moment layers (.bmL .bmE .bmK .bmH ...), permanent props added to a room (.ofp), any visible element drawn from an image added since the baseline, and declared props (buildings.json) added since the baseline. Furniture already in the game is never judged here (no scale rule for existing art, t2519u). Sizes are ON-SCREEN px at 390x844, as a multiple of Ryo's standing figure height in that room (his sprite box x ryo_fig_frac).",
+ "viewport": [
+  390,
+  844
+ ],
+ "ryo_fig_frac": 0.904,
+ "ryo_fig_frac_note": "opaque figure height / 272 px cell of Ryo's front standing frame (world/ryo_walk.webp), measured Dec 16, 2026; his sprite box is 86 px high",
+ "median_tol": 1.3,
+ "generic": {
+  "cap": 0.55,
+  "note": "an unknown kind over this multiple of Ryo's height gets a WARN with the ratio"
+ },
+ "kinds": [
+  {
+   "kind": "lamp",
+   "rx": "(^|[\\s_.-])(lamp|lantern)($|[\\s_.-])",
+   "h": 0.45,
+   "w": 0.45,
+   "why": "a desk lamp: a bit over a third of a person; 0.45 leaves room for chibi proportions"
+  },
+  {
+   "kind": "bin",
+   "rx": "(^|[\\s_.-])(bin|trash|bucket|barrel|drum|dustbin)($|[\\s_.-])",
+   "h": 0.65,
+   "w": 0.65,
+   "why": "a waste or burn bin: about half a person"
+  },
+  {
+   "kind": "crate",
+   "rx": "(^|[\\s_.-])(crate|cr|box|carton)($|[\\s_.-])",
+   "h": 0.75,
+   "w": 0.75,
+   "why": "a single crate or box"
+  },
+  {
+   "kind": "chair",
+   "rx": "(^|[\\s_.-])(chair|stool|seat)($|[\\s_.-])",
+   "h": 0.75,
+   "w": 0.75,
+   "why": "a chair or stool"
+  },
+  {
+   "kind": "desk",
+   "rx": "(^|[\\s_.-])(desk|table|counter)($|[\\s_.-])",
+   "h": 1.1,
+   "w": 2.8,
+   "why": "a desk or table: wide, hip-to-chest high"
+  },
+  {
+   "kind": "rack",
+   "rx": "(^|[\\s_.-])(rack|shelf|shelves|cabinet|locker|fridge|vending|safe)($|[\\s_.-])",
+   "h": 1.6,
+   "w": 2.4,
+   "why": "a tall storage prop: up to a head over a person"
+  },
+  {
+   "kind": "door",
+   "rx": "(^|[\\s_.-])(door|gate|shutter)($|[\\s_.-])",
+   "h": 2.3,
+   "w": 2,
+   "why": "a door or gate"
+  }
+ ],
+ "effect_rx": "(^|[\\s_.-])(pool|dark|night|glass|glow|halo|ring|tick|emb|haze|vig|veil|shade|shadow|spark|smoke|steam|beam|ray|hd|fl|st|sg|eg|ofg|pg)($|[\\s_.-])",
+ "layer_roots": "(^|\\s)(bm[A-Z]|ofp)(\\s|$)",
+ "skip_closest": ".wsp,#bmx,#bmfx,#bmcur,#wdlg,.bmLcards,.bmLcu,.bmKcu,.bmKas",
+ "moments": {
+  "_doc": "where each moment stages (room key) and how it is started. mid = played over a fight (BONDM.play opts.mid). Unlisted moments are staged in the current room.",
+  "c2_ledger": {
+   "room": "ckoff"
+  },
+  "c2_eve": {
+   "room": "gym"
+  },
+  "c2_kagero": {
+   "room": "roof",
+   "mid": true
+  },
+  "c2_offer": {
+   "room": "ckoff"
+  },
+  "c2_jin_after": {
+   "room": "ckoff"
+  },
+  "c2_masa_after": {
+   "room": "ckoff"
+  }
+ },
+ "exemptions": [],
+ "exemptions_doc": "Each entry needs a written reason (a missing reason is an error): {\"name\": \"glob on the prop name\", \"room\": \"optional room\", \"moment\": \"optional moment id\", \"kind\": \"optional\", \"reason\": \"why this size is right\"}. Printed as EXEMPT every run.",
+ "selftest_existing": {
+  "room": "izak",
+  "id": "izak_stool_300"
+ }
+}
