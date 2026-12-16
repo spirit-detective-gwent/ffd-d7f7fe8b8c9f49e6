@@ -2,13 +2,13 @@
 Uses the reorg_verify harness (outside the repo). SITE=<tree> picks the build. All stills are STAGED: the HUD is hidden the way the
 GGD-360 flame stills did it (style tag), Ryo is teleported next to the subject, and state B (Jin took Minato-so) is forced by patching FFF_TURFMAP.isCaptured."""
 import os, sys, asyncio, io, json
-MODE = sys.argv[1]
+MODE = sys.argv[1]; ONLY = sys.argv[2:]  # optional subject names to retake
 OUT = '/workspace/ch2-combined/wt/review'
 H = '/workspace/ch2-combined/reorg_verify/verify_4streets.py'
 src = open(H).read(); src = src[:src.rindex('asyncio.run(')]
 sys.argv = [H]; G0 = {'__file__': H, '__name__': 'h354'}; os.chdir('/workspace/ch2-combined'); exec(compile(src, H, 'exec'), G0)
 J, boot, HOOK, drain, clear_dlg, apply, seed = [G0[k] for k in ('J', 'boot', 'HOOK', 'drain', 'clear_dlg', 'apply', 'seed')]
-HIDE = "#whud,#uiRow,#wSwap,#uiBadge,#wtoast,#wquest,#wloc,#dlg,#wdlg,.wtalk,.wbub,.intmark,.c2tag,.ntag,#dbg,.dbg{visibility:hidden!important} .wtag,.wbub2,.wsay,.qmark,.owtalk,.markb,.opnmark,.jhint,.ehint,.hint{display:none!important}"
+HIDE = "#whud,#uiRow,#wSwap,#uiBadge,#wtoast,#wquest,#wloc,#dlg,#wdlg,.wtalk,.wbub,.intmark,.c2tag,.ntag,#dbg,.dbg{visibility:hidden!important} .wtag,#gbHeat,#gbStk,#gbPA,#ckheat,.gbexit,.wbub2,.wsay,.qmark,.owtalk,.markb,.opnmark,.jhint,.ehint,.hint{display:none!important}"
 FIND = r"""(function(id){var L=[];(W.ints||[]).forEach(function(s){L.push(s)});['c2cit','c2n'].forEach(function(k){var o=W[k]||{};Object.keys(o).forEach(function(q){L.push(o[q])})});
 if(window.FFF_DKW&&FFF_DKW.s)L.push(FFF_DKW.s);try{var I=FFF_NT.IN;if(I){L.push(I.keeper);(I.cust||[]).forEach(function(s){L.push(s)})}}catch(e){}
 [].slice.call(document.querySelectorAll('#world .wsp')).forEach(function(e){if(e._s)L.push(e._s)});
@@ -26,6 +26,7 @@ async def main():
         b, pg = await boot(p)
         await J(pg, HOOK); await drain(pg, 8); await clear_dlg(pg); await apply(pg, seed(''))
         for name, rk, who, at in SUBJ:
+            if ONLY and name not in ONLY: continue
             if name.endswith('_B_jin'):
                 await J(pg, "(function(){var T=FFF_TURFMAP,o=T.isCaptured;if(!T.__o354){T.__o354=o;T.isCaptured=function(id){return id==='mi'||o.apply(this,arguments)}}c2S().e.run_fac='neo';return 1})()")
             await go(pg, rk, at if rk == 'town' else None)
