@@ -85900,16 +85900,17 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
  * - Door in the laundry front (town [1380,2500,1480,2610]) opens a real room (c2_nq_laundry, painted in-engine via FFF_NQ.PAINT).
  * - Rei (npc_stall) works the counter inside; she is no longer on West Street.
  * - Opens when Genji, after the Four Corners talk, tells Ryo and Aoi the laundry next door needs help (e.ln.open).
- * - Work = baskets on Rei's counter shelf (0-3): 1 at opening, +1 per 2 streets taken after that, capped at 3. Saved in c2S().e.ln.
- * - One basket = one ~12 s Spin Cycle shift (Like a Dragon-style 3-step timing game: soap / wash / dry). Pay 2 per step + 3 per Perfect + 6 Spotless, cap 25. Work Again takes the next basket (empty shelf = tiny overtime pay).
- *   With an empty shelf: one short pocket-change fold (a few yen) until the next basket comes in.
+ * - Work = baskets on Rei's counter shelf (0-4): 3 at opening, +1 per street taken after that, capped at 4. Saved in c2S().e.ln. (GGD-312)
+ * - One basket = one shift = 2 loads x 5 steps (Whites: Sort, Soap, Wash, Hot Dry, Fold; Colors: Sort, Soap, Wash, Warm Dry, Fold), ~25-35 s, one-button needle at one steady pace.
+ *   Pay: 2 per Good step, 4 per Perfect, +10 Spotless (all 10 Perfect), cap 50 a shift. Work Again takes the next basket.
+ *   With an empty shelf Rei's lost-and-found tray is always there for one load of odd socks: it pays at most 10 and fills back up 45 s of real time after use (L.sp).
  * - Washer hum + thunks: one looped buffer on the game's own audio graph (AUDIO.st.ctx -> fx bus), only while Ryo is in the room.
  * Wraps only. The shift has its own rAF only while its overlay is open (world paused); no new always-running loop. */
 (function (root) {
   try {
   if (typeof c2S !== 'function' || typeof INT === 'undefined' || !INT.c2_town || typeof C2R === 'undefined' || !root.FFF_NQ || !root.FFF_NQ.PAINT) { try { ev('world:ln:skip'); } catch (e0) {} return; }
   var LN = root.FFF_LN = { v: 1 };
-  var INK = '#2a211c', CAP = 3, PAY_CAP = 25, POCKET_CAP = 3;
+  var INK = '#2a211c', CAP = 4, PAY_CAP = 50, OPEN_BASKETS = 3, SPARE_CAP = 10, SPARE_COOL = 45;
   function on() { return (typeof c2On !== 'function' || c2On()) && (typeof chN !== 'function' || chN() === 2); }
   function E() { var s = c2S(); s.e = s.e || {}; return s.e; }
   function room() { try { return c2Room(); } catch (e) { return null; } }
@@ -85925,15 +85926,15 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   LN.streets = streets;
   function unlock(why) {
     var e = E(); if (e.ln && e.ln.open) return e.ln;
-    e.ln = { open: 1, b: 1, s0: streets(), m: 0, met: 0, shifts: 0, earned: 0, li: 0, pk: 0 };
+    e.ln = { open: 1, b: OPEN_BASKETS, s0: streets(), m: 0, met: 0, shifts: 0, earned: 0, li: 0, sp: 0 };
     sv(); try { ev('world:ln:open:' + (why || '')); } catch (eV) {} return e.ln;
   }
   LN.unlock = unlock;
-  /* +1 basket per 2 streets taken since the laundry opened; the counter shelf holds three, anything past that is turned away */
+  /* +1 basket per street taken since the laundry opened; the counter shelf holds four, anything past that is turned away */
   function sync() {
     var L = st(); if (!L || !L.open) return 0;
-    var m = Math.floor(Math.max(0, streets() - (L.s0 | 0)) / 2);
-    if (m > (L.m | 0)) { var add = m - (L.m | 0); L.b = Math.min(CAP, (L.b | 0) + add); L.m = m; if (L.b > 0) L.pk = 0; sv(); try { ev('world:ln:basket:' + L.b); } catch (e) {} paintBaskets(); }
+    var m = Math.max(0, streets() - (L.s0 | 0));
+    if (m > (L.m | 0)) { var add = m - (L.m | 0); L.b = Math.min(CAP, (L.b | 0) + add); L.m = m; sv(); try { ev('world:ln:basket:' + L.b); } catch (e) {} paintBaskets(); }
     if ((L.b | 0) > CAP) L.b = CAP; if ((L.b | 0) < 0) L.b = 0;
     return L.b | 0;
   }
@@ -85969,7 +85970,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   var id = 'c2_nq_laundry'; C2R.laundry = id;
   INT[id] = { id: id, n: 'Coin Laundry', w: RW, h: RH, src: 'world/nq_laundry.paint', tiles: 1, cell: 15, dg: 'c2', c2: 'laundry', deep: 1, safe: 1, mus: 'c2night', nq: 1, ln: 1,
     open: [[90, 250, 1190, 850], [580, 850, 700, 900]], 'in': [640, 820, 3], back: [640, 820, 3],
-    block: [[95, 110, 200, 320], [200, 150, 580, 312], [580, 150, 790, 312], [790, 230, 1090, 408], [1090, 230, 1190, 330], [330, 462, 790, 560], [120, 728, 384, 800], [212, 532, 292, 598], [1110, 560, 1190, 690]],
+    block: [[95, 110, 200, 320], [200, 150, 580, 312], [580, 150, 804, 312], [804, 230, 1076, 408], [1076, 230, 1190, 330], [330, 462, 790, 560], [120, 728, 384, 800], [212, 532, 292, 598], [1110, 560, 1190, 690]],
     spots: [{ id: 'exit', r: [575, 850, 705, 900], at: [640, 870], face: 0 },
       { id: 'ln_rei', r: [960, 300, 1090, 420], at: [1024, 452], face: 3, lab: 'Talk' }] };
   INT[id].base = INT[id].block; if (typeof TAGS_IN !== 'undefined') TAGS_IN[id] = {};
@@ -86071,28 +86072,38 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   };
 
   /* counter front + coin changer + the baskets (0-3): one small canvas, z-sorted at the counter's front edge so Rei stands behind it */
-  var BCV = null, BKEY = -1;
+  var BCV = null, BKEY = '', CDT = 0;
+  /* the lost-and-found tray: always there, but 45 s of REAL time after it was used (wall clock, kept in the save as L.sp) */
+  function spareLeft() { var L = st(); if (!L || !L.sp) return 0; var el = Date.now() - L.sp; if (el < 0) { L.sp = 0; return 0; } return Math.max(0, SPARE_COOL - el / 1000); }
+  LN.spareLeft = spareLeft;
+  function cdTick() { CDT = 0; if (room() !== 'laundry') return; paintBaskets(); }
+  function cdStart() { if (!CDT && spareLeft() > 0) CDT = setTimeout(cdTick, 1000); }
   function paintBaskets() {
     var m = document.getElementById('wimap'), el = document.getElementById('lnCounter');
     if (room() !== 'laundry' || !m) { if (el && el.parentNode) el.parentNode.removeChild(el); return; }
-    var n = LN.baskets();
+    var n = LN.baskets(), sl = spareLeft(), key = n + ':' + (sl > 0 ? Math.ceil(sl) : 0);
     if (!BCV) { BCV = document.createElement('canvas'); BCV.width = 300; BCV.height = 200; BCV.id = 'lnCounter'; BCV.className = 'nqprop'; }
-    if (BKEY !== n) {
+    if (BKEY !== key) {
       var g = BCV.getContext('2d'); g.clearRect(0, 0, 300, 200);
-      /* counter: top at y 70-102, front 102-178 (local; world = +790, +230) */
+      /* counter: top at y 70-102, front 102-178 (local; world = +790, +230); the solid block is the drawn front, x 804-1076 */
       box(g, 10, 70, 280, 34, '#b98a5a', 4, 4); box(g, 14, 102, 272, 74, '#8a6040', 4, 4);
       g.fillStyle = 'rgba(0,0,0,.18)'; for (var p = 0; p < 4; p++) g.fillRect(30 + p * 66, 108, 4, 64);
       box(g, 40, 118, 220, 30, '#fdf8ea', 2, 3); jp(g, '\u53d7\u4ed8 \u00b7 COUNTER', 150, 133, 13, INK);
-      /* three basket spots on the counter shelf, taped and numbered */
-      [100, 162, 224].forEach(function (x, i) { g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2; g.setLineDash([5, 4]); g.strokeRect(x - 28, 72, 56, 28); g.setLineDash([]); jp(g, String(i + 1), x, 86, 11, 'rgba(255,255,255,.7)'); });
-      for (var i = 0; i < Math.min(CAP, n); i++) basketArt(g, 100 + i * 62, 70, 0.78, ['#5aa0e0', '#e070a8', '#60b070'][i]);
+      /* four basket spots on the counter shelf, taped and numbered */
+      [122, 168, 214, 260].forEach(function (x, i) { g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2; g.setLineDash([5, 4]); g.strokeRect(x - 21, 72, 42, 28); g.setLineDash([]); jp(g, String(i + 1), x, 86, 10, 'rgba(255,255,255,.7)'); });
+      for (var i = 0; i < Math.min(CAP, n); i++) basketArt(g, 122 + i * 46, 72, 0.6, ['#5aa0e0', '#e070a8', '#60b070', '#d8962e'][i]);
       /* coin changer on the left end */
       box(g, 18, 18, 44, 70, '#9aa1a8', 3, 4); box(g, 24, 26, 32, 18, '#2a3a48', 2, 2); jp(g, '\u4e21\u66ff', 40, 35, 10, '#7fe8ff'); box(g, 26, 52, 28, 8, '#2a211c', 0, 2); box(g, 24, 68, 32, 12, '#6a7078', 2, 3);
-      BKEY = n;
+      /* lost-and-found tray (Rei's spare load): grey and counting down while it refills, green with a little basket when ready */
+      box(g, 63, 71, 38, 32, sl > 0 ? '#5c6065' : '#9bb08a', 2.5, 3); jp(g, '\u5fd8', 71, 79, 9, 'rgba(255,255,255,.75)');
+      if (sl > 0) { jp(g, Math.ceil(sl) + 's', 83, 89, 16, '#ffe08a'); g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(67, 97, 30, 3); g.fillStyle = '#ffe08a'; g.fillRect(67, 97, 30 * (1 - sl / SPARE_COOL), 3); }
+      else basketArt(g, 83, 88, 0.34, '#b0a890');
+      BKEY = key;
     }
     BCV.dataset.n = String(n);
     BCV.style.cssText = 'position:absolute;left:790px;top:230px;width:300px;height:200px;pointer-events:none;z-index:' + (100 + 408);
     if (BCV.parentNode !== m) m.appendChild(BCV);
+    if (sl > 0) cdStart();
   }
   LN.paintBaskets = paintBaskets;
 
@@ -86166,18 +86177,20 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function popRoom() {
     if (room() !== 'laundry') { if (REI) { kill(REI); REI = null; } return; }
     if (REI && REI.el && REI.el.parentNode) { try { if (W.c2n) W.c2n.ln_rei = REI; } catch (e0) {} return; }
-    REI = c2Npc('npc_stall', 1046, 322, Math.PI / 2); REI.el.dataset.npc = 'npc_stall'; REI.el.classList.add('lnrei'); REI.lnid = 'npc_stall';
+    REI = c2Npc('npc_stall', 1046, 296, Math.PI / 2); /* GGD-312: feet on the floor behind the counter's back edge (y 300), not on the countertop */ REI.el.dataset.npc = 'npc_stall'; REI.el.classList.add('lnrei'); REI.lnid = 'npc_stall';
     try { if (W.c2n) W.c2n.ln_rei = REI; } catch (e) {}
   }
 
   /* ---------- Rei ---------- */
   var REI_INTRO = [
     ['npc_stall', 'Genji sent you? Good. I\u2019m Rei. I run the counter.'],
-    ['npc_stall', 'People drop a basket and go. While you\u2019re off doing whatever it is you two do, orders come back and pile up.'],
-    ['npc_stall', 'This counter shelf holds three baskets. Past three, I turn people away. So a full shelf is all the work there is.'],
-    ['npc_stall', 'One basket, one shift: soap, wash, dry. Catch the needle in the green and I pay extra. Three perfect steps and it\u2019s a spotless shift.'],
+    ['npc_stall', 'People drop off a basket and go. While you\u2019re out doing whatever it is you two do, more baskets pile up.'],
+    ['npc_stall', 'The shelf holds four baskets. When it\u2019s full I turn people away, so don\u2019t let it sit.'],
+    ['npc_stall', 'One basket is one shift, and a shift is two loads: whites first, then colors. Each load has five jobs: sort, soap, wash, dry, fold.'],
+    ['npc_stall', 'For every job, tap when the needle is in the green. Good pays \u00a52, Perfect pays \u00a54. Ten Perfects is a spotless shift and I add \u00a510.'],
+    ['npc_stall', 'If the shelf is empty, the little tray on the counter has a load of lost-and-found. It pays up to \u00a510, and it fills back up about 45 seconds after you use it.'],
     ['ryo', 'Laundry. Fine. Money\u2019s money.'],
-    ['aoi', 'Soap, wash, dry. I\u2019m watching you, Ryo.']
+    ['aoi', 'Whites, colors, ten jobs. I\u2019m watching you, Ryo.']
   ];
   var REI_AFTER = [
     'Not bad. The Tanakas will never know whose hands were on their towels.',
@@ -86188,28 +86201,29 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   ];
   var REI_SPOTLESS = 'Spotless. Not a crease anywhere. The Tanakas are going to think the machines got an upgrade.';
   var REI_BAD = 'Rough one. The machines don\u2019t care, and the customers forget by Thursday.';
-  var REI_POCKET = 'Shelf\u2019s empty. There\u2019s a lost-and-found load if you want pocket change. A few yen, no more.';
-  var REI_POCKET_DONE = 'That\u2019s all the lost-and-found I\u2019ve got. More baskets come in while you\u2019re out and about.';
-  var REI_POCKET_PAID = 'There. Coins from the change tray. Don\u2019t tell the owner.';
-  LN.LINES = { intro: REI_INTRO, after: REI_AFTER, bad: REI_BAD, pocket: REI_POCKET, pocketDone: REI_POCKET_DONE, pocketPaid: REI_POCKET_PAID };
+  var REI_SPARE = 'Shelf\u2019s empty. The lost-and-found tray is full of odd socks, if you want a few yen. Up to \u00a510, then it needs a bit to fill back up.';
+  var REI_SPARE_WAIT = function (sec) { return 'The tray\u2019s empty right now. It fills back up in about ' + sec + ' seconds, and a new basket comes in every time you take a street.'; };
+  var REI_SPARE_PAID = 'There. Coins from the change tray. Don\u2019t tell the owner.';
+  LN.LINES = { intro: REI_INTRO, after: REI_AFTER, bad: REI_BAD, spare: REI_SPARE, spareWait: REI_SPARE_WAIT, sparePaid: REI_SPARE_PAID };
   function reiFace() { try { return ptFace('npc_stall', 'Rei', IMG.npc_stall_fig); } catch (e) { return ''; } }
   function offer() {
     var L = st(), n = sync();
     if (n > 0) {
       W.dlg = true;
-      dialog(reiFace() + '<div class="tw"><p class="q">\u201c' + (n === 1 ? 'One basket on the shelf.' : n + ' baskets on the shelf.') + ' Take a shift?\u201d</p><p class="vst"><span>Baskets <b>' + n + '/3</b></span><span>About 12 seconds \u00b7 3 quick steps</span></p></div>',
+      dialog(reiFace() + '<div class="tw"><p class="q">\u201c' + (n === 1 ? 'One basket on the shelf.' : n + ' baskets on the shelf.') + ' Take a shift?\u201d</p><p class="vst"><span>Baskets <b>' + n + '/' + CAP + '</b></span><span>About 30 s \u00b7 2 loads \u00d7 5 steps \u00b7 up to \u00a550</span></p></div>',
         [['Not now', function () { W.dlg = false; }], ['Take a shift', function () { W.dlg = false; startShift('shift'); }, 'hot']]);
       try { $('#wdlg').classList.add('scene'); ptLift(); } catch (e) {}
       return;
     }
-    if (!L.pk) {
+    var wt = spareLeft();
+    if (wt <= 0) {
       W.dlg = true;
-      dialog(reiFace() + '<div class="tw"><p class="q">\u201c' + REI_POCKET + '\u201d</p><p class="vst"><span>Baskets <b>0/3</b></span><span>One quick cycle \u00b7 a few yen</span></p></div>',
-        [['Not now', function () { W.dlg = false; }], ['Run a cycle', function () { W.dlg = false; startShift('pocket'); }, 'hot']]);
+      dialog(reiFace() + '<div class="tw"><p class="q">\u201c' + REI_SPARE + '\u201d</p><p class="vst"><span>Baskets <b>0/' + CAP + '</b></span><span>Spare load \u00b7 up to \u00a510 \u00b7 back 45 s after</span></p></div>',
+        [['Not now', function () { W.dlg = false; }], ['Run the spare load', function () { W.dlg = false; startShift('spare'); }, 'hot']]);
       try { $('#wdlg').classList.add('scene'); ptLift(); } catch (e) {}
       return;
     }
-    talk([['npc_stall', REI_POCKET_DONE]]);
+    talk([['npc_stall', REI_SPARE_WAIT(Math.ceil(wt))]]);
   }
   function reiTalk() {
     if (busy() && !W.dlg) return true;
@@ -86221,7 +86235,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   LN.reiTalk = reiTalk;
   function afterLine(res) {
     var L = st();
-    if (res.mode === 'pocket') return res.pay > 0 ? REI_POCKET_PAID : REI_BAD;
+    if (res.mode === 'spare') return res.pay > 0 ? REI_SPARE_PAID : REI_BAD;
     if (res.done === 0) return REI_BAD;
     if (res.spotless) return REI_SPOTLESS;
     var s = REI_AFTER[(L.li | 0) % REI_AFTER.length]; L.li = ((L.li | 0) + 1) % REI_AFTER.length; sv(); return s;
@@ -86237,21 +86251,19 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   LN.orderPay = orderPay;
   function shiftPay(list) { var t = 0; (list || []).forEach(function (o) { t += orderPay(o).total; }); return Math.max(0, Math.min(PAY_CAP, t)); }
   LN.shiftPay = shiftPay;
-  function pocketPay(clean, total) { if (!total) return 0; return Math.max(1, Math.min(POCKET_CAP, clean >= total ? 3 : clean >= 1 ? 2 : 1)); }
-  LN.pocketPay = pocketPay;
-  LN.CAP = CAP; LN.PAY_CAP = PAY_CAP; LN.POCKET_CAP = POCKET_CAP;
+  LN.CAP = CAP; LN.PAY_CAP = PAY_CAP; LN.OPEN_BASKETS = OPEN_BASKETS; LN.SPARE_CAP = SPARE_CAP; LN.SPARE_COOL = SPARE_COOL;
 
   /* ---------- the shift ---------- */
   var RUN = null;
   function startShift(mode) {
     var L = st(); if (!L || !L.open || RUN) return false;
     if (mode === 'shift') { if (sync() <= 0) return false; L.b = Math.max(0, (L.b | 0) - 1); sv(); paintBaskets(); }
-    else { if (L.pk || (L.b | 0) > 0) return false; L.pk = 1; sv(); }
+    else { mode = 'spare'; if (sync() > 0 || spareLeft() > 0) return false; L.sp = Date.now(); sv(); paintBaskets(); cdStart(); }
     try { ev('world:ln:shift:start:' + mode); } catch (e) {}
     shift(mode, function (res) {
       setTimeout(function () { talk([['npc_stall', afterLine(res)]]); }, 260);
     }, function (res) {
-      var Lx = st(); if (Lx) { Lx.shifts = (Lx.shifts | 0) + (res.mode === 'pocket' ? 0 : 1); Lx.earned = (Lx.earned | 0) + res.pay; sv(); }
+      var Lx = st(); if (Lx) { Lx.shifts = (Lx.shifts | 0) + (res.mode === 'spare' ? 0 : 1); Lx.earned = (Lx.earned | 0) + res.pay; sv(); }
     });
     return true;
   }
@@ -86265,29 +86277,40 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   var ARW = ['L', 'R', 'U', 'D'];
   function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
-  /* ---------- the shift: SPIN CYCLE (Like a Dragon-style 3-step timing game, Erik) ----------
-   * Step 1 Add Soap -> Step 2 Spin Wash -> Step 3 Hot Dry (~12 s). One needle on one wide bar, a bright green PERFECT zone in the centre with
-   * yellow GOOD zones either side, and one big button (tap / click / Space). The room art is untouched; the close-up reuses its own washer/dryer painters.
-   * Pay: yen 2 per step that is Perfect or Good, +3 per Perfect, +6 "Spotless Shift!" for 3-for-3 Perfect (max 21; cap 25). SAVE.items is the yen.
-   * Work Again takes the next basket from Rei's shelf; with an empty shelf it is overtime (tiny pay) so the shelf still limits the real money.
+  /* ---------- the shift: SPIN CYCLE (Like a Dragon-style timing game, Erik; GGD-312: two loads x five steps) ----------
+   * Load 1 WHITES: Sort Whites, Add Soap, Spin Wash, Hot Dry, Fold & Stack. Load 2 COLORS: Sort Colors, Add Soap, Spin Wash, Warm Dry, Fold & Stack. (~25-35 s)
+   * One needle on one wide bar, a bright green PERFECT zone in the centre with yellow GOOD zones either side, one big button (tap / click / Space).
+   * Every step uses the same steady pace (T 1.0) in both loads. The room art is untouched; the close-up reuses its own washer/dryer painters.
+   * Pay: yen 2 per step that is Perfect or Good, +2 more per Perfect (4), +10 Spotless Shift for 10 Perfects of 10 (max 50 = PAY_CAP). SAVE.items is the yen.
+   * Work Again takes the next basket from Rei's shelf; with an empty shelf the lost-and-found tray pays up to SPARE_CAP and refills SPARE_COOL s of real time after use.
    * Own rAF only while the overlay is open (world paused); nothing runs afterwards. */
   var STEPS = [
-    { key: 'soap', name: 'Add Soap', btn: 'POUR SOAP', col: '#2f86e0', dk: '#17508f', T: 1.3, ph: 0.07 },
-    { key: 'wash', name: 'Spin Wash', btn: 'RUN WASH', col: '#12a4b5', dk: '#0a6470', T: 1.05, ph: 0.065 },
-    { key: 'dry', name: 'Hot Dry', btn: 'SPIN DRY', col: '#e8702a', dk: '#9c4210', T: 0.8, ph: 0.06 }
+    { key: 'sort', load: 0, kind: 'sort', name: 'Sort Whites', btn: 'SORT WHITES', col: '#8a6bd0', dk: '#4a3590', T: 1.0, ph: 0.065 },
+    { key: 'soap', load: 0, kind: 'soap', name: 'Add Soap', btn: 'POUR SOAP', col: '#2f86e0', dk: '#17508f', T: 1.0, ph: 0.065 },
+    { key: 'wash', load: 0, kind: 'wash', name: 'Spin Wash', btn: 'RUN WASH', col: '#12a4b5', dk: '#0a6470', T: 1.0, ph: 0.065 },
+    { key: 'dry', load: 0, kind: 'dry', name: 'Hot Dry', btn: 'HOT DRY', col: '#e8702a', dk: '#9c4210', T: 1.0, ph: 0.065 },
+    { key: 'fold', load: 0, kind: 'fold', name: 'Fold & Stack', btn: 'FOLD & STACK', col: '#3da05a', dk: '#1f6a36', T: 1.0, ph: 0.065 },
+    { key: 'sort', load: 1, kind: 'sort', name: 'Sort Colors', btn: 'SORT COLORS', col: '#c0509a', dk: '#7a2860', T: 1.0, ph: 0.065 },
+    { key: 'soap', load: 1, kind: 'soap', name: 'Add Soap', btn: 'POUR SOAP', col: '#2f86e0', dk: '#17508f', T: 1.0, ph: 0.065 },
+    { key: 'wash', load: 1, kind: 'wash', name: 'Spin Wash', btn: 'RUN WASH', col: '#12a4b5', dk: '#0a6470', T: 1.0, ph: 0.065 },
+    { key: 'dry', load: 1, kind: 'dry', name: 'Warm Dry', btn: 'WARM DRY', col: '#e0a030', dk: '#96640c', T: 1.0, ph: 0.065 },
+    { key: 'fold', load: 1, kind: 'fold', name: 'Fold & Stack', btn: 'FOLD & STACK', col: '#3da05a', dk: '#1f6a36', T: 1.0, ph: 0.065 }
   ];
-  var GOOD_W = 0.14, BASE_STEP = 2, PERF_BONUS = 3, SPOT_BONUS = 6, RUN_TIMEOUT = 4.5, BARW = 350, FX_T = 1.3, OVERTIME_CAP = 1;
+  var STEPS_PER_LOAD = 5;
+  var LOADS = [{ name: 'Whites', pal: ['#f6f3ea', '#e4ecf3', '#fbf8ef', '#d9e4ee', '#f7f4ea', '#eceff2'] }, { name: 'Colors', pal: ['#3a6ea0', '#e070a8', '#c0392b', '#2f8a6a', '#d8962e', '#8a4a9a'] }];
+  var GOOD_W = 0.14, BASE_STEP = 2, PERF_BONUS = 2, SPOT_BONUS = 10, RUN_TIMEOUT = 4.5, BARW = 350, FX_T = 1.0, INTRO_T = 0.6, LOAD_T = 1.6;
   var RLAB = { perfect: 'PERFECT!', good: 'GOOD!', miss: 'OOPS!' }, RCOL = { perfect: '#3df08a', good: '#ffd23f', miss: '#ff6a5a' };
   var INSTR = 'Tap when the needle hits the green zone!';
-  LN.STEPS = STEPS; LN.timeScale = 1; LN.INSTR = INSTR;
+  LN.STEPS = STEPS; LN.LOADS = LOADS; LN.timeScale = 1; LN.INSTR = INSTR;
   function rate(n, i) { var d = Math.abs(n - 0.5), s = STEPS[i]; return d <= s.ph ? 'perfect' : d <= s.ph + GOOD_W ? 'good' : 'miss'; }
   LN.rate = rate;
   function spinPay(rat, cap) {
-    var rows = [], sum = 0, perf = 0, i;
-    for (i = 0; i < 3; i++) { var r = rat[i], b = (r === 'perfect' || r === 'good') ? BASE_STEP : 0, x = r === 'perfect' ? PERF_BONUS : 0; if (r === 'perfect') perf++; rows.push({ r: r || null, base: b, bonus: x, pay: b + x }); sum += b + x; }
-    var spot = perf === 3; if (spot) sum += SPOT_BONUS;
-    var total = Math.max(0, Math.min(cap, sum));
-    return { rows: rows, spot: spot, perfect: perf, sum: sum, total: total, capped: total < sum };
+    var rows = [], sum = 0, perf = 0, pts = 0, i, n = STEPS.length, loads = [];
+    for (i = 0; i < n; i++) { var r = rat[i], b = (r === 'perfect' || r === 'good') ? BASE_STEP : 0, x = r === 'perfect' ? PERF_BONUS : 0; if (r === 'perfect') perf++; pts += r === 'perfect' ? 2 : r === 'good' ? 1 : 0; rows.push({ r: r || null, base: b, bonus: x, pay: b + x }); sum += b + x; }
+    LOADS.forEach(function (ld, k) { var rs = rows.slice(k * STEPS_PER_LOAD, (k + 1) * STEPS_PER_LOAD), py = 0, ok2 = 0, pf = 0; rs.forEach(function (q) { py += q.pay; if (q.r === 'perfect') pf++; if (q.r === 'perfect' || q.r === 'good') ok2++; }); loads.push({ name: ld.name, rows: rs, pay: py, ok: ok2, perfect: pf }); });
+    var spot = perf === n; if (spot) sum += SPOT_BONUS;
+    var total = Math.max(0, Math.min(cap, sum)), frac = pts / (2 * n), grade = spot ? 'S' : frac >= 0.75 ? 'A' : frac >= 0.55 ? 'B' : frac >= 0.3 ? 'C' : 'D';
+    return { rows: rows, loads: loads, spot: spot, perfect: perf, sum: sum, total: total, capped: total < sum, grade: grade, frac: frac };
   }
   LN.spinPay = spinPay;
   function tri(p) { var m = p % 2; return m < 1 ? m : 2 - m; }
@@ -86306,11 +86329,16 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     ready: [[660, 'triangle', 0.07, 0.08, 0]],
     spot: [[784, 'triangle', 0.2, 0.15, 0], [988, 'triangle', 0.2, 0.15, 0.1], [1175, 'triangle', 0.2, 0.15, 0.2], [1568, 'triangle', 0.24, 0.5, 0.3]]
   };
-  function againMode() { var L = st(); if (L && L.open && sync() > 0) { L.b = Math.max(0, (L.b | 0) - 1); sv(); paintBaskets(); return 'shift'; } return 'overtime'; }
+  function againMode() {
+    var L = st(); if (!L || !L.open) return null;
+    if (sync() > 0) { L.b = Math.max(0, (L.b | 0) - 1); sv(); paintBaskets(); return 'shift'; }
+    if (spareLeft() <= 0) { L.sp = Date.now(); sv(); paintBaskets(); cdStart(); return 'spare'; }
+    return null;
+  }
 
   function shift(mode, onDone, onRun) {
-    var CAPS = { shift: PAY_CAP, pocket: POCKET_CAP, overtime: OVERTIME_CAP };
-    var S = { mode: mode, step: 0, ph: 'intro', pt: 0, nt: 0, rt: 0, n: 0, rat: [], over: false, res: null, runs: 1, clock: 0, ang: 0, wob: 0, puddle: 0, gush: 0, slide: 1, pour: 0, emit: 0, stack: null, pile: null, boot: 0 };
+    var CAPS = { shift: PAY_CAP, spare: SPARE_CAP }, cdI = 0;
+    var S = { mode: mode, step: 0, ph: 'intro', pt: 0, nt: 0, rt: 0, n: 0, rat: [], over: false, res: null, runs: 1, clock: 0, ang: 0, wob: 0, puddle: 0, gush: 0, slide: 1, pour: 0, emit: 0, stack: null, pile: null, boot: 0, load: 0, introT: LOAD_T, slideDir: 1, t0: performance.now() };
     var P = [], FL = [];
     var ov = document.createElement('div'); ov.id = 'lnShift'; ov.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:9500;background:#120c10;touch-action:none;-webkit-user-select:none;user-select:none;overflow:hidden';
     (document.body || document.documentElement).appendChild(ov); W.paused = true; W.dlg = true;
@@ -86329,7 +86357,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     var head = el('div', 'position:absolute;left:0;top:0;width:390px;height:116px;background:linear-gradient(#120c10 0%,rgba(18,12,16,.93) 78%,rgba(18,12,16,0));z-index:3;pointer-events:none;box-sizing:border-box', stage); head.id = 'lnHead';
     var stepEl = el('div', 'position:absolute;left:10px;top:8px;width:370px;height:36px;border-radius:18px;background:#fdf8ea;border:3px solid #2a211c;box-sizing:border-box;color:#2a211c;text-align:center;font:900 20px/30px ' + FONT, head); stepEl.id = 'lnStep';
     var instEl = el('div', 'position:absolute;left:6px;top:49px;width:378px;height:26px;text-align:center;color:#fff;white-space:nowrap;font:900 16px/26px ' + FONT + ';text-shadow:0 2px 0 #000,0 0 6px #000', head, INSTR); instEl.id = 'lnInstr';
-    var chips = [0, 1, 2].map(function (k) { var c = el('div', 'position:absolute;top:80px;left:' + (10 + k * 129) + 'px;width:112px;height:28px;border-radius:14px;border:3px solid #2a211c;box-sizing:border-box;text-align:center;font:900 12px/22px ' + FONT + ';color:#fdf8ea;background:rgba(253,248,234,.18)', head); c.id = 'lnC' + k; return c; });
+    var chips = [0, 1, 2, 3, 4].map(function (k) { var c = el('div', 'position:absolute;top:80px;left:' + (10 + k * 74) + 'px;width:68px;height:28px;border-radius:14px;border:3px solid #2a211c;box-sizing:border-box;text-align:center;font:900 11px/22px ' + FONT + ';color:#fdf8ea;background:rgba(253,248,234,.18);white-space:nowrap;overflow:hidden', head); c.id = 'lnC' + k; return c; });
     /* ---- the bar ---- */
     var barBox = el('div', 'position:absolute;left:0;top:0;width:390px;height:0;z-index:3', stage); barBox.id = 'lnBarBox';
     var labL = el('div', 'position:absolute;top:575px;width:90px;margin-left:-45px;text-align:center;font:900 12px/16px ' + FONT + ';color:#ffd23f;text-shadow:0 1px 0 #000', barBox, 'GOOD');
@@ -86342,12 +86370,15 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     var needle = el('div', 'position:absolute;left:0;top:599px;width:12px;height:68px;border-radius:6px;background:#fff;border:3px solid #2a211c;box-sizing:border-box;box-shadow:0 0 10px 2px rgba(255,255,255,.85);will-change:transform', barBox); needle.id = 'lnNeedle';
     /* ---- the one big button ---- */
     var go = el('button', 'position:absolute;left:20px;top:690px;width:350px;height:100px;border-radius:22px;border:5px solid #2a211c;color:#fff;z-index:4;font:900 34px/1 ' + FONT + ';letter-spacing:1px;text-shadow:0 3px 0 rgba(0,0,0,.45);touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none', stage, 'POUR SOAP'); go.id = 'lnGo'; go.type = 'button';
-    var hint = el('div', 'position:absolute;left:0;top:800px;width:390px;text-align:center;font:700 12px/16px ' + FONT + ';color:rgba(255,255,255,.55);z-index:3;pointer-events:none', stage, 'Tap the button \u00b7 or press Space'); hint.id = 'lnHint';
+    var hint = el('div', 'position:absolute;left:20px;top:800px;width:200px;text-align:left;font:700 12px/16px ' + FONT + ';color:rgba(255,255,255,.55);z-index:3;pointer-events:none', stage, 'Space also works'); hint.id = 'lnHint';
+    var quitB = el('button', 'position:absolute;right:20px;top:794px;width:150px;height:46px;border-radius:12px;border:4px solid #2a211c;background:linear-gradient(#fdf8ea,#d9d0b8);color:#2a211c;z-index:5;font:900 15px/1 ' + FONT + ';touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none', stage, 'Quit'); quitB.id = 'lnQuit'; quitB.type = 'button';
+    quitB.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); quitB.addEventListener('click', function (e) { e.stopPropagation(); try { quitTap(); } catch (e2) {} });
     var card = el('div', 'position:absolute;left:0;top:0;width:390px;height:844px;z-index:6;background:rgba(10,6,12,.72);display:none', stage); card.id = 'lnCard';
 
+    var SHORT = ['Sort', 'Soap', 'Wash', 'Dry', 'Fold'];
     function setStepUI() {
-      var i = S.step, s = STEPS[i];
-      stepEl.textContent = 'Step ' + (i + 1) + '/3 \u00b7 ' + s.name; go.textContent = s.btn;
+      var i = S.step, s = STEPS[i], ld = s.load, pl = i % STEPS_PER_LOAD; S.load = ld;
+      stepEl.textContent = 'Load ' + (ld + 1) + '/2 \u00b7 ' + (pl + 1) + '/5 \u00b7 ' + s.name; stepEl.style.fontSize = '19px'; go.textContent = s.btn;
       go.style.background = 'linear-gradient(' + s.col + ',' + s.dk + ')';
       var gw = GOOD_W * BARW, pw = s.ph * 2 * BARW, c0 = BARW / 2;
       zP.style.left = (c0 - pw / 2) + 'px'; zP.style.width = pw + 'px';
@@ -86355,9 +86386,9 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       zR.style.left = (c0 + pw / 2) + 'px'; zR.style.width = gw + 'px';
       labL.style.left = (20 + c0 - pw / 2 - gw / 2) + 'px'; labR.style.left = (20 + c0 + pw / 2 + gw / 2) + 'px'; labP.style.left = (20 + c0) + 'px';
       chips.forEach(function (c, k) {
-        var r = S.rat[k], nm = STEPS[k].name.split(' ')[1];
-        c.textContent = r ? (k + 1) + ' \u00b7 ' + RLAB[r].replace('!', '') : (k + 1) + ' \u00b7 ' + nm;
-        c.style.background = r ? RCOL[r] : (k === i ? '#fdf8ea' : 'rgba(253,248,234,.18)'); c.style.color = r ? '#2a211c' : (k === i ? '#2a211c' : '#fdf8ea');
+        var r = S.rat[ld * STEPS_PER_LOAD + k];
+        c.textContent = r ? RLAB[r].replace('!', '') : (k + 1) + '\u00b7' + SHORT[k];
+        c.style.background = r ? RCOL[r] : (k === pl ? '#fdf8ea' : 'rgba(253,248,234,.18)'); c.style.color = r ? '#2a211c' : (k === pl ? '#2a211c' : '#fdf8ea');
       });
       setNeedle(S.n); setBtn(S.ph === 'run');
     }
@@ -86380,7 +86411,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     /* ---- the machines: the room's own painters scaled up ---- */
     var MS = 2.1, WX = 195 - 43 * MS, WY = 160, DX = 195 - 46 * MS, DY = 160, BASE = 160 + 150 * MS;
     var WC = [195, WY + 92 * MS, 31 * MS], DC = [195, DY + 84.5 * MS, 35 * MS];
-    var CLO = ['#f2efe6', '#3a6ea0', '#c0392b', '#e070a8'];
+    function pc(k) { var pl = LOADS[S.load || 0].pal; return pl[k % pl.length]; }
     function ease(u) { u = Math.max(0, Math.min(1, u)); return 1 - Math.pow(1 - u, 3); }
     function drum(c, water, ang, foam, warm) {
       var cx = c[0], cy = c[1], R = c[2] - 3;
@@ -86388,7 +86419,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       g.fillStyle = warm ? '#e8a050' : water ? '#3f7fb8' : '#26303c'; g.fillRect(cx - R, cy - R, R * 2, R * 2);
       if (warm) glow(g, cx, cy, R, 'rgba(255,230,160,.9)');
       if (water || warm) {
-        for (var k = 0; k < 4; k++) { var a = ang + k * 1.57, x = cx + Math.cos(a) * R * 0.52, y = cy + Math.sin(a) * R * 0.52; g.save(); g.translate(x, y); g.rotate(a * 1.3); g.fillStyle = CLO[k]; g.fillRect(-15, -10, 30, 20); g.lineWidth = 2.5; g.strokeStyle = INK; g.strokeRect(-15, -10, 30, 20); g.restore(); }
+        for (var k = 0; k < 4; k++) { var a = ang + k * 1.57, x = cx + Math.cos(a) * R * 0.52, y = cy + Math.sin(a) * R * 0.52; g.save(); g.translate(x, y); g.rotate(a * 1.3); g.fillStyle = pc(k); g.fillRect(-15, -10, 30, 20); g.lineWidth = 2.5; g.strokeStyle = INK; g.strokeRect(-15, -10, 30, 20); g.restore(); }
         g.strokeStyle = water ? 'rgba(255,255,255,.4)' : 'rgba(255,240,200,.45)'; g.lineWidth = 3; for (var q = 0; q < 3; q++) { g.beginPath(); g.arc(cx, cy, R * (0.3 + q * 0.22), ang * 1.5 + q, ang * 1.5 + q + 1.6); g.stroke(); }
       }
       if (foam > 0) { for (var f = 0; f < 9; f++) { var fa = f * 2.4, fr = R * (0.2 + (f % 4) * 0.2), fx = cx + Math.cos(fa) * fr, fy = cy + Math.sin(fa) * fr * 0.9, rr = (9 + (f % 3) * 6) * Math.min(1, foam); g.beginPath(); g.arc(fx, fy, rr, 0, 7); g.fillStyle = 'rgba(255,255,255,.92)'; g.fill(); g.lineWidth = 2; g.strokeStyle = 'rgba(120,170,210,.8)'; g.stroke(); } }
@@ -86407,7 +86438,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       g.save(); g.translate(x, y); g.scale(k, k);
       g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(0, 18, 86, 14, 0, 0, 7); g.fill();
       var B = [[-48, 0, 40, 24, -0.3, '#3a6ea0'], [30, -4, 44, 24, 0.35, '#e070a8'], [-8, -16, 46, 26, 0.1, '#f2efe6'], [-30, -30, 32, 20, -0.5, '#c0392b'], [24, -28, 34, 20, 0.6, '#f2efe6'], [0, -42, 26, 16, 0.2, '#3a6ea0']];
-      B.forEach(function (b) { g.save(); g.translate(b[0], b[1]); g.rotate(b[4]); g.beginPath(); g.ellipse(0, 0, b[2], b[3], 0, 0, 7); g.fillStyle = b[5]; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); g.restore(); });
+      B.forEach(function (b, bi) { g.save(); g.translate(b[0], b[1]); g.rotate(b[4]); g.beginPath(); g.ellipse(0, 0, b[2], b[3], 0, 0, 7); g.fillStyle = pc(bi); g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); g.restore(); });
       g.lineWidth = 11; g.strokeStyle = INK; g.lineCap = 'round'; g.beginPath(); g.moveTo(52, -6); g.bezierCurveTo(96, -20, 84, 20, 60, 14); g.stroke(); g.lineWidth = 6; g.strokeStyle = '#e070a8'; g.stroke();
       g.lineWidth = 9; g.strokeStyle = INK; g.beginPath(); g.moveTo(-46, 10); g.bezierCurveTo(-82, 26, -90, -6, -70, -22); g.stroke(); g.lineWidth = 5; g.strokeStyle = '#3a6ea0'; g.stroke();
       g.beginPath(); g.ellipse(-8, -52, 11, 6, 0.3, 0, 7); g.fillStyle = '#c0392b'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = INK; g.stroke();
@@ -86416,7 +86447,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     function stack(x, y, layers, sq) {
       g.save(); g.translate(x, y); g.scale(1 + sq * 0.12, 1 - sq * 0.12);
       g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(0, 4, 72, 11, 0, 0, 7); g.fill();
-      var C = ['#f2efe6', '#3a6ea0', '#e070a8', '#f7f4ea'];
+      var C = [pc(0), pc(1), pc(2), pc(3)];
       for (var k = 0; k < layers; k++) { var yy = -(k + 1) * 24, w = 118 - (k % 2) * 6; box(g, -w / 2, yy, w, 24, C[k % 4], 3, 6); g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-w / 2 + 12, yy + 8); g.lineTo(w / 2 - 12, yy + 8); g.stroke(); }
       g.restore();
     }
@@ -86449,33 +86480,41 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       }
     }
 
-    /* ---- the step result: animations + sound ---- */
+    /* ---- the step result: animations + sound (by step kind: sort / soap / wash / dry / fold) ---- */
     function fxStart(i, r) {
-      var ok = r !== 'miss', pay = r === 'perfect' ? BASE_STEP + PERF_BONUS : r === 'good' ? BASE_STEP : 0;
+      var ok = r !== 'miss', kd = STEPS[i].kind, pay = r === 'perfect' ? BASE_STEP + PERF_BONUS : r === 'good' ? BASE_STEP : 0;
       pushFl(RLAB[r], RCOL[r], 195, 262, 60); if (ok) pushFl('+\u00a5' + pay, '#ffe08a', 195, 322, 30);
       tones(TONE[r]);
       var k;
-      if (i === 0) {
+      if (kd === 'sort') {
+        snd('pickup', { gain: 0.4 });
+        if (ok) { S.stack = { t: 0, layers: 2, sort: 1 }; for (k = 0; k < 6; k++) sparkP(195 + (Math.random() - 0.5) * 150, 460 + Math.random() * 60, 11 + Math.random() * 8, '#fff7b0', 0.15 + k * 0.05); }
+        else { S.pile = { t: 0 }; textP('MIXED UP!', 195, 440, '#ffd0b0', 28); }
+      } else if (kd === 'soap') {
         S.pour = 0.0001; snd('swirl', { gain: 0.35 });
         if (ok) { var nb = r === 'perfect' ? 30 : 15; for (k = 0; k < nb; k++) bub(WC[0] + (Math.random() - 0.5) * 150, WC[1] + 30 + Math.random() * 40, 7 + Math.random() * 12, 0.25 + k * 0.03); for (k = 0; k < 6; k++) sparkP(WC[0] + (Math.random() - 0.5) * 170, WC[1] - 70 + Math.random() * 120, 12 + Math.random() * 8, '#dff4ff', 0.2 + k * 0.1); S.foamKeep = r === 'perfect' ? 1 : 0.6; }
         else { S.gush = 1.0; S.puddle = 0.0001; snd('rumble', { gain: 0.3 }); textP('BLORP!', 92, 180, '#fff', 26); }
-      } else if (i === 1) {
+      } else if (kd === 'wash') {
         snd('swirl', { gain: 0.5 });
         if (ok) { S.spinFx = 1; for (k = 0; k < 8; k++) sparkP(WC[0] + Math.cos(k * 0.8) * (WC[2] + 6), WC[1] + Math.sin(k * 0.8) * (WC[2] + 6), 14, '#fff', k * 0.05); }
         else { S.wob = 1.1; P.push({ k: 'sock', x: WC[0], y: WC[1] + 10, vx: 70, vy: -420, fy: BASE + 36, life: 0, max: 1.5, rot: 0 }); textP('CLUNK!', 120, 200, '#ffd23f', 28); for (k = 0; k < 6; k++) dropP(WC[0] + (Math.random() - 0.5) * 120, WC[1] + 40, (Math.random() - 0.5) * 220, -160 - Math.random() * 120, '#9bb7c9'); }
-      } else {
+      } else if (kd === 'dry') {
         snd('whoosh', { gain: 0.5 });
-        if (ok) { S.stack = { t: 0, layers: r === 'perfect' ? 4 : 3 }; S.steamCol = 'rgba(255,236,200,1)'; }
-        else { S.pile = { t: 0 }; S.steamCol = 'rgba(190,186,196,1)'; textP('TANGLED!', 195, 440, '#ffd0b0', 30); }
+        if (ok) { S.steamCol = 'rgba(255,236,200,1)'; for (k = 0; k < 6; k++) sparkP(DC[0] + (Math.random() - 0.5) * 150, DC[1] - 60 + Math.random() * 120, 12 + Math.random() * 8, '#fff2c0', 0.1 + k * 0.08); }
+        else { S.steamCol = 'rgba(190,186,196,1)'; textP('TOO DAMP!', 195, 200, '#ffd0b0', 28); }
         S.steamOn = 1.2;
+      } else {
+        snd('whoosh', { gain: 0.4 });
+        if (ok) S.stack = { t: 0, layers: r === 'perfect' ? 4 : 3, sort: 1 };
+        else { S.pile = { t: 0 }; textP('WRINKLED!', 195, 440, '#ffd0b0', 30); }
       }
     }
     function fxEmit(dt) {
-      var i = S.step, r = S.rat[i]; if (!r) return; var ok = r !== 'miss', t = S.pt;
-      if (i === 0 && S.gush > 0) { S.gush -= dt; S.emit += dt; while (S.emit > 0.045) { S.emit -= 0.045; foamP(WC[0] + (Math.random() - 0.5) * 140, WY - 4, (Math.random() - 0.5) * 220, -90 - Math.random() * 120, 14 + Math.random() * 20); } S.puddle = Math.min(1, S.puddle + dt * 1.2); }
-      if (i === 1 && ok && S.spinFx) { S.emit += dt; while (S.emit > 0.05) { S.emit -= 0.05; var a = Math.random() * 6.28; dropP(WC[0] + Math.cos(a) * WC[2], WC[1] + Math.sin(a) * WC[2], Math.cos(a) * 140, Math.sin(a) * 140 - 120); if (Math.random() < 0.5) sparkP(WC[0] + Math.cos(a) * (WC[2] + 12), WC[1] + Math.sin(a) * (WC[2] + 12), 10 + Math.random() * 8, '#c8f4ff'); } }
-      if (i === 2 && S.steamOn > 0) { S.steamOn -= dt; S.emit += dt; while (S.emit > 0.06) { S.emit -= 0.06; var col = S.steamCol.replace(',1)', ',1)'); steamP(DC[0] + (Math.random() - 0.5) * 150, DY - 6 + Math.random() * 20, col, 20 + Math.random() * 14); steamP(DC[0] + (Math.random() - 0.5) * 60, DC[1] + 20, col, 16); } }
-      if (i === 2 && ok && S.stack && !S.stack.sp && S.stack.t > 0.52) { S.stack.sp = 1; for (var k = 0; k < 9; k++) sparkP(195 + (Math.random() - 0.5) * 170, 440 + Math.random() * 90, 12 + Math.random() * 9, k % 2 ? '#fff7b0' : '#bfffd0', k * 0.04); snd('pickup', { gain: 0.45 }); }
+      var i = S.step, r = S.rat[i]; if (!r) return; var ok = r !== 'miss', kd = STEPS[i].kind;
+      if (kd === 'soap' && S.gush > 0) { S.gush -= dt; S.emit += dt; while (S.emit > 0.045) { S.emit -= 0.045; foamP(WC[0] + (Math.random() - 0.5) * 140, WY - 4, (Math.random() - 0.5) * 220, -90 - Math.random() * 120, 14 + Math.random() * 20); } S.puddle = Math.min(1, S.puddle + dt * 1.2); }
+      if (kd === 'wash' && ok && S.spinFx) { S.emit += dt; while (S.emit > 0.05) { S.emit -= 0.05; var a = Math.random() * 6.28; dropP(WC[0] + Math.cos(a) * WC[2], WC[1] + Math.sin(a) * WC[2], Math.cos(a) * 140, Math.sin(a) * 140 - 120); if (Math.random() < 0.5) sparkP(WC[0] + Math.cos(a) * (WC[2] + 12), WC[1] + Math.sin(a) * (WC[2] + 12), 10 + Math.random() * 8, '#c8f4ff'); } }
+      if (kd === 'dry' && S.steamOn > 0) { S.steamOn -= dt; S.emit += dt; while (S.emit > 0.06) { S.emit -= 0.06; steamP(DC[0] + (Math.random() - 0.5) * 150, DY - 6 + Math.random() * 20, S.steamCol, 20 + Math.random() * 14); steamP(DC[0] + (Math.random() - 0.5) * 60, DC[1] + 20, S.steamCol, 16); } }
+      if ((kd === 'fold' || kd === 'sort') && ok && S.stack && !S.stack.sp && S.stack.t > 0.52) { S.stack.sp = 1; for (var k = 0; k < 9; k++) sparkP(195 + (Math.random() - 0.5) * 170, 440 + Math.random() * 90, 12 + Math.random() * 9, k % 2 ? '#fff7b0' : '#bfffd0', k * 0.04); snd('pickup', { gain: 0.45 }); }
     }
     /* ---- flow ---- */
     function press() {
@@ -86486,14 +86525,22 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       try { ev('world:ln:spin:' + (i + 1) + ':' + r); } catch (e) {}
       return r;
     }
+    function isDry(kd) { return kd === 'dry' || kd === 'fold'; }
     function nextStep() {
-      if (S.step < 2) { S.step++; S.ph = 'intro'; S.pt = 0; S.n = 0; S.nt = 0; S.rt = 0; S.wob = 0; S.gush = 0; S.spinFx = 0; S.steamOn = 0; S.foamKeep = 0; if (S.step === 2) S.slide = 0; setStepUI(); tones(TONE.ready); }
+      if (S.step < STEPS.length - 1) {
+        var pk = STEPS[S.step].kind; S.step++; var nk = STEPS[S.step].kind;
+        S.ph = 'intro'; S.pt = 0; S.n = 0; S.nt = 0; S.rt = 0; S.wob = 0; S.gush = 0; S.spinFx = 0; S.steamOn = 0; S.foamKeep = 0; S.stack = null; S.pile = null;
+        S.introT = (S.step % STEPS_PER_LOAD === 0) ? LOAD_T : INTRO_T;
+        if (nk === 'sort') S.puddle = 0;
+        if (isDry(nk) !== isDry(pk)) { S.slide = 0; S.slideDir = isDry(nk) ? 1 : -1; }
+        setStepUI(); tones(TONE.ready);
+      }
       else finish();
     }
     function startRun(md) {
-      S.mode = md || S.mode; S.step = 0; S.ph = 'intro'; S.pt = 0; S.n = 0; S.nt = 0; S.rt = 0; S.rat = []; S.over = false; S.res = null; S.wob = 0; S.puddle = 0; S.gush = 0; S.slide = 1; S.pour = 0; S.stack = null; S.pile = null; S.spinFx = 0; S.steamOn = 0; S.foamKeep = 0; S.emit = 0;
+      S.mode = md || S.mode; S.step = 0; S.ph = 'intro'; S.pt = 0; S.n = 0; S.nt = 0; S.rt = 0; S.rat = []; S.over = false; S.res = null; S.wob = 0; S.puddle = 0; S.gush = 0; S.slide = 1; S.slideDir = 1; S.pour = 0; S.stack = null; S.pile = null; S.spinFx = 0; S.steamOn = 0; S.foamKeep = 0; S.emit = 0; S.introT = LOAD_T; S.load = 0;
       P.length = 0; FL.length = 0; card.style.display = 'none'; card.innerHTML = '';
-      [head, barBox, go, hint].forEach(function (e) { e.style.display = ''; });
+      [head, barBox, go, hint, quitB].forEach(function (e) { e.style.display = ''; }); quitArm(false);
       setStepUI(); tones(TONE.ready);
       try { ev('world:ln:spin:run:' + S.mode); } catch (e) {}
     }
@@ -86503,38 +86550,50 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       SAVE.items = (SAVE.items | 0) + pay; try { bumpItems(); } catch (e) {} try { hud(); } catch (e2) {} sv();
       if (pay) snd('coins', { gain: 0.6 });
       if (pr.spot) { tones(TONE.spot); snd('roundwin', { gain: 0.4 }); }
-      var res = { mode: S.mode, pay: pay, done: done, total: 3, perfect: pr.perfect, spotless: pr.spot, ratings: S.rat.slice(), rows: pr.rows, sum: pr.sum, capped: pr.capped, cap: CAPS[S.mode], runs: S.runs };
-      S.res = res; try { ev('world:ln:shift:end:' + res.mode + ':' + pay); } catch (e4) {}
+      var res = { mode: S.mode, pay: pay, done: done, total: STEPS.length, perfect: pr.perfect, spotless: pr.spot, ratings: S.rat.slice(), rows: pr.rows, loads: pr.loads, grade: pr.grade, frac: pr.frac, sum: pr.sum, capped: pr.capped, cap: CAPS[S.mode], runs: S.runs, sec: Math.round((performance.now() - S.t0) / 100) / 10 };
+      S.res = res; try { ev('world:ln:shift:end:' + res.mode + ':' + pay + ':' + pr.grade); } catch (e4) {}
       try { if (onRun) onRun(res); } catch (e5) {}
       showCard(res);
     }
+    var GCOL = { S: '#ffd23f', A: '#3df08a', B: '#7fd0ff', C: '#ffb070', D: '#ff8a7a' };
+    function againState() { var Lx = st(); if ((Lx && Lx.open ? sync() : 0) > 0) return { ok: 1, txt: 'Work Again' }; var w = spareLeft(); if (w <= 0) return { ok: 1, txt: 'Work Again<br><span style="font-size:12px">lost-and-found</span>' }; return { ok: 0, txt: 'Next basket<br><span style="font-size:13px">in ' + Math.ceil(w) + ' s</span>' }; }
     function showCard(res) {
-      [head, barBox, go, hint].forEach(function (e) { e.style.display = 'none'; });
-      var spot = res.spotless, title = res.mode === 'pocket' ? 'POCKET CHANGE' : res.mode === 'overtime' ? 'OVERTIME' : spot ? 'SPOTLESS SHIFT!' : 'SHIFT DONE';
+      [head, barBox, go, hint, quitB].forEach(function (e) { e.style.display = 'none'; });
+      var spot = res.spotless, title = res.mode === 'spare' ? 'LOST & FOUND' : spot ? 'SPOTLESS SHIFT!' : 'SHIFT DONE';
       var left = LN.baskets(), h = '';
-      h += '<div id="lnPanel" style="position:absolute;left:30px;top:150px;width:330px;height:520px;border-radius:20px;background:#fdf8ea;border:5px solid #2a211c;box-sizing:border-box;overflow:hidden;color:#2a211c">';
-      h += '<div style="height:64px;background:' + (spot ? 'linear-gradient(#ffd23f,#f0a818)' : '#2b5f8a') + ';border-bottom:4px solid #2a211c;text-align:center;font:900 24px/60px ' + FONTH + ';color:' + (spot ? '#2a211c' : '#fdf8ea') + '" id="lnTitle">' + title + '</div>';
-      res.rows.forEach(function (rw, k) {
-        h += '<div class="lnRow" style="position:absolute;left:16px;right:16px;top:' + (80 + k * 46) + 'px;height:38px;border-radius:10px;background:' + (rw.r ? RCOL[rw.r] : '#ddd') + ';border:3px solid #2a211c;box-sizing:border-box;font:900 14px/32px ' + FONTH + ';padding:0 10px;white-space:nowrap">';
-        h += '<span style="float:left">' + (k + 1) + ' \u00b7 ' + STEPS[k].name + '</span><span style="float:right">' + (rw.r ? RLAB[rw.r] : '\u2014') + '&nbsp; +\u00a5' + rw.pay + '</span></div>';
+      h += '<div id="lnPanel" style="position:absolute;left:30px;top:120px;width:330px;height:600px;border-radius:20px;background:#fdf8ea;border:5px solid #2a211c;box-sizing:border-box;overflow:hidden;color:#2a211c">';
+      h += '<div style="height:60px;background:' + (spot ? 'linear-gradient(#ffd23f,#f0a818)' : '#2b5f8a') + ';border-bottom:4px solid #2a211c;text-align:center;font:900 24px/56px ' + FONTH + ';color:' + (spot ? '#2a211c' : '#fdf8ea') + '" id="lnTitle">' + title + '</div>';
+      res.loads.forEach(function (ld, k) {
+        h += '<div class="lnLoad" id="lnLoad' + k + '" style="position:absolute;left:14px;right:14px;top:' + (72 + k * 74) + 'px;height:66px;border-radius:12px;background:#f1eddc;border:3px solid #2a211c;box-sizing:border-box;padding:4px 8px">';
+        h += '<div style="height:22px;font:900 14px/22px ' + FONTH + ';white-space:nowrap"><span style="float:left">LOAD ' + (k + 1) + ' \u00b7 ' + ld.name.toUpperCase() + ' \u00b7 ' + ld.ok + '/' + STEPS_PER_LOAD + ' on target</span><span style="float:right;color:#2a7a3a">+\u00a5' + ld.pay + '</span></div>';
+        h += '<div style="display:flex;gap:3px;margin-top:3px">';
+        ld.rows.forEach(function (rw, q) { h += '<div style="flex:1;height:26px;border-radius:6px;border:2px solid #2a211c;box-sizing:border-box;text-align:center;font:900 9px/22px ' + FONTH + ';background:' + (rw.r ? RCOL[rw.r] : '#ddd') + '" title="' + STEPS[k * STEPS_PER_LOAD + q].name + '">' + (rw.r ? (rw.r === 'perfect' ? 'PERFECT' : rw.r === 'good' ? 'GOOD' : 'OOPS') : '\u2014') + '</div>'; });
+        h += '</div></div>';
       });
-      h += '<div id="lnSpotRow" style="position:absolute;left:16px;right:16px;top:218px;height:36px;border-radius:10px;border:3px dashed ' + (spot ? '#c08a10' : '#b8b0a0') + ';box-sizing:border-box;font:900 14px/30px ' + FONTH + ';padding:0 10px;color:' + (spot ? '#a56a00' : '#a8a090') + ';background:' + (spot ? '#fff1b8' : 'transparent') + '"><span style="float:left">' + (spot ? '\u2728 Spotless Shift! 3 for 3' : 'Spotless Shift: 3 Perfects') + '</span><span style="float:right">' + (spot ? '+\u00a5' + SPOT_BONUS : '\u2014') + '</span></div>';
-      if (res.capped) h += '<div id="lnCapNote" style="position:absolute;left:16px;right:16px;top:262px;text-align:center;font:700 12px/16px ' + FONTH + ';color:#8a6a40">' + (res.mode === 'overtime' ? 'Shelf is empty \u00b7 overtime pays \u00a5' + res.cap + ' max' : res.mode === 'pocket' ? 'Pocket change pays \u00a5' + res.cap + ' max' : 'Shift pay is capped at \u00a5' + res.cap) + '</div>';
-      h += '<div style="position:absolute;left:16px;right:16px;top:290px;height:3px;background:rgba(0,0,0,.15)"></div>';
-      h += '<div style="position:absolute;left:20px;top:302px;font:900 20px/40px ' + FONTH + '">TOTAL</div><div id="lnTotal" style="position:absolute;right:20px;top:296px;font:900 40px/48px ' + FONTH + ';color:#2a7a3a">\u00a5' + res.pay + '</div>';
-      h += '<div id="lnBaskets" style="position:absolute;left:0;right:0;top:352px;text-align:center;font:700 13px/18px ' + FONTH + ';color:#8a8478">Baskets on the shelf: ' + left + '/3</div>';
+      h += '<div id="lnGradeRow" style="position:absolute;left:14px;right:14px;top:224px;height:62px;border-radius:12px;background:#fff;border:3px solid #2a211c;box-sizing:border-box;padding:6px 10px"><div style="float:left;font:900 14px/20px ' + FONTH + '">OVERALL GRADE<br><span style="font:700 12px/18px ' + FONTH + ';color:#6a6254">' + res.done + ' of ' + res.total + ' on target \u00b7 ' + res.perfect + ' perfect</span></div><div id="lnGrade" style="float:right;width:44px;height:44px;margin-top:-2px;border-radius:22px;border:3px solid #2a211c;box-sizing:border-box;text-align:center;background:' + GCOL[res.grade] + ';font:900 28px/38px ' + FONTH + '">' + res.grade + '</div></div>';
+      h += '<div id="lnSpotRow" style="position:absolute;left:14px;right:14px;top:296px;height:36px;border-radius:10px;border:3px dashed ' + (spot ? '#c08a10' : '#b8b0a0') + ';box-sizing:border-box;font:900 14px/30px ' + FONTH + ';padding:0 10px;color:' + (spot ? '#a56a00' : '#a8a090') + ';background:' + (spot ? '#fff1b8' : 'transparent') + '"><span style="float:left">' + (spot ? '\u2728 Spotless Shift! 10 for 10' : 'Spotless Shift: all 10 Perfect') + '</span><span style="float:right">' + (spot ? '+\u00a5' + SPOT_BONUS : '\u2014') + '</span></div>';
+      if (res.capped) h += '<div id="lnCapNote" style="position:absolute;left:14px;right:14px;top:338px;text-align:center;font:700 12px/16px ' + FONTH + ';color:#8a6a40">' + (res.mode === 'spare' ? 'The lost-and-found tray pays \u00a5' + res.cap + ' at most' : 'A shift pays \u00a5' + res.cap + ' at most') + '</div>';
+      h += '<div style="position:absolute;left:16px;right:16px;top:362px;height:3px;background:rgba(0,0,0,.15)"></div>';
+      h += '<div style="position:absolute;left:20px;top:372px;font:900 20px/40px ' + FONTH + '">TOTAL</div><div id="lnTotal" style="position:absolute;right:20px;top:366px;font:900 40px/48px ' + FONTH + ';color:#2a7a3a">\u00a5' + res.pay + '</div>';
+      h += '<div id="lnBaskets" style="position:absolute;left:0;right:0;top:424px;text-align:center;font:700 13px/18px ' + FONTH + ';color:#8a8478">Baskets on the shelf: ' + left + '/' + CAP + '</div>';
       h += '</div>';
       card.innerHTML = h; card.style.display = 'block';
       var panel = document.getElementById('lnPanel');
-      var again = el('button', 'position:absolute;left:14px;top:404px;width:140px;height:76px;border-radius:16px;border:4px solid #2a211c;background:linear-gradient(#3df08a,#17a85a);color:#103a20;font:900 20px/1.1 ' + FONTH + ';touch-action:manipulation;cursor:pointer', panel, 'Work Again'); again.id = 'lnAgain'; again.type = 'button';
-      var leave = el('button', 'position:absolute;right:14px;top:404px;width:140px;height:76px;border-radius:16px;border:4px solid #2a211c;background:linear-gradient(#fdf8ea,#d9d0b8);color:#2a211c;font:900 20px/1.1 ' + FONTH + ';touch-action:manipulation;cursor:pointer', panel, 'Leave'); leave.id = 'lnLeave'; leave.type = 'button';
+      var again = el('button', 'position:absolute;left:14px;top:456px;width:140px;height:76px;border-radius:16px;border:4px solid #2a211c;background:linear-gradient(#3df08a,#17a85a);color:#103a20;font:900 20px/1.1 ' + FONTH + ';touch-action:manipulation;cursor:pointer', panel, ''); again.id = 'lnAgain'; again.type = 'button';
+      var leave = el('button', 'position:absolute;right:14px;top:456px;width:140px;height:76px;border-radius:16px;border:4px solid #2a211c;background:linear-gradient(#fdf8ea,#d9d0b8);color:#2a211c;font:900 20px/1.1 ' + FONTH + ';touch-action:manipulation;cursor:pointer', panel, 'Leave'); leave.id = 'lnLeave'; leave.type = 'button';
+      function paintAgain() { var a = againState(); again.innerHTML = a.txt; again.disabled = !a.ok; again.style.opacity = a.ok ? '1' : '0.55'; again.style.filter = a.ok ? '' : 'saturate(.4)'; }
+      paintAgain(); if (cdI) clearInterval(cdI); cdI = setInterval(function () { if (!RUN || S.ph !== 'card') { clearInterval(cdI); cdI = 0; return; } paintAgain(); var bk = document.getElementById('lnBaskets'); if (bk) bk.textContent = 'Baskets on the shelf: ' + LN.baskets() + '/' + CAP; }, 500);
       again.addEventListener('click', function (e) { e.stopPropagation(); workAgain(); }); leave.addEventListener('click', function (e) { e.stopPropagation(); close(); });
-      try { again.focus({ preventScroll: true }); } catch (e6) {}
+      try { if (!again.disabled) again.focus({ preventScroll: true }); else leave.focus({ preventScroll: true }); } catch (e6) {}
     }
     function workAgain() {
       if (!S.over || S.ph !== 'card' || !RUN) return false;
-      var md = againMode(); S.runs++; startRun(md); return true;
+      var md = againMode(); if (!md) return false; if (cdI) { clearInterval(cdI); cdI = 0; } S.runs++; S.t0 = performance.now(); startRun(md); return true;
     }
+    /* on-screen Quit: tap once to arm ("Tap again to quit"), tap again to end the shift early (steps already done are paid); Esc quits at once */
+    var quitTm = 0;
+    function quitArm(on) { clearTimeout(quitTm); quitB.dataset.armed = on ? '1' : ''; quitB.textContent = on ? 'Tap again to quit' : 'Quit'; quitB.style.background = on ? 'linear-gradient(#ffb0a0,#e06a58)' : 'linear-gradient(#fdf8ea,#d9d0b8)'; if (on) quitTm = setTimeout(function () { quitArm(false); }, 2400); }
+    function quitTap() { if (S.ph === 'card' || S.over) return; if (quitB.dataset.armed === '1') { quitArm(false); quit(); } else quitArm(true); }
     function quit() { if (S.ph === 'card') close(); else finish(); }
 
     /* ---- per-frame ---- */
@@ -86542,49 +86601,61 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       S.clock += dt;
       if (S.slide < 1) S.slide = Math.min(1, S.slide + dt / 0.55);
       if (S.pour > 0) S.pour += dt;
-      var i = S.step;
-      if (S.ph === 'intro') { S.pt += dt; if (S.pt >= 0.5) { S.ph = 'run'; S.nt = 0; S.rt = 0; setBtn(true); } }
+      var i = S.step, kd = STEPS[i].kind;
+      if (S.ph === 'intro') { S.pt += dt; if (S.pt >= S.introT) { S.ph = 'run'; S.nt = 0; S.rt = 0; setBtn(true); } }
       else if (S.ph === 'run') { var d2 = dt * LN.timeScale; S.nt += d2; S.rt += d2; S.n = tri(S.nt / STEPS[i].T); if (S.rt >= RUN_TIMEOUT) judge('miss'); }
       else if (S.ph === 'fx') { S.pt += dt; fxEmit(dt); if (S.pt >= FX_T) nextStep(); }
       var r = S.rat[i], ok = r && r !== 'miss';
-      S.ang += dt * (i === 0 ? 1 : i === 1 ? (S.ph === 'fx' ? (ok ? 17 : 4) : 3) : (S.ph === 'fx' ? (ok ? 13 : 2) : 3.5));
+      S.ang += dt * (kd === 'wash' ? (S.ph === 'fx' ? (ok ? 17 : 4) : 3) : kd === 'dry' ? (S.ph === 'fx' ? (ok ? 13 : 2) : 3.5) : 1);
       if (S.stack) S.stack.t += dt; if (S.pile) S.pile.t += dt;
       if (S.puddle > 0 && S.puddle < 1 && S.gush <= 0) S.puddle = Math.min(1, S.puddle + dt * 0.5);
     }
     function draw(dt) {
       g.setTransform(CK, 0, 0, CKY, 0, 0); g.clearRect(0, 0, 390, 844); g.drawImage(plate, 0, 0, 390, 844);
-      var i = S.step, r = S.rat[i], ok = r && r !== 'miss', fxT = S.ph === 'fx' ? S.pt : 0;
+      var i = S.step, kd = STEPS[i].kind, dry = isDry(kd), r = S.rat[i], ok = r && r !== 'miss', fxT = S.ph === 'fx' ? S.pt : 0;
       var wx = 0, wr = 0; if (S.wob > 0) { S.wob = Math.max(0, S.wob - dt); var kk = S.wob / 1.1; wx = Math.sin(S.wob * 55) * 12 * kk; wr = Math.sin(S.wob * 41) * 0.04 * kk; }
-      var off = i === 2 ? (1 - ease(S.slide)) * 380 : 0;
+      var off = (1 - ease(S.slide)) * 380 * (S.slideDir || 1);
       /* floor puddle (soap overflow) */
-      if (i < 2 && S.puddle > 0) { g.fillStyle = 'rgba(170,215,245,.8)'; g.strokeStyle = 'rgba(70,110,150,.8)'; g.lineWidth = 3; g.beginPath(); g.ellipse(195, BASE + 22, 40 + S.puddle * 120, 8 + S.puddle * 14, 0, 0, 7); g.fill(); g.stroke(); }
+      if ((kd === 'soap' || kd === 'wash') && S.puddle > 0) { g.fillStyle = 'rgba(170,215,245,.8)'; g.strokeStyle = 'rgba(70,110,150,.8)'; g.lineWidth = 3; g.beginPath(); g.ellipse(195, BASE + 22, 40 + S.puddle * 120, 8 + S.puddle * 14, 0, 0, 7); g.fill(); g.stroke(); }
       g.save(); g.translate(195 + wx + off, BASE); g.rotate(wr); g.translate(-195, -BASE);
       g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(195, BASE + 6, 108, 15, 0, 0, 7); g.fill();
-      if (i < 2) {
+      if (!dry) {
         g.save(); g.translate(WX, WY); g.scale(MS, MS); washer(g, 0, 0, 86, 150, 1, false); g.restore();
-        var water = i === 1, foam = i === 0 ? (S.foamKeep || 0) * Math.min(1, fxT * 2.5) : 0;
+        var water = kd === 'wash', foam = kd === 'soap' ? (S.foamKeep || 0) * Math.min(1, fxT * 2.5) : 0;
         drum(WC, water, S.ang, foam, false);
-        if (i === 0 && S.gush > 0 || (i === 0 && r === 'miss')) { var gk = Math.min(1, fxT * 3); [[-70, 0, 26], [-36, -10, 32], [0, -14, 36], [38, -8, 30], [72, 0, 26], [-92, 36, 20], [94, 44, 22], [-96, 90, 18], [98, 100, 20]].forEach(function (b, q) { foamBlob(WC[0] + b[0], WY + 6 + b[1] + (q > 4 ? (q - 4) * 14 * gk : 0), b[2] * gk); }); }
+        if (kd === 'soap' && (S.gush > 0 || r === 'miss')) { var gk = Math.min(1, fxT * 3); [[-70, 0, 26], [-36, -10, 32], [0, -14, 36], [38, -8, 30], [72, 0, 26], [-92, 36, 20], [94, 44, 22], [-96, 90, 18], [98, 100, 20]].forEach(function (b, q) { foamBlob(WC[0] + b[0], WY + 6 + b[1] + (q > 4 ? (q - 4) * 14 * gk : 0), b[2] * gk); }); }
       } else {
-        g.save(); g.translate(DX, DY); g.scale(MS, MS); dryer(g, 0, 0, 92, 148, true); g.restore();
-        drum(DC, false, S.ang, 0, true);
-        if (ok) { g.globalAlpha = 0.25 + 0.15 * Math.sin(S.clock * 12); glow(g, DC[0], DC[1], 130, 'rgba(255,200,120,.9)'); g.globalAlpha = 1; }
+        g.save(); g.translate(DX, DY); g.scale(MS, MS); dryer(g, 0, 0, 92, 148, kd === 'dry'); g.restore();
+        if (kd === 'dry') { drum(DC, false, S.ang, 0, true); if (ok) { g.globalAlpha = 0.25 + 0.15 * Math.sin(S.clock * 12); glow(g, DC[0], DC[1], 130, 'rgba(255,200,120,.9)'); g.globalAlpha = 1; } }
+        else drum(DC, false, 0, 0, false);
       }
       g.restore();
-      /* soap bottle (step 1): hovers while you wait, tips and pours on the press */
-      if (i === 0) {
+      /* soap bottle (soap step): hovers while you wait, tips and pours on the press */
+      if (kd === 'soap') {
         var tip = S.pour > 0 ? Math.min(1, S.pour / 0.2) : 0, back = S.pour > 1.0 ? Math.min(1, (S.pour - 1.0) / 0.25) : 0, an = -0.35 - (2.0 * tip) * (1 - back) + Math.sin(S.clock * 3) * (S.pour > 0 ? 0 : 0.05);
         bottle(292, 150 + (S.ph === 'run' ? Math.sin(S.clock * 4) * 3 : 0), an);
         if (S.pour > 0.15 && S.pour < 1.05) { var sx = 255, sy = 183; g.strokeStyle = '#fff'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx - 8, sy + 24 + Math.sin(S.clock * 30) * 2); g.stroke(); g.strokeStyle = '#7cc0ff'; g.lineWidth = 3; g.stroke(); g.lineCap = 'butt'; if (Math.random() < 0.5) bub(sx - 8, sy + 26, 4 + Math.random() * 4, 0); }
       }
+      /* the heap on the floor while a sort / fold is waiting to be done */
+      if ((kd === 'sort' || kd === 'fold') && !S.stack && !S.pile) pile(195, 510, S.clock);
       if (S.stack) {
-        var u = Math.min(1, S.stack.t / 0.55), e = ease(u), yy = DC[1] + (505 - DC[1]) * e - Math.sin(u * Math.PI) * 90, sq = u >= 1 ? Math.max(0, 1 - (S.stack.t - 0.55) * 5) * Math.sin(Math.min(1, (S.stack.t - 0.55) * 14) * Math.PI) : 0, scl = 0.35 + 0.65 * e;
+        var u = Math.min(1, S.stack.t / 0.55), e = ease(u), yy, scl, sq = u >= 1 ? Math.max(0, 1 - (S.stack.t - 0.55) * 5) * Math.sin(Math.min(1, (S.stack.t - 0.55) * 14) * Math.PI) : 0;
+        if (S.stack.sort) { yy = 505 - Math.sin(u * Math.PI) * 26; scl = 0.75 + 0.25 * e; } else { yy = DC[1] + (505 - DC[1]) * e - Math.sin(u * Math.PI) * 90; scl = 0.35 + 0.65 * e; }
         g.save(); g.translate(195, yy); g.scale(scl, scl); g.translate(-195, -yy); stack(195, yy, S.stack.layers, sq); g.restore();
       }
       if (S.pile) { var u2 = Math.min(1, S.pile.t / 0.45), e2 = ease(u2); g.save(); g.globalAlpha = Math.min(1, u2 * 2); pile(195, 470 + (1 - e2) * -80 + 40, S.pile.t); g.restore(); }
       /* sock from the rattling washer */
       for (var q = P.length - 1; q >= 0; q--) { var s = P[q]; if (s.k !== 'sock') continue; s.life += dt; if (s.life > s.max) { P.splice(q, 1); continue; } s.vy += 1100 * dt; s.x += s.vx * dt; s.y += s.vy * dt; if (s.y > s.fy) { s.y = s.fy; s.vy *= -0.4; s.vx *= 0.6; } s.rot += dt * 8; g.save(); g.translate(s.x, s.y); g.rotate(s.rot); g.fillStyle = '#c0392b'; g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.ellipse(0, 0, 20, 9, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#fdf8ea'; g.fillRect(-23, -7, 8, 14); g.strokeRect(-23, -7, 8, 14); g.restore(); }
       drawParts(dt); drawFl(dt);
+      /* "LOAD 2 OF 2 · COLORS" banner while a load starts */
+      if (S.ph === 'intro' && S.introT > 0.9) {
+        var ba = Math.min(1, S.pt * 6) * Math.min(1, Math.max(0, (S.introT - S.pt) / 0.25));
+        g.save(); g.globalAlpha = ba; g.fillStyle = 'rgba(10,6,12,.62)'; g.fillRect(0, 318, 390, 150);
+        g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+        g.font = '900 22px ' + FONT; g.lineWidth = 4; g.strokeStyle = INK; g.strokeText('LOAD ' + (S.load + 1) + ' OF 2', 195, 356); g.fillStyle = '#fdf8ea'; g.fillText('LOAD ' + (S.load + 1) + ' OF 2', 195, 356);
+        g.font = '900 60px ' + FONT; g.lineWidth = 9; g.strokeText(LOADS[S.load].name.toUpperCase(), 195, 416); g.fillStyle = S.load ? '#ff9ad0' : '#bfe6ff'; g.fillText(LOADS[S.load].name.toUpperCase(), 195, 416);
+        g.restore();
+      }
       setNeedle(S.n);
     }
 
@@ -86607,6 +86678,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     ov.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
 
     function close() {
+      if (cdI) { clearInterval(cdI); cdI = 0; } clearTimeout(quitTm);
       if (RUN && RUN.raf) cancelAnimationFrame(RUN.raf); RUN = null; LN.run = null;
       if (root.INPUT && root.INPUT.keyHook === kHook) root.INPUT.keyHook = hookPrev || null;
       document.removeEventListener('keydown', key, true); document.removeEventListener('keyup', keyUp, true); if (ov.parentNode) ov.parentNode.removeChild(ov);
@@ -86657,6 +86729,22 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     };
   }
   if (typeof intExit === 'function') { var ix0 = intExit; intExit = function () { try { ambOff(); var el = document.getElementById('lnCounter'); if (el) el.remove(); } catch (e) {} return ix0.apply(this, arguments); }; }
+  /* GGD-312 depth sort: the counter overlay is one canvas sorted at its front edge (y 408), so a person standing BESIDE its ends (feet x outside the solid 804-1076, y 230-408)
+   * was drawn under the counter graphic. Those people are not behind the counter, so they sort above it; anyone in front (y > 408) or behind it (Rei) is unchanged. */
+  if (typeof place === 'function' && !place.__ln312) {
+    var place0 = place;
+    place = function (sp, bob, extra) {
+      try {
+        if (sp && sp.el) {
+          var side = sp.y > 230 && sp.y <= 408 && (sp.x < 804 || sp.x > 1076) && room() === 'laundry';
+          if (side) { if (!sp.__lnz) { sp.__lnz = 1; sp.__lnz0 = sp.zTop; } sp.zTop = 100 + 409; }
+          else if (sp.__lnz) { sp.__lnz = 0; sp.zTop = sp.__lnz0; delete sp.__lnz0; if (sp.zTop == null) delete sp.zTop; }
+        }
+      } catch (eZ) {}
+      return place0.call(this, sp, bob, extra);
+    };
+    place.__ln312 = 1;
+  }
   ev('world:ln:ready');
   } catch (eLN) { try { ev('world:ln:err:init:' + (eLN && eLN.message)); console.warn('LN init', eLN); } catch (e2) {} }
 })(window);

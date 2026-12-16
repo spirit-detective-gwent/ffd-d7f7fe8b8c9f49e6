@@ -11,7 +11,13 @@
   "good_or_better_max_frac": 0.45,
   "random_tap_pay_max_frac_of_best": 0.4,
   "random_spotless_max": 0.01,
-  "assumed_laundry_cycle_sec": 20,
+  "measured_laundry_run_sec": 27.9,
+"laundry_overhead_sec": 12,
+"laundry_run_sec_min": 25,
+"laundry_run_sec_max": 35,
+"laundry_win_rate_min": 0.40,
+"laundry_win_rate_max": 0.65,
+"laundry_chapter_margin": 1.25,
   "assumed_showdown_match_sec": 90
  },
  "quests": {

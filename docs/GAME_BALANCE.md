@@ -496,7 +496,7 @@ After Jin falls, the Game Center card room (gccard) stays open as a high-stakes 
 | Payouts | Unchanged from `kabu()`: win 1x, triple 3x, triple 3s 5x, ties push, naturals 9+1 and 4+1 win |
 | House cut | The house keeps 10% of every win, rounded up to a whole yen (¥10 win pays ¥9, ¥20 pays ¥18, ¥40 pays ¥36) |
 | Winnings cap | ¥20 net up per night. A win past it pays only up to the cap, then the table closes for the night. Losses are not capped: you can lose the whole stack. |
-| A night | One reset per 2 streets taken, the same event that adds a basket to the Laundry shelf (1 at opening + 1 per 2 streets). 6 streets gives 4 nights a chapter. |
+| A night | One reset per 2 streets taken (the opening night plus one per 2 streets). 6 streets gives 4 nights a chapter. Nights are no longer tied to Laundry baskets: since GGD-312 the Laundry shelf gets a basket every street, and the night count still reads streets / 2. |
 | Cash out | Any time, keep the stack. Go broke and you're out. |
 | Showdown prices | Unchanged. |
 
@@ -518,19 +518,44 @@ Method: 200,000 sessions per row, ¥40 buy-in, flat bet, stop at +¥20 (the cap)
 Always-draw play is worse: -¥8.9 / -¥11.3 / -¥10.5. Every session loses on average, and about half end broke.
 
 ### 7.4 Why it stays under the Coin Laundry
-Laundry figures (live Spin Cycle in `index.html`, `FFF_LN`: BASE_STEP 2, PERF_BONUS 3, SPOT_BONUS 6, PAY_CAP 25, POCKET_CAP 3; read by `tools/quest_check`): best shift ¥21, pocket fold up to ¥3, 4 baskets a chapter, ceiling 4 x (21 + 3) = **¥96**. Per-minute figures are **[unverified]**, assuming a 20 s cycle: best ¥63, random taps ¥10.9, empty-shelf overtime ¥3. (`tools/laundry/ln_module.js` is an old 90 s version, not the live one.)
+Laundry figures (live Spin Cycle in `index.html`, `FFF_LN`: BASE_STEP 2, PERF_BONUS 2, SPOT_BONUS 10, PAY_CAP 50, SPARE_CAP 10, SPARE_COOL 45 s, OPEN_BASKETS 3, shelf CAP 4; read by `tools/quest_check`; full table in 7.6): best shift ¥50, 9 baskets a chapter (3 at opening + 1 per street, 6 streets), ceiling 9 x 50 = **¥450**. Per-minute figures use the **measured** shift time (27.9 s run + 12 s walk-up and talk = 39.9 s): best ¥75, random taps ¥16, empty shelf (spare tray) ¥13.
 
 | Measure | Laundry | Card room |
 |---|---|---|
-| Best single night / basket | ¥21 (¥24 with a pocket fold) | ¥20 (the cap) |
-| Chapter ceiling | ¥96 | 4 nights x ¥20 = **¥80** |
-| Best per minute | ¥63 | about ¥24 (the ¥20 cap in about 50 s, at about 25 s a hand, **[unverified]**) |
-| Typical per minute | ¥10.9 (random taps) | negative: -1.6% of each bet, about -¥1.5 a minute at ¥40 bets |
+| Best single night / basket | ¥50 | ¥20 (the cap) |
+| Chapter ceiling | ¥450 | 4 nights x ¥20 = **¥80** |
+| Best per minute | ¥75 | about ¥24 (the ¥20 cap in about 50 s, at about 25 s a hand, **[unverified]**) |
+| Typical per minute | ¥16 (random taps; ¥51 for the typical-player bot at ¥34 a shift) | negative: -1.6% of each bet, about -¥1.5 a minute at ¥40 bets |
 
-The table's best case is under the Laundry's best case, and its typical case is a loss. Its ceiling needs luck on every night; the Laundry's ¥96 needs Spotless shifts.
+The table's best case is under the Laundry's best case, and its typical case is a loss. Its ceiling needs luck on every night; the Laundry's ¥450 needs Spotless shifts.
 
 ### 7.5 Re-check when the Laundry changes
-**The cap must be checked again whenever Laundry pay changes** (pay constants, PAY_CAP, basket count, or the street count). The rule: night cap <= best Laundry basket, and 4 x cap < Laundry chapter ceiling. If the Laundry pays less, lower the cap. The Laundry vs Showdown FAILs in `quest_check` are a separate, known issue for the later Laundry rework.
+**The cap must be checked again whenever Laundry pay changes** (pay constants, PAY_CAP, basket count, or the street count). The rule: night cap <= best Laundry basket, and 4 x cap < Laundry chapter ceiling (¥20 <= ¥50 and ¥80 < ¥450 after GGD-312). If the Laundry pays less, lower the cap. `quest_check` checks it.
+
+### 7.6 Coin Laundry figures (GGD-312, Dec 16, 2026)
+A shift is **2 loads x 5 steps** on one steady needle (half period 1.0 s, Perfect zone +-0.065 of the bar, Good zone 0.14 either side), the same speed for both loads. Whites: Sort Whites, Add Soap, Spin Wash, Hot Dry, Fold & Stack. Colors: Sort Colors, Add Soap, Spin Wash, Warm Dry, Fold & Stack.
+
+| Constant (`FFF_LN`) | Value |
+|---|---|
+| Good step | ¥2 (BASE_STEP) |
+| Perfect step | ¥4 (BASE_STEP 2 + PERF_BONUS 2) |
+| Spotless Shift | +¥10 (SPOT_BONUS), all 10 steps Perfect |
+| Best shift / PAY_CAP | 10 x 4 + 10 = **¥50**, cap ¥50 |
+| Baskets | 3 at opening, +1 per street taken, shelf holds 4 (CAP) |
+| Spare tray (empty shelf) | one load of lost-and-found, pays at most ¥10 (SPARE_CAP), back 45 s of real time after it was used (SPARE_COOL; the wall clock, saved as ln.sp); the tray on the counter shows the countdown |
+| Pace | INTRO_T 0.6 s, LOAD_T 1.6 s (load banner), FX_T 1.0 s per step |
+| Grade | S = Spotless, A >= 75% of the best points (Perfect 2, Good 1), B >= 55%, C >= 30%, else D |
+
+Measured (`quest_check --only balance`, real clock, a typical-player bot that taps a centre crossing, first or second pass, +-45 ms): **about 27 s** a shift (mean 27.9 s over 3 shifts in one run, 26.7 s in another; single shifts 27.2 / 29.0 / 27.4), mean pay ¥34, 7 of 10 steps Perfect. A bot that always takes the first needle pass finishes in about 22 s. Random taps: 41% of steps are Good or better (the 40-65% rule), 13% Perfect, expected ¥10.8 a shift (22% of the best), Spotless chance about 1e-9.
+
+| Comparison | Laundry | Showdown |
+|---|---|---|
+| Per minute, baskets on the shelf (cycle 27.9 s + 12 s = 39.9 s) | best ¥75-78, random taps ¥16-17 | best ¥6.7 (cap 10 per 90 s [unverified]) |
+| Per minute, empty shelf (spare tray, 45 s cycle) | ¥13.3 | ¥6.7 |
+| Chapter | ceiling 9 x ¥50 = **¥450** (1.43 x) | ¥315 (all purses) |
+
+A typical-player run is 9 x ¥34 = about ¥306 from baskets alone, and the spare tray adds up to ¥10 every 45 s on top; the rule compares ceilings (Showdown's ¥315 needs winning every rematch at the bet cap, the Laundry's ¥450 needs a Spotless shift every basket). Showdown prices are untouched.
+
 
 ---
 
@@ -548,7 +573,7 @@ The table's best case is under the Laundry's best case, and its typical case is 
 | Side quests (`C2SQ`) | ¥5 clerk, ¥8 attendant, ¥6 ramen or a ramen bowl | plus the flat ¥15 hand-in fallback |
 | Ch2 quests (new, 8.3) | ¥5–30 each | before this change: flat ¥15 |
 | Showdown rematch wins | up to each player's bet cap (§1.8), purses ¥315 in all | their money moves to Ryo |
-| Coin Laundry | up to ¥21 per shift, ¥96 for the whole chapter | see QUEST_MINIGAME_STANDARD sect. 4; it loses to Showdown on an empty shelf and over the chapter today (open) |
+| Coin Laundry | up to ¥50 per shift (2 loads x 5 steps), ¥450 ceiling for the whole chapter, plus the spare tray (¥10 per 45 s) | §7.6; beats Showdown per minute (with baskets and on an empty shelf) and over the chapter (ceiling vs ceiling), GGD-312 |
 | Fights over a whole chapter | about ¥300 **[estimate]** (about 130 first-clear fights at an average of about ¥2.3 per fight) | |
 
 ### 8.2 Where yen goes (Ch2)
@@ -600,3 +625,4 @@ Rows per quest are in prep/ggd381_rewards/rewards.md (copy them here when instal
 - **2026-12-14:** GGD-378 phase 2: every soda got a drifting, narrowing gold band and one failable twist; yakitori / karaage / dango / edamame / fruit milk split; seven prep games added (kake, tsukimi, nabeyaki udon, barley tea, hojicha, oolong, canned coffee; the canned coffee is a can with a pull-tab twist). New §2.5 has the N=200 rates; skilled players win about 37-66% and mash, steady, careless and hold never win.
 - **2026-12-15:** GGD-388 D5 part 3a: new section 7, Jin's card room (buy-in 40, bets 10/20/40, 10% house cut, 20 a night cap, night = one reset per 2 streets). Stays under the Coin Laundry; re-check when Laundry pay changes.
 - **2026-12-15:** GGD-381 (installed): new §8 (money sources and sinks, Chapter 2 quest rewards). All 39 Ch2 quests get a declared reward in `C2Q_REW` and `quests.json` (new total ¥520 against ¥540 before, cap ¥585; 40 Essence on eight medallion or boss quests; +2 XP on 30 quests). Ask Around and Where the Crews Clash start paying. Showdown prices unchanged.
+- **2026-12-16:** GGD-312 Coin Laundry rework (§7.6): a shift is 2 loads x 5 steps (Whites, Colors), one steady pace, about 28 s measured; Good ¥2, Perfect ¥4, Spotless +¥10, PAY_CAP 50 (was 3 steps, ¥21 max, cap 25). Baskets: 3 at opening + 1 per street, shelf of 4 (was 1 + 1 per 2 streets, shelf of 3). Pocket and overtime modes are replaced by one lost-and-found spare tray: up to ¥10, back 45 s of real time after use, countdown on the counter. Chapter ceiling ¥96 -> ¥450 (Showdown ¥315, unchanged); per minute ¥75 best / ¥16 random / ¥13 empty shelf vs Showdown ¥6.7. Card room: still 20 a night, nights still streets / 2 (§7.5 rule re-checked: ¥20 <= ¥50, ¥80 < ¥450). Also: the counter's solid block now matches its drawn front (x 804-1076) and people beside its ends sort above it.

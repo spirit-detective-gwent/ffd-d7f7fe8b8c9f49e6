@@ -37,26 +37,37 @@ def N(x, d=2): return round(x, d)
 # ------------------------------------------------------------------ static: balance (Coin Laundry vs Showdown)
 def static_balance(r, S, doc, args):
     t = S.t
-    ln_ = {}
-    m = S.find(r"var GOOD_W = ([\d.]+), BASE_STEP = (\d+), PERF_BONUS = (\d+), SPOT_BONUS = (\d+), RUN_TIMEOUT = ([\d.]+), BARW = (\d+), FX_T = ([\d.]+), OVERTIME_CAP = (\d+)")
-    m2 = S.find(r"var INK = '#2a211c', CAP = (\d+), PAY_CAP = (\d+), POCKET_CAP = (\d+)")
+    m = S.find(r"var GOOD_W = ([\d.]+), BASE_STEP = (\d+), PERF_BONUS = (\d+), SPOT_BONUS = (\d+), RUN_TIMEOUT = ([\d.]+), BARW = (\d+), FX_T = ([\d.]+), INTRO_T = ([\d.]+), LOAD_T = ([\d.]+)")
+    m2 = S.find(r"var INK = '#2a211c', CAP = (\d+), PAY_CAP = (\d+), OPEN_BASKETS = (\d+), SPARE_CAP = (\d+), SPARE_COOL = (\d+)")
     if not (m and m2):
-        r.add('balance', 'laundry_constants_found', 'FAIL', 'could not find the FFF_LN pay constants (GOOD_W / BASE_STEP / PAY_CAP ...); the checker needs updating', ''); return
-    GW, BASE, PERF, SPOT, TO, BARW, FXT, OT = float(m.group(1)), int(m.group(2)), int(m.group(3)), int(m.group(4)), float(m.group(5)), int(m.group(6)), float(m.group(7)), int(m.group(8))
-    CAP, PCAP, POCK = int(m2.group(1)), int(m2.group(2)), int(m2.group(3)); lnC = S.lnm(m); lnC2 = S.lnm(m2)
-    steps = [(a, float(b), float(c)) for a, b, c in re.findall(r"\{ key: '(\w+)', name: '[^']*', btn: '[^']*', col: '[^']*', dk: '[^']*', T: ([\d.]+), ph: ([\d.]+) \}", t)][:3]
-    if len(steps) != 3: r.add('balance', 'laundry_steps_found', 'FAIL', 'Spin Cycle STEPS table not parsed', ''); return
-    pmax = 3 * (BASE + PERF) + SPOT
-    r.facts['laundry'] = {'base_step': BASE, 'perfect_bonus': PERF, 'spotless_bonus': SPOT, 'max_per_shift': pmax, 'pay_cap': PCAP, 'overtime_cap': OT, 'pocket_cap': POCK, 'shelf_cap': CAP, 'steps': steps, 'good_w': GW, 'lines': lnC}
-    r.add('balance', 'laundry_pay_cap_binds', 'INFO' if pmax <= PCAP else 'PASS', {'max_pay_by_formula': pmax, 'PAY_CAP': PCAP, 'note': 'the formula tops out at %d, so PAY_CAP %d never binds (the header comment says "max 21; cap 25")' % (pmax, PCAP)}, 'L%s' % lnC2)
+        r.add('balance', 'laundry_constants_found', 'FAIL', 'could not find the FFF_LN pay constants (GOOD_W / BASE_STEP / PAY_CAP / SPARE_CAP ...); the checker needs updating', ''); return
+    GW, BASE, PERF, SPOT, TO, BARW, FXT, INTRO, LOADT = float(m.group(1)), int(m.group(2)), int(m.group(3)), int(m.group(4)), float(m.group(5)), int(m.group(6)), float(m.group(7)), float(m.group(8)), float(m.group(9))
+    CAP, PCAP, OPENB, SPCAP, SPCOOL = [int(m2.group(k)) for k in (1, 2, 3, 4, 5)]; lnC = S.lnm(m); lnC2 = S.lnm(m2)
+    steps = [(a, float(b), float(c)) for a, b, c in re.findall(r"\{ key: '(\w+)', load: \d, kind: '\w+', name: '[^']*', btn: '[^']*', col: '[^']*', dk: '[^']*', T: ([\d.]+), ph: ([\d.]+) \}", t)]
+    NS = len(steps)
+    if NS != 10: r.add('balance', 'laundry_steps_found', 'FAIL', 'Spin Cycle STEPS table not parsed to 10 steps (2 loads x 5): got %d' % NS, ''); return
+    pmax = NS * (BASE + PERF) + SPOT
+    streets = r.facts.get('zones', 6); baskets = OPENB + streets      # 3 at opening + 1 per street
+    ltot = baskets * pmax
+    r.facts['laundry'] = {'base_step': BASE, 'perfect_bonus': PERF, 'spotless_bonus': SPOT, 'steps_per_shift': NS, 'max_per_shift': pmax, 'pay_cap': PCAP, 'spare_cap': SPCAP, 'spare_cooldown_s': SPCOOL, 'shelf_cap': CAP, 'open_baskets': OPENB, 'baskets_in_chapter': baskets, 'chapter_ceiling': ltot, 'steps': steps, 'good_w': GW, 'lines': lnC}
+    r.add('balance', 'laundry_pay_cap_binds', 'PASS' if pmax <= PCAP else 'FAIL', {'max_pay_by_formula': pmax, 'PAY_CAP': PCAP, 'note': 'best shift = %d steps x (%d+%d) + %d Spotless = %d; PAY_CAP %d' % (NS, BASE, PERF, SPOT, pmax, PCAP)}, 'L%s' % lnC2)
     # difficulty of the timing windows (random-tap odds); the needle is a triangle wave, so a random tap lands uniformly on the bar
     pf = [2 * ph for _, _, ph in steps]; pg = [2 * (ph + GW) for _, _, ph in steps]
-    exp = sum(pg[i] * BASE + pf[i] * PERF for i in range(3)) + pf[0] * pf[1] * pf[2] * SPOT
-    spot = pf[0] * pf[1] * pf[2]
-    wide = [steps[i][0] for i in range(3) if pf[i] > TH['perfect_window_max_frac'] or pg[i] > TH['good_or_better_max_frac']]
+    exp = sum(pg[i] * BASE + pf[i] * PERF for i in range(NS)); spot = 1.0
+    for x in pf: spot *= x
+    exp += spot * SPOT
+    wide = [steps[i][0] for i in range(NS) if pf[i] > TH['perfect_window_max_frac'] or pg[i] > TH['good_or_better_max_frac']]
     r.add('difficulty', 'laundry_timing_windows_not_wide', 'PASS' if not wide else 'FAIL', {'perfect_window_frac': [N(x) for x in pf], 'good_or_better_frac': [N(x) for x in pg], 'limits': [TH['perfect_window_max_frac'], TH['good_or_better_max_frac']], 'wide_steps': wide}, 'L%s' % lnC)
     r.add('difficulty', 'laundry_random_tap_pay_is_low', 'PASS' if exp <= TH['random_tap_pay_max_frac_of_best'] * pmax else 'FAIL', {'random_tap_expected_pay': N(exp), 'best_pay': pmax, 'frac': N(exp / pmax), 'limit': TH['random_tap_pay_max_frac_of_best']}, 'L%s' % lnC)
-    r.add('difficulty', 'laundry_spotless_needs_three_perfects', 'PASS' if spot <= TH['random_spotless_max'] else 'FAIL', {'random_tap_spotless_chance': N(spot, 4), 'limit': TH['random_spotless_max']}, 'L%s' % lnC)
+    r.add('difficulty', 'laundry_spotless_needs_all_perfects', 'PASS' if spot <= TH['random_spotless_max'] else 'FAIL', {'random_tap_spotless_chance': spot, 'limit': TH['random_spotless_max']}, 'L%s' % lnC)
+    win = sum(pg) / NS; lo_w, hi_w = TH.get('laundry_win_rate_min', 0.40), TH.get('laundry_win_rate_max', 0.65)
+    r.add('difficulty', 'laundry_random_tap_win_rate_40_65', 'PASS' if lo_w <= win <= hi_w else 'FAIL', {'random_tap_good_or_better_rate': N(win, 3), 'random_tap_perfect_rate': N(sum(pf) / NS, 3), 'allowed': [lo_w, hi_w], 'note': 'a "win" is a step that is Good or Perfect; a random tap lands uniformly on the bar; Perfect alone is the narrow green zone'}, 'L%s' % lnC)
+    # the same ratio from the live rate() function, when the page is open
+    live = r.facts.get('laundry_live_win')
+    if live is not None: r.add('difficulty', 'laundry_live_rate_function_win_rate_40_65', 'PASS' if lo_w <= live['good_or_better'] <= hi_w else 'FAIL', live, 'FFF_LN.rate (10000 uniform needle positions per step)')
+    # step pace: every step the same speed, both loads
+    pace = sorted(set(round(T, 3) for _, T, _ in steps))
+    r.add('balance', 'laundry_steady_pace_both_loads', 'PASS' if len(pace) == 1 else 'FAIL', {'half_period_s_per_step': pace, 'loads': 'Whites steps 0-4 and Colors steps 5-9 must share one needle speed'}, 'L%s' % lnC)
     # Showdown (handheld rematch wagers): finite purses, caps
     pm = re.search(r"var HH_PURSE = \{([^}]*)\};", t); cm = re.search(r"var HH_CAP = \{([^}]*)\};", t)
     pa = re.search(r"Object\.assign\(HH_PURSE, \{([^}]*)\}\)", t); ca = re.search(r"Object\.assign\(HH_CAP, \{([^}]*)\}\)", t); o2 = re.search(r"var HH_ORDER2 = \[([^\]]*)\]", t)
@@ -65,17 +76,26 @@ def static_balance(r, S, doc, args):
     if not (purse and ch2): r.add('balance', 'showdown_constants_found', 'FAIL', 'HH_PURSE / HH_ORDER2 not parsed', ''); return
     tot = sum(purse[k] for k in ch2); caps = [cap[k] for k in ch2]
     r.facts['showdown'] = {'ch2_players': ch2, 'purses': {k: purse[k] for k in ch2}, 'caps': {k: cap[k] for k in ch2}, 'ch2_purse_total': tot, 'lines': S.lnm(pa)}
-    cyc = TH['assumed_laundry_cycle_sec']; mt = TH['assumed_showdown_match_sec']
+    mt = TH['assumed_showdown_match_sec']
+    meas = r.facts.get('laundry_measured') or {}
+    run_s = meas.get('mean_sec') or TH.get('measured_laundry_run_sec') or 27.0
+    over = TH.get('laundry_overhead_sec', 12)
+    cyc = run_s + over                                     # one shift: the run itself + walking up, Rei's offer and her line after (Work Again skips most of it)
+    spare_cyc = max(cyc, SPCOOL)                           # the spare tray is only back SPARE_COOL s after use
     hh_best = max(caps) * 60.0 / mt; hh_avg = (sum(caps) / len(caps)) * 60.0 / mt
-    lb = pmax * 60.0 / cyc; lr = exp * 60.0 / cyc; lo = OT * 60.0 / cyc
-    streets = r.facts.get('zones', 6); baskets = 1 + streets // 2
-    ltot = baskets * (pmax + POCK)
-    asm = 'ASSUMED [unverified]: one Laundry shift cycle = %ds (12 s run + talk/menu), one Showdown rematch = %ds; change with quests.json thresholds' % (cyc, mt)
+    lb = pmax * 60.0 / cyc; lr = exp * 60.0 / cyc; lo = SPCAP * 60.0 / spare_cyc
+    run_lo, run_hi = TH.get('laundry_run_sec_min', 25), TH.get('laundry_run_sec_max', 35)
+    src = ('MEASURED in this run: %d shifts with a typical-player bot, real clock, mean %.1f s' % (meas['n'], run_s)) if meas else ('quests.json measured_laundry_run_sec = %s s (recorded from a real-time measurement)' % run_s)
+    asm = '%s; + %d s walk-up / Rei talk per shift; Showdown rematch assumed %d s (quests.json)' % (src, over, mt)
     ref = 'GAME_BALANCE.md sect. 1.8 (Showdown) has no Coin Laundry figures' if not re.search(r'laundry|FFF_LN', doc, re.I) else 'see GAME_BALANCE.md'
-    r.add('balance', 'laundry_beats_showdown_per_minute_with_baskets', 'PASS' if lr > hh_best else 'FAIL', {'laundry_random_tap_yen_per_min': N(lr, 1), 'laundry_best_yen_per_min': N(lb, 1), 'showdown_best_yen_per_min': N(hh_best, 1), 'showdown_avg_cap_yen_per_min': N(hh_avg, 1), 'assumptions': asm}, 'L%s vs L%s' % (lnC, S.lnm(pa)))
-    r.add('balance', 'laundry_beats_showdown_per_minute_empty_shelf', 'PASS' if lo > hh_best else 'FAIL', {'laundry_overtime_yen_per_min': N(lo, 1), 'showdown_best_yen_per_min': N(hh_best, 1), 'note': 'with the shelf empty only OVERTIME_CAP=%d yen per shift is paid; the rule says "always", so decide whether the empty-shelf case counts' % OT, 'assumptions': asm}, 'L%s' % lnC)
-    r.add('balance', 'laundry_beats_showdown_over_the_chapter', 'PASS' if ltot > tot else 'FAIL', {'laundry_max_chapter_yen': ltot, 'how': '%d baskets (1 at opening + 1 per 2 of %d streets) x (best shift %d + pocket %d)' % (baskets, streets, pmax, POCK), 'showdown_ch2_purse_total': tot, 'ceiling_vs_ceiling': 'Showdown total needs winning every rematch at the bet cap; Laundry total needs a Spotless shift every basket', 'doc': ref}, 'L%s vs L%s' % (lnC, S.lnm(pa)))
-    r.add('balance', 'balance_doc_has_laundry_figures', 'PASS' if re.search(r'laundry|FFF_LN', doc, re.I) else 'WARN', 'docs/GAME_BALANCE.md must carry the Coin Laundry payout figures (the Laundry>Showdown rule has nothing to compare against there): ' + ref, 'docs/GAME_BALANCE.md')
+    margin = TH.get('laundry_chapter_margin', 1.25)
+    r.add('balance', 'laundry_shift_length_25_to_35_s', 'PASS' if run_lo <= run_s <= run_hi else 'FAIL', {'run_seconds': N(run_s, 1), 'allowed': [run_lo, run_hi], 'source': src}, 'L%s' % lnC)
+    r.add('balance', 'laundry_beats_showdown_per_minute_with_baskets', 'PASS' if lr > hh_best else 'FAIL', {'laundry_random_tap_yen_per_min': N(lr, 1), 'laundry_best_yen_per_min': N(lb, 1), 'showdown_best_yen_per_min': N(hh_best, 1), 'showdown_avg_cap_yen_per_min': N(hh_avg, 1), 'cycle_s': N(cyc, 1), 'assumptions': asm}, 'L%s vs L%s' % (lnC, S.lnm(pa)))
+    r.add('balance', 'laundry_beats_showdown_per_minute_empty_shelf', 'PASS' if lo > hh_best else 'FAIL', {'laundry_spare_basket_yen_per_min': N(lo, 1), 'showdown_best_yen_per_min': N(hh_best, 1), 'note': 'empty shelf: the lost-and-found tray pays at most %d yen and is back %d s of real time after use, so the best case is %d yen per %.0f s' % (SPCAP, SPCOOL, SPCAP, spare_cyc), 'assumptions': asm}, 'L%s' % lnC)
+    r.add('balance', 'laundry_beats_showdown_over_the_chapter', 'PASS' if ltot > tot else 'FAIL', {'laundry_max_chapter_yen': ltot, 'how': '%d baskets (%d at opening + 1 per street, %d streets) x best shift %d' % (baskets, OPENB, streets, pmax), 'showdown_ch2_purse_total': tot, 'ceiling_vs_ceiling': 'Showdown total needs winning every rematch at the bet cap; Laundry total needs a Spotless shift every basket', 'doc': ref}, 'L%s vs L%s' % (lnC, S.lnm(pa)))
+    r.add('balance', 'laundry_chapter_total_clears_showdown_with_margin', 'PASS' if ltot >= margin * tot else 'FAIL', {'laundry_max_chapter_yen': ltot, 'showdown_ch2_purse_total': tot, 'ratio': N(ltot / float(tot), 2), 'required_ratio': margin}, 'L%s' % lnC2)
+    docok = bool(re.search(r'laundry|FFF_LN', doc, re.I)) and bool(re.search(r'PAY_CAP 50|\u00a550 a shift|\u00a550 per shift', doc)) and bool(re.search(r'GGD-312', doc))
+    r.add('balance', 'balance_doc_has_laundry_figures', 'PASS' if docok else 'WARN', 'docs/GAME_BALANCE.md must carry the current Coin Laundry payout figures (2 loads x 5 steps, PAY_CAP 50, spare tray) and the GGD-312 changelog entry: ' + ref, 'docs/GAME_BALANCE.md')
 
 # ------------------------------------------------------------------ static: table games (standard section 7, the Club Kitsune bar; GGD-388 D5 3c)
 def _fn_body(text, name):
@@ -199,8 +219,8 @@ def static_tables(r, S, doc):
             edge = int(em.group(1)) if em else 0; cap = int(cm.group(1)) if cm else 0
             dm = re.search(e.get('doc_re', '$^'), doc, re.M); dsec = doc[dm.start():dm.start() + 6000] if dm else ''
             dok = bool(dsec and re.search(r'house', dsec, re.I) and re.search(r'cap', dsec, re.I) and ('%d%%' % edge in dsec) and ('\u00a5%d' % cap in dsec))
-            best = lf.get('max_per_shift'); pock = lf.get('pocket_cap', 0); baskets = 1 + int(r.facts.get('zones', 6)) // 2
-            ceil = baskets * ((best or 0) + pock)
+            best = lf.get('max_per_shift'); baskets = 1 + int(r.facts.get('zones', 6)) // 2      # nights = streets // 2 (nightNow), the +1 is the opening night
+            ceil = lf.get('chapter_ceiling') or 0
             under = bool(best) and cap <= best and baskets * cap < ceil
             chk('high_stakes_edge_cap_documented_under_laundry', edge > 0 and cap > 0 and dok and under, {'house_cut_pct': edge, 'nightly_cap_yen': cap, 'doc_section': bool(dm), 'doc_has_numbers': dok, 'laundry_best_basket': best, 'laundry_chapter_ceiling': ceil, 'table_chapter_ceiling': baskets * cap, 'nights': baskets, 'rule': 'cap <= best Laundry basket and nights x cap < the Laundry chapter ceiling (GAME_BALANCE section 7.5)'})
         else:
@@ -289,7 +309,8 @@ def static_ux(r, S, items):
     ln_ = S.find(r"var INSTR = 'Tap when the needle hits the green zone!'")
     r.add('minigame', 'laundry_tutorial_text_always_on_screen', 'PASS' if ln_ else 'FAIL', 'INSTR line is drawn in the header every shift; Rei also explains the game once (REI_INTRO, L.met)', 'L%s' % S.lnm(ln_))
     esc = S.find(r"function quit\(\) \{ if \(S\.ph === 'card'\) close\(\); else finish\(\); \}")
-    r.add('minigame', 'laundry_quit_path', 'PASS' if esc else 'WARN', 'Escape / the Leave button on the result card close it; during the 12 s run there is no on-screen quit control (phone players cannot quit mid-run)', 'L%s' % S.lnm(esc))
+    qb = S.find(r"quitB\.id = 'lnQuit'")
+    r.add('minigame', 'laundry_quit_path', 'PASS' if esc and qb else 'WARN', 'Escape, the on-screen Quit button (tap twice, id lnQuit, 150x46) and the Leave button on the result card (GGD-312)', 'L%s' % S.lnm(esc))
     kd = S.find(r"function kDown\(e\) \{ if \(!S\) return; var k = e\.key;")
     qh = S.find(r"if \(quitHit\(p\[0\], p\[1\]\)\) \{ quitRun\(\); return; \}"); qe = S.find(r"k === 'Escape'\) \{ e\.preventDefault\(\); e\.stopPropagation\(\); quitRun\(\);"); qd = S.find(r"function drawQuit\(\)")
     if qh and qe and qd: r.add('minigame', 'eatg_quit_path', 'PASS', 'GGD-378: an on-screen QUIT pill (drawQuit, hit box quitHit) and Escape end any eating/drinking run: stop eating now and keep what you ate (before the first input it is the normal effect)', 'L%s' % S.lnm(qh))
@@ -392,6 +413,32 @@ async def eatg_probe(pg, item, mode, outd, shot=None):
     await J(pg, "try{EATG.close()}catch(e){};1"); await pg.wait_for_timeout(300)
     return out
 
+BOT_JS = """(function(){clearInterval(window.__lnB);window.__lnB=setInterval(function(){var R=window.FFF_LN&&FFF_LN.run;if(!R)return;var S=R.S;if(S.ph!=='run'){S.__tg=null;return}
+ if(S.__tg==null||S.__stp!==S.step){S.__stp=S.step;var c=Math.random()<0.5?0.5:1.5;var z=(Math.random()+Math.random()+Math.random()+Math.random()-2)*0.045*1.7;S.__tg=c+z;}
+ if(S.nt>=S.__tg){S.__tg=null;R.hit();}},8);return 1})()"""
+
+async def measure_laundry(r, pg, n=3):
+    """real-clock measurement of a whole shift: a typical-player bot taps a centre crossing (first or second pass, +-45 ms) on every step; durations are the game's own S.res.sec"""
+    await J(pg, X.CALM)
+    live = jl(await J(pg, "JSON.stringify((function(){var o={n:0,g:0,p:0};for(var s=0;s<FFF_LN.STEPS.length;s++)for(var k=0;k<10000;k++){var q=FFF_LN.rate(k/9999,s);o.n++;if(q!=='miss')o.g++;if(q==='perfect')o.p++}return {good_or_better:Math.round(o.g/o.n*1000)/1000,perfect:Math.round(o.p/o.n*1000)/1000,samples:o.n}})())"))
+    r.facts['laundry_live_win'] = live
+    secs = []; pays = []; perf = []; good = []
+    for k in range(n):
+        ok = await J(pg, "(function(){try{FFF_LN.unlock('qc');var L=c2S().e.ln;L.b=3;return FFF_LN.start('shift')?1:0}catch(e){return 'err:'+e.message}})()")
+        if str(ok) != '1': break
+        await pg.wait_for_timeout(600); await J(pg, BOT_JS)
+        t = 0
+        while t < 70000:
+            await pg.wait_for_timeout(500); t += 500
+            if await J(pg, "!!(FFF_LN.run&&FFF_LN.run.S&&FFF_LN.run.S.ph==='card')") is True: break
+        await J(pg, "clearInterval(window.__lnB);1")
+        fin = jl(await J(pg, "JSON.stringify((function(){var S=FFF_LN.run&&FFF_LN.run.S;return S&&S.res?{sec:S.res.sec,pay:S.res.pay,perfect:S.res.perfect,done:S.res.done,grade:S.res.grade}:null})())"))
+        if fin: secs.append(fin['sec']); pays.append(fin['pay']); perf.append(fin['perfect']); good.append(fin['done'])
+        await J(pg, X.CALM)
+    if secs:
+        r.facts['laundry_measured'] = {'n': len(secs), 'secs': secs, 'mean_sec': sum(secs) / len(secs), 'mean_pay': sum(pays) / len(pays), 'mean_perfect_of_10': sum(perf) / len(perf), 'mean_on_target_of_10': sum(good) / len(good), 'pays': pays}
+    else: r.add('minigame', 'laundry_measured_run', 'FAIL', 'could not run a measured shift')
+
 async def run_minigames(r, pg, S, items, args, outd, only=None):
     reps = ['shoyu', 'kitsune', 'blend', 'iced', 'fizz', 'energy', 'onigiri', 'karaage']
     if only: reps = [only]
@@ -442,11 +489,11 @@ async def run_minigames(r, pg, S, items, args, outd, only=None):
         if res == 'ok':
             await J(pg, "window.__lnM=setInterval(function(){try{FFF_LN.run.hit()}catch(e){}},70);1")
             t = 0
-            while t < 20000:
+            while t < 45000:
                 await pg.wait_for_timeout(300); t += 300
                 if await J(pg, "!!(FFF_LN.run&&FFF_LN.run.S&&FFF_LN.run.S.ph==='card')") is True: break
             await J(pg, "clearInterval(window.__lnM);1")
-            fin = jl(await J(pg, "JSON.stringify((function(){var S=FFF_LN.run&&FFF_LN.run.S;return S&&S.res?{pay:S.res.pay,spot:S.res.spot,perfect:S.res.perfect,rows:S.res.rows&&S.res.rows.map(function(x){return x.r})}:null})())"))
+            fin = jl(await J(pg, "JSON.stringify((function(){var S=FFF_LN.run&&FFF_LN.run.S;return S&&S.res?{pay:S.res.pay,spot:S.res.spotless,perfect:S.res.perfect,rows:S.res.rows&&S.res.rows.map(function(x){return x.r})}:null})())"))
             best = r.facts['laundry']['max_per_shift']
             r.facts['laundry_mash_run'] = fin
             r.add('difficulty', 'laundry_mashing_does_not_pay_best', 'PASS' if fin and fin.get('pay', 99) < best else 'FAIL', {'mashed_shift': fin, 'best': best}, 'LN.run.hit')
@@ -509,6 +556,7 @@ async def main():
                     await run_quests(r, pg, S, doc, a.quest); r.ran.append('quests: every C2Q id probed (c2QT per step, c2QSync, JSON save round trip, done, old save without the key)')
                     await J(pg, "root.__QCZ=FFF_QS.ZONES.length;1")
                     r.facts['zones'] = r.facts.get('zones') or 6
+                if a.only in (None, 'balance') and not a.quest and not a.minigame: await measure_laundry(r, pg); r.ran.append('laundry: %d real-clock shifts played by a typical-player bot (Good/Perfect centre-crossing taps +-45 ms); rate() sampled 10000 x 10 steps' % ((r.facts.get('laundry_measured') or {}).get('n', 0)))
                 static_balance(r, S, doc, a)
                 static_tables(r, S, doc); r.ran.append('tables: every card or table game against the Club Kitsune bar (standard section 7)')
                 if a.only in (None, 'minigames') and not a.quest:

@@ -3802,5 +3802,43 @@
   "props": [
    {"id": "gen_stool", "room": "waga", "bbox": [1048, 676, 54, 52], "foot": [1050, 696, 50, 30], "is": "small round wooden stool", "reads_as": ["round seat top with wood-grain rings", "three splayed legs", "cross rung"], "key": true}
   ]
+ },
+ "coin_laundry": {
+  "name": "Coin Laundry (Gym Lane, Rei)",
+  "type": "shop",
+  "owner": "",
+  "entry": "laundry",
+  "town_spot": "ln_e_door",
+  "seed_rooms": [
+   "laundry"
+  ],
+  "crew": "^$",
+  "boss": "",
+  "state_keys": [],
+  "props": [
+   {
+    "id": "ln_counter",
+    "room": "laundry",
+    "bbox": [
+     804,
+     300,
+     272,
+     108
+    ],
+    "foot": [
+     804,
+     332,
+     272,
+     76
+    ],
+    "is": "reception counter (受付 COUNTER) with the coin changer, four basket spots and the lost-and-found tray",
+    "reads_as": [
+     "wood counter top with baskets",
+     "front panel with the COUNTER sign",
+     "coin changer on the left end"
+    ],
+    "key": true
+   }
+  ]
  }
 }
