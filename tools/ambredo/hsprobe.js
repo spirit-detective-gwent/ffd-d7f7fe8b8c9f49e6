@@ -1,0 +1,26 @@
+/* ambredo/hsprobe.js (@@HEROSIZE v5): injected by amrec.py (env HSCHK=1) and scale_check.py. Logs every hero (Ryo / Aoi) rig draw of the ambush and
+ * Alley Cat engines: the effective draw scale (game px per rig unit = o.k * F.HSC), the hero-only figure height and his head height (hair top to chin,
+ * game px), and whether the pose is upright. Also measures the in-game standing sprite (idle walk cell) height and head height of the active hero.
+ * window.__HSL = [[t, who, kEff, H, head, upright, lean, nod, tilt, |sin A| (1 = side view), turn], ...]; window.__HSREF = {who: {H, head}}. */
+(function(){ if (window.__HSP) return 1; window.__HSP = 1; window.__HSL = []; function hook(R) { if (!R || !R.curWho || R.__hsprobe) return; R.__hsprobe = 1; /* the rig can be rebuilt (character switch): every new one gets hooked */
+ var f0 = R.figure, OC = document.createElement('canvas'), Z = 4; OC.width = 260 * Z; OC.height = 260 * Z; var x = OC.getContext('2d', { willReadFrequently: true });
+ function skin(d, i) { var r = d[i], g = d[i + 1], b = d[i + 2]; return d[i + 3] > 200 && r > 205 && g > 145 && b > 105 && r - b > 50 && r - g > 20; }
+ window.__HSSKIN = skin;
+ function bb(c, g2, mask, sk) { var w = c.width, h = c.height, d = g2.getImageData(0, 0, w, h).data, y0 = 1e9, y1 = -1, x0 = 1e9, x1 = -1;
+  for (var y = 0; y < h; y++) for (var xx = 0; xx < w; xx++) if (d[(y * w + xx) * 4 + 3] > 100 && (!mask || mask(xx, y)) && (!sk || skin(d, (y * w + xx) * 4))) { if (y < y0) y0 = y; if (y > y1) y1 = y; if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; }
+  return y1 < 0 ? null : { y0: y0, y1: y1, x0: x0, x1: x1 }; }
+ window.__HSB = 0;
+ R.figure = function (g, P, o) { var who = R.curWho(); if (!window.__HSB && (who === 'RYO' || who === 'AOI') && o && P && R.HSC && R.HSC[who] > 0) { try { window.__HSB = 1;
+   var s = R.hsOf(), ke = (o.k || 1) * s, o2 = { A: o.A, cx: 130, gy: 230, k: o.k, pitch: o.pitch || 0 }; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, OC.width, OC.height); x.setTransform(Z, 0, 0, Z, 0, 0);
+   var I0 = R.raIdle ? R.raIdle(0) : null, P2 = P; if (I0) { P2 = {}; for (var q in P) P2[q] = P[q]; ['arm', 'arms', 'hand', 'hands', 'grip', 'hold', 'prop'].forEach(function (q) { if (q in I0) P2[q] = I0[q]; else delete P2[q]; }); } /* arms at rest so a hand near the face can't count as face skin */
+          R.figure(x, P2, o2); var b = bb(OC, x), J = R.joints(P), hr = R.VARS[who].S.headR * s, hd = J.head, A = o.A || 0, hx = 130 + (hd[0] * Math.cos(A) + hd[2] * Math.sin(A)) * o.k, hy = 230 - hd[1] * o.k, head = null;
+   if (b) { var win = function (px, py) { return Math.abs(px / Z - hx) < 1.6 * hr * o.k && py / Z < hy + 1.6 * hr * o.k && py / Z > hy - 1.9 * hr * o.k; }, hb = bb(OC, x, win); if (hb) { var dd = x.getImageData(0, 0, OC.width, OC.height).data, W2 = OC.width, rs = [], cy = Math.round(hy * Z); for (var yy = hb.y0; yy < Math.min(OC.height, Math.round((hy + 1.6 * hr * o.k) * Z)); yy++) { var n = 0; for (var xx = Math.max(0, Math.round((hx - 1.6 * hr * o.k) * Z)); xx < Math.min(W2, Math.round((hx + 1.6 * hr * o.k) * Z)); xx++) if (skin(dd, (yy * W2 + xx) * 4)) n++; rs.push(n >= 2 ? 1 : 0); }
+     var bl = [], st = -1; rs.forEach(function (v, i) { if (v && st < 0) st = i; if ((!v || i === rs.length - 1) && st >= 0) { bl.push([st, v ? i : i - 1]); st = -1; } }); var mg = []; bl.forEach(function (q) { if (mg.length && q[0] - mg[mg.length - 1][1] <= Z + 1) mg[mg.length - 1][1] = q[1]; else mg.push(q.slice()); });
+     var best = null, bd = 1e9; mg.forEach(function (q) { var y0 = hb.y0 + q[0], y1 = hb.y0 + q[1], dd2 = cy < y0 ? y0 - cy : cy > y1 ? cy - y1 : 0; if (dd2 < bd) { bd = dd2; best = y1; } }); if (best != null && bd < 1.2 * hr * o.k * Z) head = (best + 1 - hb.y0) / Z; } } /* hair top to chin: the end of the face light-skin block nearest the head centre */ /* hair top to chin (the lowest face-skin row) */
+   var lg = P.leg || {}, up = Math.abs(P.lean || 0) < 0.12 && !(P.air > 0.5) && ['L', 'R'].every(function (sd) { var l = lg[sd] || {}; return Math.abs(l.t || 0) < 0.25 && (l.k || 0) < 0.3; });
+   window.__HSL.push([Math.round(performance.now()), who, +ke.toFixed(4), b ? +((b.y1 + 1 - b.y0) / Z).toFixed(2) : null, head != null ? +head.toFixed(2) : null, up ? 1 : 0, +(P.lean || 0).toFixed(2), +(P.nodN || 0).toFixed(2), +(P.tilt || 0).toFixed(2), +Math.abs(Math.sin(o.A || 0)).toFixed(2), +(P.turn || 0).toFixed(2)]);
+  } catch (e) { window.__HSL.push(['err', String(e && e.message)]); } finally { window.__HSB = 0; } }
+  return f0.apply(this, arguments); }; }
+ function hook2() { var F = FFF_TD3.rig(), R2 = F && F.AMB2 && F.AMB2.ryo2 && F.AMB2.ryo2(); if (!R2 || R2.__hsprobe) return; R2.curWho = function () { return 'RYO'; }; R2.hsOf = function () { return 1 / (F.AMB2.r2h(R2) || 1); }; R2.HSC = { RYO: 1 }; R2.joints0 = R2.joints; hook(R2); } /* the CQC Ryo is a second rig: its scale is logged in main-rig units */
+ hook(FFF_TD3.rig()); setInterval(function () { try { hook(FFF_TD3.rig()); hook2(); } catch (e) {} }, 100);
+ return 1; })()
