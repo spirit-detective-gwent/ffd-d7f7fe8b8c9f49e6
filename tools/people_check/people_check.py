@@ -20,6 +20,8 @@ ap.add_argument('--site', default=os.path.abspath(os.path.join(HERE, '..', '..')
 ap.add_argument('--out', default=None)
 ap.add_argument('--quick', action='store_true', help='skip the interior sweep, the fight-load test and the takeover re-sweeps')
 ap.add_argument('--rooms', default='', help='comma list of room keys to limit the interior sweep')
+ap.add_argument('--art-only', action='store_true', help='file checks only (E5, A9 grown-man read, C1 possessed iris): no browser, about 20 s; writes people_report.md')
+ap.add_argument('--a9-files', nargs='*', default=None, help='measure these close-up files with the A9 rule and print the result (e.g. prep art before install), then exit')
 A = ap.parse_args()
 SITE = A.site; HTML = A.html or os.path.join(SITE, 'index.html')
 OUT = A.out or os.path.join(HERE, 'out', 'ch' + A.chapter); os.makedirs(OUT, exist_ok=True)
@@ -162,6 +164,38 @@ async def crop_sprites(pg, c):
             open(os.path.join(SPR, re.sub(r'[^A-Za-z0-9_]', '_', w) + '.png'), 'wb').write(png); SHOT.add(w)
         except Exception as ex: pass
 
+# --- A9 grown-man read + C1 possessed iris (GGD-409, Erik t2643u, Dec 16 2026): file checks, run before the browser starts (also in --quick) ---
+import a9lib
+def art_checks():
+    alias = CH.get('a7_look_alias', {}); ok = set(CH.get('grown_ok', [])); skip = set(CH.get('a9_not_adult', []))
+    for art in a7_art_ids(SITE):
+        if art in alias or art in skip: continue
+        p = os.path.join(SITE, 'world', 'zhi', 'f351_%s_hi.webp' % art)
+        if not os.path.isfile(p): continue          # A7 reports the missing set
+        m = a9lib.a9_measure(p)
+        if art in ok: P('A9'); F('A9 grown_ok (Erik signed off)', 'auto', 'info', art, 'enemy', 'f351_%s_hi: %s' % (art, m)); continue
+        if m['state'] == 'grown': P('A9')
+        elif m['state'] == 'boy': F('A9 fight face reads as a boy', 'auto', 'fail', art, 'enemy', 'f351_%s_hi over the limit on %s: eyeH %s (max %s), irisH %s (max %s), eyeFW %s (max %s). Redraw with an adult head (GGD-409 bar: Flip / Gouki), or list it in chapters.json grown_ok once Erik signs it off' % (art, ','.join(m['over']), m['eyeH'], a9lib.A9_LIMITS['eyeH'], m['irisH'], a9lib.A9_LIMITS['irisH'], m['eyeFW'], a9lib.A9_LIMITS['eyeFW']))
+        else: F('A9 eyes not measurable', 'auto', 'warn', art, 'enemy', 'f351_%s_hi: %s; judge the sheet by eye, then add it to chapters.json grown_ok if Erik signs it off' % (art, m.get('why')))
+    iok = set(CH.get('poss_iris_ok', []))
+    for f in sorted(glob.glob(os.path.join(SITE, 'portraits', '*_possessed*.webp'))):
+        pid = re.sub(r'_possessed(_hi)?\.webp$', '', os.path.basename(f))
+        if pid in iok: continue
+        if os.path.basename(f).endswith('_possessed.webp') and os.path.isfile(f.replace('_possessed.webp', '_possessed_hi.webp')): continue
+        m = a9lib.c1_iris(f)
+        if m['state'] == 'iris': F('C1 possessed portrait shows irises', 'auto', 'warn', pid, 'portraits/' + os.path.basename(f), 'glowing eyes are small round irises with the eye white around them %s; a possessed bust shows an empty glow that fills the eye (PEOPLE_STANDARD Core 7)' % m['eyes'])
+        else: P('C1 iris')
+def art_report():
+    md = ['# People check (art only): Chapter %s' % A.chapter, '', 'File checks E5, A9, C1 iris on %s. Report-only.' % SITE, '']
+    for sev in ('fail', 'warn', 'info'):
+        fs = [f for f in FIND if f['sev'] == sev]; md.append('## %s (%d)' % (sev.upper(), len(fs)))
+        for f in sorted(fs, key=lambda f: (f['rule'], f['who'])): md.append('- [%s] **%s** @ %s: %s' % (f['rule'], f['who'], f['where'], f['detail']))
+        md.append('')
+    md.append('## Passes'); md += ['- %s: %d' % (k, v) for k, v in sorted(PASS.items())]
+    open(os.path.join(OUT, 'people_report.md'), 'w').write('\n'.join(md))
+    json.dump({'passes': PASS, 'findings': FIND}, open(os.path.join(OUT, 'people_report.json'), 'w'), indent=1)
+    print('DONE art-only: fail=%d warn=%d info=%d -> %s' % tuple([len([f for f in FIND if f['sev'] == s_]) for s_ in ('fail', 'warn', 'info')] + [OUT]))
+
 async def main():
     from playwright.async_api import async_playwright
     errs = []; t0 = time.time()
@@ -176,6 +210,8 @@ async def main():
         for k in dict.fromkeys(e5):
             if k in BB['types'] or k in BB.get('game_ids', {}): P('E5')
             else: F('E5 enemy has no body build', 'auto', 'fail', k, 'chapters.json', '%s is not in tools/body_builds/builds.json (types or game_ids): tag it Student / Adult / Heavy / Giant and make it fit (sprite_check C13); a new build needs Erik\'s OK' % k)
+    art_checks()
+    if A.art_only: art_report(); return
     async with async_playwright() as p:
         srv, b, ctx, pg = await boot_ch2(p, SITE, HTML, errs)
         L('booted Chapter', A.chapter, 'port', srv.server_address[1])
@@ -615,4 +651,7 @@ async def main():
     md.append('## Manual items (not automated)'); md += ['- ' + m for m in CH['manual']]
     open(os.path.join(OUT, 'people_report.md'), 'w').write('\n'.join(md))
     L('DONE findings: fail=%d warn=%d info=%d' % tuple(len([f for f in FIND if f['sev'] == s_]) for s_ in ('fail', 'warn', 'info')), '->', OUT)
-asyncio.run(main())
+if A.a9_files is not None:
+    for f_ in A.a9_files: print(os.path.basename(f_), a9lib.a9_measure(f_))
+else:
+    asyncio.run(main())

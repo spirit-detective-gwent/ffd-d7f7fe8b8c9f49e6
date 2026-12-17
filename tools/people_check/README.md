@@ -56,6 +56,8 @@ From the game's own data, never a hard-coded list: `FFF_ROSTER` (outdoor residen
 | E3 | enemy has its own move or an Elite move | auto |
 | E4 | enemy or boss is named in `GAME_BALANCE.md` | auto, names only |
 | E5 | every enemy type in `chapters.json` (factions enemy + variants + `enemy_types`) has a body build in `tools/body_builds/builds.json` (types or game_ids); runs before the browser starts, also in `--quick` | auto |
+| A9 | Ch2 enemy fight face (`world/zhi/f351_<id>_hi.webp`) reads as a grown man: eye height <= 0.024 H, iris height <= 0.013 H, eye width <= 0.20 of face width; FAIL over, WARN if unmeasurable; `grown_ok` / `a9_not_adult` in chapters.json; runs before the browser, also `--quick` / `--art-only`; `--a9-files` measures given files | auto |
+| C1 iris | possessed portrait shows an iris instead of an empty glow (lit blob narrower than 0.19 of the eye distance); WARN; `poss_iris_ok` in chapters.json | auto |
 | H1 | Showdown challenger box gold while they have money | auto |
 | H2 | a hand-held item is unique to one person; the only repeat allowed is a boss's possessed look on that boss's own citizens (Gōda's basket, Jin's coins). Painted-in items are listed in chapters.json painted_held | auto |
 

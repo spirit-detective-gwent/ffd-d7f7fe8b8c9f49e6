@@ -153,6 +153,23 @@
    "c2_bath_attendant",
    "c2_toll_lookout"
   ],
-  "enemy_types_doc": "Enemy types that are not a faction's main enemy or variant (job enemies, crews). With factions enemy + variants they are the E5 list: each must have a build in tools/body_builds/builds.json. Add every new enemy type here."
+  "enemy_types_doc": "Enemy types that are not a faction's main enemy or variant (job enemies, crews). With factions enemy + variants they are the E5 list: each must have a build in tools/body_builds/builds.json. Add every new enemy type here.",
+  "grown_ok": [
+   "n13flipR",
+   "c2_card_sharp",
+   "mb2_arcade",
+   "c2_suitN1"
+  ],
+  "grown_ok_doc": "A9 (GGD-409, Erik t2643u, Dec 16 2026): ZHI art ids whose fight face Erik signed off as reading as a grown man. They PASS A9 whatever the measurement says (Flip wears sunglasses so his eyes cannot be measured; Card-Sharp is an old man with big irises). Add an id only after Erik approves its sheet.",
+  "a9_not_adult": [
+   "gw_tsuge",
+   "gw_chan",
+   "gw_hand",
+   "gw_port",
+   "cafe_stu"
+  ],
+  "a9_not_adult_doc": "A9 scope: Chapter 2 adult enemies only. These art ids are Chapter 1 people (Gym Tower, the Hollow Student) and are not judged by A9.",
+  "poss_iris_ok": [],
+  "poss_iris_ok_doc": "C1 iris (GGD-409, Erik t2643u): portrait paint ids whose possessed bust Erik accepted even though it shows a glowing iris instead of an empty glow. Empty by default."
  }
 }
