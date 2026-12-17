@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Aoi sword SFX audition renderer (Fox Fire Fist). Erik t1275u.
+"""Aoi sword SFX audition renderer (The Blade and the Flame). Erik t1275u.
 Layers: the game's own sword recordings (slash/slash_b/slash_c/whoosh*/katana_unsheathe/boom, already in the build
 and credited) re-pitched, plus original numpy-synthesized layers (thump, body, metal ring, swells). No new outside samples.
 Output: /workspace/aoi-sfx/*.mp3 (44.1 kHz mono, 128 kbps) levelled to the first strike."""

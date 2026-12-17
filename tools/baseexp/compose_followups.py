@@ -86,7 +86,7 @@ def text(xy, t, f=F18, fill=INK):
     d.text(xy, t, fill=fill, font=f)
 
 y = 14
-text((pad, y), "Fox Fire Fist  ·  baseexp follow-ups  (t583u / t587u / t588u)", F26, GOLD)
+text((pad, y), "The Blade and the Flame  ·  baseexp follow-ups  (t583u / t587u / t588u)", F26, GOLD)
 y += 32
 text((pad, y), "Before = earlier baseexp build (standing guard, empty hurdle rooms, old carry).   After = this commit (patrol loop, spotted = 5, sneak = solo, 2–3 roamers, back-carry).", F14, MUTED)
 y += 28

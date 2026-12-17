@@ -20,7 +20,7 @@ c. **Falls are continuous and end flat.** A fall is one continuous, physically b
 d. **Each move has its own reaction.** No two moves share the same reaction or fall; each is drawn from its own reference (REFS.md).
 
 Standing rules still apply: hero visible the whole move; enemy participates, never a stiff plank; no fades; flashes warm and capped at about
-0.28 alpha, never white; no decorative FX (rings, starbursts, slash lines, fox fire, name cards); non-lethal; Aoi's sword stays sheathed and her
+0.28 alpha, never white; no decorative FX (rings, starbursts, slash lines, flame FX, name cards); non-lethal; Aoi's sword stays sheathed and her
 face visible; outfits only; shading and outline like the normal character art; hit-stop, push-in and shake are fine. Alley Cat timing, reach,
 HP table, slow-mo and hit-cue timing are fixed. No Chapter 3 enemies. sprite_check C1 to C13 0 FAIL, no exemptions.
 

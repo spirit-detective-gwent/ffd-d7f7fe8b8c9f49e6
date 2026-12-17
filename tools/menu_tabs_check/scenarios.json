@@ -381,7 +381,7 @@
   },
   {
    "id": "baseline.equip.ch1_outfit_locked",
-   "title": "Equipment (Ch1): the OUTFIT slot is locked until Chapter Two",
+   "title": "Equipment (Ch1): the OUTFIT slot is locked and says outfits unlock later (no chapter named)",
    "fixture": "pub__ch1_done",
    "presets": [],
    "tab": "equip",
@@ -395,6 +395,10 @@
      "expect": [
       {
        "type": "text_has",
+       "re": "Outfits unlock later"
+      },
+      {
+       "type": "text_not",
        "re": "Chapter Two"
       }
      ]
@@ -614,9 +618,9 @@
    ]
   },
   {
-   "known_issue": true,
+   "known_issue": false,
    "tags": [
-    "known"
+    "fixed"
    ],
    "id": "bond.moments_listed",
    "severity": "must",
@@ -658,12 +662,13 @@
      "re": "\\d of \\d|deeds?|saved",
      "name": "outcome text shown"
     }
-   ]
+   ],
+   "fixed_on": "2026-12-17"
   },
   {
-   "known_issue": true,
+   "known_issue": false,
    "tags": [
-    "known"
+    "fixed"
    ],
    "id": "bond.jin_penalty_visible",
    "severity": "must",
@@ -692,12 +697,13 @@
      "re": "ramen|Tetsuo|karaoke|izakaya|Ponta",
      "name": "names the affected shop"
     }
-   ]
+   ],
+   "fixed_on": "2026-12-17"
   },
   {
-   "known_issue": true,
+   "known_issue": false,
    "tags": [
-    "known"
+    "fixed"
    ],
    "id": "bond.spirit_conditioning_copy",
    "severity": "must",
@@ -724,12 +730,13 @@
      "re": "Ch 3\\+",
      "name": "no \"Ch 3+\""
     }
-   ]
+   ],
+   "fixed_on": "2026-12-16"
   },
   {
-   "known_issue": true,
+   "known_issue": false,
    "tags": [
-    "known"
+    "fixed"
    ],
    "id": "bond.next_level_preview",
    "severity": "polish",
@@ -745,12 +752,13 @@
      "re": "Next at Lv|Next level|Next unlock|[Ee]arn Bond XP|[Hh]ow to earn",
      "name": "next unlock / how to earn"
     }
-   ]
+   ],
+   "fixed_on": "2026-12-16"
   },
   {
-   "known_issue": true,
+   "known_issue": false,
    "tags": [
-    "known"
+    "fixed"
    ],
    "id": "equip.doll_shows_outfit_ryo",
    "severity": "must",
@@ -768,12 +776,13 @@
      "type": "doll_art",
      "expect": "cb_ryo_hoodie_ryo_plain"
     }
-   ]
+   ],
+   "fixed_on": "2026-12-16"
   },
   {
-   "known_issue": true,
+   "known_issue": false,
    "tags": [
-    "known"
+    "fixed"
    ],
    "id": "equip.doll_shows_outfit_aoi",
    "severity": "must",
@@ -796,12 +805,13 @@
      "type": "doll_art",
      "expect": "cb_aoi_hoodie_aoi_blade"
     }
-   ]
+   ],
+   "fixed_on": "2026-12-16"
   },
   {
-   "known_issue": true,
+   "known_issue": false,
    "tags": [
-    "known"
+    "fixed"
    ],
    "id": "equip.outfit_sheet_contrast",
    "severity": "must",
@@ -832,7 +842,8 @@
      "min": 4.5,
      "name": "tile caption contrast"
     }
-   ]
+   ],
+   "fixed_on": "2026-12-16"
   },
   {
    "known_issue": true,
@@ -840,6 +851,7 @@
     "known"
    ],
    "id": "equip.outfit_sheet_thumbnails",
+   "known_note": "Stays KNOWN on purpose (Dec 16 2026): sukajan and yankiis doll art landed (doll-art ffed53c3), so 4 of the 6 preset outfits now have tile art. Harbor Peacoat and Oilskin Slicker are Chapter 3 outfits and Ch3 work is on hold, so their art is not made yet.",
    "severity": "must",
    "title": "Equipment: each Outfit tile has a thumbnail and the OF_D description",
    "issue": "REPORT 3.2 Equipment",
@@ -870,9 +882,9 @@
    ]
   },
   {
-   "known_issue": true,
+   "known_issue": false,
    "tags": [
-    "known"
+    "fixed"
    ],
    "id": "equip.outfit_sheet_close_button",
    "severity": "must",
@@ -897,7 +909,8 @@
      "mode": "any",
      "name": "close control size"
     }
-   ]
+   ],
+   "fixed_on": "2026-12-16"
   },
   {
    "known_issue": true,
@@ -921,9 +934,9 @@
    ]
   },
   {
-   "known_issue": true,
+   "known_issue": false,
    "tags": [
-    "known"
+    "fixed"
    ],
    "id": "bag.legacy_patch_no_nan",
    "severity": "must",
@@ -956,12 +969,13 @@
      "type": "text_not",
      "value": "NaN%"
     }
-   ]
+   ],
+   "fixed_on": "2026-12-16"
   },
   {
-   "known_issue": true,
+   "known_issue": false,
    "tags": [
-    "known"
+    "fixed"
    ],
    "id": "bag.ch2_footer_not_vending",
    "severity": "must",
@@ -978,12 +992,13 @@
      "type": "text_not",
      "value": "It is not stored"
     }
-   ]
+   ],
+   "fixed_on": "2026-12-16"
   },
   {
-   "known_issue": true,
+   "known_issue": false,
    "tags": [
-    "known"
+    "fixed"
    ],
    "id": "bag.use_bar_sticky",
    "severity": "must",
@@ -1017,7 +1032,8 @@
      "min": 40,
      "axis": "height"
     }
-   ]
+   ],
+   "fixed_on": "2026-12-16"
   },
   {
    "known_issue": true,
@@ -1054,9 +1070,9 @@
    ]
   },
   {
-   "known_issue": true,
+   "known_issue": false,
    "tags": [
-    "known"
+    "fixed"
    ],
    "id": "bag.list_grouped",
    "severity": "should",
@@ -1085,12 +1101,13 @@
      "type": "text_has",
      "re": "Food"
     }
-   ]
+   ],
+   "fixed_on": "2026-12-16"
   },
   {
-   "known_issue": true,
+   "known_issue": false,
    "tags": [
-    "known"
+    "fixed"
    ],
    "id": "bag.ch1_no_ch2_spoilers",
    "severity": "should",
@@ -1107,12 +1124,13 @@
      "type": "text_not",
      "value": "Chapter 2"
     }
-   ]
+   ],
+   "fixed_on": "2026-12-16"
   },
   {
-   "known_issue": true,
+   "known_issue": false,
    "tags": [
-    "known"
+    "fixed"
    ],
    "id": "settings.back_returns_to_menu",
    "severity": "must",
@@ -1139,12 +1157,13 @@
      "expr": "!!document.querySelector('#wpause.on.home')",
      "label": "Menu (#wpause.on.home) is showing after Back"
     }
-   ]
+   ],
+   "fixed_on": "2026-12-16"
   },
   {
-   "known_issue": true,
+   "known_issue": false,
    "tags": [
-    "known"
+    "fixed"
    ],
    "id": "settings.saves_has_older_autosaves",
    "severity": "must",
@@ -1174,12 +1193,13 @@
      "type": "text_has",
      "value": "Older autosaves"
     }
-   ]
+   ],
+   "fixed_on": "2026-12-16"
   },
   {
-   "known_issue": true,
+   "known_issue": false,
    "tags": [
-    "known"
+    "fixed"
    ],
    "id": "settings.build_version_line",
    "severity": "must",
@@ -1209,12 +1229,13 @@
      "expr": "(function(){var m=/v(\\d+)\\.(\\d+)\\.(\\d+)/.exec(document.querySelector('#settings').innerText);return !!m&&('v'+m[1]+m[2]+m[3])===String(window.FFF_BUILD)})()",
      "label": "visible version matches FFF_BUILD"
     }
-   ]
+   ],
+   "fixed_on": "2026-12-16"
   },
   {
-   "known_issue": true,
+   "known_issue": false,
    "tags": [
-    "known"
+    "fixed"
    ],
    "id": "settings.all_sound_off_dims_sliders",
    "severity": "should",
@@ -1244,12 +1265,13 @@
      "expr": "(function(){var m=document.getElementById('musRange');return !!m&&(m.disabled||parseFloat(getComputedStyle(m).opacity)<0.9||getComputedStyle(m).pointerEvents==='none'||!!m.closest('.dim,.off,[aria-disabled=true]'))})()",
      "label": "music slider dimmed/disabled when All sound is off"
     }
-   ]
+   ],
+   "fixed_on": "2026-12-16"
   },
   {
-   "known_issue": true,
+   "known_issue": false,
    "tags": [
-    "known"
+    "fixed"
    ],
    "id": "settings.gameplay_tab_not_empty",
    "severity": "polish",
@@ -1272,12 +1294,13 @@
      "expr": "document.querySelectorAll('#settings .set-tabs [data-a=stab]').length<=3||document.querySelectorAll('#settings .set-game .set-row').length>=3",
      "label": "<=3 tabs or >=3 Gameplay rows"
     }
-   ]
+   ],
+   "fixed_on": "2026-12-16"
   },
   {
-   "known_issue": true,
+   "known_issue": false,
    "tags": [
-    "known"
+    "fixed"
    ],
    "id": "player.shows_techniques_and_medallions",
    "severity": "should",
@@ -1301,12 +1324,13 @@
      "re": "[Mm]edallion|[Ss]eals? ?\\d|\\d ?/ ?4",
      "name": "medallion progress"
     }
-   ]
+   ],
+   "fixed_on": "2026-12-16"
   },
   {
-   "known_issue": true,
+   "known_issue": false,
    "tags": [
-    "known"
+    "fixed"
    ],
    "id": "player.xp_line_labeled",
    "severity": "should",
@@ -1321,12 +1345,13 @@
      "type": "text_has",
      "re": "Bond (Lv|Level|XP)"
     }
-   ]
+   ],
+   "fixed_on": "2026-12-16"
   },
   {
-   "known_issue": true,
+   "known_issue": false,
    "tags": [
-    "known"
+    "fixed"
    ],
    "id": "player.switcher_44px",
    "severity": "polish",
@@ -1342,12 +1367,13 @@
      "selector": ".ph-switch button",
      "min": 44
     }
-   ]
+   ],
+   "fixed_on": "2026-12-16"
   },
   {
-   "known_issue": true,
+   "known_issue": false,
    "tags": [
-    "known"
+    "fixed"
    ],
    "id": "player.outfit_in_equipped_effects",
    "severity": "should",
@@ -1365,7 +1391,8 @@
      "type": "text_has",
      "re": "Downtown Hoodie|Outfit"
     }
-   ]
+   ],
+   "fixed_on": "2026-12-16"
   },
   {
    "id": "ch3.template",
@@ -1395,7 +1422,7 @@
   },
   {
    "id": "static.dollart_uses_outfit_art",
-   "known_issue": true,
+   "known_issue": false,
    "severity": "must",
    "title": "dollArt() chooses outfit art (cb_...)",
    "issue": "REPORT 3.1",
@@ -1404,11 +1431,12 @@
    "fn": "dollArt",
    "which": "last",
    "re": "cb_",
-   "must": "match"
+   "must": "match",
+   "fixed_on": "2026-12-16"
   },
   {
    "id": "static.phitemrows_hides_combat_items",
-   "known_issue": true,
+   "known_issue": false,
    "severity": "must",
    "title": "phItemRows() skips combat-only items (HITEM[k].combat)",
    "issue": "REPORT 2.1",
@@ -1417,10 +1445,12 @@
    "fn": "phItemRows",
    "which": "last",
    "re": "combat",
-   "must": "match"
+   "must": "match",
+   "fixed_on": "2026-12-16"
   },
   {
    "id": "static.bondpane_reads_bond_moments",
+   "known_note": "Left KNOWN on purpose (Dec 16 2026): it now passes only because the Bond Moments placeholder counts the e.bm records (n of 7). The real Bond Moments list waits for Ernest to approve the mockup; accept it then.",
    "known_issue": true,
    "severity": "must",
    "title": "the live bondPane() reads the Bond Moment records (e.bm / picks / Bond Moments)",
@@ -1434,7 +1464,7 @@
   },
   {
    "id": "static.settings_saves_block_older",
-   "known_issue": true,
+   "known_issue": false,
    "severity": "must",
    "title": "phSavesBlock() handles the older autosaves (a2/a3/Older)",
    "issue": "REPORT 5.2",
@@ -1443,7 +1473,8 @@
    "fn": "phSavesBlock",
    "which": "last",
    "re": "'a'\\s*\\+|a2|a3|Older|savesPane",
-   "must": "match"
+   "must": "match",
+   "fixed_on": "2026-12-16"
   },
   {
    "id": "static.no_third_recipe_dev_text",
@@ -1458,14 +1489,15 @@
   },
   {
    "id": "static.no_transmog_label",
-   "known_issue": true,
+   "known_issue": false,
    "severity": "polish",
    "title": "no player-visible 'Transmog' wording (UI says OUTFIT): GSLOTS label and the 'Transmog opens in Chapter Two' text",
    "issue": "REPORT 3.6 Equipment",
    "fix": "Rename 'Transmog' to 'Outfit' in GSLOTS and the old gear-screen text",
    "kind": "regex",
    "re": "Transmog",
-   "must": "absent"
+   "must": "absent",
+   "fixed_on": "2026-12-16"
   }
  ]
 }

@@ -29,7 +29,7 @@ Each figure is painted per frame with Canvas2D paths in back-to-front order. The
 - **Ryo board painter** (`p2_boardfig.js`): far leg → far arm → near leg → `volume()` → coat body (gakuran back, centre seam, folds, red tee band at the hem) → collar + neck/ears → head/hair → near arm (in front when raised). Folded-arm idle uses its own order (both arms in front of the body).
 - **Ryo close-up painter** (`p2_ryo.js`): 26 separately animated hair clumps, head / neck / ear, stand collar, coat back, sleeves, hands. Drawn bigger, with more value steps.
 - **Aoi** (`p2_aoifig.js`): blouse / sleeves / skirt (green school uniform, white sailor stripe, tie), socks + boots, belt, saya (scabbard) underlay cap before the skirt, the katana (tsuba, wrapped hilt, blade), jaw / cheek hull under the side locks, ponytail ribbon, and a raised upper arm redrawn after the head when it should be in front.
-- Helpers: `cap()` = capsule (tube) between two projected joints, `smooth()` = quadratic closed outline, `lg()` = linear gradient, `poly()`, `stroke()`. Tubes are lit on screen-left with a fox-fire / cool rim on screen-right.
+- Helpers: `cap()` = capsule (tube) between two projected joints, `smooth()` = quadratic closed outline, `lg()` = linear gradient, `poly()`, `stroke()`. Tubes are lit on screen-left with a flame / cool rim on screen-right.
 
 ### 1.4 Head and hair painters
 - Ryo: `headRear()` (back of the skull, ears, nape) + `hair()`: spiky blue-black clumps fanning up, back and sideways (seeded so they never jitter), highlight strokes `hairHi`.
@@ -44,7 +44,7 @@ Each figure is painted per frame with Canvas2D paths in back-to-front order. The
 - Every material is a ramp of 3–4 tones (base / light / shade / deep), the FFF_YK cel rule. Ink line `#100c18` (Ryo) / `#0e0b15` (Aoi), width scaled to the figure.
 - Ryo: coat greys `#6c6c7c → #1a1a21`, red tee `#e04848`, dark trousers, white shoes, skin `#ffdcc0…`, hair `#5c6c9e → #0a0b14`. **No gold** (gold keys exist only for legacy code; never use them on the uniform).
 - Aoi: uniform greens `#5d8a72 → #142b21`, white stripe `#f1f5f2`, brown belt, dark saya, blade `#f4fdff`.
-- Rims: a cool light rim on the screen-left edge (`rgba(170,186,230)` Ryo / `rgba(185,205,240)` Aoi). Ryo also gets a fox-fire rim `rgba(255,140,52)` on the screen-right edge scaled by `glow` (his power charge). Aoi's energy colour is cyan `98,230,255`, **never orange**. Ryo's FX are orange / fox-fire.
+- Rims: a cool light rim on the screen-left edge (`rgba(170,186,230)` Ryo / `rgba(185,205,240)` Aoi). Ryo also gets a flame rim `rgba(255,140,52)` on the screen-right edge scaled by `glow` (his power charge). Aoi's energy colour is cyan `98,230,255`, **never orange**. Ryo's FX are orange / flame.
 
 ### 1.7 `volume()` torso fill and the shoulder gusset (the hole fix)
 - The gakuran back panel is flat, so when the torso twists side-on (power wind-up, drive, run) it shrank to a sliver and background showed between the arm and the legs (Erik t1066u "holes").
@@ -117,8 +117,8 @@ var WIND = pose(G0, { rz: -0.05, cr: 0.13, yh: 0.7, yc: 1.1, ln: 0.03, rl: -0.05
 - Kill (`finA`): the board layer is kept (`clean(true)`) and polls until the battle leaves `play` (≤9 s) so the KO flash / last-kill freeze play over it.
 
 ### 3.4 FX layers, hit-stop, bursts, flash
-- `p2_fx.js` (`P_DRAW`): `burst()` impact bursts (spokes + ring), `fireAt()` fox-fire (the game's `fire/phase0-3.webp`, drawn additive; skipped until loaded), `speedLines()`, `smear()`, `drawFoe()`. Aoi adds `smearA`, a cyan line of light, and the tsuba glint.
-- Colours: Ryo `#ffb040` / fox-fire orange. Aoi cyan `98,230,255` for bursts, trails, aura, grade tint and white hit flashes on the foe.
+- `p2_fx.js` (`P_DRAW`): `burst()` impact bursts (spokes + ring), `fireAt()` flame (the game's `fire/phase0-3.webp`, drawn additive; skipped until loaded), `speedLines()`, `smear()`, `drawFoe()`. Aoi adds `smearA`, a cyan line of light, and the tsuba glint.
+- Colours: Ryo `#ffb040` / flame orange. Aoi cyan `98,230,255` for bursts, trails, aura, grade tint and white hit flashes on the foe.
 - Hit-stop: board 75 ms (jab / slash) or 120 ms (power); close-up `stop` per hit (50–110 ms). The clock is held with `tb(t)`, so pose, camera and foe freeze together while the shake keeps going.
 - A white board flash in the first 45 ms after contact (0.3 jab, 0.6 power). The close-ups end on the white-flash cut, and the return to the board starts with a 0.9 flash that decays in 80 ms.
 - Sound: the card's own board-clip cues (aligned so the clip's impact lands on first contact), the recorded combo flurry for combos, plus a whoosh on the transition.
@@ -151,7 +151,7 @@ var WIND = pose(G0, { rz: -0.05, cr: 0.13, yh: 0.7, yc: 1.1, ln: 0.03, rl: -0.05
 |---|---|---|
 | r_head Kazan Headbutt | lunge + head drive | headbutt pose set: grab-less lunge, chin tucked, head drives into the foe's face. Single close-up variant from the CR side, hair whip big. |
 | r_skull Iron Skull | same headbutt | reuse the r_head set + guard glow after contact. |
-| r_krush Kazan Rush | 4-hit rush | triple + a 4th fox-fire straight. Extend SH.triple with a fourth hit beat (hit-stop 60), drop-guard flash. |
+| r_krush Kazan Rush | 4-hit rush | triple + a 4th flame straight. Extend SH.triple with a fourth hit beat (hit-stop 60), drop-guard flash. |
 | r_pbh Point-Blank Haymaker | charged point-blank | finHold-style charge at a non-lethal hit: held crouch, glow 1, bigger fire, short distance (no run-up on the board). |
 | r_hbar Harbor-Line Barrage | 6-hit barrage | a new close-up: rapid alternating fists while the camera orbits, 6 hits about 70 ms apart, small stops. |
 | r_fault Fault Line | ground pound | downward smash: crouch, fist overhead, drive into the ground in front of the foe, ground-crack FX, the foe bounces. |
@@ -189,7 +189,7 @@ var WIND = pose(G0, { rz: -0.05, cr: 0.13, yh: 0.7, yc: 1.1, ln: 0.03, rl: -0.05
 - **Shorter than the enemies** (Ryo 0.81, Aoi 0.77). Close-ups draw the foe taller rather than shrinking the hero.
 - **No holes** (the volume fill, gusset and silhouette passes; hole scan on every frame).
 - **No generated art**: no GenerateImage, nothing from `art/_unused_generated_DO_NOT_USE`. Everything is code-drawn; the only bitmaps are the game's own foe art and fire frames.
-- **Yusuke (Yu Yu Hakusho) feel** for Ryo: street-fighter energy, fox-fire fists, but **no Spirit Gun** (no finger beam / gun pose).
+- **Yusuke (Yu Yu Hakusho) feel** for Ryo: street-fighter energy, flaming fists, but **no Spirit Gun** (no finger beam / gun pose).
 - **Aoi benchmark = the first cel prototype's choreography** (run-up, iai crouch, step-through draw cut, sheath). Her painted2 version keeps those beats in the back view, with cyan FX only.
 - The enemy's aura stays **behind** the heroes.
 - The old after-fight illustration (#vPose, the old look) is not part of the clips; clips end before it.
@@ -224,7 +224,7 @@ Erik's rule (t715u / t716u, HANDOFF "Card-battle transmog"): the equipped gang u
 - **Wardrobe and equip.** `ofEq(ch)` (index.html ~24128) returns the equipped transmog key from `gearS().eq[ch].tm` if it is owned. `ofWear(ch, k)` equips and `ofApply(ch)` swaps the art. Names and descriptions are in `OF_N` / `OF_D` (~24072), extended by `OFY` (FFF_YK block, ~40756) and `FFF_UNISETS.NEW` (~40791).
 - **The sets.** `FFF_UNISETS.SETS` (~40790) has 2 per gang, and each set is a matched Ryo + Aoi pair. The prize counter `UNI` (~56695) sells them at `UNI_COST = 14` tokens.
 - **Overworld.** Every walker sheet is baked per set to `world/of_<who>_<set>_<sheet>.webp` (481 files). The code-painter specs are in `tools/tourney/unisets/uni_specs.js` (on top of `tools/yk/yk.js` `SPEC`).
-- **Card battle (old sprite path).** `FFF_CBSETS` (index.html ~24133–24326, source `tools/cardsets/cbsets.js`, plus the `FFF_CBSETS_BATTLE` ~7074 and `FFF_CBSETS_CEL` ~6134 blocks) resolves `cb_<who>_<set>_<base>` art when `ofEq(ch)` is one of the 8 sets. The art is in `cbsets/<set>/`. Each set has 9 board clips per hero (`CBCLIPS`, 144 in total), plus stand figures, hurt / down / kneel, card-face stills, Fox Fire Fist cels (Ryo) and the lightblade (Aoi).
+- **Card battle (old sprite path).** `FFF_CBSETS` (index.html ~24133–24326, source `tools/cardsets/cbsets.js`, plus the `FFF_CBSETS_BATTLE` ~7074 and `FFF_CBSETS_CEL` ~6134 blocks) resolves `cb_<who>_<set>_<base>` art when `ofEq(ch)` is one of the 8 sets. The art is in `cbsets/<set>/`. Each set has 9 board clips per hero (`CBCLIPS`, 144 in total), plus stand figures, hurt / down / kneel, card-face stills, Ember Breaker cels (Ryo) and the lightblade (Aoi).
   - Ryo clips: back, barrage, flamekick, haymaker, headbutt, heal, jab, summon, taunt.
   - Aoi clips: aura, back, counter, flurry, heal, kata, read, rising, slash.
   - `FFF_CBSETS.ready(set)` checks a set is complete.
@@ -327,7 +327,7 @@ Rules for every step: one worktree per job, the load gate 6, never touch `index_
 Build on section 5 (the step by step) and the planned shot maps (Ryo's 7, Aoi's 5).
 - **Escalate. The last hit is the hardest.** Each beat should get bigger than the one before: longer hit-stop (50 → 80 → 110 ms), bigger burst, more shake, a wider camera on the final beat or a cut to a low angle. Barrages (`r_hbar`, `r_krush`) keep small stops (≈40–60 ms) on the early hits, then hold on the last one. Never end on a weak beat.
 - **Character grammar.**
-  - Ryo = **weight**: planted feet, hips first, a visible wind-up, the body following through past the contact, big hair whip, fox-fire orange. He is a street fighter (Yusuke feel), with no Spirit Gun or finger-beam poses.
+  - Ryo = **weight**: planted feet, hips first, a visible wind-up, the body following through past the contact, big hair whip, flame orange. He is a street fighter (Yusuke feel), with no Spirit Gun or finger-beam poses.
   - Aoi = **stillness, then speed**: a held kamae or iai crouch with almost no motion, then the cut in very few frames, a line of light, and a calm re-sheath. Cyan only, never orange. Keep her first cel prototype's beats (run-up, iai crouch, step-through draw cut, sheath).
 - **Camera grammar.**
   - Over the shoulder, back-turned. The face is never shown (it is portrait only).

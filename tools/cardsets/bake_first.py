@@ -86,7 +86,7 @@ def compose(baked):
     ROWH = 340
     header = 96
     label_h = 36
-    cols = [('Idle', 'idle'), ('Street Jab / Slash', 'atk1'), ('Haymaker / Rising', 'atk2'), ('Fox Fire Fist / Hundred Petal Cut', 'sp')]
+    cols = [('Idle', 'idle'), ('Street Jab / Slash', 'atk1'), ('Haymaker / Rising', 'atk2'), ('Ember Breaker / Hundred Petal Cut', 'sp')]
     # map
     ryo_map = {'idle':'idle','atk1':'jab','atk2':'haymaker','sp':'fff'}
     aoi_map = {'idle':'idle','atk1':'slash','atk2':'rising','sp':'hpc'}

@@ -1,6 +1,6 @@
 /* painted2 BOARD-SCALE Ryo painter (back / 3/4-back view, ~90-110 px tall). Separate from the close-up painter: bold value
  * structure so it reads at board size. Layers: far leg, far arm, coat tails, near leg, coat body (+ red tee band, no gold,
- * folds, cool rim + fox-fire rim), collar (red tee edge), neck/ears, hair (blue-black clumps + highlights), near arm, fists.
+ * folds, cool rim + flame rim), collar (red tee edge), neck/ears, hair (blue-black clumps + highlights), near arm, fists.
  * Pure canvas code on the v1 rig; no bitmaps, no generated art. */
 (function (root) {
   var Lb = root.OTS_LIB, P = Lb.P, add = Lb.add, sub = Lb.sub, mul = Lb.mul, nrm = Lb.nrm, cross = Lb.cross, dot = Lb.dot, PI = Math.PI;
@@ -14,7 +14,7 @@
   function poly(g, ps) { g.beginPath(); g.moveTo(ps[0].x, ps[0].y); for (var i = 1; i < ps.length; i++) g.lineTo(ps[i].x, ps[i].y); g.closePath(); }
   function smooth(g, ps) { var n = ps.length; g.beginPath(); var m = { x: (ps[n - 1].x + ps[0].x) / 2, y: (ps[n - 1].y + ps[0].y) / 2 }; g.moveTo(m.x, m.y); for (var i = 0; i < n; i++) { var q = ps[(i + 1) % n]; g.quadraticCurveTo(ps[i].x, ps[i].y, (ps[i].x + q.x) / 2, (ps[i].y + q.y) / 2); } g.closePath(); }
   function stroke(g, w, c) { g.strokeStyle = c || C.line; g.lineWidth = w; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke(); }
-  /* a shaded tube (sleeve / trouser leg): lit edge on screen-left, fox-fire rim on screen-right */
+  /* a shaded tube (sleeve / trouser leg): lit edge on screen-left, flame rim on screen-right */
   function tube(g, A, Bp, ra, rb, pal, lw, o) { o = o || {}; var q = cap(g, A, Bp, ra, rb), s = q.nx < 0 ? 1 : -1, cx = (A.x + Bp.x) / 2, cy = (A.y + Bp.y) / 2, r = Math.max(ra, rb);
     g.fillStyle = lg(g, cx - q.nx * r * s, cy - q.ny * r * s, cx + q.nx * r * s, cy + q.ny * r * s, [pal[0], pal[1], pal[2], pal[3] || pal[2]], [0, 0.3, 0.75, 1]); g.fill();
     g.save(); g.clip(); if (o.rimL) { g.strokeStyle = o.rimL; g.lineWidth = Math.max(1, r * 0.35); g.beginPath(); g.moveTo(A.x - q.nx * ra * 0.8 * s, A.y - q.ny * ra * 0.8 * s); g.lineTo(Bp.x - q.nx * rb * 0.8 * s, Bp.y - q.ny * rb * 0.8 * s); g.stroke(); }
@@ -106,7 +106,7 @@
       var sb = pt(B, W(J, J.che, 0.06, 0.02, -0.12)); var rg = g.createRadialGradient(sb.x, sb.y, 1, sb.x, sb.y, 0.2 * u); rg.addColorStop(0, 'rgba(160,165,190,.38)'); rg.addColorStop(1, 'rgba(160,165,190,0)'); g.fillStyle = rg; g.fillRect(sb.x - u, sb.y - u, 2 * u, 2 * u);
       var s0 = pt(B, W(J, J.neck, 0, -0.03, -0.075)), s1 = pt(B, Hh(J, pel, 0, -0.08, -0.125)); g.beginPath(); g.moveTo(s0.x, s0.y); g.lineTo(s1.x, s1.y); stroke(g, Math.max(0.8, lw * 0.6), 'rgba(6,6,12,.6)');
       [[0.11, -0.16, 0.12, -0.27], [-0.11, -0.18, -0.115, -0.3]].forEach(function (f, i) { var a = pt(B, W(J, J.che, f[0], f[1], -0.12)), b = pt(B, W(J, J.che, f[2], f[3], -0.12)); g.beginPath(); g.moveTo(a.x, a.y); g.quadraticCurveTo((a.x + b.x) / 2 + 2, (a.y + b.y) / 2, b.x, b.y); stroke(g, Math.max(0.8, lw * 0.6), 'rgba(6,6,12,.3)'); g.beginPath(); g.moveTo(a.x + 1, a.y + 1); g.quadraticCurveTo((a.x + b.x) / 2 + 3, (a.y + b.y) / 2 + 1, b.x + 1, b.y + 1); stroke(g, Math.max(0.6, lw * 0.4), 'rgba(190,195,220,.25)'); });
-      /* rims: cool light on screen-left edge, fox-fire on screen-right edge */
+      /* rims: cool light on screen-left edge, flame on screen-right edge */
       var xs = ps.map(function (p) { return p.x; }), mnx = Math.min.apply(0, xs), mxx = Math.max.apply(0, xs); g.lineWidth = Math.max(1.3, u * 0.022);
       jacketPath(ps); g.strokeStyle = lg(g, mnx, 0, mxx, 0, [C.rimC, 'rgba(170,186,230,0)', 'rgba(255,140,52,0)', 'rgba(255,140,52,' + 0.95 * glow + ')'], [0, 0.32, 0.68, 1]); g.lineWidth = Math.max(2, u * 0.035); g.stroke();
       g.restore(); jacketPath(ps); stroke(g, lw * 1.1);

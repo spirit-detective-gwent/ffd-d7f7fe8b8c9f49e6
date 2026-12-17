@@ -34,7 +34,7 @@
     g.drawImage(im, -size / 2, -size / 2, size, size); g.globalAlpha *= 0.55; g.drawImage(im2, -size * 0.36, -size * 0.36, size * 0.72, size * 0.72); g.restore();
     g.save(); g.globalAlpha *= a * 0.5; var gr = g.createRadialGradient(x, y, 0, x, y, size * 0.6); gr.addColorStop(0, 'rgba(255,176,64,.55)'); gr.addColorStop(1, 'rgba(255,106,42,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, size * 0.6, 0, 7); g.fill(); g.restore();
   }
-  /* cel fox-fire impact burst: flat flame tongues (#ff6a2a / #ffb040 / #fff1c8) with an ink rim, + splatter */
+  /* cel flame impact burst: flat flame tongues (#ff6a2a / #ffb040 / #fff1c8) with an ink rim, + splatter */
   function burst(g, x, y, k, big, sd, sc0) {
     if (k <= 0 || k >= 1) return; var r = rnd(sd || 7), R0 = (sc0 || 1) * (big ? 120 : 62) * (0.35 + 0.65 * E.o3(Math.min(1, k * 2.2))), fade = k < 0.55 ? 1 : 1 - (k - 0.55) / 0.45, n = big ? 16 : 11;
     g.save(); g.globalAlpha *= fade; g.translate(x, y);
@@ -48,7 +48,7 @@
     for (var i = 0; i < (n || 60); i++) { var an = r() * 6.283, r0 = 0.32 + r() * 0.25, r1 = 1.2, w = 0.004 + r() * 0.01, D = Math.max(W, H);
       g.beginPath(); g.moveTo(cx + Math.cos(an) * D * r0, cy + Math.sin(an) * D * r0); g.lineTo(cx + Math.cos(an + w) * D * r1, cy + Math.sin(an + w) * D * r1); g.lineTo(cx + Math.cos(an - w) * D * r1, cy + Math.sin(an - w) * D * r1); g.closePath(); g.fill(); }
     g.restore(); }
-  /* fox-fire smear wipe: a diagonal band of flame streaks sweeping bottom-left -> top-right; k 0..1; full cover around k = 0.5 */
+  /* flame smear wipe: a diagonal band of flame streaks sweeping bottom-left -> top-right; k 0..1; full cover around k = 0.5 */
   function smear(g, W, H, k, sd) {
     if (k <= 0 || k >= 1) return; var D = Math.hypot(W, H), r = rnd(sd || 11), c = -D * 1.1 + k * D * 2.2, bw = D * 0.95;
     g.save(); g.translate(W / 2, H / 2); g.rotate(-1.05); /* band runs across the diagonal; travels along +x */
@@ -92,7 +92,7 @@
     st.ryo = r; st.foe = foeHit(t, tc, false); st.foeShow = t >= tc && t < 860; if (st.foe) { var f = ptOf('b18', 'fist', C[0] + 3, C[1], k, false); st.fx = [{ x: f[0] + 2, y: f[1], k: (t - tc) / 260, big: 0 }]; }
     st.flash = t >= tc && t < tc + 35 ? 0.35 : 0; return st;
   };
-  /* P2: power punch on the board: run up, stop a step short, painted rear wind-up (fff_hay: guard arm up, punching fist chambered at the hip) with fox-fire charging
+  /* P2: power punch on the board: run up, stop a step short, painted rear wind-up (fff_hay: guard arm up, punching fist chambered at the hip) with flame charging
    * on that fist, step in, painted rear straight (fff_punch) into the face: bigger white frame, stage shake, bigger head snap / knock-back */
   SHOT.power = function (t, G) {
     var H = [G.rx, G.ry], C = contactFeet(G, 'punch'), k = kB(G), C2 = [C[0] - G.rh * 0.16, C[1] + G.rh * 0.1], tc = 700, st = { dur: 1180, k: k, imp: [tc], shake: [tc] }, r;
@@ -104,7 +104,7 @@
     if (st.foe) { var f = ptOf('punch', 'fist', C[0], C[1], k * 0.897, false); st.fx = [{ x: f[0] + 3, y: f[1], k: (t - tc) / 300, big: 1 }]; }
     st.flash = t >= tc && t < tc + 50 ? 0.85 : 0; return st;
   };
-  /* ---------------- close-up (OTS) shots: board run-up -> push-in + speed lines -> fox-fire smear wipe -> painted over-the-shoulder -> white flash -> board ---------------- */
+  /* ---------------- close-up (OTS) shots: board run-up -> push-in + speed lines -> flame smear wipe -> painted over-the-shoulder -> white flash -> board ---------------- */
   /* compositions (screen px at 390 x 844): R = over his right shoulder (enemy upper right), L = mirrored (camera hopped to his left shoulder) */
   var CAMR = { head: [112, 452], S: 2.7, face: [281, 404], eh: 350 };
   function otsFoe(cam, flip, o) { var fx = flip ? 390 - cam.face[0] : cam.face[0]; return Object.assign({ face: [fx + (o && o.dx || 0), cam.face[1] + (o && o.dy || 0)], h: cam.eh * (o && o.sc || 1) }, o || {}); }
@@ -139,7 +139,7 @@
     }
     st.ev = [[T0 + tc1, 'hit1'], [T0 + tc2, 'hit2']]; return st;
   };
-  /* Finisher A: run-up -> transition -> over-the-shoulder hold: the chamber charges big fox-fire on the hip fist (cocky beat), the straight lands,
+  /* Finisher A: run-up -> transition -> over-the-shoulder hold: the chamber charges big flame on the hip fist (cocky beat), the straight lands,
    * 0.13x slow-mo on the contact, white flash -> board, where the game's KO flash + last-kill freeze take over (Ryo holds the follow-through) */
   SHOT.finA = function (t, G) {
     var a = 190, tr = trans(t, a), T0 = tr.cut, uR = t - T0, k = kB(G), C = contactFeet(G, 'b18'), st = { dur: 0, k: k, tr: tr, kill: 1 }, tc = 560, wa = tc + 30, back = 1600;

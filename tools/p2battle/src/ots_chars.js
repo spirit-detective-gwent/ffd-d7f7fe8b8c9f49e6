@@ -87,7 +87,7 @@
     parts.sort(function (a, b) { return b.z - a.z; }); parts.forEach(function (p) { p.f(); });
   }
   function lerpN(a, b, u) { return a + (b - a) * u; }
-  /* fox-fire: a warm glow with flame tongues licking off the fist (orange #ff6a2a / #ffb040) */
+  /* flame: a warm glow with flame tongues licking off the fist (orange #ff6a2a / #ffb040) */
   function fireGlow(g, x, y, r, a, t) { g.save(); g.globalCompositeOperation = 'lighter';
     var gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,236,170,' + 0.9 * a + ')'); gr.addColorStop(0.35, 'rgba(255,150,50,' + 0.7 * a + ')'); gr.addColorStop(1, 'rgba(255,106,42,0)');
     g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); g.restore();

@@ -1,5 +1,5 @@
 /* v6568-cardsets: card-battle transmog swap.
- * When ofEq(ch) is a gang uniform set, board figures, clips, Fox Fire Fist cels, Aoi's lightblade
+ * When ofEq(ch) is a gang uniform set, board figures, clips, Ember Breaker cels, Aoi's lightblade
  * and card-face stills resolve to cb_<who>_<set>_<base> art. That art is a new body painted with
  * the uniform as the actual clothing. If the variant is missing, or no set is equipped, the default
  * key is used unchanged, so the school-uniform fight stays pixel-identical. No new loops. */

@@ -1,4 +1,4 @@
-/* Fox Fire Fist - ONE building-exit sound for the whole game (Ch1 school + Ch2 town/bases). Options exit_A..exit_E.
+/* The Blade and the Flame - ONE building-exit sound for the whole game (Ch1 school + Ch2 town/bases). Options exit_A..exit_E.
  * Pure WebAudio synthesis, no samples (nothing to license). FFF_EXIT.opts.X(ctx, out, t0) schedules option X on any
  * (Offline)AudioContext; FFF_EXIT.bake(ctx, X, cb) renders it once (OfflineAudioContext, ~1 ms) into an AudioBuffer so
  * every exit is one buffer play: no oscillators or loops left running (60fps rule).

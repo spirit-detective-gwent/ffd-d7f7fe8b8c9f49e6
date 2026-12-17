@@ -2,7 +2,7 @@
  * (arc: yankii / yankiil, neo: suit / kitsune, bat: hoodie / yuhappi, dep: rider / nightrun). Every set covers EVERY walker animation Ryo and Aoi have
  * (review_tourney/ANIM_LIST.txt: Ryo 28 states on 17 sheets, Aoi 27 on 16): the 7 OF_SH strips (walk/idle, run, stance, kneel, both ambush strike
  * sheets, gym) plus the item-use clips (cact), clinic patient (pat), spar kneel (sparkn), ginger / garden / plant picks (gpick, gplant, ppick), Ryo's
- * fox-fire charge (cin) and the cap-gear variants (walk_cap, jog_cap, rdy_cap). Before this, those fell back to the school uniform mid-animation.
+ * flame charge (cin) and the cap-gear variants (walk_cap, jog_cap, rdy_cap). Before this, those fell back to the school uniform mid-animation.
  * Art: tools/tourney/unisets (the FFF_YK painter on each character's own sheets, baked once to world/*.webp; nothing is painted at run time). */
 (function () { try {
   var SETS = { arc: ['yankii', 'yankiil'], neo: ['suit', 'kitsune'], bat: ['hoodie', 'yuhappi'], dep: ['rider', 'nightrun'] };

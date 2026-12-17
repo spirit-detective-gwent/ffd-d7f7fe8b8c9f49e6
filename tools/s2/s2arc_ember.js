@@ -1,5 +1,5 @@
 /* v6.5.64 Game Center cabinet: EMBER RUN (side-scrolling platformer). v6564-arcade.
- * You are Ember, a little fox-fire spirit. Run right across 3 worlds x 2 levels (rooftops, the shotengai, shrine hill),
+ * You are Ember, a little fire spirit. Run right across 3 worlds x 2 levels (rooftops, the shotengai, shrine hill),
  * stomp or flame the crows and tanuki, collect lanterns, and reach the torii gate at the end of each level. */
 (function () {
   try {
@@ -21,7 +21,7 @@
       { n: '3-1 Bamboo Steps', sub: 'World 3 \u00b7 shrine hill', w: 'shrine', len: 190, seed: 59, diff: 4 },
       { n: '3-2 The Fox Shrine', sub: 'World 3 \u00b7 final level', w: 'shrine', len: 210, seed: 67, diff: 5 }
     ];
-    var G = { score: 0, stage: 0, stages: LV, stageWord: 'LEVEL', how: ['You are Ember, a fox-fire spirit', 'Run right and reach the torii gate', '\u25c0 \u25b6 to run \u00b7 JUMP (hold = higher)', 'FLAME shoots a fireball', 'Stomp crows and tanuki from above', 'Collect lanterns: 50 = extra life', 'Mid-level torii = checkpoint'],
+    var G = { score: 0, stage: 0, stages: LV, stageWord: 'LEVEL', how: ['You are Ember, a fire spirit', 'Run right and reach the torii gate', '\u25c0 \u25b6 to run \u00b7 JUMP (hold = higher)', 'FLAME shoots a fireball', 'Stomp crows and tanuki from above', 'Collect lanterns: 50 = extra life', 'Mid-level torii = checkpoint'],
       panel: { btns: [{ k: 'l', x: 58, y: 722, r: 36, l: '\u25c0', c: '#ffd860', fs: 24, slide: 1 }, { k: 'r', x: 142, y: 722, r: 36, l: '\u25b6', c: '#ffd860', fs: 24, slide: 1 }, { k: 'fire', x: 252, y: 750, r: 30, l: 'FLAME', c: '#ff6a3a', fs: 11 }, { k: 'jump', x: 328, y: 704, r: 38, l: 'JUMP', c: '#7fe8ff', fs: 14 }] } };
     G.endLine = 'Ember reached the Fox Shrine. The lanterns are lit.';
     var map, ents, lan, px, py, vx, vy, onG, face, lives, lanN, camX, timeL, fx, inv, fb, fireCd, cpX, deadT, L, bgA, bgB, jumpHeld, coyote, goalX, cpTX, petals;
@@ -165,7 +165,7 @@
         for (var i = 0; i < 40; i++) { q.fillStyle = 'rgba(255,255,255,.5)'; q.fillRect((i * 83) % SW, (i * 41) % 200, 2, 2); }
         for (var c = 0; c < 16; c++) { var h = 360 + ((c * 7) % 3) * 24 - (c > 10 ? 40 : 0); if (c === 5 || c === 6) continue; q.fillStyle = '#3a2a4a'; q.fillRect(c * 24, h, 24, SH - h); q.fillStyle = '#6a4a7a'; q.fillRect(c * 24, h, 24, 6); }
         otxt(q, '\u706b\u306e\u7c89\u30e9\u30f3', SW / 2, 56, 22, '#ffd860'); otxt(q, 'EMBER', SW / 2, 104, 52, '#fff', 'center', '#ff6a1a'); otxt(q, 'RUN', SW / 2, 158, 52, '#ffd860');
-        txt(q, 'A SIDE-SCROLLING PLATFORMER', SW / 2, 198, 12, '#fff'); txt(q, 'Run and jump Ember the fox-fire spirit', SW / 2, 220, 11, '#ffe0b0', 'center', 700); txt(q, 'across 3 worlds to the Fox Shrine gate', SW / 2, 238, 11, '#ffe0b0', 'center', 700); });
+        txt(q, 'A SIDE-SCROLLING PLATFORMER', SW / 2, 198, 12, '#fff'); txt(q, 'Run and jump Ember the fire spirit', SW / 2, 220, 11, '#ffe0b0', 'center', 700); txt(q, 'across 3 worlds to the Fox Shrine gate', SW / 2, 238, 11, '#ffe0b0', 'center', 700); });
       K.blit(g, TT, 0, 0);
       var k = (t * 0.35) % 1, x = 20 + k * 320, y = 360 - (x > 120 && x < 168 ? Math.sin((x - 120) / 48 * Math.PI) * 60 + 0 : 0) - (x > 264 ? 0 : 0);
       var save = vx; vx = 100; onG = true; ember(g, x, y + (x > 264 ? 0 : 0), t, 1); vx = save; torii(g, 330, 336, 0.9, true);

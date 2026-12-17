@@ -1,4 +1,4 @@
-/* v6.5.64 Game Center cabinet: SHONEN SHOWDOWN (2D fighter; was "Fox Fire Fist II"). v6564-arcade, v6566-shonen (Erik t569u).
+/* v6.5.64 Game Center cabinet: SHONEN SHOWDOWN (2D fighter; first shipped under an old working name). v6564-arcade, v6566-shonen (Erik t569u).
  * Character select (six in-universe anime/game heroes on the cast models) -> arcade ladder of 5 matches, best of 3 rounds, 60 s timer.
  * v6566-shonen controls: D-pad left / right, swipe up anywhere to jump. AUTO-BLOCK: you guard on your own whenever you are not
  * attacking (no high / low; chip damage stays; a short lockout after an attack and enemy throws keep a rhythm).
@@ -367,7 +367,7 @@
       thr: { pose: 'p', s: 0.07, a: 0.06, r: 0.42, reach: 26, lvl: 'throw', hs: 0.4, bs: 0, kb: 220, kd: 1 }, /* v6566-shonen: AI grab, beats auto-block */
       /* v6568-hhsp (Erik t696u): one unique SPECIAL per fighter (tap SPECIAL / B), hard to interrupt. ah = hits it shrugs off (half damage, no flinch)
          during startup + active; inv = strike / shot invulnerable from the start; pinv = walks through shots. Throws beat all of them. Recovery stays punishable. */
-      /* v6568-hhsp2 (Erik t844u): Kitsune Ascent = invulnerable start, a spinning fox-fire uppercut that rises and hits jumpers; long landing if it misses */
+      /* v6568-hhsp2 (Erik t844u): Kitsune Ascent = invulnerable start, a spinning flame uppercut that rises and hits jumpers; long landing if it misses */
       ascent: { pose: 'asc0', s: 0.06, a: 0.3, r: 0.42, reach: 44, lvl: 'mid', hs: 0.5, bs: 0.24, kb: 120, chip: 2, kd: 1, inv: 0.16, vy: 0, sk: 'ascent' },
       flip: { pose: 'flipT', s: 0.05, a: 0.4, r: 0.28, reach: 50, lvl: 'mid', hs: 0.45, bs: 0.2, kb: 150, chip: 1, kd: 1, inv: 0.26, sk: 'flip' }, /* v6568-hhsp2 (Erik t862u) Blue Lotus SPECIAL: Lotus Flip, low forward flip kick (replaced Lotus Shadow Step) */
       iai: { pose: 'iai', s: 0.03, a: 0.42, r: 0.32, reach: 104, lvl: 'mid', hs: 0.5, bs: 0.24, kb: 200, chip: 2, kd: 1, sk: 'iai' },
@@ -480,7 +480,7 @@
       if (!O.ai && O.st === 'atk' && O.mv && O.stT >= O.mv.s + O.mv.a && dist < 90 && r < 0.3 + lv * 0.12) { W.act = dist < 56 ? 'p' : 'k'; return; }
       if (!O.ai && !O.air && (O.st === 'idle' || O.st === 'walk' || O.st === 'block')) { if (dist < 58 && r < 0.22 + lv * 0.07) { W.act = 'thr'; return; } if (dist < 100 && r < 0.12 + lv * 0.04) { W.mv = 1; F.aiT *= 0.6; return; } }
       var shooter = F.c.mv.spf[2] === 'proj';
-      if (shooter && F.c.mv.sp[2] === 'ascent' && O.c.mv.sp[2] === 'cline' && dist > 130 && dist < 280 && r < 0.2 + lv * 0.03) { W.act = 'spf'; return; } /* Kaze Tenma keeps the armored heavy out with fox fire */
+      if (shooter && F.c.mv.sp[2] === 'ascent' && O.c.mv.sp[2] === 'cline' && dist > 130 && dist < 280 && r < 0.2 + lv * 0.03) { W.act = 'spf'; return; } /* Kaze Tenma keeps the armored heavy out with Gale Fire */
       if (dist > 170) { if (r < 0.28 && shooter) W.act = 'spf'; else if (r < 0.4 && !shooter) W.act = 'spf'; else W.mv = 1; return; }
       if (dist > 70) { if (r < 0.15) { W.jump = true; W.mv = 1; F.jumpAtk = true; } else if (r < 0.35) W.act = 'k'; else if (r < 0.45 && F.c.mv.spf[2] === 'chain') W.act = 'spf'; else if (r < 0.53 && aiSp(F, O, dist, lv, 'mid')) W.act = 'sp'; else W.mv = 1; return; }
       if (r < 0.36) { W.act = 'p'; F.aiCI = 1; F.chainPlan = lv >= 2 && Math.random() < 0.3 + lv * 0.1; } else if (r < 0.56) W.act = 'k'; else if (r < 0.7) { W.crouch = true; W.act = 'k'; } else if (r < 0.78) W.act = aiSp(F, O, dist, lv, 'close') ? 'sp' : 'spf'; else if (r < 0.88) W.mv = -1; else W.block = true; }
@@ -595,7 +595,7 @@
       else hitStop(null, false, true); }
     function canGrab(F, O, reach) { var dx = (O.x - F.x) * F.face; return dx > -10 && dx < reach + 18 * O.c.w && !O.air && O.st !== 'hit' && O.st !== 'down' && !(O.inv > 0); }
     function suStep(F, O, m, T, dt) { var S = F.sx || (F.sx = { t: 0, n: 0, tx: O.x }), D = m.dmg * (m.dm || 1), k = m.kind; S.t += dt;
-      if (k === 'fox') { /* Kaze Tenma: invulnerable fox-fire dash; on contact a 9-hit barrage, on block it stops dead (punishable) */
+      if (k === 'fox') { /* Kaze Tenma: invulnerable flame dash; on contact a 9-hit barrage, on block it stops dead (punishable) */
         if (S.hit) { m.vx = 0; F.vx = 0; O.x = clamp(F.x + F.face * 36, X0, X1); O.vx = 0; if (S.n < 9 && S.t - S.h0 > S.n * 0.055) { S.n++; sHit(F, O, D * 0.75 / 8, S.n >= 9, 220); if (O.hp <= 0) S.n = 9; } return; }
         if (T >= m.s && T < m.s + m.a && !F.hitDone && hitTest(F, O)) { F.hitDone = true; var r = land(F, O, m, 0.25 * (m.dm || 1));
           if (r === 'hit') { S.hit = 1; S.h0 = S.t; S.n = 1; m.a = T - m.s + 0.52; O.hsT = 2; suCount(F, 1); } else if (r === 'block') { m.vx = 0; F.vx = -F.face * 60; m.a = T - m.s; suCount(F, 2); } }
@@ -639,7 +639,7 @@
       return null; }
     function inReach(F, O, r) { var dx = (O.x - F.x) * F.face; return dx > -12 && dx < r + 18 * O.c.w; }
     function spStep(F, O, m, T, dt) { var S = F.sx || (F.sx = { t: 0, n: 0, dir: F.face }), D = m.dmg, k = m.sk, mm, r; S.t += dt;
-      if (k === 'ascent') { /* v6568-hhsp2 Kaze Tenma: Kitsune Ascent. Invulnerable from the first frame (inv), a spinning rise wrapped in fox fire that hits
+      if (k === 'ascent') { /* v6568-hhsp2 Kaze Tenma: Kitsune Ascent. Invulnerable from the first frame (inv), a spinning rise wrapped in flame that hits
            grounded foes and jumpers alike, one hit with a knockdown. Comes down slow: a long landing if it missed or was blocked */
         if (!S.up && T >= m.s) { S.up = 1; F.vy = -600; F.air = true; F.vx = F.face * 70; m.pose = 'asc'; tone(330, now(), 0.12, 'sawtooth', 0.05); }
         if (S.up && !S.land) { var ph = S.t * 26, cs0 = Math.cos(ph); F.spx = F.vy < 0 ? (cs0 < 0 ? -1 : 1) * Math.max(0.5, Math.round(Math.abs(cs0) * 4) / 4) : 0; if (F.vy > 80) m.pose = 'jump';
@@ -681,7 +681,7 @@
     function spDraw(g, F, t) { var m = F.st === 'atk' && F.mv ? F.mv : null; if (!m) return; var k = m.sk, f = F.face, S = F.sx, T = F.stT, a;
       if (m.k === 'spf' && m.pose === 'p' && m.reach > 100 && T >= m.s && T < m.s + m.a && F.hand) { /* Masque's Sash Whip */ g.strokeStyle = F.c.trim; g.lineWidth = 3; g.beginPath(); g.moveTo(F.hand[0], F.hand[1]); g.quadraticCurveTo(F.hand[0] + f * 40, F.hand[1] - 10, F.x + f * m.reach, F.y - 60); g.stroke(); return; }
       if (!k) return;
-      if (k === 'ascent' && S && S.up && !S.land && F.vy < 160) { /* fox fire wrapped around the rising spin */
+      if (k === 'ascent' && S && S.up && !S.land && F.vy < 160) { /* flame wrapped around the rising spin */
         for (var i = 0; i < 6; i++) { var an = S.t * 26 + i * 1.05, yy = F.y - 14 - i * 17, rr0 = 20 - i * 1.5, cx2 = F.x + Math.cos(an) * rr0, fr = Math.sin(an) > 0;
           g.globalAlpha = fr ? 0.9 : 0.5; ell(g, cx2, yy, 10 - i * 0.6, 14 - i * 0.8, i % 2 ? '#ffb040' : '#ff6a20', 1.5); ell(g, cx2, yy - 3, 4, 7, '#fff0b0', 0); }
         g.globalAlpha = 1; g.drawImage(glow('255,120,40', 44), F.x - 44, F.y - 110); if (F.hand) g.drawImage(glow('255,160,60', 30), F.hand[0] - 30, F.hand[1] - 30); }

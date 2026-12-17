@@ -1,4 +1,4 @@
-# Fox Fire Fist — inspect cue source (Gōda's building)
+# The Blade and the Flame — inspect cue source (Gōda's building)
 
 The inspect / uncover sound for lore objects in Gōda's Kitsune-no-Yu
 (`loreLook` → `AUDIO.interactSfx`) is a single recorded cue, the echo

@@ -11,7 +11,7 @@ Razor Rei → **Masque**, Iron Daimyo → **Ironclad**, Black Comet → **Long F
 All six fighters are playable from the start. `hhS()` migrates any save without `unl.allv` to all six. The "NEW FIGHTER" result line is gone and the quest reward is just the handheld. Idea for later (not built): a **Ch3 unlock**, e.g. alt colours or a seventh fighter.
 
 ## Fighters (styles + unique SPECIAL; tap B = SPECIAL, hold B = the older second special, up = rising move)
-- KAZE TENMA (ALL-ROUNDER): P Jab 4, K Roundhouse 9, SPECIAL Kitsune Ascent 11, hold Fox Fire, no up move (t862u), SUPER Nine-Tail Barrage; chain ppk, HP 100, speed 92
+- KAZE TENMA (ALL-ROUNDER): P Jab 4, K Roundhouse 9, SPECIAL Kitsune Ascent 11, hold Gale Fire, no up move (t862u), SUPER Tempest Barrage; chain ppk, HP 100, speed 92
 - BLUE LOTUS (FAST COMBOS): P Palm 4, K High Kick 8, SPECIAL Lotus Flip 10, hold Ofuda Toss, up Crescent Kick, SUPER Kagura Storm; chain pppk, HP 95, speed 100
 - THE RONIN (COUNTER · REACH): P Long Jab 5, K Push Kick 10, SPECIAL Iai Counter 13, hold Kasa Toss, up Rising Knee, SUPER Shutter Drop; chain pk, HP 110, speed 78
 - MASQUE (LONG POKES · LOW HP): P Needle Jab 5, K Long Kick 9, SPECIAL Moonfall Heel 11, hold Sash Whip, up Moon Rise, SUPER Delinquent’s Honor; chain ppk, HP 88, speed 96
@@ -19,7 +19,7 @@ All six fighters are playable from the start. `hhS()` migrates any save without 
 - LONG FANG (FASTEST · CHAIN TAPS): P Quick Jab 3, K Spin Kick 7, SPECIAL Dragon Flurry 10, hold Neon Palm, up Rising Dragon, SUPER High Score; chain ppppk, HP 96, speed 114
 
 Specials are pose-only animations in the engine (new POSE entries; the blade line shows only during the Iai draw). Each one is hard to interrupt in its own way:
-- **Kitsune Ascent** (Tenma, v6568-hhsp2): untouchable for the first .16 s, a spinning rise wrapped in fox fire (vy 600); one hit (11) that knocks down and also hits jumpers (anti-air). Landing recovery .42 s on a whiff, .36 on a block, .12 on a hit.
+- **Kitsune Ascent** (Tenma, v6568-hhsp2): untouchable for the first .16 s, a spinning rise wrapped in flame (vy 600); one hit (11) that knocks down and also hits jumpers (anti-air). Landing recovery .42 s on a whiff, .36 on a block, .12 on a hit.
 - **Lotus Flip** (Blue Lotus's SPECIAL, Erik t862u; replaced Lotus Shadow Step): a low forward somersault (vy 380, 250 px/s, ~120 px) with a blue arc, landing with a straight kick at hip height; 10, knockdown, untouchable .26 s (+.08 with Lotus Veil); hops over shots; only hits grounded foes. Landing .28 s on a whiff, .24 on a block. Tap B like every SPECIAL. Kaze Tenma's old CPU-only up move (Fox Flip Kick) is gone; he has no up move.
 - **Iai Counter** (Ronin): a .42 s guard stance (v6568-hhsp2: front forearm raised as a shield, back hand on the hilt, legs braced low) that catches any non-throw, non-super hit, shots included. A catch: he strikes straight out of the stance, a long draw-cut (reach 104, knockdown); no catch still draws a lighter cut.
 - **Moonfall Heel** (Masque, v6568-hhsp2): a forward spring (vy 560, 175 px/s), one somersault on the way up, leg raised overhead at the top, then the heel drops straight onto the foe with a purple streak. Overhead (`lvl: 'over'`), shrugs off 1 hit, hops over shots. Landing .44 s on a whiff, .32 on a block.
@@ -41,7 +41,7 @@ Unit steps: dmg +8% normals, +12% specials or super, meter +12%, +1 armor hit, +
 | 4 | Kaze Combo: Punches & kicks +8% damage | Lotus Bloom: Punches & kicks +8% damage | Iai Edge: Specials +12% damage | Duelist: Punches & kicks +8% damage | Piston: Punches & kicks +8% damage | Iron Fist: Punches & kicks +8% damage |
 | 5 | Nine Tails: Super +12% damage | Kagura: Super +12% damage | Shutter: Super +12% damage | Honor: Super +12% damage | Steam Press+: Super +12% damage | High Score+: Super +12% damage |
 | 6 | Tailwind: Walk 3% faster | Quick Feet: Walk 3% faster | Wanderer: Max HP +3% | Footwork: Walk 3% faster | Servo: Walk 3% faster | Light Step: Walk 3% faster |
-| 7 | Fox Fire+: Specials +6% damage | Ofuda+: Specials +6% damage | Calm: Super bar fills 6% faster | Heel+: Specials +6% damage | Quake: Specials +6% damage | Flurry+: Specials +6% damage |
+| 7 | Gale Fire+: Specials +6% damage | Ofuda+: Specials +6% damage | Calm: Super bar fills 6% faster | Heel+: Specials +6% damage | Quake: Specials +6% damage | Flurry+: Specials +6% damage |
 | 8 | Steady: Max HP +3% | Focus: Super bar fills 6% faster | Long Reach: Punches & kicks reach +3 | Grit: Max HP +3% | Hull: Max HP +3% | Breath: Super bar fills 6% faster |
 | 9 | Spirit Flow: Super bar fills 6% faster | Steady: Max HP +3% | Edge+: Specials +6% damage | Flow: Super bar fills 6% faster | Reactor: Super bar fills 6% faster | Steady: Max HP +3% |
 | 10 | Hero’s Edge: Punches & kicks +4% damage | Blossom: Punches & kicks +4% damage | Ronin’s Path: Punches & kicks +4% damage | Final Point: Punches & kicks +4% damage | Overdrive: Punches & kicks +4% damage | Dragon’s Edge: Punches & kicks +4% damage |
@@ -71,7 +71,7 @@ Already done on this branch (commit 24d5ba6, hhch2 at 9b2c720): 10★ cap and it
 
 ## v6568-hhsp2 results (no version bump, not pushed)
 - Final kit (Erik t862u): Blue Lotus SPECIAL = Lotus Flip (Lotus Shadow Step removed; her up move is still Crescent Kick); Kaze Tenma keeps Kitsune Ascent and has no up move.
-- CPU: Kitsune Ascent is Kaze Tenma's reversal (a foe swing starting inside 66 px) and anti-air (inside 80 px); fox fire keeps Ironclad (Boiler Line armor) out. Blue Lotus throws the Lotus Flip from 100-165 px, through a swing at 95-150 px and over shots, never point-blank. Boiler Line is not an approach tool.
+- CPU: Kitsune Ascent is Kaze Tenma's reversal (a foe swing starting inside 66 px) and anti-air (inside 80 px); Gale Fire keeps Ironclad (Boiler Line armor) out. Blue Lotus throws the Lotus Flip from 100-165 px, through a swing at 95-150 px and over shots, never point-blank. Boiler Line is not an approach tool.
 - MU refit (`tune.js` 8 iters N=200 on the final kit, AVG pasted). Matrix N=1000 seed 12345, fighter averages: ★1 47.8-52.3, ★3 49.1-51.3, ★5 47.8-51.3, ★10 48.7-51.3; every pair 45-55 except `ryo>goda` ★5 56.9 / ★10 55.7 at the 0.40 cap, brought back to 0.35 (pair rerun 48.7 / 45.5), and `ryo>goda` ★1 36.4: that trim (0.17) also sets Haru's Chapter 1 difficulty, and Chapter 1 parity wins.
 - Chapter 1 (3×400 vs live): Sota −0.9, Rin +2.2, Kaito +2.1, Haru +2.6, Yuto +0.1, Glitch +2.7. `AIG.lo` nails 1.55, jin 0.15. Ironclad's `lo` stays below 0.8 (CPU lv 2 turns on chain plans: Haru jumps from about +10 to −12).
 - Perf on the final kit (t862u), one rep, 4× throttle, dpr 3, against live: in the first pass (`tools/hhsp/out/perf_hhsp2_t862u.log`) the box was busy and the wt handheld run reached only 44-49 fps. An interleaved rerun once the box was quiet gave: handheld match 59.4 fps (heat −0.5), handheld super 59.4 fps (+4.6), cab match 59.5 fps (−2.5), cab super 60.0 fps (−5.8), hall 59.0 fps (+2.2), hall handheld 59.3 fps (−3.1). No page errors.

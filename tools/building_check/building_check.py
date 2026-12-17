@@ -41,7 +41,7 @@ async def wait_room_change(pg, k0, ms=5000):
     return None
 
 NPCVIS = r"""JSON.stringify((function(i){var L=[].slice.call(document.querySelectorAll('#world .wsp.c2npc')).filter(function(e){return e.isConnected&&!e.classList.contains('foe')&&!/^(ryo|aoi)/.test(e.dataset.who||'')});var e=L[i];if(!e)return null;var s=null;(W.ints||[]).forEach(function(q){if(q&&q.el===e&&q.x!=null)s=q});
-var x=s?s.x:null,y=s?s.y:null;if(x==null){var m=/translate\(([-\d.]+)px,\s*([-\d.]+)px/.exec(e.style.transform||'');if(m){x=+m[1];y=+m[2]}}if(x!=null){W.ryo.x=x;W.ryo.y=y+90;try{place(W.ryo,0);camera(true)}catch(er){}}return {who:e.dataset.who||e.dataset.npc||'?'}})(%d))"""
+var x=s?s.x:null,y=s?s.y:null;if(x==null&&e._s&&e._s.x!=null){x=e._s.x;y=e._s.y}if(x==null){var m=/translate\(([-\d.]+)px,\s*([-\d.]+)px/.exec(e.style.transform||'');if(m){x=+m[1];y=+m[2]}}if(x!=null){W.ryo.x=x;W.ryo.y=y+90;try{place(W.ryo,0);camera(true)}catch(er){}}return {who:e.dataset.who||e.dataset.npc||'?'}})(%d))"""
 NPCVIS2 = r"""JSON.stringify((function(i){var L=[].slice.call(document.querySelectorAll('#world .wsp.c2npc')).filter(function(e){return e.isConnected&&!e.classList.contains('foe')&&!/^(ryo|aoi)/.test(e.dataset.who||'')});var e=L[i];if(!e)return null;var who=e.dataset.who||e.dataset.npc||'?';
 var cs=getComputedStyle(e),r=e.getBoundingClientRect(),op=1,p=e;while(p&&p.nodeType===1){var c=getComputedStyle(p);op*=parseFloat(c.opacity||'1');if(c.display==='none')return {who:who,ok:false,why:'display_none'};p=p.parentElement}
 if(cs.visibility==='hidden')return {who:who,ok:false,why:'visibility_hidden'};if(op<0.2)return {who:who,ok:false,why:'transparent',opacity:+op.toFixed(2)};if(r.width<4||r.height<4)return {who:who,ok:false,why:'no_size'};

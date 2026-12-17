@@ -166,7 +166,7 @@
       
       if (glowA > 0) { var fp = P(B, J.fiR), gr3 = g.createRadialGradient(fp.x, fp.y, 1, fp.x, fp.y, 0.7 * fp.k * S); gr3.addColorStop(0, 'rgba(255,140,50,' + 0.5 * glowA + ')'); gr3.addColorStop(1, 'rgba(255,106,42,0)'); g.fillStyle = gr3; g.fillRect(fp.x - 600, fp.y - 600, 1200, 1200); }
       texture(g, 1);
-      /* same rim language as the board model: cool light on the screen-left edge, fox-fire on the screen-right edge */
+      /* same rim language as the board model: cool light on the screen-left edge, flame on the screen-right edge */
       var hx = hl.map(function (p) { return p.x; }), mnx = Math.min.apply(0, hx), mxx = Math.max.apply(0, hx); Lb.smoothPath(g, hl, 0.7); var rg2 = g.createLinearGradient(mnx, 0, mxx, 0); rg2.addColorStop(0, 'rgba(170,186,230,.85)'); rg2.addColorStop(0.3, 'rgba(170,186,230,0)'); rg2.addColorStop(0.7, 'rgba(255,140,52,0)'); rg2.addColorStop(1, 'rgba(255,140,52,.85)'); g.strokeStyle = rg2; g.lineWidth = lw * 3.2; g.stroke();
       g.restore(); Lb.smoothPath(g, hl, 0.7); g.strokeStyle = LINE; g.lineWidth = lw; g.lineJoin = 'round'; g.stroke();
       /* regular gakuran (Erik t1064u): hip-length, straight hem, centre back seam; red tee shows slightly under the hem (drawn first, below) */

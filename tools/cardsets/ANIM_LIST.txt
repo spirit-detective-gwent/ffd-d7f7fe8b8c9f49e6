@@ -2,7 +2,7 @@ ANIM_LIST — card-battle Ryo and Aoi (v6568-cardsets)
 Counted 2026-11-28 from index.html on branch v6568-cardsets (based on v6568-tourney f98d7cb).
 The game is handmade in-engine: board clips live in window.CLIPS (sprite strips), stand / hurt / down / kneel
 are painted figures in ASSETS.img + roster/*.webp, signatures are drawn on the field by src/fin.js (root.FIN)
-using those figures, ryo_back / aoi_back, and the Fox Fire Fist cels (fff_*). No imported photos.
+using those figures, ryo_back / aoi_back, and the Ember Breaker cels (fff_*). No imported photos.
 
 This is the CARD BATTLE inventory (the fighters on the board). It is not the map-walker list in
 /workspace/v6568/review_tourney/ANIM_LIST.txt.
@@ -41,15 +41,15 @@ Ryo
   Stand / pose stills:     5   (plain idle, concept fig, hurt, down, kneel)
   Board move clips:        8   (jab, haymaker, flamekick, headbutt, heal, barrage, summon, taunt)
   Special facing strip:    1   (ryo_back, 19 frames — used by the three signatures)
-  Signature moves:         3   (Fox Fire Fist, Hundred Fist Barrage, Detention Slip)
-  Fox Fire Fist cels:     16   (fff_charge, fff_wind, fff_swing1, fff_hay, fff_tuck, fff_punch,
+  Signature moves:         3   (Ember Breaker, Hundred Fist Barrage, Detention Slip)
+  Ember Breaker cels:     16   (fff_charge, fff_wind, fff_swing1, fff_hay, fff_tuck, fff_punch,
                                fff_ready, fff_stand, fff_run, fff_hop, fff_hit, fff_skid,
                                fff_turn, fff_turn1, fff_turn2, fff_turn3)
   Card-face stills:        5   (ryo_concept, ryo_stand, ryo_plain, ryo_ds, ryo_act)
   Cards that play a clip: 47   (3 signatures + 44 others; they reuse the 8 clips above)
 
   Unique performances to draw: 5 poses + 8 clips + ryo_back + 3 specials (the 16 FFF cels
-  belong to Fox Fire Fist; Barrage and Detention Slip reuse ryo_back + haymaker + field staging).
+  belong to Ember Breaker; Barrage and Detention Slip reuse ryo_back + haymaker + field staging).
 
 Aoi
   Stand / pose stills:     5   (blade fig, hurt, down, kneel, plus aoi_lightblade idle overlay)
@@ -133,7 +133,7 @@ AOI (9 clips)
 4. SIGNATURES  (root.FIN, on-field, skippable; no video for these)
 ----------------------------------------------------------------
 Ryo, picked by Bond path (BOND.SIG):
-  r_fff  Fox Fire Fist         Fierce        FIN.fff
+  r_fff  Ember Breaker         Fierce        FIN.fff
          Stages: quiet 0.30, swell 0.50, fade 0.30, sink 0.50, rise 0.40, boom 1.60,
                  tuck 0.50, meet, skid 0.55, finish 0.45, hold 0.20
          Cels (ASSETS.img fff_*): charge (0.30–3.60), flash, wind (3.78), swing1 (4.16),

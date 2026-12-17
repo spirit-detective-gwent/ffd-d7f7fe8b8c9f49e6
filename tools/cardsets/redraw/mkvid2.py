@@ -18,7 +18,7 @@ for d,mode in [('rec_fff_old','fff'),('rec_fff_new','fff'),('rec_aoi_old','aoi')
     build(d,mode,f'/tmp/{d}.mp4')
 FONT='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 def lab(t,x): return f"drawtext=fontfile={FONT}:text='{t}':fontsize=40:fontcolor=white:borderw=3:bordercolor=black:x=({x}-text_w/2):y=24"
-for name,a,b,title in [('ryo_fff','/tmp/rec_fff_old.mp4','/tmp/rec_fff_new.mp4','Ryo - Fox Fire Fist'),('aoi_slash_hurt','/tmp/rec_aoi_old.mp4','/tmp/rec_aoi_new.mp4','Aoi - idle, Slash, hurt')]:
+for name,a,b,title in [('ryo_fff','/tmp/rec_fff_old.mp4','/tmp/rec_fff_new.mp4','Ryo - Ember Breaker'),('aoi_slash_hurt','/tmp/rec_aoi_old.mp4','/tmp/rec_aoi_new.mp4','Aoi - idle, Slash, hurt')]:
     subprocess.run(['ffmpeg','-loglevel','error','-y','-i',a,'-i',b,'-filter_complex',f"[0:v][1:v]hstack=inputs=2,{lab('Old art',390)},{lab('New art',1170)},drawtext=fontfile={FONT}:text='{title}':fontsize=30:fontcolor=yellow:borderw=3:bordercolor=black:x=(w-text_w)/2:y=80,format=yuv420p",'-c:v','libx264','-preset','slow','-crf','22','-r','30','-movflags','+faststart',O+f'{name}_side_by_side.mp4'],check=True)
 with open('/tmp/cat.txt','w') as f:
     f.write(f"file '{O}ryo_fff_side_by_side.mp4'\nfile '{O}aoi_slash_hurt_side_by_side.mp4'\n")

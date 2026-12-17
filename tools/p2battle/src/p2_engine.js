@@ -1,7 +1,7 @@
 /* painted2 hook (serve-time injection into the battle scope). Ryo only.
  * Board: a painted layered Ryo (same painter as the close-up, rendered at board scale through a rear 3/4 board camera) runs up, plants, and drives
- * a 3/4 punch into the enemy, with a small push-in + tilt (no cut), hit-stop, fox-fire burst, head snap + knock-back slide, light shake.
- * Close-ups (single / double / triple / finisher A): board run-up -> push-in + speed lines + fox-fire smear (~250 ms) -> the first prototype's
+ * a 3/4 punch into the enemy, with a small push-in + tilt (no cut), hit-stop, flame burst, head snap + knock-back slide, light shake.
+ * Close-ups (single / double / triple / finisher A): board run-up -> push-in + speed lines + flame smear (~250 ms) -> the first prototype's
  * over-the-shoulder shots with the painted Ryo (he enters mid-stride) -> white flash -> board for the knock-back + HP. rAF only while playing. */
 (function () {
   if (root._P2_ENG) return; root._P2_ENG = 1; if (root.P2_ON == null) root.P2_ON = 1;

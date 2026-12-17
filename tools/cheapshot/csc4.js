@@ -3,7 +3,7 @@
    * (reach) gluing hands / knee / foot / the sheathed sword onto the enemy's joints; the enemy is his own sprite cut onto a skeleton track keyed on the SAME
    * story frames (FFF_SPV pupPaint, @@AC2PUP: he reacts on every hit) with his face reacting (@@AC2FACE startle -> surp -> pain). Grounded, fast, a short
    * slowdown + hit-pause on each contact (rate curve), the final hit = ko (slow motion over the last inches, hit-stop, push-in, capped warm flash, shake,
-   * dust); battle starts on that impact frame when his crew fights on, else the move plays out and the hero recovers. No fox fire, no name cards, no blood,
+   * dust); battle starts on that impact frame when his crew fights on, else the move plays out and the hero recovers. No flame FX, no name cards, no blood,
    * Aoi's sword stays sheathed (saya / blunt side only). Frames 0-6 = the dash (crouch-run on the lead's own rig + indigo afterimages + streak).
    * CSAB Aoi BACK (Sifu): two-handed sweep of the saya into the backs of his knees -> he drops onto both knees; the saya under his arm cranks an arm bar (arch
    *      back, then forced down nearly double); knee while the lock holds; a sharp knee to his face just before he hits the floor; flat on his stomach; the

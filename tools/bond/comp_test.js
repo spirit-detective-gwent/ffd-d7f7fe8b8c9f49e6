@@ -12,7 +12,7 @@ function extract() {
   const nl = t.indexOf('\n', i);
   let card = t.slice(i, nl);
   if (!card.trim().endsWith(';')) card += ';';
-  const a = t.indexOf('<script>/* Fox Fire Fist: Delinquent Duel - rules engine');
+  const a = t.indexOf('<script>/* The Blade and the Flame - rules engine');
   const start = a + '<script>'.length;
   const needle = "module.exports = E; else root.ENGINE = E;\n})(this);";
   const end = t.indexOf(needle, start) + needle.length;

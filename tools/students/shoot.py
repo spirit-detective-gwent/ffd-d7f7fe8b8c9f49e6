@@ -56,7 +56,7 @@ async def main():
                     elif fight==2:
                         c1=await pg.evaluate("""()=>{var el=[...document.querySelectorAll('*')].filter(x=>x.offsetParent!==null&&x.children.length===0&&/^Street Jab$/.test((x.textContent||'').trim())&&x.getBoundingClientRect().y>650);return el.map(e=>{var r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})}""")
                         for c in c1[:2]: await pg.touchscreen.tap(c[0],c[1]); await pg.wait_for_timeout(700)
-                    else: await tapt('^Fox Fire Fist$',600)
+                    else: await tapt('^Ember Breaker$',600)
                     await tapt('TAP TO PLAY')
                     await pg.wait_for_timeout(3500)
                 await pg.screenshot(path=str(OUT/f'after_tut{fight}.png'))

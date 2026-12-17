@@ -7,7 +7,7 @@ A set is a matched Ryo + Aoi pair. 2 per gang at the prize counter: arc yankii /
 - Bake: copy ../../yk/yk.js, uni_specs.js, bake.html, bake.py into a work dir with ext/ (ryo_/aoi_ sheets extracted from index.html: walk jog rdy kn amb
   cact pat sparkn cin gpick walk_cap jog_cap rdy_cap) and world/ (ambv gym gplant ppick), serve it on 127.0.0.1:8893, then
   `bake.py jobs_uni.json baked && python3 cinfix.py && python3 caps.py` and copy baked/*.webp to world/.
-  cinfix.py puts the fox-fire flame back (the painter would recolour it); caps.py builds <sheet>_cap = the outfit sheet + the cap pixels of the
+  cinfix.py puts the flame back (the painter would recolour it); caps.py builds <sheet>_cap = the outfit sheet + the cap pixels of the
   base <who>_<sheet>_cap, clearing outfit-painted hair / hachimaki tails the cap hides.
 - `sheetprev.py` -> review_tourney/uniform_sets.png (one frame of every state, every set, both characters).
 - `unisets.js` + `wire.py`: the FFF_UNISETS block (after FFF_YK) and the prize counter's UNI (index.html S2P6 block and tools/s2/s2p6.js; build.py

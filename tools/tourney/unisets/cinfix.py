@@ -1,4 +1,4 @@
-"""fox-fire charge: the painter must not repaint the flame / its glow (orange-yellow, bright); restore those pixels from the base sheet"""
+"""flame charge: the painter must not repaint the flame / its glow (orange-yellow, bright); restore those pixels from the base sheet"""
 import glob, numpy as np
 from PIL import Image
 src = np.asarray(Image.open('ext/ryo_cin.webp').convert('RGBA')).astype(np.float32)

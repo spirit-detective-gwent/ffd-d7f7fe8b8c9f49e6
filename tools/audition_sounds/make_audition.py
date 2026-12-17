@@ -524,7 +524,7 @@ def arc_music_1():
 
 
 def arc_music_2():
-    """Foxfire Clash — A dorian, 160 BPM, faster shonen-fighter energy."""
+    """Gale Clash — A dorian, 160 BPM, faster shonen-fighter energy."""
     bpm, bars = 160, 32
     nsteps = bars * 16
     m = Mix(_st(nsteps, bpm) + 0.4)
@@ -746,7 +746,7 @@ def arc_music_6():
     """Lotus Veil — D dorian, 136 BPM, graceful mid-tempo blade theme for Blue Lotus.
 
     Flowing arps and a lyrical lead, lighter drums than the brawler / thunder beds.
-    Distinct from Chuo Midnight (darker, slower, denser 16ths) and Foxfire Clash (faster, more aggressive).
+    Distinct from Chuo Midnight (darker, slower, denser 16ths) and Gale Clash (faster, more aggressive).
     """
     bpm, bars = 136, 32
     nsteps = bars * 16
@@ -833,7 +833,7 @@ ITEMS = [
     ("arc_lose_2", arc_lose_2, "Arcade lose 2 — Power-down. Hard hit, a falling cabinet-pitch dive, dull minor at the bottom."),
     ("arc_lose_3", arc_lose_3, "Arcade lose 3 — Dissonant game-over. A tight dark cluster, a minor descent, and rumble."),
     ("arc_music_1", arc_music_1, "Arcade music 1 — Neon Turf. E minor, 140 BPM, ~55 s. Late-80s street-brawler cabinet: punchy drums, root-fifth bass, square hook."),
-    ("arc_music_2", arc_music_2, "Arcade music 2 — Foxfire Clash. A dorian, 160 BPM, ~48 s. Faster shonen-fighter energy, saw lead, syncopated kick."),
+    ("arc_music_2", arc_music_2, "Arcade music 2 — Gale Clash. A dorian, 160 BPM, ~48 s. Faster shonen-fighter energy, saw lead, syncopated kick."),
     ("arc_music_3", arc_music_3, "Arcade music 3 — Chuo Midnight. F# minor, 128 BPM, ~60 s. Darker night-city groove, long bass, sparkling arps, sparse lead."),
     ("arc_music_4", arc_music_4, "Arcade music 4 — Honor Roll. C minor, 152 BPM, ~51 s. Punk-delinquent fifth stabs and a yelled hook. Instrumental, no voice."),
     ("arc_music_5", arc_music_5, "Arcade music 5 — Cabinet Thunder. G minor, 168 BPM, ~46 s. Final-round / tournament rush, four-on-the-floor, brass offbeats."),
@@ -844,14 +844,14 @@ ITEMS = [
 
 
 # Fighter theme map, keyed by fighter id (unchanged on v6568-hhsp; display names change).
-# ryo  Kaze Tenma / Tenma      arc_music_2 Foxfire Clash
+# ryo  Kaze Tenma / Tenma      arc_music_2 Gale Clash
 # aoi  Blue Lotus / Lotus      arc_music_6 Lotus Veil (new)
 # masa The Ronin / Ronin       arc_music_4 Honor Roll
 # nails Razor Rei / Masque     arc_music_3 Chuo Midnight
 # goda Iron Daimyo / Ironclad  arc_music_5 Cabinet Thunder
 # jin  Black Comet / Long Fang arc_music_1 Neon Turf
 FG_PACK = [
-    ("ryo", "arc_music_2", "fg_ryo", "Kaze Tenma / Tenma — Foxfire Clash (arc_music_2)"),
+    ("ryo", "arc_music_2", "fg_ryo", "Kaze Tenma / Tenma — Gale Clash (arc_music_2)"),
     ("aoi", "arc_music_6", "fg_aoi", "Blue Lotus / Lotus — Lotus Veil (arc_music_6, new)"),
     ("masa", "arc_music_4", "fg_masa", "The Ronin / Ronin — Honor Roll (arc_music_4)"),
     ("nails", "arc_music_3", "fg_nails", "Razor Rei / Masque — Chuo Midnight (arc_music_3)"),

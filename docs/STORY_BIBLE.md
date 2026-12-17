@@ -25,7 +25,7 @@ Source tags used below:
 
 ## 2. Title and naming rules
 
-- The current title is **The Blade and the Flame** (the live subtitle has been "Draw Your Fate"; Erik canon, Dec 5, 2026). Its former name was Fox Fire Fist. The old two-word title is retired.
+- The current title is **The Blade and the Flame** (the live subtitle has been "Draw Your Fate"; Erik canon, Dec 5, 2026). The old title is retired; the internal fff_* / FFF_* ids are left over from it and stay.
 - **No new fox or "Fox Fire" branding, logos or naming** in any new UI, asset or text (Erik canon, Dec 13, 2026). Use the current title and its own mark.
 - **Existing in-world names stay as they are.** That includes Kitsune BOY (the handheld), Kitsune-Chūō, Kitsune Udon, Kitsune-no-Yu, Club Kitsune, Karaoke Kitsune, Ramen Kitsuneya, Kitsune Bay, Kitsune Ridge Academy, the Tide-Gate fox shrine and the dock kid's fox charm. Don't add new ones.
 - Say **"medallion"**, not "seal", for the boss tokens (handoff rule). "Seal" means the Warden seal stone, and in older text also the lock or door a medallion sits on.

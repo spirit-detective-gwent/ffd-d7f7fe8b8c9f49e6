@@ -110,7 +110,7 @@ One looping theme per fighter, keyed by **fighter id** (unchanged on
 
 | id | live display / hhsp name | track | theme file |
 |----|--------------------------|-------|------------|
-| ryo | Kaze Tenma / Tenma | arc_music_2 Foxfire Clash | music/fg_ryo.mp3 |
+| ryo | Kaze Tenma / Tenma | arc_music_2 Gale Clash | music/fg_ryo.mp3 |
 | aoi | Blue Lotus / Lotus | arc_music_6 Lotus Veil (new) | music/fg_aoi.mp3 |
 | masa | The Ronin / Ronin | arc_music_4 Honor Roll | music/fg_masa.mp3 |
 | nails | Razor Rei / Masque | arc_music_3 Chuo Midnight | music/fg_nails.mp3 |

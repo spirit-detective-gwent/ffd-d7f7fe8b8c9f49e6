@@ -56,8 +56,9 @@ def main():
                     d = await J(pg, "JSON.stringify(FFF_BKIT.describe(%s))" % json.dumps(bid)); d = json.loads(d) if isinstance(d, str) else d
                     rooms = [r['key'] for r in d['rooms'] if not r.get('missing')]
                     r0 = await J(pg, "FFF_BKIT.jump(%s,%s,%s)" % (json.dumps(bid), json.dumps(rooms[0]), json.dumps(st)))
+                    await J(pg, B.FREEZE)  # rel671: patrols hold still while counted; an idle Ryo at the entry got caught and drain() auto-won the fight (yard read 0 of 2 in 1 of 3 runs)
                     await pg.wait_for_timeout(2500); await drain(pg, 8); await settle(pg, 2500); await J(pg, HUSH)
-                    async def enter(k): await J(pg, "(function(){try{c2Go(%s);return 1}catch(e){return 0}})()" % json.dumps(k)); await pg.wait_for_timeout(300); await J(pg, HUSH)
+                    async def enter(k): await J(pg, "(function(){try{c2Go(%s);return 1}catch(e){return 0}})()" % json.dumps(k)); await J(pg, B.FREEZE); await pg.wait_for_timeout(300); await J(pg, HUSH)
                     m = await measure(pg, J, rooms, enter)
                     s, info = judge(bid, m); info['state'] = st; info['jump'] = r0; res[bid] = (s, info)
                     print('%-5s density %-15s foes %3d  walkable %5.2fM  %.2f/1M  target %d  min %.1f  (%s)' % (s, bid, info['foes'], info['walkable_px'] / 1e6, info['per_1M'], info['target'], info['min_80pct'], st), flush=True)

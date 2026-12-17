@@ -110,7 +110,7 @@
     for (var i = 0; i < 46; i++) { if (horiz) { var y = R() * H, w = 1 + R() * 3, x0 = R() * W * 0.4; g.fillRect(x0, y, W * (0.4 + R() * 0.5) * a, w); continue; }
       var an = R() * 2 * PI, r0 = (0.32 + R() * 0.25) * H * (1.15 - a * 0.35), r1 = H * 1.1, w2 = 0.004 + R() * 0.012;
       g.beginPath(); g.moveTo(cx + Math.cos(an) * r0, cy + Math.sin(an) * r0); g.lineTo(cx + Math.cos(an - w2) * r1, cy + Math.sin(an - w2) * r1); g.lineTo(cx + Math.cos(an + w2) * r1, cy + Math.sin(an + w2) * r1); g.closePath(); g.fill(); } g.restore(); }
-  /* the radial fox-fire ink burst: flame tongues + ink rim + splatter, sized by the hit tier */
+  /* the radial flame ink burst: flame tongues + ink rim + splatter, sized by the hit tier */
   function burst(g, x, y, dt, big, sd, col) { if (dt < 0 || dt > 420) return; var u = Math.min(1, dt / 70), fade = dt < 200 ? 1 : 1 - (dt - 200) / 220, R = seed(sd), n = 12 + big * 3, rad = (70 + big * 38) * (0.35 + 0.65 * Lb.EZ.o(u));
     var c1 = col ? col[0] : '#ff6a2a', c2 = col ? col[1] : '#ffb040', c3 = col ? col[2] : '#fff1c8';
     g.save(); g.globalAlpha = Math.max(0, fade);

@@ -4,7 +4,7 @@
 - Board stills (5): ryo_plain_fig (idle), ryo_concept_fig (fire fist), ryo_concept_fig_hurt / _down / _kneel (roster/*.webp)
 - Board clips (75 frames): ryo_jab 9, ryo_haymaker 11, ryo_flamekick 11, ryo_headbutt 10, ryo_heal 9, ryo_barrage 11, ryo_summon 11, ryo_taunt 3
 - ryo_back strip (19 frames), back view for the field signatures (FFF, Barrage, Detention Slip)
-- Fox Fire Fist cels (16): charge, wind, swing1, hay, tuck, punch, ready, stand, run, hop, hit, skid, turn, turn1-3
+- Ember Breaker cels (16): charge, wind, swing1, hay, tuck, punch, ready, stand, run, hop, hit, skid, turn, turn1-3
 - Card-face stills (5): ryo_concept, ryo_stand, ryo_plain, ryo_ds, ryo_act
 
 ## Aoi: about 87 images

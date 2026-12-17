@@ -51,7 +51,7 @@ ADD = '\n'.join([
  em('Fighting Bando', 'battle_bando.mp3', 'Steamtech Mayhem'),
  em('The gym', 'gym.mp3', 'The Island of Dr. Sinister'),
  em('Fighting Gouki', 'battle_gouki.mp3', 'Time Running Out'),
- '<li>Shōnen Showdown and Kitsune BOY fighter themes (<code>fg_ryo.mp3</code> "Foxfire Clash", <code>fg_aoi.mp3</code> "Lotus Veil", <code>fg_masa.mp3</code> "Honor Roll", <code>fg_nails.mp3</code> "Chuo Midnight", <code>fg_goda.mp3</code> "Cabinet Thunder", <code>fg_jin.mp3</code> "Neon Turf"): original music made for this game.</li>',
+ '<li>Shōnen Showdown and Kitsune BOY fighter themes (<code>fg_ryo.mp3</code> "Gale Clash", <code>fg_aoi.mp3</code> "Lotus Veil", <code>fg_masa.mp3</code> "Honor Roll", <code>fg_nails.mp3</code> "Chuo Midnight", <code>fg_goda.mp3</code> "Cabinet Thunder", <code>fg_jin.mp3</code> "Neon Turf"): original music made for this game.</li>',
  '<li>Kitsune Bay harbor and the Tide-Gate fight (<code>c3harbor.mp3</code> "Kitsune Bay at Low Tide", <code>battle_hakuen.mp3</code> "The Preceptor of the Tide-Gate"): original music made for this game.</li>',
 ])
 MARK = '<!-- music-cred: every track the game streams'

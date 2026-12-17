@@ -58,7 +58,7 @@ async def main():
         r = await J("(function(){W.ryo.el._cap=1; W.ryo.sheet=null; W.ryo._shk=null; place(W.ryo,0); var b=W.ryo.el.style.backgroundImage; W.ryo.el._cap=0; W.ryo.sheet=null; W.ryo._shk=null; place(W.ryo,0); return b})()")
         ok('cap gear: the walker uses the set\'s walk_cap', 'of_ryo_kitsune_walk_cap' in str(r), r)
         r = json.loads(await J("JSON.stringify({sp:IMG.aoi_sparkn, gp:IMG.aoi_gpick, gl:IMG.aoi_gplant, pp:IMG.aoi_ppick, cin:IMG.ryo_cin})"))
-        ok('spar kneel / ginger / plant / pick sheets on Aoi are the Yu Happi ones, fox-fire is Ryo\'s set', all('of_aoi_yuhappi_' in r[x] for x in ('sp', 'gp', 'gl', 'pp')) and 'of_ryo_kitsune_cin' in r['cin'], r)
+        ok('spar kneel / ginger / plant / pick sheets on Aoi are the Yu Happi ones, flame is Ryo\'s set', all('of_aoi_yuhappi_' in r[x] for x in ('sp', 'gp', 'gl', 'pp')) and 'of_ryo_kitsune_cin' in r['cin'], r)
         await g.shot('unisets_town_kitsune_yuhappi')
         # off -> school uniform everywhere. sukajan is a HAS extra with full sheets (leftover/nongang bake), not a school fallback.
         r = json.loads(await J("(function(B){ofWear('ryo',null); ofWear('aoi',null); var bad=[]; Object.keys(B).forEach(function(k){ var s=k.replace(/^(ryo|aoi)_/,''); if (FFF_UNISETS.FULL.indexOf(s)<0) return; if (B[k] && IMG[k]!==B[k]) bad.push(k); }); return JSON.stringify(bad)})(%s)" % json.dumps(base)))

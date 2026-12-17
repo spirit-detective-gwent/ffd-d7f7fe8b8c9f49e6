@@ -32,7 +32,7 @@ Build: `cd /workspace/ffd && python3 tools/s2/build.py` (base patches: tools/s2/
 
 2. Karaoke Kitsune — commit ab26aa5
    - Town door x≈2650. Lobby (kara 1280×900): Kaede at the desk (kaedef sheet, provisional), booths 2/3/4. Booth 2 = karaB (sing), Booth 4 = karaV VIP.
-   - FFF_S2ARC.karaMenu: 4 songs (Kitsune Anthem 126bpm, Rain on Chuo-dori 80, Delinquent's Honor 168, Two Foxes duet 108), lead pick Ryo/Aoi, ¥8/song, 3-lane tap-along, grades S/A/B/C.
+   - FFF_S2ARC.karaMenu: 4 songs (Kitsune Anthem 126bpm, Rain on Chuo-dori 80, Delinquent's Honor 168, One Road duet 108), lead pick Ryo/Aoi, ¥8/song, 3-lane tap-along, grades S/A/B/C.
    - First song: duet scene + 5 bond (banter), once. After that S/A ("great") sets a one-fight edge (SAVE.j6edge, replaces, no stack):
      Anthem +10 SP at bell, Ballad +4 guard, Punk +3 first-card buff, Duet +2 buff both. Skipped for spar/lesson/tut fights.
    - VIP: bossEnt j6_kanzaki (Kanzaki, c2_suitR sheet) -> fight 44 HP lv7 -> Hotel Chuo 7F lead. Stage 'kara', q2. t_kara.py.
@@ -47,9 +47,9 @@ Build: `cd /workspace/ffd && python3 tools/s2/build.py` (base patches: tools/s2/
 5. Izakaya Tanuki — 400d213. Owner "Ponta" (name approved, npc_attendant sheet). Menu j6_izak (izak theme): Yakitori +10 ¥6, Karaage +14 ¥8, Edamame +6 ¥3, Onigiri +12 ¥5, eat-in games. First meal at stage 'club' -> tip -> stage 'izak', q5.
 6. Neon Game Center — 8680187, 2cacfa5 (tested t_gc.py)
    - Strip run only: base lm_game door redirects to own rooms gc (1280x900 floor) + gcback (Jin's prize room, 1000x900). Ch1/other routes keep base landmark (Ch1 no arcade).
-   - 5 cabinets (FFF_S2ARC.cabPlay, c201d73): Kitsune Blaster, Fox Fist, Ember Run, Neon Rings, Midnight Street. ¥1 a play, rAF only while open.
+   - 5 cabinets (FFF_S2ARC.cabPlay, c201d73): Kitsune Blaster, the fighter (now Shōnen Showdown), Ember Run, Neon Rings, Midnight Street. ¥1 a play, rAF only while open.
      Bronze/silver/gold pay 1/2/3 tokens once per tier; gold = mastered (star on cabinet, board). J().arc {best,tier,g,tok,spent}.
-   - v6564-arcade (2026-11-26 22:30 ET): upright cabinets (marquee/bezel/deck/coin door). Neon Ring Flight replaced by Chuo Crisis (id gun). Fox Fire Fist II is a 6-character 2D fighter (5-match ladder). Tokens v2: medal floor 1/3/6, then +1 per 20% of gold past gold (max 10/cabinet from best); a silver-or-better repeat that does not beat your best pays +1, capped at 5 repeats. J().arc v2: paid, rep, hs, ini; old bests migrate to old{}; rings tier/g move to gun.
+   - v6564-arcade (2026-11-26 22:30 ET): upright cabinets (marquee/bezel/deck/coin door). Neon Ring Flight replaced by Chuo Crisis (id gun). Shōnen Showdown is a 6-character 2D fighter (5-match ladder). Tokens v2: medal floor 1/3/6, then +1 per 20% of gold past gold (max 10/cabinet from best); a silver-or-better repeat that does not beat your best pays +1, capped at 5 repeats. J().arc v2: paid, rep, hs, ini; old bests migrate to old{}; rings tier/g move to gun.
    - Prize counter (Prize Clerk, name approved, npc_clerk sheet): tokens only, cosmetics only = run gang uniform. Nails run: Showa Yankii Tokkofuku 8, +Tinted Shades 6, +Leopard Hachimaki 8 (shades/hachimaki need the set). Other runs: suit/hoodie/rider 8 each (FAC_SHOP jackets untouched).
      yk_west stall locks those items with "At the Game Center prize counter now" while the strip is open.
    - Stage izak: Jin (mb2_game) at the Blaster cabinet -> 'met', q6. Staff door -> gcback -> bossEnt -> fight mb2_game (flv 8) -> 'won', q7. Prize-safe seal -> e.seal_game, down_neo, FFF_OPN grant, c2sLocksSync -> 'done', qClose, strip flip (n.won.strip, E().stripPunk, NQ.BLK.strip): Punk turf, no discount.
@@ -77,7 +77,7 @@ Build: `cd /workspace/ffd && python3 tools/s2/build.py` (base patches: tools/s2/
 ## Takeover (executor 2, 2026-11-26 19:25 ET)
 - Verified git log: all 6 buildings committed through ab7712b. Harness lives in /workspace/v6564-jin (h.py, t_*.py, chain.sh, regs.sh).
 - Plan: rebuild check, regs, chain, perf vs e1ba0d4, rooms_fps, shots_final + cabinet contact sheet.
-- Step A: shots_final building shots taken (1..6). Review found cabinet HUD overlaps: Fox Fire Fist foe pips/name under the score box; Midnight Chuo km/h under the score box. Fixed in s2arc.js (pips/names to y142/168, round y188; km/h to 312,144). Rebuilt.
+- Step A: shots_final building shots taken (1..6). Review found cabinet HUD overlaps: Shōnen Showdown foe pips/name under the score box; Midnight Chuo km/h under the score box. Fixed in s2arc.js (pips/names to y142/168, round y188; km/h to 312,144). Rebuilt.
 - Step B (on 9eac413): s2 167 pass, ngp 104/104, bond 109, ch_smoke 13, test_no_old_art full run PASS (superset of quick), verify_wired PASS. Cabinet 5-up re-shot: shots_final/7_game_center_cabinets_5up.png.
 - Step C (Erik t422): Ogata, Ponta, and Prize Clerk names approved, kept. Full Heal Tea removed on every route (FFF_TEA_OFF always true). t_tea.py: pot offer has Teach me and no Tea; post-lesson herbalist has Buy Herbs and no Full Heal Tea; TEA_OFF is not aliased to restReach. errs [].
 - Step D (Erik t443/t444, 2026-11-26 21:30–21:37 ET): third Ch2 bond moment c2_jin_after in the prize room, after Jin’s fight and right before the prize-safe seal. PAY 790/395/158. Flags: jinFate wipe/deal/help, jinSlip (Fierce Thursday slip), jinBook (Strategic book). Compassionate leaves Jin standing in the room after the seal. BANTER is a 6-line Ryo/Aoi conversation per path (Fierce clash-but-try, Strategic in sync, Compassionate Ryo-protects / Aoi-uneasy). BOND_TXT is a 4-line exchange per path×answer. _noReact so the generic BOND_REACT line is not prepended. Works for Ryo and Aoi leads; NG+ Classic clears picks so the moment plays fresh. Karaoke duet untouched. Did not edit s2arc.js (v6564-arcade worktree owns cabinets).
