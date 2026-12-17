@@ -1,4 +1,4 @@
-// Fox Fire Fist — silhouette intro (Canvas2D only, no image files). Standalone module.
+// The Blade and the Flame — silhouette intro (Canvas2D only, no image files). Standalone module.
 // Usage: FFFSilIntro.play({ parent, onDone }) -> controller { skip(), destroy() }.  Test page: silintro/test.html
 // Built from silintro/src/*.js by silintro/build.py — edit the sources, not this file.
 (function (root) {
