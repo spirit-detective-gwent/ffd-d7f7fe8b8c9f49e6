@@ -1,0 +1,1471 @@
+{
+ "_doc": "Pluggable scenarios for menu_tabs_check.py. Schema: see README.md. 'presets' = named state-injection JS; 'scenarios' = runtime checks at 390x844; 'static' = source checks. known_issue:true = tracked (reported, not failing); delete that key when the fix lands.",
+ "presets": {
+  "gear_all": {
+   "doc": "All 5 Chapter 1 boss gear pieces owned; Ryo wears Drumline Headphones + Spork Pin, Aoi wears Bando's Cap + Lampglass.",
+   "js": "(function(){var g=gearS();['lampglass','phones','hachimaki','spork','ofuda'].forEach(function(k){g.own[k]=1});gearSet('head','phones','ryo');gearSet('acc','spork','ryo');gearSet('head','hachimaki','aoi');gearSet('acc','lampglass','aoi');return 'ok'})()"
+  },
+  "outfits_owned": {
+   "doc": "6 wardrobe outfits owned (hoodie, rider, suit, sukajan, peacoat, oilskin). Nothing equipped.",
+   "js": "(function(){var g=gearS();g.of=g.of||{};['hoodie','rider','suit','sukajan','peacoat','oilskin'].forEach(function(k){g.of[k]=1});return 'ok'})()"
+  },
+  "ryo_hoodie": {
+   "doc": "Ryo wears the Downtown Hoodie.",
+   "js": "(function(){var g=gearS();g.of=g.of||{};g.of.hoodie=1;g.eq.ryo=g.eq.ryo||{};g.eq.ryo.tm='hoodie';return 'ok'})()"
+  },
+  "aoi_hoodie": {
+   "doc": "Aoi wears the Downtown Hoodie.",
+   "js": "(function(){var g=gearS();g.of=g.of||{};g.of.hoodie=1;g.eq.aoi=g.eq.aoi||{};g.eq.aoi.tm='hoodie';return 'ok'})()"
+  },
+  "heal_ch1": {
+   "doc": "A small Chapter 1 bag: 2 dressings, bandage, 2 candy.",
+   "js": "(function(){SAVE.heal=['dress','dress','bandage','candy','candy'];return 'ok'})()"
+  },
+  "heal_ch2_many": {
+   "doc": "A realistic Chapter 2 bag: 13+ healing stacks (Kampo, Candy, Ramen, Kelp Salve, Brine Poultice, Tide Tonic, Brine Stew, Ginger Dashi, Fine Dressing, Fine Kampo...). Sets the craft flags so Dressing/Kampo are listed.",
+   "js": "(function(){SAVE.heal=['dress','dress','dress','potion','potion','bandage','candy','ramen','kelp_salve','brine_poultice','tide_tonic','brine_stew','ginger_dashi','dressF','potionF'];SAVE.craft={dress:1,potion:1};return 'ok'})()"
+  },
+  "legacy_patch": {
+   "doc": "Legacy save content: a Patch kit and a Spare tube (bike-repair items, combat-only) still in SAVE.heal. Nothing sells them any more.",
+   "js": "(function(){SAVE.heal=(SAVE.heal||[]).concat(['patch','bpart']);return 'ok'})()"
+  },
+  "mats_ch1": {
+   "doc": "Chapter 1 materials: gauze, tape, mugwort leaf, ginger.",
+   "js": "(function(){var h=herbS();h.gauze=2;h.tape=2;h.leaf=2;h.ginger=1;return 'ok'})()"
+  },
+  "seeds_ch2": {
+   "doc": "Chapter 2 seeds: 2 mugwort seed, 1 ginger seed (herbS().seed/gseed) plus leaf and ginger.",
+   "js": "(function(){var h=herbS();h.seed=2;h.gseed=1;h.leaf=3;h.ginger=2;return 'ok'})()"
+  },
+  "key_items_ch2": {
+   "doc": "Chapter 2 key items: Delivery Slip (CXD c2_slip), Sota's broken Kitsune BOY, all four medallion seals.",
+   "js": "(function(){try{cxAdd('c2_slip',1)}catch(e){return 'ERR cxAdd '+e.message}SAVE.sota=SAVE.sota||{};SAVE.sota.kbKey=1;var e=c2S().e;['seal_game','seal_arcade','seal_sento','seal_depot'].forEach(function(k){e[k]=1});return 'ok'})()"
+  },
+  "soda": {
+   "doc": "3 ramune sodas.",
+   "js": "(function(){SAVE.soda={ramune:3};return 'ok'})()"
+  },
+  "skills_ch2": {
+   "doc": "The three Chapter 2 techniques learned (Sneak Attack, Sync Break, Cover Up: SAVE.c2les).",
+   "js": "(function(){SAVE.c2les={sneak:1,assist:1,cover:1};return 'ok'})()"
+  },
+  "hurt": {
+   "doc": "HP at 50 percent so Use buttons are enabled.",
+   "js": "(function(){SAVE.hp=Math.max(1,Math.floor(MAXHP*0.5));return 'ok'})()"
+  },
+  "hh_taught": {
+   "doc": "Sota has taught Shonen Showdown (the Spirit Conditioning card appears on the Bond tab).",
+   "js": "(function(){SAVE.hh=SAVE.hh||{};SAVE.hh.taught=1;return 'ok'})()"
+  },
+  "bond_moments_ch2": {
+   "doc": "Five Chapter 2 Bond Moments recorded, all 'balanced' picks (c2S().e.bm + STORY.bond().picks).",
+   "js": "(function(){var e=c2S().e;e.bm=e.bm||{};var d={c2_jin_after:['balanced',1],c2_masa_after:['balanced',2],c2_offer:['balanced',1],c2_ledger:['balanced',2],c2_goda:['balanced',1]};Object.keys(d).forEach(function(k){e.bm[k]={v:1,ng:SAVE.ngp|0,p:d[k][0],t:'hit',n:d[k][1]};STORY.bond(SAVE).picks[k]=d[k][0]});return 'ok'})()"
+  },
+  "jin_penalty": {
+   "doc": "Jin holds two deeds: Jin Bond Moment answered 'fierce' (not the balanced keep-the-deeds answer) with 1 of 3 deeds saved and jinChipDone, so FFF_JB.markup() is on (+50 percent at the ramen stall and the karaoke bar) until Kagero falls.",
+   "js": "(function(){var e=c2S().e;e.bm=e.bm||{};e.bm.c2_jin_after={v:1,ng:SAVE.ngp|0,p:'fierce',t:'hit',n:1};STORY.bond(SAVE).picks.c2_jin_after='fierce';e.jinChipDone=1;return 'ok'})()"
+  },
+  "older_autosaves": {
+   "doc": "Autosave 2 exists (copies fff_world into fff_auto2) so 'Older autosaves' sections have something to show.",
+   "js": "(function(){localStorage.setItem('fff_auto2',localStorage.getItem('fff_world'));return 'ok'})()"
+  },
+  "ch3_template": {
+   "doc": "EXAMPLE ONLY (Chapter 3 hook): sets SAVE.chapter=3; add whatever flags Ch3 needs, then write a scenario that uses it.",
+   "js": "(function(){SAVE.chapter=3;return 'ok'})()"
+  }
+ },
+ "scenarios": [
+  {
+   "id": "baseline.ch1_fresh.all_tabs",
+   "title": "Ch1 fresh save: Player/Equipment/Bag/Bond/Settings render clean (no NaN/undefined, no overflow, no console errors, images load)",
+   "fixture": "pub__ch1_fresh",
+   "presets": [],
+   "tabs": [
+    "player",
+    "equip",
+    "bag",
+    "bond",
+    "set"
+   ],
+   "golden": true,
+   "tags": [
+    "baseline",
+    "ch1"
+   ],
+   "asserts": []
+  },
+  {
+   "id": "baseline.ch1_aoi.all_tabs",
+   "title": "Ch1 with Aoi leading: all five tabs render clean",
+   "fixture": "pub__ch1_aoi",
+   "presets": [],
+   "tabs": [
+    "player",
+    "equip",
+    "bag",
+    "bond",
+    "set"
+   ],
+   "golden": true,
+   "tags": [
+    "baseline",
+    "ch1"
+   ],
+   "asserts": []
+  },
+  {
+   "id": "baseline.ch1_done.rich",
+   "title": "Ch1 finished save with gear, a small bag, Ch1 materials and sodas: all five tabs render clean",
+   "fixture": "pub__ch1_done",
+   "presets": [
+    "gear_all",
+    "heal_ch1",
+    "mats_ch1",
+    "soda"
+   ],
+   "tabs": [
+    "player",
+    "equip",
+    "bag",
+    "bond",
+    "set"
+   ],
+   "golden": true,
+   "tags": [
+    "baseline",
+    "ch1"
+   ],
+   "asserts": []
+  },
+  {
+   "id": "baseline.ch2_early.all_tabs",
+   "title": "Ch2 early save: all five tabs render clean",
+   "fixture": "pub__ch2_early",
+   "presets": [],
+   "tabs": [
+    "player",
+    "equip",
+    "bag",
+    "bond",
+    "set"
+   ],
+   "golden": true,
+   "tags": [
+    "baseline",
+    "ch2"
+   ],
+   "asserts": []
+  },
+  {
+   "id": "baseline.ch2_mid_neo.rich",
+   "title": "Ch2 mid save (Neon Alley) with gear, outfits, a 13-stack bag, seeds, key items, techniques and Bond Moments: all five tabs render clean",
+   "fixture": "pub__ch2_mid_neo",
+   "presets": [
+    "gear_all",
+    "outfits_owned",
+    "ryo_hoodie",
+    "aoi_hoodie",
+    "heal_ch2_many",
+    "seeds_ch2",
+    "key_items_ch2",
+    "soda",
+    "skills_ch2",
+    "hurt",
+    "hh_taught",
+    "bond_moments_ch2"
+   ],
+   "tabs": [
+    "player",
+    "equip",
+    "bag",
+    "bond",
+    "set"
+   ],
+   "golden": true,
+   "tags": [
+    "baseline",
+    "ch2"
+   ],
+   "asserts": []
+  },
+  {
+   "id": "baseline.ch2_late.rich",
+   "title": "Ch2 late save with everything injected (gear, outfits, bag, key items, Bond Moments, Jin penalty): all five tabs render clean",
+   "fixture": "pub__ch2_late",
+   "presets": [
+    "gear_all",
+    "outfits_owned",
+    "ryo_hoodie",
+    "aoi_hoodie",
+    "heal_ch2_many",
+    "seeds_ch2",
+    "key_items_ch2",
+    "soda",
+    "skills_ch2",
+    "hurt",
+    "hh_taught",
+    "bond_moments_ch2",
+    "jin_penalty"
+   ],
+   "tabs": [
+    "player",
+    "equip",
+    "bag",
+    "bond",
+    "set"
+   ],
+   "golden": true,
+   "tags": [
+    "baseline",
+    "ch2"
+   ],
+   "asserts": [],
+   "setup_asserts": [
+    {
+     "type": "js",
+     "expr": "FFF_JB.markup('j6_ramen')===1",
+     "label": "Jin markup is on"
+    }
+   ]
+  },
+  {
+   "id": "baseline.menu.entries",
+   "title": "Menu home lists Player, Equipment, Bag, Bond and Settings entries (Ch1 and Ch2)",
+   "fixture": "pub__ch2_late",
+   "presets": [],
+   "tab": "home",
+   "tags": [
+    "baseline",
+    "ch2"
+   ],
+   "asserts": [
+    {
+     "type": "tab_visible",
+     "tab": "player"
+    },
+    {
+     "type": "tab_visible",
+     "tab": "equip"
+    },
+    {
+     "type": "tab_visible",
+     "tab": "bag"
+    },
+    {
+     "type": "tab_visible",
+     "tab": "bond"
+    },
+    {
+     "type": "tab_visible",
+     "tab": "set"
+    }
+   ]
+  },
+  {
+   "id": "baseline.player.switch_ryo_aoi",
+   "title": "Player tab: tapping Aoi switches the sheet to Aoi (and back to Ryo)",
+   "fixture": "pub__ch2_late",
+   "presets": [
+    "gear_all"
+   ],
+   "tab": "player",
+   "tags": [
+    "baseline",
+    "ch2"
+   ],
+   "steps": [
+    {
+     "tap": ".ph-switch button",
+     "text": "Aoi",
+     "expect": [
+      {
+       "type": "js",
+       "expr": "document.querySelector('.ph-switch .on').textContent.trim()",
+       "equals": "Aoi",
+       "label": "Aoi switch is on"
+      }
+     ]
+    },
+    {
+     "tap": ".ph-switch button",
+     "text": "Ryo",
+     "expect": [
+      {
+       "type": "js",
+       "expr": "document.querySelector('.ph-switch .on').textContent.trim()",
+       "equals": "Ryo",
+       "label": "Ryo switch is on"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "baseline.equip.sheet_opens_ch2",
+   "title": "Equipment (Ch2): the OUTFIT slot opens the outfit sheet with all 6 owned outfits plus the school uniform; tapping a tile equips it",
+   "fixture": "pub__ch2_late",
+   "presets": [
+    "gear_all",
+    "outfits_owned"
+   ],
+   "tab": "equip",
+   "tags": [
+    "baseline",
+    "ch2"
+   ],
+   "steps": [
+    {
+     "tap": ".dslot.tm",
+     "expect": [
+      {
+       "type": "visible",
+       "selector": "#dollSheet"
+      },
+      {
+       "type": "count",
+       "selector": "#dollSheet .dtile",
+       "min": 6
+      },
+      {
+       "type": "text_has",
+       "value": "Downtown Hoodie"
+      },
+      {
+       "type": "text_has",
+       "value": "School uniform"
+      }
+     ]
+    },
+    {
+     "tap": "#dollSheet .dtile",
+     "text": "Rider",
+     "wait": 700,
+     "expect": [
+      {
+       "type": "js",
+       "expr": "gearS().eq.ryo.tm",
+       "equals": "rider",
+       "label": "Ryo now wears the rider jacket"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "baseline.equip.head_sheet",
+   "title": "Equipment (Ch1): HEAD slot opens the headwear sheet",
+   "fixture": "pub__ch1_done",
+   "presets": [
+    "gear_all"
+   ],
+   "tab": "equip",
+   "tags": [
+    "baseline",
+    "ch1"
+   ],
+   "steps": [
+    {
+     "tap": ".dslot.head",
+     "expect": [
+      {
+       "type": "visible",
+       "selector": "#dollSheet"
+      },
+      {
+       "type": "text_has",
+       "value": "Headwear"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "baseline.equip.ch1_outfit_locked",
+   "title": "Equipment (Ch1): the OUTFIT slot is locked until Chapter Two",
+   "fixture": "pub__ch1_done",
+   "presets": [],
+   "tab": "equip",
+   "tags": [
+    "baseline",
+    "ch1"
+   ],
+   "steps": [
+    {
+     "tap": ".dslot.tm",
+     "expect": [
+      {
+       "type": "text_has",
+       "re": "Chapter Two"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "baseline.bag.use_heals",
+   "title": "Bag (Ch2): selecting a stack and tapping Use raises HP",
+   "fixture": "pub__ch2_late",
+   "presets": [
+    "heal_ch2_many",
+    "hurt"
+   ],
+   "tab": "bag",
+   "tags": [
+    "baseline",
+    "ch2"
+   ],
+   "steps": [
+    {
+     "eval": "window.__hp0=SAVE.hp;1"
+    },
+    {
+     "tap": ".item[data-a=\"isel\"]",
+     "i": 0
+    },
+    {
+     "tap": ".ph-use",
+     "wait": 700,
+     "expect": [
+      {
+       "type": "js",
+       "expr": "SAVE.hp>window.__hp0",
+       "label": "HP went up after Use"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "baseline.bag.ch1_vending_footer",
+   "title": "Bag (Ch1): the vending-food footer is shown (true in Ch1: vending food is eaten on the spot)",
+   "fixture": "pub__ch1_done",
+   "presets": [
+    "heal_ch1"
+   ],
+   "tab": "bag",
+   "tags": [
+    "baseline",
+    "ch1"
+   ],
+   "asserts": [
+    {
+     "type": "text_has",
+     "value": "Vending food is eaten at the machine"
+    }
+   ]
+  },
+  {
+   "id": "baseline.bag.ch2_stacks_listed",
+   "title": "Bag (Ch2): the Ch2 foods (Hot Ramen, Brine Stew, Ginger Dashi, Kelp Salve) are listed with a percent restore",
+   "fixture": "pub__ch2_late",
+   "presets": [
+    "heal_ch2_many"
+   ],
+   "tab": "bag",
+   "tags": [
+    "baseline",
+    "ch2"
+   ],
+   "asserts": [
+    {
+     "type": "text_has",
+     "value": "Hot Ramen"
+    },
+    {
+     "type": "text_has",
+     "value": "Brine Stew"
+    },
+    {
+     "type": "text_has",
+     "value": "Ginger Dashi"
+    },
+    {
+     "type": "text_has",
+     "value": "Kelp Salve"
+    },
+    {
+     "type": "text_has",
+     "re": "Restores \\d+% max HP"
+    }
+   ]
+  },
+  {
+   "id": "baseline.settings.tap_targets",
+   "title": "Settings: switches, segmented buttons, tabs and Back are at least 40 px (390x844)",
+   "fixture": "pub__ch2_late",
+   "presets": [],
+   "steps": [
+    {
+     "open": "home"
+    },
+    {
+     "tap": "[data-a=\"go\"][data-s=\"set\"]"
+    },
+    {
+     "tap": "#settings [data-a=\"stab\"][data-v=\"sound\"]"
+    }
+   ],
+   "tags": [
+    "baseline",
+    "ch2"
+   ],
+   "asserts": [
+    {
+     "type": "min_size",
+     "selector": "#settings .ph-back, #settings .set-seg button, #settings .set-tabs button, #settings .set-pill",
+     "min": 40,
+     "name": "buttons >= 40 px"
+    },
+    {
+     "type": "min_size",
+     "selector": "#settings .set-sw",
+     "min": 30,
+     "axis": "height",
+     "name": "switches >= 30 px tall (they are 52x32)"
+    }
+   ]
+  },
+  {
+   "id": "baseline.settings.play_saves_slots",
+   "title": "Settings > Play > Saves opens the save list with Auto-save and Slots 1-3",
+   "fixture": "pub__ch2_late",
+   "presets": [],
+   "steps": [
+    {
+     "open": "home"
+    },
+    {
+     "tap": "[data-a=\"go\"][data-s=\"set\"]"
+    },
+    {
+     "tap": "#settings [data-a=\"stab\"][data-v=\"play\"]"
+    },
+    {
+     "tap": "#settings button.set-data[data-a=\"saves\"]"
+    }
+   ],
+   "tags": [
+    "baseline",
+    "ch2"
+   ],
+   "asserts": [
+    {
+     "type": "text_has",
+     "value": "Auto-save"
+    },
+    {
+     "type": "text_has",
+     "value": "Slot 1"
+    },
+    {
+     "type": "text_has",
+     "value": "Slot 3"
+    }
+   ]
+  },
+  {
+   "id": "baseline.saves.menu_older_autosaves",
+   "title": "Menu > Saves lists Older autosaves (GGD-408) when fff_auto2 exists. Settings > Saves must eventually match this",
+   "fixture": "pub__ch2_late",
+   "presets": [
+    "older_autosaves"
+   ],
+   "tab": "saves",
+   "tags": [
+    "baseline",
+    "ch2"
+   ],
+   "asserts": [
+    {
+     "type": "text_has",
+     "value": "Older autosaves"
+    },
+    {
+     "type": "text_has",
+     "value": "Autosave 2"
+    }
+   ]
+  },
+  {
+   "id": "baseline.settings.no_ch3_reset_copy",
+   "title": "Settings (Ch2): the Ch3-only reset copy (\"Reset Chapter Three?\") does not show",
+   "fixture": "pub__ch2_late",
+   "presets": [],
+   "steps": [
+    {
+     "open": "home"
+    },
+    {
+     "tap": "[data-a=\"go\"][data-s=\"set\"]"
+    },
+    {
+     "tap": "#settings [data-a=\"stab\"][data-v=\"play\"]"
+    }
+   ],
+   "tags": [
+    "baseline",
+    "ch2"
+   ],
+   "asserts": [
+    {
+     "type": "text_not",
+     "value": "Chapter Three"
+    }
+   ]
+  },
+  {
+   "known_issue": true,
+   "tags": [
+    "known"
+   ],
+   "id": "bond.moments_listed",
+   "severity": "must",
+   "title": "Bond tab lists every Bond Moment played (Masa, Goda, the coat offer, Tetsu, Jin) with the answer given and the outcome",
+   "issue": "REPORT 4.1 Bond tab",
+   "fix": "Rebuild the Bond Moments section in the last bondPane: one row per c2S().e.bm[id] with the name, the picks[id] answer, the outcome (e.g. '1 of 3 deeds saved'). bondCallName/bondCallPay/BCALL_NAME/FLAME_MOOD are the dead old-pane code to reuse.",
+   "fixture": "pub__ch2_late",
+   "presets": [
+    "bond_moments_ch2"
+   ],
+   "tab": "bond",
+   "asserts": [
+    {
+     "type": "text_has",
+     "value": "Bond Moments"
+    },
+    {
+     "type": "text_has",
+     "re": "Masa"
+    },
+    {
+     "type": "text_has",
+     "re": "G[oō]da"
+    },
+    {
+     "type": "text_has",
+     "re": "offer|coat"
+    },
+    {
+     "type": "text_has",
+     "re": "ledger|Tetsu"
+    },
+    {
+     "type": "text_has",
+     "re": "Jin"
+    },
+    {
+     "type": "text_has",
+     "re": "\\d of \\d|deeds?|saved",
+     "name": "outcome text shown"
+    }
+   ]
+  },
+  {
+   "known_issue": true,
+   "tags": [
+    "known"
+   ],
+   "id": "bond.jin_penalty_visible",
+   "severity": "must",
+   "title": "Jin's +50% shop penalty is visible on the Bond tab while any shop deed is lost to him",
+   "issue": "REPORT 4.2 Bond tab",
+   "fix": "Add a line like 'Ponta's izakaya: +50% (Jin holds the deed)' per FFF_JB.markup(sid) shop on the Bond Moments row for c2_jin_after. Drop it once c2_boss falls (markup returns 0). If you show it in the Bag instead, change this scenario's tab to bag.",
+   "fixture": "pub__ch2_late",
+   "presets": [
+    "jin_penalty"
+   ],
+   "setup_asserts": [
+    {
+     "type": "js",
+     "expr": "FFF_JB.markup('j6_ramen')===1",
+     "label": "Jin markup is on for the ramen stall"
+    }
+   ],
+   "tab": "bond",
+   "asserts": [
+    {
+     "type": "text_has",
+     "re": "\\+?50\\s?%"
+    },
+    {
+     "type": "text_has",
+     "re": "ramen|Tetsuo|karaoke|izakaya|Ponta",
+     "name": "names the affected shop"
+    }
+   ]
+  },
+  {
+   "known_issue": true,
+   "tags": [
+    "known"
+   ],
+   "id": "bond.spirit_conditioning_copy",
+   "severity": "must",
+   "title": "Spirit Conditioning card has no cryptic \"5 at I\" cost wording and no internal \"Ch 3+\" note",
+   "issue": "REPORT 4.3 Bond tab",
+   "fix": "scCard362(): label the numbers ('5 Spirit back at Tier I', or Cost / Refund) and replace 'Ch 3+' with player wording (e.g. 'Locked until Chapter 3').",
+   "fixture": "pub__ch2_late",
+   "presets": [
+    "hh_taught"
+   ],
+   "tab": "bond",
+   "asserts": [
+    {
+     "type": "text_has",
+     "value": "Spirit Conditioning"
+    },
+    {
+     "type": "text_not",
+     "re": "\\d+ at (I|II|III)\\b",
+     "name": "no \"5 at I\""
+    },
+    {
+     "type": "text_not",
+     "re": "Ch 3\\+",
+     "name": "no \"Ch 3+\""
+    }
+   ]
+  },
+  {
+   "known_issue": true,
+   "tags": [
+    "known"
+   ],
+   "id": "bond.next_level_preview",
+   "severity": "polish",
+   "title": "Bond tab shows the next unlock / how to earn Bond XP (not only unlocked perks)",
+   "issue": "REPORT 4.5 Bond tab",
+   "fix": "Add a 'Next at Lv N: ...' line and a one-line 'Earn Bond XP by ...'.",
+   "fixture": "pub__ch2_late",
+   "presets": [],
+   "tab": "bond",
+   "asserts": [
+    {
+     "type": "text_has",
+     "re": "Next at Lv|Next level|Next unlock|[Ee]arn Bond XP|[Hh]ow to earn",
+     "name": "next unlock / how to earn"
+    }
+   ]
+  },
+  {
+   "known_issue": true,
+   "tags": [
+    "known"
+   ],
+   "id": "equip.doll_shows_outfit_ryo",
+   "severity": "must",
+   "title": "Equipment: Ryo's paper doll shows the equipped outfit (cb_ryo_hoodie_ryo_plain), not the school uniform",
+   "issue": "REPORT 3.1 Equipment",
+   "fix": "dollArt(ch): try IMG['cb_'+ch+'_'+ofEq(ch)+'_'+base] first, fall back to ryo_plain / aoi_blade. The art already exists in IMG.",
+   "fixture": "pub__ch2_late",
+   "presets": [
+    "outfits_owned",
+    "ryo_hoodie"
+   ],
+   "tab": "equip",
+   "asserts": [
+    {
+     "type": "doll_art",
+     "expect": "cb_ryo_hoodie_ryo_plain"
+    }
+   ]
+  },
+  {
+   "known_issue": true,
+   "tags": [
+    "known"
+   ],
+   "id": "equip.doll_shows_outfit_aoi",
+   "severity": "must",
+   "title": "Equipment: Aoi's paper doll shows her equipped outfit (cb_aoi_hoodie_aoi_blade)",
+   "issue": "REPORT 3.1 Equipment",
+   "fix": "Same dollArt() fix as for Ryo.",
+   "fixture": "pub__ch2_late",
+   "presets": [
+    "outfits_owned",
+    "aoi_hoodie"
+   ],
+   "tab": "equip",
+   "steps": [
+    {
+     "tap": ".doll-tabs [data-ch=\"aoi\"]"
+    }
+   ],
+   "asserts": [
+    {
+     "type": "doll_art",
+     "expect": "cb_aoi_hoodie_aoi_blade"
+    }
+   ]
+  },
+  {
+   "known_issue": true,
+   "tags": [
+    "known"
+   ],
+   "id": "equip.outfit_sheet_contrast",
+   "severity": "must",
+   "title": "Equipment: Outfit sheet title and tile captions are readable (contrast >= 4.5:1)",
+   "issue": "REPORT 3.2 Equipment (title measured 1.1:1)",
+   "fix": "The h3 in #dollSheet is near-white on cream: give it the dark ink colour; check .dtile small and .eq too.",
+   "fixture": "pub__ch2_late",
+   "presets": [
+    "outfits_owned",
+    "ryo_hoodie"
+   ],
+   "tab": "equip",
+   "steps": [
+    {
+     "tap": ".dslot.tm"
+    }
+   ],
+   "asserts": [
+    {
+     "type": "contrast",
+     "selector": "#dollSheet h3",
+     "min": 4.5,
+     "name": "sheet title contrast"
+    },
+    {
+     "type": "contrast",
+     "selector": "#dollSheet .dtile small, #dollSheet .dtile i.eq",
+     "min": 4.5,
+     "name": "tile caption contrast"
+    }
+   ]
+  },
+  {
+   "known_issue": true,
+   "tags": [
+    "known"
+   ],
+   "id": "equip.outfit_sheet_thumbnails",
+   "severity": "must",
+   "title": "Equipment: each Outfit tile has a thumbnail and the OF_D description",
+   "issue": "REPORT 3.2 Equipment",
+   "fix": "Render IMG['cb_<ch>_<outfit>_...'] as a tile image and show OF_D[id] under the name.",
+   "fixture": "pub__ch2_late",
+   "presets": [
+    "outfits_owned",
+    "ryo_hoodie"
+   ],
+   "tab": "equip",
+   "steps": [
+    {
+     "tap": ".dslot.tm"
+    }
+   ],
+   "asserts": [
+    {
+     "type": "count",
+     "selector": "#dollSheet .dtile img, #dollSheet .dtile [style*=\"background-image\"]",
+     "min": 6,
+     "name": "6 thumbnails"
+    },
+    {
+     "type": "text_has",
+     "value": "Heather-gray pullover hoodie",
+     "name": "OF_D text shown"
+    }
+   ]
+  },
+  {
+   "known_issue": true,
+   "tags": [
+    "known"
+   ],
+   "id": "equip.outfit_sheet_close_button",
+   "severity": "must",
+   "title": "Equipment: the Outfit/Headwear sheet has a visible close control of at least 40 px (not only the 48x5 grab bar)",
+   "issue": "REPORT 3.3 Equipment",
+   "fix": "Add a visible Close button (data-a='gshut') in the sheet header and/or tap-outside to close.",
+   "fixture": "pub__ch2_late",
+   "presets": [
+    "outfits_owned"
+   ],
+   "tab": "equip",
+   "steps": [
+    {
+     "tap": ".dslot.tm"
+    }
+   ],
+   "asserts": [
+    {
+     "type": "min_size",
+     "selector": "#dollSheet [data-a=\"gshut\"], #dollSheet .sheet-close, #dollSheet button[aria-label=\"Close\"]",
+     "min": 40,
+     "mode": "any",
+     "name": "close control size"
+    }
+   ]
+  },
+  {
+   "known_issue": true,
+   "tags": [
+    "known"
+   ],
+   "id": "equip.ch2_gear_exists",
+   "severity": "decision",
+   "title": "Equipment: Chapter 2 has more gear than Tetsu's Pager (GEAR.pager is the only ch2:1 piece today); no shop gear or turf-boss drops yet. Erik decides whether that is intended",
+   "issue": "REPORT 3.4 Equipment",
+   "fix": "If intended, turn this into a baseline asserting the current ch2 gear count (1). If not, add Ch2 GEAR entries (shop gear, turf-boss drops) with ch2:1 and raise the number here.",
+   "fixture": "pub__ch2_late",
+   "presets": [],
+   "tab": "equip",
+   "asserts": [
+    {
+     "type": "js",
+     "expr": "Object.keys(GEAR).filter(function(k){return GEAR[k].ch2}).length>=2",
+     "label": "ch2 gear pieces >= 2 (only the Pager exists today)"
+    }
+   ]
+  },
+  {
+   "known_issue": true,
+   "tags": [
+    "known"
+   ],
+   "id": "bag.legacy_patch_no_nan",
+   "severity": "must",
+   "title": "Bag: legacy Patch kit / Spare tube never show \"NaN% max HP\" or a dead Use button",
+   "issue": "REPORT 2.1 Bag",
+   "fix": "Filter HITEM[k].combat entries out of phItemRows, or convert them to yen on load.",
+   "fixture": "pub__ch2_late",
+   "presets": [
+    "heal_ch2_many",
+    "legacy_patch"
+   ],
+   "setup_asserts": [
+    {
+     "type": "js",
+     "expr": "SAVE.heal.indexOf('patch')>=0",
+     "label": "save holds a Patch kit"
+    }
+   ],
+   "tab": "bag",
+   "auto": [
+    "console",
+    "overflow",
+    "img"
+   ],
+   "asserts": [
+    {
+     "type": "no_bad_text"
+    },
+    {
+     "type": "text_not",
+     "value": "NaN%"
+    }
+   ]
+  },
+  {
+   "known_issue": true,
+   "tags": [
+    "known"
+   ],
+   "id": "bag.ch2_footer_not_vending",
+   "severity": "must",
+   "title": "Bag (Ch2): the footer no longer says vending food \"is not stored\" (Ch2 foods are stored in the Bag)",
+   "issue": "REPORT 2.2 Bag",
+   "fix": "Show the vending line only when chN()===1.",
+   "fixture": "pub__ch2_late",
+   "presets": [
+    "heal_ch2_many"
+   ],
+   "tab": "bag",
+   "asserts": [
+    {
+     "type": "text_not",
+     "value": "It is not stored"
+    }
+   ]
+  },
+  {
+   "known_issue": true,
+   "tags": [
+    "known"
+   ],
+   "id": "bag.use_bar_sticky",
+   "severity": "must",
+   "title": "Bag: with 13 stacks the Use button is on screen right after selecting the top item (no scrolling)",
+   "issue": "REPORT 2.3 Bag (Use bar was at y=1003 on an 844 px screen)",
+   "fix": "Make .ph-use a position:sticky bottom bar (or move phUseBar out of the scroll area).",
+   "fixture": "pub__ch2_late",
+   "presets": [
+    "heal_ch2_many",
+    "hurt"
+   ],
+   "tab": "bag",
+   "steps": [
+    {
+     "tap": ".item[data-a=\"isel\"]",
+     "i": 0
+    },
+    {
+     "eval": "document.querySelector('#wpause .ph-body').scrollTop=0;1"
+    }
+   ],
+   "asserts": [
+    {
+     "type": "in_viewport",
+     "selector": ".ph-use",
+     "name": "Use button inside the 844 px screen"
+    },
+    {
+     "type": "min_size",
+     "selector": ".ph-use",
+     "min": 40,
+     "axis": "height"
+    }
+   ]
+  },
+  {
+   "known_issue": true,
+   "tags": [
+    "known"
+   ],
+   "id": "bag.key_items_listed",
+   "severity": "must",
+   "title": "Bag: Chapter 2 key items (Delivery Slip, medallions) and seeds are shown",
+   "issue": "REPORT 2.4 / 2.5 Bag",
+   "fix": "phItems: add Key items rows for CXD.c2_slip, the four seal_* medallions, Jin's deeds; add Mugwort/Ginger seed rows from herbS().seed/gseed.",
+   "fixture": "pub__ch2_late",
+   "presets": [
+    "heal_ch2_many",
+    "seeds_ch2",
+    "key_items_ch2"
+   ],
+   "tab": "bag",
+   "asserts": [
+    {
+     "type": "text_has",
+     "value": "Delivery Slip"
+    },
+    {
+     "type": "text_has",
+     "re": "medallion",
+     "name": "medallions listed"
+    },
+    {
+     "type": "text_has",
+     "re": "seed",
+     "name": "seeds listed"
+    }
+   ]
+  },
+  {
+   "known_issue": true,
+   "tags": [
+    "known"
+   ],
+   "id": "bag.list_grouped",
+   "severity": "should",
+   "title": "Bag: list is grouped (Healing / Food & drink / Materials / Key items / Gear headers)",
+   "issue": "REPORT Bag polish",
+   "fix": "Add section headers and sort by percent restored.",
+   "fixture": "pub__ch2_late",
+   "presets": [
+    "heal_ch2_many",
+    "seeds_ch2",
+    "key_items_ch2",
+    "gear_all"
+   ],
+   "tab": "bag",
+   "asserts": [
+    {
+     "type": "count",
+     "selector": "#wpause .sec-h",
+     "min": 4
+    },
+    {
+     "type": "text_has",
+     "re": "Healing"
+    },
+    {
+     "type": "text_has",
+     "re": "Food"
+    }
+   ]
+  },
+  {
+   "known_issue": true,
+   "tags": [
+    "known"
+   ],
+   "id": "bag.ch1_no_ch2_spoilers",
+   "severity": "should",
+   "title": "Bag (Ch1): material descriptions do not mention Chapter 2",
+   "issue": "REPORT 2.7 Bag",
+   "fix": "PH_MAT_D wording: drop 'Chapter 2 potion ingredient' / 'Chapter 2 has none' in Ch1.",
+   "fixture": "pub__ch1_done",
+   "presets": [
+    "mats_ch1"
+   ],
+   "tab": "bag",
+   "asserts": [
+    {
+     "type": "text_not",
+     "value": "Chapter 2"
+    }
+   ]
+  },
+  {
+   "known_issue": true,
+   "tags": [
+    "known"
+   ],
+   "id": "settings.back_returns_to_menu",
+   "severity": "must",
+   "title": "Settings opened from Menu: Back returns to the Menu, not straight to the game",
+   "issue": "REPORT 5.1 Settings",
+   "fix": "phOpenSettings('world') closes the pause menu; reopen pause('home') in the Back handler when it was opened from the Menu.",
+   "fixture": "pub__ch2_late",
+   "presets": [],
+   "steps": [
+    {
+     "open": "home"
+    },
+    {
+     "tap": "[data-a=\"go\"][data-s=\"set\"]"
+    },
+    {
+     "tap": "#settings [data-a=\"setx\"]",
+     "wait": 900
+    }
+   ],
+   "asserts": [
+    {
+     "type": "js",
+     "expr": "!!document.querySelector('#wpause.on.home')",
+     "label": "Menu (#wpause.on.home) is showing after Back"
+    }
+   ]
+  },
+  {
+   "known_issue": true,
+   "tags": [
+    "known"
+   ],
+   "id": "settings.saves_has_older_autosaves",
+   "severity": "must",
+   "title": "Settings > Play > Saves shows the Older autosaves section like Menu > Saves",
+   "issue": "REPORT 5.2 Settings",
+   "fix": "Reuse the Menu Saves renderer in phSavesBlock, or replace the block with a link to Saves.",
+   "fixture": "pub__ch2_late",
+   "presets": [
+    "older_autosaves"
+   ],
+   "steps": [
+    {
+     "open": "home"
+    },
+    {
+     "tap": "[data-a=\"go\"][data-s=\"set\"]"
+    },
+    {
+     "tap": "#settings [data-a=\"stab\"][data-v=\"play\"]"
+    },
+    {
+     "tap": "#settings button.set-data[data-a=\"saves\"]"
+    }
+   ],
+   "asserts": [
+    {
+     "type": "text_has",
+     "value": "Older autosaves"
+    }
+   ]
+  },
+  {
+   "known_issue": true,
+   "tags": [
+    "known"
+   ],
+   "id": "settings.build_version_line",
+   "severity": "must",
+   "title": "Settings > Play shows the build version (vX.Y.Z) matching window.FFF_BUILD",
+   "issue": "REPORT 5.3 Settings",
+   "fix": "Add a small 'v6.6.0 - build' line at the bottom of the Play tab (tap to copy).",
+   "fixture": "pub__ch2_late",
+   "presets": [],
+   "steps": [
+    {
+     "open": "home"
+    },
+    {
+     "tap": "[data-a=\"go\"][data-s=\"set\"]"
+    },
+    {
+     "tap": "#settings [data-a=\"stab\"][data-v=\"play\"]"
+    }
+   ],
+   "asserts": [
+    {
+     "type": "text_has",
+     "re": "v\\d+\\.\\d+\\.\\d+"
+    },
+    {
+     "type": "js",
+     "expr": "(function(){var m=/v(\\d+)\\.(\\d+)\\.(\\d+)/.exec(document.querySelector('#settings').innerText);return !!m&&('v'+m[1]+m[2]+m[3])===String(window.FFF_BUILD)})()",
+     "label": "visible version matches FFF_BUILD"
+    }
+   ]
+  },
+  {
+   "known_issue": true,
+   "tags": [
+    "known"
+   ],
+   "id": "settings.all_sound_off_dims_sliders",
+   "severity": "should",
+   "title": "Settings > Sound: All sound OFF visibly disables (dims) the music and effects sliders",
+   "issue": "REPORT 5.6 Settings",
+   "fix": "When the master switch is off set the sliders disabled / opacity .45.",
+   "fixture": "pub__ch2_late",
+   "presets": [],
+   "steps": [
+    {
+     "open": "home"
+    },
+    {
+     "tap": "[data-a=\"go\"][data-s=\"set\"]"
+    },
+    {
+     "tap": "#settings [data-a=\"stab\"][data-v=\"sound\"]"
+    },
+    {
+     "tap": "#settings [data-a=\"allsound\"]",
+     "wait": 500
+    }
+   ],
+   "asserts": [
+    {
+     "type": "js",
+     "expr": "(function(){var m=document.getElementById('musRange');return !!m&&(m.disabled||parseFloat(getComputedStyle(m).opacity)<0.9||getComputedStyle(m).pointerEvents==='none'||!!m.closest('.dim,.off,[aria-disabled=true]'))})()",
+     "label": "music slider dimmed/disabled when All sound is off"
+    }
+   ]
+  },
+  {
+   "known_issue": true,
+   "tags": [
+    "known"
+   ],
+   "id": "settings.gameplay_tab_not_empty",
+   "severity": "polish",
+   "title": "Settings: the Gameplay tab is not a one-setting tab (merge into Play, or give it 3+ rows)",
+   "issue": "REPORT 5.4 Settings",
+   "fix": "Merge Enemy strength into Play, or move Text speed/Auto-advance/Help tips/Map pings there.",
+   "fixture": "pub__ch2_late",
+   "presets": [],
+   "steps": [
+    {
+     "open": "home"
+    },
+    {
+     "tap": "[data-a=\"go\"][data-s=\"set\"]"
+    }
+   ],
+   "asserts": [
+    {
+     "type": "js",
+     "expr": "document.querySelectorAll('#settings .set-tabs [data-a=stab]').length<=3||document.querySelectorAll('#settings .set-game .set-row').length>=3",
+     "label": "<=3 tabs or >=3 Gameplay rows"
+    }
+   ]
+  },
+  {
+   "known_issue": true,
+   "tags": [
+    "known"
+   ],
+   "id": "player.shows_techniques_and_medallions",
+   "severity": "should",
+   "title": "Player (Ch2): learned techniques (Sneak Attack / Cover Up) and medallion progress are shown",
+   "issue": "REPORT 1.1 Player",
+   "fix": "Add a compact 'Techniques (3) - Medallions 2/4 - Bond Lv 11' strip from SAVE.c2les and c2Seals().",
+   "fixture": "pub__ch2_late",
+   "presets": [
+    "skills_ch2",
+    "key_items_ch2"
+   ],
+   "tab": "player",
+   "asserts": [
+    {
+     "type": "text_has",
+     "re": "Sneak Attack|Cover Up",
+     "name": "techniques"
+    },
+    {
+     "type": "text_has",
+     "re": "[Mm]edallion|[Ss]eals? ?\\d|\\d ?/ ?4",
+     "name": "medallion progress"
+    }
+   ]
+  },
+  {
+   "known_issue": true,
+   "tags": [
+    "known"
+   ],
+   "id": "player.xp_line_labeled",
+   "severity": "should",
+   "title": "Player: the XP line says it is the shared Bond XP / Bond level",
+   "issue": "REPORT 1.2 Player",
+   "fix": "Change 'Compassionate - 1318 / 3394 XP' to 'Bond Lv 11 - 1318 / 3394 XP'.",
+   "fixture": "pub__ch2_late",
+   "presets": [],
+   "tab": "player",
+   "asserts": [
+    {
+     "type": "text_has",
+     "re": "Bond (Lv|Level|XP)"
+    }
+   ]
+  },
+  {
+   "known_issue": true,
+   "tags": [
+    "known"
+   ],
+   "id": "player.switcher_44px",
+   "severity": "polish",
+   "title": "Player: Ryo/Aoi switch buttons are at least 44 px wide and tall",
+   "issue": "REPORT 1 polish (38x42)",
+   "fix": ".ph-switch button min-width/height 44px.",
+   "fixture": "pub__ch2_late",
+   "presets": [],
+   "tab": "player",
+   "asserts": [
+    {
+     "type": "min_size",
+     "selector": ".ph-switch button",
+     "min": 44
+    }
+   ]
+  },
+  {
+   "known_issue": true,
+   "tags": [
+    "known"
+   ],
+   "id": "player.outfit_in_equipped_effects",
+   "severity": "should",
+   "title": "Player (Ch2): Equipped effects also lists the worn Outfit",
+   "issue": "REPORT 1.4 Player",
+   "fix": "phPlayer: add an Outfit row from ofEq(ch) / OF_N.",
+   "fixture": "pub__ch2_late",
+   "presets": [
+    "outfits_owned",
+    "ryo_hoodie"
+   ],
+   "tab": "player",
+   "asserts": [
+    {
+     "type": "text_has",
+     "re": "Downtown Hoodie|Outfit"
+    }
+   ]
+  },
+  {
+   "id": "ch3.template",
+   "disabled": true,
+   "title": "TEMPLATE for Chapter 3 additions: copy this, set disabled:false, change id/presets/asserts (see README)",
+   "fixture": "pub__ch2_late",
+   "presets": [
+    "ch3_template"
+   ],
+   "tab": "bag",
+   "tags": [
+    "ch3"
+   ],
+   "asserts": [
+    {
+     "type": "text_has",
+     "value": "TODO Ch3 item name"
+    }
+   ]
+  }
+ ],
+ "static": [
+  {
+   "id": "static.version_sync",
+   "title": "FFF_BUILD, #ver and the title .vtag carry the same version (release rule: bump all on every publish)",
+   "kind": "version_sync"
+  },
+  {
+   "id": "static.dollart_uses_outfit_art",
+   "known_issue": true,
+   "severity": "must",
+   "title": "dollArt() chooses outfit art (cb_...)",
+   "issue": "REPORT 3.1",
+   "fix": "See equip.doll_shows_outfit_ryo",
+   "kind": "regex",
+   "fn": "dollArt",
+   "which": "last",
+   "re": "cb_",
+   "must": "match"
+  },
+  {
+   "id": "static.phitemrows_hides_combat_items",
+   "known_issue": true,
+   "severity": "must",
+   "title": "phItemRows() skips combat-only items (HITEM[k].combat)",
+   "issue": "REPORT 2.1",
+   "fix": "See bag.legacy_patch_no_nan",
+   "kind": "regex",
+   "fn": "phItemRows",
+   "which": "last",
+   "re": "combat",
+   "must": "match"
+  },
+  {
+   "id": "static.bondpane_reads_bond_moments",
+   "known_issue": true,
+   "severity": "must",
+   "title": "the live bondPane() reads the Bond Moment records (e.bm / picks / Bond Moments)",
+   "issue": "REPORT 4.1",
+   "fix": "See bond.moments_listed",
+   "kind": "regex",
+   "fn": "bondPane",
+   "which": "last",
+   "re": "\\.bm\\b|Bond Moments|bondMoment|bmRows",
+   "must": "match"
+  },
+  {
+   "id": "static.settings_saves_block_older",
+   "known_issue": true,
+   "severity": "must",
+   "title": "phSavesBlock() handles the older autosaves (a2/a3/Older)",
+   "issue": "REPORT 5.2",
+   "fix": "See settings.saves_has_older_autosaves",
+   "kind": "regex",
+   "fn": "phSavesBlock",
+   "which": "last",
+   "re": "'a'\\s*\\+|a2|a3|Older|savesPane",
+   "must": "match"
+  },
+  {
+   "id": "static.no_third_recipe_dev_text",
+   "known_issue": true,
+   "severity": "polish",
+   "title": "no 'Third healing recipe' developer text in index.html",
+   "issue": "REPORT 2.6",
+   "fix": "Delete the phCraft third-recipe card and the phUseType(later) toast",
+   "kind": "regex",
+   "re": "Third healing recipe|No third healing recipe",
+   "must": "absent"
+  },
+  {
+   "id": "static.no_transmog_label",
+   "known_issue": true,
+   "severity": "polish",
+   "title": "no player-visible 'Transmog' wording (UI says OUTFIT): GSLOTS label and the 'Transmog opens in Chapter Two' text",
+   "issue": "REPORT 3.6 Equipment",
+   "fix": "Rename 'Transmog' to 'Outfit' in GSLOTS and the old gear-screen text",
+   "kind": "regex",
+   "re": "Transmog",
+   "must": "absent"
+  }
+ ]
+}
