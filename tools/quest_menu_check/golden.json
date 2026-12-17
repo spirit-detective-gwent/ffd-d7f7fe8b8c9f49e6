@@ -1,0 +1,3305 @@
+{
+ "fixture:old_dec05__ch2_early": {
+  "cards": [
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Go to Wagashi row and back Nails’ Punks against the Riders"
+    ],
+    "hint": [
+     "Punks against Riders. Back the Punks and Nails hands you Masa’s streets."
+    ],
+    "pin": "📍 Wagashi row · Nails’ Punks against Masa’s Riders",
+    "also": [
+     "Walk to Chūō-dōri or Wagashi row (map ping) and watch the gangs square off",
+     "Go to the Shōtengai Arcade and check out Nails and the Punks",
+     "Go to the Neon Game Center and check out Jin and the Syndicate",
+     "Go to Kitsune-no-Yu, the station bathhouse, and check out Gōda and the Hustlers",
+     "Go to the freight yards and check out Masa and the Riders",
+     "Hear out Punk Tetsu at Club Kitsune (neon fox sign)"
+    ],
+    "history": 0,
+    "from": "",
+    "quote": "“Who we hear it from is our call.”"
+   },
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Dig into the crews at their landmarks and at Club Kitsune, then bring what you learn to Genji at Kurogane Boxing Gym"
+    ],
+    "hint": [
+     "What it is, we don’t know yet."
+    ],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“He’ll keep looking. We bring him something that holds up.”"
+   }
+  ],
+  "tracked_id": "cq2_locks",
+  "marker": {
+   "lab": "Wagashi row",
+   "loc": "Wagashi row · Nails’ Punks against Masa’s Riders"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "fixture:old_dec05__ch2_mid_arc": {
+  "cards": [
+   {
+    "id": "cq2_tk_dep",
+    "title": "Riders’ Ground",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Take the East Canal Bridge"
+    ],
+    "hint": [],
+    "pin": "📍 East Canal Bridge · the Rider bridge crew",
+    "also": [],
+    "history": 0,
+    "from": "From: Flip, for Nails",
+    "quote": ""
+   },
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Bring Genji the four medallions (1 / 4)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take Masa’s medallion at the freight yards"
+    ],
+    "hint": [],
+    "pin": "📍 South quay (east) · Subway Freight Depot",
+    "also": [
+     "Take the station bathhouse from the Hustlers",
+     "Take the Neon Game Center from the Syndicate",
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "history": 5,
+    "from": "",
+    "quote": "“We shook on it with Nails. First door: Masa’s freight yards.”"
+   }
+  ],
+  "tracked_id": "cq2_tk_dep",
+  "marker": {
+   "lab": "East Canal Bridge",
+   "loc": "East Canal Bridge · the Rider bridge crew"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "fixture:old_dec05__ch2_mid_dep": {
+  "cards": [
+   {
+    "id": "cq2_arrive",
+    "title": "Downtown Arrival",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Find Kurogane Boxing Gym (west, down Gym Lane)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Gym Lane (west)",
+    "also": [],
+    "history": 0,
+    "from": "From: Yuki - Hayase Wardens",
+    "quote": ""
+   },
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Bring Genji the four medallions (1 / 4)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take Nails’ medallion at the Shōtengai arcade"
+    ],
+    "hint": [],
+    "pin": "📍 Shōtengai south gate · Ginko Shōtengai Arcade",
+    "also": [
+     "Take the Neon Game Center from the Syndicate",
+     "Take the station bathhouse from the Hustlers",
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "history": 5,
+    "from": "",
+    "quote": "“We shook on it with Masa. First door: Nails’ Shōtengai.”"
+   }
+  ],
+  "tracked_id": "cq2_arrive",
+  "marker": {
+   "lab": "Gym",
+   "loc": "Kurogane Boxing Gym · Gym Lane (west)"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "fixture:old_dec05__ch2_mid_neo": {
+  "cards": [
+   {
+    "id": "cq2_arrive",
+    "title": "Downtown Arrival",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Find Kurogane Boxing Gym (west, down Gym Lane)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Gym Lane (west)",
+    "also": [],
+    "history": 0,
+    "from": "From: Yuki - Hayase Wardens",
+    "quote": ""
+   },
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Bring Genji the four medallions (1 / 4)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take Nails’ medallion at the Shōtengai arcade"
+    ],
+    "hint": [],
+    "pin": "📍 Shōtengai south gate · Ginko Shōtengai Arcade",
+    "also": [
+     "Take the station bathhouse from the Hustlers",
+     "Take the freight yards from the Riders",
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "history": 5,
+    "from": "",
+    "quote": "“We shook on it with Jin. First door: Nails’ Shōtengai.”"
+   }
+  ],
+  "tracked_id": "cq2_arrive",
+  "marker": {
+   "lab": "Gym",
+   "loc": "Kurogane Boxing Gym · Gym Lane (west)"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "fixture:pub__ch2_early": {
+  "cards": [
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Go to Wagashi row and back Nails’ Punks against the Riders"
+    ],
+    "hint": [
+     "Punks against Riders. Back the Punks and Nails hands you Masa’s streets."
+    ],
+    "pin": "📍 Wagashi row · Nails’ Punks against Masa’s Riders",
+    "also": [
+     "Walk to Chūō-dōri or Wagashi row (map ping) and watch the gangs square off",
+     "Go to the Shōtengai Arcade and check out Nails and the Punks",
+     "Go to the Neon Game Center and check out Jin and the Syndicate",
+     "Go to Kitsune-no-Yu, the station bathhouse, and check out Gōda and the Hustlers",
+     "Go to the freight yards and check out Masa and the Riders",
+     "Hear out Punk Tetsu at Club Kitsune (neon fox sign)"
+    ],
+    "history": 0,
+    "from": "",
+    "quote": "“Who we hear it from is our call.”"
+   },
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Dig into the crews at their landmarks and at Club Kitsune, then bring what you learn to Genji at Kurogane Boxing Gym"
+    ],
+    "hint": [
+     "What it is, we don’t know yet."
+    ],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“He’ll keep looking. We bring him something that holds up.”"
+   }
+  ],
+  "tracked_id": "cq2_locks",
+  "marker": {
+   "lab": "Wagashi row",
+   "loc": "Wagashi row · Nails’ Punks against Masa’s Riders"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "fixture:pub__ch2_late": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring Genji Punk Tetsu’s ledger"
+    ],
+    "hint": [],
+    "pin": "📍 Club Kitsune · Punk Tetsu’s back office",
+    "also": [],
+    "history": 1,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "hint": [
+     "One of the pieces Genji needs. Still out."
+    ],
+    "pin": "📍 Club Kitsune · Punk Tetsu’s back office",
+    "also": [],
+    "history": 8,
+    "from": "",
+    "quote": "“We stood with Jin of the Syndicate. All four medallions are ours. Tetsu’s ledger is still out.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Tetsu",
+   "loc": "Club Kitsune · Punk Tetsu’s back office"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "fixture:pub__ch2_mid_arc": {
+  "cards": [
+   {
+    "id": "cq2_tk_dep",
+    "title": "Riders’ Ground",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Take the East Canal Bridge"
+    ],
+    "hint": [],
+    "pin": "📍 East Canal Bridge · the Rider bridge crew",
+    "also": [],
+    "history": 0,
+    "from": "From: Flip, for Nails",
+    "quote": ""
+   },
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Bring Genji the four medallions (1 / 4)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take Masa’s medallion at the freight yards"
+    ],
+    "hint": [],
+    "pin": "📍 South quay (east) · Subway Freight Depot",
+    "also": [
+     "Take the station bathhouse from the Hustlers",
+     "Take the Neon Game Center from the Syndicate",
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "history": 5,
+    "from": "",
+    "quote": "“We shook on it with Nails. First door: Masa’s freight yards.”"
+   }
+  ],
+  "tracked_id": "cq2_tk_dep",
+  "marker": {
+   "lab": "East Canal Bridge",
+   "loc": "East Canal Bridge · the Rider bridge crew"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "fixture:pub__ch2_mid_bat": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring Genji the four medallions (1 / 4)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take Nails’ medallion at the Shōtengai arcade"
+    ],
+    "hint": [],
+    "pin": "📍 Shōtengai south gate · Ginko Shōtengai Arcade",
+    "also": [
+     "Take the Neon Game Center from the Syndicate",
+     "Take the freight yards from the Riders",
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "history": 5,
+    "from": "",
+    "quote": "“We shook on it with Gōda. First door: Nails’ Shōtengai.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "fixture:pub__ch2_mid_dep": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring Genji the four medallions (1 / 4)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take Nails’ medallion at the Shōtengai arcade"
+    ],
+    "hint": [],
+    "pin": "📍 Shōtengai south gate · Ginko Shōtengai Arcade",
+    "also": [
+     "Take the Neon Game Center from the Syndicate",
+     "Take the station bathhouse from the Hustlers",
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "history": 5,
+    "from": "",
+    "quote": "“We shook on it with Masa. First door: Nails’ Shōtengai.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "fixture:pub__ch2_mid_neo": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring Genji the four medallions (1 / 4)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take Nails’ medallion at the Shōtengai arcade"
+    ],
+    "hint": [],
+    "pin": "📍 Shōtengai south gate · Ginko Shōtengai Arcade",
+    "also": [
+     "Take the station bathhouse from the Hustlers",
+     "Take the freight yards from the Riders",
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "history": 5,
+    "from": "",
+    "quote": "“We shook on it with Jin. First door: Nails’ Shōtengai.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "fixture:pub__ch2_room": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring Genji the four medallions (1 / 4)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take Nails’ medallion at the Shōtengai arcade"
+    ],
+    "hint": [],
+    "pin": "📍 Shōtengai south gate · Ginko Shōtengai Arcade",
+    "also": [
+     "Take the Neon Game Center from the Syndicate",
+     "Take the station bathhouse from the Hustlers",
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "history": 5,
+    "from": "",
+    "quote": "“We shook on it with Masa. First door: Nails’ Shōtengai.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "fixture:synth__missing_new_fields_ch2": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring Genji the four medallions (1 / 4)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take Nails’ medallion at the Shōtengai arcade"
+    ],
+    "hint": [],
+    "pin": "📍 Shōtengai south gate · Ginko Shōtengai Arcade",
+    "also": [
+     "Take the Neon Game Center from the Syndicate",
+     "Take the station bathhouse from the Hustlers",
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "history": 5,
+    "from": "",
+    "quote": "“We shook on it with Masa. First door: Nails’ Shōtengai.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "fixture:synth__svv300_ch2": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring Genji the four medallions (1 / 4)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take Nails’ medallion at the Shōtengai arcade"
+    ],
+    "hint": [],
+    "pin": "📍 Shōtengai south gate · Ginko Shōtengai Arcade",
+    "also": [
+     "Take the station bathhouse from the Hustlers",
+     "Take the freight yards from the Riders",
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "history": 5,
+    "from": "",
+    "quote": "“We shook on it with Jin. First door: Nails’ Shōtengai.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:arc:early": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Dig into the crews at their landmarks and at Club Kitsune, then bring what you learn to Genji at Kurogane Boxing Gym"
+    ],
+    "hint": [
+     "What it is, we don’t know yet."
+    ],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“He’ll keep looking. We bring him something that holds up.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take the freight yards from the Riders"
+    ],
+    "hint": [],
+    "pin": "📍 South quay (east) · Subway Freight Depot",
+    "also": [
+     "Take the station bathhouse from the Hustlers",
+     "Take the Neon Game Center from the Syndicate",
+     "Nails will settle up when the other three corners are ours.",
+     "Hear out Punk Tetsu at Club Kitsune (neon fox sign)"
+    ],
+    "history": 4,
+    "from": "",
+    "quote": "“We shook on it with Nails. First door: Masa’s freight yards.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:arc:seal1": {
+  "cards": [
+   {
+    "id": "cq2_tk_dep",
+    "title": "Riders’ Ground",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Take the East Canal Bridge"
+    ],
+    "hint": [],
+    "pin": "📍 East Canal Bridge · the Rider bridge crew",
+    "also": [],
+    "history": 0,
+    "from": "From: Flip, for Nails",
+    "quote": ""
+   },
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Bring Genji the four medallions (1 / 4)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take Masa’s medallion at the freight yards"
+    ],
+    "hint": [],
+    "pin": "📍 South quay (east) · Subway Freight Depot",
+    "also": [
+     "Take the station bathhouse from the Hustlers",
+     "Take the Neon Game Center from the Syndicate",
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "history": 5,
+    "from": "",
+    "quote": "“We shook on it with Nails. First door: Masa’s freight yards.”"
+   }
+  ],
+  "tracked_id": "cq2_tk_dep",
+  "marker": {
+   "lab": "East Canal Bridge",
+   "loc": "East Canal Bridge · the Rider bridge crew"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:arc:seal2": {
+  "cards": [
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Take Gōda’s medallion at the station bathhouse"
+    ],
+    "hint": [],
+    "pin": "📍 Station plaza (west) · Kitsune-no-Yu Bathhouse",
+    "also": [
+     "Take the Neon Game Center from the Syndicate",
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "history": 6,
+    "from": "",
+    "quote": "“One medallion from rival ground. Next door: Station bathhouse.”"
+   },
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Bring Genji the four medallions (2 / 4)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   }
+  ],
+  "tracked_id": "cq2_locks",
+  "marker": {
+   "lab": "Kitsune-no-Yu",
+   "loc": "Station plaza (west) · Kitsune-no-Yu Bathhouse"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Riders’ Ground",
+   "Masa’s Medallion",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:arc:seal3": {
+  "cards": [
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Take Jin’s medallion at the Neon Game Center"
+    ],
+    "hint": [],
+    "pin": "📍 Neon Strip · Neon Game Center",
+    "also": [
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "history": 7,
+    "from": "",
+    "quote": "“2 medallions from rival ground. Next door: Neon Game Center.”"
+   },
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Bring Genji the four medallions (3 / 4)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   }
+  ],
+  "tracked_id": "cq2_locks",
+  "marker": {
+   "lab": "Neon",
+   "loc": "Neon Strip · Neon Game Center"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Riders’ Ground",
+   "Masa’s Medallion",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:arc:seal4": {
+  "cards": [
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "hint": [
+     "One of the pieces Genji needs. Still out."
+    ],
+    "pin": "📍 Club Kitsune · Punk Tetsu’s back office",
+    "also": [],
+    "history": 8,
+    "from": "",
+    "quote": "“We stood with Nails of the Punks. All four medallions are ours. Tetsu’s ledger is still out.”"
+   },
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Bring Genji Punk Tetsu’s ledger"
+    ],
+    "hint": [],
+    "pin": "📍 Club Kitsune · Punk Tetsu’s back office",
+    "also": [],
+    "history": 1,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   }
+  ],
+  "tracked_id": "cq2_locks",
+  "marker": {
+   "lab": "Tetsu",
+   "loc": "Club Kitsune · Punk Tetsu’s back office"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Riders’ Ground",
+   "Masa’s Medallion",
+   "High Score",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:arc:ledger": {
+  "cards": [
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring the medallions and the ledger to Genji at Kurogane Boxing Gym"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 9,
+    "from": "",
+    "quote": "“We stood with Nails of the Punks. Tetsu’s ledger is in. The other three doors stayed closed.”"
+   },
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Bring the medallions and the ledger to Genji at Kurogane Boxing Gym"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 2,
+    "from": "",
+    "quote": "“We have the medallions and the ledger. He can read them together.”"
+   }
+  ],
+  "tracked_id": "cq2_locks",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Riders’ Ground",
+   "Masa’s Medallion",
+   "High Score",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:arc:delivered": {
+  "cards": [],
+  "tracked_id": "",
+  "marker": {
+   "lab": null,
+   "loc": null
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "A Word for Genji",
+   "Four Corners",
+   "High Score",
+   "Masa’s Medallion",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:arc:roofTold": {
+  "cards": [
+   {
+    "id": "cq2_fifth",
+    "title": "The Fifth Line",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Go to Central Tower and get past Ban Shigure at the door"
+    ],
+    "hint": [],
+    "pin": "📍 Central Tower · Ban Shigure",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“Tonight, late. The roof shrine. Ban keeps the door.”"
+   }
+  ],
+  "tracked_id": "cq2_fifth",
+  "marker": {
+   "lab": "Ban",
+   "loc": "Central Tower · Ban Shigure"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "A Word for Genji",
+   "Four Corners",
+   "High Score",
+   "Masa’s Medallion",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:arc:ban": {
+  "cards": [
+   {
+    "id": "cq2_fifth",
+    "title": "The Fifth Line",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Reach the roof of Central Tower and face the man waiting there"
+    ],
+    "hint": [],
+    "pin": "📍 Central Tower · the roof shrine",
+    "also": [],
+    "history": 1,
+    "from": "",
+    "quote": "“Tonight, late. The roof shrine. Ban keeps the door.”"
+   }
+  ],
+  "tracked_id": "cq2_fifth",
+  "marker": {
+   "lab": "Clinic",
+   "loc": "Central Tower · the roof shrine"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "A Word for Genji",
+   "Four Corners",
+   "High Score",
+   "Masa’s Medallion",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:arc:kagero": {
+  "cards": [
+   {
+    "id": "cq2_fifth",
+    "title": "The Fifth Line",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Defeat Kagerō atop Central Tower"
+    ],
+    "hint": [],
+    "pin": "📍 Central Tower · the roof shrine",
+    "also": [],
+    "history": 1,
+    "from": "",
+    "quote": "“Tonight, late. The roof shrine. Ban keeps the door.”"
+   }
+  ],
+  "tracked_id": "cq2_fifth",
+  "marker": {
+   "lab": "Clinic",
+   "loc": "Central Tower · the roof shrine"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "A Word for Genji",
+   "Four Corners",
+   "High Score",
+   "Masa’s Medallion",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:arc:post": {
+  "cards": [],
+  "tracked_id": "",
+  "marker": {
+   "lab": null,
+   "loc": null
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "A Word for Genji",
+   "Four Corners",
+   "The Fifth Line",
+   "High Score",
+   "Masa’s Medallion",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:neo:early": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Dig into the crews at their landmarks and at Club Kitsune, then bring what you learn to Genji at Kurogane Boxing Gym"
+    ],
+    "hint": [
+     "What it is, we don’t know yet."
+    ],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“He’ll keep looking. We bring him something that holds up.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take the Shōtengai arcade from the Punks"
+    ],
+    "hint": [],
+    "pin": "📍 Shōtengai south gate · Ginko Shōtengai Arcade",
+    "also": [
+     "Take the station bathhouse from the Hustlers",
+     "Take the freight yards from the Riders",
+     "Jin will settle up when the other three corners are ours.",
+     "Hear out Punk Tetsu at Club Kitsune (neon fox sign)"
+    ],
+    "history": 4,
+    "from": "",
+    "quote": "“We shook on it with Jin. First door: Nails’ Shōtengai.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:neo:seal1": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring Genji the four medallions (1 / 4)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take Nails’ medallion at the Shōtengai arcade"
+    ],
+    "hint": [],
+    "pin": "📍 Shōtengai south gate · Ginko Shōtengai Arcade",
+    "also": [
+     "Take the station bathhouse from the Hustlers",
+     "Take the freight yards from the Riders",
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "history": 5,
+    "from": "",
+    "quote": "“We shook on it with Jin. First door: Nails’ Shōtengai.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:neo:seal2": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring Genji the four medallions (2 / 4)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take Gōda’s medallion at the station bathhouse"
+    ],
+    "hint": [],
+    "pin": "📍 Station plaza (west) · Kitsune-no-Yu Bathhouse",
+    "also": [
+     "Take the freight yards from the Riders",
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "history": 6,
+    "from": "",
+    "quote": "“One medallion from rival ground. Next door: Station bathhouse.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:neo:seal3": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring Genji the four medallions (3 / 4)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take Masa’s medallion at the freight yards"
+    ],
+    "hint": [],
+    "pin": "📍 South quay (east) · Subway Freight Depot",
+    "also": [
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "history": 7,
+    "from": "",
+    "quote": "“2 medallions from rival ground. Next door: freight yards.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:neo:seal4": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring Genji Punk Tetsu’s ledger"
+    ],
+    "hint": [],
+    "pin": "📍 Club Kitsune · Punk Tetsu’s back office",
+    "also": [],
+    "history": 1,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "hint": [
+     "One of the pieces Genji needs. Still out."
+    ],
+    "pin": "📍 Club Kitsune · Punk Tetsu’s back office",
+    "also": [],
+    "history": 8,
+    "from": "",
+    "quote": "“We stood with Jin of the Syndicate. All four medallions are ours. Tetsu’s ledger is still out.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Tetsu",
+   "loc": "Club Kitsune · Punk Tetsu’s back office"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:neo:ledger": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring the medallions and the ledger to Genji at Kurogane Boxing Gym"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 2,
+    "from": "",
+    "quote": "“We have the medallions and the ledger. He can read them together.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Bring the medallions and the ledger to Genji at Kurogane Boxing Gym"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 9,
+    "from": "",
+    "quote": "“We stood with Jin of the Syndicate. Tetsu’s ledger is in. The other three doors stayed closed.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:neo:delivered": {
+  "cards": [],
+  "tracked_id": "",
+  "marker": {
+   "lab": null,
+   "loc": null
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "A Word for Genji",
+   "Four Corners",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:neo:roofTold": {
+  "cards": [
+   {
+    "id": "cq2_fifth",
+    "title": "The Fifth Line",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Go to Central Tower and get past Ban Shigure at the door"
+    ],
+    "hint": [],
+    "pin": "📍 Central Tower · Ban Shigure",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“Tonight, late. The roof shrine. Ban keeps the door.”"
+   }
+  ],
+  "tracked_id": "cq2_fifth",
+  "marker": {
+   "lab": "Ban",
+   "loc": "Central Tower · Ban Shigure"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "A Word for Genji",
+   "Four Corners",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:neo:ban": {
+  "cards": [
+   {
+    "id": "cq2_fifth",
+    "title": "The Fifth Line",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Reach the roof of Central Tower and face the man waiting there"
+    ],
+    "hint": [],
+    "pin": "📍 Central Tower · the roof shrine",
+    "also": [],
+    "history": 1,
+    "from": "",
+    "quote": "“Tonight, late. The roof shrine. Ban keeps the door.”"
+   }
+  ],
+  "tracked_id": "cq2_fifth",
+  "marker": {
+   "lab": "Clinic",
+   "loc": "Central Tower · the roof shrine"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "A Word for Genji",
+   "Four Corners",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:neo:kagero": {
+  "cards": [
+   {
+    "id": "cq2_fifth",
+    "title": "The Fifth Line",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Defeat Kagerō atop Central Tower"
+    ],
+    "hint": [],
+    "pin": "📍 Central Tower · the roof shrine",
+    "also": [],
+    "history": 1,
+    "from": "",
+    "quote": "“Tonight, late. The roof shrine. Ban keeps the door.”"
+   }
+  ],
+  "tracked_id": "cq2_fifth",
+  "marker": {
+   "lab": "Clinic",
+   "loc": "Central Tower · the roof shrine"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "A Word for Genji",
+   "Four Corners",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:neo:post": {
+  "cards": [],
+  "tracked_id": "",
+  "marker": {
+   "lab": null,
+   "loc": null
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "A Word for Genji",
+   "Four Corners",
+   "The Fifth Line",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:bat:early": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Dig into the crews at their landmarks and at Club Kitsune, then bring what you learn to Genji at Kurogane Boxing Gym"
+    ],
+    "hint": [
+     "What it is, we don’t know yet."
+    ],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“He’ll keep looking. We bring him something that holds up.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take the Shōtengai arcade from the Punks"
+    ],
+    "hint": [],
+    "pin": "📍 Shōtengai south gate · Ginko Shōtengai Arcade",
+    "also": [
+     "Take the Neon Game Center from the Syndicate",
+     "Take the freight yards from the Riders",
+     "Gōda will settle up when the other three corners are ours.",
+     "Hear out Punk Tetsu at Club Kitsune (neon fox sign)"
+    ],
+    "history": 4,
+    "from": "",
+    "quote": "“We shook on it with Gōda. First door: Nails’ Shōtengai.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:bat:seal1": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring Genji the four medallions (1 / 4)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take Nails’ medallion at the Shōtengai arcade"
+    ],
+    "hint": [],
+    "pin": "📍 Shōtengai south gate · Ginko Shōtengai Arcade",
+    "also": [
+     "Take the Neon Game Center from the Syndicate",
+     "Take the freight yards from the Riders",
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "history": 5,
+    "from": "",
+    "quote": "“We shook on it with Gōda. First door: Nails’ Shōtengai.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:bat:seal2": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring Genji the four medallions (2 / 4)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take Jin’s medallion at the Neon Game Center"
+    ],
+    "hint": [],
+    "pin": "📍 Neon Strip · Neon Game Center",
+    "also": [
+     "Take the freight yards from the Riders",
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "history": 6,
+    "from": "",
+    "quote": "“One medallion from rival ground. Next door: Neon Game Center.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:bat:seal3": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring Genji the four medallions (3 / 4)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take Masa’s medallion at the freight yards"
+    ],
+    "hint": [],
+    "pin": "📍 South quay (east) · Subway Freight Depot",
+    "also": [
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "history": 7,
+    "from": "",
+    "quote": "“2 medallions from rival ground. Next door: freight yards.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:bat:seal4": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring Genji Punk Tetsu’s ledger"
+    ],
+    "hint": [],
+    "pin": "📍 Club Kitsune · Punk Tetsu’s back office",
+    "also": [],
+    "history": 1,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "hint": [
+     "One of the pieces Genji needs. Still out."
+    ],
+    "pin": "📍 Club Kitsune · Punk Tetsu’s back office",
+    "also": [],
+    "history": 8,
+    "from": "",
+    "quote": "“We stood with Gōda of the Hustlers. All four medallions are ours. Tetsu’s ledger is still out.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Tetsu",
+   "loc": "Club Kitsune · Punk Tetsu’s back office"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:bat:ledger": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring the medallions and the ledger to Genji at Kurogane Boxing Gym"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 2,
+    "from": "",
+    "quote": "“We have the medallions and the ledger. He can read them together.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Bring the medallions and the ledger to Genji at Kurogane Boxing Gym"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 9,
+    "from": "",
+    "quote": "“We stood with Gōda of the Hustlers. Tetsu’s ledger is in. The other three doors stayed closed.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:bat:delivered": {
+  "cards": [],
+  "tracked_id": "",
+  "marker": {
+   "lab": null,
+   "loc": null
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "A Word for Genji",
+   "Four Corners",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:bat:roofTold": {
+  "cards": [
+   {
+    "id": "cq2_fifth",
+    "title": "The Fifth Line",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Go to Central Tower and get past Ban Shigure at the door"
+    ],
+    "hint": [],
+    "pin": "📍 Central Tower · Ban Shigure",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“Tonight, late. The roof shrine. Ban keeps the door.”"
+   }
+  ],
+  "tracked_id": "cq2_fifth",
+  "marker": {
+   "lab": "Ban",
+   "loc": "Central Tower · Ban Shigure"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "A Word for Genji",
+   "Four Corners",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:bat:ban": {
+  "cards": [
+   {
+    "id": "cq2_fifth",
+    "title": "The Fifth Line",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Reach the roof of Central Tower and face the man waiting there"
+    ],
+    "hint": [],
+    "pin": "📍 Central Tower · the roof shrine",
+    "also": [],
+    "history": 1,
+    "from": "",
+    "quote": "“Tonight, late. The roof shrine. Ban keeps the door.”"
+   }
+  ],
+  "tracked_id": "cq2_fifth",
+  "marker": {
+   "lab": "Clinic",
+   "loc": "Central Tower · the roof shrine"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "A Word for Genji",
+   "Four Corners",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:bat:kagero": {
+  "cards": [
+   {
+    "id": "cq2_fifth",
+    "title": "The Fifth Line",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Defeat Kagerō atop Central Tower"
+    ],
+    "hint": [],
+    "pin": "📍 Central Tower · the roof shrine",
+    "also": [],
+    "history": 1,
+    "from": "",
+    "quote": "“Tonight, late. The roof shrine. Ban keeps the door.”"
+   }
+  ],
+  "tracked_id": "cq2_fifth",
+  "marker": {
+   "lab": "Clinic",
+   "loc": "Central Tower · the roof shrine"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "A Word for Genji",
+   "Four Corners",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:bat:post": {
+  "cards": [],
+  "tracked_id": "",
+  "marker": {
+   "lab": null,
+   "loc": null
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "A Word for Genji",
+   "Four Corners",
+   "The Fifth Line",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:dep:early": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Dig into the crews at their landmarks and at Club Kitsune, then bring what you learn to Genji at Kurogane Boxing Gym"
+    ],
+    "hint": [
+     "What it is, we don’t know yet."
+    ],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“He’ll keep looking. We bring him something that holds up.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take the Shōtengai arcade from the Punks"
+    ],
+    "hint": [],
+    "pin": "📍 Shōtengai south gate · Ginko Shōtengai Arcade",
+    "also": [
+     "Take the Neon Game Center from the Syndicate",
+     "Take the station bathhouse from the Hustlers",
+     "Masa will settle up when the other three corners are ours.",
+     "Hear out Punk Tetsu at Club Kitsune (neon fox sign)"
+    ],
+    "history": 4,
+    "from": "",
+    "quote": "“We shook on it with Masa. First door: Nails’ Shōtengai.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:dep:seal1": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring Genji the four medallions (1 / 4)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take Nails’ medallion at the Shōtengai arcade"
+    ],
+    "hint": [],
+    "pin": "📍 Shōtengai south gate · Ginko Shōtengai Arcade",
+    "also": [
+     "Take the Neon Game Center from the Syndicate",
+     "Take the station bathhouse from the Hustlers",
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "history": 5,
+    "from": "",
+    "quote": "“We shook on it with Masa. First door: Nails’ Shōtengai.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:dep:seal2": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring Genji the four medallions (2 / 4)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take Jin’s medallion at the Neon Game Center"
+    ],
+    "hint": [],
+    "pin": "📍 Neon Strip · Neon Game Center",
+    "also": [
+     "Take the station bathhouse from the Hustlers",
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "history": 6,
+    "from": "",
+    "quote": "“One medallion from rival ground. Next door: Neon Game Center.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:dep:seal3": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring Genji the four medallions (3 / 4)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take Gōda’s medallion at the station bathhouse"
+    ],
+    "hint": [],
+    "pin": "📍 Station plaza (west) · Kitsune-no-Yu Bathhouse",
+    "also": [
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "history": 7,
+    "from": "",
+    "quote": "“2 medallions from rival ground. Next door: Station bathhouse.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:dep:seal4": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring Genji Punk Tetsu’s ledger"
+    ],
+    "hint": [],
+    "pin": "📍 Club Kitsune · Punk Tetsu’s back office",
+    "also": [],
+    "history": 1,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "hint": [
+     "One of the pieces Genji needs. Still out."
+    ],
+    "pin": "📍 Club Kitsune · Punk Tetsu’s back office",
+    "also": [],
+    "history": 8,
+    "from": "",
+    "quote": "“We stood with Masa of the Riders. All four medallions are ours. Tetsu’s ledger is still out.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Tetsu",
+   "loc": "Club Kitsune · Punk Tetsu’s back office"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:dep:ledger": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring the medallions and the ledger to Genji at Kurogane Boxing Gym"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 2,
+    "from": "",
+    "quote": "“We have the medallions and the ledger. He can read them together.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Bring the medallions and the ledger to Genji at Kurogane Boxing Gym"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 9,
+    "from": "",
+    "quote": "“We stood with Masa of the Riders. Tetsu’s ledger is in. The other three doors stayed closed.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:dep:delivered": {
+  "cards": [],
+  "tracked_id": "",
+  "marker": {
+   "lab": null,
+   "loc": null
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "A Word for Genji",
+   "Four Corners",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:dep:roofTold": {
+  "cards": [
+   {
+    "id": "cq2_fifth",
+    "title": "The Fifth Line",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Go to Central Tower and get past Ban Shigure at the door"
+    ],
+    "hint": [],
+    "pin": "📍 Central Tower · Ban Shigure",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“Tonight, late. The roof shrine. Ban keeps the door.”"
+   }
+  ],
+  "tracked_id": "cq2_fifth",
+  "marker": {
+   "lab": "Ban",
+   "loc": "Central Tower · Ban Shigure"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "A Word for Genji",
+   "Four Corners",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:dep:ban": {
+  "cards": [
+   {
+    "id": "cq2_fifth",
+    "title": "The Fifth Line",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Reach the roof of Central Tower and face the man waiting there"
+    ],
+    "hint": [],
+    "pin": "📍 Central Tower · the roof shrine",
+    "also": [],
+    "history": 1,
+    "from": "",
+    "quote": "“Tonight, late. The roof shrine. Ban keeps the door.”"
+   }
+  ],
+  "tracked_id": "cq2_fifth",
+  "marker": {
+   "lab": "Clinic",
+   "loc": "Central Tower · the roof shrine"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "A Word for Genji",
+   "Four Corners",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:dep:kagero": {
+  "cards": [
+   {
+    "id": "cq2_fifth",
+    "title": "The Fifth Line",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Defeat Kagerō atop Central Tower"
+    ],
+    "hint": [],
+    "pin": "📍 Central Tower · the roof shrine",
+    "also": [],
+    "history": 1,
+    "from": "",
+    "quote": "“Tonight, late. The roof shrine. Ban keeps the door.”"
+   }
+  ],
+  "tracked_id": "cq2_fifth",
+  "marker": {
+   "lab": "Clinic",
+   "loc": "Central Tower · the roof shrine"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "A Word for Genji",
+   "Four Corners",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:dep:post": {
+  "cards": [],
+  "tracked_id": "",
+  "marker": {
+   "lab": null,
+   "loc": null
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "A Word for Genji",
+   "Four Corners",
+   "The Fifth Line",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:solo:early": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Dig into the crews at their landmarks and at Club Kitsune, then bring what you learn to Genji at Kurogane Boxing Gym"
+    ],
+    "hint": [
+     "What it is, we don’t know yet."
+    ],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“He’ll keep looking. We bring him something that holds up.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take the Shōtengai arcade from the Punks"
+    ],
+    "hint": [],
+    "pin": "📍 Shōtengai south gate · Ginko Shōtengai Arcade",
+    "also": [
+     "Take the Neon Game Center from the Syndicate",
+     "Take the station bathhouse from the Hustlers",
+     "Take the freight yards from the Riders",
+     "Hear out Punk Tetsu at Club Kitsune (neon fox sign)"
+    ],
+    "history": 0,
+    "from": "",
+    "quote": "“We went it alone. The four doors are still out there.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:solo:seal1": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring Genji the four medallions (1 / 4)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take Jin’s medallion at the Neon Game Center"
+    ],
+    "hint": [],
+    "pin": "📍 Neon Strip · Neon Game Center",
+    "also": [
+     "Take the station bathhouse from the Hustlers",
+     "Take the freight yards from the Riders",
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "history": 1,
+    "from": "",
+    "quote": "“We went it alone. The four doors are still out there.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:solo:seal2": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring Genji the four medallions (2 / 4)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take Gōda’s medallion at the station bathhouse"
+    ],
+    "hint": [],
+    "pin": "📍 Station plaza (west) · Kitsune-no-Yu Bathhouse",
+    "also": [
+     "Take the freight yards from the Riders",
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "history": 2,
+    "from": "",
+    "quote": "“We went it alone. The four doors are still out there.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:solo:seal3": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring Genji the four medallions (3 / 4)"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Take Masa’s medallion at the freight yards"
+    ],
+    "hint": [],
+    "pin": "📍 South quay (east) · Subway Freight Depot",
+    "also": [
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "history": 3,
+    "from": "",
+    "quote": "“We went it alone. The four doors are still out there.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:solo:seal4": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring Genji Punk Tetsu’s ledger"
+    ],
+    "hint": [],
+    "pin": "📍 Club Kitsune · Punk Tetsu’s back office",
+    "also": [],
+    "history": 1,
+    "from": "",
+    "quote": "“A small engraved token. A serial on the back. He’ll want these.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Get Punk Tetsu’s ledger from his back office at Club Kitsune (neon fox sign)"
+    ],
+    "hint": [
+     "One of the pieces Genji needs. Still out."
+    ],
+    "pin": "📍 Club Kitsune · Punk Tetsu’s back office",
+    "also": [],
+    "history": 4,
+    "from": "",
+    "quote": "“We went it alone. The four doors are still out there.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Tetsu",
+   "loc": "Club Kitsune · Punk Tetsu’s back office"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:solo:ledger": {
+  "cards": [
+   {
+    "id": "cq2_word",
+    "title": "A Word for Genji",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Bring the medallions and the ledger to Genji at Kurogane Boxing Gym"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 2,
+    "from": "",
+    "quote": "“We have the medallions and the ledger. He can read them together.”"
+   },
+   {
+    "id": "cq2_locks",
+    "title": "Four Corners",
+    "badges": [
+     "Main",
+     "In progress"
+    ],
+    "objective": [
+     "Bring the medallions and the ledger to Genji at Kurogane Boxing Gym"
+    ],
+    "hint": [],
+    "pin": "📍 Kurogane Boxing Gym · Genji",
+    "also": [],
+    "history": 5,
+    "from": "",
+    "quote": "“We went it alone. The four doors are still out there.”"
+   }
+  ],
+  "tracked_id": "cq2_word",
+  "marker": {
+   "lab": "Genji",
+   "loc": "Kurogane Boxing Gym · Genji"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:solo:delivered": {
+  "cards": [],
+  "tracked_id": "",
+  "marker": {
+   "lab": null,
+   "loc": null
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "A Word for Genji",
+   "Four Corners",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:solo:roofTold": {
+  "cards": [
+   {
+    "id": "cq2_fifth",
+    "title": "The Fifth Line",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Go to Central Tower and get past Ban Shigure at the door"
+    ],
+    "hint": [],
+    "pin": "📍 Central Tower · Ban Shigure",
+    "also": [],
+    "history": 0,
+    "from": "",
+    "quote": "“Tonight, late. The roof shrine. Ban keeps the door.”"
+   }
+  ],
+  "tracked_id": "cq2_fifth",
+  "marker": {
+   "lab": "Ban",
+   "loc": "Central Tower · Ban Shigure"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "A Word for Genji",
+   "Four Corners",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:solo:ban": {
+  "cards": [
+   {
+    "id": "cq2_fifth",
+    "title": "The Fifth Line",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Reach the roof of Central Tower and face the man waiting there"
+    ],
+    "hint": [],
+    "pin": "📍 Central Tower · the roof shrine",
+    "also": [],
+    "history": 1,
+    "from": "",
+    "quote": "“Tonight, late. The roof shrine. Ban keeps the door.”"
+   }
+  ],
+  "tracked_id": "cq2_fifth",
+  "marker": {
+   "lab": "Clinic",
+   "loc": "Central Tower · the roof shrine"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "A Word for Genji",
+   "Four Corners",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:solo:kagero": {
+  "cards": [
+   {
+    "id": "cq2_fifth",
+    "title": "The Fifth Line",
+    "badges": [
+     "Main",
+     "In progress",
+     "Tracked"
+    ],
+    "objective": [
+     "Defeat Kagerō atop Central Tower"
+    ],
+    "hint": [],
+    "pin": "📍 Central Tower · the roof shrine",
+    "also": [],
+    "history": 1,
+    "from": "",
+    "quote": "“Tonight, late. The roof shrine. Ban keeps the door.”"
+   }
+  ],
+  "tracked_id": "cq2_fifth",
+  "marker": {
+   "lab": "Clinic",
+   "loc": "Central Tower · the roof shrine"
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "A Word for Genji",
+   "Four Corners",
+   "Chapter One: The Worst Student"
+  ]
+ },
+ "route:solo:post": {
+  "cards": [],
+  "tracked_id": "",
+  "marker": {
+   "lab": null,
+   "loc": null
+  },
+  "completed": [
+   "Met the School Nurse",
+   "Stop Mizuno",
+   "Free the Art & Music Wing",
+   "Free the Cafeteria",
+   "Free the Sports Storehouse",
+   "Take Down Gouki",
+   "A Word for Genji",
+   "Four Corners",
+   "The Fifth Line",
+   "Chapter One: The Worst Student"
+  ]
+ }
+}

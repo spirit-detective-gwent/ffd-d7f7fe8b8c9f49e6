@@ -32378,6 +32378,46 @@ function c2QSync() { SAVE.qs = SAVE.qs || {}; CHAIN.forEach(function (id) { SAVE
 function c2QStart(id) { var S = c2S(); S.qa = id; S.q[id] = 0; c2QSync(); qStart(id); }
 function c2QStep(id, st) { var S = c2S(); if (S.qa !== id || (S.q[id] | 0) >= st) return; S.q[id] = st; c2QSync(); qStep(id, st); }
 function c2QDone(id) { var S = c2S(); if (S.qa !== id) return; S.q[id] = 9; S.qa = ''; c2QSync(); c2RefreshCycle('quest:' + id); SAVE.qa = id; SAVE.qs[id] = (SAVE.qs[id] | 0); qDoneNow(); }
+/* GGD-415: a quest with no marker of its own gets the place its current step (as the card shows it) or its Map line names, never the Clinic door.
+ * [pattern, door keys or function -> [x, y], marker label, map line] — most specific first. */
+var C2PLACE = [
+  [/Ramen Kitsuneya|Tetsuo/, ['ramen', 'j6_ramen'], 'Ramen Kitsuneya', 'Neon Strip \u00b7 Ramen Kitsuneya'],
+  [/Izakaya Tanuki/, ['izak', 'j6_izak'], 'Izakaya Tanuki', 'Neon Strip \u00b7 Izakaya Tanuki'],
+  [/Kissa Gekko|Gekko/, ['gekko'], 'Kissa Gekko', 'Lantern Alley \u00b7 Kissa Gekko (the coffee shop)'],
+  [/Kitsune Udon|lookouts/, ['udon', 'nq_udon', 'gsudon'], 'Kitsune Udon', 'Kitsune-Ch\u016b\u014d \u00b7 the Kitsune Udon corner'],
+  [/east canal bridge|night freight/i, ['msbridge'], 'East Canal Bridge', 'Kitsune-Ch\u016b\u014d \u00b7 the East Canal Bridge'],
+  [/Minato/, ['msminato', 'mina', 'nq_mina'], 'Minato-s\u014d', 'Kitsune-Ch\u016b\u014d \u00b7 Minato-s\u014d Street'],
+  [/Depot Approach/i, ['msapproach'], 'Depot approach', 'Kitsune-Ch\u016b\u014d \u00b7 the depot approach by the freight depot'],
+  [/Funayado|boat house|flower boat/i, ['boat', 'nq_boat'], 'Funayado', 'Kitsune-Ch\u016b\u014d \u00b7 Funayado, the boat house on the south quay'],
+  [/South Quay/i, ['msquay'], 'South Quay', 'Kitsune-Ch\u016b\u014d \u00b7 the South Quay'],
+  [/garage|dispatcher/i, ['gar', 'nq_gar'], 'Quay garage', 'Kitsune-Ch\u016b\u014d \u00b7 the quay garage'],
+  [/depot yard|yard door|lift shutter|Freight Depot|freight yards/i, ['dyard', 'depot'], 'Depot yard', 'Kitsune-Ch\u016b\u014d \u00b7 the Subway Freight Depot yard'],
+  [/Ch\u016b\u014d-d\u014dri|Chuo-dori/, ['jschuo'], 'Ch\u016b\u014d-d\u014dri', 'Kitsune-Ch\u016b\u014d \u00b7 Ch\u016b\u014d-d\u014dri East'],
+  [/East Side Street/i, ['jseside'], 'East side street', 'Kitsune-Ch\u016b\u014d \u00b7 the east side street'],
+  [/North-East Blocks/i, ['jsneblk'], 'North-east blocks', 'Kitsune-Ch\u016b\u014d \u00b7 the north-east blocks'],
+  [/Neon Strip/i, ['jsstrip'], 'Neon Strip', 'Kitsune-Ch\u016b\u014d \u00b7 the Neon Strip'],
+  [/card room|Game Center/, ['game', 'gamectr'], 'Neon Game Center', 'Kitsune-Ch\u016b\u014d \u00b7 the Neon Game Center'],
+  [/Club Kitsune|Punk Tetsu|back-door guard|back office/, function () { return typeof C2BOUNCER !== 'undefined' ? [C2BOUNCER[0], C2BOUNCER[1] + 150] : null; }, 'Club Kitsune', 'Club Kitsune (neon fox sign) \u00b7 the back door'],
+  [/Hotel Row|Kitsune Hotel/, ['hotel', 'gshotel', 'nq_hotel'], 'Kitsune Hotel', 'Hotel Row \u00b7 Kitsune Hotel'],
+  [/West Side Street/i, ['gswest'], 'West side street', 'Kitsune-Ch\u016b\u014d \u00b7 the west side street'],
+  [/West Wall/i, ['gswall'], 'West wall', 'Station plaza \u00b7 the west wall'],
+  [/Bath Row/, ['gsbath'], 'Bath Row', 'Kitsune-no-Yu \u00b7 Bath Row'],
+  [/Kitsune-no-Yu|bathhouse|boiler room|Tome-baa|Hirata|PA system|blue lamp/, ['sento'], 'Kitsune-no-Yu', 'Station \u00b7 Kitsune-no-Yu (the bathhouse)'],
+  [/Wagashi/, ['waga', 'nq_waga', 'ws_row'], 'Wagashi row', 'Kitsune-Ch\u016b\u014d \u00b7 Wagashi row'],
+  [/Ginko|Sh\u014dtengai|toll booth|Nails|the Hold/, ['arcade'], 'Ginko Arcade', 'Ginko Sh\u014dtengai Arcade']
+];
+function c2PlaceAt(P) { if (typeof P[1] === 'function') return P[1]();
+  for (var i = 0; i < P[1].length; i++) { var k = P[1][i], d = null;
+    try { d = typeof c2DoorOf === 'function' ? c2DoorOf(k) : null; } catch (e) { d = null; }
+    if (d && d.at && !(k !== 'clinic' && C2W.doors.clinic && d.at === C2W.doors.clinic.at)) return d.at;
+    if (C2W.doors[k] && C2W.doors[k].at) return C2W.doors[k].at; }
+  return null; }
+function c2PlacePin(id, st, L) { var d = C2Q[id], step = d && d.steps && d.steps.length ? d.steps[Math.min(st | 0, d.steps.length - 1)] : '';
+  try { if (window.FFF_BG3J && FFF_BG3J.lab) step = FFF_BG3J.lab(step, id); } catch (e) {}
+  var texts = [String(step || ''), String(L && L[1] || '')];
+  for (var i = 0; i < texts.length; i++) for (var j = 0; j < C2PLACE.length; j++) { var P = C2PLACE[j]; if (!P[0].test(texts[i])) continue;
+    var at = c2PlaceAt(P); if (at) return { room: 'town', x: at[0], y: at[1] - 80, lab: P[2], loc: P[3] }; }
+  return null; }
 function c2QT() { var S = c2S(), id = S.qa; if (!id) return null; var st = S.q[id] | 0, L = C2QLOC[id], d = C2Q[id], tgt;
   if (id === CQ.turf) { var tn = C2TURF.filter(function (t) { return !S.e['turf_' + t]; })[0], tc = tn && C2CREW.find(function (c) { return c.turf === tn; });
     tgt = tc ? { room: 'town', x: tc.at[0], y: tc.at[1] - 70, lab: tc.turf === 'neon' ? 'Suit wall' : tc.turf === 'bridge' ? 'Blockade' : 'Ambush', loc: tc.z + ' \u00b7 ' + tc.n } : !S.e.talis ? { room: 'town', x: C2TALIS[0], y: C2TALIS[1] - 60, lab: 'Talisman', loc: 'Canal Bridge (east) \u00b7 Cracked Gray Talisman' } : { room: 'gym', x: 740, y: 700, lab: 'Genji', loc: 'Kurogane Boxing Gym \u00b7 Genji' }; }
@@ -32392,7 +32432,7 @@ function c2QT() { var S = c2S(), id = S.qa; if (!id) return null; var st = S.q[i
   }
   else if (L[0] === 'punk') tgt = { room: 'town', x: C2W.punk[0], y: C2W.punk[1] - 70, lab: 'Punk', loc: L[1] };
   else if (L[0] === 'gym') tgt = st >= 1 ? { room: 'gym', x: 740, y: 700, lab: 'Genji', loc: 'Kurogane Boxing Gym \u00b7 Genji' } : { room: 'town', x: C2W.doors.gym.at[0], y: C2W.doors.gym.at[1] - 80, lab: 'Gym', loc: L[1] };
-  else tgt = { room: 'town', x: C2W.doors.clinic.at[0], y: C2W.doors.clinic.at[1] - 80, lab: 'Clinic', loc: L[1] };
+  else tgt = c2PlacePin(id, st, L) || { room: 'town', x: C2W.doors.clinic.at[0], y: C2W.doors.clinic.at[1] - 80, lab: 'Clinic', loc: L[1] };
   return { qid: id, kind: 'main', lab: tgt.lab, x: tgt.x, y: tgt.y, dg: 'c2', c2: tgt.room, rooms: [], loc: tgt.loc, n: d.n }; }
 function c2QDetail(id, o) { if (typeof c2RecoverScout === 'function') c2RecoverScout(); if (id === CQ.scout) c2ScoutSync(); var d = C2Q[id], S = c2S(), st = S.q[id], active = S.qa === id, tm = active ? c2QT() : null; if (!d) return null;
   o.n = d.n; o.giver = id === CQ.hq || id === CQ.scout || id === CQ.turf || id === CQ.locks ? C2_GIVER : 'Aoi Hayase';
@@ -32402,7 +32442,7 @@ function c2QDetail(id, o) { if (typeof c2RecoverScout === 'function') c2RecoverS
 /* ---------- the Ch.2 map (plain map, pulsing pings only) + hub floor plans ---------- */
 function c2Ping(t, X, Y) { var loud = typeof v640PingLoud === 'function' ? v640PingLoud(t) : true; if (loud) setTimeout(function () { ev('world:ping:map:' + t.qid); }, 0); return '<i class="mk ' + (loud ? 'ping' : 'quiet') + ' ' + (t.kind === 'main' ? 'main' : 'side') + '" data-q="' + t.qid + '" style="left:' + X.toFixed(2) + '%;top:' + Y.toFixed(2) + '%"><b></b><span>' + (t.kind === 'main' ? 'Next: ' : 'Side: ') + t.lab + '</span></i>'; }
 function c2Map() { var k = c2Room(), T = pingOn() ? c2Targets(true) : [], t = T[0], on = !!t;
-  if (C2HUB[k] || C2LM[k]) { var H = C2HUB[k] || Object.assign({ w: 1280, h: 960 }, C2LM[k], INT['c2_' + k]), h = '<div class="pmap c2plan"><svg viewBox="0 0 ' + H.w + ' ' + H.h + '" preserveAspectRatio="xMidYMid meet" aria-label="' + H.n + ' floor plan">' + (k === 'arcade' ? H.open : [H.open[0]]).map(function (o) { return '<rect class="fl" x="' + o[0] + '" y="' + o[1] + '" width="' + (o[2] - o[0]) + '" height="' + (o[3] - o[1]) + '" rx="10"/>'; }).join('');
+  if ((C2HUB[k] || C2LM[k]) && c2PlanOk()) { var H = C2HUB[k] || Object.assign({ w: 1280, h: 960 }, C2LM[k], INT['c2_' + k]), h = '<div class="pmap c2plan"><svg viewBox="0 0 ' + H.w + ' ' + H.h + '" preserveAspectRatio="xMidYMid meet" aria-label="' + H.n + ' floor plan">' + (k === 'arcade' ? H.open : [H.open[0]]).map(function (o) { return '<rect class="fl" x="' + o[0] + '" y="' + o[1] + '" width="' + (o[2] - o[0]) + '" height="' + (o[3] - o[1]) + '" rx="10"/>'; }).join('');
     H.block.forEach(function (r) { h += '<rect class="ob" x="' + r[0] + '" y="' + r[1] + '" width="' + (r[2] - r[0]) + '" height="' + (r[3] - r[1]) + '" rx="6"/>'; });
     H.spots.forEach(function (s) { if (s.id === 'exit') h += '<rect class="ex" x="' + s.r[0] + '" y="' + (H.h - 70) + '" width="' + (s.r[2] - s.r[0]) + '" height="40" rx="8"/>'; else if (!(s.id === 'bench' && typeof chN === 'function' && chN() === 2)) h += '<text x="' + ((s.r[0] + s.r[2]) / 2) + '" y="' + Math.max(60, (s.r[1] + s.r[3]) / 2) + '">' + (C2_PLAN_N[s.id] || '') + '</text>'; });
     h += '<circle class="you" cx="' + Math.round(W.ryo.x) + '" cy="' + Math.round(W.ryo.y) + '" r="26"/></svg>';
@@ -32726,7 +32766,7 @@ C2SC.talis = [['', '<p class="dim">Wedged in the bridge grate: a gray paper tali
 C2SC.report2 = [['kurogane', 'A cracked Warden seal.{p} {slow}Those held for generations. This one cracked this month.{/slow}', { cam: 'push', z: 1.45, ms: 2200, mood: 'neutral' }], ['kurogane', 'Four landmarks, four locks. Old chalk on every one.', { mood: 'neutral' }],
   ['kurogane', '{slow}And a man on the Tower roof, pulling the strings.{/slow}', { mood: 'neutral' }], ['ryo', '{brisk}Then we climb.{/brisk}', { hype: 1, mood: 'neutral' }], ['aoi', 'One lock at a time, Kazan.', { mood: 'neutral' }]];
 C2Q.cq2_turf = { n: 'Crew Turf', steps: ['Break the Suit wall on the Neon Strip', 'Break the B\u014ds\u014dzoku blockade on the Canal Bridge', 'Break the Hustler ambush on Bath Row', 'Recover the Cracked Gray Talisman (Canal Bridge)', 'Show Genji the talisman'] };
-C2QLOC.cq2_turf = ['turf', 'Kitsune-Ch\u016b\u014d \u00b7 three crew turfs'];
+C2QLOC.cq2_turf = ['turf', 'Kitsune-Ch\u016b\u014d \u00b7 Wagashi row, Ch\u016b\u014d-d\u014dri and the west side street'];
 C2_INTEL.push([['kurogane', 'Enforcers and bridge raiders stack Guard five, six deep.', { mood: 'neutral' }], ['kurogane', 'Tag in Ryo. Pierce cards \u2014 Liver Hook, Corner-Post Smash \u2014 break the shell.', { mood: 'neutral' }]],
   [['kurogane', 'Punk brawlers and hustler runners throw strings. Two-by-three, three-by-three, two-by-four.', { mood: 'neutral' }], ['kurogane', 'Tag in Aoi. Counter the first hit and the rest never land.', { mood: 'neutral' }]],
   [['kurogane', 'Mixed crews? Aoi opens on the flurry man.', { mood: 'neutral' }], ['kurogane', 'Then switch to Ryo and smash the wall.', { mood: 'neutral' }]],
@@ -32899,7 +32939,7 @@ function c2Final() { var S = c2S(); if (S.e.ch2done) return; S.e.bossWon = 1; sa
 
 /* ---------- the main quest: Four Desires ---------- */
 C2Q.cq2_locks = { n: 'Four Corners', steps: ['Clear the Ginko Sh\u014dtengai Arcade', 'Clear the Neon Game Center', 'Clear the station bathhouse', 'Clear the Subway Freight Depot', 'Take the Central Tower elevator to the roof', 'Defeat Kager\u014d atop Central Tower'] };
-C2QLOC.cq2_locks = ['locks', 'Kitsune-Ch\u016b\u014d \u00b7 four landmarks + Central Tower'];
+C2QLOC.cq2_locks = ['locks', 'Kitsune-Ch\u016b\u014d \u00b7 Ginko Arcade, Neon Game Center, Kitsune-no-Yu, freight depot'];
 var C2LMZ = { arcade: 'Sh\u014dtengai south gate', game: 'Neon Strip', sento: 'Lantern Alley', depot: 'South quay (east)', roof: 'South quay \u00b7 Central Tower' };
 function c2LocksT() { var S = c2S(), k = c2Room(), nx = C2LMK.filter(function (q) { return !S.e['seal_' + q]; })[0] || 'roof', L = C2LM[nx];
   if (k === nx) { var b = W.c2n && W.c2n.boss; return b ? { room: nx, x: b.x, y: b.y - 90, lab: NM[L.boss].replace(/\u201c|\u201d/g, ''), loc: L.n + ' \u00b7 ' + NM[L.boss] } : { room: nx, x: L.seal[0], y: L.seal[1] + 40, lab: 'Door', loc: L.n + ' \u00b7 the door' }; }
@@ -39367,12 +39407,35 @@ function v640Rows(done) {
   }
   return rows;
 }
+/* GGD-415: one possessive helper for every runtime-built name (Nails\u2019, never Nails\u2019s). */
+function c2Poss(n) { n = String(n == null ? '' : n); return n + (/s$/i.test(n) ? '\u2019' : '\u2019s'); }
+/* GGD-415: the single giver table for every Chapter 2 quest (the Journal 'From:' line). No catch-all: a new cq2 quest gets its own row here
+ * and in tools/quest_menu_check/registry.json (giver_ok), or quest_menu_check fails it. */
+var C2Q_GENJI = 'Genji Kurogane - Kurogane Boxing Gym', C2Q_RA = 'Ryo and Aoi \u2014 after the map talk';
+var C2Q_GIVER = {
+  cq2_scout: 'Dr. Sumire Tsukikage - Tsukikage Herbal Apothecary', cq2_arrive: 'Yuki - Hayase Wardens',
+  cq2_hq: C2Q_GENJI, cq2_dig: C2Q_GENJI, cq2_call: C2Q_GENJI, cq2_turf: C2Q_GENJI,
+  cq2_word: C2Q_GENJI, cq2_fifth: C2Q_GENJI, cq2_hunt: C2Q_GENJI,
+  cq2_locks: C2Q_RA, cq2_ask: C2Q_RA, cq2_clash: C2Q_RA,
+  cq2_n_meet: 'Flip', cq2_n_tin: 'Nails, through Flip', cq2_n_look: 'Flip, for Nails',
+  cq2_nq_west: 'Flip, for Nails', cq2_nq_cold: 'Flip, for Nails', cq2_nq_paint: 'Ms. Kanda, Kitsune Hotel', cq2_nq_door: 'a Hustler with a spray can', cq2_nq_seal: 'Kaneda, G\u014dda\u2019s door man',
+  cq2_s2_waga: 'Flip, for Nails', cq2_s2_runs: 'Flip, for Nails', cq2_s2_boat: 'the last runner, or Flip', cq2_s2_gar: 'Sada, at the quay garage', cq2_s2_depot: 'Masa, at the yard gate', cq2_s2_jin: 'Tetsuo, at Ramen Kitsuneya',
+  cq2_tk_dep: 'Flip, for Nails', cq2_tk_syn: 'Flip, for Nails', cq2_tk_toll: 'Nails\u2019 Punks',
+  cq2_ca_lesson: 'Nails, at the Ginko Arcade', cq2_ca_casino: 'Ryo and Aoi \u2014 after the night at the Ginko Arcade', cq2_ca_heist: 'Ryo and Aoi \u2014 after the night at the Ginko Arcade',
+  cq2_j_meet: 'Chip, for Jin', cq2_j_cup: 'Jin, at the Neon Game Center', cq2_j_table: 'Jin, at the Neon Game Center', cq2_j_goda: 'Jin, at the Neon Game Center', cq2_j_bath: 'Jin, at the Neon Game Center', cq2_j_report: 'Jin, at the Neon Game Center',
+  cq2_onestop: 'Aoi Hayase'
+};
 function v640From(id, fallback, place) {
-  if (id === 'cq2_scout') return 'Dr. Sumire Tsukikage - Tsukikage Herbal Apothecary';
-  if (id === 'cq2_arrive') return 'Yuki - Hayase Wardens';
-  if (id === 'cq2_hq' || id === 'cq2_dig' || id === 'cq2_call' || id === 'cq2_turf' || id === 'cq2_locks' || /^cq2_/.test(id)) return 'Genji Kurogane - Kurogane Boxing Gym';
+  if (C2Q_GIVER[id]) return C2Q_GIVER[id];
   return fallback || '';
 }
+/* GGD-415: the S2 phase quests (Wagashi Row, Night Runs .. Jin) share ONE c2QT hook; each module registers its target function (last registered wins first). */
+/* GGD-415: Show on map (Journal) for a quest whose target is outside this room opens the town map with that quest's ping, not the room's floor plan. */
+function c2PlanOk() { try { if (W.phFrom !== 'journal' || !SAVE.qTrack || typeof c2QuestView !== 'function') return true; var t = c2QuestView(SAVE.qTrack).target; if (!t) return true;
+  var rm = typeof c2Room === 'function' ? c2Room() : 'town'; return (t.c2 || t.room || 'town') === rm; } catch (e) { return true; } }
+function c2S2Hook(fn) { var H = c2S2Hook.h; if (!H) { H = c2S2Hook.h = []; var q0 = c2QT;
+    c2QT = function () { for (var i = H.length - 1; i >= 0; i--) { try { var t = H[i](); if (t) return t; } catch (e) {} } return q0.apply(this, arguments); }; }
+  H.push(fn); }
 phJournal = function () {
   var tab = W.jtab === 'done' ? 'done' : 'progress', track = v640TrackId();
   var h = '<p class="jnote">Accepted quests only</p><div class="ph-tabs" role="tablist"><button type="button" data-a="jtab" data-s="progress"' + (tab === 'progress' ? ' class="on"' : '') + '>In progress</button><button type="button" data-a="jtab" data-s="done"' + (tab === 'done' ? ' class="on"' : '') + '>Completed</button></div>';
@@ -39389,7 +39452,8 @@ phJournal = function () {
     var step = ''; steps.some(function (s) { if (!s[1]) { step = s[0]; return true; } return false; });
     var ready = !!(r.ready || (o.status === 'ready'));
     var mine = r.id === track;
-    h += '<article class="jcard' + (mine ? ' tracked' : '') + (ready ? ' ready' : '') + '"><div class="badges"><span class="badge">' + (r.kind === 'main' ? 'Main' : 'Side') + '</span>' + (ready ? '<span class="badge turn">Ready to turn in</span>' : '') + (mine ? '<span class="badge track">Tracked</span>' : '') + '</div>';
+    var c2c = /^cq2_/.test(String(r.id)); /* GGD-415: Ch2 cards always carry their quest id and a status badge */
+    h += '<article class="jcard' + (mine ? ' tracked' : '') + (ready ? ' ready' : '') + '"' + (c2c ? ' data-q="' + phEsc(r.id) + '"' : '') + '><div class="badges"><span class="badge">' + (r.kind === 'main' ? 'Main' : 'Side') + '</span>' + (ready ? '<span class="badge turn">' + (c2c ? 'Ready' : 'Ready to turn in') + '</span>' : (c2c && tab !== 'done' ? '<span class="badge turn">In progress</span>' : '')) + (mine ? '<span class="badge track">Tracked</span>' : '') + '</div>';
     h += '<h2>' + phEsc(o.n || r.n) + '</h2>';
     if (from) h += '<p class="from">From: ' + phEsc(from) + '</p>';
     if (tab !== 'done') {
@@ -45550,9 +45614,9 @@ if (CXD.enforcer && SAVE && SAVE.dg && SAVE.dg.c2 && SAVE.dg.c2.e && SAVE.dg.c2.
 
 /* ---------- Four Corners: steps, journal, map target ---------- */
 var C2S_STEPS = ['Check out the gangs (or go it alone)', 'Take the Sh\u014dtengai arcade medallion', 'Take the Neon Game Center medallion', 'Take the station bathhouse medallion', 'Take the freight depot medallion',
-  'Beat Punk Tetsu at Club Kitsune', 'Bring the medallions and the slip to Genji', 'Get past Ban Shigure at Central Tower', 'Defeat Kager\u014d atop Central Tower'];
+  'Beat Punk Tetsu at Club Kitsune', 'Bring the medallions and the ledger to Genji', 'Get past Ban Shigure at Central Tower', 'Defeat Kager\u014d atop Central Tower'];
 function c2sDone() { var e = c2sE(), n = C2LMK.length; return [!!(e.run_fac || e.solo || c2Seals() > 0)].concat(C2LMK.map(function (k) { return !!e['seal_' + k]; })).concat([!!e.ckSlip, !!e.roofTold, !!e.banRe, !!(e.bossWon || e.ch2done)]); }
-function c2sLocksSync() { if (!c2sOn()) return; var S = c2S(); if (C2Q.cq2_locks) C2Q.cq2_locks.steps = C2S_STEPS.slice(); if (S.qa !== CQ.locks) return;
+function c2sLocksSync() { if (!c2sOn()) return; var S = c2S(); if (C2Q.cq2_locks) C2Q.cq2_locks.steps = C2S_STEPS.slice(); if (S.q[CQ.locks] == null || S.q[CQ.locks] === 9) return; /* GGD-415: sync the step even when another quest is tracked */
   var d = c2sDone(), st = d.indexOf(false); if (st < 0) st = d.length - 1; if ((S.q[CQ.locks] | 0) < st) { S.q[CQ.locks] = st; c2QSync(); } }
 var c2sLocksT0 = c2LocksT;
 c2LocksT = function () { if (!c2sOn()) return c2sLocksT0(); var S = c2S(), e = S.e, k = c2Room(), own = c2sOwnLm(), gym = { room: 'gym', x: 740, y: 700, lab: 'Genji', loc: 'Kurogane Boxing Gym \u00b7 Genji' };
@@ -45975,6 +46039,18 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     var y = (typeof C2BOUNCER !== 'undefined' ? C2BOUNCER[1] : 1800) + 70;
     return c2lPin(qid, n || 'A Word for Genji', 'Tetsu', 'town', x, y, 'Club Kitsune \u00b7 Punk Tetsu\u2019s back office');
   }
+  /* GGD-415 G3: one step -> pin mapping. 'gym' = Genji, 'tetsu' = Club Kitsune back office, a landmark key = that landmark's door */
+  function c2lLmOfFac(f) { var o = null; try { Object.keys(C2S_FAC || {}).forEach(function (k) { if (C2S_FAC[k] === f) o = k; }); } catch (e0) {} return o; }
+  function c2lPinOf(qid, n, p) {
+    if (p === 'tetsu') return c2lTetsuPin(qid, n);
+    if (p && p !== 'gym' && typeof C2LM !== 'undefined' && C2LM[p] && typeof c2DoorOf === 'function') { var d = c2DoorOf(p);
+      return c2lPin(qid, n, C2LM[p].n.split(' ')[0], 'town', d.at[0], d.at[1] - 80, ((typeof C2LMZ !== 'undefined' && C2LMZ[p]) || 'Kitsune-Ch\u016b\u014d') + ' \u00b7 ' + C2LM[p].n); }
+    return c2lGymPin(qid, n);
+  }
+  function c2lStepPin(qid, steps, n) { /* the pin of the step the card shows: the first current step, else the first open one (BG3 rule) */
+    var cur = steps.filter(function (x) { return x.state === 'cur'; })[0] || steps.filter(function (x) { return x.state !== 'ok' && x.state !== 'closed'; })[0];
+    return c2lPinOf(qid, n, cur ? cur.pin : 'gym');
+  }
   var c2lQT0 = typeof c2QT === 'function' ? c2QT : null;
   c2QT = function () {
     if (!on()) return c2lQT0 && c2lQT0();
@@ -45994,21 +46070,11 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
       return { qid: QFIFTH, kind: 'main', lab: 'Ban', x: dT.at[0], y: dT.at[1] - 80, dg: 'c2', c2: 'town', rooms: [], loc: 'Central Tower \u00b7 Ban Shigure', n: 'The Fifth Line' };
     }
     /* cq2_word is not in C2QLOC \u2014 never fall through to base c2QT (it would throw on L[0]). Never return null for an open Word / Four Corners quest. */
-    if (st.qa === QWORD) {
-      var Ew = st.e || {};
-      if ((sealsKnown() || Ew.ckNamed || Ew.infPunk) && !Ew.ckSlip) return c2lTetsuPin(QWORD);
-      return c2lGymPin(QWORD, 'A Word for Genji');
-    }
+    if (st.qa === QWORD) return c2lStepPin(QWORD, c2lWordSteps(), 'A Word for Genji');
     if (st.qa === CQ.locks) {
       var t0 = c2lQT0 && c2lQT0();
-      if (t0 && t0.lab) return t0;
-      if (typeof c2LocksT === 'function') {
-        var L = c2LocksT();
-        if (L && L.lab) return c2lPin(CQ.locks, 'Four Corners', L.lab, L.room || 'town', L.x, L.y, L.loc || '');
-      }
-      var El = st.e || {};
-      if ((sealsKnown() || El.ckNamed || El.infPunk) && !El.ckSlip) return c2lTetsuPin(CQ.locks, 'Four Corners');
-      return c2lGymPin(CQ.locks, 'Four Corners');
+      if (t0 && t0.lab && t0.c2 && t0.c2 !== 'town') return t0; /* inside a landmark: the in-room boss / medallion */
+      return c2lStepPin(CQ.locks, c2lCornersSteps(), 'Four Corners');
     }
     return c2lQT0 && c2lQT0();
   };
@@ -46507,7 +46573,14 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
   /* ---------- mid-quest migration ---------- */
   function c2lMigrate() {
     if (!on()) return;
-    var st = S(); if (!st || st.e.ch2done) return;
+    var st = S(); if (!st) return;
+    /* GGD-415 G3: a finished Four Corners never stays the tracked quest (roofTold / delivered / after the chapter) */
+    if (st.qa === CQ.locks && (st.q[CQ.locks] === 9 || st.e.roofTold || st.e.ch2done)) {
+      st.qa = [QFIFTH, QWORD].filter(function (k) { return st.q[k] != null && st.q[k] !== 9; })[0] || '';
+      if (SAVE.qTrack === CQ.locks) { SAVE.qTrack = ''; SAVE.qTrackPick = 0; }
+      if (typeof c2QSync === 'function') c2QSync();
+    }
+    if (st.e.ch2done) return;
     ensureDefs();
     if (sealsKnown()) st.e.sealKnown = 1;
     if (st.e.ckNamed) st.e.infPunk = 1;
@@ -46553,21 +46626,22 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
   /* ---------- journal card data ---------- */
   function c2lWordQuote() {
     var E = e();
-    if (E.roofTold) return 'Four medallions and Tetsu\u2019s handbook. Genji matched the fifth line.';
-    if (sealsKnown() && E.ckSlip) return 'We have the medallions and the book. He can read them together.';
+    if (E.roofTold) return 'Four medallions and Tetsu\u2019s ledger. Genji matched the fifth line.';
+    if (sealsKnown() && E.ckSlip) return 'We have the medallions and the ledger. He can read them together.';
     if (sealsKnown()) return 'A small engraved token. A serial on the back. He\u2019ll want these.';
-    if (E.ckSlip) return 'Tetsu\u2019s handbook is all serials and times. He\u2019ll want the medallions that match.';
+    if (E.ckSlip) return 'Tetsu\u2019s ledger is all serials and times. He\u2019ll want the medallions that match.';
     return 'He\u2019ll keep looking. We bring him something that holds up.';
   }
   function c2lWordSteps() {
     var E = e(), st = S(), done = st && st.q[QWORD] === 9;
     if (!sealsKnown() && !E.ckSlip) {
-      return [{ lab: 'Bring Genji something solid from the streets.', hint: 'What it is, we don\u2019t know yet.', state: done ? 'ok' : 'cur' }];
+      return [{ lab: 'Bring Genji something solid from the streets.', hint: 'What it is, we don\u2019t know yet.', state: done ? 'ok' : 'cur', pin: 'gym' }];
     }
     var n = typeof c2Seals === 'function' ? c2Seals() : 0, needS = n < 4, needB = !E.ckSlip;
-    var steps = [{ lab: 'Bring Genji the four medallions (' + n + ' / 4)', state: done || !needS ? 'ok' : (needS && (needB ? 'cur' : 'cur')) }];
-    steps.push({ lab: 'Bring Genji Punk Tetsu\u2019s handbook', state: done || !needB ? 'ok' : (needS ? 'pend' : 'cur') });
+    var steps = [{ lab: 'Bring Genji the four medallions (' + n + ' / 4)', state: done || !needS ? 'ok' : 'cur', pin: 'gym' }];
+    steps.push({ lab: 'Bring Genji Punk Tetsu\u2019s ledger', state: done || !needB ? 'ok' : (needS ? 'pend' : 'cur'), pin: needB ? 'tetsu' : 'gym' });
     if (!needS && steps[0].state === 'cur' && steps[1].state === 'cur') steps[1].state = 'pend';
+    if (!needS && !needB && !done) steps.push({ lab: 'Bring the medallions and the ledger to Genji at Kurogane Boxing Gym', state: 'cur', pin: 'gym' }); /* GGD-415: never an empty 'report back' */
     if (needS && needB) steps[1].state = 'pend';
     return steps;
   }
@@ -46601,10 +46675,12 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
   function c2lCornersQuote() {
     var E = e(), f = E.run_fac, riv = c2lRivals(), nR = 0;
     riv.forEach(function (k) { if (E['seal_' + k]) nR++; });
-    if (E.roofTold || ((E.ckSlip || E.sealKnown) && f && nR >= riv.length && E['seal_' + c2lOwnLm()])) {
-      return 'We stood with ' + (f ? (FACN[f] || f) : 'no crew') + '. Tetsu\u2019s book is in. The other three doors stayed closed.';
+    var allIn = !!(f && nR >= riv.length && E['seal_' + c2lOwnLm()]);
+    if (E.ckSlip && (allIn || E.roofTold)) { /* GGD-415 G2: the ledger line follows the ledger flag only */
+      return 'We stood with ' + (f ? (FACN[f] || f) : 'no crew') + '. Tetsu\u2019s ledger is in. The other three doors stayed closed.';
     }
-    if (f && nR === 0) return 'We shook on it with ' + (FACN[f] || f).replace(/ of the .*/, '') + '. First door: ' + (C2L_TAKE[riv[0]] ? C2L_TAKE[riv[0]].who + '\u2019s ' + C2L_TAKE[riv[0]].short : 'rival ground') + '.';
+    if (allIn) return 'We stood with ' + (FACN[f] || f) + '. All four medallions are ours. Tetsu\u2019s ledger is still out.';
+    if (f && nR === 0) return 'We shook on it with ' + (FACN[f] || f).replace(/ of the .*/, '') + '. First door: ' + (C2L_TAKE[riv[0]] ? c2Poss(C2L_TAKE[riv[0]].who) + ' ' + C2L_TAKE[riv[0]].short : 'rival ground') + '.';
     if (f && nR && nR < riv.length) return (nR === 1 ? 'One medallion from rival ground.' : nR + ' medallions from rival ground.') + ' Next door: ' + (C2L_TAKE[riv[nR]] ? C2L_TAKE[riv[nR]].short : 'the next corner') + '.';
     if (f && nR >= riv.length && !E['seal_' + c2lOwnLm()]) return 'Three medallions. ' + (FACN[f] || 'Our boss') + ' will settle up.';
     if (E.solo) return 'We went it alone. The four doors are still out there.';
@@ -46616,7 +46692,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     var steps = [];
     if (!sided && !E.solo) {
       FACO.forEach(function (id, i) {
-        steps.push({ lab: FACL[id], state: 'pend', sec: i ? null : 'Check out the gangs' }); /* v6.5.64 */
+        steps.push({ lab: FACL[id], state: 'pend', sec: i ? null : 'Check out the gangs', pin: c2lLmOfFac(id) }); /* v6.5.64 */
       });
     } else {
       if (f) {
@@ -46627,14 +46703,14 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
       riv.forEach(function (k, i) {
         var T = C2L_TAKE[k] || { place: k, crew: k, who: k, short: k }, has = !!E['seal_' + k], fence = c2lFenceOpen(k);
         var fac = C2S_FAC && C2S_FAC[k], prog = c2lChainProg(fac);
-        var rec = { sec: i === 0 ? 'The corners' : null };
+        var rec = { sec: i === 0 ? 'The corners' : null, pin: k };
         if (has || done) { rec.lab = T.short + ' \u2014 territory and medallion'; rec.state = 'ok'; }
         else if (fence || (known && curSet === false && i === (function () { var n = 0; riv.forEach(function (q) { if (E['seal_' + q]) n++; }); return n; })())) {
-          rec.lab = 'Take ' + T.who + '\u2019s medallion at ' + T.place; rec.state = curSet ? 'pend' : 'cur'; rec.hint = 'The fence is open.'; curSet = true;
+          rec.lab = 'Take ' + c2Poss(T.who) + ' medallion at ' + T.place; rec.state = curSet ? 'pend' : 'cur'; rec.hint = 'The fence is open.'; curSet = true;
         } else if (!curSet) {
           rec.lab = 'Take ' + T.place + ' from ' + T.crew;
           rec.state = 'cur';
-          rec.hint = known ? ('Hold the floor, then take ' + T.who + '\u2019s medallion.') : 'Hold the floor, then what\u2019s behind the door.';
+          rec.hint = known ? ('Hold the floor, then take ' + c2Poss(T.who) + ' medallion.') : 'Hold the floor, then what\u2019s behind the door.';
           if (prog.tot) rec.hint += ' Jobs ' + Math.min(prog.done + 1, prog.tot) + ' / ' + prog.tot + ' \u2014 see Side.';
           else rec.hint += ' Nails has jobs \u2014 see Side.'.replace('Nails', (f && FACN[f]) ? FACN[f].replace(/ of the .*/, '') : 'Our boss');
           curSet = true;
@@ -46646,16 +46722,17 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
       if (sided && own) {
         var nR = 0; c2lRivals().forEach(function (k) { if (E['seal_' + k]) nR++; });
         var ready = nR >= c2lRivals().length, got = !!E['seal_' + own], Town = C2L_TAKE[own] || { who: 'our boss', place: 'home turf' };
-        if (got || done) steps.push({ lab: 'Claimed ' + Town.who + '\u2019s medallion at ' + Town.place, state: 'ok' });
-        else if (ready) steps.push({ lab: 'Claim ' + Town.who + '\u2019s medallion at ' + Town.place, state: curSet ? 'pend' : 'cur', hint: 'He\u2019ll hand it over. The other three are ours.' });
-        else if (known) steps.push({ lab: 'Claim ' + Town.who + '\u2019s medallion at ' + Town.place, state: 'locked', hint: 'He\u2019ll hand it over once the other three are ours.' });
-        else steps.push({ lab: Town.who + ' will settle up when the other three corners are ours.', state: 'locked', hint: 'He pays his debts. Not before.' });
+        if (got || done) steps.push({ lab: 'Claimed ' + c2Poss(Town.who) + ' medallion at ' + Town.place, state: 'ok', pin: own });
+        else if (ready) steps.push({ lab: 'Claim ' + c2Poss(Town.who) + ' medallion at ' + Town.place, state: curSet ? 'pend' : 'cur', hint: 'He\u2019ll hand it over. The other three are ours.', pin: own });
+        else if (known) steps.push({ lab: 'Claim ' + c2Poss(Town.who) + ' medallion at ' + Town.place, state: 'locked', hint: 'He\u2019ll hand it over once the other three are ours.', pin: own });
+        else steps.push({ lab: Town.who + ' will settle up when the other three corners are ours.', state: 'locked', hint: 'He pays his debts. Not before.', pin: own });
       }
     }
     var tetsuState = E.ckSlip || done ? 'ok' : (sided || E.solo ? 'pend' : 'pend');
-    var tetsuLab = (E.ckSlip || known) ? (E.ckSlip ? 'Got Punk Tetsu\u2019s handbook' : 'Get Punk Tetsu\u2019s handbook') : 'Hear out Punk Tetsu at Club Kitsune';
+    var tetsuLab = (E.ckSlip || known) ? (E.ckSlip ? 'Got Punk Tetsu\u2019s ledger' : 'Get Punk Tetsu\u2019s ledger') : 'Hear out Punk Tetsu at Club Kitsune';
     var tetsuHint = E.ckSlip ? null : (known ? 'One of the pieces Genji needs. Still out.' : (sided ? 'A single job: get what he\u2019s holding. The crew have our back.' : (E.tetsuHeard ? 'Genji: a new guy runs Club Kitsune for Jin. Things got weird once he showed up.' : 'Ask around first. See if someone knows anything.')));
-    steps.push({ lab: tetsuLab, state: tetsuState, hint: tetsuHint, rule: 'the club' });
+    steps.push({ lab: tetsuLab, state: tetsuState, hint: tetsuHint, rule: 'the club', pin: 'tetsu' });
+    if (!done && E.ckSlip && (sided || E.solo) && c2lKeys().every(function (k) { return !!E['seal_' + k]; })) steps.push({ lab: 'Bring the medallions and the ledger to Genji at Kurogane Boxing Gym', state: 'cur', pin: 'gym' }); /* GGD-415 */
     return steps;
   }
   function c2lFifthSteps() {
@@ -46745,15 +46822,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
       return rows;
     };
   }
-  var c2lFrom0 = typeof v640From === 'function' ? v640From : null;
-  if (c2lFrom0) {
-    v640From = function (id, fallback, place) {
-      if (id === CQ.locks) return 'Ryo and Aoi \u2014 after the map talk';
-      if (id === QWORD) return 'Genji Kurogane - Kurogane Boxing Gym';
-      if (id === QFIFTH) return 'Genji Kurogane - Kurogane Boxing Gym';
-      return c2lFrom0(id, fallback, place);
-    };
-  }
+  /* givers: C2Q_GIVER (GGD-415) */
 
   /* richer phone-journal cards for the split quests (quotes, CLOSED, current ring) */
   var c2lPh0 = typeof phJournal === 'function' ? phJournal : null;
@@ -49107,8 +49176,8 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     C2Q[QCLASH] = C2Q[QCLASH] || { n: 'Where the Crews Clash', steps: ['Back a crew in a border fight'] };
   }
   if (typeof C2QLOC !== 'undefined') {
-    C2QLOC[QASK] = C2QLOC[QASK] || ['gym', 'Kitsune-Ch\u016b\u014d \u00b7 the people who work these streets'];
-    C2QLOC[QCLASH] = C2QLOC[QCLASH] || ['gym', 'Kitsune-Ch\u016b\u014d \u00b7 a border street'];
+    C2QLOC[QASK] = C2QLOC[QASK] || ['gym', 'Kitsune-Ch\u016b\u014d \u00b7 the attendant, the courier, the clerk and Tetsuo'];
+    C2QLOC[QCLASH] = C2QLOC[QCLASH] || ['gym', 'Kitsune-Ch\u016b\u014d \u00b7 Wagashi row, Ch\u016b\u014d-d\u014dri, the side streets'];
   }
   function qOpen(id, track) {
     var s = S(); if (!s) return;
@@ -49164,7 +49233,8 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
   c2QT = function () {
     var s = S();
     if (s && on() && (s.qa === QASK || s.qa === QCLASH || s.qa === QLOCK) && live()) { var p = primary(); if (p) return p; }
-    if (s && (s.qa === QASK || s.qa === QCLASH)) return null;
+    if (s && s.qa === QASK) { var un = ASKERS.filter(function (A) { return !tipped(A.who); })[0] || ASKERS[0]; return un ? npcT(un.who) : null; } /* GGD-415: Ask Around pins a person on the list */
+    if (s && s.qa === QCLASH) return null;
     return qt0.apply(this, arguments);
   };
   if (typeof c2Targets === 'function') {
@@ -49174,8 +49244,8 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
       try {
         if (!on() || !live()) return out;
         out = out.filter(function (t) { return !(t && t.fc13s && t.fc13s.indexOf('border:') === 0); });
-        var have = {}; out.forEach(function (t) { if (t && t.t13t) have[t.t13t] = 1; });
-        allT().forEach(function (t) { if (!have[t.t13t]) { have[t.t13t] = 1; out.push(t); } });
+        /* GGD-415: Four Corners shows ONE border ping (the chosen / nearest live border); the other streets are the card's pick-one list */
+        var p = primary(); if (p && !out.some(function (t) { return t && t.qid === p.qid; })) out.push(p);
       } catch (eT) { ev('world:13t:err:tg:' + (eT && eT.message)); }
       return out;
     };
@@ -49185,12 +49255,12 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
   function rich(id) {
     var steps = [], T = tips(), K = knownBorders();
     if (id === QASK) {
-      steps.push({ lab: 'Ask around about the crews', state: anyTip() ? 'ok' : 'cur', sec: 'Who would know', hint: 'People the crews lean on. One street is enough to start.' });
-      ASKERS.forEach(function (A) { var P = npcAt(A.who); steps.push({ lab: npcName(A.who) + (P.loc ? ' \u2014 ' + P.loc : ''), state: T[A.who] ? 'ok' : 'pend' }); });
+      if (anyTip()) steps.push({ lab: 'Ask around about the crews', state: 'ok' });
+      ASKERS.forEach(function (A, i) { var P = npcAt(A.who); steps.push({ lab: 'Ask ' + npcName(A.who) + (P.loc ? ' \u2014 ' + P.loc : ''), state: T[A.who] ? 'ok' : 'pend', sec: i ? null : 'Ask any of them about the crews' }); }); /* GGD-415: a real pick-one list */
     } else if (id === QCLASH) {
       var s = S(), done = s && s.q[QCLASH] === 9;
-      steps.push({ lab: 'Back a crew in a border fight', state: done ? 'ok' : 'cur', sec: 'Now', hint: 'Walk up to one of these streets.' });
-      K.forEach(function (b, i) { steps.push({ lab: cap(bName(b)) + ' \u2014 ' + BCREWS[b], state: done ? 'ok' : (borderLive(b) ? 'pend' : 'closed'), sec: i ? null : 'Streets we know' }); });
+      if (done) steps.push({ lab: 'Back a crew in a border fight', state: 'ok' });
+      K.forEach(function (b, i) { steps.push({ lab: 'Back a crew on ' + cap(bName(b)) + ' \u2014 ' + BCREWS[b], state: done ? 'ok' : (borderLive(b) ? 'pend' : 'closed'), sec: i ? null : 'Streets we know (pick one)' }); }); /* GGD-415: a real pick-one list */
       var un = ASKERS.filter(function (A) { return !T[A.who]; });
       if (!done) un.forEach(function (A, i) { var P = npcAt(A.who); steps.push({ lab: npcName(A.who) + (P.loc ? ' \u2014 ' + P.loc : ''), state: 'pend', sec: i ? null : 'Could still ask (optional)' }); });
     }
@@ -49282,10 +49352,6 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
       } catch (eM) {}
       return rows;
     };
-  }
-  if (typeof v640From === 'function') {
-    var from0 = v640From;
-    v640From = function (id) { if (id === QASK || id === QCLASH) return 'Ryo and Aoi \u2014 after the map talk'; return from0.apply(this, arguments); };
   }
   if (typeof phJournal === 'function') {
     var ph0 = phJournal;
@@ -50615,7 +50681,7 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
   var QM = 'cq2_n_meet', QT = 'cq2_n_tin', QL = 'cq2_n_look', MINE = [QM, QT, QL];
   var QN = {}; QN[QM] = 'Meet Nails'; QN[QT] = 'Behind on the Envelope'; QN[QL] = 'Lookout Corner';
   if (typeof C2Q !== 'undefined') { C2Q[QM] = { n: QN[QM], steps: ['Follow Flip to the Ginko Arcade'] }; C2Q[QT] = { n: QN[QT], steps: ['Collect the cash envelope at Kissa Gekko', 'Take the cash envelope to Nails'] }; C2Q[QL] = { n: QN[QL], steps: ['Get behind the lookouts'] }; }
-  if (typeof C2QLOC !== 'undefined') { C2QLOC[QM] = ['town', 'Kitsune-Ch\u016b\u014d \u00b7 the Ginko Arcade']; C2QLOC[QT] = ['town', 'Kitsune-Ch\u016b\u014d \u00b7 Kissa Gekko']; C2QLOC[QL] = ['town', 'Kitsune-Ch\u016b\u014d \u00b7 a lookout corner']; }
+  if (typeof C2QLOC !== 'undefined') { C2QLOC[QM] = ['town', 'Kitsune-Ch\u016b\u014d \u00b7 the Ginko Arcade']; C2QLOC[QT] = ['town', 'Kitsune-Ch\u016b\u014d \u00b7 Kissa Gekko']; C2QLOC[QL] = ['town', 'Kitsune-Ch\u016b\u014d \u00b7 the Kitsune Udon corner']; }
   var QLOCK = (typeof CQ !== 'undefined' && CQ.locks) || 'cq2_locks';
   function qOpen(id) { var s = S(); if (s.q[id] == null) s.q[id] = 0; SAVE.qs = SAVE.qs || {}; SAVE.qs[id] = s.q[id] | 0; s.qa = id; SAVE.qa = id; SAVE.qTrack = ''; SAVE.qTrackPick = 0; sv(); ev('world:13u:quest:open:' + id); pinKey = ''; }
   function qStep(id, n) { var s = S(); if (s.q[id] == null || s.q[id] === 9) return; s.q[id] = Math.max(s.q[id] | 0, n); SAVE.qs = SAVE.qs || {}; SAVE.qs[id] = s.q[id]; sv(); ev('world:13u:quest:step:' + id + ':' + n); }
@@ -51813,7 +51879,7 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
   if (typeof c2QDetail === 'function') { var qd0 = c2QDetail; c2QDetail = function (id, o) { if (MINE.indexOf(id) >= 0) return detail(id, o); return qd0.apply(this, arguments); }; }
   if (typeof v640Rows === 'function') { var rows0 = v640Rows; v640Rows = function (done) { var rows = rows0.apply(this, arguments) || [], s = S(); try { if (on()) MINE.forEach(function (id) { var q = s.q[id]; if (q == null || rows.some(function (r) { return r.id === id; })) return; if (done ? q === 9 : q !== 9) rows.unshift({ id: id, kind: 'main', n: QN[id] }); }); } catch (e) {} return rows; }; }
   if (typeof mainQuestRows === 'function') { var mq0 = mainQuestRows; mainQuestRows = function (mode) { var rows = mq0.apply(this, arguments) || [], s = S(); try { if (on() && mode !== 'done') MINE.forEach(function (id) { var q = s.q[id]; if (q != null && q !== 9 && !rows.some(function (r) { return r.id === id; })) rows.unshift({ id: id, kind: 'main', n: QN[id], st: 'on' }); }); } catch (e) {} return rows; }; }
-  if (typeof v640From === 'function') { var from0 = v640From; v640From = function (id) { if (MINE.indexOf(id) >= 0) return detail(id).giver; return from0.apply(this, arguments); }; }
+  /* giver: C2Q_GIVER (GGD-415) */
   if (typeof phJournal === 'function') {
     var ph0 = phJournal;
     phJournal = function () { var h = ph0.apply(this, arguments); try { if (!on()) return h; var seen = {};
@@ -56521,7 +56587,7 @@ function camPan(to, o, done) {
   if (typeof c2QDetail === 'function') { var qd0 = c2QDetail; c2QDetail = function (id, o) { if (MINE.indexOf(id) >= 0) return detail(id, o); return qd0.apply(this, arguments); }; }
   if (typeof v640Rows === 'function') { var rows0 = v640Rows; v640Rows = function (done) { var rows = rows0.apply(this, arguments) || [], s = S(); try { if (on()) MINE.forEach(function (id) { var q = s.q[id]; if (q == null || rows.some(function (r) { return r.id === id; })) return; if (done ? q === 9 : q !== 9) rows.unshift({ id: id, kind: 'main', n: Q[QID[id]].n }); }); } catch (e) {} return rows; }; }
   if (typeof mainQuestRows === 'function') { var mq0 = mainQuestRows; mainQuestRows = function (mode) { var rows = mq0.apply(this, arguments) || [], s = S(); try { if (on() && mode !== 'done') MINE.forEach(function (id) { var q = s.q[id]; if (q != null && q !== 9 && !rows.some(function (r) { return r.id === id; })) rows.unshift({ id: id, kind: 'main', n: Q[QID[id]].n, st: 'on' }); }); } catch (e) {} return rows; }; }
-  if (typeof v640From === 'function') { var from0 = v640From; v640From = function (id) { if (MINE.indexOf(id) >= 0) return Q[QID[id]].giver; return from0.apply(this, arguments); }; }
+  /* giver: C2Q_GIVER (GGD-415) */
   if (typeof phJournal === 'function') { var ph0 = phJournal; phJournal = function () { var h = ph0.apply(this, arguments); try { if (!on()) return h;
       h = h.replace(/<article class="jcard([^"]*)"[^>]*>[\s\S]*?<\/article>/g, function (m, cls) { var idm = /data-q="([^"]+)"/.exec(m), id = idm ? idm[1] : ''; if (!id) MINE.forEach(function (q) { if (m.indexOf('<h2>' + Q[QID[q]].n + '</h2>') >= 0) id = q; }); if (MINE.indexOf(id) < 0) return m; return cardHtml(id, cls); });
     } catch (e) { ev('world:nq:err:ph:' + (e && e.message)); } return h; }; }
@@ -63503,7 +63569,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
   }; }
   if (typeof v640Rows === 'function') { var rows0 = v640Rows; v640Rows = function (done) { var rows = rows0.apply(this, arguments) || [], s = S(); try { if (on()) { var q = s.q[QID]; if (q != null && !rows.some(function (r) { return r.id === QID; }) && (done ? q === 9 : q !== 9)) rows.unshift({ id: QID, kind: 'main', n: Q.n }); } } catch (e) {} return rows; }; }
   if (typeof mainQuestRows === 'function') { var mq0 = mainQuestRows; mainQuestRows = function (mode) { var rows = mq0.apply(this, arguments) || [], s = S(); try { if (on() && mode !== 'done') { var q = s.q[QID]; if (q != null && q !== 9 && !rows.some(function (r) { return r.id === QID; })) rows.unshift({ id: QID, kind: 'main', n: Q.n, st: 'on' }); } } catch (e) {} return rows; }; }
-  if (typeof v640From === 'function') { var from0 = v640From; v640From = function (id) { if (id === QID) return Q.giver; return from0.apply(this, arguments); }; }
+  /* giver: C2Q_GIVER (GGD-415) */
   if (typeof phJournal === 'function') { var ph0 = phJournal; phJournal = function () { var h = ph0.apply(this, arguments); try { if (!on()) return h;
       h = h.replace(/<article class="jcard([^"]*)"[^>]*>[\s\S]*?<\/article>/g, function (m, cls) { if (m.indexOf('data-q="' + QID + '"') >= 0 || m.indexOf('<h2>' + Q.n + '</h2>') >= 0) return cardHtml(cls); return m; });
     } catch (e) { ev('world:s2:err:ph:' + (e && e.message)); } return h; }; }
@@ -63519,7 +63585,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     if (t === 'wst') { p = [2560, 3236]; lab = 'Wagashi row'; } /* WST */
     return { qid: QID, kind: 'main', lab: lab, x: p[0], y: p[1] - 70, dg: 'c2', c2: 'town', rooms: [], loc: Q.loc, n: Q.n };
   }
-  if (typeof c2QT === 'function') { var qt0 = c2QT; c2QT = function () { try { var t = s2Tgt(); if (t) return t; } catch (e) {} return qt0.apply(this, arguments); }; }
+  if (typeof c2QT === 'function') c2S2Hook(s2Tgt); /* GGD-415: one shared S2 hook */
   S2.tgt = s2Tgt;
 
   /* ---------------- names / Chiyo sprite + portrait ---------------- */
@@ -66071,7 +66137,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       return lt0.apply(this, arguments);
     };
   }
-  if (typeof c2QT === 'function') { var qt0 = c2QT; c2QT = function () { try { var t = s2Tgt(); if (t) return t; } catch (eQ) {} return qt0.apply(this, arguments); }; }
+  if (typeof c2QT === 'function') c2S2Hook(s2Tgt); /* GGD-415: one shared S2 hook */
 
   function chainRepair() {
     if (!p5Enter()) return;
@@ -68732,7 +68798,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   function at(s) { return ORDER.indexOf(stg()) >= ORDER.indexOf(s); }
   function setStg(v) { if (ORDER.indexOf(v) < ORDER.indexOf(stg())) return; J().st = v; syncSteps(); sv(); ev('world:s2p6:st:' + v); }
   var QID = 'cq2_s2_jin';
-  var Q = { id: QID, n: 'High Score', giver: 'Tetsuo, at Ramen Kitsuneya', loc: 'Kitsune-Ch\u016b\u014d \u00b7 the neon strip' };
+  var Q = { id: QID, n: 'High Score', giver: 'Tetsuo, at Ramen Kitsuneya', loc: 'Neon Strip \u00b7 Ramen Kitsuneya' };
   var STEP = {
     open: 'Eat at Ramen Kitsuneya. Tetsuo hears everything on the strip.',
     ramen: 'The Suits said booth 4. Karaoke Kitsune, next door to the ramen shop.',
@@ -69024,7 +69090,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   }
   P6.s2Tgt = s2Tgt;
   if (typeof c2LocksT === 'function') { var lt0 = c2LocksT; c2LocksT = function () { try { var t = s2Tgt(); if (t) return t; } catch (eL) {} return lt0.apply(this, arguments); }; }
-  if (typeof c2QT === 'function') { var qt0 = c2QT; c2QT = function () { try { var t = s2Tgt(); if (t) return t; } catch (eQ) {} return qt0.apply(this, arguments); }; }
+  if (typeof c2QT === 'function') c2S2Hook(s2Tgt); /* GGD-415: one shared S2 hook */
   /* v6566-rc (restored GGD-173; kept after 22e57cc's own P5/P6 hooks, this covers Night Runs/lookout/garage): the S2 phase quests (Night Runs .. Jin) open as the active quest (qOpen sets S.qa), but only Wagashi Row hooked c2QT; the rest fell
    * through to c2QT's last-resort 'Clinic' pin (Night Runs pointed at the clinic door). When that fallback fires for one of them, use the
    * phase's own target (the same one Four Corners shows). */
@@ -76363,7 +76429,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       var r = qd0.apply(this, arguments);
       try {
         if (!r || id !== LOCKS) return r;
-        if (onb() && r.rich && !r.rich.tk) { r.rich.tk = 1; r.rich.unshift({ lab: 'Back Nails\u2019 Punks at Wagashi row', state: 'cur', sec: 'The takeover route', hint: 'Punks against Riders. Back the Punks and Nails gives you the streets to take.' });
+        if (onb() && r.rich && !r.rich.tk) { r.rich.tk = 1; r.rich.forEach(function (x) { if (x && x.state === 'cur') x.state = 'pend'; }); /* GGD-415: one current objective */ r.rich.unshift({ lab: 'Back Nails\u2019 Punks at Wagashi row', state: 'cur', sec: 'The takeover route', hint: 'Punks against Riders. Back the Punks and Nails hands you Masa\u2019s streets.' });
           r.steps = r.rich.map(function (x) { return [x.lab, x.state === 'ok']; }); }
         if (nailsRun() && rivals3() && !seal('arcade') && r.rich) {
           var hit = false; r.rich.forEach(function (x) { if (!x || x.state === 'ok') return; if (!hit && /Nails|Ginko|arcade|Punks/i.test(x.lab || '')) { x.state = 'cur'; x.hint = 'Nails\u2019 Toll. The Ginko arcade, the toll booth.'; hit = true; } else if (x.state === 'cur') x.state = 'pend'; });
@@ -83293,7 +83359,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     av('map:open');
     return h + '</svg></div><p class="pnote">Neon Game Center \u00b7 <b class="yo">\u25cf</b> you \u00b7 <b class="sf">\u25a0</b> rest bench \u00b7 <b class="bs">\u25a0</b> Jin\u2019s prize room. Leave by the front door on the game floor.</p>'; }
   G.map = gmap;
-  if (typeof c2Map === 'function') { var mapG = c2Map; c2Map = function () { try { if (inG()) { css(); return gmap(); } } catch (e) { av('err:map:' + (e && e.message)); } return mapG.apply(this, arguments); }; }
+  if (typeof c2Map === 'function') { var mapG = c2Map; c2Map = function () { try { if (inG() && c2PlanOk()) { css(); return gmap(); } } catch (e) { av('err:map:' + (e && e.message)); } return mapG.apply(this, arguments); }; }
   /* ================= 4. Jin's card room after Jin falls (GGD-388 D5 part 3a, Erik Dec 15, 2026) =================
    * Holder = the crew that took the Game Center seal on this run (run_fac arc->Nails, dep->Masa, bat->Goda, neo->Jin), same map as FFF_AHELDH. While a crew holds it (and until Kagero) the staff door opens
    * to the card room: the painted felt table with a painted north dealer chair, 3 of the holder's crew seated on the baked _sit sheets (dealer north, regulars west and east), a crew banner on the wall, and the
@@ -84196,7 +84262,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function mapCss() { if (document.getElementById('houseMapCss')) return; var s = document.createElement('style'); s.id = 'houseMapCss';
     s.textContent = '.lmap.hsmap line.dl{stroke:#d8b98a;stroke-width:.04;opacity:.6}.lmap.hsmap text{font-size:.13px}.pnote b.yo{color:#ffd34d}.pnote b.bs{color:#d2a0ff}'; document.head.appendChild(s); }
   HS.map = houseMap;
-  if (typeof c2Map === 'function') { var hm0 = c2Map; c2Map = function () { try { if (houseRun() && PLAN[room()]) { mapCss(); return houseMap(); } } catch (e) { evh('err:map:' + (e && e.message)); } return hm0.apply(this, arguments); }; }
+  if (typeof c2Map === 'function') { var hm0 = c2Map; c2Map = function () { try { if (houseRun() && PLAN[room()] && c2PlanOk()) { mapCss(); return houseMap(); } } catch (e) { evh('err:map:' + (e && e.message)); } return hm0.apply(this, arguments); }; }
   evh('ready');
   } catch (eAll) { try { root.__HOUSE_ERR = (eAll && eAll.stack) || String(eAll); ev('world:house:err:init:' + (eAll && eAll.message)); } catch (e2) {} }
 })();
@@ -84266,7 +84332,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   QD[Q.meet] = { n: 'A Seat for Earners', steps: ['Meet Jin outside Club Kitsune'], loc: 'Kitsune-Ch\u016b\u014d \u00b7 Club Kitsune' };
   QD[Q.cup] = { n: 'Short Cup', steps: ['Collect the \u00a560 cup at Izakaya Tanuki', 'Bring the cup to the Neon Game Center'], loc: 'Kitsune-Ch\u016b\u014d \u00b7 Izakaya Tanuki' };
   QD[Q.table] = { n: 'Jin\u2019s Table', steps: ['Take the staff door to the card room', 'Sit at Jin\u2019s table', 'Tell Aoi what you saw'], loc: 'Neon Game Center \u00b7 card room' };
-  QD[Q.goda] = { n: 'G\u014dda First', steps: ['Take Hotel Row and West Side Street', 'Take The West Wall', 'Take Bath Row'], loc: 'G\u014dda\u2019s streets' };
+  QD[Q.goda] = { n: 'G\u014dda First', steps: ['Take Hotel Row and West Side Street', 'Take The West Wall', 'Take Bath Row'], loc: 'Hotel Row \u00b7 G\u014dda\u2019s streets' };
   QD[Q.bath] = { n: 'Steam Hours', steps: ['Get the stair key from Tome-baa', 'Free Mr. Hirata', 'Cut the PA', 'Hang Jin\u2019s blue lamp', 'Beat G\u014dda in the boiler room'], loc: 'Kitsune-no-Yu' };
   QD[Q.report] = { n: 'Report to Jin', steps: ['Take G\u014dda\u2019s medallion back to Jin at the Neon Game Center'], loc: 'Neon Game Center' };
   try { Object.keys(QD).forEach(function (id) { if (typeof C2Q !== 'undefined') C2Q[id] = { n: QD[id].n, steps: QD[id].steps }; if (typeof C2QLOC !== 'undefined') C2QLOC[id] = ['town', QD[id].loc]; }); } catch (eQ) {}
@@ -85273,7 +85339,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     var n = Object.keys(BM).filter(function (k) { return S[k]; }).length; evb('map:open:' + cur + ':' + n);
     return h + '</svg></div><p class="pnote">Kitsune-no-Yu \u00b7 ' + n + '/3 rooms seen \u00b7 <b class="yo">\u25cf</b> you \u00b7 <b class="sf">\u25a0</b> safe room (staff side) \u00b7 <b class="bs">\u25a0</b> G\u014dda. Leave by the front door.</p>'; }
   function bathMapCss() { if (document.getElementById('gbMapCss')) return; var z = document.createElement('style'); z.id = 'gbMapCss'; z.textContent = '.lmap.bmap line.dl{stroke:#d8b98a;stroke-width:.05;opacity:.55}.lmap.bmap text{font-size:.15px}.lmap.bmap text.q{fill:rgba(255,255,255,.35);font-size:.22px}.pnote b.yo{color:#ffd34d}.pnote b.bs{color:#d2a0ff}'; document.head.appendChild(z); }
-  if (typeof c2Map === 'function') { var gbMap0 = c2Map; c2Map = function () { try { if (on() && BATH[room()]) { bathMapCss(); return bathMap(); } } catch (e) { evb('err:map:' + (e && e.message)); } return gbMap0.apply(this, arguments); }; }
+  if (typeof c2Map === 'function') { var gbMap0 = c2Map; c2Map = function () { try { if (on() && BATH[room()] && c2PlanOk()) { bathMapCss(); return bathMap(); } } catch (e) { evb('err:map:' + (e && e.message)); } return gbMap0.apply(this, arguments); }; }
   if (typeof c2Frame === 'function') { var gbFr0 = c2Frame; c2Frame = function () { var r = gbFr0.apply(this, arguments); try { if (inBath()) bathSeen()[room()] = 1; } catch (e) {} return r; }; }
   /* ---------------- 8. spots: heal spots (receipts), Hirata, the PA panel ---------------- */
   function D(k) { try { return INT[C2R[k]]; } catch (e) { return null; } }
@@ -86842,19 +86908,17 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     'Tell Genji about Punk Tetsu': 'Tell Genji about Punk Tetsu at Kurogane Boxing Gym',
     'Find Punk Tetsu in Club Kitsune\u2019s back office': 'Find Punk Tetsu in the back office of Club Kitsune (neon fox sign)',
     'Step out of the gym': 'Step out of Kurogane Boxing Gym onto Gym Lane',
-    'Check out the gangs at a border': 'Walk to a crew border (map ping) and watch the gangs square off',
+    'Check out the gangs at a border': 'Walk to Ch\u016b\u014d-d\u014dri or Wagashi row (map ping) and watch the gangs square off',
     'Back Nails\u2019 Punks at Wagashi row': 'Go to Wagashi row and back Nails\u2019 Punks against the Riders',
     'Hear out Punk Tetsu at Club Kitsune': 'Hear out Punk Tetsu at Club Kitsune (neon fox sign)',
-    'Bring Genji something solid from the streets.': 'Work your way into the four crews and Club Kitsune, then bring what you learn to Genji at Kurogane Boxing Gym',
+    'Bring Genji something solid from the streets.': 'Dig into the crews at their landmarks and at Club Kitsune, then bring what you learn to Genji at Kurogane Boxing Gym',
     'Nails of the Punks \u2014 the Sh\u014dtengai': 'Go to the Sh\u014dtengai Arcade and check out Nails and the Punks',
     'Jin of the Syndicate \u2014 the Neon Game Center': 'Go to the Neon Game Center and check out Jin and the Syndicate',
     'G\u014dda of the Hustlers \u2014 the station bathhouse': 'Go to Kitsune-no-Yu, the station bathhouse, and check out G\u014dda and the Hustlers',
     'Masa of the Riders \u2014 the freight yards': 'Go to the freight yards and check out Masa and the Riders',
-    'Get Punk Tetsu\u2019s handbook': 'Get Punk Tetsu\u2019s handbook from his back office at Club Kitsune (neon fox sign)',
+    'Get Punk Tetsu\u2019s ledger': 'Get Punk Tetsu\u2019s ledger from his back office at Club Kitsune (neon fox sign)',
     'Get past Ban Shigure at Central Tower': 'Go to Central Tower and get past Ban Shigure at the door',
     'Face the man on the roof of Central Tower': 'Reach the roof of Central Tower and face the man waiting there',
-    'Ask around about the crews': 'Ask any one of these people about the crews',
-    'Back a crew in a border fight': 'Walk up to a crew border (map ping) and back one crew in the fight',
     'Work the crews. He calls after three jobs.': 'Finish three crew jobs. Genji calls you when the trail is hot',
     'Follow Flip to the Ginko Arcade': 'Follow Flip to Nails at the Ginko Arcade',
     'Collect the cash envelope at Kissa Gekko': 'Go to Kissa Gekko, the coffee shop on Lantern Alley, and collect Gekko\u2019s cash envelope for Nails',
@@ -86894,7 +86958,8 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     'Sit at Jin\u2019s table': 'Sit down at Jin\u2019s card table',
     'Get the stair key from Tome-baa': 'Get the stair key from Tome-baa at Kitsune-no-Yu',
     'Free Mr. Hirata': 'Free Mr. Hirata inside Kitsune-no-Yu',
-    'Cut the PA': 'Cut the bathhouse PA system'
+    'Cut the PA': 'Cut the bathhouse PA system',
+    'Let her look at your hand': 'Let Dr. Tsukikage look at your hand in her apothecary'
   };
   var PER = { /* labels shared by two quests: the place depends on the quest */
     cq2_nq_west: { 'Break the second push': 'Break the second Hustler push on the west side street', 'Clash with Flip\u2019s crew at your back': 'Clash on the west side street with Flip\u2019s crew at your back' },
@@ -86927,7 +86992,18 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function idOf(art) { var q = art.getAttribute('data-q'); if (q) return q; var h = art.querySelector('h2'); if (!h || typeof C2Q === 'undefined') return '';
     var n = h.textContent.trim(), hit = ''; Object.keys(C2Q).forEach(function (k) { if (C2Q[k] && C2Q[k].n === n) hit = k; }); return hit; }
   function esc(x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-  function locFor(id) { try { var S = c2S(); if (S && S.qa === id && typeof c2QT === 'function') { var t = c2QT(); if (t && t.loc) return t.loc; } var o = questDetail(id); return o && o.loc || ''; } catch (e) { return ''; } }
+  /* GGD-415 single source of truth: c2QuestView(id) resolves ANY open quest's target with the same c2QT chain the tracker and the map use
+   * (the active quest is swapped in for the call and restored), so the card pin, the tracker and Show on map can never disagree. */
+  function view(id) { var S = null, prev = '', prevS = '', t = null;
+    try { S = c2S(); } catch (e0) {} if (!S || !id) return { id: id, target: null, loc: '' };
+    prev = S.qa; prevS = SAVE.qa; var swap = S.qa !== id;
+    try { if (swap) S.qa = id; t = typeof c2QT === 'function' ? c2QT() : null; } catch (e1) { t = null; }
+    finally { if (swap && S.qa === id) S.qa = prev; if (swap) SAVE.qa = prevS; }
+    if (swap && t && t.qid && t.qid !== id) t = null;
+    var loc = t && t.loc || ''; if (!loc) { try { var o = questDetail(id); loc = o && o.loc || ''; } catch (e2) {} }
+    return { id: id, target: t, loc: loc }; }
+  root.c2QuestView = view;
+  function locFor(id) { try { return view(id).loc; } catch (e) { return ''; } }
   function card(art) {
     if (/\bdone\b/.test(art.className) || /Completed/.test((art.querySelector('.badges') || {}).textContent || '')) return;
     var id = idOf(art), items = [], lastLi = null, hadSec = false;
@@ -86937,11 +87013,11 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       else if (n.classList.contains('jhint') && lastLi) lastLi.h = n.textContent.trim(); else if (n.classList.contains('jsec')) hadSec = true;
       n.parentNode.removeChild(n); });
     var objP = art.querySelector('p.obj'), objK = null;
-    if (objP) { art.querySelectorAll('p.dim').forEach(function (p) { if (/NEXT OBJECTIVE/i.test(p.textContent)) objK = p; }); items.push({ t: lab(objP.textContent.trim(), id), st: 'cur', h: '' }); objP.remove(); if (objK) objK.remove(); }
+    if (objP) { art.querySelectorAll('p.dim').forEach(function (p) { if (/NEXT OBJECTIVE/i.test(p.textContent)) objK = p; }); if (!items.some(function (x) { return x.st === 'cur'; })) items.push({ t: lab(objP.textContent.trim(), id), st: 'cur', h: '' }); /* GGD-415 G5: never a second objective */ objP.remove(); if (objK) objK.remove(); }
     if (!items.length) return;
     var hasCur = items.some(function (x) { return x.st === 'cur'; }), cur = [], also = [], hist = [];
     items.forEach(function (x) { if (x.st === 'ok' || x.st === 'closed') hist.push(x); else if (x.st === 'cur') cur.push(x); else if (!cur.length && !hasCur) cur.push(x); else if (PAR[id]) also.push(x); /* only the pick-one quests list their open options; every other quest keeps later steps hidden (BG3) */ });
-    if (PAR[id] && !hasCur && cur.length) { also = cur.concat(also); cur = [{ t: 'Pick any one of the open leads below and go there', st: 'cur', h: '' }]; }
+    if (PAR[id] && !hasCur && cur.length && cur.concat(also).length >= 2) { also = cur.concat(also); cur = [{ t: 'Pick any one of the open leads below and go there', st: 'cur', h: '' }]; } /* GGD-415 G6 */
     var h = '';
     if (cur.length) { h += '<div class="bg3now"><p class="bg3k">\u25b6 Current objective</p>';
       cur.forEach(function (x) { h += '<p class="bg3t">' + esc(x.t) + '</p>' + (x.h ? '<p class="bg3h">' + esc(x.h) + '</p>' : ''); });
@@ -102644,7 +102720,7 @@ root.c2TerrOwner = c2TerrOwner;
     return h + '</svg></div><p class="pnote">Subway Freight Depot \u00b7 ' + n + '/' + KEYS.length + ' rooms seen \u00b7 <b class="yo">\u25cf</b> you \u00b7 <b class="lk">\u25cf</b> locked \u00b7 <b class="sf">\u25a0</b> safe room \u00b7 <b class="bs">\u25a0</b> Masa. Leave by the Yard gate.</p>'; }
   function css() { if (document.getElementById('dep356Css')) return; var st = document.createElement('style'); st.id = 'dep356Css';
     st.textContent = '.lmap.dmap line.dl{stroke:#d8b98a;stroke-width:.05;opacity:.55}.lmap.dmap text{font-size:.15px}.lmap.dmap text.q{fill:rgba(255,255,255,.35);font-size:.22px}.pnote b.yo{color:#ffd34d}.pnote b.bs{color:#d2a0ff}'; document.head.appendChild(st); }
-  if (typeof c2Map === 'function') { var map0 = c2Map; c2Map = function () { try { if (inDep()) { css(); return depMap(); } } catch (e) { dv('err:map:' + (e && e.message)); } return map0.apply(this, arguments); }; }
+  if (typeof c2Map === 'function') { var map0 = c2Map; c2Map = function () { try { if (inDep() && c2PlanOk()) { css(); return depMap(); } } catch (e) { dv('err:map:' + (e && e.message)); } return map0.apply(this, arguments); }; }
   if (typeof c2Frame === 'function') { var fr0 = c2Frame; var lastK = null; c2Frame = function () { var r = fr0.apply(this, arguments); try { var k = room(); if (k !== lastK) { lastK = k; mark(k); } } catch (e) {} return r; }; }
   root.FFF_DEP356 = { v: 1, KEYS: KEYS, PL: PL, LINKS: LINKS, map: depMap, seen: seen, LOCKF: LOCKF, SAFE: SAFE, inDep: inDep, room: room };
   dv('ready');
@@ -103113,7 +103189,7 @@ root.c2TerrOwner = c2TerrOwner;
     av('map:open');
     return h + '</svg></div><p class="pnote">Ginko Sh\u014dtengai Arcade \u00b7 <b class="yo">\u25cf</b> you \u00b7 <b class="sf">\u25a0</b> rest bench \u00b7 <b class="bs">\u25a0</b> Nails\u2019 toll booth. Leave by the front door.</p>'; }
   A.map = amap;
-  if (typeof c2Map === 'function') { var mapA = c2Map; c2Map = function () { try { if (inA()) { css(); return amap(); } } catch (e) { av('err:map:' + (e && e.message)); } return mapA.apply(this, arguments); }; }
+  if (typeof c2Map === 'function') { var mapA = c2Map; c2Map = function () { try { if (inA() && c2PlanOk()) { css(); return amap(); } } catch (e) { av('err:map:' + (e && e.message)); } return mapA.apply(this, arguments); }; }
 
   var popA = c2Pop; c2Pop = function () { var r = popA.apply(this, arguments); try { if (room() === 'arcade') { solids(); spots(); if (typeof tagsBuild === 'function') tagsBuild(); } props(); } catch (e) { av('err:pop:' + (e && e.message)); } return r; };
   if (typeof c2Frame === 'function') { var frA = c2Frame, frT = 0; c2Frame = function () { var r = frA.apply(this, arguments); try { var t = Date.now(); if (t - frT > 400) { frT = t; props(); } } catch (e) {} return r; }; }

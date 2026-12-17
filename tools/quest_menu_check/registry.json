@@ -1,0 +1,439 @@
+{
+ "_doc": "quest_menu_check registry. quests: every cq2_* id in C2Q with status active|legacy|ch3 (legacy = a migration shim folds it away, nothing starts it any more), giver_ok = the true giver as the player-facing 'From:' line must show it (index.html C2Q_GIVER is the single source; keep both in step) (empty = anything except the Genji catch-all), flag_driven = the card's current step comes from story flags, not S.q (checked on route states, not the forced sweep), no_marker_ok = a pick-one quest whose choices are the markers. places: canonical place -> aliases (lower-case, macrons stripped, no apostrophes) used to ask 'which place does this text name'. Edit this file when a quest or place is added; the checker FAILs on a quest id it does not know.",
+ "quests": {
+  "cq2_arrive": {
+   "status": "active",
+   "giver_ok": [
+    "Yuki"
+   ]
+  },
+  "cq2_hq": {
+   "status": "legacy",
+   "giver_ok": [
+    "Genji"
+   ],
+   "reason": "c2lMigrate folds an active cq2_hq into cq2_scout (Two Doors, Two Jobs is no longer started)"
+  },
+  "cq2_scout": {
+   "status": "active",
+   "giver_ok": [
+    "Tsukikage",
+    "Genji"
+   ],
+   "flag_driven": true
+  },
+  "cq2_turf": {
+   "status": "legacy",
+   "giver_ok": [
+    "Genji"
+   ],
+   "reason": "pre-9z quest; c2lMigrate marks it 9 and folds it away, no c2QStart anywhere"
+  },
+  "cq2_locks": {
+   "status": "active",
+   "giver_ok": [
+    "Ryo and Aoi"
+   ],
+   "flag_driven": true
+  },
+  "cq2_dig": {
+   "status": "legacy",
+   "giver_ok": [
+    "Genji"
+   ],
+   "reason": "pre-9z quest; c2lMigrate marks it 9 and folds it away"
+  },
+  "cq2_call": {
+   "status": "legacy",
+   "giver_ok": [
+    "Genji"
+   ],
+   "reason": "pre-9z quest; never started or finished by name; c2lMigrate marks it 9"
+  },
+  "cq2_word": {
+   "status": "active",
+   "giver_ok": [
+    "Genji"
+   ],
+   "flag_driven": true
+  },
+  "cq2_fifth": {
+   "status": "active",
+   "giver_ok": [
+    "Genji"
+   ],
+   "flag_driven": true
+  },
+  "cq2_ask": {
+   "status": "active",
+   "giver_ok": [
+    "Ryo and Aoi"
+   ],
+   "no_marker_ok": true
+  },
+  "cq2_clash": {
+   "status": "active",
+   "giver_ok": [
+    "Ryo and Aoi"
+   ]
+  },
+  "cq2_n_meet": {
+   "status": "active",
+   "giver_ok": [
+    "Flip"
+   ]
+  },
+  "cq2_n_tin": {
+   "status": "active",
+   "giver_ok": [
+    "Nails, through Flip"
+   ]
+  },
+  "cq2_n_look": {
+   "status": "active",
+   "giver_ok": [
+    "Flip, for Nails"
+   ]
+  },
+  "cq2_nq_west": {
+   "status": "active",
+   "giver_ok": [
+    "Flip, for Nails"
+   ]
+  },
+  "cq2_nq_cold": {
+   "status": "active",
+   "giver_ok": [
+    "Flip, for Nails"
+   ]
+  },
+  "cq2_nq_paint": {
+   "status": "active",
+   "giver_ok": [
+    "Ms. Kanda"
+   ]
+  },
+  "cq2_nq_door": {
+   "status": "active",
+   "giver_ok": [
+    "a Hustler with a spray can"
+   ]
+  },
+  "cq2_nq_seal": {
+   "status": "active",
+   "giver_ok": [
+    "Kaneda"
+   ]
+  },
+  "cq2_s2_waga": {
+   "status": "active",
+   "giver_ok": [
+    "Flip, for Nails"
+   ]
+  },
+  "cq2_s2_runs": {
+   "status": "active",
+   "giver_ok": [
+    "Flip, for Nails"
+   ]
+  },
+  "cq2_s2_boat": {
+   "status": "active",
+   "giver_ok": [
+    "the last runner, or Flip"
+   ]
+  },
+  "cq2_s2_gar": {
+   "status": "active",
+   "giver_ok": [
+    "Sada, at the quay garage"
+   ]
+  },
+  "cq2_s2_depot": {
+   "status": "active",
+   "giver_ok": [
+    "Masa, at the yard gate"
+   ]
+  },
+  "cq2_s2_jin": {
+   "status": "active",
+   "giver_ok": [
+    "Tetsuo, at Ramen Kitsuneya"
+   ]
+  },
+  "cq2_tk_dep": {
+   "status": "active",
+   "giver_ok": [
+    "Flip, for Nails"
+   ],
+   "flag_driven": true
+  },
+  "cq2_tk_syn": {
+   "status": "active",
+   "giver_ok": [
+    "Flip, for Nails"
+   ],
+   "flag_driven": true
+  },
+  "cq2_tk_toll": {
+   "status": "active",
+   "giver_ok": [
+    "Nails’ Punks"
+   ],
+   "flag_driven": true
+  },
+  "cq2_ca_lesson": {
+   "status": "active",
+   "giver_ok": [
+    "Nails, at the Ginko Arcade"
+   ]
+  },
+  "cq2_ca_casino": {
+   "status": "active",
+   "giver_ok": [
+    "after the night at the Ginko Arcade"
+   ]
+  },
+  "cq2_ca_heist": {
+   "status": "active",
+   "giver_ok": [
+    "after the night at the Ginko Arcade"
+   ]
+  },
+  "cq2_j_meet": {
+   "status": "active",
+   "giver_ok": [
+    "Chip, for Jin"
+   ]
+  },
+  "cq2_j_cup": {
+   "status": "active",
+   "giver_ok": [
+    "Jin, at the Neon Game Center"
+   ]
+  },
+  "cq2_j_table": {
+   "status": "active",
+   "giver_ok": [
+    "Jin, at the Neon Game Center"
+   ]
+  },
+  "cq2_j_goda": {
+   "status": "active",
+   "giver_ok": [
+    "Jin, at the Neon Game Center"
+   ]
+  },
+  "cq2_j_bath": {
+   "status": "active",
+   "giver_ok": [
+    "Jin, at the Neon Game Center"
+   ]
+  },
+  "cq2_j_report": {
+   "status": "active",
+   "giver_ok": [
+    "Jin, at the Neon Game Center"
+   ]
+  },
+  "cq2_onestop": {
+   "status": "active",
+   "giver_ok": [
+    "Aoi Hayase"
+   ]
+  },
+  "cq2_hunt": {
+   "status": "active",
+   "giver_ok": [
+    "Genji Kurogane"
+   ],
+   "flag_driven": true
+  },
+  "cq3_arrive": {
+   "status": "ch3"
+  },
+  "cq3_hq": {
+   "status": "ch3"
+  },
+  "cq3_scout": {
+   "status": "ch3"
+  },
+  "cq3_locks": {
+   "status": "ch3"
+  }
+ },
+ "genji_catch_all": "Genji Kurogane - Kurogane Boxing Gym",
+ "ignore_tokens": [],
+ "places": {
+  "gym": [
+   "kurogane boxing gym",
+   "kurogane",
+   "boxing gym",
+   "the gym",
+   "gym lane",
+   "genji",
+   "boxing ring",
+   "the ring",
+   "sync break"
+  ],
+  "clinic": [
+   "apothecary",
+   "tsukikage",
+   "dr tsukikage",
+   "dr sumire",
+   "herbal"
+  ],
+  "club": [
+   "club kitsune",
+   "neon fox sign",
+   "tetsu",
+   "back office",
+   "back rooms",
+   "ledger",
+   "back door"
+  ],
+  "arcade": [
+   "ginko",
+   "shotengai",
+   "arcade",
+   "nails",
+   "punks",
+   "toll booth",
+   "flip",
+   "the hold"
+  ],
+  "game": [
+   "neon game center",
+   "game center",
+   "jin",
+   "syndicate",
+   "card room",
+   "neon strip"
+  ],
+  "tanuki": [
+   "izakaya tanuki",
+   "tanuki",
+   "short cup"
+  ],
+  "ramen": [
+   "ramen kitsuneya",
+   "tetsuo"
+  ],
+  "sento": [
+   "kitsune no yu",
+   "bathhouse",
+   "goda",
+   "hustlers",
+   "boiler room",
+   "bath row",
+   "station bathhouse",
+   "pa system",
+   "steam"
+  ],
+  "depot": [
+   "freight yard",
+   "freight yards",
+   "subway freight depot",
+   "depot",
+   "masa",
+   "riders",
+   "the yard",
+   "lift shutter",
+   "quay garage",
+   "garage",
+   "dispatcher"
+  ],
+  "canal": [
+   "east canal bridge",
+   "canal bridge",
+   "canal and the south quay",
+   "rider bridge",
+   "night freight"
+  ],
+  "boat": [
+   "funayado",
+   "boat house",
+   "flower boat",
+   "south quay"
+  ],
+  "tower": [
+   "central tower",
+   "tower",
+   "ban shigure",
+   "ban",
+   "kagero",
+   "roof",
+   "elevator",
+   "man on the roof"
+  ],
+  "wagashi": [
+   "wagashi row",
+   "wagashi"
+  ],
+  "lantern": [
+   "lantern alley",
+   "taro",
+   "lucky 7",
+   "gekko",
+   "kissa",
+   "sato liquor",
+   "noodle",
+   "enforcer",
+   "boardwalk",
+   "bouncers"
+  ],
+  "udon": [
+   "kitsune udon",
+   "udon corner",
+   "lookouts"
+  ],
+  "hotel": [
+   "kitsune hotel",
+   "hotel row",
+   "front door"
+  ],
+  "station": [
+   "station plaza",
+   "west wall",
+   "wet paint"
+  ],
+  "chuodori": [
+   "chuo dori",
+   "west side street",
+   "east side street",
+   "side street"
+  ],
+  "wh_door": [
+   "the door"
+  ],
+  "minato": [
+   "minato so",
+   "minato"
+  ],
+  "ne_blocks": [
+   "north east blocks",
+   "north east"
+  ],
+  "aoi": [
+   "aoi"
+  ]
+ },
+ "vague": [
+  "four landmarks",
+  "three crew turfs",
+  "a border street",
+  "a lookout corner",
+  "the people who work these streets",
+  "a crew border",
+  "an open lead",
+  "somewhere",
+  "wherever",
+  "something solid",
+  "work the crews",
+  "the streets to take",
+  "four crews",
+  "any one of these people",
+  "one of the crews"
+ ],
+ "pick_any_text": "Pick any one"
+}
