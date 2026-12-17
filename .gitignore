@@ -2,3 +2,7 @@
 tools/move_check/out/
 tools/cheapshot/coverage*.json
 tools/cheapshot/bodytypes.json
+
+# never-commit (release cleanup)
+/AGENTS.md
+/review/props/
